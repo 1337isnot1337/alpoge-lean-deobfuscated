@@ -77,28 +77,28 @@ theorem PolynomialAction.le_of_polynomialAction {a b u t c : EquivariantBasisCha
   rw [div_lt_iff₀ (sub_pos.2 hlt), mul_sub] at hn
   linarith [key n]
 
-abbrev GroundRelation (A : ArithmeticModel) : Type 1 := Algebra.GrothendieckAddGroup (EquivariantBasisChanges A)
-abbrev inducedMap : EquivariantBasisChanges A →+ GroundRelation A := Algebra.GrothendieckAddGroup.of
+abbrev BasisChangeGrothendieckGroup (A : ArithmeticModel) : Type 1 := Algebra.GrothendieckAddGroup (EquivariantBasisChanges A)
+abbrev inducedMap : EquivariantBasisChanges A →+ BasisChangeGrothendieckGroup A := Algebra.GrothendieckAddGroup.of
 
 theorem of_eq_iff_exists_add_eq {a b : EquivariantBasisChanges A} : inducedMap a = inducedMap b ↔ ∃ c, a + c = b + c :=
   (AddLocalization.addMonoidOf ⊤).eq_iff_exists.trans
     ⟨fun ⟨c, h⟩ => ⟨c, by rwa [add_comm, add_comm b]⟩,
       fun ⟨c, h⟩ => ⟨⟨c, AddSubmonoid.mem_top c⟩, by rwa [add_comm, add_comm _ b]⟩⟩
 
-def HasExcessBound (x : GroundRelation A) (γ : ℝ) : Prop :=
+def HasExcessBound (x : BasisChangeGrothendieckGroup A) (γ : ℝ) : Prop :=
   ∃ a b u t v h, PolynomialAction a b v ∧ HasEntropyCost u h ∧ x = inducedMap b + inducedMap u - (inducedMap a + inducedMap t) ∧ γ ≤ v - h
 
-theorem HasExcessBound.topPath : HasExcessBound (0 : GroundRelation A) 0 :=
+theorem HasExcessBound.topPath : HasExcessBound (0 : BasisChangeGrothendieckGroup A) 0 :=
   ⟨0, 0, 0, 0, 0, 0, PolynomialAction.topPath, HasEntropyCost.topPath, by simp, by simp⟩
 
-theorem HasExcessBound.add {x y : GroundRelation A} {γ δ : ℝ} (hx : HasExcessBound x γ) (hy : HasExcessBound y δ) :
+theorem HasExcessBound.add {x y : BasisChangeGrothendieckGroup A} {γ δ : ℝ} (hx : HasExcessBound x γ) (hy : HasExcessBound y δ) :
     HasExcessBound (x + y) (γ + δ) := by
   obtain ⟨a, b, u, t, v, h, hab2, hu, rfl, hγ⟩ := hx
   obtain ⟨a', b', u', t', v', h', hCond, hu', rfl, hδ⟩ := hy
   exact ⟨a + a', b + b', u + u', t + t', v + v', h + h', hab2.add hCond, hu.add hu',
     by simp only [map_add]; abel, by linarith⟩
 
-theorem HasExcessBound.shift_nsmul {x : GroundRelation A} {γ : ℝ} (hx : HasExcessBound x γ) (n : ℕ) : HasExcessBound (n • x) (n * γ) := by
+theorem HasExcessBound.shift_nsmul {x : BasisChangeGrothendieckGroup A} {γ : ℝ} (hx : HasExcessBound x γ) (n : ℕ) : HasExcessBound (n • x) (n * γ) := by
   induction n with
   | zero => simpa using HasExcessBound.topPath
   | succ n ih => simpa [succ_nsmul, add_mul] using ih.add hx
@@ -112,7 +112,7 @@ theorem HasExcessBound.remove_basic_tensor {u : EquivariantBasisChanges A} {h : 
 theorem HasExcessBound.neg2 (t : EquivariantBasisChanges A) : HasExcessBound (-inducedMap t) 0 :=
   ⟨0, 0, 0, t, 0, 0, PolynomialAction.topPath, HasEntropyCost.topPath, by simp, by simp⟩
 
-theorem HasExcessBound.nonpos_of_zero {γ : ℝ} (h : HasExcessBound (0 : GroundRelation A) γ) : γ ≤ 0 := by
+theorem HasExcessBound.nonpos_of_zero {γ : ℝ} (h : HasExcessBound (0 : BasisChangeGrothendieckGroup A) γ) : γ ≤ 0 := by
   obtain ⟨a, b, u, t, v, h', hab2, hu, e, hγ⟩ := h
   rw [eq_comm, sub_eq_zero, ← map_add, ← map_add, of_eq_iff_exists_add_eq] at e
   obtain ⟨c, hc⟩ := e

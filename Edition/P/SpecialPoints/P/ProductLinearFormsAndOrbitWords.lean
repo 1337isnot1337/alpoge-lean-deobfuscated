@@ -120,7 +120,7 @@ theorem exists_finite_coset_reps (L : Γ.relIndex (D.level2 M) ≠ 0) (l : Γ.re
       exacts [o _ B.succ_pos, cellAssignment_mono h B.le_succ, cellAssignment_mono (fun i j => (h i j).symm) B.le_succ]) a)
         (by rw [pow_succ']; exact Nat.mul_le_mul_right _ (Nat.le_succ _))) q
   exact ⟨γ, cellAssignment_mono a (Nat.pow_le_pow_right (Nat.succ_pos _) l), by simpa using b⟩
-theorem exists_bounded_projective_coordinates (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (complexDimension2 : HeightDominationExtension) (isAlgebraic_of_galois_equivariant : ArithmeticActionHeightBound) (g : GroundRelation F) (sd : isBoundedDatum D B) (v : logT M B) (ge : congruenceGeneration D M (F B)) (l : Γ ≤ D.level2 M)
+theorem exists_bounded_projective_coordinates (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (complexDimension2 : HeightDominationExtension) (isAlgebraic_of_galois_equivariant : ArithmeticActionHeightBound) (g : MonotoneWithAckermannLowerBound F) (sd : isBoundedDatum D B) (v : logT M B) (ge : congruenceGeneration D M (F B)) (l : Γ ≤ D.level2 M)
     (S : ModularEmbeddingData F D B Γ k u) : ∃ (w r : ℕ) (z : _ → Fin r → ℂ), SeparatingHomogeneousCoordinates D M w z ∧ w ≤ F^[4] B ∧ r ≤ F^[4] B ∧ Val F^[9] D B z := by
   obtain ⟨⟨L, sz, va⟩, ⟨hLSpec, huSpec5⟩, g2⟩ := S
   obtain ⟨u0, hU0Ne⟩ := complexDimension2 D k _ u huSpec5

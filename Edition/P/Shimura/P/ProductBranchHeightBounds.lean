@@ -121,7 +121,7 @@ theorem RationalPeriodMap.exists_denominator_pow_bound (l : MixedShimura2.auxili
   rw [mulVec_mulVec w (castMap2 γ⁻¹), show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products γ).2, one_mulVec]
 omit h
 
-theorem secondaryBranch_of_iterate_six (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.GroundRelation F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) : ShimuraComponentBounds.DiagonalJoinBound F^[6] := by
+theorem secondaryBranch_of_iterate_six (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) : ShimuraComponentBounds.DiagonalJoinBound F^[6] := by
   intro g r B B' B₂ e E₂ e₂ R p p₂ hg s s' s₂ sd
   obtain ⟨b, ρ, m⟩ := exists_basis_of_siegelModel B.sum_single_mul_eq
   obtain ⟨b', ρ', m'⟩ := exists_basis_of_siegelModel B'.sum_single_mul_eq
@@ -146,5 +146,5 @@ theorem secondaryBranch_mono {F G : ℕ → ℕ} (h : ShimuraComponentBounds.Dia
   (h g r B B' B₂ e E₂ e₂ R p p₂ hg s s' s₂ sd U).imp fun _ q => ⟨fun N y o d => (q.1 N y o d).imp fun _ q =>
     ⟨q.1.trans (Nat.pow_le_pow_right (by omega) (l R)), q.2⟩, q.2⟩
 theorem secondaryBranch_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) : ShimuraComponentBounds.principalModelReductionFromInputs := fun _ _ p =>
-  secondaryBranch_mono (secondaryBranch_of_iterate_six a x scaleChain p.inducedMap.toGroundRelation p.red) (ShimuraComponentBounds.iterate_mono_count p.inducedMap.toGroundRelation (by norm_num))
+  secondaryBranch_mono (secondaryBranch_of_iterate_six a x scaleChain p.inducedMap.toMonotoneWithAckermannLowerBound p.red) (ShimuraComponentBounds.iterate_mono_count p.inducedMap.toMonotoneWithAckermannLowerBound (by norm_num))
 end MixedShimura3.T

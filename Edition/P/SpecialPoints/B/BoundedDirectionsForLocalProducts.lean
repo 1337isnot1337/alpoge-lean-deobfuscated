@@ -63,7 +63,7 @@ theorem local_product_expansion_complexity (s : isBoundedDatum D R) : PointedDif
   unfold HasLocalProductExpansion
   exact predicate_bound_of_prod_unit (hcLe3 s.1) 150
 omit c
-theorem supportFiltration (g : GroundRelation F) (e : uniformPointStabilizerBound F) : LocalModels (hxPolar F) := fun D R b s l => by
+theorem supportFiltration (g : MonotoneWithAckermannLowerBound F) (e : uniformPointStabilizerBound F) : LocalModels (hxPolar F) := fun D R b s l => by
   obtain ⟨a, ha, sp⟩ := exists_bounded_affine_directions s
   choose x hx hd using fun l => (ha l).1
   choose G q μ c using fun l => forAllPeriodPoints.at e g s 12 13 (by omega) _ (hx l) (a l) (hd l) fun i =>

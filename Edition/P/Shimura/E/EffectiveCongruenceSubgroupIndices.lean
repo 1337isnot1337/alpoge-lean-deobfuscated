@@ -496,7 +496,7 @@ theorem index_bound_of_representatives (x : LieAndAnalyticInputs) {M c 𝒯} (hM
 end MixedShimura3.ProjectiveVarieties2.N
 namespace ShimuraComponentBounds.EffectiveIndex
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.ProjectiveVarieties2 MixedShimura3.ProjectiveVarieties2.N
-open PureShimuraBounds2 (GroundRelation ReducedFourVertexData)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound ReducedFourVertexData)
 open Siegel2 (SymplecticIndex)
 open GrowthBounds (ContainsSpecialLinear2 E Le)
 def BoundedCosetRepresentatives : Prop := ∀ g r M, 0 < M → 2 ∣ M → ∃ G : Finset (Siegel2.SubFamily (g + r)),
@@ -550,7 +550,7 @@ theorem effective_embedding_index_bound (a : OptimalSubvarietyInputs) (x : LieAn
   exact GrowthBounds.le_E_succ_of_Le (b.mono le_self_add) (.mul (.pow (.pow (.pairSub (GrowthBounds.E_mono _ le_self_add)) (u nR)) (u nR)) (.mul (.of_le2 cS
     (.mul (.factorial3 (.pow m (.add (u g1) (u g1)))) (.pow (.mul .discriminant_estimates_le_bound m) (.mul (.add (.mul (u r1) (u r1)) .discriminant_estimates_le_bound) (.pow m (.add (u g1) (u g1)))))))
     (.pow (.pow m (u nRPrime)) (u nRPrime))))
-theorem assemble_effective_index_bound (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (go : MixedShimura2.growthFunctionExists 9) (cos : BoundedCosetRepresentatives) (F : ℕ → ℕ) (f : GroundRelation F) : CompatibleLevelSubgroup F :=
+theorem assemble_effective_index_bound (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (go : MixedShimura2.growthFunctionExists 9) (cos : BoundedCosetRepresentatives) (F : ℕ → ℕ) (f : MonotoneWithAckermannLowerBound F) : CompatibleLevelSubgroup F :=
   fun n D μ₀ h₀ g r B 𝔲 e R s M hM coordWeight =>
   have b := s.2.2.1.1.1
   let ⟨h, i, T, c, t⟩ := effective_embedding_index_bound a x algebraic_height_properties go cos n D μ₀ h₀ g r B 𝔲 e R s M hM ((Nat.factorial_dvd_factorial (iterate_bound_step (m := 0) f b le_rfl)).trans coordWeight)

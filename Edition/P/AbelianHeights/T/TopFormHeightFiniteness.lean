@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes finiteness of extended-real sums and normalized logarithmic norms across
-primes, rewrites integral Kähler g-forms via logarithmic differentials, proves tensor
-product map injectivity, and bounds top-form heights.
+Proves that the normalized logarithmic norm is positive at only finitely
+many primes. Uses logarithmic differentials and injectivity of a
+tensor product map to establish finiteness for heights of top forms.
 -/
 
 module

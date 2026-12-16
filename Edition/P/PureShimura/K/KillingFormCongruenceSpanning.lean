@@ -143,7 +143,7 @@ theorem consequence_of_common_and_shared (D : Datum2) : ∃ (m : ℤ) (P : Squar
   obtain ⟨e, h⟩ := scaleFactor5.SpanProjection.ex D
   have c : ∀ y, D.complexAdjoint y = Complex.ofRealHom.mapMatrix (ad D.L ℝ y) := fun y => (mapMatrix_ad Complex.ofRealHom y).symm
   choose s s0 hs using fun a : Fin D.n × Fin D.n =>
-    ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℝ).2 (scaleFactor5.SpanProjection.curve_valuation_ratio_cases h scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point a.1 a.2)).exists_integral_multiple
+    ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℝ).2 (scaleFactor5.SpanProjection.curve_valuation_ratio_cases h scaleFactor5.LimitFixedSubfields.approximatingTranslateExists a.1 a.2)).exists_integral_multiple
   have k : ∀ B, intCastMatrix3 ℝ B * e = e * intCastMatrix3 ℝ B → intCastMatrix3 ℂ B * Complex.ofRealHom.mapMatrix ((∏ a, s a) • (1 - e)) =
       Complex.ofRealHom.mapMatrix ((∏ a, s a) • (1 - e)) * intCastMatrix3 ℂ B := fun B b => by
     rw [← map_intCast_matrix Complex.ofRealHom, ← map_mul, ← map_mul, mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul, b, mul_one, one_mul]

@@ -52,7 +52,7 @@ theorem l2_norm_le_of_convolution_bound [SFinite ν] {g u : (Fin n → ℂ) → 
 variable {F F' : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F'] [NormedSpace ℝ F'] [CompleteSpace F'] {c : Z → F →L[ℝ] F'} (hc : Integrable c ν)
 include hc
 
-theorem shiftDerivation {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (cf : HasCompactSupport f) (y : Fin n → ℂ) : DifferentiableAt ℝ (fun y => ∫ z, c z (f (y - φ z)) ∂ν) y ∧
+theorem differentiableAt_and_fderiv_integral_comp_sub {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (cf : HasCompactSupport f) (y : Fin n → ℂ) : DifferentiableAt ℝ (fun y => ∫ z, c z (f (y - φ z)) ∂ν) y ∧
     ∀ X, fderiv ℝ (fun y => ∫ z, c z (f (y - φ z)) ∂ν) y X = ∫ z, c z (fderiv ℝ f (y - φ z) X) ∂ν := by
   have c1 : Continuous (fderiv ℝ f) := hf.continuous_fderiv (by simp)
   obtain ⟨C, hC⟩ := hf.continuous.bounded_above_of_compact_support cf
@@ -73,11 +73,11 @@ theorem shiftDerivation {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (c
 theorem contDiff_convolution3 {f : (Fin n → ℂ) → F} (hf : ContDiff ℝ ∞ f) (cf : HasCompactSupport f) : ContDiff ℝ ∞ fun y => ∫ z, c z (f (y - φ z)) ∂ν := by
   refine contDiff_infty.2 fun k => ?_
   induction k generalizing f with
-  | zero => exact contDiff_zero.2 (Differentiable.continuous fun y => (shiftDerivation hφ hc hf cf y).1)
+  | zero => exact contDiff_zero.2 (Differentiable.continuous fun y => (differentiableAt_and_fderiv_integral_comp_sub hφ hc hf cf y).1)
   | succ k ih =>
     rw [Nat.cast_succ]
-    refine contDiff_succ_iff_fderiv_apply.2 ⟨fun y => (shiftDerivation hφ hc hf cf y).1, fun h => by simp at h, fun X => ?_⟩
-    simp only [fun y => (shiftDerivation hφ hc hf cf y).2 X]
+    refine contDiff_succ_iff_fderiv_apply.2 ⟨fun y => (differentiableAt_and_fderiv_integral_comp_sub hφ hc hf cf y).1, fun h => by simp at h, fun X => ?_⟩
+    simp only [fun y => (differentiableAt_and_fderiv_integral_comp_sub hφ hc hf cf y).2 X]
     exact ih (f := fun y => fderiv ℝ f y X) ((hf.fderiv_right (le_of_eq rfl)).clm_apply contDiff_const) (cf.fderiv_apply ℝ X)
 
 omit hφ hc [CompleteSpace F'] in

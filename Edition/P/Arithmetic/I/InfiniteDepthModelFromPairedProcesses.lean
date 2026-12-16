@@ -129,7 +129,7 @@ theorem val_mem_tight (x : StageDatum dep (ι → IntegerSequence)) (hy : Admiss
 
 theorem val_mem_tight_zero (x : StageDatum dep (ι → IntegerSequence)) (hy : HasZeroLogGrowth R x.y) (hx : x.SlotIndex) : d.val x ∈ d.IsFlatAt 0 := by
   have e : d.T.heightModel.ν (P₀ R) (d.filtration x.y) = d.T.heightModel.ν (P₀ R) (d.filtration 0) :=
-    d.left_supplement_of_base.nu_inf_levelPoint_add_eq d.T.scale_transfer_props _ inf_u0_withinBounds_and_depth.1 inf_u0_withinBounds_and_depth.2 x.y hy
+    d.left_supplement_of_base.nu_inf_levelPoint_add_eq d.T.infinite_depth_scaling _ inf_u0_withinBounds_and_depth.1 inf_u0_withinBounds_and_depth.2 x.y hy
   have h := d.val_mem_tight x (d.bounded_of_zero_log_growth hy) hx
   simpa only [IsFlatAt, is_flat_at_iff_of_nu_eq e] using h
 

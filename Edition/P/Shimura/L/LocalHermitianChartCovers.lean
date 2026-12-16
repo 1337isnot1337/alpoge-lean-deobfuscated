@@ -117,8 +117,8 @@ theorem exists_local_chart_nhds (sl : LocalUnipotentChart) (B : ℝ) : ∃ s ∈
       (continuous_const.add (continuous_affineChart M r)).norm.continuousAt.eventually_lt continuousAt_const e
     exact ev.mono fun ζ e' => ⟨fun w' => injective_affineChart r hM (add_left_cancel (s2 _ (hδ (mem_ball_zero_iff.2 (e'.trans r1.2.1))) _
       (hδ (mem_ball_zero_iff.2 (e.trans r1.2.1))) x ((translate_iff idealUnit h₀ hξ w' _ x).1 ((translate_iff idealUnit h₀ hξ w _ x).2 u)) u)),
-      fun y => hFSecond _ _ (box hM e' hrPos5 r1.2.2.le ht).2.2.2 (controlled_approx_of_same_point hM e').2⟩
-  · exact fun ζ ⟨t, ht, e, _⟩ => ⟨fun j => ((box hM e hrPos5 r1.2.2.le ht).1 j).1, (controlled_approx_of_same_point hM e).2⟩
+      fun y => hFSecond _ _ (box hM e' hrPos5 r1.2.2.le ht).2.2.2 (norm_coords_le_and_snd_lt_of_norm_add_lt hM e').2⟩
+  · exact fun ζ ⟨t, ht, e, _⟩ => ⟨fun j => ((box hM e hrPos5 r1.2.2.le ht).1 j).1, (norm_coords_le_and_snd_lt_of_norm_add_lt hM e).2⟩
   · obtain ⟨ζ, e⟩ := surjective_affineChart r hM ((fun j => I * (t j : ℂ), 0) + p)
     have e' : (-fun j => I * (t j : ℂ), 0) + P M r ζ = p := by
       rw [e]; exact Prod.ext (neg_add_cancel_left _ _) (by simp)

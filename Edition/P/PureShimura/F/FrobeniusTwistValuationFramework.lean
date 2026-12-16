@@ -121,7 +121,7 @@ theorem IsFrobeniusLiftAt.num2 (F : IsFrobeniusLiftAt m V p Φ w) {l : m.κ} (h 
   obtain ⟨i, e⟩ := F.one
   have := F.fr l i
   simp only [map_sub, map_mul T.ι, map_pow T.ι] at this
-  exact (valuation_eq_one_of_mul_eq_one5 (F.mem l) (pow_mem (coord_mem_of_gaussian F.hModel14 i) p) (controlled_approx_of_same_point (by simp [e, h]) this)).1
+  exact (valuation_eq_one_of_mul_eq_one5 (F.mem l) (pow_mem (coord_mem_of_gaussian F.hModel14 i) p) (valuation_eq_one_of_sub_lt_one (by simp [e, h]) this)).1
 theorem IsFrobeniusLiftAt.frobeniusLift_map_mem (F : IsFrobeniusLiftAt m V p Φ w) : ∀ a ∈ m.A V ⊤, T.ι (Φ a) ∈ w := m.aLeM (S := w.toSubring.comap (T.ι.comp (Φ : T.R →+* T.R)))
   (fun c a => show T.ι (Φ _) ∈ w by rw [AlgEquiv.commutes]; exact (F.hModel14.constantLift c).2 a) F.mem
 theorem IsFrobeniusLiftAt.generatorInAdjoin (ge : PrimeToPTorsionGeneration) (hInjective28 : GoodPointStatement) (G : TaggedIndex m V p) (b : encodedChartWitness s g Φ) (F : IsFrobeniusLiftAt m V p Φ w) : IsResidueIndependent m V p Φ w := by

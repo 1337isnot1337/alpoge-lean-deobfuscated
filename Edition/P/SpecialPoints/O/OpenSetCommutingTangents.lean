@@ -44,7 +44,7 @@ theorem low {n : ℕ} {M : SquareMatrix n ℝ} (h : M.PosDef) : ∃ a > 0, ∀ u
   refine ⟨a, p, fun u => (norm_nonneg u).eq_or_lt.elim (fun e => by simp [norm_eq_zero.1 e.symm]) fun l => ?_⟩
   have := k (‖u‖⁻¹ • u) (by simp [norm_smul, l.ne'])
   rwa [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← mul_inv, le_inv_mul_iff₀ (mul_pos l l)] at this
-theorem controlled_approx_of_same_point {D : Datum2} {O : Set (Vec2 D.n ℝ)} (o : IsOpen O) (ne : (O ∩ D.X).Nonempty) : (interior {v | (∃ x, x ∈ O ∧ x ∈ D.X ∧ ad D.L ℝ v *ᵥ x = 0) ∧
+theorem interior_commuting_centralizer_nonempty {D : Datum2} {O : Set (Vec2 D.n ℝ)} (o : IsOpen O) (ne : (O ∩ D.X).Nonempty) : (interior {v | (∃ x, x ∈ O ∧ x ∈ D.X ∧ ad D.L ℝ v *ᵥ x = 0) ∧
     ∀ w w', ad D.L ℝ v *ᵥ w = 0 → ad D.L ℝ v *ᵥ w' = 0 → ad D.L ℝ w *ᵥ w' = 0}).Nonempty := by
   obtain ⟨y, yo, hy⟩ := ne
   obtain ⟨c, -, Z⟩ := GrowthHypothesis.hPrimeCase D.n
@@ -73,7 +73,7 @@ theorem tor (h : DominatesIterates F G) (hSignSq : tripleNormLimit F) : Conditio
   have : ∀ (α : Type) [FiniteCoords ℝ α] (f : α → Vec2 D.n ℝ) (i : ℕ) [K.BoundedGraphInput realOrder (K.hFrame7 s.1) f i], K.IsBoundedDefinable realOrder (K.hFrame7 s.1) (fun _ a => f a ∈ O) (max 5 i + 2) :=
     K.IsBoundedDefinable.adCentralizer (S := fun _ y => y ∈ O) ⟨K.le_affineLineGrading_of_le _ _ 5, K.P.predicate_bound_mono d (K.le_affineLineGrading_of_le _ R 5)⟩
   obtain ⟨q, a, k⟩ := K.everyAtom.exists_finite_valuation_conditions (Fin D.n) (A 1 R) _ (s.1.trans (AlgebraicHeight.le_ack_iterate2 1 R)) (K.le_ack_six_of_scale_bound s.1 _)
-    (K.P.predicate_bound_mono (K.predicate_bound_of_prod_unit (K.hFrame7 s.1) 99) (K.double_ack_level_le_ack_six s.1 99)) (controlled_approx_of_same_point o ne)
+    (K.P.predicate_bound_mono (K.predicate_bound_of_prod_unit (K.hFrame7 s.1) 99) (K.double_ack_level_le_ack_six s.1 99)) (interior_commuting_centralizer_nonempty o ne)
   obtain ⟨⟨x, hxMem, hx, e⟩, k⟩ := k (countable_algebraicClosure_rat q) ((dist_self _).trans_le (by positivity))
   have m : ∀ {z}, z ∈ D.lieCenter (ℚ ∙ q) ↔ ad D.L ℚ q *ᵥ z = 0 := mem_centralizer_iff2.trans ⟨fun h => h q (Submodule.mem_span_singleton_self q), fun h x hx => by
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx

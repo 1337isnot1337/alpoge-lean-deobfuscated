@@ -169,7 +169,7 @@ open PureShimura2 PureShimura2.extendLie in
 theorem degreeBlock : PointMorphisms ∧ hTwoLeC ∧ FieldEmbeddingTransfer ∧ DiagonalAbsoluteValueEstimates ∧ ValuativeCertificate ∧ growthStatement ∧ ConjugateSubvarietyExistence ∧ ConjugateSubvarietyRigidity ∧ InertiaFiniteness ∧ heckeOperatorAxioms ∧ MixedArithmeticStatement ∧ GramDeterminantAndGenerationBounds ∧ galoisConjugationCompatibility ∧ discLiftingCriterion := by
   have ex := (uniform_period_probe o)
   have fn := (FinitenessBranchBridge.bridge_domain_step_input o)
-  have := R.shiftDerivation; have := R.etale_coordinate_ring_properties; have := R.pushout_with_derivations_exists; have := R.torsion_bound_of_projection_inputs; have := R.composeLeft; have := R.push; have := R.exists_pow_eval_lower_bound; have := R.hElim2
+  have := R.exists_etale_coord_derivations; have := R.etale_coordinate_ring_properties; have := R.pushout_with_derivations_exists; have := R.torsion_bound_of_projection_inputs; have := R.composeLeft; have := R.push; have := R.exists_pow_eval_lower_bound; have := R.hElim2
   have := R.cast_val_of_dvd; have := R.approxClosure_isSystem; have := R.root_of_unity_rigidity_holds; have := R.finiteness_consequence_of_existence ex; have := isAdmissible.exists_scaled_trace_projection; have := IntegralClosureEtale.etale_localization_integral_closure_holds; have := EtaleIntegralityCriteria.etale_finite_of_bounded_derivations; have := EtaleAnalyticContinuation.imp_of_const
   have := matrixSubring2.P.frame_chart_exists; have := matrixSubring2.P.transport_compatibility_assembly; have := matrixSubring2.P.int; have := hKindsBound; have hFnSpec := sigma_equivariant fn; have := point2
   have : uniformGeneralTypeBound := level2 (evalRight ‹_› ‹_›) ‹_› ‹_›

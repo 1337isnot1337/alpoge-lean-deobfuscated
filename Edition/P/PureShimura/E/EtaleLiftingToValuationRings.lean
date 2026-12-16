@@ -30,7 +30,7 @@ theorem composeLeft : HolomorphicCoordinateHeightComparison := fun n R _ t h p h
   have := IsPrincipalIdealRing.of_surjective (mk (I p ℤ)) mk_surjective
   obtain ⟨-, m, e, e1, e2⟩ := isReduced_and_idempotents_of_etale (etaleModP_evalHom_iff.1 (etaleIdentityChart_of_etale (p := p) h))
   obtain ⟨-, m', f, f1, f2⟩ := isReduced_and_idempotents_of_etale h
-  have : ∀ i, ∃ a, mk (I p R) a = e i ∧ GroundRelation p (algebraMap R (Localization.Away a) ∘ t) := fun i => by
+  have : ∀ i, ∃ a, mk (I p R) a = e i ∧ EtaleCoordsWithDomainQuotient p (algebraMap R (Localization.Away a) ∘ t) := fun i => by
     have := e2 i
     obtain ⟨a, ha⟩ := mk_surjective (e i)
     obtain ⟨j, b⟩ := exists_idempotent_eq_one f1 ((mk (span {1 - e i})).comp (mk (I p R)))

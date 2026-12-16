@@ -45,7 +45,7 @@ theorem bounded_index_preimage_holds [PureShimuraBounds2.T.Sc] [PureShimuraBound
     exact ⟨one_ne_zero, Nat.succ_le_of_lt (by positivity)⟩
   obtain ⟨proj2, le', hDetProp, sl, sl', -⟩ := s.proj2
   obtain f | f | ⟨rep, f⟩ := hRho.2
-  · exact one (tor _ s.R τ.h sl proj2.mu.2.2.2.2.2 τ.htPos2.mem.1 (fun _ => ⟨controlled_approx_of_same_point hRelZero.le _, controlled_approx_of_same_point hRelZero.le _⟩) f)
+  · exact one (tor _ s.R τ.h sl proj2.mu.2.2.2.2.2 τ.htPos2.mem.1 (fun _ => ⟨isBoundedApproximation_refl hRelZero.le _, isBoundedApproximation_refl hRelZero.le _⟩) f)
   · exact one (tor _ s.R' τ.hw sl' le' τ.htPos2.w.1 N f)
   obtain ⟨hRep, h'⟩ := ex l rep
   have slotDegree := s.hy.2.2.1

@@ -11,7 +11,7 @@ namespace PureShimuraBounds2.ValuationMatrixBounds.ExponentialChartBounds
 open PureShimura2 PureShimura2.Datum2 Matrix Complex Metric K Function
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open H (modularAction)
-variable {F : ℕ → ℕ} {S : Scheme2} (idealUnit : N.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hResidueLift2 : EntrywiseAnalyticAt.SideFactorFamily) (g : GroundRelation F)
+variable {F : ℕ → ℕ} {S : Scheme2} (idealUnit : N.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hResidueLift2 : EntrywiseAnalyticAt.SideFactorFamily) (g : MonotoneWithAckermannLowerBound F)
 
 theorem theta_coord_le_factor_mul_norm {D : Datum2} {C : D.ThetaFamilyData} {i} (h : {i} ∈ C.𝒯 3) (y) : ‖C.θ 3 y i‖ ≤ productNorm C y * ‖C.θ 3 y‖ := by
   have := Finset.single_le_sum (f := fun T => ∏ i ∈ T, ‖C.θ 3 y i‖ / ‖C.θ 3 y‖) (fun T _ => by positivity) h

@@ -26,7 +26,7 @@ theorem galois_theta_compat_of_mono {F G : ℕ → ℕ} {S : Scheme2} (c2 : Pure
 theorem galois_theta_compat {F : ℕ → ℕ} {S : Scheme2} (c2 : PureShimura2.F.hTwoLeC) (hcLe2 : ThetaRatioBounded F S) (nm : ComplementaryIndex F S) : SpecialPointGaloisTriviality F S :=
   galois_theta_compat_of_mono c2 hcLe2 nm fun _ => le_rfl
 
-theorem galois_theta_compat_of_ground {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F) (c2 : PureShimura2.F.hTwoLeC) (hcLe2 : ThetaRatioBounded F S) (nm : ComplementaryIndex F S) : SpecialPointGaloisTriviality (hxPolar F) S :=
+theorem galois_theta_compat_of_ground {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (c2 : PureShimura2.F.hTwoLeC) (hcLe2 : ThetaRatioBounded F S) (nm : ComplementaryIndex F S) : SpecialPointGaloisTriviality (hxPolar F) S :=
   galois_theta_compat_of_mono c2 hcLe2 nm fun R => g.hMax2 1
 
 end PureShimuraBounds2.M

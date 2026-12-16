@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace Bound2.ConstructibleImages
 open MvPolynomial Filter Topology Bound2.A
 
-theorem controlled_approx_of_same_point {R : Type} [CommRing R] {C : Set (PrimeSpectrum R)} (h : IsConstructible C) (q : PrimeSpectrum R) :
+theorem exists_not_mem_mem_iff_of_isConstructible {R : Type} [CommRing R] {C : Set (PrimeSpectrum R)} (h : IsConstructible C) (q : PrimeSpectrum R) :
     ∃ r ∉ q.asIdeal, ∀ m : PrimeSpectrum R, q ≤ m → r ∉ m.asIdeal → (m ∈ C ↔ q ∈ C) := by
   induction h using IsConstructible.empty_union_induction with
   | open_retrocompact U hU _ =>
@@ -39,7 +39,7 @@ theorem exists_principal_open_subset_image2 (dot_killing_invariant : GenericFilt
     rw [← isConstructible_compl]
     exact IsRetrocompact.isConstructible (PrimeSpectrum.isClosed_zeroLocus _).isOpen_compl fun _ _ _ =>
       TopologicalSpace.NoetherianSpace.isCompact _
-  obtain ⟨r, hRMem9, h⟩ := controlled_approx_of_same_point (PrimeSpectrum.isConstructible_comap_image (RingHom.FinitePresentation.of_finiteType.1 hFiniteType) hConstructible) ⟨_, defect_ideal_is_prime fun k => aeval y (θ k)⟩
+  obtain ⟨r, hRMem9, h⟩ := exists_not_mem_mem_iff_of_isConstructible (PrimeSpectrum.isConstructible_comap_image (RingHom.FinitePresentation.of_finiteType.1 hFiniteType) hConstructible) ⟨_, defect_ideal_is_prime fun k => aeval y (θ k)⟩
   refine ⟨r, hRMem9, fun s hs hr => ?_⟩
   obtain ⟨P, hP, e⟩ := (h ⟨_, defect_ideal_is_prime s⟩ hs fun c => hr ((aeval_eq_eval3 s r).symm.trans c)).2 ⟨⟨_, defect_ideal_is_prime y⟩, fun _ h => h, PrimeSpectrum.ext (Ideal.ext fun Q => by
     show aeval y (bind₁ θ Q) = 0 ↔ aeval _ Q = 0

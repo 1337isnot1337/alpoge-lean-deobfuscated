@@ -1,6 +1,6 @@
 /- Reading edition
-Encodes partial ring maps as subrings of a product and extends a residue field map across
-adjoining an element when the extended maximal ideal remains proper.
+Applies Zorn’s lemma to graphs of partial ring maps. A map into an
+algebraically closed field extends to a valuation ring of the ambient field.
 -/
 
 import P.AbelianHeights.F.FunctionFieldGaloisCharacters

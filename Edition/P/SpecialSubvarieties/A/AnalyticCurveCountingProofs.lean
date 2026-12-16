@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.C.Geodesic
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial Metric PureShimura2.LinearGroup.isChartPlace
-open PureShimuraBounds2 (A ContainsSpecialLinear2 isBoundedDatum LevelFunction GroundRelation hxPolar)
+open PureShimuraBounds2 (A ContainsSpecialLinear2 isBoundedDatum LevelFunction MonotoneWithAckermannLowerBound hxPolar)
 open PureShimuraBounds2.Setup6 (segmentProfile constantLift standardProductBasis up)
 open MixedShimura3.N (GaussianFiltrationData UniformPowerComparison degreePair comparison_iff slice_and_transcendence_of_curve)
 open MixedShimura3.J (conj_mul_eq2 b2 secondBlock_blockDiag)
@@ -44,11 +44,11 @@ theorem level_function_mono2 (a : OptimalSubvarietyInputs) {y} (h : LevelFunctio
   have q : (R : ℝ) ≤ R' := Nat.cast_le.2 l
   exact ⟨P, fun i j => ⟨(s i j).1.trans (Int.ofNat_le.2 l), (s i j).2.trans (Int.ofNat_le.2 l)⟩, m, χ,
     (a.G.f.hSubstitutionInput _ Unit _ _ χ (one_div_pos.2 p) w).1 _ (one_div_pos.2 (p.trans_le q)) (one_div_le_one_div_of_le p q)⟩
-theorem jordan_bounded_at_scale (a : OptimalSubvarietyInputs) (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) (inducedMap : GroundRelation F) (b : ContainsSpecialLinear2 R) (l : g + r ≤ R) {T : Siegel2.CoordinateFamily (g + r)} (h : ZilberPink3.JordanSl2Decomposition T) : MixedShimura2.IsReducedMixedPoint (1 / F R) T := by
+theorem jordan_bounded_at_scale (a : OptimalSubvarietyInputs) (prod_pow_bounds : Siegel2.N.SiegelReductionBound2) (inducedMap : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (l : g + r ≤ R) {T : Siegel2.CoordinateFamily (g + r)} (h : ZilberPink3.JordanSl2Decomposition T) : MixedShimura2.IsReducedMixedPoint (1 / F R) T := by
   have p : (0 : ℝ) < Siegel2.N.reduce2 g := by unfold Siegel2.N.reduce2; positivity
   have q : (Siegel2.N.reduce2 g : ℝ) ≤ F R := Nat.cast_le.2 ((ZilberPink3.S.dimension_constant_le_E_one b (le_self_add.trans l)).trans (iterate_bound_step (m := 0) inducedMap b le_rfl))
   exact ⟨h.1, (a.G.f.hTangentLift _).2.1 _ _ _ (one_div_pos.2 (p.trans_le q)) (one_div_le_one_div_of_le p q) ((prod_pow_bounds g).2 _ h.2.1), h.2.2⟩
-theorem composed_coordinate_bound_le_ack (inducedMap : GroundRelation F) (b : ContainsSpecialLinear2 k) (h1 : g + r ≤ k) (h2 : B.E.n ≤ k) : ∃ m, (∀ U (T : Siegel2.CoordinateFamily (g + r)), MixedShimura2.exists_lift_embedding U T < m ∧ MixedShimura2.prod_mul_pow_eq_prod_updates U T < m) ∧
+theorem composed_coordinate_bound_le_ack (inducedMap : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 k) (h1 : g + r ≤ k) (h2 : B.E.n ≤ k) : ∃ m, (∀ U (T : Siegel2.CoordinateFamily (g + r)), MixedShimura2.exists_lift_embedding U T < m ∧ MixedShimura2.prod_mul_pow_eq_prod_updates U T < m) ∧
     (m + m + 2) * 3 ≤ F k ∧ Fintype.card (MixedShimura3.N.LayeredIndex B r) ≤ F k ∧ m * m * (F (F k) * k) ≤ F (F (F k)) := by
   have m1 : 4 * ((g + r) * (g + r)) + 1 ≤ A 3 k := PureShimuraBounds2.Setup6.ad b (segmentProfile b (constantLift b (by norm_num)) (segmentProfile b (j := 0) h1 h1)) (constantLift b (by norm_num))
   have rho_inv_mul_rho := segmentProfile b (PureShimuraBounds2.Setup6.ad b (j := 0) h1 h1) (PureShimuraBounds2.Setup6.ad b (j := 0) h1 h1)
@@ -98,7 +98,7 @@ theorem diagonal_slice_embedding {B₂ : MixedDatum (g + g)} {e : Fin B.D.n ⊕ 
   · rintro (⟨i, j⟩ | i)
     exacts [⟨_, k' (.inr i) (.inr j)⟩, ⟨_, k (.inr i)⟩]
 
-variable (l1 : SpecialSubvarietyAxioms) (rel : BoundedSeminormKernelGenerators) (inducedMap : GroundRelation F) {κ β : Type} {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝔉 : Vec2 B.D.n ℝ → Prop}
+variable (l1 : SpecialSubvarietyAxioms) (rel : BoundedSeminormKernelGenerators) (inducedMap : MonotoneWithAckermannLowerBound F) {κ β : Type} {θ : Vec2 B.D.n ℝ → κ → ℂ} {𝔉 : Vec2 B.D.n ℝ → Prop}
 include l1 rel inducedMap
 theorem exists_curve_in_zero_locus_of_card_gt (routing_lower_bound : SpecialLocalParametrization) {j : B.P r → B'.P r'} (hjProp3 : SymplecticGrowth j) (scaledBoxBudget : ContainsSpecialLinear2 k) (raw : ZeroSetCurveProperty r M B θ 𝔉 (F k) (F (F k))) (h1 : g' + r' ≤ k)
     (h2 : B'.E.n ≤ k) {T : Finset (B.P r)} {l : B.P r → B'.L r'} {f : β → MvPolynomial (MixedShimura2.PreservesUpper g r M × κ) ℂ} (e0 : 0 < e) (e1 : e ≤ k)

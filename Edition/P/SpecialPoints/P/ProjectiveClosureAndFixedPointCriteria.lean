@@ -46,6 +46,6 @@ def TripleProductDiagonalIsolation : Prop := ∀ (D : Datum2) M w r (z z' : _ �
     InZariskiClosure D.X (fun x => signMatrix (z₁ x) (z x) (z' x)) (signMatrix q.1 q.2 q.2) → Orthogonal2 (z₁ y) q.1 ∧ Orthogonal2 (z y) q.2
 def DiagonalIsolationReduction : Prop := hLtMulDivSucc.ModelChartReductionBridge → hPowDiv2.QuadraticFieldExtensionBound → CompactProjectiveRealization → LevelThreeLocalFreeness → TripleProductDiagonalIsolation
 def ContractingStabilizerReduction : Prop := Siegel2.F.domainAutomorphismProperties → hPowDiv2.QuadraticFieldExtensionBound → BoundedContractingStabilizers (A 20)
-def SamplingToRankEmbeddingReduction : Prop := hLtMulDivSucc.ModelChartReductionBridge → hPowDiv2.QuadraticFieldExtensionBound → LinearDescentOfTrivialTorsionFiber → GlobalProportionalityOfForms → CompactProjectiveRealization → BoundedProjectiveClosure → BoundedLevelChangeOfForms → TripleProductDiagonalIsolation → BoundedContractingStabilizers (A 20) → ∀ F, GroundRelation F → RankEmbeddingsFromSampling F
+def SamplingToRankEmbeddingReduction : Prop := hLtMulDivSucc.ModelChartReductionBridge → hPowDiv2.QuadraticFieldExtensionBound → LinearDescentOfTrivialTorsionFiber → GlobalProportionalityOfForms → CompactProjectiveRealization → BoundedProjectiveClosure → BoundedLevelChangeOfForms → TripleProductDiagonalIsolation → BoundedContractingStabilizers (A 20) → ∀ F, MonotoneWithAckermannLowerBound F → RankEmbeddingsFromSampling F
 
 end PureShimuraBounds2.hBetaLe5

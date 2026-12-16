@@ -14,7 +14,7 @@ namespace PureShimuraBounds2.ValuationMatrixBounds
 open PureShimura2 PureShimura2.Datum2 K K.P
 open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram)
 
-theorem auxiliaryBound_scale {F : ℕ → ℕ} (g : GroundRelation F) : BoundedGenericLift2 (hxPolar F) := by
+theorem auxiliaryBound_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : BoundedGenericLift2 (hxPolar F) := by
   intro D R b h l
   have := equivalenceExtension.scaleOfGrowthBound everyAtom.real_equivalence_extension g h.1
   have : DomainSizeBound (scaleOfGrowthBound g h.1) D 0 := ⟨h⟩

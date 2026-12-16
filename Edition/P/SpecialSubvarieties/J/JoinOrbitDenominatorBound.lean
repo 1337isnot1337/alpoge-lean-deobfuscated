@@ -15,7 +15,7 @@ namespace ShimuraComponentBounds.DomainPointBounds
 open Matrix PureShimura2 PureShimura2.L PureShimura2.LinearGroup PureShimuraBounds2 PureShimuraBounds2.K
 open PureShimuraBounds2.ValuationMatrixBounds (bounded_datum_mono2 bounded_coords_mono2)
 variable {F : ℕ → ℕ} {R : ℕ} {D D' E : Datum2}
-variable (g : GroundRelation F)
+variable (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem sup_orbit_bound {c : ℕ} (c1 : c ≤ A 30 R) (h : ∀ U X, SpannedByBounded U X → ∀ y, D.TorsionMatrixCompatibility U y → ∃ N ≤ (X + 2) ^ c, D.PrimePowerOrbitLocalSpec U N) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) (s : isBoundedDatum D R)
     {U V : ShiftedBaseIndex D.n} {y m n} (u : D.TorsionMatrixCompatibility U y) (v : D.TorsionMatrixCompatibility V y) (w : D.TorsionMatrixCompatibility (U ⊔ V) y)

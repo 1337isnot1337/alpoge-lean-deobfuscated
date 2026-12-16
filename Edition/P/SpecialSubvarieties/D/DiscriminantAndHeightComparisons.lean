@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum
-open PureShimuraBounds2 (ContainsSpecialLinear2 GroundRelation StrongGrowth hxPolar isBoundedDatum logT)
+open PureShimuraBounds2 (ContainsSpecialLinear2 MonotoneWithAckermannLowerBound StrongGrowth hxPolar isBoundedDatum logT)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht logRootDiscriminant2 LaurentPoly isInertConjugate)
 def DiscriminantOfAdjoin : Prop := ∀ (K k : ComplexSubfield) [NumberField K] [NumberField k] (κ : Type) [Fintype κ] (ξ : κ → ℂ)
   (T : Finset (κ → ℂ)) (lam : (κ → ℂ) → ℝ), k = K ⊔ IntermediateField.adjoin ℚ (Set.range ξ) → ↑T = MixedShimura2.Special2.HasBoundedDuplicationModel K ξ \ {ξ} →

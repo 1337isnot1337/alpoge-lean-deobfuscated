@@ -16,10 +16,10 @@ open PureShimura2 Matrix Complex PureShimura2.L PureShimura2.Lie PureShimura2.LT
 variable {F G : Sc} {R R' k n r : ℕ} {L : LieLattice2 n} {J : Vec2 n ℝ} {E : Top.TriBits} {M : IntSquareMatrix r} {U : ShiftedBaseIndex n} {x y : Vec2 n ℂ} {z : ℂ}
 
 theorem b2 (b : ContainsSpecialLinear2 R) (h : k ≤ 65536 := by omega) : k ≤ R := h.trans b
-theorem ack_one_le (g : GroundRelation F) (R : ℕ) : A 1 R ≤ F R := (monotone_A (by omega) R).trans (g.le R)
-theorem self_le (g : GroundRelation F) (R : ℕ) : R ≤ F R := (le_ack_iterate2 1 R).trans (ack_one_le g R)
-theorem tensorPow_iterate_le (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (k : ℕ) (h : k ≤ 16384 := by omega) : scale2^[k] R ≤ F R := (iterate_le_A_one_of_large b h).trans (ack_one_le g R)
-theorem up (g : GroundRelation F) (R j k : ℕ) (h : j ≤ k := by omega) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (self_le g) h R
+theorem ack_one_le (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : A 1 R ≤ F R := (monotone_A (by omega) R).trans (g.le R)
+theorem self_le (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : R ≤ F R := (le_ack_iterate2 1 R).trans (ack_one_le g R)
+theorem tensorPow_iterate_le (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (k : ℕ) (h : k ≤ 16384 := by omega) : scale2^[k] R ≤ F R := (iterate_le_A_one_of_large b h).trans (ack_one_le g R)
+theorem up (g : MonotoneWithAckermannLowerBound F) (R j k : ℕ) (h : j ≤ k := by omega) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (self_le g) h R
 theorem vector_bound_mono2 {σ K : Type} [CommRing K] {x : σ → K} (h : IsIrreducibleClosed R x) (l : R ≤ R') : IsIrreducibleClosed R' x := fun i => alg_bound_mono (h i) l
 theorem lie_lattice_bound_mono (h : BoxRow R L) (l : R ≤ R') : BoxRow R' L := ⟨h.1.trans l, h.2.1.trans l, fun i j k => (h.2.2 i j k).trans (Int.ofNat_le.2 l)⟩
 theorem height_bound_map_iff {K : Type} [CommRing K] (f : K →+* ℂ) (i : Function.Injective f) {x : K} : flagWeightsSatisfy R (f x) ↔ flagWeightsSatisfy R x :=
@@ -98,7 +98,7 @@ theorem bound_f_of_bound_e (s : BoxRow R L) {i : Fin r} (h : IsIrreducibleClosed
   exact (congrArg (flagWeightsSatisfy _) e).mpr this
 omit P
 
-theorem root_data_bounds_of_linear_estimates (g : GroundRelation F) (h : ∀ R, hxPolar F R ≤ G R) (lin : GaloisAnnihilatorHeightBound F) (hSignSq : tripleNormLimit F) : frameCoordinateAndSubspaceBounds G := fun D R J E r M U P s hs2 _ p => by
+theorem root_data_bounds_of_linear_estimates (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, hxPolar F R ≤ G R) (lin : GaloisAnnihilatorHeightBound F) (hSignSq : tripleNormLimit F) : frameCoordinateAndSubspaceBounds G := fun D R J E r M U P s hs2 _ p => by
   have t := degree_blockSum_ge P
   have hp : J ∈ periodPoints2 D.L := connectedComponentIn_subset _ _ hs2
   have hIterLe15 : ∀ k, k ≤ 99 → F^[k] R ≤ G R := fun k l => (up g R k 99).trans (h R)
@@ -161,7 +161,7 @@ def InputCodeIndex (H : Submodule ℂ (Vec2 n ℂ)) (Q : Vec2 n ℂ → Prop) : 
   (∀ x ∈ H, ∀ z ∈ H, ad L ℂ x *ᵥ z = 0) ∧ (∀ z, (∀ x ∈ H, ad L ℂ x *ᵥ ad L ℂ x *ᵥ z = 0) → z ∈ H) ∧
   ∀ (β : Vec2 n ℂ →ₗ[ℂ] ℂ) z, z ≠ 0 → (∀ x ∈ H, ad L ℂ x *ᵥ z = β x • z) → ∃ w : Vec2 n ℂ, w ≠ 0 ∧ (∀ k, w k ∈ E) ∧ Q w ∧
     ∀ x ∈ H, ad L ℂ x *ᵥ w = β x • w ∧ ad L ℂ x *ᵥ star w = -β x • star w
-theorem exists_bounded_conjugate_root_vectors (g : GroundRelation F) (ln : GaloisAnnihilatorHeightBound F) (ev : EigenvalueWeightBound F) (s : BoxRow R L) (h : y ∈ periodPoints2 L) {a : ShiftedBaseIndex n} (a0 : hasBoundedSpanningSet R a) (a1 : y ∈ project2 a)
+theorem exists_bounded_conjugate_root_vectors (g : MonotoneWithAckermannLowerBound F) (ln : GaloisAnnihilatorHeightBound F) (ev : EigenvalueWeightBound F) (s : BoxRow R L) (h : y ∈ periodPoints2 L) {a : ShiftedBaseIndex n} (a0 : hasBoundedSpanningSet R a) (a1 : y ∈ project2 a)
     (a2 : ∀ z, z ∈ a ↔ ∀ x ∈ a, ad L ℚ x *ᵥ z = 0) : ∃ H E, IsSpecialPoint E ∧ IsBoundedIntegral (F^[2] R) E ∧ InputCodeIndex L y E H (IsIrreducibleClosed (F^[4] R)) := by
   have hc : ∀ x, x ∈ Submodule.span ℂ (hLowBound3 n '' a) ↔ ∀ t ∈ a, ad L ℂ (hLowBound3 n t) *ᵥ x = 0 := fun x =>
     (mem_span_iff_functionals (R := ℂ)).trans ⟨fun k t u => funext fun i => (forall_dual_apply_eq_zero_iff ℚ _).1 fun φ =>
@@ -281,7 +281,7 @@ theorem root_data_of_conjugate_root_vectors (aut : Siegel2.F.domainAutomorphismP
     simp only [map_sum, map_mul, map_intCast, hμ, mul_left_comm _ I, ← Finset.mul_sum, mul_right_inj' I_ne_zero] at hMRelation
     exact (show v ⬝ᵥ μ σ = m by exact_mod_cast hMRelation) ▸ m1
 
-theorem root_data_of_eigenvalue_and_torsion (aut : Siegel2.F.domainAutomorphismProperties) (g : GroundRelation F) (h : ∀ R, hxPolar F R ≤ G R) (ln : GaloisAnnihilatorHeightBound F) (ev : EigenvalueWeightBound F) (tor : ConditionalRationalTorsionBound F) : boundedFullFrameExists G := fun D R s hCommutant2 => by
+theorem root_data_of_eigenvalue_and_torsion (aut : Siegel2.F.domainAutomorphismProperties) (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, hxPolar F R ≤ G R) (ln : GaloisAnnihilatorHeightBound F) (ev : EigenvalueWeightBound F) (tor : ConditionalRationalTorsionBound F) : boundedFullFrameExists G := fun D R s hCommutant2 => by
   have hIterLe15 : ∀ k, k ≤ 99 → F^[k] R ≤ G R := fun k l => (up g R k 99).trans (h R)
   have sl := fun k => lie_lattice_bound_mono (L := D.L) ⟨s.1, s.2.1⟩ (up g R 0 k)
   obtain ⟨y, -, a, hAProperty, a2, a0, y2⟩ := tor D R Set.univ s isOpen_univ (fun _ _ _ _ _ _ => trivial)

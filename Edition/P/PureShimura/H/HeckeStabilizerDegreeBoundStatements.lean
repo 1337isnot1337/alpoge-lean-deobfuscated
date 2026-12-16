@@ -22,7 +22,7 @@ def modularFormSet (D : Datum2) (Γ : Subgroup (IntGL D.n)) (k : ℕ) : Set (Vec
 def leftKer (D : Datum2) (Γ : Subgroup (IntGL D.n)) (U : ShiftedBaseIndex D.n) (x : Vec2 D.n ℝ) (d : ℕ) : Prop := extendedDegree (modularFormSet D Γ) (D.scheme_bound_of_auxiliary_inputs U x) (D.hFinMod U x) d
 def fixedSubspace {n : ℕ} {ι : Type} (δ : ι → SquareMatrix n ℚ) : ShiftedBaseIndex n := ⨅ j, LinearMap.ker (δ j - 1).mulVecLin
 
-def ModularFormSpaceAxioms : Prop := ∀ D : Datum2, (∀ Γ, GroundRelation (modularFormSet D Γ)) ∧ (∀ M (κ : Type) [Fintype κ] θ 𝒯, D.Base M (κ := κ) θ 𝒯 →
+def ModularFormSpaceAxioms : Prop := ∀ D : Datum2, (∀ Γ, IsGradedFunctionAlgebra (modularFormSet D Γ)) ∧ (∀ M (κ : Type) [Fintype κ] θ 𝒯, D.Base M (κ := κ) θ 𝒯 →
     ∃ k₀, GradedFunctionFramework D.X θ 𝒯 (modularFormSet D (D.level2 M)) k₀) ∧ ∀ α Γ Γ' k f, D.EquivariantBasisChanges D α → Γ ≤ D.level2 1 → Γ' ≤ D.level2 1 →
     (∀ γ ∈ Γ', ∃ γ' ∈ Γ, queryKey γ'.1 * α = α * queryKey γ.1) → f ∈ modularFormSet D Γ k → (fun x => f (reindexRat α x) / D.idx5 (hMem8 α) x ^ k) ∈ modularFormSet D Γ' k
 def BoundTransferStatement : Prop := ∀ (D : Datum2) Γ Γ' M B Z y₀ (s : Finset (IntGL D.n)), GradingRep D Γ M → GradingRep D Γ' M → Γ ≤ Γ' → B ⊆ D.X → IsIntegralZeroSet (modularFormSet D (D.level2 M)) B →

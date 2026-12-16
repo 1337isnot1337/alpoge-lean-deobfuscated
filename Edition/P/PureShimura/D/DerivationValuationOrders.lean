@@ -153,7 +153,7 @@ theorem valuation_eq_generator_pow : InertiaFixedValuationPower := by
       rw [mul_div_cancel₀ _ p0]
       exact mul_mem (thetaChar.mem_of_mem_polyImage t (var_mem_integral_hull T i)) (mem_inertiaFixedRing_iff.1 (derivation_preserves_fixedRing (has_small_quotient_adjoin hT.1) exists_seq_incongruent_mod_prime (fun x => ⟨_, hδ x⟩) (mem_inertiaFixedRing_iff.2 u)) O t).1
     · obtain ⟨a, -, -, h⟩ := F O t l
-      exact controlled_approx_of_same_point h (natCast_mem O a)
+      exact mem_of_valuation_sub_lt_one h (natCast_mem O a)
   have G : ∀ O (a : ℕ), thetaChar (intPolyEval T) V O → O.valuation (T i * δ φ / φ - a) < 1 → V.valuation (T i * δ φ / φ - a) < 1 :=
     fun O a t l => by
       have := t.2 (w * (T i * δ φ / φ - a)) (mul_sub w _ _ ▸ hWAux.sub _ (hWSpec.mul _ (mem_integral_hull_iff_integral.1 (natCast_mem _ a))))

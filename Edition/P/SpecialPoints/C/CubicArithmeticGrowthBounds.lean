@@ -29,10 +29,10 @@ lemma hMonoLeft (a : x ≤ G + 3) (b : y ≤ G) (c : z ≤ G) : x * (y * z) ≤ 
   (Nat.mul_le_mul a (Nat.mul_le_mul (b.trans le_self_add) (c.trans le_self_add))).trans_eq (pow_three _).symm
 lemma le_A_succ_of_le_cube (h : x ≤ (A j R + 3) ^ 3) : x ≤ A (j + 1) R := (ad_cube_zero_real_cast h).trans_eq (A_succ j R).symm
 lemma FieldInequalityAt {k : ℕ} (h : x ≤ A j y) (l : y ≤ A k R) : x ≤ A (j + k) R := h.trans ((monotone_A2 j l).trans_eq (A_apply_A j k R))
-lemma le_iterate_succ_of_le_cube {F : ℕ → ℕ} (g : GroundRelation F) (h : x ≤ (F^[j] R + 3) ^ 3) : x ≤ F^[j + 1] R := le_iterate_succ_of_le_A_nine g ((ad_cube_zero_real_cast h).trans (A_mono_left (by omega) _))
+lemma le_iterate_succ_of_le_cube {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : x ≤ (F^[j] R + 3) ^ 3) : x ≤ F^[j + 1] R := le_iterate_succ_of_le_A_nine g ((ad_cube_zero_real_cast h).trans (A_mono_left (by omega) _))
 end
 attribute [local irreducible] A
-lemma discriminant_estimates_le_bound {F : ℕ → ℕ} (g : GroundRelation F) {R X n s ρ m k e e₁ τ : ℕ} (hn : n ≤ R) (hs : s ≤ R) (hk : k ≤ R) (he : e ≤ R) (hτ : τ ≤ R) (hρ : ρ ≤ A 1 n)
+lemma discriminant_estimates_le_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R X n s ρ m k e e₁ τ : ℕ} (hn : n ≤ R) (hs : s ≤ R) (hk : k ≤ R) (he : e ≤ R) (hτ : τ ≤ R) (hρ : ρ ≤ A 1 n)
     (hm : m ≤ A 1 (s + ρ)) (h1 : e₁ ≤ A 2 (s + ρ + n)) {q e' : ℕ} (hq : q + e' ≤ F^[3] (R + ρ + e₁ * (k * (1 + 2 * τ) + e))) :
     F (R + q) ≤ F^[9] R ∧ ∀ j, j ≤ 8 * (2 * R * ((X + 2) * (R * (X + 2) ^ R)) ^ R) ^ 2 →
       m * (2 * (k * (1 + 2 * τ) + e)) * j + ρ + e' * j ≤ F^[9] (R + X) := by

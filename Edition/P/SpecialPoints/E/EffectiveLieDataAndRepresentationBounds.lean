@@ -20,7 +20,7 @@ open PureShimura2.hPowDiv2 (hMem8 complexRho Intertwining2 FixedLocusEmbedding G
 abbrev Sc := ℕ → ℕ
 abbrev IsIntegralAutomorph := ℂ ≃+* ℂ
 abbrev IntSquareMatrix (r : ℕ) := Matrix (Fin r) (Fin r) ℤ
-def forAllIteratedGrowthScales (X : Sc → Prop) : Prop := ∀ F, GroundRelation F → X (hxPolar F)
+def forAllIteratedGrowthScales (X : Sc → Prop) : Prop := ∀ F, MonotoneWithAckermannLowerBound F → X (hxPolar F)
 
 section
 variable (R : ℕ) {n : ℕ}
@@ -94,7 +94,7 @@ def BoundedWeightReflection : Prop := ForAllThetaCoordinateModels fun D E _ A P 
   (∀ j, P'.μ σ₀ j = P.μ σ₀ j - A j i * P.μ σ₀ i) ∧ ∀ σ, ¬ LT.A.Place2 E σ σ₀ → P'.μ σ = P.μ σ
 def boundedWeightRealization : Prop := ForAllThetaCoordinateModels fun D E r A P R => P.IsGaloisCompatible2 → ∀ μ : IsIntegralAutomorph → Fin r → ℤ, (∀ σ, wronskianDet2 A (P.μ σ) (μ σ)) →
   (∀ σ σ', (∀ a ∈ E, σ' a = star (σ a)) → μ σ' = -μ σ) → ∃ J ∈ D.X, ∃ P' : RationalSlTwoFrame D.L J E A ⊤, P'.IsGaloisCompatible2 ∧ P'.μ = μ ∧ SubFamily (F R) P' ∧ IsIrreducibleClosed (F R) J
-def weightRealizationFromReflections : Prop := ∀ F, GroundRelation F → BoundedWeightReflection F → boundedWeightRealization (integerLogHeight (hxPolar F))
+def weightRealizationFromReflections : Prop := ∀ F, MonotoneWithAckermannLowerBound F → BoundedWeightReflection F → boundedWeightRealization (integerLogHeight (hxPolar F))
 def ResiduePowerLifting : Prop := ForAllThetaCoordinateModels fun D E' _ A P' R => ∀ E, IsSpecialPoint E → E' ≤ E → IsBoundedIntegral R E → ∃ (D' : Datum2) (φ : Matrix (Fin D'.n) (Fin D.n) ℤ), isBoundedDatum D' (F R) ∧
   Condition (F R) φ ∧ CoordinateRankEmbedding D'.L D.L φ ∧ D'.y₀ = graphPoint φ *ᵥ D.y₀ ∧
   (⊤ ≤ Submodule.span ℚ {v | ∃ ω ∈ W.boundedIntegralGeneratorData D', ∃ x, v = ω *ᵥ φ.map (Int.cast : ℤ → ℚ) *ᵥ x}) ∧
@@ -121,13 +121,13 @@ def boundedCommonFieldExtension : Prop := ∀ R (s : Finset TriBits) n, Contains
   IteratedContraction r n E ∧ ∀ E' ∈ s, E' ≤ E ∧ n * Module.finrank ℚ E' ≤ Module.finrank ℚ E
 def boundedAffineSubspaceLift : Prop := ∀ (D : Datum2) R, isBoundedDatum D R → ∃ D' α z U₀, HasCompatibleGaloisLift D D' α z ∧ boundedSubspaceWithPrime (F R) D' U₀ ∧ ReducedFourVertexData (F R) α ∧ IsIrreducibleClosed (F R) z ∧
   ∀ y ∈ D.X, realMatrix α *ᵥ y + z ∈ project2 U₀
-def affineSubspaceLiftFromInputs : Prop := ∀ F, GroundRelation F → frameCoordinateAndSubspaceBounds F → ChartStatements F → boundedFullFrameExists F → boundedWeightRealization F → ResiduePowerLifting F → boundedAbelianFrameLift F → DensePeriodSubspaceIsTop F → boundedQuotientFamily F → BlockDiagonalFactorization F → boundedCommonFieldExtension F → boundedAffineSubspaceLift (hxPolar F)
+def affineSubspaceLiftFromInputs : Prop := ∀ F, MonotoneWithAckermannLowerBound F → frameCoordinateAndSubspaceBounds F → ChartStatements F → boundedFullFrameExists F → boundedWeightRealization F → ResiduePowerLifting F → boundedAbelianFrameLift F → DensePeriodSubspaceIsTop F → boundedQuotientFamily F → BlockDiagonalFactorization F → boundedCommonFieldExtension F → boundedAffineSubspaceLift (hxPolar F)
 def positiveRepresentationTraceBounds : Prop := ∀ (D : Datum2) R, isIrreducibleDatum D → hPowDiv2.ContainsSpecialLinear2 D → hasBoundedFullSymmetricFrame R D → ∃ y t m ϱ ψ a z e, BoundedRepresentationData (D := D) (m := m) (F R) ϱ ψ a y z t e ∧
   (realSquareMatrix ψ * NormedSpace.exp ((Real.pi / 2) • LieFrameReduction.matrix_point_norm_two_sided ϱ z y)).PosDef ∧ ∃ q : ℚ, 0 < q ∧ flagWeightsSatisfy (F R) q ∧ ∀ i, ∀ y ∈ D.X, reindexRat (t i) y = y →
     ∀ v ∈ D.pp y, reindexRat (t i) v = v → ((∑ k, v k • realSquareMatrix (ϱ k)) ^ 2 * realSquareMatrix (e i)).trace = q * (v ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ v)
 def boundedEmbeddingWithoutPeriodRep : Prop := ∀ (D₁ : Datum2) R, isBoundedDatum D₁ R → isIrreducibleDatum D₁ → (¬ ∃ g m, Nonempty (HermitianTransfer.PeriodRepresentation D₁.L D₁.y₀ g m)) →
   ∃ (D : Datum2) (ι : Matrix (Fin D.n) (Fin D₁.n) ℚ), ∃ X ≤ F R, boundedSubspaceWithPrime (F R) D (LinearMap.range ι.mulVecLin) ∧ hasBoundedRepresentationData (F R) D ∧ AdmissibleExtension D₁ D ι 1 X ∧ ReducedFourVertexData (F R) ι
-def boundedEmbeddingFromInputs : Prop := ∀ F, GroundRelation F → boundedFullFrameExists F → boundedWeightRealization F → ResiduePowerLifting F → boundedCommonFieldExtension F → positiveRepresentationTraceBounds F → boundedEmbeddingWithoutPeriodRep (hxPolar F)
+def boundedEmbeddingFromInputs : Prop := ∀ F, MonotoneWithAckermannLowerBound F → boundedFullFrameExists F → boundedWeightRealization F → ResiduePowerLifting F → boundedCommonFieldExtension F → positiveRepresentationTraceBounds F → boundedEmbeddingWithoutPeriodRep (hxPolar F)
 def uniformPrimeForSubspacePoints : Prop := ∀ R D U₀, boundedSubspaceWithPrime R D U₀ → ∃ r₀ ≤ R, ∃ _ : Fact r₀.Prime, 2 < r₀ ∧ ∀ y ∈ D.X, y ∈ project2 U₀ → SourceHypotheses.Condition D r₀ y
 
 def BoundedWeightEigenbasis : Prop := ∀ D c 𝔱 R, boundedPointAndTorus R D c 𝔱 → (∀ U, normProduct.isAdaptedTripleBlock c 𝔱 U → hasBoundedSpanningSet (F R) U) ∧ {U | normProduct.isAdaptedTripleBlock c 𝔱 U}.ncard ≤ F R ∧

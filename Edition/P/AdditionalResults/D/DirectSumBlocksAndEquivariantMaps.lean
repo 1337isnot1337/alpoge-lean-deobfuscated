@@ -1,6 +1,6 @@
 /- Reading edition
-Relates equivariant maps to lower left blocks of direct sum endomorphisms and combines the
-base, common and joint inputs to derive the joint consequence.
+Identifies equivariant maps with blocks of direct sum endomorphisms. A bound for
+generators in reduced form yields bounded generators for the equivariant maps.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses

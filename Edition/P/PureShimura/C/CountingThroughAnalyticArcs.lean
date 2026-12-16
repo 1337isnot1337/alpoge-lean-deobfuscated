@@ -198,7 +198,7 @@ theorem compare_of_coordinate_dependence (h0 : GermCountingHypothesis) (sl : Loc
     (∃ x, movesTo D (G a ξ ((-fun j => I * (t j : ℂ), 0) + P M r ζ)) x₀ x) ∧ movesTo D (G a ξ (P M r ζ)) x₀ (point2 (G a ξ (P M r ζ)) x₀) ∧
       ‖point2 (G a ξ (P M r ζ)) x₀ + ∑ j, (t j / 2) • fun i => (a.N j i : ℝ)‖ ≤ B}
   have sub : 𝔉 ⊆ {ζ | (∀ j, 0 ≤ (ζ j).im) ∧ ‖(P M r ζ).2‖ < r} :=
-    fun ζ ⟨t, ht, e, _⟩ => ⟨fun j => ((box hM e hrPos5 r1.2.2.le ht).1 j).1, (controlled_approx_of_same_point hM e).2⟩
+    fun ζ ⟨t, ht, e, _⟩ => ⟨fun j => ((box hM e hrPos5 r1.2.2.le ht).1 j).1, (norm_coords_le_and_snd_lt_of_norm_add_lt hM e).2⟩
   obtain ⟨C, hC⟩ := h0 _ (Finset.univ.sup fun l => (R l).totalDegree) (Fin D.n × Fin D.n)
     ((Fin D.n × Fin D.n) ⊕ (Fin D.n × Fin D.n)) ((Fin D.n × Fin D.n) ⊕ Fin k) (Fin n) (Fin n) F 𝔉 1
     (fun ζ ⟨t, ht, e, _⟩ => (box hM e hrPos5 r1.2.2.le ht).1) (fun q hq => hFProp q (closure_mono (Set.image_mono sub) hq)) ε hε
@@ -231,7 +231,7 @@ theorem compare_of_coordinate_dependence (h0 : GermCountingHypothesis) (sl : Loc
     (fun l => Finset.le_sup (f := fun l => (R l).totalDegree) (Finset.mem_univ l))
     (fun p hp => by
       obtain ⟨t, ht, e, -, w, -⟩ := hS' hp
-      exact ⟨hS' hp, (hE p).2 ((hFBound _ _ (box hM e hrPos5 r1.2.2.le ht).2.2.2 (controlled_approx_of_same_point hM e).2 w).1 (hS2 p hp).1),
+      exact ⟨hS' hp, (hE p).2 ((hFBound _ _ (box hM e hrPos5 r1.2.2.le ht).2.2.2 (norm_coords_le_and_snd_lt_of_norm_add_lt hM e).2 w).1 (hS2 p hp).1),
         (hModelIff (v _) w).2 (hS2 p hp).2.1, fun e => ((hS2 p hp).2.2 _ _).trans hT'⟩)
     (fun p' hp' => ⟨_, key (v _) (hS2 p' hp').2.2⟩)
     (by
@@ -244,7 +244,7 @@ theorem compare_of_coordinate_dependence (h0 : GermCountingHypothesis) (sl : Loc
     (Q := fun d ζ => DefiningMatrices F (fun i j => if i = j then 1 else 0) ζ ∧ IsTranslationBound R d ζ) w (ev.mono fun ζ e' =>
       ⟨fun w' => injective_affineChart r hM (add_left_cancel (s2 _ (hδ (mem_ball_zero_iff.2 (e'.trans r1.2.1))) _
         (hδ (mem_ball_zero_iff.2 (e.trans r1.2.1))) x ((translate_iff idealUnit h₀ hξ w' _ x).1 ((translate_iff idealUnit h₀ hξ w _ x).2 u)) u)),
-      fun d y w' q => ⟨(hFBound _ _ (box hM e' hrPos5 r1.2.2.le ht).2.2.2 (controlled_approx_of_same_point hM e').2 w').2 ((hE ζ).1 q.1), (hRelIff _ w').1 q.2⟩⟩) hG⟩
+      fun d y w' q => ⟨(hFBound _ _ (box hM e' hrPos5 r1.2.2.le ht).2.2.2 (norm_coords_le_and_snd_lt_of_norm_add_lt hM e').2 w').2 ((hE ζ).1 q.1), (hRelIff _ w').1 q.2⟩⟩) hG⟩
 
 omit idealUnit h₀ relfinrank_bounds_of_orbit_card hM hV hEtaPos hAnalytic2 hUniform14
 theorem count2 : DefinabilityImpliesCounting := fun h0 _ idealUnit relfinrank_bounds_of_orbit_card sl hSl hUniform14 D M κ _ θ 𝒯 hM h3 b a V ε hV hε => by

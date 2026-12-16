@@ -25,13 +25,13 @@ theorem boundedSet_mono (l : a ≤ b) : boundedLocus D a ⊆ boundedLocus D b :=
 theorem boundedCoordinates_mono {c : D.NilpotentConeData} (h : smallCols a c) (l : a ≤ b) : smallCols b c := ⟨fun j i => (h.N j i).trans (Nat.cast_le.2 l),
   h.K.imp fun _ k => ⟨k.1.trans l, k.2⟩, h.inducedMap.imp fun _ k => ⟨fun i => rational_matrix_bound_mono2 (k.1 i) l, k.2⟩⟩
 
-theorem bounded_datum_iterate (g : GroundRelation F) (h : isBoundedDatum D R) (j : ℕ) : isBoundedDatum D (F^[j] R) := bounded_datum_mono2 h (J.ground_iterate_mono_count g j.zero_le R)
-theorem A_iterate_le_iterate (g : GroundRelation F) (R : ℕ) (h : j + 9 * i ≤ 9 * k := by omega) : A j (F^[i] R) ≤ F^[k] R := by
+theorem bounded_datum_iterate (g : MonotoneWithAckermannLowerBound F) (h : isBoundedDatum D R) (j : ℕ) : isBoundedDatum D (F^[j] R) := bounded_datum_mono2 h (J.ground_iterate_mono_count g j.zero_le R)
+theorem A_iterate_le_iterate (g : MonotoneWithAckermannLowerBound F) (R : ℕ) (h : j + 9 * i ≤ 9 * k := by omega) : A j (F^[i] R) ≤ F^[k] R := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : i ≤ k)
   rw [Function.iterate_add_apply]
   exact aLeM g (by omega) _
-theorem iterate_le_of_scale_le (g : GroundRelation F) (l : hxPolar F R ≤ b) (h : j ≤ 99 := by omega) : F^[j] R ≤ b := (J.ground_iterate_mono_count g h R).trans l
-theorem forAllPeriodPoints.at {P} (h : forAllPeriodPoints F P) (g : GroundRelation F) (s : isBoundedDatum D R) (i j : ℕ) (l : i < j := by omega) : P D (F^[i] R) (F^[j] R) :=
+theorem iterate_le_of_scale_le (g : MonotoneWithAckermannLowerBound F) (l : hxPolar F R ≤ b) (h : j ≤ 99 := by omega) : F^[j] R ≤ b := (J.ground_iterate_mono_count g h R).trans l
+theorem forAllPeriodPoints.at {P} (h : forAllPeriodPoints F P) (g : MonotoneWithAckermannLowerBound F) (s : isBoundedDatum D R) (i j : ℕ) (l : i < j := by omega) : P D (F^[i] R) (F^[j] R) :=
   h D _ _ (bounded_datum_iterate g s i) ((Function.iterate_succ_apply' F i R).ge.trans (J.ground_iterate_mono_count g l R))
 
 section

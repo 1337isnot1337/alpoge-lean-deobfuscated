@@ -52,7 +52,7 @@ theorem group_compatibility_of_lifts {D : Datum2} (M : ℕ) {Γ : Subgroup (IntG
   exact ⟨_, p, _, ⟨γ, u, x, m, rfl⟩, by rw [e, ← am, inv_mul_cancel_right]⟩
 
 theorem top : uniformFromCore := fun sp fr integerLift scaleChain mv tr gradingRep intervalProjection cm F ok gatherAt eq n L J M s m sl M0 nilpotentComm l r θ ζ normExponent => by
-  have g := ok.inducedMap.1.toGroundRelation
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
   have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
   have o : ∀ i, s ≤ (scaleOfGrowthBound g b).affineLineGrading i := fun i => le_self_add.trans ((scaleOfGrowthBound g b).up (Nat.zero_le i))
   have hGradingOk : ∀ i, Small2 L ((scaleOfGrowthBound g b).affineLineGrading i) := fun i => ⟨sl.1.trans (o i), fun a j k => (sl.2 a j k).trans (Int.ofNat_le.2 (o i))⟩

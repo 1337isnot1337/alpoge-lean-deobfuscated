@@ -36,9 +36,9 @@ theorem power_scale_le_ack (h : ContainsSpecialLinear2 R) (a : k < R) : Auxiliar
       (q (((Nat.mul_le_mul_left R a).trans s).trans ((p R).trans (ack_mono_left R (by omega : 3 ≤ 4))))))
     _ = ack 4 (R + 1 + 1) := by rw [ack_succ_succ, ack_succ_succ]
     _ ≤ ack 6 R := (ack_succ_right_le_ack_succ_left _ _).trans (ack_succ_right_le_ack_succ_left _ _)
-theorem power_scale_le_growth (g : GroundRelation F) (h : ContainsSpecialLinear2 R) (a : k ≤ 98 := by omega) : AuxiliaryBounds R k ≤ F R := (power_scale_le_ack h (by have := ninety_nine_le_of_large h; omega)).trans
+theorem power_scale_le_growth (g : MonotoneWithAckermannLowerBound F) (h : ContainsSpecialLinear2 R) (a : k ≤ 98 := by omega) : AuxiliaryBounds R k ≤ F R := (power_scale_le_ack h (by have := ninety_nine_le_of_large h; omega)).trans
   ((Function.monotone_iterate_of_id_le (f := ack 6) (fun x => (lt_ack_right 6 x).le) (by omega : 1 ≤ 9) R).trans (g.le R))
-theorem HoldsAt.to (h : HoldsAt (AuxiliaryBounds · k) X e) (g : GroundRelation F) (a : k ≤ 98 := by omega) : HoldsAt F X e := HasUniformGradedLieBound.mono h fun _ b => power_scale_le_growth g b a
+theorem HoldsAt.to (h : HoldsAt (AuxiliaryBounds · k) X e) (g : MonotoneWithAckermannLowerBound F) (a : k ≤ 98 := by omega) : HoldsAt F X e := HasUniformGradedLieBound.mono h fun _ b => power_scale_le_growth g b a
 theorem lie_dimension_and_power_scale_bounds {L : LieLattice2 n} (h : ContainsSpecialLinear2 R) (s : Sc R L) : 99 ≤ R ∧ n ≤ R ∧ R ≤ AuxiliaryBounds R 3 ∧ (n + 1) ^ n ≤ AuxiliaryBounds R 3 ∧ n ^ n ≤ AuxiliaryBounds R 3 ∧ n ^ n * n ≤ AuxiliaryBounds R 3 ∧
     99 * AuxiliaryBounds R 3 ≤ AuxiliaryBounds R 4 ∧ 99 * AuxiliaryBounds R 4 ≤ AuxiliaryBounds R 5 ∧ 99 * AuxiliaryBounds R 5 ≤ AuxiliaryBounds R 6 ∧ 99 * AuxiliaryBounds R 6 ≤ AuxiliaryBounds R 7 := by
   have a := ninety_nine_le_of_large h

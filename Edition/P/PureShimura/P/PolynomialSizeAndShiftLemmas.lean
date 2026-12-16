@@ -45,7 +45,7 @@ theorem reciprocal_poly_eval_eq_zero (hQ : T.natDegree ≤ Q) (h : T.eval f = 0)
   subst e
   rw [Nat.add_sub_cancel_left, pow_add, div_pow s f k]
   field_simp
-theorem controlled_approx_of_same_point (f : ℂ) (m : ℕ) : T.coeff m * f ^ m / T.coeff 0 = (T.roots.map fun r => 1 - Polynomial.C (f / r) * Polynomial.X).prod.coeff m := by
+theorem coeff_mul_pow_div_coeff_zero_eq_coeff_prod_roots (f : ℂ) (m : ℕ) : T.coeff m * f ^ m / T.coeff 0 = (T.roots.map fun r => 1 - Polynomial.C (f / r) * Polynomial.X).prod.coeff m := by
   rw [div_eq_iff h0, ← comp_C_mul_X_coeff, ← coeff_mul_C]
   refine congrArg (Polynomial.coeff · m) (Polynomial.funext fun z => ?_)
   have e := (IsAlgClosed.splits T).eval_eq_prod_roots
@@ -59,11 +59,11 @@ theorem controlled_approx_of_same_point (f : ℂ) (m : ℕ) : T.coeff m * f ^ m 
 theorem normalized_coeff_mem_subring {O : Subring ℂ} (h : ∀ r ∈ T.roots, f / r ∈ O) (m : ℕ) : T.coeff m * f ^ m / T.coeff 0 ∈ O := by
   obtain ⟨c, e⟩ := (lifts_iff_coeff_lifts (f := O.subtype) _).1 (multiset_prod_mem _ (Multiset.forall_mem_map_iff.2 fun r u =>
     (mem_lifts (1 - Polynomial.C (f / r) * Polynomial.X)).2 ⟨1 - Polynomial.C ⟨_, h r u⟩ * Polynomial.X, by simp⟩)) m
-  rw [controlled_approx_of_same_point h0, ← e]
+  rw [coeff_mul_pow_div_coeff_zero_eq_coeff_prod_roots h0, ← e]
   exact c.2
 theorem norm_coeff_ratio_le (hQ : T.natDegree ≤ Q) (φ : ℂ ≃+* ℂ) (h : ∀ r ∈ T.roots, ‖φ (f / r)‖ ≤ 1) (m : ℕ) :
     ‖φ (T.coeff m * f ^ m / T.coeff 0)‖ ≤ 2 ^ Q := by
-  rw [controlled_approx_of_same_point h0]
+  rw [coeff_mul_pow_div_coeff_zero_eq_coeff_prod_roots h0]
   refine (congrArg norm (Polynomial.coeff_map φ.toRingHom m)).ge.trans (norm_coeff_le_of_unit_circle (fun z u => ?_) m)
   refine le_trans ?_ (pow_le_pow_right₀ one_le_two ((card_roots' T).trans hQ))
   generalize T.roots = s at h

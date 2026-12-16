@@ -1,8 +1,8 @@
 /- Reading edition
-The proof identifies the public strong uniformity assertion with the imported theorem type
-and transports its proof. For primes above the stated degree-dependent bound, the
-assertion realizes every determinant-one matrix on the elliptic curve’s p-torsion and
-every invertible matrix when the prime is unramified.
+Assume that the elliptic curve over a number field has no complex
+multiplication. Above the degree-dependent bound on the prime p, the Galois
+image on p-torsion contains SL₂. If p does not divide the field discriminant,
+the image is all of GL₂. The two formulations agree by definition.
 -/
 
 import Statements.SerreUniformityQuestion

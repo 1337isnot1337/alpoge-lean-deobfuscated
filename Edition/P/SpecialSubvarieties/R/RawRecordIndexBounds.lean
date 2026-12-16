@@ -152,14 +152,14 @@ theorem main_statement_holds4 (H : AnalyticDiscComparisons.PointCountHypotheses)
     (hRelation3 : ∀ g M, ZilberPink3.logT 5 g M → GrowthBounds.Good g M (GrowthBounds.E 20 M)) (F S) : RecordBoundImplication F S := fun uniform_coordinate_definability G ge hGrowthCond g M lv r B R hAffineType sd => by
   have l : logT M R := ⟨lv.1, lv.dvd_of_le three_pos (le_trans (by omega) (GrowthBounds.le_E 6 _)), (GrowthBounds.le_E 95 M).trans hAffineType.1⟩
   obtain ⟨K, ζ, z, b₀, exists_injective_family_of_distinct_fibers, i⟩ := hGrowthCond B.D M R sd l
-  have u := J.le_ground_apply G.toGroundRelation
+  have u := J.le_ground_apply G.toMonotoneWithAckermannLowerBound
   have hRestrictLe : ContainsSpecialLinear2 (F R) := sd.1.trans (u R)
   have fa : ∀ {j} x, j ≤ 9 → A j x ≤ F x := fun x h => (Setup6.ack_iterate_mono_index h).trans (G.le x)
   have hAckSevenLe : ∀ x, ack 7 x ≤ F x := fun x => le_trans (ack_le_ack (by decide) le_rfl) (G.hAtZero3 x)
   obtain ⟨b, hb⟩ : ∃ b, b = A 3 (F R) := ⟨_, rfl⟩
   have b1 : F R ≤ b := hb ▸ Setup6.standardProductBasis le_rfl
   have b2 : b ≤ F (F R) := hb ▸ fa _ (by decide)
-  have hRLeIterate : R ≤ F^[5] R := ShimuraComponentBounds.iterate_mono_count G.toGroundRelation (m := 0) (by decide) R
+  have hRLeIterate : R ≤ F^[5] R := ShimuraComponentBounds.iterate_mono_count G.toMonotoneWithAckermannLowerBound (m := 0) (by decide) R
   have entriesBoundedBy2 : ContainsSpecialLinear2 (F^[5] R) := sd.1.trans hRLeIterate
   have := embedInterval H ho hCentral4 ignoreExtra un no hbMem pow_bound_le_counting_bound l.1 l.2.1 ((S.C B.D).base M l.1 l.2.1).1
     (li 1 ![ζ] _ hRestrictLe (le_trans (by decide) hRestrictLe) fun i => by rwa [Subsingleton.elim i 0]) (ge B.D R b sd b1).1 ce sg
@@ -169,5 +169,5 @@ theorem main_statement_holds4 (H : AnalyticDiscComparisons.PointCountHypotheses)
   refine raw_record_index_holds.up _ _ _ _ this (fun y ⟨P, p1, p2⟩ => ⟨P, ThetaChartSetup.matrix_inverse_bound_mono p1 ((u R).trans b1), ThetaChartSetup.change_of_basis_bound_antitone p2 (one_div_le_one_div_of_le
     (Nat.cast_pos.2 (lt_of_lt_of_le (by decide) sd.1)) (Nat.cast_le.2 ((u R).trans b1)))⟩) ?_
   exact (Setup6.segmentProfile entriesBoundedBy2 (Setup6.standardProductBasis le_rfl) (Setup6.segmentProfile entriesBoundedBy2 (Setup6.standardProductBasis le_rfl) (Setup6.segmentProfile entriesBoundedBy2 (Setup6.standardProductBasis le_rfl) le_rfl))).trans ((Setup6.ack_iterate_mono_index (k := 9 * 3) (by decide)).trans
-    ((ShimuraComponentBounds.ackIterate_le_iterate G.toGroundRelation 3 _).trans ((Function.iterate_add_apply F 3 5 R).ge.trans (ShimuraComponentBounds.iterate_mono_count G.toGroundRelation (by decide) R))))
+    ((ShimuraComponentBounds.ackIterate_le_iterate G.toMonotoneWithAckermannLowerBound 3 _).trans ((Function.iterate_add_apply F 3 5 R).ge.trans (ShimuraComponentBounds.iterate_mono_count G.toMonotoneWithAckermannLowerBound (by decide) R))))
 end ShimuraComponentBounds.C

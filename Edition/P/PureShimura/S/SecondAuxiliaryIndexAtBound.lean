@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.extendLie
 open Matrix PureShimura2.normProduct CompatibleTransport boundConstant
 open MatrixGroup.AuxiliaryBounds (iota_injective eq_of_agree_on_eigenvectors ext_iota)
-theorem secondAux_of_firstAux {ℱ : ℕ → ℕ} {S : Scheme2} (hGrowth37 : PureShimuraBounds2.GroundRelation ℱ) (a1 : FirstAuxIndex) (normExponent : transferAcrossDomain) (exceptionRateNNReal : FrobeniusNorm.ModularFormStatement) (norm2 : PureShimuraBounds2.M.GaloisEquivThetaRatios ℱ S) (nm : PureShimuraBounds2.M.ComplementaryIndex ℱ S) : PureShimuraBounds2.M.SecondAuxIndex ℱ S := by
+theorem secondAux_of_firstAux {ℱ : ℕ → ℕ} {S : Scheme2} (hGrowth37 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (a1 : FirstAuxIndex) (normExponent : transferAcrossDomain) (exceptionRateNNReal : FrobeniusNorm.ModularFormStatement) (norm2 : PureShimuraBounds2.M.GaloisEquivThetaRatios ℱ S) (nm : PureShimuraBounds2.M.ComplementaryIndex ℱ S) : PureShimuraBounds2.M.SecondAuxIndex ℱ S := by
   classical
   rintro D C _ T o m R z₀ rfl s K ε W ψ l H N hNCond le
   have is := z₀.is

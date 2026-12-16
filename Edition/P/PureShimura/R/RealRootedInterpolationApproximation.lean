@@ -105,7 +105,7 @@ theorem exists_close_approximation {K : TriBits} [FiniteDimensional ℚ K] (d : 
   rw [mul_left_comm, ← map_mul, ← map_mul, ← sp, ← sp, eval_map_algebraMap, eval_map_algebraMap, v2, mul_one] at this
   exact (this.trans v1).not_gt (pow_lt_pow_right_of_lt_one₀ ρ h
     (Nat.lt_succ_of_le ((card_roots' _).trans (natDegree_map_le.trans natDegree_interpolation_le))))
-theorem controlled_approx_of_same_point {K : TriBits} [FiniteDimensional ℚ K] (d : finrank ℚ K ≤ m) (hx : x ∈ K) (x0 : x ≠ 0) :
+theorem exists_mem_adjoin_abv_sub_lt {K : TriBits} [FiniteDimensional ℚ K] (d : finrank ℚ K ≤ m) (hx : x ∈ K) (x0 : x ≠ 0) :
     ∃ b ∈ adjoin ℚ (LogarithmicSupports m (r ^ (m + 1))), ν (x - b) < ν x := by
   have hCastNeZero : (r : ℂ) ≠ 0 := Nat.cast_ne_zero.2 p.ne_zero
   have ρ := ν.pos hCastNeZero
@@ -120,7 +120,7 @@ theorem controlled_approx_of_same_point {K : TriBits} [FiniteDimensional ℚ K] 
     inv_mul_cancel_left₀ (zpow_ne_zero _ ρ.ne')]
 theorem exists_adjoin_approx_of_monic {f : ℤ[X]} (hMonic20 : f.Monic) (d : f.natDegree * f.natDegree ≤ m) (ha : aeval a f = 0) {ε : ℝ} (e : 0 < ε) :
     ∃ b ∈ adjoin ℚ (LogarithmicSupports m (r ^ (m + 1))), ν (a - b) < ε := by
-  have hFieldInc := @controlled_approx_of_same_point m r ν
+  have hFieldInc := @exists_mem_adjoin_abv_sub_lt m r ν
   generalize adjoin ℚ (LogarithmicSupports m (r ^ (m + 1))) = F at hFieldInc ⊢
   let N := adjoin F ((f.map (algebraMap ℤ F)).rootSet ℂ)
   have : (f.map (algebraMap ℤ F)).IsSplittingField F N := adjoin_rootSet_isSplittingField (IsAlgClosed.splits _)

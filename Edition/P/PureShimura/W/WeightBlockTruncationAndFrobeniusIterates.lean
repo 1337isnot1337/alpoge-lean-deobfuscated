@@ -16,7 +16,7 @@ variable {n l p N : ℕ} {H : WeightedLieData n l} {μ : Fin l → ℤ} {A : Typ
 variable (H μ) in
 def inducedMap (g : SquareMatrix n A) : SquareMatrix n A := of fun i j => if H.wt i ⬝ᵥ μ = H.wt j ⬝ᵥ μ then g i j else 0
 variable (H μ) in
-def GroundRelation (g : SquareMatrix n A) : Prop := ∀ i j, H.wt i ⬝ᵥ μ ≠ H.wt j ⬝ᵥ μ → g i j = 0
+def IsWeightBlockDiagonal (g : SquareMatrix n A) : Prop := ∀ i j, H.wt i ⬝ᵥ μ ≠ H.wt j ⬝ᵥ μ → g i j = 0
 theorem isWeightTriangular_neg_iff : isWeightTriangular H (-μ) g ↔ ∀ i j, H.wt j ⬝ᵥ μ < H.wt i ⬝ᵥ μ → g i j = 0 := by simp only [isWeightTriangular, dotProduct_neg, neg_lt_neg_iff]
 theorem graphSubgroup_mul (a : isWeightTriangular H (-μ) g) (b : isWeightTriangular H (-μ) g') : inducedMap H μ (g * g') = inducedMap H μ g * inducedMap H μ g' := by
   ext i j
@@ -31,17 +31,17 @@ theorem graphSubgroup_mul (a : isWeightTriangular H (-μ) g) (b : isWeightTriang
   · exact (Finset.sum_eq_zero fun m _ => by
       split_ifs with c d
       exacts [absurd (c.trans d) h, mul_zero _, zero_mul _, zero_mul _]).symm
-theorem GroundRelation.eq (a : GroundRelation H μ g) : inducedMap H μ g = g := Matrix.ext fun i j => by
+theorem IsWeightBlockDiagonal.eq (a : IsWeightBlockDiagonal H μ g) : inducedMap H μ g = g := Matrix.ext fun i j => by
   rw [inducedMap, of_apply]; split_ifs with h
   exacts [rfl, (a i j h).symm]
-theorem GroundRelation.lo (a : GroundRelation H μ g) : isWeightTriangular H (-μ) g := isWeightTriangular_neg_iff.2 fun i j h => a i j h.ne'
-theorem groundRelation_graphSubgroup : GroundRelation H μ (inducedMap H μ g) := fun _ _ h => if_neg h
-theorem diagonal_same_weight (d : Fin n → A) : GroundRelation H μ (diagonal d) := fun _ _ h => diagonal_apply_ne _ fun e => h (e ▸ rfl)
+theorem IsWeightBlockDiagonal.lo (a : IsWeightBlockDiagonal H μ g) : isWeightTriangular H (-μ) g := isWeightTriangular_neg_iff.2 fun i j h => a i j h.ne'
+theorem groundRelation_graphSubgroup : IsWeightBlockDiagonal H μ (inducedMap H μ g) := fun _ _ h => if_neg h
+theorem diagonal_same_weight (d : Fin n → A) : IsWeightBlockDiagonal H μ (diagonal d) := fun _ _ h => diagonal_apply_ne _ fun e => h (e ▸ rfl)
 theorem graphSubgroup_map : inducedMap H μ (g.map φ) = (inducedMap H μ g).map φ := Matrix.ext fun i j => by simp [inducedMap, apply_ite φ]
-theorem groundRelation_iff : GroundRelation H μ g ↔ ∀ i j, g i j ≠ 0 → H.wt i - H.wt j ∈ FiniteGrowthAlgebra.hPrimeCase ⊤ μ := forall₂_congr fun i j =>
+theorem groundRelation_iff : IsWeightBlockDiagonal H μ g ↔ ∀ i j, g i j ≠ 0 → H.wt i - H.wt j ∈ FiniteGrowthAlgebra.hPrimeCase ⊤ μ := forall₂_congr fun i j =>
   not_imp_comm.trans (imp_congr_right fun _ => by
     rw [← sub_eq_zero, ← sub_dotProduct]; exact ⟨fun h => ⟨trivial, h⟩, fun h => h.2⟩)
-theorem GroundRelation.hCofWeight (a : GroundRelation H μ g) : Commute g (hCofWeight p H μ A) := Matrix.ext fun i j => by
+theorem IsWeightBlockDiagonal.hCofWeight (a : IsWeightBlockDiagonal H μ g) : Commute g (hCofWeight p H μ A) := Matrix.ext fun i j => by
   rw [LatticeModel.hCofWeight, mul_diagonal, diagonal_mul, mul_comm]
   by_cases c : H.wt i ⬝ᵥ μ = H.wt j ⬝ᵥ μ
   · rw [c]
@@ -97,14 +97,14 @@ theorem split (a : Upper p H ⊤ N Γ) (b : isWeightTriangular H (-μ) Γ) : Upp
     induction N with
     | zero => exact upper_zero_of_automorphism isLatticeAutomorphism_one
     | succ N ih => exact pow_succ (hCofWeight p H μ A) N ▸ upper_mul ih (E.level_one_of_gauge_input ⟨1, isLatticeAutomorphism_one, (mul_one _).symm⟩)
-  have dg : GroundRelation H μ (hCofWeight p H μ A ^ N) := by rw [hCofWeight, diagonal_pow]; exact diagonal_same_weight _
+  have dg : IsWeightBlockDiagonal H μ (hCofWeight p H μ A ^ N) := by rw [hCofWeight, diagonal_pow]; exact diagonal_same_weight _
   have t := (upper_mul (upper_zero_of_automorphism (p := p) (E.exp_isLatticeAutomorphism y')) (upper_mul (d N) a)).1
   have t1 := t E.h
   rw [← mulVec_mulVec, ← mulVec_mulVec, eq_add_of_sub_eq hY, mulVec_add, mulVec_smul, grading_pow_mulVec_of_weight (s := 2) fun i h => by rw [(y i h).1]; rfl,
     grading_pow_mulVec_of_weight (s := 1) fun i h => by rw [show H.wt i = 0 from E.gradingElement_weight_zero i h, zero_dotProduct]; rfl, smul_smul, ← pow_add, one_mul, two_mul,
     ← smul_add, mulVec_smul, mulVec_add, E.ex_lo_eq y' y, E.exp_mulVec_gradingElement y', add_comm E.h, add_neg_cancel_left, L.ad_smul, smul_mul_assoc,
     zero_add, E.ad_gradingElement] at t1
-  have t2 : GroundRelation H μ (ex H (-Y) * (hCofWeight p H μ A ^ N * Γ)) := fun i j h => by
+  have t2 : IsWeightBlockDiagonal H μ (ex H (-Y) * (hCofWeight p H μ A ^ N * Γ)) := fun i j h => by
     have := congrFun (congrFun (smul_left_cancel_of_isRegular (r.pow _) t1) i) j
     rw [weightDiagonal2, mul_diagonal, diagonal_mul, mul_comm, ← sub_eq_zero, ← sub_mul, ← Int.cast_sub] at this
     refine (isUnit_of_dvd_unit ?_ E.six_isUnit).mul_right_eq_zero.1 this
@@ -118,7 +118,7 @@ theorem split (a : Upper p H ⊤ N Γ) (b : isWeightTriangular H (-μ) Γ) : Upp
   rw [graphSubgroup_mul (ex_lo_eq y').1 (isWeightTriangular_mul dg.lo b), graphSubgroup_mul dg.lo b, (ex_lo_eq y').2, one_mul, dg.eq] at hRewrittenEq
   obtain ⟨Γ', e⟩ := a.2.1
   have hMatrixRegular := isRegular_of_isLeftRegular_det (isRegular_det_of_upper r a).left
-  have s : GroundRelation H μ ((p : A) ^ (2 * N) • (1 : SquareMatrix n A)) := by rw [smul_one_eq_diagonal]; exact diagonal_same_weight _
+  have s : IsWeightBlockDiagonal H μ ((p : A) ^ (2 * N) • (1 : SquareMatrix n A)) := by rw [smul_one_eq_diagonal]; exact diagonal_same_weight _
   have b' : isWeightTriangular H (-μ) Γ' := weightLowerTriangular_of_mul_right b (isRegular_det_of_upper r a) (by
     rw [show Γ' * Γ = (p : A) ^ (2 * N) • 1 from hMatrixRegular.left (by
       dsimp only; rw [← mul_assoc, e, smul_mul_assoc, mul_smul_comm, one_mul, mul_one])]
@@ -142,7 +142,7 @@ theorem reduce2 (P : TorsionApproximation p A) (z : ActiveKeysBounded H μ ⊤ Z
   have b := E.isWeightTriangular_neg_of_commutesWithCalc P g1 hLowerProduct g2 c1 (bounded_det2 (bounded_mul4 (E.exp_isLatticeAutomorphism z) ⟨hu.1, fun _ _ _ => trivial⟩))
   obtain ⟨a, k', hSplitBound, e⟩ := split E P.1 (N := N) (by simpa using upper_mul (upper_zero_of_automorphism (p := p) hK) q.up) b
   obtain ⟨k'', hPowerBound, e'⟩ := exists_frobenius_iterate_factor (φ := φ) E P.1 g1 g2 N
-  have dg : GroundRelation H μ (hCofWeight p H μ A) := diagonal_same_weight _
+  have dg : IsWeightBlockDiagonal H μ (hCofWeight p H μ A) := diagonal_same_weight _
   have c2 := congrArg (inducedMap H μ) c1
   rw [graphSubgroup_mul (isWeightTriangular_mul dg.lo g2) b, graphSubgroup_mul dg.lo g2, graphSubgroup_mul (isWeightTriangular_map b φ) (isWeightTriangular_mul dg.lo hLowerProduct), graphSubgroup_mul dg.lo hLowerProduct, graphSubgroup_mul (ex_lo_eq z).1 u1.lo,
     (ex_lo_eq z).2, one_mul, dg.eq, u1.eq, ← mul_assoc (inducedMap H μ _), groundRelation_graphSubgroup.hCofWeight.eq, graphSubgroup_map, mul_assoc, mul_assoc] at c2

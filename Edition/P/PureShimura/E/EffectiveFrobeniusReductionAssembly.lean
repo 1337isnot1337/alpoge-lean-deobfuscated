@@ -123,7 +123,7 @@ theorem boundedGraphInput_of_height_bound (frame_relation_congruence_invariance 
   exact (mul_le_of_le_one_right' ((e.v.V.valuation_le_one_iff _).2 (mul_mem15 ((inj y).2 I τ hTauSpec
     ⟨_, pow_mem (Subring.subset_closure (.inr ⟨_, rfl⟩)) p⟩) (t1 r).1 a))).trans_lt e.v.lt
 
-theorem effective_frob_reduction_assembly {ℱ : ℕ → ℕ} {S : Scheme2} (hGround6 : PureShimuraBounds2.GroundRelation ℱ) (norm2 : IsPrimrecBoundedIndex.EtaleChartLiftingStatement) (sec : IsPrimrecBoundedIndex.AnalyticCurveStatement) (inj : ModPFrobenius.GoodPointStatement) (etale_chart_unique_lift : etaleChartUniqueLiftInput) (exists_symmetric_section : residueEtaleJacobianSelection) (congruence_invariant_frame_rigidity : congruenceInvariantFrameRigidity)
+theorem effective_frob_reduction_assembly {ℱ : ℕ → ℕ} {S : Scheme2} (hGround6 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (norm2 : IsPrimrecBoundedIndex.EtaleChartLiftingStatement) (sec : IsPrimrecBoundedIndex.AnalyticCurveStatement) (inj : ModPFrobenius.GoodPointStatement) (etale_chart_unique_lift : etaleChartUniqueLiftInput) (exists_symmetric_section : residueEtaleJacobianSelection) (congruence_invariant_frame_rigidity : congruenceInvariantFrameRigidity)
     (frame_relation_congruence_invariance : frameRelationCongruenceInvariance) (relfinrank_bounds_of_orbit_card : AdaptedValuationEstimates) (hStep71 : integralHomogeneousDescent) (ind : InducedHomFamilyExists) (hReduction56 : PureShimuraBounds2.M.ModelChartReductionBridge ℱ S) (localShiftPoint : PureShimuraBounds2.M.FrobHodgeFrameDivisibility ℱ) : PureShimuraBounds2.M.ExistsFrobFrameOperator (PureShimuraBounds2.hxPolar ℱ) S := by
   intro D 𝔱 T o m x R hSetup z₀ _ ε _ s l H μ N K 𝒢 sh hScaleChain p hp n₀ v r m₀ δ g 𝒜 F
   have b := hSetup.2.1

@@ -363,7 +363,7 @@ theorem exists_congruence_classifier (haStep : ua_mem_univ) {D : Datum2} {R b b�
   exact Finset.dvd_sum fun k _ => Dvd.dvd.mul_right
     ((ZMod.intCast_eq_intCast_iff_dvd_sub _ _ M).1 (congrFun (congrFun e3 p) k)) _
 
-theorem ArithmeticClosedSetReduction {F : ℕ → ℕ} (g : GroundRelation F) (hGrowth13 : HasAckermannReduction) (haStep : ua_mem_univ) (zeroFreeRegion : UniformDedekindZetaZeroFreeRegion F) (sizeBound10 : valuationBounds3 F) : ArithmeticActionClosedSetCriterion (hxPolar F) := by
+theorem ArithmeticClosedSetReduction {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hGrowth13 : HasAckermannReduction) (haStep : ua_mem_univ) (zeroFreeRegion : UniformDedekindZetaZeroFreeRegion F) (sizeBound10 : valuationBounds3 F) : ArithmeticActionClosedSetCriterion (hxPolar F) := by
   intro D R b s l
   have sz : QuadraticFormGrowthBounds D (F R) := sizeBound10 D R (F R) s le_rfl
   have traceOrthogonalCenter : FiniteSameValueFiber D (F R) := zeroFreeRegion D R (F R) s le_rfl

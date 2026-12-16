@@ -52,7 +52,7 @@ theorem sym (symInput : MinusculeAbelianDichotomy) {n} {L : LieLattice2 n} {J} (
   · exact (symm_and_size_of_equiv h (CartanMatrix.E_isSymm 7)).imp_right fun _ => by omega
   · exact ⟨(symm_and_size_of_equiv h.2 (CartanMatrix.D_isSymm r)).1, by omega⟩
 section
-variable (g : GroundRelation F)
+variable (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem exists_bounded_extension_datum (hc : Comparison2) (m0 : Lie.boundedWeightRealization) (ext : ResiduePowerLifting F) (mv : boundedWeightRealization F) (P : RationalSlTwoFrame D.L D.y₀ E' A ⊤) (s : isBoundedDatum D R) (p : SubFamily R P) (f : IsBoundedIntegral R E)
     (hSpecialSub : IsSpecialPoint E') (cm : IsSpecialPoint E) (le : E' ≤ E) (h : 3 ^ r * finrank ℚ E' ≤ finrank ℚ E) :

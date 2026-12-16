@@ -86,7 +86,7 @@ theorem exceptional_fiber_step_holds : ExceptionalFiberStep := by
   have hinj := hsep a φ ha rfl
   obtain ⟨β, m, hBeta, h₂, h₃, -⟩ := hcu.1
   obtain ⟨hB₀, hc⟩ := genus_zero_and_conductor_of_branch_eq e.coordinates3 e.equations2 e.coordinateEquations hA hB hk₀ hd hu h₂ h₃
-  obtain ⟨i, -, -⟩ := hB.additionLawsExistIff e.coordinates3 hA
+  obtain ⟨i, -, -⟩ := hB.le_isIntegrallyClosed_exists_gapCount e.coordinates3 hA
   obtain ⟨T, hT, hTProp⟩ := e.exists_dualising_not_nodal g k d (fun s => (M s).toSaturatedFiltration) a (fun s => (u s).1) B hk₀ (by omega) hd hF hB
     (fun φ' hφ' => (hsep a φ' ha hφ').mono subset_union_left) hcu.1
   obtain ⟨Ψ, hΨ⟩ := exists_polynomial_equiv_genus_zero e.coordinates3 hB₀ hT (mem_normalization_of_high_powers hB hg hT hTProp)

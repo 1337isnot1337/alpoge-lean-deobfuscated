@@ -93,7 +93,7 @@ theorem growth_assembly_bound {R b₁ b₂ b₃ b₄ T b : ℕ} (hRPos8 : 0 < R)
   refine mul_le_mul_of_nonneg_left (le_trans (mul_le_mul ?_ (growth_pow_le (Nat.mul_le_mul_left _ (by omega))) (pow_pos growth_pos _).le growth_pos.le) (growth_mul_le l₆)) s0
   exact_mod_cast natCast_le_growth (y := y) (b := 2 * T) (by omega)
 open Setup6 in
-theorem growthBound_scale {F : ℕ → ℕ} (g : GroundRelation F) (inducedMap : growthEstimate2 F) (ch : PeriodCoordinateTopology F) (hn : LocalModels F) : boundedPointVanishingCriterion (hxPolar F) := fun D R b s l => by
+theorem growthBound_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (inducedMap : growthEstimate2 F) (ch : PeriodCoordinateTopology F) (hn : LocalModels F) : boundedPointVanishingCriterion (hxPolar F) := fun D R b s l => by
   obtain ⟨c, hc⟩ := (ch D R _ s le_rfl).1
   have hRPos8 : 65536 ≤ R := s.1
   have l₁ : 2 * R ≤ F R := (up (segmentProfile s.1 (j := 0) (constantLift s.1 (by omega)) le_rfl)).trans (g.le R)

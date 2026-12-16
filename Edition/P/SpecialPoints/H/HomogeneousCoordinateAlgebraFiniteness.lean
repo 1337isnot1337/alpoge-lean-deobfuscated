@@ -91,7 +91,7 @@ theorem SeparatingHomogeneousCoordinates.exists_polynomial_simple_root (S : Sepa
   exact this
 theorem cut2 {g : Vec2 D.n ℝ → ℂ} (a : D.IsHolomorphicAtIdentity f) (b : D.IsHolomorphicAtIdentity g) (n : ∃ y ∈ D.X, g y ≠ 0) (e : ∀ y ∈ D.X, g y ≠ 0 → f y = 0) : ∀ y ∈ D.X, f y = 0 := by
   exact (c.eq_zero_of_eventually_zero_convex a b fun y m => mul_eq_zero.2 (or_iff_not_imp_right.2 (e y m))).resolve_right fun k => n.elim fun y m => m.2 (k y m.1)
-theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : SeparatingHomogeneousCoordinates D M w z) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (hDivMul5 : hDivMulLe.HolomorphicDivision2) (hDistLe6 : ThetaBaseExistence) (f1 : hDivMulLe.LinearProjectiveEmbedding) {F : ℕ → ℕ} (g : GroundRelation F) {B m : ℕ}
+theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : SeparatingHomogeneousCoordinates D M w z) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (hDivMul5 : hDivMulLe.HolomorphicDivision2) (hDistLe6 : ThetaBaseExistence) (f1 : hDivMulLe.LinearProjectiveEmbedding) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {B m : ℕ}
     (Q : BoundedFormData F D B) (hMLeB3 : M ≤ B) (m0 : 0 < m) (m1 : m ≤ B) (hWidthBound : w ≤ F^[4] B) (r1 : r ≤ F^[4] B) (va : Val F^[9] D B z) :
     ∃ (w r : ℕ) (η : _ → Fin r → ℂ), m ∣ w ∧ w + r ≤ hxPolar F B ∧ IndependentExpansion D M w η ∧ Val (hxPolar F) D B η := by
   classical
@@ -205,7 +205,7 @@ theorem SeparatingHomogeneousCoordinates.faithful_of_theta_system (S : Separatin
   ring
 omit c in
 theorem pull (hDistLe6 : ThetaBaseExistence) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywiseAnalytic : EntrywiseAnalyticAt.automorphicFormsClosure) (hDivMul5 : hDivMulLe.HolomorphicDivision2) (f1 : hDivMulLe.LinearProjectiveEmbedding) (complexDimension2 : HeightDominationExtension) (isAlgebraic_of_galois_equivariant : ArithmeticActionHeightBound)
-    {F : ℕ → ℕ} (g : GroundRelation F) : FaithfulEmbeddingsFromColumns F := by
+    {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : FaithfulEmbeddingsFromColumns F := by
   intro D R Q s B b M m v m0 m1
   obtain ⟨β, hβ⟩ := (monoElt D).1
   obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex monoElt hβ

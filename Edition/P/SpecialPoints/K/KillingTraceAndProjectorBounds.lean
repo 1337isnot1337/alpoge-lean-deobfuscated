@@ -13,7 +13,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimuraBounds2.M
 open PureShimura2 Matrix
-variable {F : ℕ → ℕ} (g : GroundRelation F) {R n : ℕ}
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R n : ℕ}
 include g
 theorem abs_trace_mul_le {D : Datum2} (s : isBoundedDatum D R) (i j) : |(D.L.c i * D.L.c j).trace| ≤ F R := by
   have b : 65536 ≤ R := s.1

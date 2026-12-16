@@ -16,12 +16,12 @@ open PureShimura2.Top (TriBits)
 open PureShimuraBounds2.K.everyAtom (algebraic_height_properties coordinate_height_transfer complex_fiber_witnesses complex_equivalence_extension bounded_integral_kernel)
 variable {F G : Sc} {R R' k n : ℕ} {σ τ υ ι K K' : Type} {L : LieLattice2 n} {D : Datum2} {E : TriBits}
 
-theorem ack_le_ground (g : GroundRelation F) (R : ℕ) (h : k ≤ 9 := by omega) : A k R ≤ F R := (monotone_A h R).trans (g.le R)
-theorem self_le_ground (g : GroundRelation F) (R : ℕ) : R ≤ F R := ack_le_ground g R (k := 0)
-theorem exists_model_with_given_periods (g : GroundRelation F) (b : ContainsSpecialLinear2 R) : ContainsSpecialLinear2 (F R) := b.trans (self_le_ground g R)
-theorem tensor_pow_iterate_le_growth (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (h : k ≤ 16384 := by omega) : scale2^[k] R ≤ F R := (iterate_le_A_one_of_large b h).trans (ack_le_ground g R)
-theorem up (g : GroundRelation F) (R j k : ℕ) (h : j ≤ k := by omega) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (self_le_ground g) h R
-theorem large_growth_iterate (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (k : ℕ) : ContainsSpecialLinear2 (F^[k] R) := b.trans (up g R 0 k)
+theorem ack_le_ground (g : MonotoneWithAckermannLowerBound F) (R : ℕ) (h : k ≤ 9 := by omega) : A k R ≤ F R := (monotone_A h R).trans (g.le R)
+theorem self_le_ground (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : R ≤ F R := ack_le_ground g R (k := 0)
+theorem exists_model_with_given_periods (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) : ContainsSpecialLinear2 (F R) := b.trans (self_le_ground g R)
+theorem tensor_pow_iterate_le_growth (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (h : k ≤ 16384 := by omega) : scale2^[k] R ≤ F R := (iterate_le_A_one_of_large b h).trans (ack_le_ground g R)
+theorem up (g : MonotoneWithAckermannLowerBound F) (R j k : ℕ) (h : j ≤ k := by omega) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (self_le_ground g) h R
+theorem large_growth_iterate (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (k : ℕ) : ContainsSpecialLinear2 (F^[k] R) := b.trans (up g R 0 k)
 theorem DominatesIterates.iterate_le_dominating_scale (h : DominatesIterates F G) (R k : ℕ) (l : k ≤ 99 := by omega) : F^[k] R ≤ G R := (up h.1 R k 99).trans (h.2 R)
 theorem DominatesIterates.ack_le_iterate (h : DominatesIterates F G) (R : ℕ) : A 9 R ≤ G R := (h.1.le R).trans (h.iterate_le_dominating_scale R 1)
 theorem b2 (b : ContainsSpecialLinear2 R) (h : k ≤ 65536 := by omega) : k ≤ R := h.trans b
@@ -75,7 +75,7 @@ theorem abs_int_le_height {c : ℤ} (h : flagWeightsSatisfy R c) : |c| ≤ R := 
 theorem height_bound_single_one [DecidableEq σ] (b : ContainsSpecialLinear2 R) (i : σ) : IsIrreducibleClosed R (Pi.single i 1 : σ → K) := fun j => by
   rw [Pi.single_apply]; split_ifs; exacts [height_bound_one b, bounded_zero3 (b2 b)]
 theorem Condition.map (f : K →+* K') {M : Matrix σ τ K} (h : Condition R M) : Condition R (M.map f) := fun i j => height_bound_map f (h i j)
-variable (g : GroundRelation F) (b : ContainsSpecialLinear2 R)
+variable (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R)
 include g b
 theorem height_bound_add (h : flagWeightsSatisfy R x) (h' : flagWeightsSatisfy R y) : flagWeightsSatisfy (F R) (x + y) := alg_bound_mono (bounded_add4 h h' (b2 b)) (tensor_pow_iterate_le_growth g b)
 theorem height_bound_mul (h : flagWeightsSatisfy R x) (h' : flagWeightsSatisfy R y) : flagWeightsSatisfy (F R) (x * y) := alg_bound_mono (bounded_mul6 h h' (b2 b)) (tensor_pow_iterate_le_growth g b)

@@ -58,7 +58,7 @@ theorem posDef_of_form : (hcLe2 (extendModuli L y)).PosDef := by
   obtain ⟨P, P', -, e, q, -⟩ := exists_simultaneous_diagonalization4 (hodgeMetric_posDef2 h) (T := 1) (by simp)
   rw [q, map_mul, ← conjTranspose_complexify2]
   exact PosDef.conjTranspose_mul_self _ (mulVec_injective_iff_isUnit.2 ((IsUnit.of_mul_eq_one_right P e).map hcLe2))
-theorem shiftDerivation {c : SquareMatrix n ℂ} (a : harm L c) (d : extendedDegree c) {ψ : ℂ → ℂ} (p : ∀ a ∈ consistentBlockSum c, ∀ b ∈ consistentBlockSum c, ψ (a * b) = ψ a + ψ b) (m : harm L g)
+theorem exists_fixed_exp_ad_eigenvalue {c : SquareMatrix n ℂ} (a : harm L c) (d : extendedDegree c) {ψ : ℂ → ℂ} (p : ∀ a ∈ consistentBlockSum c, ∀ b ∈ consistentBlockSum c, ψ (a * b) = ψ a + ψ b) (m : harm L g)
     (e : g * g = 1) (t : ∀ a ∈ consistentBlockSum c, ∃ b, ψ b = star (ψ a) ∧ ∀ v, c *ᵥ v = a • v → c *ᵥ hcLe2 g *ᵥ star v = b • hcLe2 g *ᵥ star v) :
     ∃ Z, hcLe2 g *ᵥ star Z = Z ∧ ∀ a v, c *ᵥ v = a • v → exp (ad L ℂ Z) *ᵥ v = Complex.exp (ψ a) • v := by
   obtain ⟨δ, q⟩ := exists_matrix_apply_eigenvalue c ψ
@@ -237,9 +237,9 @@ theorem fixed_of_congr_three (T : Subgroup ℂˣ) (hT : ∀ u ∈ T, ∀ d, 0 < 
     rw [norm_mul, Real.log_mul (norm_ne_zero_iff.2 (z a ha)) (norm_ne_zero_iff.2 (z b hb)), ofReal_add]
   have st : ∀ (a : ℂ) v, hcLe2 c *ᵥ v = a • v → hcLe2 c *ᵥ star v = star a • star v := fun a v e => by
     rw [← star_smul, ← e, star_mulVec2, map_conj_complexify]
-  obtain ⟨A, a1, a2⟩ := shiftDerivation D.mem (preservesLie_complexify r.1.2) d (ψ := fun a => Real.log ‖a‖) hLogNormMul (g := 1) (fun x => by simp) (mul_one _) fun a _ =>
+  obtain ⟨A, a1, a2⟩ := exists_fixed_exp_ad_eigenvalue D.mem (preservesLie_complexify r.1.2) d (ψ := fun a => Real.log ‖a‖) hLogNormMul (g := 1) (fun x => by simp) (mul_one _) fun a _ =>
     ⟨star a, by rw [norm_star]; exact (conj_ofReal _).symm, fun v e => by rw [map_one, one_mulVec, st a v e]⟩
-  obtain ⟨Z, hOneLeZ2, hFixedEq3⟩ := shiftDerivation D.mem (preservesLie_complexify r.1.2) d (ψ := fun a => φ a - Real.log ‖a‖) (fun a ha b hb => by
+  obtain ⟨Z, hOneLeZ2, hFixedEq3⟩ := exists_fixed_exp_ad_eigenvalue D.mem (preservesLie_complexify r.1.2) d (ψ := fun a => φ a - Real.log ‖a‖) (fun a ha b hb => by
     rw [(hφ a ha).2.2 b hb, hLogNormMul a ha b hb]; ring) t1 t2 fun a ha => ⟨a⁻¹, by
       have : Real.log ‖a‖ = (φ a).re := by rw [← Real.log_exp (φ a).re, ← norm_exp, (hφ a ha).1]
       rw [(hφ a ha).2.1, norm_inv, Real.log_inv, this]

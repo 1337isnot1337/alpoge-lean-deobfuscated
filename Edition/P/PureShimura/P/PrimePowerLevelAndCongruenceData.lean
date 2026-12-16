@@ -36,7 +36,7 @@ theorem primePowerLevel_inv (h : PrimePowerDegreeLevelOne D r N α) : PrimePower
   module
 theorem primePowerLevel_one : PrimePowerDegreeLevelOne D r N 1 := ⟨⟨0, admissible_one2 (pow_zero r ▸ one_pos)⟩, 0, 0, by simp⟩
 theorem inv_mulVec_mulVec_of_height (h : IsBoundedIsogeny D D d α) (x : Vec2 D.n ℚ) : α⁻¹ *ᵥ α *ᵥ x = x := by rw [mulVec_mulVec, admissible_inv_mul h, one_mulVec]
-theorem inducedMap (o : TorsionExponents T D) (P : SquareMatrix D.n ℚ → Prop) (a : P 1) (b : ∀ α β, P α → P β → P (α * β)) (c : ∀ α, P α → P α⁻¹) : ∃ Δ, GroundRelation o P Δ :=
+theorem inducedMap (o : TorsionExponents T D) (P : SquareMatrix D.n ℚ → Prop) (a : P 1) (b : ∀ α β, P α → P β → P (α * β)) (c : ∀ α, P α → P α⁻¹) : ∃ Δ, IsMatrixPreimageSubgroup o P Δ :=
   ⟨⟨⟨⟨{g | P (o.mat g)}, fun h k => (congrArg P (map_mul o.mat _ _)).mpr (b _ _ h k)⟩, (congrArg P (map_one o.mat)).mpr a⟩,
     fun h => (congrArg P (monoidHom_map_inv_eq_inv o.mat _)).mpr (c _ h)⟩, fun _ => Iff.rfl⟩
 theorem conj_inv_mem_adapted_of_coprime (p0 : p ≠ 0) (h : IsBoundedIsogeny D D d (o.mat η)) (c : d.Coprime p) (a : g ∈ realization o (adaptedCongruenceSubgroup v D (M * d ^ 2) j)) :

@@ -51,7 +51,7 @@ theorem estimate_of_pointwise_and_terminal : RootMonodromy → holomorphicMeanVa
   let W : Fin p → Fin p → R := fun i j => ⟨D' i (ξ j), hRMem (.inr (.inr (.inr (i, j))))⟩
   refine ⟨analytic_at_aeval_tower, fun y => .of fun j i => ev (y, σ y) (V j i), LocalizedAnalyticEvaluation.continuous_on_matrix_of_entries fun j i => (analytic_at_aeval_tower (V j i)).continuousOn, fun y hy => ⟨?_, fun a j => ?_⟩⟩
   · exact LocalizedAnalyticEvaluation.det_eval_ne_zero_of_left_inverse _ V W fun i l => (f2 i (τ l)).symm.trans (d' i l)
-  · refine LocalizedAnalyticEvaluation.shiftDerivation (fun y => (ev (y, σ y)).comp (Subalgebra.inclusion h)) δ (fun i => ev (y, σ y) (V j i)) (restrictToVar j)
+  · refine LocalizedAnalyticEvaluation.fderiv_eq_sum_derivation_of_adjoin_eq_top (fun y => (ev (y, σ y)).comp (Subalgebra.inclusion h)) δ (fun i => ev (y, σ y) (V j i)) (restrictToVar j)
       (fun a => (analytic_at_aeval_tower (Subalgebra.inclusion h a) y hy).differentiableAt) hs (fun a ha => ?_) a
     obtain ⟨S, b⟩ := hS (.inr (.inl (.inl ⟨a, ha⟩)))
     obtain ⟨S', b'⟩ := hS (.inr (.inl (.inr (j, ⟨a, ha⟩))))

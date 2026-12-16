@@ -1,7 +1,7 @@
 /- Reading edition
-The proof identifies the search procedures and their zero sets, then proves equivalence of
-the two chain relations by induction. This transfers hyperbolicity modulo a subset while
-preserving the partial recursive function that computes the height bound.
+The two presentations agree on how to evaluate a signed polynomial and take the common
+zero set of a family at a parameter. Induction on chains gives the same hyperbolicity
+condition on both sides, so the same partial recursive function computes the bound.
 -/
 
 import Statements.BombieriLangHeights

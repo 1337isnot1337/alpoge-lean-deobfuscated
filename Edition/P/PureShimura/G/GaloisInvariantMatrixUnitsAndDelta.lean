@@ -35,7 +35,7 @@ theorem exists_interpolating_polynomial {x : firstRadius δ → ℂ} (h : PureSh
 theorem exists_injective_log_hom (h : hasTranslationInvariantSize.densityProperty 3 δ 1) : ∃ (V : Type) (_ : AddCommGroup V) (_ : Module ℚ V) (l : firstRadius δ → V), Function.Injective l ∧
     ∀ a b d : firstRadius δ, d.1 = a * b → l d = l a + l b := by
   obtain ⟨v, o⟩ := hasTranslationInvariantSize.exists_padic_place Nat.prime_three
-  have k := fun b : firstRadius δ => hasTranslationInvariantSize.TorsionExponents.controlled_approx_of_same_point v o h (rightMulAction2.1 b.2)
+  have k := fun b : firstRadius δ => hasTranslationInvariantSize.TorsionExponents.valuation_sub_one_le_val_three v o h (rightMulAction2.1 b.2)
   haveI : IsMulTorsionFree (hasTranslationInvariantSize.TorsionExponents.Γ v) := ⟨fun m m0 x y e => div_eq_one.1 (Subtype.ext (hasTranslationInvariantSize.TorsionExponents.eq_one_of_pow_eq_one_of_reduction v m0 _ (x / y).2
     (congrArg Subtype.val ((div_pow x y m).trans (div_eq_one.2 e)))))⟩
   let u : firstRadius δ → Additive (hasTranslationInvariantSize.TorsionExponents.Γ v) := fun b => .ofMul ⟨.mk0 b fun e => by simpa [e] using hasTranslationInvariantSize.TorsionExponents.nu_eq_one_of_close_to_one v (k b), k b⟩

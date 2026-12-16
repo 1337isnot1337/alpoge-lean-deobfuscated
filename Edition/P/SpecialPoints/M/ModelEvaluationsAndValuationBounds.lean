@@ -26,7 +26,7 @@ theorem right_independent_of_basis_change {n : ℕ} {W : Set (Fin n → ℂ)} (h
 theorem pow_bound_le_counting_bound {σ K : Type} [CommRing K] (x : σ → K) (P : MvPolynomial σ K) :
     MvPolynomial.bind₁ (fun i => MvPolynomial.C (σ := Empty) (x i)) P = .C (MvPolynomial.aeval x P) := by
   induction P using MvPolynomial.induction_on <;> simp [*]
-variable {F : ℕ → ℕ} {S : Scheme2} (inducedMap : GroundRelation F) {R M r : ℕ} {D : Datum2} {T T' : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {m' : T'.termModel} {x : T.X} {y : T'.X} {f : T.R}
+variable {F : ℕ → ℕ} {S : Scheme2} (inducedMap : MonotoneWithAckermannLowerBound F) {R M r : ℕ} {D : Datum2} {T T' : AuxiliaryBounds} {o : TorsionExponents T D} {m : T.termModel} {m' : T'.termModel} {x : T.X} {y : T'.X} {f : T.R}
 include inducedMap
 theorem polynomial_model_eval_bound (z : FrobeniusNorm m R) (h : HasBoundedAlgCoords m R x) (k : SubFamily m R f) : flagWeightsSatisfy (F R) (T.ev x f) := by
   obtain ⟨P, p, rfl⟩ := k

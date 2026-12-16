@@ -66,7 +66,7 @@ theorem map_filter_compl (e : ℕ) : e ≠ 0 → ∀ b k, 4 ≤ b → e ≤ b �
     exact ⟨b', (tower_bound_trans t t').mono (by have := Nat.mul_le_mul_right e p.two_le; omega), j, _, by
       simpa only [mul_one, one_mul, mul_comm e] using (((reduction_refl_of_subset (badPlaces_mono (by omega))).comp rho_inv_mul_rho).comp (reduction_refl_of_subset (badPlaces_mono (by omega)))).comp hIndWitness⟩
 
-theorem upperRay (g : GroundRelation F) : effectiveRealTailBounds F := by
+theorem upperRay (g : MonotoneWithAckermannLowerBound F) : effectiveRealTailBounds F := by
   intro R L _ _ m hundred_le_lam le z hTwoLe16 p q lt V _ h s w hWitness hWitnessAux
   have hundred_le_lam : 65536 ≤ R := hundred_le_lam
   obtain ⟨e, e0, e1, k⟩ := exists_ray_class_bound L z
@@ -82,7 +82,7 @@ theorem upperRay (g : GroundRelation F) : effectiveRealTailBounds F := by
   exact hk _ b j _ p (mul_one e ▸ m1.comp rho_inv_mul_rho) q (u.trans_lt lt) (absNorm_eq_prime_of_frobenius (boundedAlgField b).val.toRingHom q ⟨V, h⟩ fun a => split_condition_antitone s u a a.2)
     ⟨w, hWitness.isPrime, fun o => q.ne_zero (Nat.cast_eq_zero.1 (Ideal.mem_bot.1 (o.le hWitnessAux)))⟩ hWitnessAux
 
-theorem tor (g : GroundRelation F) (progression2 : BoundedWeightEigenbasis F) : ConditionalRationalTorsionBound (hxPolar F) := by
+theorem tor (g : MonotoneWithAckermannLowerBound F) (progression2 : BoundedWeightEigenbasis F) : ConditionalRationalTorsionBound (hxPolar F) := by
   intro D c 𝔱 m R hRCondition z hTwoLe16 p q lt V h _ s
   obtain ⟨e, al, he⟩ := progression2 D c 𝔱 R hRCondition
   have ch := g.selectCoordinateBlock hRCondition.1.1

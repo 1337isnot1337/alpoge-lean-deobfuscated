@@ -8,7 +8,7 @@ import P.SpecialSubvarieties.C.CoreHypothesisBundle
 set_option autoImplicit false
 namespace ShimuraComponentBounds.J
 open PureShimura2 MixedShimura3 MixedShimura3.ZilberPinkAssembly
-open PureShimuraBounds2 (GroundRelation StrongGrowth hxPolar)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound StrongGrowth hxPolar)
 open PureShimuraBounds2.J (B)
 open PureShimuraBounds2.K.everyAtom ZilberPink3.J
 theorem frameMatrix_branch_conditions {S : Scheme2} (x : CoreHypotheses2 S) : Frame2 19 930 (fun F => embeddingFactorizationBound F S ∧ WeaklySpecialComplexity F S ∧ LiftedFinitenessCount F S) ∧ Frame2 19 930 (EmbeddingUniformBounds · S) := by

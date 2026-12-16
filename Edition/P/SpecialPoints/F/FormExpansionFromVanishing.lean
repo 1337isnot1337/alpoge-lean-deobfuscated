@@ -16,13 +16,13 @@ open PureShimura2 PureShimuraBounds2.K Matrix MvPolynomial
 open hPowDiv2.J (mem_coeff_space_inf_level grading_rep)
 variable {D : Datum2} {κ : Type} [Fintype κ] {F : ℕ → ℕ} {M w r j k R B Z : ℕ} (lv : PureShimura2.F.CanonicalHeights2) (hDistLe6 : ThetaBaseExistence) (it : HasLocalProductExpansion.AlgebraicRelationProperty) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms)
 
-theorem FirstAuxIndex (g : GroundRelation F) (h : k ≤ A 1 B) : k ≤ F B := h.trans ((ack_iterate_mono_index2 (by omega) B).trans (g.le B))
-theorem finiteIndex (g : GroundRelation F) (s : isBoundedDatum D B) (m : logT M B) : M ^ D.n ^ 2 ≤ F B :=
+theorem FirstAuxIndex (g : MonotoneWithAckermannLowerBound F) (h : k ≤ A 1 B) : k ≤ F B := h.trans ((ack_iterate_mono_index2 (by omega) B).trans (g.le B))
+theorem finiteIndex (g : MonotoneWithAckermannLowerBound F) (s : isBoundedDatum D B) (m : logT M B) : M ^ D.n ^ 2 ≤ F B :=
   have : levelPowerOperator (hFrame7 s.1) M 0 := ⟨m.2.2⟩
   have : levelPowerOperator (hFrame7 s.1) D.n 0 := ⟨s.2.1.1⟩
   FirstAuxIndex g (le_ack_six_of_scale_bound s.1 _)
 include lv
-theorem growthBound_scale (g : GroundRelation F) (q : BoundedFormData F D R) (b : R ≤ B) (m : logT M B) (l : k ≤ F B) {u} (h : D.hFLe3 M k u) :
+theorem growthBound_scale (g : MonotoneWithAckermannLowerBound F) (q : BoundedFormData F D R) (b : R ≤ B) (m : logT M B) (l : k ≤ F B) {u} (h : D.hFLe3 M k u) :
     (∀ y, fiberTranslationCentralizer D (F (F B)) y → u y = 0) → ∀ y ∈ D.X, u y = 0 :=
   q.growthBound_scale (F B) (b.trans (le_apply_of_ground_relation g B)) _ k l u (subgroup_bound_mono (grading_rep lv m.1) (finiteIndex g (isBoundedDatum_mono3 q.sd b) m)) (mem_coeff_space_inf_level h)
 include hDistLe6 it ho
@@ -73,7 +73,7 @@ theorem vanishing_of_bounds {η : Vec2 D.n ℝ → Fin r → ℂ} {f : Vec2 D.n 
     exact mul_eq_zero_of_right _ ((congrFun (ht y₀ (v y₀ c₀).1) i₀).trans (mul_eq_zero_of_left e _)))
   exact ⟨t⁻¹, fun i => normalize_permutation_endpoints (c i), inv_ne_zero t0, fun i => ⟨hm i, (polynomial_bound_of_coeff_bounds (fun μ => al (i, μ, ())) ((le_ack_six_of_scale_bound z _).trans (ack_iterate_mono_index2 (by omega) Z))).2,
     fun y q => (eq_inv_mul_iff_mul_eq₀ t0).2 (congrFun (ht y q) i).symm⟩⟩
-theorem kernel_test_holds (g : GroundRelation F) : FiniteFamilyFormExpansion F := fun D R q B b M w r η j κ _ f m l u v hv d v' => by
+theorem kernel_test_holds (g : MonotoneWithAckermannLowerBound F) : FiniteFamilyFormExpansion F := fun D R q B b M w r η j κ _ f m l u v hv d v' => by
   have z : ContainsSpecialLinear2 B := le_trans q.sd.1 b
   have a : B ≤ F (F B) := (le_apply_of_ground_relation g _).trans (le_apply_of_ground_relation g _)
   have a' := a.trans (le_apply_of_ground_relation g _)

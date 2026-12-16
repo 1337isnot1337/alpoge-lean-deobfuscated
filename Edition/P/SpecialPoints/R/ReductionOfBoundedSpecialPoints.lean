@@ -56,7 +56,7 @@ theorem bracket_eq_zero_of_mem_point_space {y : Vec2 D.n ℝ} (c : D.IsSpecialPo
   have hUX := hU x hx x' hx'
   refine z _ hUX ?_
   rw [killing_ad_mulVec_left, ad_mul_vec_antisymm, s1 _ hUX x hx, neg_zero, mulVec_zero, dotProduct_zero, neg_zero]
-theorem bounded_special_point_map {F : ℕ → ℕ} (g : GroundRelation F) {R : ℕ} {y : Vec2 D.n ℝ} (s : isBoundedDatum D R) (sp : SubFamily D R y) {α : SquareMatrix D.n ℚ}
+theorem bounded_special_point_map {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} {y : Vec2 D.n ℝ} (s : isBoundedDatum D R) (sp : SubFamily D R y) {α : SquareMatrix D.n ℚ}
     (a : D.EquivariantBasisChanges D α) (q : ReducedFourVertexData R α) (q' : ReducedFourVertexData R α⁻¹) : SubFamily D (hxPolar F R) (reindexRat α y) := by
   have hFactorial : ∀ β : SquareMatrix D.n ℚ, ReducedFourVertexData R β → hasBoundedDenominator R.factorial β := fun β h =>
     ⟨R.factorial, Nat.factorial_pos R, le_rfl, fun i j => Nat.dvd_factorial (β i j).den_pos (den_and_abs_num_le_of_height_bound (h i j)).1⟩
@@ -68,7 +68,7 @@ theorem bounded_special_point_map {F : ℕ → ℕ} (g : GroundRelation F) {R : 
   have hBoundFour : R * R.factorial ^ 2 * R.factorial ≤ A 4 R := segmentProfile hS hBoundThree (up f1)
   have e : F R ≤ hxPolar F R := nat_le_iterate_of_bound g (j := 0) (by decide)
   exact (up hBoundFour (by decide : 4 ≤ 9)).trans ((g.le R).trans e)
-theorem exists_bounded_congruence_translate {F : ℕ → ℕ} (g : GroundRelation F) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) (hSignSq : LatticeExpressionJoinBound.tripleNormLimit F) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) {R : ℕ} {y : Vec2 D.n ℝ}
+theorem exists_bounded_congruence_translate {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) (hSignSq : LatticeExpressionJoinBound.tripleNormLimit F) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) {R : ℕ} {y : Vec2 D.n ℝ}
     (s : isBoundedDatum D R) (sp : SubFamily D R y) : ∃ γ ∈ D.level2 3, hBetaLe5.fiberTranslationCentralizer D (hxPolar F R) (act2 γ y) := by
   obtain ⟨hY, zero_domain_bound, N, hN, U, hA, hU, den⟩ := sp
   have hYX : y ∈ D.X := hY.1

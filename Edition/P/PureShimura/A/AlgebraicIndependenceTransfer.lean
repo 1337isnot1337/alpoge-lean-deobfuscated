@@ -26,7 +26,7 @@ theorem exists_algIndep_subfamily {F τ : Type} [CommRing F] [IsDomain F] [Algeb
   choose I hI using fun i => hJCondition (hf.mapsTo ⟨i, rfl⟩)
   exact ⟨I, (funext hI : y ∘ I = _) ▸ (AlgebraicIndependent.matroid_indep_iff.1 hSum).comp (fun i => ⟨_, hf.mapsTo ⟨i, rfl⟩⟩)
     fun _ _ e => hx.injective (hf.injOn ⟨_, rfl⟩ ⟨_, rfl⟩ (congrArg Subtype.val e))⟩
-theorem exists_indep_subcoords_of_integral {A ι : Type} {𝓕 : ℕ → Set (A → ℂ)} {Z : Set A} {e u w : ℕ} {π : A → Fin e → ℂ} {z : A → ι → ℂ} (G : GroundRelation 𝓕)
+theorem exists_indep_subcoords_of_integral {A ι : Type} {𝓕 : ℕ → Set (A → ℂ)} {Z : Set A} {e u w : ℕ} {π : A → Fin e → ℂ} {z : A → ι → ℂ} (G : IsGradedFunctionAlgebra 𝓕)
     (ir : IsIntegralZeroSet 𝓕 Z) (u0 : 0 < u) (w0 : 0 < w) (hπ : ∀ i, (π · i) ∈ 𝓕 u) (ind : IsHomogeneouslyDense Z π)
     (int : ∀ f ∈ 𝓕 (w * u), ∃ P : Polynomial (MvPolynomial ι ℂ), P.Monic ∧
       (∀ m, (P.coeff m).IsHomogeneous ((P.natDegree - m) * u)) ∧ ∀ y ∈ Z, P.eval₂ (eval (z y)) (f y) = 0) :

@@ -24,7 +24,7 @@ theorem toc (h : hasBoundedSpanningSet R U) : degreeBlock U ≤ span ℂ {x ∈ 
   (complexify_le_span h).trans (span_mono (by rintro _ ⟨x, p, rfl⟩; exact ⟨cast_mem_complexSpan_iff.2 p.1, rat_cast_bounded p.2⟩))
 theorem row_spans_of_bounded_span (h : hasBoundedSpanningSet R U) : LinearGroup.SpannedByBounded U (R.factorial * R) := row_spans_of_bounded_denominators h R.factorial_pos fun _ p i => branchSelector (p i)
 section
-variable (g : GroundRelation F) (b : ContainsSpecialLinear2 R)
+variable (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R)
 include g b
 theorem factorial_le2 : R.factorial ≤ F R := (le_affineLineGrading_of_le (hcLe3 b) _ 9).trans (g.le R)
 theorem factorial_mul_le : R.factorial * R ≤ F R := (le_affineLineGrading_of_le (hcLe3 b) _ 9).trans (g.le R)
@@ -75,7 +75,7 @@ theorem countable_fibre_point_bounded (l' : m ≤ R) {u : Fin m → Fin n → �
   exact fun i => alg_bound_mono (baseKernel.left_independent_input_proof (b.trans (le_ack_iterate2 40 R)) (le_affineLineGrading_of_le (hcLe3 b) _ 40) d h p (i, ())) ((A_comp_eq_add 3 40 R).le.trans (aLeM g (by omega) R))
 end
 section
-variable {D : Datum2} {U : ShiftedBaseIndex D.n} (g : GroundRelation F) (s : BoxRow R D.L)
+variable {D : Datum2} {U : ShiftedBaseIndex D.n} (g : MonotoneWithAckermannLowerBound F) (s : BoxRow R D.L)
 include s
 theorem bounded_polynomial_data {K : Type} [CommRing K] (i) : Condition R ((D.L.c i).map (Int.cast : ℤ → K)) := fun j k => of_int_cast_abs_le (s.2.2 i j k) (b2 s.1)
 include g

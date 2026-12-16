@@ -1,6 +1,6 @@
 /- Reading edition
-Uses opposite Laurent scalings of inner and outer Witt variables to bound directional
-coefficients by slot degree and complete the auxiliary cone estimate.
+Under the directional degree bounds, a nonzero term of outer slot degree at least (T +
+1)pᵐ has inner Witt weight at least pᵐ. The proof compares two opposite Laurent scalings.
 -/
 
 import P.Arithmetic.W.WittLaurentFiltrationHelpers

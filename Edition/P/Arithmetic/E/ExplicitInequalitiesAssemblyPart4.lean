@@ -1,7 +1,7 @@
 /- Reading edition
-Assembles the second effective companion and explicit inequalities from proof ingredients,
-bounds the resulting growth function by an Ackermann value, and derives a single-element
-pair predicate from its tuple form.
+The first theorem supplies the proof inputs for the explicit inequalities.
+The file bounds weakAckermannBound g by ack 17 (g + 5) and applies the
+family estimate to a singleton to show that a log form is divisorial.
 -/
 
 import P.Arithmetic.P.ProofPipelineAssembly

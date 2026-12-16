@@ -23,8 +23,8 @@ theorem derivative_eval_family {d : ℕ} {G : E k → ComplexPolynomial N} {t v 
   have e : t = t + (0 : ℂ) • v := by simp
   have a : ∀ α, HasDerivAt (fun s : ℂ => (G (t + s • v)).coeff α - (G t).coeff α)
       (fderiv ℂ (fun s => (G s).coeff α) t v) 0 := fun α => ((hc α).hasFDerivAt.comp_hasDerivAt_of_eq 0 l e).sub_const _
-  have F := (cellDecomposition.shiftDerivation g (G t)).fun_add (HasDerivAt.fun_sum (u := Finset.finsuppAntidiag Finset.univ d)
-    fun α _ => (a α).fun_mul (cellDecomposition.shiftDerivation g (monomial α 1)))
+  have F := (cellDecomposition.hasDerivAt_eval_comp_zero g (G t)).fun_add (HasDerivAt.fun_sum (u := Finset.finsuppAntidiag Finset.univ d)
+    fun α _ => (a α).fun_mul (cellDecomposition.hasDerivAt_eval_comp_zero g (monomial α 1)))
   have t1 : Tendsto (fun s : ℂ => t + s • v) (𝓝 0) (𝓝 t) := by simpa using l.continuousAt.tendsto
   have := F.unique ((hasDerivAt_const (0 : ℂ) (0 : ℂ)).congr_of_eventuallyEq (by
     filter_upwards [t1.eventually hG, z] with s p q

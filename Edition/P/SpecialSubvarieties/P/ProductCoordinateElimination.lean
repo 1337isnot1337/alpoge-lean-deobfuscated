@@ -22,7 +22,7 @@ open GrowthBounds (E Le cross_layer_cons_zero)
 open Module (finrank)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 open MvPolynomial hiding funext
-open PureShimuraBounds2 (flagWeightsSatisfy GroundRelation hxPolar)
+open PureShimuraBounds2 (flagWeightsSatisfy MonotoneWithAckermannLowerBound hxPolar)
 
 theorem eliminate_product_coordinates {μ κ κ' : Type} [Fintype μ] [Fintype κ] [Fintype κ'] {m R : ℕ} {𝒢 : Set (MvPolynomial (μ ⊕ κ × κ') ℤ)} (h : RankPresentation R 𝒢)
     (c : κ') (e : μ ⊕ κ' × κ' ≃ Fin m) : ∃ 𝒢' : Set (MvPolynomial (Fin m ⊕ κ) ℤ), RankPresentation (2 * R) 𝒢' ∧
@@ -64,7 +64,7 @@ theorem congruence_level_embedding_holds {c R r : ℕ} (b : GrowthBounds.Contain
 
 attribute [local irreducible] GrowthBounds.E in
 theorem adjoint_separation_assembly (a : OptimalSubvarietyInputs) (y : AuxiliaryConstructionInputs) (powAct : GaloisTransportOfLieDomains) (l1 : SpecialSubvarietyAxioms) (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (weightPairs : GenericParameterExists) (go : MixedShimura2.growthFunctionExists 8) (al : MixedCoordinateModels.SliceSubvarietyAndDimension 8)
-    (hLevelEight : MixedCoordinateModels.FiberConditionOfNoLift 8) (li : MixedShimura2.Special2.BoundedAlgebraicCoordinateOrbit) (hb : ZilberPink3.FiniteDegreeReductionBound) (radius2 : ZilberPink3.HeightGapAlternative) {F : ℕ → ℕ} {S : Scheme2} (inducedMap : GroundRelation F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S)
+    (hLevelEight : MixedCoordinateModels.FiberConditionOfNoLift 8) (li : MixedShimura2.Special2.BoundedAlgebraicCoordinateOrbit) (hb : ZilberPink3.FiniteDegreeReductionBound) (radius2 : ZilberPink3.HeightGapAlternative) {F : ℕ → ℕ} {S : Scheme2} (inducedMap : MonotoneWithAckermannLowerBound F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S)
     (mk : GaloisConjugateCompat F S) (assemble_theta_level_estimates : LevelChangeComparison F S) (bounded_family_statement_holds : LiftedCountingEstimates F S) (reduction_input_holds : HeightGapAlternative F S) (discriminant_estimate_of_inputs : uniformIntegralSizeFromHeight F S) (height_step_of_bundles : FieldExtensionHeightGap F S) : LiftedSourceBounds (hxPolar F) S := by
   intro g M lv i f R hRConditions μ hμ 𝒢 pr α d H t p hp A1 A2 hFinalCondition
   have hLevelConsequence := ThetaConjugacy.three_dvd_admissible_level lv

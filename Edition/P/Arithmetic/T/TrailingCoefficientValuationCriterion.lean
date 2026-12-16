@@ -1,7 +1,7 @@
 /- Reading edition
-Shows derivative determinants of integral elements stay integral and that a small root of
-an integral polynomial forces its trailing coefficient to have small valuation, assembling
-a derivative-based criterion.
+If all partial derivatives of the coordinates lie in the valuation ring,
+so does their determinant. A nonzero root of value below one forces
+the evaluated trailing coefficient to have value below one as well.
 -/
 
 module

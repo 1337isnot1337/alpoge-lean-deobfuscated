@@ -1,6 +1,6 @@
 /- Reading edition
-Combines proper smooth models in every dimension with compatible group laws and an
-auxiliary reduction result to obtain models satisfying the required reduction condition.
+Constructs proper Néron models in every dimension using elliptic curves and
+products. Applies the group law and integrality results to these models.
 -/
 
 import P.AbelianHeights.P.ProjectiveModelNeronExample

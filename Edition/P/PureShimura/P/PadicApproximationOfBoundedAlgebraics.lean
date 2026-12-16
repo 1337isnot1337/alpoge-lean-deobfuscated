@@ -41,7 +41,7 @@ theorem charP_residueField4 : CharP (IsLocalRing.ResidueField (V add7)) p :=
 theorem prime_dvd_of_valuation_lt_one2 {z : ℤ} (h : ν z < 1) : (p : ℤ) ∣ z :=
   have := charP_residueField4 add7 hp h1
   (CharP.intCast_eq_zero_iff (IsLocalRing.ResidueField (V add7)) p z).1 ((map_intCast (IsLocalRing.residue (V add7)) z).symm.trans ((upper_companion add7 z).2 h))
-theorem controlled_approx_of_same_point {a : F} (h : ν a ≤ 1) (e : ν (a - a ^ p) < 1) : ∃ z : ℤ, ν (a - z) < 1 := by
+theorem exists_int_abv_sub_lt_one {a : F} (h : ν a ≤ 1) (e : ν (a - a ^ p) < 1) : ∃ z : ℤ, ν (a - z) < 1 := by
   have := charP_residueField4 add7 hp h1
   have := Fact.mk hp
   have k := (upper_companion add7 (⟨a, h⟩ - ⟨a, h⟩ ^ p)).2 e
@@ -78,7 +78,7 @@ theorem exists_rat_approx_eval [CharZero F] (fr : ∀ a, ν a ≤ 1 → ν (a - 
     | succ m ih =>
       obtain ⟨j, hj⟩ := ih
       have l : ν ((θ - j) / p ^ m) ≤ 1 := by rwa [map_div₀, map_pow, div_le_one (p0 m)]
-      obtain ⟨z, hz⟩ := controlled_approx_of_same_point add7 hp h1 l (fr _ l)
+      obtain ⟨z, hz⟩ := exists_int_abv_sub_lt_one add7 hp h1 l (fr _ l)
       rw [div_sub' (pow_ne_zero m (Nat.cast_ne_zero.2 hp.ne_zero)), map_div₀, map_pow, div_lt_one (p0 m), sub_sub] at hz
       norm_cast at hz
       have := a _ (hz.trans_le (pow_le_one₀ (ν.nonneg _) h1.le))

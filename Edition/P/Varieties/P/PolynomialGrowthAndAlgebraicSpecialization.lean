@@ -27,53 +27,53 @@ theorem norm_root_le_one_add_sum_norm_coeff3 {d : ℕ} (a : ℕ → ℂ) {t : �
   have := le_of_mul_le_mul_right k p0
   linarith
 
-def GroundRelation {Q : Type} (ρ φ : Q → ℝ) : Prop := ∃ (B : ℝ) (a : ℕ), 0 ≤ B ∧ ∀ q, φ q ≤ B * ρ q ^ a
+def HasPolyUpperBound {Q : Type} (ρ φ : Q → ℝ) : Prop := ∃ (B : ℝ) (a : ℕ), 0 ≤ B ∧ ∀ q, φ q ≤ B * ρ q ^ a
 
 section
 variable {Q : Type} {ρ φ ψ : Q → ℝ}
-theorem GroundRelation.mono (h : GroundRelation ρ ψ) (l : ∀ q, φ q ≤ ψ q) : GroundRelation ρ φ := h.imp fun _ h => h.imp fun _ h => ⟨h.1, fun q => (l q).trans (h.2 q)⟩
-theorem GroundRelation.const (c : ℝ) : GroundRelation ρ fun _ => c := ⟨|c|, 0, abs_nonneg c, fun _ => by simpa using le_abs_self c⟩
-theorem GroundRelation.add (r : ∀ q, 1 ≤ ρ q) (h : GroundRelation ρ φ) (g : GroundRelation ρ ψ) : GroundRelation ρ fun q => φ q + ψ q := by
+theorem HasPolyUpperBound.mono (h : HasPolyUpperBound ρ ψ) (l : ∀ q, φ q ≤ ψ q) : HasPolyUpperBound ρ φ := h.imp fun _ h => h.imp fun _ h => ⟨h.1, fun q => (l q).trans (h.2 q)⟩
+theorem HasPolyUpperBound.const (c : ℝ) : HasPolyUpperBound ρ fun _ => c := ⟨|c|, 0, abs_nonneg c, fun _ => by simpa using le_abs_self c⟩
+theorem HasPolyUpperBound.add (r : ∀ q, 1 ≤ ρ q) (h : HasPolyUpperBound ρ φ) (g : HasPolyUpperBound ρ ψ) : HasPolyUpperBound ρ fun q => φ q + ψ q := by
   obtain ⟨B, a, hBNonneg13, h⟩ := h
   obtain ⟨C, b, C0, g⟩ := g
   refine ⟨B + C, a + b, add_nonneg hBNonneg13 C0, fun q => ?_⟩
   rw [add_mul]
   exact add_le_add ((h q).trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (r q) le_self_add) hBNonneg13))
     ((g q).trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (r q) le_add_self) C0))
-theorem GroundRelation.mul (r : ∀ q, 1 ≤ ρ q) (h : GroundRelation ρ φ) (g : GroundRelation ρ ψ) (p : ∀ q, 0 ≤ ψ q) : GroundRelation ρ fun q => φ q * ψ q := by
+theorem HasPolyUpperBound.mul (r : ∀ q, 1 ≤ ρ q) (h : HasPolyUpperBound ρ φ) (g : HasPolyUpperBound ρ ψ) (p : ∀ q, 0 ≤ ψ q) : HasPolyUpperBound ρ fun q => φ q * ψ q := by
   obtain ⟨B, a, hBNonneg13, h⟩ := h
   obtain ⟨C, b, C0, g⟩ := g
   refine ⟨B * C, a + b, mul_nonneg hBNonneg13 C0, fun q => ?_⟩
   rw [pow_add, mul_mul_mul_comm]
   exact mul_le_mul (h q) (g q) (p q) (mul_nonneg hBNonneg13 (pow_nonneg (zero_le_one.trans (r q)) a))
-theorem GroundRelation.sum2 (r : ∀ q, 1 ≤ ρ q) {ι : Type} (s : Finset ι) {f : ι → Q → ℝ} (h : ∀ i, GroundRelation ρ (f i)) : GroundRelation ρ fun q => ∑ i ∈ s, f i q := by
+theorem HasPolyUpperBound.sum2 (r : ∀ q, 1 ≤ ρ q) {ι : Type} (s : Finset ι) {f : ι → Q → ℝ} (h : ∀ i, HasPolyUpperBound ρ (f i)) : HasPolyUpperBound ρ fun q => ∑ i ∈ s, f i q := by
   classical
   induction s using Finset.induction_on with
-  | empty => exact GroundRelation.const 0
+  | empty => exact HasPolyUpperBound.const 0
   | insert i s hi ih =>
     simp only [Finset.sum_insert hi]
     exact (h i).add r ih
-theorem GroundRelation.pow (h : GroundRelation ρ φ) (p : ∀ q, 0 ≤ φ q) (k : ℕ) : GroundRelation ρ fun q => φ q ^ k := by
+theorem HasPolyUpperBound.pow (h : HasPolyUpperBound ρ φ) (p : ∀ q, 0 ≤ φ q) (k : ℕ) : HasPolyUpperBound ρ fun q => φ q ^ k := by
   obtain ⟨B, a, hBNonneg13, h⟩ := h
   refine ⟨B ^ k, a * k, pow_nonneg hBNonneg13 k, fun q => ?_⟩
   rw [pow_mul, ← mul_pow]
   exact pow_le_pow_left₀ (p q) (h q) k
 
 variable {n : ℕ} {ξ : Q → Fin n → ℂ}
-theorem groundRelation_norm_eval (r : ∀ q, 1 ≤ ρ q) (hξ : ∀ q j, ‖ξ q j‖ ≤ ρ q) (g : MvPolynomial (Fin n) ℂ) : GroundRelation ρ fun q => ‖eval (ξ q) g‖ := by
+theorem groundRelation_norm_eval (r : ∀ q, 1 ≤ ρ q) (hξ : ∀ q j, ‖ξ q j‖ ≤ ρ q) (g : MvPolynomial (Fin n) ℂ) : HasPolyUpperBound ρ fun q => ‖eval (ξ q) g‖ := by
   induction g using MvPolynomial.induction_on with
-  | C a => simpa only [eval_C] using GroundRelation.const ‖a‖
+  | C a => simpa only [eval_C] using HasPolyUpperBound.const ‖a‖
   | add f g hf hg => exact (hf.add r hg).mono fun q => by rw [map_add]; exact norm_add_le _ _
   | mul_X f j hf =>
     exact (hf.mul r (ψ := fun q => ‖ξ q j‖) ⟨1, 1, zero_le_one, fun q => by simpa using hξ q j⟩ fun _ => norm_nonneg _).mono fun q => by
       rw [map_mul, eval_X, norm_mul]
 theorem polyGrowth_eval_at_monic_root (r : ∀ q, 1 ≤ ρ q) (hξ : ∀ q j, ‖ξ q j‖ ≤ ρ q) {t : Q → ℂ} {P : Polynomial (MvPolynomial (Fin n) ℂ)} (hMonic58 : P.Monic)
-    (z : ∀ q, P.eval₂ (eval (ξ q)) (t q) = 0) (S : Polynomial (MvPolynomial (Fin n) ℂ)) : GroundRelation ρ fun q => ‖S.eval₂ (eval (ξ q)) (t q)‖ := by
-  have gt : GroundRelation ρ fun q => ‖t q‖ := ((GroundRelation.const 1).add r (GroundRelation.sum2 r (Finset.range P.natDegree) fun i => groundRelation_norm_eval r hξ (P.coeff i))).mono fun q => by
+    (z : ∀ q, P.eval₂ (eval (ξ q)) (t q) = 0) (S : Polynomial (MvPolynomial (Fin n) ℂ)) : HasPolyUpperBound ρ fun q => ‖S.eval₂ (eval (ξ q)) (t q)‖ := by
+  have gt : HasPolyUpperBound ρ fun q => ‖t q‖ := ((HasPolyUpperBound.const 1).add r (HasPolyUpperBound.sum2 r (Finset.range P.natDegree) fun i => groundRelation_norm_eval r hξ (P.coeff i))).mono fun q => by
     refine norm_root_le_one_add_sum_norm_coeff3 (fun i => eval (ξ q) (P.coeff i)) ?_
     have := z q
     rwa [Polynomial.eval₂_eq_sum_range, Finset.sum_range_succ, hMonic58.coeff_natDegree, map_one, one_mul, add_comm] at this
-  refine (GroundRelation.sum2 r (Finset.range (S.natDegree + 1)) fun i => (groundRelation_norm_eval r hξ (S.coeff i)).mul r (gt.pow (fun _ => norm_nonneg _) i)
+  refine (HasPolyUpperBound.sum2 r (Finset.range (S.natDegree + 1)) fun i => (groundRelation_norm_eval r hξ (S.coeff i)).mul r (gt.pow (fun _ => norm_nonneg _) i)
     fun _ => pow_nonneg (norm_nonneg _) i).mono fun q => ?_
   rw [Polynomial.eval₂_eq_sum_range]
   exact (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun i _ => by rw [norm_mul, norm_pow])
@@ -231,7 +231,7 @@ theorem exists_algebraic_function_representation (fr : ∀ s, ∃ a b, π b ≠ 
       nlinarith [sq_nonneg (‖q.1.1 j‖ - 1), norm_nonneg (q.1.1 j)]
     have n0 : ∀ q : W, 0 ≤ ‖eval q.1.1 Δ‖ + ∑ i, ‖(S i).eval₂ (eval q.1.1) q.1.2‖ := fun q =>
       add_nonneg (norm_nonneg _) (Finset.sum_nonneg fun _ _ => norm_nonneg _)
-    obtain ⟨C, a, -, hC⟩ := (GroundRelation.const |B|).mul r (((groundRelation_norm_eval r hξ Δ).add r (GroundRelation.sum2 r Finset.univ fun i =>
+    obtain ⟨C, a, -, hC⟩ := (HasPolyUpperBound.const |B|).mul r (((groundRelation_norm_eval r hξ Δ).add r (HasPolyUpperBound.sum2 r Finset.univ fun i =>
       polyGrowth_eval_at_monic_root r hξ hMonic58 (fun q => ((hW q.1).1 q.2).1) (S i))).pow n0 k) fun q => pow_nonneg (n0 q) k
     refine ⟨C, a, fun q hq => le_trans ?_ (hC ⟨q, hq⟩)⟩
     have d0 : 0 < ‖eval q.1 Δ‖ := norm_pos_iff.2 ((hW q).1 hq).2

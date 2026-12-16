@@ -16,18 +16,18 @@ theorem one_le_I_two (G : Sc) : hxPolar^[1] G = hxPolar G := by rw [Function.ite
 theorem alpha_add_three_le_two_pow_I_two (G : Sc) : hxPolar^[2] G = hxPolar (hxPolar G) := by rw [Function.iterate_succ_apply', one_le_I_two]
 theorem one_le_second_constant (G : Sc) : hxPolar^[3] G = hxPolar (hxPolar (hxPolar G)) := by rw [Function.iterate_succ_apply', alpha_add_three_le_two_pow_I_two]
 theorem scaled_second_constant_le_aux (G : Sc) : hxPolar^[4] G = hxPolar (hxPolar (hxPolar (hxPolar G))) := by rw [Function.iterate_succ_apply', one_le_second_constant]
-theorem Frame2.intStep (k : ℕ) (T : Sc → Sc) (e : ∀ G, T G = hxPolar^[k] G) (h : ∀ F, GroundRelation F → B m ≤ F → X (T (hxPolar^[i] F))) : Frame2 m (k + i) X :=
+theorem Frame2.intStep (k : ℕ) (T : Sc → Sc) (e : ∀ G, T G = hxPolar^[k] G) (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (T (hxPolar^[i] F))) : Frame2 m (k + i) X :=
   .of_nested_iterates k fun F g l => e _ ▸ h F g l
-theorem Frame2.frameMatrix_transfer (h : Frame2 m i X) (g : GroundRelation F) (l : B m' ≤ F) (i' k : ℕ) (T : Sc → Sc) (e : ∀ G, T G = hxPolar^[k] G) (a : m ≤ m' := by decide)
+theorem Frame2.frameMatrix_transfer (h : Frame2 m i X) (g : MonotoneWithAckermannLowerBound F) (l : B m' ≤ F) (i' k : ℕ) (T : Sc → Sc) (e : ∀ G, T G = hxPolar^[k] G) (a : m ≤ m' := by decide)
     (b : i ≤ k + i' := by decide) : X (T (hxPolar^[i'] F)) := by
   rw [e, ← Function.iterate_add_apply]; exact h.at g l _ a b
 theorem Frame2.of_logHeight_iterate (M : IsMonotoneSubadditive X) (k j : ℕ) (T : Sc → Sc) (e : ∀ G, T G = hxPolar^[k] (PureShimuraBounds2.integerLogHeight (hxPolar^[j] G)))
-    (h : ∀ F, GroundRelation F → B m ≤ F → X (T (hxPolar^[i] F))) (a : 6 ≤ m := by decide) (b : j + i ≤ 999 := by decide) : Frame2 (m + 1) k X :=
+    (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (T (hxPolar^[i] F))) (a : 6 ≤ m := by decide) (b : j + i ≤ 999 := by decide) : Frame2 (m + 1) k X :=
   .integerLogHeight M k (fun g => by rw [Function.iterate_add_apply, ← e]; exact h _ g le_rfl) a b
-theorem Frame2.of_logHeight_iterate_bound (h : ∀ F G, GroundRelation F → B m ≤ F → (∀ R, PureShimuraBounds2.integerLogHeight (hxPolar (hxPolar^[i] F)) R ≤ G R) → X G) (a : 6 ≤ m := by decide)
+theorem Frame2.of_logHeight_iterate_bound (h : ∀ F G, MonotoneWithAckermannLowerBound F → B m ≤ F → (∀ R, PureShimuraBounds2.integerLogHeight (hxPolar (hxPolar^[i] F)) R ≤ G R) → X G) (a : 6 ≤ m := by decide)
     (b : i + 1 ≤ 999 := by decide) : Frame2 (m + 1) 0 X := fun G _ l =>
   h _ G (ground_base_scale a) le_rfl (by have := (self_iterated_base_le_five_ack a b).B.trans l; rwa [Function.iterate_succ_apply'] at this)
-theorem use {P : Prop} (m : ℕ) (h : ∀ F, F = B m → GroundRelation F → B m ≤ F → P) (a : 6 ≤ m := by decide) : P := h _ rfl (ground_base_scale a) le_rfl
+theorem use {P : Prop} (m : ℕ) (h : ∀ F, F = B m → MonotoneWithAckermannLowerBound F → B m ≤ F → P) (a : 6 ≤ m := by decide) : P := h _ rfl (ground_base_scale a) le_rfl
 
 theorem flagWeightsSatisfy_mono4 {K : Type} [CommRing K] {a b : ℕ} {z : K} (h : flagWeightsSatisfy a z) (l : a ≤ b) : flagWeightsSatisfy b z :=
   let ⟨P, p, d, c, e⟩ := h; ⟨P, p, d.trans l, fun i => (c i).trans (by exact_mod_cast l), e⟩

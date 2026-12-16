@@ -64,7 +64,7 @@ def hasControlledRelations (H : Set E) (A : ℕ → Set E) (G : Set E) (β : ℕ
   ∃ (q : ℕ) (a r : Fin q → E), (∀ i, a i ∈ A n) ∧ IsTranslationBound H j (Fin.cons g a : Fin (q + 1) → E) (Fin.cons 1 r)
 abbrev boundedStrip (κ E : Type) [Field κ] [Field E] [Algebra κ E] : Set E := Set.range (algebraMap κ E)
 def commonDerivationKernel (K : Set E) (A : ℕ → Set E) (β : ℕ) : Set E := {g | ∀ H, K ⊆ H → TranslationBoundStabilizes H A β → ∀ δ : RelativeDerivation H, δ.f g = 0}
-structure GroundRelation (κ : Type) [Field κ] [Algebra κ E] (A : ℕ → Set E) : Prop where
+structure IsMultiplicativeFractionFamily (κ : Type) [Field κ] [Algebra κ E] (A : ℕ → Set E) : Prop where
   one : ∀ n, 1 ∈ A n
   mul : ∀ n m a b, a ∈ A n → b ∈ A m → a * b ∈ A (n + m)
   gen : ∀ g : E, ∃ n, ∃ b ∈ Submodule.span κ (A n), b ≠ 0 ∧ g * b ∈ Submodule.span κ (A n)

@@ -18,7 +18,7 @@ open EntrywiseAnalyticAt.P (base_point_mem_domain arithmeticAction_mem_of_terms)
 open Setup6 (standardProductBasis constantLift scale2 segmentProfile toPoint2)
 variable {F : ℕ → ℕ}
 
-theorem singleton_base_criterion (g : GroundRelation F) (dec : BoundedIrreducibleDecomposition F) {D : Datum2} {R : ℕ} (sd : isBoundedDatum D R) : ∃ (m : ℕ) (E : Fin m → Datum2) (π : _) (ι : _), IsProductDecomp D E π ι ∧
+theorem singleton_base_criterion (g : MonotoneWithAckermannLowerBound F) (dec : BoundedIrreducibleDecomposition F) {D : Datum2} {R : ℕ} (sd : isBoundedDatum D R) : ∃ (m : ℕ) (E : Fin m → Datum2) (π : _) (ι : _), IsProductDecomp D E π ι ∧
     ∀ j, isBoundedDatum (E j) (A 2 (F R)) ∧ ReducedFourVertexData (F R) (π j) ∧ ReducedFourVertexData (F R) (ι j) ∧ (E j).n ≤ F R := by
   obtain ⟨m, E, π, ι, a, b⟩ := dec D R sd
   choose a1 a2 a3 hMulLeftLe ack_iterate_bound hGrowth10 a7 using a
@@ -31,7 +31,7 @@ theorem singleton_base_criterion (g : GroundRelation F) (dec : BoundedIrreducibl
   rw [k, show realMatrix (π j) *ᵥ D.y₀ = 0 from e, mulVec_zero]
 
 variable {D : Datum2} {m : ℕ} {E : Fin m → Datum2} {π : ∀ j, Matrix (Fin (E j).n) (Fin D.n) ℚ} {ι : ∀ j, Matrix (Fin D.n) (Fin (E j).n) ℚ}
-  {B : ℕ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (g : GroundRelation F) (c : IsProductDecomp D E π ι) (sd : isBoundedDatum D B)
+  {B : ℕ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (g : MonotoneWithAckermannLowerBound F) (c : IsProductDecomp D E π ι) (sd : isBoundedDatum D B)
   (h : ∀ j, BoundedFormData F (E j) (F (F B)) ∧ ReducedFourVertexData (F B) (π j) ∧ ReducedFourVertexData (F B) (ι j) ∧ (E j).n ≤ F B)
 theorem bounded_coords_of_sum_embedding {R} {x : ∀ j, Vec2 (E j).n ℝ} (b : ContainsSpecialLinear2 R) (l : m ≤ R) (h : ∀ j, hasBoundedCoords ℝ (A 2 R) (realMatrix (ι j) *ᵥ x j)) :
     hasBoundedCoords ℝ (A 3 R) (toOptionMvPolynomial ι x) := fun i => by

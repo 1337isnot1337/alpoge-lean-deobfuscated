@@ -95,7 +95,7 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDe
   {s : Sc} (hIndexJ : 2 ≤ s.J) (hl : Real.log (Fintype.card Γ) ≤ s.J) {δ : ℝ} {x : (SampleDomain → Γ) → W.M.F}
   (hx : Eqv x) {ϱ : ℝ≥0} (h : ApproxLe δ x fun E => ϱ • partitionValue W E)
 include hIndexJ hl hx h
-theorem controlled_approx_of_same_point {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hRenamed : Uniform2 E')
+theorem dist_le_of_prob_ne_le {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hRenamed : Uniform2 E')
     (hpr : prob (fun ω => E ω ≠ E' ω) ≤ s.J⁻¹ ^ 3) :
     dist (x E) (x E') ≤ 2 * δ + 4 * ϱ * entropyError s := by
   refine (dist_le_of_disagreement_bound hx h hE hRenamed hpr (inv_cube_le_half hIndexJ)).trans ?_
@@ -111,7 +111,7 @@ theorem dist_stabilizer_proj_le_of_approximation {E f : SampleDomain → Γ} {V 
     rw [← show rename2 g f = f from funext fun ω => hf _ _ (congrFun hg ω)]
     exact (prob_rename g loc).le.trans hpr
   rw [hx g E hE]
-  exact controlled_approx_of_same_point hIndexJ hl hx h (hE.rename2 g) hE ((event_measure_le_add_of_imp_or hErrorLeTau hpr fun ω h₁ h₂ h₃ =>
+  exact dist_le_of_prob_ne_le hIndexJ hl hx h (hE.rename2 g) hE ((event_measure_le_add_of_imp_or hErrorLeTau hpr fun ω h₁ h₂ h₃ =>
     h₃ ((not_not.1 h₁).trans (not_not.1 h₂).symm)).trans hτ)
 end Res
 

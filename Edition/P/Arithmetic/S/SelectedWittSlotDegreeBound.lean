@@ -83,7 +83,7 @@ theorem weight_eq_mul_sum_slotDegree (A : Finset κ) (L : ℤ) (I : WittMultiInd
 
 theorem ground_relation_of_double_constants {R : Type} [CommRing R] {L : ℤ} {A : Finset κ}
     (f : R →+* AuxiliaryWittPolynomial2 m S ν κ A) (hf : ∀ r, ∃ s : S, f r = C (C s)) (y : WittVector p R) :
-    GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
+    HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
       (WittVector.map f y) := by
   classical
   intro j _ I
@@ -101,67 +101,67 @@ theorem ground_relation_of_double_constants {R : Type} [CommRing R] {L : ℤ} {A
 theorem ground_relation_selected_slots (hSub : WittFiltrationCriterion) (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K))
     (x : CoordinateFamily p (σ ⊕ ν) S) (v : Matrix (σ ⊕ ν) κ (WittVector p S)) (A : Finset κ) {L : ℤ}
     (hL : 0 ≤ L) (l : σ ⊕ ν) :
-    GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
+    HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
       (formalWittSubstitution ρ x v A l) := by
   have hΦ := scaled_weight_filtration_laws (K := K) (S := S) (μ := ν × A) p m L
   have hWittEq : ∀ {a b : WittVector p (AuxiliaryWittPolynomial2 m S ν κ A)},
-      GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0 a →
-      GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0 b →
-      GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
+      HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0 a →
+      HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0 b →
+      HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
         (a * b) := fun ha hb => by
-    have := GroundRelation.mul hSub hΦ ha hb
+    have := HasWittFiltrationBound.mul hSub hΦ ha hb
     rwa [zero_add] at this
-  have hK : ∀ b : WittVector p K, GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
+  have hK : ∀ b : WittVector p K, HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
       (selectedSlotWeight (p := p) A L) 0 (WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A)) b) :=
     ground_relation_of_double_constants _ fun r => ⟨algebraMap K S r, by simp [MvPolynomial.algebraMap_apply]⟩
-  have hS : ∀ s : WittVector p S, GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
+  have hS : ∀ s : WittVector p S, HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
       (selectedSlotWeight (p := p) A L) 0 (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) s) :=
     ground_relation_of_double_constants _ fun r => ⟨r, by simp [MvPolynomial.algebraMap_apply]⟩
-  have hu : ∀ a : κ, GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
+  have hu : ∀ a : κ, HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
       (selectedSlotWeight (p := p) A L) 0 (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) :=
-    fun a => GroundRelation.wittVariables hΦ a fun j hj => by
+    fun a => HasWittFiltrationBound.wittVariables hΦ a fun j hj => by
       have h1 : (0 : ℤ) ≤ (p : ℤ) ^ j * (2 * j) := by positivity
       have h2 : (0 : ℤ) ≤ (p : ℤ) ^ j * L := by positivity
       simp only [selectedSlotWeight]
       split_ifs <;> nlinarith
-  have hfr : ∀ l, GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
+  have hfr : ∀ l, HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
       (selectedSlotWeight (p := p) A L) 0 (liftedLinearIncrement (m := m) v A l) := fun l =>
-    GroundRelation.sum2 hSub hΦ _ _ fun a _ => hWittEq (hS _) (hu a)
+    HasWittFiltrationBound.sum2 hSub hΦ _ _ fun a _ => hWittEq (hS _) (hu a)
   have hWittEval : ∀ z : σ ⊕ ν → WittVector p (AuxiliaryWittPolynomial2 m S ν κ A),
-      (∀ l, GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
+      (∀ l, HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
         (z l)) → ∀ F : MvPolynomial (σ ⊕ ν) (WittVector p K),
-      GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
+      HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L)) (selectedSlotWeight (p := p) A L) 0
         (eval₂ (WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A))) z F) :=
-    fun z hz F => GroundRelation.eval hSub hΦ _ z hK hz F
-  have hx : ∀ l, GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
+    fun z hz F => HasWittFiltrationBound.eval hSub hΦ _ z hK hz F
+  have hx : ∀ l, HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
       (selectedSlotWeight (p := p) A L) 0 (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (x l)) :=
     fun l => hS _
   cases l with
   | inl s => exact hfr _
   | inr i =>
-    have hT : ∀ a : A, GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
+    have hT : ∀ a : A, HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
         (selectedSlotWeight (p := p) A L) (-L)
         (WittVector.map C (formalDirectionalDerivative (m := m) ρ x v A (i, a))) := fun a =>
-      GroundRelation.map_C2 _ fun j hj => by
+      HasWittFiltrationBound.map_C2 _ fun j hj => by
         simp only [formalDirectionalDerivative, WittVector.coeff_mk, dif_pos (show j < m + 1 by omega)]
         refine X_mem_weighted_coeff_submodule _ ?_
         have h1 : (0 : ℤ) ≤ (p : ℤ) ^ j * (2 * j) := by positivity
         nlinarith
-    have hProjEq : ∀ a : A, GroundRelation p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
+    have hProjEq : ∀ a : A, HasWittFiltrationBound p m (weightedCoeffSubmodule (μ := ν × A) p m (scaledWeightFiltration6 (K := K) L))
         (selectedSlotWeight (p := p) A L) L
         (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := fun a =>
-      GroundRelation.wittVariables hΦ (a : κ) fun j hj => by
+      HasWittFiltrationBound.wittVariables hΦ (a : κ) fun j hj => by
         have h1 : (0 : ℤ) ≤ (p : ℤ) ^ j * (2 * j) := by positivity
         simp only [selectedSlotWeight, if_pos a.2]
         nlinarith
-    show GroundRelation _ _ _ _ _ (_ + _ + _)
-    refine (GroundRelation.add hSub hΦ (GroundRelation.add hSub hΦ ?_ ?_).1 ?_).1
-    · exact GroundRelation.sub2 hSub hΦ (GroundRelation.sub2 hSub hΦ (hWittEval _ (fun l => (GroundRelation.add hSub hΦ (hx l) (hfr l)).1) _)
-        (hWittEval _ hx _)) (GroundRelation.sum2 hSub hΦ _ _ fun l _ => hWittEq (hWittEval _ hx _) (hfr l))
-    · exact GroundRelation.sum2 hSub hΦ _ _ fun a _ =>
-        hWittEq (GroundRelation.sum2 hSub hΦ _ _ fun l _ => hWittEq (hWittEval _ hx _) (hS _)) (hu a)
-    · refine GroundRelation.sum2 hSub hΦ _ _ fun a _ => ?_
-      have := GroundRelation.mul hSub hΦ (hT a) (hProjEq a)
+    show HasWittFiltrationBound _ _ _ _ _ (_ + _ + _)
+    refine (HasWittFiltrationBound.add hSub hΦ (HasWittFiltrationBound.add hSub hΦ ?_ ?_).1 ?_).1
+    · exact HasWittFiltrationBound.sub2 hSub hΦ (HasWittFiltrationBound.sub2 hSub hΦ (hWittEval _ (fun l => (HasWittFiltrationBound.add hSub hΦ (hx l) (hfr l)).1) _)
+        (hWittEval _ hx _)) (HasWittFiltrationBound.sum2 hSub hΦ _ _ fun l _ => hWittEq (hWittEval _ hx _) (hfr l))
+    · exact HasWittFiltrationBound.sum2 hSub hΦ _ _ fun a _ =>
+        hWittEq (HasWittFiltrationBound.sum2 hSub hΦ _ _ fun l _ => hWittEq (hWittEval _ hx _) (hS _)) (hu a)
+    · refine HasWittFiltrationBound.sum2 hSub hΦ _ _ fun a _ => ?_
+      have := HasWittFiltrationBound.mul hSub hΦ (hT a) (hProjEq a)
       rwa [neg_add_cancel] at this
 
 theorem aux_weight_le_sum_slotDegree (hSub : WittFiltrationCriterion)
@@ -181,7 +181,7 @@ theorem aux_weight_le_sum_slotDegree (hSub : WittFiltrationCriterion)
     simp only [hE, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun _ _ => by ring
   have hΦ := scaled_weight_filtration_laws (K := K) (S := S) (μ := ν × A) p m (E + 1)
-  have hmem := GroundRelation.ev_monomial_coeff_mem hSub hΦ (fun _ => (0 : ℤ)) (formalWittSubstitution ρ x v A)
+  have hmem := HasWittFiltrationBound.ev_monomial_coeff_mem hSub hΦ (fun _ => (0 : ℤ)) (formalWittSubstitution ρ x v A)
     (ground_relation_selected_slots hSub ρ x v A (by linarith)) I' I
   rw [mem_weighted_coeff_submodule_iff] at hmem
   have hd := hmem d

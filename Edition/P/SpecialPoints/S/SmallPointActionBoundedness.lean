@@ -39,7 +39,7 @@ theorem small_point_action_bounded {γ : IntGL D.n} {y} (z : ContainsSpecialLine
   exact ⟨((frameworkInput D).2.1 _ (HasLocalProductExpansion.arithmeticAction_mem_of_terms lv h c.1.1)).2 ((congrArg (D.hFinMod · _) b).trans (a.trans (((frameworkInput D).2.1 y c.1.1).1 c.1))),
     modularAction z n (fun x => of_int_cast_abs_le (s x.1 x.2.1) (le_trans (by decide) z)) c.2⟩
 include hDistLe6 it ho
-theorem bounded_theta_action_matrices_of_invariance (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (g : GroundRelation F) : BoundedThetaActionMatrices F := fun D R q B b M w r η m l u v γ h => by
+theorem bounded_theta_action_matrices_of_invariance (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (g : MonotoneWithAckermannLowerBound F) : BoundedThetaActionMatrices F := fun D R q B b M w r η m l u v γ h => by
   have z : ContainsSpecialLinear2 B := le_trans q.sd.1 b
   have a1 := le_apply_of_ground_relation g B
   have a2 := le_apply_of_ground_relation g (F B)

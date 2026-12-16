@@ -174,7 +174,7 @@ theorem exists_coordinate_polynomial {τ : Type} (H : MvPolynomial (Option τ) �
 theorem toFamily_pderiv_none {τ : Type} (H : MvPolynomial (Option τ) ℂ) (c : τ → ℂ) : toFamily2 (pderiv none H) c = (toFamily2 H c).derivative := by
   rw [toFamily2, toFamily2, optionEquivLeft_pderiv_none5, Polynomial.derivative_map]
 
-theorem shiftDerivation (f : Polynomial ℂ) (hf : f.Monic) (r : ℂ) (hr : f.eval r = 0) (h0 : f.derivative.eval r ≠ 0) (η : ℝ) (e0 : 0 ≤ η)
+theorem pow_le_norm_derivative_eval_of_sep (f : Polynomial ℂ) (hf : f.Monic) (r : ℂ) (hr : f.eval r = 0) (h0 : f.derivative.eval r ≠ 0) (η : ℝ) (e0 : 0 ≤ η)
     (h : ∀ r', f.eval r' = 0 → r' ≠ r → η ≤ ‖r - r'‖) : η ^ (f.natDegree - 1) ≤ ‖f.derivative.eval r‖ := by
   obtain ⟨g, rfl⟩ := Polynomial.dvd_iff_isRoot.2 hr
   have hQuotientMonic := (Polynomial.monic_X_sub_C r).of_mul_monic_left hf

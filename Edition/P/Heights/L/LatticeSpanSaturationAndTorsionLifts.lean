@@ -66,7 +66,7 @@ theorem sub2 : latticeImagesInSubspace N U Λ ⊆ (⨆ f, U.map (N f) : Submodul
   rintro _ ⟨f, l, a, b, rfl⟩
   exact ⟨Submodule.mem_iSup_of_mem f ⟨l, a, rfl⟩, localShiftPoint N φ hZeroMem14 hN f b⟩
 
-theorem controlled_approx_of_same_point (jet_block_map_eq_top : ∀ a, ∃ z, (z, a) ∈ u) (S : Set G) (n : ℕ) (h : ∀ z, ∀ a ∈ S, (z, a) ∈ u → ∃ l ∈ Λ, n • z - l ∈ U) (n' : ℕ) (a : G)
+theorem exists_pair_nsmul_sub_mem_iSup_map (jet_block_map_eq_top : ∀ a, ∃ z, (z, a) ∈ u) (S : Set G) (n : ℕ) (h : ∀ z, ∀ a ∈ S, (z, a) ∈ u → ∃ l ∈ Λ, n • z - l ∈ U) (n' : ℕ) (a : G)
     (ha : n' • a ∈ closure {b | ∃ f, ∃ c ∈ S, b = φ f c}) : ∃ z, ∃ l ∈ Λ, (z, a) ∈ u ∧ (n * n') • z - l ∈ ⨆ f, U.map (N f) := by
   obtain ⟨w, l, m, a1, a2⟩ : ∃ z, ∃ l ∈ Λ, (z, n' • a) ∈ u ∧ n • z - l ∈ ⨆ f, U.map (N f) := by
     generalize n' • a = b at ha

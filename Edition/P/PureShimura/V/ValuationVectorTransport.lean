@@ -30,7 +30,7 @@ lemma exists_flag_weights_trivial_mod (r : u.DegreeCompatible ∅ ρ) (j : ℕ) 
 omit hp in
 lemma conj_action_eq2 {g : SquareMatrix D.n ℂ} (i : IsUnit g) (a : harm D.L g) (e : g * ad D.L ℂ θ = ad D.L ℂ θ' * g) : θ' = g *ᵥ θ :=
   ad_injective D.mem (i.mul_right_cancel (e.symm.trans (a θ)))
-lemma shiftDerivation (s : MainAssembly2 S) (r : u.DegreeCompatible ∅ ρ) (a : ∀ σ ∈ u.G ∅, harm D.L (ρ σ)) : ∃ θ, S u ρ = ad D.L ℂ θ := by
+lemma exists_eq_ad_of_harm (s : MainAssembly2 S) (r : u.DegreeCompatible ∅ ρ) (a : ∀ σ ∈ u.G ∅, harm D.L (ρ σ)) : ∃ θ, S u ρ = ad D.L ℂ θ := by
   have hAdEval : ∀ {R : Type} [CommRing R] (j : ℚ_[p] →+* R) (A : SquareMatrix D.n R) i k l, ev j ((mvPolynomialX _ _ _ * ad D.L _ (Pi.single i 1) -
       ad D.L _ (mvPolynomialX _ _ _ *ᵥ Pi.single i 1) * mvPolynomialX _ _ _ : SquareMatrix D.n _) k l) A =
       (A * ad D.L R (Pi.single i 1) - ad D.L R (A *ᵥ Pi.single i 1) * A) k l := fun j A i k l => by
@@ -138,7 +138,7 @@ theorem transfer_across_domain_assembly : transferFromInputs := fun fn _ rep inr
     obtain ⟨ρ, k, r⟩ := (rep D C p).2.2 _ y h
     have r' : u.DegreeCompatible ∅ ρ := ⟨by simp [Upper.AllAlgebraic], r.1, fun σ g τ g' => r.2.1 σ g.2.1 τ g'.2.1, fun ε e =>
       (r.2.2 ε e).imp fun b h => ⟨h.1, fun σ g => h.2 σ g.2.1⟩⟩
-    exact (shiftDerivation s r' fun σ g => (padic_rep_is_automorphism (k σ g.2.1)).2).imp fun θ e => ⟨h, ρ, fun σ g => k σ g.2.1, r', e⟩
+    exact (exists_eq_ad_of_harm s r' fun σ g => (padic_rep_is_automorphism (k σ g.2.1)).2).imp fun θ e => ⟨h, ρ, fun σ g => k σ g.2.1, r', e⟩
   refine ⟨fun u y h => existsUnique_of_exists_of_unique (ex u y h) fun θ θ' ⟨_, ρ, k, r, t⟩ ⟨_, ρ', k', r', t'⟩ => ad_injective D.mem ?_,
     fun Q i => ⟨fun u u' τ y y' θ θ' a j m n v v' => ?_, fun u j α y θ θ' h n v v' => ?_, fun u y θ c η ⟨m, ρ, k, r, t⟩ n hArg => ?_⟩⟩
   · simpa [t, t'] using s.exists_integral_conjugate u ∅ ρ ρ' 1 r r' fun σ g => by rw [padic_rep_unique (k σ g) (k' σ g), one_mul, mul_one]

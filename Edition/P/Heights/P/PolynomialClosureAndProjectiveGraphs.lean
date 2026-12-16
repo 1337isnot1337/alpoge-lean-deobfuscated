@@ -131,11 +131,11 @@ theorem exists_smul_of_minors_eq_zero {u w : τ → k} (u0 : u ≠ 0) (hWNeZero7
 
 variable {G τ' : Type} {y : G → σ → k} {z : G → τ → k} {z' : G → τ' → k} {S : Set G} {b : G}
 def scaledGraph (y : G → σ → k) (z : G → τ → k) : Set (σ ⊕ τ → k) := {w | ∃ (a : G) (c c' : k), c ≠ 0 ∧ c' ≠ 0 ∧ w = Sum.elim (c • y a) (c' • z a)}
-def GroundRelation (y : G → σ → k) (z : G → τ → k) : Prop := ∀ (b : G) (c : k) η, c ≠ 0 → η ≠ 0 → Sum.elim (c • y b) η ∈ transport2 (scaledGraph y z) → ∃ c' : k, η = c' • z b
+def ScaledGraphFiberProportional (y : G → σ → k) (z : G → τ → k) : Prop := ∀ (b : G) (c : k) η, c ≠ 0 → η ≠ 0 → Sum.elim (c • y b) η ∈ transport2 (scaledGraph y z) → ∃ c' : k, η = c' • z b
 
 theorem symm_comp_smul_comp (s : k ≃+* k) (c : k) (x : σ → k) : s.symm ∘ (c • s ∘ x) = s.symm c • x := funext fun i => by simp
 
-theorem GroundRelation.slotDegree (h : GroundRelation y z) (s : k ≃+* k) : GroundRelation (fun a => s ∘ y a) fun a => s ∘ z a := fun b c η c0 hEtaNeZero2 m => by
+theorem ScaledGraphFiberProportional.slotDegree (h : ScaledGraphFiberProportional y z) (s : k ≃+* k) : ScaledGraphFiberProportional (fun a => s ∘ y a) fun a => s ∘ z a := fun b c η c0 hEtaNeZero2 m => by
   dsimp only at m
   have t := transport2.slotDegree (T := scaledGraph y z) m s.symm (by
     rintro _ ⟨a, d, d', d0, hdPrimeNe, rfl⟩
@@ -144,7 +144,7 @@ theorem GroundRelation.slotDegree (h : GroundRelation y z) (s : k ≃+* k) : Gro
   obtain ⟨c', e⟩ := h b _ _ ((map_ne_zero s.symm).2 c0) (fun o => hEtaNeZero2 (funext fun i => (map_eq_zero s.symm).1 (congrFun o i))) t
   exact ⟨s c', funext fun i => (s.symm_apply_eq.1 (congrFun e i)).trans (map_mul s _ _)⟩
 
-theorem GroundRelation.comp_of_proportional (h : GroundRelation y z) (ρ : G → G) {y' : G → σ → k} (e : ∀ a, ∃ c : k, c ≠ 0 ∧ y (ρ a) = c • y' a) : GroundRelation y' fun a => z (ρ a) := fun b c η c0 hEtaNeZero2 m => by
+theorem ScaledGraphFiberProportional.comp_of_proportional (h : ScaledGraphFiberProportional y z) (ρ : G → G) {y' : G → σ → k} (e : ∀ a, ∃ c : k, c ≠ 0 ∧ y (ρ a) = c • y' a) : ScaledGraphFiberProportional y' fun a => z (ρ a) := fun b c η c0 hEtaNeZero2 m => by
   have q : ∀ a (c : k), c ≠ 0 → ∃ d : k, d ≠ 0 ∧ c • y' a = d • y (ρ a) := fun a c c0 => (e a).elim fun d o =>
     ⟨c / d, div_ne_zero c0 o.1, by rw [o.2, smul_smul, div_mul_cancel₀ _ o.1]⟩
   obtain ⟨d, d0, r⟩ := q b c c0
@@ -154,7 +154,7 @@ theorem GroundRelation.comp_of_proportional (h : GroundRelation y z) (ρ : G →
   obtain ⟨d, d0, r⟩ := q a f hfCond
   exact ⟨ρ a, d, f', d0, hfPrimeCond, by rw [r]; rfl⟩
 
-theorem vanishing_on_tensor_of_mem_closure [Fintype τ] [Fintype τ'] [IsAlgClosed k] (g : GroundRelation y z) (g' : GroundRelation y z') (z0 : ∀ a, z a ≠ 0) (hZAux10 : ∀ a, z' a ≠ 0)
+theorem vanishing_on_tensor_of_mem_closure [Fintype τ] [Fintype τ'] [IsAlgClosed k] (g : ScaledGraphFiberProportional y z) (g' : ScaledGraphFiberProportional y z') (z0 : ∀ a, z a ≠ 0) (hZAux10 : ∀ a, z' a ≠ 0)
     (h : y b ∈ transport2 {w | ∃ a ∈ S, ∃ c : k, c ≠ 0 ∧ w = c • y a}) :
     (∀ e (p : (Fin e → τ) → k), (∀ a ∈ S, (p ⬝ᵥ fun w => ∏ s, z a (w s)) = 0) → (p ⬝ᵥ fun w => ∏ s, z b (w s)) = 0) ∧
       ∀ e (p : (Fin e → τ × τ') → k), (∀ a ∈ S, (p ⬝ᵥ fun w => ∏ s, z a (w s).1 * z' a (w s).2) = 0) → (p ⬝ᵥ fun w => ∏ s, z b (w s).1 * z' b (w s).2) = 0 := by

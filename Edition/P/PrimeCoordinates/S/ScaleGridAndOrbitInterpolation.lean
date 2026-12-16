@@ -23,10 +23,10 @@ structure _root_.ArithmeticCore.Scales.GridApproximation (d : DegreeTheory A) (C
   low : R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ r * s.exceptionRateNNReal 16
   high : (r : ℝ) * s.exceptionRateNNReal 16 ≤ R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) + s.invLambdaPow 16
   fin : A.isFiniteBasic z₀
-  clippedFloor : IsDiscreteBounded z₀ (s.exceptionRateNNReal 16) (r * s.exceptionRateNNReal 16)
+  discreteBounded : IsDiscreteBounded z₀ (s.exceptionRateNNReal 16) (r * s.exceptionRateNNReal 16)
   ht : d.D z₀ ≤ D
   mean : |z₀.firstMoment| ≤ 2 * s.invLambdaPow 16
-  controlled_approx_of_same_point : dist z₀ (y ⊞₂ upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • G) ≤ 3 * s.invLambdaPow 16
+  dist_le : dist z₀ (y ⊞₂ upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • G) ≤ 3 * s.invLambdaPow 16
   red : ForMostGoodPrimes (s.invLambdaPow 16) fun p : PrimeInDyadicInterval C₀ s.J =>
     dist (A.reduceFiltration p.1 z₀) (A.reduceFiltration p.1 y ⊞₂ upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • A.reduceFiltration p.1 G) ≤ 3 * s.invLambdaPow 16
 theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
@@ -56,7 +56,7 @@ theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEsti
   have height : (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) * s.lam ^ c ≤ 2 * s.lam ^ (c + 1) := by
     rw [pow_succ', ← mul_assoc]
     gcongr
-  obtain ⟨w, hw, controlled_approx_of_same_point, red⟩ := box y _ R _ D _ hy (hG.smul hA (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam)) (hR.trans (hLamMono (by norm_num)))
+  obtain ⟨w, hw, hBoxDist, red⟩ := box y _ R _ D _ hy (hG.smul hA (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam)) (hR.trans (hLamMono (by norm_num)))
     (range.trans (hLamBound.trans (hLamMono (by norm_num)))) (hD.trans hJLeCube) (height.trans (hIndexJ.trans hJLeCube))
   have pos : 0 < s.invLambdaPow 16 := anti.2.2.1 16
   have one : s.invLambdaPow 16 ≤ 1 := anti.2.2.2 (Nat.zero_le 16)
@@ -67,9 +67,9 @@ theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEsti
   have high : (r : ℝ) * s.invLambdaPow 16 ≤ R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) + s.invLambdaPow 16 := by
     have := mul_le_mul_of_nonneg_right (Nat.ceil_lt_add_one (div_nonneg top pos.le)).le pos.le
     rwa [add_mul, div_mul_cancel₀ _ pos.ne', one_mul] at this
-  obtain ⟨z₀, fin, clippedFloor, ht', hAuxBound, mean⟩ := hw.discretize hA pos (R' := r * s.invLambdaPow 16) (by nlinarith)
-  rw [← coe_exceptionRateNNReal (zero_le_one.trans l₁)] at low clippedFloor
-  refine ⟨r, z₀, low, (coe_exceptionRateNNReal (zero_le_one.trans l₁) 16).symm ▸ high, fin, clippedFloor, ht'.trans ?_, mean, ?_,
+  obtain ⟨z₀, fin, hDiscreteBounded, ht', hAuxBound, mean⟩ := hw.discretize hA pos (R' := r * s.invLambdaPow 16) (by nlinarith)
+  rw [← coe_exceptionRateNNReal (zero_le_one.trans l₁)] at low hDiscreteBounded
+  refine ⟨r, z₀, low, (coe_exceptionRateNNReal (zero_le_one.trans l₁) 16).symm ▸ high, fin, hDiscreteBounded, ht'.trans ?_, mean, ?_,
     red.mono le_rfl fun p hp => ?_⟩
   · have : s.lam ^ (c + C' + 1) * 4 ≤ s.lam ^ (c + C' + 2) := by rw [pow_succ _ (c + C' + 1)]; gcongr
     linarith [hLamMono (show c + 1 ≤ c + C' + 1 by omega), hLamMono (show C' ≤ c + C' + 1 by omega),
@@ -96,12 +96,12 @@ theorem _root_.ArithmeticCore.Scales.orbit_interpolation_degree_reduction (hA : 
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 16 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
-    with s fib sizes hl hC hIndexJ hJ₁ anti r z₀ g σ fin clippedFloor hr hD h
+    with s fib sizes hl hC hIndexJ hJ₁ anti r z₀ g σ fin hDiscreteBounded hr hD h
   obtain ⟨count, log, -, -⟩ := sizes r hr
   have l₀ : 0 < s.lam := by linarith
   have pos : 0 < s.exceptionRateNNReal 16 := by rw [← NNReal.coe_pos, coe_exceptionRateNNReal l₀.le]; exact anti.2.2.1 16
   have one : (s.exceptionRateNNReal 16 : ℝ) ≤ 1 := by rw [coe_exceptionRateNNReal l₀.le]; exact anti.2.2.2 (Nat.zero_le 16)
-  obtain ⟨witness, ht⟩ := interpolation_zero_finite_degree g hA pos fin clippedFloor h
+  obtain ⟨witness, ht⟩ := interpolation_zero_finite_degree g hA pos fin hDiscreteBounded h
   refine ⟨witness, ht.trans (add_le_add_right ?_ _), ?_⟩
   · have C₀ := hA.nonneg
     calc _ ≤ s.exceptionRateNNReal 16 * (C * (2 * r) ^ 2 * s.lam) := by gcongr
@@ -109,7 +109,7 @@ theorem _root_.ArithmeticCore.Scales.orbit_interpolation_degree_reduction (hA : 
       _ = 4 * C * s.lam ^ 41 := by ring
       _ ≤ s.lam * s.lam ^ 41 := by gcongr
       _ = s.lam ^ 42 := by ring
-  obtain ⟨h₁, h₂⟩ := shifted_steps_finite_and_degree g (σ := σ) hA pos fin clippedFloor
+  obtain ⟨h₁, h₂⟩ := shifted_steps_finite_and_degree g (σ := σ) hA pos fin hDiscreteBounded
   obtain ⟨E, hE, hH, hg⟩ := exists_integral_successor_data h h₁
   have degree2 : E.totalRadius = 2 * r := by simp [hE, LocalModels.Data2.totalRadius, chartData3]
   have sum : ∑ v, d.D (E.z v) ≤ s.J ^ 4 := by

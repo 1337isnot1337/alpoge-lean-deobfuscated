@@ -126,7 +126,7 @@ theorem exists_extension_fixing_finset (σ : ℕ → ℂ ≃+* ℂ) (h : Algebra
     · exact ha
     · exact up s s' hs' w (hb w hw)
 
-theorem controlled_approx_of_same_point : ApproximatingTranslateExists := by
+theorem approximatingTranslateExists : ApproximatingTranslateExists := by
   intro z hz
   by_contra h
   have ht : Transcendental hFirstCoord2 z := fun ha => h (isIntegral_trans (R := ℚ) (A := hFirstCoord2) z ha.isIntegral).isAlgebraic

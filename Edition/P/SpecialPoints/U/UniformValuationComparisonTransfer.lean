@@ -83,7 +83,7 @@ theorem eval2 (m : T.termModel) (f : T.R) (x : T.X) : {b | ∃ y, hCrossIntegral
     rw [Polynomial.coeff_map, Polynomial.coeff_map]
     exact Algebra.adjoin_le (S := AlgHom.equalizer (T.ev x) (T.ev y)) (by rintro _ ⟨i, rfl⟩; exact (congrFun e i).symm) ((m.full _).1 (c n).1)]
   exact Polynomial.IsRoot.map b
-variable {F : ℕ → ℕ} (g : GroundRelation F)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem A_le (j : ℕ) (x : ℕ) (h : j ≤ 9 := by omega) : A j x ≤ F x := (monotone_A h x).trans (g.le x)
 theorem smul_up_eq_self (j : ℕ) (h : j ≤ 99 := by omega) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le (A_le g 0) h R

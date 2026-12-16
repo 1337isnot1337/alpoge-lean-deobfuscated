@@ -46,8 +46,8 @@ theorem secondary_branch_of_bounded_inputs (a : OptimalSubvarietyInputs) (x₀ :
   have hMLeR : M ≤ R := (GrowthBounds.le_E 95 M).trans hRConditions.1.1.1
   have inducedMap : g + r ≤ R := hRConditions.1.1.2
   obtain ⟨𝔰, s0, s1, s2, hScaleSpec⟩ : ∃ 𝔰 : PureShimuraBounds2.K.Sc, R = 𝔰.affineLineGrading 0 ∧ (∀ j, Φ (𝔰.affineLineGrading j) = 𝔰.affineLineGrading (j + 1)) ∧ (∀ j, PureShimuraBounds2.A 30 (𝔰.affineLineGrading j) ≤ 𝔰.affineLineGrading (4 + j)) ∧
-      𝔰.affineLineGrading 99 = PureShimuraBounds2.hxPolar Φ R := ⟨scaleOfGrowthBound projectiveNumerator.inducedMap.toGroundRelation hBRCondition.1.1, rfl, fun j => ((scaleOfGrowthBound projectiveNumerator.inducedMap.toGroundRelation hBRCondition.1.1).succ_of_scale_by_q j).symm, fun j =>
-    (PureShimuraBounds2.K.aLeM projectiveNumerator.inducedMap.toGroundRelation (n := 4) (by norm_num) _).trans_eq (Function.iterate_add_apply Φ 4 j R).symm, rfl⟩
+      𝔰.affineLineGrading 99 = PureShimuraBounds2.hxPolar Φ R := ⟨scaleOfGrowthBound projectiveNumerator.inducedMap.toMonotoneWithAckermannLowerBound hBRCondition.1.1, rfl, fun j => ((scaleOfGrowthBound projectiveNumerator.inducedMap.toMonotoneWithAckermannLowerBound hBRCondition.1.1).succ_of_scale_by_q j).symm, fun j =>
+    (PureShimuraBounds2.K.aLeM projectiveNumerator.inducedMap.toMonotoneWithAckermannLowerBound (n := 4) (by norm_num) _).trans_eq (Function.iterate_add_apply Φ 4 j R).symm, rfl⟩
   have i : ∀ {c}, c ≤ R → PureShimuraBounds2.K.levelPowerOperator 𝔰 c 0 := fun h => ⟨h.trans_eq s0⟩
   have up : ∀ j, R ≤ 𝔰.affineLineGrading j := fun j => s0.trans_le (𝔰.up j.zero_le)
   obtain ⟨hAtSelf, hAtM, hAtSum, hAuxBound, hBlockBound⟩ := And.intro (i le_rfl) (And.intro (i hMLeR) (And.intro (i (le_self_add.trans inducedMap))

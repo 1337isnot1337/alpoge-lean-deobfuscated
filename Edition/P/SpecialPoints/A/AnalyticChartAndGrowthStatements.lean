@@ -22,7 +22,7 @@ variable {s a m r : ℕ} (ζ : V s) (R : ℕ)
 def isDefinable {κ : Type} (Q : MvPolynomial κ ℂ) : Prop :=
   ∃ P : MvPolynomial (Fin s ⊕ κ) ℤ, SizeAtMost2 R P ∧ Q = aeval (Sum.elim (fun i => C (ζ i)) X) P
 structure AdmissibleGrowthFunction (F : ℕ → ℕ) : Prop where
-  inducedMap : GroundRelation F
+  inducedMap : MonotoneWithAckermannLowerBound F
   up : s ≤ F 0 ∧ ∀ i, ‖ζ i‖ ≤ F 0
   lo : ∀ R (P : MvPolynomial (Fin s) ℤ), SizeAtMost2 R P → aeval ζ P ≠ 0 → 1 ≤ F R * ‖aeval ζ P‖
 def IsRelated2 (S : Set (V a)) (f : V a → ℂ) : Prop :=

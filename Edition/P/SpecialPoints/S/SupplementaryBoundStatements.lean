@@ -17,8 +17,8 @@ open PureShimura2.Top (TriBits HasCompatibleGaloisLift)
 open PureShimura2.W (reindexRat isIrreducibleDatum AdmissibleExtension)
 open PureShimura2.hPowDiv2 (hMem8)
 open PureShimura2.LT.M (GaloisTraceDual)
-def DominatesIterates (F G : Sc) : Prop := GroundRelation F ∧ ∀ R, hxPolar F R ≤ G R
-def DominatesLogIterates (F G : Sc) : Prop := GroundRelation F ∧ ∀ R, integerLogHeight (hxPolar F) R ≤ G R
+def DominatesIterates (F G : Sc) : Prop := MonotoneWithAckermannLowerBound F ∧ ∀ R, hxPolar F R ≤ G R
+def DominatesLogIterates (F G : Sc) : Prop := MonotoneWithAckermannLowerBound F ∧ ∀ R, integerLogHeight (hxPolar F) R ≤ G R
 variable (F : Sc)
 def jetRowReconstruction : Prop := ∀ R (σ : Type) [Fintype σ] [DecidableEq σ], ContainsSpecialLinear2 R → Fintype.card σ ≤ R → (∀ (𝓔 : Set (MvPolynomial σ ℂ)) x, (∀ P ∈ 𝓔, productCoeff R P) →
   {y | ∀ P ∈ 𝓔, eval y P = 0}.Countable → (∀ P ∈ 𝓔, eval x P = 0) → IsIrreducibleClosed (F R) x) ∧

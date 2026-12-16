@@ -34,7 +34,7 @@ theorem derivation_eval2_2 {A : Type} [CommRing A] (δ : Derivation k K K) (f : 
 theorem derivation_aeval_eq_zero2 {ι : Type} (δ : Derivation k K K) (w : ι → K) (h : ∀ i, δ (w i) = 0) (c : MvPolynomial ι k) : δ (MvPolynomial.aeval w c) = 0 := by
   induction c using MvPolynomial.induction_on <;> simp [*]
 variable [Fintype σ]
-theorem shiftDerivation {ι : Type} [Fintype ι] (D : σ → Derivation k K K) (x : ι → K) (lt : Fintype.card ι < Fintype.card σ) :
+theorem exists_linear_comb_derivation_vanishing {ι : Type} [Fintype ι] (D : σ → Derivation k K K) (x : ι → K) (lt : Fintype.card ι < Fintype.card σ) :
     ∃ (δ : Derivation k K K) (c : σ → K) (i : σ), c i ≠ 0 ∧ (∀ y, δ y = ∑ a, c a * D a y) ∧ ∀ o, δ (x o) = 0 := by
   obtain ⟨c, h, i, hi⟩ := Fintype.not_linearIndependent_iff.1 fun l : LinearIndependent K fun a o => D a (x o) =>
     lt.not_ge (l.fintype_card_le_finrank.trans_eq (Module.finrank_fintype_fun_eq_card K))
@@ -146,7 +146,7 @@ theorem unbounded_derivation_det_or_exists_transcendenceBasis_uniformizer {k K �
   · refine .inl fun a => by_contra fun n => ?_
     have : Finite (Option s) := Cardinal.lt_aleph0_iff_finite.1 (q.trans (Cardinal.lt_aleph0_of_finite σ))
     have := Fintype.ofFinite (Option s)
-    obtain ⟨δ, c, i, ci, e, h⟩ := shiftDerivation D (ι ∘ fun o : Option s => o.elim π w) (by rwa [Cardinal.mk_fintype, Cardinal.mk_fintype, Nat.cast_lt] at q)
+    obtain ⟨δ, c, i, ci, e, h⟩ := exists_linear_comb_derivation_vanishing D (ι ∘ fun o : Option s => o.elim π w) (by rwa [Cardinal.mk_fintype, Cardinal.mk_fintype, Nat.cast_lt] at q)
     obtain ⟨⟨b, hb, hDerivNe18⟩, t, ht⟩ := derivation_nonzero_and_bounded O z D du δ c i ci e a fun u hu => le_of_not_ge fun q => n ⟨u, hu, q⟩
     refine no_maximal_derivative_valuation O hπ δ hb hDerivNe18 ht fun u hu => ?_
     obtain ⟨P, P0, hP⟩ := hs.isAlgebraic.isAlgebraic (ρ ⟨u, hu⟩)

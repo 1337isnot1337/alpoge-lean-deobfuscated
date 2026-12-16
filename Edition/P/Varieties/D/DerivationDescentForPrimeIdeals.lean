@@ -56,7 +56,7 @@ theorem mem_of_aeval_eq_zero_of_jacobian [PerfectField k] (P : Ideal (Poly2 N k)
   obtain ⟨L, _, _, y, top, hKerAeval2, le⟩ := exists_generic_point_field _ (Ideal.Quotient.mkₐ_surjective k P)
   have hKerAeval2 : ∀ f, aeval y f = 0 ↔ f ∈ P := fun f => (hKerAeval2 f).trans Ideal.Quotient.eq_zero_iff_mem
   obtain ⟨m, w, l, hw⟩ := exists_kernel_spanning_family (JacobianTransfer.jacobianMatrix8 (algebraMap k L) y G) κ fun z => h0 ((hKerAeval2 _).1 ((JacobianTransfer.eval_jacobian_minor _ y G id κ).trans z))
-  have t := up top w fun δ => hw _ (funext fun t => (shiftDerivation δ y (G t)).symm.trans (by rw [(hKerAeval2 _).2 (hG t), map_zero]; rfl))
+  have t := up top w fun δ => hw _ (funext fun t => (derivation_aeval_eq_sum_pderiv δ y (G t)).symm.trans (by rw [(hKerAeval2 _).2 (hG t), map_zero]; rfl))
   obtain ⟨κ, _, a, l', c⟩ := exists_linearIndependent_restriction fun i j => D i (x j)
   have q : Fintype.card (Fin n) ≤ Fintype.card κ := by
     rw [← Module.finrank_fintype_fun_eq_card K (η := κ)]

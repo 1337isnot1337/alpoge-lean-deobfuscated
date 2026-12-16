@@ -27,7 +27,7 @@ theorem is_form_homogeneous_eval (h : ∀ i, IsForm2 D.L D.y₀ Γ k (θ i)) {P 
   rwa [zero_add, ← Finset.mul_sum, ← Finsupp.degree_eq_sum, show m.degree = j from
     by_contra fun n => mem_support_iff.1 a (p.coeff_eq_zero n)] at this
 theorem polynomial_size_mono3 {σ : Type} {P : MvPolynomial σ ℤ} (h : SizeAtMost2 k P) (l : k ≤ N) : SizeAtMost2 N P := ⟨h.1.trans l, fun m => (h.2 m).trans (Nat.cast_le.2 l)⟩
-theorem hDegLe4 : GroundRelation ackermannBound2 := ⟨fun _ _ h => J.ack_monotone_arg 20 (Nat.add_le_add_right h 9), fun R => (J.ack_iterate_le_next_level 6 9 R).trans (ack_mono_left _ (by decide))⟩
+theorem hDegLe4 : MonotoneWithAckermannLowerBound ackermannBound2 := ⟨fun _ _ h => J.ack_monotone_arg 20 (Nat.add_le_add_right h 9), fun R => (J.ack_iterate_le_next_level 6 9 R).trans (ack_mono_left _ (by decide))⟩
 theorem scaledBoxBudget : ContainsSpecialLinear2 (ackermannBound2 k) := le_trans (by decide) (J.iteration_count_le_ack (m := 19) (i := 3) (by decide) (by decide) _)
 theorem A_mono_right2 (h : k ≤ N) : A j k ≤ A j N := (J.ack_monotone_arg 6).iterate j h
 attribute [local irreducible] A ackermannBound2

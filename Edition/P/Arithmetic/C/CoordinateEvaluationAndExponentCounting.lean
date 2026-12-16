@@ -1,7 +1,7 @@
 /- Reading edition
-Computes evaluations of generic, unit, size, local and shape coordinate polynomials,
-counts indicator and shape exponents in products, and bounds cleared-denominator quotients
-to derive coordinate quotient bounds.
+Count indicator and shape exponents in coordinate products. When the Jacobian is
+nonzero, dividing the evaluated numerator by the common denominator recovers the
+coordinate expression exactly. These identities feed the polynomial parametrization.
 -/
 
 import P.Arithmetic.C.ClearedStageSectionPolynomials

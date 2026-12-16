@@ -95,7 +95,7 @@ theorem frame_solution_derivative_bounds (h : frameEquations P m J φ n y = 0) {
   have d1 (i : σ) : logT c υ (d (φ (ρ i))) 9 := by
     rw [show d (φ (ρ i)) = φ (P.d b (ρ i)) by simp [cn.1 (ρ i), hd]]
     exact (representation_bounds_under_map pd hρ ((pd.2.1 b).2.1 i)).2
-  have (i : Fin s.N) := logT.shiftDerivation φ (n := ⟨le_affineLineGrading_of_le c _ 9⟩) (representation_bounds_under_map pd hρ (pd.2.2.1 i).1).1.up (fun t => (hρ t).up) d d1
+  have (i : Fin s.N) := logT.apply_derivation φ (n := ⟨le_affineLineGrading_of_le c _ 9⟩) (representation_bounds_under_map pd hρ (pd.2.2.1 i).1).1.up (fun t => (hρ t).up) d d1
   have u : y none * frameDeterminantProduct m J (hgZero2 y) = 1 := sub_eq_zero.1 (congrFun h none)
   have d2 (i : Fin s.N) : logT c υ (a i) 30 := by
     have e : a = (y none * (m * (2 * (PureShimura2.killingMatrix2 s.L U).det) * (hgZero2 y).det)) • (normalizationMatrix J (hgZero2 y)).adjugate *ᵥ normalizationMatrix J (hgZero2 y) *ᵥ a := by
@@ -110,7 +110,7 @@ theorem frame_solution_derivative_bounds (h : frameEquations P m J φ n y = 0) {
     exact .of_dist_le2 40
   refine ⟨d1, d2, Option.forall.2 ⟨?_, fun p => (d3 p).up⟩⟩
   have : levelPowerOperator c (Fintype.card (Fin s.N × Fin s.N)) 8 := ⟨le_affineLineGrading_of_le c _ 8⟩
-  have : logT c υ (d (frameDeterminantProduct m J (hgZero2 y))) 44 := logT.shiftDerivation (x := fun p => y (some p)) (.id U) (n := ⟨le_affineLineGrading_of_le c _ 40⟩)
+  have : logT c υ (d (frameDeterminantProduct m J (hgZero2 y))) 44 := logT.apply_derivation (x := fun p => y (some p)) (.id U) (n := ⟨le_affineLineGrading_of_le c _ 40⟩)
     (frame_determinant_bounds (g := hgZero2 y) scaleChain fun i j => (logT.coord3 (υ := fun p => y (some p)) (i, j)).up).2.2.up (fun t => (hy _).up) d d3
   rw [d.leibniz_of_mul_eq_one u, smul_eq_mul]
   exact .of_dist_le2 50
@@ -269,7 +269,7 @@ theorem exists_etale_extension_bounded_generators (hDomainAuto : Siegel2.F.domai
   obtain ⟨i | j, rfl⟩ := κ.symm.surjective i <;> simp only [Function.comp_apply (g := κ), Function.comp_apply (x := κ.symm _), κ.apply_symm_apply]
   exacts [(d1 i).up, (d3 j).up]
 omit g scaleChain hQ pd hy in
-theorem effective_etale_lifting_of_growth (hDomainAuto : Siegel2.F.domainAutomorphismProperties) {F : ℕ → ℕ} (inducedMap : GroundRelation F) : effectiveEtaleChartLifting (hxPolar F) := fun R σ B _ _ _ _ ρ g hBoxOrth s l H μ 𝒬 P sh ok pd ex expDot N hPos13 d => by
+theorem effective_etale_lifting_of_growth (hDomainAuto : Siegel2.F.domainAutomorphismProperties) {F : ℕ → ℕ} (inducedMap : MonotoneWithAckermannLowerBound F) : effectiveEtaleChartLifting (hxPolar F) := fun R σ B _ _ _ _ ρ g hBoxOrth s l H μ 𝒬 P sh ok pd ex expDot N hPos13 d => by
   classical
   have : Algebra.FiniteType ℤ B := ⟨⟨Finset.univ.image ρ, by
     rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, Algebra.adjoin_int, hBoxOrth.2.1]; rfl⟩⟩

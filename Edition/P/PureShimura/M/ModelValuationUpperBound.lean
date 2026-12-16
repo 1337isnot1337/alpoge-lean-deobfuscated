@@ -13,7 +13,7 @@ namespace PureShimura2.extendLie.hDom5
 open PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.AsympMonotone.T
 variable {T : AuxiliaryBounds} {m : T.termModel} {V : ValuationSubring ℂ} {A : Subgroup T.G} {ι : Type} {F : T.X → ℂ} {j p : ℕ}
 open PureShimuraBounds2.K in
-theorem model_valuation_upper_of_ground {ℱ : ℕ → ℕ} (hGround2 : PureShimuraBounds2.GroundRelation ℱ) : PureShimuraBounds2.M.ModelValuationUpperSpec ℱ := fun T m R h p hp lt V v k z => by
+theorem model_valuation_upper_of_ground {ℱ : ℕ → ℕ} (hGround2 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) : PureShimuraBounds2.M.ModelValuationUpperSpec ℱ := fun T m R h p hp lt V v k z => by
   obtain ⟨x, n⟩ := not_forall.1 (mt (fun e : ∀ x, T.ev x (m.z k) = 0 => (eq_of_agree_on_eigenvectors fun x => (e x).trans (map_zero (T.ev x)).symm : m.z k = 0)) z)
   have b := h.1
   have : levelPowerOperator (hcLe3 b) (Fintype.card m.κ) 0 := ⟨h.2.1⟩

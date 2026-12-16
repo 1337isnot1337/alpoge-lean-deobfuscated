@@ -47,7 +47,7 @@ theorem matchesActivity.ratio_scalar_descends [FiniteDimensional ℝ E] (A : Mat
 end
 
 variable {D : Datum2} {c : Vec2 D.n ℝ}
-theorem controlled_approx_of_same_point (h : c ∈ D.X) : ∀ᶠ y in 𝓝 c, y ∈ periodPoints2 D.L → y ∈ D.X := by
+theorem eventually_mem_domain_of_mem_periods (h : c ∈ D.X) : ∀ᶠ y in 𝓝 c, y ∈ periodPoints2 D.L → y ∈ D.X := by
   have h0 := mem_periods_of_mem_domain h
   have cp : Continuous (traceForm6 D.L c) := by unfold traceForm6 twistMatrix; fun_prop
   have ce := (N.MatrixExponential.exp_properties.2 D).1
@@ -132,7 +132,7 @@ theorem perm_apply_eq_of_fixes_torsion : CommutationCriterion := fun D c h t z =
       analyticAt_pi_iff.1 (show AnalyticAt ℝ (fun y : (Fin D.n → Fin D.n → ℝ) × Vec2 D.n ℝ => y.1 i) _ from
         analyticAt_pi_iff.1 analyticAt_fst i) j) (a1.comp_of_eq analyticAt_snd rfl)
   have e2 : g₀ *ᵥ twistedBlock D.L c (π 0) = c := by rw [e1, g1]
-  have d2 := (a2.continuousAt.tendsto.mono_right (congrArg 𝓝 e2).le).eventually (d1.and (controlled_approx_of_same_point h))
+  have d2 := (a2.continuousAt.tendsto.mono_right (congrArg 𝓝 e2).le).eventually (d1.and (eventually_mem_domain_of_mem_periods h))
   have hEventMem : ∀ᶠ v in 𝓝 0, π v ∈ L.shiftedVertexProduct D.L c := ((π.continuous.tendsto' 0 0 (map_zero π)).eventually
     (anti_fixed_ball_mem_nhds h0 (zero_mem_and_eq h0).1)).mono fun v k => k (p1 v)
   obtain ⟨ψ, s1, s2⟩ := analytic_implicit_graph (E := Fin D.n → Fin D.n → ℝ) (f := fun p : (Fin D.n → Fin D.n → ℝ) × Vec2 D.n ℝ => cayleyCoordinate c (of p.1 *ᵥ twistedBlock D.L c (π p.2)) - p.2) (x := g₀)

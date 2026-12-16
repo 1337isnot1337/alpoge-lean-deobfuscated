@@ -12,7 +12,7 @@ set_option linter.all false
 noncomputable section
 namespace PureShimuraBounds2.ValuationMatrixBounds.rowProfile
 open PureShimura2 K FinitenessEstimates.encodedChartWitness
-theorem convolveMatrix (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) {F : ℕ → ℕ} (g : GroundRelation F) (co : ProjectiveThetaImageInvariance F) (sz : valuationBounds3 F) : SummableGramOverCongruence (hxPolar F) := fun D R b s l => by
+theorem convolveMatrix (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (co : ProjectiveThetaImageInvariance F) (sz : valuationBounds3 F) : SummableGramOverCongruence (hxPolar F) := fun D R b s l => by
   obtain ⟨c, -⟩ := forAllPeriodPoints.at co g s 0 1
   obtain ⟨z, -⟩ := forAllPeriodPoints.at sz g s 0 1
   obtain ⟨_, _, p, -⟩ := (cn D).2.2.2.2

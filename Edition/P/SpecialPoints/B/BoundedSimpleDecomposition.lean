@@ -14,7 +14,7 @@ open PureShimura2.Top.U hiding Condition
 open PureShimura2.W (reindexRat isIrreducibleDatum)
 variable {F G : Sc} {R n m : ℕ} {D H : Datum2}
 
-theorem exists_bounded_factor_replacement (g : GroundRelation F) (li : GaloisAnnihilatorHeightBound F) (hSignSq : tripleNormLimit F) (sub : BoundedSubdatumBasis F) (d : isBoundedDatum D R) {ι π} (s : Top.U.Condition D.L H.L ι π) (e : realMatrix π *ᵥ D.y₀ = H.y₀) :
+theorem exists_bounded_factor_replacement (g : MonotoneWithAckermannLowerBound F) (li : GaloisAnnihilatorHeightBound F) (hSignSq : tripleNormLimit F) (sub : BoundedSubdatumBasis F) (d : isBoundedDatum D R) {ι π} (s : Top.U.Condition D.L H.L ι π) (e : realMatrix π *ᵥ D.y₀ = H.y₀) :
     ∃ (H' : Datum2) (ι' : _) (π' : _), Top.U.Condition D.L H'.L ι' π' ∧ realMatrix π' *ᵥ D.y₀ = H'.y₀ ∧ (isBoundedDatum H' (F^[6] R) ∧ ReducedFourVertexData (F^[6] R) π' ∧ ReducedFourVertexData (F^[6] R) ι') ∧
       ∀ x, π' *ᵥ x = 0 ↔ π *ᵥ x = 0 := by
   obtain ⟨d1, d2⟩ := bounded_datum_iff_lattice_and_point.1 d

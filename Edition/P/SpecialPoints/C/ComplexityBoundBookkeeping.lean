@@ -31,9 +31,9 @@ theorem bounded_flag_weight_prod {K ι : Type} [Field K] [Fintype ι] {f : ι �
 theorem bounded_coords_map (b : ContainsSpecialLinear2 R) (n : D.n ≤ R) (h : ReducedFourVertexData R α) (s : hasBoundedCoords ℝ R y) : hasBoundedCoords ℝ (A 2 R) (realMatrix α *ᵥ y) := fun j =>
   weight_sum (R := A 1 R) (Setup6.hundred_le_lam b) (standardProductBasis ((Fintype.card_fin _).trans_le n)) fun i => weight_mono4 (AlgebraicHeight.bounded_mul6
     (K.EqualityExpansion.height_bound_map (Rat.castHom ℝ) (h j.1 i)) (s (i, ())) (le_trans (by norm_num) b)) (AlgebraicHeight.iterate_le_A_one_of_large b)
-theorem le_iter_ninety_nine_of_le_iter (g : GroundRelation F) {j : ℕ} (h : a ≤ A j (F (F (F B)))) (l : j ≤ 9 := by omega) : a ≤ hxPolar F B :=
+theorem le_iter_ninety_nine_of_le_iter (g : MonotoneWithAckermannLowerBound F) {j : ℕ} (h : a ≤ A j (F (F (F B)))) (l : j ≤ 9 := by omega) : a ≤ hxPolar F B :=
   (h.trans (ack_iterate_mono_index2 l _)).trans ((g.le _).trans (ground_iterate_mono_index g (j := 4) (k := 99) (by omega) B))
-theorem toF (g : GroundRelation F) {j : ℕ} (h : a ≤ A j B) (l : j ≤ 9 := by omega) : a ≤ F B := (h.trans (ack_iterate_mono_index2 l _)).trans (g.le _)
+theorem toF (g : MonotoneWithAckermannLowerBound F) {j : ℕ} (h : a ≤ A j B) (l : j ≤ 9 := by omega) : a ≤ F B := (h.trans (ack_iterate_mono_index2 l _)).trans (g.le _)
 theorem ne_zero_of_height_dominated (hOrderAux : EntrywiseAnalyticAt.HasPermutationExpansion) {κ : Type} [Fintype κ] {u : Vec2 D.n ℝ → κ → ℂ} (h : Db D k u) (hy : y ∈ D.X) : u y ≠ 0 := fun z => by
   obtain ⟨g, O, o, -, t⟩ := hOrderAux D 3 three_pos dvd_rfl y hy
   obtain ⟨E, e1, e2, -⟩ := t 1 (EntrywiseAnalyticAt.P.relMatrix D).one_mem

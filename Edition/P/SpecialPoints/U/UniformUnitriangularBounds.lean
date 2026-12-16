@@ -162,7 +162,7 @@ theorem etaleLift_bound_of_genericLift (hCore14 : ToralNormalizerStability) (v2 
       obtain ⟨U, d, s, x, p, q, i, rfl : y = _⟩ := adjustedDegree_iff_constrainedValue.1 m
       exact h O β U _ s x p q i) β d.wittVariables.1 _ (adjustedDegree_iff_constrainedValue.2 ⟨U, d, fun _ z _ => offDiagonal_mem_scaleChain _ (rowSpans_restrict s) z t, x, p, q, i, rfl⟩)
 theorem id_le_iterate (k : ℕ) : id ≤ A k := Function.id_le_iterate_of_id_le (fun x => (lt_ack_right 6 x).le) k
-theorem jacobson_etale_lifts_localize (hCore14 : ToralNormalizerStability) (v2 : PureShimuraBounds2.K.ValuationDenominatorBound) {F : ℕ → ℕ} (g : GroundRelation F) (iterated_bound_of_ground_relation : BoundedGenericLift2 F) : jacobsonEtaleLiftsUnderLocalization (hxPolar F) :=
+theorem jacobson_etale_lifts_localize (hCore14 : ToralNormalizerStability) (v2 : PureShimuraBounds2.K.ValuationDenominatorBound) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (iterated_bound_of_ground_relation : BoundedGenericLift2 F) : jacobsonEtaleLiftsUnderLocalization (hxPolar F) :=
   have lF : id ≤ F := (id_le_iterate 9).trans g.le
   (etaleLift_bound_of_genericLift hCore14 v2 lF iterated_bound_of_ground_relation).mono fun R => ((id_le_iterate 8 _).trans (g.le (F R))).trans ((Function.id_le_iterate_of_id_le lF 97 _).trans_eq
     (Function.iterate_add_apply F 97 2 R).symm)

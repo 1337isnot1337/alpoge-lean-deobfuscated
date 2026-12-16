@@ -132,7 +132,7 @@ theorem left_supplement_of_base (N k : ℕ) (hPos13 : 0 < N) (hThreeDvd3 : 3 ∣
     rw [mul_right_comm, r.2.2, ← map_mul, ← map_mul, c])))
   rw [val_eq_div r', div_mul_eq_mul_div, div_eq_iff r'.2.1]
   exact this
-theorem shiftDerivation {a : M D} {F G : R D} (r : DegreeCompatible y a F G) (w : Fin K.N → ℂ) :
+theorem fderiv_val_pt {a : M D} {F G : R D} (r : DegreeCompatible y a F G) (w : Fin K.N → ℂ) :
     fderiv ℂ (fun u => val (K.pt u) a) (K.cd y) w = val y (derivationMap K h (K.B *ᵥ w) a) := by
   have hLiftF := differentiableAt_pullback (K := K) (lift_mem F) r.1
   have hLiftG := differentiableAt_pullback (K := K) (lift_mem G) r.1
@@ -169,6 +169,6 @@ theorem core_statements_holds (it : scaleFactor5.ChartAnalyticityLaws) (valuatio
   ⟨{ M := M D, O := CoordPolynomial D, val := val, ξ := derivationMap K h, v := fun q => ι (basisElement K q), monoElt := coordDerivation_commutator h, ch := selectCoordinateBlock K h
      periodVariable := fun x => funext fun q => (periodVariable K h x q).trans (by rw [transportedCoords, map_inv₀, map_ofNat])
      hom := fun y hy => ⟨⟨ε hy, fun _ => rfl⟩, chartCoord_regular_val hy, exists_regular_multiplier hy, fun a m => let ⟨_, _, r⟩ := m hy
-       ⟨inv_mem_localRing r, fun x => mem_localRing2 (represents_derivation h x r), (eventually_val_eq_div K r).mono fun _ ⟨_, e, _⟩ => mem_localRing2 e, val_chart_analytic h K r, eq_zero_of_eventually_val h K r, shiftDerivation K h r⟩⟩
+       ⟨inv_mem_localRing r, fun x => mem_localRing2 (represents_derivation h x r), (eventually_val_eq_div K r).mono fun _ ⟨_, e, _⟩ => mem_localRing2 e, val_chart_analytic h K r, eq_zero_of_eventually_val h K r, fderiv_val_pt K h r⟩⟩
      pull := fun _ => pull K h, denominator_mul_inv_height_pow_le := fun f a g b => exists_quotient_element f g a b, left_supplement_of_base := left_supplement_of_base K h }⟩
 end PureShimura2.matrixSubring2.ModelTranslations

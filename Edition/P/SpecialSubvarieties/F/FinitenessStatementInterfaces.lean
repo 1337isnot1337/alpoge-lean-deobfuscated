@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.Q
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation StrongGrowth coeffBound2)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound StrongGrowth coeffBound2)
 open Siegel2 (Orthogonal2)
 open Siegel2.F (coordForm)
 def complementDigitSum {P κ : Type} [Fintype κ] (Θ : P → κ → ℂ) (R : ℕ) (W : Set P) : Prop := coeffBound2 R fun z => ∃ p ∈ W, Orthogonal2 (Θ p) z
@@ -36,6 +36,6 @@ def uniformGeneralTypeBound : Prop := forAllCoordinateEmbeddings fun _ _ _ g _ _
   ∀ γ ∈ Λ, ∀ i j, (N : ℤ) ∣ (γ.1 - 1) i j
 def sizeBoundSupClosure : Prop := forAllCoordinateEmbeddings fun _ D μ₀ _ _ _ _ e => ∀ R (U : ShiftedBaseIndex _), separatedImageBound e R → (∀ x ∈ U, ∀ y ∈ U, ad D.L ℚ x *ᵥ y ∈ U) →
   U ≤ Submodule.span ℚ {x ∈ U | HeightAtMost2 R x} → (domain2 D μ₀ U).Nonempty → MixedDatum.SizeAtMost2 (e.hLabelCoord U) (F R)
-def FinalAssemblyImplication : Prop := ConeClosureDefinability → OptimalSubgroupDescent → RationalPeriodMapAtLevel → GrowthDataFromUniform → ∀ F S, GroundRelation F → (∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) → PureShimuraBounds2.ExplicitInequalities2 F S →
+def FinalAssemblyImplication : Prop := ConeClosureDefinability → OptimalSubgroupDescent → RationalPeriodMapAtLevel → GrowthDataFromUniform → ∀ F S, MonotoneWithAckermannLowerBound F → (∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) → PureShimuraBounds2.ExplicitInequalities2 F S →
   boundedFactorizationOnMinimalSpaces F → CompatibleLevelSubgroup F → EmbeddingUniformBounds F S → HasEqualityFactorization F S → RationalImageAndCanonicalHeightBound F S → uniformGeneralTypeBound F → sizeBoundSupClosure F → EffectiveMixedShimuraModelForm
 end ShimuraComponentBounds.Q

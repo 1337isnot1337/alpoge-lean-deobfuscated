@@ -46,7 +46,7 @@ theorem affine_image_change_basis {φ : Matrix (Fin D.n) (Fin H.n) ℚ} {z : Vec
   · rintro _ ⟨x, a, x', b, rfl⟩
     exact mem_centralizer_iff2.1 (le b).2 x (le a).1
 
-variable {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F)
+variable {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem commutant_bound_of_pow_sub (nm : ExplicitInequalities2 F S) {α z} (sh : isBoundedDatum H R) (sd : isBoundedDatum D R) (a : ReducedFourVertexData R α) (b : hasBoundedCoords ℝ R z) (m : PureShimuraBounds2.SymplecticGrowth H D α z) :
     coeffBound2 (F^[9] R) fun p => ∃ x ∈ (fun x => realMatrix α *ᵥ x + z) '' H.X, Orthogonal2 ((S.C D).θ 3 x) p := by

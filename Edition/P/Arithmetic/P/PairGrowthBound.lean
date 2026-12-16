@@ -1,6 +1,6 @@
 /- Reading edition
-Proves a growth-function statement for a pair, coordinate tuple, and field point by
-unpacking growth monotonicity and constructing an auxiliary witness structure.
+Either a bounded polynomial vanishes on the selected coordinates of the point,
+or the specialization lifts to a rational point with controlled algebraic data.
 -/
 
 module

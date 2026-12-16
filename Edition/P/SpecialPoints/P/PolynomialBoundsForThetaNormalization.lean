@@ -31,14 +31,14 @@ theorem bounded_coordinate_product {Z j r : ℕ} (z : ContainsSpecialLinear2 Z) 
   have : levelPowerOperator (hFrame7 z) j 0 := ⟨l⟩
   have : ∀ i, smallCols ℂ (hFrame7 z) (x i) 0 := fun i => ⟨fun _ => s i⟩
   exact weight_mono4 (K.degreeBlock (K := ℂ) (hFrame7 z) 99 (b := ∏ l, x (I l)) (by decide) ()) (double_ack_level_le_ack_six z 99)
-theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (channelSide : SingletonBaseCriterion) {F : ℕ → ℕ} (g : GroundRelation F) (wr : BoundedWronskianPowerExpansion F) : NormalizedThetaFromFaithful F := by
+theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (channelSide : SingletonBaseCriterion) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (wr : BoundedWronskianPowerExpansion F) : NormalizedThetaFromFaithful F := by
   intro D R q h B l M m v m0 hM0
   obtain ⟨w, r, η, d, sz, coordTransforms, va⟩ := h B l M m v m0 hM0
   obtain ⟨β, hβ⟩ := (monoElt D).1
   obtain ⟨cd, c⟩ := hLtMulDivSucc.K.ex monoElt hβ
   obtain ⟨t, P, t0, hP⟩ := wr D R q h (F B) (l.trans (le_apply_of_ground_relation g B)) M w r η β (level_bound_mono2 v (le_apply_of_ground_relation g B)) sz coordTransforms
     (fun B' b => va B' ((le_apply_of_ground_relation g B).trans b)) hβ
-  have hIter : GroundRelation (hxPolar F) := ground_iterated_scale g (j := 99) (by omega)
+  have hIter : MonotoneWithAckermannLowerBound (hxPolar F) := ground_iterated_scale g (j := 99) (by omega)
   have hLeIter : ∀ x, F x ≤ hxPolar F x := ground_iterate_mono_index g (j := 1) (k := 99) (by omega)
   generalize hxPolar F = G at hP hIter hLeIter ⊢
   have a1 : ∀ x, A 1 x ≤ G x := fun x => (ack_iterate_mono_index2 (by omega) x).trans (hIter.le x)

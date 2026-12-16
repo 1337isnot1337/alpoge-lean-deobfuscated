@@ -24,9 +24,9 @@ def integralClosureSubring (T : σ → L) : Subring L := IC (Set.range T ∪ Set
 def intPolyEval (T : σ → L) : MvPolynomial σ ℤ →+* L := (aeval T : MvPolynomial σ ℤ →ₐ[ℤ] L).toRingHom
 open Classical in
 def val {F : Type} [Field F] {A : Subring L} (φ : A →+* F) (a : L) : F := if h : a ∈ A then φ ⟨a, h⟩ else 0
-def GroundRelation (A : Subring L) (T : σ → L) (a : L) (D : ℕ) (B : ℝ) : Prop :=
+def HasRingHomPolyBound (A : Subring L) (T : σ → L) (a : L) (D : ℕ) (B : ℝ) : Prop :=
   ∀ (φ : A →+* ℂ) (ρ : ℝ), 1 ≤ ρ → (∀ i, ‖val φ (T i)‖ ≤ ρ) → ‖val φ a‖ ≤ B * ρ ^ D
-def diagonalEqualizer (T : σ → L) (a : L) (D : ℕ) (B : ℝ) : Prop := a ∈ integralHull T ∧ GroundRelation (integralClosureSubring T) T a D B
+def diagonalEqualizer (T : σ → L) (a : L) (D : ℕ) (B : ℝ) : Prop := a ∈ integralHull T ∧ HasRingHomPolyBound (integralClosureSubring T) T a D B
 def Over {R : Type} [CommRing R] (j : R →+* L) (π : R) (O : ValuationSubring L) : Prop :=
   ∀ x : R, j x ∈ O ∧ (O.valuation (j x) < 1 ↔ π ∣ x)
 def productOperator (δ : Derivation ℤ L L) (Λ : Finset (ℕ × ℕ)) : Module.End ℤ L :=

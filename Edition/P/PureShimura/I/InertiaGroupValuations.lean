@@ -14,7 +14,7 @@ namespace PureShimura2.H.IsNoetherNormal
 open Polynomial Siegel2.FrobeniusProjectiveFiltration PureShimura2.N
 variable {K L R : Type} [Field K] [Field L] [CommRing R] {j : R →+* L} {π : R} {O : ValuationSubring L}
 
-theorem controlled_approx_of_same_point {a b : L} (h : O.valuation (a - b) < 1) (hb : b ∈ O) : a ∈ O :=
+theorem mem_of_valuation_sub_lt_one {a b : L} (h : O.valuation (a - b) < 1) (hb : b ∈ O) : a ∈ O :=
   sub_add_cancel a b ▸ add_mem (O.mem_of_valuation_le_one _ h.le) hb
 theorem valuation_le_one_of_mem4 {a : L} (h : a ∈ O) : O.valuation a ≤ 1 := (O.valuation_le_one_iff _).2 h
 theorem valuation_eq_one4 {a : L} (h : a ∈ O) (h' : a⁻¹ ∈ O) (a0 : a ≠ 0) : O.valuation a = 1 :=
@@ -29,7 +29,7 @@ def inertiaSubgroup5 (O : ValuationSubring L) : Subgroup (L ≃+* L) where
   carrier := {g | ∀ b ∈ O, O.valuation (g b - b) < 1}
   one_mem' b _ := show O.valuation (b - b) < 1 by rw [sub_self, map_zero]; exact zero_lt_one
   mul_mem' {g h} a c b hb := by
-    have := O.valuation.map_add_lt (a (h b) (controlled_approx_of_same_point (c b hb) hb)) (c b hb)
+    have := O.valuation.map_add_lt (a (h b) (mem_of_valuation_sub_lt_one (c b hb) hb)) (c b hb)
     rwa [sub_add_sub_cancel] at this
   inv_mem' {g} a b hb := by
     obtain ⟨c, rfl⟩ := g.surjective b
@@ -104,7 +104,7 @@ theorem exists_inertia_scaling (f : K →+* L) (hK : ∀ x, f x ∈ O) {τ : L} 
   have res : ∀ s, O.valuation s < 1 → ∀ P : K[X], O.valuation (P.eval₂ f s - f (P.coeff 0)) < 1 := fun s l P => by
     rw [← horner_eval, map_mul]
     exact mul_lt_one_of_le_one2 (valuation_le_one_of_mem4 (eval_mvPolynomial_mem hK (O.mem_of_valuation_le_one _ l.le) _)) l
-  have h : Over (eval₂RingHom f τ) X O := fun P => ⟨controlled_approx_of_same_point (res τ l P) (hK _), ⟨fun h => X_dvd_iff.2 <| by_contra fun n =>
+  have h : Over (eval₂RingHom f τ) X O := fun P => ⟨mem_of_valuation_sub_lt_one (res τ l P) (hK _), ⟨fun h => X_dvd_iff.2 <| by_contra fun n =>
     h.ne (valuation_eq_one_of_close4 (res τ l P) (valuation_eq_one4 (hK _) (map_inv₀ f _ ▸ hK _) ((_root_.map_ne_zero f).2 n))), fun e => by
       have := res τ l P
       rwa [X_dvd_iff.1 e, map_zero, sub_zero] at this⟩⟩
@@ -126,7 +126,7 @@ theorem exists_inertia_scaling (f : K →+* L) (hK : ∀ x, f x ∈ O) {τ : L} 
     simp
   have l' : O.valuation (f ω * τ) < 1 := map_mul O.valuation _ _ ▸ mul_lt_one_of_le_one2 (valuation_le_one_of_mem4 (hK _)) l
   obtain ⟨g, hg⟩ := exists_aut_correcting_reduction (K := Subfield.closure (Set.range (eval₂RingHom f τ))) (fun x => (hF.mem x).imp fun _ => .symm)
-    (fun x => (h x).1) (κ : L →+* L) (fun P => (hκ P).symm ▸ controlled_approx_of_same_point (res _ l' P) (hK _)) (by
+    (fun x => (h x).1) (κ : L →+* L) (fun P => (hκ P).symm ▸ mem_of_valuation_sub_lt_one (res _ l' P) (hK _)) (by
       rintro _ ⟨b, rfl⟩ i
       obtain ⟨P, e⟩ := hF.exists_preimage_of_isIntegral i
       rw [← e, RingHom.coe_coe, hκ, ← sub_sub_sub_cancel_right _ _ (f (P.coeff 0))]

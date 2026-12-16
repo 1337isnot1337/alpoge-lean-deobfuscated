@@ -9,7 +9,7 @@ import P.SpecialPoints.P.PolynomialBoundsForThetaNormalization
 
 set_option autoImplicit false
 namespace PureShimuraBounds2.hBetaLe5.everyAtom
-variable (H : RestIndex) {F : ℕ → ℕ} (g : GroundRelation F)
+variable (H : RestIndex) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include H g
 theorem bounded_wronskian_power_expansion : BoundedWronskianPowerExpansion F :=
   WronskianPowerBounds.bounded_wronskian_power_expansion ⟨H.lv, H.overflow_le_bucket_capacity, H.map_arithmeticAction2, H.frameworkInput, H.hDistLe6, H.it, H.ho, H.monoElt, H.ja, H.pr, H.id, height_domination_extension H, CoordPolynomial.rigidity_from_chart_input (assemble7 H) H.h2⟩ (bounded_contracting_stabilizers H) g

@@ -30,7 +30,7 @@ theorem homogenized_eval_eq_pow_mul_aeval (s : ℂ) {z u : κ → ℂ} (e : ∀ 
   refine Finset.sum_congr rfl fun m h => ?_
   simp only [e, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, eq_intCast]
   rw [← mul_assoc (s ^ _), ← pow_add, degree4 d h, mul_left_comm]
-theorem homogenized_mem_weight {𝓕 : ℕ → Set (A → ℂ)} (G : GroundRelation 𝓕) {w : ℕ} {s : A → ℂ} {z : A → κ → ℂ} (a : s ∈ 𝓕 w) (b : ∀ i, (z · i) ∈ 𝓕 w) :
+theorem homogenized_mem_weight {𝓕 : ℕ → Set (A → ℂ)} (G : IsGradedFunctionAlgebra 𝓕) {w : ℕ} {s : A → ℂ} {z : A → κ → ℂ} (a : s ∈ 𝓕 w) (b : ∀ i, (z · i) ∈ 𝓕 w) :
     (fun y => finiteness_of_uniform_weight_bounds T q (s y) (z y)) ∈ 𝓕 (w * T) := by
   exact hFamilyBound2.trivial_of_quartic_vanish G _ _ fun m h => hFamilyBound2.mul G (hFamilyBound2.scale2 G a _) (hFamilyBound2.abelianProd G _ fun i _ => hFamilyBound2.scale2 G (b i) (m i)) (by
     rw [← Finset.mul_sum, ← mul_add, degree4 d h])
@@ -62,7 +62,7 @@ theorem mk {e k : ℕ} {v : (Fin e → Fin (k + 1)) → ℂ} (v0 : v ≠ 0) : �
   · rintro ⟨μ, rfl⟩; exact ⟨μ, c μ⟩
   · simp only [map_sum, eval_monomial, Finsupp.prod_fintype _ _ fun _ => pow_zero _, hj]
 theorem exists_vanishing_mvPolynomial_bounded_deg_coeffs (hTLeL : HomogeneousEliminationBound) (hz : W.siegelKernelSpanBound) (e r w w' : ℕ) : ∃ c : ℕ, ∀ (A κ : Type) [Fintype κ] (𝓕 : ℕ → Set (A → ℂ)) (Z Ξ : Set A)
-    (π : A → Fin (e + 1) → ℂ) (s : A → ℂ) (z u : A → κ → ℂ) (q : Fin (e + 1) → MvPolynomial κ ℤ) (T b : ℕ), Fintype.card κ = r → GroundRelation 𝓕 →
+    (π : A → Fin (e + 1) → ℂ) (s : A → ℂ) (z u : A → κ → ℂ) (q : Fin (e + 1) → MvPolynomial κ ℤ) (T b : ℕ), Fintype.card κ = r → IsGradedFunctionAlgebra 𝓕 →
     IsIntegralZeroSet 𝓕 Z → extendedDegree 𝓕 Z e T → 0 < w' → (∀ i, (π · i) ∈ 𝓕 w') → s ∈ 𝓕 w → (∀ i, (z · i) ∈ 𝓕 w) → (∀ y, s y ≠ 0 → ∀ i, z y i = s y * u y i) →
     (∀ i, (q i).totalDegree ≤ T ∧ ∀ m, |(q i).coeff m| ≤ T) → IsHomogeneouslyDense Z π → Ξ ⊆ Z → (∀ j ≤ (T + 2) ^ c, ∀ Φ : MvPolynomial _ ℂ,
       Φ.IsHomogeneous j → (∀ y ∈ Ξ, eval (π y) Φ = 0) → Φ = 0) →

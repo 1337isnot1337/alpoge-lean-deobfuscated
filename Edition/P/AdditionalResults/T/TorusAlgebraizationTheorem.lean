@@ -230,7 +230,7 @@ include h t2 fl hu
 
 theorem uniformization_map_add (z w : E) : u (z + w) = u z + u w := by
   obtain ⟨y, hy⟩ := c.exists_coords_of_local_ring (u z + u w).exists_morphism_of_point_map
-  obtain ⟨p, d, p1, p2, hSurj20⟩ := h.additionLawsExistIff h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
+  obtain ⟨p, d, p1, p2, hSurj20⟩ := h.hasMultihomogeneousRepresentation_comp_linear h (.proj 0 + .proj 1 : (Fin 2 → E) →L[ℂ] E)
     (fun z hz => add_mem (hz 0) (hz 1)) ![z, w]
   let k : (Σ _ : Fin 2, ι) → Σ _ : Fin 3, ι := fun s => ⟨s.1.castSucc, s.2⟩
   have hq : ∀ i j, IsWeightedHomogeneous (fun s : Σ _ : Fin 3, ι => Finsupp.single s.1 1)
@@ -375,7 +375,7 @@ theorem ThetaCoordinateProperties.exists_abelian_variety_uniformization (h : The
     obtain ⟨c, c0, r⟩ := hx a z k
     exact ⟨c⁻¹, inv_ne_zero c0, by rw [r, inv_smul_smul₀ c0]⟩
   obtain ⟨A, c, θ, -, t2, hAbelianSpec⟩ := hClosedSet.exists_abelian_variety_of_sub_law fun a₀ => by
-    obtain ⟨p, d, p1, p2, hSurj20⟩ := ((h.additionLawsExistIff h (.proj 0 - .proj 1 : (Fin 2 → E) →L[ℂ] E)
+    obtain ⟨p, d, p1, p2, hSurj20⟩ := ((h.hasMultihomogeneousRepresentation_comp_linear h (.proj 0 - .proj 1 : (Fin 2 → E) →L[ℂ] E)
       fun z hz => sub_mem (hz 0) (hz 1)).congr
       (x' := fun (a : G × G) (j : Fin 2) i => e (x (![a.1, a.2] j) i))
       (y' := fun a i => e (x (a.1 - a.2) i)) fun a => ⟨![a.1.1.out, a.2.1.out],

@@ -1,6 +1,6 @@
 /- Reading edition
-Constructs the subalgebra obtained by clearing denominators of valuation one and proves
-that it remains inside any valuation ring containing the original subalgebra.
+Invert the elements of R with value one at W. If R lies in W, the localization
+also lies in W. The construction supplies the subalgebra used for component germs.
 -/
 
 import P.Curves.C.CurveArithmeticDependencyAssembly

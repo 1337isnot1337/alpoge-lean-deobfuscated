@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.BoundedDatumAssembly
 open PureShimura2 PureShimura2.LinearGroup PureShimura2.LinearGroup.SubmoduleModel Matrix
-open PureShimuraBounds2 (SymplecticGrowth ContainsSpecialLinear2 GroundRelation coeffBound2)
+open PureShimuraBounds2 (SymplecticGrowth ContainsSpecialLinear2 MonotoneWithAckermannLowerBound coeffBound2)
 variable {D D' E E' : Datum2} {e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n}
 theorem product_killing_pairing (h : IsProductDatum e) (x y : Vec2 D.n ℚ) (x' y' : Vec2 D'.n ℚ) :
     prob e x x' ⬝ᵥ killingMatrix2 E.L ℚ *ᵥ prob e y y' = x ⬝ᵥ killingMatrix2 D.L ℚ *ᵥ y + x' ⬝ᵥ killingMatrix2 D'.L ℚ *ᵥ y' := by
@@ -73,7 +73,7 @@ theorem exists_bounded_second_projection (h : IsProductDatum e) : ∃ α : Matri
 open PureShimuraBounds2.K
 set_option synthInstance.maxSize 9999
 set_option synthInstance.maxHeartbeats 200000
-variable {F : ℕ → ℕ} (g : GroundRelation F) {R : ℕ} (b : ContainsSpecialLinear2 R) {κ ι a c d : Type} [Fintype κ] [Fintype ι] [Fintype a] [Fintype c] [Fintype d]
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ContainsSpecialLinear2 R) {κ ι a c d : Type} [Fintype κ] [Fintype ι] [Fintype a] [Fintype c] [Fintype d]
 include g b
 theorem complex_bound_monomial_product_image (n1 : Fintype.card κ ≤ R) (neg_one_zpow_mul_self3 : Fintype.card ι ≤ R) (hSubLe7 : Fintype.card a ≤ R) (hPeriod2 : Fintype.card c ≤ R) (hPeriod3 : Fintype.card d ≤ R)
     (α : ι → κ →₀ ℕ) (n : ∀ i k, α i k ≤ R) {H : (κ × d → ℂ) → Prop} {G : (d → ℂ) × (a → ℂ) → Prop} {G' : (d → ℂ) × (c → ℂ) → Prop}

@@ -98,7 +98,7 @@ def importedModelFromLevel : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) M 
 def existsLevelData : Prop := ∀ (D : Datum2) M, 0 < M → 3 ∣ M → ∃ (C : D.ThetaFamilyData) (b : ℕ), isDefinedAtLevel C M b
 def reductionToUniform : Prop := existsLevelData → importedModelFromLevel → (existsMonotoneCountingInput → Uniform3) ∧ (existsCountingInput → UniformPointCoordinateBounds)
 structure withinBounds : Prop where
-  inducedMap : GroundRelation F ∧ ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 10 R
+  inducedMap : MonotoneWithAckermannLowerBound F ∧ ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 10 R
   nm : ExplicitInequalities2 F S
   hyPos : approxPoint F
   red : AdaptedPolynomialBasis F

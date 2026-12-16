@@ -20,7 +20,7 @@ theorem period_fiber_definable {D : Datum2} {R : ℕ} (hs : isBoundedDatum D R) 
   have : DomainSizeBound (hcLe3 hs.1) D 0 := ⟨hs⟩
   exact predicate_bound_of_prod_unit (hcLe3 hs.1) 99
 
-theorem zeroFree_scale {F : ℕ → ℕ} (g : GroundRelation F) : UniformDedekindZetaZeroFreeRegion (hxPolar F) := fun D R b hs l => by
+theorem zeroFree_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : UniformDedekindZetaZeroFreeRegion (hxPolar F) := fun D R b hs l => by
   have B : ContainsSpecialLinear2 (A 99 R) := (hcLe3 hs.1).exists_model_with_given_periods 99
   have c : lexKey ℝ (Vec2 D.n ℝ) ≤ A 99 R := by
     show Fintype.card (Fin D.n × Unit) ≤ _

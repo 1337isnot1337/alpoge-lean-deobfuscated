@@ -12,7 +12,7 @@ noncomputable section
 namespace ShimuraComponentBounds.E
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight Set
 open MixedShimura3.S hiding exists_symplectic_basis_of_nondegenerate2 ArithmeticCompatibleForms
-open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy hasBoundedCoords GroundRelation hxPolar isBoundedDatum ReducedFourVertexData)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A flagWeightsSatisfy hasBoundedCoords MonotoneWithAckermannLowerBound hxPolar isBoundedDatum ReducedFourVertexData)
 open Siegel2 (coefficientNorm2)
 open MixedShimura2 (toSubmodule2 LieBlockAlgebraStatement MixedCoordinateStatement ComplexStructureEquivariance siegelBlockMatrices)
 variable {n m g r i j a b R : ℕ} {D : ActionCompatibilityData n} {F : ℕ → ℕ}
@@ -56,7 +56,7 @@ theorem copyIndex (l : coefficientNorm2) (M : LieBlockAlgebraStatement) (hCubeMu
     obtain ⟨z', b⟩ := t j'
     rw [p s, a, b]
     exact_mod_cast Rat.den_intCast (N * (z - z'))
-theorem ackIterate_le_grading (g : GroundRelation F) (B : ContainsSpecialLinear2 R) (k : ℕ) (h : j + 9 * i ≤ 9 * k := by omega) : A j ((scaleOfGrowthBound g B).affineLineGrading i) ≤ (scaleOfGrowthBound g B).affineLineGrading k := by
+theorem ackIterate_le_grading (g : MonotoneWithAckermannLowerBound F) (B : ContainsSpecialLinear2 R) (k : ℕ) (h : j + 9 * i ≤ 9 * k := by omega) : A j ((scaleOfGrowthBound g B).affineLineGrading i) ≤ (scaleOfGrowthBound g B).affineLineGrading k := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : i ≤ k)
   exact (aLeM g (by omega) _).trans (Function.iterate_add_apply F m i R).ge
 theorem hasBoundedCoords_mono {K β : Type} [Field K] [PureShimuraBounds2.FiniteCoords K β] {x : β} (h : hasBoundedCoords K a x) (l : a ≤ b) : hasBoundedCoords K b x := fun j => alg_bound_mono (h j) l
@@ -73,7 +73,7 @@ theorem separated_bound_mono {μ₀} {B : MixedDatum g} {𝔲} {e : CoordinateRa
     (Submodule.span_mono fun _ q => ⟨q.1, q.2.imp fun _ q => ⟨fun i j => (q.1 i j).trans (Nat.cast_le.2 l), q.2⟩⟩)⟩
 theorem certificateBoxes {s : Sc} (h : Small2 D a) (l : a ≤ s.R) : BoxRow s D.L 0 ∧ smallCols ℚ s D.w 0 := ⟨⟨small_lie_mono ⟨h.1, h.2.1⟩ l⟩, ⟨hasBoundedCoords_mono (bounded_coords_of_height h.2.2.1) l⟩⟩
 
-theorem embedding_bounds_exist (x : OptimalSubvarietyInputs) (γ : GroundRelation F) (hyPos : PureShimuraBounds2.approxPoint F) (main_reduction : ExpansionContextExists2 F) : boundedFactorizationOnMinimalSpaces (hxPolar F) := by
+theorem embedding_bounds_exist (x : OptimalSubvarietyInputs) (γ : MonotoneWithAckermannLowerBound F) (hyPos : PureShimuraBounds2.approxPoint F) (main_reduction : ExpansionContextExists2 F) : boundedFactorizationOnMinimalSpaces (hxPolar F) := by
   rintro n D _ ⟨y₀, v₀, s₀, h₀, hWitness, hs, rfl⟩ R B hB
   obtain ⟨s, e⟩ : ∃ s, s = scaleOfGrowthBound γ B := ⟨_, rfl⟩
   have st : ∀ {j i} k, j + 9 * i ≤ 9 * k → A j (s.affineLineGrading i) ≤ s.affineLineGrading k := fun k l => e ▸ ackIterate_le_grading γ B k l

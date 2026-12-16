@@ -9,40 +9,40 @@ set_option autoImplicit false
 namespace PureShimuraBounds2.J
 abbrev Sc := ℕ → ℕ
 def B (m : ℕ) : Sc := (ack m)^[9]
-def Frame2 (m i : ℕ) (X : Sc → Prop) : Prop := ∀ F, GroundRelation F → B m ≤ F → X (hxPolar^[i] F)
+def Frame2 (m i : ℕ) (X : Sc → Prop) : Prop := ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar^[i] F)
 def IsMonotoneSubadditive (X : Sc → Prop) : Prop := ∀ F G, (∀ R, F R ≤ G R) → X F → X G
 variable {m m' i i' : ℕ} {F G : Sc} {X : Sc → Prop}
 
-theorem le_ground_apply (g : GroundRelation F) (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
-theorem ground_iterate_mono_count (g : GroundRelation F) {a b : ℕ} (h : a ≤ b) (R : ℕ) : F^[a] R ≤ F^[b] R := Function.monotone_iterate_of_id_le (le_ground_apply g) h R
-theorem ground_le_iterate99 (g : GroundRelation F) (R : ℕ) : F R ≤ hxPolar F R := ground_iterate_mono_count g (a := 1) (by decide) R
-theorem ground_iterate99 (g : GroundRelation F) : GroundRelation (hxPolar F) := ⟨g.mono.iterate _, fun R => (g.le R).trans (ground_le_iterate99 g R)⟩
-theorem ground_iterated_scale (g : GroundRelation F) (i : ℕ) : GroundRelation (hxPolar^[i] F) := by
+theorem le_ground_apply (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
+theorem ground_iterate_mono_count (g : MonotoneWithAckermannLowerBound F) {a b : ℕ} (h : a ≤ b) (R : ℕ) : F^[a] R ≤ F^[b] R := Function.monotone_iterate_of_id_le (le_ground_apply g) h R
+theorem ground_le_iterate99 (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : F R ≤ hxPolar F R := ground_iterate_mono_count g (a := 1) (by decide) R
+theorem ground_iterate99 (g : MonotoneWithAckermannLowerBound F) : MonotoneWithAckermannLowerBound (hxPolar F) := ⟨g.mono.iterate _, fun R => (g.le R).trans (ground_le_iterate99 g R)⟩
+theorem ground_iterated_scale (g : MonotoneWithAckermannLowerBound F) (i : ℕ) : MonotoneWithAckermannLowerBound (hxPolar^[i] F) := by
   induction i with
   | zero => exact g
   | succ i h => rw [Function.iterate_succ_apply']; exact ground_iterate99 h
-theorem ground_le_iterated_scale (g : GroundRelation F) (i : ℕ) : F ≤ hxPolar^[i] F := by
+theorem ground_le_iterated_scale (g : MonotoneWithAckermannLowerBound F) (i : ℕ) : F ≤ hxPolar^[i] F := by
   induction i with
   | zero => exact le_rfl
   | succ i h => rw [Function.iterate_succ_apply']; exact fun R => (h R).trans (ground_le_iterate99 (ground_iterated_scale g i) R)
-theorem scaled_adjoint_product_nonneg (g : GroundRelation F) (R : ℕ) : 1 ≤ F R := ((ack_pos 6 _).trans_eq (Setup6.A_succ_eq (j := 8)).symm).trans_le (g.le R)
-theorem ground_le_self_iterate (g : GroundRelation F) (R : ℕ) : F R ≤ integerLogHeight F R := ground_iterate_mono_count g (a := 1) (scaled_adjoint_product_nonneg g R) R
-theorem ground_self_iterate (g : GroundRelation F) : GroundRelation (integerLogHeight F) :=
+theorem scaled_adjoint_product_nonneg (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : 1 ≤ F R := ((ack_pos 6 _).trans_eq (Setup6.A_succ_eq (j := 8)).symm).trans_le (g.le R)
+theorem ground_le_self_iterate (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : F R ≤ integerLogHeight F R := ground_iterate_mono_count g (a := 1) (scaled_adjoint_product_nonneg g R) R
+theorem ground_self_iterate (g : MonotoneWithAckermannLowerBound F) : MonotoneWithAckermannLowerBound (integerLogHeight F) :=
   ⟨fun _ _ h => (ground_iterate_mono_count g (g.mono h) _).trans (g.mono.iterate _ h), fun R => (g.le R).trans (ground_le_self_iterate g R)⟩
 theorem ack_monotone_arg (m : ℕ) : Monotone (ack m) := ack_mono_right m
 theorem base_scale_mono (h : m ≤ m') : B m ≤ B m' := (ack_monotone_arg m).iterate_le_of_le (fun R => ack_mono_left R h) 9
-theorem ground_base_scale (h : 6 ≤ m) : GroundRelation (B m) := ⟨(ack_monotone_arg m).iterate _, base_scale_mono h⟩
+theorem ground_base_scale (h : 6 ≤ m) : MonotoneWithAckermannLowerBound (B m) := ⟨(ack_monotone_arg m).iterate _, base_scale_mono h⟩
 theorem ack_le_base_scale (m R : ℕ) : ack m R ≤ B m R := Function.monotone_iterate_of_id_le (fun x => (lt_ack_right m x).le) (by decide : 1 ≤ 9) R
 
-theorem Frame2.at (h : Frame2 m i X) (g : GroundRelation F) (l : B m' ≤ F) (i' : ℕ) (a : m ≤ m' := by decide) (b : i ≤ i' := by decide) : X (hxPolar^[i'] F) := by
+theorem Frame2.at (h : Frame2 m i X) (g : MonotoneWithAckermannLowerBound F) (l : B m' ≤ F) (i' : ℕ) (a : m ≤ m' := by decide) (b : i ≤ i' := by decide) : X (hxPolar^[i'] F) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le b
   rw [Function.iterate_add_apply]
   exact h _ (ground_iterated_scale g k) (((base_scale_mono a).trans l).trans (ground_le_iterated_scale g k))
-theorem Frame2.of_nested_iterates (k : ℕ) (h : ∀ F, GroundRelation F → B m ≤ F → X (hxPolar^[k] (hxPolar^[i] F))) : Frame2 m (k + i) X := fun F g l => by
+theorem Frame2.of_nested_iterates (k : ℕ) (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar^[k] (hxPolar^[i] F))) : Frame2 m (k + i) X := fun F g l => by
   rw [Function.iterate_add_apply]; exact h F g l
-theorem Frame2.shiftedCentralBlock (h : ∀ F, GroundRelation F → B m ≤ F → X (hxPolar (hxPolar^[i] F))) : Frame2 m (1 + i) X := .of_nested_iterates 1 h
-theorem Frame2.ad_period_on_grade_two (h : ∀ F, GroundRelation F → B m ≤ F → X (hxPolar (hxPolar (hxPolar^[i] F)))) : Frame2 m (2 + i) X := .of_nested_iterates 2 h
-theorem Frame2.hSumEstimate3 (h : ∀ F, GroundRelation F → B m ≤ F → X (hxPolar (hxPolar (hxPolar (hxPolar^[i] F))))) : Frame2 m (3 + i) X := .of_nested_iterates 3 fun F g l => by
+theorem Frame2.shiftedCentralBlock (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar (hxPolar^[i] F))) : Frame2 m (1 + i) X := .of_nested_iterates 1 h
+theorem Frame2.ad_period_on_grade_two (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar (hxPolar (hxPolar^[i] F)))) : Frame2 m (2 + i) X := .of_nested_iterates 2 h
+theorem Frame2.hSumEstimate3 (h : ∀ F, MonotoneWithAckermannLowerBound F → B m ≤ F → X (hxPolar (hxPolar (hxPolar (hxPolar^[i] F))))) : Frame2 m (3 + i) X := .of_nested_iterates 3 fun F g l => by
   rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_one]; exact h F g l
 
 theorem ack_iterate_le_next_level (m c R : ℕ) : (ack m)^[c] R ≤ ack (m + 1) (R + c) := by
@@ -84,9 +84,9 @@ theorem self_iterated_base_le_five_ack (h : 6 ≤ m) (b : i ≤ 999) : Le (m + 1
   exact (ack_iterate_le_next_level ..).trans (ack_monotone_arg _ (exists_lattice_matrix_factorization (by omega) w (k (by decide : 0 ≤ 3) R) u t))
 theorem Le.B {j} (h : Le m j F) (a : j ≤ 9 := by decide) : F ≤ B m := fun R =>
   (h R).trans (Function.monotone_iterate_of_id_le (fun x => (lt_ack_right m x).le) a R)
-theorem iterated_scale_mono (g : GroundRelation F) (h : F ≤ G) (k : ℕ) : hxPolar^[k] F ≤ hxPolar^[k] G := by
+theorem iterated_scale_mono (g : MonotoneWithAckermannLowerBound F) (h : F ≤ G) (k : ℕ) : hxPolar^[k] F ≤ hxPolar^[k] G := by
   rw [iterated_scale_eq_pow_iterate, iterated_scale_eq_pow_iterate]; exact g.mono.iterate_le_of_le h _
-theorem Frame2.integerLogHeight (M : IsMonotoneSubadditive X) (k : ℕ) (h : GroundRelation (B m) → X (hxPolar^[k] (integerLogHeight (hxPolar^[i] (B m))))) (a : 6 ≤ m := by decide) (b : i ≤ 999 := by decide) :
+theorem Frame2.integerLogHeight (M : IsMonotoneSubadditive X) (k : ℕ) (h : MonotoneWithAckermannLowerBound (B m) → X (hxPolar^[k] (integerLogHeight (hxPolar^[i] (B m))))) (a : 6 ≤ m := by decide) (b : i ≤ 999 := by decide) :
     Frame2 (m + 1) k X := fun _ _ l => M _ _ (iterated_scale_mono (ground_self_iterate (ground_iterated_scale (ground_base_scale a) i)) ((self_iterated_base_le_five_ack a b).B.trans l) k) (h (ground_base_scale a))
 theorem fin (a : 6 ≤ m) (b : i ≤ 999) (R : ℕ) (h : ContainsSpecialLinear2 R) : hxPolar^[i] (B m) R ≤ ack (m + 2) R := by
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' (le_trans (by decide : 3 ≤ 65536) h)

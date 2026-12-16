@@ -77,14 +77,14 @@ theorem mvPolynomial_of_separately_polynomial [Fintype ι] [DecidableEq ι] {H :
 section
 variable {E : Type} [NormedAddCommGroup E] {f g : E → ℝ}
 
-def GroundRelation (f : E → ℝ) : Prop := ∃ (C : ℝ) (e : ℕ), 0 ≤ C ∧ ∀ x, |f x| ≤ C * (1 + ‖x‖) ^ e
+def HasPolynomialGrowth (f : E → ℝ) : Prop := ∃ (C : ℝ) (e : ℕ), 0 ≤ C ∧ ∀ x, |f x| ≤ C * (1 + ‖x‖) ^ e
 
-theorem GroundRelation.mono (h : GroundRelation g) (e : ∀ x, |f x| ≤ |g x|) : GroundRelation f :=
+theorem HasPolynomialGrowth.mono (h : HasPolynomialGrowth g) (e : ∀ x, |f x| ≤ |g x|) : HasPolynomialGrowth f :=
   h.imp fun _ => Exists.imp fun _ h => ⟨h.1, fun x => (e x).trans (h.2 x)⟩
 
-theorem GroundRelation.const (c : ℝ) : GroundRelation fun _ : E => c := ⟨|c|, 0, abs_nonneg _, by simp⟩
+theorem HasPolynomialGrowth.const (c : ℝ) : HasPolynomialGrowth fun _ : E => c := ⟨|c|, 0, abs_nonneg _, by simp⟩
 
-theorem GroundRelation.add (h : GroundRelation f) (h' : GroundRelation g) : GroundRelation fun x => f x + g x := by
+theorem HasPolynomialGrowth.add (h : HasPolynomialGrowth f) (h' : HasPolynomialGrowth g) : HasPolynomialGrowth fun x => f x + g x := by
   obtain ⟨C, e, h1, h2⟩ := h
   obtain ⟨C', e', h3, h4⟩ := h'
   refine ⟨C + C', e + e', by positivity, fun x => (abs_add_le _ _).trans ?_⟩
@@ -92,32 +92,32 @@ theorem GroundRelation.add (h : GroundRelation f) (h' : GroundRelation g) : Grou
   rw [add_mul]
   exact add_le_add ((h2 x).trans (by gcongr; omega)) ((h4 x).trans (by gcongr; omega))
 
-theorem GroundRelation.mul (h : GroundRelation f) (h' : GroundRelation g) : GroundRelation fun x => f x * g x := by
+theorem HasPolynomialGrowth.mul (h : HasPolynomialGrowth f) (h' : HasPolynomialGrowth g) : HasPolynomialGrowth fun x => f x * g x := by
   obtain ⟨C, e, h1, h2⟩ := h
   obtain ⟨C', e', h3, h4⟩ := h'
   refine ⟨C * C', e + e', by positivity, fun x => ?_⟩
   rw [abs_mul, pow_add, mul_mul_mul_comm]
   exact mul_le_mul (h2 x) (h4 x) (abs_nonneg _) (by positivity)
 
-theorem GroundRelation.pow (h : GroundRelation f) (n : ℕ) : GroundRelation fun x => f x ^ n := by
+theorem HasPolynomialGrowth.pow (h : HasPolynomialGrowth f) (n : ℕ) : HasPolynomialGrowth fun x => f x ^ n := by
   induction n with
-  | zero => simpa using GroundRelation.const 1
+  | zero => simpa using HasPolynomialGrowth.const 1
   | succ n ih => simpa only [pow_succ] using ih.mul h
 
-theorem GroundRelation.sum2 {J : Type} (s : Finset J) {f : J → E → ℝ} (h : ∀ j, GroundRelation (f j)) :
-    GroundRelation fun x => ∑ j ∈ s, f j x := by
+theorem HasPolynomialGrowth.sum2 {J : Type} (s : Finset J) {f : J → E → ℝ} (h : ∀ j, HasPolynomialGrowth (f j)) :
+    HasPolynomialGrowth fun x => ∑ j ∈ s, f j x := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using GroundRelation.const 0
+  | empty => simpa using HasPolynomialGrowth.const 0
   | insert a s ha ih => simpa only [Finset.sum_insert ha] using (h a).add ih
 
 end
 
 variable [Fintype ι]
 
-theorem polyGrowth_norm_eval (p : MvPolynomial ι ℂ) : GroundRelation fun x : ι → ℂ => ‖eval x p‖ := by
+theorem polyGrowth_norm_eval (p : MvPolynomial ι ℂ) : HasPolynomialGrowth fun x : ι → ℂ => ‖eval x p‖ := by
   induction p using MvPolynomial.induction_on with
-  | C a => simpa using GroundRelation.const ‖a‖
+  | C a => simpa using HasPolynomialGrowth.const ‖a‖
   | add p q hp hq =>
     refine (hp.add hq).mono fun x => ?_
     rw [map_add, abs_norm]
@@ -134,7 +134,7 @@ theorem contDiff_eval (p : MvPolynomial ι ℂ) : ContDiff ℂ 1 fun x : ι → 
   | mul_X p i hp => simpa using hp.mul (contDiff_apply ℂ ℂ i)
 
 theorem is_poly {H : (ι → ℂ) → ℂ} {D : MvPolynomial ι ℂ} {B : (ι → ℂ) → ℝ} (hB : Continuous B)
-    (hg : GroundRelation B) (hd : ∀ x, eval x D ≠ 0 → DifferentiableAt ℂ H x)
+    (hg : HasPolynomialGrowth B) (hd : ∀ x, eval x D ≠ 0 → DifferentiableAt ℂ H x)
     (hb : ∀ x, ‖H x‖ ≤ ‖eval x D‖ * B x) : ∃ P : MvPolynomial ι ℂ, ∀ x, H x = eval x P := by
   classical
   obtain ⟨C, e, h1, h2⟩ := (polyGrowth_norm_eval D).mul hg
@@ -285,9 +285,9 @@ theorem exists_polynomial_of_rootProduct (hm : Q.Monic) (hs : ∀ y, eval y D �
   have hBCont : Continuous B := by
     rw [hB]
     exact ((c _).add ((continuous_finsetSum _ fun k _ => c _).add continuous_const)).pow _
-  have hBProp : GroundRelation B := by
+  have hBProp : HasPolynomialGrowth B := by
     rw [hB]
-    exact ((polyGrowth_norm_eval _).add ((GroundRelation.sum2 _ fun k => polyGrowth_norm_eval _).add (GroundRelation.const 1))).pow _
+    exact ((polyGrowth_norm_eval _).add ((HasPolynomialGrowth.sum2 _ fun k => polyGrowth_norm_eval _).add (HasPolynomialGrowth.const 1))).pow _
   have hSplitDiff : Differentiable ℂ fun x : Option ι → ℂ => (x ∘ some, x none) :=
     (differentiable_pi.2 fun i => differentiable_apply (some i)).prodMk (differentiable_apply none)
   have hDiffAt : ∀ x : Option ι → ℂ, eval x (rename some D) ≠ 0 → DifferentiableAt ℂ

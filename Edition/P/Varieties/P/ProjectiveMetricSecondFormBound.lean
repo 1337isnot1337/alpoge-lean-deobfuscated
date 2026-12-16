@@ -66,7 +66,7 @@ theorem exists_homogeneous_eval_deriv_bound (N d : ℕ) : ∃ C : ℝ, 1 ≤ C �
     rw [← mul_assoc, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right (by linarith) hRNonneg3
 
-theorem shiftDerivation {q : ℂ → E N} {a : E N} {t : ℂ} (h : HasDerivAt q a t) (F : ComplexPolynomial N) :
+theorem hasDerivAt_eval_comp {q : ℂ → E N} {a : E N} {t : ℂ} (h : HasDerivAt q a t) (F : ComplexPolynomial N) :
     HasDerivAt (fun s => eval (q s) F) (∑ k, eval (q t) (pderiv k F) * a k) t := by
   induction F using MvPolynomial.induction_on with
   | C r => simpa using hasDerivAt_const t r
@@ -87,7 +87,7 @@ theorem fderiv_tangency_identity {p V : E n → E N} {y : E n} (hp : Differentia
   have ev := (l.continuousAt.tendsto.mono_right (congrArg 𝓝 e).ge).eventually h
   have a := hp.hasFDerivAt.comp_hasDerivAt_of_eq 0 l e
   have b := hV.hasFDerivAt.comp_hasDerivAt_of_eq 0 l e
-  have := (HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => (shiftDerivation a (pderiv i F)).fun_mul (hasDerivAt_pi.1 b i)).unique
+  have := (HasDerivAt.fun_sum fun i (_ : i ∈ Finset.univ) => (hasDerivAt_eval_comp a (pderiv i F)).fun_mul (hasDerivAt_pi.1 b i)).unique
     ((hasDerivAt_const (0 : ℂ) (0 : ℂ)).congr_of_eventuallyEq ev)
   simp only [Function.comp_apply, ← e, Finset.sum_add_distrib] at this
   exact eq_neg_of_add_eq_zero_right this

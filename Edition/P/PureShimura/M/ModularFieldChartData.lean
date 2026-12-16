@@ -130,7 +130,7 @@ structure GaussianFiltrationData (M : ℕ) (R : Type) [CommRing R] where
   wittAdditionPullback : M.Coprime p
   lam : S →+* R
   g : SquareMatrix s.N R
-  inducedMap : GroundRelation p (lam.comp (inclusion hModLoc.le) ∘ (W.P j).t)
+  inducedMap : EtaleCoordsWithDomainQuotient p (lam.comp (inclusion hModLoc.le) ∘ (W.P j).t)
   iso : EquivariantBasisChanges (W.P j) W.𝒬 (lam.comp (inclusion hModLoc.le)) g
   pt : ∃ (x : R →+* v.V) (y : _), W.CoordinateFamily y ((flattenMatrix v x).comp lam)
 variable {W v} {M M' : ℕ} {R R' : Type} [CommRing R] [CommRing R']

@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that ring maps from fields to nontrivial rings are local and applies this fact to a
-scheme’s closed point stalk map.
+If the generic point of a scheme factors through the spectrum of a field,
+the induced map from that field to the function field is surjective.
 -/
 
 import P.AbelianHeights.E.ExplicitFamilyHeightIngredients

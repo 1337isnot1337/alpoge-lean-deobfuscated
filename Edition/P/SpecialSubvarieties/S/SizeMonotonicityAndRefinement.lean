@@ -90,7 +90,7 @@ set_option maxHeartbeats 800000 in
 theorem descent_tree_of_inputs (a : OptimalSubvarietyInputs) (x₀ : LieAndAnalyticInputs) (y₀ : AuxiliaryConstructionInputs) (consequence_of_common_and_shared : FinitenessEstimates.BoundedInvariantProjector) (heights_statement_holds : FormCharacterization) (trace_mul_neg : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (minorDet3 : LiftDimensionFormula) (sg : ProductModelCriterion) (isAlgebraic_of_galois_equivariant : SpecialThetaRatiosAlgebraic)
     (normExponent : MixedCoordinateModels.ProductModelAndOrbitCriterion 9) (rel : MixedCoordinateModels.ProductCorrespondenceClosedOverField 9) (w0 : MixedCoordinateModels.FamilyCriterionAndCountableCover 9) (al : MixedCoordinateModels.SliceSubvarietyAndDimension 9) (am : MixedShimura2.dimensionFormula 9) (three_dvd_admissible_level : ∀ g M, ZilberPink3.logT 9 g M → 3 ∣ M) : DescentTreeAssembly := by
   rintro intLift Φ S projectiveNumerator ⟨pd, mk, growth_statement_of_inputs, coefficient_reduction_iter, iterated_bound_holds2, assemble_theta_field_bounds, fac, hAdmissibleOfIndex⟩ g M lv b fb R₀ hFamily10
-  have inducedMap := projectiveNumerator.inducedMap.toGroundRelation
+  have inducedMap := projectiveNumerator.inducedMap.toMonotoneWithAckermannLowerBound
   have hConj := y₀.conj
   have h3 := three_dvd_admissible_level g M lv
   have M0 := lv.1

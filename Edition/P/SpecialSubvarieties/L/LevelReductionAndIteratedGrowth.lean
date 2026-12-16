@@ -16,7 +16,7 @@ set_option synthInstance.maxHeartbeats 400000
 noncomputable section
 namespace ShimuraComponentBounds.EntrywiseAnalyticAt
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial PureShimuraBounds2.K PureShimuraBounds2.U.isDefinedAtLevel Set hVolumeBound
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation hxPolar integerLogHeight coeffBound2 scaledThetaPairs isBoundedDatum)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar integerLogHeight coeffBound2 scaledThetaPairs isBoundedDatum)
 open GrowthBounds (Le E cross_layer_cons_zero)
 open Siegel2 (Orthogonal2)
 open Siegel2.F (coordForm)
@@ -50,9 +50,9 @@ theorem card_le_E_one {g r M R : ℕ} (b : ContainsSpecialLinear2 R) (l : g + r 
   rw [Fintype.card_prod, Fintype.card_option]
   exact Nat.mul_le_mul (Nat.succ_le_succ ((Fintype.card_subtype_le _).trans_eq (by simp))) (by simp))
 variable {F : ℕ → ℕ} {S : Scheme2} {g r M R m n k : ℕ}
-theorem exists_model_with_given_periods (γ : GroundRelation F) (b : ContainsSpecialLinear2 R) (m : ℕ) : ContainsSpecialLinear2 (F^[m] R) := b.trans (iterate_mono_count (m := 0) γ (Nat.zero_le m) R)
-theorem intStep {x : ℕ} (γ : GroundRelation F) (b : ContainsSpecialLinear2 R) (m : ℕ) (h : Le 99 (F^[m] R) x) : x ≤ F^[m + 1] R := (cross_layer_cons_zero (exists_model_with_given_periods γ b m) h).trans (iterate_bound_step γ (exists_model_with_given_periods γ b m) le_rfl)
-theorem haStep {x : ℕ} (γ : GroundRelation F) (n : ℕ) (h : x ≤ F^[m] R) (l : k ≤ 9 * n := by omega) : A k x ≤ F^[n + m] R :=
+theorem exists_model_with_given_periods (γ : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (m : ℕ) : ContainsSpecialLinear2 (F^[m] R) := b.trans (iterate_mono_count (m := 0) γ (Nat.zero_le m) R)
+theorem intStep {x : ℕ} (γ : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (m : ℕ) (h : Le 99 (F^[m] R) x) : x ≤ F^[m + 1] R := (cross_layer_cons_zero (exists_model_with_given_periods γ b m) h).trans (iterate_bound_step γ (exists_model_with_given_periods γ b m) le_rfl)
+theorem haStep {x : ℕ} (γ : MonotoneWithAckermannLowerBound F) (n : ℕ) (h : x ≤ F^[m] R) (l : k ≤ 9 * n := by omega) : A k x ≤ F^[n + m] R :=
   (aLeM γ l x).trans ((γ.mono.iterate n h).trans_eq (Function.iterate_add_apply F n m R).symm)
 theorem assemble_theta_level_estimates {D : Datum2} (d : m ∣ n) : D.level2 n ≤ D.level2 m :=
   Subgroup.closure_mono fun _ h => And.intro h.1 fun a c => (Int.natCast_dvd_natCast.2 d).trans (h.2 a c)
@@ -76,7 +76,7 @@ theorem pow {B : MixedDatum g} (lv : ZilberPink3.logT 9 g M) {Q j : ℕ} (u : g 
     PowerOfTwoConstraints (B.X r) (stateAt (MixedShimura2.co M) ((S.C B.D).θ M)) (SpecialSet2 M ⊥) (uniformAuxiliaryCoordinateData M ⊥) j ((g + r) ^ 2 + B.E.n) isSpecial neighborhood ∧ ∀ R ≤ Q, ∀ 𝒢, RankPresentation R 𝒢 →
       OptimalCountBound2 (BoxCombinatorics.piPower j (B.X r)) (BoxCombinatorics.scale2 (stateAt (MixedShimura2.co M) ((S.C B.D).θ M))) isSpecial (F^[30] Q)
         (StepFiber (BoxCombinatorics.piPower j (B.X r)) (BoxCombinatorics.scale2 (stateAt (MixedShimura2.co M) ((S.C B.D).θ M))) 𝒢 (0 : Fin 0 → ℂ)) := by
-  have γ := x.inducedMap.toGroundRelation
+  have γ := x.inducedMap.toMonotoneWithAckermannLowerBound
   have b := s.1.1
   have up : ∀ {m n}, m ≤ n → F^[m] Q ≤ F^[n] Q := fun h => iterate_mono_count γ h Q
   have hSqAddLeIterate : Q * Q + 65536 ≤ F^[1] Q := intStep γ b 0 (((Le.pairSub le_rfl).mul (Le.pairSub le_rfl)).add Le.discriminant_estimates_le_bound)
@@ -189,7 +189,7 @@ theorem pow {B : MixedDatum g} (lv : ZilberPink3.logT 9 g M) {Q j : ℕ} (u : g 
   exact ⟨z, ⟨fun i _ => (m1 i).1, hWitnessCondition⟩, PureShimuraBounds2.U.PeriodDomainPowers.admissible_of_choice fun i => (h.sep _ (m1 i).1 _ ((o.2.1 m).1 i trivial)).2 (m1 i).2⟩
 
 theorem tower_bound_of_inputs (y : LieAndAnalyticInputs) (t : frameTransportUnderBasisChange) (l1 : SpecialSubvarietyAxioms) (hLocalInput12 : KeyVanishingStatement) : boundedOptimalBounds (integerLogHeight (hxPolar F)) S := fun g r M R B lv hSize s δ V hVSpec => by
-  have γ := x.inducedMap.toGroundRelation
+  have γ := x.inducedMap.toMonotoneWithAckermannLowerBound
   have b := s.1.1
   have up : ∀ {m n}, m ≤ n → F^[m] R ≤ F^[n] R := fun h => iterate_mono_count γ h R
   have v := (GrowthBounds.le_E 95 M).trans hSize.1

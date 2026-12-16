@@ -38,7 +38,7 @@ theorem compare_of_coordinate_dependence {B E : Type} [CommRing B] [Algebra k B]
     obtain ⟨z, rfl⟩ := Λ.rangeRestrict_surjective u
     exact (AlgHom.liftOfSurjective_apply _ _ _ _ z).trans (key z n S h)
 
-theorem shiftDerivation {A Y ι : Type} [CommRing A] [Algebra k A] [NormedAddCommGroup Y] [NormedSpace ℂ Y] [Fintype ι] (Φ : Y → A →ₐ[k] ℂ) (δ : ι → Derivation k A A) (c : ι → ℂ) {y : Y} (w : Y)
+theorem fderiv_eq_sum_derivation_of_adjoin_eq_top {A Y ι : Type} [CommRing A] [Algebra k A] [NormedAddCommGroup Y] [NormedSpace ℂ Y] [Fintype ι] (Φ : Y → A →ₐ[k] ℂ) (δ : ι → Derivation k A A) (c : ι → ℂ) {y : Y} (w : Y)
     (d : ∀ a, DifferentiableAt ℂ (Φ · a) y) {s : Set A} (hs : Algebra.adjoin k s = ⊤) (h : ∀ a ∈ s, fderiv ℂ (Φ · a) y w = ∑ i, c i * Φ y (δ i a)) (a : A) :
     fderiv ℂ (Φ · a) y w = ∑ i, c i * Φ y (δ i a) := by
   have m : a ∈ Algebra.adjoin k s := hs ▸ trivial

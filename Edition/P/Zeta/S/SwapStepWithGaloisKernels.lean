@@ -76,7 +76,7 @@ theorem shift_le_update_shift_add_err (hH : Quantitative2.BandApproximantExists 
   intro κ k
   obtain ⟨cC, hC⟩ := exists_separating_element5 (L := L)
   obtain ⟨cM, hM⟩ := StageChainComparisons.exists_uniform_gram_eq hH κ
-  obtain ⟨cN, hN⟩ := StageChainComparisons.controlled_approx_of_same_point hH κ (k + κ + 6)
+  obtain ⟨cN, hN⟩ := StageChainComparisons.dist_combinedOutput_shiftByIntegralVector_le hH κ (k + κ + 6)
   obtain ⟨cB, hB⟩ := StageChainComparisons.paired_weight_level_set_norm_sq_bounds hH κ
   obtain ⟨cS, hS⟩ := StageChainComparisons.gram_box_gather_le_gram_add_inv_pow hH κ (k + κ + 6)
   refine ⟨cC + cM + cN + cB + cS, fun E hE => ?_⟩

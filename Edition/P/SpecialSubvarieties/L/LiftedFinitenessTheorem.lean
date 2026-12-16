@@ -10,11 +10,11 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open MixedShimura3 PureShimura2 MixedShimura3.MixedDatum
-open PureShimuraBounds2 (ContainsSpecialLinear2 GroundRelation hxPolar)
+open PureShimuraBounds2 (ContainsSpecialLinear2 MonotoneWithAckermannLowerBound hxPolar)
 open GrowthBounds (E)
 attribute [local irreducible] GrowthBounds.E
 
-theorem parameter_bound_factorial_smul (h0 : MixedShimura2.Special2.GlobalSections2) (l1 : SpecialSubvarietyAxioms) (hFinite39 : BoundedComplexityFiniteness) (pt : MixedArithmeticStatement) (exists_galois_lift : FinitenessFromHeightBounds) (all : ZilberPink3.BoundedFormProperty) {Φ : ℕ → ℕ} {S : Scheme2} (inducedMap : GroundRelation Φ) (fac : embeddingFactorizationBound Φ S)
+theorem parameter_bound_factorial_smul (h0 : MixedShimura2.Special2.GlobalSections2) (l1 : SpecialSubvarietyAxioms) (hFinite39 : BoundedComplexityFiniteness) (pt : MixedArithmeticStatement) (exists_galois_lift : FinitenessFromHeightBounds) (all : ZilberPink3.BoundedFormProperty) {Φ : ℕ → ℕ} {S : Scheme2} (inducedMap : MonotoneWithAckermannLowerBound Φ) (fac : embeddingFactorizationBound Φ S)
     (bounded_family_statement_holds : LiftedCountingEstimates Φ S) (deg : LiftedRelationBounds Φ S) (assemble_relation_input_bundle : torsionLevelFromDescentBounds Φ S) (descent_tree_of_inputs : LiftedDescentTree Φ S) : LiftedFinitenessCount (hxPolar (PureShimuraBounds2.integerLogHeight (hxPolar Φ))) S := by
   intro g M lv a _ R hR
   obtain ⟨f, cn⟩ := fac g M lv a

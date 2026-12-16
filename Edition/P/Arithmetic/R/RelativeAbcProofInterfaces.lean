@@ -1,6 +1,6 @@
 /- Reading edition
-Defines the collection of required proof components and uses it to derive a side bound and
-the relative fixed-degree abc inequality.
+The hypotheses in FixedDegreeAbcSteps give a small tangent relation. Together
+with the local estimates, they yield the relative abc inequality in fixed degree.
 -/
 
 import P.Arithmetic.W.WittSubstitutionFiltrationLemmas

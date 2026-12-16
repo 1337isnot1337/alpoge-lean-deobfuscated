@@ -71,7 +71,7 @@ theorem eval2 {ξ y w : κ → ℂ} {χ : Finset (κ →₀ ℕ)} {e : μ → κ
   exact mem_of_aeval_zero_ne_zero b ((hP i _ _).symm.trans (((u x a).2 i _ (div_mul_cancel₀ _ (right_ne_zero_of_mul z))).resolve_left (right_ne_zero_of_mul z)))
     (D x i ▸ prod_ne_zero_iff.1 (left_ne_zero_of_mul z) i (mem_univ i))
 
-theorem assemble_polynomial_value_bounds (adjugateTracePairing : complexEquivalenceExtension) (hComplexFibers : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) {F : ℕ → ℕ} (g : GroundRelation F) (en : BoundedIntegralProps F) : BoundedCommonDenominator (hxPolar F) := fun T m R m0 ι _ u ξ j hJSpec n' hXiMem4 hu nz => by
+theorem assemble_polynomial_value_bounds (adjugateTracePairing : complexEquivalenceExtension) (hComplexFibers : complexFiberWitnesses) (mem_roots_map_of_eval_eq_zero : coordinateHeightTransfer) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (en : BoundedIntegralProps F) : BoundedCommonDenominator (hxPolar F) := fun T m R m0 ι _ u ξ j hJSpec n' hXiMem4 hu nz => by
   classical
   have up : ∀ {R'}, R ≤ R' → FrobeniusNorm m R' := fun l => ⟨m0.1.trans l, m0.2.1.trans l, m0.2.2.1.trans l, m0.2.2.2.1.trans l, m0.2.2.2.2.1.trans l,
     P.predicate_bound_mono m0.2.2.2.2.2 l⟩

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines bounds on integral matrix products and spanning sets with pullbacks of symplectic
-forms and generation hypotheses to establish the third joint condition.
+Derives bounds on a symplectic form and generators of the Hodge Lie algebra
+from Siegel reduction, using integral matrix products and spanning sets.
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses

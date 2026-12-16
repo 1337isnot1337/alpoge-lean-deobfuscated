@@ -17,7 +17,7 @@ open EntrywiseAnalyticAt (hasFamilySizeWithAdvice blockMinGram)
 theorem A_one_comp_eq_succ2 {R : ℕ} (j : ℕ) : A 1 (A j R) = A (j + 1) R := by
   unfold A; rw [← Function.iterate_add_apply, Nat.add_comm]
 
-theorem compatibility_scale {F : ℕ → ℕ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (g : GroundRelation F) : ProjectiveThetaImageInvariance (hxPolar F) := by
+theorem compatibility_scale {F : ℕ → ℕ} (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (g : MonotoneWithAckermannLowerBound F) : ProjectiveThetaImageInvariance (hxPolar F) := by
   intro D R b h l
   have := equivalenceExtension.hcLe3 everyAtom.real_equivalence_extension h.1
   have : DomainSizeBound (hcLe3 h.1) D 0 := ⟨h⟩

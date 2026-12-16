@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimura2.hwLe.natSmulCancels
 open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L PureShimuraBounds2.M.CongruenceOrbitProjectors
-open PureShimuraBounds2 (flagWeightsSatisfy GroundRelation hxPolar)
+open PureShimuraBounds2 (flagWeightsSatisfy MonotoneWithAckermannLowerBound hxPolar)
 open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
 variable {D : Datum2} {c : Vec2 D.n ℝ} {𝔱 : ShiftedBaseIndex D.n} {p d d' R j : ℕ} {v : Place2 p} {g a : SquareMatrix D.n ℚ} {F : ℕ → ℕ}
 
@@ -62,7 +62,7 @@ theorem lattice_expression_degree_le {k : ℕ} (t : ℂ) (q a : SquareMatrix D.n
   simpa only [LatticeExpression, zero_add, add_zero, Fintype.card_fin] using totalDegree_le_of_mem_pow this.det
 def SizeAtMost2 (F : ℕ → ℕ) (R j : ℕ) {l m : Type} (M : Matrix l m ℂ) : Prop := ∀ a b, flagWeightsSatisfy (F^[j] R) (M a b)
 section
-variable (inducedMap : GroundRelation F) (B : PureShimuraBounds2.ContainsSpecialLinear2 R) {l m n : Type} {M M' : Matrix l m ℂ}
+variable (inducedMap : MonotoneWithAckermannLowerBound F) (B : PureShimuraBounds2.ContainsSpecialLinear2 R) {l m n : Type} {M M' : Matrix l m ℂ}
 include inducedMap
 theorem ground_iterate_mono_count {j' : ℕ} (h : j ≤ j' := by omega) : F^[j] R ≤ F^[j'] R := Function.monotone_iterate_of_id_le inducedMap.le_apply_self h R
 theorem SizeAtMost2.up (h : SizeAtMost2 F R j M) {j' : ℕ} (e : j ≤ j' := by omega) : SizeAtMost2 F R j' M := fun a b => (h a b).up (ground_iterate_mono_count inducedMap e)
@@ -85,14 +85,14 @@ theorem SizeAtMost2.inv2 {E E' : Matrix m m ℂ} (h : SizeAtMost2 F R j E) (e : 
 theorem SizeAtMost2.det {E : Matrix m m ℂ} (h : SizeAtMost2 F R j E) : flagWeightsSatisfy (F^[j + 1] R) E.det :=
   (inducedMap.bounded_det2 h (cd.trans (ground_iterate_mono_count (j := 0) inducedMap)) (exists_model_with_given_periods inducedMap B j)).up (Function.iterate_succ_apply' F j R).ge
 end
-theorem lattice_expression_bounded (inducedMap : GroundRelation F) (B : PureShimuraBounds2.ContainsSpecialLinear2 R) (n : D.n ≤ R) {q a : SquareMatrix D.n ℂ} (h : SizeAtMost2 F R 3 q) (k : SizeAtMost2 F R 2 a) (t : ℂ) :
+theorem lattice_expression_bounded (inducedMap : MonotoneWithAckermannLowerBound F) (B : PureShimuraBounds2.ContainsSpecialLinear2 R) (n : D.n ≤ R) {q a : SquareMatrix D.n ℂ} (h : SizeAtMost2 F R 3 q) (k : SizeAtMost2 F R 2 a) (t : ℂ) :
     flagWeightsSatisfy (F^[8] R) (LatticeExpression D.L t q a 0) := by
   have cd : Fintype.card (Fin D.n) ≤ R := by simpa using n
   have r := (SizeAtMost2.one2 inducedMap B).sub2 inducedMap B h
   simpa [LatticeExpression, ad_zero] using (((((h.up inducedMap).mul inducedMap B cd (k.up inducedMap)).mul inducedMap B cd (h.up inducedMap)).add inducedMap B
     ((r.mul inducedMap B cd (k.up inducedMap)).mul inducedMap B cd (r.up inducedMap))).det inducedMap B cd :)
 open MvPolynomial IsLocalRing in
-theorem hecke_coset_count_bound_quant (ch : N.BoundedFrobeniusPrime) (t1 : DiagonalTorsionMultiplicative) (inducedMap : GroundRelation F) (tor : PureShimuraBounds2.M.ConditionalRationalTorsionBound F) (progression2 : PureShimuraBounds2.M.BoundedWeightEigenbasis F) (ce : PureShimuraBounds2.M.UnitDetCoveringMatrices F) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound F) :
+theorem hecke_coset_count_bound_quant (ch : N.BoundedFrobeniusPrime) (t1 : DiagonalTorsionMultiplicative) (inducedMap : MonotoneWithAckermannLowerBound F) (tor : PureShimuraBounds2.M.ConditionalRationalTorsionBound F) (progression2 : PureShimuraBounds2.M.BoundedWeightEigenbasis F) (ce : PureShimuraBounds2.M.UnitDetCoveringMatrices F) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound F) :
     PureShimuraBounds2.M.HeckeCosetCountBound (hxPolar F) := fun D c 𝔱 M R z ⟨M0, hThreeDvdM, hM0DvdM⟩ => by
   classical
   have b := z.2.1

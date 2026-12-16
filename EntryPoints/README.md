@@ -31,7 +31,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | Published target | Project | Original module | Verification |
 | --- | --- | --- | --- |
 | [AbcInequalityFields.Statement](project-13/AbcInequalityFields.lean) | project-13 | `Statements.AbcInequalityFieldsProved` | Draft |
-| [AbcInequalityRationals.Statement](project-11/AbcInequalityRationals.lean) | project-11 | `Statements.AbcInequalityRationalsProved` | Draft |
+| [AbcInequalityRationals.Statement](project-11/AbcInequalityRationals.lean) | project-11 | `Statements.AbcInequalityRationalsProved` | **Checked** · The radical, power and tower unfold to the published definitions. ArithmeticCore.rational_abc takes the first projection of PrimeBounds.abc_and_gap and proves the complete rational statement. |
 | [AbcInequalityRelative.RelativeForm](project-13/AbcInequalityRelativeA.lean) | project-13 | `Statements.AbcInequalityRelativeProvedA` | Draft |
 | [AbcInequalityRelative.AllDegrees](project-02/AbcInequalityRelativeB.lean) | project-02 | `Statements.AbcInequalityRelativeProvedB` | Draft |
 | [ArtinHolomorphy.Statement](project-zeros/ArtinHolomorphy.lean) | project-zeros | `Statements.ArtinHolomorphyProved` | Draft |

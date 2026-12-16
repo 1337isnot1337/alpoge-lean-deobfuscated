@@ -15,7 +15,7 @@ open PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.L MixedShimura3.Mix
 open PureShimura2.LinearGroup.isChartPlace (hJT concatLinear exists_concat_eq cast_append)
 open PureShimura2.LinearGroup.HeightBoundedSubspaces (mono indicator2)
 open PureShimura2.LinearGroup.ResidueSubspaceFamily (taggedConsistencyRows exists_basis_of_siegelModel castRat_basisCombination intToRat_injective)
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation hxPolar isBoundedDatum)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar isBoundedDatum)
 open Siegel2 (MatrixFamily SymplecticIndex intToRat HasBoundedDuplicationModel)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r R : ℕ} {B : MixedDatum g} {F : ℕ → ℕ}
@@ -102,7 +102,7 @@ theorem bounded_span_inl_embedding {D D' E : Datum2} (e : Fin D.n ⊕ Fin D'.n �
   simp only [Prod.mk_add_mk, add_zero, zero_add] at this
   exact this
 
-theorem level_bound_inf (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : GroundRelation F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) {E : Datum2} (s : isBoundedDatum E R) {U V : ShiftedBaseIndex E.n} {y} (n : E.TorsionMatrixCompatibility U y)
+theorem level_bound_inf (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) {E : Datum2} (s : isBoundedDatum E R) {U V : ShiftedBaseIndex E.n} {y} (n : E.TorsionMatrixCompatibility U y)
     (n' : E.TorsionMatrixCompatibility V y) {N N' : ℕ} (d : E.PrimePowerOrbitLocalSpec U N) (d' : E.PrimePowerOrbitLocalSpec V N') (l : N ≤ F^[5] R) (l' : N' ≤ F^[5] R) :
     ∃ m ≤ F^[7 + 1] R, E.PrimePowerOrbitLocalSpec (U ⊓ V) m := by
   obtain ⟨γ, hγ, r⟩ := (re E R s).1 y n.1

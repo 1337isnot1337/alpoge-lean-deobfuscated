@@ -24,7 +24,7 @@ def PeriodCoordinatesSatisfyDomain : Prop := forAllGenerators fun D C M R => ∃
     ∀ b S, ContainsSpecialLinear2 b → IntSquareMatrix b D.X (C.θ M) S → CutOutOverIntegers2 D.L D.y₀ θ' (A 9 b) S
 def HolomorphicCoordinateHeightComparison : Prop := ∀ (D : Datum2) M Γ, 0 < M → D.level2 M ≤ Γ → Γ ≤ D.level2 1 → ∀ S V W, Optimal2 D.L D.y₀ Γ V W →
   IsLeast {S | IsSpecialSet D.L D.y₀ Γ S ∧ W ⊆ S} S → Comp2 D.L D.y₀ Γ W (V ∩ S)
-def LieReductionFromGrowth : Prop := ∀ F, GroundRelation F → LatticeExpressionJoinBound.tripleNormLimit F → LatticeExpressionJoinBound.BoundedSubdatumBasis F → LieFrameReduction (hxPolar F)
+def LieReductionFromGrowth : Prop := ∀ F, MonotoneWithAckermannLowerBound F → LatticeExpressionJoinBound.tripleNormLimit F → LatticeExpressionJoinBound.BoundedSubdatumBasis F → LieFrameReduction (hxPolar F)
 def DefiningMatricesFromReduction : Prop := ∀ F, StrongGrowth F → AdaptedPolynomialBasis F → LieFrameReduction F → BoundedDefiningMatrices (hxPolar F)
 def uniformFromCore : Prop := PureShimuraBounds2.F.SpecialStructureSpec → PureShimuraBounds2.F.frameExistence2 → HolomorphicCoordinateHeightComparison → ∀ F, ReductionInputs F → PeriodCoordinatesSatisfyDomain F → BoundedDefiningMatrices F → EffectiveImportedModelExistence
 

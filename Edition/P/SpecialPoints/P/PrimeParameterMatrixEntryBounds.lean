@@ -15,7 +15,7 @@ noncomputable section
 namespace PureShimuraBounds2.M.OrbitVanishing
 open PureShimura2 PureShimura2.L Matrix Filter PureShimuraBounds2.K
 
-theorem prime_parameter_entry_bound {F : ℕ → ℕ} (G : GroundRelation F) : PrimeSimilitudeHeightBound (hxPolar F) := by
+theorem prime_parameter_entry_bound {F : ℕ → ℕ} (G : MonotoneWithAckermannLowerBound F) : PrimeSimilitudeHeightBound (hxPolar F) := by
   intro D c 𝔱 R r w m h δ ⟨sd, exists_model_with_given_periods, al, _⟩ hr rR ⟨model, hm, β, _, _, e, hModelSpec⟩ t i j
   have b := sd.1
   have := equivalenceExtension.hcLe3 everyAtom.real_equivalence_extension b

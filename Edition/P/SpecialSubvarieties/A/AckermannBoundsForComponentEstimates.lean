@@ -15,10 +15,10 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.Approx4
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
-open PureShimuraBounds2 (GroundRelation flagWeightsSatisfy isBoundedDatum)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound flagWeightsSatisfy isBoundedDatum)
 open GrowthBounds (ContainsSpecialLinear2 E Le le_E)
 open GrowthBounds.U (A)
-theorem discriminant_estimates_le_bound {F : ℕ → ℕ} (g : GroundRelation F) (hF : ∀ R, PureShimuraBounds2.ContainsSpecialLinear2 R → F R ≤ ack 11 R) {s g₀ g' r R M b δ : ℕ} (hR : R = E 8 (F (F (s + 65536))))
+theorem discriminant_estimates_le_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, PureShimuraBounds2.ContainsSpecialLinear2 R → F R ≤ ack 11 R) {s g₀ g' r R M b δ : ℕ} (hR : R = E 8 (F (F (s + 65536))))
     (l : g₀ + r ≤ R) (l' : g' ≤ R) (hM : M = (E 9 (g₀ + g' + 65536) + F R).factorial)
     (hb : b ≤ ((r + 0) * (r + 0) + 1) * M ^ (g₀ + g' + (g₀ + g'))) : ack 6 (F (ack 6 (ack 8 (F (ack 6 (δ + F (R + M)) + R + M) + M +
       (r + 0)) + (b + 65536)) + R + M) + F (R + M)) ≤ ack 14 (δ + s + 1) := by
@@ -63,7 +63,7 @@ theorem isFormula_set_eq {g r : ℕ} {B : MixedDatum g} {𝔲 : MixedShimura2.Su
   let ⟨a, b, c, d, f, i⟩ := h
   ⟨small_mono29 a l, b.trans l, valuationChartCover_mono2 c l, fun x y => flagWeightsSatisfy_mono3 (d x y) l, fun x y z => flagWeightsSatisfy_mono3 (f x y z) l,
     i.trans (Submodule.span_mono fun _ m => ⟨m.1, m.2.imp fun _ k => ⟨fun x y => (k.1 x y).trans (Nat.cast_le.2 l), k.2⟩⟩)⟩
-theorem controlled_approx_of_same_point (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) {D : Datum2} (h : isBoundedDatum D R) (l : R < R') : PureShimuraBounds2.B.IsBoundedApproximation D R' :=
+theorem isBoundedApproximation_of_isBoundedDatum (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) {D : Datum2} (h : isBoundedDatum D R) (l : R < R') : PureShimuraBounds2.B.IsBoundedApproximation D R' :=
   ⟨(sd h l.le).1, (sd h l.le).2.1, D.y₀, mem_connectedComponentIn D.mem, fun i => by
     obtain ⟨P, a, b, c, d⟩ := h.2.2 (i, ())
     have := (algebraic_height_properties R (algebraMap ℝ ℂ (D.y₀ i)) ⟨P, a, b, c, by
@@ -83,7 +83,7 @@ theorem component_bounds_of_geometric_inputs (u : OptimalSubvarietyInputs) (go :
   have lt := lt_growth_self graphSubgroup
   obtain ⟨g, r, B, 𝔲, e, s1⟩ := emb n D μ₀ h₀ (s + 65536) (Nat.le_add_left _ _) (small_mono29 h₁ (Nat.le_add_right _ _))
   obtain ⟨m₀, c₀, s2⟩ := castValOfDvd n D μ₀ h₀ g r B 𝔲 e h₃ _ s1
-  obtain ⟨g', m, c, q, q0, hBalancedQ, cs, hBalanceSpec⟩ := bal B.D g m₀ c₀ _ (controlled_approx_of_same_point algebraic_height_properties s1.2.2.1.1 (lt _)) s2
+  obtain ⟨g', m, c, q, q0, hBalancedQ, cs, hBalanceSpec⟩ := bal B.D g m₀ c₀ _ (isBoundedApproximation_of_isBoundedDatum algebraic_height_properties s1.2.2.1.1 (lt _)) s2
   choose! τ ignoreExtra using on g' _ m _ _ c B.D.mem
   replace s1 := isFormula_set_eq s1 ((lt _).le.trans (le_E 8 _))
   have hShiftedLevelBound := (lt (s + 65536)).le.trans ((lt _).le.trans (le_E 8 _))

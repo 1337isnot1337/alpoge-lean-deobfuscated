@@ -54,7 +54,7 @@ theorem left_supplement_of_base (al : AlgebraicDependenceBound4) (valuation5 : N
       (∀ i, ev (w ∘ S) (fun l => (lam l : L)) (u i) = v i) → logJacobianDet2 D v = ev (w ∘ S) (fun l => (lam l : L))
         (of fun a i => pderiv (inl a) (u i)).det / ev (w ∘ S) (fun l => (lam l : L)) (∏ i, u i) := fun lam u v e => by
     rw [← det_map_div_eq2, ← _root_.funext e]
-    exact congrArg det (Matrix.ext fun a i => congrArg (· / _) (shiftDerivation (D a) (c.dual a) lam _))
+    exact congrArg det (Matrix.ext fun a i => congrArg (· / _) (derivation_aeval_sum_elim_eq_pderiv (D a) (c.dual a) lam _))
   refine ⟨U, U × Fin (n + 1) × (Fin (n + 1) → Fin (d + 1)), inferInstance, inferInstance, fun i => m i.1 i.2.1 i.2.2,
     fun β i => β.elim (X (inl i)) fun u => equalityExponent (fun μ => X (inr (inr (u, i, μ)))) fun l => X (inl l),
     fun β => β.elim (logJacobianDet2 D (w ∘ S)) fun u => logJacobianDet2 D fun i => aeval (w ∘ S) (u.1 i), ?_, ?_, fun _ => rfl, ?_, fun γ e l s e0 z r => ?_⟩

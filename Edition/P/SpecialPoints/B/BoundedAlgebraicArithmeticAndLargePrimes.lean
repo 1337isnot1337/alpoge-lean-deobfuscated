@@ -14,20 +14,20 @@ set_option linter.all false
 noncomputable section
 namespace PureShimuraBounds2
 open AlgebraicHeight Matrix
-variable {F : ℕ → ℕ} (g : GroundRelation F) {R : ℕ}
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ}
 include g
-theorem GroundRelation.le_apply_self (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
-theorem GroundRelation.iter_le_of_le_nine {j : ℕ} (h : j ≤ 9 := by decide) : A j R ≤ F R := (Setup6.ack_iterate_mono_index h).trans (g.le R)
-theorem GroundRelation.hMax2 (j : ℕ) (h : j ≤ 99 := by decide) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le g.le_apply_self h R
-theorem GroundRelation.selectCoordinateBlock (b : ContainsSpecialLinear2 R) : 65536 ≤ R ∧ R ≤ F R ∧ F R ≤ F (F R) ∧ F (F R) ≤ F (F (F R)) ∧ F (F (F R)) ≤ F (F (F (F R))) ∧
+theorem MonotoneWithAckermannLowerBound.le_apply_self (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
+theorem MonotoneWithAckermannLowerBound.iter_le_of_le_nine {j : ℕ} (h : j ≤ 9 := by decide) : A j R ≤ F R := (Setup6.ack_iterate_mono_index h).trans (g.le R)
+theorem MonotoneWithAckermannLowerBound.hMax2 (j : ℕ) (h : j ≤ 99 := by decide) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le g.le_apply_self h R
+theorem MonotoneWithAckermannLowerBound.selectCoordinateBlock (b : ContainsSpecialLinear2 R) : 65536 ≤ R ∧ R ≤ F R ∧ F R ≤ F (F R) ∧ F (F R) ≤ F (F (F R)) ∧ F (F (F R)) ≤ F (F (F (F R))) ∧
     F (F (F (F R))) ≤ F (F (F (F (F R)))) ∧ F (F (F (F (F R)))) ≤ F (F (F (F (F (F R))))) ∧
     F (F (F (F (F (F R))))) ≤ F (F (F (F (F (F (F R)))))) ∧ F (F (F (F (F (F (F R)))))) ≤ F (F (F (F (F (F (F (F R))))))) ∧
     F (F (F (F (F (F (F (F R))))))) ≤ hxPolar F R :=
   ⟨b, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.le_apply_self _, g.hMax2 8⟩
 variable (R) {a c : ℕ}
-theorem GroundRelation.mul (x : a ≤ R := by omega) (y : c ≤ R := by omega) (b : 65536 ≤ R := by omega) : a * c ≤ F R := (Setup6.segmentProfile (j := 0) b x y).trans g.iter_le_of_le_nine
-theorem GroundRelation.pow (x : a ≤ R := by omega) (y : c ≤ R := by omega) (b : 65536 ≤ R := by omega) : a ^ c ≤ F R := (Setup6.scale2 (j := 0) b x y).trans g.iter_le_of_le_nine
-theorem GroundRelation.branchSelector (x : a ≤ R := by omega) (b : 65536 ≤ R := by omega) : a.factorial ≤ F R := (Setup6.toPoint2 (j := 0) b x).trans g.iter_le_of_le_nine
+theorem MonotoneWithAckermannLowerBound.mul (x : a ≤ R := by omega) (y : c ≤ R := by omega) (b : 65536 ≤ R := by omega) : a * c ≤ F R := (Setup6.segmentProfile (j := 0) b x y).trans g.iter_le_of_le_nine
+theorem MonotoneWithAckermannLowerBound.pow (x : a ≤ R := by omega) (y : c ≤ R := by omega) (b : 65536 ≤ R := by omega) : a ^ c ≤ F R := (Setup6.scale2 (j := 0) b x y).trans g.iter_le_of_le_nine
+theorem MonotoneWithAckermannLowerBound.branchSelector (x : a ≤ R := by omega) (b : 65536 ≤ R := by omega) : a.factorial ≤ F R := (Setup6.toPoint2 (j := 0) b x).trans g.iter_le_of_le_nine
 omit g
 variable {R} {K : Type} [Field K] {x y : K} {n : Type} [Fintype n] [DecidableEq n]
 theorem flagWeightsSatisfy.up (h : flagWeightsSatisfy R x) {R' : ℕ} (l : R ≤ R' := by first | with_reducible exact le_rfl | omega) : flagWeightsSatisfy R' x := alg_bound_mono h l
@@ -42,18 +42,18 @@ theorem M.det_bounded (b : ContainsSpecialLinear2 R) (c : Fintype.card n ≤ R) 
   exact Setup6.A_comp_eq_add (j := 1) (k := 1) ▸ M.mul_bounded hDescent (M.int_of_abs_le_one hDescent (by rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with e | e <;> simp [e]))
     (alg_bound_mono (bounded_prod3 c fun i _ => h _ _) (iterate_le_A_one_of_large b))
 include g
-theorem GroundRelation.bounded_mul4 (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) (b : 65536 ≤ R := by omega) : flagWeightsSatisfy (F R) (x * y) := alg_bound_mono (M.mul_bounded b h k) g.iter_le_of_le_nine
-theorem GroundRelation.bounded_div (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) (b : 65536 ≤ R := by omega) : flagWeightsSatisfy (F R) (x / y) := div_eq_mul_inv x y ▸ g.bounded_mul4 h (bounded_inv k)
-theorem GroundRelation.bounded_sub3 (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) (b : 65536 ≤ R := by omega) : flagWeightsSatisfy (F R) (x - y) := by
+theorem MonotoneWithAckermannLowerBound.bounded_mul4 (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) (b : 65536 ≤ R := by omega) : flagWeightsSatisfy (F R) (x * y) := alg_bound_mono (M.mul_bounded b h k) g.iter_le_of_le_nine
+theorem MonotoneWithAckermannLowerBound.bounded_div (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) (b : 65536 ≤ R := by omega) : flagWeightsSatisfy (F R) (x / y) := div_eq_mul_inv x y ▸ g.bounded_mul4 h (bounded_inv k)
+theorem MonotoneWithAckermannLowerBound.bounded_sub3 (h : flagWeightsSatisfy R x) (k : flagWeightsSatisfy R y) (b : 65536 ≤ R := by omega) : flagWeightsSatisfy (F R) (x - y) := by
   have := M.hDecodeBound (Setup6.hundred_le_lam (j := 1) b) (alg_bound_mono h (Setup6.standardProductBasis le_rfl)) (M.mul_bounded b (M.int_of_abs_le_one (c := -1) b (by simp)) k)
   rw [Setup6.A_comp_eq_add] at this
   simpa [sub_eq_add_neg] using alg_bound_mono this g.iter_le_of_le_nine
-theorem GroundRelation.bounded_det2 {E : Matrix n n K} (h : ∀ i j, flagWeightsSatisfy R (E i j)) (c : Fintype.card n ≤ R) (b : 65536 ≤ R := by omega) : flagWeightsSatisfy (F R) E.det :=
+theorem MonotoneWithAckermannLowerBound.bounded_det2 {E : Matrix n n K} (h : ∀ i j, flagWeightsSatisfy R (E i j)) (c : Fintype.card n ≤ R) (b : 65536 ≤ R := by omega) : flagWeightsSatisfy (F R) E.det :=
   alg_bound_mono (M.det_bounded b c h) g.iter_le_of_le_nine
-theorem GroundRelation.bounded_matrix_mul {l m : Type} {E : Matrix l n K} {E' : Matrix n m K} (h : ∀ i j, flagWeightsSatisfy R (E i j)) (k : ∀ i j, flagWeightsSatisfy R (E' i j))
+theorem MonotoneWithAckermannLowerBound.bounded_matrix_mul {l m : Type} {E : Matrix l n K} {E' : Matrix n m K} (h : ∀ i j, flagWeightsSatisfy R (E i j)) (k : ∀ i j, flagWeightsSatisfy R (E' i j))
     (c : Fintype.card n ≤ R) (b : 65536 ≤ R := by omega) : ∀ i j, flagWeightsSatisfy (F R) ((E * E') i j) := fun i j =>
   alg_bound_mono (bounded_sum4 (R := A 1 R) (Setup6.standardProductBasis c) fun _ _ => M.mul_bounded b (h _ _) (k _ _)) (((iterate_le_A_one_of_large (Setup6.hundred_le_lam b)).trans Setup6.A_comp_eq_add.le).trans g.iter_le_of_le_nine)
-theorem GroundRelation.bounded_inverse_entries {E E' : Matrix n n K} (h : ∀ i j, flagWeightsSatisfy R (E i j)) (e : E' * E = 1) (c : Fintype.card n ≤ R) (b : 65536 ≤ R := by omega) :
+theorem MonotoneWithAckermannLowerBound.bounded_inverse_entries {E E' : Matrix n n K} (h : ∀ i j, flagWeightsSatisfy R (E i j)) (e : E' * E = 1) (c : Fintype.card n ≤ R) (b : 65536 ≤ R := by omega) :
     ∀ i j, flagWeightsSatisfy (F R) (E' i j) := fun i j => by
   rw [← inv_eq_left_inv e, inv_def, Matrix.smul_apply, Ring.inverse_eq_inv', adjugate_apply, smul_eq_mul]
   refine alg_bound_mono (M.mul_bounded (Setup6.hundred_le_lam b) (bounded_inv (M.det_bounded b c h)) (M.det_bounded b c fun s t => ?_)) (Setup6.A_comp_eq_add.le.trans g.iter_le_of_le_nine)
@@ -97,7 +97,7 @@ theorem large_primes_not_dvd (h : 0 < N) : Ab N fun p _ => ¬ p ∣ N := fun _ _
 theorem large_primes_mem_valuation (h : flagWeightsSatisfy b c) : Ab b fun _ V => c ∈ V := (PureShimuraBounds2.K.everyAtom.algebraic_height_properties b c h).2.2.2.2.2.1
 theorem large_primes_valuation_eq_one (h : flagWeightsSatisfy b c) (z : c ≠ 0) : Ab b fun _ V => V.valuation c = 1 := large_primes_mono_imp (large_primes_and_max (large_primes_mem_valuation h) (large_primes_mem_valuation (bounded_inv h))) fun _ V _ _ k =>
   (AsympMonotone.T.valuation_eq_one_iff6 V k.1).2 fun l => ((AsympMonotone.T.valuation_lt_one_iff5 V).1 l).elim z fun n => n k.2
-theorem large_primes_valid_act (g : GroundRelation F) (R n : ℕ) (h : 0 < N) (x : n ≤ R := by omega) (y : N ≤ R := by omega) (B : 65536 ≤ R := by omega) :
+theorem large_primes_valid_act (g : MonotoneWithAckermannLowerBound F) (R n : ℕ) (h : 0 < N) (x : n ≤ R := by omega) (y : N ≤ R := by omega) (B : 65536 ≤ R := by omega) :
     Ab (F R) fun p _ => N ∈ coprimeLevelSet n p := fun p _ t _ _ => ⟨h, fun l hl d => by
   have := Fact.mk hl
   have lR := (Nat.le_of_dvd h d).trans y
@@ -135,7 +135,7 @@ theorem valData_mem (h : flagWeightsSatisfy b c) : setB b fun _ v => c ∈ v.V :
 theorem splitData_valuation_eq_one (h : flagWeightsSatisfy b c) (z : c ≠ 0) : ExpansionTermIndex b fun _ v => v.V.valuation c = 1 := splitData_of_large_primes (large_primes_valuation_eq_one h z)
 theorem valData_matrix_integral {l m : Type} {E : Matrix l m ℂ} (h : ∀ i j, flagWeightsSatisfy b (E i j)) : setB b fun _ v => hwLe.natSmulCancels.MultiIndex2 v.V.toSubring E :=
   valData_forall fun i => valData_forall fun j => valData_mem (h i j)
-theorem splitData_pow_valid_act (g : GroundRelation F) (R n : ℕ) (h : 0 < N) (x : n ≤ R := by omega) (y : N ≤ R := by omega) (B : 65536 ≤ R := by omega) :
+theorem splitData_pow_valid_act (g : MonotoneWithAckermannLowerBound F) (R n : ℕ) (h : 0 < N) (x : n ≤ R := by omega) (y : N ≤ R := by omega) (B : 65536 ≤ R := by omega) :
     ExpansionTermIndex (F R) fun p _ => ∀ j, N ^ j ∈ coprimeLevelSet n p :=
   splitData_mono_imp (splitData_of_large_primes (large_primes_valid_act g R n h)) fun _ _ _ k j => ⟨pow_pos h j, fun l t d => k.2 l t (t.dvd_of_dvd_pow d)⟩
 theorem UnramifiedAndSplitPrimeBound.ex (fieldInput2 : UnramifiedAndSplitPrimeBound F) (h : ExpansionTermIndex a P) (R : ℕ) (l : a ≤ R := by omega) (B : 65536 ≤ R := by omega) :
@@ -203,7 +203,7 @@ theorem SpecialPointGaloisTriviality.at (toPoint2 : SpecialPointGaloisTriviality
 theorem factorial_mul_den_eq_one {q : ℚ} (h : flagWeightsSatisfy R q) : ((R.factorial : ℚ) * q).den = 1 := by
   obtain ⟨k, e⟩ := Nat.dvd_factorial q.den_pos ((PureShimuraBounds2.K.everyAtom.algebraic_height_properties R _ (rat_cast_complex h)).2.2.2.2.2.2 q rfl).1
   rw [e, Nat.cast_mul, mul_right_comm, Rat.den_mul_eq_num, ← Int.cast_natCast, ← Int.cast_mul, Rat.den_intCast]
-theorem projHeight_factorial (g : GroundRelation F) {α d} (s : isBoundedDatum D R) (q : ReducedFourVertexData R α) (h : IsBoundedIsogeny D D d α) : IsBoundedIsogeny D D (F R).factorial α :=
+theorem projHeight_factorial (g : MonotoneWithAckermannLowerBound F) {α d} (s : isBoundedDatum D R) (q : ReducedFourVertexData R α) (h : IsBoundedIsogeny D D d α) : IsBoundedIsogeny D D (F R).factorial α :=
   ⟨Nat.factorial_pos _, h.2.1, h.2.2.imp fun β k => ⟨k.1, k.2.1, k.2.2.1, fun i j => ⟨factorial_mul_den_eq_one (alg_bound_mono (q i j) (g.le_apply_self R)),
     factorial_mul_den_eq_one (g.bounded_inverse_entries q k.2.1 ((Fintype.card_fin _).trans_le s.2.1.1) s.1 j i)⟩⟩⟩
 

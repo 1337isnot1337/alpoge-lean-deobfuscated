@@ -65,7 +65,7 @@ theorem level3_orbit_relation_criterion_holds : Level3OrbitRelationCriterion := 
       obtain ⟨s, h⟩ := hVertical x
       rw [h, Finset.prod_eq_zero (Finset.mem_univ 0) z, mul_zero])⟩
     have q := fun l r => valuation_eq_one_of_mul_eq_one5 (pt.1 _) (prod_mem fun j _ => hiProp (e l j)) (k x i i0 l ▸ c2 l r)
-    have u1 := controlled_approx_of_same_point (by rw [map_pow, (q l l1).1, one_pow]) (h (e.symm fun _ => i))
+    have u1 := valuation_eq_one_of_sub_lt_one (by rw [map_pow, (q l l1).1, one_pow]) (h (e.symm fun _ => i))
     have hThetaNeZero : C.θ 3 (o.pr x') i ≠ 0 := fun z => (valuation_eq_one_iff6.1 u1).1 (by obtain ⟨s, h⟩ := hVertical x'; simp [h, z])
     have f : ∀ j, v.V.valuation (C.θ 3 (o.pr x') j / C.θ 3 (o.pr x') i - (C.θ 3 (o.pr x) j / C.θ 3 (o.pr x) i) ^ p) < 1 := fun j => by
       have := h (e.symm (Fin.cons j fun _ => i))
@@ -82,7 +82,7 @@ theorem level3_orbit_relation_criterion_holds : Level3OrbitRelationCriterion := 
       rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ n)] at this
       exact (valuation_eq_one_of_mul_eq_one5 (hiProp _) (prod_mem fun j _ => hiProp _) this).1
     exact ⟨i, ⟨pr_mem_domain3 x, i0, hiProp, A, A1, t⟩, ⟨pr_mem_domain3 x', hThetaNeZero, fun j => by simpa using add_mem (mem_of_valuation_lt_one (f j)) (pow_mem (hiProp j) p), A, A1,
-      fun j r => controlled_approx_of_same_point (by rw [map_pow, t j r, one_pow]) (f j)⟩, f⟩
+      fun j r => valuation_eq_one_of_sub_lt_one (by rw [map_pow, t j r, one_pow]) (f j)⟩, f⟩
   obtain ⟨n, n0⟩ := m.exists_ev_ne_zero x'
   rw [k x i c.2.1 l, k x' i c'.2.1 l, ← mul_assoc, div_mul_cancel₀ _ (left_ne_zero_of_mul (k x' i c'.2.1 n ▸ n0)), mul_pow, ← mul_sub,
     ← Finset.prod_pow]

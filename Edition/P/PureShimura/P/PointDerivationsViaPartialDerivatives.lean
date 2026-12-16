@@ -63,7 +63,7 @@ theorem valuation_det_adjugate_sum_eq_one {n : ℕ} {V : ValuationSubring ℂ} {
     simp [Matrix.sum_apply, vecMulVec_apply, e.ne, (Fin.pos_iff_ne_zero.1 ((Fin.zero_le i).trans_lt e))], map_prod]
   refine prod_eq_one fun i _ => ?_
   simp only [Matrix.add_apply, Matrix.sum_apply, diagonal_apply_eq, vecMulVec_apply, mulVec_single_one]
-  refine i.cases (controlled_approx_of_same_point u ?_) fun i => controlled_approx_of_same_point (a := ∏ k ∈ univ.erase i.succ, l i k)
+  refine i.cases (valuation_eq_one_of_sub_lt_one u ?_) fun i => valuation_eq_one_of_sub_lt_one (a := ∏ k ∈ univ.erase i.succ, l i k)
     ((map_prod _ _ _).trans (prod_eq_one fun k a => h1 i k (mem_erase.1 a).1)) ?_
   · simpa using V.valuation.map_sum_lt (s := univ) one_ne_zero fun j _ => s j 0 j.succ_ne_zero.symm
   · rw [Pi.single_eq_of_ne i.succ_ne_zero, mul_zero, add_zero, ← sum_erase_eq_sub (mem_univ i)]

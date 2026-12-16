@@ -28,7 +28,7 @@ def uniformCongruenceLiftBound : Prop := B.forAllGenerators fun D g _ c R => Sie
   CongruentMod (N * M) δ.1 1 → ∀ x ∈ D.X, ∀ x' ∈ D.X, τ x' = Siegel2.act2 δ.1 (τ x) → ∃ γ ∈ D.level2 M, IsEquivariantLift τ γ δ
 def DiscreteValueAndLogHeightBounds : Prop := B.forAllGenerators fun D _ _ c R => ∀ τ, B.HasCompatibleGaloisLift c τ → ∀ y, hBetaLe5.fiberTranslationCentralizer D R y → InputCodeIndex (τ y) (A 30 R)
 def PeriodRepresentationOfChartBounds (F : ℕ → ℕ) : Prop := ∀ D R, isBoundedDatum D R → W.isIrreducibleDatum D → (∃ g m, Nonempty (HermitianTransfer.PeriodRepresentation D.L D.y₀ g m)) → hBetaLe5.RestrictsWithDiagonal D (F R)
-def periodBoundFromChartEstimates : Prop := ∀ F, GroundRelation F → LatticeExpressionJoinBound.boundedFullFrameExists F → LatticeExpressionJoinBound.PeriodRepresentationOfChartBounds F → PeriodRepresentationOfChartBounds (hxPolar F)
+def periodBoundFromChartEstimates : Prop := ∀ F, MonotoneWithAckermannLowerBound F → LatticeExpressionJoinBound.boundedFullFrameExists F → LatticeExpressionJoinBound.PeriodRepresentationOfChartBounds F → PeriodRepresentationOfChartBounds (hxPolar F)
 def torsionTransferFromPeriodEstimates : Prop := B.BoundedDiagonalTorsion → B.BoundedWiringExists → B.ApproximableFromWiring → B.LatticeIndexBound → B.ThetaCharacterExists → B.GradingLevelBounds → uniformSiegelLevelEstimates → thetaFieldBoundFromCommutingSpan → algebraicBoundFromFieldAndHeight → coefficientNormByThetaPower → uniformCongruenceLiftBound → DiscreteValueAndLogHeightBounds →
-  ∀ F, GroundRelation F → hBetaLe5.ColumnsFromBoundedPeriods (hxPolar F)
+  ∀ F, MonotoneWithAckermannLowerBound F → hBetaLe5.ColumnsFromBoundedPeriods (hxPolar F)
 end PureShimuraBounds2.Ackermann2

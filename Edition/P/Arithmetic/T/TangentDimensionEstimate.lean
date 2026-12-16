@@ -1,6 +1,6 @@
 /- Reading edition
-Derives a conditional estimate for tangent data using an upper bound on the sum of the
-system size and an auxiliary dimension.
+The proof extends the tangent coordinates and shows that the
+old size plus the number of new variables is at most d + N + 1.
 -/
 
 import P.Arithmetic.E.ExtendedTangentJacobianAndSizeBounds

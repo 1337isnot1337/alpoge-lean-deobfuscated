@@ -60,7 +60,7 @@ theorem ProjectiveVarieties2.comparison_of_directions_and_frame_bounds : Directi
   obtain ⟨D₂, hD, hS⟩ := ProjectiveDerivationLemmas.exists_derivation_killing_basis hD1 (x ∘ S) D P.frame.dual
   have hx : (fun i => D₂ (x i)) = 0 := by
     have t : (fun i => D₂ (x i)) ∈ tangent2 (gen (components3 d F)) (algebraMap E R) x := ((((o.gen N E _ (components3 d F)).1 R _ x).2 hOneLeI).1 _).2 fun β => by
-      have := ProjectiveDerivationLemmas.shiftDerivation hD x (components3 d F β) 0 fun α => by rw [← cf, z, hε]; simp
+      have := ProjectiveDerivationLemmas.derivation_aeval_eq_add_sum_pderiv hD x (components3 d F β) 0 fun α => by rw [← cf, z, hε]; simp
       rw [traceBounds, map_zero, map_zero, zero_add] at this
       exact this.symm
     obtain ⟨w, c₀, -, sp, -, v⟩ := c.2 R _ x hOneLeI.1 hOneLeI.2

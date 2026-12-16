@@ -13,7 +13,7 @@ namespace PureShimuraBounds2
 open PureShimura2 PureShimura2.Datum2 Matrix
 
 def hFirstFamily : ℕ → ℕ := ack 13
-structure StrongGrowth (F : ℕ → ℕ) : Prop extends GroundRelation F where
+structure StrongGrowth (F : ℕ → ℕ) : Prop extends MonotoneWithAckermannLowerBound F where
   hAtZero3 : ∀ R, hFirstFamily R ≤ F R
 def SourceSlot {D : Datum2} (C : D.ThetaFamilyData) : Prop := ∃ h : existsAdmissibleThetaChoice hFirstFamily, C = h.choose.C D
 theorem SourceSlot.rankStructure {D D' : Datum2} {C : D.ThetaFamilyData} {C' : D'.ThetaFamilyData} (h : SourceSlot C) (h' : SourceSlot C') : ∃ S, ExplicitInequalities2 hFirstFamily S ∧ S.C D = C ∧ S.C D' = C' :=

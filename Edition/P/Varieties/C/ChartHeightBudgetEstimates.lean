@@ -33,7 +33,7 @@ theorem continuousAt_chartMetric_sum (L : BaseLaws2) {Z : KahlerManifold n} {γ 
   obtain ⟨θ, h⟩ := h i
   exact continuousAt_pi.2 fun j => continuousAt_pi.2 fun k => (((L.E8 n _ G).1 _ θ y h).self_of_nhds.1 j k).continuousAt
 
-theorem shiftDerivation {q : E n → E N} {y : E n} (h : DifferentiableAt ℂ q y) (f : ComplexPolynomial N) :
+theorem exists_hasFDerivAt_eval_comp {q : E n → E N} {y : E n} (h : DifferentiableAt ℂ q y) (f : ComplexPolynomial N) :
     ∃ A, HasFDerivAt (𝕜 := ℂ) (fun z => eval (q z) f) A y ∧ ∀ w, A w = ∑ i, eval (q y) (pderiv i f) * fderiv ℂ q y w i := by
   induction f using MvPolynomial.induction_on with
   | C a => exact ⟨0, by simpa using hasFDerivAt_const a y, by simp⟩
@@ -49,7 +49,7 @@ theorem shiftDerivation {q : E n → E N} {y : E n} (h : DifferentiableAt ℂ q 
 theorem fderiv_mem_tangent {q : E n → E N} {y : E n} (h : DifferentiableAt ℂ q y) {I : Ideal (ComplexPolynomial N)} {l : Fin N}
     (e : ∀ᶠ z in 𝓝 y, On2 I (RingHom.id ℂ) (q z) ∧ q z l = 1) (a : Fin n) : partialDeriv3 q y a ∈ ProjectiveVarieties2.tangent2 I (RingHom.id ℂ) (q y) ∧ partialDeriv3 q y a l = 0 := by
   refine ⟨fun f hf => ?_, ?_⟩
-  · obtain ⟨A, b, c⟩ := shiftDerivation h f
+  · obtain ⟨A, b, c⟩ := exists_hasFDerivAt_eval_comp h f
     have : A = 0 := b.unique ((hasFDerivAt_const (0 : ℂ) y).congr_of_eventuallyEq (e.mono fun z hz => hz.1.2 f hf))
     exact (c _).symm.trans (by rw [this]; rfl)
   · exact DFunLike.congr_fun ((hasFDerivAt_pi'.1 h.hasFDerivAt l).unique ((hasFDerivAt_const (1 : ℂ) y).congr_of_eventuallyEq (e.mono fun z hz => hz.2))) _

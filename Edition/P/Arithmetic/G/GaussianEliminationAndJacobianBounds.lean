@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds the entries of a triangular factorization M = Y·B obtained by Gaussian elimination
-under an absolute value. It then shows a Jacobian system is nonsingular and applies
-Cramer's rule to derive bounded tangent solutions.
+Gaussian elimination bounds a triangular factorization under an
+absolute value. Cramer’s rule controls tangent vectors. Injectivity
+of the log-tangent matrix then gives the form evaluation result.
 -/
 
 import P.Arithmetic.W.WittSubstitutionFiltrationLemmas

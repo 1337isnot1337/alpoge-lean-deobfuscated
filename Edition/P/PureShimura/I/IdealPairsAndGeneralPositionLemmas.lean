@@ -275,7 +275,7 @@ theorem fixes_of_compatible {v : Place2 p} (pp : p.Prime) (hStep16 : Nat.Coprime
 
 def IsAdCompatible (D : Datum2) (E : SquareMatrix D.n ℂ) : Prop := E * E = E ∧ ∀ x, E * ad D.L ℂ x = ad D.L ℂ (E *ᵥ x) ∧ ad D.L ℂ x * E = ad D.L ℂ (E *ᵥ x)
 theorem consequence_of_common_and_shared (D : Datum2) : ∃ E, IsAdCompatible D E ∧ (∀ x, isPrimrecApproximation D x ↔ E *ᵥ x = x) ∧ HasBoundedProjectiveCoords fun _ v => ∀ i j, E i j ∈ v.V := by
-  obtain ⟨e, hESpec, al, -⟩ := scaleFactor5.SpanProjection.algebraicIdempotentExists_of_approximatingTranslate scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point D
+  obtain ⟨e, hESpec, al, -⟩ := scaleFactor5.SpanProjection.algebraicIdempotentExists_of_approximatingTranslate scaleFactor5.LimitFixedSubfields.approximatingTranslateExists D
   obtain ⟨sq, hSqSpec, -⟩ := scaleFactor5.SpanProjection.flip_conjugate_holds D e hESpec
   let r := Complex.ofRealHom.mapMatrix (m := Fin D.n)
   have intToComplex_intertwine : ∀ y, r e *ᵥ permutationTags y = permutationTags (e *ᵥ y) := fun y => (complexify_mulVec2 e y).symm

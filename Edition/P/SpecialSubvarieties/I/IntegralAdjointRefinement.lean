@@ -15,7 +15,7 @@ noncomputable section
 namespace ShimuraComponentBounds.E
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3 PureShimuraBounds2.K PureShimuraBounds2.AlgebraicHeight MixedShimura3.ProjectiveVarieties2
 open MixedShimura3.S hiding exists_symplectic_basis_of_nondegenerate2 ArithmeticCompatibleForms slotDegree_projZero
-open PureShimuraBounds2 (A flagWeightsSatisfy GroundRelation hxPolar)
+open PureShimuraBounds2 (A flagWeightsSatisfy MonotoneWithAckermannLowerBound hxPolar)
 variable {s : Sc} {n m : ℕ} {D : ActionCompatibilityData n} {L' : LieLattice2 m} {α : Matrix (Fin m) (Fin n) ℚ} {β : Matrix (Fin n) (Fin m) ℚ} {y : Vec2 n ℝ}
 
 theorem eq_zero_of_kernel_conditions (a : IntegralAdjoints D L' α β) (h : IsHodgeGenerator D y) {d : Vec2 n ℚ} (d0 : d ∈ G D ℚ 0) (q : α *ᵥ d = 0)
@@ -59,7 +59,7 @@ theorem exists_bounded_adjoint_compatible [u : BoxRow s D.L 0] [smallCols ℚ s 
   · rw [← mulVec_mulVec, mulVec_mulVec, mulVec_mulVec, show Qᵀ * killingMatrix2 D.L ℚ * (1 - Q * N⁻¹ * Qᵀ * killingMatrix2 D.L ℚ) = 0 by
       linear_combination (norm := noncomm_ring) -(hKillingMulEq * N⁻¹ + Qᵀ * d) * Qᵀ * killingMatrix2 D.L ℚ - hTransposeDiffIdempotent * killingMatrix2 D.L ℚ, zero_mulVec]
 
-theorem cast_val_of_dvd (x : OptimalSubvarietyInputs) {F : ℕ → ℕ} (γ : GroundRelation F) : PeriodRepresentationOfChartBounds (hxPolar F) := by
+theorem cast_val_of_dvd (x : OptimalSubvarietyInputs) {F : ℕ → ℕ} (γ : MonotoneWithAckermannLowerBound F) : PeriodRepresentationOfChartBounds (hxPolar F) := by
   intro n D μ₀ h₀ g r B 𝔲 e f R ⟨scaleChain, hDataCondition, ⟨sd, _⟩, c1, c2, _⟩
   obtain ⟨y₀, v, t, h, hVectorSpec, ht, rfl⟩ := id h₀
   obtain ⟨s, b, l⟩ : ∃ s : Sc, s.R = R ∧ s.affineLineGrading 60 ≤ hxPolar F R := ⟨hcLe3 sd.1, rfl, aLeM γ (by omega) R⟩

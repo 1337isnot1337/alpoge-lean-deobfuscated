@@ -23,7 +23,7 @@ theorem vecMul_mem_of_mem_ideal (K : Ideal B) {v : Fin m → B} (M : Matrix (Fin
 theorem countable_algebraicClosure_rat (I K : Ideal B) {k : ℕ} (h : I ^ k ≤ K) : IsAdicComplete (I.map (Ideal.Quotient.mk K)) (B ⧸ K) :=
   isAdicComplete_of_nilpotent ⟨k, by rw [← Ideal.map_pow, Ideal.zero_eq_bot, Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker]; exact h⟩
 include e
-theorem controlled_approx_of_same_point {I : Ideal B} (pIdeal : (p : B) ∈ I) (k : ℕ) (h : ∀ f, x' f - x f ∈ I) (z : ∀ i, x' (t₀ i) - x (t₀ i) ∈ I ^ k) (f : R) :
+theorem sub_mem_pow_of_coords {I : Ideal B} (pIdeal : (p : B) ∈ I) (k : ℕ) (h : ∀ f, x' f - x f ∈ I) (z : ∀ i, x' (t₀ i) - x (t₀ i) ∈ I ^ k) (f : R) :
     x' f - x f ∈ I ^ k := by
   have := countable_algebraicClosure_rat I _ (le_refl (I ^ k))
   exact Ideal.Quotient.eq.1 (DFunLike.congr_fun (e.ext (I := I.map (Ideal.Quotient.mk (I ^ k))) (x := (Ideal.Quotient.mk _).comp x)
@@ -60,7 +60,7 @@ theorem intervalProjection2 : EtaleIdentityChart p t := fun B _ I c pIdeal x τ 
     have a : ∀ j, δ j ∈ I ^ (n + 1) := vecMul_mem_of_mem_ideal _ _ h
     obtain ⟨y', ⟨b, b'⟩, -⟩ := e B I c pIdeal y (fun j => y (t₀ j) + δ j) fun j => by
       simpa using Ideal.pow_le_self n.succ_ne_zero (a j)
-    have w := controlled_approx_of_same_point e pIdeal (n + 1) b fun j => by simpa [b'] using a j
+    have w := sub_mem_pow_of_coords e pIdeal (n + 1) b fun j => by simpa [b'] using a j
     refine ⟨⟨y', fun i => ?_⟩, w⟩
     have q : ∑ j, δ j * y (d j (t i)) = τ i - y (t i) := congrFun (show δ ᵥ* (of fun i j => d i (t j)).map y = fun i => τ i - y (t i) by
       rw [vecMul_vecMul, ← Matrix.map_mul, nonsing_inv_mul _ u, Matrix.map_one _ (map_zero y) (map_one y), vecMul_one]) i
@@ -92,7 +92,7 @@ theorem intervalProjection2 : EtaleIdentityChart p t := fun B _ I c pIdeal x τ 
       rw [zero_add, zero_add, pow_one, hYZero] at this
       simpa using I.sub_mem (b f) this
     simpa using Ideal.pow_le_pow_right n.le_succ
-      (Ideal.sub_mem _ (controlled_approx_of_same_point e pIdeal (n + 1) this (fun j => by rw [b']; exact hσ j n) (t i)) (hYApprox n i)))
+      (Ideal.sub_mem _ (sub_mem_pow_of_coords e pIdeal (n + 1) this (fun j => by rw [b']; exact hσ j n) (t i)) (hYApprox n i)))
   refine ⟨z, ⟨b, k⟩, fun z' h => RingHom.ext fun f => sub_eq_zero.1 (eq_zero_of_mem_all_pow (I := I) fun n => Ideal.pow_le_pow_right n.le_succ ?_)⟩
   induction n generalizing f with
   | zero => simpa using I.sub_mem (h.1 f) (b f)

@@ -45,7 +45,7 @@ theorem mul_le_pow_mul_of_exponent_bound {h l r : ℝ} {a b c d : ℕ} (hrZeroCo
 theorem cartan_eq_neg_one {x y z G : ℕ} (a : x ≤ G) (b : y ≤ G) (c : z ≤ G) : x + y + 1 ≤ A 1 G ∧ x * y ≤ A 1 G ∧ x + (y + 1) * (z * z) ≤ A 1 G :=
   ⟨ad_cube_zero_real_cast (by nlinarith [Nat.zero_le (G ^ 3), Nat.zero_le (G ^ 2)]), ad_cube_zero_real_cast (by nlinarith [Nat.mul_le_mul a b, Nat.zero_le (G ^ 3)]),
     ad_cube_zero_real_cast (by nlinarith [Nat.mul_le_mul c c, Nat.mul_le_mul b (Nat.mul_le_mul c c)])⟩
-theorem nested_iterate_le_integer_log_height {F : ℕ → ℕ} (g : GroundRelation F) {R i : ℕ} (h : i ≤ 2 ^ R) : F^[25] ((F^[60])^[i] (F^[9] R)) ≤ integerLogHeight (hxPolar F) R := by
+theorem nested_iterate_le_integer_log_height {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R i : ℕ} (h : i ≤ 2 ^ R) : F^[25] ((F^[60])^[i] (F^[9] R)) ≤ integerLogHeight (hxPolar F) R := by
   have : 2 ^ R ≤ hxPolar F R := (scale2 (by omega) (by omega)).trans ((A_le_of_ground_relation g (by omega) R).trans (iterate_mono_left (j := 1) g (by omega) R))
   have := @Nat.one_le_two_pow R
   rw [integerLogHeight, ← Function.iterate_mul, ← Function.iterate_add_apply, ← Function.iterate_add_apply]

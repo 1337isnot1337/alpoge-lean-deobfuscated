@@ -31,7 +31,7 @@ theorem le_of_quadratic_growth {s u c : ℝ} (h : ∀ n : ℕ, s * n ^ 2 ≤ u *
 
 variable {L Ω F : Type} [Field L] [Field Ω] [Field F] [Algebra L Ω] [Algebra Ω F] {t : Ω}
 
-theorem controlled_approx_of_same_point {ν : NormalizedPlace L t → F → NNReal} {V : Submodule Ω F} (h0 : avgLogCovolume ν (⊥ : Submodule Ω F) = 0)
+theorem exists_isSlopeBounded_not_sub {ν : NormalizedPlace L t → F → NNReal} {V : Submodule Ω F} (h0 : avgLogCovolume ν (⊥ : Submodule Ω F) = 0)
     (hV : 0 < finrank Ω V) {η a₀ : ℝ} (hη : 0 < η) (h : IsSlopeBounded ν V a₀) : ∃ a ≤ a₀, IsSlopeBounded ν V a ∧ ¬IsSlopeBounded ν V (a - η) := by
   by_contra hc
   push Not at hc
@@ -213,7 +213,7 @@ theorem CanonicalGrowthHypotheses.chain_of_normal (r : ℕ) : ∀ (V : Submodule
     ⟨η / (4 * r * (r + 2) + r + 1), by positivity, by field_simp⟩
   have e1 : 0 ≤ e * r := by positivity
   have e2 : 0 ≤ e * r ^ 2 := by positivity
-  obtain ⟨a, a0, a1, a2⟩ := controlled_approx_of_same_point (h.bot 1 le_rfl)
+  obtain ⟨a, a0, a1, a2⟩ := exists_isSlopeBounded_not_sub (h.bot 1 le_rfl)
     (Nat.pos_of_ne_zero fun e => hV (Submodule.finrank_eq_zero.mp e)) e0 h₀
   unfold IsSlopeBounded at a2
   push Not at a2

@@ -23,7 +23,7 @@ theorem expTower (hDim10 : ExistsJointDomainModels) (C : D.ThetaFamilyData) (M0 
   let ⟨T, o, h⟩ := hDim10 D 1 (fun _ => D) (fun _ => C) (fun _ => 1) (fun _ => M) one_pos fun _ =>
     ⟨⟨1, one_pos, h, 1, h, one_mul _, one_mul _, fun i j => by simp only [one_apply]; split_ifs <;> simp⟩, M0, hCubeMul⟩
   ⟨T, o, h 0⟩
-theorem grading_degree_le_of_relation (lv : F.CanonicalHeights2) (is : Is o 1 C M m) (g : GroundRelation o (PrimePowerDegreeLevelOne D r M) Δ) : m.Γ ≤ Δ := fun a h => (g a).2 (by
+theorem grading_degree_le_of_relation (lv : F.CanonicalHeights2) (is : Is o 1 C M m) (g : IsMatrixPreimageSubgroup o (PrimePowerDegreeLevelOne D r M) Δ) : m.Γ ≤ Δ := fun a h => (g a).2 (by
   have e : ∀ a ∈ m.Γ, ∃ γ ∈ D.level2 M, o.mat a = queryKey γ.1 := fun a h => by simpa using (is.level2 a).1 h
   obtain ⟨γ, k, e1⟩ := e a h
   obtain ⟨γ', -, e2⟩ := e _ (inv_mem h)

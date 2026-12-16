@@ -145,7 +145,7 @@ theorem survives (ex : existsFrobeniusLift) (m : ℕ) : ∃ σ, Frame2 V (p ^ m)
     exact residue_eq_zero_iff10.2 this
 omit hp in
 theorem selectByKeyOrder : (p : ResidueField V) = 0 := map_natCast (residue V) p ▸ residue_eq_zero_iff10.2 hWitness
-variable {t : Fin n → R} (g : GroundRelation p t)
+variable {t : Fin n → R} (g : EtaleCoordsWithDomainQuotient p t)
 include g
 theorem exists_point5 {r : R} (d : ¬ (p : R) ∣ r) : ∃ x : R →+* V, IsUnit (x r) ∧ (∀ a, IsAlgebraic ℚ (x a : ℂ)) ∧
     ∃ N, 1 < N ∧ ∀ a, residue V (x a) ^ N = residue V (x a) := by

@@ -58,7 +58,7 @@ theorem identity_map_killing_det_bound : W.AdmissibleExtension D D 1 ((killingMa
     fun v _ => Submodule.subset_span ⟨1, v, fun z => by simp, by simp⟩⟩
   · rw [Matrix.one_apply]; split_ifs <;> simp
   · push_cast; rw [Int.abs_eq_natAbs]; omega
-theorem bounded_coords_arithmetic_action {F : ℕ → ℕ} (g : GroundRelation F) {B k c : ℕ} (exists_model_with_given_periods : ContainsSpecialLinear2 B) (hn : D.n ≤ B) (hk : k ≤ B) (hc : c ≤ F B)
+theorem bounded_coords_arithmetic_action {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {B k c : ℕ} (exists_model_with_given_periods : ContainsSpecialLinear2 B) (hn : D.n ≤ B) (hk : k ≤ B) (hc : c ≤ F B)
     (hX : (killingMatrix2 D.L ℤ).det.natAbs + 1 ≤ A 6 B) {t : IntGL D.n} {w : Vec2 D.n ℝ}
     (st : CellAssignment ((D.n * F B + 1) ^ B) t)
     (al : hasBoundedCoords ℝ (F (((killingMatrix2 D.L ℤ).det.natAbs + 1 + B + k + 2) ^ c + B)) w) : hasBoundedCoords ℝ (hxPolar F B) (act2 t w) := by

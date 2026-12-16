@@ -142,7 +142,7 @@ theorem spanProductsNonzero_transfer {cd digitSum2 A A' q q' π J} (hxBound3 : d
   have m := v2.1
   obtain ⟨hDenomNe8, s0, q0, size2⟩ := size2 _ (subalgebra_member_of_surj T.on v1)
   obtain ⟨hDenomNe9, hsNe3, -, hHeight15⟩ := hHeight15 _ v2
-  choose ξ hξ using shiftDerivation hxBound3 c' hs hPointCondition
+  choose ξ hξ using exists_derivation_apply_eq hxBound3 c' hs hPointCondition
   have b1 := (wronskian_det_eq_derivation (s := fun x j => s (π x) (j.cast (congrArg (· + 1) h))) fun a j => hξ a (.inl _)).trans
     (hw s (fun j => (fs j).1.1) y m)
   have b2 := wronskian_det_eq_derivation (s := s') fun a j => hξ a (.inr j)

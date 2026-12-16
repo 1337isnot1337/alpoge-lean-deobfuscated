@@ -21,7 +21,7 @@ variable {K : Type} [Field K] [Algebra Qbar K] {X : Frame Qbar K} {s : ℕ} {b :
 def proximity2 (X : Frame Qbar K) (b : Fin s → Qbar) (Q : Place5 Qbar K) (v : AbsoluteValue Qbar ℝ) : ℝ :=
   Real.log (max 1 (⨆ l, v (Q.val X.x - b l)⁻¹))
 
-theorem controlled_approx_of_same_point (hs : 2 ≤ s) (Q : Place5 Qbar K) (h : Q.val X.x ∉ Set.range b) (v : AbsoluteValue Qbar ℝ) :
+theorem iInf_pos_and_neg_proximity_le_log (hs : 2 ≤ s) (Q : Place5 Qbar K) (h : Q.val X.x ∉ Set.range b) (v : AbsoluteValue Qbar ℝ) :
     0 < ⨅ l, v (Q.val X.x - b l) ∧ -proximity2 X b Q v ≤ Real.log (⨅ l, v (Q.val X.x - b l)) := by
   have : Nonempty (Fin s) := ⟨⟨0, by omega⟩⟩
   obtain ⟨l, hl⟩ := exists_eq_ciInf_of_finite (f := fun l => v (Q.val X.x - b l))
@@ -36,7 +36,7 @@ theorem log_le_of_mul_le (hs : 2 ≤ s) {r m : ℕ} (f : Fin r → K) (Q : Fin r
     (hD : (Matrix.of fun i j => (Q j).val (f i)).det ≠ 0) (v : AbsoluteValue Qbar ℝ) {a c : ℝ} (ha : 0 < a)
     (hc : a * weightedEvaluationDet v X b m f Q ≤ c) : Real.log a ≤ Real.log c -
       Real.log (v (Matrix.of fun i j => (Q j).val (f i)).det) + m * ∑ j, proximity2 X b (Q j) v := by
-  have h1 := fun j => controlled_approx_of_same_point hs (Q j) (h j) v
+  have h1 := fun j => iInf_pos_and_neg_proximity_le_log hs (Q j) (h j) v
   have h2 : 0 < ∏ j, (⨅ l, v ((Q j).val X.x - b l)) ^ m := Finset.prod_pos fun j _ => pow_pos (h1 j).1 m
   have h3 := Real.log_le_log (mul_pos ha (mul_pos (v.pos hD) h2)) hc
   rw [Real.log_mul ha.ne' (mul_pos (v.pos hD) h2).ne', Real.log_mul (v.pos hD).ne' h2.ne',

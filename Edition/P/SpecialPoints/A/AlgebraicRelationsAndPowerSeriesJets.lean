@@ -230,7 +230,7 @@ theorem bounded_polynomial_eval3 {P : MvPolynomial σ ℂ} (h : productCoeff n P
     · exact z ▸ bounded_zero3 (one_le_of_bounded (h.2 0))
     · obtain ⟨u, rfl, -⟩ := coeff_rename_ne_zero _ P m z
       exact coeff_rename_mapDomain (fun i : σ => (i, ())) (fun _ _ => congrArg Prod.fst) P u ▸ h.2 u⟩, fun w => by rw [ev, eval_rename]; rfl⟩
-variable (o : GroundRelation s.F)
+variable (o : MonotoneWithAckermannLowerBound s.F)
 include o
 theorem A_le_next_scale (h : k ≤ 9 := by omega) : A k (s.affineLineGrading j) ≤ s.affineLineGrading (j + 1) :=
   ((monotone_iterate_of_id_le (fun x => (lt_ack_right 6 x).le) h _).trans (o.le _)).trans (s.succ_of_scale_by_q j).ge

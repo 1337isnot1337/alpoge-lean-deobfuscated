@@ -236,12 +236,12 @@ theorem quintic_arith_bound (binaryEncode : totalVGram) (ge : PrimeToPTorsionGen
   · have := (W.2 _ (by
       rw [map_sub, map_mul]; exact integral_sub6 (integral_mul3 (iA _ u1) (integral_of_bounded_degree_mem hInjective28 exists_bezout_on_zero_locus exists_theta_specialSet G (finiteIndex_inv_lt_and_mem B a).1 b c r z W J hProdMem E2)) (iA _ h1))).2.1 h3 0
     rw [coeff_zero_eq_constantCoeff, c.2.2.1, map_sub, Valuation.map_sub_swap] at this
-    refine controlled_approx_of_same_point ?_ this
+    refine valuation_eq_one_of_sub_lt_one ?_ this
     replace g2 : V.valuation (T.ev x e₂) = 1 := g2
     simp only [map_mul, map_prod, hUSpec, g2, b _ _, fx, one_mul]
     exact Finset.prod_eq_one hChiEq
   have t := fun i => termModel.ev_mem o.1.1 (hMulMem i)
-  have := controlled_approx_of_same_point v (map_sub (T.ev y) _ _ ▸ o.2 _ hB h3)
+  have := valuation_eq_one_of_sub_lt_one v (map_sub (T.ev y) _ _ ▸ o.2 _ hB h3)
   simp only [map_mul (T.ev y) u, map_mul (T.ev y) e₂ (∏ _ ∈ _, _), map_prod (T.ev y)] at this
   have P := prod_mem (t := χ.support) fun i _ => t i
   obtain ⟨v1, v2⟩ := valuation_eq_one_of_mul_eq_one5 (termModel.ev_mem o.1.1 g1) P (valuation_eq_one_of_mul_eq_one5 (m.ev_mem_of_coords_mem o.1.1 _ u1) (mul_mem (termModel.ev_mem o.1.1 g1) P) this).2

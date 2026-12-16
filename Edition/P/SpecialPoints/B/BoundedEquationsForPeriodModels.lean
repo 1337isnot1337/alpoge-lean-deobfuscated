@@ -197,7 +197,7 @@ theorem period_model_of_bounded_equations (lv : PureShimura2.F.CanonicalHeights2
   have d := bounded_theta_pair_relation nm sd l
   have f := g.hAtZero3 R
   have B : ContainsSpecialLinear2 (F R) := le_trans (Setup6.hundred_le_lam (j := 9) sd.1) (g.le R)
-  have N : A (15 + 1) (F R) ≤ hxPolar F R := Setup6.nat_le_iterate_of_bound g.toGroundRelation (by decide)
+  have N : A (15 + 1) (F R) ≤ hxPolar F R := Setup6.nat_le_iterate_of_bound g.toMonotoneWithAckermannLowerBound (by decide)
   generalize hFirstFamily R = b₀ at d f r1 hK hSecondBound
   generalize hxPolar F R = R' at N ⊢
   generalize F R = b at f B N

@@ -19,13 +19,13 @@ def DimensionAtMost (V : Set (A → ℂ)) (Z : Set A) (m : ℕ) : Prop := ∀ f 
 def hControl4 (V : Set (A → ℂ)) (Z : Set A) (m : ℕ) : Prop := ∃ f : Fin m → A → ℂ, (∀ i, f i ∈ V) ∧
   ∀ a : Fin m → ℂ, (∀ y ∈ Z, ∑ i, a i * f i y = 0) → a = 0
 def extendedDegree (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (e δ : ℕ) : Prop := ∀ k, DimensionAtMost (𝓕 k) Z (δ * (k + 1) ^ e)
-structure GroundRelation (𝓕 : ℕ → Set (A → ℂ)) : Prop where
+structure IsGradedFunctionAlgebra (𝓕 : ℕ → Set (A → ℂ)) : Prop where
   constantLift : ∀ c : ℂ, (fun _ => c) ∈ 𝓕 0
   zero : ∀ k, 0 ∈ 𝓕 k
   add : ∀ k, ∀ f ∈ 𝓕 k, ∀ g ∈ 𝓕 k, f + g ∈ 𝓕 k
   mul : ∀ j k, ∀ f ∈ 𝓕 j, ∀ g ∈ 𝓕 k, f * g ∈ 𝓕 (j + k)
 structure GradedFunctionFramework {κ : Type} (X : Set A) (θ : A → κ → ℂ) (𝒯 : Finset (Finset κ)) (𝓕 : ℕ → Set (A → ℂ)) (k₀ : ℕ) : Prop where
-  inducedMap : GroundRelation 𝓕
+  inducedMap : IsGradedFunctionAlgebra 𝓕
   hFinMod : ImportedModel X θ 𝒯 ∧ 0 < k₀ ∧ ∀ i, (θ · i) ∈ 𝓕 k₀
   full : ∀ j, ∀ f ∈ 𝓕 (k₀ * j), ∃ P : MvPolynomial κ ℂ, P.IsHomogeneous j ∧ ∀ y ∈ X, f y = eval (θ y) P
 def IsIntegralZeroSet (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) : Prop := Z.Nonempty ∧ ∀ j k, ∀ f ∈ 𝓕 j, ∀ g ∈ 𝓕 k, (∀ y ∈ Z, f y * g y = 0) →
@@ -38,7 +38,7 @@ def ForAllDataOf (P : ∀ {A κ : Type}, Set A → (A → κ → ℂ) → (ℕ �
 
 def KrullDimensionHyperplane : Prop := ∀ (κ : Type) [Fintype κ] (P Q : Ideal (MvPolynomial κ ℂ)) (f : MvPolynomial κ ℂ), P.IsPrime →
   Q ∈ (P ⊔ Ideal.span {f}).minimalPrimes → transcendenceRank2 P ≤ transcendenceRank2 Q + 1
-def EquationHeightBound : Prop := ∀ (A : Type) (𝓕 : ℕ → Set (A → ℂ)) (Z Z' : Set A) (f s : A → ℂ) (w w₀ e δ : ℕ), GroundRelation 𝓕 → Z' ⊆ Z → 0 < w → 0 < w₀ →
+def EquationHeightBound : Prop := ∀ (A : Type) (𝓕 : ℕ → Set (A → ℂ)) (Z Z' : Set A) (f s : A → ℂ) (w w₀ e δ : ℕ), IsGradedFunctionAlgebra 𝓕 → Z' ⊆ Z → 0 < w → 0 < w₀ →
   f ∈ 𝓕 w → s ∈ 𝓕 w₀ → (∀ y ∈ Z', f y = 0) → (∀ k, ∀ g ∈ 𝓕 k, ((∀ y ∈ Z, f y * g y = 0) → ∀ y ∈ Z, g y = 0) ∧
     ((∀ y ∈ Z', s y * g y = 0) → ∀ y ∈ Z', g y = 0)) → (extendedDegree 𝓕 Z (e + 1) δ → extendedDegree 𝓕 Z' e (δ * (w * w₀ + 1) ^ (e + 1))) ∧
       (extendedDegree 𝓕 Z 0 δ → Z' = ∅)
@@ -47,7 +47,7 @@ def FiniteDegreeClosureCardBound : Prop := ForAllDataOf fun X θ 𝓕 _ => ∀ Z
     W ⊆ {y ∈ Z | ∀ f ∈ T, f y = 0}) W}) e (δ * (w * w₀ + 1) ^ dim X (coordForm θ) Z ^ 2)
 def ThetaAdditionFormula : Prop := ForAllDataOf fun X θ 𝓕 _ => ∀ (N : ℕ) (W : Fin N → Set _), (∀ i, Subvariety2 X (coordForm θ) (W i)) → (∀ i j, W i ⊆ W j → i = j) →
   ∃ C, ∀ k (m : Fin N → ℕ), (∀ i, hControl4 (𝓕 k) (W i) (m i)) → hControl4 (𝓕 (k + C)) (⋃ i, W i) (∑ i, m i)
-def BoundedDegreeAlgebraicRelations : Prop := ∀ (A ι : Type) [Fintype ι] (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (z : A → ι → ℂ) (w e δ₀ C₀ : ℕ), GroundRelation 𝓕 → IsIntegralZeroSet 𝓕 Z →
+def BoundedDegreeAlgebraicRelations : Prop := ∀ (A ι : Type) [Fintype ι] (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (z : A → ι → ℂ) (w e δ₀ C₀ : ℕ), IsGradedFunctionAlgebra 𝓕 → IsIntegralZeroSet 𝓕 Z →
   0 < w → (∀ i, (z · i) ∈ 𝓕 w) → (∀ k, ∀ f ∈ 𝓕 (w * k), ∃ P : Polynomial (MvPolynomial ι ℂ), P.Monic ∧
     (∀ m, (P.coeff m).IsHomogeneous ((P.natDegree - m) * k)) ∧ ∀ y ∈ Z, P.eval₂ (eval (z y)) (f y) = 0) →
   (∃ I : Fin (e + 1) → ι, IsHomogeneouslyDense Z fun y => z y ∘ I) → (∀ k, DimensionAtMost (𝓕 k) Z (δ₀ * (k + C₀) ^ e)) →
@@ -60,7 +60,7 @@ def OrbitInterpolationBound : Prop := ForAllDataOf fun {_ κ} X θ 𝓕 k₀ => 
   AlgebraicIndependent K (fun i : Fin e => eval (θ ξ) (s i.succ) / eval (θ ξ) (s 0)) → (∀ i, p i ∈ compare_of_coordinate_dependence X θ K ξ ∧
     ∃ t : ℂ, t ≠ 0 ∧ ∀ j, eval (θ (p i)) (s j) = t * eval (θ ξ) (s j)) → (∀ i j, Siegel2.Orthogonal2 (θ (p i)) (θ (p j)) → i = j) →
   ∃ C, ∀ k, hControl4 (𝓕 (k₀ * (d * k + C))) (compare_of_coordinate_dependence X θ K ξ) (N * (k + e).choose e)
-def HomogeneousEliminationBound : Prop := ∀ e, ∃ c : ℕ, ∀ (A : Type) (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (π : A → Fin (e + 1) → ℂ) f (w κ δ : ℕ), GroundRelation 𝓕 →
+def HomogeneousEliminationBound : Prop := ∀ e, ∃ c : ℕ, ∀ (A : Type) (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (π : A → Fin (e + 1) → ℂ) f (w κ δ : ℕ), IsGradedFunctionAlgebra 𝓕 →
   IsIntegralZeroSet 𝓕 Z → extendedDegree 𝓕 Z e δ → 0 < w → (∀ i, (π · i) ∈ 𝓕 w) → IsHomogeneouslyDense Z π → f ∈ 𝓕 κ → (∃ y ∈ Z, f y ≠ 0) →
   ∃ (j : ℕ) (Φ : MvPolynomial (Fin (e + 1)) ℂ), j ≤ (w + κ + δ + 2) ^ c ∧ Φ ≠ 0 ∧ Φ.IsHomogeneous j ∧
     ∀ y ∈ Z, f y = 0 → eval (π y) Φ = 0

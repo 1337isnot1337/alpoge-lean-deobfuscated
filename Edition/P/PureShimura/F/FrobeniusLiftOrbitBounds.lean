@@ -156,7 +156,7 @@ theorem frobenius_orbit_lift_of_inputs (inducedMap : GoodReductionBound2) (ge : 
     linear_combination u * τ' (Φ' (m.z l)) * n - u * (τ' (Φ (m.z i)))⁻¹ * this⟩
   have h1 : ∀ l, rescaleRange V (u * τ' (Φ (m.z l))) := fun l => sub_add_cancel (u * _) _ ▸ fun a => add_mem (integral_of_small (h l) a) (zp l a)
   have h0 : ∀ l, V.valuation (constantCoeff u * T.ev y (Φ (m.z l)) - T.ev y (m.z l) ^ p) < 1 := fun l => by simpa [t] using h l 0
-  have h2 : V.valuation (constantCoeff u * T.ev y (Φ (m.z i))) = 1 := controlled_approx_of_same_point (by simp [z]) (h0 i)
+  have h2 : V.valuation (constantCoeff u * T.ev y (Φ (m.z i))) = 1 := valuation_eq_one_of_sub_lt_one (by simp [z]) (h0 i)
   have i0 : T.ι (Φ (m.z i)) ≠ 0 := fun e => by simp [show Φ (m.z i) = 0 from iota_injective (e.trans (map_zero _).symm)] at h2
   obtain ⟨s₁, Φ₁, b₁, o, v⟩ := norm2 inducedMap G W'.1 δ
   have F₁ : IsFrobeniusLiftAt m V p Φ₁ w' := ⟨W'.1, o, v, fun l n => by
@@ -178,7 +178,7 @@ theorem frobenius_orbit_lift_of_inputs (inducedMap : GoodReductionBound2) (ge : 
     rw [termModel.ev_smul_z, ← b, ev_smul_of_mem_invariants (map_mem_invariants_inf_conj b (m.z_mem_invariants l)) g1]; rfl
   have pt : ∀ y', (∀ l, V.valuation (T.ev y' (m.z l) - T.ev y (m.z l) ^ p) < 1) → m.CoordinateFamily V y' := fun y' q => termModel.membership_iff.2
     ⟨fun l => sub_add_cancel (T.ev y' _) _ ▸ add_mem (mem_of_valuation_lt_one (q l)) (pow_mem (c.1.1 l) p),
-      (termModel.membership_iff.1 c.1).2.imp fun _ d => ⟨d.1, fun l v => controlled_approx_of_same_point (by simp [d.2 l v]) (q l)⟩⟩
+      (termModel.membership_iff.1 c.1).2.imp fun _ d => ⟨d.1, fun l v => valuation_eq_one_of_sub_lt_one (by simp [d.2 l v]) (q l)⟩⟩
   have o := pt _ fun l => (e l).symm ▸ h0 l
   obtain ⟨I₂, τ₂, c₂⟩ := (hInjective28 T m V p G _).1 o
   refine ⟨γ, g1, fun y' mv q => ⟨r * s, ?_⟩⟩

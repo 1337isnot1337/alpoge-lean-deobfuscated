@@ -17,7 +17,7 @@ open MvPolynomial Height PureShimura2 PureShimura2.Z.logT PureShimura2.Z.SizeAtM
 open Siegel2.F (embed2)
 open MixedShimura2.Special2 (ComplexSubfield mem_roots_map_of_eval_eq_zero ht isInertConjugate GlobalSections2 ht_nonneg)
 open MixedShimura2.Special2.ResidueBox (boundedNormalizedHeight normHeight_nonneg normHeight_eq_of_cast_eq normHeight_le_tupleHeight)
-open PureShimuraBounds2 (A flagWeightsSatisfy productCoeff firstRadius FiniteCoords ContainsSpecialLinear2 GroundRelation hxPolar isBoundedDatum logT)
+open PureShimuraBounds2 (A flagWeightsSatisfy productCoeff firstRadius FiniteCoords ContainsSpecialLinear2 MonotoneWithAckermannLowerBound hxPolar isBoundedDatum logT)
 open PureShimuraBounds2.Setup6 (standardProductBasis constantLift ad segmentProfile scale2)
 section
 variable {k : ComplexSubfield} [NumberField k] {ι : Type} {s : Finset ι} {H : ℝ} {b : ℕ} {x : k}
@@ -111,7 +111,7 @@ theorem val_one2 {O : ValuationSubring ℂ} (h : ¬ ∃ p : ℕ, p.Prime ∧ O.v
       ((O.valuation_le_one_iff _).2 (natCast_mem O p)).eq_of_not_lt fun u => h ⟨p, q, u⟩]
 attribute [local irreducible] A
 open PureShimuraBounds2.Z PureShimuraBounds2.Z.ThetaGraphInputTransfer in
-theorem constant_one_bound_of_reduction {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) {D : Datum2} {M R : ℕ} (sd : isBoundedDatum D R) (l : logT M R) :
+theorem constant_one_bound_of_reduction {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) {D : Datum2} {M R : ℕ} (sd : isBoundedDatum D R) (l : logT M R) :
     AdmissibleLevelData (S.C D) (F (F R)) M fun _ : Fin (0 + 1) => 1 := by
   have le : ∀ R, R ≤ F R := fun R => (standardProductBasis le_rfl).trans (g.le R)
   have s2 := is_bounded_datum_mono2 sd (le R)
@@ -136,7 +136,7 @@ theorem constant_one_bound_of_reduction {F : ℕ → ℕ} {S : Scheme2} (g : Gro
       ⟨fun p => by simpa using shift2 hKPrime (inv_mem hδ) p, fun p => by simpa using shift2 hKPrime hδ p⟩
     rw [e, theta_relation_eq_projective_graph]
     exact nm.inducedMap D D _ 0 M M _ s2 s2 l' l' (fun i j => PureShimuraBounds2.AlgebraicHeight.of_int_cast_abs_le (st i j).1 (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero s2.1)) (z0 s2) (squareZeroMap (basisChange_of_mem_congruence t1))
-theorem assemble_secondary_height_bound (a : OptimalSubvarietyInputs) (theta_congruence_up_to_sign : Z.thetaRigidity) (r2 : Z.InertiaImpliesRamifiedDiscriminant) (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (normalized_theta_chart_bounds : PureShimuraBounds2.Z.BoundedPointsAndRepresentations) (theta_ratio_bound_of_congruence : PureShimuraBounds2.Z.ValuativeCongruenceLevel) {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F)
+theorem assemble_secondary_height_bound (a : OptimalSubvarietyInputs) (theta_congruence_up_to_sign : Z.thetaRigidity) (r2 : Z.InertiaImpliesRamifiedDiscriminant) (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (normalized_theta_chart_bounds : PureShimuraBounds2.Z.BoundedPointsAndRepresentations) (theta_ratio_bound_of_congruence : PureShimuraBounds2.Z.ValuativeCongruenceLevel) {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F)
     (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (red : PureShimuraBounds2.AdaptedPolynomialBasis F) : ShimuraComponentBounds.LevelChangeComparison (hxPolar F) S := fun D M R sd l y m k _ η hEta hEtaAux hη => by
   have hBase := constant_one_bound_of_reduction g nm red sd l
   obtain ⟨M0, hMZero, -⟩ := l

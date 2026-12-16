@@ -1,6 +1,6 @@
 /- Reading edition
-Associates rational finite places with primes, proves primitive integer tuples have finite
-norm one, and controls the places supporting their nonzero entries.
+For a primitive integer tuple with no zero entry, the logarithmic projective height is the
+log of its sup norm. Primes dividing the product of its entries bound the log radical.
 -/
 
 module
@@ -72,7 +72,7 @@ private lemma log_abs_norm_nonneg (v : FinitePlace ℚ) :
     0 ≤ Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) :=
   Real.log_nonneg (by exact_mod_cast (HeightOneSpectrum.one_lt_absNorm v.maximalIdeal).le)
 
-theorem dependent_int_input : PrimitiveIntegerHeightRadicalBounds := by
+theorem primitive_integer_height_radical_bounds : PrimitiveIntegerHeightRadicalBounds := by
   intro n a hg ha0
   have hm0 : (∏ j, (a j).natAbs) ≠ 0 :=
     Finset.prod_ne_zero_iff.2 fun j _ => Int.natAbs_ne_zero.2 (ha0 j)

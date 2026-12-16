@@ -15,7 +15,7 @@ namespace PureShimuraBounds2.Z
 open PureShimura2 PureShimura2.Z MvPolynomial
 open Siegel2.F (AlgNumbers definingIdealOver)
 variable {j t R s : ℕ} {F : ℕ → ℕ} {κ ι : Type} {η y : κ → ℂ} {I : Fin s → κ}
-theorem ack_iterate_le_growth_iterate (g : GroundRelation F) (t : ℕ) {k : ℕ} (j R : ℕ) (h : k ≤ 9 * t := by omega) : A k (F^[j] R) ≤ F^[t + j] R :=
+theorem ack_iterate_le_growth_iterate (g : MonotoneWithAckermannLowerBound F) (t : ℕ) {k : ℕ} (j R : ℕ) (h : k ≤ 9 * t := by omega) : A k (F^[j] R) ≤ F^[t + j] R :=
   (K.aLeM g h _).trans_eq (Function.iterate_add_apply F t j R).symm
 theorem aeval_int_eq_zero_of_specialization (h : y ∈ combinedVector η) (Q : MvPolynomial κ ℤ) (e : aeval η Q = 0) : aeval y Q = 0 := by
   rw [← aeval_map_algebraMap ℚ] at e ⊢; exact aeval_rat_eq_zero_of_mem h _ e

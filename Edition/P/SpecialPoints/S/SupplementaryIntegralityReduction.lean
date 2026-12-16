@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimuraBounds2.M.IntegralityBoundReduction
 open PureShimura2 Matrix
 open normProduct (queryKey criterion_of_coordinate_denominators)
-theorem algebraicIdempotentExists_of_groundRelation {F : ℕ → ℕ} (e2 : scaleFactor5.CompactProjectionLaws) (g : GroundRelation F) (lin : LatticeExpressionJoinBound.GaloisAnnihilatorHeightBound F) : AlgebraicIdempotentExists (hxPolar F) := fun D R e s hHyp => by
+theorem algebraicIdempotentExists_of_groundRelation {F : ℕ → ℕ} (e2 : scaleFactor5.CompactProjectionLaws) (g : MonotoneWithAckermannLowerBound F) (lin : LatticeExpressionJoinBound.GaloisAnnihilatorHeightBound F) : AlgebraicIdempotentExists (hxPolar F) := fun D R e s hHyp => by
   classical
   have := g.selectCoordinateBlock s.1
   have n := s.2.1.1

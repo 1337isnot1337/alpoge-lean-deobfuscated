@@ -1,7 +1,7 @@
 /- Reading edition
-Evaluates Witt-vector polynomial families and localizes the universal coordinate ring away
-from the zeroth coefficient of a denominator. It shows any family with invertible
-denominator factors through this localization, giving filtration bounds.
+Evaluation factors through the localized coordinate ring for quotient
+families that satisfy the denominator equations and have invertible zeroth
+denominator coefficient. The proof then bounds the induced filtration.
 -/
 
 import P.Arithmetic.W.WittChainTransferStatements

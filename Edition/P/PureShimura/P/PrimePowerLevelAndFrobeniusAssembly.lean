@@ -46,8 +46,8 @@ def LatticeExpression (I : LayeredIndex m) (U : ShiftedBaseIndex D.n) : Set (Fin
   {ξ | ∃ w, D.LocalModelGrowth w ∧ w 0 = c ∧ (∀ t ∈ Metric.ball (0 : ℂ) 1, w t ∈ D.scheme_bound_of_auxiliary_inputs U c) ∧ ξ = fun b => deriv (fun t => T.ev (o.sec (w t)) (m.z (I b))) 0}
 def ForAllEmbeddedDomainCoordinates (P : ∀ (D : Datum2) (_ : D.ThetaFamilyData) (_ : ℕ) (T : AuxiliaryBounds), TorsionExponents T D → T.termModel → Prop) : Prop :=
   ∀ D C M T o m, 0 < M → 3 ∣ M → Is o 1 C M m → P D C M T o m
-def GroundRelation (P : SquareMatrix D.n ℚ → Prop) (Δ : Subgroup T.G) : Prop := ∀ g, g ∈ Δ ↔ P (o.mat g)
-def PrimePowerOrbitLocalSpec (M r : ℕ) : Prop := FunctionalTranscendence fun _ v => ∀ Δ x, GroundRelation o (PrimePowerDegreeLevelOne D r M) Δ → o.pr x = c → m.CoordinateFamily v.V x → Lower2 m v.V Δ x
+def IsMatrixPreimageSubgroup (P : SquareMatrix D.n ℚ → Prop) (Δ : Subgroup T.G) : Prop := ∀ g, g ∈ Δ ↔ P (o.mat g)
+def PrimePowerOrbitLocalSpec (M r : ℕ) : Prop := FunctionalTranscendence fun _ v => ∀ Δ x, IsMatrixPreimageSubgroup o (PrimePowerDegreeLevelOne D r M) Δ → o.pr x = c → m.CoordinateFamily v.V x → Lower2 m v.V Δ x
 def LocalFrobLiftChartSpec : Prop := FunctionalTranscendence fun p v => ∀ δ x I τ, IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) → o.pr x = c → m.CoordinatesIn AlgNumbers x → IsGoodPoint4 m v.V x I τ → ∃ s Φ,
   hBound6 m v.V p s δ Φ x I τ ∧ ∀ w, LaurentPoly m v.V τ w → ∃ j, ∃ h ∈ m.A v.V ⊤, T.extendedDegree j h ∧ v.V.valuation (T.ev x h) = 1 ∧ ∀ y,
     v.V.valuation (T.ev y h) = 1 → On2 m v.V w (m.Γ ⊓ powAct δ m.Γ) y → m.CoordinateFamily v.V (s • δ • y) ∧ EtaleCoordinates3 m v.V Φ (m.Γ ⊓ powAct δ m.Γ) y
@@ -77,7 +77,7 @@ def DiagonalTorsionMultiplicative : Prop := ∀ D c 𝔱, ContainsSpecialLinear2
   DiagonalTorsion v 𝔱 m h δ → DiagonalTorsion v 𝔱 m h' δ' → DiagonalTorsion v 𝔱 m (h + h') (δ * δ') ∧ (3 ∣ m → h = h' → δ = δ')
 def BaseCaseAndSquaring : Prop := ∀ (D : Datum2) d α (Λ : Set (IntGL D.n)), IsBoundedIsogeny D D d α → Λ ⊆ D.level2 3 → (∀ a, (∀ y ∈ D.X, LinearGroup.IsKilledByAd D y a) → α *ᵥ a = a) →
   (∀ y ∈ D.X, ∃ γ ∈ Λ, translateWitt α y = act2 γ y) → ∃ γ ∈ Λ, α = queryKey γ.1
-def CongruenceSubgroupLevelData : Prop := ForAllEmbeddedDomainCoordinates fun D _ M T o m => (∀ r N U, ∃ Δ Δ', GroundRelation o (PrimePowerDegreeLevelOne D r N) Δ ∧ GroundRelation o (PreservesSubspaceFixingCenter r N U) Δ') ∧ (HasBoundedProjectiveCoords fun p v => ∀ N j : ℕ,
+def CongruenceSubgroupLevelData : Prop := ForAllEmbeddedDomainCoordinates fun D _ M T o m => (∀ r N U, ∃ Δ Δ', IsMatrixPreimageSubgroup o (PrimePowerDegreeLevelOne D r N) Δ ∧ IsMatrixPreimageSubgroup o (PreservesSubspaceFixingCenter r N U) Δ') ∧ (HasBoundedProjectiveCoords fun p v => ∀ N j : ℕ,
     N.Coprime p → ∃ A, Enumerates2 v o (M * N) j A ∧ logT m A ∧ (j = 0 → N ∈ coprimeLevelSet D.n p → ¬ p ∣ A.relIndex m.Γ) ∧
       ∀ (d : ℕ) η A', d.Coprime p → IsBoundedIsogeny D D d (o.mat η) → Enumerates2 v o (M * N * d ^ 2) j A' → A' ≤ powAct η A) ∧
   ∀ c 𝔱, ContainsSpecialLinear2 D c 𝔱 → HasBoundedProjectiveCoords fun p v => ∀ (N : ℕ) j A δ, N.Coprime p → Enumerates2 v o (M * N) j A → IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) →
@@ -123,7 +123,7 @@ def CoprimeSimilitudeZpowersSpec : Prop := ForAllEmbeddedDomainCoordinates fun D
   (d ∈ coprimeLevelSet D.n p ∨ ∀ (N : ℕ) A, N.Coprime p → Enumerates2 v o (M * N) 0 A → m.EtaleIdentityChart v.V A) → ∀ η, IsBoundedIsogeny D D d (o.mat η) → PrimeFieldClosure2 m v.V (.zpowers η)
 def SubspaceVanishingFactorSpec (M r : ℕ) (U : ShiftedBaseIndex D.n) : Prop := ∀ x, o.pr x = c → m.CoordinatesIn AlgNumbers x → ∀ I, ∃ W : Set (Fin (T.n + 1) → ℂ), W.Finite ∧
   (∀ ξ ∈ W, ∀ b, ξ b ∈ AlgNumbers) ∧ LatticeExpression c o m I U ⊆ Submodule.span ℂ W ∧ FunctionalTranscendence fun _ v => (∀ y ∈ D.scheme_bound_of_auxiliary_inputs U c, inSomeLocalChart v C y) ∧
-    ∀ Δ j j', GroundRelation o (PreservesSubspaceFixingCenter r M U) Δ → ∀ f ∈ m.B v.V ⊥, ∀ f' ∈ m.B v.V ⊥, T.extendedDegree j f → T.extendedDegree j' f' →
+    ∀ Δ j j', IsMatrixPreimageSubgroup o (PreservesSubspaceFixingCenter r M U) Δ → ∀ f ∈ m.B v.V ⊥, ∀ f' ∈ m.B v.V ⊥, T.extendedDegree j f → T.extendedDegree j' f' →
       (∀ y I τ, IsGoodPoint4 m v.V y I τ → rescaleRange v.V (τ f) ∧ rescaleRange v.V (τ f')) → VanishesAtPoint v.V Δ x (f * f') → ∃ g ∈ ({f, f'} : Set T.R),
         (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.scheme_bound_of_auxiliary_inputs U c → v.V.valuation (T.ev y g) < 1) ∧
           ∀ τ, IsGoodPoint4 m v.V x I τ → ∀ ξ ∈ W, v.V.valuation (∑ b, coeff (.single b 1) (τ g) * ξ b) < 1

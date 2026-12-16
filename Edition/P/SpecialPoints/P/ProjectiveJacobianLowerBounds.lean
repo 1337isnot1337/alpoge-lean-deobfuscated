@@ -275,7 +275,7 @@ theorem discriminant_estimates_le_bound {m b N : ℕ} {e d s : ℝ} (e0 : 0 < e)
   gcongr
 theorem A_succ_eq (j R : ℕ) : A (j + 1) R = A 1 (A j R) := Function.iterate_succ_apply' _ _ _
 
-theorem base_scale_input (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (exists_int_lift_of_reduction : BoundedResidueBasisDegree) {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (chartBound_scale : PeriodCoordinateTopology F) : existsUnitJacobianMinor (hxPolar F) S := by
+theorem base_scale_input (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (exists_int_lift_of_reduction : BoundedResidueBasisDegree) {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (chartBound_scale : PeriodCoordinateTopology F) : existsUnitJacobianMinor (hxPolar F) S := by
   intro D R b sd l c hc x hx t i₀ hZero5 u1 n
   have B := sd.1
   have r1 : 3 ≤ R := le_trans (by norm_num) B

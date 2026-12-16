@@ -262,7 +262,7 @@ theorem exists_alternative_exponent (wt : WeightedTensor) (h0 : GlobalSections2)
 
 open PureShimuraBounds2 ShimuraComponentBounds in
 theorem main_of_level_alternative (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (t2 : hMulLe17) (zilber_pink_of_orthogonal_to_both : LinearGroup.ValuationMatrixBounds) (pt : Ackermann2.valuationToIntegralVectorBounds) : FieldHeightFromDiscriminant := fun hSecondary3 F S p logDetDefect radius2 sz D R sd => by
-  have g := p.inducedMap.toGroundRelation
+  have g := p.inducedMap.toMonotoneWithAckermannLowerBound
   have l : F R ≤ hxPolar F R := iterate_mono_count (m := 1) (n := 99) g (by norm_num) R
   have hBoundLe := (lt_growth_self g R).le.trans l
   have n := p.nm.nm D 3 R sd ⟨three_pos, dvd_rfl, le_trans (by norm_num) sd.1⟩

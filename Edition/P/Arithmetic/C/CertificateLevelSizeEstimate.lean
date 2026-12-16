@@ -16,17 +16,17 @@ theorem one_le_certificateBound (M g : ℕ) : 1 ≤ HeightGrowth.certificateBoun
   unfold HeightGrowth.certificateBound
   exact Nat.one_le_pow _ _ (by omega)
 
-theorem scaled_product_bounds (P E GroundRelation H e₀ S : ℝ) (hP : 1 ≤ P) (hE : 1 ≤ E) (hH : 1 ≤ H) (he₀ : 0 ≤ e₀)
-    (hS : 0 ≤ S) (hSLe14 : S ≤ GroundRelation * (GroundRelation * H)) :
-    0 ≤ P * (E * (1 + S) + e₀) ∧ P * (E * (1 + S) + e₀) ≤ P * E * (1 + GroundRelation ^ 2) * (H + e₀) := by
+theorem scaled_product_bounds (P E scaleFactor H e₀ S : ℝ) (hP : 1 ≤ P) (hE : 1 ≤ E) (hH : 1 ≤ H) (he₀ : 0 ≤ e₀)
+    (hS : 0 ≤ S) (hSLe14 : S ≤ scaleFactor * (scaleFactor * H)) :
+    0 ≤ P * (E * (1 + S) + e₀) ∧ P * (E * (1 + S) + e₀) ≤ P * E * (1 + scaleFactor ^ 2) * (H + e₀) := by
   have hOneLePE : 1 ≤ P * E := one_le_mul_of_one_le_of_one_le hP hE
-  have hS' : 1 + S ≤ (1 + GroundRelation ^ 2) * H := by nlinarith
-  have hOneLeSq : 1 ≤ 1 + GroundRelation ^ 2 := by nlinarith
+  have hS' : 1 + S ≤ (1 + scaleFactor ^ 2) * H := by nlinarith
+  have hOneLeSq : 1 ≤ 1 + scaleFactor ^ 2 := by nlinarith
   refine ⟨by positivity, ?_⟩
-  have h1 : P * E * (1 + S) ≤ P * E * ((1 + GroundRelation ^ 2) * H) :=
+  have h1 : P * E * (1 + S) ≤ P * E * ((1 + scaleFactor ^ 2) * H) :=
     mul_le_mul_of_nonneg_left hS' (by linarith)
-  have h2 : P * e₀ ≤ P * E * (1 + GroundRelation ^ 2) * e₀ := by
-    have : P ≤ P * E * (1 + GroundRelation ^ 2) := by nlinarith
+  have h2 : P * e₀ ≤ P * E * (1 + scaleFactor ^ 2) * e₀ := by
+    have : P ≤ P * E * (1 + scaleFactor ^ 2) := by nlinarith
     exact mul_le_mul_of_nonneg_right this he₀
   nlinarith
 

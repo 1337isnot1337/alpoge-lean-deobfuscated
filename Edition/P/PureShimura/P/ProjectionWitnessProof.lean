@@ -81,10 +81,10 @@ section AlgebraicEstimates
 open PureShimura2 Polynomial
 variable {n : ℕ} {δ : SquareMatrix n ℚ} {N : ℕ} {A : SquareMatrix n ℤ}
 end AlgebraicEstimates
-section GroundRelation
+section LieLatticeRootSpaces
 open PureShimura2
 variable {n : ℕ} {L : LieLattice2 n} {𝔱 : Submodule ℚ (Fin n → ℚ)}
-end GroundRelation
+end LieLatticeRootSpaces
 section IsSpecialPoint
 open PureShimura2 Polynomial
 variable {n : ℕ} {L : LieLattice2 n} {δ : SquareMatrix n ℚ} {𝔱 : Submodule ℚ (Fin n → ℚ)}

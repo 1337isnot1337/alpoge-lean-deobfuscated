@@ -179,7 +179,7 @@ theorem intervalProjection2 {ν : Type} [Fintype ν] {g : ν → MvPolynomial m.
   rw [hFactor7 cl l (constantLiftEquiv T V K).toRingHom algebra_map_constant_equiv, ← RingHom.comp_assoc]
   exact RingHom.Etale.stableUnderComposition _ _ (.of_bijective (mapEquiv _ (constantLiftEquiv T V K)).bijective) (etaOfScale o n r2 hIterLe18 rb' p e c cl top i h rfl u
     (fun q => ⟨_, DFunLike.congr_fun (hFactor7 top l₀ ((coefficientRing2 ⊤ ⊤).subtype.comp (constantLiftEquiv T ⊤ ⊤).toRingHom) algebra_map_constant_equiv _) q⟩) L)
-theorem curve_point_gives_solution (G : GroundRelation F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (flt : IntegralLinearSolvability F) (h : HasBoundedModelData m R) : Ab (F^[3] R) fun _ V => ∀ K, boundedAlgField (F^[2] R) ≤ K →
+theorem curve_point_gives_solution (G : MonotoneWithAckermannLowerBound F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (flt : IntegralLinearSolvability F) (h : HasBoundedModelData m R) : Ab (F^[3] R) fun _ V => ∀ K, boundedAlgField (F^[2] R) ≤ K →
     (∀ K', K ≤ K' → ∀ c ∈ m.χ, ∀ (a : m.A V K') (l : T.constantLift V K' ≤ m.A V K'), a.1 = m.degree_le_of_bounded_shear c →
       ((algebraMap (m.A V K') (Localization.Away a)).comp (Subring.inclusion l)).Smooth) ∧
     ((∀ I, m.J I ∈ m.A V K) ∧ ∀ c ∈ m.χ, ∃ (N : ℕ) (a : (Fin (T.n + 1) → m.κ) → m.A V K),

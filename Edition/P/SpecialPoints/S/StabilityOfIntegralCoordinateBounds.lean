@@ -34,7 +34,7 @@ theorem eventually_integral_basis_change (h : D.IntegralChangeOfBasis P c y) (c0
   have t : Continuous fun y => (hgZero2 ℝ P)ᵀ * D.twistedKillingForm y * hgZero2 ℝ P := (continuous_const.matrix_mul (continuous_const.matrix_mul
     (continuous_const.add ((hAdContinuous.pow 2).const_smul (2 : ℝ)))).neg).matrix_mul continuous_const
   filter_upwards [self_mem_nhdsWithin,
-    controlled_approx_of_same_point (fun i j => ((t.matrix_elem i j).tendsto y).mono_left nhdsWithin_le_nhds) c0 l p a b] with x m u
+    eventually_entry_and_quadratic_bounds_of_tendsto (fun i j => ((t.matrix_elem i j).tendsto y).mono_left nhdsWithin_le_nhds) c0 l p a b] with x m u
   have s : (D.twistedKillingForm x).IsSymm := (PrimeFiltrationFamily.twisted_killing_posDef m).1
   exact ⟨m, χ, by rw [Matrix.IsSymm, transpose_mul, transpose_mul, transpose_transpose, s.eq, Matrix.mul_assoc], p, u⟩
 theorem matrix_pair_bound_inv {P : IntGL n} (h : CellAssignment a P) : CellAssignment a P⁻¹ := fun i j => (h i j).symm
@@ -45,7 +45,7 @@ theorem one_of_one_le2 (h : 1 ≤ a) : CellAssignment a (1 : IntGL n) := fun i j
   rw [inv_one, and_self, Units.val_one, one_apply]
   split_ifs <;> simp [h]
 
-theorem reduce2 (g : GroundRelation F) (hClosedCriterion : ArithmeticActionClosedSetCriterion F) (hShiftLemma : boundedSublattice F) : AdaptedPolynomialBasis (hxPolar F) := fun D R s => by
+theorem reduce2 (g : MonotoneWithAckermannLowerBound F) (hClosedCriterion : ArithmeticActionClosedSetCriterion F) (hShiftLemma : boundedSublattice F) : AdaptedPolynomialBasis (hxPolar F) := fun D R s => by
   obtain ⟨e1, e2, -⟩ := forAllPeriodPoints.at hClosedCriterion g s 0 1
   obtain ⟨-, -, hPeriodBound, hPeriodSpec⟩ := forAllPeriodPoints.at hClosedCriterion g s 2 3
   have hBase := (bounded_datum_iterate g s 1).1

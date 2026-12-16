@@ -68,21 +68,21 @@ theorem theta_power_graph_bound (adjugateTracePairing : complexEquivalenceExtens
     mul_ne_zero (t' i) (a0 i)), Prod.ext (congrArg Prod.fst (q ⟨0, hJCastNonneg⟩) :) (funext fun c => (o c).trans ?_)⟩
   simp only [show ∀ i, u i = _ from fun i => (congrArg Prod.snd (q i) :), r, signMatrix, Pi.smul_apply, smul_eq_mul,
     Finset.prod_mul_distrib, mul_assoc]
-theorem ack_iterate_le {F : ℕ → ℕ} (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (i n : ℕ) {k x : ℕ} (h : x ≤ (scaleOfGrowthBound g b).affineLineGrading i) (l : k ≤ 9 * n := by omega) :
+theorem ack_iterate_le {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (i n : ℕ) {k x : ℕ} (h : x ≤ (scaleOfGrowthBound g b).affineLineGrading i) (l : k ≤ 9 * n := by omega) :
     A k x ≤ (scaleOfGrowthBound g b).affineLineGrading (n + i) :=
   (aLeM g l x).trans ((g.mono.iterate n h).trans_eq (Function.iterate_add_apply F n i R).symm)
 
-theorem tower_scale_bound {F : ℕ → ℕ} (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (k x i j : ℕ) [levelPowerOperator (scaleOfGrowthBound g b) k i] [levelPowerOperator (scaleOfGrowthBound g b) x j] :
+theorem tower_scale_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (k x i j : ℕ) [levelPowerOperator (scaleOfGrowthBound g b) k i] [levelPowerOperator (scaleOfGrowthBound g b) x j] :
     levelPowerOperator (scaleOfGrowthBound g b) (slotDegree k x) (1 + (max j i + 1)) :=
   ⟨(slot_degree_mono k x).trans ((ack_le_ack (by omega) le_rfl).trans (ack_iterate_le g b _ 1 (k := 1) (le_affineLineGrading_of_le _ _ _ le_rfl)))⟩
-theorem iterate_growth_scale_bound {F : ℕ → ℕ} (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (n x i : ℕ) [levelPowerOperator (scaleOfGrowthBound g b) x i] : levelPowerOperator (scaleOfGrowthBound g b) (F^[n] x) (n + i) :=
+theorem iterate_growth_scale_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (n x i : ℕ) [levelPowerOperator (scaleOfGrowthBound g b) x i] : levelPowerOperator (scaleOfGrowthBound g b) (F^[n] x) (n + i) :=
   ⟨(g.mono.iterate n (le_affineLineGrading_of_le (scaleOfGrowthBound g b) x i le_rfl)).trans_eq (Function.iterate_add_apply F n i R).symm⟩
 def GeneratorBounds (F : ℕ → ℕ) : Prop := forAllGenerators fun D C M R => ∃ c k, PureShimuraBounds2.F.optimalFinitenessBound D M (C.θ M) (C.ζ M) c k ∧ k ≤ F^[9] R ∧
   ∀ δ, c δ 1 ≤ F^[19] (δ + R)
 theorem boxFinset (hFirstInput6 : PureShimuraBounds2.F.SpecialStructureSpec) (left_supplement_of_base : PureShimuraBounds2.F.frameExistence2) {F : ℕ → ℕ} (ok : ReductionInputs F) : GeneratorBounds F := fun D C M R sd hNormHeight2 l => by
   obtain ⟨S, N, rfl, -⟩ := hNormHeight2.rankStructure hNormHeight2
   obtain ⟨B, al⟩ := (S.C D).base M l.1 l.2.1
-  have g := ok.inducedMap.1.toGroundRelation
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
   refine ⟨_, _, left_supplement_of_base D M _ _ _ l.1 l.2.1 B _ _ _ al (hFirstInput6 S D M l.1 l.2.1 _ (IntermediateField.mem_adjoin_simple_self ℚ _))
     (ok.chartData2 D _ M R sd hNormHeight2 l) (ok.hcLe2 D _ M R sd hNormHeight2 l) (le_trans (by decide) ((scaleOfGrowthBound g sd.1).exists_model_with_given_periods 1))
     ((Fintype.card_fin _).trans_le ((N.nm D M R sd l).r.trans (ok.inducedMap.1.hAtZero3 R))), ?_, fun δ => ?_⟩
@@ -104,7 +104,7 @@ theorem level_three_bound_of_box_bound (fx : GrowthBounds.IsTrivialOn) (dq : Sie
   have N := hExists.choose_spec
   have hNormHeight2 : ∀ E, SourceSlot (hExists.choose.C E) := fun E => ⟨hExists, rfl⟩
   generalize hExists.choose = S at *
-  have g := g1.toGroundRelation
+  have g := g1.toMonotoneWithAckermannLowerBound
   have b : ContainsSpecialLinear2 (d + R) := sd.1.trans le_add_self
   have up : ∀ i {x}, x ≤ (scaleOfGrowthBound g b).affineLineGrading i → hFirstFamily x ≤ (scaleOfGrowthBound g b).affineLineGrading (i + 1) := fun i x l =>
     (g1.hAtZero3 x).trans ((g.mono l).trans ((scaleOfGrowthBound g b).succ_of_scale_by_q i).ge)

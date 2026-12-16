@@ -180,7 +180,7 @@ theorem finite_bounded_lie_subalgebras (G X : ℕ) : {𝔨 : Lie G | SpannedByBo
   exact LieSubalgebra.toSubmodule_injective (le_antisymm (le_trans h (Submodule.span_le.2 fun A hA => (e.le hA).1))
     (le_trans h' (Submodule.span_le.2 fun A hA => (e.ge hA).1)))
 
-theorem controlled_approx_of_same_point (routing_lower_bound : GramDeterminantBounds) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (γ : SubFamily g) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
+theorem exists_subfamily_eventually_isReducedMixedPoint (routing_lower_bound : GramDeterminantBounds) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (γ : SubFamily g) {T : CoordinateFamily (g + r)} (hT : T ∈ siegelBlockMatrices g r) :
     ∃ δ : SubFamily (g + r), FixesLowVectors δ ∧ ∀ᶠ T' in 𝓝[siegelBlockMatrices g r] T, ∀ c, IsReduced3 c (act2 γ.1 (tau2 T')) → IsReducedMixedPoint c (act2 δ.1 T') := by
   obtain ⟨a1, a2, -, hAuxSpec, cs, -⟩ := base_ad_cube_mul_vec g r
   obtain ⟨b, hb⟩ : ∃ b : IsPowerProductForm g r ℤ, ∀ i j, |(toR (intToRat γ.1) * lowerUnit T + realMatrix (intMatrixCast2 ℚ b)) i j| ≤ 1 / 2 :=
@@ -234,7 +234,7 @@ theorem estimates_of_tangent_lift (routing_lower_bound : GramDeterminantBounds) 
   obtain ⟨O, K, hOneLeIOne, hThreeLeTwoPowI, hOneLeCo, hKMulCoLe, hCubicLeNo⟩ := (hReduction43 g).2.2.2.2 (tau2 T') hT'.2
   obtain ⟨c, G, c0, hG⟩ := (hReduction43 g).2.2.2.1 K hKMulCoLe hOneLeCo
   obtain ⟨f, -, hf⟩ := exists_small_subalgebra routing_lower_bound m1 rho_inv_mul_rho hPullData hAuxBound24 hAdmissible42 ms g r c0
-  choose δ hδ hEventually35 using fun γ => controlled_approx_of_same_point routing_lower_bound m1 rho_inv_mul_rho base_ad_cube_mul_vec γ hT'
+  choose δ hδ hEventually35 using fun γ => exists_subfamily_eventually_isReducedMixedPoint routing_lower_bound m1 rho_inv_mul_rho base_ad_cube_mul_vec γ hT'
   have tr : ∀ γ : SubFamily (g + r), FixesLowVectors γ → ∀ 𝔩, ∃ 𝔪, HasBoundedDuplicationModel (intToRat γ.1) 𝔩 𝔪 ∧ (SizeAtMost2 𝔩 N → SizeAtMost2 𝔪 N) ∧ ∀ T ∈ siegelBlockMatrices g r,
       (IsAdmissibleExtension 𝔩 T → IsAdmissibleExtension 𝔪 (act2 γ.1 T)) ∧ act2 γ.1 '' scheme_bound_of_auxiliary_inputs 𝔩 T = scheme_bound_of_auxiliary_inputs 𝔪 (act2 γ.1 T) := fun γ h 𝔩 => by
     have hNilpotent := ((rho_inv_mul_rho g r).2.2.1 γ h).1

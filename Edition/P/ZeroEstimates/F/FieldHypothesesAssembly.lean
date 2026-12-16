@@ -1,6 +1,6 @@
 /- Reading edition
-Bundles the degree data, addition law criterion, and integer-statement reduction into the
-main hypotheses and derives the main field statement from them.
+The field criterion gives a nonvanishing continuation of (s − 1)ζ_K(s) to Re s > 1/2. Its
+inputs include an arithmetic cone with field data and base change from degree theory.
 -/
 
 module

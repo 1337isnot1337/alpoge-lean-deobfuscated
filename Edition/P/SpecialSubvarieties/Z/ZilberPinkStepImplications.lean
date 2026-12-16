@@ -11,7 +11,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open PureShimura2 MixedShimura3 MvPolynomial
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation StrongGrowth hxPolar integerLogHeight flagWeightsSatisfy)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound StrongGrowth hxPolar integerLogHeight flagWeightsSatisfy)
 open ZilberPink3 (RelationInput)
 open Siegel2 (Orthogonal2)
 

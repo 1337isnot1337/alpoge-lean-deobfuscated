@@ -14,7 +14,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation StrongGrowth hxPolar integerLogHeight flagWeightsSatisfy hasBoundedCoords coeffBound2 isBoundedDatum ReducedFourVertexData SourceSlot LevelFunction)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound StrongGrowth hxPolar integerLogHeight flagWeightsSatisfy hasBoundedCoords coeffBound2 isBoundedDatum ReducedFourVertexData SourceSlot LevelFunction)
 open ZilberPink3 (RelationInput RankPresentation StepFiber CoordinateRelationDegreeBound PolynomialKernelTestBound OptimalSubvarietyBounds2)
 open GrowthBounds (IsCutOutByHomogeneousEquations CoordDual)
 open Siegel2 (Orthogonal2)
@@ -43,8 +43,8 @@ def descentTreeExists (F : ℕ → ℕ) (R : ℕ) : Prop := ∃ (J : Type) (S' :
     (∀ σ : ℂ ≃+* ℂ, (∀ x, flagWeightsSatisfy (z j) x → σ x = x) → ∀ p p' p₁ p₁', G j p p' → GaloisRelated S.X S.θ σ p p₁ → GaloisRelated (S' j).X (S' j).θ σ p' p₁' → G j p₁ p₁') ∧
     ∀ c ≥ z j, ∀ p p', G j p p' → (S' j).Id c p' → ∃ j' p'', n j < n j' ∧ z j' ≤ F c ∧ G j' p p''
 end
-def MixedArithmeticStatement : Prop := ∀ F S R, GroundRelation F → ContainsSpecialLinear2 R → natSmulCancels S R → descentTreeExists S F R → fiberHeightBound S R (integerLogHeight (hxPolar F) R)
-def FinitenessFromHeightBounds : Prop := ∀ F S R c, GroundRelation F → ContainsSpecialLinear2 R → R ≤ c → natSmulCancels S R → fiberHeightBound S R c → levelFromHeightBound S c → (∀ R' ≥ R, AdaptedValuationEstimates S R' (F R')) →
+def MixedArithmeticStatement : Prop := ∀ F S R, MonotoneWithAckermannLowerBound F → ContainsSpecialLinear2 R → natSmulCancels S R → descentTreeExists S F R → fiberHeightBound S R (integerLogHeight (hxPolar F) R)
+def FinitenessFromHeightBounds : Prop := ∀ F S R c, MonotoneWithAckermannLowerBound F → ContainsSpecialLinear2 R → R ≤ c → natSmulCancels S R → fiberHeightBound S R c → levelFromHeightBound S c → (∀ R' ≥ R, AdaptedValuationEstimates S R' (F R')) →
   PolynomialKernelTestBound S.X S.θ S.sp S.KernelTestBounds R (hxPolar F c)
 
 section
@@ -133,6 +133,6 @@ def PureEmbeddingExists : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ R, Con
     ∃ (g r : ℕ) (B : MixedDatum g) (𝔲 : MixedShimura2.Sub r) (e : CoordinateRankEmbedding D μ₀ r B 𝔲), B.D.n = 0 ∧ separatedImageBound e (F R)
 def PureEmbeddingBounds : Prop := forAllCoordinateEmbeddings fun _ _ _ g _ B _ e => B.D.n = 0 → ∀ R M Γ, separatedImageBound e R → ZilberPink3.logT 9 g M → M ≤ R → e.IsLevelCompatible M Γ →
   CutOutCorrespondence e (fun x => MixedShimura2.co M x.1) M Γ fun δ => F (δ + R)
-def FaithfulActionReduction : Prop := ComponentBoundsDescend → ComponentBoundsTransfer → ∀ F, GroundRelation F → (∀ R, ContainsSpecialLinear2 R → F R ≤ ack 10 R) → PureEmbeddingExists F → CompatibleLevelSubgroup F → PureEmbeddingBounds F → FaithfulActionComponentBoundsForm
+def FaithfulActionReduction : Prop := ComponentBoundsDescend → ComponentBoundsTransfer → ∀ F, MonotoneWithAckermannLowerBound F → (∀ R, ContainsSpecialLinear2 R → F R ≤ ack 10 R) → PureEmbeddingExists F → CompatibleLevelSubgroup F → PureEmbeddingBounds F → FaithfulActionComponentBoundsForm
 def OptimalFinitenessFromBounds : Prop := ComponentBoundsDescend → ComponentBoundsTransfer → ∀ S, EmbeddingQualitativeBounds S → TrivialUnipotentQualitative S → QualitativeComponentBoundsForm
 end ShimuraComponentBounds

@@ -170,7 +170,7 @@ theorem exists_common_fixing_subgroup (R : ℕ) (E : Finset T.R) (h : ∀ f ∈ 
 
 theorem level2 : uniformGeneralTypeBound := fun _ m => exists_common_fixing_subgroup m
 
-theorem integrality_bound_of_normalization {F : ℕ → ℕ} (g : GroundRelation F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (hPrimElem : BoundedPrimitiveElement2 F) (hGrowthInput4 : BoundedIntegralEquation F) (flt : IntegralLinearSolvability F) (hUnramSplit : UnramifiedAndSplitPrimeBound F) : ReductionDenominatorBound (hxPolar F) := by
+theorem integrality_bound_of_normalization {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (hPrimElem : BoundedPrimitiveElement2 F) (hGrowthInput4 : BoundedIntegralEquation F) (flt : IntegralLinearSolvability F) (hUnramSplit : UnramifiedAndSplitPrimeBound F) : ReductionDenominatorBound (hxPolar F) := by
   classical
   intro T m R ms
   obtain ⟨π, x, s, ⟨x0, hx, scaled_C_zero_add_beta_le_C_zero_aux, cubic_constant_bound_le_n⟩, hs⟩ := hPrimElem T m R ms.1

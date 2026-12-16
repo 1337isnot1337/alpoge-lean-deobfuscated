@@ -13,7 +13,7 @@ namespace PureShimura2.GeometricPointStabilizers.HodgeDecomposition
 open MvPolynomial
 open scoped Polynomial
 
-variable {A F : Type} [Field F] [Algebra ℂ F] {𝓕 : ℕ → Set (A → ℂ)} (G : GroundRelation 𝓕) (Γ : (A → ℂ) →ₐ[ℂ] F) (w : ℕ)
+variable {A F : Type} [Field F] [Algebra ℂ F] {𝓕 : ℕ → Set (A → ℂ)} (G : IsGradedFunctionAlgebra 𝓕) (Γ : (A → ℂ) →ₐ[ℂ] F) (w : ℕ)
 def ratioSubfield : Subfield F where
   carrier := {u | ∃ k, ∃ g ∈ 𝓕 (w * k), ∃ h ∈ 𝓕 (w * k), Γ h ≠ 0 ∧ Γ g = u * Γ h}
   mul_mem' := fun ⟨j, g, a, h, b, c, d⟩ ⟨k, g', a', h', b', c', d'⟩ => ⟨j + k, g * g', mul_add w j k ▸ G.mul _ _ _ a _ a',

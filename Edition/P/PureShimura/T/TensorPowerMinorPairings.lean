@@ -16,7 +16,7 @@ open NormedSpace (exp)
 section
 variable {R : Type} [Ring R] [Algebra ℝ R] {G : Submodule ℝ R} (monoElt : ∀ x ∈ G, ∀ y ∈ G, x * y - y * x ∈ G)
 include monoElt
-theorem shiftDerivation {x : R} (h : x ∈ G) (n : ℕ) : ∀ M ∈ G ^ n, x * M - M * x ∈ G ^ n := by
+theorem commutator_mem_pow {x : R} (h : x ∈ G) (n : ℕ) : ∀ M ∈ G ^ n, x * M - M * x ∈ G ^ n := by
   induction n with
   | zero =>
     intro M u
@@ -44,7 +44,7 @@ theorem eq_zero_on_pow_of_decomposition (f : R →+ ℂ) (J : R) (wt : ∀ Q, Co
         rw [add_mul, map_add, p, q, add_zero]
       obtain ⟨x₁, a1, k, a2, x₀, a3, c', d, rfl, e, l, r⟩ := dec x a
       rw [show P * (x₁ + k + x₀) * Q = x₁ * (P * Q) - (x₁ * P - P * x₁) * Q + P * (k * Q) + P * Q * x₀ + P * (x₀ * Q - Q * x₀) by
-        noncomm_ring, map_add, map_add, map_add, map_sub, l, r, z' P p Q q, z' _ (shiftDerivation monoElt a1 i P p) Q q, z' P p _ (shiftDerivation monoElt a3 j Q q),
+        noncomm_ring, map_add, map_add, map_add, map_sub, l, r, z' P p Q q, z' _ (commutator_mem_pow monoElt a1 i P p) Q q, z' P p _ (commutator_mem_pow monoElt a3 j Q q),
         h (j + 1) (fun n w => z n (by omega)) P p _ (pow_succ' G j ▸ Submodule.mul_mem_mul a2 q) (e.mul_left c)]
       simp
   induction n using Nat.strong_induction_on with

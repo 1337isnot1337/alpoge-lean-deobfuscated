@@ -18,7 +18,7 @@ open W (reindexRat IsBoundedAlgebraic HasBoundedRepresentative)
 open scaleFactor5.SpecialPointStructure (basisChange_iff_entrywise)
 theorem exists_vanishing_polynomial {bound24 : ℕ} (hHundredLe11 : PureShimuraBounds2.ContainsSpecialLinear2 bound24) (hz : W.siegelKernelSpanBound) (e r w w' : ℕ) (hTLeL : PureShimuraBounds2.EffectiveStabilizerBounds.factorialStabilizerWitness e (e.factorial + 3 * e + 4)) (_ : r ≤ PureShimuraBounds2.A 1 bound24)
     (_ : w ≤ PureShimuraBounds2.A 1 bound24) (_ : w' ≤ bound24) : ∃ c : ℕ, (e ≤ bound24 → c ≤ PureShimuraBounds2.A 30 bound24) ∧ ∀ (A κ : Type) [Fintype κ] (𝓕 : ℕ → Set (A → ℂ)) (Z Ξ : Set A)
-    (π : A → Fin (e + 1) → ℂ) (s : A → ℂ) (z u : A → κ → ℂ) (q : Fin (e + 1) → MvPolynomial κ ℤ) (T b : ℕ), Fintype.card κ = r → GroundRelation 𝓕 →
+    (π : A → Fin (e + 1) → ℂ) (s : A → ℂ) (z u : A → κ → ℂ) (q : Fin (e + 1) → MvPolynomial κ ℤ) (T b : ℕ), Fintype.card κ = r → IsGradedFunctionAlgebra 𝓕 →
     IsIntegralZeroSet 𝓕 Z → extendedDegree 𝓕 Z e T → 0 < w' → (∀ i, (π · i) ∈ 𝓕 w') → s ∈ 𝓕 w → (∀ i, (z · i) ∈ 𝓕 w) → (∀ y, s y ≠ 0 → ∀ i, z y i = s y * u y i) →
     (∀ i, (q i).totalDegree ≤ T ∧ ∀ m, |(q i).coeff m| ≤ T) → IsHomogeneouslyDense Z π → Ξ ⊆ Z → (∀ j ≤ (T + 2) ^ c, ∀ Φ : MvPolynomial _ ℂ,
       Φ.IsHomogeneous j → (∀ y ∈ Ξ, eval (π y) Φ = 0) → Φ = 0) →

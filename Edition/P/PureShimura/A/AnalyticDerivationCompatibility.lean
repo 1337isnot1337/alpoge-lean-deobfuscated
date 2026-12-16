@@ -36,7 +36,7 @@ def IsAnalyticDerivationGerm : Prop := ∀ᶠ z in 𝓝 p, AnalyticAt ℂ β z �
 
 variable (S : HasLocalProductExpansion δ L₀ w) (hL : BoxOutputIndex δ L₀ (n + 1) ⊆ L)
 include S hL
-lemma HasLocalProductExpansion.shiftDerivation (hAnalytic2 : AnalyticAt ℂ β p) (h : ∀ᶠ z in 𝓝 p, CoordinateFamily (β z) ∧ ∀ a, ev (β z) (w a) = z a) (m : q ∈ BoxOutputIndex δ L₀ n)
+lemma HasLocalProductExpansion.fderiv_ev_single_eq_ev_deriv (hAnalytic2 : AnalyticAt ℂ β p) (h : ∀ᶠ z in 𝓝 p, CoordinateFamily (β z) ∧ ∀ a, ev (β z) (w a) = z a) (m : q ∈ BoxOutputIndex δ L₀ n)
     {Q : MvPolynomial (Option (Fin s)) ℚ} (e : aeval (fun o : Option _ => o.elim q w) Q = 0)
     (ne : ev (β p) (aeval (fun o : Option _ => o.elim q w) (pderiv none Q)) ≠ 0) (a : Fin s) :
     fderiv ℂ (fun z => ev (β z) q) p (Pi.single a 1) = ev (β p) (δ a q) := by

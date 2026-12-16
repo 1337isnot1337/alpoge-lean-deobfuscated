@@ -16,7 +16,7 @@ namespace ShimuraComponentBounds.GraphAvoidanceCharts
 open PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.L MixedShimura3.MixedDatum Matrix
 open PureShimura2.LinearGroup.isChartPlace (hJT concatLinear pair2 action_pair_concat mem_congruence_product_iff exists_concat_eq concat_add cast_append concat_mem_domain_iff)
 open PureShimura2.LinearGroup.HeightBoundedSubspaces (mono indicator2)
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation hxPolar isBoundedDatum)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar isBoundedDatum)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {E IsDirectSumDecomposition E' E₂ : Datum2} {e' : Fin IsDirectSumDecomposition.n ⊕ Fin E.n ≃ Fin E'.n} {e₂ : Fin E.n ⊕ Fin E'.n ≃ Fin E₂.n} {U : ShiftedBaseIndex E.n} {t : Vec2 E.n ℤ}
   {F : ℕ → ℕ} {R : ℕ}
@@ -71,9 +71,9 @@ theorem arithmeticAction_inv_apply2 {n : ℕ} (γ : IntGL n) (y : Vec2 n ℝ) : 
 theorem isBoundedDatum_mono10 (s : isBoundedDatum E R) {R' : ℕ} (l : R ≤ R') : isBoundedDatum E R' :=
   ⟨le_trans s.1 l, ⟨s.2.1.1.trans l, fun i j k => (s.2.1.2 i j k).trans (Int.ofNat_le.2 l)⟩, fun j =>
     let ⟨P, a, b, c, d⟩ := s.2.2 j; ⟨P, a, b.trans l, fun i => (c i).trans (Int.ofNat_le.2 l), d⟩⟩
-theorem intStep (g : GroundRelation F) (_ : ContainsSpecialLinear2 R) {j k y : ℕ} (h : y ≤ A k (F^[j] R)) (l : k ≤ 9 := by decide) : y ≤ F^[j + 1] R :=
+theorem intStep (g : MonotoneWithAckermannLowerBound F) (_ : ContainsSpecialLinear2 R) {j k y : ℕ} (h : y ≤ A k (F^[j] R)) (l : k ≤ 9 := by decide) : y ≤ F^[j + 1] R :=
   ((h.trans (ackIterate_mono l _)).trans (g.le _)).trans (apply_le_iterate_succ5 g le_rfl)
-theorem rowspan_bounds_step (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : GroundRelation F) (s : isBoundedDatum E R) {j : ℕ} (l : 4 ≤ j) {U : ShiftedBaseIndex E.n} (h : LinearGroup.SpannedByBounded U (F^[j] R)) :
+theorem rowspan_bounds_step (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : MonotoneWithAckermannLowerBound F) (s : isBoundedDatum E R) {j : ℕ} (l : 4 ≤ j) {U : ShiftedBaseIndex E.n} (h : LinearGroup.SpannedByBounded U (F^[j] R)) :
     (∀ y, E.TorsionMatrixCompatibility U y → ∃ N ≤ F^[j + 1] R, E.PrimePowerOrbitLocalSpec U N) ∧ ∀ V, LinearGroup.SpannedByBounded V (F^[j] R) → LinearGroup.SpannedByBounded (U ⊓ V) (F^[j + 1] R) ∧ LinearGroup.SpannedByBounded (norm2 E U V) (F^[j + 1] R) := by
   obtain ⟨c, c1, c2⟩ := scaleChain E R s.1 ⟨s.2.1.1, fun i j k => Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (s.2.1.2 i j k))⟩
   have b : ContainsSpecialLinear2 (F^[j] R) := le_trans s.1 (iterate_mono_count g j.zero_le R)
@@ -89,7 +89,7 @@ theorem shift_invariant_of_le.modularAction {γ : IntGL E.n} (g : γ ∈ E.level
 theorem admissible_map_of_mem {γ : IntGL E.n} (g : γ ∈ E.level2 3) {a} (h : E.IsAdmissibleExtension U a) : E.IsAdmissibleExtension (U.map (castMap2 γ).mulVecLin) (act2 γ a) :=
   have n := (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 (((x.lv E 3).1 γ).1 g).1 (compatible_of_admissible h)).1
   ⟨n.1, n.2.1, PrimeFiltrationFamily.arithmetic_action_mem_mapped_span h.2.2⟩
-theorem reduce2 (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : GroundRelation F) (h : LinearGroup.IsProductDatum e') (q : LinearGroup.IsProductDatum e₂) (s : isBoundedDatum E R) (u : E.Sub U) (m : matrixCentralizer t ∈ U) (h1 : LinearGroup.SpannedByBounded U (F^[4] R))
+theorem reduce2 (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : MonotoneWithAckermannLowerBound F) (h : LinearGroup.IsProductDatum e') (q : LinearGroup.IsProductDatum e₂) (s : isBoundedDatum E R) (u : E.Sub U) (m : matrixCentralizer t ∈ U) (h1 : LinearGroup.SpannedByBounded U (F^[4] R))
     (h2 : ∀ i, |t i| ≤ F^[4] R) : ∃ G, LinearGroup.SpannedByBounded G (F^[8] R) ∧ ∀ a c b, E₂.IsAdmissibleExtension G (hJT e₂ a (hJT e' c b)) ↔ c ∈ IsDirectSumDecomposition.X ∧ shift_invariant_of_le U t a b := by
   have hBotLe : ∀ X, LinearGroup.SpannedByBounded (⊥ : ShiftedBaseIndex E.n) X := fun _ => show (⊥ : ShiftedBaseIndex E.n) ≤ _ from bot_le
   have s1 := ((rowspan_bounds_step scaleChain g s le_rfl (U := Submodule.span ℚ {matrixCentralizer t}) (Submodule.span_mono (Set.singleton_subset_iff.2
@@ -112,7 +112,7 @@ theorem reduce2 (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGene
   obtain ⟨r2, hMemImage⟩ := (concat_mem_domain_iff h _ _).1 r2
   obtain ⟨⟨hEvalFour, hRootAux⟩, hGrowth⟩ := this.1 p2
   exact ⟨r2, ((x.energyBounds E U b ⟨hMemImage, u, hEvalFour⟩).1 a ⟨r1, hGrowth⟩).1, ⟨hMemImage, by simpa using neg_mem hGrowth⟩, m, fun a v w => hRootAux a ((hC a).2 ⟨v, w⟩)⟩
-theorem exists_avoidance_extension (t1 : LinearGroup.HeightSizeComparisons) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : GroundRelation F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) (pt : PureShimuraBounds2.EffectiveBounds3.uniformIntegralVectorBound F) (h : LinearGroup.IsProductDatum e') (q : LinearGroup.IsProductDatum e₂) (s : isBoundedDatum E R)
+theorem exists_avoidance_extension (t1 : LinearGroup.HeightSizeComparisons) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (g : MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) (pt : PureShimuraBounds2.EffectiveBounds3.uniformIntegralVectorBound F) (h : LinearGroup.IsProductDatum e') (q : LinearGroup.IsProductDatum e₂) (s : isBoundedDatum E R)
     (s₂ : isBoundedDatum E₂ R) {y c₀} (n : E.TorsionMatrixCompatibility U y) (c0 : c₀ ∈ IsDirectSumDecomposition.X) {N : ℕ} (l : N ≤ R) (d : E.PrimePowerOrbitLocalSpec U N) : ∃ t G, (∀ y, E.TorsionMatrixCompatibility U y → ∃ y', shift_invariant_of_le U t y y') ∧
       (∃ n ≤ F^[9] R, E₂.PrimePowerOrbitLocalSpec G n) ∧ ∀ a c b, E₂.IsAdmissibleExtension G (hJT e₂ a (hJT e' c b)) ↔ c ∈ IsDirectSumDecomposition.X ∧ shift_invariant_of_le U t a b := by
   obtain ⟨γ, hγ, r⟩ := (re E R s).1 y n.1
@@ -150,7 +150,7 @@ theorem exists_avoidance_extension (t1 : LinearGroup.HeightSizeComparisons) (sca
     have := admissible_map_of_mem x (inv_mem p) ((g2 _ _ _).2 ⟨w.1, this⟩)
     rwa [← e1, arithmeticAction_inv_apply2] at this
 
-theorem iterated_bound_holds2 (a : OptimalSubvarietyInputs) (t1 : LinearGroup.HeightSizeComparisons) (sl : ZilberPink3.BoundedLieDecomposition) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (S : Scheme2) (g : GroundRelation F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) (pt : PureShimuraBounds2.EffectiveBounds3.uniformIntegralVectorBound F) :
+theorem iterated_bound_holds2 (a : OptimalSubvarietyInputs) (t1 : LinearGroup.HeightSizeComparisons) (sl : ZilberPink3.BoundedLieDecomposition) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) (S : Scheme2) (g : MonotoneWithAckermannLowerBound F) (re : PureShimuraBounds2.AdaptedPolynomialBasis F) (pt : PureShimuraBounds2.EffectiveBounds3.uniformIntegralVectorBound F) :
     RefinementExists (hxPolar F) S := by
   intro g₀ M lv b _ R hAffineFinite E' E₂ e' h e₂ q _ s₂ l z n u ⟨hTraceBounds, N, topGram, hRatioBound⟩
   obtain ⟨𝔮, 𝔟, ambientLie, uPrime, 𝒟, γ, a1, a2, a3, s, hBoundsPull, hγ, hs⟩ := sl g₀ M lv b.r R hAffineFinite.1.1 b.𝔲 l.1 z.1 n.1 u hTraceBounds

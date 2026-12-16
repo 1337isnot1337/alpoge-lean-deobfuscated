@@ -64,7 +64,7 @@ def IsProductTriple (T : GaloisCorrespondence2 D) (T' : GaloisCorrespondence2 D'
   T.GaloisCompatibleData σ x y u ∧ T'.GaloisCompatibleData σ x' y' u' ∧ z = prob e x x' ∧ z' = prob e y y' ∧ ∀ N, 0 < N → sameValueAt N (w N) (shiftedVertexProduct e (u N) (u' N))
 def stateAt {κ κ' : Type} (θ : Vec2 D.n ℝ → κ → ℂ) (θ' : Vec2 D'.n ℝ → κ' → ℂ) (z : Vec2 E.n ℝ) (p : κ × κ') : ℂ :=
   θ (fun i => z (e (.inl i))) p.1 * θ' (fun i => z (e (.inr i))) p.2
-def GroundRelation (U : ShiftedBaseIndex D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (G : ShiftedBaseIndex E.n) : Prop := ∀ z, z ∈ G ↔ ∃ x ∈ U, z = prob e x (α *ᵥ x)
+def IsMatrixGraph (U : ShiftedBaseIndex D.n) (α : Matrix (Fin D'.n) (Fin D.n) ℚ) (G : ShiftedBaseIndex E.n) : Prop := ∀ z, z ∈ G ↔ ∃ x ∈ U, z = prob e x (α *ᵥ x)
 def Pair (T : GaloisCorrespondence2 D) (T' : GaloisCorrespondence2 D') : Prop :=
   ∃ (E : Datum2) (e : Fin D.n ⊕ Fin D'.n ≃ Fin E.n) (P : GaloisCorrespondence2 E), IsProductDatum e ∧ IsProductTriple e T T' P ∧ LocalPowers P
 end
@@ -124,8 +124,8 @@ def ProductClosedSetsViaThetaProducts : Prop := ForAllThetaCoordinateModels fun 
 def hasSizeBound : Prop := ∀ (D D' : Datum2) (C : D.ThetaFamilyData) (C' : D'.ThetaFamilyData), Pair (correspondenceOfDatum C) (correspondenceOfDatum C')
 def LeafIsExpOrbit : Prop := ∀ (D : Datum2) U y, D.TorsionMatrixCompatibility U y → ∀ x, x ∈ D.scheme_bound_of_auxiliary_inputs U y ↔ ∃ Y ∈ project2 U, x = NormedSpace.exp (ad D.L ℝ Y) *ᵥ y
 def LinearLeafMapIntoTarget : Prop := ∀ (D D' : Datum2) U α y y₁, UniformPowerComparison D D' U α y y₁ → ∀ x ∈ D.scheme_bound_of_auxiliary_inputs U y, y₁ + realMatrix α *ᵥ (x - y) ∈ D'.X
-def ProductCompatibility3 : Prop := ForAllThetaCoordinateModels fun D D' E e => (∀ U α, ∃ G, GroundRelation e U α G) ∧
-  (∀ G : ShiftedBaseIndex E.n, (∀ x', prob e 0 x' ∈ G → x' = 0) → ∃ U α, GroundRelation e U α G) ∧ ∀ U α G, GroundRelation e U α G →
+def ProductCompatibility3 : Prop := ForAllThetaCoordinateModels fun D D' E e => (∀ U α, ∃ G, IsMatrixGraph e U α G) ∧
+  (∀ G : ShiftedBaseIndex E.n, (∀ x', prob e 0 x' ∈ G → x' = 0) → ∃ U α, IsMatrixGraph e U α G) ∧ ∀ U α G, IsMatrixGraph e U α G →
     Module.finrank ℚ G = Module.finrank ℚ U ∧ (∀ x x', prob e x x' ∈ project2 G ↔ x ∈ project2 U ∧ x' = realMatrix α *ᵥ x) ∧
     ∀ y y₁, E.IsMinimalLie G (prob e y y₁) ↔ UniformPowerComparison D D' U α y y₁
 def PairedLeafTransport : Prop := ∀ (D D' : Datum2) (T : GaloisCorrespondence2 D) (T' : GaloisCorrespondence2 D') σ U α y y' u y₁ yFirst v, Pair T T' → UniformPowerComparison D D' U α y y₁ →
@@ -175,7 +175,7 @@ def CorrespondenceCommutesWithCentralizer : Prop := ∀ (D : Datum2) (C : D.Thet
   (∀ x, z * ad D.L ℤ x = ad D.L ℤ x * z) → ∀ N, 0 < N → sameValueAt N (u N * z) (z * u N)
 def SchemeSpecializationReduction : Prop := Siegel2.F.GaloisTransitivity → Siegel2.F.ProductExpansionNormBounds → F.CanonicalHeights2 → F.BlockLieProducts → F.LieDomainTransportByIsomorphism → F.SpecialPointCountabilityAndDensity → F.FiniteCompatibleSubspacesAtLevel → F.LevelThreeSpecialSetDescription → HasLocalProductExpansion.HolomorphicFunctionAxioms → AdaptedPolynomialBasis → ThetaAlgebraicityFromTorsion → GaloisTransportOfLieDomains → LevelThreeSpecialSetSpec
 def positiveRepresentationTraceBounds : Prop := ForAllThetaCoordinateModels fun D D' E e => ∀ (C : D.ThetaFamilyData) (C' : D'.ThetaFamilyData) M U α G y y₁, 0 < M → 3 ∣ M → UniformPowerComparison D D' U α y y₁ →
-  GroundRelation e U α G → Siegel2.F.Subvariety2 E.X (coordForm (stateAt e (C.θ M) (C'.θ M))) (relfinrank_bounds_of_orbit_card (E.level2 M) (E.scheme_bound_of_auxiliary_inputs G (prob e y y₁))) ∧ (D.IsSpecialPoint y → D'.IsSpecialPoint y₁ →
+  IsMatrixGraph e U α G → Siegel2.F.Subvariety2 E.X (coordForm (stateAt e (C.θ M) (C'.θ M))) (relfinrank_bounds_of_orbit_card (E.level2 M) (E.scheme_bound_of_auxiliary_inputs G (prob e y y₁))) ∧ (D.IsSpecialPoint y → D'.IsSpecialPoint y₁ →
     Siegel2.F.idealDefinedOver (stateAt e (C.θ M) (C'.θ M)) Siegel2.F.AlgNumbers (relfinrank_bounds_of_orbit_card (E.level2 M) (E.scheme_bound_of_auxiliary_inputs G (prob e y y₁))))
 
 def SpannedByBounded {n : ℕ} (U : ShiftedBaseIndex n) (X : ℕ) : Prop := U ≤ Submodule.span ℚ {x ∈ U | ∃ a, x = matrixCentralizer a ∧ ∀ i, |a i| ≤ X}

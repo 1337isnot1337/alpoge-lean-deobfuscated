@@ -24,7 +24,7 @@ import P.SpecialPoints.G.GeneralCongruenceLiftAndRigidity
 set_option autoImplicit false
 namespace ShimuraComponentBounds.J
 open PureShimura2 MixedShimura3 MixedShimura3.ZilberPinkAssembly
-open PureShimuraBounds2 (GroundRelation hxPolar)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound hxPolar)
 open PureShimuraBounds2.K.everyAtom ZilberPink3.J
 theorem main_reduction : Frame2 6 1 ExpansionContextExists2 := fun _ g _ => DomainPointBounds.main_reduction g auxiliary_generator_inputs.pd (BundledAxiomProjections.coeff_norm_holds ⟨⟩) (BundledAxiomProjections.local_uniformization2 ⟨⟩) InputAssembly.periodPoints2 InputAssembly.jet_block_map_eq_top
 theorem copyIndex : Frame2 6 2 boundedFactorizationOnMinimalSpaces := intStep (i := 1) (fun _ g (p : _ ∧ _) => E.embedding_bounds_exist geometric_arithmetic_inputs g p.1 p.2) (hAnalytic2 (fun _ g _ => PureShimuraBounds2.ValuationMatrixBounds.DomainPointBounds.hyPos g) main_reduction)

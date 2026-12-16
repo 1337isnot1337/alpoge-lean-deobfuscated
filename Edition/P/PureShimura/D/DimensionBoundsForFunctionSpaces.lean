@@ -66,7 +66,7 @@ theorem sc₂ {R : Type} [CommRing R] [Algebra ℂ R] {P : Polynomial (MvPolynom
   ring
 
 section
-variable (G : GroundRelation 𝓕)
+variable (G : IsGradedFunctionAlgebra 𝓕)
 def sub2 (k : ℕ) : Submodule ℂ (A → ℂ) :=
   ⟨⟨⟨𝓕 k, fun a b => G.add k _ a _ b⟩, G.zero k⟩, fun c _ h => zero_add k ▸ G.mul 0 k _ (G.constantLift c) _ h⟩
 include G

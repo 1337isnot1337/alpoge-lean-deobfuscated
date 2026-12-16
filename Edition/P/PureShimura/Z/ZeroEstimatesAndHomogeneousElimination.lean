@@ -35,7 +35,7 @@ theorem le_of_le2 (h : DimensionAtMost V Z m) (e : m ≤ m') (e' : Z' ⊆ Z) : D
 theorem bounded_zero8 : hControl4 V Z 0 := ⟨Fin.elim0, fun i => i.elim0, fun _ _ => Subsingleton.elim _ _⟩
 def IsNonZeroDivisor (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (f : A → ℂ) : Prop := ∀ k, ∀ g ∈ 𝓕 k, (∀ y ∈ Z, f y * g y = 0) → ∀ y ∈ Z, g y = 0
 section
-variable (G : GroundRelation 𝓕)
+variable (G : IsGradedFunctionAlgebra 𝓕)
 include G
 theorem trivial_of_quartic_vanish [Fintype ι] {g : ι → A → ℂ} (h : ∀ i, g i ∈ 𝓕 k) (c : ι → ℂ) : (fun y => ∑ i, c i * g i y) ∈ 𝓕 k := by
   have := (sub2 G k).sum_mem (t := Finset.univ) fun i _ => (sub2 G k).smul_mem (c i) (h i)

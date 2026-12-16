@@ -95,7 +95,7 @@ theorem ev : logT c υ (ψ a') (j + 1) := by
   refine ⟨le_affineLineGrading_of_le c _ _, bind₁ g f, permutation_expansion_mono (boundedPoly_bind n.le h.n (eq_zero_of_zsmul_eq_zero (c.exists_model_with_given_periods j)) q p) (c.intStep _ 28), ?_⟩
   rw [aeval_bind₁, ← funext e]
   exact comp_aeval_apply x ψ.toIntAlgHom f
-theorem shiftDerivation (d : Derivation ℤ U U) (hd : ∀ t, logT c υ (d (ψ (x t))) j) : logT c υ (d (ψ a')) (j + 4) := by
+theorem apply_derivation (d : Derivation ℤ U U) (hd : ∀ t, logT c υ (d (ψ (x t))) j) : logT c υ (d (ψ a')) (j + 4) := by
   classical
   obtain ⟨f, p, rfl⟩ := h.h
   have e (f : MvPolynomial τ' ℤ) : d (ψ (aeval x f)) = ∑ t, ψ (aeval x (pderiv t f)) * d (ψ (x t)) := by

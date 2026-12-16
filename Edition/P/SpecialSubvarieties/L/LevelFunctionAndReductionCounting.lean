@@ -14,7 +14,7 @@ namespace ShimuraComponentBounds.C
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.D ShimuraComponentBounds.extendedDegree
 open PureShimura2.LinearGroup.ResidueSubspaceFamily (exists_basis_of_siegelModel)
 open Siegel2 (SymplecticIndex)
-open PureShimuraBounds2 (CellAssignment isBoundedDatum LevelFunction GroundRelation hxPolar)
+open PureShimuraBounds2 (CellAssignment isBoundedDatum LevelFunction MonotoneWithAckermannLowerBound hxPolar)
 open GrowthBounds (E Le)
 open ZilberPink3.S (segmentProfile pow_le_of_le_max)
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
@@ -27,7 +27,7 @@ include a
 theorem level_of_small_height {P c y} (s : CellAssignment R P) (h : D.IntegralChangeOfBasis P c y) (p : 0 < c) (l : c⁻¹ ≤ R) : LevelFunction D R y :=
   have q := (inv_pos.2 p).trans_le l
   ⟨P, s, integralChange_mono_const a (one_div_pos.2 q) ((one_div _).le.trans (inv_le_of_inv_le₀ p l)) h⟩
-theorem growth_property_of_reduction (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (G : GroundRelation F) : firstBlockLevelBound F := by
+theorem growth_property_of_reduction (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (G : MonotoneWithAckermannLowerBound F) : firstBlockLevelBound F := by
   have up : ∀ {R k y}, GrowthBounds.ContainsSpecialLinear2 R → Le k (E 2 R) y → k ≤ 99 → y ≤ F R := fun b l o =>
     (GrowthBounds.le_E_succ_of_Le b (l.mono o)).trans (iterate_bound_step G (m := 0) b le_rfl)
   have A : ∀ {R y}, y ≤ R → Le 0 (E 2 R) y := fun l => .pairSub (GrowthBounds.le_E_of_le 2 l)

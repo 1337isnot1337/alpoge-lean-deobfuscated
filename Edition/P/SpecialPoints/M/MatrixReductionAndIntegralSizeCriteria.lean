@@ -32,9 +32,9 @@ def boundedCongruenceReductionAtPeriodPoints := ValuationMatrixBounds.forAllPeri
 def ThetaTorsionAndClosedSubgroupBounds := ValuationMatrixBounds.forAllPeriodPoints F boundedCongruenceRepresentatives2
 def uniformImportedInputs : Prop := ∀ D R, isBoundedDatum D R → ∃ c, BoundedData (S.C D) c F (F R)
 def uniformIntegralSizeFromHeight : Prop := ∀ D R, isBoundedDatum D R → integralSizeFromHeight (S.C D) (F R)
-def congruenceReductionCriterion : Prop := ∀ F, GroundRelation F → PureShimuraBounds2.AdaptedPolynomialBasis F → ValuationMatrixBounds.ArithmeticActionClosedSetCriterion F → boundedCongruenceReductionAtPeriodPoints (hxPolar F)
-def finiteRepresentativesOfReduction : Prop := ∀ F, GroundRelation F → boundedCongruenceReductionAtPeriodPoints F → ThetaTorsionAndClosedSubgroupBounds (hxPolar F)
-def importedInputsOfRepresentatives : Prop := ∀ F S, GroundRelation F → ExplicitInequalities2 F S → PureShimuraBounds2.AdaptedPolynomialBasis F → ValuationMatrixBounds.ProjectiveThetaImageInvariance F → ValuationMatrixBounds.PeriodCoordinateTopology F → ValuationMatrixBounds.SummableGramOverCongruence F → ValuationMatrixBounds.ThetaDecayBeatsPolynomial F S → ValuationMatrixBounds.PowerGrowthBound F S → ValuationMatrixBounds.ThetaChartLocalInvertibility F S →
+def congruenceReductionCriterion : Prop := ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → ValuationMatrixBounds.ArithmeticActionClosedSetCriterion F → boundedCongruenceReductionAtPeriodPoints (hxPolar F)
+def finiteRepresentativesOfReduction : Prop := ∀ F, MonotoneWithAckermannLowerBound F → boundedCongruenceReductionAtPeriodPoints F → ThetaTorsionAndClosedSubgroupBounds (hxPolar F)
+def importedInputsOfRepresentatives : Prop := ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → PureShimuraBounds2.AdaptedPolynomialBasis F → ValuationMatrixBounds.ProjectiveThetaImageInvariance F → ValuationMatrixBounds.PeriodCoordinateTopology F → ValuationMatrixBounds.SummableGramOverCongruence F → ValuationMatrixBounds.ThetaDecayBeatsPolynomial F S → ValuationMatrixBounds.PowerGrowthBound F S → ValuationMatrixBounds.ThetaChartLocalInvertibility F S →
   ThetaTorsionAndClosedSubgroupBounds F → uniformImportedInputs (hxPolar F) S
-def integralSizeOfImportedInputs : Prop := ThetaRatioHeightBound → ∀ F S, GroundRelation F → uniformImportedInputs F S → uniformIntegralSizeFromHeight (hxPolar (integerLogHeight (hxPolar F))) S
+def integralSizeOfImportedInputs : Prop := ThetaRatioHeightBound → ∀ F S, MonotoneWithAckermannLowerBound F → uniformImportedInputs F S → uniformIntegralSizeFromHeight (hxPolar (integerLogHeight (hxPolar F))) S
 end PureShimuraBounds2.Z

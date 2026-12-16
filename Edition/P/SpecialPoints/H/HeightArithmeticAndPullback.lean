@@ -77,7 +77,7 @@ theorem agreeOff {M w r Z : ℕ} {η : Vec2 D.n ℝ → Fin r → ℂ} (h : scal
   rw [LinearMap.pi_apply_eq_sum_univ, Finset.sum_apply]
   exact Finset.sum_congr rfl fun k _ => mul_comm _ _
 
-theorem finite_set_pullback_reduction (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (g : GroundRelation F) : FiniteSetPullbackReduction F := fun de hArg hs D D' α z M R s s' lv sq az p => by
+theorem finite_set_pullback_reduction (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (g : MonotoneWithAckermannLowerBound F) : FiniteSetPullbackReduction F := fun de hArg hs D D' α z M R s s' lv sq az p => by
   obtain ⟨m, E, π, ι, c, e⟩ := exists_scaled_trace_projection de s
   have h : mappedPoly D D' (realMatrix α) z := ⟨MatrixSubspaceSizeProperties.real_ad_intertwine p.lie, p.lieCenter.1, p.mem⟩
   have r := le_apply_of_ground_relation g R

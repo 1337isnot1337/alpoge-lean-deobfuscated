@@ -51,7 +51,7 @@ lemma val_eq_aeval_val_X (x : ℕ → R) (p : SignedPolynomialCode) :
   rw [map_val7]
   simp
 
-lemma additionLawsExistIff (hL : SignedPolynomialCorrectness) (p q : SignedPolynomialCode) :
+lemma val_X_sub_mul_pderiv_isZero (hL : SignedPolynomialCorrectness) (p q : SignedPolynomialCode) :
     SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (p.sub2 q) = SignedPolynomialCode.val X p - SignedPolynomialCode.val X q ∧
     SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (p.mul q) = SignedPolynomialCode.val X p * SignedPolynomialCode.val X q ∧
     (∀ l, SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) (p.partialDerivative l) = pderiv l (SignedPolynomialCode.val X p)) ∧
@@ -60,23 +60,23 @@ lemma additionLawsExistIff (hL : SignedPolynomialCorrectness) (p q : SignedPolyn
 
 lemma val_sub10 (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p q : SignedPolynomialCode) :
     SignedPolynomialCode.val x (p.sub2 q) = SignedPolynomialCode.val x p - SignedPolynomialCode.val x q := by
-  rw [val_eq_aeval_val_X, (additionLawsExistIff hL p q).1, map_sub, ← val_eq_aeval_val_X, ← val_eq_aeval_val_X]
+  rw [val_eq_aeval_val_X, (val_X_sub_mul_pderiv_isZero hL p q).1, map_sub, ← val_eq_aeval_val_X, ← val_eq_aeval_val_X]
 
 lemma mem_and_val_mul (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p q : SignedPolynomialCode) :
     SignedPolynomialCode.val x (p.mul q) = SignedPolynomialCode.val x p * SignedPolynomialCode.val x q := by
-  rw [val_eq_aeval_val_X, (additionLawsExistIff hL p q).2.1, map_mul, ← val_eq_aeval_val_X, ← val_eq_aeval_val_X]
+  rw [val_eq_aeval_val_X, (val_X_sub_mul_pderiv_isZero hL p q).2.1, map_mul, ← val_eq_aeval_val_X, ← val_eq_aeval_val_X]
 
 lemma val_derivative_eq_aeval_pderiv (hL : SignedPolynomialCorrectness) (x : ℕ → R) (p : SignedPolynomialCode) (l : ℕ) :
     SignedPolynomialCode.val x (p.partialDerivative l) = aeval x (pderiv l (SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) p)) := by
-  rw [val_eq_aeval_val_X, (additionLawsExistIff hL p p).2.2.1]
+  rw [val_eq_aeval_val_X, (val_X_sub_mul_pderiv_isZero hL p p).2.2.1]
 
 lemma val_eq_zero_of_is_zero (hL : SignedPolynomialCorrectness) (x : ℕ → R) {p : SignedPolynomialCode}
     (h : p.isZero2 = true) : SignedPolynomialCode.val x p = 0 := by
-  rw [val_eq_aeval_val_X, (additionLawsExistIff hL p p).2.2.2.1 h, map_zero]
+  rw [val_eq_aeval_val_X, (val_X_sub_mul_pderiv_isZero hL p p).2.2.2.1 h, map_zero]
 
 lemma val_ne_zero_of_is_zero_false (hL : SignedPolynomialCorrectness) {p : SignedPolynomialCode} (h : p.isZero2 = false) :
     SignedPolynomialCode.val (X : ℕ → MvPolynomial ℕ ℤ) p ≠ 0 := fun h0 => by
-  rw [← (additionLawsExistIff hL p p).2.2.2] at h0
+  rw [← (val_X_sub_mul_pderiv_isZero hL p p).2.2.2] at h0
   simp [h0] at h
 
 lemma val_dot_product (hL : SignedPolynomialCorrectness) (x : ℕ → R) : ∀ p q : List SignedPolynomialCode,

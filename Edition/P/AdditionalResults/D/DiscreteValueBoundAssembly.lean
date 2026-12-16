@@ -40,7 +40,7 @@ theorem sub2 [boundedStrip k L] {u : σ → L} {D} (f : Frame2 (k := k) u D) : �
       IntermediateField.adjoin k (Set.range v) = ⊤ ∧ Frame2 (k := k) v D' := by
   obtain ⟨K, _, _, _, t, v, fin, rfl, top⟩ := base_proof u f.fin
   have := (algebraMap K L).charZero
-  choose D' h using fun a => shiftDerivation top (D a) (f.dual a)
+  choose D' h using fun a => exists_dual_derivation_of_adjoin_eq_top top (D a) (f.dual a)
   refine ⟨K, _, _, ⟨top ▸ IntermediateField.fg_adjoin_of_finite (Set.finite_range v), fun a h => ?_⟩, _, t, v, D', fin, rfl, top, h,
     .of_comp (IsScalarTower.toAlgHom k K L) f.ind, (finiteDimensional_separable_of_eq_top top).1, (finiteDimensional_separable_of_eq_top top).2⟩
   obtain ⟨q, e⟩ := IntermediateField.mem_bot.1 (boundedStrip.reg _ (h.algHom (IsScalarTower.toAlgHom k K L)))

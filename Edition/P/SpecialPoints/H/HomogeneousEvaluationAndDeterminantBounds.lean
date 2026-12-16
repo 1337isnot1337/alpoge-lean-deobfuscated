@@ -245,7 +245,7 @@ theorem bounded_height_det {R r : ℕ} (hB : ContainsSpecialLinear2 R) (hr : r �
     hcard (fun τ _ => hSignProdWeights τ)
   simpa [← Function.iterate_add_apply] using this
 
-theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : GroundRelation F) : VanishingSetReductionBound F := by
+theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : VanishingSetReductionBound F := by
   classical
   intro T m R hM d hd X hX H p hp hRLt V hV a hda hMatchData
   obtain ⟨hB, hκ, -⟩ := hM
@@ -386,7 +386,7 @@ theorem homogeneous_valuation_bound_of_growth {F : ℕ → ℕ} (g : GroundRelat
   rw [hsum]
   exact Ideal.sum_mem _ fun i _ => Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨μ i, hMuValLt i, rfl⟩)
 
-theorem homogeneous_valuation_bound_iterated {F : ℕ → ℕ} (g : GroundRelation F) : VanishingSetReductionBound (hxPolar F) := by
+theorem homogeneous_valuation_bound_iterated {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : VanishingSetReductionBound (hxPolar F) := by
   intro T m R hM d hd X hX H p hp hRLt
   have hIdLeF : id ≤ F := fun n =>
     (Function.id_le_iterate_of_id_le (fun k => (lt_ack_right 6 k).le) 9 n).trans (g.le n)

@@ -12,8 +12,8 @@ namespace ArithmeticCore.Deduction2.SectorPacking2
 open ArithmeticCore.Deduction2.BinaryValues2
 
 theorem degreeTwoProof : sourceDegreeTwo := by
-  have n := sourceSectorPacking.packingReductions
-  have h := BinaryValues2.packingReductions
+  have n := sourceSectorPacking.sector_packing_lemmas
+  have h := BinaryValues2.binary_value_and_pairing_estimates
   have c := h.jacobian_implies_deriv_bounds binary_jacobian_determinant_bound
   have d := h.root_deriv_lower_bound h.uniform_weighted_edge_approx
   have a := h.away_root_bound_of_edge_approx h.uniform_weighted_edge_approx

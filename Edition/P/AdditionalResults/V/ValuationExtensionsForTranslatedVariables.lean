@@ -77,7 +77,7 @@ theorem exists_base_bounds_for_gaussNormalized_valuation [IsAlgClosed K] [CharZe
   have hCoeffVal : ∀ t, ∀ i < (χ t).natDegree, ∀ m, O.valuation (algebraMap K L ((taylor c (P t i)).coeff m)) *
       O.valuation (x - algebraMap K L c) ^ m ≤ O.valuation (aeval x (P t i)) := fun t i p m => by
     rw [← ev, ← coeff_map]
-    refine controlled_approx_of_same_point _ _ _ (fun r a b => ?_) m
+    refine valuation_coeff_mul_pow_le_eval _ _ _ (fun r a b => ?_) m
     obtain ⟨r, rfl⟩ := (IsAlgClosed.splits _).mem_range_of_isRoot ((Polynomial.map_ne_zero_iff (algebraMap K L).injective).1 a) b
     rw [sub_sub, ← map_add]
     refine hc _ (.inr (Set.mem_iUnion.2 ⟨⟨t, i, p⟩, mem_rootSet.2 ⟨fun z : P t i = 0 => a (by simp [z]), ?_⟩⟩))

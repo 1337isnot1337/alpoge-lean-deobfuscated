@@ -27,7 +27,7 @@ theorem sigma_equivariant {n r M R k : ℕ} {L : LieLattice2 n} {J J' : Fin n �
   rw [show cone2 L J θ = cone2 L J' θ' from q, ← h, ← congruence_subgroup_eq_of_domain_eq h, ← closed_eq_of_domain_eq h h', ← optimal_eq_of_domain_eq h h', ← component_eq_of_domain_eq h h',
     ← special_set_eq_of_domain_eq h, ← complexity_eq_of_domain_eq h]
   exact ⟨b, d⟩
-theorem triple_comp_le_ackermannBound {F : ℕ → ℕ} (g : GroundRelation F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) (s : ℕ) : F (F (F (s + 65536))) ≤ ackermannBound2 s := by
+theorem triple_comp_le_ackermannBound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) (s : ℕ) : F (F (F (s + 65536))) ≤ ackermannBound2 s := by
   have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
   have hContainsSLShift : ContainsSpecialLinear2 (F (s + 65536)) := b.trans (PureShimuraBounds2.J.le_ground_apply g _)
   have u : s + 65536 ≤ ack 20 (s + 5) := by
@@ -42,7 +42,7 @@ theorem triple_comp_le_ackermannBound {F : ℕ → ℕ} (g : GroundRelation F) (
   exact (h _ (hContainsSLShift.trans (PureShimuraBounds2.J.le_ground_apply g _))).trans ((k ((h _ hContainsSLShift).trans (k ((h _ b).trans (k u))))).trans (PureShimuraBounds2.J.ack_monotone_arg 20 (by omega)))
 theorem explicit_tower_bounds_holds : Q.uniformFromCore := fun sp fr cm F ok hF eq => by
   intro n L J M s m hmProp M0 hM l
-  have g := ok.inducedMap.1.toGroundRelation
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
   have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
   have r := PureShimuraBounds2.J.le_ground_apply g
   have hBoundMono : ∀ {x}, s ≤ x → Small2 L x := fun o => ⟨hmProp.1.trans o, fun a j k => (hmProp.2 a j k).trans (Int.ofNat_le.2 o)⟩

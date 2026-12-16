@@ -213,7 +213,7 @@ theorem uniformizer_and_pth_power_residues (hp : (n + 1).Prime) (d : HasSpanning
   have f1 := valuation_scaleChain_pow_sub_lt_one hp hWitness hx.2 a2 c1 (n + 1)
   have f2 := valuation_scaleChain_pow_sub_lt_one hp hWitness hx.2 a2 c2 (n + 1)
   have m : ∀ {c}, IntegralCoeffsIn K w c → scaleChain (c · ^ (n + 1)) a (n + 1) ∈ K := fun c1 => sum_mem fun i _ => mul_mem (pow_mem (c1 i).1 _) (pow_mem a1 i)
-  obtain ⟨u0, -, u⟩ := valuation_eq_one_iff6.1 (controlled_approx_of_same_point (by rw [map_pow, finiteness_branch_of_auxiliary_results, one_pow]) (w.valuation.map_sub_swap _ _ ▸ f2))
+  obtain ⟨u0, -, u⟩ := valuation_eq_one_iff6.1 (valuation_eq_one_of_sub_lt_one (by rw [map_pow, finiteness_branch_of_auxiliary_results, one_pow]) (w.valuation.map_sub_swap _ _ ▸ f2))
   obtain ⟨c'', d1, d2⟩ := s1 _ (inv_mem (m c2)) u _ (n.rec (motive := fun j => S (scaleChain c' x (n + 1) ^ j * scaleChain c x (n + 1)))
     ⟨c, c1, by simp⟩ fun j ih => by rw [pow_succ', mul_assoc]; exact hMulClosed _ c2 _ ih)
   rw [e] at f1 d2
@@ -313,7 +313,7 @@ theorem exists_controlled_derivation_generator [CharZero Ω] {r : ℕ} (hp : (n 
   have b := congrArg (D i) ev
   simp only [Derivation.leibniz, Derivation.leibniz_pow, (h1 i).1, smul_eq_mul, nsmul_eq_mul, Nat.add_sub_cancel] at b
   have q : w.valuation (π / x ^ e) < 1 := by rwa [map_div₀, e2, map_pow, pow_succ, mul_div_cancel_left₀ _ (pow_pos v0 e).ne']
-  have u1 : w.valuation ((e + 1 : ℕ) - π / x ^ e * c) = 1 := controlled_approx_of_same_point (valuation_natCast_eq_one_of_not_dvd4 hp hWitness t) (by
+  have u1 : w.valuation ((e + 1 : ℕ) - π / x ^ e * c) = 1 := valuation_eq_one_of_sub_lt_one (valuation_natCast_eq_one_of_not_dvd4 hp hWitness t) (by
     rw [sub_sub_cancel_left, Valuation.map_neg]; exact small q c1)
   refine le_of_eq_of_le (b := w.valuation (((e + 1 : ℕ) - π / x ^ e * c) * D i x)) (by rw [map_mul, map_mul, u1, map_one])
     (le_of_eq_of_le (congrArg _ ?_) (small q (c2 i)).le)

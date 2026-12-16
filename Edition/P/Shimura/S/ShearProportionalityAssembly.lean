@@ -93,7 +93,7 @@ theorem main_of_finiteness_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnaly
     (fa : ∀ S, uniformKernelLevelBound S → ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) : ProductComplexityStep := by
   rintro F S projectiveNumerator ⟨pd, ht⟩ g M lv ⟨r, 𝔲, 𝒟, B⟩ f R ⟨hFiniteType, hSubAddSingle⟩ otherSub otherMono B' E₂ e₂ 𝔥 G ⟨ft', sa'⟩ p₂ s₂ hSectionInput3 ⟨N, coordGrading, down⟩ hAdmissibleForm
   dsimp only at *
-  have inducedMap := projectiveNumerator.inducedMap.toGroundRelation
+  have inducedMap := projectiveNumerator.inducedMap.toMonotoneWithAckermannLowerBound
   obtain ⟨hModelPeriods, hModelSpec, rR, hRRSpec⟩ := ZilberPink3.layeredSizeAtMost.hundred_le_lam lv hFiniteType.1
   replace hModelPeriods : ContainsSpecialLinear2 R := hModelPeriods
   have base_ad_cube_mul_vec : 3 ∣ M := (Nat.dvd_factorial three_pos (le_trans (by omega) (GrowthBounds.le_E 9 (g + 65536)))).trans lv.2

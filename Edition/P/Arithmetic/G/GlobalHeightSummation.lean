@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes finite support and finsum identities for logarithmic place norms, place
-bounds, and local pair contributions over number fields, then sums local estimates to
-prove a global height bound.
+Finite support turns the sums over places into finite sums. The proof combines the product
+formula and local estimates. In positive degree the auxiliary hypothesis can give the
+first alternative directly. Otherwise the proof derives the global height inequality.
 -/
 
 module

@@ -28,7 +28,7 @@ theorem isAlgebraic_int_image_of_algebraic (μ : S →+* R) {b : S} {c : AlgNumb
   ((isAlgebraic_algHom_iff S.subtype.toIntAlgHom S.subtype_injective).1 (e.symm ▸ ((isAlgebraic_algHom_iff (algebraMap AlgNumbers ℂ).toIntAlgHom
     (algebraMap AlgNumbers ℂ).injective).1 ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).2 (isAlgebraic_algebraic_number c))).algHom (algebraMap AlgNumbers W.F).toIntAlgHom :
       IsAlgebraic ℤ b.1)).algHom μ.toIntAlgHom
-theorem hNotDvdSub {n : ℕ} {t : Fin n → R} (g : GroundRelation p t) : ¬ (p : R) ∣ 1 := fun h =>
+theorem hNotDvdSub {n : ℕ} {t : Fin n → R} (g : EtaleCoordsWithDomainQuotient p t) : ¬ (p : R) ∣ 1 := fun h =>
   ((Ideal.Quotient.isDomain_iff_prime _).1 g.2.2).ne_top (Ideal.span_singleton_eq_top.2 (isUnit_of_dvd_one h))
 variable (A : W.FieldOfDefinition H N)
 include A
@@ -44,7 +44,7 @@ theorem sig (torsion_bound_of_projection_inputs : UniversalLiftExists) (x : R �
   exact ⟨σ, c, fun b c f => (e _ (isAlgebraic_int_image_of_algebraic (ι.comp δ.lam) f)).trans (congrArg σ (evaluation_algebraic_constant A h f))⟩
 variable (pt : MixedArithmeticStatement)
 include pt
-theorem up (η : R →+* Q) (g : GroundRelation p (η.comp δ.φ ∘ (W.P δ.j).t)) (r : Q) (n : ¬ (p : Q) ∣ r) :
+theorem up (η : R →+* Q) (g : EtaleCoordsWithDomainQuotient p (η.comp δ.φ ∘ (W.P δ.j).t)) (r : Q) (n : ¬ (p : Q) ∣ r) :
     ∃ (x : Q →+* v.V) (y : _), δ.FieldInequalityAt (x.comp η) y ∧ IsUnit (x r) ∧ ∀ a, IsAlgebraic ℚ (x a : ℂ) := by
   obtain ⟨x₀, y, h⟩ := δ.pt
   obtain ⟨x, a, b, c⟩ := (hGeneric14 p v.V _ R _ P.pr.1 v.lt P.pr.2.2.1 δ.inducedMap x₀).1 Q η r g n

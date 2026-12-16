@@ -104,7 +104,7 @@ theorem integral_and_block_of_mem (binaryEncode : totalVGram) (hInjective28 : Go
         simp [Polynomial.map_prod], Polynomial.coeff_map]
       exact Subtype.property _
     · rw [map_prod, map_prod]
-      refine Finset.prod_eq_one fun q n => controlled_approx_of_same_point v ?_
+      refine Finset.prod_eq_one fun q n => valuation_eq_one_of_sub_lt_one v ?_
       rw [map_add, l, t, t, add_sub_cancel_left, map_neg, map_neg, Valuation.map_neg, map_mul, map_mul]
       exact small (S.point2 G c.1 u q.out.2 (out_not_mem_of_ne_one (Finset.ne_of_mem_erase n))) (termModel.ev_mem c.1.1 (rho_mem_B_bot q.out.2 a))
   have h0 : rescaleRange V (τ e) := mul_one e ▸ h1 1 (one_mem _) (by simp)
@@ -116,7 +116,7 @@ theorem integral_and_block_of_mem (binaryEncode : totalVGram) (hInjective28 : Go
     rw [pow_one]
     by_cases v : V.valuation (T.ev y (e ^ N * f)) = 1
     · exact h1 _ k v
-    · have := integral_sub6 (h1 _ (add_mem k (one_mem _)) (controlled_approx_of_same_point (a := 1) (map_one _) (by
+    · have := integral_sub6 (h1 _ (add_mem k (one_mem _)) (valuation_eq_one_of_sub_lt_one (a := 1) (map_one _) (by
         rw [map_add, map_one, add_sub_cancel_right]; exact valuation_lt_one_of_ne_one (termModel.ev_mem c.1.1 k) v))) h0
       rwa [← map_sub, mul_add, mul_one, add_sub_cancel_right] at this
   refine ⟨h3 f a h, fun l => ?_⟩
@@ -165,7 +165,7 @@ end SeparatedByPoints
 theorem exists_valuation_eval_eq_one (h : m.CoordinateFamily V x) : ∃ i, V.valuation (T.ev x (m.z i)) = 1 := let ⟨_, k, e⟩ := (termModel.membership_iff.1 h).2; (termModel.support_nonempty4 k).imp e
 theorem valuation_eq_one_of_frobenius_congr {L : Type} [Field L] {O : ValuationSubring L} {a b a' b' : L} (p0 : p ≠ 0) (h : O.valuation (a * b ^ p - a' * b' ^ p) < 1)
     (u : a ∈ O) (v : b ∈ O) (u' : O.valuation a' = 1) (v' : O.valuation b' = 1) : O.valuation a = 1 ∧ O.valuation b = 1 :=
-  (valuation_eq_one_of_mul_eq_one5 u (pow_mem v p) (controlled_approx_of_same_point (by simp [u', v']) h)).imp_right fun z => modular_uniform_below_budget v fun n => ((map_pow O.valuation b p).trans_lt (pow_lt_one₀ zero_le n p0)).ne z
+  (valuation_eq_one_of_mul_eq_one5 u (pow_mem v p) (valuation_eq_one_of_sub_lt_one (by simp [u', v']) h)).imp_right fun z => modular_uniform_below_budget v fun n => ((map_pow O.valuation b p).trans_lt (pow_lt_one₀ zero_le n p0)).ne z
 theorem sum_product_of_injective_placement (G : TaggedIndex m V p) (b : encodedChartWitness s g Φ) (Y : Set T.X) (h : ∀ y ∈ Y, m.CoordinateFamily V y ∧ m.CoordinateFamily V (s • g • y) ∧
     ∀ i l : m.κ, V.valuation (T.ev y (frobeniusCrossTerm p Φ i l)) < 1) (d : ∀ a : m.A V ⊤, (∀ y ∈ Y, V.valuation (T.ev y a.1) < 1) → a ∈ m.toFamily2 V ⊤) :
     ∃ w, IsFrobeniusLiftAt m V p Φ w ∧ ∀ f ∈ m.B V ⊥, w.valuation (T.ι f) = 1 → ∃ y ∈ Y, V.valuation (T.ev y f) = 1 := by

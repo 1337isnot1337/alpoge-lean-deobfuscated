@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that rational points embed as arithmetic fixed points preserving finite order and
-compares modular actions on torsion fixed by automorphisms fixing CM elements.
+Uses the arithmetic action on torsion and the embedding of rational
+points into fixed points to bound both CM-fixed and rational torsion.
 -/
 
 import P.AdditionalResults.T.TorsionParametrizationReductions

@@ -87,7 +87,7 @@ theorem ratio_scalar_descends {μ : Type} [Fintype μ] (l : Fintype.card μ ≤ 
   exact ⟨n, hn.trans l, pow_bound_le_counting_bound e' (fun a i => (everyAtom.algebraic_height_properties _ _ (k (a, i, ()))).1.trans_eq (Nat.cast_succ _).symm) (fun a => hc _ (w a)) hm⟩
 end
 
-theorem composeLeft (g : GroundRelation F) (N : ExplicitInequalities2 F S) (cm : IsSpecialPoint F) (growthBound_scale : boundedPointVanishingCriterion F) (chartBound_scale : PeriodCoordinateTopology F) : HolomorphicCoordinateHeightComparison (hxPolar F) S := by
+theorem composeLeft (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2 F S) (cm : IsSpecialPoint F) (growthBound_scale : boundedPointVanishingCriterion F) (chartBound_scale : PeriodCoordinateTopology F) : HolomorphicCoordinateHeightComparison (hxPolar F) S := by
   intro D R b sd l j hIndex P s hP hs x hx y hy
   have up : ∀ {i k : ℕ}, i ≤ k → F^[i] R ≤ F^[k] R := fun h => J.ground_iterate_mono_count g h R
   have lv : ∀ i, logT 3 (F^[i] R) := fun i => ⟨by decide, dvd_rfl, le_trans (by decide) (bounded_datum_iterate g sd i).1⟩
@@ -134,7 +134,7 @@ theorem composeLeft (g : GroundRelation F) (N : ExplicitInequalities2 F S) (cm :
   have hNearbyThetaInvBound : ∀ u ∈ D.X, ‖u - w‖ ≤ 1 / (F^[7] R : ℕ) → ∃ i, θ u i ≠ 0 ∧ ‖(θ u i)⁻¹‖ ≤ 4 / ‖θ w‖ := fun u m h => by
     have hWBound : bracket2 (F^[1] R) w ≤ (F^[5] R : ℕ) := (growth_mono (up (by decide))).trans (hNormControlledBound w (by linarith))
     have p0 := growth_pos.trans_le hWBound
-    have := controlled_approx_of_same_point (f := fun v => θ (c.pt v)) (c := c.cd w) (v := c.cd u) one_le_growth hWBound
+    have := norm_div_two_le_of_differentiableOn (f := fun v => θ (c.pt v)) (c := c.cd w) (v := c.cd u) one_le_growth hWBound
       ((holomorphic c fun i => (hKBound i).1.1).mono fun v a => (c1 v (ball_subset_closedBall a)).1) (fun v a => by
         obtain ⟨p, q⟩ := c1 v (ball_subset_closedBall a)
         have := (q.trans (mul_le_mul_of_nonneg_left (mem_ball_iff_norm.1 a).le growth_pos.le)).trans_eq (mul_inv_cancel₀ growth_pos.ne')

@@ -31,7 +31,7 @@ theorem main_estimate_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyti
     (fa : ∀ S, PureShimura2.uniformKernelLevelBound S → MixedCoordinateModels.hasModularRealizations 9 S) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.GaloisAnnihilatorHeightBound) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound)
     (fst : IsProductDecomp.SiegelTestsExist) (sr : IsProductDecomp.ScaledBoundStatement) (main_of_inputs9 : IsProductDecomp.CutOutVanishingLoci) (eq_of_points : IsProductDecomp.HomogeneousSeparation) (sep : IsProductDecomp.TorsionReductionRigidity) : EmbeddingBoundsStep := by
   rintro F S projNumerator ⟨-, dg⟩ n D μ₀ p g r B 𝔲 e R M Γ hParams lv hGrowth gp δ
-  have G := projNumerator.inducedMap.toGroundRelation
+  have G := projNumerator.inducedMap.toMonotoneWithAckermannLowerBound
   have hRLarge : 65536 ≤ R := hParams.2.2.1.1.1
   have hLevelBound := MixedCoordinateModels.residue_zero_iff_exists_nsmul lv
   have hZPLevel : ZilberPink3.logT 7 g M := lv.mono (by norm_num) le_rfl

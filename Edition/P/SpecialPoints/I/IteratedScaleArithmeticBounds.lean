@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace PureShimuraBounds2.LatticeExpressionJoinBound.AlgebraicCoordinateCalculus
 open PureShimura2 PureShimura2.hasTranslationInvariantSize Matrix Finset Polynomial PureShimuraBounds2.AlgebraicHeight
-variable {F G : Sc} {R n a c : ℕ} (g : GroundRelation F)
+variable {F G : Sc} {R n a c : ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 
 theorem ack_le_iterate (k R : ℕ) : A (9 * k) R ≤ F^[k] R := by

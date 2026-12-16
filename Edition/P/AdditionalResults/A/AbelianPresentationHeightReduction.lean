@@ -1,6 +1,6 @@
 /- Reading edition
-Absorbs intermediate height terms into larger growth bounds and combines presentation and
-cutting hypotheses to derive abelian height estimates.
+Bounds heights in a projective presentation and combines it with homogeneous
+cuts to obtain defining equations and formulas for differences of points.
 -/
 
 import P.AdditionalResults.A.AdditionLawsAndPresentationBounds

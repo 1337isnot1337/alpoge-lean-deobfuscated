@@ -91,7 +91,7 @@ end PureShimuraBounds2.M.ThetaRatiosAndUnitValues
 namespace PureShimura2.FrobeniusNorm.B
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.MatrixGroup.AuxiliaryBounds.termModel MvPolynomial PureShimura2.isBoundedMeasurable2 PureShimuraBounds2 PureShimuraBounds2.Setup6
 open normProduct (IsBoundedIsogeny translateWitt queryKey criterion_of_coordinate_denominators Place2 LocalAlgebraicChart inSomeLocalChart Control SubFamily affineLineGrading)
-theorem scheme_bound_of_theta_model_estimates {F : ℕ → ℕ} (g : GroundRelation F) (fl : PureShimura2.F.CanonicalHeights2) (exceptionRateNNReal : ModularFormStatement) (invariant_integrality_holds : invariantIntegralityAtPrimes) (b1 : ModelProjectionProperties) (fr : explicitStabilizerConstants) (ta : KummerInertiaRootGeneration) {S : Scheme2} (nm : ExplicitInequalities2 F S) (hDim10 : M.ExistsJointDomainModels F S)
+theorem scheme_bound_of_theta_model_estimates {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (fl : PureShimura2.F.CanonicalHeights2) (exceptionRateNNReal : ModularFormStatement) (invariant_integrality_holds : invariantIntegralityAtPrimes) (b1 : ModelProjectionProperties) (fr : explicitStabilizerConstants) (ta : KummerInertiaRootGeneration) {S : Scheme2} (nm : ExplicitInequalities2 F S) (hDim10 : M.ExistsJointDomainModels F S)
     (hk : M.DomainModelTransitionAndLift F S) (sp : M.FullModelReductionAbove F) (sr : M.ModelTransitionBounds F) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (hLt2 : M.BoundedCommonDenominator F) : M.ModelChartReductionBridge (hxPolar F) S := by
   rintro D _ M T o m R ⟨I, rfl⟩
   obtain ⟨B, -, ⟨p0, t0, hSizeCond⟩, ms, d, h⟩ := I.sz

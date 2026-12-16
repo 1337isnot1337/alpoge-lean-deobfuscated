@@ -24,7 +24,7 @@ theorem chart_assembly_holds {n : ℕ} {L : LieLattice2 n} {s t : Set (Vec2 n �
   (Submodule.span_le (p := V.comap (ad L ℚ x).mulVecLin)).2 (fun y b => Set.mem_of_eq_of_mem (s := V) (ad_mul_vec_antisymm (L := L) x y) (V.neg_mem
     ((Submodule.span_le (p := V.comap (ad L ℚ y).mulVecLin)).2 (fun x c => Set.mem_of_eq_of_mem (s := V) (ad_mul_vec_antisymm (L := L) y x)
       (V.neg_mem (h x c y b))) a))) b
-theorem primeToPTorsion_of_core_inputs (g : PureShimuraBounds2.GroundRelation Φ) (sp : LinearGroup.BoundedSymplecticDiagonalization) (hIdempotentExists : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ) (sub : PureShimuraBounds2.M.ExistsBoundedSubdomainData Φ) : PureShimuraBounds2.M.PrimeToPTorsionGeneration (PureShimuraBounds2.hxPolar Φ) := fun D c 𝔱 R exists_model_with_given_periods => by
+theorem primeToPTorsion_of_core_inputs (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound Φ) (sp : LinearGroup.BoundedSymplecticDiagonalization) (hIdempotentExists : PureShimuraBounds2.M.AlgebraicIdempotentExists Φ) (sub : PureShimuraBounds2.M.ExistsBoundedSubdomainData Φ) : PureShimuraBounds2.M.PrimeToPTorsionGeneration (PureShimuraBounds2.hxPolar Φ) := fun D c 𝔱 R exists_model_with_given_periods => by
   have ch := g.selectCoordinateBlock exists_model_with_given_periods.1.1
   have nR : D.n ≤ R := exists_model_with_given_periods.1.2.1.1
   obtain ⟨W₀, G, w⟩ : ∃ W₀, Good c 𝔱 W₀ ∧ ∀ W, Good c 𝔱 W → W₀ ≤ W := ⟨sInf {W | Good c 𝔱 W}, ⟨fun x u y v => Submodule.mem_sInf.2 fun W k =>

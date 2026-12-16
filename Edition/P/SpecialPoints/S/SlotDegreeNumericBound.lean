@@ -46,7 +46,7 @@ theorem auxiliary_power_bounds {b₀ b k κ : ℕ} (n δ e : ℕ) (h : 16 ≤ b)
   exact Nat.mul_le_mul w (Nat.pow_le_pow_left (by omega) b)
 
 theorem top : uniformFromCore := fun sp fl _ fr mv integerLift scaleChain hDescentGalois F ok n L J M s m sl M0 hNilpotent l r θ ζ normExponent => by
-  have g := ok.inducedMap.1.toGroundRelation
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
   have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
   have o : ∀ i, s ≤ (scaleOfGrowthBound g b).affineLineGrading i := fun i => le_self_add.trans ((scaleOfGrowthBound g b).up (Nat.zero_le i))
   have hGradingOk : ∀ i, Small2 L ((scaleOfGrowthBound g b).affineLineGrading i) := fun i => ⟨sl.1.trans (o i), fun a j k => (sl.2 a j k).trans (Int.ofNat_le.2 (o i))⟩

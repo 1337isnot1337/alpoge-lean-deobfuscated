@@ -871,7 +871,7 @@ theorem norm_product_consequence (o : AssemblyInputs) : PureShimura2.normProduct
 theorem torsion_norm_estimate (o : AssemblyInputs) : PureShimura2.Lattice3.ExistsBoundedSubdomainData :=
   PureShimura2.Lattice3.ForwardStep2.bounded_subspace_datum (lie_frame_property o) (f_lie_frame_consequence o) (bounded_symplectic_diagonalization4 o)
 theorem scale_factor_fact2 (_o : AssemblyInputs) : PureShimura2.scaleFactor5.ApproximatingTranslateExists :=
-  PureShimura2.scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point
+  PureShimura2.scaleFactor5.LimitFixedSubfields.approximatingTranslateExists
 theorem scale_factor_auxiliary (o : AssemblyInputs) : PureShimura2.scaleFactor5.AlgebraicIdempotentExists :=
   PureShimura2.scaleFactor5.SpanProjection.algebraicIdempotentExists_of_approximatingTranslate (scale_factor_fact2 o)
 theorem scale_factor_property (_o : AssemblyInputs) : PureShimura2.scaleFactor5.CompactProjectionLaws :=
@@ -1155,7 +1155,7 @@ theorem holomorphic_coordinate_height_bound (_o : AssemblyInputs) : PureShimura2
 theorem arithmetic_basis_input (_o : AssemblyInputs) : PureShimura2.extendLie.PeriodRepresentationOfChartBounds :=
   PureShimura2.extendLie.R.cast_val_of_dvd
 theorem arithmetic_basis_auxiliary (_o : AssemblyInputs) : PureShimura2.extendLie.existsWeightZeroQuotient :=
-  PureShimura2.extendLie.R.shiftDerivation
+  PureShimura2.extendLie.R.exists_etale_coord_derivations
 theorem arithmetic_generation_input (_o : AssemblyInputs) : PureShimura2.extendLie.EtaleCoordinateProperties :=
   PureShimura2.extendLie.R.etale_coordinate_ring_properties
 theorem arithmetic_generation_auxiliary (_o : AssemblyInputs) : PureShimura2.extendLie.AnalyticEtaleLifting :=

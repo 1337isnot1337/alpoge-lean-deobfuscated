@@ -14,7 +14,7 @@ namespace ShimuraComponentBounds.P
 open Siegel2 MixedShimura2 MvPolynomial ZilberPink3 ZilberPink3.P MixedShimura3 MixedShimura3.SpecialPointSystem
 open GrowthBounds (ContainsSpecialLinear2 E Le)
 open MixedShimura2.Special2 (ComplexSubfield ht mem_roots_map_of_eval_eq_zero GlobalSections2)
-open PureShimuraBounds2 (GroundRelation hxPolar integerLogHeight flagWeightsSatisfy)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound hxPolar integerLogHeight flagWeightsSatisfy)
 attribute [local irreducible] GrowthBounds.E
 variable {R : ℕ}
 

@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace UniformBounds2.AdaptedBasisValuations
 open IntermediateField Set
 
-theorem shiftDerivation (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (derivation_eq_zero_of_algebraic_image : UniformBounds2.LocalSeparationAndMonogenicity) : UniformBounds2.DerivationIntegralityExtends := by
+theorem derivationIntegralityExtends_of_etale_adjoin (eta : UniformBounds2.derivationPreservationEtaleAdjoin) (derivation_eq_zero_of_algebraic_image : UniformBounds2.LocalSeparationAndMonogenicity) : UniformBounds2.DerivationIntegralityExtends := by
   intro k K _ _ _ _ fg σ _ _ O u i δ hCoordWeight un hUnits
   obtain ⟨θ, χ, top, hProjection⟩ := (derivation_eq_zero_of_algebraic_image k K fg σ O u i hCoordWeight).2 un
   have : CharZero (adjoin k (range u)) := charZero_of_injective_algebraMap (algebraMap k _).injective

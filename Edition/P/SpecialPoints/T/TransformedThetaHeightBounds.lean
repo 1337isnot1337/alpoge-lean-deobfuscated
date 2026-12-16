@@ -208,7 +208,7 @@ theorem norm_transformed_theta_le (hyPolar : heightSubmodule.AuxiliaryPolynomial
   rw [add_mul, ← sub_sub_cancel (2 * c * C.θ 3 y o) (TangentSymplecticCorrespondence.Q.exists_lattice_matrix_factorization ..), add_comm]
   exact (norm_sub_le _ _).trans (add_le_add ((norm_mul _ _).trans_le (mul_le_mul_of_nonneg_right hNormTwoCLe t0.le)) r)
 
-theorem height_properties_of_number_field_eq (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F) (red : AdaptedPolynomialBasis F) (co : ProjectiveThetaImageInvariance F) (hCompat38 : growthEstimate2 F) (cm : HolomorphicCoordinateHeightComparison F S) : ProjectiveHeightLaws (hxPolar F) S := by
+theorem height_properties_of_number_field_eq (hyPolar : heightSubmodule.AuxiliaryPolynomialExistence4) {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (red : AdaptedPolynomialBasis F) (co : ProjectiveThetaImageInvariance F) (hCompat38 : growthEstimate2 F) (cm : HolomorphicCoordinateHeightComparison F S) : ProjectiveHeightLaws (hxPolar F) S := by
   intro D R b s l α q k hkCond bs y m
   obtain ⟨a1, d, d1, h⟩ := entry_and_degree_bounds s.1 s.2.1.1 q
   have B := (bounded_datum_iterate g s 4).1

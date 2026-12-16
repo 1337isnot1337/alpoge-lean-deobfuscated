@@ -27,7 +27,7 @@ theorem hDegBound7 {z : ℂ} (h : flagWeightsSatisfy R z) : z ∈ AlgNumbers := 
   mem_algebraicClosure_iff.2 (IsAlgebraic.extendScalars (algebraMap ℤ ℚ).injective_int ⟨P, a, e⟩)
 omit [Fintype σ] in
 theorem conicParam (b : σ → ℂ) : b ∈ combinedVector b := (zeroLocus_span _).ge fun _ p => p.2
-theorem controlled_approx_of_same_point (h : coeffBound2 R S) (s : S b) : ∀ᶠ y in 𝓝 b, y ∈ combinedVector b → S y := by
+theorem eventually_mem_combinedVector_imp (h : coeffBound2 R S) (s : S b) : ∀ᶠ y in 𝓝 b, y ∈ combinedVector b → S y := by
   obtain ⟨f, e⟩ : ∃ f : FiniteCoords.ι ℂ (σ → ℂ) → σ, ∀ y : σ → ℂ, FiniteCoords.e (K := ℂ) y = y ∘ f := ⟨Prod.fst, fun _ => funext fun _ => rfl⟩
   replace e : ∀ (y : σ → ℂ) P, ev (K := ℂ) y P = eval y (rename f P) := fun y P => by rw [ev, e, eval_rename]
   have : ∀ᶠ y in 𝓝 b, ∀ P ∈ {P | productCoeff R P}, ∀ Q ∈ {P | productCoeff R P},
@@ -55,7 +55,7 @@ theorem polynomial_fiber_bounds : nonconstantRatioHasCurve := fun σ _ R S P Q _
   have e := e2.self_of_nhds (conicParam b)
   have t : Tendsto β (𝓝 (b ∘ I)) (𝓝 b) := by have := hBetaMem.continuousAt.tendsto; rwa [← e] at this
   have k := constantLift (β := β) (w₀ := b ∘ I) (g := fun b => eval b P / eval b Q) (T := fun b => S b ∧ eval b Q ≠ 0) (by
-      filter_upwards [hBetaMem.eventually_analyticAt, e1, t.eventually (controlled_approx_of_same_point h m.1), t.eventually ((d Q b).continuousAt.eventually_ne m.2)]
+      filter_upwards [hBetaMem.eventually_analyticAt, e1, t.eventually (eventually_mem_combinedVector_imp h m.1), t.eventually ((d Q b).continuousAt.eventually_ne m.2)]
         with w a1 a2 a3 hMulLeftLe using ⟨a1.differentiableAt, a3 a2.1, hMulLeftLe⟩)
     (fun y u => by simp only [div_eq_mul_inv]; exact (d P y).mul ((d Q y).inv u.2))
     fun x u v => by_contra fun z => c ⟨x, u, fun t a => (v t a).1, (v 0 (mem_ball_self one_pos)).2, z⟩

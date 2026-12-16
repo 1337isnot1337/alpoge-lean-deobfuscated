@@ -111,7 +111,7 @@ theorem surjective_affineChart : Function.Surjective (P (m := m) (k := k) M r) :
     Prod.ext (funext fun j => by simp [P, mul_div_cancel₀ _ (FrobeniusNorm h)]) (funext fun i => by simp [P])⟩
 variable {r} {ζ : Fin (m + k) → ℂ} {t : Fin m → ℝ} (e : ‖(-fun j => I * (t j : ℂ), 0) + P M r ζ‖ < r)
 include e
-theorem controlled_approx_of_same_point : (∀ j, ‖ζ (Fin.castAdd k j) - I * (t j / (2 * M) : ℝ) - I * (r / (2 * M) : ℝ)‖ ≤ r / (2 * M)) ∧
+theorem norm_coords_le_and_snd_lt_of_norm_add_lt : (∀ j, ‖ζ (Fin.castAdd k j) - I * (t j / (2 * M) : ℝ) - I * (r / (2 * M) : ℝ)‖ ≤ r / (2 * M)) ∧
     ‖(P M r ζ).2‖ < r := by
   refine ⟨fun j => ?_, by simpa using (norm_snd_le _).trans_lt e⟩
   have := ((norm_le_pi_norm _ j).trans (norm_fst_le _)).trans_lt e
@@ -124,7 +124,7 @@ theorem controlled_approx_of_same_point : (∀ j, ‖ζ (Fin.castAdd k j) - I * 
 theorem box (hrPos5 : 0 < r) (r1 : r ≤ 1 / 4) (ht : ∀ j, 0 ≤ t j) : (∀ j, 0 ≤ (ζ j).im ∧ |(ζ j).re| ≤ 1) ∧
     (∀ j, ‖ζ (Fin.castAdd k j) - I * (t j / (2 * M) : ℝ)‖ ≤ 2) ∧ (∀ i, ‖ζ (Fin.natAdd m i)‖ ≤ 2) ∧
       ∀ j, -r < ((P M r ζ).1 j).im := by
-  obtain ⟨a, b⟩ := controlled_approx_of_same_point h e
+  obtain ⟨a, b⟩ := norm_coords_le_and_snd_lt_of_norm_add_lt h e
   have b' : ∀ i, ‖ζ (Fin.natAdd m i) - I‖ < r := fun i => (norm_le_pi_norm (P M r ζ).2 i).trans_lt b
   have hOneLeM : (1 : ℝ) ≤ M := by exact_mod_cast h
   have s : r / (2 * M) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)

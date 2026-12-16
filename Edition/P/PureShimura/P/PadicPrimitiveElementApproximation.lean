@@ -32,7 +32,7 @@ theorem outputMatrix (γ : PadicAlgCl l) : ∃ β, β ∉ ℚ_[l]⟮γ⟯ := by
     exact_mod_cast Int.eq_one_of_mul_eq_one_right r.cast_nonneg ((c.valuation_pow r).symm.trans (z ▸ Padic.valuation_p))))
       (Subtype.ext (by simp [e])) (monic_X_pow_sub_C _ b.ne_zero), natDegree_X_pow_sub_C] at this
   omega
-theorem controlled_approx_of_same_point {G : ℤ_[l][X]} (m : G.Monic) {α : PadicAlgCl l} (h : aeval α G = 0) {c : ℤ_[l]} (n : G.eval c ≠ 0) : ∃ N, ∀ f w : ℤ_[l][X],
+theorem exists_perturbation_exponent_roots_mem_adjoin {G : ℤ_[l][X]} (m : G.Monic) {α : PadicAlgCl l} (h : aeval α G = 0) {c : ℤ_[l]} (n : G.eval c ≠ 0) : ∃ N, ∀ f w : ℤ_[l][X],
     f.Monic → f.natDegree = G.natDegree + 1 → f = (X - C c) * G + C ((l : ℤ_[l]) ^ N) * w →
       (∃ x : PadicAlgCl l, aeval x f = 0 ∧ α ∈ ℚ_[l]⟮x⟯) ∧ ∃ y : ℤ_[l], aeval y f = 0 := by
   have i := Algebra.IsIntegral.isIntegral (R := ℚ_[l]) (A := PadicAlgCl l)
@@ -79,7 +79,7 @@ theorem exists_irreducible_prime_degree (α : PadicAlgCl l) (n : ℕ) : ∃ f : 
   have G := g1.mul (monic_X_pow e)
   rw [← natDegree_X_pow (R := ℤ_[l]) e, ← g1.natDegree_mul (monic_X_pow e)] at he
   obtain ⟨c, hc⟩ := not_forall.1 fun z : ∀ c, (g * X ^ e).eval c = eval c 0 => G.ne_zero (Polynomial.funext z)
-  obtain ⟨N, hN⟩ := controlled_approx_of_same_point G (α := y • α) (by rw [map_mul, aeval_def, g2, zero_mul]) (eval_zero (x := c) ▸ hc)
+  obtain ⟨N, hN⟩ := exists_perturbation_exponent_roots_mem_adjoin G (α := y • α) (by rw [map_mul, aeval_def, g2, zero_mul]) (eval_zero (x := c) ▸ hc)
   obtain ⟨u, hu⟩ := ((PadicInt.isUnit_iff.2 (PadicInt.norm_natCast_eq_one_iff.2 ((Nat.coprime_primes Fact.out hp).2
     (show l ≠ p by omega)))).pow 2).exists_right_inv
   have hAffineDegreeLt : ∀ {R : Type} [CommRing R] (a b : R) {v : R[X]}, v.degree < p → (C a + C b * v).degree < p := fun a b v h =>

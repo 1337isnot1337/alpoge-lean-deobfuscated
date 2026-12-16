@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.C
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial
-open PureShimuraBounds2 (A ContainsSpecialLinear2 isBoundedDatum ReducedFourVertexData LevelFunction GroundRelation StrongGrowth hxPolar)
+open PureShimuraBounds2 (A ContainsSpecialLinear2 isBoundedDatum ReducedFourVertexData LevelFunction MonotoneWithAckermannLowerBound StrongGrowth hxPolar)
 open PureShimuraBounds2.HeightSizeComparisons (V BoundedWittIndex)
 open Siegel2 (CoordinateFamily)
 open GrowthBounds (ComplexDegreeBound TowerZeroBound ComplexFunction)
@@ -44,7 +44,7 @@ def firstBlockLevelBound : Prop := (∀ (D D' E : Datum2) e R y y', LinearGroup.
     LevelFunction D (F R) (π τ)
 def AdmissibleVectorBound : Prop := ∀ g r (B : MixedDatum g) R, g + r ≤ R → IsBoundedContext B R → ∀ (N : ℕ) (l : B.L r) p, 1 ≤ N → MixedShimura2.IsReducedMixedPoint (1 / R) p.1 → LevelFunction B.D R p.2 →
   IsAdmissibleExtension l p → SizeAtMost2 l N → ∃ v, MixedShimura3.N.GaussianFiltrationData l (F R * N ^ F R) v
-def VectorBoundImplication : Prop := MixedShimura2.BoundedLieEquationsStatement → PureShimura2.F.SpecialLieStructure → GroundRelation F → PureShimuraBounds2.AdaptedPolynomialBasis F → firstBlockLevelBound F → AdmissibleVectorBound (hxPolar F)
+def VectorBoundImplication : Prop := MixedShimura2.BoundedLieEquationsStatement → PureShimura2.F.SpecialLieStructure → MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → firstBlockLevelBound F → AdmissibleVectorBound (hxPolar F)
 def RecordBoundImplication : Prop := PfaffianTupleParametrization → StrongGrowth F → PureShimuraBounds2.HeightSizeComparisons.EffectiveDomainAndChartBounds F → PureShimuraBounds2.ThetaChartSetup.BoundedThetaSetupExists F S → RecordCountingBound (hxPolar F) S
-def pointCountingAssembly : Prop := BoundedSeminormKernelGenerators → GroundRelation F → RecordCountingBound F S → firstBlockLevelBound F → AdmissibleVectorBound F → AnalyticCurveCounting (hxPolar F) S ∧ PairedCurveCounting (hxPolar F) S
+def pointCountingAssembly : Prop := BoundedSeminormKernelGenerators → MonotoneWithAckermannLowerBound F → RecordCountingBound F S → firstBlockLevelBound F → AdmissibleVectorBound F → AnalyticCurveCounting (hxPolar F) S ∧ PairedCurveCounting (hxPolar F) S
 end ShimuraComponentBounds.C

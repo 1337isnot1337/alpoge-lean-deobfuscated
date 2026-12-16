@@ -26,7 +26,7 @@ omit [Fintype ι] in
 theorem diagonal_bounded [CommRing K] (b : ContainsSpecialLinear2 R) {d : ι → K} (h : IsIrreducibleClosed R d) : Condition R (diagonal d) := fun i j => by
   rw [diagonal_apply]; split_ifs; exacts [h i, bounded_zero3 (b2 b)]
 section
-variable (g : GroundRelation F) (b : ContainsSpecialLinear2 R)
+variable (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R)
 include g b
 theorem re_bounded {z : ℂ} (h : flagWeightsSatisfy R z) : flagWeightsSatisfy (F R) z.re := alg_bound_mono ((coordinate_height_transfer.2.2 R z b).1 h (0 : Fin 2)) (ack_le_ground g R)
 theorem im_bounded {z : ℂ} (h : flagWeightsSatisfy R z) : flagWeightsSatisfy (F R) z.im := alg_bound_mono ((coordinate_height_transfer.2.2 R z b).1 h (1 : Fin 2)) (ack_le_ground g R)

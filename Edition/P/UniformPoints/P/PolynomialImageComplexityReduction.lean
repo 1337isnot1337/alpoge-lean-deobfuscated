@@ -56,7 +56,7 @@ theorem bounded_decomposition_of_hypersurface (u : Finset ι) (p : Set (ι → k
     · by_cases d0 : pderiv none R = 0
       · obtain ⟨q, rfl⟩ := exists_rename_of_pderiv_none_eq_zero d0
         exact (H Z (hDataZ.mono l) hNonzero ⟨q, fun z => hRNe8 (by rw [z, map_zero]), hR⟩).mono (by omega)
-      have d1 := shiftDerivation none R
+      have d1 := totalDegree_pderiv_le none R
       have d2 := totalDegree_pos_of_not_isUnit hRNe8 un
       have hCardBound : IsCutOutInDegree2 e (polynomialZeroLocus {x ∈ Z | specializeGeneric u x (pderiv none R) ≠ 0}) := by
         have := he Z _ (fun i => X (.inl i)) (hDataZ.mono (by omega)) ((indexWeight _ (totalDegree_gen_le_two u (fun i => X (.inl i)) (fun j => X (.inr j))

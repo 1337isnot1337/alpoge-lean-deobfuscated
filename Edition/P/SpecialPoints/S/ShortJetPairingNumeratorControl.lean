@@ -41,7 +41,7 @@ theorem eval_bound_of_polynomial_rep (m0 : FrobeniusNorm m R) {f} (h : SubFamily
     rw [coeff_map]; exact K.P.height_bound_map _ (p.2 α)⟩ (boundedPoly_C (of_int_cast_abs_le (Int.ofNat_le.2 (K.P.eq_zero_of_zsmul_eq_zero m0.1 (k := 1))) (K.P.eq_zero_of_zsmul_eq_zero m0.1))) (by simp)
       (by rw [eval_C, Int.cast_one, mul_one, eval_map, comp_aeval_apply]; rfl)
 
-theorem coordinateTail (g : GroundRelation F) (r1 : AlgRelTransitivity F) (en : M.BoundedIntegralProps F) (gatherAt : genericDerivativeBound F) (hRowTransition : boundedRowTransition F) (kl : realizedFrameIdentities) {D : Datum2} {o : TorsionExponents T D} {K : scaleFactor5.LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {ψ}
+theorem coordinateTail (g : MonotoneWithAckermannLowerBound F) (r1 : AlgRelTransitivity F) (en : M.BoundedIntegralProps F) (gatherAt : genericDerivativeBound F) (hRowTransition : boundedRowTransition F) (kl : realizedFrameIdentities) {D : Datum2} {o : TorsionExponents T D} {K : scaleFactor5.LocalAlgebraicChart D} {μ : DifferentialFieldModel K} {ψ}
     {a₀ a : complementDigitSum m n} {c₀ c : matrixSubring2.FiniteCoords μ n} {L : Subring T.F} {P : isChartPlace L N n} {𝓔 e e' f} {v v' : List (Fin n)}
     {w : Fin N → List (Fin n)} {b : Fin N → Fin n} (ms : HasBoundedModelData m R) (hIgnore : hasSplitHeight μ o m ψ) (gp : FrameworkConditions ξ ε)
     (h₀ : ∀ b, ψ (a₀.t b) = c₀.t b ∧ ∀ f, ψ (a₀.d b f) = c₀.δ b (ψ f)) (h : ∀ b, ψ (a.t b) = c.t b ∧ ∀ f, ψ (a.d b f) = c.δ b (ψ f))

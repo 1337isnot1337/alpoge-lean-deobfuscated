@@ -13,7 +13,7 @@ namespace PureShimura2.keyEstimate.X
 open Matrix PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3 PureShimura2.L PureShimura2.hwLe.natSmulCancels
 open normProduct (Place2 IsBoundedIsogeny Eqv DiagonalTorsion queryKey criterion_of_coordinate_denominators)
 
-theorem gram_reduction {F : ℕ → ℕ} {𝒮 : Scheme2} (inducedMap : PureShimuraBounds2.GroundRelation F) (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_statement_of_theta_inputs : AdjointBasisCongruenceSpan) (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) (hDecomp28 : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) (nb : PureShimuraBounds2.M.RepSubgroupConjAndIndex F)
+theorem gram_reduction {F : ℕ → ℕ} {𝒮 : Scheme2} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (hCombined3 : LinearGroup.IntegralScalingHeightBound) (main_statement_of_theta_inputs : AdjointBasisCongruenceSpan) (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) (hDecomp28 : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) (nb : PureShimuraBounds2.M.RepSubgroupConjAndIndex F)
     (tor : PureShimuraBounds2.M.ConditionalRationalTorsionBound F) : PureShimuraBounds2.M.QuadraticFieldExtensionBound (PureShimuraBounds2.hxPolar F) 𝒮 := fun D 𝔱 ρ C M T o m R hRSpec hSizeData => by
   classical
   have one := hRSpec.1

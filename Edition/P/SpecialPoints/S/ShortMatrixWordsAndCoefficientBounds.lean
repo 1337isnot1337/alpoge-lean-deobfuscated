@@ -432,17 +432,17 @@ theorem triple_ack_three_le_A_nine (x : ℕ) : ack 3 (ack 3 (ack 3 x)) ≤ A 9 x
   unfold A; rw [e]
   exact h3.trans (hm.iterate 3 (Function.id_le_iterate_of_id_le hIdLeAck 6 x))
 
-theorem le_growth_function3 {F : ℕ → ℕ} (g : GroundRelation F) (y : ℕ) : y ≤ F y := by
+theorem le_growth_function3 {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (y : ℕ) : y ≤ F y := by
   have hIdLeAck : id ≤ ack 6 := fun y => (lt_ack_right 6 y).le
   exact (Function.id_le_iterate_of_id_le hIdLeAck 9 y).trans (g.le y)
 
-theorem double_apply_le_iterated_bound {F : ℕ → ℕ} (g : GroundRelation F) (R : ℕ) : F (F R) ≤ hxPolar F R := by
+theorem double_apply_le_iterated_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : F (F R) ≤ hxPolar F R := by
   have hIdLeAck : id ≤ F := fun y => le_growth_function3 g y
   have e : F^[99] R = F^[97] (F^[2] R) := by rw [← Function.iterate_add_apply]
   unfold hxPolar; rw [e]
   exact Function.id_le_iterate_of_id_le hIdLeAck 97 _
 
-theorem adjoint_span_of_dominating_bound (F G : ℕ → ℕ) (g : GroundRelation F) (hG : ∀ R, hxPolar F R ≤ G R) (red : AdaptedPolynomialBasis F)
+theorem adjoint_span_of_dominating_bound (F G : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) (hG : ∀ R, hxPolar F R ≤ G R) (red : AdaptedPolynomialBasis F)
     (to_combined_input : PureShimura2.ModPFrobenius.AdjointBasisCongruenceSpan) : AdjointBasisCongruenceSpan G := by
   intro D M R hSd hMiddleHyp hTi i
   obtain ⟨hGrowth, hInvariant, hy⟩ := hSd
@@ -504,7 +504,7 @@ theorem adjoint_span_of_dominating_bound (F G : ℕ → ℕ) (g : GroundRelation
   · rw [hT', heq]
     rfl
 
-theorem adjoint_span_of_iterated_bound (F : ℕ → ℕ) (g : GroundRelation F) (red : AdaptedPolynomialBasis F) (to_combined_input : PureShimura2.ModPFrobenius.AdjointBasisCongruenceSpan) : AdjointBasisCongruenceSpan (hxPolar F) :=
+theorem adjoint_span_of_iterated_bound (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) (red : AdaptedPolynomialBasis F) (to_combined_input : PureShimura2.ModPFrobenius.AdjointBasisCongruenceSpan) : AdjointBasisCongruenceSpan (hxPolar F) :=
   adjoint_span_of_dominating_bound F (hxPolar F) g (fun _ => le_rfl) red to_combined_input
 
 end Final

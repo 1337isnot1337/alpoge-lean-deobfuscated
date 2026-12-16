@@ -35,7 +35,7 @@ theorem rank_embedding_mono {w r : ℕ} {z : Vec2 D.n ℝ → Fin r → ℂ} (E 
     (E.dim M' k n f a b c).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ l)), E.boundedCoannihilator, E.exists_uniform_bound8, E.modular_form_division_statement⟩
 theorem factorial_denominator_bound (h : ReducedFourVertexData B α) : hasBoundedDenominator B.factorial α := ⟨_, B.factorial_pos, le_rfl, fun i j =>
   Nat.dvd_factorial (α i j).den_pos ((everyAtom.algebraic_height_properties B _ (EqualityExpansion.height_bound_map (Rat.castHom ℂ) (h i j))).2.2.2.2.2.2 _ rfl).1⟩
-theorem exists_iterate_scale {F : ℕ → ℕ} (g : GroundRelation F) (b : ContainsSpecialLinear2 B) : ∃ s : Sc, (∀ j, s.affineLineGrading j = F^[j] B) ∧ (∀ j, F (s.affineLineGrading j) = s.affineLineGrading (j + 1)) ∧
+theorem exists_iterate_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 B) : ∃ s : Sc, (∀ j, s.affineLineGrading j = F^[j] B) ∧ (∀ j, F (s.affineLineGrading j) = s.affineLineGrading (j + 1)) ∧
     ∀ i j k, k ≤ 9 * i → A k (s.affineLineGrading j) ≤ s.affineLineGrading (i + j) := ⟨scaleOfGrowthBound g b, fun _ => rfl, fun j => ((scaleOfGrowthBound g b).succ_of_scale_by_q j).symm, fun i j _ h =>
   (aLeM g h _).trans_eq (Function.iterate_add_apply F i j B).symm⟩
 

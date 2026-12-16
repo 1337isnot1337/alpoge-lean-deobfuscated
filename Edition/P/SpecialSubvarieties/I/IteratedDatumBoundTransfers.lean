@@ -12,7 +12,7 @@ import P.SpecialPoints.I.IntegralDescentBoundStatements
 set_option autoImplicit false
 namespace ShimuraComponentBounds.DomainPointBounds
 open PureShimura2 PureShimuraBounds2 PureShimuraBounds2.K
-variable {F : ℕ → ℕ} (g : GroundRelation F)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem product_bound_iter (pd : LinearGroup.ProductDatumExists) : boundedProductDatum (hxPolar F) := fun D D' R a b =>
   let ⟨E, e, h⟩ := pd D D'; ⟨E, e, h, ValuationMatrixBounds.bounded_datum_mono2 (bounded_product_datum3 h a b) (le_affineLineGrading_of_le (scaleOfGrowthBound g a.1) (R + R) 99)⟩

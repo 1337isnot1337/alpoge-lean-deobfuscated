@@ -1,6 +1,6 @@
 /- Reading edition
-Derives integrality of connected smooth schemes over fields from local irreducibility and
-proves surjectivity of spectrum maps induced by field homomorphisms.
+Uses connected fibers and reduced local rings to deduce geometric integrality
+and semiabelian reduction for a smooth proper model with compatible group law.
 -/
 
 import P.AbelianHeights.P.ProperModelIntegrality

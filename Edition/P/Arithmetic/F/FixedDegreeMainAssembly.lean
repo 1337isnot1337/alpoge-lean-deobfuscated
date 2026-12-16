@@ -1,6 +1,6 @@
 /- Reading edition
-Assembles the fixed-degree main theorem by applying a single combining lemma to seven
-previously established component results, with no further argument in this file.
+Integral scaling estimates imply adelic basis reduction. The proof combines lattice
+finiteness, a basis adapted to successive minima and bounds for the sizes of its vectors.
 -/
 
 import P.Arithmetic.P.PairedTorsionStageConstruction

@@ -69,6 +69,6 @@ theorem CanonicalHeights2.P.coord3 : CanonicalHeights2.AbelianVarietyOfProjectiv
   intro k _ ι G _ _ x L hAddLaw iL inj hCompat hEmbed ex
   obtain ⟨_, scaleChain⟩ := act2 (L := L) hAddLaw.ne hAddLaw.add (AbelianVarietyArithmetic.absoluteGaloisGroup k) (fun g m p w => m _ (iL p w)) inj fun g m a => ex (.ofRingEquiv (f := g) fun z => m z z.2) a
   obtain ⟨⟨X, g, p, i⟩, c, θ, -, co, -⟩ := Torsion5.GaloisProjVariety.exists_abelian_variety_of_sub_law (k := k) (x := x) ⟨⟨0⟩, hAddLaw.ne, fun a b r e => inj a b ⟨r, fun z => hAddLaw.ne a (by rw [e, z, zero_smul]), e⟩, scaleChain,
-    fun y n h => (hCompat y n h).imp fun a u => u.imp fun _ v => v.2, hEmbed⟩ (additionLawsExistIff (L := L) hAddLaw.ne hAddLaw.add)
+    fun y n h => (hCompat y n h).imp fun a u => u.imp fun _ v => v.2, hEmbed⟩ (exists_bihomogeneous_sub_law (L := L) hAddLaw.ne hAddLaw.add)
   let A : ArithmeticCore.AbelianHeights2.AbelianVariety2 k := ⟨X, g, p, i⟩
   exact ⟨A, copyIndex (A := A) c (Fintype.equivFin ι).symm, θ, (Fintype.equivFin ι).symm, admissible_of_choice (A := A) c θ co _, embed2 (A := A) c θ co, den (A := A) c θ co⟩

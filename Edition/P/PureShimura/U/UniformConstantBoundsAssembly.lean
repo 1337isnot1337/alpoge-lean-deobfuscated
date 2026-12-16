@@ -100,7 +100,7 @@ theorem adapted_valuation_estimates_quant {bitBound : ℕ} (exists_model_with_gi
       obtain ⟨α, rfl⟩ := (isUnit_iff_isUnit_det α).2 a2.2.1.isUnit
       have nd : ∀ l' : pairConsistencyIndicator, l' ≠ l → ∀ j, ¬ l'.1 ∣ l.1 ^ j := fun l' a j b =>
         a (Subtype.ext ((Nat.prime_dvd_prime_iff_eq l'.2 l.2).1 (l'.2.dvd_of_dvd_pow b)))
-      refine ⟨α, (hG α).2 ⟨a1, hAlpha _ (ce ▸ G.fix_advice.1.1)⟩, controlled_approx_of_same_point ?_, fun l' a => ⟨gl_conj_mem_variation a2 (nd l' a j), hPolar (by rwa [Nat.cast_pow]) (nd l' a i)⟩⟩
+      refine ⟨α, (hG α).2 ⟨a1, hAlpha _ (ce ▸ G.fix_advice.1.1)⟩, mem_of_norm_sub_one_lt_one ?_, fun l' a => ⟨gl_conj_mem_variation a2 (nd l' a j), hPolar (by rwa [Nat.cast_pow]) (nd l' a i)⟩⟩
       rw [Units.val_mul, ← u.inv_mul, ← mul_sub, hu]
       exact (norm_mul_le_of_le hDetNe22.2.1 le_rfl).trans_lt ((lt_inv_mul_iff₀ relativeMass).1 (by rw [mul_one]; exact (norm_lt_iff_entries (inv_pos.2 relativeMass)).2 hFinal))
     · obtain ⟨ω, o⟩ : ∃ ω, ω = shiftedCoordEval l (std_properties (w N)) := ⟨_, rfl⟩

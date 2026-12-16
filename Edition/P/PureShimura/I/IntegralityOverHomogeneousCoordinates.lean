@@ -81,7 +81,7 @@ theorem wt {Γ : R →ₐ[ℂ] F} {t : F} (T : IsTranscendentalOver Γ t) {ξ : 
   refine congrArg _ (Finset.sum_congr rfl fun i _ => (congrArg (· * _) (aeval_homogeneous_mul_pow Γ t ξ (homogeneousComponent_isHomogeneous _ _))).trans ?_)
   rw [a i, Polynomial.coeff_mul_C, Polynomial.coeff_mul_X_pow, co, map_mul, map_pow]
   ring
-theorem gen {A : Type} {𝓕 : ℕ → Set (A → ℂ)} {Z : Set A} (G : GroundRelation 𝓕) (h : IsIntegralZeroSet 𝓕 Z) : ∃ (F : Type) (_ : Field F) (_ : Algebra ℂ F)
+theorem gen {A : Type} {𝓕 : ℕ → Set (A → ℂ)} {Z : Set A} (G : IsGradedFunctionAlgebra 𝓕) (h : IsIntegralZeroSet 𝓕 Z) : ∃ (F : Type) (_ : Field F) (_ : Algebra ℂ F)
     (Γ : (A → ℂ) →ₐ[ℂ] F) (t : F), IsTranscendentalOver Γ t ∧ (∀ f, (∀ y ∈ Z, f y = 0) → Γ f = 0) ∧ ∀ k, ∀ f ∈ 𝓕 k, Γ f = 0 → ∀ y ∈ Z, f y = 0 := by
   obtain ⟨P, _, a, b⟩ := (RingHom.ker (Pi.ringHom fun y : Z => Pi.evalRingHom (fun _ : A => ℂ) y)).exists_le_prime_disjoint
     ⟨⟨{f | (∃ k, f ∈ 𝓕 k) ∧ ¬ ∀ y ∈ Z, f y = 0}, fun ⟨⟨j, a⟩, a'⟩ ⟨⟨k, b⟩, b'⟩ => ⟨⟨_, G.mul j k _ a _ b⟩,

@@ -33,7 +33,7 @@ theorem vanishingLocus2 {I P : Ideal (MvPolynomial (Fin N) k)} [P.IsPrime] (le :
   replace hy : ∀ f, aeval y f = 0 ↔ f ∈ P := fun f => (hy f).trans Ideal.Quotient.eq_zero_iff_mem
   obtain ⟨w, hw⟩ := hNullstellensatz3 L (algebraMap k L) y (fun z => x0 ((hy _).1 (by rw [aeval_X, z]; rfl))) fun f m => (hy f).2 (le m)
   obtain ⟨R, hRNe11, h⟩ := exists_algebraic_relation_of_trdeg_le ((hDerivData.up top w fun δ => hw _ fun f m =>
-    (hDerivData.shiftDerivation δ y f).symm.trans (by rw [(hy f).2 (le m), map_zero])).trans_eq (by simp)) y l
+    (hDerivData.derivation_aeval_eq_sum_pderiv δ y f).symm.trans (by rw [(hy f).2 (le m), map_zero])).trans_eq (by simp)) y l
   obtain ⟨a, ha⟩ := exists_linear_form_of_homogeneous_one hl
   obtain ⟨e, he⟩ : l 0 ∈ (I.colon {aeval l R}).radical := ha ▸ sum_mem fun j _ => by
     rw [smul_eq_C_mul]

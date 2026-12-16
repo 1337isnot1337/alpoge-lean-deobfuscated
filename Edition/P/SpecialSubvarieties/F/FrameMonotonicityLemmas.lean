@@ -12,16 +12,16 @@ import P.SpecialSubvarieties.H.HeightsDegreesAndHomogenization
 set_option autoImplicit false
 namespace ShimuraComponentBounds.J
 open PureShimura2 MixedShimura3
-open PureShimuraBounds2 (GroundRelation StrongGrowth hxPolar)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound StrongGrowth hxPolar)
 open PureShimuraBounds2.J (IsMonotoneSubadditive B)
 abbrev Frame2 := PureShimuraBounds2.J.Frame2
 variable {m i : ℕ} {S : Scheme2} {X Y : (ℕ → ℕ) → Prop}
 theorem up (h : Frame2 m i X) (m' i' : ℕ) (a : m ≤ m' := by decide) (b : i ≤ i' := by decide) : Frame2 m' i' X := fun _ g l => PureShimuraBounds2.J.Frame2.at h g l i' a b
 theorem hAnalytic2 (h : Frame2 m i X) (h' : Frame2 m i Y) : Frame2 m i fun F => X F ∧ Y F := fun F g l => ⟨h F g l, h' F g l⟩
-theorem intStep (j : ∀ F, GroundRelation F → X F → Y (hxPolar F)) (h : Frame2 m i X) : Frame2 m (1 + i) Y := PureShimuraBounds2.J.Frame2.shiftedCentralBlock fun F g l => j _ (PureShimuraBounds2.J.ground_iterated_scale g i) (h F g l)
+theorem intStep (j : ∀ F, MonotoneWithAckermannLowerBound F → X F → Y (hxPolar F)) (h : Frame2 m i X) : Frame2 m (1 + i) Y := PureShimuraBounds2.J.Frame2.shiftedCentralBlock fun F g l => j _ (PureShimuraBounds2.J.ground_iterated_scale g i) (h F g l)
 theorem hJT {X Y : (ℕ → ℕ) → Scheme2 → Prop} (j : ZilberPinkAssembly X Y) (p : Frame2 m i (TenVarPoly · S)) (h : Frame2 m i (X · S)) : Frame2 m (1 + i) (Y · S) :=
   PureShimuraBounds2.J.Frame2.shiftedCentralBlock fun F g l => j _ S (p F g l) (h F g l)
-theorem lo (M : IsMonotoneSubadditive Y) (k n : ℕ) (j : ∀ F, GroundRelation F → X F → Y (hxPolar^[k] (PureShimuraBounds2.integerLogHeight (hxPolar^[n] F)))) (h : Frame2 m i X) (a : 6 ≤ m := by decide)
+theorem lo (M : IsMonotoneSubadditive Y) (k n : ℕ) (j : ∀ F, MonotoneWithAckermannLowerBound F → X F → Y (hxPolar^[k] (PureShimuraBounds2.integerLogHeight (hxPolar^[n] F)))) (h : Frame2 m i X) (a : 6 ≤ m := by decide)
     (b : n + i ≤ 999 := by decide) : Frame2 (m + 1) k Y :=
   PureShimuraBounds2.J.Frame2.integerLogHeight M k (i := n + i) (fun g => by rw [Function.iterate_add_apply]; exact j _ (PureShimuraBounds2.J.ground_iterated_scale g i) (h _ g le_rfl)) a b
 theorem holds_of_height_nonneg : IsMonotoneSubadditive (uniformIntegralSizeFromHeight · S) := fun F G l h D R s y k _ ξ t p w => by

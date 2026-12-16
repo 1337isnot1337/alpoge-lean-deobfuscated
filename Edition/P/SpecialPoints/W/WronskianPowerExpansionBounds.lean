@@ -26,7 +26,7 @@ structure PointCountHypotheses : Prop where
 variable {F : ℕ → ℕ}
 theorem height_dominated_of_expansions (hCubeMul : 3 ∣ M) (h : HasLocalProductExpansion.LaurentPoly D M η w) : Db D w η := ⟨h.1, fun j f a =>
   let ⟨_, p1, p2⟩ := (h.2 j f).1 (homogeneous_of_dvd_level a hCubeMul); (hb p1).imp fun _ c y m => (congrArg norm (p2 y m)).trans_le (c _)⟩
-theorem selectCoordinateBlock (g : GroundRelation F) {R : ℕ} (z : ContainsSpecialLinear2 R) : ∃ L : ℕ → ℕ, Monotone L ∧ L 0 = R ∧ (∀ i, L (i + 1) = F (L i)) ∧ (∀ i, ContainsSpecialLinear2 (L i)) ∧
+theorem selectCoordinateBlock (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (z : ContainsSpecialLinear2 R) : ∃ L : ℕ → ℕ, Monotone L ∧ L 0 = R ∧ (∀ i, L (i + 1) = F (L i)) ∧ (∀ i, ContainsSpecialLinear2 (L i)) ∧
     (∀ i k, k ≤ 9 → A k (L i) ≤ L (i + 1)) ∧ ∀ i, L i = F^[i] R :=
   ⟨fun i => F^[i] R, fun _ _ h => ground_iterate_mono_index g h R, rfl, fun i => Function.iterate_succ_apply' F i R, fun i => le_trans z (ground_iterate_mono_index g i.zero_le R),
     fun i _ h => ((ack_iterate_mono_index2 h _).trans (g.le _)).trans_eq (Function.iterate_succ_apply' F i R).symm, fun _ => rfl⟩
@@ -39,7 +39,7 @@ theorem budget {e N K : ℕ} (z : ContainsSpecialLinear2 Z) (a : e ≤ Z) (b : w
   have : levelPowerOperator (hFrame7 z) N 0 := ⟨d⟩
   have : levelPowerOperator (hFrame7 z) K 0 := ⟨k⟩
   ⟨le_ack_six_of_scale_bound z _, le_ack_six_of_scale_bound z _, le_ack_six_of_scale_bound z _, le_ack_six_of_scale_bound z _, le_ack_six_of_scale_bound z _, le_ack_six_of_scale_bound z _, le_ack_six_of_scale_bound z _⟩
-theorem bounded_wronskian_power_expansion (H : PointCountHypotheses) (add7 : BoundedContractingStabilizers (A 20)) (g : GroundRelation F) : BoundedWronskianPowerExpansion F := fun D R q hs B b M w r η β m l u v hβ => by
+theorem bounded_wronskian_power_expansion (H : PointCountHypotheses) (add7 : BoundedContractingStabilizers (A 20)) (g : MonotoneWithAckermannLowerBound F) : BoundedWronskianPowerExpansion F := fun D R q hs B b M w r η β m l u v hβ => by
   obtain ⟨L, normExponent, hBlockCondition, hSelect5, exists_model_with_given_periods, la, li⟩ := selectCoordinateBlock g (le_trans q.sd.1 b)
   have lb : ∀ i, B ≤ L i := fun i => hBlockCondition.ge.trans (normExponent i.zero_le)
   have sd := fun i => isBoundedDatum_mono3 q.sd (b.trans (lb i))
@@ -89,7 +89,7 @@ theorem bounded_wronskian_power_expansion (H : PointCountHypotheses) (add7 : Bou
       (hkSpec y p.1.1 ((v' _ (normExponent (by omega)) y p).mono ((hSelect5 11).ge.trans (normExponent (by omega))))).imp fun _ x =>
         ⟨x.1, fun i => weight_mono4 (x.2.1 i) (la 15 3 (by omega)), fun i => weight_mono4 (x.2.2 i) (la 15 3 (by omega))⟩⟩).mono fun _ p => weight_mono4 p ?_
   exact ((ack_iterate_comp 2 9 _).ge.trans ((ack_monotone 2 (la 16 9 le_rfl)).trans (la 17 2 (by omega)))).trans ((normExponent (show 18 ≤ 99 by omega)).trans_eq (li 99))
-theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (channelSide : SingletonBaseCriterion) (g : GroundRelation F) (wr : BoundedWronskianPowerExpansion F) : NormalizedThetaFromFaithful F := fun D R q hs B b M m lv m0 powerFourBound => by
+theorem normalized_theta_from_faithful (hDistLe6 : ThetaBaseExistence) (monoElt : hLtMulDivSucc.ModelChartReductionBridge) (pr : hPowDiv2.QuotientGrowthBound) (channelSide : SingletonBaseCriterion) (g : MonotoneWithAckermannLowerBound F) (wr : BoundedWronskianPowerExpansion F) : NormalizedThetaFromFaithful F := fun D R q hs B b M m lv m0 powerFourBound => by
   obtain ⟨w, r, η, hWitnessCondition, l, u, v⟩ := hs B b M m lv m0 powerFourBound
   obtain ⟨β, hβ⟩ := (monoElt D).1
   obtain ⟨cd, c⟩ := ex monoElt hβ

@@ -104,7 +104,7 @@ theorem cast_val_of_dvd (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : E
     ∃ m ≤ F R' * (k * j + 1) ^ W.expTwoPiIDeriv D, ∃ (u : _ → Fin (Γ.relIndex (D.level2 M)) → Fin m → ℂ), ∃ o, ApproximableFamily D M (k * j) u Γ o :=
   sh D M (k * j) _ Γ le hCubeMul i0 (fun n f => Q.dim R' h Γ _ n f v)
     (aevalTower_aeval_scaled D M k r θ 𝒯 M0 hCubeMul B wt Γ le c _ z l₁ l₂ l₃ (l₄.trans (Nat.le_mul_of_pos_left j wt.1)))
-theorem mid (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : EquivariantFamilyOfSeparatingForms) (scaleChain : BoundedFiberPolynomialExists) (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) {F : ℕ → ℕ} (g : GroundRelation F) {R : ℕ} (b : ContainsSpecialLinear2 R)
+theorem mid (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : EquivariantFamilyOfSeparatingForms) (scaleChain : BoundedFiberPolynomialExists) (hFlatRep : AugmentedCoordinateModelBound) (re : GramDeterminantAndGenerationBounds) (hFinMod : ProjectiveModelOfCoordinates) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ContainsSpecialLinear2 R)
     (one : ∀ T ∈ 𝒯, T.card = 1) (le : ∀ a, a ∣ M → D.level2 M ≤ D.level2 a) (Q : hBetaLe5.BoundedFormData F D ((scaleOfGrowthBound g b).affineLineGrading 1)) (finiteIndex : Index2 D.L D.y₀ Γ R)
     (l : M ≤ R) (l' : D.n ≤ R) (n1 : r ≤ (scaleOfGrowthBound g b).affineLineGrading 2) (neg_one_zpow_mul_self3 : k ≤ (scaleOfGrowthBound g b).affineLineGrading 2) (redMap : coeffBound2 ((scaleOfGrowthBound g b).affineLineGrading 9) (· ∈ natSmulCancels D.X θ)) :
     Pair D.L D.y₀ (Γ ⊓ D.level2 M) M ((scaleOfGrowthBound g b).affineLineGrading 99) := by
@@ -141,7 +141,7 @@ theorem mid (aevalTower_aeval_scaled : SeparatingFormsExist) (sh : EquivariantFa
     ⟨p1.1.trans e, fun μ => bounded_polynomial_root_mono (p1.2 μ) e⟩ c1 valuation_condition_algebraic_iff) ((ack_iterate_le g b 16 3 e').trans (scaleOfGrowthBound g b).up)
 end
 theorem pair2 : ModelPairConstruction := fun aevalTower_aeval_scaled sh scaleChain hFlatRep re hFinMod F ok al n L J M s m sl M0 hCubeMul l Γ finiteIndex => by
-  have g := ok.inducedMap.1.toGroundRelation
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
   have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
   have o : ∀ i, s ≤ (scaleOfGrowthBound g b).affineLineGrading i := fun i => le_self_add.trans ((scaleOfGrowthBound g b).up (Nat.zero_le i))
   have hGradingOk : ∀ i, Small2 L ((scaleOfGrowthBound g b).affineLineGrading i) := fun i => ⟨sl.1.trans (o i), fun a j k => (sl.2 a j k).trans (Int.ofNat_le.2 (o i))⟩

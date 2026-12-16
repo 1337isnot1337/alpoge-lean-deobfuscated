@@ -68,7 +68,7 @@ theorem complexity_of_coordinate_product_map {σ τ : Type} [Fintype σ] [Fintyp
     simp only [ev, map_mul, map_prod, eval_X]
     rfl
   exact complex_invariant_mono (P.predicate_comp (standardProductBasis (standardProductBasis n)) (standardProductBasis (standardProductBasis (lexKey_pi.le.trans l'))) (P.eq_zero_of_zsmul_eq_zero (hundred_le_lam (hundred_le_lam B))) q (complex_invariant_mono z (standardProductBasis (standardProductBasis le_rfl)))) (AlgebraicHeight.iterate_le_A_one_of_large (hundred_le_lam (hundred_le_lam B)))
-theorem discriminant_estimates_le_bound {F : ℕ → ℕ} (hGrowth38 : GroundRelation F) (exists_model_with_given_periods : ContainsSpecialLinear2 R) {σ : Type} [Fintype σ] {k i w r m : ℕ} (_ : k ≤ R) (_ : i ≤ R) (_ : w ≤ R)
+theorem discriminant_estimates_le_bound {F : ℕ → ℕ} (hGrowth38 : MonotoneWithAckermannLowerBound F) (exists_model_with_given_periods : ContainsSpecialLinear2 R) {σ : Type} [Fintype σ] {k i w r m : ℕ} (_ : k ≤ R) (_ : i ≤ R) (_ : w ≤ R)
     (c : Fintype.card σ ≤ R) (_ : r ≤ R) (_ : m ≤ R) : ∃ d, 1 + (k * i + w * (i * 1)) = d ∧ d ≤ F R ∧ (w + k) * d ≤ F R ∧
       Fintype.card σ + Fintype.card (Fin r) ≤ F R ∧ Fintype.card (Fin r × (Fin m → σ)) ≤ F R := by
   rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]

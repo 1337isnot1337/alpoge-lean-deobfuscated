@@ -57,7 +57,7 @@ theorem exists_power_dominating_sum {b c e : ℕ} (hAdmissible55 : ContainsSpeci
 theorem assemble_relation_input_bundle (a : OptimalSubvarietyInputs) (b : LieAndAnalyticInputs) (fl : PureShimuraBounds2.K.boundedPrimitiveElementStatement) (X : MixedShimura2.MixedArithmeticBounds.Ext) (hgZero2 : ZilberPink3.UniformThetaBoundsAndRelations) (lc : ZilberPink3.L.lieSizeHeightBound2) : ShimuraComponentBounds.ZilberPinkAssembly ShimuraComponentBounds.GaloisConjugateCompat ShimuraComponentBounds.torsionLevelFromDescentBounds := by
   intro F S hFS mk g M lv i f R h p pm d t ar
   replace pm : p ∈ i.B.X i.r := pm
-  have inducedMap := hFS.inducedMap.toGroundRelation
+  have inducedMap := hFS.inducedMap.toMonotoneWithAckermannLowerBound
   have hRLarge : 65536 ≤ R := h.2.1.1
   have badSet : ContainsSpecialLinear2 (F R) := hRLarge.trans (ShimuraComponentBounds.lt_growth_self inducedMap R).le
   have hLogT : PureShimuraBounds2.logT 3 R := ⟨three_pos, dvd_rfl, by omega⟩

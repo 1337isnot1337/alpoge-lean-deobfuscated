@@ -57,9 +57,9 @@ def CompatibleLiftAtFixedPoint : Prop := scaleFactor5.ForAllExpansions fun {D} K
 def CompatibleLiftsFromNormalizedTheta : Prop := ForallBoundedForm F fun D R => Has2 F D (NormalizedExpansion D) R → ∀ K Y, Condition F Y R → ∀ B ≥ R, ∀ N, logT N B → ∀ σ, IsTrivialOn (hxPolar (hxPolar F) B) σ →
   ParameterFiberPair σ (TaggedIndex (D := D) K Y N)
 def BoundedFormProperty : Prop := ∀ D R, isBoundedDatum D R → BoundedFormData F D R ∧ Has2 F D (NormalizedExpansion D) R
-def NormalizedThetaBoundsReduction : Prop := GroundRelation F → BoundedPeriodDichotomy F → ColumnsFromBoundedPeriods F → IrreducibleFormBounds F → SubFamilyStable F → BoundedIrreducibleDecomposition F → AdaptedPolynomialBasis F →
-  (∀ G, GroundRelation G → (SubFamilyStable G → RankEmbeddingsFromSampling G) ∧ (AdaptedPolynomialBasis G → ColumnTransferFromRankEmbeddings G) ∧ BlockDiagonalFactorization G ∧ FaithfulEmbeddingsFromColumns G ∧ NormalizedThetaFromFaithful G) → BoundedFormProperty (hxPolar^[9] F)
-def AutomorphicZilberPinkReduction : Prop := GroundRelation F → scaleFactor5.GenusTransferExists → scaleFactor5.LocalChartsExist → BoundedFormProperty F → BoundedIrreducibleDecomposition F → CongruenceLiftFixingCentralizer F →
-  (∀ G, GroundRelation G → FiniteSetPullbackReduction G ∧ ProjectiveThetaImageInvariance G ∧ ThetaPairInvarianceReduction G ∧ CompatibleLiftsFromNormalizedTheta G ∧ GaloisDescentProperty G) → existsAdmissibleThetaChoice (hxPolar^[9] F)
+def NormalizedThetaBoundsReduction : Prop := MonotoneWithAckermannLowerBound F → BoundedPeriodDichotomy F → ColumnsFromBoundedPeriods F → IrreducibleFormBounds F → SubFamilyStable F → BoundedIrreducibleDecomposition F → AdaptedPolynomialBasis F →
+  (∀ G, MonotoneWithAckermannLowerBound G → (SubFamilyStable G → RankEmbeddingsFromSampling G) ∧ (AdaptedPolynomialBasis G → ColumnTransferFromRankEmbeddings G) ∧ BlockDiagonalFactorization G ∧ FaithfulEmbeddingsFromColumns G ∧ NormalizedThetaFromFaithful G) → BoundedFormProperty (hxPolar^[9] F)
+def AutomorphicZilberPinkReduction : Prop := MonotoneWithAckermannLowerBound F → scaleFactor5.GenusTransferExists → scaleFactor5.LocalChartsExist → BoundedFormProperty F → BoundedIrreducibleDecomposition F → CongruenceLiftFixingCentralizer F →
+  (∀ G, MonotoneWithAckermannLowerBound G → FiniteSetPullbackReduction G ∧ ProjectiveThetaImageInvariance G ∧ ThetaPairInvarianceReduction G ∧ CompatibleLiftsFromNormalizedTheta G ∧ GaloisDescentProperty G) → existsAdmissibleThetaChoice (hxPolar^[9] F)
 
 end PureShimuraBounds2.hBetaLe5

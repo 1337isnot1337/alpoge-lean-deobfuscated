@@ -77,19 +77,19 @@ instance : MulAction (finiteRenamingGroup CoordSlot) (ExcessPairs A) where
   one_smul _ := Subtype.ext (Prod.ext (move_one _) rfl)
   mul_smul g h _ := Subtype.ext (Prod.ext (move_mul g h _) rfl)
 
-def toGroundRelation : (EquivariantBasisChanges A →₀ ℤ) →+ GroundRelation A := (Finsupp.linearCombination ℤ inducedMap).toAddMonoidHom
+def toGrothendieckSum : (EquivariantBasisChanges A →₀ ℤ) →+ BasisChangeGrothendieckGroup A := (Finsupp.linearCombination ℤ inducedMap).toAddMonoidHom
 
-theorem toGroundRelation_single (a : EquivariantBasisChanges A) : toGroundRelation (scaleParameter a) = inducedMap a :=
+theorem toGrothendieckSum_single (a : EquivariantBasisChanges A) : toGrothendieckSum (scaleParameter a) = inducedMap a :=
   (Finsupp.linearCombination_single _ _ _).trans (one_smul _ _)
 
-theorem ElementaryConstraint.to_ground_constraint {c : EquivariantBasisChanges A →₀ ℤ} {γ : ℝ} (h : ElementaryConstraint A c γ) : HasExcessBound (toGroundRelation c) γ := by
+theorem ElementaryConstraint.to_ground_constraint {c : EquivariantBasisChanges A →₀ ℤ} {γ : ℝ} (h : ElementaryConstraint A c γ) : HasExcessBound (toGrothendieckSum c) γ := by
   cases h with
-  | neg t => simpa only [map_neg, toGroundRelation_single] using HasExcessBound.neg2 t
-  | step hU => simpa only [toGroundRelation_single] using HasExcessBound.remove_basic_tensor (HasEntropyCost.of_mem_basicSubs hU)
-  | add a b => simpa only [map_sub, map_add, toGroundRelation_single, sub_self] using HasExcessBound.topPath (A := A)
-  | sub a b => simpa only [map_sub, map_add, toGroundRelation_single, sub_self] using HasExcessBound.topPath (A := A)
-  | commutant_bound_of_pow_sub hg h => simpa only [map_sub, toGroundRelation_single] using HasExcessBound.map25 (PolynomialAction.commutant_bound_of_pow_sub hg h)
-  | cut h => simpa only [map_sub, map_add, toGroundRelation_single] using HasExcessBound.map25 (PolynomialAction.cut2 h)
+  | neg t => simpa only [map_neg, toGrothendieckSum_single] using HasExcessBound.neg2 t
+  | step hU => simpa only [toGrothendieckSum_single] using HasExcessBound.remove_basic_tensor (HasEntropyCost.of_mem_basicSubs hU)
+  | add a b => simpa only [map_sub, map_add, toGrothendieckSum_single, sub_self] using HasExcessBound.topPath (A := A)
+  | sub a b => simpa only [map_sub, map_add, toGrothendieckSum_single, sub_self] using HasExcessBound.topPath (A := A)
+  | commutant_bound_of_pow_sub hg h => simpa only [map_sub, toGrothendieckSum_single] using HasExcessBound.map25 (PolynomialAction.commutant_bound_of_pow_sub hg h)
+  | cut h => simpa only [map_sub, map_add, toGrothendieckSum_single] using HasExcessBound.map25 (PolynomialAction.cut2 h)
 
 def constraintCoeffs (r : ExcessPairs A) : EquivariantBasisChanges A →₀ ℤ := r.1.1
 
@@ -102,7 +102,7 @@ theorem weightedGeneratorSum_single (r : ExcessPairs A) (k : ℕ) :
   Finsupp.sum_single_index (zero_smul _ _)
 
 theorem weighted_sum_ground_constraint (n : ExcessPairs A →₀ ℕ) :
-    HasExcessBound (toGroundRelation (InvariantForms.trivial_of_quartic_vanish constraintCoeffs n)) (n.sum fun r k => (k : ℝ) * r.1.2) := by
+    HasExcessBound (toGrothendieckSum (InvariantForms.trivial_of_quartic_vanish constraintCoeffs n)) (n.sum fun r k => (k : ℝ) * r.1.2) := by
   induction n using Finsupp.induction_linear with
   | zero => simpa [InvariantForms.trivial_of_quartic_vanish] using HasExcessBound.topPath (A := A)
   | add n n' hn hn' =>

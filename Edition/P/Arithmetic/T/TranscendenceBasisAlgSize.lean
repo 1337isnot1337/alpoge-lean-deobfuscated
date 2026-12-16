@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes that every element of a characteristic-zero field satisfies a bounded
-algebraic relation over any transcendence basis, and bundles this equivalence with the
-generator characterization of transcendence bases.
+Algebraic generators give a criterion for a tuple to form a transcendence
+basis. Given a finite transcendence basis in characteristic zero,
+the proof finds a bounded algebraic relation for each field element.
 -/
 
 module

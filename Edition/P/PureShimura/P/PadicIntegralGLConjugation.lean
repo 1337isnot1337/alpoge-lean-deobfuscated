@@ -25,11 +25,11 @@ variable (n l) in
 def rangeSubfield2 : Subgroup (padicGL n l) := (forall_mem_countable n l).toSubmonoid.units
 theorem levelStepCount : x ∈ rangeSubfield2 n l ↔ ‖x.1‖ ≤ 1 ∧ ‖x⁻¹.1‖ ≤ 1 := Submonoid.mem_units_iff _ x
 def IsBoundedConjugator (u : padicGL n l) : Prop := ‖u.1‖ ≤ l ^ n ∧ ‖u⁻¹.1‖ ≤ l ^ n
-theorem controlled_approx_of_same_point (h : ‖x.1 - 1‖ < 1) : x ∈ rangeSubfield2 n l := let ⟨_, a, b, c⟩ := exists_inverse_norm_le_one h; levelStepCount.2 ⟨b, Units.inv_eq_of_mul_eq_one_right a ▸ c⟩
+theorem mem_of_norm_sub_one_lt_one (h : ‖x.1 - 1‖ < 1) : x ∈ rangeSubfield2 n l := let ⟨_, a, b, c⟩ := exists_inverse_norm_le_one h; levelStepCount.2 ⟨b, Units.inv_eq_of_mul_eq_one_right a ▸ c⟩
 theorem norm_conj_le_of_scaled (h : IsBoundedConjugator u) {X : SquareMatrix n ℚ_[l]} {r : ℝ} (e : ‖X‖ ≤ ‖(l : ℚ_[l])‖ ^ (2 * n) * r) : ‖u⁻¹.1 * X * u.1‖ ≤ r := by
   refine (norm_mul_le_of_le (norm_mul_le_of_le h.2 e) h.1).trans_eq ?_
   rw [Padic.norm_p, inv_pow, mul_right_comm, ← pow_add, ← two_mul, mul_inv_cancel_left₀ (pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : l.Prime).ne_zero))]
-theorem conj_mem_variation (h : IsBoundedConjugator u) (d : l ^ (2 * n + 1) ∣ M) (e : ‖x.1 - 1‖ ≤ ‖(M : ℚ_[l])‖) : u⁻¹ * x * u ∈ rangeSubfield2 n l := controlled_approx_of_same_point (by
+theorem conj_mem_variation (h : IsBoundedConjugator u) (d : l ^ (2 * n + 1) ∣ M) (e : ‖x.1 - 1‖ ≤ ‖(M : ℚ_[l])‖) : u⁻¹ * x * u ∈ rangeSubfield2 n l := mem_of_norm_sub_one_lt_one (by
   have := (norm_conj_le_of_scaled h ((e.trans (norm_le_of_prime_pow_dvd d)).trans_eq (pow_succ _ _))).trans_lt trace_duality_and_real_span
   rwa [mul_sub, sub_mul, mul_one, Units.inv_mul] at this)
 theorem ackermann_bound_add_one_le_of_lt {y : padicGL n l} (h : x ∈ rangeSubfield2 n l) {r : ℝ} (e : ‖(x * y).1‖ ≤ r) : ‖y.1‖ ≤ r := by simpa using (norm_mul_le_of_norm_le_one (levelStepCount.1 h).2 _).trans e

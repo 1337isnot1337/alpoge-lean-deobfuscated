@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.H.RationalSlTwoWeights
 open Matrix PureShimura2 PureShimuraBounds2.K PureShimuraBounds2.K.P
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation hxPolar coeffBound2 isBoundedDatum ExplicitInequalities2 scaledThetaPairs complexEquality FiniteCoords)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar coeffBound2 isBoundedDatum ExplicitInequalities2 scaledThetaPairs complexEquality FiniteCoords)
 open Siegel2 (Orthogonal2 bound_of_combined_polynomial_families)
 open Siegel2.F (coordForm dim)
 

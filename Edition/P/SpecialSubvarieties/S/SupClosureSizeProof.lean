@@ -84,7 +84,7 @@ theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_pro
     rw [Pi.smul_apply, Fintype.linearCombination_apply, Finset.sum_apply]; exact (hk j).1.symm,
     fun j => (hk j).2.trans (Nat.cast_le.2 (GrowthBounds.le_E_succ_of_Le (k := 4) hContainsSL3 (.mul (.factorial3 (.pairSub le_rfl)) (.pairSub le_rfl))))⟩
 
-theorem size_bound_sup_closure_holds (a : OptimalSubvarietyInputs) (l1 : SpecialSubvarietyAxioms) (hLieInput2 : embeddingDomainCorrespondence) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.GaloisAnnihilatorHeightBound) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) {F : ℕ → ℕ} (G : PureShimuraBounds2.GroundRelation F) :
+theorem size_bound_sup_closure_holds (a : OptimalSubvarietyInputs) (l1 : SpecialSubvarietyAxioms) (hLieInput2 : embeddingDomainCorrespondence) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (li : PureShimuraBounds2.B.GaloisAnnihilatorHeightBound) (scaleChain : PureShimuraBounds2.Ackermann2.uniformAuxiliaryGeneratorBound) {F : ℕ → ℕ} (G : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) :
     sizeBoundSupClosure (PureShimuraBounds2.hxPolar F) := by
   rintro n D μ₀ p g r B 𝔲 e R U hUProp lie sp ⟨μ, m⟩
   have hContainsSL3 : PureShimuraBounds2.ContainsSpecialLinear2 R := hUProp.2.2.1.1.1

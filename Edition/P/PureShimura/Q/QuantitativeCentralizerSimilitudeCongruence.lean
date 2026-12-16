@@ -13,7 +13,7 @@ noncomputable section
 namespace PureShimura2.Lattice3.X
 open Matrix PureShimura2.L PureShimura2.MatrixGroup PureShimura2.ModPFrobenius NumberField
 open normProduct (Place2 IsBoundedIsogeny Eqv IsAdapted queryKey criterion_of_coordinate_denominators)
-theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShimuraBounds2.GroundRelation F) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (main_statement_of_theta_inputs : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) : PureShimuraBounds2.M.CentralizerSimilitudeCongr (PureShimuraBounds2.hxPolar F) := by
+theorem centralizer_similitude_congr_quantitative {F : ℕ → ℕ} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (main_statement_of_theta_inputs : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) : PureShimuraBounds2.M.CentralizerSimilitudeCongr (PureShimuraBounds2.hxPolar F) := by
   intro D M R sd lm hRel
   have ch := g.selectCoordinateBlock sd.1
   have lv := fun N => (canonical_heights_holds3 D N).1

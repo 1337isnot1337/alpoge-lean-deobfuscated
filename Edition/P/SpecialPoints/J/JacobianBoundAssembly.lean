@@ -108,7 +108,7 @@ theorem exists_auxiliary_tower_bound {a : ℕ} (h : 3 ≤ a) : ∃ u, a ≤ u �
     generalize AlgebraicHeight.scale2 (AlgebraicHeight.scale2 a) = u at this
     exact (Nat.mul_le_mul (Nat.add_le_add this (Nat.add_le_add_right (Nat.mul_le_mul (show _ ≤ 3 * u + 1 by omega) (Nat.add_le_add_right this 1)) _))
       (Nat.mul_le_mul this this)).trans (Nat.le.intro (k := u ^ 5 + 7 * u ^ 4 + 31 * u ^ 3 + 79 * u ^ 2 + 80 * u + 32) (by ring))
-theorem jacobianBound_scale (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F) (jac : existsUnitJacobianMinor F S) (nu : FrameDeterminantBounds F S) (up : DimensionUltraproduct F S) (ch : PeriodCoordinateTopology F) (sz : valuationBounds3 F) :
+theorem jacobianBound_scale (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (jac : existsUnitJacobianMinor F S) (nu : FrameDeterminantBounds F S) (up : DimensionUltraproduct F S) (ch : PeriodCoordinateTopology F) (sz : valuationBounds3 F) :
     ThetaChartLocalInvertibility (hxPolar F) S := fun D R b s l => by
   have hRLe21 : R ≤ F R := J.ground_iterate_mono_count g zero_le_one R
   have B : ContainsSpecialLinear2 (F R) := s.1.trans hRLe21

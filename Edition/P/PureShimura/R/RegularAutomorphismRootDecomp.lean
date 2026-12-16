@@ -1460,7 +1460,7 @@ theorem TaggedMatrixRank.upper_companion (hA : A.map (Int.cast : ℤ → ℚ) = 
 
 end AlgebraicEstimates
 
-section GroundRelation
+section LieLatticeRootSpaces
 open PureShimura2
 variable {n : ℕ} {L : LieLattice2 n} {𝔱 : Submodule ℚ (Fin n → ℚ)}
 
@@ -1544,7 +1544,7 @@ theorem TaggedMatrixRank.inducedMap (R : RootDecomposition L (K := ℂ) (TaggedM
     refine TaggedMatrixRank.mulVec_mem_subfield K (fun p r => ?_) hWitness j
     rw [TaggedMatrixRank.killingMatrix_inv_eq_map hDetNe28, Matrix.map_apply]; exact SubfieldClass.ratCast_mem K _
 
-end GroundRelation
+end LieLatticeRootSpaces
 
 section IsSpecialPoint
 open PureShimura2 Polynomial

@@ -149,7 +149,7 @@ theorem chain_of_normal (D : Derivation E L L) (h : ∀ i, D (z i) = w i) (f : P
   | mul_X p i a => rw [eval₂_mul, dirDeriv_mul, dirDeriv_X, D.leibniz, a, eval₂_X, h, smul_eq_mul, smul_eq_mul]
 theorem generic_point_on_generic_locus (o : DirectionsIncluded) [Fintype J] {d : ℕ} (hG : ∀ j, (G j).IsHomogeneous d) (g : IsGenericPoint4 G z) : On2 (gen G) (algebraMap E L) z :=
   ((o.gen N E J G).1 L _ z).1.2 ⟨g.1, fun j => (g.2 _ d (hG j)).1 fun _ => ⟨0, Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩)⟩⟩
-theorem shiftDerivation (o : DirectionsIncluded) [Fintype J] {d : ℕ} (hG : ∀ j, (G j).IsHomogeneous d) (g : IsGenericPoint4 G z) {b : Fin N} (hzOne : z b = 1) (hwZero4 : w b = 0)
+theorem exists_derivation_of_dirDeriv_eq_zero (o : DirectionsIncluded) [Fintype J] {d : ℕ} (hG : ∀ j, (G j).IsHomogeneous d) (g : IsGenericPoint4 G z) {b : Fin N} (hzOne : z b = 1) (hwZero4 : w b = 0)
     (top : IntermediateField.adjoin E {w | ∃ i j, w = z i / z j} = ⊤) (hw : ∀ j, dirDeriv2 (algebraMap E L) z w (G j) = 0) :
     ∃ D : Derivation E L L, ∀ i, D (z i) = w i := by
   have on := generic_point_on_generic_locus o hG g
@@ -205,7 +205,7 @@ theorem exists_common_triple_form_value (o : DirectionsIncluded) [CharZero E] [F
     (kill : ∀ u e, D (.inr u) (algebraMap E L e) = 0) (du : ∀ u v : Fin σ.r × Fin σ.n, D (.inr u) (x v.1 (S v.2)) = if u = v then 1 else 0)
     (w : Fin σ.r × Fin σ.n → Fin σ.N' → L) (hw : ∀ a j, dirDeriv2 (algebraMap E L) z (w a) (G' j) = 0) :
     ∃ t, ∀ β, P.liftValue (algebraMap E L) β z w = t := by
-  choose D' hD using fun u => shiftDerivation (w := w u - w u c • z) o h.weightedColumnBlocks.1 h.exists_generic_point4 zc (by simp [zc]) h.top fun j => by
+  choose D' hD using fun u => exists_derivation_of_dirDeriv_eq_zero (w := w u - w u c • z) o h.weightedColumnBlocks.1 h.exists_generic_point4 zc (by simp [zc]) h.top fun j => by
     rw [dirDeriv_sub_smul_of_isHomogeneous _ _ _ _ (h.weightedColumnBlocks.1 j), hw, (generic_point_on_generic_locus o h.weightedColumnBlocks.1 h.exists_generic_point4).2 _ (Ideal.subset_span ⟨j, rfl⟩), mul_zero, mul_zero, sub_zero]
   refine ⟨ω * (Matrix.of fun u v : Fin σ.r × Fin σ.n => D' u (x v.1 (S v.2))).det, fun β => ?_⟩
   rw [← (h.val β).2.2.1, mul_assoc, mul_comm (Matrix.det _), ← Matrix.det_mul, tripleForm_eq_det]

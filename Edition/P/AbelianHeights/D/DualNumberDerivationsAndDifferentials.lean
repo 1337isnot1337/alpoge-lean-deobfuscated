@@ -1,6 +1,6 @@
 /- Reading edition
-Encodes derivations as algebra maps into dual numbers and uses the resulting coordinate
-identities to establish vanishing of Kähler differentials under the stated hypotheses.
+Encodes derivations by dual numbers. If every lift of the identity has zero
+second component, the essentially finite type field extension is algebraic.
 -/
 
 import P.AbelianHeights.F.FunctionFieldGaloisCharacters

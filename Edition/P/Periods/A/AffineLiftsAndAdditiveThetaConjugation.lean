@@ -68,7 +68,7 @@ theorem aut_conjugate_iff_sub_mem_lattice (h : ThetaCoordinateProperties e Λ f)
 theorem exists_analytic_lift_conjugate_add (h : ThetaCoordinateProperties e Λ f) {Z W : (Fin g → ℂ) → Fin g → ℂ} (hDataZ : ∀ w, IsAutConjugate f σ (Z w) w)
     (hW : ∀ z, IsAutConjugate f σ z (W z)) (y : Fin 2 → Fin g → ℂ) : ∃ P : _ → Fin g → ℂ, AnalyticAt ℂ P y ∧
       ∀ᶠ x in 𝓝 y, (W (Z (x 0) + Z (x 1)) : _ ⧸ Λ) = P x := by
-  obtain ⟨p, d, hom, ne, law⟩ := h.additionLawsExistIff h (.proj 0 + .proj 1 : (Fin 2 → Fin g → ℂ) →L[ℂ] Fin g → ℂ)
+  obtain ⟨p, d, hom, ne, law⟩ := h.hasMultihomogeneousRepresentation_comp_linear h (.proj 0 + .proj 1 : (Fin 2 → Fin g → ℂ) →L[ℂ] Fin g → ℂ)
     (fun z hz => add_mem (hz 0) (hz 1)) (Z ∘ y)
   let F (x : Fin 2 → Fin g → ℂ) (i) := eval₂ (σ.toRingHom.comp e) (fun s : Σ _ : Fin 2, ι => f (x s.1) s.2) (p i)
   have hFDiff : Differentiable ℂ F := differentiable_pi.2 fun i => differentiable_eval2 _

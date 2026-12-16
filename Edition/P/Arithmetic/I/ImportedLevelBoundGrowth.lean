@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the imported level-one bound is monotone, dominates its argument and is at most
-(b+2)^(11¹⁸), then uses these facts to assemble a downstream bound from several
-hypotheses.
+Under the growth assumptions, the level-one bound is monotone, lies above
+its input and admits a polynomial upper bound. The forward-chain argument
+uses these comparisons to contradict the nonvanishing of a coefficient.
 -/
 
 import P.Arithmetic.P.ParameterizedAugmentedGraphEquations

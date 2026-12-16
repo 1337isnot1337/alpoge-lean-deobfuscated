@@ -27,7 +27,7 @@ theorem exists_point_with_bounded_coords (D : Datum2) {R : ℕ} (b : ContainsSpe
   have m : D.y₀ ∈ hermitianDomain2 D.L z := (congrArg (· ∈ hermitianDomain2 D.L z) e).mpr ((exp_ad_preserves_domain ⟨D.n, D.L, z, k'⟩ Y).2 z (mem_connectedComponentIn k'))
   exact ⟨z, (connectedComponentIn_eq m).le (mem_connectedComponentIn k'), bounded_coords_mono2 ((real_bounded_witness (β := Vec2 D.n ℝ) ((hcLe3 b).exists_model_with_given_periods 60) (le_affineLineGrading_of_le (hcLe3 b) _ 60)
     (S := fun z => z ∈ periodPoints2 D.L ∧ N.exceptionRateNNReal D z = N.exceptionRateNNReal D y) (predicate_bound_of_prod_unit (hcLe3 b) 60) ⟨k', t⟩).2 (PureShimura2.R.finite_fiber2 k).countable).1 (ack_le_scale_add b 5 60)⟩
-theorem hyPos (g : GroundRelation F) : approxPoint (hxPolar F) := fun n L R b l J m =>
+theorem hyPos (g : MonotoneWithAckermannLowerBound F) : approxPoint (hxPolar F) := fun n L R b l J m =>
   (exists_point_with_bounded_coords ⟨n, L, J, m⟩ b l).imp fun _ h => ⟨h.1, bounded_coords_mono2 h.2 (aLeM g (n := 99) (by omega) R)⟩
 
 theorem domain_condition_of_ack_bound {D : Datum2} {R b : ℕ} (s : isBoundedDatum D R) (l : A 86 R ≤ b) : GenericBoundedPoint D b := by
@@ -52,6 +52,6 @@ theorem domain_condition_of_ack_bound {D : Datum2} {R b : ℕ} (s : isBoundedDat
     rw [← functional_comp_realMatrix_mulVec, ← ad_rat_cast_real, h, Top.U.comp_zero_vec]
   refine k ψ _ ?_
   rw [ad_mul_vec_antisymm, u _ ((ad_cast_mulVec_cast _ _).trans ((congrArg countable_algebraicClosure_rat (k φ q e)).trans (funext fun _ => Rat.cast_zero))), neg_zero]
-theorem genericFiberMap (g : GroundRelation F) : IsSpecialPoint (hxPolar F) := fun _ R _ s l => domain_condition_of_ack_bound s ((aLeM g (n := 99) (by omega) R).trans l)
+theorem genericFiberMap (g : MonotoneWithAckermannLowerBound F) : IsSpecialPoint (hxPolar F) := fun _ R _ s l => domain_condition_of_ack_bound s ((aLeM g (n := 99) (by omega) R).trans l)
 
 end PureShimuraBounds2.ValuationMatrixBounds.DomainPointBounds

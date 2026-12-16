@@ -23,13 +23,13 @@ variable (b b' : ℕ) {D : Datum2} (C : D.ThetaFamilyData) (c : Vec2 D.n ℝ) (�
 def FrobAndInertiaTorsionSpec : Prop := (setB b fun p v => ∀ M ∈ coprimeLevelSet D.n p, SameCoset v C c 1 1 M 0) ∧
   ExpansionTermIndex b fun p v => ∀ M j : ℕ, M.Coprime p → SameCoset v C c 1 1 M j ∧ ∀ δ, IsPrimrecBoundedIndex v c 𝔱 δ → SameCoset v C c p δ M j
 def SourceCodeIndex : Prop := FrobAndInertiaTorsionSpec b C c 𝔱 ∧ ExpansionTermIndex b fun _ v => polynomialGrowthLiftSubring v C c
-def PrimePowerOrbitLocalSpec (M r : ℕ) : Prop := ExpansionTermIndex b fun _ v => ∀ Δ x, Lattice3.GroundRelation o (PrimePowerDegreeLevelOne D r M) Δ → o.pr x = c → m.CoordinateFamily v.V x → Lower2 m v.V Δ x
+def PrimePowerOrbitLocalSpec (M r : ℕ) : Prop := ExpansionTermIndex b fun _ v => ∀ Δ x, Lattice3.IsMatrixPreimageSubgroup o (PrimePowerDegreeLevelOne D r M) Δ → o.pr x = c → m.CoordinateFamily v.V x → Lower2 m v.V Δ x
 def LocalFrobLiftChartSpec : Prop := ExpansionTermIndex b fun p v => ∀ δ x I τ, IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) → o.pr x = c → m.CoordinatesIn AlgNumbers x → IsGoodPoint4 m v.V x I τ → ∃ s Φ,
   hBound6 m v.V p s δ Φ x I τ ∧ ∀ w, LaurentPoly m v.V τ w → ∃ j, ∃ h ∈ m.A v.V ⊤, T.extendedDegree j h ∧ v.V.valuation (T.ev x h) = 1 ∧ ∀ y,
     v.V.valuation (T.ev y h) = 1 → On2 m v.V w (m.Γ ⊓ powAct δ m.Γ) y → m.CoordinateFamily v.V (s • δ • y) ∧ EtaleCoordinates3 m v.V Φ (m.Γ ⊓ powAct δ m.Γ) y
 def SubspaceVanishingFactorSpec (M r : ℕ) (U : ShiftedBaseIndex D.n) : Prop := ∀ x, o.pr x = c → HasBoundedAlgCoords m b x → ∀ I, ∃ W : Set (Fin (T.n + 1) → ℂ), W.Finite ∧
   (∀ ξ ∈ W, ∀ i, flagWeightsSatisfy b' (ξ i)) ∧ LatticeExpression c o m I U ⊆ Submodule.span ℂ W ∧ ExpansionTermIndex b' fun _ v => (∀ y ∈ D.scheme_bound_of_auxiliary_inputs U c, inSomeLocalChart v C y) ∧
-    ∀ Δ j j', Lattice3.GroundRelation o (PreservesSubspaceFixingCenter r M U) Δ → ∀ f ∈ m.B v.V ⊥, ∀ f' ∈ m.B v.V ⊥, T.extendedDegree j f → T.extendedDegree j' f' →
+    ∀ Δ j j', Lattice3.IsMatrixPreimageSubgroup o (PreservesSubspaceFixingCenter r M U) Δ → ∀ f ∈ m.B v.V ⊥, ∀ f' ∈ m.B v.V ⊥, T.extendedDegree j f → T.extendedDegree j' f' →
       (∀ y I τ, IsGoodPoint4 m v.V y I τ → rescaleRange v.V (τ f) ∧ rescaleRange v.V (τ f')) → VanishesAtPoint v.V Δ x (f * f') → ∃ g ∈ ({f, f'} : Set T.R),
         (∀ y, m.CoordinateFamily v.V y → o.pr y ∈ D.scheme_bound_of_auxiliary_inputs U c → v.V.valuation (T.ev y g) < 1) ∧
           ∀ τ, IsGoodPoint4 m v.V x I τ → ∀ ξ ∈ W, v.V.valuation (∑ b, coeff (.single b 1) (τ g) * ξ b) < 1
@@ -97,13 +97,13 @@ def DiagonalAbsoluteValueEstimates : Prop := ForAllBoundedModelsWithRep S fun D 
     (IteratedContraction (boundedAlgField (F R)) V p → ∀ (h : V.valuation p < 1) (κ : Type) [Field κ] (r : m.A V ⊤ →+* κ) (δ : Fin T.n → T.G), ModPFrobenius.LevelFunction r →
       (∀ j, DiagonalTorsion ⟨V, h⟩ 𝔱 (M * d) (ρ.e (ρ.J (j.cast o.can.2), 1)) (o.mat (δ j))) → ∃ s Φ φ, ModPFrobenius.StructuralData p r x s δ Φ φ ∧
         ∀ j l, (List.ofFn φ).prod (r (intCastMatrixHom m V j) / r (intCastMatrixHom m V l)) = (r (intCastMatrixHom m V j) / r (intCastMatrixHom m V l)) ^ p)
-def QuadraticFieldExtensionBound : Prop := ForAllBoundedModelsWithRep S fun _ 𝔱 ρ M T o m R => ExpansionTermIndex (F R) fun r _ => setB (F r) fun p v => ∀ (δ : Fin T.n → T.G) Δ, Lattice3.GroundRelation o (PrimePowerDegreeLevelOne _ r M) Δ →
+def QuadraticFieldExtensionBound : Prop := ForAllBoundedModelsWithRep S fun _ 𝔱 ρ M T o m R => ExpansionTermIndex (F R) fun r _ => setB (F r) fun p v => ∀ (δ : Fin T.n → T.G) Δ, Lattice3.IsMatrixPreimageSubgroup o (PrimePowerDegreeLevelOne _ r M) Δ →
   (∀ j, DiagonalTorsion v 𝔱 M (ρ.e (ρ.J (j.cast o.can.2), 1)) (o.mat (δ j)) ∧ ∀ N ∈ T.Op, (N.subgroupOf m.Γ).Normal →
     (∀ γ ∈ N, γ ∈ m.Γ → (δ j)⁻¹ * γ * δ j ∈ m.Γ) → p ∣ N.relIndex m.Γ) →
   ∃ Δ' ≤ Δ, ∃ 𝒦 𝒥, keyEstimate.FrameworkConditions m.Γ Δ' 𝒦 𝒥 δ ∧ ∀ j, Lattice3.logT m (m.Γ ⊓ 𝒥 j) ∧ ¬ p ∣ (m.Γ ⊓ 𝒥 j).relIndex m.Γ
 def DynamicalSetting2 : Prop := ForAllBoundedModelsWithRep S fun D _ _ M _ o m R => ExpansionTermIndex (F R) fun r _ => PrimePowerOrbitLocalSpec (F r) D.y₀ o m M r
 
-def CongruenceSubgroupLevelData : Prop := ForAllBoundedDomainModels S fun D _ M T o m R => (∀ r N U, ∃ Δ Δ', Lattice3.GroundRelation o (PrimePowerDegreeLevelOne D r N) Δ ∧ Lattice3.GroundRelation o (PreservesSubspaceFixingCenter r N U) Δ') ∧ (setB (F R) fun p v => ∀ N j : ℕ,
+def CongruenceSubgroupLevelData : Prop := ForAllBoundedDomainModels S fun D _ M T o m R => (∀ r N U, ∃ Δ Δ', Lattice3.IsMatrixPreimageSubgroup o (PrimePowerDegreeLevelOne D r N) Δ ∧ Lattice3.IsMatrixPreimageSubgroup o (PreservesSubspaceFixingCenter r N U) Δ') ∧ (setB (F R) fun p v => ∀ N j : ℕ,
     N.Coprime p → ∃ A, Enumerates2 v o (M * N) j A ∧ Lattice3.logT m A ∧ (j = 0 → N ∈ coprimeLevelSet D.n p → ¬ p ∣ A.relIndex m.Γ) ∧
       ∀ (d : ℕ) η A', d.Coprime p → IsBoundedIsogeny D D d (o.mat η) → Enumerates2 v o (M * N * d ^ 2) j A' → A' ≤ powAct η A) ∧
   ∀ c 𝔱, AdmissibleData3 D c 𝔱 R → setB (F R) fun p v => ∀ (N : ℕ) j A δ, N.Coprime p → Enumerates2 v o (M * N) j A → IsPrimrecBoundedIndex v c 𝔱 (o.mat δ) →

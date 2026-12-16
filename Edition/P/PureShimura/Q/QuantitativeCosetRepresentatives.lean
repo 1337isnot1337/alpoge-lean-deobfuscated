@@ -15,7 +15,7 @@ open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey cr
 open PureShimura2.ModPFrobenius
 
 open IsLocalRing in
-theorem growthBound_of_core_statements {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.GroundRelation F) (hCombined3 : LinearGroup.IntegralScalingHeightBound) (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) (main_statement_of_theta_inputs : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) : PureShimuraBounds2.M.RepSubgroupConjAndIndex (PureShimuraBounds2.hxPolar F) := fun D 𝔱 ρ M R sd project2 lv => by
+theorem growthBound_of_core_statements {F : ℕ → ℕ} (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (hCombined3 : LinearGroup.IntegralScalingHeightBound) (hkLe3 : isotropic_rank_one_pair_orthogonal_mod_sq) (finiteness_branch_of_auxiliary_results : isotropic_lines_card_le_succ) (main_statement_of_theta_inputs : PureShimuraBounds2.M.AdjointBasisCongruenceSpan F) : PureShimuraBounds2.M.RepSubgroupConjAndIndex (PureShimuraBounds2.hxPolar F) := fun D 𝔱 ρ M R sd project2 lv => by
   classical
   obtain ⟨E, E', t, i, -, -, hDegE, dg⟩ := exists_algebraic_eigenbasis ρ
   have hDiagRho := dg _ _ ρ.lieCenter.2.2

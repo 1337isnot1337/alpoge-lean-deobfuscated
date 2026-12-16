@@ -109,7 +109,7 @@ theorem toSubmodule2 {a N L : ℕ} {ζ : ℂ} (n : 0 < N) (d : ∀ x, 0 < x → 
     rw [e]
     ring
 
-theorem bounded_field_generators_of_growth {F : ℕ → ℕ} (g : GroundRelation F) : boundedNumberFieldGenerators F := fun R b => by
+theorem bounded_field_generators_of_growth {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : boundedNumberFieldGenerators F := fun R b => by
   obtain ⟨-, -, ζ, al, hZetaSpec, e, q, hInvol⟩ := everyAtom.kerFixedField R {z | flagWeightsSatisfy R z} b fun _ => id
   have e' : boundedAlgField R = .adjoin ℚ {ζ} := e.symm
   have : FiniteDimensional ℚ (boundedAlgField R) := e' ▸ IntermediateField.adjoin.finiteDimensional hZetaSpec.tower_top

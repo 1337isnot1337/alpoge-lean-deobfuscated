@@ -15,7 +15,7 @@ open Matrix MvPolynomial PureShimura2 PureShimura2.matrixSubring2 PureShimura2.m
 open MatrixGroup (AuxiliaryBounds TorsionExponents AlgNumbers)
 open normProduct (GradedPairingData criterion_of_coordinate_denominators)
 open M (hCrossIntegral FrobeniusNorm AlgRelTransitivity SubFamily GeneralPosition2 PrimeAvoidanceFiniteness BoundedIntegralProps)
-variable {F : ℕ → ℕ} (g : GroundRelation F) (r1 : AlgRelTransitivity F) {T : AuxiliaryBounds} {m : T.termModel} {R n : ℕ} {ξ : T.X} {ε : T.F →+* ℂ}
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (r1 : AlgRelTransitivity F) {T : AuxiliaryBounds} {m : T.termModel} {R n : ℕ} {ξ : T.X} {ε : T.F →+* ℂ}
 include g in
 theorem ack_le_growth_of_le_nine (k : ℕ) (l : k ≤ 9 := by omega) (x : ℕ) : A k x ≤ F x := aLeM g (n := 1) l x
 theorem supported_at_generic_of_exists (h : GeneralPosition2 ξ) {a : complementDigitSum m n} (e : ∃ x, a.Support2 x) : a.Support2 ξ := fun z => e.elim fun x u => u (by

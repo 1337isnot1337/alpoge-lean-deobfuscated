@@ -56,7 +56,7 @@ theorem pair_bound_of_step {β γ : Type} {F : β → KernelTestBounds} {G : γ 
 theorem weightedLie_bound_of_step {n l : ℕ} {H : Transfer4.WeightedLieData n l} {P : ℕ → Prop} (o : ∃ c, P c) (h : FiniteGrowthAlgebra.Sc R H.L → 99 ≤ R → ∃ c ≤ FiniteGrowthAlgebra.AuxiliaryBounds R j, P c) (b : ContainsSpecialLinear2 R)
     (s : ((Condition n).conj2 ((Condition l).conj2 (Condition H))).p R) (e : j < 99 := by decide) : ∃ c : ℕ, (Condition c).p (A 1 R) ∧ P c :=
   (h s.2.2 (FiniteGrowthAlgebra.ninety_nine_le_of_large b)).imp fun _ h => ⟨h.1.trans (FiniteGrowthAlgebra.power_scale_le_ack b (e.trans_le (FiniteGrowthAlgebra.ninety_nine_le_of_large b))), h.2⟩
-theorem ack_nine_ground : GroundRelation (A 9) := ⟨(ack_mono_right 6 : Monotone (ack 6)).iterate 9, fun _ => le_rfl⟩
+theorem ack_nine_ground : MonotoneWithAckermannLowerBound (A 9) := ⟨(ack_mono_right 6 : Monotone (ack 6)).iterate 9, fun _ => le_rfl⟩
 theorem estimates_of_bounded_fibers {X : Prop} {P} {e : X = FiniteGrowthAlgebra.everyAtom P} (o : X) (h : FiniteGrowthAlgebra.HoldsAt (A 9) X e) [Le 11 k] (n l : ℕ) (H : Transfer4.WeightedLieData n l) (σ : FiniteGrowthAlgebra.Std H) :
     ExponentVector ((Condition n).conj2 ((Condition l).conj2 ((Condition H).conj2 S))) k Condition fun c => 0 < c ∧ ∀ Λ, P H c Λ :=
   bracket2 9 ((e ▸ o) n l H σ) fun R b s => h n l H σ R b s.2.2.1

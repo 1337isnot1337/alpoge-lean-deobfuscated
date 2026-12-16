@@ -19,7 +19,7 @@ variable [CharZero C] [IsAlgClosed C] [Algebra.IsAlgebraic K C] (B : Base K C p)
 include B
 theorem Base.fixes_of_small_displacement (σ : C ≃ₐ[pPowerRootField K C p] C) {r : ℝ} (r1 : r < 1) (h : ∀ y ∈ L, ‖y‖ ≤ 1 → ‖σ y - y‖ ≤ r) : ∀ y ∈ L, σ y = y := by
   obtain ⟨t, t1, ht⟩ := B.exists_uniform_pth_power_approx L
-  obtain ⟨ϖ, w0, hNormLt4, hPiSpec12⟩ := B.controlled_approx_of_same_point (max_lt (max_lt r1 t1) B.lt)
+  obtain ⟨ϖ, w0, hNormLt4, hPiSpec12⟩ := B.exists_mem_pPowerRootField_lt_norm_lt_one (max_lt (max_lt r1 t1) B.lt)
   simp only [max_lt_iff] at hNormLt4
   have hNormPos16 := B.scaled_adjoint_product_nonneg.trans hNormLt4.2
   have hPiNeZero := norm_pos_iff.1 hNormPos16
@@ -60,7 +60,7 @@ theorem Base.exists_separating_element3 {r : ℝ} (r1 : r < 1) : ∃ y ∈ L, �
     | empty => exact fun r _ => ⟨1, one_mem _, norm_one.le, by simp⟩
     | insert τ S _ ih =>
       intro r r1
-      obtain ⟨ϖ, w0, hNormLt4, hPiSpec12⟩ := B.controlled_approx_of_same_point (max_lt (by linarith : (1 + r) / 2 < 1) one_pos)
+      obtain ⟨ϖ, w0, hNormLt4, hPiSpec12⟩ := B.exists_mem_pPowerRootField_lt_norm_lt_one (max_lt (by linarith : (1 + r) / 2 < 1) one_pos)
       obtain ⟨hNormLt4, hNormPos16⟩ := max_lt_iff.1 hNormLt4
       have hrLt : r < ‖ϖ‖ * ‖ϖ‖ := by nlinarith [sq_nonneg (1 - ‖ϖ‖)]
       obtain ⟨y, hyPos, hNormLe34, y2⟩ := ih _ hPiSpec12

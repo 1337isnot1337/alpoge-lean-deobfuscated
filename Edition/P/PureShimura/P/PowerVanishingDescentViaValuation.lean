@@ -70,7 +70,7 @@ theorem change_support_weight_bound {m : ℕ} (m0 : m ≠ 0) {g : ℕ → ℂ} (
   rw [linearIndependent_iff.1 li c (funext fun j => Eq.trans ?_ (z j.toAdd)), Finsupp.sum_zero_index]
   simp only [Finsupp.linearCombination_apply, Finsupp.sum, Finset.sum_apply, Pi.smul_apply, Function.comp_apply, powersHom_apply, χ,
     pow_mul]
-theorem controlled_approx_of_same_point (o : PadicFrobeniusLift.tailComplementSum v) (h : densityProperty 3 δ 1) {a : ℂ} (x : a ∈ mem_roots_map_of_eval_eq_zero δ) : v.ν (a - 1) ≤ v.ν 3 := by
+theorem valuation_sub_one_le_val_three (o : PadicFrobeniusLift.tailComplementSum v) (h : densityProperty 3 δ 1) {a : ℂ} (x : a ∈ mem_roots_map_of_eval_eq_zero δ) : v.ν (a - 1) ≤ v.ν 3 := by
   obtain ⟨d, A, cp, e⟩ := h
   obtain ⟨_, J, hJSpec⟩ := o
   have t : aeval δ (((d : ℚ) / 3) • (X - 1) : ℚ[X]) = A.map (Int.castRingHom ℚ) := by
@@ -90,7 +90,7 @@ theorem hull2 : PowerVanishingDescent := by
     rw [show (fun j : ℕ => ((δ ^ j) i.1 i.2 : ℂ)) = ∑ a ∈ S, E a i.1 i.2 • fun j : ℕ => a ^ j from funext fun j => by
       simp only [hE, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]]
     refine sum_mem fun a x => Subalgebra.smul_mem _ (Algebra.subset_adjoin ?_) _
-    have l := controlled_approx_of_same_point v o c (hS a x)
+    have l := valuation_sub_one_le_val_three v o c (hS a x)
     exact ⟨⟨Units.mk0 a (v.ν.ne_zero_iff.1 ((nu_eq_one_of_close_to_one v l).trans_ne one_ne_zero)), l⟩, rfl⟩
   refine (Module.forall_dual_apply_eq_zero_iff ℚ _).1 fun φ => ?_
   have e : ∀ j : ℕ, (∑ μ ∈ Q.support, (φ (Q.coeff μ) : ℂ) • ∏ i : Fin n × Fin n, (fun j : ℕ => ((δ ^ j) i.1 i.2 : ℂ)) ^ μ i) j =

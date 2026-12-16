@@ -12,7 +12,7 @@ theorem torsion_compatibility_across_levels : thetaLinearMapStatement := by
   have t := ThetaAnalyticFacts.tor hM hE hτ
   have t' := ThetaAnalyticFacts.tor hM' hEAux hτ'
   have hcomp : (σ : ℂ →+* ℂ).comp (algebraMap AlgebraicNumbers3 ℂ) = algebraMap AlgebraicNumbers3 ℂ := RingHom.ext fun a => σ.commutes a
-  obtain ⟨p, d, hhom, hdSpec, hp⟩ := t.additionLawsExistIff t' (LinearMap.toContinuousLinearMap T)
+  obtain ⟨p, d, hhom, hdSpec, hp⟩ := t.hasMultihomogeneousRepresentation_comp_linear t' (LinearMap.toContinuousLinearMap T)
     (fun z hz => (ThetaAnalyticFacts.mem_scaled_period_pair_iff _).2 (hT z fun j => (ThetaAnalyticFacts.mem_scaled_period_pair_iff _).1 (hz j))) w
   choose κ hκ using hzw
   have hKappaNeZero : ∀ j, κ j ≠ 0 := fun j h0 => t.ne (z j) (funext fun i => by

@@ -18,7 +18,7 @@ open HodgeDecomposition (sub2 indep_of_no_homogeneous_relation ev)
 def IsHomogeneouslyIntegral2 {A ι : Type} (Z : Set A) (k : ℕ) (f : A → ℂ) (z : A → ι → ℂ) : Prop := ∃ P : Polynomial (MvPolynomial ι ℂ), P.Monic ∧
   (∀ m, (P.coeff m).IsHomogeneous ((P.natDegree - m) * k)) ∧ ∀ y ∈ Z, P.eval₂ (eval (z y)) (f y) = 0
 def IndependenceTransferProperty : Prop := ∀ (A ι : Type) [Fintype ι] (𝓕 : ℕ → Set (A → ℂ)) (Z : Set A) (n : ℕ) (π : A → Fin n → ℂ) (z : A → ι → ℂ)
-  (v w : ℕ), GroundRelation 𝓕 → IsIntegralZeroSet 𝓕 Z → 0 < v → 0 < w → (∀ i, (π · i) ∈ 𝓕 v) → (∀ i, (z · i) ∈ 𝓕 w) → IsHomogeneouslyDense Z π →
+  (v w : ℕ), IsGradedFunctionAlgebra 𝓕 → IsIntegralZeroSet 𝓕 Z → 0 < v → 0 < w → (∀ i, (π · i) ∈ 𝓕 v) → (∀ i, (z · i) ∈ 𝓕 w) → IsHomogeneouslyDense Z π →
   (∀ f ∈ 𝓕 (w * v), IsHomogeneouslyIntegral2 Z v f z) → ∃ I : Fin n → ι, IsHomogeneouslyDense Z fun y => z y ∘ I
 variable {G A ι : Type} [Group G] {K H : Subgroup G}
 theorem exists_coset_representatives2 (h : K.relIndex H ≠ 0) : ∃ r : Fin (K.relIndex H) → G, (∀ q, r q ∈ H) ∧ (∀ g ∈ H, ∃ q, g * (r q)⁻¹ ∈ K) ∧
@@ -83,7 +83,7 @@ theorem le_dim_iff_exists_indep (k1_2 : AdjointPairs) (k2 : OperatorAnticommutat
       exact (q _ x0).trans (mul_eq_zero_of_right _ this)
     rw [(mul_eq_zero.1 this).resolve_left (X_ne_zero 0)] at q
     exact MvPolynomial.funext fun v => by simpa using (q (Fin.cons 1 v) (by simp)).symm
-theorem eq_zero_of_triangular [Fintype ι] {𝓕 : ℕ → Set (A → ℂ)} {B : Set A} {C k : ℕ} {m : ι → ι → A → ℂ} {u : ι → A → ℂ} {y₀ : A} (g : GroundRelation 𝓕) (I : IsIntegralZeroSet 𝓕 B)
+theorem eq_zero_of_triangular [Fintype ι] {𝓕 : ℕ → Set (A → ℂ)} {B : Set A} {C k : ℕ} {m : ι → ι → A → ℂ} {u : ι → A → ℂ} {y₀ : A} (g : IsGradedFunctionAlgebra 𝓕) (I : IsIntegralZeroSet 𝓕 B)
     (hm : ∀ i j, m i j ∈ 𝓕 C) (hu : ∀ i, u i ∈ 𝓕 k) (hyPos : y₀ ∈ B) (d : ∀ i j, m i j y₀ = 0 ↔ i ≠ j)
     (z : ∀ y ∈ B, ∀ i, ∑ j, m i j y * u j y = 0) (i : ι) : ∀ y ∈ B, u i y = 0 := by
   classical

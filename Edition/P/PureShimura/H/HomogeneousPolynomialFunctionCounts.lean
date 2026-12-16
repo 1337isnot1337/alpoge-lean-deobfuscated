@@ -47,7 +47,7 @@ theorem indep_card_le_of_dependent (h : hControl4 V Z m) (h' : DimensionAtMost V
   exact c0 (funext (Fintype.linearIndependent_iff.1 this c (funext fun y => (Finset.sum_apply y _ _).trans (e y y.2))))
 theorem ev (π : ι → A → ℂ) (P : MvPolynomial ι ℂ) (y : A) : aeval π P y = eval (fun i => π i y) P :=
   comp_aeval_apply π (Pi.evalAlgHom ℂ (fun _ => ℂ) y) P
-variable (G : GroundRelation 𝓕)
+variable (G : IsGradedFunctionAlgebra 𝓕)
 def sub2 (k : ℕ) : Submodule ℂ (A → ℂ) :=
   ⟨⟨⟨𝓕 k, fun a b => G.add k _ a _ b⟩, G.zero k⟩, fun c _ h => zero_add k ▸ G.mul 0 k _ (G.constantLift c) _ h⟩
 include G

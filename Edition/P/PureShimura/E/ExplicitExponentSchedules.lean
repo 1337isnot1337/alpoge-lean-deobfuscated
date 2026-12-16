@@ -246,7 +246,7 @@ theorem bound_of_component_bounds (hRecursiveBound : FunctionalTranscendence.rec
   have hch : ∀ a', RelChain IntegralAdjoints k a₀ a' → ∀ j, Eqv D (2 ^ (c₂ * (k + 1))) (R.pt j (a₀.β 0)) (R.pt j (a'.β a'.c)) := fun a' s j =>
     hc0 ▸ ((ch g R k a₀ ha0Spec).1 a' s).2 _ (mem_closedBall_self (half_pos ((ch g R k a₀ ha0Spec).1 a' s).1.1).le) j
   obtain ⟨hA0, h₀⟩ := hBound 0 (mem_ball_self ha0Spec.1)
-  obtain ⟨ε', hε', hEps⟩ := controlled_approx_of_same_point hS hb
+  obtain ⟨ε', hε', hEps⟩ := exists_local_disc_connecting_fiber hS hb
   obtain ⟨y, hy, hind⟩ := ind d a (min ε ε') (lt_min hε hε')
   have hY2 := hPowNe y (ball_subset_ball (min_le_left _ _) hy)
   have hyb : upperRay r y I ∈ ball (upperRay r a I) ε' := by

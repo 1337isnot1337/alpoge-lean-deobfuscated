@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.H
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation hxPolar coeffBound2 isBoundedDatum ReducedFourVertexData ExplicitInequalities2)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar coeffBound2 isBoundedDatum ReducedFourVertexData ExplicitInequalities2)
 open Siegel2 (Orthogonal2 bound_of_combined_polynomial_families siegelProof)
 open Siegel2.F (coordForm)
 def SubdatumRealization : Prop := ∀ (D : Datum2) U y, D.IsAdmissibleExtension U y → ∃ (H : Datum2) (φ : Matrix (Fin D.n) (Fin H.n) ℚ), φ.rank = H.n ∧
@@ -31,15 +31,15 @@ def boundedRepresentatives : Prop := ∀ g M, ZilberPink3.logT 8 g M → ∀ r R
 variable (F : ℕ → ℕ) (S : Scheme2)
 def OrbitCountingBound2 : Prop := ∀ D R, isBoundedDatum D R → ∀ U y, D.IsAdmissibleExtension U y → (∃ n ≤ R, D.PrimePowerOrbitLocalSpec U n) →
   coeffBound2 (F R) fun z => ∃ x ∈ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 3) (D.scheme_bound_of_auxiliary_inputs U y), Orthogonal2 ((S.C D).θ 3 x) z
-def OrbitCountingStatement : Prop := SubdatumRealization → ∀ F S, GroundRelation F → ExplicitInequalities2 F S → PureShimuraBounds2.AdaptedPolynomialBasis F → PureShimuraBounds2.LatticeExpressionJoinBound.BoundedSubdatumBasis F → PureShimuraBounds2.ValuationMatrixBounds.BoundedGenericLift2 F → OrbitCountingBound2 (hxPolar F) S
+def OrbitCountingStatement : Prop := SubdatumRealization → ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → PureShimuraBounds2.AdaptedPolynomialBasis F → PureShimuraBounds2.LatticeExpressionJoinBound.BoundedSubdatumBasis F → PureShimuraBounds2.ValuationMatrixBounds.BoundedGenericLift2 F → OrbitCountingBound2 (hxPolar F) S
 def nearbyBoundedFixedPoint : Prop := LinearGroup.ForAllPeriodSetups fun g D ρ π => ∀ M R, ZilberPink3.logT 8 g M → GrowthBounds.E 95 M ≤ R → g ≤ R → isBoundedDatum D R → (∀ i, ReducedFourVertexData R (ρ (Pi.single i 1))) →
   ∃ G, coeffBound2 (F R) G ∧ ∀ τ ∈ siegelProof g, ∀ y ∈ D.X, ∀ a b, Orthogonal2 (bound_of_combined_polynomial_families M τ) a → Orthogonal2 ((S.C D).θ M y) b → (G (a, b) ↔ y ∈ PureShimura2.relfinrank_bounds_of_orbit_card (D.level2 M) {π τ})
 def nearbyFixedPointAssembly : Prop := ThetaProductRepresentation → PureShimuraBounds2.hBetaLe5.CompactProjectiveRealization → PureShimuraBounds2.hBetaLe5.BoundedProjectiveClosure → PureShimuraBounds2.Ackermann2.MinimalSubspaceSpanBound → PureShimuraBounds2.Ackermann2.uniformSiegelLevelEstimates → PureShimuraBounds2.Ackermann2.thetaFieldBoundFromCommutingSpan → PureShimuraBounds2.Ackermann2.algebraicBoundFromFieldAndHeight →
-  ∀ F S, GroundRelation F → ExplicitInequalities2 F S → PureShimuraBounds2.ThetaChartSetup.TorsionEmbeddingInputs F → PureShimuraBounds2.ThetaChartSetup.DiscreteValueAndLogHeightBounds F S → nearbyBoundedFixedPoint (hxPolar F) S
+  ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → PureShimuraBounds2.ThetaChartSetup.TorsionEmbeddingInputs F → PureShimuraBounds2.ThetaChartSetup.DiscreteValueAndLogHeightBounds F S → nearbyBoundedFixedPoint (hxPolar F) S
 def LevelBoundedSubdatumChoice : Prop := ForAllBoundedTuples fun g r B => ∀ R (l : B.L r) x, IsBoundedContext B R → g + r ≤ R → IsAdmissibleExtension l x → SizeAtMost2 l R → ∃ U, IsAdmissibleExtension (l.1, U) x ∧ scheme_bound_of_auxiliary_inputs (l.1, U) x = scheme_bound_of_auxiliary_inputs l x ∧
   (∃ n ≤ F R, B.E.PrimePowerOrbitLocalSpec U n) ∧ ∀ γ, MixedShimura2.FixesLowVectors γ → ∀ η ∈ B.E.level2 3, ∀ z ∈ B.X r, z.1 ∈ Siegel2.act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1 →
     B.flipFirstBlock z ∈ act2 η '' B.E.scheme_bound_of_auxiliary_inputs U (B.flipFirstBlock x) → ∃ k, TorsionMatrixCompatibility k z ∧ hFinMod k z ≤ hFinMod l x ∧
       scheme_bound_of_auxiliary_inputs k z = {w ∈ B.X r | w.1 ∈ Siegel2.act2 γ.1 '' MixedShimura2.scheme_bound_of_auxiliary_inputs l.1 x.1 ∧ B.flipFirstBlock w ∈ act2 η '' B.E.scheme_bound_of_auxiliary_inputs U (B.flipFirstBlock x)}
-def LevelChoiceFromAdaptedBasis : Prop := ∀ F, GroundRelation F → PureShimuraBounds2.AdaptedPolynomialBasis F → LevelBoundedSubdatumChoice (hxPolar F)
-def SpecialImageBoundAssembly : Prop := HolomorphicCoordinateHeightComparison → boundedRepresentatives → RationalPeriodMapAtLevel → MixedCoordinateModels.ClosedPullbackFromCombinedDomain 8 → MixedCoordinateModels.CoordinateComparisonAndActionGraphs 8 → ∀ F S, GroundRelation F → ExplicitInequalities2 F S → OrbitCountingBound2 F S → nearbyBoundedFixedPoint F S → LevelBoundedSubdatumChoice F → WeaklySpecialComplexity (hxPolar F) S
+def LevelChoiceFromAdaptedBasis : Prop := ∀ F, MonotoneWithAckermannLowerBound F → PureShimuraBounds2.AdaptedPolynomialBasis F → LevelBoundedSubdatumChoice (hxPolar F)
+def SpecialImageBoundAssembly : Prop := HolomorphicCoordinateHeightComparison → boundedRepresentatives → RationalPeriodMapAtLevel → MixedCoordinateModels.ClosedPullbackFromCombinedDomain 8 → MixedCoordinateModels.CoordinateComparisonAndActionGraphs 8 → ∀ F S, MonotoneWithAckermannLowerBound F → ExplicitInequalities2 F S → OrbitCountingBound2 F S → nearbyBoundedFixedPoint F S → LevelBoundedSubdatumChoice F → WeaklySpecialComplexity (hxPolar F) S
 end ShimuraComponentBounds.H

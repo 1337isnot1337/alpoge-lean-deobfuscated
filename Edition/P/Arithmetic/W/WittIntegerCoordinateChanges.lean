@@ -22,13 +22,13 @@ theorem supplement_of_coordinate_limit_laws : WittTransvectionReduction := by
     rintro P hP ⟨h1, -, hu⟩ E' hRenamed
     obtain ⟨E, hE, rfl⟩ := hVAux ((P : ℕ) ^ n) Z E' p α γ β χ hAlpha hu hRenamed
     show dist (A.reduceFiltration P y) (S.ζ P _ a) ≤ e
-    rw [(S.scheme_tensor_admissible P hP).shearMatrix E a α γ (β : ZMod ((P : ℕ) ^ n)) (χ : ZMod ((P : ℕ) ^ n)) hAlpha hu hE.1 hAux]
+    rw [(S.scheme_tensor_admissible P hP).invariant_under_unit_shear E a α γ (β : ZMod ((P : ℕ) ^ n)) (χ : ZMod ((P : ℕ) ^ n)) hAlpha hu hE.1 hAux]
     exact h1 E hE
   · intro h
     refine hMono S _ _ _ _ (hAnd S m (2 * T) _ _ h hBound39) le_rfl ?_
     rintro P hP ⟨h1, -, hu⟩ E hE
     have h2 : dist (A.reduceFiltration P y) (S.ζ P _ a) ≤ e := h1 _ (hVCondition ((P : ℕ) ^ n) Z E p α γ β χ hE hAlpha hu)
-    rwa [(S.scheme_tensor_admissible P hP).shearMatrix E a α γ (β : ZMod ((P : ℕ) ^ n)) (χ : ZMod ((P : ℕ) ^ n)) hAlpha hu hE.1 hAux] at h2
+    rwa [(S.scheme_tensor_admissible P hP).invariant_under_unit_shear E a α γ (β : ZMod ((P : ℕ) ^ n)) (χ : ZMod ((P : ℕ) ^ n)) hAlpha hu hE.1 hAux] at h2
 
 theorem aux_estimate_of_coordinate_limit_laws : WittDiagonalScalingReduction := by
   intro hV hW

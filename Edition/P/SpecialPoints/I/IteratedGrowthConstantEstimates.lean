@@ -16,7 +16,7 @@ variable {R R' j k : ℕ} {P : ℕ → Prop}
 
 theorem ExistsAckBounded.up (h : ExistsAckBounded j R P) (e : j ≤ k := by decide) : hPos13 (A k R) P := h.imp fun _ h => ⟨Setup6.up h.1 e, h.2⟩
 theorem hPos13.le (h : hPos13 R P) (e : R ≤ R') : hPos13 R' P := h.imp fun _ h => ⟨h.1.trans e, h.2⟩
-theorem A_nine_mul_le_iterate {F : ℕ → ℕ} (g : GroundRelation F) (k R : ℕ) : A (9 * k) R ≤ F^[k] R := by
+theorem A_nine_mul_le_iterate {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (k R : ℕ) : A (9 * k) R ≤ F^[k] R := by
   induction k with
   | zero => exact le_rfl
   | succ k i =>
@@ -47,7 +47,7 @@ theorem height_bound_of_growth_and_placement {S : Scheme2} (f : QuasiperiodicLif
   exact (bounded_constant_of_full_framework (Setup6.hundred_le_lam (Setup6.hundred_le_lam B)) l1 routing_lower_bound hRoutingCost overflow_le_bucket_capacity hStep minLie hElevenStep hAux a1 hThetaAux24 c2 f1 (sg _ _ (Setup6.hundred_le_lam B) (Setup6.standardProductBasis h)) (sg _ _ (Setup6.hundred_le_lam B) G)).imp
     fun _ h => ⟨Setup6.up (h.1.trans_eq (A_comp_eq_add.trans A_comp_eq_add)), h.2⟩
 
-theorem combined_bound_by_iterate_98 (kf : K.boundedPrimitiveElementStatement) (binaryEncode : traceDescentBounds) (sg : UniformGenusBound) {F : ℕ → ℕ} {S : Scheme2} (f : QuasiperiodicLift S) (inducedMap : GroundRelation F) (lc : hTLarge2.jacobsonEtaleLiftsUnderLocalization F) :
+theorem combined_bound_by_iterate_98 (kf : K.boundedPrimitiveElementStatement) (binaryEncode : traceDescentBounds) (sg : UniformGenusBound) {F : ℕ → ℕ} {S : Scheme2} (f : QuasiperiodicLift S) (inducedMap : MonotoneWithAckermannLowerBound F) (lc : hTLarge2.jacobsonEtaleLiftsUnderLocalization F) :
     hasUniformBoundBy S F^[98] := fun D U₀ R B i e => by
   obtain ⟨a2, l1, routing_lower_bound, -, -, -, -, -, -, -, base, a1, -, hThetaAux24, c2, f1⟩ := f.localReg
   obtain ⟨overflow_le_bucket_capacity, minLie, -, t1, hAuxInput13, -, -, conditional_inputs_of_aux_inputs, gen⟩ := f.xs

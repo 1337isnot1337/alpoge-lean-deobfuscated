@@ -11,7 +11,7 @@ namespace ArithmeticCore.Deduction2.BinaryValues2
 
 theorem binary_range_ne_naturals : BinaryRangeNeNaturals := (binary_values_and_pairings_from_estimates binary_jacobian_determinant_bound auxiliary_arithmetic_input).1
 
-theorem fewValuesProof : sourceFewIfBelow := (binary_values_and_pairings_from_estimates binary_jacobian_determinant_bound auxiliary_arithmetic_input).2.1
+theorem fewValuesProof : LandauFewOfBddBelow := (binary_values_and_pairings_from_estimates binary_jacobian_determinant_bound auxiliary_arithmetic_input).2.1
 
 theorem importedPairingUniquenessTheorem : PairingUnique2 := (binary_values_and_pairings_from_estimates binary_jacobian_determinant_bound auxiliary_arithmetic_input).2.2.1
 

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines arithmetic, geometric, torsion, base change and finiteness hypotheses to derive
-both the lower and upper abelian height statements.
+Derives semistability from semiabelian reduction and proves
+existence and uniqueness of a compatible group law on a Néron model.
 -/
 
 import P.AbelianHeights.T.TorsionFinitenessReductions

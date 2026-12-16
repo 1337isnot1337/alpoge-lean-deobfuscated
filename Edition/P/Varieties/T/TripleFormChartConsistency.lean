@@ -95,7 +95,7 @@ theorem exists_common_triple_form_value (o : DirectionsIncluded) [CharZero E] [F
     (kill : ∀ u e, D (.inr u) (algebraMap E L e) = 0) (du : ∀ u v : Fin σ.r × Fin σ.n, D (.inr u) (η v) = if u = v then 1 else 0)
     (w : Fin σ.r × Fin σ.n → Fin σ.N' → L) (hw : ∀ a j, dirDeriv2 (algebraMap E L) z (w a) (G' j) = 0) :
     ∃ t, ∀ (P : PatchPolynomials σ E) x, ReembeddingFrame G' P x D ω z → ∀ β, P.h β ≠ 0 → P.liftValue (algebraMap E L) β z w = t := by
-  choose D' hD using fun u => shiftDerivation (w := w u - w u c • z) o h.weightedColumnBlocks.1 h.exists_generic_point4 zc (by simp [zc]) h.top fun j => by
+  choose D' hD using fun u => exists_derivation_of_dirDeriv_eq_zero (w := w u - w u c • z) o h.weightedColumnBlocks.1 h.exists_generic_point4 zc (by simp [zc]) h.top fun j => by
     rw [dirDeriv_sub_smul_of_isHomogeneous _ _ _ _ (h.weightedColumnBlocks.1 j), hw, (generic_point_on_generic_locus o h.weightedColumnBlocks.1 h.exists_generic_point4).2 _ (Ideal.subset_span ⟨j, rfl⟩), mul_zero, mul_zero, sub_zero]
   refine ⟨ω * (Matrix.of fun u v : Fin σ.r × Fin σ.n => D' u (η v)).det, fun P x h β n => ?_⟩
   rw [← (h.val β n).2.2, mul_assoc, mul_comm (Matrix.det _), ← Matrix.det_mul, tripleForm_eq_det]

@@ -28,9 +28,9 @@ def indexedWitnessBounds : Prop := ∀ D n R, LatticeExpressionJoinBound.hasBoun
 end
 variable {F : ℕ → ℕ} {S : Scheme2} {D : Datum2} {R a b j n : ℕ} {P : ℕ → Prop}
 theorem existsBounded.up (h : existsBounded a P) (l : a ≤ b) : existsBounded b P := h.imp fun _ h => ⟨h.1.trans l, h.2⟩
-theorem existsBounded.intStep (g : GroundRelation F) (i k : ℕ) (h : existsBounded (A j (F^[i] R)) P) (l : j + 9 * i ≤ 9 * k := by decide) : existsBounded (F^[k] R) P :=
+theorem existsBounded.intStep (g : MonotoneWithAckermannLowerBound F) (i k : ℕ) (h : existsBounded (A j (F^[i] R)) P) (l : j + 9 * i ≤ 9 * k := by decide) : existsBounded (F^[k] R) P :=
   h.up (st' g i k le_rfl l)
-theorem iterate_le_iterate_of_le32 (g : GroundRelation F) (R i k : ℕ) (l : i ≤ k := by decide) : F^[i] R ≤ F^[k] R := J.ground_iterate_mono_count g l R
+theorem iterate_le_iterate_of_le32 (g : MonotoneWithAckermannLowerBound F) (R i k : ℕ) (l : i ≤ k := by decide) : F^[i] R ≤ F^[k] R := J.ground_iterate_mono_count g l R
 theorem hcLe2 (h : LatticeExpressionJoinBound.hasBoundedRepresentationData R D) : isBoundedDatum D R := let ⟨_, _, _, _, _, _, _, _, d⟩ := h; d.chartData2.2.2.1.1
 theorem of_bounded_representation_data (h : LatticeExpressionJoinBound.hasBoundedRepresentationData R D) : W.isIrreducibleDatum D := let ⟨_, _, _, _, _, _, _, _, d⟩ := h; d.chartData2.1.cut.chartData2.1
 theorem correctedSubmonoid (nm : ExplicitInequalities2 F S) (s : isBoundedDatum D R) (l : F R ≤ b) : levelThreeThetaData S D b := by
@@ -46,7 +46,7 @@ theorem exists_bounded_dimension_witness (el : uniformDimensionWitnessBound2) (s
 theorem exists_bounded_stabilizer_witness (el : uniformDimensionWitnessBound2) (eq : uniformPointStabilizerBound) (s : isBoundedDatum D R) : existsBounded (A 41 R) (pointStabilizerWitness D) :=
   flipFirstBlock (eq D _ (hundred_le_lam s.1) (size_at_most_of_bounded_datum (is_bounded_datum_mono3 s (standardProductBasis le_rfl))) (exists_bounded_dimension_witness el s))
 
-theorem stabilizer_bound_iterated (el : uniformDimensionWitnessBound2) (eq : uniformPointStabilizerBound) (g : GroundRelation F) : ValuationMatrixBounds.uniformPointStabilizerBound (hxPolar F) := fun D R b s l x m a h u => by
+theorem stabilizer_bound_iterated (el : uniformDimensionWitnessBound2) (eq : uniformPointStabilizerBound) (g : MonotoneWithAckermannLowerBound F) : ValuationMatrixBounds.uniformPointStabilizerBound (hxPolar F) := fun D R b s l x m a h u => by
   obtain ⟨c, _, e⟩ := exists_bounded_stabilizer_witness el eq s
   obtain ⟨G, q, μ, v⟩ := (e x m a R h).1 u
   have exists_model_with_given_periods := s.1
@@ -54,16 +54,16 @@ theorem stabilizer_bound_iterated (el : uniformDimensionWitnessBound2) (eq : uni
   have y : (R + 2) ^ c ≤ b := (st' (j := 42) g 0 99 (show _ ≤ A 42 R from by repeat' first | exact standardProductBasis ‹_› | exact up ‹_› | exact constantLift exists_model_with_given_periods (by decide) | with_reducible first | apply Setup6.ad exists_model_with_given_periods | apply segmentProfile exists_model_with_given_periods | apply scale2 exists_model_with_given_periods | apply toPoint2 exists_model_with_given_periods)).trans l
   exact ⟨G, q, μ, ⟨v.sz.1, v.sz.2.1, fun p w => ⟨(v.sz.2.2 p w).1.trans y, fun i => ((v.sz.2.2 p w).2 i).trans (Int.ofNat_le.2 y)⟩⟩,
     v.jets, v.aut⟩
-theorem hDist7 (scaleChain : Ackermann2.uniformAuxiliaryGeneratorBound) (el : uniformDimensionWitnessBound2) (ke : TwistedTorsionFiberOfHeightBounds) (pi : reductionStabilizerBound) (eq : uniformPointStabilizerBound) (g : GroundRelation F) (gatherAt : uniformReductionFamilyBound F) (pt : uniformIntegralVectorBound F) : mainStatement (hxPolar F) :=
+theorem hDist7 (scaleChain : Ackermann2.uniformAuxiliaryGeneratorBound) (el : uniformDimensionWitnessBound2) (ke : TwistedTorsionFiberOfHeightBounds) (pi : reductionStabilizerBound) (eq : uniformPointStabilizerBound) (g : MonotoneWithAckermannLowerBound F) (gatherAt : uniformReductionFamilyBound F) (pt : uniformIntegralVectorBound F) : mainStatement (hxPolar F) :=
   fun D R b s l => by
   have l1 := (iterate_le_iterate_of_le32 g R 1 99).trans l
   have s1 := is_bounded_datum_mono3 s (le_ground_apply g R)
   exact ⟨⟨s1.1.trans l1, size_at_most_of_bounded_datum (is_bounded_datum_mono3 s1 l1), gatherAt D R b s l1, (existsBounded.intStep g 0 99 (scaleChain D R s.1 (size_at_most_of_bounded_datum s))).up l,
     (existsBounded.intStep g 1 99 (pi ke D _ s1.1 (size_at_most_of_bounded_datum s1) (pt D R _ s le_rfl))).up l, (existsBounded.intStep g 0 99 (exists_bounded_stabilizer_witness el eq s)).up l⟩, pt D R b s l1,
     (existsBounded.intStep g 0 99 (exists_bounded_dimension_witness el s)).up l⟩
-theorem auxiliary_data_shift (g : GroundRelation F) (ws : X.uniformAuxiliaryCoordinateData F S) (c : LatticeExpressionJoinBound.hasBoundedRepresentationData R D) (l : n ≤ R) : uniformAuxiliaryCoordinateData S D (n + D.n) (F^[2] R) :=
+theorem auxiliary_data_shift (g : MonotoneWithAckermannLowerBound F) (ws : X.uniformAuxiliaryCoordinateData F S) (c : LatticeExpressionJoinBound.hasBoundedRepresentationData R D) (l : n ≤ R) : uniformAuxiliaryCoordinateData S D (n + D.n) (F^[2] R) :=
   ws D _ _ (c.mono (le_ground_apply g R)) le_add_self (st' (j := 1) g 0 1 (Setup6.ad (j := 0) (hcLe2 c).1 l (hcLe2 c).2.1.1))
-theorem witness_bounds_of_inputs (seq2 : thetaComparisonOfDegreeBounds S) (hMain26 : consequencesOfThetaComparison S) (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (project2 : X.uniformDimensionWitnessBound F) (ws : X.uniformAuxiliaryCoordinateData F S) (sp : hBetaLe5.SubFamilyStable F) : stabilizerWitnessBounds (hxPolar F) S :=
+theorem witness_bounds_of_inputs (seq2 : thetaComparisonOfDegreeBounds S) (hMain26 : consequencesOfThetaComparison S) (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (project2 : X.uniformDimensionWitnessBound F) (ws : X.uniformAuxiliaryCoordinateData F S) (sp : hBetaLe5.SubFamilyStable F) : stabilizerWitnessBounds (hxPolar F) S :=
   fun D n R c l => by
   have s := hcLe2 c
   have s2 := is_bounded_datum_mono3 s (iterate_le_iterate_of_le32 g R 0 2)
@@ -75,10 +75,10 @@ theorem witness_bounds_of_inputs (seq2 : thetaComparisonOfDegreeBounds S) (hMain
   obtain ⟨a1, a2, a3⟩ := hMain26 D n _ c.to_combined_input hSizeMono.1 (size_at_most_of_bounded_datum hSizeMono) z
   exact ⟨existsBounded.intStep g 7 99 (flipFirstBlock (i := 46) a1), existsBounded.intStep g 7 99 (flipFirstBlock (i := 46) a2), existsBounded.intStep g 7 99 (flipFirstBlock (i := 56) a3)⟩
 theorem hkBound7 (hMain26 : stabilizerWitnessBounds F S) : X.uniformThetaTransportBound F S := fun D R c => (hMain26 D 0 R c R.zero_le).2.1
-theorem joint_consequence_of_inputs (fr : explicitStabilizerConstants) (h : DoubleCoverWithSmallBoundary S) (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (unipotentCriterion_holds : uniformStabilizerWitnessBound S F) (hMain26 : stabilizerWitnessBounds F S) : X.DoubleCoverWithSmallBoundary (hxPolar F) S := fun D R c =>
+theorem joint_consequence_of_inputs (fr : explicitStabilizerConstants) (h : DoubleCoverWithSmallBoundary S) (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (unipotentCriterion_holds : uniformStabilizerWitnessBound S F) (hMain26 : stabilizerWitnessBounds F S) : X.DoubleCoverWithSmallBoundary (hxPolar F) S := fun D R c =>
   have s := is_bounded_datum_mono3 (hcLe2 c) (le_ground_apply g R)
   existsBounded.intStep g 1 99 (h fr D _ s.1 s.2.1.1 (correctedSubmonoid nm (hcLe2 c) le_rfl) (unipotentCriterion_holds D R _ (hcLe2 c) le_rfl) (hMain26 D 0 R c R.zero_le).2.2)
-theorem uniform_bound_of_inputs (idealUnit : Siegel2.F.domainAutomorphismProperties) (ch : factorialSpanModulusBound) (binaryEncode : adjointPolynomialDegreeBound) (tr : projectionStabilizerBound) (ta : simpleDomainStabilizerBound) (h : uniformRestrictedStabilizerBound S) (g : GroundRelation F) (hDist7 : mainStatement F) (ws : X.uniformAuxiliaryCoordinateData F S) :
+theorem uniform_bound_of_inputs (idealUnit : Siegel2.F.domainAutomorphismProperties) (ch : factorialSpanModulusBound) (binaryEncode : adjointPolynomialDegreeBound) (tr : projectionStabilizerBound) (ta : simpleDomainStabilizerBound) (h : uniformRestrictedStabilizerBound S) (g : MonotoneWithAckermannLowerBound F) (hDist7 : mainStatement F) (ws : X.uniformAuxiliaryCoordinateData F S) :
     X.uniformRestrictedStabilizerBound (hxPolar F) := fun D R c => by
   have s := hcLe2 c
   have exists_model_with_given_periods := s.1
@@ -92,15 +92,15 @@ theorem uniform_bound_of_inputs (idealUnit : Siegel2.F.domainAutomorphismPropert
   have hSize := is_bounded_datum_mono3 s (iterate_le_iterate_of_le32 g R 0 9)
   exact existsBounded.intStep g 9 99 (h D n _ c.to_combined_input hSize.1 (size_at_most_of_bounded_datum hSize) (l.trans (iterate_le_iterate_of_le32 g R 6 9)) (existsBounded.intStep g 6 9 t)
     (auxiliary_data_shift g ws (c.mono (iterate_le_iterate_of_le32 g R 0 7)) (l.trans (iterate_le_iterate_of_le32 g R 6 7))).exceptionRateNNReal)
-theorem combined_witness_bounds (fr : explicitStabilizerConstants) (dg : coordinateStabilizerBound S) (total_degree_aeval_le_sq : schemeStabilizerBound S) (h : combinedStabilizerBound S) (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (hDist7 : mainStatement F) (ws : X.uniformAuxiliaryCoordinateData F S)
+theorem combined_witness_bounds (fr : explicitStabilizerConstants) (dg : coordinateStabilizerBound S) (total_degree_aeval_le_sq : schemeStabilizerBound S) (h : combinedStabilizerBound S) (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (hDist7 : mainStatement F) (ws : X.uniformAuxiliaryCoordinateData F S)
     (scaleChain : X.DoubleCoverWithSmallBoundary F S) : combinedWitnessForAll (hxPolar F) S := fun D R c =>
   have s := hcLe2 c
   have d := (hDist7 D R _ s le_rfl).1
   existsBounded.intStep g 6 99 (h fr D _ (hDist7 D R _ s (iterate_le_iterate_of_le32 g R 1 6)).1 (correctedSubmonoid nm s (iterate_le_iterate_of_le32 g R 1 6))
     (existsBounded.intStep g 1 6 (dg fr D _ c.to_combined_input d (ws D _ R c le_rfl s.2.1.1).exceptionRateNNReal)) (existsBounded.up (scaleChain D R c) (iterate_le_iterate_of_le32 g R 1 6)) (existsBounded.intStep g 1 6 (total_degree_aeval_le_sq D _ d)))
-theorem first_joint_of_inputs (ke : TwistedTorsionFiberOfHeightBounds) (h : LinearDescentOfTrivialTorsionFiber S) (g : GroundRelation F) (hDist7 : mainStatement F) (exceptionRateNNReal : combinedWitnessForAll F S) (pt : boundedFieldPointExistence S F) : auxiliaryWitnessForAll (hxPolar F) S := fun D R c =>
+theorem first_joint_of_inputs (ke : TwistedTorsionFiberOfHeightBounds) (h : LinearDescentOfTrivialTorsionFiber S) (g : MonotoneWithAckermannLowerBound F) (hDist7 : mainStatement F) (exceptionRateNNReal : combinedWitnessForAll F S) (pt : boundedFieldPointExistence S F) : auxiliaryWitnessForAll (hxPolar F) S := fun D R c =>
   existsBounded.intStep g 1 99 (h ke D _ (hDist7 D R _ (hcLe2 c) le_rfl).1 (exceptionRateNNReal D R c) (pt D R _ (hcLe2 c) le_rfl))
-theorem derive_indexed_scheme_bound (horizontalPoints : analyticDimensionBound S) (h : indexedSchemeStabilizerBound S) (g : GroundRelation F) (nu : X.NumericalBounds F) (ch : X.RankStatement F) (ta : X.uniformAuxiliaryChartBounds F) (hMain26 : stabilizerWitnessBounds F S) : indexedWitnessBounds (hxPolar F) S :=
+theorem derive_indexed_scheme_bound (horizontalPoints : analyticDimensionBound S) (h : indexedSchemeStabilizerBound S) (g : MonotoneWithAckermannLowerBound F) (nu : X.NumericalBounds F) (ch : X.RankStatement F) (ta : X.uniformAuxiliaryChartBounds F) (hMain26 : stabilizerWitnessBounds F S) : indexedWitnessBounds (hxPolar F) S :=
   fun D n R c l =>
   have b := (hcLe2 c).1
   have s := is_bounded_datum_mono3 (hcLe2 c) (iterate_le_iterate_of_le32 g R 0 8)

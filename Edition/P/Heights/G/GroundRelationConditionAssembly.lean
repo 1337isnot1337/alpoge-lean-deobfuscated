@@ -102,7 +102,7 @@ import P.Heights.S.SchemeEmbeddingsAndCoordinateDensity
 import P.Heights.T.TorsionFieldOfDefinition
 
 set_option autoImplicit false
-namespace CanonicalHeights2.GroundRelation
+namespace CanonicalHeights2.KernelAndGraphConditions
 
 structure ImportedInputs : Prop where
   dualInput : ArithmeticCore.AbelianHeights2.Dual.TermModelAlgebraic
@@ -230,4 +230,4 @@ theorem consequence_of_minimum_bound : GramDeterminantAndGenerationBounds := Can
 theorem ground_relation_auxiliary_condition : GeneratesOfMultipleInClosure := CanonicalHeights2.P.transfer_of_smul_mem_closure
 theorem relation_condition (i : ImportedInputs) : BoundedSeminormKernelGenerators := CanonicalHeights2.P.rel (ground_base_witness i) ground_auxiliary_input (period_lattice_condition i) (quantitative_condition i) (torsion_bound_of_imported_inputs i) bad_reduction_log_norm_bound (height_consequence_of_imported_inputs i) estimate_of_theta_coordinate_bounds consequence_of_minimum_bound ground_relation_auxiliary_condition tower_growth_bounds torsion_estimate_of_tower_growth absolute_height_foundation projective_height_laws reduction_auxiliary_condition bound_of_torsion_shift_estimates i.hPeriodBound3
 
-end CanonicalHeights2.GroundRelation
+end CanonicalHeights2.KernelAndGraphConditions

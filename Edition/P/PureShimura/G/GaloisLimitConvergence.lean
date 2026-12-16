@@ -75,7 +75,7 @@ def FormAlgebra (c : (ℂ ≃+* ℂ) → HasBoundedDuplicationModel D) (q : Vec2
 
 variable (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hBlockEnd : ConjugationDataLaws) (it : ChartAnalyticityLaws) (rk : ModularAlgebraicityLaws) (hDistLe6 : TraceBallsContractibleAndCovering) (b2 : TraceBallProperties) (B : ExpansionTermIndex 3 k θ)
 include hBlockEnd
-theorem controlled_approx_of_same_point (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (K : LocalAlgebraicChart D) (hp : p ∈ D.X) (a : ∀ i, IsAlgebraic ℚ (p i)) (hq : q ∈ D.X) : ∃ c, FormAlgebra c q := by
+theorem exists_formAlgebra_of_isAlgebraic (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (K : LocalAlgebraicChart D) (hp : p ∈ D.X) (a : ∀ i, IsAlgebraic ℚ (p i)) (hq : q ∈ D.X) : ∃ c, FormAlgebra c q := by
   obtain ⟨t, t', -⟩ := ((ch D).1 p hp).2 q hq
   replace t := (idealUnit D).1 _ (((idealUnit D).2.2 p hp).2.1 _ t)
   have c : ∀ σ : ℂ ≃+* ℂ, (∀ z, IsAlgebraic ℚ z → σ z = z) → ∃ c : HasBoundedDuplicationModel D, c.σ = σ ∧ c.y = p ∧ c.y' = p ∧ c.h = 1 := fun σ h =>
@@ -233,7 +233,7 @@ include rk
 theorem trace_mul_neg (ch : N.BoundedFrobeniusPrime) (idealUnit : N.domainAutomorphismProperties) (hIdempotentExists : AlgebraicIdempotentExists) (el : SpecialPointStructure2) (hyPolar : AdaptedProfileScheme) (pf : ValuationLowerBound2) (logDetDefect : BoundedGenericLift2) (sp : ModelTransitionBounds) (intervalProjection2 : LocalImmersionStatement) (un : PolyGrowthCongruentIsUnipotent)
     (ignoreExtra : ContinuationAlongContractible) (hAnalyticInput10 : LocallyUniformPropagation) (mt : InjectiveLimitStability) : frameTransportUnderBasisChange := by
   intro D K k r θ B p hp
-  have ne := fun q => controlled_approx_of_same_point hBlockEnd ch idealUnit K hp.1 ((el D).1 p hp).1 (q := q)
+  have ne := fun q => exists_formAlgebra_of_isAlgebraic hBlockEnd ch idealUnit K hp.1 ((el D).1 p hp).1 (q := q)
   obtain ⟨c, hc⟩ := ne p hp.1
   obtain ⟨ρ, C, m, G, φ, G', n, t1, t2, g⟩ := compare_of_coordinate_dependence (K := K) cn hBlockEnd it hDistLe6 b2 B hyPolar pf logDetDefect sp hp.1 hc
   obtain ⟨op, p0, -⟩ := b2 D p hp.1 ρ

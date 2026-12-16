@@ -15,7 +15,7 @@ namespace ShimuraComponentBounds.Q
 open Matrix PureShimura2 MixedShimura3 MixedShimura3.MixedDatum Set MvPolynomial ShimuraComponentBounds.FinitenessStatement
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient mem_closed_of_proportional proportional_refl closed_of_separating_functions exists_separator_of_closed)
 open PureShimuraBounds2.B.OptimalityTransfer (restrictedPreimage first_joint_of_inputs)
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation coeffBound2)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound coeffBound2)
 open Siegel2 (Orthogonal2)
 open Siegel2.F (coordForm)
 open GrowthBounds (E)
@@ -136,7 +136,7 @@ theorem exists_polynomial_simple_root (matrixCentralizer : ConeClosureDefinabili
     obtain ⟨-, μ, m', q⟩ := mem_of_zariski_closure_image z v w ((e2 x).1 h)
     exact ⟨μ, m', orthogonal_trans3 q w⟩
 end
-theorem iterate_add_le_of_ground_relation {F : ℕ → ℕ} (g : GroundRelation F) (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) {s Q : ℕ} (h : Q ≤ F^[12] (s + 65536)) (δ : ℕ) :
+theorem iterate_add_le_of_ground_relation {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) {s Q : ℕ} (h : Q ≤ F^[12] (s + 65536)) (δ : ℕ) :
     F^[9] (δ + Q) ≤ ackermannBound2 (δ + s) := by
   have t : δ + s + 65536 + (9 + 13) ≤ ack 26 (δ + s) := by
     refine le_trans ?_ (LevelChoiceProof.ack_add_le 3 (δ + s) 23)
@@ -150,7 +150,7 @@ theorem iterate_add_le_of_ground_relation {F : ℕ → ℕ} (g : GroundRelation 
 
 def CongruenceEmbeddingExists (F : ℕ → ℕ) : Prop := forAllPeriodPoints fun _ D μ₀ => ∀ R N, ContainsSpecialLinear2 R → Small2 D R → 0 < N → N ≤ R → ∃ (g r : ℕ) (B : MixedDatum g) (𝔲 : MixedShimura2.Sub r)
   (e : CoordinateRankEmbedding D μ₀ r B 𝔲), separatedImageBound e (F R) ∧ ∀ M Λ, ZilberPink3.logT 9 g M → (F R).factorial ∣ M → e.IsLevelCompatible M Λ → ∀ γ ∈ Λ, ∀ i j, (N : ℤ) ∣ (γ.1 - 1) i j
-theorem final_assembly6 (fx : GrowthBounds.IsTrivialOn) (hOrderAux : formClosureAndSeparation) (l1 : SpecialSubvarietyAxioms) (hAlgebra3 : embeddingDomainCorrespondence) (matrixCentralizer : ConeClosureDefinability) (opt : OptimalSubgroupDescent) (lm : RationalPeriodMapAtLevel) (closedness_statement : GrowthDataFromUniform) {F : ℕ → ℕ} {S : Scheme2} (inducedMap : GroundRelation F)
+theorem final_assembly6 (fx : GrowthBounds.IsTrivialOn) (hOrderAux : formClosureAndSeparation) (l1 : SpecialSubvarietyAxioms) (hAlgebra3 : embeddingDomainCorrespondence) (matrixCentralizer : ConeClosureDefinability) (opt : OptimalSubgroupDescent) (lm : RationalPeriodMapAtLevel) (closedness_statement : GrowthDataFromUniform) {F : ℕ → ℕ} {S : Scheme2} (inducedMap : MonotoneWithAckermannLowerBound F)
     (hF : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 23 R) (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (emb : CongruenceEmbeddingExists F) (grp : CompatibleLevelSubgroup F) (heights_statement_holds : EmbeddingUniformBounds F S) (hx : HasEqualityFactorization F S) (rat : RationalImageAndCanonicalHeightBound F S)
     (size_bound_sup_closure_holds : sizeBoundSupClosure F) : EffectiveMixedShimuraModelForm := fun n D μ₀ N s h₀ h₁ hThetaBounds hAux => by
   have lt := lt_growth_self inducedMap

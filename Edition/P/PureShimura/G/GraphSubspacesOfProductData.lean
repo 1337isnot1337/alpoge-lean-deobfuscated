@@ -18,11 +18,11 @@ theorem eq_of_rat_dual_comp_eq {n : ℕ} {a b : Vec2 n ℝ} (h : ∀ φ : ℝ �
     rw [map_sub]; exact sub_eq_zero.2 (congrFun (h φ) i))
 variable (e α) in
 def graphEmbedding : Vec2 D.n ℚ →ₗ[ℚ] Vec2 E.n ℚ := (concatLinear ℚ e).comp (LinearMap.id.prod α.mulVecLin)
-theorem mem_graph_iff2 (g : GroundRelation e U α G) {a : Vec2 D.n ℚ} {b : Vec2 D'.n ℚ} : hJT e a b ∈ G ↔ a ∈ U ∧ b = α *ᵥ a :=
+theorem mem_graph_iff2 (g : IsMatrixGraph e U α G) {a : Vec2 D.n ℚ} {b : Vec2 D'.n ℚ} : hJT e a b ∈ G ↔ a ∈ U ∧ b = α *ᵥ a :=
   (g _).trans ⟨fun ⟨x, c, q⟩ => by
     obtain ⟨rfl, rfl⟩ := (concat_inj_iff a x b (α *ᵥ x)).1 q
     exact ⟨c, rfl⟩, fun ⟨c, q⟩ => ⟨a, c, by rw [q]; rfl⟩⟩
-theorem mem_span_graph_iff (g : GroundRelation e U α G) {a : Vec2 D.n ℝ} {b : Vec2 D'.n ℝ} : hJT e a b ∈ project2 G ↔ a ∈ project2 U ∧ b = realMatrix α *ᵥ a := by
+theorem mem_span_graph_iff (g : IsMatrixGraph e U α G) {a : Vec2 D.n ℝ} {b : Vec2 D'.n ℝ} : hJT e a b ∈ project2 G ↔ a ∈ project2 U ∧ b = realMatrix α *ᵥ a := by
   simp only [L.mem_real_span_iff_rho_add_central, rat_dual_comp_concat, mem_graph_iff2 g, forall_and, ← functional_comp_realMatrix_mulVec]
   exact and_congr_right fun _ => ⟨eq_of_rat_dual_comp_eq, fun q _ => by rw [q]⟩
 theorem concat_mem_pp_iff (h : IsProductDatum e) {y a : Vec2 D.n ℝ} {y₁ b : Vec2 D'.n ℝ} : hJT e a b ∈ E.pp (hJT e y y₁) ↔ a ∈ D.pp y ∧ b ∈ D'.pp y₁ := by
@@ -33,7 +33,7 @@ theorem concat_mem_pp_iff (h : IsProductDatum e) {y a : Vec2 D.n ℝ} {y₁ b : 
     exact ⟨⟨u, q.1⟩, v, q.2⟩
   · rintro ⟨⟨u, rfl⟩, v, rfl⟩
     exact ⟨hJT e u v, ad_concat_mulVec h _ _ _ _⟩
-theorem product_condition_graph_iff (h : IsProductDatum e) (g : GroundRelation e U α G) {y : Vec2 D.n ℝ} {y₁ : Vec2 D'.n ℝ} : E.TorsionMatrixCompatibility G (hJT e y y₁) ↔ D.TorsionMatrixCompatibility U y ∧ y₁ ∈ D'.X ∧
+theorem product_condition_graph_iff (h : IsProductDatum e) (g : IsMatrixGraph e U α G) {y : Vec2 D.n ℝ} {y₁ : Vec2 D'.n ℝ} : E.TorsionMatrixCompatibility G (hJT e y y₁) ↔ D.TorsionMatrixCompatibility U y ∧ y₁ ∈ D'.X ∧
     ∀ x ∈ U, (∀ x' ∈ U, α *ᵥ (ad D.L ℚ x *ᵥ x') = ad D'.L ℚ (α *ᵥ x) *ᵥ (α *ᵥ x')) ∧
       ad D'.L ℝ y₁ *ᵥ countable_algebraicClosure_rat (α *ᵥ x) = realMatrix α *ᵥ (ad D.L ℝ y *ᵥ countable_algebraicClosure_rat x) := by
   constructor
@@ -57,7 +57,7 @@ theorem product_condition_graph_iff (h : IsProductDatum e) (g : GroundRelation e
 
 theorem productCompatibility_holds : ProductCompatibility3 := by
   intro D D' E e h
-  have hMapRel : ∀ U α, GroundRelation e U α (U.map (graphEmbedding e α)) := fun U α z => ⟨fun ⟨x, a, q⟩ => ⟨x, a, q.symm⟩, fun ⟨x, a, q⟩ => ⟨x, a, q.symm⟩⟩
+  have hMapRel : ∀ U α, IsMatrixGraph e U α (U.map (graphEmbedding e α)) := fun U α z => ⟨fun ⟨x, a, q⟩ => ⟨x, a, q.symm⟩, fun ⟨x, a, q⟩ => ⟨x, a, q.symm⟩⟩
   let p : Vec2 E.n ℚ →ₗ[ℚ] Vec2 D.n ℚ := LinearMap.funLeft ℚ ℚ fun i => e (.inl i)
   let p' : Vec2 E.n ℚ →ₗ[ℚ] Vec2 D'.n ℚ := LinearMap.funLeft ℚ ℚ fun i => e (.inr i)
   have hp : ∀ a b, p (hJT e a b) = a := concat_left_part

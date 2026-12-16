@@ -106,7 +106,7 @@ theorem exists_short_word_hCrossIntegral_eq (b : 0 < R) (c : Fintype.card m.κ �
     ((Polynomial.card_roots' _).trans (complement_mul_add j))).trans (Nat.pow_le_pow_right b c))), fun s h => (t2 s h).1, funext fun j => ?_⟩
   have := congrArg (T.ev a) (congrFun hTProp j)
   rwa [ev_rho_inv_eq_ev_smul, ev_rho_inv_eq_ev_smul, ev_rho_inv_eq_ev_smul, ev_rho_inv_eq_ev_smul] at this
-theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) {F : ℕ → ℕ} (G : GroundRelation F) (inducedMap : BoundedDenominator F) : OrbitVanishingBound (hxPolar (integerLogHeight (hxPolar F))) := by
+theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) {F : ℕ → ℕ} (G : MonotoneWithAckermannLowerBound F) (inducedMap : BoundedDenominator F) : OrbitVanishingBound (hxPolar (integerLogHeight (hxPolar F))) := by
   intro T m R a E x r o s l j hj f fx dg z g u
   have : Countable AlgNumbers := ((Algebraic.countable ℚ ℂ).mono fun x (a : x ∈ AlgNumbers) => mem_algebraicClosure_iff.1 a).to_subtype
   have b := a.1

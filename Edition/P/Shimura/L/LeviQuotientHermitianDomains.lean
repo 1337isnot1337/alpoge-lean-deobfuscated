@@ -235,7 +235,7 @@ theorem bij_on_hermitian_domain (h : IsHodgeGenerator D J₀) : BijOn (hqMem3 �
 theorem rank_eq2 : α.rank = m :=
   le_antisymm (rank_le_height α) (by simpa [A.inv] using rank_mul_le_left α β)
 end IntegralAdjoints
-theorem shiftDerivation : existsWeightZeroQuotient := fun _ D J₀ h =>
+theorem exists_weight_zero_quotient : existsWeightZeroQuotient := fun _ D J₀ h =>
   let ⟨m, L', α, _, A⟩ := exists_integral_adjoints D
   ⟨⟨m, L', _, A.periodPoints2 h⟩, α, A.rank_eq2, A.hom, fun _ hx => A.mul_vec_eq_zero_iff_central_grade_zero (R := ℚ) hx, rfl, A.bij_on_hermitian_domain h, fun _ hIndexJ z z0 q =>
     (A.share_channel_of_mem_component h hIndexJ).2 _ (map_mem_grade (Rat.castHom ℝ) z0) ((ratCastMatrix_mulVec_ratCastVec α z).trans (funext fun i => by simp [q]))⟩

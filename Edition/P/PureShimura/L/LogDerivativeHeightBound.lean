@@ -162,7 +162,7 @@ theorem add_single_apply (x : Fin e → ℂ) (j : Fin e) (s : ℂ) (i : Fin e) :
     (x + Pi.single j s : Fin e → ℂ) i = x i + (Pi.single j 1 : Fin e → ℂ) i * s := by
   by_cases e : i = j <;> simp [e]
 
-theorem shiftDerivation (F : MvPolynomial (Option (Fin e)) ℂ) (j : Fin e) (x : Fin e → ℂ) (g : ℂ → ℂ) (hDiff20 : DifferentiableAt ℂ g 0) (w : ℂ)
+theorem eq_deriv_zero_of_implicit_eq (F : MvPolynomial (Option (Fin e)) ℂ) (j : Fin e) (x : Fin e → ℂ) (g : ℂ → ℂ) (hDiff20 : DifferentiableAt ℂ g 0) (w : ℂ)
     (G : Polynomial ℂ) (hG : ∀ v, G.eval v = eval (fun o : Option (Fin e) => o.elim v x) F) (h : G.derivative.eval (g 0) ≠ 0)
     (h0 : ∀ᶠ s in nhds 0, eval (fun o : Option (Fin e) => o.elim (g s) (x + Pi.single j s : Fin e → ℂ)) F = 0)
     (h1 : eval (fun o : Option (Fin e) => o.elim (g 0) x) (pderiv (some j) F) +
@@ -201,7 +201,7 @@ theorem analyticOnNhd_of_differentiableOn {c : ℝ} (hL : ∀ (g : ℂ → ℂ) 
   have hNhds := Metric.isOpen_ball.mem_nhds hZeroMem
   obtain ⟨g, g1, rfl, hgDeriv, hgUnique⟩ := MonicRootCovering.exists_unique_continuous_root Metric.isOpen_ball (convex_ball 0 η) n G (fun m => (hc m).differentiableOn)
     (fun s hs => (h s hs).1) (fun s hs v hWitness => ((h s hs).2 v hWitness).2) hZeroMem (v₀ := v₀) (by rw [hG, Pi.single_zero, add_zero, h0])
-  rw [shiftDerivation F j x g (g1.differentiableAt hNhds) w (G 0) (fun v => by rw [hG, Pi.single_zero, add_zero]) ((h 0 hZeroMem).2 _ (hgDeriv 0 hZeroMem)).2
+  rw [eq_deriv_zero_of_implicit_eq F j x g (g1.differentiableAt hNhds) w (G 0) (fun v => by rw [hG, Pi.single_zero, add_zero]) ((h 0 hZeroMem).2 _ (hgDeriv 0 hZeroMem)).2
     (by filter_upwards [hNhds] with s hs; exact (hG _ _).symm.trans (hgDeriv s hs)) h1]
   by_cases hWitness : ∀ v, {s ∈ Metric.ball (0 : ℂ) η | g s = v}.encard ≤ F.totalDegree
   · exact (hL g η _ hEtaPos g1 (fun s hs => ((h s hs).2 _ (hgDeriv s hs)).1) hWitness).trans (by gcongr; exact le_abs_self c)

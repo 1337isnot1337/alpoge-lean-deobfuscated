@@ -28,7 +28,7 @@ theorem height_bound_imaginary_unit (b : ContainsSpecialLinear2 R) : flagWeights
   Polynomial.natDegree_X_pow_add_C.trans_le (b2 b), fun i => le_trans (by
     rw [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C]; split_ifs <;> norm_num) (Int.ofNat_le.2 (b2 b (k := 2))), by simp⟩
 theorem and_of_imp_of_right {A B : Prop} (f : B → A) (b : B) : A ∧ B := ⟨f b, b⟩
-variable (g₀ : GroundRelation F) (b₀ : ContainsSpecialLinear2 R)
+variable (g₀ : MonotoneWithAckermannLowerBound F) (b₀ : ContainsSpecialLinear2 R)
 include g₀ b₀
 theorem mul_le_growth {a c : ℕ} (p : a ≤ R) (q : c ≤ R) : a * c ≤ F R := (Setup6.segmentProfile b₀ (j := 0) p q).trans (ack_le_ground g₀ R)
 theorem poly_matrix_bound_mul [Fintype σ] [Fintype ι] (c : Fintype.card ι ≤ R) (d : Fintype.card σ ≤ R) {M : Matrix τ ι (MvPolynomial σ A)}

@@ -33,7 +33,7 @@ theorem form_pullback_eq (a : ∀ x, φ * ad H.L ℚ x = ad D.L ℚ (φ *ᵥ x) 
   rw [intertwines_mulVec t, ← vecMul_transpose _ u, ← dotProduct_mulVec, mulVec_mulVec, mulVec_mulVec, k', smul_mulVec, dotProduct_smul,
     smul_eq_mul, mul_neg]
 
-theorem exists_int_lift_of_reduction {F : ℕ → ℕ} (g : GroundRelation F) (gatherAt : AdaptedPolynomialBasis F) : CongruenceLiftFixingCentralizer (hxPolar F) := fun H D φ z M R hRowJet hDBound hPhi lv sq az hm hRangeBound3 m0 => by
+theorem exists_int_lift_of_reduction {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (gatherAt : AdaptedPolynomialBasis F) : CongruenceLiftFixingCentralizer (hxPolar F) := fun H D φ z M R hRowJet hDBound hPhi lv sq az hm hRangeBound3 m0 => by
   obtain ⟨q, hq2⟩ := killing_form_pullback_proportional H D φ hPhi hm
   have hq := fun i j => K.EqualityExpansion.algebraic_height_properties R _ (K.EqualityExpansion.height_bound_map (Rat.castHom ℂ) (sq i j))
   choose k hk using fun i j => Nat.dvd_factorial (φ i j).den_pos ((hq i j).2.2.2.2.2.2 (φ i j) rfl).1

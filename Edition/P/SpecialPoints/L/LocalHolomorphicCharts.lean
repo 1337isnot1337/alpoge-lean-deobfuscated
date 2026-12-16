@@ -161,6 +161,6 @@ theorem selectCoordinateBlock (h : isBoundedDatum D R) (a : hasBoundedCoords ℂ
 
 theorem chart_bounds_of_size (h : isBoundedDatum D R) (l : A 206 R ≤ b) : ChartsExistAndBounded D R b :=
   ⟨(small h).imp fun c a => selectCoordinateBlock c (bounded_datum_mono2 h (Setup6.standardProductBasis le_rfl)) a (Setup6.A_comp_eq_add.trans_le l), fun c a => selectCoordinateBlock c h a ((Setup6.up le_rfl).trans l)⟩
-theorem chartBound_scale {F : ℕ → ℕ} (g : GroundRelation F) : PeriodCoordinateTopology (hxPolar F) := fun _ R _ h l => chart_bounds_of_size h ((aLeM g (n := 99) (by omega) R).trans l)
+theorem chartBound_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : PeriodCoordinateTopology (hxPolar F) := fun _ R _ h l => chart_bounds_of_size h ((aLeM g (n := 99) (by omega) R).trans l)
 
 end PureShimuraBounds2.ValuationMatrixBounds.LocalChart

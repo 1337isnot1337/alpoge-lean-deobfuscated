@@ -1,6 +1,6 @@
 /- Reading edition
-Uses logarithmic lattice membership at every valuation ring to bound each finite-place
-contribution by zero and deduces nonpositivity of their sum.
+Shows that finite places contribute at most zero to the log norm. The archimedean
+volume estimate then gives a lower bound for the relative Faltings height.
 -/
 
 import P.AbelianHeights.E.ExplicitFamilyHeightIngredients

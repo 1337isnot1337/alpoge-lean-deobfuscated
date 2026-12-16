@@ -68,7 +68,7 @@ def chartDataProperties : Prop := forAllPeriodPoints fun {_ C _ _} W p _ v M R _
       LocalAlgebraicChart v C (W.i δ.j) y ∧ ∃ δ' : W.GaussianFiltrationData v M R, δ.Condition δ' (.id R) ∧ δ'.FieldInequalityAt x y) ∧
   (∀ σ y₀ liftedPoint4 u₀, IsProductDecomp v.V σ → C.GaloisCompatibleData σ y₀ liftedPoint4 u₀ → ∃ δ' : W.GaussianFiltrationData v M R, δ.Condition δ' (.id R) ∧ ∀ (x x' : R →+* v.V) y y' u, δ.FieldInequalityAt x y →
     (∀ r, (x' r : ℂ) = σ (x r)) → C.GaloisCompatibleData σ y y' u → sameValueAt M (u M) (u₀ M) → δ'.FieldInequalityAt x' y') ∧
-  ∀ (Q : Type) [CommRing Q] (η : R →+* Q), GroundRelation p (η.comp δ.φ ∘ (W.P δ.j).t) → ∀ r, ¬ (p : Q) ∣ r → ∃ (x : Q →+* v.V) (y : _), δ.FieldInequalityAt (x.comp η) y ∧ IsUnit (x r)
+  ∀ (Q : Type) [CommRing Q] (η : R →+* Q), EtaleCoordsWithDomainQuotient p (η.comp δ.φ ∘ (W.P δ.j).t) → ∀ r, ¬ (p : Q) ∣ r → ∃ (x : Q →+* v.V) (y : _), δ.FieldInequalityAt (x.comp η) y ∧ IsUnit (x r)
 def RelativeScaledBasisBound : Prop := forAllPeriodPoints fun {D _ _ _} W p _ v M R _ δ => ∀ M' (R' : Type) [CommRing R'] (δ' : W.GaussianFiltrationData v M' R'),
   (∀ (A : Type) [CommRing A] (I : Ideal A) (ξ : R →+* A) (baseHom2 : R' →+* A), I.IsPrime → (p : A) ∈ I → (∀ a ∈ I, IsUnit (1 + a)) →
     IsHausdorff (Ideal.span {(p : A)}) A → (∀ l l' (a b : W.S δ.j) (a' b' : W.S δ'.j), a.1 = W.f (W.i δ.j) l → b.1 = W.f (W.i δ.j) l' → a'.1 = W.f (W.i δ'.j) l →

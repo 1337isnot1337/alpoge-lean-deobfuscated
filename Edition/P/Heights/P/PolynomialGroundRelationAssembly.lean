@@ -10,7 +10,7 @@ import P.Periods.G.GeneralPipelineAssembly
 import P.Arithmetic.E.ExplicitAbelianHeightBounds
 set_option autoImplicit false
 
-namespace CanonicalHeights2.GroundRelation
+namespace CanonicalHeights2.KernelAndGraphConditions
 open ArithmeticCore.Effective.LocalIntegralityHeightBound PeriodLatticeRealization.UniformExplicitBoundsForm
 
 theorem polynomial_input : ImportedInputs where
@@ -46,4 +46,4 @@ theorem polynomial_input : ImportedInputs where
 theorem _root_.CanonicalHeights2.Poly.importedOverGroundProof : Poly.ImportedOverGround :=
   relation_condition polynomial_input (fun _ _ _ _ _ _ _ _ _ _ _ _ c g _ _ r s => c.heightBelow_of_idealBound readCoordinate g r s) Poly.importedHeightGapProof
 
-end CanonicalHeights2.GroundRelation
+end CanonicalHeights2.KernelAndGraphConditions

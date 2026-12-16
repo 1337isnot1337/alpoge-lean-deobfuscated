@@ -1431,7 +1431,7 @@ theorem valuation_aeval_difference_bound {ι Ω : Type} [Field Ω] [Algebra k Ω
         pderiv_X_of_ne (Option.some_ne_none i)
       simp only [map_mul, Derivation.leibniz, smul_eq_mul, map_add, aeval_X, h0, map_zero, Option.elim_some, Option.elim_none]
       linear_combination U i * h
-theorem GaussianRayAgreement.controlled_approx_of_same_point (h : GaussianRayAgreement I u θ Δ N) {Ω : Type} [Field Ω] [Algebra k Ω] {y y' : σ → Ω} (hy : I ≤ defectIdeal k y)
+theorem GaussianRayAgreement.eq_of_valuation_sub_lt_one (h : GaussianRayAgreement I u θ Δ N) {Ω : Type} [Field Ω] [Algebra k Ω] {y y' : σ → Ω} (hy : I ≤ defectIdeal k y)
     (hy' : I ≤ defectIdeal k y') (hu : ∀ a, aeval y' (u a) = aeval y (u a)) {O : ValuationSubring Ω} {D} (hc : IsValuationCenter O y D) (hD : Δ ∉ D)
     (hn : ∀ i, O.valuation (y' i - y i) < 1) : y' = y := by
   obtain ⟨hk, hMemO15, hD'⟩ := hc

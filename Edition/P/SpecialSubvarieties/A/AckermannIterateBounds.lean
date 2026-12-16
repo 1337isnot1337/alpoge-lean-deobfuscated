@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.LevelChoiceProof
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
-open PureShimuraBounds2 (GroundRelation flagWeightsSatisfy isBoundedDatum ContainsSpecialLinear2 A)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound flagWeightsSatisfy isBoundedDatum ContainsSpecialLinear2 A)
 open GrowthBounds (E)
 section
 variable {F : ℕ → ℕ} {x i j a b : ℕ}
@@ -21,7 +21,7 @@ theorem ack_add_le (m n k : ℕ) : ack m (n + k) ≤ ack (m + k) n := by
   induction k generalizing m with
   | zero => exact le_rfl
   | succ k ih => exact (ack_succ_right_le_ack_succ_left m (n + k)).trans ((ih (m + 1)).trans_eq (by rw [Nat.add_right_comm]; rfl))
-variable (g : GroundRelation F)
+variable (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem L.normExponent (h : L F x i a) (l : i ≤ j := by norm_num) : L F x j a := le_trans h (iterate_mono_count g l x)
 theorem L.up (h : L F x i a) : L F x (i + 1) (F a) := apply_le_iterate_succ5 g h
@@ -95,7 +95,7 @@ theorem card_coords_le (g r M : ℕ) : Fintype.card (MixedShimura2.PreservesUppe
   exact Nat.mul_le_mul (Nat.succ_le_succ ((Fintype.card_subtype_le _).trans (by simp))) (by simp)
 
 theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fun lm hReductionAux map_infinitesimal_action sat hSatAux F S g1 hF nm emb grp hHeights all n D μ₀ Γ s h₀ h₁ h₂ => by
-  have hFGrowth : GroundRelation F := g1.toGroundRelation
+  have hFGrowth : MonotoneWithAckermannLowerBound F := g1.toMonotoneWithAckermannLowerBound
   have lt := lt_growth_self hFGrowth
   obtain ⟨g, r, B, 𝔲, e, s1⟩ := emb n D μ₀ h₀ (s + 65536) (Nat.le_add_left _ _) (small_mono28 h₁ (Nat.le_add_right _ _))
   have hShiftLeF := (lt (s + 65536)).le

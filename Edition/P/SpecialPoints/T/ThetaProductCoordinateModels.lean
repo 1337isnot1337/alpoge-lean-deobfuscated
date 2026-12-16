@@ -40,7 +40,7 @@ theorem hVertical (b : ContainsSpecialLinear2 R) (n : Fintype.card κ ≤ R) (n'
   have : levelPowerOperator (hFrame7 b) N 0 := ⟨l⟩
   have := (IsBoundedDefinable.of_dist_le2 (s := hFrame7 b) h).comp
   exact predicate_bound_ack_six b
-theorem scale_transfer_props {F : ℕ → ℕ} (g : GroundRelation F) (no : PrimeAvoidanceFiniteness F) (de : existsWeightZeroQuotient F) (un : BoundedCommonDenominator F) (mem_roots_map_of_eval_eq_zero : AlgRelTransitivity F) {T : AuxiliaryBounds} (m : T.termModel) (h : FrobeniusNorm m R) :
+theorem scale_transfer_props {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (no : PrimeAvoidanceFiniteness F) (de : existsWeightZeroQuotient F) (un : BoundedCommonDenominator F) (mem_roots_map_of_eval_eq_zero : AlgRelTransitivity F) {T : AuxiliaryBounds} (m : T.termModel) (h : FrobeniusNorm m R) :
     ∃ c : AlgNumbers, c ≠ 0 ∧ ∀ I, SubFamily m (F^[5] R) (c • m.J I) := by
   classical
   obtain ⟨ξ, hξ⟩ := (no T m R h).2.1
@@ -84,7 +84,7 @@ open PureShimuraBounds2 (isBoundedDatum ExplicitInequalities2 hxPolar)
 open PureShimuraBounds2.M (Support2 SubFamily hCrossIntegral mem_boundedField)
 open W (CompatibleData)
 variable {D D' : Datum2} {c : ThetaCoordinateChange D} {Y : PointCountHypotheses} {integralInput2 : analyticDivisionProperty} {T : AuxiliaryBounds} (K : (chartData2 c Y integralInput2).shareChannel T) {F : ℕ → ℕ}
-theorem exists_theta_product_model (g : PureShimuraBounds2.GroundRelation F) (sc : ∀ R (m : T.termModel), PureShimuraBounds2.M.FrobeniusNorm m R → ∃ c : MatrixGroup.AlgNumbers, c ≠ 0 ∧ ∀ I, SubFamily m (F^[5] R) (c • m.J I))
+theorem exists_theta_product_model (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (sc : ∀ R (m : T.termModel), PureShimuraBounds2.M.FrobeniusNorm m R → ∃ c : MatrixGroup.AlgNumbers, c ≠ 0 ∧ ∀ I, SubFamily m (F^[5] R) (c • m.J I))
     (k2 : W.HasDescentConstruction K.pt K.g) (J₁ n) {α β j} (h : scaledDerivative D D' α β) (J : truncated α j) (C : D'.ThetaFamilyData) {M w e R : ℕ} (s1 : isBoundedDatum D R) (s2 : isBoundedDatum D' R)
     (lv : PureShimuraBounds2.logT M R) (nm : PureShimuraBounds2.IsPlaneNorm C M (F R)) (dot_mulVec_comm : PureShimuraBounds2.coeffBound2 (F R) (PureShimuraBounds2.scaledThetaPairs D'.X (C.θ M) fun y => C.θ M (realMatrix (1 : SquareMatrix D'.n ℚ) *ᵥ y + 0)))
     (wt : HasLocalProductExpansion.LaurentPoly D' M (C.θ M) w) (k : T.k = w * (e + 1)) (kl : T.k ≤ F (F R)) : ∃ m, Support2 (hxPolar F R) (optionIdx K J₁ n) α C M m ∧
@@ -150,7 +150,7 @@ theorem exists_theta_product_model (g : PureShimuraBounds2.GroundRelation F) (sc
       fun σ y y' u a => key σ y y' u (heightSubmodule.P.galois_fix_level_three_root (hScaledIntegral _ (.inl rfl)) a) fun b t => heightSubmodule.P.galois_fix_level_three_root (hScaledIntegral _ (.inr ⟨b, t, rfl⟩)) a⟩,
     fun σ y y' u a => key σ y y' u (a _ (mem_boundedField nm.ζ)) fun b t => a _ (mem_boundedField (PureShimuraBounds2.K.P.height_bound_map (algebraMap MatrixGroup.AlgNumbers ℂ) (e2 b t)) hNineIteratesLe)⟩,
     ε, s, s', fun y q i => (congrArg (fun z => T.ev (K.pt (1, z)) _) (toDomainPoint_of_mem q)).trans (hPointwiseEstimate m ε s' f ⟨y, q⟩ i)⟩
-theorem theta_model_conclusions_of_estimates (Y : PointCountHypotheses) (integralInput2 : analyticDivisionProperty) (eq_one_of_pow_eq_one_of_reduction : ComponentBoundsAssembly) {S : Scheme2} (g : PureShimuraBounds2.GroundRelation F) (nm : ExplicitInequalities2 F S) (no : PureShimuraBounds2.M.PrimeAvoidanceFiniteness F) (de : PureShimuraBounds2.M.existsWeightZeroQuotient F)
+theorem theta_model_conclusions_of_estimates (Y : PointCountHypotheses) (integralInput2 : analyticDivisionProperty) (eq_one_of_pow_eq_one_of_reduction : ComponentBoundsAssembly) {S : Scheme2} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (no : PureShimuraBounds2.M.PrimeAvoidanceFiniteness F) (de : PureShimuraBounds2.M.existsWeightZeroQuotient F)
     (un : PureShimuraBounds2.M.BoundedCommonDenominator F) (mem_roots_map_of_eval_eq_zero : PureShimuraBounds2.M.AlgRelTransitivity F) : PureShimuraBounds2.M.ExistsJointDomainModels (hxPolar F) S ∧ PureShimuraBounds2.M.ExistsThetaCoordModel (hxPolar F) S := by
   have sc := fun (T : AuxiliaryBounds) R (m : T.termModel) => PureShimuraBounds2.M.ThetaProductModels.scale_transfer_props (R := R) g no de un mem_roots_map_of_eval_eq_zero m
   have dot_mulVec_comm := fun D M R (s : isBoundedDatum D R) (l : PureShimuraBounds2.logT M R) => nm.inducedMap D D 1 0 M M R s s l l (fun i j => by

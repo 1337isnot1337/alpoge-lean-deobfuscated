@@ -21,12 +21,12 @@ theorem exists_bezout_on_zero_locus : B.HasBoundedEqualityExpansion := B.Equalit
   (lie_domain_transport_by_isomorphism o) (theta_algebraicity_from_torsion o) (local_expansion_closure o) (component_bounds_transfer o) (local_expansion_product o) (automorphic_closed_set_criterion2 o) (local_analytic_frame_coordinates o) (localExpansion_main o) (finitely_generated_base o)
 theorem hProd5 : B.CutOutOrbitTransfer := B.FormAlgebra.cut_out_orbit_transfer (canonical_heights_finiteness o) (bounded_coordinate_descent2 o)
 theorem frameEquations (F : ℕ → ℕ) (g : StrongGrowth F) (re : AdaptedPolynomialBasis (hxPolar (hxPolar (hxPolar F)))) : Q.BoundedDefiningMatrices (hxPolar (hxPolar (hxPolar (hxPolar F)))) :=
-  have g1 := ground_iterate99 g.toGroundRelation
+  have g1 := ground_iterate99 g.toMonotoneWithAckermannLowerBound
   have g2 := ground_iterate99 g1
   Q.frameEquations (canonical_heights_finiteness o) (local_analytic_frame_coordinates o) (exists_bezout_on_zero_locus o) (local_expansion_closure o) (automorphic_closed_set_criterion2 o) _
-    ⟨ground_iterate99 g2, fun R => (g.hAtZero3 R).trans ((ground_le_iterate99 g.toGroundRelation R).trans ((ground_le_iterate99 g1 R).trans (ground_le_iterate99 g2 R)))⟩ re
+    ⟨ground_iterate99 g2, fun R => (g.hAtZero3 R).trans ((ground_le_iterate99 g.toMonotoneWithAckermannLowerBound R).trans ((ground_le_iterate99 g1 R).trans (ground_le_iterate99 g2 R)))⟩ re
     (Q.ignoreExtra (polynomial_perturbation_bounds o) (bounded_symplectic_diagonalization3 o) _ g2 (LatticeExpressionJoinBound.PeriodDomainPowers.hSignSq ⟨g1, fun _ => le_rfl⟩)
-      (LatticeExpressionJoinBound.TransferLemmas.bounded_subdatum_basis (LatticeExpressionJoinBound.ratio_scalar_descends g1.le) ⟨g1, fun _ => le_rfl⟩ (LatticeExpressionJoinBound.PeriodDomainPowers.hSignSq ⟨g.toGroundRelation, fun _ => le_rfl⟩)))
+      (LatticeExpressionJoinBound.TransferLemmas.bounded_subdatum_basis (LatticeExpressionJoinBound.ratio_scalar_descends g1.le) ⟨g1, fun _ => le_rfl⟩ (LatticeExpressionJoinBound.PeriodDomainPowers.hSignSq ⟨g.toMonotoneWithAckermannLowerBound, fun _ => le_rfl⟩)))
 theorem ordered_levels_of_reduction_inputs (grading_rep : FrobeniusGradingExists) (F : ℕ → ℕ) (g : StrongGrowth F) (re : AdaptedPolynomialBasis (hxPolar (hxPolar (hxPolar F)))) (complexRe : AdaptedPolynomialBasis (hxPolar (hxPolar (hxPolar (hxPolar F)))))
     (ok : ReductionInputs (hxPolar (hxPolar (hxPolar (hxPolar F))))) : OrderedLevels := CongruenceCountingBounds.top (toFamily2 o)
   (PureShimuraBounds2.F.entriesBounded_frame_mul (smul_up_eq_self o) (canonical_heights_finiteness o) (lie_domain_transport_by_isomorphism o) (local_expansion_closure o) (component_bounds_transfer o) (local_expansion_product o) (automorphic_closed_set_criterion2 o) (local_analytic_frame_coordinates o)

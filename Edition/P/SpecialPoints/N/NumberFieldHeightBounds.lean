@@ -38,7 +38,7 @@ theorem weight_pow {n : ℕ} (h : flagWeightsSatisfy (s.affineLineGrading j) x) 
 end
 variable {F G : Sc} {R : ℕ} {E : TriBits}
 theorem fin (h : DominatesIterates F G) (b : ContainsSpecialLinear2 R) (j : ℕ) (l : j ≤ 99 := by omega) : (scaleOfGrowthBound h.1 b).affineLineGrading j ≤ G R := ((scaleOfGrowthBound h.1 b).up l).trans (h.2 R)
-theorem leading_block_matrix_bound (g : GroundRelation F) (R : ℕ) : A 1 R ≤ F R := aLeM g (j := 1) (n := 1) (by omega) R
+theorem leading_block_matrix_bound (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : A 1 R ≤ F R := aLeM g (j := 1) (n := 1) (by omega) R
 theorem IsBoundedIntegral.up {R' : ℕ} (h : IsBoundedIntegral R E) (l : R ≤ R') : IsBoundedIntegral R' E := h.trans (adjoin.mono _ _ _ fun _ a => ⟨a.1, alg_bound_mono a.2 l⟩)
 
 theorem gen (b : ContainsSpecialLinear2 R) (h : IsBoundedIntegral R E) : ∃ ζ, flagWeightsSatisfy (A 1 R) ζ ∧ IsIntegral ℤ ζ ∧ adjoin ℚ {ζ} = E ∧ FiniteDimensional ℚ E ∧
@@ -103,7 +103,7 @@ theorem exists_int_combo_with_signs {X : ℕ} (K : GaloisTraceDual E) (d : K.d �
     rcases eq_or_eq_neg_of_abs_eq (e t) with q | q <;> rw [q] <;> linarith
 
 section
-variable (g : GroundRelation F) (lin : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) {j : ℕ} (h : IsBoundedIntegral ((scaleOfGrowthBound g b).affineLineGrading j) E)
+variable (g : MonotoneWithAckermannLowerBound F) (lin : GaloisAnnihilatorHeightBound F) (b : ContainsSpecialLinear2 R) {j : ℕ} (h : IsBoundedIntegral ((scaleOfGrowthBound g b).affineLineGrading j) E)
 include lin h
 theorem exists_galois_basis : ∃ K : GaloisTraceDual E, K.d ≤ (scaleOfGrowthBound g b).affineLineGrading (j + 3) ∧ IsIrreducibleClosed ((scaleOfGrowthBound g b).affineLineGrading (j + 3)) K.a ∧ IsIrreducibleClosed ((scaleOfGrowthBound g b).affineLineGrading (j + 3)) K.b := by
   classical

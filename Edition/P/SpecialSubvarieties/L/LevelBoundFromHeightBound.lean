@@ -33,6 +33,6 @@ theorem level_bound_statement : SpecialRowScheduleBound :=
     (H.U.mappedPoly.secondary_branch_inert_case geometric_arithmetic_inputs.wt geometric_arithmetic_inputs.h0 PureShimuraBounds2.EffectiveResidueSeparation.CoordPolynomial.bounded_inertia_and_extension fr (shift_lemma_input ⟨⟩) (integral_conjugate ⟨⟩))
     (H.U.mappedPoly.secondary_branch_noninert_case geometric_arithmetic_inputs.wt geometric_arithmetic_inputs.h0 PureShimuraBounds2.EffectiveResidueSeparation.importedHeightGapProof PureShimuraBounds2.EffectiveResidueSeparation.mono PureShimuraBounds2.EffectiveResidueSeparation.CoordPolynomial.bounded_inertia_and_extension fr
       (H.LocalExpansionGalois.BoundedDatumAssembly.etale_lifts_under_localization_holds (shift_lemma_input ⟨⟩) (frame_degree_height ⟨⟩) (pair_model_property ⟨⟩) (prime_ideal_bound ⟨⟩) (prime_ideal_n_side ⟨⟩)))
-theorem level_bound_of_height_bound {F : ℕ → ℕ} (g : PureShimuraBounds2.GroundRelation F) {S : Scheme2} (h : ∀ D R, PureShimuraBounds2.isBoundedDatum D R → PureShimuraBounds2.H.Support2 S D (F R)) : HeightGapAlternative (PureShimuraBounds2.hxPolar F) S :=
+theorem level_bound_of_height_bound {F : ℕ → ℕ} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) {S : Scheme2} (h : ∀ D R, PureShimuraBounds2.isBoundedDatum D R → PureShimuraBounds2.H.Support2 S D (F R)) : HeightGapAlternative (PureShimuraBounds2.hxPolar F) S :=
   level_bound_of_inputs o.isActiveSlot PureShimuraBounds2.H.exists_bounded_level_three_parameter level_bound_statement g h
 end ShimuraComponentBounds.R

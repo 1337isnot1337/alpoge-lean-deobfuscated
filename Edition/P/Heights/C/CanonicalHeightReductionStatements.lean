@@ -28,14 +28,14 @@ def is_galois_of_algebraic_alg_closed {k : GroundField} (l : K ≤ k) (s : Q ≃
 def RepresentsEmbeddingCoordinates (c : ImportedEmbedding A m) (y : GeometricPoint2 A → Fin m → Q) : Prop := ∀ P : GeometricPoint2 A, ∃ j, IsDefinedOn (A := A) (i := algebraMap K Q) P (c.U j) ∧
   y P = fun i => sectionValue2 P.exists_morphism_of_point_map _ (c.s j i)
 def push (f : A.toOver ⟶ A.toOver) (P : GeometricPoint2 A) : GeometricPoint2 A := ofMul (P.hom ≫ f)
-def GroundRelation {e : Q →+* ℂ} {g : ℕ} (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ KernelTestBounds (mollify A) e) (Λ : AddSubgroup (Fin g → ℂ))
+def KernelAndGraphConditions {e : Q →+* ℂ} {g : ℕ} (Ω : Matrix (Fin g) (Fin g) ℂ) (j : V (Fin g) →+ KernelTestBounds (mollify A) e) (Λ : AddSubgroup (Fin g → ℂ))
     (u : AddSubgroup ((Fin g → ℂ) × GeometricPoint2 A)) : Prop := (∀ a, remaining_condition Ω a ∈ Λ ↔ j a = 0) ∧
   ∀ a P, (remaining_condition Ω a, P) ∈ u ↔ j a = Hypotheses.CoordinateFamily.map (mollify A) e rfl P
 structure CoordinateRankEmbedding (c : ImportedEmbedding A m) (e : Q →+* ℂ) (y : GeometricPoint2 A → Fin m → Q) (Ω : Matrix (Fin A.dim) (Fin A.dim) ℂ)
     (j : V (Fin A.dim) →+ KernelTestBounds (mollify A) e) (Λ : AddSubgroup (Fin A.dim → ℂ)) (u : AddSubgroup ((Fin A.dim → ℂ) × GeometricPoint2 A)) : Prop where
   projective_chart_result_of_embedding : RepresentsEmbeddingCoordinates c y
   tr : ExplicitRepresentation (mollify A) Ω j
-  inducedMap : GroundRelation Ω j Λ u
+  inducedMap : KernelAndGraphConditions Ω j Λ u
   base : Base Λ u
   exceptionRateNNReal : ∃ H ϑ, AuxIndex2 Λ H ϑ ∧ (∀ a b, (hermitianForm H (remaining_condition Ω a) (remaining_condition Ω b)).im = sym a b) ∧ (∀ z, ϑ z ≠ 0) ∧
     (∀ z P, (z, P) ∈ u → ∃ κ : ℂ, ϑ z = κ • (e ∘ y P)) ∧ (∀ z w (κ : ℂ), ϑ z = κ • ϑ w → z - w ∈ Λ) ∧

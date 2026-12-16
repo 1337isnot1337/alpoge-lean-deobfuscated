@@ -75,7 +75,7 @@ theorem totalDegree_pos_of_not_isUnit {a : MvPolynomial σ k} (h0 : a ≠ 0) (h 
   rw [e] at h h0
   exact h ((Ne.isUnit fun z => h0 (by rw [z, C_0])).map C)
 
-theorem shiftDerivation (i : σ) (a : MvPolynomial σ k) : (pderiv i a).totalDegree ≤ a.totalDegree - 1 := Finset.sup_le fun m hm => by
+theorem totalDegree_pderiv_le (i : σ) (a : MvPolynomial σ k) : (pderiv i a).totalDegree ≤ a.totalDegree - 1 := Finset.sup_le fun m hm => by
   have := le_totalDegree (mem_support_iff.2 (left_ne_zero_of_mul ((coeff_pderiv a m).symm.trans_ne (mem_support_iff.1 hm))))
   rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl] at this
   exact Nat.le_sub_one_of_lt this
@@ -242,7 +242,7 @@ theorem bounded_decomposition_of_hypersurface (p : Set (ι → k) → Prop) (hp 
     · by_cases d0 : pderiv none R = 0
       · obtain ⟨q, rfl⟩ := exists_rename_of_pderiv_none_eq_zero d0
         exact (h0 Z hDataZ hRSize ⟨q, fun z => hRNe8 (by rw [z, map_zero]), hR⟩).mono (by omega)
-      have d1 := shiftDerivation none R
+      have d1 := totalDegree_pderiv_le none R
       have d2 := totalDegree_pos_of_not_isUnit hRNe8 un
       have hCardBound : IsCutOutInDegree2 e (polynomialZeroLocus {x ∈ Z | specializeGeneric u x (pderiv none R) ≠ 0}) := by
         have := he Z _ (fun i => X (.inl i)) (hDataZ.mono (by omega)) ((indexWeight _ (totalDegree_gen_le_two u (fun i => X (.inl i)) (fun j => X (.inr j))

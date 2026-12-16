@@ -206,7 +206,7 @@ theorem exists_bounded_model_normalization : ∃ (π : Matrix (Fin (T.n + 1)) m.
   rw [EquivLike.range_comp]
   exact (integral_over_model_coordinates m _).isAlgebraic
 omit b n hV
-variable {F : ℕ → ℕ} (g : GroundRelation F)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem normalized_equation_bounds : BoundedIntegralDependence (PureShimuraBounds2.hxPolar F) := fun _ _ R h _ _ _ l N f _ G t => (exists_bounded_irreducible_equation h.1 h.2.1 h.2.2.2.2.2 l N f G t).imp fun _ u =>
   ⟨u.1, u.2.1, u.2.2.1.trans (aLeM g (by omega) R), fun i => permutation_expansion_mono (u.2.2.2.1 i) (aLeM g (by omega) R), u.2.2.2.2⟩

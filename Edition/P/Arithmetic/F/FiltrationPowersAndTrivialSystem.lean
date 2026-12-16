@@ -1,7 +1,7 @@
 /- Reading edition
-Shows powers and products stay inside multiplicative real-indexed submodule filtrations,
-proves monotonicity of weight bounds, and constructs a trivial polynomial system with no
-parameters, size zero and height one.
+The filtration estimates give a one-variable elimination step and a filtration
+built from generators. The proof also relaxes weight bounds, identifies
+the constant lift with a shift and constructs the trivial tangent system.
 -/
 
 import P.Arithmetic.S.SlotDegreeFormulasAndRescalingBounds

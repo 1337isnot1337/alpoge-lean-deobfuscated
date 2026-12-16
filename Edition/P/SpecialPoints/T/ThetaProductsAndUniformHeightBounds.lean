@@ -60,7 +60,7 @@ theorem height_bound_modular_action (overflow_le_bucket_capacity : PureShimura2.
   obtain ⟨-, -, a, b, -⟩ := map_arithmeticAction2 D D _ _ y h (L.compatible_of_admissible (overflow_le_bucket_capacity D ⊤ y ⟨c.1.1, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩).2.2.2.2.1)
   exact ⟨((frameworkInput D).2.1 _ (action_mem_domain h c.1.1)).2 ((congrArg (D.hFinMod · _) b).trans (a.trans (((frameworkInput D).2.1 y c.1.1).1 c.1))),
     hBetaLe5.Morphism3.modularAction z n (fun x => bounded_rat_cast_real (s x.1 x.2.1)) c.2⟩
-theorem co (G : GroundRelation F) (nm : ExplicitInequalities2 F S) (sd : isBoundedDatum D Z) (l : logT M Z) (c : fiberTranslationCentralizer D Z y) : coeffBound2 (F (F Z)) (offsetBound D ((S.C D).θ M)) := by
+theorem co (G : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (sd : isBoundedDatum D Z) (l : logT M Z) (c : fiberTranslationCentralizer D Z y) : coeffBound2 (F (F Z)) (offsetBound D ((S.C D).θ M)) := by
   have z : realMatrix (0 : SquareMatrix D.n ℚ) = 0 := Matrix.map_zero _ Rat.cast_zero
   have d := nm.inducedMap D D 0 y M M Z sd sd l l (fun _ _ => AlgebraicHeight.bounded_zero3 (l.1.trans_le l.2.2)) c.2
     ⟨fun x => by simp, ⟨by rw [z, Matrix.mul_zero], c.1.2⟩, fun x _ => by rw [z, zero_mulVec, zero_add]; exact c.1.1⟩
@@ -118,7 +118,7 @@ theorem low {𝒯} (B : D.Base 3 θ 𝒯) (W : HasLocalProductExpansion.LaurentP
   exact div_le_div_of_nonneg_right ((hc i _ (action_mem_domain h u)).trans (mul_le_mul ((l i).trans (le_abs_self C)) b (norm_nonneg _) (abs_nonneg C)))
     (norm_nonneg _)
 
-variable (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (G : GroundRelation F) (nm : ExplicitInequalities2 F S)
+variable (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (height_bound_of_offdiag : FunctionalTranscendence.PeriodCoordinateTopology) (G : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S)
 include ho overflow_le_bucket_capacity map_arithmeticAction2 frameworkInput G nm
 theorem bounded_theta_product_expansions_of_setup (paired_bounds_of_height_and_growth : ThetaChartSetup.TorsionEmbeddingInputs F) (va : ThetaChartSetup.DiscreteValueAndLogHeightBounds F S) {B Y : ℕ} (sd : isBoundedDatum D B) (W : HasLocalProductExpansion.LaurentPoly D 3 ((S.C D).θ 3) k) (k1_2 : k ≤ B) (r1 : (S.C D).r 3 ≤ B)
     (c : fiberTranslationCentralizer D B y) (l : q ≤ B) (p : 0 < q) (d : DomainSizeBound D q α) (s : ReducedFourVertexData B α) (hIterLe17 : F^[30] B ≤ Y) : BoundedThetaProductExpansions (S.C D) k Y y α := by

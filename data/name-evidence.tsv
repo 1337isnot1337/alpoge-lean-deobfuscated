@@ -2798,8 +2798,8 @@ w674783	coarse_range	declaration	project-11	P.M72799	64	Integration/CellRepresen
 w675897	IntermediateScaleBound	body	project-11	P.M74499	10	RationalAbc/Growth.lean	32
 w675897	IntermediateScaleBound	declaration	project-11	P.M12451	17	RationalAbc/Growth.lean	24
 w677912	geometricPoints	block	project-01	P.M21423	102	Statements.LangSilvermanConjecture	174
-w678157	sourceFewIfBelow	alias	project-07	Statements.PolynomialValuesProvedA	13	EntryPoints/project-07/PolynomialValuesA.lean	12
-w678157	sourceFewIfBelow	body	project-07	Statements.PolynomialValuesProvedA	15	EntryPoints/project-07/PolynomialValuesA.lean	26
+w678157	LandauFewOfBddBelow	alias	project-07	Statements.PolynomialValuesProvedA	13	EntryPoints/project-07/PolynomialValuesA.lean	12
+w678157	LandauFewOfBddBelow	body	project-07	Statements.PolynomialValuesProvedA	15	EntryPoints/project-07/PolynomialValuesA.lean	26
 w679824	dualWeightBelow	declaration	project-11	P.M62496	21	RationalAbc/LocalEstimate/Duality.lean	32
 w680429	HeightAckermannBounds	block	project-02	P.M08516	14	Statements.SharpMordellConjecture	667
 w681323	importedVojtaExplicitProof	alias	project-06	Statements.VojtaConjectureProved	5	EntryPoints/project-06/VojtaConjecture.lean	16

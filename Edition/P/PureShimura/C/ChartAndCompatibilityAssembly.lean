@@ -49,7 +49,7 @@ theorem charts_and_compatibility_of_hypotheses (_ : Siegel2.F.domainAutomorphism
     (_ : EntrywiseAnalyticAt.existsEquivariantMatrixForm) (_ : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.ThetaBaseWithDivisibleWeight) (_ : FunctionalTranscendence.PeriodCoordinateTopology) (_ : FunctionalTranscendence.DefiningMatrixHeightBound) (_ : HasLocalProductExpansion.ComponentBoundsTransfer) (_ : HasLocalProductExpansion.AutomorphicClosedSetCriterion) (_ : HasLocalProductExpansion.WeakSpecialTranscendenceBound) (_ : AdaptedPolynomialBasis) (_ : ThetaBaseExistence) (_ : PrimeFiltrationFamily)
     (_ : ThetaAlgebraicityFromTorsion) : LocalChartsExist ∧ ChartThetaCompatibility := by
   have : powerSumNonvanishing := by apply PureShimura2.scaleFactor5.PowerInjectivity.pow <;> assumption
-  have : ApproximatingTranslateExists := by apply PureShimura2.scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point <;> assumption
+  have : ApproximatingTranslateExists := by apply PureShimura2.scaleFactor5.LimitFixedSubfields.approximatingTranslateExists <;> assumption
   have : IntertwinerEntryBound := by apply PureShimura2.scaleFactor5.IntertwinerBoundFromModularData.standardProductBasis <;> assumption
   have : JetCorrespondenceRingLaws := by apply PureShimura2.scaleFactor5.JetCorrespondenceAlgebra.jet_correspondence_ring_laws <;> assumption
   have : AlgebraicDerivativeBounds := by apply PureShimura2.scaleFactor5.LocalLiftData.twistedKillingForm <;> assumption

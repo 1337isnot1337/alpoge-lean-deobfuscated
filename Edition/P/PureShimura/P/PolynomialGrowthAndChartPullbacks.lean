@@ -163,7 +163,7 @@ theorem analyticAt_of_differentiableOn (normExponent : FunctionalTranscendence.D
   exact (((m _).1 (holomorphic_pushforward c h) _ (shifted_domain_open_convex_bounded c hy).2.2.2).comp (f := (c.cd y + ·)) (analyticAt_const.add analyticAt_id)).congr
     (((shifted_domain_open_convex_bounded c hy).1.eventually_mem (shifted_domain_open_convex_bounded c hy).2.2.2).mono fun _ => pullback_pushforward_eq c)
 include hc ce
-theorem growth_relation_of_poly_bound (hy : y ∈ D.X) (h : D.IsHolomorphicAtIdentity f) {C : ℝ} {a : ℕ} (b : ∀ x ∈ D.X, ‖f x‖ ≤ C * (1 + ‖x‖) ^ a) : GroundRelation (logDeriv2 y c) a (ignoreExtra y c f) := by
+theorem growth_relation_of_poly_bound (hy : y ∈ D.X) (h : D.IsHolomorphicAtIdentity f) {C : ℝ} {a : ℕ} (b : ∀ x ∈ D.X, ‖f x‖ ≤ C * (1 + ‖x‖) ^ a) : HasHolomorphicBoundaryBound (logDeriv2 y c) a (ignoreExtra y c f) := by
   obtain ⟨C₁, C0, h1⟩ := FunctionalTranscendence.BoundedDomainChart.up D.mem (hc _ D.L D.y₀ D.mem).2.2.1
   obtain ⟨R, hRPos, hR⟩ := c.op.2.2.1.exists_pos_norm_le
   obtain ⟨S, hS⟩ := (shifted_domain_open_convex_bounded c hy).2.2.1.isCompact_closure.exists_bound_of_continuousOn (continuous_infDist_pt (logDeriv2 y c)ᶜ).continuousOn
@@ -187,7 +187,7 @@ theorem growth_relation_of_poly_bound (hy : y ∈ D.X) (h : D.IsHolomorphicAtIde
   rwa [(FunctionalTranscendence.BoundedDomainChart.logDeriv2 c hc ce m).2, ← div_le_iff₀ q, mul_comm, ← div_mul_eq_mul_div]
 omit hc ce in
 theorem poly_bound_of_growth_relation (hy : y ∈ D.X) (gatherAt : ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ v ∈ c.Ω, ball v (δ / (1 + ‖c.pt v‖)) ⊆ c.Ω) {G} {a : ℕ}
-    (h : GroundRelation (logDeriv2 y c) a G) : ∃ C : ℝ, ∀ x ∈ D.X, ‖shiftedCoordEval y c G x‖ ≤ C * (1 + ‖x‖) ^ a := by
+    (h : HasHolomorphicBoundaryBound (logDeriv2 y c) a G) : ∃ C : ℝ, ∀ x ∈ D.X, ‖shiftedCoordEval y c G x‖ ≤ C * (1 + ‖x‖) ^ a := by
   obtain ⟨g, C, hC⟩ := h
   rcases (logDeriv2 y c)ᶜ.eq_empty_or_nonempty with e | e
   · obtain ⟨S, hS⟩ := (isCompact_of_isClosed_isBounded (isOpen_compl_iff.1 (e ▸ isOpen_empty))

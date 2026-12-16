@@ -34,7 +34,7 @@ theorem exists_invariant_approx_in_subalgebra (T : S.ThetaSpecialSetSpecificatio
   have z0 : S.χ γ ≠ 1 := fun h => (zpow_pos prime_pos2 _).not_ge (hGammaNormBound.trans_eq (by simp [GaloisBanachAlgebraData.z, h]))
   have q : (1 : ℝ) ≤ p * p ^ 2 := one_le_mul_of_one_le_of_one_le weight_polynomial_matrix_bound.le (one_le_pow₀ weight_polynomial_matrix_bound.le)
   obtain ⟨x', a, f', d⟩ := exists_kernel_invariant_approx T (fun g _ => f g trivial) (div_pos e (one_pos.trans_le q))
-  obtain ⟨y, b, c⟩ := controlled_approx_of_same_point T hPrimePower2 hGammaNormLtOne z0 a f' (le_of_eq_of_le (congrArg norm (by rw [map_sub, f γ trivial]; ring))
+  obtain ⟨y, b, c⟩ := exists_boundedSpan_sub_fixed T hPrimePower2 hGammaNormLtOne z0 a f' (le_of_eq_of_le (congrArg norm (by rw [map_sub, f γ trivial]; ring))
     (norm_sub_le_of_ultrametric d ((T.iso γ _).trans_le d)))
   rw [← mul_assoc, mul_div_cancel₀ _ (one_pos.trans_le q).ne'] at b
   have yb : x' - y ∈ B := sub_mem (hLe27 a) ((AddSubgroup.closure_le B.toSubring.toAddSubgroup).2

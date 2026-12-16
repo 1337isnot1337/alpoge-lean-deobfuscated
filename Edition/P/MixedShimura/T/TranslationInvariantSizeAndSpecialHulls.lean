@@ -69,15 +69,15 @@ theorem bounded_of_shared_interval {G : ℕ} {u u' : ℕ → MatrixFamily G ℤ}
   rw [GaloisActionOnDomainPoints.intToComplex_mul, GaloisActionOnDomainPoints.intToComplex_mul, show intToComplex3 A = (D : ℂ) • ratMatrixToComplex α from (ratCast_intCast_eq A).symm.trans ((congrArg ratMatrixToComplex a).trans (ratCast_smul3 _ _)),
     show intToComplex3 B = (D : ℂ) • ratMatrixToComplex β from (ratCast_intCast_eq B).symm.trans ((congrArg ratMatrixToComplex b).trans (ratCast_smul3 _ _)), mul_smul_comm,
     smul_mul_assoc, ← smul_sub, inv_smul_smul₀ (by exact_mod_cast hD.ne')]; rfl
-def shiftDerivation (𝔥 : Lie g) : Submodule ℚ (MatrixFamily g ℚ) := Submodule.span ℚ {C | ∃ A ∈ 𝔥, ∃ B ∈ 𝔥, C = A * B - B * A}
-theorem mem_of_mem_derived_lie {𝔥 : Lie g} {a : MatrixFamily g ℚ} (h : a ∈ shiftDerivation 𝔥) : a ∈ 𝔥 :=
+def derivedSubmodule (𝔥 : Lie g) : Submodule ℚ (MatrixFamily g ℚ) := Submodule.span ℚ {C | ∃ A ∈ 𝔥, ∃ B ∈ 𝔥, C = A * B - B * A}
+theorem mem_of_mem_derived_lie {𝔥 : Lie g} {a : MatrixFamily g ℚ} (h : a ∈ derivedSubmodule 𝔥) : a ∈ 𝔥 :=
   (Submodule.span_le (p := 𝔥.toSubmodule)).2 (by rintro _ ⟨A, a, B, b, rfl⟩; exact 𝔥.lie_mem a b) h
 theorem commutes_of_partner_lie (hUniformization7 : LocalUniformization) {τ : CoordinateFamily g} (hτ : τ ∈ siegelProof g) {𝒯 : Set (MatrixFamily g ℚ)} (h : ∀ X ∈ 𝒯, hcLe2 τ * toR X = toR X * hcLe2 τ) :
     ∀ a ∈ Siegel2.partner τ, ∀ X ∈ 𝒯, a * X = X * a := fun a ha =>
   let ⟨𝔷, p, q⟩ := (hUniformization7 g).2.2.2.1 𝒯
   (p a).1 (((hUniformization7 g).2.2.2.2 τ hτ).2 𝔷 ((q _).2 h) ha)
 theorem translationSize_of_commutators (hUniformization7 : LocalUniformization) (minLie : MinimalLieDomainProperties) (hDoubleG : hErrorNonneg2.PeriodMatrixStructure) (hGaloisTransport : GaloisTransportOfLieDomains) {τ τ' : CoordinateFamily g} {u : ℕ → MatrixFamily g ℤ} (m : GaloisCompatibleData σ τ τ' u) :
-    ApproximateIntertwining (fun K => hMem8 (u K)) (shiftDerivation (Siegel2.partner τ)) (shiftDerivation (Siegel2.partner τ')) := fun A hA => by
+    ApproximateIntertwining (fun K => hMem8 (u K)) (derivedSubmodule (Siegel2.partner τ)) (derivedSubmodule (Siegel2.partner τ')) := fun A hA => by
   obtain ⟨-, -, ⟨𝔩, H⟩, h, -⟩ := hDoubleG g τ m.src
   obtain ⟨sourceParam, t', c, -, -, le, -⟩ := (hGaloisTransport g σ τ τ' u m).2 𝔩 H.1
   obtain ⟨A', a, b⟩ := approx_intertwining_of_maps_integer_steps (U := 𝔩.toSubmodule) (U' := sourceParam.toSubmodule) c A ((Submodule.span_le (p := 𝔩.toSubmodule)).2 (by
@@ -98,7 +98,7 @@ theorem mem_mk_iff (m1 : LieBlockAlgebraStatement) (t : IsSplitGadget 𝔥 B L�
   obtain ⟨-, rfl, rfl, rfl⟩ := ((m1 g r).1 ℚ c c' 0 a a' v v' S S').2.1.1 e
   exact ⟨x, y, z⟩
 theorem mem_toSubmodule_mk_iff (m1 : LieBlockAlgebraStatement) (t : IsSplitGadget 𝔥 B L₀) {A} :
-    A ∈ castBlockCommutatorPreimage (mk true 𝔥 B L₀) ↔ ∃ c, ∃ a ∈ shiftDerivation 𝔥, ∃ v ∈ B, ∃ S ∈ L₀, A = toSubmodule2 c a v S := by
+    A ∈ castBlockCommutatorPreimage (mk true 𝔥 B L₀) ↔ ∃ c, ∃ a ∈ derivedSubmodule 𝔥, ∃ v ∈ B, ∃ S ∈ L₀, A = toSubmodule2 c a v S := by
   have p : ∀ c a (v : IsPowerProductForm g r ℚ) S, castBlock (toSubmodule2 c a v S) = a := fun c a v S => ((m1 g r).1 ℚ c c 0 a a v v S S).2.2.1
   have q : ∀ c c' a a' (v v' : IsPowerProductForm g r ℚ) S S', a ∈ 𝔥 → a' ∈ 𝔥 →
       castBlock (toSubmodule2 c a v S * toSubmodule2 c' a' v' S' - toSubmodule2 c' a' v' S' * toSubmodule2 c a v S) = a * a' - a' * a := fun c c' a a' v v' S S' x y => by

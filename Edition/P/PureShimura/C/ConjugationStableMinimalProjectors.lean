@@ -76,7 +76,7 @@ theorem mem_filtrationSubgroup_of_congruence {v : Val K} {h w : Vec2 n K} {r : �
     rw [abs_of_nonneg p, show k.1 *ᵥ x - z = k.1 *ᵥ (x - y) + (k.1 *ᵥ y - z) by rw [mulVec_sub]; abel]
     exact logT.add (one_mul (r * s) ▸ c.mul_vec_eq_of_cm_fixed_torsion hYSpec one_pos.le (mul_nonneg p q)) hZSpec⟩
   exact ⟨H k a t, H k⁻¹ (inv_mem a) (inv_mem t)⟩
-theorem controlled_approx_of_same_point {v : Val K} {r : ℝ} (p : 0 ≤ r) (P : Submodule K (Vec2 n K)) : IsBoundedApproximation v r P P := fun x m s q b =>
+theorem isBoundedApproximation_refl {v : Val K} {r : ℝ} (p : 0 ≤ r) (P : Submodule K (Vec2 n K)) : IsBoundedApproximation v r P P := fun x m s q b =>
   ⟨x, m, b, fun i => by simpa using mul_nonneg p q⟩
 
 variable (L S) in

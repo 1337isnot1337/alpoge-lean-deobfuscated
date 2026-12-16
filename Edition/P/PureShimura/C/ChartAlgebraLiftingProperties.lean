@@ -29,7 +29,7 @@ theorem on (torsion_bound_of_projection_inputs : UniversalLiftExists) (P : W.Goo
   obtain ⟨x, rfl, -⟩ := lift torsion_bound_of_projection_inputs h P.pr.2.2.1 x₀
   exact ⟨x, rfl, exists_on_of_bound h t⟩
 omit hp in
-def push (δ : W.GaussianFiltrationData v M R) (η : R →+* R') (inducedMap : GroundRelation p (η ∘ δ.φ ∘ (W.P δ.j).t)) (x : R' →+* v.V) (t : δ.FieldInequalityAt (x.comp η) y) : W.GaussianFiltrationData v M R' :=
+def push (δ : W.GaussianFiltrationData v M R) (η : R →+* R') (inducedMap : EtaleCoordsWithDomainQuotient p (η ∘ δ.φ ∘ (W.P δ.j).t)) (x : R' →+* v.V) (t : δ.FieldInequalityAt (x.comp η) y) : W.GaussianFiltrationData v M R' :=
   ⟨δ.j, δ.S, δ.hModLoc, δ.wittAdditionPullback, η.comp δ.lam, δ.g.map η, inducedMap, matrixSubring2.equivariantFrame_map δ.iso η, x, y, t⟩
 omit hp in
 theorem le_of_le_intClosure_chart {O} {S T : Subring W.F} (o : W.PolynomialAction O M i S) (z : W.normalization4 (W.Z O i) ≤ T) (l : S ≤ W.normalization4 T) : S ≤ T := by

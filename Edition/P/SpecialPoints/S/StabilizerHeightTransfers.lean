@@ -15,11 +15,11 @@ noncomputable section
 namespace PureShimuraBounds2.EffectiveStabilizerBounds
 open PureShimura2 Setup6 Matrix
 variable {F : ℕ → ℕ} {S : Scheme2} {D : Datum2} {R R' a b i j : ℕ}
-theorem nine_mul_level_le_iterate (g : GroundRelation F) (i x : ℕ) : A (9 * i) x ≤ F^[i] x := by
+theorem nine_mul_level_le_iterate (g : MonotoneWithAckermannLowerBound F) (i x : ℕ) : A (9 * i) x ≤ F^[i] x := by
   induction i with
   | zero => exact le_rfl
   | succ i h => rw [Function.iterate_succ_apply', mul_add, add_comm, ← A_comp_eq_add]; exact (g.le _).trans (g.mono h)
-theorem st' (g : GroundRelation F) (i k : ℕ) (h : a ≤ A j (F^[i] R)) (l : j + 9 * i ≤ 9 * k := by decide) : a ≤ F^[k] R := by
+theorem st' (g : MonotoneWithAckermannLowerBound F) (i k : ℕ) (h : a ≤ A j (F^[i] R)) (l : j + 9 * i ≤ 9 * k := by decide) : a ≤ F^[k] R := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show i ≤ k by omega)
   exact h.trans ((ack_iterate_mono_index (by omega)).trans ((nine_mul_level_le_iterate g m _).trans_eq (Function.iterate_add_apply F m i R).symm))
 theorem flag_weights_satisfy_mono {K : Type} [CommRing K] {z : K} (h : flagWeightsSatisfy a z) (l : a ≤ b) : flagWeightsSatisfy b z :=
@@ -27,7 +27,7 @@ theorem flag_weights_satisfy_mono {K : Type} [CommRing K] {z : K} (h : flagWeigh
 theorem is_bounded_datum_mono3 (h : isBoundedDatum D a) (l : a ≤ b) : isBoundedDatum D b :=
   ⟨h.1.trans l, ⟨h.2.1.1.trans l, fun i j k => (h.2.1.2 i j k).trans (Int.ofNat_le.2 l)⟩, fun j => flag_weights_satisfy_mono (h.2.2 j) l⟩
 theorem size_at_most_of_bounded_datum (h : isBoundedDatum D R) : Setup6.SizeAtMost2 D R := ⟨h.2.1.1, fun i k m => Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (h.2.1.2 i k m))⟩
-theorem theta_value_bound_of_torsion (g : GroundRelation F) (nm : ExplicitInequalities2 F S) {y} (sd : isBoundedDatum D R) (cm : hBetaLe5.fiberTranslationCentralizer D R y) : hBetaLe5.HasBoundedProjectiveCoords (A 5 (F R)) ((S.C D).θ 3 y) := by
+theorem theta_value_bound_of_torsion (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) {y} (sd : isBoundedDatum D R) (cm : hBetaLe5.fiberTranslationCentralizer D R y) : hBetaLe5.HasBoundedProjectiveCoords (A 5 (F R)) ((S.C D).θ 3 y) := by
   have exists_model_with_given_periods : ContainsSpecialLinear2 (F R) := sd.1.trans ((standardProductBasis le_rfl).trans (g.le R))
   have lv : logT 3 R := ⟨three_pos, dvd_rfl, le_trans (by decide) sd.1⟩
   have hR := (nm.nm D 3 R sd lv).r
@@ -56,7 +56,7 @@ theorem factorial_scaled_integral_bound (exists_model_with_given_periods : Conta
   refine (mul_le_mul_of_nonneg_left (K.everyAtom.algebraic_height_properties b _ ((K.everyAtom.algebraic_height_properties b z h).2.2.2.1 σ)).1 (Nat.cast_nonneg _)).trans
     (le_trans ?_ ((le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp _)))
   exact_mod_cast segmentProfile exists_model_with_given_periods (toPoint2 (j := 0) exists_model_with_given_periods le_rfl) (Setup6.ad (j := 0) (b := 1) exists_model_with_given_periods le_rfl (constantLift exists_model_with_given_periods (by decide)))⟩
-theorem theta_value_bound_iterated (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (sp : hBetaLe5.SubFamilyStable F) {y} (sd : isBoundedDatum D R) (h : W.SubFamily D R y) :
+theorem theta_value_bound_iterated (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (sp : hBetaLe5.SubFamilyStable F) {y} (sd : isBoundedDatum D R) (h : W.SubFamily D R y) :
     W.HasBoundedRepresentative (A 7 (F^[2] R) : ℕ) ((S.C D).θ 3 y) := by
   obtain ⟨γ, m, c⟩ := (sp D R y sd h).1
   have l := J.le_ground_apply g R
@@ -66,7 +66,7 @@ theorem theta_value_bound_iterated (g : GroundRelation F) (nm : ExplicitInequali
   refine ⟨b.model.ne y h.1.1, _ * (s * r), mul_ne_zero (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero (A 5 (F (F R))))) (mul_ne_zero s0 hrMem), fun i => ?_⟩
   have := factorial_scaled_integral_bound (hundred_le_lam ((sd.1.trans l).trans (J.le_ground_apply g _))) (p i)
   rwa [e, Pi.smul_apply, smul_eq_mul, ← mul_assoc s, ← mul_assoc, A_comp_eq_add] at this
-theorem bounded_field_point_existence (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (cm : ValuationMatrixBounds.IsSpecialPoint F) : EffectiveBounds3.boundedFieldPointExistence S (hxPolar F) := fun D R b sd lb => by
+theorem bounded_field_point_existence (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (cm : ValuationMatrixBounds.IsSpecialPoint F) : EffectiveBounds3.boundedFieldPointExistence S (hxPolar F) := fun D R b sd lb => by
   obtain ⟨y, m, c⟩ := cm D R _ sd le_rfl
   have l := J.le_ground_apply g R
   have l' := J.le_ground_apply g (F R)

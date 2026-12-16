@@ -17,7 +17,7 @@ class IsBoundedDefinable {K : Type} [Field K] (T : thetaChar K) (s : Sc) {α : T
 class CompatibleData {K : Type} [Field K] (T : thetaChar K) (s : Sc) : Prop where
   h : On2 K fun α β _ _ R => ∀ w (a : α) w' a', Eqv T (s.F R) w a w' a' → ∀ b : β, ∃ b', Eqv T R w (a, b) w' (a', b')
 theorem equivalenceExtension.hcLe3 (h : equivalenceExtension T) {R : ℕ} (b : ContainsSpecialLinear2 R) : CompatibleData T (hcLe3 b) := ⟨h⟩
-theorem equivalenceExtension.scaleOfGrowthBound (h : equivalenceExtension T) {F : ℕ → ℕ} (g : GroundRelation F) {R : ℕ} (b : ContainsSpecialLinear2 R) : CompatibleData T (scaleOfGrowthBound g b) :=
+theorem equivalenceExtension.scaleOfGrowthBound (h : equivalenceExtension T) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {R : ℕ} (b : ContainsSpecialLinear2 R) : CompatibleData T (scaleOfGrowthBound g b) :=
   ⟨fun α β _ _ R b n n' w a w' a' e => h α β R b n n' w a w' a' (eqv_of_le e ((le_ack_iterate2 8 _).trans (g.le R)))⟩
 variable (T) in
 class ZeroDetectedByRelation : Prop where h : ∀ w x, x = 0 ↔ T.r w x 0 ∧ T.r w 0 x

@@ -137,7 +137,7 @@ theorem norm_sig_sq : norm2 Φ.sig ^ 2 = X.S ^ 2 := by
   push_cast
   nlinarith [hV]
 
-section GroundRelation
+section ShiftedGramEstimates
 variable {a' : GroupAction2 (finitaryGL p) N} {c : EquivariantDimensionMap (a.comp (reindexHom p succEmbedding)) a'} {b' : N.F}
   (hc : FiniteRankModel.AsymptoticCompatibility c.toDimensionPreservingMap Φ.b b')
 include hc
@@ -169,7 +169,7 @@ private theorem half_S_sq_le_shifted_add_gram (hb' : ∀ g, a'.toFiltration3 g b
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   nlinarith
 
-end GroundRelation
+end ShiftedGramEstimates
 theorem half_S_sq_le_norm_shifted_sq : X.S ^ 2 / 2 ≤ norm2 Φ.shiftedVertexProduct ^ 2 := by
   obtain ⟨O', c, b', hc, hb'⟩ :=
     exists_fixed_asymptotic_ext (⟨M, a.comp (reindexHom p succEmbedding), hM⟩ : AdmissibleData K (finitaryGL p)) Φ.b fun g => Φ.action_b_eq g

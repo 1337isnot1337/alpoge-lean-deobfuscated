@@ -143,7 +143,7 @@ theorem dominatesIterates_forall {ι : Type} [Countable ι] [Countable σ] {U : 
 theorem dominatesIterates_subalgebra [Countable σ] (h : ∀ o, D.IsHolomorphicAtIdentity (U · o)) : GenericProperty D (zeroLocus4 D.X U) :=
   let ⟨ι, c, F, a, b⟩ := dominatesIterates_forall (U := fun _ : Unit => U) fun _ => h; ⟨ι, c, F, a, fun y m u => b y m u ()⟩
 theorem GenericProperty.ex (c : complementDigitSum D β cd) (h : GenericProperty D P) : ∃ y, P y := let ⟨_, _, F, a, b⟩ := h; let ⟨y, m, u⟩ := c.modelPoint F a; ⟨y, b y m u⟩
-theorem shiftDerivation [Fintype σ] (hxBound3 : derivationExtends) (c : complementDigitSum D β cd) (h : ∀ o, D.IsHolomorphicAtIdentity (U · o)) {y} (v : zeroLocus4 D.X U y) (i) :
+theorem exists_derivation_apply_eq [Fintype σ] (hxBound3 : derivationExtends) (c : complementDigitSum D β cd) (h : ∀ o, D.IsHolomorphicAtIdentity (U · o)) {y} (v : zeroLocus4 D.X U y) (i) :
     ∃ d : Derivation ℚ ℂ ℂ, ∀ o, d (U y o) = posDef_succ_smul_sub_of_form_le D (β i) (U · o) y := by
   classical
   let φ : MvPolynomial σ AlgNumbers →+* ℂ := eval₂Hom AlgNumbers.subtype (U y)

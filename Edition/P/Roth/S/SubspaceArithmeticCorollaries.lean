@@ -48,18 +48,18 @@ theorem first_corollary_computable : ComputableUnitEquationHeightBounds :=
   computable_unit_equation_bound exists_computable_zero_sum_bound unit_equation_height_bounds form_height_le_of_mul_eq_one
 
 theorem dependent_int_bound_explicit : ZeroSumRadicalBounds (integerRadicalBoundConstant (kappa40_2 specializedKappa39)) :=
-  abc_bound_of_subspace explicit_zero_sum_bound dependent_int_input
+  abc_bound_of_subspace explicit_zero_sum_bound primitive_integer_height_radical_bounds
     primitive_pair_input
 theorem dependent_int_bound_exists : ZeroSumRadicalBoundExistence :=
-  exists_abc_bound explicit_zero_sum_bound dependent_int_input
+  exists_abc_bound explicit_zero_sum_bound primitive_integer_height_radical_bounds
     primitive_pair_input
 theorem dependent_int_bound_computable : ComputableZeroSumRadicalBounds :=
-  computable_abc_bound2 exists_computable_zero_sum_bound dependent_int_input
+  computable_abc_bound2 exists_computable_zero_sum_bound primitive_integer_height_radical_bounds
     primitive_pair_input
 
 theorem radical_estimate_explicit (n t : ℕ) (hn : 2 ≤ n) :
     ArithmeticResults.NTermAbcBound (n + 1) ((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) (Real.exp (kappa40_2 specializedKappa39 n 1 t)) :=
-  nterm_abc_of_subspace explicit_zero_sum_bound dependent_int_input
+  nterm_abc_of_subspace explicit_zero_sum_bound primitive_integer_height_radical_bounds
     primitive_pair_input n t hn
 
 theorem specialized_rec_bound_valid : ExponentialPolynomialZeroBounds (exponentialZeroBoundConstant

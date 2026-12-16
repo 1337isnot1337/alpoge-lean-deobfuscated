@@ -172,9 +172,9 @@ theorem IsAdmissibleHom.killingMatrix2 (h : IsAdmissibleHom g) (u : IsUnit g) (x
   obtain ⟨g', e⟩ := u.exists_right_inv
   rw [killingForm_apply_apply, killingForm_apply_apply, ← mul_eq_comp, ← mul_eq_comp, ← mul_one (ad ℂ 𝔤 (g y)), ← e, ← mul_assoc _ g, ← h,
     ← mul_assoc, ← mul_assoc, ← h, LinearMap.trace_mul_comm, ← mul_assoc, ← mul_assoc, mul_eq_one_comm.1 e, one_mul]
-def GroundRelation (T : End ℂ 𝔤) (o : ℂ → ℂ → ℂ) : Prop := ∀ μ ν, ∀ x ∈ T.maxGenEigenspace μ, ∀ y ∈ T.maxGenEigenspace ν, ⁅x, y⁆ ∈ T.maxGenEigenspace (o μ ν)
-theorem ad_eigen_additive (a : 𝔤) : GroundRelation (ad ℂ 𝔤 a) (· + ·) := fun _ _ _ p _ q => LieModule.lie_mem_maxGenEigenspace_toEnd (R := ℂ) p q
-theorem IsAdmissibleHom.inducedMap (h : IsAdmissibleHom g) : GroundRelation g (· * ·) := fun μ ν x p y q => by
+def BracketMapsGenEigenspaces (T : End ℂ 𝔤) (o : ℂ → ℂ → ℂ) : Prop := ∀ μ ν, ∀ x ∈ T.maxGenEigenspace μ, ∀ y ∈ T.maxGenEigenspace ν, ⁅x, y⁆ ∈ T.maxGenEigenspace (o μ ν)
+theorem ad_eigen_additive (a : 𝔤) : BracketMapsGenEigenspaces (ad ℂ 𝔤 a) (· + ·) := fun _ _ _ p _ q => LieModule.lie_mem_maxGenEigenspace_toEnd (R := ℂ) p q
+theorem IsAdmissibleHom.inducedMap (h : IsAdmissibleHom g) : BracketMapsGenEigenspaces g (· * ·) := fun μ ν x p y q => by
   simp only [mem_maxGenEigenspace] at p q ⊢
   obtain ⟨a, p⟩ := p
   obtain ⟨b, q⟩ := q
@@ -193,7 +193,7 @@ theorem IsAdmissibleHom.inducedMap (h : IsAdmissibleHom g) : GroundRelation g (�
 theorem matrix_ext_of_dot_mul_vec (T : End ℂ 𝔤) {A B : 𝔤 →ₗ[ℂ] End ℂ 𝔤} (h : ∀ μ ν, T.HasEigenvalue μ → T.HasEigenvalue ν → ∀ x ∈ T.maxGenEigenspace μ,
     ∀ y ∈ T.maxGenEigenspace ν, A x y = B x y) (x : 𝔤) : A x = B x :=
   LinearMap.congr_fun (ext1 T fun μ a x p => ext1 T fun ν b y q => h μ ν a b x p y q) x
-theorem GroundRelation.isAdmissibleHom_of_multiplicative {o} (G : GroundRelation T o) (h : ∀ μ ν, T.HasEigenvalue μ → T.HasEigenvalue ν → f (o μ ν) = f μ * f ν) : IsAdmissibleHom (Φ T f) :=
+theorem BracketMapsGenEigenspaces.isAdmissibleHom_of_multiplicative {o} (G : BracketMapsGenEigenspaces T o) (h : ∀ μ ν, T.HasEigenvalue μ → T.HasEigenvalue ν → f (o μ ν) = f μ * f ν) : IsAdmissibleHom (Φ T f) :=
   matrix_ext_of_dot_mul_vec T (A := LinearMap.mulLeft ℂ (Φ T f) ∘ₗ (ad ℂ 𝔤).toLinearMap) (B := LinearMap.mulRight ℂ (Φ T f) ∘ₗ (ad ℂ 𝔤).toLinearMap ∘ₗ Φ T f)
     fun μ ν a b x p y q => show Φ T f ⁅x, y⁆ = ⁅Φ T f x, Φ T f y⁆ by
       rw [phi_apply_of_mem_genEigenspace _ p, phi_apply_of_mem_genEigenspace _ q, phi_apply_of_mem_genEigenspace _ (G μ ν x p y q), h μ ν a b, smul_lie, lie_smul, smul_smul]
@@ -206,7 +206,7 @@ def ApproximableFamily : Submonoid (End ℂ 𝔤) where
     rintro _ _ ⟨γ, a, b, rfl, c⟩ ⟨δ, a', b', rfl, c'⟩
     exact ⟨γ * δ, mul_mem a a', by rw [Pi.mul_apply, b, b', mul_one], rfl, fun z => (c z).mul (c' z)⟩
 theorem isBracketPreserving_of_mem (h : g ∈ ApproximableFamily 𝔤) : IsAdmissibleHom g := let ⟨_, _, _, e, a⟩ := h; e ▸ a 1
-theorem GroundRelation.exp_mem_approximable_of_additive {o} (G : GroundRelation T o) (h : ∀ μ ν, T.HasEigenvalue μ → T.HasEigenvalue ν → f (o μ ν) = f μ + f ν) : Φ T (fun μ => exp (f μ)) ∈ ApproximableFamily 𝔤 :=
+theorem BracketMapsGenEigenspaces.exp_mem_approximable_of_additive {o} (G : BracketMapsGenEigenspaces T o) (h : ∀ μ ν, T.HasEigenvalue μ → T.HasEigenvalue ν → f (o μ ν) = f μ + f ν) : Φ T (fun μ => exp (f μ)) ∈ ApproximableFamily 𝔤 :=
   ⟨fun z => Φ T fun μ => exp (z * f μ), sum_mem_holomorphicAlgebra _ _ fun μ => by fun_prop, phi_eq_one fun _ _ => by simp, by simp,
     fun z => G.isAdmissibleHom_of_multiplicative fun μ ν a b => by rw [h μ ν a b, mul_add, exp_add]⟩
 theorem mem_approximable_of_unipotent (h : IsAdmissibleHom g) (n : IsNilpotent (g - 1)) : g ∈ ApproximableFamily 𝔤 := by

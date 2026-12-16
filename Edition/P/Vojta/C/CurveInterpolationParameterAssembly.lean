@@ -95,7 +95,7 @@ theorem weightedHeightRatio_ratio_form (gadget : EffectiveFormInputs) (mm : matr
       ratioRule P' (fun π => CoordIndex (ρ (υ π))) _ _ (fun π => w (υ π)) (fun _ i => .inr (.inl i)) (fun _ i => .inr (.inr (.inl i)))
         j (hs.comp t) (hw.comp t)).2.1
 
-theorem controlled_approx_of_same_point (hBox12 : HasDefinableGraph.BoxEstimates) (hInputs4 : PointBounds2) {K : Type} [Field K] [Algebra Qbar K] [IsCurveFunctionField Qbar K]
+theorem localCondition_of_mul_distortionFactor_le_one (hBox12 : HasDefinableGraph.BoxEstimates) (hInputs4 : PointBounds2) {K : Type} [Field K] [Algebra Qbar K] [IsCurveFunctionField Qbar K]
     {X : Frame Qbar K} {s L w M r : ℕ} {b : Fin s → Qbar} {Q : Fin M → Place5 Qbar K} {f : Fin r → K} (hb : GoodReductionData X b)
     (hw : 0 < w) (hL : IsEvaluationBound X s w L) (hQ : Set.range Q = progressionPlaces X b L) (hf : IsSectionBasis X w f) {v : AbsoluteValue Qbar ℝ}
     (hWitness : IsNonarchimedean v) (hu : v (L.factorial : Qbar) = 1) {m : ℝ} (hm : 0 < m)
@@ -164,7 +164,7 @@ theorem curve_interpolation_of_inputs : curveInterpolationStatement := by
     hmCond.trans (mul_le_mul_of_nonneg_left (le _ ((le_abs_self _).trans (le_add_of_nonneg_left (Nat.cast_nonneg _))))
       (Nat.cast_nonneg _)), fun v hWitness hu w hw => ?_⟩
   have hw' := mem_weights_bounds h₀ h₁' hw
-  refine controlled_approx_of_same_point hBox12 hInputs4 hf.branch (by omega) (hf.vanishing_weights.1.mono hw'.2) hQ (hf.basis w hw).1 hWitness hu
+  refine localCondition_of_mul_distortionFactor_le_one hBox12 hInputs4 hf.branch (by omega) (hf.vanishing_weights.1.mono hw'.2) hQ (hf.basis w hw).1 hWitness hu
     (v.pos (Nat.cast_ne_zero.2 m1)) (le_trans (mul_le_mul_of_nonneg_left ?_ (v.nonneg _)) (hmSpec v hWitness))
   exact le_ciSup (f := fun w : auxiliaryWeights n₀ n₁ => distortionFactor v (evaluationMatrix3 Q (e w)) (wt v b (fun j => (Q j).val X.x) w))
     (Set.finite_range _).bddAbove ⟨w, hw⟩

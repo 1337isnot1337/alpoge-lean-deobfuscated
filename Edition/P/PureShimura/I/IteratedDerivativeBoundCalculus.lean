@@ -23,7 +23,7 @@ theorem J.const {a : ℂ} (h : ‖a‖ ≤ 1) : J A p K i 0 fun _ => a := by
   | zero => exact ⟨analyticAt_const, deriv_bound_zero_iff.2 (h.trans_eq (pow_zero K).symm)⟩
   | succ i ih => exact .succ_of_eventuallyEq analyticAt_const (h.trans_eq (pow_zero K).symm) fun _ =>
       ⟨fun _ => 0, .of_forall fun _ => by simp [saturation5], ih (by simp)⟩
-theorem J.shiftDerivation (hA : AnalyticAt ℂ A p) (h : J A p K (i + 1) c f) (a : Fin s) : J A p K i c (saturation5 A [a] f) :=
+theorem J.deriv_of_succ (hA : AnalyticAt ℂ A p) (h : J A p K (i + 1) c f) (a : Fin s) : J A p K i c (saturation5 A [a] f) :=
   ⟨hAnalytic2 hA h.1 _, (deriv_bound_succ_iff.1 h.2).2 a⟩
 def iteratedBound2 : ℕ → ℕ → ℕ
   | 0, b => b
@@ -88,7 +88,7 @@ theorem J.inv2 (h : J A p K i b f) (h1 : 1 ≤ ‖f p‖ * K ^ b) : J A p K i (i
   | zero => exact ⟨h.1.fun_inv n, deriv_bound_zero_iff.2 k⟩
   | succ i ih =>
     refine .succ_of_eventuallyEq (h.1.fun_inv n) (k.trans (scale2 hK (by simp only [iteratedBound2]; omega))) fun a => ⟨_, ?_, (J.const (a := -1) (by simp)).mul hK hA
-      ((h.shiftDerivation hA a).mul hK hA ((ih h.low).mul hK hA (ih h.low)))⟩
+      ((h.deriv_of_succ hA a).mul hK hA ((ih h.low).mul hK hA (ih h.low)))⟩
     filter_upwards [eventually_differentiableAt2 h.1, h.1.continuousAt.eventually_ne n] with x d e
     refine (DFunLike.congr_fun ((hasDerivAt_inv e).comp_hasFDerivAt x d.hasFDerivAt).fderiv (A x a)).trans ?_
     show -(f x ^ 2)⁻¹ * fderiv ℂ f x (A x a) = -1 * (fderiv ℂ f x (A x a) * ((f x)⁻¹ * (f x)⁻¹))
@@ -104,7 +104,7 @@ theorem weight_polynomial_matrix_bound {F : smallCols N → ℂ} (hrPos4 : 0 < r
     refine .succ_of_eventuallyEq ((hF _ (mem_ball_self hrPos4)).comp hz) ((h2 _ (mem_ball_self hrPos4)).trans (scale2 hK (by simp only [pre_finiteness_statement_holds]; omega)))
       fun a => ⟨_, chain_of_normal hz (hF _ (mem_ball_self hrPos4)) (z p) a, ?_⟩
     have := J.ratio_scalar_descends hK hA Finset.univ (fun _ => norm_one.le) fun j _ => let ⟨u, v, w⟩ := cauchy_deriv_bound_halfBall hK hrPos4 h1 hF h2 le_rfl j
-      (ih (half_pos hrPos4) u v w fun j => (h j).low.mono hK (by omega)).mul hK hA ((h j).shiftDerivation hA a)
+      (ih (half_pos hrPos4) u v w fun j => (h j).low.mono hK (by omega)).mul hK hA ((h j).deriv_of_succ hA a)
     simp only [one_mul, Finset.card_fin] at this
     exact this
 theorem two_pow_mono {U : smallCols N → smallCols N} (hrPos4 : 0 < r) (h1 : 1 ≤ r * K ^ b) (hU : AnalyticOnNhd ℂ U (ball (z p) r))
@@ -137,7 +137,7 @@ theorem two_pow_mono {U : smallCols N → smallCols N} (hrPos4 : 0 < r) (h1 : 1 
       rfl
     · simp only [updateCol_apply]
       split_ifs
-      exacts [((h k).shiftDerivation hA a).mono hK (Nat.le_add_left _ _), (m k l).mono hK (Nat.le_add_right _ _)]
+      exacts [((h k).deriv_of_succ hA a).mono hK (Nat.le_add_left _ _), (m k l).mono hK (Nat.le_add_right _ _)]
 end
 
 theorem inverse_coords_deriv_bound : DerivativeBoundComposition := fun i N => ⟨pre_finiteness_statement_holds N i 1 + finiteness_statement_holds N 1 i, fun s A p z r B x hA hz hrPos4 r1 hB x1 => by

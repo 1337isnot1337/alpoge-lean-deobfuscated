@@ -1,6 +1,6 @@
 /- Reading edition
-Transfers torsion finiteness through field base change and combines fiberwise hypotheses
-to bound torsion points of group models over rings of integers.
+Derives semistability from semiabelian reduction by transferring finiteness
+of torsion to the fibers and applying the criterion for quasi-finiteness.
 -/
 
 import P.AbelianHeights.T.TorsionFinitenessReductions

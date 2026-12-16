@@ -136,7 +136,7 @@ theorem small_perturbation_trivializes : SmallPerturbationTrivializes := by
   let P : ℕ → Matrix κ κ S.Λ → Prop := fun n B => EntriesBoundedBy2 (r * p) (B - 1) ∧
     ∀ g ∈ N ⊓ S.χ.ker, EntriesBoundedBy2 (r * (1 / 2) ^ n) (S.up (ρ g) * B.map (S.a g) - B)
   have st : ∀ n B, P n B → ∃ B', P (n + 1) B' ∧ EntriesBoundedBy2 (p * r * (1 / 2) ^ n) (B' - B) := fun n B h => by
-    obtain ⟨B', a, c⟩ := left_common_of_level_four_rigidity T hc hN hm (fun g hg => controlled_approx_of_same_point r1 (hr g hg)) B (controlled_approx_of_same_point shifted_power_root_bound.le h.1) (ε := r * (1 / 2) ^ (n + 1) / p)
+    obtain ⟨B', a, c⟩ := left_common_of_level_four_rigidity T hc hN hm (fun g hg => entriesBounded_one_of_sub_one r1 (hr g hg)) B (entriesBounded_one_of_sub_one shifted_power_root_bound.le h.1) (ε := r * (1 / 2) ^ (n + 1) / p)
       (by positivity) (by positivity) h.2
     refine ⟨B', ⟨?_, fun g hg => mono (c g hg) (le_of_eq (by field_simp))⟩, by rwa [mul_assoc]⟩
     have := add (mono a (s := r * p) (by

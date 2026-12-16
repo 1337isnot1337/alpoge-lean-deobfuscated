@@ -292,12 +292,12 @@ theorem extended_group_law_consequences (theta_quartic_addition_holds : ThetaQua
             fun p hp => (d p hp).2 ξ⟩
   rintro f (h | ⟨a, rfl⟩)
   · exact (hDerivAnalytic f h).imp id fun h => h.mono (by omega)
-  · exact (Q.inv2 (Q.shiftDerivation (isOpen_nonvanishingDomain profileMoment hM theta_series_analytic_derivative) Set.subset_union_left ξ hDerivAnalytic (closure_denominator profileMoment thetaDecomposition_holds hM a)) (fun _ => den_ne_zero5 auxInput5 hM a)
+  · exact (Q.inv2 (Q.analyticOnNhd_and_fderiv (isOpen_nonvanishingDomain profileMoment hM theta_series_analytic_derivative) Set.subset_union_left ξ hDerivAnalytic (closure_denominator profileMoment thetaDecomposition_holds hM a)) (fun _ => den_ne_zero5 auxInput5 hM a)
       (.inr ⟨a, rfl⟩)).imp id fun h => h.mono (by omega)
 
 theorem finiteForm_derivative_closure (theta_quartic_addition_holds : ThetaQuarticAdditionFormula) (quartic_theta_moment_degree_bound : QuarticThetaMomentDegreeBound) (theta_series_analytic_derivative : ThetaSeriesAnalyticDerivative) (ξ : Point3 g × sameValueAt g) : ∀ f ∈ hOneLe11 g M, AnalyticOnNhd ℂ f (thetaNonvanishingDomain g M) ∧
     Q (thetaNonvanishingDomain g M) (hOneLe11 g M) (g + 4 + (8 + (g + 4 + 100 * (6 * g + 3)))) fun p => fderiv ℂ f p ξ := by
-  refine extended_group_law_consequences profileMoment thetaDecomposition_holds auxInput5 hM theta_quartic_addition_holds quartic_theta_moment_degree_bound theta_series_analytic_derivative ξ (by omega) (.inr fun c i k l => (Q.shiftDerivation (isOpen_nonvanishingDomain profileMoment hM theta_series_analytic_derivative) subset_rfl _
+  refine extended_group_law_consequences profileMoment thetaDecomposition_holds auxInput5 hM theta_quartic_addition_holds quartic_theta_moment_degree_bound theta_series_analytic_derivative ξ (by omega) (.inr fun c i k l => (Q.analyticOnNhd_and_fderiv (isOpen_nonvanishingDomain profileMoment hM theta_series_analytic_derivative) subset_rfl _
     (extended_group_law_consequences profileMoment thetaDecomposition_holds auxInput5 hM theta_quartic_addition_holds quartic_theta_moment_degree_bound theta_series_analytic_derivative (0, (1 : ℂ) • Pi.single l 1) le_rfl (.inl rfl))
       (closure_normalized_charTheta profileMoment thetaDecomposition_holds auxInput5 hM theta_quartic_addition_holds theta_series_analytic_derivative c i k)).2.congr fun p hp => ?_)
   have d := (quotient_analytic_fderiv profileMoment auxInput5 hM theta_series_analytic_derivative (charTheta_hasHeatDerivative profileMoment theta_series_analytic_derivative c) (special_closure_of_analytic_curve profileMoment i k) (.id ℂ _) (fun _ => rfl) hp).2 (0, (1 : ℂ) • Pi.single l 1)
@@ -325,7 +325,7 @@ theorem thetaDifferentialClosure_proof (profileMoment : ThetaAnalyticFoundations
     · exact ((Q.gen (.inl (.inl ⟨a.1, a.2.1, a.2.2, rfl⟩))).mono (by omega)).congr fun p _ => weighted_monomial_eq_normalized_theta a (zeroSecondProjection g p)
     · exact (closure_normalized_charTheta profileMoment thetaDecomposition_holds auxInput5 hM theta_quartic_addition_holds theta_series_analytic_derivative _ _ _).congr fun p _ => weighted_monomial_eq_normalized_theta a p
     · exact (Q.gen (.inr ⟨a, rfl⟩)).mono (by omega)
-  have k := fun ξ => Q.shiftDerivation (isOpen_nonvanishingDomain profileMoment hM theta_series_analytic_derivative) subset_rfl ξ (finiteForm_derivative_closure profileMoment thetaDecomposition_holds auxInput5 hM theta_quartic_addition_holds quartic_theta_moment_degree_bound theta_series_analytic_derivative ξ) q
+  have k := fun ξ => Q.analyticOnNhd_and_fderiv (isOpen_nonvanishingDomain profileMoment hM theta_series_analytic_derivative) subset_rfl ξ (finiteForm_derivative_closure profileMoment thetaDecomposition_holds auxInput5 hM theta_quartic_addition_holds quartic_theta_moment_degree_bound theta_series_analytic_derivative ξ) q
   refine ⟨(k 0).1, fun ξ => (((k ξ).2.mono hb').le ?_).doubleCoverPoly⟩
   rintro f (h | ⟨a, rfl⟩)
   · obtain ⟨a, rfl⟩ := s0 h

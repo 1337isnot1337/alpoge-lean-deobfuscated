@@ -1,6 +1,6 @@
 /- Reading edition
-Relates height conditions for regular top forms on smooth models, derives a lower bound
-consequence, and obtains an explicit Ackermann bound using an infimum.
+Deduces degree stability from semistability of semiabelian models. Taking
+an infimum in the height estimates gives an explicit Ackermann bound.
 -/
 
 import P.Arithmetic.S.SemistableValuationAndCountingInputsPart2

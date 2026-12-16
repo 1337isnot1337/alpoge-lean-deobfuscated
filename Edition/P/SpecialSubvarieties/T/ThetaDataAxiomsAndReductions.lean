@@ -75,6 +75,6 @@ def TorsionReductionRigidity : Prop := ∀ g r M (B : MixedDatum g) (κ : Type) 
   IsHomogeneousOfDegree (scheme_bound_of_auxiliary_inputs l x) (stateAt (co M) θ) k u → ∀ p ∈ scheme_bound_of_auxiliary_inputs l x, u p ≠ 0 → ∃ P, CoordDual Set.univ (Δ * k) P ∧ eval (stateAt (co M) θ p) P ≠ 0 ∧
     ∀ z ∈ scheme_bound_of_auxiliary_inputs l x, u z = 0 → eval (stateAt (co M) θ z) P = 0
 def first_height_le_second_height : Prop := ForAllLatticeBases fun _ D μ₀ _ _ _ _ e _ τ _ R => ∃ 𝔥, MixedShimura2.IsAdmissibleExtension 𝔥 (signMatrix e τ μ₀) ∧ MixedShimura2.SizeAtMost2 𝔥 (E 2 R) ∧ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀) = signMatrix e τ '' hermitianDomain2 D μ₀
-def FirstBranchReduction : Prop := SiegelTestsExist → AnalyticCurveStatement → ScaledBoundStatement → CutOutVanishingLoci → ∀ F, PureShimuraBounds2.GroundRelation F → ThetaUpperBounds F
-def SecondBranchReduction : Prop := SiegelTestsExist → AnalyticCurveStatement → ScaledBoundStatement → HomogeneousSeparation → TorsionReductionRigidity → first_height_le_second_height → ∀ F, PureShimuraBounds2.GroundRelation F → ThetaLowerBounds F
+def FirstBranchReduction : Prop := SiegelTestsExist → AnalyticCurveStatement → ScaledBoundStatement → CutOutVanishingLoci → ∀ F, PureShimuraBounds2.MonotoneWithAckermannLowerBound F → ThetaUpperBounds F
+def SecondBranchReduction : Prop := SiegelTestsExist → AnalyticCurveStatement → ScaledBoundStatement → HomogeneousSeparation → TorsionReductionRigidity → first_height_le_second_height → ∀ F, PureShimuraBounds2.MonotoneWithAckermannLowerBound F → ThetaLowerBounds F
 end ShimuraComponentBounds.IsProductDecomp

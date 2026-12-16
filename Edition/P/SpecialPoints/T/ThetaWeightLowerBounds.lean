@@ -58,10 +58,10 @@ theorem low (zero_add_shift_eq_mixed_add_zero : H.growthProp) (sys : AdaptedProf
   gcongr
 theorem ev (c : ℝ) : ∀ᶠ s in atTop, ∀ x, exp (-c) ≤ x → (r : ℝ) ≤ s * x := (eventually_ge_atTop (r * exp c)).mono fun s l x h =>
   le_trans (by rw [mul_assoc, ← exp_add, add_neg_cancel, exp_zero, mul_one]) (mul_le_mul l h (exp_pos _).le (le_trans (by positivity) l))
-theorem le_iterate_succ_of_le_tensorPow (g : GroundRelation F) (s : ContainsSpecialLinear2 R) (j : ℕ) {x : ℕ} (h : x ≤ AlgebraicHeight.scale2 (AlgebraicHeight.scale2 (F^[j] R))) : x ≤ F^[j + 1] R :=
+theorem le_iterate_succ_of_le_tensorPow (g : MonotoneWithAckermannLowerBound F) (s : ContainsSpecialLinear2 R) (j : ℕ) {x : ℕ} (h : x ≤ AlgebraicHeight.scale2 (AlgebraicHeight.scale2 (F^[j] R))) : x ≤ F^[j + 1] R :=
   h.trans ((AlgebraicHeight.iterate_le_A_one_of_large (k := 2) (s.trans (J.ground_iterate_mono_count g j.zero_le R))).trans (A_iterate_le_iterate g R))
 
-theorem ad_diagonal_mulVec_basis (zero_add_shift_eq_mixed_add_zero : H.growthProp) (sys : AdaptedProfileScheme) (hSystem5 : ThetaRatioExponentialBounds) (g : GroundRelation F) (nm : ExplicitInequalities2 F S) : HeightNormalization (hxPolar F) S := fun D R b s l α a y m => by
+theorem ad_diagonal_mulVec_basis (zero_add_shift_eq_mixed_add_zero : H.growthProp) (sys : AdaptedProfileScheme) (hSystem5 : ThetaRatioExponentialBounds) (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) : HeightNormalization (hxPolar F) S := fun D R b s l α a y m => by
   have n := nm.nm D 3 R s (three_admissible s.1)
   have B := (bounded_datum_iterate g s 1).1
   have G := nm.inducedMap D D α 0 3 3 R s s (three_admissible s.1) (three_admissible s.1) a.2 (fun _ => AlgebraicHeight.bounded_zero3 (le_trans (by decide) s.1)) (squareZeroMap a.1)
@@ -82,7 +82,7 @@ theorem ad_diagonal_mulVec_basis (zero_add_shift_eq_mixed_add_zero : H.growthPro
     have k := dominated_pos_and_bound ((standardProductBasis C).model.ne _ (logT.mapsTo2 a.1 m)) ((dominated_smul_iff z').1 d)
     exact (dominated_smul_iff z).2 (dominated_of_weight_lower n.one (scaled_adjoint_product_nonneg C m) (e _ (h x m k.1.le (exp_neg_le_of_one_le_mul k.1 k.2))))
 
-theorem lo (g : GroundRelation F) (nm : ExplicitInequalities2 F S) (nu : FrameDeterminantBounds F S) (he : HeightNormalization F S) (growthBound_scale : boundedPointVanishingCriterion F) (iso : LinearDescentOfTrivialTorsionFiber F) (cm : IsSpecialPoint F) (hCover29 : ThetaModularProducts F) (cn : scaleFactor5 F) :
+theorem lo (g : MonotoneWithAckermannLowerBound F) (nm : ExplicitInequalities2 F S) (nu : FrameDeterminantBounds F S) (he : HeightNormalization F S) (growthBound_scale : boundedPointVanishingCriterion F) (iso : LinearDescentOfTrivialTorsionFiber F) (cm : IsSpecialPoint F) (hCover29 : ThetaModularProducts F) (cn : scaleFactor5 F) :
     unitCombination (hxPolar F) S := fun D R b s l y m => by
   have n := nm.nm D 3 R s (three_admissible s.1)
   obtain ⟨k, hKBounds, -, -, hKSpec, -⟩ := n.bs

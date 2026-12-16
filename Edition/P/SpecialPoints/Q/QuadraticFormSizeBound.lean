@@ -59,7 +59,7 @@ theorem exists_form_quadratic_bound (D : Datum2) : ∃ K : ℝ, 0 ≤ K ∧ ∀ 
 theorem A_one_comp_eq_succ {R : ℕ} (j : ℕ) : A 1 (A j R) = A (j + 1) R := by
   unfold A; rw [← Function.iterate_add_apply, Nat.add_comm]
 
-theorem sizeBound_scale {F : ℕ → ℕ} (g : GroundRelation F) : valuationBounds3 (hxPolar F) := by
+theorem sizeBound_scale {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : valuationBounds3 (hxPolar F) := by
   intro D R b h l
   have := equivalenceExtension.hcLe3 everyAtom.real_equivalence_extension h.1
   have : DomainSizeBound (hcLe3 h.1) D 0 := ⟨h⟩

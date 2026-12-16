@@ -277,7 +277,7 @@ theorem exists_compatibleTransport_and_boundedArithmeticModel (pt : DomainPoints
       exact (hCoeffLe13 i i' g x ((sl i x).1 q) ((sl i' _).1 q')).imp fun _ h => ⟨fun u v => (hProjectionValIff _ _ _).2 (h.1 u v), h.2⟩
 
 open LatticeExpressionJoinBound (up self_le_ground exists_model_with_given_periods large_growth_iterate tensor_pow_iterate_le_growth height_bound_map abs_int_le_height height_bound_det matrix_height_bound_killing b2) in
-theorem assembled_bound_of_inputs {F : ℕ → ℕ} (g : PureShimuraBounds2.GroundRelation F) (pt : DomainPointsHaveHermitianLifts) (vb : boundedFrameReductionCover F) (binaryEquiv : boundedNumberFieldGenerators F) (hRecBound : uniformFactorialLocalization F) (sl : effectiveEtaleChartLifting F) : effectiveArithmeticModelExistence (hxPolar F) :=
+theorem assembled_bound_of_inputs {F : ℕ → ℕ} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (pt : DomainPointsHaveHermitianLifts) (vb : boundedFrameReductionCover F) (binaryEquiv : boundedNumberFieldGenerators F) (hRecBound : uniformFactorialLocalization F) (sl : effectiveEtaleChartLifting F) : effectiveArithmeticModelExistence (hxPolar F) :=
     fun T D o C₀ m hIsBase C ε R s l H ν 𝒬 E₀ is li scaleChain sh auxHyp al => by
   classical
   have b : ContainsSpecialLinear2 R := scaleChain.2.1.1.1

@@ -76,13 +76,13 @@ structure CombinedHypotheses : Prop where
 theorem countingCurve_statement_holds (c : CountingToAnalyticCurve) : SpecialCountAndDegreeBounds :=
   S.countingCurve_statement_holds GrowthBounds.smul_up_eq_self (optimal_assembled_bundle ⟨⟩) (optimal_lie_block_assembly ⟨⟩) (optimal_minor_assembly ⟨⟩) N.siegel_reduction_bounds uniformThetaBounds_holds c hWeight4.alg lieEquationEstimate_holds
 
-theorem counting_bound_of_hypotheses (o : CombinedHypotheses) : LiftedFinitenessCount :=
+theorem lifted_finiteness_count_of_combined_hypotheses (o : CombinedHypotheses) : LiftedFinitenessCount :=
   optimal_bounds_of_point_and_special (optimal_level_structure_spec ⟨⟩) (G.homogeneousHeight_holds hDist9_2.alg o.size)
     (o.exists_galois_lift K.hRelation3 o.iso o.polynomial_cut_statement_holds o.bounded_family_statement_holds o.level_from_height_bound (o.admissible_of_index o.bounded_family_statement_holds o.hb o.radius2) o.sl o.pair) (countingCurve_statement_holds o.left_independent_input_proof)
     (A.all GrowthBounds.smul_up_eq_self (box_aux_index_ext ⟨⟩))
 
 theorem combine_explicit_coordinate_bounds (o : CombinedHypotheses) : EffectiveMixedZilberPink ∧ EffectiveJacobiZilberPink :=
   MixedShimura2.ProjectiveTransfer.importedMixedShimuraEffectiveBound (optimal_assembled_bundle ⟨⟩) (optimal_lie_block_assembly ⟨⟩) (optimal_theta_assembly ⟨⟩) (optimal_minor_assembly ⟨⟩) (optimal_composite_extension ⟨⟩) uniformThetaBounds_holds hWeight4.alg hWeight4.hKappaInput
-    (counting_bound_of_hypotheses o)
+    (lifted_finiteness_count_of_combined_hypotheses o)
 
 end ZilberPink3.J

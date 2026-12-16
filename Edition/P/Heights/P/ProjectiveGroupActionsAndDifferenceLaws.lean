@@ -41,7 +41,7 @@ theorem act2 (Γ : Subgroup (RingAut F)) (fix : ∀ g ∈ Γ, ∀ p w, g (L p w)
                (_root_.funext fun i => by simp [h g' a, mul_assoc]))
            smul_zero := fun g => map_zero (AddMonoidHom.mk' (ρ g) (ad g))
            smul_add := ad }, fun g a => ⟨(c g a)⁻¹, ((inv_smul_eq_iff₀ (c0 g a)).2 (h g a)).symm⟩⟩
-theorem additionLawsExistIff (a₀ : G × G) : ∃ (p : ι → MvPolynomial (Σ _ : Fin 2, ι) F) (d : Fin 2 →₀ ℕ), (∀ k,
+theorem exists_bihomogeneous_sub_law (a₀ : G × G) : ∃ (p : ι → MvPolynomial (Σ _ : Fin 2, ι) F) (d : Fin 2 →₀ ℕ), (∀ k,
     IsWeightedHomogeneous (fun s : Σ _ : Fin 2, ι => Finsupp.single s.1 1) (p k) d) ∧
     (fun k => eval₂ (RingHom.id F) (fun s => x (![a₀.1, a₀.2] s.1) s.2) (p k)) ≠ 0 ∧
       ∀ a : G × G, ∃ c : F, (fun k => eval₂ (RingHom.id F) (fun s => x (![a.1, a.2] s.1) s.2) (p k)) = c • x (a.1 - a.2) := by

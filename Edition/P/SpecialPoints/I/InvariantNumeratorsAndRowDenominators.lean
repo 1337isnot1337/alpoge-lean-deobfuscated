@@ -109,7 +109,7 @@ theorem exists_scaled_derivations (hFinMod : FunctionalTranscendence.DefiningMat
     ((Nat.add_le_add_left (Nat.mul_le_mul_right _ l) 2).trans (by omega))⟩
 omit hm hIgnore
 
-theorem assemble_differential_row_bounds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (ge : PureShimura2.matrixSubring2.PrimeToPTorsionGeneration) (ta : SemisimpleTorsionApproximation) (powAct : jacobianPowerRepresentation) (hInvLeft3 : realizedFrameIdentities) (F : ℕ → ℕ) (inducedMap : GroundRelation F) : shortJetRepresentations F := by
+theorem assemble_differential_row_bounds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hFinMod : FunctionalTranscendence.DefiningMatrixHeightBound) (ge : PureShimura2.matrixSubring2.PrimeToPTorsionGeneration) (ta : SemisimpleTorsionApproximation) (powAct : jacobianPowerRepresentation) (hInvLeft3 : realizedFrameIdentities) (F : ℕ → ℕ) (inducedMap : MonotoneWithAckermannLowerBound F) : shortJetRepresentations F := by
   have hMainClaim : forCompatibleChartFrames fun {T D} o m R s E₀ _ μ ψ a c => ∃ (S : Subfield μ.M) (U : μ.M) (n : ℕ) (L : Subring T.F) (P : isChartPlace L s.N s.m)
       (𝓔 : Matrix (Fin s.N) (Fin D.n) μ.M), U ∈ polynomialGrowthLiftSubring μ ∧ (n * R ≤ F R ∧ n + n ≤ F R) ∧ Real c P (ψ.comp L.subtype) 𝓔 ∧
       (∀ f, ψ.comp L.subtype f ∈ S) ∧ (∀ i j, (𝓔 * (killingMatrix2 D.L μ.M)⁻¹ * 𝓔ᵀ) i j ∈ S) ∧ (∀ i j, (killingMatrix2 D.L μ.M)⁻¹ i j ∈ polynomialGrowthLiftSubring μ) ∧

@@ -168,7 +168,7 @@ theorem exists_frobenius_lift_extension (t : GaussianFiltrationData e) (m : a �
     obtain ⟨n, z⟩ := embed2 co coordStepRel_spec w c.2.choose_spec.choose_spec.2.1
     have z' : ∀ l, x (F l) = e.σ' (x (η (f l))) := fun l => mul_left_cancel₀ n
       (((congrArg x (s2 l).1).trans (map_mul x _ _)).symm.trans (z l))
-    exact ⟨⟨hProjSpec _ _ _ e.pad.2.toIsHausdorff (controlled_approx_of_same_point l (congMod_refl _)) fun j => (congrArg x (f2 j)).trans (z' _), z'⟩, n, y, β, c, w⟩
+    exact ⟨⟨hProjSpec _ _ _ e.pad.2.toIsHausdorff (not_isUnit_sub_sigma_comp l (congMod_refl _)) fun j => (congrArg x (f2 j)).trans (z' _), z'⟩, n, y, β, c, w⟩
   obtain rfl : F = fun l => φ (η (f l)) := funext fun j => (den m').eq e.pad.1 hNormLeR liftData6 fun x ⟨k, o⟩ =>
     ((pt x k o).1.2 j).trans (DFunLike.congr_fun (pt x k o).1.1 _).symm
   obtain ⟨ε', n, u, w, al, c1, c2⟩ := cg

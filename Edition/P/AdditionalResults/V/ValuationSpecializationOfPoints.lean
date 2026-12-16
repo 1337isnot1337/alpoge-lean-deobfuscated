@@ -105,7 +105,7 @@ theorem aeval_mem7 {x : σ → L} (hx : ∀ i, x i ∈ O) (P : MvPolynomial σ k
   | C a => rw [aeval_C]; exact hk a
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
   | mul_X p i hp => rw [map_mul, aeval_X]; exact mul_mem hp (hx i)
-theorem controlled_approx_of_same_point {x y : σ → L} (hy : ∀ i, y i ∈ O) (h : ∀ i, O.valuation (x i - y i) < 1) (P : MvPolynomial σ k) :
+theorem valuation_aeval_sub_lt_one {x y : σ → L} (hy : ∀ i, y i ∈ O) (h : ∀ i, O.valuation (x i - y i) < 1) (P : MvPolynomial σ k) :
     O.valuation (aeval x P - aeval y P) < 1 := by
   have hx : ∀ i, x i ∈ O := fun i => sub_add_cancel (x i) (y i) ▸ add_mem ((O.valuation_le_one_iff _).1 (h i).le) (hy i)
   induction P using MvPolynomial.induction_on with
@@ -118,7 +118,7 @@ theorem controlled_approx_of_same_point {x y : σ → L} (hy : ∀ i, y i ∈ O)
 theorem valuation_aeval_lt_one_iff_specialize {c : ι → L} {ξ : ν → L} {c' : ι → k} (hc : ∀ i, O.valuation (c i - algebraMap k L (c' i)) < 1) (hξ : ∀ j, ξ j ∈ O)
     (Q : MvPolynomial (ι ⊕ ν) k) : O.valuation (aeval (Sum.elim c ξ) Q) < 1 ↔
       O.valuation (aeval ξ (aeval (Sum.elim (C ∘ c') X) Q : MvPolynomial ν k)) < 1 := by
-  have := controlled_approx_of_same_point hk (x := Sum.elim c ξ) (y := Sum.elim (algebraMap k L ∘ c') ξ) (Sum.forall.2 ⟨fun _ => hk _, hξ⟩)
+  have := valuation_aeval_sub_lt_one hk (x := Sum.elim c ξ) (y := Sum.elim (algebraMap k L ∘ c') ξ) (Sum.forall.2 ⟨fun _ => hk _, hξ⟩)
     (Sum.forall.2 ⟨hc, fun _ => by simp⟩) Q
   rw [toFamily2]
   exact ⟨fun h => by simpa using O.valuation.map_sub_lt h this, fun h => by simpa using O.valuation.map_add_lt this h⟩
@@ -268,7 +268,7 @@ theorem exists_poly_for_valuationSubring_extension (c : ι → Ω) (top : Interm
   have hValEqOne : ∀ j, O.valuation (aeval (Sum.elim (ξ ∘ f) (algebraMap Ω L ∘ c)) (D j)) = 1 := fun j => by
     rw [aeval_sum_elim_eq_aeval_map]
     refine g1 _ _ (α j) (aeval_mem7 k₀ hCMem) ?_
-    have a := controlled_approx_of_same_point k₀ (x := c) (y := algebraMap k Ω ∘ c') (fun _ => k₀ _) c₀ ((sumAlgEquiv k σ ι (D j)).coeff (α j))
+    have a := valuation_aeval_sub_lt_one k₀ (x := c) (y := algebraMap k Ω ∘ c') (fun _ => k₀ _) c₀ ((sumAlgEquiv k σ ι (D j)).coeff (α j))
     have b := localPairing k₀ (s0 j (Finset.mem_univ _))
     rw [aeval_algebraMap_apply, ← b] at a
     exact (Valuation.map_eq_of_sub_lt _ a).trans b

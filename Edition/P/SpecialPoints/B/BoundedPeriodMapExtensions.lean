@@ -89,7 +89,7 @@ theorem support_bound_of_theta_relation (B : ContainsSpecialLinear2 R) (L : Rati
       (k _ _ t n).2 (by rwa [w])⟩
     rw [show T'.ev x _ = _ from w' i, ← one_smul ℂˣ x, w, ← mul_assoc, Units.val_mk0, div_mul_cancel₀ _ c0]
     simp [Finset.prod_mul_distrib, mul_assoc]
-theorem bigraded_power_criterion (defectIdeal : LatticeIndexBound) (g : GroundRelation F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (partitionEntropy : BoundedIntegralProps F) (L : RationalPeriodMap T T') (h : FrobeniusNorm m' R) (c : Fintype.card m.κ ≤ R)
+theorem bigraded_power_criterion (defectIdeal : LatticeIndexBound) (g : MonotoneWithAckermannLowerBound F) (noether_normalization2 : PrimeAvoidanceFiniteness F) (partitionEntropy : BoundedIntegralProps F) (L : RationalPeriodMap T T') (h : FrobeniusNorm m' R) (c : Fintype.card m.κ ≤ R)
     (c' : Fintype.card (m'.κ ⊕ Unit) ≤ R) (d : coeffBound2 R fun u : Unit × _ => u.2 ∈ LogarithmicSupports m m' L fun i => Fintype.equivFin m.κ i) :
     ∃ L' : RationalPeriodMap T T', L'.l = L.l ∧ L'.b ≤ A 2 (A 9 R) ∧ BoxOutputIndex m' (F (A 2 (A 1 (A 1 (A 9 R))))) m L' := by
   obtain ⟨ξ, hXi⟩ := (noether_normalization2 T' m' R h).2.1
@@ -116,7 +116,7 @@ theorem bigraded_power_criterion (defectIdeal : LatticeIndexBound) (g : GroundRe
     fun a b z => W.injective (_root_.funext fun i => hXi (congrArg Subtype.val (congrFun z i)))
   rw [Nat.card_fun, Nat.card_eq_fintype_card (α := m.κ), Nat.card_eq_fintype_card (α := Fin N), Fintype.card_fin] at this
   exact this
-theorem bounded_period_map_extension (to_combined_input : Lattice3.AffineSubdomainModelPullback) (defectIdeal : LatticeIndexBound) (g : GroundRelation F) {S : Scheme2} (nm : ExplicitInequalities2 F S) (noether_normalization2 : PrimeAvoidanceFiniteness F) (partitionEntropy : BoundedIntegralProps F) : BoundedAffineModelPullback (hxPolar F) S := by
+theorem bounded_period_map_extension (to_combined_input : Lattice3.AffineSubdomainModelPullback) (defectIdeal : LatticeIndexBound) (g : MonotoneWithAckermannLowerBound F) {S : Scheme2} (nm : ExplicitInequalities2 F S) (noether_normalization2 : PrimeAvoidanceFiniteness F) (partitionEntropy : BoundedIntegralProps F) : BoundedAffineModelPullback (hxPolar F) S := by
   rintro D _ M T o m R ⟨I, rfl⟩ D₁ _ M₁ T₁ o₁ m₁ α z ⟨I₁, rfl⟩ s1 s2 ignoreExtra
   obtain ⟨⟨B, -, ⟨p, t, l⟩, ms, -⟩, B₁, -, ⟨p₁, t₁, l₁⟩, ms₁, -⟩ := And.intro I.sz I₁.sz
   obtain ⟨T', m', e, L, can, pr, hCanSpec⟩ := to_combined_input D _ M T o m p t I.is D₁ _ M₁ T₁ o₁ m₁ p₁ t₁ I₁.is α z ignoreExtra

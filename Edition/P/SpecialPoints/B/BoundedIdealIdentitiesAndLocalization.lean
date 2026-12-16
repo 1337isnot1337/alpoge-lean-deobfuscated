@@ -14,7 +14,7 @@ open MvPolynomial Setup6 K
 variable {F : ℕ → ℕ} (hInput31 : boundedIntegralKernelStatement) (id : LatticeIndexBound) (fl : boundedPrimitiveElementStatement) (f : ∀ R, A 31 R ≤ F R)
 theorem polynomial_size_mono4 {σ : Type} {a b : ℕ} {P : MvPolynomial σ ℤ} (h : SizeAtMost2 a P) (l : a ≤ b) : SizeAtMost2 b P :=
   ⟨h.1.trans l, fun m => (h.2 m).trans (Int.ofNat_le.2 l)⟩
-theorem ack_thirty_one_le_growth_iterate (g : GroundRelation F) (R) : A 31 R ≤ hxPolar F R := (up (j := 22 + 9) le_rfl).trans (A_comp_eq_add.ge.trans
+theorem ack_thirty_one_le_growth_iterate (g : MonotoneWithAckermannLowerBound F) (R) : A 31 R ≤ hxPolar F R := (up (j := 22 + 9) le_rfl).trans (A_comp_eq_add.ge.trans
   (((ack_mono_right 6).iterate 22 (g.le R)).trans (nat_le_iterate_of_bound g (by norm_num))))
 include hInput31 id fl f
 theorem effective_integral_vanishing : C.effectiveRadicalMembership F := by

@@ -25,7 +25,7 @@ theorem coordinate_aeval_is_integral (m : T.termModel) : (aeval (R := AlgNumbers
   obtain ⟨Q, rfl, -, k⟩ := Polynomial.lifts_and_natDegree_eq_and_monic ((Polynomial.lifts_iff_coeff_lifts
     (f := (aeval (R := AlgNumbers) m.z).toRingHom) P).2 fun n => (Algebra.adjoin_range_eq_range_aeval _ _).le ((m.full _).1 (r n).1)) p
   exact ⟨Q, k, (Polynomial.eval_map _ _).symm.trans q⟩
-variable (g : GroundRelation F)
+variable (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem val (id : LatticeIndexBound) : DiscreteValueAndLogHeightBounds (hxPolar F) := fun T m R h ξ x f d gen fx n r => by
   let s := scaleOfGrowthBound g h.1

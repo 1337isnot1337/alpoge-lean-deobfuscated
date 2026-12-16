@@ -72,7 +72,7 @@ theorem exists_bounded_chart_containing {r : ℕ} (l : r ≤ R) (h : productCoef
     rw [← inv_smul_smul₀ hQPos.ne' (σ j), complement_mul_add j]
     simp only [n1, mulVec_smul, mulVec_sum, Finset.smul_sum, mul_smul]
 omit s
-theorem bounded_chart_cover_of_growth {F : ℕ → ℕ} (g : GroundRelation F) : uniformLevelPointsInCusps (hxPolar F) := fun D R b s l y ⟨P, p, r⟩ => by
+theorem bounded_chart_cover_of_growth {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : uniformLevelPointsInCusps (hxPolar F) := fun D R b s l y ⟨P, p, r⟩ => by
   have := everyAtom.real_equivalence_extension.hcLe3 s.1
   have : DomainSizeBound (hcLe3 s.1) D 0 := ⟨s⟩
   have : ∀ i j, levelPowerOperator (hcLe3 s.1) (P.1 i j).natAbs 0 := fun i j => .abs2 (p i j).1

@@ -63,18 +63,18 @@ theorem normalized_slope_of_nonneg {Γ X io Ψ₁ psiTwo3 e σ J ε : ℝ} (hσ 
   rw [eL, hExpand18]
   linarith
 
-theorem normalized_slope_of_degree_bound {mainTerm5 g σ J GroundRelation logP2 integralDeriv len io X Γ Ψ₁ psiTwo3 e e' ε : ℝ} (hσ : 0 < σ) (hIndexJ : 0 < J)
-    (hXNonneg14 : 0 ≤ X) (hX1 : X ≤ 1) (hNondegL2 : 0 ≤ mainTerm5) (hG : 0 ≤ GroundRelation) (hTermBound11 : 0 ≤ logP2) (hx : g * σ ≤ GroundRelation + 1)
-    (hShiftLift2 : GroundRelation * (mainTerm5 - logP2) ≤ integralDeriv) (hix : integralDeriv * X - len ≤ io) (hL : io ≤ Γ * σ * J * X - Ψ₁ - psiTwo3 + e)
-    (hWeightSum9 : GroundRelation * logP2 + mainTerm5 ≤ e') (hErrSum : e + e' ≤ ε * (σ * J)) :
+theorem normalized_slope_of_degree_bound {mainTerm5 g σ J slopeFactor logP2 integralDeriv len io X Γ Ψ₁ psiTwo3 e e' ε : ℝ} (hσ : 0 < σ) (hIndexJ : 0 < J)
+    (hXNonneg14 : 0 ≤ X) (hX1 : X ≤ 1) (hNondegL2 : 0 ≤ mainTerm5) (hG : 0 ≤ slopeFactor) (hTermBound11 : 0 ≤ logP2) (hx : g * σ ≤ slopeFactor + 1)
+    (hShiftLift2 : slopeFactor * (mainTerm5 - logP2) ≤ integralDeriv) (hix : integralDeriv * X - len ≤ io) (hL : io ≤ Γ * σ * J * X - Ψ₁ - psiTwo3 + e)
+    (hWeightSum9 : slopeFactor * logP2 + mainTerm5 ≤ e') (hErrSum : e + e' ≤ ε * (σ * J)) :
     (mainTerm5 / J * g - Γ) * X ≤ len / (σ * J) - Ψ₁ / (σ * J) - psiTwo3 / (σ * J) + ε := by
   have hc : 0 < σ * J := mul_pos hσ hIndexJ
-  have h1 : mainTerm5 * (g * σ) * X ≤ mainTerm5 * (GroundRelation + 1) * X :=
+  have h1 : mainTerm5 * (g * σ) * X ≤ mainTerm5 * (slopeFactor + 1) * X :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hx hNondegL2) hXNonneg14
-  have h2 : GroundRelation * (mainTerm5 - logP2) * X ≤ integralDeriv * X := mul_le_mul_of_nonneg_right hShiftLift2 hXNonneg14
-  have h3 : (GroundRelation * logP2 + mainTerm5) * X ≤ GroundRelation * logP2 + mainTerm5 :=
+  have h2 : slopeFactor * (mainTerm5 - logP2) * X ≤ integralDeriv * X := mul_le_mul_of_nonneg_right hShiftLift2 hXNonneg14
+  have h3 : (slopeFactor * logP2 + mainTerm5) * X ≤ slopeFactor * logP2 + mainTerm5 :=
     mul_le_of_le_one_right (add_nonneg (mul_nonneg hG hTermBound11) hNondegL2) hX1
-  have e1 : mainTerm5 * (GroundRelation + 1) * X = GroundRelation * (mainTerm5 - logP2) * X + (GroundRelation * logP2 + mainTerm5) * X := by ring
+  have e1 : mainTerm5 * (slopeFactor + 1) * X = slopeFactor * (mainTerm5 - logP2) * X + (slopeFactor * logP2 + mainTerm5) * X := by ring
   have key : mainTerm5 * (g * σ) * X - Γ * σ * J * X ≤ len - Ψ₁ - psiTwo3 + ε * (σ * J) := by linarith
   refine le_of_mul_le_mul_left ?_ hc
   have eL : σ * J * ((mainTerm5 / J * g - Γ) * X) = mainTerm5 * (g * σ) * X - Γ * σ * J * X := by field_simp

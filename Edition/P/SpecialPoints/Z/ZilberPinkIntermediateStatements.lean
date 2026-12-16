@@ -104,7 +104,7 @@ structure BoundedData (c : ThetaCoordinateChange D) (F : ℕ → ℕ) (R : ℕ) 
     ∀ α, HasBoundedDenominator D q α → ∃ i, ∃ δ ∈ D.level2 3, α = castMap2 δ * 𝒜 i
 end
 def ForAllImportedInputs (P : ∀ {D : Datum2}, D.ThetaFamilyData → ThetaCoordinateChange D → (ℕ → ℕ) → ℕ → Prop) : Prop :=
-  ∀ (D : Datum2) (C : D.ThetaFamilyData) c F R, GroundRelation F → BoundedData C c F R → P C c F R
+  ∀ (D : Datum2) (C : D.ThetaFamilyData) c F R, MonotoneWithAckermannLowerBound F → BoundedData C c F R → P C c F R
 def DerivativeTransferBound : Prop := ForAllImportedInputs fun {D} C c F R => ∀ v₁ ∈ c.Ω, ∀ i m : ℕ, ∃ (q e : ℕ) (B : ℝ), 0 < q ∧ q + e ≤ F^[3] (R + i + m) ∧ ∀ t, hasFamilySizeWithAdvice D t →
   ∃ (α : SquareMatrix D.n ℚ) (i₀ : _), HasBoundedDenominator D q α ∧ (∀ j, ‖embed2 (C.θ 3) i₀ (modularAction D α (t *ᵥ c.pt v₁)) j‖ ≤ 1) ∧
     ∀ s (A : smallCols s → Fin s → smallCols s) (v : smallCols s → smallCols c.N) w (x : ℝ), AnalyticAt ℂ A w → AnalyticAt ℂ v w → v w = v₁ → 1 ≤ x →

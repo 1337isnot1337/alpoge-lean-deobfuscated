@@ -82,7 +82,7 @@ theorem FrameReduction.hRelation3 (P : FrameReduction c₀ R h S Γ A a Y) (weig
   ⟨P.two, weightedColumnBlocks D g R d e h S Γ P.cast_val_of_dvd.1 P.cast_val_of_dvd.2 P.four, P.gen, ⟨P.base.1, P.base.2.1, P.base.2.2.1, fun t m =>
     let ⟨_, a, b⟩ := P.base.2.2.2 t m; b ▸ mem_weightPairs P.cast_val_of_dvd.1 a⟩, P.ch, P.exists_scheme_bound_of_orthogonality⟩
 
-theorem controlled_approx_of_same_point (c : IsEquivariantSheetCover h S Γ) {b : d → ℂ} (hb : eval b h ≠ 0) : ∃ ε > 0, ∀ w ∈ ball b ε, ∀ q, (w, q) ∈ S →
+theorem exists_local_disc_connecting_fiber (c : IsEquivariantSheetCover h S Γ) {b : d → ℂ} (hb : eval b h ≠ 0) : ∃ ε > 0, ∀ w ∈ ball b ε, ∀ q, (w, q) ∈ S →
     ∃ (q' : StepFiber g e) (a : SubmoduleReindexing g), (b, q') ∈ S ∧ a.bounded_descent_of_flatness ∧ a.β a.c = q'.1 ∧ ∃ t ∈ closedBall a.c (a.R / 2), a.β t = q.1 := by
   obtain ⟨r, hr, h1⟩ := exists_local_analytic_sections c (isBasedInDomain_of_compatible c) hb
   refine ⟨r / 2, by positivity, fun w hw q hq => ?_⟩
@@ -157,7 +157,7 @@ theorem zilber_pink2 (hRecursiveBound : FunctionalTranscendence.recursive_bound_
   have hch : ∀ a', RelChain IntegralAdjoints k a₀ a' → ∀ j, Eqv D (2 ^ (c₂ * (k + 1))) (R.pt j (a₀.β 0)) (R.pt j (a'.β a'.c)) := fun a' s j =>
     hc0 ▸ ((ch g R k a₀ ha0Spec).1 a' s).2 _ (mem_closedBall_self (half_pos ((ch g R k a₀ ha0Spec).1 a' s).1.1).le) j
   obtain ⟨hA0, h₀⟩ := hBound 0 (mem_ball_self ha0Spec.1)
-  obtain ⟨ε', hε', hEps⟩ := controlled_approx_of_same_point hS hb
+  obtain ⟨ε', hε', hEps⟩ := exists_local_disc_connecting_fiber hS hb
   obtain ⟨y, hy, hind⟩ := ind d a (min ε ε') (lt_min hε hε')
   have hY := hPowNe y (ball_subset_ball (min_le_left _ _) hy)
   have hyb : upperRay r y I ∈ ball (upperRay r a I) ε' := by

@@ -14,7 +14,7 @@ open Matrix PureShimura2.MatrixGroup PureShimura2.Lattice3 PureShimura2.L
 open normProduct (Place2 IsBoundedIsogeny Eqv ContainsSpecialLinear2 queryKey criterion_of_coordinate_denominators translateWitt DiagonalTorsion)
 open PureShimura2.ModPFrobenius
 open LinearGroup (IsCoherentSeq smooth_hypersurfaces_result mul_le_shifted_ack_pow limMatrix_mul preservesLie_complexify limMatrix_eq_of_congr limMatrix_const_one exists_int_of_limMatrix_eq_rat congr_iff_limMatrix_eq ratCongr_iff_limMatrix_intertwines ratEmbed_mul ratEmbed_one injective_restrict)
-theorem torus_similitude_padic_approx_quant {F : ℕ → ℕ} (G : PureShimuraBounds2.GroundRelation F) (hBase55 : PureShimuraBounds2.M.ExistsBoundedBaseRep F) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound F) : PureShimuraBounds2.M.TorusSimilitudePadicApprox (PureShimuraBounds2.hxPolar F) := fun D 𝔱 R o hModel => by
+theorem torus_similitude_padic_approx_quant {F : ℕ → ℕ} (G : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (hBase55 : PureShimuraBounds2.M.ExistsBoundedBaseRep F) (fieldInput2 : PureShimuraBounds2.M.UnramifiedAndSplitPrimeBound F) : PureShimuraBounds2.M.TorusSimilitudePadicApprox (PureShimuraBounds2.hxPolar F) := fun D 𝔱 R o hModel => by
   classical
   have ch := G.selectCoordinateBlock hModel.1.1
   have nR : Fintype.card (Fin D.n) ≤ F R := ((Fintype.card_fin _).trans_le hModel.1.2.1.1).trans ch.2.1

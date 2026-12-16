@@ -28,7 +28,7 @@ def OptimalCountBound (K : Set ℂ) (g M δ ω : ℕ) : Prop := ∀ V : Set (Coo
   {W | OptimalWithin2 M V W}.Finite ∧ {W | OptimalWithin2 M V W}.ncard ≤ ω ∧ ∀ W, OptimalWithin2 M V W → HasBoundedThetaRelations Set.univ M (complexDimension2 M W) ω W
 def VanishingWitness (M D : ℕ) (V : Set (CoordinateFamily g)) : Prop := ∃ Θ : MvPolynomial (LayeredIndex g M) ℂ, CoordDual Set.univ D Θ ∧
   (∃ τ ∈ V, eval (bound_of_combined_polynomial_families M τ) Θ ≠ 0) ∧ ∀ W, Sub M W → W ⊆ V → logDetDefect M W < logDetDefect M V → ∀ τ ∈ W, eval (bound_of_combined_polynomial_families M τ) Θ = 0
-def GroundRelation (K : Subfield ℂ) (S : Set ℂ) (c r : ℕ) : Prop := ∀ n : ℕ,
+def HasPolynomialSpanGrowth (K : Subfield ℂ) (S : Set ℂ) (c r : ℕ) : Prop := ∀ n : ℕ,
   Module.Finite K ↥(Submodule.span K (insert 1 S) ^ n) ∧ Module.finrank K ↥(Submodule.span K (insert 1 S) ^ n) ≤ c * (n + 1) ^ r
 
 def BlockDiagonalCompat : Prop := ∀ g j, (∀ τ : Fin j → CoordinateFamily g, (∀ i, τ i ∈ siegelProof g) → shiftedVertexProduct τ ∈ siegelProof (j * g) ∧
@@ -53,12 +53,12 @@ def KeyVanishingStatement : Prop := ∀ g j M μ δ ω R (V : Set (CoordinateFam
   μ + 4 * g ^ 2 < j → Sub M V → OptimalCountBound rationalSet (j * g) M δ ω →
   HasBoundedThetaRelations rationalSet M (μ + j * complexDimension2 M V) δ (shiftedVertexProduct '' {τ : Fin j → CoordinateFamily g | ∀ i, τ i ∈ V}) → VanishingWitness M (E 2 R) V
 def KeyFromInputs : Prop := BlockDiagonalCompat → DimensionUltraproduct → DuplicationModelHeightLowerBound → PrimeToPTorsionGeneration → EquationHeightBound → KeyVanishingStatement
-def FiniteGrowthAlgebra : Prop := ∀ (K : Subfield ℂ) (S : Set ℂ) (c r e : ℕ), (∀ T : Finset ℂ, T.card ≤ r → GroundRelation K T 1 r) ∧ (GroundRelation K S c r →
-  (∀ S' ⊆ S, GroundRelation K S' c r) ∧
+def FiniteGrowthAlgebra : Prop := ∀ (K : Subfield ℂ) (S : Set ℂ) (c r e : ℕ), (∀ T : Finset ℂ, T.card ≤ r → HasPolynomialSpanGrowth K T 1 r) ∧ (HasPolynomialSpanGrowth K S c r →
+  (∀ S' ⊆ S, HasPolynomialSpanGrowth K S' c r) ∧
   (∀ T : Finset ℂ, (∀ y ∈ T, ∃ P : Polynomial ℂ, P ≠ 0 ∧ P.natDegree ≤ e ∧ P.eval y = 0 ∧
-      ∀ k, P.coeff k ∈ Submodule.span K (insert 1 S) ^ e) → GroundRelation K (S ∪ T) (c * ((e + 1) ^ (r + 1)) ^ T.card) r) ∧
+      ∀ k, P.coeff k ∈ Submodule.span K (insert 1 S) ^ e) → HasPolynomialSpanGrowth K (S ∪ T) (c * ((e + 1) ^ (r + 1)) ^ T.card) r) ∧
   (∀ T : Finset ℂ, (∀ y ∈ T, y ^ 4 ∈ Submodule.span K (insert 1 S) ^ e * Submodule.span K (T : Set ℂ)) →
-    GroundRelation K (S ∪ T) (c * 4 ^ T.card * (e + 1) ^ r) r) ∧
+    HasPolynomialSpanGrowth K (S ∪ T) (c * 4 ^ T.card * (e + 1) ^ r) r) ∧
   ∀ y : Fin (r + 1) → ℂ, (∀ i, y i ∈ Submodule.span K (insert 1 S) ^ e) → ∃ P : MvPolynomial (Fin (r + 1)) K, P ≠ 0 ∧
     P.totalDegree ≤ (r + 1) * (c * ((r + 1) * e + 1) ^ r) ∧ aeval y P = 0)
 def AlgebraicRelationProperty : Prop := ∀ g M M', 0 < M' → 2 ∣ M → M ∣ M' → (∀ c : LayeredIndex g M, ∃ c' : LayeredIndex g M', ∀ τ, bound_of_combined_polynomial_families M τ c = bound_of_combined_polynomial_families M' τ c') ∧

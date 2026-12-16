@@ -102,7 +102,7 @@ theorem support_phi_mul_sub_one {c d : ℚ} {G : SquareMatrix n ℚ} {β : Matri
   · have := z.mul (show Support2 d e.α from fun a => s (.inr a)) a k
     rwa [show (δ - 1) * e.α = e.α * (G - 1) by rw [Matrix.sub_mul, Matrix.mul_sub, h.1, Matrix.one_mul, Matrix.mul_one]] at this
 
-theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (go : MixedShimura2.growthFunctionExists 9) (F : ℕ → ℕ) (f : PureShimuraBounds2.GroundRelation F) : CongruenceLevelEmbedding F := by
+theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (go : MixedShimura2.growthFunctionExists 9) (F : ℕ → ℕ) (f : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) : CongruenceLevelEmbedding F := by
   intro n D μ₀ _ g r B 𝔲 e R N s hInputs hTarget
   obtain ⟨⟨nR, -⟩, hDimBound, ⟨⟨b, ⟨hnRPrime, -⟩, -⟩, -⟩, sα, hRhoSpec, -⟩ := id s
   have l : E 4 (E 1 R) ≤ F R := (GrowthBounds.E_comp 4 1 R).trans_le (iterate_bound_step (m := 0) f b le_rfl)

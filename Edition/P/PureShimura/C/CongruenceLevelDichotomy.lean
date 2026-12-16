@@ -30,7 +30,7 @@ theorem norm_le_max (h3 : 3 < p) (l : 3 ∣ L) {a b : LevelStructure2 e L} {ξ b
     ∃ γ ∈ D.level2 3, α = castMap2 γ :=
   exists_congruence_of_height t.1 (Nat.coprime_one_left p) three_pos (finiteness_branch_of_auxiliary_results h3) (padic_mem_levelSet_of_pPower t.1 (eqv_of_congr three_pos (sameValueAt_trans (congr_of_dvd4 l t.2.1) (by
     rw [adelic_map_one]; exact k.2.1))))
-theorem controlled_approx_of_same_point (h3 : 3 < p) (c : M.Coprime p) {a : LevelStructure2 e (3 * M)} {ξ baseHom2 E E'} (g : γ ∈ D.level2 3) (u : a.On2 ξ y E)
+theorem mem_level_and_eq_of_residuallyEqual (h3 : 3 < p) (c : M.Coprime p) {a : LevelStructure2 e (3 * M)} {ξ baseHom2 E E'} (g : γ ∈ D.level2 3) (u : a.On2 ξ y E)
     (u' : a.On2 baseHom2 (act2 γ y) E') (n : ResiduallyEqual ξ baseHom2) : γ ∈ D.level2 (3 * M) ∧ ξ = baseHom2 ∧ E' * criterion_of_coordinate_denominators (castMap2 γ) = E := by
   have g' := (((e.exists_iterated_contraction.expTower M 0 c).1 y y (chartClose_refl (inChart_of_onChart u))).2 γ g (chartClose_symm (subFamily_of_residue_eq u u' n))).1
   have v := chart_of_action g' u'
@@ -73,7 +73,7 @@ theorem exists_partition_dichotomy (hEtaleIdempotent : EtaleDiagonalIdempotent) 
       (p : e.w.V) ∣ ∑ l, ξ (u l) * baseHom2 (u' l) ∨ γ ∈ D.level2 (3 * M) ∧ ξ = baseHom2 ∧ E' * criterion_of_coordinate_denominators (castMap2 γ) = E := by
   obtain ⟨i, f, o, -⟩ := e.approxData.fn _ a m
   obtain ⟨n, u, u', h, k⟩ := exists_partition_of_unity_etale hEtaleIdempotent m o
-  refine ⟨n, u, u', h, fun γ g ξ baseHom2 y E E' v v' => (dvd_sum_or_congruent h (k _ ξ baseHom2 fun j => ?_)).imp_right fun w => controlled_approx_of_same_point h3 c g v v' (congruent_mod_p_reduction w)⟩
+  refine ⟨n, u, u', h, fun γ g ξ baseHom2 y E E' v v' => (dvd_sum_or_congruent h (k _ ξ baseHom2 fun j => ?_)).imp_right fun w => mem_level_and_eq_of_residuallyEqual h3 c g v v' (congruent_mod_p_reduction w)⟩
   have := cross_ratio_eq g o o v v' j i
   rw [coord_cover_eval_one o v, coord_cover_eval_one o v', mul_one, one_mul] at this
   rw [this, sub_self]

@@ -21,14 +21,14 @@ theorem MixedShimura2.hCoordBounds.lie_algebra_size_at_most_of_tower_le (l : Mix
 namespace ShimuraComponentBounds.BoundedDatumAssembly
 open PureShimura2 MixedShimura3 MixedShimura3.ThetaConjugacy MixedShimura3.MixedDatum Matrix
 open Siegel2 (Orthogonal2)
-open PureShimuraBounds2 (ContainsSpecialLinear2 GroundRelation coeffBound2 isBoundedDatum hxPolar)
+open PureShimuraBounds2 (ContainsSpecialLinear2 MonotoneWithAckermannLowerBound coeffBound2 isBoundedDatum hxPolar)
 variable {F : ℕ → ℕ} {S : Scheme2}
 theorem isBoundedDatum_mono4 {D : Datum2} {R R' : ℕ} (h : isBoundedDatum D R) (l : R ≤ R') : isBoundedDatum D R' :=
   ⟨h.1.trans l, ⟨h.2.1.1.trans l, fun i j k => (h.2.1.2 i j k).trans (Int.ofNat_le.2 l)⟩, fun j => PureShimuraBounds2.AlgebraicHeight.alg_bound_mono (h.2.2 j) l⟩
 theorem orthogonal_arithmeticAction (x : LieAndAnalyticInputs) {D : Datum2} (C : D.ThetaFamilyData) {M : ℕ} (m0 : 0 < M) (base_ad_cube_mul_vec : 3 ∣ M) {y} (u : y ∈ D.X) {γ} (h : γ ∈ D.level2 M) :
     Orthogonal2 (C.θ M y) (C.θ M (act2 γ y)) :=
   ((C.base M m0 base_ad_cube_mul_vec).1.sep y u _ ((((x.lv D M).1 γ).1 h).1.2.le ⟨y, u, rfl⟩)).2 ⟨γ, h, rfl⟩
-theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (hRelation3 : MixedShimura2.growthFunctionExists 8) (fa : ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) (inducedMap : GroundRelation F)
+theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (hRelation3 : MixedShimura2.growthFunctionExists 8) (fa : ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) (inducedMap : MonotoneWithAckermannLowerBound F)
     (nm : PureShimuraBounds2.ExplicitInequalities2 F S) (pd : boundedProductDatum F) (ht : WeaklySpecialComplexity F S) : BoundedLocalDataPrimes F^[42] S := by
   rintro g M lv ⟨r, 𝔲, 𝒟, B⟩ f R ⟨hAffineType, hDBound, hWidthBound, hComm, hRhoSpec⟩
   obtain ⟨b, hg, hr, hM⟩ := ZilberPink3.layeredSizeAtMost.hundred_le_lam lv hAffineType.1
@@ -95,7 +95,7 @@ theorem iterated_conclusion_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndA
 theorem branch_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (l1 : SpecialSubvarietyAxioms) (hRelation3 : MixedShimura2.growthFunctionExists 8) (al : MixedCoordinateModels.SliceSubvarietyAndDimension 8)
     (fa : ∀ S, uniformKernelLevelBound S → ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) :
     ZilberPinkAssembly (fun F S => boundedProductDatum F ∧ WeaklySpecialComplexity F S) fun F S => BoundedLocalDataPrimes F S ∧ embeddingFactorizationBound F S := fun F S p h => by
-  have inducedMap := p.inducedMap.toGroundRelation
+  have inducedMap := p.inducedMap.toMonotoneWithAckermannLowerBound
   have L := iterated_conclusion_of_inputs a x y hRelation3 (fa S p.exists_scheme_bound_of_orthogonality) inducedMap p.nm h.1 h.2
   refine ⟨fun g M lv i f R k => PureShimuraBounds2.K.P.predicate_bound_mono (L g M lv i f R k) (iterate_mono_count inducedMap (n := 99) (by norm_num) R), fun g M lv i => ?_⟩
   replace lv : ZilberPink3.logT 8 g M := lv.mono (Nat.le_succ 8) le_rfl
@@ -114,6 +114,6 @@ theorem branch_of_inputs (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs
     (complex_bound_exists_right inducedMap (b.trans (iterate_mono_count inducedMap (m := 0) (by norm_num) R)) (c.trans (iterate_mono_count inducedMap (by norm_num) R)) ((Fintype.card_fin _).trans_le
       ((p.nm.nm _ 3 R k.2.2.2.1 ⟨three_pos, dvd_rfl, le_trans (by decide) b⟩).r.trans (iterate_mono_count inducedMap (m := 1) (by norm_num) R))) (L g M lv i f R k))
 theorem main_of_inputs_and_product_bound (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (y : AuxiliaryConstructionInputs) (l1 : SpecialSubvarietyAxioms) (hRelation3 : MixedShimura2.growthFunctionExists 8) (al : MixedCoordinateModels.SliceSubvarietyAndDimension 8)
-    (fa : ∀ S, uniformKernelLevelBound S → ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) (pd : ∀ F, GroundRelation F → boundedProductDatum F) : BranchAssembly :=
-  fun F S p h => branch_of_inputs a x y l1 hRelation3 al fa F S p ⟨pd F p.inducedMap.toGroundRelation, h⟩
+    (fa : ∀ S, uniformKernelLevelBound S → ∀ g M, ZilberPink3.logT 8 g M → ∀ i : LayeredIndex g M, Nonempty (QuasiperiodicLift S i)) (pd : ∀ F, MonotoneWithAckermannLowerBound F → boundedProductDatum F) : BranchAssembly :=
+  fun F S p h => branch_of_inputs a x y l1 hRelation3 al fa F S p ⟨pd F p.inducedMap.toMonotoneWithAckermannLowerBound, h⟩
 end ShimuraComponentBounds.BoundedDatumAssembly

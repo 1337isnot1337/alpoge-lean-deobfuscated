@@ -28,7 +28,7 @@ theorem finite_bounded_admissible_lie (N : ℕ) : {𝔨 | SizeAtMost2 𝔨 N ∧
   refine k.induction_on (p := fun K => {𝔨 | SizeAtMost2 𝔨 N ∧ ∃ T ∈ K, IsAdmissibleExtension 𝔨 T}.Finite) (by simp)
     (fun _ _ u v => v.subset fun _ ⟨i, T, m, j⟩ => ⟨i, T, u m, j⟩)
     (fun _ _ u v => (u.union v).subset fun _ ⟨i, T, m, j⟩ => m.imp (fun m => ⟨i, T, m, j⟩) fun m => ⟨i, T, m, j⟩) fun T₀ m => ?_
-  choose δ hδ hEventually35 using fun γ => hCoordBounds.controlled_approx_of_same_point a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput γ (s m)
+  choose δ hδ hEventually35 using fun γ => hCoordBounds.exists_subfamily_eventually_isReducedMixedPoint a.G.f.hLTwo a.l.hML2 a.l.hOptimalInput a.l.hSymmetricInput γ (s m)
   refine ⟨_, (((G.eventually_all.2 fun γ _ => hEventually35 γ).filter_mono (nhdsWithin_mono _ s)).and self_mem_nhdsWithin),
     (G.finite_toSet.biUnion fun γ _ => f.biUnion (t := fun 𝔫 => {𝔨 | HasBoundedDuplicationModel (intToRat (δ γ).1) 𝔨 𝔫}) fun 𝔫 _ => Set.Subsingleton.finite
       fun 𝔨 h hSub h' => LieSubalgebra.ext _ _ fun A => (h A).trans (h' A).symm).subset fun 𝔨 ⟨i, T, ⟨u, v⟩, j⟩ => ?_⟩

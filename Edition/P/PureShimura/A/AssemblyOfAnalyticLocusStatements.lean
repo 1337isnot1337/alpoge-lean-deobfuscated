@@ -48,9 +48,9 @@ theorem constancy_of_critical_function : ConstancyFromCoverInputs := by
 theorem exists_root_of_pow_eq : TranscendenceStatement := by
   intro G m d e _ _ _ U Q S β hS hβ
   obtain ⟨C, hC⟩ := hβ.pairModel_property
-  have g1 : GroundRelation fun u => ‖(β u).1‖ := ground_of_bound fun u hu => (hC u hu).1
-  have g2 : GroundRelation fun u => ‖MvPolynomial.eval (β u).1 Q.h‖⁻¹ := ground_of_bound fun u hu => (hC u hu).2
-  have hCoordNormCondition : ∀ j, GroundRelation fun u => ‖Sum.elim (U.x (β u).2.1) (β u).2.2 j‖ := by
+  have g1 : HasExpGrowthOnUpperHalf fun u => ‖(β u).1‖ := ground_of_bound fun u hu => (hC u hu).1
+  have g2 : HasExpGrowthOnUpperHalf fun u => ‖MvPolynomial.eval (β u).1 Q.h‖⁻¹ := ground_of_bound fun u hu => (hC u hu).2
+  have hCoordNormCondition : ∀ j, HasExpGrowthOnUpperHalf fun u => ‖Sum.elim (U.x (β u).2.1) (β u).2.2 j‖ := by
     intro j
     obtain ⟨q, hq⟩ := Q.lc j
     refine (((ground_sum (Finset.range (Q.P j).natDegree) _ fun i => eval_ground g1 ((Q.P j).coeff i)).mul

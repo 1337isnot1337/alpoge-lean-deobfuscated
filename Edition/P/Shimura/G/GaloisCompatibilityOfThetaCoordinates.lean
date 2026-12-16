@@ -16,7 +16,7 @@ namespace MixedShimura3.ThetaConjugacy
 open PureShimura2 PureShimura2.LinearGroup MixedDatum
 open Siegel2 (Orthogonal2 CoordinateFamily)
 open Siegel2.F (GaloisRelated)
-open PureShimuraBounds2 (flagWeightsSatisfy GroundRelation)
+open PureShimuraBounds2 (flagWeightsSatisfy MonotoneWithAckermannLowerBound)
 variable {F : ℕ → ℕ} {S : Scheme2} {g M R n : ℕ}
 
 theorem exists_conjugate_and_flip_witness (a : OptimalSubvarietyInputs) (y : AuxiliaryConstructionInputs) {c 𝒯 r} {𝔲 : MixedShimura2.Sub r} (hg : MixedShimura2.Good g M c 𝒯) (base_ad_cube_mul_vec : 3 ∣ M) (𝒟 : MixedShimura2.AsympMonotone g r M 𝔲) (B : MixedDatum g)
@@ -64,7 +64,7 @@ theorem level_root_algebraic_bound (h : 0 < M) : flagWeightsSatisfy (2 * M ^ 2) 
     rw [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C, map_one, sub_eq_zero, Siegel2.seq2, Siegel2.ex, ← Complex.exp_nat_mul]
     convert Complex.exp_two_pi_mul_I using 2
     push_cast; field_simp
-variable (inducedMap : GroundRelation F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S)
+variable (inducedMap : MonotoneWithAckermannLowerBound F) (nm : PureShimuraBounds2.ExplicitInequalities2 F S)
 include inducedMap nm
 theorem level_constants_algebraic_bound (lv : ZilberPink3.logT n g M) {i : LayeredIndex g M} (h : ShimuraComponentBounds.layeredSizeAtMost i R) :
     ∀ z ∈ ({Siegel2.seq2 M, (S.C i.B.D).ζ M, (S.C i.B.E).ζ 3} : Set ℂ), flagWeightsSatisfy (F R) z := by

@@ -68,7 +68,7 @@ theorem pow_bound_le_counting_bound {n : ℕ} {M : Matrix μ (Fin n) ℂ} {N : M
   rw [dotProduct_mulVec]
   exact (norm_sum_le_of_le Finset.univ fun a _ => norm_mul_le_of_le (hc a) (b a)).trans_eq (by simp)
 
-theorem controlled_approx_of_same_point {E G : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup G] [NormedSpace ℂ G] {f : E → G} {c v : E}
+theorem norm_div_two_le_of_differentiableOn {E G : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup G] [NormedSpace ℂ G] {f : E → G} {c v : E}
     {p K : ℝ} (p1 : 1 ≤ p) (hPLeK : p ≤ K) (d : DifferentiableOn ℂ f (ball c p⁻¹)) (b : ∀ v ∈ ball c p⁻¹, ‖f v‖ ≤ ‖f c‖ * K)
     (h : ‖v - c‖ ≤ p * (1 / (4 * K ^ 3))) : ‖f c‖ / 2 ≤ ‖f v‖ := by
   have p0 : 0 < p := by linarith

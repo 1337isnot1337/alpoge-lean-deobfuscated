@@ -1,7 +1,7 @@
 /- Reading edition
-Encodes integer matrices with entries in [−X, X] by finite codes and uses this to bound
-the number of saturated subrings and rational Lie subalgebras with bounded structure
-constants.
+Counts pairs of a rational matrix Lie algebra and an integer
+matrix. The bound comes from encoding generators of the integral
+part of the algebra and the extra matrix by entries in [−X, X].
 -/
 
 import P.AdditionalResults.P.PreliminaryMatrixHeightHypotheses

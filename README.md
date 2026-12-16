@@ -8,13 +8,13 @@
 
 ## What has Lean checked?
 
-**Entry checks** · **0 of 41 statements** checked in full · [0 of 56 entries](EntryPoints/README.md#results)
+**Entry checks** · **1 of 41 statements** checked in full · [1 of 56 entries](EntryPoints/README.md#results)
 
 ![Published statements with every part checked](.github/statement-progress.svg)
 
 Some statements have several parts. We count a statement only when **every part** builds, matches the published type and passes the axiom check. [See the results by statement](EntryPoints/README.md#results).
 
-**Lean builds** · [9,950 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (22.55%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [12,202 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (27.65%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
@@ -51,7 +51,7 @@ theorem AbcProof.published_result : AbcInequalityRationals.Statement :=
   ArithmeticCore.rational_abc
 ```
 
-**Rechecking rational abc.** The [last completed check](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/f909950e3421b016e7c865fc8b5573f3397a52a0) covered all 2,511 modules and the published theorem. The revised names need a fresh [entry check](EntryPoints/project-11/AbcInequalityRationals.lean).
+**The renamed proof passed Lean.** All 2,511 modules in its import tree compiled. The [entry check](EntryPoints/project-11/AbcInequalityRationals.lean) matches the published statement and finds only `propext`, `Classical.choice` and `Quot.sound`.
 
 Follow [`rational_abc`](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L56) one step further. The proof takes the first half of [a pair of inequalities](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L30). The first bounds $c$ in terms of the distinct primes dividing $abc$. The second bounds a logarithmic gap. [See why the same cutoff works for both](RATIONAL_ABC.md#1-one-cutoff-two-estimates).
 

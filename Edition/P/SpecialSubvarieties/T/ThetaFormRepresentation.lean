@@ -98,7 +98,7 @@ theorem theta_form_representation (a : OptimalSubvarietyInputs) (x : LieAndAnaly
       (pow_ne_zero _ (norm_ne_zero_iff.1 (ne_zero_pow two_ne_zero (left_ne_zero_of_mul (z₂ _ (point2 e m₁).2.1).2)))))
       (pow_ne_zero _ (hProd5.ne _ Y c))
 
-theorem embed2 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (idealUnit : domainAutomorphismProperties) (hProd5 : GaloisEquivThetaRatios) (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (fst : SiegelTestsExist) (sr : ScaledBoundStatement) (F : ℕ → ℕ) (S : Scheme2) (G : PureShimuraBounds2.GroundRelation F)
+theorem embed2 (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (idealUnit : domainAutomorphismProperties) (hProd5 : GaloisEquivThetaRatios) (intCast_mulVec_eq : EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.FiniteMonomialChartCover) (fst : SiegelTestsExist) (sr : ScaledBoundStatement) (F : ℕ → ℕ) (S : Scheme2) (G : PureShimuraBounds2.MonotoneWithAckermannLowerBound F)
     (nm : PureShimuraBounds2.ExplicitInequalities2 F S) : RationalImageAndCanonicalHeightBound (PureShimuraBounds2.hxPolar F) S := by
   intro n D μ₀ p g r B 𝔲 e R M Γ hFormulaSet lv hLevel gp μ₁ m₁
   have hRLarge : 65536 ≤ R := hFormulaSet.2.2.1.1.1

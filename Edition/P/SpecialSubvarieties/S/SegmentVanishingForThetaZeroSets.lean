@@ -22,7 +22,7 @@ theorem IsTranslationBound.eq (h1 : coefficientNorm2) (hLevelProps : MixedCoordi
   rw [← ((hLevelProps g r).1 T h.1).1, ← ((hLevelProps g r).1 T' h'.1).1, h.2.2.1, h'.2.2.1, h.2.2.2, h'.2.2.2,
     eq_of_real_parts_commute h1 h.2.1.1 h'.2.1.1 (commute_of_commute h1 c h.2.1 h'.2.1.2)]
 
-theorem controlled_approx_of_same_point {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : ∀ᶠ T' in 𝓝 T, T'ᵀ = T' → T' ∈ siegelBlockMatrices g r :=
+theorem eventually_isSymm_imp_mem_siegelBlockMatrices {T : CoordinateFamily (g + r)} (h : T ∈ siegelBlockMatrices g r) : ∀ᶠ T' in 𝓝 T, T'ᵀ = T' → T' ∈ siegelBlockMatrices g r :=
   ((((continuous_id.matrix_submatrix (Fin.castAdd r) (Fin.castAdd r)).matrix_map continuous_im).tendsto T).eventually
     (eventually_pos_def_of_symmetric h.2.2)).mono fun _ k s => ⟨s, IsSymm.submatrix s _, k ((IsSymm.submatrix s _).map _)⟩
 
@@ -91,7 +91,7 @@ theorem segment_in_zero_set_of_local {P : MvPolynomial (PreservesUpper g r M) �
     have m : Φ p ∈ siegelBlockMatrices g r := ⟨hp.2, by convert hp.1.2.1; ext; simp [Φ, point2]⟩
     exact ⟨analytic_at_eval_coordinates b1 P (fun i j => (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : HomogeneousMatrixIndex (g + r) => ℂ)
       (.inr (i, j))).analyticAt _) m,
-      ((cm.tendsto' _ (Φ p) rfl).eventually (controlled_approx_of_same_point m)).mono fun y hy z => hy z.2.1⟩
+      ((cm.tendsto' _ (Φ p) rfl).eventually (eventually_isSymm_imp_mem_siegelBlockMatrices m)).mono fun y hy z => hy z.2.1⟩
   · rintro s' ⟨⟨T, h1, h2⟩, h3⟩
     have h4 := Set.Ioo_subset_Icc_self h3
     have e : Φ (s', tau2 T) = T := by

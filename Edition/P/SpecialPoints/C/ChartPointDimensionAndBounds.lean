@@ -90,7 +90,7 @@ theorem cusp_bound_of_bounded_coords (cn : EntrywiseAnalyticAt.ProjectiveThetaIm
   · have : K.smallCols ℚ (hcLe3 B) ν 0 := ⟨fun y => s y.1⟩
     exact ⟨_, ⟨(shift2 a ν rfl).1, sq (degreeBlock _ 20)⟩, (shift2 a ν rfl).2⟩
 
-theorem dist_sq_le_of_segment (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywise : EntrywiseAnalyticAt.SideFactorFamily) {F : ℕ → ℕ} (g : GroundRelation F) : scaleFactor5 (hxPolar F) :=
+theorem dist_sq_le_of_segment (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hEntrywise : EntrywiseAnalyticAt.SideFactorFamily) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) : scaleFactor5 (hxPolar F) :=
   fun _ R _ h l _ c => cusp_bound_of_bounded_coords cn hEntrywise h ((aLeM g (by decide) R).trans l) c
 
 end PureShimuraBounds2.ValuationMatrixBounds.CuspNeighborhoods

@@ -76,13 +76,13 @@ def ProductLowerBound : Prop := ∀ (r : ℕ) (G : Type) [Fintype G] (A : G → 
   ∀ x : Vec2 r ℂ, ‖x‖ ^ Fintype.card G ≤ C * ∑ b ∈ s, ‖∏ g, b ⬝ᵥ A g *ᵥ x‖
 def dominatingFormsFromPeaks : Prop := NumericalBounds → cellCoverExists → AlgebraicSeriesCoeffHeightBound → BoundTransferStatement → ProductLowerBound → finiteCover
 
-def GroundRelation {e : ℕ} (Ω : Set (Fin e → ℂ)) (a : ℕ) (f : (Fin e → ℂ) → ℂ) : Prop :=
+def HasHolomorphicBoundaryBound {e : ℕ} (Ω : Set (Fin e → ℂ)) (a : ℕ) (f : (Fin e → ℂ) → ℂ) : Prop :=
   DifferentiableOn ℂ f Ω ∧ ∃ C : ℝ, ∀ z ∈ Ω, ‖f z‖ * infDist z Ωᶜ ^ a ≤ C
-def hadamardDivisionGrowth : Prop := ∀ e (Ω : Set (Fin e → ℂ)) a f, IsOpen Ω → Convex ℝ Ω → Bornology.IsBounded Ω → 0 ∈ Ω → 0 < a → GroundRelation Ω a f →
-  ∃ g : Fin e → _, (∀ j, GroundRelation Ω a (g j)) ∧ ∀ z ∈ Ω, f z = f 0 + ∑ j, z j * g j z
+def hadamardDivisionGrowth : Prop := ∀ e (Ω : Set (Fin e → ℂ)) a f, IsOpen Ω → Convex ℝ Ω → Bornology.IsBounded Ω → 0 ∈ Ω → 0 < a → HasHolomorphicBoundaryBound Ω a f →
+  ∃ g : Fin e → _, (∀ j, HasHolomorphicBoundaryBound Ω a (g j)) ∧ ∀ z ∈ Ω, f z = f 0 + ∑ j, z j * g j z
 def growthFunctionVanishingOnZeros : Prop := ∀ e (Ω : Set (Fin e → ℂ)) a m μ (l : Fin m → (Fin e → ℂ) → ℂ), IsOpen Ω → Convex ℝ Ω → Bornology.IsBounded Ω →
-  0 ∈ Ω → 0 < a → (∀ i, GroundRelation Ω a (l i)) → (∀ j, ∃ b : Fin m → (Fin e → ℂ) → ℂ, (∀ i, AnalyticAt ℂ (b i) 0) ∧
-    ∀ᶠ z in 𝓝 0, z j ^ μ = ∑ i, b i z * l i z) → ∃ G, GroundRelation Ω (m * a) G ∧ G 0 ≠ 0 ∧ ∀ z ∈ Ω, z ≠ 0 → (∀ i, l i z = 0) → G z = 0
+  0 ∈ Ω → 0 < a → (∀ i, HasHolomorphicBoundaryBound Ω a (l i)) → (∀ j, ∃ b : Fin m → (Fin e → ℂ) → ℂ, (∀ i, AnalyticAt ℂ (b i) 0) ∧
+    ∀ᶠ z in 𝓝 0, z j ^ μ = ∑ i, b i z * l i z) → ∃ G, HasHolomorphicBoundaryBound Ω (m * a) G ∧ G 0 ≠ 0 ∧ ∀ z ∈ Ω, z ≠ 0 → (∀ i, l i z = 0) → G z = 0
 def vanishingFunctionFromDivision : Prop := hadamardDivisionGrowth → growthFunctionVanishingOnZeros
 def growthEstimate2 : Prop := forAllBoundedDimensions fun c D => (∀ M k f, 0 < M → D.hFLe3 M k f → ∃ C : ℝ, ∀ y ∈ D.X, ‖f y‖ ≤ C * (1 + ‖y‖) ^ (c * k)) ∧
   ∀ β, ExpansionTermIndex D β → ∃ C : ℝ, ∀ y ∈ D.X, ∀ z : Fin (expTwoPiIDeriv D) → ℂ, D.co D.y₀ y = ∑ i, z i • β i → 0 < expTwoPiIDeriv D →

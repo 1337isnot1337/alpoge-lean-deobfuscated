@@ -192,7 +192,7 @@ theorem split_and_map_iSup_mapVector {κ : Type} [Fintype κ] (v : κ → ι →
 
 end Sum
 
-section GroundRelation
+section OppositeFiltrations
 
 variable {d : DimensionPreservingMap M N} {a' : N.F} (inducedMap : AsymptoticCompatibility d a a') (h : Filtration2.IsOpposite a b)
 
@@ -207,7 +207,7 @@ theorem toFiltration_box_opposite {y : M.F} (hy : Filtration2.CancelsOnSteps a b
   rw [d.transfer_add_of_inner_eq (by rw [toFiltration_opposite_eq inducedMap h, inducedMap.of_equiv2.inner_opposite_eq_neg (inducedMap.eval_pairing_cancels y), inducedMap.inner_eq_integral_mul, h.inner_opposite_eq_neg hy]),
     toFiltration_opposite_eq inducedMap h]
 
-end GroundRelation
+end OppositeFiltrations
 
 theorem dim_matrix_steps_of_common_opposites {a b b' : M.F} (h : Filtration2.IsOpposite a b) (h' : Filtration2.IsOpposite a b')
     {ρ κ κ' : Type} [Fintype ρ] [Fintype κ]

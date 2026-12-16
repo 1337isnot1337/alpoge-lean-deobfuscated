@@ -52,7 +52,7 @@ theorem fiber_centralizer_quantitative {ℱ : ℕ → ℕ} (hIdempotentExists : 
   · have := neg_mem (mulVec_mem_ideal_of_matrix_mem (a N U c) hMem i)
     rwa [sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, z, mulVec_zero, zero_sub, Pi.neg_apply, neg_neg, ← sub_sub_cancel (paired_bounds_of_height_and_growth (intCastRatMatrix U) *ᵥ x)
       (_ *ᵥ _)] at this
-theorem galois_level_congruence_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hGround3 : PureShimuraBounds2.GroundRelation ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (hRelation3 : GoodReductionBound2) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) : PureShimuraBounds2.M.GaloisActionLevelCongruence (PureShimuraBounds2.hxPolar ℱ) S := fun D C M T o m R z₀ => by
+theorem galois_level_congruence_quantitative {ℱ : ℕ → ℕ} {S : Scheme2} (hGround3 : PureShimuraBounds2.MonotoneWithAckermannLowerBound ℱ) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (hRelation3 : GoodReductionBound2) (en : PureShimuraBounds2.M.AlgebraicIdempotentExists ℱ) (size2 : PureShimuraBounds2.M.CongruenceSubgroupLevelData ℱ S) : PureShimuraBounds2.M.GaloisActionLevelCongruence (PureShimuraBounds2.hxPolar ℱ) S := fun D C M T o m R z₀ => by
   obtain ⟨M0, hM0Pos, is, _, _⟩ := z₀.to_combined_input
   have := hGround3.selectCoordinateBlock z₀.sd.1
   refine PureShimuraBounds2.M.large_primes_mono_imp (PureShimuraBounds2.M.large_primes_and_max (fiber_centralizer_quantitative hIdempotentExists en z₀.sd) (size2 D C M T o m R z₀).2.1) fun p V hp _ ⟨cm, size2⟩ lt σ y y' u Ψ N j A k _ a cN l => ?_

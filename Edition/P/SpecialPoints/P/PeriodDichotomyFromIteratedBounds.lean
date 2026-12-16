@@ -33,7 +33,7 @@ theorem coefficient_descent_at_iterated_scale (h : hPowDiv2.InvariantFormDimensi
   ((h D a D.n).outputMatrix ⟨datum_bound_iff.2 s, s.2.1.1⟩).imp fun _ u => ⟨le_trans u.1 (K 48 (by omega) R s.1), u.2⟩
 theorem vertexSetoid (h : hPowDiv2.SmallPointVanishingCriterion) : Ackermann2.uniformDimensionParameterBound F := fun n R b l =>
   ((h n).outputMatrix ⟨l, trivial⟩).imp fun _ u => ⟨le_trans u.1 (K 56 (by omega) R b), u.2⟩
-variable (g : GroundRelation F) (emb : hPowDiv2.BoundedCoordinateEmbedding) (growthBound_scale : hPowDiv2.GaloisPointVanishingCriterion) (liftWittFamily : FurtherProperties.boundedHeightBasisExplicit)
+variable (g : MonotoneWithAckermannLowerBound F) (emb : hPowDiv2.BoundedCoordinateEmbedding) (growthBound_scale : hPowDiv2.GaloisPointVanishingCriterion) (liftWittFamily : FurtherProperties.boundedHeightBasisExplicit)
 include g emb growthBound_scale liftWittFamily
 theorem queryKey (c : LatticeExpressionJoinBound.hasBoundedRepresentationData R D) (k : |(killingMatrix2 D.L ℤ).det| ≤ R) : hBetaLe5.FixedPointSamplingData (hxPolar F) D R := by
   obtain ⟨y, t, c⟩ := c
@@ -94,15 +94,15 @@ theorem dichotomy_of_period_bounds {E : ℕ → ℕ} (e : ∀ R, E R ≤ F R) (m
     t, fun B u => z B (le_trans l u)⟩
 
 omit K g emb growthBound_scale liftWittFamily [Sc]
-theorem ground_relation_iterate_and_le (g : GroundRelation F) (i : ℕ) : GroundRelation (hxPolar^[i] F) ∧ ∀ R, F R ≤ hxPolar^[i] F R := by
+theorem ground_relation_iterate_and_le (g : MonotoneWithAckermannLowerBound F) (i : ℕ) : MonotoneWithAckermannLowerBound (hxPolar^[i] F) ∧ ∀ R, F R ≤ hxPolar^[i] F R := by
   have l : ∀ R, F R ≤ F^[99 ^ i] R :=
     Function.monotone_iterate_of_id_le (fun x => (PureShimuraBounds2.K.P.le_ack_iterate2 9 x).trans (g.le x)) (Nat.one_le_pow i 99 (by decide))
   rw [iterate_ninety_nine_eq_pow_iterate]
   exact ⟨⟨g.mono.iterate _, fun R => (g.le R).trans (l R)⟩, l⟩
-theorem top_of_iterate_ge (g : GroundRelation F) {i : ℕ} (l : 728 ≤ i) : @Top (degree_scaleCols_le g) (hxPolar^[i] F) := fun _ _ R _ => iterate_le_ninety_nine_iter g (by omega) R
-theorem simple_datum_bound_of_invariant (g : GroundRelation F) (h : @hPowDiv2.InvariantFormDimensionBound (degree_scaleCols_le g)) : Ackermann2.uniformSimpleDatumBound (hxPolar^[784] F) := @coefficient_descent_at_iterated_scale (degree_scaleCols_le g) _ (top_of_iterate_ge g (by omega)) h
-theorem dimension_bound_of_small_point (g : GroundRelation F) (h : @hPowDiv2.SmallPointVanishingCriterion (degree_scaleCols_le g)) : Ackermann2.uniformDimensionParameterBound (hxPolar^[784] F) := @vertexSetoid (degree_scaleCols_le g) _ (top_of_iterate_ge g (by omega)) h
-theorem period_dichotomy_of_inputs (g : GroundRelation F) (emb : @hPowDiv2.BoundedCoordinateEmbedding (degree_scaleCols_le g)) (growthBound_scale : @hPowDiv2.GaloisPointVanishingCriterion (degree_scaleCols_le g)) (liftWittFamily : @FurtherProperties.boundedHeightBasisExplicit (degree_scaleCols_le g)) (main_reduction_of_inputs : LatticeExpressionJoinBound.PeriodRepresentationBounds F) :
+theorem top_of_iterate_ge (g : MonotoneWithAckermannLowerBound F) {i : ℕ} (l : 728 ≤ i) : @Top (degree_scaleCols_le g) (hxPolar^[i] F) := fun _ _ R _ => iterate_le_ninety_nine_iter g (by omega) R
+theorem simple_datum_bound_of_invariant (g : MonotoneWithAckermannLowerBound F) (h : @hPowDiv2.InvariantFormDimensionBound (degree_scaleCols_le g)) : Ackermann2.uniformSimpleDatumBound (hxPolar^[784] F) := @coefficient_descent_at_iterated_scale (degree_scaleCols_le g) _ (top_of_iterate_ge g (by omega)) h
+theorem dimension_bound_of_small_point (g : MonotoneWithAckermannLowerBound F) (h : @hPowDiv2.SmallPointVanishingCriterion (degree_scaleCols_le g)) : Ackermann2.uniformDimensionParameterBound (hxPolar^[784] F) := @vertexSetoid (degree_scaleCols_le g) _ (top_of_iterate_ge g (by omega)) h
+theorem period_dichotomy_of_inputs (g : MonotoneWithAckermannLowerBound F) (emb : @hPowDiv2.BoundedCoordinateEmbedding (degree_scaleCols_le g)) (growthBound_scale : @hPowDiv2.GaloisPointVanishingCriterion (degree_scaleCols_le g)) (liftWittFamily : @FurtherProperties.boundedHeightBasisExplicit (degree_scaleCols_le g)) (main_reduction_of_inputs : LatticeExpressionJoinBound.PeriodRepresentationBounds F) :
     hBetaLe5.BoundedPeriodDichotomy (hxPolar^[784] F) := (congrArg hBetaLe5.BoundedPeriodDichotomy (Function.iterate_succ_apply' hxPolar 783 F)).mpr
   (@dichotomy_of_period_bounds (degree_scaleCols_le g) _ (top_of_iterate_ge g (by omega)) (ground_relation_iterate_and_le g 783).1 emb growthBound_scale liftWittFamily _ (ground_relation_iterate_and_le g 783).2 main_reduction_of_inputs)
 

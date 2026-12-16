@@ -96,7 +96,7 @@ theorem val_mem_tight (x : StageDatum (CoordinateFamily IntegerSequence) R.n) (h
 
 theorem tight_zero (y : CoordinateFamily ℤ) : d.IsFlatAt (fun l => (y l : IntegerSequence)) = d.IsFlatAt 0 := by
   have e : d.T.heightModel.ν (P₀ R) (d.filtration fun l => (y l : IntegerSequence)) = d.T.heightModel.ν (P₀ R) (d.filtration 0) :=
-    inf_valuation_int_family_eq_zero (W := unitHeightEstimateModel d.T d.hn) d.hn d.hτ d.hCoordFamily d.T.scale_transfer_props inf_u0_withinBounds_and_depth.1 inf_u0_withinBounds_and_depth.2 y
+    inf_valuation_int_family_eq_zero (W := unitHeightEstimateModel d.T d.hn) d.hn d.hτ d.hCoordFamily d.T.infinite_depth_scaling inf_u0_withinBounds_and_depth.1 inf_u0_withinBounds_and_depth.2 y
   simp only [IsFlatAt, is_flat_at_iff_of_nu_eq e]
 
 theorem gridCorner (t : SevenSlotIndex R.n → ℝ≥0) (U : d.T.LimitLattice) (h : ∀ β, U ≤ d.val ⟨0, 0, Pi.single β 1, 0⟩) :

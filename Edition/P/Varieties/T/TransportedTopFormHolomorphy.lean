@@ -58,7 +58,7 @@ theorem differentiableAt_section [FiniteDimensional ℂ V] [FiniteDimensional �
     rw [← fderiv_partial_eq (cd x _ h) (hVolumeBound x _ h), h2.fderiv]
     rfl
   choose L hL using fun v => (K.range fun z => fderiv ℂ (fun t => K.ι (σ t) z) s v).2 ((d2 n V G Z).2.1 _ fun x =>
-    ⟨c x, hChart16 x, xs x, ((shiftDerivation (cd x _ (hMemDomain2 x))).clm_apply contDiffAt_const).congr_of_eventuallyEq ((hNear x).mono (hFderiv x v))⟩)
+    ⟨c x, hChart16 x, xs x, ((contDiffAt_fderiv_prodMk_left (cd x _ (hMemDomain2 x))).clm_apply contDiffAt_const).congr_of_eventuallyEq ((hNear x).mono (hFderiv x v))⟩)
   let L' : B →ₗ[ℂ] K.S :=
     { toFun := L
       map_add' := fun a b => K.inj (by

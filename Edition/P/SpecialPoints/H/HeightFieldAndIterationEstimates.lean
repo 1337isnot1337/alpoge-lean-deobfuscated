@@ -26,12 +26,12 @@ theorem bounded_special_point_mono {D : Datum2} {R R' : ℕ} {y : Vec2 D.n ℝ} 
 theorem bounded_generated_field_mono {R R' : ℕ} (e : R ≤ R') : ValuedField R ≤ ValuedField R' := IntermediateField.adjoin.mono _ _ _ fun _ h => coefficient_bound_mono2 h e
 theorem extended_degree_mono {n : ℕ} {K K' : ComplexSubfield} {q : ℕ} {α g : SquareMatrix n ℚ} (h : extendedDegree K q α g) (e : K ≤ K') : extendedDegree K' q α g := fun v μ u =>
   (h v μ u).imp fun _ h => ⟨⟨e h.1.1, h.1.2⟩, h.2⟩
-theorem ack_le_ground_iterate {F : ℕ → ℕ} (g : GroundRelation F) (i : ℕ) : ∀ x, PureShimuraBounds2.A (9 * i) x ≤ F^[i] x := by
+theorem ack_le_ground_iterate {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (i : ℕ) : ∀ x, PureShimuraBounds2.A (9 * i) x ≤ F^[i] x := by
   induction i with
   | zero => exact fun _ => le_rfl
   | succ i h => exact fun x => by rw [Function.iterate_succ_apply', mul_add, add_comm, ← A_comp_eq_add]; exact (g.le _).trans (g.mono (h x))
 theorem ack_iterate_monotone (j : ℕ) : Monotone (PureShimuraBounds2.A j) := (ack_mono_right 6).iterate j
-theorem nested_ack_le_ninety_nine_iterate {F : ℕ → ℕ} (g : GroundRelation F) (R a : ℕ) (h : a ≤ PureShimuraBounds2.A 325 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R)))) : a ≤ hxPolar F R := by
+theorem nested_ack_le_ninety_nine_iterate {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (R a : ℕ) (h : a ≤ PureShimuraBounds2.A 325 (F (PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R)))) : a ≤ hxPolar F R := by
   have hIdLeF : id ≤ F := fun x => (standardProductBasis le_rfl).trans (g.le x)
   have h1 : PureShimuraBounds2.A 80 (PureShimuraBounds2.A 60 R) ≤ F^[16] R :=
     (A_comp_eq_add (j := 80) (k := 60) (R := R)).trans_le ((ack_iterate_mono_index (by decide : 80 + 60 ≤ 9 * 16)).trans (ack_le_ground_iterate g 16 R))

@@ -91,7 +91,7 @@ variable (W : AutomorphyHypothesis p H μ Λ) (o : a.withinBounds p H μ Λ)
 include W
 theorem fourPermutations (P : TorsionApproximation p A) : TaggedIndex H μ A := W.hRelation3 A _ P.2 (Ideal.mem_span_singleton_self _)
 include o
-theorem controlled_approx_of_same_point {I : Ideal A} {π : A} (d : isChartPlace p I π) (x : R →+* A) {k : SquareMatrix n A} (k1_2 : isLatticeAutomorphism H Λ k)
+theorem exists_unique_weight_triangular_pair {I : Ideal A} {π : A} (d : isChartPlace p I π) (x : R →+* A) {k : SquareMatrix n A} (k1_2 : isLatticeAutomorphism H Λ k)
     (h : ∀ i j, H.wt i ⬝ᵥ μ < H.wt j ⬝ᵥ μ → π ∣ k i j) : ∃! s : (R →+* A) × SquareMatrix n A, AsympMonotone (Ideal.span {π}) x s.1 ∧
       IsPrimrecBoundedIndex H a I x s.1 s.2 ∧ isWeightTriangular H μ (k * s.2⁻¹) := by
   obtain ⟨ty, -, hgZero2⟩ := W.ch _ _ a o
@@ -113,7 +113,7 @@ theorem move {φ : A →+* A} (P : TorsionApproximation p A) (L' : Lift p φ) (r
       ∃ Y, IsPrimrecBoundedIndex H a (Ideal.span {(p : A)}) x s.1 Y ∧ s.2 * Y = k := by
   obtain ⟨ty, fb, -⟩ := W.ch _ _ a o
   have d := posDef_succ_smul_sub_of_form_le W.hp.1 W.hp.2 P
-  obtain ⟨⟨x', Y⟩, ⟨m1, t, y⟩, u⟩ := W.controlled_approx_of_same_point o d x k1_2 fun i j h => reduce2 L' r (by
+  obtain ⟨⟨x', Y⟩, ⟨m1, t, y⟩, u⟩ := W.exists_unique_weight_triangular_pair o d x k1_2 fun i j h => reduce2 L' r (by
     obtain ⟨g, -, rfl⟩ := w
     obtain ⟨g₀, g1, rfl⟩ := ((fb A φ x P L').2 _ b).1
     have e : hCofWeight p H μ A * (g * k * g₀⁻¹) = k.map φ * hCofWeight p H μ A := by

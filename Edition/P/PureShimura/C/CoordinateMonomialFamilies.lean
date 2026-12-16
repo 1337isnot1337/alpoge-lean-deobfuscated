@@ -55,7 +55,7 @@ theorem IsBoundedMonomial3.sf (h : IsBoundedMonomial3 m j f) {R : ℕ} (l : j �
   · exact h.toFamily2 l b 0 (by simp) (by simp [Polynomial.coeff_X])
 end
 
-theorem similitude_squaring_of_inputs (inducedMap : PureShimuraBounds2.GroundRelation Fs) (pow_bound_le_counting_bound : BoundedPolynomialForIntegrality) (monoElt : ModelProjectionProperties) (hDim10 : PureShimuraBounds2.M.ExistsThetaCoordModel Fs depth4) (dep : PureShimuraBounds2.ValuationMatrixBounds.PowerGrowthBound Fs depth4) (fin : PureShimuraBounds2.Z.ThetaTorsionAndClosedSubgroupBounds Fs)
+theorem similitude_squaring_of_inputs (inducedMap : PureShimuraBounds2.MonotoneWithAckermannLowerBound Fs) (pow_bound_le_counting_bound : BoundedPolynomialForIntegrality) (monoElt : ModelProjectionProperties) (hDim10 : PureShimuraBounds2.M.ExistsThetaCoordModel Fs depth4) (dep : PureShimuraBounds2.ValuationMatrixBounds.PowerGrowthBound Fs depth4) (fin : PureShimuraBounds2.Z.ThetaTorsionAndClosedSubgroupBounds Fs)
     (hEqOn : PureShimuraBounds2.M.DomainModelTransitionAndLift Fs depth4) (exists_bounded_algebraic_lift : PureShimuraBounds2.M.ModelTransitionBounds Fs) (hTransport12 : PureShimuraBounds2.M.BoundedPolynomialForIntegrality Fs) : PureShimuraBounds2.M.SimilitudeValuationSquaring (PureShimuraBounds2.hxPolar Fs) depth4 := by
   intro D C weightedSections hSections s0
   have ch := inducedMap.selectCoordinateBlock s0.1

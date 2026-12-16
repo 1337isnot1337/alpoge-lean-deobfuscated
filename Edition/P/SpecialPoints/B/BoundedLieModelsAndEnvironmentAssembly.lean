@@ -48,16 +48,16 @@ theorem height_bound_of_growth_and_placement (algebraic_height_properties : K.al
     · rw [abs_mul, Nat.abs_cast]
       exact (mul_le_mul (Int.ofNat_le.2 (Nat.le_of_dvd R.factorial_pos (Dvd.intro_left _ (hc i).symm))) (q i).2 (abs_nonneg _)
         (Int.natCast_nonneg _)).trans (by exact_mod_cast l))
-theorem le_apply_of_ground_relation2 (g : GroundRelation F) (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
-theorem iterate_le_iter_ninety_nine (g : GroundRelation F) {k : ℕ} (h : k ≤ 99) : F^[k] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le (le_apply_of_ground_relation2 g) h R
-theorem matrix_model_bound_of_integrality (g : GroundRelation F) (algebraic_height_properties : K.algebraicHeightProperties) {c 𝔱} (h : LatticeExpressionJoinBound.boundedPointAndTorus R D c 𝔱) : M.AdmissibleData3 D c 𝔱 (F R) :=
+theorem le_apply_of_ground_relation2 (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : R ≤ F R := (Setup6.standardProductBasis le_rfl).trans (g.le R)
+theorem iterate_le_iter_ninety_nine (g : MonotoneWithAckermannLowerBound F) {k : ℕ} (h : k ≤ 99) : F^[k] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le (le_apply_of_ground_relation2 g) h R
+theorem matrix_model_bound_of_integrality (g : MonotoneWithAckermannLowerBound F) (algebraic_height_properties : K.algebraicHeightProperties) {c 𝔱} (h : LatticeExpressionJoinBound.boundedPointAndTorus R D c 𝔱) : M.AdmissibleData3 D c 𝔱 (F R) :=
   ⟨bounded_datum_mono h.1 (le_apply_of_ground_relation2 g R), h.2.1, fun j => alg_bound_mono (h.2.2.2 j.1) (le_apply_of_ground_relation2 g R), height_bound_of_growth_and_placement algebraic_height_properties h.2.2.1
     ((Setup6.up (Setup6.segmentProfile h.1.1 (Setup6.toPoint2 (j := 0) h.1.1 le_rfl) (Setup6.standardProductBasis le_rfl))).trans (g.le R))⟩
 theorem perm_apply_eq_of_fixes_torsion {ζ : ℂ} {σ : ℂ ≃+* ℂ} (h : σ ζ = ζ) : ∀ a ∈ adjoin ℚ {ζ}, σ a = a := fun _ ha =>
   (adjoin_le_iff (T := (σ.toRingHom.eqLocusField (.id ℂ)).toIntermediateField σ.toRingHom.toRatAlgHom.commutes)).2
     (Set.singleton_subset_iff.2 h) ha
 
-theorem environment_bound_of_lie_models {S : Scheme2} (g : GroundRelation F) (algebraic_height_properties : K.algebraicHeightProperties) (kerFixedField : K.boundedPrimitiveElementStatement) (output : boundedFiberWitnesses) (nm : ∀ D R, isBoundedDatum D R → (S.C D).r 3 ≤ F R)
+theorem environment_bound_of_lie_models {S : Scheme2} (g : MonotoneWithAckermannLowerBound F) (algebraic_height_properties : K.algebraicHeightProperties) (kerFixedField : K.boundedPrimitiveElementStatement) (output : boundedFiberWitnesses) (nm : ∀ D R, isBoundedDatum D R → (S.C D).r 3 ≤ F R)
     (sl : LatticeExpressionJoinBound.ChartStatements F) {G : ℕ → ℕ} (model_bound_of_growth_and_coordinates : BoundedLieModelExists G) (shiftedCoordEval : ∀ R, G R ≤ F^[4] R)
     (mod : M.DefiningMatrixHeightBound F S fun R 𝒢 => ∀ a ∈ 𝒢, PureShimuraBounds2.C.RankPresentation R a) (all : M.GoodReductionAndHeckeBounds F S) :
     hasUniformReductionData (hxPolar F) S := fun D R sd hDR => by

@@ -26,7 +26,7 @@ theorem val_of_cleared_denominator {f c c'} (v : Val ⊥ ξ f c') {g h : T.R} (e
   refine ⟨d, _, fx _, _, fx _, AuxiliaryBounds.coeff_torusCoaction_homogeneous h d, AuxiliaryBounds.coeff_torusCoaction_homogeneous g d, left_ne_zero_of_mul q, e2 d, mul_right_cancel₀ n ?_⟩
   rw [mul_right_comm, k, ← map_mul, ← map_mul]
   exact congrArg _ (iota_injective (by rw [map_mul, map_mul, ← e, ← e2]; ring))
-variable (g : GroundRelation F) (r1 : AlgRelTransitivity F)
+variable (g : MonotoneWithAckermannLowerBound F) (r1 : AlgRelTransitivity F)
 include g r1
 
 theorem generic_derivative_bound_of_inputs (va : DiscreteValueAndLogHeightBounds) (hModel19 : M.existsWeightZeroQuotient F) : genericDerivativeBound (hxPolar F) := by

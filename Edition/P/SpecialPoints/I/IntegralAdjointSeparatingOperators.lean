@@ -23,7 +23,7 @@ theorem row_dotProduct_eq_mulVec {n : ℕ} (p : Fin n) (y : Vec2 n ℂ) (x : Fin
   rw [dotProduct, Fintype.sum_prod_type, Finset.sum_eq_single p (fun u _ d => by simp [row, d]) (by simp)]
   simp [row, ofEntries, mulVec, dotProduct, mul_comm]
 
-theorem logDeriv2 (g : GroundRelation F) (b : ContainsSpecialLinear2 R) (n : D.n ≤ R) (ρ : ModPFrobenius.firstRadius D 𝔱) (s : ∀ i, IsIrreducibleClosed R (ρ.e i)) : ∃ (ω : SquareMatrix D.n ℤ) (a : Fin ρ.r → ℂ),
+theorem logDeriv2 (g : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (n : D.n ≤ R) (ρ : ModPFrobenius.firstRadius D 𝔱) (s : ∀ i, IsIrreducibleClosed R (ρ.e i)) : ∃ (ω : SquareMatrix D.n ℤ) (a : Fin ρ.r → ℂ),
     Condition (F^[3] R) ω ∧ Function.Injective a ∧ (∀ x, ω * ad D.L ℤ x = ad D.L ℤ x * ω) ∧ ∀ i, ω.map Int.cast *ᵥ ρ.e i = a i.1 • ρ.e i := by
   classical
   choose q hq using fun σ => Function.ne_iff.1 (ρ.e.ne_zero (σ, 1))

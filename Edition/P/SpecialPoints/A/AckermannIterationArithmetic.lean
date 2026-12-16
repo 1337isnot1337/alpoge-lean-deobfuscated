@@ -35,7 +35,7 @@ theorem ad (p : a ≤ A j R) (q : b ≤ A j R) : a + b ≤ A (j + 1) R :=
   ((Nat.add_le_add p q).trans_eq (two_mul _).symm).trans (segmentProfile B (constantLift B (by decide)) le_rfl)
 theorem toPoint2 (p : a ≤ A j R) : a.factorial ≤ A (j + 1) R := (Nat.factorial_le_pow a).trans (scale2 B p p)
 omit B in
-theorem nat_le_iterate_of_bound {F : ℕ → ℕ} (g : GroundRelation F) (h : j ≤ 882) : A j (F R) ≤ hxPolar F R := by
+theorem nat_le_iterate_of_bound {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : j ≤ 882) : A j (F R) ≤ hxPolar F R := by
   have : ∀ i x, A (9 * i) x ≤ F^[i] x := fun i => by
     induction i with
     | zero => exact fun _ => le_rfl

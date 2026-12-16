@@ -59,7 +59,7 @@ theorem ratio_scalar_descends [CharZero Ω] (w : κ → Ω) (lam : Λ → ℚ) {
       hEmbedM, Polynomial.coeff_zero] at this
   rw [Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_C, Polynomial.eval₂_X, map_neg, hEmbedM, hEmbedN,
     mul_div_cancel₀ _ z, add_neg_cancel]
-theorem shiftDerivation [CharZero Ω] [DecidableEq κ] (D : Derivation ℚ Ω Ω) {y : κ → Ω} {a : κ} (h : ∀ b, D (y b) = if a = b then 1 else 0)
+theorem derivation_aeval_sum_elim_eq_pderiv [CharZero Ω] [DecidableEq κ] (D : Derivation ℚ Ω Ω) {y : κ → Ω} {a : κ} (h : ∀ b, D (y b) = if a = b then 1 else 0)
     (lam : Λ → ℚ) (P : MvPolynomial (κ ⊕ Λ) ℤ) : D (aeval (Sum.elim y fun l => (lam l : Ω)) P) =
       aeval (Sum.elim y fun l => (lam l : Ω)) (pderiv (.inl a) P) := by
   classical

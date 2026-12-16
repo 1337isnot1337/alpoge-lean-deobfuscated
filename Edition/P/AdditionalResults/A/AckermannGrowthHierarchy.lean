@@ -65,6 +65,6 @@ theorem ack_le_growth (j x : ℕ) : ack (j + 3) x ≤ BoundConditions.A j x := b
       (BoundConditions.iterate_A_le_iterate_A j (a := x + 1 + 1) (by omega) le_rfl))
 theorem coreA_le_U {k c x y : ℕ} (h : y ≤ U c x) : PureShimuraBounds2.A k y ≤ U (k + c) x :=
   ((BoundConditions.monotone_A 3).le_iterate_of_le (ack_le_growth 3) k y).trans (uniform_comp_le h le_rfl)
-theorem growth_function_core (j : ℕ) : PureShimuraBounds2.GroundRelation (A j) := ⟨monotone_A j, fun R => (coreA_le_U (c := 0) le_rfl).trans (U_le_A j)⟩
+theorem growth_function_core (j : ℕ) : PureShimuraBounds2.MonotoneWithAckermannLowerBound (A j) := ⟨monotone_A j, fun R => (coreA_le_U (c := 0) le_rfl).trans (U_le_A j)⟩
 attribute [irreducible] A U
 end ImportedFramework

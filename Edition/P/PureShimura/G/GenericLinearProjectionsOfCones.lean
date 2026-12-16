@@ -184,7 +184,7 @@ theorem exists_homogeneous_relation_pderiv_ne_zero {e Δ : ℕ} [IsDomain (Coord
   obtain ⟨χ, hχ⟩ := point2 hx
   rw [← hom_aeval_firstCost_eq hχ, hb, map_mul, hχ, eval_aeval_linearForm, ← exists_coordinate_polynomial, toFamily_pderiv_none] at x1
   rw [h0, dist_zero_right, ← exists_coordinate_polynomial, toFamily_pderiv_none] at hDegreeLt
-  refine absurd (shiftDerivation _ (hHProperties.mon.map _) _ ((exists_coordinate_polynomial H _).trans (hHEvalZero x hx)) (left_ne_zero_of_mul x1) (η / 2) (half_pos n0).le
+  refine absurd (pow_le_norm_derivative_eval_of_sep _ (hHProperties.mon.map _) _ ((exists_coordinate_polynomial H _).trans (hHEvalZero x hx)) (left_ne_zero_of_mul x1) (η / 2) (half_pos n0).le
     fun r r1 r2 => not_lt.1 fun hStrictLt => r2 ?_) (by rw [hHProperties.mon.natDegree_map, hHProperties.deg]; exact hDegreeLt.not_ge)
   obtain ⟨v, hVSpec, v1⟩ := up (L a) (fun T hT hs => nn T hT fun j => hs _) (fun o => o.elim r (blockProjectionMatrix a x ∘ some)) fun F hF => by
     obtain ⟨c, rfl⟩ := (hHDivisibility F).1 hF

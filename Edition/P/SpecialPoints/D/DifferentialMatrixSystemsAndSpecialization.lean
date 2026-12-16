@@ -174,7 +174,7 @@ open K (levelPowerOperator smallCols Place2 polyQbar IsBoundedDefinable hasGraph
 open MatrixGroup (AuxiliaryBounds TorsionExponents Is AlgNumbers)
 open M (hCrossIntegral FrobeniusNorm GeneralPosition2 SubFamily IsBoundedIntegral)
 structure PointCountHypotheses (F : ℕ → ℕ) : Prop where
-  g : GroundRelation F
+  g : MonotoneWithAckermannLowerBound F
   adjugateTracePairing : K.complexEquivalenceExtension
   wi : K.complexFiberWitnesses
   hrZeroCond : K.coordinateHeightTransfer

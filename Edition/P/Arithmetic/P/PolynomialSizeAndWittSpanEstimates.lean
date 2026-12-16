@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes monotonicity of polynomial size and energy conditions, controls Witt
-polynomial evaluations in filtered spans and derives growth estimates for the height
-iteration.
+Larger size bounds and weaker pointwise conditions preserve the
+polynomial data. The proof estimates Witt polynomial evaluations
+in filtered spans and controls the growth of iterated heights.
 -/
 
 import P.Arithmetic.D.DoubleExponentialCutBounds

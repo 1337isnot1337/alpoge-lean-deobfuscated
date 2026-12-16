@@ -79,7 +79,7 @@ theorem assemble_uniform_coordinate_bounds : nonuniformReduction := fun sp fr hc
   exact ⟨8 * b, r, θ, ζ, imported_model_mono normExponent (by omega), fin sp fr M0 hCubeMul z' normExponent t (d b (by omega)) (c b (by omega)) (by omega) (by omega)
     le_rfl (by omega)⟩
 
-theorem hCeilLe {F : ℕ → ℕ} (g : GroundRelation F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) (s : ℕ) : 8 * F (F (s + 65536)) ≤ ackermannBound2 s := by
+theorem hCeilLe {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) (s : ℕ) : 8 * F (F (s + 65536)) ≤ ackermannBound2 s := by
   have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
   have hContainsSLShift : ContainsSpecialLinear2 (F (s + 65536)) := b.trans (PureShimuraBounds2.J.le_ground_apply g _)
   have u : s + 65536 ≤ ack 20 (s + 5) := by
@@ -98,7 +98,7 @@ theorem adjoin_eq_top_of_tower_generators : AutomorphicZilberPinkReduction := fu
       UniformCoordinateBounds L J θ M ζ (SampleDomain n (ackermannBound2 (ackermannBound2 s))) (ackermannBound2 (ackermannBound2 s)) from
     ⟨h, fun n L J M s a b c d e => let ⟨r, θ, ζ, u, _⟩ := h n L J M s a b c d e; ⟨r, θ, ζ, u⟩⟩
   intro n L J M s m hmProp M0 hCubeMul l
-  have g := ok.inducedMap.1.toGroundRelation
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
   have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
   have r := PureShimuraBounds2.J.le_ground_apply g
   have hBoundMono : ∀ {x}, s ≤ x → Small2 L x := fun o => ⟨hmProp.1.trans o, fun a j k => (hmProp.2 a j k).trans (Int.ofNat_le.2 o)⟩

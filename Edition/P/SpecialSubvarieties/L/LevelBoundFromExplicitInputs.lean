@@ -10,7 +10,7 @@ import P.Shimura.C.CountingPlacesReductions
 set_option autoImplicit false
 namespace ShimuraComponentBounds.R
 open PureShimura2 PureShimuraBounds2 PureShimuraBounds2.Setup6
-theorem level_bound_of_inputs (isActiveSlot : ∀ (S : Scheme2) D, H.PowerValuesCommuteWithCells (S.C D)) (exists_bounded_level_three_parameter : PureShimuraBounds2.H.ExistsAlgebraicThetaGenerator) (radius2 : SpecialRowScheduleBound) {F : ℕ → ℕ} (g : GroundRelation F) {S : Scheme2}
+theorem level_bound_of_inputs (isActiveSlot : ∀ (S : Scheme2) D, H.PowerValuesCommuteWithCells (S.C D)) (exists_bounded_level_three_parameter : PureShimuraBounds2.H.ExistsAlgebraicThetaGenerator) (radius2 : SpecialRowScheduleBound) {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {S : Scheme2}
     (h : ∀ D R, isBoundedDatum D R → PureShimuraBounds2.H.Support2 S D (F R)) : HeightGapAlternative (hxPolar F) S := fun D R s a a2 y y' k _ ξ p q => by
   have i := h D R s
   have hLowerBound := i.hDist7.hundred_le_lam

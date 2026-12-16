@@ -59,7 +59,7 @@ theorem monomial_bound_of_mem_support (h : FrobeniusNorm m b) {c} (k : c ∈ m.�
 theorem jacobian_degree_of_supported (a : complementDigitSum m n) (h : a.Support2 x) : T.extendedDegree (T.k * (T.n + 1) + 1) (m.J a.I) := by
   obtain ⟨I, rfl, t, d, ht⟩ := a
   exact isHomogeneous_jacobian m I t (fun b => (ht b).1) fun z => h (by rw [z, mul_zero, map_zero])
-theorem exists_bounded_derivative_numerator (g : GroundRelation F) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (generic_derivative_bound_of_inputs : genericDerivativeBound F) (partitionEntropy : M.BoundedIntegralProps F) (s : HasBoundedModelData m R) (a : complementDigitSum m n) (h : a.Support2 x) (i l) : ∃ r,
+theorem exists_bounded_derivative_numerator (g : MonotoneWithAckermannLowerBound F) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (generic_derivative_bound_of_inputs : genericDerivativeBound F) (partitionEntropy : M.BoundedIntegralProps F) (s : HasBoundedModelData m R) (a : complementDigitSum m n) (h : a.Support2 x) (i l) : ∃ r,
     T.extendedDegree (T.k * (T.n + 1) + 1) r ∧ SubFamily m (F^[8] R) r ∧ T.φ (a.d i (coordRatio m (a.I 0) l)) * T.ι (m.J a.I) = T.ι r := by
   obtain ⟨r, r1, r2, hPowLe45⟩ : ∃ r ∈ T.perm_apply_eq_of_fixes_torsion m.Γ, T.extendedDegree (T.k * (T.n + 1) + 1) r ∧ T.φ (a.d i (coordRatio m (a.I 0) l)) * T.ι (m.J a.I) = T.ι r := by
     obtain ⟨I, rfl, t, d, ht⟩ := a

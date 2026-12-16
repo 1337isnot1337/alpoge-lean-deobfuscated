@@ -41,7 +41,7 @@ theorem chart_witnesses_of_bounded_matrix (s : isBoundedDatum D R) (c : Function
   exact exists_local_chart_map c R.cast_nonneg (by positivity) (fun i j k => by exact_mod_cast s.2.1.2 i j k) (base_point_norm_le_add_one s) hOneLe11 G2 rfl (by
     exact_mod_cast le_trans (show 200 * (D.n * (D.n * R * (D.n * (R + 1))) + D.n * (A 35 R + 1) + (R + 1)) ^ 4 ≤ A 50 R from by repeat' first | exact standardProductBasis ‹_› | exact up ‹_› | exact constantLift sBase (by decide) | with_reducible first | apply Setup6.ad sBase | apply segmentProfile sBase | apply scale2 sBase | apply toPoint2 sBase) l)
 
-variable {F : ℕ → ℕ} (g : GroundRelation F)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem uniform_matrix_entries_of_valuation (h : ValuationMatrixBounds.valuationBounds3 F) : uniformMatrixEntryBound F := fun D R b s l =>
   have := (J.le_ground_apply g R).trans l

@@ -28,7 +28,7 @@ theorem boundedWeightRepresentation.mono {e : CoordinateRankEmbedding D μ₀ r 
 theorem forms_mono {Γ} : formsLe2 D μ₀ Γ b ⊆ formsLe2 D μ₀ Γ b' := fun _ ⟨k, p, s, f, h, q⟩ =>
   ⟨k, p.trans l, s, f, fun c m => ⟨fun i => PureShimuraBounds2.B.heightAtMost_mono ((h c m).1 i) l, (h c m).2⟩, q⟩
 omit l
-theorem E_le_of_ground_relation {F k R} (g : PureShimuraBounds2.GroundRelation F) (b : ContainsSpecialLinear2 R) (l : k ≤ 999) : E k R ≤ F R := iterate_bound_step (m := 0) g b le_rfl l
+theorem E_le_of_ground_relation {F k R} (g : PureShimuraBounds2.MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (l : k ≤ 999) : E k R ≤ F R := iterate_bound_step (m := 0) g b le_rfl l
 theorem first_branch_reduction_holds (b1 : MixedShimura2.hBOne) (hOptimal8 : MixedShimura2.ProductCompatibilityStatement) : FirstBranchReduction := by
   rintro fs sc sr up F placeLabel n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R hIsFormula cs ignoreExtra q0 ratMatrixToRealHom bal hBounds Γ lb δ _ ⟨𝒢, hG, rfl⟩
   have hBoundSum : ContainsSpecialLinear2 (R + M) := hBounds.large_level.mono le_add_self

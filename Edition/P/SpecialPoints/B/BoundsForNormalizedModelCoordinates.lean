@@ -122,7 +122,7 @@ theorem exists_reindex_translation {θ : T.X → ρ → ℂ} {a : ℕ} (e : m.κ
     field_simp
   exact ⟨.mk0 _ (left_ne_zero_of_mul (q _ ▸ one_le_I_two)), funext fun i => (model_coordinate_smul ..).trans (q i).symm⟩
 
-variable {F : ℕ → ℕ} (g : GroundRelation F)
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem A_le2 (j : ℕ) (x : ℕ) (h : j ≤ 9 := by omega) : A j x ≤ F x := (ack_iterate_mono_count h x).trans (g.le x)
 theorem smul_up_eq_self (j : ℕ) (h : j ≤ 99 := by omega) : F^[j] R ≤ hxPolar F R := Function.monotone_iterate_of_id_le (A_le2 g 0) h R
@@ -198,7 +198,7 @@ theorem point2 (N : ExplicitInequalities2 F S) {D : Datum2} {M : ℕ} {y : Vec2 
   rintro _ ⟨u, -, -, s, -, s0, rfl⟩
   exact ⟨s, s0, by simp only [e]⟩
 
-theorem theta_ratio_bounds (g : GroundRelation F) (N : ExplicitInequalities2 F S) : ThetaRatioBounded (hxPolar F) S := fun D M R y s l c a i j => by
+theorem theta_ratio_bounds (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2 F S) : ThetaRatioBounded (hxPolar F) S := fun D M R y s l c a i j => by
   have b : ContainsSpecialLinear2 (F R) := le_trans s.1 (A_le2 g 0 R)
   obtain z | z := eq_or_ne ((S.C D).θ M y j) 0
   · rw [z, div_zero]; exact bounded_zero3 ((eq_zero_of_zsmul_eq_zero b).trans (smul_up_eq_self g 1))
@@ -211,7 +211,7 @@ theorem theta_ratio_bounds (g : GroundRelation F) (N : ExplicitInequalities2 F S
   simp only [hWidthBound, Pi.smul_apply, smul_eq_mul] at this
   exact eq_div_of_mul_eq z (mul_left_cancel₀ t0 (by linear_combination this))
 
-theorem hEqOn (g : GroundRelation F) (N : ExplicitInequalities2 F S) (r1 : AlgRelTransitivity F) (no : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (de : existsWeightZeroQuotient F) : DomainModelTransitionAndLift (hxPolar F) S := by
+theorem hEqOn (g : MonotoneWithAckermannLowerBound F) (N : ExplicitInequalities2 F S) (r1 : AlgRelTransitivity F) (no : PrimeAvoidanceFiniteness F) (en : BoundedIntegralProps F) (de : existsWeightZeroQuotient F) : DomainModelTransitionAndLift (hxPolar F) S := by
   intro R T D D' o α M m h
   obtain ⟨-, s', lv, ms, d, hk⟩ := h.sz
   obtain ⟨a, e, v, -⟩ := h.is.hVertical

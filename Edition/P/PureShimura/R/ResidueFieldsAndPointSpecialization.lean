@@ -53,7 +53,7 @@ theorem etale_cover (etale_coordinate_ring_properties : EtaleCoordinatePropertie
     (mp : ∀ (R R' : Type) [CommRing R] [CommRing R'] φ (η : R →+* R'), pairConsistencyIndicator R φ → pairConsistencyIndicator R' (η.comp φ))
     (h : ∀ (k : Type) [Field k] [IsAlgClosed k] (x : S₀ →+* k), ∃ (R : Type) (_ : CommRing R) (φ : S₀ →+* R) (y : R →+* k),
       φ.Etale ∧ pairConsistencyIndicator R φ ∧ y.comp φ = x) : ∃ (ι : Type) (_ : Finite ι) (Q : ι → Type) (_ : ∀ a, CommRing (Q a)) (μ : ∀ a, S₁ →+* Q a),
-      (∀ a, GroundRelation p ((μ a).comp ψ ∘ t) ∧ pairConsistencyIndicator _ ((μ a).comp ψ)) ∧ ∀ ε : S₁ →+* v.V, ∃ (a : ι) (x : Q a →+* v.V), x.comp (μ a) = ε := by
+      (∀ a, EtaleCoordsWithDomainQuotient p ((μ a).comp ψ ∘ t) ∧ pairConsistencyIndicator _ ((μ a).comp ψ)) ∧ ∀ ε : S₁ →+* v.V, ∃ (a : ι) (x : Q a →+* v.V), x.comp (μ a) = ε := by
   have : ∀ 𝔪 : MaximalSpectrum S₀, ∃ (R : Type) (_ : CommRing R) (φ : S₀ →+* R), φ.Etale ∧ pairConsistencyIndicator R φ ∧
       ∃ q : Ideal R, q.IsPrime ∧ q.comap φ = 𝔪.1 := fun 𝔪 => by
     have := 𝔪.2

@@ -56,7 +56,7 @@ theorem size_at_most_of_bounded_datum2 {D : Datum2} {R : ℕ} (s : isBoundedDatu
   ⟨s.2.1.1, fun i j k => Int.ofNat_le.1 ((Int.natCast_natAbs _).trans_le (s.2.1.2 i j k))⟩
 
 theorem uniform_stabilizer_witness_bound (idealUnit : Siegel2.F.domainAutomorphismProperties) (overflow_le_bucket_capacity : F.SpecialLieStructure) (fr : EffectiveStabilizerBounds.explicitStabilizerConstants) (el : EffectiveStabilizerBounds.uniformPointStabilizerBound) (ke : EffectiveStabilizerBounds.TwistedTorsionFiberOfHeightBounds) (pi : EffectiveStabilizerBounds.reductionStabilizerBound) (auxInput5 : uniformDimensionWitnessBound2)
-    {F : ℕ → ℕ} {S : Scheme2} (g : GroundRelation F)
+    {F : ℕ → ℕ} {S : Scheme2} (g : MonotoneWithAckermannLowerBound F)
     (nm : ExplicitInequalities2 F S) (cn : ValuationMatrixBounds.ProjectiveThetaImageInvariance F) (ch : ValuationMatrixBounds.PeriodCoordinateTopology F) (hCont10 : ValuationMatrixBounds.valuationBounds3 F) (p0 : uniformIntegralVectorBound F) (zero_add_shift_eq_mixed_add_zero : ValuationMatrixBounds.growthProp F S) (normalize_permutation_endpoints : ValuationMatrixBounds.ThetaChartLocalInvertibility F S) :
     uniformStabilizerWitnessBound S (hxPolar F) := fun D R b s l => by
   have exists_model_with_given_periods := s.1

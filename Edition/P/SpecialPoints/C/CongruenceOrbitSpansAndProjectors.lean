@@ -110,7 +110,7 @@ theorem projector_pair_det_transform (h : IsBoundedIsogeny D D d g) (k : IsBound
 theorem projector_entries_mem_subring {S : Subring ℂ} (t : 2⁻¹ ∈ S) (i : Complex.I ∈ S) (h : relationArity S (permutationTags x)) : MultiIndex2 S (D.pm x) :=
   (((MultiIndex2.ad h).smul i).sub2 (pow_two (D.complexAdjoint x) ▸ (MultiIndex2.ad h).mul (MultiIndex2.ad h))).smul t
 theorem complex_coordinate_bound {R : ℕ} (h : hasBoundedCoords ℝ R x) (i) : flagWeightsSatisfy R (permutationTags x i) := K.P.height_bound_map Complex.ofRealHom (h (i, ()))
-theorem leadingCoefficientSpace (bs : ThetaBaseExistence) (energyBounds : PureShimura2.F.SubvarietyBasicProperties) (al : ThetaAlgebraicityFromTorsion) (fieldInput2 : PureShimura2.F.LocalFinitenessAndTranslateLifting) (hInput30 : H.SubvarietyAssembly.SubvarietyIrreducibleCore) (fl : K.valuationIntegralMatrixLifting) (inducedMap : GroundRelation F) (gatherAt : AdaptedPolynomialBasis F) : UnitDetCoveringMatrices (hxPolar F) := by
+theorem leadingCoefficientSpace (bs : ThetaBaseExistence) (energyBounds : PureShimura2.F.SubvarietyBasicProperties) (al : ThetaAlgebraicityFromTorsion) (fieldInput2 : PureShimura2.F.LocalFinitenessAndTranslateLifting) (hInput30 : H.SubvarietyAssembly.SubvarietyIrreducibleCore) (fl : K.valuationIntegralMatrixLifting) (inducedMap : MonotoneWithAckermannLowerBound F) (gatherAt : AdaptedPolynomialBasis F) : UnitDetCoveringMatrices (hxPolar F) := by
   classical
   intro D c 𝔱 R h
   have m : c ∈ D.X := h.2.1.1.1

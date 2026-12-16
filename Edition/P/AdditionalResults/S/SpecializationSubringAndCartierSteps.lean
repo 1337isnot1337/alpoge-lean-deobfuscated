@@ -132,7 +132,7 @@ theorem finiteDimensional_separable_of_eq_top [CharZero K] {S : IntermediateFiel
   have : FiniteDimensional S K := .of_surjective (Algebra.linearMap _ K) fun x => ⟨⟨x, htPos2.ge trivial⟩, rfl⟩
   exact ⟨this, inferInstance⟩
 variable [Algebra k L] [Algebra K L] [IsScalarTower k K L] [DecidableEq σ]
-theorem shiftDerivation (top : IntermediateField.adjoin k (Set.range u) = ⊤) (D : Derivation k L L)
+theorem exists_dual_derivation_of_adjoin_eq_top (top : IntermediateField.adjoin k (Set.range u) = ⊤) (D : Derivation k L L)
     (h : ∀ j, D (algebraMap K L (u j)) = if i = j then 1 else 0) : ∃ D' : Derivation k K K, ∀ j, D' (u j) = if i = j then 1 else 0 := by
   have inj := (algebraMap K L).injective
   choose d hd using fun x : K => show D (algebraMap K L x) ∈ (algebraMap K L).range by

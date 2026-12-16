@@ -28,7 +28,7 @@ theorem algebraicIndependent_of_valuation_close (G : ∀ (ι : Type) [Fintype ι
   refine (O.valuation.map_sum_lt p.ne' fun α _ => ?_).ne g
   rw [← smul_sub, Algebra.smul_def, map_mul]
   refine (mul_le_mul' (valuation_le_maxValuation O (algebraMap F L ∘ fun α : P.support => P.coeff α) α) le_rfl).trans_lt (mul_lt_of_lt_one_right p ?_)
-  have := hAdjoin9.controlled_approx_of_same_point (fun c => j.commutes c ▸ m _) (y := fun s => j (x s)) (fun s => m _) h (monomial α.1 1)
+  have := hAdjoin9.valuation_aeval_sub_lt_one (fun c => j.commutes c ▸ m _) (y := fun s => j (x s)) (fun s => m _) h (monomial α.1 1)
   rwa [← comp_aeval_apply] at this
 theorem valuation_sub_ratio_lt_one_of_coeff_close [Fintype ρ] (u : ∀ a ≠ 0, O.valuation (j a) = 1) (m : ∀ a, j a ∈ O) (β : ρ → K) {a b : ρ → k} {a' b' : ρ → F} (ha : ∀ l, O.valuation (algebraMap F L (a' l - algebraMap k F (a l))) < 1)
     (hb : ∀ l, O.valuation (algebraMap F L (b' l - algebraMap k F (b l))) < 1) (n : ∑ l, b l • β l ≠ 0) :
@@ -59,7 +59,7 @@ theorem valuation_one_of_close_variable (hk : ∀ c, algebraMap k L c ∈ O) {x 
     obtain ⟨s, y, e'⟩ := mem_vars_rename _ _ y
     exact q (inj (e'.trans e.symm) ▸ y)
   rw [aeval_rename] at b
-  exact (O.valuation.map_eq_of_sub_lt ((hAdjoin9.controlled_approx_of_same_point hk (y := x ∘ f) m h P).trans_eq b.symm)).trans b
+  exact (O.valuation.map_eq_of_sub_lt ((hAdjoin9.valuation_aeval_sub_lt_one hk (y := x ∘ f) m h P).trans_eq b.symm)).trans b
 theorem is_transcendence_basis_some_of_dependent {v : Option σ → K} (top : adjoin k (range v) = ⊤) (a : AlgebraicIndependent k (v ∘ some)) (n : ¬ AlgebraicIndependent k v) : IsTranscendenceBasis k (v ∘ some) := by
   have e : (fun o : Option σ => o.elim (v none) (v ∘ some)) = v := _root_.funext fun o => by cases o <;> rfl
   have l : adjoin k (range v) ≤ (algebraicClosure (adjoin k (range (v ∘ some))) K).restrictScalars k := adjoin_le_iff.2 (range_subset_iff.2 fun o => by
@@ -77,7 +77,7 @@ theorem general_type_of_specialization (hBaseInput21 : ValuationExtensionExisten
   classical
   have N : ∀ O : ValuationSubring L, (∀ a ≠ 0, O.valuation (j a) = 1) → (∀ a, j a ∈ O) → (∀ o, O.valuation (algebraMap R L (v o) - j (w o)) < 1) →
       ∀ P : MvPolynomial (Option σ) k, O.valuation (algebraMap R L (aeval v P)) < 1 ↔ aeval w P = 0 := fun O u m h P => by
-    have := hAdjoin9.controlled_approx_of_same_point (fun c => j.commutes c ▸ m _) (x := algebraMap R L ∘ v) (y := fun s => j (w s)) (fun s => m _) h P
+    have := hAdjoin9.valuation_aeval_sub_lt_one (fun c => j.commutes c ▸ m _) (x := algebraMap R L ∘ v) (y := fun s => j (w s)) (fun s => m _) h P
     rw [← comp_aeval_apply, aeval_algebraMap_apply] at this
     exact ⟨fun l => by_contra fun n => l.ne ((O.valuation.map_eq_of_sub_lt (this.trans_eq (u _ n).symm)).trans (u _ n)), fun e => by rwa [e, map_zero, sub_zero] at this⟩
   by_cases eq : ∀ i, η i = algebraMap k F (p i)

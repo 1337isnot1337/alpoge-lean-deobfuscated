@@ -12,7 +12,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.Q.OptimalFinitenessProof
 open PureShimura2 MixedShimura3 MixedShimura3.MixedDatum MvPolynomial PureShimuraBounds2.K Set EntrywiseAnalyticAt
-open PureShimuraBounds2 (ContainsSpecialLinear2 A GroundRelation hxPolar coeffBound2 scaledThetaPairs)
+open PureShimuraBounds2 (ContainsSpecialLinear2 A MonotoneWithAckermannLowerBound hxPolar coeffBound2 scaledThetaPairs)
 open GrowthBounds (Le E)
 open Siegel2 (Orthogonal2)
 open Siegel2.F (coordForm)
@@ -49,7 +49,7 @@ variable (a : OptimalSubvarietyInputs) (adjugateTracePairing : complexEquivalenc
 include a adjugateTracePairing defectIdeal algebraic_height_properties kerFixedField
 theorem optimal_finite_and_bounded {P κ κ' : Type} [Fintype κ] [Fintype κ'] {X V : Set P} {Θ : P → κ → ℂ} {θ : P → κ' → ℂ} (ε : κ' ≃ κ) (hIdem4 : ∀ z k, θ z k = Θ z (ε k))
     (hCoordEq25 : coordForm θ = coordForm Θ) {𝒯} (normExponent : Siegel2.F.ImportedModel X Θ 𝒯) {SpecialSet2 : Set P → Prop} {KernelTestBounds : Set P → ℕ → Prop} (sub : ∀ Z, SpecialSet2 Z → Siegel2.F.Closed2 X (coordForm θ) Z) {F : ℕ → ℕ} {R : ℕ}
-    (γ : GroundRelation F) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ' ≤ F^[2] R) (zp : ∀ Q, F^[1] R ≤ Q → ZilberPink3.OptimalSubvarietyBounds2 X θ SpecialSet2 KernelTestBounds Q (F Q))
+    (γ : MonotoneWithAckermannLowerBound F) (b : ContainsSpecialLinear2 R) (n : Fintype.card κ' ≤ F^[2] R) (zp : ∀ Q, F^[1] R ≤ Q → ZilberPink3.OptimalSubvarietyBounds2 X θ SpecialSet2 KernelTestBounds Q (F Q))
     (hs : ∀ Z ω, ω ≤ F^[8] R → KernelTestBounds Z ω → complementDigitSum Θ (F^[9] R) Z) (cl : Siegel2.F.Closed2 X (coordForm Θ) V) (v : complementDigitSum Θ R V) :
     {W | Siegel2.F.Optimal2 X (coordForm Θ) SpecialSet2 V W}.Finite ∧ {W | Siegel2.F.Optimal2 X (coordForm Θ) SpecialSet2 V W}.ncard ≤ hxPolar F R ∧
       ∀ W, Siegel2.F.Optimal2 X (coordForm Θ) SpecialSet2 V W → complementDigitSum Θ (hxPolar F R) W := by
@@ -77,7 +77,7 @@ theorem optimal_finite_and_bounded {P κ κ' : Type} [Fintype κ] [Fintype κ'] 
   exact complementDigitSum_mono k ((haStep γ 1 le_rfl).trans (up (n := 99) (by omega)))
 theorem exp_mul_exp_heisenberg : FinitenessFromBounds := by
   intro lm F S x ⟨fa, ht, zp⟩ g r M R B lv hLevel s Θ
-  have γ := x.inducedMap.toGroundRelation
+  have γ := x.inducedMap.toMonotoneWithAckermannLowerBound
   have b := s.1.1
   have up : ∀ {m n}, m ≤ n → F^[m] R ≤ F^[n] R := fun h => iterate_mono_count γ h R
   obtain ⟨h, 𝒟, ε, f, e, k⟩ := exists_local_datum a lm fa lv r B

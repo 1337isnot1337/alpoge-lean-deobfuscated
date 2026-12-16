@@ -100,7 +100,7 @@ lemma lowerUnit_pow_mul_le (sec : AnalyticCurveStatement) (S : HasLocalProductEx
     have hEvNeZeroNear : ∀ a, ev y a ≠ 0 → ∀ᶠ z in 𝓝 (y ∘ π ∘ I), ev (β y z) a ≠ 0 := fun a n =>
       (analyticAt_ev s1.1 a).continuousAt.eventually_ne (show ev (β y (y ∘ π ∘ I)) a ≠ 0 by rw [e0]; exact n)
     filter_upwards [s1.ev, eventually_all.2 fun q => hEvNeZeroNear _ (hGSpec q (Finset.mem_univ q))] with z a b
-    exact ⟨a.1, wittFamily_of_mem_frameVariable j a.2.self_of_nhds.1, fun q hq => S.shiftDerivation hL a.1 (a.2.mono fun z c => ⟨wittFamily_of_mem_frameVariable j c.1, fun a =>
+    exact ⟨a.1, wittFamily_of_mem_frameVariable j a.2.self_of_nhds.1, fun q hq => S.fderiv_ev_single_eq_ev_deriv hL a.1 (a.2.mono fun z c => ⟨wittFamily_of_mem_frameVariable j c.1, fun a =>
       ((wittFamily_of_mem_frameVariable j c.1).val (π (I a))).trans (congrFun c.2 a)⟩) hq (cartanForm_map_one ⟨q, hL (.inl hq)⟩) (b ⟨q, hL (.inl hq)⟩)⟩
   have V := (wittFamily_of_mem_frameVariable j hy).eigenvalue_integral_of_conj (NormedField.toAbsoluteValue ℂ)
   obtain ⟨x, t⟩ := S.top V fun a c => mem_ratAdjoin_of_mem (hL c)

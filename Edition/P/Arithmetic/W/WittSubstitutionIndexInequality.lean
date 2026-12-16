@@ -127,11 +127,11 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
     (p : ℤ) ^ w.1.2 * ((Γ : ℤ) - 2 * w.1.2) + if w.1.1 ∈ A then 0 else (p : ℤ) ^ w.1.2
   let γ : σ ⊕ ν → ℤ := Sum.elim (fun _ => (Γ : ℤ)) fun _ => (Γ : ℤ) + 1
   have hC : ∀ s : WittVector p (CoordPolynomial S fun _ : ν × A => m + 1),
-      GroundRelation p m Φ ω 0 (WittVector.map (C : _ →+* AuxiliaryWittPolynomial2 m S ν κ A) s) := fun s =>
-    GroundRelation.map_C2 s fun j _ => mem_negative_weight_of_nonneg (by
+      HasWittFiltrationBound p m Φ ω 0 (WittVector.map (C : _ →+* AuxiliaryWittPolynomial2 m S ν κ A) s) := fun s =>
+    HasWittFiltrationBound.map_C2 s fun j _ => mem_negative_weight_of_nonneg (by
       have : (0 : ℤ) ≤ (p : ℤ) ^ j * (2 * j) := by positivity
       linarith) _
-  have hS : ∀ s : WittVector p S, GroundRelation p m Φ ω 0 (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) s) := by
+  have hS : ∀ s : WittVector p S, HasWittFiltrationBound p m Φ ω 0 (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) s) := by
     intro s
     have e : WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) s =
         WittVector.map C (WittVector.map (algebraMap S (CoordPolynomial S fun _ : ν × A => m + 1)) s) := by
@@ -139,7 +139,7 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
       simp [WittVector.map_coeff, MvPolynomial.algebraMap_apply]
     rw [e]
     exact hC _
-  have hK : ∀ s : WittVector p K, GroundRelation p m Φ ω 0 (WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A)) s) := by
+  have hK : ∀ s : WittVector p K, HasWittFiltrationBound p m Φ ω 0 (WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A)) s) := by
     intro s
     have e : WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A)) s =
         WittVector.map C (WittVector.map (algebraMap K (CoordPolynomial S fun _ : ν × A => m + 1)) s) := by
@@ -147,55 +147,55 @@ theorem index_le [DecidableEq σ] [DecidableEq ν] (hSub : WittFiltrationCriteri
       simp [WittVector.map_coeff, MvPolynomial.algebraMap_apply]
     rw [e]
     exact hC _
-  have hGroundIn : ∀ a ∈ A, GroundRelation p m Φ ω Γ (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := by
+  have hGroundIn : ∀ a ∈ A, HasWittFiltrationBound p m Φ ω Γ (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := by
     intro a ha
-    refine GroundRelation.wittVariables hΦ a fun j hj => ?_
+    refine HasWittFiltrationBound.wittVariables hΦ a fun j hj => ?_
     show _ ≤ (p : ℤ) ^ j * ((Γ : ℤ) - 2 * j) + if a ∈ A then 0 else (p : ℤ) ^ j
     rw [if_pos ha, add_zero]
-  have hGroundOut : ∀ a ∉ A, GroundRelation p m Φ ω (Γ + 1) (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := by
+  have hGroundOut : ∀ a ∉ A, HasWittFiltrationBound p m Φ ω (Γ + 1) (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := by
     intro a ha
-    refine GroundRelation.wittVariables hΦ a fun j hj => ?_
+    refine HasWittFiltrationBound.wittVariables hΦ a fun j hj => ?_
     show _ ≤ (p : ℤ) ^ j * ((Γ : ℤ) - 2 * j) + if a ∈ A then 0 else (p : ℤ) ^ j
     rw [if_neg ha]
     exact le_of_eq (by ring)
-  have hGroundAll : ∀ a, GroundRelation p m Φ ω Γ (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := by
+  have hGroundAll : ∀ a, HasWittFiltrationBound p m Φ ω Γ (wittVariables p (fun _ : κ => m + 1) (CoordPolynomial S fun _ : ν × A => m + 1) a) := by
     intro a
     by_cases ha : a ∈ A
     · exact hGroundIn a ha
-    · exact GroundRelation.mono hΦ (by omega) (hGroundOut a ha)
-  have hGroundL : ∀ l, GroundRelation p m Φ ω Γ (liftedLinearIncrement v A l) := by
+    · exact HasWittFiltrationBound.mono hΦ (by omega) (hGroundOut a ha)
+  have hGroundL : ∀ l, HasWittFiltrationBound p m Φ ω Γ (liftedLinearIncrement v A l) := by
     intro l
-    refine GroundRelation.sum2 hSub hΦ _ _ fun a _ => ?_
-    exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (hS (v l a)) (hGroundAll a))
-  have hx : ∀ l, GroundRelation p m Φ ω 0 (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (x l)) := fun l => hS _
-  have hGroundConst : ∀ q, GroundRelation p m Φ ω 1 (WittVector.map (C : _ →+* AuxiliaryWittPolynomial2 m S ν κ A)
+    refine HasWittFiltrationBound.sum2 hSub hΦ _ _ fun a _ => ?_
+    exact HasWittFiltrationBound.mono hΦ (by omega) (HasWittFiltrationBound.mul hSub hΦ (hS (v l a)) (hGroundAll a))
+  have hx : ∀ l, HasWittFiltrationBound p m Φ ω 0 (WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (x l)) := fun l => hS _
+  have hGroundConst : ∀ q, HasWittFiltrationBound p m Φ ω 1 (WittVector.map (C : _ →+* AuxiliaryWittPolynomial2 m S ν κ A)
       (formalDirectionalDerivative (m := m) ρ x v A q)) := by
     intro q
-    refine GroundRelation.map_C2 _ fun j hj => ?_
+    refine HasWittFiltrationBound.map_C2 _ fun j hj => ?_
     have hj' : j < m + 1 := by omega
     simp only [formalDirectionalDerivative, WittVector.coeff_mk, dif_pos hj']
     refine X_mem_negative_weight_filtration _ ?_
     show (0 : ℤ) ≤ _ + (p : ℤ) ^ j
     have : (0 : ℤ) ≤ (p : ℤ) ^ j * (2 * j) := by positivity
     nlinarith
-  have hGroundSubst : ∀ l, GroundRelation p m Φ ω (γ l) (formalWittSubstitution ρ x v A l) := by
+  have hGroundSubst : ∀ l, HasWittFiltrationBound p m Φ ω (γ l) (formalWittSubstitution ρ x v A l) := by
     rintro (s | i)
     · exact hGroundL (.inl s)
-    · have hT := (GroundRelation.ev_add_taylor hSub hΦ (WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A)))
+    · have hT := (HasWittFiltrationBound.ev_add_taylor hSub hΦ (WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A)))
         (fun l => WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (x l)) (liftedLinearIncrement v A) hK hx
         (Int.natCast_nonneg Γ) hGroundL (ρ i)).2
-      show GroundRelation p m Φ ω ((Γ : ℤ) + 1) (_ + _ + _)
-      refine (GroundRelation.add hSub hΦ (GroundRelation.add hSub hΦ (GroundRelation.mono hΦ (by omega) hT) ?_).1 ?_).1
-      · refine GroundRelation.sum2 hSub hΦ _ _ fun a ha => ?_
-        have h0 : GroundRelation p m Φ ω 0 (∑ l, eval₂ (WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A)))
+      show HasWittFiltrationBound p m Φ ω ((Γ : ℤ) + 1) (_ + _ + _)
+      refine (HasWittFiltrationBound.add hSub hΦ (HasWittFiltrationBound.add hSub hΦ (HasWittFiltrationBound.mono hΦ (by omega) hT) ?_).1 ?_).1
+      · refine HasWittFiltrationBound.sum2 hSub hΦ _ _ fun a ha => ?_
+        have h0 : HasWittFiltrationBound p m Φ ω 0 (∑ l, eval₂ (WittVector.map (algebraMap K (AuxiliaryWittPolynomial2 m S ν κ A)))
             (fun l => WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (x l)) (pderiv l (ρ i)) *
               WittVector.map (algebraMap S (AuxiliaryWittPolynomial2 m S ν κ A)) (v l a)) :=
-          GroundRelation.sum2 hSub hΦ _ _ fun l _ =>
-            GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (GroundRelation.eval hSub hΦ _ _ hK hx _) (hS _))
-        exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ h0 (hGroundOut a (Finset.mem_compl.1 ha)))
-      · refine GroundRelation.sum2 hSub hΦ _ _ fun a _ => ?_
-        exact GroundRelation.mono hΦ (by omega) (GroundRelation.mul hSub hΦ (hGroundConst (i, a)) (hGroundIn a a.2))
-  have hM := GroundRelation.ev_monomial_coeff_mem hSub hΦ γ (formalWittSubstitution ρ x v A) hGroundSubst I' I
+          HasWittFiltrationBound.sum2 hSub hΦ _ _ fun l _ =>
+            HasWittFiltrationBound.mono hΦ (by omega) (HasWittFiltrationBound.mul hSub hΦ (HasWittFiltrationBound.eval hSub hΦ _ _ hK hx _) (hS _))
+        exact HasWittFiltrationBound.mono hΦ (by omega) (HasWittFiltrationBound.mul hSub hΦ h0 (hGroundOut a (Finset.mem_compl.1 ha)))
+      · refine HasWittFiltrationBound.sum2 hSub hΦ _ _ fun a _ => ?_
+        exact HasWittFiltrationBound.mono hΦ (by omega) (HasWittFiltrationBound.mul hSub hΦ (hGroundConst (i, a)) (hGroundIn a a.2))
+  have hM := HasWittFiltrationBound.ev_monomial_coeff_mem hSub hΦ γ (formalWittSubstitution ρ x v A) hGroundSubst I' I
   have h0 := add_weight_nonneg_of_coeff_ne_zero hM h
   rw [weight_eq_index_add_compl_slotDegree hΓ A I, weight_eq_index_add_inr_slotDegree hΓ I'] at h0
   omega

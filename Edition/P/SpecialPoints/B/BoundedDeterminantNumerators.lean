@@ -52,7 +52,7 @@ theorem exists_bounded_det_numerator (s : HasBoundedModelData m b) (hNPos4 : N �
       det_smul, card_fin, ← pow_mul, mul_comm]
 
 theorem assemble_local_coordinate_estimates (c2 : scaleFactor5.LocalChartsExist) (el : LinearGroup.SpecialPointFixingAutomorphism) (unipotentCriterion_holds : AlgebraicRelationProperty) (fs : BoundedFrameMatrixExists) (va : DiscreteValueAndLogHeightBounds) (pt : DomainPointsHaveHermitianLifts) (hMeasureExists : ChartDerivations2) (ln : BoundedLocalDataPrimes) (fr : LocalStructureStatement) (ta : SemisimpleTorsionApproximation) (hk : equivariantFrameComparison)
-    (gb : existsNormalizedJetFrame) (kl : realizedFrameIdentities) (g : GroundRelation F) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (partitionEntropy : M.BoundedIntegralProps F) (generic_derivative_bound_of_inputs : genericDerivativeBound F) (hFirstCond : boundedPairingNumerators F) (hSum8 : boundedTransformNumerators F) : boundedFrameReductionCover (hxPolar F) := by
+    (gb : existsNormalizedJetFrame) (kl : realizedFrameIdentities) (g : MonotoneWithAckermannLowerBound F) (noether_normalization2 : M.PrimeAvoidanceFiniteness F) (partitionEntropy : M.BoundedIntegralProps F) (generic_derivative_bound_of_inputs : genericDerivativeBound F) (hFirstCond : boundedPairingNumerators F) (hSum8 : boundedTransformNumerators F) : boundedFrameReductionCover (hxPolar F) := by
   intro T D o C m is R s l H ν 𝒬 E₀ R' q hScaleChain sh hPairing lR sq hFinalCondition
   obtain ⟨K⟩ := c2 D
   obtain ⟨μ⟩ := hMeasureExists D K

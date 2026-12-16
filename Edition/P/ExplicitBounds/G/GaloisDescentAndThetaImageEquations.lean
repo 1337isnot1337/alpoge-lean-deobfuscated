@@ -365,7 +365,7 @@ theorem ThetaParametrization.torsion_preimage_dense (h : ThetaParametrization e 
   · rw [dist_self_sub_right, norm_smul, norm_inv, Real.norm_natCast, inv_mul_lt_iff₀ n0]
     exact (hR w hWSpec19).trans_lt ((div_lt_iff₀ hε).1 ((le_max_right _ _).trans_lt hn))
 
-theorem ThetaParametrization.additionLawsExistIff (h : ThetaParametrization e Λ X) {J : Type} [Fintype J] (T : (J → E) →L[ℂ] E)
+theorem ThetaParametrization.hasMultihomogeneousLaws_comp_linear (h : ThetaParametrization e Λ X) {J : Type} [Fintype J] (T : (J → E) →L[ℂ] E)
     (hT : ∀ z, (∀ j, z j ∈ Λ) → T z ∈ Λ) :
     hasMultihomogeneousLaws e (fun (z : J → E) j => X (z j)) fun z => X (T z) := by
   have a1 : ∀ j, AnalyticOnNhd ℂ (fun z : J → E => X (z j)) Set.univ := fun j =>

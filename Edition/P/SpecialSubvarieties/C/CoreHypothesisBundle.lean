@@ -33,7 +33,7 @@ import P.SpecialPoints.I.IntegralVectorsFromKillingPairings
 set_option autoImplicit false
 namespace ShimuraComponentBounds.J
 open PureShimura2 MixedShimura3 MixedShimura3.ZilberPinkAssembly
-open PureShimuraBounds2 (GroundRelation StrongGrowth hxPolar)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound StrongGrowth hxPolar)
 open PureShimuraBounds2.J (B)
 open PureShimuraBounds2.K.everyAtom ZilberPink3.J
 theorem group_compatibility_of_lifts : Frame2 6 0 CompatibleLevelSubgroup := fun F g _ => EffectiveIndex.iterated_statement_holds geometric_arithmetic_inputs lie_and_local_inputs algebraic_height_properties hDist9_2.good F g

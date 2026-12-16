@@ -209,7 +209,7 @@ theorem exists_scaled_trace_projection (hRNonneg8 : 0 ≤ r) (h : x ∈ boundedS
   rw [Nat.cast_smul_eq_nsmul, mul_pow, nsmul_eq_mul]
   rw [nsmul_eq_mul] at q
   linear_combination -(c * ζ (j + 1) ^ i) * q
-theorem controlled_approx_of_same_point (a : x ∈ A) (f : S.IsTrivialOn S.χ.ker x) (n : ‖S.a γ x - x‖ ≤ r) : ∃ y ∈ boundedSpan2 ζ A (p * (p ^ 2 * r)), S.a γ (x - y) = x - y := by
+theorem exists_boundedSpan_sub_fixed (a : x ∈ A) (f : S.IsTrivialOn S.χ.ker x) (n : ‖S.a γ x - x‖ ≤ r) : ∃ y ∈ boundedSpan2 ζ A (p * (p ^ 2 * r)), S.a γ (x - y) = x - y := by
   have hRNonneg8 := mul_nonneg (sq_nonneg (p : ℝ)) ((norm_nonneg _).trans n)
   have s := mem_bounded_spec T (by positivity) (mem_twistedSpan_of_fixed T a f le_rfl)
   obtain ⟨v, -, y, b, c, d⟩ := exists_scaled_trace_projection T hPrimePower2 hOneLeZ2 z0 hRNonneg8 (mem_twistedSpan_of_fixed T (sub_mem ((T.scaleChain.2 x a).1 γ) a)
@@ -222,7 +222,7 @@ theorem eq_of_coboundary_fixed (f : S.IsTrivialOn S.χ.ker x) (h : S.a γ (S.a �
   obtain ⟨x', a, f', d⟩ := exists_kernel_invariant_approx T f (div_pos e (one_pos.trans_le q))
   have s := mem_bounded_spec T (by positivity) (mem_twistedSpan_of_fixed T a f' le_rfl)
   have d1 := norm_sub_le_of_ultrametric ((T.iso γ _).trans_le d) d
-  obtain ⟨y, b, c⟩ := controlled_approx_of_same_point T hPrimePower2 hOneLeZ2 z0 (sub_mem ((T.scaleChain.2 x' a).1 γ) a) (Condition.smul_up_eq_self (sub_mem (mem_bounded_spec T (by positivity) (s.2.2 γ)).1 s.1))
+  obtain ⟨y, b, c⟩ := exists_boundedSpan_sub_fixed T hPrimePower2 hOneLeZ2 z0 (sub_mem ((T.scaleChain.2 x' a).1 γ) a) (Condition.smul_up_eq_self (sub_mem (mem_bounded_spec T (by positivity) (s.2.2 γ)).1 s.1))
     (le_of_eq_of_le (congrArg norm (by simp only [map_sub] at h ⊢; linear_combination h)) (norm_sub_le_of_ultrametric d1 ((T.iso γ _).trans_le d1)))
   rw [← mul_assoc, mul_div_cancel₀ _ (one_pos.trans_le q).ne'] at b
   obtain ⟨y₀, hY0, y', hLe27, c0, c1⟩ := exists_scaled_trace_projection T hPrimePower2 hOneLeZ2 z0 e.le b

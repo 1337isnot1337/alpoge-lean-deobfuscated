@@ -51,7 +51,7 @@ theorem nondegenerate_coordinate3 (E : ZeroDensityData2 L) {ν : Type} [Fintype 
   AuxiliaryTheory.PrimeCoordinates.Uniform2.comp h (f := fun x => x i)
     (AuxiliaryTheory.PrimeCoordinates.uniform_fibers_surjective_add_hom (Pi.evalAddMonoidHom (fun _ : ν => ResidueVector E.w.D Q) i) (Function.surjective_eval i))
 
-theorem controlled_approx_of_same_point (hH : Quantitative2.BandApproximantExists L) : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame,
+theorem dist_reduce_weightedCopySum_combinedOutput_le (hH : Quantitative2.BandApproximantExists L) : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame,
     (F.M : ℝ) ≤ E.Z ^ κ → ∀ W : Option (Fin F.M) → SampleDomain → ResidueVector E.w.D E.top, E.jointlyNondegenerate W →
     (∀ j, prob (fun ω => E.upper_companion (2 * F.r) (E.addLiftedResidues F.X (F.coords3 j)) ω ≠ E.upper_companion (2 * F.r) (W (some j)) ω) ≤
       E.sc.τ / 8) →

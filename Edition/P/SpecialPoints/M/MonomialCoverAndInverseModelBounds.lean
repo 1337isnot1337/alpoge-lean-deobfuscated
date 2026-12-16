@@ -10,7 +10,7 @@ noncomputable section
 namespace PureShimuraBounds2.M.ValuationComparisonTransfer
 open PureShimura2 PureShimura2.MatrixGroup PureShimura2.MatrixGroup.AuxiliaryBounds PureShimura2.ModPFrobenius PureShimura2.Lattice3 Matrix MvPolynomial AlgebraicHeight
 attribute [local irreducible] scale2
-variable {F : ℕ → ℕ} (g : GroundRelation F) {T : AuxiliaryBounds} {m : T.termModel} {R : ℕ}
+variable {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) {T : AuxiliaryBounds} {m : T.termModel} {R : ℕ}
 include g
 theorem hCompact2 (fl : IntegralLinearSolvability F) (ne : PrimeAvoidanceFiniteness F) (h : FrobeniusNorm m R) (o : m.MonomialRadical ⊤) : Ab (F (F (F R))) fun _ V => m.MonomialRadical V := fun p a b V c i => by
   classical

@@ -1579,7 +1579,7 @@ theorem bridge_fiber_refined (o : Hypotheses) : PureShimura2.H.GaloisEquivThetaR
 theorem bridge_fiber_consequence (_o : Hypotheses) : PureShimura2.LinearGroup.LeafIsExpOrbit :=
   PureShimura2.LinearGroup.DomainOrbitGeometry.orbit_eq_exp_image
 theorem bridge_level_premise (_o : Hypotheses) : PureShimura2.scaleFactor5.ApproximatingTranslateExists :=
-  PureShimura2.scaleFactor5.LimitFixedSubfields.controlled_approx_of_same_point
+  PureShimura2.scaleFactor5.LimitFixedSubfields.approximatingTranslateExists
 theorem bridge_level_input (o : Hypotheses) : PureShimura2.scaleFactor5.AlgebraicIdempotentExists :=
   PureShimura2.scaleFactor5.SpanProjection.algebraicIdempotentExists_of_approximatingTranslate (bridge_level_premise o)
 theorem bridge_level_aux_input (_o : Hypotheses) : PureShimura2.scaleFactor5.CompactProjectionLaws :=

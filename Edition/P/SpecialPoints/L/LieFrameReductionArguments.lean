@@ -136,7 +136,7 @@ theorem composeLeft (n1 : Siegel2.F.hNPos4) : HolomorphicCoordinateHeightCompari
   omega
 theorem frameEquations (algRoot : CharacterizationStatement) (hOrderAux : HasLocalProductExpansion.AutomorphicClosedSetCriterion) : DefiningMatricesFromReduction := fun F g re ignoreExtra D C M R sd hM l Γ u v S ⟨B, b1, b2, e⟩ => by
   obtain ⟨Y, nm, rfl, -⟩ := hM.rankStructure hM
-  have g' := g.toGroundRelation
+  have g' := g.toMonotoneWithAckermannLowerBound
   have hSpanBound : hasBoundedSpanningSet R (Submodule.span ℚ (matrixCentralizer '' B)) := Submodule.span_mono (Set.forall_mem_image.2 fun a h => ⟨Submodule.subset_span ⟨a, h, rfl⟩,
     fun i => AlgebraicHeight.of_int_cast_abs_le (by exact_mod_cast b1 a h i) (LatticeExpressionJoinBound.b2 sd.1)⟩)
   change D.Sub (Submodule.span ℚ (matrixCentralizer '' B)) at b2

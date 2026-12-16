@@ -28,7 +28,7 @@ theorem homogeneous_gradient_scaling {P : MvPolynomial (Fin N) ℂ} {e : ℕ} (h
   | succ e =>
     rw [eval_smul_of_isHomogeneous29 (h.pderiv (i := i)), Nat.add_sub_cancel, Pi.smul_apply, smul_eq_mul]
     ring
-theorem shiftDerivation {γ : ℂ → Fin N → ℂ} {w : Fin N → ℂ} (h : HasDerivAt γ w 0) (Q : MvPolynomial (Fin N) ℂ) :
+theorem hasDerivAt_eval_comp_zero {γ : ℂ → Fin N → ℂ} {w : Fin N → ℂ} (h : HasDerivAt γ w 0) (Q : MvPolynomial (Fin N) ℂ) :
     HasDerivAt (fun s => eval (γ s) Q) (∑ i, eval (γ 0) (pderiv i Q) * w i) 0 := by
   induction Q using MvPolynomial.induction_on with
   | C a => simpa using hasDerivAt_const (0 : ℂ) a
@@ -62,7 +62,7 @@ theorem fderiv_param_eval_eq_zero {V : Type} [NormedAddCommGroup V] [NormedSpace
   have g : HasDerivAt (fun s : ℂ => P (y, t + s • v)) (fderiv ℂ P (y, t) (0, v)) 0 := hP.hasFDerivAt.comp_hasDerivAt_of_eq 0 l' (congrArg _ e)
   have a : ∀ α, HasDerivAt (fun s : ℂ => (G (t + s • v)).coeff α - (G t).coeff α) (fderiv ℂ (fun s => (G s).coeff α) t v) 0 := fun α =>
     ((hc α).hasFDerivAt.comp_hasDerivAt_of_eq 0 l e).sub_const _
-  have F := (shiftDerivation g (G t)).fun_add (HasDerivAt.fun_sum (u := Finset.finsuppAntidiag Finset.univ d) fun α _ => (a α).fun_mul (shiftDerivation g (monomial α 1)))
+  have F := (hasDerivAt_eval_comp_zero g (G t)).fun_add (HasDerivAt.fun_sum (u := Finset.finsuppAntidiag Finset.univ d) fun α _ => (a α).fun_mul (hasDerivAt_eval_comp_zero g (monomial α 1)))
   have t1 : Tendsto (fun s : ℂ => t + s • v) (𝓝 0) (𝓝 t) := by simpa using l.continuousAt.tendsto
   have t2 : Tendsto (fun s : ℂ => (y, t + s • v)) (𝓝 0) (𝓝 (y, t)) := tendsto_const_nhds.prodMk_nhds t1
   have := F.unique ((hasDerivAt_const (0 : ℂ) (0 : ℂ)).congr_of_eventuallyEq (by

@@ -14,7 +14,7 @@ open PureShimura2 PureShimura2.Z PureShimura2.H PureShimura2.Z.logT MvPolynomial
 open Siegel2.F (AlgNumbers definingIdealOver embed2)
 open MixedShimura2.Special2 (projectiveHeight logRootDiscriminant2)
 open Module (finrank)
-theorem log_height_scale_comp_le {F : ℕ → ℕ} (g : GroundRelation F) (R : ℕ) : integerLogHeight (hxPolar F) (F R) ≤ integerLogHeight (hxPolar (hxPolar F)) R := by
+theorem log_height_scale_comp_le {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (R : ℕ) : integerLogHeight (hxPolar F) (F R) ≤ integerLogHeight (hxPolar (hxPolar F)) R := by
   have g1 := N.ground_iterate99 g
   have a : F R ≤ hxPolar F R := iterate_mono_left g (j := 1) (by omega) R
   have b : hxPolar F (F R) < hxPolar (hxPolar F) R := ((lt_ack_right 6 _).trans_le ((Function.iterate_one (ack 6) ▸ A_le_of_ground_relation g1 (j := 1) (by omega) _ :
@@ -23,7 +23,7 @@ theorem log_height_scale_comp_le {F : ℕ → ℕ} (g : GroundRelation F) (R : �
     (congrFun (Function.iterate_mul (hxPolar F) 99 _) R)
 attribute [local irreducible] A
 theorem height_le_of_general_type_bound (level2 : uniformGeneralTypeBound) (h0 : MixedShimura2.Special2.GlobalSections2) (wt : MixedShimura2.Special2.WeightedTensor) (f1 : ThetaMatrixArithmetic.pairedRowProduct) (r2 : InertiaImpliesRamifiedDiscriminant) (ga : GaloisActionOnDomainPoints) (down2 : ShimuraComponentBounds.DiscriminantOfAdjoin) (model_bound_of_growth_and_coordinates : PeriodCoordinatesSatisfyDomain) (polynomial_bezout_preparation : PolynomialBezoutPreparation)
-    (height_bound_of_growth_and_placement : FrameProjectionLifting) (bounded_equiv_of_indep_specialization : ClassificationStatement) (pow_bound_le_counting_bound : BoundedPolynomialForIntegrality) (eventual_height_le_epsilon_mul : AuxiliaryHeightSublinear) (plus : ExistsAdaptedTranscendenceBasis) (normalized_theta_chart_bounds : BoundedPointsAndRepresentations) (theta_ratio_bound_of_congruence : ValuativeCongruenceLevel) {D : Datum2} {C : D.ThetaFamilyData} {c F R} (g : GroundRelation F)
+    (height_bound_of_growth_and_placement : FrameProjectionLifting) (bounded_equiv_of_indep_specialization : ClassificationStatement) (pow_bound_le_counting_bound : BoundedPolynomialForIntegrality) (eventual_height_le_epsilon_mul : AuxiliaryHeightSublinear) (plus : ExistsAdaptedTranscendenceBasis) (normalized_theta_chart_bounds : BoundedPointsAndRepresentations) (theta_ratio_bound_of_congruence : ValuativeCongruenceLevel) {D : Datum2} {C : D.ThetaFamilyData} {c F R} (g : MonotoneWithAckermannLowerBound F)
     (fixesLowVectors_iff_dvd : BoundedData C c F R) {y} {k : ComplexSubfield} [NumberField k] {ξ} {r : ℝ} (projectiveNumerator : MixedShimura3.ThetaCoordinatesOver C y k ξ) (hr : MixedShimura2.Special2.LaurentPoly k (errorSubspace C y) r) :
     MixedShimura2.Special2.ht ξ ≤ integerLogHeight (hxPolar F) R * (logRootDiscriminant2 k + r + (finrank ℚ k : ℝ) ^ 2) := by
   classical
@@ -123,6 +123,6 @@ theorem assemble_auxiliary_height_bound (wt : MixedShimura2.Special2.WeightedTen
       (ValuationRingEtaleCharts.etale_charts_of_grid_decay o.f1 (IndexBound.transfer_of_complex_extension_inputs hComposite defectIdeal K.everyAtom.polynomial_matrix_degree_bounds K.everyAtom.complex_equivalence_extension) hComposite) Estimates32.abs2 (Estimates32.finite_generic_specializations o.p1 o.hStep16))
     (Place2.of_auxiliary_inputs o.hFinMod o.cn (Lower.normalization_scale (PureShimura2.Z.everyAtom.theta_size_bound o.cn o.height_bound_of_offdiag o.guardedPhi) o.cn) (logT.exists_int_lift_of_reduction o.hFinMod o.ci) (RelationPropagation.local_relation_propagation o.t1 L.bounded_frobenius_prime_holds L.domain_automorphism_properties3 o.analytic_charts_of_domain_properties o.arc_bound_of_chart_properties o.horizontalPoints)
       level2 GeneralizedWronskians.pow GeneralizedWronskians.nonvanishing_wronskian_statement GeneralizedWronskians.wronskian_scaling_ack_bound (PolynomialChartFunctions.zero_estimate_assembly o.cn) ThetaNormalization3.derivative_transfer_holds) ThetaRatiosAndUnitValues.normalized_theta_chart_bounds (ThetaRatiosAndUnitValues.theta_ratio_bound_of_congruence (logT.theta_congruence_up_to_sign o.cn o.height_bound_of_offdiag PureShimura2.Z.A.den PureShimura2.Z.A.hPolar))
-    g.toGroundRelation h p w).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (log_height_scale_comp_le g.toGroundRelation R))
+    g.toMonotoneWithAckermannLowerBound h p w).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (log_height_scale_comp_le g.toMonotoneWithAckermannLowerBound R))
       (add_nonneg (add_nonneg (PureShimura2.Z.SizeAtMost2.discriminantTerm_nonneg k) (MixedShimura3.R.xLeft.placeBound_nonneg w)) (sq_nonneg _)))
 end PureShimuraBounds2.Z

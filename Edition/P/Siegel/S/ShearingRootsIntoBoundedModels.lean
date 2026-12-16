@@ -32,7 +32,7 @@ theorem norm_val_le_norm_val_natMul {A : Subring L} (φ : A →+* ℂ) {N : ℕ}
 
 theorem scale_transfer_props {b : τ → L} {N D E : ℕ} {B W : ℝ} (hN : 0 < N) (hW : 1 ≤ W) (hb : ∀ i, diagonalEqualizer T (N * b i) E W) {a : L}
     (h1 : ∀ (O : ValuationSubring L) (γ : O.ValueGroup), 1 ≤ γ → (∀ i, O.valuation (b i) ≤ γ) → O.valuation a ≤ γ ^ D)
-    (h2 : GroundRelation (integralClosureSubring T) b a D B) : diagonalEqualizer T ((N ^ D : ℕ) * a) (E * D) (N ^ D * (B * W ^ D)) := by
+    (h2 : HasRingHomPolyBound (integralClosureSubring T) b a D B) : diagonalEqualizer T ((N ^ D : ℕ) * a) (E * D) (N ^ D * (B * W ^ D)) := by
   have ha : ((N ^ D : ℕ) : L) * a ∈ integralHull T := mem_integral_hull_iff.2 fun O hO => by
     have vp : 0 < O.valuation N := zero_lt_iff.2 (O.valuation.ne_zero_iff.2 (Nat.cast_ne_zero.2 hN.ne'))
     have := h1 O _ ((one_le_inv₀ vp).2 (valuation_natCast_le_one20 _ N)) fun i => by

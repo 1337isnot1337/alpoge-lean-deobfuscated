@@ -1384,7 +1384,7 @@ theorem extend_lie_gradient_stability (o : Hypotheses) : PureShimura2.extendLie.
 theorem extend_lie_period_representation (o : Hypotheses) : PureShimura2.extendLie.PeriodRepresentationOfChartBounds :=
   PureShimura2.extendLie.R.cast_val_of_dvd
 theorem extend_lie_regularity_bound (o : Hypotheses) : PureShimura2.extendLie.existsWeightZeroQuotient :=
-  PureShimura2.extendLie.R.shiftDerivation
+  PureShimura2.extendLie.R.exists_etale_coord_derivations
 theorem extend_lie_regularity (o : Hypotheses) : PureShimura2.extendLie.EtaleCoordinateProperties :=
   PureShimura2.extendLie.R.etale_coordinate_ring_properties
 theorem extend_lie_auxiliary_statement (o : Hypotheses) : PureShimura2.extendLie.AnalyticEtaleLifting :=

@@ -16,7 +16,7 @@ open Matrix PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.S MixedShimu
 open Siegel2 (SubFamily CongruentMod Orthogonal2 intToRat diagonal_equalizer_stable)
 open MixedShimura2 (co degree_closure_realization FixesLowVectors)
 open GrowthBounds (E cross_layer_cons_zero le_E)
-open PureShimuraBounds2 (GroundRelation hxPolar)
+open PureShimuraBounds2 (MonotoneWithAckermannLowerBound hxPolar)
 open PureShimuraBounds2.B (IsEquivariantLift SiegelReductionBound IsBoundedApproximation)
 
 def uniformCongruenceLiftBound : Prop := PureShimuraBounds2.B.forAllGenerators fun D g _ c R => SiegelReductionBound g R → ∀ τ, PureShimuraBounds2.B.HasCompatibleGaloisLift c τ → ∃ N, 0 < N ∧ N ≤ E 20 R ∧ ∀ M, 0 < M → 3 ∣ M → ∀ δ : Siegel2.SubFamily g,
@@ -25,7 +25,7 @@ theorem mono {F G : ℕ → ℕ} (h : ThetaSubgroupExists F) (l : ∀ R, F R ≤
   (h n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R s k f p p' b v ((Nat.factorial_dvd_factorial (l R)).trans d)).imp fun _ o =>
     ⟨o.1, ⟨o.2.1.1, o.2.1.2.imp fun _ t => ⟨t.1.trans (l _), t.2⟩⟩, o.2.2⟩
 theorem choice_bound_of_congruence_lift (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (shiftedVertexProduct : MixedShimura2.periodMatrix3.CoordinateProductAndLevelCompatibility) (hRelation3 : ZilberPink3.UniformThetaBoundsAndRelations) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (convex_on : PureShimuraBounds2.B.ApproximableFromWiring) (defectIdeal : PureShimuraBounds2.B.LatticeIndexBound)
-    (mul : PureShimuraBounds2.B.GradingLevelBounds) (sp : uniformCongruenceLiftBound) {F : ℕ → ℕ} (hAck : GroundRelation F) (gp : CompatibleLevelSubgroup F) : ThetaSubgroupExists (hxPolar F) := by
+    (mul : PureShimuraBounds2.B.GradingLevelBounds) (sp : uniformCongruenceLiftBound) {F : ℕ → ℕ} (hAck : MonotoneWithAckermannLowerBound F) (gp : CompatibleLevelSubgroup F) : ThetaSubgroupExists (hxPolar F) := by
   intro n D μ₀ h₀ g r B 𝔲 e g' m c τ q M R hFormulaSetEq cs hIgnoreExtra q0 hBoundedPreds hDistLe ⟨M0, _⟩ coordWeight
   have sd := hFormulaSetEq.2.2.1.1
   have b : GrowthBounds.ContainsSpecialLinear2 R := sd.1

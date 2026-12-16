@@ -11,7 +11,7 @@ namespace PureShimuraBounds2.ValuationMatrixBounds.ExponentialChartBounds
 open PureShimura2 PureShimura2.Datum2 Matrix Complex Metric K Function
 open EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 open H (modularAction)
-variable {F : ℕ → ℕ} {S : Scheme2} (idealUnit : N.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hResidueLift2 : EntrywiseAnalyticAt.SideFactorFamily) (g : GroundRelation F)
+variable {F : ℕ → ℕ} {S : Scheme2} (idealUnit : N.domainAutomorphismProperties) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (hResidueLift2 : EntrywiseAnalyticAt.SideFactorFamily) (g : MonotoneWithAckermannLowerBound F)
 
 include idealUnit cn hResidueLift2 g
 

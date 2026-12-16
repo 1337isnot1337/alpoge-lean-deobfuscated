@@ -18,9 +18,9 @@ theorem hcLe2 {p : ℕ} (S : Polynomial (MvPolynomial (Fin p) ℂ)) : complexify
 theorem exists_polynomial_growth_on_period_points {p m : ℕ} (Z : PeriodRepresentation p) (S : Fin m → Polynomial (MvPolynomial (Fin p) ℂ)) :
     ∃ (B : ℝ) (c : ℕ), ∀ q ∈ Z.periodPoints2, ∀ i, ‖(S i).eval₂ (eval q.1) q.2‖ ≤ B * (1 + normSq2 q.1) ^ c := by
   have r : ∀ q : Z.periodPoints2, 1 ≤ (fun q : Z.periodPoints2 => 1 + normSq2 q.1.1) q := fun q => le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => sq_nonneg _)
-  have g : ∀ i, Analytic7.GroundRelation (fun q : Z.periodPoints2 => 1 + normSq2 q.1.1) fun q => ‖(S i).eval₂ (eval q.1.1) q.1.2‖ := fun i =>
+  have g : ∀ i, Analytic7.HasPolyUpperBound (fun q : Z.periodPoints2 => 1 + normSq2 q.1.1) fun q => ‖(S i).eval₂ (eval q.1.1) q.1.2‖ := fun i =>
     Analytic7.polyGrowth_eval_at_monic_root (ξ := fun q : Z.periodPoints2 => q.1.1) (t := fun q : Z.periodPoints2 => q.1.2) r (fun q => norm_le_one_add_sum_sq q.1.1) Z.monic (fun q => q.2.1) (S i)
-  obtain ⟨B, c, -, inducedMap⟩ := Analytic7.GroundRelation.sum2 (f := fun i (q : Z.periodPoints2) => ‖(S i).eval₂ (eval q.1.1) q.1.2‖) r Finset.univ g
+  obtain ⟨B, c, -, inducedMap⟩ := Analytic7.HasPolyUpperBound.sum2 (f := fun i (q : Z.periodPoints2) => ‖(S i).eval₂ (eval q.1.1) q.1.2‖) r Finset.univ g
   refine ⟨B, c, fun q hq i => le_trans ?_ (inducedMap ⟨q, hq⟩)⟩
   exact Finset.single_le_sum (f := fun i => ‖(S i).eval₂ (eval q.1) q.2‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ i)
 

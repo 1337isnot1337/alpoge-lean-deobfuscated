@@ -33,7 +33,7 @@ theorem ack_six_add_le_ack_twenty_one {b t x : ℕ} (h : b ≤ t) (l : x ≤ ack
   simp only [ack_two]
   change _ ≤ 2 * ack 21 t + 3
   omega
-theorem shifted_iterate_le_ack {F : ℕ → ℕ} (g : GroundRelation F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) {a y : ℕ} (b : ContainsSpecialLinear2 a) (l : a + 99 ≤ y) (m : ℕ) :
+theorem shifted_iterate_le_ack {F : ℕ → ℕ} (g : MonotoneWithAckermannLowerBound F) (h : ∀ R, ContainsSpecialLinear2 R → F R ≤ ack 18 R) {a y : ℕ} (b : ContainsSpecialLinear2 a) (l : a + 99 ≤ y) (m : ℕ) :
     (fun d => hxPolar F (d + a))^[m] y ≤ ack 21 (y + m) := by
   induction m with
   | zero => exact (lt_ack_right _ _).le
@@ -51,7 +51,7 @@ theorem shifted_iterate_le_ack {F : ℕ → ℕ} (g : GroundRelation F) (h : ∀
     omega
 
 theorem adjoin_eq_top_of_tower_generators (fx : GrowthBounds.IsTrivialOn) (lv : F.CanonicalHeights2) (sp : LevelThreeSpecialSetSpec) (defectIdeal : LatticeIndexBound) (adjugateTracePairing : complexEquivalenceExtension) : U.AutomorphicZilberPinkReduction := fun baseInput deriveLe auxStep auxBound mv F ok zeroAddShift n L J Γ s m scaleChain i => by
-  have g := ok.inducedMap.1.toGroundRelation
+  have g := ok.inducedMap.1.toMonotoneWithAckermannLowerBound
   have b : ContainsSpecialLinear2 (s + 65536) := le_add_self
   have o : ∀ i, s ≤ (scaleOfGrowthBound g b).affineLineGrading i := fun i => le_self_add.trans ((scaleOfGrowthBound g b).up (Nat.zero_le i))
   have hScaleBound : ∀ i, Small2 L ((scaleOfGrowthBound g b).affineLineGrading i) := fun i => ⟨scaleChain.1.trans (o i), fun a j k => (scaleChain.2 a j k).trans (Int.ofNat_le.2 (o i))⟩

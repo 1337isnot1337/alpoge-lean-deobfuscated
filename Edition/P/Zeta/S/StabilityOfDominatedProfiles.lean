@@ -31,7 +31,7 @@ theorem profile_stability_of_le : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroDensi
   obtain ⟨k₁, c₁, hStepOne⟩ := profile_stability_of_top_stability (L := L) k
   obtain ⟨k₂, c₂, hStepTwo⟩ := descent_of_two_gram_lower_bounds (L := L) 0 k₁
   obtain ⟨k₃, c₃, hStepThree⟩ := AdditiveCouplingBounds.auxiliary_structure_of_components (L := L) k₂
-  obtain ⟨c₄, hFour⟩ := AdditiveCouplingBounds.controlled_approx_of_same_point (L := L) k₂
+  obtain ⟨c₄, hFour⟩ := AdditiveCouplingBounds.dist_add_restrictedGather_combinedOutput_le (L := L) k₂
   obtain ⟨cFrame, hframe⟩ := AdditiveCouplingBounds.eventual_base_mem (L := L)
   obtain ⟨c₆, hSix⟩ := AdditiveCouplingBounds.size_params_top (L := L)
   refine ⟨k₃, max c₁ (max c₂ (max c₃ (max c₄ (max cFrame c₆)))), ?_⟩

@@ -115,7 +115,7 @@ theorem norm_exp_div_two_mul (M : ℕ) (z : ℂ) : ‖ex (z / (2 * M))‖ = Real
     re_ofReal_mul]
   simp
 
-theorem controlled_approx_of_same_point (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) {M : ℕ} (M0 : 0 < M) (a : D.NilpotentConeData) {x₀ : Vec2 D.n ℝ}
+theorem exists_lower_bound_of_tendsto_ne_zero (ch : BoundedFrobeniusPrime) (idealUnit : domainAutomorphismProperties) (cn : ProjectiveThetaImageInvariance) (guardedPhi : SideFactorFamily) {M : ℕ} (M0 : 0 < M) (a : D.NilpotentConeData) {x₀ : Vec2 D.n ℝ}
     (hx : x₀ ∈ D.X) {k f} {l : ℂ} (hf : D.hFLe3 M k f) (hLNe2 : l ≠ 0)
     (h : ∀ y : ℝ → Vec2 D.n ℝ, (∀ t : ℝ, 0 ≤ t → D.shift_invariant_of_le (a.coordVal fun _ => I * t) x₀ (y t)) →
       Tendsto (fun t : ℝ => f (y t) / D.idx5 (D.e2 (a.coordVal fun _ => I * t)) x₀ ^ k) atTop (𝓝 l)) :
@@ -206,7 +206,7 @@ theorem finite_cusp_cover_of_inputs (hc : Lie.Comparison2) (ch : BoundedFrobeniu
       simpa [countable_algebraicClosure_rat, matrixCentralizer] using congrArg ofReal (congrFun (hρ j) q).symm
     simp only [Datum2.NilpotentConeData.coordVal, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, this, Finset.sum_mul, Finset.mul_sum, mul_assoc]
     exact Finset.sum_comm) hx
-  obtain ⟨R, hRNonneg3, hRBound⟩ := controlled_approx_of_same_point ch idealUnit cn guardedPhi M0 a hx hf hLNe2 hCoeffTendsto
+  obtain ⟨R, hRNonneg3, hRBound⟩ := exists_lower_bound_of_tendsto_ne_zero ch idealUnit cn guardedPhi M0 a hx hf hLNe2 hCoeffTendsto
   have up := fun x hx => a.pos (fun _ => I * R) (fun _ => by simpa using hRNonneg3) x hx
   have co := fun x hx y t => (cn D).1 _ (isAutomorphism_e2_shift idealUnit a fun _ => I * R) x hx y t
   have hNormPos : 0 < ‖D.idx5 (D.e2 (a.coordVal fun _ => I * R)) x₀‖ := (up x₀ hx).elim fun y t => norm_pos_iff.2 (co _ hx y t).1

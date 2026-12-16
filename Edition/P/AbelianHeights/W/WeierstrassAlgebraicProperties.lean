@@ -1,7 +1,7 @@
 /- Reading edition
-Expresses a projective Weierstrass polynomial as an irreducible cubic to prove primality
-and vanishing divisibility over algebraically closed fields, proves nonsingularity for
-elliptic curves, and computes 2-torsion cardinality as four.
+Proves primality and divisibility results for the projective Weierstrass
+cubic. Over an algebraically closed field of characteristic zero, counts
+four points of order dividing two in both affine and projective models.
 -/
 
 import P.AbelianHeights.G.GoodReductionAbelianVarietyStatements

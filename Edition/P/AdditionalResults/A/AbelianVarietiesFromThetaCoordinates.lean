@@ -116,7 +116,7 @@ theorem exists_abelian_variety_of_torus_param {E J : Type} [NormedAddCommGroup E
       obtain ⟨z, -, c, -, -, e⟩ := h.exists_torsion_mul_eval_ne_zero ⟨_, c, hCoordEq26⟩ ⟨_, d, hRemaining2⟩
       exact e (v _ H z c)⟩ (fun _ => AddMonoidHom.id _)
     (fun g a => ⟨1, funext fun j => (g.2 _ ⟨_, rfl⟩).trans (one_mul _).symm⟩) fun a₀ => by
-      obtain ⟨p, d, p1, p2, hAddLaw⟩ := h.additionLawsExistIff (J := Fin 2) (.proj 0 - .proj 1)
+      obtain ⟨p, d, p1, p2, hAddLaw⟩ := h.hasMultihomogeneousRepresentation_comp_linear (J := Fin 2) (.proj 0 - .proj 1)
         (fun z k => sub_mem (k 0) (k 1)) fun j => (![a₀.1, a₀.2] j).out
       refine ⟨p, d, p1, p2, fun a => ?_⟩
       obtain ⟨c, e⟩ := hAddLaw fun j => (![a.1, a.2] j).out

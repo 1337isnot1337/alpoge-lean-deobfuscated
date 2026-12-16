@@ -56,7 +56,7 @@ theorem bounded_generators_of_connected_cover {G Y : Type} [Group G] [Topologica
     ((inv_mul_cancel γ).symm ▸ z0 b)
 
 variable {κ : Type} [Fintype κ] {c c' : ℝ} {χ : κ → ℝ}
-theorem controlled_approx_of_same_point {Y : Type} {l : Filter Y} {Q : Y → Matrix κ κ ℝ} {Q₀ : Matrix κ κ ℝ} (t : ∀ i j, Tendsto (Q · i j) l (𝓝 (Q₀ i j)))
+theorem eventually_entry_and_quadratic_bounds_of_tendsto {Y : Type} {l : Filter Y} {Q : Y → Matrix κ κ ℝ} {Q₀ : Matrix κ κ ℝ} (t : ∀ i j, Tendsto (Q · i j) l (𝓝 (Q₀ i j)))
     (c0 : 0 < c') (h : 2 * c' ≤ c) (p : ∀ i, 0 < χ i) (a : ∀ i j, c * |Q₀ i j| ≤ χ i)
     (b : ∀ m : κ → ℝ, c * ∑ i, χ i * m i ^ 2 ≤ m ⬝ᵥ Q₀ *ᵥ m) :
     ∀ᶠ y in l, (∀ i j, c' * |Q y i j| ≤ χ i) ∧ ∀ m : κ → ℝ, c' * ∑ i, χ i * m i ^ 2 ≤ m ⬝ᵥ Q y *ᵥ m := by

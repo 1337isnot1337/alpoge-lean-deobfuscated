@@ -29,7 +29,7 @@ theorem consequence_of_common_and_shared (p : φᵀ * killingMatrix2 D.L ℚ * (
   exact trace_zero_on_real_span (augmentedCoords η).1 (cast_matrix_preserves_killing a) killing_matrix_transpose p _ _ w⟩
 
 theorem holds (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (tensor2 : ModelDimensionFormula) (inner_frame_apply_eq_matrix_sum : hDivMulLe.BoundedThetaSetupExists) (red : PureShimura2.AdaptedPolynomialBasis) (periodLinearMap : PureShimura2.F.FiniteTranslatesMeetingReducedSet) (homogeneous4 : EntrywiseAnalyticAt.automorphicFormsClosure) (bp : EntrywiseAnalyticAt.finiteCover) (sl : EntrywiseAnalyticAt.localSliceParametrization) (guardedPhi : EntrywiseAnalyticAt.SideFactorFamily)
-    (fg : hDivMulLe.ProjectiveEmbeddingFromForms) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (g : GroundRelation F) (gatherAt : AdaptedPolynomialBasis F) : ColumnTransferFromRankEmbeddings F := fun H D φ R rowJet rowBound s' s sq b em B t M lv => by
+    (fg : hDivMulLe.ProjectiveEmbeddingFromForms) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (g : MonotoneWithAckermannLowerBound F) (gatherAt : AdaptedPolynomialBasis F) : ColumnTransferFromRankEmbeddings F := fun H D φ R rowJet rowBound s' s sq b em B t M lv => by
   obtain ⟨h, e0, -⟩ := basis_change_eval_wronskian s' s b
   obtain ⟨j, hjSpec, hFirstCond, hSum, hRest⟩ := exists_pullback_automorphic_factor cn tensor2 inner_frame_apply_eq_matrix_sum red periodLinearMap homogeneous4 bp sl guardedPhi fg hDivMulLe.IntegralityLevel2.congruence_level_transfer D H φ R R s s' b
   have e1 := (Nat.div_le_self D.n H.n).trans rowBound.2.1.1

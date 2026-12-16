@@ -138,7 +138,7 @@ theorem galois_action_on_coords {x₀ y : Vec2 D.n ℂ} (a₀ : GaloisFixedImage
   refine e.elim (k c1 (r.co o')) fun e => ?_
   have := k c1.symm (h' := -h o') ⟨neg_mem (r.co o').1, fun i => by rw [map_neg, (r.co o').2, dotProduct_neg, Int.cast_neg]⟩ e
   rwa [coord_neg_of_weights_sum_zero d.σ c c1.of_equiv2, neg_smul_neg, neg_sq, add_comm (y (op o') • _), mul_right_comm _ (y (op o'))] at this
-theorem controlled_approx_of_same_point {a₀} {y : Vec2 D.n ℂ} (m₀ : a₀ ∈ 𝔱) (n₀ : ∀ o ∈ s, diagEntryForm H o (P⁻¹ *ᵥ permutationTags (countable_algebraicClosure_rat a₀)) ≠ 0) (a : GaloisFixedImage P y) : ∀ᶠ ε : ℝ in 𝓝 0,
+theorem eventually_exists_domain_perturbation {a₀} {y : Vec2 D.n ℂ} (m₀ : a₀ ∈ 𝔱) (n₀ : ∀ o ∈ s, diagEntryForm H o (P⁻¹ *ᵥ permutationTags (countable_algebraicClosure_rat a₀)) ≠ 0) (a : GaloisFixedImage P y) : ∀ᶠ ε : ℝ in 𝓝 0,
     ∃ y₁ ∈ D.X, ∃ z : Fin D.n → ℂ, (∀ o ∈ s, z o ^ 2 = diagEntryForm H o (P⁻¹ *ᵥ permutationTags (countable_algebraicClosure_rat a₀)) ^ 2 + ε ^ 2 * (m o / 2 * y o * y (op o))) ∧
       permutationTags y₁ = P *ᵥ (P⁻¹ *ᵥ permutationTags D.y₀ + ∑ o ∈ s, (diagEntryForm H o (P⁻¹ *ᵥ permutationTags D.y₀) / 2) •
         ((z o)⁻¹ • (diagEntryForm H o (P⁻¹ *ᵥ permutationTags (countable_algebraicClosure_rat a₀)) • h o + (ε * y o) • basisVec3 o + (ε * y (op o)) • basisVec3 (op o)) - h o)) := by

@@ -26,7 +26,7 @@ open Siegel2.F (coordForm embed2)
 variable {D : Datum2} {Γ Γ' : Subgroup (IntGL D.n)} {M N k j : ℕ} {f : Vec2 D.n ℝ → ℂ} {g g' : SquareMatrix D.n ℝ} {β γ δ : IntGL D.n}
   {x y : Vec2 D.n ℝ} {U : ShiftedBaseIndex D.n} {B : Set (Vec2 D.n ℝ)}
 
-theorem inducedMap (D : Datum2) (Γ : Subgroup (IntGL D.n)) : GroundRelation (modularFormSet D Γ) :=
+theorem inducedMap (D : Datum2) (Γ : Subgroup (IntGL D.n)) : IsGradedFunctionAlgebra (modularFormSet D Γ) :=
   ⟨fun c => ⟨(relMatrix D).algebraMap_mem c, fun _ _ _ _ => by rw [pow_zero, one_mul]⟩,
     fun k => ⟨(relMatrix D).zero_mem, fun _ _ _ _ => (mul_zero _).symm⟩,
     fun k f a g b => ⟨(relMatrix D).add_mem a.1 b.1, fun γ c y m => by rw [Pi.add_apply, Pi.add_apply, a.2 γ c y m, b.2 γ c y m, mul_add]⟩,

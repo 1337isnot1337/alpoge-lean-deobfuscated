@@ -20,7 +20,7 @@ open hDivMulLe.GradedRelations (mem_coefficientSpace_iff2 grading_rep)
 attribute [local irreducible] A
 variable {F : ℕ → ℕ} {R a j : ℕ} {σ τ : Type}
 
-theorem le_of_le_ack (g : GroundRelation F) (h : a ≤ A j R) (l : j ≤ 9 := by decide) : a ≤ F R := (Setup6.up h l).trans (g.le R)
+theorem le_of_le_ack (g : MonotoneWithAckermannLowerBound F) (h : a ≤ A j R) (l : j ≤ 9 := by decide) : a ≤ F R := (Setup6.up h l).trans (g.le R)
 theorem definable_coordinate_ne_zero {α : Type} [FiniteCoords ℂ α] (l : 1 ≤ R) (i) : coeffBound2 R fun x : α => FiniteCoords.e (K := ℂ) x i ≠ 0 := fun w x w' x' e h z =>
   h (P.rel (T := complexEquality) (P.co (P.identity_bound l) i) (P.constantLift (b := (0 : ℂ)) fun _ => AlgebraicHeight.bounded_zero3 l) w' x' w x (P.eqv_symm2 e) z)
 theorem bounded_proj_coords_product (B : ContainsSpecialLinear2 R) {x : σ → ℂ} {y : τ → ℂ} (h : HasBoundedProjectiveCoords R x) (h' : HasBoundedProjectiveCoords R y) : HasBoundedProjectiveCoords (A 1 R) fun i : σ × τ => x i.1 * y i.2 := by
@@ -61,7 +61,7 @@ theorem definable_product_condition (B : ContainsSpecialLinear2 R) (l : Fintype.
     d2 w p w' p' e h.2.2⟩
 end
 
-theorem cone2 (hCover31 : CompactProjectiveRealization) (frameZeroSet : BoundedProjectiveClosure) (F : ℕ → ℕ) (g : GroundRelation F) : ProjectiveThetaImageInvariance F := fun D R Q B hB M w r θ l s bs v => by
+theorem cone2 (hCover31 : CompactProjectiveRealization) (frameZeroSet : BoundedProjectiveClosure) (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) : ProjectiveThetaImageInvariance F := fun D R Q B hB M w r θ l s bs v => by
   obtain ⟨⟨𝒯, b, one⟩, w0, hAtZero3, -, full⟩ := bs
   have hSpecialB : ContainsSpecialLinear2 B := le_trans Q.sd.1 hB
   have n1 : D.n ≤ B := Q.sd.2.1.1.trans hB
@@ -91,7 +91,7 @@ theorem cone2 (hCover31 : CompactProjectiveRealization) (frameZeroSet : BoundedP
   exact b.model.image p' (fun h => n (congrFun h t)) ⟨_, a, by rwa [Finset.prod_singleton]⟩
     (Z _ _ _ _ e fun j P q h => (MixedShimura2.toFiltration_smul2 q _ _).trans (mul_eq_zero_of_right _ (h y m)))
 
-theorem theta_pair_invariance_reduction (lv : PureShimura2.F.CanonicalHeights2) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (nu : HasLocalProductExpansion.NumericalBounds) (cl : SchemeClassFromZeroBound) (F : ℕ → ℕ) (g : GroundRelation F) : ThetaPairInvarianceReduction F :=
+theorem theta_pair_invariance_reduction (lv : PureShimura2.F.CanonicalHeights2) (ho : HasLocalProductExpansion.HolomorphicFunctionAxioms) (nu : HasLocalProductExpansion.NumericalBounds) (cl : SchemeClassFromZeroBound) (F : ℕ → ℕ) (g : MonotoneWithAckermannLowerBound F) : ThetaPairInvarianceReduction F :=
   fun ld cn D D' α z M' R sd hCore l' sα sz mp M w w' r r' θ θ' Q l s bs bs' v v' => by
   obtain ⟨Γ, q, k, hGammaSpec, q0, hqBound, G⟩ := ld D D' α z M' R sd hCore l' sα sz mp
   have C := cn D R Q R le_rfl M w r θ l (by omega) bs v

@@ -44,7 +44,7 @@ theorem gram_gather_combination_le (hH : Quantitative2.BandApproximantExists L) 
   obtain ⟨topConst, hT⟩ := CopyFrameBounds2.top (L := L)
   obtain ⟨cN, hN⟩ := CopyFrameBounds2.norm (L := L) κ
   obtain ⟨orthConst, hO⟩ := CopyFrameBounds2.trace_zero_on_real_span hH κ (k + 1)
-  obtain ⟨compatConst, hD⟩ := CopyFrameBounds2.controlled_approx_of_same_point hH κ (k + (κ + 3) + 1)
+  obtain ⟨compatConst, hD⟩ := CopyFrameBounds2.dist_reduce_weightedCopySum_combinedOutput_le hH κ (k + (κ + 3) + 1)
   refine ⟨topConst + cN + orthConst + compatConst, fun E hE F hM a₀ a₁ w ha₀ ha₁ hs₀ hs₁ hw => ?_⟩
   have hMono : ∀ c', c' ≤ topConst + cN + orthConst + compatConst → E.withinBounds c' := fun _ h => hE.mono h
   obtain ⟨W, hWMem, hWProp, hWAux10⟩ := hT E (hMono topConst (by omega)) F

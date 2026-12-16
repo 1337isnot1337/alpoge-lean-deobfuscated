@@ -95,7 +95,7 @@ theorem exists_representation_with_sl2_images {r : ℕ} {A : Matrix (Fin r) (Fin
       simp [pow_two]
   · rw [comp_ad_mulVec, lie, ((hEmbeddingOrRhoZero _).resolve_left u i).1]; simp
 theorem rep_basis_bounded {r N₀ : ℕ} {A : Matrix (Fin r) (Fin r) ℤ} (P : Lie.RationalSlTwoFrame D.L J E A ⊤) {s : Finset (IntVector r)} (hIndexJ : J ∈ D.X) (cm : Lie.IsSpecialPoint E)
-    (g₀ : PureShimuraBounds2.GroundRelation 𝔉) (ln : GaloisAnnihilatorHeightBound 𝔉) (sl : PureShimuraBounds2.LatticeExpressionJoinBound.BoxRow N₀ D.L) (sp : PureShimuraBounds2.LatticeExpressionJoinBound.SubFamily N₀ P) (ci : Fintype.card s ≤ N₀) {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 s}
+    (g₀ : PureShimuraBounds2.MonotoneWithAckermannLowerBound 𝔉) (ln : GaloisAnnihilatorHeightBound 𝔉) (sl : PureShimuraBounds2.LatticeExpressionJoinBound.BoxRow N₀ D.L) (sp : PureShimuraBounds2.LatticeExpressionJoinBound.SubFamily N₀ P) (ci : Fintype.card s ≤ N₀) {ρ : Vec2 D.n ℂ →ₗ[ℂ] weights5 s}
     (lie : ∀ x y, ρ (ad D.L ℂ x *ᵥ y) = ρ x * ρ y - ρ y * ρ x) (directionVector2 : (∀ i, ρ (P.e i) = IsRelated s i ∧ ρ (P.f i) = (IsRelated s i)ᵀ) ∧
       ∀ x, (∀ i, ad D.L ℂ x *ᵥ P.e i = 0 ∧ ad D.L ℂ x *ᵥ P.f i = 0) → ρ x = 0) (k) : PureShimuraBounds2.LatticeExpressionJoinBound.Condition (𝔉^[7] N₀) (ρ (Pi.single k 1)) := by
   have l := PureShimuraBounds2.LatticeExpressionJoinBound.up g₀ N₀ 0 2

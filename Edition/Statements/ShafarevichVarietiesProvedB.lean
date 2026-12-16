@@ -1,8 +1,8 @@
 /- Reading edition
-The argument lifts the equivalence of the two smoothness predicates through the
-definitions of general, canonically polarised, minimal and rigid varieties. It then
-preserves the computable bound and both finite sets of representatives while translating
-the hypotheses of the three conclusions.
+The proof transfers smoothness to the definitions of general and
+canonically polarised varieties, minimal surfaces and rigidity. It
+keeps the same computable bound and the same two finite sets of
+representatives when passing between the public and imported statements.
 -/
 
 import Statements.ShafarevichVarieties

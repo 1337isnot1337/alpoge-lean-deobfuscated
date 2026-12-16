@@ -11,7 +11,7 @@ open MvPolynomial Set UniformBounds2
 open BoundContext (Over)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 variable {k K σ : Type} [Field k] [Field K] [Algebra k K] [DecidableEq σ] {O : ValuationSubring K} {y : σ → K} {D : σ → Derivation k K K} {π : K}
-theorem shiftDerivation (du : ∀ a b, D a (y b) = if a = b then 1 else 0) (a : σ) (p : MvPolynomial σ k) : D a (aeval y p) = aeval y (pderiv a p) := by
+theorem derivation_aeval_eq_aeval_pderiv (du : ∀ a b, D a (y b) = if a = b then 1 else 0) (a : σ) (p : MvPolynomial σ k) : D a (aeval y p) = aeval y (pderiv a p) := by
   induction p using MvPolynomial.induction_on with
   | C c => rw [aeval_C, Derivation.map_algebraMap, pderiv_C, map_zero]
   | add p q h h' => simp only [map_add, h, h']
@@ -51,7 +51,7 @@ theorem ord2 [CharZero k] (hOver9 : Over k O) (du : ∀ a b, D a (y b) = if a = 
     by_cases z : p.totalDegree = 0
     · exact (pow_le_one' un.2.1.le _).trans (c0 p p0 z)
     obtain ⟨m, q, a, e⟩ : ∃ m ∈ p.support, ∃ a, m a ≠ 0 := by simpa only [totalDegree_eq_zero_iff, not_forall, exists_prop] using z
-    refine low (hCancels11 a) un (shiftDerivation du a p ▸ ih _ (fun c => ?_) (Finset.sup_le fun s w => ?_))
+    refine low (hCancels11 a) un (derivation_aeval_eq_aeval_pderiv du a p ▸ ih _ (fun c => ?_) (Finset.sup_le fun s w => ?_))
     · have := coeff_pderiv (i := a) p (m - Finsupp.single a 1)
       rw [c, tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.pos_of_ne_zero e))] at this
       exact mul_ne_zero (mem_support_iff.1 q) (Nat.cast_add_one_ne_zero _) this.symm

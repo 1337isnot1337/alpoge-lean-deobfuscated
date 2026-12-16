@@ -1,7 +1,7 @@
 /- Reading edition
-Proves membership of polynomial evaluations in intermediate fields, relates bivariate
-evaluation over empty-sum variables to univariate polynomial evaluation, and derives an
-effective monic relation statement from auxiliary size hypotheses.
+Dropping the empty summand from the coefficient variables commutes with
+evaluation. The proof uses this identity and closure of intermediate fields
+under polynomial evaluation to establish the effective monic relation.
 -/
 
 module

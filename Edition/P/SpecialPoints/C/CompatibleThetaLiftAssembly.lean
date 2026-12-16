@@ -67,7 +67,7 @@ theorem height_dominated_scaled_monomial (p : 0 < a) (h : Db D k u) : Db D (k * 
   exact pow_le_pow_left₀ (by positivity) (binaryEncode p _) j⟩
 theorem translate_family_apply (y) : translateFamily D β k θ y = fun i => (D.idx5 ((realMatrix β).map Complex.ofReal) y ^ k)⁻¹ * θ (realMatrix β *ᵥ y) i :=
   funext fun _ => div_eq_inv_mul _ _
-theorem totalVariationDistance (g : GroundRelation F) (t : FiniteFamilyFormExpansion F^[3]) (q : BoundedFormData F D R) (b : R ≤ B) (l : logT M B) {η : Vec2 D.n ℝ → Fin s → ℂ} (e : w = k * a)
+theorem totalVariationDistance (g : MonotoneWithAckermannLowerBound F) (t : FiniteFamilyFormExpansion F^[3]) (q : BoundedFormData F D R) (b : R ≤ B) (l : logT M B) {η : Vec2 D.n ℝ → Fin s → ℂ} (e : w = k * a)
     (z : w + s + 1 + r ^ a ≤ B) (bs : ExpansionTermIndex M w η) (v : Val F D B η) (coordForm : ∀ i, D.hFLe3 M k (u · i)) (complexDimension2 : Db D k u) (v' : Val F^[2] D B u) :
     HasScaledHomogeneousExpansion D (flagWeightsSatisfy (F^[27] B)) 1 η (hVertical D a u) := by
   subst e
@@ -141,7 +141,7 @@ theorem exists_root_of_pow_eq (it : scaleFactor5.ChartAnalyticityLaws) {τ : ℂ
 
 theorem compatible_lifts_assembly (lv : PureShimura2.F.CanonicalHeights2) (overflow_le_bucket_capacity : PureShimura2.F.SpecialLieStructure) (map_arithmeticAction2 : PureShimura2.F.LieDomainTransportByIsomorphism) (frameworkInput : PureShimura2.F.SpecialPointCountabilityAndDensity) (cn : EntrywiseAnalyticAt.ProjectiveThetaImageInvariance) (haStep : EntrywiseAnalyticAt.automorphicFormsClosure) (hc : Lie.Comparison2) (ce : Lie.PeriodDomainCompatibility)
     (finiteIndex : HasLocalProductExpansion.ComponentBoundsTransfer) (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (el : scaleFactor5.SpecialPointStructure2) (it : scaleFactor5.ChartAnalyticityLaws) (logDetDefect : scaleFactor5.BoundedGenericLift2) (pf : scaleFactor5.ValuationLowerBound2) (one : CompatibleLiftAtFixedPoint) (dg : HeightDominationExtension) (bounded_contracting_stabilizers : BoundedContractingStabilizers (A 20))
-    (g : GroundRelation F) (hIterate6 : FiniteFamilyFormExpansion F^[3]) (ac : BoundedThetaActionMatrices F) (co : ProjectiveThetaImageInvariance F) : CompatibleLiftsFromNormalizedTheta F := fun D R Q H K Y hY B hB N L σ f => by
+    (g : MonotoneWithAckermannLowerBound F) (hIterate6 : FiniteFamilyFormExpansion F^[3]) (ac : BoundedThetaActionMatrices F) (co : ProjectiveThetaImageInvariance F) : CompatibleLiftsFromNormalizedTheta F := fun D R Q H K Y hY B hB N L σ f => by
   obtain ⟨s, e, hIterateAdd⟩ : ∃ s : Sc, (∀ j, s.affineLineGrading j = F^[j] B) ∧ ∀ i j, F^[i] (s.affineLineGrading j) = s.affineLineGrading (i + j) :=
     ⟨scaleOfGrowthBound g (le_trans Q.sd.1 hB), fun _ => rfl, fun i j => (Function.iterate_add_apply F i j B).symm⟩
   replace f : ∀ j ≤ 99 * 99, IsTrivialOn (s.affineLineGrading j) σ := fun j l z h =>

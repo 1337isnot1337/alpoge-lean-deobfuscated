@@ -21,52 +21,52 @@ structure IsMultiplicativeFiltration {K S : Type} [Field K] [CommRing S] [Algebr
   one : (1 : S) ∈ Φ 0
   mul : ∀ a b, Φ a * Φ b ≤ Φ (a + b)
 
-def GroundRelation (p m : ℕ) {K S κ : Type} [Field K] [CommRing S] [Algebra K S]
+def HasWittFiltrationBound (p m : ℕ) {K S κ : Type} [Field K] [CommRing S] [Algebra K S]
     (Φ : ℤ → Submodule K S) (ω : (CoordIndex fun _ : κ => m + 1) → ℤ) (γ : ℤ)
     (a : WittVector p (CoordPolynomial S fun _ : κ => m + 1)) : Prop :=
   ∀ j ≤ m, ∀ I, (a.coeff j).coeff I ∈ Φ (Finsupp.weight ω I - p ^ j * (γ - 2 * j))
 
-section GroundRelation
+section HasWittFiltrationBound
 variable {p : ℕ} [Fact p.Prime] {m : ℕ} {K S κ : Type} [Field K] [CommRing S] [Algebra K S]
   {Φ : ℤ → Submodule K S} {ω : (CoordIndex fun _ : κ => m + 1) → ℤ}
 
-theorem GroundRelation.topPath (γ : ℤ) : GroundRelation p m Φ ω γ 0 := by
+theorem HasWittFiltrationBound.topPath (γ : ℤ) : HasWittFiltrationBound p m Φ ω γ 0 := by
   intro j _ I
   simp
 
-theorem GroundRelation.mono (hΦ : IsMultiplicativeFiltration Φ) {γ γ' : ℤ} (h : γ' ≤ γ) {a} (ha : GroundRelation p m Φ ω γ a) :
-    GroundRelation p m Φ ω γ' a := by
+theorem HasWittFiltrationBound.mono (hΦ : IsMultiplicativeFiltration Φ) {γ γ' : ℤ} (h : γ' ≤ γ) {a} (ha : HasWittFiltrationBound p m Φ ω γ a) :
+    HasWittFiltrationBound p m Φ ω γ' a := by
   intro j hj I
   refine hΦ.mono ?_ (ha j hj I)
   have : (0 : ℤ) ≤ (p : ℤ) ^ j := pow_nonneg (Int.natCast_nonneg p) j
   nlinarith
 
-theorem GroundRelation.add [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} {a b}
-    (ha : GroundRelation p m Φ ω γ a) (hb : GroundRelation p m Φ ω γ b) : GroundRelation p m Φ ω γ (a + b) ∧ GroundRelation p m Φ ω γ (-a) :=
+theorem HasWittFiltrationBound.add [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} {a b}
+    (ha : HasWittFiltrationBound p m Φ ω γ a) (hb : HasWittFiltrationBound p m Φ ω γ b) : HasWittFiltrationBound p m Φ ω γ (a + b) ∧ HasWittFiltrationBound p m Φ ω γ (-a) :=
   (hSub p m K S κ Φ ω hΦ.mono hΦ.one hΦ.mul).1 γ a b ha hb
 
-theorem GroundRelation.mul [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ γ' : ℤ} {a b}
-    (ha : GroundRelation p m Φ ω γ a) (hb : GroundRelation p m Φ ω γ' b) : GroundRelation p m Φ ω (γ + γ') (a * b) :=
+theorem HasWittFiltrationBound.mul [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ γ' : ℤ} {a b}
+    (ha : HasWittFiltrationBound p m Φ ω γ a) (hb : HasWittFiltrationBound p m Φ ω γ' b) : HasWittFiltrationBound p m Φ ω (γ + γ') (a * b) :=
   (hSub p m K S κ Φ ω hΦ.mono hΦ.one hΦ.mul).2.1 γ γ' a b ha hb
 
-theorem GroundRelation.sub2 [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} {a b}
-    (ha : GroundRelation p m Φ ω γ a) (hb : GroundRelation p m Φ ω γ b) : GroundRelation p m Φ ω γ (a - b) := by
+theorem HasWittFiltrationBound.sub2 [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} {a b}
+    (ha : HasWittFiltrationBound p m Φ ω γ a) (hb : HasWittFiltrationBound p m Φ ω γ b) : HasWittFiltrationBound p m Φ ω γ (a - b) := by
   rw [sub_eq_add_neg]
-  exact (GroundRelation.add hSub hΦ ha (GroundRelation.add hSub hΦ hb hb).2).1
+  exact (HasWittFiltrationBound.add hSub hΦ ha (HasWittFiltrationBound.add hSub hΦ hb hb).2).1
 
-theorem GroundRelation.sum2 [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} {ι : Type}
+theorem HasWittFiltrationBound.sum2 [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} {ι : Type}
     (s : Finset ι) (f : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1))
-    (h : ∀ i ∈ s, GroundRelation p m Φ ω γ (f i)) : GroundRelation p m Φ ω γ (∑ i ∈ s, f i) := by
+    (h : ∀ i ∈ s, HasWittFiltrationBound p m Φ ω γ (f i)) : HasWittFiltrationBound p m Φ ω γ (∑ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using (GroundRelation.topPath γ : GroundRelation p m Φ ω γ 0)
+  | empty => simpa using (HasWittFiltrationBound.topPath γ : HasWittFiltrationBound p m Φ ω γ 0)
   | insert a s ha ih =>
     rw [Finset.sum_insert ha]
-    exact (GroundRelation.add hSub hΦ (h a (Finset.mem_insert_self a s))
+    exact (HasWittFiltrationBound.add hSub hΦ (h a (Finset.mem_insert_self a s))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))).1
 
-private theorem GroundRelation.one2 (hΦ : IsMultiplicativeFiltration Φ) :
-    GroundRelation p m Φ ω 0 (1 : WittVector p (CoordPolynomial S fun _ : κ => m + 1)) := by
+private theorem HasWittFiltrationBound.one2 (hΦ : IsMultiplicativeFiltration Φ) :
+    HasWittFiltrationBound p m Φ ω 0 (1 : WittVector p (CoordPolynomial S fun _ : κ => m + 1)) := by
   classical
   intro j _ I
   rcases Nat.eq_zero_or_pos j with rfl | hj0
@@ -79,30 +79,30 @@ private theorem GroundRelation.one2 (hΦ : IsMultiplicativeFiltration Φ) :
         MvPolynomial.coeff_zero]
     exact zero_mem _
 
-theorem GroundRelation.abelianProd [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι : Type}
+theorem HasWittFiltrationBound.abelianProd [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι : Type}
     (s : Finset ι) (g : ι → ℤ) (f : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1))
-    (h : ∀ i ∈ s, GroundRelation p m Φ ω (g i) (f i)) : GroundRelation p m Φ ω (∑ i ∈ s, g i) (∏ i ∈ s, f i) := by
+    (h : ∀ i ∈ s, HasWittFiltrationBound p m Φ ω (g i) (f i)) : HasWittFiltrationBound p m Φ ω (∑ i ∈ s, g i) (∏ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using (GroundRelation.one2 hΦ : GroundRelation p m Φ ω 0 (1 : WittVector p (CoordPolynomial S fun _ : κ => m + 1)))
+  | empty => simpa using (HasWittFiltrationBound.one2 hΦ : HasWittFiltrationBound p m Φ ω 0 (1 : WittVector p (CoordPolynomial S fun _ : κ => m + 1)))
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
-    exact GroundRelation.mul hSub hΦ (h a (Finset.mem_insert_self a s))
+    exact HasWittFiltrationBound.mul hSub hΦ (h a (Finset.mem_insert_self a s))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-theorem GroundRelation.pow [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} {a}
-    (ha : GroundRelation p m Φ ω γ a) (n : ℕ) : GroundRelation p m Φ ω (n * γ) (a ^ n) := by
+theorem HasWittFiltrationBound.pow [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} {a}
+    (ha : HasWittFiltrationBound p m Φ ω γ a) (n : ℕ) : HasWittFiltrationBound p m Φ ω (n * γ) (a ^ n) := by
   induction n with
-  | zero => simpa using (GroundRelation.one2 hΦ : GroundRelation p m Φ ω 0 (1 : WittVector p (CoordPolynomial S fun _ : κ => m + 1)))
+  | zero => simpa using (HasWittFiltrationBound.one2 hΦ : HasWittFiltrationBound p m Φ ω 0 (1 : WittVector p (CoordPolynomial S fun _ : κ => m + 1)))
   | succ n ih =>
     rw [pow_succ]
     have e : ((n + 1 : ℕ) : ℤ) * γ = n * γ + γ := by push_cast; ring
     rw [e]
-    exact GroundRelation.mul hSub hΦ ih ha
+    exact HasWittFiltrationBound.mul hSub hΦ ih ha
 
-theorem GroundRelation.map_C2 {γ : ℤ} (s : WittVector p S)
+theorem HasWittFiltrationBound.map_C2 {γ : ℤ} (s : WittVector p S)
     (hs : ∀ j ≤ m, s.coeff j ∈ Φ (-(p ^ j * (γ - 2 * j)))) :
-    GroundRelation p m Φ ω γ (WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1) s) := by
+    HasWittFiltrationBound p m Φ ω γ (WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1) s) := by
   classical
   intro j hj I
   rw [WittVector.map_coeff, MvPolynomial.coeff_C]
@@ -111,9 +111,9 @@ theorem GroundRelation.map_C2 {γ : ℤ} (s : WittVector p S)
     simpa using hs j hj
   · exact zero_mem _
 
-theorem GroundRelation.wittVariables (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} (a : κ)
+theorem HasWittFiltrationBound.wittVariables (hΦ : IsMultiplicativeFiltration Φ) {γ : ℤ} (a : κ)
     (h : ∀ j (hj : j < m + 1), (p : ℤ) ^ j * (γ - 2 * j) ≤ ω ⟨(a, j), hj⟩) :
-    GroundRelation p m Φ ω γ (wittVariables p (fun _ : κ => m + 1) S a) := by
+    HasWittFiltrationBound p m Φ ω γ (wittVariables p (fun _ : κ => m + 1) S a) := by
   classical
   intro j hj I
   have hj' : j < m + 1 := by omega
@@ -142,8 +142,8 @@ theorem GroundRelation.wittVariables (hΦ : IsMultiplicativeFiltration Φ) {γ :
     erw [hw]
     linarith
 
-theorem GroundRelation.ev_monomial_coeff_mem [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι : Type}
-    (γ : ι → ℤ) (z : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) (h : ∀ l, GroundRelation p m Φ ω (γ l) (z l))
+theorem HasWittFiltrationBound.ev_monomial_coeff_mem [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι : Type}
+    (γ : ι → ℤ) (z : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1)) (h : ∀ l, HasWittFiltrationBound p m Φ ω (γ l) (z l))
     (I' : WittMultiIndex fun _ : ι => m + 1) (I : WittMultiIndex fun _ : κ => m + 1) :
     (ev S _ z (monomial I' 1)).coeff I ∈
       Φ (Finsupp.weight ω I - Finsupp.weight
@@ -155,53 +155,53 @@ theorem GroundRelation.ev_monomial_coeff_mem [CharP K p] (hSub : WittFiltrationC
   rw [e]
   exact key
 
-theorem GroundRelation.eval [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι B : Type}
+theorem HasWittFiltrationBound.eval [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι B : Type}
     [CommRing B] (f : B →+* WittVector p (CoordPolynomial S fun _ : κ => m + 1))
-    (z : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1)) (hf : ∀ b, GroundRelation p m Φ ω 0 (f b))
-    (hz : ∀ l, GroundRelation p m Φ ω 0 (z l)) (F : MvPolynomial ι B) : GroundRelation p m Φ ω 0 (eval₂ f z F) := by
+    (z : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1)) (hf : ∀ b, HasWittFiltrationBound p m Φ ω 0 (f b))
+    (hz : ∀ l, HasWittFiltrationBound p m Φ ω 0 (z l)) (F : MvPolynomial ι B) : HasWittFiltrationBound p m Φ ω 0 (eval₂ f z F) := by
   induction F using MvPolynomial.induction_on with
   | C b => rw [eval₂_C]; exact hf b
-  | add P Q hP hQ => rw [eval₂_add]; exact (GroundRelation.add hSub hΦ hP hQ).1
+  | add P Q hP hQ => rw [eval₂_add]; exact (HasWittFiltrationBound.add hSub hΦ hP hQ).1
   | mul_X P n hP =>
     rw [eval₂_mul, eval₂_X]
-    have := GroundRelation.mul hSub hΦ hP (hz n)
+    have := HasWittFiltrationBound.mul hSub hΦ hP (hz n)
     rwa [add_zero] at this
 
-theorem GroundRelation.eval_of_totalDegree_le [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι B : Type}
+theorem HasWittFiltrationBound.eval_of_totalDegree_le [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι B : Type}
     [CommRing B] (f : B →+* WittVector p (CoordPolynomial S fun _ : κ => m + 1))
-    (z : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1)) (hf : ∀ b, GroundRelation p m Φ ω 0 (f b))
-    (hz : ∀ l, GroundRelation p m Φ ω (-1) (z l)) (F : MvPolynomial ι B) {d : ℕ} (hF : F.totalDegree ≤ d) :
-    GroundRelation p m Φ ω (-d) (eval₂ f z F) := by
+    (z : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1)) (hf : ∀ b, HasWittFiltrationBound p m Φ ω 0 (f b))
+    (hz : ∀ l, HasWittFiltrationBound p m Φ ω (-1) (z l)) (F : MvPolynomial ι B) {d : ℕ} (hF : F.totalDegree ≤ d) :
+    HasWittFiltrationBound p m Φ ω (-d) (eval₂ f z F) := by
   classical
   rw [F.as_sum, eval₂_sum]
-  refine GroundRelation.sum2 hSub hΦ _ _ fun s hs => ?_
+  refine HasWittFiltrationBound.sum2 hSub hΦ _ _ fun s hs => ?_
   rw [eval₂_monomial]
-  have hGround : GroundRelation p m Φ ω (∑ i ∈ s.support, ((s i : ℕ) : ℤ) * (-1))
+  have hGround : HasWittFiltrationBound p m Φ ω (∑ i ∈ s.support, ((s i : ℕ) : ℤ) * (-1))
       (∏ i ∈ s.support, z i ^ s i) :=
-    GroundRelation.abelianProd hSub hΦ s.support _ (fun i => z i ^ s i) fun i _ => GroundRelation.pow hSub hΦ (hz i) (s i)
-  have hmul := GroundRelation.mul hSub hΦ (hf (F.coeff s)) hGround
-  refine GroundRelation.mono hΦ ?_ hmul
+    HasWittFiltrationBound.abelianProd hSub hΦ s.support _ (fun i => z i ^ s i) fun i _ => HasWittFiltrationBound.pow hSub hΦ (hz i) (s i)
+  have hmul := HasWittFiltrationBound.mul hSub hΦ (hf (F.coeff s)) hGround
+  refine HasWittFiltrationBound.mono hΦ ?_ hmul
   have hSumLe : (s.sum fun _ e => e) ≤ F.totalDegree := le_totalDegree hs
   have hsum : (∑ i ∈ s.support, ((s i : ℕ) : ℤ)) = ((s.sum fun _ e => e : ℕ) : ℤ) := by
     simp [Finsupp.sum]
   simp only [mul_neg, mul_one, Finset.sum_neg_distrib, zero_add, hsum]
   omega
 
-theorem GroundRelation.ev_add_taylor [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι B : Type}
+theorem HasWittFiltrationBound.ev_add_taylor [CharP K p] (hSub : WittFiltrationCriterion) (hΦ : IsMultiplicativeFiltration Φ) {ι B : Type}
     [Fintype ι] [CommRing B] (f : B →+* WittVector p (CoordPolynomial S fun _ : κ => m + 1))
-    (x y : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1)) (hf : ∀ b, GroundRelation p m Φ ω 0 (f b))
-    (hx : ∀ l, GroundRelation p m Φ ω 0 (x l)) {γ : ℤ} (hγ : 0 ≤ γ) (hy : ∀ l, GroundRelation p m Φ ω γ (y l))
+    (x y : ι → WittVector p (CoordPolynomial S fun _ : κ => m + 1)) (hf : ∀ b, HasWittFiltrationBound p m Φ ω 0 (f b))
+    (hx : ∀ l, HasWittFiltrationBound p m Φ ω 0 (x l)) {γ : ℤ} (hγ : 0 ≤ γ) (hy : ∀ l, HasWittFiltrationBound p m Φ ω γ (y l))
     (F : MvPolynomial ι B) :
-    GroundRelation p m Φ ω γ (eval₂ f (fun l => x l + y l) F - eval₂ f x F) ∧
-      GroundRelation p m Φ ω (2 * γ) (eval₂ f (fun l => x l + y l) F - eval₂ f x F -
+    HasWittFiltrationBound p m Φ ω γ (eval₂ f (fun l => x l + y l) F - eval₂ f x F) ∧
+      HasWittFiltrationBound p m Φ ω (2 * γ) (eval₂ f (fun l => x l + y l) F - eval₂ f x F -
         ∑ l, eval₂ f x (pderiv l F) * y l) := by
   classical
-  have hxy : ∀ l, GroundRelation p m Φ ω 0 (x l + y l) :=
-    fun l => (GroundRelation.add hSub hΦ (hx l) (GroundRelation.mono hΦ hγ (hy l))).1
+  have hxy : ∀ l, HasWittFiltrationBound p m Φ ω 0 (x l + y l) :=
+    fun l => (HasWittFiltrationBound.add hSub hΦ (hx l) (HasWittFiltrationBound.mono hΦ hγ (hy l))).1
   induction F using MvPolynomial.induction_on with
   | C b =>
     simp only [eval₂_C, sub_self, pderiv_C, eval₂_zero, zero_mul, Finset.sum_const_zero]
-    exact ⟨GroundRelation.topPath γ, GroundRelation.topPath _⟩
+    exact ⟨HasWittFiltrationBound.topPath γ, HasWittFiltrationBound.topPath _⟩
   | add P Q hP hQ =>
     have e1 : eval₂ f (fun l => x l + y l) (P + Q) - eval₂ f x (P + Q) =
         (eval₂ f (fun l => x l + y l) P - eval₂ f x P) +
@@ -213,7 +213,7 @@ theorem GroundRelation.ev_add_taylor [CharP K p] (hSub : WittFiltrationCriterion
           (eval₂ f (fun l => x l + y l) Q - eval₂ f x Q - ∑ l, eval₂ f x (pderiv l Q) * y l) := by
       simp only [eval₂_add, map_add, add_mul, Finset.sum_add_distrib]; ring
     rw [e2, e1]
-    exact ⟨(GroundRelation.add hSub hΦ hP.1 hQ.1).1, (GroundRelation.add hSub hΦ hP.2 hQ.2).1⟩
+    exact ⟨(HasWittFiltrationBound.add hSub hΦ hP.1 hQ.1).1, (HasWittFiltrationBound.add hSub hΦ hP.2 hQ.2).1⟩
   | mul_X P n hP =>
     have hs : ∑ l, eval₂ f x (pderiv l (P * X n)) * y l =
         eval₂ f x P * y n + x n * ∑ l, eval₂ f x (pderiv l P) * y l := by
@@ -236,17 +236,17 @@ theorem GroundRelation.ev_add_taylor [CharP K p] (hSub : WittFiltrationCriterion
           (eval₂ f (fun l => x l + y l) P - eval₂ f x P) * y n := by
       rw [hs]; simp only [eval₂_mul, eval₂_X]; ring
     rw [e2, e1]
-    have hPx := GroundRelation.eval hSub hΦ f x hf hx P
-    have a1 := GroundRelation.mul hSub hΦ hP.1 (hxy n)
-    have a2 := GroundRelation.mul hSub hΦ hPx (hy n)
+    have hPx := HasWittFiltrationBound.eval hSub hΦ f x hf hx P
+    have a1 := HasWittFiltrationBound.mul hSub hΦ hP.1 (hxy n)
+    have a2 := HasWittFiltrationBound.mul hSub hΦ hPx (hy n)
     rw [add_zero] at a1
     rw [zero_add] at a2
-    have hGroundX := GroundRelation.mul hSub hΦ hP.2 (hx n)
-    have hGroundY := GroundRelation.mul hSub hΦ hP.1 (hy n)
+    have hGroundX := HasWittFiltrationBound.mul hSub hΦ hP.2 (hx n)
+    have hGroundY := HasWittFiltrationBound.mul hSub hΦ hP.1 (hy n)
     rw [add_zero] at hGroundX
     rw [← two_mul] at hGroundY
-    exact ⟨(GroundRelation.add hSub hΦ a1 a2).1, (GroundRelation.add hSub hΦ hGroundX hGroundY).1⟩
-end GroundRelation
+    exact ⟨(HasWittFiltrationBound.add hSub hΦ a1 a2).1, (HasWittFiltrationBound.add hSub hΦ hGroundX hGroundY).1⟩
+end HasWittFiltrationBound
 
 section SeparableAlgebra
 variable {K S μ : Type} [Field K] [CommRing S] [Algebra K S]

@@ -17,8 +17,8 @@ open EntrywiseAnalyticAt.Y (isAutomorphism_e2_shift rational_action_mul)
 open Siegel2 (ex)
 variable {D : Datum2} {R b c j k m : ℕ} {F : ℕ → ℕ} {t : Fin m → ℝ}
 
-instance levelPowerGrowthIterate {g : GroundRelation F} {B : ContainsSpecialLinear2 R} : levelPowerOperator (scaleOfGrowthBound g B) (F^[j] R) j := ⟨le_rfl⟩
-theorem le_iterate_of_scale_bound (g : GroundRelation F) (s : isBoundedDatum D R) {t : ℕ} (k : ℕ) {j : ℕ} [h : levelPowerOperator (scaleOfGrowthBound g s.1) t j] (l : j ≤ k := by decide) : t ≤ F^[k] R :=
+instance levelPowerGrowthIterate {g : MonotoneWithAckermannLowerBound F} {B : ContainsSpecialLinear2 R} : levelPowerOperator (scaleOfGrowthBound g B) (F^[j] R) j := ⟨le_rfl⟩
+theorem le_iterate_of_scale_bound (g : MonotoneWithAckermannLowerBound F) (s : isBoundedDatum D R) {t : ℕ} (k : ℕ) {j : ℕ} [h : levelPowerOperator (scaleOfGrowthBound g s.1) t j] (l : j ≤ k := by decide) : t ≤ F^[k] R :=
   le_affineLineGrading_of_le (scaleOfGrowthBound g s.1) t k l
 section
 variable {E : Type} [SeminormedAddGroup E] {y : E}

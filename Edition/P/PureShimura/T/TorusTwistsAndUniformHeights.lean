@@ -124,7 +124,7 @@ theorem HasLocalProductExpansion.galois_permutes_roots_up_to_sign (exists_rat_po
         rw [if_neg fun a => q ((hbMem i).1 ⟨i, a, .inl rfl⟩), if_neg fun a => q ((hbMem i).1 ⟨_, a.1, .inr (hOpOp i a.2).symm⟩)]⟩
   have hZero5 : GaloisFixedImage e.P₀ fun i => toComplex2 e.toLoc (y i) := by have := d.galoisFixed_of_rat a₁; rwa [theta_mem_projective_cone, d.affineLineGrading] at this
   obtain ⟨a₀, m₀, n₀⟩ := d.exists_torus_element_regular
-  have hProd5 := d.controlled_approx_of_same_point r m₀ (fun o u => n₀ o (r.mem_roots_map_of_eval_eq_zero o u)) hZero5
+  have hProd5 := d.eventually_exists_domain_perturbation r m₀ (fun o u => n₀ o (r.mem_roots_map_of_eval_eq_zero o u)) hZero5
   have c₀ := d.inv_mulVec_mem_zeroWeight (M.mem_degreeBlock (cast_mem_realSpan m₀))
   have r₀ := d.galoisFixed_of_rat a₀
   choose! valOrder correctionCoeff k1_2 k2 using fun o u => branchSelector t.w e.toLoc (c := diagEntryForm e.H₀ o (e.P₀⁻¹ *ᵥ permutationTags (countable_algebraicClosure_rat a₀))) (by

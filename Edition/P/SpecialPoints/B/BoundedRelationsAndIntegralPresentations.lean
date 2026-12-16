@@ -18,7 +18,7 @@ open PureShimura2 PureShimura2.MatrixGroup.AuxiliaryBounds PureShimuraBounds2.K 
 open MatrixGroup (AuxiliaryBounds)
 variable {T : AuxiliaryBounds} {m : T.termModel} {R n j : ℕ} {f : T.R} {F : ℕ → ℕ}
 theorem defectIdeal : LatticeIndexBound := SupportingConsequences.defectIdeal everyAtom.polynomial_matrix_degree_bounds everyAtom.kerFixedField everyAtom.coordinate_height_transfer everyAtom.complex_equivalence_extension everyAtom.complex_fiber_witnesses
-theorem A_le_iterated_bound (g : GroundRelation F) (R j : ℕ) (h : j ≤ 891 := by omega) : A j R ≤ hxPolar F R := aLeM g (n := 99) h R
+theorem A_le_iterated_bound (g : MonotoneWithAckermannLowerBound F) (R j : ℕ) (h : j ≤ 891 := by omega) : A j R ≤ hxPolar F R := aLeM g (n := 99) h R
 theorem aeval_coordinates_eq_eval_aeval2 (x : T.X) (P : MvPolynomial m.κ AlgNumbers) : aeval (hCrossIntegral m x) P = T.ev x (aeval m.z P) := (comp_aeval_apply ..).symm
 theorem bounded_representation_mono (h : SubFamily m n f) (l : n ≤ R) : SubFamily m R f := h.imp fun _ q => ⟨permutation_expansion_mono q.1 l, q.2⟩
 theorem bounded_integrality_mono (h : IsBoundedIntegral m n f) (l : n ≤ R) : IsBoundedIntegral m R f := h.imp fun _ q => ⟨q.1, q.2.1.trans l, fun i => bounded_representation_mono (q.2.2.1 i) l, q.2.2.2⟩
@@ -184,7 +184,7 @@ theorem bounded_integral_of_bounded_relation (r : HasLocalFactorNetwork R m.z f)
   rw [LevelVector] at u
   exact ⟨P, u, v⟩
 omit h
-variable (g : GroundRelation F)
+variable (g : MonotoneWithAckermannLowerBound F)
 include g
 theorem bounded_dependence_transitive : AlgRelTransitivity (hxPolar F) := fun _ _ _ _ R b p q _ _ _ u v => algebraic_over_mono (K.R.bounded_dependence_transitive b p q (le_affineLineGrading_of_le (hcLe3 b) _ 0) u v) (A_le_iterated_bound g R 18)
 theorem exists_integral_lift2 : IntegralLinearSolvability F := fun _ _ _ _ _ R _ b s t h p a l V v L k => K.R.exists_integral_lift2 b s everyAtom.flat t h p a (((ackIter_mono (j := 9)).trans (g.le R)).trans_lt l) V v L

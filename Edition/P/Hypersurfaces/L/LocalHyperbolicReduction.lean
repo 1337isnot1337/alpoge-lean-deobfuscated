@@ -30,7 +30,7 @@ theorem local_consequence_of_neighborhoods : ArithmeticCore.Hyperbolic2.leviForm
   obtain ⟨s1, s2, hzProp⟩ := hr z hz
   refine (s2 M hM).trans (Finset.sum_le_sum fun j _ => ?_)
   obtain ⟨f, C, a1, a2, a3⟩ := s1 (fun s => Φ (z + s • M j)) (M j ᵥ* V z) (by simp) fun a =>
-    ComplexLineHessianBounds.shiftDerivation (f := fun y => Φ y a) (b := fun y i => Φ y (δ i a)) (hAnalytic a z hzProp) ((h z hzProp).2.2 a) (M j)
+    ComplexLineHessianBounds.analyticAt_and_hasDerivAt_line (f := fun y => Φ y a) (b := fun y i => Φ y (δ i a)) (hAnalytic a z hzProp) ((h z hzProp).2.2 a) (M j)
   exact ComplexLineHessianBounds.sup2 (Ψ := fun y => W (Φ y)) hψ (M j) (fun _ => hW.1 _) (hAlgCoord z hzProp) (h z hzProp).1 a1 a2 a3 hPsiProp
 
 end SmoothHypersurfaces2
