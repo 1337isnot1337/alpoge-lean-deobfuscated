@@ -140,6 +140,51 @@ $$
 Frobenius gives the equality because $a+b=c$. The [nonvanishing](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L78-L89) uses exactly $p\nmid bc$.
 This contradicts step 3 and proves the strict lower bound on $\log R$.
 
+## 4. How the family of lifts is constructed
+
+The top-level table cites [`provide_lifts`](Edition/P/Arithmetic/P/PrimeParameterLiftFamily.lean#L70-L98) (`P.M98521`), which supplies the [`LiftFamily`](Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L22-L24) (`P.M54950`) argument of `uniform_prime_selection_bound`.
+Given a degree theory satisfying `DegreeEstimates 2000`, $n>0$, and scales $J,t$ with
+
+$$
+10^6\bigl(\operatorname{orderCutoff}(2000,n)+1\bigr)^3\le t,\qquad
+t^{530\,g(n)}\le J,\qquad
+5(2\log J+4)^n\le\sqrt t,
+$$
+
+where $g(n)=84n+94+\operatorname{orderCutoff}(2000,n)$ ([`growthParameter`](Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L20)), `LiftFamily` asks for prime-combination lifts ([`hasPrimeCombinationLifts`](Edition/P/Arithmetic/M/MonotoneLiftBoundsAndCombinations.lean#L51-L70)) across all $n$ levels. For a permitted window family, the primes range from $J^{10}$ to $2J^{10}$ and the box law has logarithmic radius $530\,g(n)t\le z\le 2J$.
+[`assemble_lifts`](Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L166-L172) combines two nested inductions to reach that radius.
+
+### Preliminary triangular induction at small radius
+
+Fix a paired system ([`PairedLevelSystems`](Edition/P/Arithmetic/P/PreliminaryLevelApproximationFramework.lean#L37-L41), `P.M78262`) of ordered level families at window width $\eta=t^{-2}$ (`low`) and slightly enlarged width [`enlargedWidth`](Edition/P/Arithmetic/P/PreliminaryLevelApproximationFramework.lean#L26) (`high`), linked to the target tower by `link`.
+The invariant [`levelApproxInvariant`](Edition/P/Arithmetic/P/PreliminaryLevelApproximationFramework.lean#L48-L55) $(k,j)$ chooses a family $y$ that is equivariant for every prime in the system. For most good primes, two `ApproxLe` bounds put $y$ between the scaled `low` level $j$ and the scaled `high` model with $j-k$ prepended digits. Its fixed-point projection is small on uniform inputs. The invariant also gives rational lifts of controlled height for inputs satisfying `SizeParams` and the budget at depth $2n+50-k$.
+
+1. **Initial column ($k=0$).** Each [`energy_step`](Edition/P/Arithmetic/B/BoxEnergyStepByFiberAveraging.lean#L257) (`P.M46881`) applies [`box_average_estimate`](Edition/P/Arithmetic/B/BoxAverageEstimateAssembly.lean#L35) (`P.M10175`) to lower $\lVert u\rVert^2$ by $\Psi$ (up to an error $23\lambda t^2$) while bounding the box-group displacement for most good primes by $3\sqrt\Psi+2e+5$. Iterating this gives [`find_approximate_fixed_point`](Edition/P/Arithmetic/A/ApproximateFixedPointIteration.lean#L120) (`P.M09101`). Combining that fixed point with [`rational_approximation`](Edition/P/Arithmetic/R/RationalApproximationByLevelReduction.lean#L26) (`P.M01936`) proves [`initial_column`](Edition/P/Arithmetic/I/InitialColumnConstruction.lean#L99) (`P.M41983`), giving `levelApproxInvariant` $(0,j)$ for every $j\le n$.
+2. **Successor column ($k\to k+1$).** [`successor_column`](Edition/P/Arithmetic/S/SuccessorColumnConstruction.lean#L238) (`P.M79209`) takes adjacent entries $(k,j)$ and $(k,j+1)$ and produces $(k+1,j+1)$ using three-point cuts at six ([`combine_adjacent_models`](Edition/P/Arithmetic/B/BoxCutApproximationAtSix.lean#L196), `P.M71915`) and iterated digit-prepending bounds ([`iterate_pre`](Edition/P/Arithmetic/I/IteratedDigitLevelComparison.lean#L58), `P.M93595`, built from [`single_pre_step`](Edition/P/Arithmetic/P/PrependDigitLevelComparison.lean#L144), `P.M11478`).
+3. **Diagonal collapse ($k=j$).** [`good_approx_of_preliminary_induction`](Edition/P/Arithmetic/I/InitialRadiusFromPreliminaryInduction.lean#L21-L43) (`P.M90697`) runs the induction on $k\le j\le n$ to reach $(j,j)$ at accuracy $a=6$. Inside [`approximation_on_diagonal`](Edition/P/Arithmetic/D/DiagonalApproximationFromVariance.lean#L23) (`P.M56764`), `j - j = 0` collapses the upper comparison to `(T.high p).G j` ([lines 79–80](Edition/P/Arithmetic/D/DiagonalApproximationFromVariance.lean#L79-L80)). Because the enlarged window width is close to $\eta$, the two-sided sandwich and variance distance bound force $y$ within $\tfrac35 t^{-a}\lambda$ of $\lambda\cdot(T.\mathrm{low}\,p).G\,j$. Rescaling by $\lambda^{-1}$ ([lines 122–133](Edition/P/Arithmetic/D/DiagonalApproximationFromVariance.lean#L122-L133)) yields `GoodApprox` at accuracy $t^{-6}$ and degree bound $\lambda^{256}$. [`small_size_lifts`](Edition/P/Arithmetic/I/InitialRadiusFromPreliminaryInduction.lean#L47-L70) converts this into [`initialRadiusApproximation`](Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L143-L146) on logarithmic radii $z\in[\Delta,30\Delta]$, where $\Delta$ is `logSizeBound n 10`.
+
+### Radius doubling and the factor $(2\log J+4)^n$
+
+For $30\Delta\le z\le 2J$, [`extend_to_larger_size`](Edition/P/Arithmetic/R/RadiusDoublingFromLineFibers.lean#L26) (`P.M19989`) proves [`radiusDoublingStep`](Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L134-L141): lifts at level $j+1$ up to half-radius $z/2+\Delta$ (error $\varepsilon_1$, degree $D_1$) and at level $j$ up to $z-\log\lfloor e^{z/2}\rfloor$ (error $\varepsilon_2$, degree $D_2$) combine into lifts at level $j+1$ up to radius $z$ with error $\varepsilon_1+\varepsilon_2+4u$ and degree $D_1+D_2+\rho\cdot\log\lfloor e^{z/2}\rfloor+\lambda^{219}$, where $\rho$ is [the degree slope](Edition/P/PrimeCoordinates/R/RationalApproximationHypotheses.lean#L35-L37) and $u=t^{-5}/\sqrt t$ ([`inductionError`](Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L32)).
+Inside `assemble_lifts`, this doubling step receives a [`lineFiberApproximation`](Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L126-L132) ([`approximate_fibre`](Edition/P/Arithmetic/L/LineFiberFromWeightedAverage.lean#L51), `P.M97899`) built from two parallel branches: a rational weighted-combination model ([`approximate_weighted_sum`](Edition/P/Arithmetic/W/WeightedCombinationRationalModel.lean#L82), `P.M27142`) and a harmonic-balance average estimate (both using the metric-cone [`half_scale_distance`](Edition/P/Arithmetic/H/HalfScaleDistanceEstimate.lean#L44) bound, `P.M75696`).
+
+Set $R=2\log J+4$, $N=\lfloor 2\log J+3\rfloor\le R-1$, and $L=\lambda^{256}$. [`induct_on_size`](Edition/P/Arithmetic/L/LevelApproximationByRadiusGrowth.lean#L101-L226) (`P.M92557`) proves [`allLevelsApproximation`](Edition/P/Arithmetic/L/LevelInductionApproximationFramework.lean#L148-L153) on $z\in[10\Delta,2J]$ by an outer induction on $j\le n$ paired with an inner halving induction of at most $N$ steps. The degree bound is $\rho j z+(2R^j-1)L$. The recurrence below bounds the excess over the linear term $\rho j z$.
+
+- At $j=0$, `graded_approximation_zero` ([lines 158–164](Edition/P/Arithmetic/L/LevelApproximationByRadiusGrowth.lean#L158-L164)) covers the entire range $10\Delta\le z\le 2J$ directly.
+- At level $j+1$, `small_size_lifts` supplies the small-radius base $[10\Delta,30\Delta]$ with error $2t^{-6}\le u$ and degree $L$ ([lines 180–187](Edition/P/Arithmetic/L/LevelApproximationByRadiusGrowth.lean#L180-L187)). Each of the $r\le N$ halving steps ([lines 188–225](Edition/P/Arithmetic/L/LevelApproximationByRadiusGrowth.lean#L188-L225)) adds the level-$j$ error plus $4u$ and the level-$j$ degree excess plus $L$. The proof uses the bounds
+
+$$
+2t^{-6}+r\bigl((5R^j-4)u+4u\bigr)\le(5R^{j+1}-4)u
+$$
+
+$$
+L+r\bigl((2R^j-1)L+L\bigr)\le(2R^{j+1}-1)L
+$$
+
+([lines 172–179](Edition/P/Arithmetic/L/LevelApproximationByRadiusGrowth.lean#L172-L179)).
+
+Finally, [`conclude_lift_family`](Edition/P/Arithmetic/D/DensityApproximationFromLevelBounds.lean#L43-L118) (`P.M28597`) invokes `allLevelsApproximation` at each level $j+1\le n$. The third hypothesis of `LiftFamily`, $5(2\log J+4)^n\le\sqrt t$, bounds the growth in the numerator. Substituting $u=t^{-5}/\sqrt t$ gives $(5R^{j+1}-4)u\le t^{-5}$ ([lines 99–104](Edition/P/Arithmetic/D/DensityApproximationFromLevelBounds.lean#L99-L104)), completing `provide_lifts`.
+
 ## How the grid argument bounds its error
 
 The [grid restriction argument](Edition/P/Auxiliary/G/GridExpansionToAsymptoticRestriction.lean#L93-L103) needs an error at most $e^{-Cn}$. Its [truncation step](Edition/P/Auxiliary/G/GridExpansionToAsymptoticRestriction.lean#L118-L126) applies the following estimate with $u,n\ge1$, $C\ge1$ and $N\ge400Cn$. Write $q=\lfloor N/100\rfloor$ and $A=q+1$. The [two error terms](Edition/P/Auxiliary/G/GridExpansionNumericalEstimates.lean#L14-L24) are
