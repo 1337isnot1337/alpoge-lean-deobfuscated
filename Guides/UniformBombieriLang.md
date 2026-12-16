@@ -6650,7 +6650,7 @@ and [generic parameter construction](../Edition/P/UniformPoints/G/GenericPointAn
 
 ### Transporting the general-type witness through field embeddings
 
-The general-type predicate is defined in [P.M44114 11–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M44114.lean#L11-L16) ([reading](../Edition/P/AdditionalResults/G/GeneralTypeForDynamicalModuli.lean#L17-L22)).
+The general-type predicate is defined in [P.M44114 11–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M44114.lean#L11-L16) ([reading](../Edition/P/AdditionalResults/G/GeneralTypeForDynamicalModuli.lean#L16-L21)).
 It includes finite generation of the field extension, not merely the
 existence of a nonzero regular differential.
 For a finite transcendence basis $z$ with index set $\operatorname{Fin}(n)$,
@@ -7165,7 +7165,7 @@ of the new element and its products with every basis coordinate.
 The given finite generation and the positive-degree and nonzero
 conditions complete the definition of general type.
 This is the precise two-direction criterion w710439
-in [P.M32657 68–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L68-L70) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L74-L76)).
+in [P.M32657 68–69](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L68-L69) ([reading](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L74-L75)).
 
 #### Restricting a discrete place and ascending general type
 
@@ -7221,7 +7221,7 @@ This yields a finite index type and basis suitable for choosing
 the target dual derivation frame.
 
 These two helpers feed the ascent theorem v121055
-in [P.M93396 8–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93396.lean#L8-L49) ([reading](../Edition/P/AdditionalResults/D/DensePeriodSubspaceAssembly.lean#L14-L55)), whose statement w456900 is at P.M32657 line 70.
+in [P.M93396 8–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93396.lean#L8-L49) ([reading](../Edition/P/AdditionalResults/D/DensePeriodSubspaceAssembly.lean#L14-L55)), whose statement w456900 is at [P.M32657 line 70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L70) ([reading line 76](../Edition/P/AdditionalResults/V/ValuationsDerivationsAndGeneralType.lean#L76)).
 Assume general type of $K/k$, finite generation of $L/F$,
 and algebraicity of $L$ over $F(j(K))$.
 Unpack the source regularity witness $(z,D,m,g)$.
