@@ -575,6 +575,61 @@ Every odd $n>24+2A$ gives an injection. The preceding theorem then implies that 
 `05/P.M15143 295–331` and `05/P.M15143 340–360` finish the integer and rational reductions.
 The [explicit theorem](../EntryPoints/project-03/FueterPolyaExplicit.lean#L16-L24) gives the same kind of injection for odd $n$ at least six iterations of $x\mapsto2^x$ starting at $421$.
 
+### From the subspace constant to $|z|\le1$, then to rational injectivity
+
+Let $U$ be the subspace constant assembled in `05/P.M86231`: the theorem `explicit_kappa40_bound` gives the uniform zero-sum radical bound for $U=\kappa_{40}(\ldots)$ (`05/P.M86231 156–158`,
+[bound](../Edition/P/Roth/C/ComputableSubspaceTheoremAssembly.lean#L204-L209); this Edition module records both `project-03` and `project-05`, so it is the correct `project-05` reading for
+`05/P.M86231`). Put $S=U(2,1,0)+U(3,1,0)$: in `05/P.M48583`, `importedSumOfTwoBounds A = A 2 1 0 + A 3 1 0` by `rfl`, the scalar is that sum applied to $U$, and `PrimitiveSumRadicalBound` for the
+scalar follows from `primitive_radical_bound_of_uniform_zero_sum` in `05/P.M32975` ([assembly](../Edition/P/Arithmetic/R/RationalPairingRadicalInputs.lean#L36-L47), `05/P.M48583 31–42`). From here on
+$A$ in `05/P.M15143` is this scalar $S$, and the hypothesis is $24+2A<n$ with $n$ odd — strict inequality, used at exactly one arithmetic step below.
+
+`05/P.M32975` first specializes the uniform estimate. Given `UniformZeroSumRadicalBound A` (the $U$ input above), $2\le n$, $x:\mathrm{Fin}(n+1)\to\mathbb Z$ with $\sum x_i=0$, no nonempty proper
+subsum vanishing, and $\gcd x=1$, it proves $|x_i|\le\exp(A\,n\,1\,0)\cdot(\prod_{p\mid\prod x_j}p)^{\binom n2+1}$ over $\mathbb R$
+([entry](../Edition/P/Arithmetic/P/PrimitiveZeroSumRadicalEstimates.lean#L23-L39), `05/P.M32975 18–34`); the underlying radical estimate is applied as an input (`w658676` there), while the conversion
+of the radical to the displayed prime product is proved. Two elementary lemmas are proved in the same module: $1\le\prod_{p\mid m}p$ (each factor prime, product positive) at `05/P.M32975 12–16`, and
+$B\rho^k\le C\rho^4$ from $B\le C$, $0\le B$, $1\le\rho$, $k\le4$ at `05/P.M32975 36–38`. The combining theorem then covers both arities at once: tuples are indexed by $\mathrm{Fin}\,r$ with $r=3$ or
+$r=4$ as the *length*, applying the entry lemma at $n=r-1\in\{2,3\}$ (so $\mathrm{Fin}(n+1)=\mathrm{Fin}\,r$), $\exp(U(2,1,0))$ and $\exp(U(3,1,0))$ are both $\le\exp S$ because the other summand is a
+nonnegative natural cast to $\mathbb R$, and the radical exponents are $\binom22+1=2$ and $\binom32+1=4$, both $\le4$ against $\rho\ge1$
+([combining](../Edition/P/Arithmetic/P/PrimitiveZeroSumRadicalEstimates.lean#L45-L56), `05/P.M32975 40–51`). The common conclusion is the usable form $|x_i|\le\exp(S)\cdot\mathrm{rad}(\prod x_j)^4$
+for primitive zero-sum tuples of length $3$ or $4$ with no vanishing proper subsum. That is `PrimitiveSumRadicalBound S`.
+
+Now `05/P.M15143` turns that bound into smallness. Its central theorem assumes $hT$ is that bound for the scalar $A$, $24+2A<n$ (strict), $r=3$ or $r=4$, $s_i\mid3$, $s_i\ne0$, $z_i\ne0$, $\sum_i
+s_iz_i^n=0$, no nonempty proper subsum of the terms $s_iz_i^n$ vanishing, and no prime dividing every $z_i$; it concludes $|z_i|\le1$ for all $i$
+([statement](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L72-L76), `05/P.M15143 67–71`). Primitivity first gives $\gcd_i(z_i^n)=1$: otherwise a prime divisor of the gcd divides every
+$z_i^n$, hence every $z_i$ (`05/P.M15143 74–89`). Let $g=\gcd_i(s_iz_i^n)$. Since each $s_i\mid3$ and $\gcd_i(z_i^n)=1$, $g\mid\gcd_i(3z_i^n)=3$; also $g\ne0$ (terms are nonzero) and $g\ge0$ by
+normalization, so $0<g\le3$ (`05/P.M15143 90–107`). Dividing by $g$ gives a primitive tuple $x_i=s_iz_i^n/g$ still summing to zero, still with no vanishing proper subsum, and with $\gcd x=1$
+(`05/P.M15143 108–128`).
+
+Suppose some $|z_i|>1$; at a maximal coordinate write $M=|z_{i_0}|$ as a real, so $M\ge2$ (`05/P.M15143 129–139`). The radical bound applied to $x$ at $i_0$ controls $|x_{i_0}|$. Its radical is at
+most $3M^4$, not just at most $\prod|z_j|$: a prime dividing $\prod x_j$ divides some $s_jz_j^n$, so it divides $s_j$ (hence $3$) or $z_j$, whence the prime factors of $\prod x_j$ are among those of
+$3\prod z_j$; that product of distinct primes divides $|3\prod z_j|\le3M^r\le3M^4$ since $M\ge1$ and $r\le4$ (`05/P.M15143 140–170`). Also $M^n\le3|x_{i_0}|$: from $s_{i_0}z_{i_0}^n=gx_{i_0}$ take
+absolute values, $|s_{i_0}|M^n=g|x_{i_0}|$, with $|s_{i_0}|\ge1$ and $g\le3$ (`05/P.M15143 171–183`). Combining, with $\exp A\le4^A$ (from $e^1\le4$), $M^n\le3\exp(A)(3M^4)^4=243\cdot4^AM^{16}$
+(`05/P.M15143 184–194`): the constants are $3\cdot3^4=243$ and $(M^4)^4=M^{16}$, exactly. In the other direction $n>24+2A$ in integers means $n\ge25+2A$, i.e. $n-16\ge9+2A$; with $M\ge2$,
+$2^{9+2A}=512\cdot4^A\le M^{n-16}$, and multiplying by $M^{16}$ gives $512\cdot4^AM^{16}\le M^n$ (`05/P.M15143 195–201`). Since $512>243$ and $4^AM^{16}>0$, this is a contradiction; hence every
+$|z_i|\le1$ (`05/P.M15143 202–203`). The strict hypothesis and the exponent $4$ in the radical bound are both load-bearing here: exponent $5$ would give $M^{20}$ and no contradiction at this
+threshold.
+
+For the collision $a^n+3b^n=c^n+3e^n$ the proper-subsum hypotheses are discharged arithmetically. For three nonzero terms summing to zero, no nonempty proper subsum vanishes (a singleton subsum is a
+term; a two-term subsum is minus the third) (`05/P.M15143 30–45`), and for four terms one additionally needs the three pair sums $y_0+y_1$, $y_0+y_2$, $y_0+y_3$ nonzero (`05/P.M15143 47–65`). The
+primitive collision theorem assumes in addition: $n$ odd, $24+2A<n$, and no prime dividing all of $a,b,c,e$; it concludes $a=c\wedge b=e$ (`05/P.M15143 211–214`). Oddness gives injectivity of
+$t\mapsto t^n$ at the start, settling $a=c$ or $b=e$ immediately (`05/P.M15143 215–224`). Two nondegeneracy facts exclude the remaining coincidences: $a^n+3b^n\ne0$ and $a^n\ne3e^n$, for otherwise the
+proved $3$-adic lemma — $x^n=3y^n$ with $2\le n$ forces $y=0$, by $\mathrm{padicValNat}_3$ modulo $n$ (`05/P.M15143 16–28`) — gives $b=e=0$ or $e=b=0$, forcing $a=c$ anyway (`05/P.M15143 226–239`).
+
+Case split on which of $a,b,c,e$ vanish. If exactly one vanishes, the collision is a three-term relation $s\cdot z^n$ sum zero — e.g. $a=0$ gives $3b^n-c^n-3e^n=0$ with $z=(b,c,e)$, $s=(3,-1,-3)$; the
+other three cases use $s=(1,-1,-3)$, $(1,3,-3)$, $(1,3,-1)$ respectively — and the three-term wrapper (`05/P.M15143 205–209`) gives $|b|,|c|,|e|\le1$ etc. (`05/P.M15143 241–282`). If none vanish it is
+the four-term relation $a^n+3b^n-c^n-3e^n=0$ with $s=(1,3,-1,-3)$; the pair-sum conditions are exactly the two nondegeneracy facts and $a^n\ne c^n$ (from $a\ne c$ and odd injectivity), so the
+four-term lemma applies (`05/P.M15143 283–294`). In all cases $|a|,|b|,|c|,|e|\le1$, and for odd $n$ each satisfies $t^n=t$ (`05/P.M15143 8–14`, by $t\in\{-1,0,1\}$); the equation is then $a+3b=c+3e$
+with all entries in $[-1,1]$, so $a-c=3(e-b)$ forces $a=c$ by `omega`, contradicting the case assumption (`05/P.M15143 295–300`).
+
+Removing primitivity is the integer theorem: extract $G=\gcd(a,b,c,e)$ (`Finset.extract_gcd`), trivial if all four are zero; otherwise $G\ne0$, write $a=Gw_0$ etc., cancel $G^n\ne0$ for a primitive
+collision, note no prime divides all $w_i$ (it would divide $\gcd w=1$), apply the primitive theorem, and multiply back by $G$ (`05/P.M15143 302–331`). Rational injectivity is then denominator
+clearing: fix $D=u.\mathrm{den}\cdot v.\mathrm{den}\cdot u'.\mathrm{den}\cdot v'.\mathrm{den}\ne0$ in $\mathbb Z$; each denominator divides $D$, so $uD$, $vD$, $u'D$, $v'D$ are integers a, b, c, e
+(proved lemma `05/P.M15143 333–338`); the rational collision multiplied by $D^n$ is the integer collision $a^n+3b^n=c^n+3e^n$ (`linear_combination (D:ℚ)^n*h`), the integer theorem gives $a=c$, $b=e$,
+and cancelling $D\ne0$ in $\mathbb Q$ gives $(u,v)=(u',v')$ (`05/P.M15143 340–360`, [reading](../Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean#L345-L365)). So $x^n+3y^n$ is injective on
+$\mathbb Q^2$ for every odd $n>24+2S$; the non-injectivity side of the statement (a missed rational) is the separate bijection obstruction traced above, not part of `05/P.M15143`. Inputs actually
+consumed: the uniform bound for $U$ from `05/P.M86231`, its two-term/three-term combination in `05/P.M32975`, and nothing else — the $3$-adic lemma, both subsum lemmas, denominator clearing, and all
+case splits are proved in `05/P.M15143` itself.
+
 The [recursive constant comparison](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L178-L188) illustrates the work needed to transport these bounds into the public definitions.
 For the final collision on the quadrant, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
