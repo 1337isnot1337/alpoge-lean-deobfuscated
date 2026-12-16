@@ -303,6 +303,10 @@ splits according to the number of indices in $I$.
 Every complex embedding fixes $m$. For $j\le k$, first replace $m$ by $m+1$, then raise the exponent to $k$, using $m+1\ge1$. This bounds every summand by $(B+1)(m+1)^k$ in modulus ([L25-L35](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L25-L35)).
 The triangle inequality over $k+1$ summands gives the house bound $X=(k+1)(B+1)(m+1)^k$ ([L36-L39](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L36-L39)). The proof uses this same $X$ for every $P_i(m)$ ([L115-L121](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L115-L121)).
 
+*Why the evaluations are nonzero.* [`integer_root_abs_le_of_coeff_bound`](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L28-L55) (`w708533`, `P.M97121 22–49`) chooses an embedding where the nonzero integral leading coefficient has modulus at least $1$. Such an embedding exists because a nonzero algebraic integer cannot have modulus below $1$ at every infinite place ([L16-L32](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L16-L32)).
+The embedding need not be the one used to measure the bases: any rational integer root is unchanged by it. In this embedding the coefficient house bound $B+1$ bounds each smaller-degree coefficient, while the leading coefficient has modulus at least $1$. The Cauchy root bound is $1$ plus the maximum of the smaller-degree coefficient moduli divided by the leading coefficient modulus, hence at most $B+2$ ([L33-L55](../Edition/P/Roth/I/IntegerRootCoefficientBound.lean#L33-L55)).
+The comparison theorem assumes each $P_i$ is nonzero and has $m\ge B+4$ from the cutoff. If $P_i(m)=0$, the integer-root bound would give $m\le B+2$ ([L122-L129](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L122-L129)).
+
 #### Where the gap in moduli comes from
 
 In [`conjugate_norm_gap`](../Edition/P/Roth/C/ConjugateNormGap.lean#L117-L203) (`w900165`, `P.M79110 111–197`), take two nonzero bases $a,b$ with $|\sigma(a)|<|\sigma(b)|$. Write $d=[K:\mathbb Q]$ and let $h\in\mathbb N$ bound their scalar logarithmic heights.
