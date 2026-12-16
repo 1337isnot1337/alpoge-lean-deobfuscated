@@ -402,7 +402,7 @@ traced below, none of the three inputs remains cited by statement only in this g
 
 **The division polynomial formula.** [`division_polynomial_mul_formula`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L533-L534) (`w932888`, `P.M69214 527–528`) is
 [`multiplication_formula_of_recurrence`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L497-L531) (`w490733`, `P.M69214 491–525`) applied to
-[`normEDS_is_elliptic_sequence`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L262-L263) (`w069674`, `P.M98465 256–257`), which is used here by statement: every normalized elliptic
+[`normEDS_is_elliptic_sequence`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L262-L263) (`w069674`, `P.M98465 256–257`), traced after the five steps below: every normalized elliptic
 divisibility sequence $\mathrm{normEDS}\ b\ c\ d$ over a commutative ring is an elliptic sequence. The statement proved is `DivisionPolynomialMultiplication`
 ([`P.M94059 15–19`](../Edition/P/Consequences/D/DivisionPolynomialStatements.lean#L20-L24)): for a nonsingular point $P=(x,y)$ on $W$ over a field and every $n\in\mathbb Z$, $nP=0$ exactly when
 $\Psi_n^2(x)=0$, and if $\Psi_n^2(x)\ne0$ the $x$-coordinate of $nP$ is $\Phi_n(x)/\Psi_n^2(x)$. The proof runs in five steps.
@@ -443,6 +443,41 @@ $\Psi_n^2(x)=0$, and if $\Psi_n^2(x)\ne0$ the $x$-coordinate of $nP$ is $\Phi_n(
      [`x_add_plus_x_sub`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L27-L41) (`w555393`, `P.M69214 21–35`) gives
      $x(nP+P)+x(nP-P)=\bigl(2(x_n+x)x_nx+b_2x_nx+b_4(x_n+x)+b_6\bigr)/(x_n-x)^2$. Substituting the formulas for $n$ and $n-1$ and solving the conservation identity at $n$ for $w(n-2)$ leaves
      exactly $x\bigl((n+1)P\bigr)=x-w(n+2)w(n)/w(n+1)^2$ ([`P.M69214 132–180`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L138-L186)).
+
+**The elliptic-sequence input.** The input `normEDS_is_elliptic_sequence` is the composition of
+[`is_elliptic_sequence_of_addition`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L16-L22)
+(`P.M98465 10–16`) with
+[`normEDS_addition_identity`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L241-L252)
+(`P.M98465 235–246`), as the last lines of the module record
+([`P.M98465 256–257`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L262-L263)).
+Each part has a short reason.
+
+The addition identity says, for every $k$ and $l$ over a commutative ring,
+$w(k+l)w(k-l)=w(k+1)w(k-1)w(l)^2-w(l+1)w(l-1)w(k)^2$ for $w=\mathrm{normEDS}\ b\ c\ d$.
+It is proved once for the universal sequence $\mathrm{normEDS}\ X_0\ X_1\ X_2$ over
+$\mathbb Z[X_0,X_1,X_2]$, a domain where $w(2)=X_0\ne0$. There the sequence vanishes at $0$, equals $1$ at $1$,
+is odd, and satisfies the even and odd recurrences
+([`P.M98465 239–242`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L245-L248)).
+At induction stage $n$ the ordinary identity covers $|k|+|l|<n$ and the shifted identity covers $|2x+1|+|2y+1|<2n$.
+In the [ordinary step](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L77-L129), even $k+l$ uses the shifted hypothesis and odd $k+l$ uses the ordinary one. The [shifted step](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L131-L184) uses the ordinary hypothesis in both cases.
+The small cases follow from the recurrences and initial values. Swaps and sign changes reduce the ordinary indices to ordered nonnegative pairs.
+For shifted indices the reflection is $y\mapsto-1-y$, which negates $2y+1$
+([`P.M98465 180–231`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L186-L237)).
+Evaluating the universal identity at $(b,c,d)$ through `aeval` gives the identity over any commutative ring,
+since evaluation commutes with the sequence construction
+([`P.M98465 243–246`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L249-L252)).
+The induction steps themselves stay cited by statement here.
+
+A direct way to recover the formula from step 2 is
+[`normEDS_two_step_identity`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L254-L260)
+(`P.M98465 248–254`), the addition identity at $l=2$. The values $w(1)=1$, $w(2)=b$, and $w(3)=c$ turn it into
+$w(m+2)w(m-2)=b^2w(m+1)w(m-1)-c\,w(m)^2$. In the multiplication proof, [`norm_eds_recurrence_of_input`](../Edition/P/Consequences/D/DivisionPolynomialMultiplicationFormula.lean#L488-L499) obtains the same formula by applying the elliptic net relation at $(m,2,1)$. The specialization above takes $(b,c)=(\beta,\Psi_3(x))$.
+
+An elliptic sequence follows from the addition identity alone. The net relation at three indices is the
+linear combination $w(r)^2$ times the identity at $(p,q)$, minus $w(q)^2$ times the identity at $(p,r)$,
+plus $w(p)^2$ times the identity at $(q,r)$
+([`P.M98465 14–16`](../Edition/P/Consequences/N/NormalizedEllipticSequenceAddition.lean#L20-L22)).
+So no further property of the normalized sequence enters once the addition identity is known.
 
 Write $W=\langle1,4t,0,t,0\rangle$ over $\mathbb Z$, i.e. $a_{1}=1$, $a_{2}=4t$, $a_{3}=0$, $a_{4}=t$, $a_{6}=0$. From $0<t$, `Nat.cast_sub (by omega)`, `simp only [W, Δ, b₂, b₄, b₆, b₈]`, and `push_cast` give
 $W.\Delta=((t(16t-1):\mathbb N):\mathbb Z)^{2}$ by `ring` ([`P.M95388 50–55`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L56-L61)). Base change to $K$ is elliptic because `map_Δ`
