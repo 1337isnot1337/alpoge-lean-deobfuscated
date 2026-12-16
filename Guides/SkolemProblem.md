@@ -370,6 +370,68 @@ enumeration, removes the $G_b=0$ filter by `Finset.sum_filter_of_ne`, ungroups b
 `ring` ([`P.M10217` identity](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L115-L127)). No $A,C$ black box occurs; `hLBound` is
 the caller's torsion input from `P.M28172`.
 
+### 3. From periodicity to a first zero, a decision, and the whole zero set
+
+**First zero (`P.M14204`).** [`zero_within_bound_of_periodic`](../Edition/P/Roth/E/EarlyZeroOfPeriodicSequence.lean#L13-L20): if $0<L$ and $f$ is
+zero-periodic strictly after $B$, a zero at $k$ has a representative $\le B+L$ — itself if
+$k\le B+L$, else $k'=B+1+(k-(B+1))\bmod L\in(B,B+L]$, congruent to $k$ by `Nat.add_mod_mod`
+and $B+1+(k-(B+1))=k$. The interval $(B,B+L]$ has one point per residue class.
+[`early_zero_of_modular_periodicity`](../Edition/P/Roth/E/EarlyZeroOfPeriodicSequence.lean#L22-L25) specializes to
+[`SkolemBoundOfPeriodicZerosSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L130-L131): `UniformZeroPeriodicity` gives $0<P\,N$ and
+periodicity, concluding [`FirstZeroWithinBound`](../Edition/P/Roth/I/IntegerRecurrenceZeroComputability.lean#L20-L22) for $B\,N\,M+P\,N$.
+
+**Decision (`P.M29899`).** [`SkolemDecidableOfBoundSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L142-L143) assumes a computable evaluator for
+[`paddedSkolemSequence`](../Edition/P/Roth/I/IntegerRecurrenceZeroComputability.lean#L26-L29) (`RecSeqListComputableSpec`), computable $B$, and
+`FirstZeroWithinBound B`, and must compute "$\exists k$, term $=0$". Its height is the exact
+maximum $\mathrm{natAbs}$ over both lists
+([`P.M29899` height](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L17-L36)): primitive recursive via
+$z.\mathrm{natAbs}=(\mathrm{encode}\,z+1)/2$ (sign cases), then `list_foldr` over append/map/max.
+Entrywise completeness is induction (`le_max_left`/tail monotonicity), with `getD` defaulting
+to $0$ out of range ([`P.M29899` completeness](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L38-L63)) — this is what licenses applying
+`FirstZeroWithinBound` at $M=\mathrm{height}$ to the padded functions.
+
+Search is `hasZeroThrough p (n+1)=hasZeroThrough p n || decide(term(n+1)=0)`, characterized by
+[`has_zero_through_iff`](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L65-L84) (induction, $k\le n+1$ split as $k<n+1$ or $=n+1$), and
+computable by `Computable.nat_rec` from the evaluator via `Primrec.eq.decide`
+([`P.M29899` search](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L86-L109)). The main theorem exhibits
+$p\mapsto\mathrm{hasZeroThrough}\ p\ (B\,\mathrm{len}\,\mathrm{height}\ p)$ and proves equivalence
+by `propext`: the forward direction applies the assumed
+first-zero bound at the dominating height; the backward direction drops the bound on the found zero ([`skolem_decidable_of_computable_bound`](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L111-L125)).
+Evaluator and bound are hypotheses here; the module proves bounded search decides, given them.
+
+**Zero set (`P.M96593`).** [`SkolemZeroSetOfPeriodicSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L145-L147) assumes computable evaluator, $P$, $B$ and
+`UniformZeroPeriodicity P B`, and must give computable $Z$ satisfying
+[`ComputableSkolemZeroDescription`](../Edition/P/Roth/I/IntegerRecurrenceZeroComputability.lean#L31-L33): $k$ zero iff $k$ is listed finitely or lies in a
+listed progression $(s,L)$, $s\le k$, $k\equiv s\pmod L$. Its height is coarser,
+$\max\mathrm{encode}$ over the concatenated lists: $\mathrm{natAbs}\le\mathrm{encode}$ by sign
+cases, primitive recursive by `list_foldr`
+([`P.M96593` height](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L14-L37)). Coarseness is harmless because $B,P$ are only applied at a
+dominating $M$.
+
+The lists ([`finiteAndPeriodicZeroLists`](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L58-L64)) are zeros $\le B$ and pairs
+$(B+1+t,P)$ for $t<P$ with zero at $B+1+t$. Computability uses a general
+`range`/`filter`/`map` combinator proved by identifying it with a conditional-append
+`Nat.rec` ([`P.M96593` combinator](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L39-L56)), assembled in
+[`P.M96593` computability](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L66-L90). Correctness
+([`recurrence_zero_iff_mem_description`](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L92-L141)) derives bounds at $M=\mathrm{encoding}$,
+gets $0<L$ and periodicity above $b$, generalizes $b,L$, then runs the representative
+argument both ways for arbitrary $k$: $k\le b$ is finite-list membership; $k>b$ transfers to
+$s=b+1+(k-(b+1))\bmod L\le k$, $s\equiv k$, which is listed, and conversely a listed start
+$s>b$ with $s\le k$, $k\equiv s$ transfers back. Packaging is
+[`computable_zeros_of_periodicity`](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L143-L145). No first-zero lemma is needed, since
+correctness is direct for every $k$.
+
+**Assembly.** [`P.M85133`](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L33-L39) is composition: thirteen named inputs (initial vanishing,
+solution, uniqueness, root bound, interpolation, `P.M24575`, integer-root bound, form-height
+bound, `P.M10217`, residue collapse, root criterion, `P.M49425`, `P.M55575`) feed
+`recurrence_bound_of_hypotheses`; the variants then append:
+`early_zero_of_modular_periodicity` ([`P.M85133` bound](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L41-L48));
+`early_zero_of_modular_periodicity` and `computable_skolem_period_and_bounds` ([`P.M85133` existence](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L50-L57));
+`early_zero_of_modular_periodicity`, `computable_skolem_period_and_bounds`, `computable_recSeqList`, and `skolem_decidable_of_computable_bound` ([`P.M85133` decision](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L59-L67));
+or `computable_skolem_period_and_bounds`, `computable_recSeqList`, and `computable_zeros_of_periodicity` ([`P.M85133` zero set](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L69-L76)).
+Computability of the evaluator, of $P,B$ from computable $A,C$, and $A,C$ themselves come from those named modules;
+`P.M85133` proves the pieces fit across those four variants, and separately packages `ExistsSkolemBound` from `exists_uniform_first_zero_bound` ([`P.M85133` auxiliary input](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L78-L80)).
+
 To read the two cancellation cases use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
 ```sh
