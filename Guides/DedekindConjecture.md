@@ -865,8 +865,11 @@ Since $\sigma$ fixes $\mathcal O_K$, the $\mathbb Q$-congruence at $(p,n)$ desce
 $z^{\#(\mathcal O_{\mathbb Q}/p)^n}-z\in v$ for all $z\in\mathcal O_K$ (`P.M40476
 173–181`), and the upstream lemma
 [`exists_residue_power_of_frobenius_fix`](../Edition/P/Zeta/R/ResidueFieldPowerMatching.lean#L21-L52) (`P.M24656
-16–47`) produces $j$ with $\#(\mathcal O_K/v)^j=\#(\mathcal O_{\mathbb Q}/p)^n$ — in its proof the residue-field
-Frobenius raised to $n$ is $1$, its order divides $n$, and $j$ is the quotient; $j\ge 1$ (excluding $j=0$) then follows at `P.M40476
+16–47`) produces $j$ with $\#(\mathcal O_K/v)^j=\#(\mathcal O_{\mathbb Q}/p)^n$. Its proof works in the residue
+fields $\mathbb F_p=\mathcal O_{\mathbb Q}/p$ and $k_v=\mathcal O_K/v$. With $f=[k_v:\mathbb F_p]$, a vector space count gives
+$\#k_v=p^f$ (`P.M24656 29–32`). The congruence says that the $n$-th power of the Frobenius automorphism $x\mapsto x^p$
+of $k_v$ fixes every residue class, so it is the identity (`P.M24656 33–42`). Frobenius has order exactly $f$, so
+$f\mid n$ (`P.M24656 43–45`), and $j=n/f$ gives $(p^f)^{n/f}=p^n$ (`P.M24656 46–47`). Then $j\ge 1$ (excluding $j=0$) follows at `P.M40476
 183–190` since $\mathrm{absNorm}(p)^n\ge2$. For the preimage $((v,j),(Q,\mathrm{toRelativeGal}\,\sigma))$, Lean checks the norm equation,
 the $K$-congruence at $(v,j)$ and the identity `toRationalGal_toRelativeGal` (`P.M40476 191–198`).
 The values agree by `dif_pos` and `toRelativeGal_toRationalGal` (`P.M40476
@@ -901,8 +904,9 @@ Galois theory then gives $\#\mathrm{Gal}(M/K)=[M:K]$
 **Assembly (`P.M40476 203–211`).** Each term $\mathrm{avg}_K(\varphi,v,j)/j$ is rewritten by `hC` as the common
 coefficient times the unnormalized pair sum (`hR`, `P.M40476 204–209`); factoring the coefficient out of the finsum,
 applying `hD` backwards and `hA`, and unfolding the $\mathbb Q$-average gives the identity by `ring` (`P.M40476
-210–211`). Ledger: `w425004` is proved in `P.M40476` modulo the upstream helpers traced above and two still cited by statement:
-residue-card counting with its ramification-index count, and residue-power matching.
+210–211`). Ledger: `w425004` is proved in `P.M40476` modulo the upstream helpers traced above. They include residue-card
+counting with its ramification-index count (`P.M21485`, under "How the pairs are counted") and residue-power matching
+(`P.M24656 16–47`, in the regrouping step). Only library facts below them stay cited by statement.
 
 ## Follow the sources
 
