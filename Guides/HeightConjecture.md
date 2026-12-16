@@ -345,11 +345,25 @@ $\mathrm{adjoin}\ K\ (\mathrm{range}\,x\cup\mathrm{range}\,y)=\top$. `ExistsGood
 asks, for each number field $K\subseteq\overline{\mathbb Q}$, $t>0$ and every $g$, for $A/K$ of dimension $g$ with such a pair in $A.\mathrm{functionField2}$ and good reduction at every prime $w$ satisfying
 $((t(16t-1):\mathbb N):\mathcal O_{K})\notin w.\mathrm{asIdeal}$.
 
-**The curve in dimension one.** [`exists_of_pos`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L54-L112) (`w482450`, `P.M95388 48–106`) takes three black-box inputs: `EllipticCurveAsAbelianVariety` (`w220530`, [`P.M95388
+**The curve in dimension one.** [`exists_of_pos`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L54-L112) (`w482450`, `P.M95388 48–106`) takes three inputs: `EllipticCurveAsAbelianVariety` (`w220530`, [`P.M95388
 8–16`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L14-L22)), realizing every elliptic Weierstrass curve over $K$ geometrically with coordinates unique up to $F^{\times}$-scaling and
 compatible with field endomorphisms. `TorsionIntegralSeparation` (`w190663`) says that when $v(\Delta)=v(n)=1$, an affine $n$-torsion point satisfies $v(x),v(y)\le1$. Any affine $n$-torsion point $(x',y')$ with
 $v(x'-x)<1$ and $v(y'-y)<1$ equals $(x,y)$. `GenericPointSurjective` (`w425809`) says $i:E\to K(X)$ is surjective if the canonical generic point of an integral scheme $X$ factors through $\operatorname{Spec}(i)$. See [`P.M00430
 36–46`](../Edition/P/AbelianHeights/E/ExplicitFamilyHeightIngredients.lean#L42-L52).
+
+The third input is supplied by [`closed_point_stalk_locality`](../Edition/P/AbelianHeights/L/LocalMapsAndClosedPointStalks.lean#L28-L55)
+(`P.M58034 22–49`), which the assembly passes as the `gen` argument of `exists_family_member_of_parts`. Its helper
+[`isLocalHom_of_field`](../Edition/P/AbelianHeights/L/LocalMapsAndClosedPointStalks.lean#L18-L24) says a ring map from a field to a
+nontrivial ring is local: if the image of $a$ is a unit then $a\ne0$, since $0$ maps to $0$, and a nonzero field element is a unit.
+Given $i:E\to K(X)$ and $P:\operatorname{Spec}E\to X$ with $\operatorname{Spec}(i)\gg P$ equal to the generic point map, let
+$\varphi$ be the stalk map at the closed point of $\operatorname{Spec}E$ (`Scheme.stalkClosedPointTo P`), so $\varphi$ followed by
+$i$ is a local map from that stalk to $K(X)$. Both sides of the hypothesis are rewritten through `SpecToEquivOfLocalRing`, which
+presents a point of $X$ together with a local map from its stalk ([`P.M58034
+29–40`](../Edition/P/AbelianHeights/L/LocalMapsAndClosedPointStalks.lean#L35-L46)). Injectivity of that presentation gives an
+equality $h$ of the two points and an equality of stalk maps, which rearranges to: stalk transport along $h$, then $\varphi$, then
+$i$, is the identity on $K(X)$ ([`P.M58034 41–45`](../Edition/P/AbelianHeights/L/LocalMapsAndClosedPointStalks.lean#L47-L51)).
+So every $z\in K(X)$ is $i$ applied to $\varphi$ of its transported stalk germ, and $i$ is surjective. The other two inputs above
+remain cited by statement only in this guide.
 
 Write $W=\langle1,4t,0,t,0\rangle$ over $\mathbb Z$, i.e. $a_{1}=1$, $a_{2}=4t$, $a_{3}=0$, $a_{4}=t$, $a_{6}=0$. From $0<t$, `Nat.cast_sub (by omega)`, `simp only [W, Δ, b₂, b₄, b₆, b₈]`, and `push_cast` give
 $W.\Delta=((t(16t-1):\mathbb N):\mathbb Z)^{2}$ by `ring` ([`P.M95388 50–55`](../Edition/P/AbelianHeights/E/EllipticFamilyGoodReduction.lean#L56-L61)). Base change to $K$ is elliptic because `map_Δ`
