@@ -710,9 +710,60 @@ the internal automorphism predicate already matched above. So the index
 bound $s$ counts the same representatives on both sides. Nothing is
 rescaled in the transport.
 
-The small predicate, the Ackermann bound, the cut-out predicate and the
-equations predicate still use definitional equality with the underlying
-definitions folded.
+**The small datum.** Both sides bound the same four pieces of data by
+$s$. The dimension satisfies $n\le s$. Every structure constant
+satisfies $|c_{ijk}|\le s$. The weight vector has height at most $s$,
+meaning each rational coordinate has numerator of absolute value at most $s$ and denominator at
+most $s$. The submodule $u$ is spanned by its own elements of height
+at most $s$. The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L333-L338))
+and the internal definition
+([`ShimuraComponentBoundDefinitions`](../Edition/P/SpecialSubvarieties/S/ShimuraComponentBoundDefinitions.lean#L15-L20))
+state these clauses in the same order. The transport `toD` copies the
+lattice, weight and submodule, so no clause changes.
+
+**The Ackermann bound.** Both sides use the same function of the size
+parameter. It sends $s$ to $\operatorname{ack}(26,s+1)$. The public
+definition is one line
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L383)).
+The internal definition is the same line
+([`EffectiveShimuraModelDefinitions`](../Edition/P/SpecialSubvarieties/E/EffectiveShimuraModelDefinitions.lean#L43)).
+No datum enters either side. The index and model size use $\operatorname{ack}(26,s+1)$.
+For the equations and heights the argument varies. Both use $x\mapsto\operatorname{ack}(26,x+s+1)$, with $x=\omega$ for equations and $x=b$ for heights.
+
+**The cut-out predicate.** Both sides say that a set $S$ is cut out
+over the integers with bound $b$ in the same way. There is a complex
+number $\eta$ killed by a nonzero one-variable integer polynomial of
+degree and coefficient absolute values at most $b$. There is a family of integer
+polynomials in the cone coordinates plus one extra coordinate. Each
+polynomial has total degree and coefficient absolute values at most $b$. The set $S$ is
+the set of domain points where every polynomial vanishes on every
+nonzero scalar multiple of the coordinate vector, with $\eta$ in the
+extra coordinate. The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L352-L374))
+and the internal definition
+([`EffectiveShimuraModelDefinitions`](../Edition/P/SpecialSubvarieties/E/EffectiveShimuraModelDefinitions.lean#L13-L34))
+build the size bound, the annihilating polynomial and the cone from
+the same clauses. Only the names differ.
+
+**The equations predicate.** Both sides quantify over the same
+rational subspaces. Fix a height parameter $\omega$ and a subspace
+$U$ closed under the adjoint action of its own elements. Assume $U$
+is spanned by its elements of height at most $\omega$. Then the
+$\Lambda$-translates of the domain points lying in the complex span
+of $U$ must be cut out over the integers with bound $c(\omega)$.
+The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L376-L378))
+and the internal definition
+([`EffectiveShimuraModelDefinitions`](../Edition/P/SpecialSubvarieties/E/EffectiveShimuraModelDefinitions.lean#L36-L38))
+use the same closure clause, the same spanning clause and the same
+translated set. The domain clause is the Hermitian domain intersected
+with the complex span of $U$ on both sides, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L195-L196))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L82-L83)).
+
+No `rfl` step in this list still leaves its definition folded.
 
 ## Pure callers: the pair construction and the reduction inputs
 
