@@ -53,6 +53,123 @@ Here $\varpi$ is the normalized weighted prime sum at poles of $j$ away from $6p
 
 Finally `P.M46991 7–9` and `P.M99069 26–28` supply abc at $t=10$, so $A=T(a)$ and $E=2^e$ with $a=2^{16}\cdot12=786432$ and $e=2^{13}\cdot12=98304$. By `P.M26075 8–10` and `P.M87355 14–38` the coefficient $C$ is at most $T(b)$ whenever $9\le e\le a$ and $a+e+36\le b$. Taking $b=2^{20}$ works. `P.M34273 24–27` and `P.M38520 7–11` assemble the strengthened result. `Statements.SerreUniformityQuestionProvedWA 16–22` keeps the quartic implication.
 
+### Tracing the WA contradiction, step by step
+
+Two proved theorems in `P.M44732` do the heavy lifting, and both are conditional on
+named propositions about heights and torsion that are hypotheses, not conclusions, of
+these theorems. Keeping that distinction straight is most of the trace.
+
+**1. Adjoining a cube root of $j$ and a square root of $j-1728$.**
+`false_of_height_bound` (`P.M44732 65–68`, [lines 70–73](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L70-L73))
+assumes `FinitePlaceFacts2`, `Ext`, `TorsionIntegralDistinct`, `GaloisConjugateTorsion`,
+`QuadraticLogRootDiscriminantBound` and `CMHeightBound`, together with the abc hypothesis
+`ArithBounds A E`, $37\le p$,
+$(A+E+10^{80})^{10^{10}(E+4)}\le p$, $(A+E+10^{80})^3d\le k$ for the weight $k$ below,
+$[K:\mathbb Q]\le60d$, a traceless witness $S$, `IsogenyDegreeCompatible p τ`, `ι j = modularJ τ`,
+and $p\varpi\le[K:\mathbb Q](h(j)+h(j))$.
+It first passes to a cube-root extension of $j$ and then to a square-root extension of
+$f_1j-1728$ ([`P.M44732 70–72`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L75-L77)),
+and then to a subfield $L$ of the second extension fixing the normalizer condition and
+$c_4,c_6$. In $L$ it obtains $i$ above $j(\tau)$ and elements $u,v$ above $c_4,c_6$, and
+injectivity of the embedding gives [the two identities](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L88-L93) (`P.M44732 83–88`)
+
+$$
+i=u^3,\qquad i-1728=v^2.
+$$
+
+Nonvanishing of $u$ and $v$, hence $i\ne0$ and $i\ne1728$, is recovered from
+$c_4\ne0$ and $c_6\ne0$ for the non-CM period pair when the bound is applied.
+
+**2. The height bound with coefficient $21/22$.**
+`j_height_bound_of_cube_and_square` (`P.M57827 144–146`,
+[lines 150–152](../Edition/P/AdditionalResults/H/HeightBoundsAndRadicalExtensions.lean#L150-L152))
+proves, from `FinitePlaceFacts2` and `ArithBounds A E` and the two equations above,
+$$
+h(j)\le\frac{12}{11}\Bigl(\log p+\frac78 h(j)+\varpi\Bigr)
++A\Bigl(\frac{\log|\operatorname{disc}L|}{m}+(1+\log m)^E\Bigr)+10^4,
+$$
+with $m=[L:\mathbb Q]$, $\varpi$ the bad-reduction height `badReductionHeight p j` and
+$\log|\operatorname{disc}L|/m$ the root discriminant, both defined in `P.M61427 104–108`
+([lines 110–114](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L110-L114)).
+The proof applies abc to $j/1728\ne0,1$ and divides by the degree, applies the
+log-radical estimate at $M=24$, and uses the cube/square shape to show the auxiliary
+set `smallZeroPlaces (6 * p) j` is empty; then `log (6 * p)` is split and the proof
+closes by `linarith` (`P.M57827 148–163`,
+[lines 154–169](../Edition/P/AdditionalResults/H/HeightBoundsAndRadicalExtensions.lean#L154-L169)).
+Since $\frac{12}{11}\cdot\frac78=\frac{21}{22}$, moving the $h(j)$ term to the left
+leaves the margin $1-\frac{21}{22}=\frac1{22}$ that the rest of the argument spends.
+
+**3. The simultaneous bounds that cannot all hold.**
+`large_parameter_bounds_contradiction` (`P.M44732 13–18`,
+[lines 18–23](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L18-L23))
+is a proved abstract lemma: from $10^{80}\le B$, $0\le A\le B$, $E\le B$,
+$B^{10^{10}(E+4)}\le p$, $p^{1/4}\le k$, $k^2\le p$, $B^3d\le k$, $0<D\le360d$,
+$0\le h$, $0\le\varpi$, $p\varpi\le120dh$, the root-discriminant bound
+$D\le p\to l\le10^{50}\bigl(D/k+e^{2(1+\log p)^{3/4}}/p^{1/80}\bigr)\cdot(h+\log^3p+\varpi)+10(\log p)^2(1+\varpi)$,
+the height bound of step 2 in the variables $h,l,D$, and
+$k^2\le10^{50}(D+k\sqrt D)(h+\log^3p+\varpi)+100l$, it derives `False`.
+In `false_of_height_bound` these three estimates are supplied respectively by the
+assumed `QuadraticLogRootDiscriminantBound`, by step 2, and by the assumed
+`CMHeightBound`, with $B=A+E+10^{80}$, $D=m$, $h=h(i)$. The first of the two bounds
+$k^2\le p$ and $p\varpi\le120\,d\,h$ uses $k=p^{1/4}$ or $p^{1/2}$ according as
+$\det\phi=0$ or not (`primeWeight2`, `P.M61427 175`,
+[line 181](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L181-L181)).
+The second follows from $p\varpi\le[K:\mathbb Q](h+h)$ and $[K:\mathbb Q]\le60d$
+([`P.M44732 94–105`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L99-L110)).
+Note $360=60\cdot3\cdot2$: the factor $60$ is the auxiliary degree over $F$, and
+$3\cdot2$ is the cube-then-square extensions.
+
+**4. Why the fourth power, and the $n=2$ versus $n=4$ split.**
+The assembled theorem (`P.M44732 107–149`) assumes, besides the inputs of steps
+1 and 3, `GaloisImageCMReduction`, `CompatibleCMExists`, `Dual` and
+`BadReductionHeightBound2`, and proves `UniformBoundStatement5`, i.e.
+`Uniform3` at $C=(A+E+10^{80})^{10^{10}(E+4)}$
+(`P.M68925 44–49`, [lines 50–55](../Edition/P/AdditionalResults/U/UniformGaloisImageFromAbcBounds.lean#L50-L55)).
+Its internal `key` says: for $2\le n\le4$, if $C\,d_F^{\,n}<p$ then $37\le p$ and every
+auxiliary witness over a field of degree at most $60d_F$ has $\det\phi=0$ and $n\ne4$
+([`P.M44732 112–114`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L117-L119)).
+The bound $(A+E+10^{80})^3d_F\le k$ is obtained by raising to the $n$-th power,
+$((A+E+10^{80})^3d_F)^n\le p$, and taking $n$-th roots. In the singular case
+$k=p^{1/4}$ this needs $n\cdot\frac14\ge1$; under the outer contrary assumption the
+proof forces $n=4$ exactly there, while in the invertible case $k=p^{1/2}$ and
+$2\le n$ already gives $n\cdot\frac12\ge1$
+([`P.M44732 119–129`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L124-L134)).
+Step 3 is then applied through `q`. If $\det\phi=0$, the assumed `Dual` produces a
+second period pair joined by a matrix of determinant $p$ (`P.M61427 150–152`,
+[lines 156–158](../Edition/P/AdditionalResults/L/LargeGaloisImageFramework.lean#L156-L158)),
+and the proof applies `q` to whichever of $j,j'$ has the larger height, bounding
+$h(j)+h(j')$ by twice that height. If $\det\phi\ne0$ it applies `q` directly, with
+$h(j)\le h(j)+h(j)$ from $h(j)\ge0$
+([`P.M44732 130–139`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L135-L144)).
+At threshold $Cd_F^4$ the alternative $n=4$ contradicts `key`, so no witness exists
+and SL follows, with GL when $p\nmid\operatorname{disc}F$ via the reduction.
+At the weaker threshold $Cd_F^2$, `key` with $n=2$ forces $\det\phi=0$, which the
+reduction turns into a stable cyclic subgroup and exclusion of the invertible
+normalizer alternative
+([`P.M44732 140–149`](../Edition/P/AdditionalResults/E/ExplicitLargeImageContradiction.lean#L145-L154)).
+
+**5. Compressing $C$ into $T(2^{20})$.**
+`le_pow_bound` (`P.M87355 14–15`,
+[lines 19–20](../Edition/P/AdditionalResults/H/HeightBoundsToGaloisImageEstimates.lean#L19-L20))
+proves $9\le e$, $e\le a$, $a+e+36\le b\Rightarrow
+(2^{2^a}+2^e+10^{80})^{10^{10}(2^e+4)}\le2^{2^b}$.
+The proof bounds the base by $2^{2^{a+1}}$ using $10^n\le2^{2^a}$ for $4n\le2^a$,
+raises it to $2^{e+35}$, and absorbs the exponents by
+$2^{a+1}\cdot2^{e+35}=2^{a+e+36}\le2^b$
+([`P.M87355 19–28`](../Edition/P/AdditionalResults/H/HeightBoundsToGaloisImageEstimates.lean#L24-L33)).
+The abc input at $t=10$ is the definition in `P.M46991 7–9`
+([lines 12–14](../Edition/P/NumberFields/D/DoubleTowerAbcInequality.lean#L12-L14)),
+proved as a theorem in `P.M99069 26–28`
+([lines 31–33](../Edition/P/NumberFields/F/FixedDegreeAbcDerivation.lean#L31-L33)):
+`expTower` is the iterated exponential (`P.M26075 8–10`,
+[lines 13–15](../Edition/P/AdditionalResults/E/ExplicitAbcTowerBounds.lean#L13-L15)),
+so at $t=10$ the coefficient is $A=2^{2^{2^{16}\cdot12}}=T(a)$ with
+$a=786432$ and the exponent is $E=2^{2^{13}\cdot12}=2^e$ with $e=98304$.
+Indeed $9\le e\le a$ and $a+e+36=884772\le1048576=2^{20}=b$, so $C\le T(2^{20})$
+and $T(2^{20})d^4$ is the quartic WA threshold. The propositions named in steps
+1, 3 and 4 are hypotheses of the traced theorems; discharging them is the
+upstream assembly, not part of these two proofs.
+
 ## WB · Project 04 · Eliminating the field discriminant
 
 The single basis in `Statements.SerreUniformityQuestion 47–57` must realize each invertible $g$ satisfying $\det g=1$ **or** $p\nmid D$. This proof obtains a degree-only estimate in two stages.
@@ -342,6 +459,109 @@ $$
 
 See `P.M22951 11`, `P.M35681 15–28` and `P.M90705 184–216`. Above that threshold SL suffices for GL when $p\nmid D$ (`P.M90705 218–232`). The numerical simplification at `P.M66409 9–27` and `P.M66409 36–58` bounds the threshold by $A^{256}L(D)^{120}$. The shift by eight comes from $T(u)^{256}=T(u+8)$. `P.M78024 4` and `Statements.SerreUniformityQuestionProvedWC 8–13` pass this to the public result.
 
+### Tracing the WC threshold, step by step
+
+The WC argument in `P.M90705` is a proved implication from three inputs: the
+height-or-radical alternative `SmallJHeightOrRadicalOfSmallImage`, a polynomial prime
+bound $p\le c(d+h(j))^\gamma$ when SL fails, and the field abc inequality at
+$\varepsilon=1/100$. The abc input is the definition `FieldInequalityAt`
+(`P.M71087 27–29`, [lines 32–34](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L32-L34)):
+$h(x)\le(1+\varepsilon)R_F(x)+A(1+\log|\operatorname{disc}F|)$ for $x\ne0,1$.
+At $n=99$ this is `abc_variant_hundredth` (`P.M31148 30–33`,
+[lines 36–39](../Edition/P/Arithmetic/S/SerreUniformityFullImageBounds.lean#L36-L39)),
+with $A_d=T(2500\cdot2^d\cdot101)=T(252500\cdot2^d)$ from `abcConstant` and the
+instantiation $c=10^{700}$, $\gamma=120$ in `bound`
+(`P.M31148 26–35`, [lines 32–41](../Edition/P/Arithmetic/S/SerreUniformityFullImageBounds.lean#L32-L41)).
+
+**1. From the alternative to $h(j)\le(\log p)^{21}+100B$.**
+The key private lemma `large_exceptional_prime_real_bound` assumes the three inputs
+above, $720d<p$, $\neg\mathrm{SL}$, and $p$ above the huge threshold, and concludes a
+real bound on $p$
+([`P.M90705 85–91`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L90-L96)).
+Writing $B=|A|(1+\log|\operatorname{disc}F|)$, it first proves
+$h(j)\le(\log p)^{21}+100B$. Two elementary private lemmas handle the normalisation
+by $1728$: $h(x)\le h(x/1728)+9$ for all $x$, and $h(x)\le9$ if $x/1728\in\{0,1\}$
+([`P.M90705 34–49`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L39-L54)).
+Now split on the alternative. In the first case there is nothing to do. In the second
+case with $j/1728\in\{0,1\}$, $h(j)\le9$ is absorbed since
+$2^{17}(\log p)^4\le(\log p)^{21}$ and $16\le(\log p)^4$, both from $\log p\ge2$
+([`P.M90705 113–116`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L118-L121)).
+In the second case otherwise, abc at $x=j/1728$ gives
+$h(j/1728)\le\frac{101}{100}R_F(j/1728)+A(1+\log|\operatorname{disc}F|)$; combining
+with $h(j)\le h(j/1728)+9$ and $R_F(j/1728)\le\frac{47}{48}h(j)+(\log p)^4$ puts
+$\frac{101}{100}\cdot\frac{47}{48}=\frac{4747}{4800}<1$ times $h(j)$ on the right,
+and `linarith` rearranges, using also $A(1+\log|\operatorname{disc}F|)\le B$, to the
+displayed bound ([`P.M90705 117–126`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L122-L131)).
+
+**2. Splitting on the maximum inside $p\le c(d+h(j))^\gamma$.**
+The polynomial bound and step 1 give
+$d+h(j)\le2\max\bigl(d+100B,(\log p)^{21}\bigr)$, hence
+$p\le c\bigl(2\max(\cdot)\bigr)^\gamma$ by monotonicity. If the field term is the
+maximum, this is already the second term of the conclusion. If $(\log p)^{21}$ is
+the maximum, then $p\le c\,2^\gamma(\log p)^{21\gamma}$, and the private lemma
+`bound_of_log_power_inequality` converts this into
+$p\le\bigl(c\,2^\gamma(42\gamma)^{21\gamma}\bigr)^2$: from
+$\log x\le42\gamma\,x^{1/(42\gamma)}$ one gets
+$(\log x)^{21\gamma}\le(42\gamma)^{21\gamma}\sqrt x$, so $x\le K\sqrt x$ with
+$K=c\,2^\gamma(42\gamma)^{21\gamma}$, whence $\sqrt x\le K$ and $x\le K^2$
+([`P.M90705 51–82`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L56-L87),
+the $\gamma=0$ case being disposed of first). The split is
+[`P.M90705 128–141`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L133-L146).
+
+**3. The five-term preliminary threshold.**
+`exceptional_prime_le_explicit_bound` (`P.M90705 178–183`,
+[lines 183–188](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L183-L188))
+turns the real bound into $p\le$ `fullImageThreshold` when SL fails, assuming also
+$360\le c$ and $1\le\gamma$. If $p$ is below the huge threshold then
+$p<T\le$ threshold (the huge threshold is at most $T$, `P.M90705 187–189`,
+[lines 192–194](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L192-L194)),
+and if $720d\ge p$ then
+$720d\le c\bigl(2(d+100A_dL(D))\bigr)^\gamma\le$ threshold, using
+$720d=360\cdot2d$ and $x\le x^\gamma$
+([`P.M90705 165–166`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L170-L171),
+[`P.M90705 190–196`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L195-L201)).
+Otherwise step 2 applies; the only conversion is
+$1+\log D\le2+\lfloor\log_2D\rfloor=L(D)$, from $\log n\le\mathrm{Nat.log}\,2\,n+1$
+(`P.M90705 151`, [line 156](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L156-L156)),
+by monotonicity, and casting to $\mathbb N$ gives the five pieces
+$T+120d+1+(c2^\gamma(42\gamma)^{21\gamma})^2+c(2(d+100A_dL(D)))^\gamma$
+with $T=T(2170)$
+([`P.M90705 198–216`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L203-L221)).
+Above this threshold SL is impossible to fail, and the public theorem then upgrades
+SL to GL when $p\nmid D$ through the assumed `SLContainmentImpliesFullImage`,
+deriving $20\le p$ from the threshold and contradicting $\neg\mathrm{SL}$ by step 3
+([`P.M90705 218–232`](../Edition/P/Consequences/E/ExplicitExceptionalGaloisPrimeBounds.lean#L223-L237)).
+As in WA, the alternative, polynomial bound and SL-to-GL implication are hypotheses
+of these theorems; the abc inequality is the separate input `abc_variant_hundredth`.
+
+**4. Collapsing five terms into $A^{256}L(D)^{120}$.**
+`polynomial_sum_le_power_product` (`P.M66409 9–11`,
+[lines 15–17](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L15-L17))
+proves, for $T,K,c\le A$, $120d+1\le A$, $202\le A$, $1\le L$,
+$$
+T+120d+1+K+c\bigl(2(d+100AL)\bigr)^{120}\le A^{256}L^{120}.
+$$
+Indeed $2(d+100AL)\le A^2L$ from $202\le A$, so the last term is at most
+$A(A^2L)^{120}=A^{241}L^{120}$; each of $T$, $120d+1$, $K$ is also at most
+$A^{241}L^{120}$, the sum is at most four times that, and
+$4A^{241}L^{120}\le A^{15}\cdot A^{241}L^{120}=A^{256}L^{120}$
+([`P.M66409 13–27`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L19-L33)).
+`auxiliary_bound_le_double_exp_log` applies this with $A=T(E)$,
+$L=L(D)$, using `exceptionalPrimeThreshold = T(2170)` (`P.M66409 34`,
+[line 40](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L40-L40)),
+$17\le E$, $2170\le E$ and $120d+1\le E$, the two huge side conditions
+$K,c\le T(17)$ remaining as hypotheses; the shift is
+$T(E+8)=T(E)^{256}$ since $2^{E+8}=2^E\cdot256$
+([`P.M66409 36–47`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L42-L53)).
+Finally `bound_le_simplified_bound` instantiates $E=252500\cdot2^d$: equality
+$2500\cdot2^d\cdot(99+2)=252500\cdot2^d$ identifies $A_d$,
+`decide +kernel` discharges
+$(10^{700}2^{120}(42\cdot120)^{2520})^2\le T(17)$ and $10^{700}\le T(17)$, and
+`omega` discharges $2170\le E$ and $120d+1\le E$, giving
+`bound d D ≤ T(252500·2^d + 8) · L(D)^120`, with monotonicity transferring the
+full-image bound to the simplified threshold
+([`P.M66409 49–58`](../Edition/P/Arithmetic/S/SimplifiedUniformityThreshold.lean#L55-L64)).
+
 ### Why WC can afford a larger coefficient
 
 <!-- passage-translation:start -->
@@ -421,6 +641,42 @@ $$
 The mechanism is a contradiction. Failure of SL forces a bound on $p^{1/4}$ in terms of $h(j)$ (`P.M01398 58–64`). The height estimate gives $h(j)+1\le100(1+c_0)\log p/(1-5\kappa/6)$ (`P.M94702 79–85`). `P.M15040 19–22` and `P.M15040 149–162` show these cannot both hold above the threshold.
 
 With $d=D=1$, $\kappa=7/6$, $c_0=T(150)$, the threshold is at most $T(150)^{1920}\le T(161)$ since $1920\le2^{11}$. Every prime is coprime to the discriminant of $\mathbb Q$, so the full-image implication applies (`P.M35681 26–28` and `P.M53374 92–120`). The same internal result has a second conclusion comparing two curves. `P.M10056 6–14` takes the first for this question, and `Statements.SerreUniformityQuestionProvedWD 8–13` transports it to the stated bound.
+
+### Tracing the WD rational estimate, step by step
+
+**1. From integer abc to $h(x)\le\frac76R_{\mathbb Q}(x)+T(150)$.** Integer abc at $\varepsilon,K$ says $0<a$, $0<b$, $\gcd(a,b)=1$, $a+b=c\Rightarrow c\le
+K\operatorname{rad}(abc)^{1+\varepsilon}$ (`P.M71087 12–13`, [lines 17–18](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L17-L18)). For $x\in\mathbb Q$, $x\ne0,1$, rad is first compared with $R_{\mathbb Q}$:
+$\log\operatorname{rad}(|x.\mathrm{num}(x.\mathrm{den}-x.\mathrm{num})x.\mathrm{den}|) \le R_{\mathbb Q}(x)$ (`P.M53374 19–26`, [lines 24–31](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L24-L31)); in the proof each prime
+factor gives a place where $x$ or $x-1$ is a non-unit, via $((x.\mathrm{num}(x.\mathrm{den}-x.\mathrm{num})x.\mathrm{den}:\mathbb Z):\mathbb Q)
+=-(x(x-1)x.\mathrm{den}^3)$ (`P.M53374 41–47`, [lines 46–52](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L46-L52)). Then `rational_abc_of_natural_inequality` allows signs: it feeds the integers $x.\mathrm{num}$,
+$x.\mathrm{den}-x.\mathrm{num}$, $x.\mathrm{den}$, all nonzero with $x.\mathrm{num}+(x.\mathrm{den}-x.\mathrm{num})=x.\mathrm{den}$, into the signed form of abc, and
+$\gcd(x.\mathrm{num},x.\mathrm{den}-x.\mathrm{num})=1$ from $\gcd(x.\mathrm{num},x.\mathrm{den})=1$ removes the gcd factor ([`P.M53374 59–70`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L64-L75)). Taking logarithms turns
+$2^A\operatorname{rad}^{1+\varepsilon}$ into $A\log2+(1+\varepsilon)\log\operatorname{rad}$; $\log2\le1$, $h(x)=\log\max(|x.\mathrm{num}|,x.\mathrm{den})$ over
+$\mathbb Q$, and the rad bound give $h(x)\le(1+\varepsilon)R_{\mathbb Q}(x)+A$ ([`P.M53374 71–85`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L76-L90)). At parameter $n=5$, integer abc holds with $\varepsilon=1/6$ and
+$K=2^{T(150)}$ since $12\cdot5+90=150$ ([`P.M53374 87–90`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L92-L95)); that is $A=T(150)$ in the previous paragraph, hence $\kappa=7/6$, $c_0=T(150)$.
+
+**2. The general contradiction above the explicit threshold.** For a field of degree $d$ and $D=|\operatorname{disc}F|$, the threshold is
+$(10^{50}d^62^dD((1+c_0)/(1-5\kappa/6))^2)^{640d}$, and the target statement is SL above it, assuming $h(x)\le\kappa R_F(x)+c_0$ (`P.M01398 42–51`, [lines 47–56](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L47-L56)). Failure
+of SL is assumed to give the fourth-root bound $p^{1/4}\le10^{40}d\,(10^{12}d^72^d144^{2d}D^8(h+1)^2)^{4d}(h+\log^3p)$ with $h$ denoting $h(j)$ (`P.M01398 58–64`,
+[lines 63–69](../Edition/P/Consequences/G/GaloisImageAndModularApproximationBounds.lean#L63-L69)): this is a definition, i.e. one of the hypothesis packages. The height side is also a package (`P.M94702 79–85`, [lines 85–91](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L85-L91)): from $1\le\kappa<6/5$, $0\le c_0$,
+the height-radical bound, $10^{40}(\log^3p+1)\le (1-5\kappa/6)p^{1/4}$ and $p^{1/4}\sum_{M=\lceil8/(1-5\kappa/6)\rceil}\le10^{36}(h+\log^3p)$ it concludes
+$h+1\le100(1+c_0)\log p/(1-5\kappa/6)$. The truncated prime-sum inequality is supplied, for $\Delta\ne0$, non-CM at an embedding $\sigma$, prime $p$ with $1000\le p$, $1\le M$,
+$M^2\le p$ and $\neg\mathrm{SL}$, by `ExceptionalJPrimeSumBound` (`P.M94702 68–73`, [lines 74–79](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L74-L79)). The proof of `JHeightFromTruncatedPrimeSum` is given in `P.M15040 43–82` from the assumed
+`JHeightBoundOfSmallExceptionalPlaces`, splitting $j\in\{0,1728\}$ from the rest ([lines 48–87](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L48-L87)). In `large_prime_quarter_pow_gt_bound` the proof compares the two bounds. If the threshold is below $p$ and
+$h+1\le200(1+c_0)\log p/(1-5\kappa/6)$, the fourth-root bound is false ([`P.M15040 19–22`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L24-L27)); its proof assumes the bound, extracts $1\le\log p$ from the
+threshold, bounds the threshold base below by $10^{50}d$ (using $d\le d^6$, $1\le2^d$, $D\ge1$ and $((1+c_0)/(1-5\kappa/6))^2\ge1$), and finishes with the two power
+bounds and `linarith` ([`P.M15040 23–41`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L28-L46)). [`combine_single_jHeight_estimates`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L154-L167) (statement `CombineSingleJHeightEstimates`, `P.M94702 87–88`, [lines 93–94](../Edition/P/Consequences/T/TruncatedJPrimeBoundsFromThousand.lean#L93-L94)) assembles the packages: assuming $\neg\mathrm{SL}$, the threshold
+gives $1000\le p$, $M^2\le p$ and the growth inequality; the height package plus the prime-sum bound give $h+1\le100(\cdots)$, weakened to $200(\cdots)$; the
+fourth-root package then contradicts the previous lemma, proving SL ([`P.M15040 149–162`](../Edition/P/Consequences/S/SingleAndPairedJHeightEstimatesPart2.lean#L154-L167)).
+
+**3. Evaluating at $d=D=1$.** `rational_threshold_le_double_exp` proves, for $8\le k$ and $k+11=l$, that the threshold at $\mathbb Q$ with $\kappa=7/6$ and
+$c_0=T(k)$ is at most $T(l)$: first $T(k)^{1920}\le T(l)$ since $1920\le2^{11}$ and $2^{k+11}=2^k\cdot2^{11}$ in the exponent, via `pow_mul`/`pow_add` ([`P.M53374 92–98`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L97-L103));
+then the atypical-cover bound at $d=D=1$, $A=T(k)$ (both side conditions from $2^{2^8}\le T(k)$), rewritten with $\log1=0$, $\operatorname{disc}\mathbb Q=1$ and
+$1+1/(5+1)=7/6$, gives threshold $\le T(k)^{1920\cdot1}$ ([`P.M53374 100–105`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L105-L110)). At $k=150$, $l=161$, `rational_uniformity_and_curve_relation` combines the rational abc bound of
+step 1 with this threshold bound: SL comes from the large-prime reduction above the threshold, and GL from SL since $20\le p$ and $p\nmid\operatorname{disc}\mathbb
+Q=1$ (a prime cannot divide $1$) ([`P.M53374 107–120`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L112-L125)). The first component is `RationalFullImageBound (2^2^161)`, i.e. $T(161)$ ([`P.M53374 122–123`](../Edition/P/Arithmetic/R/RationalSerreUniformityThreshold.lean#L127-L128)). So over $\mathbb Q$ the
+height-radical input is proved from integer abc, while the general implication of step 2 remains conditional on its three named packages, which enter the final
+application through the large-prime reduction, given the rational abc bound explicitly.
 
 For a first pass through the four proofs, the following modules occur respectively in parts 7, 5, 9 and 8 of the [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html). The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the original files.
 
