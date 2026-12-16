@@ -288,7 +288,13 @@ Second, point selection specializes that data at places outside a further bounde
 
 The bounded model from ratios input then rebuilds a model of degree at most $12g^3$ from the specialized ratios. One height lemma bounds both the height of the new model and the coordinate height at the chosen place. The proof returns the new model and that place together. The shift chain, the admissible family, and the height lemma are cited by statement.
 
-The constants are absorbed into the lifted function before the two selection steps, in [`model_parameters_le_lift`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L375-L378), cited by statement.
+The constants are absorbed into the lifted function before the two selection steps, in [`model_parameters_le_lift`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L160-L262), applied at [`P.M51829 370-373`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L375-L378).
+
+Every constant in the small height proof is built from $b=G(g)$ by sums, products and applications of $G$. The proof bounds each one by an iterate of $G$ at $g$, $g+k$ or $g+k+N(g')$.
+
+The model degree bound sits below $G^{[13]}(g)$, the second scale below $G^{[17]}(g)$, and `constBound4` below $G^{[40]}(g+k)$. Each sum or product adds at most one iterate. That is the content of the three iterate lemmas the proof applies throughout.
+
+All seven conclusions then follow from the lift. Ninety-nine iterates of $G$ sit below $G'$, and the [product in `A2`](../Edition/P/Consequences/P/PointSelectionAndModelHeightReduction.lean#L220-L232) needs one more step after `constBound4`, taking the count to forty-one. Two conclusions land at $G'(g)$, two at $G'(g+k)$, two below the parameter $g'$, and the last at $G'(g+k+N(g'))$. The iterate lemmas are cited by statement.
 
 **Bounded degree model.** [`bounded_model_of_differential_model`](../Edition/P/Consequences/D/DifferentialModelBoundedness.lean#L60-L68) proves `BoundedModelOfDifferentialModel`. That statement takes a regular dual basis, the differential basis properties, and the homogeneous construction at a degree bound $n$.
 
@@ -300,7 +306,23 @@ The proof chooses the parameter first. Two independent basis elements exist sinc
 
 Then $s$ and $t s$ are both regular differential coefficients, and $s$ is nonzero ([`exists_transcendental_regular_pair`](../Edition/P/Consequences/D/DifferentialModelBoundedness.lean#L29-L55)).
 
-The homogeneous construction is then applied to this pair and to the basis elements, reindexed by the genus. It returns a polynomial $G$ and a second generator $y$ with `importedIsModel G t y` and both degrees bounded by $n(g)$. The homogeneous construction itself is an input here and is cited by statement.
+The homogeneous construction is then applied to this pair and to the basis elements, reindexed by the genus. It returns a polynomial $G$ and a second generator $y$ with `importedIsModel G t y` and both degrees bounded by $n(g)$.
+
+In the pipeline the homogeneous construction is supplied by [`bounded_model_of_differential_basis`](../Edition/P/Consequences/P/PrimitiveCurveModelDegreeBounds.lean#L136-L146), applied to the regular dual basis and differential basis properties at [`P.M84528 246-247`](../Edition/P/Consequences/Q/QuantitativeBoundsAssemblyPart2.lean#L252-L253).
+
+The proof uses the basis `𝓑.ω` to establish finite dimensionality over $k(t)$. The family $\sigma$ supplies the regular coefficients. A bound on the basis size gives $m+1\le2g$ for the genus $g$. The regular coefficients generate the whole field. A primitive element step then chooses an integer $e$ so that one weighted sum of the elements of $\sigma$, with weights $e^a$, is a second generator $y$. That weighted sum is still a regular differential coefficient, since each term is a scalar multiple of one.
+
+The model polynomial comes from a primitive model construction applied to $t$ and $y$. Both degrees have the [same bound](../Edition/P/Consequences/P/PrimitiveCurveModelDegreeBounds.lean#L40-L45), $m(g+2m(g+1)+2(g+1))$. The weight parameter satisfies $e\le gm^2$. The [two estimates](../Edition/P/Consequences/P/PrimitiveCurveModelDegreeBounds.lean#L125-L134) use $m+1\le2g$ to put each bound at most $12g^3$. The field generation, primitive element and primitive model steps are cited by statement.
+
+**Bounded degree height bound.** This is the last pipeline input. It does not come from the curve pipeline itself. The starting determinant estimate gives the degree bound statement at $G_9$, as the first component of the combined arithmetic bounds ([`combined_bounds_at_height_threshold`](../Edition/P/Arithmetic/C/CombinedBoundsAtHeightThreshold.lean#L11-L12)).
+
+One jump then converts it. [`height_bound_implications_of_lift`](../Edition/P/Consequences/H/HeightBoundLiftImplicationsPart2.lean#L18-L20) takes an iterated lift of length one and returns two implications. The second sends the degree bound statement at $G$ to the bounded degree dense height bound at the lifted function. Its proof is the dense height bound derivation traced above.
+
+In that derivation the bounded degree branch assumes $[F:\mathbb Q]\le r$. It sets the error to $L_F/(r+1)+G'(r)$.
+
+The conversion is packaged as `first` in [`uniform_bounds_of_jump_seven`](../Edition/P/Arithmetic/E/ExplicitUniformCurveAndPointBounds.lean#L57-L71). For every $n\ge1$ it gives the bounded degree bound at $J^{[n]}(G)$, by applying the second implication to the lift from $G$ to $J^{[n]}(G)$. Both pipeline calls use `first 1` at $G_{10}$. The first yields `c₆` at $G_{15}$ and the second yields `hUp` at $G_{16}$.
+
+Inside the assembly the bound is only weakened to larger growth functions, by [`bounds_mono_of_le`](../Edition/P/Consequences/C/CurveBoundMonotonicityAndAssembly.lean#L177-L183). A pointwise larger function gives a larger threshold and a larger error, so the same dense set works. The determinant estimate behind the degree bound statement is cited by statement.
 
 ## The constants of `P.M20793`, in one table
 
@@ -479,7 +501,7 @@ finite-to-all transfer, and fiber-covering assembly (`encard_bound_of_discrimina
 `coordinate_height_le_of_sum_bound`) and the growth bookkeeping
 (`subfield_count_le_iterate_twenty_eight`, `subfield_count_sum_mul_le_iterate`).
 The arguments above trace the residue, discriminant, Northcott, descent,
-large-height, small-model and Gaussian filtration inputs. The bounded-degree input remains cited by statement.
+large-height, small-model, Gaussian filtration and bounded-degree inputs.
 
 To inspect the field grouping, locate [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 8 with the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
