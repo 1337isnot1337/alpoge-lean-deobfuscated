@@ -371,8 +371,8 @@ Two error terms are controlled by the same sum of squared norms. `P.M35945 16–
 #### Proof trace: the central value and the failed-positivity package
 
 This trace covers only the two inputs named in items 1 and 3 above: how $\sum_\sigma\theta_0(\sigma)=0$ is obtained, and how
-the bounded test package in `P.M90937` is assembled from its called lemmas. The later contradiction argument itself is not
-repeated here.
+the bounded test package in `P.M90937` is assembled from its called lemmas. It then follows the first of those lemmas, which
+constructs $\psi$ and $\kappa_0$ in `P.M70045`. The later contradiction argument itself is not repeated here.
 
 **The central value (`P.M29129 104–122`).** Inside `w991658`, the record $D$ is obtained first, followed by the entire factor
 $w459039$ for the trivial induced character ($\top$, $1$) from the imported `w201118` ([the trivial
@@ -435,6 +435,79 @@ $\pi\kappa_0$, unchanged ([the main bound](../Edition/P/Zeta/N/NegativeFunctiona
 `ENNReal.ofReal` ([the energy bound](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L63-L64),
 `P.M90937 57–58`). In short: $\psi$, $\kappa_0$, and both spectral estimates are inputs from the two called lemmas; rescaling,
 integrability, and the final displayed inequalities are proved in `P.M90937` lines 27–58.
+
+**The negative quadratic bound (`P.M70045`).** The first called lemma is [`exists_target_negative_quadratic_bound`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40) (`w983485.w393973`, `P.M70045 30–35`).
+Write $Q_\theta(\varphi)=\sum_\sigma\theta(\sigma)\sum_\tau\varphi(\sigma\tau)\overline{\varphi(\tau)}$ for the form in the positivity condition.
+The reading edition calls it [`hEvalEq6`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L20-L21) (`w365541`, `P.M63710 14–15`).
+Write $F_\tau(u)=u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ for the target on $[0,T]$ and $\widehat F_\tau(t)=\int_0^TF_\tau(u)e^{itu}\,du$ for its truncated transform `truncFourier` (`w857576`, `P.M04716 16–17`).
+The lemma assumes $\sum_\sigma\theta_0(\sigma)=0$ and that $\theta_\gamma$ fails the positivity condition.
+It produces $\psi$ with $\|\psi(\tau)\|\le1$ for all $\tau$, a constant $\kappa_0>0$ and a constant $C_0$ such that, for all $u_0>0$ and $T\ge0$,
+
+$$
+\sum_{t\in\{0,\gamma,-\gamma\}}\Re\,Q_{\theta_t}\bigl(\tau\mapsto\widehat F_\tau(t)\bigr)\le-\kappa_0R^2+C_0(R+1).
+$$
+
+The index set is a finite set of reals, so for $\gamma=0$ the sum has the single term $t=0$.
+The proof (`P.M70045 36–170`) treats $\gamma=0$ and $\gamma\ne0$ separately.
+Steps 1–3 collect the lemmas it calls, and steps 4–8 follow the two cases.
+
+1. **The transform of the target.** Let $W(\xi)=\int_0^T\frac{u_0}{u_0+u}e^{i\xi u}\,du$, which is [`weightTransform`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L25-L26) (`w357306`, `P.M12531 20–21`).
+   For $u_0>0$ and $T\ge0$, [`target_transform_eq_shift_sum`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L77-L80) (`w743143`, `P.M12531 72–75`) states $\widehat F_\tau(t)=W(t)+\tfrac12\psi(\tau)\,W(t+\gamma)+\tfrac12\overline{\psi(\tau)}\,W(t-\gamma)$.
+   Its proof ([lines 81–108](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L81-L108), `P.M12531 76–103`) writes the real part as half the sum of $\psi(\tau)e^{i\gamma u}$ and its conjugate, and uses $e^{i(t\pm\gamma)u}=e^{itu}e^{\pm i\gamma u}$ under the integral.
+   Three facts about $W$ are used later.
+   First, $W(0)=R$ ([`weightTransform_zero`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L110-L111), `w671844`, `P.M12531 105–106`), because $\int_0^Tu_0/(u_0+u)\,du=u_0\log(1+T/u_0)$ ([`integral_reciprocal_weight`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L45-L46), `w934617`, `P.M12531 40–41`).
+   Second, $\|W(\xi)\|\le R$ for every real $\xi$ ([`norm_weightTransform_le_mass`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L116-L117), `w897723`, `P.M12531 111–112`).
+   Third, $\|W(\xi)\|\le2/|\xi|$ for $\xi\ne0$ ([`norm_weightTransform_le_two_div_abs`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L125-L126), `w605649`, `P.M12531 120–121`).
+   The third is an integration by parts ([lines 127–169](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L127-L169), `P.M12531 122–164`).
+   The two boundary terms have norms $u_0/((u_0+T)|\xi|)$ and $1/|\xi|$.
+   The remaining integral has norm at most $(1-u_0/(u_0+T))/|\xi|$, by [`integral_weight_deriv_neg`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L61-L62) (`w107497`, `P.M12531 56–57`).
+   The three bounds add up to $2/|\xi|$.
+   So $W(0)=R$ is the only value that grows with $T$, and each shifted value $W(\pm\gamma)$, $W(\pm2\gamma)$ with $\gamma\ne0$ stays bounded.
+2. **Three rules for the form.** For real $c$, $Q_\theta(c\varphi)=c^2Q_\theta(\varphi)$ ([`correlationForm_real_smul`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L23-L24), `w398745`, `P.M63710 17–18`).
+   If $\sum_\sigma\theta(\sigma)=0$, then $Q_\theta(B+e)=Q_\theta(e)$ for every constant $B\in\mathbb C$ ([`correlationForm_const_add_of_sum_zero`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L35-L36), `w924114`, `P.M63710 29–30`).
+   In its proof ([lines 37–46](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L37-L46), `P.M63710 31–40`), the terms of $(B+e(\sigma\tau))\overline{(B+e(\tau))}$ that contain $B$ sum over $\tau$ to a value independent of $\sigma$, after the change of variable $\tau\mapsto\sigma\tau$ in one of them.
+   That value is then multiplied by $\sum_\sigma\theta(\sigma)=0$.
+   If $\|\varphi(\tau)\|\le a$ and $\|e(\tau)\|\le b$ for all $\tau$, then [`norm_correlationForm_sub_le`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L48-L51) (`w247923`, `P.M63710 42–45`) gives $\|Q_\theta(\varphi+e)-Q_\theta(\varphi)\|\le(\sum_\sigma\|\theta(\sigma)\|)\,|G|\,(2ab+b^2)$.
+   Its proof ([lines 52–77](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L52-L77), `P.M63710 46–71`) expands each difference into the three products $\varphi(\sigma\tau)\overline{e(\tau)}$, $e(\sigma\tau)\overline{\varphi(\tau)}$ and $e(\sigma\tau)\overline{e(\tau)}$, of norms at most $ab$, $ab$ and $b^2$.
+   `P.M70045` first records two consequences.
+   [`norm_correlationForm_le`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L20-L24) (`w189262`, `P.M70045 15–19`) is the case $\varphi=0$, $a=0$: $\|Q_\theta(e)\|\le(\sum_\sigma\|\theta(\sigma)\|)\,|G|\,b^2$.
+   [`correlationForm_re_add_le`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L26-L33) (`w495084`, `P.M70045 21–28`) takes real parts: $\Re Q_\theta(A+e)\le\Re Q_\theta(A)+(\sum_\sigma\|\theta(\sigma)\|)\,|G|\,(2ab+b^2)$ when $\|A(\tau)\|\le a$ and $\|e(\tau)\|\le b$.
+3. **Bounded witnesses.** If $\theta$ fails the positivity condition, [`exists_bounded_negative_witness`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L79-L80) (`w579487`, `P.M63710 73–74`) gives $\varphi$ with $\|\varphi(\tau)\|\le1$ for all $\tau$ and $\Re Q_\theta(\varphi)<0$.
+   Its proof ([lines 81–92](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L81-L92), `P.M63710 75–86`) takes any $\varphi$ with $\Re Q_\theta(\varphi)<0$ and divides it by $c=1+\sum_\tau\|\varphi(\tau)\|$.
+   The form is multiplied by $c^{-2}>0$, so its real part stays negative.
+   If $\theta$ is also real-valued, [`exists_real_negative_witness`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L109-L111) (`w649883`, `P.M63710 103–105`) gives a real-valued $x$ with $|x(\tau)|\le1$ and $\Re Q_\theta(x)<0$.
+   For real-valued $\theta$, [`correlationForm_re_eq_re_add_im`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L94-L96) (`w700780`, `P.M63710 88–90`) splits $\Re Q_\theta(\varphi)$ as $\Re Q_\theta(\Re\varphi)+\Re Q_\theta(\Im\varphi)$.
+   One of the two summands is therefore negative ([lines 112–117](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L112-L117), `P.M63710 106–111`).
+4. **The case $\gamma=0$.** [Lines 42–58](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L42-L58) (`P.M70045 37–53`) start from [`value_neg_eq_conj`](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L77-L78) (`w055356`, `P.M87396 72–73`), which states $\theta_{-\gamma}(\sigma)=\overline{\theta_\gamma(\sigma)}$.
+   At $\gamma=0$ it makes $\theta_0$ real-valued (`hθ`), so step 3 gives a real-valued $x$.
+   The proof takes $\psi=x$, $\kappa_0=-\Re Q_{\theta_0}(x)$ and $C_0=0$.
+   By step 1, $\widehat F_\tau(0)=R+Rx(\tau)$, since all three values of $W$ are $W(0)=R$ and $x(\tau)$ is real (`hF`).
+   The constant $R$ drops out because $\sum_\sigma\theta_0(\sigma)=0$, and the scaling rule gives $\Re Q_{\theta_0}(Rx)=R^2\,\Re Q_{\theta_0}(x)=-\kappa_0R^2$.
+   So for $\gamma=0$ the bound holds with equality and no error term.
+5. **The case $\gamma\ne0$: the choice of $\psi$.** [Lines 59–75](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L59-L75) (`P.M70045 54–70`) take $\varphi$ from step 3 for $\theta_\gamma$ and set $\psi=\overline\varphi$ and $\kappa_0=-\Re Q_{\theta_\gamma}(\varphi)/2$.
+   With $n=|G|$, $b=3/|\gamma|$ and $S_0$, $S_1$, $S_2$ the sums over $\sigma$ of $\|\theta_0(\sigma)\|$, $\|\theta_\gamma(\sigma)\|$, $\|\theta_{-\gamma}(\sigma)\|$, the constant is $C_0=S_0\,n\,(2/|\gamma|)^2+(S_1+S_2)\,n\,(b+b^2)$.
+   The conjugate is what places $\varphi$ itself next to $W(0)$ at $t=\gamma$: with $\psi=\overline\varphi$, step 1 reads $\widehat F_\tau(t)=W(t)+\tfrac12\overline{\varphi(\tau)}\,W(t+\gamma)+\tfrac12\varphi(\tau)\,W(t-\gamma)$.
+   Since $\|\varphi(\tau)\|\le1$, the third fact of step 1 bounds both $\tfrac12\overline{\varphi(\tau)}W(\xi)$ and $\tfrac12\varphi(\tau)W(\xi)$ by $1/|\xi|$ for $\xi\ne0$ (`hWeightedNormBounds`, [lines 80–91](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L80-L91), `P.M70045 75–86`).
+   The points $0$, $\gamma$, $-\gamma$ are distinct, so the sum splits into three terms ([lines 98–105](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L98-L105), `P.M70045 93–100`).
+6. **The term $t=0$.** In [lines 106–123](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L106-L123) (`P.M70045 101–118`, `e0`), $\widehat F_\tau(0)=R+e(\tau)$ with $e(\tau)=\tfrac12\overline{\varphi(\tau)}\,W(\gamma)+\tfrac12\varphi(\tau)\,W(-\gamma)$ and $\|e(\tau)\|\le2/|\gamma|$.
+   The constant $R$ drops out as in step 4.
+   Then `norm_correlationForm_le` bounds the term by $S_0\,n\,(2/|\gamma|)^2$, which does not depend on $u_0$ or $T$.
+7. **The terms $t=\pm\gamma$.** In [lines 124–143](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L124-L143) (`P.M70045 119–138`, `e1`), $W(\gamma-\gamma)=R$ gives $\widehat F_\tau(\gamma)=\tfrac R2\varphi(\tau)+e(\tau)$ with $e(\tau)=W(\gamma)+\tfrac12\overline{\varphi(\tau)}\,W(2\gamma)$.
+   Here $\|\tfrac R2\varphi(\tau)\|\le R/2$ and $\|e(\tau)\|\le2/|\gamma|+1/(2|\gamma|)\le b$.
+   `correlationForm_re_add_le` with $a=R/2$, followed by the scaling rule, bounds this term by $(R/2)^2\,\Re Q_{\theta_\gamma}(\varphi)+S_1\,n\,(Rb+b^2)$.
+   In [lines 144–171](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L144-L171) (`P.M70045 139–166`, `e2`), $\widehat F_\tau(-\gamma)=\tfrac R2\overline{\varphi(\tau)}+W(-\gamma)+\tfrac12\varphi(\tau)\,W(-2\gamma)$, and the same argument gives the leading term $(R/2)^2\,\Re Q_{\theta_{-\gamma}}(\overline\varphi)$ and the error $S_2\,n\,(Rb+b^2)$.
+   By `value_neg_eq_conj`, $\theta_{-\gamma}=\overline{\theta_\gamma}$.
+   [`correlationForm_conj`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L30-L32) (`w599693`, `P.M63710 24–26`) gives $Q_{\overline\theta}(\overline\varphi)=\overline{Q_\theta(\varphi)}$, so $\Re Q_{\theta_{-\gamma}}(\overline\varphi)=\Re Q_{\theta_\gamma}(\varphi)$ (`hc`).
+8. **Adding the three terms.** [Lines 172–175](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L172-L175) (`P.M70045 167–170`) finish the proof.
+   The two leading terms add up to $2(R/2)^2\,\Re Q_{\theta_\gamma}(\varphi)=-\kappa_0R^2$.
+   The errors add up to $S_0\,n\,(2/|\gamma|)^2+(S_1+S_2)\,n\,(Rb+b^2)$.
+   This is at most $C_0(R+1)$, because the difference is $S_0\,n\,(2/|\gamma|)^2R+(S_1+S_2)\,n\,(b+b^2R)\ge0$ (`t1`, `t2`).
+   Here $R\ge0$ by the second fact of step 1 (`hB0`), and `nlinarith` closes the inequality.
+
+The negative leading term therefore comes only from the two frequencies $\pm\gamma$, where the modulation $e^{\pm i\gamma u}$ cancels and leaves the full mass $W(0)=R$ next to $\varphi$ or $\overline\varphi$.
+At $t=0$ the mass $R$ appears only as a constant, which $\sum_\sigma\theta_0(\sigma)=0$ removes.
+This passage uses the statement of `value_neg_eq_conj` and leaves its proof (`P.M87396 74–182`) for a later walkthrough.
+The second called lemma, `exists_target_spectral_bounds`, is not traced here either.
 
 ## Filling in the removable singularities
 
@@ -633,7 +706,7 @@ The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity a
 
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
-- The construction of `ψ` and `κ` from failed positivity: `w983485.w393973` and `w983485.w199773`, called at `P.M90937:25–26`.
+- The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
 - The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
 - The numerical and comparison constants `w668633`, `w893701`, `w760272` (called at `P.M71019:27`, `P.M71019:30`, `P.M71019:46`) and `w723341`, `w917169`, `v296260` (called at `P.M71019:82`, `P.M71019:67`).
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
