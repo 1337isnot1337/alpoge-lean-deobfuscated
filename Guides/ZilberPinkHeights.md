@@ -522,6 +522,12 @@ In that lemma, with $h(n)=g(n)/\log n$, the convolution identity makes the deriv
 The product is constant on the half-plane; along the real axis at $+\infty$ the two series tend to their coefficients at $1$, so the constant is $f(1)\exp(-h(1))=1$
 ([`P.M20614 44–62`](../Edition/P/Analytic/L/LSeriesExponentialLogDerivative.lean#L50-L68), [`P.M20614 63–94`](../Edition/P/Analytic/L/LSeriesExponentialLogDerivative.lean#L69-L100)).
 
+**The Dirichlet L-function exponential.** For a character $\chi'$ modulo $N$, [`LFunction_eq_exp_LSeries`](../Edition/P/SpecialSubvarieties/D/DirichletLFunctionExpLog.lean#L31-L35) (`P.M69284 26–30`) makes two Mathlib rewrites on $\operatorname{Re}s>1$: first from $L(s,\chi')$ to the L-series of $\chi'$ itself, then from that series to the exponential of the series with coefficients $\chi'(n)\Lambda(n)/\log n$.
+The factorization also needs that last series to be summable, not just an expression for its exponential.
+In [`summable_char_mangoldt_div_log`](../Edition/P/SpecialSubvarieties/D/DirichletLFunctionExpLog.lean#L15-L29) (`P.M69284 10–24`), $|\chi'(n)|\le1$ and $0\le\Lambda(n)\le\log n$ bound the norm of each coefficient by $1$.
+Division by zero gives zero in Lean, so this bound still holds at $\log n=0$.
+The bounded-coefficient L-series test then gives summability for $\operatorname{Re}s>1$.
+
 The von Mangoldt function of $K$ splits as $\sum_{\chi'}\chi'(n)\Lambda(n)$ plus the contribution of the primes above $N$
 ([`mangoldt_eq_sum_chars_add_bad`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L20-L23), `P.M28472 15–18`).
 Its proof checks the identity one $n$ at a time ([`P.M28472 15–75`](../Edition/P/SpecialSubvarieties/C/CyclotomicMangoldtCharacterSum.lean#L20-L80)).
