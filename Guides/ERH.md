@@ -778,7 +778,15 @@ That choice is used here by statement only.
 
 At admissible parameters the scale choice supplies the height, the level count and the scale values ([lines 60-61](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L60-L61)).
 A mollified height bound then gives the layer indices for each profile ([lines 93-96](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L93-L96)).
-That bound is used here by statement only.
+That bound is [`mollified_height_bound`](../Edition/P/ZeroEstimates/R/RadialMollifierGridScaleEstimate.lean#L22-L41).
+Its proof uses the grid $\beta'e^{sh_0}$ with $\beta'=j_0/2$ and step $h_0=m^{-40}$, and the grid indices $j_2$ and $j_3$ just below $M$ and $a$ ([lines 42-70](../Edition/P/ZeroEstimates/R/RadialMollifierGridScaleEstimate.lean#L42-L70)).
+The cutoff $\phi$ takes values strictly between $0$ and $1$ only in a window around $j_2$ and a window around $j_3$, each of logarithmic half-width at most $1/20+h_0$ by [the radius estimate](../Edition/P/ZeroEstimates/M/MollifiedLogWindowLevelSets.lean#L21-L26) ([lines 159-178](../Edition/P/ZeroEstimates/R/RadialMollifierGridScaleEstimate.lean#L159-L178)).
+Since $M\ge8j_0$ and $a\ge8M$, $\log(M/\beta')\ge15/16$ and $\log(a/M)\ge7/8$, so the two windows are disjoint even after allowing one grid step $h_0\le 1/40000$ for rounding ([lines 71-99](../Edition/P/ZeroEstimates/R/RadialMollifierGridScaleEstimate.lean#L71-L99)).
+For each $\alpha<A$ the set where $A\phi\ge\alpha+1$ is then an interval $[u_\alpha,v_\alpha)$, with $u_\alpha$ within a factor $10/9$ of $M$ and $v_\alpha$ within a factor $10/9$ of $a$ ([lines 100-146](../Edition/P/ZeroEstimates/R/RadialMollifierGridScaleEstimate.lean#L100-L146)).
+The layer indices are the grid indices of $g$ at these endpoints, $i_\alpha=\lceil\log(u_\alpha/\beta)/\eta\rceil$ and $t_\alpha=\lceil\log(v_\alpha/\beta)/\eta\rceil$. This puts $\beta e^{i_\alpha\eta}$ between $0.8M$ and $1.3Me^\eta$, and $\beta e^{t_\alpha\eta}$ between $0.8a$ and $1.3ae^\eta$ ([lines 147-193](../Edition/P/ZeroEstimates/R/RadialMollifierGridScaleEstimate.lean#L147-L193)).
+The first integral bounds the squared difference between the ramp $\min(1,\max(A\phi-\alpha,0))$ and the band indicator. They agree outside the two windows and the rounding intervals of width at most $\eta$ on the log scale ([lines 194-196](../Edition/P/ZeroEstimates/R/RadialMollifierGridScaleEstimate.lean#L194-L196)).
+For the second estimate, $\phi$ vanishes outside $(0,2a)$ and each $v_\alpha$ is at most its rounded grid endpoint. This bounds $A\int_0^\infty\phi$ by the sum of the upper grid endpoints plus $2a$ ([lines 197-203](../Edition/P/ZeroEstimates/R/RadialMollifierGridScaleEstimate.lean#L197-L203)).
+The third estimate uses a different cutoff $\psi$ for the window from $0$ to $j_2$ and the reversed layer $A-1-\alpha$. Above $j_0$ and before the window around $j_3$, $\psi=1-\phi$. From that window onward $\psi=0$ and all the lower grid endpoints have already been passed ([lines 204-222](../Edition/P/ZeroEstimates/R/RadialMollifierGridScaleEstimate.lean#L204-L222)).
 
 Write $A=2^h$ for the number of levels in each direction.
 The profile family is indexed by pairs from a set of size $A$, so it has $k=A^2$ members.
