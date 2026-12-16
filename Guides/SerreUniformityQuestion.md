@@ -273,6 +273,207 @@ $$
 
 The proof combines these with the discriminant estimates to contradict the assumed prime size. `P.M08271 16–19` and `P.M71246 34–49` assemble SL and the unramified upgrade. `P.M20755 23–42` bounds $Q(d)+20$ by $T(2^{360d^2+13})$ and splits on $p\mid D$. Follow `P.M83833 31–33` to `Statements.SerreUniformityQuestionProvedWB 8–13`.
 
+### Tracing the WB contradiction, step by step
+
+The inequalities displayed above meet in one theorem, `false_of_large_cartan_prime`
+(`P.M18681 13–108`, [lines 19–114](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L19-L114)).
+It is a proved implication whose conclusion is `False`.
+Its premises are five named propositions, one statement about Cartan-normalizer images
+and conditions on two functions $A$ and $B$; this module proves none of them.
+It is applied once, in `uniform_prime_bound_of_estimates` (`P.M16904 10–29`, [lines 15–34](../Edition/P/Consequences/U/UniformPrimeBoundFromHeightEstimates.lean#L15-L34)), which proves
+`uniformityAssembly` (`P.M39924 44–51`, [lines 50–57](../Edition/P/Consequences/S/SerreUniformityReductionStatements.lean#L50-L57)).
+There SL is assumed to fail for a curve over a field $F$ with $n=[F:\mathbb Q]$ and
+$1000B(60n^2)+A(n)^{600}<p$, `reductionToNormalizerCartan` supplies $K$ and $V$ with
+$[K:\mathbb Q]\le n$ and the setup described in step 1, and the theorem is called with $d=n$.
+
+**1. What is assumed.** The statement ([`P.M18681 13–21`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L19-L27)) takes
+
+* `radicalDiscriminantHeightBound` (`P.M39924 38–42`, [lines 44–48](../Edition/P/Consequences/S/SerreUniformityReductionStatements.lean#L44-L48)), the bound for
+  $\log\operatorname{rad}D_K$ displayed above;
+* `discriminantRadicalBound` (`P.M39924 34–36`, [lines 40–42](../Edition/P/Consequences/S/SerreUniformityReductionStatements.lean#L40-L42)): $\log D_F\le m\log\operatorname{rad}D_F+m^2\log m$
+  for every number field $F$ of degree $m$ and absolute discriminant $D_F$;
+* `ExceptionalJPrimeSumBound` (`P.M94702 68–73`, [lines 74–79](../Edition/P/Consequences/T/TruncatedPrimeSumsAndJHeightStatements.lean#L74-L79)) and `JHeightFromTruncatedPrimeSum`
+  (`P.M94702 79–85`, [lines 85–91](../Edition/P/Consequences/T/TruncatedPrimeSumsAndJHeightStatements.lean#L85-L91)), the two height packages that step 2 of the WD trace below also uses;
+* `primeBoundHypothesis (10 ^ 700) 120` (`P.M07643 35–37`, [lines 41–43](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L41-L43)): $p\le10^{700}([F:\mathbb Q]+h(j))^{120}$
+  for a non-CM curve over $F$ with `HasCartanNormalizerImage`;
+* for every curve $W$ with $\Delta\ne0$ and every prime $p\ge5$ with
+  `HasCartanNormalizerImage W p`, both $\neg\mathrm{SL}$ and $R_\infty\le2h(j)/(p+1)+80$;
+* a monotone $A:\mathbb N\to\mathbb N$ with $10^{30}m^7\le A(m)$ and
+  `FieldInequalityAt m (1/6) (A m)` for every $m$;
+* `stableCyclicTorsionBound B` (`P.M39924 17–20`, [lines 23–26](../Edition/P/Consequences/S/SerreUniformityReductionStatements.lean#L23-L26)).
+
+The data are a number field $K$, a curve $V$ over $K$ with `IsNormalizerCartanSetup V p`
+(`P.M39924 22–23`, [lines 28–29](../Edition/P/Consequences/S/SerreUniformityReductionStatements.lean#L28-L29)), a prime $p$ and a natural number $d$ with $[K:\mathbb Q]\le d$ and
+$1000B(60d^2)+A(d)^{600}<p$.
+The setup has four parts: $\Delta\ne0$, no complex multiplication, $K=\mathbb Q(j(V))$ and
+the Cartan-normalizer image.
+The proof names the first, second and fourth ([`P.M18681 22`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L28)).
+The third is used only in step 3, where the whole setup is passed on.
+Below, $n=[K:\mathbb Q]$ and $j=j(V)$.
+
+**2. Sizes forced by the threshold.** Since $1\le n\le d$, the lower bound on $A$ gives
+
+$$
+10^{30}\le10^{30}d^7\le A(d)\le A(d)^2\le A(d)^{600}<p .
+$$
+
+From this chain and the threshold inequality `omega` reads off $5\le p$, $1000\le p$, $288^2\le p$, $6d<p$ (because
+$d\le d^7$), $1000B(60d^2)<p$ and $10^{40}\le p$ (because $10^{40}\le(10^{30})^2\le A(d)^2$)
+([`P.M18681 23–42`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L29-L48)).
+After the casts to real numbers ([`P.M18681 43–46`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L49-L52)), `log_bounds_of_large_parameters`
+(`P.M86158 10–12`, [lines 15–17](../Edition/P/Consequences/L/LargeParameterLogarithmicBounds.lean#L15-L17)) is called with $p$, $A(d)$ and $d$.
+Two of its four conclusions are kept ([`P.M18681 47–48`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L53-L54)):
+
+$$
+1\le\log p,\qquad 10^{40}A(d)^2(\log p)^4\le p^{1/4}.
+$$
+
+**3. The three bounds that involve the discriminant.** The statement about
+Cartan-normalizer images, applied to $V$ and $p$, gives $\neg\mathrm{SL}$ and
+$R_\infty\le2h(j)/(p+1)+80$ ([`P.M18681 49`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L55)).
+`radicalDiscriminantHeightBound`, applied with the whole setup and the size conditions
+$10^{40}\le p$, $6d<p$ and $1000B(60d^2)<p$, gives the displayed bound for
+$\log\operatorname{rad}D_K$ ([`P.M18681 50`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L56)).
+For the third bound the proof first records $h(j)\ge0$, $D_K\ge1$ because the discriminant
+is a nonzero integer, and $\operatorname{rad}D_K\ge1$ because it is a product of primes
+([`P.M18681 51–60`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L57-L66)).
+`discriminantRadicalBound` is stated with the true degree $n$.
+Since $\log\operatorname{rad}D_K\ge0$, $1\le n\le d$ and $0\le\log n\le\log d$, each of its
+two terms can only grow when $n$ is replaced by $d$, which gives
+$\log D_K\le d\log\operatorname{rad}D_K+d^2\log d$ ([`P.M18681 61–68`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L67-L74)).
+
+**4. The abc input and the number 288.** Put $c=A(n)(1+\log D_K)$, with $A$ taken at the
+true degree $n$.
+`field_bound_of_height_conductor` (`P.M47168 19–21`, [lines 24–26](../Edition/P/Consequences/E/ExplicitHeightConductorBounds.lean#L24-L26)) specializes `FieldInequalityAt n (1/6) (A n)`
+(`P.M71087 27–29`, [lines 32–34](../Edition/P/AdditionalResults/A/AbcAndEffectiveNumberFieldVariants.lean#L32-L34)) to the field $K$:
+$h(x)\le\frac76R_K(x)+c$ for every $x\in K$ other than $0$ and $1$ ([`P.M18681 69–74`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L75-L80)).
+Here $R_K(x)$ is `logarithmicRadical2 x`, the radical term $R_F(x)$ defined near the start
+of this guide.
+With slope $\kappa=7/6$ the margin is $1-5\kappa/6=1/36$, and $\lceil8/(1/36)\rceil=288$
+([`P.M18681 77–80`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L83-L86)).
+That is the truncation level at which `ExceptionalJPrimeSumBound` is applied.
+Its premises here are $\Delta\ne0$, the no-CM condition at one complex embedding of $K$,
+$1000\le p$, $1\le288$, $288^2\le p$ and $\neg\mathrm{SL}$, and it gives ([`P.M18681 75–76`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L81-L82))
+
+$$
+p^{1/4}\,S_{288}(p,j)\le10^{36}\bigl(h(j)+(\log p)^3\bigr),
+$$
+
+where $S_M(p,j)$ is `truncatedJPrimeSum M p j` (`P.M94702 21–25`, [lines 26–31](../Edition/P/Consequences/T/TruncatedPrimeSumsAndJHeightStatements.lean#L26-L31)).
+Writing $\operatorname{ord}_v$ for `projectiveVanishingOrder`, it is the sum of $\log Nv$,
+divided by $n$, over the finite primes $v$ with $\operatorname{ord}_v(6p)=0$ for which
+$0<-\operatorname{ord}_vj<M$, or $\operatorname{ord}_vj>0$ is not divisible by $3$, or
+$\operatorname{ord}_v(j-1728)>0$ is odd.
+
+**5. The growth condition.** `JHeightFromTruncatedPrimeSum` also needs
+$10^{40}((\log p)^3+1)\le\frac1{36}p^{1/4}$.
+Because $\log p\ge1$, both $(\log p)^3$ and $1$ are at most $(\log p)^4$, so the left side
+is at most $2\cdot10^{40}(\log p)^4$.
+Because $A(d)\ge10^{30}$, $72\le A(d)^2$, so
+$72\cdot10^{40}(\log p)^4\le10^{40}A(d)^2(\log p)^4\le p^{1/4}$ by step 2.
+Dividing by $36$ gives the condition ([`P.M18681 81–90`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L87-L96)).
+
+**6. The height bound.** `JHeightFromTruncatedPrimeSum`, applied with $\kappa=7/6$ and the
+$c$ of step 4, turns the results of steps 4 and 5 into
+$h(j)+1\le100(1+c)\log p/(1/36)=3600(1+c)\log p$ ([`P.M18681 91–92`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L97-L98)).
+Monotonicity of $A$ and $n\le d$ give $c\le A(d)(1+\log D_K)$, hence ([`P.M18681 93–101`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L99-L107))
+
+$$
+h(j)+1\le3600\bigl(1+A(d)(1+\log D_K)\bigr)\log p .
+$$
+
+This is the only use of the monotonicity of $A$.
+
+**7. The image bound.** `primeBoundHypothesis`, applied to $V$, gives
+$p\le10^{700}(n+h(j))^{120}$, and $n\le d$ gives $p\le10^{700}(d+h(j))^{120}$
+([`P.M18681 102–106`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L108-L112)).
+
+**8. Five real inequalities with no solution.** The last step ([`P.M18681 107–108`](../Edition/P/Consequences/L/LargeCartanPrimeContradiction.lean#L113-L114)) hands
+everything to `false_of_large_prime_height_bounds` (`P.M72190 11–16`, [lines 16–21](../Edition/P/Consequences/C/ContradictionFromHeightAndRamificationBounds.lean#L16-L21)), a lemma about real
+numbers only.
+Write $h=h(j)$, $P=R_\infty$, $R=\log\operatorname{rad}D_K$, $\delta=\log D_K$ and
+$A=A(d)$; the Lean statement calls $\delta$ `D`.
+The lemma assumes $1\le d$, $10^{30}d^7\le A$, $A^{600}<p$, $0\le h$ and
+
+$$
+\begin{aligned}
+h+1&\le3600(1+A(1+\delta))\log p,\\
+\delta&\le dR+d^2\log d,\\
+R&\le\log(6p)+dP+2d^2\log p+10^{33}d^6\frac{h+(\log p)^3}{p^{1/4}},\\
+P&\le\frac{2}{p+1}h+80,\\
+p&\le10^{700}(d+h)^{120},
+\end{aligned}
+$$
+
+and concludes `False`.
+Its proof is one line with two calls ([`P.M72190 17`](../Edition/P/Consequences/C/ContradictionFromHeightAndRamificationBounds.lean#L22)), traced in steps 9 and 10.
+
+**9. The first four inequalities give $h\le10^6Ad^3(\log p)^2$.**
+`height_le_of_ramification_estimates` (`P.M86394 10–15`, [lines 15–20](../Edition/P/Consequences/H/HeightBoundFromRamificationEstimates.lean#L15-L20)) uses everything except the image
+bound.
+Write $\ell=\log p$, $q=p^{1/4}$, $X=h/q$ and $Y=\ell^3/q$ ([`P.M86394 36–40`](../Edition/P/Consequences/H/HeightBoundFromRamificationEstimates.lean#L41-L45)).
+The lemma of step 2 gives $1\le\ell$ and $10^{40}A^2\ell^4\le q$ ([`P.M86394 16`](../Edition/P/Consequences/H/HeightBoundFromRamificationEstimates.lean#L21)).
+With $10^{30}d^7\le A$ this becomes $10^{70}Ad^7\ell^4\le q$, and so ([`P.M86394 42–56`](../Edition/P/Consequences/H/HeightBoundFromRamificationEstimates.lean#L47-L61))
+
+$$
+10^{70}A\ell d^7X\le h,\qquad10^{70}A\ell d^7Y\le1 .
+$$
+
+The elementary bounds $q\le p+1$, $\log(6p)\le5+\ell$ and $\log d\le d$ ([`P.M86394 25–35`](../Edition/P/Consequences/H/HeightBoundFromRamificationEstimates.lean#L30-L40))
+turn the inequalities for $P$ and $R$ into ([`P.M86394 57–68`](../Edition/P/Consequences/H/HeightBoundFromRamificationEstimates.lean#L62-L73))
+
+$$
+R\le(5+\ell)+d(2X+80)+2d^2\ell+10^{33}d^6X+10^{33}d^6Y .
+$$
+
+Multiply by $d$ and add $d^2\log d\le d^3$.
+Because $1\le d$ and $1\le\ell$, every term without $X$ or $Y$ is at most a multiple of
+$d^3\ell$, and the multiples add up to $5+1+80+2+1=89$; also $d^2X\le d^7X$ ([`P.M86394 69–77`](../Edition/P/Consequences/H/HeightBoundFromRamificationEstimates.lean#L74-L82)):
+
+$$
+\delta\le89\,d^3\ell+(2+10^{33})d^7X+10^{33}d^7Y .
+$$
+
+Substitute this into $h+1\le3600(1+A(1+\delta))\ell$.
+By the two bounds displayed first, the $X$ term is at most $3600(2+10^{33})10^{-70}h$ and
+the $Y$ term at most $3600\cdot10^{33}\cdot10^{-70}$, and both are negligible.
+The remaining terms are $3600\ell+3600A\ell+3600\cdot89\,Ad^3\ell^2$, and
+$\ell\le A\ell\le Ad^3\ell^2$ bounds them by $327600\,Ad^3\ell^2$.
+That leaves room to spare under the stated constant $10^6$, and the closing `nlinarith`
+finishes from these facts ([`P.M86394 78–87`](../Edition/P/Consequences/H/HeightBoundFromRamificationEstimates.lean#L83-L92)).
+
+**10. The image bound then fails.** `false_of_height_and_image_bounds` (`P.M17678 10–12`, [lines 15–17](../Edition/P/Consequences/L/LargeParameterHeightContradiction.lean#L15-L17))
+takes $h\le10^6Ad^3\ell^2$ and $p\le10^{700}(d+h)^{120}$.
+Put $r=p^{1/1200}$, which the Lean proof also calls `q`.
+Then $r^{1200}=p$.
+The lemma of step 2 gives $1\le\ell$, $\ell\le1200r$ and $10^{18000}<p$, and the last of
+these gives $r>10^{15}$ ([`P.M17678 13–23`](../Edition/P/Consequences/L/LargeParameterHeightContradiction.lean#L18-L28)).
+From $10^{30}d^7\le A$ comes $d^3\le d^7\le A$, and from $A^{600}<p$ comes $A^2<r^4$
+([`P.M17678 24–35`](../Edition/P/Consequences/L/LargeParameterHeightContradiction.lean#L29-L40)).
+So $h\le10^6A^2\ell^2$ and $d\le A^2\ell^2$, while
+$A^2\ell^2\le r^4(1200r)^2=1440000\,r^6$; together $d+h\le10^{13}r^6$ ([`P.M17678 36–52`](../Edition/P/Consequences/L/LargeParameterHeightContradiction.lean#L41-L57)).
+The image bound becomes
+
+$$
+r^{480}r^{720}=p\le10^{700}(10^{13}r^6)^{120}=10^{2260}r^{720},
+$$
+
+so $r^{480}\le10^{2260}$ ([`P.M17678 53–60`](../Edition/P/Consequences/L/LargeParameterHeightContradiction.lean#L58-L65)).
+But $r>10^{15}$ gives $r^{480}>10^{7200}$, and $2260\le7200$ ([`P.M17678 61–65`](../Edition/P/Consequences/L/LargeParameterHeightContradiction.lean#L66-L70)).
+
+**11. The logarithm lemma.** `log_bounds_of_large_parameters` has the same three size
+hypotheses $1\le d$, $10^{30}d^7\le A$ and $A^{600}<p$.
+First $(10^{30})^{600}\le A^{600}<p$ gives $10^{18000}<p$, and then $\log10\ge1-\frac1{10}$
+gives $\log p\ge1$ ([`P.M86158 13–26`](../Edition/P/Consequences/L/LargeParameterLogarithmicBounds.lean#L18-L31)).
+Mathlib's `log_le_rpow_div` gives $\log p\le1200\,p^{1/1200}$ ([`P.M86158 27–29`](../Edition/P/Consequences/L/LargeParameterLogarithmicBounds.lean#L32-L34)).
+For the last conclusion write $r=p^{1/1200}$ again.
+Then $p^{1/4}=r^{300}$, $r\ge10$, $A^2\le r^4$ and $\ell^4\le1200^4r^4$, while
+$10^{40}\cdot1200^4\le10^{56}\le r^{56}\le r^{292}$.
+Multiplying, $10^{40}A^2\ell^4\le r^{292}r^8=r^{300}$ ([`P.M86158 31–65`](../Edition/P/Consequences/L/LargeParameterLogarithmicBounds.lean#L36-L70)).
+
+Steps 8 to 11 are arithmetic with real numbers only.
+The arithmetic of the curve enters only through the premises listed in step 1.
+
 ### Why a finite orbit forces algebraicity
 
 Fix an embedding $\iota:\overline F\to\mathbb C$ and write $E$ for its image.
