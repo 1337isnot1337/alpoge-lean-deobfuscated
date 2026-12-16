@@ -88,7 +88,7 @@ theorem sum_option_split (hFrameCoords : UniformBounds2.AnalyticFrameCoordinates
       rintro β (i | i) h z y
       · exact (h ⟨i, rfl⟩).elim
       refine (y ((co _ _ _ _).trans (Finset.sum_eq_zero fun b _ => ?_))).elim
-      rw [transfer_coefficient_sum_vanishing (i := .inr i) (fun α => ?_) z, map_zero, mul_zero]
+      rw [coeff_eq_zero_of_mul_coeff_add_single (i := .inr i) (fun α => ?_) z, map_zero, mul_zero]
       rw [← Θ.shiftDerivation, show E (.inr i) _ = 0 from (r i _).trans ((D' i).map_algebraMap (c b)), map_zero θ])
   have L2 := l'.copyIndex .inr (ω' := Sum.elim (fun i => M * ω i) ω') (t := filteredWindow θ (fun b : Σ i, Fin (q i) => (x b.1 b.2 : K)) fun b => algebraMap F F' (a b.1 b.2) * c' b.1) one_pos
     (fun i => (one_mul (ω' i)).symm) (fun α => by

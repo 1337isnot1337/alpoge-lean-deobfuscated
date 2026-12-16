@@ -129,13 +129,13 @@ theorem DifferentialBasisData2.denom_mul_basis_mul_v {M n c : ℕ} {A : ℝ} (�
         refine Finset.sum_congr rfl fun a _ => ?_
         simp only [DifferentialBasisData2.basisProductCoords, map_sum, map_mul, Finset.sum_mul]
 
-def DifferentialBasisData2.exists_power_series_correction {M n c : ℕ} {A : ℝ} (𝓒 : DifferentialBasisData2 F K M n c A) (P : Fin M → F[X])
+def DifferentialBasisData2.mulBasisProductCoords {M n c : ℕ} {A : ℝ} (𝓒 : DifferentialBasisData2 F K M n c A) (P : Fin M → F[X])
     (i : Option (Fin M)) (a : Fin M) : F[X] := ∑ a₁, P a₁ * 𝓒.basisProductCoords i a₁ a
 
 theorem DifferentialBasisData2.step_eq_ceil_mul {M n c : ℕ} {A : ℝ} (𝓒 : DifferentialBasisData2 F K M n c A)
     (P : Fin M → F[X]) (i : Option (Fin M)) :
     aeval 𝓒.x 𝓒.Q * ((∑ a, aeval 𝓒.x (P a) * 𝓒.b a) * 𝓒.v i) =
-      ∑ a, aeval 𝓒.x (𝓒.exists_power_series_correction P i a) * 𝓒.b a := by
+      ∑ a, aeval 𝓒.x (𝓒.mulBasisProductCoords P i a) * 𝓒.b a := by
   calc _ = ∑ a₁, aeval 𝓒.x (P a₁) * (aeval 𝓒.x 𝓒.Q * (𝓒.b a₁ * 𝓒.v i)) := by
         rw [Finset.sum_mul, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
     _ = ∑ a₁, ∑ a, aeval 𝓒.x (P a₁) * aeval 𝓒.x (𝓒.basisProductCoords i a₁ a) * 𝓒.b a := by
@@ -144,11 +144,11 @@ theorem DifferentialBasisData2.step_eq_ceil_mul {M n c : ℕ} {A : ℝ} (𝓒 : 
     _ = _ := by
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun a _ => ?_
-        simp only [DifferentialBasisData2.exists_power_series_correction, map_sum, map_mul, Finset.sum_mul]
+        simp only [DifferentialBasisData2.mulBasisProductCoords, map_sum, map_mul, Finset.sum_mul]
 
 def DifferentialBasisData2.tripleProductCoords {M n c : ℕ} {A : ℝ} (𝓒 : DifferentialBasisData2 F K M n c A)
     (i : Option (Fin M) × Option (Fin M) × Option (Fin M)) (l : Fin M) : Fin M → F[X] :=
-  𝓒.exists_power_series_correction (𝓒.exists_power_series_correction (𝓒.basisProductCoords i.1 l) i.2.1) i.2.2
+  𝓒.mulBasisProductCoords (𝓒.mulBasisProductCoords (𝓒.basisProductCoords i.1 l) i.2.1) i.2.2
 
 theorem DifferentialBasisData2.denom_cube_mul_basis_mul_triple {M n c : ℕ} {A : ℝ} (𝓒 : DifferentialBasisData2 F K M n c A)
     (i : Option (Fin M) × Option (Fin M) × Option (Fin M)) (l : Fin M) :
@@ -260,7 +260,7 @@ theorem DifferentialBasisData2.expansion_mul_v_coeff_bound {M n c : ℕ} {A : �
     (i : Option (Fin M)) (a : Fin M) :
     PolynomialBound2 ((j + 2) * n)
       (((((j + 2 + 1) * (K + 10 + 1) + 1) * (M + n + c + 2) ^ (k + 1 + 1) : ℕ) : ℝ) * A)
-      (𝓒.exists_power_series_correction P i a) := by
+      (𝓒.mulBasisProductCoords P i a) := by
   have hβ : 1 ≤ M + n + c + 2 := by omega
   exact PolynomialBound2.scaled_bound_finset_sum (β := M + n + c + 2) Finset.univ _ hA (by simp; omega) hβ
     (fun a₁ _ => PolynomialBound2.scaled_bound_mul hA (by omega) hβ (hP a₁)

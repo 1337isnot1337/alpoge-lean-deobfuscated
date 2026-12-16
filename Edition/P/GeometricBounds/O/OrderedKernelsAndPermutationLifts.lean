@@ -51,12 +51,12 @@ def wordProduct2 (l : List (Fin d)) : InvolutionGroup d := (l.map gen).prod
 
 def IsReducedWord (l : List (Fin d)) : Prop := l.IsChain (· ≠ ·)
 
-def exists_power_series_correction : Option (Fin d) → Option (Fin d) → ℤ
+def stepSign : Option (Fin d) → Option (Fin d) → ℤ
   | some a, some b => Int.sign (((b : ℕ) : ℤ) - (a : ℕ))
   | _, _ => 0
 
 def wordWeight : List (Fin d) → ℤ
-  | a :: b :: l => exists_power_series_correction (some a) (some b) + wordWeight (b :: l)
+  | a :: b :: l => stepSign (some a) (some b) + wordWeight (b :: l)
   | _ => 0
 
 def reducedWordWeight (g : InvolutionGroup d) : ℤ := wordWeight (Classical.epsilon fun l => IsReducedWord l ∧ wordProduct2 l = g)
@@ -66,12 +66,12 @@ def subsetWord (P : Finset (Fin d)) : InvolutionGroup d := wordProduct2 ((List.f
 def UniqueNormalization : Prop := ∀ (d : ℕ) (g : InvolutionGroup d), ∃! l, IsReducedWord l ∧ wordProduct2 l = g
 
 def ReducedWordWeightProperties : Prop := ∀ d : ℕ, (∀ l : List (Fin d), IsReducedWord l → reducedWordWeight (wordProduct2 l) = wordWeight l) ∧
-  (∀ u v : List (Fin d), wordWeight (u ++ v) = wordWeight u + exists_power_series_correction u.getLast? v.head? + wordWeight v) ∧
+  (∀ u v : List (Fin d), wordWeight (u ++ v) = wordWeight u + stepSign u.getLast? v.head? + wordWeight v) ∧
   (∀ g : InvolutionGroup d, reducedWordWeight g⁻¹ = -reducedWordWeight g) ∧
   (∀ l l' : List (Fin d), ∃ u v w, l = u ++ v ∧ l' = u ++ w ∧ ∀ a, v.head? = some a → w.head? ≠ some a) ∧
   ∀ u v w : List (Fin d), IsReducedWord (u ++ v) → IsReducedWord (u ++ w) → (∀ a, v.head? = some a → w.head? ≠ some a) →
     weightDefect reducedWordWeight (wordProduct2 (u ++ v)) (wordProduct2 (u ++ w)) =
-      exists_power_series_correction u.getLast? v.head? + exists_power_series_correction v.head? w.head? - exists_power_series_correction u.getLast? w.head?
+      stepSign u.getLast? v.head? + stepSign v.head? w.head? - stepSign u.getLast? w.head?
 
 def FullWordPowerCofinality : Prop := ∀ (d : ℕ) (g : InvolutionGroup (d + 2)), ∀ h ∉ Subgroup.zpowers (subsetWord (d := d + 2) Finset.univ),
   ∃ n : ℕ, weightDefect reducedWordWeight (subsetWord Finset.univ ^ n * g) h = 1

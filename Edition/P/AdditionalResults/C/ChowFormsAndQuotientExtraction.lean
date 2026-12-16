@@ -95,7 +95,7 @@ variable {ι : Type} [Fintype ι] {Ψ : IntermediateField k Ω} {y y' : ι → �
 omit [IsAlgClosed k] [CharZero k] in
 theorem IsChowFormOver.congr (h : IsChowFormOver Ψ y m C) (h' : ForAllHomogeneousData Ψ y y' ∧ ForAllHomogeneousData Ψ y' y) : IsChowFormOver Ψ y' m C :=
   h.imp fun _ h₀ => ⟨chow_form_of_mutual_specialization h₀.1 h'.1 h'.2, h₀.2⟩
-theorem IsChowFormOver.transfer_coefficient_sum_vanishing (h : IsChowFormOver Ψ y m C) : VanishesToOrder y C := by
+theorem IsChowFormOver.vanishesToOrder (h : IsChowFormOver Ψ y m C) : VanishesToOrder y C := by
   obtain ⟨C₀, h₀, rfl⟩ := h
   haveI : Infinite Ψ := .of_injective _ (algebraMap k Ψ).injective
   exact (specializes_iff_chow_form_vanishes h₀ (chow_form_point_ne_zero h₀)).1 fun _ _ _ h => h
@@ -179,7 +179,7 @@ theorem exists_quot_of_isChowFormOver [IsAlgClosed Ω] (S : Scheme2 k) {y : S.ι
       rintro _ ⟨i, rfl⟩
       exact a2 i)
     (by rw [hqa, ← trdeg_over_relative_closure, hm])
-    fun K _ _ y' q' h h0 => specialized_relative_trdeg_bound he hC.transfer_coefficient_sum_vanishing hSeparable8 hFinal h h0
+    fun K _ _ y' q' h h0 => specialized_relative_trdeg_bound he hC.vanishesToOrder hSeparable8 hFinal h h0
   refine ⟨Q, q', b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, by rw [hNoInfinite, hqa], fun i => ?_⟩
   obtain ⟨j, hj⟩ : q' i ∈ Set.range q := hBoundRest ▸ ⟨i, rfl⟩
   exact hj ▸ hqm j
@@ -241,7 +241,7 @@ theorem exists_quotient_frame (S : Scheme2 k) {y : S.ι → Ω} (hy : S.GeneralP
     · rw [notMem_support_iff.1 hβ]
       exact zero_mem _
   have hTransDegEq : translateWitt k (j '' s) ≤ translateWitt k (Set.range c) := by
-    have h2 := trdeg_le_of_incidence_vanishing (by rintro rfl; simp at h1) hcc hC.transfer_coefficient_sum_vanishing
+    have h2 := trdeg_le_of_incidence_vanishing (by rintro rfl; simp at h1) hcc hC.vanishesToOrder
     have h3 : translateWitt k (j '' s ∪ embed2 (j ∘ y)) ≤ translateWitt k (Set.range c ∪ embed2 (j ∘ y)) :=
       trdeg_le_of_subset_closure ((Set.union_subset (fun a ha => mem_relative_algebraic_closure_iff2.2 (is_algebraic_of_mem (hsy ha))) subset_relClosure).trans
         (relClosure_mono Set.subset_union_right))
@@ -285,7 +285,7 @@ theorem exists_bounded_chow_form [IsAlgClosed Ω] {ι : Type} [Fintype ι] (β m
   refine ⟨B, fun E w hw hm hClosureEq2 hb => ?_⟩
   obtain ⟨P, p1, p2, hPProp, hPExtra⟩ := hB E w hw hb
   obtain ⟨C, α, hC, h1, hd⟩ := exists_normalized_chow_form_over (Ψ := algebraicClosureOfAdjoin k (E : Set Ω)) (m := m) hw (by rw [trdeg_over_relative_closure, adjoin_self, hm])
-  refine ⟨C, α, (totalDegree_le_of_dvd_of_isDomain (hd P (fun γ => subset_relClosure (hPProp γ)) hPExtra) p1).trans p2, h1, ?_, hC.transfer_coefficient_sum_vanishing,
+  refine ⟨C, α, (totalDegree_le_of_dvd_of_isDomain (hd P (fun γ => subset_relClosure (hPProp γ)) hPExtra) p1).trans p2, h1, ?_, hC.vanishesToOrder,
     fun γ => hClosureEq2 _ (hC.coeff_mem_of_normalized h1 _ (fun a ha => (le_sup_left : E ≤ _) ha)
       (fun a ha => (le_sup_right : _ ≤ E ⊔ _) (subset_adjoin k _ ha)) γ) ?_⟩
   · obtain ⟨C₀, h₀, rfl⟩ := hC

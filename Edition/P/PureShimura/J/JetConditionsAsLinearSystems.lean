@@ -94,7 +94,7 @@ theorem jet_condition_iff_of_conjugate (hq : Lie.isAutomorphismMatrix s.H.L q) (
   rwa [mulVec_mulVec, nonsing_inv_mul _ (bounded_det2 hkBounded), one_mulVec, h3] at this
 
 section
-variable (hd : generatorPencil s Λ = d) (hDataZ : ActiveKeysBounded s.H s.μ Λ Z)
+variable (hd : negOneWeightCard s Λ = d) (hDataZ : ActiveKeysBounded s.H s.μ Λ Z)
   (inj : Function.Injective (of fun a k => coeff (Finsupp.single k 1) (Z a)).mulVec)
 include hd hDataZ inj
 
@@ -217,11 +217,11 @@ theorem conjugator_height_bound : SupportEquationsHeightBound := fun s hs => by
   choose K' hK' using fun d => exists_uniform_bound_of_ratio_solution (NegWeightIndex s d ⊕ NegWeightIndex s d) (Fin s.s.N) (Fin d × extendedDegree d)
   obtain ⟨n, hn⟩ := Finite.exists_le fun d : Fin (s.s.N + 1) => c d + K d + K' d
   refine ⟨n, fun X Λ q W Z hXLarge hq hW hDataZ h0 inj f hW' => ?_⟩
-  have n1 : c (generatorPencil s Λ) + K (generatorPencil s Λ) + K' (generatorPencil s Λ) ≤ n :=
-    hn ⟨generatorPencil s Λ, Nat.lt_succ_of_le ((Finite.card_subtype_le _).trans (Nat.card_fin _).le)⟩
+  have n1 : c (negOneWeightCard s Λ) + K (negOneWeightCard s Λ) + K' (negOneWeightCard s Λ) ≤ n :=
+    hn ⟨negOneWeightCard s Λ, Nat.lt_succ_of_le ((Finite.card_subtype_le _).trans (Nat.card_fin _).le)⟩
   have hOneLeX : 1 ≤ X := by linarith
-  have hPowSchedule : ∀ k : ℕ, c (generatorPencil s Λ) + k ≤ n → k * X ^ c (generatorPencil s Λ) ≤ X ^ n := fun k h => by
-    linarith [scale2 hXLarge k (c (generatorPencil s Λ)), pow_le_pow_right₀ hOneLeX h]
+  have hPowSchedule : ∀ k : ℕ, c (negOneWeightCard s Λ) + k ≤ n → k * X ^ c (negOneWeightCard s Λ) ≤ X ^ n := fun k h => by
+    linarith [scale2 hXLarge k (c (negOneWeightCard s Λ)), pow_le_pow_right₀ hOneLeX h]
   have t1 := fun a c => jet_condition_iff_of_conjugate (a := a) (c := c) hq hW (active_keys_bounded_top hDataZ) f
   have t2 := fun b => compat_locus_iff_exists_jet_coeffs (b := b) rfl hDataZ inj fun i => (h0 i).2
   obtain ⟨hWFirst, hWSecond⟩ := hc _ X W hXLarge hW'
@@ -231,7 +231,7 @@ theorem conjugator_height_bound : SupportEquationsHeightBound := fun s hs => by
     simp only [← routing_lower_bound, ← jet_condition_iff_mul_vec_eq, t2, ← t1]
     exact ⟨fun ⟨c, h⟩ => (exists_truncated_jet_coeffs c).imp fun _ e => e _ _ h, fun ⟨c, h⟩ => ⟨_, h⟩⟩
   obtain ⟨hPathDeg, hPathBound⟩ := hc _ X Z hXLarge hZ'
-  have q0 : HasBoundedDenominator2 (X ^ c (generatorPencil s Λ)) 0 := bounded_alg_of_bounded_int topPath (by positivity)
+  have q0 : HasBoundedDenominator2 (X ^ c (negOneWeightCard s Λ)) 0 := bounded_alg_of_bounded_int topPath (by positivity)
   refine uniformGaloisWitnessDegree_mono (hK' _ _ (of (Sum.elim (fun r o => o.elim (M₁ W r j) fun _ => 0) fun r o => o.elim 0 (M₁ Z r)))
     (fromRows (M₂ W) (M₂ Z)) (fun i => q i j) (one_le_pow₀ hOneLeX) ?_ ?_ (fun u => ?_) i) (hPowSchedule _ (by omega))
   · rintro (r | r) (_ | a)

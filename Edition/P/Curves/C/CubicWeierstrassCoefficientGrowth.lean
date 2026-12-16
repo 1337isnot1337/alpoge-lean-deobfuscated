@@ -142,7 +142,7 @@ theorem CoeffValuationBoundThroughSix.mul (h : CoeffValuationBoundThroughSix v k
   rw [PowerSeries.coeff_mul]
   exact (valuation_bound_sum _ fun j m => (h _ (by have := mem_antidiagonal.1 m; omega)).mul (h' _ (by have := mem_antidiagonal.1 m; omega))).mono
     (by simp; omega)
-theorem CoeffValuationBoundThroughSix.exists_power_series_correction {i : ℕ} {c : E} (h : CoeffValuationBoundThroughSix v k (PowerSeries.C c * (X ^ i * p) + X ^ (i + 1) * q)) (h' : CoeffValuationBoundThroughSix v 7 p) (e : constantCoeff p = 1)
+theorem CoeffValuationBoundThroughSix.valuationBound_and_remainder {i : ℕ} {c : E} (h : CoeffValuationBoundThroughSix v k (PowerSeries.C c * (X ^ i * p) + X ^ (i + 1) * q)) (h' : CoeffValuationBoundThroughSix v 7 p) (e : constantCoeff p = 1)
     (a : i ≤ 6 := by norm_num) : ValuationBound v k c ∧ CoeffValuationBoundThroughSix v (k + 8) (X ^ (i + 1) * q) := by
   have b : ValuationBound v k c := by simpa [coeff_X_pow_mul', e] using h i a
   refine ⟨b, fun j u => ?_⟩
@@ -162,13 +162,13 @@ theorem block_bounds_of_weierstrass_power_series {a b r s t : E} (hp : CoeffValu
     X * (.C (3 * r ^ 2 + a - 2 * s * t) * p + X * (X * .C (b - r ^ 3 - a * r - t ^ 2))))) by
       simp only [map_mul, map_sub, map_add, map_neg, map_pow, map_ofNat]; linear_combination e] at h0
   have n : ∀ (i : ℕ) (c g h : E⟦X⟧), X ^ i * (c * g + X * h) = c * (X ^ i * g) + X ^ (i + 1) * h := fun _ _ _ _ => by ring
-  obtain ⟨a1, h⟩ := h0.exists_power_series_correction (hp.mul hq) (by simp [p1, hQConst])
+  obtain ⟨a1, h⟩ := h0.valuationBound_and_remainder (hp.mul hq) (by simp [p1, hQConst])
   rw [n] at h
-  obtain ⟨a2, h⟩ := h.exists_power_series_correction (hp.mul hp) (by simp [p1])
+  obtain ⟨a2, h⟩ := h.valuationBound_and_remainder (hp.mul hp) (by simp [p1])
   rw [n] at h
-  obtain ⟨a3, h⟩ := h.exists_power_series_correction (m hq) hQConst
+  obtain ⟨a3, h⟩ := h.valuationBound_and_remainder (m hq) hQConst
   rw [n] at h
-  obtain ⟨hSpec, h⟩ := h.exists_power_series_correction (m hp) p1
+  obtain ⟨hSpec, h⟩ := h.valuationBound_and_remainder (m hp) p1
   have hCoeff6 := h 6 le_rfl
   rw [← mul_assoc, ← pow_succ, coeff_mul_C, coeff_X_pow_self, one_mul] at hCoeff6
   have hBlock12r : ValuationBound v 200 (12 * r) := by

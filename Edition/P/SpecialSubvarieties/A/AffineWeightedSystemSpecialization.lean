@@ -255,8 +255,8 @@ theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ContainsSpecialL
         obtain ⟨P, p1, p2, hPSpec⟩ := exists_weighted_homogenization FrobeniusProjectiveFiltration.hTwoLeShift.two_pow_mono a s.i'
         have hLeSelf : Le 0 (E 2 R) (E 2 R) := Le.pairSub le_rfl
         rw [eval_partial_eval, eval_map_int_cast_eq_aeval, ← hPSpec _ _ (div_self t2), weighted_zero_iff_proportional _ p2 (proportional_normalized t2)]
-        refine (hWSpec t1).2 P ⟨⟨p1.mono (GrowthBounds.exists_power_series_correction hR (hLeSelf.add hLeSelf).mono) ?_, _, p2⟩, ?_⟩
-        · refine (Nat.cast_le.2 (le_trans (GrowthBounds.exists_power_series_correction (k := 2) hR (Le.mono (j := 5) ?_))
+        refine (hWSpec t1).2 P ⟨⟨p1.mono (GrowthBounds.le_E_succ_of_Le hR (hLeSelf.add hLeSelf).mono) ?_, _, p2⟩, ?_⟩
+        · refine (Nat.cast_le.2 (le_trans (GrowthBounds.le_E_succ_of_Le (k := 2) hR (Le.mono (j := 5) ?_))
             Nat.lt_two_pow_self.le)).trans_eq (by push_cast; rfl)
           exact Le.mul (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.mul (Le.pow (hLeSelf.add Le.discriminant_estimates_le_bound) (Le.pairSub (GrowthBounds.le_E_of_le 2 c1)))
             (Le.pow Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)))

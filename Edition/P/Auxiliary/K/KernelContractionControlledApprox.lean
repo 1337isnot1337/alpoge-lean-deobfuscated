@@ -530,7 +530,7 @@ private lemma extended_count_bound_iff {Q U B : Type} [Fintype Q] [Fintype U] [F
     by_cases hj : rowIdx = n
     · subst hj; simpa [h0, hc] using h2 hSum8
     · simpa [hj] using h1 (rowIdx, hSum8)
-theorem exists_power_series_correction (H : boundedProductExpansion p k f component2 V) {A U B : Type} [Fintype A] [Fintype U] [Fintype B] {m u : ℕ} {t :
+theorem step_splitGadget (H : boundedProductExpansion p k f component2 V) {A U B : Type} [Fintype A] [Fintype U] [Fintype B] {m u : ℕ} {t :
     GadgetParams}
     (hF : p.Frame2.Flat p.i₀ (p.i₀ + k + 1) p.h) (M : (R → F) → X → A → LaurentPoly) (I : (R → F) → X → A → U →
         Prop)

@@ -565,7 +565,7 @@ theorem exists_small_subalgebra_explicit (routing_lower_bound : GramDeterminantB
   exact (hm _).2 ⟨0, fun _ => rfl, 0, zero_mem _, 0, zero_mem _, S, (mem_symPart_iff m1).2 ((conj_le_iff hu (hPQAux 𝔲) powAct).2 h hA), rfl⟩
 theorem coordinateLieEstimate_holds (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement) (hPullData : ComplexStructureEquivariance) (hPullCompat : MumfordTateAlgebraStatement)
     (hAuxBound24 : ConjugationTransportStatement) (hAdmissible42 : UnipotentDecompositionStatement) : BoundedLiftNormalizerStatement := fun g r _ hc R₀ hB hg hr hc' =>
-  (has_small_lie_generators_explicit l1 routing_lower_bound overflow_le_bucket_capacity s1 mulVec_eq_zero_of_det_ne_zero m1 rho_inv_mul_rho base_ad_cube_mul_vec hPullData hPullCompat hAuxBound24 hAdmissible42 g r hc R₀ hB hg hr hc' _ le_rfl).imp fun _ h => ⟨GrowthBounds.exists_power_series_correction hB h.1.mono, h.2⟩
+  (has_small_lie_generators_explicit l1 routing_lower_bound overflow_le_bucket_capacity s1 mulVec_eq_zero_of_det_ne_zero m1 rho_inv_mul_rho base_ad_cube_mul_vec hPullData hPullCompat hAuxBound24 hAdmissible42 g r hc R₀ hB hg hr hc' _ le_rfl).imp fun _ h => ⟨GrowthBounds.le_E_succ_of_Le hB h.1.mono, h.2⟩
 theorem lieEquationEstimate_holds (l1 : coefficientNorm2) (routing_lower_bound : GramDeterminantBounds) (overflow_le_bucket_capacity : SpecialLieStructure) (s1 : WeightedSlTwoNormEstimate) (mulVec_eq_zero_of_det_ne_zero : ReducedBoundProperties) (m1 : LieBlockAlgebraStatement) (rho_inv_mul_rho : JacobiGroupLiftStatement) (base_ad_cube_mul_vec : MixedCoordinateStatement)
     (hPullData : ComplexStructureEquivariance) (hPullCompat : MumfordTateAlgebraStatement) (hAuxBound24 : ConjugationTransportStatement) (hAdmissible42 : UnipotentDecompositionStatement) : BoundedLieEquationsStatement := by
   intro g r c hc R₀ hB hg hr hc'
@@ -573,7 +573,7 @@ theorem lieEquationEstimate_holds (l1 : coefficientNorm2) (routing_lower_bound :
   obtain ⟨f, pf, hf⟩ := exists_small_subalgebra_explicit routing_lower_bound m1 rho_inv_mul_rho hPullData hAuxBound24 hAdmissible42 g r _ hd.1
     (has_small_lie_generators_explicit l1 routing_lower_bound overflow_le_bucket_capacity s1 mulVec_eq_zero_of_det_ne_zero m1 rho_inv_mul_rho base_ad_cube_mul_vec hPullData hPullCompat hAuxBound24 hAdmissible42 g r hc R₀ hB hg hr hc' _ le_rfl)
   obtain ⟨e, hEPoly, he⟩ := (kernel_bound_explicit_poly _ (SymplecticIndex (g + r) × SymplecticIndex (g + r)) hd.2.2.2.2.2).comp pf
-  refine ⟨e, GrowthBounds.exists_power_series_correction hB (hEPoly.mono (by decide)), fun 𝔥 T N hT hA hS => ?_⟩
+  refine ⟨e, GrowthBounds.le_E_succ_of_Le hB (hEPoly.mono (by decide)), fun 𝔥 T N hT hA hS => ?_⟩
   obtain ⟨h, l, D, h1, h2, h3, h4⟩ := exists_bounded_int_reconstruction_and_tests ((hf 𝔥 T N hT hS (((hPullCompat g r).2.2 T hT.1).2.2.1 𝔥 hA).1).1 hA)
   have b : (quadratic_schedule_bound (SymplecticIndex (g + r) × SymplecticIndex (g + r)) (f N) : ℤ) ≤ (N + 2) ^ e := by exact_mod_cast he N
   have e1 : ∀ B : MatrixFamily (g + r) ℤ, toC (intToRat B) = intMatrixCast2 ℂ B := ratCast_intCast_matrix2 ℂ

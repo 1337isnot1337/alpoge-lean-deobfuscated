@@ -32,7 +32,7 @@ private theorem BoundedValuationFamily.exists_shift_of_standard_local (Φ : Boun
   rcases isEmpty_or_nonempty ρ with hρ | hρ
   · exact ⟨0, 0, transport_subgradient_of_empty_rows fun β =>
       (tendsto_value_eq_zero_of_empty_rows (Φ.tendsto_score_q (isStandard_withShifts hs β))).trans (tendsto_value_eq_zero_of_empty_rows (Φ.tendsto_score_q hs)).symm⟩
-  have h : ∀ᶠ p in slope_one_ingredients, ∃ x : ℕ × _ × _,
+  have h : ∀ᶠ p in atTopCurryHyperfilter, ∃ x : ℕ × _ × _,
       NearOptimalSlice (Φ.Φ p) s I p.2 p.1 x.1 x.2.1 ∧ IsSliceTransport s.v x.2.1 x.2.2 :=
     (eventually_scale_and_size_bounds (I := I)).mono fun p hp => by
       obtain ⟨n, τ, h1, -⟩ := exists_nearOptimalSlice (Φ.Φ p) hs hp.2 (L := p.1) (by linarith [hp.1]) 0
@@ -139,7 +139,7 @@ private theorem sum_diff_le_card_mul (Z : SchemeDimensionModel C.F) {ρ κ : Typ
     [Fintype κ] [Nonempty ρ] {s : PathScheme BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) {P : Finset ℕ}
     (hP : ∀ ℓ ∈ P, ℓ.Prime) (ψ : ℕ → ℕ × ℕ → WeightedValuationBounds (SchemeVertex E))
     (hψ : ∀ ℓ (h : ℓ ∈ P), ψ ℓ = primeValuation C (hP ℓ h) E) :
-    ∃ K : ℝ, ∀ᶠ p in slope_one_ingredients, ∃ x : ℕ × _ × _,
+    ∃ K : ℝ, ∀ᶠ p in atTopCurryHyperfilter, ∃ x : ℕ × _ × _,
       (NearOptimalSlice (ofFlat C.F.toTensorValuation (schemeLabels E p.2 p.1)) s I p.2 p.1 x.1 x.2.1 ∧
         IsSliceTransport s.v x.2.1 x.2.2) ∧
       ∑ ℓ ∈ P, Real.log ℓ * (normalizedSchemeValue (ofFlat C.F.toTensorValuation (schemeLabels E p.2 p.1)) s I p.2 p.1 -
@@ -157,7 +157,7 @@ private theorem sum_diff_le_card_mul (Z : SchemeDimensionModel C.F) {ρ κ : Typ
 
 theorem prime_score_eventually_bounded (Z : SchemeDimensionModel C.F) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
     (s : PathScheme BinaryIndex ρ κ) (hs : s.IsStandard (Local2 I E)) :
-    ∃ K : ℝ, ∀ᶠ p in slope_one_ingredients, |normalizedSchemeValue (primeValuation C hℓ E p) s I p.2 p.1| ≤ K := by
+    ∃ K : ℝ, ∀ᶠ p in atTopCurryHyperfilter, |normalizedSchemeValue (primeValuation C hℓ E p) s I p.2 p.1| ≤ K := by
   rcases isEmpty_or_nonempty ρ with hρ | hρ
   · exact ⟨0, Eventually.of_forall fun p => by simp [normalizedValue_eq_zero_of_isEmpty]⟩
   obtain ⟨K, hK⟩ := sum_diff_le_card_mul C Z hs (P := {ℓ}) (fun _ h => mem_singleton.1 h ▸ hℓ)

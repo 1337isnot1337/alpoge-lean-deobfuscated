@@ -16,7 +16,7 @@ namespace PureShimuraBounds2.B
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree
 open Matrix PureShimura2
 open Siegel2 (CoordinateFamily diagonal_equalizer_stable CongruentMod)
-open GrowthBounds (ContainsSpecialLinear2 E Le IsCutOutByThetaEquations exists_power_series_correction cross_layer_cons_zero up le_E_of_le le_E)
+open GrowthBounds (ContainsSpecialLinear2 E Le IsCutOutByThetaEquations le_E_succ_of_Le cross_layer_cons_zero up le_E_of_le le_E)
 open GrowthBounds.U (A)
 
 theorem HasComponentBounds.mono {n : ℕ} {L : LieLattice2 n} {J Γ} {C C' : ℕ → ℕ} (h : HasComponentBounds L J Γ C) (l : ∀ δ, C δ ≤ C' δ) : HasComponentBounds L J Γ C' :=
@@ -104,7 +104,7 @@ theorem top (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (on : Hermit
   obtain ⟨N, hNBound, hNLe, sp⟩ := sep D g m c R n1 c1 (GrowthBounds.E_zero R ▸ hAllE 0) τ ignoreExtra
   obtain ⟨M, hM⟩ : ∃ M, M = 3 * N * GrowthBounds.level2 g := ⟨_, rfl⟩
   have M0 : 0 < M := (Nat.mul_pos (Nat.mul_pos three_pos hNBound) (Nat.factorial_pos _)).trans_eq hM.symm
-  have hMLe : M ≤ E 21 R := hM.trans_le (exists_power_series_correction b (.mul (.mul .discriminant_estimates_le_bound (.pairSub hNLe)) (.pairSub (le_E_of_le _ ((le_E 20 _).trans r2)))))
+  have hMLe : M ≤ E 21 R := hM.trans_le (le_E_succ_of_Le b (.mul (.mul .discriminant_estimates_le_bound (.pairSub hNLe)) (.pairSub (le_E_of_le _ ((le_E 20 _).trans r2)))))
   have M2 : ∀ k, E k M ≤ E (k + 21) R := fun k => (GrowthBounds.E_mono k hMLe).trans_eq (GrowthBounds.E_comp _ _ _)
   have hDvdM : GrowthBounds.level2 g ∣ M := by rw [hM]; exact dvd_mul_left _ _
   obtain ⟨bM, hPeriodModel⟩ := GrowthBounds.U.large_and_ge_of_level_dvd M0 hDvdM
@@ -125,7 +125,7 @@ theorem top (pt : HermitianTransfer.DomainPointsHaveHermitianLifts) (on : Hermit
       rw [← dvd_neg, ← Matrix.neg_apply, neg_sub', neg_neg]; exact k i j)) x hx x' hx' (e.trans (hTopEq x hx).symm)
     exact ⟨γ, t.1, fun x hx => (t.2 x hx).trans (hTopEq x hx)⟩⟩
   have hDefect := hDefectIdeal D g _ τ B q (2 * M ^ 2) (E 22 R) Λ (n1.mono (le_E _ _)) hBSpec (hAllE 22) (le_E_of_le _ c1.1) (up b1) (le_E_of_le _ (cartanForm_map_one.trans r1))
-    (by positivity) (exists_power_series_correction b (.mul .discriminant_estimates_le_bound (.pow (.pairSub hMLe) .discriminant_estimates_le_bound))) (fun γ h => ((hΛ γ).1 h).elim fun _ k => hPowDiv2.R.isAut_unipotent_real k.2.1)
+    (by positivity) (le_E_succ_of_Le b (.mul .discriminant_estimates_le_bound (.pow (.pairSub hMLe) .discriminant_estimates_le_bound))) (fun γ h => ((hΛ γ).1 h).elim fun _ k => hPowDiv2.R.isAut_unipotent_real k.2.1)
     fun γ δ k t => (hΛ γ).2 ⟨δ, cg δ k, t⟩
   have ad := HermitianTransfer.B.scaleFilter Siegel2.local_uniformization (ignoreExtra _ EntrywiseAnalyticAt.P.base_point_mem_domain)
   obtain ⟨⟨Z, hZTrace, hZGram⟩, up'⟩ := hLiftInput g M _ _ _ lv ad (fib g M _ _ (E 44 R) N₀ _ _ (good g M M0 hDvdM) hThreeBall (up (M2 20)) (M2 23)

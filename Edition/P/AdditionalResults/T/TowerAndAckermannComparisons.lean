@@ -93,7 +93,7 @@ theorem top (hq : ∀ g M, 0 < M → ∀ T, T ∈ admissibleFamilies g M ↔ uni
     rw [← hb, E_comp]
     exact (iterate_le_ack_five (lt_ack_right 5 M).le _).trans (ack_le_ack le_rfl (by norm_num))
   refine f.mono (fun δ e => ?_) (fun δ => Nat.two_pow_pos _)
-    (le_trans (exists_power_series_correction hGoodComponent (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub le_rfl))) k)
+    (le_trans (le_E_succ_of_Le hGoodComponent (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub le_rfl))) k)
   unfold SampleDomain
   generalize ackermannBound2 M = κ at k
   have x1 : E (3 + (40 + 30)) b ≤ δ + e + κ := (up le_rfl).trans (k.trans (Nat.le_add_left _ _))

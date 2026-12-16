@@ -71,7 +71,7 @@ def EquivariantScalarExtensionExistence : Prop := ScalarExtensionExistence →
     ∀ (A : EquivariantModel ℚ) (𝔽 : Type) [Field 𝔽] [NumberField 𝔽]
   (ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)), Nonempty (EquivariantScalarExtension A 𝔽 ω)
 
-section AuxiliaryParameterEstimates
+section ScalarExtensionCompatibility
 variable {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽] {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)}
   (E : EquivariantScalarExtension A.toEquivariantModel 𝔽 ω)
 
@@ -109,7 +109,7 @@ def EquivariantScalarExtension.ReductionDefectSumBound : Prop :=
       (S : E.B.M.Sub ι),
     ∑ τ ∈ s, (A.res P).M.rel (E.reduce2 ⟨P, τ⟩ (S.map (intMatrixCast 𝔽 t))) ((E.reduce2 ⟨P, τ⟩ S).map (intMatrixCast _ t)) ≤
       A.localMapDefect P (matrixTensorIdentity (Fin (finrank ℚ 𝔽)) t) (E.st.e ι S)
-end AuxiliaryParameterEstimates
+end ScalarExtensionCompatibility
 
 def ForAllScalarExtensions (Q : ∀ {A : ArithmeticModel} {𝔽 : Type} [Field 𝔽] [NumberField 𝔽]
     {ω : Basis (Fin (finrank ℚ 𝔽)) ℤ (𝓞 𝔽)},

@@ -31,7 +31,7 @@ theorem defect_eq_dim_sub_finrank (G : GeometricAndArithmeticHypotheses) (l : au
   have e : D.total_degree_aeval_le_sq T = D.complexDimension2 (D.compare_of_coordinate_dependence F.AlgNumbers T) := rfl
   rw [AsympMonotone.defect_eq_dim_sub_of_least G ha.1 F.AlgNumbers hT, ← AsympMonotone.fiber_dim_add_finrank_eq l ha hT, e]; push_cast; ring
 
-theorem exists_power_series_correction (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {cls : SchemeClass} (st : SchemeClassClosureProperties cls) {M n : ℕ} (alg : ∀ 𝔲 (D : AsympMonotone g r M 𝔲), D.HasBoundedAnnihilatingPolynomial)
+theorem eventually_specialDefect_le_of_taggedLimit (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {cls : SchemeClass} (st : SchemeClassClosureProperties cls) {M n : ℕ} (alg : ∀ 𝔲 (D : AsympMonotone g r M 𝔲), D.HasBoundedAnnihilatingPolynomial)
     (ih : TaggedLimitLowerSemicontinuity cls g r M n) {𝔲 uPrime2 : Sub r} {D : AsympMonotone g r M 𝔲} {D₁ : AsympMonotone g r M uPrime2} {𝔮 parabolicAlg 𝔟 ambientLie : Lie (g + r)}
     {T₀ q q' : CoordinateFamily (g + r)} (h₀ : IsAdmissibleExtension 𝔮 T₀) (hn : hFinMod 𝔮 T₀ < n + 1 + Module.finrank ℚ 𝔲) (le : parabolicAlg ≤ 𝔮)
     (s : AdmissibleLieDecomposition parabolicAlg 𝔟 ambientLie uPrime2) (hu : modular_uniform_below_budget g 𝔲 ≤ 𝔟) (hc : cls g r M uPrime2 (relfinrank_bounds_of_orbit_card (degree_closure_realization g r M) (scheme_bound_of_auxiliary_inputs 𝔮 T₀))) (hq : IsAdmissibleExtension parabolicAlg q)
@@ -107,7 +107,7 @@ theorem uniform_family_holds (G : GeometricAndArithmeticHypotheses) (l : auxilia
         obtain ⟨a, a', q', w, mem_adjoin, lim', hSequenceSpec⟩ := hExistsSequences ambientLie uPrime2 D₁ s
         have tendsto_zero_of_pow_dvd : D.HasTaggedMatrixLimit F.AlgNumbers 𝒰 a₀ q := lim.congr (h2.mono fun m h =>
           ⟨by rw [← h]; exact mem_own_locus _ _ (h1 m).1.1, by rw [h]; exact mem_own_locus _ _ (hp m)⟩)
-        have := exists_power_series_correction G l st alg ih (D := D) h₀ hn inf_le_left s hBaseSpec c' hBaseBound hConstructionBound w mem_adjoin lim' (a := a) (hSequenceSpec.mono fun m h =>
+        have := eventually_specialDefect_le_of_taggedLimit G l st alg ih (D := D) h₀ hn inf_le_left s hBaseSpec c' hBaseBound hConstructionBound w mem_adjoin lim' (a := a) (hSequenceSpec.mono fun m h =>
           ⟨h.2.1, h.2.2.1.1, h.2.2.2.1, h.2.2.2.2.1, by
             have : D.total_degree_aeval_le_sq (a m) = z := by rw [← (h1 m).2]; unfold AsympMonotone.total_degree_aeval_le_sq; rw [h.1]
             rw [this]; exact h.2.2.2.2.2⟩)
@@ -227,7 +227,7 @@ theorem uniform_family_holds (G : GeometricAndArithmeticHypotheses) (l : auxilia
       have hInfLe4 : ∀ m, hFinMod nPrime (a m) ≤ hFinMod (nPrime ⊓ 𝔮 ⊓ specialHull 𝔲 (a m)) (a m) := fun m =>
         (dim_le_inf_of_subset l (h1 m).2.1 ((((l.hMatrixInput g r).2.2 _ (h1 m).1.1).2.2.2.2.2 𝔲 D.symm).1.left_combined_of_linear_input l) (h1 m).2.2.2.1).trans
           (locus_dim_mono (le_inf (le_inf inf_le_left (inf_le_right.trans (sup_le ((h1 m).1.partner_le l) hu))) inf_le_right) _)
-      have key := exists_power_series_correction G l st alg ih (D := D) h₀ hn inf_le_left s ub c' r1 (by
+      have key := eventually_specialDefect_le_of_taggedLimit G l st alg ih (D := D) h₀ hn inf_le_left s ub c' r1 (by
           have theta_mem_projective_cone := hInfLe4 0
           have y2 := locus_dim_mono (inf_le_left : nPrime ⊓ 𝔮 ⊓ specialHull 𝔲 (a 0) ≤ _) (a 0)
           have hDimSplit := (h1 0).2.2.2.2.1

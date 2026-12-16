@@ -116,7 +116,7 @@ theorem val (hO : hPowDiv2.isGaussValued t O) {x : ℂ} (hx : IsIntegral (codeBi
   rw [show ∑ i ∈ p.support, (p.coeff i : ℂ) * x ^ i = 0 from hp, map_zero, eq_comm, map_eq_zero] at h1
   exact mul_ne_zero (by simpa using Polynomial.mem_support_iff.1 n1) (pow_ne_zero _ x0) h1
 
-theorem exists_power_series_correction (hd : Dual t δ) (E : IntermediateField (codeBit_closed t) ℂ) (L : IntermediateField E ℂ) [FiniteDimensional (codeBit_closed t) E]
+theorem logDerivIntegral_of_isGalois (hd : Dual t δ) (E : IntermediateField (codeBit_closed t) ℂ) (L : IntermediateField E ℂ) [FiniteDimensional (codeBit_closed t) E]
     [FiniteDimensional E L] [IsGalois E L] {ν : ℕ} (h : hPowDiv2.logDerivIntegral t δ ν E.toSubfield) :
     hPowDiv2.logDerivIntegral t δ (ν * Module.finrank E L) L.toSubfield := by
   intro O hO f hf j
@@ -198,6 +198,6 @@ theorem main5 : hPowDiv2.logDerivIntegralityExtends := by
       exact ⟨L, a, b, c, d.trans hμ⟩
   intro O hO f hf j
   rw [← mul_assoc, mul_comm _ m, Nat.cast_mul, mul_assoc]
-  exact mul_mem (natCast_mem O m) (exists_power_series_correction hd E L h O hO f (h1 hf) j)
+  exact mul_mem (natCast_mem O m) (logDerivIntegral_of_isGalois hd E L h O hO f (h1 hf) j)
 
 end PureShimura2.W.ValuationDerivations

@@ -59,7 +59,7 @@ theorem system_univ {σ τ : Type} [Fintype τ] (X L : ℕ) (p : σ → ℚ) (ω
   ⟨0, fun _ => ⟨by simp, by simp [coeffNatAbsSum5]⟩,
     ⟨fun i hi => absurd (Finset.mem_univ i) hi, fun v hvMem _ => funext fun l => hvMem l (Finset.mem_univ l)⟩⟩
 
-theorem exists_power_series_correction (hForward5 : ForwardStep) (rescaledSupportFiber : ExtensionLevelGrowth) (hRatioBound16 : RatioConstraintStatement) {s : ℕ} {τ : Type} [Fintype τ]
+theorem exists_extension_or_step_succ (hForward5 : ForwardStep) (rescaledSupportFiber : ExtensionLevelGrowth) (hRatioBound16 : RatioConstraintStatement) {s : ℕ} {τ : Type} [Fintype τ]
     [DecidableEq τ] {a X L A m : ℕ} {J : ℝ} {p : Fin s → ℚ} {ω : τ → ℚ} (hs : s + card τ ≤ a)
     (hA : endpointCutWeight a 3 ≤ A) (haLeL3 : a ≤ L) (hL : 0 < L) (hX : 2 ≤ X)
     (hIndexJ : ((m + 2) ^ size (A ^ (2 * card τ + 2) * L) : ℕ) * Real.log X ≤ J)
@@ -128,7 +128,7 @@ theorem extension_selection_of_forward_step : ExtensionSelectionFromForwardStep 
     | zero => exact ⟨Finset.univ, X, by simp, le_rfl, le_max_left _ _, ExtensionSelectionFromForwardStep.system_univ X L p ω⟩
     | succ i ih =>
       obtain ⟨U, Y, hU, hXY, hY, hSystem8⟩ := ih
-      exact (ExtensionSelectionFromForwardStep.exists_power_series_correction hForward5 rescaledSupportFiber hRatioBound16 hs hA haLeL3 hL hX hIndexJ hp hU hXY hY hSystem8).resolve_left hNonzero
+      exact (ExtensionSelectionFromForwardStep.exists_extension_or_step_succ hForward5 rescaledSupportFiber hRatioBound16 hs hA haLeL3 hL hX hIndexJ hp hU hXY hY hSystem8).resolve_left hNonzero
   obtain ⟨U, Y, hU, -⟩ := key (card τ + 1)
   omega
 

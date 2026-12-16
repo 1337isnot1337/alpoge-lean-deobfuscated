@@ -45,7 +45,7 @@ def CocycleStep : Prop := MonodromyInputs → ExistsInvariantShiftCocycle
 
 def MonodromyDataStep : Prop := MonodromyInputs → ExistsAdaptedOfNotClosed → ExistsInvariantShiftCocycle → MonodromyDataNonempty
 
-structure AuxiliaryParameterEstimates : Prop where
+structure MonodromyDataSteps : Prop where
   erase : ProjectionStep
   cm_totally_imaginary : HolonomyStep
   cm_real_subfield : ClosedLiftStep
@@ -66,7 +66,7 @@ structure StepConclusions : Prop where
   cm_regulator : GoodApproxAffineCompatible
   cm_main : MonodromyDataNonempty
 
-theorem AuxiliaryParameterEstimates.top (h : AuxiliaryParameterEstimates) (cmFieldPropertiesProof : MonodromyInputs) : StepConclusions := by
+theorem MonodromyDataSteps.top (h : MonodromyDataSteps) (cmFieldPropertiesProof : MonodromyInputs) : StepConclusions := by
   have erase : ProjectionSectionCompatible := h.erase cmFieldPropertiesProof
   have cm_totally_imaginary : FixedPointTrivialHolonomy := h.cm_totally_imaginary cmFieldPropertiesProof
   have cm_real_subfield : ClosedLiftsToExtension := h.cm_real_subfield cmFieldPropertiesProof erase cm_totally_imaginary

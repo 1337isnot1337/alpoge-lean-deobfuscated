@@ -29,7 +29,7 @@ structure TransitionCoweights (i : Fin n) (ν weight17 ν' : Fin l → ℤ) : Pr
   zero : H.wt i ⬝ᵥ weight17 = 0
   neg : H.wt i ⬝ᵥ ν' < 0
   hOtherIndices2 : ∀ a, a ≠ i → H.wt a ∈ Λ → 0 < H.wt a ⬝ᵥ ν → 0 < H.wt a ⬝ᵥ weight17 ∧ 0 < H.wt a ⬝ᵥ ν'
-theorem exists_power_series_correction (σ : Std H) (hν : IsRegularCoweight H Λ ν) (h : ∃ i, H.wt i ∈ Λ ∧ 0 < H.wt i ⬝ᵥ ν ∧ H.wt i ⬝ᵥ μ < 0) :
+theorem exists_transitionCoweights (σ : Std H) (hν : IsRegularCoweight H Λ ν) (h : ∃ i, H.wt i ∈ Λ ∧ 0 < H.wt i ⬝ᵥ ν ∧ H.wt i ⬝ᵥ μ < 0) :
     ∃ i weight17 ν', H.wt i ⬝ᵥ μ < 0 ∧ TransitionCoweights H Λ i ν weight17 ν' := by
   obtain ⟨i, hi, hMinDotNu⟩ := Set.exists_min_image {i | H.wt i ∈ Λ ∧ 0 < H.wt i ⬝ᵥ ν ∧ H.wt i ⬝ᵥ μ < 0} (fun i => H.wt i ⬝ᵥ ν) (Set.toFinite _) h
   obtain ⟨h1, h2, h3⟩ := hi
@@ -79,7 +79,7 @@ theorem regular_chamber_induction (σ : Std H) (hμ : IsRegularCoweight H Λ μ)
   | zero => omega
   | succ N ih =>
     by_cases h : ∃ i, H.wt i ∈ Λ ∧ 0 < H.wt i ⬝ᵥ ν ∧ H.wt i ⬝ᵥ μ < 0
-    · obtain ⟨i, weight17, ν', h3, d⟩ := exists_power_series_correction σ hν h
+    · obtain ⟨i, weight17, ν', h3, d⟩ := exists_transitionCoweights σ hν h
       have k1_2 : ∀ a, H.wt a ∈ Λ → 0 < H.wt a ⬝ᵥ ν → H.wt a ⬝ᵥ ν' ≠ 0 ∧ (H.wt a ⬝ᵥ ν' < 0 → H.wt a ⬝ᵥ μ < 0) := fun a b c => by
         by_cases f : a = i
         · rw [f]; exact ⟨d.neg.ne, fun _ => h3⟩

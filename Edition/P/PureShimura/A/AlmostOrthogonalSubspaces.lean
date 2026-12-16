@@ -19,7 +19,7 @@ theorem almostOrthogonal_inf_orthogonal {U V C : Submodule ℝ H} (hC : IsClosed
   have := o (y - P y) ⟨⟨sub_mem hy.1 (a (hP y).1), (hP y).2⟩, sub_mem hy.2 (b (hP y).1), (hP y).2⟩
   rwa [inner_sub_left, hp.2 _ (hP y).1, sub_zero] at this
 omit [CompleteSpace H] in
-theorem exists_power_series_correction {Y C : Submodule ℝ H} (c : C ≤ Y) {u₀ a p : H} (u : u₀ ∈ C) (h : a - u₀ ∈ Cᗮ) (hp : p ∈ Y ∧ a - p ∈ Yᗮ) :
+theorem orthProj_diff_mem_and_norm_sq_le {Y C : Submodule ℝ H} (c : C ≤ Y) {u₀ a p : H} (u : u₀ ∈ C) (h : a - u₀ ∈ Cᗮ) (hp : p ∈ Y ∧ a - p ∈ Yᗮ) :
     p - u₀ ∈ Y ⊓ Cᗮ ∧ ∀ k : ℝ, 0 ≤ k → ⟪p - u₀, a - u₀⟫ ^ 2 ≤ k * (‖p - u₀‖ ^ 2 * ‖a - u₀‖ ^ 2) → ‖p - u₀‖ ^ 2 ≤ k * ‖a - u₀‖ ^ 2 := by
   have m := sub_mem hp.1 (c u)
   refine ⟨⟨m, by simpa using sub_mem h (Submodule.orthogonal_le c hp.2)⟩, fun k hK6 e => ?_⟩
@@ -73,8 +73,8 @@ theorem invariant_projection_statement : HeisenbergMatrixCoefficient := by
   have d0 : u - u₀ ∈ Cᗮ := (Submodule.mem_orthogonal' _ _).2 fun w m => o w (Set.forall_mem_range.2 ((hCMem w).1 m))
   have st : ∀ a (k : ℝ), 0 ≤ k → a - u₀ ∈ Cᗮ → (∀ b ∈ (smul_up_eq_self R.H (x 0) ⊓ smul_up_eq_self R.H (x 1)) ⊓ Cᗮ, ⟪b, a - u₀⟫ ^ 2 ≤ k * (‖b‖ ^ 2 * ‖a - u₀‖ ^ 2)) →
       Q (P a) - u₀ ∈ smul_up_eq_self R.H (x 2) ⊓ Cᗮ ∧ ‖Q (P a) - u₀‖ ^ 2 ≤ 2⁻¹ * (k * ‖a - u₀‖ ^ 2) := fun a k hK6 m e => by
-    obtain ⟨s1, s2⟩ := exists_power_series_correction (le_inf (le 0) (le 1)) u0 m (hP a)
-    obtain ⟨hProj, hProjBound⟩ := exists_power_series_correction (le 2) u0 s1.2 (hQ (P a))
+    obtain ⟨s1, s2⟩ := orthProj_diff_mem_and_norm_sq_le (le_inf (le 0) (le 1)) u0 m (hP a)
+    obtain ⟨hProj, hProjBound⟩ := orthProj_diff_mem_and_norm_sq_le (le 2) u0 s1.2 (hQ (P a))
     have := hProjBound 2⁻¹ (by norm_num) (by rw [real_inner_comm, mul_comm (‖_‖ ^ 2)]; exact hInnerSq _ s1 _ hProj)
     exact ⟨hProj, by linarith [s2 k hK6 (e _ s1)]⟩
   have hIterate : ∀ n, (fun a => Q (P a))^[n + 1] u - u₀ ∈ smul_up_eq_self R.H (x 2) ⊓ Cᗮ ∧ (2 ^ n * ‖(fun a => Q (P a))^[n + 1] u - u₀‖) ^ 2 ≤ ‖u‖ ^ 2 :=

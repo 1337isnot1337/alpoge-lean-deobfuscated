@@ -675,7 +675,7 @@ theorem prime_valuation_bounds_of_estimates (hCyclotomic : K.boundedPrimitiveEle
 
 
 theorem prime_valuation_bounds_of_growth {F : ℕ → ℕ} (g : GroundRelation F) : UnramifiedAndSplitPrimeBound (hxPolar F) :=
-  prime_valuation_bounds_of_estimates PureShimuraBounds2.K.everyAtom.kerFixedField PureShimuraBounds2.K.everyAtom.algebraic_height_properties (fun b => (PureShimuraBounds2.N.exists_power_series_correction b).trans ((PureShimuraBounds2.N.sc_of_ground_relation g).le b))
+  prime_valuation_bounds_of_estimates PureShimuraBounds2.K.everyAtom.kerFixedField PureShimuraBounds2.K.everyAtom.algebraic_height_properties (fun b => (PureShimuraBounds2.N.add_three_pow_self_le_two_pow_two_pow b).trans ((PureShimuraBounds2.N.sc_of_ground_relation g).le b))
     (PureShimuraBounds2.N.ack_six_le_of_growth g)
 
 end PureShimuraBounds2.M.CoordPolynomial

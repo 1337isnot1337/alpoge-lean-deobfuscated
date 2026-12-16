@@ -15,7 +15,7 @@ noncomputable section
 namespace ZilberPink3.matrixTracedHeight
 open Matrix Complex Siegel2 MixedShimura2 Filter Topology
 open MvPolynomial (aeval rename)
-open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le exists_power_series_correction cross_layer_cons_zero le_E up E_comp)
+open GrowthBounds (ContainsSpecialLinear2 E slotDegree Le le_E_succ_of_Le cross_layer_cons_zero le_E up E_comp)
 open MixedShimura2.Special2 (ComplexSubfield ht logRootDiscriminant2 LaurentPoly weights5 eq_zero_of_posDef_conj derivation_div_self_sub two_pow_d_le_D mem_roots_map_of_eval_eq_zero DiagonalTorsion GlobalSections2)
 open MixedShimura2.Special2.ResidueBox
 open ZilberPink3.H (BoundedDyadicPoly permutationTags DyadicPolyClosure ThetaNullRelationsExist DerivativeCoefficientExpansion WeightLatticeBasis MonomialInvarianceUnderFlow ThetaNullHeightBound2 InvariantCoordinateProductMemField)
@@ -44,8 +44,8 @@ theorem cardinality_bounds_le_E {R μ n : ℕ} (hSpecial4 : ContainsSpecialLinea
   have c : E 3 (E 11 R) ≤ E 20 R := by rw [E_comp]; exact up le_rfl
   have d := le_refl (E 20 R)
   generalize E 3 (E 11 R) = x at c
-  refine ⟨exists_power_series_correction (k := 10) hSpecial4 ?_, up (cross_layer_cons_zero hSpecial4 a.mono), up (cross_layer_cons_zero hSpecial4 (Le.mul Le.discriminant_estimates_le_bound b).mono), up le_rfl,
-    up (exists_power_series_correction (k := 20) hSpecial4 ?_)⟩ <;>
+  refine ⟨le_E_succ_of_Le (k := 10) hSpecial4 ?_, up (cross_layer_cons_zero hSpecial4 a.mono), up (cross_layer_cons_zero hSpecial4 (Le.mul Le.discriminant_estimates_le_bound b).mono), up le_rfl,
+    up (le_E_succ_of_Le (k := 20) hSpecial4 ?_)⟩ <;>
   repeat' first | (apply Le.parameterCoord; with_reducible assumption) | (apply Le.pairSub; with_reducible assumption) | (apply Le.of_nat2; decide) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.card_fin2 | apply Le.card_sum2 | apply Le.card_prod2 | apply Le.card_option2 | apply Le.card_subtype2 | apply Le.card_fun3)
 
 attribute [local irreducible] GrowthBounds.E GrowthBounds.slotDegree in

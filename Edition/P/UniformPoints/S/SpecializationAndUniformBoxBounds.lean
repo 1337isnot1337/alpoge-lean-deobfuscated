@@ -160,7 +160,7 @@ open ImportedFramework (productCoeff U)
 theorem points_in_bounded_hypersurface_of_separating_poly (hEquivExt4 : ImportedFramework.equivalenceExtension) [IsAlgClosed k] [CharZero k] [Algebra Qbar k] [Algebra Qbar K] [IsScalarTower Qbar k K] [Fintype ι] {t : Set k} (ht : AlgebraicIndepOn ℚ id t) {κ : ι → k}
     (mem : ∀ i, κ i ∈ adjoin ℚ t) {T : Set (MvPolynomial (ι ⊕ Fin N) Qbar)} {γ B : ℕ} (hTProductCoeff : ∀ A ∈ T, productCoeff γ A) {η : ι → K} (gp : ImportedFramework.FrameworkConditions (U 9 γ) (defectIdeal Qbar η) fun i => algebraMap k K (κ i))
     (cd : Fintype.card ι + n * N + 1 ≤ γ) {P : MvPolynomial (ι ⊕ Fin n × Fin N) Qbar} (hProductCoeff : productCoeff γ P) (d : P.totalDegree ≤ B) {x : Fin n × Fin N → K}
-    (hVanish78 : ∀ i, ∀ A ∈ T, aeval (Sum.elim η fun l => x (i, l)) A = 0) (xz : aeval (Sum.elim η x) P ≠ 0) (transfer_coefficient_sum_vanishing : ∀ (v : ι → ℚ) (v' : Fin n × Fin N → ℚ), defectIdeal Qbar η ≤ defectIdeal Qbar (fun i => (v i : Qbar)) →
+    (hVanish78 : ∀ i, ∀ A ∈ T, aeval (Sum.elim η fun l => x (i, l)) A = 0) (xz : aeval (Sum.elim η x) P ≠ 0) (exists_homogeneous_aeval_ne_zero_vanishesToOrder : ∀ (v : ι → ℚ) (v' : Fin n × Fin N → ℚ), defectIdeal Qbar η ≤ defectIdeal Qbar (fun i => (v i : Qbar)) →
       (∀ i, ∀ A ∈ T, aeval (Sum.elim (fun i => (v i : Qbar)) fun l => (v' (i, l) : Qbar)) A = 0) → eval (fun o => ((Sum.elim v v' o : ℚ) : Qbar)) P = 0) :
     PointsInBoundedHypersurface B (adjoin ℚ t) {x | ∀ A ∈ T, aeval (Sum.elim κ x) A = 0} := by
   have : Algebra.IsAlgebraic ℚ Qbar := AlgebraicClosure.isAlgebraic ℚ
@@ -174,6 +174,6 @@ theorem points_in_bounded_hypersurface_of_separating_poly (hEquivExt4 : Imported
   · exact (hAevalRenameI _ _ _ _).symm.trans ((hwSpec _ ((hTProductCoeff A m).reindex2 (by omega) (Sum.map_injective.2 ⟨Function.injective_id, Prod.mk_right_injective i⟩))).1 ((hAevalRenameI _ _ _ _).trans (hVanish78 i A m)))
   · obtain ⟨v, v', rfl⟩ : ∃ v₁ v₂, v = Sum.elim v₁ v₂ := ⟨_, _, (Sum.elim_comp_inl_inr v).symm⟩
     rw [show (fun i => ((Sum.elim v v' i : ℚ) : Qbar)) = Sum.elim (fun i => (v i : Qbar)) fun i => (v' i : Qbar) from funext (Sum.rec (fun _ => rfl) fun _ => rfl)] at le
-    exact transfer_coefficient_sum_vanishing v v' (fun Q u => (hAevalInl _ _ Q).symm.trans (le ((hAevalInl _ _ Q).trans ((map_eq_zero (algebraMap k K)).1 ((comp_aeval_apply _ (IsScalarTower.toAlgHom Qbar k K) Q).trans (gp.1 u))))))
+    exact exists_homogeneous_aeval_ne_zero_vanishesToOrder v v' (fun Q u => (hAevalInl _ _ Q).symm.trans (le ((hAevalInl _ _ Q).trans ((map_eq_zero (algebraMap k K)).1 ((comp_aeval_apply _ (IsScalarTower.toAlgHom Qbar k K) Q).trans (gp.1 u))))))
       fun i A m => (hAevalRenameI (fun i => (v i : Qbar)) (fun o => (v' o : Qbar)) i A).symm.trans (le ((hAevalRenameI κ y i A).trans ((hyMem i).1 A m)))
 end UniformPoints2.SpecializationBoxBounds.Y

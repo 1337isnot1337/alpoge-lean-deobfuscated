@@ -118,7 +118,7 @@ private theorem loc_add {A B : IntegerProcess} (hA : ∀ i, Loc (A i)) (hB : ∀
     Loc ((A + B) i) :=
   ((hA i).pair2 (hB i)).comp fun p : ℤ × ℤ => p.1 + p.2
 
-theorem LinearComparisonData.exists_power_series_correction (d : LinearComparisonData R 𝔭 r z X L Y hXAux levelProfile β) (hWithinBounds3 : 𝔭.withinBounds R) (hc : W.DefectFreeFamilies 𝔭 𝔖)
+theorem LinearComparisonData.dist_sq_le (d : LinearComparisonData R 𝔭 r z X L Y hXAux levelProfile β) (hWithinBounds3 : 𝔭.withinBounds R) (hc : W.DefectFreeFamilies 𝔭 𝔖)
     (hl : W.ForwardChain 𝔭 𝔖 r z) (hV : R.BoxLaw V (z 0)) (hi : R.ApproxIndependent V ![X, L, Y]) :
     dist (W.ν 𝔭 (W.ζ r X ⊞ W.ζ r V)) (W.ν 𝔭 (W.ζ r L ⊞ W.ζ r V)) ^ 2 ≤
       (32 * R.n * r + 64 * R.n ^ 2) * W.topGram + 8 * r * W.lexKey 𝔭 (W.ζ 1 V) (W.ζ r (V + β • X)) := by

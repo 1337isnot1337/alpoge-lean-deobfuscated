@@ -155,7 +155,7 @@ theorem affineHeight_prod_fin_le (u : ι → Qbar) : algebraicTupleLogHeight (fu
     simp only [Fin.prod_univ_succ]
     push_cast
     exact this.trans (by linarith)
-theorem exists_power_series_correction {y : UniformResiduesBelowDepth ι α β δ t → Qbar} {m : ℕ} (hy : ∀ i, algebraicTupleLogHeight ![1, y i] ≤ m * H) {u v : ι → Qbar}
+theorem mul_algebraicTupleLogHeight_le_of_pow_eq_sum {y : UniformResiduesBelowDepth ι α β δ t → Qbar} {m : ℕ} (hy : ∀ i, algebraicTupleLogHeight ![1, y i] ≤ m * H) {u v : ι → Qbar}
     (h : ∀ i, u i ^ (t + δ) = ∑ j, dyadicPairEntry y u i j * v j) :
     δ * algebraicTupleLogHeight u ≤ card (ι × (Fin t → ι)) + card (ι × ι × (Fin t → ι)) * (m * H) + algebraicTupleLogHeight v := by
   have a := hTensor4.ht.lin (fun p => y (inr (inr (inr (inr p))))) ((fun ω : Fin t → ι => ∏ k, u (ω k)) ∘ Prod.snd * v ∘ Prod.fst)

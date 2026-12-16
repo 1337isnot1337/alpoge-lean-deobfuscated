@@ -19,7 +19,7 @@ variable {n N l l₀ R t d e k : ℕ} {H : WeightedLieData N l} {H₀ : Weighted
 section
 variable (σ : Std H)
 include σ
-theorem exists_power_series_correction {i} (a : 0 ≤ H.wt i) (z : H.wt i ≠ 0) : ∃ k b s j, H.wt b = Pi.single k 1 ∧ H.L.c i b s ≠ 0 ∧ H.wt j + H.wt s = 0 ∧
+theorem exists_weight_decomp_unit {i} (a : 0 ≤ H.wt i) (z : H.wt i ≠ 0) : ∃ k b s j, H.wt b = Pi.single k 1 ∧ H.L.c i b s ≠ 0 ∧ H.wt j + H.wt s = 0 ∧
     H.wt i = H.wt j + H.wt b ∧ 0 ≤ H.wt j := by
   obtain ⟨_, _, ν, cr⟩ := σ.exists_sl2_data z
   obtain ⟨k, hk⟩ : ∃ k, 0 < H.wt i k * ν k := by
@@ -43,7 +43,7 @@ theorem induction_on_weight_height {p : ℕ → Fin N → Prop} (h0 : ∀ i, H.w
   | zero => exact fun i a c => h0 i (by_contra fun z => (SecondAuxIndex.dotProduct_one_pos a z).ne' c)
   | succ M ih =>
     intro i a c
-    obtain ⟨k, b, s, j, p1, p2, hStep16, hIndexEq20, hCorrection⟩ := exists_power_series_correction σ a fun z => by simp [z] at c; omega
+    obtain ⟨k, b, s, j, p1, p2, hStep16, hIndexEq20, hCorrection⟩ := exists_weight_decomp_unit σ a fun z => by simp [z] at c; omega
     exact h M i k b s j p1 p2 hStep16 hIndexEq20 c (ih j hCorrection (by rw [hIndexEq20, add_dotProduct, p1] at c; simpa using c))
 theorem height_bound3 (i) : (H.wt i ⬝ᵥ 1).natAbs < N ∧ ∀ k, (H.wt i k).natAbs < N := by
   have p : ∀ i, 0 ≤ H.wt i → (H.wt i ⬝ᵥ 1).natAbs < N ∧ ∀ k, (H.wt i k).natAbs < N := fun i a => by
@@ -62,7 +62,7 @@ theorem height_bound3 (i) : (H.wt i ⬝ᵥ 1).natAbs < N ∧ ∀ k, (H.wt i k).n
   simpa [eq_neg_of_add_eq_zero_right e] using p j (eq_neg_of_add_eq_zero_right e ▸ neg_nonneg.2 a)
 theorem exists_eq_single_of_sum_one {i} (c : H.wt i ⬝ᵥ 1 = 1) : ∃ k, H.wt i = Pi.single k 1 := by
   have a := (σ.base.2 i).resolve_right fun a => (c ▸ one_pos : 0 < H.wt i ⬝ᵥ 1).not_ge (Finset.sum_nonpos fun k _ => by simpa using a k)
-  obtain ⟨k, b, s, j, p1, -, -, hIndexEq20, hCorrection⟩ := exists_power_series_correction σ a fun z => by simp [z] at c
+  obtain ⟨k, b, s, j, p1, -, -, hIndexEq20, hCorrection⟩ := exists_weight_decomp_unit σ a fun z => by simp [z] at c
   rw [hIndexEq20, add_dotProduct, p1] at c
   exact ⟨k, by rw [hIndexEq20, p1, show H.wt j = 0 from by_contra fun z => (SecondAuxIndex.dotProduct_one_pos hCorrection z).ne' (by simpa using c), zero_add]⟩
 theorem rank_le_dim : l ≤ N := σ.rank ▸ (Finset.card_filter_le _ _).trans (by simp)

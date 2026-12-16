@@ -165,8 +165,8 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
   rw [GrowthBounds.E_comp] at a1 fs hCardBound
   have hSumTowerBound : E 1 (R + M) ≤ E (1 + 95) N := GrowthBounds.up (GrowthBounds.E_mono 1 (by omega))
   have hRTowerBound : E 3 R ≤ E (1 + 95) N := GrowthBounds.up (GrowthBounds.E_mono 3 (by omega))
-  have hCardAddTwoLe : Fintype.card (PreservesUpper (g + g') (r + 0) M) + 2 ≤ E (126 + 1) N := GrowthBounds.exists_power_series_correction bN (Le.add (.pairSub (GrowthBounds.up hCardBound)) .discriminant_estimates_le_bound)
-  replace hDimBound := ZilberPink3.A.CoordinateRelationDegreeBound.mono (MixedShimura2.periodMatrix3.coordinate_dependence_of_reindex ε d hDimBound) (GrowthBounds.exists_power_series_correction (k := 126) bN (Le.pow (Le.add (.pairSub
+  have hCardAddTwoLe : Fintype.card (PreservesUpper (g + g') (r + 0) M) + 2 ≤ E (126 + 1) N := GrowthBounds.le_E_succ_of_Le bN (Le.add (.pairSub (GrowthBounds.up hCardBound)) .discriminant_estimates_le_bound)
+  replace hDimBound := ZilberPink3.A.CoordinateRelationDegreeBound.mono (MixedShimura2.periodMatrix3.coordinate_dependence_of_reindex ε d hDimBound) (GrowthBounds.le_E_succ_of_Le (k := 126) bN (Le.pow (Le.add (.pairSub
     (GrowthBounds.up (GrowthBounds.E_mono 2 (show R ≤ N by omega)))) .discriminant_estimates_le_bound) (.pairSub (GrowthBounds.up le_rfl))))
   obtain ⟨⟨_, normExponent⟩, -⟩ := a.b.hDefMatrix _ (r + 0) M _ _ lm.good
   have hGoodAux := a.b.hMLeB2 _ (r + 0) M _ _ lm.good
@@ -192,7 +192,7 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
   refine ZilberPink3.A.degree_bound_mono (cutOut_of_separating (δ := E (127 + 1) N) (fun _ => And.left) fun p hPMem hPCond => ?_) (iterate_bound_step (m := 0) graphSubgroup bN hN.le)
   have hSignMatrixMem : ∀ μ ∈ V, signMatrix e τ μ ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀) := fun μ u => hw.ge ⟨μ, (v2.le u).1, rfl⟩
   have hPolyBoundLift : ∀ {w} {P : MvPolynomial (PreservesUpper (g + g') (r + 0) M) ℂ}, CoordDual univ w P → Le 99 (E 127 N) w → CoordDual univ (E (127 + 1) N) P :=
-    fun u l => ⟨u.1.imp fun _ z => ⟨z.1.trans (GrowthBounds.exists_power_series_correction bN l), z.2⟩, u.2⟩
+    fun u l => ⟨u.1.imp fun _ z => ⟨z.1.trans (GrowthBounds.le_E_succ_of_Le bN l), z.2⟩, u.2⟩
   by_cases pS : p ∈ Siegel2.relfinrank_bounds_of_orbit_card (MixedShimura2.degree_closure_realization _ _ M) (MixedShimura2.scheme_bound_of_auxiliary_inputs 𝔥 (signMatrix e τ μ₀)); swap
   · obtain ⟨P, u, v⟩ : ∃ P ∈ 𝒢, eval (co M p) P ≠ 0 := by_contra fun z => pS (g2.ge ⟨hPMem, fun P u => by_contra fun v => z ⟨P, u, v⟩⟩)
     exact ⟨P, hPolyBoundLift (g1 P u) (hPowerBound _), v, fun _ ⟨_, μ, s, t⟩ => (eval_eq_zero_iff_of_orthogonal2 (g1 P u) t).2 ((g2.le (hSchemeSubset (hSignMatrixMem μ s))).2 P u)⟩
@@ -235,7 +235,7 @@ theorem second_branch_reduction_holds (a : OptimalSubvarietyInputs) (x : LieAndA
           (congrArg (fun z => T (auxPoint z)) (e2 _ y)).trans (eT _ (hChartProp _ y)).1))))) (ev.mono fun w y => (tr _ y).1)
     exact (eT _ (hChartProp _ ev.self_of_nhds)).2.elim fun _ z => ((congrArg (fun z => d₀ (auxPoint z)) (e2 _ ev.self_of_nhds)).trans z.2.2).trans_ne z.1)
     (heights_bounded_comp i tr hb) h ((hUInvariant _ u₁).trans_ne u0)
-  have hKLeTower : k ≤ E 127 N := hKBound.trans (GrowthBounds.up ((GrowthBounds.E_mono 1 (GrowthBounds.exists_power_series_correction (k := 1 + 95) bN (Le.add (.pairSub (GrowthBounds.le_E_of_le _ (by omega)))
+  have hKLeTower : k ≤ E 127 N := hKBound.trans (GrowthBounds.up ((GrowthBounds.E_mono 1 (GrowthBounds.le_E_succ_of_Le (k := 1 + 95) bN (Le.add (.pairSub (GrowthBounds.le_E_of_le _ (by omega)))
     (.pairSub le_rfl)))).trans_eq (GrowthBounds.E_comp _ _ _)))
   exact ⟨P, hPolyBoundLift hPDecay ((Le.pow (Le.add (hPowerBound _) .discriminant_estimates_le_bound) (hIndexBound _)).mul (.pairSub hKLeTower)), mt (eval_eq_zero_iff_of_orthogonal2 hPDecay t).1 hPBinary, fun _ ⟨_, μ, s, t⟩ =>
     (eval_eq_zero_iff_of_orthogonal2 hPDecay t).2 (hPTheta _ (hSignMatrixMem μ s) ((hUInvariant μ (v2.le s).1).trans (hDownAux μ (v2.le s).1 ((v2.le s).2 f f1))))⟩

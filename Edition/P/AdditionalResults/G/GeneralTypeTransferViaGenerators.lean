@@ -73,7 +73,7 @@ variable {Q k k' ι ν : Type} [Field Q] [CharZero Q] [Field k] [Field k'] [Alge
   {T : Set (MvPolynomial (ι ⊕ ν) Q)} {g : Prop} (sub : UniformBounds2.GeneralTypeStableUnderBaseChange) (down : UniformBounds2.GeneralTypeDescends) (twistedSpans : UniformBounds2.BaseChangeProperties2)
 include sub down twistedSpans
 
-theorem exists_power_series_correction (φ : k →ₐ[Q] k') (z : ι → k) : Datum2 (energy (φ ∘ z) '' T) g ↔ Datum2 (energy z '' T) g := by
+theorem datum2_energy_comp_iff (φ : k →ₐ[Q] k') (z : ι → k) : Datum2 (energy (φ ∘ z) '' T) g ↔ Datum2 (energy z '' T) g := by
   let := (φ : k →+* k').toAlgebra
   have := charZero_of_injective_algebraMap (algebraMap Q k).injective
   have e : energy (φ ∘ z) '' T = MvPolynomial.map (algebraMap k k') '' (energy z '' T) := by
@@ -85,7 +85,7 @@ theorem exists_power_series_correction (φ : k →ₐ[Q] k') (z : ι → k) : Da
 theorem transfer_of_same_vanishing {c : ι → k} {c' : ι → k'} (h : ∀ P : MvPolynomial ι Q, aeval c P = 0 ↔ aeval c' P = 0) (a : Datum2 (energy c '' T) g) :
     Datum2 (energy c' '' T) g := by
   obtain ⟨M, _, _, _, z, φ, φ', rfl, rfl⟩ := exists_common_model_of_same_ideal h
-  exact (exists_power_series_correction sub down twistedSpans φ' z).2 ((exists_power_series_correction sub down twistedSpans φ z).1 a)
+  exact (datum2_energy_comp_iff sub down twistedSpans φ' z).2 ((datum2_energy_comp_iff sub down twistedSpans φ z).1 a)
 end
 
 theorem low (frameCoords2 : UniformBounds2.AnalyticFrameCoordinates) (model : UniformBounds2.GeneralTypeHasCertificate) (cert : UniformBounds2.CertificateBoundsSubFamily) {k F G E σ κ : Type} [Field k] [CharZero k] [Field F] [CharZero F] [Field G] [Field E]

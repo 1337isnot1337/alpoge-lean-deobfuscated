@@ -34,7 +34,7 @@ theorem level_bound_of_height_bound (E : Ext) (h0 : GlobalSections2) (wt : Weigh
       ⟨hR2.1, (Nat.add_le_add_right ha r).trans hR2.2⟩ m n R₀ x ((GrowthBounds.E_mono_index hj R).trans y)⟩
   rw [GrowthBounds.E_comp] at hc h
   have b : GrowthBounds.slotDegree (198 * (g + 1)) (GrowthBounds.E (71 + 55) R) ≤ GrowthBounds.E 128 R := by
-    have := GrowthBounds.ultrafilterProd (n := 2 * (g + 1)) (hR.E 126) (GrowthBounds.exists_power_series_correction (k := 125) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
+    have := GrowthBounds.ultrafilterProd (n := 2 * (g + 1)) (hR.E 126) (GrowthBounds.le_E_succ_of_Le (k := 125) hR (by repeat' first | (apply GrowthBounds.Le.parameterCoord; with_reducible assumption) | (apply GrowthBounds.Le.of_le_E_mono; with_reducible assumption; decide) | (apply GrowthBounds.Le.of_nat2; decide) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.Le.card_fin2 | apply GrowthBounds.Le.card_sum2 | apply GrowthBounds.Le.card_prod2 | apply GrowthBounds.Le.card_option2 | apply GrowthBounds.Le.card_subtype2 | apply GrowthBounds.Le.card_fun3)))
     rwa [GrowthBounds.E_comp, ← mul_assoc] at this
   refine ⟨c, GrowthBounds.up (hc.trans b), fun A A2 R' l1 hRPrime 𝔲 T T' k _ y y' hu hT hT' => ?_⟩
   obtain ⟨B, hB, h⟩ := h A A2
@@ -43,7 +43,7 @@ theorem level_bound_of_height_bound (E : Ext) (h0 : GlobalSections2) (wt : Weigh
     r2.imp (fun w => laurent_poly_mono w (fun _ x => ⟨x.1, trivial, x.2⟩) le_rfl) fun w => subspace_point_bound_mono w (hB.trans ?_)⟩
   have x1 := b.trans (GrowthBounds.E_mono 128 l1)
   have hCeilLe := Nat.ceil_le.2 hRPrime
-  have := GrowthBounds.E_mono 31 (GrowthBounds.exists_power_series_correction (k := 128) (hR.mono l1) ((GrowthBounds.Le.pairSub x1).add (GrowthBounds.Le.parameterCoord hCeilLe)))
+  have := GrowthBounds.E_mono 31 (GrowthBounds.le_E_succ_of_Le (k := 128) (hR.mono l1) ((GrowthBounds.Le.pairSub x1).add (GrowthBounds.Le.parameterCoord hCeilLe)))
   rw [GrowthBounds.E_comp] at this
   exact GrowthBounds.up this
 end MixedShimura2.PointedDifferentialAlgebra

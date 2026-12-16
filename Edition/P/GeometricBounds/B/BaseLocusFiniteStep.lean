@@ -92,14 +92,14 @@ theorem base_locus_finite_step : BaseLocusFiniteStep := by
     rw [hS i, hS j]
     rintro _ ⟨w, hw, rfl⟩
     obtain ⟨hcomm, hcov, -⟩ := (hProj X A j).2.2.2.2.2 i hij
-    have hCompat27 : ∀ w, A.proj i (A.exists_power_series_correction hij w) = A.proj j w := fun w => congrFun hcomm w
-    refine ⟨A.exists_power_series_correction hij w, ⟨?_, fun f hf hfVanish => hw.2 (f ∘ A.exists_power_series_correction hij)
+    have hCompat27 : ∀ w, A.proj i (A.transitionMap hij w) = A.proj j w := fun w => congrFun hcomm w
+    refine ⟨A.transitionMap hij w, ⟨?_, fun f hf hfVanish => hw.2 (f ∘ A.transitionMap hij)
       (mem_sections_comp_pullback hcov.continuous hCompat27 hf)
       (vanishesAt_comp_pullback (y := Quotient.mk'' z) hcov.continuous hCompat27 hfVanish)⟩, ?_⟩
-    · show A.proj i (A.exists_power_series_correction hij w) ∈ U.Ω
+    · show A.proj i (A.transitionMap hij w) ∈ U.Ω
       rw [hCompat27]
       exact hw.1
-    · show U.p (A.proj i (A.exists_power_series_correction hij w)) = U.p (A.proj j w)
+    · show U.p (A.proj i (A.transitionMap hij w)) = U.p (A.proj j w)
       rw [hCompat27]
   have hclosed : ∀ j ξ, MvPolynomial.eval ξ U.Δ ≠ 0 →
       (∀ Q ∈ MvPolynomial.vanishingIdeal ℂ (S j), MvPolynomial.eval ξ Q = 0) → ξ ∈ S j := by

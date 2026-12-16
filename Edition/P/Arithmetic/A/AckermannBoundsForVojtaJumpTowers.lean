@@ -23,7 +23,7 @@ theorem iterated_jump_step_bounded_by_ack (i j : ℕ) (h : i + 13 ≤ j := by no
   ⟨(jump_iterate_step_bounded i (i + 1) i.lt_succ_self).1, fun b => ((jump_iterate_step_bounded i (i + 1) i.lt_succ_self).2 b).trans
     ((importedIteratedJumpAckermannBound (i + 1) b).trans (ack_mono_left _ (by omega)))⟩
 
-structure AuxiliaryParameterEstimates : Prop where
+structure TowerReductionSteps : Prop where
   frobenius : TorsionPolynomialReductionStep
   torsion : TorsionCoordinateStep
   good : ValuationTestSetStep
@@ -33,7 +33,7 @@ structure AuxiliaryParameterEstimates : Prop where
   towerInit : GaloisDifferenceMultipleStep
   towerStep2 : TowerFinalBoundStep
 
-variable (s : AuxiliaryParameterEstimates)
+variable (s : TowerReductionSteps)
 include s
 
 theorem torsion_bound_of_iterated_jump (j : ℕ) (h : 5 < j := by norm_num) : TorsionCoordinateBound (ArithmeticCore.V.Vojta.jump2^[j] importedVojtaConst) :=

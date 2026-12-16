@@ -15,7 +15,7 @@ namespace PureShimuraBounds2.Z
 open PureShimura2 PureShimura2.Z MvPolynomial Filter Topology
 open Siegel2.F (AlgNumbers definingIdealOver)
 variable {a b j k R R' s : ℕ} {F : ℕ → ℕ} {κ : Type}
-theorem add_three_pow_self_le_A_one (b : ℕ) : (b + 3) ^ (b + 3) ≤ A 1 b := (N.exists_power_series_correction b).trans (N.hundred_le_lam b)
+theorem add_three_pow_self_le_A_one (b : ℕ) : (b + 3) ^ (b + 3) ≤ A 1 b := (N.add_three_pow_self_le_two_pow_two_pow b).trans (N.hundred_le_lam b)
 theorem A_succ (j R : ℕ) : A (j + 1) R = A 1 (A j R) := Function.iterate_succ_apply' _ _ _
 theorem A_apply_A (j k R : ℕ) : A j (A k R) = A (j + k) R := (Function.iterate_add_apply _ _ _ _).symm
 theorem monotone_A2 (j : ℕ) : Monotone (A j) := (ack_mono_right 6).iterate j

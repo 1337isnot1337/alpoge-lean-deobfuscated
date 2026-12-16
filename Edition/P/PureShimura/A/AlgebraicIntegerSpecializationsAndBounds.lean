@@ -193,10 +193,10 @@ theorem growth_and_integrality [Fintype Λ] (hi : AlgebraicIndependent AlgNumber
 
 section
 variable {R : Type} [CommSemiring R] (e r c : ℕ) (Y : R)
-def generatorPencil : R := Y ^ r * (Y * r * Y + 1) ^ e
-def b1 : R := Y * (2 * ((e + 1) * (generatorPencil e r Y * (e + 1) ^ e * 1) + 1))
-def inducedMap : R := (e + 1) * (generatorPencil e r Y * (e + 1) ^ e * (generatorPencil e r Y + Y + 2) ^ c)
-def rowSchedule : R := (generatorPencil e r Y + Y + (e + 1) + (b1 e r Y + (Y + Y * (Y + Y * inducedMap e r c Y + 1))) + 2) ^ c + Y * b1 e r Y
+def specializationGrowthFactor : R := Y ^ r * (Y * r * Y + 1) ^ e
+def b1 : R := Y * (2 * ((e + 1) * (specializationGrowthFactor e r Y * (e + 1) ^ e * 1) + 1))
+def inducedMap : R := (e + 1) * (specializationGrowthFactor e r Y * (e + 1) ^ e * (specializationGrowthFactor e r Y + Y + 2) ^ c)
+def rowSchedule : R := (specializationGrowthFactor e r Y + Y + (e + 1) + (b1 e r Y + (Y + Y * (Y + Y * inducedMap e r c Y + 1))) + 2) ^ c + Y * b1 e r Y
 end
 theorem exists_bounded_algebraic_multiplier_of_growthDominated (e : ℕ) : ∃ c : ℕ, ∀ (κ Λ : Type) [Fintype κ] [Fintype Λ] (ω : κ → ℂ) (j : Fin e → κ) (Y k k' : ℕ)
     (a p h : MvPolynomial κ AlgebraicIntegers) (b : Option Λ → MvPolynomial κ AlgebraicIntegers), Fintype.card (Option Λ) ≤ Y → 0 < k → k ≤ Y →
@@ -204,13 +204,13 @@ theorem exists_bounded_algebraic_multiplier_of_growthDominated (e : ℕ) : ∃ c
     evalAlgebraic ω (b none) ≠ 0 → evalAlgebraic ω p ≠ 0 → (∀ i, ∃ l l', evalAlgebraic ω (b l') ≠ 0 ∧ evalAlgebraic ω ((b l' - b l) * X (j i) - b l') = 0) → GrowthDominated ω a p h b k k' →
     ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic (rowSchedule e (Fintype.card κ) c Y : ℕ) d ∧ Le (rowSchedule e (Fintype.card κ) c Y : ℕ) k (d * evalAlgebraic ω a) fun o => evalAlgebraic ω (b o) := by
   refine (rel e).imp fun c rel κ Λ _ _ ω j Y k k' a p h b l hBnd kY hi hr hd haStep hbStep exists_injective_family_of_distinct_fibers p0 hx H => ?_
-  obtain ⟨M, m1, rho_inv_mul_rho, hMBound⟩ := growth_and_integrality (Δ := generatorPencil e (Fintype.card κ) Y) hi hd (by
-    simpa only [eval_map_algInt_eq, generatorPencil, Nat.cast_id] using degree4 _ ω hr (wt := 1) (p := fun o => domainActionMatrix (b o)) fun o => totalDegree_map_algInt_le ((hbStep o).1.trans (mul_one Y).ge)) exists_injective_family_of_distinct_fibers p0 hx H
+  obtain ⟨M, m1, rho_inv_mul_rho, hMBound⟩ := growth_and_integrality (Δ := specializationGrowthFactor e (Fintype.card κ) Y) hi hd (by
+    simpa only [eval_map_algInt_eq, specializationGrowthFactor, Nat.cast_id] using degree4 _ ω hr (wt := 1) (p := fun o => domainActionMatrix (b o)) fun o => totalDegree_map_algInt_le ((hbStep o).1.trans (mul_one Y).ge)) exists_injective_family_of_distinct_fibers p0 hx H
   have hM : ∀ t, ∑ i, |(M t i : ℝ)| ≤ Real.exp (b1 e (Fintype.card κ) Y : ℕ) := fun t => by
     have := m1 t
     rw [b1]
     simp only [Nat.cast_id]
-    generalize (e + 1) * (generatorPencil e (Fintype.card κ) Y * (e + 1) ^ e * 1) = δ at this ⊢
+    generalize (e + 1) * (specializationGrowthFactor e (Fintype.card κ) Y * (e + 1) ^ e * 1) = δ at this ⊢
     rw [Nat.cast_mul, Real.exp_nat_mul]
     refine (show _ ≤ ((2 * (δ + 1) : ℕ) : ℝ) ^ Fintype.card (Option Λ) by exact_mod_cast this).trans ((pow_le_pow_right₀ (by
       exact_mod_cast (by omega : 1 ≤ 2 * (δ + 1))) l).trans ?_)
@@ -225,7 +225,7 @@ theorem exists_bounded_algebraic_multiplier_of_growthDominated (e : ℕ) : ∃ c
   have hWeightedEval := exists_torsion_mul_eval_ne_zero ω (optionWeights k) q
   have hEvalRelation := degree4 _ ω hr hDegreeBound
   rw [hq] at hWeightedEval hEvalRelation
-  obtain ⟨d, d0, d1, hDRelation⟩ := rel _ _ (paddedTensor ω) (evalAlgebraic · a) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) k (generatorPencil e (Fintype.card κ) Y)
+  obtain ⟨d, d0, d1, hDRelation⟩ := rel _ _ (paddedTensor ω) (evalAlgebraic · a) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) k (specializationGrowthFactor e (Fintype.card κ) Y)
     ((b1 e (Fintype.card κ) Y : ℕ) + (Y + Y * (Y + Y * (inducedMap e (Fintype.card κ) c Y : ℕ) + 1))) (by positivity)
     ⟨hWeightedEval, hEvalRelation, {v ∈ paddedTensor ω | ∃ n : Fin e → ℕ, (∀ i, n i ≤ inducedMap e (Fintype.card κ) c Y) ∧ v ∘ j = fun i => (n i : ℂ)},
       fun _ m => m.1, fun v ⟨m, n, n1, neg_one_zpow_mul_self3⟩ => ⟨1, one_ne_zero, fun o => by
@@ -241,7 +241,7 @@ theorem exists_bounded_algebraic_multiplier_of_growthDominated (e : ℕ) : ∃ c
   rw [rowSchedule]
   generalize b1 e (Fintype.card κ) Y = hBOne at *
   generalize inducedMap e (Fintype.card κ) c Y = G at *
-  generalize generatorPencil e (Fintype.card κ) Y = Δ at *
+  generalize specializationGrowthFactor e (Fintype.card κ) Y = Δ at *
   rw [Fintype.card_fin] at d1 d3
   push_cast at d1 d3 ⊢
   refine ⟨d, d0, CramerKernelSpan.mono d1 (le_add_of_le_of_nonneg (by gcongr) (by positivity)), fun O ρ r => d2 O ρ fun t => ?_, fun φ => (d3 φ).trans ?_⟩
@@ -286,7 +286,7 @@ theorem rescaleUnit : EmbeddingValuationEquidistribution := fun e n => by
   classical
   obtain ⟨c, core⟩ := exists_bounded_algebraic_multiplier_of_growthDominated e
   obtain ⟨c', hc⟩ := exists_uniform_of_eventually_forall_le (fun r => show Place2 fun x => x * rowSchedule e r c (x * (x * x + x * x)) by
-    simp only [rowSchedule, inducedMap, b1, generatorPencil]
+    simp only [rowSchedule, inducedMap, b1, specializationGrowthFactor]
     with_reducible_and_instances repeat' first | exact Place2.identity5 | exact Place2.const _ | apply Place2.add | apply Place2.mul | apply Place2.pow) n
   refine ⟨2 * c', fun κ Λ _ _ ω j Q k k' B a a' p h b b' ln hLnSpec hLnAux _ importedConstantZero hi hr haStep sa' a0 p0 hbStep hx H => ?_⟩
   obtain ⟨Y, hQSuccLeY, y2, hYAddTwoBound⟩ : ∃ Y : ℕ, Q + 1 ≤ Y ∧ B ≤ Y ∧ (Y : ℝ) + 2 ≤ (Q + B + 2) ^ 2 := ⟨Q + 1 + ⌊B⌋₊, by omega, by
@@ -344,7 +344,7 @@ theorem rescaleUnit : EmbeddingValuationEquidistribution := fun e n => by
       exact (mul_le_mul this (pow_le_pow_left₀ (norm_nonneg _) (r o) N) (by positivity) ((by positivity : _ ≤ _).trans this)).trans_eq (by ring)
   simp only [(hEvalProductIdentities ω mω _).1, (hEvalProductIdentities ω mω _).2] at d2
   have : (Fintype.card (Option Λ) : ℝ) * (rowSchedule e (Fintype.card κ) c (Y * (Y * Y + Y * Y)) : ℕ) ≤ (Q + B + 2) ^ (2 * c') := by
-    refine (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hOptionCardLeY) (Nat.cast_nonneg _)).trans (Eq.trans_le (by simp [rowSchedule, inducedMap, b1, generatorPencil])
+    refine (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hOptionCardLeY) (Nat.cast_nonneg _)).trans (Eq.trans_le (by simp [rowSchedule, inducedMap, b1, specializationGrowthFactor])
       ((le_abs_self _).trans ((hc _ ln Y Y.cast_nonneg).trans ?_)))
     rw [pow_mul]; gcongr
   exact ⟨∏ o, d o, Finset.prod_ne_zero_iff.2 fun o _ => d0 o, CramerKernelSpan.mono (CramerKernelSpan.abelianProd _ d _ fun o _ => d1 o) (by simpa using this),

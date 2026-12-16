@@ -12,7 +12,7 @@ import P.GeometricBounds.M.MarkedMassEffectivityAndRigidityAssembly
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.Size2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem marked_mass_reduction_steps : MarkedMassReductionSteps where
   base21 := det_scaled_point_bound_of_inputs
   transition4 := size_bound_of_equivariant_changes
   lowerBound9 := size_estimate_of_etale

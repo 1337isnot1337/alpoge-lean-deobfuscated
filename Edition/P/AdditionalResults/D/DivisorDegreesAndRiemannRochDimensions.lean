@@ -262,7 +262,7 @@ theorem riemann_roch_neg_place_eq_bot (h : IsTranscendentalParameter K t) (P : P
     rw [← exp_zero, exp_le_exp]
     simpa using (Finsupp.single_nonneg (a := 1) (i := P)).2 zero_le_one Q
 
-theorem exists_power_series_correction (h : IsTranscendentalParameter K t) (D : Divisor3 K F) (P : Place2 K F) [FiniteDimensional K (riemannRochSpace (D - point2 P))] :
+theorem finiteDimensional_and_divisorSpaceDimension_le_sub_point_add_one (h : IsTranscendentalParameter K t) (D : Divisor3 K F) (P : Place2 K F) [FiniteDimensional K (riemannRochSpace (D - point2 P))] :
     FiniteDimensional K (riemannRochSpace D) ∧ divisorSpaceDimension D ≤ divisorSpaceDimension (D - point2 P) + 1 := by
   obtain ⟨l, -, hl⟩ := h.lead D P
   let e : LinearMap.ker l →ₗ[K] riemannRochSpace (D - point2 P) :=
@@ -286,7 +286,7 @@ theorem finite_dimensional_and_dimension_le_of_sub (h : IsTranscendentalParamete
     FiniteDimensional K (riemannRochSpace D) ∧ (divisorSpaceDimension D : ℤ) ≤ divisorSpaceDimension (D - E) + E.degree)
     (fun D k => ⟨by rwa [sub_zero] at k, by simp⟩) (fun E P _ ih D k => ?_) hE
   rw [← sub_sub] at k ⊢
-  obtain ⟨a, b⟩ := exists_power_series_correction h (D - E) P
+  obtain ⟨a, b⟩ := finiteDimensional_and_divisorSpaceDimension_le_sub_point_add_one h (D - E) P
   obtain ⟨c, d⟩ := ih D a
   refine ⟨c, ?_⟩
   rw [map_add, Finsupp.degree_single]
@@ -343,7 +343,7 @@ theorem IsTranscendentalParameter.dim_bounds_sub_place (h : IsTranscendentalPara
   have := h.finite_dimensional D
   have := h.finite_dimensional (D - point2 P)
   exact ⟨Submodule.finrank_mono (divisor_space_mono (sub_le_self _ (Finsupp.single_nonneg.2 zero_le_one))),
-    (exists_power_series_correction h D P).2⟩
+    (finiteDimensional_and_divisorSpaceDimension_le_sub_point_add_one h D P).2⟩
 
 theorem IsTranscendentalParameter.degree_pole_divisor_eq_finrank (h : IsTranscendentalParameter K t) {H : Divisor3 K F} (hH : IsPoleDivisor t H) :
     H.degree = finrank K⟮t⟯ F := by

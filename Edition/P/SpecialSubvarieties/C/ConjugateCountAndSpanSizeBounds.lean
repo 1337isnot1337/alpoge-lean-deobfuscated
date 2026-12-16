@@ -117,7 +117,7 @@ theorem exists_bounded_relation_generators {𝔲 : Sub r} {R : ℕ} (hB : Contai
       exact (card_option_pairs_le r).trans (GrowthBounds.cross_layer_cons_zero hB (((Le.pairSub hr).mul (Le.pairSub hr)).add Le.discriminant_estimates_le_bound))
     have h2 := (dimension_bounds_of_tower hB (Nat.zero_le R) hr le_rfl).2.2.2.1
     rw [hK]
-    exact GrowthBounds.exists_power_series_correction hB (Le.mono (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub h1) (((kernel_bound_explicit_poly _ _ h1).mono (j := 10)).val
+    exact GrowthBounds.le_E_succ_of_Le hB (Le.mono (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub h1) (((kernel_bound_explicit_poly _ _ h1).mono (j := 10)).val
       ((kernel_bound_explicit_poly _ _ h1).val (((Le.pairSub h2).mul (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub (GrowthBounds.le_E 1 R)))).add Le.discriminant_estimates_le_bound))))))
   · exact (hU _).1 ((AddSubgroup.closure_le (U.toAddSubgroup.comap ((intCastLinear ℚ).toAddMonoidHom.comp
       (Pi.constAddMonoidHom Unit (UpperIndex r → ℤ))))).2 (fun a h => (hU _).2 h.1) ha)
@@ -155,7 +155,7 @@ theorem den_pair_eval_le {𝔲 : Sub r} {R : ℕ} (hB : ContainsSpecialLinear2 R
   rw [← Int.natCast_natAbs] at hOneLeZ2
   rw [e2]
   exact (Nat.le_of_dvd (Int.natAbs_pos.2 (Int.cast_ne_zero.1 hCoordNeZero)) (Int.natCast_dvd.1 (Rat.den_dvd w z))).trans
-    ((Nat.cast_le.1 hOneLeZ2).trans (GrowthBounds.exists_power_series_correction hB (Le.mono ((Le.pairSub h2).mul (Le.mul Le.discriminant_estimates_le_bound (((kernel_bound_explicit_poly _ _ h2).mono (j := 11)).val
+    ((Nat.cast_le.1 hOneLeZ2).trans (GrowthBounds.le_E_succ_of_Le hB (Le.mono ((Le.pairSub h2).mul (Le.mul Le.discriminant_estimates_le_bound (((kernel_bound_explicit_poly _ _ h2).mono (j := 11)).val
       (((kernel_bound_explicit_poly _ _ h2).val (Le.pairSub (GrowthBounds.le_E 1 R))).add Le.discriminant_estimates_le_bound)))))))
 theorem kernel_test_bounds_grid (G : GeometricAndArithmeticHypotheses) (l : auxiliaryForms) {M R : ℕ} {𝔲 : Sub r} (D : AsympMonotone g r M 𝔲) (hB : ContainsSpecialLinear2 R) (hg : g ≤ R) (hr : r ≤ R) :
     D.KernelTestBounds (siegelBlockMatrices g r) (E 9 R) := by
@@ -163,7 +163,7 @@ theorem kernel_test_bounds_grid (G : GeometricAndArithmeticHypotheses) (l : auxi
   obtain ⟨f, pf, hf⟩ := inter_parabolic_bounded l.hML2 _ (dimension_bounds_of_tower hB hg hr le_rfl) (𝔭 := 𝔭.toSubmodule) fun A => ⟨a.2.1 A, p A⟩
   have := hf ⊤ 0 ⟨∅, fun _ h => h.elim, fun x => ⟨fun _ _ h => h.elim, fun _ => trivial⟩⟩
   rw [top_inf_eq] at this
-  refine ⟨𝔭, T, a, size_at_most_of_integral_span (generator_bound_mono this (GrowthBounds.up (GrowthBounds.exists_power_series_correction hB (pf.val Le.discriminant_estimates_le_bound).mono))), ?_⟩
+  refine ⟨𝔭, T, a, size_at_most_of_integral_span (generator_bound_mono this (GrowthBounds.up (GrowthBounds.le_E_succ_of_Le hB (pf.val Le.discriminant_estimates_le_bound).mono))), ?_⟩
   rw [e]
   refine Set.Subset.antisymm (fun _ h => mem_orbit_hull _ h) ?_
   rintro _ ⟨γ, h, T', h', rfl⟩
@@ -188,7 +188,7 @@ theorem bounded_model_existence_holds (G : GeometricAndArithmeticHypotheses) (l 
     simp only [weight_one_eq_degree, Pi.one_apply, mul_one, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at this
     exact_mod_cast this
   have hCardMulSuccPos : 0 < Fintype.card (UpperIndex r) * (K + 1) := Nat.mul_pos Fintype.card_pos K.succ_pos
-  have hCardMulLe : Fintype.card (UpperIndex r) * (K + 1) ≤ GrowthBounds.E 3 R := GrowthBounds.exists_power_series_correction hB (Le.mul (Le.of_le2 (hCoordBounds.card_option_pairs_le r)
+  have hCardMulLe : Fintype.card (UpperIndex r) * (K + 1) ≤ GrowthBounds.E 3 R := GrowthBounds.le_E_succ_of_Le hB (Le.mul (Le.of_le2 (hCoordBounds.card_option_pairs_le r)
     (((Le.pairSub (GrowthBounds.le_E_of_le 2 hr)).mul (Le.pairSub (GrowthBounds.le_E_of_le 2 hr))).add Le.discriminant_estimates_le_bound)) ((Le.pairSub hK').add Le.discriminant_estimates_le_bound))
   generalize Fintype.card (UpperIndex r) * (K + 1) = N at dA hCardMulSuccPos hCardMulLe
   have := ((Finsupp.finite_of_degree_le N).subset fun β h => (dA β h).le).to_subtype
@@ -198,7 +198,7 @@ theorem bounded_model_existence_holds (G : GeometricAndArithmeticHypotheses) (l 
       Nat.lt_succ_of_le ((Finsupp.le_degree k _).trans (dA _ (e.symm i).2).le)⟩ : Fin (N + 1))) fun i j h =>
         e.symm.injective (Subtype.ext (Finsupp.ext fun k => Fin.mk.inj (congrFun h k)))
     rw [Fintype.card_fin, Fintype.card_fun, Fintype.card_fin] at this
-    exact this.trans (GrowthBounds.exists_power_series_correction hB (((Le.pairSub hCardMulLe).add Le.discriminant_estimates_le_bound).pow (Le.pairSub (GrowthBounds.up (ZilberPink3.R.card_paired_coord_index_le hB hg' hr hM)))))
+    exact this.trans (GrowthBounds.le_E_succ_of_Le hB (((Le.pairSub hCardMulLe).add Le.discriminant_estimates_le_bound).pow (Le.pairSub (GrowthBounds.up (ZilberPink3.R.card_paired_coord_index_le hB hg' hr hM)))))
   obtain ⟨α, hα, hAlphaCovers⟩ : ∃ α : Fin n → PreservesUpper g r M →₀ ℕ, (∀ i, α i ∈ A) ∧ ∀ β ∈ A, ∃ i, α i = β :=
     ⟨fun i => e.symm i, fun i => (e.symm i).2, fun β h => ⟨e ⟨β, h⟩, by simp⟩⟩
   have dg := fun i => dA _ (hα i)
@@ -437,7 +437,7 @@ theorem exists_conjugate_count_bound (G : GeometricAndArithmeticHypotheses) (l :
     ((Le.pairSub le_rfl).pow (Le.of_le2 (by
       rw [Finset.card_univ, Fintype.card_prod, Fintype.card_coe]
       exact Nat.mul_le_mul ((Finset.card_le_univ s).trans (hCoordBounds.card_pairs_le_sq r)) (hCoordBounds.card_pairs_le_sq r)) (r2.mul r2)))
-  refine ⟨Ω.card, GrowthBounds.exists_power_series_correction hB (Le.of_le2 ((Fintype.card_piFinset _).trans_le (Finset.prod_le_pow_card _ _ q fun _ _ =>
+  refine ⟨Ω.card, GrowthBounds.le_E_succ_of_Le hB (Le.of_le2 ((Fintype.card_piFinset _).trans_le (Finset.prod_le_pow_card _ _ q fun _ _ =>
     (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots q 1)))
       (hQLe.pow (Le.of_le2 (hCoordBounds.card_option_pairs_le r) (r2.add Le.discriminant_estimates_le_bound)).mono).mono), fun p hp => ?_⟩
   choose cc hc using (blockSumEmbedding.off p hp).2

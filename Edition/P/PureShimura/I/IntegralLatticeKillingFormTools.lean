@@ -103,14 +103,14 @@ theorem castMatrix_mulVec_eq_sum (c : Vec2 D.n ℝ) : hgZero2 ℝ P *ᵥ c = ∑
   rw [← (coordinateVector2 P).sum_repr (hgZero2 ℝ P *ᵥ c)]
   simp only [basis_repr_eq_inv_mulVec, mulVec_mulVec, (cast_integral_matrix_inv_products P).2, one_mulVec]
 def hDist7 (P : IntGL D.n) (i : Fin D.n) : Vec2 D.n ℝ := frameZeroSet ((killingMatrix2 D.L ℤ).adjugate *ᵥ P⁻¹.1 i)
-def generatorPencil (D : Datum2) : ℝ := ((killingMatrix2 D.L ℤ).det : ℤ)
-theorem killing_det_eq : generatorPencil D = (killingMatrix2 D.L ℝ).det := (Int.castRingHom ℝ).map_det _
-theorem killing_det_ne_zero4 : generatorPencil D ≠ 0 := killing_det_eq.trans_ne (killing_det_ne_zero D.mem)
-theorem killing_pairing_dual_vector (x : Vec2 D.n ℝ) (i : Fin D.n) : killingBilin D x (hDist7 P i) = generatorPencil D * (coordinateVector2 P).repr x i := by
+def killingDet (D : Datum2) : ℝ := ((killingMatrix2 D.L ℤ).det : ℤ)
+theorem killing_det_eq : killingDet D = (killingMatrix2 D.L ℝ).det := (Int.castRingHom ℝ).map_det _
+theorem killing_det_ne_zero4 : killingDet D ≠ 0 := killing_det_eq.trans_ne (killing_det_ne_zero D.mem)
+theorem killing_pairing_dual_vector (x : Vec2 D.n ℝ) (i : Fin D.n) : killingBilin D x (hDist7 P i) = killingDet D * (coordinateVector2 P).repr x i := by
   rw [basis_repr_eq_inv_mulVec]
   show x ⬝ᵥ killingMatrix2 D.L ℝ *ᵥ frameZeroSet _ = _
   rw [killing_cast, ← castVec_mulVec2, mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec]
-  simp only [dotProduct, mulVec, generatorPencil, Finset.mul_sum, castIntVec_apply, Pi.smul_apply, smul_eq_mul, Int.cast_mul, map_apply]
+  simp only [dotProduct, mulVec, killingDet, Finset.mul_sum, castIntVec_apply, Pi.smul_apply, smul_eq_mul, Int.cast_mul, map_apply]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
 theorem lie_bracket_preserved (a : N.isAutomorphismMatrix D g) (u v : Vec2 D.n ℝ) : g *ᵥ ⁅u, v⁆ = ⁅g *ᵥ u, g *ᵥ v⁆ := harm.monoElt a.2 u v
@@ -157,7 +157,7 @@ theorem quadratic_bound (h : x ∈ D.X) {A : ℝ} (k : ∀ i, (coordinateVector2
   have := (height_bound_of_offdiag h).cartanForm_sum_le_card_sq (s := Finset.univ) fun i _ => (cartanForm_smul _ _).trans_le (k i)
   rwa [(coordinateVector2 P).sum_repr, Finset.card_univ, Fintype.card_fin] at this
 def hIdem4 (n : ℕ) : ℕ := 2 * (n * n) + 4 * n + 1
-theorem BoundedSubdatumReduction.dualValuation (s : BoundedSubdatumReduction D x P T) (l : D.n ≤ n) : generatorPencil D ^ 2 ≤ T ^ hIdem4 n ∧ ∀ i, 𝐐[D, x] (hDist7 P i) (hDist7 P i) ≤ T ^ hIdem4 n := by
+theorem BoundedSubdatumReduction.dualValuation (s : BoundedSubdatumReduction D x P T) (l : D.n ≤ n) : killingDet D ^ 2 ≤ T ^ hIdem4 n ∧ ∀ i, 𝐐[D, x] (hDist7 P i) (hDist7 P i) ≤ T ^ hIdem4 n := by
   have C := height_bound_of_offdiag s.1
   have t := s.2.1
   obtain ⟨K, hK⟩ : ∃ K, K = (hgZero2 ℝ P)ᵀ * killingMatrix2 D.L ℝ * hgZero2 ℝ P := ⟨_, rfl⟩
@@ -170,7 +170,7 @@ theorem BoundedSubdatumReduction.dualValuation (s : BoundedSubdatumReduction D x
     rw [← basis_eq_mulVec_single, mulVec_single_one] at this
     refine abs_le.2 (abs_le_of_sq_le_sq' (((congrArg (· ^ 2) this).trans_le (C.sq_le_mul_self _ _)).trans ?_) (by linarith))
     exact (mul_le_mul (s.2.2 i) (s.2.2 j) (C.nonneg8 _) (by linarith)).trans_eq (pow_two _).symm
-  have hDetEq : K.det = generatorPencil D := by
+  have hDetEq : K.det = killingDet D := by
     have : (hgZero2 ℝ P).det * (hgZero2 ℝ P).det = 1 := by
       rw [show (hgZero2 ℝ P).det = ((P.1.det : ℤ) : ℝ) from ((Int.castRingHom ℝ).map_det _).symm]
       exact_mod_cast Int.isUnit_mul_self ((isUnit_iff_isUnit_det _).1 P.isUnit)
@@ -179,7 +179,7 @@ theorem BoundedSubdatumReduction.dualValuation (s : BoundedSubdatumReduction D x
     rw [← sq_abs, pow_two]
     exact mul_le_pow_add5 t a a (abs_nonneg _)
   refine ⟨(sq _ (hDetEq ▸ abs_det_le_pow l t hEntryBound)).trans (pow_le_pow_of_le6 t (by rw [hIdem4]; omega)), fun i => ?_⟩
-  have hMulVecSingle : K *ᵥ hgZero2 ℝ P⁻¹ *ᵥ hDist7 P i = generatorPencil D • Pi.single i 1 := funext fun j => by
+  have hMulVecSingle : K *ᵥ hgZero2 ℝ P⁻¹ *ᵥ hDist7 P i = killingDet D • Pi.single i 1 := funext fun j => by
     rw [hMulVecEq, mulVec_mulVec, (cast_integral_matrix_inv_products P).1, one_mulVec, killing_pairing_dual_vector, Module.Basis.repr_self, Finsupp.single_apply, Pi.smul_apply,
       Pi.single_apply, smul_eq_mul]
   replace hMulVecSingle := congrArg (K.adjugate *ᵥ ·) hMulVecSingle

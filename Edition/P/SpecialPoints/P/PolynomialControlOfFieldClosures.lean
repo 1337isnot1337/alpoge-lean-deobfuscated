@@ -35,7 +35,7 @@ theorem hGrowth10 {R c : ℕ} (h : 9 ≤ R) (l : c ≤ 99 * R) : (ack 4)^[c] R �
 section
 variable {K K' : Type} [Field K] [Field K'] {r : K → K → Prop} {r' : K' → K' → Prop} (ρ : UniformPowerComparison r) (ρ' : UniformPowerComparison r') {S : Set (K × K')}
 include ρ ρ'
-theorem exists_power_series_correction (c : Core r r') (f : S.Finite) {k : ℕ} (h : withinBounds r r' (valClosure ((ack 4)^[7] k) S)) (b : K) :
+theorem exists_insert_within_bounds (c : Core r r') (f : S.Finite) {k : ℕ} (h : withinBounds r r' (valClosure ((ack 4)^[7] k) S)) (b : K) :
     ∃ b', withinBounds r r' (valClosure k (insert (b, b') S)) := by
   have p : 8 ^ (2 * k + 2) ≤ (ack 4)^[4] k := by
     have := leading_block_matrix_bound (leading_block_matrix_bound (leading_block_matrix_bound (le_refl k)))
@@ -54,7 +54,7 @@ theorem exists_extension_within_bounds (c : Core r r') (f : S.Finite) {ι : Type
     intro k h
     rw [Finset.card_insert_of_notMem n, mul_add, Function.iterate_add_apply] at h
     obtain ⟨b', h⟩ := t _ h
-    obtain ⟨x, h⟩ := exists_power_series_correction ρ ρ' c (f.union (s.finite_toSet.image _)) h (b i)
+    obtain ⟨x, h⟩ := exists_insert_within_bounds ρ ρ' c (f.union (s.finite_toSet.image _)) h (b i)
     refine ⟨Function.update b' i x, h.mono (mono26 ?_)⟩
     rintro _ (a | ⟨j, a, rfl⟩)
     · exact .inr (.inl a)

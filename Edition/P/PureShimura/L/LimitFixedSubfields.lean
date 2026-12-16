@@ -66,7 +66,7 @@ theorem isAlgebraic_over_subfield_containing {R : Type} [CommRing R] [Algebra R 
   refine ⟨p.map f, (Polynomial.map_ne_zero_iff hf).2 hp, ?_⟩
   rw [aeval_def, eval₂_map]; exact h0⟩
 
-theorem exists_power_series_correction (σ : ℕ → ℂ ≃+* ℂ) (h : Algebra.IsAlgebraic (HasTaggedMatrixLimit σ) ℂ) (α : ℂ) :
+theorem exists_aut_seq_agree_and_mem (σ : ℕ → ℂ ≃+* ℂ) (h : Algebra.IsAlgebraic (HasTaggedMatrixLimit σ) ℂ) (α : ℂ) :
     ∃ σ' : ℕ → ℂ ≃+* ℂ, (∀ w ∈ HasTaggedMatrixLimit σ, ∀ n, σ' n w = σ n w) ∧ α ∈ HasTaggedMatrixLimit σ' := by
   classical
   haveI : IsAlgClosure (HasTaggedMatrixLimit σ) ℂ := ⟨inferInstance, h⟩
@@ -120,7 +120,7 @@ theorem exists_extension_fixing_finset (σ : ℕ → ℂ ≃+* ℂ) (h : Algebra
   | empty => exact ⟨σ, fun _ _ _ => rfl, by simp⟩
   | insert a b _ ih =>
     obtain ⟨s, hs, hb⟩ := ih
-    obtain ⟨s', hs', ha⟩ := exists_power_series_correction s (isAlgebraic_over_subfield_containing (R := HasTaggedMatrixLimit σ) Subtype.val_injective _ (fun r => up σ s hs r.1 r.2) h) a
+    obtain ⟨s', hs', ha⟩ := exists_aut_seq_agree_and_mem s (isAlgebraic_over_subfield_containing (R := HasTaggedMatrixLimit σ) Subtype.val_injective _ (fun r => up σ s hs r.1 r.2) h) a
     refine ⟨s', fun w hw n => (hs' w (up σ s hs w hw) n).trans (hs w hw n), fun w hw => ?_⟩
     rcases Finset.mem_insert.1 hw with rfl | hw
     · exact ha

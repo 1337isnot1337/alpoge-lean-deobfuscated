@@ -32,7 +32,7 @@ import P.GeometricBounds.F.FiberSeparationMeanValue
 
 namespace ArithmeticCore.MilnorWood2.Core
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem fiber_and_volume_steps : FiberAndVolumeSteps where
   secondComponent2 := curve_function_field_exists
   firstComponent3 := fiber_product_covering
   secondComponent := bounded_degree_reduction

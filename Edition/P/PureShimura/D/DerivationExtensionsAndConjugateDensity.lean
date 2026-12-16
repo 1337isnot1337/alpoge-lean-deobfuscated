@@ -16,7 +16,7 @@ open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
 
 variable {e Q μ : ℕ} {t x : Fin e → ℂ} {δ : Fin e → Derivation ℚ ℂ ℂ}
-theorem exists_power_series_correction (d : Dual t δ) (E : IntermediateField (codeBit_closed t) ℂ) [FiniteDimensional (codeBit_closed t) E] (l : hPowDiv2.logDerivIntegral t δ μ E.toSubfield)
+theorem finiteDimensional_and_logDerivIntegral_adjoin (d : Dual t δ) (E : IntermediateField (codeBit_closed t) ℂ) [FiniteDimensional (codeBit_closed t) E] (l : hPowDiv2.logDerivIntegral t δ μ E.toSubfield)
     {κ : Type} {y : κ → ℂ} (m : ∀ j, y j ∈ E) {f : ℂ} (r : firstRadius Q y f) :
     FiniteDimensional E E⟮f⟯ ∧ hPowDiv2.logDerivIntegral t δ (μ * Q.factorial) E⟮f⟯.toSubfield := by
   obtain ⟨R, hRFirst, r1, r2, hREval⟩ := r
@@ -41,7 +41,7 @@ theorem bigraded_power_criterion (d : Dual t δ) {r ν : ℕ} {b : Fin r → ℂ
       exact ⟨⊥, inferInstance, this.trans (le_sup_left.trans hF.ge), nofun, fun O o f v => (ValuationDerivations.main5 e t δ d).1 O o f (this v)⟩
     | insert p s v ih =>
       obtain ⟨G, _, f1, f2, hCombined3⟩ := ih
-      obtain ⟨_, l⟩ := exists_power_series_correction d G hCombined3 (fun j => G.algebraMap_mem ⟨t j, le_sup_right (a := AlgNumbers) (Subfield.subset_closure ⟨j, rfl⟩)⟩) (h p)
+      obtain ⟨_, l⟩ := finiteDimensional_and_logDerivIntegral_adjoin d G hCombined3 (fun j => G.algebraMap_mem ⟨t j, le_sup_right (a := AlgNumbers) (Subfield.subset_closure ⟨j, rfl⟩)⟩) (h p)
       exact ⟨G⟮b p⟯.restrictScalars _, FiniteDimensional.trans (codeBit_closed t) G G⟮b p⟯, Subfield.closure_le.2
         (Set.union_subset (Set.range_subset_iff.2 fun a => f1 a.2) (Set.singleton_subset_iff.2 (hF.ge (le_sup_right (a := codeBit_closed t)
           (Subfield.subset_closure ⟨p, rfl⟩))))), (Finset.forall_mem_insert _ _ _).2 ⟨mem_adjoin_simple_self G _, fun p' v' =>
@@ -59,9 +59,9 @@ theorem map_filter_compl (d : Derivation ℚ ℂ ℂ) (K : Subfield ℂ) (h : �
   rw [minpoly.aeval, map_zero, smul_eq_mul, zero_eq_mul] at this
   exact this.resolve_left ((minpoly.irreducible a.isIntegral).separable.aeval_derivative_ne_zero (minpoly.aeval K r))
 theorem degree_blockSum_ge {q : Fin e → MvPolynomial (Fin e) AlgebraicIntegers} (h : ∀ j, evalAlgebraic x (q j) ≠ 0 ∧ ∀ i, j < i → (q j).degreeOf i = 0) {f} (r : IsRootTuple q x f) :
-    ∃ ε : ℤ, |ε| ≤ 1 ∧ (Matrix.of fun i j => δ i (x j)).det = ε * ((∏ j, f j) * generatorPencil δ f) := by
+    ∃ ε : ℤ, |ε| ≤ 1 ∧ (Matrix.of fun i j => δ i (x j)).det = ε * ((∏ j, f j) * logDerivMatrixDet δ f) := by
   have hNeZero : ∀ j, f j ≠ 0 := fun j z => (h j).1 (by simpa [z] using r j)
-  rw [generatorPencil, ← Matrix.det_mul_row]
+  rw [logDerivMatrixDet, ← Matrix.det_mul_row]
   simp only [Matrix.of_apply, mul_div_cancel₀ _ (hNeZero _)]
   generalize hM : (Matrix.of fun i j => δ i (x j)) = M
   rcases eq_or_ne M.det 0 with z | z
@@ -126,11 +126,11 @@ theorem uniformPeriodBound_holds (ld : logDerivValencyBound) (tb : zeroTubeVolum
     obtain ⟨ε, -, y⟩ := degree_blockSum_ge (δ := δ) (fun j => (h j).2) r
     have : (((Q.factorial ^ n * ν * Q.factorial : ℕ) : ℂ) • Matrix.of fun i j => δ i (f j) / f j).det ∈ O := by
       rw [Matrix.det_apply']
-      exact sum_mem fun _ _ => mul_mem (intCast_mem _ _) (prod_mem fun j _ => (exists_power_series_correction d E l (fun j => m _ (h₀ j).1)
+      exact sum_mem fun _ _ => mul_mem (intCast_mem _ _) (prod_mem fun j _ => (finiteDimensional_and_logDerivIntegral_adjoin d E l (fun j => m _ (h₀ j).1)
         (hRootImpliesBound j _ ((shift_eval_eq _ _ _).trans (r j)))).2 O o _ (mem_adjoin_simple_self E _) _)
     rw [Matrix.det_smul, Fintype.card_fin] at this
     convert mul_mem (mul_mem a (pow_mem this w)) (pow_mem (intCast_mem O ε) w) using 1
-    rw [y, generatorPencil]
+    rw [y, logDerivMatrixDet]
     push_cast
     ring
   let R := Finset.univ.biUnion fun j => ((shiftedPolynomial j (q j)).map (evalAlgebraic x)).roots.toFinset
@@ -146,7 +146,7 @@ theorem uniformPeriodBound_holds (ld : logDerivValencyBound) (tb : zeroTubeVolum
     fun i j => s.2 φ u v w' (i, f j) (Finset.mem_product.2 ⟨Finset.mem_univ _, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _,
       Multiset.mem_toFinset.2 ((Polynomial.mem_roots (z j)).2 ((shift_eval_eq _ _ _).trans (r j)))⟩⟩)
   rw [← RingHom.map_det, Fintype.card_fin, nsmul_eq_mul] at this
-  rw [y, show g * (ε * ((∏ j, f j) * generatorPencil δ f)) ^ w = g * (∏ j, f j) ^ w * (ε * generatorPencil δ f) ^ w by ring, map_mul, norm_mul, map_pow φ (_ * _),
+  rw [y, show g * (ε * ((∏ j, f j) * logDerivMatrixDet δ f)) ^ w = g * (∏ j, f j) ^ w * (ε * logDerivMatrixDet δ f) ^ w by ring, map_mul, norm_mul, map_pow φ (_ * _),
     norm_pow, map_mul φ (ε : ℂ), norm_mul, map_intCast, Complex.norm_intCast, pow_mul]
   refine mul_le_mul a (pow_le_pow_left₀ (by positivity) ((mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast e1)).trans
     (this.trans (le_trans ?_ ((le_abs_self _).trans (hc (Q + Q₁) (by positivity)))))) w) (by positivity) (by positivity)

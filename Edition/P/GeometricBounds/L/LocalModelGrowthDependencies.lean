@@ -36,7 +36,7 @@ def UnitScaleModelFromInputs : Prop := IsChartAtlas → GoodIntegralModelAtUnitS
 def LocalModelGrowthAssembly : Prop := IsChartAtlas → AnalyticModelFromGerm → MarkedSectionBaseChange → SectionFamilyCoordinateProperties → SectionScalingValuationThreshold → IntegralModelFromScalingThreshold →
     GoodIntegralModelAtUnitScale → ModelGrowthFromLocalMap
 
-structure AuxiliaryParameterEstimates : Prop where
+structure LocalModelGrowthSteps : Prop where
   base_finite : AnalyticModelFromInputs
   sep_closure : MarkedBaseChangeFromInputs
   galois_action : SectionCoordinatesFromBaseChange
@@ -45,7 +45,7 @@ structure AuxiliaryParameterEstimates : Prop where
   trace_map : UnitScaleModelFromInputs
   model_growth_from_local_map : LocalModelGrowthAssembly
 
-theorem AuxiliaryParameterEstimates.top (h : AuxiliaryParameterEstimates) (localInputs : IsChartAtlas) : ModelGrowthFromLocalMap := by
+theorem LocalModelGrowthSteps.top (h : LocalModelGrowthSteps) (localInputs : IsChartAtlas) : ModelGrowthFromLocalMap := by
   have base_finite : AnalyticModelFromGerm := h.base_finite localInputs
   have sep_closure : MarkedSectionBaseChange := h.sep_closure localInputs
   have galois_action : SectionFamilyCoordinateProperties := h.galois_action localInputs sep_closure

@@ -39,7 +39,7 @@ theorem explicit_bounds_assembly (F : Frame2) (overflow_le_bucket_capacity : Spe
     (X₃ := (Fintype.card (SymplecticIndex (g + g) × SymplecticIndex (g + g)) * ((W + C * W ^ 2) * X) + (W + C * W ^ 2) * X + 2) ^ e₄) red
     (fun 𝔥 T x y z => ?_) (fun 𝔥 𝔫 τ hTauAux hNA hTauSpec le nz sp => ?_) (fun ι A h x hx => ?_) M G ρ π 𝒯 𝔲 b κ N t D u hκ hb cl a ha s1
     (size_at_most_of_row_spans s2)⟩
-  · refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 14) hR ?_)
+  · refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 14) hR ?_)
     rw [rowSchedule, hW, hX]
     generalize Fintype.card (SymplecticIndex ((g + g) + (r + r)) × SymplecticIndex ((g + g) + (r + r))) = y₁, Fintype.card (SymplecticIndex (g + g) × SymplecticIndex (g + g)) = y₂,
       Fintype.card (SymplecticIndex (g + r)) = y₃ at hRBound hRAux hRDeg ⊢

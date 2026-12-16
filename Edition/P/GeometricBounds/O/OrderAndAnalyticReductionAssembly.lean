@@ -76,7 +76,7 @@ def CoverCriterionFromCurveBound : Prop := BoxEstimates → ConfigurationCoverPu
 
 def SimpleRootTowerLiftFromBoxEstimates : Prop := BoxEstimates → ExistsRecursiveGeneration
 
-structure AuxiliaryParameterEstimates : Prop where
+structure WordOrderAndAnalyticSteps : Prop where
   initialInput2 : PolygonIsoperimetricInequality
   inputData : OrderedKernelFromPlanarBound
   derivedInput : ConjugationKernelFromOrder
@@ -129,7 +129,7 @@ structure AuxiliaryParameterEstimates : Prop where
   parameterBound5 : EnergyDegreeBoundFromMonodromy
   parameterReduction : CoverCriterionFromCurveBound
 
-theorem lift_reduction_of_ingredients (h : AuxiliaryParameterEstimates) : SimpleRootTowerLiftFromBoxEstimates := fun input => by
+theorem lift_reduction_of_ingredients (h : WordOrderAndAnalyticSteps) : SimpleRootTowerLiftFromBoxEstimates := fun input => by
   have initialInput2 : PolygonIsoperimetricInequality := h.initialInput2
   have inputData : OrderedShiftKernelExistence := h.inputData initialInput2
   have derivedInput : ConjugationShiftKernelExistence := h.derivedInput inputData

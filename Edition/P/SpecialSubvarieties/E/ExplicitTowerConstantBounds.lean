@@ -36,12 +36,12 @@ theorem towerBounded_heightBound_size : AuxiliaryBounds (99 * (99 * (99 * 99))) 
   rw [PolynomialHeightBounds.size]
   exact ((towerBounded_heightBound_step.ultrafilterProd 99).ultrafilterProd 99).ultrafilterProd 99
 
-theorem AuxiliaryBounds.exists_power_series_correction {c : ℕ} {f : ℕ → ℕ} (h : AuxiliaryBounds c f) : AuxiliaryBounds (99 + c) (Bound3.exists_power_series_correction f) := fun n R hR hn => by
+theorem AuxiliaryBounds.bound_step {c : ℕ} {f : ℕ → ℕ} (h : AuxiliaryBounds c f) : AuxiliaryBounds (99 + c) (Bound3.boundStep f) := fun n R hR hn => by
   have h1 := h n R hR hn
   have h2 := hn.trans (exponent_le_slotDegree c R)
   rw [← tower_comp]
   refine (?_ : Le 99 (slotDegree c R) _) (hR.slotDegree c)
-  rw [Bound3.exists_power_series_correction]
+  rw [Bound3.boundStep]
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
 variable {R g M n : ℕ}
@@ -75,7 +75,7 @@ theorem triple_form_self_le {k H e C δ : ℕ} (hR : ContainsSpecialLinear2 R) (
   have h4 := le_E_of_le 1 he
   have h5 := le_E_of_le 1 hC
   have hDeltaAtOne := le_E_of_le 1 hδ
-  refine exists_power_series_correction (k := 1) hR ?_
+  refine le_E_succ_of_Le (k := 1) hR ?_
   unfold radicalInstanceSize relationSizeBound2 coefficientHeightBound relationDegreeBound3
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
@@ -101,7 +101,7 @@ theorem rel_binomial_map_le_norm_defect (hR : ContainsSpecialLinear2 R) (hg : g 
     apply k
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
   have h5 := le_E_of_le 3 hM
-  refine exists_power_series_correction (k := 3) hR ?_
+  refine le_E_succ_of_Le (k := 3) hR ?_
   unfold rel cumulativeBound2
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
@@ -119,7 +119,7 @@ theorem reductionConstant_le_E_one (hR : ContainsSpecialLinear2 R) (hg : g ≤ R
 theorem basicSubs_le_E_three (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hc : c ≤ E 1 R) : basicSubs G g ≤ E 3 R := by
   obtain ⟨h1, h2⟩ := reductionConstant_le_E_one hR hg
   have h3 := le_E_of_le 1 hg
-  refine (h.exists_power_series_correction.ultrafilterProd _).up (k := 2) hR (exists_power_series_correction (k := 1) hR ?_) (exists_power_series_correction (k := 1) hR ?_) <;>
+  refine (h.bound_step.ultrafilterProd _).up (k := 2) hR (le_E_succ_of_Le (k := 1) hR ?_) (le_E_succ_of_Le (k := 1) hR ?_) <;>
     unfold PeriodLatticeRealization.size replicate2 jetCountBound
   all_goals repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 
@@ -128,7 +128,7 @@ theorem auxFunction_le_E_four (h : AuxiliaryBounds c G) (hR : ContainsSpecialLin
   have h2 := up (k := 3) (reductionConstant_le_E_one hR hg).2
   have h3 := le_E_of_le 3 hg
   have h4 := basicSubs_le_E_three h hR hg hc
-  refine exists_power_series_correction (k := 3) hR ?_
+  refine le_E_succ_of_Le (k := 3) hR ?_
   unfold heightLevel degree3
   rw [← basicSubs]
   unfold replicate2 jetCountBound
@@ -137,14 +137,14 @@ theorem auxFunction_le_E_four (h : AuxiliaryBounds c G) (hR : ContainsSpecialLin
 theorem context_capacity_le (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) (hc : c ≤ E 1 R) :
     heightCoefficient G g M ≤ E 6 R ∧ heightExponent2 G g ≤ E 6 R := by
   have h0 := basicSubs_le_E_three h hR hg hc
-  have h1 : ∑ n ∈ Finset.range (basicSubs G g), G n ≤ E 5 R := exists_power_series_correction (k := 4) hR (Le.sum2
+  have h1 : ∑ n ∈ Finset.range (basicSubs G g), G n ≤ E 5 R := le_E_succ_of_Le (k := 4) hR (Le.sum2
     (Le.pairSub (by rw [Finset.card_range]; exact up h0))
     fun n hn => Le.pairSub (h.up hR ((Finset.mem_range.1 hn).le.trans h0) (up hc)))
   have h2 : combinedCoordinateBound g M (4 * (g + 1).factorial) ≤ E 5 R := up (j := 1) (cross_layer_cons_zero hR (by
     unfold combinedCoordinateBound symplecticClassCountBound coordinateFactorialTerm thetaValueBound coordinateHeightExponent fourPowerFactor
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound))
   have h3 := up (k := 5) h0
-  refine ⟨exists_power_series_correction (k := 5) hR ?_, exists_power_series_correction (k := 5) hR ?_⟩
+  refine ⟨le_E_succ_of_Le (k := 5) hR ?_, le_E_succ_of_Le (k := 5) hR ?_⟩
   · unfold heightCoefficient HeightConstants.logHeightComparisonConstant HeightConstants.dependenceHeightBound HeightConstants.relationMonomialCountBound HeightConstants.algebraic_dependence_degree
     repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
   · unfold heightExponent2

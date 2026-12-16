@@ -57,7 +57,7 @@ import P.GeometricBounds.G.GrowthTransferForNumberFieldSystems
 
 namespace ArithmeticCore.MilnorWood2.Cone
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
+theorem cone_height_reduction_steps : ConeHeightReductionSteps :=
   ⟨bounded_generating_coordinates, embedding_facts_of_dual_derivations, volume_facts_from_rational_estimates, valuation_bounds_of_coordinate_bounds, integral_bounds_from_weight_estimates, common_denominators_of_lift,
     expansion_descent_from_monic_generator, section_span_from_pole_bounds, separation_from_bounded_witnesses, frame_improvement_from_tensor_bounds, unit_alternative_of_frame_improvement, height_iteration_estimate,
     nonzero_reduction_from_dimension_drop, nonzero_section_from_reduction, cone_extension_of_dual_derivations, exists_valuation_extension_transcendental, exists_uniformizer_of_chart_valuation, divisorial_frames_from_uniformizers,

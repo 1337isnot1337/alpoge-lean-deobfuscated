@@ -185,7 +185,7 @@ theorem hFixedPair (l : auxiliaryForms) (b : factorization3) (p2 : FrobeniusProj
   rw [eZ, show F.coordForm D.θ = F.coordForm (co M) from homogeneous_forms_eq_of_reindex e d2 _] at a2 a3 hMulLeftLe
   rw [E_comp] at a1
   have h : ω ≤ E (700 * ((g + r) ^ 2 + 3)) R := by
-    refine le_trans ?_ ((exists_power_series_correction hContainsSL4 (Le.pow (Le.discriminant_estimates_le_bound (a := 3)) (Le.pairSub (le_refl (E (600 * ((g + r) ^ 2 + 3) + 1) R))))).trans
+    refine le_trans ?_ ((le_E_succ_of_Le hContainsSL4 (Le.pow (Le.discriminant_estimates_le_bound (a := 3)) (Le.pairSub (le_refl (E (600 * ((g + r) ^ 2 + 3) + 1) R))))).trans
       (E_mono_index (by omega) R))
     generalize E (600 * ((g + r) ^ 2 + 3) + 1) R = c at a1
     norm_num at a1

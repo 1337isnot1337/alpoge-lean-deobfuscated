@@ -12,7 +12,7 @@ open V V.Vojta Divisor2 CombinedExplicitBoundsForm
 
 theorem step_bounds_after_thirteen_jumps (jump_iterate_step_bounded : UniformMarkedHeightBound) (three_step_transfer : EvalHeightRestricts) : HoldsAbove (jump2^[13] (ack 4)^[5]) PairHeightWith2 := by
   have h := ack_four_iterate_is_growth.jump_iterate_step_bounded 10
-  have height := Cone.ten_jump_cone_height_reduction CombinedExplicitBoundsForm.slope_one_ingredients Cone.slope_one_ingredients ack_four_iterate_is_growth Cone.towerBound_le_ack
+  have height := Cone.ten_jump_cone_height_reduction CombinedExplicitBoundsForm.log_jacobian_and_span_steps Cone.cone_height_reduction_steps ack_four_iterate_is_growth Cone.towerBound_le_ack
     AtlasAssembly.explicit_tangent_and_radical_bounds.1 _ fun _ => le_rfl
   have three : ∀ (f : (ℕ → ℕ) → ℕ → ℕ) G, f^[13] G = f (f (f (f^[10] G))) := fun _ _ => rfl
   rw [three]

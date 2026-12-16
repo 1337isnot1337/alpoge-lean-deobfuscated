@@ -98,7 +98,7 @@ structure CountingPrerequisites : Prop where
   logDeriv6 : ∀ G G', IteratedLift 1 G G' → Size2.BoxEstimates G → AlgebraicRootSizeBound G → MinimalPolynomialSizeBound G → AlgebraicDerivativeGrowthBound G'
   hRegular41 : GrowthAmplificationComputable
 
-structure AuxiliaryParameterEstimates : Prop where
+structure DerivationHeightSteps : Prop where
   place : ValuationDerivationBound
   finite : PoleToCriterion
   pole : CriterionDropFiniteness
@@ -110,7 +110,7 @@ structure AuxiliaryParameterEstimates : Prop where
   effective_height_results : HeightResultsTransfer
 
 variable {G} in
-theorem two_jump_valuation_witness (k : CountingPrerequisites) (s : AuxiliaryParameterEstimates) (h₀ : Good G) (additionLawsExistIff : HoldsAbove G Size2.BoxEstimates) :
+theorem two_jump_valuation_witness (k : CountingPrerequisites) (s : DerivationHeightSteps) (h₀ : Good G) (additionLawsExistIff : HoldsAbove G Size2.BoxEstimates) :
     HoldsAbove (jump2 (jump2 G))^[99 ^ 1] GaussianRankBound := by
   replace additionLawsExistIff : HoldsAbove G^[99 ^ 0] Size2.BoxEstimates := additionLawsExistIff
   have h₁ := h₀.jump2
@@ -129,7 +129,7 @@ theorem two_jump_valuation_witness (k : CountingPrerequisites) (s : AuxiliaryPar
     (((ce.next h₀).next h₁).at h₂ 0) (hTransfer.at h₂ 0) (s.unit k.dual k.ext hPole _ (hNextModel.at h₂ 0))
 
 variable {G} in
-theorem two_jump_atlas_bounds (k : CountingPrerequisites) (s : AuxiliaryParameterEstimates) (h₀ : Good G) (additionLawsExistIff : HoldsAbove G Size2.BoxEstimates) : GaussianRankBound (jump2^[3] G) ∧
+theorem two_jump_atlas_bounds (k : CountingPrerequisites) (s : DerivationHeightSteps) (h₀ : Good G) (additionLawsExistIff : HoldsAbove G Size2.BoxEstimates) : GaussianRankBound (jump2^[3] G) ∧
     (ImportedPairHeightWith (jump2 G) → LinearErrorHeightBound (jump2^[3] G)) ∧ (chartBoundsStatement (jump2 G) → ShiftedErrorHeightBound (jump2^[3] G)) ∧
     (ImportedLangVojtaWith (jump2 G) → LinearErrorLangBound (jump2^[3] G)) ∧
     (ImportedSharpLangVojtaWith (jump2 G) → ShiftedErrorLangBound (jump2^[3] G)) := by
@@ -147,7 +147,7 @@ theorem two_jump_atlas_bounds (k : CountingPrerequisites) (s : AuxiliaryParamete
 def ExplicitInequalities2 : Prop := (Computable weakEffectiveBound ∧ GaussianRankBound weakEffectiveBound ∧ LinearErrorHeightBound weakEffectiveBound ∧ LinearErrorLangBound weakEffectiveBound) ∧
   Computable strongEffectiveBound ∧ ShiftedErrorHeightBound strongEffectiveBound ∧ ShiftedErrorLangBound strongEffectiveBound
 
-theorem explicit_atlas_bounds_holds (k : CountingPrerequisites) (s : AuxiliaryParameterEstimates) (weak : ComputableHeightAndCountBounds) (sharp_inequalities_and_all_degrees : EffectiveHeights.AbcCriteria) (w : WeakExplicitBoundStatement) (e : StrongExplicitBoundStatement) :
+theorem explicit_atlas_bounds_holds (k : CountingPrerequisites) (s : DerivationHeightSteps) (weak : ComputableHeightAndCountBounds) (sharp_inequalities_and_all_degrees : EffectiveHeights.AbcCriteria) (w : WeakExplicitBoundStatement) (e : StrongExplicitBoundStatement) :
     ExplicitInequalities2 := by
   have three : ∀ {H : ℕ → ℕ}, Computable H → Computable (jump2^[3] H) := fun h =>
     k.hRegular41 _ (k.hRegular41 _ (k.hRegular41 _ h))

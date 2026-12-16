@@ -23,7 +23,7 @@ def coordinateSubmodule (f : I → ℤ) (Z : M.Sub Unit) (n : ℤ) : M.Sub Unit 
 def inducedMap (f : I → ℤ) (Z : M.Sub Unit) : M.Sub Unit := ⨆ n, F.coordinateSubmodule f Z n
 def IsFiberStable (h : I → ℤ) (Z : M.Sub Unit) : Prop := ∀ m, ∀ w ∈ toSubmodule2 Z, F.p {k | h k = m} w ∈ toSubmodule2 Z
 variable {F}
-theorem DegreeCompatible.exists_power_series_correction {c : LocalModels.CellDecomposition M} (hc : F.DegreeCompatible c f) (n : ℤ) : c.z.step n = F.E {k | n ≤ f k} := by
+theorem DegreeCompatible.step_eq {c : LocalModels.CellDecomposition M} (hc : F.DegreeCompatible c f) (n : ℤ) : c.z.step n = F.E {k | n ≤ f k} := by
   rw [(hc n).1]; congr 1; ext; simp
 theorem DegreeCompatible.opposite_step_neg_eq {c : LocalModels.CellDecomposition M} (hc : F.DegreeCompatible c f) (n : ℤ) :
     c.z'.step (-n) = F.E {k | f k ≤ n} := by
@@ -33,7 +33,7 @@ theorem DegreeCompatible.cellClosure {c : LocalModels.CellDecomposition M} (hc :
   refine iSup_congr fun m => ?_
   have e : c.z.step ((m : ℝ) + 1) = F.E {k | m < f k} := by
     rw [(hc _).1]; congr 1; ext k; change (m : ℝ) + 1 ≤ f k ↔ m + 1 ≤ f k; norm_cast
-  simp only [constPow_unit_eq, coordinateSubmodule, e, hc.exists_power_series_correction, hc.opposite_step_neg_eq]
+  simp only [constPow_unit_eq, coordinateSubmodule, e, hc.step_eq, hc.opposite_step_neg_eq]
 theorem DegreeCompatible.eq {c c' : LocalModels.CellDecomposition M} (hc : F.DegreeCompatible c f) (hc' : F.DegreeCompatible c' f) :
     c'.z = c.z ∧ c'.z' = c.z' :=
   ⟨Filtration2.ext (funext fun a => (hc' a).1.trans (hc a).1.symm),

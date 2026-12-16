@@ -134,7 +134,7 @@ theorem eval2 {p : K × K} (hp : p ≠ 0) (d d' : ℕ) :
     ← map_map2]
   exact map_mono2 _ (h.product_le_saturatedFamily d d' d d')
 
-theorem exists_power_series_correction {p : K × K} (hp : p ≠ 0) (a b : ℝ) :
+theorem eval_step_inf_le_step_add {p : K × K} (hp : p ≠ 0) (a b : ℝ) :
     (D.supportFiltration.eval2 p).step a ⊓ (D'.supportFiltration.eval2 p).step b ≤ (D''.supportFiltration.eval2 p).step (a + b) := by
   rw [D.supportFiltration_eval_step, D'.supportFiltration_eval_step]
   rcases h1 : D.stepIndex a with _ | d
@@ -150,7 +150,7 @@ theorem exists_power_series_correction {p : K × K} (hp : p ≠ 0) (a b : ℝ) :
   exact (D''.supportFiltration.eval2 p).anti (by rw [h.degree2]; push_cast; linarith [le_totalRadius_sub_of_stepIndex_succ D h1, le_totalRadius_sub_of_stepIndex_succ D' h2])
 
 theorem add {p : K × K} (hp : p ≠ 0) : D''.supportFiltration.eval2 p = D.supportFiltration.eval2 p ⊞₂ D'.supportFiltration.eval2 p := by
-  refine (Filtration2.box_eq_of_step_and_firstMoment_le (h.exists_power_series_correction hp) (le_of_eq ?_)).symm
+  refine (Filtration2.box_eq_of_step_and_firstMoment_le (h.eval_step_inf_le_step_add hp) (le_of_eq ?_)).symm
   rw [D''.supportFiltration_degree_eq_sum hp, D.supportFiltration_degree_eq_sum hp, D'.supportFiltration_degree_eq_sum hp, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun v _ => by rw [h.z, Filtration2.degree_box]
 end ProductCompatibility

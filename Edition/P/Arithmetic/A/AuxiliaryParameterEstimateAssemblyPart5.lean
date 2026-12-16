@@ -47,7 +47,7 @@ def UniformizerExclusionReduction : Prop :=
 def UniversalSolutionExclusionReduction : Prop :=
   TranscendentalUniformizer → SubfieldUniformizerDichotomy → ValuativeFormsAlgebraicOverParameter → ParameterFieldRelativelyClosed → CompatibleValuationExtension → DivisorialPowerObstruction → UniformizerPluriformExclusion → UniversalSolutionExclusion
 
-structure AuxiliaryParameterEstimates : Prop where
+structure SolutionAndUniformizerSteps : Prop where
   initialInput4 : CubicRatioSquareObstruction
   integral : IntegralityOfCubicRatioSquareObstruction
   rigidityInput : SolutionValuationSquareBound
@@ -71,7 +71,7 @@ structure AuxiliaryParameterEstimates : Prop where
   frameStep : UniformizerExclusionReduction
   combinedResult : UniversalSolutionExclusionReduction
 
-theorem conclusions_of_inputs_and_proofs (s : AuxiliaryParameterEstimates)
+theorem conclusions_of_inputs_and_proofs (s : SolutionAndUniformizerSteps)
     (heightTail : ImportedLogarithmicSpecialAck.FiniteIntegralRatioImage)
     (closureModelStep : ImportedLogarithmicSpecialAck.AlgebraicLogDifferentialMemSpan)
     (localFrame : ImportedLogarithmicSpecialAck.ExistsMaximalLogJacobian)

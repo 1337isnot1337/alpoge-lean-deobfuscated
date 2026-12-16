@@ -53,7 +53,7 @@ theorem busemannSlope_lower_bound (hn : 0 < R.n) :
     simpa using ((hDistTendstoZero.const_mul ((k : ℝ) + 3)).mul_const (norm2 (S.K Z w))).const_mul (𝔭.depth R)
   obtain ⟨a, ha₁, ha₂⟩ := ((hDistTendstoZero.eventually (gt_mem_nhds e2)).and (tl'.eventually (gt_mem_nhds
       e2))).exists
-  obtain ⟨x, hx, hb⟩ := BoundedRoots.exists_power_series_correction (S := S) hn hPrimeData hZMem hz' hGamma hw hL k a
+  obtain ⟨x, hx, hb⟩ := BoundedRoots.exists_near_tripleForm_busemannSlope_bound (S := S) hn hPrimeData hZMem hz' hGamma hw hL k a
   refine ⟨x, by linarith, ?_⟩
   show _ ≤ 𝔭.depth R * (S.stageFactor 𝔭).busemannSlope x ((S.stageFactor 𝔭).ν (S.K Z w))
   nlinarith [hb, hk₂, ha₂]

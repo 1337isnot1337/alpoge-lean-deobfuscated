@@ -43,7 +43,7 @@ theorem busemannSlope_lower_bound (hn : 0 < R.n) :
   rw [mul_zero] at tail'
   obtain ⟨a, ha₁, ha₂⟩ :=
     ((tail.eventually_le_const (half_pos hε)).and (tail'.eventually_le_const (half_pos hε))).exists
-  obtain ⟨x, hxMem, hxSpec⟩ := LocalHeightComparison.exists_power_series_correction (S := S) hn hPrimeData hZMem hz' hGamma hw hL k a
+  obtain ⟨x, hxMem, hxSpec⟩ := LocalHeightComparison.exists_near_combined_busemannSlope_bound (S := S) hn hPrimeData hZMem hz' hGamma hw hL k a
   rw [mul_div_assoc] at hk₂
   exact ⟨x, by linarith, le_trans (by linarith) hxSpec⟩
 

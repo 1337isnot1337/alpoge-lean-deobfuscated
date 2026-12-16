@@ -208,7 +208,7 @@ end
 section
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {z : σ → R} (mon : ∀ α : σ → Fin p, C (∏ i, z i ^ (α i).1) = if ∀ i, (α i).1 + 1 = p then 1 else 0) (p0 : 0 < p)
 include h1 mon p0
-theorem transfer_coefficient_sum_vanishing (n : σ → ℕ) (i : σ) (l : n i % p + 1 ≠ p) (h : R) : C (h ^ p * ∏ i, z i ^ n i) = 0 := by
+theorem map_pow_mul_prod_eq_zero_of_mod_ne (n : σ → ℕ) (i : σ) (l : n i % p + 1 ≠ p) (h : R) : C (h ^ p * ∏ i, z i ^ n i) = 0 := by
   have : ∏ i, z i ^ n i = (∏ i, z i ^ (n i / p)) ^ p * ∏ i, z i ^ (n i % p) := by
     rw [← Finset.prod_pow, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun i _ => by rw [← pow_mul, ← pow_add, Nat.div_add_mod']
@@ -224,7 +224,7 @@ theorem cartier_monomial_coeff (h : (σ → Fin p) → R) (β : σ → Fin p) : 
     have a := (α i).2
     have b := (β i).2
     rw [e]
-    refine transfer_coefficient_sum_vanishing h1 mon p0 _ i ?_ _
+    refine map_pow_mul_prod_eq_zero_of_mod_ne h1 mon p0 _ i ?_ _
     rcases Nat.lt_or_gt_of_ne (Fin.val_ne_iff.2 c) with l | l
     · rw [Nat.mod_eq_of_lt (by omega)]
       omega
@@ -245,7 +245,7 @@ theorem cartier_derivation_eq_zero [CharP R p] {D : σ → Derivation k R R} (du
   rcases Nat.eq_zero_or_pos (α a).1 with c | c
   · rw [c, zero_smul]
   · have := (α a).2
-    rw [transfer_coefficient_sum_vanishing h1 mon p0 _ a (by rw [if_pos rfl, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega), smul_zero]
+    rw [map_pow_mul_prod_eq_zero_of_mod_ne h1 mon p0 _ a (by rw [if_pos rfl, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega), smul_zero]
 end
 theorem hyp {κ : Type} [Fintype τ] [DecidableEq τ] [Fintype κ] [DecidableEq κ] [f : Fact p.Prime] [CharP R p] [CharP Ω p] {t : τ → Ω} {y : κ → R} {z : τ ⊕ κ → R}
     (hz : z = Sum.elim (algebraMap Ω R ∘ t) y) (hY : Y = ∏ i, y i ^ (p - 1)) (h1 : ∀ a b, C (a ^ p * b) = a * C b)

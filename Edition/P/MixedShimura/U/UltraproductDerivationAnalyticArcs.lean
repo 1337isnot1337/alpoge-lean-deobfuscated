@@ -89,7 +89,7 @@ theorem exists_analytic_simple_root (c0 : AnalyticUniformization.ArithmeticCompu
   rw [AnalyticUniformization.polyEvalAt, e, eval_map] at hs
   exact (hom_eval₂ ρ φ (Pi.evalRingHom _ s) _).trans hs
 
-theorem IsAnalyticDerivationLift.exists_power_series_correction (c0 : AnalyticUniformization.ArithmeticComputability) (h : IsAnalyticDerivationLift δ ev φ) (η : ℕ → ℂ) :
+theorem IsAnalyticDerivationLift.exists_extend_eval2 (c0 : AnalyticUniformization.ArithmeticComputability) (h : IsAnalyticDerivationLift δ ev φ) (η : ℕ → ℂ) :
     ∃ y : ℕ → ℂ → ℂ, IsAnalyticDerivationLift δ (fun m => eval₂RingHom (ev m) (η m)) fun m => eval₂RingHom (φ m) (y m) := by
   classical
   set G := hgZero2 𝒰 fun m => eval₂RingHom (ev m) (η m) with hG
@@ -190,7 +190,7 @@ theorem IsAnalyticDerivationLift.exists_mv_polynomial_lift (c0 : AnalyticUniform
       exact MvPolynomial.ringHom_ext (by simp) fun i => i.elim0
   | succ n ih =>
     obtain ⟨y, hy⟩ := ih fun m i => η m i.succ
-    obtain ⟨y', hy'⟩ := hy.exists_power_series_correction c0 fun m => η m 0
+    obtain ⟨y', hy'⟩ := hy.exists_extend_eval2 c0 fun m => η m 0
     refine ⟨fun m => Fin.cases (y' m) (y m), ?_⟩
     convert hy'.comp (MvPolynomial.eval₂Hom (C.comp MvPolynomial.C) (Fin.cases X fun i => C (.X i))) using 2 <;>
       exact MvPolynomial.ringHom_ext (by simp) (Fin.cases (by simp) (by simp))

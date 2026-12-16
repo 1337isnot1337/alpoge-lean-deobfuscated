@@ -54,7 +54,7 @@ structure BoundedRationalSpecialization {γ α β F : Type} [Field F] [NumberFie
 def hasSmallHomogeneousRelation {σ F : Type} [Field F] [NumberField F] (κ : ℕ) (r : ℝ) (y : σ → 𝓞 F) : Prop :=
   ∃ H : MvPolynomial σ (𝓞 F), H ≠ 0 ∧ H.IsHomogeneous κ ∧ (∀ a, logHouse (H.coeff a) ≤ r) ∧ eval y H = 0
 
-def AuxiliaryParameterEstimates : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ]
+def RationalSpecializationLiftCriterion : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ]
     (den : MvPolynomial (γ ⊕ α) ℤ)
   (num : β → MvPolynomial (γ ⊕ α) ℤ) (e : σ → α) (u : α) (n k d a a' κ E : ℕ), 0 < n →
       ∀ r > (0 : ℝ), ∃ ρ > (0 : ℝ),

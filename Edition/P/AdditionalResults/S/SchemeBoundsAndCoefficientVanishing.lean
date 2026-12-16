@@ -54,7 +54,7 @@ theorem weighted_sum_mem_valuationSubring (left_supplement_of_base : UniformBoun
   rw [mul_assoc, ← mul_pow, ← map_mul, mul_assoc, map_mul]
   exact mul_le_mul' le_rfl (pow_le_pow_left' (mul_le_of_le_one_right' hx1) m)
 
-theorem transfer_coefficient_sum_vanishing (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (pow : UniformBounds2.GenericCompositumExists) (split_coordinate_weight : UniformBounds2.adaptedBasisOverFieldTower) (diag : UniformBounds2.ValuationExtensionToProducts)
+theorem exists_ne_zero_taggedIndex_inv_height_pow (left_supplement_of_base : UniformBounds2.AnalyticFrameCoordinates) (dvr_of_transcendence_center : UniformBounds2.adaptedBasisProperties) (coordinate_bound_of_frame : UniformBounds2.jacobianBoundOrAdaptedBasis) (conductor_bounds_of_weight_zero_quotient : UniformBounds2.localJacobianBoundProperties) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (hundred_le_lam : UniformBounds2.boundedCommonFieldExtension) (pow : UniformBounds2.GenericCompositumExists) (split_coordinate_weight : UniformBounds2.adaptedBasisOverFieldTower) (diag : UniformBounds2.ValuationExtensionToProducts)
     (wp : ExistsGrowthSections k) (hFirstHomog : hFLe3 t D₀) (hSecondHomog : hFLe3 y D) (hFiniteClosure4 : FinitenessOverClosure Ω R) (gt : GeneralType2 Ω R) (g₀ : GeneralType2 k Ω)
     (f' : hFLe3 (Sum.elim (algebraMap Ω R ∘ t) y) D') {ι' : Type} [Fintype ι'] (b' : ι' → Ω) (N : ℕ) :
     ∃ M, ∃ G ≠ 0, TaggedIndex D' M (fun O => (ht (algebraMap Ω R ∘ b') O ^ N)⁻¹) G := by
@@ -139,7 +139,7 @@ theorem main_of_components7 (left_supplement_of_base : UniformBounds2.AnalyticFr
   obtain ⟨D₀, hFirstHomog⟩ := exists_homogeneousCoefficients left_supplement_of_base fg tb
   obtain ⟨D', f'⟩ := exists_homogeneousCoefficients left_supplement_of_base (FinitelyGeneratedExtension.trans fg hSecondHomog.fg) (isTranscendenceBasis_sum_elim tb hSecondHomog.tb)
   obtain ⟨ι', _, b', e, c, θ, e0, t0, sub, hθ⟩ := one2 model init hFirstHomog hSecondHomog hFiniteClosure4 gt f'
-  obtain ⟨M, G, hM, hG⟩ := transfer_coefficient_sum_vanishing left_supplement_of_base dvr_of_transcendence_center coordinate_bound_of_frame conductor_bounds_of_weight_zero_quotient rel hundred_le_lam pow split_coordinate_weight diag wp hFirstHomog hSecondHomog hFiniteClosure4 gt g₀ f' b' (c + 1)
+  obtain ⟨M, G, hM, hG⟩ := exists_ne_zero_taggedIndex_inv_height_pow left_supplement_of_base dvr_of_transcendence_center coordinate_bound_of_frame conductor_bounds_of_weight_zero_quotient rel hundred_le_lam pow split_coordinate_weight diag wp hFirstHomog hSecondHomog hFiniteClosure4 gt g₀ f' b' (c + 1)
   refine (hundred_le_lam k R f'.fg _ _ D' f' _ _).2 f'.tb.isAlgebraic_field (M + e) (Nat.add_pos_right _ e0) _ (mul_ne_zero hM t0) fun O hOValid2 => ?_
   obtain ⟨β, mem, -, eβ⟩ := exists_mem_valuation_eq_height (Sum.elim (algebraMap Ω R ∘ t) y) O
   refine height_bound_inv_of_mul_valuation ?_ (height_pos _ _) eβ.ge

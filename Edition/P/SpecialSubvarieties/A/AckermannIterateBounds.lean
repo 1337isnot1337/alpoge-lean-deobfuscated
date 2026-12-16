@@ -28,7 +28,7 @@ theorem L.up (h : L F x i a) : L F x (i + 1) (F a) := apply_le_iterate_succ5 g h
 theorem L.level_succ (h : L F x i a) : L F x (i + 1) (A 1 a) := ((ackIterate_mono (by norm_num) a).trans (g.le a)).trans (h.up g)
 theorem L.intStep (h : L F x i a) (h' : L F x j b) {c : ℕ} (l : ∀ y, a ≤ y → b ≤ y → c ≤ (y + 3) ^ (y + 3)) : L F x (max i j + 1) c :=
   (l _ (h.normExponent g (le_max_left i j)) (h'.normExponent g (le_max_right i j))).trans
-    (((PureShimuraBounds2.N.exists_power_series_correction _).trans (PureShimuraBounds2.N.hundred_le_lam _)).trans (L.level_succ g (le_refl (F^[max i j] x))))
+    (((PureShimuraBounds2.N.add_three_pow_self_le_two_pow_two_pow _).trans (PureShimuraBounds2.N.hundred_le_lam _)).trans (L.level_succ g (le_refl (F^[max i j] x))))
 theorem L.level_pow (h : L F x i a) (h' : L F x j b) : L F x (max i j + 1) (a ^ b) := h.intStep g h' fun y u v =>
   (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
 theorem L.segmentProfile (h : L F x i a) (h' : L F x j b) : L F x (max i j + 1) (a * b) := h.intStep g h' fun y u v =>

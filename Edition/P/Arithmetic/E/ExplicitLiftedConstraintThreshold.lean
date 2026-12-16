@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.E.InfiniteDepthScaling
 open AuxiliaryTheory
 
-theorem lifted_constraints_of_aux_bounds (model : HasGaussianFiltrationModel) (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : AuxiliaryParameterEstimates) {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m Q' : ℕ}
+theorem lifted_constraints_of_aux_bounds (model : HasGaussianFiltrationModel) (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : ScalingReductionSteps) {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m Q' : ℕ}
     {J t : ℝ} (hyp : LiftedConstraints.satisfiesStageHypotheses T s m) (tol : (100 * m ^ 3) ^ 12 ≤ Q') (hTLarge13 : ((100 * m ^ 3 : ℕ) : ℝ) ^ 200 ≤ t)
     (hT : 10 ^ 6 * ((hWMeasurable 2000 T.n : ℝ) + 1) ^ 3 ≤ t) (hK : t ^ combinedParameterBound 2000 T.n ≤ J) (hLogBound28 : Real.log J ≤ t) :
     LiftedConstraints.liftedModelPrimeRealization T s m Q' J := by
@@ -35,7 +35,7 @@ theorem pow_le_exp {x : ℝ} {k : ℕ} (hx : 0 < x) (h : 4 * (k : ℝ) ^ 2 ≤ x
   rw [← Real.exp_log (pow_pos hx k), Real.exp_le_exp, Real.log_pow, hLogEq]
   nlinarith [mul_le_mul_of_nonneg_left l1 hkNonneg, mul_le_mul_of_nonneg_right r1 hSqrtPos.le]
 
-theorem lifted_constraints_of_threshold (model : HasGaussianFiltrationModel) (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : AuxiliaryParameterEstimates) {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling}
+theorem lifted_constraints_of_threshold (model : HasGaussianFiltrationModel) (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : ScalingReductionSteps) {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling}
     {m Q' : ℕ} {J : ℝ} (hyp : LiftedConstraints.satisfiesStageHypotheses T s m) (tol : (100 * m ^ 3) ^ 12 ≤ Q') (hIndexJ : (liftedConstraintThreshold T.n m : ℝ) ≤ J) :
     LiftedConstraints.liftedModelPrimeRealization T s m Q' J := by
   obtain ⟨-, -, hQ, hQBound35⟩ := stageHypotheses_bounds hyp

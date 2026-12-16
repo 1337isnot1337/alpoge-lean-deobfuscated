@@ -129,7 +129,7 @@ theorem HomogeneousPresentation.algebraic_relation_transfer {z : σ → L} {w : 
     rw [show auxCoord2 ℓ (f ∘ ζ) = _ from coord_function_comp (f.restrictScalars Ω)] at i
     obtain rfl := algebraicIndependent_iff.1 i Q ((aeval_mem_of_total_degree_le f _ Q).trans q)
     exact Subtype.ext (map_zero _)
-theorem HomogeneousPresentation.exists_power_series_correction [Algebra L L'] [IsScalarTower E L L'] {v : σ → L} (n : IsNormalizedPoint I ℓ v) (t : adjoin E (range v) = ⊤) {w : Fin (m + 1) → σ → L'}
+theorem HomogeneousPresentation.independentPoints_tail_and_aeval_eq [Algebra L L'] [IsScalarTower E L L'] {v : σ → L} (n : IsNormalizedPoint I ℓ v) (t : adjoin E (range v) = ⊤) {w : Fin (m + 1) → σ → L'}
     (g : IndependentPoints I ℓ E w) (e : ∀ j, algebraMap L L' (v j) = w 0 j) : IndependentPoints I ℓ L (Fin.tail w) ∧ ∀ P : MvPolynomial (Fin (m + 1) × σ) E,
       aeval (uncurry (Fin.tail w)) (aeval (fun p => Fin.cases (C (v p.2)) (fun i => X (i, p.2)) p.1 : _ → MvPolynomial (Fin m × σ) L) P) =
         aeval (uncurry w) P := by
@@ -165,8 +165,8 @@ theorem HomogeneousPresentation.aeval_eq_zero_iff_of_generic_tuples {z : Fin m �
     have : IsScalarTower E K L' := .of_algebraMap_eq fun c => (ψ.commutes c).symm
     have : IsScalarTower Ω K L' := .of_algebraMap_eq fun c => ((ψ.restrictScalars Ω).commutes c).symm
     have : IsScalarTower Ω K L := .of_algebraMap_eq fun c => ((K.val.restrictScalars Ω).commutes c).symm
-    obtain ⟨a1, a2⟩ := h.exists_power_series_correction n t a (congrFun hWitness)
-    obtain ⟨hScaledLe, hTagCapacity⟩ := h.exists_power_series_correction n t b e
+    obtain ⟨a1, a2⟩ := h.independentPoints_tail_and_aeval_eq n t a (congrFun hWitness)
+    obtain ⟨hScaledLe, hTagCapacity⟩ := h.independentPoints_tail_and_aeval_eq n t b e
     rw [← a2, ← hTagCapacity]
     exact ih a1 hScaledLe _
 omit [Algebra E L'] [IsScalarTower Ω E L'] in

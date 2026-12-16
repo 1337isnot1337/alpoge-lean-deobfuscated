@@ -95,11 +95,11 @@ theorem marked_height_inequality : CopyFamilyHypotheses → LaurentExpansionBase
   obtain ⟨i, j, L, χ, -, hχ, hk⟩ := exists_lift_with_split_evaluations hG hE σ hj hI
   have hGenProp : Approximation3.IsGenusGapAlgebra g (regularOff2 j) := by
     rw [L.ring, ← hgen]
-    exact (slope_one_ingredients.cellBound hG.cells Approximation3.place_comap_properties F₀ F _ 0 _ Fin.elim0 hA.2).1
+    exact (pointed_differential_steps.cellBound hG.cells Approximation3.place_comap_properties F₀ F _ 0 _ Fin.elim0 hA.2).1
   have taggedTensor := marked_height_le_of_divisor_height_le Approximation3.place_comap_properties L.ring hA.2.1 hk (hh.2 j₀ I (hgen ▸ hg) hj hI)
   rw [hgen] at taggedTensor
-  have pred_forall_finite : FinitePlacePolarCoeffBound := slope_one_ingredients.pullEstimate (Approximation3.plane_model_from_cells Genus2.LaurentFiltrations.gradedFamily) Approximation3.nonarch_bounded_series_ring
-    slope_one_ingredients.denominator2 slope_one_ingredients.clear
+  have pred_forall_finite : FinitePlacePolarCoeffBound := pointed_differential_steps.pullEstimate (Approximation3.plane_model_from_cells Genus2.LaurentFiltrations.gradedFamily) Approximation3.nonarch_bounded_series_ring
+    pointed_differential_steps.denominator2 pointed_differential_steps.clear
   rw [σ.divisor]
   have hWordsF : IsFunctionField2 F σ.C.field := (hG.words' F σ.C).1
   obtain ⟨-, e, hEquivSpec⟩ := hG.hKernelInput F σ.C

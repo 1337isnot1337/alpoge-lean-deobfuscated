@@ -170,7 +170,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone AuxiliaryTheory
 namespace successiveLevelComparison
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ}
 
-theorem exists_power_series_correction (h : WindowParams p η l) (L : OrderedLevels D η l) (j : ℕ) :
+theorem step_le_and_equivariant (h : WindowParams p η l) (L : OrderedLevels D η l) (j : ℕ) :
     Le ((L.G j).up (j + 1)) (L.G (j + 1)) ∧ EquivariantPolarFamily (fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) ∧
       Le (fun E => L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E) fun E =>
           L.G (j + 1) E ⊞₂ (L.G j).up (j + 1) E := by
@@ -185,7 +185,7 @@ end successiveLevelComparison
 theorem adjacent_level_order : successiveLevelComparison := by
   intro p _ _ target3 n j η l S h ⟨D, L, hL⟩ hj
   have hj' : j + 1 ≤ n := Nat.succ_le_of_lt hj
-  obtain ⟨le, symmetric2, flat⟩ := successiveLevelComparison.exists_power_series_correction h L j
+  obtain ⟨le, symmetric2, flat⟩ := successiveLevelComparison.step_le_and_equivariant h L j
   have key : (L.G j).up n = ((L.G j).up (j + 1)).up n := (up_up j.le_succ hj' (L.G j)).symm
   rw [hL j, hL (j + 1), key]
   refine ⟨le_up_of_le hj' le, ?_, ?_⟩

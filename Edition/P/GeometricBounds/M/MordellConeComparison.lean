@@ -13,11 +13,11 @@ import P.GeometricBounds.F.FinitePlaceFactsForNumberFields
 namespace ArithmeticCore.MilnorWood2.Genus2
 open Cone
 
-theorem grid_extension_and_elimination : MarkedHeightReductionInputs := Scheme2.slope_one_ingredients.top additionLawsExistIff (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).discPullback ArithmeticModel.finite_place_facts LaurentFiltrations.gradedFamily
+theorem grid_extension_and_elimination : MarkedHeightReductionInputs := Scheme2.point_height_reduction_steps.top additionLawsExistIff (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).discPullback ArithmeticModel.finite_place_facts LaurentFiltrations.gradedFamily
 
 theorem cone_secondary_bound : ForAllMarkedSystems System.HasWeightedFormRepresentation :=
   grid_extension_and_elimination.2.2.1 additionLawsExistIff (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).discPullback LaurentFiltrations.gradedFamily grid_extension_and_elimination.1 finite_type_valuation_data
-    (LocalModelGrowth.model_growth_from_local_map (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).discPullback LaurentFiltrations.gradedFamily RootMonodromy.slope_one_ingredients.hCells RootMonodromy.puiseux_root_parametrization) tower_existence
+    (LocalModelGrowth.model_growth_from_local_map (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).discPullback LaurentFiltrations.gradedFamily RootMonodromy.root_monodromy_steps.hCells RootMonodromy.puiseux_root_parametrization) tower_existence
     genus_bound_theorem
 
 theorem forms2 : ForAllMarkedSystems System.Approximation3 := fun g S Q co cell pos h =>

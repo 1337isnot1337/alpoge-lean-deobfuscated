@@ -120,7 +120,7 @@ def rootAuxiliaryPolynomialExists (q s l m κ : ℕ) : Prop :=
 
 def auxiliaryPolynomialFamilyExists (q s : ℕ) (estimates_of_tangent_lift kf : ℕ → ℕ) : Prop := ∀ l, rootAuxiliaryPolynomialExists q s l (estimates_of_tangent_lift l) (kf l)
 
-section AuxiliaryParameterEstimates
+section WittConstraintFamily
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d r m : ℕ)
 
 abbrev constraintDepth : Constraint r × Fin d → ℕ := fun _ => m + 1
@@ -134,7 +134,7 @@ def constraintNullSubmodule (k : ℕ) (ρ : Fin d → Fin 5 → MvPolynomial (Co
   null (κ := Fin 5 × Fin d) (φ := Unit) p K (m + 1) k (wittRelationFamily3 p K d r m ρ) (fun x => τ x.1) γ
     fun j _ => (∏ i, wittFrobeniusSubstitution p (constraintDepth d r m) K (X (stageFactor r j, i))) ^ g j
 
-end AuxiliaryParameterEstimates
+end WittConstraintFamily
 
 structure WittSplittingData (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d q : ℕ) where
   lead : Fin d → WittVector p K

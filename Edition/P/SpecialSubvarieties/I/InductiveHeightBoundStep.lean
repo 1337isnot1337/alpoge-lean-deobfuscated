@@ -68,7 +68,7 @@ def heightBoundAtDim (g r M s : ℕ) : Prop := ∀ 𝔲 (D : AsympMonotone g r M
     heightsBoundedBy a t → extendedDegree (Sum.elim a (mem_roots_map_of_eval_eq_zero (D.θ p))) d → ¬ D.IsOptimalAt (StepFiber (siegelBlockMatrices g r) D.θ 𝒢 a) p → D.complexDimension2 (D.toFamily2 p) < s →
     heightsBoundedBy (mem_roots_map_of_eval_eq_zero (D.θ p)) ((d + t + 2) ^ E (600 * s) R)
 
-theorem exists_power_series_correction (H : PointCountHypotheses) (hRelation3 : BoundedRelationPrimeExtension) (iso : LinearDescentOfTrivialTorsionFiber) (polynomial_cut_statement_holds : BoundedThetaChartEquations) (admissible_of_index : LiftedSourceBounds) (hTransfer59 : BoundedLieDecomposition) (hPairExists : BoundedLieCorrespondenceEquations) (lv : logT 9 g M) {s : ℕ}
+theorem heightBoundAtDim_succ (H : PointCountHypotheses) (hRelation3 : BoundedRelationPrimeExtension) (iso : LinearDescentOfTrivialTorsionFiber) (polynomial_cut_statement_holds : BoundedThetaChartEquations) (admissible_of_index : LiftedSourceBounds) (hTransfer59 : BoundedLieDecomposition) (hPairExists : BoundedLieCorrespondenceEquations) (lv : logT 9 g M) {s : ℕ}
     (ih : heightBoundAtDim g r M s) : heightBoundAtDim g r M (s + 1) := by
   intro 𝔲 D R lv2 μ hμ 𝒢 h𝒢 a d t p hp t0 ha dg mapProp sd
   obtain ⟨hundred_le_lam, hLevelCond⟩ := level_bound_large lv lv2.1
@@ -168,7 +168,7 @@ theorem exists_power_series_correction (H : PointCountHypotheses) (hRelation3 : 
   have D2 : extendedDegree (Sum.elim a' S.y') (U * d) := (degree_height_of_input H.h0 (iso _ _ _ _ hTowerDegreeBound c1 (hCardSumFinLeTower _ hCardBound)
     (by rw [Fintype.card_fin]; omega) (Sum.elim a' S.y) (Sum.elim (Sum.elim S.x S.x') S.y') Sum.inr _ _ (input_of_bounded_degree H.h0 D1)
     fun I hI constantLift j => S.coordinate_y_prime_mem_ideal (fun j => D1.curve_valuation_ratio_cases (.inr j)) hI constantLift j)).1.of_dist_le2 (by
-      have : E 5 b * (b * (8 * M ^ 2)) ≤ U := hLeUOfLeTower (GrowthBounds.exists_power_series_correction hLevelAtB (Le.mono (j := 5) (Le.mul (Le.pairSub le_rfl)
+      have : E 5 b * (b * (8 * M ^ 2)) ≤ U := hLeUOfLeTower (GrowthBounds.le_E_succ_of_Le hLevelAtB (Le.mono (j := 5) (Le.mul (Le.pairSub le_rfl)
         (Le.mul (Le.pairSub (GrowthBounds.le_E 5 b)) (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub (GrowthBounds.le_E_of_le 5 (hLevelCond.trans lR))) Le.discriminant_estimates_le_bound))))))
       rw [hTowerCompEq]
       exact le_trans (le_of_eq (by ring)) (Nat.mul_le_mul_right d this)) fun k h => by

@@ -80,7 +80,7 @@ theorem ad_cube_zero_real_cast [FiniteDimensional ℝ V] {𝔄 : Type} [NormedRi
   by_contra q
   nlinarith [mul_lt_mul_of_pos_right u (norm_pos_iff.2 (sub_ne_zero.2 q))]
 
-theorem exists_power_series_correction {n : ℕ} {w : Z → Fin n → ℝ} {w' : Z →L[ℝ] Fin n → ℝ} {s : Z →L[ℝ] ℝ} {p : Z} {M : ℝ → Matrix (Fin n) (Fin n) ℝ}
+theorem hasStrictFDerivAt_mulVec_of_eq_one {n : ℕ} {w : Z → Fin n → ℝ} {w' : Z →L[ℝ] Fin n → ℝ} {s : Z →L[ℝ] ℝ} {p : Z} {M : ℝ → Matrix (Fin n) (Fin n) ℝ}
     {A : Matrix (Fin n) (Fin n) ℝ} (hM : ∀ i j, HasStrictDerivAt (M · i j) (A i j) 0) (M0 : M 0 = 1) (s0 : s p = 0)
     (hw : HasStrictFDerivAt w w' p) : HasStrictFDerivAt (fun z => M (s z) *ᵥ w z) (s.smulRight (A *ᵥ w p) + w') p := by
   refine hasStrictFDerivAt_pi'.2 fun i => (HasStrictFDerivAt.fun_sum (u := Finset.univ) fun j _ =>
@@ -106,7 +106,7 @@ theorem matrix_product_strict_deriv_at_zero (x : Fin n → ℝ) (k : Fin (m + 1)
     obtain ⟨e, f', d, v⟩ := ih
     simp only [matrix_product_step_succ]
     refine ⟨by rw [e, Pi.zero_apply, M0, one_mulVec], _,
-      exists_power_series_correction (s := (ContinuousLinearMap.proj k).comp (.fst ℝ (Fin m → ℝ) _)) (hM k) (M0 k) rfl d, fun l => ?_⟩
+      hasStrictFDerivAt_mulVec_of_eq_one (s := (ContinuousLinearMap.proj k).comp (.fst ℝ (Fin m → ℝ) _)) (hM k) (M0 k) rfl d, fun l => ?_⟩
     change (Pi.single l 1 : Fin m → ℝ) k • (A k *ᵥ W M (0, x) k.castSucc) + f' _ = _
     rw [e, v, Fin.val_succ, Fin.val_castSucc]
     rcases eq_or_ne k l with rfl | h

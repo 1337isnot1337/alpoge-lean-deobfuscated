@@ -71,7 +71,7 @@ theorem residue_zero_iff_exists_nsmul {g : ArithmeticBackground.HomogeneousSelfM
   omega
 theorem no_simple_pole_of_over {g : ArithmeticBackground.HomogeneousSelfMap k 2} (o : Over g P' P) (n : NoSimplePole P) : NoSimplePole P' := fun O a r e => by
   obtain ⟨z, hz⟩ := exists_minimal_pole_element P (upper_companion o.φ O)
-  have := (exists_power_series_correction o.φ ⟨r, by omega, fun _ _ _ => by omega⟩ hz).1
+  have := (minimalPoleFunction_ord_le_and_relation o.φ ⟨r, by omega, fun _ _ _ => by omega⟩ hz).1
   have := hz.neg
   exact n _ z hz.reg (by omega)
 variable (g : ArithmeticBackground.HomogeneousSelfMap k 2) (b : ℕ)

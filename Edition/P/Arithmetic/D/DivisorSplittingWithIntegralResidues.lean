@@ -151,7 +151,7 @@ theorem degree3 (c : Preliminaries5 W f) (hc : ∀ V ∈ residualTranscendenceLo
   have : (ν.N.card : ℤ) = ∑ V ∈ fin.toFinset, ν.componentBranchCount V := by rw [s]; simp [MarkedReductionData.componentBranchCount]
   omega
 
-theorem exists_power_series_correction (c : Preliminaries5 W f) (hc : ∀ V ∈ residualTranscendenceLocus W f, 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) {x : L}
+theorem exists_riemannRoch_integral_split (c : Preliminaries5 W f) (hc : ∀ V ∈ residualTranscendenceLocus W f, 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) {x : L}
     (hx : x ∈ riemannRochSpace (c.D + (principalDivisorOfFunction K f)⁻ + (principalDivisorOfFunction K f)⁻)) (hInCover : ∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) :
     ∃ b ∈ riemannRochSpace (c.D + (principalDivisorOfFunction K f)⁻), x - f * b ∈ riemannRochSpace (c.D + (principalDivisorOfFunction K f)⁻) ∧ ∀ V ∈ residualTranscendenceLocus W f, b ∈ V.V := by
   have hfNeZero3 : f ≠ 0 := fun z => ν.tr (z ▸ isAlgebraic_zero)
@@ -196,7 +196,7 @@ theorem generation_of_integral_splitting (h : HypSupportPoint) : IntegralClosure
   | succ n ih =>
     obtain ⟨c, -, hD, hE⟩ := add p p n
     have e : c.D + (principalDivisorOfFunction K f)⁻ = (n + 2) • (principalDivisorOfFunction K f)⁻ := by rw [hD, hpProp2, natCast_zsmul, add_smul, two_smul]; abel
-    obtain ⟨b, hb, ha, hBSpec⟩ := exists_power_series_correction h hW ν c (fun V hVMem10 => by
+    obtain ⟨b, hb, ha, hBSpec⟩ := exists_riemannRoch_integral_split h hW ν c (fun V hVMem10 => by
       rw [hE, pE V hVMem10, map_add]
       exact le_add_of_le_of_nonneg (hd V hVMem10) (DivisorTheory.degree_nonneg2 (smul_nonneg (by simp) (negPart_nonneg _))))
       (by rw [e, ← succ_nsmul]; exact hn) hInCover

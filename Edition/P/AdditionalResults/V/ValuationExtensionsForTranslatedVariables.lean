@@ -40,7 +40,7 @@ theorem exists_valuationSubring_gauss (O : ValuationSubring L) {x : L} (h : Tran
   · simp [z]
   · exact Finset.le_sup (f := fun α => O'.valuation (algebraMap K L (P.coeff α))) (MvPolynomial.mem_support_iff.2 z)
 
-theorem exists_power_series_correction [IsAlgClosed K] [CharZero K] {x : L} (hx : Transcendental K x) {l : ℕ} {H : Fin l → L} (alg : ∀ i, IsAlgebraic K⟮x⟯ (H i))
+theorem exists_base_bounds_for_gaussNormalized_valuation [IsAlgClosed K] [CharZero K] {x : L} (hx : Transcendental K x) {l : ℕ} {H : Fin l → L} (alg : ∀ i, IsAlgebraic K⟮x⟯ (H i))
     (O : ValuationSubring L) {Z : Set K} (ne : Z.Nonempty) (z0 : 0 ∉ Z)
     (h : ∀ c : K, ∀ ζ ∈ Z, ∀ i, O.valuation (H i) ≤ O.valuation ((x - algebraMap K L c) * algebraMap K L ζ)) :
     ∃ (l' : ℕ) (H' : Fin l' → K), (∀ ζ ∈ Z, ∀ i, O.valuation (algebraMap K L (H' i)) ≤ O.valuation (algebraMap K L ζ)) ∧

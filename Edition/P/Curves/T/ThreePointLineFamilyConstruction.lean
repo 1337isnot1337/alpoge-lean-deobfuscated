@@ -208,7 +208,7 @@ theorem Construction4.pair2 (l : LocalRingProperties) (hInput66 : CurvePointEval
       exact one5
 
 omit w w' v r hu h0 in
-theorem final_consequence [NumberField F] (b : BaseIngredients) (S : WeightedCopyFamily.AuxiliaryParameterEstimates) (A : Algebra F F) (β : Spec (.of F) ⟶ Spec (.of ℚ))
+theorem final_consequence [NumberField F] (b : BaseIngredients) (S : WeightedCopyFamily.WeightedCopySteps) (A : Algebra F F) (β : Spec (.of F) ⟶ Spec (.of ℚ))
     [IsProper β] : ∃ (Φ : PointedFamily2) (s : Fin 2 → Φ.X.functionField), IsAmple2 Φ.π Φ.chartRatio ∧ Φ.FiniteModuli2 3 ∧
       IsPresentation2 Φ.chartRatio s ![1] 1 ∧ ∀ a : F, a ≠ 0 → a ≠ 1 → ∃ (P : Pair F) (σ : P.Split2 F 3) (t : _)
         (i : σ.C.X ⟶ Φ.X), P.C.genus2 = 0 ∧ IsPullback i σ.C.hom Φ.π t ∧ i ⁻¹' Set.range Φ.z = σ.p ⁻¹' P.Δ ∧
@@ -245,7 +245,7 @@ theorem final_consequence [NumberField F] (b : BaseIngredients) (S : WeightedCop
 
 end DerivationExtension5
 
-theorem three_point_line_family_exists (b : BaseIngredients) (S : WeightedCopyFamily.AuxiliaryParameterEstimates) : ThreePointLineFamilyExists :=
+theorem three_point_line_family_exists (b : BaseIngredients) (S : WeightedCopyFamily.WeightedCopySteps) : ThreePointLineFamilyExists :=
   DerivationExtension5.final_consequence (fun _ _ => inferInstance) b S _ (𝟙 _)
 
 end ArithmeticCore.SmoothCurveData.MainAssembly

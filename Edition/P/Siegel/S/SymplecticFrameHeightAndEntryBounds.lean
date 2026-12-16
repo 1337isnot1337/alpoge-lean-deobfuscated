@@ -168,7 +168,7 @@ theorem exists_field_degree_bound2 {M R : ℕ} (G : GrowthBounds.Good g M R) {t 
       exact ⟨τ', u, γ, m, hSSpec (fun q => t'' q.1 q.2) _ (fun q => b2 _ _) ⟨r.1, b1⟩⟩
   rw [IntermediateField.adjoin.finrank hIntegral, ← Polynomial.cyclotomic_eq_minpoly_rat z (by positivity),
     Polynomial.natDegree_cyclotomic] at hMulInv14
-  replace hMulInv14 := (hMulInv14.trans (Nat.mul_le_mul (Nat.totient_le _) (Nat.mul_le_mul_left _ S1))).trans (GrowthBounds.exists_power_series_correction (k := 8) hR (by
+  replace hMulInv14 := (hMulInv14.trans (Nat.mul_le_mul (Nat.totient_le _) (Nat.mul_le_mul_left _ S1))).trans (GrowthBounds.le_E_succ_of_Le (k := 8) hR (by
     have := le_refl (GrowthBounds.E 8 R); have := GrowthBounds.le_E_of_le 8 G.le.1; have := GrowthBounds.up (k := 8) hCardBound19; have := GrowthBounds.up (k := 8) (GrowthBounds.hEvalBound3 hR hκ); repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))
   exact ⟨k, hInvMul7, hMulInv14⟩
 

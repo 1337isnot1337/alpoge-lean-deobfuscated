@@ -134,7 +134,7 @@ theorem growth_property_of_reduction (a : OptimalSubvarietyInputs) (prod_pow_bou
   have A : ∀ {y}, y ≤ R → Le 0 (E 3 R) y := fun l => .pairSub (GrowthBounds.le_E_of_le 3 l)
   have n1 : Le 0 (E 3 R) 1 := .discriminant_estimates_le_bound
   have hLeZero : Le 0 (E 3 R) 2 := .discriminant_estimates_le_bound
-  have up : ∀ {k y}, Le k (E 3 R) y → k ≤ 99 → y ≤ E 9 R := fun l o => GrowthBounds.up (GrowthBounds.exists_power_series_correction hR (l.mono o))
+  have up : ∀ {k y}, Le k (E 3 R) y → k ≤ 99 → y ≤ E 9 R := fun l o => GrowthBounds.up (GrowthBounds.le_E_succ_of_Le hR (l.mono o))
   have g1 : CellAssignment (E 9 R) P₁ := cellAssignment_mono2 (cell_assignment_of_inv_bound (x := R) P₁ fun k i => by
     obtain ⟨p, q, o⟩ := hP1Bound k i
     obtain ⟨Q, hFrameCond, hFrameAux, hFrameBound, hFrameSpec⟩ := hS4 i p q

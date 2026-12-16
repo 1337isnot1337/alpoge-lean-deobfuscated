@@ -32,7 +32,7 @@ structure QuantitativeInputs (G : ℕ → ℕ) : Prop where
   logDeriv6 : HoldsAbove (jump2 G)^[99 ^ 0] HeightTransfer2.AlgebraicDerivativeGrowthBound
   model : HoldsAbove (jump2 G)^[99 ^ 0] EffectiveDerivationBounds.TranscendenceBasisModel
 
-structure AuxiliaryParameterEstimates : Prop where
+structure LogJacobianAndSpanSteps : Prop where
   divisorData : DeriveLogJacBoundsAtCoordPlaces
   roundData : DeriveResidueIndepSubset
   dualExtension : DeriveUniformizerLogJacBound
@@ -73,7 +73,7 @@ structure Preliminaries : Prop where
 
 variable {G : ℕ → ℕ}
 
-theorem auxiliary_form_exists_of_inputs (t : QuantitativeInputs G) (p : AuxiliaryParameterEstimates) (forms2 : LogWronskianValuationBound) :
+theorem auxiliary_form_exists_of_inputs (t : QuantitativeInputs G) (p : LogJacobianAndSpanSteps) (forms2 : LogWronskianValuationBound) :
     HoldsAbove (jump2 (jump2 (jump2 (jump2 G))))^[99 ^ 1] BoundedAuxiliaryFormExists := by
   have h₀ := t.good
   have h₁ := h₀.jump2
@@ -101,7 +101,7 @@ theorem auxiliary_form_exists_of_inputs (t : QuantitativeInputs G) (p : Auxiliar
   exact h₄.holds_above_succ_of_lift 0 fun _ h => p.leftInput2 forms2 (p.power (p.dualExtension t.extension6 t.dual t.ext)) _ _ h
     (((l₂.next h₂).next h₃).at h₄ 0) (((((fs.next h₀).next h₁).next h₂).next h₃).at h₄ 0) (sh.at h₄ 0)
 
-theorem uniform_count_consequences_of_inputs (t : QuantitativeInputs G) (p : AuxiliaryParameterEstimates) (hFacts : ArithmeticModel.FinitePlaceFacts) {G₀ H : ℕ → ℕ} (h₀ : Good H)
+theorem uniform_count_consequences_of_inputs (t : QuantitativeInputs G) (p : LogJacobianAndSpanSteps) (hFacts : ArithmeticModel.FinitePlaceFacts) {G₀ H : ℕ → ℕ} (h₀ : Good H)
     (hDomination : ∀ b, G₀ b ≤ H b) (le : ∀ b, G b ≤ H b) (small : HoldsAbove H^[99 ^ 1] BoundedAuxiliaryFormExists) :
     (ProofSteps.chartBoundsStatement G₀ → HoldsAbove (jump2 (jump2 H))^[99 ^ 1] (UniformBoundsAtReciprocalSucc UniformDifferenceHeightBound)) ∧
       (LogarithmicPeriodBounds G₀ → HoldsAbove (jump2 (jump2 H))^[99 ^ 1] (UniformBoundsAtReciprocalSucc fun d _ => NormalizedDifferenceHeightBound d)) := by

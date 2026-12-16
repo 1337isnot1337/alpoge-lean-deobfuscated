@@ -44,7 +44,7 @@ def wordLawsImpliesResidualSeparation : Prop := UniqueNormalization → wordActi
 
 def kernelAndResidualImpliesGroupData : Prop := ReducedWordCofinalWeight → wordActionLaws → ConjugacyGroupoidLaws → OrbitWeightDichotomy → existsAdaptedOfNotClosed → invariantShiftKernelExistence → fixedSubgroupResidualSeparation → monodromyGroupDataExistence
 
-structure AuxiliaryParameterEstimates : Prop where
+structure MonodromyReductionSteps : Prop where
   hNormal2 : normalFormImpliesWordAction
   hNormalConsequence : GroupoidLawsFromWalk
   hBranch3 : adjacentWeightImpliesPairChange
@@ -74,7 +74,7 @@ structure MonodromyConclusions : Prop where
   twist : MonotoneColoringPeriodicity
   group : monodromyGroupDataExistence
 
-theorem assemble_monodromy_conclusions (o : Order.AuxiliaryParameterEstimates) (h : AuxiliaryParameterEstimates) : MonodromyConclusions := by
+theorem assemble_monodromy_conclusions (o : Order.WordOrderAndAnalyticSteps) (h : MonodromyReductionSteps) : MonodromyConclusions := by
   have normalForm := o.normalForm
   have branch := o.branch normalForm
   have branchData := o.branchData normalForm branch (o.normalBranch normalForm branch)

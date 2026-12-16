@@ -152,7 +152,7 @@ theorem mem_integers_of_mul_mem (he : HasPrimitiveRootValues e) {m : ℕ} (hm : 
   obtain ⟨y, rfl⟩ := Int.natCast_dvd.2 ((he m hm).dvd_of_pow_eq_one _ h₁)
   exact mem_integers_iff.2 ⟨y, mul_left_cancel₀ m0 (by exact_mod_cast hz)⟩
 
-theorem exists_power_series_correction (h₀ : (r : k) ≠ 0) (hs : NonvanishingOnTorsionCosets r θ) (he : HasPrimitiveRootValues e) {a : RatCharSpace (Fin g)}
+theorem mem_intLattice_of_levelThetaCoord_eq_smul_zero (h₀ : (r : k) ≠ 0) (hs : NonvanishingOnTorsionCosets r θ) (he : HasPrimitiveRootValues e) {a : RatCharSpace (Fin g)}
     (ha : r • a ∈ intLattice (Fin g)) {c : k} (hc : levelThetaCoord (r ^ 2) e θ a = c • levelThetaCoord (r ^ 2) e θ 0) :
     a ∈ intLattice (Fin g) := by
   have hrNe : r ≠ 0 := by rintro rfl; exact h₀ Nat.cast_zero
@@ -208,7 +208,7 @@ theorem inj (h : AbstractTheta r e θ) (hr : r.Prime) (h₀ : (r : k) ≠ 0) (hs
     (hc : levelThetaCoord (r ^ 2) e θ a = c • levelThetaCoord (r ^ 2) e θ 0) : a ∈ intLattice (Fin g) := by
   have L := level_square_coords_addition_law h hr.two_le h₀ hs
   have remaining_condition := fun a l hl => thetaCoord_add_lattice h (pow_ne_zero 2 hr.ne_zero) a (l := l) hl
-  have st := fun a ha c hc => exists_power_series_correction h h₀ hs he (a := a) ha (c := c) hc
+  have st := fun a ha c hc => mem_intLattice_of_levelThetaCoord_eq_smul_zero h h₀ hs he (a := a) ha (c := c) hc
   generalize levelThetaCoord (r ^ 2) e θ = x at L remaining_condition st hc
   have m0 : (m : ℚ) ≠ 0 := Nat.cast_ne_zero.2 (by rintro rfl; exact hm Nat.cast_zero)
   have inj : ∀ y, ∀ s s' : k, s • x y = s' • x y → s = s' := fun y s s' e =>

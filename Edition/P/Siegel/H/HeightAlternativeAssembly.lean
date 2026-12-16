@@ -40,7 +40,7 @@ theorem main_proof2 : EffectiveDomainAndChartBounds → DiagonalRestrictionPoint
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 17) b₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 17) b₃)
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 17 hHeightAlt.1.le.1)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 17) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 17) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -269,7 +269,7 @@ theorem explicit_cost_le_pow_of_bounded_params (n c2 finiteness_branch_of_auxili
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hSlotsLe)
     have hSumBound38 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hThresholdLe)
     have hDivLe8 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hPowerLowerLe)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -414,7 +414,7 @@ theorem classification_of_local_bounds : FrobeniusProjectiveFiltration.ExplicitM
   refine ⟨C' * (C + 1), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 29) b₂)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 29) b₃)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 29) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 29) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -513,7 +513,7 @@ theorem small_lie_or_prime_sum_explicit (hC : BoundedTorsionLevels) (hH : bounde
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 30 hm₀)
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 30 hHeightAlt.1.le_bound)
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 30 hHeightAlt.1.le.1)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 30) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 30) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -582,7 +582,7 @@ theorem prime_log_sum_bound (hC : BoundedTorsionLevels) (hH : boundedFieldExtens
   obtain ⟨m, I, e₀, hI⟩ := exists_index_layout_realizing_values g M
   obtain ⟨c, b₁, hw⟩ := small_lie_or_prime_sum_explicit hC hH g M m lv _ (hR.E 1) (hHeightAlt.mono (GrowthBounds.le_E 1 R₀)) (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hHeightAlt.1.le.2)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     rw [e₀]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -705,7 +705,7 @@ theorem ramified_small_lie_or_prime_sum (hC : BoundedTorsionLevels) (hH : bounde
   obtain ⟨m, I, e₀, hI⟩ := exists_index_layout_realizing_values g M
   obtain ⟨c, b₁, hw⟩ := small_lie_or_prime_sum_explicit hC hH g M m lv _ (hR.E 1) (hHeightAlt.mono (GrowthBounds.le_E 1 R₀)) (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hHeightAlt.1.le.2)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     rw [e₀]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -814,7 +814,7 @@ theorem combine_classification_and_both_cases : BoundedTorsionLevels → Inertia
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 32) b₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 32) b₂)
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 32 b₃)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 32) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 32) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -926,7 +926,7 @@ theorem explicit_tower_of_inputs : LogDiscriminantPrimeSumBound → EffectiveCon
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 34) b₁)
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 34) b₂)
     have hSumBound38 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 34 hHeightAlt.1.le.1)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 34) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 34) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _

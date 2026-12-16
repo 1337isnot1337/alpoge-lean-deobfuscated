@@ -41,7 +41,7 @@ structure ArithmeticProofInputs : Prop where
   regular : SizedMembershipOfGenerators
   transfer : AtlasAssembly.ValuationToNormLowerBound
 
-structure AuxiliaryParameterEstimates : Prop where
+structure TranscendenceReductionSteps : Prop where
   alg_of_size_finite_card_le2 : EffectiveTranscendence.BoundedAlgebraicElementCount
   transcendence : EffectiveTranscendence.ValuationPivot
   reductionBound5 : EffectiveTranscendence.ChangeOfTranscendenceBasis
@@ -85,11 +85,11 @@ theorem forward_step_of_iterate_gap {a : ℕ} {G : ℕ → ℕ} (h : ∀ i, 0 < 
   rw [← Function.iterate_mul]
   exact Function.monotone_iterate_of_id_le le (by omega) b
 
-theorem reduction_of_auxiliary_estimates (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates) : IteratedShiftChainCondition :=
+theorem reduction_of_auxiliary_estimates (k : ArithmeticProofInputs) (p : TranscendenceReductionSteps) : IteratedShiftChainCondition :=
   p.reductionLemma k.baseGrowth (p.denseLemma k.basic k.monic k.charpoly k.sizeEstimate k.sizeTransfer) (p.approxLemma k.sized) k.root
     k.height
 
-theorem regularity_of_iterated_growth (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates) (a : ℕ) : BoundedFrameJacobianCriterion a (card_weightLevel_sqrt_growth a)^[99 ^ 2 * (2 * a + 1)] := by
+theorem regularity_of_iterated_growth (k : ArithmeticProofInputs) (p : TranscendenceReductionSteps) (a : ℕ) : BoundedFrameJacobianCriterion a (card_weightLevel_sqrt_growth a)^[99 ^ 2 * (2 * a + 1)] := by
   have pairModel_property := reduction_of_auxiliary_estimates k p a
   obtain ⟨c, hc⟩ : ∃ c, c = 2 * a + 1 := ⟨_, rfl⟩
   rw [← hc]
@@ -100,7 +100,7 @@ theorem regularity_of_iterated_growth (k : ArithmeticProofInputs) (p : Auxiliary
   exact p.localRegularity k.closure k.det_criterion k.ideal_sheaf_bound p.transcendence _ _ _
     (st (99 * c) (99 ^ 2 * c) (by omega) (by omega)) tm
 
-theorem core_at_size_depth (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates) (g : ℕ) : Core g (size (depth g)) := by
+theorem core_at_size_depth (k : ArithmeticProofInputs) (p : TranscendenceReductionSteps) (g : ℕ) : Core g (size (depth g)) := by
   have pairModel_property := reduction_of_auxiliary_estimates k p (g + 1)
   have bound := p.preCutoff g
   have hStepBase := regularity_of_iterated_growth k p (g + 1)
@@ -125,7 +125,7 @@ theorem core_at_size_depth (k : ArithmeticProofInputs) (p : AuxiliaryParameterEs
     (hBaseStep _ (by omega)) fa
   exact ⟨_, pairModel_property _ (by omega), hBaseStep _ (by omega), hg, p.lowDegreeStep _ _ _ (st 1 _ one_pos (by omega)), bound⟩
 
-theorem explicit_bounds (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates)
+theorem explicit_bounds (k : ArithmeticProofInputs) (p : TranscendenceReductionSteps)
     (h : GermLogJacobianPlaceSumBound (fun n β d => tangentMinorTowerBound (n + d) β) fun n β d L => L + tangentMinorTowerBound (n + d) β) :
     MainPeriodSpecializationBound ∧ MainSharpLangVojta ∧ MainDegreeAdjustedBound := by
   have good := p.descentLemma k.reg k.regular k.transfer p.alg_of_size_finite_card_le2 p.conductorLemma _ _ h
@@ -138,7 +138,7 @@ theorem explicit_bounds (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstim
   beta_reduce at hGrowthRes
   exact h₃ hGrowthRes
 
-theorem bounds_of_parametric_jacobian_sum (k : ArithmeticProofInputs) (p : AuxiliaryParameterEstimates) (E : ℕ → ℕ → ℕ) (hE : ∀ g, E (g + 1) (auxiliarySizeBound2 g) = powerDegreeTowerBound g)
+theorem bounds_of_parametric_jacobian_sum (k : ArithmeticProofInputs) (p : TranscendenceReductionSteps) (E : ℕ → ℕ → ℕ) (hE : ∀ g, E (g + 1) (auxiliarySizeBound2 g) = powerDegreeTowerBound g)
     (h : GermLogJacobianPlaceSumBound (fun n β _ => E n β) fun n β d L => E n β * (d * (1 + Real.log d) ^ E n β + L) + d) :
     MainPeriodBound ∧ MainLangBound ∧ MainProjectiveBound := by
   have good := p.descentLemma k.reg k.regular k.transfer p.alg_of_size_finite_card_le2 p.conductorLemma _ _ h

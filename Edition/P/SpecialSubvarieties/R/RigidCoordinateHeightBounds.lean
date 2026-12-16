@@ -108,9 +108,9 @@ theorem first_joint_of_inputs : LinearDescentOfTrivialTorsionFiber := by
   have a2 := fun j => Le.pairSub (j := j) (le_refl (E 2 R))
   have a3 := fun j => Le.pairSub (j := j) (le_refl (E 3 R))
   have w : Le 3 (E 2 R) ((E 2 R + 1) ^ 2) := ((a2 0).add Le.discriminant_estimates_le_bound).pow Le.discriminant_estimates_le_bound
-  have n1 := GrowthBounds.exists_power_series_correction hR (((w.add (b := 1) Le.discriminant_estimates_le_bound).pow (a2 _)).mul (Le.pow (a := 2) Le.discriminant_estimates_le_bound (w.mono (k := 4)))).mono
-  have hE2PowLe : E 2 R ^ R ≤ E 4 R := GrowthBounds.up (GrowthBounds.exists_power_series_correction hR ((a2 0).pow (Le.pairSub r2)).mono)
-  have hE3CubeLe : 3 * E 3 R ^ 3 ≤ E 4 R := GrowthBounds.exists_power_series_correction hR (Le.mul Le.discriminant_estimates_le_bound ((a3 0).pow Le.discriminant_estimates_le_bound)).mono
+  have n1 := GrowthBounds.le_E_succ_of_Le hR (((w.add (b := 1) Le.discriminant_estimates_le_bound).pow (a2 _)).mul (Le.pow (a := 2) Le.discriminant_estimates_le_bound (w.mono (k := 4)))).mono
+  have hE2PowLe : E 2 R ^ R ≤ E 4 R := GrowthBounds.up (GrowthBounds.le_E_succ_of_Le hR ((a2 0).pow (Le.pairSub r2)).mono)
+  have hE3CubeLe : 3 * E 3 R ^ 3 ≤ E 4 R := GrowthBounds.le_E_succ_of_Le hR (Le.mul Le.discriminant_estimates_le_bound ((a3 0).pow Le.discriminant_estimates_le_bound)).mono
   have hrZeroCond : 65536 ≤ R := hR
   have key := fun j => (exists_relation_of_rigid_coordinate hR hα hβ (j := e j) fun L _ _ z v => by
     have := h _ ((ideal_condition_iff_point_condition (RingHom.ker_isPrime _) fun _ => Iff.rfl).2 v) (fun i => by simp [RingHom.mem_ker]) j

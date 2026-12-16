@@ -86,7 +86,7 @@ theorem frobenius_fixes_rational_matrix (g : SquareMatrix n ℚ) : ψ.mapMatrix 
 variable (γ : AdmissibleRing H O) (γ₀ : TaggedIndex H ℚ) (bounds_pull : Function.Injective f) (as : ∀ a b, ψ a - a = f b → ∃ q b, a = f b + c q)
 include γ γ₀ bounds_pull as
 omit hψ in
-theorem exists_power_series_correction (hu : u ∈ Upper H Λ ⊤ ρ) (hw : w ∈ integralAutomorphImage H f) (e : ψ.mapMatrix u = w * u) (hk : u - 1 ∈ TaggedSlotIndex H R (affineLineGrading Λ ρ k)) :
+theorem exists_upper_mul_mem_affineLineGrading_succ (hu : u ∈ Upper H Λ ⊤ ρ) (hw : w ∈ integralAutomorphImage H f) (e : ψ.mapMatrix u = w * u) (hk : u - 1 ∈ TaggedSlotIndex H R (affineLineGrading Λ ρ k)) :
     ∃ v ∈ Upper H Λ ⊤ ρ, ∃ u₀ ∈ Upper H Λ ⊤ ρ, f.mapMatrix v * u * c.mapMatrix u₀ - 1 ∈ TaggedSlotIndex H R (affineLineGrading Λ ρ (k + 1)) := by
   have δ := (γ.map f).toTaggedIndex
   obtain ⟨y, hy⟩ := SameWeightHeightLe.ex δ (δ.mem_upper_iff.1 hu).1 hk
@@ -118,7 +118,7 @@ theorem peel (hu : u ∈ Upper H Λ ⊤ ρ) (hw : w ∈ integralAutomorphImage H
     | succ k ih =>
       obtain ⟨v, hWitness, u₀, h₀, h⟩ := ih
       obtain ⟨v', a, -, b⟩ := exists_inverse_mem_image (ia v hWitness)
-      obtain ⟨v₁, hv₁, u₁, h₁, h⟩ := exists_power_series_correction γ γ₀ bounds_pull as (mul_mem (mul_mem (map_mem_unipotent f γ.two hWitness) hu) (map_mem_unipotent c γ₀.two h₀))
+      obtain ⟨v₁, hv₁, u₁, h₁, h⟩ := exists_upper_mul_mem_affineLineGrading_succ γ γ₀ bounds_pull as (mul_mem (mul_mem (map_mem_unipotent f γ.two hWitness) hu) (map_mem_unipotent c γ₀.two h₀))
         (mul_mem (mul_mem (frobenius_map_mem_image hψ (ia v hWitness)) hw) a) (by
           rw [map_mul, map_mul, frobenius_fixes_rational_matrix, e]; simp only [mul_assoc]; rw [← mul_assoc v', b, one_mul]) h
       exact ⟨_, mul_mem hv₁ hWitness, _, mul_mem h₀ h₁, by simpa only [map_mul, mul_assoc] using h⟩

@@ -32,7 +32,7 @@ import P.GeometricBounds.T.TowerFromMarkedModelGrowthProof
 
 namespace ArithmeticCore.MilnorWood2.LaurentBasics
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem plane_model_presentation_steps : PlaneModelPresentationSteps where
   coordinateData3 := standard_filtration_span_holds
   equationData := plane_equation_facts_holds
   selection5 := scaling_compatibility_holds

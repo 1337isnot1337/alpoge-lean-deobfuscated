@@ -55,7 +55,7 @@ structure BoundedRationalSpecialization {γ α β F : Type} [Field F] [NumberFie
 def hasSmallHomogeneousRelation {σ F : Type} [Field F] [NumberField F] (κ : ℕ) (r : ℝ) (y : σ → 𝓞 F) : Prop :=
   ∃ H : MvPolynomial σ (𝓞 F), H ≠ 0 ∧ H.IsHomogeneous κ ∧ (∀ a, logHouse (H.coeff a) ≤ r) ∧ eval y H = 0
 
-def AuxiliaryParameterEstimates : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ] (den : MvPolynomial (γ ⊕ α) ℤ)
+def RationalSpecializationLiftCriterion : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ] (den : MvPolynomial (γ ⊕ α) ℤ)
   (num : β → MvPolynomial (γ ⊕ α) ℤ) (e : σ → α) (u : α) (n k d a a' κ E : ℕ), 0 < n → ∀ r > (0 : ℝ), ∃ ρ > (0 : ℝ),
   ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d → ∀ (J γ' : ℝ) (c : γ → 𝓞 F) z τ M,
     BoundedRationalSpecialization den num k ρ J c z τ M → 0 ≤ γ' → (d * γ' + 1) * J ≤ a * integerLogHeight (Algebra.norm ℤ (z (.inl u))) →
@@ -219,9 +219,9 @@ def periodWeightedCopyConstruction : Prop := ∀ (γ σ ν ζ φ : Type) [Fintyp
 def weightedWittVanishingReduction : Prop := HouseBoundsStatement → PrimeSelectionBoundExists → coordinateTransferBound
 def wittDeterminantVanishingReduction : Prop := QuantitativeInputs → IsGrowthBound → wittDeterminantVanishingCriterion
 def auxiliaryParameterReduction : Prop :=
-  HouseBoundsStatement → coordinateTransferBound → wittDeterminantVanishingCriterion → smallIndependentCongruentRows → specializationSizeBounds → IdealLogApproximation → AuxiliaryParameterEstimates
+  HouseBoundsStatement → coordinateTransferBound → wittDeterminantVanishingCriterion → smallIndependentCongruentRows → specializationSizeBounds → IdealLogApproximation → RationalSpecializationLiftCriterion
 def weightedCopyAmplificationReduction : Prop := QuantitativeInputs → weightedCopyAmplification
-def weightedCopyRelationReduction : Prop := HouseBoundsStatement → weightedCopyAmplification → specializationSizeBounds → AuxiliaryParameterEstimates → weightedCopyRelationCriterion
+def weightedCopyRelationReduction : Prop := HouseBoundsStatement → weightedCopyAmplification → specializationSizeBounds → RationalSpecializationLiftCriterion → weightedCopyRelationCriterion
 def latticeConvolutionReduction : Prop := HouseBoundsStatement → IdealLogApproximation → smallResidueRepresentative → SmallHeightExistence → LatticeConvolution
 def periodWeightedCopyReduction : Prop := QuantitativeInputs → specializationSizeBounds → periodWeightedCopyConstruction
 def linearPeriodBoundReduction : Prop := HouseBoundsStatement → weightedCopyRelationCriterion → LatticeConvolution → linearPeriodEncodingExists → periodWeightedCopyConstruction → SmallHeightExistence →
@@ -231,12 +231,12 @@ def latticeArithmeticReduction : Prop := HouseBoundsStatement → UniformSelecti
 
 theorem independent_sections_of_period_inputs (jump_iterate_property : QuantitativeInputs) (main : weightedCopyAmplificationReduction) (lattice : UniformSelection.Core.latticeIndependence) (additionLawsExistIff : HouseBoundsStatement)
     (modelExists : idealElementPlaceUpperBounds) (integers : integerEstimateReduction) (transferCert : latticeArithmeticReduction) (wide : weightedWittVanishingReduction)
-    (sectionFamily_exists : IsGrowthBound) (algebra : wittDeterminantVanishingReduction) (slope_one_ingredients : auxiliaryParameterReduction) (decomposition2 : weightedCopyRelationReduction) (merge : latticeConvolutionReduction)
+    (sectionFamily_exists : IsGrowthBound) (algebra : wittDeterminantVanishingReduction) (reduceParameters : auxiliaryParameterReduction) (decomposition2 : weightedCopyRelationReduction) (merge : latticeConvolutionReduction)
     (jacobianMatrix : linearPeriodEncodingExists) (input : periodWeightedCopyReduction) (diagonalStep : linearPeriodBoundReduction) : TrivialCaseReduction := fun argument =>
   let ⟨hIndependent2, bound, denominator⟩ := integers additionLawsExistIff
   let ⟨residue, short⟩ := transferCert additionLawsExistIff lattice
   diagonalStep additionLawsExistIff (decomposition2 additionLawsExistIff (main jump_iterate_property) bound
-      (slope_one_ingredients additionLawsExistIff (wide additionLawsExistIff argument) (algebra jump_iterate_property sectionFamily_exists) short bound (hIndependent2 modelExists)))
+      (reduceParameters additionLawsExistIff (wide additionLawsExistIff argument) (algebra jump_iterate_property sectionFamily_exists) short bound (hIndependent2 modelExists)))
     (merge additionLawsExistIff (hIndependent2 modelExists) residue denominator) jacobianMatrix (input jump_iterate_property bound) denominator bound
 
 end ArithmeticCore.V.QuotientClosure

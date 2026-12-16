@@ -26,7 +26,7 @@ import P.GeometricBounds.B.BoundedPointEquationsByRecursion
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.Scheme2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem marked_height_reduction_steps : MarkedHeightReductionSteps where
   pointEval2 := point_evaluation_properties2
   hInitial13 := integral_root_lifting
   linear := uniform_bound_theorem

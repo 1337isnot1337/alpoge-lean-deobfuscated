@@ -10,8 +10,8 @@ namespace ArithmeticCore.MilnorWood2.Order
 variable {d : ℕ}
 
 private lemma orientSign_some_some (a b : Fin d) :
-    exists_power_series_correction (some a) (some b) = if (a : ℕ) < b then 1 else if (b : ℕ) < a then -1 else 0 := by
-  simp only [exists_power_series_correction]
+    stepSign (some a) (some b) = if (a : ℕ) < b then 1 else if (b : ℕ) < a then -1 else 0 := by
+  simp only [stepSign]
   split_ifs with h₁ h₂
   · exact Int.sign_eq_one_of_pos (by omega)
   · exact Int.sign_eq_neg_one_of_neg (by omega)
@@ -19,16 +19,16 @@ private lemma orientSign_some_some (a b : Fin d) :
     rw [h]
     rfl
 
-private lemma pair_weight_none_left (y : Option (Fin d)) : exists_power_series_correction none y = 0 := rfl
+private lemma pair_weight_none_left (y : Option (Fin d)) : stepSign none y = 0 := rfl
 
-private lemma pair_weight_none_right (x : Option (Fin d)) : exists_power_series_correction x none = 0 := by
+private lemma pair_weight_none_right (x : Option (Fin d)) : stepSign x none = 0 := by
   cases x <;> rfl
 
 private lemma orientSign_defect_eq_one_or_neg_one (x y z : Option (Fin d))
     (hxy : ∀ c ∈ x, ∀ a ∈ y, c ≠ a) (hxz : ∀ c ∈ x, ∀ b ∈ z, c ≠ b)
     (hyz : ∀ a ∈ y, ∀ b ∈ z, a ≠ b) (hNotBothNone : y ≠ none ∨ z ≠ none)
     (hx : x ≠ none ∨ (y ≠ none ∧ z ≠ none)) :
-    exists_power_series_correction x y + exists_power_series_correction y z - exists_power_series_correction x z = 1 ∨ exists_power_series_correction x y + exists_power_series_correction y z - exists_power_series_correction x z = -1 := by
+    stepSign x y + stepSign y z - stepSign x z = 1 ∨ stepSign x y + stepSign y z - stepSign x z = -1 := by
   have hCastNe6 : ∀ p q : Fin d, p ≠ q → (p : ℕ) ≠ q := fun p q h h' => h (Fin.ext h')
   rcases x with _ | c <;> rcases y with _ | a <;> rcases z with _ | b
   · simp at hNotBothNone
@@ -53,7 +53,7 @@ private lemma orientSign_defect_eq_one_or_neg_one (x y z : Option (Fin d))
 private lemma orientSign_defect_of_successor (x z : Option (Fin d)) (a : Fin d)
     (hxa : ∀ c ∈ x, (a : ℕ) = c + 1) (hx0 : x = none → (a : ℕ) = 0) (hza : z ≠ some a)
     (hxz : ∀ c ∈ x, ∀ b ∈ z, c ≠ b) (hz : x = none → z ≠ none) :
-    exists_power_series_correction x (some a) + exists_power_series_correction (some a) z - exists_power_series_correction x z = 1 := by
+    stepSign x (some a) + stepSign (some a) z - stepSign x z = 1 := by
   have hCastNe6 : ∀ p q : Fin d, p ≠ q → (p : ℕ) ≠ q := fun p q h h' => h (Fin.ext h')
   rcases x with _ | c <;> rcases z with _ | b
   · exact absurd rfl (hz rfl)

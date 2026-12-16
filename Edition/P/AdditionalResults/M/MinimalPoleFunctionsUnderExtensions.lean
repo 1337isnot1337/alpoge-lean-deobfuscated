@@ -173,7 +173,7 @@ theorem exists_minpoly_with_pole_bounds (φ : E →ₐ[k] L) {O : IndexSet k L} 
     ← Nat.cast_sum, sum_step_index_eq_sum_range] at h1
   exact le_of_mul_le_mul_left ((mul_le_mul_of_nonpos_right (Nat.cast_le.2 h3) h0).trans h1) (Nat.cast_pos.2 (extDegree_pos j))
 
-theorem exists_power_series_correction (φ : E →ₐ[k] L) {O : IndexSet k L} {x : L} {z : E} (h : MinimalPoleFunction O x) (h' : MinimalPoleFunction (upper_companion φ O) z) :
+theorem minimalPoleFunction_ord_le_and_relation (φ : E →ₐ[k] L) {O : IndexSet k L} {x : L} {z : E} (h : MinimalPoleFunction O x) (h' : MinimalPoleFunction (upper_companion φ O) z) :
     O.ord2 x ≤ (upper_companion φ O).ord2 z ∧ ((upper_companion φ O).ord2 z ≤ O.ord2 x → ∃ (m : ℕ) (α β : ℕ → k), 0 < m ∧ m ≤ growthRate φ ∧
       (m = 1 → growthRate φ = 1) ∧ x ^ m + ∑ i ∈ Finset.range m, (α i • φ z + algebraMap k L (β i)) * x ^ i = 0 ∧
       (∀ α' β' : ℕ → k, ∑ i ∈ Finset.range m, (α' i • φ z + algebraMap k L (β' i)) * x ^ i = 0 →

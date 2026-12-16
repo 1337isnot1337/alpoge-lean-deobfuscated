@@ -61,7 +61,7 @@ theorem base_field_compatibility (halg : ∀ f : K, (∀ W : ValuationSubring K,
     Subtype.ext (congrArg (fun z : algebraicClosure k K => (z : K)) h)
   exact ⟨Module.Finite.of_injective g hg, LinearMap.finrank_le_finrank_of_injective hg⟩
 
-theorem exists_power_series_correction
+theorem finiteDimensional_and_finrank_divisorSpace_succ_le
     (hball : ∀ W : ValuationSubring K, Over k W → ∀ t f : K,
       f ∈ forall_mem_countable k W t ↔ W.valuation f ≤ W.valuation t)
     (hfd : ∀ W : ValuationSubring K, Over k W → ∀ t : K, t ≠ 0 →
@@ -143,7 +143,7 @@ theorem divisor_dimension_bounds : PoleSpaceBoundsOfKernelData := by
     exact ⟨h0.1, by simpa using h0.2⟩
   | succ n ih =>
     have := ih.1
-    obtain ⟨h1, h2⟩ := divisor_dimension_bounds.exists_power_series_correction hball hfd τ S hτ n
+    obtain ⟨h1, h2⟩ := divisor_dimension_bounds.finiteDimensional_and_finrank_divisorSpace_succ_le hball hfd τ S hτ n
     refine ⟨h1, ?_⟩
     rw [add_mul, one_mul]
     have := ih.2

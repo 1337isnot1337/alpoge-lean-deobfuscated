@@ -29,7 +29,7 @@ structure PartialSymplecticBasis2 (β : W →ₗ[ℤ] W →ₗ[ℤ] ℤ) {κ : T
 
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {e f : κ → W} {d : κ → ℕ}
 
-theorem PartialSymplecticBasis2.exists_power_series_correction (alt : ∀ u v, β u v = -β v u) (nd : ∀ u, (∀ v, β u v = 0) → u = 0)
+theorem PartialSymplecticBasis2.exists_partial_basis_on_option (alt : ∀ u v, β u v = -β v u) (nd : ∀ u, (∀ v, β u v = 0) → u = 0)
     (G : PartialSymplecticBasis2 β e f d) {w : W} (hwNe4 : w ≠ 0) (hw : ∀ j, β w (e j) = 0 ∧ β w (f j) = 0) :
     ∃ (e' f' : Option κ → W) (d' : Option κ → ℕ), PartialSymplecticBasis2 β e' f' d' := by
   classical
@@ -98,7 +98,7 @@ theorem exists_symplectic_basis_of_nondegenerate [Module.Finite ℤ W] [Module.F
       | succ n ih =>
         obtain ⟨κ, _, _, e, f, s, G, hn⟩ := ih
         obtain ⟨w, hw, hwNe4⟩ := h κ _ _ e f s G
-        obtain ⟨e', f', s', G'⟩ := G.exists_power_series_correction alt nd hwNe4 hw
+        obtain ⟨e', f', s', G'⟩ := G.exists_partial_basis_on_option alt nd hwNe4 hw
         exact ⟨_, inferInstance, inferInstance, e', f', s', G', by simpa using hn⟩
     obtain ⟨κ, _, _, e, f, s, G, hn⟩ := key (Module.finrank ℤ W + 1)
     have := (G.indicator2 alt).fintype_card_le_finrank

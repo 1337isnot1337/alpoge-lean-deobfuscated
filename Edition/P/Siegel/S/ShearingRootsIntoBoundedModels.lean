@@ -94,7 +94,7 @@ theorem eval_aeval_affine_shift {F : Type} [Field F] (c : τ → ℕ) (P : MvPol
   · exact RingHom.ext_int _ _
   · funext i; simp
 
-theorem exists_power_series_correction (p1 : hMulBound6) [Fintype τ] {b : τ → L} {c : τ → ℕ} {N X d : ℕ} {ν : ℤ} {Q : (MvPolynomial τ ℤ)[X]} {V z : L}
+theorem exists_denom_sheared_root_bound (p1 : hMulBound6) [Fintype τ] {b : τ → L} {c : τ → ℕ} {N X d : ℕ} {ν : ℤ} {Q : (MvPolynomial τ ℤ)[X]} {V z : L}
     (hX : 2 ≤ X) (hN : 0 < N) (hN' : N ≤ 2 ^ X) (hb : ∀ i, diagonalEqualizer T (N * b i) X (2 ^ X)) (hc : ∀ i, c i ≤ X) (hν : ν ≠ 0)
     (d0 : 0 < d) (dX : d ≤ X) (hd : Q.natDegree = d) (hl : Q.coeff d = MvPolynomial.C ν)
     (hQ : ∀ k, HasPermutationExpansion (Q.coeff k) X (2 ^ X)) (hz : diagonalEqualizer T z X (2 ^ X)) (e : Q.eval₂ (intPolyEval b) V = z) :
@@ -254,7 +254,7 @@ theorem model_with_generator_of_hypotheses (p1 : hMulBound6) (sh : ShearToMonicL
   have hScaled := eval_aeval_affine_shift e G b (T 0 / e 0)
   simp only [← eT] at hScaled
   change _ = T' 0 at hScaled
-  obtain ⟨N', n0, n1, hReduction⟩ := exists_power_series_correction (T := T') p1 (b := b) (c := e) (N := e 0) (X := A) (by omega) (he 0).1
+  obtain ⟨N', n0, n1, hReduction⟩ := exists_denom_sheared_root_bound (T := T') p1 (b := b) (c := e) (N := e 0) (X := A) (by omega) (he 0).1
     (((he 0).2.trans (by omega)).trans Nat.lt_two_pow_self.le) (Fin.cases (by simpa [b] using diagonalEqualizer.topPath (by positivity))
       fun j => by simpa [b, mul_div_cancel₀ _ e0] using (diagonalEqualizer.coord3 (T := T') j.succ).mono (by omega) (one_le_two_pow2 A))
     (fun i => (he i).2.trans (by omega)) hNeTwo (Nat.pos_of_ne_zero d0) (by omega) hBoundedDefinable hExistsScalars (fun k => (hEvalAdEqNeg _ _ hCoeffZeroSpec k).mono

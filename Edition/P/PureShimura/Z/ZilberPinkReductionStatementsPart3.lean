@@ -69,8 +69,8 @@ structure Formula {D : Datum2} {C : D.ThetaFamilyData} (s : TaggedSlotIndex) {K 
     ∀ δ : Derivation ℂ (MvPowerSeries (Fin d) ℂ) (MvPowerSeries (Fin d) ℂ),
       Y.map δ = ad s.H.L _ (∑ j, δ (ψ (g.t j)) • fun c => ψ (g.A j c)) * Y
 def ConjugatePairSeriesRelation : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (s : TaggedSlotIndex) K N (g : normProduct.GlobalChartModel C s.s K N) x y E Λ (q c : SquareMatrix s.s.N ℂ) n δ, g.On2 x y E → Lie.isAutomorphismMatrix s.H.L q →
-  isWeightTriangular s.H s.μ q → normProduct.IsBoundedIsogeny D D n δ → normProduct.translateWitt δ y = y → E * normProduct.criterion_of_coordinate_denominators δ = c * E → ∃ (I : Fin (generatorPencil s Λ) → _) (ψ ψ' : _)
-    (W W' Z : Vec2 s.s.N (MvPowerSeries (Fin (generatorPencil s Λ)) ℂ)),
+  isWeightTriangular s.H s.μ q → normProduct.IsBoundedIsogeny D D n δ → normProduct.translateWitt δ y = y → E * normProduct.criterion_of_coordinate_denominators δ = c * E → ∃ (I : Fin (negOneWeightCard s Λ) → _) (ψ ψ' : _)
+    (W W' Z : Vec2 s.s.N (MvPowerSeries (Fin (negOneWeightCard s Λ)) ℂ)),
     Formula s g x ψ W ∧ Formula s g x ψ' W' ∧ (∀ i, ψ (g.f (I i)) = .C (x (g.f (I i))) + .X i) ∧ ActiveKeysBounded s.H s.μ Λ Z ∧
     Function.Injective (of fun a k => MvPowerSeries.coeff (Finsupp.single k 1) (Z a)).mulVec ∧
     isWeightTriangular s.H s.μ (ex s.H (-Z) * q.map MvPowerSeries.C * ex s.H W) ∧ isWeightTriangular s.H s.μ (ex s.H (-W') * c.map MvPowerSeries.C * ex s.H W) ∧
@@ -81,7 +81,7 @@ def LiftCoeffHeightBound : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (s :
     (∀ a, x (g.o a) = (a : K)) → Formula (d := d) s g x ψ W →
     (∀ j (ν : _ →₀ ℕ), ν.degree ≤ J → HasBoundedDenominator2 X ((ψ (g.f j)).coeff ν)) → ∀ i (ν : _ →₀ ℕ), ν.degree ≤ J → HasBoundedDenominator2 (X ^ c) ((W i).coeff ν)
 def SupportEquationsHeightBound : Prop := ∀ s : TaggedSlotIndex, (∀ a : Vec2 s.s.N ℂ, (∀ Z, ActiveKeysBounded s.H s.μ ⊤ Z → ∀ i, s.H.wt i ⬝ᵥ s.μ = -1 → (ex s.H Z *ᵥ a) i = 0) → a = 0) →
-  ∃ c : ℕ, ∀ (X : ℝ) Λ (q : SquareMatrix s.s.N ℂ) (W Z : Vec2 s.s.N (MvPowerSeries (Fin (generatorPencil s Λ)) ℂ)), 2 ≤ X → Lie.isAutomorphismMatrix s.H.L q → ActiveKeysBounded s.H s.μ ⊤ W →
+  ∃ c : ℕ, ∀ (X : ℝ) Λ (q : SquareMatrix s.s.N ℂ) (W Z : Vec2 s.s.N (MvPowerSeries (Fin (negOneWeightCard s Λ)) ℂ)), 2 ≤ X → Lie.isAutomorphismMatrix s.H.L q → ActiveKeysBounded s.H s.μ ⊤ W →
     ActiveKeysBounded s.H s.μ Λ Z → (∀ i, (W i).constantCoeff = 0 ∧ (Z i).constantCoeff = 0) →
     Function.Injective (of fun a k => MvPowerSeries.coeff (Finsupp.single k 1) (Z a)).mulVec →
     isWeightTriangular s.H s.μ (ex s.H (-Z) * q.map MvPowerSeries.C * ex s.H W) → (∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 X ((W i).coeff ν)) →

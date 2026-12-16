@@ -110,7 +110,7 @@ theorem exists_weightTriangular_series_denominator_bound {S : Scheme2} (joint_co
     (q c : SquareMatrix s.s.N ℂ) (B n : ℕ) θ (X : ℝ),
     g.On2 ξ y E → (S.C D).Support2 k y → (S.C D).HasIntegralHeightBound k y η → IsAdaptedChartData s U t y Λ (q * E) → D.PrimePowerOrbitLocalSpec U B → isAutomorphismMatrix s.H.L q → isWeightTriangular s.H s.μ q →
     IsBoundedIsogeny D D n θ → translateWitt θ y = y → E * criterion_of_coordinate_denominators θ = c * E → Module.finrank ℚ k + η + 2 ≤ X → B ≤ X → n ≤ X ^ c₁ →
-    ∃ W W' Z : Vec2 s.s.N (MvPowerSeries (Fin (generatorPencil s Λ)) ℂ), ActiveKeysBounded s.H s.μ ⊤ W ∧ ActiveKeysBounded s.H s.μ ⊤ W' ∧ ActiveKeysBounded s.H s.μ Λ Z ∧
+    ∃ W W' Z : Vec2 s.s.N (MvPowerSeries (Fin (negOneWeightCard s Λ)) ℂ), ActiveKeysBounded s.H s.μ ⊤ W ∧ ActiveKeysBounded s.H s.μ ⊤ W' ∧ ActiveKeysBounded s.H s.μ Λ Z ∧
       (∀ i, (W i).constantCoeff = 0) ∧ Function.Injective (of fun a k => coeff (Finsupp.single k 1) (Z a)).mulVec ∧
       isWeightTriangular s.H s.μ (ex s.H (-Z) * q.map MvPowerSeries.C * ex s.H W) ∧ isWeightTriangular s.H s.μ (ex s.H (-W') * c.map MvPowerSeries.C * ex s.H W) ∧
       ∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 (X ^ c₂) ((W i).coeff ν) ∧ HasBoundedDenominator2 (X ^ c₂) ((W' i).coeff ν) := by
@@ -132,9 +132,9 @@ theorem exists_weightTriangular_series_denominator_bound {S : Scheme2} (joint_co
   have p := hk.1
   have joint_consequence_of_inputs := joint_consequence_of_inputs y k η U θ (B + n + (B + 3 * n ^ 2 + 2) ^ c₂) B n ((B + 3 * n ^ 2 + 2) ^ c₂) g.i g.i
   rw [← periodVector3] at joint_consequence_of_inputs
-  have key : ∀ o (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 ((X ^ c₄) ^ (ce (generatorPencil s Λ) + 1)) ((Sum.elim (ψ ∘ g.f) (ψ' ∘ g.f) o).coeff ν) := fun o ν d => by
+  have key : ∀ o (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 ((X ^ c₄) ^ (ce (negOneWeightCard s Λ) + 1)) ((Sum.elim (ψ ∘ g.f) (ψ' ∘ g.f) o).coeff ν) := fun o ν d => by
     classical
-    let J : Option (Fin (generatorPencil s Λ)) → _ := (·.elim o fun i => .inl (I i))
+    let J : Option (Fin (negOneWeightCard s Λ)) → _ := (·.elim o fun i => .inl (I i))
     obtain ⟨P, P0, hPSpec, hPAux, hPConclusion⟩ := joint_consequence_of_inputs (fun i => .X (J (finSuccEquiv _ i))) hi ho (compatible_of_admissible A.1.1) de hk.2.1 ⟨p, (isUnit_det_of_right_inverse
       (admissible_mul_inv hk)).ne_zero, let ⟨_, _, _, _, ⟨A, a⟩, B, b⟩ := absoluteHeight_iff.1 hk; ⟨A, B, a, b⟩⟩ (uniform_bound_of_inputs y U B _ A.1.1 de A.1.2.2.2.2 (by positivity)
       (dvd_mul_right _ _)) le_rfl fun i => ⟨by rw [MvPolynomial.totalDegree_X]; omega, fun μ => by
@@ -146,7 +146,7 @@ theorem exists_weightTriangular_series_denominator_bound {S : Scheme2} (joint_co
       have := hPConclusion _ (hWidthBound ⟨_, activeKeys_smul l z, h⟩) (div_ne_zero_iff.1 (left_ne_zero_of_mul b)).1 (div_ne_zero_iff.1 (right_ne_zero_of_mul b)).1
       simp only [MvPolynomial.aeval_X] at this
       exact this
-    have u : ∀ {ψ W}, Formula (d := generatorPencil s Λ) s g ξ ψ W → ψ (g.f g.i) ≠ 0 := fun m e => by simpa [e, hf, n0] using m.pt.1 (g.f g.i)
+    have u : ∀ {ψ W}, Formula (d := negOneWeightCard s Λ) s g ξ ψ W → ψ (g.f g.i) ≠ 0 := fun m e => by simpa [e, hf, n0] using m.pt.1 (g.f g.i)
     simp only [map_mul, MvPolynomial.aeval_X, Sum.elim_inl, Sum.elim_inr, Function.comp, mul_eq_zero, u m, u m', false_or,
       MvPolynomial.aeval_rename] at r
     obtain ⟨a, a0, ha⟩ := ho.2
@@ -161,11 +161,11 @@ theorem exists_weightTriangular_series_denominator_bound {S : Scheme2} (joint_co
       simp only [Function.comp]
       cases finSuccEquiv _ i
       exacts [rfl, (hI _).symm]
-  have b : ((X ^ c₄) ^ (ce (generatorPencil s Λ) + 1)) ^ powAct (generatorPencil s Λ) ≤ X ^ ∑ d ∈ Finset.range (s.s.N + 1), c₄ * (ce d + 1) * powAct d := by
+  have b : ((X ^ c₄) ^ (ce (negOneWeightCard s Λ) + 1)) ^ powAct (negOneWeightCard s Λ) ≤ X ^ ∑ d ∈ Finset.range (s.s.N + 1), c₄ * (ce d + 1) * powAct d := by
     rw [← pow_mul, ← pow_mul, ← mul_assoc]
     exact pow_le_pow_right₀ (by linarith) (Finset.single_le_sum (f := fun d => c₄ * (ce d + 1) * powAct d) (fun _ _ => Nat.zero_le _)
       (Finset.mem_range.2 (Nat.lt_succ_of_le ((Finite.card_subtype_le _).trans_eq (Nat.card_fin _)))))
-  have embedding6 := fun ψ W => embedding6 (generatorPencil s Λ) _ ξ ψ W ((hTwoLeX2.trans hXLePow).trans (le_self_pow₀ (by linarith) (ce (generatorPencil s Λ)).succ_ne_zero)) ((g.all ξ).1 ⟨y, E, on⟩)
+  have embedding6 := fun ψ W => embedding6 (negOneWeightCard s Λ) _ ξ ψ W ((hTwoLeX2.trans hXLePow).trans (le_self_pow₀ (by linarith) (ce (negOneWeightCard s Λ)).succ_ne_zero)) ((g.all ξ).1 ⟨y, E, on⟩)
   exact ⟨W, W', Z, m.low.1, m'.low.1, l, m.low.2, inj, f1, f2, fun i ν d => ⟨uniformGaloisWitnessDegree_mono (embedding6 _ _ m (fun j => key (.inl j)) i ν d) b,
     uniformGaloisWitnessDegree_mono (embedding6 _ _ m' (fun j => key (.inr j)) i ν d) b⟩⟩
 theorem huSpec3 {A : Type} [CommRing A] (G : TaggedIndex s.H s.μ A) {k : SquareMatrix s.s.N A} {Z Z' : Vec2 s.s.N A} (a : isLatticeAutomorphism s.H ⊤ k) (l : ActiveKeysBounded s.H s.μ ⊤ Z)
@@ -215,7 +215,7 @@ theorem affineHeight2 (ch : PureShimura2.N.BoundedFrobeniusPrime) : BoundedField
     rw [Matrix.map_mul, Matrix.map_mul, G'.map_ex, G'.map_ex, show _ ∘ W = 0 from funext w, exp_zero2, mul_one] at f
     exact congrFun (huSpec3 (Z := MvPowerSeries.constantCoeff ∘ Z) (Z' := 0) (hRelation3 _) (preserving_top_of_ad a) (fun i e => ⟨(l i fun z => e (by simp [z])).1, trivial⟩)
       (fun _ e => (e rfl).elim) f (by rwa [neg_zero, exp_zero2, one_mul])) i⟩
-  have G' := (hRelation3 G.toTaggedSlotIndex).map (MvPowerSeries.C (σ := Fin (generatorPencil G.toTaggedSlotIndex ⊤)))
+  have G' := (hRelation3 G.toTaggedSlotIndex).map (MvPowerSeries.C (σ := Fin (negOneWeightCard G.toTaggedSlotIndex ⊤)))
   obtain rfl := huSpec3 G' (bounded_mul4 (map_ringHom2 (preserving_top_of_ad c1) _) (G'.exp_isLatticeAutomorphism v1)) hYSpec v2 (mul_assoc _ _ (ex G.H V) ▸ f2) (mul_assoc _ _ (ex G.H V) ▸ hYBound)
   obtain ⟨L, l1, hLSpec⟩ := (li _ Λ q W Z hLeSuccPow cartanForm_map_one.1 hWidthBound hZSpec (c0 cartanForm_map_one.1 complement_mul_add hZSpec periodVector3 f1) hZAux f1 fun i ν d => uniformGaloisWitnessDegree_mono (h1 i ν d).1 b).1
   have hTopConclusion := (li _ ⊤ c V Y hLeSuccPow c1 v1 hYSpec (c0 c1 c2 hYSpec v3 f2) y2 f2 fun i ν d => uniformGaloisWitnessDegree_mono (h2 i ν d).1 b).2 rfl

@@ -47,7 +47,7 @@ def normalizedSchemeValue [Fintype ρ] [Fintype κ] {E : Finset ℝ} (φ : Weigh
     (j : ℕ) (L : ℝ) : ℝ :=
   Fintype.card ρ * (φ.weightedValue (schemeTensor s I E j) (schemeWeights s I E j) - L * (Real.log (Fintype.card ρ) + logBalancedWordCount I j))
 
-def slope_one_ingredients : Filter (ℕ × ℕ) := atTop.curry (hyperfilter ℕ : Filter ℕ)
+def atTopCurryHyperfilter : Filter (ℕ × ℕ) := atTop.curry (hyperfilter ℕ : Filter ℕ)
 
 def Local2 (I : Finset BinaryIndex) (E : Finset ℝ) (x : PartitionPath BinaryIndex) : Prop := x.IsPosAdapted ∧ x.AdaptedTo I ∧ IsBreakpointSet x E
 
@@ -65,7 +65,7 @@ structure SchemeDimensionModel (TriBits : Flat) where
   prod : DisjointDimensionProduct PartitionPath.IsPosAdapted F
   link : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : PathScheme BinaryIndex ρ κ) (I : Finset BinaryIndex) (E : Finset ℝ),
     s.IsStandard (Local2 I E) →
-    Tendsto (fun p : ℕ × ℕ => normalizedSchemeValue (ofFlat TriBits.toTensorValuation (schemeLabels E p.2 p.1)) s I p.2 p.1) slope_one_ingredients
+    Tendsto (fun p : ℕ × ℕ => normalizedSchemeValue (ofFlat TriBits.toTensorValuation (schemeLabels E p.2 p.1)) s I p.2 p.1) atTopCurryHyperfilter
       (𝓝 (integratedColumnDimension F s))
 
 end AuxiliaryTheory.PlanarValuation

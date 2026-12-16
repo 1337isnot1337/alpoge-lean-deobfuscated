@@ -28,7 +28,7 @@ private lemma wordProd_append4 (l m : List (Fin d)) : wordProduct2 (l ++ m) = wo
   simp [wordProduct2]
 
 private lemma fineCoordinates_cons (x : Fin d) (l : List (Fin d)) :
-    wordWeight (x :: l) = exists_power_series_correction (some x) l.head? + wordWeight l := by
+    wordWeight (x :: l) = stepSign (some x) l.head? + wordWeight l := by
   cases l <;> rfl
 
 private def otherIndex2 (a b i : Fin d) : Fin d := if i = a then b else a
@@ -45,11 +45,11 @@ private lemma otherLetter_apply_left (a b : Fin d) : otherIndex2 a b a = b := by
 private lemma otherLetter_apply_right {a b : Fin d} (h : a ≠ b) : otherIndex2 a b b = a := by
   simp [otherIndex2, Ne.symm h]
 
-private lemma orientSign_succ {a b : Fin d} (hab : (b : ℕ) = a + 1) : exists_power_series_correction (some a) (some b) = 1 := by
+private lemma orientSign_succ {a b : Fin d} (hab : (b : ℕ) = a + 1) : stepSign (some a) (some b) = 1 := by
   show Int.sign (((b : ℕ) : ℤ) - (a : ℕ)) = 1
   rw [hab]; push_cast; simp
 
-private lemma orientSign_succ_rev {a b : Fin d} (hab : (b : ℕ) = a + 1) : exists_power_series_correction (some b) (some a) = -1 := by
+private lemma orientSign_succ_rev {a b : Fin d} (hab : (b : ℕ) = a + 1) : stepSign (some b) (some a) = -1 := by
   show Int.sign (((a : ℕ) : ℤ) - (b : ℕ)) = -1
   rw [hab]; push_cast; simp
 

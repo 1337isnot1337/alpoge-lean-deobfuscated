@@ -24,7 +24,7 @@ import P.Arithmetic.E.ExplicitAbcSlopeTwoAssembly
 namespace ArithmeticCore.Flat.ExplicitAbc
 open ArithmeticCore.NumberFields
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem slope_two_ingredients : SlopeTwoReductionSteps where
   two := constant_two_jet_of_zero_differential
   loc := local_power_criterion_of_different
   second := second_witt_coordinate_formulas

@@ -95,7 +95,7 @@ structure LaurentFrameAuxiliaryInputs : Prop where
   hAuxTower : explicitToPrimeSelectionBound
   field : PolynomialGrowthBound
   wide : UniformAuxiliaryVanishingReduction
-  slope_one_ingredients : WeightedHomogeneousRelationReduction
+  homogeneousRelationReduction : WeightedHomogeneousRelationReduction
   hChainStep2 : DenominatorProductBound
   hHeightOne3 : DegreeOnePeriodReduction
   cover : PeriodDegreeReduction
@@ -114,7 +114,7 @@ theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs
   have hLevelAddBound : ∀ b Q, importedProjectiveLevelBound a 2 (b + Q) ≤ (Q + 2) ^ importedProjectiveLevelBound a 2 b := fun b Q => by
     have := card_weightLevel_sqrt_growth a (9 ^ 2 - 1) b Q
     rwa [Nat.sub_add_cancel (by norm_num)] at this
-  have st := s.slope_one_ingredients transferCost cancel a _ _ (up 2) hLevelAddBound
+  have st := s.homogeneousRelationReduction transferCost cancel a _ _ (up 2) hLevelAddBound
     (s.wide transferCost a _ _ (up 1) (leaf (s.hAuxTower hAuxTower) 0)) (leaf s.field.2.1 1) (leaf s.field.1 1) (leaf specializationHeight 1)
   have hDenomProp := s.hHeightOne3 transferCost denominator a _ _ (up 4) (s.hChainStep2 transferCost a _ _ (up 3) (leaf wittMembership 2) (leaf specializationHeight 2) st)
     (leaf s.field.2.2 3) (leaf jacobianMatrix 3) (leaf input 3) (leaf specializationHeight 3) (leaf height 3)

@@ -134,7 +134,7 @@ theorem holomorphic_scalar_cayley : EntrywiseDifferentiable fun w : Point3 g => 
     · exact differentiable_const _
     · exact differentiable_const _
   exact fun p q => ((h p.1 q.1).mul_const _).sub ((h q.2 p.2).const_mul _)
-theorem EntrywiseDifferentiable.exists_power_series_correction {y : Point3 g → TensorMatrix g ℂ} (h : EntrywiseDifferentiable y) (r : ℂ) :
+theorem EntrywiseDifferentiable.commutator_cayley_sub_smul {y : Point3 g → TensorMatrix g ℂ} (h : EntrywiseDifferentiable y) (r : ℂ) :
     EntrywiseDifferentiable fun w => (DomainSizeBound (cayleyBlock (sym w)) (cayleyBlock (sym w)) - r • 1 : Module.End ℂ (TensorMatrix g ℂ)) (y w) :=
   fun p q => ((holomorphic_scalar_cayley.mul h p q).sub (h.mul holomorphic_scalar_cayley p q)).sub ((h p q).const_mul r)
 
@@ -146,7 +146,7 @@ theorem gram_factor_of_inputs : GramFactorFromInputs := by
   obtain ⟨c, hc⟩ := exists_pow_bound_const_mul ((8 * m * C + 4) ^ 4 * (1 + ‖r₀‖ + ‖r₁‖)) 8
   refine ⟨c, fun y => ⟨fun w => cubicShiftProduct (DomainSizeBound (cayleyBlock (sym w)) (cayleyBlock (sym w))) (y.map ofReal), ?_, fun w hw => ?_⟩⟩
   · have h0 : EntrywiseDifferentiable fun _ : Point3 g => y.map ofReal := fun _ _ => differentiable_const _
-    have h1 := (h0.exists_power_series_correction (4 * I)).exists_power_series_correction (2 * I)
+    have h1 := (h0.commutator_cayley_sub_smul (4 * I)).commutator_cayley_sub_smul (2 * I)
     exact fun p q => (holomorphic_scalar_cayley.mul h1 p q).sub (h1.mul holomorphic_scalar_cayley p q)
   change (DomainSizeBound (hcLe2 (sym w)) (hcLe2 (sym w)) y = 0 → _) ∧ ∀ B μ : ℝ, 2 ≤ B → Control B (hcLe2 (sym w)) →
     _ ∧ (_ → Control _ ((DomainSizeBound (hcLe2 (sym w)) (hcLe2 (sym w)) ^ 2) y))

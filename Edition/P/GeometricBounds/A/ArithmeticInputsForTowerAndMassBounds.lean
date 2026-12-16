@@ -8,7 +8,7 @@ import P.GeometricBounds.C.CuspGrowthAndMarkedMassInterfaces
 
 namespace ArithmeticCore.MilnorWood2.StepBounds
 
-theorem AuxiliaryEstimates6.assemble_field_arithmetic_inputs (s : LaurentBasics.AuxiliaryParameterEstimates) (e : FiltrationDifferentials.FieldArithmeticInputs) (b : Genus2.PowerConditionProperties) (p : PointEvaluationProperties2) : AuxiliaryEstimates6.FieldArithmeticInputs :=
+theorem AuxiliaryEstimates6.assemble_field_arithmetic_inputs (s : LaurentBasics.PlaneModelPresentationSteps) (e : FiltrationDifferentials.FieldArithmeticInputs) (b : Genus2.PowerConditionProperties) (p : PointEvaluationProperties2) : AuxiliaryEstimates6.FieldArithmeticInputs :=
   ⟨e.coordinateData3, e.coordinates3, e.equationData, e.equations2,
     s.leadingTerms e.coordinateData3 e.coordinates3 e.equationData e.equations2 e.lattice (s.leading e.equationData e.equations2),
     e.familySpan, s.selection5, e.coordinateEquations, s.coordinateRelations e.coordinates3 e.equations2 e.coordinateEquations, s.avoid,
@@ -16,7 +16,7 @@ theorem AuxiliaryEstimates6.assemble_field_arithmetic_inputs (s : LaurentBasics.
     s.exists_dualising_not_nodal e.coordinateData3 e.coordinates3 e.equations2 e.coordinateEquations s.coordinateSetup
       (s.frames e.coordinateData3 e.coordinates3 e.equationData e.equations2 e.leadingCoefficients e.family), b, p⟩
 
-theorem Size2.assemble_field_arithmetic_inputs (s : FiltrationDifferentials.AuxiliaryParameterEstimates) (l : BoxEstimates) (x : L2ExtensionFromSlice) (e : FiltrationDifferentials.FieldArithmeticInputs) (b : Genus2.PowerConditionProperties)
+theorem Size2.assemble_field_arithmetic_inputs (s : FiltrationDifferentials.DifferentialMetricSteps) (l : BoxEstimates) (x : L2ExtensionFromSlice) (e : FiltrationDifferentials.FieldArithmeticInputs) (b : Genus2.PowerConditionProperties)
     (p : PointEvaluationProperties2) : Size2.FieldArithmeticInputs := by
   have form := s.formNormalization2 e
   have dual := s.weightCount e (s.dualInput2 e)

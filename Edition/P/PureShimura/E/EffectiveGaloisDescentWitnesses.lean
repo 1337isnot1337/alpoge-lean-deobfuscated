@@ -390,7 +390,7 @@ theorem exists_level_bound_witness {bitBound : ℕ} (exists_model_with_given_per
     obtain ⟨ν, ⟨τ', hTauExt, algebraicCoord⟩, -⟩ := derivation_eq_fderiv_chart _ (u ω) (F₁ ⊔ K)
     have hAgree : ∀ {A : ComplexSubfield}, A ≤ F₁ ⊔ K → (τ ω)⁻¹ * (u ω).σ ∈ hgLe2 A → ∀ a ∈ A, τ' a = τ ω a := fun i j a m =>
       (algebraicCoord a (i m)).trans ((RingEquiv.symm_apply_eq _).1 (mem_fixing_subgroup_iff2.1 j a m))
-    exact hTwoLeShift.N.exists_power_series_correction unipotentCriterion_holds hIgnore hNormSmul st hDiagLaws subspace_conjugation_statement R G hTy F s s' h h' T T' hSl ca' hCa down2 (ne ω) (fun j => n' (by
+    exact hTwoLeShift.N.exists_isTwistedConj_transfer unipotentCriterion_holds hIgnore hNormSmul st hDiagLaws subspace_conjugation_statement R G hTy F s s' h h' T T' hSl ca' hCa down2 (ne ω) (fun j => n' (by
       rw [← j]; exact (dvd_pow_self _ (by omega)).trans (coordWeight ω))) (fun j => l1 ω (by rw [hr]; exact (j.mul_left _).mul_right _))
       (fun j => l1 ω (by rw [hr]; exact ((((j.mul_left _).mul_right _).mul_right _).mul_right _).mul_right _)) (coordWeight ω) cn
       (fun W => relfinrank_bounds_of_orbit_card _ W (fun j => l1 ω (by rw [hr, mul_assoc _ d₂]; exact ((j.mul_left _).mul_right _).mul_right _)) (routing_lower_bound ω)) lv hLog hTauExt

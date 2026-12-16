@@ -74,7 +74,7 @@ theorem limit_bound_step : LimitBoundStep := by
   classical
   obtain ⟨K, C₀, hK, hbound⟩ := hJointNondeg k (A.recursiveStep i) V L hV hL
   obtain ⟨K', C₁, hK', hPropagate⟩ := hCompare k V.Δ K hK
-  have hcover : ∀ j (h : i ≤ j), V.IsCoveringOfDegree (A.exists_power_series_correction h) ((A.N j).relIndex (A.N i)) :=
+  have hcover : ∀ j (h : i ≤ j), V.IsCoveringOfDegree (A.transitionMap h) ((A.N j).relIndex (A.N i)) :=
     fun j h => ((hPairNondeg X A j).2.2.2.2.2 i h).2.2 k V
   have hrel : ∀ j, i ≤ j → 0 < (A.N j).relIndex (A.N i) ∧
       ((A.N j).relIndex (A.N i) : ℝ) ≤ (A.N j).index := by
@@ -85,13 +85,13 @@ theorem limit_bound_step : LimitBoundStep := by
     refine ⟨Nat.pos_of_ne_zero fun h0 => by rw [h0, zero_mul] at hmul; omega, ?_⟩
     rw [← hmul]; exact_mod_cast Nat.le_mul_of_pos_right _ hi
   have hExistsF : ∀ j, ∃ f : A.recursiveStep j → ℂ, (¬ i ≤ j → f = 0) ∧ ∀ h : i ≤ j,
-      f ∈ (V.pull (A.exists_power_series_correction h)).boundedStepPoints (L ∘ A.exists_power_series_correction h) ∧
-      (∀ x ∈ V.Ω, ∀ B : Finset (A.recursiveStep j), (∀ w ∈ B, A.exists_power_series_correction h w = x) →
+      f ∈ (V.pull (A.transitionMap h)).boundedStepPoints (L ∘ A.transitionMap h) ∧
+      (∀ x ∈ V.Ω, ∀ B : Finset (A.recursiveStep j), (∀ w ∈ B, A.transitionMap h w = x) →
         ∑ w ∈ B, ‖f w‖ ^ 2 ≤ max C₀ 0 * Real.exp (L x)) ∧
-      (c * (A.N j).index ≤ dim ((V.pull (A.exists_power_series_correction h)).boundedStepPoints (L ∘ A.exists_power_series_correction h)) →
-        ∃ w, A.exists_power_series_correction h w ∈ V.Ω ∧ V.p (A.exists_power_series_correction h w) ∈ K' ∧ c ≤ C₁ * V.indexWeight * ‖f w‖ ^ 2) := by
+      (c * (A.N j).index ≤ dim ((V.pull (A.transitionMap h)).boundedStepPoints (L ∘ A.transitionMap h)) →
+        ∃ w, A.transitionMap h w ∈ V.Ω ∧ V.p (A.transitionMap h w) ∈ K' ∧ c ≤ C₁ * V.indexWeight * ‖f w‖ ^ 2) := by
     intro j
-    by_cases hj : ∃ h : i ≤ j, c * (A.N j).index ≤ dim ((V.pull (A.exists_power_series_correction h)).boundedStepPoints (L ∘ A.exists_power_series_correction h))
+    by_cases hj : ∃ h : i ≤ j, c * (A.N j).index ≤ dim ((V.pull (A.transitionMap h)).boundedStepPoints (L ∘ A.transitionMap h))
     · obtain ⟨h, hdim⟩ := hj
       obtain ⟨he, hle⟩ := hrel j h
       obtain ⟨f, hf, hb, hw⟩ := exists_section_with_large_value additionLawsExistIff hV hL hbound hPropagate he (hcover j h) hc
@@ -116,7 +116,7 @@ theorem limit_bound_step : LimitBoundStep := by
     intro j O σ hσ
     by_cases hij : i ≤ j
     · have hQuotCont : Continuous (Quotient.mk'' : A.Z → A.recursiveStep j) := continuous_quotient_mk'
-      have hPullComp : (V.pull (A.exists_power_series_correction hij)).IsLocalSection O ((Quotient.mk'' : A.Z → A.recursiveStep j) ∘ σ) :=
+      have hPullComp : (V.pull (A.transitionMap hij)).IsLocalSection O ((Quotient.mk'' : A.Z → A.recursiveStep j) ∘ σ) :=
         ⟨hσ.1, hQuotCont.comp_continuousOn hσ.2.1, fun ξ hξ => hσ.2.2 ξ hξ⟩
       exact ((hf j hij).1).1 O _ hPullComp
     · have h0 : s j = 0 := funext fun z => by simp [s, hfZero11 j hij]
@@ -145,7 +145,7 @@ theorem limit_bound_step : LimitBoundStep := by
       have h4 := (A.residual.1 j).1.conj_mem _ (h3 ▸ m.2) (a : A.G)⁻¹
       simpa [mul_assoc] using h4
     have hB : ∀ w ∈ B.image (fun g : A.N i => (Quotient.mk'' ((a * g) • z) : A.recursiveStep j)),
-        A.exists_power_series_correction hij w = Quotient.mk'' z := by
+        A.transitionMap hij w = Quotient.mk'' z := by
       intro w hw
       obtain ⟨g, -, rfl⟩ := Finset.mem_image.1 hw
       exact hPairProperty.inv _ _

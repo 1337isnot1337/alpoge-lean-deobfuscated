@@ -66,7 +66,7 @@ def approximationBound2 (p : ℕ) (η : ℝ) : ℕ := ⌈p / (ratio_const_of_sq_
 open Classical in
 def gradedFamily (p : ℕ) (U : Set ℝ) (η : ℝ) : Finset ℝ :=
   ((Finset.range (approximationBound2 p η)).image (gridPoint2 1 η 1)).filter fun l => joinShiftedUnit η l ⊆ U
-def exists_power_series_correction (p : ℕ) (U : Set ℝ) (η : ℝ) (g : ℝ → ℝ≥0) : ℝ → ℝ≥0 :=
+def windowApprox (p : ℕ) (U : Set ℝ) (η : ℝ) (g : ℝ → ℝ≥0) : ℝ → ℝ≥0 :=
   ∑ l ∈ gradedFamily p U η, g (lo η l) • windowIndicator η l
 
 open Classical in
@@ -77,7 +77,7 @@ theorem exists_grid_index_of_mem2 (hl : l ∈ gradedFamily p U η) : ∃ k, grid
   obtain ⟨k, -, hk⟩ := Finset.mem_image.1 (Finset.mem_filter.1 hl).1
   exact ⟨k, hk⟩
 
-theorem window_approx_eq_zero_outside (hμ : μ ∉ U) : exists_power_series_correction p U η g μ = 0 :=
+theorem window_approx_eq_zero_outside (hμ : μ ∉ U) : windowApprox p U η g μ = 0 :=
   window_sum_apply_of_not_mem (fun l => g (lo η l)) fun _ hl h => hμ (window_subset_of_mem_centers hl h)
 
 section GridBounded
@@ -111,7 +111,7 @@ theorem le_ratio_pow_window_count : (p : ℝ) ≤ ratio_const_of_sq_eq η ^ appr
   linarith
 
 theorem exists_nearby_point_of_closed_ball_subset (hμ : μ ∈ Set.Ioo 1 (p : ℝ)) (off : ∀ k : ℕ, μ ≠ ratio_const_of_sq_eq η ^ k)
-    (ball : Metric.closedBall μ (η * μ) ⊆ U) : ∃ x, dist x μ ≤ η * μ ∧ exists_power_series_correction p U η g μ = g x := by
+    (ball : Metric.closedBall μ (η * μ) ⊆ U) : ∃ x, dist x μ ≤ η * μ ∧ windowApprox p U η g μ = g x := by
   obtain ⟨r1, r2, -⟩ := ratio_bounds hη hEtaLtQuarter
   obtain ⟨k, hPowLeMu, hMuLtNextPow⟩ := exists_nat_pow_near (x := μ) hμ.1.le r1
   have below : ratio_const_of_sq_eq η ^ k < μ := lt_of_le_of_ne hPowLeMu (off k).symm
@@ -133,15 +133,15 @@ theorem exists_nearby_point_of_closed_ball_subset (hμ : μ ∈ Set.Ioo 1 (p : �
   · classical exact Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨k, Finset.mem_range.2 hKLtCutoff, rfl⟩, sub⟩
 
 theorem combined_span_mono (hU : U ⊆ Set.Ioo 1 (p : ℝ)) {C : ℝ≥0} (hC : ∀ x ∈ Set.Ico (1 : ℝ) p, g x ≤ C)
-    (μ : ℝ) : exists_power_series_correction p U η g μ ≤ C := by
+    (μ : ℝ) : windowApprox p U η g μ ≤ C := by
   by_cases h : ∃ l ∈ gradedFamily p U η, μ ∈ joinShiftedUnit η l
   · obtain ⟨l, hl, hμ⟩ := h
     have e := lo_ge_one_and_hi_le_of_subset hη (window_pos hη hEtaLtQuarter hl) ((window_subset_of_mem_centers hl).trans hU)
     have hLoSpec := lo_lt_hi2 hη (window_pos hη hEtaLtQuarter hl)
-    exact (show exists_power_series_correction p U η g μ = g (lo η l) from
+    exact (show windowApprox p U η g μ = g (lo η l) from
       window_sum_apply_of_mem (interior_windows_separated hη hEtaLtQuarter) _ hl hμ).trans_le (hC _ ⟨by linarith, by linarith⟩)
   · simp only [not_exists, not_and] at h
-    exact (show exists_power_series_correction p U η g μ = 0 from window_sum_apply_of_not_mem _ h).trans_le zero_le
+    exact (show windowApprox p U η g μ = 0 from window_sum_apply_of_not_mem _ h).trans_le zero_le
 
 end GridBounded
 
@@ -159,7 +159,7 @@ theorem tendsto_mesh_zero : Tendsto clippedFloor atTop (𝓝 0) := by
 
 theorem tendsto_approximation_indicator (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 1 (p : ℝ)) (hg : Continuous g)
     (off : ∀ n k : ℕ, μ ≠ ratio_const_of_sq_eq (clippedFloor n) ^ k) :
-    Tendsto (fun n => exists_power_series_correction p U (clippedFloor n) g μ) atTop (𝓝 (U.indicator g μ)) := by
+    Tendsto (fun n => windowApprox p U (clippedFloor n) g μ) atTop (𝓝 (U.indicator g μ)) := by
   by_cases hμU : μ ∈ U
   swap
   · simp only [Set.indicator_of_notMem hμU, window_approx_eq_zero_outside hμU]; exact tendsto_const_nhds
@@ -175,13 +175,13 @@ theorem tendsto_approximation_indicator (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 1 (
   rw [he]; exact hDeltaControl x (hx.trans_lt (hn.trans_le (min_le_left _ _)))
 
 variable [Fact p.Prime]
-theorem window_approx_admissible : isAdmissibleWeight p (exists_power_series_correction p U η g) :=
+theorem window_approx_admissible : isAdmissibleWeight p (windowApprox p U η g) :=
   Finset.sum_induction _ (isAdmissibleWeight p) (fun _ _ h h' => h.add h') (isAdmissibleWeight.const 0)
     fun l _ => (window_indicator_admissible η l).smul _
 
 theorem tendsto_scaled_step_integral (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 1 (p : ℝ)) (hg : Continuous g)
     (hg' : isAdmissibleWeight p g) :
-    Tendsto (fun n => ∫ μ, ((U.indicator g μ : ℝ≥0) - exists_power_series_correction p U (clippedFloor n) g μ : ℝ) ^ 2 ∂logMeasure p)
+    Tendsto (fun n => ∫ μ, ((U.indicator g μ : ℝ≥0) - windowApprox p U (clippedFloor n) g μ : ℝ) ^ 2 ∂logMeasure p)
       atTop (𝓝 0) := by
   obtain ⟨C, hC⟩ := hg'.2
   have hC' : ∀ x ∈ Set.Ico (1 : ℝ) p, g x ≤ C := fun x hx => hC ⟨x, hx, rfl⟩
@@ -196,7 +196,7 @@ theorem tendsto_scaled_step_integral (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 1 (p :
     have b := NNReal.coe_le_coe.2 (combined_span_mono (mesh_pos n) (mesh_lt_quarter n) hU' hC' μ)
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
     exact sq_le_sq' (by linarith [NNReal.coe_nonneg (U.indicator g μ)])
-      (by linarith [NNReal.coe_nonneg (exists_power_series_correction p U (clippedFloor n) g μ)])
+      (by linarith [NNReal.coe_nonneg (windowApprox p U (clippedFloor n) g μ)])
   · filter_upwards [ae_not_mem_countable (p := p)
       (Set.countable_range fun q : ℕ × ℕ => ratio_const_of_sq_eq (clippedFloor q.1) ^ q.2)] with μ hμ
     have t := NNReal.tendsto_coe.2 (tendsto_approximation_indicator hU hU' hg fun n k h => hμ ⟨(n, k), h.symm⟩)

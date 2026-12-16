@@ -111,7 +111,7 @@ def contextLawsReduction : Prop := ForMostGoodPrimesLawsHold → LogNormAndHouse
   GridPointsBase → PresentationLiftCondition →
   FrameContextLaws
 
-structure AuxiliaryParameterEstimates : Prop where
+structure SlopeReductionSteps : Prop where
   finish : representationTransferReduction
   slopeChain : representationConsequence
   transferStep3 : ScaleAssemblyReduction

@@ -104,7 +104,7 @@ theorem cover_path_monodromy_of_ingredients : AnalyticUniformization.hLambdaBoun
   obtain ⟨C, hCBound, two⟩ := two R₀ hR
   refine ⟨6 * C + 10, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 1) hCBound)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible apply GrowthBounds.Le.add
@@ -432,7 +432,7 @@ theorem approximable_reduction_holds : AnalyticUniformization.hLambdaBounds → 
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₁)
     have hUpBound := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₂)
     have hC0Bound := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 2 hC0Le)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _

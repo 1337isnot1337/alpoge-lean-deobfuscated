@@ -29,7 +29,7 @@ import P.GeometricBounds.N.NormalizedHeightBoundDerivation
 
 namespace ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
+theorem log_jacobian_and_span_steps : LogJacobianAndSpanSteps :=
   ⟨derive_log_jac_bounds_at_coord_places, derive_residue_independent_subset, derive_uniformizer_log_jac_bound,
       derive_power_lift_unit_bound, derive_good_discriminant_exists, bounded_denominator_reduction,
     bounded_integral_span_of_generator, derive_form_space_span_exists, derive_bounded_divisorial_witness,

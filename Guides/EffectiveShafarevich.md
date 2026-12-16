@@ -434,7 +434,7 @@ the chart transfer for the threshold.
 $\mathrm{jump2}^{[15]}(\mathrm{jump2}^{[8]}(\mathrm{importedBaseBound}\ \mathrm{importedConstantZero}\ \mathrm{importedBlockSize}))(g+d)$
 ([`EffectivePlaneModelBounds.lean:16–21`](../Edition/P/Arithmetic/E/EffectivePlaneModelBounds.lean#L16-L21)). The eight-jump input
 `negative_local_log_sum_eight_jumps` ([`EffectiveLocalLogSumEstimates.lean:96–99`](../Edition/P/Arithmetic/E/EffectiveLocalLogSumEstimates.lean#L96-L99)) is
-assembled from `slope_one_ingredients` (lines 54–89 of the same file — Witt, vanishing, and height-transfer components, each an upstream theorem) and the two
+assembled from `witt_lift_and_elimination_steps` (lines 54–89 of the same file — Witt, vanishing, and height-transfer components, each an upstream theorem) and the two
 `baseBound_properties` components, via `local_log_sum_bound_of_prime_selection`; `.to_projective_filtration_bound` converts it to the `IsWittGluingLogBound`
 needed by the fifteen-jump theorem. This is the deepest imported input of the whole proof: the local logarithmic sum estimate at scale $J/m$. Everything after
 it in this guide is growth bookkeeping.

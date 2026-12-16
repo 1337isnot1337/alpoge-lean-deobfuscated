@@ -50,7 +50,7 @@ private theorem height_bound_induction (h : EliminationBound e C) (hf : Injectiv
     ∀ (n : ℕ) (A : Finset Z) (G : Z → MvPolynomial Z ℤ), A.card < t →
       Fintype.card Z + r * Fintype.card ι ≤ n →
       r ≤ n → (∀ b ∉ range f, Small2 Sum.isLeft n (R b)) → (∀ i ∉ A, Small2 (fun _ => ()) n (G i)) →
-      IsRegularCoordinateSystem2 (Subtype.val : A → Z) G z → (exists_power_series_correction e)^[t] n ≤ T →
+      IsRegularCoordinateSystem2 (Subtype.val : A → Z) G z → (stepBound e)^[t] n ≤ T →
       r * η ≤ (Fintype.card Z + 1) * logHeight z + μ +
         (∑ m ∈ Finset.range T, C m (finrank ℚ F) : ℕ) * (1 + Real.log |(discr F : ℝ)|) := by
   classical
@@ -58,8 +58,8 @@ private theorem height_bound_induction (h : EliminationBound e C) (hf : Injectiv
   | zero => exact fun _ _ _ h0 => absurd h0 (Nat.not_lt_zero _)
   | succ t ih =>
   intro n A G hA hn hr hR hG hz hT
-  have hT' : exists_power_series_correction e n ≤ T := (le_iterate_correction e t _).trans hT
-  have hs : n ≤ exists_power_series_correction e n := le_iterate_correction e 1 n
+  have hT' : stepBound e n ≤ T := (le_iterate_correction e t _).trans hT
+  have hs : n ≤ stepBound e n := le_iterate_correction e 1 n
   by_cases hc : ∃ H : MvPolynomial (A ⊕ Fin r × σ) ℤ, H ≠ 0 ∧ Small2 glue2 (e n) H ∧
     specialize8 (z ∘ Subtype.val) H = 0
   · obtain ⟨H, h0, hH, hSum21⟩ := hc
@@ -67,7 +67,7 @@ private theorem height_bound_induction (h : EliminationBound e C) (hf : Injectiv
       (by simpa using small_rename_of_injective (β' :=
         fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hSum21
     obtain ⟨G', h4, h5, s, hCont20⟩ := exists_small_relation_nonsingular h1 h2 h3
-    refine ih (exists_power_series_correction e n) _ _ (by
+    refine ih (stepBound e n) _ _ (by
       have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
       (fun b hb => small_mono34 (hR b hb) hs) (fun i hi => ?_) (nondegenerate_erase_update2 hz h5 hCont20) hT
     by_cases his : i = s
@@ -110,7 +110,7 @@ private theorem height_bound_induction (h : EliminationBound e C) (hf : Injectiv
     add_nonneg zero_le_one (Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F)))
   have hCont20 : C n (finrank ℚ F) ≤ ∑ m ∈ Finset.range T, C m (finrank ℚ F) :=
     Finset.single_le_sum (f := fun m => C m (finrank ℚ F)) (fun _ _ => Nat.zero_le _)
-      (Finset.mem_range.2 (lt_of_lt_of_le (by unfold exists_power_series_correction; omega) hT'))
+      (Finset.mem_range.2 (lt_of_lt_of_le (by unfold stepBound; omega) hT'))
   nlinarith [mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCont20) h5,
     mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCardLe) h3]
 

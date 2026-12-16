@@ -45,7 +45,7 @@ def frameSeriesHeightStmt : Prop := ∀ (D : Datum2) (C : D.ThetaFamilyData) (s 
     (∀ a, x (g.o a) = (a : K)) → Formula (d := d) s g x ψ W →
     (∀ j (ν : _ →₀ ℕ), ν.degree ≤ J → HasBoundedDenominator2 X ((ψ (g.f j)).coeff ν)) → ∀ i (ν : _ →₀ ℕ), ν.degree ≤ J → HasBoundedDenominator2 (X ^ c) ((W i).coeff ν)
 def definingEquationHeightStmt : Prop := ∀ s : TaggedSlotIndex, (∀ a : Vec2 s.s.N ℂ, (∀ Z, ActiveKeysBounded s.H s.μ ⊤ Z → ∀ i, s.H.wt i ⬝ᵥ s.μ = -1 → (ex s.H Z *ᵥ a) i = 0) → a = 0) →
-  PureShimuraBounds2.Y.ExponentVector (PureShimuraBounds2.Y.Condition s) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun (c : ℕ) => ∀ (X : ℝ) Λ (q : SquareMatrix s.s.N ℂ) (W Z : Vec2 s.s.N (MvPowerSeries (Fin (generatorPencil s Λ)) ℂ)), 2 ≤ X → Lie.isAutomorphismMatrix s.H.L q → ActiveKeysBounded s.H s.μ ⊤ W →
+  PureShimuraBounds2.Y.ExponentVector (PureShimuraBounds2.Y.Condition s) (PureShimuraBounds2.Y.affineLineGrading 1) PureShimuraBounds2.Y.Condition fun (c : ℕ) => ∀ (X : ℝ) Λ (q : SquareMatrix s.s.N ℂ) (W Z : Vec2 s.s.N (MvPowerSeries (Fin (negOneWeightCard s Λ)) ℂ)), 2 ≤ X → Lie.isAutomorphismMatrix s.H.L q → ActiveKeysBounded s.H s.μ ⊤ W →
     ActiveKeysBounded s.H s.μ Λ Z → (∀ i, (W i).constantCoeff = 0 ∧ (Z i).constantCoeff = 0) →
     Function.Injective (of fun a k => MvPowerSeries.coeff (Finsupp.single k 1) (Z a)).mulVec →
     isWeightTriangular s.H s.μ (ex s.H (-Z) * q.map MvPowerSeries.C * ex s.H W) → (∀ i (ν : _ →₀ ℕ), ν.degree ≤ 3 → HasBoundedDenominator2 X ((W i).coeff ν)) →

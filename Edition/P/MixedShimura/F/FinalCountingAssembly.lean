@@ -84,13 +84,13 @@ theorem combined_constant_le_towerBound {R n M i x r e m c B ι : ℕ} (hR : Con
   have cn : ∀ {k}, Le 1 (E k R) n := (ad (A le_rfl) (A le_rfl)).of_le2 hn
   have hBLe : ∀ {k}, Le 4 (E k R) B := ((ad (mu hFourLe (mu cn cn)) n1).of_le2 hB.le).mono (by norm_num)
   have ci : Le 4 (E 11 R) ι := ((mu (mu (ad cn cn) (ad cn cn)) (mu (ad cn cn) (ad cn cn))).of_le2 hι.le).mono (by norm_num)
-  have hTowerBound := ((GrowthBounds.tower_mono_height (GrowthBounds.exists_power_series_correction hR ((ad ci (Le.discriminant_estimates_le_bound (j := 0) (a := 40))).mono (by norm_num))) _).trans
-    (GrowthBounds.tower_mono_base _ (GrowthBounds.exists_power_series_correction hR ((ad (ad (ad (ad (ad (mu (A le_rfl) (A le_rfl)) (mu hFourLe (A hM))) (mu (ad (ad hBLe hBLe) n1) hThreeLe))
+  have hTowerBound := ((GrowthBounds.tower_mono_height (GrowthBounds.le_E_succ_of_Le hR ((ad ci (Le.discriminant_estimates_le_bound (j := 0) (a := 40))).mono (by norm_num))) _).trans
+    (GrowthBounds.tower_mono_base _ (GrowthBounds.le_E_succ_of_Le hR ((ad (ad (ad (ad (ad (mu (A le_rfl) (A le_rfl)) (mu hFourLe (A hM))) (mu (ad (ad hBLe hBLe) n1) hThreeLe))
       (mu (ad (Le.pairSub (j := 0) hm) n1) (A he))) ci) (Le.pairSub (j := 0) (GrowthBounds.E_mono_index (show 9 ≤ 11 by norm_num) R))).mono
         (by norm_num))))).trans (GrowthBounds.E_succ 12 R).ge
   have hXLe : Le 2 (E 13 R) x := (ad (mu (A hr) (A hr)) n1).of_le2 hx
   have cg : Le 6 (E 13 R) c := ((mu (A hi).factorial3 (pow_le_of_le_max (mu hFourLe (A hM)) (mu hXLe (A hi)))).of_le2 hc).mono (by norm_num)
-  exact (GrowthBounds.exists_power_series_correction hR ((mu (mu (mu (mu cg (pow_le_of_le_max (A hi) hXLe)) (mu hBLe hBLe)) (Le.pairSub (j := 0) hTowerBound)) (ad (A le_rfl) hThreeLe)).mono
+  exact (GrowthBounds.le_E_succ_of_Le hR ((mu (mu (mu (mu cg (pow_le_of_le_max (A hi) hXLe)) (mu hBLe hBLe)) (Le.pairSub (j := 0) hTowerBound)) (ad (A le_rfl) hThreeLe)).mono
     (by norm_num))).trans (GrowthBounds.E_mono_index (by norm_num) R)
 
 attribute [local irreducible] rangeSubfield2

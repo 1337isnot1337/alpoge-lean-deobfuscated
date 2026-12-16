@@ -114,12 +114,12 @@ theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieA
     exact GrowthBounds.cross_layer_cons_zero b (.add (.mul (.add (.pairSub hDimBound) (.pairSub hDimBound)) (.add (.pairSub hDimBound) (.pairSub hDimBound))) (.pairSub hnRPrime))⟩
   have hPhiProp : ∀ ν, ProjectiveVarieties2.N.SizeAtMost2 ν (E 1 R) (Φ e) := fun ν => .importedIteratedJumpAckermannBound (fun p k => EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties (hRhoSpec k) ν p.1 p.2) (EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties sα ν)
   obtain ⟨C, hC, hCSpec⟩ := (hPhiProp 0).exists_bounded_inner_inverse
-  have hd : (E 1 (E 1 R)).factorial ≤ E 2 (E 1 R) := GrowthBounds.exists_power_series_correction hFactE.1 (Le.factorial3 (.pairSub le_rfl))
+  have hd : (E 1 (E 1 R)).factorial ≤ E 2 (E 1 R) := GrowthBounds.le_E_succ_of_Le hFactE.1 (Le.factorial3 (.pairSub le_rfl))
   have d0 := (E 1 (E 1 R)).factorial_pos
   have hDenProp : Support2 ((E 1 (E 1 R)).factorial : ℚ)⁻¹ (Φ e) := fun p k => den (hPhiProp 1 p k)
   have iC : Support2 ((E 1 (E 1 R)).factorial : ℚ)⁻¹ C := fun p k => den (hCSpec p k)
   generalize (E 1 (E 1 R)).factorial = d at hd d0 hDenProp iC
-  have hc : N * d * d ≤ E 3 (E 1 R) := GrowthBounds.exists_power_series_correction hFactE.1 (.mul (.mul (.pairSub (GrowthBounds.le_E_of_le 2 (hTarget.trans (GrowthBounds.le_E 1 R)))) (.pairSub hd)) (.pairSub hd))
+  have hc : N * d * d ≤ E 3 (E 1 R) := GrowthBounds.le_E_succ_of_Le hFactE.1 (.mul (.mul (.pairSub (GrowthBounds.le_E_of_le 2 (hTarget.trans (GrowthBounds.le_E 1 R)))) (.pairSub hd)) (.pairSub hd))
   have c0 : 0 < N * d * d := by positivity
   have ce : (d : ℚ)⁻¹ * ((N * d * d : ℕ) * (d : ℚ)⁻¹) = N := by
     have : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.2 d0.ne'
@@ -132,7 +132,7 @@ theorem congruence_level_embedding_holds (a : OptimalSubvarietyInputs) (x : LieA
   obtain ⟨s1, s2, hThreeMoreIter, hFrame, -, hDominatesAck⟩ := ShimuraComponentBounds.E.separated_bound_mono s (lt_growth_self f R).le
   refine ⟨rescaledEmbedding e h' (by rw [inv_inv]; exact Rat.den_natCast c), ⟨s1, s2, hThreeMoreIter, hFrame, fun k p q => ?_, hDominatesAck⟩, fun M Λ lv hLambda G γ m i j => ?_⟩
   · have := PureShimuraBounds2.B.heightAtMost_mono (PureShimuraBounds2.B.heightAtMost_mul (PureShimuraBounds2.B.heightAtMost_mul (gradingPoly t p) (EffectiveIndex.matrix_size_of_algebraic_bound algebraic_height_properties (hRhoSpec k) 3 p q)) (gradingPoly (PureShimuraBounds2.B.HeightLinearAlgebra.height_at_most_inv t) q))
-      ((GrowthBounds.exists_power_series_correction hFactE.1 (.mul (.mul (.pairSub hc) (.pairSub le_rfl)) (.pairSub hc))).trans l)
+      ((GrowthBounds.le_E_succ_of_Le hFactE.1 (.mul (.mul (.pairSub hc) (.pairSub le_rfl)) (.pairSub hc))).trans l)
     change PureShimuraBounds2.flagWeightsSatisfy _ (powAct (c : ℚ)⁻¹ (e.ρ (Pi.single k 1)) p q)
     rw [powAct_eq_conj2, logHeight2, logHeight2, mul_diagonal, diagonal_mul]
     exact ShimuraComponentBounds.E.flagWeights_of_num_den_le this.1 this.2

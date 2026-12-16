@@ -2203,7 +2203,7 @@ theorem twisted_fiber_of_height_bounds (o : Hypotheses) : PureShimura2.hPowDiv2.
 theorem pow_div_torsion_fiber_input (o : Hypotheses) : PureShimura2.hPowDiv2.FiberDegreeConstancy :=
   PureShimura2.hKDLeW.proj (projective_theta_image_invariance2 o) (chart_bound_scale o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (pow_div_torsion_reduction o) (twisted_fiber_of_height_bounds o)
 theorem w_fiber_input (o : Hypotheses) : PureShimura2.W.UniformApproximationBound2 :=
-  PureShimura2.hKDLeW.exists_power_series_correction (projective_theta_image_invariance2 o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (pow_div_height_reduction o) (pow_div_torsion_fiber_input o)
+  PureShimura2.hKDLeW.uniform_approximation_bound (projective_theta_image_invariance2 o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (local_charts_of_scaled_bounds2 o) (pow_div_height_reduction o) (pow_div_torsion_fiber_input o)
 theorem div_mul_projective_input (o : Hypotheses) : PureShimura2.hDivMulLe.approxByModularForm :=
   PureShimura2.hDivMulLe.Std.standard_statement (projective_theta_image_invariance2 o) (adic_lift_paired_flag_transfer o) (side_family_kernel_input o) (adic_lift_extension o) (numerical_bounds3 o) (scaled_chart_reduction o) (weight_basis_eigen_relation o) (pow_div_height_bounds o) (pow_div_fiber_input o) (w_fiber_input o) (div_mul_positivity_input o)
 theorem div_mul_inverse_input (o : Hypotheses) : PureShimura2.hDivMulLe.productApproxExpDecay :=

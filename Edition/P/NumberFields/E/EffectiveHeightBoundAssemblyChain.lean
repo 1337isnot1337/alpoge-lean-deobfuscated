@@ -36,7 +36,7 @@ theorem analytic_inputs_assembly (f : ArithmeticTransferInputs) (jump_iterate_pr
     (base : powerSumAuxiliaryStep) (three_step_transfer : auxiliaryWittTransferStep) (hFixedLift : perturbationFamilyStep) (taylor : derivativeCoordStabilityStep)
     (elimination_bounds_of_lift : derivativeIdealLiftStep) (family : derivativeShiftCoordStep) (Lemmas2 : projectiveActionStep)
     (classes : auxiliaryFromLabelsStep) (count : BoundedLabelCountOfLift) (forms2 : labelFamilyEffectiveStep) (wide : primeSelectionStep)
-    (short : IntegralApproximationOfRemainder) (algebra : ExplicitInequalities2.productChainToMultipointVanishing) (slope_one_ingredients : ExplicitInequalities2.vanishingToModularRelation)
+    (short : IntegralApproximationOfRemainder) (algebra : ExplicitInequalities2.productChainToMultipointVanishing) (vanishingToRelation : ExplicitInequalities2.vanishingToModularRelation)
     (decomposition2 : quotientHeightStep) (merge : ExplicitInequalities2.residueToUnitAdjustment) (diagonalStep : ExplicitInequalities2.DegreeOneTransferOfAuxiliaryBounds)
     (lifts : ExplicitInequalities2.PeriodTransferOfLevelDownwardClosure) (cover : ExplicitInequalities2.AllDegreesTransferOfDegreeOne) (formula : ExplicitInequalities2.labelHeightAlgebraicityStep)
     (gate : importedModelRelationStep) : ModelRelationOfPrimeSelection := by
@@ -48,7 +48,7 @@ theorem analytic_inputs_assembly (f : ArithmeticTransferInputs) (jump_iterate_pr
   have al := h₀.holds_above_succ_of_lift 0 fun _ h => algebra jump_iterate_property _ _ h
   have sp := h₀.holds_above_succ_of_lift 0 fun _ h => importedLogarithmicSpecialBound _ _ h
   have sh := h₀.holds_above_succ_of_lift 0 fun _ h => short f.derivAtRoot f.remainder _ _ h
-  have st := h₀.holds_above_succ_of_lift 1 fun _ h => slope_one_ingredients f.transferCost f.cancel _ _ h (wi.at h₀ 1) (al.at h₀ 1) (sh.at h₀ 1) (sp.at h₀ 1)
+  have st := h₀.holds_above_succ_of_lift 1 fun _ h => vanishingToRelation f.transferCost f.cancel _ _ h (wi.at h₀ 1) (al.at h₀ 1) (sh.at h₀ 1) (sp.at h₀ 1)
   replace st := (st.next h₀).next h₁
   replace sp := (sp.next h₀).next h₁
   have rj := h₁.holds_above_jump_of_iterated_lift fun _ h => hHenselStep _ _ h

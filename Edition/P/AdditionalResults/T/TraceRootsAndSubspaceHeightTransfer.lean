@@ -125,7 +125,7 @@ theorem small_traceZero_subspace (h R x : ℕ) (τ : CoordinateFamily h) (U : Su
   rw [Fintype.card_fin] at g1
   have hm' := hm.trans (le_E 2 R)
   refine joint_consequence_of_inputs (V := U ⊓ LinearMap.ker l) ε (PureShimura2.FiniteCoords.PeriodDomainPowers.sub2 hcBound _ A G x _ a1 g1 (fun v hWitness => (a3 v).1 hWitness.1) fun s => ?_) ((discriminant_estimates_le_bound _ m c x).trans
-    (Nat.pow_le_pow_right (by omega) (up (exists_power_series_correction (k := 2) hundred_le_lam (.add (.mul (.pairSub hm') (.pairSub hm')) (.add (.mul (.add (.mul (.pow (.add .discriminant_estimates_le_bound (.pairSub hm'))
+    (Nat.pow_le_pow_right (by omega) (up (le_E_succ_of_Le (k := 2) hundred_le_lam (.add (.mul (.pairSub hm') (.pairSub hm')) (.add (.mul (.add (.mul (.pow (.add .discriminant_estimates_le_bound (.pairSub hm'))
       (.mul (.mul (.pairSub hm') (.pairSub hm')) (.pairSub hm'))) (.pow (.pairSub hm') .discriminant_estimates_le_bound)) .discriminant_estimates_le_bound) (.pairSub lc)) .discriminant_estimates_le_bound))))))
   rw [← g2]
   have : ∑ j, s j • ∑ k, t j k = Complex.I / 2 * (l (hMax2 ε (s ᵥ* ThetaMatrixArithmetic.queryKey A)) : ℝ) := by

@@ -31,7 +31,7 @@ import P.GeometricBounds.A.AdaptedRetractPermutationAction
 namespace ArithmeticCore.MilnorWood2.StepBounds.WordMonodromy
 open Monodromy
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem monodromy_data_steps : MonodromyDataSteps where
   erase := generator_erasure_properties
   cm_totally_imaginary := retract_eq_one_of_closed_fixed
   cm_real_subfield := closed_edge_reduction
@@ -44,7 +44,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   cm_main := monodromy_group_from_adapted_retracts
 
 theorem cmFieldPropertiesProof : MonodromyInputs := by
-  have o := Order.slope_one_ingredients
+  have o := Order.word_order_and_analytic_steps
   have normalForm := o.normalForm
   have branch := o.branch normalForm
   have branchData := o.branchData normalForm branch (o.normalBranch normalForm branch)
@@ -63,7 +63,7 @@ theorem cmFieldPropertiesProof : MonodromyInputs := by
   exact ⟨normalForm, branch, branchData, o.inputData o.initialInput2, hOrderBase2, o.hOrderStep, hNormal2, hNormalConsequence,
     hBranchStep, chain, hChain8, leastData, hBranchChain2, hNormalStep⟩
 
-theorem word_monodromy_properties : StepConclusions := slope_one_ingredients.top cmFieldPropertiesProof
+theorem word_monodromy_properties : StepConclusions := monodromy_data_steps.top cmFieldPropertiesProof
 
 theorem monodromy_package_assembled : MonodromyConclusions where
   walkTrace := cmFieldPropertiesProof.hNormal2

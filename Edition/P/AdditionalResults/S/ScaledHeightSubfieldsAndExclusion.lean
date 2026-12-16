@@ -25,7 +25,7 @@ theorem height_le_of_max_valuation_pow_le {a : ι → σ.Q} (b : κ → σ.Q) (b
   refine (h O).trans ?_
   rw [e, e', ← map_mul]
   exact valuation_le_max_valuation O (fun p : κ × κ' => b p.1 * b' p.2) (m, m')
-theorem exists_power_series_correction {a b d g : σ.Q} (hg : g ≠ 0) (ha : c * σ.indicatorWeight ![1, a] ≠ ⊤) (hb : c * σ.indicatorWeight ![1, b] ≠ ⊤)
+theorem mul_indicatorWeight_ne_top_of_valuation_bound {a b d g : σ.Q} (hg : g ≠ 0) (ha : c * σ.indicatorWeight ![1, a] ≠ ⊤) (hb : c * σ.indicatorWeight ![1, b] ≠ ⊤)
     (h : ∀ O : ValuationSubring σ.Q, O.valuation g * max 1 (O.valuation d) ≤ max 1 (O.valuation a) * max 1 (O.valuation b)) :
     c * σ.indicatorWeight ![1, d] ≠ ⊤ :=
   ne_top_of_le_ne_top (add_ne_top.2 ⟨ha, hb⟩) ((mul_le_mul_right (σ.ultraHeight_le_add_of_valuation_bound hg fun O _ => h O) c).trans_eq (mul_add _ _ _))
@@ -35,19 +35,19 @@ theorem const_one_bounded : c * σ.indicatorWeight ![1, 1] ≠ ⊤ := by
 def boundedSubfield (c : ℝ≥0∞) : Subfield σ.Q where
   carrier := {a | c * σ.indicatorWeight ![1, a] ≠ ⊤}
   one_mem' := const_one_bounded σ
-  zero_mem' := exists_power_series_correction σ one_ne_zero (const_one_bounded σ) (const_one_bounded σ) fun O => by simp
-  neg_mem' h := exists_power_series_correction σ one_ne_zero h (const_one_bounded σ) fun O => by simp
-  mul_mem' h h' := exists_power_series_correction σ one_ne_zero h h' fun O => by
+  zero_mem' := mul_indicatorWeight_ne_top_of_valuation_bound σ one_ne_zero (const_one_bounded σ) (const_one_bounded σ) fun O => by simp
+  neg_mem' h := mul_indicatorWeight_ne_top_of_valuation_bound σ one_ne_zero h (const_one_bounded σ) fun O => by simp
+  mul_mem' h h' := mul_indicatorWeight_ne_top_of_valuation_bound σ one_ne_zero h h' fun O => by
     rw [map_one, one_mul, map_mul]
     exact max_le (one_le_mul (le_max_left _ _) (le_max_left _ _)) (mul_le_mul' (le_max_right _ _) (le_max_right _ _))
-  add_mem' h h' := exists_power_series_correction σ one_ne_zero h h' fun O => by
+  add_mem' h h' := mul_indicatorWeight_ne_top_of_valuation_bound σ one_ne_zero h h' fun O => by
     rw [map_one, one_mul]
     exact max_le (one_le_mul (le_max_left _ _) (le_max_left _ _)) (Valuation.map_add_le _
       (le_mul_of_le_of_one_le (le_max_right _ _) (le_max_left _ _)) (le_mul_of_one_le_of_le (le_max_left _ _) (le_max_right _ _)))
   inv_mem' a h := by
     rcases eq_or_ne a 0 with rfl | a0
     · rwa [_root_.inv_zero]
-    refine exists_power_series_correction σ a0 h (const_one_bounded σ) fun O => ?_
+    refine mul_indicatorWeight_ne_top_of_valuation_bound σ a0 h (const_one_bounded σ) fun O => ?_
     rw [mul_max, ← map_mul, mul_inv_cancel₀ a0, map_one, max_self, mul_one, mul_one, max_comm]
 def K (c : ℝ≥0∞) : IntermediateField ℚ σ.Q := (boundedSubfield σ c).toIntermediateField fun q => by
   simpa using SubfieldClass.ratCast_mem (K0 σ c) q

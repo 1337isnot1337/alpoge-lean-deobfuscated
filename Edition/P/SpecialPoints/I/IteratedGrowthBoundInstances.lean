@@ -19,7 +19,7 @@ theorem hundred_le_lam (b : ℕ) : 2 ^ 2 ^ (b + 5) ≤ ack 6 b := by
         have := add_add_one_le_ack 4 b; omega))))
     _ = ack 4 (b + 1 + 1) := by rw [ack_succ_succ 3, ack_succ_succ 3]
     _ ≤ _ := (ack_succ_right_le_ack_succ_left _ _).trans (ack_succ_right_le_ack_succ_left _ _)
-theorem exists_power_series_correction (b : ℕ) : (b + 3) ^ (b + 3) ≤ 2 ^ 2 ^ (b + 5) := by
+theorem add_three_pow_self_le_two_pow_two_pow (b : ℕ) : (b + 3) ^ (b + 3) ≤ 2 ^ 2 ^ (b + 5) := by
   have h : (b + 3) * (b + 3) ≤ 2 ^ (b + 5) := by
     induction b with
     | zero => simp
@@ -58,7 +58,7 @@ instance : Support2 a a := ⟨le_rfl⟩
 theorem SizeLeIterate.nat_cast_bound (h : SizeLeIterate F k R a) : a ≤ iterate4 F k R := Nat.cast_le.1 h.le
 theorem SizeLeIterate.of_dist_le2 (h : a ≤ iterate4 F k R) : SizeLeIterate F k R a := ⟨Nat.cast_le.2 h⟩
 theorem SizeLeIterate.up (h : SizeCost.sizeCost c ≤ ((iterate4 F k R : ℝ) + 3) ^ (iterate4 F k R + 3)) : SizeLeIterate F (k + 1) R c := ⟨h.trans (by
-  rw [iterate_succ_apply2]; exact_mod_cast (exists_power_series_correction _).trans (γ.le _))⟩
+  rw [iterate_succ_apply2]; exact_mod_cast (add_three_pow_self_le_two_pow_two_pow _).trans (γ.le _))⟩
 theorem SizeLeIterate.hAngleMono (h : SizeCost.sizeCost c ≤ ((iterate4 F k R : ℝ) + 3) ^ 2) : SizeLeIterate F (k + 1) R c :=
   .up (h.trans (pow_le_pow_right₀ (by linarith [(iterate4 F k R).cast_nonneg (α := ℝ)]) (by omega)))
 set_option synthInstance.checkSynthOrder false in

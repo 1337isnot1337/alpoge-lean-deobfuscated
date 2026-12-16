@@ -117,7 +117,7 @@ private lemma assignment_card_product_le (𝓕 : GradedFunctionFamily) :
   calc (card 𝓕.W ^ card Λ) ^ card X ≤ ((2 ^ 𝓕.lw) ^ card Λ) ^ card X := by gcongr; exact 𝓕.card
     _ = _ := by rw [← pow_mul, ← pow_mul]; ring
 
-theorem HasLocalProductExpansion.exists_power_series_correction {U B : Type} [Fintype U] [Fintype B] {component2 : R → Option (ℕ × Bool)} (ok : 𝒜.withinBounds) (hk
+theorem HasLocalProductExpansion.exists_next_of_splitGadget {U B : Type} [Fintype U] [Fintype B] {component2 : R → Option (ℕ × Bool)} (ok : 𝒜.withinBounds) (hk
     : 𝒜.k < 𝒜.km)
     (hR : boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V) (q : (R → F) → (X → Λ → 𝒜.W) → Prop) (I : (R → F) → (X → Λ → 𝒜.W)
         → U → Prop)
@@ -136,7 +136,7 @@ theorem HasLocalProductExpansion.exists_power_series_correction {U B : Type} [Fi
         fun ω a => indicator2 (q (fun r => ω (.inl r)) a) * ∏ u, g' (fun r => ω (.inl r)) a u fun b => ω
             (.inr (u, b)) := by
   obtain ⟨C, _, st, op, hFirstProp, h2', hThirdProp, hFourthProp, h5, h6, h7, hLabelCardLeEightSq⟩ := h
-  refine ⟨_, hR.exists_power_series_correction (m := 𝒜.nb * (1 + 𝒜.𝓕.lw + 𝒜.𝓕.degree15)) (ok.2.1.sub2 le_rfl (by omega) (by omega))
+  refine ⟨_, hR.step_splitGadget (m := 𝒜.nb * (1 + 𝒜.𝓕.lw + 𝒜.𝓕.degree15)) (ok.2.1.sub2 le_rfl (by omega) (by omega))
     (fun κ x a => (∏ v, indicator2 (∀ i, IsSaturated2 x (st v i κ) (a v i)) * ∏ j, op v j κ (a v)) * indicator2 (q κ a))
     (fun κ _ => I κ) (fun κ _ => g κ) (fun κ _ => g' κ)
     (fun κ x => by simp only [hLabelCardLeEightSq, mul_assoc])

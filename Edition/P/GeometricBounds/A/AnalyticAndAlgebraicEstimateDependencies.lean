@@ -141,7 +141,7 @@ def CuspFactsFromMassGrowthAndDegree : Prop := BranchedDomainBasicProperties →
 
 def ReductionFromCuspChartsAndRegularity : Prop := BranchedDomainBasicProperties → CoverPullbackProperties → RegularFunctionFacts → CuspChartsExist → CuspChartFacts → DegreeFacts
 
-structure AuxiliaryParameterEstimates : Prop where
+structure AnalyticChartSteps : Prop where
   importedHeightGapProof : PolynomialLocalVariationBound
   initialBound4 : ExteriorDiscGrowthBound
   initialAux2 : PuncturedDiskCoverDecomposition
@@ -174,7 +174,7 @@ structure AuxiliaryParameterEstimates : Prop where
   restrictAux : CuspFactsFromMassGrowthAndDegree
   finalBound4 : ReductionFromCuspChartsAndRegularity
 
-theorem AuxiliaryParameterEstimates.additionLawsExistIff (s : AuxiliaryParameterEstimates) (k : HyperbolicInputs) : BoxEstimates := by
+theorem AnalyticChartSteps.additionLawsExistIff (s : AnalyticChartSteps) (k : HyperbolicInputs) : BoxEstimates := by
   have rem := s.stepBound4 k
   have hStep := s.stepInput4 k rem
   have sh := s.chartFacts2 hStep

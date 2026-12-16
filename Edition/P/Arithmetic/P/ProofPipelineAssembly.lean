@@ -100,7 +100,7 @@ theorem two_jump_atlas_bounds (k : Complete2.CountingPrerequisites) (s : Prelimi
   have lt := h₁.holds_above_succ_of_lift 7 fun _ h => (p.lang _ _ h (hs.at h₁ 7)).2 (shiftedTeich.at h₁ 7)
   exact ⟨top (by norm_num) shiftedTeich, top (by norm_num) lt⟩
 
-theorem explicit_atlas_bounds_holds (k : Complete2.CountingPrerequisites) (k' : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.AuxiliaryParameterEstimates) (s : Preliminaries) (q : IdealSheafHeightBounds.IdealHeightPrerequisites)
+theorem explicit_atlas_bounds_holds (k : Complete2.CountingPrerequisites) (k' : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.DerivationHeightSteps) (s : Preliminaries) (q : IdealSheafHeightBounds.IdealHeightPrerequisites)
     (a : ProofInputs) (p : ExplicitInequalitySteps) (w : WeakExplicitBoundStatement) (e : StrongExplicitBoundStatement) : ExplicitInequalities2 := by
   have three : ∀ (f : (ℕ → ℕ) → ℕ → ℕ) G, f^[3] G = f (f (f G)) := fun _ _ => rfl
   have up : ∀ {G P}, Good G → HoldsAbove G P → HoldsAbove (jump2 (jump2 G))^[99 ^ 0] P := fun h₀ h _ h' =>

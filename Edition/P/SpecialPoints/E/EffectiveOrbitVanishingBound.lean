@@ -86,7 +86,7 @@ theorem coordStepRel_spec (o : 1 ∈ E) : LocalPowers AlgNumbers (CoordStepRel m
   rw [Polynomial.map_prod, Polynomial.eval_prod, Finset.prod_eq_zero (Finset.mem_univ i) (by rw [q]; simp), Polynomial.eval_pow,
     Polynomial.eval_X, ev_rho_inv_eq_ev_smul, ← aeval_evalCoords_eq_ev] at k
   exact by_contra fun n => pow_ne_zero _ n k.symm
-theorem exists_power_series_correction (b : 0 < R) (c : Fintype.card m.κ ≤ R) (hyPolar : ∀ g ∈ E, g⁻¹ ∈ E) (l : m.Γ ≤ .closure (E ∩ m.Γ)) (s : generators6 m R m g) {a a' : T.X}
+theorem exists_short_word_hCrossIntegral_eq (b : 0 < R) (c : Fintype.card m.κ ≤ R) (hyPolar : ∀ g ∈ E, g⁻¹ ∈ E) (l : m.Γ ≤ .closure (E ∩ m.Γ)) (s : generators6 m R m g) {a a' : T.X}
     (e : hCrossIntegral m a = hCrossIntegral m a') : ∃ t : List T.G, t.length ≤ R ^ R ∧ (∀ s ∈ t, s ∈ E) ∧ hCrossIntegral m (g • a') = hCrossIntegral m (g • t.prod • a) := by
   obtain ⟨γ, u, rfl⟩ := m.sep _ m.op.1 le_rfl a a' fun f h => by
     obtain ⟨P, rfl⟩ := exists_poly_of_mem_inv m h
@@ -124,7 +124,7 @@ theorem chain_of_normal (defectIdeal : LatticeIndexBound) (adjugateTracePairing 
   · rintro ρ _ ⟨t, t1, t2, rfl⟩
     refine ⟨coordStepRel_refl m o _, ⟨fun i => ⟨_, mem_algebraicClosure_iff.2 ((ev_rho_inv_eq_ev_smul _ x _).subst (termModel.isAlgebraic_ev r _))⟩, rfl⟩, ?_⟩
     rintro _ ⟨g, h, a', e, rfl⟩
-    obtain ⟨t', p1, p2, hTail⟩ := exists_power_series_correction m (K.P.eq_zero_of_zsmul_eq_zero b) a.2.1 (fun g h => (s g h).1) l (s g h).2 e
+    obtain ⟨t', p1, p2, hTail⟩ := exists_short_word_hCrossIntegral_eq m (K.P.eq_zero_of_zsmul_eq_zero b) a.2.1 (fun g h => (s g h).1) l (s g h).2 e
     refine ⟨g :: (t' ++ t), by rw [List.length_cons, List.length_append, add_one_mul]; omega,
       List.forall_mem_cons.2 ⟨h, List.forall_mem_append.2 ⟨p2, t2⟩⟩, by rw [hTail, List.prod_cons, List.prod_append, mul_smul, mul_smul]⟩
   · rintro Y st ρ _ ⟨t, -, t2, rfl⟩ y _ rfl

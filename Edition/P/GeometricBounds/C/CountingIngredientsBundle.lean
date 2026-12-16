@@ -27,7 +27,7 @@ import P.GeometricBounds.A.AffineSliceFiberSums
 
 namespace ArithmeticCore.MilnorWood2.Count2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem section_counting_steps : SectionCountingSteps where
   generation2 := generic_injectivity_of_commuting_family
   stability := generic_fiber_integrability_holds
   boundedness2 := reduced_basis_holds

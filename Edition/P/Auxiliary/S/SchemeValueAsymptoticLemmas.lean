@@ -29,29 +29,29 @@ theorem positive_labels_of_standard_local [DecidableEq ρ] [Nonempty ρ] {s : Pa
     ∀ e ∈ E, 0 < e :=
   (hs.1 (hs.2 (Classical.arbitrary ρ)).choose).2.2.1
 
-theorem tendsto_dyadic_scale_snd_zero : Tendsto (fun p : ℕ × ℕ => dyadicScale p.2) slope_one_ingredients (𝓝 0) := by
+theorem tendsto_dyadic_scale_snd_zero : Tendsto (fun p : ℕ × ℕ => dyadicScale p.2) atTopCurryHyperfilter (𝓝 0) := by
   have h := (tendsto_const_nhds (x := (2 : ℝ))).div_atTop
     (tendsto_pow_atTop_atTop_of_one_lt (one_lt_two : (1 : ℝ) < 2))
   simpa [dyadicScale, Function.comp_def] using
     h.sqrt.comp (tendsto_atTop.2 fun j => (eventually_pos_and_level_ge j).mono fun p hp => hp.2)
 
-theorem tendsto_fst_nat_cast_at_top : Tendsto (fun p : ℕ × ℕ => (p.1 : ℝ)) slope_one_ingredients atTop :=
+theorem tendsto_fst_nat_cast_at_top : Tendsto (fun p : ℕ × ℕ => (p.1 : ℝ)) atTopCurryHyperfilter atTop :=
   tendsto_natCast_atTop_atTop.comp <| tendsto_atTop.2 fun b =>
     eventually_curry_iff.2 <|
       (eventually_ge_atTop b).mono fun _ h => Eventually.of_forall fun _ => h
 
 theorem limit_le_of_vanishing_errors {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f ingredientsUltrafilter (𝓝 a))
     (hg : Tendsto g ingredientsUltrafilter (𝓝 b)) (K K' : ℝ)
-    (h : ∀ᶠ p in slope_one_ingredients, f p ≤ g p + K * dyadicScale p.2 + K' / p.1) : a ≤ b := by
-  have hle : (ingredientsUltrafilter : Filter (ℕ × ℕ)) ≤ slope_one_ingredients := Ultrafilter.of_le slope_one_ingredients
+    (h : ∀ᶠ p in atTopCurryHyperfilter, f p ≤ g p + K * dyadicScale p.2 + K' / p.1) : a ≤ b := by
+  have hle : (ingredientsUltrafilter : Filter (ℕ × ℕ)) ≤ atTopCurryHyperfilter := Ultrafilter.of_le atTopCurryHyperfilter
   have h1 := (hg.add ((tendsto_dyadic_scale_snd_zero.const_mul K).mono_left hle)).add
     ((tendsto_const_nhds (x := K')).div_atTop tendsto_fst_nat_cast_at_top |>.mono_left hle)
   simp only [mul_zero, add_zero] at h1
   exact le_of_tendsto_of_tendsto hf h1 (hle h)
 
 theorem limit_eq_of_eventually_eq {f g : ℕ × ℕ → ℝ} {a b : ℝ} (hf : Tendsto f ingredientsUltrafilter (𝓝 a))
-    (hg : Tendsto g ingredientsUltrafilter (𝓝 b)) (h : ∀ᶠ p in slope_one_ingredients, f p = g p) : a = b :=
-  tendsto_nhds_unique_of_eventuallyEq hf hg (Ultrafilter.of_le slope_one_ingredients h)
+    (hg : Tendsto g ingredientsUltrafilter (𝓝 b)) (h : ∀ᶠ p in atTopCurryHyperfilter, f p = g p) : a = b :=
+  tendsto_nhds_unique_of_eventuallyEq hf hg (Ultrafilter.of_le atTopCurryHyperfilter h)
 
 variable (Φ : BoundedValuationFamily F I E)
 

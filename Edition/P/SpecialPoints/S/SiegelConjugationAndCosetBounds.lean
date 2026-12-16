@@ -29,7 +29,7 @@ theorem pow_bound_le_counting_bound (exists_lower_bound_of_four_places : Siegel2
   obtain ⟨a, a1, a0, exists_lower_bound_of_four_places⟩ := exists_lower_bound_of_four_places g c c0 R b hgLeR c1
   obtain ⟨C, C1, hFrame7⟩ := hFrame7 (SymplecticIndex g) a a0 (E 2 R) (b.E 2) (by
     rw [Fintype.card_sum, Fintype.card_fin]
-    exact GrowthBounds.exists_power_series_correction b (Le.add (.pairSub (GrowthBounds.le_E_of_le 1 hgLeR)) (.pairSub (GrowthBounds.le_E_of_le 1 hgLeR)))) a1
+    exact GrowthBounds.le_E_succ_of_Le b (Le.add (.pairSub (GrowthBounds.le_E_of_le 1 hgLeR)) (.pairSub (GrowthBounds.le_E_of_le 1 hgLeR)))) a1
   rw [GrowthBounds.E_comp] at C1
   obtain ⟨δ, r⟩ := gatherAt σ hσ
   refine ⟨δ, fun ι A ν hNuPos h u i j => le_trans ?_ (mul_le_mul_of_nonneg_right C1 hNuPos.le)⟩

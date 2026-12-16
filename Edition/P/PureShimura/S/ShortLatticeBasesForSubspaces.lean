@@ -84,7 +84,7 @@ theorem gen {a : Option (Fin D.n) → ℤ} {ψ : ℤ → ℝ} {γ : ℝ} (Z : Si
     rw [N.A.killing_trace_formula M R i p2 (hAmbientLe (weightSubmodule_antitone ((hs j).1 k) (basis_mem_weightSubmodule_self j)))]
     exact exists_int_trace_of_lattice fun v q => bracket_mem_lattice (basis_mem_lattice j) (sub_mem (sub_mem (add_mem (add_mem (add_mem (p1 2 v q) (p1 1 v q)) (p1 0 v q))
       (p1 (-1) v q)) q) q)) (castIntVec_mem_lattice _)
-  have hMemLevelOne : u - generatorPencil D • w ∈ weightFiltration6 (coordinateVector2 P) a 1 := by
+  have hMemLevelOne : u - killingDet D • w ∈ weightFiltration6 (coordinateVector2 P) a 1 := by
     rw [N.A.smul_eq_sum_dual_basis C (killing_pairing_dual_vector (P := P)), ← Finset.sum_add_sum_compl s, hu, sub_add_cancel_left, neg_mem_iff]
     exact sum_mem fun j k => Submodule.smul_mem _ _ (weightSubmodule_antitone (by have := mt (hs j).2 (Finset.mem_compl.1 k); omega) (dual_vector_mem_filtration Z j))
   have expMap := (R.expMap M).trans ((hodge_self_le_dim (mem_periods_of_mem_domain B.1)).trans (natCast_le_pow2 l t))
@@ -105,7 +105,7 @@ theorem gen {a : Option (Fin D.n) → ℤ} {ψ : ℤ → ℝ} {γ : ℝ} (Z : Si
         (Z.F.empty2 fun b v m => weightSubmodule_antitone (add_comm b 1).le (Z.F.monoElt _ _ _ hMemLevelOne _ m)), add_sub_cancel]
       refine ((ih (by omega)).map t (j := 4 * n + 5 + hIdem4 n + 1 + 1) (fun v m => ?_) _).mono (pow_le_pow_of_le6 t ?_)
       · rw [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, LieAlgebra.ad_apply]
-        refine ⟨sub_mem (bracket_mem_lattice u1 m) (int_smul_mem_lattice ⟨(k - 2) * (killingMatrix2 D.L ℤ).det, by rw [Int.cast_mul, generatorPencil]⟩ m), (C.norm_sub_le3 _ _).trans ?_⟩
+        refine ⟨sub_mem (bracket_mem_lattice u1 m) (int_smul_mem_lattice ⟨(k - 2) * (killingMatrix2 D.L ℤ).det, by rw [Int.cast_mul, killingDet]⟩ m), (C.norm_sub_le3 _ _).trans ?_⟩
         have hKLeFour : (k : ℝ) ≤ 4 := by exact_mod_cast k.le_succ.trans q
         have d := add_bound t hQuadLe4 (((mul_pow ((k - 2 : ℤ) : ℝ) _ 2).trans_le (mul_le_pow_add5 t (le_trans (by
           push_cast; nlinarith [k.cast_nonneg (α := ℝ)]) hNegFourSqLe) (B.dualValuation l).1 (sq_nonneg _))).trans (pow_le_pow_of_le6 t (by omega)))

@@ -80,7 +80,7 @@ theorem exists_dominant_real_multiplier (σ : IsIntegralAutomorph) {c : ℂ} (hC
   · rw [k]
     exact a3 _ _ (rc ρ).1 ((hRootBound (ρ θ - σ θ) _ (by rw [Complex.ofReal_sub, hPerEmbedding, hPerEmbedding]) (hbStep (up (height_bound_map ρ.toRingHom hFlagWeights2))
       (up (height_bound_map σ.toRingHom hFlagWeights2)))).2 (sub_ne_zero.2 d))
-theorem exists_power_series_correction (hThetaSeparates : ∀ σ ρ : IsIntegralAutomorph, σ θ = ρ θ → LT.A.Place2 E σ ρ) (c : Small2 L (s.affineLineGrading 0)) (hIndexJ : J ∈ periodPoints2 L) (P : RationalSlTwoFrame L J E A ⊤) (f : P.IsGaloisCompatible2)
+theorem exists_reflected_frame_at_place (hThetaSeparates : ∀ σ ρ : IsIntegralAutomorph, σ θ = ρ θ → LT.A.Place2 E σ ρ) (c : Small2 L (s.affineLineGrading 0)) (hIndexJ : J ∈ periodPoints2 L) (P : RationalSlTwoFrame L J E A ⊤) (f : P.IsGaloisCompatible2)
     (h : ∀ i, IsIrreducibleClosed (s.affineLineGrading j) (P.e i) ∧ IsIrreducibleClosed (s.affineLineGrading j) (P.f i)) (σ₀ : IsIntegralAutomorph) (i : Fin r) : ∃ J' ∈ hermitianDomain2 L J, ∃ P' : RationalSlTwoFrame L J' E A ⊤, P'.IsGaloisCompatible2 ∧
       (∀ k, IsIrreducibleClosed (s.affineLineGrading (j + 34)) (P'.e k) ∧ IsIrreducibleClosed (s.affineLineGrading (j + 34)) (P'.f k)) ∧ (∀ k, P'.μ σ₀ k = P.μ σ₀ k - A k i * P.μ σ₀ i) ∧
       ∀ σ, ¬ LT.A.Place2 E σ σ₀ → P'.μ σ = P.μ σ := by
@@ -123,7 +123,7 @@ theorem move (h : DominatesIterates F G) (exists_galois_basis : NumberFieldBound
     | z => exact ⟨ν, q, by simp, fun _ _ => rfl⟩
     | s m i _ ih =>
       obtain ⟨_, ⟨y, theta_mem_projective_cone, P', a, u, rfl⟩, e, d⟩ := ih
-      obtain ⟨z, hOneLeZ2, P'', a', u', b', c'⟩ := exists_power_series_correction (s := s) cm hThetaMem19 hStarFixed hFlagWeights2 hThetaSeparates (sl 1).2 (connectedComponentIn_subset _ _ theta_mem_projective_cone) P' a u σ₀ i
+      obtain ⟨z, hOneLeZ2, P'', a', u', b', c'⟩ := exists_reflected_frame_at_place (s := s) cm hThetaMem19 hStarFixed hFlagWeights2 hThetaSeparates (sl 1).2 (connectedComponentIn_subset _ _ theta_mem_projective_cone) P' a u σ₀ i
       obtain ⟨_, ⟨y', y2, P₃, a₃, u₃, rfl⟩, v⟩ := hkSpec ⟨_, ⟨z, hermitianDomain_trans theta_mem_projective_cone hOneLeZ2, P'', a', u', rfl⟩, rfl⟩
       refine ⟨_, ⟨y', y2, P₃, a₃, u₃, ex P₃ P''.μ (fun _ _ => weights_neg_of_conj P'') fun σ m => funext fun l => congrFun v (⟨σ, m⟩, l)⟩,
         funext fun j => ?_, fun σ p => (c' σ p).trans (d σ p)⟩

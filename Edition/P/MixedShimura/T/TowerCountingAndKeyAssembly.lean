@@ -68,7 +68,7 @@ theorem maskAssignment_key_statement (l : auxiliaryForms) (fb : factorization3) 
   rw [show D.coordForm = F.coordForm (co M) from homogeneous_forms_eq_of_reindex e d2 _] at d
   have t := hLevel g r M _ (fun e => ack 6 (e + (M + r) + 40)) (lm g M hbM).1 (hE1.E 31)
     (le_E_of_le 31 ((Fintype.card_congr e).symm.trans_le ((Fintype.card_fin _).trans_le hBound.2.1)))
-    (A.CoordinateRelationDegreeBound.mono d (exists_power_series_correction hE1 (Le.pow (Le.add (Le.pairSub (up le_rfl)) Le.discriminant_estimates_le_bound) (Le.pairSub le_rfl))))
+    (A.CoordinateRelationDegreeBound.mono d (le_E_succ_of_Le hE1 (Le.pow (Le.add (Le.pairSub (up le_rfl)) Le.discriminant_estimates_le_bound) (Le.pairSub le_rfl))))
     (fun a b h => ack_le_ack le_rfl (by omega)) (fun x => le_trans (by omega) (lt_ack_right 6 _).le)
     (vanishing_witness_ack_bound lm eq z hFixedPair key lv) δ V hV
   refine ⟨_, ?_, t⟩

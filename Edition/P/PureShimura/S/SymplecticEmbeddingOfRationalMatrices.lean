@@ -98,28 +98,28 @@ theorem copyIndex (S S' : Matrix ι ι ℚ) (z : Wi2 S) (h : Sᵀ = -S) (hi : S'
     omega
   have r1 : ∀ (R : Type) [Field R] [CharZero R], mul_le_shifted_ack_pow R Q * mul_le_shifted_ack_pow R Q' = 1 := fun R _ _ => by rw [← ratEmbed_mul, hGCondition, ratEmbed_one]
   let e := Equiv.refl (ι × EightIndex)
-  have j : ∀ (R : Type) [Field R] [CharZero R] x, J _ R * (mul_le_shifted_ack_pow R Q' * generatorPencil e R x * mul_le_shifted_ack_pow R Q) =
-      (mul_le_shifted_ack_pow R Q)ᵀ * generatorPencil e R (mul_le_shifted_ack_pow R S * x) * mul_le_shifted_ack_pow R Q := fun R _ _ x => by
+  have j : ∀ (R : Type) [Field R] [CharZero R] x, J _ R * (mul_le_shifted_ack_pow R Q' * tensorEmbed e R x * mul_le_shifted_ack_pow R Q) =
+      (mul_le_shifted_ack_pow R Q)ᵀ * tensorEmbed e R (mul_le_shifted_ack_pow R S * x) * mul_le_shifted_ack_pow R Q := fun R _ _ x => by
     rw [← Matrix.map_J _ (Rat.castHom R), ← hDeltaLe, map_mul, ← tensor_embed_map e _ Rat.cast_zero]
-    change mul_le_shifted_ack_pow R (Qᵀ * generatorPencil e ℚ S * Q) * _ = _
+    change mul_le_shifted_ack_pow R (Qᵀ * tensorEmbed e ℚ S * Q) * _ = _
     rw [ratEmbed_mul, ratEmbed_mul, Matrix.mul_assoc _ (mul_le_shifted_ack_pow R Q), ← Matrix.mul_assoc (mul_le_shifted_ack_pow R Q), ← Matrix.mul_assoc (mul_le_shifted_ack_pow R Q), r1,
       Matrix.one_mul]
     simp only [Matrix.mul_assoc]; rfl
-  refine ⟨⟨fun R _ _ => (conjAlgHom2 (mul_le_shifted_ack_pow R Q) (mul_le_shifted_ack_pow R Q') (r1 R) (by rw [← ratEmbed_mul, hQCondition, ratEmbed_one])).comp (generatorPencil e R), fun R _ _ x => ?_,
+  refine ⟨⟨fun R _ _ => (conjAlgHom2 (mul_le_shifted_ack_pow R Q) (mul_le_shifted_ack_pow R Q') (r1 R) (by rw [← ratEmbed_mul, hQCondition, ratEmbed_one])).comp (tensorEmbed e R), fun R _ _ x => ?_,
     fun R _ _ x y a => tensor_embed_injective e (fun _ => .inl 0) ?_, fun x a => ?_, fun x a => ?_⟩, fun K _ _ Γ x a b => ?_⟩
-  · change mul_le_shifted_ack_pow R (Q' * generatorPencil e ℚ x * Q) = mul_le_shifted_ack_pow R Q' * generatorPencil e R (mul_le_shifted_ack_pow R x) * mul_le_shifted_ack_pow R Q
+  · change mul_le_shifted_ack_pow R (Q' * tensorEmbed e ℚ x * Q) = mul_le_shifted_ack_pow R Q' * tensorEmbed e R (mul_le_shifted_ack_pow R x) * mul_le_shifted_ack_pow R Q
     rw [ratEmbed_mul, ratEmbed_mul, ← tensor_embed_map e _ Rat.cast_zero]
-  · have := congrArg (mul_le_shifted_ack_pow R Q * · * mul_le_shifted_ack_pow R Q') (show mul_le_shifted_ack_pow R Q' * generatorPencil e R x * mul_le_shifted_ack_pow R Q = mul_le_shifted_ack_pow R Q' * generatorPencil e R y * mul_le_shifted_ack_pow R Q from a)
+  · have := congrArg (mul_le_shifted_ack_pow R Q * · * mul_le_shifted_ack_pow R Q') (show mul_le_shifted_ack_pow R Q' * tensorEmbed e R x * mul_le_shifted_ack_pow R Q = mul_le_shifted_ack_pow R Q' * tensorEmbed e R y * mul_le_shifted_ack_pow R Q from a)
     simpa only [← Matrix.mul_assoc, r1, Matrix.one_mul, Matrix.mul_assoc _ (mul_le_shifted_ack_pow R Q), Matrix.mul_one] using this
-  · change (mul_le_shifted_ack_pow ℚ Q' * generatorPencil e ℚ x * mul_le_shifted_ack_pow ℚ Q)ᵀ * _ + _ * (mul_le_shifted_ack_pow ℚ Q' * generatorPencil e ℚ x * mul_le_shifted_ack_pow ℚ Q) = 0
+  · change (mul_le_shifted_ack_pow ℚ Q' * tensorEmbed e ℚ x * mul_le_shifted_ack_pow ℚ Q)ᵀ * _ + _ * (mul_le_shifted_ack_pow ℚ Q' * tensorEmbed e ℚ x * mul_le_shifted_ack_pow ℚ Q) = 0
     have : (S * x)ᵀ = S * x := by rw [transpose_mul, h, mul_neg, neg_eq_of_add_eq_zero_right a]
     rw [add_eq_zero_iff_neg_eq, ← mul_neg, ← J_transpose, ← transpose_mul, j, transpose_mul, transpose_mul, tensor_embed_transpose, ratCast_self S, this,
       transpose_transpose, Matrix.mul_assoc]
-  · change (-(_ * (mul_le_shifted_ack_pow ℝ Q' * generatorPencil e ℝ x * mul_le_shifted_ack_pow ℝ Q))).PosDef
+  · change (-(_ * (mul_le_shifted_ack_pow ℝ Q' * tensorEmbed e ℝ x * mul_le_shifted_ack_pow ℝ Q))).PosDef
     rw [j, ← Matrix.neg_mul, ← Matrix.mul_neg, ← map_neg]
     exact (tensor_embed_pos_def e a).conjTranspose_mul_mul_same (Function.LeftInverse.injective (g := (mul_le_shifted_ack_pow ℝ Q').mulVec) fun v =>
       (mulVec_mulVec v _ (mul_le_shifted_ack_pow ℝ Q)).trans (by rw [← ratEmbed_mul, hQCondition, ratEmbed_one, one_mulVec]))
-  · have : mul_le_shifted_ack_pow K Q' * generatorPencil e K x * mul_le_shifted_ack_pow K Q = mul_le_shifted_ack_pow K T' * ((mul_le_shifted_ack_pow K S * x * mul_le_shifted_ack_pow K S') ⊗ₖ mul_le_shifted_ack_pow K u + x ⊗ₖ mul_le_shifted_ack_pow K v) * mul_le_shifted_ack_pow K T := by
+  · have : mul_le_shifted_ack_pow K Q' * tensorEmbed e K x * mul_le_shifted_ack_pow K Q = mul_le_shifted_ack_pow K T' * ((mul_le_shifted_ack_pow K S * x * mul_le_shifted_ack_pow K S') ⊗ₖ mul_le_shifted_ack_pow K u + x ⊗ₖ mul_le_shifted_ack_pow K v) * mul_le_shifted_ack_pow K T := by
       clear a b
       induction x using induction_on_ratCast_smul with
       | add x y p q =>
@@ -127,10 +127,10 @@ theorem copyIndex (S S' : Matrix ι ι ℚ) (z : Wi2 S) (h : Sᵀ = -S) (hi : S'
           add_kronecker, add_add_add_comm]
       | h c x =>
         simp only [map_smul, Matrix.mul_smul, Matrix.smul_mul, smul_kronecker, ← smul_add]
-        rw [← tensor_embed_map e _ Rat.cast_zero, ← ratEmbed_mul, ← ratEmbed_mul, show Q' * generatorPencil e ℚ x * Q = _ from hBaseCertificate x, ratEmbed_mul, ratEmbed_mul, ← ratEmbed_mul K S,
+        rw [← tensor_embed_map e _ Rat.cast_zero, ← ratEmbed_mul, ← ratEmbed_mul, show Q' * tensorEmbed e ℚ x * Q = _ from hBaseCertificate x, ratEmbed_mul, ratEmbed_mul, ← ratEmbed_mul K S,
           ← ratEmbed_mul K (S * x)]
         congr 3; ext; simp
-    change mul_le_shifted_ack_pow K Q' * generatorPencil e K x * mul_le_shifted_ack_pow K Q ∈ _
+    change mul_le_shifted_ack_pow K Q' * tensorEmbed e K x * mul_le_shifted_ack_pow K Q ∈ _
     rw [this]
     exact fun i j => Γ.sum_mem fun k _ => Γ.mul_mem (Γ.sum_mem fun l _ => Γ.mul_mem (hOtherTCondition.mem_hom_iff_intertwines Γ _ _) (Γ.add_mem
       (Γ.mul_mem (b _ _) (huCondition.mem_hom_iff_intertwines Γ _ _)) (Γ.mul_mem (a _ _) (hvCondition.mem_hom_iff_intertwines Γ _ _)))) (hTCondition.mem_hom_iff_intertwines Γ _ _)

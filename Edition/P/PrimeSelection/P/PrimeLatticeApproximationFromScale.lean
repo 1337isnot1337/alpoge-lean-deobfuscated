@@ -29,54 +29,54 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {T : RuleSystem} {s : Coordi
 theorem primeFilter_of_std (K : ValueContext d T.n) (hK : K.Std) (hT : LiftedConstraints.satisfiesStageHypotheses T s m) (hQ : K.Q = 100 * m ^ 3)
     (hQ' : K.Q ^ 12 ≤ Q') (hw : ∀ x ∈ 𝒲, x.everyAtom (LiftedConstraints.FieldInequalityAt.withinBounds T m)) (hsum : (𝒲.map atomCount).sum ≤ 35 * m ^ 3) :
     GoodPrimeFilter T s m Q' K.J 𝒲 := by
-  have bounded_filtration_laws : UniversalFiltrationBounds := slope_one_ingredients.bounded_filtration_laws infinite_depth_scaling_laws
-  have valueRep : UniversalLocalFactorNetworkLaws := slope_one_ingredients.valueRep infinite_depth_scaling_laws bounded_filtration_laws
-  have auxiliaryInput : gradedFamilyOfGeodesicProfile := slope_one_ingredients.auxiliaryInput infinite_depth_scaling_laws
-  have orderBound3 : representationMetricEstimates := slope_one_ingredients.orderBound3 infinite_depth_scaling_laws bounded_filtration_laws
-  have sideInput : coordinateShearRenamingExistence := slope_one_ingredients.sideInput infinite_depth_scaling_laws
-  have stepInput : coordinateShearInvariance := slope_one_ingredients.stepInput infinite_depth_scaling_laws
-  have contractionLaws : pairedWeightShearInvariance := slope_one_ingredients.contractionLaws infinite_depth_scaling_laws stepInput
-  have contraction3 : singleStepContractionLaws := slope_one_ingredients.contraction3 infinite_depth_scaling_laws
-  have integralRep2 : IntegralRepresentation := slope_one_ingredients.integralRep2 infinite_depth_scaling_laws valueRep auxiliaryInput orderBound3
-  have upperBound : upperLengthBound := slope_one_ingredients.upperBound infinite_depth_scaling_laws
-  have initialData10 : localLiouvilleInequality := slope_one_ingredients.initialData10 infinite_depth_scaling_laws
-  have chainIndexLaws : layeredChainIndexLaws := slope_one_ingredients.chainIndexLaws infinite_depth_scaling_laws
-  have projection3 : layeredChainShearLaws := slope_one_ingredients.projection3 infinite_depth_scaling_laws chainIndexLaws
-  have layeredWeight : layeredWeightEstimates := slope_one_ingredients.layeredWeight infinite_depth_scaling_laws chainIndexLaws
-  have firstStep : supportedWeightExtensionBound := slope_one_ingredients.firstStep infinite_depth_scaling_laws chainIndexLaws layeredWeight
-  have productExpansion : boundedProductExpansionExistence := slope_one_ingredients.productExpansion infinite_depth_scaling_laws chainIndexLaws valueRep
-  have uniform_integral_group_laws : ExistsGrowthPrimeAvoidingDivisor := slope_one_ingredients.uniform_integral_group_laws infinite_depth_scaling_laws chainIndexLaws bounded_filtration_laws integralRep2
-  have layeredContraction : LayeredContractionConclusion := slope_one_ingredients.layeredContraction infinite_depth_scaling_laws chainIndexLaws contraction3
-  have chainContraction : ForwardChainAndDisplacementOfGrowth := slope_one_ingredients.chainContraction infinite_depth_scaling_laws chainIndexLaws layeredWeight valueRep auxiliaryInput orderBound3 contraction3 layeredContraction
-  have degreeBound26 : RenamedShearBound := slope_one_ingredients.degreeBound26 infinite_depth_scaling_laws chainIndexLaws projection3 auxiliaryInput
-  have towerHeight : NegLocalValueFunctionalBoundsOfGrowth := slope_one_ingredients.towerHeight infinite_depth_scaling_laws chainContraction
-  have towerEstimate : LocalValueUpperBoundOfGrowth := slope_one_ingredients.towerEstimate infinite_depth_scaling_laws bounded_filtration_laws chainContraction degreeBound26 towerHeight
-  have weightedLowerBound : expansionWeightedLowerBound := slope_one_ingredients.weightedLowerBound infinite_depth_scaling_laws chainIndexLaws layeredWeight firstStep valueRep auxiliaryInput orderBound3
-  have frameBound : smallShearDisplacementExistence := slope_one_ingredients.frameBound infinite_depth_scaling_laws chainIndexLaws projection3 sideInput chainContraction
-  have towerComparison : towerPointComparisonBounds := slope_one_ingredients.towerComparison infinite_depth_scaling_laws chainIndexLaws layeredWeight valueRep auxiliaryInput orderBound3
-  have shearDisplacement : towerPointShearDisplacementBound := slope_one_ingredients.shearDisplacement infinite_depth_scaling_laws chainIndexLaws valueRep auxiliaryInput orderBound3 stepInput
-  have independence2 : exponentBoundsAndShearRenamings := slope_one_ingredients.independence2 infinite_depth_scaling_laws chainIndexLaws projection3 sideInput
-  have independentInput : nearFixedUnderInverseRenaming := slope_one_ingredients.independentInput infinite_depth_scaling_laws
-  have pairedProcess2 : ScaledShearNondegeneracyAndTranslation := slope_one_ingredients.pairedProcess2 infinite_depth_scaling_laws
-  have stabilizerLaws2 : reductionStabilizerLaws := slope_one_ingredients.stabilizerLaws2 infinite_depth_scaling_laws pairedProcess2
-  have degreeLower : weightedDegreeLowerBound := slope_one_ingredients.degreeLower infinite_depth_scaling_laws chainIndexLaws layeredWeight bounded_filtration_laws valueRep auxiliaryInput orderBound3
-  have uniformInput : existsStepWithValueLowerBound := slope_one_ingredients.uniformInput infinite_depth_scaling_laws bounded_filtration_laws valueRep
-  have frameExistence3 : frameEvaluationExistence := slope_one_ingredients.frameExistence3 infinite_depth_scaling_laws chainIndexLaws layeredWeight valueRep auxiliaryInput orderBound3 bounded_filtration_laws uniformInput
-  have scaledReduction2 : scaledStepReductionEstimate := slope_one_ingredients.scaledReduction2 infinite_depth_scaling_laws layeredWeight bounded_filtration_laws pairedProcess2
-  have jointInput : reductionApproximationLatticeLaws := slope_one_ingredients.jointInput infinite_depth_scaling_laws
-  have localLattice2 : LocalApproximationLatticeLaws := slope_one_ingredients.localLattice2 infinite_depth_scaling_laws chainIndexLaws auxiliaryInput jointInput
-  have frameEvaluation : frameEvaluationReductionEstimates := slope_one_ingredients.frameEvaluation infinite_depth_scaling_laws valueRep contractionLaws scaledReduction2 jointInput
-  have renamingControl : RenamingControl := slope_one_ingredients.renamingControl infinite_depth_scaling_laws stabilizerLaws2 localLattice2 frameEvaluation
-  have towerBound8 : expressionValueGramUpperBound := slope_one_ingredients.towerBound8 infinite_depth_scaling_laws bounded_filtration_laws valueRep renamingControl upperBound
-  have corner : RectangleThreshold := slope_one_ingredients.corner infinite_depth_scaling_laws chainIndexLaws valueRep auxiliaryInput orderBound3
-  have pairComparison : BoundedExpressionReduction := slope_one_ingredients.pairComparison infinite_depth_scaling_laws bounded_filtration_laws independentInput renamingControl
-  have stageLowerBound : stageValueLowerBound := slope_one_ingredients.stageLowerBound infinite_depth_scaling_laws localLattice2 frameEvaluation
-  have congruence : UniformityBounds := slope_one_ingredients.congruence infinite_depth_scaling_laws chainIndexLaws layeredWeight bounded_filtration_laws valueRep contractionLaws degreeLower scaledReduction2 localLattice2 frameEvaluation
-  have liouville : Liouville := slope_one_ingredients.liouville infinite_depth_scaling_laws chainIndexLaws valueRep contractionLaws auxiliaryInput orderBound3 initialData10 renamingControl towerBound8 corner
-  have reduction : FrobeniusPointReduction := slope_one_ingredients.reduction infinite_depth_scaling_laws chainIndexLaws auxiliaryInput localLattice2 frameEvaluation
-  have atomBound : ExpressionAtomBound := slope_one_ingredients.atomBound infinite_depth_scaling_laws
-  have evaluationInput : EvaluationInput := slope_one_ingredients.evaluationInput infinite_depth_scaling_laws
-  have pairedConsequence : BoundedCoreSlope := slope_one_ingredients.pairedConsequence infinite_depth_scaling_laws atomBound evaluationInput
+  have bounded_filtration_laws : UniversalFiltrationBounds := scaling_reduction_steps.bounded_filtration_laws infinite_depth_scaling_laws
+  have valueRep : UniversalLocalFactorNetworkLaws := scaling_reduction_steps.valueRep infinite_depth_scaling_laws bounded_filtration_laws
+  have auxiliaryInput : gradedFamilyOfGeodesicProfile := scaling_reduction_steps.auxiliaryInput infinite_depth_scaling_laws
+  have orderBound3 : representationMetricEstimates := scaling_reduction_steps.orderBound3 infinite_depth_scaling_laws bounded_filtration_laws
+  have sideInput : coordinateShearRenamingExistence := scaling_reduction_steps.sideInput infinite_depth_scaling_laws
+  have stepInput : coordinateShearInvariance := scaling_reduction_steps.stepInput infinite_depth_scaling_laws
+  have contractionLaws : pairedWeightShearInvariance := scaling_reduction_steps.contractionLaws infinite_depth_scaling_laws stepInput
+  have contraction3 : singleStepContractionLaws := scaling_reduction_steps.contraction3 infinite_depth_scaling_laws
+  have integralRep2 : IntegralRepresentation := scaling_reduction_steps.integralRep2 infinite_depth_scaling_laws valueRep auxiliaryInput orderBound3
+  have upperBound : upperLengthBound := scaling_reduction_steps.upperBound infinite_depth_scaling_laws
+  have initialData10 : localLiouvilleInequality := scaling_reduction_steps.initialData10 infinite_depth_scaling_laws
+  have chainIndexLaws : layeredChainIndexLaws := scaling_reduction_steps.chainIndexLaws infinite_depth_scaling_laws
+  have projection3 : layeredChainShearLaws := scaling_reduction_steps.projection3 infinite_depth_scaling_laws chainIndexLaws
+  have layeredWeight : layeredWeightEstimates := scaling_reduction_steps.layeredWeight infinite_depth_scaling_laws chainIndexLaws
+  have firstStep : supportedWeightExtensionBound := scaling_reduction_steps.firstStep infinite_depth_scaling_laws chainIndexLaws layeredWeight
+  have productExpansion : boundedProductExpansionExistence := scaling_reduction_steps.productExpansion infinite_depth_scaling_laws chainIndexLaws valueRep
+  have uniform_integral_group_laws : ExistsGrowthPrimeAvoidingDivisor := scaling_reduction_steps.uniform_integral_group_laws infinite_depth_scaling_laws chainIndexLaws bounded_filtration_laws integralRep2
+  have layeredContraction : LayeredContractionConclusion := scaling_reduction_steps.layeredContraction infinite_depth_scaling_laws chainIndexLaws contraction3
+  have chainContraction : ForwardChainAndDisplacementOfGrowth := scaling_reduction_steps.chainContraction infinite_depth_scaling_laws chainIndexLaws layeredWeight valueRep auxiliaryInput orderBound3 contraction3 layeredContraction
+  have degreeBound26 : RenamedShearBound := scaling_reduction_steps.degreeBound26 infinite_depth_scaling_laws chainIndexLaws projection3 auxiliaryInput
+  have towerHeight : NegLocalValueFunctionalBoundsOfGrowth := scaling_reduction_steps.towerHeight infinite_depth_scaling_laws chainContraction
+  have towerEstimate : LocalValueUpperBoundOfGrowth := scaling_reduction_steps.towerEstimate infinite_depth_scaling_laws bounded_filtration_laws chainContraction degreeBound26 towerHeight
+  have weightedLowerBound : expansionWeightedLowerBound := scaling_reduction_steps.weightedLowerBound infinite_depth_scaling_laws chainIndexLaws layeredWeight firstStep valueRep auxiliaryInput orderBound3
+  have frameBound : smallShearDisplacementExistence := scaling_reduction_steps.frameBound infinite_depth_scaling_laws chainIndexLaws projection3 sideInput chainContraction
+  have towerComparison : towerPointComparisonBounds := scaling_reduction_steps.towerComparison infinite_depth_scaling_laws chainIndexLaws layeredWeight valueRep auxiliaryInput orderBound3
+  have shearDisplacement : towerPointShearDisplacementBound := scaling_reduction_steps.shearDisplacement infinite_depth_scaling_laws chainIndexLaws valueRep auxiliaryInput orderBound3 stepInput
+  have independence2 : exponentBoundsAndShearRenamings := scaling_reduction_steps.independence2 infinite_depth_scaling_laws chainIndexLaws projection3 sideInput
+  have independentInput : nearFixedUnderInverseRenaming := scaling_reduction_steps.independentInput infinite_depth_scaling_laws
+  have pairedProcess2 : ScaledShearNondegeneracyAndTranslation := scaling_reduction_steps.pairedProcess2 infinite_depth_scaling_laws
+  have stabilizerLaws2 : reductionStabilizerLaws := scaling_reduction_steps.stabilizerLaws2 infinite_depth_scaling_laws pairedProcess2
+  have degreeLower : weightedDegreeLowerBound := scaling_reduction_steps.degreeLower infinite_depth_scaling_laws chainIndexLaws layeredWeight bounded_filtration_laws valueRep auxiliaryInput orderBound3
+  have uniformInput : existsStepWithValueLowerBound := scaling_reduction_steps.uniformInput infinite_depth_scaling_laws bounded_filtration_laws valueRep
+  have frameExistence3 : frameEvaluationExistence := scaling_reduction_steps.frameExistence3 infinite_depth_scaling_laws chainIndexLaws layeredWeight valueRep auxiliaryInput orderBound3 bounded_filtration_laws uniformInput
+  have scaledReduction2 : scaledStepReductionEstimate := scaling_reduction_steps.scaledReduction2 infinite_depth_scaling_laws layeredWeight bounded_filtration_laws pairedProcess2
+  have jointInput : reductionApproximationLatticeLaws := scaling_reduction_steps.jointInput infinite_depth_scaling_laws
+  have localLattice2 : LocalApproximationLatticeLaws := scaling_reduction_steps.localLattice2 infinite_depth_scaling_laws chainIndexLaws auxiliaryInput jointInput
+  have frameEvaluation : frameEvaluationReductionEstimates := scaling_reduction_steps.frameEvaluation infinite_depth_scaling_laws valueRep contractionLaws scaledReduction2 jointInput
+  have renamingControl : RenamingControl := scaling_reduction_steps.renamingControl infinite_depth_scaling_laws stabilizerLaws2 localLattice2 frameEvaluation
+  have towerBound8 : expressionValueGramUpperBound := scaling_reduction_steps.towerBound8 infinite_depth_scaling_laws bounded_filtration_laws valueRep renamingControl upperBound
+  have corner : RectangleThreshold := scaling_reduction_steps.corner infinite_depth_scaling_laws chainIndexLaws valueRep auxiliaryInput orderBound3
+  have pairComparison : BoundedExpressionReduction := scaling_reduction_steps.pairComparison infinite_depth_scaling_laws bounded_filtration_laws independentInput renamingControl
+  have stageLowerBound : stageValueLowerBound := scaling_reduction_steps.stageLowerBound infinite_depth_scaling_laws localLattice2 frameEvaluation
+  have congruence : UniformityBounds := scaling_reduction_steps.congruence infinite_depth_scaling_laws chainIndexLaws layeredWeight bounded_filtration_laws valueRep contractionLaws degreeLower scaledReduction2 localLattice2 frameEvaluation
+  have liouville : Liouville := scaling_reduction_steps.liouville infinite_depth_scaling_laws chainIndexLaws valueRep contractionLaws auxiliaryInput orderBound3 initialData10 renamingControl towerBound8 corner
+  have reduction : FrobeniusPointReduction := scaling_reduction_steps.reduction infinite_depth_scaling_laws chainIndexLaws auxiliaryInput localLattice2 frameEvaluation
+  have atomBound : ExpressionAtomBound := scaling_reduction_steps.atomBound infinite_depth_scaling_laws
+  have evaluationInput : EvaluationInput := scaling_reduction_steps.evaluationInput infinite_depth_scaling_laws
+  have pairedConsequence : BoundedCoreSlope := scaling_reduction_steps.pairedConsequence infinite_depth_scaling_laws atomBound evaluationInput
   have hCombined : primeFrameExistenceAvoidingDivisors := combine_scaling_components chainIndexLaws productExpansion uniform_integral_group_laws chainContraction towerEstimate weightedLowerBound
     frameBound towerComparison shearDisplacement independence2
   have hN : K.Admissible6 := hK.num
@@ -179,10 +179,10 @@ theorem primeFilter_of_std (K : ValueContext d T.n) (hK : K.Std) (hT : LiftedCon
 theorem primeFilter_of_frameReduction {S : PrimePowerApproximationData d T.n} {b C : ℕ} {J t : ℝ} (pre : FrameReduction S b C J t (100 * m ^ 3))
     (hT : LiftedConstraints.satisfiesStageHypotheses T s m) (tol : (100 * m ^ 3) ^ 12 ≤ Q') (hw : ∀ x ∈ 𝒲, x.everyAtom (LiftedConstraints.FieldInequalityAt.withinBounds T m))
     (hsum : (𝒲.map atomCount).sum ≤ 35 * m ^ 3) : GoodPrimeFilter T s m Q' J 𝒲 :=
-  have hIngredient : FrameReductionEstimates := slope_one_ingredients.frameReduction2 infinite_depth_scaling_laws
-  have hLaws : frameNumericalBounds := slope_one_ingredients.stepTwo infinite_depth_scaling_laws hIngredient
-  primeFilter_of_std (frameValueContext S b J t (100 * m ^ 3)) ⟨hLaws _ _ _ _ _ _ pre, slope_one_ingredients.stepThree infinite_depth_scaling_laws hIngredient hLaws _ _ _ _ _ _ pre,
-    slope_one_ingredients.stepFour infinite_depth_scaling_laws hIngredient hLaws _ _ _ _ _ _ pre, slope_one_ingredients.stepFive infinite_depth_scaling_laws hIngredient hLaws _ _ _ _ _ _ pre⟩
+  have hIngredient : FrameReductionEstimates := scaling_reduction_steps.frameReduction2 infinite_depth_scaling_laws
+  have hLaws : frameNumericalBounds := scaling_reduction_steps.stepTwo infinite_depth_scaling_laws hIngredient
+  primeFilter_of_std (frameValueContext S b J t (100 * m ^ 3)) ⟨hLaws _ _ _ _ _ _ pre, scaling_reduction_steps.stepThree infinite_depth_scaling_laws hIngredient hLaws _ _ _ _ _ _ pre,
+    scaling_reduction_steps.stepFour infinite_depth_scaling_laws hIngredient hLaws _ _ _ _ _ _ pre, scaling_reduction_steps.stepFive infinite_depth_scaling_laws hIngredient hLaws _ _ _ _ _ _ pre⟩
     hT rfl tol hw hsum
 
 end ArithmeticCore.PrimeBounds

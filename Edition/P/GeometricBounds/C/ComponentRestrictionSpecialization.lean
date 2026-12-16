@@ -208,7 +208,7 @@ theorem admissible_specialization_step : AdmissibleSpecializationStep := by
   have hPhiProp := (hRSpec φ hφt).1
   filter_upwards [hStarEventually, eventually_ge_atTop i] with j hj hij
   obtain ⟨-, -, -, -, -, hLevelCompat⟩ := levels X A j
-  have hLCompProj : (L ∘ A.proj i) ∘ A.exists_power_series_correction hij = L ∘ A.proj j := by
+  have hLCompProj : (L ∘ A.proj i) ∘ A.transitionMap hij = L ∘ A.proj j := by
     rw [Function.comp_assoc, (hLevelCompat i hij).1]
   have hStarJ := hj hij
   rw [hLCompProj, hw] at hStarJ
@@ -221,10 +221,10 @@ theorem admissible_specialization_step : AdmissibleSpecializationStep := by
     field_simp
   have hK0 : 0 ≤ ((n + 1).factorial : ℝ) * K := by positivity
   have hD : (dim ((U.pull (A.proj j)).boundedStepPoints (L ∘ A.proj j)) : ℝ) ≤
-      r * dim ((V.pull (A.exists_power_series_correction hij)).boundedStepPoints (L ∘ A.proj j)) := by exact_mod_cast hdim
+      r * dim ((V.pull (A.transitionMap hij)).boundedStepPoints (L ∘ A.proj j)) := by exact_mod_cast hdim
   have hRLeIndex : (r : ℝ) ≤ (A.N i).index := by exact_mod_cast hr
   calc ((n + 1).factorial * dim ((U.pull (A.proj j)).boundedStepPoints (L ∘ A.proj j)) : ℝ)
-      ≤ (n + 1).factorial * (r * dim ((V.pull (A.exists_power_series_correction hij)).boundedStepPoints (L ∘ A.proj j))) :=
+      ≤ (n + 1).factorial * (r * dim ((V.pull (A.transitionMap hij)).boundedStepPoints (L ∘ A.proj j))) :=
         mul_le_mul_of_nonneg_left hD hF.le
     _ ≤ (n + 1).factorial * (r * ((A.N j).relIndex (A.N i) * (K * V.volume3 (φ ∘ A.proj i) + η'))) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hStarJ (Nat.cast_nonneg r)) hF.le

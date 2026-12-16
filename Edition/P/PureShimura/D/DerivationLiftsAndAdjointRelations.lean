@@ -54,7 +54,7 @@ variable (N k) in
 def IsCompatibleSpecialization2 (s : S →+* A) (β : B →+* A) : Prop := s.comp x = β.comp ι ∧ s.comp x' = β.comp ι' ∧
   (p : A) ^ k • Γ.map s = (p : A) ^ N • c.map β ∧ IsUnit (p : A) ∧ IsUnit (s Γ.det)
 variable {ι ι' c x x' Γ}
-theorem exists_power_series_correction (T : BoxTagIndex a a' 𝓗 B ι ι' ω ζ k c) (G : LatticeModel.TriBits.TaggedIndex e.H e.μ a.R) (m : a ∈ e.𝒜 L) (m' : a' ∈ e.𝒜 L) (h : TorsionApproximation p S) (f : isWeightTriangular e.H e.μ Γ)
+theorem exists_sqZeroDerivationHom_compatibleSpecialization (T : BoxTagIndex a a' 𝓗 B ι ι' ω ζ k c) (G : LatticeModel.TriBits.TaggedIndex e.H e.μ a.R) (m : a ∈ e.𝒜 L) (m' : a' ∈ e.𝒜 L) (h : TorsionApproximation p S) (f : isWeightTriangular e.H e.μ Γ)
     (g : TriBits a a' x x' Γ) (δ : right2 S) (i) (t : ∀ j, δ (x (a.t j)) = if i = j then 1 else 0) {s : S →+* A} {β}
     (o : IsCompatibleSpecialization2 N k ι ι' c x x' Γ s β) : ∃ (j : ℕ) (d : right2 B), IsCompatibleSpecialization2 N k ι ι' c x x' Γ (sqZeroDerivationHom s (p ^ j) δ) (sqZeroDerivationHom β 1 d) := by
   obtain ⟨j, d, d1, d2, d3⟩ := T.shiftDerivation i
@@ -112,7 +112,7 @@ theorem compatible_family_of_fiber_data (output : boundedFiberWitnesses) : Equiv
       by rw [RingHom.map_det]; exact det_unit_and_eq_inv_mul_vec o' t1 t⟩
   have v := @eq_zero_of_closure e.W _ (Fin e.s.m) _ _ (fun u => ∀ (A : Type) [CommRing A] (s : _ →+* A) β, IsCompatibleSpecialization2 (2 * N) k ι ι' c x x' Γ s β → s u = 0)
     (fun u h => Subtype.ext (Subtype.ext (h ℂ _ _ b))) fun u i hu A _ s β o => by
-    obtain ⟨j, d, o'⟩ := exists_power_series_correction T ((h.2 p _ fact_prime l (Witness.coe_add_le_add2 e.toTaggedSlotIndex)).2 _ _ a.torsion_bound_of_projection_inputs (Ideal.mem_span_singleton_self _)) m m'
+    obtain ⟨j, d, o'⟩ := exists_sqZeroDerivationHom_compatibleSpecialization T ((h.2 p _ fact_prime l (Witness.coe_add_le_add2 e.toTaggedSlotIndex)).2 _ _ a.torsion_bound_of_projection_inputs (Ideal.mem_span_singleton_self _)) m m'
       (AuxiliaryHypothesis.mvPowerSeries (output.2 p e.toLoc).2.1) f fl (ofDerivation (pderiv i)) i (fun j => by
         obtain ⟨c, h⟩ := ht j
         show pderiv i _ = _

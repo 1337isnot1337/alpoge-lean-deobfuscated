@@ -13,7 +13,7 @@ namespace MixedShimura2.Special2
 open Matrix Complex Siegel2 NumberField
 open ZilberPink3 (logT layeredSizeAtMost HasBoundedPresentation ForAllBoundedModels2 RelationInput RankPresentation StepFiber HeightAlternativeFromEstimates)
 open ZilberPink3.P (logHeight2 extendedDegree heightsBoundedBy degree_height_of_input input_of_height_bound ratio_heights_le_two_mul exists_root_of_pow_eq fiber_defined_by expansion_mono_bound proportional_normalized)
-open GrowthBounds (E ContainsSpecialLinear2 Le exists_power_series_correction cross_layer_cons_zero le_E up E_comp)
+open GrowthBounds (E ContainsSpecialLinear2 Le le_E_succ_of_Le cross_layer_cons_zero le_E up E_comp)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 
 def BoundedAlgebraicCoordinateOrbit : Prop := ForAllBoundedModels2 6 fun g r M 𝔲 D R => ∀ p ∈ siegelBlockMatrices g r, ∃ T ∈ MixedShimura2.scheme_bound_of_auxiliary_inputs (modular_uniform_below_budget g 𝔲) p, IsPlaneNorm M 𝔲 T ∧
@@ -28,8 +28,8 @@ lemma size_params_mono {g r M R R' : ℕ} {𝔲 : Sub r} {D : AsympMonotone g r 
 lemma tower_exponent_bounds {R c : ℕ} (hR8 : ContainsSpecialLinear2 R) (h : c ≤ E 130 R) : 2 * (c + 1) ≤ E 131 R ∧ E 130 R ≤ E 30 (E 131 R) ∧
     E 170 (E 1 (E 30 (E 131 R))) + R ≤ E 350 R ∧ E 1 (E 1 (E 30 (E 131 R))) ≤ E 350 R := by
   simp only [E_comp, Nat.reduceAdd]
-  exact ⟨exists_power_series_correction hR8 (Le.mul Le.discriminant_estimates_le_bound (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound)), up le_rfl,
-    up (exists_power_series_correction hR8 (Le.add (Le.pairSub le_rfl) (Le.pairSub (le_E _ _)))), up le_rfl⟩
+  exact ⟨le_E_succ_of_Le hR8 (Le.mul Le.discriminant_estimates_le_bound (Le.add (Le.pairSub h) Le.discriminant_estimates_le_bound)), up le_rfl,
+    up (le_E_succ_of_Le hR8 (Le.add (Le.pairSub le_rfl) (Le.pairSub (le_E _ _)))), up le_rfl⟩
 lemma parameter_bounds_le_tower {U c M μ n B : ℕ} (hContains4 : ContainsSpecialLinear2 U) (h1 : c ≤ U) (h2 : M ≤ U) (h3 : μ ≤ U) (h4 : n ≤ U)
     (hB : B = 2 + 2 * U * (U ^ 3 * (1 + 4 * U) + U)) : B ^ 2 ≤ E 1 U ∧ 8 * M ^ 2 ≤ E 1 U ∧ 2 * c + 2 + 1 ≤ E 1 U ∧
       μ + n * n ≤ E 1 U ∧ U + 2 * U * (5 + ((U ^ 3 + U) * ((2 * B) ^ 2) ^ c + 1)) + 2 ≤ E 1 U := by

@@ -9,7 +9,7 @@ set_option autoImplicit false
 noncomputable section
 namespace MixedShimura2.periodMatrix3
 open Siegel2 Matrix MvPolynomial ZilberPink3
-open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le exists_power_series_correction cross_layer_cons_zero le_E E_mono_index E_comp)
+open GrowthBounds (ContainsSpecialLinear2 E IsCutOutByHomogeneousEquations CoordDual Le le_E_succ_of_Le cross_layer_cons_zero le_E E_mono_index E_comp)
 open Siegel2.FrobeniusProjectiveFiltration (HasPermutationExpansion)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r : ℕ}

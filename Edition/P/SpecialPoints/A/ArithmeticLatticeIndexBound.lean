@@ -113,7 +113,7 @@ theorem defectIdeal (exists_lower_bound_of_four_places : Siegel2.ExplicitReduced
   have hTowerBound := GrowthBounds.le_E_of_le 7 hRatMatrixToReal
   have hTowerGrowth := GrowthBounds.le_E 7 R
   simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin, Fintype.card_option, hν]
-  refine GrowthBounds.exists_power_series_correction b ?_
+  refine GrowthBounds.le_E_succ_of_Le b ?_
   generalize E 7 R = X at m1 s1 a1 a2 a3 hTowerBound hTowerGrowth ⊢
   have hXLeSelf := le_refl X
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul | apply Le.pow

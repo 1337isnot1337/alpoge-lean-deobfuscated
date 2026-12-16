@@ -11,13 +11,13 @@ import P.GeometricBounds.H.HyperellipticHeightSharpnessAssembly
 namespace ArithmeticCore.MilnorWood2.Algebra3
 
 theorem field_arithmetic_inputs : FieldArithmeticInputs :=
-  have s := Field.slope_one_ingredients
+  have s := Field.function_field_reduction_steps
   have p := s.place_properties s.closure
   ⟨s.closure, p, s.closureBound s.closure p, s.order_nonpos_and_gap_encard_eq Genus2.LaurentFiltrations.gradedFamily s.closure p (s.closureBound s.closure p),
     Field.scheme_geometric_inputs, Field.PoleBoundedDimension.riemann_roch_genus_realization⟩
 
 theorem closing_condition : Field.PoleBoundedDimension.WittWeightAtLeast ∧ Field.PoleBoundedDimension.IdealPoleDimensionFormula :=
-  ⟨Field.PoleBoundedDimension.slope_one_ingredients.slope Field.slope_one_ingredients.closure, Field.PoleBoundedDimension.slope_one_ingredients.hCurve3 Genus2.LaurentFiltrations.gradedFamily⟩
+  ⟨Field.PoleBoundedDimension.riemann_roch_genus_steps.slope Field.function_field_reduction_steps.closure, Field.PoleBoundedDimension.riemann_roch_genus_steps.hCurve3 Genus2.LaurentFiltrations.gradedFamily⟩
 
 theorem exists_height_offset (s g : ℕ) (pos : 0 < g) (le : g ≤ s) :
     ∃ B, WeightedDifferentialHeightBound g s (1 + 1 / (s + 1)) (1 + 1 / (s + 1)) B :=

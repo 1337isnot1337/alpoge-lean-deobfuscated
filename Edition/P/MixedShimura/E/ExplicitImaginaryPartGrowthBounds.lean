@@ -306,7 +306,7 @@ theorem uniform_bound_of_hypotheses (hSum8 : AnalyticUniformization.hLambdaBound
   choose 𝓔 hOneLeE5 E2 using polynomial_cut_statement_holds g M lv r R₁ hRankBound10
   have hKPow := fun c₀ T h h' f hf => (hOneLeE5 c₀ f hf).2 T h h'
   replace hOneLeE5 := fun c₀ f hf => (hOneLeE5 c₀ f hf).1
-  have hPowLe : coordinateBound g (GrowthBounds.E 95 M) * 4 ^ g ≤ GrowthBounds.E 1 R₀ := GrowthBounds.exists_power_series_correction (k := 0) hR (by
+  have hPowLe : coordinateBound g (GrowthBounds.E 95 M) * 4 ^ g ≤ GrowthBounds.E 1 R₀ := GrowthBounds.le_E_succ_of_Le (k := 0) hR (by
     unfold coordinateBound
     generalize GrowthBounds.E 95 M = y at hE95Le
     repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))
@@ -328,8 +328,8 @@ theorem uniform_bound_of_hypotheses (hSum8 : AnalyticUniformization.hLambdaBound
   obtain ⟨R', _, _, f, hFSpec, hf⟩ := exists_level32_quotient_card (augmentedCoordinates g r)
   obtain ⟨ν, hν⟩ : ∃ ν, ν = n + 2 + (c + 1) + (m + Fintype.card R') + (k + 1) * auxConstant +
     (C' * 2 + 1) + e' * e + e' := ⟨_, rfl⟩
-  refine ⟨C, ν, GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR (by rw [hC]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))),
-    GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR (by rw [hν, hFSpec, e₁, hC', hCeilEq, hValueEq, augmentedCoordinates]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))),
+  refine ⟨C, ν, GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR (by rw [hC]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))),
+    GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR (by rw [hν, hFSpec, e₁, hC', hCeilEq, hValueEq, augmentedCoordinates]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow) | (apply GrowthBounds.Le.of_nat2; decide))),
     fun L _ _ _ I c₀ t τ τ' S X Z T ξ ev N D hDSpec hDAux => ?_⟩
   clear hE95Le hE4Le hE41Le hE9Le hRBound hRAdd hRChain hPowLe hC hC' hValueEq hCeilEq e₁ hFSpec b₁ b₂ hOneLeE5 scaled_pair_bound_of_coordinate_change r1 hg₀ hr₀ hMLeR hb hm₀ hn₀
   have hTwoLeX := D.two

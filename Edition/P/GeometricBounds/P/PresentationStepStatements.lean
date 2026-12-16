@@ -116,7 +116,7 @@ def IntegralShiftStep : Prop := FieldArithmeticInputs → SeparabilityPolynomial
 
 def TowerStep : Prop := BoxEstimates → DiscAndPullbackCompatibility → FieldArithmeticInputs → UniformPresentationFamily → RescaledLimitPresentation → IntegralGenericShiftExists → MarkedModelGrowthToTower → TowerFromMarkedModelGrowth
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PresentationTowerSteps : Prop where
   certificate : SeparabilityPolynomialExists
   modelData6 : QuotientRankAndRamification
   coordinateData2 : UniformFamilyStep
@@ -130,7 +130,7 @@ structure AuxiliaryParameterEstimates : Prop where
   equationCompatibility : IntegralShiftStep
   tower_existence : TowerStep
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (a : DiscAndPullbackCompatibility) (e : FieldArithmeticInputs) (t : MarkedModelGrowthToTower) :
+theorem PresentationTowerSteps.top (s : PresentationTowerSteps) (l : BoxEstimates) (a : DiscAndPullbackCompatibility) (e : FieldArithmeticInputs) (t : MarkedModelGrowthToTower) :
     TowerFromMarkedModelGrowth := by
   have coordinateData2 := s.coordinateData2 e s.certificate
   have relationData := s.relationData e s.modelData6

@@ -85,7 +85,7 @@ theorem toGroundRelation_single (a : EquivariantBasisChanges A) : toGroundRelati
 theorem ElementaryConstraint.to_ground_constraint {c : EquivariantBasisChanges A →₀ ℤ} {γ : ℝ} (h : ElementaryConstraint A c γ) : HasExcessBound (toGroundRelation c) γ := by
   cases h with
   | neg t => simpa only [map_neg, toGroundRelation_single] using HasExcessBound.neg2 t
-  | step hU => simpa only [toGroundRelation_single] using HasExcessBound.remove_basic_tensor (HasEntropyCost.exists_power_series_correction hU)
+  | step hU => simpa only [toGroundRelation_single] using HasExcessBound.remove_basic_tensor (HasEntropyCost.of_mem_basicSubs hU)
   | add a b => simpa only [map_sub, map_add, toGroundRelation_single, sub_self] using HasExcessBound.topPath (A := A)
   | sub a b => simpa only [map_sub, map_add, toGroundRelation_single, sub_self] using HasExcessBound.topPath (A := A)
   | commutant_bound_of_pow_sub hg h => simpa only [map_sub, toGroundRelation_single] using HasExcessBound.map25 (PolynomialAction.commutant_bound_of_pow_sub hg h)

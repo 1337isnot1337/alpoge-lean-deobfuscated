@@ -86,7 +86,7 @@ theorem combinedParameterBound_mono (M : ℕ) {n n' : ℕ} (h : n ≤ n') : comb
   gcongr <;> norm_num
 
 open LiftedConstraints in
-theorem stage_estimate_of_dimension_bound (st : AuxiliaryParameterEstimates) {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m a : ℕ} {J : ℝ} (hH : satisfiesStageHypotheses T s m)
+theorem stage_estimate_of_dimension_bound (st : ScalingReductionSteps) {T : RuleSystem} {s : CoordinateModels.InfiniteDepthScaling} {m a : ℕ} {J : ℝ} (hH : satisfiesStageHypotheses T s m)
     (hn : T.n ≤ a) (hIndexJ : (liftedConstraintThreshold a m : ℝ) ≤ J) : rulePrimeRealization T s m (liftedConstraintThreshold a m) J := by
   have hQ : 0 < 100 * m ^ 3 := lt_of_lt_of_le (by norm_num) (stageHypotheses_bounds hH).2.2.1
   have hOneLePow : 1 ≤ combinedParameterBound 2000 a ^ 2 := Nat.one_le_pow _ _ (by unfold combinedParameterBound; omega)
@@ -139,7 +139,7 @@ theorem stage_estimate_of_dimension_bound (st : AuxiliaryParameterEstimates) {T 
   exact ht.trans (add_le_add le_rfl he)
 
 open LiftedConstraints in
-theorem rule_system_estimate_of_threshold (st : AuxiliaryParameterEstimates) {T : RuleSystem} {a : ℕ} (hT : T.WellFormed) (hτ : ∀ l, T.τ l ≤ 1)
+theorem rule_system_estimate_of_threshold (st : ScalingReductionSteps) {T : RuleSystem} {a : ℕ} (hT : T.WellFormed) (hτ : ∀ l, T.τ l ≤ 1)
     (hι : Fintype.card T.ι ≤ a) (hn : T.n ≤ a) : ruleSystemPrimeCriterion T (ruleSystemThreshold a T.k) (ruleSystemThreshold a T.k) := by
   have hk : 1 ≤ T.k := hT.card.2.2
   have hkSuccLe : T.k + 1 ≤ 20 * T.k ^ 4 := (comparison_stage_parameter_bounds T.k 1 (2 * T.k * 1) 1 1 hk rfl (by norm_num) le_rfl (by norm_num)).1
@@ -193,7 +193,7 @@ theorem rule_system_estimate_of_threshold (st : AuxiliaryParameterEstimates) {T 
   exact ht.trans (add_le_add le_rfl hMainIneq)
 
 open ConstantTuple2 PositivelyHomogeneous in
-theorem uniform_comparison_of_aux_estimates (st : AuxiliaryParameterEstimates) : uniformCoordinateVanishing uniformComparisonThreshold := by
+theorem uniform_comparison_of_aux_estimates (st : ScalingReductionSteps) : uniformCoordinateVanishing uniformComparisonThreshold := by
   intro ι κ φ _ _ _ n s k hι hκ hφ hn hnk hs J pl w g τ γ M hIndexJ hτ hLiftedConstraints hM hLeJ
   have hOneLeK : 1 ≤ k := le_trans hn hnk
   obtain ⟨hk, hwf⟩ := constraint_size_statement_holds constant_statement_holds ι κ φ n s k hι hκ hφ hn hnk hs

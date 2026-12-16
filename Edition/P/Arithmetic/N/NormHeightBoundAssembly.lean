@@ -55,7 +55,7 @@ def placeSumBoundStep : Prop := HouseBoundsStatement → QuantitativeInputs → 
   IsWittGluingLogBound G'
 def finalReductionStep : Prop := HouseBoundsStatement → ∀ G, Good G → IsWittGluingLogBound G → LocalLogSumBound
 
-structure AuxiliaryParameterEstimates : Prop where
+structure WittLiftAndEliminationSteps : Prop where
   additionLawsExistIff : GrowthClosureProperties
   house : HouseBoundsStatement
   jump_iterate_property : QuantitativeInputs
@@ -103,7 +103,7 @@ theorem iterated_lift_and_lift_jump_iterates (additionLawsExistIff : GrowthClosu
     exact (additionLawsExistIff _ (good i)).2.2.2.2.2.2.2.2.2.1 1 j
   exact ⟨h, ((additionLawsExistIff _ (good i)).2.2.2.2.2.2.2.2.2.2 0 _ h).1⟩
 
-theorem place_sum_bound_iterate (s : AuxiliaryParameterEstimates) {G : ℕ → ℕ} (hG : Good G) (hBase47 : EffectivePrimeSelectionBound G) :
+theorem place_sum_bound_iterate (s : WittLiftAndEliminationSteps) {G : ℕ → ℕ} (hG : Good G) (hBase47 : EffectivePrimeSelectionBound G) :
     IsWittGluingLogBound (jump2^[7] G) := by
   have L := fun i j => (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG i j).2
   have J := fun i j => (iterated_lift_and_lift_jump_iterates s.additionLawsExistIff hG i j).1

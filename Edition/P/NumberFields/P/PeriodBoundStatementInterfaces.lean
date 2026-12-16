@@ -82,7 +82,7 @@ structure IntegralPresentationData {γ α β F : Type} [Field F] [NumberField F]
   rel : ∀ l, evalParamsVars c (z ∘ .inl) den * z (.inr l) = evalParamsVars c (z ∘ .inl) (num l)
   modulus : M ≠ 0 ∧ logNorm2 M ≤ k * J
 
-def AuxiliaryParameterEstimates : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ]
+def IntegralPresentationLiftCriterion : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ]
     (den : MvPolynomial (γ ⊕ α) ℤ)
   (num : β → MvPolynomial (γ ⊕ α) ℤ) (e : σ → α) (u : α) (n k a a' κ E : ℕ), 0 < n → ∀ r > (0 : ℝ),
       ∃ ρ > (0 : ℝ), ∃ B : ℕ,

@@ -87,7 +87,7 @@ private theorem exists_lattice_expr_in_ideal_power (n : ℕ) {f : (ZMod (p ^ (m 
         ((p : ZMod (p ^ (m + 1))) • LinearMap.id : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] _)
           (polynomialLevelEquiv p m s) := by
       simp [← nsmul_eq_mul, ← Nat.cast_smul_eq_nsmul (ZMod (p ^ (m + 1)))]
-    refine ⟨_, (hG.sup2 hG').exists_power_series_correction, ?_, fun v hWitness => ?_⟩
+    refine ⟨_, (hG.sup2 hG').map_shift_sub_id_sup_p_smul, ?_, fun v hWitness => ?_⟩
     · rw [map_add, e₁, e₂]
       exact Submodule.add_mem_sup (Submodule.mem_map_of_mem (Submodule.mem_sup_left hGGen))
         (Submodule.mem_map_of_mem (Submodule.mem_sup_right hGGenZ))

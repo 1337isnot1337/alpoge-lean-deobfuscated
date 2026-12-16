@@ -19,7 +19,7 @@ import P.GeometricBounds.A.AdicCompletionRamificationModulus
 
 namespace ArithmeticCore.MilnorWood2.Genus2.Scheme2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem point_height_reduction_steps : PointHeightReductionSteps where
   hFieldInput3 := residue_approximation_at_simple_root
   centeredComb := residue_reduction_valuation_ring
   maximal := residue_powers_of_small_coordinates

@@ -29,7 +29,7 @@ theorem level_of_small_height {P c y} (s : CellAssignment R P) (h : D.IntegralCh
   ⟨P, s, integralChange_mono_const a (one_div_pos.2 q) ((one_div _).le.trans (inv_le_of_inv_le₀ p l)) h⟩
 theorem growth_property_of_reduction (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (G : GroundRelation F) : firstBlockLevelBound F := by
   have up : ∀ {R k y}, GrowthBounds.ContainsSpecialLinear2 R → Le k (E 2 R) y → k ≤ 99 → y ≤ F R := fun b l o =>
-    (GrowthBounds.exists_power_series_correction b (l.mono o)).trans (iterate_bound_step G (m := 0) b le_rfl)
+    (GrowthBounds.le_E_succ_of_Le b (l.mono o)).trans (iterate_bound_step G (m := 0) b le_rfl)
   have A : ∀ {R y}, y ≤ R → Le 0 (E 2 R) y := fun l => .pairSub (GrowthBounds.le_E_of_le 2 l)
   have n1 : ∀ {R}, Le 0 R 1 := .discriminant_estimates_le_bound
   have hLeTwo : ∀ {R}, Le 0 R 2 := .discriminant_estimates_le_bound
@@ -70,7 +70,7 @@ theorem reduction_counting_holds : VectorBoundImplication F := by
   have hReduction := (red B.E _ (isBoundedDatum_mono6 hFrameData (f1.trans (lt_growth_self G _).le))).2.1 _ _ N' w (r1 _ _ _ _ _ _ _ B.levelPowerOperator_prod (isBoundedDatum_mono6 s2 f1) (isBoundedDatum_mono6 s1 f1)
     (r2 g _ _ _ R _ B.sum_single_mul_eq (by omega) s2 hIterAux5 h1.2.1) (level_of_small_height a (cellAssignment_mono2 u f1) v (one_div_pos.2 hRPos6) (by
       rw [one_div, inv_inv]; exact Nat.cast_le.2 f1))) (PureShimura2.L.compatible_of_admissible h3.2) hw
-  have e1 : 3 ^ e ≤ hxPolar F R := (GrowthBounds.exists_power_series_correction s1.1 ((pow_le_of_le_max (Le.discriminant_estimates_le_bound (j := 0)) (Le.pairSub (j := 0) he)).mono (by norm_num))).trans
+  have e1 : 3 ^ e ≤ hxPolar F R := (GrowthBounds.le_E_succ_of_Le s1.1 ((pow_le_of_le_max (Le.discriminant_estimates_le_bound (j := 0)) (Le.pairSub (j := 0) he)).mono (by norm_num))).trans
     ((iterate_bound_step G (m := 0) s1.1 le_rfl).trans (iterate_mono_count G (by norm_num) R))
   have e2 : F (F (F R)) ≤ hxPolar F R := iterate_mono_count G (m := 3) (by norm_num) R
   have hTwoLeBound : 2 ≤ hxPolar F R := le_trans (le_trans (by norm_num) s1.1) (iterate_mono_count G (m := 0) (by norm_num) R)

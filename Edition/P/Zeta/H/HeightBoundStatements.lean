@@ -63,7 +63,7 @@ theorem modularAction (k H : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ heightBoundAtOrigin
   have hzI : ∀ v, ∃ R' : ℕ, LocalModels.IsIntegerStep (E.z v) R' := fun v => ⟨R, hz v⟩
   set T : ℕ → Fin k → ℝ := fun i v => ∑ a ∈ Finset.Ioc (2 ^ i : ℕ) (2 ^ (i + 1)),
     (FiniteRankModel.size2 ((E.z v).step (a : ℝ)) + 1 - FiniteRankModel.size2 ((E.z v).step (1 - (a : ℝ)))) with hT
-  set f : ℕ → ℝ := fun i => generatorPencil h E (truncateAll h E.z (2 ^ i)) (2 ^ i) with hf
+  set f : ℕ → ℝ := fun i => normalizedDegreeScoreDiff h E (truncateAll h E.z (2 ^ i)) (2 ^ i) with hf
   have hStepLowerBound : ∀ i, f i - sumConst * (2 : ℝ) ^ i * ∑ v, T i v - sumConst * (2 : ℝ) ^ i * Real.log (4 * (2 : ℝ) ^ i) ≤
       f (i + 1) := by
     intro i
@@ -98,7 +98,7 @@ theorem modularAction (k H : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ heightBoundAtOrigin
       linarith [(Nat.cast_nonneg (p.2 : ℕ) : (0 : ℝ) ≤ _)]
     rw [if_neg c1, if_pos c2]
   have hfν : f ν = h.normalizedDegreeScore (expansionComap h E E.z (2 ^ ν)) - h.normalizedDegreeScore (stepTensor2 h E.z (2 ^ ν)) := by
-    simp only [hf, generatorPencil, expansionComap, indicatorWeight]
+    simp only [hf, normalizedDegreeScoreDiff, expansionComap, indicatorWeight]
     rw [hAtTwoPowEq]
   have hTopAtTwoPow := htop E hH h₀ (2 ^ ν) Nat.one_le_two_pow hZAtTwoPow
   have hvb := score_signedDigit_eq_neg_height h E.z hfin (2 ^ ν) hZAtTwoPow

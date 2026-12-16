@@ -31,7 +31,7 @@ theorem sum_single_mul_eq : IntegralBasisChangeBound := fun n R Q U χ χ' g l d
       gcongr) i j
   rw [GrowthBounds.E_comp] at c
   have a := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E 6 R)
-  have y : GrowthBounds.E 6 R * (2 * (R * R * R)) ≤ A 1 R := (GrowthBounds.exists_power_series_correction g ((GrowthBounds.Le.pairSub le_rfl).mul (GrowthBounds.Le.mul .discriminant_estimates_le_bound
+  have y : GrowthBounds.E 6 R * (2 * (R * R * R)) ≤ A 1 R := (GrowthBounds.le_E_succ_of_Le g ((GrowthBounds.Le.pairSub le_rfl).mul (GrowthBounds.Le.mul .discriminant_estimates_le_bound
     (((a 0).mul (a _)).mul (a _)))).mono).trans (tower_le_ack_of_index_le_nine_mul_sq g (by unfold ContainsSpecialLinear2 at g; nlinarith))
   have z : |(U.det • U) i j| ≤ (GrowthBounds.E 6 R * (2 * (R * R * R)) : ℕ) := by
     exact_mod_cast this.trans (mul_le_mul_of_nonneg_right c (by positivity))
@@ -135,7 +135,7 @@ theorem compatible_weights_of_flow_estimates (hStepAux5 : EventualDomainAndChart
     simpa only [HasAdjointWeight, Int.cast_ofNat] using this
   obtain ⟨h, f, P, l, h1, h2, h3, h4, H⟩ := exists_commuting_triples_and_weight_basis g s hInput.1 (e := fun k => ∑ j ∈ Iic k, N j) (fun k i => by
     rw [Finset.sum_apply]
-    exact B.tracedHeight.exists_power_series_correction (k := 0) g ⟨_, B.heightAtMost_sum _ fun j => height_of_polynomial_bound (hInput.2.1 j i), ((GrowthBounds.Le.pairSub (j := 0) le_rfl).add (.pairSub le_rfl)).pow
+    exact B.tracedHeight.heightAtMost_E_succ (k := 0) g ⟨_, B.heightAtMost_sum _ fun j => height_of_polynomial_bound (hInput.2.1 j i), ((GrowthBounds.Le.pairSub (j := 0) le_rfl).add (.pairSub le_rfl)).pow
       (.pairSub ((card_le_univ _).trans ((Fintype.card_fin a).trans_le hInput.1)))⟩) (fun k => (pow_three' _).trans (hAdTripleMulZero _ _ _))
     fun k h f T j m => real_weight_iff_rat_weight.1 (hWeightTwoSubsum _ h f T _ (Iic_subset_Iic.2 m))
   exact ⟨h, f, P, l, h1, h2, h3, h4, fun k => ⟨(H k).1, fun j m => by

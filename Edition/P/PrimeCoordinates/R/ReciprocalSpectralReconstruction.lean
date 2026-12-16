@@ -43,11 +43,11 @@ theorem crossPairing_le_window_integral {δ t : ℝ} (ht : t ∈ Icc lo (p * lo)
   have hSupported := baseVal3.sub2 upperStageProfile (by
     filter_upwards [S.supp] with x hx
     have hx0 := hlo.trans_le hx.1
-    simp only [hc, exists_power_series_correction]
+    simp only [hc, thresholdStep]
     split_ifs with h
     · rw [hInvMulP]; exact inv_anti₀ hx0 h
     · rw [mul_one]; exact inv_anti₀ hx0 (hx.2.trans (by nlinarith [ht.1])))
-  obtain ⟨D, hD⟩ : Le (S.J.I fun x => c * exists_power_series_correction p t x) X := by
+  obtain ⟨D, hD⟩ : Le (S.J.I fun x => c * thresholdStep p t x) X := by
     refine ((S.upper t ht.1).smul c).congr
       (eqv_symm (S.J.eqv_smul c (admissible_threshold_step t) upperStageProfile (.of_forall fun _ => rfl))) ?_
     simpa only [EquivariantFiltrationPair.smul_smul2, c, EquivariantFiltrationPair.one_smul3,
@@ -62,7 +62,7 @@ theorem crossPairing_le_window_integral {δ t : ℝ} (ht : t ∈ Icc lo (p * lo)
     obtain ⟨h1, h2⟩ := hxs h
     have hx' := hlo.trans_le hx.1
     refine mul_le_mul_of_nonneg_right ?_ hx0
-    simp only [hc, exists_power_series_correction, h2, ↓reduceIte]
+    simp only [hc, thresholdStep, h2, ↓reduceIte]
     rw [hInvMulP, inv_sub_inv hx'.ne' hLowerPos.ne', div_le_iff₀ (by positivity)]
     have h4 : 1 ≤ (lo ^ 2)⁻¹ * (x * t) := by
       rw [← div_eq_inv_mul, one_le_div (by positivity)]; nlinarith [hx.1, ht.1]
@@ -85,8 +85,8 @@ theorem inv_image_le : Le (S.J.I fun x => x⁻¹) X := by
 
 omit hlo in
 theorem step_function_pairing_lower_bound {s : ℝ} (h0 : 0 ≤ s) (hs : s ≤ p * lo) {W} (hX : Compatible3 X W)
-    (h : Compatible3 (S.J.I (exists_power_series_correction p s)) W) :
-    s * pairing4 X W ≤ pairing4 (S.J.I (exists_power_series_correction p s)) W := by
+    (h : Compatible3 (S.J.I (thresholdStep p s)) W) :
+    s * pairing4 X W ≤ pairing4 (S.J.I (thresholdStep p s)) W := by
   have := (S.lower s hs).pairing_mono (compatible_smul_left hX _) h
   rwa [pairing_smul_left, Real.coe_toNNReal _ h0] at this
 
@@ -98,11 +98,11 @@ theorem pairing_diff_le_window_integral {δ t : ℝ} (hδ : δ ∈ Ioo 0 (lo / 2
   have baseVal3 := inv_admissible S hlo
   have h1 := step_function_pairing_lower_bound S (by linarith) (by linarith [ht.2, hδ.1])
     (S.base hψ).symm (S.J.compat upperStageProfile hψ)
-  have e1 : ∫ x, exists_power_series_correction p (t - δ) x * ψ x ∂S.n = ∫ x, ψ x ∂S.n := integral_congr_ae (by
+  have e1 : ∫ x, thresholdStep p (t - δ) x * ψ x ∂S.n = ∫ x, ψ x ∂S.n := integral_congr_ae (by
     filter_upwards [hs] with x hx
     rcases eq_or_ne (ψ x) 0 with h | h
     · simp [h]
-    · simp [exists_power_series_correction, not_le.2 (hx h).1])
+    · simp [thresholdStep, not_le.2 (hx h).1])
   rw [S.J.pairing2 upperStageProfile hψ, e1] at h1
   have h2 := (le_inv_mul_iff₀ (by linarith)).2 h1
   have hI := integral_mono_ae ((hψ.integrable2.const_mul (t - δ)⁻¹).sub (baseVal3.integrable_mul_comp hψ))
@@ -141,7 +141,7 @@ theorem inv_image_eqv : Eqv (S.J.I fun x => x⁻¹) X := by
   have hCompatRight := hO.compatible_right_of_sum hCompat (S.base upperStageProfile).symm
   have hSumCompatRight := sum_certificate_compatible_right hO
   have h1 := step_function_pairing_lower_bound S h2.le (by linarith [lower_bound_le_adjusted_product (p := p) hlo]) hSumCompatRight hCompatRight.symm
-  have h4 : pairing4 X O ≤ 0 := by nlinarith [hO.pairing4 hCompat hCompatRight, pairing_comm2 (S.J.I (exists_power_series_correction p (lo / 2))) O]
+  have h4 : pairing4 X O ≤ 0 := by nlinarith [hO.pairing4 hCompat hCompatRight, pairing_comm2 (S.J.I (thresholdStep p (lo / 2))) O]
   refine eqv_of_pairing_expansion_nonpos (S.base baseVal3) ?_
   linarith [hO.pairing4 (S.base baseVal3) hSumCompatRight.symm, hO.pairing4 (compatible_refl (S.J.I fun x => x⁻¹)) hO.1.symm,
     hO.pairing4 hO.1 (compatible_refl O),

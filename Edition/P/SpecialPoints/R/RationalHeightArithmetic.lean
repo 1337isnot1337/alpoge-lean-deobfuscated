@@ -50,8 +50,8 @@ namespace tracedHeight
 theorem pairSub (h : HeightAtMost2 B q) (l : B ≤ R) : tracedHeight j R q := ⟨B, h, .pairSub l⟩
 theorem mono (h : tracedHeight j R q) (l : j ≤ k := by omega) : tracedHeight k R q := h.imp fun _ a => ⟨a.1, a.2.mono l⟩
 theorem outputMatrix (b : ContainsSpecialLinear2 R) (h : tracedHeight j R q) : HeightAtMost2 (GrowthBounds.slotDegree j R) q := h.elim fun _ a => heightAtMost_mono a.1 (a.2 b)
-theorem exists_power_series_correction (b : ContainsSpecialLinear2 R) (h : tracedHeight j (E k R) q) (l : j ≤ 99 := by omega) : HeightAtMost2 (E (k + 1) R) q :=
-  h.elim fun _ a => heightAtMost_mono a.1 (GrowthBounds.exists_power_series_correction b (a.2.mono l))
+theorem heightAtMost_E_succ (b : ContainsSpecialLinear2 R) (h : tracedHeight j (E k R) q) (l : j ≤ 99 := by omega) : HeightAtMost2 (E (k + 1) R) q :=
+  h.elim fun _ a => heightAtMost_mono a.1 (GrowthBounds.le_E_succ_of_Le b (a.2.mono l))
 theorem mul (h : tracedHeight j R p) (h' : tracedHeight j R q) : tracedHeight (j + 1) R (p * q) :=
   let ⟨_, a, b⟩ := h; let ⟨_, a', b'⟩ := h'; ⟨_, heightAtMost_mul a a', b.mul b'⟩
 theorem add (h : tracedHeight j R p) (h' : tracedHeight j R q) : tracedHeight (j + 2) R (p + q) :=

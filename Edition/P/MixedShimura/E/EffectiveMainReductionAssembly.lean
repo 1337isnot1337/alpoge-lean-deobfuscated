@@ -32,7 +32,7 @@ theorem effective_level_propagation_proof (hSum8 : AnalyticUniformization.hLambd
     have b1 := fun j => GrowthBounds.AbsLe.pairSub (j := j) (zero_le_one.trans hC) (GrowthBounds.real_le_E_of_le_E (k := 13) k₂)
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 13) k₃)
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 13) k₄)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 13) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 13) hF₀.hundred_le_lam ?_)
     rw [hConstPos8]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -115,7 +115,7 @@ theorem effective_admissibility_proof (l1 : coefficientNorm2) (routing_lower_bou
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 11) k₃)
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 11 hF₀.le_of_restriction)
     have hBoundR3 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 11 hF₀.r)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 11) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 11) hF₀.hundred_le_lam ?_)
     rw [k₄, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -313,7 +313,7 @@ theorem effective_parameter_choice (c₀ p R₀ : ℕ) (hR₀ : GrowthBounds.Con
   refine ⟨(k + 1) * c₀, c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     rw [k₃]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -333,7 +333,7 @@ theorem effective_parameter_choice (c₀ p R₀ : ℕ) (hR₀ : GrowthBounds.Con
       | (apply GrowthBounds.AbsLe.of_nat2; norm_num; done)), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     rw [k₄, hD, k₃]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -432,7 +432,7 @@ theorem effective_many_translates_proof (red : EffectiveReductionStatement) (hSu
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) (le_tower_add_of_le_tower_comp k₃))
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) (le_tower_add_of_le_tower_comp k₄))
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) hConstPos8)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 26) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 26) hF₀.hundred_le_lam ?_)
     rw [hThirdExponentDef, hFirstExponentDef]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -458,7 +458,7 @@ theorem effective_many_translates_proof (red : EffectiveReductionStatement) (hSu
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) (le_tower_add_of_le_tower_comp k₄))
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) hConstPos8)
     have hBoundR3 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 26) hConstPos7)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 26) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 26) hF₀.hundred_le_lam ?_)
     rw [hThirdExponentDef, hFirstExponentDef]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -484,7 +484,7 @@ theorem effective_many_translates_proof (red : EffectiveReductionStatement) (hSu
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 28) hA3Le)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 28) (le_tower_add_of_le_tower_comp hMBound))
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 28) (le_tower_add_of_le_tower_comp hCapacity2))
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 28) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 28) hF₀.hundred_le_lam ?_)
     rw [k']
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -629,7 +629,7 @@ theorem effective_main_assembly (en : uniformHeightOrSubspace.SiegelQuadraticNor
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 29) k₄)
     have hBoundR3 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 29) hConstPos8)
     have hBoundE3 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 29 hF₀.s)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 29) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 29) hF₀.hundred_le_lam ?_)
     rw [hConstPos7, Fintype.card_sum, Fintype.card_fin]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _

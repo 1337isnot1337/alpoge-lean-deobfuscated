@@ -77,7 +77,7 @@ lemma split_gadget_step {component2 : R → Option (ℕ × Bool)} {ψ : Bool ⊕
       HasLocalProductExpansion (𝒜.next 1) c N (Good 𝒜.σ₁ (extendedStep component2 (𝒜.P.i₀ + 𝒜.k))) V'
         (splitGadgetPolynomial (𝒜 := 𝒜.next 1) π cl (fun k o ω => n k o fun r => ω (.inl r))
           (fun u b => .inr (u, b)) ψ) := by
-  obtain ⟨V', hR', hS⟩ := HasLocalProductExpansion.exists_power_series_correction (U := (TaggedIndex D depth4 × X) × Fin 𝒜.z) ok hk hR
+  obtain ⟨V', hR', hS⟩ := HasLocalProductExpansion.exists_next_of_splitGadget (U := (TaggedIndex D depth4 × X) × Fin 𝒜.z) ok hk hR
     (fun κ => combined_hypotheses π cl (n · · κ)) _
     (fun κ a u => guardedPhi (fun s => ψ s (cmFieldPropertiesProof π cl (n · · κ) a u.1.1 u.1.2 u.2))
       (u.2 < quarterMin (pairCounts (n · · κ) u.1.2 u.1.1)))

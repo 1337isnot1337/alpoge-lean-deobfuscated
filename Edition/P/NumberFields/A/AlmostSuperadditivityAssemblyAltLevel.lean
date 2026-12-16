@@ -64,7 +64,7 @@ theorem main_of_inputs3 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImag
     (additionLawsExistIff : allDataBoxEstimates) (hCountInput6 : WittHomCountBounds)
     (number_field_house_bound : boundedIntegralBasisExistence) (hGenerator7 : weightedPresentationStatement)
     (level : frobeniusDataWithAuxiliaryEstimates) (bounded_slope_input : SlopeAndTransferHypotheses)
-    (st : AuxiliaryParameterEstimates) : LatticeRealizationOfStageHypotheses := by
+    (st : FrameSlopeReductionSteps) : LatticeRealizationOfStageHypotheses := by
   have inputAux : ForMostGoodPrimesLawsHold := bounded_slope_input.inputAux hCountInput6
   have baseBound10 : LogNormAndHouseBounds := bounded_slope_input.baseBound10
   have transfer : HeightTransfer2 := bounded_slope_input.transfer inputAux

@@ -138,7 +138,7 @@ open GrowthBounds GrowthBounds.G in
 theorem scaled_period_coefficient_le {c R g M : ℕ} {G : ℕ → ℕ} (h : AuxiliaryBounds c G) (hR : ContainsSpecialLinear2 R) (hg : g ≤ R) (hM : M ≤ R) (hc : c ≤ E 1 R) :
     Fintype.card (LayeredIndex g M) ^ 2 * importedConstantSizeC G g M ≤ E 7 R := by
   have h0 := basicSubs_le_E_three h hR hg hc
-  have h1 : ∑ n ∈ Finset.range (basicSubs G g), G n * (3 * (G n).factorial) ≤ E 6 R := up (exists_power_series_correction (k := 4) hR (Le.sum2
+  have h1 : ∑ n ∈ Finset.range (basicSubs G g), G n * (3 * (G n).factorial) ≤ E 6 R := up (le_E_succ_of_Le (k := 4) hR (Le.sum2
     (Le.pairSub (by rw [Finset.card_range]; exact up h0)) fun n hn => by
       have := h.up hR ((Finset.mem_range.1 hn).le.trans h0) (up hc)
       repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound))
@@ -146,7 +146,7 @@ theorem scaled_period_coefficient_le {c R g M : ℕ} {G : ℕ → ℕ} (h : Auxi
     (Nat.le_add_right _ _).trans (context_capacity_le h hR hg hM hc).1
   have h3 := le_E_of_le 6 hg
   have h4 := le_E_of_le 6 hM
-  refine exists_power_series_correction (k := 6) hR ?_
+  refine le_E_succ_of_Le (k := 6) hR ?_
   rw [importedConstantSizeC, Fintype.card_fun, Fintype.card_fin, Fintype.card_sum, Fintype.card_fin]
   repeat' first | exact Le.pairSub (by with_reducible assumption) | (with_reducible first | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3 | apply Le.max | apply Le.sub2 | apply le_div_of_le) | exact Le.discriminant_estimates_le_bound
 

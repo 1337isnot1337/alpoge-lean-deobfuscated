@@ -130,7 +130,7 @@ theorem exists_local_lift_map (d' : sectionDefect P') (d : sectionDefect P) {O :
       (m = 1 → growthRate o.φ = 1) ∧ aeval ![x, 1] (map (algebraMap K (PrimeFieldClosure K)) (ψ.F 0)) =
         aeval ![x, 1] (map (algebraMap K (PrimeFieldClosure K)) (ψ.F 1)) * o.φ z ∧ ∀ w (c c' : K), Val P' x w c → Val P z (upper_companion o.φ w) c' →
         ∃ a : K, a ≠ 0 ∧ a • ψ.act2 ![c, 1] = ![c', 1] := by
-  obtain ⟨m, α, β, m0, m1, hRhoInv, rel, hRelAux, hWittPullback⟩ := (exists_power_series_correction o.φ h.1 h'.1).2 le
+  obtain ⟨m, α, β, m0, m1, hRhoInv, rel, hRelAux, hWittPullback⟩ := (minimalPoleFunction_ord_le_and_relation o.φ h.1 h'.1).2 le
   have fx : ∀ σ : PrimeFieldClosure K ≃ₐ[K] PrimeFieldClosure K, ∀ i < m, σ (α i) - α i = 0 ∧ σ (β i) - β i = 0 := fun σ => by
     obtain ⟨τ', t'⟩ := d' σ
     obtain ⟨τ, t⟩ := d σ

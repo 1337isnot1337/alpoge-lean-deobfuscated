@@ -136,7 +136,7 @@ theorem reductionAxioms_holds : SlopeAndTransferHypotheses where
   preliminaryHeights := preliminary_bounds_holds
   intervalModel2 := heights_combination_holds
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem slope_reduction_steps : SlopeReductionSteps where
   finish := lift_transfer_of_inputs
   slopeChain := basic_lift_properties_of_inputs
   transferStep3 := scale_assembly_reduction

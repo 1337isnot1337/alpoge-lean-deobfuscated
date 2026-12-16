@@ -30,7 +30,7 @@ theorem core_slope_hypothesis : ExplicitAbc.LatticeRealizationOfStageHypotheses 
     BoxEstimates.combined_bound_of_box_estimate
     (witt_hom_counting_bounds witt_reduction_properties exists_witt_lift_of_unramified) number_field_house_bound bound_of_encoding_properties
         (conditional_uniform_estimate AuxiliaryEstimates.auxiliary_input_of_combined_estimate)
-    SlopeEstimates.Bounded2.bounded_slope_input SlopeEstimates.Bounded2.slope_one_ingredients F T s m J hyp one
+    SlopeEstimates.Bounded2.bounded_slope_input SlopeEstimates.Bounded2.frame_slope_reduction_steps F T s m J hyp one
         (by rwa [SlopeEstimates.Bounded2.numberFieldHeightThreshold, add_comm])
 
 theorem inequality_fixed_degree : InequalityFixedDegree2 := fun t F _ _ x h₀ h₁ => by

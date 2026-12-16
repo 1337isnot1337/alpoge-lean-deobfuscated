@@ -248,7 +248,7 @@ theorem strong_plane_bound_of_discr_radical {A : ℕ → ℕ → ℕ → ℕ →
     gcongr
     exact Nat.le_add_right _ _
   have h₈ := hF 8 (by norm_num)
-  exact (HoldsForAllHigherIterates.exists_power_series_correction hG 8 fun _ l => config_curve_from_complex _
+  exact (HoldsForAllHigherIterates.succ_of_lift hG 8 fun _ l => config_curve_from_complex _
     (combine_curve_distance_bounds _ _ l
       (constructible_point_bounded _ _ (lift_between_iterated_jumps hG (by norm_num : 7 < 8))) h₈.1 h₈.2
       (hC 8 le_rfl))) 12 (by norm_num)

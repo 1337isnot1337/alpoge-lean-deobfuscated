@@ -56,7 +56,7 @@ namespace ArithmeticCore.Effective.TwoPoleHeights
 open ArithmeticCore.AbelianHeights2 ArithmeticCore.AbelianHeights2.VectorFiltrationSystem ArithmeticCore.V.Vojta ArithmeticCore.Effective.TranscendenceBasisAlgSize ArithmeticCore.Effective.EffectiveHeightBounds3 PeriodLatticeRealization
 open scoped Nat
 
-theorem vector_filtration_parameter_estimates : VectorFiltrationSystem.AuxiliaryParameterEstimates where
+theorem vector_filtration_parameter_estimates : VectorFiltrationSystem.ThetaHeightReductionSteps where
   additionLawsExistIff := growth_closure_properties_hold
   diagonal := diagonal_theta_factorization
   invertible := symmetricPencilNondegenerate_holds

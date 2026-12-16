@@ -25,7 +25,7 @@ theorem germ_bound_explicit :
   exact h
 
 theorem main_bounds_combined : MainPeriodBound ∧ MainLangBound ∧ MainProjectiveBound :=
-  bounds_of_parametric_jacobian_sum arithmetic_proof_inputs slope_one_ingredients (fun n β =>
+  bounds_of_parametric_jacobian_sum arithmetic_proof_inputs transcendence_reduction_steps (fun n β =>
       expTower 3 (10 ^ 15 * (powerDegreeBound (FourPointHypotheses.baseGrowth 0)^[9] n β + 1) ^ 5))
     (fun g => by rw [powerDegreeTowerBound]) germ_bound_explicit
 

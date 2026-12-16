@@ -227,7 +227,7 @@ Both arguments use the family of estimates `w482458` (`UniformProjectiveBound`) 
 
 ### Slope near two
 
-Follow [`P.M21881 15`](../Edition/P/Arithmetic/F/FlatSlopeTwoSourceBounds.lean#L21-L22) through [`P.M97438 17–21`](../Edition/P/Arithmetic/P/ProjectiveBoundsToSlopeTwoAbc.lean#L22-L26) (which verifies $2\le\texttt{projectiveExponent 2}$ by `decide`) and [`P.M75159 47–55`](../Edition/P/Arithmetic/E/ExplicitAbcAssembly.lean#L53-L61). In the record `w652370` ([`P.M41233 22–38`](../Edition/P/Arithmetic/E/ExplicitAbcAuxiliaryIngredients.lean#L27-L43), renamed `slope_one_ingredients` in the reading edition despite belonging to the slope-two namespace `ExplicitAbc`), the field `slope` at [line 38](../Edition/P/Arithmetic/E/ExplicitAbcAuxiliaryIngredients.lean#L43) is filled by `w560253` (`slope_two_of_arithmetic_inputs`) in [`P.M33494 122–177`](../Edition/P/Arithmetic/E/ExplicitAbcSlopeTwoAssembly.lean#L127-L182).
+Follow [`P.M21881 15`](../Edition/P/Arithmetic/F/FlatSlopeTwoSourceBounds.lean#L21-L22) through [`P.M97438 17–21`](../Edition/P/Arithmetic/P/ProjectiveBoundsToSlopeTwoAbc.lean#L22-L26) (which verifies $2\le\texttt{projectiveExponent 2}$ by `decide`) and [`P.M75159 47–55`](../Edition/P/Arithmetic/E/ExplicitAbcAssembly.lean#L53-L61). In the record `w652370` ([`P.M41233 22–38`](../Edition/P/Arithmetic/E/ExplicitAbcAuxiliaryIngredients.lean#L27-L43), named `ExplicitAbc.slope_two_ingredients` in the reading edition), the field `slope` at [line 38](../Edition/P/Arithmetic/E/ExplicitAbcAuxiliaryIngredients.lean#L43) is filled by `w560253` (`slope_two_of_arithmetic_inputs`) in [`P.M33494 122–177`](../Edition/P/Arithmetic/E/ExplicitAbcSlopeTwoAssembly.lean#L127-L182).
 
 #### Integral coordinates and local place bounds (`P.M34108`)
 
@@ -308,7 +308,7 @@ Finally, `source_slope_two_explicit_of_growth` (`w085681`, [`45–48`](../Editio
 
 ### Slope near one
 
-[`P.M25374 6–7`](../Edition/P/Arithmetic/F/FlatSlopeOneFixedDegree.lean#L11-L12) calls [`P.M41463 39–43`](../Edition/P/Arithmetic/F/FlatSlopeOneSourceAssembly.lean#L44-L48), which combines the construction at [`P.M41414 22–38`](../Edition/P/Arithmetic/S/SlopeOneAbcInputAssembly.lean#L27-L43) with explicit estimates; in the record `One.slope_one_ingredients` (`w652370`, [`P.M41463 24–37`](../Edition/P/Arithmetic/F/FlatSlopeOneSourceAssembly.lean#L29-L42), sharing original ID `w652370` with `ExplicitAbc.slope_one_ingredients` above), the field `slope` at [line 37](../Edition/P/Arithmetic/F/FlatSlopeOneSourceAssembly.lean#L42) is filled by `w403513` (`slope_one_reduction`) in [`P.M76768 91–125`](../Edition/P/Arithmetic/B/BinaryPeriodBoundsToSlopeOne.lean#L96-L130).
+[`P.M25374 6–7`](../Edition/P/Arithmetic/F/FlatSlopeOneFixedDegree.lean#L11-L12) calls [`P.M41463 39–43`](../Edition/P/Arithmetic/F/FlatSlopeOneSourceAssembly.lean#L44-L48), which combines the construction at [`P.M41414 22–38`](../Edition/P/Arithmetic/S/SlopeOneAbcInputAssembly.lean#L27-L43) with explicit estimates; in the record `One.slope_one_ingredients` (`w652370`, [`P.M41463 24–37`](../Edition/P/Arithmetic/F/FlatSlopeOneSourceAssembly.lean#L29-L42), sharing original ID `w652370` with `ExplicitAbc.slope_two_ingredients` above), the field `slope` at [line 37](../Edition/P/Arithmetic/F/FlatSlopeOneSourceAssembly.lean#L42) is filled by `w403513` (`slope_one_reduction`) in [`P.M76768 91–125`](../Edition/P/Arithmetic/B/BinaryPeriodBoundsToSlopeOne.lean#L96-L130).
 
 #### Coordinates, forms, and parameters (`P.M21367`)
 

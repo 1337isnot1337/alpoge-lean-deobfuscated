@@ -111,7 +111,7 @@ theorem upper_companion {r : ℕ} {b : Basis (Fin r) H} (hFinMod : DefiningMatri
     | z => exact ⟨m₀, by simp⟩
     | s n i _ ih =>
       obtain ⟨m, l⟩ := ih
-      obtain ⟨v, v0, u⟩ := M.exists_power_series_correction (t i) (Pi.single_ne_zero_iff.2 one_ne_zero) (ev ⟨_, hMaps3 _ (b'.h' i).2⟩ m)
+      obtain ⟨v, v0, u⟩ := M.exists_shifted_eigenvector_of_isSl2Triple (t i) (Pi.single_ne_zero_iff.2 one_ne_zero) (ev ⟨_, hMaps3 _ (b'.h' i).2⟩ m)
       obtain ⟨m', v0⟩ := Function.ne_iff.1 v0
       refine ⟨m', fun x z a => (mul_right_cancel₀ v0 ((ap x v m').symm.trans (congrFun (u (τ x) _ _ ((τ.map_lie _ _).symm.trans
         ((congrArg τ (a.hEq6 i).1).trans (map_smul τ _ _))) ((τ.map_lie _ _).symm.trans ((congrArg τ (a.hEq6 i).2).trans

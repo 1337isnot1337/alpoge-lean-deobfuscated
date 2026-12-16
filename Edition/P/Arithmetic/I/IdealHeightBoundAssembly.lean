@@ -26,7 +26,7 @@ structure IdealHeightPrerequisites : Prop where
   inputBound : IdealAtlasToHeightTransfer
   input_bound_double_exp : RemoveAuxiliaryIdeal
 
-theorem two_jump_valuation_witness (k : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.AuxiliaryParameterEstimates) (p : IdealHeightPrerequisites) {G : ℕ → ℕ} (h₀ : Good G)
+theorem two_jump_valuation_witness (k : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.DerivationHeightSteps) (p : IdealHeightPrerequisites) {G : ℕ → ℕ} (h₀ : Good G)
     (additionLawsExistIff : HoldsAbove G Size2.BoxEstimates) : HoldsAbove (jump2 (jump2 G))^[99 ^ 1] BoundedValuationJacobianWitness := by
   replace additionLawsExistIff : HoldsAbove G^[99 ^ 0] Size2.BoxEstimates := additionLawsExistIff
   have h₁ := h₀.jump2
@@ -66,7 +66,7 @@ theorem two_jump_atlas_bounds (k : CountingPrerequisites) (s : Preliminaries) (p
   refine ⟨top.2 (hFirstHolds.at h₁ 3), fun hTop => top.1 ?_⟩
   exact (h₁.holds_above_succ_of_lift 1 fun _ h => (s.placeLogSum s.slot_optional_label_card_le _ _ h (additionLawsExistIff 1) (ce.at h₁ 1)).1 (hTop.at h₁ 1)).at h₁ 3
 
-theorem explicit_atlas_bounds_holds (k : CountingPrerequisites) (k' : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.AuxiliaryParameterEstimates) (s : Preliminaries) (p : IdealHeightPrerequisites) (w : WeakExplicitBoundStatement)
+theorem explicit_atlas_bounds_holds (k : CountingPrerequisites) (k' : EffectiveDerivationBounds.CountingPrerequisites) (l : EffectiveDerivationBounds.DerivationHeightSteps) (s : Preliminaries) (p : IdealHeightPrerequisites) (w : WeakExplicitBoundStatement)
     (e : StrongExplicitBoundStatement) : ExplicitInequalities2 := by
   have three : ∀ (f : (ℕ → ℕ) → ℕ → ℕ) G, f^[3] G = f (f (f G)) := fun _ _ => rfl
   have up : ∀ {G P}, Good G → HoldsAbove G P → HoldsAbove (jump2 (jump2 G))^[99 ^ 0] P := fun h₀ h _ h' =>

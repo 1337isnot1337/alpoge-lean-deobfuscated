@@ -251,7 +251,7 @@ theorem key_from_inputs_proof (f : IsTrivialOn) (alg : LieDomainAlgebraicityAndI
   refine vanishingWitness_of_product matrixBlock hV (t1.trans ?_) t2 hThetaProp fun W hW τ hτ => ?_
   · have : (hZFinite.toFinset.filter fun W => shiftedVertexProduct p₀ ∉ W).card ≤ R :=
       (Finset.card_filter_le _ _).trans ((Set.ncard_eq_toFinset_card _ hZFinite ▸ hThreeLePow).trans hω)
-    exact exists_power_series_correction (k := 1) hR ((Le.mul (Le.pairSub (le_E_of_le 1 this)) (Le.pairSub le_rfl) : Le 1 _ _).mono)
+    exact le_E_succ_of_Le (k := 1) hR ((Le.mul (Le.pairSub (le_E_of_le 1 this)) (Le.pairSub le_rfl) : Le 1 _ _).mono)
   obtain ⟨p, h1, h2, h3⟩ := gen g j M W K lv oppGrading K1 K2 fun i => (hW i).1
   have hMemV := fun i => (hW i).2.1 (h1 i).1
   have bp := ((matrixBlock g j).1 p fun i => sV (hMemV i)).1

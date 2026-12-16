@@ -71,7 +71,7 @@ def CuspConstancyFromBoxEstimates : Prop := BoxEstimates → ConstancyFromCuspGr
 
 def MarkedMassConclusionFromCuspBounds : Prop := BoxEstimates → FieldArithmeticInputs → CuspCoefficientGrowthBudget → UniformWeightedBound → ConstancyFromCuspGrowthBudget → MarkedMassEffectivityAndRigidity
 
-structure AuxiliaryParameterEstimates : Prop where
+structure MarkedMassReductionSteps : Prop where
   base21 : DetScaledPointBoundFromInputs
   transition4 : LocalGrowthOfGramAndCoordinates
   lowerBound9 : CuspGrowthOfDeterminantEstimates
@@ -79,7 +79,7 @@ structure AuxiliaryParameterEstimates : Prop where
   constant : CuspConstancyFromBoxEstimates
   genus_bound_theorem : MarkedMassConclusionFromCuspBounds
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (e : FieldArithmeticInputs) :
+theorem MarkedMassReductionSteps.top (s : MarkedMassReductionSteps) (l : BoxEstimates) (e : FieldArithmeticInputs) :
     MarkedMassEffectivityAndRigidity := by
   have base21 := s.base21 e
   have transition4 := s.transition4 e base21

@@ -30,7 +30,7 @@ variable {a b c d : Type} {P Q : ℕ → Prop}
 theorem HasLinearLift.mono (h : HasLinearLift ν Ω P) (l : ν ≤ ν' := by omega) : HasLinearLift ν' Ω P := fun M o e =>
   h M o ((Nat.factorial_dvd_factorial (GrowthBounds.E_mono_index l Ω)).trans e)
 theorem HasLinearLift.ex (h : HasLinearLift ν Ω P) : ∃ M, 0 < M ∧ M ≤ E (ν + 1) Ω ∧ P M :=
-  ⟨_, Nat.factorial_pos _, GrowthBounds.exists_power_series_correction hSpecial7.1 (Le.factorial3 (.pairSub le_rfl)), h _ (Nat.factorial_pos _) dvd_rfl⟩
+  ⟨_, Nat.factorial_pos _, GrowthBounds.le_E_succ_of_Le hSpecial7.1 (Le.factorial3 (.pairSub le_rfl)), h _ (Nat.factorial_pos _) dvd_rfl⟩
 theorem factorial_levels_and (h : HasLinearLift ν Ω P) (h' : HasLinearLift ν Ω Q) : HasLinearLift ν Ω fun M => P M ∧ Q M := fun M o e => ⟨h M o e, h' M o e⟩
 theorem mono_of_pos (h : HasLinearLift ν Ω P) (i : ∀ M, 0 < M → P M → Q M) : HasLinearLift ν Ω Q := fun M o e => i M o (h M o e)
 theorem factorial_levels_forall {P : a → ℕ → Prop} (h : ∀ i, HasLinearLift ν Ω (P i)) : HasLinearLift ν Ω fun M => ∀ i, P i M := fun M o e i => h i M o e
@@ -43,11 +43,11 @@ theorem translateWitt (h : SizeAtMost2 ν Ω A) : SizeAtMost2 ν Ω Aᵀ := fun 
 theorem neg2 (h : SizeAtMost2 ν Ω A) : SizeAtMost2 ν Ω (-A) := fun x y => (h.smooth_hypersurfaces_result x y).neg2.outputMatrix (hSpecial7.1.E ν)
 theorem topPath : SizeAtMost2 ν Ω (0 : Matrix a b ℚ) := fun _ _ => ⟨by simp, one_le_two.trans twice_last_radius_le_twice_total⟩
 theorem one2 [DecidableEq a] : SizeAtMost2 ν Ω (1 : Matrix a a ℚ) := fun x y => (matrixTracedHeight.one2 (j := 0) x y).outputMatrix (hSpecial7.1.E ν)
-theorem add (h : SizeAtMost2 ν Ω A) (h' : SizeAtMost2 ν Ω A') : SizeAtMost2 (ν + 1) Ω (A + A') := fun x y => (h.smooth_hypersurfaces_result.add h'.smooth_hypersurfaces_result x y).exists_power_series_correction hSpecial7.1
-theorem sub2 (h : SizeAtMost2 ν Ω A) (h' : SizeAtMost2 ν Ω A') : SizeAtMost2 (ν + 1) Ω (A - A') := fun x y => (h.smooth_hypersurfaces_result.sub2 h'.smooth_hypersurfaces_result x y).exists_power_series_correction hSpecial7.1
-theorem smul (h : HeightAtMost2 (E ν Ω) q) (h' : SizeAtMost2 ν Ω A) : SizeAtMost2 (ν + 1) Ω (q • A) := fun x y => (matrixTracedHeight.smul (.pairSub h le_rfl) h'.smooth_hypersurfaces_result x y).exists_power_series_correction hSpecial7.1
+theorem add (h : SizeAtMost2 ν Ω A) (h' : SizeAtMost2 ν Ω A') : SizeAtMost2 (ν + 1) Ω (A + A') := fun x y => (h.smooth_hypersurfaces_result.add h'.smooth_hypersurfaces_result x y).heightAtMost_E_succ hSpecial7.1
+theorem sub2 (h : SizeAtMost2 ν Ω A) (h' : SizeAtMost2 ν Ω A') : SizeAtMost2 (ν + 1) Ω (A - A') := fun x y => (h.smooth_hypersurfaces_result.sub2 h'.smooth_hypersurfaces_result x y).heightAtMost_E_succ hSpecial7.1
+theorem smul (h : HeightAtMost2 (E ν Ω) q) (h' : SizeAtMost2 ν Ω A) : SizeAtMost2 (ν + 1) Ω (q • A) := fun x y => (matrixTracedHeight.smul (.pairSub h le_rfl) h'.smooth_hypersurfaces_result x y).heightAtMost_E_succ hSpecial7.1
 theorem tensor2 {C : Matrix c d ℚ} (h : SizeAtMost2 ν Ω A) (h' : SizeAtMost2 ν Ω C) : SizeAtMost2 (ν + 1) Ω (A ⊗ₖ C) := fun x y =>
-  ((h.smooth_hypersurfaces_result x.1 y.1).mul (h'.smooth_hypersurfaces_result x.2 y.2)).exists_power_series_correction hSpecial7.1
+  ((h.smooth_hypersurfaces_result x.1 y.1).mul (h'.smooth_hypersurfaces_result x.2 y.2)).heightAtMost_E_succ hSpecial7.1
 theorem matrixBlock {B : Matrix a d ℚ} {C : Matrix c b ℚ} {Y : Matrix c d ℚ} (h : SizeAtMost2 ν Ω A) (h' : SizeAtMost2 ν Ω B) (k : SizeAtMost2 ν Ω C) (k' : SizeAtMost2 ν Ω Y) :
     SizeAtMost2 ν Ω (fromBlocks A B C Y) := by
   rintro (i | i) (j | j)
@@ -61,13 +61,13 @@ theorem of_mul_vec_single [DecidableEq b] (h : ∀ k i, HeightAtMost2 (E ν Ω) 
   have := h k i
   rwa [mulVec_single_one] at this
 theorem mul {C : Matrix b c ℚ} (h : SizeAtMost2 ν Ω A) (h' : SizeAtMost2 ν Ω C) : SizeAtMost2 (ν + 1) Ω (A * C) := fun x y =>
-  (matrixTracedHeight.mul (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) h.smooth_hypersurfaces_result h'.smooth_hypersurfaces_result x y).exists_power_series_correction hSpecial7.1
+  (matrixTracedHeight.mul (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) h.smooth_hypersurfaces_result h'.smooth_hypersurfaces_result x y).heightAtMost_E_succ hSpecial7.1
 theorem sum2 {f : b → Matrix a c ℚ} (h : ∀ i, SizeAtMost2 ν Ω (f i)) : SizeAtMost2 (ν + 1) Ω (∑ i, f i) := fun x y =>
-  (matrixTracedHeight.sum2 (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) (fun i => (h i).smooth_hypersurfaces_result) x y).exists_power_series_correction hSpecial7.1
+  (matrixTracedHeight.sum2 (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) (fun i => (h i).smooth_hypersurfaces_result) x y).heightAtMost_E_succ hSpecial7.1
 theorem trace_height_bound {C : Matrix b b ℚ} (h : SizeAtMost2 ν Ω C) : HeightAtMost2 (E (ν + 1) Ω) C.trace :=
-  (tracedHeight.sum2 (hSpecial7.1.E ν) (.pairSub (GrowthBounds.le_E_of_le ν complementDigitSum.le)) fun i => h.smooth_hypersurfaces_result i i).exists_power_series_correction hSpecial7.1
+  (tracedHeight.sum2 (hSpecial7.1.E ν) (.pairSub (GrowthBounds.le_E_of_le ν complementDigitSum.le)) fun i => h.smooth_hypersurfaces_result i i).heightAtMost_E_succ hSpecial7.1
 theorem inv2 [DecidableEq b] {C : Matrix b b ℚ} (h : SizeAtMost2 ν Ω C) : SizeAtMost2 (ν + 1) Ω C⁻¹ := fun x y =>
-  (PureShimuraBounds2.B.HeightLinearAlgebra.inv_height_bound (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) h.smooth_hypersurfaces_result x y).exists_power_series_correction hSpecial7.1
+  (PureShimuraBounds2.B.HeightLinearAlgebra.inv_height_bound (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) h.smooth_hypersurfaces_result x y).heightAtMost_E_succ hSpecial7.1
 theorem exists_bounded_inner_inverse [Fintype a] [complementDigitSum Ω a] (h : SizeAtMost2 ν Ω A) : ∃ C : Matrix b a ℚ, A * C * A = A ∧ SizeAtMost2 (ν + 1) Ω C :=
   PureShimuraBounds2.B.HeightLinearAlgebra.ratio_scalar_descends a b _ A (hSpecial7.1.E ν) (GrowthBounds.le_E_of_le ν complementDigitSum.le) (GrowthBounds.le_E_of_le ν complementDigitSum.le) h
 end SizeAtMost2
@@ -79,7 +79,7 @@ theorem linear_map_preserves_divisibility {f : Matrix a b ℚ → Matrix c d ℚ
     fun M _ h X x i j => ?_
   · have u := (s (single p.1.1 p.1.2 1) (fun ν x y => (tracedHeight.ite6 (j := 0) _ tracedHeight.one2).outputMatrix (hSpecial7.1.E ν)) p.2.1 p.2.2).2
     generalize f (single p.1.1 p.1.2 1) p.2.1 p.2.2 = t at u
-    obtain ⟨k, rfl⟩ := (Nat.dvd_factorial (Nat.mul_pos t.den_pos hN) (GrowthBounds.exists_power_series_correction hSpecial7.1 (.mul (.pairSub u) (.pairSub n)))).trans o
+    obtain ⟨k, rfl⟩ := (Nat.dvd_factorial (Nat.mul_pos t.den_pos hN) (GrowthBounds.le_E_succ_of_Le hSpecial7.1 (.mul (.pairSub u) (.pairSub n)))).trans o
     exact ⟨k * t.num, by simp only [zsmul_eq_mul]; push_cast; rw [← Rat.mul_den_eq_num]; ring⟩
   · rw [show f X = ∑ p, ∑ p', X p p' • f (single p p' 1) by
       conv_lhs => rw [matrix_eq_sum_single X, ← l.mk'_apply, map_sum]
@@ -96,7 +96,7 @@ theorem commute_of_deep_congruence {K e : Matrix a a ℚ} (baseChangeSubmodule :
       g * e = e * g := by
   obtain ⟨k, hk, kl⟩ : ∃ k : ℕ, 4 * (K⁻¹ * eᵀ * K * e).trace < k ∧ k + 1 ≤ E (ν + 6) Ω := ⟨4 * E (ν + 5) Ω + 1, by
     have := (le_abs_self _).trans (PureShimuraBounds2.B.abs_le_of_heightAtMost (SizeAtMost2.trace_height_bound (ν := ν + 4) (((baseChangeSubmodule.inv2.mul isFormula_set_eq.translateWitt.mono).mul baseChangeSubmodule.mono).mul isFormula_set_eq.mono)))
-    push_cast; linarith, GrowthBounds.exists_power_series_correction hSpecial7.1 (.add (.add (.mul .discriminant_estimates_le_bound (.pairSub le_rfl)) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound)⟩
+    push_cast; linarith, GrowthBounds.le_E_succ_of_Le hSpecial7.1 (.add (.add (.mul .discriminant_estimates_le_bound (.pairSub le_rfl)) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound)⟩
   obtain ⟨N, hN, eventuallyDivisible, l⟩ := HasLinearLift.ex (linear_map_preserves_divisibility (f := fun X => K⁻¹ * Xᵀ * K) ⟨by simp [mul_add, add_mul], by simp⟩ k.succ_pos kl
     fun X x => (baseChangeSubmodule.inv2.mono.mul (x _).translateWitt).mul baseChangeSubmodule.mono)
   refine mono_of_pos (linear_map_preserves_divisibility (f := fun X => X * e - e * X) ⟨fun _ _ => by noncomm_ring, by simp [smul_sub]⟩ hN eventuallyDivisible
@@ -223,7 +223,7 @@ theorem integral_of_congruent_intertwiners : HasLinearLift 6 Ω fun M => ∀ β 
   refine mono_of_pos (factorial_levels_and (linear_map_preserves_divisibility (f := fun X : SquareMatrix B.D.n ℚ => X * e.α) ⟨by simp [Matrix.add_mul], by simp⟩ hN (GrowthBounds.up eventuallyDivisible)
     fun X x => (x _).mul (ζ.α _)) (factorial_levels_forall fun k => linear_map_preserves_divisibility
       (f := fun X => X * e.ρ (Pi.single k 1) - e.ρ (Pi.single k 1) * X) ⟨fun _ _ => by noncomm_ring, by simp [smul_sub]⟩ (Nat.mul_pos hN two_pos)
-        (GrowthBounds.exists_power_series_correction hSpecial7.1 (.mul (.pairSub eventuallyDivisible) .discriminant_estimates_le_bound)) fun X x => ((x _).mul (ζ.ρ k _)).sub2 ((ζ.ρ k _).mul (x _)))) ?_
+        (GrowthBounds.le_E_succ_of_Le hSpecial7.1 (.mul (.pairSub eventuallyDivisible) .discriminant_estimates_le_bound)) fun X x => ((x _).mul (ζ.ρ k _)).sub2 ((ζ.ρ k _).mul (x _)))) ?_
   rintro M - ⟨h2, h3⟩ β β' δ γ h i p p' q
   suffices Support2 (1 : ℕ) (γ - 1) by simpa using this.one2.add one_supported_on_one
   rw [show γ - 1 = l * (A * (γ - 1)) by rw [← Matrix.mul_assoc, one_le_I_two, Matrix.one_mul]]
@@ -547,7 +547,7 @@ theorem effective_embedding_index_bound (a : OptimalSubvarietyInputs) (x : LieAn
   have u : ∀ {y j}, y ≤ R → Le j (E 24 (R + M)) y := fun h => .pairSub (GrowthBounds.le_E_of_le _ (le_add_right h))
   have m : ∀ {j}, Le j (E 24 (R + M)) M := .pairSub (GrowthBounds.le_E_of_le _ le_add_self)
   rw [GrowthBounds.E_comp]
-  exact GrowthBounds.exists_power_series_correction (b.mono le_self_add) (.mul (.pow (.pow (.pairSub (GrowthBounds.E_mono _ le_self_add)) (u nR)) (u nR)) (.mul (.of_le2 cS
+  exact GrowthBounds.le_E_succ_of_Le (b.mono le_self_add) (.mul (.pow (.pow (.pairSub (GrowthBounds.E_mono _ le_self_add)) (u nR)) (u nR)) (.mul (.of_le2 cS
     (.mul (.factorial3 (.pow m (.add (u g1) (u g1)))) (.pow (.mul .discriminant_estimates_le_bound m) (.mul (.add (.mul (u r1) (u r1)) .discriminant_estimates_le_bound) (.pow m (.add (u g1) (u g1)))))))
     (.pow (.pow m (u nRPrime)) (u nRPrime))))
 theorem assemble_effective_index_bound (a : OptimalSubvarietyInputs) (x : LieAndAnalyticInputs) (algebraic_height_properties : PureShimuraBounds2.K.algebraicHeightProperties) (go : MixedShimura2.growthFunctionExists 9) (cos : BoundedCosetRepresentatives) (F : ℕ → ℕ) (f : GroundRelation F) : CompatibleLevelSubgroup F :=

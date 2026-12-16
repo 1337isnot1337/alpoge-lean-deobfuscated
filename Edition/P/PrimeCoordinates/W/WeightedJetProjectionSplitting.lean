@@ -79,9 +79,9 @@ theorem DegreeCompatible.mem_leadingCoefficientSpace {c : LocalModels.CellDecomp
   have hA : ∀ i : Fin (2 * c.R + 1), c.z.step ((c.R : ℝ) - (i : ℕ) + if (i : ℕ) < (j : ℕ) then 1
       else 0) =
       F.E {k | (c.R : ℤ) - (i : ℕ) + (if (i : ℕ) < j then 1 else 0) ≤ f k} := fun i => by
-    rw [← hc.exists_power_series_correction]; congr 1; split_ifs <;> push_cast <;> ring
+    rw [← hc.step_eq]; congr 1; split_ifs <;> push_cast <;> ring
   have hB : c.z.step ((c.R : ℝ) - (j : ℕ) + 1) = F.E {k | (c.R : ℤ) - (j : ℕ) + 1 ≤ f k} := by
-    rw [← hc.exists_power_series_correction]; congr 1; push_cast; ring
+    rw [← hc.step_eq]; congr 1; push_cast; ring
   have hC : c.z'.step ((j : ℕ) - (c.R : ℝ)) = F.E {k | f k ≤ (c.R : ℤ) - (j : ℕ)} := by
     rw [← hc.opposite_step_neg_eq]; congr 1; push_cast; ring
   simp only [SaturatedFamily.leadingCoefficientSpace, hA, hB, hC, mem_inf_toSubmodule, mem_sup_toSubmodule]

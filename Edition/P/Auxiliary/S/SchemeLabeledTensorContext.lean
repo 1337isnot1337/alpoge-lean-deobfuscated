@@ -87,7 +87,7 @@ theorem scheme_sum_value_eq_relation_value (φ : WeightedValuationBounds (Scheme
 
 theorem comparison_error_tendsto_zero (K K' : ℝ) :
     Tendsto (fun p : ℕ × ℕ => (p.1 : ℝ) * (2 / 2 ^ p.2) + K * (dyadicScale p.2 * (p.2 + 1)) + K' / p.1)
-      slope_one_ingredients (𝓝 0) := by
+      atTopCurryHyperfilter (𝓝 0) := by
   have h2 : Tendsto (fun j : ℕ => (2 : ℝ) / 2 ^ j) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt (by norm_num))
   have hw : Tendsto (fun j : ℕ => dyadicScale j * (j + 1)) atTop (𝓝 0) := by
@@ -109,8 +109,8 @@ theorem comparison_error_tendsto_zero (K K' : ℝ) :
   rw [← add_zero (0 : ℝ)]
   exact hj.add hL
 
-theorem eventually_pos_and_level_ge (j₀ : ℕ) : ∀ᶠ p in slope_one_ingredients, 0 < p.1 ∧ j₀ ≤ p.2 := by
-  unfold slope_one_ingredients
+theorem eventually_pos_and_level_ge (j₀ : ℕ) : ∀ᶠ p in atTopCurryHyperfilter, 0 < p.1 ∧ j₀ ≤ p.2 := by
+  unfold atTopCurryHyperfilter
   exact eventually_curry_iff.2 ((eventually_gt_atTop 0).mono fun L hL =>
     ((eventually_ge_atTop j₀).filter_mono Nat.hyperfilter_le_atTop).mono fun j hj => ⟨hL, hj⟩)
 

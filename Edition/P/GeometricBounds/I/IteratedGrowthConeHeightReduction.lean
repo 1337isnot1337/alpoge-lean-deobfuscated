@@ -58,10 +58,10 @@ theorem four_jump_bound_of_tangent_frames {G₀ G : ℕ → ℕ} (t : Quantitati
   have hLevel2Pair := h₂.holds_above_succ_of_lift 0 fun _ h => local_height_estimate pl _ _ h ((l₁.next h₁).at h₂ 0) ((pa.next h₁).at h₂ 0)
     (hPermLift.at h₂ 0)
   exact ⟨rational_places_facts_of_complete pl, ArithmeticModel.finite_place_facts,
-    ArithmeticModel.discriminant_ramification_bound ArithmeticModel.not_dvd_different_of_not_mem ArithmeticModel.finite_place_facts, Curves2.slope_one_ingredients.comparisonData5,
+    ArithmeticModel.discriminant_ramification_bound ArithmeticModel.not_dvd_different_of_not_mem ArithmeticModel.finite_place_facts, Curves2.superelliptic_bound_steps.comparisonData5,
     ((pa.next h₁).next h₂).next h₃, (hLevel2Pair.next h₂).next h₃, (((fs.next h₀).next h₁).next h₂).next h₃⟩
 
-theorem ten_jump_cone_height_reduction (e : CombinedExplicitBoundsForm.AuxiliaryParameterEstimates) (p : Cone.AuxiliaryParameterEstimates) {G₀ G : ℕ → ℕ} (h₀ : Good G) (hDomination : ∀ b, G₀ b ≤ G b)
+theorem ten_jump_cone_height_reduction (e : CombinedExplicitBoundsForm.LogJacobianAndSpanSteps) (p : Cone.ConeHeightReductionSteps) {G₀ G : ℕ → ℕ} (h₀ : Good G) (hDomination : ∀ b, G₀ b ≤ G b)
     (frames : DegreeBoundStatement G₀ G₀) : HoldsAbove (jump2^[10] G) UniformConeHeightBound := by
   have t := assemble_quantitative_inputs (h₀.jump_iterate_step_bounded 3) fun _ h => size_holds_of_iterated_lift _ _ ⟨h₀, h⟩
   have le := fun b => ((hDomination b).trans (h₀.jump_iterate_mono 0 3 b)).trans ((h₀.jump_iterate_step_bounded 3).le_jump b)

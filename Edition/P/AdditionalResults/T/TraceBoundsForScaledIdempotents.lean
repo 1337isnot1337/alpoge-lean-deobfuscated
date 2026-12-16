@@ -32,7 +32,7 @@ theorem _root_.TorsionPoints2.P.joint_input_proof : ReducedFormGeneratorBound :=
   obtain ⟨C, hCPos, h₅⟩ := explicit_integer_entry_trace_bound (ι × ι) _ (by positivity) _ (hModel.E 2) (up sq) hMinBound
   rw [E_comp] at hCPos
   obtain ⟨F, hF, hFBound⟩ : ∃ F : ℕ, C ≤ F ∧ (card (ι × ι) + 1) * (F * (card (ι × ι) + 1)) + 2 ≤ E 12 R :=
-    ⟨_, hCPos, up (exists_power_series_correction (k := 7) hModel (Le.add (Le.mul (Le.add (Le.pairSub (up sq)) Le.discriminant_estimates_le_bound)
+    ⟨_, hCPos, up (le_E_succ_of_Le (k := 7) hModel (Le.add (Le.mul (Le.add (Le.pairSub (up sq)) Le.discriminant_estimates_le_bound)
       (Le.mul (Le.pairSub le_rfl) (Le.add (Le.pairSub (up sq)) Le.discriminant_estimates_le_bound))) Le.discriminant_estimates_le_bound))⟩
   obtain ⟨pd, hW'⟩ := h₁ _ _ hW
   have hK := ((dominance_closure_properties ι ι _ Q _ hc₃ ((dominance_closure_properties ι ι c Q _ hc hW).1 _ hc₃ (min_le_left _ _))).2 Q⁻¹ _

@@ -93,7 +93,7 @@ theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_pro
     obtain ⟨j, rfl⟩ := B.e.surjective j
     rcases j with j | j <;> simp only [LinearGroup.prob, Function.comp, Equiv.symm_apply_apply, Sum.elim_inl, Sum.elim_inr]
     · rw [show c i = G *ᵥ (P *ᵥ c i) from B.sum_single_mul_eq.1 (Matrix.ext fun u v => by rw [ev, ev, mulVec_mulVec, mulVec_mulVec, hG])]
-      refine heightAtMost_mono (heightAtMost_sum (B := E 2 R * R) _ fun p => heightAtMost_mul (GrowthBounds.E_comp 1 1 R ▸ ht j p) ?_) (GrowthBounds.exists_power_series_correction (k := 2) hContainsSpecialLinear (.pow (.add
+      refine heightAtMost_mono (heightAtMost_sum (B := E 2 R * R) _ fun p => heightAtMost_mul (GrowthBounds.E_comp 1 1 R ▸ ht j p) ?_) (GrowthBounds.le_E_succ_of_Le (k := 2) hContainsSpecialLinear (.pow (.add
         (.mul (.pairSub le_rfl) (.pairSub (GrowthBounds.le_E 2 R))) (.mul (.pairSub le_rfl) (.pairSub (GrowthBounds.le_E 2 R)))) (.pairSub (GrowthBounds.up cd))))
       rw [← ev _ p.1 p.2, hc]
       exact heightAtMost_of_flagWeights algebraic_height_properties (s.2.2.2.2.1 i _ _)
@@ -109,5 +109,5 @@ theorem bounded_span_induced (a : OptimalSubvarietyInputs) (algebraic_height_pro
   refine height_bound_of_growth_and_placement (b := E 3 R) (fun i => ?_) x
   obtain ⟨k, hk⟩ := exists_int_factorial_mul (h i)
   exact ⟨Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, trivial, _, hc i, rfl⟩), k, funext fun j => (hk j).1.symm,
-    fun j => (hk j).2.trans (Nat.cast_le.2 (GrowthBounds.exists_power_series_correction (k := 3) hContainsSpecialLinear (.mul (.factorial3 (.pairSub le_rfl)) (.pairSub le_rfl))))⟩
+    fun j => (hk j).2.trans (Nat.cast_le.2 (GrowthBounds.le_E_succ_of_Le (k := 3) hContainsSpecialLinear (.mul (.factorial3 (.pairSub le_rfl)) (.pairSub le_rfl))))⟩
 end ShimuraComponentBounds.SpecialSubvarietyBounds

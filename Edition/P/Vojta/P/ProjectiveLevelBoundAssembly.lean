@@ -32,7 +32,7 @@ structure LaurentFrameAuxiliaryInputs : Prop where
   context2 : ArithmeticBoundInputs
   hAuxTower : PrimeSelectionFromUniformBounds
   wide : UniformAuxiliaryVanishingReduction
-  slope_one_ingredients : WeightedHomogeneousRelationReduction
+  homogeneousRelationReduction : WeightedHomogeneousRelationReduction
   hChainStep2 : DenominatorProductBound
   hHeightOne3 : DegreeOnePeriodReduction
   root : WeightedRootBoundOfForwardStep
@@ -60,7 +60,7 @@ theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs
     have := s.card_weightLevel_sqrt_growth a (9 ^ 2 - 1) b Q
     rwa [Nat.sub_add_cancel (by norm_num)] at this
   have wi := s.wide a _ _ (up 1 2 (by norm_num)) (leaf (s.hAuxTower hAuxTower pass) 0)
-  have st := s.slope_one_ingredients a _ _ (up 2 3 (by norm_num)) hLevelAddBound wi (leaf s.context2.algebra 1) (leaf s.context2.short 1)
+  have st := s.homogeneousRelationReduction a _ _ (up 2 3 (by norm_num)) hLevelAddBound wi (leaf s.context2.algebra 1) (leaf s.context2.short 1)
     (leaf s.context2.specializationHeight 1)
   have hTreeLeft := s.hChainStep2 a _ _ (up 3 4 (by norm_num)) (leaf s.context2.wittMembership 2) (leaf s.context2.specializationHeight 2) st
   have hTreeMerge := s.hHeightOne3 a _ _ (up 4 5 (by norm_num)) hTreeLeft (leaf s.context2.merge 3) (leaf s.context2.jacobianMatrix 3)

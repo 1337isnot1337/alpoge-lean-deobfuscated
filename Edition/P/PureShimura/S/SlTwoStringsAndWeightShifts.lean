@@ -32,7 +32,7 @@ theorem cross_layer_cons_zero (t : IsSl2Triple h e f) (n : v ≠ 0) (a : ⁅h, v
   refine ⟨⟨N - 2 * m, by push_cast; linear_combination u⟩, fun j s => ⟨_, P.pow_toEnd_f_ne_zero_of_eq_nat (n := j + 2 * m)
     (i := j + m) (by rw [s]; push_cast; rfl) (by omega), fun x γ c b d g => ?_⟩⟩
   rw [scale2 d (scale2 b g m), s]; congr 1; push_cast; ring
-theorem exists_power_series_correction (t : IsSl2Triple h e f) (n : v ≠ 0) (a : ⁅h, v⁆ = k • v) : ∃ w : V, w ≠ 0 ∧
+theorem exists_shifted_eigenvector_of_isSl2Triple (t : IsSl2Triple h e f) (n : v ≠ 0) (a : ⁅h, v⁆ = k • v) : ∃ w : V, w ≠ 0 ∧
     ∀ (x : L) (γ c : ℂ), ⁅x, e⁆ = γ • e → ⁅x, f⁆ = -γ • f → ⁅x, v⁆ = c • v → ⁅x, w⁆ = (c - k * γ) • w := by
   obtain ⟨⟨z, u⟩, p⟩ := cross_layer_cons_zero t n a
   obtain ⟨j, rfl | rfl⟩ := z.eq_nat_or_neg
@@ -118,7 +118,7 @@ theorem HasShiftedWeightVector.z (n : v ≠ 0) (q : ∀ j, ⁅⁅E j, F j⁆, v�
     by simpa using p⟩
 theorem HasShiftedWeightVector.s {m : ι → ℤ} (b : HasShiftedWeightVector V x c A E F μ l m) (i : ι) : HasShiftedWeightVector V x c A E F μ l (m + Pi.single i ((l - m ᵥ* A) i)) := by
   obtain ⟨w, n, p, q⟩ := b
-  obtain ⟨w, n, s⟩ := exists_power_series_correction (r.compatible_weights_of_flow_estimates t ne i) n (p i)
+  obtain ⟨w, n, s⟩ := exists_shifted_eigenvector_of_isSl2Triple (r.compatible_weights_of_flow_estimates t ne i) n (p i)
   refine ⟨w, n, fun j => (s _ (A i j) _ (by rw [r.he, Int.cast_smul_eq_zsmul]) (by
     rw [r.hf, ← Int.cast_neg, Int.cast_smul_eq_zsmul]) (p j)).trans ?_, (s _ _ _ (a i).1 (a i).2 q).trans ?_⟩ <;> congr 1 <;>
     simp [add_vecMul] <;> ring

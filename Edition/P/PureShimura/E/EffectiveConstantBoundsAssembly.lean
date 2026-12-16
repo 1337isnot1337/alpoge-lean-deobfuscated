@@ -113,7 +113,7 @@ theorem alg_transitivity_constant (e : ℕ) : PureShimuraBounds2.Schedule.rowSch
   classical
   intro κ t x Q f hx hf
   obtain ⟨l, s, a0, a1, a2, a3, hSpec⟩ := exists_common_denominator22 x (fun i => (theta_eq_iff t Q _).1 (hx i)) Finset.univ
-  obtain ⟨l', s', hProd, hScaledLe, hCapacityLe, hIndexCardLe, hCostLe⟩ := exists_power_series_correction ((theta_eq_iff x Q f).1 hf)
+  obtain ⟨l', s', hProd, hScaledLe, hCapacityLe, hIndexCardLe, hCostLe⟩ := exists_multiplier_finset_of_algebraicOverModule ((theta_eq_iff x Q f).1 hf)
   rw [Finset.card_univ, Fintype.card_fin] at a1 a2 hSpec
   have h1 : toFamily2 l * V x * Submodule.span AlgNumbers (s : Set ℂ) ≤ (V t ^ Q) ^ e * Submodule.span AlgNumbers (s : Set ℂ) := by
     rw [← Submodule.le_div_iff_mul_le, toFamily2, V, Submodule.span_mul_span, Submodule.span_le]

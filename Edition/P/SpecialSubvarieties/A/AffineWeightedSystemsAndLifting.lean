@@ -141,8 +141,8 @@ theorem lift (hRelation3 : BoundedRelationPrimeExtension) (hR : ContainsSpecialL
         obtain ⟨P, p1, p2, hPSpec⟩ := exists_weighted_homogenization FrobeniusProjectiveFiltration.hTwoLeShift.two_pow_mono a s.i'
         have hLeSelf : Le 0 (E 2 R) (E 2 R) := Le.pairSub le_rfl
         rw [eval_partial_eval, eval_map_int_cast_eq_aeval, ← hPSpec _ _ (div_self t2), weighted_zero_iff_proportional _ p2 (proportional_normalized t2)]
-        refine (hWCompat t1).2 P ⟨⟨p1.mono (GrowthBounds.exists_power_series_correction hR (hLeSelf.add hLeSelf).mono) ?_, _, p2⟩, ?_⟩
-        · refine (Nat.cast_le.2 (le_trans (GrowthBounds.exists_power_series_correction (k := 2) hR (Le.mono (j := 5) ?_))
+        refine (hWCompat t1).2 P ⟨⟨p1.mono (GrowthBounds.le_E_succ_of_Le hR (hLeSelf.add hLeSelf).mono) ?_, _, p2⟩, ?_⟩
+        · refine (Nat.cast_le.2 (le_trans (GrowthBounds.le_E_succ_of_Le (k := 2) hR (Le.mono (j := 5) ?_))
             Nat.lt_two_pow_self.le)).trans_eq (by push_cast; rfl)
           exact Le.mul (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.mul (Le.pow (hLeSelf.add Le.discriminant_estimates_le_bound) (Le.pairSub (GrowthBounds.le_E_of_le 2 c1)))
             (Le.pow Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)))
@@ -231,7 +231,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
     have hEComp : E 4 (E 1 b) = E 5 b := GrowthBounds.E_comp 4 1 b
     have D2 : extendedDegree (Sum.elim T.a T.y') (U * d) := (degree_height_of_input h0 (iso _ _ _ _ hDegBoundE c1 hCardLe hCardLe (Sum.elim T.a T.y) T.y' id _ _ (input_of_bounded_degree h0 D1)
       fun I hI constantLift j => T.coordinate_y_prime_mem_ideal (fun j => D1.curve_valuation_ratio_cases (.inr j)) hI constantLift j)).1.of_dist_le2 (by
-        have : E 5 b * b ≤ U := hLeU (GrowthBounds.exists_power_series_correction hLargeB (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 5 b)))))
+        have : E 5 b * b ≤ U := hLeU (GrowthBounds.le_E_succ_of_Le hLargeB (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 5 b)))))
         rw [hEComp]
         exact le_trans (le_of_eq (by ring)) (Nat.mul_le_mul_right d this)) fun k h => by
       rintro (j | j)
@@ -243,7 +243,7 @@ theorem point2 (G₀ : GeometricAndArithmeticHypotheses) (k₀ : Inputs2) (h0 : 
       · exact h (.inl j)
       · exact (congrFun (ratios_eq_of_proportional (proportional_normalized hi')) j).subst (motive := (· ∈ k)) (div_mem (h (.inr j.1)) (h (.inr j.2)))
     have hZLe : z j ≤ E 3 (E 1 b) := GrowthBounds.le_E_of_le 3 (by omega)
-    have hCastLeU : ((E 1 b * b + 2 : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeU (GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hLargeB
+    have hCastLeU : ((E 1 b * b + 2 : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeU (GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hLargeB
       (Le.mono (j := 2) (Le.add (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 1 b))) Le.discriminant_estimates_le_bound)))))
     have hELeU : ((E 1 b : ℕ) : ℝ) ≤ U := Nat.cast_le.2 (hLeU (GrowthBounds.up le_rfl))
     rw [add_mul, one_mul, Function.iterate_add_apply]
@@ -361,7 +361,7 @@ theorem exists_galois_lift (G₀ : GeometricAndArithmeticHypotheses) (h0 : Globa
   choose! f f1 f2 hCombined3 hConstraint hSpec12 using ch
   have c0 : 0 < E 2 U * U := Nat.mul_pos (lt_of_lt_of_le (by norm_num) (hContainsSL5.E 2)) (lt_of_lt_of_le (by norm_num) hContainsSL5)
   have c1 : 2 * (E 2 U * U) ≤ E 3 U :=
-    GrowthBounds.exists_power_series_correction hContainsSL5 (Le.mono (j := 2) (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 2 U)))))
+    GrowthBounds.le_E_succ_of_Le hContainsSL5 (Le.mono (j := 2) (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 2 U)))))
   have hOneLePow : 1 ≤ Y ^ (E 2 U * U) := one_le_pow₀ (by linarith)
   have key : (n : ℝ) ≤ Φ (E 3 U) * (⌊Y ^ (E 2 U * U)⌋₊ : ℝ) ^ (1 / ((2 * (E 2 U * U) : ℕ) : ℝ)) := by
     by_contra hc

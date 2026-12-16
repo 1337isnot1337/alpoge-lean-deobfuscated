@@ -134,7 +134,7 @@ variable {k F K L σ σ' ι : Type} [Field k] [CharZero k] [Field F] [Field K] [
 def W (τ : K →ₐ[k] MvPowerSeries σ K) (m : ℕ) (u c : ι → K) : Prop := ∀ β : σ →₀ ℕ, β.degree < m → ∑ i, coeff β (τ (u i)) * c i = 0
 def R (τ : K →ₐ[k] MvPowerSeries σ K) (U : Submodule k K) (a : ℕ) (L : Type) [Field L] [Algebra k L] (x x' : K →ₐ[k] L) : Prop :=
   ∀ j > 0, ∀ (m : ℕ) (u c : Fin m → K), range u ⊆ (U ^ j :) → W τ (a * j) u c → ∑ i, x' (u i) * x (c i) = 0
-variable (transfer_coefficient_sum_vanishing : TaylorVanishingSymmetry) {t : σ → K} {D : σ → Derivation k K K} {τ : K →ₐ[k] MvPowerSeries σ K} (T : IsTaylorExpansion t D τ) {U : Submodule k K} {a b m : ℕ} {x x' x'' : K →ₐ[k] L}
+variable (taylorVanishing : TaylorVanishingSymmetry) {t : σ → K} {D : σ → Derivation k K K} {τ : K →ₐ[k] MvPowerSeries σ K} (T : IsTaylorExpansion t D τ) {U : Submodule k K} {a b m : ℕ} {x x' x'' : K →ₐ[k] L}
 omit [CharZero k] [Fintype σ] [DecidableEq σ] in
 theorem R.mono (h : R τ U a L x x') (l : a ≤ b) : R τ U b L x x' := fun j p m u c q w => h j p m u c q fun β s => w β (s.trans_le (Nat.mul_le_mul_right j l))
 include T
@@ -157,26 +157,26 @@ theorem sum_coeff_vanish_of_lower_order (u : ι → K) (h : ∀ c, W τ m c u �
     have _i := charZero_of_algebra k K
     simp only [T.shiftDerivation, map_mul, mul_left_comm _ (x ((α l : K) + 1)), ← Finset.mul_sum] at h1
     exact (mul_eq_zero.1 h1).resolve_left ((map_ne_zero x).2 (Nat.cast_add_one_ne_zero _))
-include transfer_coefficient_sum_vanishing
+include taylorVanishing
 theorem W.symm {u c : ι → K} (h : W τ m u c) : W τ m c u :=
-  transfer_coefficient_sum_vanishing k K K K σ σ ι t D τ t D τ (AlgHom.id k K) (AlgHom.id k K) c u m T T fun α s => (Finset.sum_congr rfl fun _ _ => mul_comm _ _).trans (h α s)
+  taylorVanishing k K K K σ σ ι t D τ t D τ (AlgHom.id k K) (AlgHom.id k K) c u m T T fun α s => (Finset.sum_congr rfl fun _ _ => mul_comm _ _).trans (h α s)
 theorem order_ge_iff_lowOrderVanishing [Algebra k F] [Algebra F K] [IsScalarTower k F K] {t' : σ' → F} {D' : σ' → Derivation k F F} {τ' : F →ₐ[k] MvPowerSeries σ' F} (T' : IsTaylorExpansion t' D' τ') (u : ι → K) (c : ι → F) :
     (m : ℕ∞) ≤ (filteredWindow τ' u c).order ↔ W τ m u fun i => algebraMap F K (c i) := by
   have cs : ∀ α, coeff α (filteredWindow τ' u c) = ∑ i, u i * algebraMap F K (coeff α (τ' (c i))) := fun α => by simp only [filteredWindow, map_sum, coeff_C_mul, coeff_map]
-  refine ⟨fun h => transfer_coefficient_sum_vanishing k K K F σ σ' ι t D τ t' D' τ' (AlgHom.id k K) (IsScalarTower.toAlgHom k F K) u c m T T' fun α s => (cs α).symm.trans (coeff_of_lt_order (lt_of_lt_of_le (by exact_mod_cast s) h)),
+  refine ⟨fun h => taylorVanishing k K K F σ σ' ι t D τ t' D' τ' (AlgHom.id k K) (IsScalarTower.toAlgHom k F K) u c m T T' fun α s => (cs α).symm.trans (coeff_of_lt_order (lt_of_lt_of_le (by exact_mod_cast s) h)),
     fun h => nat_le_order fun α s => (cs α).trans ((Finset.sum_congr rfl fun _ _ => mul_comm _ _).trans
-      (transfer_coefficient_sum_vanishing k K F K σ' σ ι t' D' τ' t D τ (IsScalarTower.toAlgHom k F K) (AlgHom.id k K) c u m T' T (fun β s => (Finset.sum_congr rfl fun _ _ => mul_comm _ _).trans (h β s)) α s))⟩
+      (taylorVanishing k K F K σ' σ ι t' D' τ' t D τ (IsScalarTower.toAlgHom k F K) (AlgHom.id k K) c u m T' T (fun β s => (Finset.sum_congr rfl fun _ _ => mul_comm _ _).trans (h β s)) α s))⟩
 theorem R.sum_coeff_mul_eq_zero (h : R τ U a L x x') {j : ℕ} (p : 0 < j) {u c : Fin m → K} (q : range u ⊆ (U ^ j :)) (w : W τ (2 * a * j) u c) (β : σ →₀ ℕ) (s : β.degree < a * j) :
     ∑ i, x' (coeff β (τ (u i))) * x (c i) = 0 :=
-  transfer_coefficient_sum_vanishing k L K K σ σ _ t D τ t D τ x' x u c (a * j) T T (fun α s => sum_coeff_vanish_of_lower_order T u (fun c w => h j p m u c q (w.symm transfer_coefficient_sum_vanishing T)) _ α rfl c fun β s' => w.symm transfer_coefficient_sum_vanishing T β (by rw [mul_assoc]; omega)) β s
+  taylorVanishing k L K K σ σ _ t D τ t D τ x' x u c (a * j) T T (fun α s => sum_coeff_vanish_of_lower_order T u (fun c w => h j p m u c q (w.symm taylorVanishing T)) _ α rfl c fun β s' => w.symm taylorVanishing T β (by rw [mul_assoc]; omega)) β s
 theorem R.trans (h : R τ U a L x x') (h' : R τ U a L x' x'') : R τ U (2 * a) L x x'' := fun j p m u c q w => by
   let _i : Algebra K L := x'.toRingHom.toAlgebra
   refine sum_mul_eq_zero_of_linear_forms (F := K) (RingHom.id L) (fun i => x'' (u i)) (fun i => x (c i)) fun φ => h' j p m u _ q fun β s => ?_
-  have := congrArg φ (h.sum_coeff_mul_eq_zero transfer_coefficient_sum_vanishing T p q w β s)
+  have := congrArg φ (h.sum_coeff_mul_eq_zero taylorVanishing T p q w β s)
   rw [map_sum, map_zero] at this
   exact (Finset.sum_congr rfl fun i _ => (φ.map_smul _ _).symm).trans this
 end sum_coeff_mul_eq_zero
-theorem highOrderVanishing_of_trdeg_bound (transfer_coefficient_sum_vanishing : TaylorVanishingSymmetry) {k F K L A E σ' : Type} [Field k] [CharZero k] [Field F] [Field K] [Field L] [Field A] [Field E] [Algebra k K] [Algebra k L] [Fintype σ'] [DecidableEq σ'] {n d a b : ℕ}
+theorem highOrderVanishing_of_trdeg_bound (taylorVanishing : TaylorVanishingSymmetry) {k F K L A E σ' : Type} [Field k] [CharZero k] [Field F] [Field K] [Field L] [Field A] [Field E] [Algebra k K] [Algebra k L] [Fintype σ'] [DecidableEq σ'] {n d a b : ℕ}
     {t : Fin n → K} {D : Fin n → Derivation k K K} {τ : K →ₐ[k] MvPowerSeries (Fin n) K} (T : IsTaylorExpansion t D τ) {U : Submodule k K} {x x' : K →ₐ[k] L}
     [Algebra k F] [Algebra F K] [IsScalarTower k F K] [Algebra k A] [Algebra A E] [Algebra k E] [IsScalarTower k A E] [Algebra.IsAlgebraic A E] [Algebra F E] [IsScalarTower k F E]
     [Algebra E L] [Algebra A L] [IsScalarTower A E L] [Algebra F L] [IsScalarTower F E L] (ε : K ≃ₐ[k] A) (hε : ∀ a, x a = algebraMap E L (algebraMap A E (ε a))) (j' : K →ₐ[F] L) (hj : ∀ a, x' a = j' a)
@@ -191,19 +191,19 @@ theorem highOrderVanishing_of_trdeg_bound (transfer_coefficient_sum_vanishing : 
   refine first_joint_of_inputs (E := E) ε T.tb hTrdegEq2 y f fun M _ _ j i' x₁ hCommutes6 hx => hBound89 M _ _ fun l p m u c q w => ?_
   simp only [hx]
   refine sum_mul_eq_zero_of_linear_forms (F := F) j.toRingHom (fun i => i' (y (u i))) (fun i => algebraMap A E (ε (c i))) fun φ => ?_
-  have h1 := H l p m u (fun i => φ (algebraMap A E (ε (c i)))) q ((order_ge_iff_lowOrderVanishing transfer_coefficient_sum_vanishing T T' _ _).2 fun β s =>
+  have h1 := H l p m u (fun i => φ (algebraMap A E (ε (c i)))) q ((order_ge_iff_lowOrderVanishing taylorVanishing T T' _ _).2 fun β s =>
     linear_relation_descent (A := A) hFiniteOverClosure j' hz (hCardEq.trans_le hd) (fun i => coeff β (τ (u i))) (fun i => algebraMap A E (ε (c i))) (by
-      simpa only [hε, hj] using r.sum_coeff_mul_eq_zero transfer_coefficient_sum_vanishing T p q w β (s.trans_le (Nat.mul_le_mul_right l selectedCoordinates))) φ)
+      simpa only [hε, hj] using r.sum_coeff_mul_eq_zero taylorVanishing T p q w β (s.trans_le (Nat.mul_le_mul_right l selectedCoordinates))) φ)
   have h2 := congrArg i' h1
   simp only [map_sum, map_mul, map_zero, ← hCommutes6] at h2
   exact h2
-theorem importedHeightGapProof (transfer_coefficient_sum_vanishing : UniformBounds2.TaylorVanishingSymmetry) (fib : UniformBounds2.RelativeScaledBasisBound) : UniformBounds2.HighOrderVanishingDescent := by
+theorem importedHeightGapProof (taylorVanishing : UniformBounds2.TaylorVanishingSymmetry) (fib : UniformBounds2.RelativeScaledBasisBound) : UniformBounds2.HighOrderVanishingDescent := by
   intro k K _ _ _ _ hg n t D τ U T _ a ha ⟨s, ⟨m, u, c, hu, e⟩, s0, hsSpec⟩
   subst e
   have hTrdeg4 : Algebra.trdeg k K = n := T.tb.cardinalMk_eq_trdeg.symm.trans (mk_fin n)
   have lt : ∀ (L : Type) [Field L] [Algebra k L] (x x' : K →ₐ[k] L), R τ U (2 ^ n * a) L x x' → relativeTrdeg x x' < n := fun L _ _ x x' r => by
-    refine lt_of_not_ge fun l => s0 (order_eq_top_iff.1 (ENat.eq_top_iff_forall_ge.2 fun N => (order_ge_iff_lowOrderVanishing transfer_coefficient_sum_vanishing T T u c).2 fun β _ => x.injective ?_))
-    have h := r 1 one_pos m u c (by rwa [pow_one]) (by rw [mul_one]; exact (order_ge_iff_lowOrderVanishing transfer_coefficient_sum_vanishing T T u c).1 hsSpec)
+    refine lt_of_not_ge fun l => s0 (order_eq_top_iff.1 (ENat.eq_top_iff_forall_ge.2 fun N => (order_ge_iff_lowOrderVanishing taylorVanishing T T u c).2 fun β _ => x.injective ?_))
+    have h := r 1 one_pos m u c (by rwa [pow_one]) (by rw [mul_one]; exact (order_ge_iff_lowOrderVanishing taylorVanishing T T u c).1 hsSpec)
     have h1 := linear_relation_descent (A := x.fieldRange) (E := x.fieldRange) hg x' T.tb ((mk_fin n).trans_le l) u (fun i => ⟨x (c i), c i, rfl⟩) h
     have h2 := sum_mul_eq_zero_of_linear_forms (F := k) (algebraMap x.fieldRange L) (fun i => x (coeff β (τ (u i)))) (fun i => ⟨x (c i), c i, rfl⟩) fun φ => by
       have := congrArg (fun a => x (coeff β (τ a))) (h1 φ)
@@ -217,7 +217,7 @@ theorem importedHeightGapProof (transfer_coefficient_sum_vanishing : UniformBoun
   have hDistLe : ∀ (L : Type) [Field L] [Algebra k L] (x x' : K →ₐ[k] L), R τ U (2 * (2 ^ i * a)) L x x' → relativeTrdeg x x' ≤ d := fun L _ _ x x' r =>
     hBound89 _ ⟨L, _, _, x, x', r.mono (by rw [pow_succ', mul_assoc]), rfl⟩
   obtain ⟨F, hFiniteOverClosure, hTrdegEq2, hFib⟩ := fib k K T.fg (R τ U (2 ^ i * a)) (R τ U (2 * (2 ^ i * a))) d (fun L L' _ _ _ _ α x x' => by
-    simp only [R, AlgHom.comp_apply, ← map_mul, ← map_sum, _root_.map_eq_zero]) (fun L _ _ x x' => ⟨fun x'' p q => p.trans transfer_coefficient_sum_vanishing T q, hDistLe L x x'⟩) L x x' r hDist
+    simp only [R, AlgHom.comp_apply, ← map_mul, ← map_sum, _root_.map_eq_zero]) (fun L _ _ x x' => ⟨fun x'' p q => p.trans taylorVanishing T q, hDistLe L x x'⟩) L x x' r hDist
   refine ⟨F, fun e => ?_, hFiniteOverClosure, fun q t' D' τ' T' => ⟨?_, fun b cp j p s ⟨m, u, c, hu, e⟩ s0 => ?_⟩⟩
   · subst e
     have hTrdegTower := trdeg_add_trdeg k (⊥ : IntermediateField k K) K
@@ -228,8 +228,8 @@ theorem importedHeightGapProof (transfer_coefficient_sum_vanishing : UniformBoun
     let _i : Algebra F E := ((algebraMap F L).codRestrict E fun a => mem_algebraicClosure_iff.2 (hFib a.1 a.2)).toAlgebra
     have _i : IsScalarTower F E L := .of_algebraMap_eq fun _ => rfl
     have _i : IsScalarTower k F E := .of_algebraMap_eq fun a => Subtype.ext (x'.commutes a).symm
-    exact highOrderVanishing_of_trdeg_bound transfer_coefficient_sum_vanishing T (E := E) (F := F) x.equivFieldRange (fun _ => rfl) ⟨x'.toRingHom, fun _ => rfl⟩ (fun _ => rfl) hFiniteOverClosure hTrdegEq2 hDist.ge r (Nat.le_mul_of_pos_left a (by positivity)) hDistLe T'
+    exact highOrderVanishing_of_trdeg_bound taylorVanishing T (E := E) (F := F) x.equivFieldRange (fun _ => rfl) ⟨x'.toRingHom, fun _ => rfl⟩ (fun _ => rfl) hFiniteOverClosure hTrdegEq2 hDist.ge r (Nat.le_mul_of_pos_left a (by positivity)) hDistLe T'
   · subst e
-    have hOrderEq : (filteredWindow τ' u c).order = (filteredWindow τ u fun i => algebraMap F K (c i)).order := ENat.eq_of_forall_natCast_le_iff fun N => (order_ge_iff_lowOrderVanishing transfer_coefficient_sum_vanishing T T' u c).trans (order_ge_iff_lowOrderVanishing transfer_coefficient_sum_vanishing T T u _).symm
+    have hOrderEq : (filteredWindow τ' u c).order = (filteredWindow τ u fun i => algebraMap F K (c i)).order := ENat.eq_of_forall_natCast_le_iff fun N => (order_ge_iff_lowOrderVanishing taylorVanishing T T' u c).trans (order_ge_iff_lowOrderVanishing taylorVanishing T T u _).symm
     exact hOrderEq ▸ cp j p _ ⟨m, u, _, hu, rfl⟩ fun h => s0 (order_eq_top_iff.1 (hOrderEq.trans (order_eq_top_iff.2 h)))
 end UniformBounds2.TranscendenceDescentArguments

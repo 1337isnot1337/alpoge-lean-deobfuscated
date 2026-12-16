@@ -16,7 +16,7 @@ open scoped Classical
 open ArithmeticBackground (indexWeight IndexSet)
 set_option maxHeartbeats 800000 in
 theorem specialization_degree_step_holds : FieldDataFromColumns := fun paramK δ S f hf u => by
-  have st := exists_power_series_correction S hf
+  have st := eventually_specializedSelfMap_step S hf
   have hEval := eventually_homogeneous_eq_zero_of_aeval_bind S paramK hf u
   choose θ hθ using fun j => doubleLowerThreshold (evalGermHom S j) fun A d a z => S.eq_iff_eventually_specialize.2 (((Germ.coe_eq.1 z).and (hEval j d)).mono fun n x =>
     (x.2 _ (S.specialize_isHomogeneous a n) x.1).trans (by rw [DescentSequence.specializePoly, map_zero, slice_zero2]))

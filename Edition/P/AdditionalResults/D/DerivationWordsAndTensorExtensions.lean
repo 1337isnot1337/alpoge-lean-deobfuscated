@@ -40,7 +40,7 @@ def RelativeDerivation.commutator3 (δ ε : RelativeDerivation H) : RelativeDeri
   mul a b := by simp only [AddMonoidHom.sub_apply, AddMonoidHom.comp_apply, δ.mul, ε.mul, map_add]; ring
   kill c hc := by simp [δ.kill c hc, ε.kill c hc]
 
-def exists_power_series_correction (D : I → RelativeDerivation H) (N : Ideal T) : Ideal T where
+def derivIdeal (D : I → RelativeDerivation H) (N : Ideal T) : Ideal T where
   carrier := {P | P ∈ N ∧ ∀ i, (D i).f P ∈ N}
   add_mem' h h' := ⟨N.add_mem h.1 h'.1, fun i => by rw [map_add]; exact N.add_mem (h.2 i) (h'.2 i)⟩
   zero_mem' := ⟨N.zero_mem, fun i => by simp⟩
@@ -48,7 +48,7 @@ def exists_power_series_correction (D : I → RelativeDerivation H) (N : Ideal T
     rw [smul_eq_mul, (D i).mul]; exact N.add_mem (N.mul_mem_left _ (h.2 i)) (N.mul_mem_right _ h.1)⟩
 def iterateDerivIdeal (D : I → RelativeDerivation H) (m : Ideal T) : ℕ → Ideal T
   | 0 => m
-  | j + 1 => exists_power_series_correction D (iterateDerivIdeal D m j)
+  | j + 1 => derivIdeal D (iterateDerivIdeal D m j)
 def NonzeroNatCastsAreUnits (T : Type) [CommRing T] : Prop := ∀ n : ℕ, n ≠ 0 → IsUnit (n : T)
 def HasPrimeDimensionBound (T : Type) [CommRing T] (t : ℕ) : Prop := ∃ d : Ideal T → ℕ, (∀ p, p.IsPrime → d p ≤ t) ∧
   ∀ p q, p.IsPrime → q.IsPrime → p < q → d q < d p

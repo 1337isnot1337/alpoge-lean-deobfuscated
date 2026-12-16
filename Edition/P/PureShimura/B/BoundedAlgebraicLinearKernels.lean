@@ -125,7 +125,7 @@ theorem slot_parameter_bound_holds : PureShimuraBounds2.QuantitativeReduction.Sl
   have hK := fun d => exists_bounded_kernel_matrix (NegWeightIndex s d) (Fin s.s.N) (Fin d × extendedDegree d)
   have hK' := fun d => coords_bounded_of_kernel_line (NegWeightIndex s d ⊕ NegWeightIndex s d) (Fin s.s.N) (Fin d × extendedDegree d)
   refine ⟨A 3 R, A_monotone_level R (by omega), fun X Λ q W Z hTwoLeX hq hW fibreInterpInt h0 inj f hW' => ?_⟩
-  have n1 := activeIndexCard_le s b hbProp.1 (d := generatorPencil s Λ) (((Finite.card_subtype_le _).trans (Nat.card_fin _).le).trans hbProp.1)
+  have n1 := activeIndexCard_le s b hbProp.1 (d := negOneWeightCard s Λ) (((Finite.card_subtype_le _).trans (Nat.card_fin _).le).trans hbProp.1)
   have hTwoA1LeA3 : 2 * A 1 R ≤ A 3 R := (two_mul_A_le_A_succ 1 R).trans (A_monotone_level R (by omega))
   have hOneLeX : 1 ≤ X := by linarith
   have hScaledPowLe : ∀ k : ℕ, A 1 R + k ≤ A 3 R → k * X ^ A 1 R ≤ X ^ A 3 R := fun k h => by

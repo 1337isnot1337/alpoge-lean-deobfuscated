@@ -41,7 +41,7 @@ theorem ideal_sheaf_inputs : IdealHeightPrerequisites where
   input_bound_double_exp := remove_auxiliary_ideal
 
 theorem explicit_inequalities_hold : ExplicitInequalities2 :=
-  explicit_atlas_bounds_holds readCoordinate ExplicitBoundAssembly.readCoordinate EffectiveDerivationBounds.slope_one_ingredients basicSubs ideal_sheaf_inputs intermediate_growth_bound combined_computable_growth_bound
+  explicit_atlas_bounds_holds readCoordinate ExplicitBoundAssembly.readCoordinate EffectiveDerivationBounds.derivation_height_steps basicSubs ideal_sheaf_inputs intermediate_growth_bound combined_computable_growth_bound
 
 theorem sharp_ideal_pair_inequality : SharpIdealPairInequality := (ideal_inequalities_of_explicit_bounds readCoordinate basicSubs ideal_sheaf_inputs Complete2.explicit_inequalities_hold explicit_inequalities_hold).1
 

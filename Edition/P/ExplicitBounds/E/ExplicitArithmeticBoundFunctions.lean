@@ -112,9 +112,9 @@ namespace IteratedDegreeBounds
 
 open Module Function Set
 
-def exists_power_series_correction (e : ℕ → ℕ) (n : ℕ) : ℕ := n + 1 + e n ^ (e n + 1) + e n * (2 * e n + 1) ^ (e n + 1) ^ n
+def stepBound (e : ℕ → ℕ) (n : ℕ) : ℕ := n + 1 + e n ^ (e n + 1) + e n * (2 * e n + 1) ^ (e n + 1) ^ n
 
-def bound (e : ℕ → ℕ) (n : ℕ) : ℕ := (exists_power_series_correction e)^[n + 1] n
+def bound (e : ℕ → ℕ) (n : ℕ) : ℕ := (stepBound e)^[n + 1] n
 
 end IteratedDegreeBounds
 

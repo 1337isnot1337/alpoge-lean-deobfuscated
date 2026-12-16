@@ -27,7 +27,7 @@ theorem core_slope_of_bounded_components : ExplicitAbc.LatticeRealizationOfStage
   SlopeEstimates.Bounded2.almost_superadditive_of_inputs (exists_compatible_cone_input (G.bounded_plane_model_exists2.elim nonempty_arithmeticModel_of_imported)) SlopeEstimates.Bounded2.bounded_slope_component
     BoxEstimates.combined_bound_of_box_estimate
     (witt_hom_counting_bounds witt_reduction_properties exists_witt_lift_of_unramified) number_field_house_bound bound_of_encoding_properties (combination_to_frobenius_reduction AuxiliaryEstimates.combination_system_existence)
-    SlopeEstimates.Bounded2.reductionAxioms_holds SlopeEstimates.Bounded2.slope_one_ingredients F T s m J hyp one (by rwa [SlopeEstimates.Bounded2.numberFieldHeightThreshold, add_comm])
+    SlopeEstimates.Bounded2.reductionAxioms_holds SlopeEstimates.Bounded2.frame_slope_reduction_steps F T s m J hyp one (by rwa [SlopeEstimates.Bounded2.numberFieldHeightThreshold, add_comm])
 
 theorem inequality_fixed_degree : InequalityFixedDegree2 := fun t F _ _ x h₀ h₁ => by
   have := ExplicitAbc.explicit_abc_of_slope core_slope_of_bounded_components t F x h₀ h₁

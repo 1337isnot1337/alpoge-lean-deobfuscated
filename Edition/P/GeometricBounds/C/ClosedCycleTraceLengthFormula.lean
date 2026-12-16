@@ -36,7 +36,7 @@ private theorem word_weight_of_strictly_increasing : ∀ k : List (Fin d), k.Pai
     have ih := word_weight_of_strictly_increasing (b :: l) hk.of_cons (by simp)
     have hlt : (a : ℕ) < b := hab
     rw [wordWeight, ih]
-    simp only [exists_power_series_correction, List.length_cons]
+    simp only [stepSign, List.length_cons]
     rw [Int.sign_eq_one_of_pos (by omega)]
     push_cast
     ring

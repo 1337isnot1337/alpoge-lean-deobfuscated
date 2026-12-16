@@ -31,7 +31,7 @@ def RescaledPrimeSelectionBound : Prop := ∀ (ι κ : Type) [Fintype ι] [Finty
     ∃ (p : ℕ) (_ : Fact p.Prime) (σ : 𝓞 F →+* ResidueClosureWittVectors p), IsUnit (σ M) ∧ k < p ∧
       vanishesOnWittNullSpace p n s k (fun l => σ (z l)) (fun i => MvPolynomial.map σ (r i)) u g τ γ
 
-def AuxiliaryParameterEstimates : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ] (den : MvPolynomial (γ ⊕ α) ℤ)
+def IntegralPresentationLiftCriterion : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ] (den : MvPolynomial (γ ⊕ α) ℤ)
   (num : β → MvPolynomial (γ ⊕ α) ℤ) (e : σ → α) (u : α) (n k a a' κ E : ℕ), 0 < n → ∀ r > (0 : ℝ), ∃ ρ > (0 : ℝ), ∃ B : ℕ,
   ∀ (F : Type) [Field F] [NumberField F] (J γ' : ℝ) (c : γ → 𝓞 F) z τ M,
     IntegralPresentationData den num k B ρ J c z τ M → 0 ≤ γ' → (γ' + 1) * J ≤ a * logNorm2 (z (.inl u)) →
@@ -126,8 +126,8 @@ def differentDenominatorOfPlacement : Prop := fractionalIdealPlaceBounds → dif
 def scaledBasisOfDifferentDenominator : Prop := differentDenominatorBound → boundedIntegralRemainder → IntegerBoxStatement
 def wittDeterminantVanishingReduction : Prop := QuantitativeInputs → wittDeterminantVanishingCriterion
 def auxiliaryParameterReduction : Prop := heightScaleProperties → QuotientClosure.HouseBoundsStatement → QuotientClosure.specializationSizeBounds → RescaledPrimeSelectionBound → wittDeterminantVanishingCriterion →
-  largeNormTranslate → IntegerBoxStatement → AuxiliaryParameterEstimates
-def integerVanishingFromWittInputs : Prop := heightScaleProperties → QuotientClosure.weightedCopyAmplification → QuotientClosure.specializationSizeBounds → AuxiliaryParameterEstimates → HasSmallRelation3
+  largeNormTranslate → IntegerBoxStatement → IntegralPresentationLiftCriterion
+def integerVanishingFromWittInputs : Prop := heightScaleProperties → QuotientClosure.weightedCopyAmplification → QuotientClosure.specializationSizeBounds → IntegralPresentationLiftCriterion → HasSmallRelation3
 def scaledPairOfPlacement : Prop := fractionalIdealPlaceBounds → AuxiliaryBounds4
 def dominatingCombinationOfApprox : Prop := fractionalIdealApproximation → dominatingIntegralCombination
 def chartClearingOfBounds : Prop := fractionalIdealApproximation → fractionalIdealPlaceBounds → integralChartClearing

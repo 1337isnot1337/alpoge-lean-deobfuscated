@@ -20,7 +20,7 @@ import P.GeometricBounds.V.ValuationExponentsAndModelGrowth
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.LocalModelGrowth2
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem local_model_growth_steps : LocalModelGrowthSteps where
   base_finite := analytic_model_from_germ
   sep_closure := MarkedBaseChange
   galois_action := section_coordinates_from_base_change
@@ -38,7 +38,7 @@ theorem model_growth_from_local_map (hDiscCompat : DiscAndPullbackCompatibility)
   have hGenusCell := Genus2.LocalModelGrowth.fg_subalgebra_analytic_eval
   have hCellsSpec := Genus2.LocalModelGrowth.basis_change_descent_step cells
   have hCellsForm := Genus2.LocalModelGrowth.complete_section_family_step cells hGenusPair
-  exact slope_one_ingredients.top ⟨hDiscCompat, cells, hPointEval, hMarked5, hGenusBase, hBaseProp, hGenusDeriv, hGenusCell,
+  exact local_model_growth_steps.top ⟨hDiscCompat, cells, hPointEval, hMarked5, hGenusBase, hBaseProp, hGenusDeriv, hGenusCell,
     hCellsSpec, hCellsForm⟩
 
 end ArithmeticCore.MilnorWood2.StepBounds.LocalModelGrowth2

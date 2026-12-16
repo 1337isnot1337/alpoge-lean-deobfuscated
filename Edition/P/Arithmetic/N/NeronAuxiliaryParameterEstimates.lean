@@ -25,7 +25,7 @@ import P.AbelianHeights.D.DerivationChartImpliesScaledCharts
 namespace ArithmeticCore.Effective.TwoPoleHeights
 open ArithmeticCore.AbelianHeights2.Neron2
 
-theorem neron_auxiliary_parameter_estimates : AuxiliaryParameterEstimates where
+theorem neron_auxiliary_parameter_estimates : NeronHeightAssemblySteps where
   separated5 := neron_local_ring_contained
   proper := valuation_ring_dominates_local_ring
   localSectionsAt := local_rings_smooth

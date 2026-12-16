@@ -40,7 +40,7 @@ theorem val_add_g_diff_le_copy_label (F : Flat) {G I : Type} [Group G] [Fintype 
     ((continuous_val_extend_labels F _ y).comp AffineMap.lineMap_continuous)
     ((((continuous_val_extend_labels F _ y).div_const _).comp AffineMap.lineMap_continuous).mul
       continuous_const) fun η r hη hr hr1 => by
-      have := exists_power_series_correction F hG h0
+      have := midpoint_val_bound F hG h0
         (lineMap_mem_segment_of_le (y u) b (sub_nonneg.2 hr) (by linarith) (hη.trans_le hr))
         (lineMap_mem_segment_of_le (y u) b (by linarith) (le_add_of_nonneg_right hη.le)
           (by linarith))

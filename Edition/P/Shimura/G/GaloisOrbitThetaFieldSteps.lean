@@ -43,7 +43,7 @@ theorem shift_derivation_le_lie_center (overflow_le_bucket_capacity : F.SpecialL
   rw [← e', mulVec_add, mem_centralizer_iff2.1 ha'.2 m (hU hm), zero_add, ← e, ad_add, add_mulVec, mem_centralizer_iff2.1 hz' a ha.1, zero_add]
   exact hAuxSpec.2.1 z hz z' hz'
 
-theorem exists_power_series_correction (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (exists_iterated_contraction : BoundedSymplecticDiagonalization) {t : Vec2 D.n ℤ} {N N' : ℕ} (tb : D.IsMinimalLie b y) (lb : b ≤ D.partner y)
+theorem isMinimalLie_sup_of_rationalSlTwoFrame (overflow_le_bucket_capacity : F.SpecialLieStructure) (minLie : F.MinimalLieDomainProperties) (exists_iterated_contraction : BoundedSymplecticDiagonalization) {t : Vec2 D.n ℤ} {N N' : ℕ} (tb : D.IsMinimalLie b y) (lb : b ≤ D.partner y)
     (w : x ∈ D.scheme_bound_of_auxiliary_inputs b y) (p : RationalSlTwoFrame D b t x) (hFlatX3 : D.IsMinimalLie U x) (hULePartner : U ≤ D.partner x) (ne : U ≠ ⊥) (hOrbitB : D.PrimePowerOrbitLocalSpec b N) (hOrbitU : D.PrimePowerOrbitLocalSpec U N') :
     D.IsMinimalLie (b ⊔ U) y ∧ b ⊔ U ≤ D.partner y ∧ b < b ⊔ U ∧ D.PrimePowerOrbitLocalSpec (b ⊔ U) (N * N') := by
   obtain ⟨hFlatB, hYSpec, -⟩ := (minLie D b y).2 tb

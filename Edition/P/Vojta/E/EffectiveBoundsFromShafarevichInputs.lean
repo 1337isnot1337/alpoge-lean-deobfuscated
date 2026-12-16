@@ -35,7 +35,7 @@ namespace ArithmeticCore.BogomolovMiyaokaYauTheory
 open Inputs
 
 theorem effective_bounds_of_inputs : CombinedExplicitBoundsForm ∧ EffectiveDegreeDifferenceBounds ∧ EffectiveLocalLogNormBound :=
-  Vojta.slope_one_ingredients.combinedExplicitBounds Vojta.jump_iterate_property scheme_inputs_hold change (EquivariantFiltrationPair.dualising_smoothness_reduction_holds final_consequence.2.2.1 final_consequence.2.2.2.1 final_consequence.2.2.2.2) reduction_index_support_vanishing
+  Vojta.definability_and_height_statements.combinedExplicitBounds Vojta.jump_iterate_property scheme_inputs_hold change (EquivariantFiltrationPair.dualising_smoothness_reduction_holds final_consequence.2.2.1 final_consequence.2.2.2.1 final_consequence.2.2.2.2) reduction_index_support_vanishing
     hasBasicBound.log_differential_dependence ((Vojta.point_bound_of_effective_shafarevich SmoothCurveData.importedSmallModelProof).to_uniform_model_bound Vojta.computable_ack_twenty_eight_shift) _ TangentBounds.explicit_inequalities_hold.1
     TangentBounds.explicit_inequalities_hold.2.1
 

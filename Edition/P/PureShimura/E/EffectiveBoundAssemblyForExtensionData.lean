@@ -56,7 +56,7 @@ theorem le_ack (k R : ℕ) : GrowthBounds.E k R ≤ PureShimuraBounds2.A k R := 
     exact ack_mono_right 4 (le_trans (show _ ≤ ack 2 (GrowthBounds.E k R) by rw [ack_two]; omega) (ack_mono_left _ (by norm_num : 2 ≤ 5)))
 theorem factorial_bound_le_ack {Q c n m : ℕ} (g : PureShimuraBounds2.ContainsSpecialLinear2 Q) (h : c ≤ GrowthBounds.E 22 Q) (u : n ≤ Q) (v : m ≤ Q) :
     (c.factorial + Q.factorial + 2 * (m * n) + 2 + 2) * (n + 9) * 2 * c * 13 ≤ PureShimuraBounds2.A 23 Q :=
-  (GrowthBounds.exists_power_series_correction g (GrowthBounds.Le.mono (j := 10) (.mul (.mul (.mul (.mul (.add (.add (.add (.add (.factorial3 (.pairSub h)) (.factorial3 (.pairSub (GrowthBounds.le_E 22 Q))))
+  (GrowthBounds.le_E_succ_of_Le g (GrowthBounds.Le.mono (j := 10) (.mul (.mul (.mul (.mul (.add (.add (.add (.add (.factorial3 (.pairSub h)) (.factorial3 (.pairSub (GrowthBounds.le_E 22 Q))))
     (.mul .discriminant_estimates_le_bound (.mul (.pairSub (GrowthBounds.le_E_of_le 22 v)) (.pairSub (GrowthBounds.le_E_of_le 22 u))))) .discriminant_estimates_le_bound) .discriminant_estimates_le_bound) (.add (.pairSub (GrowthBounds.le_E_of_le 22 u)) .discriminant_estimates_le_bound)) .discriminant_estimates_le_bound) (.pairSub h))
     .discriminant_estimates_le_bound))).trans (le_ack 23 Q)
 section

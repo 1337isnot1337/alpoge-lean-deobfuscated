@@ -37,7 +37,7 @@ theorem combine_scaling_components (chainLaws : layeredChainIndexLaws) (ref : bo
     upperRay K dep τ hK.num sh R q m hq ω hτ (clean ω hω), fun z hz supp =>
       shearMatrix K dep τ hK.num sh R q m hq ω z _ supp (off z hz).1⟩⟩
 
-theorem stage_constraints_of_preliminaries (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : AuxiliaryParameterEstimates) {A : ArithmeticModel} {d : DegreeTheory A} {T : RuleSystem} {S : PrimePowerApproximationData d T.n} {b C m Q' : ℕ}
+theorem stage_constraints_of_preliminaries (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : ScalingReductionSteps) {A : ArithmeticModel} {d : DegreeTheory A} {T : RuleSystem} {S : PrimePowerApproximationData d T.n} {b C m Q' : ℕ}
     {J t : ℝ} {s : CoordinateModels.InfiniteDepthScaling} (pre : FrameReduction S b C J t (100 * m ^ 3)) (hyp : LiftedConstraints.satisfiesStageHypotheses T s m)
     (tol : (100 * m ^ 3) ^ 12 ≤ Q') : LiftedConstraints.liftedModelPrimeRealization T s m Q' J := by
   have frameReduction2 : FrameReductionEstimates := st.frameReduction2 infinite_depth_scaling_laws
@@ -107,7 +107,7 @@ theorem stageHypotheses_bounds {T : RuleSystem} {s : CoordinateModels.InfiniteDe
   have hmLeCube : m ≤ m ^ 3 := Nat.le_self_pow (by norm_num) m
   exact ⟨nm, n0, by omega, by omega⟩
 
-theorem lifted_constraints_of_scaling_model (model : HasGaussianFiltrationModel) (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : AuxiliaryParameterEstimates) : LiftedConstraints.uniformLiftedModelRealization importedAuxiliaryConstant := by
+theorem lifted_constraints_of_scaling_model (model : HasGaussianFiltrationModel) (infinite_depth_scaling_laws : InfiniteDepthScalingLaws) (st : ScalingReductionSteps) : LiftedConstraints.uniformLiftedModelRealization importedAuxiliaryConstant := by
   obtain ⟨modelData⟩ := model
   obtain ⟨A⟩ := nonempty_arithmeticModel_of_imported modelData
   obtain ⟨d⟩ := degreeTheory_nonempty A

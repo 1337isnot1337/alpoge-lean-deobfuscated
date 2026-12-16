@@ -219,7 +219,7 @@ lemma ht_root_le_log_add_sum2 [NumberField F] {n : ℕ} (hn : 0 < n) {a : F} (ha
 
 variable (G : ℕ → ℕ)
 
-lemma exists_power_series_correction (elim : BoundedShearElimination G) {m g X : ℕ} {h : ℝ} {I : Set (MvPolynomial (Fin (m + 1)) ℤ)} (hm : m + 1 ≤ g)
+lemma exists_bounded_commonZero_succ (elim : BoundedShearElimination G) {m g X : ℕ} {h : ℝ} {I : Set (MvPolynomial (Fin (m + 1)) ℤ)} (hm : m + 1 ≤ g)
     (hGgLe5 : G g ≤ X) (hgLeG3 : g ≤ G g) (hh : 0 ≤ h) (hS : ∀ f ∈ I, Sized2 g h f) (hNonzero : ∃ f ∈ I, f ≠ 0)
     (hz : ∃ u : Fin (m + 1) → AlgebraicClosure ℚ, IsCommonZero I u)
     (ih : ∀ (h' : ℝ) (I' : Set (MvPolynomial (Fin m) ℤ)), 0 ≤ h' → (∀ f ∈ I', Sized2 (G g) h' f) →
@@ -376,7 +376,7 @@ lemma exists_restriction (hG : Good G) (elim : BoundedShearElimination G) : ∀ 
     by_cases hNonzero : ∃ f ∈ I, f ≠ 0
     · have hX : G^[3 * m + 1] (G g) = G^[3 * m + 2] g := (Function.iterate_succ_apply G (3 * m + 1) g).symm
       have hGgLe5 : G g ≤ G^[3 * m + 1] (G g) := hG.le_growth_iterate _ _
-      obtain ⟨v, hWitness, hIndexWeightEq, hSpec103⟩ := exists_power_series_correction G elim (X := G^[3 * m + 1] (G g)) hm hGgLe5 (hG.lowerTail g).le hh hS hNonzero hz
+      obtain ⟨v, hWitness, hIndexWeightEq, hSpec103⟩ := exists_bounded_commonZero_succ G elim (X := G^[3 * m + 1] (G g)) hm hGgLe5 (hG.lowerTail g).le hh hS hNonzero hz
         fun h' I' hh' hS' hz' ↦ ih (G g) h' I' (by have := (hG.lowerTail g).le; omega) hh' hS' hz'
       rw [hX] at hIndexWeightEq hSpec103
       have hMulIterLe : G^[3 * m + 2] g * g ≤ G^[3 * m + 3] g := hG.val_prod_le_add le_rfl (hG.le_growth_iterate _ _)

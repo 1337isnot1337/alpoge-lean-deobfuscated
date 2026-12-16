@@ -330,7 +330,7 @@ theorem exists_exponent_dominating_expression (c₀ c₁ c₂ c₄ : ℕ) (C : �
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₂)
     have hTowerLe := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 k₄)
     have hTowerLeRefl := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 (le_refl R₀))
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _

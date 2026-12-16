@@ -26,7 +26,7 @@ theorem natSmulCancels.mul {B B' t M M' s} {s' : Fin a → ℝ} (h : natSmulCanc
 theorem HasUniformSign.mul {g : Fin a → ℤ} (h : HasUniformSign g) (M) : HasUniformSign (g ᵥ* natMatrixCastInt M) :=
   h.imp (fun h j => sum_nonneg (s := univ) fun k _ => mul_nonneg (h k) (Nat.cast_nonneg (M k j))) fun h j =>
     sum_nonpos (s := univ) fun k _ => mul_nonpos_of_nonpos_of_nonneg (h k) (Nat.cast_nonneg (M k j))
-theorem exists_power_series_correction {G : ℕ} {g : Fin a → ℤ} {t : Fin a → ℝ} (b : ∀ i, (g i).natAbs ≤ G) (h : 0 ≤ t) {i j} (o : g i * g j < 0)
+theorem exists_natSmulCancels_update_zero {G : ℕ} {g : Fin a → ℤ} {t : Fin a → ℝ} (b : ∀ i, (g i).natAbs ≤ G) (h : 0 ≤ t) {i j} (o : g i * g j < 0)
     (l : t j * (g j).natAbs ≤ t i * (g i).natAbs) : ∃ M s, natSmulCancels G t M s ∧ g ᵥ* natMatrixCastInt M = Function.update g j 0 := by
   have n : i ≠ j := fun e => by subst e; exact o.not_ge (mul_self_nonneg _)
   have p : 0 < (g i).natAbs := Int.natAbs_pos.2 (left_ne_zero_of_mul o.ne)
@@ -81,7 +81,7 @@ theorem one2 {G : ℕ} (k : ℕ) : ∀ (g : Fin a → ℤ) (t : Fin a → ℝ), 
       simp only [HasUniformSign, Pi.le_def, not_or, not_forall, not_le, Pi.zero_apply] at hCase6
       obtain ⟨⟨i, x⟩, j, y⟩ := hCase6
       exact (le_total _ _).elim (fun l => ⟨i, j, mul_neg_of_neg_of_pos x y, l⟩) fun l => ⟨j, i, mul_neg_of_pos_of_neg y x, l⟩
-    obtain ⟨M, s, p, e⟩ := exists_power_series_correction b h o l
+    obtain ⟨M, s, p, e⟩ := exists_natSmulCancels_update_zero b h o l
     obtain ⟨M', s', p', q⟩ := ih (Function.update g j 0) s (Nat.le_of_lt_succ ((card_lt_card ⟨fun m => by
       by_cases x : m = j <;> simp [x], fun x => by
         simpa using x (mem_filter.2 ⟨mem_univ j, right_ne_zero_of_mul o.ne⟩)⟩).trans_le c))

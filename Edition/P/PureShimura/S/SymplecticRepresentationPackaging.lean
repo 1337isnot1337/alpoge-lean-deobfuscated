@@ -24,7 +24,7 @@ theorem linearExtension_comp_algHom {n : ℕ} (ρ : Vec2 n ℚ →ₗ[ℚ] Matri
 theorem freeAlgebra_lift_comp {X A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B] (f : A →ₐ[ℂ] B) (g : X → A)
     (p : FreeAlgebra ℂ X) : FreeAlgebra.lift ℂ (fun x => f (g x)) p = f (FreeAlgebra.lift ℂ g p) :=
   AlgHom.congr_fun (FreeAlgebra.hom_ext (g := f.comp (FreeAlgebra.lift ℂ g)) (funext fun x => by simp)) p
-abbrev two_pow_d_le_D (K : Type) [CommRing K] := generatorPencil (Equiv.refl (ι × Fin 2)) K
+abbrev two_pow_d_le_D (K : Type) [CommRing K] := tensorEmbed (Equiv.refl (ι × Fin 2)) K
 theorem exists_complex_structure_commuting : ∃ i : Matrix (ι × Fin 2) (ι × Fin 2) ℚ, i * i = -1 ∧ iᵀ = -i ∧
     (∀ (K : Type) [Field K] [CharZero K] x, mul_le_shifted_ack_pow K i * two_pow_d_le_D K x = two_pow_d_le_D K x * mul_le_shifted_ack_pow K i) ∧
     ∀ (c : ℂ) x, (1 + c • mul_le_shifted_ack_pow ℂ i) * two_pow_d_le_D ℂ x = 0 → x = 0 := by

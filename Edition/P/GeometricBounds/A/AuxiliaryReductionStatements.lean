@@ -27,7 +27,7 @@ def CurvePullbackVanishingStep : Prop := BoxEstimates → DiscAndPullbackCompati
 
 def BoundOfAuxiliaryAndPullbackVanishing : Prop := AuxiliaryEstimate → CurvePullbackWeightVanishing → WeightedFormFromModelEstimates
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PointHeightReductionSteps : Prop where
   hFieldInput3 : ResidueApproximationAtSimpleRoot
   centeredComb : CenteredGaussianFromCells
   maximal : ResiduePowersOfApproximationAndGaussian
@@ -41,7 +41,7 @@ structure AuxiliaryParameterEstimates : Prop where
   hTableEstimate : BoundOfAuxiliaryAndPullbackVanishing
   hFinalInput8 : PointHeightFromSystemBounds
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates)
+theorem PointHeightReductionSteps.top (s : PointHeightReductionSteps)
     (additionLawsExistIff : BoxEstimates)
     (curveInput3 : DiscAndPullbackCompatibility)
     (finitePlaceFacts : ArithmeticModel.FinitePlaceFacts)

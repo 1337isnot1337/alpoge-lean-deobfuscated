@@ -56,7 +56,7 @@ theorem jump_weak_effective_bound_le_ack (g : ℕ) : logFormConstant g ≤ ack 1
   exact h
 
 open EffectiveHeights in
-theorem explicit_inequalities (s : AuxiliaryParameterEstimates) : EffectiveDerivationBounds.ExplicitInequalities2 ∧ ComputableLogFormHeightBounds :=
+theorem explicit_inequalities (s : DerivationHeightSteps) : EffectiveDerivationBounds.ExplicitInequalities2 ∧ ComputableLogFormHeightBounds :=
   have l := exists_pow_eval_lower_bound HeightTransfer2.alg_of_size_count_of_lift HeightTransfer2.valuation_to_absolute_value_reduction V.Bounded2.ExplicitInequalities2.coordinate_bound_of_relation_polys computable_amplify_growth
     regular_gaussian_rank_bound bounded_charts_of_height_transfer lifted_pair_height_bounds lifted_lang_vojta_bounds2 bombieri_lang_of_lang_vojta lifted_normalized_point_count nonexceptional_count_of_height_bounds
   have h := explicit_atlas_bounds_holds readCoordinate s (l.1 intermediate_growth_bound) (l.2 combined_computable_growth_bound) intermediate_growth_bound combined_computable_growth_bound

@@ -244,7 +244,7 @@ def CoefficientEffectivityOfCuspGrowth : Prop := BoxEstimates → FieldArithmeti
 
 def CurveRigidityOfCuspGrowth : Prop := BoxEstimates → CuspCoefficientGrowthBudget → CurveRigidityOfNonpositiveWeight
 
-structure AuxiliaryParameterEstimates : Prop where
+structure DifferentialMetricSteps : Prop where
   formNormalization2 : FormNormalizationOfArithmetic
   dualInput2 : FiberTraceOfArithmetic
   weightCount : DifferentialRepresentationFromArithmetic
@@ -268,7 +268,7 @@ structure AuxiliaryParameterEstimates : Prop where
   excessLower : CoefficientEffectivityOfCuspGrowth
   excessUpper : CurveRigidityOfCuspGrowth
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (e : FieldArithmeticInputs) (x : L2ExtensionFromSlice) :
+theorem DifferentialMetricSteps.top (s : DifferentialMetricSteps) (l : BoxEstimates) (e : FieldArithmeticInputs) (x : L2ExtensionFromSlice) :
     WeightedCoefficientEffectivity ∧ CurveRigidityOfNonpositiveWeight := by
   have formNormalization2 := s.formNormalization2 e
   have dualInput2 := s.dualInput2 e

@@ -25,7 +25,7 @@ theorem block_product_bounds {D H Ψ : Point3 g → CoordinateFamily g} (hD : En
   obtain ⟨d, A⟩ := (tm g 0 0 0 0).2.2.2 D fun i j => by simpa using ((hD.up tm).le tm : EntrywiseScaledBound (-1) 0 0 D) i j
   have A' : EntrywiseScaledBound 1 0 0 fun v => (1 + D v)⁻¹ := fun i j => mono tm (A i j) fun _ _ => by
     simpa using show (2 : ℝ) ≤ levelBoundConstant g by linarith
-  have τ : EntrywiseScaledBound 3 0 1 (sym (g := g)) := .exists_power_series_correction tm (n := 2) (κ := 3) (by linarith) fun i j => by
+  have τ : EntrywiseScaledBound 3 0 1 (sym (g := g)) := .of_const_mul_le tm (n := 2) (κ := 3) (by linarith) fun i j => by
     simpa [zpow_ofNat, mul_assoc] using (tm g 0 0 0 0).2.1 i j
   have σ : EntrywiseScaledBound 4 1 0 fun v => sym v + Ψ v :=
     .add tm (n := 3) (fun i j => by simpa only [transpose_apply, sym_apply_comm2 _ i j] using τ.T i j) ((hΨ.up' tm).le tm)

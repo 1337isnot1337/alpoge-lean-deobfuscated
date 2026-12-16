@@ -225,7 +225,7 @@ theorem exists_alternative_exponent (wt : WeightedTensor) (h0 : GlobalSections2)
       have p2 : 2 ≤ A + finrank ℚ k := by linarith
       by_cases scaleChain : H.Small2 D x ((A ^ e) ^ c₁)
       · obtain ⟨U, N', ne, hTU, hSubLe, hMem, hN'⟩ := scaleChain
-        obtain ⟨s1, s2, hScaleBound, hScaleAux⟩ := exists_power_series_correction overflow_le_bucket_capacity minLie exists_iterated_contraction tb lb w p hTU hSubLe ne hCond hMem
+        obtain ⟨s1, s2, hScaleBound, hScaleAux⟩ := isMinimalLie_sup_of_rationalSlTwoFrame overflow_le_bucket_capacity minLie exists_iterated_contraction tb lb w p hTU hSubLe ne hCond hMem
         refine (ih A A2 y hy y' k₀ k i₀ levelStepCount i' _ _ s1 s2 hScaleAux ?_ (by have := Submodule.finrank_lt_finrank_of_lt hScaleBound; omega)).imp
           (fun ⟨V, M, a1, a2, a3, hMulLeftLe, ack_iterate_bound⟩ => ⟨V, M, a1, a2, a3, hMulLeftLe.trans (pow_le_pow_right₀ A1 (by omega)), ack_iterate_bound⟩)
           fun h => localProduct_mono h (fun _ => id) (add_le_add le_rfl (pow_le_pow_right₀ (by linarith) (by omega)))

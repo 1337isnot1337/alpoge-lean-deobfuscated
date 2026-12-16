@@ -177,7 +177,7 @@ def PlaneDataCountingBound (D : ∀ {k : Type} [Field k], (k → Prop) → ℕ �
     Irreducible P → DegreeLe2 P n → PlanePointsInBox P J T → NumberFieldBounds2 n J F →
       D (k := F) (fun c => logHeight₁ c ≤ J) P.natDegree n T → (T.card : ℝ) ≤ G n * exp (J / (n + 1))
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PointCountingReductionSteps : Prop where
   thin : BoundedIntegralReduction
   elimination_bounds_of_lift : ∀ G G', Lift G G' → BoundedShearElimination G'
   small_solution_of_lift : ∀ G G', IteratedLift 1 G G' → DiscriminantAndHeightCountBound G → BoundedShearElimination G → BoundedNumberFieldZero G'
@@ -202,7 +202,7 @@ structure AuxiliaryParameterEstimates : Prop where
   space : ∀ G G', IteratedLift 1 G G' → BoundedShearElimination G → PlanePointDichotomy G → AffinePointDichotomy G'
   top : BoundedIntegralReduction → ∀ G G', Lift G G' → AffinePointDichotomy G → IntegralPointBound G'
 
-theorem AuxiliaryParameterEstimates.auxiliary_arithmetic_input (s : AuxiliaryParameterEstimates) (reduced : TwoChartIntegralBasisExistence) (hPoleDim : PoleSpaceDimensionFormula) (hHeightPlace : HeightPlaceRealization)
+theorem PointCountingReductionSteps.auxiliary_arithmetic_input (s : PointCountingReductionSteps) (reduced : TwoChartIntegralBasisExistence) (hPoleDim : PoleSpaceDimensionFormula) (hHeightPlace : HeightPlaceRealization)
     (meet : NewPrimeLogBound) (facts : DiscriminantNorthcottStatement) {G : ℕ → ℕ} (h : Good G) (fibre : HoldsAbove G BoundedDegreeDenseHeightBound)
     (high : HoldsAbove G UniformAffineZeroCountBound) : HoldsAbove (jump2^[6] G) IntegralPointBound := by
   have up : ∀ i {G'}, (∀ b, jump2^[i + 1] G b ≤ G' b) → IteratedLift 1 (jump2^[i] G) G' := fun i _ hG =>

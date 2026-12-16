@@ -108,7 +108,7 @@ theorem cell_assignment_cover_of_gap_approx (gatherAt : PureShimuraBounds2.Weigh
   have p : ∀ i : Option _, 0 < i.elim 1 χ := fun o => o.rec one_pos wt.2.1
   obtain ⟨s, a, ψ, e0, a0, p0, h1, h2, h3, h4⟩ := he _ u _ u1 rfl p
   have C0 := height_bound_of_offdiag m
-  have d1 : |generatorPencil D| ≤ u := le_trans (by rw [generatorPencil]; exact_mod_cast d.trans (by omega)) hULowerBound
+  have d1 : |killingDet D| ≤ u := le_trans (by rw [killingDet]; exact_mod_cast d.trans (by omega)) hULowerBound
   obtain ⟨F, E⟩ := N.A.basisFiltration_valid_and_dual C0 u1.le p up lo rfl a0 h2 (fun i j => basis_repr_int_of_mem_lattice (bracket_mem_lattice (basis_mem_lattice i) (basis_mem_lattice j)))
     (fun i j => killing_pairing_int_on_lattice (basis_mem_lattice i) (basis_mem_lattice j)) (fun i => basis_repr_int_of_mem_lattice (castIntVec_mem_lattice _)) killing_pairing_dual_vector killing_det_ne_zero4 (sq_le_sq' (abs_le.1 d1).1 (abs_le.1 d1).2)
   obtain ⟨h, g1, g2⟩ := N.A.shiftDerivation C0 F E (N.A.grade_mem_range_of_ne_zero C0 F E) ψ (by

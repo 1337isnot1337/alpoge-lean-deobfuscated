@@ -88,7 +88,7 @@ theorem height_step_of_inputs (wt : WeightedTensor) (h0 : GlobalSections2)
       by_cases hSmall : H.Small2 D x ((A ^ e) ^ c₁)
       · obtain ⟨U, N', ne, hMinimalU, hULePartner, hOrbitU, hN'⟩ := hSmall
         obtain ⟨s1, s2, hStrictJoin, hOrbitJoin⟩ :=
-          exists_power_series_correction specialLie minLie symplecticDiagonalization
+          isMinimalLie_sup_of_rationalSlTwoFrame specialLie minLie symplecticDiagonalization
             tb lb w p hMinimalU hULePartner ne hOrbitB hOrbitU
         refine (ih A A2 y hy y' k₀ k i₀ hkLe i' _ _ s1 s2 hOrbitJoin ?_
           (by have := Submodule.finrank_lt_finrank_of_lt hStrictJoin; omega)).imp

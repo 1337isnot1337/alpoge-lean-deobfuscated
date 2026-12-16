@@ -43,17 +43,17 @@ theorem principalCongruenceSubgroup_anti (h : M ∣ N) : D.level2 N ≤ D.level2
 theorem arithmeticAction_mem_of_terms (h : γ ∈ D.level2 M) (m : y ∈ D.X) : act2 γ y ∈ D.X := (((canonical_heights_holds3 D M).1 γ).1 h).1.2.le ⟨y, m, rfl⟩
 
 def IsTrivialOn (δ : FiniteGrowthAlgebra D.n × FiniteGrowthAlgebra D.n) (y : Vec2 D.n ℝ) : Prop := reindexRat δ.1.1 y = y ∧ reindexRat δ.2.1 y = y
-def generatorPencil (δ : FiniteGrowthAlgebra D.n × FiniteGrowthAlgebra D.n) : Fin 2 → SquareMatrix D.n ℚ := ![δ.1.1, δ.2.1]
+def matrixPair (δ : FiniteGrowthAlgebra D.n × FiniteGrowthAlgebra D.n) : Fin 2 → SquareMatrix D.n ℚ := ![δ.1.1, δ.2.1]
 theorem IsTrivialOn.powAct (h : IsTrivialOn δ y) (g : FiniteGrowthAlgebra D.n) : IsTrivialOn (g * δ.1 * g⁻¹, g * δ.2 * g⁻¹) (reindexRat g.1 y) :=
   ⟨by rw [reindexRat_mul, reindexRat_mul, reindexRat_inv_apply, h.1], by rw [reindexRat_mul, reindexRat_mul, reindexRat_inv_apply, h.2]⟩
-theorem mem_fixedSpace_iff {v : Vec2 D.n ℚ} : v ∈ fixedSubspace (generatorPencil δ) ↔ ∀ j, generatorPencil δ j *ᵥ v = v := by
+theorem mem_fixedSpace_iff {v : Vec2 D.n ℚ} : v ∈ fixedSubspace (matrixPair δ) ↔ ∀ j, matrixPair δ j *ᵥ v = v := by
   simp only [fixedSubspace, Submodule.mem_iInf, LinearMap.mem_ker, mulVecLin_apply, sub_mulVec, one_mulVec, sub_eq_zero]
 theorem reindexRat_fixed_of_span {α : SquareMatrix D.n ℚ} (h : ∀ v ∈ U, α *ᵥ v = v) (m : y ∈ project2 U) : reindexRat α y = y :=
   (L.realSpan_le_iff (W := LinearMap.eqLocus (realMatrix α).mulVecLin .id)).2 (fun v a => (L.realMatrix_mulVec_cast _ v).trans (congrArg countable_algebraicClosure_rat (h v a))) m
-theorem mem_reduce_fixedSpace_iff : y ∈ project2 (fixedSubspace (generatorPencil δ)) ↔ IsTrivialOn δ y :=
+theorem mem_reduce_fixedSpace_iff : y ∈ project2 (fixedSubspace (matrixPair δ)) ↔ IsTrivialOn δ y :=
   ⟨fun h => ⟨reindexRat_fixed_of_span (fun _ a => mem_fixedSpace_iff.1 a 0) h, reindexRat_fixed_of_span (fun _ a => mem_fixedSpace_iff.1 a 1) h⟩, fun h => L.mem_real_span_iff_rho_add_central.2 fun φ => mem_fixedSpace_iff.2
     (Fin.forall_fin_two.2 ⟨(L.functional_comp_realMatrix_mulVec φ _ y).symm.trans (congrArg (φ ∘ ·) h.1), (L.functional_comp_realMatrix_mulVec φ _ y).symm.trans (congrArg (φ ∘ ·) h.2)⟩)⟩
-theorem mem_scheme_fixedSpace_iff (h : IsTrivialOn δ x) : y ∈ D.scheme_bound_of_auxiliary_inputs (fixedSubspace (generatorPencil δ)) x ↔ y ∈ D.X ∧ IsTrivialOn δ y :=
+theorem mem_scheme_fixedSpace_iff (h : IsTrivialOn δ x) : y ∈ D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair δ)) x ↔ y ∈ D.X ∧ IsTrivialOn δ y :=
   and_congr_right fun _ => (Submodule.sub_mem_iff_left _ (mem_reduce_fixedSpace_iff.2 h)).trans mem_reduce_fixedSpace_iff
 theorem torsionCompat_top (h : x ∈ D.X) : D.TorsionMatrixCompatibility ⊤ x := ⟨h, fun _ _ _ _ => trivial, fun _ _ => L.mem_realSpan_top⟩
 theorem realSpan_top_inf : project2 ⊤ ⊓ D.pp x = D.pp x := inf_eq_right.2 fun _ _ => L.mem_realSpan_top
@@ -242,13 +242,13 @@ theorem boundExists (fx : FixedPointDegreeSumBound) : fixedPointOrbitBound := by
     have := Nat.le_mul_of_pos_left n (show 0 < Y by omega)
     rw [pow_add, pow_one, Nat.mul_succ] at *; omega
   have fd : ∀ m (x : Fin m → _) (δ : Fin m → _), (∀ i, x i ∈ D.X ∧ IsTrivialOn (δ i) (x i) ∧ (𝒢 (δ i)).Nonempty) →
-      (Function.Injective fun i => relfinrank_bounds_of_orbit_card (D.level2 (3 * N ^ 2)) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace (generatorPencil (δ i))) (x i))) → ∃ d : Fin m → ℕ, ∑ i, d i ≤ Y ^ (4 * c) ∧
-        ∀ i, D.IsAdmissibleExtension (fixedSubspace (generatorPencil (δ i))) (x i) ∧ leftKer D (D.level2 3) (fixedSubspace (generatorPencil (δ i))) (x i) (d i) := fun m x δ a b =>
-    (hc D k r z Δ N _ m x (fun i => generatorPencil (δ i)) nn E (by positivity) dvd_rfl (fun i => let ⟨u, v, g, t⟩ := a i; ⟨u, Fin.forall_fin_two.2
+      (Function.Injective fun i => relfinrank_bounds_of_orbit_card (D.level2 (3 * N ^ 2)) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair (δ i))) (x i))) → ∃ d : Fin m → ℕ, ∑ i, d i ≤ Y ^ (4 * c) ∧
+        ∀ i, D.IsAdmissibleExtension (fixedSubspace (matrixPair (δ i))) (x i) ∧ leftKer D (D.level2 3) (fixedSubspace (matrixPair (δ i))) (x i) (d i) := fun m x δ a b =>
+    (hc D k r z Δ N _ m x (fun i => matrixPair (δ i)) nn E (by positivity) dvd_rfl (fun i => let ⟨u, v, g, t⟩ := a i; ⟨u, Fin.forall_fin_two.2
       ⟨⟨q_le_finitenessEstimates (h1 _ g t).1, (h1 _ g t).2, v.1⟩, q_le_finitenessEstimates (h2 _ g t).1, (h2 _ g t).2, v.2⟩⟩) b).imp fun d e =>
       ⟨e.1.trans (p1 _ _ _ _ p2 le_rfl), fun i => ⟨(e.2 i).1, fun k f u => (e.2 i).2 k f fun j =>
         ⟨(u j).1, fun γ v => (u j).2 γ (principalCongruenceSubgroup_anti (dvd_mul_right _ _) v)⟩⟩⟩
-  have pt : ∀ x ∈ D.X, absoluteConstsBounded D Γ {y | ∃ δ, IsTrivialOn δ x ∧ ∃ g ∈ 𝒢 δ, y ∈ reindexRat g⁻¹.1 '' D.scheme_bound_of_auxiliary_inputs (fixedSubspace (generatorPencil δ)) x}
+  have pt : ∀ x ∈ D.X, absoluteConstsBounded D Γ {y | ∃ δ, IsTrivialOn δ x ∧ ∃ g ∈ 𝒢 δ, y ∈ reindexRat g⁻¹.1 '' D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair δ)) x}
       (Y ^ (4 * (n * n)) * Y ^ (4 * (n * n)) * (Y ^ (4 * (n * n)) * Y ^ (4 * (n * n)) * I * (Y ^ ((1 + n) * (2 * n)) * Y ^ (4 * c)))) := by
     intro x m
     obtain ⟨t, t1, t2⟩ := exists_finset_bounded_stabilizer cn m hPos13
@@ -257,7 +257,7 @@ theorem boundExists (fx : FixedPointDegreeSumBound) : fixedPointOrbitBound := by
     replace t2 : ∀ δ, IsTrivialOn δ x → ∀ g ∈ 𝒢 δ, δ ∈ t ×ˢ t := fun δ f g u => Finset.mem_product.2
       ⟨t2 _ (q_le_finitenessEstimates (h1 _ g u).1) (h1 _ g u).2 f.1, t2 _ (q_le_finitenessEstimates (h2 _ g u).1) (h2 _ g u).2 f.2⟩
     refine covering_mono (cover_finset_union ((t ×ˢ t).filter fun δ => IsTrivialOn δ x ∧ (𝒢 δ).Nonempty)
-      (F := fun δ => {y | ∃ g ∈ 𝒢 δ, y ∈ reindexRat g⁻¹.1 '' D.scheme_bound_of_auxiliary_inputs (fixedSubspace (generatorPencil δ)) x}) fun δ u => ?_)
+      (F := fun δ => {y | ∃ g ∈ 𝒢 δ, y ∈ reindexRat g⁻¹.1 '' D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair δ)) x}) fun δ u => ?_)
       (fun y ⟨δ, f, g, u, v⟩ => ⟨δ, Finset.mem_filter.2 ⟨t2 δ f g u, f, g, u⟩, g, u, v⟩)
       (Nat.mul_le_mul_right _ ((Finset.card_filter_le _ _).trans t1))
     obtain ⟨f, g₀, u₀⟩ := (Finset.mem_filter.1 u).2
@@ -274,7 +274,7 @@ theorem boundExists (fx : FixedPointDegreeSumBound) : fixedPointOrbitBound := by
     rw [reindexRat_mappedLift, y2] at this
     exact Finset.mem_biUnion.2 ⟨_, t2 _ this _ u', Finset.mem_image.2 ⟨a, a1, QuotientGroup.eq.2 a2⟩⟩
   obtain ⟨𝒮, hS⟩ : ∃ 𝒮 : Set (Set (Vec2 D.n ℝ)), ∀ S, S ∈ 𝒮 ↔ ∃ x δ, (x ∈ D.X ∧ IsTrivialOn δ x ∧ (𝒢 δ).Nonempty) ∧
-      relfinrank_bounds_of_orbit_card (D.level2 (3 * N ^ 2)) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace (generatorPencil δ)) x) = S := ⟨_, fun _ => Iff.rfl⟩
+      relfinrank_bounds_of_orbit_card (D.level2 (3 * N ^ 2)) (D.scheme_bound_of_auxiliary_inputs (fixedSubspace (matrixPair δ)) x) = S := ⟨_, fun _ => Iff.rfl⟩
   choose! ξ η x1 scaled_C_zero_add_beta_le_C_zero_aux using fun S => (hS S).1
   have cd : ∀ T : Finset (Set (Vec2 D.n ℝ)), ↑T ⊆ 𝒮 → T.card ≤ Y ^ (4 * c) := fun T u => by
     have v := fun i => u (T.equivFin.symm i).2

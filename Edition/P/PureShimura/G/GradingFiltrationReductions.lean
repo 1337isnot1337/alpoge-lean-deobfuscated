@@ -32,7 +32,7 @@ theorem lift (G : ℤ → centralizerSet n K) {l : ℤ} (e : ∀ k, l ≤ k → 
     rw [← sub_add_cancel v w]
     exact add_mem (mem_weightSum_of_eigen le_rfl (by rw [mulVec_sub]; linear_combination (norm := module) -hEntryBound20)) hWidthBound
 omit [CharZero K] in
-theorem exists_power_series_correction {k : ℤ} (m : v ∈ FrameworkConditions L h (k ≤ ·)) : ad L K h *ᵥ v - (k : K) • v ∈ FrameworkConditions L h (k + 1 ≤ ·) :=
+theorem ad_mulVec_sub_smul_mem_succ {k : ℤ} (m : v ∈ FrameworkConditions L h (k ≤ ·)) : ad L K h *ᵥ v - (k : K) • v ∈ FrameworkConditions L h (k + 1 ≤ ·) :=
   weightSum_le_of_eigen ((FrameworkConditions L h (k + 1 ≤ ·)).comap (bracketBilin L h - (k : K) • LinearMap.id (R := K) (M := Vec2 n K))) (fun i t w g => by
     rw [Submodule.mem_comap, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, show bracketBilin L h w = _ from g, ← sub_smul]
     obtain rfl | t := t.eq_or_lt
@@ -49,7 +49,7 @@ theorem exists_grading_element_in_ideal (i : IsAdStable L I) (d : extendedDegree
     ad L K h' *ᵥ a = 0 ∧ ∀ k, FrameworkConditions L h (k ≤ ·) ⊓ I ≤ FrameworkConditions L h' (k ≤ ·) := by
   obtain ⟨M, m1, rho_inv_mul_rho⟩ := d.exists_iterated_contraction
   have u : M *ᵥ ad L K a *ᵥ h ∈ FrameworkConditions L h (1 ≤ ·) := diagonal_equalizer_stable m1 (fun v => bracket_mem_weightSum_add (fun i j s t => by omega) m) _ (by
-    rw [ad_mul_vec_antisymm]; simpa using exists_power_series_correction m)
+    rw [ad_mul_vec_antisymm]; simpa using ad_mulVec_sub_smul_mem_succ m)
   obtain ⟨h', h1, h2⟩ := exists_ideal_projection hIndexJ i (h - M *ᵥ ad L K a *ᵥ h)
   have e : ∀ w ∈ I, ad L K h' *ᵥ w = ad L K (h - M *ᵥ ad L K a *ᵥ h) *ᵥ w := fun w t => by
     rw [eq_comm, ← sub_eq_zero, ← sub_mulVec, ← ad_sub, (h2 w t).2]
@@ -57,7 +57,7 @@ theorem exists_grading_element_in_ideal (i : IsAdStable L I) (d : extendedDegree
   have k := lift (L := L) (h := h') (fun k => FrameworkConditions L h (k ≤ ·) ⊓ I) (l := l) (fun k t => inf_le_left.trans
     (iSup₂_le fun j s => (g j (by omega)).le)) fun k v t => ⟨by
       rw [e v t.2, ad_sub, sub_mulVec, sub_right_comm]
-      exact sub_mem (exists_power_series_correction t.1) (bracket_mem_weightSum_add (fun i j s t => by omega) u t.1), sub_mem (i _ v t.2) (I.smul_mem _ t.2)⟩
+      exact sub_mem (ad_mulVec_sub_smul_mem_succ t.1) (bracket_mem_weightSum_add (fun i j s t => by omega) u t.1), sub_mem (i _ v t.2) (I.smul_mem _ t.2)⟩
   refine ⟨h', h1, Submodule.eq_top_iff'.2 fun v => mem_fullWeight_iff.2 ?_, (e a haMem14).trans (ad_swap_eq_zero (rho_inv_mul_rho h).1), k⟩
   obtain ⟨w, hWidthBound, hEntryBound20⟩ := exists_ideal_projection hIndexJ i v
   rw [← sub_add_cancel v w]

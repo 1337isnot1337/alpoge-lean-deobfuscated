@@ -16,8 +16,8 @@ import P.Arithmetic.L.LocalWeilGeneratorComparison
 namespace ArithmeticCore.ExplicitTowerBounds
 open StatementData ArithmeticCore.V ArithmeticCore.V.SchemeSetting2 ArithmeticCore.V.AtlasAssembly ArithmeticCore.Complete2 ArithmeticCore.Complete2.IdealSheafHeightBounds ArithmeticCore.EffectiveTranscendence
 
-structure AuxiliaryParameterEstimates : Prop where
-  frames : EffectiveTranscendence.AuxiliaryParameterEstimates
+structure TowerHeightReductionSteps : Prop where
+  frames : EffectiveTranscendence.TranscendenceReductionSteps
   inputData2 : FrameMatrixEstimate
   auxData8 : HeightComparisonInput
   levelData4 : ValuationMatrixEstimate
@@ -25,7 +25,7 @@ structure AuxiliaryParameterEstimates : Prop where
   stageData2 : InequalityConsequences
   finalData2 : FinalReduction
 
-theorem main_reduction_of_parameters (p : AuxiliaryParameterEstimates) : AtlasHeightEstimateTransfer :=
+theorem main_reduction_of_parameters (p : TowerHeightReductionSteps) : AtlasHeightEstimateTransfer :=
   have k := absolute_value_and_basis_data
   p.levelData4 k.slot_optional_label_card_le k.dual jump_iterate_property.reg variety_point_local_realization (k.logNorm3 atlas_local_integrality) arithmetic_proof_inputs.regular p.frames.alg_of_size_finite_card_le2
     (local_place_bounds_of_reduction k.slot_optional_label_card_le jump_iterate_property.reg arithmetic_proof_inputs.transfer) (assemble_log_jacobian_witness k.slot_optional_label_card_le jump_iterate_property.reg jump_iterate_property.linear arithmetic_proof_inputs.transfer)
@@ -34,12 +34,12 @@ theorem main_reduction_of_parameters (p : AuxiliaryParameterEstimates) : AtlasHe
       arithmetic_proof_inputs.sizes (reduction_of_auxiliary_estimates arithmetic_proof_inputs p.frames) fun g => regularity_of_iterated_growth arithmetic_proof_inputs p.frames (g + 1))
     (p.auxData8 k.slot_optional_label_card_le jump_iterate_property.reg arithmetic_proof_inputs.transfer)
 
-theorem explicit_bounds (p : AuxiliaryParameterEstimates) : ExplicitTowerBounds.ExplicitAtlasPlaceBound ∧ SharpIdealAtlasInequality uniformTowerBound := by
+theorem explicit_bounds (p : TowerHeightReductionSteps) : ExplicitTowerBounds.ExplicitAtlasPlaceBound ∧ SharpIdealAtlasInequality uniformTowerBound := by
   have h := main_reduction_of_parameters p _ _ germ_logJacobian_place_sum_bound
   beta_reduce at h
   exact (p.stageData2 (p.boundData3 arithmetic_proof_inputs.baseGrowth)).1 h
 
-theorem main_consequences (p : AuxiliaryParameterEstimates) : SharpIdealPairInequality ∧ SharpIdealInequality ∧ (DegreeUniformAtlasHeightBound → GlobalHeightInequality3) :=
+theorem main_consequences (p : TowerHeightReductionSteps) : SharpIdealPairInequality ∧ SharpIdealInequality ∧ (DegreeUniformAtlasHeightBound → GlobalHeightInequality3) :=
   have atlas := atlas_existence_reduction2 exists_integral_primitive_element affine_coordinates_exist regular_fraction_on_affine
     (local_diff_basis_of_fractions regular_fraction_on_affine)
   have poly := adjoin_bounded_values_proof rational_places_facts_hold

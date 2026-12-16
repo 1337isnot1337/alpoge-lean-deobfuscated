@@ -55,7 +55,7 @@ structure SlopeInputs : Prop where
 theorem main_of_inputs2 (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImageDimension A) (extend : jetExtensionStatement) (additionLawsExistIff : allDataBoxEstimates) (baseInput11 : WittHomCountBounds)
     (constant_taylor_jet_closure : ConstantTaylorJetClosure) (hHouseAux : DifferentPowerGivesConstantJet) (divisible_trace_dual_frame_exists : divisibleTraceDualFrameExistence) (hFrameInput8 : LatticeBasisAndCoordinateBounds)
     (hWeighted9 : weightedPresentationStatement) (level : frobeniusDataWithWittEstimates) (bounded_slope_input : SlopeInputs)
-    (st : AuxiliaryParameterEstimates) : MainStatement4 := by
+    (st : FrameSlopeReductionSteps) : MainStatement4 := by
   have inputAux : ForMostGoodPrimesLawsHold := bounded_slope_input.inputAux baseInput11
   have baseBound10 : LogNormAndHouseBounds := bounded_slope_input.baseBound10
   have transfer : HeightTransfer2 := bounded_slope_input.transfer inputAux

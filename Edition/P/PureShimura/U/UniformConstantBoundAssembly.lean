@@ -380,7 +380,7 @@ theorem bounded_constant_of_full_framework (l1 : coefficientNorm2) (routing_lowe
     choose! F hFirstFamily A hA hF using hn
     have p : 0 < ∏ b ∈ Finset.Icc 1 ((Module.finrank ℚ k + 2) ^ c'), F b :=
       Finset.prod_pos fun b h => hFirstFamily b (Finset.mem_Icc.1 h).1 (Finset.mem_Icc.1 h).2
-    obtain ⟨b, exists_injective_family_of_distinct_fibers, b1, b2⟩ := exists_power_series_correction l1 routing_lower_bound locUnif overflow_le_bucket_capacity map_arithmeticAction2 a1 k1_2 (fun τ 𝔩 => d2 k' τ 𝔩 k2) o' t m p
+    obtain ⟨b, exists_injective_family_of_distinct_fibers, b1, b2⟩ := exists_pos_smul_mem_galoisLevelSubring l1 routing_lower_bound locUnif overflow_le_bucket_capacity map_arithmeticAction2 a1 k1_2 (fun τ 𝔩 => d2 k' τ 𝔩 k2) o' t m p
     replace b1 := b1.trans ((Nat.pow_le_pow_left (Nat.add_le_add_right hLower8 2) e).trans (hc _))
     exact hF b exists_injective_family_of_distinct_fibers b1 (levelRing_antitone p (Finset.dvd_prod_of_mem _ (Finset.mem_Icc.2 ⟨exists_injective_family_of_distinct_fibers, b1⟩)) (b2 _ (hA b exists_injective_family_of_distinct_fibers b1)))
   refine ⟨b * n, by rw [pow_add]; exact Nat.mul_le_mul b1 n1, ⟨by positivity, fun A => ?_⟩, fun A a N h0 =>

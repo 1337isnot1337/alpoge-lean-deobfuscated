@@ -35,7 +35,7 @@ theorem growth_of_forget_marks {Q : Fin m → Place2 K L} {c : GaussianRayAgreem
   ⟨g.tr, g.monic, g.degree, g.root, g.top, fun i j => ⟨le (g.coeff i j).1, le (g.coeff i j).2⟩, g.ne,
     let ⟨p, a, b⟩ := g.nodal; ⟨p, a, is_subring_unit_mono b (gen_mono le subset_rfl)⟩, fun j => j.elim0, fun j => j.elim0⟩
 
-theorem exists_power_series_correction {t : Set L} {O : Subring L} (h : IsDenseUpToUnits (gen R t) O) {x y z : L} (le : gen R {x, y, z} ≤ O) :
+theorem exists_subringUnit_denom_triple {t : Set L} {O : Subring L} (h : IsDenseUpToUnits (gen R t) O) {x y z : L} (le : gen R {x, y, z} ≤ O) :
     ∃ s ∈ gen R t, IsSubringUnit O s ∧ ∀ C, gen R t ≤ C → s⁻¹ ∈ C → gen R {x, y, z} ≤ C := by
   obtain ⟨a, a₁, a₂, a₃⟩ := h.2 x (le (mem_gen_of_mem (by simp)))
   obtain ⟨b, b₁, b₂, b₃⟩ := h.2 y (le (mem_gen_of_mem (by simp)))
@@ -146,11 +146,11 @@ theorem comparison_bound (free : PlaneModelStructure) (ring : NodalChartMarkedId
   have p : IsDenseUpToUnits ((forgetMarkedPoints c).ring S) O := l.mono (gen_mono le subset_rfl) (gen_le_iff.2 ⟨fun _ a => a, (gen_le_iff.1 l.1).2⟩)
   have p' : IsDenseUpToUnits ((forgetMarkedPoints c').ring S) O :=
     l'.mono (gen_mono le' subset_rfl) (gen_le_iff.2 ⟨fun _ a => a, (gen_le_iff.1 l'.1).2⟩)
-  obtain ⟨s, s₁, s₂, s₃⟩ := exists_power_series_correction p p'.1
+  obtain ⟨s, s₁, s₂, s₃⟩ := exists_subringUnit_denom_triple p p'.1
   obtain ⟨c₁, g₁, a₁, b₁, k₁⟩ := exists_chart_adjoining_inverse free (growth_of_forget_marks g le) s₁ s₂.1
   have o₁ := (k₁ O).2 ⟨p.1, s₂.2.2⟩
   have i₁ := s₃ _ ((k₁ _).1 le_rfl).1 ((k₁ _).1 le_rfl).2
-  obtain ⟨t, t₁, t₂, t₃⟩ := exists_power_series_correction p' o₁
+  obtain ⟨t, t₁, t₂, t₃⟩ := exists_subringUnit_denom_triple p' o₁
   obtain ⟨c₂, g₂, a₂, b₂, k₂⟩ := exists_chart_adjoining_inverse free g₁ (i₁ t₁) t₂.1
   obtain ⟨c₃, g₃, a₃, b₃, k₃⟩ := exists_chart_adjoining_inverse free (growth_of_forget_marks g' le') t₁ t₂.1
   have e₂ := (k₂ _).1 le_rfl

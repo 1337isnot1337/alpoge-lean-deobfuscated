@@ -79,7 +79,7 @@ theorem commute_tor_of_preserves_grading {g : LinearGroup p m} {k : ℕ →₀ �
   show _ * _ = _ * _
   rw [X.action_mul_torus, X.limitSmul_gradingOf h]
 
-theorem exists_power_series_correction {a : ℕ} (ha : a ≠ 0) (t : ι → (PrimeFieldClosure p)ˣ) {s : ℕ → ι → (Compatibility Ω)ˣ} {v : ι → LevelVector p m}
+theorem uniformGeometricApprox_torusConj_transvection {a : ℕ} (ha : a ≠ 0) (t : ι → (PrimeFieldClosure p)ˣ) {s : ℕ → ι → (Compatibility Ω)ˣ} {v : ι → LevelVector p m}
     (fin : (Set.range v).Finite) (v0 : ∀ i, v i 0 = 0) (va : ∀ i, v i a = 0)
     (s0 : ∀ D i, (X.coordGrading 0).commutesWithCalc (s D i).1) (hCommutesA : ∀ D i, (X.coordGrading a).commutesWithCalc (s D i).1)
     (hCommute17 : ∀ D i, Commute (X.a (transvectionElem 0 (basisVector a))) (unitAction2 (s D i))) :
@@ -208,7 +208,7 @@ theorem packed_shear_rhs_cons (h0 : ∀ l' ∈ l :: 𝔞, l'.1 ≠ 0) (ha : ∀ 
   have hNonzeroFst : ∀ l' ∈ 𝔞, l'.1 ≠ 0 := fun l' hl' => h0 l' (List.mem_cons_of_mem _ hl')
   refine packed_stages_of_cases (fun i => l.2 i = 0) (UniformGeometricApprox.of_eq2 fun D i => ?_) ?_
   · rw [i.2, X.torusConjugate_zero, one_smul, rhs, rhs, torus_product_cons_zero X i.2, active_sum_cons_zero i.2]
-  · have S := exists_power_series_correction X (h0 l (by simp)) (fun i : {i // ¬ l.2 i = 0} => Units.mk0 _ i.2)
+  · have S := uniformGeometricApprox_torusConj_transvection X (h0 l (by simp)) (fun i : {i // ¬ l.2 i = 0} => Units.mk0 _ i.2)
       (s := fun D i => activeTorusProduct X 𝔞 D i.1) (v := fun i => mul_vec_eq_of_cm_fixed_torsion m 𝔞 i.1)
       ((active_sum_finite_range 𝔞).subset (Set.range_subset_iff.2 fun i => ⟨i.1, rfl⟩))
       (fun i => active_sum_apply_of_absent hNonzeroFst i.1) (fun i => active_sum_apply_of_absent ha i.1) (fun D i => grading_commutes_torus_product X 0 D i.1)

@@ -56,7 +56,7 @@ open ArithmeticCore.V.SchemeSetting2
 
 namespace ArithmeticCore.PluriformRegularity
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem pluriform_reduction_steps : PluriformReductionSteps where
   trdeg := exists_trdeg_of_nonempty_model
   centre := exists_closed_point_local_ring_subset
   discrete := constants_and_uniformizer_of_model_divisor
@@ -102,25 +102,25 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   projective_height_bound2 := field_result_of_model_and_descent
   dense_weighted_example_exists := consequence_of_sextic_model
 
-theorem number_field_density_obstruction : NumberFieldDensityObstruction := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).1
+theorem number_field_density_obstruction : NumberFieldDensityObstruction := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).1
 
-theorem bounded_forms_image_non_dense : BoundedFormsImageNonDense := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.1
+theorem bounded_forms_image_non_dense : BoundedFormsImageNonDense := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.1
 
-theorem weighted_density_obstruction : WeightedDensityObstruction := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.1
+theorem weighted_density_obstruction : WeightedDensityObstruction := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.1
 
-theorem weighted_image_finiteness : WeightedImageFiniteness := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.1
+theorem weighted_image_finiteness : WeightedImageFiniteness := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.1
 
-theorem projective_height_bound2 : ProjectiveHeightBound2 := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.1
+theorem projective_height_bound2 : ProjectiveHeightBound2 := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.1
 
-theorem weighted_form_criterion : WeightedFormCriterion := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.1
+theorem weighted_form_criterion : WeightedFormCriterion := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.1
 
-theorem bounded_form_criterion : BoundedFormCriterion := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.2.1
+theorem bounded_form_criterion : BoundedFormCriterion := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.2.1
 
-theorem dense_weighted_example_exists : DenseWeightedExample := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.2.2.1
+theorem dense_weighted_example_exists : DenseWeightedExample := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.2.2.1
 
-theorem sextic_transcendental_criterion : SexticTranscendentalCriterion := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.2.2.2.1
+theorem sextic_transcendental_criterion : SexticTranscendentalCriterion := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.2.2.2.1
 
-theorem local_global_criteria_agree : LocalGlobalCriteriaAgree := (conclusions_of_inputs_and_proofs inputs slope_one_ingredients).2.2.2.2.2.2.2.2.2
+theorem local_global_criteria_agree : LocalGlobalCriteriaAgree := (conclusions_of_inputs_and_proofs inputs pluriform_reduction_steps).2.2.2.2.2.2.2.2.2
 
 theorem weighted_self_finiteness : WeightedSelfFiniteness :=
   have chain := jacobian_comparison_of_differential_facts inputs.differentials

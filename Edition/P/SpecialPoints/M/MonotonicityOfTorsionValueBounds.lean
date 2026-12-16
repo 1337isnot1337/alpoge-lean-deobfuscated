@@ -16,7 +16,7 @@ theorem ack_iterate_comp (j k R : ℕ) : A j (A k R) = A (j + k) R := (Function.
 theorem ack_monotone (j : ℕ) : Monotone (A j) := (ack_mono_right 6).iterate j
 theorem ack_iterate_mono_index2 (h : j ≤ k) (R : ℕ) : A j R ≤ A k R := Function.monotone_iterate_of_id_le (fun n => (lt_ack_right 6 n).le) h R
 theorem le_ack_iterate2 (j R : ℕ) : R ≤ A j R := ack_iterate_mono_index2 j.zero_le R
-theorem ack_iterate_le (b : ℕ) : (b + 3) ^ (b + 3) ≤ A 1 b := (N.exists_power_series_correction b).trans (N.hundred_le_lam b)
+theorem ack_iterate_le (b : ℕ) : (b + 3) ^ (b + 3) ≤ A 1 b := (N.add_three_pow_self_le_two_pow_two_pow b).trans (N.hundred_le_lam b)
 theorem ground_relation_ack_iterate (h : 9 ≤ j) : GroundRelation (A j) := ⟨ack_monotone j, ack_iterate_mono_index2 h⟩
 theorem le_apply_of_ground_relation (g : GroundRelation F) (R : ℕ) : R ≤ F R := (le_ack_iterate2 9 R).trans (g.le R)
 theorem ground_iterate_mono_index (g : GroundRelation F) (h : j ≤ k) (R : ℕ) : F^[j] R ≤ F^[k] R := Function.monotone_iterate_of_id_le (le_apply_of_ground_relation g) h R

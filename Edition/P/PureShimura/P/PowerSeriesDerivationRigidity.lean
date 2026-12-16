@@ -17,7 +17,7 @@ variable {n l m m' p N k : ℕ} {H : WeightedLieData n l} {μ : Fin l → ℤ} {
   [CommRing A] [CommRing B] [CommRing W] {a : LocalAlgebraicChart n m R} {b : LocalAlgebraicChart n m' R'} {x x' : R →+* A} {φ : A →+* A} {g g' G G' Y Γ : SquareMatrix n A}
   {Z Z' : Vec2 n A}
 
-theorem exists_power_series_correction (E : TaggedIndex H μ A) (ok : a.withinBounds p H μ Λ) (P : TorsionApproximation p A) (c : B →+* A) (J : Ideal B) (lm : B →+ A)
+theorem map_sub_eq_zero_of_isGaugeCompatible (E : TaggedIndex H μ A) (ok : a.withinBounds p H μ Λ) (P : TorsionApproximation p A) (c : B →+* A) (J : Ideal B) (lm : B →+ A)
     (h : ∀ u ∈ J, ∀ v, lm (v * u) = c v * lm u) (d : right2 B) {r : A} (hFlatRep : IsRegular r) (d0 : ∀ u, c (d u) = 0)
     (d1 : ∀ u, lm (d u) = r * lm u) (hDerivMem12 : ∀ u ∈ J, d u ∈ J) {z : R' →+* B} {y y' : R →+* B} {Γ Γ' : SquareMatrix n B}
     (f : isWeightTriangular H μ Γ) (f' : isWeightTriangular H μ Γ') (t : isGaugeCompatible H b a d z y Γ) (t' : isGaugeCompatible H b a d z y' Γ') (u : IsRegular (Γ.map c).det)
@@ -115,7 +115,7 @@ theorem preserves_pairing_of_additivity : FormalRigidityStatement := transfer_of
       have hDerivConst : ∀ c, d (C c) = 0 := fun c => MvPowerSeries.ext fun t => by
         classical
         rw [hd, coeff_C]; split_ifs with q <;> simp [q]
-      exact exists_power_series_correction (K.hRelation3 P) ok P constantCoeff (orderIdeal3 s) (coeff s).toAddMonoidHom coeff_mul_of_mem_orderIdeal d (hw ▸ (P.1.pow _).mul w.isRegular)
+      exact map_sub_eq_zero_of_isGaugeCompatible (K.hRelation3 P) ok P constantCoeff (orderIdeal3 s) (coeff s).toAddMonoidHom coeff_mul_of_mem_orderIdeal d (hw ▸ (P.1.pow _).mul w.isRegular)
         (fun u => (hd u 0).trans (by simp)) (hd · s) (fun u q t l => by rw [hd, q t l, mul_zero]) (f _).1 (f _).1 ((f _).2 d hDerivConst)
         ((f _).2 d hDerivConst) (det_isRegular_of_mul_eq_smul (g' := Γ'.map constantCoeff) (P.1.pow N) (by
           rw [← Matrix.map_mul, e]; ext i j; simp [one_apply, apply_ite constantCoeff])) e1 (fun r t l => (ih t l).1 r)

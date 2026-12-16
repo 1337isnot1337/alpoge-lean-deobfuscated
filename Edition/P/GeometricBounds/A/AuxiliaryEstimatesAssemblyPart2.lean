@@ -24,7 +24,7 @@ import P.GeometricBounds.W.WeightedMatrixEigenvalueOrder
 
 namespace ArithmeticCore.MilnorWood2.Genus2.HasUniversalTranslatedEvaluator
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem system_bound_reduction_steps : SystemBoundReductionSteps where
   base_estimates := polynomial_lift_and_denominator_bounds
   hHeightScale4 := height_scale_estimates2
   hWittAux2 := semigroup_relations_of_height_bounds
@@ -42,6 +42,6 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   cell_estimates := assemble_translated_evaluator
   Lemmas2 := systemBoundReduction_holds
 
-theorem Lemmas2 : ExistsBoundedSystem := slope_one_ingredients.top LaurentFiltrations.gradedFamily.order_zero_constant_coeff LaurentFiltrations.gradedFamily
+theorem Lemmas2 : ExistsBoundedSystem := system_bound_reduction_steps.top LaurentFiltrations.gradedFamily.order_zero_constant_coeff LaurentFiltrations.gradedFamily
 
 end ArithmeticCore.MilnorWood2.Genus2.HasUniversalTranslatedEvaluator

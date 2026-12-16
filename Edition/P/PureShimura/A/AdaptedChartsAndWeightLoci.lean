@@ -145,7 +145,7 @@ theorem chartFillsSpecialLocus_of_inputs (ch : N.BoundedFrobeniusPrime) (overflo
     simpa only [EntrywiseAnalyticAt.P.arithmeticAction_one_apply, Set.image_id'] using h
   · have z := jacobian_det_ne_zero_of_relations A (Z := 0) (fun _ e => (e rfl).elim) A.2.1 ⟨m, by simp⟩
     simp only [neg_zero, exp_zero2, one_mulVec] at z
-    rw [← (overflow_le_bucket_capacity D U y o).2.2.2.2.2.2.1, show generatorPencil s Λ = Module.finrank ℂ (boundedSublattice s Λ) from Pi.dim_spanSubset.symm]
+    rw [← (overflow_le_bucket_capacity D U y o).2.2.2.2.2.2.1, show negOneWeightCard s Λ = Module.finrank ℂ (boundedSublattice s Λ) from Pi.dim_spanSubset.symm]
     refine (LinearEquiv.ofBijective (((adjointProjector s.H s.μ ℂ).mulVecLin ∘ₗ E.mulVecLin).restrict (p := D.slice U y) (q := boundedSublattice s Λ)
       fun v b => mem_spanSubset_iff_activeKeys.2 (projector_mulVec_activeKeys (A.2.2.le ⟨v, mem_genericFiber_of_mem_block A.1 b.1, rfl⟩))) ⟨(injective_iff_map_eq_zero _).2 ?_,
         fun ⟨Z, l⟩ => ?_⟩).finrank_eq.symm

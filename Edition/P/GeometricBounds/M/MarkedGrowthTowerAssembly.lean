@@ -53,7 +53,7 @@ import P.GeometricBounds.T.TowerExistenceFromMarkedModelGrowth
 
 namespace ArithmeticCore.MilnorWood2.StepBounds.PairedEmbedding
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem marked_monodromy_steps : MarkedMonodromySteps where
   hCurveBase := combined_polynomial_properties
   hCurveAux2 := marked_scaling_properties
   hCurveInput3 := right_limit_sheet_stability
@@ -77,9 +77,9 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
 
 theorem cell_decomposition_inputs_assembled : CellDecompositionInputs := by
   have monodromy_package_assembled := WordMonodromy.monodromy_package_assembled
-  have hOrderInput2 := Order.slope_one_ingredients.hOrderInput2
-  have hOrderBase2 := Order.slope_one_ingredients.hOrderBase2
-  have hOrderStep := Order.slope_one_ingredients.hOrderStep
+  have hOrderInput2 := Order.word_order_and_analytic_steps.hOrderInput2
+  have hOrderBase2 := Order.word_order_and_analytic_steps.hOrderBase2
+  have hOrderStep := Order.word_order_and_analytic_steps.hOrderStep
   have hMonodromy := RootMonodromy.transport_monodromy_of_local_cover hOrderInput2
   have exists_theta_uniformization2 := RootMonodromy.good_approx_of_pair_gadget_and_independence hOrderBase2 hOrderStep
   have hCells := RootMonodromy.monic_polynomial_root_facts
@@ -110,6 +110,6 @@ theorem cell_decomposition_inputs_assembled : CellDecompositionInputs := by
 
 theorem pointwise_consequence_of_curve_inputs (additionLawsExistIff : BoxEstimates) : BranchCountFromCuspCharts := RootMonodromy.branch_count_of_local_parametrizations additionLawsExistIff cell_decomposition_inputs_assembled.hCellsAtInfinity
 
-theorem marked_model_growth_to_tower : MarkedModelGrowthToTower := slope_one_ingredients.top cell_decomposition_inputs_assembled WordMonodromy.word_monodromy_properties
+theorem marked_model_growth_to_tower : MarkedModelGrowthToTower := marked_monodromy_steps.top cell_decomposition_inputs_assembled WordMonodromy.word_monodromy_properties
 
 end ArithmeticCore.MilnorWood2.StepBounds.PairedEmbedding

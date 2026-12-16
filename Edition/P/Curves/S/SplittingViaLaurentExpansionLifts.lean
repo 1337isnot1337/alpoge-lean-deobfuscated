@@ -223,7 +223,7 @@ theorem splitting_of_expansion_base_change (hG : WeightedCopyFamily.BaseIngredie
     refine (L.mem_subsystem_iff hG hj hI (hy k)).2 fun f a hf ha => (vanishesAt_iff_eq_zero hG (hWitness k _ _ (L.map_eq_up_of_expansion hf))).2 ?_
     rw [← restriction_apply, hχ, hk k a ha]
 
-theorem splitting_of_section_reductions : SectionHeightReductions → WeightedCopyFamily.BaseIngredients → WeightedCopyFamily.AuxiliaryParameterEstimates → SplittingProperties2 := fun s hG _ =>
+theorem splitting_of_section_reductions : SectionHeightReductions → WeightedCopyFamily.BaseIngredients → WeightedCopyFamily.WeightedCopySteps → SplittingProperties2 := fun s hG _ =>
   splitting_of_expansion_base_change hG (s.xi2 hG.toArithmeticPrerequisites (s.nu5 hG.toArithmeticPrerequisites))
 
 end ArithmeticCore.SmoothCurveData.MainAssembly

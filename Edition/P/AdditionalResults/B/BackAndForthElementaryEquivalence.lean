@@ -118,7 +118,7 @@ theorem exists_extension_of_isIntegral [IsAlgClosed Ω'] (S₀ : PartialIsomorph
     (AdjoinRoot.root g)
   exact ⟨S₁, _, h1.toLe.trans hPsiSpec, by simpa using h7⟩
 
-theorem exists_power_series_correction [IsAlgClosed Ω']
+theorem exists_extension_mem_range_of_exists_transcendental [IsAlgClosed Ω']
     (hl : ∀ a : ℕ → Ω', ∃ x : Ω', Transcendental (Subfield.closure (P' ∪ Set.range a)) x)
     (S : PartialIsomorphism O O') (x : Ω) : ∃ S₁ φ, Le S S₁ φ ∧ x ∈ Set.range S₁.a := by
   by_cases hx : IsAlgebraic S.K x
@@ -175,10 +175,10 @@ theorem isGradeExposed_transfer_iff [IsAlgClosed Ω] [IsAlgClosed Ω']
         simp [h1.left, h1.right]
     constructor
     · rintro ⟨x, hx⟩
-      obtain ⟨S₁, ψ, h1, y, rfl⟩ := exists_power_series_correction h h' hr hr' hl' S x
+      obtain ⟨S₁, ψ, h1, y, rfl⟩ := exists_extension_mem_range_of_exists_transcendental h h' hr hr' hl' S x
       exact ⟨_, (key S₁ ψ h1 y).1 hx⟩
     · rintro ⟨x, hx⟩
-      obtain ⟨S₁, ψ, h1, y, rfl⟩ := exists_power_series_correction h' h hr' hr hl S.symm x
+      obtain ⟨S₁, ψ, h1, y, rfl⟩ := exists_extension_mem_range_of_exists_transcendental h' h hr' hr hl S.symm x
       exact ⟨_, (key S₁.symm ψ ⟨h1.2, h1.1⟩ y).2 hx⟩
 
 omit h h' hr hr' in

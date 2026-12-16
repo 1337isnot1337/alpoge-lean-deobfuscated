@@ -12,7 +12,7 @@ noncomputable section
 namespace ShimuraComponentBounds.IsProductDecomp
 open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3 MixedShimura3.S MixedShimura3.EmbeddingCompatibility MixedShimura3.MixedDatum MvPolynomial
 open MixedShimura2 (co hSignSq PreservesUpper)
-open GrowthBounds (E Le ContainsSpecialLinear2 exists_power_series_correction le_E_of_le)
+open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le le_E_of_le)
 open PureShimuraBounds2.B (tracedHeight)
 open PureShimura2.EntrywiseAnalyticAt (blockMinGram domainActionMatrix)
 
@@ -50,7 +50,7 @@ theorem first_branch_reduction_holds (b1 : MixedShimura2.hBOne) (hOptimal8 : Mix
     exact congrArg (eval · P) (funext fun k => ((π _ (point2 e m).1 _ (hMemMap μ m) k).trans (congrArg (_ * ·) (this _))).symm)
   have le : E 2 (δ + E (1 + 95) (R + M)) ≤ F (δ + R + M) := by
     have hMono := hBoundSum.mono (show _ ≤ δ + R + M by omega)
-    exact (GrowthBounds.E_mono 2 (exists_power_series_correction (k := 1 + 95) hMono (.add (.pairSub (le_E_of_le _ (by omega))) (.pairSub (GrowthBounds.E_mono _ (by omega)))))).trans
+    exact (GrowthBounds.E_mono 2 (le_E_succ_of_Le (k := 1 + 95) hMono (.add (.pairSub (le_E_of_le _ (by omega))) (.pairSub (GrowthBounds.E_mono _ (by omega)))))).trans
       ((GrowthBounds.E_comp _ _ _).trans_le (E_le_of_ground_relation placeLabel hMono (by norm_num)))
   refine cut_out_of_separating_forms (D := D.trivialValue2) (fun _ => And.left) fun μ m z => ?_
   obtain ⟨P, hP, z⟩ : ∃ P ∈ 𝒢, eval (co M (signMatrix e τ μ)) P ≠ 0 := by

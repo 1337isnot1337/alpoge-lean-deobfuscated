@@ -72,7 +72,7 @@ structure Inputs : Prop where
   weighted_form_criterion : WeightedFormCriterion
   bounded_form_criterion : BoundedFormCriterion
 
-structure AuxiliaryParameterEstimates : Prop where
+structure LogFormAndWedgeSteps : Prop where
   scaleInput : coordinateQuotientIntegrability
   parts : IntegrationByPartsOfIntegrability
   change : ComplexChangeOfVariables
@@ -120,7 +120,7 @@ theorem log_form_closed_in_all_degrees (bounded : Bounded2) (localAssembly : van
   | zero => exact step 0 fun _ h => absurd h (by omega)
   | succ p ih => exact step _ fun _ h => Nat.succ_injective h ▸ ih
 
-theorem conclusions_of_inputs_and_proofs (i : Inputs) (s : AuxiliaryParameterEstimates) :
+theorem conclusions_of_inputs_and_proofs (i : Inputs) (s : LogFormAndWedgeSteps) :
     globalLogFormClosedness ∧ logPowerRatioDependence ∧ DifferentialFormCriterion ∧ divisorCriterionByIndependentPowers ∧ smoothCriterionByIndependentPowers := by
   have scaleInput : coordinateQuotientIntegrability := s.scaleInput
   have parts : CoordinateQuotientIntegrationByParts := s.parts scaleInput

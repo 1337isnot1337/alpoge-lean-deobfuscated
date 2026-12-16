@@ -77,9 +77,9 @@ theorem sum2 {ι : Type} {s : Finset ι} {f : ι → ℕ} (hs : Le j R s.card) (
   (Finset.sum_le_card_nsmul s f _ fun i hi => hf i hi hR).trans
     ((Nat.mul_le_mul_right _ (hs hR)).trans (square_le_bound (hR.slotDegree j)))
 end Le
-theorem exists_power_series_correction {k R a : ℕ} (hR : ContainsSpecialLinear2 R) (h : Le 99 (E k R) a) : a ≤ E (k + 1) R :=
+theorem le_E_succ_of_Le {k R a : ℕ} (hR : ContainsSpecialLinear2 R) (h : Le 99 (E k R) a) : a ≤ E (k + 1) R :=
   (h (hR.E k)).trans (tower_mono_height (le_trans (by norm_num) (hR.E k)) _)
-theorem cross_layer_cons_zero {R a : ℕ} (hR : ContainsSpecialLinear2 R) (h : Le 99 R a) : a ≤ E 1 R := exists_power_series_correction (k := 0) hR h
+theorem cross_layer_cons_zero {R a : ℕ} (hR : ContainsSpecialLinear2 R) (h : Le 99 R a) : a ≤ E 1 R := le_E_succ_of_Le (k := 0) hR h
 theorem ultrafilterProd {R n : ℕ} (hR : ContainsSpecialLinear2 R) (hn : n ≤ R) : slotDegree (99 * n) R ≤ E 2 R :=
   (tower_mono_height (cross_layer_cons_zero hR ((Le.mul Le.discriminant_estimates_le_bound (Le.pairSub hn) : Le 1 R _).mono)) R).trans (tower_mono_base _ (le_E 1 R))
 
@@ -115,12 +115,12 @@ theorem nat_ceil_le (hx : AbsLe j R x) : Le j R ⌈x⌉₊ :=
   let ⟨_, h1, h2⟩ := hx; h2.of_le2 (Nat.ceil_le.2 ((le_abs_self x).trans h1))
 end AbsLe
 theorem real_le_E_succ_of_abs_le {k R : ℕ} {x : ℝ} (hR : ContainsSpecialLinear2 R) (h : AbsLe 99 (E k R) x) : x ≤ E (k + 1) R :=
-  let ⟨_, h1, h2⟩ := h; ((le_abs_self x).trans h1).trans (Nat.cast_le.2 (exists_power_series_correction hR h2))
+  let ⟨_, h1, h2⟩ := h; ((le_abs_self x).trans h1).trans (Nat.cast_le.2 (le_E_succ_of_Le hR h2))
 
 example {R a b : ℕ} (hR : ContainsSpecialLinear2 R) (ha : a ≤ R) (hb : b ≤ E 3 R) : (a + 2) ^ b * b.factorial + 7 ≤ E 5 R := by
   have ha := le_E_of_le 4 ha
   have hb : b ≤ E 4 R := up hb
-  refine exists_power_series_correction hR ?_
+  refine le_E_succ_of_Le hR ?_
   repeat' first | exact Le.pairSub ha | exact Le.pairSub hb | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3
 
 theorem Good.hundred_le_lam {g M b : ℕ} (h : Good g M b) : ContainsSpecialLinear2 b :=

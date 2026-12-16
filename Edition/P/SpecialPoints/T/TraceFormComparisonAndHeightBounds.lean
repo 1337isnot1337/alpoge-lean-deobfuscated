@@ -83,7 +83,7 @@ theorem comparison_matrix_traced_height (lin : GaloisAnnihilatorHeightBound) (n 
   have l : Fintype.card (Fin D.n) ≤ R := by simpa using n1
   have k : ∀ i, matrixTracedHeight 0 R ((D.L.c i).map (Int.cast : ℤ → ℚ)) := fun i x y => .pairSub (heightAtMost_of_int (hSizeConstraint i x y) (lt_of_lt_of_le (by norm_num) b)) le_rfl
   obtain ⟨G, g1, g2⟩ := lin _ _ (E 1 R) (killingMatrix2 D.L ℚ) (b.E 1) (GrowthBounds.le_E_of_le 1 l) (GrowthBounds.le_E_of_le 1 l) fun i j => by
-    convert tracedHeight.exists_power_series_correction (k := 0) b (((k i).mul b l (k j)).translateWitt b l) using 1
+    convert tracedHeight.heightAtMost_E_succ (k := 0) b (((k i).mul b l (k j)).translateWitt b l) using 1
     simp [killingMatrix2, trace, mul_apply]
   have u := (killing_det_ne_zero (R := ℚ) D.mem).isUnit
   rw [GrowthBounds.E_comp] at g2
@@ -93,7 +93,7 @@ theorem comparison_matrix_traced_height (lin : GaloisAnnihilatorHeightBound) (n 
     ((r i).mul (b.E 2) (GrowthBounds.up (symplectic_index_card_le b s.1)) (r j)).translateWitt (b.E 2) (GrowthBounds.up (symplectic_index_card_le b s.1))
 theorem height_dominated_of_entry_bounds (b : ContainsSpecialLinear2 R) (h : g ≤ R) {A : MatrixFamily g ℚ} (a : ∀ i j, HeightAtMost2 R (A i j)) : hPowDiv2.Db (E 2 R) A :=
   ⟨∏ p : SymplecticIndex g × SymplecticIndex g, (A p.1 p.2).den, Finset.prod_pos fun _ _ => Rat.den_pos _, (Finset.prod_le_pow_card _ _ R fun p _ => (a _ _).2).trans
-    (GrowthBounds.exists_power_series_correction b (by
+    (GrowthBounds.le_E_succ_of_Le b (by
       rw [Finset.card_univ, Fintype.card_prod]
       exact Le.pow (.pairSub (GrowthBounds.le_E _ _)) (.mul (.pairSub (symplectic_index_card_le b h)) (.pairSub (symplectic_index_card_le b h))))),
     fun i j => Finset.dvd_prod_of_mem (fun p : SymplecticIndex g × SymplecticIndex g => (A p.1 p.2).den) (Finset.mem_univ (i, j))⟩
@@ -122,7 +122,7 @@ theorem convex_on : ApproximableFromInverse := fun lin D g m c R n s q τ q0 bal
       have j : matrixTracedHeight 1 (E 2 R) (J (Fin g) ℚ) := by
         rintro (i | i) (j | j)
         exacts [tracedHeight.ite6 False .one2, (matrixTracedHeight.one2 i j).neg2, matrixTracedHeight.one2 i j, tracedHeight.ite6 False .one2]
-      have := (neg_le_abs _).trans (abs_le_of_heightAtMost (tracedHeight.exists_power_series_correction b ((((j.mul hETwo hTowerUpper fun x y => a y x).mul hETwo hTowerUpper j.mono).mul hETwo hTowerUpper a.mono).translateWitt hETwo hTowerUpper)))
+      have := (neg_le_abs _).trans (abs_le_of_heightAtMost (tracedHeight.heightAtMost_E_succ b ((((j.mul hETwo hTowerUpper fun x y => a y x).mul hETwo hTowerUpper j.mono).mul hETwo hTowerUpper a.mono).translateWitt hETwo hTowerUpper)))
       rw [← Int.cast_le (R := ℚ), symplecticTrace, Int.cast_neg, ← Siegel2.hErrorNonneg2.T.intToRat_trace, Siegel2.hErrorNonneg2.T.rat_matrix_mul, Siegel2.hErrorNonneg2.T.rat_matrix_mul, Siegel2.hErrorNonneg2.T.rat_matrix_mul,
         Siegel2.hErrorNonneg2.T.intToRat_J, Int.cast_natCast]
       exact this
@@ -133,7 +133,7 @@ theorem convex_on : ApproximableFromInverse := fun lin D g m c R n s q τ q0 bal
     rw [comparison_quad_form_eq_neg_trace c hy.1, twistMatrix, add_mulVec, one_mulVec, smul_mulVec, sq, ← mulVec_mulVec, e, mulVec_zero, smul_zero, add_zero, ← sq,
       nonsing_inv_mul_cancel_left _ _ p.det_pos.ne'.isUnit, ← real_cast_comparison,
       show (realMatrix (logDeriv2 c ℚ)).trace = ((logDeriv2 c ℚ).trace : ℚ) from (AddMonoidHom.map_trace (Rat.castHom ℝ) _).symm] at this
-    exact this.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (le_abs_self _).trans (abs_le_of_heightAtMost (tracedHeight.exists_power_series_correction b
+    exact this.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (le_abs_self _).trans (abs_le_of_heightAtMost (tracedHeight.heightAtMost_E_succ b
       ((comparison_matrix_traced_height lin n s).translateWitt hETwo (GrowthBounds.le_E_of_le 2 (by simpa using n.2.1.1)))))) (hPowDiv2.R.domainPairMatrix_nonneg2 hy.1 v))
 
 end PureShimuraBounds2.B

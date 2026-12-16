@@ -406,7 +406,7 @@ theorem height_assembly (hyPolar : ThetaTorsionAxiomsStatement) (theta_values_ga
       ((((GrowthBounds.PolyBoundedBy.const 4).mul GrowthBounds.PolyBoundedBy.id2).pow (g + g)).mul ((((GrowthBounds.PolyBoundedBy.const 8).mul GrowthBounds.PolyBoundedBy.id2).add (GrowthBounds.PolyBoundedBy.const 1)).pow r))))
   have hZpBound := ZilberPink3.R.card_paired_coord_index_le hB₀ hg₀ hr₀ hnBound
   have hqLeTower : q ≤ GrowthBounds.E 2 R₀ := ZilberPink3.R.card_symplectic_index_sq_le (hB₀.E 1) (ZilberPink3.R.add_le_E_one hB₀ hg₀ hr₀)
-  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hB₀ ?_) (by norm_num); rw [hcPos, hEDef17]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)), ?_⟩
+  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hB₀ ?_) (by norm_num); rw [hcPos, hEDef17]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)), ?_⟩
   clear hcPos hEDef17 hZpBound hqLeTower
   rintro L _ _ _ I c₀ C t S X Z T ξ ev N G l ⟨hTwoLeX, hNPos, ⟨Q, sQ, ratIntEquiv⟩, ty, -⟩ odd ⟨⟨s1, s2, n1, hSupMax, hSplit, hWeightedSum⟩, ok⟩
   have c1 := hc X hTwoLeX

@@ -110,7 +110,7 @@ theorem minimalBreakpoints [levelPowerOperator s n 0] {B : Type} [CommRing B] {P
         u.1 + (∑ p, u.2.1.1 p * u.2.1.2 p + ∑ p, u.2.2.1 p * u.2.2.2 p)) (value_bound_pair (hd _ i _ (ih j k))
           (value_bound_pair (value_bound_pair (value_bound_of_coordinates fun p => value_bound_scale_mono (ih j p)) (value_bound_of_coordinates fun p => value_bound_scale_mono (g i p k)))
             (value_bound_pair (value_bound_of_coordinates fun p => value_bound_scale_mono (g i p j)) (value_bound_of_coordinates fun p => value_bound_scale_mono (ih p k)))))
-      rw [show P.jets (i :: u) e = P.d i ∘ P.jets u e + P.jets u e ᵥ* P.Γ i from rfl, exists_power_series_correction _ _ _ _ j k (ok.shiftDerivation i j)]
+      rw [show P.jets (i :: u) e = P.d i ∘ P.jets u e + P.jets u e ᵥ* P.Γ i from rfl, deriv_add_vecMul_vecMul_apply _ _ _ _ j k (ok.shiftDerivation i j)]
       simp only [map_add, map_sum, map_mul]
       exact this
   refine ⟨g, fun j i k => ?_⟩

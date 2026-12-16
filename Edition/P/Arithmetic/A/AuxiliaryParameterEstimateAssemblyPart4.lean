@@ -23,7 +23,7 @@ public import P.Vojta.C.CompatibleDerivationBasisReductionPart2
 namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.AuxiliaryParameterBounds
 open ArithmeticCore.V.Main7.Compatibility
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PeriodHeightReductionSteps : Prop where
   minpoly : MinpolyCoefficientHeightBound
   expTower : SimpleRootTowerLiftReduction
   residue2 : TowerPlaceSumComparisonReduction
@@ -38,7 +38,7 @@ structure AuxiliaryParameterEstimates : Prop where
   hStepInput8 : PeriodHeightOfPairPlaceSum
   periodBounds_simplify : PeriodHeightOfAdmissibleCase
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem period_height_reduction_steps : PeriodHeightReductionSteps where
   minpoly := minpoly_coefficient_height_bound
   expTower := compatibility_statement_holds
   residue2 := size_comparison_of_derivation_extension

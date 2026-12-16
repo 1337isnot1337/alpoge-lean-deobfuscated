@@ -11,10 +11,10 @@ import P.GeometricBounds.M.MainConclusionsAssembly
 namespace ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm
 open ArithmeticModel
 
-theorem assemble_ackermann_bounds (p : AuxiliaryParameterEstimates) (s : Preliminaries) (forms2 : LogWronskianValuationBound) :
+theorem assemble_ackermann_bounds (p : LogJacobianAndSpanSteps) (s : Preliminaries) (forms2 : LogWronskianValuationBound) :
     (EffectiveTranscendence.MainPeriodSpecializationBound → AckermannUniformBounds) ∧
         (EffectiveTranscendence.MainPeriodBound → AckermannNormalizedBound) :=
-  have c := Curves2.slope_one_ingredients
+  have c := Curves2.superelliptic_bound_steps
   have h := height_inequalities_hold_above p s finite_place_facts c.baseData14 (c.compareInputs discr_root_formula finite_place_facts
     (good_reduction_reduction discr_root_formula finite_place_facts) c.baseData14 (c.leftInput3 discr_root_formula)
     (c.rightInput3 discr_root_formula) c.comparisonData5) forms2 ack_four_iterate_is_growth tower_bound_le_ack_four_iterate

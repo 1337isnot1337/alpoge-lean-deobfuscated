@@ -25,7 +25,7 @@ def HasEntropyCost (u : EquivariantBasisChanges A) (h : ℝ) : Prop :=
 theorem HasEntropyCost.topPath : HasEntropyCost (0 : EquivariantBasisChanges A) 0 :=
   ⟨Empty, inferInstance, Empty.elim, (·.elim), empty_class_eq_zero _, by simp⟩
 
-theorem HasEntropyCost.exists_power_series_correction {U : A.M.Sub Unit} (hU : U ∈ A.basicSubs) :
+theorem HasEntropyCost.of_mem_basicSubs {U : A.M.Sub Unit} (hU : U ∈ A.basicSubs) :
     HasEntropyCost (weightLevelSet U (generated_of_mem hU)) (Real.binEntropy (FiniteRankModel.size2 U)) :=
   ⟨Unit, inferInstance, fun _ => U, fun _ => hU,
     class_eq_of_eventually_eq (SubmoduleModel.Sub.ext fun _ => by rw [LocalModels.mem_sigmaTensor_iff, Unique.forall_iff]) _ _, by simp⟩

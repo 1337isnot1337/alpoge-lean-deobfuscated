@@ -6,4 +6,4 @@ polynomial family to the first under the stated hypotheses.
 import P.AdditionalResults.T.TaylorPowerSeriesEmbedding
 
 set_option autoImplicit false
-theorem UniformBounds2.AnalyticRelationPropagationProof.transfer_coefficient_sum_vanishing : UniformBounds2.TaylorVanishingSymmetry := UniformBounds2.AnalyticRelationPropagationProof.coefficient_vanishing_transfer
+theorem UniformBounds2.AnalyticRelationPropagationProof.taylor_vanishing_symmetry : UniformBounds2.TaylorVanishingSymmetry := UniformBounds2.AnalyticRelationPropagationProof.coefficient_vanishing_transfer

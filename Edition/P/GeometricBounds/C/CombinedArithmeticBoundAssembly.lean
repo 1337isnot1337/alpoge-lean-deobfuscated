@@ -12,8 +12,8 @@ import P.Arithmetic.A.AssembledExplicitInequalities
 namespace ArithmeticCore.MilnorWood2.CombinedExplicitBoundsForm
 open ArithmeticModel ArithmeticCore.V.Vojta
 
-theorem combined_bound_of_log_wronskian (p : AuxiliaryParameterEstimates) (s : Preliminaries) (forms2 : LogWronskianValuationBound) : ComputableUniformBound := by
-  have c := Curves2.slope_one_ingredients
+theorem combined_bound_of_log_wronskian (p : LogJacobianAndSpanSteps) (s : Preliminaries) (forms2 : LogWronskianValuationBound) : ComputableUniformBound := by
+  have c := Curves2.superelliptic_bound_steps
   have h := (height_inequalities_hold_above p s finite_place_facts c.baseData14 (c.compareInputs discr_root_formula finite_place_facts
     (good_reduction_reduction discr_root_formula finite_place_facts) c.baseData14 (c.leftInput3 discr_root_formula)
     (c.rightInput3 discr_root_formula) c.comparisonData5) forms2 (G := ProofSteps.heightThreshold5)

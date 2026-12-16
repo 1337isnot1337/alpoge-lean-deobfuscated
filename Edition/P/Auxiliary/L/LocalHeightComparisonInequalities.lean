@@ -35,7 +35,7 @@ theorem busemannSlope_sub_le_norm_mul_dist {v : S.CATZeroModel} (h : v.BoxEstima
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {Z : σ → IntegerProcess} {z : σ → ℕ →
     ℝ} {α γ : σ} {w : σ × Fin R.n → ℝ≥0}
 
-theorem exists_power_series_correction (hn : 0 < R.n) {𝔭 : Place2} (hNonzero : α ≠ γ) (hDataZ : R.JointBoxLaw Z z)
+theorem exists_near_tripleForm_busemannSlope_bound (hn : 0 < R.n) {𝔭 : Place2} (hNonzero : α ≠ γ) (hDataZ : R.JointBoxLaw Z z)
     (hz : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i) (hWithinBounds3 : 𝔭.withinBounds R)
     (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (hL : ∃ levelProfile,
         R.BoxLaw (𝔭.tripleForm (Z α) (Z γ)) levelProfile)

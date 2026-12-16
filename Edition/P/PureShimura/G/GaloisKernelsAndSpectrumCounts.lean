@@ -206,7 +206,7 @@ theorem spectrumCount_pow_eq_conj (hScalarAction : CentralIdempotentDecompositio
   spectrumCard_conj_eq (u.1.1.map i.mapMatrix) (idempotent_commute_of_uniformization i hScalarAction h q) (by
     rw [← padic_cast_map_eq_complex i, ← Matrix.map_pow, map_pow, pow_mul, pow_mul]; exact ((SemiconjBy.pow_right p j).map i.mapMatrix).eq)
 end
-theorem exists_power_series_correction (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (D : Datum2) (l : ℕ) [Fact l.Prime] : ∃ c : ℕ,
+theorem exists_bounded_index_normal_subgroup_coset_max (coordWeight : BoundedIndexNonvanishingSubgroup) (ne : SpectrumCardAlgebraic) (unipotentCriterion_holds : UnipotentCriterion) (log : LogarithmExistence) (hScalarAction : CentralIdempotentDecomposition) (D : Datum2) (l : ℕ) [Fact l.Prime] : ∃ c : ℕ,
     ∀ {C : D.ThetaFamilyData} {k y} (R : CompatibleLAdicSystem C k y) (i : ℚ_[l] →+* ℂ) (G G₂ : Subgroup (hgLe2 k)), ∀ g₀ ∈ G, G ≤ K R (l ^ 2) → G₂ ≤ G →
       (∀ g ∈ G, ∀ x ∈ G₂, g * x * g⁻¹ ∈ G₂) → G₂.index ≠ 0 → ∃ g₁ ∈ G₂, ∃ N ≤ G₂, ∃ j, (∀ g ∈ G, ∀ x ∈ N, g * x * g⁻¹ ∈ N) ∧
         N.index ≤ c * G₂.index ∧ G₂ ⊓ K R (l ^ j) ≤ N ∧

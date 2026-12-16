@@ -220,7 +220,7 @@ theorem zilber_pink_statement_holds (l1 : coefficientNorm2) (routing_lower_bound
   have hd : complementDigitSum g r (E 10 R₀) := dimension_bounds_of_tower hB hg hr (GrowthBounds.E_mono_index (by decide) _)
   have d0 : Fintype.card (Fin r) ≤ E 10 R₀ := (Fintype.card_fin r).trans_le (GrowthBounds.le_E_of_le 10 hr)
   have hPowerBound : Le 57 (E 10 R₀) ((R₀ + 2) ^ e) := ((Le.pairSub (GrowthBounds.le_E 10 R₀)).add Le.discriminant_estimates_le_bound).pow hExponentBound
-  have fin : ∀ {a}, Le 99 (E 10 R₀) a → a ≤ E 11 R₀ := GrowthBounds.exists_power_series_correction hB
+  have fin : ∀ {a}, Le 99 (E 10 R₀) a → a ≤ E 11 R₀ := GrowthBounds.le_E_succ_of_Le hB
   generalize E 10 R₀ = R at hd d0 hPowerBound fin
   obtain ⟨d1, d2, d3, hCardLe56, hDegreeAux, hDegreeSpec⟩ := id hd
   obtain ⟨𝔭, hp1, -⟩ := (hPullCompat g r).2.1

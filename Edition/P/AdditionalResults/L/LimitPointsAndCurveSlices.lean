@@ -196,7 +196,7 @@ theorem squareInterp (j : ℤ) : ∃ (φ φ' : ArithmeticBackground.HomogeneousS
 
 variable {S} {f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2} (hf : S.isLimitMap f)
 include hf
-theorem isLimitMap.exists_power_series_correction (j : ℕ) {ι ι' : Fin 3 → ArithmeticCompatibleForms S.LimitAlgebraicClosure 1} {m : ℕ} (hm : ∀ i, (ι' i).IsHomogeneous m)
+theorem isLimitMap.exists_selfMap_pull_eq_C_mul_bind (j : ℕ) {ι ι' : Fin 3 → ArithmeticCompatibleForms S.LimitAlgebraicClosure 1} {m : ℕ} (hm : ∀ i, (ι' i).IsHomogeneous m)
     (h : ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (ι i) = S.ι n j i) (h' : ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (ι' i) = S.ι n (j + 1 : ℕ) i) :
     ∃ φ : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 1, (∀ i, Support2 S.boundedLimitSubfield (φ.F i)) ∧ ∃ c : S.LimitAlgebraicClosure, ∀ i, φ.pull (ι' i) = C c * bind₁ ι (f.F i) := by
   obtain ⟨φ, φ', r, a1, a2, a3⟩ := S.squareInterp j
@@ -263,7 +263,7 @@ theorem dense_or_steps_from_rigidity : DenseOrStepsFromRigidity := fun ratio_mem
     rw [DescentSequence.m, show S.level2 n 0 = S.j₀ n from S.index_natCast n 0] at this
     rw [DescentSequence.m, S.index_natCast]
     exact a.1.2.2.trans (Nat.mul_le_mul_left _ this))
-  choose φ b1 b2 using fun j => hf.exists_power_series_correction j (a1 (j + 1)).2.hom.1 (a2 j) (a2 (j + 1))
+  choose φ b1 b2 using fun j => hf.exists_selfMap_pull_eq_C_mul_bind j (a1 (j + 1)).2.hom.1 (a2 j) (a2 (j + 1))
   refine ⟨δ * b, m, ι, q, φ, ⟨a1, fun j => (b2 j).imp fun c e i => (e i).trans
     (congrArg (fun A => C c * bind₁ (ι j) A) (map_id _).symm)⟩, b1, fun i j d => ?_, fun j => hf.one2 j (a2 j),
     fun j => ⟨fun z hz => S.eq_of_eventually_specialize ?_, S.exists_mem_eval_ne_zero2 j⟩, fun j => fx δ S f hf j⟩

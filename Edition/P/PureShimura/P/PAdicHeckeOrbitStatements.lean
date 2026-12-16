@@ -26,7 +26,7 @@ def ControlAssignment (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) (E : Frame2 s D) (S
 def perm2 (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) : Set (Vec2 s.s.N ℂ) := {a | ∀ i, a i ≠ 0 → s.H.wt i ∈ Λ}
 def IsAdaptedChartData (U : ShiftedBaseIndex D.n) (t : Vec2 D.n ℤ) (y : Vec2 D.n ℝ) (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) (E : Frame2 s D) : Prop :=
   GeneralPosition2 D U t y ∧ productCoeff s E 0 y ∧ E.mulVec '' compatibleVectors D U t y = perm2 s Λ
-def generatorPencil (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) : ℕ := Nat.card {i // s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ}
+def negOneWeightCard (Λ : FiniteGrowthAlgebra.AuxVar2 s.l) : ℕ := Nat.card {i // s.H.wt i ⬝ᵥ s.μ = -1 ∧ s.H.wt i ∈ Λ}
 end
 def ForAllSystems (Q : ∀ (D : Datum2) (s : TaggedSlotIndex), Frame2 s D → Vec2 D.n ℝ → Prop) : Prop := ∀ D s E y, productCoeff s E 0 y → Q D s E y
 def FrameRigidityStatement : Prop := ForAllSystems fun D s E y => (∀ x, productCoeff s E 0 x → x = y) ∧ (∀ q, Lie.isAutomorphismMatrix s.H.L q → isWeightTriangular s.H s.μ q → productCoeff s (q * E) 0 y) ∧
@@ -38,7 +38,7 @@ def SpecialLocusAlgebraicity : Prop := ForAllSystems fun D s E _ => ∀ V y₁, 
 def EquivariantFiberLiftExists : Prop := ForAllSystems fun D s E _ => ∀ Λ M U y₀, D.TorsionMatrixCompatibility U y₀ → ControlAssignment s Λ E (relfinrank_bounds_of_orbit_card (D.level2 M) (D.scheme_bound_of_auxiliary_inputs U y₀)) →
   ∃ γ ∈ D.level2 M, TriBits s Λ E ⊆ act2 γ '' D.scheme_bound_of_auxiliary_inputs U y₀
 def GroupTranslatesControlled : Prop := ForAllSystems fun _ s E _ => ∀ Λ, ∀ q ∈ FiniteGrowthAlgebra.G s.H Λ ⊤, isWeightTriangular s.H s.μ q → ControlAssignment s Λ (q * E) (TriBits s Λ E)
-def ChartFillsSpecialLocus : Prop := ∀ (D : Datum2) s U t y Λ (E : Frame2 s D), IsAdaptedChartData s U t y Λ E → TriBits s Λ E ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ generatorPencil s Λ = D.hFinMod U y ∧
+def ChartFillsSpecialLocus : Prop := ∀ (D : Datum2) s U t y Λ (E : Frame2 s D), IsAdaptedChartData s U t y Λ E → TriBits s Λ E ⊆ D.scheme_bound_of_auxiliary_inputs U y ∧ negOneWeightCard s Λ = D.hFinMod U y ∧
   ∀ᶠ x in 𝓝[D.scheme_bound_of_auxiliary_inputs U y] y, x ∈ TriBits s Λ E
 
 variable {D : Datum2} {C : D.ThetaFamilyData} {p : ℕ}

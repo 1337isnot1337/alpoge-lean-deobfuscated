@@ -26,7 +26,7 @@ import P.GeometricBounds.P.PolydiscChartFinalBound
 
 namespace ArithmeticCore.MilnorWood2.OrderedLevels
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem tower_cover_and_lift_steps : TowerCoverAndLiftSteps where
   baseChange12 := ordered_level_covering_properties
   hDiscPull := disc_pullback_compatibility
   limitStage := connection_bound_of_periodic_lifts
@@ -47,7 +47,7 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   finalStage := final_bound_step
 
 theorem grid_extension_and_elimination (additionLawsExistIff : BoxEstimates) : OrderedLevelConclusions :=
-  ordered_levels_of_stages additionLawsExistIff Order.slope_one_ingredients (ArithmeticModel.common_chart_domain_reduction additionLawsExistIff) (ArithmeticModel.weighted_pointwise_bound_reduction additionLawsExistIff
-    (ArithmeticModel.polydisc_mean_reduction additionLawsExistIff.hyperbolic_inputs_hold.holomorphicDiscAlgebra additionLawsExistIff.stepBound4 ArithmeticModel.polynomial_complement_facts)) slope_one_ingredients
+  ordered_levels_of_stages additionLawsExistIff Order.word_order_and_analytic_steps (ArithmeticModel.common_chart_domain_reduction additionLawsExistIff) (ArithmeticModel.weighted_pointwise_bound_reduction additionLawsExistIff
+    (ArithmeticModel.polydisc_mean_reduction additionLawsExistIff.hyperbolic_inputs_hold.holomorphicDiscAlgebra additionLawsExistIff.stepBound4 ArithmeticModel.polynomial_complement_facts)) tower_cover_and_lift_steps
 
 end ArithmeticCore.MilnorWood2.OrderedLevels

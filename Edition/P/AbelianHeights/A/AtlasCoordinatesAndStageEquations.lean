@@ -243,7 +243,7 @@ def rootContribution (g a b : ℕ) (a₀ : 𝒞.θ) (c : Bool) (P : 𝒞.Φ → 
 
 end Specialisation
 
-section AuxiliaryParameterEstimates
+section StageEquationParameters
 
 variable {𝒞 : Cone} {d₀ d' : ℕ}
 
@@ -303,7 +303,7 @@ def normLiftNonvanishing : Prop :=
       (∀ σ, ∃ f, ev (PrimeCoordinates.PrimeFieldClosure p) _ (copyPointAt true x (ρ σ)) (P f) ≠ 0) →
       ev (PrimeCoordinates.PrimeFieldClosure p) _ x R ≠ 0
 
-end AuxiliaryParameterEstimates
+end StageEquationParameters
 
 section Splitting
 

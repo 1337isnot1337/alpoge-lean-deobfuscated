@@ -210,7 +210,7 @@ namespace IndicatorFacts
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {h : LocalExpansionData L} {p : Place2 L} {ι : Type}
   {ℓ : ι → h.W.M.F × h.W.M.F} {A : ℝ≥0} {ρ o : ℝ}
 
-theorem exists_power_series_correction (U : LocalApproximationData h p ℓ A ρ o) (hρ : 1 ≤ ρ) {c : ℝ}
+theorem step_indicator_shift_le_add (U : LocalApproximationData h p ℓ A ρ o) (hρ : 1 ≤ ρ) {c : ℝ}
     (hc : (ρ + U.θ + U.r) ^ 2 / (2 * U.t) + 4 * U.ε +
       5 * U.r * √(U.r' + 1) * (U.e + 2 * U.κ) ^ (1 / 4 : ℝ) + U.κ +
       (U.r + 2 * (ρ + U.θ)) * √(2 * (U.e + U.κ)) + 9 * U.θ * (ρ + U.θ + 1) ≤ c) :

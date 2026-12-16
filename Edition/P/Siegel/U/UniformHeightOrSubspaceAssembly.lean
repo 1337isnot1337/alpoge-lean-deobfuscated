@@ -106,7 +106,7 @@ theorem bound_of_inputs2 : coefficientNorm2 → SiegelQuadraticNormComparisons �
     have b1 := fun j => GrowthBounds.AbsLe.pairSub (j := j) (zero_le_one.trans hC) (GrowthBounds.real_le_E_of_le_E (k := 1) b₀)
     have b2 := fun j => GrowthBounds.AbsLe.of_nat2 (j := j) (R := GrowthBounds.E 1 R₀) (b₁)
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.AbsLe.of_nat2 (j := j) (R := GrowthBounds.E 1 R₀) (b₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR ?_)
     rw [e₁, hm]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -129,7 +129,7 @@ theorem bound_of_inputs2 : coefficientNorm2 → SiegelQuadraticNormComparisons �
       | (apply GrowthBounds.Le.of_nat2; decide)
       | (apply GrowthBounds.AbsLe.of_nat2; norm_num; done)), fun y => ⟨fun w => cubicShiftProduct (DomainSizeBound (cayleyBlock (sym w)) (cayleyBlock (sym w))) (y.map ofReal), ?_, fun w hw => ?_⟩⟩
   · have h0 : EntrywiseDifferentiable fun _ : Point3 g => y.map ofReal := fun _ _ => differentiable_const _
-    have h1 := (h0.exists_power_series_correction (4 * I)).exists_power_series_correction (2 * I)
+    have h1 := (h0.commutator_cayley_sub_smul (4 * I)).commutator_cayley_sub_smul (2 * I)
     exact fun p q => (holomorphic_scalar_cayley.mul h1 p q).sub (h1.mul holomorphic_scalar_cayley p q)
   change (DomainSizeBound (hcLe2 (sym w)) (hcLe2 (sym w)) y = 0 → _) ∧ ∀ B μ : ℝ, 2 ≤ B → Control B (hcLe2 (sym w)) →
     _ ∧ (_ → Control _ ((DomainSizeBound (hcLe2 (sym w)) (hcLe2 (sym w)) ^ 2) y))
@@ -235,7 +235,7 @@ theorem bound_of_perturbation_and_blocks : SpecialLieStructure → BlockLieProdu
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 2 hg₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 2 hC0Le)
     have b2 := fun j => GrowthBounds.AbsLe.pairSub (j := j) (zero_le_one.trans hC) (GrowthBounds.real_le_E_of_le_E (k := 2) b₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR ?_)
     rw [e₂, e₃, hD, hp, e₀, e₁, hn]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -371,7 +371,7 @@ theorem chain_bound_of_inputs : coefficientNorm2 → GramDeterminantBounds → I
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 2 hg₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₁)
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR ?_)
     rw [e₁, hm, he]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -528,7 +528,7 @@ theorem final_implication : AnalyticUniformization.hLambdaBounds → LocalUnifor
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 3) b₂)
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 3) b₃)
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.AbsLe.pairSub (j := j) (zero_le_one.trans hC) (GrowthBounds.real_le_E_of_le_E (k := 3) b₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 3) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 3) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -663,7 +663,7 @@ theorem conjugated_dichotomy (height_bound_of_growth_and_placement : TwistedOrbi
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 4) b₂)
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 4) b₃)
     have first_index_card_le_two_pow_T := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 4) b₄)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 4) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 4) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -715,7 +715,7 @@ theorem explicit_elimination_assembly (en : SmallCoreStatement) (hNormSmul : Com
   refine ⟨(c₂ + 2) * c₁, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 4) b₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 4) b₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 4) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 4) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -757,7 +757,7 @@ theorem gram_frame_assembly_main : GramDeterminantBounds → BlockLieProducts �
   obtain ⟨c₂, b₂, r2⟩ := r2 g R₀ hR hg₀
   obtain ⟨c₃, b₃, fin⟩ := conjugated_dichotomy height_bound_of_growth_and_placement gp g c₁ c₂ R₀ hR hg₀ (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.AbsLe.pairSub (j := j) (zero_le_one.trans hC) (GrowthBounds.real_le_E_of_le_E (k := 1) b₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -780,7 +780,7 @@ theorem gram_frame_assembly_main : GramDeterminantBounds → BlockLieProducts �
   refine ⟨2 * (c₃ + c₄), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 5) b₃)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 5) b₄)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 5) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 5) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -849,7 +849,7 @@ theorem graded_closure_frame_assembly : GramDeterminantBounds → BlockLieProduc
   obtain ⟨c₂, b₂, r1⟩ := r1 g R₀ hR hg₀
   obtain ⟨c₃, b₃, fin⟩ := conjugated_dichotomy height_bound_of_growth_and_placement gp g c₁ c₂ R₀ hR hg₀ (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.AbsLe.pairSub (j := j) (zero_le_one.trans hC) (GrowthBounds.real_le_E_of_le_E (k := 1) b₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR ?_)
     rw [e₁]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -872,7 +872,7 @@ theorem graded_closure_frame_assembly : GramDeterminantBounds → BlockLieProduc
   refine ⟨2 * (c₃ + c₄), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 5) b₃)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 5) b₄)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 5) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 5) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -973,7 +973,7 @@ theorem combined_bound_implication : AnalyticUniformization.hLambdaBounds → Si
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 6) b₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 6) b₂)
     have b2 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 6) b₃)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 6) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 6) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _

@@ -14,12 +14,12 @@ open Finset Filter Topology
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation
 
-instance : slope_one_ingredients.NeBot := ⟨fun h => by
-  have h0 : ∀ᶠ _p in slope_one_ingredients, False := h ▸ eventually_bot
+instance : atTopCurryHyperfilter.NeBot := ⟨fun h => by
+  have h0 : ∀ᶠ _p in atTopCurryHyperfilter, False := h ▸ eventually_bot
   obtain ⟨_, h1⟩ := (eventually_curry_iff.1 h0).exists
   exact h1.exists.elim fun _ h2 => h2⟩
 
-def ingredientsUltrafilter : Ultrafilter (ℕ × ℕ) := Ultrafilter.of slope_one_ingredients
+def ingredientsUltrafilter : Ultrafilter (ℕ × ℕ) := Ultrafilter.of atTopCurryHyperfilter
 
 structure BoundedValuationFamily (F : Flat) (I : Finset BinaryIndex) (E : Finset ℝ) where
   Φ : ℕ × ℕ → WeightedValuationBounds (SchemeVertex E)
@@ -28,7 +28,7 @@ structure BoundedValuationFamily (F : Flat) (I : Finset BinaryIndex) (E : Finset
   le : ∀ p {X : SchemeVertex E → Type} [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ), Integral T →
     T ≠ 0 → (Φ p).val T ≤ F.val (mkLabeled T (schemeLabels E p.2 p.1))
   bdd : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : PathScheme BinaryIndex ρ κ),
-    s.IsStandard (Local2 I E) → ∃ K : ℝ, ∀ᶠ p in slope_one_ingredients, |normalizedSchemeValue (Φ p) s I p.2 p.1| ≤ K
+    s.IsStandard (Local2 I E) → ∃ K : ℝ, ∀ᶠ p in atTopCurryHyperfilter, |normalizedSchemeValue (Φ p) s I p.2 p.1| ≤ K
 
 open Classical in
 def BoundedValuationFamily.q {F : Flat} {I : Finset BinaryIndex} {E : Finset ℝ} (Φ : BoundedValuationFamily F I E) : Functional BinaryIndex :=
@@ -46,7 +46,7 @@ theorem BoundedValuationFamily.tendsto_score_q {F : Flat} {I : Finset BinaryInde
   obtain ⟨K, hK⟩ := Φ.bdd s hs
   obtain ⟨x, -, hx⟩ := isCompact_Icc.ultrafilter_le_nhds
     (ingredientsUltrafilter.map fun p => normalizedSchemeValue (Φ.Φ p) s I p.2 p.1)
-    (le_principal_iff.2 (Ultrafilter.of_le slope_one_ingredients (hK.mono fun _ hp => abs_le.1 hp)))
+    (le_principal_iff.2 (Ultrafilter.of_le atTopCurryHyperfilter (hK.mono fun _ hp => abs_le.1 hp)))
   have hq : Φ.q s = limUnder (ingredientsUltrafilter : Filter (ℕ × ℕ)) fun p => normalizedSchemeValue (Φ.Φ p) s I p.2 p.1 := by
     rw [BoundedValuationFamily.q, dite_eq_left ⟨inferInstance, inferInstance⟩]
     congr!

@@ -124,7 +124,7 @@ def HeightTransferFromQuotientBound : Prop := FinitePlaceRamificationDiscriminan
 def LocalBoundFromDiscriminantAndUniformizer : Prop := FinitePlaceRamificationDiscriminantBounds → ramifiedPlaceUniformizerBound → ∀ G, SmallTangentFrameBound G → MultilinearTangentBound G
 def HeightConductorReduction : Prop := ∀ G G', Lift G G' → SingleTangentLogSumBound G → LogHeightRadicalDiscriminantBound G'
 
-structure AuxiliaryParameterEstimates : Prop where
+structure TangentBoundReductionSteps : Prop where
   absolute : AbsoluteFrameReduction
   liftBase2 : BlockRowDetFormula
   baseInput8 : RationalRowExtension
@@ -140,7 +140,7 @@ structure AuxiliaryParameterEstimates : Prop where
   tensorInput2 : HeightTransferFromQuotientBound
   tensor : LocalBoundFromDiscriminantAndUniformizer
 
-theorem arithmetic_estimates_after_four_jumps {G : ℕ → ℕ} (s : AuxiliaryParameterEstimates) (k : CountingPrerequisites) (l : LocalEstimatePrerequisites) (g : GlobalReductionPrerequisites) (h₀ : Good G)
+theorem arithmetic_estimates_after_four_jumps {G : ℕ → ℕ} (s : TangentBoundReductionSteps) (k : CountingPrerequisites) (l : LocalEstimatePrerequisites) (g : GlobalReductionPrerequisites) (h₀ : Good G)
     (jump_iterate_property : HoldsAbove G StrongArithmeticEstimates) : HoldsAbove (jump2^[4] G) fun H =>
       SmallTangentFrameBound H ∧ SingleTangentLogSumBound H ∧ ProjectiveTangentHeightBound H ∧ MultilinearTangentBound H := by
   have t : HoldsAbove G^[99 ^ 0] StrongArithmeticEstimates := jump_iterate_property
@@ -165,7 +165,7 @@ theorem arithmetic_estimates_after_four_jumps {G : ℕ → ℕ} (s : AuxiliaryPa
   exact fun H le => ⟨(d.next h₃) H le, (u.next h₃) H le, (c.next h₃) H le,
     s.tensor k.above s.tensorStep _ ((d.next h₃) H le)⟩
 
-theorem explicit_inequalities_of_prerequisites (s : AuxiliaryParameterEstimates) (k : CountingPrerequisites) (l : LocalEstimatePrerequisites) (g : GlobalReductionPrerequisites) (j : GrowthAmplificationComputable) (e : StrongExplicitBoundStatement) :
+theorem explicit_inequalities_of_prerequisites (s : TangentBoundReductionSteps) (k : CountingPrerequisites) (l : LocalEstimatePrerequisites) (g : GlobalReductionPrerequisites) (j : GrowthAmplificationComputable) (e : StrongExplicitBoundStatement) :
     ExplicitInequalities2 :=
   have c : ∀ G : ℕ → ℕ, Computable G → Computable (jump2^[4] G) := fun _ h => j _ (j _ (j _ (j _ h)))
   ⟨c _ e.2.1, arithmetic_estimates_after_four_jumps s k l g e.1 e.2.2 const fun _ => Nat.le_refl _⟩

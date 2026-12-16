@@ -105,7 +105,7 @@ private theorem weight_sorted_eq_length_pred {d : ℕ} :
   | [_], _, _ => by simp [wordWeight]
   | a :: b :: l, hl, _ => by
     have hab : a < b := List.rel_of_pairwise_cons hl List.mem_cons_self
-    have hSignOne : exists_power_series_correction (some a) (some b) = 1 :=
+    have hSignOne : stepSign (some a) (some b) = 1 :=
       Int.sign_eq_one_of_pos (by have : (a : ℕ) < b := hab; omega)
     rw [wordWeight, hSignOne, weight_sorted_eq_length_pred (b :: l) hl.of_cons (List.cons_ne_nil _ _)]
     simp only [List.length_cons]

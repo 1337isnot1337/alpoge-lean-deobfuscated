@@ -27,10 +27,10 @@ theorem add (x : HasBoundedComplexity j R f) (y : HasBoundedComplexity j R h) : 
 theorem pow (x : HasBoundedComplexity j R f) (y : Le j R a) : HasBoundedComplexity (j + 1) R fun N => f N ^ a :=
   let ⟨_, b, c⟩ := x; ⟨_, b.mul y, c.pow a⟩
 theorem outputMatrix (hR : ContainsSpecialLinear2 R) (x : HasBoundedComplexity 99 (E k R) f) : ∃ c, c ≤ E (k + 1) R ∧ ∀ N, f N ≤ (N + 2) ^ c :=
-  let ⟨c, a, b⟩ := x; ⟨c, exists_power_series_correction hR a, b⟩
+  let ⟨c, a, b⟩ := x; ⟨c, le_E_succ_of_Le hR a, b⟩
 theorem real_ceiling_bound (hR : ContainsSpecialLinear2 R) (x : HasBoundedComplexity 98 (E k R) f) : ∃ c, c ≤ E (k + 1) R ∧ ∀ X : ℝ, 0 ≤ X → (f ⌈X⌉₊ : ℝ) ≤ (X + 2) ^ c := by
   obtain ⟨c, a, h⟩ := x
-  refine ⟨2 * c, exists_power_series_correction hR (Le.mul Le.discriminant_estimates_le_bound a), fun X hX => (show _ ≤ ((⌈X⌉₊ : ℝ) + 2) ^ c by exact_mod_cast h _).trans ?_⟩
+  refine ⟨2 * c, le_E_succ_of_Le hR (Le.mul Le.discriminant_estimates_le_bound a), fun X hX => (show _ ≤ ((⌈X⌉₊ : ℝ) + 2) ^ c by exact_mod_cast h _).trans ?_⟩
   rw [pow_mul]
   exact pow_le_pow_left₀ (by positivity) (by nlinarith [Nat.ceil_lt_add_one hX]) c
 end HasBoundedComplexity

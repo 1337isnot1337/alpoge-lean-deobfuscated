@@ -18,16 +18,16 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.SchemeTransport
 variable {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ}
 
-theorem eventually_scale_and_size_bounds : ∀ᶠ p in slope_one_ingredients, (2 : ℝ) ≤ p.1 ∧ #I ≤ p.2 := by
-  rw [slope_one_ingredients, eventually_curry_iff]
+theorem eventually_scale_and_size_bounds : ∀ᶠ p in atTopCurryHyperfilter, (2 : ℝ) ≤ p.1 ∧ #I ≤ p.2 := by
+  rw [atTopCurryHyperfilter, eventually_curry_iff]
   filter_upwards [eventually_ge_atTop 2] with L hL
   filter_upwards [Nat.hyperfilter_le_atTop (eventually_ge_atTop #I)] with j hj
   exact ⟨by exact_mod_cast hL, hj⟩
 
-theorem tendsto_fst_atTop : Tendsto (fun p : ℕ × ℕ => (p.1 : ℝ)) slope_one_ingredients atTop :=
+theorem tendsto_fst_atTop : Tendsto (fun p : ℕ × ℕ => (p.1 : ℝ)) atTopCurryHyperfilter atTop :=
   (tendsto_natCast_atTop_atTop.comp tendsto_fst).mono_left curry_le_prod
 
-theorem scheme_ultrafilter_le : (ingredientsUltrafilter : Filter (ℕ × ℕ)) ≤ slope_one_ingredients := Ultrafilter.of_le _
+theorem scheme_ultrafilter_le : (ingredientsUltrafilter : Filter (ℕ × ℕ)) ≤ atTopCurryHyperfilter := Ultrafilter.of_le _
 
 theorem tendsto_const_div_fst (K : ℝ) :
     Tendsto (fun p : ℕ × ℕ => K / (p.1 : ℝ)) ingredientsUltrafilter (𝓝 0) :=

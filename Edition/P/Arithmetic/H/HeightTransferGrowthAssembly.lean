@@ -24,9 +24,9 @@ theorem is_growth_function_const : Good const := by
 theorem valuation_separation_of_growth {G : ℕ → ℕ} (h₀ : Good G) : DivisorialLogDetSeparation :=
   have t := CombinedExplicitBoundsForm.assemble_quantitative_inputs (h₀.jump_iterate_step_bounded 3) fun _ h => size_holds_of_iterated_lift _ _ ⟨h₀, h⟩
   divisorial_valuation_criterion (fun B => SmoothLocalNormal.isIntegrallyClosed_of_smooth_local ℚ B) exists_valuation_overring_not_mem
-    (Cone.slope_one_ingredients.divisors Cone.slope_one_ingredients.present
-      (CombinedExplicitBoundsForm.slope_one_ingredients.divisorData t.firstInput3 t.extension6 t.derivativeInput)
-      (CombinedExplicitBoundsForm.slope_one_ingredients.dualExtension t.extension6 t.dual t.ext))
+    (Cone.cone_height_reduction_steps.divisors Cone.cone_height_reduction_steps.present
+      (CombinedExplicitBoundsForm.log_jacobian_and_span_steps.divisorData t.firstInput3 t.extension6 t.derivativeInput)
+      (CombinedExplicitBoundsForm.log_jacobian_and_span_steps.dualExtension t.extension6 t.dual t.ext))
 
 theorem height_transfer_from_companion : CombinedBoundsToCommonSectionMultiplier :=
   have hCompanion := analytic_charts_from_atlas_weights second_effective_companion (principal_weight_comparison_facts second_effective_companion) (atlas_weights_from_jacobian_hypotheses second_effective_companion)

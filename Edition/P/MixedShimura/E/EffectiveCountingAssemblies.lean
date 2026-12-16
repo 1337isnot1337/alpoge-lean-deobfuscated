@@ -25,7 +25,7 @@ theorem analytic_curve_counting_of_siegel (hC : MixedShimura2.EffectiveSiegelLem
   refine ⟨e₁ + 2 * d * d + 1, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 10) k₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 10 hd₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 10) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 10) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -204,7 +204,7 @@ theorem lattice_span_of_lie_and_jacobi (h1 : MixedShimura2.LieBlockAlgebraStatem
   set C := 2 * (g + r) + 2 with hC
   refine ⟨(C + 1) * 8, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hF₀.s)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hF₀.hundred_le_lam ?_)
     rw [hC]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -410,7 +410,7 @@ theorem uniform_entry_bound_of_projection (l1 : coefficientNorm2) (e1 : ThetaMat
     rw [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]; exact hF₀.c (by omega) (by omega))
   refine ⟨2 * c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 1) k₁)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hF₀.hundred_le_lam ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hF₀.hundred_le_lam ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible apply GrowthBounds.Le.add
@@ -513,7 +513,7 @@ theorem gram_bound_of_one_point_positivity (pos : GlobalPositivityFromOnePoint) 
   refine ⟨(Fintype.card p + 1) * Fintype.card p + 1 + c₀ + Fintype.card p, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 1) k₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 1 hd₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _

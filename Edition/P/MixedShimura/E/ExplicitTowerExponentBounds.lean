@@ -33,7 +33,7 @@ theorem exists_explicit_integral_idempotent (l1 : coefficientNorm2) (exists_unif
   have hDimBound4 := ZilberPink3.R.card_symplectic_index_le hB₀ hg₀
   set n := Fintype.card (SymplecticIndex g)
   obtain ⟨c₂, hCTwoBound, h2⟩ := ZilberPink3.R.exists_const_mul_pow_le_pow (n + n * n + 4) (2 * (2 * c₁ + 2))
-  refine ⟨c₂ * c₁, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 6) hB₀ ?_) (by norm_num); rw [hCTwoBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c₂ * c₁, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 6) hB₀ ?_) (by norm_num); rw [hCTwoBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun 𝔥 τ N ε ad sp e1 e2 e3 hSub16 => ?_⟩
   let ι := {A : MatrixFamily g ℤ // Control N A ∧ intToRat A ∈ 𝔥} × (SymplecticIndex g × SymplecticIndex g)
   have cm : ∀ X : MatrixFamily g ℚ, (∀ i : ι, (intToRat i.1.1 * X - X * intToRat i.1.1) i.2.1 i.2.2 = 0) → ∀ A ∈ 𝔥, A * X = X * A :=
@@ -224,7 +224,7 @@ theorem explicit_unipotent_level_bound (F : Frame2) (locUnif : LocalUniformizati
   obtain ⟨c₃, hConst10, hc3Spec⟩ := exists_explicit_integral_idempotent F.l1 exists_uniform_linear_system_bound g R₀ hB₀ hg₀
   have hDimBound4 := ZilberPink3.R.card_symplectic_index_le hB₀ hg₀
   obtain ⟨c₄, hCFourBound, hc4Spec⟩ := ZilberPink3.R.exists_const_mul_pow_le_pow (Fintype.card (SymplecticIndex g) + 1) (((c₁ + 2) * c₂ + 2) * (c₃ + 1) * 4)
-  refine ⟨c₄, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 11) hB₀ ?_) (by norm_num); rw [hCFourBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c₄, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 11) hB₀ ?_) (by norm_num); rw [hCFourBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun G _ ρ π 𝒯 R N D r1 r2 hNe29 a ha red sz ad s hs nu => ?_⟩
   have m := D.mem
   obtain ⟨𝔮, hOneLeZ2, hTransfer49, hQuadForm, hQuadSpec⟩ := hc1Spec a N red sz
@@ -315,7 +315,7 @@ theorem explicit_unipotent_level_holds (F : Frame2) (locUnif : LocalUniformizati
   fun g r R₀ hB₀ hg₀ hr₀ => by
   obtain ⟨c₀, hc, hc₀, red⟩ : ∃ c₀ : ℝ, 0 < c₀ ∧ c₀⁻¹ ≤ GrowthBounds.E 1 R₀ ∧ ∀ τ ∈ siegelProof g, ∃ γ : SubFamily g, IsReduced3 c₀ (act2 γ.1 τ) :=
     ⟨1 / N.reduce2 g, by unfold N.reduce2; positivity, by
-      rw [one_div, inv_inv]; exact Nat.cast_le.2 (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hB₀ ?_) (by norm_num); unfold N.reduce2; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+      rw [one_div, inv_inv]; exact Nat.cast_le.2 (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hB₀ ?_) (by norm_num); unfold N.reduce2; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
       fun τ h => ((red g).1 τ h).imp fun _ => (red g).2 _⟩
   obtain ⟨c, hcUpper, e0⟩ := explicit_unipotent_level_bound F locUnif overflow_le_bucket_capacity energyBounds hAdmissible42 ms bounded_lie_generators_holds exists_uniform_linear_system_bound g r hc R₀ hB₀ hg₀ hr₀ hc₀
   refine ⟨c, hcUpper, fun G _ ρ π 𝒯 R N D r1 r2 hNe29 a ha sz ad s hs nu => ?_⟩
@@ -362,7 +362,7 @@ variable {g r : ℕ}
 theorem explicit_small_sub_special_holds (F : Frame2) (locUnif : LocalUniformization) (hAdmissible42 : UnipotentDecompositionStatement) : SpecialUpToSmallSubStatement := fun g r R₀ hB₀ hg₀ _ => by
   have hDimBound4 := ZilberPink3.R.card_symplectic_index_le hB₀ hg₀
   obtain ⟨c, hcBound, hc⟩ := ZilberPink3.R.exists_const_mul_pow_le_pow ((Fintype.card (SymplecticIndex g) + 2) ^ 10) (2 * 10)
-  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hB₀ ?_) (by norm_num); rw [hcBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hB₀ ?_) (by norm_num); rw [hcBound]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun X 𝔲 u T h ⟨γ, N, hγ, hN, e, 𝔨, B, v₀, hv0, e1, e2, _, bv, sk, s1, s2, k1_2, k2, hMem89, hWitness, hWidthBound, hMNonneg24⟩ => ?_⟩
   have m := (F.action_mem_and_complexStructure h hγ).1
   have ii := F.action_inv_cancel h hγ
@@ -435,7 +435,7 @@ theorem exists_explicit_level_operator (height_bound_of_growth_and_placement : u
   obtain ⟨c₃, hConst10, height_bound_of_growth_and_placement⟩ := height_bound_of_growth_and_placement G R₀ hB₀ hg₀
   obtain ⟨c₄, hCFourGrowth, gp⟩ := gp ((SymplecticIndex G × SymplecticIndex G) × (SymplecticIndex G × SymplecticIndex G)) _ (hB₀.E 1) (ZilberPink3.R.card_symplectic_index_fourth_le hB₀ hg₀)
   rw [GrowthBounds.E_comp] at hCFourGrowth
-  refine ⟨c₃ + 1 + c₄, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 4) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c₃ + 1 + c₄, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 4) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun Γ _ σ σ' α α' A y K B gen f f' hB hy s s' => ?_⟩
   obtain ⟨b, -⟩ := height_bound_of_growth_and_placement Γ _ _ A _ _ hB hy fun a ha => ⟨(s a ha).1, (s a ha).2, s' a ha⟩
   let e : TensorMatrix G ℤ →+ ((SymplecticIndex G × SymplecticIndex G) × (SymplecticIndex G × SymplecticIndex G) → ℤ) := AddMonoidHom.mk' (fun y q => y q.1 q.2) fun _ _ => rfl
@@ -470,7 +470,7 @@ theorem explicit_statement_of_inputs (F : Frame2) (exists_singleton_norm_lower_b
   rw [GrowthBounds.E_comp] at hcTwoBound
   obtain ⟨c₃, hConst10, e2⟩ := e2 g r R₀ hB₀ hg₀ hr₀
   obtain ⟨c₄, hCFourBound, pb⟩ := GrowthBounds.exists_pow_bound_const_mul 3 (c₁ + c₂ + 1)
-  refine ⟨c₁ + c₂ + (c₁ + 2) * c₃ + c₄, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 40) hB₀ ?_) (by norm_num); rw [hCFourBound, Nat.ceil_ofNat]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c₁ + c₂ + (c₁ + 2) * c₃ + c₄, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 40) hB₀ ?_) (by norm_num); rw [hCFourBound, Nat.ceil_ofNat]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun X hX => ?_⟩
   obtain ⟨B, hBBound, e1⟩ := e1 g r M (2 ^ X ^ c₁) (R₀ + 2 ^ X ^ c₁) (hB₀.mono (Nat.le_add_right _ _)) (le_add_right hg₀)
     (le_add_right hr₀) (le_add_right hMBound) (Nat.le_add_left _ _)

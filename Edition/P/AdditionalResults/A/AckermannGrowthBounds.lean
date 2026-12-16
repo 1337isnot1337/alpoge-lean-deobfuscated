@@ -82,7 +82,7 @@ theorem level_bound_properties (a R X : ℕ) (hR : ContainsSpecialLinear2 R) : X
       rw [pow_succ]
       exact Nat.mul_le_mul (Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left (by omega) _))
         (Nat.le_add_right X 2)
-    have hl : (E 1 R + 1 + (E 1 R + 1)) * 2 ≤ E 2 R := exists_power_series_correction (k := 1) hR (by
+    have hl : (E 1 R + 1 + (E 1 R + 1)) * 2 ≤ E 2 R := le_E_succ_of_Le (k := 1) hR (by
       repeat' first | exact Le.pairSub le_rfl | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul)
     calc (E 1 R * X * (E 1 R * X)) ^ 2 ≤ ((X + 2) ^ (E 1 R + 1) * (X + 2) ^ (E 1 R + 1)) ^ 2 :=
           Nat.pow_le_pow_left (Nat.mul_le_mul hF hF) 2

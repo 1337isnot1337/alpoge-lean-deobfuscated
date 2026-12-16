@@ -90,9 +90,9 @@ theorem lifted_constraints_of_frobenius_data (hL : FrobeniusDataAtScale) {T : Ru
     refine le_trans (le_of_eq ?_) (Nat.cast_le.2 hConstLe)
     push_cast
     norm_num
-  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (contains_special_linear_of_bounds hT hK hHolomorphicLog) hQ hHypTail hTSpec
+  obtain ⟨s₁, s₂⟩ := scaling_reduction_steps.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (contains_special_linear_of_bounds hT hK hHolomorphicLog) hQ hHypTail hTSpec
   obtain ⟨S, num, hNumSpec, sizes⟩ := hL d (DegreeConstants.degree_estimates_two_thousand d) T.n J t _ n0 hT hK hHolomorphicLog s₁ s₂
-  exact stage_constraints_of_preliminaries infinite_depth_scaling_laws slope_one_ingredients ⟨num, hNumSpec, hQ, n0, hHypTail, hTSpec, sizes⟩ hyp
+  exact stage_constraints_of_preliminaries infinite_depth_scaling_laws scaling_reduction_steps ⟨num, hNumSpec, hQ, n0, hHypTail, hTSpec, sizes⟩ hyp
     (Nat.pow_le_pow_right (by omega) (by omega))
 
 open LiftedConstraints in

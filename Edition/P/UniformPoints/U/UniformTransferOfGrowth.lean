@@ -54,7 +54,7 @@ theorem exists_linearIndependent_family_of_reduction_spans (left_supplement_of_b
     obtain ⟨fL, -, -, hPowPart, lL, -, mp⟩ := pow.2 Ω R hD.fg interp L _ ι scale2
     have := boundedStrip_of_finiteType2 (hFG12.trans fL)
     obtain ⟨M, hSmulFixed, hDepthCeil, sM⟩ := hM _ L ι scale2
-    obtain ⟨n, w, T, lw, hw, hT⟩ := exists_power_series_correction hW hU ψ ι (lL _ ψ li) hF' hB hSmulFixed (fun g hg => exists_coeffs_of_mem_prod_map_span ψ ι (hDepthCeil g hg).2)
+    obtain ⟨n, w, T, lw, hw, hT⟩ := exists_antisymmetrized_blockDetProduct_reduction hW hU ψ ι (lL _ ψ li) hF' hB hSmulFixed (fun g hg => exists_coeffs_of_mem_prod_map_span ψ ι (hDepthCeil g hg).2)
       (by
         filter_upwards [hU sM, hm] with p h1 h2
         intro _ T e

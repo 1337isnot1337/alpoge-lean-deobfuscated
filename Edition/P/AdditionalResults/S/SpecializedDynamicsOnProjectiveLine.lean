@@ -20,7 +20,7 @@ open scoped Classical
 variable {δ : ℕ} (S : DescentSequence δ) {f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2}
 def exists_fin_range_cover_of_encard_le (n : ℕ) (j : ℤ) : ℕ := (S.d n).C.e (S.level2 n j)
 def specializedSelfMap (n : ℕ) (j : ℤ) : SupplementaryConditions.HomogeneousSelfMap Qbar 1 (exists_fin_range_cover_of_encard_le S n j) := ((S.d n).C.φ (S.level2 n j)).map (S.d n).σ
-theorem exists_power_series_correction (hf : S.isLimitMap f) (j : ℤ) : ∀ᶠ n in hyperfilterNat, 0 < exists_fin_range_cover_of_encard_le S n j ∧ exists_fin_range_cover_of_encard_le S n j ≤ δ ^ 2 ∧ exists_fin_range_cover_of_encard_le S n j * S.m n (j + 1) = δ * S.m n j ∧
+theorem eventually_specializedSelfMap_step (hf : S.isLimitMap f) (j : ℤ) : ∀ᶠ n in hyperfilterNat, 0 < exists_fin_range_cover_of_encard_le S n j ∧ exists_fin_range_cover_of_encard_le S n j ≤ δ ^ 2 ∧ exists_fin_range_cover_of_encard_le S n j * S.m n (j + 1) = δ * S.m n j ∧
     ∃ c : Qbar, c ≠ 0 ∧ ∀ i, bind₁ (specializedSelfMap S n j).F (S.ι n (j + 1) i) = C c * bind₁ (S.ι n j) (S.specializePoly n (f.F i)) := by
   filter_upwards [S.eventually_index_shift j 1, hf.2] with n ⟨_, l1, routing_lower_bound⟩ b
   rw [Nat.cast_one] at l1
@@ -36,7 +36,7 @@ theorem exists_power_series_correction (hf : S.isLimitMap f) (j : ℤ) : ∀ᶠ 
   rw [not_not.1 (mt ((specializedSelfMap S n j).bind_ne_zero_of_pos_degree e0) (not_not.2 ((k i).trans (by rw [z, map_zero, zero_mul])))), map_zero]
 theorem eventually_pull_bind_eq_C_mul (hf : S.isLimitMap f) (j : ℤ) {A : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2} {d : ℕ} (h : A.IsHomogeneous d) : ∀ᶠ n in hyperfilterNat, ∃ c : Qbar, c ≠ 0 ∧
     bind₁ (specializedSelfMap S n j).F (bind₁ (S.ι n (j + 1)) (S.specializePoly n A)) = C c * bind₁ (S.ι n j) (S.specializePoly n (f.pull A)) := by
-  filter_upwards [exists_power_series_correction S hf j, S.specialize_bind f.F A] with n ⟨_, _, _, c, c0, e⟩ b
+  filter_upwards [eventually_specializedSelfMap_step S hf j, S.specialize_bind f.F A] with n ⟨_, _, _, c, c0, e⟩ b
   refine ⟨c ^ d, pow_ne_zero _ c0, ?_⟩
   rw [show S.specializePoly n (f.pull A) = _ from b, bind₁_bind₁, bind₁_bind₁, funext e, map_pow]
   exact ArithmeticBackground.aeval_smul_of_is_homogeneous (S.specialize_isHomogeneous h n) (C c) _
@@ -44,11 +44,11 @@ theorem hundred_le_lam (hf : S.isLimitMap f) (u : S.TendsToInfinity) (j : ℤ) :
   have := S.two
   induction j using Int.induction_on with
   | zero => exact u.eventually_ge_atTop
-  | succ i ih => exact fun K => ((ih (δ * K)).and (exists_power_series_correction S hf i)).mono fun n ⟨a, _, b, c, _⟩ =>
+  | succ i ih => exact fun K => ((ih (δ * K)).and (eventually_specializedSelfMap_step S hf i)).mono fun n ⟨a, _, b, c, _⟩ =>
       Nat.le_of_mul_le_mul_left (c := δ ^ 2) (by nlinarith [Nat.mul_le_mul_right (S.m n (i + 1)) b]) (by positivity)
   | pred i ih =>
     intro K
-    filter_upwards [ih (δ * K), exists_power_series_correction S hf (-i - 1)] with n a ⟨b, _, c, _⟩
+    filter_upwards [ih (δ * K), eventually_specializedSelfMap_step S hf (-i - 1)] with n a ⟨b, _, c, _⟩
     rw [sub_add_cancel] at c
     exact Nat.le_of_mul_le_mul_left (c := δ) (a.trans ((Nat.le_mul_of_pos_left _ b).trans_eq c)) (by omega)
 theorem eventually_cmFixed_eq_pointToModel (j : ℤ) (a : Place2) : ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n (S.p j a) = point2 (S.ι n j) (a.at n).rep :=
@@ -96,7 +96,7 @@ theorem card_preimage_bound (hf : S.isLimitMap f) (u : S.TendsToInfinity) {baseS
       obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by ring⟩
       obtain ⟨K, h⟩ := ih (v + 1) i
       refine ⟨K * δ + 2 * δ ^ 2 * δ ^ (w + 1), ?_⟩
-      filter_upwards [h, ln i, h1 v i, exists_power_series_correction S hf i] with n ⟨T, t1, t2⟩ l p ⟨e0, e1, e2, _⟩
+      filter_upwards [h, ln i, h1 v i, eventually_specializedSelfMap_step S hf i] with n ⟨T, t1, t2⟩ l p ⟨e0, e1, e2, _⟩
       obtain ⟨T', s1, s2⟩ := l.card_preimage_bound T
       refine ⟨T', Nat.le_of_mul_le_mul_left ?_ e0, fun b x => s2 b fun a y => t2 a (p a (y ▸ x))⟩
       generalize exists_fin_range_cover_of_encard_le S n i = e at e0 e1 e2 s1

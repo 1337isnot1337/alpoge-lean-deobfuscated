@@ -178,7 +178,7 @@ theorem span_bound_generator_mul_linear (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : �
     have := integer_house_nonneg2 π₀
     nlinarith
 
-theorem HasBoundedExpansion.exists_power_series_correction (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : ℕ → 𝓞 L}
+theorem HasBoundedExpansion.mul_const_linear (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : ℕ → 𝓞 L}
     (hP : P = C π₀ + X * ∑ l ∈ range k, C (lam l) * X ^ l) {B K : ℝ} {G : (𝓞 L)[X]}
     (h : HasBoundedExpansion P k D B G) (a b : 𝓞 L)
     (hK : integerHouse2 π₀ * integerHouse2 a + integerHouse2 b * (integerHouse2 π₀ + 1 + ∑ l ∈ range k, integerHouse2 (lam l)) ≤ K) :
@@ -209,7 +209,7 @@ theorem DegreeCompatible.mul_linear (hk : 1 ≤ k) {π₀ : 𝓞 L} {lam : ℕ �
     (h : DegreeCompatible P k D π₀ B F) (a b : 𝓞 L)
     (hK : integerHouse2 π₀ * integerHouse2 a + integerHouse2 b * (integerHouse2 π₀ + 1 + ∑ l ∈ range k, integerHouse2 (lam l)) ≤ K) :
     DegreeCompatible P k (D + 1) π₀ (B * K) (F * (C a * X + C b)) := by
-  have := HasBoundedExpansion.exists_power_series_correction hk hP h a b hK
+  have := HasBoundedExpansion.mul_const_linear hk hP h a b hK
   unfold DegreeCompatible
   convert this using 1
   rw [pow_succ]

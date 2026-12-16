@@ -233,7 +233,7 @@ private lemma int_sign_eq_of_same_sign {m n : ℤ} (h : (0 < m ∧ 0 < n) ∨ (m
   · rw [Int.sign_eq_neg_one_of_neg h1, Int.sign_eq_neg_one_of_neg h2]
 
 private lemma stepWeight_congr_left (hab : (b : ℕ) = a + 1) {o o' r : Option (Fin (d + 2))} (h : optABEquiv a b o o')
-    (hr : optNotAB a b r) : exists_power_series_correction o r = exists_power_series_correction o' r := by
+    (hr : optNotAB a b r) : stepSign o r = stepSign o' r := by
   rcases h with ⟨rfl, -⟩ | ⟨p, q, rfl, rfl, hp, hq⟩
   · rfl
   cases r with
@@ -247,7 +247,7 @@ private lemma stepWeight_congr_left (hab : (b : ℕ) = a + 1) {o o' r : Option (
     rcases hp with rfl | rfl <;> rcases hq with rfl | rfl <;> omega
 
 private lemma stepWeight_congr_right (hab : (b : ℕ) = a + 1) {o r r' : Option (Fin (d + 2))} (ho : optNotAB a b o)
-    (h : optABEquiv a b r r') : exists_power_series_correction o r = exists_power_series_correction o r' := by
+    (h : optABEquiv a b r r') : stepSign o r = stepSign o r' := by
   rcases h with ⟨rfl, -⟩ | ⟨p, q, rfl, rfl, hp, hq⟩
   · rfl
   cases o with
@@ -261,7 +261,7 @@ private lemma stepWeight_congr_right (hab : (b : ℕ) = a + 1) {o r r' : Option 
     rcases hp with rfl | rfl <;> rcases hq with rfl | rfl <;> omega
 
 private lemma wordWeight_append_singleton (hSmallCover : ReducedWordWeightProperties) (L : List (Fin (d + 2))) (i : Fin (d + 2)) :
-    wordWeight (L ++ [i]) = wordWeight L + exists_power_series_correction L.getLast? (some i) := by
+    wordWeight (L ++ [i]) = wordWeight L + stepSign L.getLast? (some i) := by
   rw [(hSmallCover (d + 2)).2.1 L [i]]
   rw [List.head?_cons, show wordWeight [i] = 0 from rfl, add_zero]
 
@@ -345,7 +345,7 @@ private lemma wordWeight_diff_mul_ab (hN : UniqueNormalization) (hw : wordAction
   have hWeightOne : ∀ t', wordWeight (blockWord ε 1 w t') = reducedWordWeight (exists_conjugating ε w t') := fun t' => rfl
   have hWeightPhi : ∀ t', wordWeight (blockWord ε' φ w t') = reducedWordWeight (exists_conjugating ε' w (φ t')) := fun t' => rfl
   have hsplit : ∀ (E : Fin (d + 2) → Sym2 V) (ψ : MulAut (Order.InvolutionGroup (d + 2))) (t' : Order.InvolutionGroup (d + 2)),
-      wordWeight (stackWord E ψ s ++ blockWord E ψ w t') = wordWeight (stackWord E ψ s) + exists_power_series_correction (stackWord E ψ s).getLast? (blockWord E ψ w t').head? +
+      wordWeight (stackWord E ψ s ++ blockWord E ψ w t') = wordWeight (stackWord E ψ s) + stepSign (stackWord E ψ s).getLast? (blockWord E ψ w t').head? +
         wordWeight (blockWord E ψ w t') := fun E ψ t' => (hSmallCover (d + 2)).2.1 _ _
   rw [hsplit, hsplit, hsplit, hsplit, hl,
     ← stepWeight_congr_right hab hout (blockWord_head_abEquiv hN hw hc hti), ← stepWeight_congr_right hab hout (blockWord_head_abEquiv hN hw hc hB.1),

@@ -111,7 +111,7 @@ theorem gram_box_le_gram_add_error (U : LocalApproximationData h p ℓ A ρ o) (
       rw [e]
       split_ifs
       · exact Or.inl rfl
-      · exact Or.inr (Or.inr (IndicatorFacts.exists_power_series_correction U hρ (le_of_eq (by rw [hc, hB])) y u hY z w hz hap a))
+      · exact Or.inr (Or.inr (IndicatorFacts.step_indicator_shift_le_add U hρ (le_of_eq (by rw [hc, hB])) y u hY z w hz hap a))
       · exact Or.inr (Or.inl rfl))
   have hNormDecomp : ∀ x, norm2 (U.s.toReductionData7.reduce2 x) = norm2 x := fun x => (U.s.toReductionData7.res.degree_reduce x).2
   have hDistDecomp : ∀ x x', dist (U.s.toReductionData7.reduce2 x) (U.s.toReductionData7.reduce2 x') ≤ dist x x' :=

@@ -33,7 +33,7 @@ theorem rule_of_scale_and_sizes : RuleLiftOfScaleAndFrame := by
     refine le_trans (le_of_eq ?_) (Nat.cast_le.2 hConstLe)
     push_cast
     norm_num
-  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (containsSpecialLinear_of_bounds hT hK (log_le_of_sqrt_bound n0 hT hK depth)) hQ hSpec ht
+  obtain ⟨s₁, s₂⟩ := scaling_reduction_steps.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (containsSpecialLinear_of_bounds hT hK (log_le_of_sqrt_bound n0 hT hK depth)) hQ hSpec ht
   obtain ⟨S, num, hSSpec, sizes⟩ := hL d (DegreeConstants.degree_estimates_two_thousand d) T.n J t _ n0 hT hK depth s₁ s₂
   exact goodPrimeLift_of_frameReduction ⟨num, hSSpec, hQ, n0, hSpec, ht, sizes⟩ hyp hl ((Nat.cast_nonneg _).trans hBound)
     (((Nat.pow_le_pow_right (by omega) (by norm_num)).trans (Nat.le_mul_of_pos_right _ (by positivity))).trans

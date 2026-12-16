@@ -23,7 +23,7 @@ theorem integer_lattice_cramer_bounds_holds : IntegerLatticeCramerBounds := by
   intro p _ R₀ hR hg₀
   refine ⟨2 * Fintype.card p ^ 2 + 4 * Fintype.card p + 1, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible apply GrowthBounds.Le.add
@@ -112,7 +112,7 @@ theorem gram_reduction : GlobalPositivityFromOnePoint → IntegerLatticeCramerBo
   refine ⟨(Fintype.card p + 1) * Fintype.card p + 1 + c₀ + Fintype.card p, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) b₁)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -202,7 +202,7 @@ theorem heightBound_of_stabilizer : StabilizerFixesCentralizerModLevel → Twist
   set N := Fintype.card (SymplecticIndex g × SymplecticIndex g) with hN
   refine ⟨Module.finrank ℝ (TensorMatrix g ℝ) + 2 * (N + 2), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     rw [Module.finrank_matrix, Module.finrank_self, hN]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -394,7 +394,7 @@ theorem commutator_bound_implication : GramTraceBound → HodgeFormRealization �
   obtain ⟨c, e₁, hc⟩ := GrowthBounds.exists_pow_bound_const_mul ((P * P : ℕ) * 4 * ((P * P).factorial * ((P : ℝ) ^ 4 + 1) ^ (P * P))) (2 + 2 * (P * P))
   refine ⟨c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     rw [e₁, hP]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -489,7 +489,7 @@ theorem orbit_commutes_or_bounded_modulus (height_bound_of_growth_and_placement 
   refine ⟨(c₁ * (c₁ + 1) + 1) * c₂, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 3) b₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 3) b₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 3) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 3) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _

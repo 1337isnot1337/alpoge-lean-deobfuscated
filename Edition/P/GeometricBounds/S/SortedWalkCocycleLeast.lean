@@ -88,12 +88,12 @@ private lemma sorted_walk_split_head_le (ε : Fin d → Sym2 V) : ∀ (L : List 
           exact lt_asymm h1 h2
       · exact sorted_walk_split_head_le ε L hL.2 v u combined_hypotheses hK j hj hx ha
 
-private lemma orientSign_of_lt {a b : Fin d} (h : a < b) : exists_power_series_correction (some a) (some b) = 1 := by
-  simp only [exists_power_series_correction]
+private lemma orientSign_of_lt {a b : Fin d} (h : a < b) : stepSign (some a) (some b) = 1 := by
+  simp only [stepSign]
   exact Int.sign_eq_one_of_pos (by have := Fin.lt_def.1 h; omega)
 
-private lemma orientSign_of_gt {a b : Fin d} (h : b < a) : exists_power_series_correction (some a) (some b) = -1 := by
-  simp only [exists_power_series_correction]
+private lemma orientSign_of_gt {a b : Fin d} (h : b < a) : stepSign (some a) (some b) = -1 := by
+  simp only [stepSign]
   exact Int.sign_eq_neg_one_of_neg (by have := Fin.lt_def.1 h; omega)
 
 theorem coxeter_cocycle_least : wordLawsImpliesLeastDefect := by
@@ -127,7 +127,7 @@ theorem coxeter_cocycle_least : wordLawsImpliesLeastDefect := by
         exact absurd (by rw [← hr.2, hr']; rfl) hp1
       · simp only [List.head?_cons, List.head?_nil]
         rw [orientSign_of_lt (hOrder a (by simp [hu]) b rfl)]
-        simp [exists_power_series_correction]
+        simp [stepSign]
   · have hx : (walkTrace ε v u).1 ∈ ε c := walk_endpoint_mem_of_full ε v u w'' c (by rw [← hr']; exact hProp)
     have hcMem : c ∈ (List.finRange (d + 2)).filter (· ∈ S) := by
       simpa using hrS c (by rw [hr']; simp)
@@ -135,7 +135,7 @@ theorem coxeter_cocycle_least : wordLawsImpliesLeastDefect := by
     rcases hu : u.getLast? with _ | a
     · obtain ⟨b, hb, hLe55⟩ := hListAux c hcMem hx (by simp [hu])
       rw [hb, List.head?_cons, orientSign_of_lt (lt_of_le_of_ne hLe55 (hbc b hb))]
-      simp [exists_power_series_correction]
+      simp [stepSign]
     · have hac : a ≠ c := by
         have := (hr' ▸ hr.1 : IsReducedWord (u ++ c :: w''))
         rw [IsReducedWord, List.isChain_append] at this
@@ -147,7 +147,7 @@ theorem coxeter_cocycle_least : wordLawsImpliesLeastDefect := by
         norm_num
       · rcases hWitness : v'.head? with _ | b
         · rw [List.head?_cons, orientSign_of_gt hlt]
-          simp [exists_power_series_correction]
+          simp [stepSign]
         · have hab := hOrder a (by simp [hu]) b (by simp [hWitness])
           rw [List.head?_cons, orientSign_of_lt hab, orientSign_of_gt (hlt.trans hab), orientSign_of_gt hlt]
           norm_num

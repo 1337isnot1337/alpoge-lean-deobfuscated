@@ -152,7 +152,7 @@ theorem exists_root_of_pow_eq [Fintype α] (h : Lower m a x f) {Q : MvPolynomial
 end
 
 open MvPolynomial in
-theorem exists_power_series_correction [Fintype α] (m : MonomialOrder α) (ν : α →₀ ℕ) (s : Finset (α →₀ ℕ)) (hs : ∀ μ, μ ∈ s ↔ m.toSyn μ < m.toSyn ν)
+theorem exists_poly_eval_coeff_eq_zero [Fintype α] (m : MonomialOrder α) (ν : α →₀ ℕ) (s : Finset (α →₀ ℕ)) (hs : ∀ μ, μ ∈ s ↔ m.toSyn μ < m.toSyn ν)
     {τ : α → ℂ} {φ : MvPowerSeries α ℂ} {P : MvPolynomial (Option α) ℂ} (P0 : P ≠ 0) (hP : ∀ μ, Z A (P.coeff μ))
     (hτ : ∀ i, HasBoundedDenominator3 B (τ i)) (hφ : ∀ μ ∈ s, HasBoundedDenominator3 B (φ.coeff μ))
     (e : aeval (fun o : Option α => o.elim φ fun i => .C (τ i) + .X i) P = 0) : ∃ F : Polynomial ℂ, F ≠ 0 ∧ F.eval (φ.coeff ν) = 0 ∧
@@ -241,7 +241,7 @@ theorem power_series_coeff_height_bound (lead : ∀ (B : ℝ) (F : Polynomial �
       obtain ⟨c, hc⟩ := un f.toFinset fun μ k => ih μ (f.mem_toFinset.1 k)
       refine ⟨Fintype.card (Option (Fin d)) + f.toFinset.card + (Fintype.card (Fin d) + f.toFinset.card) + 3 + (c + 1 + 1),
         fun X τ φ P a b e g i j => ?_⟩
-      obtain ⟨F, hFirstFamily, pairedRowProduct, BinaryField⟩ := exists_power_series_correction m ν _ (fun _ => f.mem_toFinset) b g (fun l => (i l).mono (Real.exp_le_exp.2
+      obtain ⟨F, hFirstFamily, pairedRowProduct, BinaryField⟩ := exists_poly_eval_coeff_eq_zero m ν _ (fun _ => f.mem_toFinset) b g (fun l => (i l).mono (Real.exp_le_exp.2
         (le_self_pow₀ (by linarith) c.succ_ne_zero))) (fun μ k => hc μ k X τ φ P a b e g i j) j
       exact (lead _ F _ hFirstFamily pairedRowProduct BinaryField).mono (discriminant_estimates_le_bound a e (cs P))
   obtain ⟨c, hc⟩ := un (Finsupp.finite_of_degree_le J).toFinset fun ν _ => all ν

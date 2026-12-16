@@ -36,7 +36,7 @@ theorem chart_lift_rigidity : PowerSeriesDeformationUnique := PureShimura2.Latti
       have hDerivConst : ∀ c, d (C c) = 0 := fun c => MvPowerSeries.ext fun t => by
         classical
         rw [hd, coeff_C]; split_ifs with q <;> simp [q]
-      exact exists_power_series_correction (K.hRelation3 P) ok P constantCoeff (orderIdeal3 s) (coeff s).toAddMonoidHom coeff_mul_of_mem_orderIdeal d (hw ▸ (P.1.pow _).mul w.isRegular)
+      exact map_sub_eq_zero_of_isGaugeCompatible (K.hRelation3 P) ok P constantCoeff (orderIdeal3 s) (coeff s).toAddMonoidHom coeff_mul_of_mem_orderIdeal d (hw ▸ (P.1.pow _).mul w.isRegular)
         (fun u => (hd u 0).trans (by simp)) (hd · s) (fun u q t l => by rw [hd, q t l, mul_zero]) (f _).1 (f _).1 ((f _).2 d hDerivConst)
         ((f _).2 d hDerivConst) (det_isRegular_of_mul_eq_smul (g' := Γ'.map constantCoeff) (P.1.pow N) (by
           rw [← Matrix.map_mul, e]; ext i j; simp [one_apply, apply_ite constantCoeff])) e1 (fun r t l => (ih t l).1 r)

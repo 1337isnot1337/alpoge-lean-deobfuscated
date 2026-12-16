@@ -97,7 +97,7 @@ theorem exists_fin_range_cover_of_encard_le (bounded_integral_coefficient_space 
         rw [← hφ, map_mul, map_imageForm, permutationTags, U, aeval_C, ← (hu i).2.1, ← U]; rfl)
       rw [aeval_bind₁, map_mul, map_imageForm, permutationTags, U', aeval_C] at this
       exact (congrFun (U' _) i).symm.trans this
-    have hTagBound := exists_power_series_correction hTagCapacity (u := g *ᵥ z) (v := singleScale y (g *ᵥ z)) fun i => by
+    have hTagBound := mul_algebraicTupleLogHeight_le_of_pow_eq_sum hTagCapacity (u := g *ᵥ z) (v := singleScale y (g *ᵥ z)) fun i => by
       have := tr (linearCombination6 (g i) X ^ (t + δ)) (∑ l, dyadicPairEntry (C ∘ y) (fun i => linearCombination6 (g i) X) i l * singleScale (C ∘ y) (fun i => linearCombination6 (g i) X) l) (by
         simp only [map_pow, map_sum, map_mul, map_imageForm, map_powerForm, permutationTags, U]
         exact (congrArg (· ^ (t + δ)) (congrFun U i)).trans (hu i).2.2)

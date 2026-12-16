@@ -16,7 +16,7 @@ namespace ModularUnlikelyIntersections.H.NormalizedMonomialReduction
 open Metric Finset
 
 
-theorem exists_power_series_correction {κ : Type} [Fintype κ] (m : ℕ) (hm : Fintype.card κ ≤ m) (ch : ℂ → κ → ℂ)
+theorem exists_differentiable_dominant_coord_approx {κ : Type} [Fintype κ] (m : ℕ) (hm : Fintype.card κ ≤ m) (ch : ℂ → κ → ℂ)
     (hd : DifferentiableOn ℂ ch (ball 0 1)) (hb : ∀ q ∈ ball (0 : ℂ) 1, ‖ch q‖ ≤ 2)
     (h0 : ‖ch 0‖ = 1) (wt : κ → ℝ) (W : ℝ) (hw1 : ∀ α, 1 ≤ wt α) (hWeightLe12 : ∀ α, wt α ≤ W)
     (α0 : κ)
@@ -440,7 +440,7 @@ theorem projection_hypersurface_of_correction (hPos22 : digitEncodingInjective) 
       L * ‖ch J' 0 l‖ * Real.exp ((((ω δ' l.1 : ℕ) : ℤ) : ℝ) * s) ≤
         ‖ch J' 0 k‖ * Real.exp ((((ω δ' k.1 : ℕ) : ℤ) : ℝ) * s) := fun J' => hIndexChoice J'
   choose α0 hα0 using hg
-  have hst := fun J' : CardSubsets (z - 1) => NormalizedMonomialReduction.exists_power_series_correction m (hm J') (ch J') (hRelAux J') (hCoeffBound J')
+  have hst := fun J' : CardSubsets (z - 1) => NormalizedMonomialReduction.exists_differentiable_dominant_coord_approx m (hm J') (ch J') (hRelAux J') (hCoeffBound J')
     (hRelMiddle J') (fun α => wt α.1) W (fun α => hOneLeWeight α.1) (hWtLe J') (α0 J')
     (fun α hα => by
       have h := hα0 J' α hα

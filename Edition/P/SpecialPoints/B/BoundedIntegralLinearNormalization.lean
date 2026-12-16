@@ -83,7 +83,7 @@ theorem exists_scalar_mul_integral_poly [IsDomain A] [IsIntegrallyClosed A] [Cha
   rw [map_mul, ← q]
   exact (q g).symm.trans ((congrArg L.val g1).symm.trans (map_mul _ _ _))
 variable [CharZero k] [Algebra k R] [Nontrivial R]
-theorem exists_power_series_correction {r : ℕ} (x : Fin (r + 1) → R) {f : MvPolynomial (Fin (r + 1)) k} (hFNeZero3 : f ≠ 0) (fd : f.totalDegree ≤ n) (f1 : aeval x f = 0) :
+theorem exists_bounded_int_linear_comb_isIntegral {r : ℕ} (x : Fin (r + 1) → R) {f : MvPolynomial (Fin (r + 1)) k} (hFNeZero3 : f ≠ 0) (fd : f.totalDegree ≤ n) (f1 : aeval x f = 0) :
     ∃ c : Fin (r + 1) → ℤ, (∀ i, |c i| ≤ (1 + n : ℕ)) ∧ ∀ i, IsIntegral (adjoin k (range fun i : Fin r => c 0 • x i.succ - c i.succ • x 0)) (x i) := by
   obtain ⟨d, d1, d2⟩ := Finset.exists_mem_eq_sup _ (support_nonempty.2 hFNeZero3) fun s => s.sum fun _ e => e
   obtain ⟨c, hCNeZero2, hc⟩ := liftWittFamily (n := 1 + n) (mul_ne_zero (X_ne_zero 0) (show homogeneousComponent f.totalDegree f ≠ 0 from fun e =>
@@ -127,7 +127,7 @@ theorem exists_bounded_linear_normalization [Fintype κ] (z : κ → R) (rel : �
     by_cases h : AlgebraicIndependent k fun b => ∑ i, π b i • z i
     · exact ⟨_, π, fun j i => (a j i).trans (Int.ofNat_le.2 (Nat.pow_le_pow_right (by omega) (by omega))), h, b⟩
     obtain ⟨f, hFNeZero3, fd, f1⟩ := rel _ (by omega) π h
-    obtain ⟨c, hCNeZero2, hc⟩ := exists_power_series_correction _ hFNeZero3 fd f1
+    obtain ⟨c, hCNeZero2, hc⟩ := exists_bounded_int_linear_comb_isIntegral _ hFNeZero3 fd f1
     refine ih (t + 1) (fun j i => c 0 * π j.succ i - c j.succ * π 0 i) (by omega) (fun j i => (abs_sub _ _).trans ?_) fun i => ?_
     · rw [abs_mul, abs_mul, pow_succ', mul_assoc, two_mul, Nat.cast_add, Nat.cast_mul]
       exact add_le_add (mul_le_mul (hCNeZero2 _) (a _ _) (abs_nonneg _) (Int.natCast_nonneg _))

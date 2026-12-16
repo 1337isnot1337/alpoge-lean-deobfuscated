@@ -156,7 +156,7 @@ theorem compare_of_coordinate_dependence (c : FunctionalTranscendence.ThetaCoord
   have := mul_nonneg hEtaNonneg q0
   exact ⟨by linarith, by nlinarith [mul_nonneg this (sub_nonneg.2 h2), mul_le_mul_of_nonneg_left h5.1 hEtaNonneg]⟩
 
-theorem exists_power_series_correction (D : Datum2) : ∃ K : ℝ, 0 < K ∧ ∀ (β : ℂ → Vec2 D.n ℝ) z (R : ℝ), Set.MapsTo β (ball z R) D.X →
+theorem exists_uniform_eqv_bound_on_ball (D : Datum2) : ∃ K : ℝ, 0 < K ∧ ∀ (β : ℂ → Vec2 D.n ℝ) z (R : ℝ), Set.MapsTo β (ball z R) D.X →
     AnalyticOnNhd ℂ (fun u => D.co D.y₀ (β u)) (ball z R) → ∀ t ∈ ball z R, K * (‖t - z‖ / R) ≤ 1 / 2 →
       Eqv D (1 + 2 * (K * (‖t - z‖ / R))) (β z) (β t) := by
   obtain ⟨c⟩ := chartBound_scale D
@@ -179,7 +179,7 @@ theorem exists_power_series_correction (D : Datum2) : ∃ K : ℝ, 0 < K ∧ ∀
   rwa [e, (c.bij.2 _ (ha'.2 _ (m ht))).2.1, (inv_mulVec_mulVec_cancel ha.1 _).2] at this
 
 theorem comparisonBound_scale : AnalyticDiscDistortionBound := fun D => by
-  obtain ⟨K, K0, h⟩ := exists_power_series_correction D
+  obtain ⟨K, K0, h⟩ := exists_uniform_eqv_bound_on_ball D
   obtain ⟨c, hc⟩ := exists_nat_ge (2 * K)
   refine ⟨c, fun β z R m hAnalytic2 t ht => ?_⟩
   have l : 0 < R - ‖t - z‖ := sub_pos.2 (mem_ball_iff_norm.1 ht)

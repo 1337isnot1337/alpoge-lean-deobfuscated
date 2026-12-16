@@ -87,7 +87,7 @@ theorem theta_eq_iff {κ : Type} (t : κ → ℂ) (Q : ℕ) (f : ℂ) : firstRad
     · exact ⟨(Finset.sup_mono (support_map_subset _ _)).trans (hp m), fun μ => by rw [coeff_map]; exact (_ : AlgNumbers).2⟩
     · exact ⟨by simp, fun μ => by simp⟩
 
-theorem exists_power_series_correction {W : AlgebraicSubmodule} {Q : ℕ} {f : ℂ} (h : algebraicOverModule W Q f) : ∃ (l : ℂ) (s : Finset ℂ), l ≠ 0 ∧ l ∈ W ∧ s.card ≤ Q ∧ 1 ∈ s ∧
+theorem exists_multiplier_finset_of_algebraicOverModule {W : AlgebraicSubmodule} {Q : ℕ} {f : ℂ} (h : algebraicOverModule W Q f) : ∃ (l : ℂ) (s : Finset ℂ), l ≠ 0 ∧ l ∈ W ∧ s.card ≤ Q ∧ 1 ∈ s ∧
     toFamily2 (l * f) * Submodule.span AlgNumbers (s : Set ℂ) ≤ W * Submodule.span AlgNumbers (s : Set ℂ) := by
   classical
   obtain ⟨G, h0, h1, h2, h3⟩ := h
@@ -117,7 +117,7 @@ theorem exists_common_denominator22 {W : AlgebraicSubmodule} {Q : ℕ} {ι : Typ
   | empty => exact ⟨1, {1}, one_ne_zero, by simpa using Submodule.one_le.1 (le_refl (1 : AlgebraicSubmodule)), by simp, by simp, by simp⟩
   | insert i T hi ih =>
     obtain ⟨l, s, a0, a1, a2, a3, hRest17⟩ := ih
-    obtain ⟨l', s', exists_injective_family_of_distinct_fibers, b1, b2, boundPolynomial, hCorrection2⟩ := exists_power_series_correction (h i)
+    obtain ⟨l', s', exists_injective_family_of_distinct_fibers, b1, b2, boundPolynomial, hCorrection2⟩ := exists_multiplier_finset_of_algebraicOverModule (h i)
     rw [Finset.card_insert_of_notMem hi, pow_succ, pow_succ]
     refine ⟨l * l', s * s', mul_ne_zero a0 exists_injective_family_of_distinct_fibers, Submodule.mul_mem_mul a1 b1, Finset.card_mul_le.trans (Nat.mul_le_mul a2 b2),
       by simpa using Finset.mul_mem_mul a3 boundPolynomial, fun j hj => ?_⟩
@@ -198,7 +198,7 @@ theorem algebraic_transitivity : algebraicTransitivity := by
   classical
   refine fun e => ⟨3 * e + 4, fun κ t x Q f hx hf => ?_⟩
   obtain ⟨l, s, a0, a1, a2, a3, hRest17⟩ := exists_common_denominator22 x (fun i => (theta_eq_iff t Q _).1 (hx i)) Finset.univ
-  obtain ⟨l', s', exists_injective_family_of_distinct_fibers, b1, b2, boundPolynomial, hCorrection2⟩ := exists_power_series_correction ((theta_eq_iff x Q f).1 hf)
+  obtain ⟨l', s', exists_injective_family_of_distinct_fibers, b1, b2, boundPolynomial, hCorrection2⟩ := exists_multiplier_finset_of_algebraicOverModule ((theta_eq_iff x Q f).1 hf)
   rw [Finset.card_univ, Fintype.card_fin] at a1 a2 hRest17
   have h1 : toFamily2 l * V x * Submodule.span AlgNumbers (s : Set ℂ) ≤ (V t ^ Q) ^ e * Submodule.span AlgNumbers (s : Set ℂ) := by
     rw [← Submodule.le_div_iff_mul_le, toFamily2, V, Submodule.span_mul_span, Submodule.span_le]

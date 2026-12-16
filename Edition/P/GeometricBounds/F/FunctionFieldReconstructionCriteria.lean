@@ -38,12 +38,12 @@ def IdealDimensionFromCells : Prop := CellDecomposition → IdealPoleDimensionFo
 
 def RiemannRochGenusFromInputs : Prop := CellDecomposition → IntegralClosureProperties → PlaceProperties → WittWeightAtLeast → IdealPoleDimensionFormula → RiemannRochGenusRealization
 
-structure AuxiliaryParameterEstimates : Prop where
+structure RiemannRochGenusSteps : Prop where
   slope : WeightBoundFromIntegralClosure
   hCurve3 : IdealDimensionFromCells
   riemann_roch_genus_realization : RiemannRochGenusFromInputs
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (c : CellDecomposition) (l : IntegralClosureProperties) (p : PlaceProperties) :
+theorem RiemannRochGenusSteps.top (s : RiemannRochGenusSteps) (c : CellDecomposition) (l : IntegralClosureProperties) (p : PlaceProperties) :
     RiemannRochGenusRealization := by
   have slope := s.slope l
   have hCurve3 := s.hCurve3 c

@@ -16,12 +16,12 @@ variable {K r : ℝ} {b c c' : ℕ} {z : smallCols s → smallCols N}
 variable (A p K) in
 def J (i c : ℕ) (f : smallCols s → ℂ) : Prop := AnalyticAt ℂ f p ∧ DerivBounded A i f p (K ^ c)
 theorem J.low (h : J A p K (i + 1) c f) : J A p K i c f := ⟨h.1, fun l e => h.2 l (e.trans i.le_succ)⟩
-theorem J.exists_power_series_correction (hf : AnalyticAt ℂ f p) (h0 : ‖f p‖ ≤ K ^ c) (h : ∀ a, ∃ g, saturation5 A [a] f =ᶠ[𝓝 p] g ∧ J A p K i c g) :
+theorem J.succ_of_eventuallyEq (hf : AnalyticAt ℂ f p) (h0 : ‖f p‖ ≤ K ^ c) (h : ∀ a, ∃ g, saturation5 A [a] f =ᶠ[𝓝 p] g ∧ J A p K i c g) :
     J A p K (i + 1) c f := ⟨hf, deriv_bound_succ_iff.2 ⟨h0, fun a => (h a).elim fun _ e => deriv_bound_of_eventuallyEq e.1 e.2.2⟩⟩
 theorem J.const {a : ℂ} (h : ‖a‖ ≤ 1) : J A p K i 0 fun _ => a := by
   induction i generalizing a with
   | zero => exact ⟨analyticAt_const, deriv_bound_zero_iff.2 (h.trans_eq (pow_zero K).symm)⟩
-  | succ i ih => exact .exists_power_series_correction analyticAt_const (h.trans_eq (pow_zero K).symm) fun _ =>
+  | succ i ih => exact .succ_of_eventuallyEq analyticAt_const (h.trans_eq (pow_zero K).symm) fun _ =>
       ⟨fun _ => 0, .of_forall fun _ => by simp [saturation5], ih (by simp)⟩
 theorem J.shiftDerivation (hA : AnalyticAt ℂ A p) (h : J A p K (i + 1) c f) (a : Fin s) : J A p K i c (saturation5 A [a] f) :=
   ⟨hAnalytic2 hA h.1 _, (deriv_bound_succ_iff.1 h.2).2 a⟩
@@ -87,7 +87,7 @@ theorem J.inv2 (h : J A p K i b f) (h1 : 1 ≤ ‖f p‖ * K ^ b) : J A p K i (i
   induction i with
   | zero => exact ⟨h.1.fun_inv n, deriv_bound_zero_iff.2 k⟩
   | succ i ih =>
-    refine .exists_power_series_correction (h.1.fun_inv n) (k.trans (scale2 hK (by simp only [iteratedBound2]; omega))) fun a => ⟨_, ?_, (J.const (a := -1) (by simp)).mul hK hA
+    refine .succ_of_eventuallyEq (h.1.fun_inv n) (k.trans (scale2 hK (by simp only [iteratedBound2]; omega))) fun a => ⟨_, ?_, (J.const (a := -1) (by simp)).mul hK hA
       ((h.shiftDerivation hA a).mul hK hA ((ih h.low).mul hK hA (ih h.low)))⟩
     filter_upwards [eventually_differentiableAt2 h.1, h.1.continuousAt.eventually_ne n] with x d e
     refine (DFunLike.congr_fun ((hasDerivAt_inv e).comp_hasFDerivAt x d.hasFDerivAt).fderiv (A x a)).trans ?_
@@ -101,7 +101,7 @@ theorem weight_polynomial_matrix_bound {F : smallCols N → ℂ} (hrPos4 : 0 < r
   induction i generalizing F r b with
   | zero => exact ⟨(hF _ (mem_ball_self hrPos4)).comp hz, deriv_bound_zero_iff.2 (h2 _ (mem_ball_self hrPos4))⟩
   | succ i ih =>
-    refine .exists_power_series_correction ((hF _ (mem_ball_self hrPos4)).comp hz) ((h2 _ (mem_ball_self hrPos4)).trans (scale2 hK (by simp only [pre_finiteness_statement_holds]; omega)))
+    refine .succ_of_eventuallyEq ((hF _ (mem_ball_self hrPos4)).comp hz) ((h2 _ (mem_ball_self hrPos4)).trans (scale2 hK (by simp only [pre_finiteness_statement_holds]; omega)))
       fun a => ⟨_, chain_of_normal hz (hF _ (mem_ball_self hrPos4)) (z p) a, ?_⟩
     have := J.ratio_scalar_descends hK hA Finset.univ (fun _ => norm_one.le) fun j _ => let ⟨u, v, w⟩ := cauchy_deriv_bound_halfBall hK hrPos4 h1 hF h2 le_rfl j
       (ih (half_pos hrPos4) u v w fun j => (h j).low.mono hK (by omega)).mul hK hA ((h j).shiftDerivation hA a)
@@ -126,7 +126,7 @@ theorem two_pow_mono {U : smallCols N → smallCols N} (hrPos4 : 0 < r) (h1 : 1 
       simp only [hM]
       exact weight_polynomial_matrix_bound hK hA hz (half_pos hrPos4) u v w fun j => (ih (fun j => (h j).low) j).mono hK (Nat.le_add_left _ _)
     have d := J.det hK hA m
-    refine fun j => .exists_power_series_correction (a0 j) (by simp; positivity) fun a => ⟨_, ?_, (J.det hK hA (M := fun w => (M w).updateCol j fun j =>
+    refine fun j => .succ_of_eventuallyEq (a0 j) (by simp; positivity) fun a => ⟨_, ?_, (J.det hK hA (M := fun w => (M w).updateCol j fun j =>
       saturation5 A [a] (fun w => U (z w) j) w) fun k l => ?_).mul hK hA ((d.mono hK (Nat.le_add_right _ b)).inv2 hK hA (h1.trans
         (mul_le_mul h3 (scale2 hK (Nat.le_add_left _ _)) (by positivity) (norm_nonneg _))))⟩
     · filter_upwards [eventually_all.2 fun j => chain_of_normal (A := A) hz (analyticAt_pi_iff.1 u0 j) (z p) a,

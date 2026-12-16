@@ -39,7 +39,7 @@ def DualCombinedStep : Prop := TowerCoverProperties → MonomialCurveGrowth → 
 
 def FinalBoundStep : Prop := BoxEstimates → CommonChartDomainFacts → WeightedLocalPointwiseBound → TowerCoverProperties → MultivariableLiftExists → MonomialCurveGrowth → SectionsAbsorbedFromCharts
 
-structure AuxiliaryParameterEstimates : Prop where
+structure TowerCoverAndLiftSteps : Prop where
   baseChange12 : TowerCoverProperties
   hDiscPull : DiscPullbackStep
   limitStage : LoopPeriodStep
@@ -69,8 +69,8 @@ structure OrderedLevelConclusions : Prop where
   levels2 : ConvexDomainLiftExists
   family : CoveringLiftEndpointContinuity
 
-theorem ordered_levels_of_stages (additionLawsExistIff : BoxEstimates) (o : Order.AuxiliaryParameterEstimates) (hFirstInput4 : CommonChartDomainFacts) (hSecondInput4 : WeightedLocalPointwiseBound)
-    (h : AuxiliaryParameterEstimates) : OrderedLevelConclusions := by
+theorem ordered_levels_of_stages (additionLawsExistIff : BoxEstimates) (o : Order.WordOrderAndAnalyticSteps) (hFirstInput4 : CommonChartDomainFacts) (hSecondInput4 : WeightedLocalPointwiseBound)
+    (h : TowerCoverAndLiftSteps) : OrderedLevelConclusions := by
   have hOrderInput2 : Order.LocalTransportCoverExistence := o.hOrderInput2
   have sizeBound6 : Order.HolomorphicL2Lift := o.sizeBound6
   have logNormSq2 : Order.LogNormSqLaplacianIdentity := o.logNormSq2

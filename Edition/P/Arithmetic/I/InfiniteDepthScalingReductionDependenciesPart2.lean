@@ -93,7 +93,7 @@ def liouvilleChainImplication : Prop := InfiniteDepthScalingLaws → ExpressionA
 def ParameterChoiceReduction : Prop := InfiniteDepthScalingLaws → sizeGridBounds
 def auxiliaryThresholdReduction : Prop := InfiniteDepthScalingLaws → auxiliaryThresholdBounds
 
-structure AuxiliaryParameterEstimates : Prop where
+structure ScalingReductionSteps : Prop where
   frameReduction2 : SizeParameterReduction
   stepTwo : frameNumericsReduction
   stepThree : boundedRepresentationReduction

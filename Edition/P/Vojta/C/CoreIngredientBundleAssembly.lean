@@ -84,7 +84,7 @@ import P.SurfaceInequalities.C.ComputableDegreeAndLocalNormBounds
 
 namespace ArithmeticCore.Vojta
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates :=
+theorem definability_and_height_statements : DefinabilityAndHeightStatements :=
   ⟨compactness_of_inputs, embedding_facts_hold, open_complement_criterion, parametrization_statement_holds, negationClosure_holds, uniform_bound_statement_holds, encoding_bounds_hold, combinedConsequences_holds, definability_closure_statement_holds, definable_logic_holds,
     definable_functions_statement_holds, countable_finiteness_statement_holds, algebraic_dependence_holds, certificate_properties_of_inputs, height_gap_certificate_holds, valuation_mean_conclusion_of_inputs, algebraic_independence_over_adjoin, search_spec_holds, search_termination_statement_holds, height_comparison_main,
     algebraic_rules_statement_holds, ratio_rules_statement_holds, log_ratio_rules_statement_holds, integrality_alternative, integrality_height_bound_of_inputs, search_bound_of_inputs, coefficientHeight_holds, sigma_relation_definability_holds, denominator_clearing,

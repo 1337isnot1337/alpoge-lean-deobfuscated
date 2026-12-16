@@ -87,7 +87,7 @@ structure CopyFamilyHypotheses : Prop extends BaseIngredients where
   heightInput4 : PositiveGenusFamilyRealization
   finalEstimate2 : FamilyHeightOfCanonicalAndPlaneBounds
 
-theorem copy_family_assembly (s : WeightedCopyFamily.AuxiliaryParameterEstimates) (b : BaseIngredients) : CopyFamilyHypotheses :=
+theorem copy_family_assembly (s : WeightedCopyFamily.WeightedCopySteps) (b : BaseIngredients) : CopyFamilyHypotheses :=
   have hCopyData := s.base_change2 b
   have hCopyWeights := s.reduction_good b
   have hCopyRelations := s.kernel_finite b
@@ -213,7 +213,7 @@ def ScaleCoverFromChartBounds : Prop := CopyFamilyHypotheses → MarkedDivisorTr
 def ComparisonDataFromPointHeight : Prop := CopyFamilyHypotheses → CurveReductionHeightExists → MarkedDivisorTransitionLaws → AmpleSectionCover → coverExistence → MarkedHeightComparisonDataExistence
 def LogHeightFromComparisonData : Prop := CopyFamilyHypotheses → HeightDifferenceBound2 → MarkedHeightComparisonDataExistence → LogHeightOfCanonicalAndModels
 
-structure AuxiliaryParameterEstimates : Prop where
+structure UltraproductHeightInputs : Prop where
   baseInput2 : UltraproductExistenceInput
   supportInput : UltraproductEqualityInput
   frameInput2 : UltraproductBaseInput
@@ -247,7 +247,7 @@ structure AuxiliaryParameterEstimates : Prop where
   actionBound : ComparisonDataFromPointHeight
   actionConclusion : LogHeightFromComparisonData
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (b : CopyFamilyHypotheses) : LogHeightOfCanonicalAndModels :=
+theorem UltraproductHeightInputs.top (s : UltraproductHeightInputs) (b : CopyFamilyHypotheses) : LogHeightOfCanonicalAndModels :=
   have hBaseInput10 := s.baseInput2 b
   have hSupportInput := s.supportInput b
   have hFrameInput5 := s.frameInput2 b

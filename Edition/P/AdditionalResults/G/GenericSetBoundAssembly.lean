@@ -20,10 +20,10 @@ theorem genericSet_eventually_bounded (dot_killing_invariant : GenericFilterBasi
   filter_upwards [eventually_ge_atTop r, eventually_ge_atTop a, eventually_ge_atTop e, eventually_ge_atTop B.totalDegree] with b b1 b2 first_index_card_le_two_pow_T first_construction_cost_le_size
   refine ⟨r, b1, a, b2, ⟨π, B, l, hBMem, first_construction_cost_le_size, hB⟩, fun π' l' => ?_, fun A dA => or_iff_not_imp_left.2 fun n π' l' => ?_⟩
   · obtain ⟨C, C0, hCPos12, q⟩ := h1 π' l'
-    exact ⟨C, C0, hCPos12, fun x o => (transfer_coefficient_sum_vanishing π' C x).symm.trans (z x o _ q)⟩
+    exact ⟨C, C0, hCPos12, fun x o => (eval_aeval π' C x).symm.trans (z x o _ q)⟩
   · obtain ⟨C, C0, hCPos12, Q, q⟩ := h2 A (fun o => n fun x u => z x u A o) dA π' l'
     refine ⟨C, C0, hCPos12.trans first_index_card_le_two_pow_T, fun x o => ?_⟩
     have := z x o.1 _ q
-    rwa [map_sub, map_mul, o.2, zero_mul, zero_sub, neg_eq_zero, transfer_coefficient_sum_vanishing] at this
+    rwa [map_sub, map_mul, o.2, zero_mul, zero_sub, neg_eq_zero, eval_aeval] at this
 
 end Complexes.GenericBoundAssembly

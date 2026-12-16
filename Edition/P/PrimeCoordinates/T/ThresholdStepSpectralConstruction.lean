@@ -17,10 +17,10 @@ namespace AuxiliaryTheory.PrimeCoordinates.FiltrationIntegration
 open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair NonnegativeLp
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M}
 
-def exists_power_series_correction (p : ℕ) (t x : ℝ) : ℝ := if x ≤ t then p else 1
-theorem admissible_threshold_step {n : Measure ℝ} [IsFiniteMeasure n] (t : ℝ) : IsAdmissibleExtension n (exists_power_series_correction p t) :=
+def thresholdStep (p : ℕ) (t x : ℝ) : ℝ := if x ≤ t then p else 1
+theorem admissible_threshold_step {n : Measure ℝ} [IsFiniteMeasure n] (t : ℝ) : IsAdmissibleExtension n (thresholdStep p t) :=
   IsAdmissibleExtension.of_ae_bounds (Measurable.ite measurableSet_Iic measurable_const measurable_const) p
-    (.of_forall fun x => by unfold exists_power_series_correction; split_ifs <;> simp [(Fact.out : p.Prime).one_le])
+    (.of_forall fun x => by unfold thresholdStep; split_ifs <;> simp [(Fact.out : p.Prime).one_le])
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
 structure Spec (X : EquivariantFiltrationPair a) (lo : ℝ) where
@@ -30,8 +30,8 @@ structure Spec (X : EquivariantFiltrationPair a) (lo : ℝ) where
   J : Integral a n
   base : ∀ {φ}, IsAdmissibleExtension n φ → Compatible3 (J.I φ) X
   hPreservesExtremal2 : (J.I fun _ => 1).IsExtremal
-  lower : ∀ t ≤ p * lo, Le (t.toNNReal • X) (J.I (exists_power_series_correction p t))
-  upper : ∀ t, lo ≤ t → Le (J.I (exists_power_series_correction p t)) ((p * t).toNNReal • X)
+  lower : ∀ t ≤ p * lo, Le (t.toNNReal • X) (J.I (thresholdStep p t))
+  upper : ∀ t, lo ≤ t → Le (J.I (thresholdStep p t)) ((p * t).toNNReal • X)
 
 theorem ControlData.nonempty_spec_of_dense_restrictions [IsAlgClosed K] (hM : M.mass2 = 1) {X P₀ : EquivariantFiltrationPair a} {lo : ℝ} {D : Set ℝ}
     (R₀ : ControlData X P₀ lo D) (hD : Dense D) (hP : P₀.IsExtremal) : Nonempty (Spec X lo) := by
@@ -65,10 +65,10 @@ theorem ControlData.nonempty_spec_of_dense_restrictions [IsAlgClosed K] (hM : M.
     (eqv_trans (hJCompat (p * lo)) (R.top _ trivial le_rfl))
   have hc : (((p : ℝ≥0) - 1 : ℝ≥0) : ℝ) = p - 1 := by
     rw [NNReal.coe_sub (by exact_mod_cast (Fact.out : p.Prime).one_le)]; simp
-  have hQ : ∀ t, Eqv (J.I (exists_power_series_correction p t)) (R.Q t) := fun t => by
+  have hQ : ∀ t, Eqv (J.I (thresholdStep p t)) (R.Q t) := fun t => by
     have hs := J.sum_certificate_of_ae_add hA ((hI t).smul ((p : ℝ≥0) - 1)) (admissible_threshold_step (p := p) t)
       (.of_forall fun x => by
-      by_cases hx : x ≤ t <;> simp [exists_power_series_correction, hx, hc])
+      by_cases hx : x ≤ t <;> simp [thresholdStep, hx, hc])
     exact sum_certificate_unique (sum_certificate_congr_eqv hs h1P (eqv_trans (J.eqv_smul _ (hI t) ((hI t).smul _)
       (.of_forall fun _ => rfl)) (eqv_smul (hJCompat t) _)) (eqv_refl _)) (R.sum t trivial)
   have hLeOfEqvRight : ∀ {A B C : EquivariantFiltrationPair a}, Le A B → Eqv B C → Le A C := fun ⟨D, h⟩ e =>

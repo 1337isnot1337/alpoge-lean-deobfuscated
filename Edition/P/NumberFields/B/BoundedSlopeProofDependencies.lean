@@ -112,7 +112,7 @@ def houseReduction : Prop := LogNormAndHouseBounds → FrameReductionEstimates �
 def contextLawsReduction2 : Prop := ForMostGoodPrimesLawsHold → LogNormAndHouseBounds → FrameApproximationLawsHold → PrimeSelectionAlongChain → FrameReductionEstimates → ContextValuationBound → AdmissibleScaleOfFrame →
   FrameContextLaws
 
-structure AuxiliaryParameterEstimates : Prop where
+structure FrameSlopeReductionSteps : Prop where
   finish : representationTransferReduction
   slopeChain : representationConsequence
   transferStep3 : ScaleAssemblyReduction

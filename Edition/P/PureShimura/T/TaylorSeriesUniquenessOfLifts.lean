@@ -74,7 +74,7 @@ theorem sub_sub_mem_pow_succ (hK6 : k ≠ 0) (h : ∀ r, ψ r - ψ' r ∈ varIde
   refine (Ideal.unit_mul_mem_iff_mem _ (map_natCast (C : ℂ →+* ComplexPowerSeries σ) k ▸ (Nat.cast_ne_zero.2 hK6).isUnit.map C)).1
     ((congrArg (· ∈ _) ?_).mp (add_mem (sub_mem (add_mem (b' i j) (c' i j)) (d i j)) (Ideal.mul_mem_left _ (k : ComplexPowerSeries σ) (a' i j))))
   simp only [mul_sub, sub_mul, smul_mul_assoc, mul_one, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring
-theorem exists_power_series_correction (hK6 : k ≠ 0) (o : ∀ a, ψ (g.o a) = ψ' (g.o a)) (h : ∀ r, ψ r - ψ' r ∈ varIdeal σ ℂ ^ k) (hConstCoeffOne : Y.map constantCoeff = 1)
+theorem sub_mem_varIdeal_pow_succ (hK6 : k ≠ 0) (o : ∀ a, ψ (g.o a) = ψ' (g.o a)) (h : ∀ r, ψ r - ψ' r ∈ varIdeal σ ℂ ^ k) (hConstCoeffOne : Y.map constantCoeff = 1)
     (y : Y - Y' ∈ (varIdeal σ ℂ ^ k).matrix _) (e : SatisfiesConnectionEquation g (eulerDerivation3 σ) ψ Y) (e' : SatisfiesConnectionEquation g (eulerDerivation3 σ) ψ' Y')
     (f : isWeightTriangular s.H s.μ ((Y - Y').map (mk (varIdeal σ ℂ ^ (k + 1))))) :
     (∀ r, ψ r - ψ' r ∈ varIdeal σ ℂ ^ (k + 1)) ∧ Y - Y' ∈ (varIdeal σ ℂ ^ (k + 1)).matrix _ := by
@@ -95,7 +95,7 @@ theorem eq_of_matching_solutions (o : ∀ a, ψ (g.o a) = ψ' (g.o a)) (h : ∀ 
     induction k with
     | zero => rw [zero_add, pow_one]; exact ⟨fun r => mem_maxIdeal_iff_constantCoeff.2 (by rw [map_sub, h, sub_self]), sub_mem_maxIdeal_of_constCoeff_eq (y.trans y'.symm)⟩
     | succ k ih =>
-      refine exists_power_series_correction k.succ_ne_zero o ih.1 y ih.2 e e' fun i j l => eq_zero_iff_mem.2 ?_
+      refine sub_mem_varIdeal_pow_succ k.succ_ne_zero o ih.1 y ih.2 e e' fun i j l => eq_zero_iff_mem.2 ?_
       have := mul_mem_matrix_ideal_mul ih.2 (sub_mem_maxIdeal_of_constCoeff_eq (one_map_constantCoeff.trans u.symm)) i j
       rwa [← pow_succ, mul_sub, mul_one, sub_mul, Matrix.sub_apply, Matrix.sub_apply (Y * G), f i j l, f' i j l, sub_self,
         sub_zero] at this

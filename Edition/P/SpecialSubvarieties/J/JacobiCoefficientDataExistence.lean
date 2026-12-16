@@ -12,7 +12,7 @@ open Matrix Complex PureShimura2 PureShimura2.L MixedShimura3.S MvPolynomial
 open MixedShimura3 hiding LayeredIndex
 open Siegel2 (CoordinateFamily LayeredIndex SymplecticIndex siegelProof bound_of_combined_polynomial_families GradingRep admissibleFamilies)
 open MixedShimura2 (co siegelBlockMatrices hSignSq tau2 PreservesUpper UpperIndex)
-open GrowthBounds (E Le ContainsSpecialLinear2 exists_power_series_correction cross_layer_cons_zero le_E_of_le)
+open GrowthBounds (E Le ContainsSpecialLinear2 le_E_succ_of_Le cross_layer_cons_zero le_E_of_le)
 open PureShimuraBounds2.B
 variable {g M R : ℕ} {𝒯 : Finset (Finset (LayeredIndex g M))}
 

@@ -19,13 +19,13 @@ open BoundedIntegralClosure (AlgebraicIntegers)
 open Siegel2.F (AlgNumbers)
 theorem rowSchedule_core_of_family (e c : ℕ) (rel : PureShimuraBounds2.Schedule.rowSchedule (fun h : BoundedSeminormKernelGenerators => h e) c) : PureShimuraBounds2.Schedule.rowSchedule (fun _ : True => exists_bounded_algebraic_multiplier_of_growthDominated e) c := by
   intro κ Λ _ _ ω j Y k k' a p h b l hLCondition kY hi hr hd haStep hbStep exists_injective_family_of_distinct_fibers p0 hx H
-  obtain ⟨M, m1, hMRelation, hMBound⟩ := growth_and_integrality (Δ := generatorPencil e (Fintype.card κ) Y) hi hd (by
-    simpa only [eval_map_algInt_eq, generatorPencil, Nat.cast_id] using degree4 _ ω hr (wt := 1) (p := fun o => domainActionMatrix (b o)) fun o => totalDegree_map_algInt_le ((hbStep o).1.trans (mul_one Y).ge)) exists_injective_family_of_distinct_fibers p0 hx H
+  obtain ⟨M, m1, hMRelation, hMBound⟩ := growth_and_integrality (Δ := specializationGrowthFactor e (Fintype.card κ) Y) hi hd (by
+    simpa only [eval_map_algInt_eq, specializationGrowthFactor, Nat.cast_id] using degree4 _ ω hr (wt := 1) (p := fun o => domainActionMatrix (b o)) fun o => totalDegree_map_algInt_le ((hbStep o).1.trans (mul_one Y).ge)) exists_injective_family_of_distinct_fibers p0 hx H
   have hM : ∀ t, ∑ i, |(M t i : ℝ)| ≤ Real.exp (b1 e (Fintype.card κ) Y : ℕ) := fun t => by
     have := m1 t
     rw [b1]
     simp only [Nat.cast_id]
-    generalize (e + 1) * (generatorPencil e (Fintype.card κ) Y * (e + 1) ^ e * 1) = δ at this ⊢
+    generalize (e + 1) * (specializationGrowthFactor e (Fintype.card κ) Y * (e + 1) ^ e * 1) = δ at this ⊢
     rw [Nat.cast_mul, Real.exp_nat_mul]
     refine (show _ ≤ ((2 * (δ + 1) : ℕ) : ℝ) ^ Fintype.card (Option Λ) by exact_mod_cast this).trans ((pow_le_pow_right₀ (by
       exact_mod_cast (by omega : 1 ≤ 2 * (δ + 1))) l).trans ?_)
@@ -40,7 +40,7 @@ theorem rowSchedule_core_of_family (e c : ℕ) (rel : PureShimuraBounds2.Schedul
   have hWeightedEval := exists_torsion_mul_eval_ne_zero ω (optionWeights k) q
   have hEvalRelation := degree4 _ ω hr hDegreeBound
   rw [hq] at hWeightedEval hEvalRelation
-  obtain ⟨d, d0, d1, hDRelation⟩ := rel _ _ (paddedTensor ω) (evalAlgebraic · a) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) k (generatorPencil e (Fintype.card κ) Y)
+  obtain ⟨d, d0, d1, hDRelation⟩ := rel _ _ (paddedTensor ω) (evalAlgebraic · a) (fun v => ignoreExtra M fun i => evalAlgebraic v (b i)) k (specializationGrowthFactor e (Fintype.card κ) Y)
     ((b1 e (Fintype.card κ) Y : ℕ) + (Y + Y * (Y + Y * (inducedMap e (Fintype.card κ) c Y : ℕ) + 1))) (by positivity)
     ⟨hWeightedEval, hEvalRelation, {v ∈ paddedTensor ω | ∃ n : Fin e → ℕ, (∀ i, n i ≤ inducedMap e (Fintype.card κ) c Y) ∧ v ∘ j = fun i => (n i : ℂ)},
       fun _ m => m.1, fun v ⟨m, n, n1, neg_one_zpow_mul_self3⟩ => ⟨1, one_ne_zero, fun o => by
@@ -56,7 +56,7 @@ theorem rowSchedule_core_of_family (e c : ℕ) (rel : PureShimuraBounds2.Schedul
   rw [rowSchedule]
   generalize b1 e (Fintype.card κ) Y = hBOne at *
   generalize inducedMap e (Fintype.card κ) c Y = G at *
-  generalize generatorPencil e (Fintype.card κ) Y = Δ at *
+  generalize specializationGrowthFactor e (Fintype.card κ) Y = Δ at *
   rw [Fintype.card_fin] at d1 d3
   push_cast at d1 d3 ⊢
   refine ⟨d, d0, CramerKernelSpan.mono d1 (le_add_of_le_of_nonneg (by gcongr) (by positivity)), fun O ρ r => d2 O ρ fun t => ?_, fun φ => (d3 φ).trans ?_⟩
@@ -132,13 +132,13 @@ theorem rowSchedule_fr_of_core {e n c c' : ℕ} (core : PureShimuraBounds2.Sched
       exact (mul_le_mul this (pow_le_pow_left₀ (norm_nonneg _) (r o) N) (by positivity) ((by positivity : _ ≤ _).trans this)).trans_eq (by ring)
   simp only [(hEvalProductIdentities ω mω _).1, (hEvalProductIdentities ω mω _).2] at d2
   have : (Fintype.card (Option Λ) : ℝ) * (rowSchedule e (Fintype.card κ) c (Y * (Y * Y + Y * Y)) : ℕ) ≤ (Q + B + 2) ^ (2 * c') := by
-    refine (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hOptionCardLeY) (Nat.cast_nonneg _)).trans (Eq.trans_le (by simp [rowSchedule, inducedMap, b1, generatorPencil])
+    refine (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hOptionCardLeY) (Nat.cast_nonneg _)).trans (Eq.trans_le (by simp [rowSchedule, inducedMap, b1, specializationGrowthFactor])
       ((le_abs_self _).trans ((hc _ ln Y Y.cast_nonneg).trans ?_)))
     rw [pow_mul]; gcongr
   exact ⟨∏ o, d o, Finset.prod_ne_zero_iff.2 fun o _ => d0 o, CramerKernelSpan.mono (CramerKernelSpan.abelianProd _ d _ fun o _ => d1 o) (by simpa using this),
     Le.mono (heightLe_prod_option ((nz ω).2 mω) rfl d1 d2) this⟩
 theorem primrec_bound_fr_composite {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e r c : ℕ} (_ : e ≤ level10) (_ : r ≤ level10) (_ : c ≤ PureShimuraBounds2.A 5 level10) : PureShimuraBounds2.Schedule.PolynomialGrowth2 (PureShimuraBounds2.A 40 level10) fun x => x * rowSchedule e r c (x * (x * x + x * x)) := by
-  simp only [rowSchedule, inducedMap, b1, generatorPencil]
+  simp only [rowSchedule, inducedMap, b1, specializationGrowthFactor]
   repeat' first | (with_reducible first | apply PureShimuraBounds2.Schedule.growth_add2 hContainsSL | apply PureShimuraBounds2.Schedule.pm hContainsSL | apply PureShimuraBounds2.Schedule.scale2 hContainsSL | exact PureShimuraBounds2.Schedule.growth_id hContainsSL | exact PureShimuraBounds2.Schedule.weight_polynomial_matrix_bound hContainsSL | exact PureShimuraBounds2.Schedule.two_pow_mono hContainsSL | apply PureShimuraBounds2.Schedule.growth_const2 hContainsSL | apply PureShimuraBounds2.Setup6.toPoint2 hContainsSL) | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_›
 theorem exists_fr_constant_bound {level10 : ℕ} (hContainsSL : PureShimuraBounds2.ContainsSpecialLinear2 level10) {e n : ℕ} (a : e ≤ level10) (b : n ≤ level10) : ∃ c ≤ PureShimuraBounds2.A 41 level10, PureShimuraBounds2.Schedule.rowSchedule (fun h : EmbeddingValuationEquidistribution => h e n) c :=
   let ⟨c, l, h⟩ := lattice_kernel_generators_bound hContainsSL a
@@ -334,11 +334,11 @@ theorem dual_bound_of_schedules {e c c₁ c₂ : ℕ} (ar : PureShimuraBounds2.S
     obtain ⟨ε, -, y⟩ := degree_blockSum_ge (δ := δ) (fun j => (h j).2) r
     have : (((Q.factorial ^ n * ν * Q.factorial : ℕ) : ℂ) • Matrix.of fun i j => δ i (f j) / f j).det ∈ O := by
       rw [Matrix.det_apply']
-      exact sum_mem fun _ _ => mul_mem (intCast_mem _ _) (prod_mem fun j _ => (exists_power_series_correction d E l (fun j => m _ (h₀ j).1)
+      exact sum_mem fun _ _ => mul_mem (intCast_mem _ _) (prod_mem fun j _ => (finiteDimensional_and_logDerivIntegral_adjoin d E l (fun j => m _ (h₀ j).1)
         (hRootImpliesBound j _ ((shift_eval_eq _ _ _).trans (r j)))).2 O o _ (mem_adjoin_simple_self E _) _)
     rw [Matrix.det_smul, Fintype.card_fin] at this
     convert mul_mem (mul_mem a (pow_mem this w)) (pow_mem (intCast_mem O ε) w) using 1
-    rw [y, generatorPencil]
+    rw [y, logDerivMatrixDet]
     push_cast
     ring
   let R := Finset.univ.biUnion fun j => ((shiftedPolynomial j (q j)).map (evalAlgebraic x)).roots.toFinset
@@ -354,7 +354,7 @@ theorem dual_bound_of_schedules {e c c₁ c₂ : ℕ} (ar : PureShimuraBounds2.S
     fun i j => s.2 φ u v w' (i, f j) (Finset.mem_product.2 ⟨Finset.mem_univ _, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _,
       Multiset.mem_toFinset.2 ((Polynomial.mem_roots (z j)).2 ((shift_eval_eq _ _ _).trans (r j)))⟩⟩)
   rw [← RingHom.map_det, Fintype.card_fin, nsmul_eq_mul] at this
-  rw [y, show g * (ε * ((∏ j, f j) * generatorPencil δ f)) ^ w = g * (∏ j, f j) ^ w * (ε * generatorPencil δ f) ^ w by ring, map_mul, norm_mul, map_pow φ (_ * _),
+  rw [y, show g * (ε * ((∏ j, f j) * logDerivMatrixDet δ f)) ^ w = g * (∏ j, f j) ^ w * (ε * logDerivMatrixDet δ f) ^ w by ring, map_mul, norm_mul, map_pow φ (_ * _),
     norm_pow, map_mul φ (ε : ℂ), norm_mul, map_intCast, Complex.norm_intCast, pow_mul]
   refine mul_le_mul a (pow_le_pow_left₀ (by positivity) ((mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast e1)).trans
     (this.trans (le_trans ?_ ((le_abs_self _).trans (hc (Q + Q₁) (by positivity)))))) w) (by positivity) (by positivity)

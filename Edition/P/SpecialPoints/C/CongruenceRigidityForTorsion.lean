@@ -15,7 +15,7 @@ open Matrix Finset HermitianTransfer HermitianTransfer.B HermitianTransfer.Conju
 open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie SymplecticIndex TensorMatrix domain2 siegelProof toR intToRat IsAdmissibleExtension coefficientNorm2 GramDeterminantBounds hCoordBounds LocalUniformization SpecialLieStructure BlockLieProducts LieDomainTransportByIsomorphism TorsionMatrixCompatibility CongruentMod PrimePowerOrbitLocalSpec map_mem2 IsReduced3)
 open Siegel4 (IsPlaneNorm graphPoint)
 open Siegel4.LevelCongruenceNormalizes (castMatrix_mul5 castMatrix_inv_mul4 isNearInteger_conj isNearInteger_inv)
-open GrowthBounds (ContainsSpecialLinear2 E Le exists_power_series_correction up le_E_of_le)
+open GrowthBounds (ContainsSpecialLinear2 E Le le_E_succ_of_Le up le_E_of_le)
 open PureShimura2 (LieLattice2 periodPoints2 sameValueAt)
 open scoped Nat
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -43,7 +43,7 @@ theorem den (l1 : coefficientNorm2) (locUnif : LocalUniformization) (hBlock5 : B
     exact add_mem (sum_mem fun i _ => Submodule.smul_mem _ _ (s (c.ρ i) (LieSubalgebra.subset_lieSpan (.inl ⟨i, rfl⟩)) (h1 i)))
       (sum_mem fun i _ => Submodule.smul_mem _ _ (s (c.z i) (LieSubalgebra.subset_lieSpan (.inr ⟨i, rfl⟩)) (h2 i)))
   have r := GrowthBounds.le_E 13 R
-  refine ⟨N, (show N ≤ (R ! * R + 2) ^ κ by exact_mod_cast hLt8).trans (up (exists_power_series_correction (k := 13) b ?_)), n1⟩
+  refine ⟨N, (show N ≤ (R ! * R + 2) ^ κ by exact_mod_cast hLt8).trans (up (le_E_succ_of_Le (k := 13) b ?_)), n1⟩
   repeat' first | exact Le.pairSub r | exact Le.pairSub k1_2 | (apply Le.of_nat2; decide) | apply Le.add | apply Le.mul | apply Le.pow | apply Le.factorial3
 
 def HasIntegralGrading (𝔨 : Lie g) (N B : ℕ) : Prop := ∃ v : TensorMatrix g ℤ, (∀ a b, |v a b| ≤ B) ∧ ∀ A, intToRat (map_mem2 v A) ∈ 𝔨 ∧ (intToRat A ∈ 𝔨 → map_mem2 v A = (N : ℤ) • A)
@@ -194,7 +194,7 @@ theorem sector_and_auxiliary_inputs (l1 : coefficientNorm2) (routing_lower_bound
   generalize E 1 R = y, E 12 R = w at hMemBound dl u1 hWLe12
   refine ⟨((g + g) * (g + g) * (w * N ^ 2 * (w * N ^ 2)) + N * (w * N ^ 2) + 1) * (3 * (x ! * y !)),
     mul_pos (Nat.succ_pos _) (mul_pos three_pos (mul_pos x.factorial_pos y.factorial_pos)),
-    up (exists_power_series_correction (k := 16) b (rowSchedule u1 hLeMul3 hWLe12 u4 n1)), fun δ h x hx x' hx' e => ?_⟩
+    up (le_E_succ_of_Le (k := 16) b (rowSchedule u1 hLeMul3 hWLe12 u4 n1)), fun δ h x hx x' hx' e => ?_⟩
   have z : δ ∈ arithmeticSubgroup c.logHeight2 := Subgroup.subset_closure (dl δ (τ x) (fun i j => (Int.natCast_dvd_natCast.2 (dvd_mul_right _ _)).trans (h i j))
     (hTauAux x hx).1 (e ▸ (hTauAux x' hx').1))
   replace h : CongruentMod _ δ.1 1 := fun i j => (Int.natCast_dvd_natCast.2 (dvd_mul_left _ _)).trans (h i j)

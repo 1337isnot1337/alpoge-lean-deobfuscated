@@ -68,7 +68,7 @@ theorem val_copy_label_tensor_pow (T : (V → X) → ℚ) (u : V) (c : X → I) 
     fun x => ?_) y').symm
   simp [scale2, copyLabel, Finset.prod_ite_zero, funext_iff]
 
-theorem exists_power_series_correction (hG : HasLabelSymmetry G T u c) (h0 : T ≠ 0) (ha : a ∈ segment ℝ (y u) p)
+theorem midpoint_val_bound (hG : HasLabelSymmetry G T u c) (h0 : T ≠ 0) (ha : a ∈ segment ℝ (y u) p)
     (hp : p ∈ segment ℝ (y u) b) (mid : p = (1 / 2 : ℝ) • a + (1 / 2 : ℝ) • b) :
     (F.g (extendLabels p y) - F.g (extendLabels a y)) * Real.log (Fintype.card I) ≤
       F.val (mkLabeled (copyLabel T u c) (extendLabels b y)) -

@@ -132,7 +132,7 @@ theorem three_point_family_of_split_line (b : CopyFamilyHypotheses) (c : FieldIs
   choose h hh using key
   exact ⟨h, Φ, _, _, s, ![1], 1, 0, hPhiAux, hSAux, one_pos, hRest, fun F _ _ P h₁ h₂ => ⟨_, hh F P h₁ h₂, by simp⟩⟩
 
-theorem three_point_family_of_auxiliary_data (b : BaseIngredients) (S : WeightedCopyFamily.AuxiliaryParameterEstimates) (split : SplittingProperties2) : GenusZeroFourPointHeightExists :=
+theorem three_point_family_of_auxiliary_data (b : BaseIngredients) (S : WeightedCopyFamily.WeightedCopySteps) (split : SplittingProperties2) : GenusZeroFourPointHeightExists :=
   three_point_family_of_split_line (copy_family_assembly S b) (curve_iso_of_function_field_equiv (copy_family_assembly S b)) split (three_point_line_family_exists b S)
 
 end ArithmeticCore.SmoothCurveData

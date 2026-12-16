@@ -25,8 +25,8 @@ private lemma normalFormWord_eq_of_reduced (hN : UniqueNormalization) {g : Order
     normalFormWord g = l :=
   (hN d g).unique (normalFormWord_spec3 hN g) ⟨hl, hw⟩
 
-private lemma pairSign_of_lt {a b : Fin d} (h : a < b) : exists_power_series_correction (some a) (some b) = 1 := by
-  simp only [exists_power_series_correction]
+private lemma pairSign_of_lt {a b : Fin d} (h : a < b) : stepSign (some a) (some b) = 1 := by
+  simp only [stepSign]
   exact Int.sign_eq_one_of_pos (by have := Fin.lt_def.1 h; omega)
 
 private lemma fineCoordinates_add_one_eq_length : ∀ l : List (Fin d), l.Pairwise (· < ·) → l ≠ [] → wordWeight l + 1 = l.length

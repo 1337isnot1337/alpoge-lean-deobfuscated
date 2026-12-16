@@ -32,7 +32,7 @@ structure LaurentFrameAuxiliaryInputs : Prop where
   preliminary_hypotheses : ArithmeticBoundInputs
   hBase47 : PrimeSelectionFromUniformBounds
   wide : UniformAuxiliaryVanishingReduction
-  slope_one_ingredients : WeightedHomogeneousRelationReduction
+  homogeneousRelationReduction : WeightedHomogeneousRelationReduction
   decomposition2 : DenominatorProductBound
   independence : DegreeOnePeriodReduction
   root : WeightedRootBoundOfForwardStep
@@ -60,7 +60,7 @@ theorem laurent_frame_auxiliary_bound_of_inputs (s : LaurentFrameAuxiliaryInputs
     have := s.card_weightLevel_sqrt_growth a (9 ^ 2 - 1) b Q
     rwa [Nat.sub_add_cancel (by norm_num)] at this
   have wi := s.wide a _ _ (up 1 2 (by norm_num)) (leaf (s.hBase47 hBase47 pass) 0)
-  have st := s.slope_one_ingredients a _ _ (up 2 3 (by norm_num)) hLevelAddBound wi (leaf s.preliminary_hypotheses.algebra 1) (leaf s.preliminary_hypotheses.short 1)
+  have st := s.homogeneousRelationReduction a _ _ (up 2 3 (by norm_num)) hLevelAddBound wi (leaf s.preliminary_hypotheses.algebra 1) (leaf s.preliminary_hypotheses.short 1)
     (leaf s.preliminary_hypotheses.specializationHeight 1)
   have hTreeLeft := s.decomposition2 a _ _ (up 3 4 (by norm_num)) (leaf s.preliminary_hypotheses.wittMembership 2) (leaf s.preliminary_hypotheses.specializationHeight 2) st
   have hTreeMerge := s.independence a _ _ (up 4 5 (by norm_num)) hTreeLeft (leaf s.preliminary_hypotheses.merge 3) (leaf s.preliminary_hypotheses.jacobianMatrix 3)

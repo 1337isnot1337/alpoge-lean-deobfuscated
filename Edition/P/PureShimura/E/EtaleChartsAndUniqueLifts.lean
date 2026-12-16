@@ -42,7 +42,7 @@ theorem binomialMatrix {K : Ideal B} {k : ℕ} (selectByKeyOrder : (p : B) ^ k �
   · simp only [AddMonoidHom.mk'_apply, RingHom.comp_apply, map_sum, map_mul]
 variable (u : IsUnit (of fun i j => d i (t j)).det)
 include u
-theorem exists_power_series_correction {K : Ideal B} {k : ℕ} (selectByKeyOrder : (p : B) ^ k ∈ K) (h : ∀ f g, (x' f - x f) * (x' g - x g) ∈ K) (z : ∀ j, x' (t j) = x (t j))
+theorem sub_mem_of_eq_on_chart {K : Ideal B} {k : ℕ} (selectByKeyOrder : (p : B) ^ k ∈ K) (h : ∀ f g, (x' f - x f) * (x' g - x g) ∈ K) (z : ∀ j, x' (t j) = x (t j))
     (f : R) : x' f - x f ∈ K := by
   have a : ∀ i, ((fun j => x' (t₀ j) - x (t₀ j)) ᵥ* (of fun i j => d i (t j)).map x) i ∈ K := fun i => by
     have := binomialMatrix e dt selectByKeyOrder h (t i)
@@ -96,7 +96,7 @@ theorem intervalProjection2 : EtaleIdentityChart p t := fun B _ I c pIdeal x τ 
   refine ⟨z, ⟨b, k⟩, fun z' h => RingHom.ext fun f => sub_eq_zero.1 (eq_zero_of_mem_all_pow (I := I) fun n => Ideal.pow_le_pow_right n.le_succ ?_)⟩
   induction n generalizing f with
   | zero => simpa using I.sub_mem (h.1 f) (b f)
-  | succ n w => exact exists_power_series_correction e dt u (Ideal.pow_mem_pow pIdeal (n + 2)) (sq n w) (fun j => (h.2 j).trans (k j).symm) f
+  | succ n w => exact sub_mem_of_eq_on_chart e dt u (Ideal.pow_mem_pow pIdeal (n + 2)) (sq n w) (fun j => (h.2 j).trans (k j).symm) f
 omit e dt u
 theorem exists_finite_generators_mod_p (r : EtaleCoordinates3 p t₀) : ∃ (n : ℕ) (g : Fin n → R), ∀ f, ∃ (P : MvPolynomial (Fin n) ℤ) (f' : R),
     f = MvPolynomial.eval₂Hom (Int.castRingHom R) g P + p * f' := by
@@ -139,7 +139,7 @@ theorem etale_chart_unique_lift : etaleChartUniqueLiftInput := fun p m R _ t₀ 
   have : J ≤ Ideal.span {(p : V)} ^ k := Submodule.le_of_le_smul_of_le_jacobson_bot (Submodule.fg_span (Set.finite_range _))
     (IsLocalRing.maximalIdeal_le_jacobson ⊥) (Ideal.span_le.2 (by
       rintro _ ⟨i, rfl⟩
-      refine exists_power_series_correction (etaleIdentityChart_of_boundedStrip r) dt u (k := k) (Ideal.mem_sup_left (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self _) k)) (fun f g => ?_) z _
+      refine sub_mem_of_eq_on_chart (etaleIdentityChart_of_boundedStrip r) dt u (k := k) (Ideal.mem_sup_left (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self _) k)) (fun f g => ?_) z _
       obtain ⟨b, hb, c, hc, w⟩ := Submodule.mem_sup.1 (a k g)
       rw [← w, mul_add]
       exact Submodule.add_mem_sup (Ideal.mul_mem_left _ _ hb) (Ideal.mul_mem_mul (nu f) hc)))

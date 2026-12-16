@@ -219,7 +219,7 @@ def IntegralShiftStep : Prop := StandardFiltrationSpan → GenusGapProperties �
 def TowerStep : Prop := StandardFiltrationSpan → GenusGapProperties → FamilyPresentationRegular → RescaledLimitPresentation → IntegralGenericShiftExists → MonodromyTowerExists →
     TowerFromMarkedModelGrowth
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PlaneModelPresentationSteps : Prop where
   coordinateData3 : StandardFiltrationSpan
   equationData : PlaneEquationFacts
   selection5 : ScalingCompatible
@@ -245,7 +245,7 @@ structure AuxiliaryParameterEstimates : Prop where
   equationCompatibility : IntegralShiftStep
   tower_existence : TowerStep
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (e : FieldArithmeticInputs) (b : BranchCountFromCuspCharts) (t : MonodromyTowerExists) :
+theorem PlaneModelPresentationSteps.top (s : PlaneModelPresentationSteps) (l : BoxEstimates) (e : FieldArithmeticInputs) (b : BranchCountFromCuspCharts) (t : MonodromyTowerExists) :
     TowerFromMarkedModelGrowth := by
   have coordinates3 := s.coordinates3 s.coordinateData3
   have equations2 := s.equations2 coordinates3 s.equationData

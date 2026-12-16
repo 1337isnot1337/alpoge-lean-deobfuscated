@@ -24,7 +24,7 @@ import P.GeometricBounds.P.PositivePowersOutsideValuationRings
 
 namespace ArithmeticCore.MilnorWood2.Field
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem function_field_reduction_steps : FunctionFieldReductionSteps where
   closure := integral_closure_properties
   regular := regular_reduction
   placeData4 := laurent_bound_of_absolute_values

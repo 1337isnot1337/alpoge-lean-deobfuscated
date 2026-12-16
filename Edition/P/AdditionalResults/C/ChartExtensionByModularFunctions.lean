@@ -80,7 +80,7 @@ theorem adjoin_preserves_level (k2 : ChartClosureRules) (hs : ∀ z ∈ D.U, two
     generalize twoPiI * widthBound z = w at *
     field_simp
 
-theorem exists_power_series_correction (hcAux7 : FrameStabilityRules) (hHeightBound47 : ChartClosureRules) (hMulBound7 : DominatesAckEight) (hs : ∀ z ∈ D.U, twoPiI * widthBound z ≠ 0) (hN : AdmissibleFrame D 20 etaFrame)
+theorem hasZeroCountBound_adjoin_eq_ev (hcAux7 : FrameStabilityRules) (hHeightBound47 : ChartClosureRules) (hMulBound7 : DominatesAckEight) (hs : ∀ z ∈ D.U, twoPiI * widthBound z ≠ 0) (hN : AdmissibleFrame D 20 etaFrame)
     (hr : ContDiffOn ℝ 1 r D.U) {g : ℂ × ℂ → ℝ} (hg : ArithmeticCompatibleForms (D.ext ℂ) 2 g) {c μ A B : ℂ × ℂ → ℂ}
     (hc : ContDiffOn ℝ 1 c {p | p.1 ∈ D.U ∧ 0 < g p}) (hA : IsPolyMap (D.ext ℂ) 30 A) (hB : IsPolyMap (D.ext ℂ) 30 B)
     {k : ℕ} (hk : k ≤ 30) {G : Fin k → ℂ × ℂ → ℝ} (hG : ∀ i, ArithmeticCompatibleForms (D.ext ℂ) 2 (G i))
@@ -207,7 +207,7 @@ theorem chart_extension_holds : hJ8 → AdjointPairs → ChartCountingTransferPr
   have hDerivMul := fun z hz => (((hasDerivAt_id' z).sub_const a).fun_mul (hTagFirst z hz)).fun_mul
     ((hTagSecond z hz).fun_sub (hYDeriv z hz))
   have y2 := add (mono (isPolyMap_ext_fst hBoundedDef)) (mul4 k1_2 (isPolyMap_ext_fst hScalarsFormula) isPolyMap_ext_snd)
-  have K1 := exists_power_series_correction hcAux7 hHeightBound47 hMulBound7 hs hBoundTwenty (contDiffOn_of_hasDerivAt hO hRDeriv) (g := fun p => 1 + -1 * (p.2.re * p.2.re + p.2.im * p.2.im))
+  have K1 := hasZeroCountBound_adjoin_eq_ev hcAux7 hHeightBound47 hMulBound7 hs hBoundTwenty (contDiffOn_of_hasDerivAt hO hRDeriv) (g := fun p => 1 + -1 * (p.2.re * p.2.re + p.2.im * p.2.im))
     (((ArithmeticCompatibleForms.const 1).mono zero_le_two).add ((ArithmeticCompatibleForms.const _).mul (((isPolyMap_ext_snd Complex.reCLM).mul
       (isPolyMap_ext_snd Complex.reCLM)).add ((isPolyMap_ext_snd Complex.imCLM).mul (isPolyMap_ext_snd Complex.imCLM)))))
     (μ := fun p => twoPiI / 12 * widthBound p.1 * ((1 - twoPiI / 12 * ((p.1 - a) * widthBound p.1 * lam p.1 * p.2 -
@@ -248,7 +248,7 @@ theorem chart_extension_holds : hJ8 → AdjointPairs → ChartCountingTransferPr
           (add_le_add_right (add_le_add_right ((H _ h1).2.2.2.2 ζ.1) _) _))
     (fun z hz => ⟨n1.2 (hr ▸ (H z hz).2.1), by simp only [← hTagEq z hz, sub_self, mul_zero, zero_mul]⟩) hC
     ⟨fun _ _ h => hb (Nat.add_le_add_right h 100), hB X C b hC.smooth hb hK⟩
-  have K2 := exists_power_series_correction hcAux7 hHeightBound47 hMulBound7 (D := D.adjoin_eq_ev r) hs hGrowthBound (contDiffOn_of_hasDerivAt hO hInvWidthDeriv) ((ArithmeticCompatibleForms.const 1).mono zero_le_two)
+  have K2 := hasZeroCountBound_adjoin_eq_ev hcAux7 hHeightBound47 hMulBound7 (D := D.adjoin_eq_ev r) hs hGrowthBound (contDiffOn_of_hasDerivAt hO hInvWidthDeriv) ((ArithmeticCompatibleForms.const 1).mono zero_le_two)
     (μ := fun p => widthBound p.1) ((contDiffOn_snd.mul (cf hTagFirst)).sub (contDiffOn_const (c := 1)))
     (mono (const_mul5 (mul4 k1_2 isPolyMap_ext_snd (isPolyMap_ext_fst r2)) 6⁻¹)) (constantLift 1) (by norm_num) (fun i => ext (adjoin_eq_ev r (hg i)))
     (fun p h1 _ => ⟨(hInvJNonneg _ h1).1, one_ne_zero, (H _ h1).2.2.1, _, _,
@@ -256,7 +256,7 @@ theorem chart_extension_holds : hJ8 → AdjointPairs → ChartCountingTransferPr
         simp only [hFderivFst _ p h1, hMulIdentity _ h1, smul_apply, smul_eq_mul, mul_assoc (widthBound _), mul_div_cancel_left₀ _ (hInvJNonneg _ h1).1]
         exact (le_add_of_nonneg_right (by positivity)).trans ((H _ h1).2.2.2.2 ζ.1)⟩⟩)
     (fun z hz => ⟨one_pos, sub_eq_zero.2 (inv_mul_cancel₀ (hInvJNonneg z hz).1)⟩) hC K1
-  have hContDiff := exists_power_series_correction hcAux7 hHeightBound47 hMulBound7 (D := (D.adjoin_eq_ev r).adjoin_eq_ev fun z => (widthBound z)⁻¹) hs N2 contDiffOn_id
+  have hContDiff := hasZeroCountBound_adjoin_eq_ev hcAux7 hHeightBound47 hMulBound7 (D := (D.adjoin_eq_ev r).adjoin_eq_ev fun z => (widthBound z)⁻¹) hs N2 contDiffOn_id
     ((ArithmeticCompatibleForms.const 1).mono zero_le_two) (μ := fun _ => 1) (contDiffOn_snd.sub contDiffOn_fst)
     (mono (const_mul5 (isPolyMap_ext_fst (self k1_2 _)) (-twoPiI⁻¹))) (constantLift 1) (G := Fin.elim0) (Nat.zero_le _) (fun i => i.elim0)
     (fun p h1 _ => ⟨one_ne_zero, one_ne_zero, fun i => i.elim0, _, _, hasFDerivAt_snd.fun_sub hasFDerivAt_fst,

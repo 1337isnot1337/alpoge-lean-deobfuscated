@@ -146,7 +146,7 @@ theorem explicit_model_existence (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm
   ⟨C', b.trans (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hm₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hC₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -186,7 +186,7 @@ theorem explicit_model_with_generator (p1 : hMulBound6) (sh : ShearToMonicLeadin
   obtain ⟨C', b₁, main_theorem_of_components4⟩ := main_theorem_of_components4 m (c * (C + 1)) _ (hR.E 1) (GrowthBounds.le_E_of_le 1 hm₀) (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 b₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hC₀)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -209,7 +209,7 @@ theorem explicit_model_with_generator (p1 : hMulBound6) (sh : ShearToMonicLeadin
   refine ⟨C' * c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 4 b₀)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 4) b₁)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 4) hR ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 4) hR ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -301,7 +301,7 @@ theorem explicit_model_with_generator (p1 : hMulBound6) (sh : ShearToMonicLeadin
   have hScaled := eval_aeval_affine_shift e G b (T 0 / e 0)
   simp only [← eT] at hScaled
   change _ = T' 0 at hScaled
-  obtain ⟨N', n0, n1, hReduction⟩ := exists_power_series_correction (T := T') p1 (b := b) (c := e) (N := e 0) (X := A) (by omega) (he 0).1
+  obtain ⟨N', n0, n1, hReduction⟩ := exists_denom_sheared_root_bound (T := T') p1 (b := b) (c := e) (N := e 0) (X := A) (by omega) (he 0).1
     (((he 0).2.trans (by omega)).trans Nat.lt_two_pow_self.le) (Fin.cases (by simpa [b] using diagonalEqualizer.topPath (by positivity))
       fun j => by simpa [b, mul_div_cancel₀ _ e0] using (diagonalEqualizer.coord3 (T := T') j.succ).mono (by omega) (one_le_two_pow2 A))
     (fun i => (he i).2.trans (by omega)) hPos35 (Nat.pos_of_ne_zero d0) (by omega) hBoundedDefinable hExistsScalars (fun k => (hEvalAdEqNeg _ _ hCoeffZeroSpec k).mono

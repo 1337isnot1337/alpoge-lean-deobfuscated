@@ -40,7 +40,7 @@ theorem growth_statement_of_inputs (a : OptimalSubvarietyInputs) (l1 : Siegel2.c
     a.l.hMatrixInput a.l.subvar a.l.subvarSpec g r c0 _ (hB.E 1) (GrowthBounds.le_E_of_le 1 (by omega)) (GrowthBounds.le_E_of_le 1 (by omega)) c1 (E 10 N) (GrowthBounds.E_comp 9 1 N).le)
   obtain ⟨fn, hFn, hn⟩ := normalizer_equations_bounded (SymplecticIndex (g + r)) _ hDInput hDSpec
   have K := kernel_bound_explicit_poly _ _ hDSpec
-  have b := (GrowthBounds.exists_power_series_correction hB ((Place2.mono (j := 90) (pf.add (K.comp ((K.comp pf).add (hFn.comp pf))))).val (.pairSub (GrowthBounds.le_E 10 N))).mono).trans
+  have b := (GrowthBounds.le_E_succ_of_Le hB ((Place2.mono (j := 90) (pf.add (K.comp ((K.comp pf).add (hFn.comp pf))))).val (.pairSub (GrowthBounds.le_E 10 N))).mono).trans
     ((explicit_le_ack_six (by omega) (by omega)).trans ((ackIterate_mono (m := 1) (by omega) N).trans (inducedMap.le N)))
   have hEnergy := a.l.hPartitionInput g r
   have SpecialLieStructure := (a.l.hMatrixInput g r).2.2

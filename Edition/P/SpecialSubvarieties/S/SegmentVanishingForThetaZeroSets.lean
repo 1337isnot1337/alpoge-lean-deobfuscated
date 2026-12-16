@@ -118,8 +118,8 @@ theorem segment_subset_zero_locus_of_grid (G : GeometricAndArithmeticHypotheses)
   obtain ⟨Γ, g1, g2⟩ := exists_finite_reducing_set f l.hOptimalInput hLevelProps (A.mono (GrowthBounds.le_E 1 R)) (GrowthBounds.le_E_of_le 1 ((Nat.le_add_left r g).trans hGrowth35.2))
   rw [GrowthBounds.E_comp] at g1
   obtain ⟨C, hC, c1⟩ : ∃ C, C = GrowthBounds.slotDegree (Fintype.card Unit + 40) (R + 2 + Fintype.card Unit + GrowthBounds.E 9 R) ∧
-      Γ.card * C ≤ Q := ⟨_, rfl, le_trans (GrowthBounds.exists_power_series_correction (k := 13) hR ((GrowthBounds.Le.pairSub g1).mul fun h =>
-    (GrowthBounds.tower_mono_height (by simp) _).trans (GrowthBounds.tower_mono_base 98 (GrowthBounds.exists_power_series_correction (k := 12) hR (by
+      Γ.card * C ≤ Q := ⟨_, rfl, le_trans (GrowthBounds.le_E_succ_of_Le (k := 13) hR ((GrowthBounds.Le.pairSub g1).mul fun h =>
+    (GrowthBounds.tower_mono_height (by simp) _).trans (GrowthBounds.tower_mono_base 98 (GrowthBounds.le_E_succ_of_Le (k := 12) hR (by
       rw [Fintype.card_unit]; have := GrowthBounds.le_E 12 R; have := GrowthBounds.up (k := 12) (le_refl (GrowthBounds.E 9 R)); repeat' first | exact GrowthBounds.Le.pairSub (by with_reducible assumption) | exact GrowthBounds.AbsLe.mkLabeled (by with_reducible assumption) (by positivity) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.factorial3 | apply GrowthBounds.AbsLe.splitting_map | apply GrowthBounds.AbsLe.add | apply GrowthBounds.AbsLe.mul | apply GrowthBounds.AbsLe.pow | apply GrowthBounds.AbsLe.isBetweenAt_of_affine | apply GrowthBounds.AbsLe.sub2 | apply GrowthBounds.AbsLe.abs2 | apply GrowthBounds.AbsLe.valuation_derivation_le_of_over | apply GrowthBounds.AbsLe.inv_mul2 | apply GrowthBounds.AbsLe.inv_pow2 | apply GrowthBounds.AbsLe.inv_div2) | exact GrowthBounds.Le.discriminant_estimates_le_bound | exact GrowthBounds.AbsLe.discriminant_estimates_le_bound))))) hQ⟩
   have hQPos : 0 < Q := lt_of_lt_of_le (show 0 < 65536 by norm_num) ((hR.E 14).mono hQ)
   have hQMulQPos : 0 < Q * Q := Nat.mul_pos hQPos hQPos

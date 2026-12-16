@@ -144,7 +144,7 @@ variable (e) in
 def IsOverInvariant (P : ∀ {M} (a : GaussianRayAgreement e.v C e.s M), (a.R →+* e.v.V) → SquareMatrix e.s.N e.v.V → Prop) : Prop := ∀ M M', ∀ a ∈ e.𝒜 M, ∀ b ∈ e.𝒜 M',
   ∀ η g d α, Nat.Coprime d p → IsBoundedIsogeny D D d α → Over a b η g α → ∀ x k, HasCoprimeLift a x k → (P a x k ↔ P b (x.comp η) (g.1.map x * k))
 variable {P : ∀ {M} (a : GaussianRayAgreement e.v C e.s M), (a.R →+* e.v.V) → SquareMatrix e.s.N e.v.V → Prop}
-theorem exists_power_series_correction (i : IsOverInvariant e P) {Q : Prop} (m : a ∈ e.𝒜 M) (m' : b ∈ e.𝒜 M') (c : d.Coprime p) (u : IsBoundedIsogeny D D d β) (o : Over a b η g β)
+theorem exists_hasPeriodTwist_iff_over (i : IsOverInvariant e P) {Q : Prop} (m : a ∈ e.𝒜 M) (m' : b ∈ e.𝒜 M') (c : d.Coprime p) (u : IsBoundedIsogeny D D d β) (o : Over a b η g β)
     (u' : IsBoundedIsogeny D D d α) (h : a.On2 x (translateWitt α e.c) E) :
     (∃ k, HasPeriodTwist a x α k ∧ (P a x k ↔ Q)) ↔ ∃ k, HasPeriodTwist b (x.comp η) (β * α) k ∧ (P b (x.comp η) k ↔ Q) := by
   have t := fun k s => i _ _ a m b m' η g d β c u o x k ⟨d, α, c, u', s⟩
@@ -162,8 +162,8 @@ theorem hSupBound (i : IsOverInvariant e P) (m : a ∈ e.𝒜 M) (c : d.Coprime 
   obtain ⟨e₂, m₂, x₂, η₂, g₂, ⟨E₂, o₂⟩, q₂, v₂⟩ := e.F.exists_lift_over 1 d 1 e.c e.a₀ e.baseMem.1 _ _ (Nat.coprime_one_left p) c u1 X hCoprime
   obtain ⟨e₃, m₃, ξ₁, ξ₂, f₁, f₂, x₃, w₁, w₂, rfl, rfl, E₃, hMeet⟩ := e.F.meet _ e₁ m₁ e₂ m₂ _ _ _ _ _ o₁ o₂
   rw [← rational_action_one e.c] at o₁ o₂ hMeet
-  rw [exists_power_series_correction i m hBMem11 c u1 s.2 u h, ← q₁, one_mul, ← mul_one α, ← exists_power_series_correction i m₁ hBMem11 c u v₁ u1 o₁, ← mul_one (1 : SquareMatrix D.n ℚ),
-    ← exists_power_series_correction i m₃ m₁ c u1 w₁ u1 hMeet, exists_power_series_correction i m₃ m₂ c u1 w₂ u1 hMeet, mul_one (1 : SquareMatrix D.n ℚ), exists_power_series_correction i m₂ e.baseMem.1 c u1 v₂ u1 o₂, q₂, mul_one]
+  rw [exists_hasPeriodTwist_iff_over i m hBMem11 c u1 s.2 u h, ← q₁, one_mul, ← mul_one α, ← exists_hasPeriodTwist_iff_over i m₁ hBMem11 c u v₁ u1 o₁, ← mul_one (1 : SquareMatrix D.n ℚ),
+    ← exists_hasPeriodTwist_iff_over i m₃ m₁ c u1 w₁ u1 hMeet, exists_hasPeriodTwist_iff_over i m₃ m₂ c u1 w₂ u1 hMeet, mul_one (1 : SquareMatrix D.n ℚ), exists_hasPeriodTwist_iff_over i m₂ e.baseMem.1 c u1 v₂ u1 o₂, q₂, mul_one]
   exact ⟨1, ⟨_, hCoprime, by rw [rat_cast_single_one, map_one, Matrix.mul_one, Matrix.one_mul]⟩, Iff.rfl⟩
 theorem invariant_iff_base (i : IsOverInvariant e P) (m : a ∈ e.𝒜 M) (h : HasCoprimeLift a x k) : P a x k ↔ P e.a₀ e.x₀ 1 := by
   obtain ⟨d, α, c, u, E, t, s⟩ := h

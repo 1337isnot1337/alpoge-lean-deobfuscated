@@ -13,7 +13,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ShimuraComponentBounds.BoxCombinatorics
 open Siegel2 MixedShimura2.periodMatrix3 MvPolynomial ZilberPink3
-open GrowthBounds (E IsTrivialOn Le exists_power_series_correction cross_layer_cons_zero le_E CoordDual)
+open GrowthBounds (E IsTrivialOn Le le_E_succ_of_Le cross_layer_cons_zero le_E CoordDual)
 open MixedShimura2.ProjectiveTransfer (closed_subset_ambient)
 open Siegel2.F (coordForm)
 attribute [local irreducible] GrowthBounds.E PureShimuraBounds2.A
@@ -159,7 +159,7 @@ theorem keyVanishing (G : MixedShimura2.GeometricAndArithmeticHypotheses) (fx : 
     · rw [aeval_rename]
       refine (p2 _ _ _ (2 ^ E 3 (d + b)) (f1 cc).1 (fun m => by exact_mod_cast (f1 cc).2 m) _ ρ r1 fun i => r2 _).trans
         (mul_le_mul ?_ (pow_le_pow_right₀ r1 (E_le_A_three B)) (by positivity) (by positivity))
-      have : (E 3 (d + b) + 1) ^ (μ + j * v + 2) * 2 ^ E 3 (d + b) ≤ 2 ^ PureShimuraBounds2.A 3 (d + b) := ((exists_power_series_correction (k := 3) B (Le.mul (Le.pow
+      have : (E 3 (d + b) + 1) ^ (μ + j * v + 2) * 2 ^ E 3 (d + b) ≤ 2 ^ PureShimuraBounds2.A 3 (d + b) := ((le_E_succ_of_Le (k := 3) B (Le.mul (Le.pow
         (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.pairSub (GrowthBounds.up (cross_layer_cons_zero B a7.mono)))) (Le.pow Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)))).trans
         (E_le_A_three B)).trans Nat.lt_two_pow_self.le
       rw [Fintype.card_fin]
@@ -183,7 +183,7 @@ theorem keyVanishing (G : MixedShimura2.GeometricAndArithmeticHypotheses) (fx : 
         have := (u m).2 _ ⟨cc, rfl⟩
         rw [aeval_rename] at this
         exact this)⟩
-  exact ⟨Q, ⟨⟨k, q0.trans ((exists_power_series_correction (k := 1) B' (Le.mul (Le.pairSub a0) (Le.pow (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.mul (Le.pow Le.discriminant_estimates_le_bound
+  exact ⟨Q, ⟨⟨k, q0.trans ((le_E_succ_of_Le (k := 1) B' (Le.mul (Le.pairSub a0) (Le.pow (Le.add (Le.pairSub le_rfl) Le.discriminant_estimates_le_bound) (Le.mul (Le.pow Le.discriminant_estimates_le_bound
     (Le.mul (Le.add (Le.pairSub hTrans) Le.discriminant_estimates_le_bound) (Le.add (Le.pairSub hTrans) Le.discriminant_estimates_le_bound))) (Le.pow (Le.add (Le.pairSub hTrans) Le.discriminant_estimates_le_bound) Le.discriminant_estimates_le_bound))))).trans
     (E_le_A_three (k := 1 + 1) B' (by norm_num))), cartanForm_map_one⟩, fun _ => trivial⟩, complement_mul_add⟩
 end ShimuraComponentBounds.BoxCombinatorics

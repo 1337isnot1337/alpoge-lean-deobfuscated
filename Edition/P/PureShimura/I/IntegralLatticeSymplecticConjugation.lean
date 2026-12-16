@@ -68,9 +68,9 @@ def extendedIndexEquiv (g : ℕ) : Fin (FrameworkConditions g) ≃ Fin g × Exte
 
 theorem exists_symplectic_conj_integral_embedding (O : Subring (MatrixFamily g ℤ)) {N : ℕ} (hN : 0 < N) (h : ∀ x, N • x ∈ O) :
     ∃ α ∈ symplecticGroup (Fin (FrameworkConditions g)) ℚ,
-      (∀ w ∈ O, J (Fin g) ℤ * wᵀ * -J (Fin g) ℤ ∈ O → Wi2 (α * generatorPencil (hIdem4 (extendedIndexEquiv g)) ℚ (intToRat w) * α⁻¹)) ∧
-      (∀ Y, Wi2 (α * generatorPencil (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹) → ∃ w ∈ O, intToRat w = Y) ∧
-      ∀ A : MatrixFamily g ℤ, ∃ A' : MatrixFamily (FrameworkConditions g) ℤ, ∀ Y, (intToRat A' * (α * generatorPencil (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹)).trace = (intToRat A * Y).trace := by
+      (∀ w ∈ O, J (Fin g) ℤ * wᵀ * -J (Fin g) ℤ ∈ O → Wi2 (α * tensorEmbed (hIdem4 (extendedIndexEquiv g)) ℚ (intToRat w) * α⁻¹)) ∧
+      (∀ Y, Wi2 (α * tensorEmbed (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹) → ∃ w ∈ O, intToRat w = Y) ∧
+      ∀ A : MatrixFamily g ℤ, ∃ A' : MatrixFamily (FrameworkConditions g) ℤ, ∀ Y, (intToRat A' * (α * tensorEmbed (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹)).trace = (intToRat A * Y).trace := by
   obtain ⟨n, B, B', z, hNCondition, hBCondition, hBPrimeCondition, hMatrixRelation, hSelected⟩ := selectByKeyOrder O hN h
   have hRightInvMul : ∀ {μ : Type} (X : Matrix (SymplecticIndex g × SymplecticIndex g) μ ℚ), B * (B' * X) = X := fun X => by
     rw [← Matrix.mul_assoc, hNCondition, Matrix.one_mul]
@@ -100,16 +100,16 @@ theorem exists_symplectic_conj_integral_embedding (O : Subring (MatrixFamily g �
     rw [← t2] at t1; nlinarith
   have d : ∀ Y : MatrixFamily g ℚ, ((Y ⊗ₖ (1 : MatrixFamily g ℚ)) ⊗ₖ (1 : Matrix EightIndex EightIndex ℚ)).submatrix
       ((hIdem4 (extendedIndexEquiv g)).trans (Equiv.prodAssoc _ _ _).symm) ((hIdem4 (extendedIndexEquiv g)).trans (Equiv.prodAssoc _ _ _).symm) =
-        generatorPencil (hIdem4 (extendedIndexEquiv g)) ℚ Y := fun Y => by
+        tensorEmbed (hIdem4 (extendedIndexEquiv g)) ℚ Y := fun Y => by
     rw [generatorPencil_eq_kronecker_submatrix, ← one_kronecker_one (m := SymplecticIndex g) (n := EightIndex)]; ext a b; exact mul_assoc _ _ _
   obtain ⟨α, a1, a2⟩ := exists_symplectic_conj_of_basis_change ((hIdem4 (extendedIndexEquiv g)).trans (Equiv.prodAssoc _ _ _).symm) (Q := (B ⊗ₖ (1 : Matrix EightIndex EightIndex ℚ)) * Q)
     (Q' := Q' * (B' ⊗ₖ (1 : Matrix EightIndex EightIndex ℚ))) (by
       have := r B' Q' 1
       rwa [one_kronecker_one, Matrix.mul_one, Matrix.mul_one, hBCondition, one_kronecker_one, Matrix.mul_one, hQCondition] at this)
     ((d _).trans (tensor_embed_symplectic_form _ _)) (by rw [transpose_mul, kronecker_transpose, transpose_one, r, hQPrimeCondition])
-  have a3 : ∀ Y, α * generatorPencil (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹ = Q' * ((B' * (Y ⊗ₖ (1 : MatrixFamily g ℚ)) * B) ⊗ₖ (1 : Matrix EightIndex EightIndex ℚ)) * Q :=
+  have a3 : ∀ Y, α * tensorEmbed (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹ = Q' * ((B' * (Y ⊗ₖ (1 : MatrixFamily g ℚ)) * B) ⊗ₖ (1 : Matrix EightIndex EightIndex ℚ)) * Q :=
     fun Y => by rw [← d, a2, r]
-  have hRecoverFlatten : ∀ Y : MatrixFamily g ℚ, B * (p * (α * generatorPencil (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹) * i * y₀) = matrixToColumn Y := fun Y => by
+  have hRecoverFlatten : ∀ Y : MatrixFamily g ℚ, B * (p * (α * tensorEmbed (hIdem4 (extendedIndexEquiv g)) ℚ Y * α⁻¹) * i * y₀) = matrixToColumn Y := fun Y => by
     rw [a3, hInclusionRelation]; simp only [Matrix.mul_assoc, hRightInvMul, hBYZeroEq, kronecker_one_mul_flatten, mul_one]
   refine ⟨α, a1, fun w hWidthBound periodVector3 => ?_, fun Y y => ?_, fun A => ?_⟩
   · rw [a3]

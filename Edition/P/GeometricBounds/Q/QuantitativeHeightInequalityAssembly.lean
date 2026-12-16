@@ -45,7 +45,7 @@ open ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.V.Main7 ArithmeticCo
 
 theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (additionLawsExistIff : HoldsAbove G^[99 ^ 0] Size2.BoxEstimates) : QuantitativeInputs (jump2 G) := by
   have h₁ := h₀.jump2
-  have l := EffectiveDerivationBounds.slope_one_ingredients
+  have l := EffectiveDerivationBounds.derivation_height_steps
   have lb := log_derivative_extension (TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point)
     TensorValuationExtension.derivation_lift_to_algebraic_closure
   have un := derivation_integrality transcendence_basis_alg_size valuation_integrality_criterion valuation_power_relation lb integral_closure_adjoin
@@ -74,7 +74,7 @@ theorem assemble_quantitative_inputs {G : ℕ → ℕ} (h₀ : Good G) (addition
       ((additionLawsExistIff.next h₀).at h₁ 0) ((hLiftZero.next h₀).at h₁ 0) ((hAboveSucc.next h₀).at h₁ 0),
     h₁.holds_above_jump_of_iterated_lift fun _ h => l.model _ _ h ((additionLawsExistIff.next h₀).at h₁ 0) ((al.next h₀).at h₁ 0) ((hSimple.next h₀).at h₁ 0)⟩
 
-theorem height_inequalities_hold_above (p : CombinedExplicitBoundsForm.AuxiliaryParameterEstimates) (s : Preliminaries) (hFacts : ArithmeticModel.FinitePlaceFacts) (localPairScore : Curves2.pairScoreBounds)
+theorem height_inequalities_hold_above (p : CombinedExplicitBoundsForm.LogJacobianAndSpanSteps) (s : Preliminaries) (hFacts : ArithmeticModel.FinitePlaceFacts) (localPairScore : Curves2.pairScoreBounds)
     (lower : Curves2.badPlaceSumBound) (forms2 : LogWronskianValuationBound) {G₀ G : ℕ → ℕ} (h₀ : Good G) (hDomination : ∀ b, G₀ b ≤ G b) :
     (ProofSteps.chartBoundsStatement G₀ → HoldsAbove (jump2^[11] G) (UniformBoundsAtReciprocalSucc AllUniformBounds)) ∧
       (LogarithmicPeriodBounds G₀ → HoldsAbove (jump2^[11] G) (UniformBoundsAtReciprocalSucc fun d _ => NormalizedDifferenceHeightBound d)) := by

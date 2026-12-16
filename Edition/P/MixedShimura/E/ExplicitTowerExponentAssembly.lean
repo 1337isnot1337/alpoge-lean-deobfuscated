@@ -31,7 +31,7 @@ theorem assemble_secondary_height_bound (hUniformization8 : AnalyticUniformizati
     (GrowthBounds.le_E_of_le 10 ((Fintype.card_fin n).trans_le hn₀))
   rw [GrowthBounds.E_comp] at hWidthLe6 exists_remaining_witness
   obtain ⟨cH, hHeightBound16⟩ := hHeightBound16 g r M m n lw
-  refine ⟨C', (c1 + 1) * finiteness_branch_of_auxiliary_results + 1 + (c1 + 1) + M + finiteness_branch_of_auxiliary_results + 1, hCLeE, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 52) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨C', (c1 + 1) * finiteness_branch_of_auxiliary_results + 1 + (c1 + 1) + M + finiteness_branch_of_auxiliary_results + 1, hCLeE, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 52) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun X => ?_⟩
   by_cases hTwoLeX2 : 2 ≤ X
   swap
@@ -39,7 +39,7 @@ theorem assemble_secondary_height_bound (hUniformization8 : AnalyticUniformizati
   have hPowMono : ∀ {a b : ℕ}, a ≤ b → X ^ a ≤ X ^ b := fun h => Nat.pow_le_pow_right (by omega) h
   have hXLePow : X ≤ X ^ (c1 + 1) := Nat.le_self_pow (by omega) X
   obtain ⟨B₀, hBLe7, exists_remaining_witness⟩ := exists_remaining_witness (X ^ (c1 + 1)) (hTwoLeX2.trans hXLePow)
-  refine ⟨B₀, ZilberPink3.R.shift (c := c1 + 1) (hB₀.E 54) (GrowthBounds.E_mono_index (by norm_num) _) (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 10) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
+  refine ⟨B₀, ZilberPink3.R.shift (c := c1 + 1) (hB₀.E 54) (GrowthBounds.E_mono_index (by norm_num) _) (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 10) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
     Nat.lt_two_pow_self.le hBLe7, fun 𝕃 _ _ _ I c₀ t T₁ T₂ S Z T ξ ev N 𝔲 K hD hKSpec hDataZ hu hrk => ?_⟩
   clear hBLe7 hCLeE hCOneLe3 hWidthLe6
   obtain ⟨baseData, 𝒮, Γ, ρ, hC, s, hs, s1, rfl, rfl, hSumLe48⟩ :=
@@ -209,7 +209,7 @@ theorem exists_bounded_exponent_for_model_transfer (h : Siegel2.uniformHeightOrS
   obtain ⟨c, hCLe22, H⟩ := h m R₀ hB₀ hm₀
   have hRBound := ZilberPink3.R.card_paired_coord_index_le hB₀ hg₀ hr₀ hMLe19
   obtain ⟨c', hcDef2, hc⟩ := GrowthBounds.PolyBoundedBy.ex <| ((GrowthBounds.PolyBoundedBy.id2.add (GrowthBounds.PolyBoundedBy.const (Fintype.card (PreservesUpper g r M) + 1))).pow c)
-  refine ⟨c', (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hB₀ ?_) (by norm_num); rw [hcDef2]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c', (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hB₀ ?_) (by norm_num); rw [hcDef2]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun σ _ L _ _ _ S C X Z T ξ ev N I t h hEvSpec hDataZ => ?_⟩
   obtain ⟨Y, hYDef, hYPowLe⟩ : ∃ Y, Y = X + (Fintype.card (PreservesUpper g r M) + 1) ∧ Y ^ c ≤ Z := ⟨_, rfl, (hc X hEvSpec).trans hDataZ⟩
   have K : ∀ {f f' : MvPolynomial (Fin m) ℤ} {D D' B B'}, HasPermutationExpansion f D B → HasPermutationExpansion f' D' B' → D ≤ Y → D' ≤ Y →
@@ -251,12 +251,12 @@ theorem exists_exponent_bound_of_explicit_params (n c2 finiteness_branch_of_auxi
   have hW := (GrowthBounds.PolyBoundedBy.id2.add hl).pow finiteness_branch_of_auxiliary_results
   obtain ⟨growthConst, hPolyExponentLe, hW⟩ : ∃ c, c ≤ GrowthBounds.E 1 R₀ ∧ GrowthBounds.PolyBoundedBy c fun X => (X + augmentedPowerBound n c2 X ^ hPowerLower2) ^ finiteness_branch_of_auxiliary_results := by
     refine ⟨_, ?_, hW⟩
-    exact (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
+    exact (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hB₀ ?_) (by norm_num); repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
   have hE := ((((hW.add hW).add (hW.mul hW)).add ((hW.mul hW).mul hR)).add (GrowthBounds.PolyBoundedBy.const 2)).pow widthFactor
   have hD := (GrowthBounds.PolyBoundedBy.const (n + 3)).mul (hW.mul hW)
   obtain ⟨c, hcDef2, hc⟩ := GrowthBounds.PolyBoundedBy.ex <| (((hW.mul hD).add (hW.mul (hE.add (GrowthBounds.PolyBoundedBy.const 1)))).add
     (((hE.add (GrowthBounds.PolyBoundedBy.id2.mul hD)).add ((GrowthBounds.PolyBoundedBy.const 2).mul GrowthBounds.PolyBoundedBy.id2)).add hl)).add (GrowthBounds.PolyBoundedBy.id2.pow c2)
-  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hB₀ ?_) (by norm_num); rw [hcDef2]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
+  refine ⟨c, (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hB₀ ?_) (by norm_num); rw [hcDef2]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide)),
     fun X hX l N h1 h2 => le_trans ?_ (hc X hX)⟩
   have h4 : (X + l) ^ finiteness_branch_of_auxiliary_results ≤ (X + augmentedPowerBound n c2 X ^ hPowerLower2) ^ finiteness_branch_of_auxiliary_results := by gcongr
   have h3 := h2.trans h4
@@ -373,7 +373,7 @@ theorem number_field_place_statement_of_inputs : FrobeniusProjectiveFiltration.E
   obtain ⟨C', hCPrimeLe2, h2⟩ := h2 m C _ (hB₀.E 56) (GrowthBounds.le_E_of_le 56 hm₀) hCLeE
   rw [GrowthBounds.E_comp] at hCPrimeLe2
   obtain ⟨c, hcDef2, hc⟩ := GrowthBounds.PolyBoundedBy.ex <| (((GrowthBounds.PolyBoundedBy.id2.add (GrowthBounds.PolyBoundedBy.const M)).add (GrowthBounds.PolyBoundedBy.const (2 * (g + r)))).pow C').pow (C + 1)
-  have hCLe22 : c ≤ GrowthBounds.E 66 R₀ := (by refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 61) hB₀ ?_) (by norm_num); rw [hcDef2]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
+  have hCLe22 : c ≤ GrowthBounds.E 66 R₀ := (by refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 61) hB₀ ?_) (by norm_num); rw [hcDef2]; repeat' first | exact GrowthBounds.Le.pairSub (GrowthBounds.up (by with_reducible assumption) (by norm_num)) | exact GrowthBounds.Le.pairSub (GrowthBounds.le_E_of_le _ (by with_reducible assumption)) | (with_reducible first | apply GrowthBounds.Le.add | apply GrowthBounds.Le.mul | apply GrowthBounds.Le.pow | apply GrowthBounds.Le.max) | (apply GrowthBounds.Le.of_nat2; decide))
   clear hcDef2
   refine ⟨GrowthBounds.E 10 R₀, c, GrowthBounds.E_mono_index (by norm_num) _, hCLe22, fun P hP2 => ⟨_, le_rfl, fun I c₀ t T₁ T₂ 𝔲 k _ y hat his hz hyPolar rk => ?_⟩⟩
   replace hc : ((P + M + 2 * (g + r)) ^ C') ^ (C + 1) ≤ P ^ c := hc P hP2

@@ -46,7 +46,7 @@ theorem ratio_scalar_descends : GaloisAnnihilatorHeightBound := fun a b _ _ R A 
   obtain ⟨κ, _, _, f, l, e⟩ := exists_bounded_inner_inverse A
   have m : ∀ j, matrixTracedHeight j R (A.submatrix id f) := fun j x y => .pairSub (h _ _) le_rfl
   have t : ∀ j, matrixTracedHeight j R (A.submatrix id f)ᵀ := fun j x y => m j y x
-  exact ⟨_, e, fun x y => tracedHeight.exists_power_series_correction (k := 0) g (matrixTracedHeight.mul g (l.trans lb) (matrixTracedHeight.mul g (l.trans lb) (fun x y => matrixTracedHeight.one2 x (f y))
+  exact ⟨_, e, fun x y => tracedHeight.heightAtMost_E_succ (k := 0) g (matrixTracedHeight.mul g (l.trans lb) (matrixTracedHeight.mul g (l.trans lb) (fun x y => matrixTracedHeight.one2 x (f y))
     (inv_height_bound g (l.trans lb) (matrixTracedHeight.mul g la (t 0) (m 0)))) (t _) x y)⟩
 theorem ad_height_bound {n R' : ℕ} {L : LieLattice2 n} (s : Small2 L R') (g : ContainsSpecialLinear2 R) (l : R' ≤ R) {v : Vec2 n ℚ} (h : ∀ i, tracedHeight j R (v i)) :
     matrixTracedHeight (j + 4) R (ad L ℚ v) := matrixTracedHeight.sum2 g ((Fintype.card_fin n).trans_le (s.1.trans l)) fun i => matrixTracedHeight.smul (h i) fun x y =>
@@ -73,15 +73,15 @@ theorem main_statement_of_component_inputs : DiagonalTorsionFromInverse := fun l
     have := scaled_trace_quadratic_form_le_one g s.1 (c := fun i => (D.L.c i).map Int.cast) (fun i j k => by rw [map_apply]; exact_mod_cast s.2 i j k) b (w := countable_algebraicClosure_rat v - y) a2
     rwa [show (of fun i j => _) = killingMatrix2 D.L ℝ from Matrix.ext fun i j => by simp [killingMatrix2, trace, mul_apply]] at this)
   have c := (Fintype.card_fin D.n).trans_le s.1
-  obtain ⟨π, p1, p2, hPiSpec⟩ := consequence_of_common_and_shared lin (k := 1) g (GrowthBounds.le_E_of_le 1 c) s.1 fun x y => tracedHeight.exists_power_series_correction (k := 0) g (ad_height_bound s g le_rfl p x y)
+  obtain ⟨π, p1, p2, hPiSpec⟩ := consequence_of_common_and_shared lin (k := 1) g (GrowthBounds.le_E_of_le 1 c) s.1 fun x y => tracedHeight.heightAtMost_E_succ (k := 0) g (ad_height_bound s g le_rfl p x y)
   obtain ⟨u, u1, hUBound, hUSpec⟩ := consequence_of_common_and_shared lin (k := 3) (A := of fun (i : Option (Fin D.n) × Fin D.n) => ad D.L ℚ (i.1.elim v πᵀ) i.2) g
     (GrowthBounds.up (j := 1) (GrowthBounds.cross_layer_cons_zero g (by
       rw [Fintype.card_prod, Fintype.card_option]; exact (((Le.pairSub (j := 0) c).add .discriminant_estimates_le_bound).mul (.pairSub c)).mono))) s.1 fun i k =>
-    tracedHeight.exists_power_series_correction g (ad_height_bound (j := 6) s (g.E 2) (GrowthBounds.le_E 2 R) (fun l => by
+    tracedHeight.heightAtMost_E_succ g (ad_height_bound (j := 6) s (g.E 2) (GrowthBounds.le_E 2 R) (fun l => by
       rcases i with ⟨_ | i, _⟩
-      exacts [.pairSub (tracedHeight.exists_power_series_correction (k := 0) g (p l)) (GrowthBounds.E_mono_index one_le_two R), p1 l i]) i.2 k)
+      exacts [.pairSub (tracedHeight.heightAtMost_E_succ (k := 0) g (p l)) (GrowthBounds.E_mono_index one_le_two R), p1 l i]) i.2 k)
   have z : ∀ (i : Option _) l, ad D.L ℚ (i.elim v πᵀ) *ᵥ uᵀ l = 0 := fun i l => funext fun k => congrFun (hUBound l) (i, k)
-  refine ⟨x, uᵀ, ⟨x1, fun k l => ?_, ?_⟩, fun k i => tracedHeight.exists_power_series_correction g (u1 i k)⟩
+  refine ⟨x, uᵀ, ⟨x1, fun k l => ?_, ?_⟩, fun k i => tracedHeight.heightAtMost_E_succ g (u1 i k)⟩
   · rw [hPiSpec ℚ (uᵀ k) (z none k), ad_sum, sum_mulVec]
     exact Finset.sum_eq_zero fun i _ => by rw [ad_smul, smul_mulVec]; exact smul_eq_zero_of_right _ (z (some i) l)
   · rw [hUSpec ℝ x (funext fun i => congrFun (show realMatrix (ad D.L ℚ (i.1.elim v πᵀ)) *ᵥ x = 0 by

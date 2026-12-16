@@ -45,6 +45,6 @@ theorem ratio_scalar_descends : PureShimura2.CommutantLifting.PseudoInverseHeigh
   obtain ⟨κ, _, _, f, l, e⟩ := exists_bounded_inner_inverse A
   have m : ∀ j, matrixTracedHeight j R (A.submatrix id f) := fun j x y => .pairSub (h _ _) le_rfl
   have t : ∀ j, matrixTracedHeight j R (A.submatrix id f)ᵀ := fun j x y => m j y x
-  exact ⟨_, e, fun x y => tracedHeight.exists_power_series_correction (k := 0) g (matrixTracedHeight.mul g (l.trans lb) (matrixTracedHeight.mul g (l.trans lb) (fun x y => matrixTracedHeight.one2 x (f y))
+  exact ⟨_, e, fun x y => tracedHeight.heightAtMost_E_succ (k := 0) g (matrixTracedHeight.mul g (l.trans lb) (matrixTracedHeight.mul g (l.trans lb) (fun x y => matrixTracedHeight.one2 x (f y))
     (matrix_traced_height_inv g (l.trans lb) (matrixTracedHeight.mul g la (t 0) (m 0)))) (t _) x y)⟩
 end PureShimuraBounds2.B.HeightLinearAlgebra.Q

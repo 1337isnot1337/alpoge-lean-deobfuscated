@@ -61,7 +61,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   have cl : ∀ s, heightBoundAtDim g r M s := fun s => by
     induction s with
     | zero => exact fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h => absurd h (Nat.not_lt_zero _)
-    | succ s ih => exact exists_power_series_correction H hWeighted iso polynomial_cut_statement_holds hAdmissible zilber_pink_statement_holds hPairExists lv ih
+    | succ s ih => exact heightBoundAtDim_succ H hWeighted iso polynomial_cut_statement_holds hAdmissible zilber_pink_statement_holds hPairExists lv ih
   obtain ⟨hLv, hLvAux⟩ := level_bound_large lv hEventually.1
   have level_seven_of_level_nine := lv.mono (show 7 ≤ 9 by norm_num) le_rfl
   have al := H.alg g M lv r 𝔲 D
@@ -127,7 +127,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   choose! f f1 f2 hCombined3 hConstraint hSpec12 using ch
   have c0 : 0 < E 1 U * U := Nat.mul_pos (lt_of_lt_of_le (by norm_num) (hMono.E 1)) (lt_of_lt_of_le (by norm_num) hMono)
   have c1 : 2 * (E 1 U * U) ≤ E 2 U :=
-    GrowthBounds.exists_power_series_correction hMono (Le.mono (j := 2) (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 1 U)))))
+    GrowthBounds.le_E_succ_of_Le hMono (Le.mono (j := 2) (Le.mul Le.discriminant_estimates_le_bound (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 1 U)))))
   have hOneLePow : 1 ≤ Y ^ (E 1 U * U) := one_le_pow₀ (by linarith)
   have key : (n : ℝ) ≤ E 30 (E 2 U) * (⌊Y ^ (E 1 U * U)⌋₊ : ℝ) ^ (1 / ((2 * (E 1 U * U) : ℕ) : ℝ)) := by
     by_contra hc
@@ -153,7 +153,7 @@ theorem point_bounds_of_auxiliary_inputs (H : PointCountHypotheses) : PointBound
   have hE33 := hMono.E 33
   have c2 : ((E 30 (E 2 U) : ℕ) : ℝ) * U ≤ E 33 U := by
     rw [GrowthBounds.E_comp]
-    exact_mod_cast GrowthBounds.exists_power_series_correction hMono (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 32 U))))
+    exact_mod_cast GrowthBounds.le_E_succ_of_Le hMono (Le.mono (j := 1) (Le.mul (Le.pairSub le_rfl) (Le.pairSub (GrowthBounds.le_E 32 U))))
   have finiteness_branch_of_auxiliary_results : Y ≤ (E 33 U * (d + t + 2)) ^ 2 := (hYLe.trans (mul_le_mul_of_nonneg_right hSolution (by positivity))).trans
     (le_trans (le_of_eq (by ring)) (pow_le_pow_left₀ (by positivity)
       (mul_le_mul_of_nonneg_right c2 (show 0 ≤ d + t + 2 by linarith)) 2))

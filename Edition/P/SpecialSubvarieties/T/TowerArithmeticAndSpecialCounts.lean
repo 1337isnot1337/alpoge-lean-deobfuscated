@@ -93,7 +93,7 @@ theorem special_count_and_degree_bounds (f : GrowthBounds.IsTrivialOn) (G : Geom
       rw [Fintype.card_option]; exact Nat.succ_le_succ ((Fintype.card_subtype_le _).trans (by simp))) e1
     (g1.trans_eq (by rw [Fintype.card_prod])) Fintype.card_empty hw (card_box_pow_le (g + r) N e)
   have up : (N + 2) ^ slotDegree 99 (E 29 R) ≤ (N + 2) ^ E 30 R :=
-    Nat.pow_le_pow_right (Nat.succ_pos _) (GrowthBounds.exists_power_series_correction (k := 29) hR fun _ => le_rfl)
+    Nat.pow_le_pow_right (Nat.succ_pos _) (GrowthBounds.le_E_succ_of_Le (k := 29) hR fun _ => le_rfl)
   refine ⟨(card_special_sets_le G l b prod_pow_bounds hg ms hΓ D N).trans ((Nat.le_succ _).trans ((nu 0 R.zero_le).1.trans up)), fun S h1 h2 c => ?_⟩
   have hSub := (hs.sub S h1).1
   obtain ⟨P, p1, ⟨⟨k, p2, hAck⟩, -⟩, hEval⟩ := exists_low_degree_vanishing_poly f D.model hs (root_of_unity_mem_algebraic lv.1) h1 rfl

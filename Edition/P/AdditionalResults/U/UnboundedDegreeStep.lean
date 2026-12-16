@@ -15,7 +15,7 @@ open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 Specializati
 open scoped Classical
 theorem unbounded_degree_step_holds : ChainDataFromCountBound := fun hInput hAux hCoprime30 δ S f hf u => by
   have two := S.two
-  have st := exists_power_series_correction S hf
+  have st := eventually_specializedSelfMap_step S hf
   have hSeq := hundred_le_lam S hf u
   choose e e1 e2 using fun j => eventually_const_of_bounded ((st j).mono fun _ h => h.2.1)
   have : ∀ j, ∃ (baseSet6 : ℕ → Finset hMulBound6) (fiberSet : ℕ → hMulBound6 → Finset hMulBound6), ∀ᶠ n in hyperfilterNat, FiberStructure (applyMap (specializedSelfMap S n j)) (exists_fin_range_cover_of_encard_le S n j) (baseSet6 n) (fiberSet n) ∧

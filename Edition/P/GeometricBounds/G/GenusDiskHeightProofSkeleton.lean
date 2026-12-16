@@ -90,7 +90,7 @@ def PairHeightFromLocalBounds : Prop := NonarchLeadingBound → ArchimedeanLeadi
 
 def PointHeightFromPairHeight : Prop := BaseChange → CanonicalHeightOfPairHeight → PointHeightTransfer
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PointHeightTransferSteps : Prop where
   approximation3 : NonarchBoundedSeriesRing
   convergent : ConvergentLaurentAlgebra
   momentData : PlaneModelInjectiveNearZero
@@ -103,7 +103,7 @@ structure AuxiliaryParameterEstimates : Prop where
   positive_genus_divisor_reduction : PairHeightFromLocalBounds
   baseChangeResult : PointHeightFromPairHeight
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (c : CellDecomposition) :
+theorem PointHeightTransferSteps.top (s : PointHeightTransferSteps) (c : CellDecomposition) :
     PointHeightTransfer := by
   have pull := s.pull c
   have pullbackProperty := s.pullbackProperty pull s.approximation3

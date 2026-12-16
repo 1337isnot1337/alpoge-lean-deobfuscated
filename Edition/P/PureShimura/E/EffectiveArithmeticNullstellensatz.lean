@@ -62,7 +62,7 @@ theorem base_proof : NullstellensatzDenominatorBound 0 1 := fun κ _ P Y _ _ h1 
     rw [← hm] at this
     rw [Nat.cast_natAbs]
     rcases abs_choice m with e | e <;> simpa [e] using this
-theorem exists_power_series_correction {n c : ℕ} (ih : NullstellensatzDenominatorBound n c) : NullstellensatzDenominatorBound (n + 1) (7 * c + 2) := fun κ _ P Y hY hκ h1 h2 => by
+theorem nullstellensatzDenominatorBound_succ {n c : ℕ} (ih : NullstellensatzDenominatorBound n c) : NullstellensatzDenominatorBound (n + 1) (7 * c + 2) := fun κ _ P Y hY hκ h1 h2 => by
   classical
   obtain ⟨i₀, hi⟩ := h2 0
   obtain ⟨e, N, hESpec, e1, hPolynomialSpec, hShiftAux, hShiftCoeffBound⟩ := everyAtom.shearMatrix _ (P i₀) fun h => hi (by rw [h, map_zero])
@@ -188,7 +188,7 @@ theorem exists_power_series_correction {n c : ℕ} (ih : NullstellensatzDenomina
     simp only [Polynomial.map_add, Polynomial.map_mul, eval_add, eval_mul, s1, e2, map_C, eval_C] at this
     rw [hEvalR, ← this]
     simp [G, ht]
-theorem exists_nullstellensatz_constant (n : ℕ) : ∃ c, NullstellensatzDenominatorBound n c := Nat.rec ⟨1, base_proof⟩ (fun _ ⟨_, h⟩ => ⟨_, exists_power_series_correction h⟩) n
+theorem exists_nullstellensatz_constant (n : ℕ) : ∃ c, NullstellensatzDenominatorBound n c := Nat.rec ⟨1, base_proof⟩ (fun _ ⟨_, h⟩ => ⟨_, nullstellensatzDenominatorBound_succ h⟩) n
 
 theorem bound_of_combined_polynomial_families : PolynomialGrowthBound2 := fun n => (exists_nullstellensatz_constant n).elim fun c h => ⟨5 * c, fun L _ _ _ T κ _ x Y hT hY hκ h1 h2 h3 => by
   classical

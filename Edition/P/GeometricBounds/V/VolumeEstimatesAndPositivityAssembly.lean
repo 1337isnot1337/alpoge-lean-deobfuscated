@@ -272,7 +272,7 @@ def DirectionalDerivativeLimitStep : Prop := ForwardDifferenceEstimates → Nonv
 def PositivityImplication : Prop := BoxEstimates → VolumeAndEffectivityProperties → DegreeLinearityAndAsymptotics → AlphaVolumeAndSlopeBound → ImportedVolumeSlopeBound → VolumeApproximationByCoverDegree → MonotonicityOfDirectionalDerivative → VolumeLipschitzAndMonotonicity →
     Dual → ConfigurationWeightAndCoverFacts → Core → ScaledImportIndexBound → NonvanishingLimitCriterion → EnergyCorrectionEffective
 
-structure AuxiliaryParameterEstimates : Prop where
+structure VolumeEstimateSteps : Prop where
   ratioData : ForwardDifferenceEstimates
   base_estimate : LocalLipschitzAndGradientClosure
   derivEstimate : MonotonicityOfDirectionalDerivative
@@ -308,7 +308,7 @@ structure AuxiliaryParameterEstimates : Prop where
   limit : DirectionalDerivativeLimitStep
   positivity : PositivityImplication
 
-theorem AuxiliaryParameterEstimates.top (s : AuxiliaryParameterEstimates) (l : BoxEstimates) (c : GeometricInputs2) (x : L2ExtensionFromSlice) (p : PointwiseL2Interpolation) (w : ExistsRecursiveGeneration) :
+theorem VolumeEstimateSteps.top (s : VolumeEstimateSteps) (l : BoxEstimates) (c : GeometricInputs2) (x : L2ExtensionFromSlice) (p : PointwiseL2Interpolation) (w : ExistsRecursiveGeneration) :
     EnergyCorrectionEffective := by
   have ratio_input := s.ratio_input l
   have lawExists := s.lawExists l

@@ -59,7 +59,7 @@ theorem squareInterp {gp : QuadraticFieldExtensionBound} {e : ℕ} {d : Fin 2 �
   obtain ⟨x, rfl⟩ : ∃ z, x = g • z := ⟨g⁻¹ • x, by simp⟩
   exact ⟨a, x, hx, (e1 x).symm.trans_lt p, (congrArg (· / B) (e2 a x)).symm.trans q⟩
 
-theorem exists_power_series_correction (cn : ProjectiveThetaImageInvariance) (tr : HasPairedFlagTransfer) (hkLe3 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (nu : NumericalBounds) (cl : RankStatement) (ap : LocalIntegrality2) (pr : FiberDegreeConstancy) : UniformApproximationBound2 :=
+theorem uniform_approximation_bound (cn : ProjectiveThetaImageInvariance) (tr : HasPairedFlagTransfer) (hkLe3 : ModelDimensionFormula) (gp : QuadraticFieldExtensionBound) (nu : NumericalBounds) (cl : RankStatement) (ap : LocalIntegrality2) (pr : FiberDegreeConstancy) : UniformApproximationBound2 :=
     fun D t η h1 h2 hη => by
   obtain ⟨e, d, S, μ, hy, hq, hN, hΛ, hA, hl, J, -⟩ :=
     toFamily2 tr hkLe3 gp nu cl (t := t) ⟨fun i => ⟨(h1 i).1, (h1 i).2.1, (h1 i).2.2, (hyPos D).2⟩, h2⟩

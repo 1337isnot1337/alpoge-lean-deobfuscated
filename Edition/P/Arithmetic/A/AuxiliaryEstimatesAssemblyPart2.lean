@@ -74,7 +74,7 @@ theorem auxiliary_parameter_estimates2 : ProofSteps.ExplicitInequalitySteps :=
 
 theorem explicit_inequalities_proved : ProofSteps.ExplicitInequalities2 :=
   ProofSteps.explicit_atlas_bounds_holds Complete2.readCoordinate ExplicitBoundAssembly.readCoordinate
-      EffectiveDerivationBounds.slope_one_ingredients Complete2.basicSubs ideal_height_prerequisites
+      EffectiveDerivationBounds.derivation_height_steps Complete2.basicSubs ideal_height_prerequisites
     ⟨TensorValuationExtension.algebraic_control_from_root_bounds TensorValuationExtension.simple_root_log_derivative_bound
         TensorValuationExtension.separated_root_coeff_bound TensorValuationExtension.nearest_root_critical_point,
         TensorValuationExtension.derivation_lift_to_algebraic_closure,

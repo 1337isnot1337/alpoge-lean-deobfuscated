@@ -340,7 +340,7 @@ theorem exp_lam_mul_eq_inv_pow (k : ℕ) (z : ℂ) : exp (lam k * z) = (expTwoPi
   rw [expTwoPiI, ← exp_neg, ← exp_nat_mul, lam]; congr 1; ring
 theorem norm_exp_lam_mul (k : ℕ) (z : ℂ) : ‖exp (lam k * z)‖ = Real.exp (2 * π * k * z.im) := by simp [lam, norm_exp]
 
-theorem exists_power_series_correction {B : ℝ} {f : ℂ → ℂ} (k : ℕ) (hd : DifferentiableOn ℂ f (shiftedUpperHalfPlane (1 / 2)))
+theorem exists_fourier_term_sub_bound {B : ℝ} {f : ℂ → ℂ} (k : ℕ) (hd : DifferentiableOn ℂ f (shiftedUpperHalfPlane (1 / 2)))
     (hb : ∀ z ∈ shiftedUpperHalfPlane (1 / 2), ‖f z‖ ≤ B * Real.exp (2 * π * k * z.im) ∧ f (z + 1) = f z) :
     ∃ a, ‖a‖ ≤ B ∧ ∀ z ∈ shiftedUpperHalfPlane (1 / 2), ‖f z - a * exp (lam k * z)‖ ≤ B * Real.exp (2 * π * (k - 1) * z.im) := by
   obtain ⟨a, ha, h⟩ := peel (B := B) (F := fun z => f z / exp (lam k * z)) (hd.div (by fun_prop) fun _ _ => exp_ne_zero _)
@@ -363,11 +363,11 @@ theorem exists_fourier_approx_of_growth {B : ℝ} (K : ℕ) : ∀ f : ℂ → �
   induction K with
   | zero =>
     intro f hd hb
-    obtain ⟨a, ha, h⟩ := exists_power_series_correction 0 hd hb
+    obtain ⟨a, ha, h⟩ := exists_fourier_term_sub_bound 0 hd hb
     exact ⟨fun _ => a, ha, fun z hz => by simpa using h z hz⟩
   | succ K ih =>
     intro f hd hb
-    obtain ⟨a', -, h⟩ := exists_power_series_correction (K + 1) hd hb
+    obtain ⟨a', -, h⟩ := exists_fourier_term_sub_bound (K + 1) hd hb
     obtain ⟨a, ha, h'⟩ := ih (fun z => f z - a' * exp (lam (K + 1) * z)) (hd.sub (by fun_prop)) fun z hz =>
       ⟨by simpa using h z hz, by simp only [exp_lam_mul_eq_inv_pow, qParam_add_one, (hb z hz).2]⟩
     refine ⟨update a (K + 1) a', by simpa using ha, fun z hz => ?_⟩

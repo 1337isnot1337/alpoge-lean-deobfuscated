@@ -45,7 +45,7 @@ theorem uniform_genus_bound_of_auxiliaries (mem_admissible_iff : ∀ g M, 0 < M 
   rw [E_comp] at p2
   have hMinPos := lt_min hC1Spec.1 s1.1
   obtain ⟨C, hCSpec, hCBound⟩ := hPeriod3 (SymplecticIndex g × SymplecticIndex g) _ (pow_pos hMinPos 2) _ (hWeighted.E 4) (by
-    rw [Fintype.card_prod]; exact exists_power_series_correction hWeighted (.mul (.pairSub (up io)) (.pairSub (up io)))) (by
+    rw [Fintype.card_prod]; exact le_E_succ_of_Le hWeighted (.mul (.pairSub (up io)) (.pairSub (up io)))) (by
     rw [← inv_pow]
     refine real_le_E_succ_of_abs_le hWeighted (.pow (.pairSub (inv_pos.2 hMinPos).le ?_) .discriminant_estimates_le_bound)
     rcases min_choice c₁ c₂ with e | e <;> rw [e]

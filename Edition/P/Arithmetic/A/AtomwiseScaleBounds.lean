@@ -16,7 +16,7 @@ variable {K L : Type} [Field K] [Field L] [Algebra K L]
 theorem div_mem_regularSubalgebra (U : ValuationSubring L) {γ : L} (h : γ ≠ 0) (κ : L) : κ / γ ∈ U ↔ U.valuation κ ≤ U.valuation γ := by
   rw [← U.valuation_le_one_iff, map_div₀, div_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 h))]
 
-theorem exists_power_series_correction (U : ValuationSubring L) {η κ γ : L} (n : ℕ) (h : κ ≠ 0) (a : η / κ ^ n ∈ U) (b : κ / γ ∈ U) :
+theorem div_pow_mem_of_div_mem (U : ValuationSubring L) {η κ γ : L} (n : ℕ) (h : κ ≠ 0) (a : η / κ ^ n ∈ U) (b : κ / γ ∈ U) :
     η / γ ^ n ∈ U := by
   have : η / γ ^ n = η / κ ^ n * (κ / γ) ^ n := by
     rw [div_pow, div_mul_div_cancel₀ (pow_ne_zero _ h)]
@@ -68,9 +68,9 @@ theorem height_bound_of_valuation_restriction (h : WithSizeCriterion) : CurveHei
       obtain ⟨P, hP⟩ := exists_place_of_valuation_subring O top o
       obtain ⟨κ, hKappaNe8, un, le⟩ := exists_scale_pole_bound ap.2 low d0 hC hη P
       have hValSetEqO : {z | P.1 z ≤ 1} = (O : Set L) := Set.ext fun z => (hP z).symm
-      exact exists_power_series_correction O 16 hKappaNe8 ((hP _).2 le) ((div_mem_regularSubalgebra O hGammaNeZero κ).2
+      exact div_pow_mem_of_div_mem O 16 hKappaNe8 ((hP _).2 le) ((div_mem_regularSubalgebra O hGammaNeZero κ).2
         ((h.finalBound3 K L Φ d S O γ κ (lw O (rat O fun a _ => o a) hOAux).1).1 (hValSetEqO ▸ un)))
-    · exact exists_power_series_correction V.V 16 (h.derive K L W hW d d0 V t mv).1 (all V t mv)
+    · exact div_pow_mem_of_div_mem V.V 16 (h.derive K L W hW d d0 V t mv).1 (all V t mv)
         ((div_mem_regularSubalgebra _ hGammaNeZero _).2 ((lw _ (rat _ fun a => (V.above a).2) sV).2 t mt))
   rw [ScaledPowerBound, hEvalSetEq, h.finalBound3 K L Φ d S _ γ _ (lw _ hU sU).1,
     ← pow_le_pow_iff_left₀ zero_le zero_le (by omega : 16 ≠ 0), ← map_pow, ← map_pow _ γ]

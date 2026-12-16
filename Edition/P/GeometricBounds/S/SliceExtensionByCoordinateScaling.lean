@@ -346,7 +346,7 @@ lemma exp_neg_two_mul_log {a : ℝ} (ha : 0 < a) : Real.exp (-(2 * Real.log a)) 
   rw [Real.exp_neg, show 2 * Real.log a = Real.log (a ^ 2) by rw [Real.log_pow]; norm_num,
     Real.exp_log (by positivity)]
 
-lemma exists_power_series_correction (x : L2ExtensionFromSlice) {n : ℕ} {U : BranchedDomain X (n + 1)} (t : ℂ) (hU : U.IsFiniteCover)
+lemma exists_uniform_rescaled_l2_extension (x : L2ExtensionFromSlice) {n : ℕ} {U : BranchedDomain X (n + 1)} (t : ℂ) (hU : U.IsFiniteCover)
     (hΔ : (U.slice (Pi.single 0 t)).Δ ≠ 0) (f : X → ℂ) (hf : f ∈ (U.slice (Pi.single 0 t)).bergmanSpaceWithPotential 0) :
     ∃ K : ℝ≥0∞, K ≠ ⊤ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ 1 → ∃ F, U.IsRegularAlong F ∧ (∀ x ∉ U.Ω, F x = 0) ∧
       EqOn F f (U.slice (Pi.single 0 t)).Ω ∧
@@ -401,7 +401,7 @@ lemma exists_power_series_correction (x : L2ExtensionFromSlice) {n : ℕ} {U : B
 
 lemma weighted_extension_by_rescaling : SliceExtensionOfIndependentExtension := by
   intro l x n X _ U t hU hΔ f hf
-  obtain ⟨K, hK, hKBound⟩ := exists_power_series_correction x t hU hΔ f hf
+  obtain ⟨K, hK, hKBound⟩ := exists_uniform_rescaled_l2_extension x t hU hΔ f hf
   have hδ : ∀ k : ℕ, 0 < 1 / ((k : ℝ) + 1) ∧ 1 / ((k : ℝ) + 1) ≤ 1 := fun k =>
     ⟨by positivity, by rw [div_le_one (by positivity)]; linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]⟩
   choose elems5 hCard hF0 hOnSet2 hFinite55 using fun k : ℕ => hKBound _ (hδ k).1 (hδ k).2

@@ -117,7 +117,7 @@ theorem block_posDef_and_intertwining (m : μ ∈ hermitianDomain2 D μ₀) {θ}
     · rw [← sq (N := ad B.D.L ℝ (hqMem3 ℝ e.α *ᵥ realScaledPeriod μ)) (matrix_ext_of_map_dual_eq fun φ => by rw [map_rat_matrix_mul, map_dual_mul_ratCast, S.functional_comp_ad_mulVec, S.functional_comp_ad_mulVec, dual_comp_ratCast_mulVec, (e.monoElt _).2.1]),
         alpha_real_scaled_period e m, ad_smul, smul_pow, smul_smul, twistMatrix]
       norm_num
-theorem exists_power_series_correction : EventuallyOnPositiveMultiples fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (γ : SubFamily g) δ, PureShimura2.IsAut2 B.D.L B.D.y₀ δ → Siegel2.CongruentMod M γ.1 1 → sameValueAt M δ.1 1 →
+theorem eventually_lift_symplectic_and_translation_blocks : EventuallyOnPositiveMultiples fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (γ : SubFamily g) δ, PureShimura2.IsAut2 B.D.L B.D.y₀ δ → Siegel2.CongruentMod M γ.1 1 → sameValueAt M δ.1 1 →
     hqMem3 ℝ (intToRat γ.1) * hcLe2 (tau2 (e.σ μ).1) = hcLe2 (tau2 (e.σ μ').1) * hqMem3 ℝ (intToRat γ.1) → (e.σ μ').2 = act2 δ (e.σ μ).2 → ∀ x,
       (∃ y, symplecticBlock e y = intToRat γ.1 * symplecticBlock e x * (intToRat γ.1)⁻¹ ∧ e.α *ᵥ y = castMap2 δ *ᵥ e.α *ᵥ x) ∧ intToRat γ.1 * translationBlock e x ∈ LinearMap.range (translationBlock e) := by
   obtain ⟨F, hF⟩ := exists_column_splitting e a
@@ -156,7 +156,7 @@ theorem grade_two_translation_lift {s} (h : s ∈ G D ℚ 2) : IsTranslationBoun
 theorem dual_apply_sum_mul_eval : EventuallyOnPositiveMultiples fun M => ∀ μ ∈ hermitianDomain2 D μ₀, ∀ μ' ∈ hermitianDomain2 D μ₀, ∀ (β : SubFamily (g + r)) δ, FixesLowVectors β → PureShimura2.IsAut2 B.D.L B.D.y₀ δ →
     Siegel2.CongruentMod M (MixedShimura2.castBlock β.1) 1 → (∀ i j, (M : ℤ) ∣ β.1 (e3 g r (.inl i)) (.inr (Fin.natAdd g j))) → sameValueAt M δ.1 1 →
       e.σ μ' = (Siegel2.act2 β.1 (e.σ μ).1, act2 δ (e.σ μ).2) → ∃ γ, Support2 1 γ ∧ IsTranslationBound e (intToRat β.1) (castMap2 δ) γ := by
-  refine eventually_mono (eventually_and2 (eventually_and2 (exists_power_series_correction e a h₀) (eventually_integral_of_translation_bound e)) (Q := (2 ∣ ·)) ⟨2, two_pos, fun _ _ h => h⟩)
+  refine eventually_mono (eventually_and2 (eventually_and2 (eventually_lift_symplectic_and_translation_blocks e a h₀) (eventually_integral_of_translation_bound e)) (Q := (2 ∣ ·)) ⟨2, two_pos, fun _ _ h => h⟩)
     ?_
   rintro M - ⟨⟨h, h'⟩, k, hk⟩ μ m μ' m' β δ p d c1 c2 hCompat w
   obtain ⟨-, γ, b, c, e1, e2⟩ := (a.l.hOptimalInput g r).2.2.1 β p

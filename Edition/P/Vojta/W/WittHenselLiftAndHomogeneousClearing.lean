@@ -320,19 +320,19 @@ theorem exists_eval_shift_correction (g : Polynomial (WittVector p A)) (j : ℕ)
     ← WittVector.iterate_verschiebung_mul_left]
   ring
 
-def exists_power_series_correction (g : Polynomial (WittVector p A)) (j : ℕ) (θ : WittVector p A) : WittVector p A :=
+def henselStep (g : Polynomial (WittVector p A)) (j : ℕ) (θ : WittVector p A) : WittVector p A :=
   θ + (⇑(WittVector.verschiebung (p := p) (R := A)))^[j] (WittVector.teichmuller p
     (-(g.eval θ).coeff j * Ring.inverse (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j))
 
 theorem henselStep_spec [CharP A p] (g : Polynomial (WittVector p A)) {j : ℕ} (hj : 0 < j)
     {θ : WittVector p A}
     (h0 : WittCoeffAgreement2 j (g.eval θ) 0) (hu : IsUnit (((Polynomial.derivative g).eval θ).coeff 0)) :
-    WittCoeffAgreement2 (j + 1) (g.eval (exists_power_series_correction g j θ)) 0 ∧ WittCoeffAgreement2 j (exists_power_series_correction g j θ) θ := by
+    WittCoeffAgreement2 (j + 1) (g.eval (henselStep g j θ)) 0 ∧ WittCoeffAgreement2 j (henselStep g j θ) θ := by
   have hCoeffZero2 : ∀ i < j, (g.eval θ).coeff i = 0 := fun i hi => (h0 i hi).trans (by simp)
   obtain ⟨k, hk⟩ := exists_eval_shift_correction g j θ (WittVector.teichmuller p
     (-(g.eval θ).coeff j * Ring.inverse (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j)) hCoeffZero2
   refine ⟨fun i hi => ?_, ?_⟩
-  · rw [exists_power_series_correction, hk, WittVector.zero_coeff]
+  · rw [henselStep, hk, WittVector.zero_coeff]
     rcases Nat.lt_or_ge i j with hij | hij
     · exact WittVector.iterate_verschiebung_coeff_eq_zero _ hij
     · obtain rfl : i = j := by omega
@@ -361,11 +361,11 @@ theorem henselStep_spec [CharP A p] (g : Polynomial (WittVector p A)) {j : ℕ} 
             (((Polynomial.derivative g).eval θ).coeff 0) ^ p ^ j))) 0 :=
       fun i hi => by rw [WittVector.iterate_verschiebung_coeff_eq_zero _ hi, WittVector.zero_coeff]
     rw [truncEq_iff] at hz ⊢
-    rw [exists_power_series_correction, map_add, hz, map_zero, add_zero]
+    rw [henselStep, map_add, hz, map_zero, add_zero]
 
 def ultrafilterProd (g : Polynomial (WittVector p A)) (n : ℕ) (θ : WittVector p A) : ℕ → WittVector p A
   | 0 => θ
-  | k + 1 => exists_power_series_correction g (n + k) (ultrafilterProd g n θ k)
+  | k + 1 => henselStep g (n + k) (ultrafilterProd g n θ k)
 
 theorem hensel_iterate_spec [CharP A p] (g : Polynomial (WittVector p A)) {n : ℕ} (hn : 0 < n)
     {θ : WittVector p A}

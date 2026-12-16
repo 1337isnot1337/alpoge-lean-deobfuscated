@@ -99,7 +99,7 @@ theorem expansion_of_single {z : Vec2 n ℤ} {x : Vec2 n ℝ} {φ : Vec2 n ℝ �
       inv_mul_cancel₀ z0, one_mul, sub_self])
 end
 
-theorem exists_power_series_correction (V' : ShiftedBaseIndex n) (V : ShiftedBaseIndex n) : V ≤ V' → ∀ S ∈ project2 V', S ∉ project2 V → ∀ O ∈ 𝓝 S, ∃ (ι : Type) (_ : Fintype ι)
+theorem exists_expansion_in_nhds (V' : ShiftedBaseIndex n) (V : ShiftedBaseIndex n) : V ≤ V' → ∀ S ∈ project2 V', S ∉ project2 V → ∀ O ∈ 𝓝 S, ∃ (ι : Type) (_ : Fintype ι)
     (N : ι → Vec2 n ℤ) (c : _), ExpansionTermIndex (project2 V) (project2 V') N c ∧ ∀ j, matrixCentralizer (N j) ∈ V' ∧ (∃ s : ℝ, 0 < s ∧ s • frameZeroSet (N j) ∈ O) ∧ 0 < c j S := by
   induction V using WellFoundedGT.induction with | ind V ih => ?_
   intro le S s1 s2 O o
@@ -176,7 +176,7 @@ theorem cone2 : ProjectiveThetaImageInvariance := by
   | succ r ih =>
     obtain ⟨ι, _, N, k, c, B, H⟩ := ih fun i hi => h i (by omega)
     obtain ⟨a1, a2, a3⟩ := h r r.lt_succ_self
-    obtain ⟨ι', _, N', c', B', H'⟩ := exists_power_series_correction _ _ (hO r.le_succ) _ a1 a2 _ a3
+    obtain ⟨ι', _, N', c', B', H'⟩ := exists_expansion_in_nhds _ _ (hO r.le_succ) _ a1 a2 _ a3
     refine ⟨_, _, _, Sum.elim k fun _ => r, _, B.trans4 B' bot_le fun j => mem_real_span_iff_rho_add_central (hO (H j).1 (H j).2.1), Sum.forall.2
       ⟨fun j => ?_, fun j => ⟨r.lt_succ_self, (H' j).1, (H' j).2.1, (H' j).2.2, B'.low j⟩⟩⟩
     obtain ⟨b1, b2, hIndexCond, hIndexRel, hIndexSpec⟩ := H j

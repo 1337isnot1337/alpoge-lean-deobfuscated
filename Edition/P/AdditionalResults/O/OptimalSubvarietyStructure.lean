@@ -269,7 +269,7 @@ theorem two_variety_result_of_hypotheses (x : IsTrivialOn) (hq : ∀ g M, 0 < M 
   have hEstimate : projectionEntryBound g (1 / N.reduce2 g) (E (3 + (40 + 30)) b) := (hTheta26 g _ b hGoodComponent hGoodAtM.le_bound (one_div_pos.2 hNValuePos)
     (by rw [one_div, inv_inv]; exact_mod_cast hGoodAtM.red.2.2)).mono (real_le_E_of_le_E le_rfl)
   have k : 2 * E (3 + (40 + 30)) b + 3 ≤ ackermannBound2 M := by
-    refine le_trans (exists_power_series_correction hGoodComponent (Le.add (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)) Le.discriminant_estimates_le_bound)) ?_
+    refine le_trans (le_E_succ_of_Le hGoodComponent (Le.add (Le.mul Le.discriminant_estimates_le_bound (Le.pairSub le_rfl)) Le.discriminant_estimates_le_bound)) ?_
     rw [← hb, E_comp]
     exact (iterate_le_ack_five (lt_ack_right 5 M).le _).trans (ack_le_ack le_rfl (by norm_num))
   clear h e1 e2 hb

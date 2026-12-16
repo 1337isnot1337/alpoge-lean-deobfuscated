@@ -31,7 +31,7 @@ theorem hBoundA {b b' c y B : ℕ} {x A : ℝ} (hb : ContainsSpecialLinear2 b') 
   have hR : ContainsSpecialLinear2 (b' + ⌈A⌉₊) := hb.mono (Nat.le_add_right _ _)
   have q : b + ⌈A⌉₊ ^ c ≤ E 1 (b' + ⌈A⌉₊) := cross_layer_cons_zero hR ((Le.pairSub (h1.trans (Nat.le_add_right _ _))).add
     ((Le.pairSub (Nat.le_add_left _ _)).pow (Le.pairSub (h2.trans (Nat.le_add_right _ _)))))
-  refine exists_power_series_correction hR ((Le.pairSub ?_).add (Le.pairSub (up ((Nat.cast_le.1 (hy.trans p)).trans ((Nat.le_add_left _ _).trans q)) (by omega))))
+  refine le_E_succ_of_Le hR ((Le.pairSub ?_).add (Le.pairSub (up ((Nat.cast_le.1 (hy.trans p)).trans ((Nat.le_add_left _ _).trans q)) (by omega))))
   rw [← E_comp]
   exact hB.trans (E_mono j ((Nat.add_le_add_left (Nat.ceil_le.2 (hx.trans p)) b).trans q))
 end GrowthBounds

@@ -30,7 +30,7 @@ theorem exists_tower_bounded_line_constant (hAnalyticInput9 : AnalyticUniformiza
   obtain ⟨C, k₁, two⟩ := two R₀ hR₀
   refine ⟨6 * C + 11, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 1) k₁)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 1) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 1) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible apply GrowthBounds.Le.add
@@ -182,7 +182,7 @@ theorem lifted_period_statement_holds (hAnalyticInput9 : AnalyticUniformization.
   refine ⟨c, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) k₁)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) k₂)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR₀ ?_)
     rw [k₃]
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
@@ -310,7 +310,7 @@ theorem tower_bound_doubled_dimension {g r R₀ : ℕ} (hR₀ : GrowthBounds.Con
   ⟨hR₀.E 1, (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hr)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -329,7 +329,7 @@ theorem tower_bound_doubled_dimension {g r R₀ : ℕ} (hR₀ : GrowthBounds.Con
       | (apply GrowthBounds.AbsLe.of_nat2; norm_num; done)), (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hg)
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.le_E_of_le 0 hr)
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 0) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 0) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _
@@ -362,7 +362,7 @@ theorem approximable_reduction_holds (en : SiegelQuadraticNormComparisons) (l1 :
   obtain ⟨c, auxExponent, hc⟩ := N.exists_exponent_dominating_expression c₀ c₁ (c₂ + c₃ + 1) c₄ C (GrowthBounds.E 31 R₀) (hR₀.E 31) (GrowthBounds.le_E_of_le 31 k₀) (GrowthBounds.up k₁) (by
     have exists_injective_family_of_distinct_fibers := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) (le_tower_add_of_le_tower_comp k₂))
     have b1 := fun j => GrowthBounds.Le.pairSub (j := j) (GrowthBounds.up (k := 2) (le_tower_add_of_le_tower_comp k₃))
-    refine GrowthBounds.up (GrowthBounds.exists_power_series_correction (k := 2) hR₀ ?_)
+    refine GrowthBounds.up (GrowthBounds.le_E_succ_of_Le (k := 2) hR₀ ?_)
     repeat' first
       | with_reducible exact exists_injective_family_of_distinct_fibers _
       | with_reducible exact b1 _

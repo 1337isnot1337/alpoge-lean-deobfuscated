@@ -43,7 +43,7 @@ theorem witt_pair_statement_of_count_bound (output : boundedFiberWitnesses) : An
       by rw [RingHom.map_det]; exact det_unit_and_eq_inv_mul_vec o' t1 t⟩
   have v := @eq_zero_of_closure e.W _ (Fin e.s.m) _ _ (fun u => ∀ (A : Type) [CommRing A] (s : _ →+* A) β, IsCompatibleSpecialization2 (2 * N) k ι ι' c x x' Γ s β → s u = 0)
     (fun u h => Subtype.ext (Subtype.ext (h ℂ _ _ b))) fun u i hu A _ s β o => by
-    obtain ⟨j, d, o'⟩ := exists_power_series_correction T ((h.2 p _ fact_prime l (Witness.coe_add_le_add2 e.toTaggedSlotIndex)).2 _ _ a.torsion_bound_of_projection_inputs (Ideal.mem_span_singleton_self _)) m m'
+    obtain ⟨j, d, o'⟩ := exists_sqZeroDerivationHom_compatibleSpecialization T ((h.2 p _ fact_prime l (Witness.coe_add_le_add2 e.toTaggedSlotIndex)).2 _ _ a.torsion_bound_of_projection_inputs (Ideal.mem_span_singleton_self _)) m m'
       (AuxiliaryHypothesis.mvPowerSeries (output.2 p e.toLoc).2.1) f fl (ofDerivation (pderiv i)) i (fun j => by
         obtain ⟨c, h⟩ := ht j
         show pderiv i _ = _

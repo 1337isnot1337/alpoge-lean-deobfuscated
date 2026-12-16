@@ -188,7 +188,7 @@ theorem IsTranslationBound.exists_matrix_rep [FiniteDimensional ℂ L] (r : IsTr
 variable {s : Finset (ι → ℤ)} {ϖ : ι → ℤ}
 def IsRelated (s : Finset (ι → ℤ)) (i : ι) : Matrix s s ℂ := of fun m m' => if m'.1 = m.1 + Pi.single i 1 then 1 else 0
 theorem raising_conjTranspose_eq_transpose (i : ι) : (IsRelated s i)ᴴ = (IsRelated s i)ᵀ := Matrix.ext fun m m' => by simp [IsRelated, apply_ite star]
-theorem generatorPencil (a b : ι → ℤ) : ∑ k : s, (if k.1 = a then 1 else 0) * (if k.1 = b then 1 else 0 : ℂ) =
+theorem sum_ite_eq_mul_ite_eq (a b : ι → ℤ) : ∑ k : s, (if k.1 = a then 1 else 0) * (if k.1 = b then 1 else 0 : ℂ) =
     if a ∈ s ∧ a = b then 1 else 0 := by
   rw [Finset.sum_coe_sort s fun k => (if k = a then 1 else 0) * (if k = b then 1 else 0 : ℂ)]
   by_cases q : a = b
@@ -196,9 +196,9 @@ theorem generatorPencil (a b : ι → ℤ) : ∑ k : s, (if k.1 = a then 1 else 
   · simp [q, Ne.symm q]
 theorem raising_bracket_apply (i j : ι) (m m' : s) : ⁅IsRelated s i, (IsRelated s j)ᵀ⁆ m m' = if m.1 + Pi.single i 1 = m'.1 + Pi.single j 1 then
     (if m.1 + Pi.single i 1 ∈ s then 1 else 0) - if m.1 - Pi.single j 1 ∈ s then 1 else 0 else 0 := by
-  have := generatorPencil (s := s) (m.1 - Pi.single j 1) (m'.1 - Pi.single i 1)
+  have := sum_ite_eq_mul_ite_eq (s := s) (m.1 - Pi.single j 1) (m'.1 - Pi.single i 1)
   simp only [eq_sub_iff_add_eq, @eq_comm _ (_ + _), sub_add_eq_add_sub] at this
-  simp only [Ring.lie_def, Matrix.sub_apply, mul_apply, transpose_apply, IsRelated, of_apply, generatorPencil, this, sub_eq_iff_eq_add]
+  simp only [Ring.lie_def, Matrix.sub_apply, mul_apply, transpose_apply, IsRelated, of_apply, sum_ite_eq_mul_ite_eq, this, sub_eq_iff_eq_add]
   by_cases q : m.1 + Pi.single i 1 = m'.1 + Pi.single j 1 <;> simp only [q, and_true, and_false, if_true, if_false, add_zero, sub_add_cancel]
 theorem sub_vecMul_add_single (m : ι → ℤ) (i j : ι) : (ϖ - (m + Pi.single i 1) ᵥ* A) j = (ϖ - m ᵥ* A) j - A i j := by
   simp [add_vecMul, sub_sub]

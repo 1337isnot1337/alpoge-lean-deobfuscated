@@ -94,7 +94,7 @@ theorem isUnitAt_div_of_span_generators (I : X.IdealSheafData) {U U' : X.affineO
 theorem mem_range_of_vanishing (I : X.IdealSheafData) {U : X.affineOpens} (h : genericPoint X ∈ U.1) {a : Γ(X, U.1)}
     (e : I.ideal U = Ideal.span {a}) {y : X} (hy : y ∈ U.1) :
     y ∈ Set.range I.subschemeι ↔ ¬ IsUnitAt2 y (X.presheaf.germ U.1 _ h a) := by
-  rw [(((MainAssembly.copy_family_assembly WeightedCopyFamily.slope_one_ingredients weighted_copy_family_properties).localEquation X).2.2 U h a y hy).2, I.range_subschemeι, SetLike.mem_coe,
+  rw [(((MainAssembly.copy_family_assembly WeightedCopyFamily.weighted_copy_steps weighted_copy_family_properties).localEquation X).2.2 U h a y hy).2, I.range_subschemeι, SetLike.mem_coe,
     Scheme.IdealSheafData.mem_support_iff_of_mem hy, e, Scheme.zeroLocus_span, Scheme.zeroLocus_singleton]
   rfl
 

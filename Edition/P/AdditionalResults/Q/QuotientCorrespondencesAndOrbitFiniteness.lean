@@ -155,7 +155,7 @@ theorem CoordinateFamily.on {z q} (h : CoordinateFamily Q z q) : Q.T.On2 q := fu
   have : aeval (Sum.elim z q) (rename Sum.inr P) = 0 := h (Q.right.ge hP)
   rwa [aeval_rename] at this
 
-theorem CoordinateFamily.exists_power_series_correction {z q} (h : CoordinateFamily Q z q) : CoordinateFamily Q (S.map_mem2^[Q.b] z) (Q.T.map_mem2 q) := by
+theorem CoordinateFamily.map_iterate {z q} (h : CoordinateFamily Q z q) : CoordinateFamily Q (S.map_mem2^[Q.b] z) (Q.T.map_mem2 q) := by
   haveI := Q.prime
   obtain ⟨G, hG, -⟩ := S.exists_iterate_polys2 Q.b Q.b_pos
   have e : ∀ (Ω : Type) [Field Ω] [Algebra k Ω] (y : S.ι → Ω) (q : Q.T.ι → Ω) (P : MvPolynomial (S.ι ⊕ Q.T.ι) k),
@@ -182,7 +182,7 @@ theorem CoordinateFamily.ultrafilterProd {z q} (h : CoordinateFamily Q z q) (h0 
   | zero => exact ⟨h, h0⟩
   | succ j ih =>
     rw [mul_add, mul_one, add_comm (Q.b * j), Function.iterate_add_apply, Function.iterate_succ_apply']
-    exact ⟨ih.1.exists_power_series_correction, map_ne_zero_of_on ih.1.on ih.2⟩
+    exact ⟨ih.1.map_iterate, map_ne_zero_of_on ih.1.on ih.2⟩
 
 theorem on_iterate4 {z : S.ι → k} (h : S.On2 z) (j : ℕ) : S.On2 (S.map_mem2^[j] z) := by
   induction j with

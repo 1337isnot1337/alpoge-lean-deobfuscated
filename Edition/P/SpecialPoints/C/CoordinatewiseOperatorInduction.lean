@@ -87,7 +87,7 @@ def One (K N : ℕ) (p : ℕ → Polynomial ℂ) (κ : ℝ) : Prop := ∀ (g : �
   (∀ z : ℂ, -(1 / 2) < z.im → |z.re| ≤ 5 → ‖g z‖ ≤ B * Real.exp (2 * π * K * z.im)) →
   ∀ z : ℂ, -(1 / 4) < z.im → |z.re| < 1 → ‖diffOperatorSum N p g z‖ ≤ κ * B ∧ ‖deriv (diffOperatorSum N p g) z‖ ≤ κ * B * Real.exp (-π * z.im)
 theorem hThreeLtFour (x : -(1 / 2) < ξ.im) : -(3 / 4) < ξ.im := lt_trans (by norm_num) x
-theorem WeightedAnalyticError.exists_power_series_correction (o : One K N p κ) (h : WeightedAnalyticError K S C e) (c : l ∉ S) : WeightedAnalyticError K (insert l S) (κ * C) (operatorAlongCoord N p l e) := by
+theorem WeightedAnalyticError.insert_coord (o : One K N p κ) (h : WeightedAnalyticError K S C e) (c : l ∉ S) : WeightedAnalyticError K (insert l S) (κ * C) (operatorAlongCoord N p l e) := by
   have key : ∀ z ∈ restrictedStrip (insert l S), _ := fun z x => o (certificateBoxes e z l) (C * wt K (insert l S) z) (fun _ y => analyticAt_slice h.hAnalytic2 (mem_domain_of_mem_box x) l (hThreeLtFour y))
     (fun _ y => h.hFwdDiffZero l c z (mem_domain_of_mem_box x) _ (hThreeLtFour y)) fun ξ y w => by
       rw [mul_assoc, ← weight_update_insert c]; exact h.hNormBound42 _ (update_mem_box x (subset_insert _ _) y w fun t => (c t).elim)
@@ -176,7 +176,7 @@ theorem exists_approximation_zeroed_coords (o : One K N p κ) (dp : ∀ i, (p i)
   | insert l S c u =>
     obtain ⟨v, h, b⟩ := u
     rw [card_insert_of_notMem c, add_mul, one_mul, ← add_assoc, pow_succ', mul_assoc]
-    refine ⟨_, h.generalPosition_apply g hfPrimrec hScheme4 dp (hRankDist2 l), fun i => ((b i).exists_power_series_correction o c).congr fun z x => ?_⟩
+    refine ⟨_, h.generalPosition_apply g hfPrimrec hScheme4 dp (hRankDist2 l), fun i => ((b i).insert_coord o c).congr fun z x => ?_⟩
     obtain ⟨u, u1, huEval⟩ := t i (S.piecewise 0 z) l
     have : certificateBoxes (fun z => v i z - θ i (S.piecewise 0 z)) z l = certificateBoxes (v i) z l - u.eval := funext fun ξ => by
       rw [← huEval]; simp only [certificateBoxes, Pi.sub_apply, update_piecewise_of_notMem _ _ _ c]

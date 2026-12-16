@@ -17,7 +17,7 @@ import P.GeometricBounds.S.SmallDiskPlaneModelInjectivity
 
 namespace ArithmeticCore.MilnorWood2.Approximation3
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem point_height_transfer_steps : PointHeightTransferSteps where
   approximation3 := nonarch_bounded_series_ring
   convergent := convergent_laurent_algebra
   momentData := plane_model_injective_near_zero

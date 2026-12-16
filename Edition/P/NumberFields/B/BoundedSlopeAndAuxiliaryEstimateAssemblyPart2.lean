@@ -135,7 +135,7 @@ theorem bounded_slope_input : SlopeInputs where
   preliminaryHeights := preliminary_bounds_holds
   intervalModel2 := heights_combination_holds
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem frame_slope_reduction_steps : FrameSlopeReductionSteps where
   finish := lift_transfer_of_inputs
   slopeChain := basic_lift_properties_of_inputs
   transferStep3 := scale_assembly_reduction

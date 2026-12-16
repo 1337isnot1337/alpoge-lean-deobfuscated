@@ -26,7 +26,7 @@ structure Inputs (M₁ : ℕ → ℕ) (M₂ M₃ : ℕ → ℕ → ℕ) (G : ℕ
   harmonic : HarmonicHeightBound M₃ G
   hHeightIneq : DeterminantHeightCondition M₃ G
 
-structure AuxiliaryParameterEstimates : Prop where
+structure ThetaHeightReductionSteps : Prop where
   additionLawsExistIff : GrowthClosureProperties
   diagonal : diagonalThetaFactorization
   invertible : symmetricPencilNondegenerate
@@ -70,7 +70,7 @@ def depthIndex (M₁ : ℕ → ℕ) (M₂ M₃ : ℕ → ℕ → ℕ) (g n : ℕ
   let N := exponent_le_vanishing_bound (max g 2) n
   M₁ (max g 2) * (M₂ (max g 2) N * M₃ (max g 2) N * M₃ (max g 2) (auxDegree2 (max g 2) N))
 
-theorem theta_height_bound_of_inputs (S : AuxiliaryParameterEstimates) {M₁ : ℕ → ℕ} {M₂ M₃ : ℕ → ℕ → ℕ} {G : ℕ → ℕ} (hG : Good G)
+theorem theta_height_bound_of_inputs (S : ThetaHeightReductionSteps) {M₁ : ℕ → ℕ} {M₂ M₃ : ℕ → ℕ → ℕ} {G : ℕ → ℕ} (hG : Good G)
     (h : HoldsAbove G (Inputs M₁ M₂ M₃)) :
     thetaHeightDiscriminantBound2 (depthIndex M₁ M₂ M₃) fun g n M d => jump2^[6] G (g + n + M + d) := by
   have good : ∀ i, Good (jump2^[i] G) := fun i => by

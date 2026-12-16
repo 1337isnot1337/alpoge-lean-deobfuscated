@@ -71,7 +71,7 @@ theorem exists_mem_ideal_pderiv_eq_det (I : Ideal (MvPolynomial ι k)) (hI : ∀
   have : M j l = pderiv (e l) (F j) := by rw [hM, Matrix.of_apply]
   rw [Derivation.leibniz, map_add, smul_eq_mul, smul_eq_mul, map_mul _ (F j), hI _ (hF j), zero_mul, add_zero, this]
 
-theorem exists_power_series_correction (δ : Derivation k K K) {G : MvPolynomial ι k} (h0 : aeval ξ G = 0) (i : ι) (n : aeval ξ (pderiv i G) ≠ 0)
+theorem derivation_eq_zero_of_pderiv_ne_zero (δ : Derivation k K K) {G : MvPolynomial ι k} (h0 : aeval ξ G = 0) (i : ι) (n : aeval ξ (pderiv i G) ≠ 0)
     (h : ∀ l ≠ i, aeval ξ (pderiv l G) = 0 ∨ δ (ξ l) = 0) : δ (ξ i) = 0 := by
   classical
   have e := UniformBounds2.SiegelReductionChartProof.derivation_aeval_chain_rule7 (u := ξ) δ G

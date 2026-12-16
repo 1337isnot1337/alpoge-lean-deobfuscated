@@ -142,7 +142,7 @@ theorem exists_associated_of_prime {Q : ArithmeticCompatibleForms k 2} (hQ : Coo
   exact ⟨⟨Φ, y, b, h1, top⟩, (CoordinateFamily.curveEq_prime _).associated_of_dvd hp ((CoordinateFamily.homogeneous_aeval_eq_zero_iff _ hQ.2).1 h2)⟩
 
 variable (P : CoordinateFamily k 2)
-theorem transfer_coefficient_sum_vanishing (n : ℕ) (S : Finset (IndexSet k P.Φ)) (M : IndexSet k P.Φ → ℕ) (h : ∑ v ∈ S, M v < P.e * n) :
+theorem exists_homogeneous_aeval_ne_zero_vanishesToOrder (n : ℕ) (S : Finset (IndexSet k P.Φ)) (M : IndexSet k P.Φ → ℕ) (h : ∑ v ∈ S, M v < P.e * n) :
     ∃ A : ArithmeticCompatibleForms k 2, A.IsHomogeneous (n + P.e) ∧ aeval P.y A ≠ 0 ∧ ∀ v ∈ S, v.VanishesToOrder P.y A (M v) := by
   obtain ⟨A, h1, h2⟩ := exists_independent_forms_mod P.curveEq_isForm n
   choose a ha using fun (v : IndexSet k P.Φ) i => v.exists_common_frame_coordinates (M v) _ (v.vanishesToOrder_zero P.y (A i))
@@ -162,7 +162,7 @@ theorem exists_prime_valuation_of_not_integral {O w : IndexSet k P.Φ} (hw : w �
   classical
   have e0 := P.degree_pos4
   obtain ⟨N, hN⟩ : ∃ N, N + 1 = P.e * (P.e + 3) := ⟨_, Nat.succ_pred_eq_of_pos (by positivity)⟩
-  obtain ⟨A, a1, a2, a3⟩ := transfer_coefficient_sum_vanishing P (P.e + 3) {O} (fun _ => N) (by simp [← hN])
+  obtain ⟨A, a1, a2, a3⟩ := exists_homogeneous_aeval_ne_zero_vanishesToOrder P (P.e + 3) {O} (fun _ => N) (by simp [← hN])
   obtain ⟨μ, hμ⟩ : ∃ μ : IndexSet k P.Φ → ℕ, ∀ v, v.ord2 (aeval P.y A) = (P.e + 3 + P.e : ℕ) * v.placeOrder3 P.y + μ v :=
     ⟨fun v => (v.ord2 (aeval P.y A) - (P.e + 3 + P.e : ℕ) * v.placeOrder3 P.y).toNat, fun v => by
       have := (v.ordGe_iff_le_ord a2).1 ((IndexSet.vanishes_iff_zero_or_le_order a1).1 (v.vanishesToOrder_zero P.y A))
@@ -179,7 +179,7 @@ theorem exists_prime_valuation_of_not_integral {O w : IndexSet k P.Φ} (hw : w �
   have h2 := (m1 O _).1 (a3 O (Finset.mem_singleton_self O))
   rw [Finset.sum_insert t1, ← P.evalExpand] at h1
   norm_cast at h1 h2
-  obtain ⟨B, hScaledNOneLe, hANOneLe, hFirstIndexCard⟩ := transfer_coefficient_sum_vanishing P (P.e + 3) T (fun v => μ v + if v = w then 1 else 0) (by
+  obtain ⟨B, hScaledNOneLe, hANOneLe, hFirstIndexCard⟩ := exists_homogeneous_aeval_ne_zero_vanishesToOrder P (P.e + 3) T (fun v => μ v + if v = w then 1 else 0) (by
     rw [Finset.sum_add_distrib, Finset.sum_ite_eq', if_pos t2]
     nlinarith)
   have h3 : ∀ (v : IndexSet k P.Φ) (n : ℤ), v.VanishesToOrder P.y B n → n - μ v ≤ v.ord2 (aeval P.y B / aeval P.y A) := fun v n h => by
@@ -216,7 +216,7 @@ theorem card_multi_place_points_le {τ : Type} (t : Finset τ) (x : τ → Fin 3
   obtain ⟨_, hO⟩ := Finset.card_pos.1 (c1 ▸ Nat.succ_pos _)
   obtain ⟨o, -, rfl⟩ := Finset.mem_image.1 (id hO)
   obtain ⟨N, hN⟩ : ∃ N, N + 3 = 3 * P.e := ⟨3 * P.e - 3, by have := P.degree_pos4; omega⟩
-  obtain ⟨A, a1, a2, a3⟩ := transfer_coefficient_sum_vanishing P (P.e + 3) (Finset.univ.image v) (fun w => 1 + if w = v o then N else 0) (by
+  obtain ⟨A, a1, a2, a3⟩ := exists_homogeneous_aeval_ne_zero_vanishesToOrder P (P.e + 3) (Finset.univ.image v) (fun w => 1 + if w = v o then N else 0) (by
     rw [Finset.sum_add_distrib, Finset.sum_ite_eq', if_pos hO, ← Finset.card_eq_sum_ones, c1]
     nlinarith)
   have h4 := sum_orders_le_degree_mul_height a1 a2 (Finset.univ.image v ∪ Finset.univ.image v')

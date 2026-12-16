@@ -225,7 +225,7 @@ theorem exists_pderiv_closed_family_bounded_prod (o : AdmissibleGrowthFunction �
     rw [Finset.sum_const, Finset.prod_const, smul_eq_mul] at z
     exact z.to_uniform_bound ((le_iterate_one_of_le_ack o (Setup6.segmentProfile hGrowth40 n (Setup6.standardProductBasis u))).trans e) ((le_iterate_one_of_le_ack o (Setup6.scale2 hGrowth40 (Setup6.up le_rfl) n)).trans e)
 
-theorem exists_power_series_correction (cmp : HolomorphicCoordinateHeightComparison) (ref : SmallDiameterChartRefinement) (ord : EigenDecomposition) (consequence_of_common_and_shared : FiberDegreeAndRootCountInvariance) (exists_bounded_base_rep : ExistsBoundedBaseRep) (fb : GraphAvoidanceCharts2) : VanishingPatternInductionStep := fun s ζ F R R₁ r o b l u hArg => by
+theorem vanishing_pattern_induction_step (cmp : HolomorphicCoordinateHeightComparison) (ref : SmallDiameterChartRefinement) (ord : EigenDecomposition) (consequence_of_common_and_shared : FiberDegreeAndRootCountInvariance) (exists_bounded_base_rep : ExistsBoundedBaseRep) (fb : GraphAvoidanceCharts2) : VanishingPatternInductionStep := fun s ζ F R R₁ r o b l u hArg => by
   obtain ⟨𝒮, h1, h2, h3⟩ := exists_pderiv_closed_family_bounded_prod o b l
   have hHundred := o.hundred_le_lam b 3
   have hGrowth40 : ContainsSpecialLinear2 R₁ := le_trans (o.hundred_le_lam b 5) u

@@ -98,7 +98,7 @@ theorem first_joint_of_inputs : FurtherProperties.boundedCoordinateWitness → p
   let ρ := reindexAlgEquiv ℤ ℤ (finSumFinEquiv (m := g) (n := g))
   obtain ⟨T, q, hq, qc, t1, -, t2⟩ := cf (ρ (F' * F)) (N ^ 3) fun x hx =>
     sp x (AlgHom.spectrum_apply_subset (reindexAlgEquiv ℂ ℂ (finSumFinEquiv (m := g) (n := g))) _ hx)
-  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := exists_symplectic_map_generatorPencil ε F F' hF' d0 h1 h2 e1 T hq t1 (by
+  obtain ⟨α, a1, a2, a3, hAlphaSpec⟩ := exists_symplectic_map_tensorEmbed ε F F' hF' d0 h1 h2 e1 T hq t1 (by
     ext1 k l
     have := congrFun (congrFun t2 k) l
     rw [map_apply, Polynomial.aeval_algHom_apply, diagonal_apply] at this
@@ -107,7 +107,7 @@ theorem first_joint_of_inputs : FurtherProperties.boundedCoordinateWitness → p
     split_ifs
     exacts [(map_nsmul _ _ _).symm, (map_zero _).symm])
   obtain ⟨i₀, hi⟩ := Function.ne_iff.1 n0
-  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, bound_of_combined_polynomial_families M (generatorPencil ε ℂ σ) (fun j => i (hIdem4 ε j).1) = bound_of_combined_polynomial_families M σ i ^ r := fun σ h i => by
+  have dg : ∀ σ ∈ siegelProof g, ∀ i : LayeredIndex g M, bound_of_combined_polynomial_families M (tensorEmbed ε ℂ σ) (fun j => i (hIdem4 ε j).1) = bound_of_combined_polynomial_families M σ i ^ r := fun σ h i => by
     rw [theta_const_kronecker_prod ε h, ← Fin.prod_const]
     exact Finset.prod_congr rfl fun k _ => congrArg _ (funext fun j => by simp [valClosure])
   obtain ⟨-, t, t0, ht⟩ := (exceptionRateNNReal _ (tensor_embed_mem_siegel ε hτ).1 (r * B) _ (by positivity) (Nat.mul_pos hq (Int.natAbs_pos.2 d0))
@@ -115,7 +115,7 @@ theorem first_joint_of_inputs : FurtherProperties.boundedCoordinateWitness → p
       simpa [theta_const_kronecker_prod ε hτ, Finset.prod_mul_distrib] using
         abelianProd Finset.univ _ (fun _ => B) fun k _ => hs (valClosure (hIdem4 ε) c k)⟩).2 α a1 a2
   rw [a3] at ht
-  generalize ((hMem8 α).toBlocks₂₁ * generatorPencil ε ℂ τ + (hMem8 α).toBlocks₂₂).det = Δ at hAlphaSpec ht
+  generalize ((hMem8 α).toBlocks₂₁ * tensorEmbed ε ℂ τ + (hMem8 α).toBlocks₂₂).det = Δ at hAlphaSpec ht
   rw [det_transpose, det_smul, Fintype.card_fin] at hAlphaSpec
   have hNNonneg : (0 : ℝ) ≤ N := N.cast_nonneg
   have scaled_C_zero_add_beta_le_C_zero_aux : 2 ≤ B + N + 2 := by linarith

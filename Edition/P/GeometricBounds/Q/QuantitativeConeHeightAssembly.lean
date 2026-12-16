@@ -15,7 +15,7 @@ def EstimateFromLocalUnitHeights : Prop := BoundedGeneratingCoordinates → Prod
   Complete2.IdealSheafHeightBounds.BoundedPlaceJacobianWitness G → ProofSteps.LocalUnitHeightInequality G → LocalFrameEstimates G'
 def EstimateFromSharpPairInequality : Prop := ∀ G, Complete2.SharpPairInequality G → GeneratorHeightFrameSumBound G
 
-structure AuxiliaryParameterEstimates : Prop where
+structure ConeHeightReductionSteps : Prop where
   present : BoundedGeneratingCoordinates
   maps : EmbeddingFactsFromDualDerivations
   divisors : VolumeFactsFromRationalEstimates
@@ -79,7 +79,7 @@ structure ConePlaceAndPairInputs (G : ℕ → ℕ) : Prop where
 
 variable {G : ℕ → ℕ}
 
-theorem bounded_section_after_four_jumps (t : QuantitativeInputs G) (e : CombinedExplicitBoundsForm.AuxiliaryParameterEstimates) (p : AuxiliaryParameterEstimates) :
+theorem bounded_section_after_four_jumps (t : QuantitativeInputs G) (e : CombinedExplicitBoundsForm.LogJacobianAndSpanSteps) (p : ConeHeightReductionSteps) :
     HoldsAbove (jump2 (jump2 (jump2 (jump2 G))))^[99 ^ 1] BoundedNonzeroSection := by
   have h₀ := t.good
   have h₁ := h₀.jump2
@@ -112,7 +112,7 @@ theorem bounded_section_after_four_jumps (t : QuantitativeInputs G) (e : Combine
     (((((cl.next h₀).next h₁).next h₂).next h₃).at h₄ 0) (((((sp.next h₀).next h₁).next h₂).next h₃).at h₄ 0)
     (al.at h₄ 0)
 
-theorem uniform_cone_height_after_two_jumps (t : QuantitativeInputs G) (p : AuxiliaryParameterEstimates) {H : ℕ → ℕ} (h₀ : Good H) (le : ∀ b, G b ≤ H b)
+theorem uniform_cone_height_after_two_jumps (t : QuantitativeInputs G) (p : ConeHeightReductionSteps) {H : ℕ → ℕ} (h₀ : Good H) (le : ∀ b, G b ≤ H b)
     (q : ConePlaceAndPairInputs H) (small : HoldsAbove H^[99 ^ 1] BoundedNonzeroSection) : HoldsAbove (jump2 (jump2 H)) UniformConeHeightBound := by
   have up : ∀ {P}, HoldsAbove G^[99 ^ 0] P → HoldsAbove H^[99 ^ 0] P := fun f _ h => f _ fun b => (le b).trans (h b)
   have la := up t.additionLawsExistIff

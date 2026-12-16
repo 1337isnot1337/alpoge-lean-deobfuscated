@@ -11,6 +11,6 @@ public import P.Arithmetic.C.CurveSpecializationDerivationDefect
 
 namespace ArithmeticCore.hData34
 
-theorem exists_power_series_correction : ArithmeticResults.Curves2.ForwardStep := curve_specialization_derivation_spec model_specialization_exists
+theorem forward_step : ArithmeticResults.Curves2.ForwardStep := curve_specialization_derivation_spec model_specialization_exists
 
 end ArithmeticCore.hData34

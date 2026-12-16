@@ -19,7 +19,7 @@ import P.SurfaceInequalities.V.ValuationCoreAssembly
 namespace ArithmeticCore.Vojta
 open BogomolovMiyaokaYauTheory ValuedFunctionFields
 
-structure AuxiliaryParameterEstimates : Prop where
+structure DefinabilityAndHeightStatements : Prop where
   compactness_of_inputs : CompactnessStatement
   embedding_facts_hold : EmbeddingFactsStatement
   open_complement_criterion : OpenComplementStatement
@@ -98,7 +98,7 @@ structure AuxiliaryParameterEstimates : Prop where
   level_parameter_statement_holds : WideScaleReduction
   effective_degree_and_local_bounds : CombinedBoundsReduction
 
-theorem AuxiliaryParameterEstimates.gadget_inputs_of_ingredients (h : AuxiliaryParameterEstimates) (t : AuxiliaryInputs) (o : AuxiliaryHypotheses) (u : CurveModuli.Dual) : EffectiveFormInputs :=
+theorem DefinabilityAndHeightStatements.gadget_inputs_of_ingredients (h : DefinabilityAndHeightStatements) (t : AuxiliaryInputs) (o : AuxiliaryHypotheses) (u : CurveModuli.Dual) : EffectiveFormInputs :=
   have c := o.point_bound_inputs.saturated_of_lift_base
   have a := o.point_bound_inputs.degreeSub
   have p := o.place
@@ -134,7 +134,7 @@ theorem AuxiliaryParameterEstimates.gadget_inputs_of_ingredients (h : AuxiliaryP
     h.global_height_reduction a p productFormula hTrInput tr hRatioInput (h.search_bound_of_inputs p al hTrInput tr de ce (h.integrality_height_bound_of_inputs p productFormula ce)) hMainBound⟩
 
 open CyclicGraphData in
-theorem AuxiliaryParameterEstimates.auxiliary_conclusions (h : AuxiliaryParameterEstimates) (o : AuxiliaryHypotheses) (n : EffectiveFormInputs) (l : Loc.AuxiliaryInputs) (f : GlobalBoundOfLocalDrop) :
+theorem DefinabilityAndHeightStatements.auxiliary_conclusions (h : DefinabilityAndHeightStatements) (o : AuxiliaryHypotheses) (n : EffectiveFormInputs) (l : Loc.AuxiliaryInputs) (f : GlobalBoundOfLocalDrop) :
     UniformWideScaleBound ∧ ActiveKeysBounded.SegmentOutputBound2 :=
   have c := o.point_bound_inputs.saturated_of_lift_base
   have wo := h.curve_model_interface_of_inputs o n
@@ -150,7 +150,7 @@ theorem AuxiliaryParameterEstimates.auxiliary_conclusions (h : AuxiliaryParamete
       (h.log_definable_terms n.alg n.mon n.trop mm.1 mm.2) st⟩
 
 open TangentFrame in
-theorem AuxiliaryParameterEstimates.hProjBound (h : AuxiliaryParameterEstimates) (g : HodgeIndexProperty.ArithmeticPrerequisites) (sp : HasBoundedFibers.BoxEstimates) (s : EquivariantFiltrationPair.DualisingSmoothnessCriterion) (f : ReductionIndexSupportAndVanishing)
+theorem DefinabilityAndHeightStatements.hProjBound (h : DefinabilityAndHeightStatements) (g : HodgeIndexProperty.ArithmeticPrerequisites) (sp : HasBoundedFibers.BoxEstimates) (s : EquivariantFiltrationPair.DualisingSmoothnessCriterion) (f : ReductionIndexSupportAndVanishing)
     (pl : PlaneModelHeightBound) (d : TangentVectorsWithPadicIntegrality) (a : UniformWideScaleBound) (mv : ActiveKeysBounded.SegmentOutputBound2) :
     CombinedExplicitBoundsForm ∧ EffectiveDegreeDifferenceBounds ∧ EffectiveLocalLogNormBound :=
   have p := g.place

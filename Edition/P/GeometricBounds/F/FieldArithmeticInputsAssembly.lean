@@ -10,7 +10,7 @@ import P.GeometricBounds.F.FiltrationTheoremDependencies
 
 namespace ArithmeticCore.MilnorWood2.FiltrationDifferentials
 
-theorem assemble_field_arithmetic_inputs (s : LaurentBasics.AuxiliaryParameterEstimates) (l : BoxEstimates) (e : LaurentBasics.FieldArithmeticInputs) (b : BranchCountFromCuspCharts) (c : Genus2.LaurentFiltrations.CellDecomposition)
+theorem assemble_field_arithmetic_inputs (s : LaurentBasics.PlaneModelPresentationSteps) (l : BoxEstimates) (e : LaurentBasics.FieldArithmeticInputs) (b : BranchCountFromCuspCharts) (c : Genus2.LaurentFiltrations.CellDecomposition)
     (v : Core.FieldArithmeticInputs) (a : DiscAndPullbackCompatibility) : FieldArithmeticInputs := by
   have hStep := s.coordinates3 s.coordinateData3
   have discr := s.equations2 hStep s.equationData

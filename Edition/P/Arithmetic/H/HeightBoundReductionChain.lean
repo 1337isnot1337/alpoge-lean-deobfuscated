@@ -30,7 +30,7 @@ def HeightToNonDensityStep : Prop := ProjectiveHeightBound → ExceptionalPlaceN
 
 def NonDensityToObstructionStep : Prop := ExceptionalPlaceNonDensity → NumberFieldDensityObstruction
 
-structure AuxiliaryParameterEstimates : Prop where
+structure LogDescentHeightSteps : Prop where
   initialData2 : DecompositionFixedLogDescent
   auxiliaryData : InvariantValuationLogDescent
   uniformizer_step : AlgebraicLogDifferentialSpanReduction
@@ -51,7 +51,7 @@ structure AuxiliaryParameterEstimates : Prop where
   exceptional_place_non_density : HeightToNonDensityStep
   number_field_density_obstruction : NonDensityToObstructionStep
 
-theorem conclusions_of_inputs_and_proofs (s : AuxiliaryParameterEstimates) (frames : Frames2) : ProjectiveHeightBound ∧ ExceptionalPlaceNonDensity ∧ NumberFieldDensityObstruction := by
+theorem conclusions_of_inputs_and_proofs (s : LogDescentHeightSteps) (frames : Frames2) : ProjectiveHeightBound ∧ ExceptionalPlaceNonDensity ∧ NumberFieldDensityObstruction := by
   have initialData2 : DecompositionFixedLogDescent := s.initialData2
   have auxiliaryData : InvariantValuationLogDescent := s.auxiliaryData
   have uniformizer_step : AlgebraicLogDifferentialMemSpan := s.uniformizer_step initialData2 auxiliaryData

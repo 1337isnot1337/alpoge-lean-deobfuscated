@@ -14,7 +14,7 @@ open Matrix Finset HermitianTransfer HermitianTransfer.B HermitianTransfer.Conju
 open Siegel2 (CoordinateFamily MatrixFamily SubFamily Lie SymplecticIndex TensorMatrix domain2 siegelProof toR intToRat IsAdmissibleExtension coefficientNorm2 GramDeterminantBounds hCoordBounds LocalUniformization SpecialLieStructure BlockLieProducts LieDomainTransportByIsomorphism TorsionMatrixCompatibility CongruentMod PrimePowerOrbitLocalSpec map_mem2 IsReduced3)
 open Siegel4 (IsPlaneNorm graphPoint)
 open Siegel4.LevelCongruenceNormalizes (castMatrix_mul5 castMatrix_inv_mul4 isNearInteger_conj isNearInteger_inv)
-open GrowthBounds (ContainsSpecialLinear2 E Le exists_power_series_correction up le_E_of_le)
+open GrowthBounds (ContainsSpecialLinear2 E Le le_E_succ_of_Le up le_E_of_le)
 open PureShimura2 (LieLattice2 periodPoints2 sameValueAt)
 open scoped Nat
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
@@ -93,7 +93,7 @@ theorem torsion_rigidity_chain (l1 : coefficientNorm2) (routing_lower_bound : Gr
   generalize E 1 R = y, E 12 R = w at hAux dl u1 hE12Le
   refine ⟨((g + g) * (g + g) * (w * N ^ 2 * (w * N ^ 2)) + N * (w * N ^ 2) + 1) * (3 * (x ! * y !)),
     mul_pos (Nat.succ_pos _) (mul_pos three_pos (mul_pos x.factorial_pos y.factorial_pos)),
-    up (exists_power_series_correction (k := 16) b (rowSchedule u1 hE1E1Le hE12Le u4 n1)), fun M _ hMProp δ h x₀ hx x' hx' e => ?_⟩
+    up (le_E_succ_of_Le (k := 16) b (rowSchedule u1 hE1E1Le hE12Le u4 n1)), fun M _ hMProp δ h x₀ hx x' hx' e => ?_⟩
   have z : δ ∈ arithmeticSubgroup c.logHeight2 := Subgroup.subset_closure (dl δ (τ x₀) (fun i j => (Int.natCast_dvd_natCast.2 ((dvd_mul_right _ _).mul_right _)).trans (h i j))
     (hTauAux x₀ hx).1 (e ▸ (hTauAux x' hx').1))
   replace h : CongruentMod (M * (x ! * y !)) δ.1 1 := fun i j => (Int.natCast_dvd_natCast.2 ((mul_comm M _).dvd.trans

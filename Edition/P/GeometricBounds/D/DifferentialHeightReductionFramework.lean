@@ -59,7 +59,7 @@ def PolarFormBoundFromLocalEstimates : Prop := FieldProperties → FinitePlacePo
 
 def PointedDifferentialFromPolarBounds : Prop := MarkedHeightBaseChange → PolarFormBoundOfMarkedHeight → PointedDifferentialOfMarkedHeight
 
-structure AuxiliaryParameterEstimates : Prop where
+structure PointedDifferentialSteps : Prop where
   denominator2 : MonicPoleInverseSupport
   clear : CommonDenominatorBound2
   pullEstimate : FinitePolarBoundFromPlaneModel
@@ -69,7 +69,7 @@ structure AuxiliaryParameterEstimates : Prop where
   parameterBound3 : PointedDifferentialFromPolarBounds
   remainingBound : UniformDifferentialOfEmptyMarking
 
-theorem AuxiliaryParameterEstimates.top (h : AuxiliaryParameterEstimates) (cells : CellDecomposition) (pull : AuxiliaryBounds3) (approximation3 : NonarchBoundedSeriesRing) (convergent : ConvergentLaurentAlgebra)
+theorem PointedDifferentialSteps.top (h : PointedDifferentialSteps) (cells : CellDecomposition) (pull : AuxiliaryBounds3) (approximation3 : NonarchBoundedSeriesRing) (convergent : ConvergentLaurentAlgebra)
     (momentData : PlaneModelInjectiveNearZero) (area_mean_value_inequalities2 : AreaMeanValueInequalities) (slot_optional_label_card_le : FieldProperties) : PointedDifferentialOfMarkedHeight ∧ UniformDifferentialOfEmptyMarking := by
   have denominator2 : MonicPoleInverseSupport := h.denominator2
   have clear : CommonDenominatorBound2 := h.clear

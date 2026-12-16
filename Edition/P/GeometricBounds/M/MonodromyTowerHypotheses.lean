@@ -51,7 +51,7 @@ abbrev recursiveStep (j : ℕ) : Type := Quotient (MulAction.orbitRel (A.N j) A.
 
 def proj (j : ℕ) : A.recursiveStep j → X := Quotient.lift A.π fun _ b ⟨g, h⟩ => h ▸ A.principal.inv g.1 b
 
-def exists_power_series_correction {i j : ℕ} (h : i ≤ j) : A.recursiveStep j → A.recursiveStep i :=
+def transitionMap {i j : ℕ} (h : i ≤ j) : A.recursiveStep j → A.recursiveStep i :=
   Quotient.map' id fun _ _ ⟨g, e⟩ => ⟨⟨g.1, A.anti h g.2⟩, e⟩
 
 def EventuallyMonodromySatisfies (σ : ℂ → X) (P : A.G → Prop) : Prop := ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ γ : ℝ → A.Z,
@@ -77,7 +77,7 @@ def SectionsAbsorbedByShift (U : BranchedDomain X n) (κ Λ : X → ℝ) : Prop 
 
 def UniformCoordinateBounds (U : BranchedDomain X n) (ψ : X → ℝ) : Prop := ∀ (i k : ℕ) (V : BranchedDomain (A.recursiveStep i) (k + 1)) (L : A.recursiveStep i → ℝ)
   (c : ℝ), V.IsConnectedFiniteCover → MapsTo (A.proj i) V.Ω U.Ω → (∀ l, V.IsRegularFunction fun x => U.p (A.proj i x) l) → V.IsDifferenceOfLogWeights L →
-  0 < c → (∃ᶠ j in atTop, ∃ h : i ≤ j, c * (A.N j).index ≤ dim ((V.pull (A.exists_power_series_correction h)).boundedStepPoints (L ∘ A.exists_power_series_correction h))) →
+  0 < c → (∃ᶠ j in atTop, ∃ h : i ≤ j, c * (A.N j).index ≤ dim ((V.pull (A.transitionMap h)).boundedStepPoints (L ∘ A.transitionMap h))) →
     ∃ᶠ l in genericFlagFilter k, (V.joinedRays l).degree3 (ψ ∘ A.proj i) ≤ 2 * (V.joinedRays l).degree3 L
 
 end TowerConstants2
@@ -86,8 +86,8 @@ def TowerCoverProperties : Prop := ∀ (X : Type) [TopologicalSpace X] (A : Towe
   (∀ (n : ℕ) (U : BranchedDomain X n), U.IsCoveringOfDegree (A.proj j) (A.N j).index) ∧ IsCoveringMap (A.proj j) ∧
   IsPrincipalCoverOn (A.N j) (Quotient.mk'' : A.Z → A.recursiveStep j) univ ∧
   (∀ g : A.G, ∃ e : A.recursiveStep j ≃ₜ A.recursiveStep j, ∀ z, e (Quotient.mk'' z) = Quotient.mk'' (g • z)) ∧
-  ∀ i (h : i ≤ j), A.proj i ∘ A.exists_power_series_correction h = A.proj j ∧ IsCoveringMap (A.exists_power_series_correction h) ∧
-    ∀ (n : ℕ) (V : BranchedDomain (A.recursiveStep i) n), V.IsCoveringOfDegree (A.exists_power_series_correction h) ((A.N j).relIndex (A.N i))
+  ∀ i (h : i ≤ j), A.proj i ∘ A.transitionMap h = A.proj j ∧ IsCoveringMap (A.transitionMap h) ∧
+    ∀ (n : ℕ) (V : BranchedDomain (A.recursiveStep i) n), V.IsCoveringOfDegree (A.transitionMap h) ((A.N j).relIndex (A.N i))
 
 def DiscAndPullbackCompatibility : Prop := ∀ (n : ℕ) (X : Type) [TopologicalSpace X] (U : BranchedDomain X n), U.IsFiniteCover →
   (∀ σ, U.IsMeromorphicPuncturedDisk σ → (∀ f, U.IsRegularFunction f → MeromorphicAt (f ∘ σ) 0) ∧ (∀ φ, U.IsDifferenceOfLogWeights φ → ∃ a : ℤ, HasLogGrowth σ φ a) ∧

@@ -11,7 +11,7 @@ namespace ArithmeticCore.Pipeline.Localization5
 open CategoryTheory AlgebraicGeometry Module IntermediateField Filter Height KaehlerDifferential
 open SmoothCurveData SmoothCurveData.WeightedCopyFamily SmoothCurveData.MainAssembly
 
-theorem copy_family_assembly : CopyFamilyHypotheses := MainAssembly.copy_family_assembly WeightedCopyFamily.slope_one_ingredients SmoothCurveData.weighted_copy_family_properties
+theorem copy_family_assembly : CopyFamilyHypotheses := MainAssembly.copy_family_assembly WeightedCopyFamily.weighted_copy_steps SmoothCurveData.weighted_copy_family_properties
 
 section
 variable {K L : Type} [Field K] [Field L] [Algebra K L] {n₁ n₂ n₃ n₄ : ℕ}

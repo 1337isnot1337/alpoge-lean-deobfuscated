@@ -83,7 +83,7 @@ theorem mul_le_of_factor_bounds2 {a b Y Y' : ℕ} (h : a ≤ 2 ^ Y) (h' : b ≤ 
   rw [pow_add]; exact Nat.mul_le_mul h h'
 theorem le_two_pow_of_le_of_exponent_le {a Y Y' : ℕ} (h : a ≤ 2 ^ Y) (h' : Y ≤ Y') : a ≤ 2 ^ Y' := h.trans (Nat.pow_le_pow_right two_pos h')
 
-theorem exists_power_series_correction (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) (h0 : GlobalSections2) (h4 : HeightBoundStatement4) : ∃ e : ℕ, ∀ (m : ℕ) (F : Type) [Field F] [CharZero F]
+theorem exists_exponent_lift_importedModel (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) (h0 : GlobalSections2) (h4 : HeightBoundStatement4) : ∃ e : ℕ, ∀ (m : ℕ) (F : Type) [Field F] [CharZero F]
     [IsAlgClosed F] (S : Fin (m + 1) → F) (f : MvPolynomial (Fin (m + 1)) ℤ) (Y : ℕ), f ≠ 0 → productCoeff f Y → aeval S f = 0 →
     ∃ S' : Fin m → F, ∀ (σ L : Type) [Fintype σ] [Field L] [CharZero L] [IsAlgClosed L] (T : σ → L) (baseHom2 : Fin m → L)
       (ev : integralClosureSubring T →+* F) (N X Z : ℕ), 2 ≤ X → (Y + 2) * Y + Y ≤ X → ImportedModel S' X Z T baseHom2 ev N →
@@ -161,7 +161,7 @@ theorem exists_power_series_correction (h1 : hMulBound6) (hS : ShearToMonicLeadi
       ((Nat.mul_le_mul (show p.natDegree ≤ X by omega) M.rank).trans (by omega))
 
 theorem main_theorem_of_components4 (h1 : hMulBound6) (hS : ShearToMonicLeadingTerm) (h0 : GlobalSections2) (h4 : HeightBoundStatement4) : ModelExistence2 := by
-  obtain ⟨e, st⟩ := exists_power_series_correction h1 hS h0 h4
+  obtain ⟨e, st⟩ := exists_exponent_lift_importedModel h1 hS h0 h4
   intro m
   induction m with
   | zero =>

@@ -43,7 +43,7 @@ import P.GeometricBounds.T.TowerAssemblyAndEmptyDomainCase
 
 namespace ArithmeticCore.MilnorWood2.RootMonodromy
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem root_monodromy_steps : RootMonodromySteps where
   hOrderData := transport_monodromy_of_local_cover
   liftStmt := good_approx_of_pair_gadget_and_independence
   hCells := monic_polynomial_root_facts
@@ -78,49 +78,49 @@ theorem slope_one_ingredients : AuxiliaryParameterEstimates where
   hCombinedEstimate6 := monodromy_of_power_substitution
   hFinalEstimate4 := tower_step_of_local_monodromy
 
-theorem puiseux_root_parametrization : puiseuxRootParametrization := slope_one_ingredients.puiseux_root_parametrization slope_one_ingredients.hCells
+theorem puiseux_root_parametrization : puiseuxRootParametrization := root_monodromy_steps.puiseux_root_parametrization root_monodromy_steps.hCells
 
 theorem pointwise_consequence_of_curve_inputs (additionLawsExistIff : BoxEstimates) : BranchCountFromCuspCharts :=
-  slope_one_ingredients.pointwise_consequence_of_curve_inputs additionLawsExistIff (slope_one_ingredients.hCellsAtInfinity slope_one_ingredients.hCells (slope_one_ingredients.infinity slope_one_ingredients.hCells))
+  root_monodromy_steps.pointwise_consequence_of_curve_inputs additionLawsExistIff (root_monodromy_steps.hCellsAtInfinity root_monodromy_steps.hCells (root_monodromy_steps.infinity root_monodromy_steps.hCells))
 
 theorem monodromy_tower_exists (additionLawsExistIff : BoxEstimates) : MonodromyTowerExists := by
-  have hOrderData : transportMonodromyProperties := slope_one_ingredients.hOrderData Order.slope_one_ingredients.hOrderInput2
-  have liftStmt : PermutationLiftExists := slope_one_ingredients.liftStmt Order.slope_one_ingredients.hOrderBase2 Order.slope_one_ingredients.hOrderStep
-  have hCells : monicPolynomialRootFacts := slope_one_ingredients.hCells
-  have hCellComparison : rootChartExists := slope_one_ingredients.hCellComparison liftStmt hCells
-  have columnExchange : MonodromyFixesSplits := slope_one_ingredients.columnExchange
-  have hCellInput : columnRotationMonodromy := slope_one_ingredients.hCellInput
-  have puiseux_root_parametrization : puiseuxRootParametrization := slope_one_ingredients.puiseux_root_parametrization hCells
-  have nested : circleMonodromyFactorization := slope_one_ingredients.nested hOrderData hCells columnExchange hCellInput
-  have infinity : largeRootUniformization := slope_one_ingredients.infinity hCells
-  have hCellsAtInfinity : RootCoveringProps := slope_one_ingredients.hCellsAtInfinity hCells infinity
-  have frameExists3 : FramesExist := slope_one_ingredients.frameExists3 infinity hCellsAtInfinity
-  have hInfinityStep : FrameMonodromyProps := slope_one_ingredients.hInfinityStep hCellsAtInfinity
-  have hInfinityComparison : frameLocalCycleStructure := slope_one_ingredients.hInfinityComparison hCellsAtInfinity hInfinityStep
-  have hInfinityAux : frameLocallyConstantExtension := slope_one_ingredients.hInfinityAux hCellsAtInfinity hInfinityStep
-  have systemScaling : ScaleActionProps := slope_one_ingredients.systemScaling hCells
-  have hLocalInput7 : liftMonodromyProperties := slope_one_ingredients.hLocalInput7
-  have hGlobalInput3 : towerPullbackProperty := slope_one_ingredients.hGlobalInput3
-  have hInfinityEstimate : edgeLabelingExists := slope_one_ingredients.hInfinityEstimate Monodromy.monodromy_package_assembled hCellsAtInfinity hInfinityStep hInfinityComparison
-  have hInfinityReduction : edgeLabelingLocallyCompatible := slope_one_ingredients.hInfinityReduction Monodromy.monodromy_package_assembled hCellsAtInfinity hInfinityStep
-  have hOrderReduction : localMapExists := slope_one_ingredients.hOrderReduction Monodromy.monodromy_package_assembled Order.slope_one_ingredients.hOrderInput2 hInfinityReduction
-  have rotatedSplit : rotatedSplitDataExists := slope_one_ingredients.rotatedSplit hCells hCellsAtInfinity systemScaling
-  have hCellReduction : columnDecompositionProperty := slope_one_ingredients.hCellReduction Monodromy.monodromy_package_assembled hCells hCellsAtInfinity hInfinityStep hInfinityComparison
-  have hShearInput : columnMonodromyPreservesBlocks := slope_one_ingredients.hShearInput columnExchange
-  have estimates5 : HolomorphicFrameExpansion := slope_one_ingredients.estimates5 hCellsAtInfinity
-  have separated : LocalFrameComponentSeparation := slope_one_ingredients.separated
+  have hOrderData : transportMonodromyProperties := root_monodromy_steps.hOrderData Order.word_order_and_analytic_steps.hOrderInput2
+  have liftStmt : PermutationLiftExists := root_monodromy_steps.liftStmt Order.word_order_and_analytic_steps.hOrderBase2 Order.word_order_and_analytic_steps.hOrderStep
+  have hCells : monicPolynomialRootFacts := root_monodromy_steps.hCells
+  have hCellComparison : rootChartExists := root_monodromy_steps.hCellComparison liftStmt hCells
+  have columnExchange : MonodromyFixesSplits := root_monodromy_steps.columnExchange
+  have hCellInput : columnRotationMonodromy := root_monodromy_steps.hCellInput
+  have puiseux_root_parametrization : puiseuxRootParametrization := root_monodromy_steps.puiseux_root_parametrization hCells
+  have nested : circleMonodromyFactorization := root_monodromy_steps.nested hOrderData hCells columnExchange hCellInput
+  have infinity : largeRootUniformization := root_monodromy_steps.infinity hCells
+  have hCellsAtInfinity : RootCoveringProps := root_monodromy_steps.hCellsAtInfinity hCells infinity
+  have frameExists3 : FramesExist := root_monodromy_steps.frameExists3 infinity hCellsAtInfinity
+  have hInfinityStep : FrameMonodromyProps := root_monodromy_steps.hInfinityStep hCellsAtInfinity
+  have hInfinityComparison : frameLocalCycleStructure := root_monodromy_steps.hInfinityComparison hCellsAtInfinity hInfinityStep
+  have hInfinityAux : frameLocallyConstantExtension := root_monodromy_steps.hInfinityAux hCellsAtInfinity hInfinityStep
+  have systemScaling : ScaleActionProps := root_monodromy_steps.systemScaling hCells
+  have hLocalInput7 : liftMonodromyProperties := root_monodromy_steps.hLocalInput7
+  have hGlobalInput3 : towerPullbackProperty := root_monodromy_steps.hGlobalInput3
+  have hInfinityEstimate : edgeLabelingExists := root_monodromy_steps.hInfinityEstimate Monodromy.monodromy_package_assembled hCellsAtInfinity hInfinityStep hInfinityComparison
+  have hInfinityReduction : edgeLabelingLocallyCompatible := root_monodromy_steps.hInfinityReduction Monodromy.monodromy_package_assembled hCellsAtInfinity hInfinityStep
+  have hOrderReduction : localMapExists := root_monodromy_steps.hOrderReduction Monodromy.monodromy_package_assembled Order.word_order_and_analytic_steps.hOrderInput2 hInfinityReduction
+  have rotatedSplit : rotatedSplitDataExists := root_monodromy_steps.rotatedSplit hCells hCellsAtInfinity systemScaling
+  have hCellReduction : columnDecompositionProperty := root_monodromy_steps.hCellReduction Monodromy.monodromy_package_assembled hCells hCellsAtInfinity hInfinityStep hInfinityComparison
+  have hShearInput : columnMonodromyPreservesBlocks := root_monodromy_steps.hShearInput columnExchange
+  have estimates5 : HolomorphicFrameExpansion := root_monodromy_steps.estimates5 hCellsAtInfinity
+  have separated : LocalFrameComponentSeparation := root_monodromy_steps.separated
     Monodromy.monodromy_package_assembled hCells hCellsAtInfinity hInfinityStep hInfinityComparison hInfinityAux estimates5
-  have hSeparatedReduction : nondegenerateFamilyEdgeProperty := slope_one_ingredients.hSeparatedReduction Monodromy.monodromy_package_assembled hCellReduction separated
-  have hShearEstimate2 : localMapTrivialNearMatched := slope_one_ingredients.hShearEstimate2
+  have hSeparatedReduction : nondegenerateFamilyEdgeProperty := root_monodromy_steps.hSeparatedReduction Monodromy.monodromy_package_assembled hCellReduction separated
+  have hShearEstimate2 : localMapTrivialNearMatched := root_monodromy_steps.hShearEstimate2
     Monodromy.monodromy_package_assembled hOrderData systemScaling hLocalInput7 hInfinityReduction rotatedSplit hCellReduction hShearInput
-  have hLevelEstimate3 : localMapHomotopyInvariant := slope_one_ingredients.hLevelEstimate3 hCells hLocalInput7 (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).levels2 (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).family hShearEstimate2
-  have hSeparatedEstimate : localMapRotationShift := slope_one_ingredients.hSeparatedEstimate
+  have hLevelEstimate3 : localMapHomotopyInvariant := root_monodromy_steps.hLevelEstimate3 hCells hLocalInput7 (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).levels2 (OrderedLevels.grid_extension_and_elimination additionLawsExistIff).family hShearEstimate2
+  have hSeparatedEstimate : localMapRotationShift := root_monodromy_steps.hSeparatedEstimate
     hOrderData hCells columnExchange hCellInput systemScaling hLocalInput7 rotatedSplit hCellReduction hShearInput hSeparatedReduction
-  have hNestedEstimate : localMapNontrivialAtDegeneration := slope_one_ingredients.hNestedEstimate
+  have hNestedEstimate : localMapNontrivialAtDegeneration := root_monodromy_steps.hNestedEstimate
     Monodromy.monodromy_package_assembled hOrderData puiseux_root_parametrization nested systemScaling hLocalInput7 rotatedSplit hCellReduction
-  have hCombinedEstimate6 : localMapPuiseuxMonodromy := slope_one_ingredients.hCombinedEstimate6
+  have hCombinedEstimate6 : localMapPuiseuxMonodromy := root_monodromy_steps.hCombinedEstimate6
     systemScaling hLocalInput7 hShearEstimate2 hLevelEstimate3 hSeparatedEstimate hNestedEstimate
-  have hFinalEstimate4 : TowerBoundsFromAdaptedLiftGrowth := slope_one_ingredients.hFinalEstimate4
+  have hFinalEstimate4 : TowerBoundsFromAdaptedLiftGrowth := root_monodromy_steps.hFinalEstimate4
     hCellComparison frameExists3 hInfinityEstimate hGlobalInput3 hOrderReduction hCombinedEstimate6
   exact conclusion_of_tower_and_monodromy hCellComparison frameExists3 hInfinityEstimate hGlobalInput3 hOrderReduction hCombinedEstimate6 hFinalEstimate4
 

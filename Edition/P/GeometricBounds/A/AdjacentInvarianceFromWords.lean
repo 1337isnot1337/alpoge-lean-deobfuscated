@@ -27,10 +27,10 @@ private lemma word_product_append4 (l m : List (Fin d)) : wordProduct2 (l ++ m) 
   simp [wordProduct2]
 
 private lemma fine_coordinates_cons (x : Fin d) (l : List (Fin d)) :
-    wordWeight (x :: l) = exists_power_series_correction (some x) l.head? + wordWeight l := by
+    wordWeight (x :: l) = stepSign (some x) l.head? + wordWeight l := by
   cases l <;> rfl
 
-private lemma sign_term_some (x y : Fin d) : exists_power_series_correction (some x) (some y) =
+private lemma sign_term_some (x y : Fin d) : stepSign (some x) (some y) =
     if (x : ℕ) < y then 1 else if (y : ℕ) < x then -1 else 0 := by
   show Int.sign (((y : ℕ) : ℤ) - (x : ℕ)) = _
   split_ifs with h1 h2
@@ -42,7 +42,7 @@ private lemma sign_term_some (x y : Fin d) : exists_power_series_correction (som
 
 private lemma sign_term_right_congr {a b x y z : Fin d} (hab : (b : ℕ) = a + 1) (hxa : x ≠ a)
     (hxb : x ≠ b) (hy : y = a ∨ y = b) (hz : z = a ∨ z = b) :
-    exists_power_series_correction (some x) (some y) = exists_power_series_correction (some x) (some z) := by
+    stepSign (some x) (some y) = stepSign (some x) (some z) := by
   have hNeA : (x : ℕ) ≠ a := fun h => hxa (Fin.ext h)
   have hXNeB : (x : ℕ) ≠ b := fun h => hxb (Fin.ext h)
   rcases hy with rfl | rfl <;> rcases hz with rfl | rfl <;> simp only [sign_term_some] <;>
@@ -50,7 +50,7 @@ private lemma sign_term_right_congr {a b x y z : Fin d} (hab : (b : ℕ) = a + 1
 
 private lemma sign_term_left_congr {a b x y z : Fin d} (hab : (b : ℕ) = a + 1) (hxa : x ≠ a)
     (hxb : x ≠ b) (hy : y = a ∨ y = b) (hz : z = a ∨ z = b) :
-    exists_power_series_correction (some y) (some x) = exists_power_series_correction (some z) (some x) := by
+    stepSign (some y) (some x) = stepSign (some z) (some x) := by
   have hNeA : (x : ℕ) ≠ a := fun h => hxa (Fin.ext h)
   have hXNeB : (x : ℕ) ≠ b := fun h => hxb (Fin.ext h)
   rcases hy with rfl | rfl <;> rcases hz with rfl | rfl <;> simp only [sign_term_some] <;>
@@ -58,7 +58,7 @@ private lemma sign_term_left_congr {a b x y z : Fin d} (hab : (b : ℕ) = a + 1)
 
 private lemma sign_term_trans_pair {a b x y z : Fin d} (hab : (b : ℕ) = a + 1) (hx : x = a ∨ x = b)
     (hy : y = a ∨ y = b) (hz : z = a ∨ z = b) :
-    exists_power_series_correction (some x) (some y) + exists_power_series_correction (some y) (some z) = exists_power_series_correction (some x) (some z) := by
+    stepSign (some x) (some y) + stepSign (some y) (some z) = stepSign (some x) (some z) := by
   rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hz with rfl | rfl <;>
     simp only [sign_term_some] <;> split_ifs <;> omega
 
@@ -69,12 +69,12 @@ private lemma eq_of_two_values {a b x y z : Fin d} (hx : x = a ∨ x = b) (hy : 
 
 private lemma fine_coordinates_alternating {a b : Fin d} (hab : (b : ℕ) = a + 1) :
     ∀ (B : List (Fin d)) (x : Fin d), IsReducedWord (x :: B) → (∀ y ∈ x :: B, y = a ∨ y = b) →
-      wordWeight (x :: B) = exists_power_series_correction (some x) (some ((x :: B).getLast (List.cons_ne_nil x B)))
+      wordWeight (x :: B) = stepSign (some x) (some ((x :: B).getLast (List.cons_ne_nil x B)))
   | [], x, _, _ => by simp [wordWeight, sign_term_some]
   | y :: B, x, hr, hx => by
     have hr' := List.isChain_cons_cons.mp hr
     have ih := fine_coordinates_alternating hab B y hr'.2 (fun z hz => hx z (List.mem_cons_of_mem _ hz))
-    rw [show wordWeight (x :: y :: B) = exists_power_series_correction (some x) (some y) + wordWeight (y :: B) from rfl, ih,
+    rw [show wordWeight (x :: y :: B) = stepSign (some x) (some y) + wordWeight (y :: B) from rfl, ih,
       List.getLast_cons_cons]
     exact sign_term_trans_pair hab (hx x (by simp)) (hx y (by simp))
       (hx _ (List.mem_cons_of_mem _ (List.getLast_mem _)))
@@ -227,7 +227,7 @@ private lemma braid_preserves_fine_coordinates (hB : ReducedWordWeightProperties
               have hwy : w = y := Option.some.inj hy
               rw [← hwy]
               exact (List.isChain_cons.mp hChain19).1 w hHead3
-        have hHeadEq : exists_power_series_correction (some x) m'.head? = exists_power_series_correction (some x) m.head? := by
+        have hHeadEq : stepSign (some x) m'.head? = stepSign (some x) m.head? := by
           rcases hHead3 : m.head? with _ | w
           · rw [hnil (List.head?_eq_none_iff.mp hHead3)]
             rfl
@@ -260,7 +260,7 @@ private lemma braid_preserves_fine_coordinates (hB : ReducedWordWeightProperties
           exact hout w hHead3 hw.1 hw.2
       obtain ⟨c, C, hC, hStep40, hBraid, hBraidTail⟩ := braid_alternating_block hab hφ x B hFirst hChain9
       have hlast : ∀ p q : Fin d, (p = a ∨ p = b) → (q = a ∨ q = b) →
-          exists_power_series_correction (some p) m.head? = exists_power_series_correction (some q) m.head? := by
+          stepSign (some p) m.head? = stepSign (some q) m.head? := by
         intro p q hp hq
         rcases hHead3 : m.head? with _ | w
         · rfl

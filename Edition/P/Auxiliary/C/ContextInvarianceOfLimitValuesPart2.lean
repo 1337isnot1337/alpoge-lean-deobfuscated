@@ -50,7 +50,7 @@ private theorem BoundedValuationFamily.tendsto_context_score_sub_zero {I₁ I₂
     Tendsto (fun p : ℕ × ℕ =>
       normalizedSchemeValue (Φ.Φ p) ((s.mapPaths fun x => x.add x').directSum s') (I₁ ∪ I₂) p.2 p.1 -
       normalizedSchemeValue (Φ.Φ p) ((s.mapPaths fun x => x.add x'').directSum s') (I₁ ∪ I₂) p.2 p.1)
-      slope_one_ingredients (𝓝 0) := by
+      atTopCurryHyperfilter (𝓝 0) := by
   rcases isEmpty_or_nonempty (ρ ⊕ ρ') with hr | hr
   · exact tendsto_const_nhds.congr fun p => by simp [normalizedSchemeValue]
   have hNonzeroAfterUnion : ∀ j, #(I₁ ∪ I₂) ≤ j →

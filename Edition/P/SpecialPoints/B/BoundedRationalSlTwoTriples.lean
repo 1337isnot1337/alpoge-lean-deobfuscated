@@ -191,7 +191,7 @@ theorem tower_le_ack_of_index_le_nine_mul_sq (g : ContainsSpecialLinear2 R) (l :
       exact (t _ _).trans (ack_mono_right 4 ((show _ ≤ ack 2 (ack 5 (R + 2 * k)) by rw [ack_two]; omega).trans
         (ack_mono_left _ (show 2 ≤ 4 by omega))))
   obtain ⟨r, rfl⟩ : ∃ r, R = r + 1 := ⟨R - 1, by unfold ContainsSpecialLinear2 at g; omega⟩
-  refine (u k).trans (le_of_le_of_eq (ack_mono_right 5 (le_trans ?_ ((N.exists_power_series_correction r).trans (N.hundred_le_lam r)))) (ack_succ_succ 5 r).symm)
+  refine (u k).trans (le_of_le_of_eq (ack_mono_right 5 (le_trans ?_ ((N.add_three_pow_self_le_two_pow_two_pow r).trans (N.hundred_le_lam r)))) (ack_succ_succ 5 r).symm)
   refine le_trans ?_ (Nat.pow_le_pow_right (by omega) (show 3 ≤ r + 3 by omega))
   have : 20 * (r + 3) ^ 2 ≤ (r + 3) * (r + 3) ^ 2 := Nat.mul_le_mul_right _ (by unfold ContainsSpecialLinear2 at g; omega)
   nlinarith
@@ -222,23 +222,23 @@ theorem exists_bounded_integral_multiple (h : IsIrreducibleClosed R j v) : ∃ (
     refine Rat.coe_int_num_of_den_eq_one ?_
     rw [e, Nat.cast_mul, mul_right_comm, Rat.den_mul_eq_num, ← Int.cast_natCast, ← Int.cast_mul, Rat.den_intCast]
   · rw [Int.abs_eq_natAbs]
-    exact Int.ofNat_le.2 ((tracedHeight.mul ⟨_, ⟨by simp, p⟩, (GrowthBounds.Le.pairSub (j := 0) le_rfl).factorial3⟩ (h.coord_height_bound 2 i)).exists_power_series_correction g).1
+    exact Int.ofNat_le.2 ((tracedHeight.mul ⟨_, ⟨by simp, p⟩, (GrowthBounds.Le.pairSub (j := 0) le_rfl).factorial3⟩ (h.coord_height_bound 2 i)).heightAtMost_E_succ g).1
 include s
 theorem ad_matrix_bound_of_vector_height (h : IsIrreducibleClosed R j x) : matrixTracedHeight 4 (E j R) (ad D.L ℚ x) := ad_height_bound s (GrowthBounds.ContainsSpecialLinear2.E g j) (GrowthBounds.le_E j R) (h.coord_height_bound 0)
 theorem ad_mul_vec_height_bound (h : IsIrreducibleClosed R j x) (b : IsIrreducibleClosed R j v) : IsIrreducibleClosed R (j + 1) (ad D.L ℚ x *ᵥ v) := fun i =>
-  (hWitness (GrowthBounds.ContainsSpecialLinear2.E g j) (GrowthBounds.le_E_of_le j s.1) (ad_matrix_bound_of_vector_height g s h) (b.coord_height_bound 4) i).exists_power_series_correction g
+  (hWitness (GrowthBounds.ContainsSpecialLinear2.E g j) (GrowthBounds.le_E_of_le j s.1) (ad_matrix_bound_of_vector_height g s h) (b.coord_height_bound 4) i).heightAtMost_E_succ g
 theorem weight_component_height_bound (h : IsIrreducibleClosed R j x) (b : IsIrreducibleClosed R j v) {l : ℤ} (c : |l| ≤ 2) : IsIrreducibleClosed R (j + 1) (blockProjectionMatrix (ad D.L ℚ x) l v) := fun i => by
   have t := fun j' w => @logHeight2 D _ j' v w (GrowthBounds.ContainsSpecialLinear2.E g j) (GrowthBounds.le_E_of_le j s.1) _ (ad_matrix_bound_of_vector_height g s h) (b.coord_height_bound 0)
   obtain ⟨c, d⟩ := abs_le.1 c
   refine (tracedHeight.mul ((gradingPoly (c := 24) (by decide)).imp fun _ a => ⟨height_at_most_inv a.1, a.2⟩)
-    (t _ _ ?_ (t _ _ ?_ (t _ _ ?_ (t _ _ ?_ (b.coord_height_bound 0)))) i)).exists_power_series_correction g <;> interval_cases l <;> decide
+    (t _ _ ?_ (t _ _ ?_ (t _ _ ?_ (t _ _ ?_ (b.coord_height_bound 0)))) i)).heightAtMost_E_succ g <;> interval_cases l <;> decide
 theorem exists_bounded_double_ad_preimage (h : IsIrreducibleClosed R j e) (c : ad D.L ℚ e ^ 3 = 0) : ∃ z, IsIrreducibleClosed R (j + 3) z ∧ (ad D.L ℚ e * ad D.L ℚ e) *ᵥ z = (-2 : ℚ) • e := by
   obtain ⟨z, hz'⟩ := FiniteGrowthAlgebra.evalSup.exists_ad_sq_preimage_of_nilpotent (killing_det_ne_zero D.mem) ⟨3, c⟩
   have n := fun j => (Fintype.card_fin _).trans_le (GrowthBounds.le_E_of_le j s.1)
   obtain ⟨G, p, b⟩ := ratio_scalar_descends _ _ _ _ (GrowthBounds.ContainsSpecialLinear2.E g (j + 1)) (n _) (n _) fun x y =>
-    (matrixTracedHeight.mul (GrowthBounds.ContainsSpecialLinear2.E g j) (n j) (ad_matrix_bound_of_vector_height g s h) (ad_matrix_bound_of_vector_height g s h) x y).exists_power_series_correction g
+    (matrixTracedHeight.mul (GrowthBounds.ContainsSpecialLinear2.E g j) (n j) (ad_matrix_bound_of_vector_height g s h) (ad_matrix_bound_of_vector_height g s h) x y).heightAtMost_E_succ g
   refine ⟨G *ᵥ ((-2 : ℚ) • e), fun i => (hWitness (j := 1) (GrowthBounds.ContainsSpecialLinear2.E g (j + 2)) (GrowthBounds.le_E_of_le _ s.1) (fun x y => .pairSub (b x y) le_rfl)
-    (fun i => (gradingPoly (c := -2) (by decide)).mul ((h.mono (by omega)).coord_height_bound 0 i)) i).exists_power_series_correction g, ?_⟩
+    (fun i => (gradingPoly (c := -2) (by decide)).mul ((h.mono (by omega)).coord_height_bound 0 i)) i).heightAtMost_E_succ g, ?_⟩
   generalize ad D.L ℚ e * ad D.L ℚ e = M at *
   rw [← hz', mulVec_smul, mulVec_smul, mulVec_mulVec, mulVec_mulVec, p]
 theorem intervalGrading {h : Fin a → Vec2 D.n ℚ} (b : IsIrreducibleClosed R j e) (c : ad D.L ℚ e ^ 3 = 0) (t : Finset (Fin a))
@@ -289,7 +289,7 @@ theorem norm_charpoly_root_le {h : Fin a → Vec2 D.n ℚ} (b : ∀ k, IsIrreduc
   | empty =>
     refine (Pi.basisFun ℚ _).span_eq.ge.trans (Submodule.span_mono (Set.range_subset_iff.2 fun i => ⟨fun x => ?_, by simp⟩))
     rw [Pi.basisFun_apply, Pi.single_apply]
-    exact (tracedHeight.ite6 _ (tracedHeight.one2 (j := 0))).exists_power_series_correction g
+    exact (tracedHeight.ite6 _ (tracedHeight.one2 (j := 0))).heightAtMost_E_succ g
   | cons k t m ih =>
     exact ih.trans (Submodule.span_le.2 fun v ⟨v1, v2⟩ => mem_of_weight_components_mem (ad D.L ℚ (h k)) fun l d => Submodule.subset_span
       ⟨card_cons m ▸ weight_component_height_bound g s ((b k).mono (by omega)) v1 d, (forall_mem_cons _ _).2 ⟨⟨l, weight_component_eigenvector (p k v) d⟩,

@@ -28,7 +28,7 @@ import P.GeometricBounds.F.FiberTracePolynomialResidues
 
 namespace ArithmeticCore.MilnorWood2.FiltrationDifferentials
 
-theorem slope_one_ingredients : AuxiliaryParameterEstimates where
+theorem differential_metric_steps : DifferentialMetricSteps where
   formNormalization2 := form_normalization_of_arithmetic
   dualInput2 := fiber_trace_of_arithmetic
   weightCount := residue_duality_of_fiber_trace

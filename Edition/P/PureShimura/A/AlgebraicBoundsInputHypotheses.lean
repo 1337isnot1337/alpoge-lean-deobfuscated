@@ -55,7 +55,7 @@ def firstRadius {κ : Type} (Q : ℕ) (x : κ → ℂ) (f : ℂ) : Prop := ∃ R
   R.natDegree ≤ Q ∧ (∀ m, (R.coeff m).totalDegree ≤ Q ∧ ∀ μ, (R.coeff m).coeff μ ∈ AlgNumbers) ∧ R.eval₂ (eval x) f = 0
 def Le {κ : Type} [Fintype κ] (B : ℝ) (w : ℕ) (a : ℂ) (b : κ → ℂ) : Prop :=
   (∀ (O : ValuationSubring ℂ) ρ, (∀ i, ρ * b i ∈ O) → ρ ^ w * a ∈ O) ∧ ∀ φ : ℂ ≃+* ℂ, ‖φ a‖ ≤ Real.exp B * ‖φ ∘ b‖ ^ w
-def generatorPencil {e : ℕ} (δ : Fin e → Derivation ℚ ℂ ℂ) (f : Fin e → ℂ) : ℂ := (Matrix.of fun i j => δ i (f j) / f j).det
+def logDerivMatrixDet {e : ℕ} (δ : Fin e → Derivation ℚ ℂ ℂ) (f : Fin e → ℂ) : ℂ := (Matrix.of fun i j => δ i (f j) / f j).det
 def remezPolynomialBound : Prop := ∀ e, ∃ c : ℝ, ∀ (p : MvPolynomial (Fin e) ℂ) (S : Set (Fin e → ℂ)) (C : ℝ), 2 * volume S ≤ 1 →
   (∀ x, ‖x‖ ≤ 1 → x ∉ S → ‖eval x p‖ ≤ C) → ∀ x, ‖x‖ ≤ 1 → ‖eval x p‖ ≤ Real.exp (c * p.totalDegree) * C
 def boundedIntegralFromGaloisBound : Prop := ∀ e, ∃ c : ℝ, ∀ (t : Fin e → ℂ) (k : ℕ) (B : ℝ) (a : ℂ), AlgebraicIndependent ℚ t →
@@ -104,7 +104,7 @@ def GeneralPosition2 {κ : Type} (u : Vec2 D.n ℝ → κ → ℂ) (β : Fin (ex
   ∀ i j k, u y k ≠ 0 → δ i (u y j / u y k) = posDef_succ_smul_sub_of_form_le D (β i) (fun x => u x j / u x k) y
 def derivativeDeterminantBound (β : Fin (expTwoPiIDeriv D) → Vec2 D.n ℂ) (lam : ℂ) (Δ : ℕ) (B : ℝ) : Prop := ∃ d, d ≠ 0 ∧ IsBoundedAlgebraic B d ∧
   ∃ (J : Fin (expTwoPiIDeriv D) → Fin r) (j₀ : Fin r), ∀ y δ, GeneralPosition2 D z β y δ → ∃ n ≤ Δ, ∃ f : Fin n → Fin (expTwoPiIDeriv D) → ℂ,
-    (∀ a j, firstRadius Δ (fun i => z y (J i) / z y j₀) (f a j)) ∧ ∀ i, Le B w (d * z y i / lam) fun a => generatorPencil δ (f a)
+    (∀ a j, firstRadius Δ (fun i => z y (J i) / z y j₀) (f a j)) ∧ ∀ i, Le B w (d * z y i / lam) fun a => logDerivMatrixDet δ (f a)
 end
 def forAllCoordinateEmbeddings (P : ℕ → ∀ (D : Datum2) {r : ℕ}, ℕ → ℕ → (Vec2 D.n ℝ → Fin r → ℂ) → ℕ → Prop) : Prop :=
   ∀ n, ∃ c : ℕ, ∀ (D : Datum2) r M w (z : Vec2 D.n ℝ → Fin r → ℂ) Δ, D.n ≤ n → M ≤ Δ → CoordinateRankEmbedding D M w z Δ → P c D M w z Δ

@@ -17,7 +17,7 @@ theorem MixedShimura2.hCoordBounds.lie_algebra_size_at_most_of_tower_le (l : Mix
   obtain ⟨f, pf, hf⟩ := inter_parabolic_bounded l.hML2 _ (dimension_bounds_of_tower hB hg hr le_rfl) (𝔭 := 𝔭.toSubmodule) h
   have := hf ⊤ 0 ⟨∅, fun _ h => h.elim, fun x => ⟨fun _ _ h => h.elim, fun _ => trivial⟩⟩
   rw [top_inf_eq] at this
-  exact size_at_most_of_integral_span (generator_bound_mono this (le_trans (GrowthBounds.up (GrowthBounds.exists_power_series_correction hB (pf.val GrowthBounds.Le.discriminant_estimates_le_bound).mono)) n))
+  exact size_at_most_of_integral_span (generator_bound_mono this (le_trans (GrowthBounds.up (GrowthBounds.le_E_succ_of_Le hB (pf.val GrowthBounds.Le.discriminant_estimates_le_bound).mono)) n))
 namespace ShimuraComponentBounds.BoundedDatumAssembly
 open PureShimura2 MixedShimura3 MixedShimura3.ThetaConjugacy MixedShimura3.MixedDatum Matrix
 open Siegel2 (Orthogonal2)

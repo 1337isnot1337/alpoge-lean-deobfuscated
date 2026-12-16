@@ -227,7 +227,7 @@ private theorem tangent_height_le_of_iterate_le (h : FieldwiseTangentHeightBound
       ∀ v, IsDualTangentFamily f (fun b => specialize8 z (R b)) x v → η ≤ logHeight (coordinateMinor v)) {T : ℕ} (hd : AvoidsBoundedBlockHomogeneousZeros r T f P) (t : ℕ) :
     ∀ (n : ℕ) (A : Finset Z) (G : Z → MvPolynomial Z ℤ), A.card < t → Fintype.card Z + r * Fintype.card ι ≤ n →
       r ≤ n → (∀ b ∉ range f, Small2 Sum.isLeft n (R b)) → (∀ i ∉ A, Small2 (fun _ => ()) n (G i)) →
-      IsRegularCoordinateSystem2 (Subtype.val : A → Z) G z → (exists_power_series_correction e)^[t] n ≤ T →
+      IsRegularCoordinateSystem2 (Subtype.val : A → Z) G z → (boundStep e)^[t] n ≤ T →
       r * η ≤ (Fintype.card Z + 1) * logHeight z + (r * Fintype.card σ + 1) * μ +
         ∑ m ∈ Finset.range T, C m F := by
   classical
@@ -235,14 +235,14 @@ private theorem tangent_height_le_of_iterate_le (h : FieldwiseTangentHeightBound
   | zero => exact fun _ _ _ h0 => absurd h0 (Nat.not_lt_zero _)
   | succ t ih =>
   intro n A G hA hn hr hR hG hz hT
-  have hT' : exists_power_series_correction e n ≤ T := (le_iterate_correction e t _).trans hT
-  have hs : n ≤ exists_power_series_correction e n := le_iterate_correction e 1 n
+  have hT' : boundStep e n ≤ T := (le_iterate_correction e t _).trans hT
+  have hs : n ≤ boundStep e n := le_iterate_correction e 1 n
   by_cases hc : ∃ H : MvPolynomial (A ⊕ Fin r × σ) ℤ, H ≠ 0 ∧ Small2 glue2 (e n) H ∧ specialize8 (z ∘ Subtype.val) H = 0
   · obtain ⟨H, h0, hH, hSum21⟩ := hc
     obtain ⟨G₀, h1, h2, h3⟩ := exists_small_relation_of_specialize_zero h0
       (by simpa using small_rename_of_injective (β' := fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hSum21
     obtain ⟨G', h4, h5, s, h6⟩ := exists_small_relation_nonsingular h1 h2 h3
-    refine ih (exists_power_series_correction e n) _ _ (by have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
+    refine ih (boundStep e n) _ _ (by have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
       (fun b hb => small_mono34 (hR b hb) hs) (fun i hi => ?_) (regular_system_erase_of_pderiv_ne_zero3 hz h5 h6) hT
     by_cases his : i = s
     · rw [his, update_self]
@@ -276,7 +276,7 @@ private theorem tangent_height_le_of_iterate_le (h : FieldwiseTangentHeightBound
     nlinarith [mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hr) hμ, mul_nonneg h3 (Nat.cast_nonneg (α := ℝ) n)]
   have h6 : C n F ≤ ∑ m ∈ Finset.range T, C m F :=
     Finset.single_le_sum (f := fun m => C m F) (fun m _ => hNonneg46 m)
-      (Finset.mem_range.2 (lt_of_lt_of_le (by unfold exists_power_series_correction; omega) hT'))
+      (Finset.mem_range.2 (lt_of_lt_of_le (by unfold boundStep; omega) hT'))
   nlinarith [h6,
     mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ).2 hCardLe) h3,
     mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) (Fintype.card σ))]

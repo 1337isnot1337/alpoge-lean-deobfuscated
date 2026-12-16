@@ -102,7 +102,7 @@ theorem IsGoodRing.reg2 (γ : IsGoodRing H R) : ∃ h d : Vec2 n R, ad H.L R h =
   have := hμ a b fun t => by have := c.hSum8; rw [← t, c.two] at this; omega
   rw [c.neg2, neg_dotProduct, sub_neg_eq_add, ← two_mul, Int.cast_mul] at this
   exact isUnit_of_mul_isUnit_right this
-theorem IsGoodRing.exists_power_series_correction (γ : IsGoodRing H R) (hm : harm H.L g) (e : g * g' = 1) (hs : g ∈ TaggedSlotIndex H R Λ)
+theorem IsGoodRing.exists_upper_mul_mem_primeFieldClosure2 (γ : IsGoodRing H R) (hm : harm H.L g) (e : g * g' = 1) (hs : g ∈ TaggedSlotIndex H R Λ)
     (mulVec_surjective : ∀ v, ∃ y ∈ supportedOn2 H R (positiveHalfspace ν)ᶜ, g *ᵥ y - v ∈ supportedOn2 H R (positiveHalfspace ν)) (inj : ∀ y ∈ supportedOn2 H R (positiveHalfspace ν)ᶜ, g *ᵥ y ∈ supportedOn2 H R (positiveHalfspace ν) → y = 0) :
     ∃ u ∈ Upper H Λ ⊤ ν, ∃ u' ∈ Upper H Λ ⊤ ν, u * u' = 1 ∧ u * g ∈ PrimeFieldClosure2 H R (positiveHalfspace ν)ᶜ ∧ g' * u' ∈ PrimeFieldClosure2 H R (positiveHalfspace ν)ᶜ := by
   obtain ⟨h, d, hd, h0, d1, d2⟩ := γ.reg2
@@ -158,7 +158,7 @@ theorem IsGoodRing.hundred_le_lam (γ : IsGoodRing H R) (hm : harm H.L g) (e : g
   have l1 := (isUnit_iff_isUnit_det _).2 hl
   have hMulVecEqSubmatrix : ∀ y ∈ supportedOn2 H R (positiveHalfspace (-ν))ᶜ, ∀ a : {b // 0 ≤ H.wt b ⬝ᵥ ν}, (g *ᵥ y) a = (g.submatrix (fun i : {b // 0 ≤ H.wt b ⬝ᵥ ν} => i.1)
       (fun i : {b // 0 ≤ H.wt b ⬝ᵥ ν} => i.1) *ᵥ fun b => y b) a := fun y p a => sum_eq_sum_nonneg_of_vanish_negative _ fun b f => mul_eq_zero_of_right _ (p b (not_not.2 f))
-  obtain ⟨u, u1, u', hLeMul3, hWeightOne2, k1_2, k2⟩ := γ.exists_power_series_correction (ν := -ν) hm e hs (fun v => by
+  obtain ⟨u, u1, u', hLeMul3, hWeightOne2, k1_2, k2⟩ := γ.exists_upper_mul_mem_primeFieldClosure2 (ν := -ν) hm e hs (fun v => by
       obtain ⟨y, hy⟩ := mulVec_surjective_iff_isUnit.2 l1 fun b => v b
       have p : (fun b => if f : 0 ≤ H.wt b ⬝ᵥ ν then y ⟨b, f⟩ else 0) ∈ supportedOn2 H R (positiveHalfspace (-ν))ᶜ := fun b f => dif_neg (mt not_mem_positiveHalfspace_neg_iff.2 f)
       refine ⟨_, p, fun a f => sub_eq_zero.2 ((hMulVecEqSubmatrix _ p ⟨a, not_mem_positiveHalfspace_neg_iff.1 f⟩).trans ?_)⟩
@@ -171,7 +171,7 @@ theorem IsGoodRing.hundred_le_lam (γ : IsGoodRing H R) (hm : harm H.L g) (e : g
   have e2 := mul_eq_one_comm.1 e1
   have hTraceOrthogonal := γ.traceOrthogonal (S := positiveHalfspace ν) m1 e1 (by simp [positiveHalfspace]) k2
   have hInvTraceOrthogonal := γ.traceOrthogonal (S := positiveHalfspace ν) (m1.inv2 e1) e2 (by simp [positiveHalfspace]) k1_2
-  obtain ⟨w, hWidthBound, w', periodVector3, cube_apply_eq_zero, hProductCondition, hFactorCondition⟩ := γ.exists_power_series_correction (ν := ν) (Λ := Λ) (m1.inv2 e1) e2
+  obtain ⟨w, hWidthBound, w', periodVector3, cube_apply_eq_zero, hProductCondition, hFactorCondition⟩ := γ.exists_upper_mul_mem_primeFieldClosure2 (ν := ν) (Λ := Λ) (m1.inv2 e1) e2
     (mul_mem_graded_of_add_mem hs' (γ.G_le_heightSubmodule (upper_le_G hLeMul3)).2 fun _ a _ b => add_mem a b) (fun v => by
       obtain ⟨y, a, b, -⟩ := exists_projection_supportedOn (H := H) (positiveHalfspace ν)ᶜ ((u * g) *ᵥ v)
       have := hInvTraceOrthogonal _ (compl_compl (positiveHalfspace ν) ▸ b)

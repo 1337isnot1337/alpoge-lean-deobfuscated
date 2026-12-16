@@ -137,8 +137,8 @@ theorem exists_bounded_commuting_idempotents (lin : GaloisAnnihilatorHeightBound
     obtain ⟨μ, hμ⟩ := Nat.dvd_factorial i0 one_le_I_two
     have ν : matrixTracedHeight 13 (E 2 R) (logDeriv2 c ℚ - a • 1) := (comparison_matrix_traced_height lin n s).sub2 (matrixTracedHeight.smul (.pairSub (heightAtMost_iff.2 ⟨i, k, Nat.le_add_right_of_le one_le_I_two, hK6,
       Nat.le_add_left_of_le k1_2, by simpa using e⟩) (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero b (x1.add hFiveDimBound).mono))) .one2)
-    obtain ⟨G, g1, g2⟩ := lin _ _ (E 3 R) _ (b.E 3) (GrowthBounds.le_E_of_le 3 l) (GrowthBounds.le_E_of_le 3 l) fun x y => (ν.mul (b.E 2) (GrowthBounds.le_E_of_le 2 l) ν x y).exists_power_series_correction b
-    have ν' : matrixTracedHeight 0 (E 4 R) (logDeriv2 c ℚ - a • 1) := fun x y => .pairSub ((ν x y).exists_power_series_correction b) (GrowthBounds.up le_rfl)
+    obtain ⟨G, g1, g2⟩ := lin _ _ (E 3 R) _ (b.E 3) (GrowthBounds.le_E_of_le 3 l) (GrowthBounds.le_E_of_le 3 l) fun x y => (ν.mul (b.E 2) (GrowthBounds.le_E_of_le 2 l) ν x y).heightAtMost_E_succ b
+    have ν' : matrixTracedHeight 0 (E 4 R) (logDeriv2 c ℚ - a • 1) := fun x y => .pairSub ((ν x y).heightAtMost_E_succ b) (GrowthBounds.up le_rfl)
     have hMuPos : 0 < μ := Nat.pos_of_mul_pos_left (hμ ▸ Nat.factorial_pos _)
     rw [GrowthBounds.E_comp] at g2
     refine ⟨μ * k, 1 - (logDeriv2 c ℚ - a • 1) * G * (logDeriv2 c ℚ - a • 1), by positivity, Nat.mul_le_mul (hμ ▸ Nat.le_mul_of_pos_left _ i0) k1_2,
@@ -175,11 +175,11 @@ theorem exists_bounded_commuting_idempotents (lin : GaloisAnnihilatorHeightBound
     exact Le.add (Le.sum2 countable_algebraicClosure_rat.mono fun a _ => ((x1.factorial3.mul hFiveDimBound.mono).of_le2 (μ1 a)).mono) .discriminant_estimates_le_bound
   · beta_reduce
     obtain _ | p := π i
-    · refine ⟨?_, fun x => ?_, fun x y => (matrixTracedHeight.one2.sub2 (matrixTracedHeight.sum2 (b.E 4) (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero b countable_algebraicClosure_rat.mono)) e1) x y).exists_power_series_correction b⟩ <;>
+    · refine ⟨?_, fun x => ?_, fun x y => (matrixTracedHeight.one2.sub2 (matrixTracedHeight.sum2 (b.E 4) (GrowthBounds.up (GrowthBounds.cross_layer_cons_zero b countable_algebraicClosure_rat.mono)) e1) x y).heightAtMost_E_succ b⟩ <;>
         rw [Option.elim, e0]
       · simp [sub_mul, mul_sub, Finset.sum_mul_sum, hProjectionMul]
       · simp only [sub_mul, mul_sub, Finset.sum_mul, Finset.mul_sum, hProjectionCommutesAd, one_mul, mul_one]
-    · exact ⟨(hProjectionMul _ _).trans (if_pos rfl), hProjectionCommutesAd _, fun x y => (e1 _ x y).exists_power_series_correction b⟩
+    · exact ⟨(hProjectionMul _ _).trans (if_pos rfl), hProjectionCommutesAd _, fun x y => (e1 _ x y).heightAtMost_E_succ b⟩
   · have h0 := h (π.symm none)
     have h1 := fun a => h (π.symm (some ⟨a, 0, hMuPos a⟩))
     simp only [π.apply_symm_apply, Option.elim] at h0 h1
@@ -269,11 +269,11 @@ theorem wiring_construction (on : HermitianTransfer.HermitianPointsHaveDomainLif
         rw [monoElt _ _ _ _ (hComplementCommutesAd i) (hEpsilonCommutesAd i), sub_mul, one_mul, one_le_I_two, sub_self, zero_mulVec],
       fun l => cm _ _ _ _ fun i => by rw [monoElt _ _ _ _ (hComplementCommutesAd i) (hComplementCommutesAd i), p1, mulVec_zero]⟩,
     blockDiagonal_mem_upperHalf fun i => (hτ i).1.1, (((complex_structure_properties _).1 _ (blockDiagonal_mem_upperHalf fun i => (hτ i).1.1)).2.2.2.2 _).2 ?_⟩, q, q0, GrowthBounds.up cartanForm_map_one,
-    ⟨GrowthBounds.up (GrowthBounds.exists_power_series_correction b (.mul (.pairSub hjSpec) (.pairSub (GrowthBounds.le_E_of_le 1 s.1)))), GrowthBounds.up (GrowthBounds.cross_layer_cons_zero b (.add (.pairSub s.2.1) (.pairSub n.2.1.1))),
+    ⟨GrowthBounds.up (GrowthBounds.le_E_succ_of_Le b (.mul (.pairSub hjSpec) (.pairSub (GrowthBounds.le_E_of_le 1 s.1)))), GrowthBounds.up (GrowthBounds.cross_layer_cons_zero b (.add (.pairSub s.2.1) (.pairSub n.2.1.1))),
       fun k x y => heightAtMost_mono ((matrixTracedHeight.φ (fun i => hs l (fun x => tracedHeight.sum2 (b.E 5) (.pairSub l) fun z => (he i x z).mul (by
-        rw [Pi.single_apply]; exact .ite6 _ .one2)) s.2.2.1) x y).exists_power_series_correction b) (GrowthBounds.up le_rfl),
+        rw [Pi.single_apply]; exact .ite6 _ .one2)) s.2.2.1) x y).heightAtMost_E_succ b) (GrowthBounds.up le_rfl),
       fun k x y => heightAtMost_mono ((matrixTracedHeight.φ (fun i => (hs l (fun x => tracedHeight.sum2 (b.E 5) (.pairSub l) fun z => (matrixTracedHeight.one2.sub2 (he i) x z).mul
-        ((p2 k).1 z).mono) s.2.2.1).add (hs (GrowthBounds.le_E_of_le 5 (by simpa using s.2.1)) (p2 k).2 s.2.2.2).mono) x y).exists_power_series_correction b) (GrowthBounds.up le_rfl)⟩,
+        ((p2 k).1 z).mono) s.2.2.1).add (hs (GrowthBounds.le_E_of_le 5 (by simpa using s.2.1)) (p2 k).2 s.2.2.2).mono) x y).heightAtMost_E_succ b) (GrowthBounds.up le_rfl)⟩,
     fun y hy v p => ?_⟩
   · rw [hPhiBasisSum fun s => D.L.c k s l, ← map_mul, ← map_mul, ← map_sub]
     refine congrArg _ (funext fun i => (rho_linear_bracket c _ _).symm.trans (congrArg _ ?_))

@@ -39,7 +39,7 @@ theorem coeffValuation_eq_one_of_reduce_ne_zero {a : ι → K} (z : residueImage
   exact Finset.sum_eq_zero fun i _ => by rw [(reduce_eq_zero_iff_val_lt_one (m i)).2 ((valuation_le_maxValuation O a i).trans_lt c), zero_smul]
 end
 
-theorem exists_power_series_correction {W : ValuationFamily Qbar} (hW : IntegralChangeOfBasis W) {U : Filter ℕ} [U.NeBot] (hU : U ≤ primesAtTop) {Ω R L Λ ρ ν : Type} [Field Ω] [Field R] [Field L] [Algebra Qbar Ω]
+theorem exists_antisymmetrized_blockDetProduct_reduction {W : ValuationFamily Qbar} (hW : IntegralChangeOfBasis W) {U : Filter ℕ} [U.NeBot] (hU : U ≤ primesAtTop) {Ω R L Λ ρ ν : Type} [Field Ω] [Field R] [Field L] [Algebra Qbar Ω]
     [Algebra Ω R] [Algebra Ω L] [Algebra Qbar L] [IsScalarTower Qbar Ω L] [boundedStrip Qbar Qbar] [boundedStrip Qbar Ω] [boundedStrip Qbar L] [Fintype Λ] [DecidableEq Λ]
     [Fintype ρ] [DecidableEq ρ] [Fintype ν] (ψ : ν → R) (ι : Λ × ρ → R →ₐ[Ω] L) (li : LinearIndependent Ω (prodEval fun i j => ι i (ψ j)))
     {F : ℕ → Set R} (hF : ∀ᶠ p in U, ∀ g ∈ F p, ∃ a : ν → W Ω p, ∑ j, (a j : Ω) • ψ j = g) {B : ∀ p, ρ → ν → upperThreshold (W Ω p)}
@@ -98,7 +98,7 @@ theorem bounds_assembly_holds : UniformBounds2.TorsionWitnessAssembly := by
     obtain ⟨fL, -, -, hPowPart, lL, -, mp⟩ := pow.2 Ω R hD.fg interp L _ ι scale2
     have := boundedStrip_of_finiteType2 (hBaseInput.trans fL)
     obtain ⟨M, hSmulFixed, hDepthCeil, sM⟩ := hM _ L ι scale2
-    obtain ⟨n, w, T, lw, hw, hT⟩ := exists_power_series_correction hW hU ψ ι (lL _ ψ li) hF' hB hSmulFixed (fun g hg => exists_coeffs_of_mem_prod_map_span ψ ι (hDepthCeil g hg).2)
+    obtain ⟨n, w, T, lw, hw, hT⟩ := exists_antisymmetrized_blockDetProduct_reduction hW hU ψ ι (lL _ ψ li) hF' hB hSmulFixed (fun g hg => exists_coeffs_of_mem_prod_map_span ψ ι (hDepthCeil g hg).2)
       (by
         filter_upwards [hU sM, hm] with p h1 h2
         intro _ T e

@@ -88,7 +88,7 @@ theorem good_prime_lift_of_explicit_growth (T : RuleSystem) (grading_rep : T.V �
     refine le_trans (le_of_eq ?_) (Nat.cast_le.2 hConstLe)
     push_cast
     norm_num
-  obtain ⟨s₁, s₂⟩ := slope_one_ingredients.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (containsSpecialLinear_of_bounds hT hK (log_le_of_sqrt_bound n0 hT hK depth)) hQ hSpec ht
+  obtain ⟨s₁, s₂⟩ := scaling_reduction_steps.chartSize infinite_depth_scaling_laws T.n _ _ _ _ J t (containsSpecialLinear_of_bounds hT hK (log_le_of_sqrt_bound n0 hT hK depth)) hQ hSpec ht
   obtain ⟨S, num, hS, sizes⟩ :=
     realize_sizes_of_lifts @provide_lifts d (DegreeConstants.degree_estimates_two_thousand d) T.n J t _ n0 hT hK depth s₁ s₂
   exact goodPrimeLift_of_frameReduction ⟨num, hS, hQ, n0, hSpec, ht, sizes⟩ hyp hl ((Nat.cast_nonneg _).trans hIndexJ) le_rfl

@@ -251,7 +251,7 @@ theorem deriv_ringInverse_eq_zero {A : Type} [CommRing A] (d : Derivation ℤ A 
   rw [Derivation.leibniz, hd, smul_zero, add_zero, smul_eq_mul] at h1
   exact hu.mul_right_eq_zero.1 h1
 
-theorem exists_power_series_correction {S : Type} [CommRing S] (gammaMatrix embed12 : LevelVector O x1 theta_mem_projective_cone hx hy →+* S) (J J' : Ideal S)
+theorem sub_mem_ideal_of_derivations {S : Type} [CommRing S] (gammaMatrix embed12 : LevelVector O x1 theta_mem_projective_cone hx hy →+* S) (J J' : Ideal S)
     (hMulMem18 : ∀ a b, a ∈ J → b ∈ J → a * b ∈ J') (hδ : ∀ b, gammaMatrix b - embed12 b ∈ J)
     (hO : ∀ c : O, gammaMatrix (algebraMap O _ c) = embed12 (algebraMap O _ c))
     (d1 d2 : Derivation ℤ (LevelVector O x1 theta_mem_projective_cone hx hy) (LevelVector O x1 theta_mem_projective_cone hx hy))
@@ -398,7 +398,7 @@ theorem adic_taylor_comparison {x1 theta_mem_projective_cone : F} {hx : x1 ∈ S
     induction i, hi using Nat.le_induction with
     | base => exact hbase
     | succ i hi ih =>
-      refine exists_power_series_correction ((Ideal.Quotient.mk (Ideal.span {tVal2 ^ (k' + 1)})).comp β) ψ _ _ ?_ ih ?_ d1 redMap hOneLeBound hYConst2 h1x hD1Y hYAtX hYAtY
+      refine sub_mem_ideal_of_derivations ((Ideal.Quotient.mk (Ideal.span {tVal2 ^ (k' + 1)})).comp β) ψ _ _ ?_ ih ?_ d1 redMap hOneLeBound hYConst2 h1x hD1Y hYAtX hYAtY
         hy2 (lA2 (Seed w) x1 theta_mem_projective_cone hx hy) (hhMem (Seed w) x1 theta_mem_projective_cone hx hy N) ?_ h1l hUnit16 ?_ hD1Bound
       · intro a c ha hc
         obtain ⟨a', ha', rfl⟩ :=

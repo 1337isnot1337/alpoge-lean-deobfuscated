@@ -85,7 +85,7 @@ theorem consequence_of_shared_condition (num : NumericalBounds) : kernelBoundTra
   rw [E_comp] at hβ
   replace hβ : β ≤ R := (up hβ).trans hERLe
   obtain ⟨C, hC, hCSpec⟩ := T.field_degree_orbit_bound_proof gram_bounds (theta_standard_rational2 ⟨⟩) (preliminary_hypotheses.hInput28 preliminary_hypotheses.hOneLe2) g M _ _ hFactorial.base hM b hBaseBound hFactorial.le.1 hFactorial.le.2
-  have hBoundLeR : 8 * M ^ 2 * C ≤ R := le_trans (up (exists_power_series_correction (k := 1) hBaseBound
+  have hBoundLeR : 8 * M ^ 2 * C ≤ R := le_trans (up (le_E_succ_of_Le (k := 1) hBaseBound
     (Le.mul (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub (le_E_of_le 1 hFactorial.le.1)) Le.discriminant_estimates_le_bound)) (Le.pairSub hC)))) hERLe
   clear hERLe h e1 e2 hC
   have pr := isPrimitiveRoot_level hM

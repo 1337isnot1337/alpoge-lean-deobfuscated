@@ -56,7 +56,7 @@ structure SlopeAndTransferHypotheses : Prop where
 
 theorem almost_superadditive_of_inputs (arith : ∃ A : ArithmeticModel, FrobeniusInvariantImageDimension A) (extend : jetExtensionStatement) (additionLawsExistIff : allDataBoxEstimates) (baseInput11 : WittHomCountBounds)
     (number_field_house_bound : boundedIntegralBasisExistence) (hGroupExists : weightedPresentationStatement) (level : frobeniusDataWithWittEstimates) (reductionAxioms_holds : SlopeAndTransferHypotheses)
-    (st : AuxiliaryParameterEstimates) : LatticeRealizationOfStageHypotheses := by
+    (st : FrameSlopeReductionSteps) : LatticeRealizationOfStageHypotheses := by
   have inputAux : ForMostGoodPrimesLawsHold := reductionAxioms_holds.inputAux baseInput11
   have baseBound10 : LogNormAndHouseBounds := reductionAxioms_holds.baseBound10
   have transfer : HeightTransfer2 := reductionAxioms_holds.transfer inputAux

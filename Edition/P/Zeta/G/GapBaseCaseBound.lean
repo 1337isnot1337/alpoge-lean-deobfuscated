@@ -68,7 +68,7 @@ end GapBaseCase
 
 open GapBaseCase in
 theorem exists_gap_lower_bound_at_one (k H : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (E : h.ExpansionData k), E.H ≤ H → E.IsAdapted (0, 1) →
-    ∀ z : Fin k → h.W.M.F, (∀ v, h.isFiniteBasic (z v)) → -C ≤ generatorPencil h E (truncateAll h z 1) 1 := by
+    ∀ z : Fin k → h.W.M.F, (∀ v, h.isFiniteBasic (z v)) → -C ≤ normalizedDegreeScoreDiff h E (truncateAll h z 1) 1 := by
   obtain ⟨C₁, hC₁, hCOneSpec⟩ := gap_stable_under_profile_change h k H
   set K : ℝ := (Fintype.card (Fin k × Fin (2 * 1)) : ℝ) * h.W.M.mass2 with hK
   have hK0 : 0 ≤ K := mul_nonneg (Nat.cast_nonneg _) (total_nonneg h)

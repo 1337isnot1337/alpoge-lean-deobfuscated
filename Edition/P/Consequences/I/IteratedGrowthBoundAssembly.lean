@@ -26,7 +26,7 @@ theorem lift_between_iterated_jumps (hG : Good G) {i j : ℕ} (hij : i < j) :
 theorem le_growth_iterate6 (hG : Good G) (j b : ℕ) : G b ≤ growthIterate G j b :=
   hG.projective_bound_le_discr_factor (Nat.zero_le j) b
 
-theorem HoldsForAllHigherIterates.exists_power_series_correction (hG : Good G) (k : ℕ) {P : (ℕ → ℕ) → Prop}
+theorem HoldsForAllHigherIterates.succ_of_lift (hG : Good G) (k : ℕ) {P : (ℕ → ℕ) → Prop}
     (h : ∀ G', Lift (growthIterate G k) G' → P G') : HoldsForAllHigherIterates G (k + 1) P :=
   fun _ hj => h _ (lift_between_iterated_jumps hG hj)
 
@@ -39,7 +39,7 @@ theorem powerful_obstruction_above_four (h₁ : AuxiliaryDiscrReduction) (h₂ :
   have a₁ := h₁ _ _ (lift_between_iterated_jumps hG (by norm_num : 0 < 1)) a₀
   have a₂ := h₂ _ _ (lift_between_iterated_jumps hG (by norm_num : 1 < 2)) a₁
   have a₃ := h₃ _ _ (lift_between_iterated_jumps hG (by norm_num : 2 < 3)) a₂
-  exact HoldsForAllHigherIterates.exists_power_series_correction hG 3 fun _ h => h₄ _ _ h a₃
+  exact HoldsForAllHigherIterates.succ_of_lift hG 3 fun _ h => h₄ _ _ h a₃
 
 theorem polynomial_rigidity_of_discr_bound (h₁ : AuxiliaryDiscrReduction) (h₂ : RootHeightFromAuxiliaryDiscr)
     (h₃ : MahlerBoundFromRootHeights)
@@ -65,7 +65,7 @@ theorem arithmetic_estimates_above_two (hBase35 : RootHeightBound3) (hBaseAux8 :
     (hGrowthAux16 : BoundedHeightCountReduction)
     (hLiftGrowth : BivariateSubstitutionLift) (hG : Good G) : HoldsForAllHigherIterates G 2 ArithmeticHeightEstimates2 := by
   have l := lift_between_iterated_jumps hG (by norm_num : 0 < 1)
-  refine HoldsForAllHigherIterates.exists_power_series_correction hG 1 fun G' h => ?_
+  refine HoldsForAllHigherIterates.succ_of_lift hG 1 fun G' h => ?_
   have hc := hPairStep _ _ h (hBaseTransfer2 _ _ l hBaseAux8)
   exact ⟨hBaseTransfer2 _ _ h hBaseAux8, hc.1, hc.2, hBaseStep7 _ _ h hBase35
     hPreliminaryStep, hInitialStep4 _ _ h, hLiftAux25 _ _ h hBase35
@@ -78,7 +78,7 @@ theorem polynomial_gap_above_three (hReductionAux8 : PolynomialEvaluationHeightB
     (hF : finrank ℚ F ≤ g) (hL : UniformFixedFieldGapBound F (growthIterate G 2) g) :
     HoldsForAllHigherIterates G 3 fun G' => NumberFieldPolynomialGapBound F G' g :=
   have h := hT 2 le_rfl
-  HoldsForAllHigherIterates.exists_power_series_correction hG 2 fun _ l => hConclusionStep _ _ l hReductionAux8 hBase35 h.2.2.2.2.2.1
+  HoldsForAllHigherIterates.succ_of_lift hG 2 fun _ l => hConclusionStep _ _ l hReductionAux8 hBase35 h.2.2.2.2.2.1
     h.2.2.1 F g hF hL
 
 def OrbitHeightAndPrimeEstimates (G : ℕ → ℕ) : Prop := OrbitHeightGrowthBound G ∧ NewFactorPrimeTransfer G ∧ SimplePrimeTransfer G
@@ -99,7 +99,7 @@ theorem orbit_estimates_above_five (hBaseStep6 : BoundedNonunitPrimeSupport) (hS
     (hT 2 le_rfl).1
   have a₄ := hFourthStep2 _ _ (lift_between_iterated_jumps hIndexJ (by norm_num : 3 < 4)) hStepAux25 a₃
   obtain ⟨-, hb, hq, hd, -, -, hp, -⟩ := hT 4 (by norm_num)
-  exact HoldsForAllHigherIterates.exists_power_series_correction hIndexJ 4 fun _ l =>
+  exact HoldsForAllHigherIterates.succ_of_lift hIndexJ 4 fun _ l =>
     ⟨hGrowthTransfer3 _ _ l a₄ hp, hJumpAux _ _ l hBaseStep6 hLiftTransfer hi hd hb hq,
       hJumpStep _ _ l hBaseStep6 hLiftTransfer hi hd hb hq⟩
 
@@ -176,7 +176,7 @@ theorem geometric_reduction_above_eight (hReductionAux8 : PolynomialEvaluationHe
   have a₇ := hSeventhStep2 _ _ (lift_between_iterated_jumps hG (by norm_num : 6 < 7))
     (hSuccessorStep hInitial17) hIterationAux2
       (hSuccessorAux _ _ l₅ hInitial17) a₆
-  exact HoldsForAllHigherIterates.exists_power_series_correction hG 7 fun _ l => hSevenConclusion _ _ l a₇
+  exact HoldsForAllHigherIterates.succ_of_lift hG 7 fun _ l => hSevenConclusion _ _ l a₇
 
 theorem distance_set_bounds_at_twelve (hPairInput5 : TwoAnchorDistanceReduction)
     (hPairTransfer : ComplexFourExceptionReduction)
@@ -189,12 +189,12 @@ theorem distance_set_bounds_at_twelve (hPairInput5 : TwoAnchorDistanceReduction)
       BoundedDegreeVanishingPolynomial (growthIterate G 12) ∧ UniformPorosityBound (growthIterate G 12) := by
   have h₈ := hF 8 (by norm_num)
   have a₉ : HoldsForAllHigherIterates G 9 FewOutliersOrBoundedDistances :=
-      HoldsForAllHigherIterates.exists_power_series_correction hG 8 fun _ l =>
+      HoldsForAllHigherIterates.succ_of_lift hG 8 fun _ l =>
     (hPairLift _).2
     (hPairTransfer _ _ l (hPairInput5 _ _ (lift_between_iterated_jumps hG (by norm_num : 7 < 8))) h₈.1
       h₈.2 (hC 8 le_rfl))
   have a₁₀ : HoldsForAllHigherIterates G 10 FewOutliersOrBoundedCardinality :=
-    HoldsForAllHigherIterates.exists_power_series_correction hG 9 fun _ l => hNinthTransfer _ _ l (a₉ 9 le_rfl)
+    HoldsForAllHigherIterates.succ_of_lift hG 9 fun _ l => hNinthTransfer _ _ l (a₉ 9 le_rfl)
   have l := lift_between_iterated_jumps hG (by norm_num : 10 < 12)
   exact ⟨a₉ 12 (by norm_num), a₁₀ 12 (by norm_num), hPairAux15 _ _ l (a₁₀ 10 le_rfl),
     hPairConclusion2 _ _ l (a₁₀ 10 le_rfl)⟩

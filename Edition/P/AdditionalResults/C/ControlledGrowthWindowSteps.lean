@@ -156,7 +156,7 @@ theorem window_valuation_step_proof (left_supplement_of_base : UniformBounds2.An
     obtain ⟨fL, -, -, hPowPart, lL, -, mp⟩ := pow.2 Ω R hD.fg interp L _ ι scale2
     have := boundedStrip_of_finiteType2 (hTrdeg5.trans fL)
     obtain ⟨M, hFinM, hgMem11, sM⟩ := hM _ L ι scale2
-    obtain ⟨n, w, T, lw, hw, hT⟩ := exists_power_series_correction hW hU ψ ι (lL _ ψ li) hF' hB hFinM (fun g hg => exists_coeffs_of_mem_prod_map_span ψ ι (hgMem11 g hg).2)
+    obtain ⟨n, w, T, lw, hw, hT⟩ := exists_antisymmetrized_blockDetProduct_reduction hW hU ψ ι (lL _ ψ li) hF' hB hFinM (fun g hg => exists_coeffs_of_mem_prod_map_span ψ ι (hgMem11 g hg).2)
       (by
         filter_upwards [hU sM, hm] with p h1 h2
         intro _ T e

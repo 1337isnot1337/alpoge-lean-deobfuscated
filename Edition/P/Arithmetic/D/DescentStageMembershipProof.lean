@@ -280,7 +280,7 @@ theorem formCoeffCombination_mem_of_basic_relations [CharP K p] (placeEmbedding 
   exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (hrel j)
 end replicate2
 
-section slope_one_ingredients
+section StageFactorWeightBounds
 variable {p : ℕ} {K : Type} [Field K] {n : ℕ}
 
 theorem null_one_le_weightAtMost {ι κ φ : Type} {k : ℕ} (r : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)) (τ : ι → ℝ) (γ : ℕ → ℝ)
@@ -310,7 +310,7 @@ theorem mem_null_stage_of_weight_bounds [Fintype μ] {k' a E : ℕ} {den : Fin d
   rw [null]
   exact Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩,
     Submodule.mem_iInf _ |>.2 fun _ => h3⟩)
-end slope_one_ingredients
+end StageFactorWeightBounds
 
 end DescentStageMembership
 

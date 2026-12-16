@@ -88,7 +88,7 @@ variable [Fintype β] [DecidableEq β] [DecidableEq σ] [Fintype κ] [DecidableE
   (ext : ∀ (v : β ⊕ σ ⊕ κ → S) (P : MvPolynomial (β ⊕ σ ⊕ κ) k) g n r c c' d, map_log_jacobian_det Δ v ≠ 0 → 0 < n → r % n = 1 % n → ∀ γ ∈ P.support, g ^ n ∈ Ψ (n * c) (n * d) →
     g ^ r * MvPolynomial.aeval v P / (∏ i, v i ^ γ i) * (map_log_jacobian_det Δ v / ∏ i, v i) / algebraMap K S Θ ∈ Ψ c' (r * d) → g * (map_log_jacobian_det Δ v / ∏ i, v i) / algebraMap K S Θ ∈ Ψ (c + 1) d)
 include tb f g ext
-theorem exists_power_series_correction {V : Submodule F K} (hV : ∀ i, x i ∈ V) (o : 1 ∈ range x) (top : adjoin F (range x) = ⊤) {X l t : K} (hXNeZero5 : X ≠ 0) (hX : X ∈ V) (hl : X * l ∈ V) {w B : ℕ}
+theorem log_jacobian_div_prod_mul_mem {V : Submodule F K} (hV : ∀ i, x i ∈ V) (o : 1 ∈ range x) (top : adjoin F (range x) = ⊤) {X l t : K} (hXNeZero5 : X ≠ 0) (hX : X ∈ V) (hl : X * l ∈ V) {w B : ℕ}
     (ht : algebraMap K S t ∈ Ψ w 0) (hε : X * (l * t) ∈ V) {h : κ → K} (hh : ∀ i, X * (l ^ B * h i) ∈ V ∧ X * (l ^ B / h i) ∈ V) (hJacNe4 : map_log_jacobian_det D h ≠ 0) (ρ : S) (c d e : ℕ)
     (hρ : ∀ v ∈ V ^ (e + 2), ρ * algebraMap K S v ∈ Ψ c d ∧ ρ * (∏ i, ξ i) * algebraMap K S v ∈ Ψ c d) (v : K) (hWitness : v ∈ V ^ e) :
     ρ * algebraMap K S (l * t * (map_log_jacobian_det D h / ∏ i, h i) / Θ * X ^ 2 * v) ∈ Ψ (c + 1) d := by
@@ -158,7 +158,7 @@ theorem reduction_main {τ τ' : Type} {b : τ → K} {u : τ' → K} {a : K} {m
       · exact ⟨1, 0, (mul_one _).symm, one_ne_zero, by rwa [map_one], hMulSpan _ hMassNeZero2⟩
       · exact ⟨l⁻¹, w, (mul_inv_cancel₀ hlPos8).symm, inv_ne_zero hlPos8, r ▸ hb j, by rwa [mul_one]⟩
     exact ⟨_, div_ne_zero (mul_ne_zero (mul_ne_zero hlPos8 t0) (div_ne_zero hJacNe4 (Finset.prod_ne_zero_iff.2 fun j _ => (transcendence_basis_of_jacobian_ne_zero f.tb hJacNe4).1.ne_zero j))) hThetaNeZero6,
-      exists_power_series_correction one mul tb f g ext (fun j => subset_span (Set.mem_range_self j)) o top hXNeZero5 hX (hMulSpan _ hMassNeZero2) ht hε (fun j => ⟨hMulSpan _ (hh j).1, hMulSpan _ (hh j).2⟩) hJacNe4, fun a p => hMulSpan _ (hu a p)⟩
+      log_jacobian_div_prod_mul_mem one mul tb f g ext (fun j => subset_span (Set.mem_range_self j)) o top hXNeZero5 hX (hMulSpan _ hMassNeZero2) ht hε (fun j => ⟨hMulSpan _ (hh j).1, hMulSpan _ (hh j).2⟩) hJacNe4, fun a p => hMulSpan _ (hu a p)⟩
   choose L hLNe4 st hg using this
   refine exists_uniform_bigraded_power_containment one mul o hx hLNe4 st (fun i z p => (span_le (p := (span F (range x)).comap (LinearMap.mulLeft F (X i / L i ^ m)))).2 (fun a r => ?_) p) cast_val_of_dvd
     fun B p => Finset.prod_pow Finset.univ B ξ ▸ hMonomialMem4 (fun _ => B) fun _ => p
