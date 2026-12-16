@@ -23,7 +23,7 @@ Let $T_0(u)=u$ and $T_{j+1}(u)=2^{T_j(u)}$ (`Statements.ClassGroupsAndFields 14�
 * **Five iterations.** The first four rows use $C(d,g)=T_5(2^{7(d+4)^4}(g+1)^6)$. The last uses $C((d+1)\ell,g)$. The parameter $g$ is independent of $d$ and $\ell$ (`Statements.ClassGroupsAndFields 104–120` and `Statements.ClassGroupsAndFields 129–138`).
 * **Six iterations.** All rows use $T_6((g+2)^{27})$ with $d\le g$ and, for the last row, $\ell\le g$ (`Statements.ClassGroupsAndFields 53–68` and `Statements.ClassGroupsAndFields 80–96`).
 
-Both proofs in `P.M24334 6–9` feed `w865362` into different assemblies. The six-iteration argument has its own uniform estimates in `P.M62208 152–161` and `P.M06132 78–96`. The rest of this guide follows the five-iteration path in `P.M76920 25–51`.
+Both proofs in `P.M24334 6–9` feed `w865362` into different assemblies. The six-iteration argument has its own uniform estimates in `P.M62208 152–161` and `P.M06132 78–96`. The next two sections follow the five-iteration path in `P.M76920 25–51`. [The six-iteration path](#the-six-iteration-path) traces the uniform argument.
 
 ## Encode a field by a tuple of generators
 
@@ -139,6 +139,138 @@ uses $\ell^\varepsilon\le\ell$ and produces `powerClassCountConstant`.
 with $m=|\operatorname{disc} K|$. The
 [final comparison](../Edition/P/ExplicitBounds/F/FiveExponentialCountingAssembly.lean#L43-L47)
 absorbs these costs into $C((d+1)\ell,g)$.
+
+## The six-iteration path
+
+The second published family asks for [all five counts with one constant](../Edition/Statements/ClassGroupsAndFields.lean#L80-L82), namely [$T_6((g+2)^{27})$](../Edition/Statements/ClassGroupsAndFields.lean#L90). The common loss for $d\le g$ is
+$\varepsilon=1/(g+1)$. The nearly linear and Malle-type exponents are
+$1+\varepsilon$ and $1/a+\varepsilon$, respectively. The torsion row requires
+$0<\ell\le g$ and $[K:\mathbb Q]\le g$, as in the [torsion predicate](../Edition/Statements/ClassGroupsAndFields.lean#L66-L68). The proof [`field_counts_six_exponentials`](../Edition/P/ExplicitBounds/F/FiveExponentialsCountingConclusions.lean#L11-L13) uses the same [`projective_input`](../Edition/P/ExplicitBounds/P/ProjectiveLevelAndSharpInequalityAssembly.lean#L45) as the five-iteration proof. It reaches [`all_counts_with_towerConst`](../Edition/P/ExplicitBounds/C/ComputableTowerCountingBounds.lean#L101-L105), which passes [the established inputs](../Edition/P/ExplicitBounds/C/ComputableTowerCountingBounds.lean#L72-L83) and [twenty further components](../Edition/P/ExplicitBounds/C/ComputableTowerCountingBounds.lean#L85-L93) to [`all_tower_counts_of_ingredients`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L163-L174).
+
+`P.M62208` states each reduction as a named `Prop` [before composing them](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L106-L127). Five of them carry the counting argument, read here from the bottom up. The constant $T_6((g+2)^{27})$ is primitive recursive by [`towerConst_computable`](../Edition/P/ExplicitBounds/C/ComputableTowerCountingBounds.lean#L60-L62).
+
+| Statement | Content | Proof |
+| --- | --- | --- |
+| [`RigidIntegerPointCount`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L52-L57) | rigid integer points of height at most $e^{aJ}$ number at most $e^{J/a}$ | [`rigid_point_count_reduction`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L175-L265) |
+| [`MinimalPolynomialRigidity`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L90-L95) | coefficient vectors of minimal polynomials are rigid | [`minpoly_rigidity_reduction`](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L54-L215) |
+| [`MinimalElementCount`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L97-L100) | the one-coordinate count with an explicit threshold | [`minimal_element_count_reduction`](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L68-L186) |
+| [`CoreTowerCount`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L102) | the cutoff count with constant $T_6(7(g+4)^4)$ | [`core_tower_bound_of_components`](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L98-L280) |
+| [`AllTowerCounts`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L104) | the five published bounds | [`all_counts_of_core_tower_bound`](../Edition/P/ExplicitBounds/U/UniformFieldCountTowerBounds.lean#L107-L109) |
+
+### Rigid integer points
+
+A point $e\in\mathbb Q^\sigma$ is [rigid](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L19-L21) for a family $\xi$ of integer polynomials, a constant $c$ and a modulus $M$ when $v=0$ is the only direction satisfying two conditions for every $i$:
+
+* $c\,|\partial_v\xi_i(e)|\le|\xi_i(e)|$;
+* the $p$-adic directional-derivative bound at modulus $M$.
+
+Here $\partial_v$ is the first-order variation `segmentPoint e v`. The count [`rigid_point_count_reduction`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L175-L265) uses $|\sigma|+|\Phi|\le a$, $c\le T_2(a)$, $0<M\le e^J$ and $J\ge T_4(10^7a^6)$.
+Each $\xi_i$ must satisfy `Bounded2` at $2^a$, so its total degree is at most $2^a$
+and the sum of its absolute coefficients is at most $2^{2^a}$.
+For $a=0$, $\sigma$ is empty and there is at most one point. For $a>0$ the proof has
+three steps.
+
+1. **Cells.** [`RelativeEvaluationCells`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L37-L41) partitions the box $|e_l|\le e^{aJ}$ into $C$ cells. Inside one cell every $\xi_i(e)$ agrees with $\xi_i(e')$ up to relative error $e^{-J/(4a^2)}$. The number of cells satisfies $C\le\bigl((4\cdot 2^a(aJ+1)+3)\,e^{J/(4a^2)}\bigr)^{|\Phi|}$ ([applied here](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L203-L206)).
+2. **Few values per coordinate.** Suppose that in one cell some coordinate $i$ takes more than $e^{J/(2a^2)}$ values. [`SmallRelationAvoidance`](../Edition/P/ExplicitBounds/P/ProjectiveFrameCountingReductions.lean#L90-L92) then selects a tuple of $40a^2$ of those values with no [small relation](../Edition/P/ExplicitBounds/P/ProjectiveFrameCountingReductions.lean#L22-L23). [`RigidClusterRelation`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L43-L50) says that a base point together with $40a^2$ rigid, relatively close points must have a small relation in coordinate $i$. The two statements contradict each other. This step is [`hcell`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L207-L256).
+3. **Sum over cells.** One cell therefore holds at most $\lfloor e^{J/(2a^2)}\rfloor^{|\sigma|}$ points. [`pow_mul_le_exp_div`](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L131-L167) absorbs the cell count, giving $e^{J/a}$ in total ([final step](../Edition/P/ExplicitBounds/C/CountingRigidIntegerPointsByCells.lean#L257-L265)).
+
+The projective input enters through the cluster relation. In [the assembly](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L166-L168), `hProjectiveInput2` passes through the frame reductions to `RelationOrControlledColorPair`. `ClusterRelationReduction` turns that dichotomy into `RigidClusterRelation`.
+
+### Why minimal-polynomial coefficients are rigid
+
+Let $z$ satisfy [`MinimalConjugateVector`](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L23-L30) and put $P=\operatorname{minpoly}_{\mathbb Q}(z_0)$. Let $\xi$ [control integer linear forms](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L61-L69) with coefficients up to $n+1$, at a parameter $B>n$. Suppose $c>(B^2)!\,B^B$. Then the vector of the $d=\deg P$ coefficients below the leading term is rigid
+with modulus $m\,(B^2)!$. Enumerate the distinct roots as $z^\ast_a$ and write
+$z_b=z^\ast_{\iota(b)}$. Different indices $b$ can give the same root. The proof of [`minpoly_rigidity_reduction`](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L54-L215) starts from an admissible variation $v$ and shows $v=0$.
+
+* **Interpolate.** [Choose $R\in\mathbb Q[X]$](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L88-L90) such that the root variation $\beta_a=R(z^\ast_a)$ induces the coefficient variation $v$.
+* **Fiber sums vanish.** For a fiber $S$ of $\pi$, take the coefficient of
+  variable $a$ to be the number of $b\in S$ with $\iota(b)=a$. The resulting linear form
+  vanishes at the roots since $\sum_{b\in S}z_b=0$. Its variation is
+  $\sum_{b\in S}\beta_{\iota(b)}$. The archimedean half of rigidity supplies the hypothesis of [`ControlsRootDerivative`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L61-L65) with $\Lambda=1/c$. Taking $r=B^B/(\text{that sum})$ there would give $1\le\Lambda<1$. The fiber sum is therefore zero ([`hFiberSumZero`](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L128-L148)).
+* **Small.** Apply the same control to the coordinate forms with $r=\|z\|^{-1}$. This gives [$|\beta_a|\le B^B\|z\|/c$](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L150-L165).
+* **Integral after scaling.** By [`FactorialScaledIntegrality`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L80-L88), the number $(B^2)!\,R(z_0)$ is an algebraic integer. Here the $p$-adic half of rigidity is used ([`hI`](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L179-L181)).
+
+Put $w=(B^2)!\,R(z)$. It is integral at the first coordinate and has zero fiber sums. Since $(B^2)!\,B^B<c$, it also satisfies [$\|w\|<\|z\|$](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L194-L202). The [`least` field](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L28-L29) of the minimal vector forces $(B^2)!\,R(z_0)=0$.
+Cancelling the nonzero factorial gives $R(z_0)=0$. Hence $P\mid R$, so $\beta=0$ and $v=0$ ([conclusion](../Edition/P/ExplicitBounds/M/MinimalPolynomialCoefficientRigidity.lean#L203-L215)). The norm-reducing condition in `P.M50007` thus becomes rigidity of an integer point.
+
+### The one-coordinate count
+
+[`MinimalElementCount`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L97-L100) is a proved, explicit counterpart of the one-coordinate count in `P.M41202 19–24`. The same constant appears in the norm bound and in the divisor. Put $c=2^{(g+4)^2}$. Assume $n\le g$, $J\ge T_5(6(g+4)^4+24)$ and $0<m\le e^J$.
+Fix one map $\pi$ from the $n+1$ indices to themselves. Let $T\subset\mathbb C$ be a
+finite set of first coordinates of minimal vectors for this $m,\pi$ with
+$\|z\|\le e^{cJ}$. The conclusion is $\#T\le e^{J/c}$. The proof in [`minimal_element_count_reduction`](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L68-L186) uses
+
+$$
+c=2^{(g+4)^2},\qquad a=2^{(g+4)^4},\qquad B=T_2((g+4)^2).
+$$
+
+1. [`MinimalPolynomialCoefficientBound`](../Edition/P/Vojta/M/MinimalPolynomialCoefficientRigidity.lean#L31-L33) makes each $\operatorname{minpoly}(t)$ monic of degree at most $n+1$. Its integer coefficients are bounded by $e^{(n+1)(cJ+1)}$ ([`key`](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L115-L126)).
+2. Each polynomial has at most $n+1$ roots, so $\#T\le(n+1)\cdot\#\{\text{minimal polynomials}\}$ ([root count](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L158-L168)).
+3. Group the polynomials by degree $d\le n+1$. A monic polynomial of known degree is determined by its lower coefficients ([injectivity](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L131-L141)).
+4. The coefficient vectors are rigid integer points. Their entries are [at most $e^{a\cdot 2J}$](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L149-L154) because $(n+1)(c+1)\le a$. The [linear-form family](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L72-L76) has at most $a$ variables and polynomials combined. Each polynomial satisfies
+   `Bounded2` at $2^a$, with sum of absolute coefficients at most $2^{2^a}$. The rigidity constant $(B^2)!\,B^B+1$ is at most $T_2(a)$ by [`factorial_mul_self_pow_add_one_le_tower_two`](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L22-L39). The modulus $m\,(B^2)!$ is [at most $e^{2J}$](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L107-L113). The threshold follows from $T_4(10^7a^6)\le T_5(6(g+4)^4+24)$, which is [`tower_four_scaled_pow_le_tower_five`](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L60-L63). Then `RigidIntegerPointCount` at height $2J$ gives [at most $e^{2J/a}$ polynomials of each degree](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L127-L157).
+5. Since $2c(n+1)(n+2)\le a$ and $4c\le a$, [`mul_exp_two_div_le_exp_div_succ`](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L41-L53) turns $(n+1)(n+2)\,e^{2J/a}$ into $e^{J/c}$ ([final estimate](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L169-L186)).
+
+### The core count with a fixed divisor
+
+The five-iteration encoding chose $e+1=N(g+1)$ after fixing $d$. The uniform proof [`core_tower_bound_of_components`](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L98-L280) divides by $c=2^{(g+4)^2}$ for all $1\le d\le g$. Degree zero gives the empty set
+of fields (lines 101–109). For $d=n+1$, two inputs make the choice uniform.
+
+* $N=d^d\le g^g$, so $N(g+1)$ is at most [`generatorHeightFactor`](../Edition/P/ExplicitBounds/F/FieldGeneratorHeightFactor.lean#L15) $g^g(g+1)+2g+16(g+1)^3$. That factor is below $c$ by [`generator_factor_lt_two_pow_sq`](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L36-L58), so $N(g+1)<c$ ([here](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L114-L129)).
+* The [generator theorem](../Edition/P/Vojta/R/RationalMinorBoundsAndColoredPairs.lean#L39-L43) gives $\|z\|\le\exp\bigl((2d+16(d+1)^3)(1+\log\Delta_K)\bigr)$. The same constant $c$ dominates this factor, so $\|z\|\le e^{cJ}$ with $J=A+\log M$ and $A=T_5(6(g+4)^4+24)$ ([generator bound](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L143-L187)).
+
+The tuple injection and the product over the $N$ coordinates are [the same as before](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L189-L242). With $E=e^{J/c}$ and $R=M^{1/c}$, they give
+
+$$
+\#\{K\}\le(E+1)^N\le\bigl((3^A+1)R\bigr)^N\le T_6\bigl(7(g+4)^4\bigr)\,M^{1/(g+1)}.
+$$
+
+The middle inequality uses $e^{A/c}\le e^A\le 3^A$ and $R\ge1$ ([here](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L243-L260)). The last inequality has two parts:
+
+* $N/c\le1/(g+1)$ gives [$R^N\le M^{1/(g+1)}$](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L261-L268).
+* $(3^A+1)^N\le(3^A+1)^{g^g}\le T_6(7(g+4)^4)$, by [`three_pow_add_one_pow_le_tower_six`](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L60-L90).
+
+For the second part, write $A=2^{T_4(y)}$ with $y=6(g+4)^4+24$. Then $3^A+1\le4^A=2^{2A}$, so
+
+$$
+(3^A+1)^{g^g}\le 2^{2\cdot 2^{T_4(y)}\cdot 2^{g^2}}=2^{2^{T_4(y)+1+g^2}}\le 2^{2^{T_4(y')}}=T_6(y'),
+$$
+
+where $y'=7(g+4)^4\ge y+1+g^2$. The last step uses $T_h(y)+k\le T_h(y+k)$, which is [`tower_add_le_tower_add2`](../Edition/P/ExplicitBounds/C/CoreFieldCountTowerEstimate.lean#L17-L26). The sixth iteration thus comes from raising a five-fold threshold to a power of size $g^g$.
+
+### From the core count to the five bounds
+
+[`counting_bounds_of_core`](../Edition/P/ExplicitBounds/U/UniformCountingConsequences.lean#L18-L26) starts from [the uniform cutoff count](../Edition/P/AdditionalResults/U/UniformNumberFieldCountingBounds.lean#L13-L15) with constant $G$. Put $C'(g)=G((g+1)^3)$. It gives the first four rows with $C'(g)$ and the torsion row with $(g+1)^{g+3}C'(g^2)$. These are [`shiftedCubicConstant` and `scaledQuadraticConstant`](../Edition/P/AdditionalResults/U/UniformNumberFieldCountingBounds.lean#L34-L36).
+
+**Removing the cutoff for all $d\le g$ at once.** The five-iteration proof cancels $d^2+1$ exactly. [`unramified_outside_of_core`](../Edition/P/ExplicitBounds/U/UniformFieldCountReductions.lean#L44-L61) uses $\Delta_K\le m^{d^2+1}\le m^{g^2+1}$ instead and calls the core count at precision $(g+1)^3$. The exponent comparison is
+
+$$
+\frac{g^2+1}{(g+1)^3+1}\le\frac1{g+1}
+\iff g^3+g^2+g+1\le g^3+3g^2+3g+2 .
+$$
+
+The [fixed-discriminant, nearly linear and Malle-type bounds](../Edition/P/ExplicitBounds/U/UniformFieldCountReductions.lean#L63-L101) repeat the earlier union arguments with the same constant.
+
+**Torsion.** [`local_power_count_of_unramified`](../Edition/P/ExplicitBounds/T/TorsionFromLocalPowerCounts.lean#L42-L97) runs the root-extension count with uniform losses:
+
+* each fiber has at most $\ell^\ell\le(g+1)^g$ indices ([fibers](../Edition/P/ExplicitBounds/T/TorsionFromLocalPowerCounts.lean#L56-L60));
+* the absolute degrees are at most $d\ell\le g^2$, so at most $g^2+1\le(g+1)^2$ degree groups occur;
+* each group is counted at precision $g^2$ and modulus $\ell m$.
+
+[`scaled_rpow_le`](../Edition/P/ExplicitBounds/T/TorsionFromLocalPowerCounts.lean#L28-L40) gives $(\ell m)^{1/(g^2+1)}\le(g+1)\,m^{1/(g+1)}$, so
+
+$$
+(g+1)^g\cdot(g+1)^2\cdot(g+1)\,C'(g^2)\,m^{\varepsilon}=(g+1)^{g+3}C'(g^2)\,m^{\varepsilon}.
+$$
+
+[`torsion_bound_of_local_power_count`](../Edition/P/ExplicitBounds/T/TorsionFromLocalPowerCounts.lean#L99-L112) then takes $m=\Delta_K$ as before.
+
+**Absorbing the constants.** The final step compares both constants with $T_6((g+2)^{27})$.
+
+* [`ramification_count_factor_le_tower`](../Edition/P/ExplicitBounds/U/UniformFieldCountTowerBounds.lean#L41-L52) uses $(g+1)^3+4\le(g+2)^3$ and $7\le(g+2)^3$. These give $7((g+1)^3+4)^4\le(g+2)^{15}$.
+* [`torsion_bound_le_tower`](../Edition/P/ExplicitBounds/U/UniformFieldCountTowerBounds.lean#L54-L86) puts $x=7((g^2+1)^3+4)^4$, so that $C'(g^2)=T_6(x)$. Since $(g+1)(g+3)\le x\le T_5(x)$, it gets $(g+1)^{g+3}\le2^{(g+1)(g+3)}\le T_6(x)$. Then $T_6(x)^2\le T_6(x+1)$ by [`tower_sq_le_tower_succ`](../Edition/P/ExplicitBounds/U/UniformFieldCountTowerBounds.lean#L33-L39). Finally $(g^2+1)^3+4\le(g+2)^6$ gives $x+1\le8(g+2)^{24}\le(g+2)^{27}$.
+
+The exponent $27=6\cdot4+3$ therefore comes from the torsion row. [`all_counts_of_core_and_bounds`](../Edition/P/ExplicitBounds/U/UniformFieldCountTowerBounds.lean#L88-L101) applies the two comparisons to all five predicates.
 
 ## One deeper dependency
 
