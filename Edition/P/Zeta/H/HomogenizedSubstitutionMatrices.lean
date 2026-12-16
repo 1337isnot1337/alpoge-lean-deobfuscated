@@ -1,7 +1,10 @@
 /- Reading edition
-Studies the linear map substituting a homogeneous pair into polynomials, proving
-multiplicativity, composition and inversion under GL2, and expresses symmetric power,
-multiplication and power-block matrices as coefficient matrices.
+Studies the linear map substituting a homogeneous pair into polynomials. Proves
+multiplicativity, powers, composition, degree bounds and inverse cancellation under
+GL2, preservation of products of linear factors, and coefficient matrix forms for
+symmetric power, multiplication and power-block matrices, with their commutation
+identities. The archive theorem names beginning submatrixLinear concern this
+substitution map, not submatrices.
 -/
 
 module

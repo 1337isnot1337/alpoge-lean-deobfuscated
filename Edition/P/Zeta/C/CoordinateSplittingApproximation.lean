@@ -1,7 +1,8 @@
 /- Reading edition
-Splits a dyadic residue into low and high parts, shows pushed families depend only on
-evaluations along augmented keys, and converts a top-part distance bound into controlled
-approximation.
+Shows stabilizer projection commutes with scaling. Splits a dyadic residue into low and
+high parts, shows pushed families depend only on evaluations along augmented keys, and
+converts a squared top-part distance bound into controlled approximation with error
+scaled by the square root.
 -/
 
 module
@@ -149,11 +150,11 @@ theorem push_split_controlledApprox {w : ZeroEstimates.Setup2} {sc : InfiniteDep
     fun α => SplitApprox.coord_controlledApprox (hk α.2) _ θ (htop α.2)
   rw [SplitApprox.sqrt_sum_const_sq5] at hN
   intro X hX
-  obtain ⟨hXCoordNondeg2, hXJoint⟩ := (nondegenerate_family_iff (E := fun α o => X o α)).1 hX
+  obtain ⟨hXCoordUniform, hXJoint⟩ := (nondegenerate_family_iff (E := fun α o => X o α)).1 hX
   have hR : (StructuralData.scaledPartitionFamily (w := w) θ).Y X =
       (StructuralData.stack fun _ : CoordIndex2 κ m => StructuralData.scaledPartitionFamily (w := w) (Γ := ZMod (2 ^ sc.n)) θ).Y X := by
     show θ • partitionValue w.A.toEquivariantModel X = coneSum Finset.univ fun α => θ • partitionValue w.A.toEquivariantModel fun o => X o α
-    rw [← PrimeCoordinates.smul_box_sum, ZeroEstimates.finset_box_sum_partition_eq_joint w.A hXJoint fun α => (hXCoordNondeg2 α).1]
+    rw [← PrimeCoordinates.smul_box_sum, ZeroEstimates.finset_box_sum_partition_eq_joint w.A hXJoint fun α => (hXCoordUniform α).1]
   rw [SplitApprox.push_eq_of_forall_augmented (y' := TransferCertificate.comap2 TransferCertificate.piProdEquiv (TransferCertificate.uniform_fibers_equiv TransferCertificate.piProdEquiv)
       (StructuralData.stack (SplitApprox.splitDigitFamilies (κ := κ) hk θ (θ * (sc.T ^ 2).toNNReal) fun i => (J i).toRationalApproximantFamily.toStructuralData))) X ?_,
     TransferCertificate.push_comap_stack_comm _ X hX, hR]
