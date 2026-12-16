@@ -57,11 +57,11 @@ theorem perm_apply_eq_of_fixes_torsion {L ι : Type} [Field L] (e : L →+* ℂ)
   have e1 : ∀ k, a * v k = b * e (η k) := congrFun q
   have e2 := e1 j
   rw [h, mul_one] at e2
-  have hVEq : v i = e (η i / η j) := by
+  have hvRatio : v i = e (η i / η j) := by
     rw [map_div₀, eq_div_iff fun z => ha (by rw [e2, z, mul_zero])]
     refine mul_left_cancel₀ ha ?_
     linear_combination e (η j) * e1 i - e (η i) * e2
-  rw [hVEq, k]
+  rw [hvRatio, k]
 
 variable {g : ℕ}
 
