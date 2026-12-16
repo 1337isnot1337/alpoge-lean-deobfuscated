@@ -337,6 +337,70 @@ The public wrapper only rewrites definitional equalities (`w685450` etc.):
 [definitions](../Edition/Statements/SzpiroConjectureSharpProvedF.lean#L15-L32),
 [result](../Edition/Statements/SzpiroConjectureSharpProvedF.lean#L34-L41) (`w791800.w765667`, original lines 8–34).
 
+### Part Q (project-10), first chain: integrability and the disk
+
+Let $f(x)=4x^3+b_2x^2+2b_4x+b_6$ (`w526547`, project-10 `P.M22568 10–11`), $\mathcal A=2\int|f|^{-1}$
+(`w019722`, `P.M22568 13`), $S=\max(|c_4|^3,|c_6|^2)$ (`w019674`, `P.M22568 23`):
+[definitions](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L16-L32).
+
+Integrability (`w005071`, project-10 `P.M45237 96–142`) uses distinct roots: $\Delta\ne0$ makes the
+two-torsion discriminant (a product of squared differences) nonzero, so over $\mathbb C$
+$f(t)=4(t-x)(t-y)(t-z)$ with $x,y,z$ pairwise distinct, by
+`linear_combination t^2*hb + t*hc + hd`:
+[distinct factors](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L16-L34) (`w699135`,
+`P.M45237 10–28`). Off the roots, partial fractions
+$((t-x)(t-y)(t-z))^{-1}=\sum_{\mathrm{cyc}}((x-y)(x-z))^{-1}(t-x)^{-1}$ (`field_simp; ring`) and
+`norm_add₃_le` give
+[partial fractions](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L36-L62) (`w824713`,
+`P.M45237 30–56`); at a root the left side is $0$ in Lean's convention $\|0\|^{-1}=0$ and the right side is
+nonnegative. Far away, if
+$\|t\|>1+2M$ ($M=\|x\|+\|y\|+\|z\|$) then $\|t-e\|\ge(1+\|t\|)/4$ (`norm_sub_norm_le`, `linarith`), the product
+is $\ge((1+\|t\|)/4)^3$, and inverting against the factor $4$ gives $16(1+\|t\|)^{-3}$:
+[tail](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L64-L90) (`w164670`, `P.M45237 58–84`).
+Near a root, $\|t\|^{-1}$ is locally integrable on $\mathbb C$ since $1<2=\dim_{\mathbb R}\mathbb C$
+(`locallyIntegrable_of_norm_le_rpow`, `integrableOn_isCompact`):
+[local](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L92-L100) (`w493361`, `P.M45237 86–94`).
+`Integrable.mono'` then assembles: majorant = three translated indicators (closed ball radius $1+3M$) times the
+partial-fraction coefficients plus the tail, integrable by `comp_sub_right`/`const_mul`/`add` and
+`integrable_one_add_norm`; measurability by continuity (`fun_prop`); pointwise, for $\|t\|\le1+2M$ the shifts lie
+in that ball so the indicators are true inverse distances and $\|4u\|^{-1}\le\|u\|^{-1}$, while for
+$\|t\|>1+2M$ the tail bound applies:
+[majorant](../Edition/P/Consequences/C/ComplexCubicReciprocalIntegrability.lean#L102-L148).
+
+The lower bound (`w856556`, project-10 `P.M21472 50–96`) translates to the depressed cubic
+$f(u-b_2/12)=4u^3-(c_4/12)u-c_6/216$ by `ring`
+([reading](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L15-L18), `w242846`, `P.M21472 10–13`).
+The zero set is finite, hence null, so $f\ne0$ a.e.:
+[a.e. nonzero](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L20-L33) (`w867123`, `P.M21472 15–28`).
+Put $R=S^{1/6}$: $S>0$ since $c_4=c_6=0$ would give $\Delta=0$ (`linear_combination h/1728` on `W.c_relation`);
+$R^6=S$, and $\|c_4\|^3\le S$, $\|c_6\|^2\le S$ give $\|c_4\|\le R^2$, $\|c_6\|\le R^3$ (`pow_le_pow_iff_left₀`):
+[$S>0$, bounds on $R$](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L57-L82). On
+$|x+b_2/12|<R$, $|f|\le4R^3+R^3/12+R^3/216\le5R^3$
+([norm on ball](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L35-L53), `w106908`,
+`P.M21472 30–48`). So $(5R^3)^{-1}\le|f|^{-1}$ a.e. on the ball (`inv_anti₀`), and
+`setIntegral_le_integral` extends the ball integral to $\mathbb C$. By `Complex.volume_ball` the ball
+contributes $\pi R^2(5R^3)^{-1}=\pi/(5R)$; times the factor $2$ in $\mathcal A$ and $\pi>3$ this is
+$\ge R^{-1}=S^{-1/6}$:
+[disk integral](../Edition/P/Consequences/C/ComplexPeriodLowerBoundFromDisk.lean#L83-L101). This proves
+`ComplexLowerBoundOfIntegrability` (`w893970` = `ComplexPeriodIntegrability` (`w034334`) → `ComplexPeriodLowerBound` (`w001507`)):
+[statement](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L95-L101) (`P.M22568 89–95`).
+
+Over $\mathbb Z$, $S$ for the complex base change is $\max(|c_4|^3,(c_6)^2)$ (`Complex.norm_intCast`, `sq_abs`:
+[reading](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L15-L18), `w561284`), and
+$1728|\Delta|\le2S$ from `W.c_relation` by `abs_sub` (`w388790`):
+[reading](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L20-L31). Taking logs in
+$S^{-1/6}\le\mathcal A$ gives $h_{\mathrm{int}}=-\tfrac12\log\mathcal A\le\tfrac1{12}\log S$ (`w525877`):
+[reading](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L33-L43). With the abc bound
+$S\le6^{12}(K(36T_W)^{1+\epsilon})^{6/(1-5\epsilon)}$, splitting logs and using
+$\tfrac1{12}\bigl(12\log6+\tfrac6{1-5\epsilon}(\log K+(1+\epsilon)\log36T_W)\bigr)
+=\log6+\tfrac{\log K+(1+\epsilon)\log36T_W}{2(1-5\epsilon)}$ (`field_simp; ring`) gives $\log B_{T_W}$
+(`w646609`, `P.M16585 40–77`):
+[log computation](../Edition/P/Consequences/E/ExplicitFaltingsBoundFromInvariants.lean#L45-L82). In project-10 this
+is wired as `w022911` (`P.M74234 58–60`):
+[MainCurveTheoremsPart2](../Edition/P/Consequences/M/MainCurveTheoremsPart2.lean#L64-L66), plugging `w005071` and
+`w856556` into `w587507` (`P.M74488 54–58`) to get `ExplicitAbcFaltingsBound` (`w835793`):
+[statement](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L87-L91).
+
 ## Reading the originals
 
 Use parts 1, 2 and 10 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) with the [inventory command](../CONTRIBUTING.md#trace-the-mathematics). These excerpts show the cancellation at 1728 and the disk estimate.
