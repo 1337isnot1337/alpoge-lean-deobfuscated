@@ -56,7 +56,7 @@ theorem exists_integral_theta_bound (hyPolar : ThetaTorsionAxiomsStatement) (tr 
     (∃ U, isCoveringSet U ∧ ∀ c ∈ U, ∃ f, HasPermutationExpansion f D (2 ^ D) ∧ ξ (x c) * aeval ξ f = w ^ X) → (D + g + X) * E ≤ Y →
     ∀ (L : ℕ) (a : AuxVar2 (g + r)) (y : 𝕃), 0 < L → ∑ j, |a (.inr (Fin.natAdd g j))| ≤ 4 * L * r → j y = hom_isSaturated_mono L c₀ T₁ a →
     (2 * N) ^ Y * w ^ Y * y ∈ integralHull T ∧ diagonalEqualizer T (w * ((2 * N) ^ Y * w ^ Y * y)) (Y + 1 + X * Y) (2 ^ ((2 * X + 3) * Y)) := by
-  obtain ⟨e, hEmbed⟩ := hEmbed hyPolar tr
+  obtain ⟨e, hEmbed⟩ := exists_uniform_shifted_valuation_bound hyPolar tr
   obtain ⟨e', gb⟩ := exists_theta_valuation_growth hyPolar tr
   refine ⟨(e + e') * (r ^ 2 + 1), ?_⟩
   rintro g M m c₀ h4 hM T₁ hT n0 σ 𝕃 _ _ T ξ j x w N X D Y hx hNPos hXAux hξ hWNeZero hw hDPos ⟨U, hU, inv⟩ hY L a y hL ha hy

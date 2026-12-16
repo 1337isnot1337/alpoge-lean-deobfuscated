@@ -275,7 +275,7 @@ theorem effective_bound_of_assumptions (lin : PseudoInverseHeightBound) (pos : G
   change ∃ γ ∈ _, _ ∧ _ ∧ _ ∧ ∀ y, realMatrix l *ᵥ y = y → up ℝ _ * (_ * up ℝ _) = _ * up ℝ _ * up ℝ _
   generalize up ℝ (Transfer4.queryKey g₀) = g, (Int.castRingHom ℝ).mapMatrix (of w) = w, up ℝ e' = E at *
   subst hThetaE
-  have hCutAux := hCutAux p (posDef_condition_transfer p R.cut.2.1 R.pair.2.2 (fx ⟨x, hx, rfl⟩).1)
+  have hCutAux := hOrderAux p (posDef_condition_transfer p R.cut.2.1 R.pair.2.2 (fx ⟨x, hx, rfl⟩).1)
   have d0 := f.fx.sk.iff.2 (p₀.inv i).2.2.2.2.1
   have hThetaEIdempotent := (hThetaMul (hFLeAux hEMemCentralizer) (hFLeAux hEMemCentralizer)).symm.trans (congrArg θ (p₀.inv i).2.2.2.1)
   have E2 := hThetaAdjointFixed (hFLeAux hEMemCentralizer) d0

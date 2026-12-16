@@ -94,14 +94,14 @@ theorem exists_rounded_average (hI : AdaptedPathDistanceIdentity w.toLocalExpans
       γ p ≤ (w.stageFactor p).b (evalMap8 X) ((w.stageFactor p).nu2 (t p (pair2 X Rx) ⊞₂ r p G)))
     (hGammaLe10 : ∀ p ∈ Ps, ∀ (X : SampleDomain → Γ) (Rx : SampleDomain → Index11) (G : SampleDomain → Θ p), Uniform2 (pair2 (pair2 X Rx) G) →
       norm2 (t p (pair2 X Rx) ⊞₂ r p G) ≤ ϱ p ∧ norm2 (r p G) ≤ ϱ p)
-    {N : ℕ} (hN : 1 ≤ N) (variables : Fin N → SampleDomain → Γ) (auxVar2 : Fin N → SampleDomain → Index11)
-    (hU : Uniform2 fun ω i => (variables i ω, auxVar2 i ω)) (ν : w.LocalPointData) (hν : ν.supp = Ps)
-    (hNuEq8 : ∀ p ∈ Ps, ν.n p = (w.stageFactor p).nu2 (coneSum Finset.univ fun i => t p (pair2 (variables i) (auxVar2 i)))) :
+    {N : ℕ} (hN : 1 ≤ N) (inputVars : Fin N → SampleDomain → Γ) (auxVar2 : Fin N → SampleDomain → Index11)
+    (hU : Uniform2 fun ω i => (inputVars i ω, auxVar2 i ω)) (ν : w.LocalPointData) (hν : ν.supp = Ps)
+    (hNuEq8 : ∀ p ∈ Ps, ν.n p = (w.stageFactor p).nu2 (coneSum Finset.univ fun i => t p (pair2 (inputVars i) (auxVar2 i)))) :
     let ε'' : ℝ := (w.supportedSet + 1) * ε' + δ
     let S : ℝ := N * (w.supportedSet * R + 2)
     let exponent_le_vanishing_bound : ℝ := 2 * N * w.supportedSet * S * Real.log (2 * S / δ)
     ∃ y : w.W.M.F, w.IsRat y (2 * S) (N * D + exponent_le_vanishing_bound) ∧
-      dist y (coneSum Finset.univ fun i => evalMap8 (variables i)) ≤ √N * ε'' + 5 * N * δ ∧
+      dist y (coneSum Finset.univ fun i => evalMap8 (inputVars i)) ≤ √N * ε'' + 5 * N * δ ∧
       w.adjustedD ν y ≤ N * D - ∑ p ∈ Ps, w.logPrimeWeight p *
         (N * (γ p - ε'' * ϱ p) - (√N * (ζ + ε'') + 32 * N ^ 2 * δ) * ϱ p) + exponent_le_vanishing_bound := by
   intro ε'' S exponent_le_vanishing_bound
@@ -110,11 +110,11 @@ theorem exists_rounded_average (hI : AdaptedPathDistanceIdentity w.toLocalExpans
   have hy₁ : ∀ X, Uniform2 X → ∃ y₁, w.IsRat y₁ (w.supportedSet * R) (D + w.supportedSet * R * Real.log (2 * R / δ)) ∧
       dist y₁ (evalMap8 X) ≤ ε'' ∧ norm2 (fixedProj y₁) ≤ δ :=
     fun X hX => RadiusSelection.exists_rat_small_fixed_proj w (hVanish31 X hX) (hy₀ X hX) hR hδ hδ1
-  obtain ⟨hUFirst, hUSecond⟩ := (nondegenerate_family_iff (E := fun i => pair2 (variables i) (auxVar2 i))).mp hU
+  obtain ⟨hUFirst, hUSecond⟩ := (nondegenerate_family_iff (E := fun i => pair2 (inputVars i) (auxVar2 i))).mp hU
   obtain ⟨g, I, hId, hIn⟩ := hUSecond.exists_injective_variable_code
-  have hU' : Uniform2 fun ω i => (rename2 g (variables i) ω, rename2 g (auxVar2 i) ω) := hU.rename2 g
+  have hU' : Uniform2 fun ω i => (rename2 g (inputVars i) ω, rename2 g (auxVar2 i) ω) := hU.rename2 g
   have hPrimeExponentEq : ∀ p ∈ Ps, (RadiusSelection.renameLocalPointData w.toLocalExpansionData ν g).n p =
-      (w.stageFactor p).nu2 (coneSum Finset.univ fun i => t p (pair2 (rename2 g (variables i)) (rename2 g (auxVar2 i)))) := by
+      (w.stageFactor p).nu2 (coneSum Finset.univ fun i => t p (pair2 (rename2 g (inputVars i)) (rename2 g (auxVar2 i)))) := by
     intro p hp
     show (w.localAction p).actOnChains g (ν.n p) = _
     rw [hNuEq8 p hp, ← LocalExpansionData.nu_action, ← EquivariantModel.smul_eq_actOn, smul_finset_box_sum]
@@ -122,7 +122,7 @@ theorem exists_rounded_average (hI : AdaptedPathDistanceIdentity w.toLocalExpans
     funext i
     exact (ht p).eqv g _ (hUFirst i)
   obtain ⟨y', hYPrimeRat, hYPrimeBound, hYPrimeAux⟩ := local_sum_bound_of_rat_approx w hI Θ Ps evalMap8 hEquivariant4 hVanish31 hR₁ hδ hδ1 hy₁ hζ t ht htp r hr hr0 γ ϱ
-    hγ hGammaLe10 hN (fun i => rename2 g (variables i)) (fun i => rename2 g (auxVar2 i)) hU' I hIn hId (RadiusSelection.renameLocalPointData w.toLocalExpansionData ν g) hν hPrimeExponentEq
+    hγ hGammaLe10 hN (fun i => rename2 g (inputVars i)) (fun i => rename2 g (auxVar2 i)) hU' I hIn hId (RadiusSelection.renameLocalPointData w.toLocalExpansionData ν g) hν hPrimeExponentEq
   have hOneLeN : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hS : S = N * (w.supportedSet * R + 2) := rfl
   have hRS : R ≤ S := by rw [hS]; nlinarith
@@ -138,11 +138,11 @@ theorem exists_rounded_average (hI : AdaptedPathDistanceIdentity w.toLocalExpans
   rw [hS] at hLogTermRLeS hExponentEq
   have hYPrimeRatEnlarged : w.IsRat y' (2 * S) (N * D + exponent_le_vanishing_bound) := hYPrimeRat.mono le_rfl (by rw [hExponentEq]; linarith)
   refine ⟨g⁻¹ • y', by rw [EquivariantModel.smul_eq_actOn]; exact hYPrimeRatEnlarged.modularAction g⁻¹, ?_, ?_⟩
-  · have hB : g • coneSum Finset.univ (fun i => evalMap8 (variables i)) = coneSum Finset.univ fun i => evalMap8 (rename2 g (variables i)) := by
+  · have hB : g • coneSum Finset.univ (fun i => evalMap8 (inputVars i)) = coneSum Finset.univ fun i => evalMap8 (rename2 g (inputVars i)) := by
       rw [smul_finset_box_sum]
       congr 1
       funext i
-      exact hEquivariant4 g (variables i) (nondegenerate_pair_iff.mp (hUFirst i)).1
+      exact hEquivariant4 g (inputVars i) (nondegenerate_pair_iff.mp (hUFirst i)).1
     rw [← dist_smul g, smul_inv_smul, hB]
     exact hYPrimeBound
   · have hfin : w.isFiniteBasic (g⁻¹ • y') := by rw [EquivariantModel.smul_eq_actOn]; exact (hYPrimeRat.modularAction g⁻¹).fin

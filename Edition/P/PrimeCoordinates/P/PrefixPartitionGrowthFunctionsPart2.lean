@@ -467,7 +467,7 @@ theorem prepend_digit_unit_invariant (β : (ZMod (p ^ (j + 1)))ˣ) {L} (hL : Uni
   unfold prependDigit
   rw [show slotCompression p 0 ∘ (fun ω ↦ β.1 * L ω) = fun ω ↦ slotCompression p 0 (β : ZMod (p ^ (j +
       1))) * (slotCompression p 0 ∘ L) ω from
-      funext fun _ ↦ digit_zero_mul _ _, hUnitProperty.partitionElement_mul_nonzero ((isUnit_iff_digit_zero_ne_zero _).1 β.isUnit),
+      funext fun _ ↦ digit_zero_mul _ _, Admissibility.partitionElement_mul_nonzero ((isUnit_iff_digit_zero_ne_zero _).1 β.isUnit),
     show down3 p j ∘ (fun ω ↦ β.1 * L ω) = fun ω ↦ u.1 * down3 p j (L ω) + κ ((slotCompression
         p 0 ∘ L) ω) from
       funext fun ω ↦ hκ (L ω), box_partition_indep_shift hG.symmetric2.eqv (hG.le_partition h) (E := fun ω ↦ u.1 * down3 p j (L ω))

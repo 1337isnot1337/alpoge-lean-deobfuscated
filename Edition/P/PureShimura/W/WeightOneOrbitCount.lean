@@ -14,7 +14,7 @@ theorem weight_one_orbit_count_of_family (de : boundedQuotientFamily) (hCompat69
   intro c
   obtain ⟨C₀, de⟩ := de c
   obtain ⟨squareSlot, hRest16⟩ := exists_level_constant hCompat69 c
-  obtain ⟨sameValueAt, hSameValue⟩ := hSameValue intervalGrading c
+  obtain ⟨sameValueAt, hSameValue⟩ := exists_bounded_weight_projectors intervalGrading c
   refine ⟨C₀ + 2 * (squareSlot + sameValueAt + 2), fun C hC => ?_⟩
   obtain ⟨_, de⟩ := de C (by omega)
   refine ⟨squareSlot + C + 4 + sameValueAt, fun n L l _ a β B δ w t d hB => ?_⟩

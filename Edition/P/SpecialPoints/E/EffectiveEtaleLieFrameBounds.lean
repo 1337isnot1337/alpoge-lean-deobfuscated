@@ -217,7 +217,7 @@ theorem bounded_valuation_frame_solutions : Ab (A 91 R) fun _ V => ∀ x : B →
     have := everyAtom.valuation_equivalence_extension.hcLe3 g
     have := (IsBoundedDefinable.of_dist_le2 (s := hcLe3 g) (hDataZ ▸ pd.1.2.2 : coeffBound2 R Z)).intCast_mulVec_eq.comp
     have := fun J => (f1 J).intCast_mulVec_eq.comp
-    exact hWitnessBound (hcLe3 g) 90
+    exact coordWeight (hcLe3 g) 90
   subst hDataZ
   intro p hp l V v x
   obtain ⟨J, n, y, u, w⟩ := everyAtom.equivariant_exponent_bounds _ _ ((hcLe3 g).exists_model_with_given_periods 90) hWitnessBound (fun b => by

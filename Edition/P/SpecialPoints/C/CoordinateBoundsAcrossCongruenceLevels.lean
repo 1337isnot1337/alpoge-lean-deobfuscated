@@ -121,7 +121,7 @@ theorem subgroup_bounds_of_equation_height (hRefine3 : ThetaEval.EquationHeightB
   let := arithmeticMulAction D.n
   have i : scaledOrbitSet D.X φ 𝒱 ∩ scaledOrbitSet D.X φ 𝒮 = scaledOrbitSet D.X φ (𝒱 ∪ 𝒮) := Set.ext fun y =>
     ⟨fun h => ⟨h.1.1, fun P p => p.elim (h.1.2 P) (h.2.2 P)⟩, fun h => ⟨zeroLocus_antitone subset_union_left h, zeroLocus_antitone subset_union_right h⟩⟩
-  have hAThreeMono : A 3 R ≤ A 3 N := hAThreeMono hRLeTripleIterate
+  have hAThreeMono : A 3 R ≤ A 3 N := A_mono_right2 hRLeTripleIterate
   have dX : coeffBound2 (A 3 N) (· ∈ natSmulCancels φ D.X) := by
     obtain ⟨𝓔, 𝓧, hEquationBounds, hEquationDescription⟩ := normExponent.eqn
     have : ∀ {x x' : Fin r → ℂ}, Eqv complexEquality (A 3 N) () x () x' → ∀ P ∈ 𝓔 ∪ 𝓧,

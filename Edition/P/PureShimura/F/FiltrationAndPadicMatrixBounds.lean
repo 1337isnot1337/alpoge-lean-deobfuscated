@@ -29,7 +29,7 @@ set_option maxHeartbeats 800000 in
 theorem degree_closure_realization (hCompat69 : NilpotentExpEstimates) (intervalGrading : GoodReductionBound2) (left_independent_input_proof : PadicCosetCountBound) : BoundedProjectorRealization := by
   intro c
   obtain ⟨hGradeFst, hSpec52⟩ := exists_level_constant hCompat69 c
-  obtain ⟨_, hGradeStep⟩ := hGradeStep intervalGrading c
+  obtain ⟨_, hGradeStep⟩ := exists_bounded_weight_projectors intervalGrading c
   obtain ⟨gradingExponent, intervalGrading⟩ := intervalGrading c
   refine ⟨0, fun C _ => ⟨hGradeFst + 3 + 2 * gradingExponent, fun n L l _ a β B δ w t d hB u ⟨sl, _, hu, hs⟩ => ?_⟩⟩
   obtain ⟨auxiliaryData, hSpec52⟩ := hSpec52 d.ok.1
