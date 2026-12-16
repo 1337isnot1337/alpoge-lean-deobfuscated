@@ -853,6 +853,40 @@ while $\sqrt{2d}\le\kappa$ covers the main term. Finally
 $r=4(d+1)(t+1)$ gives $\beta r=4(d+1)$, the radius inequality
 for $n=2$.
 
+#### Getting a nonvanishing binary certificate at a good prime
+
+Before choosing the point or the prime, the
+[depth-two construction](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L71-L90)
+(`P.M78530 65–84`) takes a nonzero bad-prime integer $\Delta$
+from the good-reduction bound at weights $(1,1)$. To fit its height into
+$k(1+\log\operatorname{binaryCoeffNorm} F)$, Lean first removes the
+maximum with $1$ in the norm bound: $F(1,0)\ne0$ implies that $F$
+has a nonzero integer coefficient, hence its norm is at least $1$.
+It then uses the numerical budget $8d(d+1)\le k$.
+
+At a prime $p>k$ with $p\nmid xyF(x,y)\Delta$, the
+[certificate call](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L91-L106)
+(`P.M78530 85–100`) uses $a^5\le k$ to obtain $a^5<p$
+and $d<p$. Since $p\nmid\Delta$, the latter inequality gives good
+reduction. The resulting
+[`RootApproxCertificate`](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryComponents.lean#L17-L27)
+(`P.M25128 11–21`) has the form
+$\mathcal A=\operatorname{Frob}(Y)^K B$, where $\operatorname{Frob}(Y)$
+is the Witt Frobenius substitution of the second variable. It has
+exact weight $E\le K+e$, with $B$ of weight at most $E-K$.
+
+In the [certificate proof](../Edition/P/Roth/R/RootApproxCertificateComponents.lean#L98-L142)
+(`P.M02504 92–136`), the auxiliary polynomial gives $B$ by reindexing,
+and its degree bound divided by $p$ pays for the weight beyond $K$.
+The expansion for a Frobenius power $K'\le K$ expresses
+$\operatorname{Frob}(Y)^{K'}B$ using products of the zeroth and first
+coefficients of the Witt evaluation of $F$. Every such product has
+one-slot weight $\nu$: the exponents are $p(\nu-j)$ and $j$, and
+the two weights are $1/p$ and $1$. This puts $\mathcal A$ in the
+weight ideal of $F$ at $\nu$. Finally the evaluation of the Frobenius
+factor is nonzero because $p\nmid y$, and $B$ has nonzero evaluation
+by the auxiliary polynomial's pairing condition.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
