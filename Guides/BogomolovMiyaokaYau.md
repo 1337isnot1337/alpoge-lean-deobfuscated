@@ -479,6 +479,24 @@ Hence $\{1,v\}$ generates the integral closure as an $\mathcal O\{x\}$-module (f
 by $v\notin\mathbb Q(x)$, then $p=0$ by transcendence), and `exists_dualising_nodal_derivation2 hj hH` supplies $\delta$ from the packaged Jacobian input and admissibility. Reduced fibres are
 `is_reduced_fibre_of_monic_discriminant` from monicity ([closure proof](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L160-L217)).
 
+Three integrality steps sit inside that skeleton. Each one is proved in the same module.
+
+An element $z$ integral over the adjoin ring is integral over the polynomial ring ([`curve_coordinates_integral_over_x`](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L72-L90)). Evaluation at $x$ maps polynomials onto the adjoin ring. A monic equation over the adjoin ring lifts to a monic equation over the polynomial ring, with the same degree. Evaluating its coefficients at $x$ recovers the original equation. The lifted polynomial therefore vanishes at $z$ in $K$.
+
+The polynomial ring has the rational function field as its fraction field ([`is_fraction_ring_polynomial_adjoin`](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L45-L71)). Injectivity of the map into $F⟮x⟯$ comes first, from transcendence of $x$ ([lines 36–44](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L36-L44)).
+
+Every element of $F⟮x⟯$ is a quotient $r(x)/s(x)$ for $r,s\in F[X]$ with $s(x)\ne0$. Let $O$ be the coefficient ring with fraction field $F$. Clear the coefficients of $r$ and $s$ separately, then cross-multiply the two denominators to write the same quotient using polynomials in $O[X]$.
+
+The numerator and denominator now have the same nonzero scalar factor, which cancels.
+
+Trace and norm integrality is the quadratic step ([`conj`](../Edition/P/SurfaceInequalities/P/PolynomialAlgebraOverSimpleAdjoin.lean#L91-L148)). Write $z=p+qy$ with $y^2=c$ and $y\notin F⟮x⟯$. If $q=0$, integrality of $z$ over the polynomial ring passes down to $p$, and integral closedness gives the two polynomials directly.
+
+If $q\ne0$, the polynomial $X^2-2pX+(p^2-q^2c)$ is monic and kills $z$. Its degree is two. The minimal polynomial of $z$ over $F⟮x⟯$ also has degree at least two, since degree one would put $z$, and then $y$, inside $F⟮x⟯$.
+
+So the two polynomials agree. Integrality over the polynomial ring identifies the minimal polynomial coefficients, up to sign, with $2p$ and $p^2-q^2c$. Those are the trace and norm in the skeleton above.
+
+Helpers below these three steps stay cited by statement. They include the squarefree lift, the reduced fibre input and the dualising derivation input.
+
 So the closure package `HasFiniteReducedNodalClosure O x y` — finite, reduced fibres, $\delta$ with $\delta(x)=-y$ dualising and nodal — is *proved* here modulo `hj`; `hj` (`JacobianDerivationExists`)
 is one of the packaged inputs `Inputs.final_consequence` components feeding `importedGlobalModelProof`
 ([SchemeSettingAndBmyInputs](../Edition/P/SurfaceInequalities/S/SchemeSettingAndBmyInputs.lean#L32)).
