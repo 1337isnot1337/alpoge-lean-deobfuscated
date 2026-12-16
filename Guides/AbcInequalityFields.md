@@ -368,18 +368,18 @@ A product perturbation bound, proved by induction on the factors, then gives rel
 It bounds the distance from each value $\mathrm{value2}\ s\ (c_i)$ to $G$ times a place coordinate vector.
 Summing over the $[F:\mathbb Q]$ place coordinates gives total error at most $3G/4$ at each infinite place ([lines 488–508](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L488-L508)).
 The conversion is [`bounded_trace_duals_of_approximation`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L233-L284).
-It takes values with house at most $2G$ whose total distance to $G$ times the place coordinate vectors is at most $3G/4$ at each place.
+It takes values with house at most $2G$ whose total distance to $G$ times the place coordinate vectors is at most $3G/4$ at each place ([lines 233–238](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L233-L238)).
 A weighted place estimate then bounds every $x$ by its trace pairings ([lines 154–226](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L154-L226)).
 It says $G/4$ times $\sum_w \mathrm{mult}(w)\,w(x)$ is at most $\sum_k |\mathrm{Tr}(x b_k)|$.
-The trace splits into a main term $G M_k$ from the scaled coordinate vector and an error term $R_k$.
-Writing $S$ for the weighted place sum, the real and imaginary parts at each place give $\sum_k |M_k|\ge S$. The absolute main terms therefore sum to at least $GS$.
-The error terms total at most $3GS/4$ by the approximation hypothesis. Subtracting leaves at least $GS/4$.
-So the trace pairing map $x\mapsto(\mathrm{Tr}(x b_k))_k$ is injective.
-After reindexing by the given equivalence, equal dimensions make it an equivalence, and the dual family is the preimage of the standard basis.
-Its pairings are therefore $1$ on the diagonal and $0$ off it.
+The trace splits into a main term $G M_k$ from the scaled coordinate vector and an error term $R_k$ ([lines 159–177](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L159-L177)).
+Writing $S$ for the weighted place sum, the real and imaginary parts at each place give $\sum_k |M_k|\ge S$ ([lines 178–199](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L178-L199)). The absolute main terms therefore sum to at least $GS$.
+The error terms total at most $3GS/4$ by the approximation hypothesis ([lines 200–213](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L200-L213)). Subtracting leaves at least $GS/4$ ([lines 214–225](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L214-L225)).
+So the trace pairing map $x\mapsto(\mathrm{Tr}(x b_k))_k$ is injective ([lines 240–265](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L240-L265)).
+After reindexing by the given equivalence, equal dimensions make it an equivalence, and the dual family is the preimage of the standard basis ([lines 245–247](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L245-L247) and [lines 266–269](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L266-L269)).
+Its pairings are therefore $1$ on the diagonal and $0$ off it ([lines 270–273](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L270-L273)).
 The house of a dual element is at most its weighted place sum ([lines 227–232](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L227-L232)).
-The estimate with total pairing $1$ then gives house times $G$ at most $4$.
-Together with the house input, that is the bounded trace dual frame.
+The estimate with total pairing $1$ then gives house times $G$ at most $4$ ([lines 274–283](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L274-L283)).
+Together with the house input, that is the bounded trace dual frame ([line 239](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L239)).
 For the coefficient bound, each slope has absolute value at most $1$ and each constant has absolute value at most $g$ ([lines 509–531](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L509-L531)).
 The weight $e^{\log(2g)|J|}=(2g)^{|J|}$ contributes one factor of $2g$ to each slope in $J$. Each weighted slope and each constant on the complement has absolute value at most $2g$.
 There are $\mathrm{dual}+1$ factors in all, so the product is at most $(2g)^{\mathrm{dual}+1}=2G$.
