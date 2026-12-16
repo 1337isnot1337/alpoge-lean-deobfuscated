@@ -87,6 +87,19 @@ Thus under $s\mapsto1-s$ the term $D^{s/2}a_i^s E_i(s)$ becomes the correspondin
 The algebra of positive real bases raised to complex powers is `w009331` in `P.M44861 16–33`.
 `P.M44861 122–153` sum these terms, divide by the order of the torsion subgroup of units and verify the formula on $\Re s>1$.
 
+<details>
+<summary>Where does the Dirichlet GRH proof branch off?</summary>
+
+Start at [`main_hypotheses_hold`](../Edition/P/ZeroEstimates/F/FieldHypothesesAssembly.lean#L18-L23) (`P.M26845 13–18`). The next theorem, `main_statement_proof`, feeds that record to the Dedekind criterion used above. A second caller, [`galois_shareKernelBound`](../Edition/P/ZeroEstimates/D/DirichletLFunctionZeroFreeAssembly.lean#L17-L25) (`P.M48669 11–19`), extracts unbounded limit data from the same record. It combines the resulting estimate with `frobeniusShare_isShare`. Together with `riemann_hypothesis` this supplies both arguments of [`dirichlet_grh_of_kernel_and_rh`](../Edition/P/ZeroEstimates/D/DirichletGRHFromShareKernelAndRH.lean#L17-L19) (`P.M01869 10–12`). Thus `dirichlet_grh` (`w644458`) is a parallel conclusion.
+
+The [two Dirichlet statements](../Edition/P/ZeroEstimates/D/DirichletZeroFreeRegionAndGRH.lean#L14-L20) (`P.M05715 9–15`) differ in scope. Nonvanishing for $\Re s>1/2$ excludes the pair $\chi=1,s=1$. The critical-line conclusion concerns every character but only zeros in $0<\Re s<1$. Here is how the proof passes between them.
+
+1. [Change level](../Edition/P/ZeroEstimates/Z/ZerosTransferToPrimitiveCharacter.lean#L15-L39) (`P.M85468 8–32`). The strip gives $s\ne1$ and $|\chi_{\rm prim}(p)p^{-s}|\le p^{-\Re s}<1$. No extra Euler factor can account for the zero.
+2. [Split on the conductor](../Edition/P/ZeroEstimates/D/DirichletGRHByPrimitiveReduction.lean#L18-L31) (`P.M80070 11–24`). Conductor one makes the primitive character principal, so ordinary RH applies. Otherwise primitivity rules out the principal character, and right-half-plane nonvanishing immediately excludes $\Re s>1/2$.
+3. [Reflect a left-hand zero](../Edition/P/ZeroEstimates/P/PrimitiveCharacterCriticalLineZeros.lean#L17-L55) (`P.M02609 9–47`). Write $\chi$ for the primitive character. From $L(\chi,s)=\Lambda(\chi,s)/\gamma_\chi(s)=0$, Lean needs $\gamma_\chi(s)\ne0$ to infer that the numerator vanishes. Parity selects $\Gamma_{\mathbb R}(s)$ or $\Gamma_{\mathbb R}(s+1)$, both at arguments of positive real part. Applying the functional equation to **the inverse character** puts $\Lambda(\chi,s)$ on the multiplying side and gives $\Lambda(\chi^{-1},1-s)=0$. Now `zero_div` suffices in the reverse direction. The inverse is still nonprincipal and $\Re(1-s)>1/2$, contradicting nonvanishing.
+
+</details>
+
 ## The input about primes
 
 [Arithmetic parameters and the finite bound](#passage-1-how-large-must-the-arithmetic-witness-be) · [Weighted integrability](#passage-2-why-a-one-sided-bound-gives-weighted-absolute-integrability) · [Source dictionary](#source-dictionary)
