@@ -12474,6 +12474,274 @@ The nonzero scalar action on $L$ allows cancellation and gives $\Delta(c)=0$.
 This proves agreement on all elements of $K$, not only on the rational function subfield.
 The use of separability is essential to this extension argument.
 
+##### The coefficient-space operations used for boxes
+
+The helpers in [P.M61148 9–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L9-L23) ([reading 14–28](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L14-L28)) work with sets of representing elements, not necessarily submodules.
+For the remainder of the proof write
+$$
+\mathcal W_\tau(U)=w380327(\tau,U),
+\qquad
+S_\tau(u,c)=v762676(\tau,u,c).
+$$
+The reindexing theorem w516983 turns any finite tuple with $u_i\in U$ into a member of $\mathcal W_\tau(U)$.
+The bijection with a finite initial segment preserves the finite sum and all membership conditions.
+The coefficient formula co is
+$$
+[\alpha]S_\tau(u,c)
+=\sum_i u_i\operatorname{algebraMap}_{F,K}([\alpha]\tau(c_i)).
+$$
+It follows directly by taking the coefficient of the finite sum defining $S_\tau$.
+The singleton representation with Taylor coefficient $1$ gives $C(u)\in\mathcal W_\tau(U)$ for every $u\in U$ (w848619).
+
+The product lemma w981774 assumes that $s\in\mathcal W_\tau(U)$ and $t\in\mathcal W_\tau(U')$, and that a set $W$ contains every product $uu'$ with $u\in U$ and $u'\in U'$.
+The representing tuples for the two series can be indexed by finite initial segments.
+The product is the filtered sum indexed by pairs of those indices:
+$$
+S_\tau(u,c)S_\tau(u',c')
+=
+S_\tau\big((u_i u'_j)_{i,j},(c_i c'_j)_{i,j}\big).
+$$
+This uses multiplicativity of the Taylor map and of the coefficient-field map, followed by distribution of the finite sums.
+Each first component lies in $W$ by the set-product hypothesis.
+Hence $st\in\mathcal W_\tau(W)$.
+This formulation applies to the singleton set of a scaling constant and to products of submodules, with the same proof.
+
+##### Boxes with no variables, powers and scaling
+
+The trivial-field lemma w277002 in [P.M61148 27–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L27-L31) ([reading 32–36](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L32-L36)) starts with a nonzero $k$-submodule $U$ of $K$.
+Choose a nonzero $u\in U$.
+Use the empty type for the variables of the coefficient field $k$ over itself.
+The empty tuple is a transcendence basis for $k/k$, and $k$ is finitely generated over itself; these are the two assertions of w763032 in [P.M09316 92–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L92-L94) ([reading 98–100](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L98-L100)).
+The derivation family and the weight function have no entries.
+The Taylor map is the structure map of $k$ into its formal power series ring.
+Its constant coefficient is the identity by w986258 (P.M09316 103–105; reading 109–111).
+There are no coordinate derivative identities to check.
+The constant series $C(u)$ lies in the filtered set by w848619 and has a unique lowest-weight coefficient at the zero exponent by w897811.
+The requirements of positive weights and exponent equal to $N$ in every coordinate are vacuous on the empty variable type.
+Thus the box over the coefficient field $k$ exists for every $N$.
+No assumption $1\in U$ is necessary.
+
+The power theorem w747348 in [P.M61148 32–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L32-L48) ([reading 37–53](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L37-L53)) takes a box over $F$ in $U$ of size $N$ and natural numbers $j,N'$ with $N'\le jN$.
+It keeps the Taylor frame, Taylor map and weight function of the original box.
+Let $\gamma$ be its exponent, with $\gamma_i=N$ for every $i$.
+By w220534 in [P.M09316 101–102](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L101-L102) ([reading 107–108](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L107-L108)), there is a finitely supported exponent $\delta$ with $\delta_i=N'$ for every $i$ and
+$$
+\delta\le j\gamma.
+$$
+The construction uses the finite variable type to regard the constant function with value $N'$ as a finitely supported function.
+The coordinate inequality follows from the hypothesis $N'\le jN$.
+
+First construct a witness of the larger exponent $j\gamma$ in $\mathcal W_\tau(U^j)$.
+For $j=0$ take $C(1)$, since the unit belongs to the zeroth submodule power.
+The unique minimum is at exponent zero.
+In the successor step multiply the witness for $j$ by the original witness for $\gamma$.
+The coefficient-space product lemma gives membership in $\mathcal W_\tau(U^{j+1})$.
+The lowest-weight product lemma gives the exponent $j\gamma+\gamma=(j+1)\gamma$.
+Thus every natural power, including zero, has the required witness at the multiplied exponent.
+
+To lower from $j\gamma$ to $\delta$, prove the closure condition of low for the set $\mathcal W_\tau(U^j)$.
+For a represented series $S_\tau(u,c)$ and variable $i$, take
+$$
+S_\tau(u,(D_i c_\ell)_\ell).
+$$
+The tuple of representing elements $u$ is unchanged and all new scalar entries are in $F$.
+It follows that the new series still belongs to $\mathcal W_\tau(U^j)$.
+Taking the coefficient at $\alpha$ gives
+$$
+\begin{aligned}
+[\alpha]S_\tau(u,D_i c)
+&=\sum_\ell u_\ell\operatorname{algebraMap}_{F,K}([\alpha]\tau(D_i c_\ell))\\
+&=(\alpha_i+1)\sum_\ell u_\ell
+\operatorname{algebraMap}_{F,K}([\alpha+e_i]\tau(c_\ell)).
+\end{aligned}
+$$
+The second equality uses the Taylor derivative law in the coefficient field, compatibility of the scalar map with natural-number scalars, and distribution of a common factor over the finite sum.
+The final expression is $(\alpha_i+1)[\alpha+e_i]S_\tau(u,c)$.
+Characteristic zero of $K$ lets low apply to these coefficients.
+It gives a series in the same filtered set with unique minimum at $\delta$.
+The original positive weights remain positive, and the new exponent equals $N'$ in every coordinate.
+This proves the box in $U^j$ of size $N'$.
+The inequality on sizes is sufficient: the proof need not divide $N'$ by $N$ or assume either is positive.
+
+The scaling theorem w583709 in [P.M61148 49–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L49-L53) ([reading 54–58](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L54-L58)) starts with a box over $F$ in a set $U$, a nonzero $c\in K$, and a set $U'$ containing $cu$ for every $u\in U$.
+Multiply its witness by $C(c)$.
+The constant witness has exponent zero, so the product lemma preserves the unique minimum exponent and all weights.
+The coefficient-space product lemma applied to $\{c\}$ and $U$ puts the product in $\mathcal W_\tau(U')$.
+Thus the same size $N$ is attained in $U'$.
+Taking $c=1$ gives the inclusion version of box monotonicity as a special case.
+
+##### Combining two transcendence bases and Taylor frames
+
+For the last clause of w075181 consider the tower $k\subseteq F\subseteq F'\subseteq K$.
+The first box is over $F$ with base field $k$ and representing submodule $U$ of $K$ over $k$.
+The second box is over $F'$ with base field $F$ and representing elements in the $F$-span of a second $k$-submodule $U'$ of $K$.
+Both have size $N$.
+Write their Taylor data as $(\sigma,t,D,\tau,\omega,\gamma)$ and $(\sigma',t',D',\tau',\omega',\gamma')$.
+The first tuple is a transcendence basis of $F/k$ and the second of $F'/F$.
+Their coordinates in $F'$ form a transcendence basis on the disjoint union $\sigma\oplus\sigma'$ by the tower basis lemma w398686.
+Finite generation of $F'/k$ follows by transitivity from the two Taylor-frame hypotheses.
+The analytic-frame theorem w846000 therefore gives derivations $E$ for this combined tuple.
+The Taylor existence theorem w785269 gives a map $\theta$ on $F'$ for this frame.
+Write $i_L,i_R$ for the two coordinate injections into the disjoint union.
+
+The relation theorem w243048, with its statement in P.M32657 63–65, applies to the upper coordinates and the inclusion $i_R$.
+The coordinates outside the range of $i_R$ are precisely the lower-field coordinates $t_i$, whose images lie in $F$.
+The first conclusion of that theorem gives
+$$
+E_{i_R(i)}(f)=D'_i(f)\qquad(f\in F').
+$$
+Here the comparison is on all inputs in $F'$, not only on the new basis elements.
+As $D'_i$ is an $F$-derivation, this derivative vanishes on the image of $F$.
+This is the relation used in the new-coordinate vanishing argument below.
+The proof uses the published relation theorem w243048 as an input, alongside the two frame-existence inputs.
+
+For the lower coordinates, duality of the combined frame says that
+$$
+E_{i_L(i)}(t_j)=\mathbf{1}_{i=j}
+$$
+in $F'$, where the lower tuple has been mapped into $F'$.
+The same identity holds for $D_i(t_j)$ in $F$.
+The derivation agreement theorem w833574 shows that $E_{i_L(i)}$ restricted to the image of $F$ agrees with $D_i$ followed by inclusion.
+Apply v387518 with $\phi=\operatorname{algebraMap}_{F,F'}$ and coordinate injection $i_L$.
+This gives, for every $f\in F$ and lower exponent $\alpha$,
+$$
+[(i_L)_*\alpha]\theta(\phi f)=\phi([\alpha]\tau(f)).
+$$
+For the upper coordinates apply the same comparison with the identity of $F'$ and injection $i_R$, using the relation theorem just established.
+For every $f'\in F'$ and upper exponent $\beta$ it gives
+$$
+[(i_R)_*\beta]\theta(f')=[\beta]\tau'(f').
+$$
+These two separate coefficient identities allow the two box witnesses to be transported to the same Taylor map.
+
+##### Lifting the first witness to the combined frame
+
+Let the lower witness be $s=S_\tau(u,c)$, with each $u_\ell\in U$ and $c_\ell\in F$.
+Define
+$$
+s_L=S_\theta(u,\phi\circ c).
+$$
+Its representing elements are still in $U$.
+For every lower exponent $\alpha$, the coefficient formula co and the first compatibility identity give
+$$
+[(i_L)_*\alpha]s_L=[\alpha]s.
+$$
+Indeed the two scalar maps from $F$ into $K$ agree by the field tower.
+The equality holds coefficient by coefficient, including the designated nonzero coefficient at $\gamma$.
+
+Now suppose an exponent $\beta$ of the combined series has nonzero coordinate at $i_R(i)$.
+For each lower scalar entry $c_\ell$, the derivative $E_{i_R(i)}(\phi(c_\ell))$ is zero by the relation theorem and $F$-linearity of $D'_i$.
+The Taylor recurrence for $\theta(\phi(c_\ell))$ therefore has the zero-derivative form of w684590.
+It follows that
+$$
+[\beta]\theta(\phi(c_\ell))=0.
+$$
+Applying the scalar map to $K$ and taking the finite sum gives $[\beta]s_L=0$.
+Thus $s_L$ has no nonzero coefficient with support outside the lower coordinates.
+This fact will discharge the extra-coordinate hypothesis of the lowest-weight copying lemma for the first witness.
+It is obtained from the derivative recurrence, not from an assertion that the two Taylor maps are definitionally the same on $F$.
+
+##### Rewriting the second witness with representing elements over the bottom field
+
+Write the upper witness as $s'=S_{\tau'}(u',c')$.
+Here each $u'_\ell$ lies in $\operatorname{span}_F U'$, and $c'_\ell\in F'$.
+For every $\ell$, finite-span membership gives a natural number $q_\ell$, entries $x_{\ell b}\in U'$ and coefficients $a_{\ell b}\in F$ satisfying
+$$
+u'_\ell=\sum_{b<q_\ell}
+\operatorname{algebraMap}_{F,K}(a_{\ell b})x_{\ell b}.
+$$
+The finite index type for the new representation is the dependent sum of the types $\mathrm{Fin}(q_\ell)$.
+For each pair $(\ell,b)$ use the representing element $x_{\ell b}$ and Taylor scalar $\phi(a_{\ell b})c'_\ell$ in $F'$.
+The resulting series is
+$$
+s_R=S_\theta\big((x_{\ell b})_{\ell,b},
+(\phi(a_{\ell b})c'_\ell)_{\ell,b}\big).
+$$
+It belongs to $\mathcal W_\theta(U')$ with no extra field-span condition on its representing elements.
+
+For an upper exponent $\beta$, take its embedded coefficient using the second compatibility identity:
+$$
+[(i_R)_*\beta]\theta(\phi(a_{\ell b})c'_\ell)
+=[\beta]\tau'(\phi(a_{\ell b})c'_\ell).
+$$
+Because $\tau'$ is an $F$-algebra map, its value on $\phi(a_{\ell b})$ is the constant series with that scalar.
+Consequently
+$$
+[\beta]\tau'(\phi(a_{\ell b})c'_\ell)
+=\phi(a_{\ell b})[\beta]\tau'(c'_\ell).
+$$
+Map the coefficient into $K$ and sum over the dependent pairs $(\ell,b)$.
+For each fixed $\ell$, the finite sum over $b$ gives $u'_\ell$ by the chosen span representation.
+Thus
+$$
+[(i_R)_*\beta]s_R
+=\sum_\ell u'_\ell\operatorname{algebraMap}_{F',K}([\beta]\tau'(c'_\ell))
+=[\beta]s'.
+$$
+The coefficient identity is only along the upper variables.
+Unlike the first witness, $s_R$ may have nonzero coefficients at exponents involving lower variables.
+The proof does not require these coefficients to vanish.
+
+##### Choosing the common weights and multiplying the witnesses
+
+Choose a natural number $M$ strictly larger than $W_{\omega'}(\gamma')$.
+In particular $M>0$.
+On the combined coordinates define the weights
+$$
+\widetilde\omega(i_L(i))=M\omega(i),
+\qquad
+\widetilde\omega(i_R(i))=\omega'(i).
+$$
+The weights on both groups are positive because the box weights are positive and $M>0$.
+Apply the copying lemma v602423 to $s_L$ and the lower injection with scale $M$.
+The embedded-coefficient hypothesis was proved above.
+For any exponent involving an upper coordinate, the coefficient of $s_L$ is zero, so the extra-coordinate hypothesis holds by contradiction.
+This gives
+$$
+L_{\widetilde\omega}(s_L,(i_L)_*\gamma).
+$$
+
+Apply the copying lemma to $s_R$ and the upper injection with scale $1$.
+Its embedded-coefficient hypothesis is the upper equality above.
+An exponent involving an outside coordinate now involves a lower variable $i_L(i)$.
+For that variable, positivity of $\omega(i)$ gives
+$$
+W_{\omega'}(\gamma')<M\le M\omega(i)
+=\widetilde\omega(i_L(i)).
+$$
+Thus the extra-coordinate hypothesis holds regardless of the coefficients at those exponents.
+This gives
+$$
+L_{\widetilde\omega}(s_R,(i_R)_*\gamma').
+$$
+The asymmetry of the two applications is important: one uses exact vanishing outside the old coordinates, the other a weight separation.
+
+Multiply the two witnesses.
+The coefficient-space product lemma with the representing submodules $U,U'$ shows
+$$
+s_Ls_R\in\mathcal W_\theta(UU').
+$$
+The lowest-term product lemma gives the unique minimum exponent
+$$
+\widetilde\gamma=(i_L)_*\gamma+(i_R)_*\gamma'.
+$$
+The coordinate formula w942729 in [P.M09316 95–100](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L95-L100) ([reading 101–106](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L101-L106)) proves
+$$
+\widetilde\gamma(i_L(i))=\gamma_i,\qquad
+\widetilde\gamma(i_R(i))=\gamma'_i.
+$$
+The two images are disjoint, so the other embedded summand has zero coordinate at each index of the specified group.
+Both original exponents equal $N$ at every coordinate; hence so does $\widetilde\gamma$.
+The combined basis and derivations give the required frame on $F'/k$, and $\theta$ has the required Taylor properties.
+The combined weight function is positive and the product has nonzero designated coefficient.
+All fields, basis data, weights and series now satisfy the box predicate for $k\subseteq F'\subseteq K$ and $UU'$.
+This proves the last clause of w230998.
+
+The four conclusions of the box-stability input are therefore obtained in w075181 with no alteration of the box size in the tower-product clause:
+the trivial coefficient-field box for nonzero $U$, powering with a possibly smaller target size, scaling by a nonzero constant, and the box on the product submodule.
+The assembly P.M40064 44 records the theorem using analytic frames, the restriction relation and Taylor expansion as its three published inputs.
+It is this exact stability result that is used in the dimension-induction argument when two independently obtained boxes have been rescaled to the same size.
+
 #### Elementary bounds and stability under products
 
 The integer estimate w914628 is proved in [P.M08380, lines 10–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L10-L19).
