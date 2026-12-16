@@ -3669,6 +3669,587 @@ $$
 The extra coordinate is included in the complementary product, but not in the relative monomial test.
 Homogeneity is what makes the latter sufficient to distinguish all support exponents.
 
+#### The explicit key witness
+
+[P.M69038, lines 10–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L10-L23) defines the original certificate w558391 and the spaces w467740.
+
+Return to the relative tuple $y$, indexed by $\kappa$, and the finite family $x$ in $R$.
+Write $V=\operatorname{span}_\Omega\{x_i\}$ and $W=\operatorname{span}_\Omega\{W_D(x\circ I)\}$, where $I$ runs over all augmented tuples of indices.
+The certificate requires $\{1\}\cup\operatorname{range}(y)\subseteq\operatorname{range}(x)$.
+It also requires $\Omega(x)=R$, $\theta\ne0$, $e>0$, and the inclusion
+
+$$
+ \operatorname{span}_\Omega\{\theta\}V^{N+e(r+1)+1}\subseteq W^eV^N.
+$$
+
+The family $x$ itself is finite; the space $W$ is finite-dimensional because the augmented index tuples form a finite set.
+For natural indices $a,w$, the associated space is
+
+$$
+ E_{a,w}=\operatorname{span}_\Omega\{\theta^a\}W^wV^{a-w(r+1)}.
+$$
+
+The subtraction in this definition is natural-number subtraction.
+In the application below, $a=r+2$ and $w=1$, so the exponent of $V$ is exactly one.
+
+[P.M35207, lines 132–165](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L132-L165); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L137-L170). Declaration v537254.
+
+The coefficient extraction must be incorporated into the certificate at the correct filtration degree.
+Use the parameters
+
+$$
+ a=r+2,\qquad m=ea+1,\qquad q=mj,
+ \qquad J+e\ell=eaj+1.
+$$
+
+The other numerical assumptions are $N\le J$ and $\ell\le aj$.
+Choose $s$ so that $aj=\ell+s$.
+Substitution into the equality for $J+e\ell$ gives $J=es+1$ by cancellation.
+Let $P$ be a nonzero homogeneous polynomial of degree $n=m\ell+\ell'<q+1$.
+The input relation is $dd'=P(f)$ with $d'\in V^{\ell'}$.
+Select $\beta$ in the support of $P$, so that $P_\beta\ne0$.
+
+Set $c_0=e(r+1)+1$.
+The first numerical identity in the proof is
+
+$$
+ J+sc_0=\ell'+(q+1)+\sum_b(q-\beta_b).
+$$
+
+To see the equality, the complement calculation gives
+
+$$
+ \sum_b(q-\beta_b)+m\ell+\ell'=(r+1)q.
+$$
+
+On the other hand, $m(\ell+s)=maj=aq=(r+2)q$.
+The left side $J+sc_0$ is $1+s(e+c_0)=1+sm$.
+The right side becomes $1+aq-m\ell$, which is the same natural number.
+This shows why the certificate shift is $e(r+1)+1$, including the final summand one.
+
+The second numerical identity concerns the powers of $\theta$:
+
+$$
+ (\theta^a)^{q+1}=(\theta^a)^J\theta^s\theta^{m\ell}.
+$$
+
+The exponent on the left is $a(q+1)$.
+The total exponent on the right is
+
+$$
+ aJ+s+m\ell=a(es+1)+s+m\ell
+             =a+ms+m\ell=a+aq.
+$$
+
+Only identities of nonnegative exponents are used; no inverse of $\theta$ is needed here.
+The equation for $J$ supplies exactly the exponent of the first factor.
+
+Take $v\in V$, $w\in W$, and a tuple $f$ with entries in $V$.
+The normalized determinant is assumed to satisfy $w=f_0^{r+1}\omega$.
+The product
+
+$$
+ b=d'v^{q+1}\prod_i f_i^{q-\beta_i}
+$$
+
+belongs to $V^{\ell'+(q+1)+\sum_i(q-\beta_i)}$.
+Indeed each factor is in its designated power of $V$, and subspace multiplication adds exponents.
+By the first numerical identity this is $V^{J+sc_0}$.
+Apply v509008 with $\eta=\theta^a$ and the given $w$.
+The resulting element
+
+$$
+ (\theta^a)^J w\theta^s b
+$$
+
+belongs to $(\operatorname{span}_\Omega\{\theta^a\}WV)^J$.
+Multiplying it by the generator $\theta^{m\ell}d$ places it in the required product with the singleton span.
+Finally multiply by the scalar $P_\beta^{-1}$.
+Scalar multiplication preserves that product subspace, and the inverse exists because $\beta$ belongs to the support.
+Thus the explicit witness is
+
+$$
+ g=P_\beta^{-1}(\theta^a)^Jw\theta^s
+       d'v^{q+1}\left(\prod_i f_i^{q-\beta_i}\right)\theta^{m\ell}d.
+$$
+
+Its construction depends on $v,w,d,d',P,\beta$ and the fixed numerical parameters.
+In particular the witness has been chosen before the scalar $c\in\Omega$ in the asserted Cartier identity.
+
+Let $C_1$ be the operator in the original coordinates and $C$ the operator in the normalized coordinates.
+The hypothesis relating them is $C_1(b\omega)=C(b)\omega$ for all $b$.
+The value at the top monomial of the original relative coordinates is prescribed by $C_1(cY)=\phi(c)$.
+For the image calculation use the second exponent identity, $dd'=P(f)$, and $w=f_0^{r+1}\omega$ to rewrite $g$ as
+
+$$
+ g=(\theta^a v)^{q+1} P_\beta^{-1}
+      P(f)\left(\prod_i f_i^{q-\beta_i}\right) f_0^{r+1}\omega .
+$$
+
+For any $c\in\Omega$, the semilinearity of $C_1$ pulls out $\theta^a v$.
+The operator comparison then moves $\omega$ outside the normalized operator.
+It remains to apply $C$ to
+
+$$
+ (c P_\beta^{-1})P(f)\left(\prod_i f_i^{q-\beta_i}\right)f_0^{r+1}.
+$$
+
+By v122109 its image is $f_0^{r+1}\phi(cP_\beta^{-1}P_\beta)$.
+The coefficient cancellation gives $\phi(cP_\beta^{-1}P_\beta)=\phi(c)$.
+After putting back the factors pulled outside the operator, we obtain
+
+$$
+ C_1(cg)=\theta^a v\,\omega f_0^{r+1}\phi(c)
+        =C_1(cY)\,\theta^a wv.
+$$
+
+The proof rewrites the powers and rearranges the remaining field multiplication; it does not use linearity of the Cartier operator over $\Omega$.
+The semilinearity is the reason for the exponent $q+1$ on the factor $\theta^av$.
+Both the filtration membership of $g$ and the equality for every $c$ are part of the conclusion.
+
+#### Changing coordinates and extending the key assertion to a span
+
+[P.M35207, lines 68–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L68-L82); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L73-L87). Declaration lead.
+
+Let $\Theta$ be the prescribed witness space, and let $S$ be a generating set in the target space.
+Assume for every $h\in S$ there exists $g\in\Theta$ such that
+
+$$
+ \forall c\in\Omega,\quad C(cg)=C(cY)h.
+$$
+
+This property extends to the span of $S$.
+For zero in the span, choose the witness zero.
+For the sum of two elements with witnesses $g_1,g_2$, take $g_1+g_2$ in $\Theta$.
+Additivity gives $C(c(g_1+g_2))=C(cY)(h_1+h_2)$.
+For a scalar multiple $bh$ with $b\in\Omega$, take $b^{q+1}g$ rather than $bg$.
+The witness belongs to $\Theta$ since that is an $\Omega$-subspace.
+The semilinearity and commutativity of multiplication give
+
+$$
+ C(cb^{q+1}g)=bC(cg)=C(cY)(bh).
+$$
+
+Span induction now proves the existential assertion for every $h$ in the target space.
+The scalar lift of the witness is essential: ordinary $\Omega$-linearity of $C$ is not an assumption.
+
+[P.M56365, lines 7–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M56365.lean#L7-L17); [reading edition](../Edition/P/AdditionalResults/C/CartierOperatorChangeOfCoordinates.lean#L12-L22). Declaration w683317.
+
+For the coordinate change let $h$ be the new full tuple, $D$ the original full derivation frame, and $\omega$ the determinant of the Jacobian of $h$ relative to $D$.
+Assume $\omega\ne0$.
+If $C_1$ denotes the original operator, define
+
+$$
+ C(b)=\frac{C_1(b\omega)}{\omega}.
+$$
+
+Distributivity and additivity of $C_1$ prove additivity of $C$.
+The base field has characteristic $p$ and the extension has characteristic $p$ by the injective algebra map.
+For $a,b$ in the extension,
+
+$$
+ C(a^pb)=\frac{C_1(a^p(b\omega))}{\omega}
+        =a\frac{C_1(b\omega)}{\omega}=aC(b).
+$$
+
+To verify the monomial axiom in the new tuple, use the determinant-weighted monomial identity w223089 with the original dual frame and original Cartier axioms.
+For an exponent vector $\alpha$ in $\{0,\ldots,p-1\}^{|\sigma|}$ it gives
+
+$$
+ C_1\left(\omega\prod_i h_i^{\alpha_i}\right)
+  =\begin{cases}\omega&\text{if every }\alpha_i=p-1,\\0&\text{otherwise}.\end{cases}
+$$
+
+Division by the nonzero determinant proves the corresponding normalized monomial axiom for $C$.
+The generation clause for the new tuple follows from w839729 with the old generation axiom and the new semilinearity and monomial axiom.
+Together these are the three clauses of the Cartier property for $h$.
+Multiplication of the defining quotient by $\omega$ proves the precise comparison $C_1(b\omega)=C(b)\omega$ needed by v537254.
+
+[P.M65332, lines 11–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M65332.lean#L11-L14); [reading edition](../Edition/P/AdditionalResults/K/KeyVanishingFromWronskian.lean#L16-L19). Declaration w678040.
+
+The base-coordinate tuple $t$ is embedded in $R$.
+In the full derivation frame $D$ the derivatives of $t$ give the columns of the identity indexed by the base-coordinate summand.
+Take the new tuple to be the concatenation of $t$ and $f_i/f_0$ for the relative indices.
+The relative part of its Jacobian is the ratio Jacobian used in w999414.
+By w325159 its determinant is also the determinant $\omega$ of the full Jacobian.
+Consequently the augmented determinant using only the relative derivations is $f_0^{r+1}\omega$.
+When it is nonzero, both $f_0$ and $\omega$ are nonzero.
+The preceding coordinate-change theorem is therefore applicable with unchanged base coordinates.
+
+[P.M32608, lines 13–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L13-L25) states the predicate w813283 and the characteristic-$p$ key theorem w369628.
+
+For subspaces $\Theta,F$, put $Y=\prod_i y_i^{p-1}$.
+The predicate w813283 is
+
+$$
+ \forall h\in F,\ \exists g\in\Theta,\ \forall c\in\Omega:
+                  C_1(cg)=C_1(cY)h .
+$$
+
+The related predicate w446596 also requires $C_1(g)\in F$ for every $g\in\Theta$.
+The key theorem proves the first predicate, w813283, and does not claim the additional containment required by w446596.
+The setting w309057 quantifies over a prime $p$, a perfect base field $k$ of characteristic $p$, and a compatible tower $k\subseteq\Omega\subseteq R$.
+It includes the coordinate frame on $\Omega$ for $t$ and the full coordinate frame on $R$ for $(t,y)$.
+The additive operator $C_1$ is assumed to satisfy the full Cartier property for that concatenated tuple.
+Besides the certificate, the key theorem assumes $a=r+2$, $m=ea+1$, $p=mj+1$, and $J+e\ell=eaj+1$.
+Its inequalities are $N\le J$, $0<J$, and $\ell\le aj$.
+For each augmented index tuple with nonzero Wronskian it assumes the existence of a relation $dd'=P(x\circ I)$.
+Here $d'\in V^{\ell'}$, $P$ is nonzero homogeneous of degree $m\ell+\ell'$, and $m\ell+\ell'<p$.
+These relations are required only for the nonzero Wronskians.
+
+[P.M65332, lines 16–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M65332.lean#L16-L44); [reading edition](../Edition/P/AdditionalResults/K/KeyVanishingFromWronskian.lean#L21-L49). Declaration v233583, proving w369628.
+
+The proof obtains a Cartier operator on $\Omega$ for the base tuple by w023119.
+Write $q=mj$, so $p=q+1$.
+With the specified value of $a$, the space $E=E_{a,1}$ becomes
+
+$$
+ E=\operatorname{span}_\Omega\{\theta^a\}WV
+  =\operatorname{span}_\Omega\{\theta^aW_D(x\circ I)x_i:I,i\}.
+$$
+
+The equality follows by rewriting the product of spans as the span of products.
+In particular it does not require that the listed products be linearly independent.
+The witness space is $E^J\operatorname{span}_\Omega\{\theta^{m\ell}d\}$.
+By lead, it is enough to prove the identity for each displayed generator of $E$.
+Fix $I,i$ and put $w=W_D(x\circ I)$ and $v=x_i$.
+
+If $w=0$, the generator $\theta^awv$ is zero.
+The zero witness belongs to the witness space and has zero Cartier image for every scalar.
+No homogeneous relation is invoked in this case.
+
+If $w\ne0$, the supplied hypothesis gives $\ell',d',P$ for this $I$.
+With $f=x\circ I$, w083681 gives $f_0\ne0$.
+The full-frame comparison w678040 gives $w=f_0^{r+1}\omega$ with $\omega\ne0$.
+Change the full Cartier coordinates to $(t,(f_i/f_0)_i)$ by w683317.
+The base tuple has not changed, so w392675 expresses the relative monomial rules for both operators in terms of the same base operator on $\Omega$.
+Thus the value $\phi(c)$ in the new relative top-monomial rule is $C_1(cY)$ for the original operator.
+Every $f_i$ and $v$ belongs to $V$ by the span definition, and $w\in W$ by its own index tuple.
+The normalized identity for $f$ follows by multiplying the ratio by $f_0$.
+The certificate inclusion, with its exponent reassociated, is the one required by v537254.
+That lemma supplies the desired witness for the fixed generator.
+Applying the span lemma proves w813283 for the target $E$ and witness space $E^J\operatorname{span}_\Omega\{\theta^{m\ell}d\}$.
+
+#### Specialization of determinants and homogeneous relations
+
+[P.M90873, lines 15–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L15-L22); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L21-L28). Declarations w510753, v099498 and w863920.
+
+The characteristic-zero reduction takes place over the algebraic closure of the rational numbers.
+For each finitely generated extension of that field, w510753 constructs the regular-extension data.
+An element algebraic over the base has irreducible minimal polynomial of degree one because the base is algebraically closed.
+A minimal polynomial of degree one implies the element belongs to the base field.
+This verifies the regularity clause; the finite-generation clause is the given hypothesis.
+The frame conversion v099498 retains the duality, algebraic independence, finite-dimensionality and remaining frame condition of the analytic frame.
+These are the exact components used by the reduction theorem for derivations.
+The monotonicity w863920 concerns the witness subspace in w813283.
+If $\Theta\subseteq\Theta'$ and a witness belongs to $\Theta$, the same witness belongs to $\Theta'$.
+All equalities for every scalar remain unchanged.
+It is unnecessary to prove any monotonicity of the Cartier operator itself.
+
+[P.M90873, lines 24–39](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L24-L39); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L30-L45). Declarations w964449 and w148570.
+
+Write $\bar z$ for the source's total residue function associated with a valuation ring.
+On integral elements it agrees with the actual residue homomorphism; outside the ring it is defined by a separate zero case.
+It is not a ring homomorphism on the entire fraction field.
+Accordingly the determinant lemma starts with a matrix $A$ over the field all of whose entries lie in the valuation ring.
+Using the membership proofs, form a matrix $B$ over the valuation ring with the same entries.
+The inclusion homomorphism sends $B$ to $A$.
+Commuting this homomorphism with determinants gives $\det A$ as the image of $\det B$.
+In particular $\det A$ is integral.
+Apply the residue ring homomorphism to $\det B$.
+It commutes with determinants and maps every entry of $B$ to the residue of the corresponding entry of $A$.
+Thus
+
+$$
+ \overline{\det A}=\det(\bar A).
+$$
+
+For the augmented Wronskian, assume every value $f_b$ lies in the valuation ring.
+Assume also each old derivation maps integral elements to integral elements and its residue agrees there with the new operator.
+In the value row all entries are integral by the hypothesis on $f$.
+In each derivative row integrality follows from the preservation condition on the corresponding derivation.
+After reduction, an entry in the value row is $\bar f_b$.
+An entry in a derivative row is $\overline{D_i(f_b)}=\bar D_i(\bar f_b)$.
+Consequently the entrywise reduced matrix is exactly the augmented matrix in the reduced tuple.
+The determinant lemma yields
+
+$$
+ \overline{W_D(f)}=W_{\bar D}(\bar f).
+$$
+
+The conclusion is an equality; nonvanishing of the right side does not follow just from nonvanishing of the left determinant before reduction.
+
+[P.M90873, lines 40–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L40-L59); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L46-L65). Declarations w841755, w191726 and v040221.
+
+For compatible coefficient and extension valuation rings, write $\mathcal R(U)$ for the residue-image span of a subspace $U$ over the residue coefficient field.
+The residue of an element of $U$ lies in this span by the defining generator inclusion.
+If $U\subseteq U'$, inclusion of the images followed by monotonicity of span gives $\mathcal R(U)\subseteq\mathcal R(U')$.
+These statements do not require that all elements of $U$ be integral.
+
+Take a polynomial $P$ over the coefficient field with all coefficients integral, and an integral tuple $x$ in the extension field.
+The reduced polynomial is explicitly the finite sum
+
+$$
+ Q=\sum_{\alpha\in\operatorname{supp}P}\overline{P_\alpha}X^\alpha.
+$$
+
+For an exponent $\alpha$ in the original support, its coefficient in $Q$ is $\overline{P_\alpha}$ by the coefficient formula for a finite sum of monomials.
+For an exponent not in the original support, the coefficient of $P$ is zero and its residue is zero.
+The coefficient of $Q$ there is also zero.
+Hence $\operatorname{coeff}_\alpha Q=\overline{\operatorname{coeff}_\alpha P}$ for every exponent, whether or not it belongs to the support.
+The support can shrink, since a nonzero integral coefficient may have zero residue.
+
+To prove compatibility of evaluation, expand $P(x)$ as a sum over the original support.
+Each monomial value is integral because every coordinate is integral and the valuation ring is closed under powers and finite products.
+The image in the extension of each coefficient is integral by the compatibility of the two valuation rings.
+Therefore every coefficient times its monomial value is integral, and so is their sum.
+The actual residue homomorphism preserves this finite sum.
+It preserves multiplication of the coefficient image by the monomial value.
+Compatibility of the scalar maps identifies the reduced coefficient image with the image of the reduced coefficient.
+Compatibility of the finite products and powers identifies the reduced monomial value with the monomial evaluated on $\bar x$.
+Summing these identities gives
+
+$$
+ Q(\bar x)=\overline{P(x)}.
+$$
+
+The integrality assumptions ensure that every use of the residue map on a sum or product is within its homomorphic domain.
+
+[P.M90873, lines 61–80](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L61-L80); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L67-L86). Declarations nz, w583709, w277002 and w747348.
+
+For a fixed nonzero element $a$ of one of the fields, eventual integrality holds both for $a$ and for $a^{-1}$.
+Intersect the two eventual conditions.
+At a prime satisfying both, the residue of their product is the product of their residues.
+Since their product is one, the residue of $a$ cannot vanish.
+This is the eventual nonzero assertion nz used below for a single coefficient.
+Eventual integrality of a nonzero element alone would not suffice.
+
+For a singleton subspace $\Omega a$, the finite-generation reduction theorem gives eventual equality
+
+$$
+ \mathcal R(\operatorname{span}_\Omega\{a\})
+     =\operatorname{span}_{\bar\Omega}\{\bar a\}.
+$$
+
+Here equality is eventual with respect to the prime filter, and is uniform in the compatible residue-ring structure at those primes.
+For a finite family $x$ and $V=\operatorname{span}_\Omega\operatorname{range}(x)$, its image family is $\bar x$.
+The finite-range power theorem gives eventual equality
+
+$$
+ \mathcal R(V^j)=\bar V^j,\qquad
+ \bar V=\operatorname{span}_{\bar\Omega}\operatorname{range}(\bar x)
+$$
+
+for each fixed exponent $j$.
+For a finitely generated subspace $U$, the power $V^j$ is also finitely generated.
+Apply eventual specialization of products to $U$ and $V^j$.
+Intersect it with the preceding power equality to obtain
+
+$$
+ \mathcal R(UV^j)=\mathcal R(U)\bar V^j .
+$$
+
+All these equalities refer to fixed finite data before choosing the sufficiently large primes.
+The proof does not assert that arbitrary subspace products commute with specialization at every prime.
+
+[P.M90873, lines 81–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L81-L94); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L87-L100). Declaration w455305.
+
+Fix a homogeneous multiplier relation $dd'=P(x\circ I)$ in characteristic zero.
+Assume $d'\in V^{\ell'}$, $P\ne0$, and $P$ is homogeneous of degree $n$.
+Choose one exponent $\beta$ with $P_\beta\ne0$.
+The previous nonzero lemma ensures $\overline{P_\beta}\ne0$ eventually.
+The strict bound $n<p$ holds eventually in the prime filter since $n$ is fixed.
+The equality $\mathcal R(V^{\ell'})=\bar V^{\ell'}$ also holds eventually.
+Add the integrality conditions for every coefficient in the finite support of $P$.
+Every coefficient outside the support is zero and therefore integral automatically.
+Add the integrality conditions for the finite tuple $x$, and separately for $d$ and $d'$.
+A finite intersection gives primes satisfying all of these requirements.
+
+Use v040221 to reduce the polynomial at such a prime.
+The coefficient at $\beta$ remains nonzero, so the reduced polynomial $Q$ is nonzero.
+For each nonzero coefficient of $Q$, the corresponding coefficient of $P$ was nonzero.
+It follows from the original homogeneity that this exponent has total degree $n$.
+Thus $Q$ is homogeneous of the same degree $n$.
+The element $\overline{d'}$ belongs to $\mathcal R(V^{\ell'})=\bar V^{\ell'}$.
+Since both $d$ and $d'$ are integral, reduce their product identity to obtain
+
+$$
+ \bar d\,\overline{d'}=\overline{dd'}
+   =\overline{P(x\circ I)}=Q(\bar x\circ I).
+$$
+
+This is the exact relation needed in the key theorem, with its degree strictly less than $p$.
+The argument does not claim that all original nonzero coefficients remain nonzero; one selected coefficient is enough.
+
+#### The characteristic-zero certificate implies the eventual key assertion
+
+[P.M67406, lines 13–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L13-L24) defines the eventual predicates w820043, w449706 and the assertion w197272.
+
+The filter in w820043 expresses eventual validity as the prime becomes sufficiently large.
+For each such prime it quantifies over compatible residue-ring structures, the additive operator $C_1$, and natural indices $j,J$.
+The operator must satisfy the Cartier property on the reduced full coordinate tuple.
+The equations are $p=mj+1$ and $J+N_0=(m-1)j+1$, where $N_0$ is the second numerical parameter of w820043.
+Its conclusion is the predicate specified for that prime, operator and index.
+In w449706 the specified predicate is w813283 with witness space $\mathcal R(E)^J\mathcal R(K)$ and target $\mathcal R(E)$.
+The conclusion w197272 uses $N_0=e\ell$, not the original certificate parameter $N$.
+It starts with $E=E_{r+2,1}$ and a nonzero $d\in V^{m\ell}$ such that $\theta^{m\ell}d\in K$.
+Here $K$ denotes an $\Omega$-subspace of $R$, not a coefficient field.
+
+[P.M90873, lines 96–115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L96-L115); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L102-L121). Declaration w067502, selection of frames and relations.
+
+The field $\Omega$ is finitely generated over the algebraic closure of the rationals.
+The analytic relative frame includes finite generation of $R/\Omega$.
+By transitivity $R$ is finitely generated over the same base.
+Apply w510753 to the two extensions to obtain the regular-extension data used by the residue system.
+The analytic frame existence input w846000 gives a frame $D_0$ on $\Omega$ for the base tuple $t$.
+The tower transcendence-basis result gives the concatenated tuple $(t,y)$ as a transcendence basis of $R$ over the base.
+Apply the same existence input to obtain a full frame $D'$ on $R$ for that tuple.
+The frame restriction input w243048 applies to the inclusion of the relative-coordinate summand in the full index set.
+Every full index outside that summand is a base-coordinate index; its corresponding element is the image of a coordinate $t_i$ of $\Omega$.
+The condition in the restriction input thus holds on all indices outside the image.
+It gives
+
+$$
+ D'_{\mathrm{inr}(i)}(b)=D_i(b)
+$$
+
+for every relative index $i$ and element $b\in R$.
+The full frame can therefore be used to specialize the original relative Wronskians.
+
+For each augmented index tuple $I$, distinguish whether $W_D(x\circ I)$ is zero in characteristic zero.
+If it is zero, its total residue is zero at every prime, so the implication with nonzero reduced determinant as hypothesis is vacuous.
+If it is nonzero, apply the homogeneous-completion assertion w859282 to the given nonzero $d\in V^{m\ell}$.
+This produces a relation with $d'\in V^{\ell'}$ and $P$ nonzero homogeneous of degree $m\ell+\ell'$.
+Apply w455305 to these fixed witnesses.
+Eventually, whenever the reduced determinant is nonzero, there is a relation with the required exact degree and with $m\ell+\ell'<p$.
+The index set consists of maps from a finite augmented set to the finite family index set.
+It is finite, so the eventual statements can be imposed simultaneously for every $I$.
+The order of choices matters: the witnesses are obtained in characteristic zero and only afterwards is the prime chosen sufficiently large.
+
+[P.M90873, lines 116–127](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L116-L127); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L122-L133). The joint eventual conditions.
+
+The Wronskian span $W$ is finitely generated, since its displayed generating family is finite.
+Unfold w449706 and w820043, and intersect the finite family of eventual conditions used in w067502.
+The first group consists of the simultaneous relation assertions, the residue-field structure conditions for the base, $\Omega$ and $R$, and the compatibility conditions for their residue maps.
+The second group specializes the frame for $t$ on $\Omega$ and the full frame for $(t,y)$ on $R$.
+The third group includes the bound
+
+$$
+ p>m(N+e\ell+\ell+1)+1
+$$
+
+as well as integrality of every $x_i$, of $\theta$, and of $d$.
+The fixed nonzero $\theta$ has nonzero residue eventually by nz.
+The finite-family specialization also supplies the needed field-generation result for the reduced family $\bar x$.
+
+The remaining conditions specialize precisely the subspace products of the certificate.
+For its left side, specialize the product of the singleton span of $\theta$ and $V^{N+e(r+1)+1}$.
+Specialize that singleton span itself.
+For its right side, specialize the product $W^eV^N$, using finite generation of $W^e$.
+Specialize the power $W^e$ by the finite range of augmented determinants.
+To specialize $E$, use the product of $\operatorname{span}\{\theta^{r+2}\}W$ with the power $V^{(r+2)-(r+1)}$.
+Specialize the first two factors using the singleton span and the finite determinant family at power one.
+Finally specialize the singleton span of $\theta^{r+2}$ itself.
+Each condition is an eventual equality or structure assertion for fixed finite data.
+Their intersection is again eventual; the proof does not require a common bound for an infinite family of polynomial relations.
+
+[P.M90873, lines 128–138](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L128-L138); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L134-L144). Compatibility of the reduced frames.
+
+For each prime in the intersection, the residue scalar maps form a tower.
+To prove the tower identity, lift an element of the base residue field to the base valuation ring.
+Both compositions of scalar maps on that lift become the residue of its image in $R$ by compatibility.
+Surjectivity of the residue map proves equality on the entire base residue field.
+The residue of the concatenated tuple is consequently
+
+$$
+ \overline{(t,y)}=(\bar t,\bar y)
+$$
+
+with the first summand embedded by the residue scalar map from $\bar\Omega$ to $\bar R$.
+The equality on the relative summand is definitional.
+The equality on the base summand is the compatibility of its scalar image with reduction.
+Rewrite both the specialized frame condition and the Cartier hypothesis using this equality of tuples.
+
+Let $D_{\mathrm{full},p}$ be the reduced full frame, and $D_p$ its relative part.
+The specialization of $D'$ says that for every integral element its derivative is integral and the residue agrees with the corresponding reduced derivative.
+Replace the old relative part of $D'$ by $D$ using the frame restriction identity proved before specialization.
+Every entry of $x\circ I$ is integral by the joint condition.
+Apply w148570 to get, for each augmented tuple,
+
+$$
+ \overline{W_D(x\circ I)}=W_{D_p}(\bar x\circ I).
+$$
+
+Thus the reduced generating family of determinants is exactly the augmented determinant family of the reduced frame.
+Taking spans gives the equality needed to identify $\mathcal R(W)$ with the reduced determinant span, using the finite-family span theorem.
+
+[P.M90873, lines 139–147](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L139-L147); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L145-L153). The reduced certificate and the space $E$.
+
+Put $V_p=\operatorname{span}_{\bar\Omega}\operatorname{range}(\bar x)$ and $W_p=\operatorname{span}_{\bar\Omega}\{W_{D_p}(\bar x\circ I)\}$.
+The reduced range still contains one and the range of $\bar y$.
+Indeed apply the residue function to the original range inclusion and use $\bar 1=1$.
+The field-generation condition follows from the finite-family specialization result for the original generating family.
+The nonzero residue of $\theta$ was included explicitly in the eventual conditions.
+The inequality $e>0$ is unchanged, since it is an inequality of natural numbers.
+For the inclusion of the certificate, apply monotonicity of residue-image spans to the original inclusion.
+By the left-side product and singleton equalities its reduced left side is
+
+$$
+ \operatorname{span}_{\bar\Omega}\{\bar\theta\}
+       V_p^{N+e(r+1)+1}.
+$$
+
+By the right-side product and power equalities, and the reduced determinant-family equality, its right side is $W_p^eV_p^N$.
+These are all five clauses of the reduced certificate w558391.
+
+The specialization of $E$ is exact as well.
+The three selected product and singleton equalities identify it with
+
+$$
+ \mathcal R(E)=
+   \operatorname{span}_{\bar\Omega}\{\overline{\theta^{r+2}}\}
+        W_p V_p^{(r+2)-(r+1)}.
+$$
+
+Integrality of $\theta$ gives $\overline{\theta^{r+2}}=\bar\theta^{r+2}$.
+The natural subtraction in the exponent of $V_p$ equals one.
+Thus this is $E_{r+2,1}$ for the reduced certificate.
+In particular the proof transfers the actual subspace appearing in the target, not only an upper bound for its dimension.
+
+[P.M90873, lines 148–157](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L148-L157); [reading edition](../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L154-L163). Application of the key theorem.
+
+The hypotheses of w820043 give $p=mj+1$ and $J+e\ell=(m-1)j+1$.
+Since $m=e(r+2)+1$, the latter becomes $J+e\ell=e(r+2)j+1$.
+The strict prime bound implies $m(N+e\ell+\ell+1)<mj$.
+As $m>0$, cancellation gives $N+e\ell+\ell+1<j$.
+In particular $\ell\le j$.
+Since $r+2\ge1$, one has $j\le(r+2)j$.
+The positive $e$ also gives $j\le e(r+2)j$.
+Combining the equality for $J+e\ell$ with these inequalities proves $N\le J$ and $0<J$.
+It also gives the required $\ell\le(r+2)j$.
+All numerical hypotheses of w369628 hold with $a=r+2$.
+
+Use the reduced certificate, the specialized base and full frames, the given reduced Cartier operator and the simultaneous homogeneous-relation assertion.
+For a tuple whose reduced Wronskian is nonzero, rewrite it as the residue of the old Wronskian, then apply that assertion.
+The key theorem now supplies w813283 with target $\mathcal R(E)$ and witness space
+
+$$
+ \mathcal R(E)^J\operatorname{span}_{\bar\Omega}
+                   \{\bar\theta^{m\ell}\bar d\}.
+$$
+
+The assumption $\theta^{m\ell}d\in K$ implies its residue lies in $\mathcal R(K)$ by the generator inclusion.
+Integrality of $\theta$ and $d$ identifies that residue with $\bar\theta^{m\ell}\bar d$.
+The singleton span of this element is therefore contained in $\mathcal R(K)$.
+Multiplying the inclusion by $\mathcal R(E)^J$ gives the inclusion of the two witness spaces.
+Apply w863920 to enlarge the witness space to $\mathcal R(E)^J\mathcal R(K)$.
+For each target element the original witness and all its scalar identities remain valid.
+This proves the predicate w449706 with numerical parameter $e\ell$, hence the assertion w197272.
+Because the prime was arbitrary in the joint eventual conditions, the conclusion has the original eventual quantifiers over compatible structures, operators and indices.
+
+[P.M30292, lines 92–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M30292.lean#L92-L94) records the assembly: w039880 is w369628 by v233583; w859924 is w859282 by w446696; and w824007 applies w067502 to those two assertions and the frame existence and restriction inputs w018664 and w617276.
+The result is the key spanning step used later in the fibre-power argument.
+
 ### From unit polynomial evaluations to adapted bases
 
 The valuation condition used in the height argument is obtained by [P.M68881 13–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L13-L47) (original `w982965`, reading `adapted_of_unit_polynomial_evaluations`) and [67–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L67-L73) (original `w331963`). Let $K/k$ be a field extension with a transcendence basis $z$ of size $n$, and let $O$ be a valuation subring of $K$ with multiplicative valuation $v$. Suppose $w$ is a tuple of length $r$ with $n\le r+1$, and that
