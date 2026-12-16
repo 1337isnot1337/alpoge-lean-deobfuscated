@@ -1,7 +1,7 @@
 /- Reading edition
-Derives from the core foundations a bound on products of coordinates under a
-nonarchimedean absolute value, using that the norm of a finite sum is bounded by the
-maximal summand norm.
+Bounds multilinear contractions at both archimedean and
+nonarchimedean absolute values. In the nonarchimedean case a common
+upper bound on the individual summands also bounds their sum.
 -/
 
 import P.Varieties.E.EffectiveBoundsRoadmap

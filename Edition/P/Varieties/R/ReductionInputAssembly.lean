@@ -1,6 +1,6 @@
 /- Reading edition
-Assembles the core hypotheses, reduction inputs, height extension bound and bounded height
-finiteness into the weighted perturbation statement and its base case for model ideals.
+Combines reduction, height comparison and finiteness at bounded height. For a positive first parameter, coefficient
+control gives controlled approximation. Taking the second parameter to be zero gives the torsion result.
 -/
 
 import P.Varieties.S.SpecializationLiftAndClearing

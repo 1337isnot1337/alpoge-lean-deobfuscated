@@ -271,6 +271,26 @@ Applying the conjugation property twice returns each element of $M$ to itself, w
 `P.M98843 56–62` constructs entire $\Xi_i$ satisfying
 $\Xi_i(s)=s^{e_i}\Gamma_{\mathbb R}(s)^{a_i}\Gamma_{\mathbb R}(s+1)^{b_i}F_i(s)$ for $\Re s>0$.
 
+The completed factor comes from `w112399`
+([statement](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L62-L68), `P.M98843 56–62`).
+The realization input `hR` turns $\psi_i$ into a Hecke character $c$ over the fixed field of $H_i$.
+A place-count lemma then fixes $a_i$ and $b_i$ from the real and complex place counts of that field and the support of $c$
+([exponents](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L70-L78), `P.M98843 64–72`).
+On $\Re s>1$, $F_i$ is $(s-1)^{e_i}$ times the Hecke $L$-function of $c$
+([identification](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L79-L83), `P.M98843 73–77`).
+The archimedean factor of $c$ splits as $\Gamma_{\mathbb R}(s)^{a_i}\Gamma_{\mathbb R}(s+1)^{b_i}$
+([gamma factor](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L84-L90), `P.M98843 78–84`).
+The continuation input `hH` supplies an entire completed function $\xi$ for $c$.
+When $\psi_i$ is trivial, $\Xi_i$ is $\xi$ itself.
+Otherwise $\Xi_i$ is $\xi$ divided by $s$ and then by $s-1$, written with `dslope` so the result stays entire
+([the entire factor](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L91-L99), `P.M98843 85–93`).
+Both sides of the displayed identity are analytic for $\Re s>0$ and agree for $\Re s>1$, so they agree on the larger half-plane
+([extension](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L28-L60), `P.M98843 22–54`).
+The last calculation splits on whether $\psi_i$ is trivial.
+In the nontrivial case $c$ is not principal, and the values of $\xi$ at $0$ and $1$ make the two `dslope` factors collapse to $\xi(s)/(s(s-1))$
+([the two cases](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L108-L130), `P.M98843 102–124`).
+The inputs `hH` and `hR` are hypotheses here. Their own proofs are not traced in this passage.
+
 Why can the proof use $\Xi_i(z)\ne0$ when $\Re z\ne1/2$?
 `P.M73415 18–49` groups all powers of $\psi_i$.
 The sum of the corresponding induced characters is induced from the trivial character on the kernel.
@@ -908,7 +928,7 @@ This translation verifies every cited line above directly from the recovered sou
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package). Its input `w055356` (`P.M87396:72–73`) is traced in the same passage.
 - The arithmetic estimate `w285283` and the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`).
-- The assembly inputs `w112399`, `w685711`, `w131417`, `w566170`, `w074658`, `w254530` (called at `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:148`, `P.M29129:93`). The input `w201118` is traced where it is first used above; its packages `hH` and `hR` remain hypotheses there.
+- The assembly inputs `w131417`, `w254530` (called at `P.M29129:104`, `P.M29129:93`). The inputs `w201118` and `w112399` are traced above with `hH` and `hR` as hypotheses.
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.

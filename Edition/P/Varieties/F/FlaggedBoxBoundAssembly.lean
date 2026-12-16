@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a flagged box bound predicate for Gaussian filtration data and assembles it from
-integral log expansions, prime-to-degree criteria, frame Jacobian data and definability
-inputs into computable bounds.
+Defines the general position condition on a homogeneous polynomial system and
+derives it uniformly from definability. Combines the resulting Jacobian and projection
+bounds with integral model estimates to obtain a computable finiteness bound.
 -/
 
 import P.Varieties.D.DerivationFrameProgramStatements

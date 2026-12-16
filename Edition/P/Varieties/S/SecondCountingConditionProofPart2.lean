@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds Jacobian determinants through span conditions on derivation vectors, builds
-subalgebras of regular elements with valuation properties, and assembles the geometric
-inputs to establish the second counting condition in the general type case.
+Bounds Jacobian determinants using spans of derivation vectors. For a valuation ring and
+a chosen submodule, forms the subalgebra of elements in the ring whose derivation
+vectors lie in that submodule. Uses it to deduce generation by derivations from a model.
 -/
 
 import P.Varieties.H.HeightIngredientInterfaces

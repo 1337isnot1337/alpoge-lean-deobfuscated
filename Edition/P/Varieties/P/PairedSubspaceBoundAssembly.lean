@@ -1,7 +1,7 @@
 /- Reading edition
-Defines a paired subspace bound and a discriminant-uniform height statement, then combines
-definability, toolkit and computability inputs to derive computable bounds and weighted
-perturbation results.
+Defines a bounded tuple with control of both the Jacobian and the
+change of coordinates. Uses effective data and reduction of forms to
+derive a discriminant bound and a controlled approximation theorem.
 -/
 
 import P.Varieties.D.DerivationFrameProgramStatements

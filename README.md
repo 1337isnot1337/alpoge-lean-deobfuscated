@@ -2,7 +2,7 @@
 
 **Work in progress.** We are making all 41 [Alpöge–Anonymous–Claude results](https://math.mit.edu/~drew/alpoge-anon-claude/) readable in Lean. The [proof library](Edition/) keeps the authors’ statements, hypotheses and proof steps. Each renamed file can be converted back to the published source, byte for byte.
 
-**Review branch.** This revision incorporates the [rational abc audit](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) and replaces the remaining six-digit identifiers in the proof bodies. The counters below keep only checks whose inputs still match. The [last fully checked revision](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/2db6e62680cb06c71a6b12766398e5aed0f13891) covers all 41 results.
+**Review branch.** This revision incorporates the [rational abc audit](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) and replaces the remaining six-digit identifiers in the proof bodies. The counters below keep only checks whose inputs still match. The [last fully checked revision](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/tree/9780e3dae32be75ae2d8cb1ce3e3bfa6e087500b) covers all 41 results.
 
 [Open the theorem](Edition/Statements/AbcInequalityRationalsProved.lean#L21-L22) · [Follow the argument](RATIONAL_ABC.md) · [Browse all results](Edition/STATUS.md#proofs) · [Contribute](CONTRIBUTING.md)
 

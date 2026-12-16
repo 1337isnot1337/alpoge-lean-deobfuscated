@@ -1,6 +1,6 @@
 /- Reading edition
-Proves from the core foundations that the second counting condition holds, using addition
-laws for ideals and a cut-off construction.
+Deduces generation by derivations from a model. After choosing homogeneous generators for the saturated
+ideal, the proof transports the generating property along the isomorphism between generic points.
 -/
 
 import P.Varieties.E.EffectiveBoundsRoadmap

@@ -1,6 +1,6 @@
 /- Reading edition
-Proves that separating section data at a generic point forces the function field to have
-general type, assuming the core foundations and the asymptotic restriction property.
+Uses the core hypotheses and a frame witness to show that
+separating sections at the generic point imply general type.
 -/
 
 import P.Varieties.E.EffectiveBoundsRoadmap

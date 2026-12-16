@@ -1,7 +1,7 @@
 /- Reading edition
-Proves the primary height bound for general-type ideals with bounded projections from the
-core foundations, using a computable direction choice and closure of computable functions
-under addition.
+Gives an explicit bound for projection heights. The proof checks that the
+formula is computable using closure under addition, multiplication and
+exponentiation together with the bound supplied by the core hypotheses.
 -/
 
 import P.Varieties.F.FinitenessReductionRoadmap

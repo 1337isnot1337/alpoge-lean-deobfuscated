@@ -1,6 +1,6 @@
 /- Reading edition
-Combines level weight bounds, valuation inputs, asymptotic restriction and valuative
-homogeneous lifts to prove that general type generic points admit separating section data.
+Uses a computable monotone majorant of the generation degree bound to choose a uniform level. A
+frame witness and a valuative homogeneous lift then give sections for a system of general type.
 -/
 
 import P.Varieties.E.EffectiveBoundsRoadmap
