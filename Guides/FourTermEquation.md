@@ -268,6 +268,236 @@ Lines `248–254` ([254–260](../Edition/P/Arithmetic/F/FourTermHeightBoundsOve
 
 After a mixed-exponent theorem `w785177` ([`logHeight_powers_le_ack`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L284-L297), `P.M02276 278–291`) — which assumes a finite prime set $S$, tuples $c,x\in F^4$ and $n\in\mathbb N^4$ with $n_j\ge 7$ for all $j$, $n_i\ne 8$ for at least one $i$, `NondegenerateZeroSum (j ↦ c_j x_j^{n_j})`, and for every $v\notin S$ that $v(c_j)=1$ and $v(x_j)\le 1$ for all $j$ with $v(x_l)=1$ for some $l$, passing that index $i$ to `w920736` to prove $h(j\mapsto c_j x_j^{n_j})\le\mathrm{ack}(13,28)\,W(S)+\mathrm{ack}(13,d+28)(1+\log|\Delta|)$ — the uniform-exponent theorem `w973136` ([`exponent_mul_logHeight_le_ack`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L300-L311), `P.M02276 294–305`) takes $N\in\mathbb N$ with $N\ge 7$ and $N\ne 8$, tuples $c,x\in F^4$, and `NondegenerateZeroSum (j ↦ c_j x_j^N)`. It extracts $c_j\ne0$, writes $x^N=c^{-1}s$ coordinatewise so $N h(x)\le h(c^{-1})+h(s)$, and calls `w920736` with $i=0$, $S=\{v : \exists j,\,v(c_j)\ne 1\}$ (finite by `w900915`, [`finite_setOf_valuation_ne_one`](../Edition/P/Arithmetic/T/TwistedPowerFinitenessReduction.lean#L14-L17), `P.M06116 8–11`), and `v455516` at $t=1$. This yields the desired estimate with $A(d+28)$, exported as `FourNonzeroTermsHeightBound` at [`P.M71664 9`](../Edition/P/Arithmetic/B/BranchConfigurationInputs.lean#L15) (`v211985`, `four_nonzero_terms_height_bound`). At $N=8$ the order test breaks down. This explains the exclusion in this argument without deciding the bound at that exponent.
 
+## The function-field and local inputs
+
+The dichotomy `w230105` ends in an `OctavicParametrization` branch. This section follows the proof one level down, into `P.M07758` ([`FourPointHypothesesAssembly`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L103-L178)). That module combines imported reductions into twelve theorems. What follows is an outline. Each paragraph states what a Lean statement says and which results it is built from. Long proofs are summarized and marked as summaries. Constants appear only where the Lean text has them.
+
+### Where the assembly enters
+
+`ack_bound_holds` (`w964264`) is proved from `w703992` ([`uniform_count_consequences_hold`](../Edition/P/Arithmetic/E/ExplicitFourTermPowerSumBounds.lean#L62-L68), `P.M84640 56–62`). Its type `v534810` ([`HeightBoundStatement2`](../Edition/P/Arithmetic/U/UniformQuadrupleHeightReduction.lean#L45-L48), `P.M03121 40–43`) has the shape of `w230105`. For every number field $F$ and every `NondegenerateZeroSum s`, either $\iota\circ s$ has an octavic parametrization or $h(s)$ is bounded by a multiple of `smallOrderCount s` plus a discriminant term. The proof applies `uniform_count_consequences_of_bounds` ([`P.M59884 23`](../Edition/P/Arithmetic/U/UniformCountConsequencesAssembly.lean#L28)). Its type `UniformCountReduction` ([`P.M03121 120–121`](../Edition/P/Arithmetic/U/UniformQuadrupleHeightReduction.lean#L125-L126)) has seventeen propositional hypotheses. The tenth is `v028199` ([`ApproximationDichotomy`](../Edition/P/Arithmetic/U/UniformQuadrupleHeightReduction.lean#L102-L103), `P.M03121 97–98`). For every plane-curve model `IsPlaneCurveModel n c f Φ L x y` over $\mathbb C$, it asserts either a weighted place-count inequality `w133511` ([`PlaceCountInequality`](../Edition/P/Arithmetic/U/UniformQuadrupleHeightReduction.lean#L70-L73), `P.M03121 65–68`) or an `OctavicParametrization` of the tuple `ratio_scalar_descends c 1 x y` in $\overline L$. Another hypothesis, `w733592` ([`GenericRelationSpecialization`](../Edition/P/Arithmetic/U/UniformQuadrupleHeightReduction.lean#L106-L107), `P.M03121 101–102`), carries that octavic parametrization back to $\iota\circ s$ over $F$. This is the exceptional branch of `w230105`.
+
+At [`P.M84640 61`](../Edition/P/Arithmetic/E/ExplicitFourTermPowerSumBounds.lean#L67), `ApproximationDichotomy` is supplied as `uniform_power_four_mass_gap2 sectionMassDefect integral_basis_criterion function_field_main_theorem`. The first function ([`P.M29548 4665`](../Edition/P/Arithmetic/C/ComplexCurvePlacesAndDiophantineBounds.lean#L4671)) has type `w625959` ([`ReductionImplication`](../Edition/P/Arithmetic/U/UniformQuadrupleHeightReduction.lean#L124), `P.M03121 119`):
+
+$$
+\texttt{Specialization3}\to\texttt{LowGenusModelExistence}\to\texttt{LowGenusQuadrilateralConclusion}\to\texttt{ApproximationDichotomy}.
+$$
+
+So the guide needs three results from `P.M07758`. The other nine theorems feed these three. Separately, `BranchConfigurationInputs` reuses `integral_basis_criterion` and `quadratic_cover_case` at [`P.M71664 11–14`](../Edition/P/Arithmetic/B/BranchConfigurationInputs.lean#L17-L20).
+
+### Valuations, derivations and three kinds of solution
+
+The function-field arguments use the value group `Γ = WithZero (Multiplicative (ℝ ×ₗ ℤ))` ([`P.M67850 7–10`](../Edition/P/Arithmetic/V/ValuationComplexesAndApproximateDerivations.lean#L13-L16)). For $\gamma\ne0$, `size2 γ` is the real component and `secondaryOrder γ` (`w875373`) is **minus** the integer component. Among nonzero values with the same `size2`, a smaller `secondaryOrder` gives a larger value in the lexicographic order. So `secondaryOrder` behaves like an order of vanishing, with the same sign as $\mathrm{ord}_v$ in the guide. A valuation is *geometric* (`w877358`, [`IsGeometricValuation`](../Edition/P/Arithmetic/D/DerivationAtlasStructures.lean#L16), `P.M20165 10`) when every `size2` is $0$ and constants have `secondaryOrder` $0$.
+
+For $u\in F^4$ and a valuation $w$, write $M_w(u)$ for `n746359` ([`maxCoordValuation`](../Edition/P/Arithmetic/S/SeventhPowerDifferentialInvariants.lean#L35), `P.M57097 28`), the supremum of $w(u_i)$ over $i\in\{0,1,2,3\}$. The quantity `v121985` ([`normalizedCoordOrder`](../Edition/P/Arithmetic/F/FourTermValuationAndSymbolConditions.lean#L81), `P.M22735 72`) is `secondaryOrder (w (u i)) − secondaryOrder (M_w(u))`. When all four coordinates are nonzero, at a geometric place this is $\mathrm{ord}(u_i)-\min_j\mathrm{ord}(u_j)\ge0$. It is the function-field version of the guide's $m_j$. The predicate [`AtNormalizedPlaces K u P`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L22) (`P.M60413 17`) requires `P i (normalizedCoordOrder v u i)` at every geometric $v$ that has an element of `secondaryOrder` $1$. The recurring hypothesis is `AtNormalizedPlaces K u (fun _ e => e = 0 ∨ 7 ≤ e)`. This is the analogue of “every $m_j$ is zero or at least seven”.
+
+Two more structures recur:
+
+* `v090508` ([`IsApproximateDerivation2 p w δ`](../Edition/P/Arithmetic/V/ValuationComplexesAndApproximateDerivations.lean#L20-L23), `P.M67850 14–17`). The defects of additivity and of the Leibniz rule for $\delta$ are at most $w(p)$ times the natural size, and $w(\delta p-p)\le w(p)^2$.
+* `v895175` ([`DirectionalValuationSystem`](../Edition/P/Arithmetic/V/ValuationComplexesAndApproximateDerivations.lean#L25-L42), `P.M67850 19–36`). It has a “projected” valuation $w_0$ with all `secondaryOrder`s zero and $w_0(p)<1$, plus a family $w_d$ indexed by a type `Dir` with the same `size2` as $w_0$. For each $g$, only finitely many $d$ give $w_d(g)$ a nonzero `secondaryOrder`, and these orders sum to zero (field `sum`). It also carries approximate derivations $\delta_0,\delta_d$ and a compatibility bound `compat` with the derivation $D$.
+
+Three different structures are named `NondegenerateSolution`. They must be kept apart:
+
+| Namespace | Equation | Extra conditions |
+| --- | --- | --- |
+| `DiophantineExamples` (`w897359`, [`P.M22735 30–34`](../Edition/P/Arithmetic/F/FourTermValuationAndSymbolConditions.lean#L35-L39)) | $\sum_i u_i=0$ | $u_i\ne0$, $u_i+u_j\ne0$ for $i\ne j$, some $D(u_i/u_j)\ne0$ |
+| `ValuationComplexes` ([`P.M57097 9–13`](../Edition/P/Arithmetic/S/SeventhPowerDifferentialInvariants.lean#L15-L19)) | $\sum_i a_i^7=0$ | $a_i\ne0$, $a_i^7+a_j^7\ne0$ for $i\ne j$, some bracket $\ne0$ |
+| `OcticBounds` ([`P.M58569 10–14`](../Edition/P/Arithmetic/O/OcticPairingAndValuationBounds.lean#L16-L20)) | $a_0^8+a_3^8=a_1^8+a_2^8$ | $a_i\ne0$, $a_0^8\ne a_1^8$, $a_0^8\ne a_2^8$, $a_0^8+a_3^8\ne0$, $B_{ij}\ne0$ for **every** $i\ne j$ |
+
+Here the bracket is `v132842` ([`derivativeBracket D a i j`](../Edition/P/Arithmetic/S/SeventhPowerDifferentialInvariants.lean#L21), `P.M57097 15`), $B_{ij}=a_iD(a_j)-a_jD(a_i)$.
+
+### The three statements used downstream
+
+**`Specialization3` is a polynomial degree bound.** Its name does not say this. The statement [`Specialization3`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L12-L17) (`P.M60413 7–12`) asserts `FourPolynomialDegreeBound k` for every field $k$ of characteristic zero. That bound reads as follows. Take $u_0,\dots,u_3\in k[X]$, $m\in k[X]$ and $d,r\in\mathbb N$. Suppose:
+
+* $\sum u_i=0$, every $u_i\ne0$, and $u_i+u_j\ne0$ for $i\ne j$;
+* no irreducible polynomial divides all $u_i$;
+* $d>0$ and some $\deg u_i=d$;
+* each $u_i$ has degree $d$, or degree below $d$ with $\deg u_i+7\le d+r$;
+* $m\ne0$, and $\pi\mid u_i$ with $\pi$ irreducible implies $\pi^7\mid u_im$.
+
+Then $14\le\deg m+r$. Theorem `sectionMassDefect` ([`P.M07758 136–137`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L141-L142)) proves it in two steps. First, `w035431` ([`PadicClosureReduction`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L156), `P.M60413 151`) gives the bound over `PadicAlgCl 2`. Its inputs are an existence result for valuation complexes on rational function fields, the square-basis existence `ratfunc_square_basis_existence`, and `degreeBounded` (below). Second, [`PadicToCharZeroDegreeReduction`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L157) (`P.M60413 152`) transfers the bound to every field of characteristic zero.
+
+**`w040873` (`LowGenusModelExistence`).** The statement ([`P.M85346 43–44`](../Edition/P/Arithmetic/C/CubicTransferAndDiagonalCurveReductions.lean#L49-L50)) concerns a function field $L$ of a curve over a characteristic-zero field $k$, in the sense of [`IsCurveFunctionField`](../Edition/P/Arithmetic/C/CubicTransferAndDiagonalCurveReductions.lean#L15-L16). Suppose $L$ has `genus2 k L ≤ 1` and a point in `points2 k L`. Then $L=k(t)$ for some $t$, or $L$ has a model $y^2=f(t)$ with $f$ squarefree of degree $3$ ([`HasSimpleOrCubicModel`](../Edition/P/Arithmetic/C/CubicTransferAndDiagonalCurveReductions.lean#L47-L48)). Theorem `integral_basis_criterion` ([`P.M07758 108–110`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L113-L115)) proves it by applying `w746519` ([`LowGenusModelOfDimensionAndGenus`](../Edition/P/Arithmetic/C/CubicTransferAndDiagonalCurveReductions.lean#L101), `P.M85346 95`) to two inputs:
+
+* the pole-space formula `v209832` ([`EventualPoleSpaceDimension`](../Edition/P/Arithmetic/C/CubicTransferAndDiagonalCurveReductions.lean#L30-L33), `P.M85346 24–27`): for $n$ large, $\dim V_n+g=n\,[L:k(t)]+1$, where $V_n$ is the space of functions with poles bounded by $n$ times the poles of $t$;
+* the hyperelliptic formula `w113691` ([`QuadraticModelGenusFormula`](../Edition/P/Arithmetic/C/CubicTransferAndDiagonalCurveReductions.lean#L28-L29), `P.M85346 22–23`): $g=\lfloor(\deg f-1)/2\rfloor$ for a `QuadraticPolynomialModel` $y^2=f(t)$ with $f$ squarefree and $\deg f>0$.
+
+Theorem `quadratic_cover_case` ([`P.M07758 103–106`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L108-L111)) derives the hyperelliptic formula from the second component of [`HyperellipticGenusFormula`](../Edition/P/Consequences/C/CurvePointCountingCorollaries.lean#L66-L67) (`P.M52362 60–61`).
+
+**`LowGenusQuadrilateralConclusion`** ([`P.M29179 8–10`](../Edition/P/Arithmetic/Q/QuadrilateralProofDependencies.lean#L14-L17)). Let $L/\mathbb C$ be a curve function field of genus at most $1$. Let $u\in L^4$ satisfy $\sum u_i=0$, $u_i\ne0$, $u_i+u_j\ne0$ for $i\ne j$, and have some transcendental ratio $u_i/u_j$. If `AtNormalizedPlaces ℂ u (fun _ e => e = 0 ∨ 7 ≤ e)` holds, then the image of $u$ in $\overline L$ satisfies `OctavicParametrization`. This is the function-field analogue of the guide's exceptional locus.
+
+Theorem `function_field_main_theorem` ([`P.M07758 165–171`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L170-L176)) applies `quadrilateral_reduction_of_curve_inputs`. That theorem has type [`ReductionImpliesQuadrilateral`](../Edition/P/Arithmetic/Q/QuadrilateralProofDependencies.lean#L109-L111) (`P.M29179 70`). Its six inputs are `LowGenusModelExistence`, `Specialization3`, a 2-adic transfer statement [`TwoAdicTransferWithCommonCondition`](../Edition/P/Arithmetic/Q/QuadrilateralProofDependencies.lean#L55-L56), [`VanishingOrdersZeroOrEight`](../Edition/P/Arithmetic/Q/QuadrilateralProofDependencies.lean#L50-L52), `v748001` ([`CurveFunctionFieldLift`](../Edition/P/Arithmetic/Q/QuadrilateralProofDependencies.lean#L92-L97), `P.M29179 59–63`) and `LowGenusFermatClassification`. In order:
+
+* `VanishingOrdersZeroOrEight` (`P.M29179 36–37`) applies to a `DiophantineExamples.NondegenerateSolution` in a curve function field with `RegularDerivationWithConstantKernel D` and compatible place lifts. It upgrades normalized orders in $\{0\}\cup[7,\infty)$ to orders in $\{0,8\}$.
+* `CurveFunctionFieldLift` starts with a curve function field $F/K$ over an algebraically closed field of characteristic zero, `RegularDerivationWithConstantKernel D`, and a geometric valuation $v$ with some nonzero secondary order. Assume every $u_i$ is nonzero, $u_0=1$, and $8$ divides every normalized order. It gives a $K$-embedding $j:F\to L$ into a curve function field of genus at most one with $a_i^8=j(u_i)$. It also gives a point $O$ of $L$ with $j(g)\in O$ exactly when $v(g)\le1$.
+
+*Summary of the proof* ([`P.M61462 837–869`](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L843-L875)). `LowGenusModelExistence` splits the argument into two cases.
+
+1. **$L=\mathbb C(t)$** ([lines 846–851](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L846-L851)). The proof clears denominators to get a primitive polynomial tuple. It turns the order hypothesis into polynomial degree constraints. Then `Specialization3` gives `False`.
+2. **A cubic model** ([lines 852–875](../Edition/P/Arithmetic/Q/QuadrilateralCurveReduction.lean#L852-L875)). The proof chooses a ring isomorphism $\mathbb C\simeq$ `PadicAlgCl 2`. The 2-adic transfer embeds $L$ into a field $F$ with a derivation $D$. The image of $u$ there is a `NondegenerateSolution`, and the order condition carries over. `VanishingOrdersZeroOrEight` gives orders $0$ or $8$. Next, `CurveFunctionFieldLift` gives eighth roots in a genus-$\le1$ field. `LowGenusFermatClassification` yields the parametrization, which the proof then descends to the image of $u$ in $\overline L$.
+
+The remaining inputs are `four_point_hypotheses_hold`, `stage_weight_bound`, the atlas theorems, and `assembled_condition_holds`. They enter the second case through these slots.
+
+### Local bundles: `Loc` and `degreeBounded`
+
+Both names are bundles of local estimates; neither bounds a degree. They live over the `DiophantineExamples` solutions. Two quantifier wrappers recur:
+
+* [`Val P`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L46-L48) (`P.M60413 41–43`) quantifies $P$ over algebraically closed $K$ of characteristic zero, nondegenerate $u$, a valuation $w$ with $w(2)<1$, an approximate derivation $\delta$ and a quadratic correction $q$.
+* [`ForallCorrectedSquareSteps`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L49-L52) quantifies over a `DirectionalValuationSystem` admitting a derivative control parameter. It requires a quadratic correction at the projected valuation and one in every direction.
+
+The central quantities ([`P.M22735 36–38`](../Edition/P/Arithmetic/F/FourTermValuationAndSymbolConditions.lean#L41-L43)) are built from $\lambda(g)=D(g)/g$ (`logDeriv2`):
+
+$$
+\mathrm{pp}_{ij}=\frac{w\bigl(u_iu_j\,\lambda(u_i/u_j)^7\bigr)}{M_w(u)^2},\qquad
+\texttt{pairValuationSup}=\sup_{i,j}\mathrm{pp}_{ij},\qquad
+\texttt{pairValuationMax}=\max(\mathrm{pp}_{01},\mathrm{pp}_{23}).
+$$
+
+These are `f670928` and `o153732` in the archive. As arithmetic (not a Lean statement), $u_iu_j\lambda(u_i/u_j)=-B_{ij}(u)$, so $\mathrm{pp}_{ij}=w\bigl(B_{ij}^7/(u_iu_j)^6\bigr)/M_w^2$. A strict gap `pairValuationMax < pairValuationSup` says that the pairing $\{0,1\},\{2,3\}$ is not the dominant one. `HasSubmaximalPairing` asks for such a gap after applying `permutePairing`, which either fixes the tuple or swaps index $1$ with $2$ or $3$. The radius `w492462` ([`pairingGrowth`](../Edition/P/Arithmetic/F/FourTermValuationAndSymbolConditions.lean#L52-L54), `P.M22735 47–49`) is defined by cases:
+
+* if some pairing has a gap, it is the explicit maximum `localValuationBound` of powers of `pairValuationSup`, `pairValuationMax`, `pairMaxRatio` and a symbol size, evaluated at the permuted tuple;
+* otherwise it is a $14$th power of a maximum.
+
+Here `v081207` ([`pairMaxRatio`](../Edition/P/Arithmetic/S/SeventhPowerDifferentialInvariants.lean#L38), `P.M57097 31`) is $\min\bigl(\max(w(a_0),w(a_1)),\max(w(a_2),w(a_3))\bigr)/M_w$.
+
+**`Loc`** ([`P.M60413 142`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L147)) is the conjunction of six statements:
+
+1. `LocalSymbolBounds`: existence of quadratic corrections, $w(2)$-bounds on a quadratic symbol, bounds on two weighted symbol sums, and a directional comparison of quadratic symbols.
+2. `RadiusProperties` ([`P.M60413 70–71`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L75-L76)): `pairingGrowth` is nonzero and invariant under all permutations of $u$, and under a strict gap it equals `localValuationBound`.
+3. `RadiusDimInvariant`: `size2` of the radius is the same for every $w_d$ as for $w_0$.
+4. `AdmissibleValueEstimates`.
+5. `AdmissibleValueDifferenceBound`. Items 4 and 5 bound `nu2` of admissible auxiliary values by the radius, or differences of them by $w(2)^{49}$ times the radius.
+6. `StrictPairingGapEstimates` ([`P.M60413 79–83`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L84-L88)). Under a strict gap and `ActiveKeysBounded`, it gives, among other strict inequalities, `pairingGrowth` in closed form: $(\texttt{pairMaxRatio}\cdot\texttt{pairValuationSup})^{14}$ outside `LocalConfiguration`, and $(\cdots)^6\,\texttt{symbolOrMinorSize}^8$ inside it.
+
+The name `ActiveKeysBounded` ([`P.M22735 55`](../Edition/P/Arithmetic/F/FourTermValuationAndSymbolConditions.lean#L62-L63)) is also misleading. It states that `nu2` of every admissible auxiliary value of every permutation of $u$ is strictly below `pairingGrowth`.
+
+Theorem `compare_of_coordinate_dependence : Loc` ([`P.M07758 122–125`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L127-L130)) builds `LocalSymbolBounds` from four results, then `RadiusProperties` from it. It feeds both to four reductions for items 3–6. Items 3 and 4 use `translation_selection` and `admissible_estimates_reduction`. Item 5 also uses item 4, passed to `error_comparison_of_three_hypotheses`. Item 6 follows from `strict_pairing_gap_reduction_holds`. This `translation_selection` is the one in `LexicographicValuationCaseAssembly`, of type `RadiusDimInvarianceReduction`. It is not the `OcticBounds` theorem of the same name used below.
+
+**`degreeBounded`** ([`P.M60413 143`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L148)) is `Loc` together with nine further statements:
+
+* Four `Sub…` case statements. Each concludes `Sub u S`: the directional radius orders `secondaryOrder (pairingGrowth (w_d))` are bounded by a finitely supported $f:\mathrm{Dir}\to\mathbb Z$ with $\sum_d f(d)\le0$ ([`P.M60413 26–28`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L31-L33)).
+* `SubForCorrectedSteps`, the unconditional `Sub`.
+* `DirectionalOrderNonnegativity`.
+* `RadiusOrderLowerBound`. With integer parameters $n,e,a$ describing a place, it gives $98n-14\max(7e-a,0)\le$ `secondaryOrder` of the radius.
+* `AuxiliaryOrderAndSevenDivisibility`. Auxiliary values have nonnegative order, and order $0$ forces $7$ to divide every normalized order.
+* `ComparisonSetRepresentations`. Suppose two valuations have the same unit ball on a bounded Laurent-product set. Then the radius, and each auxiliary value, is attained for both valuations at one common element of that set.
+
+In `four_point_hypotheses_hold` ([`P.M07758 127–130`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L132-L135)), `SubForCorrectedSteps` comes from `sub_from_pairing_cases_holds` ([`P.M20444 73–99`](../Edition/P/Arithmetic/P/PairingCaseAssembly.lean#L79-L105)). It splits into four cases:
+
+1. If `ActiveKeysBounded` fails, use the unbounded-keys case.
+2. If some pairing has a gap, permute it to $\{0,1\},\{2,3\}$. The permutation invariance from `RadiusProperties` keeps the radius orders. Then use the strict-gap case.
+3. Otherwise, if all pair sums have valuation below $M_{w_0}$, use the small-pair-sums case.
+4. Otherwise, use the maximal-pair-sum case.
+
+**`stage_weight_bound : EmptyIndexAndAuxiliaryBounds`** ([`P.M07758 132–134`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L137-L139)). The statement ([`P.M90886 67–68`](../Edition/P/Arithmetic/D/DyadicResidueGapAndFourthPowerReductions.lean#L72-L73)) says the following for every square-step graph $C$ of directional systems over a solution with orders $0$ or $\ge7$:
+
+* all vertices share one radius value, every directional radius order is $0$, and the active index set is empty;
+* every auxiliary value at every $w_{x,d}$ is at most $w_{x,d}(2)^{49}$ times the radius.
+
+The proof of `empty_index_and_bounds_reduction` ([`P.M78037 9–32`](../Edition/P/Arithmetic/E/EmptyIndexAndBoundsAssembly.lean#L14-L37)) runs in three steps:
+
+1. `UniformGraphDichotomy` (`DiophantineExamples` version, [`P.M60413 128–129`](../Edition/P/Arithmetic/F/FourPolynomialDegreeAndPlaceReductions.lean#L133-L134)) gives a uniform active set $I$. It also gives one of two alternatives: $7$ divides all normalized orders, or the auxiliary bound holds.
+2. If $I\ne\emptyset$, the active-pair statement makes $I$ either all of $\{0,1,2,3\}$ or a pair with a strict gap. The full-index and pair-index exclusions rule out both, so $I=\emptyset$.
+3. The divisibility alternative is ruled out by the two empty-index exclusions applied to the exponents $(7,7,7,7)$. Lean checks that these are `AdmissibleOddExponents`: $\sum1/7<2$ and $1/7+1/7+1/7<1$. So the auxiliary bound remains.
+
+### The octic chain and `LowGenusFermatClassification`
+
+**The statement** ([`P.M72668 6–8`](../Edition/P/Arithmetic/O/OcticFermatGenusOneClassification.lean#L12-L14)). Let $L/\mathbb C$ be a curve function field of genus at most $1$. Let $a\in L^4$ satisfy $a_0^8+a_3^8=a_1^8+a_2^8$, and suppose $a$ is not a constant vector times one function. Then one of four things holds: $a_0^8=a_1^8$; $a_0^8=a_2^8$; $a_0^8+a_3^8=0$; or $(a_0^8,-a_1^8,-a_2^8,a_3^8)$ satisfies `OctavicParametrization`. In this namespace `pairing_radical_bound a` is that tuple ([`P.M19956 100`](../Edition/P/Arithmetic/L/LocalRealizabilityConditions.lean#L106)), despite its name.
+
+**Assembly.** Theorem `assembled_condition_holds` ([`P.M07758 154–162`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L159-L167)) applies `cone_classification`. That theorem has type [`FermatClassificationReduction`](../Edition/P/Arithmetic/O/OcticFermatGenusOneClassification.lean#L16) (`P.M72668 10`). Its five inputs are:
+
+1. `LowGenusModelExistence`;
+2. a 2-adic transfer statement `TwoAdicDerivationAndComplexExistence`;
+3. `wronskian_criterion2`. Assume `RegularDerivationWithConstantKernel D` in characteristic zero and a weighted octic relation $\sum c_ia_i^8=0$. Suppose every $c_i$ and $a_i$ is nonzero, every sum of two distinct terms is nonzero and some bracket is nonzero. Then $B_{ij}\ne0$ whenever $i\ne j$, pair maxima are balanced, and at each geometric place $u$ some $g$ with $u(g)\le1$ has $u(Dg)=1$.
+4. `rational_field_derivation_exists`;
+5. `w325710` ([`PairingCriterionOfMatchedBasic`](../Edition/P/Arithmetic/D/DiagonalOcticFinitenessReductions.lean#L21), `P.M88889 15`). For every `OcticBounds.NondegenerateSolution` in a curve function field over an algebraically closed ultrametric normed field $K$ of characteristic zero with $\|2\|=1/2$, a regular derivation with constant kernel and an existing complex, it gives `OctavicParametrization (pairing_radical_bound a)`.
+
+Input 5 is built by `paired_quadratics_of_local_inputs` ([`P.M88889 50–53`](../Edition/P/Arithmetic/D/DiagonalOcticFinitenessReductions.lean#L56-L59)) from `combined_stage_bounds` and further inputs.
+
+*Summary of `cone_classification`* ([`P.M67929 170–217`](../Edition/P/Arithmetic/F/FunctionFieldOcticClassification.lean#L176-L223)). The proof assumes that all four conclusions fail.
+
+* If $L=\mathbb C(t)$, `rational_field_derivation_exists` gives a geometric place where $u(g)\le1$ implies $u(Dg)<1$. The Wronskian input produces a $g$ with $u(g)\le1$ and $u(Dg)=1$, which is a contradiction.
+* If $L$ has a cubic model, the proof uses a ring isomorphism $\mathbb C\simeq$ `PadicAlgCl 2` (`w808991`) to pass to the 2-adic setting. It checks $\|2\|=1/2$ and applies `PairingCriterionOfMatchedBasic`. It then pulls the eighth roots back as constant multiples of the $a_i$.
+
+**`combined_stage_bounds : UniformGraphDichotomy ∧ SubmoduleIterationData`** ([`P.M07758 143–150`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L148-L155)). Here both are the `OcticBounds` versions. Both quantify by [`ForallStepGraphs`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L114-L118) (`P.M60787 108–112`) over the following data:
+
+* an `OcticBounds.NondegenerateSolution` $a$ with balanced pair maxima;
+* $\zeta=\iota(z)$ with $z^8=-1$;
+* a complex $C$ satisfying `Core C`, whose vertices $x$ carry directional systems $S_x$. Its underlying set $B$ contains the coordinates, the pairwise sums and differences of eighth powers, and the derivative brackets (`base_proof D a ⊆ B`).
+
+The two statements say:
+
+* [`UniformGraphDichotomy`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L121-L123) (`P.M60787 115–117`). There is a single $X\ne0$ for which one of two alternatives holds. Either every $w_{x,d}$ satisfies `IsSelectionBound` with $X$, or there are $i,L$ such that every vertex is `Flat` at $X$ after reordering by $i$ and satisfies `normalizedField … L`.
+* [`SubmoduleIterationData`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L124-L125) (`P.M60787 118–119`). For any $X,i,L$ satisfying the flat and `normalizedField` conditions at every vertex, $w_{x,0}(2)\,L^2\le X$ at each vertex. Despite its name, it is a single valuation inequality.
+
+*Assembly.* Let $r$ be `dyadic_octic_approximation_bounds`. Its type `v667774` ([`DyadicOcticApproximationBounds`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L43-L49), `P.M60787 37–43`) bounds, for $w(2)<1$ and approximate $\delta$,
+
+$$
+w\Bigl(4\bigl(a_0^7\delta a_0+a_3^7\delta a_3-a_1^7\delta a_1-a_2^7\delta a_2\bigr)+\tfrac12\bigl(a_0^4+a_3^4-a_1^4-a_2^4\bigr)^2\Bigr)\le w(2)\,M_w(a)^8
+$$
+
+on the octic relation. It also bounds a companion expression for $B$ near $1$.
+
+From $r$, the proof derives the choice statement $c$ and the selection nondegeneracy $t$. `top_level_reduction` ([`P.M39827 610`](../Edition/P/Arithmetic/O/OcticComplexMaximumReduction.lean#L616)) then combines $t$ with five inputs to get `CoreAttainsTopLevel`:
+
+* `UniformTopDimension`;
+* `TopDominanceRigidity`;
+* `BoundaryValuationNonneg`;
+* `BoxIntegrality`;
+* `EquivalentValuationsAgree`.
+
+The first component comes from `block_propagation_reduction` ([`P.M54612 1187`](../Edition/P/Arithmetic/O/OcticBlockValuationPropagation.lean#L1192)). It adds `SegmentOutputsTransfer`, `FullTransfersToFlat`, `NonFullDichotomy` and `CrossPairApproximationBound`. The second comes from `flat_block_iteration_reduction` ([`P.M20191 1790`](../Edition/P/Arithmetic/O/OcticFlatBlockDescent.lean#L1795)). Its type [`SubmoduleIterationReduction`](../Edition/P/Arithmetic/O/OcticLocalReductionAssembly.lean#L11) (`P.M04114 6`) needs, besides the common inputs, only flat approximation bounds, swap invariance and the contracted-flat case. In particular it does not need the `DirectionalValuationBounds` and `QuadrilateralBound` hypotheses of the older `FlatLowerBoundReduction` ([`P.M60787 133`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L139)). Most of these inputs carry the prefix `Hypotheses2` ([`P.M60787 129`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L135)), meaning “assuming $r$, the choice statement and selection nondegeneracy”.
+
+#### The octic valuation quantities
+
+Fix a valuation $w$, an approximate derivation $\delta$ and $M=M_w(a)$. The following come from `ValuationComplexes` ([`P.M57097 15–32`](../Edition/P/Arithmetic/S/SeventhPowerDifferentialInvariants.lean#L21-L39)) and are shared with `OcticBounds`:
+
+* `f670928` `normalizedBracketSup` $=\sup_{i,j}w(B_{ij})/M^2$.
+* `o153732` `normalizedBracketPairMax` $=\max\bigl(w(B_{01}),w(B_{23})\bigr)/M^2$.
+* `v015178` `deletedRowDerivativeMinor D a b k` is the $3\times3$ determinant with rows $(a_i,\,D a_i,\,b_i)$ for $i\ne k$, in increasing order.
+
+The following come from `OcticBounds` ([`P.M58569 16–61`](../Edition/P/Arithmetic/O/OcticPairingAndValuationBounds.lean#L22-L67)):
+
+* `m768693` [`scaledDeletedRowMinor`](../Edition/P/Arithmetic/O/OcticPairingAndValuationBounds.lean#L32) $k=4\cdot$ `deletedRowDerivativeMinor D a (δ∘a) k`, and `normalizedCubicMinor` $k$ is its valuation over $M^3$.
+* `e721402` `firstPairMaxRatio` $=\max(w(a_0),w(a_1))/M$.
+* `o097893` `normalizedOcticDifference` $=w(a_0^8-a_1^8)/M^8$.
+* `LocalConfiguration` means `normalizedOcticDifference` $<w(4)\,\texttt{pairMaxRatio}^8$.
+* `w022940` `IsAdmissibleBlock` is a two-branch test on `firstPairMaxRatio < 1`. It compares the bracket and cubic minors with `normalizedBracketSup`.
+* `primaryBoundSquared` takes a maximum of the bracket product squared, `octicPairingBoundTerm` and a conditional squared symbol value. When this maximum is at or below the threshold in `secondaryBound`, the latter uses the bracket product. Above the threshold it uses `chartBoundSup`.
+* `v157470` `selectedColumn a ζ (i,s)` applies one of three reorderings, $a$, $(a_0,a_2,a_1,a_3)$ or $(a_0,\zeta a_3,a_2,\zeta a_1)$, and swaps the pairs when $s$ is true. As arithmetic, because $\zeta^8=-1$, each reordering again satisfies an octic relation of the same shape. So the three reorderings put each of the three pairings of the indices into positions $\{0,1\}$.
+* `selectedPrimaryBoundSquared` and `v676901` `selectedSecondaryBound` evaluate those bounds at a chosen admissible column (`h.choose`). Failing that, they use a column with `firstPairMaxRatio < 1`, and otherwise a fallback.
+* `v426013` `IsSelectionBound X` means that no column is admissible, the selected primary bound equals $X^2$, and the secondary bound is at most $w(2)X$.
+
+The `GaussNorm` modules define two further quantities:
+
+* `o153732` [`unitBallNu`](../Edition/P/Arithmetic/V/ValuationUnitBallAndCoefficientBounds.lean#L17) (`P.M51151 12`) restricts [`nu2 K t`](../Edition/P/Arithmetic/A/AttainedGaussNormCalculus.lean#L30) (`P.M86628 24`) to its unit ball. The class [`HasAttainedConstantBound`](../Edition/P/Arithmetic/A/AttainedGaussNormCalculus.lean#L16-L17) provides, for each $g$, a constant $c$ with $w(g)\le w(c)$ for all Gauss valuations centred at $t$, with equality for one. Then `nu2 K t g` is $\|c\|$ for the chosen $c$.
+* `m768693` [`weightedLogDerivMinor`](../Edition/P/Arithmetic/L/LogarithmicDerivativeCrossTerms.lean#L22-L23) (`P.M03130 16–17`) is $a_0a_1a_2a_3\cdot4\Delta$. Here $\Delta$ is one of $\Delta(2,3;1,3)$, $\Delta(2,3;0,3)$, $\Delta(0,1;1,3)$ or $\Delta(0,2;1,2)$, with $\Delta(i,j;k,l)=(\mu_i-\mu_j)(\lambda_k-\lambda_l)-(\mu_k-\mu_l)(\lambda_i-\lambda_j)$, $\mu=\delta(a)/a$ and $\lambda=D(a)/a$.
+
+This section does not trace where these two `GaussNorm` quantities are used. The archive reuses the spelling `o153732` (and `f670928`, `m768693`) for unrelated names in different modules. The archive codes above are module-local.
+
+#### The main estimate modules
+
+Each main theorem below is `Hypotheses2 P` for the stated $P$, except the first. The case splits are read from the final proof terms; the thousands of supporting lines are not summarized.
+
+| Module | Main theorem and statement | Case structure of the final proof |
+| --- | --- | --- |
+| `P.M44014` OcticSingularRootValuationEstimates | [`translation_selection`](../Edition/P/Arithmetic/O/OcticSingularRootValuationEstimates.lean#L6608-L6609) (`6602–6603`): `TranslationGivesSelection`. Assuming $r$ and the choice statement, the selected primary bound is nonzero at $w_0$ and every $w_d$ with equal `size2`, and admissibility at $w_0$ transfers to $w_d$ | [`translation_selection_of_cases`](../Edition/P/Arithmetic/O/OcticSingularRootValuationEstimates.lean#L964) (`958`) uses three file-local statements. First, the same column is admissible at $w_0$ and $w_d$ and satisfies `normalizedOcticDifference` $<$ `firstPairMaxRatio`$^8$ at $w_d$. The lemma equates the `size2` of `primaryBoundSquared` at that column for both valuations ([`577–583`](../Edition/P/Arithmetic/O/OcticSingularRootValuationEstimates.lean#L583-L589)). Second, none at $w_0$ but one at $w_d$ ([`653–658`](../Edition/P/Arithmetic/O/OcticSingularRootValuationEstimates.lean#L659-L664)). Third, none at either, with `firstPairMaxRatio < 1` for some column at $w_d$ only ([`916–923`](../Edition/P/Arithmetic/O/OcticSingularRootValuationEstimates.lean#L922-L929)). Each gives equal `size2`. When such a column also exists at $w_0$, [`threshold_case_of_valuation_case`](../Edition/P/Arithmetic/O/OcticSingularRootValuationEstimates.lean#L931-L962) (`925–956`) handles it directly. The local names `ContractedFlatCase` and `DirectionalValuationBounds` shadow different global definitions |
+| `P.M51276` OcticUniqueSingularRootValuationEstimates | [`main_frame_reduction`](../Edition/P/Arithmetic/O/OcticUniqueSingularRootValuationEstimates.lean#L12964-L12985) (`12958–12979`): `SegmentOutputsTransfer`. If `Top` holds and `IsSelectionBound X` holds at $w_0$, then it holds at every $w_d$ | The proof first shows that for all $d$: no column has `firstPairMaxRatio < 1` at $w_d$, no block is admissible at $w_d$, and $X^2\le$ `normalizedBracketSup`$(w_d)^4$. It splits on whether every $w_0(a_i-a_j)<M_{w_0}$. Then `segment_outputs_of_top_no_admissible_block` concludes |
+| `P.M72043` OcticTopDominanceFrameReduction | [`TopDominanceFrameReduction`](../Edition/P/Arithmetic/O/OcticTopDominanceFrameReduction.lean#L7651-L7670) (`7645–7664`): `TopDominanceRigidity`. Assume `IsGlobalPrimaryBound S a ζ X`. If $w_0(2)X<$ the secondary bound at $w_0$ and no $w_d$ exceeds it, then there is no nonconstant reduction and all secondary bounds are equal | A witness lemma ([`7617–7641`](../Edition/P/Arithmetic/O/OcticTopDominanceFrameReduction.lean#L7623-L7647)) gives $g$ and $k>0$ with $w_0(g)M^k$ equal to the secondary bound and $w_d(g)M_d^k\le\max(\cdot,w_0(2)X)$. It splits on whether a block is admissible at $w_0$, then on the primary threshold or on `firstPairMaxRatio < 1`. Then `secondaryOrder`$(w_0(2)X)=0$ |
+| `P.M35371` NonFullFrameValuationReduction | [`frame_reduction_non_full_dichotomy`](../Edition/P/Arithmetic/N/NonFullFrameValuationReduction.lean#L8807-L8824) (`8802–8819`): `NonFullDichotomy` ([`P.M60787 75–79`](../Edition/P/Arithmetic/O/OcticFourTermFinitenessAssembly.lean#L81-L85)) | A linear chain of steps. The one split ([`8810–8812`](../Edition/P/Arithmetic/N/NonFullFrameValuationReduction.lean#L8815-L8817)) is strict inequality versus equality in `normalizedOcticDifference` $\le w_0(4)\,$`firstPairMaxRatio`$^8$ for the selected column |
+| `P.M80847` UniformTopDimensionFrameReduction | [`frame_reduction_uniform_top_dimension`](../Edition/P/Arithmetic/U/UniformTopDimensionFrameReduction.lean#L9839-L9903) (`9833–9897`): `UniformTopDimension`. `size2` of $\max(\text{secondary bound},\,w_0(2)X)$ is the same at every $w_d$ as at $w_0$ | The proof asks whether some block is admissible at $w_0$. If one is, it splits on [`SmallPrimaryBound`](../Edition/P/Arithmetic/U/UniformTopDimensionFrameReduction.lean#L236-L238) (`230–232`, primary $\le(w(2)(\texttt{firstPairMaxRatio}\cdot\texttt{normalizedBracketSup})^2)^2$) at $w_0$ and at $w_d$, giving four subcases. If none is, it splits on admissibility at $w_d$, then on `firstPairMaxRatio < 1` at $w_0$ and at $w_d$ |
+
+`OcticPairingAndValuationBounds` and `SeventhPowerDifferentialInvariants` contain only definitions.
+
+### The 2-adic chart inputs
+
+The atlas theorems work for any prime $p$. They use a field $F$ over $K=$ `PadicAlgCl p` and a $K$-derivation $D$.
+
+* `w961102` `toChartAtlas : importedCharts` ([`P.M07758 112`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L117); statement [`P.M85346 57–58`](../Edition/P/Arithmetic/C/CubicTransferAndDiagonalCurveReductions.lean#L63-L64)). Take an approximate logarithm and an integral annulus presentation $(z,c,\eta,\Phi)$ with $Dz\ne0$. Then there is an admissible transformation that is adapted to $\eta$, together with a coprime rational unit factorization. The theorem comes from `chart_construction_of_path_approximation` applied to three p-adic inputs.
+* `small_alpha_local_case` and `large_alpha_local_case` ([`P.M07758 114–116`](../Edition/P/Arithmetic/F/FourPointHypothesesAssembly.lean#L119-L121)). Both take an approximate logarithm `isApproxLog p l` and a normalized model $y^2+\alpha xy+y=x^3$ (`w624042`, [`P.M20165 43–47`](../Edition/P/Arithmetic/D/DerivationAtlasStructures.lean#L49-L53)). Here $x$ is transcendental over $K$, $x,y$ generate $F$, and $Dx=2y+\alpha x+1$. The two ranges are $\|\alpha\|\le1$ with $\|\alpha^3-27\|=1$, or $\|\alpha\|>1$. In each range they produce a `SquareStepRayCover` with admissible factorizations ([`P.M68678 57–60`](../Edition/P/Arithmetic/A/AtlasAndRadiusGraphReductions.lean#L62-L65)). Both theorems use `toChartAtlas`, boundary germ valuations, Gauss comparison and the smooth-cubic derivation flow.
+
+These feed the two 2-adic transfer inputs above, `TwoAdicTransferWithCommonCondition` and `TwoAdicDerivationAndComplexExistence`.
+
 ## Recovering a solution with a zero
 
 Two zero coordinates would violate the pair condition. If there is exactly one,
