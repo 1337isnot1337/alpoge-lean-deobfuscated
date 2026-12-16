@@ -176,6 +176,22 @@ The fourth moment is $3$ ([lines 21-25](../Edition/P/ZeroEstimates/G/GaussianDis
 
 The Gaussian tail entropy profile bound, the profile integral, the degree step bound and the norm identification are cited by statement only.
 
+Another of the nine is the evaluation degree estimate, the [`evaluationDegree` field](../Edition/P/Auxiliary/C/ConeDegreeAndLocalHeightEstimatesPart2.lean#L158) ([`EvaluationDegreeBound`](../Edition/P/Auxiliary/C/ConeDegreeAndLocalHeightEstimatesPart2.lean#L96-L97)).
+
+For integral support data $E$ with [matrix height bound $H$](../Edition/P/Auxiliary/C/ConeDegreeAndLocalHeightEstimatesPart2.lean#L46-L52) and a coprime pair $p$ adapted to $E$, it bounds the degree of the evaluation at $p$ by the sum of the section degrees, plus $\mathrm{degree2}^2\,\mathrm{ht}\,p$, plus $C\,\mathrm{degree2}^2\log(2H\,\mathrm{degree2})$.
+
+Its construction is [`evaluationDegreeBound_of_le`](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L51-L74) (`P.M64505`), assembled at $C=2000$ in [`degree_estimates_with_constant_2000`](../Edition/P/ZeroEstimates/U/UniformAuxiliaryDegreeEstimates.lean#L22-L27). It needs only $C\ge920$.
+
+The proof takes the first component of the disjoint prime evaluation bound at constant $200$, with trivial local point data and empty prime families. The adjusted degrees then reduce to plain degrees.
+
+It also takes the [product section lower bound](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L38-L49). The adjusted degree of the product of sections at twice $\mathrm{degree2}$ is at least the sum of the negative adjusted section degrees minus $360\,\mathrm{degree2}^2(2\log(2H\,\mathrm{degree2}))$.
+
+That bound comes from a section degree lower bound cited by statement. A [logarithm comparison](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L26-L32) absorbs the doubled radius. The case $\mathrm{degree2}=0$ is separate.
+
+The height $\mathrm{ht}\,p$ is nonnegative, so the term $\mathrm{ht}\,p$ times the squared norm can be dropped in the direction needed. Also $\log(2\,\mathrm{degree2})\le\log(2H\,\mathrm{degree2})$ once $\mathrm{degree2}$ and $H$ are at least $1$.
+
+The two error allowances then sum to $720+200=920$ times $\mathrm{degree2}^2\log(2H\,\mathrm{degree2})$, and $C\ge920$ closes the goal. The disjoint prime bound and the section degree lower bound are cited by statement only.
+
 `P.M66326:24-30` uses fields 1, 2, 3 and 5 to obtain the extension $H$ (`P.M05540:15-38`). For any real $c_0$, `P.M94723:23-64` takes twelve bounds $b_i$ and an integer $m_0$ and sets
 
 $$
@@ -678,7 +694,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The eight remaining extension estimates are upstream inputs here. The prime supply, the discretization estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The seven remaining extension estimates are upstream inputs here. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
