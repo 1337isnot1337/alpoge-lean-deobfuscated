@@ -176,6 +176,18 @@ The threshold is $\sum_\tau C_\tau$. Every $\lambda$ at or above it is at least 
 
 The assembly takes this threshold as one of the twelve bounds ([`BoxEstimatesAssembly`](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L38)) and fills `cover` from it ([line 67](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L67)). The small representative lemma is cited by statement only.
 
+Another of the twelve is the house comparison, the `house` field ([`houseCoordComparable`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L41-L43), `P.M90161:35-37`). For every Galois automorphism $\tau$ and every $a\in\mathcal O_L$, each coordinate of $a$ in the $\tau$-twisted integral basis has absolute value at most $\lambda$ times the house of $a$.
+
+The house of $a$ is at most $\lambda$ times the sum of those absolute coordinates.
+
+Its threshold is [`exists_houseCoordComparable`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L36-L61) (`P.M72526:30-55`). For each $\tau$, [`exists_basis_coord_le_mul_house`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L22-L23) gives a constant $c_\tau\ge0$ bounding every coordinate by $c_\tau$ times the house. Set $K_\tau$ to $c_\tau$ plus the sum of the houses of the twisted basis elements.
+
+The threshold is $\sum_\tau K_\tau$. Every $\lambda$ at or above it is at least each $K_\tau$, since all terms are nonnegative. So $\lambda$ is at least each $c_\tau$, which gives the coordinate bound. It is also at least the house of each twisted basis element.
+
+For the reverse bound, [`house_basis_equivFun_symm_le`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L81-L82) applied to the coordinate vector of $a$ bounds the house of $a$ by the sum of absolute coordinates times basis houses. Replacing each basis house by $\lambda$ gives the stated bound.
+
+The assembly takes this threshold as one of the twelve bounds ([line 39](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L39)) and fills `house` from it ([line 68](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L68)). The two basis lemmas are cited by statement only.
+
 #### Where the threshold enters
 
 Fix natural numbers $c,c',b,h$ with $1\le c$. Here $b$ is `w879939` and $h$ is `cH`. Given the preceding existence statement, `w564197` in `P.M14558:102-106` gives $A\in\mathbb N$, $A\ge1$, such that for every $B\in\mathbb N$ there is $D\in\mathbb R$ and, for all sufficiently large natural $m$, **every** prime $q\in\mathcal Q$ with
@@ -520,7 +532,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates and the eleven remaining extension estimates remain upstream inputs here. The prime supply, the ideal cover estimate, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates and the ten remaining extension estimates remain upstream inputs here. The prime supply, the ideal cover estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
