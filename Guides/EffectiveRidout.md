@@ -215,6 +215,100 @@ bounds $2^{2(n-1)}$ by $b$, and `P.M59793 58–79` compares the full
 working cutoff with $C$. The final step uses monotonicity in the threshold
 since $1+\log L+\sigma$ is nonnegative (`P.M59793 8–20`).
 
+## Tracing the three chains in full
+
+Three computations are compressed above: $f\mapsto G=XYF$ with the primes of $S$ removed from $mxy$; the derivation of $y^{-2-\varepsilon}<eP_S$ from the split estimate; and domination of the working cutoff by $C=2^{(z+2)^{16000}}$. Each is traced in the reading edition (archive range alongside).
+
+### From $f$ to $G=XYF$, and removing the primes of $S$
+
+The [homogenization](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L16-L17)
+(`homogenize5`, `w946152`, `P.M56035 10–11`) is
+$F(X,Y)=\sum_{i\in\operatorname{supp}f}f_iX^iY^{d-i}$, with
+[value the expected sum](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L32-L34).
+Casting to any field $K$ ($y\ne0$ in $K$, $\deg f\le d$) gives
+$F(x,y)=y^df_K(x/y)$
+([`cast_eval_homogenize_eq_mul_eval_div`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L36-L48)).
+
+The norm is preserved exactly:
+$\operatorname{binaryCoeffNorm}F=L$. The
+[coefficient formula](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L60-L61)
+gives $f_k$ at $\operatorname{single}_0(k)+\operatorname{single}_1(d-k)$,
+and [`padded_tensor_homogenize`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L78-L101)
+shows $i\mapsto\operatorname{single}_0(i)+\operatorname{single}_1(d-i)$
+injective (evaluate a `Finsupp` at $0$), the support of $F$ in its image,
+and `sum_subset`/`sum_image` reindexing the sum to $\sum_i|f_i|$;
+homogeneity is [`homogenize_is_homogeneous6`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L103-L111).
+
+The augmented form
+[`augmentedHomogenization`](../Edition/P/Roth/R/RidoutReductionConditions.lean#L17)
+(`w742595`, `P.M61493 11`) is $F\cdot X_0X_1$; its target
+([`AugmentedHomogenizationProperties`](../Edition/P/Roth/R/RidoutReductionConditions.lean#L21-L23),
+`w659245`, `P.M61493 15–17`) says: $\deg f=d$, $d\ge2$, $f$ irreducible
+over $\mathbb Q$ imply $G=XYF$ squarefree homogeneous of degree $d+2$
+with the same norm $L$.
+
+Squarefreeness comes first for $F$ over $\mathbb Q$
+([`squarefree_map_homogenize_of_irreducible`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L134-L136),
+`P.M56035 128–198`). Under `binaryFinSuccEquiv` (`finSuccEquiv ℚ 1`),
+$F$ becomes $P$ with coefficient $C(f_iX_1^{d-i})$ of $X^i$
+([lines 142–154](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L142-L154)),
+unit leading coefficient $C(f_d)$, and $X_1\mapsto1$ recovering
+$f_{\mathbb Q}$ ([lines 155–177](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L155-L177)).
+If $a^2\mid F$ then $A^2\mid P$ with $A$ of unit leading coefficient, so
+specialization preserves degree and $A_{\rm spec}^2\mid f_{\mathbb Q}$;
+irreducibility forces $a$ a unit
+([lines 178–204](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L178-L204)).
+
+Then $X_0,X_1\nmid F$: $F(1,0)=f_d$
+([`eval_one_zero_homogenize_binary`](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L18-L27),
+`P.M47374 12–21`), $F(0,1)=f_0$
+([`eval_zero_one_homogenize_binary`](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L29-L37),
+`P.M47374 23–31`), and $f_0\ne0$
+([`coeff_zero_ne_zero_of_irreducible`](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L44-L56),
+`w212696`, `P.M47374 38–50`): $f_0=0$ gives $X\mid f_{\mathbb Q}$, hence
+$d=1$, contra $d\ge2$. In the main proof
+([`augmented_homogenization_properties`](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L58-L102),
+`w328592`, `P.M47374 52–96`), $X_0\nmid F$ follows from $F(0,1)=f_0\ne0$
+([lines 81–85](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L81-L85));
+$X_1\nmid FX_0$ since evaluation at $(1,0)$ kills both $X_1\mid F$
+($f_d\ne0$) and $X_1\mid X_0$ ([lines 86–93](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L86-L93)).
+Two `squarefree_mul_iff` steps give $FX_0X_1$ squarefree
+([lines 94–97](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L94-L97));
+homogeneity is $d+1+1=d+2$ ([lines 70–74](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L70-L74)),
+and `support_mul_X`/`coeff_mul_X` keep the norm unchanged
+([lines 98–102](../Edition/P/Roth/A/AugmentedHomogenizationProperties.lean#L98-L102)).
+
+Values: $G(x,y)=F(x,y)xy$
+([`eval_form_eq_mul_xy`](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L16-L18),
+`w955431`, `P.M29870 11–13`), and $F(x,y)\ne0$ for $y\ne0$
+([`eval_homogenize_ne_zero_of_irreducible`](../Edition/P/Roth/H/HomogenizedRootApproximation.lean#L206-L221),
+`P.M56035 200–215`): else $f_{\mathbb Q}$ has root $x/y$, forcing degree
+$1<d$. Hence $G(x,y)\ne0$.
+
+Removing $S$ is
+[`PadicProductLogBounds`](../Edition/P/Roth/R/RidoutReductionConditions.lean#L25-L29)
+(`w508174`, `P.M61493 19–23`):
+$V_S(mxy)\le\log|m|+\log|x|+\log|y|+\log P_S$ and $1/(|x||y|)\le P_S$.
+Tools: $\log|z|_l=-v_l(z)\log l$ ([`log_padic_norm_int`](../Edition/P/Roth/P/PadicProductLogBounds.lean#L13-L19), `w845451`, `P.M95698 8–14`) and $\log n=V_S(n)+\sum_{l\in S}v_l(n)\log l$ ([`log_nat_split_finset`](../Edition/P/Roth/P/PadicProductLogBounds.lean#L21-L33), `w850690`, `P.M95698 16–28`). The proof
+([`padic_product_log_bounds`](../Edition/P/Roth/P/PadicProductLogBounds.lean#L35-L89),
+`w629130`, `P.M95698 30–84`) expands
+$\log P_S=-\sum_{l\in S}(v_l(x)+v_l(y))\log l$
+([lines 39–52](../Edition/P/Roth/P/PadicProductLogBounds.lean#L39-L52)),
+uses $\log|z|=V_S(z)+\sum_{l\in S}v_l(z)\log l$, $V_S(z)\ge0$
+([lines 54–58](../Edition/P/Roth/P/PadicProductLogBounds.lean#L54-L58)),
+and additivity $v_l(mxy)=v_l(m)+v_l(x)+v_l(y)$
+([lines 63–69](../Edition/P/Roth/P/PadicProductLogBounds.lean#L63-L69)).
+Dropping the $m$-terms over $S$
+([lines 70–78](../Edition/P/Roth/P/PadicProductLogBounds.lean#L70-L78))
+and splitting $\log|mxy|$
+([lines 79–84](../Edition/P/Roth/P/PadicProductLogBounds.lean#L79-L84))
+yields the first bound by `linarith`: the $S$-parts of $x,y$ cancel
+against $-\log P_S$. The second compares logs with $V_S\ge0$
+([lines 85–89](../Edition/P/Roth/P/PadicProductLogBounds.lean#L85-L89)).
+At $m=F(x,y)$
+([lines 170–178](../Edition/P/Roth/T/TruncatedBoundToRidout.lean#L170-L178),
+`P.M29870 165–173`) this is $V_S(G(x,y))\le\log|F(x,y)|+\log|x|+\log y+\log P_S$ and $\log P_S\ge-\log|x|-\log y$.
+
 References give inclusive lines in the Alpöge–Anonymous–Claude archive
 `project-03`. With the sources available, use the
 [inventory reader](../CONTRIBUTING.md#trace-the-mathematics).
