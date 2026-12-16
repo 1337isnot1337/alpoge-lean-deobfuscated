@@ -510,6 +510,48 @@ weight $a=2\delta m=28\delta^9$. B.4 uses this equation and $\ell$ (lines 150–
 
 [`all_degrees_mordell_of_witt`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L104-L109) assumes `uniformWittVanishing` and imports, in one application, `auxiliary_bound_of_extension_data` fed by six top-level provider arguments (`exists_plane_model_with_height_bounds`, `ramified_place_uniformizer_representation`, `adapted_generator_reduction` [which itself takes five nested inputs: `finite_place_bounds_and_integrality`, `local_derivative_estimate`, `pole_clearing_from_local_derivative`, `ramified_place_uniformizer_representation`, and `iterated_derivative_numerator_bound`], `bounded_integral_generator_equation`, `exists_shift_large_norm_denominator`, and `planeModelNormBound_holds`). The proof uses the weighted curve data with $a=28\delta^9$, $2\le N\le\delta$ (line 110), a transformed height cost $D$, and the dichotomy `hPeriod`: either the original coordinate already satisfies the transformed estimate, or there is a transformed solution $(s,t)$ with a return estimate costing $(\delta+2)^6$. The uniform vanishing rule supplies $B\le k^{2^{406}}$ at $k=\mathrm{hCompat8}(a,N)$ (line 109), as unpacked above.
 
+Three of these providers are assembled in their own files, and their proofs show where the bounds come from.
+
+**The adapted generator.** [`adapted_generator_reduction`](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L32-L171) takes the five nested inputs named above. At each ramified place, the local estimates give a proper subspace of coefficient vectors.
+
+Outside that subspace, the derivative of the pole-cleared combination has valuation exactly $\exp(e-1)$, where $e$ is the ramification index ([lines 38–48](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L38-L48)). There are at most $2\delta^4$ ramified places.
+
+A vector with coordinates $j^{p_2+\delta p_1}$ indexed by pairs $(p_1,p_2)$ avoids every one of these subspaces at once, with $j\le2\delta^4\cdot\delta(2\delta^3+1)$ ([lines 49–74](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L49-L74)).
+
+The resulting combination $w$ is integral over $\overline{\mathbb Q}[t]$, and the numerator estimate writes $w$ as a quotient with a height-controlled numerator $A'$ and denominator $\Delta^{2\delta^5+1}$ ([lines 75–84](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L75-L84)).
+
+One more scalar $c\le\delta^2+2\delta^4$ is chosen outside two finite bad sets: scalars where $w+cy$ fails to generate, at most $\delta^2$ of them, and at most one scalar per ramified place where the derivative valuation drops ([lines 87–124](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L87-L124)).
+
+Then $w+cy$ is integral, generates the function field over $\overline{\mathbb Q}(t)$, and its derivative has valuation exactly $\exp(e-1)$ at every ramified place: the choice of $c$ gives the lower bound, and integrality gives the matching upper bound ([lines 151–171](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L151-L171)).
+
+The height cost of the final polynomial is absorbed into a twelfth power ([lines 145–148](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L145-L148)).
+
+**The integral generator equation.** [`bounded_integral_generator_equation`](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L223-L246) builds the equation from a homogenized quotient characteristic polynomial.
+
+Its top coefficient is $1$ and each coefficient is homogeneous of the required weight, so it has the weighted monic form ([lines 54–71](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L54-L71)).
+
+The nested coefficient height sum is at most $(m+\delta+2)^{14}(L+\Lambda+1)$ ([lines 154–221](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L154-L221)).
+
+Integrality of the generator makes a power of $\Delta$ divide each scaled characteristic coefficient, and that divisibility is what lets the homogenized polynomial vanish at the generator point ([lines 72–101](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L72-L101) and [lines 223–237](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L223-L237)).
+
+At any other point the same vanishing holds, unless $\Delta$ itself vanishes there. In that case the point is a root of $\Delta$, and a root height bound from its coefficient sizes applies instead ([lines 238–246](../Edition/P/Arithmetic/I/IntegralElementCharacteristicEquation.lean#L238-L246)).
+
+**The dehomogenized norm bound.** [`planeModelNormBound_holds`](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L285-L409) is the conversion already used in B.4, proved directly.
+
+The plane equation $G$, read over $\overline{\mathbb Q}(t)$, is the minimal polynomial of $s$: it is monic, vanishes at $s$, and its degree equals the covering degree ([lines 295–306](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L295-L306)).
+
+So the adjoin-root norm of any polynomial in $s$ equals the field norm of its value ([lines 307–319](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L307-L319)).
+
+The chain rule then writes the directional derivative value as $G_Z(t,s)\cdot(\ell+ds)$, and $G_Z(t,s)\ne0$ by separability ([lines 320–339](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L320-L339)).
+
+Absolute irreducibility follows because a factorization over the algebraic closure would map down to a factorization of the minimal polynomial, and a unit factor downstairs forces a unit factor upstairs by comparing leading coefficients ([lines 350–379](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L350-L379)).
+
+Finally, a common divisor $h$ of the two norms is cancelled from the norm identity, leaving $\operatorname{Norm}(\ell+ds)\cdot k=m$ in dehomogenized form. The hypothesis from B.3 bounds $\deg k$ from below, and the total degree of the discriminant norm bounds $\deg h+\deg k$ from above.
+
+Subtracting gives the required degree inequality ([lines 380–407](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L380-L407)).
+
+The remaining providers in the list above, and the helper results inside these three proofs, stay cited by statement.
+
 #### C.2 Bound the size at $s=a+N+2$
 
 [`parameter_bounds_of_sum_ge_sixteen`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L15-L49) is proved in-file by unfolding the four constants and dominating every term using $16\le s$ (each use of $16s^i\le s^{i+1}$ is isolated as `one`):
