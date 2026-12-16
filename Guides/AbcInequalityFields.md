@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the bounded squarefree trace duals used by its `code` field, the approximation count assembly used by its `codeBound2` field, the denominator clearing used by its `denominator` field, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, the residue encoding used by its `finite` field, the linear Taylor relations used by its `conclusion7` field, the approximate jet lift used by its `germs` field, and the weighted polynomial estimates used by its `shrink2` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the bounded squarefree trace duals used by its `code` field, the approximation count assembly used by its `codeBound2` field, the denominator clearing used by its `denominator` field, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, the residue encoding used by its `finite` field, the linear Taylor relations used by its `conclusion7` field, the approximate jet lift used by its `germs` field, the shifted presentation extension used by its `extend` field, the weighted value lift used by its `value` field, the bounded presentation assembly used by its `jacobianMatrix` field, and the weighted polynomial estimates used by its `shrink2` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -916,6 +916,72 @@ For the size of $P$, each rounded trace is at most rank times the coefficient ho
 The weighted house bound for $\Psi$ and a cited size estimate give the stated constant ([lines 430–437](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L430-L437), [lines 478–515](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L478-L515)).
 The frame data, the cutoff and trace identities, and the size estimates are used at their statements.
 
+#### Shifting and extending a bounded presentation
+
+The `extend` field is filled at [line 404](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L404) by [`bounded_presentation_of_shift`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L165-L239).
+Its type is [`translatedPresentationExtension`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L94-L99).
+The tuple $s'$ has $r'$ generators.
+An embedding $e$ picks out $r$ of them, and each picked generator is $s_i+v_i$ for an integer $v_i$.
+Assume $s$ has a bounded presentation at scale $\Lambda$, with $1\le\ell$, $\ell r'\le\Lambda$, $|v_i|\le e^\ell$, and every $s'_i$ of house at most $e^\ell$.
+The output is a bounded presentation for $s'$ at scale $10\Lambda+5$.
+A bounded presentation has two clauses ([lines 22–27](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L22-L27)): every algebraic integer lifts to squarefree coefficients with a bound, and real coefficients representing zero at every embedding are near integer coefficients representing zero.
+
+Both clauses use one helper ([lines 141–163](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L141-L163)).
+It lifts $x$ in the $s$ coordinates, then rewrites the coefficients for the shifted generators.
+The rewritten coefficients represent $x$ in the $s'$ coordinates and are at most $e^{4\Lambda}(1+\mathrm{house}(x))$.
+The lift clause is that bound, weakened to $e^{10\Lambda+5}$ ([lines 170–174](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L170-L174)).
+
+For the approximation clause, round each real coefficient $x_J$ to an integer $n_J$.
+The rounded value has house at most $e^{2\Lambda}$ ([lines 175–218](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L175-L218)).
+At each embedding, the rounding errors are at most $1/2$, each squarefree monomial in $s'$ is at most $e^{\ell r'}$, and there are $2^{r'}$ terms.
+The helper lifts the rounded value to coefficients $c'$.
+The answer $n-c'$ represents zero.
+Its distance from $x$ is at most $1/2+e^{4\Lambda}(1+e^{2\Lambda})$, which the scale bounds absorb into $e^{10\Lambda+5}$ ([lines 219–239](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L219-L239)).
+The shifted coefficient estimate inside the helper is used at its statement.
+
+#### Weighted value lifts from the frame
+
+The `value` field is filled at [line 405](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L405) by [`bounded_value_lift_of_presentation`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L294-L372).
+Its type is [`weightedValueLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L100-L103).
+Given a bounded presentation with frame at parameters $\ell$ and $\Lambda$, every algebraic integer $x$ has squarefree coefficients $c$ with value $x$ and weighted bound $8d^2\mathrm{house}(x)+e^{2\Lambda}$, where $d=[F:\mathbb Q]$.
+
+The frame gives coefficient families $c_i$, a scale $G$, and trace duals $b'_i$ to the values of the $c_i$ ([lines 296–301](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L296-L301)).
+Set $q_i=\mathrm{Tr}(b'_ix)$ and $X_J=\sum_i q_ic_{iJ}$.
+Then $x$ is the sum of the $q_i$ times the frame values, so $X$ represents $x$ with real coefficients.
+The presentation also lifts $x$ to integer coefficients $c_0$.
+Hence $X-c_0$ represents zero at every embedding ([lines 302–317](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L302-L317)).
+The controlled approximation clause gives integer coefficients $c_1$ representing zero, within $e^\Lambda$ of $X-c_0$ ([line 318](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L318)).
+The answer is $c_0+c_1$, and its value is $x$ ([lines 319–322](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L319-L322)).
+
+For the bound, $2G|q_i|\le 8d\,\mathrm{house}(x)$ ([lines 323–333](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L323-L333)).
+The trace bound gives a factor $d$, and the frame gives $\mathrm{house}(b'_i)G\le4$.
+Summing over the $d$ frame families, with each weighted frame coefficient at most $2G$, gives $|X_J|e^{\ell|J|}\le 8d^2\mathrm{house}(x)$ ([lines 334–351](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L334-L351)).
+The answer differs from $X_J$ by at most $e^\Lambda$, and $e^\Lambda e^{\ell|J|}\le e^{2\Lambda}$ since $\ell r\le\Lambda$ ([lines 352–372](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L352-L372)).
+The trace dual expansion and trace bound lemmas are used at their statements.
+
+#### Assembling the bounded presentation
+
+The `jacobianMatrix` field is filled at [line 402](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L402) by [`parameter_choice_assembly2`](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L357-L490).
+Its type is [`boundedPresentationReduction`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L80-L82): the trace dual frame, trace dual multiplier, simultaneous approximation, residue encoding, frame decomposition, and integer kernel inputs give a bounded presentation.
+The output statement is [`boundedPresentationStatement`](../Edition/P/NumberFields/W/WeightedIntegralLiftsAndShiftFlags.lean#L29-L32).
+Write $\ell$ for the dual core variant, $X$ for the log approximation scale, and $d$ for the degree.
+The proof sets $D=16\ell X$, $A=4D$, and $\Lambda=10^5\ell^2X$ ([lines 362–383](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L362-L383)).
+
+The frame input gives $\ell+1$ generators $s^c$ with a trace dual frame at $G=(2g)^\ell g$, where $g$ is $\lceil 8\ell d\cdot\mathrm{idealApproximationConstant}(F)\rceil$ ([lines 364–369](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L364-L369)).
+The multiplier input gives one more generator $s'$ of house at most $e^{7D}$ ([lines 388–389](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L388-L389)).
+The simultaneous approximation input gives a nonzero $a$ of house at most $e^A$.
+If $h$ pairs integrally with the frame and $s'h$ is near its trace dual, then $ah$ is near the trace dual of $\mathcal O_F$ ([lines 390–403](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L390-L403)).
+The residue encoding input gives $3\ell$ generators for residues modulo $a$ ([line 404](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L404)).
+The frame decomposition input gives $\ell+1$ more generators adapted to $a$ ([lines 406–407](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L406-L407)).
+
+The presentation tuple appends the four blocks: $s^c$, then $s'$, then the residue generators, then the decomposition generators ([lines 408–420](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L408-L420)).
+That is $5\ell+3$ generators, at most $7\ell$ since $\ell\ge2$.
+Every generator has house at most $e^{200\ell X}$ ([lines 425–447](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L425-L447)).
+A cited assembly lemma then reduces the presentation clauses to one approximation obligation, with the integer kernel input passed to it ([lines 452–453](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L452-L453)).
+Given approximation data, a cited lemma produces $h$ matching the trace data.
+The omitted generator $s'$ puts $h$ in the set that $a$ controls.
+For each $x\in\mathcal O_F$, the residue and decomposition blocks give an integer within $1/4$ of $\mathrm{Tr}(hx)$ by the total error estimate. Since this holds for every $x$, the traces are integral ([lines 454–490](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L454-L490)).
+The scale bounds and the approximation lemmas in this last step are used at their statements.
 
 <!-- passage-translation:end -->
 
