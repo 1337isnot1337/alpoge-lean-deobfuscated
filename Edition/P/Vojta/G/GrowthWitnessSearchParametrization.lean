@@ -1,7 +1,9 @@
 /- Reading edition
 Proves basic evaluation lemmas for prepending to sequences and for indexed lookup in
-mapped ranges, then derives the parametrization statement by extracting a curve point that
-yields a solution.
+mapped ranges, then proves the parametrization statement by encoding the equations as a
+search problem and deriving a contradiction from a solution of the encoded system.
+The local name second_deriv_affine_line is the archive spelling for an arbitrary
+polynomial supplied by the search output. No second derivative or affine line is involved.
 -/
 
 import P.Vojta.I.IntegralGrowthWitnessSearch
@@ -147,11 +149,11 @@ theorem parametrization_statement_holds : ParametrizationStatement := by
   · rw [hy1]; exact hThetaRoot
   · rw [Finset.sum_eq_single l]
     · rw [hEquationEval, List.getD_eq_getElem _ _ hl, hlc]
-      have hyEval2 : y (l + 3) = specializedValue⁻¹ := by simp [y]
-      rw [hyEval2, mul_inv_cancel₀ hNonzero, sub_self]
+      have hyEval : y (l + 3) = specializedValue⁻¹ := by simp [y]
+      rw [hyEval, mul_inv_cancel₀ hNonzero, sub_self]
     · intro l' _ hl'
-      have hyEval2 : y (l' + 3) = 0 := by simp [y, hl']
-      rw [hyEval2, mul_zero]
+      have hyEval : y (l' + 3) = 0 := by simp [y, hl']
+      rw [hyEval, mul_zero]
     · intro hl'
       exact absurd (Finset.mem_range.mpr hl) hl'
 
