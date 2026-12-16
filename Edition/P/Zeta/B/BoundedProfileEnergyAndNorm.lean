@@ -27,24 +27,24 @@ namespace ApproxLemmas
 
 theorem within_bounds_of_exp_support {η : ℝ} {m : ℕ} {f : ℤ → ℕ} (hη : 0 < η) (hm : ∀ k, f k ≤ m)
     (hs : ∀ k, f k ≠ 0 → 1.33 ≤ Real.exp (k * η) ∧ Real.exp ((k + 1) * η) ≤ 1.47) :
-    (WeightSystem.exists_weights_halve_of_truncate f).withinBounds m 0 (MatrixExpBound.topScaleIndex η) := by
+    (WeightSystem.indicatorBelow f).withinBounds m 0 (MatrixExpBound.topScaleIndex η) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro k a b hab
-    show WeightSystem.exists_weights_halve_of_truncate f b k ≤ WeightSystem.exists_weights_halve_of_truncate f a k
-    unfold WeightSystem.exists_weights_halve_of_truncate
+    show WeightSystem.indicatorBelow f b k ≤ WeightSystem.indicatorBelow f a k
+    unfold WeightSystem.indicatorBelow
     split_ifs <;> first | exact le_rfl | (exfalso; omega) | norm_num
   · intro j k
-    unfold WeightSystem.exists_weights_halve_of_truncate
+    unfold WeightSystem.indicatorBelow
     split_ifs <;> simp
   · intro j k hj
     have := hm k
-    unfold WeightSystem.exists_weights_halve_of_truncate
+    unfold WeightSystem.indicatorBelow
     rw [if_neg (by omega)]
   · intro j k hNonzero
     have hf : f k ≠ 0 := by
       intro h0
       apply hNonzero
-      simp [WeightSystem.exists_weights_halve_of_truncate, h0]
+      simp [WeightSystem.indicatorBelow, h0]
     obtain ⟨h1, h2⟩ := hs k hf
     have hk : (0 : ℝ) < k := by
       by_contra hc
@@ -133,7 +133,7 @@ theorem profile_expansion_norm_le {sc : InfiniteDepthScaling} {h η : ℝ} {σ�
     (hg : HasBandSupport η m g) (hε : 0 ≤ ε) (S : BandExpansionData w sc h η σ₀ g q D R o ε lo U δ) :
     familyNorm S.st.y ≤ (ε + Real.sqrt (m + 1)) * Real.sqrt (Fintype.card σ₀) := by
   have hEtaLeFiftieth : η ≤ 1 / 50 := by linarith
-  have ha : ∀ α, (WeightSystem.exists_weights_halve_of_truncate (g α)).withinBounds m 0 (MatrixExpBound.topScaleIndex η) := fun α =>
+  have ha : ∀ α, (WeightSystem.indicatorBelow (g α)).withinBounds m 0 (MatrixExpBound.topScaleIndex η) := fun α =>
     ApproxLemmas.within_bounds_of_exp_support hη (fun k => hg.1 α k) (fun k => hg.2 α k)
   have hc : 0 ≤ Real.sqrt (Fintype.card σ₀) := Real.sqrt_nonneg _
   by_cases hX : ∃ X : SampleDomain → Box (fun _ : σ₀ => q), Uniform2 X

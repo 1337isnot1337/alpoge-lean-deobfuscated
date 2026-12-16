@@ -50,7 +50,7 @@ structure PointToModelLaws {A : LocalExpansionData} {n : ℕ} (S : IntervalDimen
     [DecidableEq σ] (w : σ → 𝒜 → A.CoordPolynomial) (E : PrimePowerApproximation A n P 𝒜) : Prop where
   metric : ∀ a b, dist (S.point2 w a P E) (S.point2 w b P E) = weightDist S a b ∧ norm2 (S.point2 w a P E) = weightDist S a 0 ∧
       (S.point2 w a P E).firstMoment = 0 ∧
-    pairing2 (S.point2 w a P E) (S.point2 w b P E) = product_le_sections S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
+    pairing2 (S.point2 w a P E) (S.point2 w b P E) = blockMinGramForm S (fun x => (a x : ℝ)) fun x => (b x : ℝ)
   fix : ∀ a (h : finiteRenamingGroup), (∀ α, rename2 h (E α) = E α) → h • S.point2 w a P E = S.point2 w a P E
   sub : ∀ {τ : Type} [Fintype τ] (f : τ → σ) (a : σ × Fin n → ℝ≥0) b, Function.Injective f →
       (∀ β j, a (f β, j) = b (β, j)) →
@@ -107,7 +107,7 @@ def WeightedPairingAndNormEstimates : Prop := ∀ {A : LocalExpansionData} {n : 
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' p m m' : ℝ),
       S.StructuralData Z p → S.ActiveKeysBounded y → S.ActiveKeysBounded y' →
   S.IsWittRepresentation Z w a y e p m → S.IsWittRepresentation Z w b y' e' p m' → m + m' + S.levelBounds3 < S.card →
-  |dist y y' - weightDist S a b| ≤ e + e' + S.translateWitt ∧ |pairing2 y.centerByFirstMoment y'.centerByFirstMoment - product_le_sections S (fun x => (a x : ℝ)) fun x =>
+  |dist y y' - weightDist S a b| ≤ e + e' + S.translateWitt ∧ |pairing2 y.centerByFirstMoment y'.centerByFirstMoment - blockMinGramForm S (fun x => (a x : ℝ)) fun x =>
       (b x : ℝ)| ≤
     e * weightDist S b 0 + e' * (weightDist S a 0 + 2 * e) + S.translateWitt ^ 2 / 2 ∧ |norm2 y.centerByFirstMoment - weightDist S a 0| ≤
         e ∧ |norm2 y - weightDist S a 0| ≤ e ∧ |y.firstMoment| ≤ e

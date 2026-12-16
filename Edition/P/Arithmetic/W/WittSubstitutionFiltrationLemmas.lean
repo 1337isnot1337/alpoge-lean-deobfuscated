@@ -235,7 +235,7 @@ namespace Wiring
 variable {s r : ℕ} {φ R : Type} [CommRing R] (P : Wiring s r φ) (z : SystemData2 s r φ R)
 def eventual_base_mem (j : ℕ) : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) R := fun l k =>
   if h : (k : ℕ) < j ∧ (k : ℕ) < s then z.ν l ⟨k, h.2⟩ else if l = P.π j k then 1 else 0
-def int_matrix_ext_of_mod_mul_vec (j : Option (Fin (s + 1))) (f : φ) : SystemVarIndex s r → R :=
+def variableAssignment (j : Option (Fin (s + 1))) (f : φ) : SystemVarIndex s r → R :=
   Sum.elim (Sum.elim (Sum.elim (fun o => o.elim (z.u (P.shape f).real) (z.u' f)) (z.t f))
       (z.y (j.getD 0) f))
     fun o => o.elim (z.v (P.shape f).real) (z.b (j.getD 0) f)
@@ -255,7 +255,7 @@ def HoldsOnWiringData (q : R → Prop) : Prop := (∀ l, q (z.x l)) ∧ (∀ a, 
   q ((P.eventual_base_mem z j).submatrix finSumFinEquiv.symm id).det ∧ ∀ f i, q (z.b j f (i, i))
 def allEntriesSatisfy (q : R → Prop) : Prop := (∀ l, q (z.x l) ∧ ∀ k, q (z.ν l k)) ∧
     (∀ a, q (z.u a) ∧ q (z.v a)) ∧
-  ∀ j f i, q (P.int_matrix_ext_of_mod_mul_vec z j f i)
+  ∀ j f i, q (P.variableAssignment z j f i)
 def CutParameters (W T θ g : ℕ) : Prop := 1 ≤ P.j₁ ∧ P.j₁ ≤ s ∧ r * T + 3 ≤ θ + P.y s ∧
     (∀ f, (P.shape f).IsAdmissible12 W) ∧
   (∀ j, P.G j ≤ g ∧ ∀ k, P.σ j k ≤ g) ∧
@@ -287,7 +287,7 @@ def StageChainWittFiltration (G : ℕ → ℕ → ℕ) : Prop := ∀ m D : ℕ, 
       P.allEntriesSatisfy z (WittWeightBound p K (m + 1) w g) → ∀ k ≥ (g + 2) ^ 100, HasStageChain (evalSpace p K (m + 1) w k)
         (positiveFilteredSpan p K (m + 1) k (differenceChartEquations (fun i => (ρ i).map (WittVector.map (algebraMap K S))) z))
         (fun a f => Submodule.span K {(z.β (weightedColumnBlocks a) f).coeff 0 ^ p ^ m} * evalSpace p K (m + 1)
-            (P.int_matrix_ext_of_mod_mul_vec z (weightedColumnBlocks a) f) k) len
+            (P.variableAssignment z (weightedColumnBlocks a) f) k) len
 
 def StageRepresentativeParametrization : Prop := ∀ (s r D W T θ e t g : ℕ) (φ : Type) [Fintype φ] (P : Wiring s r φ)
     (𝓛 : RationalPolynomialData (Fin s) r),
@@ -301,7 +301,7 @@ def StageRepresentativeParametrization : Prop := ∀ (s r D W T θ e t g : ℕ) 
       let q' := fun a : R => q a ∧ ∃ a', a * a' = 1 ∧ q a'
       ∃ z : SystemData2 s r φ R, P.AdmissibleScale z D W T e t ∧ P.HoldsOnWiringData z q' ∧
           q' (eval z.x (jacobianDet9 fun i => subst c (𝓛.ρ i))) ∧
-        P.allEntriesSatisfy z q ∧ (∀ j f, z.β j f = E * evalParamsVars c x (𝒜.β j f) ∧ ∀ i, P.int_matrix_ext_of_mod_mul_vec z j f i =
+        P.allEntriesSatisfy z q ∧ (∀ j f, z.β j f = E * evalParamsVars c x (𝒜.β j f) ∧ ∀ i, P.variableAssignment z j f i =
             E * evalParamsVars c x (𝒜.z j f i)) ∧
         ∀ i, differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i = evalParamsVars c x (𝒜.ρ i)) ∧
     ∀ (F : Type) [Field F] (c : 𝓛.γ → F) (z : SystemData2 s r φ F) (q : F → Prop), P.AdmissibleScale z D W T e t →
@@ -309,7 +309,7 @@ def StageRepresentativeParametrization : Prop := ∀ (s r D W T θ e t g : ℕ) 
       eval z.x (jacobianDet9 fun i => subst c (𝓛.ρ i)) ≠ 0 → P.allEntriesSatisfy z q → ∃ x : ι → F,
           (∀ l, q (x l)) ∧
         evalParamsVars c x 𝒜.D ≠ 0 ∧ (∀ j f, evalParamsVars c x (𝒜.β j f) / evalParamsVars c x 𝒜.D = z.β j f ∧
-          ∀ i, evalParamsVars c x (𝒜.z j f i) / evalParamsVars c x 𝒜.D = P.int_matrix_ext_of_mod_mul_vec z j f i) ∧
+          ∀ i, evalParamsVars c x (𝒜.z j f i) / evalParamsVars c x 𝒜.D = P.variableAssignment z j f i) ∧
         ∀ i, evalParamsVars c x (𝒜.ρ i) = differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i
 
 def LocalRescalingShapeSelection : Prop := ∀ (F ι : Type) [Field F] [NumberField F] [Fintype ι] [Nonempty ι]
@@ -376,8 +376,8 @@ def StageChainFromNoRelation (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F
         P.AdmissibleScale z D W T e (G g) ∧
       P.HoldsOnWiringData z (· ≠ 0) ∧ P.allEntriesSatisfy z (ht · ≤ G g * J) ∧
           (∀ i, differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i = 0) ∧
-      (∀ j (w : InfinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (a w) i) ≤ 1) ∧
-          (∀ j (w : FinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (b w) i) ≤ 1) ∧
+      (∀ j (w : InfinitePlace F) i, w (P.variableAssignment z j (a w) i) ≤ 1) ∧
+          (∀ j (w : FinitePlace F) i, w (P.variableAssignment z j (b w) i) ≤ 1) ∧
       ∀ j, (∀ j' : Fin (s + 1), j = some j' → P.j₁ ≤ j'.val) → finrank ℚ F * J ≤
           negLogPlaceSum (z.β j) a b
 

@@ -63,7 +63,7 @@ theorem tangent_realization_of_group_iso {K : Ground2} {A B : AbelianVariety2 K}
   obtain ⟨c, origin, points⟩ := tangent_realization_iff_enumeration.1 h
   refine tangent_realization_iff_enumeration.2 ⟨importedCharts.comap2 c f, ?_, fun y => Iff.trans ⟨?_, ?_⟩ (points y)⟩
   · rw [importedCharts.has_chart_coordinates_comap_iff c]
-    have : (0 : GeometricPoint2 A.toAbelianVarietyData).exists_morphism_of_point_map ≫ f.hom.left = (0 : GeometricPoint2 B.toAbelianVarietyData).exists_morphism_of_point_map :=
+    have : (0 : GeometricPoint2 A.toAbelianVarietyData).schemeHom ≫ f.hom.left = (0 : GeometricPoint2 B.toAbelianVarietyData).schemeHom :=
       congrArg CommaMorphism.left (MonObj.one_comp (f := i.hom.hom.hom) :)
     rw [this]
     exact origin
@@ -71,7 +71,7 @@ theorem tangent_realization_of_group_iso {K : Ground2} {A B : AbelianVariety2 K}
     exact ⟨Additive.ofMul (P.hom ≫ f.hom), (importedCharts.has_chart_coordinates_comap_iff c f _ y).1 hP⟩
   · rintro ⟨P, hP⟩
     refine ⟨Additive.ofMul (P.hom ≫ f.inv), (importedCharts.has_chart_coordinates_comap_iff c f _ y).2 ?_⟩
-    have : P.exists_morphism_of_point_map = ((P.hom ≫ f.inv) ≫ f.hom).left := by
+    have : P.schemeHom = ((P.hom ≫ f.inv) ≫ f.hom).left := by
       rw [Category.assoc, f.inv_hom_id, Category.comp_id]
       rfl
     rwa [this] at hP

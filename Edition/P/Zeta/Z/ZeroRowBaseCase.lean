@@ -99,14 +99,14 @@ private lemma dist_homogeneous_rep_zero_le (hϖ : 0 < ϖ) (X : SampleDomain → 
       (filterFamily (w := w) 0 (nodeChoices i) (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))) =
       fun _ => (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)) :=
     funext fun i => smul_filterFamily_zero_rows _ _ _
-  have h2 : TransferCertificate.ControlledApprox (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R
+  have h2 : TransferCertificate.ControlledApprox (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R
       fun _ => (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))) TransferCertificate.topPath (2 * 0 + 22 / ϖ) := by
     refine TransferCertificate.averaged_const_close three_injective admissiblePoint_one_zero (by norm_num) hϖ TransferCertificate.topPath (fun Y hY => ?_)
     exact ⟨0, zero_isBoundedBy _ (by positivity), by simp [TransferCertificate.topPath]⟩
   have e2 := h2 X hX
   have hz : (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)).Y X = 0 := rfl
   rw [hz] at e2
-  show dist ((3 : ℝ≥0) • (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i))
+  show dist ((3 : ℝ≥0) • (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i))
       (filterFamily (w := w) 0 (nodeChoices i) (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))).Y X) 0 ≤ _
   rw [hl, ← normFromZero_eq_dist, normOf_smul, normFromZero_eq_dist]
   have hSixtySixSplit : (66 : ℝ) / ϖ = 3 * (22 / ϖ) := by ring

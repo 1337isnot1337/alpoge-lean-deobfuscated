@@ -66,10 +66,10 @@ theorem insertion_preserves_orthogonal : InsertionOrthogonalStep := by
   · have hpo : p (S.includeDirections C β) = M.par β := hPointSpec.includeDirections β
     by_cases h : β ∈ E
     · let e : E := ⟨β, h⟩
-      have key : I.toSkeleton.other4 (S.includeDirections C β) = S.gadget_inputs_of_ingredients C e none := I.head e
+      have key : I.toSkeleton.other4 (S.includeDirections C β) = S.insertedLinePlace C e none := I.head e
       have hs : ∀ x, (M.modelWithSpecializationAndParameters I sp p).Over x (S.includeDirections C β) → M.Over x β := by
         intro x hx
-        have h2 : (M.modelWithSpecializationAndParameters I sp p).Over x (S.gadget_inputs_of_ingredients C e none) := by
+        have h2 : (M.modelWithSpecializationAndParameters I sp p).Over x (S.insertedLinePlace C e none) := by
           rw [← key]
           rcases hx with h3 | h3
           · exact Or.inr (h3.trans (I.toSkeleton.mapEq _).symm)
@@ -91,7 +91,7 @@ theorem insertion_preserves_orthogonal : InsertionOrthogonalStep := by
         exact (hM.par β).2.1
       · refine ⟨c β, hc e, (hCut e).lower_bound.1, ?_⟩
         rw [key]
-        show p (S.includeDirections C β) * p (S.gadget_inputs_of_ingredients C e none) = _
+        show p (S.includeDirections C β) * p (S.insertedLinePlace C e none) = _
         rw [hpo, hPointSpec.inf e, (hCut e).coord]
         show M.par β * (M.par β / algebraMap Ω F (c β))⁻¹ = algebraMap Ω F (c β)
         have := hParNeZero β (hE β h).1
@@ -99,13 +99,13 @@ theorem insertion_preserves_orthogonal : InsertionOrthogonalStep := by
         field_simp
     · by_cases h' : S.other4 β ∈ E
       · let e : E := ⟨S.other4 β, h'⟩
-        have key : I.toSkeleton.other4 (S.includeDirections C β) = S.gadget_inputs_of_ingredients C e (some 0) := by
+        have key : I.toSkeleton.other4 (S.includeDirections C β) = S.insertedLinePlace C e (some 0) := by
           have t := I.tail e
           simp only [e, S.mapEq] at t
           exact t
         have hs : ∀ x, (M.modelWithSpecializationAndParameters I sp p).Over x (S.includeDirections C β) → M.Over x β := by
           intro x hx
-          have h2 : (M.modelWithSpecializationAndParameters I sp p).Over x (S.gadget_inputs_of_ingredients C e (some 0)) := by
+          have h2 : (M.modelWithSpecializationAndParameters I sp p).Over x (S.insertedLinePlace C e (some 0)) := by
             rw [← key]
             rcases hx with h3 | h3
             · exact Or.inr (h3.trans (I.toSkeleton.mapEq _).symm)
@@ -133,7 +133,7 @@ theorem insertion_preserves_orthogonal : InsertionOrthogonalStep := by
             exact h0
           refine ⟨c0 / c e.1, div_ne_zero hc0 (hc e), hParProductRatioLtOne e c0 hParProductEq, ?_⟩
           rw [key]
-          show p (S.includeDirections C β) * p (S.gadget_inputs_of_ingredients C e (some 0)) = _
+          show p (S.includeDirections C β) * p (S.insertedLinePlace C e (some 0)) = _
           rw [hpo, hPointSpec.fin e 0, map_zero, map_zero, sub_zero, (hCut e).coord, map_div₀, ← mul_div_assoc]
           show M.par β * M.par (S.other4 β) / _ = _
           rw [h0]
@@ -173,14 +173,14 @@ theorem insertion_preserves_orthogonal : InsertionOrthogonalStep := by
       rwa [zero_add] at this
     rcases l with _ | l'
     ·
-      have key : I.toSkeleton.other4 (S.gadget_inputs_of_ingredients C e none) = S.includeDirections C e.1 := by
-        show I.other4 (S.gadget_inputs_of_ingredients C e none) = S.includeDirections C e.1
+      have key : I.toSkeleton.other4 (S.insertedLinePlace C e none) = S.includeDirections C e.1 := by
+        show I.other4 (S.insertedLinePlace C e none) = S.includeDirections C e.1
         rw [← I.head e, I.mapEq]
-      have hpn : p (S.gadget_inputs_of_ingredients C e none) = (C e).z⁻¹ := hPointSpec.inf e
+      have hpn : p (S.insertedLinePlace C e none) = (C e).z⁻¹ := hPointSpec.inf e
       have exists_central_inverse_in_subring : (C e).z⁻¹ = algebraMap Ω F (c e.1) * (M.par e.1)⁻¹ := by
         rw [(hCut e).coord, inv_div, div_eq_mul_inv]
       refine ⟨⟨fun x hx => ?_, ?_, ?_⟩, ?_, fun _ => ?_⟩
-      · show x.OrderAtLeast3 0 (p (S.gadget_inputs_of_ingredients C e none))
+      · show x.OrderAtLeast3 0 (p (S.insertedLinePlace C e none))
         obtain ⟨hx1, hx2⟩ := (hPointSpec.cut e none x).1 hx
         have hout := ((hCut e).out x hx1).1 hx2
         have hParAtX := (hM.par e.1).1.1 x hx1
@@ -192,13 +192,13 @@ theorem insertion_preserves_orthogonal : InsertionOrthogonalStep := by
         rw [hpn, exists_central_inverse_in_subring]
         have := x.bounded_mul67 hMul (x.ordGe_zero_algebraMap hK (c e.1)) (x.inv_upperTail_zero hGrowth (hParNeZero _ hn) ho)
         rwa [zero_add] at this
-      · show (C e).m (p (S.gadget_inputs_of_ingredients C e none)) ≤ 1
+      · show (C e).m (p (S.insertedLinePlace C e none)) ≤ 1
         rw [hpn, map_inv₀, hMZEqOne, inv_one]
       · rw [key]
-        show M.v e.1.1 (p (S.gadget_inputs_of_ingredients C e none)) ≤ 1
+        show M.v e.1.1 (p (S.insertedLinePlace C e none)) ≤ 1
         rw [hpn, exists_central_inverse_in_subring, map_mul, map_inv₀, v1, inv_one, mul_one, hM.ext]
         exact (hCut e).lower_bound.1.le
-      · show ((C e).pt none).order3 ((C e).red (p (S.gadget_inputs_of_ingredients C e none))) = 1
+      · show ((C e).pt none).order3 ((C e).red (p (S.insertedLinePlace C e none))) = 1
         rw [hpn]
         have := (hCut e).verts.red_inv (i := ()) (hMZEqOne e)
         change (C e).red (C e).z⁻¹ = ((C e).red (C e).z)⁻¹ at this
@@ -209,30 +209,30 @@ theorem insertion_preserves_orthogonal : InsertionOrthogonalStep := by
         rfl
       · refine ⟨c e.1, hc e, (hCut e).lower_bound.1, ?_⟩
         rw [key]
-        show p (S.gadget_inputs_of_ingredients C e none) * p (S.includeDirections C e.1) = _
+        show p (S.insertedLinePlace C e none) * p (S.includeDirections C e.1) = _
         rw [hpn, hPointSpec.includeDirections, (hCut e).coord]
         have := hParNeZero _ hn
         have := hMapCNeZero e
         field_simp
     · by_cases hl : l' = 0
       · subst hl
-        have key : I.toSkeleton.other4 (S.gadget_inputs_of_ingredients C e (some 0)) = S.includeDirections C (S.other4 e.1) := by
-          show I.other4 (S.gadget_inputs_of_ingredients C e (some 0)) = S.includeDirections C (S.other4 e.1)
+        have key : I.toSkeleton.other4 (S.insertedLinePlace C e (some 0)) = S.includeDirections C (S.other4 e.1) := by
+          show I.other4 (S.insertedLinePlace C e (some 0)) = S.includeDirections C (S.other4 e.1)
           rw [← I.tail e, I.mapEq]
-        have hpn : p (S.gadget_inputs_of_ingredients C e (some 0)) = (C e).z := by
+        have hpn : p (S.insertedLinePlace C e (some 0)) = (C e).z := by
           rw [hPointSpec.fin e 0, map_zero, map_zero, sub_zero]
         refine ⟨⟨fun x hx => ?_, ?_, ?_⟩, ?_, fun _ => ?_⟩
-        · show x.OrderAtLeast3 0 (p (S.gadget_inputs_of_ingredients C e (some 0)))
+        · show x.OrderAtLeast3 0 (p (S.insertedLinePlace C e (some 0)))
           rw [hpn]
           exact hOverTail x ((hPointSpec.cut e (some 0) x).1 hx).1
-        · show (C e).m (p (S.gadget_inputs_of_ingredients C e (some 0))) ≤ 1
+        · show (C e).m (p (S.insertedLinePlace C e (some 0))) ≤ 1
           rw [hpn, hMZEqOne]
         · rw [key]
-          show M.v (S.other4 e.1).1 (p (S.gadget_inputs_of_ingredients C e (some 0))) ≤ 1
+          show M.v (S.other4 e.1).1 (p (S.insertedLinePlace C e (some 0))) ≤ 1
           rw [hpn, (hCut e).coord, map_div₀, hM.ext]
           have hcNe9 : b.1 (c e.1) ≠ 0 := (map_ne_zero _).mpr (hc e)
           exact ((div_lt_one (pos_iff_ne_zero.mpr hcNe9)).mpr ((hCut e).lower_bound.2 hn)).le
-        · show ((C e).pt (some 0)).order3 ((C e).red (p (S.gadget_inputs_of_ingredients C e (some 0)))) = 1
+        · show ((C e).pt (some 0)).order3 ((C e).red (p (S.insertedLinePlace C e (some 0)))) = 1
           rw [hpn, hRedZEqX]
           have h1 := (C e).line.fin 0 0
           rw [map_zero, sub_zero, if_pos rfl] at h1
@@ -240,25 +240,25 @@ theorem insertion_preserves_orthogonal : InsertionOrthogonalStep := by
         · obtain ⟨c0, hc0, -, h0⟩ := (hM.par e.1).2.2 hn
           refine ⟨c0 / c e.1, div_ne_zero hc0 (hc e), hParProductRatioLtOne e c0 h0, ?_⟩
           rw [key]
-          show p (S.gadget_inputs_of_ingredients C e (some 0)) * p (S.includeDirections C (S.other4 e.1)) = _
+          show p (S.insertedLinePlace C e (some 0)) * p (S.includeDirections C (S.other4 e.1)) = _
           rw [hpn, hPointSpec.includeDirections, (hCut e).coord, map_div₀, div_mul_eq_mul_div, h0]
-      · have hnn : S.gadget_inputs_of_ingredients C e (some l') ∉ I.toSkeleton.nodeSupport2 := fun hn' => by
+      · have hnn : S.insertedLinePlace C e (some l') ∉ I.toSkeleton.nodeSupport2 := fun hn' => by
           rcases (hPointSpec.nodes.2 e (some l')).1 hn' with h3 | h3 <;> simp_all
-        have hpn : p (S.gadget_inputs_of_ingredients C e (some l')) = (C e).z - algebraMap Ω F (algebraMap L Ω l') := hPointSpec.fin e l'
-        have key : I.toSkeleton.other4 (S.gadget_inputs_of_ingredients C e (some l')) = S.gadget_inputs_of_ingredients C e (some l') := I.free e l' hl
+        have hpn : p (S.insertedLinePlace C e (some l')) = (C e).z - algebraMap Ω F (algebraMap L Ω l') := hPointSpec.fin e l'
+        have key : I.toSkeleton.other4 (S.insertedLinePlace C e (some l')) = S.insertedLinePlace C e (some l') := I.free e l' hl
         refine ⟨⟨fun x hx => ?_, ?_, ?_⟩, ?_, fun hn' => absurd hn' hnn⟩
-        · show x.OrderAtLeast3 0 (p (S.gadget_inputs_of_ingredients C e (some l')))
+        · show x.OrderAtLeast3 0 (p (S.insertedLinePlace C e (some l')))
           rw [hpn]
           exact x.bounded_sub8 hMul hGrowth.dualSpan (hOverTail x ((hPointSpec.cut e (some l') x).1 hx).1)
             (x.ordGe_zero_algebraMap hK (algebraMap L Ω l'))
-        · show (C e).m (p (S.gadget_inputs_of_ingredients C e (some l'))) ≤ 1
+        · show (C e).m (p (S.insertedLinePlace C e (some l'))) ≤ 1
           rw [hpn]
           exact hZSubScalarLeOne l'
         · rw [key]
-          show (C e).m (p (S.gadget_inputs_of_ingredients C e (some l'))) ≤ 1
+          show (C e).m (p (S.insertedLinePlace C e (some l'))) ≤ 1
           rw [hpn]
           exact hZSubScalarLeOne l'
-        · show ((C e).pt (some l')).order3 ((C e).red (p (S.gadget_inputs_of_ingredients C e (some l')))) = 1
+        · show ((C e).pt (some l')).order3 ((C e).red (p (S.insertedLinePlace C e (some l')))) = 1
           have hc1 : (C e).m (algebraMap Ω F (algebraMap L Ω l')) ≤ 1 := by
             rw [(hCut e).verts.ext () _]
             exact b.valuation_algebra_map_le_one12 l'

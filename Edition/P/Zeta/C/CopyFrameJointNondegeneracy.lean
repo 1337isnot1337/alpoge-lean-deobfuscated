@@ -60,14 +60,14 @@ theorem copy_frame_nondegeneracy (F : E.CopyFrame) :
 
 end TargetApproximation
 
-theorem copy_term_norm_eq : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame, ∀ j, norm2 (F.gatheredCopy j) = F.dist_sq_le_of_segment := by
+theorem copy_term_norm_eq : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame, ∀ j, norm2 (F.gatheredCopy j) = F.evalNorm := by
   obtain ⟨witness, h3⟩ := ZetaTheory.ZeroDensityData2.CopyFrameEstimates.UniformSizeParameters.uniform_copy_frame_size_params (L := L)
   refine ⟨witness, fun E hE F j => ?_⟩
   have hSizeParams : E.SizeParams F.m F.c F.q := (h3 E hE F).1 F.c (by simp) F.q (by simp)
   have hFrameParams : ShiftChainCondition E.w E.sc E.depth6 E.B F.m F.c := ⟨hSizeParams.1, hSizeParams.2.1, E.g, E.width_params_exist, E.hAdmit, hSizeParams.2.2.2.1⟩
   obtain ⟨hX, -, hNondegAt, -⟩ := copy_frame_nondegeneracy F
   obtain ⟨g, hg⟩ := AuxiliaryTheory.PrimeCoordinates.Uniform2.conj hX (hNondegAt j)
-  unfold CopyFrame.gatheredCopy CopyFrame.dist_sq_le_of_segment
+  unfold CopyFrame.gatheredCopy CopyFrame.evalNorm
   rw [← hg, ← (E.ℛ.eqv hFrameParams hSizeParams.2.2.2.2) g F.X hX]
   have h := EquivariantModel.inner_actOn (A := E.w.W) g (E.ℛ.evalOrZero F.c F.q F.X) (E.ℛ.evalOrZero F.c F.q F.X)
   rw [MetricCone.inner_self, MetricCone.inner_self, ← EquivariantModel.smul_eq_actOn] at h

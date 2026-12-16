@@ -152,13 +152,13 @@ theorem cmFieldPropertiesProof (w : Setup2 L) (sc : InfiniteDepthScaling) (h : �
     (sc' : InfiniteDepthScaling) (hEq15 : sc'.ω = sc.ω) (hn' : sc'.n = sc.n) (hT' : S ≤ sc'.T) (hOneLeE4 : sc'.e ≤ S⁻¹ ^ 14)
     (hτ' : sc'.τ ≤ tau2 S)
     (hAllAdmissible : ∀ J : ∀ α : Fin N × Fin n × Fin M, w.toBase5.VanishingWeights sc' (fullModulus q g S m)
-        (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) h η),
+        (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) h η),
       w.toBase5.CombinedApproxBound J disc termVal errTerm)
     (hNonzero : Nonempty (∀ α : Fin N × Fin n × Fin M, w.toBase5.VanishingWeights sc' (fullModulus q g S m)
-        (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) h η)))
+        (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) h η)))
     (x : ℝ) (hnx : sc.n = ⌈x⌉₊)
     (J : ∀ ν : Fin (goodSliceCard N n M g) ⊕ Fin (badSliceCard N n M g),
-      w.VanishingWeightsFamily sc q fun τ' => WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (ZetaTheory.combineProfiles L (goodShiftedProfiles f g) (badSliceProfiles f g η x) τ ν τ')) h η) :
+      w.VanishingWeightsFamily sc q fun τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (ZetaTheory.combineProfiles L (goodShiftedProfiles f g) (badSliceProfiles f g η x) τ ν τ')) h η) :
     conjugateBoxSumApprox w J (S ^ 3 / invSqrtGridCard N n M)
       (heightConst g (64 * n) (invSqrtGridCard N n M)
         (heightBudget5 (Fintype.card (L ≃ₐ[ℚ] L)) n (invSqrtGridCard N n M) termVal S h ν (assemblyConstant w₀ ϖ) (errorBudget3 (Fintype.card (L ≃ₐ[ℚ] L)) n errTerm S))
@@ -322,7 +322,7 @@ theorem cmFieldPropertiesProof (w : Setup2 L) (sc : InfiniteDepthScaling) (h : �
     simp only [Equiv.prodCongr_apply, Prod.map_fst, Prod.map_snd, Equiv.refl_apply, Equiv.symm_apply_apply]
     exact SliceAssembly.sliced_profile_assembly (k := n) (r := fiftyTimes n) f hBetaBound9 hβ₀ hShiftAux hEta rfl hn (by positivity)
       (by exact_mod_cast hr.eta_le) (P : ℕ) sc.n hSecondEstimate2 τ
-      (fun y τ' => WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (ZetaTheory.combineProfiles L (goodShiftedProfiles f g) (badSliceProfiles f g η x) τ ((sliceSplitEquiv N n M g) y) τ')) h η)
+      (fun y τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (ZetaTheory.combineProfiles L (goodShiftedProfiles f g) (badSliceProfiles f g η x) τ ((sliceSplitEquiv N n M g) y) τ')) h η)
       (fun y hy => by simp only [sliceSplitEquiv_of_mem y hy, ZetaTheory.combineProfiles, ↓reduceIte]; unfold goodShiftedProfiles profile2; simp)
       (fun y τ' hy hNonzero => by simp [sliceSplitEquiv_of_mem y hy, ZetaTheory.combineProfiles, hNonzero])
       (fun y τ' hy => by rw [sliced_grid_profile_level_count (η := η) f hShiftAux, hnx]; simp [sliceSplitEquiv_of_not_mem y hy, ZetaTheory.combineProfiles, badSliceProfiles])

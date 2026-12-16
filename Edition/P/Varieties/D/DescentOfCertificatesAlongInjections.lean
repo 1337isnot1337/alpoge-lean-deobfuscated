@@ -28,7 +28,7 @@ theorem descend_certificate_along_injection : DirectionsIncluded → ArithmeticT
     obtain ⟨l, hl⟩ := Function.ne_iff.1 on.1
     obtain ⟨h, h1, m, -, h2⟩ := (c2 l).1
     choose h₀ e₀ using fun u => lift hHyp (h1 u).1.2
-    have z := on.2 _ (mem_span_of_bounded_combination i hHyp h2 (H₀ := G) (f₀ := X l ^ m - ∑ u, h₀ u * exists_eval_det_ne_zero_of_indep G u.1 u.2) (fun _ => rfl)
+    have z := on.2 _ (mem_span_of_bounded_combination i hHyp h2 (H₀ := G) (f₀ := X l ^ m - ∑ u, h₀ u * jacobianMinor G u.1 u.2) (fun _ => rfl)
       (by simp only [map_sub, map_pow, map_X, map_sum, map_mul, e₀, map_jacobianMinor]))
     rw [eval₂_sub, sub_eq_zero, eval₂_sum] at z
     obtain ⟨u, -, hu⟩ := Finset.exists_ne_zero_of_sum_ne_zero (z ▸ hNonvanish φ m hl)

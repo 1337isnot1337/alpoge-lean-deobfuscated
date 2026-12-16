@@ -43,7 +43,7 @@ theorem indicator_weight_cover_mono {i j : Fin s} (h : j ≤ i) (l : AuxiliaryBo
   split_ifs with h1 h2
   exacts [le_rfl, absurd (sub h1) h2, zero_le_one, le_rfl]
 
-theorem stage_image_le_later_prefix_image {N : ℝ} {y : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (x : RuleParameters ι φ s k) (j : Fin s) {i : ℕ}
+theorem stage_image_le_later_prefix_image {N : ℝ} {y : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (x : RuleParameters ι φ s k) (j : Fin s) {i : ℕ}
     (h : (j : ℕ) < i) : LevelVector p (coordinateDepth ι κ φ n s) N y (leftConstraintExpr κ n x j) ≤ LevelVector p (coordinateDepth ι κ φ n s) N y (stageExpression2 κ n x i) := by
   induction i, h using Nat.le_induction with
   | base =>
@@ -128,15 +128,15 @@ theorem stage_membership_from_component_bounds : StageMembershipFromComponentBou
   have hgLeK2 : g i f ≤ k := hgEq ▸ Nat.lt_succ_iff.1 (x.2.2.1 i f).2
   have hgOne : (1 : ℝ) ≤ g i f := Nat.one_le_cast.2 hgPos
   have hGLeK : (g i f : ℝ) ≤ k := Nat.cast_le.2 hgLeK2
-  show _ ∈ LevelVector p (coordinateDepth ι κ φ n s) N y' (((stageExpression2 κ n x i ⊓ product_le_sections κ n i) ⊓ baseConstraint κ n) ⊓
+  show _ ∈ LevelVector p (coordinateDepth ι κ φ n s) N y' (((stageExpression2 κ n x i ⊓ stageGridConstraint κ n i) ⊓ baseConstraint κ n) ⊓
     .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) + errorThreshold2 k s)))
   rw [expression_image_inf_eq_sup, expression_image_inf_eq_sup, expression_image_inf_eq_sup, hgEq]
-  obtain ⟨Z₀, hZZeroEq⟩ : ∃ Z₀, Z₀ = LevelVector p (coordinateDepth ι κ φ n s) N y' (stageExpression2 κ n x i) ⊔ LevelVector p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ⊔
+  obtain ⟨Z₀, hZZeroEq⟩ : ∃ Z₀, Z₀ = LevelVector p (coordinateDepth ι κ φ n s) N y' (stageExpression2 κ n x i) ⊔ LevelVector p (coordinateDepth ι κ φ n s) N y' (stageGridConstraint κ n i) ⊔
     LevelVector p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n) ⊔ LevelVector p (coordinateDepth ι κ φ n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i f) + errorThreshold2 k s))) := ⟨_, rfl⟩
   have hPrefixLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (stageExpression2 κ n x i) ≤ Z₀ :=
     hZZeroEq ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
-  have hProductLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (product_le_sections κ n i) ≤ Z₀ := hZZeroEq ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
+  have hProductLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (stageGridConstraint κ n i) ≤ Z₀ := hZZeroEq ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
   have hBaseLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y' (baseConstraint κ n) ≤ Z₀ := hZZeroEq ▸ le_sup_of_le_left le_sup_right
   have hAtomLeZZero : LevelVector p (coordinateDepth ι κ φ n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i f) + errorThreshold2 k s))) ≤ Z₀ := hZZeroEq ▸ le_sup_right

@@ -40,11 +40,11 @@ theorem split_slope_formula_holds : SplitSlopeStep := by
   have hz : IsGaussValuation2 b.1 C.m C.z := hc.coord ▸ hc.mid.1
   have hfr : C.red C.z = C.X.x := (hW.frame ()).2
   let P : Place5 L (C.toSkeleton.K ()) := C.pt l
-  let φ : F → ℤ := fun a => sumOrdersOn (fun x => M.Over x β ∧ C.τ x = l) a - (C.underlying_model_of_model.o Ω () P a +
+  let φ : F → ℤ := fun a => sumOrdersOn (fun x => M.Over x β ∧ C.τ x = l) a - (C.toReductionData.o Ω () P a +
     (if l = none then M.toReductionData5.o Ω β.1 β.2 a else 0) +
     if l = some 0 then M.toReductionData5.o Ω (S.other4 β).1 (S.other4 β).2 a else 0)
   have key : ∀ (ξ : Ω) (r : L), b.1 (ξ / c - algebraMap L Ω r) < 1 →
-      C.underlying_model_of_model.o Ω () P (M.par β - algebraMap Ω F ξ) = if l = none then -1 else if l = some r then 1 else 0 := by
+      C.toReductionData.o Ω () P (M.par β - algebraMap Ω F ξ) = if l = none then -1 else if l = some r then 1 else 0 := by
     intro ξ r hr
     have hb : b.1 (ξ / c) ≤ 1 := by
       have := b.1.map_add_le hr.le (b.valuation_algebra_map_le_one12 r)
@@ -59,7 +59,7 @@ theorem split_slope_formula_holds : SplitSlopeStep := by
       exact h1.trans (congrArg₂ (· - ·) hfr h2)
     have hWVal := hW.order_eq hC hR P (c := c⁻¹) (a := M.par β - algebraMap Ω F ξ) (by rw [e1]; exact e2)
     rw [e1] at hWVal
-    have hOrdEq : C.underlying_model_of_model.o Ω () P (M.par β - algebraMap Ω F ξ) = (C.pt l).order3 (C.X.x - algebraMap L C.K r) :=
+    have hOrdEq : C.toReductionData.o Ω () P (M.par β - algebraMap Ω F ξ) = (C.pt l).order3 (C.X.x - algebraMap L C.K r) :=
       hWVal.trans (congrArg _ hRedEq)
     rw [hOrdEq]
     rcases l with _ | l
@@ -89,7 +89,7 @@ theorem split_slope_formula_holds : SplitSlopeStep := by
     have huSpec := hu.2 (S.other4 β) (.inr rfl)
     have h1 := (hI L Ω F t hB X b S M hM β c C.m hc0 hc.lower_bound hc.mid).1 u hu.mem_coordinateRing
     rw [β.2.val_eq_measure hC.existence3 hC.dualSpan hC.valZero hC.valMul (c := 1) (by simpa using u1.2), map_one] at h1
-    have h2 := hW.localOrder_eq_of_close hC hR g2 P (a := algebraMap Ω F 1) (a' := u) (by simpa [ReductionChart.underlying_model_of_model] using h1)
+    have h2 := hW.localOrder_eq_of_close hC hR g2 P (a := algebraMap Ω F 1) (a' := u) (by simpa [ReductionChart.toReductionData] using h1)
     rw [hW.localOrder_const hC hR P one_ne_zero] at h2
     have hOrderSum4 := orderSum_eq_zero (p := fun x => M.Over x β ∧ C.τ x = l) fun x hx => (hu.1 x hx.1).1
     simp only [φ, h2, hV.localOrder_eq_of_norm_one hC hR _ u1.1, hV.localOrder_eq_of_norm_one hC hR _ huSpec.1, β.2.order_eq_zero_of_close_one hC u1.2,

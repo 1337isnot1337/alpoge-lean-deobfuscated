@@ -20,8 +20,8 @@ theorem unitStep_holds : One := by
   haveI := hR.residue_structure
   obtain ⟨C, hx, hz, -⟩ := hR.exists_curveData h2
   have s1 : secondMinusOne a = (C.z - 1 : nuUnitBall K (a 1)) := by rw [secondMinusOne, ← hz]; rfl
-  have s2 : diffZeroOne a = (C.x - encoding_of_combined_input K (a 1) : nuUnitBall K (a 1)) := by rw [diffZeroOne, ← hx]; rfl
-  obtain ⟨μ, hMuSpec, hμ⟩ := exists_constant_max_size (C.z - 1) (C.x - encoding_of_combined_input K (a 1))
+  have s2 : diffZeroOne a = (C.x - tInUnitBall K (a 1) : nuUnitBall K (a 1)) := by rw [diffZeroOne, ← hx]; rfl
+  obtain ⟨μ, hMuSpec, hμ⟩ := exists_constant_max_size (C.z - 1) (C.x - tInUnitBall K (a 1))
   have m1 := (le_max_left _ _).trans hμ.ge
   have hRightLeMu := (le_max_right _ _).trans hμ.ge
   have hTwoLtMuPow : unitBallNu (2 : nuUnitBall K (a 1)) < unitBallNu (μ ^ 4) := by
@@ -36,10 +36,10 @@ theorem unitStep_holds : One := by
     rw [size_pow] at this
     exact lt_of_pow_lt_pow_left₀ 8 zero_le_one (by rwa [one_pow])
   have hZSubOne : C.z - 1 = μ * b := by linear_combination N.hz
-  have hXSubEq : C.x - encoding_of_combined_input K (a 1) = μ * (b + φ * δ) := by linear_combination N.hx
+  have hXSubEq : C.x - tInUnitBall K (a 1) = μ * (b + φ * δ) := by linear_combination N.hx
   rw [hZSubOne] at s1 hμ
   rw [hXSubEq] at s2 hμ
-  obtain ⟨n, cn, hσ, hn⟩ : ∃ n, IsConstant n ∧ unitBallNu (μ * b - n * (1 + encoding_of_combined_input K (a 1))) < 1 ∧
+  obtain ⟨n, cn, hσ, hn⟩ : ∃ n, IsConstant n ∧ unitBallNu (μ * b - n * (1 + tInUnitBall K (a 1))) < 1 ∧
       (n = 0 ∧ unitBallNu μ < 1 ∨ unitBallNu n = 1 ∧ unitBallNu (1 + n) = 1) := by
     rcases hG with ⟨v, v1, v2, v3, -⟩ | ⟨d1, d2⟩
     · rw [v1, s1] at v3
@@ -83,10 +83,10 @@ theorem unitStep_holds : One := by
     exact congrArg Subtype.val (show (μ * φ * j) ^ 2 = μ * φ ^ 2 * (μ * (v - φ * (c + g))) * (1 + μ * (v - φ * g)) by
       linear_combination μ ^ 2 * φ ^ 2 * hjSq)
   · rw [s1, ← hScaledLe, ← c1, ← d1]
-    exact congrArg Subtype.val (show μ * b = μ * (v - φ * (c + g)) * encoding_of_combined_input K (a 1) + μ * (v - φ * g) + μ * φ * j * (i * s) by
+    exact congrArg Subtype.val (show μ * b = μ * (v - φ * (c + g)) * tInUnitBall K (a 1) + μ * (v - φ * g) + μ * φ * j * (i * s) by
       linear_combination μ * hValRel + μ * φ * s * hiEq)
-  · exact (congrArg unitBallNu (show (i * s) ^ 2 - encoding_of_combined_input K (a 1) = i ^ 2 * (s ^ 2 - v * encoding_of_combined_input K (a 1) - (j ^ 2 - v) * encoding_of_combined_input K (a 1)) by
-      linear_combination -(1 + j * i) * encoding_of_combined_input K (a 1) * hiEq)).trans_lt
+  · exact (congrArg unitBallNu (show (i * s) ^ 2 - tInUnitBall K (a 1) = i ^ 2 * (s ^ 2 - v * tInUnitBall K (a 1) - (j ^ 2 - v) * tInUnitBall K (a 1)) by
+      linear_combination -(1 + j * i) * tInUnitBall K (a 1) * hiEq)).trans_lt
       ((size_mul_le_right _ _).trans_lt (size_sub_lt hs ((size_mul_le_left _ _).trans_lt hj)))
   · rw [s1, s2, ← d2, nu_two2]
     exact (congrArg unitBallNu (show μ * (b + φ * δ) - μ * b = μ * φ * δ by ring)).trans_le (size_mul_le_left _ _)

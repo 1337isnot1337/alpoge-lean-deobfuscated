@@ -58,7 +58,7 @@ theorem exists_indep_residues_family (w : Setup2 L) {P : Nat.Primes} (hP : P ∈
   classical
   haveI hm0 : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero n P.prop.ne_zero⟩
   set m := (P : ℕ) ^ n with hm
-  obtain ⟨F, hFSpec, hNondegFQ, hIndependence, hpr⟩ := exists_digit_split_family (σ := ν) (m := m) (fun _ => w.right_independent_of_basis_change 1)
+  obtain ⟨F, hFSpec, hNondegFQ, hIndependence, hpr⟩ := exists_digit_split_family (σ := ν) (m := m) (fun _ => w.galoisConjugateBasis 1)
     (q := q) (X := X) hX hDataZ hXZ hPowLe23
   let e2 : ((α : ν) → ResidueVector w.D m × (w.D → Fin (q α / m))) ≃
       (ν → ResidueVector w.D m) × ((α : ν) → (w.D → Fin (q α / m))) :=
@@ -71,21 +71,21 @@ theorem exists_indep_residues_family (w : Setup2 L) {P : Nat.Primes} (hP : P ∈
     AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_fst_of_pair (E' := fun o (u : ν) => hFSpec u o) hLocality
   let reductionMap : (L ≃ₐ[ℚ] L) → 𝓞 L →+* ZMod m := fun τ' =>
     (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ')
-  have hb : Function.Bijective (evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap) := w.conjugate_reduction_bijective hP n
-  refine ⟨fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (F i.1 o) i.2, ⟨?_, fun α τ' => ?_⟩, ?_⟩
-  · convert nondegenerate_frame_of_bijective (w.right_independent_of_basis_change 1) reductionMap hb hF
+  have hb : Function.Bijective (evalBasisCoords (w.galoisConjugateBasis 1) reductionMap) := w.conjugate_reduction_bijective hP n
+  refine ⟨fun i o => evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (F i.1 o) i.2, ⟨?_, fun α τ' => ?_⟩, ?_⟩
+  · convert nondegenerate_frame_of_bijective (w.galoisConjugateBasis 1) reductionMap hb hF
   · have hrd : ∀ a, w.evalOrZero P n a = w.reduction_exists P hP n a := fun a => by rw [Setup2.evalOrZero, dif_pos hP]; rfl
     have hg : ∀ a : 𝓞 L, w.evalOrZero P n (τ' • a) = reductionMap τ' a := fun a => by rw [hrd]; rfl
-    have key : ∀ o, lift2 (w.right_independent_of_basis_change 1) (X α o) =
-        lift2 (w.right_independent_of_basis_change 1) (F α o) + (m : ℤ) • ∑ j, ((hFSpec α o j : ℕ) : ℤ) • w.right_independent_of_basis_change 1 j →
-        evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (F α o) τ' = w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o) := by
+    have key : ∀ o, lift2 (w.galoisConjugateBasis 1) (X α o) =
+        lift2 (w.galoisConjugateBasis 1) (F α o) + (m : ℤ) • ∑ j, ((hFSpec α o j : ℕ) : ℤ) • w.galoisConjugateBasis 1 j →
+        evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (F α o) τ' = w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o) := by
       intro o ho
       rw [hg, Setup2.galoisIntegerLift, ho, map_add, map_zsmul, residue_integerLift_eq_sum]
       simp only [evalBasisCoords, ZMod.natCast_zmod_val, zsmul_eq_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul,
         add_zero]
-    calc prob (fun o => evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (F α o) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o))
-        ≤ prob (fun o => lift2 (w.right_independent_of_basis_change 1) (X α o) ≠
-            lift2 (w.right_independent_of_basis_change 1) (F α o) + (m : ℤ) • ∑ j, ((hFSpec α o j : ℕ) : ℤ) • w.right_independent_of_basis_change 1 j) :=
+    calc prob (fun o => evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (F α o) τ' ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X α) o))
+        ≤ prob (fun o => lift2 (w.galoisConjugateBasis 1) (X α o) ≠
+            lift2 (w.galoisConjugateBasis 1) (F α o) + (m : ℤ) • ∑ j, ((hFSpec α o j : ℕ) : ℤ) • w.galoisConjugateBasis 1 j) :=
           measureReal_mono (fun o ho h => ho (key o h))
       _ ≤ (Fintype.card w.D : ℝ) * (m : ℝ) / q α := hpr α
       _ ≤ ε₀ := hε₀ α

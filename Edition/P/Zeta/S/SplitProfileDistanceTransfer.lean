@@ -44,7 +44,7 @@ theorem dist_approx_le_of_growth_scale {w : Setup2 L} {ω : PrimeWeights2} {S G 
     (hd : Disjoint I I') (hPairZXPrime : Uniform2 (pair2 Z X')) (hZDeterminedByRestriction : determinedBy Z (restrictTo I)) (hZSpec3 : determinedBy (restrictTo I) Z)
     (hXI : determinedBy X' (restrictTo I')) (hIX : determinedBy (restrictTo I') X') {y₀ : w.W.M.F} {f₀ : Nat.Primes → ℝ}
     (hSpec17 : ∀ P ∈ ω.S, ∀ E : σ × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ n),
-      w.Bounds5 P n (tau2 S) E (scaledComponent w fun α o => shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (lift2 (w.right_independent_of_basis_change 1) (X' o α))) →
+      w.Bounds5 P n (tau2 S) E (scaledComponent w fun α o => shiftByElement (w.galoisConjugateBasis 1) (Z o α) (lift2 (w.galoisConjugateBasis 1) (X' o α))) →
         dist (w.reduce2 P y₀) (w.toBase5.coneSum2 P n (a P) E) ≤ f₀ P)
     (y : w.W.M.F) {P : Nat.Primes} (hP : P ∈ ω.S) :
     ∃ E : (σ ⊕ σ) × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ n),
@@ -124,30 +124,30 @@ theorem dist_approx_le_of_growth_scale {w : Setup2 L} {ω : PrimeWeights2} {S G 
   have hQLowerAll : ∀ α, ∀ P' ∈ ω.S, (Fintype.card w.D : ℝ) * (P' : ℝ) ^ n * S ^ 20 ≤ q α := fun α P' hP' =>
     (hEventually17 α P' hP').trans (hQPrimeLeQ α)
   obtain ⟨-, -, htP⟩ := shift_chain_of_modulus_bounds (by linarith) hω ha hPrimePowLeQ hQLowerAll
-    (X := fun α o => shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α))) (Split2.nondegenerate_shiftByElement (w.right_independent_of_basis_change 1) hPairZXPrime)
+    (X := fun α o => shiftByElement (w.galoisConjugateBasis 1) (Z o α) (ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X' o α))) (Split2.nondegenerate_shiftByElement (w.galoisConjugateBasis 1) hPairZXPrime)
   obtain ⟨-, -, -, E'', hEDoublePrimeSpec⟩ := htP P hP
   obtain ⟨hSu, hSuAux⟩ := DigitReconstruction.shifted_frame_mismatch_le w hSp hDecomp hDecompAux hPairZXPrime hU hPointAux hXPoly
   have hNLogPNonneg : 0 ≤ (n : ℝ) * Real.log P :=
     mul_nonneg (Nat.cast_nonneg n) (Real.log_nonneg (by exact_mod_cast (Nat.Prime.one_lt P.2).le))
   have hSqrtTermNonneg : ∀ t h : ℝ, 0 ≤ hKBound6 t h := fun t h => Real.sqrt_nonneg _
-  have h1 : dist (w.reduce2 P y₀) (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2)) ≤
+  have h1 : dist (w.reduce2 P y₀) (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2)) ≤
       f₀ P + S⁻¹ ^ 4 := by
-    have hPointMismatch : ∀ i : σ × (L ≃ₐ[ℚ] L), prob (fun o => E'' i o ≠ evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2) ≤
+    have hPointMismatch : ∀ i : σ × (L ≃ₐ[ℚ] L), prob (fun o => E'' i o ≠ evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2) ≤
         ZeroEstimates.tau2 S + (ZeroEstimates.tau2 S + ZeroEstimates.tau2 S + S * ZeroEstimates.tau2 S) := fun i =>
       (ZeroEstimates.Split2.mismatch_triangle (E'' i)
-        (fun o => w.evalOrZero P n (i.2 • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1)
-          (shiftByElement (w.right_independent_of_basis_change 1) (Z o i.1) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o i.1)))))
-        (fun o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2)).trans
+        (fun o => w.evalOrZero P n (i.2 • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1)
+          (shiftByElement (w.galoisConjugateBasis 1) (Z o i.1) (ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X' o i.1)))))
+        (fun o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2)).trans
           (add_le_add (hEDoublePrimeSpec.2 i) ((hSuAux i.1 i.2).trans (by linarith [hRatioLe3 i.1, hRatioPrimeLe i.1, hCardQPrimeDivQLeSTau i.1])))
     have hPointEstimate := w.toBase5.dist_conePoint_le_of_prob_ne P hStepAtP hCoeffLeS hEDoublePrimeSpec.1 hSu (by positivity) (by linarith) hPointMismatch
     have hPointDistBound : dist (w.toBase5.coneSum2 P n (a P) E'')
-        (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2)) ≤ S⁻¹ ^ 4 := by
+        (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2)) ≤ S⁻¹ ^ 4 := by
       refine hPointEstimate.trans ((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hProductCardLeS (by linarith))
         (hSqrtTermNonneg _ _)).trans ?_)
       exact ApproximationErrorBounds.approximationError_scaled_le hHundredLeS (by positivity) (by linarith) hNLogPNonneg hNLogPLeS
-    calc dist (w.reduce2 P y₀) (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2))
+    calc dist (w.reduce2 P y₀) (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2))
         ≤ dist (w.reduce2 P y₀) (w.toBase5.coneSum2 P n (a P) E'') + dist (w.toBase5.coneSum2 P n (a P) E'')
-            (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2)) :=
+            (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2)) :=
           dist_triangle _ _ _
       _ ≤ f₀ P + S⁻¹ ^ 4 := add_le_add (hSpec17 P hP E'' hEDoublePrimeSpec) hPointDistBound
   have hInvSPowLeOne : S⁻¹ ^ 19 ≤ 1 := pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ (by linarith))
@@ -167,14 +167,14 @@ theorem dist_approx_le_of_growth_scale {w : Setup2 L} {ω : PrimeWeights2} {S G 
   have hLogCopySumPrimeCardNonneg : 0 ≤ Real.log (Fintype.card ((α : σ) → ResidueVector w.D (q' α))) :=
     Real.log_nonneg (by exact_mod_cast Fintype.card_pos)
   have hSplitAtP := (w.conjugate_reduction_bijective hSp n).1
-  have hη := (DigitReconstruction.dist_partition_element_pair_le (w.core P).W' (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) hSplitAtP
+  have hη := (DigitReconstruction.dist_partition_element_pair_le (w.core P).W' (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) hSplitAtP
     hZNondeg hinj (nondegenerate_pair_iff.1 hU).1 hPointAux (hSumDivQLeInvSPow.trans hInvSPowLeOne)).trans
       (ZeroEstimates.Split2.two_aux_le_inv_pow_six hHundredLeS (Finset.sum_nonneg fun α _ => by positivity) hSumDivQLeInvSPow hLogCopySumCardNonneg hSplitZ.2)
-  have hRhoEstimate := (DigitReconstruction.dist_partition_element_pair_le (w.core P).W' (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) hSplitAtP
+  have hRhoEstimate := (DigitReconstruction.dist_partition_element_pair_le (w.core P).W' (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) hSplitAtP
     hXPrimeNondeg hInjective (nondegenerate_pair_iff.1 hU).2.1 hXPoly (hSumDivQPrimeLeInvSPow.trans hInvSPowLeOne)).trans
       (ZeroEstimates.Split2.two_aux_le_inv_pow_six hHundredLeS (Finset.sum_nonneg fun α _ => by positivity) hSumDivQPrimeLeInvSPow hLogCopySumPrimeCardNonneg hSplitXPrime.2)
-  have hNondegPair4 : Uniform2 (pair2 (pair2 (fun o (i : σ × (L ≃ₐ[ℚ] L)) => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2) Q)
-      (pair2 (fun o (i : σ × (L ≃ₐ[ℚ] L)) => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2) Q')) := by
+  have hNondegPair4 : Uniform2 (pair2 (pair2 (fun o (i : σ × (L ≃ₐ[ℚ] L)) => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2) Q)
+      (pair2 (fun o (i : σ × (L ≃ₐ[ℚ] L)) => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2) Q')) := by
     let copySumEquiv : ResidueVector w.D ((P : ℕ) ^ n) ≃ ((L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
       Equiv.ofBijective _ (w.conjugate_reduction_bijective hSp n)
     let Φ : (σ → ResidueVector w.D ((P : ℕ) ^ n)) ≃ (σ × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
@@ -185,17 +185,17 @@ theorem dist_approx_le_of_growth_scale {w : Setup2 L} {ω : PrimeWeights2} {S G 
     rw [← NNReal.coe_le_coe, hTS]; exact hCoeffLeS i j μ
   have h3 := w.toBase5.dist_threshold_split_le P hSevenLePrime (θ := θ) hStepAtP (fun i μ => hCoeffLeT i 0 μ) hCoeffLeT hd hZNondeg.1 hXPrimeNondeg.1 hZDeterminedByRestriction hZSpec3
     hXI hIX hNondegPair4 hη hRhoEstimate
-    (f := fun i z => w.evalOrZero P n (i.2 • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (z i.1)))
-    (f' := fun i z => w.evalOrZero P n (i.2 • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (z i.1))) (τ' := ZeroEstimates.tau2 S) hTauNonneg (by linarith)
+    (f := fun i z => w.evalOrZero P n (i.2 • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (z i.1)))
+    (f' := fun i z => w.evalOrZero P n (i.2 • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (z i.1))) (τ' := ZeroEstimates.tau2 S) hTauNonneg (by linarith)
     (fun i => (DigitReconstruction.frame_mismatch_le_decode_error w hSp hDecomp (Q := Q) i.1 i.2).trans ((hPointAux i.1).trans (hRatioLe3 i.1)))
     (fun i => (DigitReconstruction.frame_mismatch_le_decode_error w hSp hDecompAux (Q := Q') i.1 i.2).trans ((hXPoly i.1).trans (hRatioPrimeLe i.1)))
   have h4 : 4 * S * Fintype.card (σ × (L ≃ₐ[ℚ] L)) * hKBound6 (2 * ZeroEstimates.tau2 S) (n * Real.log P) ≤ S⁻¹ ^ 4 := by
     refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hProductCardLeS (by linarith)) (hSqrtTermNonneg _ _)).trans ?_
     exact scaled_entropy_error_le_inv_pow hHundredLeS (by positivity) (by linarith) hNLogPNonneg hNLogPLeS
-  have hsplit : w.toBase5.coneSum2 P n (splitProfiles a θ P) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n)
+  have hsplit : w.toBase5.coneSum2 P n (splitProfiles a θ P) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n)
         (Sum.elim (fun α => F o α) (fun α => F' o α) i.1) i.2) =
-      w.toBase5.coneSum2 P n (fun i j μ => min (a P i j μ) θ) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2) ⊞₂
-        w.toBase5.coneSum2 P n (fun i j μ => a P i j μ - θ) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2) := by
+      w.toBase5.coneSum2 P n (fun i j μ => min (a P i j μ) θ) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2) ⊞₂
+        w.toBase5.coneSum2 P n (fun i j μ => a P i j μ - θ) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2) := by
     have hIndexConditionAtP := ((uniform_bounds_split_profiles ha hσ θ).1 P hP).1
     rw [← ZeroEstimates.Setup2.layered_digit_sum_family_reindex w.toBase5 P n (Equiv.sumProdDistrib σ σ (L ≃ₐ[ℚ] L)).symm hIndexConditionAtP hDecompEstimate.1]
     rw [ZeroEstimates.Setup2.cone_sum_sum_type_split w.toBase5 P hSevenLePrime (fun k => hIndexConditionAtP _) ?_]
@@ -205,16 +205,16 @@ theorem dist_approx_le_of_growth_scale {w : Setup2 L} {ω : PrimeWeights2} {S G 
         (funext o; rfl)
   rw [hsplit]
   have h2 := dist_four_box_add_le (w.reduce2 P y₀)
-    (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2))
+    (w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2))
     (θ • partitionValue (w.A.res P) X') (T • partitionValue (w.A.res P) Z) (T • indexElement (w.A.res P) I) (θ • indexElement (w.A.res P) I')
   have hfin := ZeroEstimates.Split2.graded_piece_map_le (f := f₀ P) hHundredLeS θ.2 hθ
   have hFourPointTriangle := dist_triangle4 (w.reduce2 P y)
     ((((w.reduce2 P y₀ ⊞₂ θ • partitionValue (w.A.res P) X') ⊞₂ T • partitionValue (w.A.res P) Z) ⊞₂ T • indexElement (w.A.res P) I) ⊞₂
       θ • indexElement (w.A.res P) I')
-    ((((w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2) ⊞₂
+    ((((w.toBase5.coneSum2 P n (a P) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2 + evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2) ⊞₂
       θ • partitionValue (w.A.res P) X') ⊞₂ T • partitionValue (w.A.res P) Z) ⊞₂ T • indexElement (w.A.res P) I) ⊞₂ θ • indexElement (w.A.res P) I')
-    (w.toBase5.coneSum2 P n (fun i j μ => min (a P i j μ) θ) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2) ⊞₂
-      w.toBase5.coneSum2 P n (fun i j μ => a P i j μ - θ) (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2))
+    (w.toBase5.coneSum2 P n (fun i j μ => min (a P i j μ) θ) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F o i.1) i.2) ⊞₂
+      w.toBase5.coneSum2 P n (fun i j μ => a P i j μ - θ) (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (DigitReconstruction.rho2 w P hSp n) (F' o i.1) i.2))
   rw [hTS] at h3
   have h5 := hFourPointTriangle.trans (add_le_add (add_le_add hInput h2) h3)
   have hCombinedBound := h5.trans (add_le_add (add_le_add le_rfl h1)

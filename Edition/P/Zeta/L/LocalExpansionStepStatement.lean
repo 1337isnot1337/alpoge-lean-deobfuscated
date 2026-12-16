@@ -15,21 +15,21 @@ namespace ZetaTheory.ProfileFamilyConstruction.LocalExpansionStep2
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.TransferCertificate ZetaTheory.WeightedStepFiberCompatibility ZetaTheory.MatrixExpBound ZetaTheory.ProfileFamilyConstruction
 
 theorem truncated_shift_withinBounds (f : ℤ → ℕ) (k' m : ℕ) (k₀ k₁ : ℤ) (hm : ∀ k, f k ≤ m)
-    (hs : ∀ k, f k ≠ 0 → k₀ ≤ k ∧ k < k₁) : (WeightSystem.exists_weights_halve_of_truncate fun k => f k - k').withinBounds m k₀ k₁ := by
+    (hs : ∀ k, f k ≠ 0 → k₀ ≤ k ∧ k < k₁) : (WeightSystem.indicatorBelow fun k => f k - k').withinBounds m k₀ k₁ := by
   refine ⟨fun k a b hab => ?_, fun j k => ?_, fun j k hj => ?_, fun j k hj => ?_⟩
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> (simp; try omega)
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> simp
   · have := hm k
-    simp only [WeightSystem.exists_weights_halve_of_truncate]
+    simp only [WeightSystem.indicatorBelow]
     split_ifs with h1
     · omega
     · rfl
   · apply hs k
     intro h0
     apply hj
-    simp [WeightSystem.exists_weights_halve_of_truncate, h0]
+    simp [WeightSystem.indicatorBelow, h0]
 
 theorem support_lt_topScale {η : ℝ} (hη : 0 < η) {Λ : Type} {f : Λ → ℤ → ℕ} (hW : UnitIntervalModel η f) (t : Λ)
     (k : ℤ) (hk : f t k ≠ 0) : 0 ≤ k ∧ k < topScaleIndex η := by
@@ -172,12 +172,12 @@ def LocalStepStatement : Prop := ∃ c₀ : ℕ, ∀ c₄ : ℕ, c₀ ≤ c₄ �
       x ^ (3 * a₄ + 10) ≤ R →
       StageExpansion w sc' (h * Real.exp (-(k₀ * η))) η r (Λ := Fin N × Fin M') (fun α => g α.1) (plateauExponents e₀ stages) E ρ o ε →
         (Real.log q ≤ sc'.T ^ (1 / 1000 : ℝ)) ∧
-      (∀ α : Fin N × Fin n × Fin M', IsDecreasingProfile n ((WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1).toBoundedStep h η)) ∧
+      (∀ α : Fin N × Fin n × Fin M', IsDecreasingProfile n ((WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1).toBoundedStep h η)) ∧
       (∀ α : Fin N × Fin n × Fin M', ∃ Q : ℕ, ∃ _ : NeZero Q, (q : ℝ) * sc'.T ^ 10 ≤ Q ∧
         Real.log Q ≤ sc'.T ^ (1 / 1000 : ℝ) ∧
-        Nonempty (w.VanishingWeights sc' Q ((WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 k - α.2.1).toBoundedStep (h * Real.exp (-(k₀ * η))) η))) ∧
+        Nonempty (w.VanishingWeights sc' Q ((WeightSystem.indicatorBelow fun k => g α.1 k - α.2.1).toBoundedStep (h * Real.exp (-(k₀ * η))) η))) ∧
       (∀ α : Fin N × Fin n × Fin M', r ≤ (α.2.1 : ℕ) →
-        ∃ ζ : CellStableFamily w sc' q ((WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 k - α.2.1).toBoundedStep (h * Real.exp (-(k₀ * η))) η),
+        ∃ ζ : CellStableFamily w sc' q ((WeightSystem.indicatorBelow fun k => g α.1 k - α.2.1).toBoundedStep (h * Real.exp (-(k₀ * η))) η),
           PrimePowerApproximation.CellApproximationBounds ζ)
 
 theorem localStepStatement_holds : LocalStepStatement := by
@@ -250,13 +250,13 @@ theorem localStepStatement_holds : LocalStepStatement := by
   have hSupBound2 := hSup r hrn (((n : ℝ) + 2) * Real.log sc.Y + cS * Real.log sc.T) (sc.T / 4)
     (by rw [hn', hY', hT']) (by rw [hT'])
   have hShiftedFamily : ∀ α : Fin N × Fin n × Fin M',
-      (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 k - α.2.1).withinBounds r 0 (topScaleIndex η) := fun α =>
+      (WeightSystem.indicatorBelow fun k => g α.1 k - α.2.1).withinBounds r 0 (topScaleIndex η) := fun α =>
     truncated_shift_withinBounds (g α.1) α.2.1 r 0 (topScaleIndex η) (hg α.1) (support_lt_topScale hη hGrowth28 α.1)
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hT']
     linarith
   · intro α
-    have hShiftedInterval : (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1).withinBounds n (-k₀) (topScaleIndex η - k₀) :=
+    have hShiftedInterval : (WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1).withinBounds n (-k₀) (topScaleIndex η - k₀) :=
       truncated_shift_withinBounds (fun k => g α.1 (k + k₀)) α.2.1 n (-k₀) (topScaleIndex η - k₀)
         (fun k => (hg α.1 _).trans hr) (fun k hk => by
           have := support_lt_topScale hη hGrowth28 α.1 (k + k₀) hk

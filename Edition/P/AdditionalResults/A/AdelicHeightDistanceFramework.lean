@@ -109,10 +109,10 @@ def AuxiliaryPolynomialBound : Prop := ∀ N, ∃ c : ℕ, ∀ (K : Type) [Field
       SeparatedByPoints g (e ^ c) (fun i => map σ (A i)) m ∧ ∀ (a : Fin N → K) (t : K), t • consOne a ∈ X → ∀ i,
         logHeightOne (totalVariationDistance g (map σ (A i)) m (σ ∘ a)) ≤ e ^ c * U
 
-def relfinrank_bounds_of_orbit_card {Ω : Type} [Field Ω] [Algebra Qbar Ω] (f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (j : ℕ) (a : Fin N → Ω) (n : ℕ) : Fin N → Ω :=
+def shiftedOrbit {Ω : Type} [Field Ω] [Algebra Qbar Ω] (f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (j : ℕ) (a : Fin N → Ω) (n : ℕ) : Fin N → Ω :=
   Nat.rec a (fun n b => act2 (f (j + n)) b) n
 def withinBounds {Ω : Type} [Field Ω] [Algebra Qbar Ω] (f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (j n : ℕ) (a : Fin N → Ω) : Prop :=
-  ∀ i < n, den (f (j + i)) (relfinrank_bounds_of_orbit_card f j a i) ≠ 0
+  ∀ i < n, den (f (j + i)) (shiftedOrbit f j a i) ≠ 0
 structure OrbitPairSetup (N L W c₀ p₀ : ℕ) where
   (D : ℕ) (θ U : ℝ)
   E : IntermediateField ℚ Qbar
@@ -129,9 +129,9 @@ structure OrbitPairSetup (N L W c₀ p₀ : ℕ) where
     (den (f' j) a ≠ 0 → W * projLogHeight a ≤ projLogHeight (act2 (f' j) a) + U)
   stageBounds : ∀ j < L, n j ≤ W ^ c₀ ∧ m j ≤ W ^ c₀ ∧ SeparatedByPoints (f' j) (W ^ c₀) (A j) (m j) ∧
     ∀ i, Corresponds E (A j i) ∧ (A j i).totalDegree ≤ W ^ c₀
-  dg : ∀ a b, Dg a b → withinBounds f 0 L a ∧ withinBounds f' 0 L b ∧ ∀ j ≤ L, projLogHeight (relfinrank_bounds_of_orbit_card f 0 a j) ≤ U ∧ projLogHeight (relfinrank_bounds_of_orbit_card f' 0 b j) ≤ U ∧
-    (∀ l, relfinrank_bounds_of_orbit_card f 0 a j l ∈ E ∧ relfinrank_bounds_of_orbit_card f' 0 b j l ∈ E) ∧ (∀ x, μ.τ x ∘ relfinrank_bounds_of_orbit_card f 0 a j = relfinrank_bounds_of_orbit_card f' 0 b j) ∧
-    (j < L → ∀ i, eval (relfinrank_bounds_of_orbit_card f' 0 b j) (A j i) ≠ 0 ∧ logHeightOne (totalVariationDistance (f' j) (A j i) (m j) (relfinrank_bounds_of_orbit_card f' 0 b j)) ≤ U)
+  dg : ∀ a b, Dg a b → withinBounds f 0 L a ∧ withinBounds f' 0 L b ∧ ∀ j ≤ L, projLogHeight (shiftedOrbit f 0 a j) ≤ U ∧ projLogHeight (shiftedOrbit f' 0 b j) ≤ U ∧
+    (∀ l, shiftedOrbit f 0 a j l ∈ E ∧ shiftedOrbit f' 0 b j l ∈ E) ∧ (∀ x, μ.τ x ∘ shiftedOrbit f 0 a j = shiftedOrbit f' 0 b j) ∧
+    (j < L → ∀ i, eval (shiftedOrbit f' 0 b j) (A j i) ≠ 0 ∧ logHeightOne (totalVariationDistance (f' j) (A j i) (m j) (shiftedOrbit f' 0 b j)) ≤ U)
 def LinearRelationExists : Prop := ∀ N c₀, ∃ L k : ℕ, ∀ W, k ≤ W → ∀ w : OrbitPairSetup N L W c₀ (W ^ k), ∃ (q q' : hMulBound6 N) (G : Fin N → hMulBound6 N), q ≠ 0 ∧
   q' ≠ 0 ∧ q.totalDegree ≤ W ^ k ∧ q'.totalDegree ≤ W ^ k ∧ (∀ l, (G l).totalDegree ≤ W ^ k) ∧
     ∀ a b, w.Dg a b → eval a q ≠ 0 → eval b q' ≠ 0 → ∀ l, eval a q * b l = eval a (G l)

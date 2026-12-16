@@ -23,27 +23,27 @@ theorem normalized_sections_generate_unit_ideal (h : HypChangeOfDerivations) (hW
     (m₁ : ∀ V ∈ residualTranscendenceLocus W f, x₁ ∈ V.V) (hDichotomy10 : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f →
       b.2.1 (b.1.reduce2 x₀) = WithZero.exp (c.E b.1 b.2) ∨ b.2.1 (b.1.reduce2 x₁) = WithZero.exp (c.E b.1 b.2))
     (U : ValuationSubring L) (hU : LiesOver3 W U) (hm : ¬ HasTranscendentalResidue K U f) :
-    x₀ / c.t (compare_of_coordinate_dependence W f U) ∈ compare_of_coordinate_dependence W f U ∧ x₁ / c.t (compare_of_coordinate_dependence W f U) ∈ compare_of_coordinate_dependence W f U ∧
-      ((x₀ / c.t (compare_of_coordinate_dependence W f U))⁻¹ ∈ compare_of_coordinate_dependence W f U ∨ (x₁ / c.t (compare_of_coordinate_dependence W f U))⁻¹ ∈ compare_of_coordinate_dependence W f U) := by
+    x₀ / c.t (localizedCoordinateSubring W f U) ∈ localizedCoordinateSubring W f U ∧ x₁ / c.t (localizedCoordinateSubring W f U) ∈ localizedCoordinateSubring W f U ∧
+      ((x₀ / c.t (localizedCoordinateSubring W f U))⁻¹ ∈ localizedCoordinateSubring W f U ∨ (x₁ / c.t (localizedCoordinateSubring W f U))⁻¹ ∈ localizedCoordinateSubring W f U) := by
   obtain ⟨-, s2⟩ := (h.sections K L W hW f hf).1 c
   refine ⟨(s2 x₀ h₀ m₀).1 U hU hm, (s2 x₁ h₁ m₁).1 U hU hm, ?_⟩
   obtain ⟨b, hb1, hb⟩ := (h.basisBounds K L W hW f hf U hU hm).1
   rw [← hb]
   obtain ⟨hBase, hB⟩ := composite_valuation_ring_properties h hW b
   have key : ∀ x, x ∈ riemannRochSpace c.D → (∀ V ∈ residualTranscendenceLocus W f, x ∈ V.V) →
-      b.2.1 (b.1.reduce2 x) = WithZero.exp (c.E b.1 b.2) → (x / c.t (b.compare_of_coordinate_dependence f))⁻¹ ∈ b.compare_of_coordinate_dependence f := by
+      b.2.1 (b.1.reduce2 x) = WithZero.exp (c.E b.1 b.2) → (x / c.t (b.localizedCoordinateSubring f))⁻¹ ∈ b.localizedCoordinateSubring f := by
     intro x hx hxMem ex
-    have mem : x / c.t (b.compare_of_coordinate_dependence f) ∈ b.compare_of_coordinate_dependence f := by rw [hb]; exact (s2 x hx hxMem).1 U hU hm
+    have mem : x / c.t (b.localizedCoordinateSubring f) ∈ b.localizedCoordinateSubring f := by rw [hb]; exact (s2 x hx hxMem).1 U hU hm
     obtain ⟨-, -, hValBoundFst, hValBoundSnd, -⟩ := (h.valuationBounds K L W hW f hf) b.ring hBase
     refine hValBoundSnd _ mem ?_
     have hu := c.unit b hb1
-    have hDecompNeZero : b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f)) ≠ 0 := b.1.reduce_ne_zero_iff.2 hu
-    have hValExp : b.2.1 (b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f))) = WithZero.exp (c.E b.1 b.2) := by
+    have hDecompNeZero : b.1.reduce2 (c.t (b.localizedCoordinateSubring f)) ≠ 0 := b.1.reduce_ne_zero_iff.2 hu
+    have hValExp : b.2.1 (b.1.reduce2 (c.t (b.localizedCoordinateSubring f))) = WithZero.exp (c.E b.1 b.2) := by
       rw [b.2.v_eq_sum_V hDecompNeZero, c.closed b hb1]
-    have r : b.1.reduce2 (x / c.t (b.compare_of_coordinate_dependence f)) = b.1.reduce2 x / b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f)) := b.1.reduce_div (hxMem _ hb1) hu
-    have v1 : b.2.1 (b.1.reduce2 (x / c.t (b.compare_of_coordinate_dependence f))) = 1 := by
+    have r : b.1.reduce2 (x / c.t (b.localizedCoordinateSubring f)) = b.1.reduce2 x / b.1.reduce2 (c.t (b.localizedCoordinateSubring f)) := b.1.reduce_div (hxMem _ hb1) hu
+    have v1 : b.2.1 (b.1.reduce2 (x / c.t (b.localizedCoordinateSubring f))) = 1 := by
       rw [r, map_div₀, ex, hValExp, div_self WithZero.exp_ne_zero]
-    have norm_lt_iff_entries : ¬ b.ring.valuation (x / c.t (b.compare_of_coordinate_dependence f)) < 1 := fun l => by
+    have norm_lt_iff_entries : ¬ b.ring.valuation (x / c.t (b.localizedCoordinateSubring f)) < 1 := fun l => by
       have := ((hB _).2.2.1 l).2
       rw [v1] at this
       exact lt_irrefl _ this
@@ -53,13 +53,13 @@ theorem normalized_sections_generate_unit_ideal (h : HypChangeOfDerivations) (hW
   · exact .inr (key x₁ h₁ m₁ e)
 
 theorem irreducible_cover_eq_of_local_mem (h : HypChangeOfDerivations) (hW : ∀ q : ℚ, (q : K) ∈ W) {f f' : L} (hf : Transcendental K f)
-    (hf' : Transcendental K f') (hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → f' ∈ compare_of_coordinate_dependence W f U ∨ f'⁻¹ ∈ compare_of_coordinate_dependence W f U)
+    (hf' : Transcendental K f') (hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → f' ∈ localizedCoordinateSubring W f U ∨ f'⁻¹ ∈ localizedCoordinateSubring W f U)
     (hWitness : ∀ V ∈ residualTranscendenceLocus W f, HasTranscendentalResidue K V.V f') : residualTranscendenceLocus W f' = residualTranscendenceLocus W f := by
   ext V
   refine ⟨fun hV => ?_, hWitness V⟩
   by_contra hn
   have hValAux := ((h.valuationBounds K L W hW f hf) V.V V.above).2.2.2.2.2.2.1 hn
-  have nm : ∀ x ∈ compare_of_coordinate_dependence W f V.V, ¬ HasTranscendentalResidue K V.V x := fun x hx hSym => by
+  have nm : ∀ x ∈ localizedCoordinateSubring W f V.V, ¬ HasTranscendentalResidue K V.V x := fun x hx hSym => by
     obtain ⟨a, -, ha⟩ := hValAux x hx
     exact not_le.2 ha (hSym.2 a)
   rcases hl V.V V.above hn with e | e
@@ -68,14 +68,14 @@ theorem irreducible_cover_eq_of_local_mem (h : HypChangeOfDerivations) (hW : ∀
     exact nm _ e (show V ∈ residualTranscendenceLocus W f'⁻¹ by rw [this]; exact hV)
 
 theorem local_ring_eq_transfer (h : HypChangeOfDerivations) (hW : ∀ q : ℚ, (q : K) ∈ W) {f f' : L} (hf : Transcendental K f)
-    (hf' : Transcendental K f') (hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → f' ∈ compare_of_coordinate_dependence W f U ∨ f'⁻¹ ∈ compare_of_coordinate_dependence W f U)
+    (hf' : Transcendental K f') (hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → f' ∈ localizedCoordinateSubring W f U ∨ f'⁻¹ ∈ localizedCoordinateSubring W f U)
     {U U' : ValuationSubring L} (hU : LiesOver3 W U) (hm : ¬ HasTranscendentalResidue K U f) (hU' : LiesOver3 W U')
-    (e : compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f U') : compare_of_coordinate_dependence W f' U = compare_of_coordinate_dependence W f' U' :=
+    (e : localizedCoordinateSubring W f U = localizedCoordinateSubring W f U') : localizedCoordinateSubring W f' U = localizedCoordinateSubring W f' U' :=
   (((h.valuationBounds K L W hW f hf) U hU).2.2.2.2.2.2.2.2 f' hf' (hl U hU hm)).2 U' hU' e
 
 def transfer (h : HypChangeOfDerivations) (hW : ∀ q : ℚ, (q : K) ∈ W) {f f' : L} {m : ℕ} {Q : Fin m → Place2 K L}
     (ν : MarkedReductionData W f Q) (hf' : Transcendental K f') (hc : residualTranscendenceLocus W f' = residualTranscendenceLocus W f)
-    (hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → f' ∈ compare_of_coordinate_dependence W f U ∨ f'⁻¹ ∈ compare_of_coordinate_dependence W f U) : MarkedReductionData W f' Q where
+    (hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → f' ∈ localizedCoordinateSubring W f U ∨ f'⁻¹ ∈ localizedCoordinateSubring W f U) : MarkedReductionData W f' Q where
   N := ν.N
   points9 := ν.points9
   tr := hf'

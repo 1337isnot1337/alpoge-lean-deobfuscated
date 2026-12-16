@@ -98,9 +98,9 @@ def C : E.w.W.M.F := coneSum Finset.univ F.gatheredCopy
 
 def averageCopy : E.w.W.M.F := (F.M : ℝ≥0)⁻¹ • F.C
 
-def dist_sq_le_of_segment : ℝ := norm2 (E.ℛ.evalOrZero F.c F.q F.X)
+def evalNorm : ℝ := norm2 (E.ℛ.evalOrZero F.c F.q F.X)
 
-def varianceTerm : ℝ := F.dist_sq_le_of_segment ^ 2 * (1 - (F.M : ℝ)⁻¹)
+def varianceTerm : ℝ := F.evalNorm ^ 2 * (1 - (F.M : ℝ)⁻¹)
 
 def embeddedCopyPoint (k : Fin F.M) : E.S.X := E.embedScaled (F.p ⊞₂ F.gatheredCopy k)
 

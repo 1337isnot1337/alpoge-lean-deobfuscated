@@ -231,7 +231,7 @@ private theorem ht_aeval_le_of_quotientHeightBound {G G' : ℕ → ℕ} (hG : Li
 private theorem exit_or_reduce_of_nonzero_specialization (hCut3 : RegularSystemDerivativeElimination) {G G' : ℕ → ℕ} (hG : Lift G G') (hQ : QuotientHeightBound G) {W : GaussianRayAgreement}
     {g : ℕ} {τ : Type} [Fintype τ] {ω : τ → ℚ} {S : SumProductState (Fin W.s ⊕ τ)} {c : S.γ → ℚ} (hS : S.Size2 g)
     (hA : RationalPairAbove W ω S c) (H : MvPolynomial (S.U ⊕ S.T) ℤ) (hHBounded3 : Bounded2 g H)
-    (hAevalZero23 : aeval (S.linear_combination_not_torsion c (Sum.elim (W.z.val ∘ W.T) ω)) H = 0)
+    (hAevalZero23 : aeval (S.restrictedCoordinates c (Sum.elim (W.z.val ∘ W.T) ω)) H = 0)
     (hμ : aeval (Sum.elim (fun a : S.U => C (c a)) X : S.U ⊕ S.T → MvPolynomial S.T ℚ) H ≠ 0) :
     W.ExceptionalOrSmallAuxPolynomial g (G' g * (1 + ∑ k, ht (c k))) ∨ ∃ (S' : SumProductState (Fin W.s ⊕ τ)) (c' : S'.γ → ℚ), S'.Size2 (G' g) ∧
       RationalPairAbove W ω S' c' ∧ (∀ k', ∃ k, c' k' = c k) ∧ S'.T.card < S.T.card := by

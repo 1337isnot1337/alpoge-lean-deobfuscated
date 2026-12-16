@@ -33,9 +33,9 @@ theorem vanishing_weights_comparison_bound (hS : BandApproximantExists) (k c₁ 
         dist (J.Y (shift2 B (lift2 X)) ⊞₂ partitionValue w.A.toEquivariantModel B)
           (stabilizerProj X (J.Y (shift2 B (lift2 X)) ⊞₂ partitionValue w.A.toEquivariantModel B) ⊞₂ partitionValue w.A.toEquivariantModel B) ≤
           2 * ((50 * ((4 * s.T) ^ (k + 1))⁻¹ + (20 * ((4 * s.T) ^ (k + 1))⁻¹ +
-              20 * conditionalEntropy_le_error_bound (2 * ((q : ℝ) / Q) + 2 * s.τ) (4 * s.T))) +
+              20 * entropyScale (2 * ((q : ℝ) / Q) + 2 * s.τ) (4 * s.T))) +
             √(2 * (s.T ^ c₁)⁻¹ + 2 * (50 * ((4 * s.T) ^ (k + 1))⁻¹ + (20 * ((4 * s.T) ^ (k + 1))⁻¹ +
-              20 * conditionalEntropy_le_error_bound (2 * ((q : ℝ) / Q) + 2 * s.τ) (4 * s.T))) * √(Real.log Q))) := by
+              20 * entropyScale (2 * ((q : ℝ) / Q) + 2 * s.τ) (4 * s.T))) * √(Real.log Q))) := by
   obtain ⟨cK, hcK⟩ := CoarsenedPushforwardFamily.exists_pushforward_combination_family hS k
   obtain ⟨cF, hF⟩ := SelectedCoordinatePairs.gram_shifted_cell_partition_small hS c₁
   refine ⟨cK + cF + 2, ?_⟩
@@ -153,7 +153,7 @@ theorem vanishing_weights_comparison_bound (hS : BandApproximantExists) (k c₁ 
   have hJTwoAux := ZeroEstimates.Setup2.VanishingWeights.dist_le_of_disagreement w J₂ J₂ hVThreeNondeg hNondegVTwo hqDivQLeQuarter hVThreeNeVTwoLe
   have hd : dist (J.Y V ⊞₂ partitionValue w.A.toEquivariantModel D) (J₂.Y V₂ ⊞₂ partitionValue w.A.toEquivariantModel D) ≤
       50 * ((4 * s.T) ^ (k + 1))⁻¹ + (20 * ((4 * s.T) ^ (k + 1))⁻¹ +
-        20 * conditionalEntropy_le_error_bound (2 * ((q : ℝ) / Q) + 2 * s.τ) (4 * s.T)) := by
+        20 * entropyScale (2 * ((q : ℝ) / Q) + 2 * s.τ) (4 * s.T)) := by
     have h2 : dist (J₂.Y V₃ ⊞₂ partitionValue w.A.toEquivariantModel D) (J₂.Y V₂ ⊞₂ partitionValue w.A.toEquivariantModel D) ≤
         dist (J₂.Y V₃) (J₂.Y V₂) := by
       have := dist_box_eq_of_compatible (J₂.Y V₃) (partitionValue w.A.toEquivariantModel D) (J₂.Y V₂) (partitionValue w.A.toEquivariantModel D)

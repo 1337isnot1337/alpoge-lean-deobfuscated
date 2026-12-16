@@ -109,7 +109,7 @@ private theorem partition_dist_le_of_rare_mismatch {K : Type} [Field K] (W : Equ
     (hpr : prob (fun ω => ((V ω).1.1, (V ω).1.2.val / Ω) ≠ ((V ω).2.1, (V ω).2.2.val / Ω)) ≤ τ)
     (hτ : τ ≤ 1 / 2) (hT : Real.log ((P : ℝ) * q) ≤ T) :
     dist (partitionValue W fun ω => ((V ω).1.1, (V ω).1.2.val / Ω)) (partitionValue W fun ω => ((V ω).2.1, (V ω).2.2.val / Ω)) ≤
-      2 * conditionalEntropy_le_error_bound τ T := by
+      2 * entropyScale τ T := by
   let g : ZMod P × ZMod q → ZMod P × Fin q := fun p =>
     (p.1, ⟨p.2.val / Ω, lt_of_le_of_lt (Nat.div_le_self _ _) (ZMod.val_lt p.2)⟩)
   have e1 : partitionValue W (fun ω => ((V ω).1.1, (V ω).1.2.val / Ω)) = partitionValue W (fun ω => g (V ω).1) :=
@@ -270,7 +270,7 @@ theorem exists_lifted_pairing_lower_bound (hH : BandApproximantExists) : ∃ c :
     rw [hDenomEq3]; linarith
   have hk : ∀ k ∈ s, dist (partitionValue W fun ω => (((X k ω).val : ZMod (Q j : ℕ)), (X k ω).val / Ω k.1))
       (partitionValue W fun ω => ((((X₁ k ω).val + (E k ω).val : ℕ) : ZMod (Q j : ℕ)), (X₁ k ω).val / Ω k.1)) ≤
-      2 * conditionalEntropy_le_error_bound τ₀ doubleT := by
+      2 * entropyScale τ₀ doubleT := by
     intro k hk
     have hKMemA : k.1 ∈ A j := (Finset.mem_filter.1 hk).2
     have hkMemChoice : k.1 ∈ ch := hASubset j hKMemA
@@ -309,16 +309,16 @@ theorem exists_lifted_pairing_lower_bound (hH : BandApproximantExists) : ∃ c :
     exact w.weightedVanishingSum_moment_zero _ _ hXNondegenerate
   have hSizeLeSqrtTCard : norm2 (w.stackedOutput N J X) ≤ 2 * √sc.T * (Fintype.card (σ × Fin N) : ℝ) :=
     combinedApproximant_norm_le w sc (fun k : σ × Fin N => J k.1) X hXNondegenerate
-  have hErrorNonneg : 0 ≤ conditionalEntropy_le_error_bound τ₀ doubleT := Real.sqrt_nonneg _
+  have hErrorNonneg : 0 ≤ entropyScale τ₀ doubleT := Real.sqrt_nonneg _
   have hdist : dist (w.residueQuotientPartitionSum N t Ω (Q j) (A j) X) (w.liftedPartitionSum t Ω (Q j) (A j) X₁ E) ≤
-      (Fintype.card (σ × Fin N) : ℝ) * ((t.toNNReal : ℝ) * (2 * conditionalEntropy_le_error_bound τ₀ doubleT)) := by
+      (Fintype.card (σ × Fin N) : ℝ) * ((t.toNNReal : ℝ) * (2 * entropyScale τ₀ doubleT)) := by
     unfold Setup2.residueQuotientPartitionSum Setup2.liftedPartitionSum
-    refine (dist_finset_box_sum_le_sum_dist _ _ _).trans ((Finset.sum_le_sum (g := fun _ => (t.toNNReal : ℝ) * (2 * conditionalEntropy_le_error_bound τ₀ doubleT)) fun k hKMem => ?_).trans ?_)
+    refine (dist_finset_box_sum_le_sum_dist _ _ _).trans ((Finset.sum_le_sum (g := fun _ => (t.toNNReal : ℝ) * (2 * entropyScale τ₀ doubleT)) fun k hKMem => ?_).trans ?_)
     · exact (MetricCone.dist_smul_smul _ _ _).le.trans (mul_le_mul_of_nonneg_left (hk k hKMem) (by positivity))
     · rw [Finset.sum_const, nsmul_eq_mul]
       refine mul_le_mul_of_nonneg_right ?_ (by positivity)
       exact_mod_cast Finset.card_le_univ _
-  have hErrorLe : conditionalEntropy_le_error_bound τ₀ doubleT ≤ 2 * e0 / doubleT :=
+  have hErrorLe : entropyScale τ₀ doubleT ≤ 2 * e0 / doubleT :=
     errorBound_le_two_e_div_T (by rw [hDenomEq3]; linarith) (by positivity)
       (by rw [he0]; exact one_div_le_one_div_of_le (by positivity) (le_self_pow₀ (by rw [hDenomEq3]; linarith) (by norm_num))) (by positivity) le_rfl
   have hl := abs_pairing_image_sub_le (w.A.pl (Q j)) hy0 hy0 hx0 hFirstMomentZero
@@ -346,7 +346,7 @@ theorem exists_lifted_pairing_lower_bound (hH : BandApproximantExists) : ∃ c :
     rw [hSizeNonneg3] at hSizeLeSqrtTCard hdist
     refine (mul_le_mul hSizeLeSqrtTCard hdist dist_nonneg (by positivity)).trans ?_
     refine le_trans ?_ (aux_bound_inequality hT hS1 (by linarith [hM.logBound2]) hM.valLeOne hSPowLeT5 g.betaPos (by positivity) hCardMulNLeST)
-    have hf2 : 2 * conditionalEntropy_le_error_bound τ₀ doubleT ≤ 2 * (2 * (1 / (2 * sc.T) ^ 3) / (2 * sc.T)) := by
+    have hf2 : 2 * entropyScale τ₀ doubleT ≤ 2 * (2 * (1 / (2 * sc.T) ^ 3) / (2 * sc.T)) := by
       have : 2 * e0 / doubleT = 2 * (1 / (2 * sc.T) ^ 3) / (2 * sc.T) := by rw [he0, hDenomEq3]
       linarith
     gcongr

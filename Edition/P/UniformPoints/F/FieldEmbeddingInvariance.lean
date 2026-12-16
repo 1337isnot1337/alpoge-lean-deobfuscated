@@ -15,7 +15,7 @@ theorem padded_tensor_map_iff {K L : Type} [Field K] [Field L] (φ : K →+* L) 
   have z : ∀ {s : K}, φ s ≠ 0 ↔ s ≠ 0 := map_ne_zero φ
   have hNonzeroIff : ∀ (u : Fin p → K) (v : Fin p → Fin p → K), base_scale_input (φ ∘ u) (fun a i => φ (v a i)) ≠ 0 ↔ base_scale_input u v ≠ 0 := fun u v => by rw [map_log_jacobian_det, z]
   have e : ∀ (u : Fin p → K) (v : Fin p → Fin p → K) k,
-      hundred_le_lam (base_scale_input (φ ∘ u) (fun a i => φ (v a i)) ^ m / φ f) (φ ∘ τ) (φ ∘ u) 1 k = φ (hundred_le_lam (base_scale_input u v ^ m / f) τ u 1 k) := fun u v k => by
+      scaledAndReciprocalFamily (base_scale_input (φ ∘ u) (fun a i => φ (v a i)) ^ m / φ f) (φ ∘ τ) (φ ∘ u) 1 k = φ (scaledAndReciprocalFamily (base_scale_input u v ^ m / f) τ u 1 k) := fun u v k => by
     rw [map_log_jacobian_det, ← map_pow, ← map_div₀, ← implicit_derivative_input_map, map_one]
   constructor
   · rintro ⟨a1, a2, a3, hDeg24, h1, h2, h3, v', h4, h5⟩

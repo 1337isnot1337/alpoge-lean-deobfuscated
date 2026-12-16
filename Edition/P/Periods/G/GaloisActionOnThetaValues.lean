@@ -60,7 +60,7 @@ theorem exists_torsion_preimage_of_action (t : ExplicitRepresentation A Ω j) {n
   refine ⟨a, by rw [map_nsmul, ha, ← map_nsmul, ← map_nsmul, h, map_zero], ?_⟩
   rw [ha]
   refine Hypotheses.CoordinateFamily.ext ?_
-  change Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (σ.symm : ℂ →+* ℂ) ≫ (j a').exists_morphism_of_point_map = _
+  change Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (σ.symm : ℂ →+* ℂ) ≫ (j a').schemeHom = _
   rw [← Category.assoc, ← AlgebraicGeometry.Spec.map_comp, ← CommRingCat.ofHom_comp]
   simp
 

@@ -1100,27 +1100,27 @@ theorem LocalValuationTransfer.order_bounds_of_paired_cancellation (E : LocalVal
 end
 
 theorem sort_pairs_zero (w : Valuation F Γ) (u : Fin 4 → F) :
-    reindex_eq_ordered_or_swapped w u 0 = if w (u 1) < w (u 0) then u 1 else u 0 := by
-  unfold reindex_eq_ordered_or_swapped; split_ifs <;> rfl
+    orderWithinPairs w u 0 = if w (u 1) < w (u 0) then u 1 else u 0 := by
+  unfold orderWithinPairs; split_ifs <;> rfl
 
 theorem sort_pairs_one (w : Valuation F Γ) (u : Fin 4 → F) :
-    reindex_eq_ordered_or_swapped w u 1 = if w (u 1) < w (u 0) then u 0 else u 1 := by
-  unfold reindex_eq_ordered_or_swapped; split_ifs <;> rfl
+    orderWithinPairs w u 1 = if w (u 1) < w (u 0) then u 0 else u 1 := by
+  unfold orderWithinPairs; split_ifs <;> rfl
 
 theorem sort_pairs_two (w : Valuation F Γ) (u : Fin 4 → F) :
-    reindex_eq_ordered_or_swapped w u 2 = if w (u 3) < w (u 2) then u 3 else u 2 := by
-  unfold reindex_eq_ordered_or_swapped; split_ifs <;> rfl
+    orderWithinPairs w u 2 = if w (u 3) < w (u 2) then u 3 else u 2 := by
+  unfold orderWithinPairs; split_ifs <;> rfl
 
 theorem sort_pairs_three (w : Valuation F Γ) (u : Fin 4 → F) :
-    reindex_eq_ordered_or_swapped w u 3 = if w (u 3) < w (u 2) then u 2 else u 3 := by
-  unfold reindex_eq_ordered_or_swapped; split_ifs <;> rfl
+    orderWithinPairs w u 3 = if w (u 3) < w (u 2) then u 2 else u 3 := by
+  unfold orderWithinPairs; split_ifs <;> rfl
 
 theorem sort_pairs_spec (w : Valuation F Γ) (u : Fin 4 → F) : ∃ τ : Perm (Fin 4),
-    reindex_eq_ordered_or_swapped w u = u ∘ ⇑τ ∧ w (reindex_eq_ordered_or_swapped w u 0) ≤ w (reindex_eq_ordered_or_swapped w u 1) ∧ w (reindex_eq_ordered_or_swapped w u 2) ≤ w (reindex_eq_ordered_or_swapped w u 3) ∧
-    reindex_eq_ordered_or_swapped w u 0 + reindex_eq_ordered_or_swapped w u 1 = u 0 + u 1 ∧ reindex_eq_ordered_or_swapped w u 2 + reindex_eq_ordered_or_swapped w u 3 = u 2 + u 3 ∧
-    (w (reindex_eq_ordered_or_swapped w u 2) = w (reindex_eq_ordered_or_swapped w u 3) ↔ w (u 2) = w (u 3)) := by
+    orderWithinPairs w u = u ∘ ⇑τ ∧ w (orderWithinPairs w u 0) ≤ w (orderWithinPairs w u 1) ∧ w (orderWithinPairs w u 2) ≤ w (orderWithinPairs w u 3) ∧
+    orderWithinPairs w u 0 + orderWithinPairs w u 1 = u 0 + u 1 ∧ orderWithinPairs w u 2 + orderWithinPairs w u 3 = u 2 + u 3 ∧
+    (w (orderWithinPairs w u 2) = w (orderWithinPairs w u 3) ↔ w (u 2) = w (u 3)) := by
   refine ⟨(if w (u 1) < w (u 0) then swap 0 1 else 1) *
-    (if w (u 3) < w (u 2) then swap 2 3 else 1), by unfold reindex_eq_ordered_or_swapped; rw [Perm.coe_mul], ?_⟩
+    (if w (u 3) < w (u 2) then swap 2 3 else 1), by unfold orderWithinPairs; rw [Perm.coe_mul], ?_⟩
   rw [sort_pairs_zero, sort_pairs_one, sort_pairs_two, sort_pairs_three]
   by_cases h1 : w (u 1) < w (u 0) <;> by_cases h2 : w (u 3) < w (u 2) <;>
     simp only [h1, h2, ↓reduceIte]
@@ -1162,22 +1162,22 @@ theorem quadrilateral_approximation_bound : DirectionalOrderEstimates := by
       assign := fun i => by have := hThetaData v hNegPoly ⟨t, ht⟩ i; exact this }
   obtain ⟨τ, hB, hFirstLe12, h23, hPermBound, hPermWeight, -⟩ := sort_pairs_spec (S.w d) u
   have hCoordSumZero : u 0 + u 1 + u 2 + u 3 = 0 := by rw [← Fin.sum_univ_four]; exact hu.eq
-  have hnB : maxCoordValuation (S.w d) (reindex_eq_ordered_or_swapped (S.w d) u) = maxCoordValuation (S.w d) u := by rw [hB, coordinate_sup_comp_perm]
-  have hnA : maxCoordValuation (S.w d) (swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u)) = maxCoordValuation (S.w d) u := by
+  have hnB : maxCoordValuation (S.w d) (orderWithinPairs (S.w d) u) = maxCoordValuation (S.w d) u := by rw [hB, coordinate_sup_comp_perm]
+  have hnA : maxCoordValuation (S.w d) (swapPairs3 (orderWithinPairs (S.w d) u)) = maxCoordValuation (S.w d) u := by
     rw [swap_pairs_eq_comp_perm, coordinate_sup_comp_perm, hnB]
-  have hsB : S.w d (reindex_eq_ordered_or_swapped (S.w d) u 2 + reindex_eq_ordered_or_swapped (S.w d) u 3) =
-      S.w d (reindex_eq_ordered_or_swapped (S.w d) u 0 + reindex_eq_ordered_or_swapped (S.w d) u 1) := by
+  have hsB : S.w d (orderWithinPairs (S.w d) u 2 + orderWithinPairs (S.w d) u 3) =
+      S.w d (orderWithinPairs (S.w d) u 0 + orderWithinPairs (S.w d) u 1) := by
     rw [hPermBound, hPermWeight, show u 2 + u 3 = -(u 0 + u 1) by linear_combination hCoordSumZero, Valuation.map_neg]
-  have hSB : S.w d (reindex_eq_ordered_or_swapped (S.w d) u 0 + reindex_eq_ordered_or_swapped (S.w d) u 1) < maxCoordValuation (S.w d) (reindex_eq_ordered_or_swapped (S.w d) u) := by
+  have hSB : S.w d (orderWithinPairs (S.w d) u 0 + orderWithinPairs (S.w d) u 1) < maxCoordValuation (S.w d) (orderWithinPairs (S.w d) u) := by
     rw [hPermBound, hnB]; exact hS
-  have hLamWeightEq : S.w d (lam D (swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u))) = L := by
-    have hNonzero : reindex_eq_ordered_or_swapped (S.w d) u 1 / reindex_eq_ordered_or_swapped (S.w d) u 3 ≠ 0 := by
+  have hLamWeightEq : S.w d (lam D (swapPairs3 (orderWithinPairs (S.w d) u))) = L := by
+    have hNonzero : orderWithinPairs (S.w d) u 1 / orderWithinPairs (S.w d) u 3 ≠ 0 := by
       rw [hB]; exact div_ne_zero (hu.ne _) (hu.ne _)
-    have : lam D (swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u)) = -lam D (reindex_eq_ordered_or_swapped (S.w d) u) := by
-      show logDeriv2 D (reindex_eq_ordered_or_swapped (S.w d) u 3 / reindex_eq_ordered_or_swapped (S.w d) u 1) = -logDeriv2 D (reindex_eq_ordered_or_swapped (S.w d) u 1 / reindex_eq_ordered_or_swapped (S.w d) u 3)
+    have : lam D (swapPairs3 (orderWithinPairs (S.w d) u)) = -lam D (orderWithinPairs (S.w d) u) := by
+      show logDeriv2 D (orderWithinPairs (S.w d) u 3 / orderWithinPairs (S.w d) u 1) = -logDeriv2 D (orderWithinPairs (S.w d) u 1 / orderWithinPairs (S.w d) u 3)
       rw [← inv_div, log_deriv_inv3 hNonzero]
     rw [this, Valuation.map_neg, hDegree]
-  have hA' : swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u) = u ∘ ⇑(τ * swapPairs2) := by rw [hB, swap_pairs_comp_perm]
+  have hA' : swapPairs3 (orderWithinPairs (S.w d) u) = u ∘ ⇑(τ * swapPairs2) := by rw [hB, swap_pairs_comp_perm]
   have hMainEstimate := E.order_bounds_of_paired_cancellation τ hB hFirstLe12 h23 hSB hsB hH hFiltrationShift hThetaInput hThetaOrder2 hDegree hLamWeightEq hLNe9 hLOrder2
   have hTwistedEstimate := E.order_bounds_of_paired_cancellation (τ * swapPairs2) hA' h23 hFirstLe12
     (by rw [hnA]; exact hsB.trans_lt (by rw [hPermBound]; exact hS))

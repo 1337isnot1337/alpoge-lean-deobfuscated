@@ -82,7 +82,7 @@ theorem six_mul_pow_le_pow_add_two {Z : ℝ} (hDataZ : 100 ≤ Z) (κ : ℕ) : 6
 end TwoValueWeights
 
 theorem gram_total_column_le (hH : Quantitative2.BandApproximantExists L) : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame, (F.M : ℝ) ≤ E.Z ^ κ →
-    ∀ j : Fin F.M, pairing2 (E.S.reduce2 F.C) (E.S.reduce2 (F.gatheredCopy j)) ≤ F.dist_sq_le_of_segment ^ 2 + (E.Z ^ k)⁻¹ := by
+    ∀ j : Fin F.M, pairing2 (E.S.reduce2 F.C) (E.S.reduce2 (F.gatheredCopy j)) ≤ F.evalNorm ^ 2 + (E.Z ^ k)⁻¹ := by
   intro κ k
   obtain ⟨c₁, h₁⟩ := gram_bounds_of_zero_weight hH κ ((k + κ + 2) * 2)
   obtain ⟨c₂, h₂⟩ := gram_weighted_lower hH κ ((k + κ + 2) * 2)
@@ -106,27 +106,27 @@ theorem gram_total_column_le (hH : Quantitative2.BandApproximantExists L) : ∀ 
   have hWeightLeOne : TwoValueWeights.wt j 1 1 ≤ 1 := TwoValueWeights.wt_le_one j le_rfl le_rfl
   have hBVal : TwoValueWeights.wt j 1 0 ≤ 1 := TwoValueWeights.wt_le_one j le_rfl zero_le_one
   have hw01 : TwoValueWeights.wt j 0 1 ≤ 1 := TwoValueWeights.wt_le_one j zero_le_one le_rfl
-  have hnx : norm2 (F.gatheredCopy j) = F.dist_sq_le_of_segment := h₄ E hBoundsCFour F j
-  have hDistNonneg : 0 ≤ F.dist_sq_le_of_segment := by rw [← hnx]; exact dist_nonneg
-  have hDistLeZPow : F.dist_sq_le_of_segment ≤ E.Z ^ (κ + 1) := by
+  have hnx : norm2 (F.gatheredCopy j) = F.evalNorm := h₄ E hBoundsCFour F j
+  have hDistNonneg : 0 ≤ F.evalNorm := by rw [← hnx]; exact dist_nonneg
+  have hDistLeZPow : F.evalNorm ≤ E.Z ^ (κ + 1) := by
     have := (h₅ E hBoundsAux F hM _ hBVal).2.2
     rwa [← hx, hnx] at this
-  have hNormCSqLe : norm2 F.C ^ 2 ≤ F.M * F.dist_sq_le_of_segment ^ 2 + r ^ 2 := by
+  have hNormCSqLe : norm2 F.C ^ 2 ≤ F.M * F.evalNorm ^ 2 + r ^ 2 := by
     have := h₃ E hBoundsCThree F hM _ hWeightLeOne
     rw [TwoValueWeights.sum_wt_sq, he, ← hC] at this
     push_cast at this
     linarith
-  have hny : norm2 (F.weightedCopySum (TwoValueWeights.wt j 0 1)) ^ 2 ≤ (F.M - 1) * F.dist_sq_le_of_segment ^ 2 + r ^ 2 := by
+  have hny : norm2 (F.weightedCopySum (TwoValueWeights.wt j 0 1)) ^ 2 ≤ (F.M - 1) * F.evalNorm ^ 2 + r ^ 2 := by
     have := h₃ E hBoundsCThree F hM _ hw01
     rw [TwoValueWeights.sum_wt_sq, he] at this
     push_cast at this
     linarith
-  have hLower19 : F.dist_sq_le_of_segment ^ 2 - r ^ 2 ≤ pairing2 F.C (F.gatheredCopy j) := by
+  have hLower19 : F.evalNorm ^ 2 - r ^ 2 ≤ pairing2 F.C (F.gatheredCopy j) := by
     have := h₂ E hWithinBoundsSecond F hM _ _ hWeightLeOne hBVal
     rw [TwoValueWeights.sum_wt_mul_wt, he, ← hC, ← hx] at this
     push_cast at this
     linarith
-  have hGramLower : (F.M - 1) * F.dist_sq_le_of_segment ^ 2 - r ^ 2 ≤ pairing2 F.C (F.weightedCopySum (TwoValueWeights.wt j 0 1)) := by
+  have hGramLower : (F.M - 1) * F.evalNorm ^ 2 - r ^ 2 ≤ pairing2 F.C (F.weightedCopySum (TwoValueWeights.wt j 0 1)) := by
     have := h₂ E hWithinBoundsSecond F hM _ _ hWeightLeOne hw01
     rw [TwoValueWeights.sum_wt_mul_wt, he, ← hC] at this
     push_cast at this
@@ -156,7 +156,7 @@ theorem gram_total_column_le (hH : Quantitative2.BandApproximantExists L) : ∀ 
     (E.S.reduce2 (F.gatheredCopy j) ⊞₂ E.S.reduce2 (F.weightedCopySum (TwoValueWeights.wt j 0 1)))
   rw [AuxiliaryTheory.MetricCone.MetricCone2.gram_box_self_right, ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict, hnx] at hL
   have hScaledDistBound := mul_le_mul_of_nonneg_left hD hDistNonneg
-  have hnum : (5 * F.dist_sq_le_of_segment + 1) * r ≤ (E.Z ^ k)⁻¹ := by
+  have hnum : (5 * F.evalNorm + 1) * r ≤ (E.Z ^ k)⁻¹ := by
     rw [hr]
     apply TwoValueWeights.mul_inv_pow_le_inv_pow2 (by linarith)
     have hp1 : (1 : ℝ) ≤ E.Z ^ (κ + 1) := one_le_pow₀ (by linarith)
@@ -200,31 +200,31 @@ theorem dist_scaled_combination_le (hH : Quantitative2.BandApproximantExists L) 
   have hWeightLeOne : TwoValueWeights.wt j 1 1 ≤ 1 := TwoValueWeights.wt_le_one j le_rfl le_rfl
   have hBVal : TwoValueWeights.wt j 1 0 ≤ 1 := TwoValueWeights.wt_le_one j le_rfl zero_le_one
   have hWeightLeOne2 : TwoValueWeights.wt j 1 (1 + t)⁻¹ ≤ 1 := TwoValueWeights.wt_le_one j le_rfl hsle
-  have hnx : norm2 (F.gatheredCopy j) = F.dist_sq_le_of_segment := h₄ E hBoundsCFour F j
-  have hMappedGramUpper : pairing2 (E.S.reduce2 F.C) (E.S.reduce2 (F.gatheredCopy j)) ≤ F.dist_sq_le_of_segment ^ 2 + r ^ 2 := by
+  have hnx : norm2 (F.gatheredCopy j) = F.evalNorm := h₄ E hBoundsCFour F j
+  have hMappedGramUpper : pairing2 (E.S.reduce2 F.C) (E.S.reduce2 (F.gatheredCopy j)) ≤ F.evalNorm ^ 2 + r ^ 2 := by
     have := h₀ E hBoundsBase F hM j
     rwa [he] at this
-  have hGramUpper : pairing2 F.C (F.gatheredCopy j) ≤ F.dist_sq_le_of_segment ^ 2 + r ^ 2 := (AdditiveCouplingBounds.gram_le_gram_reduce E.S _ _).trans hMappedGramUpper
-  have hNormCSqLe : norm2 F.C ^ 2 ≤ F.M * F.dist_sq_le_of_segment ^ 2 + r ^ 2 := by
+  have hGramUpper : pairing2 F.C (F.gatheredCopy j) ≤ F.evalNorm ^ 2 + r ^ 2 := (AdditiveCouplingBounds.gram_le_gram_reduce E.S _ _).trans hMappedGramUpper
+  have hNormCSqLe : norm2 F.C ^ 2 ≤ F.M * F.evalNorm ^ 2 + r ^ 2 := by
     have := h₃ E hBoundsCThree F hM _ hWeightLeOne
     rw [TwoValueWeights.sum_wt_sq, he, ← hC] at this
     push_cast at this
     linarith
-  have hLower19 : F.dist_sq_le_of_segment ^ 2 - r ^ 2 ≤ pairing2 F.C (F.gatheredCopy j) := by
+  have hLower19 : F.evalNorm ^ 2 - r ^ 2 ≤ pairing2 F.C (F.gatheredCopy j) := by
     have := h₂ E hWithinBoundsSecond F hM _ _ hWeightLeOne hBVal
     rw [TwoValueWeights.sum_wt_mul_wt, he, ← hC, ← hx] at this
     push_cast at this
     linarith
   generalize hY : F.weightedCopySum (TwoValueWeights.wt j 1 (1 + t)⁻¹) = Y
-  have hYNormSqUpper : norm2 Y ^ 2 ≤ (F.M * (((1 + t)⁻¹ : ℝ≥0) : ℝ) ^ 2 + (1 - (((1 + t)⁻¹ : ℝ≥0) : ℝ) ^ 2)) * F.dist_sq_le_of_segment ^ 2 + r ^ 2 := by
+  have hYNormSqUpper : norm2 Y ^ 2 ≤ (F.M * (((1 + t)⁻¹ : ℝ≥0) : ℝ) ^ 2 + (1 - (((1 + t)⁻¹ : ℝ≥0) : ℝ) ^ 2)) * F.evalNorm ^ 2 + r ^ 2 := by
     have := h₃ E hBoundsCThree F hM _ hWeightLeOne2
     rw [TwoValueWeights.sum_wt_sq, he, hY] at this
     simpa using this
-  have hGramCenterLower : (F.M * (((1 + t)⁻¹ : ℝ≥0) : ℝ) + (1 - (((1 + t)⁻¹ : ℝ≥0) : ℝ))) * F.dist_sq_le_of_segment ^ 2 - r ^ 2 ≤ pairing2 Y F.C := by
+  have hGramCenterLower : (F.M * (((1 + t)⁻¹ : ℝ≥0) : ℝ) + (1 - (((1 + t)⁻¹ : ℝ≥0) : ℝ))) * F.evalNorm ^ 2 - r ^ 2 ≤ pairing2 Y F.C := by
     have := h₂ E hWithinBoundsSecond F hM _ _ hWeightLeOne2 hWeightLeOne
     rw [TwoValueWeights.sum_wt_mul_wt, he, ← hC, hY] at this
     simpa using this
-  have hGramBitLower : F.dist_sq_le_of_segment ^ 2 - r ^ 2 ≤ pairing2 Y (F.gatheredCopy j) := by
+  have hGramBitLower : F.evalNorm ^ 2 - r ^ 2 ≤ pairing2 Y (F.gatheredCopy j) := by
     have := h₂ E hWithinBoundsSecond F hM _ _ hWeightLeOne2 hBVal
     rw [TwoValueWeights.sum_wt_mul_wt, he, ← hx, hY] at this
     simpa using this
@@ -252,21 +252,21 @@ theorem dist_scaled_combination_le (hH : Quantitative2.BandApproximantExists L) 
     rw [hsq, hMeasurable2]
     push_cast at hInnerBox ⊢
     have hA : (1 + (t : ℝ)) ^ 2 * norm2 Y ^ 2 ≤
-        (1 + (t : ℝ)) ^ 2 * ((F.M * s ^ 2 + (1 - s ^ 2)) * F.dist_sq_le_of_segment ^ 2 + r ^ 2) :=
+        (1 + (t : ℝ)) ^ 2 * ((F.M * s ^ 2 + (1 - s ^ 2)) * F.evalNorm ^ 2 + r ^ 2) :=
       mul_le_mul_of_nonneg_left hYNormSqUpper (by positivity)
-    have hB0 : (F.M * s + (1 - s)) * F.dist_sq_le_of_segment ^ 2 - r ^ 2 + t * (F.dist_sq_le_of_segment ^ 2 - r ^ 2) ≤ pairing2 Y (F.C ⊞₂ t • F.gatheredCopy j) := by
+    have hB0 : (F.M * s + (1 - s)) * F.evalNorm ^ 2 - r ^ 2 + t * (F.evalNorm ^ 2 - r ^ 2) ≤ pairing2 Y (F.C ⊞₂ t • F.gatheredCopy j) := by
       have := mul_le_mul_of_nonneg_left hGramBitLower hTCastNonneg
       linarith
-    have hB : (1 + (t : ℝ)) * ((F.M * s + (1 - s)) * F.dist_sq_le_of_segment ^ 2 - r ^ 2 + t * (F.dist_sq_le_of_segment ^ 2 - r ^ 2)) ≤
+    have hB : (1 + (t : ℝ)) * ((F.M * s + (1 - s)) * F.evalNorm ^ 2 - r ^ 2 + t * (F.evalNorm ^ 2 - r ^ 2)) ≤
         (1 + t) * pairing2 Y (F.C ⊞₂ t • F.gatheredCopy j) :=
       mul_le_mul_of_nonneg_left hB0 (by positivity)
-    have hTGramUpper : (t : ℝ) * pairing2 F.C (F.gatheredCopy j) ≤ t * (F.dist_sq_le_of_segment ^ 2 + r ^ 2) := mul_le_mul_of_nonneg_left hGramUpper hTCastNonneg
-    have hScaledSqEq : (1 + (t : ℝ)) ^ 2 * ((F.M * s ^ 2 + (1 - s ^ 2)) * F.dist_sq_le_of_segment ^ 2 + r ^ 2) =
-        (F.M + (1 + t) ^ 2 - 1) * F.dist_sq_le_of_segment ^ 2 + (1 + t) ^ 2 * r ^ 2 := by
-      linear_combination (F.M - 1) * ((1 + t) * s + 1) * F.dist_sq_le_of_segment ^ 2 * hs1
-    have hScaledLinearEq : (1 + (t : ℝ)) * ((F.M * s + (1 - s)) * F.dist_sq_le_of_segment ^ 2 - r ^ 2 + t * (F.dist_sq_le_of_segment ^ 2 - r ^ 2)) =
-        (F.M + t) * F.dist_sq_le_of_segment ^ 2 + t * (1 + t) * F.dist_sq_le_of_segment ^ 2 - (1 + t) ^ 2 * r ^ 2 := by
-      linear_combination (F.M - 1) * F.dist_sq_le_of_segment ^ 2 * hs1
+    have hTGramUpper : (t : ℝ) * pairing2 F.C (F.gatheredCopy j) ≤ t * (F.evalNorm ^ 2 + r ^ 2) := mul_le_mul_of_nonneg_left hGramUpper hTCastNonneg
+    have hScaledSqEq : (1 + (t : ℝ)) ^ 2 * ((F.M * s ^ 2 + (1 - s ^ 2)) * F.evalNorm ^ 2 + r ^ 2) =
+        (F.M + (1 + t) ^ 2 - 1) * F.evalNorm ^ 2 + (1 + t) ^ 2 * r ^ 2 := by
+      linear_combination (F.M - 1) * ((1 + t) * s + 1) * F.evalNorm ^ 2 * hs1
+    have hScaledLinearEq : (1 + (t : ℝ)) * ((F.M * s + (1 - s)) * F.evalNorm ^ 2 - r ^ 2 + t * (F.evalNorm ^ 2 - r ^ 2)) =
+        (F.M + t) * F.evalNorm ^ 2 + t * (1 + t) * F.evalNorm ^ 2 - (1 + t) ^ 2 * r ^ 2 := by
+      linear_combination (F.M - 1) * F.evalNorm ^ 2 * hs1
     have hTSqRSqNonneg : 0 ≤ (t : ℝ) ^ 2 * r ^ 2 := by positivity
     linarith only [hA, hB, hTGramUpper, hScaledSqEq, hScaledLinearEq, hNormCSqLe, hTSqRSqNonneg]
   have hMappedDistUpper : dist (E.S.reduce2 (F.C ⊞₂ t • F.gatheredCopy j)) ((1 + t) • E.S.reduce2 Y) ≤ 2 * (1 + t) * r := by

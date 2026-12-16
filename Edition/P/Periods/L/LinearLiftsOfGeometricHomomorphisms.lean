@@ -27,9 +27,9 @@ theorem exists_linear_lift_of_geometric_hom {φ : GeometricPoint2 A →+ Geometr
 theorem exists_exponential_transition_matrix {V} {s : Fin (dim A) → _} {v : _ →+ KernelTestBounds A e} (x : IsNormalizedExponential (U := U) t u)
     (y : IsNormalizedExponential (U := V) s v) : ∃ T : Matrix _ _ ℂ, ∀ z, u z = v (T *ᵥ z) := by
   refine (exists_linear_lift_of_geometric_hom (isAlgebraicPointMap_id A) x y).imp fun T h z => Eq.trans (CoordinateFamily.ext ?_) (h z)
-  have : hSizeBound8.exists_morphism_of_point_map (isAlgebraicPointMap_id A) = Limits.pullback.fst _ _ := hSizeBound8.ext_of_points
+  have : hSizeBound8.pointMapMorphism (isAlgebraicPointMap_id A) = Limits.pullback.fst _ _ := hSizeBound8.ext_of_points
     ((hSizeBound8.morphism_comp_structure _).trans Limits.pullback.condition.symm) fun P => (hSizeBound8.basePoint_comp_morphism _ P).trans (hSizeBound8.point_lift_fst _ _ _).symm
-  change _ = hSizeBound8.pointToPullback e rfl (u z) ≫ hSizeBound8.exists_morphism_of_point_map (isAlgebraicPointMap_id A)
+  change _ = hSizeBound8.pointToPullback e rfl (u z) ≫ hSizeBound8.pointMapMorphism (isAlgebraicPointMap_id A)
   rw [this, hSizeBound8.point_lift_fst]
 
 theorem exists_geometric_hom_of_kernel_map [NumberField K] (x : IsNormalizedExponential (U := U) t u) (x' : IsNormalizedExponential (U := U') t' u')

@@ -106,7 +106,7 @@ theorem local_count_assembly : TwistedVolumeStepReduction := by
   obtain ⟨b₀⟩ := nonempty_scaledPoint hC hA ht
   have hMapEqTop : U'.map ev = ⊤ := eq_top_iff.mpr fun z _ => let ⟨φ, h, e, _⟩ := key b₀ z; ⟨φ, h, e⟩
   have hInfKerEqMap : riemannRochSpace2 Ω (E N') ⊓ LinearMap.ker ev = U.map (LinearMap.mulLeft Ω a) := by
-    have : E N' - ∑ P ∈ Z, Finsupp.single P 1 = E N - isBetweenAt_of_affine Ω a := by rw [e1, ← hEstimate.2.2]; abel
+    have : E N' - ∑ P ∈ Z, Finsupp.single P 1 = E N - principalDivisor Ω a := by rw [e1, ← hEstimate.2.2]; abel
     rw [hEvSpec, this, hUEq]
     ext φ
     refine ⟨fun h => ⟨a⁻¹ * φ, (hmul a _ hEstimate.1 _).mp ?_, mul_inv_cancel_left₀ hEstimate.1 φ⟩, ?_⟩

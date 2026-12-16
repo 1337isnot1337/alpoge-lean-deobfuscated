@@ -131,8 +131,8 @@ theorem output_property_of_nondegenerate :
   have hNondegEach : ∀ b, Uniform2 (blockPoints b) := fun b => ((nondegenerate_family_iff (E := fun b o => blockPoints b o)).1 hNondegSwap2).1 b
   let e : (R.ComponentIndex2 → ResidueVector Support2.w.D Support2.q) × (Fin Support2.I → ResidueVector Support2.w.D R.q') ≃
       (R.ComponentIndex2 → ResidueVector Support2.w.D Support2.q) × (Fin Support2.I → ResidueVector Support2.w.D R.q') :=
-    { toFun := fun z => (fun k => z.1 k + coordReduce (Support2.w.right_independent_of_basis_change 1) Support2.q (-lift2 (Support2.w.right_independent_of_basis_change 1) (z.2 (R.pieceBlock k))), z.2)
-      invFun := fun z => (fun k => z.1 k - coordReduce (Support2.w.right_independent_of_basis_change 1) Support2.q (-lift2 (Support2.w.right_independent_of_basis_change 1) (z.2 (R.pieceBlock k))), z.2)
+    { toFun := fun z => (fun k => z.1 k + coordReduce (Support2.w.galoisConjugateBasis 1) Support2.q (-lift2 (Support2.w.galoisConjugateBasis 1) (z.2 (R.pieceBlock k))), z.2)
+      invFun := fun z => (fun k => z.1 k - coordReduce (Support2.w.galoisConjugateBasis 1) Support2.q (-lift2 (Support2.w.galoisConjugateBasis 1) (z.2 (R.pieceBlock k))), z.2)
       left_inv := fun z => Prod.ext (funext fun k => add_sub_cancel_right _ _) rfl
       right_inv := fun z => Prod.ext (funext fun k => sub_add_cancel _ _) rfl }
   have hNondegPair : Uniform2 (pair2 (fun o k => R.transvectedInputs X blockPoints k o) (fun o b => blockPoints b o)) := nondegenerate_comp_equiv hUp e
@@ -153,7 +153,7 @@ theorem output_property_of_nondegenerate :
     funext o
     refine Prod.ext ?_ rfl
     funext b j
-    show coordReduce (Support2.w.right_independent_of_basis_change 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o) j = φ (blockPoints b o j)
+    show coordReduce (Support2.w.galoisConjugateBasis 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o) j = φ (blockPoints b o j)
     simp only [ZeroEstimates.Field.Quantitative2.Setup2.galoisIntegerLift]
     rw [ZetaTheory.ZeroDensityData2.BalancedCoupling.coordReduce_integerLift2]
     simp only [φ, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe, ZMod.castHom_apply, ZMod.cast_eq_val]

@@ -140,10 +140,10 @@ theorem eval_stage_factor (u : Bool → Sˣ) (hx : ∀ j, x (.inr j) = u j) {a b
 
 theorem eval_stage_polynomial (u : Bool → Sˣ) (hx : ∀ j, x (.inr j) = u j) {l D a b : ℕ} (κ : FrameExponentData Φ B s)
     (ha : l + D ≤ a) (hN : κ.N ≤ b) :
-    evalCoeffPoly c x Θ (stagePolynomial2 𝓜 l D a b κ) = evaluationHom2 c x (commonDenominator6 𝓜.dl a b) * κ.auxiliary_structure_of_components 𝓜 l D v u := by
+    evalCoeffPoly c x Θ (stagePolynomial2 𝓜 l D a b κ) = evaluationHom2 c x (commonDenominator6 𝓜.dl a b) * κ.evalFrameMonomial 𝓜 l D v u := by
   refine (eval_coeff_poly_cleared_laurent_term u hx 𝓜.dl κ.side _ (v (𝓜.twistedBlock κ.frame) ^ l * v κ.top ^ D) ha (by omega)
     (by rw [eval_coeff_poly_mul, eval_coeff_poly_pow, eval_coeff_poly_pow, eval_extended_element_poly 𝓜 hWitness, eval_extended_element_poly 𝓜 hWitness]; ring)).trans ?_
-  simp [FrameExponentData.auxiliary_structure_of_components, zpow_neg, inv_pow]
+  simp [FrameExponentData.evalFrameMonomial, zpow_neg, inv_pow]
 
 end Eval
 end TowerPeriodRepresentation
@@ -178,7 +178,7 @@ theorem exists_tower_period_representation : Auxiliary11 := by
     have hW' : evalCoeffPoly c' (x ∘ Sum.inl) Θ 𝓜.W = 0 := by rw [← eval_at_root_map_inl]; exact hW
     have hZ' : Z = (κ f).expTower 𝓜 v u := funext fun i => hUnit.mul_left_cancel ((hZSpec i).trans
       (eval_stage_factor 𝓜 hWitness u hx (κ f) (by omega) (exponent_natAbs_le κ f) i))
-    have hβ' : β = (κ f).auxiliary_structure_of_components 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
+    have hβ' : β = (κ f).evalFrameMonomial 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
       (eval_stage_polynomial 𝓜 hWitness u hx (κ f) (by omega) (stageIndex_N_le_max κ f)))
     rw [hZ', hβ']
     exact hF S (fun i => x (.inl i)) Θ v u (hU ▸ U.isUnit) hW' hWitness

@@ -41,7 +41,7 @@ theorem isPrime_and_not_mem_X (ψ : A →+* K) (e : hom_isSaturated (gen (quarte
 
 include gb
 theorem growthRate (ψ : A →+* B) (k : Type) [Field k] (φ : B →+* k) (x) (o : On2 (gen (quarterMin ψ G)) φ x) : (∃ (ι : Fin (N - (n + 1)) → J) (κ : _),
-    eval₂ φ x (exists_eval_det_ne_zero_of_indep (quarterMin ψ G) ι κ) ≠ 0) ∧ ∀ (ι : Fin (N - (n + 1) + 1) → J) (κ : _), eval₂ φ x (exists_eval_det_ne_zero_of_indep (quarterMin ψ G) ι κ) = 0 :=
+    eval₂ φ x (jacobianMinor (quarterMin ψ G) ι κ) ≠ 0) ∧ ∀ (ι : Fin (N - (n + 1) + 1) → J) (κ : _), eval₂ φ x (jacobianMinor (quarterMin ψ G) ι κ) = 0 :=
   let ⟨_, c⟩ := exists_canonical_map specializeParams4 hSmooth27 ψ
   let ⟨w, _, q⟩ := c.2 k φ x o.1 o.2
   ((((gb N B J _).1 k φ x).2 o).2 n w ⟨q.1, q.2.1⟩).2

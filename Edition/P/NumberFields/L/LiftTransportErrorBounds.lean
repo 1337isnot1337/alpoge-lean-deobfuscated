@@ -149,12 +149,12 @@ theorem lift_transfer_of_inputs : representationTransferReduction := by
   obtain ⟨E, hE⟩ := weightedColumnBlocks P hP
   have hResetDist := (hDistBound L.S P Z w a y₃ _ _ hP hDistAtYThree).reset Z' φ w' g L.π (100 * L.π) loc ⟨E, hE⟩ off
     spread4 (by linarith)
-  have hRadiusValueNonneg : 0 ≤ L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) := by
-    unfold IntervalDimensionModel.conditionalEntropy_le_error_bound; positivity
+  have hRadiusValueNonneg : 0 ≤ L.S.entropyErrorBound (L.π + L.π + 100 * L.π) := by
+    unfold IntervalDimensionModel.entropyErrorBound; positivity
   have hRadiusEstimate := h.piBound2.2.2.2.2.2 (L.π + L.π + 100 * L.π) (by linarith) (by linarith)
   have hCardAPrimeLeN : (Fintype.card 𝒜' : ℝ) ≤ L.N := by exact_mod_cast card
-  have step : (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) ≤
-      L.U * L.N * L.S.conditionalEntropy_le_error_bound (L.π + L.π + 100 * L.π) := by
+  have step : (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * L.S.entropyErrorBound (L.π + L.π + 100 * L.π) ≤
+      L.U * L.N * L.S.entropyErrorBound (L.π + L.π + 100 * L.π) := by
     have s0 : 0 ≤ ∑ x, (a x : ℝ) := Finset.sum_nonneg fun _ _ => (a _).coe_nonneg
     gcongr
   have e2 := two_le_epsilon_div_ten h

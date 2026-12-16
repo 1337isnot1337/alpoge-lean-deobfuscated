@@ -185,10 +185,10 @@ theorem PairedMaxima.ordered_block_unique {m m' : Fin 4} (s : w (WeightedWronski
     first | rfl | exact (lt_asymm s s').elim | exact absurd a'.2.1 a.1.ne | exact absurd a'.2.2 a.1.ne
 
 theorem PairedMaxima.reindex_eq_ordered_or_swapped {m : Fin 4} (s : w (WeightedWronskian.selectedColumn b m 0) < w (WeightedWronskian.selectedColumn b m 1)) :
-    WeightedWronskian.selectedColumn b m = if w (b 2) = w (b 3) then reindex_eq_ordered_or_swapped w b else swapPairs3 (reindex_eq_ordered_or_swapped w b) := by
+    WeightedWronskian.selectedColumn b m = if w (b 2) = w (b 3) then orderWithinPairs w b else swapPairs3 (orderWithinPairs w b) := by
   have a := (h.selectedColumn m).pair_maxima_of_strict_lt s
   have e := a.2.1.trans a.2.2.symm
-  unfold DiophantineExamples.reindex_eq_ordered_or_swapped
+  unfold DiophantineExamples.orderWithinPairs
   fin_cases m
   · rw [if_pos (show w (b 2) = w (b 3) from e), if_neg (show ¬ w (b 1) < w (b 0) from s.not_gt),
       if_neg (show ¬ w (b 3) < w (b 2) from e.not_gt)]
@@ -204,14 +204,14 @@ theorem PairedMaxima.reindex_eq_ordered_or_swapped {m : Fin 4} (s : w (WeightedW
     funext i; fin_cases i <;> rfl
 
 omit h in
-theorem pairwise_eq_of_no_strict_reindex (z : ¬ ∃ m, w (selectedColumn b m 0) < w (selectedColumn b m 1)) : reindex_eq_ordered_or_swapped w b = b ∧ w (b 0) = w (b 1) ∧ w (b 2) = w (b 3) := by
+theorem pairwise_eq_of_no_strict_reindex (z : ¬ ∃ m, w (selectedColumn b m 0) < w (selectedColumn b m 1)) : orderWithinPairs w b = b ∧ w (b 0) = w (b 1) ∧ w (b 2) = w (b 3) := by
   have a : ∀ m, w (selectedColumn b m 1) ≤ w (selectedColumn b m 0) := fun m => not_lt.1 fun y => z ⟨m, y⟩
   refine ⟨?_, le_antisymm (a 1) (a 0), le_antisymm (a 3) (a 2)⟩
-  unfold reindex_eq_ordered_or_swapped
+  unfold orderWithinPairs
   rw [if_neg (show ¬ w (b 1) < w (b 0) from (a 1).not_gt), if_neg (show ¬ w (b 3) < w (b 2) from (a 3).not_gt)]
   rfl
 
-theorem PairedMaxima.exists_ordered_coordinate_block {c : Fin 4 → F} (hc : c ∈ [DiophantineExamples.reindex_eq_ordered_or_swapped w b, swapPairs3 (DiophantineExamples.reindex_eq_ordered_or_swapped w b)]) (n : w (c 0) ≠ w (c 1)) :
+theorem PairedMaxima.exists_ordered_coordinate_block {c : Fin 4 → F} (hc : c ∈ [DiophantineExamples.orderWithinPairs w b, swapPairs3 (DiophantineExamples.orderWithinPairs w b)]) (n : w (c 0) ≠ w (c 1)) :
     ∃ m, w (WeightedWronskian.selectedColumn b m 0) < w (WeightedWronskian.selectedColumn b m 1) ∧ c = WeightedWronskian.selectedColumn b m := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
   by_cases z : ∃ m, w (WeightedWronskian.selectedColumn b m 0) < w (WeightedWronskian.selectedColumn b m 1)
@@ -249,16 +249,16 @@ theorem valuation_div_le_one_of_le {x y : F} (e : w x ≤ w y) : w (x / y) ≤ 1
 
 omit [CharZero F] in
 theorem strict_reindex_local_properties (s : DiophantineExamples.NondegenerateSolution D u) (h : One D w δ u L Θ) {m : Fin 4} (z : w (selectedColumn u m 0) < w (selectedColumn u m 1)) :
-    selectedColumn u m ∈ [reindex_eq_ordered_or_swapped w u, swapPairs3 (reindex_eq_ordered_or_swapped w u)] ∧ orderedPairBound D w u = derivativeFourthPowerValue D w (selectedColumn u m) ∧ w (lam D (selectedColumn u m)) = L ∧
+    selectedColumn u m ∈ [orderWithinPairs w u, swapPairs3 (orderWithinPairs w u)] ∧ orderedPairBound D w u = derivativeFourthPowerValue D w (selectedColumn u m) ∧ w (lam D (selectedColumn u m)) = L ∧
       LocalRadiusBounds D w δ (selectedColumn u m) Θ := by
   have r := (paired_maxima_of_add_lt_sup s h.2.1).reindex_eq_ordered_or_swapped z
-  have n : ∀ i, reindex_eq_ordered_or_swapped w u i ≠ 0 := fun _ => s.ne _
+  have n : ∀ i, orderWithinPairs w u i ≠ 0 := fun _ => s.ne _
   unfold orderedPairBound
   split_ifs at r ⊢ <;> rw [r]
   · exact ⟨by simp, rfl, h.1, h.2.2.1⟩
   · refine ⟨by simp, rfl, ?_, h.2.2.2⟩
     rw [← h.1, ← w.map_neg, lam, lam, log_deriv_div4 (n 1) (n 3)]
-    show w (-logDeriv2 D (reindex_eq_ordered_or_swapped w u 3 / reindex_eq_ordered_or_swapped w u 1)) = _
+    show w (-logDeriv2 D (orderWithinPairs w u 3 / orderWithinPairs w u 1)) = _
     rw [log_deriv_div4 (n 3) (n 1), neg_sub]
 
 theorem weighted_correction_fourth_power_le (hb : ∀ i, b i ≠ 0) (h2 : w 2 < 1) (e0 : w (b 0) = w (b 1)) (e2 : w (b 2) = w (b 3)) (h0 : Θ ≠ 0)

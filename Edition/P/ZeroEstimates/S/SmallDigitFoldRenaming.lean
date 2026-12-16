@@ -345,13 +345,13 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates Z
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem exists_plainLimit_small_renaming (w : Setup2 L) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (residueVector : SampleDomain → ResidueVector w.D (((G.q₀ : ℕ) ^ (2 * G.e * G.n) * G.R' : ℕ)))
+theorem exists_plainLimit_small_renaming (w : Setup2 L) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (residueVector : SampleDomain → ResidueVector w.D (((G.q₀ : ℕ) ^ (2 * G.e * G.n) * G.R' : ℕ)))
     (hScale35 : residueVector = G.R ∨ ∃ j < G.N, residueVector = G.modulus5 j) : ∃ γ₀ : RenamingGroup,
-    (∀ k < G.n, rename2 γ₀ (G.X k) = fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (fun _ => 0) k o)) ∧
+    (∀ k < G.n, rename2 γ₀ (G.X k) = fun o => coordReduce (w.galoisConjugateBasis 1) (G.modulus_eq_step_mul_succ2 k) (G.small (fun _ => 0) k o)) ∧
     ∀ k < G.n, prob (fun o => w.galoisIntegerLift 1 (rename2 γ₀ (w.shiftByIntegralVector 1 (G.X k) fun o => G.piSuffixProd k * w.galoisIntegerLift 1 residueVector o)) o ≠
       G.small (w.galoisIntegerLift 1 residueVector) k o) ≤ 2 * (G.n : ℝ) * (Fintype.card w.D : ℝ) / (G.u : ℝ) := by
   obtain ⟨γ, hX, hpr⟩ := G.exists_small_fold_renaming residueVector hScale35
-  haveI : Nonempty w.D := (w.right_independent_of_basis_change 1).index_nonempty
+  haveI : Nonempty w.D := (w.galoisConjugateBasis 1).index_nonempty
   have hD : (1 : ℝ) ≤ (Fintype.card w.D : ℝ) := by exact_mod_cast Fintype.card_pos
   have hu : (0 : ℝ) < (G.u : ℝ) := Nat.cast_pos.mpr (pow_pos G.q₀.2.pos _)
   refine ⟨γ, hX, fun k hk => (hpr k hk).trans ?_⟩

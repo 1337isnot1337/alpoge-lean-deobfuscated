@@ -15,13 +15,13 @@ namespace SpecializedOrderBounds
 
 theorem reduction_order_le_degree {K L : Type} [Field K] [IsAlgClosed K] [Field L] [Algebra K L] [hasGraphSizeBound K L] {W : ValuationSubring K}
     {f z : L} (hDegEq22 : ∀ c : Preliminaries5 W f, c.D.degree = ∑ᶠ V ∈ residualTranscendenceLocus W f, (c.E V).degree) (b : GoodReductionData L W)
-    (on : b.1 ∈ residualTranscendenceLocus W f) (only : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f → b' = b)
+    (on : b.1 ∈ residualTranscendenceLocus W f) (only : ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f → b' = b)
     {D : Divisor3 K L} (hz : z ∈ riemannRochSpace D) (v1 : b.1.V.valuation z = 1)
-    (hD : ∀ P, compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f → D P = 0) : b.2.ord2 (b.1.reduce2 z) ≤ D.degree := by
+    (hD : ∀ P, localizedCoordinateSubring W f (compositeValuationSubring W P) = b.localizedCoordinateSubring f → D P = 0) : b.2.ord2 (b.1.reduce2 z) ≤ D.degree := by
   have z0 : z ≠ 0 := fun e => by simp [e] at v1
   let c : Preliminaries5 W f :=
-    { t := fun O => if O = b.compare_of_coordinate_dependence f then z⁻¹ else 1
-      D := (principalDivisorOfFunction K z).filter fun P => compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f
+    { t := fun O => if O = b.localizedCoordinateSubring f then z⁻¹ else 1
+      D := (principalDivisorOfFunction K z).filter fun P => localizedCoordinateSubring W f (compositeValuationSubring W P) = b.localizedCoordinateSubring f
       E := Pi.single b.1 (Finsupp.single b.2 (b.2.ord2 (b.1.reduce2 z)))
       unit := fun b' hbMem41 => by
         split_ifs with e
@@ -43,7 +43,7 @@ theorem reduction_order_le_degree {K L : Type} [Field K] [IsAlgClosed K] [Field 
             exact Finsupp.single_eq_of_ne fun e' : P' = P => e (by rw [e'])
           · rw [Pi.single_eq_of_ne s]
             rfl }
-  have hDEq : ∀ P, c.D P = if compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f then P.ord2 z else 0 := fun P => by
+  have hDEq : ∀ P, c.D P = if localizedCoordinateSubring W f (compositeValuationSubring W P) = b.localizedCoordinateSubring f then P.ord2 z else 0 := fun P => by
     rw [← principal_divisor_apply]; rfl
   have c1 : c.E b.1 = Finsupp.single b.2 (b.2.ord2 (b.1.reduce2 z)) := by simp only [c, Pi.single_eq_same]
   have c0 : ∀ V ≠ b.1, c.E V = 0 := fun V ne => Pi.single_eq_of_ne ne _

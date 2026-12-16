@@ -104,13 +104,13 @@ theorem derivation_invariance_proof : compatibleActionReduction := by
   have hNLe : C.N.1 ≤ N.1 := hs none (Finset.mem_insert_self _ _)
   have hfN : ∀ f ∈ S, (Nf f).1 ≤ N.1 := fun f hf =>
     hs (some f) (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hf))
-  have hfix : ∀ (γ : Ω ≃ₐ[N.1] Ω), ∀ f ∈ S, C.ρ (model_integral_pos hNLe γ) f = f := fun γ f hf =>
+  have hfix : ∀ (γ : Ω ≃ₐ[N.1] Ω), ∀ f ∈ S, C.ρ (restrictAut hNLe γ) f = f := fun γ f hf =>
     hFixes7 f _ fun a ha => γ.commutes ⟨a, hfN f hf ha⟩
   let j : (Ω ≃ₐ[N.1] Ω) → SemilinearFieldIso Ω F F := fun γ =>
-    ⟨C.ρ (model_integral_pos hNLe γ), γ.toRingEquiv, fun c => C.hFixed66 _ c⟩
+    ⟨C.ρ (restrictAut hNLe γ), γ.toRingEquiv, fun c => C.hFixed66 _ c⟩
   refine ⟨N, j, h0, ⟨fun γ c => rfl, fun γ => ?_, fun f => ?_, fun f => ⟨Nf f, fun γ γ' hγ => ?_⟩⟩⟩
   · have hγ : ∀ c ∈ L⟮t⟯, γ c = c := fun c hc => algEquiv_fix_adjoin N γ hc
-    have hx : C.ρ (model_integral_pos hNLe γ) E.X.x = E.X.x := hC ▸ C.fix _
+    have hx : C.ρ (restrictAut hNLe γ) E.X.x = E.X.x := hC ▸ C.fix _
     have hax := hfix γ _ (Finset.mem_insert_self _ _)
     refine ⟨fun c => hγ _ (IntermediateField.algebraMap_mem _ c), hγ _ (IntermediateField.mem_adjoin_simple_self L t),
       hx, fun f => derivation_commutes_with_lift k hb E.X E.a d hd hdSpec hda _ γ.toRingEquiv hγ (fun c => C.hFixed66 _ c) hx hax f,
@@ -120,14 +120,14 @@ theorem derivation_invariance_proof : compatibleActionReduction := by
     · exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))
     · exact Finset.mem_union_right _ (Finset.mem_image.2 ⟨(a, i), Finset.mem_univ _, rfl⟩)
     · exact Finset.mem_insert_of_mem (Finset.mem_union_right _ hq)
-  · have : model_integral_pos hNLe (1 : Ω ≃ₐ[N.1] Ω) = 1 := AlgEquiv.ext fun _ => rfl
-    show C.ρ (model_integral_pos hNLe 1) f = f
+  · have : restrictAut hNLe (1 : Ω ≃ₐ[N.1] Ω) = 1 := AlgEquiv.ext fun _ => rfl
+    show C.ρ (restrictAut hNLe 1) f = f
     rw [this, map_one]
     rfl
-  · have hg' : C.ρ ((model_integral_pos hNLe γ')⁻¹ * model_integral_pos hNLe γ) f = f := hFixes7 f _ fun a ha => by
+  · have hg' : C.ρ ((restrictAut hNLe γ')⁻¹ * restrictAut hNLe γ) f = f := hFixes7 f _ fun a ha => by
       rw [AlgEquiv.mul_apply, AlgEquiv.aut_inv, restrictAut_apply, hγ a ha]
-      exact (model_integral_pos hNLe γ').symm_apply_apply a
-    show C.ρ (model_integral_pos hNLe γ) f = C.ρ (model_integral_pos hNLe γ') f
-    rw [← mul_inv_cancel_left (model_integral_pos hNLe γ') (model_integral_pos hNLe γ), map_mul, RingAut.mul_apply, hg']
+      exact (restrictAut hNLe γ').symm_apply_apply a
+    show C.ρ (restrictAut hNLe γ) f = C.ρ (restrictAut hNLe γ') f
+    rw [← mul_inv_cancel_left (restrictAut hNLe γ') (restrictAut hNLe γ), map_mul, RingAut.mul_apply, hg']
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory.LocalDropAssembly

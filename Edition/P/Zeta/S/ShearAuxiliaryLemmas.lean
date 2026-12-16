@@ -224,7 +224,7 @@ end Construction5
 section Num
 
 theorem entropy_error_le_of_le_inv_pow {T : ℝ} (hT : 100 ≤ T) {c c₁ : ℕ} (hc : 8 * c₁ + 64 ≤ c) {τ₀ : ℝ} (h0 : 0 ≤ τ₀)
-    (hτ : τ₀ ≤ 3 * T * (T ^ c)⁻¹) : τ₀ ≤ 1 / 2 ∧ conditionalEntropy_le_error_bound τ₀ (T ^ 2) ≤ 2 * (T ^ (c₁ + 4))⁻¹ := by
+    (hτ : τ₀ ≤ 3 * T * (T ^ c)⁻¹) : τ₀ ≤ 1 / 2 ∧ entropyScale τ₀ (T ^ 2) ≤ 2 * (T ^ (c₁ + 4))⁻¹ := by
   have hOneLeT5 : (1 : ℝ) ≤ T := by linarith
   have hTPos4 : (0 : ℝ) < T := by linarith
   have hTPowLe : T ^ (4 * c₁ + 18) ≤ T ^ c := pow_le_pow_right₀ hOneLeT5 (by omega)

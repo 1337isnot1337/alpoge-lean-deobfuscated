@@ -49,8 +49,8 @@ private theorem box_expressions_eq_universal_eval (hN : BoxExpressionNaturality)
       κ.base_proof z = aeval (transferDataCoords z) (κ.base_proof (universalTransferData (σ ⊕ Fin r) s s' r')) ∧
       (∀ i, κ.chartCoordinate z i = Prod.map (aeval (transferDataCoords z)) (Prod.map (aeval (transferDataCoords z)) id)
         (κ.chartCoordinate (universalTransferData (σ ⊕ Fin r) s s' r') i)) ∧
-      κ.auxiliary_structure_of_components z D W l' = Prod.map (aeval (transferDataCoords z)) (Prod.map (aeval (transferDataCoords z)) id)
-        (κ.auxiliary_structure_of_components (universalTransferData (σ ⊕ Fin r) s s' r') D W l') := by
+      κ.scaledQuotientTuple z D W l' = Prod.map (aeval (transferDataCoords z)) (Prod.map (aeval (transferDataCoords z)) id)
+        (κ.scaledQuotientTuple (universalTransferData (σ ⊕ Fin r) s s' r') D W l') := by
   have h := hN σ s s' r r' D W l' κ _ R (aeval (R := ℤ) (transferDataCoords z)).toRingHom
       (universalTransferData (σ ⊕ Fin r) s s' r')
   rw [universal_box_map_aeval] at h

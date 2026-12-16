@@ -84,7 +84,7 @@ structure IteratedMapBounds (J : Type) (u u' : ℕ) (θ : MultiplicationOperator
     ∀ y ∈ U, ∀ (j : ℕ) (v : Fin j → Fin p → ℂ) (R ρ : ℝ), 1 ≤ R → 0 ≤ ρ →
       (∀ m α, ‖(G₁ y m).coeff α‖ ≤ R ∧ ∀ i, ‖(isVector_sum_elim σ.d G₁ y (v i) m).coeff α‖ ≤ 1) →
       (∀ x ∈ vanishingLocus2 (G₁ y), ‖x‖ = 1 → ∃ (ι : Fin (σ.N - (σ.n + 1)) → J) (κ : Fin (σ.N - (σ.n + 1)) → Fin σ.N),
-        ρ ≤ ‖eval x (exists_eval_det_ne_zero_of_indep (G₁ y) ι κ)‖) →
+        ρ ≤ ‖eval x (jacobianMinor (G₁ y) ι κ)‖) →
       ‖iteratedFamilyDerivative ϑ G' P y v‖ * ρ ^ (u' * j) ≤ (B * R ^ u) ^ j * ‖iteratedFamilyDerivative ϑ G' P y ![]‖
   sup : forAllCovers J J' fun _ U G G' P => ∀ y ∈ U, ∀ s : ℝ, (∀ x ∈ vanishingLocus2 (G' y), ∀ β, eval x ((P y).h β) ≠ 0 →
       ∀ w : Fin σ.r → Fin (σ.n + 1) → Fin σ.N → ℂ,

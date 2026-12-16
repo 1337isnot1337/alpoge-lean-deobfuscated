@@ -38,7 +38,7 @@ structure Admissible6 : Prop where
   levelBounds3 : (L.U : ℝ) ^ 15 * L.S.levelBounds3 ≤ L.μ₁ ∧ 40 * L.S.depth5 * ((L.U : ℝ) ^ 14 * L.top) / L.S.η ≤ L.μ₁ ∧
     (L.U : ℝ) ^ 15 * L.J ^ 2 ≤ L.μ₁ ∧ (L.U : ℝ) ^ 2 * L.μ₁ < L.S.card
   piBound2 : 0 < L.π ∧ L.π ≤ 1 / 1000 ∧ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) ≤ L.π ∧ 0 ≤ L.S.logP2 ∧ 1 ≤ L.N ∧
-    ∀ p, 0 ≤ p → p ≤ 300 * L.π → L.U * L.N * L.S.conditionalEntropy_le_error_bound p ≤ L.ε / 10
+    ∀ p, 0 ≤ p → p ≤ 300 * L.π → L.U * L.N * L.S.entropyErrorBound p ≤ L.ε / 10
   size : (L.U : ℝ) ^ 36 * (L.H + L.x) ≤ L.J ∧ degreeErrorConstant A.F ≤ L.H ∧ 1 ≤ L.H ∧ L.U ≤ L.x
 
 variable {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ]

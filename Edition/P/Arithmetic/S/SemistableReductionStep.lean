@@ -28,7 +28,7 @@ include h hq
 theorem exists_transcendental_genus_bound (hx : Transcendental K x) (T : Finset K) (hT : 1 < T.card) :
     ∃ (f : L) (S : Finset (GoodReductionData L W)), Transcendental K f ∧
       (∀ b, b ∈ S ↔ b.1 ∈ residualTranscendenceLocus W f ∧ ¬ Flat x T b.ring.toSubring) ∧
-      (∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → Flat x T b.ring.toSubring → Flat x T (b.compare_of_coordinate_dependence f)) ∧
+      (∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → Flat x T b.ring.toSubring → Flat x T (b.localizedCoordinateSubring f)) ∧
       (finrank K⟮x⟯ L : ℤ) * (T.card - 1) ≤ ∑ᶠ V ∈ residualTranscendenceLocus W f, (2 * V.g - 2) + S.card := by
   obtain ⟨C, a, c1, c2, hFirstProp, hMidProp, hLastProp⟩ := exists_nearest_neighbor_forest (fun c c' : K => W.valuation (c - c')) T (Finset.card_pos.1 (by omega))
   let z : K → L := fun c => baseChange3 x (a c) (c - a c)
@@ -81,14 +81,14 @@ theorem semistable_of_serre_uniformity (h : HypFiniteUnionOfResidualLoci) : Mark
   have e : ∑ᶠ V ∈ residualTranscendenceLocus W f, (2 * V.g - 2) = 2 * ∑ᶠ V ∈ residualTranscendenceLocus W f, (V.g - 1) := by
     simp only [finsum_mem_eq_finite_toFinset_sum _ fin, Finset.mul_sum, mul_sub, mul_one]
   simp only [triv, map_zero, finsum_zero, zero_add] at hApplied
-  have up : ∀ U, LiesOver3 W U → ¬ Flat x T U.toSubring → ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = compare_of_coordinate_dependence W f U →
+  have up : ∀ U, LiesOver3 W U → ¬ Flat x T U.toSubring → ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = localizedCoordinateSubring W f U →
       b ∈ S := fun U hU n b hMem176 hNotMem72 =>
     (s1 b).2 ⟨hMem176, fun c => n (Flat.mono (h.valuationBounds K L W hq f hf U hU).2.2.1 (hNotMem72 ▸ s2 b hMem176 c))⟩
   obtain ⟨-, -, -, hBasicProp, hBasicSpec⟩ := h.basic K L W hq
-  have a1 : ∀ P ∈ A, ∃ b ∈ S, b.compare_of_coordinate_dependence f = compare_of_coordinate_dependence W f (compositeValuationSubring W P) := fun P hP => by
+  have a1 : ∀ P ∈ A, ∃ b ∈ S, b.localizedCoordinateSubring f = localizedCoordinateSubring W f (compositeValuationSubring W P) := fun P hP => by
     obtain ⟨b, hMem176, hNotMem72⟩ := (h.basisBounds K L W hq f hf _ (hBasicSpec P).1 ((hBasicSpec P).2 f).1).1
     exact ⟨b, up _ (hBasicSpec P).1 (not_flat_of_pole_or_exceptional h hq (Finset.card_pos.1 (by omega)) P ((hA P).1 hP)) b hMem176 hNotMem72, hNotMem72⟩
-  obtain ⟨inj, N, n1, hRankProp, hRankBound, hRankSpec⟩ := injOn_and_paired_subset_of_card_le S A (fun b => b.compare_of_coordinate_dependence f) (fun P => compare_of_coordinate_dependence W f (compositeValuationSubring W P)) a1 (fun b hb => by
+  obtain ⟨inj, N, n1, hRankProp, hRankBound, hRankSpec⟩ := injOn_and_paired_subset_of_card_le S A (fun b => b.localizedCoordinateSubring f) (fun P => localizedCoordinateSubring W f (compositeValuationSubring W P)) a1 (fun b hb => by
     have n := ((s1 b).1 hb).2
     exact by_contra fun c => n (flat_of_unique_cover h hq hx hf b
       (fun b' hMem176 hNotMem72 => by_contra fun d => c (.inl ⟨b', up _ (hBasicProp b).1 n b' hMem176 hNotMem72, d, hNotMem72⟩))

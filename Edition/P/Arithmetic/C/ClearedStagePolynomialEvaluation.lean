@@ -77,9 +77,9 @@ theorem sum_natAbs_exponents_le (κ : RectangleRepresentation (Fin s ⊕ Fin r))
     _ ≤ g * g := Nat.mul_le_mul hsr hW
 
 theorem kappaWeight_le (κ : RectangleRepresentation (Fin s ⊕ Fin r)) (D W g : ℕ) (hκ : κ.IsAdmissible12 W) (hD : D ≤ g)
-    (hW : W ≤ g) (hsr : s + r ≤ g) : κ.exists_prime_valuation_of_not_integral D W ≤ 3 * (g * g) + 2 * g + 1 := by
+    (hW : W ≤ g) (hsr : s + r ≤ g) : κ.kindExponent D W ≤ 3 * (g * g) + 2 * g + 1 := by
   have hS := sum_natAbs_exponents_le κ W g hκ hW hsr
-  unfold RectangleRepresentation.exists_prime_valuation_of_not_integral
+  unfold RectangleRepresentation.kindExponent
   generalize ∑ l, (κ.e l).natAbs = S at hS ⊢
   generalize κ.kind = k
   fin_cases k <;> simp <;> omega
@@ -149,7 +149,7 @@ theorem cleared_evaluation_bound : ClearedEvaluationBound := by
       have hShapeBound := kappaWeight_le (P.shape f) D W g (hPointwise f) (by omega) (by omega) (by omega)
       have hG := (hShapeCond j').1
       have hk : ∀ i, stageExponents P D W j' f i ≤ weight13 g := fun i => by
-        have h1 := indicatorExponent_le (unitFactorIndex (φ := φ) (P.shape f).real) i ((P.shape f).exists_prime_valuation_of_not_integral D W)
+        have h1 := indicatorExponent_le (unitFactorIndex (φ := φ) (P.shape f).real) i ((P.shape f).kindExponent D W)
         have h2 : (if (P.shape f).real then of_single sizeFactorIndex (P.G j') else 0) i ≤ P.G j' := by
           split
           · exact indicatorExponent_le _ _ _
@@ -157,7 +157,7 @@ theorem cleared_evaluation_bound : ClearedEvaluationBound := by
         simp only [stageExponents, Pi.add_apply]
         omega
       have hProdEval : ∏ i, evaluationHom2 c (tailCoords z) (stageFactorPoly P 𝓛 i) ^ stageExponents P D W j' f i =
-          z.u (P.shape f).real ^ (P.shape f).exists_prime_valuation_of_not_integral D W * z.v (P.shape f).real ^ P.G j' := by
+          z.u (P.shape f).real ^ (P.shape f).kindExponent D W * z.v (P.shape f).real ^ P.G j' := by
         unfold stageExponents
         cases hr : (P.shape f).real
         · simp only [Bool.false_eq_true, ↓reduceIte, add_zero, prod_pow_indicator, hEvalU, hWitness, one_pow,

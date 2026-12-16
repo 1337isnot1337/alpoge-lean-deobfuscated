@@ -106,7 +106,7 @@ theorem exists_threshold_weighted_log_bound (hH : BandApproximantExists L) :
   have hP1 := nb (w.restrictValue p (Λ.point2 X) ⊞₂ u) (filtration.top (w.A.res p.1.P))
   have hP2 := nb (w.restrictValue p (Λ.point2 X)) u
   have he0 : 0 ≤ sc.e := by linarith [dist_nonneg.trans hdy]
-  have hCoeffNonneg7 : 0 ≤ (Fintype.card κ : ℝ) * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) := by unfold conditionalEntropy_le_error_bound; positivity
+  have hCoeffNonneg7 : 0 ≤ (Fintype.card κ : ℝ) * (2 * entropyScale (sc.τ / 4) sc.T) := by unfold entropyScale; positivity
   have hNormUNonneg : 0 ≤ norm2 u := by simp [norm2]
   exact cap_bound_assembly dist_nonneg hdist hcap he0 (by nlinarith) (by nlinarith) han (by simp [norm2]) he hAuxEstimate hCoeffNonneg7
 

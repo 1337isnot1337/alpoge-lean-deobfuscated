@@ -60,7 +60,7 @@ private theorem exists_bounded_poly_lead (M : Matrix ι (Fin n) L) (r : Fin n �
 private theorem exists_triangular_factorization (M : Matrix ι (Fin n) L) (τ : Fin n → ι) (h : ∀ i, lead M τ i ≠ 0) :
     ∃ (Y : Matrix ι (Fin n) L) (B : Matrix (Fin n) (Fin n) L), M = Y * B ∧ (∀ i k, k < i → B i k = 0) ∧
       (∀ i, B i i * lead M τ i.castSucc = lead M τ i.succ) ∧
-      (∀ l i, Y l i * lead M τ i.succ = exists_eval_det_ne_zero_of_indep M τ i l) ∧ ∀ a i, a < i → Y (τ a) i = 0 := by
+      (∀ l i, Y l i * lead M τ i.succ = updatedLeadingMinor M τ i l) ∧ ∀ a i, a < i → Y (τ a) i = 0 := by
   classical
   choose c h₁ h₂ h₃ using fun i : Fin n => exists_normalized_column_combination M τ i (h i.castSucc)
   let C : Matrix (Fin n) (Fin n) L := fun j i => c i j

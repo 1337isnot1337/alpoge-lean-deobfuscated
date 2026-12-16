@@ -273,7 +273,7 @@ private theorem evalCoeffPoly_beta (𝓜 : ImportedModel γ s Φ Unit) (𝒞 : M
     rw [← zpow_natCast, ← zpow_mul, mul_comm]
   change evalCoeffPoly c x Θ (clearedFactor 𝓜 g (𝒞.β f.1).1 b f.2 D fun j => (b : ℤ) * (𝒞.β f.1).2 j) = _
   rw [evalCoeffPoly_clearedFactor c x u hx Θ v 𝓜 g hWitness _ _ _ _ _ (by omega) hk]
-  unfold MonomialChartData.frameScale MonomialChartData.auxiliary_structure_of_components evalLaurentMonomial
+  unfold MonomialChartData.frameScale MonomialChartData.evalBeta evalLaurentMonomial
   rw [mul_pow, ← Units.val_pow_eq_pow_val, hUnitProdPow]
   ring
 
@@ -288,9 +288,9 @@ private theorem evalCoeffPoly_z (𝓜 : ImportedModel γ s Φ Unit) (𝒞 : Mono
     rw [Pi.zero_apply, zero_add]
     exact Int.natCast_nonneg _
   rcases i with i | o
-  · change evalCoeffPoly c x Θ ((𝒞.z f.1 i).elim 0 fun μ => clearedFactor 𝓜 g μ.1 1 μ.1 0 μ.2) = _ * 𝒞.int_matrix_ext_of_mod_mul_vec v u
+  · change evalCoeffPoly c x Θ ((𝒞.z f.1 i).elim 0 fun μ => clearedFactor 𝓜 g μ.1 1 μ.1 0 μ.2) = _ * 𝒞.evalLaurentEntry v u
       f.1 i
-    unfold MonomialChartData.int_matrix_ext_of_mod_mul_vec
+    unfold MonomialChartData.evalLaurentEntry
     cases hz : 𝒞.z f.1 i with
     | none => simp [evalCoeffPoly]
     | some μ =>

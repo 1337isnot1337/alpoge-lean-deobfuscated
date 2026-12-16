@@ -32,9 +32,9 @@ theorem shifted_lift_house_bounds (ST : FactorizationScaleData w sc g component2
     (Lt : SampleDomain → ∀ α, ResidueVector w.D (ST.D α)) (Y₀ : SampleDomain → ∀ α, ResidueVector w.D (ST.D α))
     (hWitness : Uniform2 (pair2 (pair2 X Rx) (pair2 (pair2 U (pair2 V₀ (pair2 H Lt))) Y₀))) :
     let values4 := packedCoordinate (fun _ => ST.h) ST.D V₀ Y₀
-    let Z := shiftedX2 (w.right_independent_of_basis_change component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U values4
+    let Z := shiftedX2 (w.galoisConjugateBasis component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U values4
     let U₀ : SampleDomain → ∀ α, ResidueVector w.D (ST.hU2 α) := fun ω α =>
-      U ω α - coordReduce (w.right_independent_of_basis_change component2) (ST.hU2 α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 ω α))
+      U ω α - coordReduce (w.galoisConjugateBasis component2) (ST.hU2 α) (π * lift2 (w.galoisConjugateBasis component2) (values4 ω α))
     Uniform2 (fun ω α => (Z ω α, U₀ ω α, values4 ω α)) ∧ Uniform2 U₀ ∧
       (∀ α, determinedBy (fun ω => X ω α) (fun ω => (Z ω α, U₀ ω α, values4 ω α))) ∧
       (∀ α, Uniform2 (pair2 (fun ω => X ω α) (fun ω => values4 ω α))) ∧
@@ -42,11 +42,11 @@ theorem shifted_lift_house_bounds (ST : FactorizationScaleData w sc g component2
         w.galoisIntegerLift component2 (fun ω => Z ω α) ω + w.galoisIntegerLift component2 (fun ω => U₀ ω α) ω) ≤ 4 * (sc.T ^ 40)⁻¹ := by
   intro values4 Z U₀
   have hT : Uniform2 (fun ω α => (Z ω α, U₀ ω α, values4 ω α)) :=
-    PackedCoordinates.nondegenerate_packed_triple (w.right_independent_of_basis_change component2) π X Rx U V₀ H Lt Y₀ hWitness
+    PackedCoordinates.nondegenerate_packed_triple (w.galoisConjugateBasis component2) π X Rx U V₀ H Lt Y₀ hWitness
   have hXY : Uniform2 (fun ω α => (X ω α, values4 ω α)) := PackedCoordinates.nondegenerate_packedCoordinate X Rx U V₀ H Lt Y₀ hWitness
   have hUNondegenerate : Uniform2 U := Locality.nondegenerate_fst_of_pair (Locality.nondegenerate_fst_of_pair (Locality.nondegenerate_snd_of_pair hWitness))
-  have k : ∀ ω α, X ω α = Z ω α + coordReduce (w.right_independent_of_basis_change component2) (q α) (lift2 (w.right_independent_of_basis_change component2) (U ω α)) -
-      coordReduce (w.right_independent_of_basis_change component2) (q α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 ω α)) := by
+  have k : ∀ ω α, X ω α = Z ω α + coordReduce (w.galoisConjugateBasis component2) (q α) (lift2 (w.galoisConjugateBasis component2) (U ω α)) -
+      coordReduce (w.galoisConjugateBasis component2) (q α) (π * lift2 (w.galoisConjugateBasis component2) (values4 ω α)) := by
     intro ω α
     simp only [Z, shiftedX2]
     ring
@@ -62,9 +62,9 @@ theorem shifted_lift_house_bounds (ST : FactorizationScaleData w sc g component2
     simp only [Prod.mk.injEq] at he
     obtain ⟨eZ, hUEq4, hFrameEq4⟩ := he
     have hU : U ω α = U ω' α := by
-      have h1 : U ω α = U₀ ω α + coordReduce (w.right_independent_of_basis_change component2) (ST.hU2 α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 ω α)) :=
+      have h1 : U ω α = U₀ ω α + coordReduce (w.galoisConjugateBasis component2) (ST.hU2 α) (π * lift2 (w.galoisConjugateBasis component2) (values4 ω α)) :=
         (sub_add_cancel _ _).symm
-      have h2 : U ω' α = U₀ ω' α + coordReduce (w.right_independent_of_basis_change component2) (ST.hU2 α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 ω' α)) :=
+      have h2 : U ω' α = U₀ ω' α + coordReduce (w.galoisConjugateBasis component2) (ST.hU2 α) (π * lift2 (w.galoisConjugateBasis component2) (values4 ω' α)) :=
         (sub_add_cancel _ _).symm
       rw [h1, h2, hUEq4, hFrameEq4]
     show X ω α = X ω' α
@@ -73,8 +73,8 @@ theorem shifted_lift_house_bounds (ST : FactorizationScaleData w sc g component2
     obtain ⟨B, hB, hnum⟩ := FieldReduction.exists_numerator_bound ST hHousePiLeT hW α
     have hZNondeg : Uniform2 (fun ω => Z ω α) := Locality.nondegenerate_fst_of_pair ((nondegenerate_family_iff.1 hT).1 α)
     have hUCoordNondeg : Uniform2 (fun ω => U ω α) := (nondegenerate_family_iff.1 hUNondegenerate).1 α
-    exact le_trans (LiftCarry.lift_mismatch_prob_le (w.right_independent_of_basis_change component2) (Z := fun ω => Z ω α) (X := fun ω => X ω α)
-      (U := fun ω => U ω α) (t := fun ω => π * lift2 (w.right_independent_of_basis_change component2) (values4 ω α)) hZNondeg hUCoordNondeg (fun ω => k ω α)
+    exact le_trans (LiftCarry.lift_mismatch_prob_le (w.galoisConjugateBasis component2) (Z := fun ω => Z ω α) (X := fun ω => X ω α)
+      (U := fun ω => U ω α) (t := fun ω => π * lift2 (w.galoisConjugateBasis component2) (values4 ω α)) hZNondeg hUCoordNondeg (fun ω => k ω α)
       (fun ω => hB (values4 ω α))) hnum
 
 theorem combined_digit_coords_nondegenerate (ST : FactorizationScaleData w sc g component2 S hi q J p s cS) {fiber3 : σ → Type} [∀ α, Fintype (fiber3 α)]
@@ -101,9 +101,9 @@ theorem shifted_correction_mismatch_le (ST : FactorizationScaleData w sc g compo
     (U : SampleDomain → ∀ α, ResidueVector w.D (ST.hU2 α)) (V₀ : SampleDomain → ∀ _ : σ, ResidueVector w.D (ST.h ^ 2))
     (H : SampleDomain → ∀ _ : σ, ResidueVector w.D ST.h) (Lt : SampleDomain → ∀ α, ResidueVector w.D (ST.D α)) (Y₀ : SampleDomain → ∀ α, ResidueVector w.D (ST.D α))
     (hWitness : Uniform2 (pair2 (pair2 X Rx) (pair2 (pair2 U (pair2 V₀ (pair2 H Lt))) Y₀))) (perm6 : RenamingGroup)
-    (hRenameZ6 : rename2 perm6 (shiftedX2 (w.right_independent_of_basis_change component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U
+    (hRenameZ6 : rename2 perm6 (shiftedX2 (w.galoisConjugateBasis component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U
         (packedCoordinate (fun _ => ST.h) ST.D V₀ Y₀)) =
-      shiftedX2 (w.right_independent_of_basis_change component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U (packedCoordinate (fun _ => ST.h) ST.D V₀ Y₀))
+      shiftedX2 (w.galoisConjugateBasis component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U (packedCoordinate (fun _ => ST.h) ST.D V₀ Y₀))
     (hRenameU3 : rename2 perm6 U = U)
     (hRenameY : rename2 perm6 (translationOffset (fun _ => ST.h) ST.D H Lt Y₀) = translationOffset (fun _ => ST.h) ST.D H Lt Y₀)
     (hRenameX2 : rename2 perm6 (packedCoordinate (fun _ => ST.h) ST.D V₀ Y₀) =
@@ -118,15 +118,15 @@ theorem shifted_correction_mismatch_le (ST : FactorizationScaleData w sc g compo
     Locality.nondegenerate_snd_of_pair ((nondegenerate_family_iff.1 (PackedCoordinates.nondegenerate_packedCoordinate X Rx U V₀ H Lt Y₀ hWitness)).1 α)
   set values4 := packedCoordinate (fun _ => ST.h) ST.D V₀ Y₀ with hEigen2
   set W := translationOffset (fun _ => ST.h) ST.D H Lt Y₀ with hW
-  set Z := shiftedX2 (w.right_independent_of_basis_change component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U values4 with hDataZ
-  have k : ∀ ω, X ω α = Z ω α + coordReduce (w.right_independent_of_basis_change component2) (q α) (lift2 (w.right_independent_of_basis_change component2) (U ω α)) -
-      coordReduce (w.right_independent_of_basis_change component2) (q α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 ω α)) := by
+  set Z := shiftedX2 (w.galoisConjugateBasis component2) q ST.hU2 (fun _ => ST.h) ST.D (fun _ => π) X U values4 with hDataZ
+  have k : ∀ ω, X ω α = Z ω α + coordReduce (w.galoisConjugateBasis component2) (q α) (lift2 (w.galoisConjugateBasis component2) (U ω α)) -
+      coordReduce (w.galoisConjugateBasis component2) (q α) (π * lift2 (w.galoisConjugateBasis component2) (values4 ω α)) := by
     intro ω
     rw [hDataZ]
     simp only [shiftedX2]
     ring
-  have hX' : ∀ ω, rename2 perm6 X ω α = X ω α + coordReduce (w.right_independent_of_basis_change component2) (q α) (π * lift2 (w.right_independent_of_basis_change component2) (values4 ω α)) -
-      coordReduce (w.right_independent_of_basis_change component2) (q α) (π * lift2 (w.right_independent_of_basis_change component2)
+  have hX' : ∀ ω, rename2 perm6 X ω α = X ω α + coordReduce (w.galoisConjugateBasis component2) (q α) (π * lift2 (w.galoisConjugateBasis component2) (values4 ω α)) -
+      coordReduce (w.galoisConjugateBasis component2) (q α) (π * lift2 (w.galoisConjugateBasis component2)
         (fun j => values4 ω α j + (((W ω α j).val : ℕ) : ZMod (ST.D α * ST.h ^ 2)))) := by
     intro ω
     have eZ : Z (perm6.1.symm ω) α = Z ω α := congrFun (congrFun hRenameZ6 ω) α
@@ -140,7 +140,7 @@ theorem shifted_correction_mismatch_le (ST : FactorizationScaleData w sc g compo
   have hM : ((ST.h * ST.D α : ℕ) : ℝ) ≤ 1 / ST.h * ((ST.D α * ST.h ^ 2 : ℕ) : ℝ) := by
     rw [show ((ST.D α * ST.h ^ 2 : ℕ) : ℝ) = ST.h * ((ST.h * ST.D α : ℕ) : ℝ) by push_cast; ring,
       ← mul_assoc, one_div_mul_cancel hh.ne', one_mul]
-  have hb := LiftCarry.carry_shift_mismatch_le (w.right_independent_of_basis_change component2) π (X := fun ω => X ω α) (X' := fun ω => rename2 perm6 X ω α)
+  have hb := LiftCarry.carry_shift_mismatch_le (w.galoisConjugateBasis component2) π (X := fun ω => X ω α) (X' := fun ω => rename2 perm6 X ω α)
     (Y := fun ω => values4 ω α) (W := fun ω => W ω α) hCoordNondeg hX' hM
   have e : (Fintype.card w.D : ℝ) * (1 / ST.h) = Fintype.card w.D / ST.h := by ring
   exact le_trans hb e.le

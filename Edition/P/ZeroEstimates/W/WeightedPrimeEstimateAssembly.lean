@@ -230,10 +230,10 @@ theorem prime_log_weighted_sum_le {σ : Type} [Fintype σ] [Nonempty σ] {Ps : F
     (hp : b₁ - 2 * b₂ ≤ ∑ P ∈ Ps, Real.log P *
       (∑ copyIndex2 : σ × Fin N, s copyIndex2.1 P * Real.log P + radius7 P * (Fintype.card (σ × Fin N) *
         (3 * (T ^ 20)⁻¹ + 4 * (2 * T) / (2 * ⌈T ^ 3⌉₊ : ℕ) + 10 * (2 * ⌈T ^ 3⌉₊ : ℕ) * (2 * T) *
-          ((T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T)))) + 2 * tailSum))
+          ((T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T)))) + 2 * tailSum))
     (hY : tailSum ≤ 10 * T ^ 4 * (Fintype.card σ * N))
     (hErrLe13 : 3 * (T ^ 20)⁻¹ + 4 * (2 * T) / (2 * ⌈T ^ 3⌉₊ : ℕ) + 10 * (2 * ⌈T ^ 3⌉₊ : ℕ) * (2 * T) *
-      ((T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T)) ≤ 1 / (4 * T))
+      ((T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T)) ≤ 1 / (4 * T))
     (hLogSum9 : ∑ P ∈ Ps, Real.log P ≤ 2 * T ^ 2)
     (hSlotLe4 : slotDegree ≤ ∑ P ∈ Ps, Real.log P * (radius7 P * Real.sqrt (Fintype.card (σ × Fin N) * z))) :
     ∑ P ∈ Ps, Real.log P * ∑ α, (firstWeight2 α P + secondWeight2 α P - s α P * Real.log P) ≤
@@ -282,7 +282,7 @@ theorem prime_log_weighted_sum_le {σ : Type} [Fintype σ] [Nonempty σ] {Ps : F
   have hp' : b₁ - 2 * b₂ ≤ N * ∑ P ∈ Ps, Real.log P * ∑ α, s α P * Real.log P +
       Fintype.card σ * N * (∑ P ∈ Ps, Real.log P * radius7 P) *
         (3 * (T ^ 20)⁻¹ + 4 * (2 * T) / (2 * ⌈T ^ 3⌉₊ : ℕ) + 10 * (2 * ⌈T ^ 3⌉₊ : ℕ) * (2 * T) *
-          ((T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T))) + 2 * tailSum * ∑ P ∈ Ps, Real.log P := by
+          ((T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T))) + 2 * tailSum * ∑ P ∈ Ps, Real.log P := by
     refine le_trans hp (le_of_eq ?_)
     have hProductIndexSumEq : ∀ P : Nat.Primes, ∑ copyIndex2 : σ × Fin N, s copyIndex2.1 P * Real.log P =
         N * ∑ α, s α P * Real.log P := by
@@ -291,10 +291,10 @@ theorem prime_log_weighted_sum_le {σ : Type} [Fintype σ] [Nonempty σ] {Ps : F
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     calc ∑ P ∈ Ps, Real.log P * (∑ copyIndex2 : σ × Fin N, s copyIndex2.1 P * Real.log P + radius7 P * (Fintype.card (σ × Fin N) *
           (3 * (T ^ 20)⁻¹ + 4 * (2 * T) / (2 * ⌈T ^ 3⌉₊ : ℕ) + 10 * (2 * ⌈T ^ 3⌉₊ : ℕ) * (2 * T) *
-            ((T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T)))) + 2 * tailSum)
+            ((T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T)))) + 2 * tailSum)
         = ∑ P ∈ Ps, ((N : ℝ) * (Real.log P * ∑ α, s α P * Real.log P) +
             Fintype.card σ * N * (3 * (T ^ 20)⁻¹ + 4 * (2 * T) / (2 * ⌈T ^ 3⌉₊ : ℕ) +
-              10 * (2 * ⌈T ^ 3⌉₊ : ℕ) * (2 * T) * ((T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T))) *
+              10 * (2 * ⌈T ^ 3⌉₊ : ℕ) * (2 * T) * ((T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T))) *
               (Real.log P * radius7 P) + 2 * tailSum * Real.log P) := by
           refine Finset.sum_congr rfl fun P _ => ?_
           rw [hProductIndexSumEq P, hcard]

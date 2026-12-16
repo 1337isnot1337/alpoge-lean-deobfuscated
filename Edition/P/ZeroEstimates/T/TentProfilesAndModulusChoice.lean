@@ -17,12 +17,12 @@ namespace ZeroEstimates
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 theorem iterate_bound_one_eq (γ : ℝ → ℝ) {e : ℝ} (he : 0 ≤ e) :
-    iterate_bound_of_nonneg_gain γ e 1 = singleLayerProfile fun μ => (max (max (γ μ) 0 / 2 - e) 0 / 2).toNNReal := by
+    thresholdProfile γ e 1 = singleLayerProfile fun μ => (max (max (γ μ) 0 / 2 - e) 0 / 2).toNNReal := by
   have hz : max (-e) 0 = 0 := max_eq_right (neg_nonpos.mpr he)
   funext i μ
   rcases i with _ | i
-  · simp [iterate_bound_of_nonneg_gain, singleLayerProfile, ThresholdIteration.iterate_bound_of_nonneg_gain, ThresholdIteration.doubleLowerThreshold, ThresholdIteration.upperThreshold2, ThresholdIteration.lowerThreshold2, ThresholdIteration.shiftedProfile2, hz]
-  · simp [iterate_bound_of_nonneg_gain, singleLayerProfile, ThresholdIteration.iterate_bound_of_nonneg_gain, ThresholdIteration.doubleLowerThreshold, ThresholdIteration.upperThreshold2, ThresholdIteration.lowerThreshold2, ThresholdIteration.shiftedProfile2, hz]
+  · simp [thresholdProfile, singleLayerProfile, ThresholdIteration.thresholdIterate, ThresholdIteration.doubleLowerThreshold, ThresholdIteration.upperThreshold2, ThresholdIteration.lowerThreshold2, ThresholdIteration.shiftedProfile2, hz]
+  · simp [thresholdProfile, singleLayerProfile, ThresholdIteration.thresholdIterate, ThresholdIteration.doubleLowerThreshold, ThresholdIteration.upperThreshold2, ThresholdIteration.lowerThreshold2, ThresholdIteration.shiftedProfile2, hz]
 
 theorem tentProfile_le_one {k : ℕ} (hk : 1 ≤ k) {lam : ℝ} (hLamLowerBound : 0 < lam) (μ : ℝ) :
     rampDefectProfile k lam μ ≤ 1 := by

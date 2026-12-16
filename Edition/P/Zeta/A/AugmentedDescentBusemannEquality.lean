@@ -68,7 +68,7 @@ theorem pairing_nu_eq_pairing_nu_node_poly_except (E : ZeroDensityData2 L) (F : 
   have hres : ∀ j : ℕ, determinedBy (E.upper_companion (j + 1) F.X.baseCoord7) (pair2 F.X.baseCoord7 F.X.V) := by
     intro j ω ω' h
     simp only [pair2, Prod.mk.injEq] at h
-    exact congrArg (fun x => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (E.w.galoisIntegerLift 1 (fun _ => x) ω)) h.1
+    exact congrArg (fun x => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (E.w.galoisIntegerLift 1 (fun _ => x) ω)) h.1
   have hPairClosure := (stabilizer_fixed_closed_subcone (X := E.w.W.M.F) (pair2 F.X.baseCoord7 F.X.V)).1
   have hModelFixed : Invariant2 (pair2 F.X.baseCoord7 F.X.V) (E.piSuffixProd F.σ F.r F.X.baseCoord7) := by
     refine hPairClosure.coneSum fun j _ => hPairClosure.smul _ _ ?_

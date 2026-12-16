@@ -125,10 +125,10 @@ private theorem component_count_of_root_charts (hP : RootCoveringProps) {k d : �
       ∃ i, ∃ s ∈ puncturedRootDisc (e i) ρ, b + s ^ e i = T ∧ Y i s = y)
     (hinj : ∀ i j, ∀ s ∈ puncturedRootDisc (e i) ρ, ∀ t ∈ puncturedRootDisc (e j) ρ, b + s ^ e i = b + t ^ e j → Y i s = Y j t →
       i = j) :
-    Nat.card (ConnectedComponents (u.saturated_of_lift_base (ball b ρ \ {b}))) = Fintype.card ι := by
+    Nat.card (ConnectedComponents (u.separableRootLocus (ball b ρ \ {b}))) = Fintype.card ι := by
   have hT : ∀ i, ∀ s ∈ puncturedRootDisc (e i) ρ, b + s ^ e i ∈ ball b ρ \ {b} := fun i s hs => add_pow_mem_punctured_ball b hs
   let g : ι → ℂ → ℂ × ℂ := fun i s => (b + s ^ e i, Y i s)
-  have hmaps : ∀ i, MapsTo (g i) (puncturedRootDisc (e i) ρ) (u.saturated_of_lift_base (ball b ρ \ {b})) := fun i s hs =>
+  have hmaps : ∀ i, MapsTo (g i) (puncturedRootDisc (e i) ρ) (u.separableRootLocus (ball b ρ \ {b})) := fun i s hs =>
     ⟨hT i s hs, hsep _ (hT i s hs), hRoot5 i s hs⟩
   refine component_count_of_disjoint_charts _ (fun i => puncturedRootDisc (e i) ρ) g
     (fun i => isConnected_punctured_root_disc (he i) hρ)

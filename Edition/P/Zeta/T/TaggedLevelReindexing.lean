@@ -40,7 +40,7 @@ theorem tagLevelEquiv_inl {N r M' : ℕ} (a : Fin N × Fin r × Fin M') :
 
 theorem shiftedWeight_inl {N r M' : ℕ} (g : Fin N → ℤ → ℕ) (a : Fin N × Fin r × Fin M') :
     shiftedWeightSystem r (fun α : Fin N × Fin M' => g α.1) (tagLevelEquiv N r M' (Sum.inl a)) =
-      WeightSystem.exists_weights_halve_of_truncate fun k => g a.1 k - (a.2.1 : ℕ) := by
+      WeightSystem.indicatorBelow fun k => g a.1 k - (a.2.1 : ℕ) := by
   have hk := a.2.1.2
   rw [tagLevelEquiv_inl]
   unfold shiftedWeightSystem shiftedProfile3
@@ -61,7 +61,7 @@ theorem shiftedWeight_withinBounds {η : ℝ} (hη : 0 < η) {m : ℕ} {Λ : Typ
     (hAdmissible22 : UnitIntervalModel η f) (hf : ∀ ℓ k, f ℓ k ≤ m) (α : Λ × Fin (m + 1)) :
     (shiftedWeightSystem m f α).withinBounds m 0 (topScaleIndex η) := by
   have hs : (α.2 : ℕ) ≤ m := Nat.lt_succ_iff.mp α.2.isLt
-  unfold WeightSystem.withinBounds shiftedWeightSystem shiftedProfile3 WeightSystem.exists_weights_halve_of_truncate
+  unfold WeightSystem.withinBounds shiftedWeightSystem shiftedProfile3 WeightSystem.indicatorBelow
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro k j j' hJEq
     dsimp only

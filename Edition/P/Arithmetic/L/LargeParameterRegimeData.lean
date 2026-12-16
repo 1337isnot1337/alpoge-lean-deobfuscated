@@ -41,7 +41,7 @@ def Λ (W : Setup2 d n) : Finset ℝ := geometricGrid (1 / 2) (etaOfScale W.J) (
 end Setup2
 
 def largeParameterThreshold : ℝ := 10 ^ 30
-def hundred_le_lam {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) : Filter (Setup2 d n) := Filter.principal {W | largeParameterThreshold ≤ W.t}
+def largeTFilter {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) : Filter (Setup2 d n) := Filter.principal {W | largeParameterThreshold ≤ W.t}
 
 class Control (Q x : ℝ) (w : outParam ℤ) : Prop where
   le : |x| ≤ Q ^ w

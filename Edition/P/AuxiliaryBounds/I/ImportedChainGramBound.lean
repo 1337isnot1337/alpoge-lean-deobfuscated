@@ -215,13 +215,13 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
       have a2 : (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) * (3 * √sc.T) ≤ sc.T * (3 * sc.T) :=
         mul_le_mul hd (by linarith) (by positivity) hTPos.le
       linarith only [hn1, hn2, a1, a2]
-    have hf : ZeroEstimates.conditionalEntropy_le_error_bound (sc'.τ / 4) sc'.T ≤ 2 * (sc.T ^ 10)⁻¹ := by
+    have hf : ZeroEstimates.entropyScale (sc'.τ / 4) sc'.T ≤ 2 * (sc.T ^ 10)⁻¹ := by
       rw [hT']
       exact GaloisApproximantBounds.conditional_entropy_error_le_inv_pow hHundredLeT (by positivity) (by linarith)
-    have h3 : 2 * ZeroEstimates.conditionalEntropy_le_error_bound (sc'.τ / 4) sc'.T * (norm2 (w.sumVanishingWeights J₁ X) + norm2 (w.sumVanishingWeights J' X')) ≤ 1 / (4 * sc.T) := by
-      have hErrNonneg : 0 ≤ ZeroEstimates.conditionalEntropy_le_error_bound (sc'.τ / 4) sc'.T := Real.sqrt_nonneg _
+    have h3 : 2 * ZeroEstimates.entropyScale (sc'.τ / 4) sc'.T * (norm2 (w.sumVanishingWeights J₁ X) + norm2 (w.sumVanishingWeights J' X')) ≤ 1 / (4 * sc.T) := by
+      have hErrNonneg : 0 ≤ ZeroEstimates.entropyScale (sc'.τ / 4) sc'.T := Real.sqrt_nonneg _
       have hs0 : 0 ≤ norm2 (w.sumVanishingWeights J₁ X) + norm2 (w.sumVanishingWeights J' X') := add_nonneg (normOf_nonneg _) (normOf_nonneg _)
-      have hErrMulLe : 2 * ZeroEstimates.conditionalEntropy_le_error_bound (sc'.τ / 4) sc'.T * (norm2 (w.sumVanishingWeights J₁ X) + norm2 (w.sumVanishingWeights J' X')) ≤
+      have hErrMulLe : 2 * ZeroEstimates.entropyScale (sc'.τ / 4) sc'.T * (norm2 (w.sumVanishingWeights J₁ X) + norm2 (w.sumVanishingWeights J' X')) ≤
           2 * (2 * (sc.T ^ 10)⁻¹) * (5 * sc.T ^ 2) :=
         mul_le_mul (by linarith) hNormSumLe hs0 (by positivity)
       have h7 : (80 : ℝ) ≤ sc.T ^ 7 := by linarith [le_self_pow₀ hOneLeT (by norm_num : 7 ≠ 0)]
@@ -236,7 +236,7 @@ theorem exists_uniform_partition_gram_bound (hH : BandApproximantExists L) (hR :
     have hGramLe : pairing2 (w.sumVanishingWeights J₁ X) (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (w.galoisIntegerLift 1 X o)) ≤
         pairing2 (w.sumVanishingWeights J' X') (partitionValue w.W ((fun t => coordReduce (w.right_independent_of_basis_change 1) N₀ t) ∘ w.galoisIntegerLift 1 X')) +
           40 * (Fintype.card w.D : ℝ) * sc'.e * √sc'.T +
-          2 * ZeroEstimates.conditionalEntropy_le_error_bound (sc'.τ / 4) sc'.T * (norm2 (w.sumVanishingWeights J₁ X) + norm2 (w.sumVanishingWeights J' X')) := hTransfer
+          2 * ZeroEstimates.entropyScale (sc'.τ / 4) sc'.T * (norm2 (w.sumVanishingWeights J₁ X) + norm2 (w.sumVanishingWeights J' X')) := hTransfer
     linarith
 
 end ZeroEstimates.Field.Quantitative2

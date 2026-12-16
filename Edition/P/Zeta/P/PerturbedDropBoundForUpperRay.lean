@@ -238,7 +238,7 @@ theorem abs_sub_le_of_box_perturbation (U : LocalApproximationData h p ℓ A ρ 
   have hst := BusemannSystem.BoundedTensorSublattice.abs_sub_le_of_box_perturbation (IntegralModelData.rayGeometry (h.matrixBlock p)) U.s.point_to_model_spec U.bounded_images_form_sublattice U.covers3 U.adm
     (U.mem i).2.2.1 hU₀ hwc hSmulMem U.kappa_nonneg2
   have hg : ∀ (Y : h.W.M.F) (m m' : (h.matrixBlock p).T.toMeasuredLattice.X),
-      (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 Y m - (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 Y m' =
+      (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 Y m - (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 Y m' =
         (h.matrixBlock p).stageFactor.b Y m - (h.matrixBlock p).stageFactor.b Y m' := fun Y m m' => by
     show (h.matrixBlock p).stageFactor.b Y m - (h.matrixBlock p).stageFactor.b Y U.s.point2 -
       ((h.matrixBlock p).stageFactor.b Y m' - (h.matrixBlock p).stageFactor.b Y U.s.point2) = _

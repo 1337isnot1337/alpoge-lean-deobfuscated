@@ -57,8 +57,8 @@ def Small2 (H : ℕ) : Prop := k + m + c.equations3.length ≤ H ∧ ∀ z, (∃
   (∃ Q ∈ c.equations3, ∃ μ, Q μ = z) → ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ H ∧ (∀ i, (P.coeff i).natAbs ≤ H) ∧
     Polynomial.aeval z P = 0
 
-def PresentsVariety {K : ComplexSubfield} (A : AbelianVariety3 K) : Prop := ∃ ch : importedCharts A.X (Fin m), ch.IsChartCoordinates (0 : GeometricPoint2 A).exists_morphism_of_point_map c.origin ∧
-  ∀ y : Fin m → AlgNumbers, (∃ P : GeometricPoint2 A, ch.IsChartCoordinates P.exists_morphism_of_point_map y) ↔ y ≠ 0 ∧ ∀ Q ∈ c.equations3, ∑ μ, Q μ * ∏ j, y (μ j) = 0
+def PresentsVariety {K : ComplexSubfield} (A : AbelianVariety3 K) : Prop := ∃ ch : importedCharts A.X (Fin m), ch.IsChartCoordinates (0 : GeometricPoint2 A).schemeHom c.origin ∧
+  ∀ y : Fin m → AlgNumbers, (∃ P : GeometricPoint2 A, ch.IsChartCoordinates P.schemeHom y) ↔ y ≠ 0 ∧ ∀ Q ∈ c.equations3, ∑ μ, Q μ * ∏ j, y (μ j) = 0
 
 end ThetaCertificate
 
@@ -83,8 +83,8 @@ def ThetaEmbeddingDescent : Prop := ∀ (K : ComplexSubfield) [NumberField K] (e
   IsProjectiveLatticeEmbedding f Λ → (∀ σ : AbelianVarietyGalois.Invariant2 (e '' K), (∃ a : ℂ, σ.1 ∘ f 0 = a • f 0) ∧ ∀ z, ∃ z', ∃ a : ℂ, σ.1 ∘ f z = a • f z') →
   ∃ (A : AbelianVariety3 K) (F : UniformizationData A e g) (c : importedCharts A.X (Fin m)) (T : (Fin g → ℂ) ≃ₗ[ℂ] (Fin g → ℂ)),
     (∀ z, F.exp (T z) = 0 ↔ z ∈ Λ) ∧ (∀ y z, LatticeDescription e y (f z) → ∃ P, CoordinateFamily.map A e rfl P = F.exp (T z)) ∧
-      (∀ (P : GeometricPoint2 A) y z, CoordinateFamily.map A e rfl P = F.exp (T z) → (c.IsChartCoordinates P.exists_morphism_of_point_map y ↔ LatticeDescription e y (f z))) ∧
-      ∀ (P : GeometricPoint2 A) (y : Fin m → AlgNumbers) (s : absoluteGaloisGroup K), c.IsChartCoordinates P.exists_morphism_of_point_map y →
+      (∀ (P : GeometricPoint2 A) y z, CoordinateFamily.map A e rfl P = F.exp (T z) → (c.IsChartCoordinates P.schemeHom y ↔ LatticeDescription e y (f z))) ∧
+      ∀ (P : GeometricPoint2 A) (y : Fin m → AlgNumbers) (s : absoluteGaloisGroup K), c.IsChartCoordinates P.schemeHom y →
         (s • P = P ↔ ∀ i j, s.1 (y i / y j) = y i / y j)
 
 def LatticeThetaSpanning : Prop := ∀ (g k : ℕ) (C : Type) [AddCommGroup C] Γ (X : ThetaCoverData g k C Γ) F, X.IsThetaForm2 F →

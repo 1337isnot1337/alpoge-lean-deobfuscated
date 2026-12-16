@@ -15,7 +15,7 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 section
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} (p : ℕ) [Fact p.Prime] (N : ℝ)
 
-def supportBelow (y : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ) (w : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))))
+def supportBelow (y : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ) (w : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))))
     (Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) : Prop :=
   ∃ h : Q ∈ truncatedSpace p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N, (⟨Q, h⟩ : truncatedSpace p (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) N) ∈ expressionSubmodule p _ N y w
 
@@ -40,7 +40,7 @@ def CopiedProductWeightBound : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Finty
 def RelationMonomialMembership : Prop := TranslatedWeightCongruenceMonotonicity → ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime] (N : ℝ)
-    (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ), (∀ c, (ρ c).totalDegree ≤ k) →
+    (y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ), (∀ c, (ρ c).totalDegree ≤ k) →
     importedConstantSizeC k < p → (importedConstantSizeC k : ℝ) ≤ N → IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u) →
     ∀ (i : Fin s) (B : WittMultiIndex (fun _ : κ => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) (radius15 : ℝ),
       3 * errorThreshold2 k s * N < indexWeight p 1 B → A ∈ weightAtMost p _ _ 1 radius15 → k * indexWeight p 1 B + radius15 < N →
@@ -51,7 +51,7 @@ def RelationMonomialMembership : Prop := TranslatedWeightCongruenceMonotonicity 
 def FrobeniusPowerMembership : Prop := TranslatedWeightCongruenceMonotonicity → ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime] (N : ℝ)
-    (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ), (∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) →
+    (y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ), (∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) →
     importedConstantSizeC k < p → (importedConstantSizeC k : ℝ) ≤ N → IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u) →
     ∀ (i : Fin s) (f : φ) (gg : ℝ) (E : ℕ) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) (radius15 : ℝ),
       0 ≤ gg → (gg + 3 * errorThreshold2 k s) * N < E → A ∈ weightAtMost p _ _ 1 radius15 → k * (E : ℝ) + radius15 < N →
@@ -61,7 +61,7 @@ def FrobeniusPowerMembership : Prop := TranslatedWeightCongruenceMonotonicity �
 def WittExpansionRemainderMembership : Prop := TranslatedWeightCongruenceMonotonicity → ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime] (N : ℝ)
-    (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ),
+    (y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ),
     importedConstantSizeC k < p → (importedConstantSizeC k : ℝ) ≤ N → IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u) →
     ∀ (i : Fin s) (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ φ n s)) (scale23 radius15 : ℝ),
       0 < (i : ℕ) → C ∈ weightAtMost p _ _ 1 scale23 → A ∈ weightAtMost p _ _ 1 radius15 → scale23 + radius15 < N →

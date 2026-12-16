@@ -25,7 +25,7 @@ open ZetaTheory.PairedBoxDecomposition
 private theorem saturated_lift_Y_congr {w : ZeroEstimates.Setup2} {Γ Γ' : Type} [Fintype Γ] [Fintype Γ'] {k : ℕ} {ν : Fin k → ℤ}
     (hν : Function.Injective ν) (pt : ℤ × ℤ) (t : ℝ≥0) (R : ℕ) {z : Fin k → StructuralData w Γ} {z' : Fin k → StructuralData w Γ'}
     {X : SampleDomain → Γ} {X' : SampleDomain → Γ'} (h : ∀ v, (z v).Y X = (z' v).Y X') :
-    (saturated_of_lift_base hν pt t R z).Y X = (saturated_of_lift_base hν pt t R z').Y X' := by
+    (averagedStructuralData hν pt t R z).Y X = (averagedStructuralData hν pt t R z').Y X' := by
   show averagedFiberValue hν pt t R z X = averagedFiberValue hν pt t R z' X'
   unfold averagedFiberValue truncatedChartData
   simp only [h]
@@ -107,7 +107,7 @@ theorem exists_glued_transfer_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Setup2
     (∀ π, PrimeInterpolationBound w sc ν a wi t (st (e.up π)) (st (e.lo π)) (st' (e.up π)) (st' (e.lo π)) δ₀) →
     sc.e ≤ (sc.T ^ c)⁻¹ →
       ControlledApprox (comap2 (e.ex a wi) (e.ex_balanced ha wi)
-          (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
+          (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
             comap2 (e.shearMatrix (ν v)) (e.shear_matrix_balanced (ν v)) (StructuralData.stack fun α => (coordMap8 α).toRationalApproximantFamily.toStructuralData)))
         (gluedFamily e ha (fun α => (J' α).toRationalApproximantFamily.toStructuralData) (fun π => (hVanishing π).toRationalApproximantFamily.toStructuralData))
         (Real.sqrt (Fintype.card Pl) * (δ₀ + o₁ sc + 30 / t) + Fintype.card σ * (PrimePowerApproximation.lowDigitSum sc 1 + 30 / t)) := by
@@ -190,7 +190,7 @@ theorem exists_glued_transfer_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Setup2
   have hpi := averaged_stack_close hν hPairValid hKPos htp (R := R) (R' := R') (by rw [hCardSum]; exact hnR)
     (fun v => gluedShearFamily e Q coordMap8 (ν v)) hShiftedTripleBound Z hZNondeg2
   set x : ∀ β, w.A.M.F := fun β =>
-    (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).Y fun o => Z o β with hxDef
+    (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).Y fun o => Z o β with hxDef
   set famJ : ∀ α, StructuralData w (ZMod (e.scaledModuli a Q α)) := fun α => (J' α).toRationalApproximantFamily.toStructuralData with hFamJDef
   set famV : ∀ π, StructuralData w (ZMod (Q (e.lo π))) := fun π => (hVanishing π).toRationalApproximantFamily.toStructuralData with hFamVDef
   set x' : ∀ β, w.A.M.F := fun β => (gluedBlockFamilies e ha famJ famV β).Y fun o => W o β with hXPrimeEq
@@ -206,8 +206,8 @@ theorem exists_glued_transfer_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Setup2
       rw [split_ex_rest, split_ex_rest]
       exact congrArg _ (congrArg ZMod.val h)
   have hx : ∀ β, Invariant2 (fun o => W o β) (x β) ∧ (x β).mean2 = 0 := fun β =>
-    ⟨((saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).fix _ (hZFamilyNondeg.1 β)).mono
-      (hZW β), (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).mean _ (hZFamilyNondeg.1 β)⟩
+    ⟨((averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).fix _ (hZFamilyNondeg.1 β)).mono
+      (hZW β), (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).mean _ (hZFamilyNondeg.1 β)⟩
   have hx' : ∀ β, Invariant2 (fun o => W o β) (x' β) ∧ (x' β).mean2 = 0 := fun β =>
     ⟨(gluedBlockFamilies e ha famJ famV β).fix _ (hWFamilyNondeg.1 β), (gluedBlockFamilies e ha famJ famV β).mean _ (hWFamilyNondeg.1 β)⟩
   have hDistanceAux := independent_boxSum_identities w.A hWFamilyNondeg.2 hx hx'
@@ -240,7 +240,7 @@ theorem exists_glued_transfer_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Setup2
       refine (dist_box_right_le _ _ _).trans ?_
       rw [dist_comm]
       exact d3
-    have hLiftDistLe : dist ((saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R'' fun v => gluedShearFamily e Q coordMap8 (ν v) (.inl π)).Y
+    have hLiftDistLe : dist ((averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R'' fun v => gluedShearFamily e Q coordMap8 (ν v) (.inl π)).Y
         fun o => Z o (.inl π)) ((add (comap2 (e₂.topCoordinate a) (e₂.topCoordinate_balanced (admissibleScale_pair e ha π)) localWitness.toRationalApproximantFamily.toStructuralData)
         (comap2 (e₂.mergedLowCoord a) (e₂.mergedLowCoord_balanced (admissibleScale_pair e ha π)) (hVanishing π).toRationalApproximantFamily.toStructuralData)).Y
           fun o => W o (.inl π)) ≤ δ₀ + o₁ sc + 30 / t := by
@@ -279,31 +279,31 @@ theorem exists_glued_transfer_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Setup2
     rw [← Real.sqrt_sq dist_nonneg, hDistanceAux.1]
     exact (Real.sqrt_le_sqrt hsum).trans (sqrt_weighted_sq_add_le (by positivity) (by positivity) hErrorANonneg hCNonneg)
   have hnum := combined_block_error_le P I hP1 hENonneg hTCastPos hEstT
-  have hL : (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
+  have hL : (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
         comap2 (e.shearMatrix (ν v)) (e.shear_matrix_balanced (ν v)) (StructuralData.stack fun α => (coordMap8 α).toRationalApproximantFamily.toStructuralData)).Y boxFamily =
-      (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => StructuralData.stack (gluedShearFamily e Q coordMap8 (ν v))).Y Z :=
+      (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => StructuralData.stack (gluedShearFamily e Q coordMap8 (ν v))).Y Z :=
     saturated_lift_Y_congr hν _ t R fun v => shear_stack_eq_block_stack e Q coordMap8 (ν v) boxFamily hXe
   have hBoxFamilyAux := gluedFamily_Y_eq_block_stack_Y e ha famJ famV X' hX'
-  have hmid : dist ((StructuralData.stack fun β => saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).Y Z)
+  have hmid : dist ((StructuralData.stack fun β => averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).Y Z)
       ((StructuralData.stack (gluedBlockFamilies e ha famJ famV)).Y W) ≤ Real.sqrt P * errorA + Real.sqrt I * C := hBoxSumDistLe
   have hcast : (Fintype.card σ : ℝ) = 2 * P + I := by rw [hCardSplit]; push_cast; ring
   have hCardSumCast : (Fintype.card (Pl ⊕ Rest) : ℝ) = P + I := by rw [hCardSum, hCardRest]; push_cast; ring
-  have hStackDistLe : dist ((saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => StructuralData.stack (gluedShearFamily e Q coordMap8 (ν v))).Y Z)
-      ((StructuralData.stack fun β => saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).Y Z) ≤
+  have hStackDistLe : dist ((averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => StructuralData.stack (gluedShearFamily e Q coordMap8 (ν v))).Y Z)
+      ((StructuralData.stack fun β => averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).Y Z) ≤
       (4 * sc.e + 22 / t) * (P + I) := by
     have h := hpi
     rw [hCardSumCast] at h
     have : (2 * (2 * sc.e) + 22 / (t : ℝ)) * (P + I) = (4 * sc.e + 22 / t) * (P + I) := by ring
     rw [← this]
     exact h
-  show dist ((saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
+  show dist ((averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
         comap2 (e.shearMatrix (ν v)) (e.shear_matrix_balanced (ν v)) (StructuralData.stack fun α => (coordMap8 α).toRationalApproximantFamily.toStructuralData)).Y boxFamily)
       ((gluedFamily e ha famJ famV).Y X') ≤ _
   rw [hL, hBoxFamilyAux, hcast]
   have hsplit : Real.sqrt P * errorA = Real.sqrt P * (δ₀ + o₁ sc + 30 / t) + Real.sqrt P * (28 * sc.e + 4 / t) := by
     rw [hAEq5]; ring
-  have hDistTriangle := dist_triangle ((saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => StructuralData.stack (gluedShearFamily e Q coordMap8 (ν v))).Y Z)
-    ((StructuralData.stack fun β => saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).Y Z)
+  have hDistTriangle := dist_triangle ((averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => StructuralData.stack (gluedShearFamily e Q coordMap8 (ν v))).Y Z)
+    ((StructuralData.stack fun β => averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => gluedShearFamily e Q coordMap8 (ν v) β).Y Z)
     ((StructuralData.stack (gluedBlockFamilies e ha famJ famV)).Y W)
   rw [hCDef7] at hmid
   linarith

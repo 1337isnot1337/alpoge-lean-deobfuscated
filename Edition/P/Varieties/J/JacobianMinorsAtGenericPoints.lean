@@ -51,7 +51,7 @@ theorem exists_forms_avoiding_finite_det_ne_zero {k : Type} [Field k] [Infinite 
 
 theorem exists_jacobian_minor_ne_zero {A k : Type} [CommRing A] [Field k] (φ : A →+* k) (x : Fin N → k) (S : Set (Poly2 N A)) {κ : Fin c → Fin N} (i : κ.Injective)
     (h : ∀ v : Fin N → k, (∀ f ∈ S, ∑ l, eval₂ φ x (pderiv l f) * v l = 0) → (∀ l ∉ range κ, v l = 0) → v = 0) :
-    ∃ G : Fin c → Poly2 N A, (∀ j, G j ∈ S) ∧ eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0 := by
+    ∃ G : Fin c → Poly2 N A, (∀ j, G j ∈ S) ∧ eval₂ φ x (jacobianMinor G id κ) ≠ 0 := by
   obtain ⟨ι, d⟩ := exists_det_ne_zero_of_ker_trivial (fun (f : S) j => eval₂ φ x (pderiv (κ j) f.1)) fun v z => by
     obtain ⟨y, p, a, b⟩ := ext i v
     exact a (h y (fun f m => (b _).trans (z ⟨f, m⟩)) p)

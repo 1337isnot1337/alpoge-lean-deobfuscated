@@ -13,7 +13,7 @@ variable {K F M : ComplexSubfield}
 
 theorem map_point_morphism {K R R' : Type} [Field K] [CommRing R] [CommRing R'] (A : AbelianVariety3 K)
     {i : K →+* R} {i' : K →+* R'} (ψ : R →+* R') (h : ψ.comp i = i') (P : CoordinateFamily A i) :
-    (CoordinateFamily.map A ψ h P).exists_morphism_of_point_map = specMap2 ψ ≫ P.exists_morphism_of_point_map := rfl
+    (CoordinateFamily.map A ψ h P).schemeHom = specMap2 ψ ≫ P.schemeHom := rfl
 
 theorem map_injective_of_field {K R R' : Type} [Field K] [Field R] [Field R'] (A : AbelianVariety3 K)
     {i : K →+* R} {i' : K →+* R'} (ψ : R →+* R') (h : ψ.comp i = i') :
@@ -25,7 +25,7 @@ theorem map_injective_of_field {K R R' : Type} [Field K] [Field R] [Field R'] (A
     exact (inferInstance : Module.Flat R R')
   have : Surjective (specMap2 ψ) := ⟨fun x => ⟨Classical.arbitrary _, Subsingleton.elim _ _⟩⟩
   have := Flat.epi_of_flat_of_surjective (specMap2 ψ)
-  exact CoordinateFamily.ext ((cancel_epi (specMap2 ψ)).mp (congrArg CoordinateFamily.exists_morphism_of_point_map e))
+  exact CoordinateFamily.ext ((cancel_epi (specMap2 ψ)).mp (congrArg CoordinateFamily.schemeHom e))
 
 theorem exists_geometric_torsion_lift (h : AlgebraicallyClosedTorsionCard) {A : AbelianVariety3 K} {σ : K →+* ℂ} {e : AlgNumbers →+* ℂ}
     (he : e.comp (algebraMap K AlgNumbers) = σ) {n : ℕ} (hn : n ≠ 0) {P : CoordinateFamily A σ} (hP : n • P = 0) :

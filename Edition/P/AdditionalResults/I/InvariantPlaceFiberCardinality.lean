@@ -288,7 +288,7 @@ theorem card_invariant_fiber_le_of_not_reduced {B : ℕ} (pp : PreperiodicCountB
     obtain ⟨τ, t⟩ := d σ
     have t0 := (map_ne_zero τ').2 u0
     have a : ∀ v, v ≠ v₀ → v ≠ v₁ → v.ord2 (τ' u) = 0 := fun v a b => by
-      obtain ⟨s, hs⟩ := t.surjective4 (upper_companion o.φ v).exists_uniform_multiplier_of_lifts
+      obtain ⟨s, hs⟩ := t.surjective4 (upper_companion o.φ v).uniformizer
       have s1 : v.ord2 (τ' (o.φ s)) = _ := order_map o.φ (t'.bracket2 v) s
       rw [map_phi_comm hf o t' t, hs, order_map, un v a b, IndexSet.ord_uniformizer] at s1
       have s2 : ramificationBound o.φ (t'.bracket2 v) = 1 := by

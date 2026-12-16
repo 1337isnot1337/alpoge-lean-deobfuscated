@@ -36,13 +36,13 @@ def RectangleRefinementChain.weight3 {g : ExtendedGridPoint} {n R : ℕ} {compon
 
 variable {w : Setup2 L} {sc : InfiniteDepthScaling} {depth6 : ℕ} {B : ℝ}
 
-def gatheredChainSum (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (a : ℕ → GaloisWeightFamily L) : w.W.M.F :=
+def gatheredChainSum (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (a : ℕ → GaloisWeightFamily L) : w.W.M.F :=
   coneSum (Finset.range G.n) fun k => ℛ.evalOrZero (a (G.n - k)) (G.modulus_eq_step_mul_succ2 k) (G.X k)
 
-def gatheredMinorSum (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (a : ℕ → GaloisWeightFamily L) : w.W.M.F :=
-  coneSum (Finset.range G.n) fun k => ℛ.evalOrZero (a (G.n - k)) (G.M k) fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M k) (G.hundred_le_lam k o)
+def gatheredMinorSum (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (a : ℕ → GaloisWeightFamily L) : w.W.M.F :=
+  coneSum (Finset.range G.n) fun k => ℛ.evalOrZero (a (G.n - k)) (G.M k) fun o => coordReduce (w.galoisConjugateBasis 1) (G.M k) (G.hundred_le_lam k o)
 
-structure GluingChainConditions (w : Setup2 L) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (c : ℕ) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (p₀ : Place2 L)
+structure GluingChainConditions (w : Setup2 L) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (c : ℕ) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (p₀ : Place2 L)
     (component2 : ℕ → (L ≃ₐ[ℚ] L)) : Prop where
   width_params_exist : w.HasBalancedWitness c sc g
   q_eq : p₀.1.P = G.q₀

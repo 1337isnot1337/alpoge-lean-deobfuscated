@@ -268,10 +268,10 @@ theorem log_window_approximation_bound (L : Type) [Field L] [NumberField L] [IsG
     linarith
   intro X hX
   have hA : ∀ j ∈ Finset.Ico j₁ j₂, w.HasWeightedApprox ω S 1 (c0 • fun (_ : Nat.Primes) (_ : Unit) => singleLayerProfile (γ j))
-      (fun α o => lift2 (w.right_independent_of_basis_change β) (X α o)) ((c0 : ℝ) * (l * Real.exp ((j : ℝ) * h) * (∫ x, (iteratedShave xVal2 (tentBumpNN η) x : ℝ)) * Real.log q + l * Real.exp ((j : ℝ) * h) * xVal2 ^ c₁)) ((c0 : ℝ) * (xVal2 ^ c₁ / S)) := fun j hjm =>
+      (fun α o => lift2 (w.galoisConjugateBasis β) (X α o)) ((c0 : ℝ) * (l * Real.exp ((j : ℝ) * h) * (∫ x, (iteratedShave xVal2 (tentBumpNN η) x : ℝ)) * Real.log q + l * Real.exp ((j : ℝ) * h) * xVal2 ^ c₁)) ((c0 : ℝ) * (xVal2 ^ c₁ / S)) := fun j hjm =>
     (hGammaCondition j hjm X hX).smul_of_le_one hS0.le hreg.2.1 (fun P _ _ => single_layer_profile_decreasing (hGammaMeasurable j) (hGammaLeOne j)) hCZeroLeOne
   have hScaledGammaShiftChain : ∀ j ∈ Finset.Ico j₁ j₂, w.ShiftChainCondition ω S 1 (c0 • fun (_ : Nat.Primes) (_ : Unit) => singleLayerProfile (γ j))
-      (fun α o => lift2 (w.right_independent_of_basis_change β) (X α o)) := by
+      (fun α o => lift2 (w.galoisConjugateBasis β) (X α o)) := by
     intro j _
     have : (c0 • fun (_ : Nat.Primes) (_ : Unit) => singleLayerProfile (γ j)) =
         fun (_ : Nat.Primes) (_ : Unit) => singleLayerProfile fun μ => c0 * γ j μ := by
@@ -288,7 +288,7 @@ theorem log_window_approximation_bound (L : Type) [Field L] [NumberField L] [IsG
     rw [NNReal.coe_natCast, hcard]; exact hIndexDiffLeS
   have hGammaSumAux := admissible_of_measurable_const_weights ω hS1 hgm hGammaSumLeCard hIntervalCardLeS hLogPLeS
   have hSumShiftChain : w.ShiftChainCondition ω S 1 (∑ j ∈ Finset.Ico j₁ j₂, c0 • fun (_ : Nat.Primes) (_ : Unit) => singleLayerProfile (γ j))
-      (fun α o => lift2 (w.right_independent_of_basis_change β) (X α o)) := by
+      (fun α o => lift2 (w.galoisConjugateBasis β) (X α o)) := by
     rw [sum_smul_single_layer_profile]
     exact shift_chain_of_integer_lifts w hS1 hreg.2.1 hGammaSumAux hConstantCase2 hX
   have hTwiceSLeTwiceSSq : 2 * S ≤ 2 * S ^ 2 := by

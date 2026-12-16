@@ -35,7 +35,7 @@ structure IntegralityCertificate (N c d : ℕ) (J : Type) where
     (hasIntegralModel c O G ↔ (∀ j α, (G j).coeff α ∈ O) ∧ ∃ l, O.valuation (coeffEval2 G (φ l)) = 1)
   arch : ∃ (B : ℝ) (e : ℕ), 0 < B ∧ ∀ (l) (G : J → ComplexPolynomial N) (R : ℝ), (∀ j, (G j).IsHomogeneous d) → 1 ≤ R →
     (∀ j α, ‖(G j).coeff α‖ ≤ R) → ∀ x ∈ vanishingLocus2 G, ‖x‖ = 1 → ∃ (ι : Fin c → J) (κ : Fin c → Fin N),
-      ‖coeffEval2 G (φ l)‖ ≤ B * R ^ e * ‖eval x (exists_eval_det_ne_zero_of_indep G ι κ)‖
+      ‖coeffEval2 G (φ l)‖ ≤ B * R ^ e * ‖eval x (jacobianMinor G ι κ)‖
 
 def IntegralityCertificatesExist : Prop := ∀ (N c d : ℕ) (J : Type) [Fintype J], Nonempty (IntegralityCertificate N c d J)
 

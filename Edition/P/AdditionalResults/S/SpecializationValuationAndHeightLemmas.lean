@@ -43,7 +43,7 @@ theorem eventually_out_sum {K : Type} [Field K] (s : Finset τ) (a : τ → Germ
     filter_upwards [ih, eventually_out_add (a i) (∑ i ∈ s, a i)] with n x y using y.trans (congrArg _ x)
 variable [Fintype ι]
 theorem eventually_out_mulVec {K : Type} [Field K] (g : Matrix ι ι (Germ hyperfilterNat K)) (z : ι → Germ hyperfilterNat K) :
-    ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n (g *ᵥ z) = g.map (germRep · n) *ᵥ mul_vec_eq_of_cm_fixed_torsion n z := by
+    ∀ᶠ n in hyperfilterNat, germFamilyRep n (g *ᵥ z) = g.map (germRep · n) *ᵥ germFamilyRep n z := by
   filter_upwards [eventually_all.2 fun i => eventually_out_sum Finset.univ fun j => g i j * z j,
     eventually_all.2 fun i => eventually_all.2 fun j => eventually_out_mul (g i j) (z j)] with n x y
   exact _root_.funext fun i => (x i).trans (Finset.sum_congr rfl fun j _ => y i j)
@@ -70,7 +70,7 @@ theorem aeval_mulVec_of_conj {k L : Type} [Field k] [Infinite k] [Field L] [Alge
 theorem eventually_height_lower_bound {D : ℕ → ℕ} {w : ℕ → ℝ} (p : SlotIndex D w) {R : Type} [Field R] [IsAlgClosed R] (ρ : R →+* Q)
     (hρ : ∀ a, ρ a ∈ basisThreePointLimit D w) (G : ι → MvPolynomial ι R) {e : ℕ} (hG : ∀ i, (G i).IsHomogeneous e)
     (h : ∀ y : ι → R, (∀ i, eval y (G i) = 0) → y = 0) (z : ι → Q) : ∃ c : ℕ, ∀ᶠ n in hyperfilterNat,
-      e * algebraicTupleLogHeight (mul_vec_eq_of_cm_fixed_torsion n z) ≤ algebraicTupleLogHeight (mul_vec_eq_of_cm_fixed_torsion n fun i => eval₂ ρ z (G i)) + c * (D n : ℝ) ^ c * w n := by
+      e * algebraicTupleLogHeight (germFamilyRep n z) ≤ algebraicTupleLogHeight (germFamilyRep n fun i => eval₂ ρ z (G i)) + c * (D n : ℝ) ^ c * w n := by
   classical
   rcases eq_or_ne z 0 with rfl | z0
   · exact ⟨0, .of_forall fun n => (congrArg (_ * ·) (BoundContext.affineHeight_const (germRep 0 n))).trans_le (by simpa using BoundContext.normalized_log_height_nonneg3 _)⟩
@@ -112,7 +112,7 @@ theorem eventually_height_lower_bound {D : ℕ → ℕ} {w : ℕ → ℝ} (p : S
   have : (b : ℝ) * 1 * 1 ≤ b * D n ^ b * w n := by gcongr; exacts [one_le_pow₀ d1, p.2]
   have k := (congrArg algebraicTupleLogHeight (_root_.funext r)).trans (BoundContext.affineHeight_mul_outer x0 u0)
   rw [Nat.cast_one, one_mul] at s
-  exact le_trans s ((congrArg (· + B) k).trans_le (by change _ ≤ algebraicTupleLogHeight (mul_vec_eq_of_cm_fixed_torsion n u) + _; linarith))
+  exact le_trans s ((congrArg (· + B) k).trans_le (by change _ ≤ algebraicTupleLogHeight (germFamilyRep n u) + _; linarith))
 
 theorem HeightDescentDatum.top {δ n : ℕ} (d : HeightDescentDatum δ n) {g : Matrix (Fin 3) (Fin 3) Qbar} (h : g.det ≠ 0) : ∃ z u : Fin 3 → Qbar,
     n * (d.D : ℝ) ^ n * (d.τ + d.U / (δ : ℝ) ^ d.J) < algebraicTupleLogHeight z ∧ algebraicTupleLogHeight u ≤ algebraicTupleLogHeight z ∧ g *ᵥ u = d.f.up d.σ (g *ᵥ z) := by
@@ -152,7 +152,7 @@ theorem lieEnvelopeDimensionCondition_holds : LieEnvelopeDimensionCondition := f
   have : ∀ᶠ n in hyperfilterNat, False := by
     filter_upwards [hc, hZSpec, eventually_det_ne_zero hDetNe, eventually_out_mulVec γ Z, eventually_out_mulVec γ W, hf.2, eventually_ge c, S.limit_weights_ge_one,
       eventually_all.2 fun i => S.specialize_aeval (γ *ᵥ Z) (f.F i)] with n b1 b2 first_index_card_le_two_pow_T hSecondEq hFirstEq6 hMapEq58 hFiniteSum2 hDegPos9 hEvalEq57
-    have k1_2 : γ.map (germRep · n) *ᵥ mul_vec_eq_of_cm_fixed_torsion n W = γ.map (germRep · n) *ᵥ u n := by
+    have k1_2 : γ.map (germRep · n) *ᵥ germFamilyRep n W = γ.map (germRep · n) *ᵥ u n := by
       rw [← hFirstEq6, ← k, a3 n first_index_card_le_two_pow_T, ← b2, ← hSecondEq]
       exact _root_.funext fun i => (hEvalEq57 i).trans (by rw [hMapEq58, eval_map]; rfl)
     rw [b2, mulVec_injective_iff_isUnit.2 ((isUnit_iff_isUnit_det _).2 first_index_card_le_two_pow_T.isUnit) k1_2] at b1

@@ -68,8 +68,8 @@ theorem exists_common_support_list2 {h : Ext L} (l : List h.W.M.F) (H : ∀ x �
 
 theorem increment_ray_renaming_of_fixed {h : LocalExpansionData L} {p : Place2 L} (s : SumProductState h p) (σ : finiteRenamingGroup CoordSlot)
     (hσ : (h.localAction p).actOnChains σ s.point2 = s.point2) (Y X : h.W.M.F) :
-    (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components s.point2 (σ • Y) ((IntegralModelData.rayGeometry (h.matrixBlock p)).R s.point2 (σ • X)) =
-      (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components s.point2 Y ((IntegralModelData.rayGeometry (h.matrixBlock p)).R s.point2 X) := by
+    (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference s.point2 (σ • Y) ((IntegralModelData.rayGeometry (h.matrixBlock p)).R s.point2 (σ • X)) =
+      (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference s.point2 Y ((IntegralModelData.rayGeometry (h.matrixBlock p)).R s.point2 X) := by
   have hUpperRayEquivariant : (h.localAction p).actOnChains σ (upperRay (h.matrixBlock p) s.point2 X) = upperRay (h.matrixBlock p) s.point2 (h.W.modularAction σ X) := by
     rw [actOnChains_upperRay (h.matrixBlock p) (h.localAction p) (⟨h.W.act, h.W.hActDim⟩ : FiniteRankModel.GroupAction2 (finiteRenamingGroup CoordSlot) h.W.M)
       (h.action_frobenius_lift_comm p) σ s.point2 X, hσ] <;> rfl
@@ -89,8 +89,8 @@ theorem exists_move_weighted_copies {h : LocalExpansionData L} {p : Place2 L} {�
       HasZeroFirstMoment u₁ ∧ HasZeroFirstMoment z₁ ∧ HasZeroFirstMoment w₁ ∧ norm2 z₁ ≤ ρ ∧ norm2 w₁ ≤ ρ ∧
       dist u₁ ((permutingSymmetry h.toExt).φ (U.pointPairs i).2) ≤ U.θ ∧ norm2 ((permutingSymmetry h.toExt).φ (U.pointPairs i).2) ≤ ρ ∧
       U.s.toReductionData7.b z (U.s.toReductionData7.nu2 (A • (u ⊞₂ w))) - U.s.toReductionData7.b z (U.s.toReductionData7.nu2 (A • w)) =
-        (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 z₁ ((IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2 (A • (u₁ ⊞₂ w₁))) -
-          (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 z₁ ((IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2 (A • w₁)) := by
+        (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 z₁ ((IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2 (A • (u₁ ⊞₂ w₁))) -
+          (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 z₁ ((IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2 (A • w₁)) := by
   obtain ⟨-, hu0, i, g, -, hdu⟩ := hMem49
   have hFirstMomentZero : u.mean2 = 0 := hu0
   have hDistUSmulLe : dist u (g • (ℓ i).2) ≤ o := hdu
@@ -118,7 +118,7 @@ theorem exists_move_weighted_copies {h : LocalExpansionData L} {p : Place2 L} {�
     intro x
     rw [ZetaTheory.ImportedHeightTransferSite.nu_action, ZetaTheory.ImportedHeightTransferSite.pairing_action_invariant]
   have hB : ∀ x, U.s.toReductionData7.b (k • z) (U.s.toReductionData7.nu2 x) =
-      (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
+      (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
         ((IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2 ((permutingSymmetry h.toExt).φ x)) := by
     intro x
     rw [SumProductState.selectedShiftedBase_b_eq U.s (k • z) (m := U.s.toReductionData7.nu2 x) (U.s.toReductionData7.stageFactor.center_properties x x).2.1,
@@ -153,15 +153,15 @@ theorem exists_move_weighted_copies {h : LocalExpansionData L} {p : Place2 L} {�
         = U.s.toReductionData7.b (k • z) (U.s.toReductionData7.nu2 (A • (k • u ⊞₂ k • w))) -
             U.s.toReductionData7.b (k • z) (U.s.toReductionData7.nu2 (A • (k • w))) := by
           rw [hk (A • (u ⊞₂ w)), hk (A • w), renaming_smul_box2 k A u w, renaming_smul k A w]
-      _ = (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
+      _ = (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
             ((IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2 ((permutingSymmetry h.toExt).φ (A • (k • u ⊞₂ k • w)))) -
-          (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
+          (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
             ((IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2 ((permutingSymmetry h.toExt).φ (A • (k • w)))) := by
           rw [hB, hB]
-      _ = (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
+      _ = (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
             ((IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2
               (A • ((permutingSymmetry h.toExt).φ (k • u) ⊞₂ (permutingSymmetry h.toExt).φ (k • w)))) -
-          (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
+          (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference U.s.point2 ((permutingSymmetry h.toExt).φ (k • z))
             ((IntegralModelData.rayGeometry (h.matrixBlock p)).R U.s.point2 (A • (permutingSymmetry h.toExt).φ (k • w))) := by
           rw [hφ1, hφ2]
       _ = _ := by

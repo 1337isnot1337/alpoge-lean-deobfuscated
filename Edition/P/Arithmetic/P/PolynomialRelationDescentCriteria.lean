@@ -18,7 +18,7 @@ def NonzeroSpecializationOrParamRelation : Prop := ∀ (U T F : Type) [Field F] 
 
 def SpecializedRelationDescent (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (σ F : Type) [Fintype σ] [Field F] [NumberField F] (S : SumProductState σ)
   (c : S.γ → F) (t : σ → F), Fintype.card σ ≤ g → S.Size2 g → S.FieldInequalityAt c t →
-  ∀ H : MvPolynomial (S.U ⊕ S.T) ℤ, Bounded2 g H → aeval (S.linear_combination_not_torsion c t) H = 0 →
+  ∀ H : MvPolynomial (S.U ⊕ S.T) ℤ, Bounded2 g H → aeval (S.restrictedCoordinates c t) H = 0 →
     aeval (Sum.elim (fun j : S.U => C (c j)) X) H ≠ (0 : MvPolynomial S.T F) →
     ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' =
         c j) ∧ S'.T.card < S.T.card

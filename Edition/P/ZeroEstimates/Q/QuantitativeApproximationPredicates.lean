@@ -48,7 +48,7 @@ def HasWeightedApprox (ω : PrimeWeights2) (S : ℝ) (n : ℕ) (a : Nat.Primes �
 def Has2 (ω : PrimeWeights2) (S : ℝ) (n : ℕ) (a : Nat.Primes → σ → ℕ → ℝ → ℝ≥0) (β : L ≃ₐ[ℚ] L) (q : σ → ℕ)
     [∀ α, NeZero (q α)] (B e : ℝ) : Prop :=
   ∀ X : (α : σ) → SampleDomain → ResidueVector w.D (q α), Uniform2 (fun o α => X α o) →
-    w.HasWeightedApprox ω S n a (fun α o => lift2 (w.right_independent_of_basis_change β) (X α o)) B e
+    w.HasWeightedApprox ω S n a (fun α o => lift2 (w.galoisConjugateBasis β) (X α o)) B e
 
 end Family
 

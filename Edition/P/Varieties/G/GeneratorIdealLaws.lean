@@ -27,7 +27,7 @@ theorem mem_tangent_gen_iff (o : On2 (gen G) φ x) (w : Fin N → k) : w ∈ tan
   · intro c f m a
     simp only [smul_eq_mul, Derivation.leibniz, eval₂_add, eval₂_mul, o.2 f m, zero_mul, add_zero, mul_assoc, ← Finset.mul_sum, a, mul_zero]
 theorem eval_jacobianMinor_eq_det {c : ℕ} (ι : Fin c → J) (κ : Fin c → Fin N) :
-    eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) = ((Matrix.of fun j i => eval₂ φ x (pderiv i (G j))).submatrix ι κ).det := (eval₂Hom φ x).map_det _
+    eval₂ φ x (jacobianMinor G ι κ) = ((Matrix.of fun j i => eval₂ φ x (pderiv i (G j))).submatrix ι κ).det := (eval₂Hom φ x).map_det _
 end
 section
 variable [Fintype J] {d : J → ℕ} (h : ∀ j, (G j).IsHomogeneous (d j))
@@ -55,8 +55,8 @@ variable {B : Type} [CommRing B] (ψ : A →+* B)
 theorem gen_comp_map : gen (quarterMin ψ G) = (gen G).map (map ψ) := by
   rw [gen, gen, Ideal.map_span, ← Set.range_comp]
   rfl
-theorem jacobian_minor_map {c : ℕ} (ι : Fin c → J) (κ : Fin c → Fin N) : exists_eval_det_ne_zero_of_indep (quarterMin ψ G) ι κ = map ψ (exists_eval_det_ne_zero_of_indep G ι κ) := by
-  rw [exists_eval_det_ne_zero_of_indep, exists_eval_det_ne_zero_of_indep, RingHom.map_det]
+theorem jacobian_minor_map {c : ℕ} (ι : Fin c → J) (κ : Fin c → Fin N) : jacobianMinor (quarterMin ψ G) ι κ = map ψ (jacobianMinor G ι κ) := by
+  rw [jacobianMinor, jacobianMinor, RingHom.map_det]
   exact congrArg Matrix.det (Matrix.ext fun i j => pderiv_map)
 theorem on_map_iff_on_comp {k : Type} [Field k] {φ : B →+* k} {x : Fin N → k} : On2 (gen (quarterMin ψ G)) φ x ↔ On2 (gen G) (φ.comp ψ) x := by
   simp only [on_gen_iff, quarterMin, eval₂_map]

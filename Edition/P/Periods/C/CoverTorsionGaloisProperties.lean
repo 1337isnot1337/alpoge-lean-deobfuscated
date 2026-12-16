@@ -29,13 +29,13 @@ theorem action_eq_of_torsion_fixed {X : ArithmeticThetaSystem g k (AbelianVariet
   have fixed : s • P = P := h P (Hypotheses.map_injective_of_field (diagonalEqualizer.stepFiber.model5 A) e rfl
     ((map_nsmul (CoordinateFamily.map A e rfl) n P).trans ((congrArg (n • ·) hP).trans (tor.trans (map_zero (CoordinateFamily.map A e rfl)).symm))))
   refine (hX.action σ b b).2 ?_
-  change (Z.cover (withTensor b)).exists_morphism_of_point_map = specMap2 (σ.1 : ℂ →+* ℂ) ≫ (Z.cover (withTensor b)).exists_morphism_of_point_map
+  change (Z.cover (withTensor b)).schemeHom = specMap2 (σ.1 : ℂ →+* ℂ) ≫ (Z.cover (withTensor b)).schemeHom
   rw [← hP]
   conv_lhs => rw [← fixed]
-  change specMap2 e ≫ specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ P.exists_morphism_of_point_map = specMap2 (σ.1 : ℂ →+* ℂ) ≫ specMap2 e ≫ P.exists_morphism_of_point_map
+  change specMap2 e ≫ specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ P.schemeHom = specMap2 (σ.1 : ℂ →+* ℂ) ≫ specMap2 e ≫ P.schemeHom
   symm
   rw [← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
-  exact congrArg (specMap2 · ≫ P.exists_morphism_of_point_map) (RingHom.ext hs)
+  exact congrArg (specMap2 · ≫ P.schemeHom) (RingHom.ext hs)
 
 end coverTorsionProperties
 

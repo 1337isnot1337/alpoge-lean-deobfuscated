@@ -21,14 +21,14 @@ variable {ι ι' τ τ' : Type}
 
 section
 variable [Fintype ι] [Fintype ι'] {D : ℕ → ℕ} {w : ℕ → ℝ}
-def uniformHeightOrSubspace (D : ℕ → ℕ) (w : ℕ → ℝ) (x : ι → Q) : Prop := ∃ c : ℕ, ∀ᶠ n in hyperfilterNat, algebraicTupleLogHeight (mul_vec_eq_of_cm_fixed_torsion n x) ≤ c * (D n : ℝ) ^ c * w n
+def uniformHeightOrSubspace (D : ℕ → ℕ) (w : ℕ → ℝ) (x : ι → Q) : Prop := ∃ c : ℕ, ∀ᶠ n in hyperfilterNat, algebraicTupleLogHeight (germFamilyRep n x) ≤ c * (D n : ℝ) ^ c * w n
 def SlotIndex (D : ℕ → ℕ) (w : ℕ → ℝ) : Prop := ∀ᶠ n in hyperfilterNat, 1 ≤ D n ∧ 1 ≤ w n
 theorem sum_power_bound_le {D w : ℝ} (h : 1 ≤ D) (h' : 0 ≤ w) (a b : ℕ) :
     a * D ^ a * w + b * D ^ b * w ≤ (a + b : ℕ) * D ^ (a + b) * w := by
   rw [Nat.cast_add, add_mul, add_mul]
   gcongr <;> omega
 theorem bounded_iff_pair_bounded {a : Q} : EventuallyHeightBounded D w a ↔ uniformHeightOrSubspace D w ![1, a] := exists_congr fun _ => eventually_congr
-  ((eventually_out_one (K := Qbar)).mono fun n h => by rw [show mul_vec_eq_of_cm_fixed_torsion n ![1, a] = ![1, germRep a n] by ext i; fin_cases i; exacts [h, rfl]])
+  ((eventually_out_one (K := Qbar)).mono fun n h => by rw [show germFamilyRep n ![1, a] = ![1, germRep a n] by ext i; fin_cases i; exacts [h, rfl]])
 theorem uniformHeightOrSubspace.of_valuation_bound (p : SlotIndex D w) {x : ι → Q} {z : ι' → Q} (h : uniformHeightOrSubspace D w x) {g : Q} (hStepAux5 : g ≠ 0)
     (v : ∀ O : ValuationSubring Q, Over Qbar O → ∀ i, O.valuation (g * z i) ≤ maxValuation2 O x) : uniformHeightOrSubspace D w z := by
   rcases eq_or_ne z 0 with rfl | z0
@@ -44,7 +44,7 @@ theorem uniformHeightOrSubspace.of_valuation_bound (p : SlotIndex D w) {x : ι �
   have := sum_power_bound_le d1 (zero_le_one.trans p.2) c b
   have : (b : ℝ) * 1 * 1 ≤ b * D n ^ b * w n := by gcongr; exacts [one_le_pow₀ d1, p.2]
   rw [Nat.cast_one, one_mul, one_mul] at e
-  exact le_trans e (by change algebraicTupleLogHeight (mul_vec_eq_of_cm_fixed_torsion n x) + C ≤ _; linarith)
+  exact le_trans e (by change algebraicTupleLogHeight (germFamilyRep n x) + C ≤ _; linarith)
 theorem uniformHeightOrSubspace.mul (p : SlotIndex D w) {x : ι → Q} {y : ι' → Q} (h : uniformHeightOrSubspace D w x) (h' : uniformHeightOrSubspace D w y) (x0 : x ≠ 0) (hyPos : y ≠ 0) :
     uniformHeightOrSubspace D w fun i : ι × ι' => x i.1 * y i.2 := by
   obtain ⟨a, h⟩ := h
@@ -194,7 +194,7 @@ theorem intervalModel {b : ℕ} {E : ℕ → HeightElimination} (h : S.Ext b E) 
   · have : ∑ i, y i * a ^ (i : ℕ) = germRingHom4 Qbar (∑ i, germRep (y i) * germRep a ^ (i : ℕ)) := by
       simp only [map_sum, map_mul, map_pow, show ∀ a : Q, germRingHom4 Qbar (germRep a) = a from out_coe_eq]
     simp only [map_sum, Polynomial.aeval_monomial]
-    exact this.trans (Germ.coe_eq.2 ((e.and hc).mono fun n q => by simpa [← q.1, mul_vec_eq_of_cm_fixed_torsion] using q.2.2.2))
+    exact this.trans (Germ.coe_eq.2 ((e.and hc).mono fun n q => by simpa [← q.1, germFamilyRep] using q.2.2.2))
 
 variable {A B : MvPolynomial τ S.LimitAlgebraicClosure}
 theorem specialize_isHomogeneous {e : ℕ} (h : A.IsHomogeneous e) (n : ℕ) : (S.specializePoly n A).IsHomogeneous e := slice_isHomogeneous2 (h.map _) n
@@ -215,9 +215,9 @@ theorem specialize_pderiv2 (i : τ) (A : MvPolynomial τ S.LimitAlgebraicClosure
 theorem specialize_bind [Finite τ] (F : τ → MvPolynomial τ' S.LimitAlgebraicClosure) (A : MvPolynomial τ S.LimitAlgebraicClosure) :
     ∀ᶠ n in hyperfilterNat, S.specializePoly n (bind₁ F A) = bind₁ (fun i => S.specializePoly n (F i)) (S.specializePoly n A) := by
   simpa only [specializePoly, map_bind₁] using slice_bind _ _
-theorem specialize_aeval (y : τ → Q) (A : MvPolynomial τ S.LimitAlgebraicClosure) : ∀ᶠ n in hyperfilterNat, germRep (aeval y A) n = eval (mul_vec_eq_of_cm_fixed_torsion n y) (S.specializePoly n A) := by
+theorem specialize_aeval (y : τ → Q) (A : MvPolynomial τ S.LimitAlgebraicClosure) : ∀ᶠ n in hyperfilterNat, germRep (aeval y A) n = eval (germFamilyRep n y) (S.specializePoly n A) := by
   rw [aeval_def, ← eval_map]; exact slice_eval y _
-theorem aeval_eq_zero_iff_eventually_specialize {y : τ → Q} : aeval y A = 0 ↔ ∀ᶠ n in hyperfilterNat, eval (mul_vec_eq_of_cm_fixed_torsion n y) (S.specializePoly n A) = 0 := by
+theorem aeval_eq_zero_iff_eventually_specialize {y : τ → Q} : aeval y A = 0 ↔ ∀ᶠ n in hyperfilterNat, eval (germFamilyRep n y) (S.specializePoly n A) = 0 := by
   rw [aeval_def, ← eval_map]; exact eval_eq_zero_iff_eventually2
 theorem coe_eval_eq_aeval2 (y : τ → S.LimitAlgebraicClosure) (A : MvPolynomial τ S.LimitAlgebraicClosure) : ((eval y A : S.LimitAlgebraicClosure) : Q) = aeval (fun i => (y i : Q)) A :=
   eval₂_comp (algebraMap S.LimitAlgebraicClosure Q) y A

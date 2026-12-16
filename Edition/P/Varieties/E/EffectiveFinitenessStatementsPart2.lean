@@ -23,8 +23,8 @@ def IsPrimeToDegree (k : ℕ) (G : J → Poly2 N L) : Prop := (∃ x, Coordinate
 
 def crossMinorDifference (n m e : ℕ) (G : J → Poly2 N L) (h : Fin N × (Fin (N - (n + 1)) → J) → Poly2 N L)
     (u u' : Fin N × (Fin (N - (n + 1)) → J)) (κ : Fin (N - (n + 1)) → Fin N) : Poly2 N L :=
-  X u'.1 ^ (e + m * (n + 1)) * h u * exists_eval_det_ne_zero_of_indep G u'.2 κ ^ m -
-      X u.1 ^ (e + m * (n + 1)) * h u' * exists_eval_det_ne_zero_of_indep G u.2 κ ^ m
+  X u'.1 ^ (e + m * (n + 1)) * h u * jacobianMinor G u'.2 κ ^ m -
+      X u.1 ^ (e + m * (n + 1)) * h u' * jacobianMinor G u.2 κ ^ m
 
 def HasSeparatingSections (n d m e : ℕ) (G : J → Poly2 N L) : Prop := ∃ h : Fin (n + 1) → Fin N × (Fin (N - (n + 1)) → J) → Poly2 N L,
   (∀ i u, (h i u).IsHomogeneous (e + m * ((N - (n + 1)) * (d - 1))) ∧
@@ -77,7 +77,7 @@ def ForAllGenericPoints (Q : ∀ (N n _d : ℕ) (k R J : Type) [Field k] [Field 
 
 def IsCompatibleMinorFrame {N n : ℕ} {k R J : Type} [Field k] [Field R] [Algebra k R] (d : ℕ) (G : J → Poly2 N k) (x : Fin N → R)
     (D : Fin n → Derivation k R R) (ρ : (Fin (N - (n + 1)) → J) → R) : Prop :=
-  (∀ ι ι' κ, ρ ι * aeval x (exists_eval_det_ne_zero_of_indep G ι' κ) = ρ ι' * aeval x (exists_eval_det_ne_zero_of_indep G ι κ)) ∧ (∃ ι, ρ ι ≠ 0) ∧ ∀ (m : ℕ) (g : R),
+  (∀ ι ι' κ, ρ ι * aeval x (jacobianMinor G ι' κ) = ρ ι' * aeval x (jacobianMinor G ι κ)) ∧ (∃ ι, ρ ι ≠ 0) ∧ ∀ (m : ℕ) (g : R),
     UniformBounds2.TaggedIndex D m (fun _ => 1) g ↔ ∀ (O : ValuationSubring R) l ι, Over k O → x l ≠ 0 → (∀ j, x j / x l ∈ O) →
       g * (ρ ι * x l ^ (n + 1) / x l ^ ((N - (n + 1)) * (d - 1))) ^ m ∈ O
 

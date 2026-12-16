@@ -13,8 +13,8 @@ open AbelianVarietyGalois NumberField IntermediateField
 abbrev VarietyEncoding : Type := List AlgNumbers × List (List (AlgNumbers × List ℕ))
 
 def QuotientRepresentation {K : ComplexSubfield} (x : VarietyEncoding) (A : AbelianVariety3 K) : Prop := (∀ a ∈ x.1, a ∈ K) ∧ (∀ Q ∈ x.2, ∀ t ∈ Q, t.1 ∈ K) ∧
-  ∃ c : importedCharts A.X (Fin x.1.length), c.IsChartCoordinates (0 : GeometricPoint2 A).exists_morphism_of_point_map x.1.get ∧
-    ∀ y : Fin x.1.length → AlgNumbers, (∃ P : GeometricPoint2 A, c.IsChartCoordinates P.exists_morphism_of_point_map y) ↔
+  ∃ c : importedCharts A.X (Fin x.1.length), c.IsChartCoordinates (0 : GeometricPoint2 A).schemeHom x.1.get ∧
+    ∀ y : Fin x.1.length → AlgNumbers, (∃ P : GeometricPoint2 A, c.IsChartCoordinates P.schemeHom y) ↔
       y ≠ 0 ∧ ∀ Q ∈ x.2, (Q.map fun t => t.1 * (t.2.map ((List.ofFn y).getD · 0)).prod).sum = 0
 
 def HasGoodReductionAbove (b n : ℕ) {K : ComplexSubfield} (A : AbelianVariety3 K) : Prop := dim A ≤ b ∧ ∀ (w : FinitePlace6 K) (E : CoordinateRankEmbedding w), n < E.p → GoodReduction3 A w

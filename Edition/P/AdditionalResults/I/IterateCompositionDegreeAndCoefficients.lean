@@ -102,16 +102,16 @@ theorem den_comp_and_map_comp {Φ : ArithmeticBackground.HomogeneousSelfMap Qbar
   exact ⟨k 0, funext fun l => by rw [act2, den, k, k]; exact mul_div_mul_left _ _ (pow_ne_zero _ h)⟩
 variable {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N} {j n : ℕ}
 def iterComp (f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (j n : ℕ) : ArithmeticBackground.HomogeneousSelfMap Qbar N := Nat.rec (.one2 _ _) (fun n Φ => Φ.comp2 (f (j + n))) n
-theorem iterate_add3 (a : Fin N → Ω) (i n : ℕ) : relfinrank_bounds_of_orbit_card f j a (i + n) = relfinrank_bounds_of_orbit_card f (j + i) (relfinrank_bounds_of_orbit_card f j a i) n := by
+theorem iterate_add3 (a : Fin N → Ω) (i n : ℕ) : shiftedOrbit f j a (i + n) = shiftedOrbit f (j + i) (shiftedOrbit f j a i) n := by
   induction n with
   | zero => rfl
   | succ n ih => exact congrArg₂ act2 (congrArg f (add_assoc j i n).symm) ih
 theorem withinBounds.le {a : Fin N → Ω} (h : withinBounds f j n a) {i : ℕ} (k : i ≤ n) : withinBounds f j i a := fun t ht => h t (ht.trans_le k)
-theorem withinBounds.shift {a : Fin N → Ω} (h : withinBounds f j n a) {i t : ℕ} (k : i + t ≤ n) : withinBounds f (j + i) t (relfinrank_bounds_of_orbit_card f j a i) := fun s hs => by
+theorem withinBounds.shift {a : Fin N → Ω} (h : withinBounds f j n a) {i t : ℕ} (k : i + t ≤ n) : withinBounds f (j + i) t (shiftedOrbit f j a i) := fun s hs => by
   rw [← iterate_add3, add_assoc]; exact h _ (by omega)
-theorem withinBounds.iterComp {a : Fin N → Ω} (h : withinBounds f j n a) : den (iterComp f j n) a ≠ 0 ∧ act2 (iterComp f j n) a = relfinrank_bounds_of_orbit_card f j a n := by
+theorem withinBounds.iterComp {a : Fin N → Ω} (h : withinBounds f j n a) : den (iterComp f j n) a ≠ 0 ∧ act2 (iterComp f j n) a = shiftedOrbit f j a n := by
   induction n with
-  | zero => simp [K.iterComp, den, act2, relfinrank_bounds_of_orbit_card, ArithmeticBackground.HomogeneousSelfMap.one2, ArithmeticBackground.HomogeneousSelfMap.map_mem2, consOne, funext_iff]
+  | zero => simp [K.iterComp, den, act2, shiftedOrbit, ArithmeticBackground.HomogeneousSelfMap.one2, ArithmeticBackground.HomogeneousSelfMap.map_mem2, consOne, funext_iff]
   | succ n ih =>
     obtain ⟨h1, h2⟩ := ih (h.le n.le_succ)
     obtain ⟨hDenComp, hMapComp⟩ := den_comp_and_map_comp (f (j + n)) h1
@@ -160,8 +160,8 @@ theorem chainDen_totalDegree_le (h : j + n ≤ L) : (denominatorProduct5 f j n).
     exact (totalDegree_affineChart_le _ _).trans ((s.composite_degree_bounds (by omega)).2.trans (Nat.pow_le_pow_right (by have := s.two; omega) (by omega)))
   · rw [Finset.card_range, smul_eq_mul, show 3 * n = n + 2 * n by ring, pow_add]
     exact Nat.mul_le_mul_right _ (Nat.lt_pow_self s.two).le
-theorem iterate_height_descends_steps (t : ℕ) {V : ℝ} (h : j + (n + t) ≤ L) (k : withinBounds f j (n + t) a) (e : projLogHeight (relfinrank_bounds_of_orbit_card f j a (n + t)) ≤ W ^ t * V + U) :
-    projLogHeight (relfinrank_bounds_of_orbit_card f j a n) ≤ V + U := by
+theorem iterate_height_descends_steps (t : ℕ) {V : ℝ} (h : j + (n + t) ≤ L) (k : withinBounds f j (n + t) a) (e : projLogHeight (shiftedOrbit f j a (n + t)) ≤ W ^ t * V + U) :
+    projLogHeight (shiftedOrbit f j a n) ≤ V + U := by
   induction t with
   | zero => simpa using e
   | succ t ih =>
@@ -169,12 +169,12 @@ theorem iterate_height_descends_steps (t : ℕ) {V : ℝ} (h : j + (n + t) ≤ L
     refine ih (by omega) (k.le (by omega)) (le_of_mul_le_mul_left ((s.cr _ (by omega) _ (k (n + t) (by omega))).trans
       ((add_le_add e le_rfl).trans ?_)) (by linarith))
     rw [pow_succ]; nlinarith [s.one]
-theorem iterate_height_le_of_final_le {V : ℝ} (v : 0 ≤ V) (h : j + n ≤ L) (k : withinBounds f j n a) (e : projLogHeight (relfinrank_bounds_of_orbit_card f j a n) ≤ V + U) {i : ℕ} (hi : i ≤ n) :
-    projLogHeight (relfinrank_bounds_of_orbit_card f j a i) ≤ V + U := by
+theorem iterate_height_le_of_final_le {V : ℝ} (v : 0 ≤ V) (h : j + n ≤ L) (k : withinBounds f j n a) (e : projLogHeight (shiftedOrbit f j a n) ≤ V + U) {i : ℕ} (hi : i ≤ n) :
+    projLogHeight (shiftedOrbit f j a i) ≤ V + U := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hi
   exact s.iterate_height_descends_steps t h k (e.trans (add_le_add (le_mul_of_one_le_left v
     (one_le_pow₀ (by exact_mod_cast one_le_two.trans s.two))) le_rfl))
-theorem scaleChain (h : j + n ≤ L) (k : withinBounds f j n a) (e : projLogHeight (relfinrank_bounds_of_orbit_card f j a n) ≤ U + U) : Condition (iterComp f j n) (U + U) a :=
+theorem scaleChain (h : j + n ≤ L) (k : withinBounds f j n a) (e : projLogHeight (shiftedOrbit f j a n) ≤ U + U) : Condition (iterComp f j n) (U + U) a :=
   ⟨k.iterComp.1, s.iterate_height_le_of_final_le (zero_le_one.trans s.one) h k e n.zero_le, k.iterComp.2 ▸ e⟩
 theorem admissibleSubspaceSequence_of_withinBounds (h : j + n ≤ L) (k : withinBounds f j n a) : HeightNondecreasing (iterComp f j n) U a :=
   ⟨k.iterComp.1, k.iterComp.2 ▸ s.iterate_height_le_of_final_le (s.nn _) h k (by linarith [s.one]) n.zero_le⟩

@@ -23,7 +23,7 @@ def chartDetIntegral {A T I : Type} [CommRing A] [Fintype I] [DecidableEq I] (φ
     (D : T ⊕ I × Fin n → Derivation k L L) (M : ℕ) (g : L) (O : ValuationSubring L) : Prop :=
   ∀ (l : I → Fin N) (S : I → Fin n → Fin N) (ι : I → Fin (N - (n + 1)) → J) (κ : I → Fin (N - (n + 1)) → Fin N),
     (∀ i, (∀ j, j ∈ Set.range (κ i) ↔ j ≠ l i ∧ j ∉ Set.range (S i)) ∧ x i (l i) ≠ 0 ∧ (∀ j, x i j / x i (l i) ∈ O) ∧
-      O.valuation (eval₂ φ ((x i (l i))⁻¹ • x i) (exists_eval_det_ne_zero_of_indep G (ι i) (κ i))) = 1) → O.valuation g ≤ O.valuation
+      O.valuation (eval₂ φ ((x i (l i))⁻¹ • x i) (jacobianMinor G (ι i) (κ i))) = 1) → O.valuation g ≤ O.valuation
         (Matrix.of fun u v : I × Fin n => D (.inr u) (x v.1 (S v.1 v.2) / x v.1 (l v.1))).det ^ M
 
 structure IsForm2 (κ : ℕ) (τ : Fin p → E) (y : Fin m → E) (η : Fin r × Fin n → L)

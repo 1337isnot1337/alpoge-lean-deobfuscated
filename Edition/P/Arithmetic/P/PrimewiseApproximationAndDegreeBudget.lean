@@ -28,10 +28,10 @@ def ApproximatesOnMostPrimes (S : PrimePowerApproximationData d n) (Z : σ → I
 def IsWittRepresentation (S : PrimePowerApproximationData d n) (Z : σ → IntegerObservable) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p m : ℝ) : Prop :=
   ApproximatesOnMostPrimes S Z (fun P E => S.ζ P E a) y e p m
 
-def product_le_sections (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
+def blockMinGramForm (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
 
 def hRelation3 (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ≥0) : ℝ :=
-  √(product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
+  √(blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
 
 def weightedDegreeBudget (S : PrimePowerApproximationData d n) (z : σ → ℝ) (a : σ × Fin n → ℝ≥0) : ℝ :=
   ∑ x, (a x : ℝ) * ((1 + S.hL) * ((x.2 : ℕ) + 1) * S.κ * z x.1 + S.bounds_spec) +

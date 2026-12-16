@@ -138,7 +138,7 @@ theorem Setup2.VanishingWeights.exists_digit_gram_close (w : Setup2 L) {sc : Inf
     (partitionValue (w.A.res P) fun o => dec (E o, auxMap o))
   rw [inner_comm (c), inner_comm (c), hProjProp] at habs
   have hdist : dist (partitionValue (w.A.res P) X) (partitionValue (w.A.res P) fun o => dec (E o, auxMap o)) ≤ 4 * sc.e / sc.T := by
-    have : 2 * conditionalEntropy_le_error_bound ((((P : ℕ) ^ sc.n : ℕ) : ℝ) / q) sc.T ≤ 2 * (2 * sc.e / sc.T) := by linarith
+    have : 2 * entropyScale ((((P : ℕ) ^ sc.n : ℕ) : ℝ) / q) sc.T ≤ 2 * (2 * sc.e / sc.T) := by linarith
     calc _ ≤ _ := hResBound
       _ ≤ 2 * (2 * sc.e / sc.T) := this
       _ = 4 * sc.e / sc.T := by ring

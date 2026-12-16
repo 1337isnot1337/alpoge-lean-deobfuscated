@@ -67,19 +67,19 @@ omit [IsAlgClosed k] [CharZero k] [hasGraphSizeBound k M] in
 theorem comap_mem_iff_places {W : ValuationSubring K} (hq : ∀ q : ℚ, (q : K) ∈ W) {f : L} (tr : Transcendental K f) {V : ResidualTranscendentalValuation L W}
     (hV : residualTranscendenceLocus W f = {V}) (e : ResidueField W ≃+* k) (e' : V.residueField4 ≃+* M)
     (he : ∀ a, e' (algebraMap _ _ a) = algebraMap k M (e a)) (Q : Fin m → Place2 K L) (u v : Fin m → L)
-    (hu : ∀ j, u j ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j)) ∧ (Q j).1 (u j) < 1)
-    (hWitness : ∀ j, v j ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j)) ∧ (Q j).1 (v j) < 1)
+    (hu : ∀ j, u j ∈ localizedCoordinateSubring W f (compositeValuationSubring W (Q j)) ∧ (Q j).1 (u j) < 1)
+    (hWitness : ∀ j, v j ∈ localizedCoordinateSubring W f (compositeValuationSubring W (Q j)) ∧ (Q j).1 (v j) < 1)
     (hP : ∀ j (P' : Place2 k M), P'.1 (e' (V.reduce2 (u j))) < 1 → P'.1 (e' (V.reduce2 (v j))) < 1 → P' = P j)
     (O : ValuationSubring M) : O ∈ Set.range (fun j => (P j).1.valuationSubring) ↔ O.comap e'.toRingHom ∈
-      {O | ∃ j P, O = P.1.valuationSubring ∧ GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f = compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j))} := by
+      {O | ∃ j P, O = P.1.valuationSubring ∧ GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ f = localizedCoordinateSubring W f (compositeValuationSubring W (Q j))} := by
   obtain ⟨-, -, -, b, s⟩ := h.basic K L W hq
-  have small : ∀ j p z, GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f = compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j)) → z ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j)) ∧ (Q j).1 z < 1 →
+  have small : ∀ j p z, GoodReductionData.localizedCoordinateSubring ⟨V, p⟩ f = localizedCoordinateSubring W f (compositeValuationSubring W (Q j)) → z ∈ localizedCoordinateSubring W f (compositeValuationSubring W (Q j)) ∧ (Q j).1 z < 1 →
       (transportPlace e e' he p).1 (e' (V.reduce2 z)) < 1 := fun j p z l hz => by
     rw [transport_place_apply]
     refine (((b ⟨V, p⟩).2 z).2.2.1 ((((h.valuationBounds K L W hq f tr _ (s (Q j)).1).2.2.2.2.2.2.2.1 _ (b _).1).1 l.symm z
       hz.1).2 (((s (Q j)).2 z).2.2.2 ⟨hz.2.le, ?_⟩))).2
     rw [((Q j).ev_eq_zero_iff_lt_one hz.2.le).2 hz.2]; simp
-  have key : ∀ j p, GoodReductionData.compare_of_coordinate_dependence ⟨V, p⟩ f = compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j)) → ∀ z, (P j).1 (e' z) = p.1 z := fun j p l z => by
+  have key : ∀ j p, GoodReductionData.localizedCoordinateSubring ⟨V, p⟩ f = localizedCoordinateSubring W f (compositeValuationSubring W (Q j)) → ∀ z, (P j).1 (e' z) = p.1 z := fun j p l z => by
     rw [← hP j _ (small j p _ l (hu j)) (small j p _ l (hWitness j)), transport_place_apply]
   constructor
   · rintro ⟨j, rfl⟩

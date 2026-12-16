@@ -192,7 +192,7 @@ theorem eval_shift_constraint (z : ι → ZMod (p ^ n)) (T : Finset ι) (θ : �
   have scale : (coordinateCountOverSlots dep T * s.A - θ * s.N) * σ = (coordinatesOverSlots dep T).card * P.A - θ * P.N := by
     rw [count_eq_card_filtered_digits, hA, hN]; ring
   simp only [InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, eval_M_eq_geometric_M d hB hA, eval_lower_eq_geometric_lower d hB hA hN hΔ, frame_step_eq_geometric_step d,
-    InfiniteDepthScaling.controlled_approx_of_same_point, weight, scale]
+    InfiniteDepthScaling.slotSubsetStageDatum, weight, scale]
 
 theorem eval_weight_constraint (ω : ι → ℝ≥0) (γ : ℝ) :
     (InfiniteDepthScaling.S dep s (V := ι → ZMod (p ^ n)) (.c ω γ)).eval (stageSubspace ζ E σ) =

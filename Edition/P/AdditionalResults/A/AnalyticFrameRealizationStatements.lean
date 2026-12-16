@@ -16,10 +16,10 @@ open Siegel2.hErrorNonneg2 (ComplexSubfield)
 
 variable {K : Ground2}
 abbrev mollify (A : AbelianVariety2 K) : AbelianVarietyGalois.AbelianVariety3 K := ⟨A.X, A.grp, A.proper, A.integral⟩
-def is_galois_of_algebraic_alg_closed (s : absoluteGaloisGroup K) : AbelianVarietyGalois.absoluteGaloisGroup K := ⟨s.toRingEquiv, fun z m => s.commutes ⟨z, m⟩⟩
+def toAbelianVarietyGaloisGroup (s : absoluteGaloisGroup K) : AbelianVarietyGalois.absoluteGaloisGroup K := ⟨s.toRingEquiv, fun z m => s.commutes ⟨z, m⟩⟩
 variable {A B : AbelianVariety2 K} {g g' : ℕ}
 def Real (e : Algebraic2 →+* ℂ) (Φ : LevelStructure3 A g) : Prop := ∃ F : UniformizationData (mollify A) e g, Φ.L.j = F.complex ∧
-  (∀ s, (Φ.L.ρ s).map Subtype.val = F.law (is_galois_of_algebraic_alg_closed s)) ∧
+  (∀ s, (Φ.L.ρ s).map Subtype.val = F.law (toAbelianVarietyGaloisGroup s)) ∧
     ∀ (n : ℕ+) (m : symplecticIndex g → ℤ), Φ.t n (ofAdd fun i => (m i : ZMod n)) = (F.torsion fun i => m i / n).hom
 def IsUniformizedHom {e : Algebraic2 →+* ℂ} (F : UniformizationData (mollify A) e g) (F' : UniformizationData (mollify B) e g')
     (φ : AbelianVarietyGalois.GeometricPoint2 (mollify A) →+ AbelianVarietyGalois.GeometricPoint2 (mollify B)) (a : Matrix (symplecticIndex g') (symplecticIndex g) ℤ) : Prop :=

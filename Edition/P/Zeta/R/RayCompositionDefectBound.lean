@@ -50,7 +50,7 @@ theorem dist_sq_ray_box_le_two_mul_defect {n : X} (hn : n ∈ S.baseSubmodule) {
     rw [← hDistSZ]
     gcongr
   rw [hDistYS] at hsq
-  unfold sectionMassDefect auxiliary_structure_of_components
+  unfold sectionMassDefect busemannDifference
   linarith
 
 end BusemannSystem

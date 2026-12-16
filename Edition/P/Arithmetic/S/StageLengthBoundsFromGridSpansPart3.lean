@@ -122,7 +122,7 @@ variable {ι κ : Type} [Fintype ι] [Fintype κ] {n s k : ℕ} {p : ℕ} [Fact 
 
 omit [Fintype κ] in
 theorem point_eq_of_coordinate_eq {z : ι → ResidueClosureWittVectors p} {ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)} {pl : ℕ → ι}
-    {v w : VertexInputIndex ι s (b_le_T2 ι n s k)} {l : AuxiliaryBounds ι κ Unit s}
+    {v w : VertexInputIndex ι s (vertexInputBound ι n s k)} {l : AuxiliaryBounds ι κ Unit s}
     (h : inputTupleValue (s := s) (k := k) n z ρ pl v l = inputTupleValue (s := s) (k := k) n z ρ pl w l) :
     vertexWittFamily (s := s) (k := k) n z ρ pl v l = vertexWittFamily (s := s) (k := k) n z ρ pl w l := by
   simp only [vertexWittFamily, CoordinateFamily.iterateFrobenius2, h]
@@ -150,7 +150,7 @@ def stageCoordinatePolynomial {d : ℕ} (e : ι ≃ Fin d) (ρ : κ → MvPolyno
 
 omit [Fintype κ] in
 theorem eval_stage_polynomial_at_grid {d : ℕ} (e : ι ≃ Fin d) (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι) (i : Fin s)
-    (g : ι → Fin (b_le_T2 ι n s k + 1)) (l : AuxiliaryBounds ι κ Unit s) :
+    (g : ι → Fin (vertexInputBound ι n s k + 1)) (l : AuxiliaryBounds ι κ Unit s) :
     eval (fun a => ((g (e.symm a) : ℕ) : ResidueClosureWittVectors p)) (stageCoordinatePolynomial e ρ pl i l) =
       inputTupleValue (s := s) (k := k) n z ρ pl (.inr (.inr (i, g))) l := by
   rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u <;> simp only [stageCoordinatePolynomial, inputTupleValue] <;> (try split_ifs) <;>
@@ -220,7 +220,7 @@ theorem grid_space_le_stage_of_span (hDepthBound4 : GridInterpolationBound Size2
     intro ω hω
     let g₀ : ι → Fin (homogeneous_vanish_of_generic ι n s k + 1) := fun m =>
       ⟨(ω (e m)).toNat, Nat.lt_succ_of_le (Int.toNat_le.2 (hω _).2)⟩
-    let g : ι → Fin (b_le_T2 ι n s k + 1) := extendGridIndex2 g₀
+    let g : ι → Fin (vertexInputBound ι n s k + 1) := extendGridIndex2 g₀
     have hg : ∀ a, ((ω a : ℤ) : ResidueClosureWittVectors p) = ((g (e.symm a) : ℕ) : ResidueClosureWittVectors p) := by
       intro a
       have h0 : ((g (e.symm a) : ℕ) : ℤ) = ω a := by
@@ -365,7 +365,7 @@ theorem stage_normalized_dimension_gain_bound : StageNormalizedDimensionGainBoun
           normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (leftConstraintExpr κ n x i) ≤
         (∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) *
           normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n) + 1 / (Size2.sz k : ℝ) := by
-      have h := weighted_rule_length_le (len := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y) (o := (.inl () : VertexInputIndex ι s (b_le_T2 ι n s k)))
+      have h := weighted_rule_length_le (len := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y) (o := (.inl () : VertexInputIndex ι s (vertexInputBound ι n s k)))
         (dp := dp) (e := 1 / (Size2.sz k : ℝ))
         (D := normalizedDimensionGain p (coordinateDepth ι κ Unit n s) N Y (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)) (hR _ hmem)
         (fun f hf => by obtain ⟨hAtZero3, -, rfl⟩ := List.mem_map.1 hf; rfl)

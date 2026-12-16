@@ -183,7 +183,7 @@ private noncomputable def stageResidualOrderOnLocus {k : Type u} [Field k] (μ :
 
 private theorem stage_residual_order_eq_to_iso {k : Type u} [Field k] (μ : ℕ)
     (D : MarkedBlowupStage k) {A : Scheme.{u}} (h : A = D.scheme3) :
-    stageResidualOrderOnLocus μ (D.approximable_of_good_approx (eqToIso h)) = stageResidualOrderOnLocus μ D := by
+    stageResidualOrderOnLocus μ (D.transport (eqToIso h)) = stageResidualOrderOnLocus μ D := by
   subst h
   exact congrArg (stageResidualOrderOnLocus μ) (MarkedBlowupStage.transport_refl D)
 

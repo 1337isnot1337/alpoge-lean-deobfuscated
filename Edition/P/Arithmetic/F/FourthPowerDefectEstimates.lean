@@ -11,7 +11,7 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 variable {C : CurveData K t} {μ φ a δ : nuUnitBall K t}
 namespace NormalForm2

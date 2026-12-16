@@ -254,7 +254,7 @@ theorem threshold_leaves_of_profile_approx (hR : ParameterizedProfileApproximati
   have hTwoMCastLeSqrtS : ((2 * m : ℕ) : ℝ) ≤ Real.sqrt S := by push_cast; linarith
   have hPrimeSumCondition : w.Has2 ω S (2 * m) (fun (_ : Nat.Primes) (_ : Unit) => ∑ B ∈ Finset.Icc 2 (blockParam m),
         (Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) * bandGain B).toNNReal •
-          iterate_bound_of_nonneg_gain (rampDefectProfile k (thresholdScale m wd r B)) (1 / (2 * ((B + 5 : ℕ) : ℝ))) (sampleCount B)) (fun _ => q₁)
+          thresholdProfile (rampDefectProfile k (thresholdScale m wd r B)) (1 / (2 * ((B + 5 : ℕ) : ℝ))) (sampleCount B)) (fun _ => q₁)
       (∑ B ∈ Finset.Icc 2 (blockParam m),
         (((Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) * bandGain B).toNNReal : ℝ≥0) : ℝ) *
           ((sampleCount B : ℝ) * thresholdScale m wd r B * (2 * m * ℓ ^ 2) * ℓ ^ c) + S ^ 30)
@@ -269,7 +269,7 @@ theorem threshold_leaves_of_profile_approx (hR : ParameterizedProfileApproximati
           linarith [hreg.2.1])
   have hPrimeSumFunction : (fun (_ : Nat.Primes) (_ : Unit) => ∑ B ∈ Finset.Icc 2 (blockParam m),
         (Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) * bandGain B).toNNReal •
-          iterate_bound_of_nonneg_gain (rampDefectProfile k (thresholdScale m wd r B)) (1 / (2 * ((B + 5 : ℕ) : ℝ))) (sampleCount B)) =
+          thresholdProfile (rampDefectProfile k (thresholdScale m wd r B)) (1 / (2 * ((B + 5 : ℕ) : ℝ))) (sampleCount B)) =
       fun (_ : Nat.Primes) (_ : Unit) => fun i μ => (weightedThresholdSum m k wd r μ i).toNNReal := by
     funext P u i μ
     apply NNReal.coe_injective

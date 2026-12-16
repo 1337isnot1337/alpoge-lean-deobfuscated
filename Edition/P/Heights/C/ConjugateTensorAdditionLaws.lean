@@ -13,12 +13,12 @@ open Module Matrix
 variable {ι T : Type}
 
 theorem tensor_pow_conjugate_tensor (s : Q ≃+* Q) (e : ℕ) (u u' : ι → Q) :
-    degree_le_of_bounded_shear e (toTensor2 u (s ∘ u')) = fun W => degree_le_of_bounded_shear e u (Prod.fst ∘ W) * s (degree_le_of_bounded_shear e u' (Prod.snd ∘ W)) := by
+    tensorPower e (toTensor2 u (s ∘ u')) = fun W => tensorPower e u (Prod.fst ∘ W) * s (tensorPower e u' (Prod.snd ∘ W)) := by
   funext W
-  simp only [degree_le_of_bounded_shear, toTensor2, Function.comp_apply, map_prod, Finset.prod_mul_distrib]
+  simp only [tensorPower, toTensor2, Function.comp_apply, map_prod, Finset.prod_mul_distrib]
 
 theorem tensor_pow_conjugate_pair (x : T → ι → Q) (s : Q ≃+* Q) (e : ℕ) (p : T × T) :
-    degree_le_of_bounded_shear e (hGram x s p) = fun W => degree_le_of_bounded_shear e (x p.1) (Prod.fst ∘ W) * s (degree_le_of_bounded_shear e (x p.2) (Prod.snd ∘ W)) :=
+    tensorPower e (hGram x s p) = fun W => tensorPower e (x p.1) (Prod.fst ∘ W) * s (tensorPower e (x p.2) (Prod.snd ∘ W)) :=
   tensor_pow_conjugate_tensor s e (x p.1) (x p.2)
 
 def pairedWordEquiv (ι : Type) : ((Fin 2 → ι) × (Fin 2 → ι)) × ((Fin 2 → ι) × (Fin 2 → ι)) ≃
@@ -132,9 +132,9 @@ theorem conjugate_tensor_preserves_span_bound [AddCommGroup T] (x : T → ι →
     simp only [conjugateTensor, row, tensor_pow_conjugate_pair]
     simp only [toTensor2, Prod.smul_fst, Prod.smul_snd, map_mul]
     ring
-  have e2 : Set.range (fun (w : Fin (a * 4 ^ ν + b) → ι × ι) (z : T × T) => degree_le_of_bounded_shear (a * 4 ^ ν + b) (hGram x s z) w) =
-      Set.image2 (conjugateTensor s) (Set.range fun (w : Fin (a * 4 ^ ν + b) → ι) (z : T) => degree_le_of_bounded_shear (a * 4 ^ ν + b) (x z) w)
-        (Set.range fun (w : Fin (a * 4 ^ ν + b) → ι) (z : T) => degree_le_of_bounded_shear (a * 4 ^ ν + b) (x z) w) := by
+  have e2 : Set.range (fun (w : Fin (a * 4 ^ ν + b) → ι × ι) (z : T × T) => tensorPower (a * 4 ^ ν + b) (hGram x s z) w) =
+      Set.image2 (conjugateTensor s) (Set.range fun (w : Fin (a * 4 ^ ν + b) → ι) (z : T) => tensorPower (a * 4 ^ ν + b) (x z) w)
+        (Set.range fun (w : Fin (a * 4 ^ ν + b) → ι) (z : T) => tensorPower (a * 4 ^ ν + b) (x z) w) := by
     refine range_eq_image2_of_joint_surjective _ _ _ (fun w => Prod.fst ∘ w) (fun w => Prod.snd ∘ w)
       (fun w => ?_) (fun k₁ k₂ => ⟨fun i => (k₁ i, k₂ i), rfl, rfl⟩)
     funext z
@@ -142,7 +142,7 @@ theorem conjugate_tensor_preserves_span_bound [AddCommGroup T] (x : T → ι →
   show Submodule.span Q (Set.range fun (J : (Fin a → ι × ι) × (Fin b → ι × ι)) (z : T × T) =>
         c z.1 * s (c z.2) * row (hGram x s) (2 ^ ν) a b z J) =
       Submodule.span Q (Set.range fun (w : Fin (a * 4 ^ ν + b) → ι × ι) (z : T × T) =>
-        degree_le_of_bounded_shear (a * 4 ^ ν + b) (hGram x s z) w)
+        tensorPower (a * 4 ^ ν + b) (hGram x s z) w)
   rw [e1, e2]
   exact twisted_product_span_congr s hcSpec
 

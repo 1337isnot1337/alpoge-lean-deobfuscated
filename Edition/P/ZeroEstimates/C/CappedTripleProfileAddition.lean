@@ -124,7 +124,7 @@ theorem Setup2.Has2.min_one_add_three {w : Setup2 L} {ω : PrimeWeights2} {S G :
   · rw [not_nonempty_iff] at hNonzero
     intro X hX
     have hUniformEstimate : ∀ {b : Nat.Primes → σ → ℕ → ℝ → ℝ≥0} {B e : ℝ},
-        w.HasWeightedApprox ω S n b (fun α o => lift2 (w.right_independent_of_basis_change β) (X α o)) B e → 0 ≤ e := by
+        w.HasWeightedApprox ω S n b (fun α o => lift2 (w.galoisConjugateBasis β) (X α o)) B e → 0 ≤ e := by
       intro b B e hb
       obtain ⟨y, f, -, hFNonneg, hfe, -⟩ := hb
       exact le_trans (Finset.sum_nonneg fun P _ => mul_nonneg (ω.nonneg P) (hFNonneg P)) hfe

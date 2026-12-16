@@ -162,8 +162,8 @@ theorem local_model_log_estimate (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A) 
         (∀ a, ∃ ρ : F, w (u (false, integerShift.real) * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧
       ∀ l, w ((C * V) a l / x l - ρ * integerShift.e l) ≤ 1) → O ≤ -log (w C.det)) :
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors (normalizedColumnExchange2 ε x V A ν) W ∧
-      (∀ i, w (differenceQuotient u κ.real (κ.int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange2 ε x V A ν) i)) ≤ 1) ∧
-      log (w (differenceQuotient u κ.real (κ.auxiliary_structure_of_components (normalizedColumnExchange2 ε x V A ν) D W l'))) + l' * O ≤
+      (∀ i, w (differenceQuotient u κ.real (κ.differenceQuotientData (normalizedColumnExchange2 ε x V A ν) i)) ≤ 1) ∧
+      log (w (differenceQuotient u κ.real (κ.scaledQuotientTuple (normalizedColumnExchange2 ε x V A ν) D W l'))) + l' * O ≤
         D * log (w (∏ l, x l)) - l' * log (w (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w (u (true, integerShift.real))) +
           (integerShift.sideLength2 D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
@@ -214,7 +214,7 @@ theorem local_model_log_estimate (hHeight35 : IsTangentFrameAt 𝓛 c₀ x V A) 
     log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
         log_div (by positivity) (by positivity),
     log_mul (by positivity) (by positivity), log_pow, log_pow, log_pow, log_zpow, log_zpow]
-  simp only [GaussianRayAgreement.auxiliary_structure_of_components]
+  simp only [GaussianRayAgreement.scaledQuotientTuple]
   push_cast
   linear_combination (l' : ℝ) * h₁ - (l' : ℝ) * h₂ + mul_le_mul_of_nonneg_left h₃
       (Nat.cast_nonneg (α := ℝ) l')
@@ -270,7 +270,7 @@ private theorem option_eval_eq_of_representation {Φ : Type} {v : Φ → F} {b :
 private theorem regular_denominator_ne_zero {σ : Type} [Fintype σ] [DecidableEq σ] {s s' r r' W : ℕ}
     {κ : GaussianRayAgreement σ s s' r}
     {z : GaussianRayData (σ ⊕ Fin r) s s' r' F} (h : κ.BoundedWithUnitMinors z W) (hx : ∀ l, z.x l ≠ 0) : ∀ i,
-        (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 ≠ 0 := by
+        (κ.differenceQuotientData z i).2.1 ≠ 0 := by
   rintro ((((_ | l) | l) | ⟨_ | l, a | j⟩) | (_ | j))
   exacts [one_ne_zero, one_ne_zero, hx l, one_ne_zero, (h.2.2 _).ne_zero, h.2.1.ne_zero,
       (h.2.2 _).ne_zero, one_ne_zero,
@@ -383,8 +383,8 @@ theorem arithmetic_model_gate : TangentHeightAuxiliaryReduction2 := by
   · exact_mod_cast (by omega : 6 * K + 1 ≤ g₂)
   · exact (congrArg w (hRepVal _ i)).trans_le (hf₀ w ▸ u₃ w i)
   · exact (congrArg w (hRepVal _ i)).trans_le (hf₁ w ▸ u₄ w i)
-  · have e : ∀ f, 𝒩.classes.auxiliary_structure_of_components v u f = _ := auxiliary_structure_of_components
-    have h : Module.finrank ℚ F * J ≤ negLogPlaceSum (𝒩.classes.auxiliary_structure_of_components v u) f₀ f₁ := by
+  · have e : ∀ f, 𝒩.classes.evalBeta v u f = _ := auxiliary_structure_of_components
+    have h : Module.finrank ℚ F * J ≤ negLogPlaceSum (𝒩.classes.evalBeta v u) f₀ f₁ := by
       simpa only [negLogPlaceSum, e, hf₀, hf₁] using u₅
     exact h.trans (le_mul_of_one_le_left ((mul_nonneg (Nat.cast_nonneg _) hJNonneg).trans h)
         (Nat.one_le_cast.2 (by omega)))

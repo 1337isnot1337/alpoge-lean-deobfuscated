@@ -47,8 +47,8 @@ private theorem binEntropy_le_three_sqrt {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 
   nlinarith [Real.mul_self_sqrt h0, Real.sqrt_nonneg x]
 
 theorem entropy_error_le {x T u : ℝ} (h0 : 0 ≤ x) (hu : 0 ≤ u) (h12 : x ≤ 1 / 2) (hx : x ≤ 2 * u ^ 4)
-    (hXLeT2 : x * T ≤ √x) : conditionalEntropy_le_error_bound x T ≤ 3 * u := by
-  unfold conditionalEntropy_le_error_bound
+    (hXLeT2 : x * T ≤ √x) : entropyScale x T ≤ 3 * u := by
+  unfold entropyScale
   have hb := binEntropy_le_three_sqrt h0 h12
   have hsx : √x ≤ 2 * u ^ 2 := by
     rw [show 2 * u ^ 2 = √((2 * u ^ 2) ^ 2) from (Real.sqrt_sq (by positivity)).symm]

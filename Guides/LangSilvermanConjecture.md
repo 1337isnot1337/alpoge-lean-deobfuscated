@@ -396,10 +396,46 @@ relative bound
 ([reduction_main](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L14-L51))
 then applies. Its proof writes the discriminant of $L$ through the norm $n$ of the
 different ideal. A prime dividing $n$ ramifies, so it divides $N$. Each prime
-exponent in the discriminant is at most $[L:\mathbb Q]^2$, cited by statement, so
+exponent in the discriminant is at most $[L:\mathbb Q]^2$, as traced next, so
 $n$ divides $N^{[L:\mathbb Q]^2}$ and $\log n\le[L:\mathbb Q]^2\log N$. The tower
 formula for discriminants identifies $[L:\mathbb Q]$ times the normalized difference with $\log n$, which
 gives the stated bound with room to spare.
+
+*Why each prime exponent is at most the degree squared.*
+[discr_factorization_le_degree_sq](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L225-L246)
+(`P.M45138 220–241`) proves it for any number field $K$ of degree $n$ and any
+prime $p$, without any restriction on ramification. Put $q=p^n$, so $n<q$. The absolute value of the discriminant
+is the norm of the different ideal, and the norm of $(q)$ has $p$-exponent
+exactly $n\cdot n$. So it suffices to compare the different with $(q)$ prime by
+prime.
+
+1. **Reduction to primes above $p$.** If every prime $P$ above $p$ occurs in the
+   different at most as often as in $(q)$, then the $p$-exponents of the norms
+   compare the same way
+   ([absNorm_factorization_le_of_counts](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L173-L223), `P.M45138 168–218`).
+   The factors above $p$ multiply to a divisor of $(q)$, and the other factors
+   have norm prime to $p$.
+2. **A nonzero idempotent modulo $q$.** Write $(q)=P^jQ$ with $Q$ prime to $P$,
+   and suppose $P^j$ divides the different. The Chinese remainder theorem gives
+   $x\in Q$ with $1-x\in P^j$. Then $x^2-x\in(q)$ but $x\notin(q)$, so
+   $1\otimes x$ is a nonzero idempotent of $\mathbb Z/q\otimes\mathcal O_K$
+   ([lines 116–159](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L116-L159)). That ring is free of rank $n$ over
+   $\mathbb Z/q$, and $\mathbb Z/q$ is local because every element is a unit or
+   reduces to $0$ modulo $p$
+   ([isLocalRing_zmod_prime_pow](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L16-L33), `P.M45138 11–28`).
+3. **Its trace is a small positive integer.** Over a local ring, multiplication
+   by a nonzero idempotent is a projection whose image is a free summand. Its
+   trace is the rank $r$ of that image, with $1\le r\le n$
+   ([trace_idempotent_eq_bounded_rank](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L35-L73), `P.M45138 30–68`). The
+   trace commutes with base change to $\mathbb Z/q$
+   ([trace_baseChange_zmod](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L77-L84), `P.M45138 72–79`), so
+   $\operatorname{Tr}(x)\equiv r\pmod q$. Since $0<r\le n<q$, $q$ does not
+   divide $\operatorname{Tr}(x)$.
+4. **Contradiction.** For $x\in Q$ with trace outside $(q)$, the library lemma
+   `not_dvd_differentIdeal_of_intTrace_not_mem` says $P^j$ does not divide the
+   different. So $P$ occurs in the different fewer than $j$ times
+   ([different_count_lt_prime_pow_count](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L101-L171), `P.M45138 96–166`),
+   and step 1 gives the exponent bound $n^2$.
 
 *Where the integral charts come from.*
 [realization_of_degree_and_period_data](../Edition/P/AdditionalResults/P/PeriodLatticeRealizationAssembly.lean#L12-L42)
@@ -414,7 +450,66 @@ to integral coefficients, keeping positive degree and separability. Integral
 specialization then gives a monic polynomial and a denominator $n$. The chart
 denominator is $4^Gm^2n$. Its logarithm fits the slot degree bound by tower growth.
 The addition law is scaled by $n$, and chart bounds follow, with roots extracted
-from the separable relations. The five period lattice inputs stay cited by statement.
+from the separable relations. Denominator clearing and the torsion value bound are
+traced next. The other three period lattice inputs stay cited by statement.
+
+*How denominator clearing is proved.*
+The statement has two halves
+([statement](../Edition/P/Periods/G/GeneralPipelineStatements.lean#L55-L58), `P.M52151 49–52`), and
+[clear](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L165-L208) (`P.M79756 159–202`) proves both.
+
+For $y\ne0$, the first half finds $d\ne0$ such that every $dy_i$ is an algebraic integer whose
+conjugates all have modulus at most the multiplicative height $H(y)$
+([exists_denominator_norm_le_mulHeight](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L77-L161), `P.M79756 71–155`).
+The house is then at most $H(y)\le H(y)^2=\exp(2h(y))$
+([lines 167–175](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L167-L175)).
+
+* Divide by a nonzero coordinate $y_{b_0}$ and multiply by the product $N$ of the rational denominators of the ratios. The vector $a=Ny/y_{b_0}$ is integral, and $a_{b_0}=N$ ([lines 79–95](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L79-L95)).
+* The ideal $I$ generated by the $a_b$ contains $N$, so $(N)=IJ$ for an ideal $J$. Comparing norms gives $\mathrm N(I)\,\mathrm N(J)=N^{[L:\mathbb Q]}$. The identity $\mathrm N(I)\,F=1$ for the finite places gives $\mathrm N(J)=N^{[L:\mathbb Q]}F$, where $F$ is the finite part of the height of $a$ ([lines 96–119](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L96-L119)).
+* Since $\mathrm N(J)\in J$, each $\mathrm N(J)\,a_b$ lies in $IJ=(N)$. So $d=\mathrm N(J)/y_{b_0}$ makes $dy_b=\mathrm N(J)\,a_b/N$ an algebraic integer ([lines 120–138](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L120-L138)).
+* The height $H(y)=H(a)$ is $F$ times the product over infinite places of $M_v=\max_b|a_b|_v$, each to its local degree. Each $M_v$ is at least $N$, because $a_{b_0}=N$ ([lines 139–161](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L139-L161)). At the place $w$ of $\varphi$ we also have $|\varphi(a_b)|\le M_w$. Replacing all but one factor of $N^{[L:\mathbb Q]}$ by the matching $M_v$ gives $N^{[L:\mathbb Q]}|\varphi(a_b)|\le N\prod_vM_v^{n_v}$ ([pow_finrank_mul_le_prod](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L58-L75), `P.M79756 52–69`). Multiplying by $F/N$ and using the formula for $\mathrm N(J)$ gives $|\varphi(dy_b)|\le H(y)$.
+
+The second half starts from algebraic integers $y_i$ with house at most $e^H$, where $H\ge0$.
+For each nonzero $y_i$, the norm $n_i$ of the principal ideal $(y_i)$ lies in that
+ideal, so $y_ic=n_i$ for an algebraic integer $c$, and $n_i$ is at most the house of
+$y_i$ to the power $[L:\mathbb Q]$
+([exists_nat_multiple_bounded](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L24-L53), `P.M79756 18–47`).
+Taking logarithms gives $\log n_i\le[L:\mathbb Q]H$
+([lines 176–189](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L176-L189)).
+Take $n_i=1$ when $y_i=0$. The product $m=\prod_in_i$ then has $\log m\le|\kappa|\,[L:\mathbb Q]H$, and each
+nonzero $y_i$ divides it
+([lines 190–208](../Edition/P/Periods/D/DenominatorClearingByHouse.lean#L190-L208)).
+
+*How the torsion value bound is proved.*
+[theta_height_at_division_points](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L51-L66) (`P.M55249 46–61`)
+proves the torsion value height bound
+([statement](../Edition/P/Periods/T/ThetaNullHeightStatements.lean#L64-L65), `P.M58505 58–59`).
+Given level-$M$ theta null values $y$ over $L$ with $M\ne0$ and $N\mid M$, the level-$N$ theta
+values at an $M$-division point are represented over $L$ by some $x$ with
+$h(x)\le h(y)$.
+
+Each such value is a root of unity times a level-$M$ theta null value
+([theta_division_eq_phase_mul_value](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L24-L49), `P.M55249 19–44`).
+The division point plus the characteristic is $1/M$ times an integer vector
+([lines 32–36](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L32-L36)).
+Reducing that vector modulo $M$ gives a level-$M$ characteristic $r$ and a lattice
+vector $q$
+([lines 37–42](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L37-L42)).
+The translation formula and the lattice shift law then produce the factor
+$e^{\pi i n/M^2}$ for an explicit integer $n$
+([lines 43–49](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L43-L49)).
+
+The field $L$ contains a $\zeta$ that the embedding sends to $e^{\pi i/M^2}$, so
+$\zeta^{2M^2}=1$
+([lines 56–59](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L56-L59)).
+Then $x_b=\zeta^{n_b}y_{r_b}$ represents the division values with the same scalar as
+$y$
+([lines 60–62](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L60-L62)).
+Every absolute value is $1$ at $\zeta$, so $x$ has the same absolute values as the
+reindexed family $y\circ r$, and the two heights agree
+([log_height_eq_of_abs_eq](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L12-L19), `P.M55249 7–14`).
+Reindexing the coordinates of $y$ cannot raise the height
+([lines 63–66](../Edition/P/Periods/T/ThetaHeightAtDivisionPoints.lean#L63-L66)).
 
 *Transfer bound.*
 [HeightTransferViaPeriodRepresentation](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L17-L20):

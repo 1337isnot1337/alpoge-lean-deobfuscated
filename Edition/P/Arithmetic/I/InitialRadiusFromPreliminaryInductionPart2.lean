@@ -10,7 +10,7 @@ open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.CoordinateModels MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input invLogPow)
+open ArithmeticCore.Scales (logT tOfScale invLogPow)
 open ArithmeticCore.E.PreliminaryApproximation (hasLevelRealization ScaleAssumptions PairedLevelSystems levelApproxInvariant)
 
 namespace initialApproxOfPreliminaries
@@ -24,7 +24,7 @@ theorem good_approx_of_preliminary_induction (num : PreliminaryApproximation.Pri
         (hA : d.DegreeEstimates C) (adm : ScaleAssumptions n 6 s)
     (hLevelRealization : ∀ p, hasLevelRealization (𝒮 p)) {j : ℕ} (hj : j ≤ n) (V : SampleDomain → ℤ) (hV : HasUniformPrimePowerApproximations s n 10 V)
     (sz : ∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 (ex n j)) :
-    ∃ y, IsRat d y (encoding_of_combined_input s + 1) (s.lam ^ 256) ∧ ArithmeticCore.Scales.GoodApprox 𝒮 (invLogPow s 6)
+    ∃ y, IsRat d y (tOfScale s + 1) (s.lam ^ 256) ∧ ArithmeticCore.Scales.GoodApprox 𝒮 (invLogPow s 6)
         (invLogPow s 6) y (fun p => (𝒮 p).T.G j) V := by
   have pos := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_pos s adm.ok
   have e : ((s.lambdaNNReal : ℝ≥0) : ℝ) = s.lam := Real.coe_toNNReal _ (by linarith [pos.1, pos.2.1])

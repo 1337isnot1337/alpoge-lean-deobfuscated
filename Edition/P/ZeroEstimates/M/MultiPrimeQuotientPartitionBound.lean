@@ -43,7 +43,7 @@ theorem padded_partition_entropy_sum_le (w : Setup2) {σ : Type} [Fintype σ] [D
       ∑ P ∈ Ps, Real.log P *
         (∑ copyIndex2 : σ × Fin N, s copyIndex2.1 P * Real.log P + radius7 P * (Fintype.card (σ × Fin N) *
           (3 * (T ^ 20)⁻¹ + 4 * (2 * T) / (2 * ⌈T ^ 3⌉₊ : ℕ) + 10 * (2 * ⌈T ^ 3⌉₊ : ℕ) * (2 * T) *
-            ((T ^ 20)⁻¹ + 2 * conditionalEntropy_le_error_bound (2 * (T ^ 40)⁻¹) (2 * T)))) +
+            ((T ^ 20)⁻¹ + 2 * entropyScale (2 * (T ^ 40)⁻¹) (2 * T)))) +
           2 * norm2 (coneSum Finset.univ (fun k : σ × Fin N => S k.1 (inputs2 k)) ⊞₂
             (2 * (⌈T ^ 3⌉₊ : ℝ≥0)) • partitionValue w.A.toEquivariantModel
               (fun ω (k : σ × Fin N) => (inputs2 k ω).val / Ω k.1)).center2) ∧

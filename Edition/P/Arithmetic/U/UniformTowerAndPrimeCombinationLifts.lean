@@ -153,7 +153,7 @@ theorem prime_combination_lifts_of_params {A : ArithmeticModel} (d : DegreeTheor
       _ ≤ J := by rwa [← pow_mul]
   have H := fun l hl hl' => all ⟨J, l⟩ (ok l hl hl')
   clear all ok hT hLogPowLe4 hSevenLeT
-  have e_t : ∀ s : Sc, encoding_of_combined_input s = t := fun _ => rfl
+  have e_t : ∀ s : Sc, tOfScale s = t := fun _ => rfl
   intro Λ hΛ hd
   have hη : (0 : ℝ) < t⁻¹ ^ 2 := by positivity
   have hInvSqLt : t⁻¹ ^ 2 < 1 / 4 := by

@@ -92,7 +92,7 @@ theorem exists_shift_le : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c → ∀ (w : Z
       (fun a d => CarryCounting.carry_mem_unit_box hNOneLeN a d) hScaledRatioNonneg hτ hh A X hX2
     simp only [CarryCounting.gridLift_shift_eq, ZetaTheory.BlockIndex3.RowTransformLinear.prefixRows_sub, ZetaTheory.BlockIndex3.RowTransformLinear.prefixRows_add, id]
   have hright : ControlledApprox (StructuralData.scaledPartitionFamily (w := w) (m : ℝ≥0) : StructuralData w (CoordIndex2 κ m → ZMod N₁))
-      (chain_of_normal (fun _ => fibreReweight (w := w) 1 (id : (CoordIndex2 κ m → ZMod N₁) → CoordIndex2 κ m → ZMod N₁)) m) 0 := by
+      (chainPartialSum (fun _ => fibreReweight (w := w) 1 (id : (CoordIndex2 κ m → ZMod N₁) → CoordIndex2 κ m → ZMod N₁)) m) 0 := by
     intro X hX
     have h := shifted_filter_controlled (w := w) (Nat.zero_le m) (0 : ℤ)
       (fun (_ : CoordIndex2 κ m → ZMod N₁) (_ : Unit × Fin (0 + 1)) => (0 : ℤ)) X hX

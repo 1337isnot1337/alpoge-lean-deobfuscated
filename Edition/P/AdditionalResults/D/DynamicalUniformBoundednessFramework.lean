@@ -20,7 +20,7 @@ variable {K : Type} [Field K] {de : ℕ}
 
 def projRatio (v : Fin 2 → K) : Option K := if v 1 = 0 then none else some (v 0 / v 1)
 
-def commutant_bound_of_pow_sub (f : HomogeneousMap2 K de) (x : Option K) : Option K := projRatio (f.act2 (projCoords x))
+def evalProjective (f : HomogeneousMap2 K de) (x : Option K) : Option K := projRatio (f.act2 (projCoords x))
 
 def dehomogenize3 (F : MvPolynomial (Fin 2) K) : K[X] := MvPolynomial.aeval ![X, 1] F
 
@@ -89,10 +89,10 @@ def UniformSmallHeightBasisAndInterpolation : Prop := ∀ de, 2 ≤ de → ∃ C
 
 def fieldOfDefinitionDescent : Prop := ∀ (K' K : Type) [Field K'] [NumberField K'] [Field K] [NumberField K] (s : K' →+* K) (de : ℕ)
   (g : HomogeneousMap2 K de) (T : Finset (Option K')), 2 * de < T.card →
-  (∀ x ∈ T, ∃ y : Option K', commutant_bound_of_pow_sub g (x.map s) = y.map s) → ∃ f : HomogeneousMap2 K' de, IsScalarBaseChange s f g
+  (∀ x ∈ T, ∃ y : Option K', evalProjective g (x.map s) = y.map s) → ∃ f : HomogeneousMap2 K' de, IsScalarBaseChange s f g
 
 def fibreCardLeDegree : Prop := ∀ (K : Type) [Field K] (de : ℕ) (f : HomogeneousMap2 K de) (y : Option K) (T : Finset (Option K)), 1 ≤ de →
-  (∀ x ∈ T, commutant_bound_of_pow_sub f x = y) → T.card ≤ de
+  (∀ x ∈ T, evalProjective f x = y) → T.card ≤ de
 
 def BilinearRelationGivesEqualizer : Prop := ∀ (K L : Type) [Field K] [Field L] (σ σ' : K →+* L) (a b c e : L) (X : Finset K), 3 ≤ X.card →
   ¬ (a = 0 ∧ b = 0 ∧ c = 0 ∧ e = 0) → (∀ x ∈ X, a * σ x * σ' x + b * σ x + c * σ' x + e = 0) →

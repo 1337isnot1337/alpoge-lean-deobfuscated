@@ -48,11 +48,11 @@ variable {R : GrowthScale} (S : AdmissibleModelData R)
 include S in
 theorem eventually_entropy_error_bounds {q : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ c)
     (hq : ∀ᶠ i in (R.U : Filter ℕ), Real.log (q i) ≤ c * Real.log (R.J i)) : ∀ᶠ i in (R.U : Filter ℕ),
-    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) ∧
-    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) * √(Real.log (q i)) ≤ √(1 / R.encoding_of_combined_input i) := by
+    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) ≤ √(1 / R.twentiethRoot i) ∧
+    √(Real.binEntropy (1 / R.J i) + 3 * (1 / R.J i) * Real.log (q i)) * √(Real.log (q i)) ≤ √(1 / R.twentiethRoot i) := by
   filter_upwards [hq, S.eventually_lambda_bounds, R.eventually_le_twentieth_root (2 + 3 * c), R.eventually_twentieth_root_identities, GrowthScale.tendsto_scale_atTop.eventually_gt_atTop 1] with
     i hq ⟨l₁, l₂⟩ hScaledBound ⟨e, _⟩ hOneLeJ
-  set t := R.encoding_of_combined_input i
+  set t := R.twentiethRoot i
   have t1 : 1 ≤ t := by linarith
   have hLogJLe : Real.log (R.J i) ≤ t := l₁.trans l₂
   have lq : Real.log (q i) ≤ c * t := hq.trans (by gcongr)
@@ -73,7 +73,7 @@ theorem eventually_entropy_error_bounds {q : ℕ → ℕ} {c : ℝ} (hc : 0 ≤ 
     _ ≤ _ := hPowRatioLe 4 (by norm_num)
 
 theorem _root_.AuxiliaryTheory.GrowthScaleModels.GrowthScale.tendsto_sqrt_inv_twentieth_root (R : GrowthScale) :
-    Tendsto (fun i => √(1 / R.encoding_of_combined_input i)) (R.U : Filter ℕ) (𝓝 0) := by
+    Tendsto (fun i => √(1 / R.twentiethRoot i)) (R.U : Filter ℕ) (𝓝 0) := by
   simpa using ((tendsto_atTop.2 R.eventually_le_twentieth_root).const_div_atTop 1).sqrt
 
 theorem ControlledApprox.tendsto_scaled_norm {S : AdmissibleModelData R} {w w' : S.PrimeFiltrationFamily} (h : S.ControlledApprox w w') {s : ℝ}

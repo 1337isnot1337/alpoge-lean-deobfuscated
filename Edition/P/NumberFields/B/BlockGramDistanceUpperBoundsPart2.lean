@@ -25,11 +25,11 @@ private lemma sum_same_block_abs_mul (S : IntervalDimensionModel A n) (c : σ ×
     simp [Ne.symm hβ]
 
 private lemma gram_self_le_sum_sq_sum_abs (S : IntervalDimensionModel A n) (c : σ × Fin n → ℝ) :
-    product_le_sections S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
+    blockMinGramForm S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
   have hκ := S.kappa_nonneg3
-  have step : product_le_sections S c c ≤
+  have step : blockMinGramForm S c c ≤
       ∑ x, ∑ y, (if x.1 = y.1 then (n : ℝ) * S.κ * (|c x| * |c y|) else 0) := by
-    unfold product_le_sections
+    unfold blockMinGramForm
     refine Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ => ?_
     unfold blockMinGram
     split_ifs with h
@@ -56,7 +56,7 @@ private lemma block_distance_sq_le (S : IntervalDimensionModel A n) (a b : σ ×
   have hR : 0 ≤ (n : ℝ) * S.κ * ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 := by
     have := S.kappa_nonneg3; positivity
   unfold hRelation3
-  by_cases h0 : 0 ≤ product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x
+  by_cases h0 : 0 ≤ blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x
   · rw [Real.sq_sqrt h0]; exact key
   · rw [Real.sqrt_eq_zero'.mpr (not_le.mp h0).le]; simpa using hR
 
@@ -74,7 +74,7 @@ private lemma block_distance_zero_le (S : IntervalDimensionModel A n) (a : σ ×
   exact (pow_le_pow_iff_left₀ (Real.sqrt_nonneg _) (by positivity) two_ne_zero).1 hsq
 
 private lemma block_distance_self (S : IntervalDimensionModel A n) (a : σ × Fin n → ℝ≥0) : hRelation3 S a a = 0 := by
-  simp [hRelation3, product_le_sections]
+  simp [hRelation3, blockMinGramForm]
 
 theorem block_gram_distance_bounds : BlockGramDistanceBounds := fun S _ _ _ a b =>
   ⟨block_distance_sq_le S a b, block_distance_zero_le S a, block_distance_self S a⟩

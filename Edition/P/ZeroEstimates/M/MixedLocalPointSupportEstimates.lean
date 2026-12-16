@@ -60,7 +60,7 @@ theorem weightedSupport_sieveCone_ge (hq : ∀ α, q α = Ω α * v α) (S : ∀
           ((r : ℝ≥0) • partitionValue w.A.toEquivariantModel (fun ω α => digitQuotient (Ω α) (v α) (X α) ω)) ≤
       ∑ P ∈ Ps, Real.log P * (∑ α, (s P α : ℝ) * Real.log P +
         radius7 P * (Fintype.card σ * (κ₂ + 2 * κ₁ + 4 * T / (2 * r : ℕ) +
-          10 * (2 * r : ℕ) * T * (σ₀ + 2 * conditionalEntropy_le_error_bound (2 * τ) T))) +
+          10 * (2 * r : ℕ) * T * (σ₀ + 2 * entropyScale (2 * τ) T))) +
         2 * norm2 (coneSum Finset.univ (fun α => S α (X α)) ⊞₂
           ((2 * r : ℕ) : ℝ≥0) • partitionValue w.A.toEquivariantModel (fun ω α => digitQuotient (Ω α) (v α) (X α) ω)).center2) := by
   classical

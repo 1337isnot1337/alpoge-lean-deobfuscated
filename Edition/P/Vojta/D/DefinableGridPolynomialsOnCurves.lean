@@ -20,22 +20,22 @@ theorem definable_family_precomp {Γ : GaussianRayAgreement} {W W' : Γ.P → Ty
     (f : ∀ π, W π → W' π) : IsDefinableFamily Γ W fun π x w => a π x (f π w) := IsDefinableValue.pull h (mapStepIndex Γ f)
 
 theorem definable_forall_ext (hD : DefinableLogic) {Γ : GaussianRayAgreement} {W : Γ.P → Type} {R : ∀ π, Γ.X π → (W π → ℂ) → Prop}
-    (h : UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => R π x.1 x.2) : UniformlyDefinable Γ fun π x => ∀ a, R π x a :=
-  hD.existsFunction fun _ ρ _ ha => hD.subst (R := fun π x b => R (ρ.par π) (ρ.pt x) b) (h.pull (ρ.discriminant_estimates_le_bound W)) ha
+    (h : UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => R π x.1 x.2) : UniformlyDefinable Γ fun π x => ∀ a, R π x a :=
+  hD.existsFunction fun _ ρ _ ha => hD.subst (R := fun π x b => R (ρ.par π) (ρ.pt x) b) (h.pull (ρ.adjoinCoordinates W)) ha
 
 theorem definable_exists_ext (hD : DefinableLogic) {Γ : GaussianRayAgreement} {W : Γ.P → Type} {R : ∀ π, Γ.X π → (W π → ℂ) → Prop}
-    (h : UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => R π x.1 x.2) : UniformlyDefinable Γ fun π x => ∃ a, R π x a :=
-  hD.forallFunction fun _ ρ _ ha => hD.subst (R := fun π x b => R (ρ.par π) (ρ.pt x) b) (h.pull (ρ.discriminant_estimates_le_bound W)) ha
+    (h : UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => R π x.1 x.2) : UniformlyDefinable Γ fun π x => ∃ a, R π x a :=
+  hD.forallFunction fun _ ρ _ ha => hD.subst (R := fun π x b => R (ρ.par π) (ρ.pt x) b) (h.pull (ρ.adjoinCoordinates W)) ha
 
 abbrev HasDefinableBivariateEvaluation (Γ : GaussianRayAgreement) (p : ∀ π, Γ.X π → MvPolynomial (Fin 2) ℂ) : Prop :=
-  IsDefinableValue (Γ.discriminant_estimates_le_bound fun _ => Fin 2) fun π x => eval x.2 (p π x.1)
+  IsDefinableValue (Γ.adjoinCoordinates fun _ => Fin 2) fun π x => eval x.2 (p π x.1)
 
 section
 variable {Γ : GaussianRayAgreement}
 
 theorem definablePoly_gridPoly (hD : DefinableLogic) (hP : PlaneCurveCoordinateFacts) {D : Γ.P → ℕ} (hShiftChain7 : ShiftChainCondition D) {y : ∀ π, Γ.X π → ℕ × ℕ → ℂ}
     (hy : IsDefinableFamily Γ (fun _ => ℕ × ℕ) y) : HasDefinableBivariateEvaluation Γ fun π x => coordinateForm (D π) (y π x) :=
-  hP.liftData5 (Γ := Γ.discriminant_estimates_le_bound fun _ => Fin 2) hShiftChain7 (IsDefinableFamily.pull hy (Hom.adjoinProj Γ _)) (hD.var _)
+  hP.liftData5 (Γ := Γ.adjoinCoordinates fun _ => Fin 2) hShiftChain7 (IsDefinableFamily.pull hy (Hom.adjoinProj Γ _)) (hD.var _)
 
 theorem definablePoly_gridPoly_slice (hD : DefinableLogic) (hP : PlaneCurveCoordinateFacts) {D : Γ.P → ℕ} (hShiftChain7 : ShiftChainCondition D) {y : ∀ π, Γ.X π → B → ℂ}
     (hy : IsDefinableFamily Γ (fun _ => B) y) (b : Bool) : HasDefinableBivariateEvaluation Γ fun π x => coordinateForm (D π) fun m => y π x (b, m) :=
@@ -87,7 +87,7 @@ theorem definable_fromCoeffs_eq (hD : DefinableLogic) (hT : DefinableComplexFunc
 theorem definable_eq_fromCoeffs (hD : DefinableLogic) {C : ∀ π, Γ.X π → PlaneCurveField} {φ : ∀ π x, (C π x).K} (h : definableFunctionFamily Γ C φ) {D : Γ.P → ℕ}
     (hShiftChain7 : ShiftChainCondition D) {y : ∀ π, Γ.X π → B → ℂ} (hy : IsDefinableFamily Γ (fun _ => B) y) :
     UniformlyDefinable Γ fun π x => φ π x = (C π x).rationalEval (D π) (y π x) :=
-  hD.subst (R := fun π x v => φ π x = (C π x).rationalEval (D π) v) (h.2.pull (((Hom.identity4 Γ).liftWithNat hShiftChain7).discriminant_estimates_le_bound _)) hy
+  hD.subst (R := fun π x v => φ π x = (C π x).rationalEval (D π) v) (h.2.pull (((Hom.identity4 Γ).liftWithNat hShiftChain7).adjoinCoordinates _)) hy
 
 end
 

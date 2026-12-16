@@ -60,9 +60,9 @@ theorem gridProfile_wt_nonneg (P : WeightSystem) {η : ℝ} (hη : 0 < η) (m : 
   rw [sub_nonneg, Real.exp_le_exp]
   nlinarith
 
-theorem indicator_weight_le_one (d : ℤ → ℕ) : ∀ j k, WeightSystem.exists_weights_halve_of_truncate d j k ≤ 1 := by
+theorem indicator_weight_le_one (d : ℤ → ℕ) : ∀ j k, WeightSystem.indicatorBelow d j k ≤ 1 := by
   intro j k
-  unfold WeightSystem.exists_weights_halve_of_truncate
+  unfold WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem wt_le_of_le_one (P : WeightSystem) {η : ℝ} (hη : 0 < η) (hEtaLe : η ≤ 1 / 100) (m : ℕ) (hP : ∀ j k, P j k ≤ 1) :

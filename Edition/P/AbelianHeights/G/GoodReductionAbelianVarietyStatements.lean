@@ -33,7 +33,7 @@ def WeierstrassAlgebraicProps : Prop := ∀ (W : WeierstrassCurve.Projective Alg
 
 def IsCutOutByEquation {K : ComplexSubfield} (A : AbelianVariety3 K) (c : ProjectiveCoordCover A.X (Fin 3)) (f : MvPolynomial (Fin 3) K) : Prop :=
   ∀ (R : Type) [CommRing R] (e : K →+* R) (y : Fin 3 → R), (∃ j, IsUnit (y j)) →
-    ((∃ P : CoordinateFamily A e, c.FieldInequalityAt P.exists_morphism_of_point_map y) ↔ eval₂ e y f = 0)
+    ((∃ P : CoordinateFamily A e, c.FieldInequalityAt P.schemeHom y) ↔ eval₂ e y f = 0)
 
 def EllipticAbelianVariety : Prop := WeierstrassSubMorphism → WeierstrassAlgebraicProps → ∀ (K : ComplexSubfield) [NumberField K] (W : WeierstrassCurve.Projective K)
   [W.IsElliptic], ∃ (A : AbelianVariety3 K) (c : ProjectiveCoordCover A.X (Fin 3)), Hypotheses.dim A = 1 ∧ IsCutOutByEquation A c W.polynomial

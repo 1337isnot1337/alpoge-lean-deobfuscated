@@ -126,7 +126,7 @@ theorem sum_indicator_lt_le {n F m : ℕ} (hF : F ≤ m) :
   exact_mod_cast h1.trans hF
 
 theorem indicator_weight_eq_sum_exp_differences {η : ℝ} {m : ℕ} {k₀ k₁ : ℤ} (F : ℤ → ℕ) (hF : ∀ k, F k ≤ m) :
-    (WeightSystem.exists_weights_halve_of_truncate F).wt η m k₀ k₁ =
+    (WeightSystem.indicatorBelow F).wt η m k₀ k₁ =
       ∑ k ∈ Finset.Ico k₀ k₁, (F k : ℝ) * (Real.exp ((k + 1) * η) - Real.exp (k * η)) := by
   unfold WeightSystem.wt
   rw [Finset.sum_comm]

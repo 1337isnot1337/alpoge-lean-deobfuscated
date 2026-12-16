@@ -22,7 +22,7 @@ theorem local_graph_param_exists : localGraphParamExists := by
     simp at this
     omega
   obtain ⟨l, L, T, lx, hT⟩ := exists_splitting_equiv hN (Matrix.of fun i j => eval x (pderiv j (G s (ι i)))) κ
-    (by rw [exists_eval_det_ne_zero_of_indep, RingHom.map_det] at hDetNeZero; exact hDetNeZero) hx.1 (funext fun i => euler_sum_eq_zero_of_eval_eq_zero (hf.form s hs _) (hx.2 _))
+    (by rw [jacobianMinor, RingHom.map_det] at hDetNeZero; exact hDetNeZero) hx.1 (funext fun i => euler_sum_eq_zero_of_eval_eq_zero (hf.form s hs _) (hx.2 _))
   let g : E N × E k → E (N - (n + 1)) × ℂ × E n := fun q => (fun i => eval q.1 (G q.2 (ι i)), gramCLM l q.1, L q.1)
   let f : E N × E k → E N × E k := fun q => (T.symm (g q), q.2)
   have hGAnalytic : ∀ q : E N × E k, q.2 ∈ U → AnalyticAt ℂ g q := fun q m =>

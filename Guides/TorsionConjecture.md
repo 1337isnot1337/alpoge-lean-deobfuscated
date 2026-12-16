@@ -577,8 +577,10 @@ Monotonicity in the level gives $\mathrm{ack}\,2\,n\le\mathrm{ack}\,5\,n$,
 and the closed form $\mathrm{ack}\,2\,n=2n+3$ then leaves only
 $n+99\le2n+3$, which the largeness hypothesis settles with room to spare
 ([lines 24–28](../Edition/P/AdditionalResults/A/AckermannGrowthBounds.lean#L24-L28)).
-The monotonicity facts and the closed forms at levels two and three stay
-cited by statement.
+The monotonicity facts and the closed forms at levels two and three are
+Mathlib lemmas, not results of the edition: `ack_le_ack`, `ack_two`
+($\mathrm{ack}\,2\,n=2n+3$) and `ack_three`
+($\mathrm{ack}\,3\,n=2^{n+3}-3$).
 
 The scale is $R=\mathrm{ack}\,5((\mathrm{ack}\,5(H+99))!+999)$ with
 $H=32(g+1)^2$, chosen in `scale_of_ack_factorial`

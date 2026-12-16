@@ -21,7 +21,7 @@ theorem ten_mul_le_power_tower_factorial (t : ℕ) (h : 10 ≤ t) : 10 * t ≤ (
 
 variable {ι κ : Type}
 
-theorem tensor_pow_ne_zero {x : ι → Q} (h : x ≠ 0) (e : ℕ) : degree_le_of_bounded_shear e x ≠ 0 := by
+theorem tensor_pow_ne_zero {x : ι → Q} (h : x ≠ 0) (e : ℕ) : tensorPower e x ≠ 0 := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 h
   intro h0
   have h1 : ∏ _s : Fin e, x i = 0 := congrFun h0 fun _ => i
@@ -38,30 +38,30 @@ theorem ne_zero_of_proportional {x y : ι → Q} (h : NonzeroScalarProportional 
   obtain ⟨c, hc, rfl⟩ := h
   exact smul_ne_zero hc hy
 
-theorem tensor_pow_smul (e : ℕ) (c : Q) (x : ι → Q) : degree_le_of_bounded_shear e (c • x) = c ^ e • degree_le_of_bounded_shear e x := by
+theorem tensor_pow_smul (e : ℕ) (c : Q) (x : ι → Q) : tensorPower e (c • x) = c ^ e • tensorPower e x := by
   funext w
-  simp [degree_le_of_bounded_shear, Finset.prod_mul_distrib]
+  simp [tensorPower, Finset.prod_mul_distrib]
 
 def quarticDuplicationMatrix (L : BiquadraticMatrix ι) : Matrix (ι × ι) (Fin 4 → ι) Q :=
   Matrix.of fun p w => L p ((Fin.appendEquiv (α := ι) 2 2).symm w)
 
 theorem tensor_pow_four_append (y : ι → Q) (u : (Fin 2 → ι) × (Fin 2 → ι)) :
-    degree_le_of_bounded_shear 4 y (Fin.appendEquiv (α := ι) 2 2 u) = toTensor2 (degree_le_of_bounded_shear 2 y) (degree_le_of_bounded_shear 2 y) u := by
+    tensorPower 4 y (Fin.appendEquiv (α := ι) 2 2 u) = toTensor2 (tensorPower 2 y) (tensorPower 2 y) u := by
   have h := Fin.prod_univ_add (a := 2) (b := 2) fun s => y (Fin.append u.1 u.2 s)
   simp only [Fin.append_left, Fin.append_right] at h
   exact h
 
-theorem quartic_mulVec_eq_diagonal_addition [Fintype ι] (L : BiquadraticMatrix ι) (y : ι → Q) : quarticDuplicationMatrix L *ᵥ degree_le_of_bounded_shear 4 y = extendedGroupLaw L y y := by
+theorem quartic_mulVec_eq_diagonal_addition [Fintype ι] (L : BiquadraticMatrix ι) (y : ι → Q) : quarticDuplicationMatrix L *ᵥ tensorPower 4 y = extendedGroupLaw L y y := by
   funext p
-  show ∑ w : Fin (2 + 2) → ι, L p ((Fin.appendEquiv (α := ι) 2 2).symm w) * degree_le_of_bounded_shear 4 y w =
-    ∑ u, L p u * toTensor2 (degree_le_of_bounded_shear 2 y) (degree_le_of_bounded_shear 2 y) u
+  show ∑ w : Fin (2 + 2) → ι, L p ((Fin.appendEquiv (α := ι) 2 2).symm w) * tensorPower 4 y w =
+    ∑ u, L p u * toTensor2 (tensorPower 2 y) (tensorPower 2 y) u
   symm
   refine Fintype.sum_equiv (Fin.appendEquiv (α := ι) 2 2) _ _ fun u => ?_
   rw [Equiv.symm_apply_apply, tensor_pow_four_append]
 
 theorem has_canonical_height_and_height_le (slot_degree_growth_bounds : TowerGrowthBounds) (hk : ProjectiveHeightLaws) (size2 : LocalToGlobalHeightBound) (bound_of_combined_polynomial_families : LocalHomogeneousMapBounds) (quadratic_limit_of_bounded_defect : ApproximateParallelogramLimit) {T : Type} [Fintype ι] [AddCommGroup T]
     {R β : ℕ} (x : T → ι → Q) (L : BiquadraticMatrix ι) (G : Matrix (Fin β → ι) (Fin β → ι) Q)
-    (hR : Fintype.card ι + β + 5 ≤ R) (hGenericPoints : ProjectiveAdditionLaw x L) (cut : ∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 ↔ ∃ a, NonzeroScalarProportional y (x a)) :
+    (hR : Fintype.card ι + β + 5 ≤ R) (hGenericPoints : ProjectiveAdditionLaw x L) (cut : ∀ y ≠ 0, G *ᵥ tensorPower β y = 0 ↔ ∃ a, NonzeroScalarProportional y (x a)) :
     HasCanonicalHeight (ht ∘ x) ∧ ∀ a, ht (x a) ≤ canonicalHeight3 (ht ∘ x) a + slotDegree 3 R * (ht (co L G) + 1) := by
   have hLawNeZero : ∀ a b, extendedGroupLaw L (x a) (x b) ≠ 0 := fun a b => ne_zero_of_proportional (hGenericPoints.add a b) (tensor_ne_zero2 (hGenericPoints.ne _) (hGenericPoints.ne _))
   have hHeightAdd : ∀ a b, ht (extendedGroupLaw L (x a) (x b)) = ht (x (a + b)) + ht (x (a - b)) := fun a b =>
@@ -88,14 +88,14 @@ theorem has_canonical_height_and_height_le (slot_degree_growth_bounds : TowerGro
     exact smul_ne_zero (pow_ne_zero 4 hc) (hLawNeZero a a) h2)
   have hCoNeZero : co (quarticDuplicationMatrix L) G ≠ 0 := fun h => one_ne_zero (congrFun h none)
   have hHeightBound : ∀ a, (4 : ℕ) * ht (x a) ≤ Real.log (slotDegree 2 R : ℕ) + (slotDegree 2 R : ℕ) * ht (co (quarticDuplicationMatrix L) G) +
-      ht (quarticDuplicationMatrix L *ᵥ degree_le_of_bounded_shear 4 (x a)) := fun a =>
-    size2 _ _ _ (x a) (co (quarticDuplicationMatrix L) G) (quarticDuplicationMatrix L *ᵥ degree_le_of_bounded_shear 4 (x a)) Δ 4 (slotDegree 2 R) (slotDegree 2 R) hΔ hCoNeZero
+      ht (quarticDuplicationMatrix L *ᵥ tensorPower 4 (x a)) := fun a =>
+    size2 _ _ _ (x a) (co (quarticDuplicationMatrix L) G) (quarticDuplicationMatrix L *ᵥ tensorPower 4 (x a)) Δ 4 (slotDegree 2 R) (slotDegree 2 R) hΔ hCoNeZero
       (by rw [quartic_mulVec_eq_diagonal_addition]; exact hLawNeZero a a) (lt_of_lt_of_le (by omega) hSlotTwoLarge) fun v =>
         (hDeltaBound v).2 (x a) (hGenericPoints.ne a) ((cut (x a) (hGenericPoints.ne a)).2 ⟨a, 1, one_ne_zero, (one_smul _ _).symm⟩)
   have hLawHeightLe : ∀ a b, ht (extendedGroupLaw L (x a) (x b)) ≤ ht (co L G) + (2 * ht (x a) + 2 * ht (x b)) + 4 * (R : ℝ) := by
     intro a b
-    have h1 := (hk _ (ι × ι) (toTensor2 (degree_le_of_bounded_shear 2 (x a)) (degree_le_of_bounded_shear 2 (x b))) 0).2.2.2.2.2.2.2 L
-    have h2 := (hk _ _ (degree_le_of_bounded_shear 2 (x a)) (degree_le_of_bounded_shear 2 (x b))).2.2.2.1 (tensor_pow_ne_zero (hGenericPoints.ne a) 2) (tensor_pow_ne_zero (hGenericPoints.ne b) 2)
+    have h1 := (hk _ (ι × ι) (toTensor2 (tensorPower 2 (x a)) (tensorPower 2 (x b))) 0).2.2.2.2.2.2.2 L
+    have h2 := (hk _ _ (tensorPower 2 (x a)) (tensorPower 2 (x b))).2.2.2.1 (tensor_pow_ne_zero (hGenericPoints.ne a) 2) (tensor_pow_ne_zero (hGenericPoints.ne b) 2)
     have h3 := (hk ι ι (x a) 0).2.2.2.2.1 2
     have h4 := (hk ι ι (x b) 0).2.2.2.2.1 2
     have h5 : Real.log (Fintype.card ((Fin 2 → ι) × (Fin 2 → ι)) : ℕ) ≤ 4 * (R : ℝ) := by
@@ -109,7 +109,7 @@ theorem has_canonical_height_and_height_le (slot_degree_growth_bounds : TowerGro
       linarith
     rw [h2, h3, h4] at h1
     push_cast at h1
-    have hHeightUnfold : ht (extendedGroupLaw L (x a) (x b)) = ht (L *ᵥ toTensor2 (degree_le_of_bounded_shear 2 (x a)) (degree_le_of_bounded_shear 2 (x b))) := rfl
+    have hHeightUnfold : ht (extendedGroupLaw L (x a) (x b)) = ht (L *ᵥ toTensor2 (tensorPower 2 (x a)) (tensorPower 2 (x b))) := rfl
     linarith
   generalize slotDegree 3 R = bigConstant at hSlotThreeGe ⊢
   generalize slotDegree 2 R = t at hSlotTwoLarge hSlotThreeGe hHeightBound

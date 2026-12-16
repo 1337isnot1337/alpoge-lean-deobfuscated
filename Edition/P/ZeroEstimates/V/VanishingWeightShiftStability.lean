@@ -158,7 +158,7 @@ theorem Setup2.VanishingWeights.dist_shift_box_le_with_entropy {q : ℕ} [NeZero
     {X : SampleDomain → ZMod q} (hX : Uniform2 X) {Δ : Type} [Fintype Δ] {Z : SampleDomain → Δ} (hDataZ : Loc Z) (hXZ : Indep X Z)
     (hH : H Z ≤ sc.G) (integerShift : Δ → ℤ) {τ₀ : ℝ} (hSmallTermBound : τ₀ ≤ 1 / 4) (hκ : ∀ c, |(integerShift c : ℝ)| ≤ τ₀ * q) :
     dist (J.Y (shift2 X (integerShift ∘ Z)) ⊞₂ partitionValue w.A.toEquivariantModel Z) (J.Y X ⊞₂ partitionValue w.A.toEquivariantModel Z) ≤
-      50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+      50 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
   have hX' : Uniform2 (shift2 X (integerShift ∘ Z)) :=
     (Indep.shearMatrix hX hXZ fun c => Equiv.addRight ((integerShift c : ℤ) : ZMod q)).1
   have hτ : 0 < sc.τ := sc.tauPos
@@ -172,7 +172,7 @@ theorem Setup2.VanishingWeights.dist_shift_box_le_with_entropy {q : ℕ} [NeZero
     have h2 : (sc.e / sc.T) ^ 4 ≤ sc.e / sc.T :=
       pow_le_of_le_one (by positivity) (by linarith) (by norm_num)
     linarith [sc.tauBound2]
-  have hSqrtTermNonneg : 0 ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
+  have hSqrtTermNonneg : 0 ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
   by_cases hε : 2 * τ₀ + 2 * sc.τ ≤ 1 / 2
   swap
   ·
@@ -189,7 +189,7 @@ theorem Setup2.VanishingWeights.dist_shift_box_le_with_entropy {q : ℕ} [NeZero
       linarith
     have hEntropyArgLeOne : 2 * τ₀ + 2 * sc.τ ≤ 1 := by linarith
     have hEntropyBound5 : 0 ≤ Real.binEntropy (2 * τ₀ + 2 * sc.τ) := Real.binEntropy_nonneg (by linarith) hEntropyArgLeOne
-    have hs : √(sc.T / 4) ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T :=
+    have hs : √(sc.T / 4) ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T :=
       Real.sqrt_le_sqrt (by nlinarith only [hEntropyBound5, hε, hT])
     have hSqrtQuarterEqHalf : √(sc.T / 4) = √sc.T / 2 := by
       rw [Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4), show (4 : ℝ) = 2 ^ 2 by norm_num,
@@ -199,7 +199,7 @@ theorem Setup2.VanishingWeights.dist_shift_box_le_with_entropy {q : ℕ} [NeZero
   have hMostPrimesDist : sc.ω.ForMostGoodPrimes (1 / 2) fun P =>
       dist (w.A.restrictValue P (J.Y (shift2 X (integerShift ∘ Z))) ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel Z))
         (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (partitionValue w.A.toEquivariantModel Z)) ≤
-          2 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+          2 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     have n₁ : sc.ω.ForMostGoodPrimes sc.e _ := J.names _ hX'
     have n₂ : sc.ω.ForMostGoodPrimes sc.e _ := J.names X hX
     refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω n₁ n₂)
@@ -253,7 +253,7 @@ theorem Setup2.VanishingWeights.dist_shift_box_le_with_entropy {q : ℕ} [NeZero
       Real.binEntropy_strictMonoOn.monotoneOn ⟨hp0, by linarith⟩ ⟨by linarith, by linarith⟩ hp
     have hmul := mul_le_mul hp hLogCardZModLeT hLogCardZModNonneg (by linarith)
     have hConeDistBound : dist (w.cone2 P sc.n a E'') (w.cone2 P sc.n a (fun ω => E ω + ((integerShift (Z ω) : ℤ) : ZMod ((P : ℕ) ^ sc.n)))) ≤
-        4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+        4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
       simp only [Setup2.cone2, dif_pos h7]
       rw [(w.core P).isometry_pushforward.dist_eq]
       refine le_trans (ZeroEstimates.Cone.dist_layeredDigitSum_le_entropy (w.sys P h7) J.toBoundedStep (ϱ := 1) (fun μ _ => J.le_one 0 μ) hEApprox.1 hShiftedENondeg) ?_
@@ -266,14 +266,14 @@ theorem Setup2.VanishingWeights.dist_shift_box_le_with_entropy {q : ℕ} [NeZero
             (w.cone2 P sc.n a (fun ω => E ω + ((integerShift (Z ω) : ℤ) : ZMod ((P : ℕ) ^ sc.n))) ⊞₂ partitionValue (w.A.res P) Z) +
           dist (w.cone2 P sc.n a (fun ω => E ω + ((integerShift (Z ω) : ℤ) : ZMod ((P : ℕ) ^ sc.n))) ⊞₂ partitionValue (w.A.res P) Z)
             (w.A.restrictValue P (J.Y X) ⊞₂ partitionValue (w.A.res P) Z) := dist_triangle4 _ _ _ _
-      _ ≤ (sc.e + 0) + (4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T + 0) + (sc.e + 0) := by
+      _ ≤ (sc.e + 0) + (4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T + 0) + (sc.e + 0) := by
           refine add_le_add (add_le_add (le_trans (dist_box_eq_of_compatible _ _ _ _) ?_) (le_trans (dist_box_eq_of_compatible _ _ _ _) ?_)) ?_
           · rw [dist_self]; exact add_le_add d₁ le_rfl
           · rw [dist_self]; exact add_le_add hConeDistBound le_rfl
           · rw [hcone]
             refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
             rw [dist_self, dist_comm]; exact add_le_add d₂ le_rfl
-      _ = 2 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by ring
+      _ = 2 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by ring
   have hG : 100 ≤ sc.G := le_trans sc.hundred_le_T sc.threshold_le_half
   have hF0 : (partitionValue w.A.toEquivariantModel Z).mean2 = 0 := (w.A.toEquivariantModel.degree_norm_embed (partitionPath_isAdapted hDataZ)).1
   have hsq : 1 ≤ √sc.G := by rw [Real.one_le_sqrt]; linarith

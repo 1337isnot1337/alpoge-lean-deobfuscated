@@ -49,7 +49,7 @@ theorem exists_grouped_profile_approximation (hH : BandApproximantExists) (hT : 
     (2 : ℝ) ^ e₁ * C ^ (2 * r) * ((κ * r : ℕ) : ℝ) ^ (2 * C) * sc.T ^ (2 * c) ≤ 2 ^ eq →
     (C / ε₁) ^ (2 * r) * sc.T ^ c ≤ 2 ^ e₁ → sc.Y ^ sc.n * (h * sc.T) ^ c ≤ 2 ^ e₁ →
     1 ≤ R → R ≤ Θ → 0 ≤ D → D ≤ h * sc.T → 0 ≤ X →
-    D ≤ h * (∑ α, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g α)) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
+    D ≤ h * (∑ α, WeightSystem.wt (WeightSystem.indicatorBelow (g α)) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
       h * Fintype.card (G × Fin κ) * X →
     0 ≤ o → o ≤ sc.T ^ (-(6 / 10 : ℝ)) → 0 ≤ ε → ε ≤ 1 → 0 ≤ δ →
     sc.T ^ (1 / 1000 : ℝ) / 10 ≤ U → U ≤ sc.T ^ (1 / 1000 : ℝ) / 2 →
@@ -248,20 +248,20 @@ theorem exists_grouped_profile_approximation (hH : BandApproximantExists) (hT : 
         rw [← Real.rpow_natCast]
         exact Real.rpow_le_rpow_of_exponent_le hThetaOne (by push_cast; linarith)
       linarith
-    · have hWtNonneg : 0 ≤ ∑ α : G × Fin κ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g α)) η m 0 (topScaleIndex η) :=
+    · have hWtNonneg : 0 ≤ ∑ α : G × Fin κ, WeightSystem.wt (WeightSystem.indicatorBelow (g α)) η m 0 (topScaleIndex η) :=
         Finset.sum_nonneg fun α _ => wt_nonneg _ hη.le _ _ _
       have hWtSumEq : (∑ α : (G × Fin κ) × Fin (r + 1), WeightSystem.wt (weightedBandProfile r (g α.1) α.2) η m 0 (topScaleIndex η)) =
-          ((r : ℝ) + 1) / 2 * ∑ α : G × Fin κ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g α)) η m 0 (topScaleIndex η) := by
+          ((r : ℝ) + 1) / 2 * ∑ α : G × Fin κ, WeightSystem.wt (WeightSystem.indicatorBelow (g α)) η m 0 (topScaleIndex η) := by
         rw [Fintype.sum_prod_type, Finset.mul_sum]
         exact Finset.sum_congr rfl fun α _ => sum_wt_eq_avg_indicator_wt η m r hr (g α) (hg.1 α) 0 (topScaleIndex η)
-      have hW : ∑ α : G × Fin κ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g α)) η m 0 (topScaleIndex η) ≤
+      have hW : ∑ α : G × Fin κ, WeightSystem.wt (WeightSystem.indicatorBelow (g α)) η m 0 (topScaleIndex η) ≤
           (Fintype.card (G × Fin κ) : ℝ) * sc.n := by
         have hk : (0 : ℤ) ≤ topScaleIndex η := Int.ceil_nonneg (div_nonneg (Real.log_nonneg (by norm_num)) hη.le)
         have e1 := exp_cutoff_mul_eta_le_two hη hStSpec
-        calc ∑ α : G × Fin κ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g α)) η m 0 (topScaleIndex η) ≤ ∑ _α : G × Fin κ, (sc.n : ℝ) := by
+        calc ∑ α : G × Fin κ, WeightSystem.wt (WeightSystem.indicatorBelow (g α)) η m 0 (topScaleIndex η) ≤ ∑ _α : G × Fin κ, (sc.n : ℝ) := by
               refine Finset.sum_le_sum fun α _ => ?_
-              have a := wt_le_mul_exp_sub_one (WeightSystem.exists_weights_halve_of_truncate (g α))
-                (fun j k => by unfold WeightSystem.exists_weights_halve_of_truncate; split_ifs <;> simp) hη.le m hk
+              have a := wt_le_mul_exp_sub_one (WeightSystem.indicatorBelow (g α))
+                (fun j k => by unfold WeightSystem.indicatorBelow; split_ifs <;> simp) hη.le m hk
               have b := mul_le_mul_of_nonneg_left
                 (by linarith : Real.exp (((topScaleIndex η : ℤ) : ℝ) * η) - 1 ≤ 1) (Nat.cast_nonneg (α := ℝ) m)
               linarith

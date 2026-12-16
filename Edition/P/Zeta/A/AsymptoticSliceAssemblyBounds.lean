@@ -114,12 +114,12 @@ theorem conjugateBoxSumApprox.mono {w : Setup2 L} {σ : Type} [Fintype σ] [Deci
   ZeroEstimates.Field.Quantitative2.Setup2.PathApproximation.mono w (h X hX) hR hD (mul_le_mul_of_nonneg_right hε (Real.sqrt_nonneg _))
 
 def weightedLogBound {N n M : ℕ} (f : Fin N → ℤ → ℕ) (h η β₀ : ℝ) (q₃ : ℕ) (C deltaRat x : ℝ) : ℝ :=
-  h * (∑ α : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) η n 0 (levelCount2 β₀ η)) *
+  h * (∑ α : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) η n 0 (levelCount2 β₀ η)) *
       Real.log q₃ + (N * n * M : ℕ) * h * n ^ 2 * (C * Real.log n + deltaRat * Real.log x)
 
 def combinedSliceWeight {N n M : ℕ} (f : Fin N → ℤ → ℕ) (g : ℕ) (η x β₀ : ℝ) (τ : L ≃ₐ[ℚ] L) : ℝ :=
   ∑ ν : Fin (goodSliceCard N n M g) ⊕ Fin (badSliceCard N n M g), ∑ τ' : L ≃ₐ[ℚ] L,
-    WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (ZetaTheory.combineProfiles L (goodShiftedProfiles f g) (badSliceProfiles f g η x) τ ν τ')) η n 0 (levelCount2 β₀ η)
+    WeightSystem.wt (WeightSystem.indicatorBelow (ZetaTheory.combineProfiles L (goodShiftedProfiles f g) (badSliceProfiles f g η x) τ ν τ')) η n 0 (levelCount2 β₀ η)
 
 def sliceAssemblyHeightBudget (w₀ : Setup2 L) (ϖ : 𝓞 L) {N n M : ℕ} (f : Fin N → ℤ → ℕ) (h η β₀ : ℝ) (q₃ : ℕ) (C deltaRat x S ν errTerm : ℝ) : ℝ :=
   heightBudget5 (Fintype.card (L ≃ₐ[ℚ] L)) n (invSqrtGridCard N n M) (weightedLogBound (n := n) (M := M) f h η β₀ q₃ C deltaRat x) S h ν (assemblyConstant w₀ ϖ)
@@ -209,12 +209,12 @@ theorem exists_slice_assembly_bounds (w₀ : Setup2 L) (ϖ : 𝓞 L) {β₀ c₁
   have hK := degree_add_sum_filtration_defect_le.one_le_goodSliceCard hN hn hM hg
   have hBranchLe : (badSliceCard N n M (binaryPrecision A x) : ℝ) ≤ 60 * goodSliceCard N n M (binaryPrecision A x) := by exact_mod_cast hB
   have hMainLe : ((N * n * M : ℕ) : ℝ) * (c₁ ^ 2 * n / (4 * β₀)) ≤
-      ∑ α : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) η n 0 (levelCount2 β₀ η) := by
+      ∑ α : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) η n 0 (levelCount2 β₀ η) := by
     refine le_trans (degree_add_sum_filtration_defect_le.card_mul_mass_le_shifted_sum f hJoin hβ₀ hEtaPos hN hn hM hc₁.le hMass) ?_
     rw [Finset.mul_sum]
     exact Finset.sum_le_sum fun α _ =>
       degree_add_sum_filtration_defect_le.scaled_sum_le_indicator_grid_weight hEtaPos fun k => le_trans (Nat.sub_le _ _) ((hJoin α.1).1 k)
-  have hWeightSum3 : (∑ α : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) η n 0
+  have hWeightSum3 : (∑ α : Fin N × Fin n × Fin M, WeightSystem.wt (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) η n 0
       (levelCount2 β₀ η)) ≤ ((N * n * M : ℕ) : ℝ) * n := by
     calc _ ≤ ∑ _α : Fin N × Fin n × Fin M, (n : ℝ) :=
           Finset.sum_le_sum fun α _ => degree_add_sum_filtration_defect_le.indicator_grid_weight_le_cutoff _ hβ₀ hFrickeTransform hEtaPos hEtaSmall n
@@ -224,7 +224,7 @@ theorem exists_slice_assembly_bounds (w₀ : Setup2 L) (ϖ : 𝓞 L) {β₀ c₁
           push_cast
           ring
   have hSumNonneg : 0 ≤ ∑ α : Fin N × Fin n × Fin M,
-      WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) η n 0 (levelCount2 β₀ η) :=
+      WeightSystem.wt (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) η n 0 (levelCount2 β₀ η) :=
     le_trans (mul_nonneg (Nat.cast_nonneg _)
       (div_nonneg (mul_nonneg (sq_nonneg _) (Nat.cast_nonneg _)) (by linarith))) hMainLe
   have hTotalLe : ((goodSliceCard N n M (binaryPrecision A x) + badSliceCard N n M (binaryPrecision A x) : ℕ) : ℝ) ≤

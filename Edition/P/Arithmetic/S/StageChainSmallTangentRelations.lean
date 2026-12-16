@@ -27,7 +27,7 @@ structure RectangleRepresentation (ι : Type) where
 
 def RectangleRepresentation.IsAdmissible12 {ι : Type} (κ : RectangleRepresentation ι) (W : ℕ) : Prop :=
   (∀ l, (κ.e l).natAbs ≤ W) ∧ (κ.kind = 0 → κ.e = 0) ∧ (κ.kind = 1 → κ.e κ.i₀ ≠ 0)
-def RectangleRepresentation.exists_prime_valuation_of_not_integral {ι : Type} [Fintype ι] (κ : RectangleRepresentation ι) (D W : ℕ) : ℕ :=
+def RectangleRepresentation.kindExponent {ι : Type} [Fintype ι] (κ : RectangleRepresentation ι) (D W : ℕ) : ℕ :=
   ![0, D + 2 * ∑ l, (κ.e l).natAbs + 1, W + ∑ l, (κ.e l).natAbs] κ.kind
 
 structure Wiring (s r : ℕ) (φ : Type) where
@@ -57,7 +57,7 @@ namespace Wiring
 variable {s r : ℕ} {φ R : Type} [CommRing R] (P : Wiring s r φ) (z : SystemData2 s r φ R)
 def eventual_base_mem (j : ℕ) : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) R := fun l k =>
   if h : (k : ℕ) < j ∧ (k : ℕ) < s then z.ν l ⟨k, h.2⟩ else if l = P.π j k then 1 else 0
-def int_matrix_ext_of_mod_mul_vec (j : Option (Fin (s + 1))) (f : φ) : SystemVarIndex s r → R :=
+def variableAssignment (j : Option (Fin (s + 1))) (f : φ) : SystemVarIndex s r → R :=
   Sum.elim (Sum.elim (Sum.elim (fun o => o.elim (z.u (P.shape f).real) (z.u' f)) (z.t f)) (z.y (j.getD 0) f))
     fun o => o.elim (z.v (P.shape f).real) (z.b (j.getD 0) f)
 def AdmissibleScale (D W T e t : ℕ) : Prop := z.v false = 1 ∧ ∀ f, let κ := P.shape f; let u := z.u κ.real; let v := z.v κ.real
@@ -67,12 +67,12 @@ def AdmissibleScale (D W T e t : ℕ) : Prop := z.v false = 1 ∧ ∀ f, let κ 
     (κ.kind ≠ 1 → ∀ i, z.y j f (none, i) = 0) ∧ (∀ q, q.2 < q.1 → z.b j f q = 0) ∧
     (∀ l k, u * v ^ P.σ j k * P.eventual_base_mem z j l k =
       ∑ i, (u * z.y j f (some l, i) + κ.e l * z.y j f (none, i)) * z.b j f (i, k)) ∧
-    z.β (some j) f * u ^ κ.exists_prime_valuation_of_not_integral D W * v ^ P.G j =
+    z.β (some j) f * u ^ κ.kindExponent D W * v ^ P.G j =
       (∏ l, z.x l) ^ D * (∏ i : Fin (s + r) with j.val ≤ i.val, z.b j f (i, i)) ^ (T - 2 * P.y j - 1)
 def HoldsOnWiringData (q : R → Prop) : Prop := (∀ l, q (z.x l)) ∧ (∀ a, q (z.u a) ∧ q (z.v a)) ∧ ∀ j : Fin (s + 1),
   q ((P.eventual_base_mem z j).submatrix finSumFinEquiv.symm id).det ∧ ∀ f i, q (z.b j f (i, i))
 def allEntriesSatisfy (q : R → Prop) : Prop := (∀ l, q (z.x l) ∧ ∀ k, q (z.ν l k)) ∧ (∀ a, q (z.u a) ∧ q (z.v a)) ∧
-  ∀ j f i, q (P.int_matrix_ext_of_mod_mul_vec z j f i)
+  ∀ j f i, q (P.variableAssignment z j f i)
 def CutParameters (W T θ g : ℕ) : Prop := 1 ≤ P.j₁ ∧ P.j₁ ≤ s ∧ r * T + 3 ≤ θ + P.y s ∧ (∀ f, (P.shape f).IsAdmissible12 W) ∧
   (∀ j, P.G j ≤ g ∧ ∀ k, P.σ j k ≤ g) ∧
   (∀ k : Fin (s + r), P.j₁ ≤ k → (k : ℕ) < s → T * ∑ i, P.σ (k + 1) i + Finset.univ.sup (P.σ (k + 1)) +
@@ -96,7 +96,7 @@ def StageChainWittFiltration (G : ℕ → ℕ → ℕ) : Prop := ∀ m D : ℕ, 
       P.HoldsOnWiringData z (isBoundedUnit p m K w g) → isBoundedUnit p m K w g (evalWittPolynomial p K z.x (jacobian5 ρ)) →
       P.allEntriesSatisfy z (WittWeightBound p K (m + 1) w g) → ∀ k ≥ (g + 2) ^ 100, HasStageChain (evalSpace p K (m + 1) w k)
         (positiveFilteredSpan p K (m + 1) k (differenceChartEquations (fun i => (ρ i).map (WittVector.map (algebraMap K S))) z))
-        (fun a f => Submodule.span K {(z.β (weightedColumnBlocks a) f).coeff 0 ^ p ^ m} * evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (weightedColumnBlocks a) f) k) len
+        (fun a f => Submodule.span K {(z.β (weightedColumnBlocks a) f).coeff 0 ^ p ^ m} * evalSpace p K (m + 1) (P.variableAssignment z (weightedColumnBlocks a) f) k) len
 
 def StageRepresentativeParametrization : Prop := ∀ (s r D W T θ e t g : ℕ) (φ : Type) [Fintype φ] (P : Wiring s r φ) (𝓛 : RationalPolynomialData (Fin s) r),
   P.CutParameters W T θ g → 𝓛.Size2 g → s + r + D + W + T + e + t + card φ ≤ g →
@@ -106,12 +106,12 @@ def StageRepresentativeParametrization : Prop := ∀ (s r D W T θ e t g : ℕ) 
       let q := fun a : R => ∃ A : MvPolynomial (𝓛.γ ⊕ ι) ℤ, A.totalDegree ≤ (g + 2) ^ 20 ∧ a = E * evaluationHom2 c x A
       let q' := fun a : R => q a ∧ ∃ a', a * a' = 1 ∧ q a'
       ∃ z : SystemData2 s r φ R, P.AdmissibleScale z D W T e t ∧ P.HoldsOnWiringData z q' ∧ q' (eval z.x (jacobian5 fun i => subst c (𝓛.ρ i))) ∧
-        P.allEntriesSatisfy z q ∧ (∀ j f, z.β j f = E * evaluationHom2 c x (𝒜.β j f) ∧ ∀ i, P.int_matrix_ext_of_mod_mul_vec z j f i = E * evaluationHom2 c x (𝒜.z j f i)) ∧
+        P.allEntriesSatisfy z q ∧ (∀ j f, z.β j f = E * evaluationHom2 c x (𝒜.β j f) ∧ ∀ i, P.variableAssignment z j f i = E * evaluationHom2 c x (𝒜.z j f i)) ∧
         ∀ i, differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i = evaluationHom2 c x (𝒜.ρ i)) ∧
     ∀ (F : Type) [Field F] (c : 𝓛.γ → F) (z : SystemData2 s r φ F) (q : F → Prop), P.AdmissibleScale z D W T e t → P.HoldsOnWiringData z (· ≠ 0) →
       eval z.x (jacobian5 fun i => subst c (𝓛.ρ i)) ≠ 0 → P.allEntriesSatisfy z q → ∃ x : ι → F, (∀ l, q (x l)) ∧
         evaluationHom2 c x 𝒜.D ≠ 0 ∧ (∀ j f, evaluationHom2 c x (𝒜.β j f) / evaluationHom2 c x 𝒜.D = z.β j f ∧
-          ∀ i, evaluationHom2 c x (𝒜.z j f i) / evaluationHom2 c x 𝒜.D = P.int_matrix_ext_of_mod_mul_vec z j f i) ∧
+          ∀ i, evaluationHom2 c x (𝒜.z j f i) / evaluationHom2 c x 𝒜.D = P.variableAssignment z j f i) ∧
         ∀ i, evaluationHom2 c x (𝒜.ρ i) = differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i
 
 def LocalRescalingShapeSelection : Prop := ∀ (F ι : Type) [Field F] [NumberField F] [Fintype ι] [Nonempty ι] (K D W : ℕ) (x : ι → F) (J : ℝ),
@@ -124,8 +124,8 @@ def LocalRescalingShapeSelection : Prop := ∀ (F ι : Type) [Field F] [NumberFi
       (∀ l, w (x l * u false ^ (-(κ₁ w).e l)) ≤ 1 ∧
         w (u false ^ ((κ₁ w).e l + if (κ₁ w).kind = 2 then 1 else 0) / x l) ≤ 1) ∧
       ((κ₁ w).kind = 1 → order w (u false) = 1 ∧ w ((κ₁ w).e (κ₁ w).i₀) = 1)) ∧
-    -(∑ w : InfinitePlace F, w.mult * (integerShift w).exists_prime_valuation_of_not_integral D W * Real.log (w (u true)) +
-      ∑ w ∈ S, (κ₁ w).exists_prime_valuation_of_not_integral D W * Real.log (w (u false))) ≤
+    -(∑ w : InfinitePlace F, w.mult * (integerShift w).kindExponent D W * Real.log (w (u true)) +
+      ∑ w ∈ S, (κ₁ w).kindExponent D W * Real.log (w (u false))) ≤
       (D + 1) * -(∑ w ∈ S with (κ₁ w).kind = 1, Real.log (w (u false))) + finrank ℚ F * (10 * (K + 1) ^ 2 * J)
 
 def AdelicBasisReduction : Prop := ∀ (F ι : Type) [Field F] [NumberField F] [Fintype ι] [DecidableEq ι] (s : ℕ) (V : Matrix ι (Fin s) F)
@@ -145,7 +145,7 @@ def TriangularFactorization : Prop := ∀ (L ι : Type) [Field L] (n : ℕ) (M :
     (∀ i k, k < i → B i k = 0) ∧ (∀ i, B i i * lead M τ i.castSucc = lead M τ i.succ) ∧
     (∀ l i, QuotOfSize2 ((n + 1) ^ 2) (fun q : ι × Fin n => M q.1 q.2) (Y l i)) ∧
     (∀ i k, QuotOfSize2 ((n + 1) ^ 2) (fun q : ι × Fin n => M q.1 q.2) (B i k)) ∧
-    ∀ w : AbsoluteValue L ℝ, (∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ)) → ∀ c : ℝ,
+    ∀ w : AbsoluteValue L ℝ, (∀ i l, w (One.updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ)) → ∀ c : ℝ,
       ((2 : ℝ) ^ n ^ 2 ≤ c ∨ 1 ≤ c ∧ IsNonarchimedean w) → (∀ l i, w (Y l i) ≤ 1) ∧
       (∀ k (X : ℝ), (∀ l, w (M l k) ≤ X) → ∀ i, w (B i k) ≤ c * X) ∧ ∀ τ' j, w (lead M τ' j) ≤ c * w (lead M τ j)
 
@@ -160,7 +160,7 @@ def StageChainFromNoRelation (G : ℕ → ℕ) : Prop := ∀ (F : Type) [Field F
   ∃ (φ : Type) (_ : Fintype φ) (P : Wiring s r φ), card φ ≤ (W + 2) ^ (4 * K) ∧ P.CutParameters W T θ (G g) ∧ ∀ e : ℕ,
     ∃ (z : SystemData2 s r φ F) (a : InfinitePlace F → φ) (b : FinitePlace F → φ), z.x = x ∧ P.AdmissibleScale z D W T e (G g) ∧
       P.HoldsOnWiringData z (· ≠ 0) ∧ P.allEntriesSatisfy z (ht · ≤ G g * J) ∧ (∀ i, differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i = 0) ∧
-      (∀ j (w : InfinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (a w) i) ≤ 1) ∧ (∀ j (w : FinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (b w) i) ≤ 1) ∧
+      (∀ j (w : InfinitePlace F) i, w (P.variableAssignment z j (a w) i) ≤ 1) ∧ (∀ j (w : FinitePlace F) i, w (P.variableAssignment z j (b w) i) ≤ 1) ∧
       ∀ j, (∀ j' : Fin (s + 1), j = some j' → P.j₁ ≤ j'.val) → finrank ℚ F * J ≤ negativeLocalLogSum (z.β j) a b
 
 def mainScaleExponent (K k L s : ℕ) : ℕ := 10 ^ 25 * k * (K + 1) ^ 7 * (2 ^ s * (s + 2).factorial) * (L + 1)

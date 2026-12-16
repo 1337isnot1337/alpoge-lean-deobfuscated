@@ -142,7 +142,7 @@ theorem exists_level_data_digit_bound (hR : PerturbationDistanceBound) : ∃ c :
         ≤ norm2 (g.β.toNNReal • L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4) := Filtration2.norm_truncation_le (w.A.pl L.q₀).mass_eq_one _
       _ = g.β * norm2 (L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4) := by
           rw [MetricCone.normOf_smul, Real.coe_toNNReal _ hBetaNonneg]
-  have hErrLe : conditionalEntropy_le_error_bound (((L.n : ℝ) + 2) / L.u) sc'.T ≤ 3 * (sc.T ^ 3)⁻¹ := by
+  have hErrLe : entropyScale (((L.n : ℝ) + 2) / L.u) sc'.T ≤ 3 * (sc.T ^ 3)⁻¹ := by
     have hT12Le : sc.T ^ 12 ≤ sc'.T ^ 2 := by
       rw [hT', ← pow_mul]; exact pow_le_pow_right₀ hOneLeT (by norm_num)
     apply entropy_error_le hx0 (by positivity) hu
@@ -155,7 +155,7 @@ theorem exists_level_data_digit_bound (hR : PerturbationDistanceBound) : ∃ c :
     · apply mul_le_sqrt_of_sq_le_one hx0 (by positivity)
       have := mul_le_mul_of_nonneg_right hRatioLe (sq_nonneg sc'.T)
       rwa [inv_mul_cancel₀ (by positivity)] at this
-  have hF0 : 0 ≤ conditionalEntropy_le_error_bound (((L.n : ℝ) + 2) / L.u) sc'.T := Real.sqrt_nonneg _
+  have hF0 : 0 ≤ entropyScale (((L.n : ℝ) + 2) / L.u) sc'.T := Real.sqrt_nonneg _
   exact alpha_le_inv_two_T_of_main_bound hHundredLeT hT' hN1 hN2 hβ heBound (Nat.cast_nonneg _) hTwentyFourNLe hKappaAux hF0 hErrLe dist_nonneg hX dist_nonneg hD
     le_rfl le_rfl hsum
 

@@ -101,9 +101,9 @@ private lemma normFromZero_finsetBoxSum_le {σ : Type} (s : Finset σ) (u : σ �
 private lemma normFromZero_combined_family_le {Γ : Type} [Fintype Γ] {ϖ : ℝ≥0} (hϖ : 0 < ϖ) (R : ℕ) (z : IntegralProjectivePoint → StructuralData w Γ)
     {F : ℝ} (hz : ∀ v (X : SampleDomain → Γ), Uniform2 X → norm2 ((z v).Y X) ≤ F) (X : SampleDomain → Γ) (hX : Uniform2 X) :
     norm2 ((combineNodes ϖ R z).Y X) ≤ 3 * ((4 * F + 2 / ϖ) + 22 / ϖ) := by
-  have h1 : TransferCertificate.ControlledApprox (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (z (nodeChoices i)))
-      (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun _ => TransferCertificate.topPath) (4 * F + 2 / ϖ) := by
-    refine TransferCertificate.ControlledApprox.saturated_of_lift_base three_injective unit_pair_avoids_nodes (by norm_num) hϖ R (fun i Y hY => ?_)
+  have h1 : TransferCertificate.ControlledApprox (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (z (nodeChoices i)))
+      (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun _ => TransferCertificate.topPath) (4 * F + 2 / ϖ) := by
+    refine TransferCertificate.ControlledApprox.averagedStructuralData three_injective unit_pair_avoids_nodes (by norm_num) hϖ R (fun i Y hY => ?_)
     show dist (nodeWeight (nodeChoices i) • (z (nodeChoices i)).Y Y) 0 ≤ 4 * F
     rw [← normFromZero_eq_dist_zero, normOf_smul]
     have hc : (nodeWeight (nodeChoices i) : ℝ) ≤ 4 := by
@@ -111,16 +111,16 @@ private lemma normFromZero_combined_family_le {Γ : Type} [Fintype Γ] {ϖ : ℝ
     have hF := hz (nodeChoices i) Y hY
     have h0 := normOf_nonneg ((z (nodeChoices i)).Y Y)
     nlinarith [NNReal.coe_nonneg (nodeWeight (nodeChoices i))]
-  have h2 : TransferCertificate.ControlledApprox (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun _ => (TransferCertificate.topPath : StructuralData w Γ)) TransferCertificate.topPath
+  have h2 : TransferCertificate.ControlledApprox (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun _ => (TransferCertificate.topPath : StructuralData w Γ)) TransferCertificate.topPath
       (2 * 0 + 22 / ϖ) := by
     refine TransferCertificate.averaged_const_close three_injective unit_pair_avoids_nodes (by norm_num) hϖ TransferCertificate.topPath (fun Y hY => ?_)
     exact ⟨0, isBoundedBy_zero2 _ (by positivity), by simp [TransferCertificate.topPath]⟩
   have e1 := h1 X hX
   have e2 := h2 X hX
-  show norm2 ((3 : ℝ≥0) • (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R _).Y X) ≤ _
+  show norm2 ((3 : ℝ≥0) • (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R _).Y X) ≤ _
   rw [normOf_smul, normFromZero_eq_dist_zero]
-  have hDistTriangle := dist_triangle ((TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (z (nodeChoices i))).Y X)
-    ((TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun _ => (TransferCertificate.topPath : StructuralData w Γ)).Y X) 0
+  have hDistTriangle := dist_triangle ((TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (z (nodeChoices i))).Y X)
+    ((TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun _ => (TransferCertificate.topPath : StructuralData w Γ)).Y X) 0
   have : (TransferCertificate.topPath : StructuralData w Γ).Y X = 0 := rfl
   rw [this] at e2
   push_cast

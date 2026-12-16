@@ -56,7 +56,7 @@ theorem interpolated_family_full {sc : InfiniteDepthScaling} (hScaled8 : PrimePo
     (hQ' : ∀ α, 10 * sc.Y ^ sc.n * sc.T ≤ sc.τ * Q' α) {o : ℝ}
     (ho : ∀ i, HasUniformBoundedApproximation (StructuralData.smul (c i) (pushNodeFamily Q' (nd i) (ρ₀ i) (weightedStackFamily (ρ₀ i) (J i)))) (R / t) o) :
     Full2.HasPrimewiseApproximation sc (sc.τ / sc.T)
-      (saturated_of_lift_base hν pt t R fun i => StructuralData.smul (c i) (pushNodeFamily Q' (nd i) (ρ₀ i) (weightedStackFamily (ρ₀ i) (J i))))
+      (averagedStructuralData hν pt t R fun i => StructuralData.smul (c i) (pushNodeFamily Q' (nd i) (ρ₀ i) (weightedStackFamily (ρ₀ i) (J i))))
       (fun P E => ((k : ℝ≥0) * t)⁻¹ •
         fibreInterp (P : ℕ) (Finset.univ.image fun i => IntegralProjectivePoint.weightLevelSet (P : ℕ) (some (ν i))) (nodeInterpValues P sc.n ν nd t c ρ₀ g E)
           (projectivePoint2 (P : ℕ) pt))
@@ -143,7 +143,7 @@ theorem interpolated_family_combined {sc : InfiniteDepthScaling} (hScaled8 : Pri
       dist (((((k : ℝ≥0) * t)⁻¹ •
         fibreInterp (P : ℕ) (Finset.univ.image fun i => IntegralProjectivePoint.weightLevelSet (P : ℕ) (some (ν i))) (nodeInterpValues P sc.n ν nd t c ρ₀ g E)
           (projectivePoint2 (P : ℕ) pt)) : (w.core P).W'.M.F)) (c' • nodeFrameSum P sc.n (fun φ l => a' (φ, l)) E (some 0)) ≤ δ₀) :
-    ControlledApprox (saturated_of_lift_base hν pt t R fun i => StructuralData.smul (c i) (pushNodeFamily (fun _ => q₀) (nd i) (ρ₀ i) (weightedStackFamily (ρ₀ i) (J i))))
+    ControlledApprox (averagedStructuralData hν pt t R fun i => StructuralData.smul (c i) (pushNodeFamily (fun _ => q₀) (nd i) (ρ₀ i) (weightedStackFamily (ρ₀ i) (J i))))
       (StructuralData.smul c' (StructuralData.stack fun α => (J' α).toRationalApproximantFamily.toStructuralData)) (δ₀ + PrimePowerApproximation.lowDigitSum sc 7 + 50 * o) := by
   intro X hX
   obtain ⟨-, -, hConstPowLe, hNumericalBound, hTPowSevenBound, hDigitMono⟩ := Approximation15.error_level_chain_bounds hScaled8

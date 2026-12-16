@@ -221,7 +221,7 @@ theorem Setup2.VanishingWeights.dist_le_of_small_disagreement {q q' : ℕ} [NeZe
 theorem Setup2.VanishingWeights.dist_le_of_disagreement {q q' : ℕ} [NeZero q] [NeZero q'] {a : ℕ → ℝ → ℝ≥0} (J : w.VanishingWeights sc q a)
     (J' : w.VanishingWeights sc q' a) {X : SampleDomain → ZMod q} {X' : SampleDomain → ZMod q'} (hX : Uniform2 X) (hX' : Uniform2 X') {τ₀ : ℝ}
     (hSmallTermBound : τ₀ ≤ 1 / 4) (h : prob (fun ω => lift2 X ω ≠ lift2 X' ω) ≤ τ₀) :
-    dist (J.Y X) (J'.Y X') ≤ 20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+    dist (J.Y X) (J'.Y X') ≤ 20 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
   have hτ := sc.tauPos
   have he := sc.tPowInvPos
   have he1 := sc.e_le_one_hundredth
@@ -233,10 +233,10 @@ theorem Setup2.VanishingWeights.dist_le_of_disagreement {q q' : ℕ} [NeZero q] 
     calc sc.τ ≤ (sc.e / sc.T) ^ 4 := sc.tauBound2
       _ ≤ (sc.e / sc.T) ^ 1 := pow_le_pow_of_le_one h0 (by linarith) (by norm_num)
       _ ≤ 1 / 100 := by simpa using h1
-  have hSqrtTermNonneg : 0 ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
+  have hSqrtTermNonneg : 0 ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
   have hcone : ∀ P ∈ sc.ω.S, ∀ E E' : SampleDomain → ZMod ((P : ℕ) ^ sc.n), IsApproximateReduction (sc.τ / 10) E (lift2 X) →
       IsApproximateReduction (sc.τ / 10) E' (lift2 X') →
-        dist (w.cone2 P sc.n a E) (w.cone2 P sc.n a E') ≤ 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+        dist (w.cone2 P sc.n a E) (w.cone2 P sc.n a E') ≤ 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     intro P hP E E' hE hRenamed
     have hP0 : (0 : ℝ) < P := by exact_mod_cast P.2.pos
     have hLogBound : sc.n * Real.log P ≤ sc.T :=
@@ -248,8 +248,8 @@ theorem Setup2.VanishingWeights.dist_le_of_disagreement {q q' : ℕ} [NeZero q] 
       linarith
     · have hd := w.dist_cone_le_of_prob_ne P J.toBoundedStep J.le_one (IsApproximateReduction.exists_uniform_multiplier_of_lifts hE) (IsApproximateReduction.exists_uniform_multiplier_of_lifts hRenamed) (τ₀ := 1 / 2)
         (hpr.trans (by linarith)) le_rfl hLogBound
-      have hBoundLeSqrtT : conditionalEntropy_le_error_bound (1 / 2) sc.T ≤ √sc.T := by
-        unfold conditionalEntropy_le_error_bound
+      have hBoundLeSqrtT : entropyScale (1 / 2) sc.T ≤ √sc.T := by
+        unfold entropyScale
         refine Real.sqrt_le_sqrt ?_
         have := Real.binEntropy_le_log_two (p := 1 / 2)
         linarith [Real.log_two_lt_d9]
@@ -257,15 +257,15 @@ theorem Setup2.VanishingWeights.dist_le_of_disagreement {q q' : ℕ} [NeZero q] 
         have h1 : √sc.T ≤ √(25 * (sc.T / 2)) := Real.sqrt_le_sqrt (by linarith)
         rwa [Real.sqrt_mul (by norm_num), show √(25 : ℝ) = 5 by
           rw [show (25 : ℝ) = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]] at h1
-      have affine_height_le_projection_add_const : √(sc.T / 2) ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
-        unfold conditionalEntropy_le_error_bound
+      have affine_height_le_projection_add_const : √(sc.T / 2) ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
+        unfold entropyScale
         refine Real.sqrt_le_sqrt ?_
         have hb := Real.binEntropy_nonneg (p := 2 * τ₀ + 2 * sc.τ) (by linarith) (by linarith)
         nlinarith
       linarith
   have hM := PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω (J.names X hX) (J'.names X' hX')
   have hQ : sc.ω.ForMostGoodPrimes (sc.e + sc.e) fun P => dist (w.A.restrictValue P (J.Y X)) (w.A.restrictValue P (J'.Y X')) ≤
-      2 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+      2 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω hM le_rfl fun P hP hPQ => ?_
     obtain ⟨E, hE⟩ := J.exists_nondegenerate_approx2 w hX P hP
     obtain ⟨E', hRenamed⟩ := J'.exists_nondegenerate_approx2 w hX' P hP

@@ -20,7 +20,7 @@ theorem twoPowNeg_pos (q : ℝ) : 0 < twoPowNeg q := Real.rpow_pos_of_pos two_po
 section
 variable {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 def ReductionSystem.SupportsList (R : ReductionSystem K t) (L : List (ℕ × A)) : Prop :=
   R.Good 1 (fun _ => 1) ∧ R.Good 1 R.T ∧ L.Forall fun q => R.Good q.1 fun x => R.ρ x q.2
 def quarticPolynomial (x z : A) : A := (x ^ 4 + 1 - T ^ 4 - z ^ 4) * (z ^ 4 - 1) + (x ^ 4 - T ^ 4) * T ^ 4 - (z ^ 4 - 1)
@@ -139,7 +139,7 @@ theorem FullHypotheses.exists_adapted_frame (h : FullHypotheses D a la) (G : Set
 theorem FullHypotheses.residue_structure (h : FullHypotheses D a la) : HasAttainedConstantBound K (a 1) := (h.exists_adapted_frame ∅ Set.finite_empty).choose.residue_structure
 theorem FullHypotheses.exists_curveData [IsAlgClosed K] [CharZero K] (h2 : ‖(2 : K)‖ = 1 / 2) (h : FullHypotheses D a la) [HasAttainedConstantBound K (a 1)] :
     ∃ C : CurveData K (a 1), (C.x : F) = a 0 ∧ (C.z : F) = a 2 ∧ (C.p : F) = normalizedDigitCombo D a la 0 2 ∧ (C.z' : F) = normalizedDigitCombo D a la 2 3 ∧
-      ((encoding_of_combined_input K (a 1) * C.x' - C.x * C.t' : nuUnitBall K (a 1)) : F) = normalizedDigitCombo D a la 0 1 := by
+      ((tInUnitBall K (a 1) * C.x' - C.x * C.t' : nuUnitBall K (a 1)) : F) = normalizedDigitCombo D a la 0 1 := by
   haveI : CharZero F := (RingHom.charZero_iff (algebraMap K F).injective).1 inferInstance
   have hs := h.1
   have q : ∀ i j, a j * normalizedDigitCombo D a la i 3 - a i * normalizedDigitCombo D a la j 3 = normalizedDigitCombo D a la i j := fun i j => by
@@ -168,7 +168,7 @@ theorem FullHypotheses.exists_curveData [IsAlgClosed K] [CharZero K] (h2 : ‖(2
     have p0 : 0 < ‖c‖ := ((val_nonneg2 _).trans_lt hStep).trans_eq hNormPi
     have c0 : ι c ≠ 0 := (map_ne_zero _).2 (norm_pos_iff.1 p0)
     have e : ι (-1) * quarticRelation a ^ 2 * normalizedDigitCombo D a la 0 2 / 2 - a 1 ^ 7 * y₀ - y₁ =
-        (quarticPolynomial (X 0) (X 2) * P 0 2 - π * s - encoding_of_combined_input K (a 1) ^ 7 * y₀ - y₁ : nuUnitBall K (a 1)) + ι c * s := by
+        (quarticPolynomial (X 0) (X 2) * P 0 2 - π * s - tInUnitBall K (a 1) ^ 7 * y₀ - y₁ : nuUnitBall K (a 1)) + ι c * s := by
       show _ = ((a 0 ^ 4 + 1 - a 1 ^ 4 - a 2 ^ 4) * (a 2 ^ 4 - 1) + (a 0 ^ 4 - a 1 ^ 4) * a 1 ^ 4 - (a 2 ^ 4 - 1)) *
         normalizedDigitCombo D a la 0 2 - π * s - a 1 ^ 7 * y₀ - y₁ + _
       rw [hc, map_neg, map_one, quarticRelation]
@@ -181,7 +181,7 @@ theorem FullHypotheses.exists_curveData [IsAlgClosed K] [CharZero K] (h2 : ‖(2
       (le_of_nu_le (by rw [e, ← hNormPi, ← hc]; exact ad hStep.le (size_mul_le_left π s)))
     obtain ⟨o, b⟩ := Frame.exists_supports_of_adapted hΦ hL
     refine ⟨_, b, _, _, Frame.Good.reduction6 o h3, Frame.Good.reduction6 o h4, fun v => ?_⟩
-    have hPhiLe := Φ.le v (encoding_of_combined_input K (a 1) ^ 7)
+    have hPhiLe := Φ.le v (tInUnitBall K (a 1) ^ 7)
     rw [ReductionSystem.T, ← map_pow]
     refine ((residue_eq_iff_sub_lt_one (Φ.le v s) (Valuation.map_add_le _ (base_indicator_mul_le_one hPhiLe (h3.le v)) (h4.le v))).2 ?_).trans
       ((residue_add5 (base_indicator_mul_le_one hPhiLe (h3.le v)) (h4.le v)).trans (congrArg (· + _) (residue_mul5 hPhiLe (h3.le v))))

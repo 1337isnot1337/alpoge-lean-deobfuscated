@@ -14,7 +14,7 @@ variable {k : Type} [Field k]
 
 section
 variable {Φ : Type} [Field Φ] [Algebra k Φ] {ι : Type} [Fintype ι]
-def IndexSet.norm (v : IndexSet k Φ) (y : ι → Φ) : ι → Φ := v.exists_uniform_multiplier_of_lifts ^ (-v.placeOrder3 y) • y
+def IndexSet.norm (v : IndexSet k Φ) (y : ι → Φ) : ι → Φ := v.uniformizer ^ (-v.placeOrder3 y) • y
 def IndexSet.VanishesToOrder (v : IndexSet k Φ) (y : ι → Φ) (A : MvPolynomial ι k) (n : ℤ) : Prop := v.OrderGE (aeval (v.norm y) A) n
 def IndexSet.orthogonalCore (v : IndexSet k Φ) (y : ι → Φ) (x : ι → k) : Prop :=
   x ≠ 0 ∧ ∃ c : Φ, ∀ i, v.OrderGE (c * y i - algebraMap k Φ (x i)) 1

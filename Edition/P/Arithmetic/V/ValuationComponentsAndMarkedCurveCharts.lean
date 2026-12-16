@@ -71,14 +71,14 @@ def residualTranscendenceLocus (f : L) : Set (ResidualTranscendentalValuation L 
 
 def compositeValuationSubring (Q : Place2 K L) : ValuationSubring L := valuationSubringOfSet {x | Q.1 x ≤ 1 ∧ Q.ev x ∈ W}
 
-def compare_of_coordinate_dependence (f : L) (U : ValuationSubring L) : Subring L := Subring.closure {x | ∃ φ ∈ ({f, f⁻¹} : Set L), φ ∈ U ∧
+def localizedCoordinateSubring (f : L) (U : ValuationSubring L) : Subring L := Subring.closure {x | ∃ φ ∈ ({f, f⁻¹} : Set L), φ ∈ U ∧
   ∃ s ∈ hScaleBound10 W.toSubring φ, U.valuation s = 1 ∧ s * x ∈ hScaleBound10 W.toSubring φ}
 
 variable {W}
 
 def GoodReductionData.ring (b : GoodReductionData L W) : ValuationSubring L := valuationSubringOfSet {x | x ∈ b.1.V ∧ b.2.1 (b.1.reduce2 x) ≤ 1}
 
-def GoodReductionData.compare_of_coordinate_dependence (b : GoodReductionData L W) (f : L) : Subring L := Pipeline.compare_of_coordinate_dependence W f b.ring
+def GoodReductionData.localizedCoordinateSubring (b : GoodReductionData L W) (f : L) : Subring L := Pipeline.localizedCoordinateSubring W f b.ring
 
 variable (W) in
 structure MarkedReductionData (f : L) {m : ℕ} (Q : Fin m → Place2 K L) : Type where
@@ -87,10 +87,10 @@ structure MarkedReductionData (f : L) {m : ℕ} (Q : Fin m → Place2 K L) : Typ
   tr : Transcendental K f
   on : ∀ b ∈ N, b.1 ∈ residualTranscendenceLocus W f
   memCover : ∀ j, (points9 j).1 ∈ residualTranscendenceLocus W f
-  pair : ∀ b ∈ N, ∃ b' ∈ N, b' ≠ b ∧ b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f
+  pair : ∀ b ∈ N, ∃ b' ∈ N, b' ≠ b ∧ b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f
   off : ∀ j, points9 j ∉ N
   inj : Function.Injective points9
-  centre : ∀ j, (points9 j).compare_of_coordinate_dependence f = compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j))
+  centre : ∀ j, (points9 j).localizedCoordinateSubring f = localizedCoordinateSubring W f (compositeValuationSubring W (Q j))
   count : 2 * (genus2 K L : ℤ) - 2 ≤ ∑ᶠ V ∈ residualTranscendenceLocus W f, (2 * V.g - 2) + N.card
 
 namespace MarkedReductionData
@@ -112,13 +112,13 @@ structure Preliminaries5 (f : L) : Type where
   t : Subring L → L
   D : Divisor3 K L
   E : ∀ V : ResidualTranscendentalValuation L W, Divisor3 (ResidueField W) V.residueField4
-  unit : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.1.V.valuation (t (b.compare_of_coordinate_dependence f)) = 1
-  generic2 : ∀ Q, D Q = -Q.ord2 (t (compare_of_coordinate_dependence W f (compositeValuationSubring W Q)))
-  closed : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → E b.1 b.2 = -b.2.ord2 (b.1.reduce2 (t (b.compare_of_coordinate_dependence f)))
+  unit : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.1.V.valuation (t (b.localizedCoordinateSubring f)) = 1
+  generic2 : ∀ Q, D Q = -Q.ord2 (t (localizedCoordinateSubring W f (compositeValuationSubring W Q)))
+  closed : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → E b.1 b.2 = -b.2.ord2 (b.1.reduce2 (t (b.localizedCoordinateSubring f)))
 
 def Preliminaries5.IsCompatibleSection {f : L} (c : Preliminaries5 W f) (y : ∀ V : ResidualTranscendentalValuation L W, V.residueField4) : Prop := (∀ V ∈ residualTranscendenceLocus W f, y V ∈ riemannRochSpace (c.E V)) ∧
-  ∀ b b' : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b'.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f →
-    b.2.ev (y b.1 / b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f))) = b'.2.ev (y b'.1 / b'.1.reduce2 (c.t (b'.compare_of_coordinate_dependence f)))
+  ∀ b b' : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b'.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f →
+    b.2.ev (y b.1 / b.1.reduce2 (c.t (b.localizedCoordinateSubring f))) = b'.2.ev (y b'.1 / b'.1.reduce2 (c.t (b'.localizedCoordinateSubring f)))
 
 def coeffDerivative5 (G : K[X][Y]) : K[X][Y] := G.sum fun n a => monomial n (derivative a)
 

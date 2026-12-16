@@ -42,7 +42,7 @@ theorem addLift_pullback_table_le {sc : InfiniteDepthScaling} (hScaled8 : PrimeP
       CarryWraparoundCounting.log_card_prefix_image_le hScaled8 v T hq hΓ⟩
   have h1 := ShearPairBounds.shearPair_le_pairedFamily (w := w) (q' := q') v ρ₀ Y T (fun i => prefixRows v i) (fun _ x => x)
     (fun _ _ => rfl) hR
-  have hN : ControlledApprox (add (BlockIndex3.ChainApproximation.chain_of_normal (fun i => BlockIndex3.ChainApproximation.fibreReweight 1 fun γ => prefixRows v i (T γ)) r)
+  have hN : ControlledApprox (add (BlockIndex3.ChainApproximation.chainPartialSum (fun i => BlockIndex3.ChainApproximation.fibreReweight 1 fun γ => prefixRows v i (T γ)) r)
       (BlockIndex3.ChainApproximation.fibreReweight ρ₀ T)) (tableFamily (w := w) r v ρ₀ T) 0 := by
     have := ShearPairBounds.controlled_trans
       (ControlledApprox.add (ShearPairBounds.controlled_approx_symm (BlockIndex3.ChainApproximation.filterFamily_controlled_by_chain r v T))

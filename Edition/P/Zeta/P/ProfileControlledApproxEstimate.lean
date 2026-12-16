@@ -157,7 +157,7 @@ theorem exists_controlled_approx_of_profile : ∃ C c : ℕ, ∀ (w : ZeroEstima
     linarith
   have hinv : ϖ⁻¹ = (3 : ℝ≥0) * (3 * ϖ)⁻¹ := by
     rw [mul_inv, ← mul_assoc, mul_inv_cancel₀ (by norm_num), one_mul]
-  show dist (w.A.restrictValue P ((3 : ℝ≥0) • (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R
+  show dist (w.A.restrictValue P ((3 : ℝ≥0) • (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R
       fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (placeModFamily (κ := κ) J (nodeChoices i))).Y B))
     ((w.core P).shiftIncrement (ϖ⁻¹ • fibreInterp (P : ℕ) (nodeLevels (P : ℕ)) scaledNodeValue (IntegralProjectivePoint.weightLevelSet (P : ℕ) (some 0)))) ≤ PrimePowerApproximation.lowDigitSum sc 3
   rw [hExceptionalSetEq, hLevelZero, ← hPointEstimate, hinv, mul_smul, Core.pushforward_smul, ArithmeticModel.reduce_smul, ZetaTheory.GridApproximation.RenamingEquivariance.dist_smul_smul3]

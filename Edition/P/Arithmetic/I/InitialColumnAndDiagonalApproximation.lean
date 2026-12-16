@@ -254,14 +254,14 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
   obtain ⟨u, hu, lift⟩ := lifts V hVMem fun ω => (hV ω).trans (by
     exact_mod_cast ImportedChain.budget_mono2 hbase (by unfold ex; omega))
   have hWGeOne : (1 : ℝ) ≤ widthDenominator n a s := by exact_mod_cast hScaleGeOne
-  have hΘ : 1 ≤ auxiliary_structure_of_components a s := by linarith
+  have hΘ : 1 ≤ errorScaleFactor a s := by linarith
   have hε0 : 0 < firstErrorBound n a s := hs.errorBound_pos _
   have hinv : (tOfScale s)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
   have hErrLeOne : firstErrorBound n a s ≤ 1 := pow_le_one₀ (by positivity) hinv
   have hsq : firstErrorBound n a s ≤ √(tOfScale s * firstErrorBound n a s) := Real.le_sqrt_of_sq_le (by nlinarith)
-  have hPowLe : auxiliary_structure_of_components a s ^ j ≤ auxiliary_structure_of_components a s ^ n := pow_le_pow_right₀ hΘ hj
-  have hPowSqrtNonneg : 0 ≤ auxiliary_structure_of_components a s ^ j * √(tOfScale s * firstErrorBound n a s) := by positivity
-  have hPowSqrtLe : auxiliary_structure_of_components a s ^ j * √(tOfScale s * firstErrorBound n a s) * auxiliary_structure_of_components a s ≤ 1 := by
+  have hPowLe : errorScaleFactor a s ^ j ≤ errorScaleFactor a s ^ n := pow_le_pow_right₀ hΘ hj
+  have hPowSqrtNonneg : 0 ≤ errorScaleFactor a s ^ j * √(tOfScale s * firstErrorBound n a s) := by positivity
+  have hPowSqrtLe : errorScaleFactor a s ^ j * √(tOfScale s * firstErrorBound n a s) * errorScaleFactor a s ≤ 1 := by
     rw [← unit, pow_succ]
     have := mul_le_mul_of_nonneg_right hPowLe (Real.sqrt_nonneg (tOfScale s * firstErrorBound n a s))
     nlinarith
@@ -269,14 +269,14 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
   have hEBound : invLogPow s a ≤ 1 := pow_le_one₀ (by positivity) hinv
   have hMulInv : tOfScale s ^ a * invLogPow s a = 1 := by
     rw [ArithmeticCore.Scale3.invLogPow, ← mul_pow, mul_inv_cancel₀ (by linarith), one_pow]
-  have hId : auxiliary_structure_of_components a s * invLogPow s a ^ 2 = tOfScale s ^ 2 := by
-    calc auxiliary_structure_of_components a s * invLogPow s a ^ 2 = tOfScale s ^ 2 * (tOfScale s ^ a * invLogPow s a) ^ 2 := by rw [auxiliary_structure_of_components]; ring
+  have hId : errorScaleFactor a s * invLogPow s a ^ 2 = tOfScale s ^ 2 := by
+    calc errorScaleFactor a s * invLogPow s a ^ 2 = tOfScale s ^ 2 * (tOfScale s ^ a * invLogPow s a) ^ 2 := by rw [errorScaleFactor]; ring
       _ = tOfScale s ^ 2 := by rw [hMulInv]; ring
-  have hXE : auxiliary_structure_of_components a s ^ j * √(tOfScale s * firstErrorBound n a s) * 10000 ≤ invLogPow s a ^ 2 := by
-    have : auxiliary_structure_of_components a s ^ j * √(tOfScale s * firstErrorBound n a s) * tOfScale s ^ 2 ≤ invLogPow s a ^ 2 := by
+  have hXE : errorScaleFactor a s ^ j * √(tOfScale s * firstErrorBound n a s) * 10000 ≤ invLogPow s a ^ 2 := by
+    have : errorScaleFactor a s ^ j * √(tOfScale s * firstErrorBound n a s) * tOfScale s ^ 2 ≤ invLogPow s a ^ 2 := by
       rw [← hId]; nlinarith
     nlinarith
-  have hErrLeSqrt : auxiliary_structure_of_components a s ^ j * firstErrorBound n a s ≤ auxiliary_structure_of_components a s ^ j * √(tOfScale s * firstErrorBound n a s) :=
+  have hErrLeSqrt : errorScaleFactor a s ^ j * firstErrorBound n a s ≤ errorScaleFactor a s ^ j * √(tOfScale s * firstErrorBound n a s) :=
     mul_le_mul_of_nonneg_left hsq (by positivity)
   have hExponentLe6 : a + 1 ≤ K.al := by
     have := adm.exponent
@@ -286,17 +286,17 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     have := adm.ok.pow_le_lam hExponentLe6
     rw [pow_succ] at this
     nlinarith
-  have hPowLeLam : auxiliary_structure_of_components a s ^ j ≤ s.lam := by
-    rw [auxiliary_structure_of_components, ← pow_mul]
+  have hPowLeLam : errorScaleFactor a s ^ j ≤ s.lam := by
+    rw [errorScaleFactor, ← pow_mul]
     refine adm.ok.pow_le_lam ?_
     have := adm.exponent
     have := Nat.mul_le_mul (show 2 * a + 2 ≤ 12 * a + 12 by omega) (show j ≤ n + 1 by omega)
     omega
-  have key : ∀ p : PrimeInDyadicInterval 10 s.J, (ApproxLe (auxiliary_structure_of_components a s ^ j * √(tOfScale s * firstErrorBound n a s) * s.lam)
+  have key : ∀ p : PrimeInDyadicInterval 10 s.J, (ApproxLe (errorScaleFactor a s ^ j * √(tOfScale s * firstErrorBound n a s) * s.lam)
       (fun E => s.lambdaNNReal • (T.low p).G j E) (y p) ∧
-      (ApproxLe (auxiliary_structure_of_components a s ^ j * √(tOfScale s * firstErrorBound n a s) * s.lam) (y p) fun E =>
+      (ApproxLe (errorScaleFactor a s ^ j * √(tOfScale s * firstErrorBound n a s) * s.lam) (y p) fun E =>
           s.lambdaNNReal • prependedLevel (T.high p) (j - j) j E) ∧
-      ∀ E, Uniform2 E → norm2 (fixedProj (y p E)) ≤ 2 * (auxiliary_structure_of_components a s ^ j * firstErrorBound n a s * s.lam)) →
+      ∀ E, Uniform2 E → norm2 (fixedProj (y p E)) ≤ 2 * (errorScaleFactor a s ^ j * firstErrorBound n a s * s.lam)) →
       ∀ E, Uniform2 E → dist (y p E) (s.lambdaNNReal • (T.low p).G j E) ≤ 3 / 5 * invLogPow s a * s.lam := by
     rintro p ⟨lo, up, nu⟩ E hE
     rw [Nat.sub_self, iterated_prepend_zero] at up
@@ -321,13 +321,13 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
     obtain ⟨D, hD⟩ : ∃ D, D = dist (y p E) (s.lambdaNNReal • (T.low p).G j E) := ⟨_, rfl⟩
     rw [← hD] at hPrime ⊢
     rw [hLamCoe] at hPrime
-    set X := auxiliary_structure_of_components a s ^ j * √(tOfScale s * firstErrorBound n a s)
+    set X := errorScaleFactor a s ^ j * √(tOfScale s * firstErrorBound n a s)
     have hLamLower : 0 ≤ s.lam := by linarith [sq_nonneg (tOfScale s)]
-    have hν : X * s.lam + 2 * (auxiliary_structure_of_components a s ^ j * firstErrorBound n a s * s.lam) ≤ 3 * X * s.lam := by
+    have hν : X * s.lam + 2 * (errorScaleFactor a s ^ j * firstErrorBound n a s * s.lam) ≤ 3 * X * s.lam := by
       linarith [mul_le_mul_of_nonneg_right hErrLeSqrt hLamLower]
     have hX1 : X ≤ 1 := by linarith [pow_le_one₀ (n := 2) hInvPos.le hEBound]
-    have h₂ : (X * s.lam + 2 * (auxiliary_structure_of_components a s ^ j * firstErrorBound n a s * s.lam)) *
-        (4 * s.lam + (X * s.lam + 2 * (auxiliary_structure_of_components a s ^ j * firstErrorBound n a s * s.lam))) ≤
+    have h₂ : (X * s.lam + 2 * (errorScaleFactor a s ^ j * firstErrorBound n a s * s.lam)) *
+        (4 * s.lam + (X * s.lam + 2 * (errorScaleFactor a s ^ j * firstErrorBound n a s * s.lam))) ≤
         3 * X * s.lam * (4 * s.lam + 3 * X * s.lam) :=
       mul_le_mul hν (by linarith) (by positivity) (by positivity)
     have h₃ : 3 * X * s.lam * (4 * s.lam + 3 * X * s.lam) ≤ s.lam ^ 2 * (21 / 10000 * invLogPow s a ^ 2) :=
@@ -344,8 +344,8 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
   have hLamLower : 0 < s.lam := by linarith [mul_pos (by linarith : (0 : ℝ) < tOfScale s)
                                      (by linarith : (0 : ℝ) < tOfScale s)]
   have hLamNeZero : s.lambdaNNReal ≠ 0 := fun e => by rw [e, NNReal.coe_zero] at hLamCoe; linarith
-  have hApproxSum : ArithmeticCore.Scale3.GoodApprox 𝒮 (9 * auxiliary_structure_of_components a s ^ j * firstErrorBound n a s + 9 * auxiliary_structure_of_components a s ^ j * firstErrorBound n a s)
-      (auxiliary_structure_of_components a s ^ j * firstErrorBound n a s + 3 / 5 * invLogPow s a) (s.lambdaNNReal⁻¹ • u) (fun p => (𝒮 p).T.G j) V := by
+  have hApproxSum : ArithmeticCore.Scale3.GoodApprox 𝒮 (9 * errorScaleFactor a s ^ j * firstErrorBound n a s + 9 * errorScaleFactor a s ^ j * firstErrorBound n a s)
+      (errorScaleFactor a s ^ j * firstErrorBound n a s + 3 / 5 * invLogPow s a) (s.lambdaNNReal⁻¹ • u) (fun p => (𝒮 p).T.G j) V := by
     refine ForMostGoodPrimes.mono (ForMostGoodPrimes.conj2 lift hRound) le_rfl ?_
     rintro p ⟨hp₁, hp₂⟩ E hE
     have h₁ := key p hp₂ _ (RowInterpolation.nondegenerate_reduce hj hE.1)
@@ -371,7 +371,7 @@ theorem approximation_on_diagonal (hPrimeBounds : PrimeParameterBounds) (hScaleB
   have hMulLe := mul_le_mul_of_nonneg_left hHundredLe (hs.exceptionRate_pos 1).le
   refine ⟨G, hG.mono le_rfl ?_, hG2.mono (by linarith) (by linarith)⟩
   rw [NNReal.coe_inv, hLamCoe]
-  calc s.lam⁻¹ * (3 * auxiliary_structure_of_components a s ^ j * s.lam ^ 255) ≤ s.lam⁻¹ * (3 * s.lam * s.lam ^ 255) := by gcongr
+  calc s.lam⁻¹ * (3 * errorScaleFactor a s ^ j * s.lam ^ 255) ≤ s.lam⁻¹ * (3 * s.lam * s.lam ^ 255) := by gcongr
     _ = 3 * s.lam ^ 255 := by field_simp
     _ ≤ s.lam * s.lam ^ 255 := by gcongr; linarith [hs.hundred_le_lam]
     _ = s.lam ^ 256 := by ring

@@ -52,7 +52,7 @@ theorem localIdeal_subset_localRing (q : PrimeSpectrum (X.chart2 b)) : localMaxi
   fun _ ⟨s, a, hs, _, h⟩ => ⟨s, hs, h ▸ a.2⟩
 
 theorem generator_mem_local_span (q : PrimeSpectrum (X.chart2 b)) {ι : Type} [Fintype ι] (z : ι → K) (i : ι) :
-    z i ∈ span_bounded_elements_eq_top (X.localRing2 b q) z := by
+    z i ∈ spanOver (X.localRing2 b q) z := by
   classical
   refine ⟨fun j => if j = i then 1 else 0, fun j => ?_, by simp⟩
   dsimp only

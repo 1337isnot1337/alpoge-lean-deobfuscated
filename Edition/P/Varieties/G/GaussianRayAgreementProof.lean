@@ -43,7 +43,7 @@ theorem gaussian_ray_agreement : ComplexChart := by
     have inv : ∀ A : (Fin c → ℂ) →L[ℂ] Fin c → ℂ, (∀ t, A t = 0 → t = 0) → A.IsInvertible := fun A h =>
       ⟨(LinearEquiv.ofInjectiveEndo A.toLinearMap ((injective_iff_map_eq_zero _).2 h)).toContinuousLinearEquiv, ContinuousLinearMap.ext fun _ => rfl⟩
     refine inv _ fun t ht => ?_
-    rw [exists_eval_det_ne_zero_of_indep, RingHom.map_det] at hm
+    rw [jacobianMinor, RingHom.map_det] at hm
     refine Matrix.eq_zero_of_mulVec_eq_zero hm (funext fun i => Eq.trans ?_ (congrFun ht i))
     change ∑ j, eval x (pderiv (κ j) (G i)) * t j = (∑ k, eval x (pderiv k (G i)) • (proj k : (Fin N → ℂ) →L[ℂ] ℂ)) (L t)
     rw [hL, map_sum]

@@ -124,30 +124,30 @@ end ShiftedGridCells
 
 theorem within_bounds_of_exp_support2 (hη : 0 < η) {m : ℕ} {g : ℤ → ℕ} (hgm : ∀ k, g k ≤ m)
     (hg : ∀ k, g k ≠ 0 → 1.33 ≤ Real.exp (k * η) ∧ Real.exp ((k + 1) * η) ≤ 1.47) :
-    (WeightSystem.exists_weights_halve_of_truncate g).withinBounds m 0 ⌈Real.log 2 / η⌉₊ := by
+    (WeightSystem.indicatorBelow g).withinBounds m 0 ⌈Real.log 2 / η⌉₊ := by
   have hs : ∀ k, g k ≠ 0 → 0 ≤ k ∧ k < (⌈Real.log 2 / η⌉₊ : ℤ) :=
     fun k hk => ShiftedGridCells.index_bounds_of_exp_interval hη (hg k hk).1 (hg k hk).2
   refine ⟨fun k a b hab => ?_, fun j k => ?_, fun j k hj => ?_, fun j k hIndexCondition => ?_⟩
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> first | exact le_rfl | exact zero_le_one | omega
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> simp
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     rw [if_neg]
     have := hgm k
     omega
   · have hj : j < g k := by
       by_contra hc
-      exact hIndexCondition (by simp [WeightSystem.exists_weights_halve_of_truncate, hc])
+      exact hIndexCondition (by simp [WeightSystem.indicatorBelow, hc])
     exact hs k (by omega)
 
 theorem depthProfile_eq_shifted_grid (hη : 0 < η) (kl : ℕ) {g : ℤ → ℕ}
     (hg : ∀ k, g k ≠ 0 → 1.33 ≤ Real.exp (k * η) ∧ Real.exp ((k + 1) * η) ≤ 1.47) :
-    WeightSystem.exists_weights_halve_of_truncate g = Base.shiftedColumnIndicator kl ⌈Real.log 2 / η⌉₊ (fun i : ℕ => g ((i : ℤ) - kl)) := by
+    WeightSystem.indicatorBelow g = Base.shiftedColumnIndicator kl ⌈Real.log 2 / η⌉₊ (fun i : ℕ => g ((i : ℤ) - kl)) := by
   have hs : ∀ k, g k ≠ 0 → 0 ≤ k ∧ k < (⌈Real.log 2 / η⌉₊ : ℤ) :=
     fun k hk => ShiftedGridCells.index_bounds_of_exp_interval hη (hg k hk).1 (hg k hk).2
   funext j k
-  simp only [WeightSystem.exists_weights_halve_of_truncate, Base.shiftedColumnIndicator]
+  simp only [WeightSystem.indicatorBelow, Base.shiftedColumnIndicator]
   by_cases hj : j < g k
   · obtain ⟨h0, h1⟩ := hs k (by omega)
     have e : (((k + kl).toNat : ℕ) : ℤ) - kl = k := by omega

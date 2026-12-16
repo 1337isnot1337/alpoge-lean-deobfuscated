@@ -80,8 +80,8 @@ theorem log_deriv_direction_sum_elim2 [Fintype γ] [DecidableEq γ] {S : Type} [
 
 theorem log_minor_eq_det_log_deriv_direction [Fintype γ] [DecidableEq γ] {S : Type} [Field S] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → S)
     (t : Fin s → S) (ϑ : S) (I : Fin s → σ ⊕ Fin r) :
-    𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I = (Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Pi.single (.inr j) 1) (I i)).det := by
-  unfold ScaledEmbedding.exists_eval_det_ne_zero_of_indep
+    𝒮.logDerivMinor c t ϑ I = (Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Pi.single (.inr j) 1) (I i)).det := by
+  unfold ScaledEmbedding.logDerivMinor
   congr 1
   ext j i
   rw [Matrix.of_apply, Matrix.of_apply, log_deriv_direction_sum_elim2]
@@ -100,14 +100,14 @@ theorem map_aeval_int {ι S S' : Type} [CommRing S] [CommRing S'] (φ : S →+* 
 
 theorem jacobian_det_map [Fintype γ] [DecidableEq γ] {S S' : Type} [Field S] [Field S'] (φ : S →+* S')
     (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → S) (t : Fin s → S) (ϑ : S) (I : Fin s → σ ⊕ Fin r) :
-    𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ c) (φ ∘ t) (φ ϑ) I = φ (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I) := by
+    𝒮.logDerivMinor (φ ∘ c) (φ ∘ t) (φ ϑ) I = φ (𝒮.logDerivMinor c t ϑ I) := by
   rw [log_minor_eq_det_log_deriv_direction, log_minor_eq_det_log_deriv_direction, RingHom.map_det]
   congr 1
   ext j i
   rw [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, Matrix.of_apply, logDeriv_single_map]
 
 theorem exists_jacobian_solution [Fintype γ] [DecidableEq γ] {S : Type} [Field S] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → S)
-    (t : Fin s → S) (ϑ : S) {I : Fin s → σ ⊕ Fin r} (hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0) (u : γ → S) :
+    (t : Fin s → S) (ϑ : S) {I : Fin s → σ ⊕ Fin r} (hI : 𝒮.logDerivMinor c t ϑ I ≠ 0) (u : γ → S) :
     ∃ y : Fin s → S, ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim u y) (I j) = 0 := by
   set M : Matrix (Fin s) (Fin s) S := Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Pi.single (.inr j) 1) (I i) with hM
   have hDetNe45 : M.det ≠ 0 := by rw [hM, ← log_minor_eq_det_log_deriv_direction]; exact hI
@@ -121,7 +121,7 @@ theorem exists_jacobian_solution [Fintype γ] [DecidableEq γ] {S : Type} [Field
   exact add_neg_cancel _
 
 theorem jacobian_solution_unique [Fintype γ] [DecidableEq γ] {S : Type} [Field S] (𝒮 : ScaledEmbedding γ s (σ ⊕ Fin r)) (c : γ → S)
-    (t : Fin s → S) (ϑ : S) {I : Fin s → σ ⊕ Fin r} (hI : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0) {u : γ → S} {y y' : Fin s → S}
+    (t : Fin s → S) (ϑ : S) {I : Fin s → σ ⊕ Fin r} (hI : 𝒮.logDerivMinor c t ϑ I ≠ 0) {u : γ → S} {y y' : Fin s → S}
     (h : ∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim u y) (I j) = 𝒮.logDeriv4 c t ϑ (Sum.elim u y') (I j)) : y = y' := by
   set M : Matrix (Fin s) (Fin s) S := Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Pi.single (.inr j) 1) (I i) with hM
   have hDetNe45 : M.det ≠ 0 := by rw [hM, ← log_minor_eq_det_log_deriv_direction]; exact hI
@@ -187,19 +187,19 @@ theorem trace_logDeriv_root_decomposition [Fintype γ] [DecidableEq γ] [Fintype
     {z' : γ → ℤ} (hz' : ∀ k, (z' k : ℚ) = Algebra.trace ℚ E (a * z i k)) {t : Fin s → F} {ϑ : F}
     (hreg : 𝒮.Regular2 (algebraMap ℚ F ∘ c) t ϑ) (φ : F →+* ℂ) :
     𝒮.isScaledTangentDirection ρ (algebraMap ℚ F ∘ c) t ϑ (fun k => (z' k : F)) ∧ ∀ (I : Fin s → σ ⊕ Fin r) (v : Fin s → F),
-      𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I ≠ 0 →
+      𝒮.logDerivMinor (algebraMap ℚ F ∘ c) t ϑ I ≠ 0 →
       (∀ j, 𝒮.logDeriv4 (algebraMap ℚ F ∘ c) t ϑ (Sum.elim (fun k => (z' k : F)) v) (I j) = 0) → ∀ l,
       ∃ u : (E →ₐ[ℚ] ℂ) → ℂ, φ (𝒮.logDeriv4 (algebraMap ℚ F ∘ c) t ϑ (Sum.elim (fun k => (z' k : F)) v) l) =
         ∑ τ, τ a * u τ ∧ ∀ τ : E →ₐ[ℚ] ℂ, u τ ^ n + ∑ k, eval₂ (τ : E →+* ℂ) (fun I' => φ
-          (𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I)) (q i I l k) *
+          (𝒮.logDerivMinor (algebraMap ℚ F ∘ c) t ϑ I' / 𝒮.logDerivMinor (algebraMap ℚ F ∘ c) t ϑ I)) (q i I l k) *
             u τ ^ (k : ℕ) = 0 := by
   set cF := algebraMap ℚ F ∘ c with hcF
   have hMappedRegular := regular_map3 φ 𝒮 cF t ϑ hreg
   have key : ∀ τ : E →+* ℂ, 𝒮.isScaledTangentDirection ρ (φ ∘ cF) (φ ∘ t) (φ ϑ) (τ ∘ z i) ∧
-      ∀ (I : Fin s → σ ⊕ Fin r) (y : Fin s → ℂ), 𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ cF) (φ ∘ t) (φ ϑ) I ≠ 0 →
+      ∀ (I : Fin s → σ ⊕ Fin r) (y : Fin s → ℂ), 𝒮.logDerivMinor (φ ∘ cF) (φ ∘ t) (φ ϑ) I ≠ 0 →
       (∀ j, 𝒮.logDeriv4 (φ ∘ cF) (φ ∘ t) (φ ϑ) (Sum.elim (τ ∘ z i) y) (I j) = 0) → ∀ l,
       𝒮.logDeriv4 (φ ∘ cF) (φ ∘ t) (φ ϑ) (Sum.elim (τ ∘ z i) y) l ^ n + ∑ k, eval₂ τ
-        (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ cF) (φ ∘ t) (φ ϑ) I' / 𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ cF) (φ ∘ t) (φ ϑ) I) (q i I l k) *
+        (fun I' => 𝒮.logDerivMinor (φ ∘ cF) (φ ∘ t) (φ ϑ) I' / 𝒮.logDerivMinor (φ ∘ cF) (φ ∘ t) (φ ϑ) I) (q i I l k) *
         𝒮.logDeriv4 (φ ∘ cF) (φ ∘ t) (φ ϑ) (Sum.elim (τ ∘ z i) y) l ^ (k : ℕ) = 0 := by
     intro τ
     let _ : Algebra E ℂ := τ.toAlgebra
@@ -219,7 +219,7 @@ theorem trace_logDeriv_root_decomposition [Fintype γ] [DecidableEq γ] [Fintype
   refine ⟨scaled_tangent_of_map φ 𝒮 ρ cF t ϑ _ ?_, fun I v hBelowFind hWitness l => ?_⟩
   · rw [hPhiZ]
     exact scaled_tangent_linear_comb 𝒮 ρ (φ ∘ cF) (φ ∘ t) (φ ϑ) (fun τ : E →ₐ[ℚ] ℂ => τ a) _ fun τ => (key τ).1
-  have hMappedNeZero : 𝒮.exists_eval_det_ne_zero_of_indep (φ ∘ cF) (φ ∘ t) (φ ϑ) I ≠ 0 := by rw [jacobian_det_map]; exact (map_ne_zero φ).2 hBelowFind
+  have hMappedNeZero : 𝒮.logDerivMinor (φ ∘ cF) (φ ∘ t) (φ ϑ) I ≠ 0 := by rw [jacobian_det_map]; exact (map_ne_zero φ).2 hBelowFind
   choose y hy using fun τ : E →ₐ[ℚ] ℂ => exists_jacobian_solution 𝒮 (φ ∘ cF) (φ ∘ t) (φ ϑ) hMappedNeZero ((τ : E →+* ℂ) ∘ z i)
   have helim : Sum.elim (φ ∘ fun k => (z' k : F)) (∑ τ, τ a • y τ) =
       ∑ τ : E →ₐ[ℚ] ℂ, τ a • Sum.elim ((τ : E →+* ℂ) ∘ z i) (y τ) := by
@@ -449,12 +449,12 @@ theorem scaled_trace_direction_bound : TraceTangentDirectionBound := by
       _ ≤ N := hN
   refine ⟨(hPhi φ₀).1, fun I v hBelowFind hWitness l => ⟨fun w hw => ?_, fun w hw => ?_⟩⟩
   · obtain ⟨u, hu, hValBound18⟩ := (hPhi φ₀).2 I v hBelowFind hWitness l
-    have hg : ∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I) ≤ 1 :=
+    have hg : ∀ I', w (𝒮.logDerivMinor (algebraMap ℚ F ∘ c) t ϑ I' / 𝒮.logDerivMinor (algebraMap ℚ F ∘ c) t ϑ I) ≤ 1 :=
       fun I' => by rw [map_div₀]; exact div_le_one_of_le₀ (hw I') (apply_nonneg w _)
     exact finite_place_sum_weighted_roots_le_one w φ₀ _ hg (q i I l) (fun k α => (hq I l k α).1) hω.1 _ u hu hValBound18
   · obtain ⟨u, hu, hValBound18⟩ := (hPhi w.embedding).2 I v hBelowFind hWitness l
-    have hg : ∀ I', ‖w.embedding (𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I' /
-        𝒮.exists_eval_det_ne_zero_of_indep (algebraMap ℚ F ∘ c) t ϑ I)‖ ≤ 1 := fun I' => by
+    have hg : ∀ I', ‖w.embedding (𝒮.logDerivMinor (algebraMap ℚ F ∘ c) t ϑ I' /
+        𝒮.logDerivMinor (algebraMap ℚ F ∘ c) t ϑ I)‖ ≤ 1 := fun I' => by
       rw [InfinitePlace.norm_embedding_eq, map_div₀]; exact div_le_one_of_le₀ (hw I') (apply_nonneg w _)
     rw [← InfinitePlace.norm_embedding_eq, hu]
     exact norm_weighted_embedding_sum_le hb hd hD hLogLe61 hω.2 u fun τ => norm_root_le_one_add_mul_exp (τ : E →+* ℂ) (q i I l) (fun k => hW.1 i I l k)

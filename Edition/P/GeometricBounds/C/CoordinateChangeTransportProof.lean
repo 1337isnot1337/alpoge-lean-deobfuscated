@@ -59,7 +59,7 @@ private theorem scale_roots_separable_iff {p : ℂ[X]} {c : ℂ} (hc : c ≠ 0) 
       Multiset.nodup_map_iff_of_injective (mul_right_injective₀ hc)]
 
 private theorem scaled_pair_mem_curve_iff {k d : ℕ} {κ : ℂ} (hκ : κ ≠ 0) (hk : 0 < k) (v : WeightedPlaneAndMonicCoefficients k d) (z : ℂ × ℂ) :
-    (κ ^ k * z.1, κ ^ (k + 1) * z.2) ∈ (v.scale_transfer_props κ).saturated_of_lift_base univ ↔ z ∈ v.saturated_of_lift_base univ := by
+    (κ ^ k * z.1, κ ^ (k + 1) * z.2) ∈ (v.scale_transfer_props κ).separableRootLocus univ ↔ z ∈ v.separableRootLocus univ := by
   have hk₂ := pow_ne_zero (k + 1) hκ
   change (_ ∧ _ ∧ _) ↔ (_ ∧ _ ∧ _)
   simp only [mem_univ, true_and]

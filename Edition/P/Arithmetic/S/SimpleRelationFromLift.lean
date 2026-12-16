@@ -171,7 +171,7 @@ theorem simple_relation_of_lift : PointParametersOfAffineSpecialization := by
   have hSpanZEqMax : Ideal.span (Set.range zInR) = IsLocalRing.maximalIdeal R := by
     refine le_antisymm (Ideal.span_le.2 ?_) fun r hr => ?_
     · rintro _ ⟨j, rfl⟩; exact hzMemMax j
-    · obtain ⟨e, he, hrRep⟩ : (r : K) ∈ span_bounded_elements_eq_top (X.localRing2 b qs) z := hz ▸ (hm r).1 hr
+    · obtain ⟨e, he, hrRep⟩ : (r : K) ∈ spanOver (X.localRing2 b qs) z := hz ▸ (hm r).1 hr
       rw [Ideal.mem_span_range_iff_exists_fun]
       refine ⟨fun j => ⟨e j, he j⟩, Subtype.ext ?_⟩
       rw [hrRep]; simp [zInR]

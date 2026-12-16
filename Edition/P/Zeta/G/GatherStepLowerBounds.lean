@@ -65,7 +65,7 @@ theorem gather_ge_pairing_sub_norms (hH : Quantitative2.BandApproximantExists L)
   obtain ⟨hYSpec, hGrowthAux5, -, -, hCSpec⟩ := hGrowth E (hO growthThreshold (by omega)) F
   have hNormLeZ : norm2 F.baseGather ≤ E.Z :=
     Barycenter.le_of_sq_bound (normOf_nonneg _) hZPos.le (hPowerBound E (hO powerThreshold (by omega)) F.m F.q F.y F.X hYSpec hX)
-  have hDistSqLeZSq : F.dist_sq_le_of_segment ^ 2 ≤ E.Z ^ 2 := hPowerBound E (hO powerThreshold (by omega)) F.m F.q F.c F.X hCSpec hX
+  have hDistSqLeZSq : F.evalNorm ^ 2 ≤ E.Z ^ 2 := hPowerBound E (hO powerThreshold (by omega)) F.m F.q F.c F.X hCSpec hX
   have hCutNormLeZPow : norm2 F.cutAtSix ≤ E.Z ^ (2 * k + 22) := by
     have h := hSumBound E (hO sumThreshold (by omega)) (ν := Fin F.M) F.m (fun _ => F.y) (fun _ => F.q₁) F.coords3
       (by simpa using hMRealLeZPow) (fun _ => hGrowthAux5) hFamilyComponent
@@ -75,7 +75,7 @@ theorem gather_ge_pairing_sub_norms (hH : Quantitative2.BandApproximantExists L)
   have hV : ((E.Z ^ (k + 9))⁻¹) ^ 2 = (E.Z ^ (2 * k + 18))⁻¹ := by rw [inv_pow, ← pow_mul]; ring_nf
   have hZ2 : E.Z ^ 2 * (E.Z ^ (2 * k + 20))⁻¹ = (E.Z ^ (2 * k + 18))⁻¹ := by
     rw [show E.Z ^ (2 * k + 20) = E.Z ^ (2 * k + 18) * E.Z ^ 2 by ring]; field_simp
-  have hDistSqDivMLeInvZPow : F.dist_sq_le_of_segment ^ 2 / F.M ≤ (E.Z ^ (2 * k + 18))⁻¹ := by
+  have hDistSqDivMLeInvZPow : F.evalNorm ^ 2 / F.M ≤ (E.Z ^ (2 * k + 18))⁻¹ := by
     rw [div_eq_mul_inv, ← hZ2]
     exact mul_le_mul hDistSqLeZSq (inv_anti₀ (hZPowPos _) hM1) (inv_nonneg.2 hMRealPos.le) (sq_nonneg _)
   have hAuxEstimate := hAuxBound E (hO auxThreshold (by omega)) F hMRealLeZPow

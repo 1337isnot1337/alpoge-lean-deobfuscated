@@ -150,9 +150,9 @@ theorem eval_tower_numerator (u : Bool → Sˣ) (hx : ∀ j, x (.inr j) = u j) {
 theorem eval_auxiliary_numerator (u : Bool → Sˣ) (hx : ∀ j, x (.inr j) = u j) {l D a b : ℕ}
     (κ : TowerIndex Φ B s) (ha : l + D ≤ a) (hN : κ.N ≤ b) :
     evalAtRoot c x Θ (auxiliaryNumerator 𝓜 l D a b κ) =
-      evalParamsAndVars c x (commonDenominator 𝓜.dl a b) * κ.auxiliary_structure_of_components 𝓜 l D v u := by
+      evalParamsAndVars c x (commonDenominator 𝓜.dl a b) * κ.evalFrameMonomial 𝓜 l D v u := by
   refine (eval_coordinate_numerator u hx _ _ _ (v (𝓜.twistedBlock κ.frame) ^ l * v κ.top ^ D) ha (by omega)
-    ?_).trans (by simp [TowerIndex.auxiliary_structure_of_components, zpow_neg, inv_pow])
+    ?_).trans (by simp [TowerIndex.evalFrameMonomial, zpow_neg, inv_pow])
   rw [eval_at_root_mul2, eval_at_root_pow2, eval_at_root_pow2,
     eval_extended_frame_element 𝓜 hWitness, eval_extended_frame_element 𝓜 hWitness]
   ring
@@ -176,7 +176,7 @@ theorem exists_stage_monic_equation_data (γ Φ B : Type) (s : ℕ) (𝓜 : Cons
           (∀ f i, evalAtRoot c x ϑ (𝒜.z f i) / evalParamsAndVars c x 𝒜.D =
             (κ f).expTower 𝓜 v u i) ∧
           ∀ f, evalAtRoot c x ϑ (𝒜.β f) / evalParamsAndVars c x 𝒜.D =
-            (κ f).auxiliary_structure_of_components 𝓜 l D v u := by
+            (κ f).evalFrameMonomial 𝓜 l D v u := by
   have := Fintype.ofFinite φ
   refine ⟨embedInterval 𝓜 κ l D, fun I hI S _ c x Θ hc hD hW => ?_, ?_, ?_⟩
   · have hd : evalParamsAndVars c (x ∘ Sum.inl) 𝓜.dl ≠ 0 := fun h => hD <| by
@@ -207,7 +207,7 @@ theorem exists_stage_monic_equation_data (γ Φ B : Type) (s : ℕ) (𝓜 : Cons
     have hx : ∀ j, x (.inr j) = u j := fun j => (hxu j).unit_spec.symm
     have hZ' : Z = (κ f).expTower 𝓜 v u := funext fun i => hDenUnit.mul_left_cancel <| (hZSpec i).trans <|
       eval_tower_numerator 𝓜 hWitness u hx (κ f) (by omega) (nat_abs_exponent_le_total_bound κ f) i
-    have hβ' : β = (κ f).auxiliary_structure_of_components 𝓜 l D v u := hDenUnit.mul_left_cancel <| hβ.trans <|
+    have hβ' : β = (κ f).evalFrameMonomial 𝓜 l D v u := hDenUnit.mul_left_cancel <| hβ.trans <|
       eval_auxiliary_numerator 𝓜 hWitness u hx (κ f) (by omega) (order_le_total_bound κ f)
     rw [hZ', hβ']
     exact hF S (x ∘ Sum.inl) Θ v u (hU ▸ U.isUnit) (by rwa [← eval_map_extend_variables]) hWitness

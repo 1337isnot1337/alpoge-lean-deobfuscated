@@ -10,7 +10,7 @@ namespace ArithmeticCore.GaussNorm.SecondOrderData
 open ArithmeticCore.ValuationComplexes
 
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 variable {C : CurveData K t} {μ π a δ s w b c r n Q : nuUnitBall K t} (N : SecondOrderData C μ π a δ s w b c r n Q)
 include N
 

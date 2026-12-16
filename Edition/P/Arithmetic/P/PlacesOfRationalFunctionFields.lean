@@ -50,7 +50,7 @@ private theorem unique_zero_place_of_generator (hC : FunctionFieldInputs) {t : E
   obtain ⟨_, hFinrank⟩ := hC.poleDegree k E t⁻¹ ht
   rw [hgen, IntermediateField.finrank_top, Nat.cast_one] at hFinrank
   obtain ⟨P, hP, hQ⟩ := unique_pole_of_pole_degree_one _ hFinrank
-  have hValInv : ∀ Q : Place5 k E, ValuedFunctionFields.isBetweenAt_of_affine k t⁻¹ Q = -Q.order3 t := fun Q => by
+  have hValInv : ∀ Q : Place5 k E, ValuedFunctionFields.principalDivisor k t⁻¹ Q = -Q.order3 t := fun Q => by
     rw [ArithmeticCore.ValuedFunctionFields.principal_divisor_apply2 hC.finiteSupport2 (inv_ne_zero htNe12), Q.valuation_order_inv hC.existence3 htNe12]
   refine ⟨P, ?_, fun Q hQMem => ?_⟩
   · rw [hValInv, neg_neg] at hP

@@ -71,9 +71,9 @@ theorem exists_local_theta_linear_combination : ThetaRatioFunctionExpansion := b
         mul_div_mul_left _ _ hKappaInj, mul_left_comm (thetaCharacteristicPhase _), mul_div_mul_left _ _ (hBetaLe5.ex_ne_zero _), map_div₀, map_mul,
         phase, congrFun hd, mul_div_mul_left _ _ d₀]
   refine ⟨n, a, fun k => (A.toOver.left.germToFunctionField O).hom (f k), fun V₀ o ⟨z₀, m⟩ =>
-    ⟨fun k z => ev (CoordinateFamily.exists_morphism_of_point_map (A := B) (u (T z))) O (f k),
+    ⟨fun k z => ev (CoordinateFamily.schemeHom (A := B) (u (T z))) O (f k),
       V₀ ∩ {z | thetaSeries M Ω z (zeroCharacteristic hM) ≠ 0} ∩
-      T ⁻¹' {w | ⊤ ≤ CoordinateFamily.exists_morphism_of_point_map (A := B) (u w) ⁻¹ᵁ O}, fun _ q => q.1.1, ?_, ?_,
+      T ⁻¹' {w | ⊤ ≤ CoordinateFamily.schemeHom (A := B) (u w) ⁻¹ᵁ O}, fun _ q => q.1.1, ?_, ?_,
       fun k => ⟨O, hfSpec, f k, rfl, fun z q => ⟨q.2, rfl⟩⟩,
       fun z q => ?_⟩⟩
   · exact (o.inter (isOpen_ne_fun (diff _).continuous continuous_const)).inter ((x.holomorphic O 0).1.preimage T.continuous)

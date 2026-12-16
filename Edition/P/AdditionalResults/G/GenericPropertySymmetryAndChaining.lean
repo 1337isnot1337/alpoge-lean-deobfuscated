@@ -112,9 +112,9 @@ theorem denseSpecializations_compose (int : GenericIntegralityTransfer) (N : ℕ
 theorem iterate_height_bound_of_cover (hDoubleCover : HeightTransfer5) (N : ℕ) : ∃ c : ℕ, ∀ (S : Set (BinaryPolynomial2 N)) (f f' : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N) (L W i ρ : ℕ) (U h₀ : ℝ) (Ω : Type)
     [Field Ω] [Algebra Qbar Ω] (ξ η : Fin N → Ω), HeightGrowthHyp f L W U → HeightGrowthHyp f' L W U → (iterComp f' 0 i).d = (iterComp f 0 i).d → i ≤ L → 1 ≤ ρ →
     ρ * c ≤ i → 0 ≤ h₀ → filtrationScore S (W ^ ρ) → Top S (Sum.elim ξ η) → AlgIndependent ξ → range η ⊆ valClosure (range ξ) →
-    denseSpecializations ξ η (W ^ (2 * i * c)) (fun a b => withinBounds f 0 i a ∧ withinBounds f' 0 i b ∧ projLogHeight (relfinrank_bounds_of_orbit_card f 0 a i) ≤ U ∧ ∀ l, logHeightOne (relfinrank_bounds_of_orbit_card f' 0 b i l) ≤ h₀) →
+    denseSpecializations ξ η (W ^ (2 * i * c)) (fun a b => withinBounds f 0 i a ∧ withinBounds f' 0 i b ∧ projLogHeight (shiftedOrbit f 0 a i) ≤ U ∧ ∀ l, logHeightOne (shiftedOrbit f' 0 b i l) ≤ h₀) →
       GenericallyHolds ξ η (W ^ (2 * i * c + 3 * i + 2)) fun a b => withinBounds f 0 i a ∧ withinBounds f' 0 i b ∧
-        ∀ l, logHeightOne (relfinrank_bounds_of_orbit_card f' 0 b i l) ≤ (1 + 1 / (W ^ ρ : ℕ)) * h₀ + W ^ (ρ * c) * (U + projLogHeight (relfinrank_bounds_of_orbit_card f 0 a i)) :=
+        ∀ l, logHeightOne (shiftedOrbit f' 0 b i l) ≤ (1 + 1 / (W ^ ρ : ℕ)) * h₀ + W ^ (ρ * c) * (U + projLogHeight (shiftedOrbit f 0 a i)) :=
   (hDoubleCover N).imp fun c hDoubleCover S f f' L W i ρ U h₀ Ω _ _ ξ η s s' e l r1 r2 h0 d t i' al g => by
   have h := s.two
   have l' : 0 + i ≤ L := by omega

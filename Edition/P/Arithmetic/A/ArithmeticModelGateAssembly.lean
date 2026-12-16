@@ -25,7 +25,7 @@ theorem RepresentsDifferenceQuotient.eval_laurent_term_eq_difference_quotient {�
   simp
 
 theorem GaussianRayAgreement.den_ne_zero2 {σ : Type} [Fintype σ] [DecidableEq σ] {s s' r r' W : ℕ} {κ : GaussianRayAgreement σ s s' r}
-    {z : GaussianRayData (σ ⊕ Fin r) s s' r' ℚ} (h : κ.Regular2 z W) (hx : ∀ l, z.x l ≠ 0) : ∀ i, (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 ≠ 0 := by
+    {z : GaussianRayData (σ ⊕ Fin r) s s' r' ℚ} (h : κ.Regular2 z W) (hx : ∀ l, z.x l ≠ 0) : ∀ i, (κ.differenceQuotientData z i).2.1 ≠ 0 := by
   rintro ((((_ | l) | l) | ⟨_ | l, a | j⟩) | (_ | j))
   exacts [one_ne_zero, one_ne_zero, hx l, one_ne_zero, (h.2.2 _).ne_zero, h.2.1.ne_zero, (h.2.2 _).ne_zero, one_ne_zero,
     mul_ne_zero (by split_ifs <;> positivity) (h.2.2 _).ne_zero]
@@ -139,8 +139,8 @@ theorem tangent_height_auxiliary_reduction : TangentHeightAuxiliaryReduction := 
   · exact_mod_cast (by omega : 4 * K + 1 ≤ g₂)
   · exact (congrArg w (hRepBound _ i)).trans_le (hf₀ w ▸ u₃ w i)
   · exact (congrArg w (hRepBound _ i)).trans_le (hf₁ w ▸ u₄ w i)
-  · have e : ∀ f, 𝒩.classes.auxiliary_structure_of_components v u f = _ := auxiliary_structure_of_components
-    have h : J ≤ negativeLocalLogSum (𝒩.classes.auxiliary_structure_of_components v u) f₀ f₁ := by simpa only [negativeLocalLogSum, e, hf₀, hf₁] using u₅
+  · have e : ∀ f, 𝒩.classes.evalBeta v u f = _ := auxiliary_structure_of_components
+    have h : J ≤ negativeLocalLogSum (𝒩.classes.evalBeta v u) f₀ f₁ := by simpa only [negativeLocalLogSum, e, hf₀, hf₁] using u₅
     exact h.trans (le_mul_of_one_le_left (hJNonneg.trans h) (Nat.one_le_cast.2 (by omega)))
 
 end ArithmeticCore.One

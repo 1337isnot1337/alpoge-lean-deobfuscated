@@ -73,9 +73,9 @@ theorem base_change_step_holds2 : LocalDataApproximationReduction := by
       · have u1 := (hM.toIsReductionModel.val_eq_one_iff_reduce_ne_zero (haProp i)).2 h0
         have a0 : a ≠ 0 := fun h => by simp [h] at u1
         have e1 := hM.slope ⟨i, P⟩ a _ (s i) u1 (by rwa [S.not_mem_branches_iff.1 hβ])
-        have e2 := M.finsum_over_eq_fiber (isBetweenAt_of_affine Ω a) ⟨i, P⟩
+        have e2 := M.finsum_over_eq_fiber (principalDivisor Ω a) ⟨i, P⟩
         simp only [if_neg hβ, add_zero, principal_divisor_apply2 cl.finiteSupport2 a0] at e1 e2
-        have hFiberAdd : M.eval2 ⟨i, P⟩ (isBetweenAt_of_affine Ω a + D) = M.eval2 ⟨i, P⟩ (isBetweenAt_of_affine Ω a) + M.eval2 ⟨i, P⟩ D :=
+        have hFiberAdd : M.eval2 ⟨i, P⟩ (principalDivisor Ω a + D) = M.eval2 ⟨i, P⟩ (principalDivisor Ω a) + M.eval2 ⟨i, P⟩ D :=
           Finsupp.sum_add_index' (by simp) fun _ _ _ => by split_ifs <;> simp
         rw [neg_le_iff_add_nonneg, ← e1, e2, ← hGenericFiberEq _ hβ, ← hFiberAdd]
         refine Finset.sum_nonneg fun x _ => ?_

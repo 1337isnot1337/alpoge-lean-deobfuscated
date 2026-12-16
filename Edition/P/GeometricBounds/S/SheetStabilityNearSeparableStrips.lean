@@ -67,9 +67,9 @@ private lemma exists_separable_strip_nbhd {u₀ : WeightedPlaneAndMonicCoefficie
     linarith
 
 private lemma eventually_limit_sheet_unique (hWitness : RightLimitSheetStability) (hc : FrameMonodromyProps) (hk : 0 < k) (S : Frame k D)
-    (u₀ : WeightedPlaneAndMonicCoefficients k D) (z₀ : ℂ × ℂ) (hz₀ : z₀ ∈ u₀.saturated_of_lift_base univ) (δ : ℝ) (hδ : 0 < δ)
+    (u₀ : WeightedPlaneAndMonicCoefficients k D) (z₀ : ℂ × ℂ) (hz₀ : z₀ ∈ u₀.separableRootLocus univ) (δ : ℝ) (hδ : 0 < δ)
     (hreg : ∀ᶠ u in 𝓝 u₀, ∀ T : ℂ, |T.re - z₀.1.re| ≤ δ → (u.F T).Separable) :
-    ∃ v₀, ∀ᶠ w in 𝓝 (u₀, z₀), w.2 ∈ w.1.saturated_of_lift_base univ → ∀ v, IsRightLimitSheet S w.1 w.2 v → v = v₀ := by
+    ∃ v₀, ∀ᶠ w in 𝓝 (u₀, z₀), w.2 ∈ w.1.separableRootLocus univ → ∀ v, IsRightLimitSheet S w.1 w.2 v → v = v₀ := by
   obtain ⟨⟨v₀, hv₀, -⟩, hEventually⟩ := hWitness k D S u₀ hk z₀ hz₀
   obtain ⟨b, hb, hbIoo⟩ :=
     ((hEventually v₀ hv₀).and (Ioo_mem_nhdsGT (by linarith : z₀.1.re < z₀.1.re + δ))).exists
@@ -90,7 +90,7 @@ theorem sheet_stability_holds : SimplePointLabelEqualityStep := by
   intro hInputs hCurveInput3 k d n Q u₀ L a β hAdmissible73
   have hk := Q.pos
   have hSepEq : ∀ i i', ∀ᶠ x in 𝓝 u₀, (u₀.1.F (u₀.2 i).1).Separable → u₀.2 i = u₀.2 i' →
-      x.2 i ∈ x.1.saturated_of_lift_base univ → x.2 i' ∈ x.1.saturated_of_lift_base univ → ∀ v v', IsRightLimitSheet Q.S x.1 (x.2 i) v →
+      x.2 i ∈ x.1.separableRootLocus univ → x.2 i' ∈ x.1.separableRootLocus univ → ∀ v v', IsRightLimitSheet Q.S x.1 (x.2 i) v →
         IsRightLimitSheet Q.S x.1 (x.2 i') v' → v = v' := by
     intro i i'
     by_cases hs : (u₀.1.F (u₀.2 i).1).Separable

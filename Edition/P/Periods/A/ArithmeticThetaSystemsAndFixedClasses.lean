@@ -17,7 +17,7 @@ variable {g : ℕ} (Ω : Matrix (Fin g) (Fin g) ℂ) (L : AddSubgroup (RatCharSp
 
 def IsLatticeSection (q : ℕ) (F : V (Fin g) → ℂ) : Prop := IsHolomorphicAtIdentity Ω q F ∧ ∀ l ∈ L, translateWitt q (withTensor l) F = F
 
-noncomputable def translate_theta_eq_root_mul (r : ℕ) (t : RatCharSpace (Fin g)) (a : V (Fin g)) : ℂ := translateWitt 1 (withTensor t) (thetaChar Ω) ((r : ℝ) • a)
+noncomputable def scaledTranslatedTheta (r : ℕ) (t : RatCharSpace (Fin g)) (a : V (Fin g)) : ℂ := translateWitt 1 (withTensor t) (thetaChar Ω) ((r : ℝ) • a)
 
 variable {L}
 

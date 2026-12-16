@@ -17,7 +17,7 @@ def IsJacobianCertificate {ι : Type} [Fintype ι] {p c : ℕ} (E b m : ℕ) (y 
   GridBoundary E τ ∧ f ≠ 0 ∧ HasBoundedRationalExpression b y f ∧ (∀ a, τ a ≠ 0 ∧ HasBoundedRationalExpression b y (τ a)) ∧
   (∀ j, ξ j ≠ 0 ∧ base_scale_input (u j) (v j) ≠ 0 ∧ HasBoundedRationalExpression b y (ξ j) ∧ ∀ i, HasBoundedRationalExpression b y (u j i) ∧ HasBoundedImplicitDerivative b τ (u j i) fun a => v j a i) ∧
   RestrictsWithDiagonal b (fun _ : Unit => (0 : ℂ)) (fun j (i : Option (Fin p)) => base_scale_input (u j) (v j) ^ m / f / i.elim 1 τ) (fun _ _ => 0) ∧
-  RestrictsWithDiagonal b y (fun j => hundred_le_lam ((base_scale_input (u j) (v j) * ξ j) ^ m / f) τ (u j) (ξ j)) fun j => Sum.elim (fun _ => 0) fun _ => (ξ j)⁻¹
+  RestrictsWithDiagonal b y (fun j => scaledAndReciprocalFamily ((base_scale_input (u j) (v j) * ξ j) ^ m / f) τ (u j) (ξ j)) fun j => Sum.elim (fun _ => 0) fun _ => (ξ j)⁻¹
 
 structure AdmissibleData2 (Γ : EncodedContext) {ι : Γ.α → Type} [∀ a, NatCoded (ι a)] (E b m c : Γ.α → ℕ) {p : Γ.α → ℕ} (y : ∀ a, ι a → ℂ)
     (τ : ∀ a, Fin (p a) → ℂ) : Prop where
@@ -50,7 +50,7 @@ theorem is_scalar_binary_values_input {u : ∀ a, Fin (p a) → ℂ} {v : ∀ a,
     (isVector_of_coords K fun _ _ w _ hq => (is_scalar_div M (definable_comp_apply2 K w hWitness hq :) (definable_comp_apply2 K w hu (isIndex_prod_components K hq).2 :) :))
 
 theorem is_vector_implicit_derivative_input {u : ∀ a, Fin (p a) → ℂ} (hp : bigN Γ p) (hf : AdmissibleSubspaceSequence Γ f) (hτ : Vec2 Γ τ) (hu : Vec2 Γ u) (hg : AdmissibleSubspaceSequence Γ g) :
-    Vec2 Γ fun a => hundred_le_lam (f a) (τ a) (u a) (g a) := by
+    Vec2 Γ fun a => scaledAndReciprocalFamily (f a) (τ a) (u a) (g a) := by
   have y := sort_fin2 K hp
   have s1 : Vec2 Γ fun a (i : Option (Fin (p a))) => f a / i.elim 1 (τ a) :=
     is_scalar_div M (hAbsBound4 K (index_projection_morphism K Γ fun a => Option (Fin (p a))) hf) (isVector_option_elim_one K y hτ)
@@ -102,7 +102,7 @@ theorem is_formula_jacobian_certificate (h : AdmissibleData2 Γ E b m c y τ) (h
     (isVector_of_coords K fun _ _ w _ hq => (is_scalar_div M (is_scalar_div M (scale2 K (definable_comp_apply2 K w hGammaProp (isIndex_prod_components K hq).1 :) (is_nat_comp K w h.m)) (hAbsBound4 K w hf))
       (definable_comp_apply2 K w (isVector_option_elim_one K yp h.τ) (isIndex_prod_components K hq).2 :) :)) (definable_zero2 K _)
   have hMain := C Γ ι h.t (fun a => Option (Fin (p a)) ⊕ Option (Fin (p a) ⊕ Fin (p a))) b c y
-    (fun a j => hundred_le_lam ((base_scale_input (u a j) (v a j) * ξ a j) ^ m a / f a) (τ a) (u a j) (ξ a j))
+    (fun a j => scaledAndReciprocalFamily ((base_scale_input (u a j) (v a j) * ξ a j) ^ m a / f a) (τ a) (u a j) (ξ a j))
     (fun a j => Sum.elim (fun _ => 0) fun _ => (ξ a j)⁻¹) (is_index_sum K (isType_option K yp) (isType_option K (is_index_sum K yp yp))) h.b h.c h.y
     (isVector_of_coords K fun _ _ w _ hq => by
       have j := (isIndex_prod_components K hq).1

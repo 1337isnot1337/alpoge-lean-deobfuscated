@@ -35,8 +35,8 @@ theorem exists_complete_intersection_gens (gb : GeneratorLaws) (ge : CompleteInt
   obtain rfl : gen H = I := e
   obtain ⟨e, γ, hc⟩ := hM.canonical
   have fr : ∀ (k : Type) [Field k] (φ : K →+* k) x, On2 (gen H) φ x →
-      (∃ (ι : Fin (N - (n + 1)) → Fin m) (κ : _), eval₂ φ x (exists_eval_det_ne_zero_of_indep H ι κ) ≠ 0) ∧
-        ∀ (ι : Fin (N - (n + 1) + 1) → Fin m) (κ : _), eval₂ φ x (exists_eval_det_ne_zero_of_indep H ι κ) = 0 := fun k _ φ x hx => by
+      (∃ (ι : Fin (N - (n + 1)) → Fin m) (κ : _), eval₂ φ x (jacobianMinor H ι κ) ≠ 0) ∧
+        ∀ (ι : Fin (N - (n + 1) + 1) → Fin m) (κ : _), eval₂ φ x (jacobianMinor H ι κ) = 0 := fun k _ φ x hx => by
     obtain ⟨w, -, h1, h2, -⟩ := hc.2 k φ x hx.1 hx.2
     exact ((((gb N K _ H).1 k φ x).2 hx).2 n w ⟨h1, h2⟩).2
   obtain ⟨ι, κ, h, h1, h2⟩ := ge N _ K _ H (fun k _ φ x hx => (fr k φ x hx).1)
@@ -46,7 +46,7 @@ theorem exists_complete_intersection_gens (gb : GeneratorLaws) (ge : CompleteInt
 
 theorem swap {A k : Type} [CommRing A] [Field k] (φ : A →+* k) (x : Fin N → k) (H G : Fin c → Poly2 N A) (h : Poly2 N A)
     (κ : Fin c → Fin N) (hH : ∀ t, eval₂ φ x (H t) = 0) (hG : ∀ t, eval₂ φ x (G t) = 0) (h0 : eval₂ φ x h ≠ 0)
-    (h1 : ∀ t, h * G t ∈ gen H) (h2 : eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0) :
+    (h1 : ∀ t, h * G t ∈ gen H) (h2 : eval₂ φ x (jacobianMinor G id κ) ≠ 0) :
     ∃ u, eval₂ φ x u ≠ 0 ∧ ∀ t, u * H t ∈ gen G := by
   choose M hM using fun t => JacobianTransfer.exists_coeffs_of_mem_gen (h1 t)
   have q : eval₂ φ x h • (JacobianTransfer.jacobianMatrix8 φ x G).submatrix id κ =
@@ -90,7 +90,7 @@ variable {A K L : Type} [CommRing A] [IsDomain A] [Field K] [CharZero K] [Algebr
 
 theorem exists_scaled_mul_mem_gen_of_minor_not_mem (gb : GeneratorLaws) (ge : CompleteIntersectionCriterion) (hM : importedIsModel n d a b I) (ψ : K →+* L) (ξ : Fin N → L)
     (hξ : ∀ f, eval₂ ψ ξ f = 0 ↔ f ∈ I) (G : Fin (N - (n + 1)) → Poly2 N A) (κ : Fin (N - (n + 1)) → Fin N)
-    (hG : ∀ t, map (algebraMap A K) (G t) ∈ I) (h0 : map (algebraMap A K) (exists_eval_det_ne_zero_of_indep G id κ) ∉ I) :
+    (hG : ∀ t, map (algebraMap A K) (G t) ∈ I) (h0 : map (algebraMap A K) (jacobianMinor G id κ) ∉ I) :
     ∃ h : Poly2 N A, map (algebraMap A K) h ∉ I ∧ ∀ f, map (algebraMap A K) f ∈ I → ∃ u : A, u ≠ 0 ∧ C u * (h * f) ∈ gen G := by
   obtain ⟨H, h, h1, h2, h3⟩ := exists_complete_intersection_gens gb ge hM ψ ξ hξ
   obtain ⟨basis, hBasisSpec, -⟩ := (gb N A _ G).2.2.2 K (algebraMap A K)
@@ -108,7 +108,7 @@ theorem completeIntersection_of_model (specializeParams4 : SaturationLaws) (gb :
     (hr : MinorsNonvanishing (N - (n + 1)) G)
     (hz : ∀ (k : Type) [Field k] (φ : A →+* k) x, On2 (gen G) φ x → On2 (I.comap (map (algebraMap A K))) φ x)
     (ld : ∀ (k : Type) [Field k] (φ : A →+* k) (ι : Fin (N - (n + 1)) → Fin q) κ x, On2 (gen G) φ x →
-      eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0 → ∃ P : Ideal (Poly2 N A), P.IsPrime ∧ (∀ u, C u ∈ P → u = 0) ∧
+      eval₂ φ x (jacobianMinor G ι κ) ≠ 0 → ∃ P : Ideal (Poly2 N A), P.IsPrime ∧ (∀ u, C u ∈ P → u = 0) ∧
         ∀ f, f ∈ P ↔ ∃ h, eval₂ φ x h ≠ 0 ∧ h * f ∈ gen (G ∘ ι)) :
     IsLocalCompleteIntersection (N - (n + 1)) G ∧ hom_isSaturated (gen G) = I.comap (map (algebraMap A K)) := by
   obtain ⟨p1, p2⟩ := isPrime_and_saturated hM
@@ -117,7 +117,7 @@ theorem completeIntersection_of_model (specializeParams4 : SaturationLaws) (gb :
   have le' : ∀ ι : Fin (N - (n + 1)) → Fin q, gen (G ∘ ι) ≤ gen G := fun ι =>
     Ideal.span_mono (Set.range_comp_subset_range ι G)
   have loc : ∀ (k : Type) [Field k] (φ : A →+* k) x, On2 (gen G) φ x → ∃ (ι : Fin (N - (n + 1)) → Fin q) (κ : _),
-      eval₂ φ x (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0 ∧ ∀ f ∈ I.comap (map (algebraMap A K)),
+      eval₂ φ x (jacobianMinor G ι κ) ≠ 0 ∧ ∀ f ∈ I.comap (map (algebraMap A K)),
         ∃ h, eval₂ φ x h ≠ 0 ∧ h * f ∈ gen (G ∘ ι) := fun k _ φ x hx => by
     obtain ⟨ι, κ, h0⟩ := hr k φ x hx
     obtain ⟨P, hDerivEval, hPredsDef, hAdEqNeg⟩ := ld k φ ι κ x hx h0

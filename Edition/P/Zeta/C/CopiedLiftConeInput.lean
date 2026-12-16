@@ -30,7 +30,7 @@ theorem copy_lift_cone_input {w : ZeroEstimates.Setup2} {σ Pl Rest : Type} [Fin
       (∀ v, w.d.D (vectors v) ≤ t * (D + S₁ ^ 6 * Real.log S)) ∧
       (∀ v, dist (vectors v) (t • (e.transformedFamily2 (ν v) y).Y X₀) ≤ t * (o + 3 * deltaR) + 4) ∧
       ∀ pt : ℤ × ℤ, admissiblePoint ν pt →
-        HasUniformPathApproximation (saturated_of_lift_base hν pt t R' fun v => e.transformedFamily2 (ν v) y) (R' / t + o + 3 * deltaR + 5 / t)
+        HasUniformPathApproximation (averagedStructuralData hν pt t R' fun v => e.transformedFamily2 (ν v) y) (R' / t + o + 3 * deltaR + 5 / t)
           (w.d.D ((chartData hν vectors R' hz).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) / (k * t)) (o + 3 * deltaR + 10 / t) := by
   obtain ⟨vectors, hzI, hfin, hDNe, hdist, hPointEstimate⟩ := exists_saturated_approx_inputs hk hν ht (R₀ := R')
     (z := fun v => e.transformedFamily2 (ν v) y) (fun v => witt_inputs_shear_reweight e (ν v) hr hq hz hM hR hD h)

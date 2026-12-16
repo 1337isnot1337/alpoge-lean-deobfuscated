@@ -15,7 +15,7 @@ open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 variable {N : ℕ} {Ω : Type} [Field Ω] [Algebra Qbar Ω]
 theorem range_subset_closure_iterate (dom : MapAlgebraicOverSource) [IsAlgClosed Ω] {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N} {j n : ℕ} {a : Fin N → Ω} (h : withinBounds f j n a) :
-    range a ⊆ valClosure (range (relfinrank_bounds_of_orbit_card f j a n)) := by
+    range a ⊆ valClosure (range (shiftedOrbit f j a n)) := by
   rintro _ ⟨l, rfl⟩; exact mem_closure_iff_is_algebraic_adjoin.2 (h.iterComp.2 ▸ dom N _ Ω a h.iterComp.1 l)
 theorem range_sumElim_subset_closure {ξ η compositeMap η' : Fin N → Ω} (a : range ξ ⊆ valClosure (range compositeMap)) (b : range η ⊆ valClosure (range η')) :
     range (Sum.elim ξ η) ⊆ valClosure (range (Sum.elim compositeMap η')) := by
@@ -34,30 +34,30 @@ theorem mem_field_of_unique_preimage (fix : GaloisFixedDescent) [IsAlgClosed Ω]
   exact hu ▸ u.2
 theorem exists_collision_of_large_degree (deg : DegreeBoundOfNonAlgebraic) (dom : MapAlgebraicOverSource) (fix : GaloisFixedDescent) (N : ℕ) : ∃ c : ℕ, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (f f' : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N)
     (j a : ℕ) (Ω : Type) [Field Ω] [Algebra Qbar Ω] [IsAlgClosed Ω] (ξ η : Fin N → Ω), 2 ≤ T → filtrationScore S T → withinBounds f j a ξ →
-    withinBounds f' j a η → Top S (Sum.elim (relfinrank_bounds_of_orbit_card f j ξ a) (relfinrank_bounds_of_orbit_card f' j η a)) → N < growthRate Qbar (Sum.elim (relfinrank_bounds_of_orbit_card f j ξ a) (relfinrank_bounds_of_orbit_card f' j η a)) →
-    T ^ c < (iterComp f' j a).d → ∃ i < a, ∃ η' : Fin N → Ω, η' ≠ relfinrank_bounds_of_orbit_card f' j η i ∧
-      defectIdeal Qbar (Sum.elim (relfinrank_bounds_of_orbit_card f j ξ i) η') = defectIdeal Qbar (Sum.elim (relfinrank_bounds_of_orbit_card f j ξ i) (relfinrank_bounds_of_orbit_card f' j η i)) ∧
-      act2 (f' (j + i)) η' = act2 (f' (j + i)) (relfinrank_bounds_of_orbit_card f' j η i) := (deg N).imp fun c deg T S f f' j a Ω _ _ _ ξ η h d o o' t r lt => by
+    withinBounds f' j a η → Top S (Sum.elim (shiftedOrbit f j ξ a) (shiftedOrbit f' j η a)) → N < growthRate Qbar (Sum.elim (shiftedOrbit f j ξ a) (shiftedOrbit f' j η a)) →
+    T ^ c < (iterComp f' j a).d → ∃ i < a, ∃ η' : Fin N → Ω, η' ≠ shiftedOrbit f' j η i ∧
+      defectIdeal Qbar (Sum.elim (shiftedOrbit f j ξ i) η') = defectIdeal Qbar (Sum.elim (shiftedOrbit f j ξ i) (shiftedOrbit f' j η i)) ∧
+      act2 (f' (j + i)) η' = act2 (f' (j + i)) (shiftedOrbit f' j η i) := (deg N).imp fun c deg T S f f' j a Ω _ _ _ ξ η h d o o' t r lt => by
   by_contra! H
   have hAdjoinMem : ∀ {x : Fin N → Ω} l, x l ∈ IntermediateField.adjoin Qbar (range ξ ∪ range x) := fun l =>
     IntermediateField.subset_adjoin _ _ (.inr ⟨l, rfl⟩)
   have hAdjoinMem2 : ∀ {x : Fin N → Ω} l, ξ l ∈ IntermediateField.adjoin Qbar (range ξ ∪ range x) := fun l =>
     IntermediateField.subset_adjoin _ _ (.inl ⟨l, rfl⟩)
-  have step : ∀ i < a, ∀ l, relfinrank_bounds_of_orbit_card f' j η i l ∈ IntermediateField.adjoin Qbar (range ξ ∪ range (relfinrank_bounds_of_orbit_card f' j η (i + 1))) := by
+  have step : ∀ i < a, ∀ l, shiftedOrbit f' j η i l ∈ IntermediateField.adjoin Qbar (range ξ ∪ range (shiftedOrbit f' j η (i + 1))) := by
     exact fun i hi l => mem_field_of_unique_preimage fix _ (H i hi) (iterate_mem_of_mem hAdjoinMem2 f j i) hAdjoinMem (IntermediateField.isAlgebraic_adjoin_iff.2
       (mem_closure_iff_is_algebraic_adjoin.1 (generated_closure_mono subset_union_right (mem_closure_iff_is_algebraic_adjoin.2 (dom N _ Ω _ (o' i hi) l)))))
-  have all : ∀ t ≤ a, ∀ l, η l ∈ IntermediateField.adjoin Qbar (range ξ ∪ range (relfinrank_bounds_of_orbit_card f' j η t)) := fun t => by
+  have all : ∀ t ≤ a, ∀ l, η l ∈ IntermediateField.adjoin Qbar (range ξ ∪ range (shiftedOrbit f' j η t)) := fun t => by
     induction t with
     | zero => exact fun _ => hAdjoinMem
     | succ t ih => exact fun ht l => IntermediateField.adjoin_le_iff.2 (union_subset (range_subset_iff.2 hAdjoinMem2)
         (range_subset_iff.2 (step t ht))) (ih (by omega) l)
-  refine lt.not_ge (deg T S _ Ω (relfinrank_bounds_of_orbit_card f j ξ a) η (IntermediateField.adjoin Qbar (range ξ)) h d o'.iterComp.1 (o'.iterComp.2 ▸ t)
+  refine lt.not_ge (deg T S _ Ω (shiftedOrbit f j ξ a) η (IntermediateField.adjoin Qbar (range ξ)) h d o'.iterComp.1 (o'.iterComp.2 ▸ t)
     (iterate_mem_of_mem (fun l => IntermediateField.subset_adjoin _ _ (mem_range_self l)) f j a)
     (fun x hx => mem_closure_iff_is_algebraic_adjoin.1 (closure_subset_closure_of_subset (range_subset_closure_iterate dom o) (mem_closure_of_mem_adjoin5 hx))) ?_ ?_)
   · rw [o'.iterComp.2, ← IntermediateField.adjoin_union]; exact all a le_rfl
   · rw [o'.iterComp.2]
     by_contra! k
-    refine r.not_ge ((rank_le_of_range_subset_closure (z' := relfinrank_bounds_of_orbit_card f j ξ a) ?_).trans (by simpa using rank_le_card2 (relfinrank_bounds_of_orbit_card f j ξ a)))
+    refine r.not_ge ((rank_le_of_range_subset_closure (z' := shiftedOrbit f j ξ a) ?_).trans (by simpa using rank_le_card2 (shiftedOrbit f j ξ a)))
     rw [Sum.elim_range]
     exact union_subset (subset_closure2 _) (range_subset_iff.2 fun l => mem_closure_iff_is_algebraic_adjoin.2 (k l))
 def rel (g : ArithmeticBackground.HomogeneousSelfMap Qbar N) (l : Fin N) : MvPolynomial ((Fin N ⊕ Fin N) ⊕ Fin N) Qbar :=

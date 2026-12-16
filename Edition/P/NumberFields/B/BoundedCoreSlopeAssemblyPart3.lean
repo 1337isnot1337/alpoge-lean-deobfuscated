@@ -209,7 +209,7 @@ theorem map_stage_zero (hz : c T.o = 0) (s t : SignedDigitExpansion T.dep → �
   congrArg (fun z => (⟨z, s, t, β⟩ : G.StageDatum T.dep (T.ι → K.C → ℤ))) hz
 
 theorem map_stage_singleton_approx (hz : c T.o = 0) (s : CoordinateModels.InfiniteDepthScaling) (ϖ : T.ι) (g θ : ℝ) :
-    mapStageCoordinates c (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 : E.LiftedConstraints.CoordinateFamily T) {ϖ} (g + θ)) =
+    mapStageCoordinates c (G.InfiniteDepthScaling.slotSubsetStageDatum T.dep s (0 : E.LiftedConstraints.CoordinateFamily T) {ϖ} (g + θ)) =
       ⟨0, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0,
         G.coordinateCountOverSlots T.dep {ϖ} * s.A - θ * s.N - g * s.N⟩ := by
   change (⟨c T.o, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0,

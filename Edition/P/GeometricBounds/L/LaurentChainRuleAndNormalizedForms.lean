@@ -275,7 +275,7 @@ lemma pullback_mem_forms {g : ℕ} {C C' : SaturatedFiltration ℂ g} (hI : C.Eq
 
 end change
 
-section saturated_of_lift_base
+section GapIndicesAndResidues
 variable {g : ℕ} {C : SaturatedFiltration ℂ g}
 
 lemma finite_gap_predicate (C : SaturatedFiltration ℂ g) : (Set.ofPred (· ∈ C.order_nonpos_and_gap_encard_eq)).Finite := C.order_nonpos_and_gap_encard_eq.finite_toSet
@@ -464,7 +464,7 @@ lemma mem_forms_iff_gap_expansion (hV : C.IsStandard) (ω : ℂ⸨X⸩) :
       simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
       rw [e, neg_add_cancel]
 
-end saturated_of_lift_base
+end GapIndicesAndResidues
 
 end form_normalization_of_arithmetic
 

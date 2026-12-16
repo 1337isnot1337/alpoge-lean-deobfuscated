@@ -58,7 +58,7 @@ theorem reduction_step_bound : BoundedTangentStep := by
     have n1 := (Finset.mem_filter.mp a1).1
     rw [if_pos a2] at l1
     rw [if_neg a3] at hLen
-    rw [hDrop _ (Finset.mem_filter.mp (ha β a1).1).1, if_neg a3, hDrop β n1, if_pos a2, GaussianRayAgreement.chain_of_normal]
+    rw [hDrop _ (Finset.mem_filter.mp (ha β a1).1).1, if_neg a3, hDrop β n1, if_pos a2, GaussianRayAgreement.branchLengthPairSum]
     have := ((T.loc.coord L Ω F t hB X b S M hM _).2.2.2 (sk.2.2.2.1 _ ((nd β).mp n1) (h.two _ a2)).1).1
     exact ⟨hLen, by linarith⟩
 

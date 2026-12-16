@@ -71,10 +71,10 @@ theorem exists_mem_space_val_eq_sub_one [CharZero k] (hIndexJ : LargeDegreeDimen
 variable {K L : Type} [Field K] [Field L] [Algebra K L] {W : ValuationSubring K} {f : L} {U : ValuationSubring L}
 
 theorem mem_local_ring_of_mem_gen {φ x : L} (h : φ ∈ ({f, f⁻¹} : Set L)) (hU : φ ∈ U) (hx : x ∈ gen W.toSubring {φ}) :
-    x ∈ compare_of_coordinate_dependence W f U := Subring.subset_closure ⟨φ, h, hU, 1, one_mem _, map_one _, by
+    x ∈ localizedCoordinateSubring W f U := Subring.subset_closure ⟨φ, h, hU, 1, one_mem _, map_one _, by
   rw [one_mul]; exact isIntegral_algebraMap (x := (⟨x, hx⟩ : gen W.toSubring {φ}))⟩
 
-theorem algebraMap_mem_local_ring {a : K} (h : a ∈ W) : algebraMap K L a ∈ compare_of_coordinate_dependence W f U :=
+theorem algebraMap_mem_local_ring {a : K} (h : a ∈ W) : algebraMap K L a ∈ localizedCoordinateSubring W f U :=
   (U.mem_or_inv_mem f).elim (fun e => mem_local_ring_of_mem_gen (.inl rfl) e (algebraMap_mem_gen h))
     fun e => mem_local_ring_of_mem_gen (.inr rfl) e (algebraMap_mem_gen h)
 

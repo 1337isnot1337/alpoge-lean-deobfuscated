@@ -104,7 +104,7 @@ theorem scaled_box_sum_error_bound {ν : Type} [Fintype ν] [DecidableEq ν] {ω
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [Filtration2.degree_smul, Setup2.RationalApproximantFamily.mean2 w (J i) (hU i.1), mul_zero]
   have hEachIndex : ∀ i ∈ (Finset.univ : Finset (ν × (L ≃ₐ[ℚ] L))), ω.ForMostGoodPrimes ε fun P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n),
-      w.nearResidues P n τ E (fun o => lift2 (w.right_independent_of_basis_change i.2) (U i.1 o)) →
+      w.nearResidues P n τ E (fun o => lift2 (w.galoisConjugateBasis i.2) (U i.1 o)) →
         dist (w.reduce2 P ((J i).Y (U i.1))) (w.toBase5.cone2 P n (a i) E) ≤ e :=
     fun i _ => (J i).names (U i.1) (hU i.1)
   have hOmegaBound := ω.forMostGoodPrimes_finset_conj Finset.univ (fun _ => ε) _ hEachIndex
@@ -126,7 +126,7 @@ theorem scaled_box_sum_error_bound {ν : Type} [Fintype ν] [DecidableEq ν] {ω
       intro i
       rw [cone_const_mul w.toBase5 P (ha i) (c i) (hNondegE i)]
       erw [MetricCone.dist_smul_smul]
-      have hpr : prob (fun o => E i o ≠ w.evalOrZero P n (lift2 (w.right_independent_of_basis_change i.2) (U i.1 o))) ≤ τ := by
+      have hpr : prob (fun o => E i o ≠ w.evalOrZero P n (lift2 (w.galoisConjugateBasis i.2) (U i.1 o))) ≤ τ := by
         have h := hE.2 i.1 i.2
         simp only [← w.galoisIntegerLift_eq_smul] at h
         exact h
@@ -227,7 +227,7 @@ theorem weighted_sum_approx_singleConjugate {ν : Type} [Fintype ν] [DecidableE
     refine Finset.sum_eq_zero fun α _ => ?_
     rw [Filtration2.degree_smul, Setup2.RationalApproximantFamily.mean2 w (J α) (hU α), mul_zero]
   have hOmegaBound := ω.forMostGoodPrimes_finset_conj Finset.univ (fun _ => ε)
-    (fun α P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ E (fun o => lift2 (w.right_independent_of_basis_change β) (U α o)) →
+    (fun α P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ E (fun o => lift2 (w.galoisConjugateBasis β) (U α o)) →
       dist (w.reduce2 P ((J α).Y (U α))) (w.toBase5.cone2 P n (a α) E) ≤ e)
     (fun α _ => (J α).names (U α) (hU α))
   have hScaleEstimate12 : ∑ _α : ν, ε + δ ≤ N * ε + δ := by
@@ -246,7 +246,7 @@ theorem weighted_sum_approx_singleConjugate {ν : Type} [Fintype ν] [DecidableE
       intro α
       rw [cone_const_mul w.toBase5 P (ha α) (c α) (hNondegE (α, β))]
       erw [MetricCone.dist_smul_smul]
-      have hpr : prob (fun o => E (α, β) o ≠ w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (U α o))) ≤ τ := by
+      have hpr : prob (fun o => E (α, β) o ≠ w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (U α o))) ≤ τ := by
         have h := hE.2 α β
         simp only [← w.galoisIntegerLift_eq_smul] at h
         exact h

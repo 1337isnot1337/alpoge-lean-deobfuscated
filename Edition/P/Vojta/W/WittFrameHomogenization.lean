@@ -188,9 +188,9 @@ theorem frame_construction : frameConstructionStatement := by
   have hCoeffMul : (u κ.side : WittVector p S).coeff 0 * (((u κ.side)⁻¹ : (WittVector p S)ˣ) : WittVector p S).coeff 0 =
       1 := by
     rw [← WittVector.mul_coeff_zero, Units.mul_inv, WittVector.one_coeff_zero]
-  have hg0 : (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 = (v (𝓜.twistedBlock κ.frame)).coeff 0 ^ l * (v κ.top).coeff 0 ^ D *
+  have hg0 : (κ.evalFrameMonomial 𝓜 l D v u).coeff 0 = (v (𝓜.twistedBlock κ.frame)).coeff 0 ^ l * (v κ.top).coeff 0 ^ D *
       (((u κ.side)⁻¹ : (WittVector p S)ˣ) : WittVector p S).coeff 0 ^ κ.N := by
-    simp only [FrameExponentData.auxiliary_structure_of_components, Units.val_pow_eq_pow_val, ← WittVector.constantCoeff_apply, map_mul, map_pow]
+    simp only [FrameExponentData.evalFrameMonomial, Units.val_pow_eq_pow_val, ← WittVector.constantCoeff_apply, map_mul, map_pow]
   change _ = _ * aeval (fun w => (κ.expTower 𝓜 v u w.1.1).coeff w.1.2) (weightedHomogenization3 (D * p ^ m) R₀)
   rw [Nat.add_sub_cancel, hg0]
   have h1 : ((((u κ.side)⁻¹ : (WittVector p S)ˣ) : WittVector p S).coeff 0 ^ κ.N) ^ p ^ m *

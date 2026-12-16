@@ -27,9 +27,9 @@ theorem sliced_profile_assembly {N k M : ℕ} (f : Fin N → ℤ → ℕ) {β₀
     (A : ((Fin N × Fin k × Fin M) × Fin (r + 1)) × Fin D → T → ℕ → ℝ → ℝ≥0)
     (hA : ∀ x, (x.1.2, x.2) ∈ goodSliceSet k r D (64 * k) → A x τ = profile2 f h η x.1.1)
     (hA₀ : ∀ x τ', (x.1.2, x.2) ∈ goodSliceSet k r D (64 * k) → τ' ≠ τ →
-      A x τ' = WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun _ => 0) h η)
+      A x τ' = WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun _ => 0) h η)
     (hA₁ : ∀ x τ', (x.1.2, x.2) ∉ goodSliceSet k r D (64 * k) →
-      A x τ' = WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k)
+      A x τ' = WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k)
         (tiltedProfileWeights (n := k) f h η r h x.1.1 (if τ' = τ then x.1.2 else Fin.rev x.1.2)) x.2) h η n)) h η) :
     ∑ x : (((Fin N × Fin k × Fin M) × Fin (r + 1)) × Fin D) × T, ZeroEstimates.Cone.logDistanceSq p n
         (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h x.1.1.1
@@ -54,7 +54,7 @@ theorem sliced_profile_assembly {N k M : ℕ} (f : Fin N → ℤ → ℕ) {β₀
           (if τ' = τ then x.1.2 else Fin.rev x.1.2)) x.2) (A x τ') ≤
         ZeroEstimates.Cone.logDistanceSq p n (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h x.1.1
           (if τ' = τ then x.1.2 else Fin.rev x.1.2)) x.2)
-          (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h x.1.1
+          (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h x.1.1
             (if τ' = τ then x.1.2 else Fin.rev x.1.2)) x.2) h η n)) h η) := by
     intro x τ'
     by_cases hx : (x.1.2, x.2) ∈ goodSliceSet k r D (64 * k)
@@ -71,12 +71,12 @@ theorem sliced_profile_assembly {N k M : ℕ} (f : Fin N → ℤ → ℕ) {β₀
   calc _ ≤ ∑ x : (((Fin N × Fin k × Fin M) × Fin (r + 1)) × Fin D) × T, ZeroEstimates.Cone.logDistanceSq p n
           (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h x.1.1.1
             (if x.2 = τ then x.1.1.2 else Fin.rev x.1.1.2)) x.1.2)
-          (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h x.1.1.1
+          (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h x.1.1.1
             (if x.2 = τ then x.1.1.2 else Fin.rev x.1.1.2)) x.1.2) h η n)) h η) :=
         Finset.sum_le_sum fun x _ => hPointwise x.1 x.2
     _ = ∑ y : (Fin N × Fin k × Fin M) × Fin (r + 1), ∑ τ' : T, ∑ α : Fin D, ZeroEstimates.Cone.logDistanceSq p n
           (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h y.1 (if τ' = τ then y.2 else Fin.rev y.2)) α)
-          (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h y.1
+          (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h y.1
             (if τ' = τ then y.2 else Fin.rev y.2)) α) h η n)) h η) := by
         rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
         exact Finset.sum_congr rfl fun y _ => Finset.sum_comm
@@ -84,7 +84,7 @@ theorem sliced_profile_assembly {N k M : ℕ} (f : Fin N → ℤ → ℕ) {β₀
         refine Finset.sum_le_sum fun y _ => Finset.sum_le_sum fun τ' _ => ?_
         exact (Fin.sum_univ_eq_sum_range (fun a : ℕ => ZeroEstimates.Cone.logDistanceSq p n
           (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h y.1 (if τ' = τ then y.2 else Fin.rev y.2)) a)
-          (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h y.1
+          (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h y.1
             (if τ' = τ then y.2 else Fin.rev y.2)) a) h η n)) h η)) D).le.trans
           (sum_slice_subspaceDist_bound f hAdmissible22 hβ₀ hh hη hr hk y.1 _ hD hEtaLeInvD p n hUpper13).1
     _ = _ := by

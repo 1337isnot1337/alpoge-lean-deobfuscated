@@ -100,7 +100,7 @@ theorem asympMonotone_smul_nodeFamily {Φ : Type} [Fintype Φ] [DecidableEq Φ] 
 
 theorem asympMonotone_combine_three {Γ : Type} [Fintype Γ] {sc : InfiniteDepthScaling} (hT : (1 : ℝ) ≤ sc.T) {ϖ : ℝ≥0} (hTLe12 : sc.T ≤ ϖ) (R : ℕ)
     {z : Fin 3 → StructuralData w Γ} {S Λ : ℝ} (h : ∀ v, AsympMonotone (z v) S Λ 0) :
-    AsympMonotone (StructuralData.smul 3 (saturated_of_lift_base three_injective (1, 0) ϖ R z)) S (3 * Λ) (6 / sc.T) := by
+    AsympMonotone (StructuralData.smul 3 (averagedStructuralData three_injective (1, 0) ϖ R z)) S (3 * Λ) (6 / sc.T) := by
   have hϖ : (0 : ℝ) < ϖ := by linarith
   have hVarpiPos2 : (0 : ℝ≥0) < ϖ := by exact_mod_cast hϖ
   refine asympMonotone_mono (asympMonotone_smul3 3 (asympMonotone_saturated three_injective admissible_zero_one_two_at_infinity (by norm_num) hVarpiPos2 R h)) (by norm_num) ?_

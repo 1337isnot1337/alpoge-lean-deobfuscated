@@ -38,7 +38,7 @@ theorem shear_coupling_and_log_card_bounds : ∀ κ : ℕ, ∃ c : ℕ, ∀ E : 
       (∀ i, prob (fun o => E.w.galoisIntegerLift 1 (E.addLiftedResidues (E.liftWithHighMod r (D i) (H i) E.top)
           (fun ω j => X i ω j - (((D i ω j).val : ℕ) : ZMod (q i)))) o ≠
           1 * E.w.galoisIntegerLift 1 (E.liftWithHighMod r (D i) (H i) E.top) o +
-            lift2 (E.w.right_independent_of_basis_change 1) (X i o - fun j => (((D i o j).val : ℕ) : ZMod (q i)))) ≤ E.sc.τ / 8) ∧
+            lift2 (E.w.galoisConjugateBasis 1) (X i o - fun j => (((D i o j).val : ℕ) : ZMod (q i)))) ≤ E.sc.τ / 8) ∧
       Real.log (Fintype.card (∀ i : ι, ResidueVector E.w.D (q i))) ≤ E.sc.T ^ 2 ∧
       Real.log (Fintype.card (ι → ResidueVector E.w.D (E.P ^ r))) ≤ E.Z ^ (κ + 5) := by
   intro κ
@@ -114,8 +114,8 @@ theorem shear_coupling_and_log_card_bounds : ∀ κ : ℕ, ∃ c : ℕ, ∀ E : 
       obtain ⟨hA, hBC, hI⟩ := nondegenerate_pair_iff.1 h1
       exact nondegenerate_pair_iff.2 ⟨hA, Locality.nondegenerate_fst_of_pair hBC,
         hI.mono (Locality.factors_through_self _) (Locality.fst_factors_through_pair _ _)⟩
-    have hw1 := ModularCoupling.prob_integer_lift_add_ne_le (E.w.right_independent_of_basis_change 1) (q := fun _ => E.P ^ r) hXD i
-    have hTorAux := ModularCoupling.prob_integer_lift_add_ne_le (E.w.right_independent_of_basis_change 1) (N := fun _ => E.top) h3 i
+    have hw1 := ModularCoupling.prob_integer_lift_add_ne_le (E.w.galoisConjugateBasis 1) (q := fun _ => E.P ^ r) hXD i
+    have hTorAux := ModularCoupling.prob_integer_lift_add_ne_le (E.w.galoisConjugateBasis 1) (N := fun _ => E.top) h3 i
     have hDvdAux := ModularCoupling.measure_or_le_add4 hw1 hTorAux
     have hdvd : E.P ^ r ∣ E.top := ⟨E.complementModulus r, hN⟩
     refine le_trans (ModularCoupling.measure_mono7 ?_) (le_trans hDvdAux ?_)
@@ -125,8 +125,8 @@ theorem shear_coupling_and_log_card_bounds : ∀ κ : ℕ, ∃ c : ℕ, ∀ E : 
       obtain ⟨e1, e2⟩ := hc
       apply hOProperty
       funext j
-      have c1 := congrArg (fun t => (E.w.right_independent_of_basis_change 1).repr t j) e1
-      have c2 := congrArg (fun t => (E.w.right_independent_of_basis_change 1).repr t j) e2
+      have c1 := congrArg (fun t => (E.w.galoisConjugateBasis 1).repr t j) e1
+      have c2 := congrArg (fun t => (E.w.galoisConjugateBasis 1).repr t j) e2
       simp only [map_add, Finsupp.add_apply, ZeroEstimates.Field.repr_integerLift] at c1 c2
       simp only [Pi.sub_apply] at c1 c2
       have hValSplit : (((X i o j).val : ℕ) : ℤ) =
@@ -163,7 +163,7 @@ theorem shear_coupling_and_log_card_bounds : ∀ κ : ℕ, ∃ c : ℕ, ∀ E : 
       push_cast at e1 e2 ⊢
       linarith
   · intro i
-    have hw := ModularCoupling.prob_integer_lift_add_ne_le (E.w.right_independent_of_basis_change 1) (N := fun _ => E.top) h3 i
+    have hw := ModularCoupling.prob_integer_lift_add_ne_le (E.w.galoisConjugateBasis 1) (N := fun _ => E.top) h3 i
     have htop : (0 : ℝ) < E.top := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
     have hUpsilonBound : (q i : ℝ) * E.Υ ≤ E.top := by exact_mod_cast hq i
     have hQNonneg2 : (0 : ℝ) ≤ q i := by positivity

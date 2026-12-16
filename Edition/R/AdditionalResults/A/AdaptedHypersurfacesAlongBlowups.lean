@@ -94,7 +94,7 @@ private theorem adapted_hypersurface_comap_iso (k : Type u) [Field k] {X Y : Sch
     · rw [restrictIdeal_comap, htop]
       simp
   · right
-    refine ⟨n, EtaleCoordinateChart.approximable_of_good_approx q e c, j, ?_, ?_⟩
+    refine ⟨n, EtaleCoordinateChart.transport q e c, j, ?_, ?_⟩
     · rw [restrictIdeal_comap, hLocalEq8, EtaleCoordinateChart.transported_chart_coordIdeal]
     · rw [is_adapted_coordinate_iff] at hPenultEq
       rw [is_adapted_coordinate_iff, EtaleCoordinateChart.transported_chart_coordIdeal, hmax, restrictIdeal_comap]

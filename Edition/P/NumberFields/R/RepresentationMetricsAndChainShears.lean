@@ -296,7 +296,7 @@ namespace DisjointScaleTransfer
 private theorem weight_bound_sum_self_zero {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {σ : Type} [Fintype σ]
     [DecidableEq σ] (a : σ × Fin n → ℝ≥0) :
     weightDist S (sumWeightVector a a) 0 = √2 * weightDist S a 0 := by
-  unfold weightDist product_le_sections
+  unfold weightDist blockMinGramForm
   rw [← Real.sqrt_mul (by norm_num)]
   congr 1
   simp [Fintype.sum_prod_type, Fintype.sum_sum_type, sumWeightVector, blockMinGram]

@@ -73,7 +73,7 @@ theorem binEntropy_add_le_sq {π L : ℝ} (h0 : 0 ≤ π) (hπ : π ≤ sc.e ^ 4
     nlinarith
   nlinarith
 
-theorem conditionalEntropy_bound_le_two_e : conditionalEntropy_le_error_bound (sc.τ / 5) sc.T ≤ 2 * sc.e := by
+theorem conditionalEntropy_bound_le_two_e : entropyScale (sc.τ / 5) sc.T ≤ 2 * sc.e := by
   have he := sc.tPowInvPos
   have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTauLower := sc.tauPos
@@ -81,7 +81,7 @@ theorem conditionalEntropy_bound_le_two_e : conditionalEntropy_le_error_bound (s
   have hTCube : sc.T ≤ sc.T ^ 3 := le_self_pow₀ (by linarith) (by norm_num)
   have h1 : sc.τ * sc.T ≤ sc.e ^ 4 := le_trans (mul_le_mul_of_nonneg_left hTCube hTauLower.le) hc
   have h2 : sc.τ ≤ sc.e ^ 4 := by nlinarith
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   rw [show 2 * sc.e = √((2 * sc.e) ^ 2) from (Real.sqrt_sq (by linarith)).symm]
   exact Real.sqrt_le_sqrt (binEntropy_add_le_sq (by positivity) (by linarith) (by nlinarith))
 

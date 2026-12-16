@@ -254,12 +254,12 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
     have h2 : (a : ℤ) = 0 := by exact_mod_cast h1
     omega
   have hYNormBound : norm2 ((e.transformedShearFamily hH.inj wi t R' hH.admissibleScale_weightTarget s.y).Y X) ≤
-      norm2 ((saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y fun o => e.ex a wi (X o)) + Real.sqrt (2 * Fintype.card Pl) * ϖ :=
+      norm2 ((averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y fun o => e.ex a wi (X o)) + Real.sqrt (2 * Fintype.card Pl) * ϖ :=
     ZetaTheory.WeightedStepFiberCompatibility.SplitBoxComparison.transformed_norm_le_comparison_norm hH.admissibleScale_weightTarget hH.aPrime_le_add hWiNonneg hWiLeHn hOneLeHn hH.lowerBound7 hH.pairRatioLowerBound hH.hWidthSq
     hH.hVarpiNonneg hH.inj t R' s.y X hX
-  have hLiftEstimate := normFromZero_eq_of_nondegenerate (saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)) (fun o => e.ex a wi (X o)) X₀
+  have hLiftEstimate := normFromZero_eq_of_nondegenerate (averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)) (fun o => e.ex a wi (X o)) X₀
     (nondegenerate_comp_balanced (e.ex_balanced hH.admissibleScale_weightTarget wi) X hX) hXZero2
-  have hKTNormBound : ((k : ℝ) * t) * norm2 ((saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀) ≤
+  have hKTNormBound : ((k : ℝ) * t) * norm2 ((averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀) ≤
       norm2 ((truncatedChartData hH.inj t R' (fun v => e.transformedFamily2 (ν v) s.y) X₀).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) := by
     change ((k : ℝ) * t) * norm2 (((k : ℝ≥0) * t)⁻¹ •
       ((truncatedChartData hH.inj t R' (fun v => e.transformedFamily2 (ν v) s.y) X₀).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2) ≤ _
@@ -325,7 +325,7 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
   have hId' := hId
   have hC : Real.sqrt (IsAdmissibleZeta.totalSelfEnergy sc.n (boundedStepFamily h η (transferredIndicatorWeights e h η lam A f))) -
       (ε + Θ ^ (threshold + 2) * (Real.sqrt ϖ + η ^ (1 / 4 : ℝ) + Real.sqrt (o₁ sc))) * Real.sqrt (Fintype.card σ : ℝ) ≤
-      norm2 ((saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀) - (3 * (o + 3 * deltaR) + 5 * (t : ℝ)⁻¹) := by
+      norm2 ((averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀) - (3 * (o + 3 * deltaR) + 5 * (t : ℝ)⁻¹) := by
     rw [ho'] at hLogNCopy
     rw [hTenDivTEqMulInv] at hLogNCopy
     rw [hCardAddThreeDivT] at hLogNCopy
@@ -334,7 +334,7 @@ theorem exists_lower_cone_norm_bound (hS : BandApproximantExists) : ∃ c₀ : �
   have hLamNonneg : 0 ≤ lam := by rw [hH.logBalancedWordCount_eq_sum]; positivity
   have hfin := mul_le_mul_of_nonneg_left hC hLamNonneg
   have hLamMulEqKTMul : ∀ N : ℝ, lam * N = (k : ℝ) * t * N := fun N => by rw [hH.logBalancedWordCount_eq_sum]
-  have hLamMulNormEq := hLamMulEqKTMul (norm2 ((saturated_of_lift_base hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀))
+  have hLamMulNormEq := hLamMulEqKTMul (norm2 ((averagedStructuralData hH.inj pt t R' (fun v => e.transformedFamily2 (ν v) s.y)).Y X₀))
   have hScaleAux24 : lam * (3 * (o + 3 * deltaR) + 5 * (t : ℝ)⁻¹) = (k : ℝ) * (3 * (t * (o + 3 * deltaR)) + 5) := by
     rw [hH.logBalancedWordCount_eq_sum]; linear_combination (5 * (k : ℝ)) * hTMulInv
   refine ⟨hPointwise5, ?_⟩

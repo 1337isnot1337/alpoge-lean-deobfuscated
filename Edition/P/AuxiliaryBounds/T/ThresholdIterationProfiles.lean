@@ -85,11 +85,11 @@ theorem baseProfile_le_add_one {e C : ℝ} {om : ℕ → ℝ} (hC : ∀ j, om j 
   unfold lowerThreshold2
   exact max_le (by linarith) (by linarith)
 
-theorem iterate_succ_eq (γ e : ℝ) (N : ℕ) : iterate_bound_of_nonneg_gain γ e (N + 1) = doubleLowerThreshold γ e (iterate_bound_of_nonneg_gain γ e N) :=
+theorem iterate_succ_eq (γ e : ℝ) (N : ℕ) : thresholdIterate γ e (N + 1) = doubleLowerThreshold γ e (thresholdIterate γ e N) :=
   Function.iterate_succ_apply' _ _ _
 
-theorem iterate_succ_eq_zero {γ e : ℝ} (he : 0 ≤ e) {r i₀ : ℕ} (hz : ∀ j, i₀ ≤ j → iterate_bound_of_nonneg_gain γ e r j = 0) {i : ℕ}
-    (hi : i₀ + 1 ≤ i) : iterate_bound_of_nonneg_gain γ e (r + 1) i = 0 := by
+theorem iterate_succ_eq_zero {γ e : ℝ} (he : 0 ≤ e) {r i₀ : ℕ} (hz : ∀ j, i₀ ≤ j → thresholdIterate γ e r j = 0) {i : ℕ}
+    (hi : i₀ + 1 ≤ i) : thresholdIterate γ e (r + 1) i = 0 := by
   rw [iterate_succ_eq]
   unfold doubleLowerThreshold
   rw [upperThreshold_eq_zero2 he hz hi, lowerThreshold_eq_zero2 he hz (by omega)]
@@ -97,50 +97,50 @@ theorem iterate_succ_eq_zero {γ e : ℝ} (he : 0 ≤ e) {r i₀ : ℕ} (hz : �
 
 end ThresholdIteration
 
-theorem coe_iterate_apply (γ : ℝ → ℝ) (e : ℝ) (N i : ℕ) (μ : ℝ) : ((iterate_bound_of_nonneg_gain γ e N i μ : ℝ≥0) : ℝ) = ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N i :=
+theorem coe_iterate_apply (γ : ℝ → ℝ) (e : ℝ) (N i : ℕ) (μ : ℝ) : ((thresholdProfile γ e N i μ : ℝ≥0) : ℝ) = ThresholdIteration.thresholdIterate (γ μ) e N i :=
   Real.coe_toNNReal _ (ThresholdIteration.iterate_nonneg _ _ _ _)
 
 theorem coe_iterate_eq (γ : ℝ → ℝ) (e : ℝ) (N : ℕ) (μ : ℝ) :
-    (fun j => ((iterate_bound_of_nonneg_gain γ e N j μ : ℝ≥0) : ℝ)) = ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N := by
+    (fun j => ((thresholdProfile γ e N j μ : ℝ≥0) : ℝ)) = ThresholdIteration.thresholdIterate (γ μ) e N := by
   funext j
   exact coe_iterate_apply γ e N j μ
 
 theorem upperThreshold_iterate_eq (γ : ℝ → ℝ) (e : ℝ) (N : ℕ) :
-    upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e N) = fun i μ => (ThresholdIteration.upperThreshold2 (γ μ) e (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N) i).toNNReal := by
+    upperThreshold2 γ e (thresholdProfile γ e N) = fun i μ => (ThresholdIteration.upperThreshold2 (γ μ) e (ThresholdIteration.thresholdIterate (γ μ) e N) i).toNNReal := by
   funext i μ
-  show (ThresholdIteration.upperThreshold2 (γ μ) e (fun j => ((iterate_bound_of_nonneg_gain γ e N j μ : ℝ≥0) : ℝ)) i).toNNReal = _
+  show (ThresholdIteration.upperThreshold2 (γ μ) e (fun j => ((thresholdProfile γ e N j μ : ℝ≥0) : ℝ)) i).toNNReal = _
   rw [coe_iterate_eq]
 
 theorem lowerThreshold_iterate_eq (γ : ℝ → ℝ) (e : ℝ) (N : ℕ) :
-    lowerThreshold2 e (iterate_bound_of_nonneg_gain γ e N) = fun i μ => (ThresholdIteration.lowerThreshold2 e (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N) i).toNNReal := by
+    lowerThreshold2 e (thresholdProfile γ e N) = fun i μ => (ThresholdIteration.lowerThreshold2 e (ThresholdIteration.thresholdIterate (γ μ) e N) i).toNNReal := by
   funext i μ
-  show (ThresholdIteration.lowerThreshold2 e (fun j => ((iterate_bound_of_nonneg_gain γ e N j μ : ℝ≥0) : ℝ)) i).toNNReal = _
+  show (ThresholdIteration.lowerThreshold2 e (fun j => ((thresholdProfile γ e N j μ : ℝ≥0) : ℝ)) i).toNNReal = _
   rw [coe_iterate_eq]
 
 theorem coe_upperThreshold_iterate (γ : ℝ → ℝ) (e : ℝ) (N i : ℕ) (μ : ℝ) :
-    ((upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e N) i μ : ℝ≥0) : ℝ) = ThresholdIteration.upperThreshold2 (γ μ) e (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N) i := by
+    ((upperThreshold2 γ e (thresholdProfile γ e N) i μ : ℝ≥0) : ℝ) = ThresholdIteration.upperThreshold2 (γ μ) e (ThresholdIteration.thresholdIterate (γ μ) e N) i := by
   rw [upperThreshold_iterate_eq]
   exact Real.coe_toNNReal _ (by unfold ThresholdIteration.upperThreshold2; exact le_max_right _ _)
 
 theorem coe_lowerThreshold_iterate (γ : ℝ → ℝ) (e : ℝ) (N i : ℕ) (μ : ℝ) :
-    ((lowerThreshold2 e (iterate_bound_of_nonneg_gain γ e N) i μ : ℝ≥0) : ℝ) = ThresholdIteration.lowerThreshold2 e (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N) i := by
+    ((lowerThreshold2 e (thresholdProfile γ e N) i μ : ℝ≥0) : ℝ) = ThresholdIteration.lowerThreshold2 e (ThresholdIteration.thresholdIterate (γ μ) e N) i := by
   rw [lowerThreshold_iterate_eq]
   exact Real.coe_toNNReal _ (by unfold ThresholdIteration.lowerThreshold2; exact le_max_right _ _)
 
 theorem threshold_midpoint_eq_iterate_succ (γ : ℝ → ℝ) (e : ℝ) (N : ℕ) :
-    (fun i μ => (upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e N) i μ + lowerThreshold2 e (iterate_bound_of_nonneg_gain γ e N) i μ) / 2) = iterate_bound_of_nonneg_gain γ e (N + 1) := by
+    (fun i μ => (upperThreshold2 γ e (thresholdProfile γ e N) i μ + lowerThreshold2 e (thresholdProfile γ e N) i μ) / 2) = thresholdProfile γ e (N + 1) := by
   funext i μ
   apply NNReal.coe_injective
   rw [NNReal.coe_div, NNReal.coe_add, coe_upperThreshold_iterate, coe_lowerThreshold_iterate, coe_iterate_apply, ThresholdIteration.iterate_succ_eq]
   simp [ThresholdIteration.doubleLowerThreshold]
 
-theorem gain_iterate_zero (γ : ℝ → ℝ) (e : ℝ) : iterate_bound_of_nonneg_gain γ e 0 = 0 := by
+theorem gain_iterate_zero (γ : ℝ → ℝ) (e : ℝ) : thresholdProfile γ e 0 = 0 := by
   funext i μ
   show (0 : ℝ).toNNReal = 0
   simp
 
 theorem lower_le_upper_iterate {γ : ℝ → ℝ} {e : ℝ} (he : 0 ≤ e) (N : ℕ) :
-    lowerThreshold2 e (iterate_bound_of_nonneg_gain γ e N) ≤ upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e N) := by
+    lowerThreshold2 e (thresholdProfile γ e N) ≤ upperThreshold2 γ e (thresholdProfile γ e N) := by
   intro i μ
   rw [← NNReal.coe_le_coe, coe_upperThreshold_iterate, coe_lowerThreshold_iterate]
   exact ThresholdIteration.lowerThreshold_le_upperThreshold (ThresholdIteration.iterate_antitone he N) i
@@ -154,7 +154,7 @@ theorem isDecreasingProfile_toNNReal {g : ℝ → ℕ → ℝ} {n : ℕ} {C : �
   simp [hz μ i hi]
 
 theorem measurable_upperThreshold2 {γ : ℝ → ℝ} (hγ : Measurable γ) (e : ℝ) (N i : ℕ) :
-    Measurable fun μ => ThresholdIteration.upperThreshold2 (γ μ) e (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N) i := by
+    Measurable fun μ => ThresholdIteration.upperThreshold2 (γ μ) e (ThresholdIteration.thresholdIterate (γ μ) e N) i := by
   have hr := fun j => ThresholdIteration.measurable_iterate hγ e N j
   by_cases h : i = 0
   · subst h
@@ -164,18 +164,18 @@ theorem measurable_upperThreshold2 {γ : ℝ → ℝ} (hγ : Measurable γ) (e :
     exact ((((hr (i - 1)).add (hr i)).div_const 2).sub_const e).max measurable_const
 
 theorem measurable_lowerThreshold2 {γ : ℝ → ℝ} (hγ : Measurable γ) (e : ℝ) (N i : ℕ) :
-    Measurable fun μ => ThresholdIteration.lowerThreshold2 e (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N) i := by
+    Measurable fun μ => ThresholdIteration.lowerThreshold2 e (ThresholdIteration.thresholdIterate (γ μ) e N) i := by
   have hr := fun j => ThresholdIteration.measurable_iterate hγ e N j
   simp only [ThresholdIteration.lowerThreshold2]
   exact ((((hr i).add (hr (i + 1))).div_const 2).sub_const e).max measurable_const
 
-theorem iterate_eq_zero_pointwise {γ : ℝ → ℝ} {e : ℝ} {r i₀ : ℕ} (hz : ∀ i, i₀ ≤ i → ∀ μ, iterate_bound_of_nonneg_gain γ e r i μ = 0) (μ : ℝ) :
-    ∀ j, i₀ ≤ j → ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e r j = 0 := by
+theorem iterate_eq_zero_pointwise {γ : ℝ → ℝ} {e : ℝ} {r i₀ : ℕ} (hz : ∀ i, i₀ ≤ i → ∀ μ, thresholdProfile γ e r i μ = 0) (μ : ℝ) :
+    ∀ j, i₀ ≤ j → ThresholdIteration.thresholdIterate (γ μ) e r j = 0 := by
   intro j hj
   rw [← coe_iterate_apply, hz j hj μ, NNReal.coe_zero]
 
 theorem isDecreasingProfile_upperThreshold {γ : ℝ → ℝ} (hGammaMeasurable2 : Measurable γ) (hγ : ∀ μ, γ μ ≤ 1) {e : ℝ} (he : 0 ≤ e) {r i₀ n : ℕ}
-    (hi₀ : i₀ + 1 ≤ n) (hz : ∀ i, i₀ ≤ i → ∀ μ, iterate_bound_of_nonneg_gain γ e r i μ = 0) : IsDecreasingProfile n (upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e r)) := by
+    (hi₀ : i₀ + 1 ≤ n) (hz : ∀ i, i₀ ≤ i → ∀ μ, thresholdProfile γ e r i μ = 0) : IsDecreasingProfile n (upperThreshold2 γ e (thresholdProfile γ e r)) := by
   rw [upperThreshold_iterate_eq]
   exact isDecreasingProfile_toNNReal (C := r / 4 + 1) (fun i => measurable_upperThreshold2 hGammaMeasurable2 e r i)
     (fun i μ => ThresholdIteration.profile_le_add_one (fun j => ThresholdIteration.iterateBound_le_quarter (hγ μ) he r j) (hγ μ) he (by positivity) i)
@@ -183,7 +183,7 @@ theorem isDecreasingProfile_upperThreshold {γ : ℝ → ℝ} (hGammaMeasurable2
     (fun μ i hi => ThresholdIteration.upperThreshold_eq_zero2 he (iterate_eq_zero_pointwise hz μ) (by omega))
 
 theorem isDecreasingProfile_lowerThreshold {γ : ℝ → ℝ} (hGammaMeasurable2 : Measurable γ) (hγ : ∀ μ, γ μ ≤ 1) {e : ℝ} (he : 0 ≤ e) {r i₀ n : ℕ}
-    (hi₀ : i₀ + 1 ≤ n) (hz : ∀ i, i₀ ≤ i → ∀ μ, iterate_bound_of_nonneg_gain γ e r i μ = 0) : IsDecreasingProfile n (lowerThreshold2 e (iterate_bound_of_nonneg_gain γ e r)) := by
+    (hi₀ : i₀ + 1 ≤ n) (hz : ∀ i, i₀ ≤ i → ∀ μ, thresholdProfile γ e r i μ = 0) : IsDecreasingProfile n (lowerThreshold2 e (thresholdProfile γ e r)) := by
   rw [lowerThreshold_iterate_eq]
   exact isDecreasingProfile_toNNReal (C := r / 4 + 1) (fun i => measurable_lowerThreshold2 hGammaMeasurable2 e r i)
     (fun i μ => ThresholdIteration.baseProfile_le_add_one (fun j => ThresholdIteration.iterateBound_le_quarter (hγ μ) he r j) he (by positivity) i)
@@ -191,13 +191,13 @@ theorem isDecreasingProfile_lowerThreshold {γ : ℝ → ℝ} (hGammaMeasurable2
     (fun μ i hi => ThresholdIteration.lowerThreshold_eq_zero2 he (iterate_eq_zero_pointwise hz μ) (by omega))
 
 theorem iterate_admissible_of_measurable {γ : ℝ → ℝ} (hGammaMeasurable2 : Measurable γ) (hγ : ∀ μ, γ μ ≤ 1) {e : ℝ} (he : 0 ≤ e) {N m n : ℕ}
-    (hm : m ≤ n) (hz : ∀ μ j, m ≤ j → ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N j = 0) : IsDecreasingProfile n (iterate_bound_of_nonneg_gain γ e N) :=
+    (hm : m ≤ n) (hz : ∀ μ j, m ≤ j → ThresholdIteration.thresholdIterate (γ μ) e N j = 0) : IsDecreasingProfile n (thresholdProfile γ e N) :=
   isDecreasingProfile_toNNReal (C := N / 4) (fun i => ThresholdIteration.measurable_iterate hGammaMeasurable2 e N i)
     (fun i μ => ThresholdIteration.iterateBound_le_quarter (hγ μ) he N i)
     (fun μ i => ThresholdIteration.iterate_antitone he N (Nat.le_succ i)) (fun μ i hi => hz μ i (by omega))
 
 theorem iterate_succ_vanishes {γ : ℝ → ℝ} {e : ℝ} (he : 0 ≤ e) {N i₀ : ℕ}
-    (hz : ∀ r < N, ∀ i, i₀ ≤ i → ∀ μ, iterate_bound_of_nonneg_gain γ e r i μ = 0) : ∀ μ j, i₀ + 1 ≤ j → ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N j = 0 := by
+    (hz : ∀ r < N, ∀ i, i₀ ≤ i → ∀ μ, thresholdProfile γ e r i μ = 0) : ∀ μ j, i₀ + 1 ≤ j → ThresholdIteration.thresholdIterate (γ μ) e N j = 0 := by
   intro μ j hj
   cases N with
   | zero => rfl

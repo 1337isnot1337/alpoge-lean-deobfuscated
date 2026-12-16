@@ -66,12 +66,12 @@ theorem CanonicalHeights2.P.snd (period_matrices_of_integral_pairing : Canonical
     rw [← v1, e, e, conjProportional_smul_iff hKappaNeZero hKappaNeZero]
     exact curve_valuation_ratio_cases hγ o
   have tor : ∀ n : ℕ, n ≠ 0 → ∃ U : RatCharSpace (Fin (8 * A.dim)) →ₗ[ℚ] RatCharSpace (Fin (8 * A.dim)), ∀ b, n • b ∈ intLattice _ →
-      IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W (withTensor b))) (thetaLevel 4 s.W (remaining_condition s.W (withTensor (U b)))) ∧ CanonicalHeights2.is_galois_of_algebraic_alg_closed s.le γ • s.π (χ b) = s.π (χ (U b)) := fun n n0 => by
+      IsConjugateProportional σ (thetaLevel 4 s.W (remaining_condition s.W (withTensor b))) (thetaLevel 4 s.W (remaining_condition s.W (withTensor (U b)))) ∧ CanonicalHeights2.toAbsoluteGaloisGroup s.le γ • s.π (χ b) = s.π (χ (U b)) := fun n n0 => by
     obtain ⟨U, u1, hULawFirst, hULawSecond⟩ := s.law γ n n0
     refine ⟨U, fun b o => ⟨v3 _ _ ⟨1, one_ne_zero, ((level_four_theta_of_hermitian_lifts _ _ _ _ _ _ s.hFinMod s.k fun t n n0 => (s.law t n n0).imp fun _ q => ⟨q.1, q.2.1, trivial⟩).2 γ n U _ n0 u1 hULawFirst o).symm.trans
       (one_smul _ _).symm⟩, ?_⟩⟩
     rw [hχ, hχ]
-    exact torsion_eq_iff_mod_eq s.π (AddMonoidHom.mk' (fun P : GeometricPoint2 A => CanonicalHeights2.is_galois_of_algebraic_alg_closed s.le γ • P) (smul_add _)) (a 0) (hULawSecond b o _) fun j => hULawSecond b o _
+    exact torsion_eq_iff_mod_eq s.π (AddMonoidHom.mk' (fun P : GeometricPoint2 A => CanonicalHeights2.toAbsoluteGaloisGroup s.le γ • P) (smul_add _)) (a 0) (hULawSecond b o _) fun j => hULawSecond b o _
   have g1 : IsNondegenerateTheta Λ fun z => Θ (N *ᵥ z) := ⟨hThetaBound.comp (differentiable_mulVec N), fun _ => hThetaAux14 _, fun z l o => by
     obtain ⟨z, rfl⟩ := on z
     obtain ⟨l, rfl⟩ := on l
@@ -88,7 +88,7 @@ theorem CanonicalHeights2.P.snd (period_matrices_of_integral_pairing : Canonical
     obtain ⟨U, hU⟩ := tor n n0
     refine ⟨_, (hU b o).1, ?_⟩
     show IsConjugateProportional σ (Θ (N *ᵥ remaining_condition s.W (withTensor b))) (Θ (N *ᵥ remaining_condition s.W (withTensor (U b))))
-    rw [← hXSpec, ← hXSpec, hΘ σ k, jx, jx, complex_action_map_geometric_point (mollify A) k (CanonicalHeights2.is_galois_of_algebraic_alg_closed s.le γ) hγ, (hU b o).2])
+    rw [← hXSpec, ← hXSpec, hΘ σ k, jx, jx, complex_action_map_geometric_point (mollify A) k (CanonicalHeights2.toAbsoluteGaloisGroup s.le γ) hγ, (hU b o).2])
   have hWeightBoundTwo := extend_conjugate_relation_from_dense (σ := σ) (extended_group_law_consequences hParametrization) hParametrization.diff hParametrization.ne hParametrization.inj hD g2 g2 (by
     rintro _ ⟨b, rfl⟩
     obtain ⟨n, n0, o⟩ := RationalLattice.exists_int_matrix_multiple b

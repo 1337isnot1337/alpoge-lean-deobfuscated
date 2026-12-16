@@ -136,8 +136,8 @@ theorem quot_of_size_regular_box_ratio (hB : PolynomialBoundProperties) (hT : Im
     (hC : CertificateSizeBounds) (hS : 𝓛.Size2 g) (hHeight24 : 𝓛.FieldInequalityAt x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l))
     (hr' : r' ≤ card σ) (D W l' : ℕ) (κ : GaussianRayAgreement σ s 𝓛.s r) (hκ : κ.Regular2 (normalizedColumnExchange ε x V A ν) W) {y : ℚ}
     (hy0 : y ≠ 0) (hy : y = κ.base_proof (normalizedColumnExchange ε x V A ν) ∨ (∃ i, y = κ.leadingMinor (normalizedColumnExchange ε x V A ν) i) ∨
-      y = (κ.auxiliary_structure_of_components (normalizedColumnExchange ε x V A ν) D W l').1 / (κ.auxiliary_structure_of_components (normalizedColumnExchange ε x V A ν) D W l').2.1 ∨
-      ∃ i, y = (κ.int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange ε x V A ν) i).1 / (κ.int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange ε x V A ν) i).2.1) :
+      y = (κ.scaledQuotientTuple (normalizedColumnExchange ε x V A ν) D W l').1 / (κ.scaledQuotientTuple (normalizedColumnExchange ε x V A ν) D W l').2.1 ∨
+      ∃ i, y = (κ.differenceQuotientData (normalizedColumnExchange ε x V A ν) i).1 / (κ.differenceQuotientData (normalizedColumnExchange ε x V A ν) i).2.1) :
     QuotOfSize2 (certificateHeightBound (card σ + r) g W D l') (Sum.elim (Sum.elim 𝓛.c c') x) y := by
   set z := normalizedColumnExchange ε x V A ν
   set gen := universalBox (σ ⊕ Fin r) s 𝓛.s r'
@@ -176,8 +176,8 @@ theorem regular_box_quotient_bounds : RequiredCoordinateBoundsReduction := by
     exact quot_of_size_mono hB hn (quot_of_size_aeval hB w hP)
   obtain ⟨hfin, hLSpec⟩ := hL σ s 𝓛.s r W
   let T : GaussianRayAgreement σ s 𝓛.s r → Finset ℚ := fun κ => insert (κ.base_proof z)
-    (insert ((κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1)
-      (Finset.univ.image (κ.leadingMinor z) ∪ Finset.univ.image fun i => (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1))
+    (insert ((κ.scaledQuotientTuple z D W l').1 / (κ.scaledQuotientTuple z D W l').2.1)
+      (Finset.univ.image (κ.leadingMinor z) ∪ Finset.univ.image fun i => (κ.differenceQuotientData z i).1 / (κ.differenceQuotientData z i).2.1))
   let F : Finset ℚ := (Finset.univ.image (boxCoord z) ∪ {aeval x (jacobian5 fun i => subst 𝓛.c (𝓛.ρ i)),
       (Matrix.of fun i j => if i ∈ Finset.univ.map 𝓛.e then (if i = j then 1 else 0)
         else evaluationHom2 𝓛.c (x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det,
@@ -196,7 +196,7 @@ theorem regular_box_quotient_bounds : RequiredCoordinateBoundsReduction := by
           (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))))
       · exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
       · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
-          (Finset.mem_union_right _ (Finset.mem_image_of_mem (fun i => (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1)
+          (Finset.mem_union_right _ (Finset.mem_image_of_mem (fun i => (κ.differenceQuotientData z i).1 / (κ.differenceQuotientData z i).2.1)
             (Finset.mem_univ i))))
   have hTCard : ∀ κ, (T κ).card ≤ card σ + r + 3 + card (SystemVarIndex (σ ⊕ Fin r) r' r) := by
     intro κ

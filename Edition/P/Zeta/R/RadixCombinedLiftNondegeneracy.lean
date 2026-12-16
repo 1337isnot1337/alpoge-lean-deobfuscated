@@ -21,20 +21,20 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem nondeg_and_lift_radix_combine (E : ZeroDensityData2 L) {r : ℕ} (hr : r ≤ ⌈E.Z ^ 5⌉₊) (Ê : SampleDomain → ResidueVector E.w.D (E.P ^ r))
     (H : SampleDomain → ResidueVector E.w.D (E.complementModulus r)) (h : Uniform2 fun ω => (Ê ω, H ω)) :
-    Uniform2 (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) E.top (E.w.galoisIntegerLift 1 Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 H ω)) ∧
-      ∀ ω, E.w.galoisIntegerLift 1 (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) E.top
+    Uniform2 (fun ω => coordReduce (E.w.galoisConjugateBasis 1) E.top (E.w.galoisIntegerLift 1 Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 H ω)) ∧
+      ∀ ω, E.w.galoisIntegerLift 1 (fun ω => coordReduce (E.w.galoisConjugateBasis 1) E.top
           (E.w.galoisIntegerLift 1 Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 H ω)) ω =
         E.w.galoisIntegerLift 1 Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 H ω := by
   haveI : NeZero (E.P ^ r) := ⟨pow_ne_zero _ E.p.1.P.prop.ne_zero⟩
   have hm : E.P ^ r * E.complementModulus r = E.top := by
     simp only [ZeroDensityData2.complementModulus, ZeroDensityData2.top, ← pow_add, Nat.add_sub_cancel' hr]
-  have hrep : ∀ ω j, (E.w.right_independent_of_basis_change 1).repr (lift2 (E.w.right_independent_of_basis_change 1) (Ê ω) + ((E.P ^ r : ℕ) : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (H ω)) j =
+  have hrep : ∀ ω j, (E.w.galoisConjugateBasis 1).repr (lift2 (E.w.galoisConjugateBasis 1) (Ê ω) + ((E.P ^ r : ℕ) : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (H ω)) j =
       (((Ê ω j).val + E.P ^ r * (H ω j).val : ℕ) : ℤ) := by
     intro ω j
     rw [map_add, Finsupp.add_apply, ← nsmul_eq_mul, map_nsmul, Finsupp.smul_apply, repr_integerLift, repr_integerLift]
     push_cast
     simp [nsmul_eq_mul]
-  have hLiftSumEq : ∀ ω, coordReduce (E.w.right_independent_of_basis_change 1) E.top (lift2 (E.w.right_independent_of_basis_change 1) (Ê ω) + ((E.P ^ r : ℕ) : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (H ω)) =
+  have hLiftSumEq : ∀ ω, coordReduce (E.w.galoisConjugateBasis 1) E.top (lift2 (E.w.galoisConjugateBasis 1) (Ê ω) + ((E.P ^ r : ℕ) : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (H ω)) =
       TowerDigitHelpers.copySumMixedRadixEquiv (E.P ^ r) (E.complementModulus r) E.top hm (Ê ω, H ω) := by
     intro ω
     funext j
@@ -45,10 +45,10 @@ theorem nondeg_and_lift_radix_combine (E : ZeroDensityData2 L) {r : ℕ} (hr : r
     convert hU using 1
     funext ω
     exact hLiftSumEq ω
-  · show lift2 (E.w.right_independent_of_basis_change 1) (coordReduce (E.w.right_independent_of_basis_change 1) E.top (lift2 (E.w.right_independent_of_basis_change 1) (Ê ω) +
-        ((E.P ^ r : ℕ) : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (H ω))) =
-      lift2 (E.w.right_independent_of_basis_change 1) (Ê ω) + ((E.P ^ r : ℕ) : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (H ω)
-    apply (E.w.right_independent_of_basis_change 1).repr.injective
+  · show lift2 (E.w.galoisConjugateBasis 1) (coordReduce (E.w.galoisConjugateBasis 1) E.top (lift2 (E.w.galoisConjugateBasis 1) (Ê ω) +
+        ((E.P ^ r : ℕ) : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (H ω))) =
+      lift2 (E.w.galoisConjugateBasis 1) (Ê ω) + ((E.P ^ r : ℕ) : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (H ω)
+    apply (E.w.galoisConjugateBasis 1).repr.injective
     ext j
     rw [repr_integerLift]
     simp only [coordReduce]

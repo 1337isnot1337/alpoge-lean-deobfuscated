@@ -32,7 +32,7 @@ def GoodPrimeExistence : Prop := ∀ (N c : ℕ) (k J : Type) [Field k] [IsAlgCl
   Hom (gen G) → IsLocalCompleteIntersection c G → On2 (gen G) (RingHom.id k) x → ∃ P, IsGoodPrimeOver (gen G) P
 
 def ComplementVariablesIndependent : Prop := ∀ (N c : ℕ) (k : Type) [Field k] (G : Fin c → Poly2 N k) (κ : Fin c → Fin N) (P : Ideal (Poly2 N k)),
-  P.IsPrime → gen G ≤ P → exists_eval_det_ne_zero_of_indep G id κ ∉ P → (∀ f ∈ P, ∃ h ∉ P, h * f ∈ gen G) →
+  P.IsPrime → gen G ≤ P → jacobianMinor G id κ ∉ P → (∀ f ∈ P, ∃ h ∉ P, h * f ∈ gen G) →
     ∀ f : MvPolynomial {i // i ∉ Set.range κ} k, rename Subtype.val f ∈ P → f = 0
 
 def BoundedTorsionExponent : Prop := DvrReductionStatement fun N _ _ _ O π _ J => ∀ P, IsGoodPrimeOver (J ⊔ Ideal.span {C π}) P → ∀ m, ∃ j₀, ∀ (f h : Poly2 N O) (j : ℕ),

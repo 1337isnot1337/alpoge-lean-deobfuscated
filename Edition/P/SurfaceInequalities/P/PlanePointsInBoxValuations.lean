@@ -75,7 +75,7 @@ theorem plane_points_in_box_proof : AuxiliaryConclusionReduction := by
   intro hK hLK L Ω F _ _ _ _ _ _ t hB X b S M hM P hP n k q G _ hGDef hG
   have hC := hK.saturated_of_lift_base
   have hRings := hLK.rings L Ω F t hB X b S M hM
-  set D : Divisor2 Ω F := isBetweenAt_of_affine Ω q + n • X.K with hD
+  set D : Divisor2 Ω F := principalDivisor Ω q + n • X.K with hD
   have hSumOrder : ∀ β ∈ P, ∑ᶠ (y) (_ : M.Over y β), y.order3 (q / G β) = 2 * k := by
     intro β hβ
     have hSwapMem : S.other4 β ∈ P ∨ S.other4 (S.other4 β) ∈ P := Or.inr (by rwa [S.mapEq])

@@ -62,7 +62,7 @@ theorem eval_compose_eq {V : Type} (Y : V → ι → IntegerSequence) (x : Latti
 
 theorem eval_atom_t {V : Type} (Y : V → ι → IntegerSequence) (z : V) (T : Finset ι) (θ : ℝ) :
     W.eval s Y (.atom (.t z T θ)) = (InfiniteDepthScaling.M dep s (V := ι → IntegerSequence)).eval W.val ⊓
-      W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s (Y z) T θ) ⊔ (InfiniteDepthScaling.CoordPolynomial dep s (V := ι → IntegerSequence)).eval W.val := rfl
+      W.val (InfiniteDepthScaling.slotSubsetStageDatum dep s (Y z) T θ) ⊔ (InfiniteDepthScaling.CoordPolynomial dep s (V := ι → IntegerSequence)).eval W.val := rfl
 
 theorem eval_le_base {V : Type} (Y : V → ι → IntegerSequence) (x : LatticeExpression (Constraint ι V)) :
     W.eval s Y x ≤ (InfiniteDepthScaling.M dep s (V := ι → IntegerSequence)).eval W.val := by
@@ -98,14 +98,14 @@ theorem eval_mem_tight_of_admissible_atoms {z} (hz : Admissible3 R τ z) {x : La
   exact W.val_mem_tight ⟨z, σ, t, β⟩ hz hp
 
 theorem translation_stage_weights_ne_zero {z : ι → IntegerSequence} {T : Finset ι} {l : ι} (hl : l ∈ T) (hd : 0 < dep l) (θ : ℝ) :
-    (InfiniteDepthScaling.controlled_approx_of_same_point dep s z T θ).SlotIndex :=
+    (InfiniteDepthScaling.slotSubsetStageDatum dep s z T θ).SlotIndex :=
   .inl fun e => by
     have h1 : (if l ∈ T then (1 : ℝ≥0) else 0) = 0 := congrFun e ⟨(l, 0), hd⟩
     rw [if_pos hl] at h1
     exact one_ne_zero h1
 
 theorem translation_stage_mem_tight {z : ι → IntegerSequence} (hz : Admissible3 R τ z) {T : Finset ι} {l : ι} (hl : l ∈ T) (hd : 0 < dep l) (θ : ℝ) :
-    W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s z T θ) ∈ W.Tight z :=
+    W.val (InfiniteDepthScaling.slotSubsetStageDatum dep s z T θ) ∈ W.Tight z :=
   W.val_mem_tight _ hz (translation_stage_weights_ne_zero s hl hd θ)
 
 section LayeredIndex
@@ -130,8 +130,8 @@ theorem singleton_shift_finite_index_nonpos {V : Type} (Y : V → ι → Integer
   have hG : 0 ≤ g * s.N := mul_nonneg hg s.N_pos.le
   have hϖ : 0 < dep ϖ := by omega
   have hMemSingleton : ϖ ∈ ({ϖ} : Finset ι) := Finset.mem_singleton_self ϖ
-  have steps : W.finiteIndex u (g * s.N) (W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s (Y z) {ϖ} θ))
-      (W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s 0 {ϖ} (g + θ))) ≤ 0 := by
+  have steps : W.finiteIndex u (g * s.N) (W.val (InfiniteDepthScaling.slotSubsetStageDatum dep s (Y z) {ϖ} θ))
+      (W.val (InfiniteDepthScaling.slotSubsetStageDatum dep s 0 {ϖ} (g + θ))) ≤ 0 := by
     have := W.con u (g * s.N) (Y z) (fun β => if SignedDigitExpansion.slot β ∈ ({ϖ} : Finset ι) then 1 else 0)
       ((coordinateCountOverSlots dep {ϖ} : ℝ) * s.A - θ * s.N) ϖ hCoordinateDependence hu hd h2 hG hz e fun β => by simp only [Finset.mem_singleton]
     rwa [show (coordinateCountOverSlots dep {ϖ} : ℝ) * s.A - θ * s.N - g * s.N = coordinateCountOverSlots dep {ϖ} * s.A - (g + θ) * s.N by ring] at this
@@ -142,8 +142,8 @@ theorem singleton_shift_finite_index_nonpos {V : Type} (Y : V → ι → Integer
     fun hw => eval_mem_tight_of_admissible_atoms W hw (cutoff_atoms_admissible s β₀)
   set M := (InfiniteDepthScaling.M dep s (V := ι → IntegerSequence)).eval W.val
   set O := (InfiniteDepthScaling.CoordPolynomial dep s (V := ι → IntegerSequence)).eval W.val
-  set singleVal := W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s (Y z) {ϖ} θ)
-  set Y' := W.val (InfiniteDepthScaling.controlled_approx_of_same_point dep s 0 {ϖ} (g + θ))
+  set singleVal := W.val (InfiniteDepthScaling.slotSubsetStageDatum dep s (Y z) {ϖ} θ)
+  set Y' := W.val (InfiniteDepthScaling.slotSubsetStageDatum dep s 0 {ϖ} (g + θ))
   have split := W.supMono u _ (Y z) (M ⊓ Y' ⊔ O) hu hG hz (M ⊓ singleVal)
     (W.infMemTight _ hz _ (hEvalTight hz) _ (translation_stage_mem_tight W s hz hMemSingleton hϖ θ)) O (hTight hz)
   have meet := W.inf_bound u _ 0 (M ⊓ singleVal) hu hG h0 M (hEvalTight h0) Y' (translation_stage_mem_tight W s h0 hMemSingleton hϖ _)
@@ -179,7 +179,7 @@ theorem lattice_realization (X : PrimePowerPredicate) : RuleEvaluationBound X :=
     · obtain ⟨⟨l, hl⟩, -, -⟩ := ok
       rw [LatticeRealizationBounds.eval_atom_t W s]
       exact W.supMemTight 0 h0 _ (W.infMemTight 0 h0 _ (LatticeRealizationBounds.eval_mem_tight_of_admissible_atoms W h0 (LatticeRealizationBounds.base_atoms_admissible s β₀)) _
-        (W.val_mem_tight_zero (InfiniteDepthScaling.controlled_approx_of_same_point dep s (Y v) T θ) (hUpper v hBounds2) (LatticeRealizationBounds.translation_stage_weights_ne_zero s hl (hDepPos l) θ))) _
+        (W.val_mem_tight_zero (InfiniteDepthScaling.slotSubsetStageDatum dep s (Y v) T θ) (hUpper v hBounds2) (LatticeRealizationBounds.translation_stage_weights_ne_zero s hl (hDepPos l) θ))) _
         (LatticeRealizationBounds.eval_mem_tight_of_admissible_atoms W h0 (LatticeRealizationBounds.cutoff_atoms_admissible s β₀))
     · obtain ⟨-, ⟨l, hl⟩, -, -⟩ := ok
       have hOmegaNeZero : ω l ≠ 0 := fun e => by rw [e] at hl; norm_num at hl

@@ -245,7 +245,7 @@ theorem lifted_chart_of_basis_and_duals : LiftedChartOfBasisAndDuals := by
       · exact hJ.2 i₀
       · exact hω t
   · intro e' r hr
-    have hy : z'.val ∘ X'.y = S.linear_combination_not_torsion c t₀ ∘ Sum.map equivFin2.symm eT.symm := by
+    have hy : z'.val ∘ X'.y = S.restrictedCoordinates c t₀ ∘ Sum.map equivFin2.symm eT.symm := by
       funext t
       rcases t with k | i
       · exact (hx' (.inl _)).2

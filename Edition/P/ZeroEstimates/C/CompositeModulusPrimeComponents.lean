@@ -58,7 +58,7 @@ def residuePair2 (X : κ × Fin D.N → SampleDomain → ResidueVector w.D commo
   (p.1.ι (D.coarseLift X i o), D.fineDigits X i o)
 
 def modularPair (X : κ × Fin D.N → SampleDomain → ResidueVector w.D commonModulus) (i : κ × Fin D.N) (o : SampleDomain) : ResidueVector w.D D.N₀ × D.ResiduePair i.1 :=
-  (coordReduce (w.right_independent_of_basis_change 1) D.N₀ (D.coarseLift X i o), D.fineDigits X i o)
+  (coordReduce (w.galoisConjugateBasis 1) D.N₀ (D.coarseLift X i o), D.fineDigits X i o)
 
 def jointPartitionElement (X : κ × Fin D.N → SampleDomain → ResidueVector w.D commonModulus) : w.W.M.F := partitionValue w.W fun o i => D.modularPair X i o
 

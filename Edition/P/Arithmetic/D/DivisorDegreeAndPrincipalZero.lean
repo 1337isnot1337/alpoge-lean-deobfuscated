@@ -28,7 +28,7 @@ theorem principal_degree_zero_step : PrincipalDegreeZeroStep := by
   by_cases hcst : ∃ c : k, a = algebraMap k F c
   · obtain ⟨c, rfl⟩ := hcst
     have hc : c ≠ 0 := by rintro rfl; simp at ha
-    have h0 : isBetweenAt_of_affine k (algebraMap k F c) = 0 := by
+    have h0 : principalDivisor k (algebraMap k F c) = 0 := by
       ext P
       rw [principal_divisor_apply2 hFibreInterp ha, hC k F P c hc]
       rfl
@@ -39,7 +39,7 @@ theorem principal_degree_zero_step : PrincipalDegreeZeroStep := by
     intro c hc
     apply hcst c⁻¹
     rw [map_inv₀, ← hc, inv_inv]
-  have hneg : isBetweenAt_of_affine k a⁻¹ = -isBetweenAt_of_affine k a := by
+  have hneg : principalDivisor k a⁻¹ = -principalDivisor k a := by
     ext P
     rw [principal_divisor_apply2 hFibreInterp (inv_ne_zero ha), Finsupp.neg_apply, principal_divisor_apply2 hFibreInterp ha, P.valuation_order_inv hM ha]
   have hadj : IntermediateField.adjoin k {a⁻¹} = IntermediateField.adjoin k {a} := by

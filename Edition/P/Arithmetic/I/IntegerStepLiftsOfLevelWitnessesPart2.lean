@@ -39,9 +39,9 @@ theorem approximate_weighted_points : levelWitnessLift := by
     (by nlinarith) (by nlinarith)
   set c := lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam
   have hz := hw₀.smul hA c
-  set R := ⌈(c : ℝ) * (ArithmeticCore.Scales.encoding_of_combined_input s + 1 +
-      (ArithmeticCore.Scales.encoding_of_combined_input s + 1) + 1) + 2⌉₊
-  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scales.encoding_of_combined_input s) + 2), ∃ u,
+  set R := ⌈(c : ℝ) * (ArithmeticCore.Scales.tOfScale s + 1 +
+      (ArithmeticCore.Scales.tOfScale s + 1) + 1) + 2⌉₊
+  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scales.tOfScale s) + 2), ∃ u,
       A.isFiniteBasic u ∧ IsDiscreteBounded u 1 R ∧
       d.D u ≤ exists_rounded_average v * (c * (D₁ + D₂ + s.lam ^ (3 * 1 + 2))) ∧ dist u (exists_rounded_average v •
           c • w) ≤ 2 ∧ |u.firstMoment| ≤ 2 := by
@@ -50,8 +50,8 @@ theorem approximate_weighted_points : levelWitnessLift := by
     obtain ⟨u, fin, hUBounded, hD, hApprox, mean⟩ := (hz.smul hA (exists_rounded_average v)).discretize hA one_pos
       (R' := R) (by
         refine le_trans ?_ (Nat.le_ceil _)
-        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scales.encoding_of_combined_input s + 1 +
-            (ArithmeticCore.Scales.encoding_of_combined_input s + 1) + 1) := by positivity
+        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scales.tOfScale s + 1 +
+            (ArithmeticCore.Scales.tOfScale s + 1) + 1) := by positivity
         nlinarith [(exists_rounded_average v).2])
     exact ⟨u, fin, hUBounded, hD, by simpa using hApprox, by simpa using mean⟩
   choose u fin hUBounded hD hApprox mean using round

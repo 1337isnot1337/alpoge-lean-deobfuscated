@@ -20,7 +20,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 structure GluedChainSetup (E : ZeroDensityData2 L) (m r : ℕ) (F : ℕ → ZeroDensityData2.DepthProfile L) (c : ℕ) where
   component2 : ℕ → (L ≃ₐ[ℚ] L)
-  G : ChainGluingData (E.w.right_independent_of_basis_change 1) E.w.supportedSet
+  G : ChainGluingData (E.w.galoisConjugateBasis 1) E.w.supportedSet
   C : RectangleRefinementChain E.g m G.n component2 (((G.q₀ : ℕ) : ℝ) * (1 - 1 / E.sc.T))
   q_eq : (G.q₀ : ℕ) = E.P
   n_eq : G.n = r
@@ -38,7 +38,7 @@ structure GluedChainSetup (E : ZeroDensityData2 L) (m r : ℕ) (F : ℕ → Zero
   H : Fin 2 → SampleDomain → ResidueVector E.w.D (E.complementModulus r)
   exists_uniform_multiplier_of_lifts : Uniform2 fun ω => (Ê ω, H 0 ω, H 1 ω, fun k : {k : Fin G.n // 1 ≤ k.1} => G.X k.1 ω)
   agree : ∀ j : Fin 2, prob (fun ω =>
-    E.w.galoisIntegerLift 1 (rename2 (g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 ω)) ω ≠
+    E.w.galoisIntegerLift 1 (rename2 (g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 ω)) ω ≠
       E.w.galoisIntegerLift 1 Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 (H j) ω) ≤ E.sc.τ / 4
 
 end ZetaTheory.GluedChainBounds

@@ -146,8 +146,8 @@ theorem dist_reduction_single_update_le (hH : BandApproximantExists L) : ∃ c�
     rw [hConstruction.2.2.2.2.2.1]
     rfl
   have key := ScalarMembership.local_map_dist_le D m (by rw [hConstruction.1, hF]; exact Finset.mem_singleton_self _)
-    (by rw [hConstruction.1]; exact hm) hLift26 (w.galoisIntegerLift 1 (X x)) (w.galoisIntegerLift 1 (X' x)) (by exact (hXNondegenerate x).1.comp fun q => lift2 (w.right_independent_of_basis_change 1) q)
-    (by exact (hXPrimeNondegenerate x).1.comp fun q => lift2 (w.right_independent_of_basis_change 1) q)
+    (by rw [hConstruction.1]; exact hm) hLift26 (w.galoisIntegerLift 1 (X x)) (w.galoisIntegerLift 1 (X' x)) (by exact (hXNondegenerate x).1.comp fun q => lift2 (w.galoisConjugateBasis 1) q)
+    (by exact (hXPrimeNondegenerate x).1.comp fun q => lift2 (w.galoisConjugateBasis 1) q)
     (by
       have hA : ∀ o, ¬ (w.galoisIntegerLift 1 (X x) o ≠ D.transfer16.V none o) := fun o h => h (by rw [hVn]; rfl)
       have h0 : prob (fun o => w.galoisIntegerLift 1 (X x) o ≠ D.transfer16.V none o) = 0 := Locality.prob_eq_zero hA

@@ -21,14 +21,14 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDe
   {T : TowerConstants2 W n s.lam (ArithmeticCore.Scales.etaOfScale s)} {j : ℕ} (hj : j < n)
 include h
 omit [W.IsDense] in
-theorem _root_.ArithmeticCore.Scales.norm_level_partition_le {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : norm2 (s.lambdaNNReal • partitionValue W E) ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by
+theorem _root_.ArithmeticCore.Scales.norm_level_partition_le {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : norm2 (s.lambdaNNReal • partitionValue W E) ≤ s.lam * (ArithmeticCore.Scales.tOfScale s) := by
   rw [normOf_smul, h.coe_level_param]
   refine mul_le_mul_of_nonneg_left (abs_le_of_sq_le_sq' ?_ (by linarith [h.t_lower_bound])).2 h.eventually_lam_pos.le
   rw [normFromZero_partitionElement_sq hE.1, hE.H, ZMod.card]
   exact h.hLogLeSq
 include hj
 omit [W.IsDense] in
-theorem _root_.ArithmeticCore.Scales.norm_scaled_G_le {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : norm2 (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • T.G j E) ≤ 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by
+theorem _root_.ArithmeticCore.Scales.norm_scaled_G_le {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : norm2 (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • T.G j E) ≤ 2 * s.lam * (ArithmeticCore.Scales.tOfScale s) := by
   rw [normOf_smul]
   refine mul_le_mul h.upper_scale_bounds.2 (abs_le_of_sq_le_sq' ?_ (by linarith [h.t_lower_bound])).2 (normOf_nonneg _)
     (by linarith [h.eventually_lam_pos])
@@ -36,12 +36,12 @@ theorem _root_.ArithmeticCore.Scales.norm_scaled_G_le {E : SampleDomain → ZMod
   rw [(T.G_norm_sq_and_gaussian_moments j hj.le E hE).1]
   nlinarith [mul_le_of_le_one_right (Nat.cast_nonneg (α := ℝ) j) h.variance_le_two, h.scaled_linear_term_le_fourth_pow, h.t_lower_bound]
 omit [W.IsDense] in
-theorem _root_.ArithmeticCore.Scales.norm_tower_q_le {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : norm2 (T.q j E) ≤ 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by
+theorem _root_.ArithmeticCore.Scales.norm_tower_q_le {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : norm2 (T.q j E) ≤ 2 * s.lam * (ArithmeticCore.Scales.tOfScale s) := by
   refine (T.q_norm_le j hj E hE).trans (mul_le_mul_of_nonneg_left ?_ (by linarith [h.eventually_lam_pos]))
   exact Real.sqrt_le_iff.2 ⟨by linarith [h.t_lower_bound], by nlinarith [h.scaled_linear_term_le_fourth_pow, h.t_lower_bound]⟩
 theorem _root_.ArithmeticCore.Scales.exists_sandwich_of_slot_and_shift_bounds {q q' : ℕ} [NeZero q] [NeZero q'] (hq : Real.log (Fintype.card (ZMod q)) ≤ s.J)
     (hPowLe23 : (p : ℝ) ^ n / q ≤ s.J⁻¹ ^ 5) (hq' : 2 * (p : ℝ) ^ (n + 1) ≤ q') {δ ε : ℝ} {ρ : ℝ≥0} (hρ : 1 ≤ ρ)
-    (hδ : 1 ≤ δ) (e₁ : 10 * (ρ * δ) ≤ ε) (e₂ : √(2 * (3 * ρ * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) * (5 * (ρ * δ))) ≤ ε)
+    (hδ : 1 ≤ δ) (e₁ : 10 * (ρ * δ) ≤ ε) (e₂ : √(2 * (3 * ρ * s.lam * (ArithmeticCore.Scales.tOfScale s)) * (5 * (ρ * δ))) ≤ ε)
     (e₃ : √(s.lam ^ 2 / ρ) ≤ ε) {yo : (SampleDomain → ZMod q) → W.M.F} {X : SampleDomain → ZMod q} {X' : SampleDomain → ZMod q'}
     (hS : TowerApproxBounds T j δ yo) (hP : TowerShiftBounds T j δ (2 * q') yo) (hu : Uniform2 (pair2 X X')) {E₀ : SampleDomain → ZMod (p ^ n)}
     (hNondegEZero : Uniform2 E₀) (hEZeroIndep : prob (fun ω => E₀ ω ≠ project2 _ (lift2 X') ω) ≤ 2 * s.J⁻¹ ^ 5)
@@ -56,8 +56,8 @@ theorem _root_.ArithmeticCore.Scales.exists_sandwich_of_slot_and_shift_bounds {q
   have hRhoLe : (ρ : ℝ) ≤ ρ * δ := le_mul_of_one_le_right ρ.coe_nonneg hδ
   have hqNonneg : (0 : ℝ) ≤ q' := Nat.cast_nonneg _
   have hP0 : (0 : ℝ) ≤ (p : ℝ) ^ n := by positivity
-  have hlt : 0 ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := mul_nonneg h.eventually_lam_pos.le (by linarith [h.t_lower_bound])
-  have hlt' : s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ ρ * (s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) := le_mul_of_one_le_left hlt hRhoBound
+  have hlt : 0 ≤ s.lam * (ArithmeticCore.Scales.tOfScale s) := mul_nonneg h.eventually_lam_pos.le (by linarith [h.t_lower_bound])
+  have hlt' : s.lam * (ArithmeticCore.Scales.tOfScale s) ≤ ρ * (s.lam * (ArithmeticCore.Scales.tOfScale s)) := le_mul_of_one_le_left hlt hRhoBound
   have eqv : Eqv (projectedShift s.lambdaNNReal ρ yo : (SampleDomain → ZMod (p ^ n)) → W.M.F) := projected_shift_equivariant2 s.lambdaNNReal ρ hS.eqv
   have up := projected_shift_approx_le_partition hj hS.eqv hP (by linarith) s.lambdaNNReal ρ
   obtain ⟨E₁, hE1Prop, hIndepPair, hErrorBound⟩ := exists_indep_coupling_le_error (V := project2 (p ^ n) (lift2 X')) iX.symm (by prove_determined_by) hNondegEZero
@@ -68,14 +68,14 @@ theorem _root_.ArithmeticCore.Scales.exists_sandwich_of_slot_and_shift_bounds {q
     rw [fixed_proj_eq_of_equivariant eqv hE hE1Prop]
     refine (norm_global_proj_le_add_dist _ _).trans ((add_le_add hWitness ((dist_comm _ _).trans_le d₁)).trans ?_)
     linarith
-  have low := ArithmeticCore.Scales.approx_next_level_of_projected_shift hj h hS hPowLe23 hρ (D := 3 * ρ * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) (fun E E' hE hRenamed => by
+  have low := ArithmeticCore.Scales.approx_next_level_of_projected_shift hj h hS hPowLe23 hρ (D := 3 * ρ * s.lam * (ArithmeticCore.Scales.tOfScale s)) (fun E E' hE hRenamed => by
     refine (norm_box_le_add _ _).trans ?_
     rw [normOf_smul]
     linarith [ArithmeticCore.Scales.norm_level_partition_le (W := W) h hRenamed, mul_le_mul_of_nonneg_left (ArithmeticCore.Scales.norm_tower_q_le (T := T) h hj hE) ρ.coe_nonneg]) hν
   have high := high hj (T := T) eqv (c := ρ * upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam)
     (h.upper_scale_bounds.1.trans (by push_cast; exact le_mul_of_one_le_left (NNReal.coe_nonneg _) hRhoBound)) up
     (fun E E' hE => by simpa only [mul_smul] using projected_shift_line_dist_le hj hS.eqv hP (by linarith) s.lambdaNNReal ρ hE)
-    (D := 3 * ρ * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) (fun E E' hE hRenamed => by
+    (D := 3 * ρ * s.lam * (ArithmeticCore.Scales.tOfScale s)) (fun E E' hE hRenamed => by
       refine (norm_box_le_add _ _).trans ?_
       rw [mul_smul, normOf_smul ρ]
       linarith [show norm2 (s.lam.toNNReal • partitionValue W E) ≤ _ from ArithmeticCore.Scales.norm_level_partition_le h hE,

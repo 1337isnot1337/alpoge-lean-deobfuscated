@@ -83,7 +83,7 @@ def coordinatePartition (X : R.ComponentIndex2 → SampleDomain → ResidueVecto
 def entropyBudget2 : ℝ := Fintype.card R.ComponentIndex2 * Fintype.card Support2.w.D * Real.log Support2.q
 
 def jointCoordinatePartition (X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q) (blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q') : Support2.w.W.M.F :=
-  partitionValue Support2.w.W fun o => ((fun b => coordReduce (Support2.w.right_independent_of_basis_change 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)), fun k => R.transvectedInputs X blockPoints k o)
+  partitionValue Support2.w.W fun o => ((fun b => coordReduce (Support2.w.galoisConjugateBasis 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)), fun k => R.transvectedInputs X blockPoints k o)
 
 end RefinedSetup
 

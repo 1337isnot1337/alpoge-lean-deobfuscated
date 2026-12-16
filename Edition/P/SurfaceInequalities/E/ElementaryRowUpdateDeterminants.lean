@@ -52,7 +52,7 @@ theorem exists_matrix_sup_span_det_mul_norm (P : HeightOneSpectrum (𝓞 E)) {n 
     exact_mod_cast (zero_lt_one.trans this)
   have hp0 : p ≠ 0 := by
     intro h; rw [h, map_zero] at hPiVal; exact (inv_pos.mpr hN).ne' hPiVal.symm
-  have h2 : p • m ∈ Submodule.span (forall_mem_countable v) (Set.range (matrixSmulFamily matrixA s)) := by
+  have h2 : p • m ∈ Submodule.span (placeValuationSubring v) (Set.range (matrixSmulFamily matrixA s)) := by
     rw [h0.2, ← integers_smul_eq_algebraMap_smul]; exact Submodule.subset_span (hP π hPiMem)
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp h2
   set c' : Fin n → E := fun i => (c i : E) with hcPrimeEq
@@ -88,10 +88,10 @@ theorem exists_matrix_sup_span_det_mul_norm (P : HeightOneSpectrum (𝓞 E)) {n 
         exact Submodule.subset_span (Submodule.mem_sup_right (Submodule.mem_span_singleton_self m))
       · have hri : Function.update (matrixSmulFamily matrixA s) i0 m i = matrixSmulFamily matrixA s i := by simp [hi]
         rw [hri]
-        have : matrixSmulFamily matrixA s i ∈ Submodule.span (forall_mem_countable v) (M0 : Set K) := by
+        have : matrixSmulFamily matrixA s i ∈ Submodule.span (placeValuationSubring v) (M0 : Set K) := by
           rw [← h0.2]; exact Submodule.subset_span ⟨i, rfl⟩
         exact Submodule.span_mono (SetLike.coe_subset_coe.mpr le_sup_left)                 this
-    · set S := Submodule.span (forall_mem_countable v) (Set.range (Function.update (matrixSmulFamily matrixA s) i0 m)) with hS
+    · set S := Submodule.span (placeValuationSubring v) (Set.range (Function.update (matrixSmulFamily matrixA s) i0 m)) with hS
       have hmMem : m ∈ S := Submodule.subset_span ⟨i0, by simp⟩
       have hOtherMem : ∀ i, i ≠ i0 → matrixSmulFamily matrixA s i ∈ S := fun i hi =>
         Submodule.subset_span ⟨i, by simp [hi]⟩
@@ -107,7 +107,7 @@ theorem exists_matrix_sup_span_det_mul_norm (P : HeightOneSpectrum (𝓞 E)) {n 
         by_cases hi : i = i0
         · rw [hi]; exact hr0
         · exact hOtherMem i hi
-      have hSpanLe : Submodule.span (forall_mem_countable v) (M0 : Set K) ≤ S := by
+      have hSpanLe : Submodule.span (placeValuationSubring v) (M0 : Set K) ≤ S := by
         rw [← h0.2, Submodule.span_le]; rintro _ ⟨i, rfl⟩; exact hr i
       rw [Submodule.span_le]
       intro x hx

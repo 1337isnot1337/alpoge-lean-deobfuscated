@@ -26,7 +26,7 @@ variable {K : Type} [Field K] (W : EquivariantModel K)
 
 theorem partition_dist_le_of_disagreement {Γ : Type} [Fintype Γ] {Z Z' : SampleDomain → Γ} (h : Loc Z) (h' : Loc Z') {τ T : ℝ}
     (hτ : prob (fun ω => Z ω ≠ Z' ω) ≤ τ) (hτ2 : τ ≤ 1 / 2) (hT : Real.log (Fintype.card Γ) ≤ T) :
-    dist (partitionValue W Z) (partitionValue W Z') ≤ 2 * conditionalEntropy_le_error_bound τ T := by
+    dist (partitionValue W Z) (partitionValue W Z') ≤ 2 * entropyScale τ T := by
   set pNeq := prob (fun ω => Z ω ≠ Z' ω) with hpe
   have hPNonneg : 0 ≤ pNeq := by simp only [hpe, prob]; exact MeasureTheory.measureReal_nonneg
   have hTauNonneg : 0 ≤ τ := hPNonneg.trans hτ
@@ -49,8 +49,8 @@ theorem partition_dist_le_of_disagreement {Γ : Type} [Fintype Γ] {Z Z' : Sampl
   have hB : H (pair2 Z Z') - H Z ≤ Real.binEntropy τ + τ * T := by
     rw [← hEntropySymm]; rw [hsym] at h2; linarith
   calc dist (partitionValue W Z) (partitionValue W Z') ≤ √(H (pair2 Z Z') - H Z') + √(H (pair2 Z Z') - H Z) := dist_partition_element_le h h'
-    _ ≤ conditionalEntropy_le_error_bound τ T + conditionalEntropy_le_error_bound τ T := add_le_add (Real.sqrt_le_sqrt hA) (Real.sqrt_le_sqrt hB)
-    _ = 2 * conditionalEntropy_le_error_bound τ T := by ring
+    _ ≤ entropyScale τ T + entropyScale τ T := add_le_add (Real.sqrt_le_sqrt hA) (Real.sqrt_le_sqrt hB)
+    _ = 2 * entropyScale τ T := by ring
 
 section Box
 

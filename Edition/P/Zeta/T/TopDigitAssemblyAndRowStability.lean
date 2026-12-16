@@ -35,7 +35,7 @@ theorem exponent_le_ceil_pow_five (E : ZeroDensityData2 L) {r : ℕ} (hr : (r : 
   exact_mod_cast (hr.trans hZCubeLeFifth).trans (Nat.le_ceil _)
 
 theorem upper_companion_self (E : ZeroDensityData2 L) (r : ℕ) (X : SampleDomain → ResidueVector E.w.D (E.P ^ r)) (o : SampleDomain) : E.upper_companion r X o = X o :=
-  coordReduce_integerLift (E.w.right_independent_of_basis_change 1) (X o)
+  coordReduce_integerLift (E.w.galoisConjugateBasis 1) (X o)
 
 theorem assemble_digits_eq (E : ZeroDensityData2 L) (r : ℕ) {q'' : ℕ} (Ê : SampleDomain → ResidueVector E.w.D (E.P ^ r))
     (H : SampleDomain → ResidueVector E.w.D q'') (N : ℕ) :

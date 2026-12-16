@@ -26,13 +26,13 @@ private theorem UniformizationData.IsUniformizedBy.action_fixed_of_galois_torsio
   conv_rhs => rw [← h P (Hypotheses.map_injective_of_field (diagonalEqualizer.stepFiber.model5 A) e rfl
     ((map_nsmul (CoordinateFamily.map A e rfl) n P).trans (hy.trans (map_zero (CoordinateFamily.map A e rfl)).symm)))]
   rw [cover.2]
-  change specMap2 (σ.1 : ℂ →+* ℂ) ≫ specMap2 e ≫ P.exists_morphism_of_point_map = specMap2 e ≫ specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ P.exists_morphism_of_point_map
+  change specMap2 (σ.1 : ℂ →+* ℂ) ≫ specMap2 e ≫ P.schemeHom = specMap2 e ≫ specMap2 (s.1 : AlgNumbers →+* AlgNumbers) ≫ P.schemeHom
   rw [← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
-  exact congrArg (specMap2 · ≫ P.exists_morphism_of_point_map) (RingHom.ext hs)
+  exact congrArg (specMap2 · ≫ P.schemeHom) (RingHom.ext hs)
 
 private theorem UniformizationData.IsUniformizedBy.exists_charts_of_invariant_system [Fintype ι] (cover : F.IsUniformizedBy X) {ψ : ι → V (Fin g) → ℂ}
     (s : X.IsAdapted5 ψ) : ∃ (B : AbelianVariety3 K) (c : importedCharts B.X ι) (u : V (Fin g) →+ CoordinateFamily B (e.comp (algebraMap K AlgNumbers))),
-      Isomorphic2 A B ∧ Function.Surjective u ∧ ∀ a, c.IsChartCoordinates (u a).exists_morphism_of_point_map (ψ · (16 • a)) := by
+      Isomorphic2 A B ∧ Function.Surjective u ∧ ∀ a, c.IsChartCoordinates (u a).schemeHom (ψ · (16 • a)) := by
   obtain ⟨f, Λ, h⟩ := s.exists_importedModel
   have hAlgebraic (i) (n : ℕ) (x) (n₀ : n ≠ 0) (hx : X.map (n • x) = 0) : IsAlgebraic ℚ (ψ i x) := by
     obtain ⟨m, y, hy⟩ := mem_base_of_galois_fixed 1 e.fieldRange (x := ψ i x) fun σ hσ => ((s.galois_one
@@ -69,9 +69,9 @@ private theorem UniformizationData.IsUniformizedBy.exists_charts_of_invariant_sy
       (σ := ⟨σ, by rintro _ ⟨x, hx, rfl⟩; rw [hσ, γ.2 x hx]⟩) n₀.ne'
       (by rw [map_nsmul, ← ha, ← hQ, ← map_nsmul, hn, map_zero]) (CoordinateFamily.ext ?_))
     rw [act, ← ha, ← hb, ← hQ, ← hw]
-    change specMap2 (σ : ℂ →+* ℂ) ≫ specMap2 e ≫ Q.exists_morphism_of_point_map = specMap2 e ≫ specMap2 (γ.1 : AlgNumbers →+* AlgNumbers) ≫ Q.exists_morphism_of_point_map
+    change specMap2 (σ : ℂ →+* ℂ) ≫ specMap2 e ≫ Q.schemeHom = specMap2 e ≫ specMap2 (γ.1 : AlgNumbers →+* AlgNumbers) ≫ Q.schemeHom
     rw [← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
-    exact congrArg (specMap2 · ≫ Q.exists_morphism_of_point_map) (RingHom.ext hσ)
+    exact congrArg (specMap2 · ≫ Q.schemeHom) (RingHom.ext hσ)
   obtain ⟨d, d₀, hd⟩ := h.value a
   rw [← hP, ← inv_smul_eq_iff₀ d₀] at hd
   exact (hu.co (P a)).smul.2 ⟨Units.mk0 _ (inv_ne_zero d₀), hd.symm⟩
@@ -102,7 +102,7 @@ theorem exists_lattice_action_and_charts : ThetaProjectiveModelExists := fun K _
       rw [periodMap_smul, mulVec_smul, smul_mulVec, Complex.ofReal_inv, Complex.ofReal_natCast]
       rfl)⟩, act⟩ (law.invariant_system_of_spanning_sections t₀ form hFormSpec fixed)
   refine ⟨B, c, u.comp (nsmulAddMonoidHom t), iso, hUSpec.comp fun a => ⟨_, nsmul_inv_cast_smul t₀ a⟩, fun a => ?_⟩
-  change c.IsChartCoordinates (u (t • a)).exists_morphism_of_point_map _
+  change c.IsChartCoordinates (u (t • a)).schemeHom _
   simpa only [← mul_smul 16 t, smul_comm _ (16 * t), nsmul_inv_cast_smul s₀] using co (t • a)
 
 end PeriodLatticeRealization

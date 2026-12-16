@@ -52,7 +52,7 @@ theorem gram_transfer_lower_bound (w : Setup2) (ℓ : Nat.Primes) {Γ : Type} [F
     (hIndexJ : (β : ℝ) * pairing2 (partitionValue w.A.toEquivariantModel V) J₀ - K ≤ pairing2 (partitionValue w.A.toEquivariantModel V) (β • pB))
     (hEventually17 : dist ((w.A.pl ℓ).nu2 (β • pB)) ((w.A.pl ℓ).nu2 (β • basePoint8)) ≤ distBound)
     (hshift : dist ((w.A.pl ℓ).nu2 (β • (γ • basePoint8))) ((w.A.pl ℓ).nu2 (β • basePoint8)) ≤ epsAux2) :
-    (β : ℝ) * pairing2 (partitionValue w.A.toEquivariantModel V) J₀ - (K + √T * (distBound + epsAux2) + 2 * conditionalEntropy_le_error_bound τ T * (β * norm2 basePoint8)) ≤
+    (β : ℝ) * pairing2 (partitionValue w.A.toEquivariantModel V) J₀ - (K + √T * (distBound + epsAux2) + 2 * entropyScale τ T * (β * norm2 basePoint8)) ≤
       (w.A.pl ℓ).b (partitionValue w.A.toEquivariantModel Y') ((w.A.pl ℓ).nu2 (β • basePoint8)) := by
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
@@ -89,10 +89,10 @@ theorem gram_transfer_lower_bound (w : Setup2) (ℓ : Nat.Primes) {Γ : Type} [F
     have h' : norm2 (partitionValue w.A.toEquivariantModel (rename2 γ V)).center2 * dist ((w.A.pl ℓ).nu2 (β • (γ • basePoint8))) ((w.A.pl ℓ).nu2 (β • basePoint8)) ≤ √T * epsAux2 :=
       mul_le_mul (hLocNormBound (hV.rename2 γ)) hshift dist_nonneg (Real.sqrt_nonneg _)
     linarith [le_abs_self ((w.A.pl ℓ).b (partitionValue w.A.toEquivariantModel (rename2 γ V)) ((w.A.pl ℓ).nu2 (β • (γ • basePoint8))) - (w.A.pl ℓ).b (partitionValue w.A.toEquivariantModel (rename2 γ V)) ((w.A.pl ℓ).nu2 (β • basePoint8)))]
-  have hBRenameLeY : (w.A.pl ℓ).b (partitionValue w.A.toEquivariantModel (rename2 γ V)) ((w.A.pl ℓ).nu2 (β • basePoint8)) ≤ (w.A.pl ℓ).b (partitionValue w.A.toEquivariantModel Y') ((w.A.pl ℓ).nu2 (β • basePoint8)) + 2 * conditionalEntropy_le_error_bound τ T * (β * norm2 basePoint8) := by
+  have hBRenameLeY : (w.A.pl ℓ).b (partitionValue w.A.toEquivariantModel (rename2 γ V)) ((w.A.pl ℓ).nu2 (β • basePoint8)) ≤ (w.A.pl ℓ).b (partitionValue w.A.toEquivariantModel Y') ((w.A.pl ℓ).nu2 (β • basePoint8)) + 2 * entropyScale τ T * (β * norm2 basePoint8) := by
     have h := LevelData.abs_b_sub_le_dist_centered (w.A.pl ℓ) (partitionValue w.A.toEquivariantModel (rename2 γ V)) (partitionValue w.A.toEquivariantModel Y') hNuVolumeZero
     have hc : 0 ≤ Real.log (Fintype.card Γ) := Real.log_nonneg (by exact_mod_cast Fintype.card_pos)
-    have hd : dist (partitionValue w.A.toEquivariantModel (rename2 γ V)).center2 (partitionValue w.A.toEquivariantModel Y').center2 ≤ 2 * conditionalEntropy_le_error_bound τ T :=
+    have hd : dist (partitionValue w.A.toEquivariantModel (rename2 γ V)).center2 (partitionValue w.A.toEquivariantModel Y').center2 ≤ 2 * entropyScale τ T :=
       le_trans (Filtration2.dist_truncation_le hm _ _) (partition_dist_le_of_disagreement w.A.toEquivariantModel (hV.rename2 γ) hY hτ hτ2 (by linarith))
     have ho : dist ((w.A.pl ℓ).nu2 (β • basePoint8)) ImportedChain.o ≤ β * norm2 basePoint8 := by
       rw [(w.A.pl ℓ).dist_center_origin, Filtration2.truncation_smul, MetricCone.normOf_smul]
@@ -100,7 +100,7 @@ theorem gram_transfer_lower_bound (w : Setup2) (ℓ : Nat.Primes) {Γ : Type} [F
       have h2 : norm2 basePoint8.center2 ≤ norm2 basePoint8 :=
         (sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 (by rw [h1]; nlinarith [sq_nonneg basePoint8.mean2])
       exact mul_le_mul_of_nonneg_left h2 β.2
-    have hf : 0 ≤ 2 * conditionalEntropy_le_error_bound τ T := by unfold conditionalEntropy_le_error_bound; positivity
+    have hf : 0 ≤ 2 * entropyScale τ T := by unfold entropyScale; positivity
     have h' := mul_le_mul hd ho dist_nonneg hf
     linarith [le_abs_self ((w.A.pl ℓ).b (partitionValue w.A.toEquivariantModel (rename2 γ V)) ((w.A.pl ℓ).nu2 (β • basePoint8)) - (w.A.pl ℓ).b (partitionValue w.A.toEquivariantModel Y') ((w.A.pl ℓ).nu2 (β • basePoint8)))]
   linarith
@@ -165,7 +165,7 @@ theorem affine_transfer_estimate (w : Setup2) (sc : InfiniteDepthScaling) (g : E
           (((project2 (L.M 0) (L.hundred_le_lam 0) ω).val / (L.q₀ : ℕ) ^ n' : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
           ((stepFamily2 L.n 0).Y (project2 (L.M 0) (L.hundred_le_lam 0))) -
         (g.β * (L.n * κ) + √sc.T * (distBound + epsAux2) +
-          2 * conditionalEntropy_le_error_bound (((L.n : ℝ) + 2) / L.u) sc.T * g.β * norm2 (L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4)) ≤
+          2 * entropyScale (((L.n : ℝ) + 2) / L.u) sc.T * g.β * norm2 (L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4)) ≤
       (w.A.pl L.q₀).b (partitionValue w.A.toEquivariantModel fun ω =>
           (((localValues2 j ω).val / (L.q₀ : ℕ) ^ (n' - L.n) : ℕ) : ZMod ((L.q₀ : ℕ) ^ (2 * L.b * L.n + L.b₀ - n'))))
         ((w.A.pl L.q₀).nu2 (g.β.toNNReal • L.exists_renaming_shift_digit w (fun r => (t.trunc r).toBoundedStep) shiftedFamily4)) := by

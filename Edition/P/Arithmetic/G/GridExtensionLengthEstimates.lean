@@ -66,22 +66,22 @@ theorem stage_vertex_error_bounds {ι : Type} {s B : ℕ} {e : ℝ} (he : 0 ≤ 
 
 variable [Size2] {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]
   {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {N e : ℝ}
-  {y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} {len : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) → ℝ}
+  {y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} {len : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) → ℝ}
 
 theorem base_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι κ φ n s k) (hk : 1 ≤ k) (hn : 0 < n)
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c)) (hu : ∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k)
     (hp : Size2.sz k < p) (hN : 0 < N) (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u)) (he : 0 ≤ e)
     (additionLawsExistIff : AdmissibleLength p (coordinateDepth ι κ φ n s) N e (Size2.sz k) y' len) (i : Fin s) {a : ℝ} (ha : a + 5 * e ≤ errorThreshold2 k s) :
-    len (.atom (.t (.inr (.inl i)) (stageSlots2 κ i) a)) (product_le_sections κ n i) ≤ 1 / (Size2.sz k : ℕ) := by
+    len (.atom (.t (.inr (.inl i)) (stageSlots2 κ i) a)) (stageGridConstraint κ n i) ≤ 1 / (Size2.sz k : ℕ) := by
   have hθ := hL.pos
   have hStepBound := StageExpressionBounds.complex_equality_le_one (s := s) hk
   have dep : ∀ l, coordinateDepth ι κ φ n s l ≤ n := fun l => by unfold coordinateDepth; split <;> omega
-  obtain ⟨ws, hws, mem⟩ : ∃ ws, (product_le_sections κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) =
+  obtain ⟨ws, hws, mem⟩ : ∃ ws, (stageGridConstraint κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) =
       joinedThresholdExpr (.inr (.inr (i, fun _ => 0))) ws (stageSlots2 κ i) (2 * errorThreshold2 k s) ∧ ∀ g, .inr (.inr (i, extendGridIndex2 g)) ∈ ws := by
     classical
     refine ⟨(Finset.univ : Finset (ι → Fin (gridIndexBound ι n s k + 1))).toList.map fun g => .inr (.inr (i, extendGridIndex2 g)), ?_,
       fun g => List.mem_map.2 ⟨g, by simp, rfl⟩⟩
-    unfold product_le_sections joinedThresholdExpr
+    unfold stageGridConstraint joinedThresholdExpr
     rw [List.map_map]
     rfl
   rw [hws]
@@ -113,7 +113,7 @@ theorem base_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι κ
     intro ω hω
     let g₀ : ι → Fin (gridIndexBound ι n s k + 1) := fun m =>
       ⟨(ω (Fintype.equivFin ι m)).toNat, Nat.lt_succ_of_le (Int.toNat_le.2 (hω _).2)⟩
-    let g : ι → Fin (b_le_T2 ι n s k + 1) := extendGridIndex2 g₀
+    let g : ι → Fin (vertexInputBound ι n s k + 1) := extendGridIndex2 g₀
     have hg : ∀ m, (g m : ℤ) = ω (Fintype.equivFin ι m) := fun m => Int.toNat_of_nonneg (hω _).1
     have hOmegaEq : ω = fun a => (g ((Fintype.equivFin ι).symm a) : ℤ) := by
       funext a
@@ -143,20 +143,20 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
     (hp : Size2.sz k < p) (hN : 0 < N) (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u)) (he : 0 ≤ e)
     (hErrorBound : (2 * s + 8) * e ≤ errorThreshold2 k s) (attachUnit : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / errorThreshold2 k s) ≤ Size2.sz k)
     (additionLawsExistIff : AdmissibleLength p (coordinateDepth ι κ φ n s) N e (Size2.sz k) y' len) {x : RuleParameters ι φ s k}
-    {dp : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}
+    {dp : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}
     (hDimPos : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f) (hGap2 : DegreeBalance x dq)
     (hR : satisfiesRuleBounds (ruleSystem ι κ φ n s k x) (vertexError e) len dp (2 * e) (1 / (Size2.sz k : ℕ))) (i : Fin s) :
-    len (.atom (.t (.inr (.inl i)) (stageSlots2 κ i) (vertexError e (.inr (.inl i) : VertexInputIndex ι s (b_le_T2 ι n s k))))) (leftConstraintExpr κ n x i) < 1 := by
+    len (.atom (.t (.inr (.inl i)) (stageSlots2 κ i) (vertexError e (.inr (.inl i) : VertexInputIndex ι s (vertexInputBound ι n s k))))) (leftConstraintExpr κ n x i) < 1 := by
   have hθ := hL.pos
   have hOneLeK : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hSzPos : (0 : ℝ) < Size2.sz k := by exact_mod_cast (show 0 < Size2.sz k by have := Size2.hundred_le_lam k; omega)
   have s0 : (0 : ℝ) ≤ s := Nat.cast_nonneg s
   obtain ⟨η, hη⟩ : ∃ η : ℝ, η = 1 / (Size2.sz k : ℕ) := ⟨_, rfl⟩
   have hEtaPos : 0 < η := hη ▸ one_div_pos.2 hSzPos
-  let S : Fin s → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) := fun i =>
-    .atom (.t (.inr (.inl i)) (stageSlots2 κ i) (vertexError e (.inr (.inl i) : VertexInputIndex ι s (b_le_T2 ι n s k))))
-  have top : ∀ i : Fin s, vertexError e (.inr (.inl i) : VertexInputIndex ι s (b_le_T2 ι n s k)) + 5 * e ≤ errorThreshold2 k s := fun i => by
-    linarith [(stage_vertex_error_bounds (ι := ι) (B := b_le_T2 ι n s k) he i).2]
+  let S : Fin s → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) := fun i =>
+    .atom (.t (.inr (.inl i)) (stageSlots2 κ i) (vertexError e (.inr (.inl i) : VertexInputIndex ι s (vertexInputBound ι n s k))))
+  have top : ∀ i : Fin s, vertexError e (.inr (.inl i) : VertexInputIndex ι s (vertexInputBound ι n s k)) + 5 * e ≤ errorThreshold2 k s := fun i => by
+    linarith [(stage_vertex_error_bounds (ι := ι) (B := vertexInputBound ι n s k) he i).2]
   let r : ℕ → ℝ := fun j => if h : j < s then len (S ⟨j, h⟩) (leftConstraintExpr κ n x ⟨j, h⟩) + η else 0
   have hrj : ∀ i : Fin s, r i = len (S i) (leftConstraintExpr κ n x i) + η := fun i => dif_pos i.2
   have hr0 : ∀ j, 0 ≤ r j := by
@@ -175,7 +175,7 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
     have : ((j : ℕ) : ℝ) + 1 ≤ (i : ℕ) := by exact_mod_cast (show (j : ℕ) + 1 ≤ i from h)
     show (3 + 2 * ((s : ℝ) - (i : ℕ))) * e + 2 * e ≤ (3 + 2 * ((s : ℝ) - (j : ℕ))) * e
     nlinarith
-  have hLenIdxLeEta : ∀ i : Fin s, len (S i) (product_le_sections κ n i) ≤ η := fun i => hη ▸
+  have hLenIdxLeEta : ∀ i : Fin s, len (S i) (stageGridConstraint κ n i) ≤ η := fun i => hη ▸
     base_vanishing_of_near_integer span hL hk hn hρ hu hp hN hy he additionLawsExistIff i (top i)
   have hpre : ∀ (i : Fin s) (j : ℕ), j ≤ i → len (S i) (stageExpression2 κ n x j) ≤ ∑ j' ∈ Finset.range j, r j' + η := by
     intro i j
@@ -199,8 +199,8 @@ theorem stage_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι �
     intro i
     rw [hrj i]
     have hSumNonneg : 0 ≤ ∑ j ∈ Finset.range i, r j := Finset.sum_nonneg fun j _ => hr0 j
-    have hD : len (S i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n) ≤ ∑ j ∈ Finset.range i, r j + 3 * η := by
-      linarith [additionLawsExistIff.inf_le (S i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i) (baseConstraint κ n), additionLawsExistIff.inf_le (S i) (stageExpression2 κ n x i) (product_le_sections κ n i),
+    have hD : len (S i) (stageExpression2 κ n x i ⊓ stageGridConstraint κ n i ⊓ baseConstraint κ n) ≤ ∑ j ∈ Finset.range i, r j + 3 * η := by
+      linarith [additionLawsExistIff.inf_le (S i) (stageExpression2 κ n x i ⊓ stageGridConstraint κ n i) (baseConstraint κ n), additionLawsExistIff.inf_le (S i) (stageExpression2 κ n x i) (stageGridConstraint κ n i),
         hLenLeEta i, hLenIdxLeEta i, hpre i i le_rfl]
     have hNonneg := additionLawsExistIff.nonneg (S i) (leftConstraintExpr κ n x i)
     have hsum : ((stageRule2 κ n x i (stageExpression2 κ n x i)).pl.map fun f =>

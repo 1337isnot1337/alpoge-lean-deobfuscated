@@ -32,7 +32,7 @@ theorem gram_transvected_reduction_eq {w : Setup2 L} {c cF : ℕ} {sc : Infinite
   obtain ⟨hNondegX, hNondegW, hIndepXW⟩ := nondegenerate_pair_iff.mp hJointNondeg4
   have hNondegEachX : ∀ γ, Uniform2 (X γ) := (nondegenerate_family_iff.mp hNondegX).1
   let shiftMap : (κ → ResidueVector w.D ω) → ∀ γ, ResidueVector w.D (AlgNumbers γ) := fun u γ =>
-    if h : ∃ α, pos α = γ then coordReduce (w.right_independent_of_basis_change 1) (AlgNumbers γ) (lift2 (w.right_independent_of_basis_change 1) (u h.choose)) else 0
+    if h : ∃ α, pos α = γ then coordReduce (w.galoisConjugateBasis 1) (AlgNumbers γ) (lift2 (w.galoisConjugateBasis 1) (u h.choose)) else 0
   obtain ⟨g, hg, hgSpec⟩ := exists_renaming_conditional_perm hNondegX hIndepXW fun u => Equiv.addRight (shiftMap u)
   have hRenameX : ∀ γ, rename2 g (X γ) = transvectSelectedRows w X pos W γ := by
     intro γ
@@ -52,13 +52,13 @@ theorem gram_transvected_reduction_eq {w : Setup2 L} {c cF : ℕ} {sc : Infinite
     funext o
     have hex : ∃ α', pos α' = pos α := ⟨α, rfl⟩
     have hch : hex.choose = α := hinj hex.choose_spec
-    have h1 : X (pos α) (g.1.symm o) = shiftByElement (w.right_independent_of_basis_change 1) (X (pos α) o) (lift2 (w.right_independent_of_basis_change 1) (W α o)) := by
+    have h1 : X (pos α) (g.1.symm o) = shiftByElement (w.galoisConjugateBasis 1) (X (pos α) o) (lift2 (w.galoisConjugateBasis 1) (W α o)) := by
       have h := congrFun (hRenameX (pos α)) o
       rw [show transvectSelectedRows w X pos W (pos α) = w.shiftByIntegralVector 1 (X (pos α)) (w.galoisIntegerLift 1 (W α)) by
         unfold transvectSelectedRows; rw [dif_pos hex, hch]] at h
       exact h
     have h2 : W α (g.1.symm o) = W α o := congrFun (hRenameW α) o
-    show shiftByElement (w.right_independent_of_basis_change 1) (X (pos α) (g.1.symm o)) (-lift2 (w.right_independent_of_basis_change 1) (W α (g.1.symm o))) = X (pos α) o
+    show shiftByElement (w.galoisConjugateBasis 1) (X (pos α) (g.1.symm o)) (-lift2 (w.galoisConjugateBasis 1) (W α (g.1.symm o))) = X (pos α) o
     rw [h1, h2]
     simp only [shiftByElement]
     rw [add_assoc, ← coordReduce_add, add_neg_cancel, coordReduce_zero, add_zero]

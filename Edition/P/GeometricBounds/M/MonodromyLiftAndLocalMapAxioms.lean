@@ -84,18 +84,18 @@ def columnMonodromyPreservesBlocks : Prop := ∀ (k d : ℕ) (R : RootTrackingDa
 
 def HolomorphicFrameExpansion : Prop := ∀ (k d : ℕ) (u : WeightedPlaneAndMonicCoefficients k d) (O : Set ℂ) (b : ℂ × ℂ → Fin k → ℂ) (e : ℂ × ℂ → ℂ) (c M : ℝ),
   0 < k → IsOpen O → 0 < c → u.Good →
-  (∀ z ∈ u.saturated_of_lift_base O, AnalyticAt ℂ b z ∧ ‖b z‖ ≤ M ∧ ‖e z‖ ≤ M ∧ ∀ᶠ z' in 𝓝[u.saturated_of_lift_base univ] z, e z' = e z) →
+  (∀ z ∈ u.separableRootLocus O, AnalyticAt ℂ b z ∧ ‖b z‖ ≤ M ∧ ‖e z‖ ≤ M ∧ ∀ᶠ z' in 𝓝[u.separableRootLocus univ] z, e z' = e z) →
   (∀ T ∈ O, (u.F T).Separable → c * ‖(monicPolyOfCoeffs u.2).eval T‖ ≤
     ‖(Matrix.of fun a a' => ((u.F T).roots.map fun Y => b (T, Y) a * b (T, Y) a').sum).det‖) →
-    ∃ f : ℂ → Fin k → ℂ, DifferentiableOn ℂ f O ∧ ∀ z ∈ u.saturated_of_lift_base O, e z = ∑ a, f z.1 a * b z a
+    ∃ f : ℂ → Fin k → ℂ, DifferentiableOn ℂ f O ∧ ∀ z ∈ u.separableRootLocus O, e z = ∑ a, f z.1 a * b z a
 
 def LocalFrameComponentSeparation : Prop := ∀ (k d : ℕ) (Q : GaloisBasis k (d + 2)) (u : ℂ → WeightedPlaneAndMonicCoefficients k (d + 2)) L a β t b, ContinuousAt u 0 →
   IsExceptionalStripPartition (u 0) L a β → t < L → WeightedPlaneAndMonicCoefficients.IsFrame2 u (β t) b → (∃ᶠ s in 𝓝 (0 : ℂ), ∃ (w : Good k (d + 2)) (col : _), w.1 = u s ∧
     IsMonotoneRootStripAssignment Q.R w L a col ∧ ∀ v, ∀ g ∈ sub2 {i | col i = t}, ∃ n : ℕ,
       walkEndpoint (Q.ε w) v g = walkEndpoint (Q.ε w) v (subsetWord {i | col i = t} ^ n)) →
-  ∃ c > (0 : ℝ), ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ z ∈ (u 0).saturated_of_lift_base (ball (β t) r \ {β t}),
-    ∀ z' ∈ (u 0).saturated_of_lift_base (ball (β t) r \ {β t}), z'.1 = z.1 →
-      z' ∉ connectedComponentIn ((u 0).saturated_of_lift_base (ball (β t) r \ {β t})) z → c ≤ ‖b (0, z') - b (0, z)‖
+  ∃ c > (0 : ℝ), ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ z ∈ (u 0).separableRootLocus (ball (β t) r \ {β t}),
+    ∀ z' ∈ (u 0).separableRootLocus (ball (β t) r \ {β t}), z'.1 = z.1 →
+      z' ∉ connectedComponentIn ((u 0).separableRootLocus (ball (β t) r \ {β t})) z → c ≤ ‖b (0, z') - b (0, z)‖
 
 def nondegenerateFamilyEdgeProperty : Prop := ∀ (k d : ℕ) (Q : GaloisBasis k (d + 2)) (u : ℂ → WeightedPlaneAndMonicCoefficients k (d + 2)) L a β v, ContinuousAt u 0 →
   IsExceptionalStripPartition (u 0) L a β → ¬WeightedPlaneAndMonicCoefficients.HasSeparatedExceptionalFiber u → ∀ᶠ s in 𝓝 (0 : ℂ), ∀ (w : Good k (d + 2)) col, w.1 = u s →

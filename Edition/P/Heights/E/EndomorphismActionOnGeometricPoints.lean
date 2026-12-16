@@ -27,7 +27,7 @@ theorem RealPeriodCoordinates.map_point_comp_eq_map_composite {K : ComplexSubfie
     (P : Hypotheses.CoordinateFamily A i) (f : A.X ⟶ A.X) : (Hypotheses.CoordinateFamily.map A ψ h P).hom ≫ f = (Hypotheses.CoordinateFamily.map A ψ h (ofMul (P.hom ≫ f))).hom :=
   Category.assoc (Hypotheses.specOverMap ψ h) P.hom f
 
-theorem RealPeriodCoordinates.curve_valuation_ratio_cases {K : ComplexSubfield} {A : AbelianVariety3 K} (f : A.X ⟶ A.X) (φ : Hypotheses.GeometricPoint2 A →+ Hypotheses.GeometricPoint2 A) (h : ∀ P, (φ P).exists_morphism_of_point_map = P.exists_morphism_of_point_map ≫ f.left) : Hypotheses.IsAlgebraicPointMap φ :=
+theorem RealPeriodCoordinates.curve_valuation_ratio_cases {K : ComplexSubfield} {A : AbelianVariety3 K} (f : A.X ⟶ A.X) (φ : Hypotheses.GeometricPoint2 A →+ Hypotheses.GeometricPoint2 A) (h : ∀ P, (φ P).schemeHom = P.schemeHom ≫ f.left) : Hypotheses.IsAlgebraicPointMap φ :=
   ⟨pullback.fst _ _ ≫ f.left, ((Category.assoc _ _ _).trans (congrArg _ (Over.w f))).trans pullback.condition,
     fun P s q _ => (h P).trans ((congrArg (· ≫ f.left) q.symm).trans (Category.assoc _ _ _))⟩
 

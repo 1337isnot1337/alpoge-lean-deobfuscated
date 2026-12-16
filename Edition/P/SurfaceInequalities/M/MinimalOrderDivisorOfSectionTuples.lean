@@ -125,8 +125,8 @@ theorem affineHeight_nonneg3 (k : GaloisBasis) (ht : FunctionFieldBase L t) {s :
 
 theorem divisor_degree_nonneg (k : GaloisBasis) {s : ι → F} (hs : s ≠ 0) : 0 ≤ (poleDivisor Ω s).indexWeight := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 hs
-  have h : 0 ≤ (isBetweenAt_of_affine Ω (s i) + poleDivisor Ω s).indexWeight := Finsupp.sum_nonneg fun P _ => by
-    show 0 ≤ (isBetweenAt_of_affine Ω (s i) + poleDivisor Ω s) P
+  have h : 0 ≤ (principalDivisor Ω (s i) + poleDivisor Ω s).indexWeight := Finsupp.sum_nonneg fun P _ => by
+    show 0 ≤ (principalDivisor Ω (s i) + poleDivisor Ω s) P
     rw [Finsupp.add_apply, ValuedFunctionFields.principal_divisor_apply2 k.saturated_of_lift_base.finiteSupport2 hi, divisor_apply_eq_neg_low k.saturated_of_lift_base hs]
     linarith [low_le_order P hi]
   rw [Divisor2.degree_add3, k.saturated_of_lift_base.gluingBound Ω F (s i) hi] at h

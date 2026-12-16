@@ -54,7 +54,7 @@ theorem length_data_goal_holds : LengthDataGoal := by
     have h2 := (mem_filter.1 (((hM.skel L S).2.2.2.2.1 hSizeBound β h1).2 hβ).2).1
     have he : (e : ℝ) ≠ 0 := by exact_mod_cast ht.pos.ne'
     rw [edgeWeight2, ← ht.size.2, ← mul_assoc, div_mul_cancel₀ _ he, Nat.cast_add, add_mul,
-      ← (hn β h1).choose_spec.2.2.2.2, ← (hn _ h2).choose_spec.2.2.2.2, GaussianRayAgreement.chain_of_normal]
+      ← (hn β h1).choose_spec.2.2.2.2, ← (hn _ h2).choose_spec.2.2.2.2, GaussianRayAgreement.branchLengthPairSum]
   · obtain ⟨j, hj⟩ := ht.gen γ' h2
     have hσ : G.σ = 1 := Equiv.ext fun i => by
       have := G.map (Pi.single i 1) i

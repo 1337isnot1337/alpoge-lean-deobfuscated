@@ -56,23 +56,23 @@ theorem component_eq_binaryForm (m0 : Resultant3.HomogeneousMapProperties) {K : 
   have e1 : MvPolynomial.eval v (![g.F, g.G] i) = g.act2 v i := by fin_cases i <;> rfl
   rw [e1, hact v i, eval_binaryForm]
 
-def right_base_of_compatible_forms (de : ℕ) (a : Fin (de + 1) → E) : E[X] := ∑ k : Fin (de + 1), C (a k) * X ^ (k : ℕ)
+def polynomialOfCoeffs (de : ℕ) (a : Fin (de + 1) → E) : E[X] := ∑ k : Fin (de + 1), C (a k) * X ^ (k : ℕ)
 
-theorem dehomPoly_coeff (de : ℕ) (a : Fin (de + 1) → E) (k : Fin (de + 1)) : (right_base_of_compatible_forms de a).coeff k = a k := by
-  simp [right_base_of_compatible_forms, finsetSum_coeff, coeff_C_mul_X_pow, Fin.val_inj]
+theorem dehomPoly_coeff (de : ℕ) (a : Fin (de + 1) → E) (k : Fin (de + 1)) : (polynomialOfCoeffs de a).coeff k = a k := by
+  simp [polynomialOfCoeffs, finsetSum_coeff, coeff_C_mul_X_pow, Fin.val_inj]
 
-theorem dehomPoly_natDegree_le (de : ℕ) (a : Fin (de + 1) → E) : (right_base_of_compatible_forms de a).natDegree ≤ de := by
+theorem dehomPoly_natDegree_le (de : ℕ) (a : Fin (de + 1) → E) : (polynomialOfCoeffs de a).natDegree ≤ de := by
   refine natDegree_sum_le_of_forall_le _ _ fun k _ => (natDegree_C_mul_X_pow_le _ _).trans ?_
   have := k.isLt
   omega
 
 theorem eval_eq_sum_coeff_mul_pow (de : ℕ) (a : Fin (de + 1) → E) (x : E) :
-    (right_base_of_compatible_forms de a).eval x = ∑ k : Fin (de + 1), a k * x ^ (k : ℕ) := by
-  simp [right_base_of_compatible_forms, eval_finsetSum]
+    (polynomialOfCoeffs de a).eval x = ∑ k : Fin (de + 1), a k * x ^ (k : ℕ) := by
+  simp [polynomialOfCoeffs, eval_finsetSum]
 
-theorem eq_dehomPoly_coeffs (de : ℕ) (p : E[X]) (hp : p.natDegree ≤ de) : p = right_base_of_compatible_forms de (fun k => p.coeff k) := by
+theorem eq_dehomPoly_coeffs (de : ℕ) (p : E[X]) (hp : p.natDegree ≤ de) : p = polynomialOfCoeffs de (fun k => p.coeff k) := by
   ext n
-  simp only [right_base_of_compatible_forms, finsetSum_coeff, coeff_C_mul_X_pow]
+  simp only [polynomialOfCoeffs, finsetSum_coeff, coeff_C_mul_X_pow]
   by_cases hn : n ≤ de
   · rw [Finset.sum_eq_single ⟨n, by omega⟩]
     · simp
@@ -102,7 +102,7 @@ theorem sum_at_infinity_eq_last (de : ℕ) (a : Fin (de + 1) → E) :
   · simp
 
 theorem sum_at_one_eq_eval (de : ℕ) (a : Fin (de + 1) → E) (x : E) :
-    ∑ k : Fin (de + 1), a k * (x ^ (k : ℕ) * (1 : E) ^ (de - k)) = (right_base_of_compatible_forms de a).eval x := by
+    ∑ k : Fin (de + 1), a k * (x ^ (k : ℕ) * (1 : E) ^ (de - k)) = (polynomialOfCoeffs de a).eval x := by
   simp [eval_eq_sum_coeff_mul_pow]
 
 theorem cross_ratio (α β γ δ : E) (w : Fin 2 → E) (hw : w ≠ 0) (h1 : α * w 1 = β * w 0)
@@ -164,12 +164,12 @@ theorem coeffs_proportional_of_many_matches (m0 : Resultant3.HomogeneousMapPrope
   set coeffVector5 := coefficientVector de ![g.F, g.G] with hcSpec
   set P := Resultant3.dehomogenize3 g.F
   set Q := Resultant3.dehomogenize3 g.G
-  have hP : P = right_base_of_compatible_forms de (fun k => coeffVector5 (0, k)) := by
+  have hP : P = polynomialOfCoeffs de (fun k => coeffVector5 (0, k)) := by
     rw [eq_dehomPoly_coeffs de P hPDegLe]; congr 1; funext k; exact (hTopDegree2 k).1.symm
-  have hQ : Q = right_base_of_compatible_forms de (fun k => coeffVector5 (1, k)) := by
+  have hQ : Q = polynomialOfCoeffs de (fun k => coeffVector5 (1, k)) := by
     rw [eq_dehomPoly_coeffs de Q hQDegLe]; congr 1; funext k; exact (hTopDegree2 k).2.symm
-  set pc := right_base_of_compatible_forms de (fun k => c (0, k))
-  set qc := right_base_of_compatible_forms de (fun k => c (1, k))
+  set pc := polynomialOfCoeffs de (fun k => c (0, k))
+  set qc := polynomialOfCoeffs de (fun k => c (1, k))
   set R := pc * Q - qc * P with hR
   have hRDegLe : R.natDegree ≤ 2 * de := by
     refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
@@ -252,7 +252,7 @@ theorem field_of_definition_descent (m0 : Resultant3.HomogeneousMapProperties) :
   letI : Algebra K' K := s.toAlgebra
   obtain ⟨-, -, -, htop, hTopDegree2, hact, -, -, -⟩ := m0 K de g
   set coeffVector5 := coefficientVector de ![g.F, g.G] with hcSpec
-  have hMapExists : ∀ x : Option K', ∃ y : Option K', x ∈ T → Resultant3.commutant_bound_of_pow_sub g (x.map s) = y.map s := by
+  have hMapExists : ∀ x : Option K', ∃ y : Option K', x ∈ T → Resultant3.evalProjective g (x.map s) = y.map s := by
     intro x
     by_cases hx : x ∈ T
     · obtain ⟨y, hy⟩ := hTProp x hx

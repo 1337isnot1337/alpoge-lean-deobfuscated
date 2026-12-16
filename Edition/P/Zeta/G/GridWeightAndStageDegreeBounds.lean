@@ -59,8 +59,8 @@ theorem grid_weight_le_depth (a : WeightSystem) (ha : ∀ j k, a j k ≤ 1) {η 
     _ ≤ m * 1 := mul_le_mul_of_nonneg_left (by linarith [exp_cutoff_mul_eta_le_two2 hη hEtaLe]) (Nat.cast_nonneg _)
     _ = m := mul_one _
 
-theorem depthProfile_le_one (f : ℤ → ℕ) (j : ℕ) (k : ℤ) : WeightSystem.exists_weights_halve_of_truncate f j k ≤ 1 := by
-  unfold WeightSystem.exists_weights_halve_of_truncate
+theorem depthProfile_le_one (f : ℤ → ℕ) (j : ℕ) (k : ℤ) : WeightSystem.indicatorBelow f j k ≤ 1 := by
+  unfold WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem stageDegreeBound_le_uniform_side {h η : ℝ} {m : ℕ} {Λ : Type} [Fintype Λ] (f : Λ → ℤ → ℕ) {e₀ side : ℕ} (E : ℝ) (hh : 0 ≤ h)

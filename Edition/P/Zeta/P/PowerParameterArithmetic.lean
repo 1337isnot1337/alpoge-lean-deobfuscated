@@ -29,7 +29,7 @@ theorem rpow_mul_nat_le_pow {x p Z : ℝ} (hx : 1 ≤ x) (hp : 0 ≤ p) (hDataZ 
   exact pow_le_pow_left₀ (Real.rpow_nonneg hx0.le _) hDataZ k
 
 theorem entropy_bound_le_sq {τ T s : ℝ} (hTauNonneg : 0 ≤ τ) (hs0 : 0 < s) (hs1 : s ≤ 1 / 100) (hSTEqOne : s * T = 1)
-    (hτ : τ ≤ s ^ 8) : ZeroEstimates.conditionalEntropy_le_error_bound (2 * τ) T ≤ 4 * s ^ 2 := by
+    (hτ : τ ≤ s ^ 8) : ZeroEstimates.entropyScale (2 * τ) T ≤ 4 * s ^ 2 := by
   have hPowLeS : s ^ 8 ≤ s := pow_le_of_le_one hs0.le (by linarith) (by norm_num)
   have h12 : 2 * τ ≤ 1 / 2 := by nlinarith [pow_pos hs0 8]
   have h4 : 2 * τ ≤ (2 * s ^ 2) ^ 4 := by nlinarith [pow_pos hs0 8]

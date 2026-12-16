@@ -163,7 +163,7 @@ theorem inv_pow_anti {T : ℝ} (hT : 1 ≤ T) {m n : ℕ} (hmn : m ≤ n) : (T ^
   inv_anti₀ (by positivity) (pow_le_pow_right₀ hT hmn)
 
 theorem error_le_inv_pow {T x : ℝ} (hT : 100 ≤ T) (hx0 : 0 ≤ x) (hx : x ≤ (T ^ 600)⁻¹) :
-    conditionalEntropy_le_error_bound x (3 * T ^ 2) ≤ (T ^ 122)⁻¹ := by
+    entropyScale x (3 * T ^ 2) ≤ (T ^ 122)⁻¹ := by
   have hTPos4 : 0 < T := by linarith
   have hOneLeT5 : 1 ≤ T := by linarith
   have hx1 : x < 1 := hx.trans_lt (inv_lt_one_of_one_lt₀ (one_lt_pow₀ (by linarith) (by norm_num)))
@@ -185,7 +185,7 @@ theorem error_le_inv_pow {T x : ℝ} (hT : 100 ≤ T) (hx0 : 0 ≤ x) (hx : x �
     · calc 6 * (T ^ 244)⁻¹ ≤ T ^ 56 * (T ^ 244)⁻¹ := by gcongr
         _ = (T ^ 244)⁻¹ * T ^ 56 := by ring
   have hS : Real.binEntropy x + x * (3 * T ^ 2) ≤ (T ^ 244)⁻¹ := by linarith
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   rw [← sqrt_inv_pow_double hTPos4 122]
   exact Real.sqrt_le_sqrt hS
 
@@ -225,16 +225,16 @@ theorem aux_bound_and_card_small {T β gatherBound : ℝ} {card k : ℕ} (hT : 1
     have hKSqLeTPow : (k : ℝ) ^ 2 ≤ T ^ 122 := by
       calc (k : ℝ) ^ 2 ≤ (T ^ 61) ^ 2 := by gcongr
         _ = T ^ 122 := by ring
-    have hKSqMulErrorLeOne : (k : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * (card : ℝ) * gatherBound) (3 * T ^ 2) ≤ 1 := by
-      calc (k : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * (card : ℝ) * gatherBound) (3 * T ^ 2) ≤ T ^ 122 * (T ^ 122)⁻¹ := by
+    have hKSqMulErrorLeOne : (k : ℝ) ^ 2 * entropyScale (8 * (card : ℝ) * gatherBound) (3 * T ^ 2) ≤ 1 := by
+      calc (k : ℝ) ^ 2 * entropyScale (8 * (card : ℝ) * gatherBound) (3 * T ^ 2) ≤ T ^ 122 * (T ^ 122)⁻¹ := by
             gcongr; exact Real.sqrt_nonneg _
         _ = 1 := mul_inv_cancel₀ (by positivity)
     have hb2 : 0 ≤ β ^ 2 := by positivity
-    have t1 : 10 ^ 4 * (β * T ^ 2) ^ 2 * T ^ 4 * (1 + (k : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * (card : ℝ) * gatherBound) (3 * T ^ 2)) ≤
+    have t1 : 10 ^ 4 * (β * T ^ 2) ^ 2 * T ^ 4 * (1 + (k : ℝ) ^ 2 * entropyScale (8 * (card : ℝ) * gatherBound) (3 * T ^ 2)) ≤
         β ^ 2 * T ^ 29 := by
       have hc : (2 * 10 ^ 4 : ℝ) * T ^ 8 ≤ T ^ 29 :=
         mul_pow_le_pow_add (m := 8) (n := 21) hTPos4.le (le_pow_of_le_hundred_pow (n := 3) hT (by norm_num) (by norm_num))
-      calc 10 ^ 4 * (β * T ^ 2) ^ 2 * T ^ 4 * (1 + (k : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * (card : ℝ) * gatherBound) (3 * T ^ 2))
+      calc 10 ^ 4 * (β * T ^ 2) ^ 2 * T ^ 4 * (1 + (k : ℝ) ^ 2 * entropyScale (8 * (card : ℝ) * gatherBound) (3 * T ^ 2))
           ≤ 10 ^ 4 * (β * T ^ 2) ^ 2 * T ^ 4 * 2 := by gcongr; linarith
         _ = β ^ 2 * ((2 * 10 ^ 4) * T ^ 8) := by ring
         _ ≤ β ^ 2 * T ^ 29 := by gcongr
@@ -271,7 +271,7 @@ theorem aux_bound_and_card_small {T β gatherBound : ℝ} {card k : ℕ} (hT : 1
       calc 5 * (β ^ 2 * T ^ 29) = β ^ 2 * (5 * T ^ 29) := by ring
         _ ≤ β ^ 2 * T ^ 30 := by gcongr
     have key : shearErrorBudget (β * T ^ 2) T gatherBound (β * (T ^ 190)⁻¹) card k =
-        10 ^ 4 * (β * T ^ 2) ^ 2 * T ^ 4 * (1 + (k : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * (card : ℝ) * gatherBound) (3 * T ^ 2)) +
+        10 ^ 4 * (β * T ^ 2) ^ 2 * T ^ 4 * (1 + (k : ℝ) ^ 2 * entropyScale (8 * (card : ℝ) * gatherBound) (3 * T ^ 2)) +
         100 * (k : ℝ) ^ 2 * (β * (T ^ 190)⁻¹) * (β * T ^ 2) * T + 300 * (k : ℝ) ^ 2 * β * T ^ 3 +
         10 * (β * T ^ 2) ^ 2 * T + 1 := by
       unfold shearErrorBudget shearErrorBound; ring

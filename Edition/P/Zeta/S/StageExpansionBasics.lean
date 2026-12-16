@@ -37,7 +37,7 @@ theorem scaledShiftedWeight_withinBounds {η : ℝ} (hη : 0 < η) {m : ℕ} {Λ
     (hAdmissible22 : UnitIntervalModel η f) (hf : ∀ ℓ k, f ℓ k ≤ m) (α : Λ × Fin (m + 1)) :
     (scaleWeights2 A (shiftedWeightSystem m f) α).withinBounds m 0 (topScaleIndex η) := by
   have hs : (α.2 : ℕ) ≤ m := Nat.lt_succ_iff.mp α.2.isLt
-  unfold WeightSystem.withinBounds scaleWeights2 shiftedWeightSystem shiftedProfile3 WeightSystem.exists_weights_halve_of_truncate
+  unfold WeightSystem.withinBounds scaleWeights2 shiftedWeightSystem shiftedProfile3 WeightSystem.indicatorBelow
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro k j j' hJEq
     dsimp only
@@ -74,6 +74,6 @@ theorem isCommonZero_of_zero_shift {m : ℕ} {Λ : Type} {f : Λ → ℤ → ℕ
   intro j k
   have hfBound3 := hf α.1 k
   have hn : ¬ j < f α.1 k + (α.2 : ℕ) - m := by omega
-  simp [scaleWeights2, shiftedWeightSystem, shiftedProfile3, WeightSystem.exists_weights_halve_of_truncate, hn]
+  simp [scaleWeights2, shiftedWeightSystem, shiftedProfile3, WeightSystem.indicatorBelow, hn]
 
 end ZetaTheory.MatrixExpBound.StageBasics

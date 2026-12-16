@@ -51,7 +51,7 @@ def orderFiniteSupport : Prop := ∀ (k F : Type) [Field k] [Field F] [Algebra k
   (a : F), a ≠ 0 → {P : Place5 k F | P.order3 a ≠ 0}.Finite
 
 def principalDegreeZero : Prop := ∀ (k F : Type) [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F]
-  (a : F), a ≠ 0 → (isBetweenAt_of_affine k a).indexWeight = 0
+  (a : F), a ≠ 0 → (principalDivisor k a).indexWeight = 0
 
 def regularEverywhereConst : Prop := ∀ (k F : Type) [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F]
   (a : F), (∀ P : Place5 k F, P.OrderAtLeast3 0 a) → ∃ c : k, a = algebraMap k F c
@@ -62,7 +62,7 @@ def infinitePlaces2 : Prop := ∀ (k F : Type) [Field k] [Field F] [Algebra k F]
 def poleDegreeEqFinrank : Prop := ∀ (k F : Type) [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F]
   (x : F), (∀ c : k, x ≠ algebraMap k F c) →
     FiniteDimensional (IntermediateField.adjoin k {x}) F ∧
-    (isBetweenAt_of_affine k x).poleDegree = (Module.finrank (IntermediateField.adjoin k {x}) F : ℤ)
+    (principalDivisor k x).poleDegree = (Module.finrank (IntermediateField.adjoin k {x}) F : ℤ)
 
 def ExistsDerivationOfNonconstant : Prop := ∀ (k F : Type) [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F]
   (x : F), (∀ c : k, x ≠ algebraMap k F c) → ∃ D : Derivation k F F, D x = 1

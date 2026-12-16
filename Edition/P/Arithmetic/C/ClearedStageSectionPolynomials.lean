@@ -286,7 +286,7 @@ def StageInputReconstruction : Prop := ComplementaryPowerCancellation → ∀ (s
   ∀ (R : Type) [CommRing R] (c : 𝓛.γ → R) (x : SectionInputIndex s r φ → R) (E : R),
     evalParamsVars c x (boundaryFactor P 𝓛 g) * E = 1 → let z := clearedRepresentatives P 𝓛 D W T e t g c x E
     ∀ (j : Option (Fin (s + 1))) f, z.β j f = E * evalParamsVars c x (betaNumeratorPoly P 𝓛 D W T e t g j f) ∧
-      ∀ i, P.int_matrix_ext_of_mod_mul_vec z j f i = E * evalParamsVars c x (entryNumeratorPoly P 𝓛 g (j.getD 0) f i)
+      ∀ i, P.variableAssignment z j f i = E * evalParamsVars c x (entryNumeratorPoly P 𝓛 g (j.getD 0) f i)
 
 def SectionInputsOfAllEntries : Prop := ∀ (s r : ℕ) (φ F : Type) [Field F] (P : Wiring s r φ) (z : SystemData2 s r φ F)
   (q : F → Prop), P.allEntriesSatisfy z q → ∀ l, q (tailCoords z l)
@@ -307,12 +307,12 @@ def ClearedEvaluationBound : Prop := ComplementaryPowerCancellation → StageFac
     let ev := evalParamsVars c (tailCoords z); let δ := ev (boundaryFactor P 𝓛 g)
     ∀ (j : Fin (s + 1)) f,
       (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inl (.inl o)))) / δ =
-          P.int_matrix_ext_of_mod_mul_vec z j f (.inl (.inl (.inl o)))) ∧
+          P.variableAssignment z j f (.inl (.inl (.inl o)))) ∧
       (∀ l, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inl (.inr l)))) / δ =
-          P.int_matrix_ext_of_mod_mul_vec z j f (.inl (.inl (.inr l)))) ∧
+          P.variableAssignment z j f (.inl (.inl (.inr l)))) ∧
       (∀ i, ev (entryNumeratorPoly P 𝓛 g j f (.inl (.inr (none, i)))) / δ =
-          P.int_matrix_ext_of_mod_mul_vec z j f (.inl (.inr (none, i)))) ∧
-      (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inr o)) / δ = P.int_matrix_ext_of_mod_mul_vec z j f (.inr o)) ∧
+          P.variableAssignment z j f (.inl (.inr (none, i)))) ∧
+      (∀ o, ev (entryNumeratorPoly P 𝓛 g j f (.inr o)) / δ = P.variableAssignment z j f (.inr o)) ∧
       ∀ o, ev (betaNumeratorPoly P 𝓛 D W T e t g o f) / δ = z.β o f
 
 def CoordinateQuotientBound : Prop := ComplementaryPowerCancellation → StageFactorEvaluation → DependentJacobianSpecialization → StageDenominatorNonvanishing →

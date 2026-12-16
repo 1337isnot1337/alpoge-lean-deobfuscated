@@ -73,7 +73,7 @@ theorem bounded_relation_of_auxiliary_product (family : WittPerturbations.Coordi
             (∀ f, evalParamsAndVars c t 𝓜.dl * v f = evalAtRoot c t ϑ (𝓜.el f)) →
             (∀ w, a w ∈ 𝒞 ∧ ∀ i, w ((a w).expTower 𝓜 v u i) ≤ 1) →
             (∀ w, b w ∈ 𝒞 ∧ ∀ i, w ((b w).expTower 𝓜 v u i) ≤ 1) →
-            d * J ≤ negativeLocalLogSum (fun κ : TowerIndex Φ B s ↦ κ.auxiliary_structure_of_components 𝓜 l D v u) a b →
+            d * J ≤ negativeLocalLogSum (fun κ : TowerIndex Φ B s ↦ κ.evalFrameMonomial 𝓜 l D v u) a b →
             hasSmallHeightRelation e (r * J) t := by
   have := Fintype.ofFinite γ
   have := Fintype.ofFinite Φ
@@ -115,7 +115,7 @@ theorem bounded_relation_of_auxiliary_product (family : WittPerturbations.Coordi
     have h1 := hinv g
     rw [h0, zero_mul] at h1
     exact zero_ne_one h1
-  have hKappaNe (κ : TowerIndex Φ B s) (l₀ D₀ : ℕ) : κ.auxiliary_structure_of_components 𝓜 l₀ D₀ v u ≠ 0 :=
+  have hKappaNe (κ : TowerIndex Φ B s) (l₀ D₀ : ℕ) : κ.evalFrameMonomial 𝓜 l₀ D₀ v u ≠ 0 :=
     mul_ne_zero (mul_ne_zero (pow_ne_zero _ (hvNeZero3 _)) (pow_ne_zero _ (hvNeZero3 _))) (Units.ne_zero _)
   obtain ⟨hD0, hHt, hz, hβ⟩ := hPAux F c t ϑ v u hdl hW heAux
   have hle (x : ℝ) (hx : x ≤ max (max C C') 0) : x * J ≤ max (max C C') 0 * J :=
@@ -124,15 +124,15 @@ theorem bounded_relation_of_auxiliary_product (family : WittPerturbations.Coordi
   let b' : FinitePlace F → 𝒞 := fun w ↦ ⟨b w, (hb w).1⟩
   have hRatioEq : (fun f : 𝒞 ↦ evalAtRoot c (Sum.elim t fun j ↦ (u j : F)) ϑ (𝒜.β f) /
       evalParamsAndVars c (Sum.elim t fun j ↦ (u j : F)) 𝒜.D) =
-      fun f : 𝒞 ↦ f.1.auxiliary_structure_of_components 𝓜 l D v u ^ tensorPow * v f.1.top ^ D' := by
+      fun f : 𝒞 ↦ f.1.evalFrameMonomial 𝓜 l D v u ^ tensorPow * v f.1.top ^ D' := by
     funext f
     rw [hβ f]
-    simp only [TowerIndex.auxiliary_structure_of_components, Units.val_pow_eq_pow_val]
+    simp only [TowerIndex.evalFrameMonomial, Units.val_pow_eq_pow_val]
     ring
-  have hsum := selected_log_sum_mul_pow (fun f : 𝒞 ↦ f.1.auxiliary_structure_of_components 𝓜 l D v u) (fun f : 𝒞 ↦ v f.1.top)
+  have hsum := selected_log_sum_mul_pow (fun f : 𝒞 ↦ f.1.evalFrameMonomial 𝓜 l D v u) (fun f : 𝒞 ↦ v f.1.top)
     (fun f ↦ hKappaNe _ _ _) (fun f ↦ hvNeZero3 _) tensorPow D' a' b'
-  have hS : negativeLocalLogSum (fun f : 𝒞 ↦ f.1.auxiliary_structure_of_components 𝓜 l D v u) a' b' =
-      negativeLocalLogSum (fun κ : TowerIndex Φ B s ↦ κ.auxiliary_structure_of_components 𝓜 l D v u) a b := rfl
+  have hS : negativeLocalLogSum (fun f : 𝒞 ↦ f.1.evalFrameMonomial 𝓜 l D v u) a' b' =
+      negativeLocalLogSum (fun κ : TowerIndex Φ B s ↦ κ.evalFrameMonomial 𝓜 l D v u) a b := rfl
   have hT : -(∑ g, logHeight₁ (v g)) ≤ negativeLocalLogSum (fun f : 𝒞 ↦ v f.1.top) a' b' := by
     have := IdealPrimes.log_place_sum_le_logHeight v hvNeZero3 (fun w ↦ (a w).top) (fun w ↦ (b w).top)
     change -(∑ g, logHeight₁ (v g)) ≤ -(∑ w : InfinitePlace F, (w.mult : ℝ) *
@@ -157,7 +157,7 @@ theorem bounded_relation_of_auxiliary_product (family : WittPerturbations.Coordi
     rw [hRatioEq, hsum, hS]
     have hDJNonneg : 0 ≤ (d : ℝ) * J := mul_nonneg hDPos.le hJNonneg
     have h1 : (tensorPow : ℝ) * (d * J) ≤
-        tensorPow * negativeLocalLogSum (fun κ : TowerIndex Φ B s ↦ κ.auxiliary_structure_of_components 𝓜 l D v u) a b :=
+        tensorPow * negativeLocalLogSum (fun κ : TowerIndex Φ B s ↦ κ.evalFrameMonomial 𝓜 l D v u) a b :=
       mul_le_mul_of_nonneg_left horder (Nat.cast_nonneg _)
     have h2 : (D' : ℝ) * -(∑ g, logHeight₁ (v g)) ≤ D' * negativeLocalLogSum (fun f : 𝒞 ↦ v f.1.top) a' b' :=
       mul_le_mul_of_nonneg_left hT (Nat.cast_nonneg _)

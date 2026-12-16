@@ -211,7 +211,7 @@ theorem lifted_wide_approx : liftedWideApproxClaim := by
   have hControlledApprox : ControlledApprox (threePointCombination h q' R₀' (stackScaledComap (β := β) s.y))
       (threePointCombination h q' R₀' (stackScaledComap (β := β) (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData)))
       (ε * Real.sqrt (Fintype.card (GridParameters Φ β r)) + 2 / t) :=
-    ControlledApprox.saturated_of_lift_base threePoints_injective hPoint (by norm_num) hTPos R₀' hApproxAtPoints
+    ControlledApprox.averagedStructuralData threePoints_injective hPoint (by norm_num) hTPos R₀' hApproxAtPoints
   have hBalanceInit : ScaleConditions2 c₁ Θ w sc h η β r Φ k₀ z lo U radius3 US zc 0 0 0 0 0 :=
     { envData with
       env := WeightedStepFiberCompatibility.ScaleBounds7.mono (le_max_left c₁ 2000) envData.env

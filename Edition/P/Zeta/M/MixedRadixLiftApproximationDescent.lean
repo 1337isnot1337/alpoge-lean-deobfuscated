@@ -41,7 +41,7 @@ theorem nondegenerate_lift_of_pair {D : Type} [Fintype D] [DecidableEq D] {Ω M 
 
 theorem galois_integer_lift_mixed_radix (E : ZeroDensityData2 L) {Ω M : ℕ} [NeZero Ω] [NeZero M] (X : SampleDomain → ResidueVector E.w.D Ω)
     (V : SampleDomain → ResidueVector E.w.D M) (o : SampleDomain) :
-    E.w.galoisIntegerLift 1 (lift X V) o = 1 * E.w.galoisIntegerLift 1 X o + (Ω : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (V o) := by
+    E.w.galoisIntegerLift 1 (lift X V) o = 1 * E.w.galoisIntegerLift 1 X o + (Ω : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (V o) := by
   simp only [Quantitative2.Setup2.galoisIntegerLift, ZeroEstimates.Field.lift2, lift, one_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
   have hx : (X o j).val < Ω := ZMod.val_lt _
@@ -120,7 +120,7 @@ theorem field_point_ext_of_base_change : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : Ze
     rw [hEntropyVEq]
     exact (mul_le_mul_of_nonneg_left (hLogMLeLogOmegaM.trans hLogLe12) hCardNonneg).trans (card_mul_log_top_le E)
   have hshift := E.ℛ.dist_shift_box_add_partition_le hc1 hAdmissible hOmegaPos hOmegaMulMLeTop hXVNondeg hL hHT 1 (Or.inl rfl)
-    (fun v => (Ω : 𝓞 L) * ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) v) (by
+    (fun v => (Ω : 𝓞 L) * ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) v) (by
       rw [TowerApproximation.prob_eq_zero_of_impossible (fun o h => h (galois_integer_lift_mixed_radix E X V o))]
       exact div_nonneg E.sc.tauPos.le (by norm_num))
   set ε : ℝ := (E.Z ^ (2 * k + 10))⁻¹ with hε

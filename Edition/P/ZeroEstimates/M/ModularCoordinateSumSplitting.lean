@@ -42,13 +42,13 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 def basisReduction (w : Setup2 L) (β : L ≃ₐ[ℚ] L) {P : Nat.Primes} (hP : P ∈ w.SubFamily) (n c₁ : ℕ) :
     ResidueVector w.D (c₁ * (P : ℕ) ^ (n + 1)) →+ ZMod ((P : ℕ) ^ (n + 1)) where
   toFun x := ∑ j, ZMod.castHom (dvd_mul_left _ _) (ZMod ((P : ℕ) ^ (n + 1))) (x j) *
-    w.reduction_exists P hP (n + 1) (w.right_independent_of_basis_change β j)
+    w.reduction_exists P hP (n + 1) (w.galoisConjugateBasis β j)
   map_zero' := by simp
   map_add' x y := by simp [add_mul, Finset.sum_add_distrib]
 
 theorem modularAddHom_apply_eq_gatherAt (w : Setup2 L) (β : L ≃ₐ[ℚ] L) {P : Nat.Primes} (hP : P ∈ w.SubFamily) (n c₁ : ℕ) [NeZero c₁]
     (x : ResidueVector w.D (c₁ * (P : ℕ) ^ (n + 1))) :
-    basisReduction w β hP n c₁ x = w.evalOrZero P (n + 1) (lift2 (w.right_independent_of_basis_change β) x) := by
+    basisReduction w β hP n c₁ x = w.evalOrZero P (n + 1) (lift2 (w.galoisConjugateBasis β) x) := by
   haveI : NeZero (c₁ * (P : ℕ) ^ (n + 1)) := ⟨mul_ne_zero (NeZero.ne _) (pow_ne_zero _ P.2.ne_zero)⟩
   rw [w.eval_of_admissible hP]
   simp only [basisReduction, AddMonoidHom.coe_mk, ZeroHom.coe_mk, lift2, map_sum, map_zsmul, zsmul_eq_mul,
@@ -59,10 +59,10 @@ theorem surjective_basis_reduction (w : Setup2 L) (β : L ≃ₐ[ℚ] L) {P : Na
   haveI : NeZero (c₁ * (P : ℕ) ^ (n + 1)) := ⟨mul_ne_zero (NeZero.ne _) (pow_ne_zero _ P.2.ne_zero)⟩
   intro a
   set t : 𝓞 L := ((a.val : ℕ) : 𝓞 L)
-  set x := coordReduce (w.right_independent_of_basis_change β) (c₁ * (P : ℕ) ^ (n + 1)) t
+  set x := coordReduce (w.galoisConjugateBasis β) (c₁ * (P : ℕ) ^ (n + 1)) t
   refine ⟨x, ?_⟩
-  have h0 : coordReduce (w.right_independent_of_basis_change β) (c₁ * (P : ℕ) ^ (n + 1)) (t - lift2 (w.right_independent_of_basis_change β) x) = 0 := by
-    have := map_sub (coordReduceHom (w.right_independent_of_basis_change β) (c₁ * (P : ℕ) ^ (n + 1))) t (lift2 (w.right_independent_of_basis_change β) x)
+  have h0 : coordReduce (w.galoisConjugateBasis β) (c₁ * (P : ℕ) ^ (n + 1)) (t - lift2 (w.galoisConjugateBasis β) x) = 0 := by
+    have := map_sub (coordReduceHom (w.galoisConjugateBasis β) (c₁ * (P : ℕ) ^ (n + 1))) t (lift2 (w.galoisConjugateBasis β) x)
     rw [coordReduceHom_apply, coordReduceHom_apply, coordReduceHom_apply, coordReduce_integerLift] at this
     rw [this, sub_self]
   obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.1 ((coordReduce_eq_zero_iff _ _ _).1 h0)
@@ -70,7 +70,7 @@ theorem surjective_basis_reduction (w : Setup2 L) (β : L ≃ₐ[ℚ] L) {P : Na
     rw [w.gatherAt_natCast hP, Nat.cast_mul, ZMod.natCast_self, mul_zero]
   have ht : w.evalOrZero P (n + 1) t = a := by
     rw [w.gatherAt_natCast hP, ZMod.natCast_zmod_val]
-  have hd : w.evalOrZero P (n + 1) (t - lift2 (w.right_independent_of_basis_change β) x) = 0 := by
+  have hd : w.evalOrZero P (n + 1) (t - lift2 (w.galoisConjugateBasis β) x) = 0 := by
     rw [← hs, w.primePowerReduction_mul hP, hQ, mul_zero]
   rw [modularAddHom_apply_eq_gatherAt, ← ht]
   rw [map_sub, sub_eq_zero] at hd
@@ -79,7 +79,7 @@ theorem surjective_basis_reduction (w : Setup2 L) (β : L ≃ₐ[ℚ] L) {P : Na
 theorem exists_splitting_of_ker_le_range (w : Setup2 L) (β : L ≃ₐ[ℚ] L) {P : Nat.Primes} (hP : P ∈ w.SubFamily) (n c₁ : ℕ) [NeZero c₁] :
     ∃ (ρ' : Type) (_ : Fintype ρ') (_ : DecidableEq ρ') (_ : Nonempty ρ')
       (liftMap3 : ZMod ((P : ℕ) ^ (n + 1)) × ρ' ≃ ResidueVector w.D (c₁ * (P : ℕ) ^ (n + 1))),
-      ∀ a r, w.evalOrZero P (n + 1) (lift2 (w.right_independent_of_basis_change β) (liftMap3 (a, r))) = a := by
+      ∀ a r, w.evalOrZero P (n + 1) (lift2 (w.galoisConjugateBasis β) (liftMap3 (a, r))) = a := by
   classical
   haveI : NeZero (c₁ * (P : ℕ) ^ (n + 1)) := ⟨mul_ne_zero (NeZero.ne _) (pow_ne_zero _ P.2.ne_zero)⟩
   refine ⟨(basisReduction w β hP n c₁).ker, inferInstance, inferInstance, ⟨0⟩,

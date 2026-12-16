@@ -36,9 +36,9 @@ theorem controlled_approx_transformed_shear {w : ZeroEstimates.Setup2} {σ Pl Re
   have h1 := averaged_close_of_radius_le hν hcp hk ht hR (fun v => e.transformedFamily2 (ν v) y) hy
   have hCopyColoringPair : ∀ v, ControlledApprox (e.transformedFamily2 (ν v) y) (e.transformedFamily2 (ν v) y') d := fun v =>
     (hd.comap2 (e.shear_matrix_balanced (ν v))).reweight 1 (e.shearCarryIndicator (ν v))
-  have h2 := ControlledApprox.saturated_of_lift_base hν hcp hk ht R'' hCopyColoringPair
-  have h3 : ControlledApprox (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => e.transformedFamily2 (ν v) y)
-      (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R'' fun v => e.transformedFamily2 (ν v) y') (d + 4 * o' + 10 / t) := by
+  have h2 := ControlledApprox.averagedStructuralData hν hcp hk ht R'' hCopyColoringPair
+  have h3 : ControlledApprox (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => e.transformedFamily2 (ν v) y)
+      (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R'' fun v => e.transformedFamily2 (ν v) y') (d + 4 * o' + 10 / t) := by
     intro X hX
     have hFourDivTNonneg : (0 : ℝ) ≤ 4 / (t : ℝ) := div_nonneg (by norm_num) t.2
     have := (dist_triangle _ _ _).trans (add_le_add (h1 X hX) (h2 X hX))

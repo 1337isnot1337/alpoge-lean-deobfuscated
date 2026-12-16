@@ -88,7 +88,7 @@ theorem CanonicalHeights2.P.rel (torsion_field_descent_of_inputs : CanonicalHeig
           have hNormLtOne : ‖e n‖ < 1 := by simpa using (h1 _).1 q
           rw [← v2, (v3 n).2 a] at hNormLtOne
           exact lt_irrefl _ hNormLtOne
-        exact hRatioBound (is_galois_of_algebraic_alg_closed le_rfl (AlgEquiv.ofRingEquiv (f := γ.toRingEquiv) hγ)) p hp.out (fun q => nd _ hw (q.mul_right _))
+        exact hRatioBound (toAbsoluteGaloisGroup le_rfl (AlgEquiv.ofRingEquiv (f := γ.toRingEquiv) hγ)) p hp.out (fun q => nd _ hw (q.mul_right _))
           (fun n P a b => g1 w hWNotMem γ hγ ⟨p, hp, e, h1, h2⟩ n P (hNatNotMem n a) b) fun n ζ a b =>
             roots_eq_of_dist_lt_one v v1 ((v3 n).2 a) (η := γ ζ) b (by rw [← map_pow, b, map_one]) fun q => by
               rw [v2] at q ⊢

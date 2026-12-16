@@ -34,7 +34,7 @@ def wt (P : WeightSystem) (η : ℝ) (m : ℕ) (k₀ k₁ : ℤ) : ℝ :=
   ∑ j ∈ Finset.range m, ∑ k ∈ Finset.Ico k₀ k₁,
     (P j k : ℝ) * (Real.exp ((k + 1) * η) - Real.exp (k * η))
 
-def exists_weights_halve_of_truncate (f : ℤ → ℕ) : WeightSystem := fun j k => if j < f k then 1 else 0
+def indicatorBelow (f : ℤ → ℕ) : WeightSystem := fun j k => if j < f k then 1 else 0
 
 open Classical in
 def countAboveThreshold (P : WeightSystem) (m : ℕ) (θ : ℝ≥0) (k : ℤ) : ℕ :=

@@ -20,7 +20,7 @@ theorem mem_three_point_weights (n₀ n₁ : ℕ) : 2 ∈ auxiliaryWeights n₀ 
 
 theorem AuxiliaryFrameData.swap {S : AuxiliaryParameters2} (D : AuxiliaryFrameData k K S) (G : Fin S.g → ∀ w, Fin (dim S.g w) → K)
     (h : ∀ ν, ∀ w ∈ auxiliaryWeights S.n₀ S.n₁, G ν w = D.G ν w) (hD : D.IsWellFormed) :
-    AuxiliaryFrameData.IsWellFormed { D with G := G } ∧ AuxiliaryFrameData.discriminant_estimates_le_bound { D with G := G } = D.discriminant_estimates_le_bound := by
+    AuxiliaryFrameData.IsWellFormed { D with G := G } ∧ AuxiliaryFrameData.toAuxiliaryCoordinates { D with G := G } = D.toAuxiliaryCoordinates := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := mem_three_point_weights S.n₀ S.n₁
   have hc : AuxiliaryFrameData.branchCoordinates { D with G := G } = D.branchCoordinates := by
     funext ν
@@ -30,7 +30,7 @@ theorem AuxiliaryFrameData.swap {S : AuxiliaryParameters2} (D : AuxiliaryFrameDa
   · rw [hc]; exact (hD.cell ν).2.1
   · show IsSectionBasis D.X w (G ν w)
     rw [h ν w hw]; exact (hD.cell ν).2.2 w hw
-  · simp only [AuxiliaryFrameData.discriminant_estimates_le_bound, hc]
+  · simp only [AuxiliaryFrameData.toAuxiliaryCoordinates, hc]
 
 theorem AuxiliaryCoordinates2.eventually_member_of_map {I k' : Type} [Field k'] {U : Filter I} {φ : I → k → k'} (h : EventuallyRingHom2 U (B := fun _ => k') φ)
     (E : I → Subfield k') {S : AuxiliaryParameters2} (z : AuxiliaryCoordinates2 k S) (hz : ∀ᶠ i in U, (z.map (φ i)).HasEntriesIn (E i)) :

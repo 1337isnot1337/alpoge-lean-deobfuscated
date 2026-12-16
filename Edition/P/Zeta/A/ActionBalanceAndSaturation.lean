@@ -64,7 +64,7 @@ end SaturationCompatibility
 theorem saturated_le_of_le {act : Γ → Δ → Γ} {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ}
     (hCoeffBound15 : admissiblePoint ν pt) (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) {R R' : ℕ} {ξ : Fin k → StructuralData w Γ} {y : Fin k → StructuralData w Δ}
     {δ o : ℝ} (h : ∀ v, Le act (ξ v) (y v) δ) (hξ : ∀ v, HasUniformBoundedApproximation (ξ v) (R / t) o) (hy : ∀ v, HasUniformBoundedApproximation (y v) (R' / t) o) :
-    Le act (saturated_of_lift_base hν pt t R ξ) (saturated_of_lift_base hν pt t R' y) (δ + 20 * o + 100 / t) := by
+    Le act (averagedStructuralData hν pt t R ξ) (averagedStructuralData hν pt t R' y) (δ + 20 * o + 100 / t) := by
   classical
   refine ⟨(h ⟨0, hk⟩).1, ?_⟩
   intro A X hAIdentity
@@ -80,19 +80,19 @@ theorem saturated_le_of_le {act : Γ → Δ → Γ} {ν : Fin k → ℤ} (hν : 
   set zs' : Fin k → StructuralData w (Γ × Δ) := fun v =>
     add (comap2 (fun p : Γ × Δ => act p.1 p.2) hBConsequence (ξ v)) (comap2 Prod.snd snd_isBalanced (y v)) with hAddComap
   have hN : ∀ v, ControlledApprox (pairedSum v) (zs' v) δ := fun v W hW => (h v).2 _ _ hW
-  have hC := ControlledApprox.saturated_of_lift_base hν hCoeffBound15 hk ht (R + R') hN (pair2 A X) hAIdentity
-  have heq : (saturated_of_lift_base hν pt t (R + R') zs').Y (pair2 A X) =
-      (saturated_of_lift_base hν pt t (R + R') pairedSum).Y (pair2 (fun o => act (A o) (X o)) X) := rfl
+  have hC := ControlledApprox.averagedStructuralData hν hCoeffBound15 hk ht (R + R') hN (pair2 A X) hAIdentity
+  have heq : (averagedStructuralData hν pt t (R + R') zs').Y (pair2 A X) =
+      (averagedStructuralData hν pt t (R + R') pairedSum).Y (pair2 (fun o => act (A o) (X o)) X) := rfl
   have h1 := SaturatedLiftAdditivity.dist_box_saturated_lift_le hν hCoeffBound15 hk ht hξ hy (B := A) (X := X) hAIdentity
   have h2 := SaturatedLiftAdditivity.dist_box_saturated_lift_le hν hCoeffBound15 hk ht hξ hy (B := fun o => act (A o) (X o)) (X := X) hBWithAX
   rw [heq] at hC
   have hInvTNonneg : (0 : ℝ) ≤ 1 / (t : ℝ) := by positivity
-  calc _ ≤ dist ((saturated_of_lift_base hν pt t R ξ).Y A ⊞₂ (saturated_of_lift_base hν pt t R' y).Y X)
-          ((saturated_of_lift_base hν pt t (R + R') pairedSum).Y (pair2 A X)) +
-        dist ((saturated_of_lift_base hν pt t (R + R') pairedSum).Y (pair2 A X))
-          ((saturated_of_lift_base hν pt t (R + R') pairedSum).Y (pair2 (fun o => act (A o) (X o)) X)) +
-        dist ((saturated_of_lift_base hν pt t (R + R') pairedSum).Y (pair2 (fun o => act (A o) (X o)) X))
-          ((saturated_of_lift_base hν pt t R ξ).Y (fun o => act (A o) (X o)) ⊞₂ (saturated_of_lift_base hν pt t R' y).Y X) :=
+  calc _ ≤ dist ((averagedStructuralData hν pt t R ξ).Y A ⊞₂ (averagedStructuralData hν pt t R' y).Y X)
+          ((averagedStructuralData hν pt t (R + R') pairedSum).Y (pair2 A X)) +
+        dist ((averagedStructuralData hν pt t (R + R') pairedSum).Y (pair2 A X))
+          ((averagedStructuralData hν pt t (R + R') pairedSum).Y (pair2 (fun o => act (A o) (X o)) X)) +
+        dist ((averagedStructuralData hν pt t (R + R') pairedSum).Y (pair2 (fun o => act (A o) (X o)) X))
+          ((averagedStructuralData hν pt t R ξ).Y (fun o => act (A o) (X o)) ⊞₂ (averagedStructuralData hν pt t R' y).Y X) :=
         dist_triangle4 _ _ _ _
     _ ≤ (4 * o + 44 / t) + (δ + 2 / t) + (4 * o + 44 / t) := by
         rw [dist_comm] at h2

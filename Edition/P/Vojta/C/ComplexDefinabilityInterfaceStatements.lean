@@ -96,10 +96,10 @@ structure DefinableLogic : Prop where
     (j : Γ'.P → ℕ), ShiftChainCondition j → UniformlyDefinable Γ' fun π x => R (ρ.par π) (ρ.pt x) (j π)) →
         UniformlyDefinable Γ fun π x => ∃ j ≤ n π, R π x j
   existsFiber {Γ : GaussianRayAgreement} {Y W r h} {R : ∀ π x, Y π x → Prop} : (UniformlyDefinable
-      (Γ.discriminant_estimates_le_bound W) fun π x => ∃ a, r π x.1 a x.2) →
+      (Γ.adjoinCoordinates W) fun π x => ∃ a, r π x.1 a x.2) →
     (UniformlyDefinable (Γ.ext Y W r h) fun π x => R π x.1 x.2) → UniformlyDefinable Γ fun π x => ∃ a, R π x a
   forallFiber {Γ : GaussianRayAgreement} {Y W r h} {R : ∀ π x, Y π x → Prop} {R' : ∀ π, Γ.X π → (W π → ℂ) → Prop} :
-    (UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => R' π x.1 x.2) → (∀ π x a y, r π x a y → (R π x a ↔ R' π x y)) →
+    (UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => R' π x.1 x.2) → (∀ π x a y, r π x a y → (R π x a ↔ R' π x y)) →
       UniformlyDefinable (Γ.ext Y W r h) fun π x => R π x.1 x.2
   forallFunction {Γ : GaussianRayAgreement} {W : Γ.P → Type} {R : ∀ π, Γ.X π → (W π → ℂ) → Prop} : (∀ (Γ' :
       GaussianRayAgreement) (ρ : Hom Γ' Γ)
@@ -122,12 +122,12 @@ structure DefinableLogic : Prop where
       (∀ (Γ' : GaussianRayAgreement) (ρ : Hom Γ' Γ),
     (∀ π (x : Γ'.X π), R (ρ.par π) (ρ.pt x)) → UniformlyDefinable Γ' fun π x => S (ρ.par π) (ρ.pt x)) →
         UniformlyDefinable Γ fun π x => R π x ∧ S π x
-  var {Γ : GaussianRayAgreement} (W : Γ.P → Type) : IsDefinableFamily (Γ.discriminant_estimates_le_bound W) W fun _ x => x.2
+  var {Γ : GaussianRayAgreement} (W : Γ.P → Type) : IsDefinableFamily (Γ.adjoinCoordinates W) W fun _ x => x.2
   zero {Γ : GaussianRayAgreement} {W : Γ.P → Type} (p : ∀ π, MvPolynomial (W π) ℤ) : (ShiftChainCondition fun π =>
       polynomialSize3 (p π)) →
-    UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => aeval x.2 (p π) = 0
+    UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => aeval x.2 (p π) = 0
   subst {Γ : GaussianRayAgreement} {W : Γ.P → Type} {R : ∀ π, Γ.X π → (W π → ℂ) → Prop} {a} :
-    (UniformlyDefinable (Γ.discriminant_estimates_le_bound W) fun π x => R π x.1 x.2) → IsDefinableFamily Γ W a →
+    (UniformlyDefinable (Γ.adjoinCoordinates W) fun π x => R π x.1 x.2) → IsDefinableFamily Γ W a →
         UniformlyDefinable Γ fun π x => R π x (a π x)
   invariance_under_change_of_realization {P : Type} [HasSize P] {V : P → Type} {R} : IsDefinableRelation V R →
       ∀ π y y', MutuallyComparable y y' → R π y → R π y'

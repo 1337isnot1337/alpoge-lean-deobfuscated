@@ -63,7 +63,7 @@ theorem summed_constant_bound_holds : BranchAlternativeReduction := by
     (mul_nonneg hχ (sub_nonneg.2 κ.alpha_le_one)) (mul_nonneg zero_le_three κ.z_nonneg)) h) hn.le
   have e1 : v (up (P.π l / P.p l)) = Real.exp (t * P.ramificationIndex l) := by
     rw [e, PrimeUniformizerData.ramificationIndex, Real.rpow_def_of_pos (by rw [map_div₀]; exact div_pos (P.place_uniformizer_pos l) (P.place_prime_pos l)), mul_comm]
-  have all : exists_prime_valuation_of_not_integral v b u 1 ≤ t * (P.ramificationIndex l + logAbsNorm l) := by
+  have all : logSupDividedDifferenceDet v b u 1 ≤ t * (P.ramificationIndex l + logAbsNorm l) := by
     refine p1 _ (by positivity) fun a π => ?_
     have e2 : v (P.p l) = Real.exp (-(t * (P.ramificationIndex l + logAbsNorm l))) := by
       have := e (P.p l)
@@ -90,7 +90,7 @@ theorem summed_constant_bound_holds : BranchAlternativeReduction := by
   swap
   · have h1 := hS0Bound l hMem166 v ha
     have h2 := hPlace.unit F P s r b u η v l hLogNonneg.points hmo ha h1
-    have h3 : exists_prime_valuation_of_not_integral v b u r ≤ t * P.ramificationIndex l := p2.trans (p1 _ (by positivity) fun a π => by
+    have h3 : logSupDividedDifferenceDet v b u r ≤ t * P.ramificationIndex l := p2.trans (p1 _ (by positivity) fun a π => by
       by_cases hπ : π.1 = π.2
       · simp [dividedDifference4, hπ, (Real.exp_pos _).le]
       · rw [dividedDifference4, map_div₀, h1.2 _ _ hπ, div_one, ← e1, sub_eq_add_neg]
@@ -107,7 +107,7 @@ theorem summed_constant_bound_holds : BranchAlternativeReduction := by
   have h5 := mul_le_mul_of_nonneg_right (hν l c1).2 (mul_pos ht hn).le
   have hAlphaNonneg := mul_nonneg (sub_nonneg.2 (ν l).alpha_le_one) (mul_pos ht hn).le
   have h7 := mul_le_mul_of_nonneg_left p2 hχ
-  have hMaxLe : max (t * P.ramificationIndex l) (exists_prime_valuation_of_not_integral v b u 1 - (ν l).α * (t * logAbsNorm l)) ≤ t * P.ramificationIndex l + (1 - (ν l).α) * (t * logAbsNorm l) :=
+  have hMaxLe : max (t * P.ramificationIndex l) (logSupDividedDifferenceDet v b u 1 - (ν l).α * (t * logAbsNorm l)) ≤ t * P.ramificationIndex l + (1 - (ν l).α) * (t * logAbsNorm l) :=
     max_le (by linarith) (by linarith)
   have hMulLeLeft := mul_le_mul_of_nonneg_left hMaxLe hχ
   rw [SpreadIndex.rescalingBound] at h5

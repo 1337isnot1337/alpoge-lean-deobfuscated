@@ -46,7 +46,7 @@ theorem three_point_admissible : admissiblePoint (![0, 1, 2] : Fin 3 → ℤ) (1
 theorem three_node_approx_of_zero_approx {Γ : Type} [Fintype Γ] {w : Setup2} {ϖ : ℝ≥0} (hϖ : 0 < ϖ) (R : ℕ)
     {z z' : IntegralProjectivePoint → StructuralData w Γ} (h : ∀ v, ControlledApprox (z v) (z' v) 0) :
     ControlledApprox (combineNodes ϖ R z) (combineNodes ϖ R z') (6 * (ϖ : ℝ)⁻¹) := by
-  have h1 := ControlledApprox.saturated_of_lift_base three_injective three_point_admissible (by norm_num) hϖ R
+  have h1 := ControlledApprox.averagedStructuralData three_injective three_point_admissible (by norm_num) hϖ R
     (z := fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (z (nodeChoices i)))
     (z' := fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (z' (nodeChoices i))) (e := 0)
     (fun i => by
@@ -95,7 +95,7 @@ theorem exists_three_node_stack_approx (hH : BandApproximantExists) (hT : ZetaTh
     (m : ℝ) ≤ sc.n → HasBandSupport η m g → PrimePowerApproximation.isAdmissible2 sc → Nonempty σ₀ →
     ∀ (Q₁ Q₀ : ℕ) [NeZero Q₁] [NeZero Q₀], (Q₀ : ℝ) * 3 ^ r * (r + 1) * sc.T ^ 10 ≤ Q₁ →
       Real.log Q₁ + Real.log Q₀ ≤ sc.T ^ (1 / 1000 : ℝ) → sc.Y ^ (3 * sc.n) * (h * sc.T) ^ c ≤ Q₀ →
-    ∀ (J : ∀ a : σ₀, w.VanishingWeights sc Q₁ ((WeightSystem.exists_weights_halve_of_truncate (g a)).toBoundedStep h η))
+    ∀ (J : ∀ a : σ₀, w.VanishingWeights sc Q₁ ((WeightSystem.indicatorBelow (g a)).toBoundedStep h η))
       (J₀ : ∀ α : σ₀ × Fin (r + 1), w.VanishingWeights sc Q₀ ((weightedBandProfile r (g α.1) α.2).toBoundedStep h η)),
     ∀ R' : ℕ, 2 / 5 * h * sc.G ^ 2 ≤ R' → (R' : ℝ) ≤ sc.G ^ 4 →
       ControlledApprox (combineNodes (Real.toNNReal (2 / 5 * h)) (Fintype.card σ₀ * R') fun v =>

@@ -69,7 +69,7 @@ theorem substitution_statement_holds : RelationMonomialMembership := by
     have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightedDegGeOne.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
     rw [add_zero] at h3
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
-  have hSumEq : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
+  have hSumEq : ∀ g : ι → Fin (vertexInputBound ι n s k + 1),
       ∑ a ∈ G.support.filter (fun a => ¬ errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (falseTags κ)) a), G.coeff a • σ (monomial a 1) * A ∈
         translatedWeightAbove (coordinateDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (y' (.inr (.inr (i, g)))))
           (indicatorWeight2 (stageSlots2 (ι := ι) (φ := φ) κ i)) (2 * errorThreshold2 k s * N) := by
@@ -226,7 +226,7 @@ theorem constant_tuple_expression_membership : WittExpansionRemainderMembership 
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := φ) (n := m + 1) p i) (monomial J 1) * A ∈
         truncatedSpace p (coordinateDepth ι κ φ (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) N :=
       Submodule.sum_mem _ fun J _ => mem_weight_lt_iff.2 fun a ha => (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (hIndexWeightEq J) hA) a ha).trans_lt hN
-    have hEvalBound : ∀ g : ι → Fin (b_le_T2 ι (m + 1) s k + 1),
+    have hEvalBound : ∀ g : ι → Fin (vertexInputBound ι (m + 1) s k + 1),
         ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter
             (fun J => ¬ indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),
           copyRename (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *

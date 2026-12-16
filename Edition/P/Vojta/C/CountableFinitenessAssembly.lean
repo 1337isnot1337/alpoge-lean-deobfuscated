@@ -13,7 +13,7 @@ theorem countable_finiteness_statement_holds : CountableFinitenessStatement := b
   obtain ⟨G, hGBound, hGerm13⟩ := hGerm13
   obtain ⟨W, hWSpec, hL⟩ := L
   obtain ⟨B, relationDegreeBound, hPowFour, hB⟩ := hWSpec
-  have hT : IsDefinableValue (Γ.discriminant_estimates_le_bound fun _ => Unit) fun _ x => x.2 () := (D.var (Γ := Γ) fun _ => Unit).pullback4 (Hom.identity4 (Γ.discriminant_estimates_le_bound fun _ => Unit)) fun _ => ()
+  have hT : IsDefinableValue (Γ.adjoinCoordinates fun _ => Unit) fun _ x => x.2 () := (D.var (Γ := Γ) fun _ => Unit).pullback4 (Hom.identity4 (Γ.adjoinCoordinates fun _ => Unit)) fun _ => ()
   obtain ⟨c, hcSpec, hc⟩ := hR _ (Hom.adjoinProj Γ fun _ => Unit) _ hT
   refine ⟨fun π => B (G (c π)), (ShiftChainCondition.of_computable relationDegreeBound).comp (hGBound.comp hcSpec), fun π x hx => ?_⟩
   obtain ⟨R', ⟨E, v, hE, hRE⟩, hR'⟩ := hc π

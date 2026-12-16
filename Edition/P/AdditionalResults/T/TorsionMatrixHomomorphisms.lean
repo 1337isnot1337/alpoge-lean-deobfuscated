@@ -84,9 +84,9 @@ theorem torsion_compatible_of_uniformized (h : IsUniformizedHom F F' φ a)
     (intCast_mulVec4 (ZMod n) a m)).trans (t' n _))).symm)
 
 theorem extendedGroupLaw (Φ : LevelStructure3 A g) (s : absoluteGaloisGroup K) (n : ℕ+) (p) :
-    is_galois_of_algebraic_alg_closed s • ad (Φ.t n (ofAdd p)) = ad (Φ.t n (ofAdd (reduceMod4 n (Φ.L.ρ s) *ᵥ p))) := Φ.law s n p
+    toAbelianVarietyGaloisGroup s • ad (Φ.t n (ofAdd p)) = ad (Φ.t n (ofAdd (reduceMod4 n (Φ.L.ρ s) *ᵥ p))) := Φ.law s n p
 
-theorem matrix_commutes_galois_of_torsion (h : matchesOnTorsion Φ Φ' φ a) (s : absoluteGaloisGroup K) (k : ∀ P, φ (is_galois_of_algebraic_alg_closed s • P) = is_galois_of_algebraic_alg_closed s • φ P) :
+theorem matrix_commutes_galois_of_torsion (h : matchesOnTorsion Φ Φ' φ a) (s : absoluteGaloisGroup K) (k : ∀ P, φ (toAbelianVarietyGaloisGroup s • P) = toAbelianVarietyGaloisGroup s • φ P) :
     intMatrixCast4 ProfiniteIntegers a * Φ.L.ρ s = Φ'.L.ρ s * intMatrixCast4 ProfiniteIntegers a := ext_of_reduceMod_mulVec fun n p => by
   have := k (ad (Φ.t n (ofAdd p)))
   rw [extendedGroupLaw, h, h, extendedGroupLaw] at this
@@ -104,11 +104,11 @@ theorem hom_ext_of_torsion_agree (Φ : LevelStructure3 A g) (h : IsGeometricHom 
 
 theorem galois_equivariant_of_matrix_commute (p : IsGeometricHom φ) (h : matchesOnTorsion Φ Φ' φ a) (c : ∀ s, intMatrixCast4 ProfiniteIntegers a * Φ.L.ρ s = Φ'.L.ρ s * intMatrixCast4 ProfiniteIntegers a)
     (s : AbelianVarietyGalois.absoluteGaloisGroup K) (P : AbelianVarietyGalois.GeometricPoint2 (mollify A)) : φ (s • P) = s • φ P := by
-  obtain ⟨s, rfl⟩ : ∃ s', is_galois_of_algebraic_alg_closed s' = s := ⟨{ s.1 with commutes' := fun z => s.2 z z.2 }, rfl⟩
-  have := hom_ext_of_torsion_agree Φ (Hypotheses.GaloisDescent2.isAlgebraic_galois_conjugate p (is_galois_of_algebraic_alg_closed s)⁻¹) p fun n q => by
-    change (is_galois_of_algebraic_alg_closed s)⁻¹ • φ ((is_galois_of_algebraic_alg_closed s)⁻¹⁻¹ • _) = φ _
+  obtain ⟨s, rfl⟩ : ∃ s', toAbelianVarietyGaloisGroup s' = s := ⟨{ s.1 with commutes' := fun z => s.2 z z.2 }, rfl⟩
+  have := hom_ext_of_torsion_agree Φ (Hypotheses.GaloisDescent2.isAlgebraic_galois_conjugate p (toAbelianVarietyGaloisGroup s)⁻¹) p fun n q => by
+    change (toAbelianVarietyGaloisGroup s)⁻¹ • φ ((toAbelianVarietyGaloisGroup s)⁻¹⁻¹ • _) = φ _
     rw [inv_inv, inv_smul_eq_iff, extendedGroupLaw, h, h, extendedGroupLaw, mulVec_mulVec, mulVec_mulVec, ← reduceMod_intCast3, ← reduceMod_mul8, ← reduceMod_mul8, c]
-  have : (is_galois_of_algebraic_alg_closed s)⁻¹ • φ ((is_galois_of_algebraic_alg_closed s)⁻¹⁻¹ • P) = φ P := DFunLike.congr_fun this P
+  have : (toAbelianVarietyGaloisGroup s)⁻¹ • φ ((toAbelianVarietyGaloisGroup s)⁻¹⁻¹ • P) = φ P := DFunLike.congr_fun this P
   rw [← this, inv_inv, smul_inv_smul]
 
 theorem kernel_killed_by_degree (h : IsUniformizedHom F F' φ a) {δ : ℕ} (i : HasScaledLeftInverse a δ) {P : AbelianVarietyGalois.GeometricPoint2 (mollify A)} (z : φ P = 0) : δ • P = 0 := by

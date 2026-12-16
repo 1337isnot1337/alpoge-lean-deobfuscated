@@ -60,24 +60,24 @@ theorem of_combination_bounds_and_renaming (hV : wittCoordinateLaws) (hApprox76 
     rw [EquivariantModel.smul_eq_actOn, ((A.res P).isometry_actOn g).dist_eq]
     exact hLocalBound
   have t2 : dist ((A.res P).actOn g (A.reduceFiltration P (S.lift (z α) j))) (S.ζ P E (Pi.single (α, j) 1)) ≤
-      S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p) := by
+      S.eL + S.entropyErrorBound (S.scale25 + π + p) := by
     rw [hZetaOnly]
     calc _ ≤ dist ((A.res P).actOn g (A.reduceFiltration P (S.lift (z α) j)))
           (g • S.ζ P standardEnv (Pi.single ((), j) 1)) +
           dist (g • S.ζ P standardEnv (Pi.single ((), j) 1))
               (S.ζ P (E ∘ TaggedLimits.only α) (Pi.single ((), j) 1)) :=
           dist_triangle _ _ _
-      _ ≤ S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p) := by
+      _ ≤ S.eL + S.entropyErrorBound (S.scale25 + π + p) := by
           exact add_le_add iso (by rw [hSmulZeta]; exact hUnitRename)
   calc dist (A.reduceFiltration P y) (S.ζ P E (Pi.single (α, j) ξ))
       ≤ dist (A.reduceFiltration P y) (A.reduceFiltration P (ξ • A.toEquivariantModel.actOn g (S.lift (z α) j))) +
         dist (A.reduceFiltration P (ξ • A.toEquivariantModel.actOn g (S.lift (z α) j))) (S.ζ P E (Pi.single (α, j) ξ)) :=
         dist_triangle _ _ _
-    _ ≤ 2 + ξ * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) := by
+    _ ≤ 2 + ξ * (S.eL + S.entropyErrorBound (S.scale25 + π + p)) := by
         refine add_le_add t1 ?_
         rw [red, hZetaSmul, MetricCone.dist_smul_smul]
         exact mul_le_mul_of_nonneg_left t2 ξ.coe_nonneg
-    _ = ξ * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + 2 := by ring
+    _ = ξ * (S.eL + S.entropyErrorBound (S.scale25 + π + p)) + 2 := by ring
 
 theorem renaming_consequence_of_bounds : SingleWeightTransferReduction := fun hV _ hApprox76 _ => of_combination_bounds_and_renaming hV hApprox76
 

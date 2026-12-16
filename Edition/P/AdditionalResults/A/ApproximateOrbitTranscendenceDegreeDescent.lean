@@ -29,10 +29,10 @@ namespace OrbitPairSetup
 variable (w : OrbitPairSetup N L W c₀ p₀) {I : Type} (cc : I → w.μ.X → Qbar) (ε : ℝ)
 def coordinateForm4 (j : ℕ) (t : Fin (w.n j)) : (Fin N → Qbar) → Qbar := totalVariationDistance (w.f' j) (w.A j t) (w.m j)
 def IsRelativelyClose (j : ℕ) : PairRel N := fun a b => ∀ t i, w.μ.pairDistance (cc i) (w.coordinateForm4 j t) a b ≤ ε
-def shadowingRelation (j n : ℕ) : PairRel N := fun a b => (∃ a₀ b₀, w.Dg a₀ b₀ ∧ a = relfinrank_bounds_of_orbit_card w.f 0 a₀ j) ∧ withinBounds w.f' j n b ∧
-  projLogHeight (relfinrank_bounds_of_orbit_card w.f' j b n) ≤ w.U + w.U ∧ ∀ i < n, w.IsRelativelyClose cc ε (j + i) (relfinrank_bounds_of_orbit_card w.f j a i) (relfinrank_bounds_of_orbit_card w.f' j b i)
+def shadowingRelation (j n : ℕ) : PairRel N := fun a b => (∃ a₀ b₀, w.Dg a₀ b₀ ∧ a = shiftedOrbit w.f 0 a₀ j) ∧ withinBounds w.f' j n b ∧
+  projLogHeight (shiftedOrbit w.f' j b n) ≤ w.U + w.U ∧ ∀ i < n, w.IsRelativelyClose cc ε (j + i) (shiftedOrbit w.f j a i) (shiftedOrbit w.f' j b i)
 def CloseFiberInjective : Prop := ∀ j < L, ∀ a₀ b₀, w.Dg a₀ b₀ → ∀ y y', den (w.f' j) y ≠ 0 → den (w.f' j) y' ≠ 0 →
-  act2 (w.f' j) y = act2 (w.f' j) y' → w.IsRelativelyClose cc ε j (relfinrank_bounds_of_orbit_card w.f 0 a₀ j) y → w.IsRelativelyClose cc ε j (relfinrank_bounds_of_orbit_card w.f 0 a₀ j) y' → y = y'
+  act2 (w.f' j) y = act2 (w.f' j) y' → w.IsRelativelyClose cc ε j (shiftedOrbit w.f 0 a₀ j) y → w.IsRelativelyClose cc ε j (shiftedOrbit w.f 0 a₀ j) y' → y = y'
 structure SeparatedCoveringData [Fintype I] (e : ℕ) : Prop where
   s : HeightGrowthHyp w.f L W w.U
   s' : HeightGrowthHyp w.f' L W w.U
@@ -80,7 +80,7 @@ theorem exists_admissible_test_family (hq : HeightAxioms2) (routingBound : Pigeo
   exact (w.stageBounds j hj).2.2.1 _ (w.μ.nonarchimedean2 x) (fun m a b => w.μ.int x m a (b.trans hp)) y y' n n' e fun t =>
     ⟨_, hx (t, false) (Finset.mem_univ _), hx (t, true) (Finset.mem_univ _)⟩
 variable {w cc ε} {j n : ℕ} {a b : Fin N → Qbar}
-theorem shadowingRelation.left (h : w.shadowingRelation cc ε j n a b) (k : j + n ≤ L) : withinBounds w.f j n a ∧ projLogHeight (relfinrank_bounds_of_orbit_card w.f j a n) ≤ w.U + w.U := by
+theorem shadowingRelation.left (h : w.shadowingRelation cc ε j n a b) (k : j + n ≤ L) : withinBounds w.f j n a ∧ projLogHeight (shiftedOrbit w.f j a n) ≤ w.U + w.U := by
   obtain ⟨⟨a₀, b₀, d, rfl⟩, -⟩ := h
   obtain ⟨o, -, d⟩ := w.dg _ _ d
   have := o.shift k
@@ -89,7 +89,7 @@ theorem shadowingRelation.left (h : w.shadowingRelation cc ε j n a b) (k : j + 
   rw [zero_add] at this e
   exact ⟨this, by linarith [w.hU.1]⟩
 theorem shadowingRelation.shift (s : HeightGrowthHyp w.f' L W w.U) (h : w.shadowingRelation cc ε j n a b) (k : j + n ≤ L) {i t : ℕ} (l : i + t ≤ n) :
-    w.shadowingRelation cc ε (j + i) t (relfinrank_bounds_of_orbit_card w.f j a i) (relfinrank_bounds_of_orbit_card w.f' j b i) := by
+    w.shadowingRelation cc ε (j + i) t (shiftedOrbit w.f j a i) (shiftedOrbit w.f' j b i) := by
   obtain ⟨⟨a₀, b₀, d, rfl⟩, o, e, c⟩ := h
   refine ⟨⟨a₀, b₀, d, by rw [iterate_add3, zero_add]⟩, o.shift l, ?_, fun u hu => ?_⟩
   · rw [← iterate_add3]; exact s.iterate_height_le_of_final_le (zero_le_one.trans s.one) k o e l
@@ -100,8 +100,8 @@ theorem iterate_degree_eq (w : OrbitPairSetup N L W c₀ p₀) (k : j + n ≤ L)
   iterComp_degree_congr fun i _ => (w.deg _ (by omega)).2.2.1
 end OrbitPairSetup
 theorem iterate_congr_of_action_eq {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N} {j n : ℕ} {b b' : Fin N → Qbar} (e : act2 (f j) b = act2 (f j) b')
-    (d : den (f j) b' ≠ 0) (o : withinBounds f j (n + 1) b) : withinBounds f j (n + 1) b' ∧ relfinrank_bounds_of_orbit_card f j b' (n + 1) = relfinrank_bounds_of_orbit_card f j b (n + 1) := by
-  have k : ∀ t, relfinrank_bounds_of_orbit_card f j b' (t + 1) = relfinrank_bounds_of_orbit_card f j b (t + 1) := fun t => by
+    (d : den (f j) b' ≠ 0) (o : withinBounds f j (n + 1) b) : withinBounds f j (n + 1) b' ∧ shiftedOrbit f j b' (n + 1) = shiftedOrbit f j b (n + 1) := by
+  have k : ∀ t, shiftedOrbit f j b' (t + 1) = shiftedOrbit f j b (t + 1) := fun t => by
     induction t with
     | zero => exact e.symm
     | succ t ih => exact congrArg (act2 _) ih
@@ -131,9 +131,9 @@ theorem rank_bound_descent_step (g1 : GenericSpecializationBound2) (int : Generi
     (by omega)) (pow_le_pow_of_le h (by omega))) r) (fun _ _ p => p.le B.s' hj (by omega))
     (o.mono_of_le3 (fun _ _ p => p) (add_le_pow_of_lt h le_rfl (pow_le_pow_of_mul_le2 h le_rfl le_rfl) (by omega)))
   obtain ⟨one_le_I_one, three_le_two_pow_I_one⟩ := hStepAux5.withinBounds_of_dense fun _ _ p => ⟨(p.left hj).1, p.2.1⟩
-  have level2 : ∀ s ≤ a, denseSpecializations (relfinrank_bounds_of_orbit_card w.f j ξ s) (relfinrank_bounds_of_orbit_card w.f' j η s) (W ^ (t * c₄ + t)) (w.shadowingRelation cc _ (j + s) (n + (n₁ + 1))) ∧
-      AlgIndependent (relfinrank_bounds_of_orbit_card w.f j ξ s) ∧ ((m + 1 : ℕ) : ℕ∞) ≤ growthRate Qbar (Sum.elim (relfinrank_bounds_of_orbit_card w.f j ξ s) (relfinrank_bounds_of_orbit_card w.f' j η s)) ∧
-      Top (vanishingPolys (w.shadowingRelation cc (1 / (W ^ e : ℕ)) (j + s) n) (W ^ κ)) (Sum.elim (relfinrank_bounds_of_orbit_card w.f j ξ s) (relfinrank_bounds_of_orbit_card w.f' j η s)) := fun s hs => by
+  have level2 : ∀ s ≤ a, denseSpecializations (shiftedOrbit w.f j ξ s) (shiftedOrbit w.f' j η s) (W ^ (t * c₄ + t)) (w.shadowingRelation cc _ (j + s) (n + (n₁ + 1))) ∧
+      AlgIndependent (shiftedOrbit w.f j ξ s) ∧ ((m + 1 : ℕ) : ℕ∞) ≤ growthRate Qbar (Sum.elim (shiftedOrbit w.f j ξ s) (shiftedOrbit w.f' j η s)) ∧
+      Top (vanishingPolys (w.shadowingRelation cc (1 / (W ^ e : ℕ)) (j + s) n) (W ^ κ)) (Sum.elim (shiftedOrbit w.f j ξ s) (shiftedOrbit w.f' j η s)) := fun s hs => by
     have l : s ≤ a + n + (n₁ + 1) := by omega
     have g := denseSpecializations.push (w.iterate_degree_eq (j := j) (n := s) (by omega)) (hStepAux5.mono (fun _ _ p => p) (mul_le_pow_of_le h le_rfl (mul_le_pow_of_le h
       (two_le_pow_of_one_le h le_rfl) (B.s.composite_degree_bounds (by omega)).2 le_rfl) (a := t * c₄ + t) (by omega))) (one_le_I_one.le l).iterComp.1 (three_le_two_pow_I_one.le l).iterComp.1

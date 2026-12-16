@@ -41,7 +41,7 @@ theorem simpleNormalCrossings_comap_iso {k : Type u} [Field k] {X Y : Scheme.{u}
   · intro x
     obtain ⟨U, hxU, m, c, a, hinj, hnone, hsome⟩ := h.2 (e.hom.base x)
     refine ⟨(TopologicalSpace.Opens.map e.hom.base).obj U, hxU, m,
-      EtaleCoordinateChart.approximable_of_good_approx q e c, a, ?_, ?_, ?_⟩
+      EtaleCoordinateChart.transport q e c, a, ?_, ?_, ?_⟩
     · intro i hi j hj t hti htj
       exact hinj i (by simpa using hi) j (by simpa using hj) t hti htj
     · intro i hi ha

@@ -26,7 +26,7 @@ section Defs
 variable [K : logT] {A : ArithmeticModel} (d : DegreeTheory A) (n a : ℕ)
 def widthDenominator (s : Sc) : ℝ≥0 := (8 * n * tOfScale s ^ (2 * a)).toNNReal
 def enlargedWidth (s : Sc) : ℝ := etaOfScale s + 2 / widthDenominator n a s
-def auxiliary_structure_of_components (s : Sc) : ℝ := tOfScale s ^ (2 * a + 2)
+def errorScaleFactor (s : Sc) : ℝ := tOfScale s ^ (2 * a + 2)
 def firstErrorBound (s : Sc) : ℝ := invLogPow s ((4 * a + 4) * (n + 1) + 1)
 def tau2 (s : Sc) : ℝ := firstErrorBound n a s * s.lam / tOfScale s
 abbrev size (s : Sc) (i : ℕ) : ℕ := s.budget n 10 (3 * n + 51 - i)
@@ -49,14 +49,14 @@ structure SumProductState (c : ImportedChain n (size n s)) (I : Finset CoordSlot
   fix : ∀ p, Invariant2 (restrictTo I) (uo p)
   good : ForMostGoodPrimes ς fun p => dist (A.reduceFiltration p.1 u) ((𝒮 p).pushforward (uo p)) ≤ e ∧ RationalPairAbove (T.low p) c I δ (uo p)
 def levelApproxInvariant (k j : ℕ) : Prop := ∃ y : ∀ p, LevelFunction (𝒮 p).W j, (∀ p, Eqv (y p)) ∧
-  (ForMostGoodPrimes (9 * auxiliary_structure_of_components a s ^ k * firstErrorBound n a s) fun p =>
-    ApproxLe (auxiliary_structure_of_components a s ^ k * √(tOfScale s * firstErrorBound n a s) * s.lam) (fun E => s.lambdaNNReal • (T.low p).G j E) (y p) ∧
-    ApproxLe (auxiliary_structure_of_components a s ^ k * √(tOfScale s * firstErrorBound n a s) * s.lam) (y p)
+  (ForMostGoodPrimes (9 * errorScaleFactor a s ^ k * firstErrorBound n a s) fun p =>
+    ApproxLe (errorScaleFactor a s ^ k * √(tOfScale s * firstErrorBound n a s) * s.lam) (fun E => s.lambdaNNReal • (T.low p).G j E) (y p) ∧
+    ApproxLe (errorScaleFactor a s ^ k * √(tOfScale s * firstErrorBound n a s) * s.lam) (y p)
             (fun E => s.lambdaNNReal • prependedLevel (T.high p) (j - k) j E) ∧
-    ∀ E, Uniform2 E → norm2 (fixedProj (y p E)) ≤ 2 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam)) ∧
+    ∀ E, Uniform2 E → norm2 (fixedProj (y p E)) ≤ 2 * (errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam)) ∧
   ∀ V, HasUniformPrimePowerApproximations s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 (2 * n + 50 - k)) →
-    ∃ u, IsRat d u (6 * auxiliary_structure_of_components a s ^ k * s.lam * tOfScale s ^ 2) (3 * auxiliary_structure_of_components a s ^ k * s.lam ^ 255) ∧
-      ArithmeticCore.Scale3.GoodApprox 𝒮 (9 * auxiliary_structure_of_components a s ^ k * firstErrorBound n a s) (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam) u
+    ∃ u, IsRat d u (6 * errorScaleFactor a s ^ k * s.lam * tOfScale s ^ 2) (3 * errorScaleFactor a s ^ k * s.lam ^ 255) ∧
+      ArithmeticCore.Scale3.GoodApprox 𝒮 (9 * errorScaleFactor a s ^ k * firstErrorBound n a s) (errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam) u
           (fun p => (y p).up n) V
 end Defs
 
@@ -68,8 +68,8 @@ def PrimeParameterBounds : Prop := ∀ [logT] {n a : ℕ} {s : Sc} [Scale3.Contr
 
 def ScaleBounds : Prop := ∀ [logT] {n a : ℕ} {s : Sc} [Scale3.Control (n : ℝ)] [Scale3.Control ((10 : ℕ) : ℝ)],
     ScaleAssumptions n a s →
-  1 ≤ widthDenominator n a s ∧ 202 * (widthDenominator n a s : ℝ) ≤ auxiliary_structure_of_components a s ∧ tOfScale s ^ 6 ≤ firstErrorBound n a s ^ 3 * s.lam ∧
-    auxiliary_structure_of_components a s ^ (n + 1) * √(tOfScale s * firstErrorBound n a s) = 1 ∧ n * (windowLogWidth (enlargedWidth n a s) - windowLogWidth (etaOfScale s)) ≤
+  1 ≤ widthDenominator n a s ∧ 202 * (widthDenominator n a s : ℝ) ≤ errorScaleFactor a s ∧ tOfScale s ^ 6 ≤ firstErrorBound n a s ^ 3 * s.lam ∧
+    errorScaleFactor a s ^ (n + 1) * √(tOfScale s * firstErrorBound n a s) = 1 ∧ n * (windowLogWidth (enlargedWidth n a s) - windowLogWidth (etaOfScale s)) ≤
         invLogPow s a ^ 2 / 4 ∧
     n * windowLogWidth (enlargedWidth n a s) ≤ 1 ∧ (∀ k, 2 * (s.budget n 10 k : ℝ) * s.J ^ 45 ≤ s.budget n 10 (k + 1)) ∧
     400 * n * Real.log (size n s 0) ≤ tOfScale s ^ 2

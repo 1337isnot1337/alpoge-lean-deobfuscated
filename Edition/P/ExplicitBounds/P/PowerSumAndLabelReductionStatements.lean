@@ -147,7 +147,7 @@ def auxiliaryFromLabels : Prop :=
         evalParamsAndVars c x 𝒜.D ≠ 0 ∧ evalAtRoot c x ϑ 𝒜.W = 0 ∧
           (∀ f i, evalAtRoot c x ϑ (𝒜.z f i) / evalParamsAndVars c x 𝒜.D =
               (κ f).expTower 𝓜 v u i) ∧
-          ∀ f, evalAtRoot c x ϑ (𝒜.β f) / evalParamsAndVars c x 𝒜.D = (κ f).auxiliary_structure_of_components 𝓜 l D v u
+          ∀ f, evalAtRoot c x ϑ (𝒜.β f) / evalParamsAndVars c x 𝒜.D = (κ f).evalFrameMonomial 𝓜 l D v u
 
 def FiniteBoundedConfigurations : Prop :=
   ∀ (Φ B : Type) [Fintype Φ] [Fintype B] (s g : ℕ), s + card Φ + card B ≤ g →
@@ -178,7 +178,7 @@ def labelHeightAlgebraicity : Prop :=
         (∀ w, a w ∈ 𝒞 ∧ ∀ i, w ((a w).expTower 𝓜 v u i) ≤ 1) →
         (∀ w, b w ∈ 𝒞 ∧ ∀ i, w ((b w).expTower 𝓜 v u i) ≤ 1) →
         d * J ≤ ArithBounds.negativeLocalLogSum
-            (fun κ : TowerIndex Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a b →
+            (fun κ : TowerIndex Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a b →
                 ArithBounds.hasSmallHeightRelation e (r * J) t
 
 def henselRoot_holds : Prop := ∀ G G', ArithmeticCore.V.Vojta.IteratedLift 1 G G' → henselRootWeightBound G'

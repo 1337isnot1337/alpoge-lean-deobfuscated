@@ -82,11 +82,11 @@ def TorsionChartEquationsVanish : Prop := ∀ (F : Type) [Field F] [NumberField 
 
 def InfinitePlaceChartBound : Prop := LeadingMinorPivotBounds → TriangularFactorization → ForAllAdmissibleTorsionData
   fun F _ _ _ _ _ _ d _ _ _ ch _ => ∀ e j (w : InfinitePlace F) i,
-    w ((d.exists_routing ch).int_matrix_ext_of_mod_mul_vec (d.evaluationData3 ch e) j (d.infinitePlaceClass ch w) i) ≤ 1
+    w ((d.exists_routing ch).variableAssignment (d.evaluationData3 ch e) j (d.infinitePlaceClass ch w) i) ≤ 1
 
 def FinitePlaceChartBound : Prop := LeadingMinorPivotBounds → TriangularFactorization → ForAllAdmissibleTorsionData
   fun F _ _ _ _ _ _ d _ _ _ ch _ => ∀ e j (w : FinitePlace F) i,
-    w ((d.exists_routing ch).int_matrix_ext_of_mod_mul_vec (d.evaluationData3 ch e) j (d.finitePlaceClass ch w) i) ≤ 1
+    w ((d.exists_routing ch).variableAssignment (d.evaluationData3 ch e) j (d.finitePlaceClass ch w) i) ≤ 1
 
 def DiagonalLogSumLowerBound : Prop := LeadingMinorPivotBounds → TriangularFactorization → ForAllAdmissibleTorsionData
   fun F _ _ s r _ _ d _ _ _ ch S => ∀ j : Fin (s + 1), finiteKindOneLogSum d S +

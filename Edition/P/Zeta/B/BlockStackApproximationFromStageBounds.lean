@@ -118,9 +118,9 @@ theorem block_stack_approx_of_stage_bounds (hH : BandApproximantExists) (hT : Ze
     have h1 : 0 ≤ ε * (sc.n : ℝ) * ((side : ℝ) * Real.log 2) ^ 2 := by
       have := mul_nonneg hε (Nat.cast_nonneg (α := ℝ) sc.n); positivity
     exact mul_nonneg (mul_nonneg hMaxCNonneg (by positivity)) (by nlinarith [sq_nonneg (sc.n : ℝ)])
-  have hSetupKappaFamily := sum_wt_le_card_mul (fun α : (Setup3 m ⌊cp * m / 2⌋₊ Λ × Fin N₀) × Fin κ => WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α.1.1))
+  have hSetupKappaFamily := sum_wt_le_card_mul (fun α : (Setup3 m ⌊cp * m / 2⌋₊ Λ × Fin N₀) × Fin κ => WeightSystem.indicatorBelow (shiftedHeight2 f α.1.1))
     (fun α j k => depthProfile_le_one _ j k) hEtaPos hEtaLeInvTenThousand m
-  have hSumNonneg9 : 0 ≤ ∑ α : (Setup3 m ⌊cp * m / 2⌋₊ Λ × Fin N₀) × Fin κ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α.1.1)) η m 0 (topScaleIndex η) :=
+  have hSumNonneg9 : 0 ≤ ∑ α : (Setup3 m ⌊cp * m / 2⌋₊ Λ × Fin N₀) × Fin κ, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α.1.1)) η m 0 (topScaleIndex η) :=
     Finset.sum_nonneg fun α _ => wt_nonneg _ hEtaPos.le _ _ _
   have hOneLeBase : (1 : ℝ) ≤ indexType2 := by linarith [hN.hIdxGtOne.ge]
   have hOneLeNZeroMulKappa : (1 : ℝ) ≤ ((N₀ * κ : ℕ) : ℝ) := le_trans (one_le_pow₀ hOneLeBase) hN.alphaSizeBound

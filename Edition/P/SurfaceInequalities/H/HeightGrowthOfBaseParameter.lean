@@ -102,7 +102,7 @@ theorem dim_max_one_finite_steps_and_moment (point_bound_inputs : GaloisBasis) (
     have e' : t = algebraMap L Ω c := congrArg Subtype.val e
     exact h.trans (e' ▸ isAlgebraic_algebraMap c)
   let ψ : Place5 L (FiniteIntermediateField.baseField9 : FiniteIntermediateField L t).1 →₀ ℝ :=
-    (isBetweenAt_of_affine L t0).mapRange (fun n : ℤ => ((min 0 n : ℤ) : ℝ)) (by simp)
+    (principalDivisor L t0).mapRange (fun n : ℤ => ((min 0 n : ℤ) : ℝ)) (by simp)
   have key : (fun b : NormalizedPlace L t => size2 (max 1 (b.1 t))) =
       fun b => ψ (π b) * b.positiveOrderInf FiniteIntermediateField.baseField9 := by
     funext b
@@ -118,12 +118,12 @@ theorem dim_max_one_finite_steps_and_moment (point_bound_inputs : GaloisBasis) (
   have hbot : finrank L⟮t⟯ (FiniteIntermediateField.baseField9 : FiniteIntermediateField L t).1 = 1 := IntermediateField.finrank_bot
   have hpd := (hSaturated9.poleDegree L _ t0 hnc).2
   rw [IntermediateField.finrank_eq_one_iff_eq_top.mpr (adjoin_base_eq_top h)] at hpd
-  have hsum : ψ.sum (fun _ x => x) = -(((isBetweenAt_of_affine L t0).poleDegree : ℤ) : ℝ) := by
+  have hsum : ψ.sum (fun _ x => x) = -(((principalDivisor L t0).poleDegree : ℤ) : ℝ) := by
     rw [Finsupp.sum_mapRange_index (by simp)]
     unfold Divisor2.poleDegree
     simp only [Finsupp.sum, Int.cast_sum, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun P _ => ?_
-    have : min 0 ((isBetweenAt_of_affine L t0) P) = -max 0 (-(isBetweenAt_of_affine L t0) P) := by omega
+    have : min 0 ((principalDivisor L t0) P) = -max 0 (-(principalDivisor L t0) P) := by omega
     rw [this]
     push_cast
     ring
@@ -175,7 +175,7 @@ theorem eventually_exists_finset_sup_eq_mul_pow (point_bound_inputs : GaloisBasi
   have hp1 : 1 ≤ (finrank (IntermediateField.adjoin L {tElem}) N.1 : ℤ) := by
     have := Module.finrank_pos (R := IntermediateField.adjoin L {tElem}) (M := N.1)
     omega
-  let Pinf : Divisor2 L N.1 := (isBetweenAt_of_affine L tElem).mapRange (fun n => max 0 (-n)) (by simp)
+  let Pinf : Divisor2 L N.1 := (principalDivisor L tElem).mapRange (fun n => max 0 (-n)) (by simp)
   have hPdeg : Pinf.indexWeight = finrank (IntermediateField.adjoin L {tElem}) N.1 := by
     rw [← hpd]
     unfold Divisor2.indexWeight Divisor2.poleDegree

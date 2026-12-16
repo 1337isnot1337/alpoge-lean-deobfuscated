@@ -181,7 +181,7 @@ def transformedShearFamily [∀ α, NeZero (q α)] {k : ℕ} {ν : Fin k → ℤ
   doubleReweightAndCut 1 e.nonLowerPart e.maskedBox
     (reweight 1 (e.rescalingCarryClass a wi)
       (comap2 (e.ex a wi) (e.ex_balanced ha wi)
-        (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => e.transformedFamily2 (ν v) y)))
+        (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v => e.transformedFamily2 (ν v) y)))
 
 def squareInterp (h η lam : ℝ) (k : ℤ) : ℝ≥0 := Real.toNNReal (h * Real.exp ((k + 1) * η) / lam)
 

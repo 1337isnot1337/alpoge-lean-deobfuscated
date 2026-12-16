@@ -136,7 +136,7 @@ theorem exists_height_approx_of_band_approximant (hH : BandApproximantExists) : 
     (by positivity) (inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT)) (by positivity) (by positivity)
     (degree_error_le_large_scale hT hOneLeBeta hOneLeOptionCardReal hcard (one_le_pow₀ hOneLeT) (beta_mul_pow_mul_cube_le_lambda hT hOneLeBeta hΛ))
   simp only [one_mul] at hYSpec
-  have hSmulBound := Setup2.shift_invariant_of_le.smul w hst hYSpec betaScale2.toNNReal
+  have hSmulBound := Setup2.HasPrimeConeSumApproximation.smul w hst hYSpec betaScale2.toNNReal
   have hy1 := IsRat.smul w.additionLawsExistIff hyR betaScale2.toNNReal
   have hb : ∀ α, IsDecreasingProfile sc.n (fun m μ => betaScale2.toNNReal * a α m μ) := fun α => IsDecreasingProfile.smul (hst α) betaScale2.toNNReal
   have hLiftDetPair : ∀ β, determinedBy (lift2 (U β)) (pair2 T₀ T₁) := fun β ω ω' h => by

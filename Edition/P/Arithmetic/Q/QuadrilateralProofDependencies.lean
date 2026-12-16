@@ -36,8 +36,8 @@ def SeventhPowerBound (L Θ : Γ) : Prop := pairMaxRatio S.projectedUnitValuatio
     S.projectedUnitValuation (sumLogDerivRatios D u) ^ 7 ≤ S.projectedUnitValuation 2 ^ 7 * Θ ^ 4 * L ^ 7
 def UniformFourthPowerBound (Θ : Γ) : Prop := orderedPairBound D S.projectedUnitValuation u ≤
     S.projectedUnitValuation 2 ^ 4 * Θ ^ 2 ∧ ∀ d, orderedPairBound D (S.w d) u ≤ S.projectedUnitValuation 2 ^ 4 * Θ ^ 2
-def OrderEightDirectionBound (Θ : Γ) (d : S.Dir) : Prop := ∀ b ∈ [reindex_eq_ordered_or_swapped (S.w d) u,
-    swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u)],
+def OrderEightDirectionBound (Θ : Γ) (d : S.Dir) : Prop := ∀ b ∈ [orderWithinPairs (S.w d) u,
+    swapPairs3 (orderWithinPairs (S.w d) u)],
   secondaryOrder (S.w d (b 0 / b 1)) = 8 → S.w d (b 0 * b 1 * (normalizedLogDerivRatio D b ^ 2 / 8) ^ 4 /
       b 3 ^ 2) ≤ S.projectedUnitValuation 8 ^ 4 * Θ ^ 2
 end
@@ -75,8 +75,8 @@ def SymmetricMaximizerExit : Prop := ForallUniformValuationSteps fun {_ _} _ _ _
       maxSwappedBound D S.projectedUnitValuation S.δ0 u
 def DirectionalOrderEstimates : Prop := ForallUniformValuationSteps fun {K _} _ _ _ {D} u S _ =>
     AtNormalizedPlaces K u (fun _ e => e = 0 ∨ 7 ≤ e) → ∀ d q,
-  HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ d) u) d → ∀ b ∈ [reindex_eq_ordered_or_swapped
-      (S.w d) u, swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u)],
+  HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ d) u) d → ∀ b ∈ [orderWithinPairs
+      (S.w d) u, swapPairs3 (orderWithinPairs (S.w d) u)],
     secondaryOrder (S.w d (b 1 / b 3)) = 0 ∧ 0 ≤ secondaryOrder (hTripleLeQuadruple D (S.w d) (S.δ d) b) ∧
     (8 ∣ secondaryOrder (S.w d (b 0 / b 1)) → 0 ≤ secondaryOrder (S.w d (b 0 / b 1 * normalizedLogDerivRatio D b ^ 8)) ∧
       0 ≤ secondaryOrder (S.w d (b 0 / b 1 * normalizedHalfSymbol D (S.δ d) b ^ 8))) ∧ (secondaryOrder (S.w d (b 0 / b 1)) ≠ 0 →

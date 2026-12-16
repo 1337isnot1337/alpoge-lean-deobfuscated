@@ -57,7 +57,7 @@ theorem reduced_digit_entropy_le {K : Type} [Field K] (W : EquivariantModel K) {
     dist (partitionValue W (pair2 X'' C))
       (partitionValue W (pair2 (fun ω => (Ideal.Quotient.mk 𝔫 (lift2 b (X'' ω - coordReduce b q (π * lift2 b (Y₀ ω)))),
         coordinateQuotient2 Ω (X'' ω - coordReduce b q (π * lift2 b (Y₀ ω))))) Y')) ≤
-      2 * conditionalEntropy_le_error_bound τ₀ (Fintype.card D * Real.log q + Fintype.card D * Real.log auxModulus) := by
+      2 * entropyScale τ₀ (Fintype.card D * Real.log q + Fintype.card D * Real.log auxModulus) := by
   classical
   obtain ⟨X, hX⟩ : ∃ X : SampleDomain → ResidueVector D q, X = fun ω => X'' ω - coordReduce b q (π * lift2 b (Y₀ ω)) := ⟨_, rfl⟩
   have hRecoverX : ∀ ω, X'' ω - coordReduce b q (π * lift2 b (Y₀ ω)) = X ω := fun ω => by rw [hX]
@@ -154,7 +154,7 @@ theorem reduced_digit_entropy_le {K : Type} [Field K] (W : EquivariantModel K) {
   have hB' : H (pair2 Z₁ Z₂) - H Z₁ ≤ Real.binEntropy τ₀ + τ₀ * T :=
     hB.trans (mono _ (Or.inr rfl) hpf)
   calc dist (partitionValue W Z₁) (partitionValue W Z₂) ≤ √(H (pair2 Z₁ Z₂) - H Z₂) + √(H (pair2 Z₁ Z₂) - H Z₁) := dist_partition_element_le hL₁ hL₂
-    _ ≤ conditionalEntropy_le_error_bound τ₀ T + conditionalEntropy_le_error_bound τ₀ T := add_le_add (Real.sqrt_le_sqrt hA') (Real.sqrt_le_sqrt hB')
-    _ = 2 * conditionalEntropy_le_error_bound τ₀ T := by ring
+    _ ≤ entropyScale τ₀ T + entropyScale τ₀ T := add_le_add (Real.sqrt_le_sqrt hA') (Real.sqrt_le_sqrt hB')
+    _ = 2 * entropyScale τ₀ T := by ring
 
 end ZeroEstimates.Field

@@ -124,7 +124,7 @@ theorem HasBoundedProjectivePresentation.of_isomorphic {H : ℕ} {p : K → Prop
     HasBoundedProjectivePresentation H p A := by
   obtain ⟨f, φ, hφ⟩ := i
   obtain ⟨m, hm, d, hd, c, o, S, origin, ho, hS, points⟩ := h
-  have mor : ∀ P : GeometricPoint2 A, (φ P).exists_morphism_of_point_map = P.exists_morphism_of_point_map ≫ f.hom.left := fun P => congrArg CommaMorphism.left (hφ P)
+  have mor : ∀ P : GeometricPoint2 A, (φ P).schemeHom = P.schemeHom ≫ f.hom.left := fun P => congrArg CommaMorphism.left (hφ P)
   refine ⟨m, hm, d, hd, c.comap2 f, o, S, ?_, ho, hS, fun y => Iff.trans ⟨?_, ?_⟩ (points y)⟩
   · rw [c.has_chart_coordinates_comap_iff, ← mor, map_zero]
     exact origin
@@ -132,7 +132,7 @@ theorem HasBoundedProjectivePresentation.of_isomorphic {H : ℕ} {p : K → Prop
     exact ⟨φ P, mor P ▸ (c.has_chart_coordinates_comap_iff f _ y).1 hP⟩
   · rintro ⟨P, hP⟩
     refine ⟨Additive.ofMul (P.hom ≫ f.inv), (c.has_chart_coordinates_comap_iff f _ y).2 ?_⟩
-    have : P.exists_morphism_of_point_map = ((P.hom ≫ f.inv) ≫ f.hom).left := by
+    have : P.schemeHom = ((P.hom ≫ f.inv) ≫ f.hom).left := by
       rw [Category.assoc, f.inv_hom_id, Category.comp_id]
       rfl
     rw [this] at hP

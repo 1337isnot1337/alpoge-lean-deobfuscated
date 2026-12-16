@@ -23,13 +23,13 @@ theorem mulVec_map_of_fixed [Fintype κ] (M : Matrix ι κ Q) (h : ∀ i j, δ (
   show ∑ j, M i j * δ (v j) = δ (∑ j, M i j * v j)
   rw [_root_.map_sum]
   exact Finset.sum_congr rfl fun j _ => by rw [δ.map_mul, h]
-theorem monomial_vector_map (e : ℕ) (x : ι → Q) : degree_le_of_bounded_shear e (δ ∘ x) = δ ∘ degree_le_of_bounded_shear e x := funext fun w => (_root_.map_prod δ (fun s => x (w s)) Finset.univ).symm
+theorem monomial_vector_map (e : ℕ) (x : ι → Q) : tensorPower e (δ ∘ x) = δ ∘ tensorPower e x := funext fun w => (_root_.map_prod δ (fun s => x (w s)) Finset.univ).symm
 theorem tensor_map_ringHom (x : ι → Q) (y : κ → Q) : toTensor2 (δ ∘ x) (δ ∘ y) = δ ∘ toTensor2 x y := funext fun p => (δ.map_mul (x p.1) (y p.2)).symm
 theorem proportional_biquadratic_eval [Fintype ι] (L : BiquadraticMatrix ι) (h : NonzeroScalarProportional x x') (h' : NonzeroScalarProportional y y') : NonzeroScalarProportional (extendedGroupLaw L x y) (extendedGroupLaw L x' y') := by
   obtain ⟨c, a, rfl⟩ := h
   obtain ⟨c', a', rfl⟩ := h'
   refine ⟨c * c * (c' * c'), mul_ne_zero (mul_ne_zero a a) (mul_ne_zero a' a'), Eq.trans (congrArg (L *ᵥ ·) (funext fun p => ?_)) (mulVec_smul L _ _)⟩
-  simp only [toTensor2, degree_le_of_bounded_shear, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul]
+  simp only [toTensor2, tensorPower, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul]
   ring
 theorem proportional_left_of_tensor (h : NonzeroScalarProportional (toTensor2 x y) (toTensor2 x' y')) (x0 : x ≠ 0) (hyNe2 : y ≠ 0) : NonzeroScalarProportional x x' := by
   obtain ⟨c, -, e⟩ := h

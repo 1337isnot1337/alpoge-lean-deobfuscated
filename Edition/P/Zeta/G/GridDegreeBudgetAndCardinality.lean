@@ -36,8 +36,8 @@ theorem stage_degree_bound_nonneg {h η : ℝ} {m : ℕ} {Λ : Type} [Fintype Λ
 theorem stage_degree_bound_split {h η : ℝ} {m r : ℕ} {Λ : Type} [Fintype Λ] [DecidableEq Λ] (f : Λ → ℤ → ℕ) (e₀ side : ℕ)
     (E : ℝ) (hf : ∀ ℓ k, f ℓ k ≤ m) (hr : r < m) :
     stageDegreeBound2 h η m f (fun s => if s = 0 then e₀ else side) E =
-      h * (∑ α : Setup3 m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α)) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
-        h * (∑ i : InteriorBandIndex m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (hPSpec5 f (Sum.inr i))) η m 0 (topScaleIndex η)) *
+      h * (∑ α : Setup3 m r Λ, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α)) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
+        h * (∑ i : InteriorBandIndex m r Λ, WeightSystem.wt (WeightSystem.indicatorBelow (hPSpec5 f (Sum.inr i))) η m 0 (topScaleIndex η)) *
           (side * Real.log 2) +
         h * Fintype.card (Λ × Fin (m + 1)) * E := by
   have hWeightProduct : ∀ α : Λ × Fin (m + 1), WeightSystem.wt (shiftedWeightSystem m f α) η m 0 (topScaleIndex η) *
@@ -53,7 +53,7 @@ theorem stage_degree_bound_split {h η : ℝ} {m r : ℕ} {Λ : Type} [Fintype �
         omega
       have hz : WeightSystem.wt (shiftedWeightSystem m f α) η m 0 (topScaleIndex η) = 0 := by
         unfold shiftedWeightSystem
-        simp only [WeightSystem.wt, WeightSystem.exists_weights_halve_of_truncate, hd]
+        simp only [WeightSystem.wt, WeightSystem.indicatorBelow, hd]
         simp
       rw [hz]
       simp
@@ -65,20 +65,20 @@ theorem stage_degree_bound_split {h η : ℝ} {m r : ℕ} {Λ : Type} [Fintype �
         ring
   have hK : ∑ α ∈ Finset.univ.filter (fun α : Λ × Fin (m + 1) => m ≤ (α.2 : ℕ) + r),
       WeightSystem.wt (shiftedWeightSystem m f α) η m 0 (topScaleIndex η) * (side * Real.log 2) =
-      (∑ α : Setup3 m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α)) η m 0 (topScaleIndex η)) * (side * Real.log 2) := by
+      (∑ α : Setup3 m r Λ, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α)) η m 0 (topScaleIndex η)) * (side * Real.log 2) := by
     rw [Finset.sum_mul, Finset.sum_subtype (p := fun α : Λ × Fin (m + 1) => m ≤ (α.2 : ℕ) + r) _
       (fun α => by simp)]
     rfl
   have hD : ∑ α ∈ Finset.univ.filter (fun α : Λ × Fin (m + 1) => 1 ≤ (α.2 : ℕ) ∧ (α.2 : ℕ) + r < m),
       WeightSystem.wt (shiftedWeightSystem m f α) η m 0 (topScaleIndex η) * (side * Real.log 2) =
-      (∑ i : InteriorBandIndex m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (hPSpec5 f (Sum.inr i))) η m 0 (topScaleIndex η)) * (side * Real.log 2) := by
+      (∑ i : InteriorBandIndex m r Λ, WeightSystem.wt (WeightSystem.indicatorBelow (hPSpec5 f (Sum.inr i))) η m 0 (topScaleIndex η)) * (side * Real.log 2) := by
     rw [Finset.sum_mul, Finset.sum_subtype (p := fun α : Λ × Fin (m + 1) => 1 ≤ (α.2 : ℕ) ∧ (α.2 : ℕ) + r < m) _
       (fun α => by simp)]
     rfl
   have hsum : ∑ α : Λ × Fin (m + 1), WeightSystem.wt (shiftedWeightSystem m f α) η m 0 (topScaleIndex η) *
       ((if (α.2 : ℕ) = 0 then e₀ else side : ℕ) : ℝ) * Real.log 2 =
-      (∑ α : Setup3 m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α)) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
-      (∑ i : InteriorBandIndex m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (hPSpec5 f (Sum.inr i))) η m 0 (topScaleIndex η)) * (side * Real.log 2) := by
+      (∑ α : Setup3 m r Λ, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α)) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
+      (∑ i : InteriorBandIndex m r Λ, WeightSystem.wt (WeightSystem.indicatorBelow (hPSpec5 f (Sum.inr i))) η m 0 (topScaleIndex η)) * (side * Real.log 2) := by
     rw [Finset.sum_congr rfl (fun α _ => hWeightProduct α), Finset.sum_add_distrib, ← Finset.sum_filter,
       ← Finset.sum_filter, hK, hD]
   unfold stageDegreeBound2

@@ -58,13 +58,13 @@ theorem assemble_log_cone_step : NearMaximizerWeightLowerBoundStep := by
     (fun z hz => (hEtaNonneg z hz).cexp) (fun z _ => Complex.exp_ne_zero _) hXC
   obtain ⟨c₀, hc₀⟩ := hadm.2.1
   have hRelX1 : C.IsAdmissibleDisc x X₁ := hRelated x ⟨c₀, hc₀⟩
-  have hAuxLe : C.auxiliary_structure_of_components δ φ ε X ≤ C.auxiliary_structure_of_components δ φ ε X₁ := by
-    simp only [MetricCone3.auxiliary_structure_of_components]
+  have hAuxLe : C.diskFunctional δ φ ε X ≤ C.diskFunctional δ φ ε X₁ := by
+    simp only [MetricCone3.diskFunctional]
     have h3 : projectiveMetricSq (X₁ 0) (deriv X₁ 0) = projectiveMetricSq (X 0) (deriv X 0) := hSliceBound
     have h2 : C.weightedGreenEnergy δ φ X₁ = C.weightedGreenEnergy δ φ X := hSliceAux
     rw [h3, h2]
     nlinarith [hLift, hε]
-  have hAuxMax : ∀ Y, C.IsAdmissibleDisc x Y → C.auxiliary_structure_of_components δ φ ε Y ≤ C.auxiliary_structure_of_components δ φ ε X₁ + s ^ 2 * η' :=
+  have hAuxMax : ∀ Y, C.IsAdmissibleDisc x Y → C.diskFunctional δ φ ε Y ≤ C.diskFunctional δ φ ε X₁ + s ^ 2 * η' :=
     fun Y hY => (hmax Y hY).trans (by linarith)
   obtain ⟨b, hbAnalytic, hbF, hUniform, hbAux⟩ := hDegreeEstimate X₁ B L' hOneLeF hSphereBound
   have hba : AnalyticOnNhd ℂ b (closedBall 0 1) := hbAnalytic.1
@@ -106,9 +106,9 @@ theorem assemble_log_cone_step : NearMaximizerWeightLowerBoundStep := by
     intro j
     obtain ⟨hEnergy, hEnergyBound⟩ := hsC X₁ B L' _ (Y j) hConeDiscBound (hAvoid j).1 (hYSpec j)
     obtain ⟨heI, hEstimate⟩ := hsSpec X₁ B L' _ (Y j) (a j) hConeDiscBound (hAvoid j).1 (hYSpec j) (ha₁ j) ((ha₂ j).trans hNormBoundLe)
-    have key := projective_form_le_of_average_bounds (y := X₁ 0) (W := deriv X₁ 0) (U := b 0 j) (G := C.auxiliary_structure_of_components δ φ ε X₁)
+    have key := projective_form_le_of_average_bounds (y := X₁ 0) (W := deriv X₁ 0) (U := b 0 j) (G := C.diskFunctional δ φ ε X₁)
       (θ := s ^ 2 * η') hε.le hEnergy heI ?_ hEnergyBound hEstimate
-    · simp only [MetricCone3.auxiliary_structure_of_components] at key
+    · simp only [MetricCone3.diskFunctional] at key
       have hSSqPos : 0 < s ^ 2 := by positivity
       have : s ^ 2 * (projectiveMetricSq (X₁ 0) (b 0 j) - (Real.circleAverage (fun z => C.tripleForm δ φ (X₁ z) (z • b z j)) 0 1 +
           2 * η' + ε * (energySecondVariation X₁ (fun z => z • b z j) (a j) + η'))) ≤ 0 := by nlinarith
@@ -122,14 +122,14 @@ theorem assemble_log_cone_step : NearMaximizerWeightLowerBoundStep := by
       (fun z hz => ((analyticAt_const.mul (ha₁ j z hz))).cexp) (fun z _ => Complex.exp_ne_zero _) hSliceB
     have hX1Eq := hNormOne11 x ⟨exp (baseMap 0) * c₀, by rw [hYNonneg]; simp only [X₁, hc₀, smul_smul]⟩
     have hg := hAuxMax _ hX1Eq
-    simp only [MetricCone3.auxiliary_structure_of_components] at hg
+    simp only [MetricCone3.diskFunctional] at hg
     have e2 : C.weightedGreenEnergy δ φ (fun z => exp (-t * a j z) • Y j t z) = C.weightedGreenEnergy δ φ (Y j t) := hz2
     have hMassEq : projectiveMetricSq ((fun z => exp (-t * a j z) • Y j t z) 0) (deriv (fun z => exp (-t * a j z) • Y j t z) 0) =
         projectiveMetricSq (X₁ 0) (deriv X₁ 0 + t • b 0 j) := by
       rw [show (fun z => exp (-t * a j z) • Y j t z) 0 = exp (-t * a j 0) • Y j t 0 from rfl, hz3, hYNonneg, hSliceD,
         (hAvoid j).2]
     rw [e2, hMassEq] at hg
-    simpa [MetricCone3.auxiliary_structure_of_components] using hg
+    simpa [MetricCone3.diskFunctional] using hg
   have hBoundX1 := sum_circleAverage_tripleForm_le hFormHeight C (δ := δ) hφ hX1Analytic hba hX1Mem (fun z hz => (hUniform z hz).1)
   have hDiffAux := dirichletEnergy_nonneg X₁
   have hSumBound : ∑ j, energySecondVariation X₁ (fun z => z • b z j) (a j) ≤ (2 * n + 1) * max A₀ 0 * (1 + diskEnergy X₁) := by

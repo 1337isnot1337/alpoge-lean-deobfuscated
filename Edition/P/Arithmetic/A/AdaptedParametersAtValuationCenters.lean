@@ -20,7 +20,7 @@ variable {L K : Type} [Field L] [Field K] [Algebra L K]
 
 theorem valuation_lt_one_of_mem_span2 {R : Set K} (O : ValuationSubring K)
     (hR : R ⊆ (O : Set K)) {ι : Type} [Fintype ι] {z : ι → K} (hz : ∀ l, O.valuation (z l) < 1)
-    {w : K} (hw : w ∈ span_bounded_elements_eq_top R z) : O.valuation w < 1 := by
+    {w : K} (hw : w ∈ spanOver R z) : O.valuation w < 1 := by
   obtain ⟨c, hc, rfl⟩ := hw
   refine Valuation.map_sum_lt _ one_ne_zero fun l _ => ?_
   rw [map_mul]
@@ -46,7 +46,7 @@ theorem exists_adapted_parameter_lt_one {X : ImportedModel L K} (Δ : WeightedEq
     refine (mul_le_of_le_one_right' ?_).trans_lt (hb' l)
     rw [map_pow]
     exact pow_le_one' ((O.valuation_le_one_iff _).2 hr) _
-  have key : ∀ w, w ∈ span_bounded_elements_eq_top (X.localRing2 b q) ![(ι j).elim 1 z] → O.valuation w < 1 :=
+  have key : ∀ w, w ∈ spanOver (X.localRing2 b q) ![(ι j).elim 1 z] → O.valuation w < 1 :=
     fun w hw => valuation_lt_one_of_mem_span2 O hO heq (by rw [hA.ideal j]; exact hw)
   cases hi : ι j with
   | none =>

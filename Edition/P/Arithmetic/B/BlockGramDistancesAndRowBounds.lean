@@ -18,17 +18,17 @@ lemma block_min_gram_symm (κ : ℝ) (x y : σ × Fin n) : blockMinGram σ n κ 
   · rw [if_pos h, if_pos h.symm, min_comm]
   · rw [if_neg h, if_neg (Ne.symm h)]
 
-lemma block_gram_form_symm (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ) : product_le_sections S a b = product_le_sections S b a := by
-  unfold product_le_sections
+lemma block_gram_form_symm (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ) : blockMinGramForm S a b = blockMinGramForm S b a := by
+  unfold blockMinGramForm
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
   rw [block_min_gram_symm]; ring
 
 lemma block_gram_form_sub_self (S : PrimePowerApproximationData d n) (a b : σ × Fin n → ℝ) :
-    product_le_sections S (fun x => a x - b x) (fun x => a x - b x) = product_le_sections S a a + product_le_sections S b b - 2 * product_le_sections S a b := by
-  have h : product_le_sections S (fun x => a x - b x) (fun x => a x - b x) =
-      product_le_sections S a a - product_le_sections S a b - product_le_sections S b a + product_le_sections S b b := by
-    simp only [product_le_sections, sub_mul, mul_sub, Finset.sum_sub_distrib]
+    blockMinGramForm S (fun x => a x - b x) (fun x => a x - b x) = blockMinGramForm S a a + blockMinGramForm S b b - 2 * blockMinGramForm S a b := by
+  have h : blockMinGramForm S (fun x => a x - b x) (fun x => a x - b x) =
+      blockMinGramForm S a a - blockMinGramForm S a b - blockMinGramForm S b a + blockMinGramForm S b b := by
+    simp only [blockMinGramForm, sub_mul, mul_sub, Finset.sum_sub_distrib]
     ring
   rw [h, block_gram_form_symm S b a]; ring
 
@@ -39,13 +39,13 @@ theorem combination_gram_identities : CombinationGramIdentities := by
   intro A d n S σ _ _ P E a b hP hU
   have hSProp := S.scheme_tensor_admissible P hP
   have hip : ∀ u v : σ × Fin n → ℝ≥0,
-      MetricCone.pairing2 (S.ζ P E u) (S.ζ P E v) = product_le_sections S (fun x => (u x : ℝ)) fun x => (v x : ℝ) :=
+      MetricCone.pairing2 (S.ζ P E u) (S.ζ P E v) = blockMinGramForm S (fun x => (u x : ℝ)) fun x => (v x : ℝ) :=
     fun u v => hSProp.gram E u v hU
   have hn : ∀ u : σ × Fin n → ℝ≥0,
-      MetricCone.norm2 (S.ζ P E u) ^ 2 = product_le_sections S (fun x => (u x : ℝ)) fun x => (u x : ℝ) := by
+      MetricCone.norm2 (S.ζ P E u) ^ 2 = blockMinGramForm S (fun x => (u x : ℝ)) fun x => (u x : ℝ) := by
     intro u; rw [← hip u u, inner_self]
   have hs := block_gram_form_sub_self S (fun x => (a x : ℝ)) (fun x => (b x : ℝ))
-  have hd : dist (S.ζ P E a) (S.ζ P E b) ^ 2 = product_le_sections S (fun x => (a x : ℝ) - b x) fun x =>
+  have hd : dist (S.ζ P E a) (S.ζ P E b) ^ 2 = blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x =>
       (a x : ℝ) - b x := by
     rw [hs, ← hn a, ← hn b, ← hip a b]; unfold MetricCone.pairing2; ring
   refine ⟨?_, ?_, hip a b⟩
@@ -67,10 +67,10 @@ lemma row (S : PrimePowerApproximationData d n) (c : σ × Fin n → ℝ) (x : �
     simp [Ne.symm hβ]
 
 lemma gram_self_le_sum_sq_block_norms (S : PrimePowerApproximationData d n) (c : σ × Fin n → ℝ) :
-    product_le_sections S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
+    blockMinGramForm S c c ≤ n * S.κ * ∑ α, (∑ j, |c (α, j)|) ^ 2 := by
   have hκ := S.kappa_nonneg3
-  have step : product_le_sections S c c ≤ ∑ x, ∑ y, (if x.1 = y.1 then (n : ℝ) * S.κ * (|c x| * |c y|) else 0) := by
-    unfold product_le_sections
+  have step : blockMinGramForm S c c ≤ ∑ x, ∑ y, (if x.1 = y.1 then (n : ℝ) * S.κ * (|c x| * |c y|) else 0) := by
+    unfold blockMinGramForm
     refine Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ => ?_
     unfold blockMinGram
     split_ifs with h
@@ -97,7 +97,7 @@ theorem gram_dist_sq_le_block_sum : GramDistanceBlockBound := by
   have hR : 0 ≤ (n : ℝ) * S.κ * ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 := by
     have := S.kappa_nonneg3; positivity
   unfold weightDist
-  by_cases h0 : 0 ≤ product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x
+  by_cases h0 : 0 ≤ blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x
   · rw [Real.sq_sqrt h0]; exact key
   · rw [Real.sqrt_eq_zero'.mpr (not_le.mp h0).le]; simpa using hR
 

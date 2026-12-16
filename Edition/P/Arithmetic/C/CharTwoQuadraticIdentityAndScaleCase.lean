@@ -35,7 +35,7 @@ theorem eq_of_max_case_bound {e f x : ℝ} (e0 : 0 < e) (e1 : e < 1) (hfNonneg4 
       (by linarith [a (show f ^ 2 < e by nlinarith)]))).elim
 
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 theorem SecondOrderData.fin {C : CurveData K t} {μ π a δ s w b c r n Q : nuUnitBall K t} (N : SecondOrderData C μ π a δ s w b c r n Q)
     (sp : ∀ k k' m, IsConstant k → IsConstant k' → IsConstant m → m ≠ 0 → unitBallNu (T * C.x' - C.x * C.t' - k * C.x * T) ≤ unitBallNu (μ * m) →
       unitBallNu (C.z' - k' * C.z) ≤ unitBallNu (μ * m) → ∃ j, IsConstant j ∧ unitBallNu (C.p - j * C.x * C.z) ≤ unitBallNu m) :

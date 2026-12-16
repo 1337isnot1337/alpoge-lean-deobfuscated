@@ -135,7 +135,7 @@ theorem step_moment_norm_gram_bounds : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, 
   have hPartNormLeZSq : ∀ j, norm2 (partitionValue E.w.W (E.upper_companion (j + 1) F.X.baseCoord7)) ≤ E.Z ^ 2 := fun j => by
     have h : norm2 (partitionValue E.w.W (E.upper_companion (j + 1) F.X.baseCoord7)) ≤ √(E.Z ^ (2 * 2)) :=
       ZeroEstimates.Field.Quantitative2.PartitionNormBounds2.norm_partition_element_comp_le_sqrt E.w hNondegFX
-        (fun x => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (lift2 (E.w.right_independent_of_basis_change 1) x)) hCardLogOmegaLe
+        (fun x => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (lift2 (E.w.galoisConjugateBasis 1) x)) hCardLogOmegaLe
     rwa [hSqrtZPow] at h
   have hSigmaZeroNonneg : 0 ≤ F.σ 0 := by
     have h := F.hAnti2 (Nat.zero_le F.r)

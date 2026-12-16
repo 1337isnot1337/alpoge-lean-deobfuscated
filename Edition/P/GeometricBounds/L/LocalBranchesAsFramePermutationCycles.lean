@@ -32,10 +32,10 @@ private theorem component_count_eq_frame_cycle_count (hP : RootCoveringProps) (h
     (hImMem : β.im ∈ Ioo h h')
     (hreg : ∀ x ∈ Icc a b, ∀ t, x ≠ β.re ∨ t ∈ Icc h h' \ {β.im} → IsSeparableAt u x t) (hr : 0 < r)
     (hBallRect : ∀ T ∈ ball β r, T.re ∈ Ioo a b ∧ T.im ∈ Ioo h h') :
-    Nat.card (ConnectedComponents (u.saturated_of_lift_base (ball β r \ {β}))) =
+    Nat.card (ConnectedComponents (u.separableRootLocus (ball β r \ {β}))) =
       Nat.card (Quot fun v w => (S.M u a b h' * (S.M u a b h)⁻¹) v = w) := by
   classical
-  set E := u.saturated_of_lift_base (ball β r \ {β}) with hE
+  set E := u.separableRootLocus (ball β r \ {β}) with hE
   set Q := Quot fun v w => (S.M u a b h' * (S.M u a b h)⁻¹) v = w with hQ
   have hMemE : ∀ z, z ∈ E ↔ z.1 ∈ ball β r \ {β} ∧ (u.F z.1).Separable ∧ (u.F z.1).IsRoot z.2 :=
     fun z => Iff.rfl

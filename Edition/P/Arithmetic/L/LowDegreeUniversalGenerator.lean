@@ -26,13 +26,13 @@ variable {Ω F : Type} [Field Ω] [Field F] [Algebra Ω F] [IsCurveFunctionField
 
 theorem pole_degree_quotient_le (cl : FunctionFieldInputs) (X : Frame Ω F) {q₁ q₂ : F} (h₁ : q₁ ∈ riemannRochSpace2 Ω X.K)
     (h₂ : q₂ ∈ riemannRochSpace2 Ω X.K) (hq₁ : q₁ ≠ 0) (hq₂ : q₂ ≠ 0) :
-    (isBetweenAt_of_affine Ω (q₂ / q₁)).poleDegree ≤ 2 * (genus2 Ω F : ℤ) - 2 := by
+    (principalDivisor Ω (q₂ / q₁)).poleDegree ≤ 2 * (genus2 Ω F : ℤ) - 2 := by
   classical
   rw [cl.spaceMono] at h₁ h₂
-  have hDegEq : (X.K + isBetweenAt_of_affine Ω q₁).indexWeight = 2 * (genus2 Ω F : ℤ) - 2 := by
+  have hDegEq : (X.K + principalDivisor Ω q₁).indexWeight = 2 * (genus2 Ω F : ℤ) - 2 := by
     rw [Divisor2.degree_add3, cl.degreeAdd Ω F X, cl.gluingBound Ω F q₁ hq₁, add_zero]
   have ht : q₂ / q₁ ≠ 0 := div_ne_zero hq₂ hq₁
-  have hPoleLe : ∀ P : Place5 Ω F, max 0 (-(isBetweenAt_of_affine Ω (q₂ / q₁) P)) ≤ (X.K + isBetweenAt_of_affine Ω q₁) P := fun P => by
+  have hPoleLe : ∀ P : Place5 Ω F, max 0 (-(principalDivisor Ω (q₂ / q₁) P)) ≤ (X.K + principalDivisor Ω q₁) P := fun P => by
     have a₁ := (P.upperTail_iff_of_ne_zero hq₁).1 (h₁ P)
     have a₂ := (P.upperTail_iff_of_ne_zero hq₂).1 (h₂ P)
     rw [Finsupp.add_apply, principal_divisor_apply2 cl.finiteSupport2 hq₁, principal_divisor_apply2 cl.finiteSupport2 ht,

@@ -122,8 +122,8 @@ theorem nondegenerate_galois_frame {D : Type} [Fintype D] [DecidableEq D] [Decid
   exact nondegenerate_frame_of_bijective b (galoisReduction ρ) (galois_frame_bijective hP ρ b) hE
 
 theorem integer_lift_galois_basis (h : Ext L) (τ : L ≃ₐ[ℚ] L) {q : ℕ} (x : ResidueVector h.D q) :
-    lift2 (h.right_independent_of_basis_change τ) x = τ • lift2 h.ω x := by
-  unfold lift2 Ext.right_independent_of_basis_change
+    lift2 (h.galoisConjugateBasis τ) x = τ • lift2 h.ω x := by
+  unfold lift2 Ext.galoisConjugateBasis
   have hs : ∀ y : 𝓞 L, τ • y = (MulSemiringAction.toAlgEquiv ℤ (𝓞 L) τ) y := fun _ => rfl
   rw [hs, map_sum]
   refine Finset.sum_congr rfl fun c _ => ?_

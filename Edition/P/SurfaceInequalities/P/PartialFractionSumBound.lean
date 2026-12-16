@@ -18,7 +18,7 @@ variable {k : Type} [Field k] {β : Valuation k ℝ≥0} {ρ : ℝ}
 
 theorem lagrange_partial_bound_at_zero (H : GaussNormProperties β 0 ρ) (hρ : 0 < ρ) {s : ℕ} (b r : Fin s → k) :
     (β (∑ i with (β (b i) : ℝ) < ρ, r i) : ℝ) * ∏ j, max ρ (β (b j) : ℝ) ≤
-      ρ * taylorGaussNorm (valuationReal β) (is_fraction_ring_of_adjoin_eq_top2 b r) 0 ρ := by
+      ρ * taylorGaussNorm (valuationReal β) (partialFractionNumerator b r) 0 ρ := by
   have hsplit := lagrange_poly_split b r (fun i => (β (b i) : ℝ) < ρ)
   have e1 : ∏ j, max ρ (β (b j) : ℝ) =
       (∏ j with (β (b j) : ℝ) < ρ, max ρ (β (b j) : ℝ)) *
@@ -49,10 +49,10 @@ theorem lagrange_partial_bound_at_zero (H : GaussNormProperties β 0 ρ) (hρ : 
   have hS : (β (∑ i ∈ I, r i) : ℝ) * ρ ^ (I.card - 1) ≤ taylorGaussNorm (valuationReal β) P 0 ρ := by
     have h := weighted_coeff_le_gauss_norm H P (I.card - 1)
     rwa [hP, lagrange_sum_top_coeff b r I hNeTop3] at h
-  have hF0 := gauss_norm_nonneg_at_zero H (is_fraction_ring_of_adjoin_eq_top2 b r)
+  have hF0 := gauss_norm_nonneg_at_zero H (partialFractionNumerator b r)
   have hOuterNonneg := gauss_norm_nonneg_at_zero H outerPoly
   have hP0 := gauss_norm_nonneg_at_zero H P
-  have hProdNormLe : taylorGaussNorm (valuationReal β) P 0 ρ * taylorGaussNorm (valuationReal β) outerPoly 0 ρ ≤ taylorGaussNorm (valuationReal β) (is_fraction_ring_of_adjoin_eq_top2 b r) 0 ρ := by
+  have hProdNormLe : taylorGaussNorm (valuationReal β) P 0 ρ * taylorGaussNorm (valuationReal β) outerPoly 0 ρ ≤ taylorGaussNorm (valuationReal β) (partialFractionNumerator b r) 0 ρ := by
     by_contra hlt
     rw [not_le] at hlt
     have hRNormNonneg := gauss_norm_nonneg_at_zero H R
@@ -60,11 +60,11 @@ theorem lagrange_partial_bound_at_zero (H : GaussNormProperties β 0 ρ) (hρ : 
       H.mul _ _
     have hRInnerNormEq : taylorGaussNorm (valuationReal β) (R * innerPoly) 0 ρ = taylorGaussNorm (valuationReal β) R 0 ρ * ρ ^ I.card := by
       rw [H.mul, hInnerNormEq]
-    have hPOuterEq : P * outerPoly = is_fraction_ring_of_adjoin_eq_top2 b r - R * innerPoly := by rw [hsplit]; ring
-    have hRInnerEq : R * innerPoly = is_fraction_ring_of_adjoin_eq_top2 b r - P * outerPoly := by rw [hsplit]; ring
-    have h1 := gauss_norm_sub_le_max H (is_fraction_ring_of_adjoin_eq_top2 b r) (R * innerPoly)
+    have hPOuterEq : P * outerPoly = partialFractionNumerator b r - R * innerPoly := by rw [hsplit]; ring
+    have hRInnerEq : R * innerPoly = partialFractionNumerator b r - P * outerPoly := by rw [hsplit]; ring
+    have h1 := gauss_norm_sub_le_max H (partialFractionNumerator b r) (R * innerPoly)
     rw [← hPOuterEq, hPQ, hRInnerNormEq] at h1
-    have h2 := gauss_norm_sub_le_max H (is_fraction_ring_of_adjoin_eq_top2 b r) (P * outerPoly)
+    have h2 := gauss_norm_sub_le_max H (partialFractionNumerator b r) (P * outerPoly)
     rw [← hRInnerEq, hPQ, hRInnerNormEq, max_eq_right hlt.le] at h2
     have hNormMulLe3 :
         taylorGaussNorm (valuationReal β) R 0 ρ * ρ ^ I.card ≤ taylorGaussNorm (valuationReal β) P 0 ρ * taylorGaussNorm (valuationReal β) outerPoly 0 ρ := h2
@@ -103,7 +103,7 @@ theorem lagrange_partial_bound_at_zero (H : GaussNormProperties β 0 ρ) (hρ : 
       have hc0 : P.coeff minIdx = 0 := lagrange_sum_coeff_eq_zero b r I minIdx h
       rw [hc0, map_zero, NNReal.coe_zero, zero_mul] at hj0
       linarith
-    have hc : (is_fraction_ring_of_adjoin_eq_top2 b r).coeff minIdx = P.coeff minIdx * outerPoly.coeff 0 +
+    have hc : (partialFractionNumerator b r).coeff minIdx = P.coeff minIdx * outerPoly.coeff 0 +
         ((∑ x ∈ (antidiagonal minIdx).erase (minIdx, 0), P.coeff x.1 * outerPoly.coeff x.2) +
           (R * innerPoly).coeff minIdx) := by
       rw [hsplit, coeff_add, coeff_mul P outerPoly,
@@ -169,10 +169,10 @@ theorem lagrange_partial_bound_at_zero (H : GaussNormProperties β 0 ρ) (hρ : 
           mul_le_mul_of_nonneg_right h1 hn
         _ < taylorGaussNorm (valuationReal β) R 0 ρ * ρ ^ I.card := mul_lt_mul_of_pos_left h2 hRNormPos
         _ ≤ taylorGaussNorm (valuationReal β) P 0 ρ * taylorGaussNorm (valuationReal β) outerPoly 0 ρ := hNormMulLe3
-    have hfr : β ((is_fraction_ring_of_adjoin_eq_top2 b r).coeff minIdx) = β (P.coeff minIdx * outerPoly.coeff 0) := by
+    have hfr : β ((partialFractionNumerator b r).coeff minIdx) = β (P.coeff minIdx * outerPoly.coeff 0) := by
       rw [hc, add_comm]
       exact Valuation.map_add_eq_of_lt_right _ (Valuation.map_add_lt _ hA hB)
-    have hlast := weighted_coeff_le_gauss_norm H (is_fraction_ring_of_adjoin_eq_top2 b r) minIdx
+    have hlast := weighted_coeff_le_gauss_norm H (partialFractionNumerator b r) minIdx
     rw [hfr, hc1] at hlast
     linarith
   have hRhoPowSplit : ρ ^ I.card = ρ * ρ ^ (I.card - 1) := by
@@ -184,7 +184,7 @@ theorem lagrange_partial_bound_at_zero (H : GaussNormProperties β 0 ρ) (hρ : 
   have hk' := mul_le_mul_of_nonneg_left (le_trans hS' (by nlinarith [hProdNormLe])) hρ.le
   calc (β (∑ i ∈ I, r i) : ℝ) * (ρ * ρ ^ (I.card - 1) * taylorGaussNorm (valuationReal β) outerPoly 0 ρ)
       = ρ * ((β (∑ i ∈ I, r i) : ℝ) * ρ ^ (I.card - 1) * taylorGaussNorm (valuationReal β) outerPoly 0 ρ) := by ring
-    _ ≤ ρ * taylorGaussNorm (valuationReal β) (is_fraction_ring_of_adjoin_eq_top2 b r) 0 ρ := hk'
+    _ ≤ ρ * taylorGaussNorm (valuationReal β) (partialFractionNumerator b r) 0 ρ := hk'
 
 end GaussNormAtZero
 

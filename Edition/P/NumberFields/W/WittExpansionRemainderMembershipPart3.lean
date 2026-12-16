@@ -60,7 +60,7 @@ theorem has_witt_degree_bound_coord_difference [Fintype ι] [Fintype κ] (i : Fi
   exact WittFiltrationBounds.witt_degree_bound_sub2 hm hc
 
 theorem lifted_witt_point_spec [Fintype ι] [Fintype κ] (n : ℕ) (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι) (i : Fin s)
-    (g : ι → Fin (b_le_T2 ι n s k + 1)) (l : ι) :
+    (g : ι → Fin (vertexInputBound ι n s k + 1)) (l : ι) :
     vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g))) (.inr (.inr (.inr (.inl (i, l))))) =
       vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g))) (.inl l) := by
   simp [vertexWittFamily, CoordinateFamily.iterateFrobenius2, inputTupleValue, coordinateDepth]
@@ -129,7 +129,7 @@ theorem witt_difference_monomial_estimate : WittDifferenceMonomialEstimate := by
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => m + 1) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := m + 1) p i) (monomial J 1) * A ∈
         truncatedSpace p (coordinateDepth ι κ Unit (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) N :=
       Submodule.sum_mem _ fun J _ => mem_weight_lt_iff.2 fun a ha => (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (hProdEq J) hA) a ha).trans_lt hN
-    have hEvalBound : ∀ g : ι → Fin (b_le_T2 ι (m + 1) s k + 1),
+    have hEvalBound : ∀ g : ι → Fin (vertexInputBound ι (m + 1) s k + 1),
         ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter
             (fun J => ¬ indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),
           copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *

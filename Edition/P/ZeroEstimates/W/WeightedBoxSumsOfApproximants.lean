@@ -183,7 +183,7 @@ theorem exists_weighted_sum_approximant {ω : PrimeWeights2} {β : L ≃ₐ[ℚ]
     exact congrArg (coneSum s) (funext fun i => by rw [smul_comm, (J i).fix X hX g hg])
   · intro X hX
     have hUniformPrimeEstimate := PrimeWeights2.forMostGoodPrimes_finset_conj ω s (fun _ => ε₀)
-      (fun i P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ E (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) →
+      (fun i P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ E (fun o => lift2 (w.galoisConjugateBasis β) (X o)) →
         dist (w.reduce2 P ((J i).Y X)) (w.toBase5.cone2 P n (a i) E) ≤ e₀)
       fun i _ => (J i).names X hX
     unfold Setup2.EncodesPermutation
@@ -344,18 +344,18 @@ theorem RationalApproximantFamily.raise_order_of_vanishing {ω : PrimeWeights2} 
   have hNamesX := J.names X hX
   unfold Setup2.EncodesPermutation at hNamesX ⊢
   refine PrimeWeights2.ForMostGoodPrimes.mono ω hNamesX le_rfl fun P _ hP E hE => ?_
-  have hRenamed : Uniform2 E ∧ prob (fun o => E o ≠ w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (X o))) ≤ τ := hE
+  have hRenamed : Uniform2 E ∧ prob (fun o => E o ≠ w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (X o))) ≤ τ := hE
   have hReducedENondeg : Uniform2 (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) 1 ∘ E) := hRenamed.1.comp (balanced_reduce (p := (P : ℕ)) hn)
-  have hGatherLiftEqImp : ∀ o, E o = w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (X o)) →
-      (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) 1 ∘ E) o = w.evalOrZero P 1 (lift2 (w.right_independent_of_basis_change β) (X o)) := by
+  have hGatherLiftEqImp : ∀ o, E o = w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (X o)) →
+      (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) 1 ∘ E) o = w.evalOrZero P 1 (lift2 (w.galoisConjugateBasis β) (X o)) := by
     intro o h
     simp only [Function.comp_apply, h, AuxiliaryTheory.PrimeCoordinates.reduce2]
     rw [ZMod.natCast_val]
     by_cases hP' : P ∈ w.SubFamily
     · rw [← w.castHom_gatherAt hP' hn, ZMod.castHom_apply]
     · simp [Setup2.evalOrZero, hP']
-  have hpr : prob (fun o => (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) 1 ∘ E) o ≠ w.evalOrZero P 1 (lift2 (w.right_independent_of_basis_change β) (X o))) ≤
-      prob (fun o => E o ≠ w.evalOrZero P n (lift2 (w.right_independent_of_basis_change β) (X o))) :=
+  have hpr : prob (fun o => (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) 1 ∘ E) o ≠ w.evalOrZero P 1 (lift2 (w.galoisConjugateBasis β) (X o))) ≤
+      prob (fun o => E o ≠ w.evalOrZero P n (lift2 (w.galoisConjugateBasis β) (X o))) :=
     MeasureTheory.measureReal_mono (fun o h h' => h (hGatherLiftEqImp o h')) (MeasureTheory.measure_ne_top _ _)
   have hcone : w.toBase5.cone2 P n a E = w.toBase5.cone2 P 1 a (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) 1 ∘ E) := by
     unfold ZeroEstimates.Setup2.cone2
@@ -364,7 +364,7 @@ theorem RationalApproximantFamily.raise_order_of_vanishing {ω : PrimeWeights2} 
       rw [(Cone.layered_digit_sum_truncate (w.toBase5.sys P h7) ha hn hRenamed.1).2]
     · simp only [dif_neg h7]
   rw [hcone]
-  have hH : w.nearResidues P 1 τ (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) 1 ∘ E) (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) :=
+  have hH : w.nearResidues P 1 τ (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) 1 ∘ E) (fun o => lift2 (w.galoisConjugateBasis β) (X o)) :=
     ⟨hReducedENondeg, hpr.trans hRenamed.2⟩
   exact hP _ hH
 

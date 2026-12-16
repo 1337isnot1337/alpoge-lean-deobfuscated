@@ -35,7 +35,7 @@ def weightScale3 : ℝ := selfPairingSum sc.n transfer16.b
 
 def D₁ : ℝ := positiveProfileGap sc.n (transfer16.b (none, transfer16.τ)) (transfer16.b (some (.inr transfer16.j), transfer16.τ))
 
-def product_le_sections (t : ℝ) (A₀ : Finset (σ₀ ⊕ σ₁)) : ℝ :=
+def truncatedProfileSum (t : ℝ) (A₀ : Finset (σ₀ ⊕ σ₁)) : ℝ :=
   t * ∑ τ', totalWeight5 sc.n (transfer16.b (some (.inr transfer16.j), τ')) +
     ∑ m ∈ Finset.range sc.n, (∫ μ in Set.Ioi (0 : ℝ),
       ((transfer16.b (none, transfer16.τ) m μ : ℝ) - transfer16.b (some (.inr transfer16.j), transfer16.τ) m μ) * min t μ / μ) +
@@ -73,14 +73,14 @@ structure IntegerShiftWitness {w : Setup2 L} {sc : InfiniteDepthScaling} {g : Ex
       prob (fun o => κ (Z o) ≠ transfer16.V none o + u * transfer16.V (some (.inr transfer16.j)) o) ≤ (sc.T ^ 901)⁻¹ →
     ∀ A₀ : Finset (σ₀ ⊕ σ₁), Sum.inr transfer16.j ∉ A₀ → (∀ γ ∈ A₀, determinedBy (transfer16.U γ) Z) →
       ∃ y : w.W.M.F, IsIntegerStep y (betaScaleIndex sc g) ∧ dist y (t.toNNReal • partitionValue w.W Z) ≤ 3 ∧
-        k * transfer16.product_le_sections t A₀ - 2 * err ≤ D.supportFiltration.truncatedLocalPairing (toF (upperShear2 (transfer16.τ • u))) y (betaScaleIndex sc g)
+        k * transfer16.truncatedProfileSum t A₀ - 2 * err ≤ D.supportFiltration.truncatedLocalPairing (toF (upperShear2 (transfer16.τ • u))) y (betaScaleIndex sc g)
   hUniformEstimate3 : ∀ t : ℝ, 1 ≤ t → t ≤ g.β * sc.T ^ 2 →
     ∀ (Θ : Type) [Fintype Θ] [DecidableEq Θ], (Fintype.card Θ : ℝ) ≤ Real.exp (2 * sc.T) →
     ∀ (Z : SampleDomain → Θ), Uniform2 Z → ∀ κ : Θ → 𝓞 L,
       prob (fun o => κ (Z o) ≠ transfer16.V (some (.inr transfer16.j)) o) ≤ (sc.T ^ 901)⁻¹ →
     ∀ A₀ : Finset (σ₀ ⊕ σ₁), Sum.inr transfer16.j ∉ A₀ → (∀ γ ∈ A₀, determinedBy (transfer16.U γ) Z) →
       ∃ y : w.W.M.F, IsIntegerStep y (betaScaleIndex sc g) ∧ dist y (t.toNNReal • partitionValue w.W Z) ≤ 3 ∧
-        k * transfer16.product_le_sections t A₀ - 2 * err ≤ D.supportFiltration.truncatedLocalPairing (chartMatrix (OnePoint.infty : OnePoint L)) y (betaScaleIndex sc g)
+        k * transfer16.truncatedProfileSum t A₀ - 2 * err ≤ D.supportFiltration.truncatedLocalPairing (chartMatrix (OnePoint.infty : OnePoint L)) y (betaScaleIndex sc g)
   projection_of_avoidance : ∀ u : 𝓞 L, (∀ v, transfer16.τ • u ≠ (cN v : 𝓞 L)) → Real.log (1 + NumberField.house (u : L)) ≤ sc.T ^ 2 →
     ∀ V₀ : SampleDomain → 𝓞 L, Loc V₀ → prob (fun o => V₀ o ≠ transfer16.V none o + u * transfer16.V (some (.inr transfer16.j)) o) ≤ sc.τ / 4 →
     ∀ x : w.W.M.F, w.IsGoodCombinedPoint sc transfer16.a (fun α => α.elim V₀ fun γ => w.galoisIntegerLift 1 (transfer16.U γ)) x →

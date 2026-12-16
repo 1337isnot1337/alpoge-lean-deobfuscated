@@ -310,7 +310,7 @@ theorem step_scale_estimate_reduction : expansionLowerBoundReduction := by
     mul_le_mul_of_nonneg_left hSmulY0 hLogBound28
   have hXNonneg17 : 0 ≤ weightDist K.S (initialWeight2 K dep τ) 0 := by unfold weightDist; exact Real.sqrt_nonneg _
   have hRootTermNonneg : 0 ≤ weightDist K.S a 0 := by unfold weightDist; exact Real.sqrt_nonneg _
-  have hI : (m : ℝ) * Real.log ((q : ℕ) : ℝ) * (product_le_sections K.S (fun x => (a x : ℝ))
+  have hI : (m : ℝ) * Real.log ((q : ℕ) : ℝ) * (blockMinGramForm K.S (fun x => (a x : ℝ))
       (fun x => (initialWeight2 K dep τ x : ℝ)) - (N * K.invLogPow 50 * weightDist K.S (initialWeight2 K dep τ) 0 +
         K.invLogPow 60 * (weightDist K.S a 0 + 2 * (N * K.invLogPow 50)) + 1)) ≤
       (m : ℝ) * Real.log ((q : ℕ) : ℝ) * pairing2 y.centerByFirstMoment R.y₀.centerByFirstMoment :=

@@ -20,7 +20,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 open Classical in
 def integerLiftAtPosition (w : Setup2 L) {κ ν : Type} (pos : κ → ν) {ω : ℕ} (γ : ν) (z : κ → ResidueVector w.D ω) : 𝓞 L :=
-  if h : ∃ α, pos α = γ then lift2 (w.right_independent_of_basis_change 1) (z h.choose) else 0
+  if h : ∃ α, pos α = γ then lift2 (w.galoisConjugateBasis 1) (z h.choose) else 0
 
 theorem exists_threshold_shift_approximation : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c → ∀ cF : ℕ, c ≤ cF →
     ∀ (w : Setup2 L) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (cardBound : ℝ) (σ : L ≃ₐ[ℚ] L) (p : Place2 L) (κ : Type) [Fintype κ]
@@ -43,7 +43,7 @@ theorem exists_threshold_shift_approximation : ∃ c₀ : ℕ, ∀ c : ℕ, c₀
   have hCombinedNondegenerate : ∀ γ, Uniform2 (transvectSelectedRows w X pos W γ) := by
     intro γ
     by_cases h : ∃ α, pos α = γ
-    · have hl := nondegenerate_shift_mul (w.right_independent_of_basis_change 1) (hPairNondegenerate γ h.choose) 1
+    · have hl := nondegenerate_shift_mul (w.galoisConjugateBasis 1) (hPairNondegenerate γ h.choose) 1
       simp only [one_mul] at hl
       simpa only [transvectSelectedRows, dif_pos h] using hl
     · simpa only [transvectSelectedRows, dif_neg h] using hXs γ

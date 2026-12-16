@@ -19,7 +19,7 @@ namespace ZetaTheory.Filter.CommonSupportRefinement.EntropyErrorArithmetic2
 open ZeroEstimates
 
 theorem combined_error_le_inv_pow {T t τ : ℝ} (hT : 100 ≤ T) {b c : ℕ} (hbc : 4 * b + 3 ≤ c) (hScalarCondition : 0 ≤ t) (ht : t ≤ (T ^ c)⁻¹)
-    (hTauNonneg : 0 ≤ τ) (hτ : τ ≤ (T ^ c)⁻¹) : conditionalEntropy_le_error_bound (2 * t + 2 * τ) (4 * T) ≤ (T ^ b)⁻¹ := by
+    (hTauNonneg : 0 ≤ τ) (hτ : τ ≤ (T ^ c)⁻¹) : entropyScale (2 * t + 2 * τ) (4 * T) ≤ (T ^ b)⁻¹ := by
   have hTPos4 : 0 < T := by linarith
   set i : ℝ := T⁻¹ with hi
   have hInvTSign2 : 0 < i := inv_pos.2 hTPos4
@@ -54,7 +54,7 @@ theorem combined_error_le_inv_pow {T t τ : ℝ} (hT : 100 ≤ T) {b c : ℕ} (h
     have h7 : 0 ≤ i ^ (2 * b) := by positivity
     rw [hIPowSqEq]
     nlinarith
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   calc Real.sqrt (Real.binEntropy p + p * (4 * T)) ≤ Real.sqrt ((i ^ b) ^ 2) := Real.sqrt_le_sqrt hsum
     _ = i ^ b := Real.sqrt_sq (by positivity)
     _ = (T ^ b)⁻¹ := by rw [hi, inv_pow]

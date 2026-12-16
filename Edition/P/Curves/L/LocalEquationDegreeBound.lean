@@ -106,18 +106,18 @@ lemma coeffs_mem_maximalIdeal_of_vanishesAtPoles (hPl : FieldProperties) (hLift6
           ∀ j, d j ∈ maximalIdeal M.O := by
   classical
   obtain ⟨-, -, -, hW⟩ := hPl M.residueField4 Γ.L (hLift62 M Γ).2.1
-  have hball : ∀ σ f, f ∈ forall_mem_countable M.residueField4 Q σ ↔ Q.valuation f ≤ Q.valuation σ :=
+  have hball : ∀ σ f, f ∈ valuationBallSubmodule M.residueField4 Q σ ↔ Q.valuation f ≤ Q.valuation σ :=
     fun σ => ((hW Q hA.base).2 σ).1
-  obtain ⟨v, hWitness⟩ : ∃ v : Fin (valuationQuotientDimension M.residueField4 Q (Γ.ρ t)) → Quot (forall_mem_countable M.residueField4 Q 1) (forall_mem_countable M.residueField4 Q (Γ.ρ t)),
+  obtain ⟨v, hWitness⟩ : ∃ v : Fin (valuationQuotientDimension M.residueField4 Q (Γ.ρ t)) → Quot (valuationBallSubmodule M.residueField4 Q 1) (valuationBallSubmodule M.residueField4 Q (Γ.ρ t)),
       LinearIndependent M.residueField4 v := by
-    by_cases hfin : FiniteDimensional M.residueField4 (Quot (forall_mem_countable M.residueField4 Q 1) (forall_mem_countable M.residueField4 Q (Γ.ρ t)))
+    by_cases hfin : FiniteDimensional M.residueField4 (Quot (valuationBallSubmodule M.residueField4 Q 1) (valuationBallSubmodule M.residueField4 Q (Γ.ρ t)))
     · exact ⟨_, (Module.finBasis M.residueField4 _).linearIndependent⟩
     · have h0 : valuationQuotientDimension M.residueField4 Q (Γ.ρ t) = 0 := Module.finrank_of_not_finite hfin
       have : IsEmpty (Fin (valuationQuotientDimension M.residueField4 Q (Γ.ρ t))) := by
         rw [h0]
         infer_instance
       exact ⟨fun j => (IsEmpty.false j).elim, linearIndependent_empty_type⟩
-  have hlift : ∀ j, ∃ a : Γ.V, a.1 ∈ A ∧ ∃ h : Γ.ρ a ∈ forall_mem_countable M.residueField4 Q 1,
+  have hlift : ∀ j, ∃ a : Γ.V, a.1 ∈ A ∧ ∃ h : Γ.ρ a ∈ valuationBallSubmodule M.residueField4 Q 1,
       Submodule.Quotient.mk ⟨Γ.ρ a, h⟩ = v j := by
     intro j
     obtain ⟨⟨f, hf⟩, hfv⟩ := Submodule.Quotient.mk_surjective _ (v j)
@@ -147,18 +147,18 @@ lemma coeffs_mem_maximalIdeal_of_vanishesAtPoles (hPl : FieldProperties) (hLift6
       rw [← hA.image]
       exact ⟨_, haMem2, rfl⟩
     exact this
-  have hmem : ∑ j, residue M.O (d j) • Γ.ρ (α j) ∈ forall_mem_countable M.residueField4 Q (Γ.ρ t) := by
+  have hmem : ∑ j, residue M.O (d j) • Γ.ρ (α j) ∈ valuationBallSubmodule M.residueField4 Q (Γ.ρ t) := by
     rw [hball]
     simp only [Algebra.smul_def]
     rw [hx2, map_mul]
     exact mul_le_of_le_one_right' ((Q.valuation_le_one_iff _).2 hRhoMem10)
   have hResSum : ∑ j, residue M.O (d j) • v j = 0 := by
-    have h1 : ∑ j, residue M.O (d j) • v j = (((forall_mem_countable M.residueField4 Q (Γ.ρ t)).submoduleOf
-        (forall_mem_countable M.residueField4 Q 1)).mkQ (∑ j, residue M.O (d j) • (⟨Γ.ρ (α j), hRootBound j⟩ : forall_mem_countable M.residueField4 Q 1))) := by
+    have h1 : ∑ j, residue M.O (d j) • v j = (((valuationBallSubmodule M.residueField4 Q (Γ.ρ t)).submoduleOf
+        (valuationBallSubmodule M.residueField4 Q 1)).mkQ (∑ j, residue M.O (d j) • (⟨Γ.ρ (α j), hRootBound j⟩ : valuationBallSubmodule M.residueField4 Q 1))) := by
       simp only [map_sum, map_smul, Submodule.mkQ_apply, hValAlpha]
     rw [h1, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    show ((∑ j, residue M.O (d j) • (⟨Γ.ρ (α j), hRootBound j⟩ : forall_mem_countable M.residueField4 Q 1) : forall_mem_countable M.residueField4 Q 1) : Γ.L)
-      ∈ forall_mem_countable M.residueField4 Q (Γ.ρ t)
+    show ((∑ j, residue M.O (d j) • (⟨Γ.ρ (α j), hRootBound j⟩ : valuationBallSubmodule M.residueField4 Q 1) : valuationBallSubmodule M.residueField4 Q 1) : Γ.L)
+      ∈ valuationBallSubmodule M.residueField4 Q (Γ.ρ t)
     rw [Submodule.coe_sum]
     exact hmem
   intro j

@@ -26,7 +26,7 @@ variable (S : BusemannSystem 𝔏 X) {IsAdmissibleExtension : Set (Filtration2 �
 theorem BoundedTensorSublattice.drop (hΛ : Λ ∈ S.baseSubmodule) (hst : S.BoundedTensorSublattice IsAdmissibleExtension Y P e ε Λ) (hL : IsBoundedTestFamily Y P r)
     (hRadiusCondition : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {u z w : Filtration2 𝔏} (hAAux2 : A • u ∈ Y) (hu : HasZeroFirstMoment u)
     (hz : z ∈ IsAdmissibleExtension) (hw : HasZeroFirstMoment w) (hUpper4 : A • w ∈ IsAdmissibleExtension) (he : e + 2 * κ ≤ 1) (hκ : 0 ≤ κ) :
-    |S.auxiliary_structure_of_components Λ z (S.R Λ (A • (u ⊞₂ w))) - S.auxiliary_structure_of_components Λ z (S.R Λ (A • w))| ≤
+    |S.busemannDifference Λ z (S.R Λ (A • (u ⊞₂ w))) - S.busemannDifference Λ z (S.R Λ (A • w))| ≤
       2 * (r' + 1) * √(e + 2 * κ) + κ + r' * √(2 * (e + κ)) := by
   have hcb : ∀ p q : Filtration2 𝔏, HasZeroFirstMoment p → HasZeroFirstMoment q → HasZeroFirstMoment (p ⊞₂ q) := by
     intro p q hp hq
@@ -48,10 +48,10 @@ theorem BoundedTensorSublattice.drop (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
   have hnB : S.R Λ (A • w) ∈ S.baseSubmodule := S.hRMemIndex Λ hΛ _ uVec2 a ha
   have hLower12 := (abs_le.mp (hUBound4 _ hAAux2)).1
   have hAbsGramLe2 : |pairing2 (A • u) z| ≤ κ := hZBound _ hAAux2
-  have hg1 : S.auxiliary_structure_of_components (S.R Λ (A • w)) (A • u) (S.R (S.R Λ (A • w)) z) ≤ e + κ := by
+  have hg1 : S.busemannDifference (S.R Λ (A • w)) (A • u) (S.R (S.R Λ (A • w)) z) ≤ e + κ := by
     have h1 := hst.extensionBound _ hDoubleRMem _ hAAux2
     have h2 := S.hGramAddLe Λ hΛ (A • u) (A • w) hScaledProperty uVec2
-    unfold auxiliary_structure_of_components at h1 ⊢
+    unfold busemannDifference at h1 ⊢
     linarith
   have hswap := S.reverse_increment_le_sqrt hnB hScaledProperty zVec hAbsGramLe2 hg1 (by linarith)
     (by linarith : norm2 z ≤ r' + 1) (by linarith : (1 : ℝ) ≤ r' + 1)
@@ -85,7 +85,7 @@ theorem BoundedTensorSublattice.drop (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
   have hpos : 0 ≤ 2 * (r' + 1) * √(e + 2 * κ) :=
     mul_nonneg (mul_nonneg (by norm_num) (by linarith)) (Real.sqrt_nonneg _)
   have hsq : 0 ≤ r' * √(2 * (e + κ)) := mul_nonneg hr' (Real.sqrt_nonneg _)
-  unfold auxiliary_structure_of_components at hswap ⊢
+  unfold busemannDifference at hswap ⊢
   rw [abs_le] at hBAbsSubLe ⊢
   constructor <;> linarith [hBAbsSubLe.1, hBAbsSubLe.2]
 

@@ -65,6 +65,6 @@ theorem chart_values_natural : BoxExpressionNaturality := by
   · rintro ((((_ | l) | l) | ⟨(_ | l), (a | j)⟩) | (_ | j)) <;>
       simp [GaussianRayAgreement.chartCoordinate, x_map, activeRatio_map, base_map, forms_map, minorEntry_map, snocMatrix_map, lead_map,
           apply_ite f, map_ofNat]
-  · simp [GaussianRayAgreement.auxiliary_structure_of_components, x_map, activeRatio_map, map_prod]
+  · simp [GaussianRayAgreement.scaledQuotientTuple, x_map, activeRatio_map, map_prod]
 
 end ArithBounds.ProjectiveEstimates.TransferCertificate

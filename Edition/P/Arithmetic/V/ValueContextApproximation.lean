@@ -10,7 +10,7 @@ namespace ArithmeticCore.GaussNorm.CurveData
 open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 theorem exists_p_approximation (C : CurveData K t) {ev tCoeff xCoeff hKKNonneg : A} (hEvCancels : IsConstant ev) (hJCancel : IsConstant tCoeff) (hKCancel : IsConstant xCoeff) (hZCoeffCancels : IsConstant hKKNonneg) {m : ℝ}
     (v0 : ev ≠ 0) (hj : unitBallNu tCoeff ≤ unitBallNu ev) (hm : 0 ≤ m)

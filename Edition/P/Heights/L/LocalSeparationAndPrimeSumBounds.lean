@@ -194,13 +194,13 @@ theorem dyadic_parameter_bounds {X ν C l n : ℕ} (e : X = 2 ^ ν) (hXLarge5 : 
 variable {Z Z' T G : Type} {e e' : ℕ} {y : Z → ι → Q} {x : ι → Q} {x' : κ → Q}
 theorem corresponds_tensor : Corresponds k x → Corresponds k x' → Corresponds k (toTensor2 x x') := fun ⟨y, h, c, c0, e⟩ ⟨y', h', c', hcNonzero, e'⟩ =>
   ⟨toTensor2 y y', fun _ => mul_mem (h _) (h' _), c * c', mul_ne_zero c0 hcNonzero, by rw [e, e']; exact funext fun _ => mul_mul_mul_comm _ _ _ _⟩
-theorem corresponds_tensor_pow (e : ℕ) : Corresponds k x → Corresponds k (degree_le_of_bounded_shear e x) := fun ⟨y, h, c, c0, e'⟩ =>
-  ⟨degree_le_of_bounded_shear e y, fun _ => prod_mem fun _ _ => h _, c ^ e, pow_ne_zero _ c0, by rw [e']; exact funext fun _ => by simp [degree_le_of_bounded_shear, Finset.prod_mul_distrib]⟩
+theorem corresponds_tensor_pow (e : ℕ) : Corresponds k x → Corresponds k (tensorPower e x) := fun ⟨y, h, c, c0, e'⟩ =>
+  ⟨tensorPower e y, fun _ => prod_mem fun _ _ => h _, c ^ e, pow_ne_zero _ c0, by rw [e']; exact funext fun _ => by simp [tensorPower, Finset.prod_mul_distrib]⟩
 theorem corresponds_conjugate_tensor (hF : ∀ z ∈ k, z ∈ F ∧ s z ∈ F) : Corresponds k x → Corresponds k x' → Corresponds F (toTensor2 x (s ∘ x')) := fun ⟨y, h, p⟩ ⟨y', h', c, c0, e⟩ => corresponds_tensor ⟨y, fun i => (hF _ (h i)).1, p⟩
   ⟨s ∘ y', fun i => (hF _ (h' i)).2, s c, (map_ne_zero s).2 c0, by rw [e]; exact funext fun _ => map_mul s _ _⟩
 theorem corresponds_smul_reindex {c : Q} (c0 : c ≠ 0) (j : κ → ι) : Corresponds k x → Corresponds k fun l => c * x (j l) := fun ⟨y, h, d, d0, e⟩ =>
   ⟨y ∘ j, fun _ => h _, c * d, mul_ne_zero c0 d0, by rw [e]; exact funext fun _ => (mul_assoc _ _ _).symm⟩
-theorem tensor_pow_ne_zero2 (e : ℕ) (h : x ≠ 0) : degree_le_of_bounded_shear e x ≠ 0 := (Function.ne_iff.1 h).elim fun i n z => Finset.prod_ne_zero_iff.2 (fun _ _ => n) (congrFun z fun _ => i)
+theorem tensor_pow_ne_zero2 (e : ℕ) (h : x ≠ 0) : tensorPower e x ≠ 0 := (Function.ne_iff.1 h).elim fun i n z => Finset.prod_ne_zero_iff.2 (fun _ _ => n) (congrFun z fun _ => i)
 theorem homogeneous_evaluation_span_comp (φ : Z' → Z) : homogeneousEvaluationSpan e (fun z => y (φ z)) = (homogeneousEvaluationSpan e y).map (LinearMap.funLeft Q Q φ) := by
   rw [homogeneousEvaluationSpan, homogeneousEvaluationSpan, Submodule.map_span, ← Set.range_comp]
   rfl
@@ -209,42 +209,42 @@ theorem mul_mem_homogeneous_evaluation_span {f g : Z → Q} (a : f ∈ homogeneo
   rw [homogeneousEvaluationSpan, homogeneousEvaluationSpan, Submodule.span_mul_span] at this
   refine Submodule.span_mono ?_ this
   rintro _ ⟨_, ⟨u, rfl⟩, _, ⟨w, rfl⟩, rfl⟩
-  exact ⟨Fin.append u w, funext fun z => by simp [degree_le_of_bounded_shear, Fin.prod_univ_add]⟩
+  exact ⟨Fin.append u w, funext fun z => by simp [tensorPower, Fin.prod_univ_add]⟩
 theorem prod_mem_homogeneous_evaluation_span (g : Fin e → Z → Q) (h : ∀ i, g i ∈ homogeneousEvaluationSpan 2 y) : ∏ i, g i ∈ homogeneousEvaluationSpan (2 * e) y := by
   induction e with
-  | zero => exact Submodule.subset_span ⟨![], funext fun z => by simp [degree_le_of_bounded_shear]⟩
+  | zero => exact Submodule.subset_span ⟨![], funext fun z => by simp [tensorPower]⟩
   | succ e ih => rw [Fin.prod_univ_castSucc]; exact mul_mem_homogeneous_evaluation_span (ih _ fun i => h _) (h _)
 variable [Fintype ι] [Fintype κ]
 theorem corresponds_mulVec {A : Matrix κ ι Q} (m : ∀ i, Support2 k (A i)) : Corresponds k x → Corresponds k (A *ᵥ x) := fun ⟨y, h, c, c0, e⟩ =>
   ⟨A *ᵥ y, fun i => sum_mem fun j _ => mul_mem (m i j) (h j), c, c0, by rw [e, mulVec_smul]⟩
 theorem mem_homogeneous_span_of_linear_combination {f : Z → Q} (c : κ → Q) (g : κ → Z → Q) (h : ∀ j, g j ∈ homogeneousEvaluationSpan e y) (e1 : ∀ z, f z = ∑ j, c j * g j z) : f ∈ homogeneousEvaluationSpan e y :=
   (show ∑ j, c j • g j = f from funext fun z => by simp [e1]) ▸ sum_mem fun j _ => Submodule.smul_mem _ _ (h j)
-theorem exists_coeffs_of_mem_monomial_span {f : Z → Q} (h : f ∈ homogeneousEvaluationSpan e y) : ∃ p : HomogeneousFormCoeffs e ι, ∀ z, f z = p ⬝ᵥ degree_le_of_bounded_shear e (y z) := ((Submodule.mem_span_range_iff_exists_fun Q).1 h).imp fun p e z => by
+theorem exists_coeffs_of_mem_monomial_span {f : Z → Q} (h : f ∈ homogeneousEvaluationSpan e y) : ∃ p : HomogeneousFormCoeffs e ι, ∀ z, f z = p ⬝ᵥ tensorPower e (y z) := ((Submodule.mem_span_range_iff_exists_fun Q).1 h).imp fun p e z => by
   simp [← e, dotProduct]
 theorem monomial_span_rank_mono {A B : Set Z} (h : A ⊆ B) : spanRank2 e y A ≤ spanRank2 e y B := by
   have : Module.Finite Q (homogeneousEvaluationSpan e fun z : B => y z) := .span_of_finite _ (Set.finite_range _)
   exact (congrArg (fun U : Submodule Q (A → Q) => Module.finrank Q U) (homogeneous_evaluation_span_comp (y := fun z : B => y z) (Set.inclusion h))).trans_le (Submodule.finrank_map_le _ _)
 theorem hAction4 (hk : ProjectiveHeightLaws) {x' : ι → Q} (n : x ≠ 0) (n' : x' ≠ 0) {c : Q} (c0 : c ≠ 0) (j : κ → _) {H : ℝ} (h : ht x ≤ H) (h' : ht x' ≤ H) :
-    ht (fun l => c * toTensor2 (degree_le_of_bounded_shear e x) (degree_le_of_bounded_shear e' x') (j l)) ≤ (e + e' : ℕ) * H := by
-  refine ((hk _ _ (c • toTensor2 (degree_le_of_bounded_shear e x) (degree_le_of_bounded_shear e' x')) _).2.2.2.2.2.1 fun l => .inr ⟨j l, 1, IsOfFinOrder.one, (one_mul _).symm⟩).trans ?_
+    ht (fun l => c * toTensor2 (tensorPower e x) (tensorPower e' x') (j l)) ≤ (e + e' : ℕ) * H := by
+  refine ((hk _ _ (c • toTensor2 (tensorPower e x) (tensorPower e' x')) _).2.2.2.2.2.1 fun l => .inr ⟨j l, 1, IsOfFinOrder.one, (one_mul _).symm⟩).trans ?_
   rw [(hk _ ι _ x).2.1 _ ⟨c, c0, rfl⟩, (hk _ _ _ _).2.2.2.1 (tensor_pow_ne_zero2 e n) (tensor_pow_ne_zero2 e' n'), (hk _ _ x x).2.2.2.2.1, (hk _ _ x' x).2.2.2.2.1, Nat.cast_add, add_mul]
   gcongr
 theorem conjugate_product_mem_monomial_span {x : T → ι → Q} (A : Matrix (Fin 2) (Fin e → ι) Q) (μ : Fin 2 → Q) (i j : Fin 2) :
-    (fun w : T × T => (μ * A *ᵥ degree_le_of_bounded_shear e (x w.1)) i * (s ∘ (μ * A *ᵥ degree_le_of_bounded_shear e (x w.2))) j) ∈ homogeneousEvaluationSpan e (hGram x s) :=
+    (fun w : T × T => (μ * A *ᵥ tensorPower e (x w.1)) i * (s ∘ (μ * A *ᵥ tensorPower e (x w.2))) j) ∈ homogeneousEvaluationSpan e (hGram x s) :=
   mem_homogeneous_span_of_linear_combination (fun u : (Fin e → ι) × (Fin e → ι) => μ i * A i u.1 * s (μ j * A j u.2)) _ (fun u => Submodule.subset_span ⟨fun n => (u.1 n, u.2 n), rfl⟩) fun w => by
-    simp only [Pi.mul_apply, Function.comp_apply, mulVec, dotProduct, Finset.mul_sum, map_sum, Finset.sum_mul, Fintype.sum_prod_type_right, degree_le_of_bounded_shear, hGram, toTensor2, map_mul, map_prod,
+    simp only [Pi.mul_apply, Function.comp_apply, mulVec, dotProduct, Finset.mul_sum, map_sum, Finset.sum_mul, Fintype.sum_prod_type_right, tensorPower, hGram, toTensor2, map_mul, map_prod,
       Finset.prod_mul_distrib]
     exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 variable [AddCommGroup T] [AddCommGroup G]
 theorem vanish_on_closure_of_bounded_signed_sums (vanishing_on_generated_subgroup : BihomogeneousVanishingPropagation) {y : G → ι → Q} {L : BiquadraticMatrix ι} (hBasis22 : ProjectiveAdditionLaw y L) (φ : T →+ G) (z : G) {S : Set T} {W : ℕ} (hW : (2 * (2 * e) + 1) ^ Fintype.card ι ≤ W) (p : HomogeneousFormCoeffs e ι)
-    (h : ∀ a ∈ boundedSignedSums S W, p ⬝ᵥ degree_le_of_bounded_shear e (y (φ a + z)) = 0) : ∀ a ∈ AddSubgroup.closure S, p ⬝ᵥ degree_le_of_bounded_shear e (y (φ a + z)) = 0 := fun a m => by
+    (h : ∀ a ∈ boundedSignedSums S W, p ⬝ᵥ tensorPower e (y (φ a + z)) = 0) : ∀ a ∈ AddSubgroup.closure S, p ⬝ᵥ tensorPower e (y (φ a + z)) = 0 := fun a m => by
   have c' : ProjectiveAdditionLaw (fun a => y (φ a)) L := ⟨fun _ => hBasis22.ne _, fun a b => by rw [map_add, map_sub]; exact hBasis22.add _ _⟩
   obtain ⟨j, hj⟩ := Function.ne_iff.1 (hBasis22.ne (φ a - z))
   obtain ⟨q, hq⟩ := exists_coeffs_of_mem_monomial_span (mem_homogeneous_span_of_linear_combination (y := fun a => y (φ a)) p (fun u => ∏ i, fun a => extendedGroupLaw L (y (φ a)) (y z) (u i, j)) (fun u => prod_mem_homogeneous_evaluation_span _ fun i =>
-    mem_homogeneous_span_of_linear_combination (fun w => L (u i, j) w * degree_le_of_bounded_shear 2 (y z) w.2) _ (fun w => Submodule.subset_span ⟨w.1, rfl⟩) fun a => Finset.sum_congr rfl fun w _ => by unfold toTensor2; ring) fun _ => rfl)
-  have k : ∀ a, ∃ c ≠ 0, (fun w => q w.1) ⬝ᵥ toTensor2 (degree_le_of_bounded_shear (2 * e) (y (φ a))) (degree_le_of_bounded_shear 0 (y (φ a))) = (c * y (φ a - z) j) ^ e * p ⬝ᵥ degree_le_of_bounded_shear e (y (φ a + z)) := fun a =>
-    (hBasis22.add (φ a) z).imp fun c h => ⟨h.1, Eq.trans (by simp [dotProduct, toTensor2, degree_le_of_bounded_shear, Fintype.sum_prod_type]) ((hq a).symm.trans (by
-      simp only [Finset.prod_apply, h.2, Pi.smul_apply, smul_eq_mul, toTensor2, dotProduct, degree_le_of_bounded_shear, Finset.prod_mul_distrib, Finset.mul_sum, Finset.prod_const, Finset.card_fin]
+    mem_homogeneous_span_of_linear_combination (fun w => L (u i, j) w * tensorPower 2 (y z) w.2) _ (fun w => Submodule.subset_span ⟨w.1, rfl⟩) fun a => Finset.sum_congr rfl fun w _ => by unfold toTensor2; ring) fun _ => rfl)
+  have k : ∀ a, ∃ c ≠ 0, (fun w => q w.1) ⬝ᵥ toTensor2 (tensorPower (2 * e) (y (φ a))) (tensorPower 0 (y (φ a))) = (c * y (φ a - z) j) ^ e * p ⬝ᵥ tensorPower e (y (φ a + z)) := fun a =>
+    (hBasis22.add (φ a) z).imp fun c h => ⟨h.1, Eq.trans (by simp [dotProduct, toTensor2, tensorPower, Fintype.sum_prod_type]) ((hq a).symm.trans (by
+      simp only [Finset.prod_apply, h.2, Pi.smul_apply, smul_eq_mul, toTensor2, dotProduct, tensorPower, Finset.prod_mul_distrib, Finset.mul_sum, Finset.prod_const, Finset.card_fin]
       exact Finset.sum_congr rfl fun _ _ => by ring))⟩
   obtain ⟨c, c0, e1⟩ := k a
   refine (mul_eq_zero.1 (e1.symm.trans (vanishing_on_generated_subgroup ι ι T _ _ L L _ 0 _ S c' c' (fun a ⟨l, h1, h2⟩ => ?_) a m))).resolve_left (pow_ne_zero _ (mul_ne_zero c0 hj))
@@ -376,17 +376,17 @@ theorem CanonicalHeights2.P.consequence_of_local_separation (slot_degree_growth_
   obtain rfl : (fun i => (a i, a i + b)) = z := funext hFactorEq2
   obtain rfl : (fun i => (a' i, a' i)) = z' := funext fun i => (congrArg (Prod.mk (a' i)) (add_zero (a' i)).symm).trans (ea' i)
   choose coeffIndex4 cc zeta3 c1 c2 hCorresponds2 hCoeffBound50 widthFactor using fun i => hE (a i)
-  have hCorresp : ∀ j, ∀ a ∈ boundedSignedSums S W, ∀ (m : ℕ) w, w = a + m • b → Corresponds k' (Pm j *ᵥ degree_le_of_bounded_shear (2 * l) (x w)) := fun j a h m w e => corresponds_mulVec (hPmSpec j) (corresponds_tensor_pow (2 * l) (hHtBound a h m w e).2)
+  have hCorresp : ∀ j, ∀ a ∈ boundedSignedSums S W, ∀ (m : ℕ) w, w = a + m • b → Corresponds k' (Pm j *ᵥ tensorPower (2 * l) (x w)) := fun j a h m w e => corresponds_mulVec (hPmSpec j) (corresponds_tensor_pow (2 * l) (hHtBound a h m w e).2)
   have hCoeffMem : ∀ i, cc i ∈ k' := fun i => affine_coord_mem_of_corresponds (hCorresp _ _ (ha i) 0 _ (by simp)) (hCorresponds2 i)
   refine false_of_local_separation_bounds (e := fun p => ∑ i, |Real.log (v p (cc i))|) (Δ := fun p => orthogonalityDefect (v p) (of fun i l => c (a i, a i + b) * row (hGram x s) (X ^ 33) a₁ b₁ (a i, a i + b) (j l)) +
     orthogonalityDefect (v p) (of fun i l => c (a' i, a' i) * row (hGram x s) (X ^ 33) a₁ b₁ (a' i, a' i) (j l))) hRPos31 (by omega) (show l ≤ X by omega) (by omega) ZX (hPowLeU 3 (by omega)) hP (fun p m ne => log_prime_le_coeff_sum_or_discriminant (s := s) (k := k') (c := cc) (j := coeffIndex4) (ζ := zeta3) (v1 p m).1 pl ne (v1 p m).2.1 (v1 p m).2.2
     (fun z h h' => by rw [← v3 p m z h]; exact v2 p m z h') hF ((val F _ hFSpec hFinrankLe).1 p _ (v1 p m)).1 ((val k' _ fd hFinrankLeSq).1 p _ (v1 p m)).2 ((val F _ hFSpec hFinrankLe).1 p _ (v1 p m)).2
-    (fun j i => Pm j *ᵥ degree_le_of_bounded_shear _ (x (a i))) (fun j i => Pm j *ᵥ degree_le_of_bounded_shear _ (x (a i + b))) (fun j i => Pm j *ᵥ degree_le_of_bounded_shear _ (x (a' i))) (fun j i => hCorresp j _ (ha i) 1 _ (by simp))
+    (fun j i => Pm j *ᵥ tensorPower _ (x (a i))) (fun j i => Pm j *ᵥ tensorPower _ (x (a i + b))) (fun j i => Pm j *ᵥ tensorPower _ (x (a' i))) (fun j i => hCorresp j _ (ha i) 1 _ (by simp))
     (fun j i => hCorresp j _ (ha' i) 0 _ (by simp)) (fun i => ⟨hCoeffMem i, c1 i, c2 i, hCorresponds2 i, hCoeffBound50 i⟩) hRPos31 ((Nat.mul_le_mul_right _ (hn.trans (Nat.pow_le_pow_left hLLe9 3))).trans hMemPow)
     (hr.trans (Nat.mul_le_mul_left _ (monomial_span_rank_mono (Set.subset_union_right (s := degree4 (boundedSignedSums S W) b))))) fun j₀ μ ϖ I =>
       lex _ _ (hGram x s) (degree4 (boundedSignedSums S W) b ∪ degree4 (boundedSignedSums S W) 0) p (v p) r K (X ^ 84) (2 * l) (fun l w => c w * row (hGram x s) (X ^ 33) a₁ b₁ w (j l))
-        (fun i => (a i, a i + b)) (fun i => (a' i, a' i)) (fun w => μ * Pm j₀ *ᵥ degree_le_of_bounded_shear _ (x w.1))
-        (fun w => s ∘ (μ * Pm j₀ *ᵥ degree_le_of_bounded_shear _ (x w.2))) ϖ I (v1 p m) hBasis22.ne (fun i => ⟨.inl (hz i).1, .inr (hz i).2⟩) d1 d2 (fun f h => sp f (hc.ge h)) (conjugate_product_mem_monomial_span (Pm j₀) μ))
+        (fun i => (a i, a i + b)) (fun i => (a' i, a' i)) (fun w => μ * Pm j₀ *ᵥ tensorPower _ (x w.1))
+        (fun w => s ∘ (μ * Pm j₀ *ᵥ tensorPower _ (x w.2))) ϖ I (v1 p m) hBasis22.ne (fun i => ⟨.inl (hz i).1, .inr (hz i).2⟩) d1 d2 (fun f h => sp f (hc.ge h)) (conjugate_product_mem_monomial_span (Pm j₀) μ))
     (fun P' hMem137 => ?_) fun P' hMem137 => Finset.sum_add_distrib.trans_le ((add_le_add (hDetOne P' hMem137) (hDetZero P' hMem137)).trans_eq (two_mul _).symm)
   rw [Finset.sum_comm]
   refine (Finset.sum_le_card_nsmul _ _ _ fun i _ => ((val k' _ fd hFinrankLeSq).2 _ (hCoeffMem i) (c1 i) P' v fun p m => v1 p (hMem137 m)).trans ?_).trans_eq (by rw [Finset.card_fin, nsmul_eq_mul])

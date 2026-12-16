@@ -56,7 +56,7 @@ theorem profile_approx_of_band_approximant (hH : Quantitative2.BandApproximantEx
       have hZCubeLeFifth : E.Z ^ 3 ≤ E.Z ^ 5 := pow_le_pow_right₀ hOneLeZ (by norm_num)
       exact_mod_cast (hr.trans hZCubeLeFifth).trans (Nat.le_ceil _)
     set A : Fin 2 → SampleDomain → ResidueVector E.w.D E.top := fun j ω =>
-      coordReduce (E.w.right_independent_of_basis_change 1) E.top (E.w.galoisIntegerLift 1 K.Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 (K.H j) ω) with hA
+      coordReduce (E.w.galoisConjugateBasis 1) E.top (E.w.galoisIntegerLift 1 K.Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 (K.H j) ω) with hA
     have hPairNondeg : ∀ j : Fin 2, Uniform2 fun ω => (K.Ê ω, K.H j ω) := by
       intro j
       have hU := K.exists_uniform_multiplier_of_lifts
@@ -87,8 +87,8 @@ theorem profile_approx_of_band_approximant (hH : Quantitative2.BandApproximantEx
       intro j
       refine hIp E hBoundsSecond m r F h1 hM hmn hr1 hr hF cF le_rfl K j (A j) (hD j).1 ?_
       have e : (fun ω => E.w.galoisIntegerLift 1 (A j) ω ≠
-          E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) ω) =
-          fun ω => E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) ω ≠
+          E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) ω) =
+          fun ω => E.w.galoisIntegerLift 1 (rename2 (K.g j) fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) ω ≠
             E.w.galoisIntegerLift 1 K.Ê ω + ((E.P ^ r : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 (K.H j) ω := by
         funext ω
         rw [(hD j).2 ω, ne_comm]

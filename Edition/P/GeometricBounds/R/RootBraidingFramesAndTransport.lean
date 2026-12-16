@@ -83,7 +83,7 @@ def RootCoveringProps : Prop := ∀ k d : ℕ, 0 < k →
     {w | (w.1.F w.2).Separable} ∧ IsOpen {w : WeightedPlaneAndMonicCoefficients k d × ℂ | (w.1.F w.2).Separable} ∧ ∀ u : WeightedPlaneAndMonicCoefficients k d,
   (∀ T, (u.F T).Monic ∧ (u.F T).natDegree = k) ∧ {T | ¬(u.F T).Separable}.Finite ∧
   (∃ ρ : ℝ, ∀ᶠ u' in 𝓝 u, ∀ T, ρ < ‖T‖ → (u'.F T).Separable) ∧ (∀ β, (u.F β).Separable → u.HasLocalBranchCount β k) ∧
-  ∀ (O : Set ℂ) (Y : ℂ → ℂ), IsOpen O → ContinuousOn Y O → (∀ T ∈ O, (T, Y T) ∈ u.saturated_of_lift_base O) → DifferentiableOn ℂ Y O
+  ∀ (O : Set ℂ) (Y : ℂ → ℂ), IsOpen O → ContinuousOn Y O → (∀ T ∈ O, (T, Y T) ∈ u.separableRootLocus O) → DifferentiableOn ℂ Y O
 
 def largeRootUniformization : Prop := ∀ k d : ℕ, 0 < k → ∃ (ρ : WeightedPlaneAndMonicCoefficients k d → ℝ) (W : WeightedPlaneAndMonicCoefficients k d × ℂ → ℂ), Continuous ρ ∧
   ContinuousOn W {w | ρ w.1 < ‖w.2‖} ∧ ∀ u t, ρ u < ‖t‖ → t ≠ 0 ∧ (u.F (t ^ k)).Separable ∧
@@ -111,11 +111,11 @@ def frameLocalCycleStructure : Prop := ∀ (k d : ℕ) (S : Frame k d) (u : Weig
   u.HasLocalBranchCount β (Nat.card (Quot fun v w => (S.M u a b h' * (S.M u a b h)⁻¹) v = w)) ∧ ∀ᶠ r in 𝓝[>] (0 : ℝ),
     ∀ x t j j', (⟨x, t⟩ : ℂ) ∈ ball β r → x ≠ β.re →
       (if x < β.re then (S.M u a b h)⁻¹ * S.M u a b h' else S.M u a b h' * (S.M u a b h)⁻¹).SameCycle j j' →
-        (⟨x, t⟩, S.Y j' (u, x, t)) ∈ connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (⟨x, t⟩, S.Y j (u, x, t))
+        (⟨x, t⟩, S.Y j' (u, x, t)) ∈ connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (⟨x, t⟩, S.Y j (u, x, t))
 
 def frameLocallyConstantExtension : Prop := ∀ (k d : ℕ) (S : Frame k d) (u : WeightedPlaneAndMonicCoefficients k d) (a b : ℝ) (l : Fin k → ℂ), 0 < k →
   (∀ a' b' h j, a < a' → b' < b → IsSeparableRectangle u a' b' h → l (S.M u a' b' h j) = l j) → ∃ e : ℂ × ℂ → ℂ,
-    (∀ z ∈ u.saturated_of_lift_base {T | T.re ∈ Ioo a b}, e z ∈ range l ∧ ∀ᶠ z' in 𝓝[u.saturated_of_lift_base univ] z, e z' = e z) ∧
+    (∀ z ∈ u.separableRootLocus {T | T.re ∈ Ioo a b}, e z ∈ range l ∧ ∀ᶠ z' in 𝓝[u.separableRootLocus univ] z, e z' = e z) ∧
     ∀ x ∈ Ioo a b, (∀ t, IsSeparableAt u x t) → ∀ t j, e (⟨x, t⟩, S.Y j (u, x, t)) = l j
 
 def ScaleActionProps : Prop := ∀ k d : ℕ, AnalyticOnNhd ℂ (fun w : ℂ × WeightedPlaneAndMonicCoefficients k d => WeightedPlaneAndMonicCoefficients.scale_transfer_props w.1 w.2) univ ∧

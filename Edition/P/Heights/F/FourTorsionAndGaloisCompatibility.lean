@@ -84,7 +84,7 @@ theorem CanonicalHeights2.P.preserves_pairing_of_additivity (periodPoints2 : Can
   intro K _ A m c s ψ hψ γ a a' r
   have hLCastNe : (s.l : ℚ) ≠ 0 := Nat.cast_ne_zero.2 s.un.iso.ne
   obtain ⟨b, rfl⟩ : ∃ b, a = s.l • b := ⟨(s.l : ℚ)⁻¹ • a, by rw [← Nat.cast_smul_eq_nsmul ℚ, smul_inv_smul₀ hLCastNe]⟩
-  obtain ⟨b', r'⟩ := s.un.exists_model_with_given_periods.exists_galois_image_lift (CanonicalHeights2.is_galois_of_algebraic_alg_closed s.le γ) b
+  obtain ⟨b', r'⟩ := s.un.exists_model_with_given_periods.exists_galois_image_lift (CanonicalHeights2.toAbsoluteGaloisGroup s.le γ) b
   have hDiffMem : ψ (a' - s.l • b') ∈ intLattice _ := hψ.2 _ (by rw [map_sub, map_nsmul, ← r, ← r', map_nsmul, smul_comm, sub_self])
   obtain ⟨N, hNPos, z⟩ := exists_ne_zero_smul_map_eq_zero s.un.exists_model_with_given_periods (s.l • b)
   have hNsmulMem : N • ψ (s.l • b) ∈ intLattice _ := map_nsmul ψ N _ ▸ hψ.2 _ ((map_nsmul _ _ _).trans z)
@@ -92,7 +92,7 @@ theorem CanonicalHeights2.P.preserves_pairing_of_additivity (periodPoints2 : Can
   rw [(level_four_theta_of_hermitian_lifts _ _ _ _ _ _ s.hFinMod s.k fun t n n0 => (s.law t n n0).imp fun _ q => ⟨q.1, q.2.1, trivial⟩).2 γ N U _ hNPos u1 hUSpec hNsmulMem]
   refine remaining_condition periodPoints2 projective_coordinates_of_three_term s.hFinMod ?_
   have hLowMem : ψ (s.l • b') - U (ψ (s.l • b)) ∈ intLattice _ := s.un.low _ fun i => by
-    have q := perm_apply_eq_of_fixes_torsion s.un.exists_model_with_given_periods (CanonicalHeights2.is_galois_of_algebraic_alg_closed s.le γ) (fun P p => s.fix γ P (by rw [show 8 = 4 * 2 from rfl, mul_nsmul, p, smul_zero]))
+    have q := perm_apply_eq_of_fixes_torsion s.un.exists_model_with_given_periods (CanonicalHeights2.toAbsoluteGaloisGroup s.le γ) (fun P p => s.fix γ P (by rw [show 8 = 4 * 2 from rfl, mul_nsmul, p, smul_zero]))
       ⟨s.l • (s.φ i ∘ₗ ψ), nsmul_mem ((mem_centralizer_iff_period_compatible s.X.hFinMod.sg).2 (period_compatible_comp hψ.1 (s.un.iso.lin i))) _⟩ (fun x p => s.un.up _ (hψ.2 x p) i) r'
     rw [map_sub, map_sub, ← hUBound _ hNsmulMem i, map_nsmul ψ, map_nsmul ψ, map_nsmul (s.φ i), map_nsmul (s.φ i)]
     exact sub_eq_zero.2 q.symm

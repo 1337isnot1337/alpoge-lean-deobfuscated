@@ -50,8 +50,8 @@ private theorem _root_.ArithmeticCore.Scales.eventually_weighted_bound {C₀ : �
 variable (hA : DegreeEstimates d C) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
 include hA
 private theorem _root_.ArithmeticCore.Scales.eventually_exists_rational_approx (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → norm2 (A.F x) ^ 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
-    ∃ w, IsRat d w ((ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → norm2 (A.F x) ^ 2 ≤ (ArithmeticCore.Scales.tOfScale s) ^ 2 →
+    ∃ w, IsRat d w ((ArithmeticCore.Scales.tOfScale s) ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_invLambdaPow_bounds 2 c (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_log 121 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
@@ -60,13 +60,13 @@ private theorem _root_.ArithmeticCore.Scales.eventually_exists_rational_approx (
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))]
     with s clip ⟨δ₀, δ₁, δ₂⟩ ht hl hC hl₁ x hx norm
   clear hBeLower2
-  have hn : norm2 (A.F x) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) := (pow_le_pow_iff_left₀ (normOf_nonneg _) (by linarith) two_ne_zero).1 norm
-  obtain ⟨a, ha⟩ : ∃ a : ℝ≥0, (a : ℝ) = (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 - 1 := ⟨⟨_, by nlinarith⟩, rfl⟩
-  have hScaleBound : 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) * norm2 (A.F x) ≤ a := by
-    have root : 11 ≤ √(ArithmeticCore.Scales.encoding_of_combined_input s) := Real.le_sqrt_of_sq_le (by linarith)
-    have sq : √(ArithmeticCore.Scales.encoding_of_combined_input s) * √(ArithmeticCore.Scales.encoding_of_combined_input s) = (ArithmeticCore.Scales.encoding_of_combined_input s) := Real.mul_self_sqrt (by linarith)
-    calc 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) * norm2 (A.F x) ≤ 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) * (ArithmeticCore.Scales.encoding_of_combined_input s) := by gcongr
-      _ ≤ ((ArithmeticCore.Scales.encoding_of_combined_input s) - 1) * (ArithmeticCore.Scales.encoding_of_combined_input s) := by gcongr; nlinarith
+  have hn : norm2 (A.F x) ≤ (ArithmeticCore.Scales.tOfScale s) := (pow_le_pow_iff_left₀ (normOf_nonneg _) (by linarith) two_ne_zero).1 norm
+  obtain ⟨a, ha⟩ : ∃ a : ℝ≥0, (a : ℝ) = (ArithmeticCore.Scales.tOfScale s) ^ 2 - 1 := ⟨⟨_, by nlinarith⟩, rfl⟩
+  have hScaleBound : 10 * √(ArithmeticCore.Scales.tOfScale s) * norm2 (A.F x) ≤ a := by
+    have root : 11 ≤ √(ArithmeticCore.Scales.tOfScale s) := Real.le_sqrt_of_sq_le (by linarith)
+    have sq : √(ArithmeticCore.Scales.tOfScale s) * √(ArithmeticCore.Scales.tOfScale s) = (ArithmeticCore.Scales.tOfScale s) := Real.mul_self_sqrt (by linarith)
+    calc 10 * √(ArithmeticCore.Scales.tOfScale s) * norm2 (A.F x) ≤ 10 * √(ArithmeticCore.Scales.tOfScale s) * (ArithmeticCore.Scales.tOfScale s) := by gcongr
+      _ ≤ ((ArithmeticCore.Scales.tOfScale s) - 1) * (ArithmeticCore.Scales.tOfScale s) := by gcongr; nlinarith
       _ ≤ a := by nlinarith
   have tail := clip (A.F x) a (gaussian_moments_of_adapted hx) (by linarith [le_self_pow₀ hl₁ (c.add_one_ne_zero)]) hScaleBound
   obtain ⟨fin, height⟩ := hA.discretization x _ 0 δ₀ a hx
@@ -79,16 +79,16 @@ private theorem _root_.ArithmeticCore.Scales.eventually_exists_rational_approx (
     linarith [dist_triangle_left (((A.F x).discretize _ 0 δ₀).truncate2 a) (A.F x) ((A.F x).truncate2 a)]
   obtain ⟨center2, mean⟩ := dist_center_le (mass_sub_eq_one A) (((A.F x).discretize _ 0 δ₀).truncate2 a) (A.toEquivariantModel.degree_norm_embed hx).1
   refine ⟨_, (IsRat.centerByFirstMoment hA fin (isBoundedBy_truncate a _)).mono (by linarith) (height.trans ?_), center2.trans controlled_approx_of_same_point⟩
-  have := mul_le_mul_of_nonneg_left (show norm2 (A.F x) + s.invLambdaPow (c + 1) ≤ 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) by linarith) hA.nonneg
+  have := mul_le_mul_of_nonneg_left (show norm2 (A.F x) + s.invLambdaPow (c + 1) ≤ 2 * (ArithmeticCore.Scales.tOfScale s) by linarith) hA.nonneg
   rw [pow_one] at hC ⊢
   linarith
 theorem _root_.ArithmeticCore.Scales.exists_rat_approx_partitionElement (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {Γ : Type} (Z : SampleDomain → Γ), Loc Z → H Z ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
-    ∃ w, IsRat d w ((ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (s.lam ^ C') ∧ dist w (partitionValue A.toEquivariantModel Z) ≤ s.invLambdaPow c) :=
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {Γ : Type} (Z : SampleDomain → Γ), Loc Z → H Z ≤ (ArithmeticCore.Scales.tOfScale s) ^ 2 →
+    ∃ w, IsRat d w ((ArithmeticCore.Scales.tOfScale s) ^ 2) (s.lam ^ C') ∧ dist w (partitionValue A.toEquivariantModel Z) ≤ s.invLambdaPow c) :=
   ⟨1, rfl, (ArithmeticCore.Scales.eventually_exists_rational_approx hA c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))).mono fun _ h _ _ hMem hH => h _ (partitionPath_isAdapted hMem) ((normFromZero_partitionElement_sq hMem).trans_le hH)⟩
 theorem _root_.ArithmeticCore.Scales.exists_rat_approx_indexElement (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ I : Finset CoordSlot, H (restrictTo I) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 →
-    ∃ w, IsRat d w ((ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (s.lam ^ C') ∧ dist w (indexElement A.toEquivariantModel I) ≤ s.invLambdaPow c) :=
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ I : Finset CoordSlot, H (restrictTo I) ≤ (ArithmeticCore.Scales.tOfScale s) ^ 2 →
+    ∃ w, IsRat d w ((ArithmeticCore.Scales.tOfScale s) ^ 2) (s.lam ^ C') ∧ dist w (indexElement A.toEquivariantModel I) ≤ s.invLambdaPow c) :=
   ⟨1, rfl, (ArithmeticCore.Scales.eventually_exists_rational_approx hA c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))).mono fun _ h I hH => h _ (negStep_top_adapted I) ((indexElement_moments_and_norm_sq I).2.trans_le hH)⟩
 include h₀
 private theorem _root_.ArithmeticCore.Scales.eventually_reduce_box_close (c : ℕ)

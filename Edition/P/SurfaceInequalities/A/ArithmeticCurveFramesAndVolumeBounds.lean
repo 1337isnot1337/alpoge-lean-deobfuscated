@@ -78,10 +78,10 @@ def Auxiliary5 {r : ℕ} (u : Fin r → Fin s → Qbar) (ε A : ℝ) : Prop := �
   (Function.support fun v => y (T.fin v)).Finite → (Function.support fun v => l (T.fin v)).Finite →
   (∀ v ∈ Set.range T.inf ∪ Set.range T.fin, ∀ Q : Fin (dim g m) → Place5 Qbar K, (∀ j, (Q j).OrderAtLeast3 0 X.x) →
     Real.exp (l v) * weightedEvaluationDet v X b m f Q ≤ 1) →
-  (∀ v, (2 * g - 2) * exists_prime_valuation_of_not_integral (T.inf v) b u r ≤ y (T.inf v)) →
-  (∀ v, (2 * g - 2) * exists_prime_valuation_of_not_integral (T.fin v) b u r ≤ y (T.fin v) ∨ T.fin v (N₀.factorial : Qbar) = 1 ∧ ∃ (ν : Fin g) (θ : ℝ),
+  (∀ v, (2 * g - 2) * logSupDividedDifferenceDet (T.inf v) b u r ≤ y (T.inf v)) →
+  (∀ v, (2 * g - 2) * logSupDividedDifferenceDet (T.fin v) b u r ≤ y (T.fin v) ∨ T.fin v (N₀.factorial : Qbar) = 1 ∧ ∃ (ν : Fin g) (θ : ℝ),
     0 ≤ θ ∧ ApproximationCondition (T.fin v) X b n₀ n₁ (fun w i => ∑ j, up (c ν w i j) • e w j) (up (q ν)) ν u 0 θ ∧
-    (2 * g - 2) * (θ + exists_prime_valuation_of_not_integral (T.fin v) b u r - exists_prime_valuation_of_not_integral (T.fin v) b u 1) + 3 * ν * localContribution2 (T.fin v) (up (q ν)) ≤ y (T.fin v)) →
+    (2 * g - 2) * (θ + logSupDividedDifferenceDet (T.fin v) b u r - logSupDividedDifferenceDet (T.fin v) b u 1) + 3 * ν * localContribution2 (T.fin v) (up (q ν)) ≤ y (T.fin v)) →
     T.total_layout_size_le l ≤ m * (m - 1) / 2 * T.total_layout_size_le y + finrank ℚ E * (A + ε * h)
 
 end

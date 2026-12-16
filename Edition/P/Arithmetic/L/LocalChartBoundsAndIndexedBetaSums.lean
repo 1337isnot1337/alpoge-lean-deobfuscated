@@ -145,24 +145,24 @@ theorem infinite_place_chart_bound_from_growth : InfinitePlaceChartBoundFromGrow
       (infinite_place_chart_matrix_le d ch w hℓ (fun l a => (hMin.2.2.1 l a).2 w) hKindNe hReal3 j₀)
   have hFactorEntry := hfac (j.getD 0)
   rcases i with (((_ | l) | l) | ⟨_ | l, i⟩) | _ | q
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3] using huw
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3] using (hEdgeExpansion l).1
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, hBoundThird, Sum.elim_inl,
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3] using huw
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3] using (hEdgeExpansion l).1
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, hBoundThird, Sum.elim_inl,
       Sum.elim_inr, Option.getD, ↓reduceIte]
     convert (hEdgeExpansion l).2 using 2
     simp only [pow_one, zpow_add₀ hUPos, zpow_one, zpow_neg, div_eq_mul_inv, mul_inv, inv_inv]
     ring
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hFactorEntry.1 _ _ | simp
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hFactorEntry.1 _ _ | simp
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, HeightSetup.inverseScale2, order4, hReal3,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, HeightSetup.inverseScale2, order4, hReal3,
       Sum.elim_inr, Option.elim, ↓reduceIte]
     rw [map_inv₀, InfinitePlace.map_natCast]
     exact inv_le_one_of_one_le₀ (by exact_mod_cast one_le_scale2 d)
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hFactorEntry.2 q.1 q.2
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hFactorEntry.2 q.1 q.2
 
 end ArithmeticCore.FixedDegree2
 
@@ -250,22 +250,22 @@ theorem finite_place_chart_bound2 : FinitePlaceChartBound := by
     exact pivoted_factors_le_one hMinorBound4 hFactorization14 (fun x y => w.add_le x y) (hM j₀)
   have hFactorEntry := hfac (j.getD 0)
   rcases i with (((_ | l) | l) | ⟨_ | l, i⟩) | _ | q
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3] using huw
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3] using (hEdgeExpansion l).1
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3] using huw
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3] using (hEdgeExpansion l).1
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     convert (hEdgeExpansion l).2 using 2
     by_cases hKindTwo : (d.κ₁ w).kind = 2 <;>
       simp only [hKindTwo, ↓reduceIte, pow_one, pow_zero, add_zero, zpow_add₀ hUPos, zpow_one, zpow_neg,
         div_eq_mul_inv, mul_inv, inv_inv] <;> ring
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hFactorEntry.1 _ _ | simp
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, order4, hReal3, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hFactorEntry.1 _ _ | simp
-  · simp [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3, HeightSetup.inverseScale2, order4, hReal3]
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hFactorEntry.2 q.1 q.2
+  · simp [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3, HeightSetup.inverseScale2, order4, hReal3]
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.evaluationData3] using hFactorEntry.2 q.1 q.2
 
 end ArithmeticCore.FixedDegree2
 

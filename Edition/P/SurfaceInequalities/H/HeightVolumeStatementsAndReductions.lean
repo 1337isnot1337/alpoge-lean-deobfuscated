@@ -37,7 +37,7 @@ def EvaluationSurjectivity : Prop := ∀ (Ω F : Type) [Field Ω] [Field F] [Alg
 def CurveDivisorFacts : Prop := ∀ (Ω F : Type) [Field Ω] [Field F] [Algebra Ω F] [IsCurveFunctionField Ω F],
   (∀ S : Finset F, HasNonzero2 S → (∀ s ∈ S, s ∈ riemannRochSpace2 Ω (divisorOfFinset Ω S)) ∧ 0 ≤ (divisorOfFinset Ω S).indexWeight ∧ ∀ P : Place5 Ω F,
     divisorOfFinset Ω S P = -low (fun s : S => (s : F)) P ∧ ∃ s ∈ S, s ≠ 0 ∧ P.order3 s = -divisorOfFinset Ω S P) ∧
-  (∀ (a : F) (E : Divisor2 Ω F), a ≠ 0 → ∀ φ, a * φ ∈ riemannRochSpace2 Ω (E - isBetweenAt_of_affine Ω a) ↔ φ ∈ riemannRochSpace2 Ω E) ∧
+  (∀ (a : F) (E : Divisor2 Ω F), a ≠ 0 → ∀ φ, a * φ ∈ riemannRochSpace2 Ω (E - principalDivisor Ω a) ↔ φ ∈ riemannRochSpace2 Ω E) ∧
   ∀ u : F, AllNonconstant Ω [u] → {c : Ω | ∃ P : Place5 Ω F, 2 ≤ P.order3 (u - algebraMap Ω F c)}.Finite ∧
     0 < (divisorOfFinset Ω {1, u}).indexWeight
 

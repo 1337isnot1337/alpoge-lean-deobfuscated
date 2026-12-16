@@ -138,7 +138,7 @@ theorem amplitude_width_le_pairing_diff (hH : Quantitative2.BandApproximantExist
   have hSingleBound := hWeightSpec6 E (hWithinBounds4 cWeight (by omega)) F hM (Pi.single j 1) hs1
   rw [F.combination_single_eq_column j] at hSingleBound
   obtain ⟨-, hNormProp, -⟩ := hSingleBound
-  have hNormEq : norm2 (F.gatheredCopy j) = F.dist_sq_le_of_segment := hCNorm E (hWithinBounds4 cNorm (by omega)) F j
+  have hNormEq : norm2 (F.gatheredCopy j) = F.evalNorm := hCNorm E (hWithinBounds4 cNorm (by omega)) F j
   obtain ⟨hPointwise9, -⟩ := hP E (hWithinBounds4 cPower (by omega)) F hM
   have hPointwiseJ := hPointwise9 j
   have hu0 : (F.p ⊞₂ F.gatheredCopy j).mean2 = 0 := by rw [Filtration2.degree_box, hp0, hNormProp, add_zero]
@@ -212,8 +212,8 @@ theorem amplitude_width_le_pairing_diff (hH : Quantitative2.BandApproximantExist
     div_le_div_of_nonneg_right hDecompNormCSqLe (by positivity)
   have hRewrittenBound := CopyFrameBounds.inv_combination_le_eight_inv hD1 hOneLeW3
   rw [← heq] at hRewrittenBound
-  have hDistSqLe : pairing2 (E.S.reduce2 (F.gatheredCopy j)) (E.S.reduce2 F.C) ≤ F.dist_sq_le_of_segment ^ 2 + e := by rw [inner_comm]; exact hpi
-  have hI : pairing2 (E.S.reduce2 F.C) (E.S.reduce2 (F.p ⊞₂ F.gatheredCopy j)) ≤ F.dist_sq_le_of_segment ^ 2 + (E.Z ^ (k + 2))⁻¹ := by
+  have hDistSqLe : pairing2 (E.S.reduce2 (F.gatheredCopy j)) (E.S.reduce2 F.C) ≤ F.evalNorm ^ 2 + e := by rw [inner_comm]; exact hpi
+  have hI : pairing2 (E.S.reduce2 F.C) (E.S.reduce2 (F.p ⊞₂ F.gatheredCopy j)) ≤ F.evalNorm ^ 2 + (E.Z ^ (k + 2))⁻¹ := by
     rw [inner_comm]
     linarith
   have hAeLe : (E.A : ℝ) * e ≤ E.g.β * (E.Z ^ (k + 2))⁻¹ := by
@@ -221,8 +221,8 @@ theorem amplitude_width_le_pairing_diff (hH : Quantitative2.BandApproximantExist
     have h1 : E.Z * e ≤ E.Z * W⁻¹ := mul_le_mul_of_nonneg_left hELeWInv hZPos.le
     have := mul_le_mul_of_nonneg_left (h1.trans hBoundChain) hBetaPos5
     linarith
-  have hLowerB : (E.A : ℝ) * F.dist_sq_le_of_segment ^ 2 - E.g.β * (E.Z ^ (k + 2))⁻¹ ≤ E.S.b (F.gatheredCopy j) (F.embeddedCopyPoint j) := by
-    have := mul_le_mul_of_nonneg_left (show F.dist_sq_le_of_segment ^ 2 - e ≤ pairing2 (F.gatheredCopy j) (F.p ⊞₂ F.gatheredCopy j) by linarith) ha0
+  have hLowerB : (E.A : ℝ) * F.evalNorm ^ 2 - E.g.β * (E.Z ^ (k + 2))⁻¹ ≤ E.S.b (F.gatheredCopy j) (F.embeddedCopyPoint j) := by
+    have := mul_le_mul_of_nonneg_left (show F.evalNorm ^ 2 - e ≤ pairing2 (F.gatheredCopy j) (F.p ⊞₂ F.gatheredCopy j) by linarith) ha0
     linarith
   have hLowDigitSum2 := CopyFrameBounds.graded_piece_map_le E k
   rw [hScaledB]
@@ -230,13 +230,13 @@ theorem amplitude_width_le_pairing_diff (hH : Quantitative2.BandApproximantExist
   have hMInvNonneg : 0 ≤ (F.M : ℝ)⁻¹ := by positivity
   have hInvMLeOne : (F.M : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hM1
   have hw0 : 0 ≤ (E.Z ^ (k + 2))⁻¹ := by positivity
-  have hUpperB : E.S.b F.C (F.embeddedCopyPoint j) ≤ (E.A : ℝ) * F.dist_sq_le_of_segment ^ 2 + ((E.A : ℝ) * (E.Z ^ (k + 2))⁻¹ + E.g.β * (E.Z ^ (k + 2))⁻¹) := by
+  have hUpperB : E.S.b F.C (F.embeddedCopyPoint j) ≤ (E.A : ℝ) * F.evalNorm ^ 2 + ((E.A : ℝ) * (E.Z ^ (k + 2))⁻¹ + E.g.β * (E.Z ^ (k + 2))⁻¹) := by
     have := mul_le_mul_of_nonneg_left hI ha0
     linarith
   have hMb := mul_le_mul_of_nonneg_left hUpperB hMInvNonneg
   have hM2 := mul_le_mul_of_nonneg_right hInvMLeOne
     (show 0 ≤ (E.A : ℝ) * (E.Z ^ (k + 2))⁻¹ + E.g.β * (E.Z ^ (k + 2))⁻¹ by positivity)
-  have hρ : (E.A : ℝ) * F.varianceTerm = (E.A : ℝ) * F.dist_sq_le_of_segment ^ 2 - (F.M : ℝ)⁻¹ * ((E.A : ℝ) * F.dist_sq_le_of_segment ^ 2) := by
+  have hρ : (E.A : ℝ) * F.varianceTerm = (E.A : ℝ) * F.evalNorm ^ 2 - (F.M : ℝ)⁻¹ * ((E.A : ℝ) * F.evalNorm ^ 2) := by
     simp only [CopyFrame.varianceTerm]; ring
   rw [hρ]
   linarith

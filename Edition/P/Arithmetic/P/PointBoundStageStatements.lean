@@ -41,11 +41,11 @@ def SpecialisedGeneratorBounds : Prop := ∀ (F γ σ E : Type) [Field F] [Numbe
   (∀ b I l k α, (q b I l k).coeff α ∈ insert 0 (y : Set E)) → ∃ z' : Fin (card σ) → γ → F,
     (∀ b k, ht (z' b k) ≤ (N + 2) ^ 6 * (h + fieldConstant2 F)) ∧
     𝒮.TangentDirectionsSpan (algebraMap F E ∘ c) t₀ hRatePos (fun b k => algebraMap F E (z' b k)) ∧
-    ∀ (t : Fin s → F) (ϑ : F), 𝒮.Regular2 c t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (z' b) ∧ ∀ I v, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 →
+    ∀ (t : Fin s → F) (ϑ : F), 𝒮.Regular2 c t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (z' b) ∧ ∀ I v, 𝒮.logDerivMinor c t ϑ I ≠ 0 →
       (∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) (I j) = 0) → ∀ l,
-        (∀ w : FinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+        (∀ w : FinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
           w (𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) l) ≤ 1) ∧
-        ∀ w : InfinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+        ∀ w : InfinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
           w (𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) v) l) ≤ Real.exp ((N + 2) ^ 6 * (h + fieldConstant2 F))
 
 def KernelGeneratorAlternative : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ)

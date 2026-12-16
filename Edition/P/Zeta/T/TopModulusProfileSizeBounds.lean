@@ -29,7 +29,7 @@ theorem card_d_le_z (E : ZeroDensityData2 L) : (Fintype.card E.w.D : ℝ) ≤ E.
 theorem card_aut_le_Z (E : ZeroDensityData2 L) : (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) ≤ E.Z := by
   have h1 : Fintype.card (L ≃ₐ[ℚ] L) = Fintype.card E.w.D := by
     rw [← Nat.card_eq_fintype_card, IsGalois.card_aut_eq_finrank, ← NumberField.RingOfIntegers.rank,
-      Module.finrank_eq_card_basis (E.w.right_independent_of_basis_change 1)]
+      Module.finrank_eq_card_basis (E.w.galoisConjugateBasis 1)]
   rw [h1]
   exact card_d_le_z E
 

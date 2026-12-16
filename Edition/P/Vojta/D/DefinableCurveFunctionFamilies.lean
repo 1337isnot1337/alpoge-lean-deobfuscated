@@ -23,7 +23,7 @@ structure PlaneCurveField : Type 1 where
 
 attribute [instance] PlaneCurveField.field PlaneCurveField.alg PlaneCurveField.saturated_of_lift_base
 
-def functionDegree (k : Type) {K : Type} [Field k] [Field K] [Algebra k K] (f : K) : ℕ := (isBetweenAt_of_affine k f).poleDegree.toNat
+def functionDegree (k : Type) {K : Type} [Field k] [Field K] [Algebra k K] (f : K) : ℕ := (principalDivisor k f).poleDegree.toNat
 
 def coordinateForm (D : ℕ) (y : ℕ × ℕ → ℂ) : MvPolynomial (Fin 2) ℂ :=
   ∑ m ∈ Finset.range (D + 1) ×ˢ Finset.range (D + 1), C (y m) * X 0 ^ m.1 * X 1 ^ m.2
@@ -42,13 +42,13 @@ end PlaneCurveField
 variable (Γ : GaussianRayAgreement) (C : ∀ π, Γ.X π → PlaneCurveField)
 
 def UniformlyFilteredDefinable : Prop := (∃ n : Γ.P → ℕ, ShiftChainCondition n ∧ ∀ π x, (C π x).HasBoundedRelation3 (n π)) ∧
-  UniformlyDefinable (Γ.discriminant_estimates_le_bound fun _ => Fin 2) fun π x => (C π x.1).IsCompatible5 x.2
+  UniformlyDefinable (Γ.adjoinCoordinates fun _ => Fin 2) fun π x => (C π x.1).IsCompatible5 x.2
 
 def definableFunctionFamily (φ : ∀ π x, (C π x).K) : Prop := (∃ e : Γ.P → ℕ, ShiftChainCondition e ∧ ∀ π x, functionDegree ℂ (φ π x) ≤ e π) ∧
-  UniformlyDefinable (Γ.withNat.discriminant_estimates_le_bound fun _ => Bool × ℕ × ℕ) fun p x => φ p.1 x.1 = (C p.1 x.1).rationalEval p.2 x.2
+  UniformlyDefinable (Γ.withNat.adjoinCoordinates fun _ => Bool × ℕ × ℕ) fun p x => φ p.1 x.1 = (C p.1 x.1).rationalEval p.2 x.2
 
 def definablePlaceFamily (Q : ∀ π x, Place5 ℂ (C π x).K) : Prop :=
-  UniformlyDefinable (Γ.withNat.discriminant_estimates_le_bound fun _ => Bool × ℕ × ℕ) fun p x => (Q p.1 x.1).OrderAtLeast3 1 ((C p.1 x.1).rationalEval p.2 x.2)
+  UniformlyDefinable (Γ.withNat.adjoinCoordinates fun _ => Bool × ℕ × ℕ) fun p x => (Q p.1 x.1).OrderAtLeast3 1 ((C p.1 x.1).rationalEval p.2 x.2)
 
 def uniformlyDefinableFunctions (W : Γ.P → Type) (φ : ∀ π x, W π → (C π x).K) : Prop :=
   definableFunctionFamily (Γ.parameterExtension W) (fun p x => C p.1 x) fun p x => φ p.1 x p.2
@@ -63,13 +63,13 @@ abbrev Hom.pullback5 (ρ : Hom Γ' Γ) (C : ∀ π, Γ.X π → PlaneCurveField)
 variable {C}
 
 theorem UniformlyFilteredDefinable.pull (h : UniformlyFilteredDefinable Γ C) (ρ : Hom Γ' Γ) : UniformlyFilteredDefinable Γ' (ρ.pullback5 C) :=
-  let ⟨⟨_, t, d⟩, h⟩ := h; ⟨⟨_, t.comp ρ.components2, fun _ _ => d _ _⟩, h.pull (ρ.discriminant_estimates_le_bound _)⟩
+  let ⟨⟨_, t, d⟩, h⟩ := h; ⟨⟨_, t.comp ρ.components2, fun _ _ => d _ _⟩, h.pull (ρ.adjoinCoordinates _)⟩
 
 theorem definableFunctionFamily.pull {φ} (h : definableFunctionFamily Γ C φ) (ρ : Hom Γ' Γ) : definableFunctionFamily Γ' (ρ.pullback5 C) fun π x => φ (ρ.par π) (ρ.pt x) :=
-  let ⟨⟨_, t, d⟩, h⟩ := h; ⟨⟨_, t.comp ρ.components2, fun _ _ => d _ _⟩, h.pull (ρ.withNat.discriminant_estimates_le_bound _)⟩
+  let ⟨⟨_, t, d⟩, h⟩ := h; ⟨⟨_, t.comp ρ.components2, fun _ _ => d _ _⟩, h.pull (ρ.withNat.adjoinCoordinates _)⟩
 
 theorem definablePlaceFamily.pull {Q} (h : definablePlaceFamily Γ C Q) (ρ : Hom Γ' Γ) : definablePlaceFamily Γ' (ρ.pullback5 C) fun π x => Q (ρ.par π) (ρ.pt x) :=
-  UniformlyDefinable.pull h (ρ.withNat.discriminant_estimates_le_bound _)
+  UniformlyDefinable.pull h (ρ.withNat.adjoinCoordinates _)
 
 theorem definableFunctionFamily.congr {φ ψ} (h : definableFunctionFamily Γ C φ) (e : ∀ π x, ψ π x = φ π x) : definableFunctionFamily Γ C ψ := by
   rwa [show ψ = φ from funext fun π => funext fun x => e π x]

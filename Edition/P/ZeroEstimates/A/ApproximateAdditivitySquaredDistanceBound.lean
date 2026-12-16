@@ -37,7 +37,7 @@ theorem approximation_bound_of_lift_add_error {β : L ≃ₐ[ℚ] L} {q hU2 : �
     dist (w.reduce2 P (J.Y X)) (w.reduce2 P (ballData.Y U₀ ⊞₂ partitionValue w.W Z)) ^ 2 ≤
       norm2 (J.Y X) ^ 2 + norm2 (ballData.Y U₀ ⊞₂ partitionValue w.W Z) ^ 2 - 2 * crossEnergy sc.n b a +
         2 * (sc.e * norm2 (ballData.Y U₀ ⊞₂ partitionValue w.W Z) +
-          (7 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e)) := by
+          (7 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e)) := by
   obtain ⟨hZNondeg, hU, hZUIndep⟩ := nondegenerate_pair_iff.1 hZU
   have hZLoc : Loc Z := hZNondeg.1
   have hSp : P ∈ w.SubFamily := J.supported4 hP
@@ -59,7 +59,7 @@ theorem approximation_bound_of_lift_add_error {β : L ≃ₐ[ℚ] L} {q hU2 : �
     rw [div_le_iff₀ hq]
     have := J.hat
     nlinarith)
-  have hρ : ∃ j, IsUnit (w.reduction_exists P hSp sc.n (w.right_independent_of_basis_change β j)) := by
+  have hρ : ∃ j, IsUnit (w.reduction_exists P hSp sc.n (w.galoisConjugateBasis β j)) := by
     obtain ⟨j, hj⟩ := w.exists_is_unit_basis_image hSp β sc.n
     exact ⟨j, by rwa [hrd] at hj⟩
   have he1 : sc.e ≤ 1 / 100 := sc.power_bound.trans (one_div_le_one_div_of_le (by norm_num) sc.hundred_le_T)
@@ -80,14 +80,14 @@ theorem approximation_bound_of_lift_add_error {β : L ≃ₐ[ℚ] L} {q hU2 : �
     have : (((P : ℕ) ^ sc.n : ℕ) : ℝ) ≤ hU2 := by nlinarith
     exact_mod_cast this
   obtain ⟨weightedDegree, hFieldEstimate, hLiftAux, hFieldConclusion⟩ :=
-    ZeroEstimates.Field.exists_residue_approx_indep (w.right_independent_of_basis_change β) (w.reduction_exists P hSp sc.n) hρ hU hZLoc hZUIndep.symm hPowLeU
+    ZeroEstimates.Field.exists_residue_approx_indep (w.galoisConjugateBasis β) (w.reduction_exists P hSp sc.n) hρ hU hZLoc hZUIndep.symm hPowLeU
   have hWeightSpec : w.nearResidues P sc.n sc.τ weightedDegree (w.galoisIntegerLift β U₀) := by
     refine ⟨hFieldEstimate, ?_⟩
     simp only [hrd]
     refine hFieldConclusion.trans ?_
     rw [div_le_iff₀ hUPos]
     exact hPowLeTauU
-  set κ : ResidueVector w.D q → ZMod ((P : ℕ) ^ sc.n) := fun c => w.evalOrZero P sc.n (lift2 (w.right_independent_of_basis_change β) c) with hκ
+  set κ : ResidueVector w.D q → ZMod ((P : ℕ) ^ sc.n) := fun c => w.evalOrZero P sc.n (lift2 (w.galoisConjugateBasis β) c) with hκ
   have hKappaDet : determinedBy (fun ω => κ (Z ω)) Z := fun ω ω' h => by simp only [h]
   have hShiftNondeg : Uniform2 fun ω => weightedDegree ω + κ (Z ω) := (TowerApproximation.shift hWeightSpec.1 hLiftAux hKappaDet).1
   have hReprApp := w.toBase5.dist_cones_add_partition_le_shift_entropy P h7 ballData.toBoundedStep ballData.le_one hZLoc κ hWeightSpec.1 hLiftAux hBaseMono.1 hShiftNondeg
@@ -126,7 +126,7 @@ theorem approximation_bound_of_lift_add_error {β : L ≃ₐ[ℚ] L} {q hU2 : �
   set u := w.reduce2 P (J.Y X)
   set v := w.reduce2 P (ballData.Y U₀ ⊞₂ partitionValue w.W Z)
   have hu : dist u coneB ≤ sc.e := h1 baseLift hBaseMono
-  have hDistVOther : dist v coneSum ≤ 7 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+  have hDistVOther : dist v coneSum ≤ 7 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     have d1 : dist v (w.reduce2 P wz) ≤ 3 * sc.e := (w.dist_reduceAt_le P _ _).trans (by rw [dist_comm]; exact hDistLe22)
     have d2 : dist (w.reduce2 P hPrimeMem4) (coneA) ≤ 2 * sc.e := by
       have := (w.dist_reduceAt_le P hPrimeMem4 (ballData.Y U₀)).trans hda
@@ -135,7 +135,7 @@ theorem approximation_bound_of_lift_add_error {β : L ≃ₐ[ℚ] L} {q hU2 : �
     have d3 : dist (w.reduce2 P hPrimeMem4 ⊞₂ w.reduce2 P approxPoint5) (coneA ⊞₂ partitionValue (w.A.res P) Z) ≤ 3 * sc.e := by
       have := MetricCone2.dist_box_eq_of_compatible (w.reduce2 P hPrimeMem4) (w.reduce2 P approxPoint5) (coneA) (partitionValue (w.A.res P) Z)
       linarith
-    have hDistSumOther : dist (coneA ⊞₂ partitionValue (w.A.res P) Z) coneSum ≤ 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T :=
+    have hDistSumOther : dist (coneA ⊞₂ partitionValue (w.A.res P) Z) coneSum ≤ 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T :=
       hReprApp.trans (by linarith [hMainApp])
     have t1 := dist_triangle v (w.reduce2 P wz) (w.reduce2 P hPrimeMem4 ⊞₂ w.reduce2 P approxPoint5)
     have t2 := dist_triangle v (w.reduce2 P hPrimeMem4 ⊞₂ w.reduce2 P approxPoint5) (coneA ⊞₂ partitionValue (w.A.res P) Z)
@@ -155,7 +155,7 @@ theorem approximation_bound_of_lift_add_error {β : L ≃ₐ[ℚ] L} {q hU2 : �
   have p1 : dist coneB u * norm2 v ≤ sc.e * norm2 (ballData.Y U₀ ⊞₂ partitionValue w.W Z) := by
     rw [hNormVEq, dist_comm]
     exact mul_le_mul_of_nonneg_right hu (by unfold norm2; exact dist_nonneg)
-  have p2 : dist coneSum v * norm2 coneB ≤ (7 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e) := by
+  have p2 : dist coneSum v * norm2 coneB ≤ (7 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e) := by
     rw [dist_comm]
     exact mul_le_mul hDistVOther hNormFinalLe (by unfold norm2; exact dist_nonneg) (by linarith [dist_nonneg (x := v) (y := coneSum)])
   have hd : dist u v ^ 2 = norm2 u ^ 2 + norm2 v ^ 2 - 2 * pairing2 u v := by unfold pairing2; ring

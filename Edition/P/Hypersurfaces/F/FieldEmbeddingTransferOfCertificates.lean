@@ -19,8 +19,8 @@ theorem map_log_jacobian_det (u : Fin p → K) (v : Fin p → Fin p → K) : bas
   ext a i
   exact (map_div₀ φ _ _).symm
 
-theorem implicit_derivative_input_map (s ξ : K) (τ u : Fin p → K) (k : Option (Fin p) ⊕ Option (Fin p ⊕ Fin p)) : hundred_le_lam (φ s) (φ ∘ τ) (φ ∘ u) (φ ξ) k = φ (hundred_le_lam s τ u ξ k) := by
-  rcases k with (_ | k) | _ | k | k <;> simp [hundred_le_lam]
+theorem implicit_derivative_input_map (s ξ : K) (τ u : Fin p → K) (k : Option (Fin p) ⊕ Option (Fin p ⊕ Fin p)) : scaledAndReciprocalFamily (φ s) (φ ∘ τ) (φ ∘ u) (φ ξ) k = φ (scaledAndReciprocalFamily s τ u ξ k) := by
+  rcases k with (_ | k) | _ | k | k <;> simp [scaledAndReciprocalFamily]
 
 theorem option_elim_map_eq_comp (u : K) (τ : ι → K) : (fun o : Option ι => o.elim (φ u) (φ ∘ τ)) = φ ∘ fun o : Option ι => o.elim u τ :=
   _root_.funext fun o => by cases o <;> rfl
@@ -90,7 +90,7 @@ theorem field_embedding_transfer : HeightTransfer2 := by
     rw [map_log_jacobian_det]
     cases i <;> simp
   have e2 : ∀ (u τ : Fin p → K) (v : Fin p → Fin p → K) (m : ℕ) (f ξ : K) k,
-      hundred_le_lam ((base_scale_input (φ ∘ u) (fun a i => φ (v a i)) * φ ξ) ^ m / φ f) (φ ∘ τ) (φ ∘ u) (φ ξ) k = φ (hundred_le_lam ((base_scale_input u v * ξ) ^ m / f) τ u ξ k) := fun u τ v m f ξ k => by
+      scaledAndReciprocalFamily ((base_scale_input (φ ∘ u) (fun a i => φ (v a i)) * φ ξ) ^ m / φ f) (φ ∘ τ) (φ ∘ u) (φ ξ) k = φ (scaledAndReciprocalFamily ((base_scale_input u v * ξ) ^ m / f) τ u ξ k) := fun u τ v m f ξ k => by
     rw [map_log_jacobian_det, ← map_mul, ← map_pow, ← map_div₀, implicit_derivative_input_map]
   have hCoordEq : ∀ (ξ : K) (k : Option (Fin p) ⊕ Option (Fin p ⊕ Fin p)),
       Sum.elim (fun _ => 0) (fun _ => (φ ξ)⁻¹) k = φ (Sum.elim (fun _ => 0) (fun _ => ξ⁻¹) k) := fun ξ k => by cases k <;> simp

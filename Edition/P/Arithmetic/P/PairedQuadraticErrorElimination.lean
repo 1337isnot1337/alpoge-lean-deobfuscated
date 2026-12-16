@@ -34,7 +34,7 @@ theorem representation_of_paired_quadratics {F : Type} [Field F] (a : Fin 4 → 
 section
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 theorem size_eq_one_of_pow_eight_eq_neg_one {z : A} (hz : z ^ 8 = -1) : unitBallNu z = 1 := by
   have := congrArg unitBallNu hz

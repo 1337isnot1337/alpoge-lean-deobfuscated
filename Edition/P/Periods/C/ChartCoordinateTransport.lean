@@ -18,8 +18,8 @@ variable {K : ComplexSubfield} {A : AbelianVariety3 K} {m : ℕ}
 def toProjectiveCoordCover3 (c : importedCharts A.X (Fin m)) : ProjectiveCoordCover A.X (Fin m) := ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩
 
 theorem chart_coordinates_map (c : importedCharts A.X (Fin m)) {R : Type} [CommRing R] (ψ : K →+* R)
-    {P : CoordinateFamily A (RingHom.id K)} {y : Fin m → K} (h : c.IsChartCoordinates P.exists_morphism_of_point_map y) :
-    c.IsChartCoordinates (CoordinateFamily.map A ψ (RingHom.comp_id ψ) P).exists_morphism_of_point_map fun i => ψ (y i) :=
+    {P : CoordinateFamily A (RingHom.id K)} {y : Fin m → K} (h : c.IsChartCoordinates P.schemeHom y) :
+    c.IsChartCoordinates (CoordinateFamily.map A ψ (RingHom.comp_id ψ) P).schemeHom fun i => ψ (y i) :=
   ProjectiveCoordCover.FieldInequalityAt.map (toProjectiveCoordCover3 c) ψ h
 
 theorem chart_coordinates_ne_zero (c : importedCharts A.X (Fin m)) {R : Type} [CommRing R] [Nontrivial R]
@@ -30,9 +30,9 @@ theorem chart_coordinates_ne_zero (c : importedCharts A.X (Fin m)) {R : Type} [C
 theorem map_injective12 (c : importedCharts A.X (Fin m)) {R : Type} [Field R] (ψ : K →+* R) :
     Function.Injective (CoordinateFamily.map A ψ (RingHom.comp_id ψ)) := fun P Q h => by
   let c' := toProjectiveCoordCover3 c
-  obtain ⟨x, hx⟩ := c'.exists_coords_of_local_ring P.exists_morphism_of_point_map
-  obtain ⟨y, hy⟩ := c'.exists_coords_of_local_ring Q.exists_morphism_of_point_map
-  have e : specMap2 ψ ≫ P.exists_morphism_of_point_map = specMap2 ψ ≫ Q.exists_morphism_of_point_map := congrArg CoordinateFamily.exists_morphism_of_point_map h
+  obtain ⟨x, hx⟩ := c'.exists_coords_of_local_ring P.schemeHom
+  obtain ⟨y, hy⟩ := c'.exists_coords_of_local_ring Q.schemeHom
+  have e : specMap2 ψ ≫ P.schemeHom = specMap2 ψ ≫ Q.schemeHom := congrArg CoordinateFamily.schemeHom h
   have hy' := ProjectiveCoordCover.FieldInequalityAt.map c' ψ hy
   rw [← e] at hy'
   obtain ⟨a, ha⟩ := (ProjectiveCoordCover.FieldInequalityAt.smul c' (ProjectiveCoordCover.FieldInequalityAt.map c' ψ hx)).1 hy'
@@ -44,7 +44,7 @@ theorem map_injective12 (c : importedCharts A.X (Fin m)) {R : Type} [Field R] (�
     rw [map_mul, map_div₀, hi, hj, mul_div_cancel_right₀ _ hψ])
   have hb₀ : y j / x j ≠ 0 := fun z => chart_coordinates_ne_zero c hy (funext fun i => by
     rw [hb i, z, zero_mul, Pi.zero_apply])
-  have hP : c'.FieldInequalityAt P.exists_morphism_of_point_map y := (ProjectiveCoordCover.FieldInequalityAt.smul c' hx).2 ⟨Units.mk0 _ hb₀, funext fun i => by
+  have hP : c'.FieldInequalityAt P.schemeHom y := (ProjectiveCoordCover.FieldInequalityAt.smul c' hx).2 ⟨Units.mk0 _ hb₀, funext fun i => by
     simp only [Pi.smul_apply, Units.smul_def, Units.val_mk0, smul_eq_mul, ← hb i]⟩
   exact CoordinateFamily.ext (congrArg (fun f => f.left) (ProjectiveCoordCover.FieldInequalityAt.ext c' (P := P.hom) (Q := Q.hom) hP hy))
 
@@ -57,7 +57,7 @@ theorem point_heights_of_theta_law : QuarticFormLawMatch → PointThetaCorrespon
   have hSurj5 := hu.surj
   set ι := e.comp (algebraMap K AlgNumbers)
   let mappedFamily := CoordinateFamily.map A ι (RingHom.comp_id ι)
-  have hPointMap : ∀ Q, (mappedFamily Q).exists_morphism_of_point_map = specMap2 ι ≫ Q.exists_morphism_of_point_map := fun Q => rfl
+  have hPointMap : ∀ Q, (mappedFamily Q).schemeHom = specMap2 ι ≫ Q.schemeHom := fun Q => rfl
   have hCoverSurj : Function.Surjective Z.cover := fun Q => by
     obtain ⟨v, rfl⟩ := hSurj5 Q
     obtain ⟨w, rfl⟩ := mulVec_surjective_iff_isUnit.2 ((isUnit_iff_isUnit_det _).2 Z.det_ne_zero.isUnit) v
@@ -69,9 +69,9 @@ theorem point_heights_of_theta_law : QuarticFormLawMatch → PointThetaCorrespon
   have hn : ∀ j : ℤ, Z.cover (-(j • a)) = mappedFamily (-(j • P)) := fun j => by rw [map_neg, map_neg, hj]
   refine ⟨a, fun σ => (law σ a a).2 ?_, fun j => ⟨?_, ?_, fun y y' hy hy' => ?_⟩⟩
   · have fix : (σ.1 : ℂ →+* ℂ).comp ι = ι := RingHom.ext fun z => σ.2 _ ⟨_, z.2, rfl⟩
-    show (Z.cover a).exists_morphism_of_point_map = specMap2 (σ.1 : ℂ →+* ℂ) ≫ (Z.cover a).exists_morphism_of_point_map
+    show (Z.cover a).schemeHom = specMap2 (σ.1 : ℂ →+* ℂ) ≫ (Z.cover a).schemeHom
     rw [ha, hPointMap, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, fix]
-  · show (Z.cover (j • a)).exists_morphism_of_point_map = _
+  · show (Z.cover (j • a)).schemeHom = _
     rw [hj]
     rfl
   · rw [hX.periods, hj]

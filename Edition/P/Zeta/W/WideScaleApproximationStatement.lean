@@ -126,7 +126,7 @@ theorem wide_scale_approx_aux : ∃ c : ℕ, ∃ C : ℝ, ∀ {w : ZeroEstimates
         Real.sqrt (Fintype.card (GridParameters Φ β r)))) :=
     fun i => TransferCertificate.ControlledApprox.smul _ (GradedFlag.controlledApprox_pushed (Φ := Φ × Fin (r + 1)) (r := segmentDegree β r) (q' := fun _ => Q')
       (some (threePoints i)) (2 * r : ℝ≥0) hApproxBound)
-  have hGraded := TransferCertificate.ControlledApprox.saturated_of_lift_base threePoints_injective hZeroOnePair (by norm_num : 0 < 3) hToNNRealPos R₀ hApproxAll
+  have hGraded := TransferCertificate.ControlledApprox.averagedStructuralData threePoints_injective hZeroOnePair (by norm_num : 0 < 3) hToNNRealPos R₀ hApproxAll
   have hQBound : ∀ (_ : Fin 3) (_ : GridParameters Φ β r),
       (3 : ℝ) ^ segmentDegree β r * ((segmentDegree β r : ℝ) + 1) * (Q' : ℝ) * sc.T ^ 10 ≤ Q := by
     intro _ _

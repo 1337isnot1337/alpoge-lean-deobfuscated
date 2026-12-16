@@ -28,16 +28,16 @@ theorem signed_profile_apply {r : ℕ} (β : Fin N × Fin k × Fin M) (i : Fin (
       ((r : ℝ) / 2 + (1 - 2 * μ / (3 * h)) * ProjectiveLineShells.rho2 r i).toNNReal * profile2 f h η β j μ := rfl
 
 theorem profile_eq_sum_shifted_bounded_step (t : Fin N) (j : ℕ) (μ : ℝ) :
-    totalIndicatorProfile (n := k) f h η t j μ = ∑ k' : Fin k, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun K => f t K - k') h η j μ := by
+    totalIndicatorProfile (n := k) f h η t j μ = ∑ k' : Fin k, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun K => f t K - k') h η j μ := by
   simp [totalIndicatorProfile, Finset.sum_apply]
 
 theorem indicator_step_antitone (g : ℤ → ℕ) {j' j : ℕ} (hjLe2 : j' ≤ j) (μ : ℝ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j' μ := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j' μ := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> first | exact le_rfl | (exfalso; omega) | norm_num
 
-theorem indicator_step_le_one (g : ℤ → ℕ) (j : ℕ) (μ : ℝ) : WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ 1 := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+theorem indicator_step_le_one (g : ℤ → ℕ) (j : ℕ) (μ : ℝ) : WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ 1 := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem tilted_profile_antitone {r : ℕ} (β : Fin N × Fin k × Fin M) (i : Fin (r + 1)) {j' j : ℕ} (hjLe2 : j' ≤ j) (μ : ℝ) :
@@ -58,7 +58,7 @@ theorem support_bounds_of_signed_profile_ne_zero (hAdmissible22 : ∀ t, isAdmis
       apply hNonzero
       have hz : ∀ c : ℕ, ¬ j < f β.1 (logGridIndex h η μ) - c := fun c hc => hj (lt_of_lt_of_le hc (Nat.sub_le _ _))
       rw [signed_profile_apply, profile_eq_sum_shifted_bounded_step]
-      simp only [profile2, toBoundedStep_eq_bucket hμ, WeightSystem.exists_weights_halve_of_truncate, hz, if_false, Finset.sum_const_zero, mul_zero, add_zero]
+      simp only [profile2, toBoundedStep_eq_bucket hμ, WeightSystem.indicatorBelow, hz, if_false, Finset.sum_const_zero, mul_zero, add_zero]
   · exfalso
     apply hNonzero
     rw [signed_profile_apply, profile_eq_sum_shifted_bounded_step]
@@ -173,8 +173,8 @@ theorem tilted_support_cell_bounds (hAdmissible22 : ∀ t, isAdmissibleProfile �
 theorem full_slice_indicator_estimate (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η k (f t)) (hβ₀ : β₀ ≤ 1 / 100) (hh : 0 < h)
     (hη : 0 < η) {r : ℕ} (hr : r = 50 * k) (hk : 1 ≤ k) (β : Fin N × Fin k × Fin M) (i : Fin (r + 1))
     {D : ℕ} (hEtaLeInvD : η ≤ 1 / D) (n : ℕ) {j : ℕ} (hj : j < n) (μ : ℝ) (α : ℕ) :
-    (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ = 1 ∧ (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ = 1) ∨
-      (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ = 0 ∧ ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ = 0 ∨ ((α : ℝ) < (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) ∧ (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) < α + 2))) := by
+    (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ = 1 ∧ (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ = 1) ∨
+      (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ = 0 ∧ ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ = 0 ∨ ((α : ℝ) < (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) ∧ (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) < α + 2))) := by
   classical
   have hKCondition : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hCardNe2 : (0 : ℝ) < 64 * k := by linarith
@@ -183,7 +183,7 @@ theorem full_slice_indicator_estimate (hAdmissible22 : ∀ t, isAdmissibleProfil
   have hle : ∀ j' μ', slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α j' μ' ≤ 1 := fun j' μ' => min_le_left _ _
   by_cases hμ : 0 < μ
   · rw [toBoundedStep_eq_bucket hμ]
-    simp only [WeightSystem.exists_weights_halve_of_truncate]
+    simp only [WeightSystem.indicatorBelow]
     by_cases hlt : j < fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n (logGridIndex h η μ)
     · left
       refine ⟨if_pos hlt, ?_⟩
@@ -287,7 +287,7 @@ theorem sum_tilted_slice_discrepancy (hAdmissible22 : ∀ t, isAdmissibleProfile
     (hη : 0 < η) {r : ℕ} (hr : r = 50 * k) (hk : 1 ≤ k) (β : Fin N × Fin k × Fin M) (i : Fin (r + 1))
     {D : ℕ} (hD : 0 < D) (hEtaLeInvD : η ≤ 1 / D) (n : ℕ) (hUpper13 : k ≤ n) {j : ℕ} (hj : j < n) (μ : ℝ) :
     ∑ α ∈ Finset.range D, (((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ) -
-        (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ)) ^ 2 ≤
+        (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ)) ^ 2 ≤
       2 * (if j < k ∧ μ ∈ Set.Ioc h (h * Real.exp β₀) then 1 else 0) := by
   classical
   refine le_trans (Finset.sum_le_sum fun α _ => ?_) (sum_tilted_threshold_indicators f hAdmissible22 hh hη β i D j μ)
@@ -306,10 +306,10 @@ theorem val_sum_le_log_card (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
     (hη : 0 < η) {r : ℕ} (hr : r = 50 * k) (hk : 1 ≤ k) (β : Fin N × Fin k × Fin M) (i : Fin (r + 1))
     {D : ℕ} (hD : 0 < D) (hEtaLeInvD : η ≤ 1 / D) (n : ℕ) (hUpper13 : k ≤ n) {j : ℕ} (hj : j < n) (μ : ℝ) :
     ∑ α ∈ Finset.range D, ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ) ≤
-      ∑ α ∈ Finset.range D, (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) +
+      ∑ α ∈ Finset.range D, (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) +
         2 * (if j < k ∧ μ ∈ Set.Ioc h (h * Real.exp β₀) then 1 else 0) := by
   classical
-  have hSliceLeStep : ∀ α, ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ) ≤ (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) + (if (α : ℝ) < (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) ∧ (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) < α + 2 then (1 : ℝ) else 0) := by
+  have hSliceLeStep : ∀ α, ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ) ≤ (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) + (if (α : ℝ) < (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) ∧ (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) < α + 2 then (1 : ℝ) else 0) := by
     intro α
     have hS1 : ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ) ≤ 1 := by exact_mod_cast (min_le_left _ _ : (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ ≤ 1)
     have hI0 : (0 : ℝ) ≤ (if (α : ℝ) < (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) ∧ (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) < α + 2 then (1 : ℝ) else 0) := by split_ifs <;> norm_num
@@ -318,8 +318,8 @@ theorem val_sum_le_log_card (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η
     · rw [h1, h2]; push_cast; linarith
     · rw [h1, if_pos h2]; push_cast; linarith
   calc ∑ α ∈ Finset.range D, ((slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) j μ : ℝ)
-      ≤ ∑ α ∈ Finset.range D, ((WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) + (if (α : ℝ) < (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) ∧ (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) < α + 2 then (1 : ℝ) else 0)) := Finset.sum_le_sum fun α _ => hSliceLeStep α
-    _ = ∑ α ∈ Finset.range D, (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) + ∑ α ∈ Finset.range D, (if (α : ℝ) < (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) ∧ (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) < α + 2 then (1 : ℝ) else 0) := Finset.sum_add_distrib
+      ≤ ∑ α ∈ Finset.range D, ((WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) + (if (α : ℝ) < (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) ∧ (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) < α + 2 then (1 : ℝ) else 0)) := Finset.sum_le_sum fun α _ => hSliceLeStep α
+    _ = ∑ α ∈ Finset.range D, (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (fullSliceCount (slice D (64 * k) (tiltedProfileWeights (n := k) f h η r h β i) α) h η n)) h η j μ : ℝ) + ∑ α ∈ Finset.range D, (if (α : ℝ) < (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) ∧ (D : ℝ) * (tiltedProfileWeights (n := k) f h η r h β i j μ : ℝ) / (64 * k) < α + 2 then (1 : ℝ) else 0) := Finset.sum_add_distrib
     _ ≤ _ := add_le_add le_rfl (sum_tilted_threshold_indicators f hAdmissible22 hh hη β i D j μ)
 
 end ExcessPairs

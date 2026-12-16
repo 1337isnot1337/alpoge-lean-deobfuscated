@@ -59,7 +59,7 @@ theorem exists_zero_of_nonconstant (hDataZ : orderFiniteSupport) (hD : principal
     exact hno ⟨Q, (Q.upperTail_iff_of_ne_zero ha0).2 (by omega)⟩
   obtain ⟨hfin, hPSpec⟩ := hP k K a ha
   have hDSpec := hD k K a ha0
-  have h1 : (ValuedFunctionFields.isBetweenAt_of_affine k a).poleDegree = -(ValuedFunctionFields.isBetweenAt_of_affine k a).indexWeight := by
+  have h1 : (ValuedFunctionFields.principalDivisor k a).poleDegree = -(ValuedFunctionFields.principalDivisor k a).indexWeight := by
     unfold ValuedFunctionFields.Divisor2.poleDegree ValuedFunctionFields.Divisor2.indexWeight
     rw [Finsupp.sum, Finsupp.sum, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun Q _ => ?_

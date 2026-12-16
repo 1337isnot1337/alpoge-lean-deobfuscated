@@ -41,7 +41,7 @@ theorem birational_of_tensor_extension : RatiosGenerateFieldOfCurveFacts := by
     have h1 : 0 < finrank F₀ F := Module.finrank_pos
     have hRankNeOne : finrank F₀ F ≠ 1 := fun h => hNonzero (finrank_eq_one_iff_eq_top.mp h)
     omega
-  set D : Divisor2 k F := E + isBetweenAt_of_affine k u₀ with hD
+  set D : Divisor2 k F := E + principalDivisor k u₀ with hD
   have hDEq : ∀ Q, D Q = E Q + Q.order3 u₀ := fun Q => by
     rw [hD, Finsupp.add_apply, principal_divisor_apply2 hL.finiteSupport2 hU0Ne]
   have hBoundBelow : ∀ u ∈ U, u ≠ 0 → ∀ Q : Place5 k F, -E Q ≤ Q.order3 u := fun u hu hu0 Q =>

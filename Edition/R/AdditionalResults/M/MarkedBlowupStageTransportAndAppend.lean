@@ -33,7 +33,7 @@ namespace MarkedBlowupStage
 
 variable {k : Type u} [Field k]
 
-def approximable_of_good_approx (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : A ≅ D.scheme3) : MarkedBlowupStage k where
+def transport (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : A ≅ D.scheme3) : MarkedBlowupStage k where
   scheme3 := A
   ideal := D.ideal.comap e.hom
   boundary := D.boundary.map (fun J => J.comap e.hom)
@@ -42,23 +42,23 @@ def approximable_of_good_approx (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : 
 
 @[simp]
 theorem transport_scheme (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : A ≅ D.scheme3) :
-    (D.approximable_of_good_approx e).scheme3 = A := rfl
+    (D.transport e).scheme3 = A := rfl
 
 @[simp]
 theorem transport_ideal (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : A ≅ D.scheme3) :
-    (D.approximable_of_good_approx e).ideal = D.ideal.comap e.hom := rfl
+    (D.transport e).ideal = D.ideal.comap e.hom := rfl
 
 @[simp]
 theorem transport_boundary (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : A ≅ D.scheme3) :
-    (D.approximable_of_good_approx e).boundary = D.boundary.map (fun J => J.comap e.hom) := rfl
+    (D.transport e).boundary = D.boundary.map (fun J => J.comap e.hom) := rfl
 
 @[simp]
 theorem transport_structure_map (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : A ≅ D.scheme3) :
-    (D.approximable_of_good_approx e).structureMap2 = e.hom ≫ D.structureMap2 := rfl
+    (D.transport e).structureMap2 = e.hom ≫ D.structureMap2 := rfl
 
 @[simp]
 theorem transport_center (D : MarkedBlowupStage k) {A : Scheme.{u}} (e : A ≅ D.scheme3) :
-    (D.approximable_of_good_approx e).center = D.center.comap e.hom := rfl
+    (D.transport e).center = D.center.comap e.hom := rfl
 
 private theorem mk_congr3 {K : Type u} [Field K] (A : Scheme.{u})
     (I I' : A.IdealSheafData) (B B' : List A.IdealSheafData)
@@ -71,7 +71,7 @@ private theorem mk_congr3 {K : Type u} [Field K] (A : Scheme.{u})
   subst h4
   rfl
 
-theorem transport_refl (D : MarkedBlowupStage k) : D.approximable_of_good_approx (Iso.refl D.scheme3) = D := by
+theorem transport_refl (D : MarkedBlowupStage k) : D.transport (Iso.refl D.scheme3) = D := by
   obtain ⟨A, I, B, f, C⟩ := D
   have h1 : I.comap (𝟙 A) = I := by simp
   have h2 : B.map (fun J => J.comap (𝟙 A)) = B := by simp
@@ -82,7 +82,7 @@ theorem transport_refl (D : MarkedBlowupStage k) : D.approximable_of_good_approx
 end MarkedBlowupStage
 
 def IsIsoInvariant {k : Type u} [Field k] (P : MarkedBlowupStage.{u} k → Prop) : Prop :=
-  ∀ (D : MarkedBlowupStage.{u} k) (A : Scheme.{u}) (e : A ≅ D.scheme3), P D → P (D.approximable_of_good_approx e)
+  ∀ (D : MarkedBlowupStage.{u} k) (A : Scheme.{u}) (e : A ≅ D.scheme3), P D → P (D.transport e)
 
 namespace MarkedBlowupSequenceData
 
@@ -120,7 +120,7 @@ private theorem transport_stage_eq_of_index_eq {K : Type u} [Field K] {Y : Schem
     {q : Y ⟶ Spec (CommRingCat.of K)} {J : Y.IdealSheafData} {n : ℕ}
     {F : List Y.IdealSheafData} (d : MarkedBlowupSequenceData q J n F) {a b : ℕ} (hab : a = b)
     {Z : Scheme.{u}} (h1 : Z = d.toBlowupSequenceData.obj a) (h2 : Z = d.toBlowupSequenceData.obj b) :
-    (d.stage5 a).approximable_of_good_approx (eqToIso h1) = (d.stage5 b).approximable_of_good_approx (eqToIso h2) := by
+    (d.stage5 a).transport (eqToIso h1) = (d.stage5 b).transport (eqToIso h2) := by
   subst hab
   rfl
 
@@ -130,7 +130,7 @@ variable (s : MarkedBlowupSequenceData p I m E)
 
 theorem append_stage_of_lt (hinv : IsoTransportAxioms.{u}) {i : ℕ} (h : i < s.toBlowupSequenceData.length) :
     (s.append4 t hinv).stage5 i =
-      (s.stage5 i).approximable_of_good_approx (eqToIso (appendedSequence_obj_of_le s t (le_of_lt h))) := by
+      (s.stage5 i).transport (eqToIso (appendedSequence_obj_of_le s t (le_of_lt h))) := by
   have hle : i ≤ s.toBlowupSequenceData.length := le_of_lt h
   have h1 : s.appendIdeal t i =
       (s.ideal i).comap (eqToHom (appendedSequence_obj_of_le s t hle)) :=
@@ -148,7 +148,7 @@ theorem append_stage_of_lt (hinv : IsoTransportAxioms.{u}) {i : ℕ} (h : i < s.
 
 theorem append_stage_at_join (hinv : IsoTransportAxioms.{u}) :
     (s.append4 t hinv).stage5 s.toBlowupSequenceData.length =
-      ((t.stage5 0).approximable_of_good_approx t.toBlowupSequenceData.isoZero.symm).approximable_of_good_approx
+      ((t.stage5 0).transport t.toBlowupSequenceData.isoZero.symm).transport
         (eqToIso (appendedSequence_obj_of_le s t (le_refl s.toBlowupSequenceData.length))) := by
   have h1 : s.appendIdeal t s.toBlowupSequenceData.length =
       ((t.ideal 0).comap t.toBlowupSequenceData.isoZero.inv).comap
@@ -173,7 +173,7 @@ theorem append_stage_at_join (hinv : IsoTransportAxioms.{u}) :
 
 theorem append_stage_of_gt (hinv : IsoTransportAxioms.{u}) {i : ℕ} (h : s.toBlowupSequenceData.length < i) :
     (s.append4 t hinv).stage5 i =
-      (t.stage5 (i - s.toBlowupSequenceData.length)).approximable_of_good_approx
+      (t.stage5 (i - s.toBlowupSequenceData.length)).transport
         (eqToIso (appendedSequence_obj_of_gt s t h)) := by
   have h1 : s.appendIdeal t i =
       (t.ideal (i - s.toBlowupSequenceData.length)).comap (eqToHom (appendedSequence_obj_of_gt s t h)) :=
@@ -195,11 +195,11 @@ theorem append_stage_of_gt (hinv : IsoTransportAxioms.{u}) {i : ℕ} (h : s.toBl
 
 theorem append_stage_final_of_pos (hinv : IsoTransportAxioms.{u}) (h : 0 < t.toBlowupSequenceData.length) :
     (s.append4 t hinv).stage5 ((s.append4 t hinv).toBlowupSequenceData.length) =
-      (t.stage5 t.toBlowupSequenceData.length).approximable_of_good_approx
+      (t.stage5 t.toBlowupSequenceData.length).transport
         (eqToIso (appendedSequence_obj_total s t h)) := by
   have hgt : s.toBlowupSequenceData.length < s.toBlowupSequenceData.length + t.toBlowupSequenceData.length := by omega
   have key : (s.append4 t hinv).stage5 (s.toBlowupSequenceData.length + t.toBlowupSequenceData.length) =
-      (t.stage5 t.toBlowupSequenceData.length).approximable_of_good_approx
+      (t.stage5 t.toBlowupSequenceData.length).transport
         (eqToIso (appendedSequence_obj_total s t h)) := by
     rw [append_stage_of_gt s t hinv hgt]
     exact transport_stage_eq_of_index_eq t (by omega) _ _

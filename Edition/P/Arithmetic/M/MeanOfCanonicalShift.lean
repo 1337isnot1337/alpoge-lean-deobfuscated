@@ -59,26 +59,26 @@ theorem firstMoment_min_log_eq (hC : FunctionFieldInputs) (hA : NormMeanDegreeAx
     have : z = x := Subtype.ext (hzx.trans hy)
     exact this ▸ hz
   have hFinrankOne : finrank (IntermediateField.adjoin L {t₀}) B.1 = 1 := IntermediateField.finrank_eq_one_iff_eq_top.2 hadj
-  have hDegOne : (isBetweenAt_of_affine L t₀).poleDegree = 1 := by rw [hpd]; exact_mod_cast hFinrankOne
+  have hDegOne : (principalDivisor L t₀).poleDegree = 1 := by rw [hpd]; exact_mod_cast hFinrankOne
   have hS1 : ψ.support ⊆ S := fun P hP => by
     rw [Set.Finite.mem_toFinset]
     intro h
     rw [Finsupp.mem_support_iff, hψ] at hP
     exact hP (by simp [h])
-  have hS2 : (isBetweenAt_of_affine L t₀).support ⊆ S := fun P hP => by
+  have hS2 : (principalDivisor L t₀).support ⊆ S := fun P hP => by
     rw [Set.Finite.mem_toFinset]
     rw [Finsupp.mem_support_iff, principal_divisor_apply2 hC.finiteSupport2 hT0Ne] at hP
     exact hP
   rw [Finsupp.sum_of_support_subset ψ hS1 _ fun _ _ => rfl]
   unfold Divisor2.poleDegree at hDegOne
   rw [Finsupp.sum_of_support_subset _ hS2 _ fun _ _ => by simp] at hDegOne
-  have h3 : ∀ P ∈ S, ψ P = -(((max 0 (-(isBetweenAt_of_affine L t₀ P)) : ℤ) : ℝ)) := fun P _ => by
+  have h3 : ∀ P ∈ S, ψ P = -(((max 0 (-(principalDivisor L t₀ P)) : ℤ) : ℝ)) := fun P _ => by
     rw [hψ, principal_divisor_apply2 hC.finiteSupport2 hT0Ne]
     push_cast
     rcases le_total 0 (P.order3 t₀ : ℝ) with h | h
     · rw [min_eq_left h, max_eq_left (by linarith)]; simp
     · rw [min_eq_right h, max_eq_right (by linarith)]; ring
-  have key : ∑ P ∈ S, max 0 (-(isBetweenAt_of_affine L t₀ P)) = 1 := hDegOne
+  have key : ∑ P ∈ S, max 0 (-(principalDivisor L t₀ P)) = 1 := hDegOne
   rw [Finset.sum_congr rfl h3, Finset.sum_neg_distrib, ← Int.cast_sum, key, Int.cast_one]
 
 end CanonMean

@@ -100,7 +100,7 @@ variable {s : ℕ}
 
 def chartWittInput (y : R) (ξ : Fin s → R) (m : ℕ) (e : ℕ → ChartPolynomial R s m) (o : Option (Fin s)) :
     WittVector p (ChartPolynomial R s m) :=
-  o.elim (mul_vec_eq_of_cm_fixed_torsion p (C y) fun k : Fin m => e k) fun i => mul_vec_eq_of_cm_fixed_torsion p (C (ξ i)) fun k => X (i, k)
+  o.elim (zeroPaddedWittVector p (C y) fun k : Fin m => e k) fun i => zeroPaddedWittVector p (C (ξ i)) fun k => X (i, k)
 
 theorem lifted_coords_coeff_zero (y : R) (ξ : Fin s → R) (m : ℕ) (e : ℕ → ChartPolynomial R s m) (o : Option (Fin s)) :
     (chartWittInput p y ξ m e o).coeff 0 = C (o.elim y ξ) := by

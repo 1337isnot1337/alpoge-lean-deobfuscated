@@ -173,7 +173,7 @@ theorem exists_level_data_digit_bound (hR : ZeroEstimates.Field.Quantitative2.Pe
     calc 2 * sc.T ^ a ≤ sc.T * sc.T ^ a := by nlinarith [pow_pos hTPos a]
       _ = sc.T ^ (a + 1) := by ring
       _ ≤ sc.T ^ b := pow_le_pow_right₀ hOneLeT hab
-  have hErrorTermBound : conditionalEntropy_le_error_bound errorBound sc'.T ≤ 3 * (sc.T ^ 3)⁻¹ := by
+  have hErrorTermBound : entropyScale errorBound sc'.T ≤ 3 * (sc.T ^ 3)⁻¹ := by
     have hx : errorBound ≤ ((sc.T ^ 3)⁻¹) ^ 4 := by
       rw [inv_pow, ← pow_mul]; exact le_trans hErrorLeTwiceInvPow (key _ _ (by norm_num))
     have hErrorMulTPrimeBound : errorBound * sc'.T ≤ ((sc.T ^ 3)⁻¹) ^ 2 := by
@@ -185,7 +185,7 @@ theorem exists_level_data_digit_bound (hR : ZeroEstimates.Field.Quantitative2.Pe
         _ ≤ (sc.T ^ (3 * 2))⁻¹ := key _ _ (by norm_num)
     have h2 := EntropyBounds.conditionalEntropy_le_two_mul hErrorNonneg hε.le hu hx hErrorMulTPrimeBound
     linarith
-  have hF0 : 0 ≤ conditionalEntropy_le_error_bound errorBound sc'.T := Real.sqrt_nonneg _
+  have hF0 : 0 ≤ entropyScale errorBound sc'.T := Real.sqrt_nonneg _
   have hFourLeLogHundred : (4 : ℝ) ≤ Real.log 100 := by
     rw [Real.le_log_iff_exp_le (by norm_num)]
     have h := Real.exp_one_lt_d9
@@ -222,7 +222,7 @@ theorem exists_level_data_digit_bound (hR : ZeroEstimates.Field.Quantitative2.Pe
     rw [e]; exact hKappaAux
   have hNormFromZeroNonneg : 0 ≤ norm2 (G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4) := dist_nonneg
   exact AlphaBound.alpha_le_inv_two_mul_scale (T := sc.T) (T' := sc'.T) (N := (G.N : ℝ)) (β := g.β)
-    (n := (G.n : ℝ)) (m := (G.n : ℝ) * d) (κ := κ) (F := conditionalEntropy_le_error_bound errorBound sc'.T)
+    (n := (G.n : ℝ)) (m := (G.n : ℝ) * d) (κ := κ) (F := entropyScale errorBound sc'.T)
     (X := norm2 (G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4))
     (D := dist ((w.stageFactor p₀).nu2 (g.β.toNNReal • G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)) ImportedChain.o)
     (distBound := G.n * g.β / sc'.T + 20 * sc'.e * g.β) (epsAux2 := 2 * G.n * g.β / sc'.T + 20 * G.n * sc'.e * g.β)

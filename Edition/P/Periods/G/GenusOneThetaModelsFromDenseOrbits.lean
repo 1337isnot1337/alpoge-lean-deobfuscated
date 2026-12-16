@@ -142,7 +142,7 @@ private theorem DenseThetaOrbit.exists_abelian_variety_point {L : Type} [Field L
     rw [LinearMap.toMatrix'_mulVec]
     exact T.apply_symm_apply _))
   have ker (v) : u v = 0 ↔ v ∈ periodLattice3 o.Ω := SetLike.ext_iff.1 hu.ker v
-  have co (x) : c.FieldInequalityAt (u (remaining_condition o.Ω x)).exists_morphism_of_point_map (mul_vec_eq_of_cm_fixed_torsion N o.Ω x) :=
+  have co (x) : c.FieldInequalityAt (u (remaining_condition o.Ω x)).schemeHom (mul_vec_eq_of_cm_fixed_torsion N o.Ω x) :=
     (hu.co _).smul.2 ⟨Units.mk0 _ (hBetaLe5.ex_ne_zero _), h.shifted_eq_exp_smul N x⟩
   have local_generator_dvd_ideal_section (j : ℕ) : mul_vec_eq_of_cm_fixed_torsion N o.Ω (j • (N : ℝ)⁻¹ • o.a) = trivialAbelianVariety N o.Ω (j • o.a) := by
     rw [theta_eq_theta_at_scaled_argument h, smul_comm, smul_inv_smul₀ N₁]

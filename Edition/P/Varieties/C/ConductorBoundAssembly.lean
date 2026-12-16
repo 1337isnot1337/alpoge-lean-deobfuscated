@@ -21,7 +21,7 @@ theorem jacobianConductorProperty_of_tools : DirectionsIncluded → ArithmeticTo
   by_cases inj : Function.Injective κ
   swap
   · obtain ⟨i, j, e, ne⟩ := Function.not_injective_iff.1 inj
-    rw [exists_eval_det_ne_zero_of_indep, Matrix.det_zero_of_column_eq ne fun s => by rw [Matrix.of_apply, Matrix.of_apply, e], map_zero, zero_mul]
+    rw [jacobianMinor, Matrix.det_zero_of_column_eq ne fun s => by rw [Matrix.of_apply, Matrix.of_apply, e], map_zero, zero_mul]
     exact zero_mem _
   have h' : ∀ f, aeval ξ f = 0 ↔ f ∈ hom_isSaturated (gen G) := h
   have x0 : ξ ≠ 0 := fun z => one_ne_zero ((map_one (aeval ξ : Poly2 N k →ₐ[k] L)).symm.trans ((h 1).2 fun l => by

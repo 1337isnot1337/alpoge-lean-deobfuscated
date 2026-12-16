@@ -68,7 +68,7 @@ def nestedBound3 (B B' : ℕ) : ℕ := B * (B * B + B' + 1)
 def UniformizationData.IsUniformizedBy {K : ComplexSubfield} {A : AbelianVariety3 K} {e : AlgNumbers →+* ℂ} {g k : ℕ} (F : UniformizationData A e g)
     (X : ThetaCoverData g k (CoordinateFamily A (e.comp (algebraMap K AlgNumbers))) (Invariant2 (e '' K))) : Prop :=
   (∃ N : Matrix (Fin g) (Fin g) ℂ, N.det ≠ 0 ∧ ∀ a, X.map a = F.exp (N *ᵥ remaining_condition X.Ω a)) ∧
-    ∀ σ P, (X.action σ P).exists_morphism_of_point_map = CategoryTheory.CategoryStruct.comp (specMap2 (σ.1 : ℂ →+* ℂ)) P.exists_morphism_of_point_map
+    ∀ σ P, (X.action σ P).schemeHom = CategoryTheory.CategoryStruct.comp (specMap2 (σ.1 : ℂ →+* ℂ)) P.schemeHom
 
 variable (β : ℕ → ℕ)
 

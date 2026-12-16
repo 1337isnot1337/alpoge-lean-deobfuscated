@@ -36,7 +36,7 @@ def realizationPoint (ST : FactorizationScaleData w sc g component2 S hi q J p s
     s₀ • partitionValue w.W G
 
 def entropyErrorBudget (ST : FactorizationScaleData w sc g component2 S hi q J p s cS) : ℝ :=
-  conditionalEntropy_le_error_bound (2 * (4 * (sc.T ^ 40)⁻¹) + 2 * ST.scale10.τ) ST.scale10.T
+  entropyScale (2 * (4 * (sc.T ^ 40)⁻¹) + 2 * ST.scale10.τ) ST.scale10.T
 
 private theorem combinedCoords_nondegenerate (ST : FactorizationScaleData w sc g component2 S hi q J p s cS) {G : SampleDomain → ST.ResidueSpace} (hG : Uniform2 G) :
     (Uniform2 fun ω α => (G ω).1 α) ∧

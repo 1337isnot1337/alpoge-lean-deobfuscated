@@ -30,7 +30,7 @@ def copyIndex {m : ℕ} (σ : Fin m ≃ ι) : ImportedEmbedding A m where
   inj R _ e P P' j h h' q := by
     have w : (fun i => Hypotheses.ev (toMul P).left (c.U (σ j)) (c.t (σ j) i)) = fun i => Hypotheses.ev (toMul P').left (c.U (σ j)) (c.t (σ j) i) := funext (σ.surjective.forall.2 q)
     exact ProjectiveCoordCover.FieldInequalityAt.ext (c := c) (e := e) (P := toMul P) (Q := toMul P') (chart_values_represent_point c h) ((congrArg (c.FieldInequalityAt (toMul P').left) w).mpr (chart_values_represent_point c h'))
-variable [AddCommGroup G] {x : G → ι → Q} (θ : GeometricPoint2 A ≃+ G) (co : ∀ P : GeometricPoint2 A, c.FieldInequalityAt P.exists_morphism_of_point_map (x (θ P)))
+variable [AddCommGroup G] {x : G → ι → Q} (θ : GeometricPoint2 A ≃+ G) (co : ∀ P : GeometricPoint2 A, c.FieldInequalityAt P.schemeHom (x (θ P)))
 include co
 theorem proportional_of_representsEmbeddingCoordinates {m : ℕ} (σ : Fin m ≃ ι) (y : GeometricPoint2 A → Fin m → Q) (hy : RepresentsEmbeddingCoordinates (copyIndex c σ) y) (P : GeometricPoint2 A) : NonzeroScalarProportional (y P) (x (θ P) ∘ σ) := by
   obtain ⟨j, m, e⟩ := hy P
@@ -51,17 +51,17 @@ theorem den [Fintype ι] (S : Set (RationalPoints A)) (hS : ∀ b, b ∈ valClos
   obtain ⟨_, ⟨P₀, rfl⟩, sub⟩ := alg_closed_points_very_dense (algebraMap K Q) A.toOver Set.univ _ isClosed_univ (A.toOver.left.basicOpen s).2 ⟨z, trivial, hBasicLe⟩
   obtain ⟨p, hp⟩ := c.gen j s
   obtain ⟨e, q, hq⟩ := tripleForm (MvPolynomial.map (algebraMap K Q) p) j
-  have key : ∀ P : GeometricPoint2 A, q ⬝ᵥ degree_le_of_bounded_shear e (x (θ P)) ≠ 0 ↔ ⊤ ≤ P.exists_morphism_of_point_map ⁻¹ᵁ A.toOver.left.basicOpen s := fun P => by
+  have key : ∀ P : GeometricPoint2 A, q ⬝ᵥ tensorPower e (x (θ P)) ≠ 0 ↔ ⊤ ≤ P.schemeHom ⁻¹ᵁ A.toOver.left.basicOpen s := fun P => by
     have ch := ProjectiveCoordCover.FieldInequalityAt.chart2 (c := c) (co P) j
-    have w : ⊤ ≤ P.exists_morphism_of_point_map ⁻¹ᵁ c.U j → (q ⬝ᵥ degree_le_of_bounded_shear e (x (θ P)) ≠ 0 ↔ ⊤ ≤ P.exists_morphism_of_point_map ⁻¹ᵁ A.toOver.left.basicOpen s) := fun m =>
+    have w : ⊤ ≤ P.schemeHom ⁻¹ᵁ c.U j → (q ⬝ᵥ tensorPower e (x (θ P)) ≠ 0 ↔ ⊤ ≤ P.schemeHom ⁻¹ᵁ A.toOver.left.basicOpen s) := fun m =>
       ((hq _).2 _ (ch.1.1 m).ne_zero (ch.2 (ch.1.1 m))).trans ((Eq.congr_left ((MvPolynomial.eval_map _ _ p).trans (hp Q _ P.hom m).symm)).not.trans
         (isUnit_iff_ne_zero.symm.trans (SchemePointEval.preimage_basic_open_iff_is_unit m s).symm))
-    exact ⟨fun n => (w (ch.1.2 ((hq _).1 n).isUnit)).1 n, fun n => (w (RepresentsEmbeddingCoordinates.mono P.exists_morphism_of_point_map (A.toOver.left.basicOpen_le s) n)).2 n⟩
+    exact ⟨fun n => (w (ch.1.2 ((hq _).1 n).isUnit)).1 n, fun n => (w (RepresentsEmbeddingCoordinates.mono P.schemeHom (A.toOver.left.basicOpen_le s) n)).2 n⟩
   by_contra h
   refine (key (ofMul P₀)).2 (fun y _ => (sub ⟨y, rfl⟩).2) (hS _ e q ?_)
   rintro _ ⟨_, ⟨P, m, rfl⟩, rfl⟩
   by_contra n
-  exact h ⟨P, m, (RepresentsEmbeddingCoordinates.mem_up_iff2 P O).1 (RepresentsEmbeddingCoordinates.mono (up A P).exists_morphism_of_point_map le ((key _).1 n))⟩
+  exact h ⟨P, m, (RepresentsEmbeddingCoordinates.mem_up_iff2 P O).1 (RepresentsEmbeddingCoordinates.mono (up A P).schemeHom le ((key _).1 n))⟩
 end CanonicalHeights2.P.CoordIndex
 
 open CanonicalHeights2.P.CoordIndex in

@@ -62,10 +62,10 @@ def IsGenericScaledPresentation {K : Type} [Field K] [CharZero K] (c : γ → �
     𝒮.coord2 (algebraMap ℚ K ∘ c) t ϑ = ξ
 
 def IsBoundedScaledTangentDirection {F : Type} [Field F] [NumberField F] (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → F) (t : Fin s → F)
-    (ϑ : F) (z : γ → F) (Λ : ℝ) : Prop := 𝒮.isScaledTangentDirection ρ c t ϑ z ∧ ∀ I v, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 →
+    (ϑ : F) (z : γ → F) (Λ : ℝ) : Prop := 𝒮.isScaledTangentDirection ρ c t ϑ z ∧ ∀ I v, 𝒮.logDerivMinor c t ϑ I ≠ 0 →
   (∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim z v) (I j) = 0) → ∀ l,
-    (∀ w : FinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) → w (𝒮.logDeriv4 c t ϑ (Sum.elim z v) l) ≤ 1) ∧
-    ∀ w : InfinitePlace F, (∀ I', w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+    (∀ w : FinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) → w (𝒮.logDeriv4 c t ϑ (Sum.elim z v) l) ≤ 1) ∧
+    ∀ w : InfinitePlace F, (∀ I', w (𝒮.logDerivMinor c t ϑ I') ≤ w (𝒮.logDerivMinor c t ϑ I)) →
       w (𝒮.logDeriv4 c t ϑ (Sum.elim z v) l) ≤ Real.exp Λ
 
 def HasBoundedTangentGeneratorData (ρ : Fin r → MvPolynomial (σ ⊕ Fin r) ℤ) (c : γ → ℚ) (N : ℕ) (h : ℝ) : Prop :=

@@ -50,7 +50,7 @@ theorem sum_tail_weight_eq_scaled_moment :
   simp only [ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.totalWeight_b_eq_mul D.transfer16 hA, SphereCapData.hDigitSumMem, Finset.mul_sum]
 
 theorem scaled_tail_add_degree_le_empty_sum (t : ℝ≥0) (ht : D.hi ≤ t) :
-    D.transfer16.betaScale2 * (t * D.hDigitSumMem) + D.transfer16.D₁ ≤ D.transfer16.product_le_sections t ∅ := by
+    D.transfer16.betaScale2 * (t * D.hDigitSumMem) + D.transfer16.D₁ ≤ D.transfer16.truncatedProfileSum t ∅ := by
   rw [ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.sectionProduct_empty_eq D.transfer16 D.joinShiftedUnit ht, D.sum_tail_weight_eq_scaled_moment]
   exact le_of_eq (by ring)
 
@@ -66,7 +66,7 @@ theorem tail_moment_le_pairing_infty_sub_degree (t : ℝ≥0) (hOneLeT4 : 1 ≤ 
   have hY : Uniform2 D.Y := D.transfer16.uniformBound2 (.inr ())
   obtain ⟨y, hyI, hyCondition2, hyg⟩ := D.cur.hUniformEstimate3 (t : ℝ) hOneLeT7 ht' (ResidueVector w.D (AlgNumbers (.inr ())))
     (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.card_residueVectors_le_exp hTPos4.le (D.transfer16.qBounds (.inr ())).2) D.Y hY
-    (fun x => lift2 (w.right_independent_of_basis_change 1) x)
+    (fun x => lift2 (w.galoisConjugateBasis 1) x)
     (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.pointMap_le_of_forall_not (fun o h => h rfl) (by positivity)) ∅
     (Finset.notMem_empty _) (by simp)
   have hDetOne5 : (toCoordPolynomial !![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) (𝓞 L)).det = 1 := by
@@ -102,7 +102,7 @@ theorem local_pairing_sub_degree_lower_bound (t : ℝ≥0) (hOneLeT4 : 1 ≤ t) 
     have h0 : NumberField.house ((0 : 𝓞 L) : L) = 0 := by simp [NumberField.house]
     rw [h0, add_zero, Real.log_one]; positivity
   obtain ⟨y, hyI, hyCondition2, hyg⟩ := D.cur.hUniformEstimate4 0 hu hh (t : ℝ) hOneLeT7 ht' (ResidueVector w.D N)
-    (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.card_residueVectors_le_exp hTPos4.le D.transfer16.cardBounds.2) D.transfer16.X hX (fun x => lift2 (w.right_independent_of_basis_change 1) x)
+    (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.card_residueVectors_le_exp hTPos4.le D.transfer16.cardBounds.2) D.transfer16.X hX (fun x => lift2 (w.galoisConjugateBasis 1) x)
     (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.pointMap_le_of_forall_not (fun o h => h (by simp [ProfilePerturbationData.V]))
       (by positivity)) ∅ (Finset.notMem_empty _) (by simp)
   have hDetOne5 : (upperShear2 (D.transfer16.τ • (0 : 𝓞 L))).det = 1 := by simp [upperShear2, Matrix.det_fin_two_of]

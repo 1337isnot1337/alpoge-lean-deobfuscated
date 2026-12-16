@@ -63,6 +63,6 @@ theorem translated_constraint_evaluation : translatedConstraintEvaluation := by
     ring
   simp only [G.InfiniteDepthScaling.S, LatticeExpression.eval_sup, LatticeExpression.eval_inf, LatticeExpression.eval_atom, standard_base_eval_eq hC.spanningFamily d.uniform σ hB s,
     standard_cutoff_eval_eq hC.spanningFamily d.uniform σ hB s, G.scale_eval_compat_holds.eval_M_eq_geometric_M d hB hA, G.scale_eval_compat_holds.eval_lower_eq_geometric_lower d hB hA hN hΔ]
-  simp only [translatedStage, stageSubmodule2, G.InfiniteDepthScaling.controlled_approx_of_same_point, weight, scale]
+  simp only [translatedStage, stageSubmodule2, G.InfiniteDepthScaling.slotSubsetStageDatum, weight, scale]
 
 end ArithmeticCore.NumberFields.CMFieldProperties2.ScaledWittComparison

@@ -24,7 +24,7 @@ def universalForm2 (s N d : ℕ) : MultiForm s N (U s N d) := ofCoeffs2 (d := d)
 abbrev J (s N c d : ℕ) : Type := multiDegreeIndex s N d ⊕ ((Fin c → multiDegreeIndex s N d) × (Fin c → Fin N))
 
 def jacobianMinorSystem {A : Type} [CommRing A] (c d : ℕ) (F : MultiForm s N A) : J s N c d → Poly2 N A :=
-  Sum.elim (components3 d F) fun p : (Fin c → multiDegreeIndex s N d) × (Fin c → Fin N) => exists_eval_det_ne_zero_of_indep (components3 d F) p.1 p.2
+  Sum.elim (components3 d F) fun p : (Fin c → multiDegreeIndex s N d) × (Fin c → Fin N) => jacobianMinor (components3 d F) p.1 p.2
 
 theorem map_ofCoeffs {A B : Type} [CommRing A] [CommRing B] (f : A →+* B) (x : multiDegreeSupport s N d → A) :
     map f (ofCoeffs2 x) = ofCoeffs2 (f ∘ x) := by
@@ -59,7 +59,7 @@ theorem mapFamily_equations_comm (k : FormLaws) {A B : Type} [CommRing A] [CommR
   funext j
   rcases j with β | p
   · exact (representative_map k f F β).symm
-  · show map f (exists_eval_det_ne_zero_of_indep (components3 d F) p.1 p.2) = exists_eval_det_ne_zero_of_indep (components3 d (map f F)) p.1 p.2
+  · show map f (jacobianMinor (components3 d F) p.1 p.2) = jacobianMinor (components3 d (map f F)) p.1 p.2
     rw [ht, ((k.gen N A (multiDegreeIndex s N d) (components3 d F)).2.2.2 B f).2.1 c p.1 p.2]
 
 theorem jacobianMinorSystem_eq_specialize_universal (k : FormLaws) {A : Type} [CommRing A] (F : MultiForm s N A) (hF : IsMultihomogeneous d F) :
@@ -67,7 +67,7 @@ theorem jacobianMinorSystem_eq_specialize_universal (k : FormLaws) {A : Type} [C
   rw [mapFamily_equations_comm k, map_specialize_universalForm k F hF]
 
 theorem on_equations_iff (k : FormLaws) {A K : Type} [CommRing A] [Field K] (φ : A →+* K) (F : MultiForm s N A) (x : Fin N → K) :
-    On2 (gen (jacobianMinorSystem c d F)) φ x ↔ On2 (gen (components3 d F)) φ x ∧ ∀ (ι : Fin c → multiDegreeIndex s N d) (κ : Fin c → Fin N), eval₂ φ x (exists_eval_det_ne_zero_of_indep (components3 d F) ι κ) = 0 := by
+    On2 (gen (jacobianMinorSystem c d F)) φ x ↔ On2 (gen (components3 d F)) φ x ∧ ∀ (ι : Fin c → multiDegreeIndex s N d) (κ : Fin c → Fin N), eval₂ φ x (jacobianMinor (components3 d F) ι κ) = 0 := by
   rw [((k.gen N A (J s N c d) (jacobianMinorSystem c d F)).1 K φ x).1, ((k.gen N A (multiDegreeIndex s N d) (components3 d F)).1 K φ x).1]
   simp only [jacobianMinorSystem, Sum.forall, Sum.elim_inl, Sum.elim_inr, Prod.forall, and_assoc]
 
@@ -236,7 +236,7 @@ theorem elimination_exists : FormLaws → EliminationExists := by
         exact isUnit_of_mul_isUnit_right hu
   have arch : ∃ (B : ℝ) (e : ℕ), 0 < B ∧ ∀ (p : ChartTangentPair leftSet3 rightSet3) (F : MultiForm s N ℂ) (R : ℝ), IsMultihomogeneous d F → 1 ≤ R →
       (∀ α, ‖F.coeff α‖ ≤ R) → ∀ x ∈ vanishingLocus2 (components3 d F), ‖x‖ = 1 → ∃ (ι : Fin c → multiDegreeIndex s N d) (κ : Fin c → Fin N),
-        ‖toFamily2 F (p.1.1 * p.2.1)‖ ≤ B * R ^ e * ‖eval x (exists_eval_det_ne_zero_of_indep (components3 d F) ι κ)‖ := by
+        ‖toFamily2 F (p.1.1 * p.2.1)‖ ≤ B * R ^ e * ‖eval x (jacobianMinor (components3 d F) ι κ)‖ := by
     have hPProp : ∀ p : ChartTangentPair leftSet3 rightSet3, p.1.1 ≠ 0 ∧ ∃ m, ∀ l : Fin N,
         (C p.1.1 : Poly2 N (U s N d)) * X l ^ m ∈ gen (jacobianMinorSystem c d (universalForm2 s N d)) := fun p => mem_chartDenominators_iff.1 (hFinA p.1.2)
     choose hRProp m hm using hPProp
@@ -267,32 +267,32 @@ theorem elimination_exists : FormLaws → EliminationExists := by
       rw [C_mul_X_pow_eq_monomial] at h0
       exact hRProp p (monomial_eq_zero.1 h0.symm)
     · obtain ⟨π, hπ⟩ := Finite.exists_max
-        fun π : (Fin c → multiDegreeIndex s N d) × (Fin c → Fin N) => ‖eval x (exists_eval_det_ne_zero_of_indep (components3 d F) π.1 π.2)‖
+        fun π : (Fin c → multiDegreeIndex s N d) × (Fin c → Fin N) => ‖eval x (jacobianMinor (components3 d F) π.1 π.2)‖
       refine ⟨π.1, π.2, ?_⟩
-      have hG : ∀ j, ‖eval x (jacobianMinorSystem c d F j)‖ ≤ ‖eval x (exists_eval_det_ne_zero_of_indep (components3 d F) π.1 π.2)‖ := by
+      have hG : ∀ j, ‖eval x (jacobianMinorSystem c d F j)‖ ≤ ‖eval x (jacobianMinor (components3 d F) π.1 π.2)‖ := by
         rintro (β | π')
         · have h0 : eval x (jacobianMinorSystem c d F (Sum.inl β)) = 0 := hx.2 β
           rw [h0, norm_zero]
           exact norm_nonneg _
         · exact hπ π'
       have ha : ‖toFamily2 F p.1.1‖ ≤ Fintype.card (J s N c d) * C₁ * R ^ D₁ *
-          ‖eval x (exists_eval_det_ne_zero_of_indep (components3 d F) π.1 π.2)‖ := by
+          ‖eval x (jacobianMinor (components3 d F) π.1 π.2)‖ := by
         calc ‖toFamily2 F p.1.1‖ ≤ ‖toFamily2 F p.1.1‖ * ‖x i‖ ^ m p := le_mul_of_one_le_right (norm_nonneg _) (one_le_pow₀ hi)
           _ = ‖∑ j, eval x (map (toFamily2 F) (q p i j)) * eval x (jacobianMinorSystem c d F j)‖ := by rw [← key, norm_mul, norm_pow]
           _ ≤ ∑ j, ‖eval x (map (toFamily2 F) (q p i j))‖ * ‖eval x (jacobianMinorSystem c d F j)‖ :=
             (norm_sum_le _ _).trans (le_of_eq (by simp only [norm_mul]))
-          _ ≤ ∑ _j : J s N c d, C₁ * R ^ D₁ * ‖eval x (exists_eval_det_ne_zero_of_indep (components3 d F) π.1 π.2)‖ :=
+          _ ≤ ∑ _j : J s N c d, C₁ * R ^ D₁ * ‖eval x (jacobianMinor (components3 d F) π.1 π.2)‖ :=
             Finset.sum_le_sum fun j _ => mul_le_mul (h₁ (p, i, j) F R x hR hc hx') (hG j) (norm_nonneg _)
               (mul_nonneg hC₁ (pow_nonneg hRNonneg _))
           _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
       have hb := h₂ p F R x hR hc hx'
       rw [map_mul, norm_mul]
       calc ‖toFamily2 F p.1.1‖ * ‖toFamily2 F p.2.1‖ ≤ (Fintype.card (J s N c d) * C₁ * R ^ D₁ *
-            ‖eval x (exists_eval_det_ne_zero_of_indep (components3 d F) π.1 π.2)‖) * (C₂ * R ^ D₂) :=
+            ‖eval x (jacobianMinor (components3 d F) π.1 π.2)‖) * (C₂ * R ^ D₂) :=
             mul_le_mul ha hb (norm_nonneg _) (mul_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) hC₁)
               (pow_nonneg hRNonneg _)) (norm_nonneg _))
-        _ = Fintype.card (J s N c d) * C₁ * C₂ * R ^ (D₁ + D₂) * ‖eval x (exists_eval_det_ne_zero_of_indep (components3 d F) π.1 π.2)‖ := by ring
-        _ ≤ (Fintype.card (J s N c d) * C₁ * C₂ + 1) * R ^ (D₁ + D₂) * ‖eval x (exists_eval_det_ne_zero_of_indep (components3 d F) π.1 π.2)‖ :=
+        _ = Fintype.card (J s N c d) * C₁ * C₂ * R ^ (D₁ + D₂) * ‖eval x (jacobianMinor (components3 d F) π.1 π.2)‖ := by ring
+        _ ≤ (Fintype.card (J s N c d) * C₁ * C₂ + 1) * R ^ (D₁ + D₂) * ‖eval x (jacobianMinor (components3 d F) π.1 π.2)‖ :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg hRNonneg _))
               (norm_nonneg _)
   refine ⟨⟨Fintype.card (ChartTangentPair leftSet3 rightSet3),

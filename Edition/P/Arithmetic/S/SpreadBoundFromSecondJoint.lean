@@ -61,7 +61,7 @@ theorem spread_bound_holds : GenusOneAutomorphismStep := by
     exact hFNotConst2 c (by rw [Algebra.algebraMap_eq_smul_one]; exact (congrArg Subtype.val hc).symm)
   obtain ⟨fin, hDegree⟩ := cl.poleDegree k F f hFNotConst2
   have two : finrank k⟮f⟯ F = 2 := by
-    have mem : ∀ R, R.order3 f = -1 → R ∈ (isBetweenAt_of_affine k f).support := fun R h => by
+    have mem : ∀ R, R.order3 f = -1 → R ∈ (principalDivisor k f).support := fun R h => by
       rw [Finsupp.mem_support_iff, principal_divisor_apply2 cl.finiteSupport2 hFNotConst]
       omega
     rw [Divisor2.poleDegree, Finsupp.sum, Finset.sum_eq_add_of_mem P Q (mem P hFPole) (mem Q hQVal) hPQ fun R _ h => by

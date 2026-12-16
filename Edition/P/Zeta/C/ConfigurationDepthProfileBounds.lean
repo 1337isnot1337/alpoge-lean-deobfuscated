@@ -71,7 +71,7 @@ theorem depth_and_layout_bounds : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.wit
       ∀ τ j, F.fixedSlotDepths τ j ≤ F.m :=
   CopyFrameEstimates.SeparatedSchemeStability.pair_and_fixed_slot_depth_bounds
 
-theorem column_norm_eq_base : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame, ∀ j, norm2 (F.gatheredCopy j) = F.dist_sq_le_of_segment :=
+theorem column_norm_eq_base : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame, ∀ j, norm2 (F.gatheredCopy j) = F.evalNorm :=
   CopyFrameEstimates.CopyFrameInputFamily.copy_term_norm_eq
 
 theorem combination_flat_and_norm_le : ∀ κ : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame, (F.M : ℝ) ≤ E.Z ^ κ →

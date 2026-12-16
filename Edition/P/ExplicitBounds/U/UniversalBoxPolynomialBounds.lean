@@ -116,7 +116,7 @@ theorem transfer_certificate_of_bounds [Fintype σ] (κ : GaussianRayAgreement �
     let b := auxDegreeBound2 (s + r) W D l'
     (∀ i, Bounded2 b (κ.leadCoordinate z i)) ∧ Bounded2 b (κ.base_proof z) ∧
       (∀ i, Bounded2 b (κ.chartCoordinate z i).1 ∧ Bounded2 b (κ.chartCoordinate z i).2.1) ∧
-      Bounded2 b (κ.auxiliary_structure_of_components z D W l').1 ∧ Bounded2 b (κ.auxiliary_structure_of_components z D W l').2.1 := by
+      Bounded2 b (κ.scaledQuotientTuple z D W l').1 ∧ Bounded2 b (κ.scaledQuotientTuple z D W l').2.1 := by
   intro z b
   set N := s + r with hNSpec
   have hQ : (N + 2) * (W + N + 2) ≤ b := Nat.le_mul_of_pos_right _ (by omega)

@@ -255,7 +255,7 @@ private theorem homogeneous_factor_model_on_units {W : Type} [CommRing W] (b D :
     homogeneousFactorModel 𝒞 b D (Sum.elim v (Sum.elim (fun j => (u j : W)) fun j => ((u j)⁻¹ : Wˣ))) f =
       𝒞.homogeneousFactor b D v u f := by
   simp only [homogeneousFactorModel, laurentTermModel, single_copy_model_on_units, Sum.elim_inl,
-      LaurentFrameData.homogeneousFactor, LaurentFrameData.auxiliary_structure_of_components,
+      LaurentFrameData.homogeneousFactor, LaurentFrameData.evalBeta,
     evalLaurentTerm]
 
 private theorem extended_coordinates_model_on_units {W : Type} [CommRing W] (inv : Φ → Φ) (v : Φ → W) (u : η → Wˣ)

@@ -41,9 +41,9 @@ private lemma not_closed_univ_of_branch_data (hW : wordActionLaws) (hF : cycleCo
 private lemma exists_marked_erasure_hom (hE : ProjectionSectionCompatible) (Q : MarkedBranchData k d n) (u : AdmissibleParameters2 k (d + 2) n) :
     ∃ π : Order.InvolutionGroup (d + n + 2) →* Order.InvolutionGroup (d + 2),
       (∀ S, π (subsetWord S) = subsetWord {i | Q.j u i ∈ S}) ∧
-      ∀ v g, walkEndpoint (Q.ε u.saturated_of_lift_base) v (π g) = walkEndpoint (Q.ε' u) v g ∧
-        exists_conjugating (Q.ε u.saturated_of_lift_base) v (π g) = π (exists_conjugating (Q.ε' u) v g) := by
-  obtain ⟨π, _σ, hPiSpec4, hSigmaSpec14, hPiSpec13, hWitness⟩ := hE d (d + n) (Fin k) (Q.j u) (Q.ε u.saturated_of_lift_base) (Q.ε' u) (Q.extend u)
+      ∀ v g, walkEndpoint (Q.ε u.toRootMonodromyGood) v (π g) = walkEndpoint (Q.ε' u) v g ∧
+        exists_conjugating (Q.ε u.toRootMonodromyGood) v (π g) = π (exists_conjugating (Q.ε' u) v g) := by
+  obtain ⟨π, _σ, hPiSpec4, hSigmaSpec14, hPiSpec13, hWitness⟩ := hE d (d + n) (Fin k) (Q.j u) (Q.ε u.toRootMonodromyGood) (Q.ε' u) (Q.extend u)
   exact ⟨π, hPiSpec13, fun v g => (hWitness v).1 g⟩
 
 open Classical in
@@ -58,20 +58,20 @@ theorem marked_branch_transport_properties : MarkedBranchTransportStep := by
     rw [heq]
     exact (continuousOn_univ.mp hQ.continuousOn).comp continuous_subtype_val
   obtain ⟨π, hPiSpec13, hπ⟩ := exists_marked_erasure_hom hAux.erase Q u
-  have hEdges2 : isTransitiveLoopless (Q.ε u.saturated_of_lift_base) := (Q.edges u.saturated_of_lift_base).1
+  have hEdges2 : isTransitiveLoopless (Q.ε u.toRootMonodromyGood) := (Q.edges u.toRootMonodromyGood).1
   have huniv : π (subsetWord .univ) = subsetWord .univ := by
     rw [hPiSpec13]
     congr 1
     ext i
     simp
-  have hNoUniv : ∀ v, ¬IsPeriodic2 (Q.ε u.saturated_of_lift_base) .univ v :=
-    not_closed_univ_of_branch_data hAssembledAndClosing.monodromy_package_assembled.walkTrace hAssembledAndClosing.monodromy_package_assembled.boundaryData Q.toGaloisBasis u.saturated_of_lift_base
+  have hNoUniv : ∀ v, ¬IsPeriodic2 (Q.ε u.toRootMonodromyGood) .univ v :=
+    not_closed_univ_of_branch_data hAssembledAndClosing.monodromy_package_assembled.walkTrace hAssembledAndClosing.monodromy_package_assembled.boundaryData Q.toGaloisBasis u.toRootMonodromyGood
   refine ⟨fun v w => ?_, fun v => ⟨hNoUniv v, ?_⟩, fun a b h v hadm => ?_⟩
   · obtain ⟨m, hm⟩ := hEdges2.2 v w
     exact ⟨m, by rw [← (hπ v _).1, map_pow, huniv, hm]⟩
   · rintro ⟨m, hm0, hm⟩
     exact hNoUniv v ⟨m, hm0, by rw [← huniv, ← map_pow, (hπ v _).2, hm, map_one]⟩
-  · have hM := (Q.edges u.saturated_of_lift_base).2.2 a b h v hadm
+  · have hM := (Q.edges u.toRootMonodromyGood).2.2 a b h v hadm
     refine hM.trans ?_
     rw [← (hπ v _).1, hPiSpec13]
     congr 2

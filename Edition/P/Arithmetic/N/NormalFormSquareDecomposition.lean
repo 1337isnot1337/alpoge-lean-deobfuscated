@@ -11,7 +11,7 @@ namespace ArithmeticCore.GaussNorm
 open ArithmeticCore.ValuationComplexes
 
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 structure SecondOrderData (C : CurveData K t) (μ π a δ s w b c r n Q : nuUnitBall K t) : Prop extends NormalForm2 C μ (π ^ 2) a δ where
   hμ : unitBallNu μ < 1

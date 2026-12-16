@@ -60,17 +60,17 @@ theorem insertion_preserves_reduction : InsertionReductionStep := by
     have edge : ∀ e : E, (∀ a ∈ M.CoordPolynomial e.1, w a ≤ 1) → ∃ β' : I.toSkeleton.ComponentPlace, ∀ a ∈ (M.modelWithSpecializationAndParameters I sp p).CoordPolynomial β', w a ≤ 1 := by
       intro e he
       obtain ⟨l, hl⟩ := hCReal L Ω F t hB X b S M hM e.1 (hE _ e.2).1 (c e.1) (C e) (hEProp e) w hw he
-      refine ⟨S.gadget_inputs_of_ingredients C e l, fun a ha => hl a (fun x hx hτ => ha.1 x ((hAux.cut e l x).2 ⟨hx, hτ⟩)) ha.2.1 ?_ ?_⟩
+      refine ⟨S.insertedLinePlace C e l, fun a ha => hl a (fun x hx hτ => ha.1 x ((hAux.cut e l x).2 ⟨hx, hτ⟩)) ha.2.1 ?_ ?_⟩
       · rintro rfl
-        have k : I.toSkeleton.other4 (S.gadget_inputs_of_ingredients C e none) = S.includeDirections C e.1 := by
-          show I.other4 (S.gadget_inputs_of_ingredients C e none) = S.includeDirections C e.1
+        have k : I.toSkeleton.other4 (S.insertedLinePlace C e none) = S.includeDirections C e.1 := by
+          show I.other4 (S.insertedLinePlace C e none) = S.includeDirections C e.1
           rw [← I.head e, I.mapEq]
         have := ha.2.2
         rw [k] at this
         exact this
       · rintro rfl
-        have k : I.toSkeleton.other4 (S.gadget_inputs_of_ingredients C e (some 0)) = S.includeDirections C (S.other4 e.1) := by
-          show I.other4 (S.gadget_inputs_of_ingredients C e (some 0)) = S.includeDirections C (S.other4 e.1)
+        have k : I.toSkeleton.other4 (S.insertedLinePlace C e (some 0)) = S.includeDirections C (S.other4 e.1) := by
+          show I.other4 (S.insertedLinePlace C e (some 0)) = S.includeDirections C (S.other4 e.1)
           rw [← I.tail e, I.mapEq]
         have := ha.2.2
         rw [k] at this

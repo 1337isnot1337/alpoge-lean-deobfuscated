@@ -70,8 +70,8 @@ theorem exists_embedding_of_bounded_det_test (h : ∀ x ∈ powerBasisCombinatio
 theorem realization_of_root_card_eq {B : ℕ} (card : #(commonZeros2 f B) = s + 1) {ψ : CompanionAlgebra f →ₐ[ℚ] AlgNumbers} (inj : Function.Injective ψ) :
     IsGaloisEmbedding (commonZeros2 f B) (ψ : CompanionAlgebra f →+* AlgNumbers) := by
   classical
-  have key (γ : RingAut AlgNumbers) r (e : γ (ψ (exists_root_of_pow_eq f)) = ψ r) x : γ (ψ x) = ψ (quadratic_packing_normal_form r x) := by
-    have (v : Fin (s + 1) → ℚ) : γ (ψ (∑ i, v i • exists_root_of_pow_eq f ^ i.1)) = ψ (∑ i, v i • r ^ i.1) := by
+  have key (γ : RingAut AlgNumbers) r (e : γ (ψ (companionGenerator f)) = ψ r) x : γ (ψ x) = ψ (quadratic_packing_normal_form r x) := by
+    have (v : Fin (s + 1) → ℚ) : γ (ψ (∑ i, v i • companionGenerator f ^ i.1)) = ψ (∑ i, v i • r ^ i.1) := by
       simp only [map_sum, map_smul, map_rat_smul γ, map_pow, e]
     exact (congrArg (fun y => γ (ψ y)) (eval_at_generator x)).symm.trans (this _)
   obtain ⟨P, monic, deg, zero⟩ := exists_monic_aeval_eq_zero_iff f
@@ -81,7 +81,7 @@ theorem realization_of_root_card_eq {B : ℕ} (card : #(commonZeros2 f B) = s + 
     simp only [← map_pow, ← map_zsmul, ← map_sum, e]
   refine ⟨inj, fun γ => ?_, fun r hr => ?_⟩
   · by_contra! o
-    have out : γ (ψ (exists_root_of_pow_eq f)) ∉ (commonZeros2 f B).image ψ := fun k => by
+    have out : γ (ψ (companionGenerator f)) ∉ (commonZeros2 f B).image ψ := fun k => by
       obtain ⟨r, hr, e⟩ := mem_image.1 k
       obtain ⟨x, hx⟩ := o r hr
       exact hx (key γ r e.symm x)
@@ -91,7 +91,7 @@ theorem realization_of_root_card_eq {B : ℕ} (card : #(commonZeros2 f B) = s + 
     rw [monic.natDegree_map, card_cons, card_image_of_injective _ inj]
     omega
   obtain ⟨σ, e, hσ⟩ := exists_aeval_lift (mem_filter.1 hr).2
-  obtain ⟨γ, hγ⟩ := minpoly.exists_algEquiv_of_root' (K := ℚ) (x := ψ r) (y := ψ (exists_root_of_pow_eq f))
+  obtain ⟨γ, hγ⟩ := minpoly.exists_algEquiv_of_root' (K := ℚ) (x := ψ r) (y := ψ (companionGenerator f))
     ((AlgebraicClosure.isAlgebraic ℚ).isAlgebraic _) (by
       rw [minpoly.algHom_eq ψ inj, ← e, aeval_algHom_apply, aeval_algHom_apply, minpoly.aeval, map_zero, map_zero])
   exact ⟨(hσ _).symm.trans e, γ.toRingEquiv, key _ r hγ⟩

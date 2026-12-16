@@ -24,7 +24,7 @@ theorem le_tower_factorial_of_le_add {n R t : ℕ} (a1 : R + 65536 ≤ n) (ht : 
   exact (le_trans (by nlinarith) a3).trans (Nat.self_le_factorial _)
 variable {ι T : Type}
 def hGramIntegral2 (y : T → ι → Q) : Submodule Q (T → Q) := span Q (range fun i z => y z i)
-theorem span_monomials_eq_coordinateSpan_pow (e : ℕ) (y : T → ι → Q) : span Q (range fun w z => degree_le_of_bounded_shear e (y z) w) = hGramIntegral2 y ^ e := by
+theorem span_monomials_eq_coordinateSpan_pow (e : ℕ) (y : T → ι → Q) : span Q (range fun w z => tensorPower e (y z) w) = hGramIntegral2 y ^ e := by
   rw [hGramIntegral2, span_pow]
   congr 1
   ext a
@@ -69,10 +69,10 @@ theorem isHomogeneous_prod_X {e : ℕ} (w : Fin e → ι) : (∏ s, X (w s) : Mv
 variable [Fintype ι]
 theorem exists_quartic_of_addition_law (L : BiquadraticMatrix ι) (j : ι × ι) : ∃ F : MvPolynomial ι Q, F.IsHomogeneous 4 ∧ ∀ (r : Q) y, eval (r • y) F = r ^ 4 * extendedGroupLaw L y y j := by
   refine ⟨∑ w : (Fin 2 → ι) × (Fin 2 → ι), C (L j w) * ((∏ s, X (w.1 s)) * ∏ s, X (w.2 s)), IsHomogeneous.sum _ _ _ fun w _ => ((isHomogeneous_prod_X w.1).mul (isHomogeneous_prod_X w.2)).C_mul _, fun r y => ?_⟩
-  simp only [extendedGroupLaw, mulVec, dotProduct, toTensor2, degree_le_of_bounded_shear, map_sum, map_mul, eval_C, eval_X, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  simp only [extendedGroupLaw, mulVec, dotProduct, toTensor2, tensorPower, map_sum, map_mul, eval_C, eval_X, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun w _ => by ring
-theorem exists_homogeneous_eval_eq_dotProduct {e : ℕ} (p : HomogeneousFormCoeffs e ι) : ∃ F : MvPolynomial ι Q, F.IsHomogeneous e ∧ ∀ y, eval y F = p ⬝ᵥ degree_le_of_bounded_shear e y :=
-  ⟨∑ w, C (p w) * ∏ s, X (w s), IsHomogeneous.sum _ _ _ fun w _ => (isHomogeneous_prod_X w).C_mul _, fun y => by simp [dotProduct, degree_le_of_bounded_shear]⟩
+theorem exists_homogeneous_eval_eq_dotProduct {e : ℕ} (p : HomogeneousFormCoeffs e ι) : ∃ F : MvPolynomial ι Q, F.IsHomogeneous e ∧ ∀ y, eval y F = p ⬝ᵥ tensorPower e y :=
+  ⟨∑ w, C (p w) * ∏ s, X (w s), IsHomogeneous.sum _ _ _ fun w _ => (isHomogeneous_prod_X w).C_mul _, fun y => by simp [dotProduct, tensorPower]⟩
 variable [AddCommGroup T]
 theorem exists_scaled_duplication_span_eq {n R β : ℕ} (finite_span_of_slot_degree_bounds : ∀ S : Set (MvPolynomial ι Q), (∀ P ∈ S, ∃ e ≤ R, P.IsHomogeneous e) → (∀ y, (∀ P ∈ S, P.eval y = 0) → y = 0) →
     ∃ t ≤ n, ∀ P : MvPolynomial ι Q, P.IsHomogeneous t → P ∈ Ideal.span S) {x : T → ι → Q} {L : BiquadraticMatrix ι} (hAssignment2 : ProjectiveAdditionLaw x L) (hCutOut2 : CutOutByHomogeneousRelations β x) (le : β + 5 ≤ R) :
@@ -131,7 +131,7 @@ theorem iterate_doubling_span_relation {x : T → ι → Q} {t : ℕ} {u : T →
       mul_pow, mul_pow, ← e', pow_add (span Q {u})]
     exact (show ∀ a b c d e f : Submodule Q (T → Q), a * b * c * (d * e * f) = d * a * (b * c * e) * f from fun _ _ _ _ _ _ => by ring) _ _ _ _ _ _
 theorem exists_scaling_tensor_span_eq (slot_degree_growth_bounds : TowerGrowthBounds) (finite_span_of_slot_degree_bounds : EffectiveHomogeneousNullstellensatz) {R β : ℕ} {x : T → ι → Q} {L : BiquadraticMatrix ι} (hAssignment2 : ProjectiveAdditionLaw x L) (hCutOut2 : CutOutByHomogeneousRelations β x) (le : Fintype.card ι + β + 5 ≤ R) (ν a b : ℕ) (hb : slotDegree 2 R * 4 ^ ν ≤ b) :
-    ∃ c : T → Q, (∀ z, c z ≠ 0) ∧ span Q (range fun J z => c z * toTensor2 (degree_le_of_bounded_shear a (x (2 ^ ν • z))) (degree_le_of_bounded_shear b (x z)) J) = span Q (range fun w z => degree_le_of_bounded_shear (a * 4 ^ ν + b) (x z) w) := by
+    ∃ c : T → Q, (∀ z, c z ≠ 0) ∧ span Q (range fun J z => c z * toTensor2 (tensorPower a (x (2 ^ ν • z))) (tensorPower b (x z)) J) = span Q (range fun w z => tensorPower (a * 4 ^ ν + b) (x z) w) := by
   obtain ⟨t, ht, u, u0, h⟩ := exists_scaled_duplication_span_eq (fun S => finite_span_of_slot_degree_bounds ι R S (((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)).trans le)) hAssignment2 hCutOut2 ((Nat.add_le_add_right (Nat.le_add_left _ _) 5).trans le)
   obtain ⟨s, hs, c, c0, e⟩ := iterate_doubling_span_relation u0 h ν
   have htLeSlot : t ≤ slotDegree 2 R := (le_tower_factorial_of_le_add (slot_degree_growth_bounds.2.1 1 R) ht).trans (slot_degree_growth_bounds.2.2.1 1 R _ le_rfl)

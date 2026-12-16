@@ -13,11 +13,11 @@ namespace AnnihilatingPolynomialRules
 variable {P : Type} [HasSize P]
 
 def reindexHom2 {P' : Type} [HasSize P'] (V : P → Type) (ρ : P' → P) (h : ShiftChainCondition ρ) :
-    Hom ((GaussianRayAgreement.base_proof P').discriminant_estimates_le_bound fun π => V (ρ π)) ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound V) :=
+    Hom ((GaussianRayAgreement.base_proof P').adjoinCoordinates fun π => V (ρ π)) ((GaussianRayAgreement.base_proof P).adjoinCoordinates V) :=
   ⟨ρ, h, fun x => x, fun _ v => v, fun _ _ _ r => r⟩
 
-def sigmaExtendHom {Γ' : GaussianRayAgreement} {V I : P → Type} (ρ : Hom Γ' ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound V)) (j : ∀ π, I (ρ.par π)) :
-    Hom Γ' ((GaussianRayAgreement.base_proof (Σ π, I π)).discriminant_estimates_le_bound fun p => V p.1) :=
+def sigmaExtendHom {Γ' : GaussianRayAgreement} {V I : P → Type} (ρ : Hom Γ' ((GaussianRayAgreement.base_proof P).adjoinCoordinates V)) (j : ∀ π, I (ρ.par π)) :
+    Hom Γ' ((GaussianRayAgreement.base_proof (Σ π, I π)).adjoinCoordinates fun p => V p.1) :=
   ⟨fun π => ⟨ρ.par π, j π⟩, ρ.components2.sigma_mk j, fun x => ρ.pt x, ρ.var, ρ.rep⟩
 
 theorem congr' {V : P → Type} {φ ψ : ∀ π (τ : ValuedPoint (V π)), τ.k} (h : IsRegularFamily2 V φ) (e : ∀ π τ, ψ π τ = φ π τ) :
@@ -68,7 +68,7 @@ theorem cases' {V : P → Type} {f : ∀ π (τ : ValuedPoint (V π)), τ.k} (p 
     exact d
 
 theorem definable_coordinate_eval (hd : DefinableLogic) {V : P → Type} (a : ∀ π, V π) :
-    IsDefinableValue ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound V) fun π x => x.2 (a π) :=
+    IsDefinableValue ((GaussianRayAgreement.base_proof P).adjoinCoordinates V) fun π x => x.2 (a π) :=
   (hd.var (Γ := GaussianRayAgreement.base_proof P) V).pullback4 (Hom.identity4 _) a
 
 end AnnihilatingPolynomialRules

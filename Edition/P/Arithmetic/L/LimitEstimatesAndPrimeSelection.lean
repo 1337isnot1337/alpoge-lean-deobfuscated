@@ -94,7 +94,7 @@ def frobeniusParameterErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : Degre
     PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ),
     ParameterSet S b J t →
   LargeParameterBounds n b C S.c₀ J t → S.levelBounds3 ≤ 5 * J ^ 5 ∧ S.translateWitt ≤ 3 * J ^ (-7 / 8 : ℝ) ∧
-    ∀ p : ℝ, 0 ≤ p → p ≤ 2 * J ^ (-1 / 3 : ℝ) → S.conditionalEntropy_le_error_bound p ≤ S.lam / t ^ 6
+    ∀ p : ℝ, 0 ≤ p → p ≤ 2 * J ^ (-1 / 3 : ℝ) → S.entropyErrorBound p ≤ S.lam / t ^ 6
 
 def limitEstimateLaws : Prop :=
   linearApproachMonotonicity ∧ linearApproachProduct ∧ linearApproachSum ∧ linearApproachPower ∧

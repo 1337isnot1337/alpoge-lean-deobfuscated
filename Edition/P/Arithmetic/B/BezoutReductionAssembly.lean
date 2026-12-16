@@ -54,7 +54,7 @@ theorem bezout_reduction_statement : ValuationSumGoal := by
     · refine .inl ⟨τ, h1, h3, ?_⟩
       have h5 := mul_le_mul_of_nonneg_right h4 hu.le
       rw [sum_mul] at h5
-      rw [sum_congr rfl fun β hβ => show (2 * τ β - τ β ^ 2) * M.chain_of_normal β / 2 =
+      rw [sum_congr rfl fun β hβ => show (2 * τ β - τ β ^ 2) * M.branchLengthPairSum β / 2 =
         (2 * τ β - τ β ^ 2) * edgeWeight2 S e lam β / 2 * b.positiveOrderInf C.N by rw [hch β hβ]; ring]
       linarith
     · refine .inr ⟨β, hβ, h1, h3, ?_⟩
@@ -73,7 +73,7 @@ theorem bezout_reduction_statement : ValuationSumGoal := by
       have h3 := single_le_sum hl hf
       have h4 := mul_le_mul_of_nonneg_right h hu.le
       have h5 := mul_nonneg hANonneg hu.le
-      rw [← hch β hβ, GaussianRayAgreement.chain_of_normal] at h4
+      rw [← hch β hβ, GaussianRayAgreement.branchLengthPairSum] at h4
       rw [hδ, GaussianRayAgreement.total_layout_size_le]
       linarith
 

@@ -102,7 +102,7 @@ theorem uniform_family_step_holds : UniformFamilyStep := by
     exact ⟨fun φ' f' hφ' hf' => (hw p φ' f' hφ' hf' (w p)).2 rfl, fun i => rfl⟩
   · rw [hθ, mul_ne_zero_iff, mul_ne_zero_iff, Finset.prod_ne_zero_iff, Finset.prod_ne_zero_iff,
       ← LaurentBasics.monicPolynomial_separable_iff, ← hSepIff]
-    simp only [MarkedPlanePresentation.Good, u, WeightedPlaneAndMonicCoefficients.saturated_of_lift_base, Set.mem_univ, true_and, Finset.mem_univ, forall_const,
+    simp only [MarkedPlanePresentation.Good, u, WeightedPlaneAndMonicCoefficients.separableRootLocus, Set.mem_univ, true_and, Finset.mem_univ, forall_const,
       Finset.mem_offDiag, sub_ne_zero, hsep]
     constructor
     · rintro ⟨h₁, h₂, h₃⟩

@@ -159,14 +159,14 @@ theorem dist_copy_mean_sq_le (hH : Quantitative2.BandApproximantExists L) : ∀ 
     have b := CopyAveraging.two_mul_inv_pow_succ_le hDataZ k
     have c0 : 0 ≤ (E.Z ^ (k + 2))⁻¹ := inv_nonneg.2 (pow_nonneg (by linarith) _)
     linarith
-  have hρ : F.varianceTerm = F.dist_sq_le_of_segment ^ 2 * (1 - (F.M : ℝ)⁻¹) := rfl
+  have hρ : F.varianceTerm = F.evalNorm ^ 2 * (1 - (F.M : ℝ)⁻¹) := rfl
   rw [hρ]
-  have hDivEqInvMul : F.dist_sq_le_of_segment ^ 2 / F.M = (F.M : ℝ)⁻¹ * F.dist_sq_le_of_segment ^ 2 := by rw [div_eq_inv_mul]
+  have hDivEqInvMul : F.evalNorm ^ 2 / F.M = (F.M : ℝ)⁻¹ * F.evalNorm ^ 2 := by rw [div_eq_inv_mul]
   rw [hDivEqInvMul] at hn
   nlinarith
 
 theorem norm_mean_sq_le (hH : Quantitative2.BandApproximantExists L) : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame, (F.M : ℝ) ≤ E.Z ^ κ →
-      norm2 F.averageCopy ^ 2 ≤ F.dist_sq_le_of_segment ^ 2 / F.M + (E.Z ^ k)⁻¹ := by
+      norm2 F.averageCopy ^ 2 ≤ F.evalNorm ^ 2 / F.M + (E.Z ^ k)⁻¹ := by
   intro κ k
   obtain ⟨c₁, h₁⟩ := norm_weighted_sq_le hH κ k
   refine ⟨c₁, fun E hE F hM => ?_⟩

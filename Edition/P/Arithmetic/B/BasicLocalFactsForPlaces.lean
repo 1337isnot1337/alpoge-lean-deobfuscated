@@ -77,21 +77,21 @@ theorem basic_facts_hold : RiemannRochStep := by
   · intro f hf hfNeZero2 T
     have hClosure := cl.gluingBound k F f hfNeZero2
     rw [cl.spaceMono] at hf
-    have hnn : ∀ P, 0 ≤ (isBetweenAt_of_affine k f + E) P := fun P => by
+    have hnn : ∀ P, 0 ≤ (principalDivisor k f + E) P := fun P => by
       rw [Finsupp.add_apply, principal_divisor_apply2 cl.finiteSupport2 hfNeZero2]
       have := (P.upperTail_iff_of_ne_zero hfNeZero2).1 (hf P)
       omega
-    have hsum : ∑ P ∈ T, (P.order3 f + E P) = ∑ P ∈ T, (isBetweenAt_of_affine k f + E) P := Finset.sum_congr rfl fun P _ => by
+    have hsum : ∑ P ∈ T, (P.order3 f + E P) = ∑ P ∈ T, (principalDivisor k f + E) P := Finset.sum_congr rfl fun P _ => by
       rw [Finsupp.add_apply, principal_divisor_apply2 cl.finiteSupport2 hfNeZero2]
-    have hWeightEq : E.indexWeight = (isBetweenAt_of_affine k f + E).indexWeight := by rw [degree_add3, hClosure, zero_add]
+    have hWeightEq : E.indexWeight = (principalDivisor k f + E).indexWeight := by rw [degree_add3, hClosure, zero_add]
     rw [hsum, hWeightEq]
-    calc ∑ P ∈ T, (isBetweenAt_of_affine k f + E) P = ∑ P ∈ T.filter (· ∈ (isBetweenAt_of_affine k f + E).support), (isBetweenAt_of_affine k f + E) P := by
+    calc ∑ P ∈ T, (principalDivisor k f + E) P = ∑ P ∈ T.filter (· ∈ (principalDivisor k f + E).support), (principalDivisor k f + E) P := by
           rw [Finset.sum_filter_of_ne]
           intro P _ h
           exact Finsupp.mem_support_iff.2 h
-      _ ≤ ∑ P ∈ (isBetweenAt_of_affine k f + E).support, (isBetweenAt_of_affine k f + E) P :=
+      _ ≤ ∑ P ∈ (principalDivisor k f + E).support, (principalDivisor k f + E) P :=
           Finset.sum_le_sum_of_subset_of_nonneg (fun P hP => (Finset.mem_filter.1 hP).2) (fun P _ _ => hnn P)
-      _ = (isBetweenAt_of_affine k f + E).indexWeight := rfl
+      _ = (principalDivisor k f + E).indexWeight := rfl
   · intro hg P h
     have hb : X.R 1 (-E) = ⊥ := cl.weightGluing k F (1 • X.K + -E) (by
       rw [degree_add3, degree_zsmul2, one_mul, degree_neg2, cl.degreeAdd k F X]

@@ -16,8 +16,8 @@ variable {F : ComplexSubfield} {E : Type} [NormedAddCommGroup E] [NormedSpace �
 
 structure IsHolomorphicAtIdentity (u : E → CoordinateFamily A σ) : Prop where
   zero : u 0 = 0
-  holomorphic : ∀ (V : A.X.left.Opens) (s : Γ(A.X.left, V)), ⊤ ≤ (u 0).exists_morphism_of_point_map ⁻¹ᵁ V →
-    (∀ᶠ z in 𝓝 0, ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ V) ∧ DifferentiableAt ℂ (fun z => ev (u z).exists_morphism_of_point_map V s) 0
+  holomorphic : ∀ (V : A.X.left.Opens) (s : Γ(A.X.left, V)), ⊤ ≤ (u 0).schemeHom ⁻¹ᵁ V →
+    (∀ᶠ z in 𝓝 0, ⊤ ≤ (u z).schemeHom ⁻¹ᵁ V) ∧ DifferentiableAt ℂ (fun z => ev (u z).schemeHom V s) 0
 
 theorem holomorphic_at_identity_of_exp {I : Type} [Fintype I] {t : I → Γ(A.X.left, V)} {u : (I → ℂ) →+ CoordinateFamily A σ}
     (h : IsNormalizedExponential t u) : IsHolomorphicAtIdentity u :=
@@ -29,7 +29,7 @@ theorem IsHolomorphicAtIdentity.comp {E' : Type} [NormedAddCommGroup E'] [Normed
   ⟨by rw [map_zero, h.zero], fun W s hs => by
     rw [map_zero] at hs
     exact ⟨(L.continuous.tendsto' 0 0 L.map_zero).eventually (h.holomorphic W s hs).1,
-      DifferentiableAt.comp (g := fun z => ev (u z).exists_morphism_of_point_map W s) 0 (L.map_zero ▸ (h.holomorphic W s hs).2)
+      DifferentiableAt.comp (g := fun z => ev (u z).schemeHom W s) 0 (L.map_zero ▸ (h.holomorphic W s hs).2)
         L.differentiableAt⟩⟩
 
 namespace EtaleIdentityChart
@@ -48,11 +48,11 @@ theorem one_eq_translate_comp {R : Type} [CommRing R] [Algebra F R] :
     (1 : affineSpecOver F R ⟶ A.X) = translateWitt ((Algebra.ofId F R).comp C.o) ≫ C.θ := by
   rw [specOverMap_comp, Category.assoc, ← C.one, MonObj.comp_one]
 
-theorem zero_point_eq_chart_origin (σ : F →+* ℂ) : (0 : CoordinateFamily A σ).exists_morphism_of_point_map = specMapOfRingHom (σ.comp C.o.toRingHom) ≫ hasCompatibleGaloisLift C.θ :=
+theorem zero_point_eq_chart_origin (σ : F →+* ℂ) : (0 : CoordinateFamily A σ).schemeHom = specMapOfRingHom (σ.comp C.o.toRingHom) ≫ hasCompatibleGaloisLift C.θ :=
   letI := σ.toAlgebra
   congrArg hasCompatibleGaloisLift C.one_eq_translate_comp
 
-theorem zero_mem_iff_chart_origin_mem : ⊤ ≤ (0 : CoordinateFamily A σ).exists_morphism_of_point_map ⁻¹ᵁ V ↔ ⊤ ≤ (specMapOfRingHom C.o.toRingHom ≫ hasCompatibleGaloisLift C.θ) ⁻¹ᵁ V := by
+theorem zero_mem_iff_chart_origin_mem : ⊤ ≤ (0 : CoordinateFamily A σ).schemeHom ⁻¹ᵁ V ↔ ⊤ ≤ (specMapOfRingHom C.o.toRingHom ≫ hasCompatibleGaloisLift C.θ) ⁻¹ᵁ V := by
   rw [C.zero_point_eq_chart_origin]
   refine ⟨fun h => ?_, fun h => ?_⟩
   · obtain ⟨f, g, h1, h2⟩ := exists_local_fraction_for_section _ h 0
@@ -61,19 +61,19 @@ theorem zero_mem_iff_chart_origin_mem : ⊤ ≤ (0 : CoordinateFamily A σ).exis
 
 theorem exists_differentiable_chart_lift {u : E → CoordinateFamily A σ} (h : IsHolomorphicAtIdentity u) : ∃ Z : E → C.S →+* ℂ,
     Z 0 = σ.comp C.o.toRingHom ∧ (∀ x q, Z x (algebraMap F _ q) = σ q) ∧
-    (∀ a, DifferentiableAt ℂ (fun x => Z x a) 0) ∧ ∀ᶠ x in 𝓝 0, (u x).exists_morphism_of_point_map = specMapOfRingHom (Z x) ≫ hasCompatibleGaloisLift C.θ := by
+    (∀ a, DifferentiableAt ℂ (fun x => Z x a) 0) ∧ ∀ᶠ x in 𝓝 0, (u x).schemeHom = specMapOfRingHom (Z x) ≫ hasCompatibleGaloisLift C.θ := by
   let _ := σ.toAlgebra
   have ex : ∀ x, ∃ w : C.S →+* ℂ, (∀ q, w (algebraMap F _ q) = σ q) ∧
-      (⊤ ≤ (u x).exists_morphism_of_point_map ⁻¹ᵁ C.U → (u x).exists_morphism_of_point_map = specMapOfRingHom w ≫ hasCompatibleGaloisLift C.θ) := fun x => by
-    by_cases hx : ⊤ ≤ (u x).exists_morphism_of_point_map ⁻¹ᵁ C.U
-    · obtain ⟨w, hw⟩ := exists_factorization_of_range_subset (hasCompatibleGaloisLift C.θ) (u x).exists_morphism_of_point_map (by
+      (⊤ ≤ (u x).schemeHom ⁻¹ᵁ C.U → (u x).schemeHom = specMapOfRingHom w ≫ hasCompatibleGaloisLift C.θ) := fun x => by
+    by_cases hx : ⊤ ≤ (u x).schemeHom ⁻¹ᵁ C.U
+    · obtain ⟨w, hw⟩ := exists_factorization_of_range_subset (hasCompatibleGaloisLift C.θ) (u x).schemeHom (by
         rintro _ ⟨y, rfl⟩
         exact C.mem _ (hx (Set.mem_univ y)))
       obtain ⟨w', -, h2⟩ := exists_algHom_of_factorization C.θ (P := (u x).hom) hw
       exact ⟨w, fun q => (h2 _).symm.trans (w'.commutes q), fun _ => hw⟩
     · exact ⟨σ.comp C.o.toRingHom, fun q => congrArg σ (C.o.commutes q), fun h => (hx h).elim⟩
   choose Z h1 h2 using ex
-  have h0 : ⊤ ≤ (u 0).exists_morphism_of_point_map ⁻¹ᵁ C.U := h.zero ▸ C.zero_point_eq_chart_origin σ ▸ (top_le_preimage_and_ev_spec_map C.le _).1
+  have h0 : ⊤ ≤ (u 0).schemeHom ⁻¹ᵁ C.U := h.zero ▸ C.zero_point_eq_chart_origin σ ▸ (top_le_preimage_and_ev_spec_map C.le _).1
   have h3 := (h.holomorphic _ 0 h0).1.mono h2
   refine ⟨Z, ringHom_eq_of_chart_comp_eq (hasCompatibleGaloisLift C.θ) ((h2 0 h0).symm.trans (h.zero ▸ C.zero_point_eq_chart_origin σ)), h1,
     fun a => ?_, h3⟩
@@ -85,8 +85,8 @@ theorem exists_matrix_derivative_relation {I : Type} [Fintype I] (h0 : ⊤ ≤ (
     (t : I → Γ(A.X.left, V)) : ∃ c : Matrix I (Fin n) F, ∀ (σ : F →+* ℂ) (E : Type)
       [NormedAddCommGroup E] [NormedSpace ℂ E] (u : E → CoordinateFamily A σ), IsHolomorphicAtIdentity u →
       ∃ (L : E →L[ℂ] Fin n → ℂ) (M : E →L[ℂ] I → ℂ),
-        HasFDerivAt (fun z l => ev (u z).exists_morphism_of_point_map C.U (C.s l)) L 0 ∧
-        HasFDerivAt (fun z i => ev (u z).exists_morphism_of_point_map V (t i)) M 0 ∧ ∀ v, M v = c.map σ *ᵥ L v := by
+        HasFDerivAt (fun z l => ev (u z).schemeHom C.U (C.s l)) L 0 ∧
+        HasFDerivAt (fun z i => ev (u z).schemeHom V (t i)) M 0 ∧ ∀ v, M v = c.map σ *ᵥ L v := by
   choose c hc using fun i => exists_section_deriv_coefficients (fun a => derivation_span_of_standard_etale (n := n) C.o.toRingHom a 0) _ h0 (t i)
   refine ⟨of c, fun σ E _ _ u h => ?_⟩
   obtain ⟨Z, z0, hzMem14, hMulVec8, hLiftEq28⟩ := C.exists_differentiable_chart_lift h
@@ -100,7 +100,7 @@ theorem exists_matrix_derivative_relation {I : Type} [Fintype I] (h0 : ⊤ ≤ (
 theorem exists_universal_exponential (σ : F →+* ℂ) : ∃ u : (Fin n → ℂ) →+ CoordinateFamily A σ, IsNormalizedExponential C.s u ∧ DiscreteTopology u.ker ∧
     Submodule.span ℝ (u.ker : Set (Fin n → ℂ)) = ⊤ ∧
     ∀ (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] (w : E →+ CoordinateFamily A σ)
-      (L : E →L[ℂ] Fin n → ℂ), IsHolomorphicAtIdentity w → HasFDerivAt (fun z l => ev (w z).exists_morphism_of_point_map C.U (C.s l)) L 0 →
+      (L : E →L[ℂ] Fin n → ℂ), IsHolomorphicAtIdentity w → HasFDerivAt (fun z l => ev (w z).schemeHom C.U (C.s l)) L 0 →
       ∀ v, w v = u (L v) := by
   let _ := σ.toAlgebra
   obtain ⟨o, hoEq⟩ : ∃ o : C.S →ₐ[F] ℂ, o = (Algebra.ofId F ℂ).comp C.o := ⟨_, rfl⟩
@@ -164,7 +164,7 @@ theorem exists_universal_exponential (σ : F →+* ℂ) : ∃ u : (Fin n → ℂ
   refine ⟨u, ⟨u1, fun W s => ⟨isOpen_iff_mem_nhds.2 fun z hz => (key z W s hz).1,
     fun z hz => (key z W s hz).2.differentiableWithinAt⟩, ?_, ?_⟩, hLeMul, hMonodromy,
     fun E _ _ w L hw hL => ?_⟩
-  · exact (congrArg (fun P : CoordinateFamily A σ => ⊤ ≤ P.exists_morphism_of_point_map ⁻¹ᵁ C.U) u.map_zero).mpr
+  · exact (congrArg (fun P : CoordinateFamily A σ => ⊤ ≤ P.schemeHom ⁻¹ᵁ C.U) u.map_zero).mpr
       (C.zero_point_eq_chart_origin σ ▸ (top_le_preimage_and_ev_spec_map C.le _).1)
   · refine (hControl12.add_const fun l => o (C.t l)).congr_of_eventuallyEq ?_
     filter_upwards [hAdjoint, (hRemaining2 ▸ hControl12.continuousAt.tendsto :).eventually
@@ -209,7 +209,7 @@ theorem reduction_main {t : Fin (dim A) → Γ(A.X.left, V)} {u : (Fin (dim A) �
       Submodule.span ℝ (u.ker : Set (Fin (dim A) → ℂ)) = ⊤) ∧
     (∀ τ : F →+* ℂ, ∃ v : (Fin (dim A) → ℂ) →+ CoordinateFamily A τ, IsNormalizedExponential t v) ∧
     ∀ (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] (w : E →+ CoordinateFamily A σ)
-      (M : E →L[ℂ] Fin (dim A) → ℂ), IsHolomorphicAtIdentity w → HasFDerivAt (fun z i => ev (w z).exists_morphism_of_point_map V (t i)) M 0 →
+      (M : E →L[ℂ] Fin (dim A) → ℂ), IsHolomorphicAtIdentity w → HasFDerivAt (fun z i => ev (w z).schemeHom V (t i)) M 0 →
       ∀ z, w z = u (M z) := by
   obtain ⟨C⟩ := nonempty_etale_chart_of_dim A
   have h0 := C.zero_mem_iff_chart_origin_mem.1 (u.map_zero ▸ h.mem)
@@ -237,7 +237,7 @@ theorem reduction_main {t : Fin (dim A) → Γ(A.X.left, V)} {u : (Fin (dim A) �
   · obtain ⟨v, v1, -⟩ := C.exists_universal_exponential τ
     let N := LinearMap.toContinuousLinearMap (c⁻¹.map τ).mulVecLin
     obtain ⟨L', M', m1, hMem116, hComp31⟩ := hc τ _ _ ((holomorphic_at_identity_of_exp v1).comp N)
-    have := m1.unique (HasFDerivAt.comp (g := fun z l => ev (v z).exists_morphism_of_point_map C.U (C.s l)) 0
+    have := m1.unique (HasFDerivAt.comp (g := fun z l => ev (v z).schemeHom C.U (C.s l)) 0
       (N.map_zero ▸ v1.deriv) N.hasFDerivAt)
     refine ⟨v.comp N.toLinearMap.toAddMonoidHom,
       v1.surj.comp fun x => ⟨_, (inv τ x).1⟩, fun W s => ⟨(v1.holomorphic W s).1.preimage N.continuous,

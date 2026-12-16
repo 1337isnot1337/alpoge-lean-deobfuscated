@@ -49,7 +49,7 @@ theorem dist_sum_sub_shift_le : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensity
       E.w.galoisIntegerLift 1 (X i) o + (fun _ => (-1 : 𝓞 L)) i * E.w.galoisIntegerLift 1 (D i) o) ≤ E.sc.τ / 8 := by
     intro i
     have hw := (ZetaTheory.RealizationSystem.translation_nondegenerate_lift_bound (X i) (D i) (nondegenerate_pair_of_joint hXD i)
-      (fun y => -lift2 (E.w.right_independent_of_basis_change 1) y) (degreeBound19 := baseModulus i) (fun δ => max_coord_neg_lift_le E δ)).2
+      (fun y => -lift2 (E.w.galoisConjugateBasis 1) y) (degreeBound19 := baseModulus i) (fun δ => max_coord_neg_lift_le E δ)).2
     rw [modular_sub_eq_transvection]
     refine le_trans (le_of_eq (Locality.prob_congr fun o => ?_)) (le_trans hw ?_)
     · beta_reduce

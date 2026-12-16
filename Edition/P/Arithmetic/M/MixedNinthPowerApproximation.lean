@@ -39,7 +39,7 @@ theorem twoPowNeg_mul (p q : ℝ) : twoPowNeg p * twoPowNeg q = twoPowNeg (p + q
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 namespace CurveData
 variable (C : CurveData K t)

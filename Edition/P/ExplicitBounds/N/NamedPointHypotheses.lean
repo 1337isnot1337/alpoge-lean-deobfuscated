@@ -35,7 +35,7 @@ structure AdmissibleNamedPoint {σ Φ ψ Ξ : Type} [Fintype σ] [DecidableEq σ
   classes : ∀ f, (𝒩.classes.β f).1 ∈ Set.range nm ∧ ∀ i μ, 𝒩.classes.z f i = some μ →
       μ.1 ∈ Set.range nm
   chartRelations : ∀ f, matchesClassValue q (𝒩.chart2 f).real (some (𝒩.classes.β f))
-      ((𝒩.chart2 f).auxiliary_structure_of_components (normalizedColumns 𝒩.ε x V A ν) D W l') ∧
+      ((𝒩.chart2 f).scaledQuotientTuple (normalizedColumns 𝒩.ε x V A ν) D W l') ∧
     ∀ i, matchesClassValue q (𝒩.chart2 f).real (𝒩.classes.z f i)
         ((𝒩.chart2 f).chartCoordinate (normalizedColumns 𝒩.ε x V A ν) i)
 
@@ -82,7 +82,7 @@ def BoxRatioTransfer : Prop := PolynomialBoundProperties → BoxExpressionNatura
       (∀ φ, IsUnit (v φ)) →
   let z := 𝒩.name.map fun o => o.elim 0 v
   ∀ f, (𝒩.chart2 f).Regular2 z W ∧ matchesClassValue v (𝒩.chart2 f).real (some (𝒩.classes.β f))
-    ((𝒩.chart2 f).auxiliary_structure_of_components z D W l') ∧ ∀ i, matchesClassValue v (𝒩.chart2 f).real (𝒩.classes.z f i)
+    ((𝒩.chart2 f).scaledQuotientTuple z D W l') ∧ ∀ i, matchesClassValue v (𝒩.chart2 f).real (𝒩.classes.z f i)
         ((𝒩.chart2 f).chartCoordinate z i)
 
 end ArithBounds.ProjectiveEstimates.TransferCertificate

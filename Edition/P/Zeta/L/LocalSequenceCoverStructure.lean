@@ -93,7 +93,7 @@ def AdmissibleModulus (m r q : ℕ) : Prop :=
   E.sc.Y ^ m * (E.Υ : ℝ) ^ 2 ≤ q ∧ E.P ^ r * E.Υ ^ 2 ≤ q ∧ (q * E.Υ ≤ E.top ∨ q = E.top)
 
 def upper_companion (r : ℕ) {q : ℕ} (X : SampleDomain → ResidueVector E.w.D q) : SampleDomain → ResidueVector E.w.D (E.P ^ r) :=
-  fun o => coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (E.w.galoisIntegerLift 1 X o)
+  fun o => coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (E.w.galoisIntegerLift 1 X o)
 
 abbrev restrictedGather (a : GaloisWeightFamily L) (q : ℕ) [NeZero q] (X : SampleDomain → ResidueVector E.w.D q) : E.S.R.F := E.S.reduce2 (E.ℛ.evalOrZero a q X)
 

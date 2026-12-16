@@ -35,7 +35,7 @@ theorem interpolation_data : InterpolationDataStep := by
   have key : ∀ q ∈ X.R n 0, ∀ γ : S.ComponentPlace, M.differentialNorm X n γ.1 q = 1 → (∀ x, M.Over x γ → x.OrderAtLeast3 0 (q * M.gen X γ ^ n)) ∧
       M.v γ.1 (q * M.gen X γ ^ n) = 1 ∧ M.v (S.other4 γ).1 (q * M.gen X γ ^ n) = M.differentialNorm X n (S.other4 γ).1 q ∧
       γ.2.order3 (M.red γ.1 (q * M.gen X γ ^ n)) = γ.2.order3 (M.reduceQuotientByDerivPow X n q γ.1 * S.gen γ ^ n) ∧
-      γ.2.order3 (M.reduceQuotientByDerivPow X n q γ.1 * S.gen γ ^ n) = (isBetweenAt_of_affine L (M.reduceQuotientByDerivPow X n q γ.1) + n • ((S.X γ.1).K + S.indicatorDivisor γ.1)) γ.2 := by
+      γ.2.order3 (M.reduceQuotientByDerivPow X n q γ.1 * S.gen γ ^ n) = (principalDivisor L (M.reduceQuotientByDerivPow X n q γ.1) + n • ((S.X γ.1).K + S.indicatorDivisor γ.1)) γ.2 := by
     intro q hq γ h
     obtain ⟨a1, a2, a3, u, u0, u1, -, hKeyAux⟩ := hKey L Ω F t ht X b S M hM.pre γ n q
     have q0 : q ≠ 0 := fun e => by simp [e, GaussianRayAgreement.differentialNorm] at h
@@ -48,7 +48,7 @@ theorem interpolation_data : InterpolationDataStep := by
         Finsupp.add_apply, principal_divisor_apply2 cl.finiteSupport2 hNeZero]
       rfl
   have hRCases : ∀ q ∈ X.R n 0, ∀ γ ∉ S.nodeSupport2, M.differentialNorm X n γ.1 q = 1 →
-      0 ≤ (isBetweenAt_of_affine L (M.reduceQuotientByDerivPow X n q γ.1) + n • ((S.X γ.1).K + S.indicatorDivisor γ.1)) γ.2 := fun q hq γ hγ h => by
+      0 ≤ (principalDivisor L (M.reduceQuotientByDerivPow X n q γ.1) + n • ((S.X γ.1).K + S.indicatorDivisor γ.1)) γ.2 := fun q hq γ hγ h => by
     obtain ⟨hDegree35, hValLt19, -, hValEq49, hKeyFifth⟩ := key q hq γ h
     rw [← hKeyFifth, ← hValEq49, ← γ.2.upperTail_iff_of_ne_zero ((hM.toIsReductionModel.val_eq_one_iff_reduce_ne_zero hValLt19.le).1 hValLt19)]
     exact (hM.value γ _ ⟨hDegree35, hValLt19.le, by rw [S.not_mem_branches_iff.1 hγ]; exact hValLt19.le⟩).1
@@ -61,7 +61,7 @@ theorem interpolation_data : InterpolationDataStep := by
   have q0 : q ≠ 0 := fun e => by simp [e, GaussianRayAgreement.differentialNorm] at h
   have hDivNe := fun i => div_ne_zero q0 (zpow_ne_zero n (K.vertex L Ω F t ht X b S M hM.pre i).2.2)
   have v0 : ∀ i, M.differentialNorm X n i q ≠ 0 := fun i => (map_ne_zero _).2 (hDivNe i)
-  have main : size2 (M.differentialNorm X n (S.proximity2 β).1 q) ≤ β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) * M.chain_of_normal β := by
+  have main : size2 (M.differentialNorm X n (S.proximity2 β).1 q) ≤ β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) * M.branchLengthPairSum β := by
     obtain ⟨c, c0, hc⟩ := hM.exists_scale_valuation_one (S.other4 β).1 (hDivNe _)
     replace hc : M.differentialNorm X n (S.other4 β).1 (c • q) = 1 := by rwa [GaussianRayAgreement.differentialNorm, smul_div_assoc]
     have hq' := Submodule.smul_mem _ c hq
@@ -77,7 +77,7 @@ theorem interpolation_data : InterpolationDataStep := by
     have s1 := hM.slope β _ 1 _ (by rwa [one_smul]) (e ▸ hKeyTwo)
     have s2 := M.localOrder_nonneg cl (fun z => by simp [z] at hValLt19) hDegree35
     rw [GaussianRayAgreement.branchOrder, s1, if_pos hβ, one_smul, ← e, hValEq49, hKeyFour, hKeyFive] at s2
-    have hSumAux := FieldSystem.add_coeff_le_zero_of_degree_zero (fun i => isBetweenAt_of_affine L (M.reduceQuotientByDerivPow X n (c • q) i) + n • ((S.X i).K + S.indicatorDivisor i)) _ _ g2
+    have hSumAux := FieldSystem.add_coeff_le_zero_of_degree_zero (fun i => principalDivisor L (M.reduceQuotientByDerivPow X n (c • q) i) + n • ((S.X i).K + S.indicatorDivisor i)) _ _ g2
       (fun z => f2 (S.swap_injective2 z)) (by
         rw [Divisor2.degree_add3, cl.gluingBound _ _ (M.reduceQuotientByDerivPow X n _ _) ((hM.toIsReductionModel.val_eq_one_iff_reduce_ne_zero hc.le).1 hc),
           Divisor2.degree_zsmul, ← NodalConfiguration.d,
@@ -90,7 +90,7 @@ theorem interpolation_data : InterpolationDataStep := by
     have hCongr := congrArg size2 hc
     rw [S.mapEq, (ln _ f1).2] at c2
     rw [normalizedVal_smul hM, neg_log_mul (by simpa using c0) (v0 _)] at c2 hCongr
-    rw [GaussianRayAgreement.chain_of_normal]
+    rw [GaussianRayAgreement.branchLengthPairSum]
     linarith [neg_log_one]
   refine ⟨fun P hP => Or.inr ?_, main, le_trans ?_ main⟩
   · have := hRCases q hq _ hP h

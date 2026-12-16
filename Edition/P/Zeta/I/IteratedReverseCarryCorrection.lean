@@ -95,7 +95,7 @@ variable {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {σ Pl Rest : Ty
 theorem reverse_correction_nondeg_and_dist_le {st' : σ → ℕ → ℝ → ℝ≥0} (J' : ∀ α, w.VanishingWeights sc (M α) (st' α)) (y₀ : StructuralData w (Box m))
     {a : ℕ} (ha : 1 ≤ a) {A : SampleDomain → Box M} {X : SampleDomain → Box m} (hAIdentity : Uniform2 (pair2 A X)) {δ₁ : ℝ}
     (hM : ∀ π, 4 ≤ M (e.lo π))
-    (hδ : ∀ π, 50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (1 / (M (e.lo π) : ℝ)) + 2 * sc.τ) sc.T ≤ δ₁)
+    (hδ : ∀ π, 50 * sc.e + 20 * entropyScale (2 * (1 / (M (e.lo π) : ℝ)) + 2 * sc.τ) sc.T ≤ δ₁)
     (hH : H (pair2 (fun o => e.nonLowerPart (A o)) (fun o => e.nonLowerPart (X o))) ≤ sc.G) (s : Finset Pl) :
     Uniform2 (pair2 (fun o => correctReverseCarries e a s (A o) (X o)) X) ∧
       dist ((reweight 1 e.nonLowerPart (StructuralData.stack fun α => (J' α).toRationalApproximantFamily.toStructuralData)).Y A ⊞₂ (reweight 1 e.nonLowerPart y₀).Y X)

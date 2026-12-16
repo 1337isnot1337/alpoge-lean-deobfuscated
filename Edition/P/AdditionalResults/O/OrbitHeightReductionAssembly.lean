@@ -18,7 +18,7 @@ private theorem exists_descent_preserving_small_heights (m0 : HomogeneousMapProp
     {K : Type} [Field K] [NumberField K] (f : HomogeneousMap2 K de) {σ σ' : K →+* AlgNumbers} (hσ : σ ≠ σ') {a b c e : AlgNumbers}
     (hNonzero : ¬ (a = 0 ∧ b = 0 ∧ c = 0 ∧ e = 0)) {X' : Finset K}
     (rel : ∀ x ∈ X', a * σ x * σ' x + b * σ x + c * σ' x + e = 0) {T₀ : Finset (Option K)} (hc : 2 * de < T₀.card)
-    (h₀ : ∀ x ∈ T₀, x ∈ X'.image some ∧ commutant_bound_of_pow_sub f x ∈ X'.image some) :
+    (h₀ : ∀ x ∈ T₀, x ∈ X'.image some ∧ evalProjective f x ∈ X'.image some) :
     ∃ (K' : Type) (_ : Field K') (_ : NumberField K') (f' : HomogeneousMap2 K' de) (T' : Finset (Option K')),
       2 * finrank ℚ K' ≤ finrank ℚ K ∧ T'.card = T₀.card ∧
       ∀ η : ℝ, 0 ≤ η → (∀ x ∈ T₀, canonicalHeight4 f x ≤ η * size f) → ∀ x ∈ T', canonicalHeight4 f' x ≤ η * size f' := by
@@ -40,13 +40,13 @@ private theorem exists_descent_preserving_small_heights (m0 : HomogeneousMapProp
   choose! l hl using lift
   have hCardImage : (T₀.image l).card = T₀.card := card_image_of_injOn fun x hx y hy h =>
     CoordinateFamily.modularAction_injective u (by rw [← hl x (h₀ x hx).1, ← hl y (h₀ y hy).1, h])
-  have comm : ∀ x, commutant_bound_of_pow_sub g (CoordinateFamily.map26 u x) = CoordinateFamily.map26 u (commutant_bound_of_pow_sub f x) := fun x => by
+  have comm : ∀ x, evalProjective g (CoordinateFamily.map26 u x) = CoordinateFamily.map26 u (evalProjective f x) := fun x => by
     obtain ⟨c, hc, h⟩ := CoordinateFamily.exists_smul_projective_rep (CoordinateFamily.mul_vec_nonzero u (CoordinateFamily.projective_rep_ne_zero x))
-    rw [commutant_bound_of_pow_sub, commutant_bound_of_pow_sub, CoordinateFamily.modularAction_projRatio u (ne f _ (CoordinateFamily.projective_rep_ne_zero x)), CoordinateFamily.map26, h, (m0 K de g).2.2.2.2.2.2.2.2,
+    rw [evalProjective, evalProjective, CoordinateFamily.modularAction_projRatio u (ne f _ (CoordinateFamily.projective_rep_ne_zero x)), CoordinateFamily.map26, h, (m0 K de g).2.2.2.2.2.2.2.2,
       CoordinateFamily.projRatio_smul (pow_ne_zero _ hc), (g₃ _).1]
   obtain ⟨f', hf'⟩ := fieldDescent K' K K'.subtype de g (T₀.image l) (by omega) fun x' hx' => by
     obtain ⟨x, hx, rfl⟩ := mem_image.1 hx'
-    exact ⟨l (commutant_bound_of_pow_sub f x), by rw [hl x (h₀ x hx).1, hl _ (h₀ x hx).2, comm]⟩
+    exact ⟨l (evalProjective f x), by rw [hl x (h₀ x hx).1, hl _ (h₀ x hx).2, comm]⟩
   obtain ⟨-, k₂, k₃⟩ := hExtension28 de hde K' K K'.subtype f' g hf'
   refine ⟨K', inferInstance, inferInstance, f', T₀.image l, ?_, hCardImage, fun η hη h x' hx' => ?_⟩
   · have a₁ := finrank_mul_finrank ℚ K' K
@@ -88,10 +88,10 @@ private theorem large_power_bounds {W : ℕ} (h : 1024 ≤ W) : W ^ 413 ≤ W ^ 
 
 private theorem card_le_good_image_pairs_add_error (fibreCard : fibreCardLeDegree) {de E A W B : ℕ} {K : Type} [Field K] (f : HomogeneousMap2 K de) (secondMap : HomogeneousMap2 K E)
     (hde : 1 ≤ de) (hE : 1 ≤ E) (hDegLeW : de ≤ W) (hELeA : E ≤ A) (AB : A * W * 6 ≤ B) (T : Finset (Option K)) {X' : Finset K}
-    (hX' : X' ⊆ ((T ∪ T.image (commutant_bound_of_pow_sub f)).filter fun y => commutant_bound_of_pow_sub secondMap y ≠ none).eraseNone)
-    (hCardLe64 : ((T ∪ T.image (commutant_bound_of_pow_sub f)).filter fun y => commutant_bound_of_pow_sub secondMap y ≠ none).eraseNone.card ≤ X'.card + A) :
-    T.card ≤ (T.filter fun x => x ∈ X'.image some ∧ commutant_bound_of_pow_sub f x ∈ X'.image some).card + B := by
-  set T₁ := T ∪ T.image (commutant_bound_of_pow_sub f) with hT₁
+    (hX' : X' ⊆ ((T ∪ T.image (evalProjective f)).filter fun y => evalProjective secondMap y ≠ none).eraseNone)
+    (hCardLe64 : ((T ∪ T.image (evalProjective f)).filter fun y => evalProjective secondMap y ≠ none).eraseNone.card ≤ X'.card + A) :
+    T.card ≤ (T.filter fun x => x ∈ X'.image some ∧ evalProjective f x ∈ X'.image some).card + B := by
+  set T₁ := T ∪ T.image (evalProjective f) with hT₁
   set extraPoints := T₁ \ X'.image some with hBAux
   have hExtraCard : extraPoints.card ≤ 3 * A := by
     have a₁ : X'.image some ⊆ T₁ := fun y hy => by
@@ -99,21 +99,21 @@ private theorem card_le_good_image_pairs_add_error (fibreCard : fibreCardLeDegre
       exact (mem_filter.1 (mem_eraseNone.1 (hX' hx))).1
     have a₂ := card_sdiff_add_card_eq_card a₁
     rw [card_image_of_injective _ (Option.some_injective K), ← hBAux] at a₂
-    have a₃ := card_filter_add_card_filter_not (s := T₁) fun y => commutant_bound_of_pow_sub secondMap y ≠ none
-    have a₄ := fibreCard K _ secondMap none (T₁.filter fun y => ¬ commutant_bound_of_pow_sub secondMap y ≠ none) hE fun y hy => not_not.1 (mem_filter.1 hy).2
-    have a₅ := pred_card_le_card_erase (s := T₁.filter fun y => commutant_bound_of_pow_sub secondMap y ≠ none) (a := none)
+    have a₃ := card_filter_add_card_filter_not (s := T₁) fun y => evalProjective secondMap y ≠ none
+    have a₄ := fibreCard K _ secondMap none (T₁.filter fun y => ¬ evalProjective secondMap y ≠ none) hE fun y hy => not_not.1 (mem_filter.1 hy).2
+    have a₅ := pred_card_le_card_erase (s := T₁.filter fun y => evalProjective secondMap y ≠ none) (a := none)
     rw [← card_eraseNone_eq_card_erase] at a₅
     omega
-  have a₁ : T ⊆ (T.filter fun x => x ∈ X'.image some ∧ commutant_bound_of_pow_sub f x ∈ X'.image some) ∪
-      (extraPoints ∪ extraPoints.biUnion fun y => T.filter fun x => commutant_bound_of_pow_sub f x = y) := fun x hx => by
+  have a₁ : T ⊆ (T.filter fun x => x ∈ X'.image some ∧ evalProjective f x ∈ X'.image some) ∪
+      (extraPoints ∪ extraPoints.biUnion fun y => T.filter fun x => evalProjective f x = y) := fun x hx => by
     by_cases h₁ : x ∈ X'.image some
-    · by_cases h₂ : commutant_bound_of_pow_sub f x ∈ X'.image some
+    · by_cases h₂ : evalProjective f x ∈ X'.image some
       · exact mem_union_left _ (mem_filter.2 ⟨hx, h₁, h₂⟩)
       · exact mem_union_right _ (mem_union_right _ (mem_biUnion.2 ⟨_, mem_sdiff.2
           ⟨mem_union_right _ (mem_image_of_mem _ hx), h₂⟩, mem_filter.2 ⟨hx, rfl⟩⟩))
     · exact mem_union_right _ (mem_union_left _ (mem_sdiff.2 ⟨mem_union_left _ hx, h₁⟩))
   refine (card_le_card a₁).trans ((card_union_le _ _).trans (Nat.add_le_add_left ((card_union_le _ _).trans ?_) _))
-  have a₂ := (card_biUnion_le_card_mul extraPoints _ W fun y _ => (fibreCard K de f y (T.filter fun x => commutant_bound_of_pow_sub f x = y) hde
+  have a₂ := (card_biUnion_le_card_mul extraPoints _ W fun y _ => (fibreCard K de f y (T.filter fun x => evalProjective f x = y) hde
     fun x hx => (mem_filter.1 hx).2).trans hDegLeW).trans (Nat.mul_le_mul_right _ hExtraCard)
   have a₃ : A ≤ A * W := Nat.le_mul_of_pos_right _ (by omega)
   rw [mul_assoc] at a₂
@@ -150,17 +150,17 @@ theorem height_bound_reduction : SpreadGainImpliesEmbeddingRelation → Homogene
   obtain ⟨P, weightDenominator, ratIntegersEquivInt, e₀, e₁, pairingBound, hP0Eq, inverseToleranceBound⟩ := f2 W hWGe
   obtain ⟨n₁, -, n₃, n₄, hHeightSpec⟩ := large_power_bounds hWGe
   obtain ⟨secondMap, hBound⟩ := hStep K de J f
-  have small : ∀ y ∈ T ∪ T.image (commutant_bound_of_pow_sub f), canonicalHeight4 f y ≤ W * (size f / W ^ 1000) := by
+  have small : ∀ y ∈ T ∪ T.image (evalProjective f), canonicalHeight4 f y ≤ W * (size f / W ^ 1000) := by
     intro y hy
     rcases mem_union.1 hy with hy | hy
     · exact (hPrem y hy).trans (le_mul_of_one_le_left (div_nonneg s0 (pow_nonneg (Nat.cast_nonneg _) _)) hWLowerBound)
     · obtain ⟨x, hx, rfl⟩ := mem_image.1 hy
-      rw [canonicalHeight_eq_limit, commutant_bound_of_pow_sub, (hBound2_2 K f _ (ne f _ (CoordinateFamily.projective_rep_ne_zero x))).2.2.2.2.2, (hBound2_2 K f _ (CoordinateFamily.projective_rep_ne_zero x)).2.2.2.1]
+      rw [canonicalHeight_eq_limit, evalProjective, (hBound2_2 K f _ (ne f _ (CoordinateFamily.projective_rep_ne_zero x))).2.2.2.2.2, (hBound2_2 K f _ (CoordinateFamily.projective_rep_ne_zero x)).2.2.2.1]
       exact mul_le_mul (Nat.cast_le.2 hDegLeW) (hPrem x hx) (hBound2_2 K f _ (CoordinateFamily.projective_rep_ne_zero x)).2.1 (Nat.cast_nonneg _)
-  have hIterNe : ∀ x ∈ ((T ∪ T.image (commutant_bound_of_pow_sub f)).filter fun y => commutant_bound_of_pow_sub secondMap y ≠ none).eraseNone, f.act2^[J] ![x, 1] 1 ≠ 0 ∧
+  have hIterNe : ∀ x ∈ ((T ∪ T.image (evalProjective f)).filter fun y => evalProjective secondMap y ≠ none).eraseNone, f.act2^[J] ![x, 1] 1 ≠ 0 ∧
       P.E * P.s₀ * hWitness f ![x, 1] ≤ 2 * C * size f / finrank ℚ K * finrank ℚ K := fun x hx => by
     obtain ⟨h₁, h₂⟩ := mem_filter.1 (mem_eraseNone.1 hx)
-    refine ⟨fun h => h₂ (by rw [commutant_bound_of_pow_sub, hBound, projCoords, projRatio, if_pos h]), ?_⟩
+    refine ⟨fun h => h₂ (by rw [evalProjective, hBound, projCoords, projRatio, if_pos h]), ?_⟩
     rw [hDivMul, pairingBound, e₀, Nat.cast_pow, Nat.cast_pow]
     have a := small (some x) h₁
     rw [canonicalHeight_eq_limit, projCoords] at a
@@ -170,7 +170,7 @@ theorem height_bound_reduction : SpreadGainImpliesEmbeddingRelation → Homogene
     ((sup K f _ s2).2 P i₀ i₁ J _ (e₀.trans p₀.symm) (e₁.trans p₁.symm) (pairingBound.trans hJSpec.symm) hIterNe)
   have hHeightGap := card_le_good_image_pairs_add_error fibreCard f secondMap hDeOne (Nat.one_le_pow _ _ hDeOne) hDegLeW (hJSpec.le.trans n₁) n₃ T hX'
     (hCardLe64.trans (Nat.add_le_add_left inverseToleranceBound _))
-  by_cases hc : (T.filter fun x => x ∈ X'.image some ∧ commutant_bound_of_pow_sub f x ∈ X'.image some).card ≤ 2 * de
+  by_cases hc : (T.filter fun x => x ∈ X'.image some ∧ evalProjective f x ∈ X'.image some).card ≤ 2 * de
   · exact .inl (le_of_add_error_and_degree_bounds hHeightGap hc hDegLeW n₄ hHeightSpec)
   obtain ⟨K', _, _, f', T', k₁, k₂, k₃⟩ := desc hσ hNonzero rel (not_le.1 hc) fun x hx => (mem_filter.1 hx).2
   exact .inr ⟨K', inferInstance, inferInstance, f', T', k₁, by rw [k₂]; exact hHeightGap,

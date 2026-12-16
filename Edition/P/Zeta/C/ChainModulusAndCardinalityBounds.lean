@@ -15,7 +15,7 @@ open scoped BigOperators NumberField
 namespace ZetaTheory.SmallDigitFold.ChainPerturbation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ZeroEstimates ZeroEstimates.Field ZeroEstimates.Field.Quantitative2 ZeroEstimates.Field.ChainGluingData ZeroEstimates.Field.ChainGluingData.LiftCoords ZetaTheory.SmallDigitFold
 
-variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet}
+variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet}
   {c : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {p₀ : Place2 L} {component2 : ℕ → (L ≃ₐ[ℚ] L)}
 
 namespace StepSetup
@@ -31,7 +31,7 @@ theorem log_scale_product_nonneg : 0 ≤ Real.log ((G.S * G.u * G.B₀ * G.topMo
 
 variable (w) in
 theorem one_le_card_index : (1 : ℝ) ≤ Fintype.card w.D :=
-  Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr (w.right_independent_of_basis_change 1).index_nonempty)
+  Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr (w.galoisConjugateBasis 1).index_nonempty)
 
 theorem mul_log_scale_product_le (hF : GluingChainConditions w G c sc g p₀ component2) {t : ℝ}
     (ht : t ≤ ((G.n : ℝ) + 2) * Fintype.card w.D) :

@@ -139,7 +139,7 @@ theorem scaled_indicator_interlaced {σ Pl Rest : Type} [Fintype σ] [DecidableE
     IsAdmissibleZeta.isInterlacedProfile e (boundedStepFamily h η (scaledIndicatorWeights A f)) := by
   have hHalfLeA : (1 / 2 : ℝ) ≤ A := by exact_mod_cast hA1
   intro π j μ
-  simp only [boundedStepFamily, scaledIndicatorWeights, scaleWeights2, WeightSystem.toBoundedStep, WeightSystem.exists_weights_halve_of_truncate]
+  simp only [boundedStepFamily, scaledIndicatorWeights, scaleWeights2, WeightSystem.toBoundedStep, WeightSystem.indicatorBelow]
   by_cases h0 : 0 < μ
   · simp only [h0, ↓reduceIte]
     obtain ⟨p1, p2⟩ := hLoUp π (⌈Real.log (μ / h) / η⌉ - 1)

@@ -18,8 +18,8 @@ theorem alg_hom_eq_of_branch_separation (dl : DiscriminantFacts) (hBranchSep : L
     (hB : HasGapCount B γ) (hn : IsIntegrallyClosed B) (hk : 0 < k) {φ f : A} {u : WeightedPlaneAndMonicCoefficients k d} (hu : IsPlaneModel2 φ f u) {β : ℂ}
     (b : ℂ × ℂ → Fin k → ℂ) (h : Fin k → A)
     (hb : ∀ w : A →ₐ[ℂ] ℂ, (u.F (w φ)).Separable → ∀ a, b (w φ, w f) a = w (h a)) {c : ℝ} (hc : 0 < c)
-    (hs : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ z ∈ u.saturated_of_lift_base (ball β r \ {β}), ∀ z' ∈ u.saturated_of_lift_base (ball β r \ {β}), z'.1 = z.1 →
-      z' ∉ connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) z → c ≤ ‖b z' - b z‖)
+    (hs : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ z ∈ u.separableRootLocus (ball β r \ {β}), ∀ z' ∈ u.separableRootLocus (ball β r \ {β}), z'.1 = z.1 →
+      z' ∉ connectedComponentIn (u.separableRootLocus (ball β r \ {β})) z → c ≤ ‖b z' - b z‖)
     {x x' : B →ₐ[ℂ] ℂ} (hx : x (Subalgebra.inclusion i φ) = β)
     (he : x.comp (Subalgebra.inclusion i) = x'.comp (Subalgebra.inclusion i)) : x = x' := by
   by_contra hNonzero

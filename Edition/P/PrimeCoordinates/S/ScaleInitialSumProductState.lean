@@ -55,7 +55,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_near_stabilizerProj (k c : ℕ) 
     (z : A.M.F) (R : ℝ) (localLift : ∀ p, (𝒮 p).W.M.F), 2 ≤ q → 2 ≤ q' → ArithmeticCore.Scales.Small2 s q → ArithmeticCore.Scales.Small2 s q' →
     IsRat d z R (s.lam ^ c) → 4 * R ≤ s.lam ^ k → (∀ p, Invariant2 (pair2 B.X B.Y) (localLift p)) →
     ∃ w, IsRat d w (s.lam ^ k) (s.lam ^ C') ∧ dist w (stabilizerProj B.X w) ≤ s.invLambdaPow 2 ∧
-      norm2 w ≤ 3 * norm2 z + s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) / 5 + 20 ∧ ForMostGoodPrimes (s.invLambdaPow 1) fun p =>
+      norm2 w ≤ 3 * norm2 z + s.lam * (ArithmeticCore.Scales.tOfScale s) / 5 + 20 ∧ ForMostGoodPrimes (s.invLambdaPow 1) fun p =>
         let e := 3 * dist (A.reduceFiltration p.1 z) ((𝒮 p).pushforward (localLift p)) + 20
         let u := cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p)
         dist (B.g 6 • A.reduceFiltration p.1 w) ((𝒮 p).pushforward (stabilizerProj B.pointAtSix u)) ≤ e ∧ norm2 (fixedProj u) ≤ e ∧ norm2 (fixedProj (stabilizerProj B.pointAtSix u)) ≤ e) := by
@@ -67,18 +67,18 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_near_stabilizerProj (k c : ℕ) 
   clear hBeLower2 hCLe20 hScale40
   unfold ArithmeticCore.Scales.Small2 at sq sq'
   have ht := hs.t_pos
-  obtain ⟨w, hw, controlled_approx_of_same_point, hGramBound6, red⟩ := hQ 𝒮 B z R _ localLift hq hq' (by linarith [sq_nonneg (ArithmeticCore.Scales.encoding_of_combined_input s)]) hz
+  obtain ⟨w, hw, controlled_approx_of_same_point, hGramBound6, red⟩ := hQ 𝒮 B z R _ localLift hq hq' (by linarith [sq_nonneg (ArithmeticCore.Scales.tOfScale s)]) hz
     (by linarith [hs.one_le_lam_pow k]) (by linarith) fix
   refine ⟨w, hw.mono ?_ ?_, controlled_approx_of_same_point.trans (hs.exceptionRate_antitone hk), hGramBound6.trans ?_, red.mono (hs.exceptionRate_antitone (by omega)) fun _ h => h⟩
   · linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le hk, hs.one_le_lam_pow k]
   · linarith [hs.hundred_mul_lam_pow_le_of_lt (show c < c + C₁ + 1 by omega), hs.hundred_mul_lam_pow_le_of_lt (show C₁ < c + C₁ + 1 by omega),
       hs.one_le_lam_pow (c + C₁ + 1)]
-  · have : √(Real.log q + Real.log q') ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) / 10 := Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith⟩
+  · have : √(Real.log q + Real.log q') ≤ (ArithmeticCore.Scales.tOfScale s) / 10 := Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith⟩
     nlinarith [hs.eventually_lam_pos]
 theorem _root_.ArithmeticCore.Scales.one2 (a' : ℕ)
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] [ArithmeticCore.Scales.Control (C : ℝ)] (hAlBound2 : 3 * a' + 9 ≤ ArithmeticCore.Scales.logT.al) : ∃ a : ℕ, a = 3 * a' + 8 ∧ (∀ c : ℕ, c + 20 ≤ ArithmeticCore.Scales.logT.be → ∃ C' : ℕ, C' = c + 275 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (j : ℕ), j < n →
     ∀ (B : BudgetBox s n C₀ j) (G : A.M.F), ArithmeticCore.Scales.OffCoordinateLift d 𝒮 B G ((ArithmeticCore.Scales.invLogPow s) a) (s.lam ^ c) →
-    ∃ y, ArithmeticCore.Scales.SumProductState d 𝒮 B y (s.lam ^ 2) (s.lam ^ C') ((ArithmeticCore.Scales.invLogPow s) a') ∧ norm2 y ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam)) := by
+    ∃ y, ArithmeticCore.Scales.SumProductState d 𝒮 B y (s.lam ^ 2) (s.lam ^ C') ((ArithmeticCore.Scales.invLogPow s) a') ∧ norm2 y ≤ (ArithmeticCore.Scales.tOfScale s) * s.lam)) := by
   obtain ⟨a₁, hScale40, hloc⟩ := ArithmeticCore.Scales.exists_box_witness n h₀ (a' + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨a₁ + a' + 2, by omega, fun c hBeLower2 => ?_⟩
   obtain ⟨C₁, hC1Pos, hApprox⟩ := ArithmeticCore.Scales.exists_rat_partition_sum_approx hA h₀ 2 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
@@ -99,8 +99,8 @@ theorem _root_.ArithmeticCore.Scales.one2 (a' : ℕ)
   set ε := (ArithmeticCore.Scales.invLogPow s) (a₁ + a' + 2)
   have hl := hs.eventually_lam_pos
   have ht := hs.t
-  have hlt : 100 * (s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by nlinarith [hs.hundred_mul_t_le_sq]
-  have hLamLe : 100 * s.lam ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by nlinarith
+  have hlt : 100 * (s.lam * (ArithmeticCore.Scales.tOfScale s)) ≤ s.lam * (ArithmeticCore.Scales.tOfScale s) ^ 2 := by nlinarith [hs.hundred_mul_t_le_sq]
+  have hLamLe : 100 * s.lam ≤ s.lam * (ArithmeticCore.Scales.tOfScale s) := by nlinarith
   have hq := s.two_le_budget n C₀ (ex n j + 1)
   have hScaledRat := hG.rat.smul hA s.lambdaNNReal
   rw [hs.lambdaNNReal, ← pow_succ'] at hScaledRat

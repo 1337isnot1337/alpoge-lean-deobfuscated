@@ -35,10 +35,10 @@ noncomputable def shiftedHeight3 (h η : ℝ) (K s depth2 : ℕ) : ℝ :=
 
 theorem toBoundedStep_reversedProfile_eq {K s depth2 : ℕ} {h η : ℝ} (hh : 0 < h) (hη : 0 < η) (G : ℤ → ℕ)
     (hG : ∀ k, G k ≠ 0 → 0 ≤ k ∧ k < depth2) (hs : s + depth2 ≤ K) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile K s (reverseShift depth2 G))) h η =
-      WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate G) (shiftedHeight3 h η K s depth2) η := by
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile K s (reverseShift depth2 G))) h η =
+      WeightSystem.toBoundedStep (WeightSystem.indicatorBelow G) (shiftedHeight3 h η K s depth2) η := by
   have e : reverseShift depth2 G = fun j : ℕ => G ((depth2 : ℤ) - 1 - j) := rfl
-  rw [e, reversedProfile_reverse_eq_shift K s depth2 G hG hs, shiftedHeight3, ← to_bounded_step_shift (WeightSystem.exists_weights_halve_of_truncate G) hh hη]
+  rw [e, reversedProfile_reverse_eq_shift K s depth2 G hG hs, shiftedHeight3, ← to_bounded_step_shift (WeightSystem.indicatorBelow G) hh hη]
   rfl
 
 theorem toBoundedStep_profileAssignment_eq (D : ProfileCodeData F) (e : ι → F) (num start : ι → ℕ) (component2 : ι → (L ≃ₐ[ℚ] L))
@@ -46,8 +46,8 @@ theorem toBoundedStep_profileAssignment_eq (D : ProfileCodeData F) (e : ι → F
     (hg : ∀ n t k, D.g n t k ≠ 0 → 0 ≤ k ∧ k < depth2) (hg' : ∀ n t b k, D.g' n t b k ≠ 0 → 0 ≤ k ∧ k < depth2)
     (hs : ∀ k, start k + depth2 ≤ K) (k : ι) (a : F) (r : Fin (D.Q (num k)))
     (ν : Fin (D.rowCount (num k)) ⊕ Fin (D.GaloisTransferData (num k))) (τ' : L ≃ₐ[ℚ] L) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile K (start k) (profileAssignment L D num component2 depth2 ⟨k, a, r, ν⟩ τ'))) h η =
-      WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile K (start k) (profileAssignment L D num component2 depth2 ⟨k, a, r, ν⟩ τ'))) h η =
+      WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
         (shiftedHeight3 h η K (start k) depth2) η := by
   have hG : ∀ i, combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ' i ≠ 0 → 0 ≤ i ∧ i < depth2 := by
     intro i hi
@@ -86,7 +86,7 @@ theorem boxBound_labels_assemble (D : ProfileCodeData F) (e : ι → F) (num sta
     (hs : ∀ k, start k + depth2 ≤ K) (w : Setup2 L) (sc : InfiniteDepthScaling) (q : ℕ) [NeZero q] {R ε : ℝ}
     (columnBound2 : ι → ℝ)
     (hcol : ∀ k, ∀ J : ∀ ν : Fin (D.rowCount (num k)) ⊕ Fin (D.GaloisTransferData (num k)), w.VanishingWeightsFamily sc ((fun _ => q) ν)
-        fun τ' => WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
+        fun τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
           (shiftedHeight3 h η K (start k) depth2) η,
       conjugateBoxSumApprox w J R (columnBound2 k) ε)
     (hR : 1 ≤ R) (hε : 0 ≤ ε)
@@ -94,14 +94,14 @@ theorem boxBound_labels_assemble (D : ProfileCodeData F) (e : ι → F) (num sta
     (hN : (Fintype.card (LabelIndex D num) : ℝ) ≤ sc.T) (hExpNonneg3 : w.supportedSet ^ 10 ≤ sc.T)
     (hΛ : sc.T ^ 40 ≤ sc.ω.Λ)
     (J : ∀ n : LabelIndex D num, w.VanishingWeightsFamily sc ((fun _ => q) n) fun τ' =>
-      WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η) :
+      WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η) :
     conjugateBoxSumApprox w J (2 * w.supportedSet * Fintype.card (Σ k : ι, F × Fin (D.Q (num k))) * R + 1)
       (∑ k, (Fintype.card F * D.Q (num k) : ℕ) * columnBound2 k + w.supportedSet * sc.T ^ 3)
       (4 * w.supportedSet * (ε + 1 / sc.T)) := by
   have hb : ∀ b : (Σ k : ι, F × Fin (D.Q (num k))),
       conjugateBoxSumApprox w (fun ν : Fin (D.rowCount (num b.1)) ⊕ Fin (D.GaloisTransferData (num b.1)) => J (sigmaLabelEquiv D num ⟨b, ν⟩)) R (columnBound2 b.1) ε := by
     rintro ⟨k, x, r⟩
-    refine boxBound_of_eq_weights L (a' := fun ν τ' => WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate
+    refine boxBound_of_eq_weights L (a' := fun ν τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow
       (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ')) (shiftedHeight3 h η K (start k) depth2) η) ?_ (hcol k) _
     funext ν τ'
     exact toBoundedStep_profileAssignment_eq L D e num start component2 hh hη hg hg' hs k x r ν τ'

@@ -39,9 +39,9 @@ theorem local_ring_antitone2 (X : ImportedModel L K) (b : Fin (X.M + 1)) {q q' :
   exact ⟨s, fun h' => hs (hle h'), h⟩
 
 theorem coordinate_mem_local_ring_of_span_eq {n : ℕ} (X : ImportedModel L K) (b : Fin (X.M + 1)) (q : PrimeSpectrum (X.chart2 b))
-    (z : Fin n → K) (hz : span_bounded_elements_eq_top (X.localRing2 b q) z = localMaximalIdeal X b q) (i : Fin n) :
+    (z : Fin n → K) (hz : spanOver (X.localRing2 b q) z = localMaximalIdeal X b q) (i : Fin n) :
     z i ∈ X.localRing2 b q := by
-  have hmem : z i ∈ span_bounded_elements_eq_top (X.localRing2 b q) z := by
+  have hmem : z i ∈ spanOver (X.localRing2 b q) z := by
     refine ⟨fun j => if j = i then 1 else 0, fun j => ?_, ?_⟩
     · dsimp only
       split_ifs

@@ -29,8 +29,8 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {C₀ : ℕ}
 theorem _root_.ArithmeticCore.Scales.exists_rat_indexed_cut_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
     [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 6 * c + 27 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 6 * c + 27 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter,
     ∀ (y : Fin 3 → A.M.F) (R D : ℝ) (I : Finset CoordSlot) (θ : ℝ≥0), (∀ v, IsRat d (y v) R D) → R ≤ s.lam ^ c →
-    D ≤ s.J → H (restrictTo I) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 → θ ≤ 2 * s.lam →
-    ∃ w, IsRat d w (3 * R + 2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 + 16) (3 * D + s.lam ^ C') ∧
+    D ≤ s.J → H (restrictTo I) ≤ (ArithmeticCore.Scales.tOfScale s) ^ 2 → θ ≤ 2 * s.lam →
+    ∃ w, IsRat d w (3 * R + 2 * s.lam * (ArithmeticCore.Scales.tOfScale s) ^ 2 + 16) (3 * D + s.lam ^ C') ∧
       norm2 w ≤ ∑ v, norm2 (y v) + 2 * s.lam * √(H (restrictTo I)) + 8 ∧
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PrimeInDyadicInterval C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
         dist (A.reduceFiltration p.1 w) (fiberInterpInt (K := AlgebraicClosure (ZMod p.1)) p.1 (fun v => (sampleDegrees v : ℤ)) yb 6 ⊞₂
@@ -60,7 +60,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_indexed_cut_approx (hA : DegreeE
   have hFourJLeCube : 4 * s.J ≤ s.J ^ 3 := by nlinarith [mul_le_mul hIndexJ hIndexJ (by norm_num) (by linarith)]
   obtain ⟨h, rat, hRatioHeight, hRatioBound⟩ := hThreePointApprox y R D hy (hR.trans (hLamPowMono (by omega))) hD
   obtain ⟨n₀, hNZeroMem, hNZeroSpec⟩ := neg I hI
-  have hIsRat : IsRat d (θ • n₀) (2 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (2 * s.lam ^ m) := by
+  have hIsRat : IsRat d (θ • n₀) (2 * s.lam * (ArithmeticCore.Scales.tOfScale s) ^ 2) (2 * s.lam ^ m) := by
     refine (hNZeroMem.smul hA θ).mono (by gcongr) ?_
     calc θ * s.lam ^ C₂ ≤ 2 * s.lam * s.lam ^ C₂ := by gcongr
       _ = 2 * s.lam ^ (C₂ + 1) := by ring

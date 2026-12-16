@@ -179,7 +179,7 @@ def tangentProjectionDerivative : Prop := ∀ (n N : ℕ) (p Y : E n → E N) (y
 
 def deformationNormBound : Prop := ∀ n N d : ℕ, ∃ (B : ℝ) (e : ℕ), 0 ≤ B ∧ ∀ (J : Type) (G ξ : J → ComplexPolynomial N) (Z : KahlerManifold n) (ε : Z.M → SquareMatrix N) μ
   (R ρ : ℝ), IsProjectiveEmbedding d G Z ε → IsDeformationClass d G ξ ε μ → 1 ≤ R → 0 < ρ → (∀ j α, ‖(G j).coeff α‖ ≤ R ∧ ‖(ξ j).coeff α‖ ≤ 1) →
-  (∀ x ∈ vanishingLocus2 G, ‖x‖ = 1 → ∃ (ι : Fin (N - (n + 1)) → J) (κ : Fin (N - (n + 1)) → Fin N), ρ ≤ ‖eval x (exists_eval_det_ne_zero_of_indep G ι κ)‖) →
+  (∀ x ∈ vanishingLocus2 G, ‖x‖ = 1 → ∃ (ι : Fin (N - (n + 1)) → J) (κ : Fin (N - (n + 1)) → Fin N), ρ ≤ ‖eval x (jacobianMinor G ι κ)‖) →
     ∀ x w, hermQuadForm (Z.g x) (complexLinearPart3 (μ x) w) ≤ (B * R ^ e / ρ ^ 2) ^ 2 * hermQuadForm (Z.g x) w
 
 def nonvanishingVolumeFormExists : Prop := ∀ (n N d e : ℕ) (J : Type) (G : J → ComplexPolynomial N) (Z : KahlerManifold n) (ε : Z.M → SquareMatrix N) γ, IsProjectiveEmbedding d G Z ε →

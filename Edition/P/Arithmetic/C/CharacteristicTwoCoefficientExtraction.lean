@@ -81,7 +81,7 @@ theorem valuation_t_sq_eq_one (d : G.D) (h : G.v d (1 + t) < 1) : G.v d (t ^ 2) 
 end CharTwoValuedField
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 theorem exists_ring_hom_with_bounded_kernel (c : nuUnitBall K t) : ∃ (B : Type) (_ : CommRing B) (φ : nuUnitBall K t →+* B), φ c = 0 ∧ ∀ g, φ g = 0 → unitBallNu g ≤ unitBallNu c :=
   ⟨nuUnitBall K t ⧸ Ideal.span {c}, inferInstance, Ideal.Quotient.mk _,
     Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self c), fun g h => by

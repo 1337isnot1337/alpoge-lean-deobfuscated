@@ -40,16 +40,16 @@ theorem NodalParameterChange.finish (h : HypChangeOfDerivations) {K L : Type} [F
   have x1 : x₁ ≠ 0 := fun e => hTransDiv (by rw [e, zero_div]; exact isAlgebraic_zero)
   have un := normalized_sections_generate_unit_ideal h hW ν.tr c hx₀ hx₁ m₀ m₁ fun b hb => (hz b.1 hb).2.2.2.1 b.2
   have t0 := ((h.sections K L W hW f ν.tr).1 c).1
-  have hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → x₁ / x₀ ∈ compare_of_coordinate_dependence W f U ∨ (x₁ / x₀)⁻¹ ∈ compare_of_coordinate_dependence W f U := by
+  have hl : ∀ U, LiesOver3 W U → ¬ HasTranscendentalResidue K U f → x₁ / x₀ ∈ localizedCoordinateSubring W f U ∨ (x₁ / x₀)⁻¹ ∈ localizedCoordinateSubring W f U := by
     intro U hU hm
     obtain ⟨a0, a1, e⟩ := un U hU hm
     have t := t0 U hU hm
     rcases e with e | e
     · left
-      rw [show x₁ / x₀ = x₁ / c.t (compare_of_coordinate_dependence W f U) * (x₀ / c.t (compare_of_coordinate_dependence W f U))⁻¹ by field_simp]
+      rw [show x₁ / x₀ = x₁ / c.t (localizedCoordinateSubring W f U) * (x₀ / c.t (localizedCoordinateSubring W f U))⁻¹ by field_simp]
       exact mul_mem a1 e
     · right
-      rw [show (x₁ / x₀)⁻¹ = x₀ / c.t (compare_of_coordinate_dependence W f U) * (x₁ / c.t (compare_of_coordinate_dependence W f U))⁻¹ by field_simp]
+      rw [show (x₁ / x₀)⁻¹ = x₀ / c.t (localizedCoordinateSubring W f U) * (x₁ / c.t (localizedCoordinateSubring W f U))⁻¹ by field_simp]
       exact mul_mem a0 e
   have hc := irreducible_cover_eq_of_local_mem h hW ν.tr hTransDiv hl mv
   have gen : ∀ P : Place2 K L, P.1 x₀ = WithZero.exp (c.D P) ∨ P.1 x₁ = WithZero.exp (c.D P) := by
@@ -58,8 +58,8 @@ theorem NodalParameterChange.finish (h : HypChangeOfDerivations) {K L : Type} [F
     obtain ⟨a0, a1, e⟩ := un _ hU (hS f).1
     have t := t0 _ hU (hS f).1
     have le := ((h.valuationBounds K L W hW f ν.tr) _ hU).2.2.1
-    have key : ∀ x, x ≠ 0 → x / c.t (compare_of_coordinate_dependence W f (compositeValuationSubring W P)) ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W P) →
-        (x / c.t (compare_of_coordinate_dependence W f (compositeValuationSubring W P)))⁻¹ ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W P) → P.1 x = WithZero.exp (c.D P) := by
+    have key : ∀ x, x ≠ 0 → x / c.t (localizedCoordinateSubring W f (compositeValuationSubring W P)) ∈ localizedCoordinateSubring W f (compositeValuationSubring W P) →
+        (x / c.t (localizedCoordinateSubring W f (compositeValuationSubring W P)))⁻¹ ∈ localizedCoordinateSubring W f (compositeValuationSubring W P) → P.1 x = WithZero.exp (c.D P) := by
       intro x hx a b
       have v := valuation_eq_one_of_inv_le_one2 (v := P.1) (div_ne_zero hx t) (((hS _).2.1.1 (le a)).1) (((hS _).2.1.1 (le b)).1)
       rw [map_div₀, div_eq_one_iff_eq ((Valuation.ne_zero_iff _).2 t)] at v
@@ -93,7 +93,7 @@ theorem primitive_model_of_change_of_derivations (h : HypChangeOfDerivations) : 
   haveI := hB.1
   haveI := hB.2.1
   have hClosure := h.closure K L W hW f ν.tr
-  let τ : ∀ V : ResidualTranscendentalValuation L W, Place2 (ResidueField W) V.residueField4 → V.residueField4 := fun V P => V.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ f))
+  let τ : ∀ V : ResidualTranscendentalValuation L W, Place2 (ResidueField W) V.residueField4 → V.residueField4 := fun V P => V.reduce2 (c.t (GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ f))
   have hτ : ∀ V ∈ residualTranscendenceLocus W f, ∀ P, P.1 (τ V P) = WithZero.exp (c.E V P) := fun V hV P => by
     rw [P.v_eq_sum_V (V.reduce_ne_zero_iff.2 (c.unit ⟨V, P⟩ hV)), c.closed ⟨V, P⟩ hV]
   have st : ∀ V : ResidualTranscendentalValuation L W, ∃ T : Finset (ResidueField W), V ∈ residualTranscendenceLocus W f → ∀ α β, α ∉ T → β ∉ T → α ≠ β →

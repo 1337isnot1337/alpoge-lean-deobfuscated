@@ -25,15 +25,15 @@ theorem HasLocalBranchCharts.separable_and_fiber_sum_eq_branch_sum (hE : HasLoca
       ∑ᶠ w ∈ algHomFiber φ (β + t), g w = ∑ i, ∑ᶠ s ∈ {s : ℂ | s ^ e i = t}, g (x (σ i s)) := by
   have hd : ∀ i s, s ^ e i = t → s ∈ puncturedRootDisc (e i) r := fun i s hs =>
     ⟨fun h => ht (by rw [← hs, h, zero_pow (hE.index_pos i).ne']), by rwa [← norm_pow, hs]⟩
-  have hm : ∀ i s, s ^ e i = t → σ i s ∈ u.saturated_of_lift_base {β + t} := fun i s hs =>
+  have hm : ∀ i s, s ^ e i = t → σ i s ∈ u.separableRootLocus {β + t} := fun i s hs =>
     ⟨(hE.mem i s (hd i s hs)).2.trans (congrArg (β + ·) hs), (hE.mem i s (hd i s hs)).1.2⟩
   have hsep : (u.F (β + t)).Separable := by
     obtain ⟨i, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hE.sum.trans_ne H.pos.ne')
     obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq t (hE.index_pos i)
     exact (hm i s hs).1 ▸ (hm i s hs).2.1
-  have hb : ∀ z ∈ u.saturated_of_lift_base {β + t}, z ∈ u.saturated_of_lift_base (ball β r) := fun z hz =>
+  have hb : ∀ z ∈ u.separableRootLocus {β + t}, z ∈ u.separableRootLocus (ball β r) := fun z hz =>
     ⟨by rw [mem_ball, show z.1 = β + t from hz.1, dist_self_add_left]; exact hr, hz.2⟩
-  have hσ : BijOn (fun p : ι × ℂ => σ p.1 p.2) (⋃ i, Prod.mk i '' {s | s ^ e i = t}) (u.saturated_of_lift_base {β + t}) := by
+  have hσ : BijOn (fun p : ι × ℂ => σ p.1 p.2) (⋃ i, Prod.mk i '' {s | s ^ e i = t}) (u.separableRootLocus {β + t}) := by
     refine ⟨?_, ?_, fun z hz => ?_⟩
     · simp only [mapsTo_iUnion]
       rintro i _ ⟨s, hs, rfl⟩

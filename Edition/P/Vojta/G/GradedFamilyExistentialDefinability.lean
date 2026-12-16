@@ -26,19 +26,19 @@ theorem exists_gradedRep {Γ : GaussianRayAgreement} (C : ∀ π, Γ.X π → Pl
 abbrev extGraded (Γ : GaussianRayAgreement) (C : ∀ π, Γ.X π → PlaneCurveField) (W : Γ.P → Type) (D : Γ.P → ℕ) : GaussianRayAgreement :=
   Γ.ext (StructuralData C W D) (fun π => W π × B) (gradedRep C W D) (exists_gradedRep C W D)
 
-abbrev sigmaNatAdjoin (Γ : GaussianRayAgreement) (W : Γ.P → Type) : GaussianRayAgreement := (Γ.parameterExtension W).withNat.discriminant_estimates_le_bound fun _ => B
+abbrev sigmaNatAdjoin (Γ : GaussianRayAgreement) (W : Γ.P → Type) : GaussianRayAgreement := (Γ.parameterExtension W).withNat.adjoinCoordinates fun _ => B
 
 abbrev extGradedOverSigma (Γ : GaussianRayAgreement) (C : ∀ π, Γ.X π → PlaneCurveField) (W : Γ.P → Type) (D : Γ.P → ℕ) : GaussianRayAgreement :=
   (sigmaNatAdjoin Γ W).ext (fun q x => StructuralData C W D q.1.1 x.1) (fun q => W q.1.1 × B)
     (fun q x a v => gradedRep C W D q.1.1 x.1 a v) (fun q x a => exists_gradedRep C W D q.1.1 x.1 a)
 
 def regroupHom (Γ : GaussianRayAgreement) (C : ∀ π, Γ.X π → PlaneCurveField) (W : Γ.P → Type) (D : Γ.P → ℕ) :
-    Hom (((extGraded Γ C W D).parameterExtension W).withNat.discriminant_estimates_le_bound fun _ => B) (extGradedOverSigma Γ C W D) :=
+    Hom (((extGraded Γ C W D).parameterExtension W).withNat.adjoinCoordinates fun _ => B) (extGradedOverSigma Γ C W D) :=
   ⟨fun q => q, ShiftChainCondition.id', fun s => ⟨(s.1.1, s.2), s.1.2⟩,
     fun _ => Sum.elim (Sum.elim (fun g => .inl (.inl g)) .inr) (fun w => .inl (.inr w)),
     fun _ _ _ h => ⟨⟨h.1.1, h.2⟩, h.1.2⟩⟩
 
-def sigmaNatProjHom (Γ : GaussianRayAgreement) (W : Γ.P → Type) (W' : (sigmaNatAdjoin Γ W).P → Type) : Hom ((sigmaNatAdjoin Γ W).discriminant_estimates_le_bound W') Γ :=
+def sigmaNatProjHom (Γ : GaussianRayAgreement) (W : Γ.P → Type) (W' : (sigmaNatAdjoin Γ W).P → Type) : Hom ((sigmaNatAdjoin Γ W).adjoinCoordinates W') Γ :=
   (Hom.adjoinProj _ _).trans ((Hom.adjoinProj _ _).trans ((Hom.natProj _).trans (Hom.sigmaProj Γ W)))
 
 section
@@ -60,7 +60,7 @@ theorem gradedFamily_definable (hC : UniformlyFilteredDefinable Γ C) {W : Γ.P 
     obtain ⟨y, hy⟩ := x.2.down.2 p.2
     rw [hy]
     exact (hR _ _ (hn p.1 x.1)).1 _ _
-  have hb : UniformlyDefinable ((sigmaNatAdjoin Γ W).discriminant_estimates_le_bound fun q => W q.1.1 × B) fun q x =>
+  have hb : UniformlyDefinable ((sigmaNatAdjoin Γ W).adjoinCoordinates fun q => W q.1.1 × B) fun q x =>
       (C q.1.1 x.1.1).rationalEval (D q.1.1) (fun m => x.2 (q.1.2, m)) = (C q.1.1 x.1.1).rationalEval q.2 x.1.2 :=
     definable_fromCoeffs_eq hD hT hP (hC.pull (sigmaNatProjHom Γ W fun q => W q.1.1 × B))
       (hShiftChain7.comp (sigmaNatProjHom Γ W fun q => W q.1.1 × B).components2) (ShiftChainCondition.snd ShiftChainCondition.id')
@@ -81,7 +81,7 @@ theorem definable_exists_of_bounded_witness (hC : UniformlyFilteredDefinable Γ 
   obtain ⟨n, hnSpec, hn⟩ := hC.1
   obtain ⟨D, hShiftChain7, hDBound⟩ : ∃ D : Γ.P → ℕ, ShiftChainCondition D ∧ ∀ π k, k ≤ e π → k + (n π + 1) ^ 2 ≤ D π :=
     ⟨_, heShift.add ((hnSpec.add (ShiftChainCondition.const 1)).pow (ShiftChainCondition.const 2)), fun π k hk => Nat.add_le_add_right hk _⟩
-  have h1 : UniformlyDefinable (Γ.discriminant_estimates_le_bound fun π => W π × B) fun π x => ∃ a, gradedRep C W D π x.1 a x.2 :=
+  have h1 : UniformlyDefinable (Γ.adjoinCoordinates fun π => W π × B) fun π x => ∃ a, gradedRep C W D π x.1 a x.2 :=
     UniformlyDefinable.congr (hD.pure fun _ => True) fun π x => iff_true_intro
       ⟨⟨⟨fun w => (C π x.1).rationalEval (D π) fun m => x.2 (w, m), fun _ => ⟨_, rfl⟩⟩⟩, fun _ => rfl⟩
   have h2 : UniformlyDefinable (extGraded Γ C W D) fun π x => R π x.1 x.2.down.1 :=

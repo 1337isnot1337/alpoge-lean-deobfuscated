@@ -16,7 +16,7 @@ section NullstellensatzBounds
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {s k : ℕ}
 open Classical in
 def vertexCoordValue (n : ℕ) (y : ι → ℤ) (w : ℕ → φ → ℤ) (ρ : κ → MvPolynomial ι ℤ) (pl : ℕ → φ → ι) :
-    VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ
+    VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ
   | .inl _, _ => 0
   | .inr (.inl i), l => match l with
     | .inl m => y m
@@ -27,7 +27,7 @@ def vertexCoordValue (n : ℕ) (y : ι → ℤ) (w : ℕ → φ → ℤ) (ρ : �
   | .inr (.inr (i, g)), l => vertexInput (s := s) (k := k) n 0 ρ (fun j f => X (pl j f)) (.inr (.inr (i, g))) l
 
 open Classical in
-def vertexCoordExponent (n : ℕ) (e : ι → ℕ) (pl : ℕ → φ → ι) : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℕ
+def vertexCoordExponent (n : ℕ) (e : ι → ℕ) (pl : ℕ → φ → ι) : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℕ
   | .inr (.inl i), l => match l with
     | .inl m => e m
     | .inr (.inl _) => 0

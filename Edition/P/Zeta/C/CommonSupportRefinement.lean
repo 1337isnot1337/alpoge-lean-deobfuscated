@@ -147,7 +147,7 @@ theorem exists_common_support (hH : BandApproximantExists) (c₁ : ℕ) : ∃ C�
     exact sc.tauBound2.trans (h2.trans (h1.trans hR.1.1))
   have hf := EntropyErrorArithmetic2.combined_error_le_inv_pow hT (b := c₁ + 2) (c := c) (by omega) (inv_nonneg.2 hTPowPos.le) le_rfl
     sc.tauPos.le hTauLeT
-  have hSqrtNonneg : 0 ≤ conditionalEntropy_le_error_bound (2 * t + 2 * sc.τ) (4 * sc.T) := Real.sqrt_nonneg _
+  have hSqrtNonneg : 0 ≤ entropyScale (2 * t + 2 * sc.τ) (4 * sc.T) := Real.sqrt_nonneg _
   exact EntropyErrorArithmetic2.sqrt_add_linear_error_le_inv_pow hT (Nat.cast_nonneg _) hM c₁ hSqrtNonneg hf
 
 end ZetaTheory.Filter.CommonSupportRefinement

@@ -183,7 +183,7 @@ theorem coordinate_sum_shift_dist_le (hq : ∀ α, q α = Ω α * v α) (S : ∀
       dist (S α (shift2 (X α) (κ ∘ Z)) ⊞₂ partitionValue w.A.toEquivariantModel Z) (S α (X α) ⊞₂ partitionValue w.A.toEquivariantModel Z) ≤ σ₀)
     (k : Fin n) (g : ↥RenamingGroup) (hg : (∀ α, rename2 g (X α) = shift2 (X α) fun ω => ((carrier2 ω k α).val : ℤ)) ∧ rename2 g carrier2 = carrier2) :
     dist (g • coneSum Finset.univ (coordinatePartitionTerm w Ω v S X carrier2)) (coneSum Finset.univ (coordinatePartitionTerm w Ω v S X carrier2)) ≤
-      √(Fintype.card σ : ℝ) * (σ₀ + n * (2 * conditionalEntropy_le_error_bound (2 * τ) T)) := by
+      √(Fintype.card σ : ℝ) * (σ₀ + n * (2 * entropyScale (2 * τ) T)) := by
   have : NeZero (P : ℕ) := ⟨P.2.ne_zero⟩
   classical
   obtain ⟨hNondeg23, hNondegSecond, hI⟩ := nondegenerate_pair_iff.mp hPairNondegenerate4
@@ -211,7 +211,7 @@ theorem coordinate_sum_shift_dist_le (hq : ∀ α, q α = Ω α * v α) (S : ∀
         first_moment_partition_element_eq_zero _ (hNondegCoordB.1 α)]
       simp⟩
   set shifted : σ → SampleDomain → ℤ := fun α ω => ((carrier2 ω k α).val : ℤ) with hWProduct
-  set c : ℝ := σ₀ + n * (2 * conditionalEntropy_le_error_bound (2 * τ) T) with hc
+  set c : ℝ := σ₀ + n * (2 * entropyScale (2 * τ) T) with hc
   have hRenameFix : ∀ α, rename2 g (coordinateColumn carrier2 α) = coordinateColumn carrier2 α := fun α => by
     funext ω k
     have h := congrFun hg.2 ω
@@ -278,10 +278,10 @@ theorem coordinate_sum_shift_dist_le (hq : ∀ α, q α = Ω α * v α) (S : ∀
       rw [ZMod.card]
       exact le_trans (Real.log_le_log hVPos hVLe) (hT α)
     have h2 : dist (partitionValue w.A.toEquivariantModel (digitQuotient (Ω α) (v α) (shift2 (X α) (shifted α))))
-        (partitionValue w.A.toEquivariantModel (digitQuotient (Ω α) (v α) (X α))) ≤ 2 * conditionalEntropy_le_error_bound τ T :=
+        (partitionValue w.A.toEquivariantModel (digitQuotient (Ω α) (v α) (X α))) ≤ 2 * entropyScale τ T :=
       partition_dist_le_of_disagreement w.A.toEquivariantModel (hLocMapShift α) (hLocDigit α) hpr (by linarith) hLogCardLe
-    have hmono : conditionalEntropy_le_error_bound τ T ≤ conditionalEntropy_le_error_bound (2 * τ) T := by
-      unfold conditionalEntropy_le_error_bound
+    have hmono : entropyScale τ T ≤ entropyScale (2 * τ) T := by
+      unfold entropyScale
       apply Real.sqrt_le_sqrt
       have := Real.binEntropy_strictMonoOn.monotoneOn ⟨hTauNonneg, by linarith⟩ ⟨by linarith, by linarith⟩
         (by linarith : τ ≤ 2 * τ)
@@ -293,7 +293,7 @@ theorem coordinate_sum_shift_dist_le (hq : ∀ α, q α = Ω α * v α) (S : ∀
       _ ≤ c := by
         rw [MetricCone.dist_smul_smul, NNReal.coe_natCast]
         have hNNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-        have := mul_le_mul_of_nonneg_left (le_trans h2 (by linarith : 2 * conditionalEntropy_le_error_bound τ T ≤ 2 * conditionalEntropy_le_error_bound (2 * τ) T)) hNNonneg
+        have := mul_le_mul_of_nonneg_left (le_trans h2 (by linarith : 2 * entropyScale τ T ≤ 2 * entropyScale (2 * τ) T)) hNNonneg
         linarith
   have hd := (independent_boxSum_identities w.A hB hActionProps hFixedAll).1
   rw [smul_finset_box_sum]

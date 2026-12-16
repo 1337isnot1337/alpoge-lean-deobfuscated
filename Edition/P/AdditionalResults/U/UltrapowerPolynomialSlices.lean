@@ -33,10 +33,10 @@ theorem eventually_forall_of_forall_seq {p : ℕ → X → Prop} (h : ∀ x : �
   obtain ⟨x, hx⟩ := ((eventually_not_of_not e).mono fun _ => not_forall.1).choice
   obtain ⟨n, a, b⟩ := (hx.and (h x)).exists
   exact a b
-def mul_vec_eq_of_cm_fixed_torsion {τ : Type} (n : ℕ) (y : τ → Germ hyperfilterNat X) : τ → X := fun i => germRep (y i) n
-theorem exists_germ_vector {τ : Type} [Finite τ] (x : ℕ → τ → X) : ∃ y : τ → Germ hyperfilterNat X, ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n y = x n :=
+def germFamilyRep {τ : Type} (n : ℕ) (y : τ → Germ hyperfilterNat X) : τ → X := fun i => germRep (y i) n
+theorem exists_germ_vector {τ : Type} [Finite τ] (x : ℕ → τ → X) : ∃ y : τ → Germ hyperfilterNat X, ∀ᶠ n in hyperfilterNat, germFamilyRep n y = x n :=
   ⟨fun i => (fun n => x n i : ℕ → X), (eventually_all.2 fun i => eventually_out_coe fun n => x n i).mono fun _ => _root_.funext⟩
-theorem eventually_forall_of_germ {τ : Type} [Finite τ] {p : ℕ → (τ → X) → Prop} (h : ∀ y : τ → Germ hyperfilterNat X, ∀ᶠ n in hyperfilterNat, p n (mul_vec_eq_of_cm_fixed_torsion n y)) :
+theorem eventually_forall_of_germ {τ : Type} [Finite τ] {p : ℕ → (τ → X) → Prop} (h : ∀ y : τ → Germ hyperfilterNat X, ∀ᶠ n in hyperfilterNat, p n (germFamilyRep n y)) :
     ∀ᶠ n in hyperfilterNat, ∀ x, p n x := eventually_forall_of_forall_seq fun x => (exists_germ_vector x).elim fun y e => (e.and (h y)).mono fun _ a => a.1 ▸ a.2
 end
 
@@ -68,7 +68,7 @@ theorem eventually_out_div (a b : Germ hyperfilterNat K) : ∀ᶠ n in hyperfilt
 theorem eq_zero_iff_eventually {a : Germ hyperfilterNat K} : a = 0 ↔ ∀ᶠ n in hyperfilterNat, germRep a n = 0 :=
   ⟨fun h => h ▸ eventually_rep_zero, fun h => (out_coe_eq a).symm.trans (Germ.coe_eq.2 h)⟩
 theorem eventually_out_ne_zero {a : Germ hyperfilterNat K} (h : a ≠ 0) : ∀ᶠ n in hyperfilterNat, germRep a n ≠ 0 := eventually_not_of_not (mt eq_zero_iff_eventually.2 h)
-theorem eventually_component_ne_zero {y : τ → Germ hyperfilterNat K} (h : y ≠ 0) : ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n y ≠ 0 :=
+theorem eventually_component_ne_zero {y : τ → Germ hyperfilterNat K} (h : y ≠ 0) : ∀ᶠ n in hyperfilterNat, germFamilyRep n y ≠ 0 :=
   (Function.ne_iff.1 h).elim fun i hi => (eventually_out_ne_zero hi).mono fun _ a => Function.ne_iff.2 ⟨i, a⟩
 def germSubfield (E : ℕ → Subfield K) : Subfield (Germ hyperfilterNat K) where
   carrier := {a | ∀ᶠ n in hyperfilterNat, germRep a n ∈ E n}
@@ -146,7 +146,7 @@ theorem slice_pderiv (i : τ) (A : MvPolynomial τ (Germ hyperfilterNat K)) : �
   filter_upwards [slice_map_coe A, slice_map_coe (pderiv i A)] with n a b
   rw [pderiv_map, a, b, pderiv_map]
 theorem slice_eval (y : τ → Germ hyperfilterNat K) (A : MvPolynomial τ (Germ hyperfilterNat K)) :
-    ∀ᶠ n in hyperfilterNat, germRep (eval y A) n = eval (mul_vec_eq_of_cm_fixed_torsion n y) (composeLeft n A) := by
+    ∀ᶠ n in hyperfilterNat, germRep (eval y A) n = eval (germFamilyRep n y) (composeLeft n A) := by
   obtain ⟨A, rfl⟩ := exists_lift_poly A
   filter_upwards [slice_map_coe A, eventually_out_of_eq (a := eval y (map (germRingHom4 K) A)) (f := eval (fun i => germRep (y i)) A) (by
     refine Eq.trans ?_ (eval₂_comp (germRingHom4 K) (fun i => germRep (y i)) A).symm
@@ -154,7 +154,7 @@ theorem slice_eval (y : τ → Germ hyperfilterNat K) (A : MvPolynomial τ (Germ
     exact congrArg (eval₂ _ · A) (_root_.funext fun i => (out_coe_eq (y i)).symm))] with n a b
   rw [a, b, eval_map]
   exact eval₂_comp (Pi.evalRingHom (fun _ => K) n) _ A
-theorem eval_eq_zero_iff_eventually2 {y : τ → Germ hyperfilterNat K} : eval y A = 0 ↔ ∀ᶠ n in hyperfilterNat, eval (mul_vec_eq_of_cm_fixed_torsion n y) (composeLeft n A) = 0 :=
+theorem eval_eq_zero_iff_eventually2 {y : τ → Germ hyperfilterNat K} : eval y A = 0 ↔ ∀ᶠ n in hyperfilterNat, eval (germFamilyRep n y) (composeLeft n A) = 0 :=
   eq_zero_iff_eventually.trans (eventually_congr ((slice_eval y A).mono fun _ h => by rw [h]))
 
 variable [Finite τ]

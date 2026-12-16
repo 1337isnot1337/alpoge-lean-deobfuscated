@@ -25,7 +25,7 @@ def evalLaurentTerm {Φ η S : Type} [Fintype η] [CommRing S] (v : Φ → S) (u
 namespace LaurentFrameData
 variable {Φ η ψ ζ : Type} [Fintype η] (𝒞 : LaurentFrameData Φ η ψ ζ)
 
-def auxiliary_structure_of_components {S : Type} [CommRing S] (v : Φ → S) (u : η → Sˣ) (f : ψ) : S := evalLaurentTerm v u (𝒞.β f)
+def evalBeta {S : Type} [CommRing S] (v : Φ → S) (u : η → Sˣ) (f : ψ) : S := evalLaurentTerm v u (𝒞.β f)
 
 def chartCoordinate {S : Type} [CommRing S] (v : Φ → S) (u : η → Sˣ) (f : ψ) (i : ζ) : S :=
   (𝒞.z f i).elim 0 (evalLaurentTerm v u)
@@ -34,7 +34,7 @@ def IsBounded3 [Fintype ψ] [Fintype ζ] (g : ℕ) : Prop := card η + card ψ +
   ∀ f j, ((𝒞.β f).2 j).natAbs ≤ g ∧ ∀ i μ, 𝒞.z f i = some μ → (μ.2 j).natAbs ≤ g
 
 def homogeneousFactor {S : Type} [CommRing S] (b D : ℕ) (v : Φ → S) (u : η → Sˣ) (f : ψ × Φ) : S :=
-  𝒞.auxiliary_structure_of_components v u f.1 ^ b * v f.2 ^ D
+  𝒞.evalBeta v u f.1 ^ b * v f.2 ^ D
 
 def extendedCoordinates {S : Type} [CommRing S] (inv : Φ → Φ) (v : Φ → S) (u : η → Sˣ) (f : ψ × Φ) :
     ζ ⊕ Option Φ → S :=
@@ -59,7 +59,7 @@ def genericAuxiliaryExistence (k : ℕ) : Prop := ∀ (Ω : Type) [Field Ω] [Al
       ∃ R ∈ weightAtMost p (fun _ : ζ => n) (PrimeFieldClosure p) 1 k,
           ∀ (Ω' : Type) [Field Ω'] [Algebra (PrimeFieldClosure p) Ω'] [Algebra Ω Ω'] [IsScalarTower (PrimeFieldClosure p) Ω Ω']
         (u : η → (WittVector p Ω')ˣ), algebraMap Ω Ω' (ev (PrimeFieldClosure p) _ v Q) =
-          leadingProduct (𝒞.auxiliary_structure_of_components (CoordinateFamily.map (algebraMap Ω Ω') v) u f) R
+          leadingProduct (𝒞.evalBeta (CoordinateFamily.map (algebraMap Ω Ω') v) u f) R
               (𝒞.chartCoordinate (CoordinateFamily.map (algebraMap Ω Ω') v) u f)
 
 def IsSection2 (b D k : ℕ) (P : Construction6.TruncWittPoly (PrimeFieldClosure p) n Φ) : Prop :=
@@ -201,7 +201,7 @@ def laurentFrameHeightRelation : Prop := ∀ (γ Φ η ψ ζ : Type) [Fintype γ
         J) →
     (∀ (w : InfinitePlace F) i, w (𝒞.chartCoordinate v u (f₀ w) i) ≤ 1) →
     (∀ (w : FinitePlace F) i, w (𝒞.chartCoordinate v u (f₁ w) i) ≤ 1) →
-    J ≤ g * ArithBounds.negativeLocalLogSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ → hasSmallHeightRelation (G g) (J / (Q + 1)) t
+    J ≤ g * ArithBounds.negativeLocalLogSum (𝒞.evalBeta v u) f₀ f₁ → hasSmallHeightRelation (G g) (J / (Q + 1)) t
 
 def rootExpansionFromForwardStep : Prop := ∀ a G G', ForwardStep a G G' → simpleRootWittWeightBound a G → boundedRootPowerExpansion a G'
 def uniformAuxiliaryFromGenericModels : Prop := finiteGenericRealizations → genericVanishingTransfer → uniformAuxiliaryExistence

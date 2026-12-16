@@ -53,20 +53,20 @@ theorem direction_selection : DirectionSelection := by
     congr 1
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by ring
-  have hMinorEq : ∀ I, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I = (∏ i, (x (I i))⁻¹) * (A.submatrix id I).det := by
+  have hMinorEq : ∀ I, 𝒮.logDerivMinor c t ϑ I = (∏ i, (x (I i))⁻¹) * (A.submatrix id I).det := by
     intro I
     rw [← Matrix.det_mul_row]
-    simp only [ScaledEmbedding.exists_eval_det_ne_zero_of_indep]
+    simp only [ScaledEmbedding.logDerivMinor]
     congr 1
     ext j i
     simp [hA, Matrix.submatrix, div_eq_inv_mul]
-  have hI₀ : 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ (fun i => .inl (𝓛.e i)) ≠ 0 := by
+  have hI₀ : 𝒮.logDerivMinor c t ϑ (fun i => .inl (𝓛.e i)) ≠ 0 := by
     have hIdentityMinor : A.submatrix id (fun i => .inl (𝓛.e i)) = 1 := by
       ext j i
       simp [Matrix.one_apply, hV.A_inl]
     rw [hMinorEq, hIdentityMinor, Matrix.det_one, mul_one]
     exact Finset.prod_ne_zero_iff.2 fun i _ => inv_ne_zero (hx _)
-  have hMinorNe : ∀ I, 𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 → (A.submatrix id I).det ≠ 0 := fun I hI hZeroTerm =>
+  have hMinorNe : ∀ I, 𝒮.logDerivMinor c t ϑ I ≠ 0 → (A.submatrix id I).det ≠ 0 := fun I hI hZeroTerm =>
     hI (by rw [hMinorEq, hZeroTerm, mul_zero])
   have hKernel : ∀ b y (I : Fin 𝓛.s → σ ⊕ Fin r),
       (∀ j, ((fun l => x l * 𝒮.logDeriv4 c t ϑ (Sum.elim (z' b) 0) l) + Matrix.vecMul y A) (I j) = 0) →
@@ -101,12 +101,12 @@ theorem direction_selection : DirectionSelection := by
     · exact Finset.sum_congr rfl fun j _ => by ring
     · rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun b _ => by ring
-  · obtain ⟨I, hI, hMaxBound11⟩ := exists_max_valuation_index w (fun _ => FinitePlace.pos_iff) (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ) _ hI₀
+  · obtain ⟨I, hI, hMaxBound11⟩ := exists_max_valuation_index w (fun _ => FinitePlace.pos_iff) (𝒮.logDerivMinor c t ϑ) _ hI₀
     refine ⟨I, hMinorNe I hI, fun b y hZeroTerm l => ?_⟩
     have key := (((hdir b).2 I y hI (hKernel b y I hZeroTerm) l).1 w hMaxBound11)
     rw [hquot]
     simpa using key
-  · obtain ⟨I, hI, hMaxBound11⟩ := exists_max_valuation_index w (fun _ => InfinitePlace.pos_iff) (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ) _ hI₀
+  · obtain ⟨I, hI, hMaxBound11⟩ := exists_max_valuation_index w (fun _ => InfinitePlace.pos_iff) (𝒮.logDerivMinor c t ϑ) _ hI₀
     refine ⟨I, hMinorNe I hI, fun b y hZeroTerm l => ?_⟩
     rw [hquot]
     exact ((hdir b).2 I y hI (hKernel b y I hZeroTerm) l).2 w hMaxBound11

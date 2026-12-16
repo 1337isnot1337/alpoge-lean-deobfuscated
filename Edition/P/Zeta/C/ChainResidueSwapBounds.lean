@@ -20,7 +20,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates Z
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-def swapAuxResidue {w : Setup2 L} (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (j : ℕ) (hj : j < G.N) : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet :=
+def swapAuxResidue {w : Setup2 L} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (j : ℕ) (hj : j < G.N) : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet :=
   { G with
     R := G.modulus5 j
     modulus5 := fun i => if i = j then G.R else G.modulus5 i
@@ -53,13 +53,13 @@ def swapAuxResidue {w : Setup2 L} (G : ChainGluingData (w.right_independent_of_b
       · have hIdxEq3 : i ≠ J := fun h => hi (congrArg Fin.val h)
         simp [hi, hIdxEq3] }
 
-theorem chain_conditions_swap_aux_residue {w : Setup2 L} {G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet} {c : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {p₀ : Place2 L}
+theorem chain_conditions_swap_aux_residue {w : Setup2 L} {G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet} {c : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {p₀ : Place2 L}
     {component2 : ℕ → (L ≃ₐ[ℚ] L)} (hF : GluingChainConditions w G c sc g p₀ component2) (j : ℕ) (hj : j < G.N) :
     GluingChainConditions w (swapAuxResidue G j hj) c sc g p₀ component2 :=
   ⟨hF.width_params_exist, hF.q_eq, hF.hBound28, hF.hLogQBound5, hF.card_le, hF.hPowerLower5, hF.hShareLe, hF.exists_nondegenerate_residue_approx, hF.hScaleLeModulusPow, hF.size_le⟩
 
 theorem dist_le_of_distinguished_residue {c₀ : ℕ} {w : Setup2 L} {cp : PermutingSymmetry w.toExt} {p₀ : Place2 L} {S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀}
-    (hR : RectanglePerturbationBound c₀ w S) {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {component2 : ℕ → (L ≃ₐ[ℚ] L)} {G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet} {m : ℕ}
+    (hR : RectanglePerturbationBound c₀ w S) {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {component2 : ℕ → (L ≃ₐ[ℚ] L)} {G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet} {m : ℕ}
     {C : RectangleRefinementChain g m G.n component2 (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))} (hF : GluingChainConditions w G c₀ sc g p₀ component2) (hm : m ≤ sc.n)
     {k : ℕ} (hk : k < G.n) :
     (∀ x x' : w.W.M.F, w.IsGoodCombinedPoint sc (splitWeightProfile G C k) (G.replaceFamily G.hundred_le_lam k (w.galoisIntegerLift 1 (G.X k))) x →
@@ -108,7 +108,7 @@ theorem dist_le_of_distinguished_residue {c₀ : ℕ} {w : Setup2 L} {cp : Permu
     rw [Locality.prob_eq_zero fun o h => h (by simp)]
     linarith [sc.tauPos]
   have hLoc : Loc (w.galoisIntegerLift 1 (G.X k)) :=
-    (LiftCoords.nondegenerate_triple_low_high G hk).1.comp (fun t => lift2 (w.right_independent_of_basis_change 1) t.1)
+    (LiftCoords.nondegenerate_triple_low_high G hk).1.comp (fun t => lift2 (w.galoisConjugateBasis 1) t.1)
   have hShiftAux := LiftCoords.nondegenerate_triple_low_high G hk
   have hMapShiftSZero : p₀.1.ι (component2 (G.n - 1 - k) • ((G.s : ℕ) : 𝓞 L)) = 0 := by
     have h1 : component2 (G.n - 1 - k) • ((G.s : ℕ) : 𝓞 L) = ((G.s : ℕ) : 𝓞 L) :=
@@ -126,11 +126,11 @@ theorem dist_le_of_distinguished_residue {c₀ : ℕ} {w : Setup2 L} {cp : Permu
       · exact (LiftCoords.integerLift_encodedDigit_eq G hk (.inr j)).symm
     have hLoc2 : Loc (G.hundred_le_lam k) := by
       rw [← G.integerLift_reduce_level hk.le]
-      exact (G.reduce_level_nondegenerate hk.le).1.comp (lift2 (w.right_independent_of_basis_change 1))
+      exact (G.reduce_level_nondegenerate hk.le).1.comp (lift2 (w.galoisConjugateBasis 1))
     have hDistBound : prob (fun o => G.hundred_le_lam k o ≠ w.galoisIntegerLift 1 (G.X k) o +
         ((G.s : ℕ) : 𝓞 L) * w.galoisIntegerLift 1 (LiftCoords.encodedDigit G k (.inr zeroIdx)) o) ≤ sc.τ / 4 := by
       have e : w.galoisIntegerLift 1 (LiftCoords.encodedDigit G k (.inr zeroIdx)) = G.hundred_le_lam (k + 1) := by
-        show (fun ω => lift2 (w.right_independent_of_basis_change 1) (LiftCoords.encodedDigit G k (.inr zeroIdx) ω)) = _
+        show (fun ω => lift2 (w.galoisConjugateBasis 1) (LiftCoords.encodedDigit G k (.inr zeroIdx) ω)) = _
         rw [LiftCoords.integerLift_encodedDigit_eq G hk]
         simp only [LiftCoords.stepIndex, Sum.elim_inr, hj0, add_zero, ChainGluingData.digitPrefix]
         rw [if_neg (by omega)]
@@ -161,7 +161,7 @@ theorem dist_le_of_distinguished_residue {c₀ : ℕ} {w : Setup2 L} {cp : Permu
       rfl
     have hSmallLoc : Loc (G.small (G.scaledTop c') k) := by
       rw [← G.integerLift_coordReduce_small hc' hk]
-      exact (G.nondegenerate_coordReduce_small hc' hk).1.comp (lift2 (w.right_independent_of_basis_change 1))
+      exact (G.nondegenerate_coordReduce_small hc' hk).1.comp (lift2 (w.galoisConjugateBasis 1))
     have hMapShiftPiZero : p₀.1.ι (component2 (G.n - 1 - k) •
         (if k + 1 < G.n then G.π k else G.π k * (c' : 𝓞 L))) = 0 := by
       split_ifs
@@ -171,7 +171,7 @@ theorem dist_le_of_distinguished_residue {c₀ : ℕ} {w : Setup2 L} {cp : Permu
         (if k + 1 < G.n then G.π k else G.π k * (c' : 𝓞 L)) * w.galoisIntegerLift 1 (LiftCoords.encodedSmall G c' k (.inr zeroIdx)) o) ≤
         sc.τ / 4 := by
       have e : w.galoisIntegerLift 1 (LiftCoords.encodedSmall G c' k (.inr zeroIdx)) = G.smallWithTop c' k (k + 1) := by
-        show (fun ω => lift2 (w.right_independent_of_basis_change 1) (LiftCoords.encodedSmall G c' k (.inr zeroIdx) ω)) = _
+        show (fun ω => lift2 (w.galoisConjugateBasis 1) (LiftCoords.encodedSmall G c' k (.inr zeroIdx) ω)) = _
         rw [LiftCoords.integerLift_encodedSmall_eq G hc' hk]
         simp only [LiftCoords.stepIndex, Sum.elim_inr, hj0, add_zero]
       rw [e]
@@ -182,7 +182,7 @@ theorem dist_le_of_distinguished_residue {c₀ : ℕ} {w : Setup2 L} {cp : Permu
         exact h
       · have h2 : k + 1 = G.n := by omega
         simp only [ChainGluingData.smallWithTop,  if_neg (show ¬ k + 1 < k by omega), if_pos h2, if_neg h1] at h
-        have e2 : G.small (G.scaledTop c') (k + 1) o = (c' : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (G.R o) := by
+        have e2 : G.small (G.scaledTop c') (k + 1) o = (c' : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (G.R o) := by
           simp only [ChainGluingData.small, show G.n - (k + 1) = 0 by omega, ChainGluingData.descendFromTop, ChainGluingData.scaledTop]
         rw [e2]
         intro h'
@@ -206,7 +206,7 @@ theorem dist_le_of_distinguished_residue {c₀ : ℕ} {w : Setup2 L} {cp : Permu
       (w.galoisIntegerLift 1 (G.X k)) (G.small (G.scaledTop c') k) hLoc hSmallLoc (hDistBound2 _) hSmallDist x x' hx hx'
 
 theorem exists_uniform_residue_step_bound (c₀ : ℕ) : ∃ c : ℕ, ∀ (w : Setup2 L) (cp : PermutingSymmetry w.toExt) (p₀ : Place2 L)
-    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (m : ℕ)
+    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (m : ℕ)
     (C : RectangleRefinementChain g m G.n component2 (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))) (depth6 : ℕ) (B : ℝ) (ℛ : RealizationSystem w sc depth6 B),
     1 ≤ m → m ≤ sc.n → RectanglePerturbationBound c₀ w S → GluingChainConditions w G c (InfiniteDepthScaling.depth sc m) g p₀ component2 →
     (∀ r ≤ G.n, ShiftChainCondition w sc depth6 B m (C.weight3 r)) →

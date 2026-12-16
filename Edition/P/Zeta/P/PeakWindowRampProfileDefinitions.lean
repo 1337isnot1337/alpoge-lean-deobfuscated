@@ -136,7 +136,7 @@ theorem threePoints_injective : Function.Injective threePoints := by
 
 def threePointCombination (h : ℝ) {q : ℕ} [NeZero q] (q' : ℕ) [NeZero q'] (R₀ : ℕ)
     (Y : StructuralData w (WeightedStepFiberCompatibility.Box fun _ : GridParameters Φ β r => q)) : StructuralData w (WeightedStepFiberCompatibility.Box fun _ : GridParameters Φ β r => q') :=
-  TransferCertificate.saturated_of_lift_base threePoints_injective (0, 1) (Real.toNNReal (scaledHeight2 h * shiftedLevelCount β r)) R₀ fun i =>
+  TransferCertificate.averagedStructuralData threePoints_injective (0, 1) (Real.toNNReal (scaledHeight2 h * shiftedLevelCount β r)) R₀ fun i =>
     coordinateSetoid (some (threePoints i)) q' Y
 
 end Map

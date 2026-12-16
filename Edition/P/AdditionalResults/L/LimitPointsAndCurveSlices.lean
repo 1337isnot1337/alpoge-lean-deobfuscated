@@ -56,7 +56,7 @@ theorem exists_small_iterate_mem {K V : Type} [SMul K V] {Φ : V → V} {Z : V �
 
 namespace DescentSequence
 variable {δ : ℕ} (S : DescentSequence δ)
-abbrev specializeVec (n : ℕ) (y : τ → S.LimitAlgebraicClosure) : τ → Qbar := mul_vec_eq_of_cm_fixed_torsion n fun i => (y i : Q)
+abbrev specializeVec (n : ℕ) (y : τ → S.LimitAlgebraicClosure) : τ → Qbar := germFamilyRep n fun i => (y i : Q)
 theorem specialize_eval2 (y : τ → S.LimitAlgebraicClosure) (A : MvPolynomial τ S.LimitAlgebraicClosure) :
     ∀ᶠ n in hyperfilterNat, germRep ((eval y A : S.LimitAlgebraicClosure) : Q) n = eval (S.specializeVec n y) (S.specializePoly n A) := by
   rw [S.coe_eval_eq_aeval2]; exact S.specialize_aeval _ A

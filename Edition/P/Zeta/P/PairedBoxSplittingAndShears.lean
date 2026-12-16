@@ -175,8 +175,8 @@ theorem sheared_stack_eq_split_stack (J : ∀ α, StructuralData w (ZMod (Q α))
 
 theorem saturated_shear_eq_split_stack {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν) (pt : ℤ × ℤ) (t : ℝ≥0) (R : ℕ)
     (J : ∀ α, StructuralData w (ZMod (Q α))) (X : SampleDomain → Box Q) (hX : Uniform2 X) :
-    (TransferCertificate.saturated_of_lift_base hν pt t R fun v => shearedFamily e J (ν v)).Y X =
-      (TransferCertificate.saturated_of_lift_base hν pt t R fun v => StructuralData.stack (rounding_balance_identity e J (ν v))).Y fun o => split e Q (X o) := by
+    (TransferCertificate.averagedStructuralData hν pt t R fun v => shearedFamily e J (ν v)).Y X =
+      (TransferCertificate.averagedStructuralData hν pt t R fun v => StructuralData.stack (rounding_balance_identity e J (ν v))).Y fun o => split e Q (X o) := by
   show TransferCertificate.averagedFiberValue hν pt t R _ X = TransferCertificate.averagedFiberValue hν pt t R _ _
   unfold TransferCertificate.averagedFiberValue TransferCertificate.truncatedChartData
   simp only [sheared_stack_eq_split_stack e J _ X hX]

@@ -17,7 +17,7 @@ def supportWeight {A : ArithmeticModel} (ν : ArithmeticModel.LocalPointData A) 
 
 def weightedSum7 {A : ArithmeticModel} (ν : ArithmeticModel.LocalPointData A) (y : A.M.F) : ℝ := ∑ ℓ ∈ ν.supp, Real.log ℓ * (A.pl ℓ).b y (ν.n ℓ)
 
-def conditionalEntropy_le_error_bound (τ T : ℝ) : ℝ := √(Real.binEntropy τ + τ * T)
+def entropyScale (τ T : ℝ) : ℝ := √(Real.binEntropy τ + τ * T)
 
 def mixRows {K : Type} [Field K] (W : EquivariantModel K) {ι : Type} [Fintype ι] {Γ : ι → Type} (Z : ∀ j, SampleDomain → Γ j)
     (t : ι → ℝ≥0) : W.M.F :=

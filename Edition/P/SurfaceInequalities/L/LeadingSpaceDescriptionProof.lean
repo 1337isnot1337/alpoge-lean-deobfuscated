@@ -109,7 +109,7 @@ theorem leading_space_description : LeadingSpaceStep := by
               (t * κ ^ 2) • (q • (κ • ((κ • G 2 i) * h))) := by
             simp only [hi, ↓reduceIte, Algebra.smul_def, map_mul, map_pow]; ring
           simp only [e']
-          have hp : (κ • G 2 i) * h ∈ forall_mem_countable X b 32 := hGBound ⟨_, h2.1 i, h, hh, rfl⟩
+          have hp : (κ • G 2 i) * h ∈ gaussSupNormUnitBall X b 32 := hGBound ⟨_, h2.1 i, h, hh, rfl⟩
           exact smul_mem_integral_span (valuation_mul_le_one2 ht (valuation_pow_le_one2 hκ 2)) (smul_mem_integral_span_of_range q (G 32) _
             (fun l => Or.inr ⟨l, rfl⟩) (h32.2 _ hp))
 

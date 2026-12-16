@@ -226,7 +226,7 @@ theorem point_construction_of_chart_relations (hCoordinates2 : ExistsLocalDualDe
       obtain ⟨s, hs, hsr⟩ := mem_localization_iff_mem_local_ring.1 r.2
       refine ⟨s, ⟨_, hsr⟩, hs, (mem_pointPrime_iff hcp _).2 ?_, rfl⟩
       rw [← hmul r s ⟨_, hsr⟩ rfl, h0, zero_mul]
-  have hEqIdeal : span_bounded_elements_eq_top (V.localRing2 b q) z = localMaximalIdeal V b q := by
+  have hEqIdeal : spanOver (V.localRing2 b q) z = localMaximalIdeal V b q := by
     ext w
     constructor
     · rintro ⟨c, hc, rfl⟩

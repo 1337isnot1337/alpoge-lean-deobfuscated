@@ -137,8 +137,8 @@ lemma iSup_minors_le_of_forall (n : ℕ) {B : ℝ} (hB : 0 ≤ B)
 lemma log_minor_le_of_det_le_exp (n : ℕ) {B : ℝ}
     (h : ∀ q : ℕ, q ≤ n → ∀ σ : (Fin q → Fin r) × (Fin q → Fin s × Fin s),
       v (Matrix.of fun i j => dividedDifference4 b (u (σ.1 i)) (σ.2 j)).det ≤ Real.exp B) :
-    exists_prime_valuation_of_not_integral v b u n ≤ B := by
-  unfold exists_prime_valuation_of_not_integral
+    logSupDividedDifferenceDet v b u n ≤ B := by
+  unfold logSupDividedDifferenceDet
   rw [Real.log_le_iff_le_exp (lt_of_lt_of_le one_pos (one_le_sup_abs_det v b u n))]
   exact iSup_minors_le_of_forall v b u n (Real.exp_pos B).le h
 
@@ -165,7 +165,7 @@ theorem minor_bound_facts_holds : PoleOrderBound := by
     refine ⟨?_, fun a π => ?_⟩
     · have h1 := PoleOrderBound.one_le_sup_abs_det v b u 1
       refine PoleOrderBound.log_minor_le_of_det_le_exp v b u r fun q hq σ => ?_
-      rw [exists_prime_valuation_of_not_integral, Real.exp_log (lt_of_lt_of_le one_pos h1)]
+      rw [logSupDividedDifferenceDet, Real.exp_log (lt_of_lt_of_le one_pos h1)]
       have hM : (Matrix.of fun i j => dividedDifference4 b (u (σ.1 i)) (σ.2 j)) = Matrix.of fun i j =>
           (dividedDifference4 b (u (σ.1 i)) (σ.2 j) - c (σ.2 j) * ρ (σ.1 i)) + ρ (σ.1 i) * c (σ.2 j) := by
         ext i j; simp only [Matrix.of_apply]; ring

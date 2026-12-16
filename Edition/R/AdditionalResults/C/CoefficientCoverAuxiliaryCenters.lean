@@ -46,8 +46,8 @@ def StageAuxiliaryCenterOne {k : Type u} [Field k] (D : MarkedBlowupStage.{u} k)
 theorem stage_auxiliary_center_one_iso_invariant (k : Type u) [Field k] :
     IsIsoInvariant (fun D : MarkedBlowupStage.{u} k => StageAuxiliaryCenterOne D) := by
   intro D A e hD
-  show AuxiliaryCenterCondition (D.approximable_of_good_approx e).scheme3 (D.approximable_of_good_approx e).structureMap2 (D.approximable_of_good_approx e).ideal 1
-      (D.approximable_of_good_approx e).boundarySupport2 (D.approximable_of_good_approx e).center
+  show AuxiliaryCenterCondition (D.transport e).scheme3 (D.transport e).structureMap2 (D.transport e).ideal 1
+      (D.transport e).boundarySupport2 (D.transport e).center
   rw [MarkedBlowupStage.transport_structure_map, MarkedBlowupStage.transport_ideal, MarkedBlowupStage.transport_center,
     MarkedBlowupStage.boundary_support_transport_iso]
   exact AuxiliaryCenterCondition.comap_iso3 e hD

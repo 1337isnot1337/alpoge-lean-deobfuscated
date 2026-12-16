@@ -53,7 +53,7 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] (v : k → ℝ) (X : Fra
 
 def HasRescaledSpreadBound (J : ℕ) (u : Fin r → Fin s → k) (y : ℝ) : Prop := ∃ (κ : SpreadIndex g J) (θ : ℝ), 0 ≤ θ ∧
   ApproximationCondition v X b n₀ n₁ G q κ.ν u 0 θ ∧ ValuationSeparation2 v X n₀ n₁ G q κ.ν κ.m 0 ∧
-    (2 * g - 2) * (max θ (exists_prime_valuation_of_not_integral v b u 1 - κ.α * localContribution2 v q) + exists_prime_valuation_of_not_integral v b u r - exists_prime_valuation_of_not_integral v b u 1) + 3 * κ.z * localContribution2 v q ≤ y
+    (2 * g - 2) * (max θ (logSupDividedDifferenceDet v b u 1 - κ.α * localContribution2 v q) + logSupDividedDifferenceDet v b u r - logSupDividedDifferenceDet v b u 1) + 3 * κ.z * localContribution2 v q ≤ y
 
 structure WronskianProductCoordinateBounds (ν : ℕ) (m : ℕ → ℕ) : Prop where
   wr : ∀ i i' l, CoordinateConditions v (G (2 * n₀ + n₁ + 1)) (dim g (2 * n₀ + n₁ + 1)) (fun j => if j < ν then v q ^ m j else 1)
@@ -75,8 +75,8 @@ def UniformSectionHeightBound (g n₀ n₁ N₀ J m : ℕ) (X : Frame Qbar K) {s
   (Function.support fun v => y (T.fin v)).Finite → (Function.support fun v => l (T.fin v)).Finite →
   (∀ v ∈ Set.range T.inf ∪ Set.range T.fin, ∀ Q : Fin (dim g m) → Place5 Qbar K, (∀ j, (Q j).OrderAtLeast3 0 X.x) →
     Real.exp (l v) * weightedEvaluationDet v X b m f Q ≤ 1) →
-  (∀ v, (2 * g - 2) * exists_prime_valuation_of_not_integral (T.inf v) b u r ≤ y (T.inf v)) →
-  (∀ v, (2 * g - 2) * exists_prime_valuation_of_not_integral (T.fin v) b u r ≤ y (T.fin v) ∨ T.fin v (N₀.factorial : Qbar) = 1 ∧ ∃ ν : Fin g,
+  (∀ v, (2 * g - 2) * logSupDividedDifferenceDet (T.inf v) b u r ≤ y (T.inf v)) →
+  (∀ v, (2 * g - 2) * logSupDividedDifferenceDet (T.fin v) b u r ≤ y (T.fin v) ∨ T.fin v (N₀.factorial : Qbar) = 1 ∧ ∃ ν : Fin g,
     HasRescaledSpreadBound (T.fin v) X b n₀ n₁ (fun w i => ∑ j, up (c ν w i j) • e w j) (up (q ν)) J u (y (T.fin v))) →
     T.total_layout_size_le l ≤ m * (m - 1) / 2 * T.total_layout_size_le y + finrank ℚ E * (A + ε * h)
 

@@ -91,8 +91,8 @@ theorem scaled_gradedFamily_estimate {ν : Fin k → ℤ} (hν : Function.Inject
     (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) {R R₀ : ℕ} (ρ : Fin k → ℕ) (z : Fin k → StructuralData w Γ) {o : ℝ}
     (hz : ∀ v, HasUniformBoundedApproximation (z v) (R / t) o) (hScaledFiltered : ∀ v, HasUniformBoundedApproximation (reweight (ρ v : ℝ≥0) id (z v)) (R / t) o)
     (hF : HasUniformBoundedApproximation (StructuralData.scaledPartitionFamily (w := w) (Γ := Γ) 1) (R₀ / t) o) :
-    ControlledApprox (saturated_of_lift_base hν pt t R fun v => reweight (ρ v : ℝ≥0) id (z v))
-      (reweight (((∑ v, ρ v : ℕ) : ℝ≥0) / k) id (saturated_of_lift_base hν pt t R z))
+    ControlledApprox (averagedStructuralData hν pt t R fun v => reweight (ρ v : ℝ≥0) id (z v))
+      (reweight (((∑ v, ρ v : ℕ) : ℝ≥0) / k) id (averagedStructuralData hν pt t R z))
       (10 * (1 + ∑ v, (ρ v : ℝ)) * o + 100 * (1 + ∑ v, (ρ v : ℝ)) / t) := by
   classical
   intro X hX
@@ -194,9 +194,9 @@ theorem scaled_gradedFamily_estimate {ν : Fin k → ℤ} (hν : Function.Inject
     have htNeZero : (t : ℝ≥0) ≠ 0 := ht.ne'
     have hkNeZero : (k : ℝ≥0) ≠ 0 := by exact_mod_cast hk.ne'
     field_simp
-  have hL : (saturated_of_lift_base hν pt t R fun v => reweight (ρ v : ℝ≥0) id (z v)).Y X =
+  have hL : (averagedStructuralData hν pt t R fun v => reweight (ρ v : ℝ≥0) id (z v)).Y X =
       ((k : ℝ≥0) * t)⁻¹ • (D''.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := by rw [hDSecondDef]; rfl
-  have hR : (reweight (DerivativeStableCoordinates / k) id (saturated_of_lift_base hν pt t R z)).Y X =
+  have hR : (reweight (DerivativeStableCoordinates / k) id (averagedStructuralData hν pt t R z)).Y X =
       ((k : ℝ≥0) * t)⁻¹ • (D.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 ⊞₂ (DerivativeStableCoordinates / k) • F := by rw [hD]; rfl
   rw [hL, hR, hDivKSmulEq, ← AuxiliaryTheory.MetricCone.smul_box, ← centered_boxAdd_of_firstMoment_zero hScaledFFirstMomentZero, AuxiliaryTheory.MetricCone.dist_smul_smul]
   have hξ : ((((k : ℝ≥0) * t)⁻¹ : ℝ≥0) : ℝ) = ((k : ℝ) * t)⁻¹ := by push_cast; ring

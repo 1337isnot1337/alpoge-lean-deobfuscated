@@ -155,7 +155,7 @@ theorem dist_coarsen_modulus_le {q' : ℕ} [NeZero q'] (hq : (q' : ℝ) * sc.T ^
     rw [inv_eq_one_div]
     exact one_div_le_one_div_of_le (by norm_num) (by linarith)
   have hPartitionEstimate := partition_dist_le_of_disagreement W hNondegYOne.1 hBPrimeZNondegenerate.1 hpr hτ2 hLogCardProdLe
-  have hEntropyErrorLe2 : conditionalEntropy_le_error_bound (sc.T ^ 4)⁻¹ sc.T ≤ 3 * sc.T⁻¹ := by
+  have hEntropyErrorLe2 : entropyScale (sc.T ^ 4)⁻¹ sc.T ≤ 3 * sc.T⁻¹ := by
     apply entropy_error_le (by positivity) (by positivity) hτ2
     · rw [inv_pow]
       have := inv_pos.2 (pow_pos hTPos4 4)
@@ -165,7 +165,7 @@ theorem dist_coarsen_modulus_le {q' : ℕ} [NeZero q'] (hq : (q' : ℝ) * sc.T ^
       exact pow_le_pow_right₀ hOneLeT5 (by norm_num)
   have hPartitionDistLe : dist (partitionValue W B₁ ⊞₂ partitionValue W Z) (partitionValue W B' ⊞₂ partitionValue W Z) ≤ 6 / sc.T := by
     rw [← hPairPart, ← hIndepAux, hPartitionYOneEq]
-    calc _ ≤ 2 * conditionalEntropy_le_error_bound (sc.T ^ 4)⁻¹ sc.T := hPartitionEstimate
+    calc _ ≤ 2 * entropyScale (sc.T ^ 4)⁻¹ sc.T := hPartitionEstimate
       _ ≤ 2 * (3 * sc.T⁻¹) := by linarith
       _ = 6 / sc.T := by ring
   exact (dist_box_partition_element_le hHundredLeT he hLogAux7 hQ hQ' hLogCardProdLe _J hζ hζ' hcU hXNondeg8 hNondegIff hNondegBOne hIndepBOneC hNondegBPrime hBPrime hU hPartitionDistLe).trans

@@ -23,13 +23,13 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 theorem PrimePowerApproximation.intervalBlockApprox_eq (j : ℕ) {de e : ℝ} (hde : 0 < de) (he : 0 ≤ e) (baseLeft baseRight upperLeft upperRight lowerLeft lL : ℝ) (i : ℕ) (μ : ℝ) :
     PrimePowerApproximation.intervalBlockApprox j de e baseLeft baseRight upperLeft upperRight lowerLeft lL i μ =
-      max (min (4 * max (ThresholdIteration.iterate_bound_of_nonneg_gain (PrimePowerApproximation.thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) j) 0) 1 +
-          min (20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (PrimePowerApproximation.thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i) 1 +
-          min (20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (PrimePowerApproximation.thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i) 1 - 2) 0 := by
+      max (min (4 * max (ThresholdIteration.thresholdIterate (PrimePowerApproximation.thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) j) 0) 1 +
+          min (20 / de * ThresholdIteration.thresholdIterate (PrimePowerApproximation.thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i) 1 +
+          min (20 / de * ThresholdIteration.thresholdIterate (PrimePowerApproximation.thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i) 1 - 2) 0 := by
   unfold PrimePowerApproximation.intervalBlockApprox
-  set x := ThresholdIteration.iterate_bound_of_nonneg_gain (PrimePowerApproximation.thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) j with hxDef
-  set B := min (20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (PrimePowerApproximation.thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i) 1 with hSumEq17
-  set C := min (20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (PrimePowerApproximation.thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i) 1 with hCEq
+  set x := ThresholdIteration.thresholdIterate (PrimePowerApproximation.thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) j with hxDef
+  set B := min (20 / de * ThresholdIteration.thresholdIterate (PrimePowerApproximation.thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i) 1 with hSumEq17
+  set C := min (20 / de * ThresholdIteration.thresholdIterate (PrimePowerApproximation.thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i) 1 with hCEq
   have hB : B ≤ 1 := min_le_right _ _
   have hC : C ≤ 1 := min_le_right _ _
   rcases le_or_gt 0 x with hx | hx

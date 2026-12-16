@@ -58,7 +58,7 @@ theorem CharTwoValuedField.valuation_mul_perturbed_t_eq_one {κ : Type} [Field �
   rw [map_mul]; exact mul_le_one' (G.const d m hm) h1
 
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 theorem NormalForm2.one2 {C : CurveData K t} {μ φ a δ n : nuUnitBall K t} (N : NormalForm2 C μ φ a δ) (hφ : unitBallNu φ < 1) (ha : ¬ unitBallNu a < 1) (hn : IsConstant n)
     (hσ : unitBallNu (μ * a - n * (1 + T)) < 1) (h : n = 0 ∧ unitBallNu μ < 1 ∨ unitBallNu n = 1 ∧ unitBallNu (1 + n) = 1) : unitBallNu μ < 1 ∧ ∃ v c g s, IsConstant v ∧
       IsConstant c ∧ IsConstant g ∧ unitBallNu v = 1 ∧ a = (v - φ * (c + g)) * T + (v - φ * g) + φ * s ∧ unitBallNu (s ^ 2 - v * T) < 1 := by

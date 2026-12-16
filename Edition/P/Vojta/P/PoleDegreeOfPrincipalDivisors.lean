@@ -25,10 +25,10 @@ theorem ord_zero (P : Place5 k K) : P.order3 (0 : K) = 0 := by
   rw [if_pos h0, Nat.sSup_of_not_bddAbove hS]
   simp
 
-theorem divisor_zero : ValuedFunctionFields.isBetweenAt_of_affine k (0 : K) = 0 := by
+theorem divisor_zero : ValuedFunctionFields.principalDivisor k (0 : K) = 0 := by
   have h : (Function.support fun P : Place5 k K => P.order3 (0 : K)) = ∅ := by
     ext P; simp [ord_zero]
-  unfold ValuedFunctionFields.isBetweenAt_of_affine Divisor2.ofFunctionOrZero
+  unfold ValuedFunctionFields.principalDivisor Divisor2.ofFunctionOrZero
   rw [dif_pos (by rw [h]; exact Set.finite_empty)]
   ext P
   simp [ord_zero]
@@ -45,7 +45,7 @@ theorem poleDeg_nonneg (D : Divisor2 k K) : 0 ≤ D.poleDegree := by
   rw [poleDeg_eq_sum D D.support subset_rfl]
   exact Finset.sum_nonneg fun _ _ => le_max_left _ _
 
-theorem functionDegree_eq_poleDeg (f : K) : (functionDegree k f : ℤ) = (ValuedFunctionFields.isBetweenAt_of_affine k f).poleDegree :=
+theorem functionDegree_eq_poleDeg (f : K) : (functionDegree k f : ℤ) = (ValuedFunctionFields.principalDivisor k f).poleDegree :=
   Int.toNat_of_nonneg (poleDeg_nonneg _)
 
 theorem functionDegree_zero : functionDegree k (0 : K) = 0 := by
@@ -56,14 +56,14 @@ theorem functionDegree_zero : functionDegree k (0 : K) = 0 := by
 variable [IsCurveFunctionField k K] (L : FunctionFieldInputs)
 include L
 
-theorem divisor_apply2 {f : K} (hf : f ≠ 0) (P : Place5 k K) : ValuedFunctionFields.isBetweenAt_of_affine k f P = P.order3 f := by
+theorem divisor_apply2 {f : K} (hf : f ≠ 0) (P : Place5 k K) : ValuedFunctionFields.principalDivisor k f P = P.order3 f := by
   have h : (Function.support fun P : Place5 k K => P.order3 f).Finite := L.finiteSupport2 k K f hf
-  unfold ValuedFunctionFields.isBetweenAt_of_affine Divisor2.ofFunctionOrZero
+  unfold ValuedFunctionFields.principalDivisor Divisor2.ofFunctionOrZero
   rw [dif_pos h]
   rfl
 
 theorem mem_support_principal_of_ord_ne_zero {f : K} (hf : f ≠ 0) {P : Place5 k K} (h : P.order3 f ≠ 0) :
-    P ∈ (ValuedFunctionFields.isBetweenAt_of_affine k f).support := by
+    P ∈ (ValuedFunctionFields.principalDivisor k f).support := by
   rw [Finsupp.mem_support_iff, divisor_apply2 L hf]; exact h
 
 theorem functionDegree_eq_sum_poles {f : K} (hf : f ≠ 0) (s : Finset (Place5 k K))
@@ -78,9 +78,9 @@ theorem functionDegree_eq_sum_poles {f : K} (hf : f ≠ 0) (s : Finset (Place5 k
 theorem sum_zeros_eq_sum_poles {f : K} (hf : f ≠ 0) (s : Finset (Place5 k K))
     (hs : ∀ P : Place5 k K, P.order3 f ≠ 0 → P ∈ s) :
     ∑ P ∈ s, max 0 (P.order3 f) = ∑ P ∈ s, max 0 (-P.order3 f) := by
-  have h0 : (ValuedFunctionFields.isBetweenAt_of_affine k f).indexWeight = 0 := L.gluingBound k K f hf
+  have h0 : (ValuedFunctionFields.principalDivisor k f).indexWeight = 0 := L.gluingBound k K f hf
   rw [degree_eq_sum_of_support_subset3 _ s (fun P hP => hs P (by rwa [Finsupp.mem_support_iff, divisor_apply2 L hf] at hP))] at h0
-  have h1 : ∑ P ∈ s, ValuedFunctionFields.isBetweenAt_of_affine k f P = ∑ P ∈ s, (max 0 (P.order3 f) - max 0 (-P.order3 f)) :=
+  have h1 : ∑ P ∈ s, ValuedFunctionFields.principalDivisor k f P = ∑ P ∈ s, (max 0 (P.order3 f) - max 0 (-P.order3 f)) :=
     Finset.sum_congr rfl fun P _ => by
       rw [divisor_apply2 L hf]; simp only [max_def]; split_ifs <;> omega
   rw [h1, Finset.sum_sub_distrib] at h0

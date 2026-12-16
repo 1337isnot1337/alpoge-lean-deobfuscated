@@ -325,7 +325,7 @@ theorem mass_estimate_of_limit_and_transfer (hW : limitEstimateLaws) (hR : Degre
         have := mul_le_mul_of_nonneg_right hTwentyLeT this
         linarith
       set sumA : ℝ := ∑ x, (a x : ℝ) with hSBound3
-      calc sumA * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + max π 0 + J ^ (-1 / 3 : ℝ))) +
+      calc sumA * (S.eL + S.entropyErrorBound (S.scale25 + max π 0 + J ^ (-1 / 3 : ℝ))) +
             (Fintype.card (σ × Fin n) : ℝ) * (2 + S.translateWitt)
           ≤ sumA * (L * (4 / t ^ 3 + 1 / t ^ 5) + L / t ^ 6) + 5 * t ^ 7 :=
             add_le_add (mul_le_mul_of_nonneg_left (add_le_add hEL hf) ha0) hCardMulLe

@@ -123,9 +123,9 @@ private theorem ThetaTraceModel.eq_zero_of_mulVec_eq_zero3 (Y : ThetaTraceModel 
 theorem exists_torsion_multiple_height_sequence : OrbitCoordinatesWithQuadraticGrowth := by
   intro K _ A σ g k N m X P N₀ hDvdN dense
   have hN : Even N := even_iff_two_dvd.2 (.trans (by decide) hDvdN)
-  choose z hz using fun j : ℕ => show ∃ z, X.toChartAtlas.IsChartCoordinates (j • P).exists_morphism_of_point_map z from
+  choose z hz using fun j : ℕ => show ∃ z, X.toChartAtlas.IsChartCoordinates (j • P).schemeHom z from
     Torsion5.ProjectiveCoordCover.exists_coords_of_local_ring ⟨X.toChartAtlas.1, X.toChartAtlas.2, X.toChartAtlas.3, X.toChartAtlas.4, X.toChartAtlas.5, X.toChartAtlas.6, X.toChartAtlas.7,
-      X.toChartAtlas.8⟩ (j • P).exists_morphism_of_point_map
+      X.toChartAtlas.8⟩ (j • P).schemeHom
   obtain ⟨L, _, _, _, _, Y, -, -, -, rfl⟩ := X.exists_bounded_galois_realization N₀ (.trans (by decide) hDvdN) le_rfl dense hz
   obtain ⟨o, -, -, -, hy, -⟩ := Y.exists_theta_orbit_and_conjugates N₀ hN
   obtain ⟨η, hη⟩ := o.exists_root_datum N₀ (.trans (by decide) hDvdN)

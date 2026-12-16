@@ -69,7 +69,7 @@ theorem main_height_statement_holds : MainHeightStatementOfBase := by
     obtain ⟨γ, hγ⟩ := hBase.conj N b b₁ e
     refine ⟨(D b₁).image (mv γ), fun h' => (h h').elim, fun b' e' => ?_⟩
     obtain ⟨δ, hδ⟩ := hBase.conj N₁ b' b e'
-    have := hm (γ.trans (model_integral_pos n1 δ)) b' b₁ _ (fun c => by rw [hγ c, hδ]; rfl) (hD b₁)
+    have := hm (γ.trans (restrictAut n1 δ)) b' b₁ _ (fun c => by rw [hγ c, hδ]; rfl) (hD b₁)
     rwa [Finset.image_congr (g := mv γ) fun i hi => hlv i _ _ fun c hc => ?_] at this
     have hc' : c ∈ N₁.1 := hLevelMax i (Finset.mem_biUnion.2 ⟨b₁, hb₁, hi⟩) hc
     have e2 := ((γ.restrictScalars L⟮t⟯).restrictNormal_commutes N₁.1 ⟨c, hc'⟩).symm

@@ -144,7 +144,7 @@ def UniformBoundedPlanePresentation : Prop := ∀ g m : ℕ, ∃ N, ForallCurveF
 def ValuationSpecializationProperties : Prop := ForallRationalValuation fun {K} L _ _ _ W => ∀ (m : ℕ) (Q : Fin m → Place2 K L) d k (Δ : ChartFamily K L m) (R : Subring K),
   d ≠ 0 → Δ.Good R Q d k → (∀ b, ∀ c ∈ Δ.toImportedCharts b, c.PartialDerivativesGenerateUnitIdeal ⊤) ∧ (R ≤ W.toSubring →
     (∀ b, ∀ c ∈ Δ.toImportedCharts b, c.PartialDerivativesGenerateUnitIdeal R) → ∀ V, residualTranscendenceLocus W Δ.f = {V} → Nonempty (RelativeHeightBounds Δ R Q (ResidueField W)
-      {O | ∃ j P, O = P.1.valuationSubring ∧ GoodReductionData.compare_of_coordinate_dependence ⟨V, P⟩ Δ.f = compare_of_coordinate_dependence W Δ.f (compositeValuationSubring W (Q j))}))
+      {O | ∃ j P, O = P.1.valuationSubring ∧ GoodReductionData.localizedCoordinateSubring ⟨V, P⟩ Δ.f = localizedCoordinateSubring W Δ.f (compositeValuationSubring W (Q j))}))
 
 def PlaneModelResidueRealization : Prop := ForallRationalValuation fun {K} L _ _ _ W => ∀ (k M : Type) [Field k] [IsAlgClosed k] [Field M] [Algebra k M] [hasGraphSizeBound k M]
   (ψ : W →+* k) (x y : L) (G : W[X][Y]) (x' y' : M), Function.Surjective ψ → Transcendental K x → G.Monic →

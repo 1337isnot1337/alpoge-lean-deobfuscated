@@ -36,7 +36,7 @@ theorem Setup2.VanishingWeights.for_most_primes_dist_neg_expansion_le {β : L �
   haveI : NeZero ((P : ℕ) ^ sc.n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
   have hSp : P ∈ w.SubFamily := J.supported4 (Finset.mem_coe.2 hP)
   obtain ⟨E, hESpec⟩ := w.exists_nondegenerate_mod_approx2 hSp (n := sc.n) (β := β) hX
-  have hE : w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.right_independent_of_basis_change β) (X o)) := by
+  have hE : w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.galoisConjugateBasis β) (X o)) := by
     refine nearResidues.mono hESpec ?_
     have hq : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
     have hPLeY : (P : ℝ) ≤ sc.Y := (sc.bounded2 P hP).2

@@ -48,7 +48,7 @@ def adjustedBandGain (B₁ B : ℕ) (μ : ℝ) : ℝ := max (bandGain B - 4 * B 
 
 def weightedIterateProfile (B₁ : ℕ) (μ : ℝ) (i : ℕ) : ℝ :=
   ∑ B ∈ Finset.Icc 2 B₁,
-    Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) * iterate_bound_of_nonneg_gain (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i
+    Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) * thresholdIterate (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i
 
 def profileHeightBound (B₁ : ℕ) : ℝ := 6 * Real.log (rectangleScale B₁)
 
@@ -114,7 +114,7 @@ private lemma sum_log_le_log_rectangleScale (B₁ : ℕ) :
 
 private lemma log_mul_iterate_bound_le (B₁ : ℕ) {B : ℕ} (hB : 2 ≤ B) {μ : ℝ} (hμ : 0 ≤ μ) (i : ℕ) :
     Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) *
-        iterate_bound_of_nonneg_gain (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i ≤ Real.log (1 + 1 / (B : ℝ)) * 6 := by
+        thresholdIterate (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i ≤ Real.log (1 + 1 / (B : ℝ)) * 6 := by
   have he := bandStep_pos B
   have hNonneg37 : 0 ≤ adjustedBandGain B₁ B μ := le_max_right _ _
   have hMeasureLe2 : adjustedBandGain B₁ B μ ≤ bandGain B := by
@@ -132,7 +132,7 @@ private lemma log_mul_iterate_bound_le (B₁ : ℕ) {B : ℕ} (hB : 2 ≤ B) {μ
   have h5 : (max (adjustedBandGain B₁ B μ - 4 * bandStep B * i) 0) ^ 2 ≤ 6 := by
     have := pow_le_pow_left₀ (le_max_right _ _) h3 2
     nlinarith
-  have hScaledTermLeSix : 8 * bandStep B * iterate_bound_of_nonneg_gain (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i ≤ 6 := by
+  have hScaledTermLeSix : 8 * bandStep B * thresholdIterate (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i ≤ 6 := by
     have := mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ 8 * bandStep B)
     linarith
   have hLogOneAddInvBNonneg : 0 ≤ Real.log (1 + 1 / (B : ℝ)) := by
@@ -160,7 +160,7 @@ theorem weightedIterateProfile_le_heightBound {B₁ : ℕ} (hB₁ : 2 ≤ B₁) 
     weightedIterateProfile B₁ μ i ≤ profileHeightBound B₁ := by
   unfold weightedIterateProfile profileHeightBound
   calc ∑ B ∈ Finset.Icc 2 B₁, Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) *
-          iterate_bound_of_nonneg_gain (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i
+          thresholdIterate (adjustedBandGain B₁ B μ) (bandStep B) (sampleCount B) i
       ≤ ∑ B ∈ Finset.Icc 2 B₁, Real.log (1 + 1 / (B : ℝ)) * 6 := by
         apply Finset.sum_le_sum
         intro B hB

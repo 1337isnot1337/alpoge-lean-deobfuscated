@@ -51,9 +51,9 @@ theorem localization_to_field_injective (q : PrimeSpectrum (X.chart2 b)) : Funct
   exact IsLocalization.mk'_zero _
 
 theorem span_eq_maximal_iff (q : PrimeSpectrum (X.chart2 b)) {n : ℕ} (z : Fin n → Localization.AtPrime q.asIdeal) :
-    span_bounded_elements_eq_top (X.localRing2 b q) (fun i => localizationToField (X.chart2 b) q (z i)) = localMaximalIdeal X b q ↔
+    spanOver (X.localRing2 b q) (fun i => localizationToField (X.chart2 b) q (z i)) = localMaximalIdeal X b q ↔
       Ideal.span (Set.range z) = maximalIdeal (Localization.AtPrime q.asIdeal) := by
-  have key : ∀ t, localizationToField (X.chart2 b) q t ∈ span_bounded_elements_eq_top (X.localRing2 b q) (fun i => localizationToField (X.chart2 b) q (z i)) ↔
+  have key : ∀ t, localizationToField (X.chart2 b) q t ∈ spanOver (X.localRing2 b q) (fun i => localizationToField (X.chart2 b) q (z i)) ↔
       t ∈ Ideal.span (Set.range z) := fun t => by
     rw [Ideal.mem_span_range_iff_exists_fun]
     constructor

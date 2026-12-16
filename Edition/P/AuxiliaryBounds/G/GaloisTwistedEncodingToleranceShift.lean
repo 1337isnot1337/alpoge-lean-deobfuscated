@@ -31,7 +31,7 @@ theorem EncodesPermutation.of_radius_le {ω : PrimeWeights2} {n : ℕ} {a : ℕ 
     (h : w.EncodesPermutation ω n a β X x e τ ε)
     (hex : ∀ P ∈ ω.S, ∃ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ E (w.galoisIntegerLift β X))
     (hT : ∀ P ∈ ω.S, n * Real.log P ≤ T) (hτ : τ + τ' ≤ 1 / 2) :
-    w.EncodesPermutation ω n a β X x (e + 4 * conditionalEntropy_le_error_bound (τ + τ') T) τ' ε := by
+    w.EncodesPermutation ω n a β X x (e + 4 * entropyScale (τ + τ') T) τ' ε := by
   unfold Setup2.EncodesPermutation at h ⊢
   refine PrimeWeights2.ForMostGoodPrimes.mono ω h le_rfl fun P hP hQ E' hENew => ?_
   obtain ⟨E, hE⟩ := hex P hP
@@ -39,7 +39,7 @@ theorem EncodesPermutation.of_radius_le {ω : PrimeWeights2} {n : ℕ} {a : ℕ 
   calc dist (w.reduce2 P x) (w.toBase5.cone2 P n a E')
       ≤ dist (w.reduce2 P x) (w.toBase5.cone2 P n a E) + dist (w.toBase5.cone2 P n a E) (w.toBase5.cone2 P n a E') :=
         dist_triangle _ _ _
-    _ ≤ e + 4 * conditionalEntropy_le_error_bound (τ + τ') T := add_le_add (hQ E hE) hd
+    _ ≤ e + 4 * entropyScale (τ + τ') T := add_le_add (hQ E hE) hd
 
 end Setup2
 

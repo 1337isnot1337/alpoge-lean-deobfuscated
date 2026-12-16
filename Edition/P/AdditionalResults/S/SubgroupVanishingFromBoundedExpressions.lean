@@ -12,13 +12,13 @@ open Matrix CanonicalHeights2.P.BoundedDegreeMonomialSpans in
 theorem CanonicalHeights2.P.vanishing_on_generated_subgroup (vanishing_of_lattice_translates : CanonicalHeights2.TranslateZeroSetPropagation) : CanonicalHeights2.BihomogeneousVanishingPropagation := by
   intro ι κ T _ _ _ x y L L' e e' p S hLin hAdd h
   obtain ⟨U, fd, rk, hU⟩ := box (K := Q) (fun i a => x a i) (fun j a => y a j) (2 * e) (2 * e')
-  refine vanishing_of_lattice_translates T U {a | p ⬝ᵥ toTensor2 (degree_le_of_bounded_shear e (x a)) (degree_le_of_bounded_shear e' (y a)) = 0} S _ fd rk (fun b => ?_) h
+  refine vanishing_of_lattice_translates T U {a | p ⬝ᵥ toTensor2 (tensorPower e (x a)) (tensorPower e' (y a)) = 0} S _ fd rk (fun b => ?_) h
   refine ⟨Set.range fun q : ι × κ => fun a => ∑ w, p w * ((∏ s, extendedGroupLaw L (x a) (x b) (w.1 s, q.1)) *
     ∏ s, extendedGroupLaw L' (y a) (y b) (w.2 s, q.2)), ?_, fun a => ?_⟩
   · rintro _ ⟨q, rfl⟩
     exact sum_mul_prod_mul_prod_mem U p (fun l a => extendedGroupLaw L (x a) (x b) (l, q.1)) (fun l a => extendedGroupLaw L' (y a) (y b) (l, q.2)) fun w =>
-      hU _ (prod_mem_boundedMonomials_mul e _ fun s => quadratic_contraction_mem_monomial_span x (L (w.1 s, q.1)) (degree_le_of_bounded_shear 2 (x b))) _
-        (prod_mem_boundedMonomials_mul e' _ fun s => quadratic_contraction_mem_monomial_span y (L' (w.2 s, q.2)) (degree_le_of_bounded_shear 2 (y b)))
+      hU _ (prod_mem_boundedMonomials_mul e _ fun s => quadratic_contraction_mem_monomial_span x (L (w.1 s, q.1)) (tensorPower 2 (x b))) _
+        (prod_mem_boundedMonomials_mul e' _ fun s => quadratic_contraction_mem_monomial_span y (L' (w.2 s, q.2)) (tensorPower 2 (y b)))
   · obtain ⟨c, c0, hc⟩ := hLin.add a b
     obtain ⟨c', hAddEq, hc'⟩ := hAdd.add a b
     have e1 : ∀ l i, extendedGroupLaw L (x a) (x b) (l, i) = c * x (a - b) i * x (a + b) l := fun l i => by
@@ -30,7 +30,7 @@ theorem CanonicalHeights2.P.vanishing_on_generated_subgroup (vanishing_of_lattic
       show c' * (y (a + b) l * y (a - b) i) = _
       ring
     have v : ∀ q : ι × κ, ∑ w, p w * ((∏ s, extendedGroupLaw L (x a) (x b) (w.1 s, q.1)) * ∏ s, extendedGroupLaw L' (y a) (y b) (w.2 s, q.2)) =
-        (c * x (a - b) q.1) ^ e * (c' * y (a - b) q.2) ^ e' * p ⬝ᵥ toTensor2 (degree_le_of_bounded_shear e (x (a + b))) (degree_le_of_bounded_shear e' (y (a + b))) := fun q => by
+        (c * x (a - b) q.1) ^ e * (c' * y (a - b) q.2) ^ e' * p ⬝ᵥ toTensor2 (tensorPower e (x (a + b))) (tensorPower e' (y (a + b))) := fun q => by
       simp only [e1, e2]
       exact val p _ _ _ _
     constructor

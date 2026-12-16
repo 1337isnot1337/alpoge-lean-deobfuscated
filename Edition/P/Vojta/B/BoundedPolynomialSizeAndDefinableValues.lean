@@ -78,7 +78,7 @@ theorem definableFamily_sum_elim {W W' : Γ.P → Type} {a : ∀ π, Γ.X π →
 variable (hPolyBound22 : V.Vojta.PolynomialBoundProperties) (D : DefinableLogic)
 
 include D in
-theorem definableValue_var : IsDefinableValue (Γ.discriminant_estimates_le_bound fun _ => Unit) fun _ x => x.2 () :=
+theorem definableValue_var : IsDefinableValue (Γ.adjoinCoordinates fun _ => Unit) fun _ x => x.2 () :=
   (D.var (Γ := Γ) fun _ => Unit).pullback4 (Hom.identity4 _) fun _ => ()
 
 include D in
@@ -98,11 +98,11 @@ theorem definableValue_aeval {W : Γ.P → Type} {a : ∀ π, Γ.X π → W π �
       rw [sub_eq_add_neg]
       exact bounded_add9 hPolyBound22 (bounded_mono233 hPolyBound22 (le_max_left _ _) (bounded_X7 hPolyBound22 _))
         (bounded_neg8 hPolyBound22 (bounded_rename59 hPolyBound22 (bounded_mono233 hPolyBound22 (le_max_right _ _) (bounded_size_self _)) _))
-  have hz : UniformlyDefinable ((Γ.discriminant_estimates_le_bound fun _ => Unit).discriminant_estimates_le_bound fun π => Unit ⊕ W π) fun π x =>
+  have hz : UniformlyDefinable ((Γ.adjoinCoordinates fun _ => Unit).adjoinCoordinates fun π => Unit ⊕ W π) fun π x =>
       aeval x.2 (X (Sum.inl ()) - rename Sum.inr (p π) : MvPolynomial (Unit ⊕ W π) ℤ) = 0 := D.zero _ hq
-  have he : IsDefinableFamily (Γ.discriminant_estimates_le_bound fun _ => Unit) (fun π => Unit ⊕ W π) fun π x => Sum.elim x.2 (a π x.1) :=
+  have he : IsDefinableFamily (Γ.adjoinCoordinates fun _ => Unit) (fun π => Unit ⊕ W π) fun π x => Sum.elim x.2 (a π x.1) :=
     definableFamily_sum_elim (D.var fun _ => Unit) (ha.pull (Hom.adjoinProj Γ fun _ => Unit))
-  have hs := D.subst (Γ := Γ.discriminant_estimates_le_bound fun _ => Unit) (W := fun π => Unit ⊕ W π)
+  have hs := D.subst (Γ := Γ.adjoinCoordinates fun _ => Unit) (W := fun π => Unit ⊕ W π)
     (R := fun π _ w => aeval w (X (Sum.inl ()) - rename Sum.inr (p π) : MvPolynomial (Unit ⊕ W π) ℤ) = 0) hz he
   refine hs.congr fun π x => ?_
   show x.2 () = aeval (a π x.1) (p π) ↔

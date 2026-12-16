@@ -32,9 +32,9 @@ def determinantNorm : ℝ :=
 variable (g n₀ n₁ N₀ : ℕ) {s r : ℕ} (b : Fin s → Qbar) (u : Fin r → Fin s → Qbar) (e : ∀ w, Fin (dim g w) → K)
   (c : Fin g → ∀ w, Matrix (Fin (dim g w)) (Fin (dim g w)) F) (q : F)
 
-def HasLocalGrowthBound (v : AbsoluteValue Qbar ℝ) (y : ℝ) : Prop := (2 * g - 2) * exists_prime_valuation_of_not_integral v b u r ≤ y ∨
+def HasLocalGrowthBound (v : AbsoluteValue Qbar ℝ) (y : ℝ) : Prop := (2 * g - 2) * logSupDividedDifferenceDet v b u r ≤ y ∨
   v (N₀.factorial : Qbar) = 1 ∧ ∃ (ν : Fin g) (θ : ℝ), 0 ≤ θ ∧ ApproximationCondition v X b n₀ n₁ (changeBasisFamily e (c ν)) (up q) ν u 0 θ ∧
-    (2 * g - 2) * (θ + exists_prime_valuation_of_not_integral v b u r - exists_prime_valuation_of_not_integral v b u 1) + 3 * ν * localContribution2 v (up q) ≤ y
+    (2 * g - 2) * (θ + logSupDividedDifferenceDet v b u r - logSupDividedDifferenceDet v b u 1) + 3 * ν * localContribution2 v (up q) ≤ y
 
 def IsShortOffDiagonal (h : ℝ) : Prop := q ≠ 0 ∧ ht (fun _ : Fin g => up q) ≤ h ∧
   ∀ k, ∀ w ∈ auxiliaryWeights n₀ n₁, (c k w).det ≠ 0 ∧ ∀ i, ht (fun j => up (c k w i j)) ≤ h

@@ -17,7 +17,7 @@ theorem hAdmissible4 (c : ProjectiveAdditionLaw x L) (φ : G →+ T) : Projectiv
 theorem binary_assignment_map_ring_hom (c : ProjectiveAdditionLaw x L) (s : Q →+* Q) : ProjectiveAdditionLaw (fun a => s ∘ x a) (L.map s) := ⟨fun a e => c.ne a (funext fun i => (map_eq_zero s).1 (congrFun e i)), fun a b => by
   obtain ⟨r, hrNeZero2, e⟩ := c.add a b
   refine ⟨s r, (map_ne_zero s).2 hrNeZero2, funext fun p => ?_⟩
-  have u : toTensor2 (degree_le_of_bounded_shear 2 (s ∘ x a)) (degree_le_of_bounded_shear 2 (s ∘ x b)) = s ∘ toTensor2 (degree_le_of_bounded_shear 2 (x a)) (degree_le_of_bounded_shear 2 (x b)) := funext fun w => by simp only [toTensor2, degree_le_of_bounded_shear, Function.comp_apply, map_mul, map_prod]
+  have u : toTensor2 (tensorPower 2 (s ∘ x a)) (tensorPower 2 (s ∘ x b)) = s ∘ toTensor2 (tensorPower 2 (x a)) (tensorPower 2 (x b)) := funext fun w => by simp only [toTensor2, tensorPower, Function.comp_apply, map_mul, map_prod]
   refine (congrArg (fun z => (L.map s *ᵥ z) p) u).trans ((RingHom.map_mulVec s L _ p).symm.trans ((congrArg s (congrFun e p)).trans ?_))
   simp only [toTensor2, Pi.smul_apply, smul_eq_mul, Function.comp_apply, map_mul]⟩
 theorem norm2 {k : GroundField} {z : ι → Q} (n : z ≠ 0) (h : Corresponds k z) : ∃ y o, Support2 k y ∧ NonzeroScalarProportional z y ∧ y o = 1 := by

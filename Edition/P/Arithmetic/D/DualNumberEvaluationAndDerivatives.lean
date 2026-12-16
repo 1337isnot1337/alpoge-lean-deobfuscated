@@ -154,7 +154,7 @@ theorem coordinate_derivative_of_approx : DerivativeCoordinatesOfRegularity := b
     exact h
   have hYEq : Y = fun m => inl (x m) + inr (u m) :=
     funext fun m => TrivSqZeroExt.ext (by simp [hYFst]) (by simp [u])
-  have hUVanish : ∀ i' ∉ Finset.univ.map (linear_combination_not_torsion 𝓛), ∑ m, u m * aeval x (pderiv m (subst c₀ (jacobianMatrix 𝓛 i'))) = 0 := by
+  have hUVanish : ∀ i' ∉ Finset.univ.map (leftIndexEmbedding 𝓛), ∑ m, u m * aeval x (pderiv m (subst c₀ (jacobianMatrix 𝓛 i'))) = 0 := by
     intro i' hi'
     have h := (hSolution i').resolve_right fun ⟨a, ha⟩ => hi' (ha ▸ Finset.mem_map_of_mem _ (Finset.mem_univ a))
     change evaluationHom2 _ Y _ = 0 at h
@@ -164,9 +164,9 @@ theorem coordinate_derivative_of_approx : DerivativeCoordinatesOfRegularity := b
       simp only [evaluationHom2, coe_eval₂Hom, eval₂_rename, Sum.elim_comp_map, ← hcj]
       rfl
     rw [← eval_snd_eq_sum_subst_pderiv, h2, snd_zero]
-  have hAVanish : ∀ i' ∉ Finset.univ.map (linear_combination_not_torsion 𝓛), ∑ m, A i m * aeval x (pderiv m (subst c₀ (jacobianMatrix 𝓛 i'))) = 0 := by
+  have hAVanish : ∀ i' ∉ Finset.univ.map (leftIndexEmbedding 𝓛), ∑ m, A i m * aeval x (pderiv m (subst c₀ (jacobianMatrix 𝓛 i'))) = 0 := by
     rintro (a | k) hi'
-    · have ha : a ∉ Finset.univ.map 𝓛.e := fun h => hi' (by simpa [linear_combination_not_torsion] using h)
+    · have ha : a ∉ Finset.univ.map 𝓛.e := fun h => hi' (by simpa [leftIndexEmbedding] using h)
       rw [show jacobianMatrix 𝓛 (.inl a) = rename (Sum.map id Sum.inl) (𝓛.R a) from rfl,
         LiftedRegularity.subst_rename_sum_map, Fintype.sum_sum_type]
       have h0 : ∀ k, pderiv (Sum.inr k) (rename Sum.inl (subst c₀ (𝓛.R a)) : MvPolynomial (σ ⊕ Fin r) F) = 0 :=
@@ -185,7 +185,7 @@ theorem coordinate_derivative_of_approx : DerivativeCoordinatesOfRegularity := b
       have h := hSolEq i'
       change Y _ = initialExponent i' at h
       simp only [Pi.sub_apply, u, h, initialExponent, snd_add, snd_inl, snd_inr, zero_add]
-      simp [linear_combination_not_torsion, hNonsing.A_inl, Pi.single_apply, eq_comm])
+      simp [leftIndexEmbedding, hNonsing.A_inl, Pi.single_apply, eq_comm])
     (fun i' hi' => by simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, hUVanish i' hi', hAVanish i' hi', sub_zero])
   have hul : u l = A i l := sub_eq_zero.1 (congrFun hE l)
   have hxl : x l = evalCoeffPoly c t ϑ (𝒮.A l) / evalCoeffPoly c t ϑ 𝒮.B := by rw [← hRegAux]; rfl

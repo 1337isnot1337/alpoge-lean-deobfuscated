@@ -62,7 +62,7 @@ theorem BoundedTensorSublattice.dist_R_add_le_sqrt (hΛ : Λ ∈ S.baseSubmodule
   have hScaledMemY : A • u ∈ Y := (hL.2 _ hp).2.1
   have hScaledProperty : HasZeroFirstMoment (A • u) := (hL.1 _ hScaledMemY).1
   obtain ⟨uVec2, hScaledWitness, -, hip⟩ := hRadiusCondition _ hUpper4
-  have h1 : S.auxiliary_structure_of_components Λ (A • u) (S.R Λ (A • w)) ≤ e := hst.extensionBound _ (S.R_mem_forwardClosure_two hUpper4) _ hScaledMemY
+  have h1 : S.busemannDifference Λ (A • u) (S.R Λ (A • w)) ≤ e := hst.extensionBound _ (S.R_mem_forwardClosure_two hUpper4) _ hScaledMemY
   have h2 := hip _ hScaledMemY
   have h3 := neg_abs_le (pairing2 (A • u) (A • w))
   have hd : S.sectionMassDefect Λ (A • u) (A • w) ≤ e + κ := by
@@ -75,11 +75,11 @@ theorem BoundedTensorSublattice.dist_R_add_le_sqrt (hΛ : Λ ∈ S.baseSubmodule
 theorem BoundedTensorSublattice.sup2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.BoundedTensorSublattice IsAdmissibleExtension Y P e ε Λ) (hL : IsBoundedTestFamily Y P r)
     (hRadiusCondition : AdmissibleSteps Y r' κ IsAdmissibleExtension) {y z : Filtration2 𝔏} (hy : y ∈ Y) (hz : HasZeroFirstMoment z) (hzb : IsBoundedStep2 z)
     {t : ℝ≥0} (ht : 0 < t) (hTZAdmissible : t • z ∈ IsAdmissibleExtension) {m : X} (hm : m ∈ S.Z) :
-    S.auxiliary_structure_of_components Λ y m + S.auxiliary_structure_of_components Λ z m - dist Λ m ^ 2 / (2 * t) - (e + κ) ≤ S.auxiliary_structure_of_components Λ (y ⊞₂ z) m := by
+    S.busemannDifference Λ y m + S.busemannDifference Λ z m - dist Λ m ^ 2 / (2 * t) - (e + κ) ≤ S.busemannDifference Λ (y ⊞₂ z) m := by
   have hyc : HasZeroFirstMoment y := (hL.1 y hy).1
   obtain ⟨-, -, -, hip⟩ := hRadiusCondition _ hTZAdmissible
   have h := S.increment_box_ge_sub_defect hΛ hyc hz hzb hm ht
-  have hg : S.auxiliary_structure_of_components Λ y (S.R Λ (t • z)) ≤ e := hst.extensionBound _ (S.R_mem_forwardClosure_two hTZAdmissible) y hy
+  have hg : S.busemannDifference Λ y (S.R Λ (t • z)) ≤ e := hst.extensionBound _ (S.R_mem_forwardClosure_two hTZAdmissible) y hy
   have hi := neg_abs_le (pairing2 y (t • z))
   have hInnerAtY := hip y hy
   have hDefectLe2 : S.sectionMassDefect Λ y (t • z) ≤ e + κ := by
@@ -90,7 +90,7 @@ theorem BoundedTensorSublattice.sup2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
 theorem BoundedTensorSublattice.abs_sub_le_of_box_perturbation (hΛ : Λ ∈ S.baseSubmodule) (hst : S.BoundedTensorSublattice IsAdmissibleExtension Y P e ε Λ) (hL : IsBoundedTestFamily Y P r)
     (hRadiusCondition : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {y u w : Filtration2 𝔏} (hp : (y, A • u) ∈ P) (hu : HasZeroFirstMoment u)
     (hw : HasZeroFirstMoment w) (hUpper4 : A • w ∈ IsAdmissibleExtension) (hκ : 0 ≤ κ) :
-    |S.auxiliary_structure_of_components Λ y (S.R Λ (A • (u ⊞₂ w))) - S.auxiliary_structure_of_components Λ y (S.R Λ (A • u))| ≤
+    |S.busemannDifference Λ y (S.R Λ (A • (u ⊞₂ w))) - S.busemannDifference Λ y (S.R Λ (A • u))| ≤
       r * √(2 * (e + κ)) + ε := by
   have hYMem12 : y ∈ Y := (hL.2 _ hp).1
   have hScaledMemY : A • u ∈ Y := (hL.2 _ hp).2.1
@@ -109,7 +109,7 @@ theorem BoundedTensorSublattice.abs_sub_le_of_box_perturbation (hΛ : Λ ∈ S.b
     hst.hVariationBound _ (S.R_mem_forwardClosure_two hUpper4) _ hp
   have h1 := abs_le.mp hlip
   have h2 := abs_le.mp hS2
-  unfold auxiliary_structure_of_components
+  unfold busemannDifference
   rw [abs_le]
   constructor <;> linarith
 
@@ -118,8 +118,8 @@ theorem BoundedTensorSublattice.sub2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
     (hu : HasZeroFirstMoment u) (hz : HasZeroFirstMoment z) (hzb : IsBoundedStep2 z) (hzρ : norm2 z ≤ ρ) (hw : HasZeroFirstMoment w)
     (hNormLeRho : norm2 w ≤ ρ) (hUpper4 : A • w ∈ IsAdmissibleExtension) {t : ℝ≥0} (ht : 0 < t) (hTZAdmissible : t • z ∈ IsAdmissibleExtension)
     (he : e + 2 * κ ≤ 1) (hκ : 0 ≤ κ) :
-    S.auxiliary_structure_of_components Λ (y ⊞₂ z) (S.R Λ (A • (u ⊞₂ w))) ≤
-      S.auxiliary_structure_of_components Λ y (S.R Λ (A • u)) + S.auxiliary_structure_of_components Λ z (S.R Λ (A • (u ⊞₂ w))) +
+    S.busemannDifference Λ (y ⊞₂ z) (S.R Λ (A • (u ⊞₂ w))) ≤
+      S.busemannDifference Λ y (S.R Λ (A • u)) + S.busemannDifference Λ z (S.R Λ (A • (u ⊞₂ w))) +
         ((A * ρ + r) ^ 2 / (2 * t) + 4 * ε + 5 * r * √(r' + 1) * (e + 2 * κ) ^ (1 / 4 : ℝ) + κ +
           (r + 2 * ρ) * √(2 * (e + κ))) := by
   have hYMem12 : y ∈ Y := (hL.2 _ hp).1
@@ -152,13 +152,13 @@ theorem BoundedTensorSublattice.sub2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
       _ = A * ρ + r := add_comm _ _
   have h2' : dist (S.R (S.R Λ (A • w)) (A • u)) Λ ^ 2 / (2 * t) ≤ (A * ρ + r) ^ 2 / (2 * t) := by
     gcongr
-  have hNestedBoundLeEAddKappa : S.auxiliary_structure_of_components (S.R Λ (A • w)) (A • u) (S.R (S.R Λ (A • w)) (t • z)) ≤ e + κ := by
-    have g1 : S.auxiliary_structure_of_components Λ (A • u) (S.R (S.R Λ (A • w)) (t • z)) ≤ e :=
+  have hNestedBoundLeEAddKappa : S.busemannDifference (S.R Λ (A • w)) (A • u) (S.R (S.R Λ (A • w)) (t • z)) ≤ e + κ := by
+    have g1 : S.busemannDifference Λ (A • u) (S.R (S.R Λ (A • w)) (t • z)) ≤ e :=
       hst.extensionBound _ (S.R_R_mem_forwardClosure_two hUpper4 hTZAdmissible) _ hScaledMemY
     have g2 := S.hGramAddLe Λ hΛ (A • u) (A • w) hScaledProperty uVec2
     have hScaledMemEstimate := hInnerEstimate _ hScaledMemY
     have hNegAbsLeGramUW := neg_abs_le (pairing2 (A • u) (A • w))
-    unfold auxiliary_structure_of_components at g1 ⊢
+    unfold busemannDifference at g1 ⊢
     linarith
   have hNestedComparison := S.dist_rays_commute_le hμ hScaledProperty hStableProperty ⟨a', ha'⟩ ⟨c, hc⟩ (κ := κ) (e := e + κ)
     (ρ := r' + 1) (hStableConclusion _ hScaledMemY) hNestedBoundLeEAddKappa (by linarith) (by linarith) (by linarith)
@@ -182,7 +182,7 @@ theorem BoundedTensorSublattice.sub2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
     have hStableAtFilter := hStableConclusion _ hYMem12
     have hBDiffBounds := abs_le.mp hAbsBDiffLeEpsilon
     have hCostBounds := abs_le.mp hDiffLeEps
-    unfold sectionMassDefect auxiliary_structure_of_components
+    unfold sectionMassDefect busemannDifference
     linarith
   have hd := hst.dist_R_add_le_sqrt S hΛ hL hRadiusCondition hp hUpper4
   have m1 := abs_le.mp (S.abs_sub_b_le_norm_mul_dist2 hn hDoubleRMemZ (isCentered_boxAdd hyc hz))
@@ -197,7 +197,7 @@ theorem BoundedTensorSublattice.sub2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
   have hDiffLeEps : |S.b y (S.R (S.R Λ (A • w)) (A • u)) - S.b y (S.R Λ (A • u))| ≤ ε :=
     hst.hVariationBound _ (S.R_mem_forwardClosure_two hUpper4) _ hp
   have hCostBounds := abs_le.mp hDiffLeEps
-  unfold auxiliary_structure_of_components at h1 ⊢
+  unfold busemannDifference at h1 ⊢
   linarith
 
 end BusemannSystem

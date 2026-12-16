@@ -77,12 +77,12 @@ theorem liftCorrection_prob_bound (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.
     (c : (Fin (r + 1) × ν → ResidueVector w.D m) → Fin (r + 1) × ν → 𝓞 L) {ε₁ ε₂ : ℝ}
     (hDataZ : prob (fun o => ∃ x : Fin (r + 1) × ν,
                ∑ l : Fin (r + 1), (((l : ℕ).choose (x.1 : ℕ) : ℕ) : 𝓞 L) * ϖ ^ ((l : ℕ) - (x.1 : ℕ)) * w.galoisIntegerLift 1 (Z (x.2, l)) o ≠
-                 w.galoisIntegerLift 1 (X x) o + (q₁ : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (T o x) - ((q₁ * m : ℕ) : 𝓞 L) * c (T o) x) ≤ ε₂)
+                 w.galoisIntegerLift 1 (X x) o + (q₁ : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (T o x) - ((q₁ * m : ℕ) : 𝓞 L) * c (T o) x) ≤ ε₂)
     (F : (Fin (r + 1) × ν) × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ n))
     (hF : w.conjugatesNearResidues P n ε₁ F fun x => w.galoisIntegerLift 1 (X x)) (hPairNondegenerate5 : Uniform2 (pair2 (fun o i => F i o) T)) :
     w.conjugatesNearResidues P n (ε₂ + (r + 1) * ε₁)
       (fun y o => ProjectiveLineShells.binomialMatrix (-w.evalOrZero P n (y.2 • ϖ)) (fun i => F ((i, y.1.1), y.2) o +
-        w.evalOrZero P n (y.2 • ((q₁ : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (T o (i, y.1.1)) -
+        w.evalOrZero P n (y.2 • ((q₁ : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (T o (i, y.1.1)) -
           ((q₁ * m : ℕ) : 𝓞 L) * c (T o) (i, y.1.1)))) y.1.2)
       fun y => w.galoisIntegerLift 1 (Z y) := by
   let ρ : ((ν × Fin (r + 1)) × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) ≃
@@ -90,7 +90,7 @@ theorem liftCorrection_prob_bound (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.
     Equiv.arrowCongr (Equiv.prodCongr (Equiv.prodComm _ _) (Equiv.refl _)) (Equiv.refl _)
   refine ⟨?_, ?_⟩
   · have hNondegResult := Uniform2.shearMatrix hPairNondegenerate5 fun t => (affineBinomialSwapEquiv (fun τ => w.evalOrZero P n (τ • ϖ))
-      (fun x => w.evalOrZero P n (x.2 • ((q₁ : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (t x.1) -
+      (fun x => w.evalOrZero P n (x.2 • ((q₁ : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (t x.1) -
         ((q₁ * m : ℕ) : 𝓞 L) * c t x.1)))).trans ρ
     have h1 := Locality.nondegenerate_comp_equiv (Uniform2.toPaired hNondegResult) ρ.symm
     convert h1 using 1
@@ -110,7 +110,7 @@ theorem liftCorrection_prob_bound (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.
     refine (prob_mono8 (B := fun o => (∃ x : Fin (r + 1) × ν,
           ∑ l : Fin (r + 1), (((l : ℕ).choose (x.1 : ℕ) : ℕ) : 𝓞 L) * ϖ ^ ((l : ℕ) - (x.1 : ℕ)) *
               w.galoisIntegerLift 1 (Z (x.2, l)) o ≠
-            w.galoisIntegerLift 1 (X x) o + (q₁ : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (T o x) - ((q₁ * m : ℕ) : 𝓞 L) * c (T o) x) ∨
+            w.galoisIntegerLift 1 (X x) o + (q₁ : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (T o x) - ((q₁ * m : ℕ) : 𝓞 L) * c (T o) x) ∨
         ∃ i : Fin (r + 1), F ((i, j), τ') o ≠ w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (X (i, j)) o)) ?_).trans ?_
     · intro o hOProperty
       by_contra hc
@@ -118,7 +118,7 @@ theorem liftCorrection_prob_bound (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.
       obtain ⟨hfr, hFi⟩ := hc
       apply hOProperty
       have key : ProjectiveLineShells.binomialMatrix (w.evalOrZero P n (τ' • ϖ)) (fun l => w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (Z (j, l)) o)) =
-          fun i => F ((i, j), τ') o + w.evalOrZero P n (τ' • ((q₁ : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (T o (i, j)) -
+          fun i => F ((i, j), τ') o + w.evalOrZero P n (τ' • ((q₁ : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (T o (i, j)) -
             ((q₁ * m : ℕ) : 𝓞 L) * c (T o) (i, j))) := by
         funext i
         rw [ProjectiveLineShells.binomialMatrix_apply]
@@ -129,7 +129,7 @@ theorem liftCorrection_prob_bound (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.
         refine Finset.sum_congr rfl fun l _ => ?_
         rw [smul_mul', smul_mul', w.primePowerReduction_mul hP, w.primePowerReduction_mul hP, smul_pow', hSmulNatCast, w.gatherAt_natCast hP, hGatherAtPow]
       show ProjectiveLineShells.binomialMatrix (-w.evalOrZero P n (τ' • ϖ)) (fun i => F ((i, j), τ') o + w.evalOrZero P n (τ' • ((q₁ : 𝓞 L) *
-          lift2 (w.right_independent_of_basis_change 1) (T o (i, j)) - ((q₁ * m : ℕ) : 𝓞 L) * c (T o) (i, j)))) k =
+          lift2 (w.galoisConjugateBasis 1) (T o (i, j)) - ((q₁ * m : ℕ) : 𝓞 L) * c (T o) (i, j)))) k =
         w.evalOrZero P n (τ' • w.galoisIntegerLift 1 (Z (j, k)) o)
       rw [← key, binomial_matrix_neg_apply_cancel]
     · refine (prob_or_le_add3 _ _).trans (add_le_add hDataZ ?_)

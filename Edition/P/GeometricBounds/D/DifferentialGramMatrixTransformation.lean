@@ -211,7 +211,7 @@ theorem differential_norm_sq_eq_cover_mass {A : Subalgebra ℂ ℂ⸨X⸩} {k : 
     (hsep : ∀ᶠ T in cofinite, (u.F T).Separable)
     (hbij : ∀ T, (u.F T).Separable →
       BijOn (fun x : A →ₐ[ℂ] ℂ => x f) (algHomFiber φ T) ((u.F T).rootSet ℂ))
-    (hx : ∀ z ∈ u.saturated_of_lift_base univ, x z φ = z.1 ∧ x z f = z.2) (y : A) (D : ℂ[X]) :
+    (hx : ∀ z ∈ u.separableRootLocus univ, x z φ = z.1 ∧ x z f = z.2) (y : A) (D : ℂ[X]) :
     differentialNormSq φ y D = (planeCurvePropagation u Δ).mass2 (fun z => ‖x z y / D.eval z.1‖ₑ ^ 2) := by
   unfold differentialNormSq BranchedDomain.mass2
   refine Eq.trans ?_ (((volume_preserving_funUnique (Fin 1) ℂ).symm).lintegral_comp_emb
@@ -226,7 +226,7 @@ theorem differential_norm_sq_eq_cover_mass {A : Subalgebra ℂ ℂ⸨X⸩} {k : 
     rw [MeasurableEquiv.funUnique_symm_apply, Subsingleton.elim i default]
     rfl
   rw [hξ]
-  have hmem : ∀ z : (planeCurvePropagation u Δ).stableLead (fun _ => T), z.1 ∈ u.saturated_of_lift_base univ ∧ z.1.1 = T := by
+  have hmem : ∀ z : (planeCurvePropagation u Δ).stableLead (fun _ => T), z.1 ∈ u.separableRootLocus univ ∧ z.1.1 = T := by
     intro z
     obtain ⟨h1, h2⟩ := z.2
     exact ⟨h1, congrFun h2 0⟩
@@ -247,7 +247,7 @@ theorem differential_norm_sq_eq_cover_mass {A : Subalgebra ℂ ℂ⸨X⸩} {k : 
     have hRoot : (u.F T).IsRoot (w.1 f) := by
       rw [Polynomial.mem_rootSet] at hr
       simpa using hr.2
-    have hz : ((T, w.1 f) : ℂ × ℂ) ∈ u.saturated_of_lift_base univ := ⟨trivial, hs, hRoot⟩
+    have hz : ((T, w.1 f) : ℂ × ℂ) ∈ u.separableRootLocus univ := ⟨trivial, hs, hRoot⟩
     have hf : ((T, w.1 f) : ℂ × ℂ) ∈ (planeCurvePropagation u Δ).stableLead (fun _ => T) := ⟨hz, rfl⟩
     refine ⟨⟨_, hf⟩, Subtype.ext ?_⟩
     have h3 := hx _ hz
@@ -343,7 +343,7 @@ theorem exists_pos_def_differential_mass_matrix (hL : BoxEstimates) (hE : FieldA
       have h4 : (clearedSum : ℂ⸨X⸩) = 0 := by rw [h0]; rfl
       simp only [clearedSum, Subalgebra.coe_mul, Polynomial.aeval_subalgebra_coe] at h4
       exact mul_ne_zero ha0 hA h4
-    obtain ⟨z0, hzMem, hCoordNe2⟩ : ∃ z ∈ u.saturated_of_lift_base univ, x z clearedSum ≠ 0 := by
+    obtain ⟨z0, hzMem, hCoordNe2⟩ : ∃ z ∈ u.separableRootLocus univ, x z clearedSum ≠ 0 := by
       by_contra hNonzero
       push Not at hNonzero
       exact hClearedSumNeZero (hEvalData _ hNonzero)

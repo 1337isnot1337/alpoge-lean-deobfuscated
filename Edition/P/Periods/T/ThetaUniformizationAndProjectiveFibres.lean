@@ -38,7 +38,7 @@ theorem isSection2 (l) : IsWeightedAutomorphic (2 * k) X.Ω (N ^ 2) (X.form l) :
     (X.uniformization_k_smul_int_eq_zero (2 • v)))⟩
 
 theorem map_eq_uniformization_iff_matches {R : Type} [Field R] (ψ : R →+* ℂ) {i : K →+* R} (hi : ψ.comp i = σ) {P : CoordinateFamily A i} {y : Fin m → R}
-    (h : X.toChartAtlas.IsChartCoordinates P.exists_morphism_of_point_map y) (x) : CoordinateFamily.map A ψ hi P = X.uniformizationHom x ↔ LatticeDescription ψ y (X.form · x) := by
+    (h : X.toChartAtlas.IsChartCoordinates P.schemeHom y) (x) : CoordinateFamily.map A ψ hi P = X.uniformizationHom x ↔ LatticeDescription ψ y (X.form · x) := by
   have k : X.toProjectiveCoordCover7.FieldInequalityAt (CoordinateFamily.map A ψ hi P).hom.left fun l => ψ (y l) := Torsion5.ProjectiveCoordCover.FieldInequalityAt.map X.toProjectiveCoordCover7 ψ h
   refine ⟨fun e => ?_, fun ⟨κ, hKappa, e⟩ => Torsion5.ProjectiveCoordCover.FieldInequalityAt.ext X.toProjectiveCoordCover7
     ((Torsion5.ProjectiveCoordCover.FieldInequalityAt.smul X.toProjectiveCoordCover7 k).2 ⟨Units.mk0 κ hKappa, e⟩) (X.unitFactor2 x)⟩
@@ -46,8 +46,8 @@ theorem map_eq_uniformization_iff_matches {R : Type} [Field R] (ψ : R →+* ℂ
   obtain ⟨u, hu⟩ := (Torsion5.ProjectiveCoordCover.FieldInequalityAt.smul X.toProjectiveCoordCover7 k).1 (X.unitFactor2 x)
   exact ⟨u, u.ne_zero, hu⟩
 
-theorem exists_chart_coordinates {R : Type} [Field R] {i : K →+* R} (P : CoordinateFamily A i) : ∃ y, X.toChartAtlas.IsChartCoordinates P.exists_morphism_of_point_map y :=
-  X.toProjectiveCoordCover7.exists_coords_of_local_ring P.exists_morphism_of_point_map
+theorem exists_chart_coordinates {R : Type} [Field R] {i : K →+* R} (P : CoordinateFamily A i) : ∃ y, X.toChartAtlas.IsChartCoordinates P.schemeHom y :=
+  X.toProjectiveCoordCover7.exists_coords_of_local_ring P.schemeHom
 
 private theorem form_ne_zero (x) : (X.form · x) ≠ 0 := fun z => by
   obtain ⟨l, -, u, -⟩ := X.unitFactor2 x

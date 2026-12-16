@@ -64,7 +64,7 @@ private theorem lift_bound_mono {𝒞 : Cone} {g : ℕ} {𝓗 : ConePolynomialDa
     h.hHeight12.trans (by linarith), h.discriminant.trans (mul_le_mul_of_nonneg_right hs' hy)⟩
 
 private theorem nested_growth_le_iterate {G : ℕ → ℕ} (hG : V.Vojta.Good G) {g n M d s : ℕ} (hs : s ≤ G (g + M + G (g + M))) :
-    G (G (s + exponent_le_vanishing_bound g n + d) + G s + n) ≤ G^[11] (g + n + M + d) := by
+    G (G (s + goodConditionParameter g n + d) + G s + n) ≤ G^[11] (g + n + M + d) := by
   have hB : g + n + M + d + 2 ≤ G^[1] (g + n + M + d) := by
     rw [Function.iterate_one]; exact hG.add_two_le_growth _
   have h0 : g + M ≤ G^[0] (g + n + M + d) := by simp only [Function.iterate_zero, id]; omega
@@ -79,20 +79,20 @@ private theorem nested_growth_le_iterate {G : ℕ → ℕ} (hG : V.Vojta.Good G)
   have hsq : (g + 1) ^ 2 ≤ G^[3] (g + n + M + d) := by
     rw [sq]; exact hG.val_prod_le_add (i := 2) (hG.up hg1 (by norm_num)) (hG.up hg1 (by norm_num))
   have h4 : 100 * (g + 1) ^ 2 ≤ G^[4] (g + n + M + d) := hG.val_prod_le_add (i := 3) h100LeIter3 hsq
-  have hN : exponent_le_vanishing_bound g n ≤ G^[5] (g + n + M + d) := hG.val_prod_le_add (i := 4) h4 (hG.up hn1 (by norm_num))
-  have hSumLeIter6 : s + exponent_le_vanishing_bound g n ≤ G^[6] (g + n + M + d) := hG.val_add_le (i := 5) (hG.up h3 (by norm_num)) hN
-  have h7 : s + exponent_le_vanishing_bound g n + d ≤ G^[7] (g + n + M + d) := hG.val_add_le (i := 6) hSumLeIter6 (hG.up hd (by norm_num))
-  have hGLeIter8 : G (s + exponent_le_vanishing_bound g n + d) ≤ G^[8] (g + n + M + d) := hG.growth_le_step h7
+  have hN : goodConditionParameter g n ≤ G^[5] (g + n + M + d) := hG.val_prod_le_add (i := 4) h4 (hG.up hn1 (by norm_num))
+  have hSumLeIter6 : s + goodConditionParameter g n ≤ G^[6] (g + n + M + d) := hG.val_add_le (i := 5) (hG.up h3 (by norm_num)) hN
+  have h7 : s + goodConditionParameter g n + d ≤ G^[7] (g + n + M + d) := hG.val_add_le (i := 6) hSumLeIter6 (hG.up hd (by norm_num))
+  have hGLeIter8 : G (s + goodConditionParameter g n + d) ≤ G^[8] (g + n + M + d) := hG.growth_le_step h7
   have hGsLeIter4 : G s ≤ G^[4] (g + n + M + d) := hG.growth_le_step h3
-  have hSumLeIter9 : G (s + exponent_le_vanishing_bound g n + d) + G s ≤ G^[9] (g + n + M + d) := hG.val_add_le (i := 8) hGLeIter8 (hG.up hGsLeIter4 (by norm_num))
-  have hSumNLeIter10 : G (s + exponent_le_vanishing_bound g n + d) + G s + n ≤ G^[10] (g + n + M + d) :=
+  have hSumLeIter9 : G (s + goodConditionParameter g n + d) + G s ≤ G^[9] (g + n + M + d) := hG.val_add_le (i := 8) hGLeIter8 (hG.up hGsLeIter4 (by norm_num))
+  have hSumNLeIter10 : G (s + goodConditionParameter g n + d) + G s + n ≤ G^[10] (g + n + M + d) :=
     hG.val_add_le (i := 9) hSumLeIter9 (hG.up hn (by norm_num))
   exact hG.growth_le_step hSumNLeIter10
 
 private theorem twice_log_height_le_log_discr_add_growth (hL : BoxEstimatesHold) {M₁ : ℕ → ℕ} {M₂ : ℕ → ℕ → ℕ} {G : ℕ → ℕ} (hG : V.Vojta.Good G)
     (hC : AdmissibleConesExist G M₁) (hR : GradientRelationsExist G) (hS : ConeDataSized G) (hData8 : ColumnExchangeHolds G)
     (hP : ScaledThetaLiftExistence M₂ G) (hA : UniformImportedBelow G) {g n M : ℕ} (hg : 2 ≤ g) (hM : 0 < M)
-    (hdvd : M₁ g * M₂ g (exponent_le_vanishing_bound g n) ∣ M) {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : sourceSiegel τ)
+    (hdvd : M₁ g * M₂ g (goodConditionParameter g n) ∣ M) {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : sourceSiegel τ)
     {L : Type} [Field L] [NumberField L] {i : L →+* ℂ} {y : ThetaCharacteristic g M → L}
     (hy : isScaledEmbedding i (thetaConstant M τ) y) :
     2 * logHeight y ≤ ((g : ℝ) / 2 + 1 / (n + 1 : ℝ)) * Real.log |(discr L : ℝ)| +
@@ -117,7 +117,7 @@ private theorem twice_log_height_le_log_discr_add_growth (hL : BoxEstimatesHold)
     rw [mul_assoc, mul_inv_cancel_left₀ ((map_ne_zero i).mpr hc₀)]
   have hy1c0 : y₁ c₀ = 1 := by simp [hy₁, hc₀]
   have hM₁ : M₁ g ∣ M := (Dvd.intro _ rfl).trans hdvd
-  have hM₂ : M₂ g (exponent_le_vanishing_bound g n) ∣ M := (Dvd.intro_left _ rfl).trans hdvd
+  have hM₂ : M₂ g (goodConditionParameter g n) ∣ M := (Dvd.intro_left _ rfl).trans hdvd
   obtain ⟨hBase, hcone⟩ := (hC g hg).2 M hM hM₁
   obtain ⟨s, hs₀, hsle, T, hT⟩ := hcone (G (g + M))
   obtain ⟨R, hRSpec⟩ := hR g M hM (dvd_trans (by norm_num) hBase.2.2.1)
@@ -130,9 +130,9 @@ private theorem twice_log_height_le_log_discr_add_growth (hL : BoxEstimatesHold)
   have hThetaBound : (thetaConeData T R U).Sized2 (G s) := hS g M s T R U hBase hT hRs hUs
   have hThetaProp : (thetaConeData T R U).BoxEstimates := hL g M s T R U hBase hT hRs hUs
   obtain ⟨b, hb, hcol⟩ := hData8 g M s T R U hBase hT hRs hUs
-  obtain ⟨L', _, _, _, x, E₀, hLiftSpec⟩ := hP g M s T R U hBase hT hRs hUs (exponent_le_vanishing_bound g n) hM₂ τ hτ L i y₁
+  obtain ⟨L', _, _, _, x, E₀, hLiftSpec⟩ := hP g M s T R U hBase hT hRs hUs (goodConditionParameter g n) hM₂ τ hτ L i y₁
     (T.thetaEquiv.symm c₀) hp₁ (by simpa using hy1c0)
-  have hThetaBoundB : (thetaConeData T R U).HasWeightedFrobeniusRelations b (G (s + exponent_le_vanishing_bound g n + finrank ℚ L) + G s + n) := by
+  have hThetaBoundB : (thetaConeData T R U).HasWeightedFrobeniusRelations b (G (s + goodConditionParameter g n + finrank ℚ L) + G s + n) := by
     intro p _ hp
     exact hcol p (by omega)
   have hbelow := hA _ g n b T.cone (thetaConeData T R U) L L' (y₁ ∘ T.thetaEquiv) x (T.thetaEquiv.symm c₀) E₀
@@ -140,7 +140,7 @@ private theorem twice_log_height_le_log_discr_add_growth (hL : BoxEstimatesHold)
   beta_reduce at hbelow
   unfold ImportedBelow at hbelow
   rw [logHeight_comp_equiv, hh₁] at hbelow
-  have hc : (G (G (s + exponent_le_vanishing_bound g n + finrank ℚ L) + G s + n) : ℝ) ≤ (G^[11] (g + n + M + finrank ℚ L) : ℕ) := by
+  have hc : (G (G (s + goodConditionParameter g n + finrank ℚ L) + G s + n) : ℝ) ≤ (G^[11] (g + n + M + finrank ℚ L) : ℕ) := by
     exact_mod_cast nested_growth_le_iterate hG hsle
   linarith
 
@@ -151,7 +151,7 @@ public theorem discriminantHeightBound_holds : discriminantHeightBound3 := by
   intro hdiag hL M₁ M₂ G G' hGG' hM₂ hC hR hS hData8 hP hA g n
   have hG := hGG'.1
   rcases Nat.lt_or_ge g 2 with hg | hg
-  · have hpos : 0 < M₁ 2 * M₂ 2 (exponent_le_vanishing_bound 2 n) := Nat.mul_pos (hC 2 le_rfl).1 (hM₂ 2 (exponent_le_vanishing_bound 2 n) le_rfl)
+  · have hpos : 0 < M₁ 2 * M₂ 2 (goodConditionParameter 2 n) := Nat.mul_pos (hC 2 le_rfl).1 (hM₂ 2 (goodConditionParameter 2 n) le_rfl)
     interval_cases g
     · refine ⟨hpos, fun M hM hdvd τ hτ L _ _ i y hy => ?_⟩
       rw [logHeight_eq_zero_of_subsingleton]
@@ -160,7 +160,7 @@ public theorem discriminantHeightBound_holds : discriminantHeightBound3 := by
       have : (0 : ℝ) ≤ (G' (0 + n + M + finrank ℚ L) : ℕ) := Nat.cast_nonneg _
       linarith
     · refine ⟨hpos, fun M hM hdvd τ hτ L _ _ i y hy => ?_⟩
-      change M₁ 2 * M₂ 2 (exponent_le_vanishing_bound 2 n) ∣ M at hdvd
+      change M₁ 2 * M₂ 2 (goodConditionParameter 2 n) ∣ M at hdvd
       have hD := log_abs_discr_nonneg48 L
       have he : (0 : ℝ) ≤ 1 / (n + 1 : ℝ) * Real.log |(discr L : ℝ)| := by positivity
       have hK0 : (0 : ℝ) ≤ (G' (1 + n + M + finrank ℚ L) : ℕ) := Nat.cast_nonneg _

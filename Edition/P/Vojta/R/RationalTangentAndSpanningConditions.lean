@@ -20,11 +20,11 @@ namespace RationalTangentConditions
 def jacobianMatrix {σ : Type} {r : ℕ} (𝓛 : RationalPolynomialData σ r) : σ ⊕ Fin r → MvPolynomial (𝓛.γ ⊕ σ ⊕ Fin r) ℤ :=
   Sum.elim (fun i => rename (Sum.map id Sum.inl) (𝓛.R i)) 𝓛.ρ
 
-def linear_combination_not_torsion {σ : Type} {r : ℕ} (𝓛 : RationalPolynomialData σ r) : Fin 𝓛.s ↪ σ ⊕ Fin r :=
+def leftIndexEmbedding {σ : Type} {r : ℕ} (𝓛 : RationalPolynomialData σ r) : Fin 𝓛.s ↪ σ ⊕ Fin r :=
   𝓛.e.trans ⟨Sum.inl, Sum.inl_injective⟩
 
 def RationalTangentRegularity : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ) (𝓛 : RationalPolynomialData σ r) (x : σ ⊕ Fin r → ℚ) V A,
-  𝓛.FieldInequalityAt x V A → IsRegularSystemAt (Finset.univ.map (linear_combination_not_torsion 𝓛)) (fun i => subst 𝓛.c (jacobianMatrix 𝓛 i)) x
+  𝓛.FieldInequalityAt x V A → IsRegularSystemAt (Finset.univ.map (leftIndexEmbedding 𝓛)) (fun i => subst 𝓛.c (jacobianMatrix 𝓛 i)) x
 
 def ScaledEmbeddingTangentIdentity : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ) (𝓛 : RationalPolynomialData σ r) (x : σ ⊕ Fin r → ℚ) V A
   (γ : Type) [Fintype γ] (𝒮 : ScaledEmbedding γ 𝓛.s (σ ⊕ Fin r)) (c : γ → ℚ) (j : 𝓛.γ → γ) (ϑ : ℚ), c ∘ j = 𝓛.c →
@@ -32,8 +32,8 @@ def ScaledEmbeddingTangentIdentity : Prop := ∀ (σ : Type) [Fintype σ] [Decid
   (∀ (S : Type) [CommRing S] [Algebra ℚ S] (t : Fin 𝓛.s → S) (θ : S), evalCoeffPoly (algebraMap ℚ S ∘ c) t θ 𝒮.W = 0 →
     IsUnit (evalCoeffPoly (algebraMap ℚ S ∘ c) t θ 𝒮.B) →
     let y := fun l => evalCoeffPoly (algebraMap ℚ S ∘ c) t θ (𝒮.A l) * Ring.inverse (evalCoeffPoly (algebraMap ℚ S ∘ c) t θ 𝒮.B)
-    (∀ i, evaluationHom2 (algebraMap ℚ S ∘ c) y (rename (Sum.map j id) (jacobianMatrix 𝓛 i)) = 0 ∨ i ∈ Set.range (linear_combination_not_torsion 𝓛)) ∧
-      ∀ i, y (linear_combination_not_torsion 𝓛 i) = t i) →
+    (∀ i, evaluationHom2 (algebraMap ℚ S ∘ c) y (rename (Sum.map j id) (jacobianMatrix 𝓛 i)) = 0 ∨ i ∈ Set.range (leftIndexEmbedding 𝓛)) ∧
+      ∀ i, y (leftIndexEmbedding 𝓛 i) = t i) →
   ∀ i l, 𝒮.logDeriv4 c (fun i => x (.inl (𝓛.e i))) ϑ (Sum.elim 0 (Pi.single i 1)) l = A i l / x l
 
 def SpanningSpecializationAlternative2 : Prop := ∀ (a : ℕ) (G G' : ℕ → ℕ), ForwardStep a G G' → QuotientHeightBound G → BoundedInverseAtRoot G →

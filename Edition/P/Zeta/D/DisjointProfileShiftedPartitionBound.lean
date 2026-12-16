@@ -31,7 +31,7 @@ theorem nondegenerate_pair_neg_shift_family {κ : Type} [Fintype κ] [DecidableE
     Uniform2 (pair2 X fun o k => w.shiftByIntegralVector 1 (inputFamily k) (fun o' => -w.galoisIntegerLift 1 X o') o) := by
   obtain ⟨hX, hY, hXY⟩ := nondegenerate_pair_iff.1 hU
   have hs := Indep.shearMatrix hY hXY.symm fun x : ResidueVector w.D q' =>
-    Equiv.addRight (fun _ : κ => coordReduce (w.right_independent_of_basis_change 1) q (-lift2 (w.right_independent_of_basis_change 1) x))
+    Equiv.addRight (fun _ : κ => coordReduce (w.galoisConjugateBasis 1) q (-lift2 (w.galoisConjugateBasis 1) x))
   exact nondegenerate_pair_iff.2 ⟨hX, hs.1, hs.2.symm⟩
 
 set_option maxHeartbeats 800000 in
@@ -153,10 +153,10 @@ theorem grid_box_weighted_degree_le {κ : Type} [Fintype κ] [DecidableEq κ] {m
       w.conjugatesNearResidues P (InfiniteDepthScaling.depth sc m).n sc.τ E' (fun _ => w.galoisIntegerLift 1 X) ∧
       Indep (fun o i => E' i o) (fun o k => w.shiftByIntegralVector 1 (inputFamily k) (fun o' => -w.galoisIntegerLift 1 X o') o) ∧
       Uniform2 (fun o (i : κ × (L ≃ₐ[ℚ] L)) => E' ((), i.2) o +
-        w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (i.2 • lift2 (w.right_independent_of_basis_change 1) (w.shiftByIntegralVector 1 (inputFamily i.1) (fun o' => -w.galoisIntegerLift 1 X o') o))) ∧
+        w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (i.2 • lift2 (w.galoisConjugateBasis 1) (w.shiftByIntegralVector 1 (inputFamily i.1) (fun o' => -w.galoisIntegerLift 1 X o') o))) ∧
       w.conjugatesNearResidues P (InfiniteDepthScaling.depth sc m).n sc.τ
         (fun i o => E' ((), i.2) o + w.evalOrZero P (InfiniteDepthScaling.depth sc m).n
-          (i.2 • lift2 (w.right_independent_of_basis_change 1) (w.shiftByIntegralVector 1 (inputFamily i.1) (fun o' => -w.galoisIntegerLift 1 X o') o)))
+          (i.2 • lift2 (w.galoisConjugateBasis 1) (w.shiftByIntegralVector 1 (inputFamily i.1) (fun o' => -w.galoisIntegerLift 1 X o') o)))
         (fun k => w.galoisIntegerLift 1 (inputFamily k)) := by
     intro h1 P hP _
     have hSp : P ∈ w.SubFamily := hDepthSupportedOn hP
@@ -193,7 +193,7 @@ theorem grid_box_weighted_degree_le {κ : Type} [Fintype κ] [DecidableEq κ] {m
             obtain ⟨E', hEPrimeSpec3, hEachNondeg, hIndexJ, hApproximation10⟩ := hSmallCardCase h1 P hP
             refine ⟨_, E', hApproximation10, hEPrimeSpec3, ?_⟩
             have hc' := ShiftedConeMerging.dist_eq2 w   hSp (fun i => S i.1 i.2) hEachProfileCondition hle hEntriesZeroOrOne (fun k l _ hkLeLam => absurd (Fintype.card_le_one_iff.1 h1 k l) hkLeLam) hSecondNondegenerate E' (hPrimeFamilyCondition P E' _ _ hEPrimeSpec3)
-              hEachNondeg (fun i a => w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (i.2 • lift2 (w.right_independent_of_basis_change 1) (a i.1))) hIndexJ
+              hEachNondeg (fun i a => w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (i.2 • lift2 (w.galoisConjugateBasis 1) (a i.1))) hIndexJ
             simp only [one_smul, Finset.sum_apply]
             exact (dist_eq_zero.2 hc').le
         simp only [one_smul] at key
@@ -227,7 +227,7 @@ theorem grid_box_weighted_degree_le {κ : Type} [Fintype κ] [DecidableEq κ] {m
             obtain ⟨E', hEPrimeSpec3, hEachNondeg, hIndexJ, hApproximation10⟩ := hSmallCardCase h1 P hP
             refine ⟨_, E', hApproximation10, hEPrimeSpec3, ?_⟩
             have hc' := ShiftedConeMerging.gram_cone_partition_eq_zero     w hSp (fun i => S i.1 i.2) hEachProfileCondition hle hEntriesZeroOrOne (fun k l _ hkLeLam => absurd (Fintype.card_le_one_iff.1 h1 k l) hkLeLam) hSecondNondegenerate E'
-              (hPrimeFamilyCondition P E' _ _ hEPrimeSpec3) hEachNondeg (fun i a => w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (i.2 • lift2 (w.right_independent_of_basis_change 1) (a i.1))) hIndexJ
+              (hPrimeFamilyCondition P E' _ _ hEPrimeSpec3) hEachNondeg (fun i a => w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (i.2 • lift2 (w.galoisConjugateBasis 1) (a i.1))) hIndexJ
             simp only [Pi.zero_apply, hz P E' (hPrimeFamilyCondition P E' _ _ hEPrimeSpec3), ZeroEstimates.Field.Quantitative2.PlainLimit.ConeEstimates2.ScaleEstimates7.finset_box_sum_zero6,
               MetricCone.zero_smul2, MetricCone.box_zero, MetricCone.zero_box, one_smul]
             erw [MetricCone.box_zero, MetricCone.zero_box]

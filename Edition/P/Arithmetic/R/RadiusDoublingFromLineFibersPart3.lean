@@ -11,7 +11,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PrimeLifting
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.LevelStepLifting MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scales (logT tOfScale etaOfScale invLogPow residueRatio)
 
 private theorem inv_pow_six_le_induction_error {t : ℝ} (ht : 1 ≤ t) : t⁻¹ ^ 6 ≤ inductionError t := by
   have h₀ : 0 < t := by linarith
@@ -56,13 +56,13 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
   have m₀ : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have one : (fun p => (𝒮 p).T.interpolated j 1) = fun p => (𝒮 p).T.G (j + 1) := funext fun p => levelStep_one _ j
   have zero : ∀ p, (𝒮 p).T.interpolated j 0 = (𝒮 p).T.G j := fun p => by funext E; simp [TowerConstants2.interpolated, geodesicPoint]
-  set k := ceilSeventhPower (encoding_of_combined_input s) + 2 with hk
+  set k := ceilSeventhPower (tOfScale s) + 2 with hk
   have hShiftedEstimate := centeredCoord_nearly_uniform (J := s.J) (z := z / 2 + s.logSizeBound n 10) (by linarith) (by linarith) 0
   have sY := centeredCoord_nearly_uniform (J := s.J) (z := z - Real.log (halfExpFloor z)) (by linarith) (by linarith) 1
   obtain ⟨hSupport, hg, hSupportAux⟩ := hApproxAtN z 0 1 hz fun h => zero_ne_one (congrArg Prod.snd h)
   have hKLeLam : (k : ℝ) ≤ s.lam := by
-    have := Nat.ceil_lt_add_one (show 0 ≤ encoding_of_combined_input s ^ 7 by positivity)
-    have h7 : (1 : ℝ) ≤ encoding_of_combined_input s ^ 7 := one_le_pow₀ (by linarith)
+    have := Nat.ceil_lt_add_one (show 0 ≤ tOfScale s ^ 7 by positivity)
+    have h7 : (1 : ℝ) ≤ tOfScale s ^ 7 := one_le_pow₀ (by linarith)
     simp only [hk, ceilSeventhPower, Nat.cast_add, Nat.cast_ofNat]
     linarith
   choose g hg using fun v : Fin k => hg (negatedNodeIndex k v) (by
@@ -82,19 +82,19 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
     exists_uniform_multiplier_of_lifts, fun p v => line_pair_approx_of_rename_error (by linarith)
         (exists_uniform_multiplier_of_lifts p) (controlled_approx_of_same_point p) (hg v)⟩
   obtain ⟨w, hFibre, hFibreAux⟩ := fibre (Q := halfExpFloor z) U hA wide hFAux hj hQ (by linarith) hε₁ hε₂ hDBound hNondeg
-  have t1 : 1 ≤ encoding_of_combined_input s := by linarith
+  have t1 : 1 ≤ tOfScale s := by linarith
   have hFirstAtT := inv_pow_six_le_induction_error t1
   have hSecondAtT := induction_error_le_inv_pow_five t1
-  have hInvEncodingPowBound : (encoding_of_combined_input s)⁻¹ ^ 5 ≤ 1 / 16 := by
-    have : (encoding_of_combined_input s)⁻¹ ≤ 16⁻¹ := by gcongr
-    calc (encoding_of_combined_input s)⁻¹ ^ 5 ≤ (encoding_of_combined_input s)⁻¹ :=
+  have hInvEncodingPowBound : (tOfScale s)⁻¹ ^ 5 ≤ 1 / 16 := by
+    have : (tOfScale s)⁻¹ ≤ 16⁻¹ := by gcongr
+    calc (tOfScale s)⁻¹ ^ 5 ≤ (tOfScale s)⁻¹ :=
         pow_le_of_le_one (by positivity) (by linarith) (by norm_num)
       _ ≤ 1 / 16 := by linarith
-  have hEightMulLeErrorRate : 8 * s.invLambdaPow 1 ≤ inductionError (encoding_of_combined_input s) := hti.trans hFirstAtT
+  have hEightMulLeErrorRate : 8 * s.invLambdaPow 1 ≤ inductionError (tOfScale s) := hti.trans hFirstAtT
   have hLogFloorProductBound : residueRatio s * Real.log (halfExpFloor z) ≤ s.lam * s.J :=
     mul_le_mul hApproxRight (by linarith) (Real.log_natCast_nonneg _) (by linarith)
   have hPosAtOne := pos 1
-  have hfin := hEven3 𝒮 j 1 z _ _ (ε₁ + ε₂ + 4 * inductionError (encoding_of_combined_input s)) _ _ w _ hj m₁
+  have hfin := hEven3 𝒮 j 1 z _ _ (ε₁ + ε₂ + 4 * inductionError (tOfScale s)) _ _ w _ hj m₁
       (by linarith) hSupport hFibre ?_ hFibreAux hu
     (by linarith) (by linarith) ?_
   · rw [one] at hfin
@@ -106,7 +106,7 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
     have h₅ : s.lam * s.J ≤ s.J ^ 2 / 2 := by nlinarith
     have h₆ : s.J ≤ s.J ^ 2 / 2 := by nlinarith
     linarith
-  · have : invLogPow s 5 = (encoding_of_combined_input s)⁻¹ ^ 5 := rfl
+  · have : invLogPow s 5 = (tOfScale s)⁻¹ ^ 5 := rfl
     linarith
 
 end ArithmeticCore.E.PrimeLifting

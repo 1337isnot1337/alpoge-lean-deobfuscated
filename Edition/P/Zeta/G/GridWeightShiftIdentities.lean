@@ -87,7 +87,7 @@ theorem reversedProfile_reverse_eq_shift (K s depth2 : ℕ) (g : ℤ → ℕ) (h
 
 theorem gridWeight_profile_eq_integral {x η : ℝ} (hx : 0 < x) (hη : 0 < η) {K s m : ℕ} (hK : (K : ℝ) * η = Real.log x)
     {ψ : ℕ → ℕ} (hψ : ∀ j, ψ j ≤ m) (hsupp : ∀ j, ψ j ≠ 0 → s + j + 1 ≤ K) :
-    WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (reversedProfile K s ψ)) η m 0 K =
+    WeightSystem.wt (WeightSystem.indicatorBelow (reversedProfile K s ψ)) η m 0 K =
       x * ∫ u in (0 : ℝ)..Real.log x, shiftedStepFunction η (fun j => (ψ j : ℝ)) s u * Real.exp (-u) := by
   have heq : ∀ n : ℕ, Set.EqOn (fun u => shiftedStepFunction η (fun j => (ψ j : ℝ)) s u * Real.exp (-u))
       (fun u => (if s ≤ n then (ψ (n - s) : ℝ) else 0) * Real.exp (-u))
@@ -137,7 +137,7 @@ theorem gridWeight_profile_eq_integral {x η : ℝ} (hx : 0 < x) (hη : 0 < η) 
     exact (Continuous.integrableOn_Icc (by fun_prop)).mono_set Set.Ioo_subset_Icc_self
   have hsum := intervalIntegral.sum_integral_adjacent_intervals (a := fun n : ℕ => (n : ℝ) * η) hint
   simp only [Nat.cast_zero, zero_mul] at hsum
-  have hSumWeightsEq : ∀ k : ℤ, ∑ j ∈ Finset.range m, ((WeightSystem.exists_weights_halve_of_truncate (reversedProfile K s ψ) j k : NNReal) : ℝ) =
+  have hSumWeightsEq : ∀ k : ℤ, ∑ j ∈ Finset.range m, ((WeightSystem.indicatorBelow (reversedProfile K s ψ) j k : NNReal) : ℝ) =
       (reversedProfile K s ψ k : ℝ) := by
     intro k
     have hle : reversedProfile K s ψ k ≤ m := by
@@ -145,10 +145,10 @@ theorem gridWeight_profile_eq_integral {x η : ℝ} (hx : 0 < x) (hη : 0 < η) 
       split_ifs
       · exact hψ _
       · exact Nat.zero_le _
-    have hWeightEq : ∀ j ∈ Finset.range m, ((WeightSystem.exists_weights_halve_of_truncate (reversedProfile K s ψ) j k : NNReal) : ℝ) =
+    have hWeightEq : ∀ j ∈ Finset.range m, ((WeightSystem.indicatorBelow (reversedProfile K s ψ) j k : NNReal) : ℝ) =
         if j ∈ Finset.range (reversedProfile K s ψ k) then 1 else 0 := by
       intro j _
-      unfold WeightSystem.exists_weights_halve_of_truncate
+      unfold WeightSystem.indicatorBelow
       by_cases hj : j < reversedProfile K s ψ k
       · simp [hj]
       · simp [hj]

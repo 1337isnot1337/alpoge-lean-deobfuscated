@@ -23,14 +23,14 @@ theorem bounded_section_of_aux : SectionPairExistenceOfInputs := by
   have en : ∀ {β}, β ∈ S.positiveDegreeBranches ↔ β ∈ S.nodeSupport2 ∧ 0 < S.d β.1 := Finset.mem_filter
   have hValNeZero7 : ∀ (γ : S.ComponentPlace) (y : S.K γ.1), y ≠ 0 → γ.2.order3 y = 0 → γ.2.val y ≠ 0 := fun γ y h0 h =>
     (γ.2.val_ne_zero_iff2 hC h0 ((γ.2.upperTail_iff_of_ne_zero h0).mpr h.ge)).mpr h
-  have key : ∀ q ∈ forall_mem_countable X b.1 15, ∀ γ : S.ComponentPlace, ∃ u : S.K γ.1, u ≠ 0 ∧ γ.2.order3 u = 0 ∧
+  have key : ∀ q ∈ gaussSupNormUnitBall X b.1 15, ∀ γ : S.ComponentPlace, ∃ u : S.K γ.1, u ≠ 0 ∧ γ.2.order3 u = 0 ∧
       sectionReduction X M 15 γ q = M.reduceQuotientByDerivPow X ((15 : ℕ) : ℤ) q γ.1 * S.gen γ ^ ((15 : ℕ) : ℤ) * u := by
     intro q hq γ
     obtain ⟨u, u0, u1, -, hu⟩ := (hForm γ ((15 : ℕ) : ℤ) q).2.2.2
     have e1 := (hForm γ ((15 : ℕ) : ℤ) q).1
     rw [zpow_natCast] at e1 hu
     exact ⟨u, u0, u1, hu (e1 ▸ ((hBApp q).mp hq γ).2.1)⟩
-  have hGeneratorNeZero : ∀ q ∈ forall_mem_countable X b.1 15, ∀ γ : S.ComponentPlace, sectionReduction X M 15 γ q ≠ 0 → M.reduceQuotientByDerivPow X ((15 : ℕ) : ℤ) q γ.1 ≠ 0 := by
+  have hGeneratorNeZero : ∀ q ∈ gaussSupNormUnitBall X b.1 15, ∀ γ : S.ComponentPlace, sectionReduction X M 15 γ q ≠ 0 → M.reduceQuotientByDerivPow X ((15 : ℕ) : ℤ) q γ.1 ≠ 0 := by
     intro q hq γ h h0
     obtain ⟨u, -, -, e⟩ := key q hq γ
     exact h (by rw [e, h0, zero_mul, zero_mul])

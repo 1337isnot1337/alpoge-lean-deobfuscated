@@ -32,10 +32,10 @@ theorem block_min_gram_map_injective {f : σ → σ'} (hf : Injective f) (κ : �
   simp only [blockMinGram, Prod.map_fst, Prod.map_snd, id_eq, hf.eq_iff]
 
 theorem gram_pairing_extend_zero_left (S : IntervalDimensionModel A n) {f : σ → σ'} (hf : Injective f) (w : σ × Fin n → ℝ≥0) (b : σ' × Fin n → ℝ) :
-    product_le_sections S (fun x => ((Function.extend (Prod.map f id) w 0 x : ℝ≥0) : ℝ)) b =
+    blockMinGramForm S (fun x => ((Function.extend (Prod.map f id) w 0 x : ℝ≥0) : ℝ)) b =
       ∑ p, (w p : ℝ) * ∑ y, blockMinGram σ' n S.κ (Prod.map f id p) y * b y := by
   have hF : Injective (Prod.map f (id : Fin n → Fin n)) := hf.prodMap injective_id
-  unfold product_le_sections
+  unfold blockMinGramForm
   simp_rw [mul_assoc, ← Finset.mul_sum]
   exact sum_extend_zero_mul2 hF w _
 
@@ -45,7 +45,7 @@ theorem weighted_dist_extend_zero_zero (S : IntervalDimensionModel A n) {f : σ 
   simp only [hRelation3, Pi.zero_apply, NNReal.coe_zero, sub_zero]
   congr 1
   rw [gram_pairing_extend_zero_left S hf]
-  unfold product_le_sections
+  unfold blockMinGramForm
   refine Finset.sum_congr rfl fun p _ => ?_
   have h := sum_extend_zero_mul2 hF w fun y => blockMinGram σ' n S.κ (Prod.map f id p) y
   simp_rw [mul_comm (blockMinGram σ' n S.κ (Prod.map f id p) _)]

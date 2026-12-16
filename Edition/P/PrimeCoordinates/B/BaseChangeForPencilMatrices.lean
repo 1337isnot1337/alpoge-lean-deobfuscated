@@ -206,7 +206,7 @@ variable {O}
 theorem saturated_of_lift_base {leftWeight2 rightWeight3 : ℝ → ℝ≥0} (hb : BranchWeights p η l leftWeight2 rightWeight3) {S : Set ℝ} (hS : MeasurableSet S)
     {x : LevelFunction W (j + 1)}
     (hx : O.Lift l.toNNReal (S.indicator fun _ => l.toNNReal) x) {g : LinearGroup p j} (hg : Base g) :
-    SaturatedFiltration O (residue_zero_iff_exists_nsmul p l) (S.indicator leftWeight2) (S.indicator rightWeight3) (fibreInterp p (zeroTwoThreePoints p)
+    SaturatedFiltration O (zeroTwoThreeWeight p l) (S.indicator leftWeight2) (S.indicator rightWeight3) (fibreInterp p (zeroTwoThreePoints p)
       (component2 x (fun E => l.toNNReal • G.up (j + 1) E) (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1))) (6 : ZMod p)) := by
   have hE := nondegenerate_basis_pair g zero_ne_one
   have hy := O.lift_smul_up_zero h hG l.toNNReal
@@ -223,7 +223,7 @@ theorem saturated_of_lift_base {leftWeight2 rightWeight3 : ℝ → ℝ≥0} (hb 
       (fun v _ => (hx.matchesGrowth_and_image_eq h hG g v).1) (6 : ZMod p)
     refine matches_growth_of_subFamily_eq h hG hg.sp ?_
     convert fib using 1
-    rw [indicatorWeight_pair zero_ne_one, Finset.sum_const, residue_zero_iff_exists_nsmul, card_zeroTwoThree h]
+    rw [indicatorWeight_pair zero_ne_one, Finset.sum_const, zeroTwoThreeWeight, card_zeroTwoThree h]
     ext i
     simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, NNReal.coe_mul,
       NNReal.coe_natCast, nsmul_eq_mul]
@@ -238,8 +238,8 @@ theorem saturated_of_lift_base {leftWeight2 rightWeight3 : ℝ → ℝ≥0} (hb 
     have n₁ := (hx.controlledApprox_fibreInterp h hG hE (zeroTwoThreePoints p) (card_zeroTwoThree h).ge (six_not_mem_zeroTwoThree h)).1
     rw [hb.dual_core_variant D h hS _ hE, familyPrefixPartitionSum, finsetBoxSum_split_pair] at n₁
     have n₂ := controlled_approx_prefix_sum_of_unit D (le_trans (by norm_num) h.hScaledBound8) hE (isUnit_pencilMatrix (j := j) h)
-      (γ := transitionWeights η l j (residue_zero_iff_exists_nsmul p l) (S.indicator leftWeight2))
-      (γ' := transitionWeights η l j (residue_zero_iff_exists_nsmul p l) (S.indicator rightWeight3))
+      (γ := transitionWeights η l j (zeroTwoThreeWeight p l) (S.indicator leftWeight2))
+      (γ' := transitionWeights η l j (zeroTwoThreeWeight p l) (S.indicator rightWeight3))
       (fun i => transition_weights_admissible (hb.hp.indicator3 hS) i)
       (fun i => transition_weights_admissible (hb.hm.indicator3 hS) i)
     rw [hg.stepIntegral_eq_zero, hg.ratio_pencilMatrix_one] at n₂
@@ -275,7 +275,7 @@ theorem saturated_of_lift_base {leftWeight2 rightWeight3 : ℝ → ℝ≥0} (hb 
     have t₂ : rename2 τ (inputCoord p j 2) = inputCoord p j 2 := by rw [act]; funext; simp
     refine ⟨τ, by rw [act]; funext; simp, by rw [act]; funext; simp, t₂, ?_⟩
     have K : fibreInterp p (zeroTwoThreePoints p) (fun _ => l.toNNReal • partitionValue W (inputCoord p j 2)) (6 : ZMod p) =
-        residue_zero_iff_exists_nsmul p l • partitionValue W (inputCoord p j 2) := by
+        zeroTwoThreeWeight p l • partitionValue W (inputCoord p j 2) := by
       let B := coordinateExpansion evenEmbedding (1 : LinearGroup p j) 2
       have top : B.top W = partitionValue W (inputCoord p j 2) := (expansion_is_generator 1 2).top
       have := support_fiber_add_smul p ((zeroTwoThreePoints p).map (embed2 p)) (fun _ => (0 : W.M.F))
@@ -287,7 +287,7 @@ theorem saturated_of_lift_base {leftWeight2 rightWeight3 : ℝ → ℝ≥0} (hb 
     have box := hx.fibreInterp_add_fixed h hG hE (zeroTwoThreePoints p) ind (fun _ => l.toNNReal • partitionValue W (inputCoord p j 2))
       (fun _ _ => (stabilizer_fixed_closed_subcone _).1.smul _ _ (partitionElement_fixedByStabilizer hTwoNondeg.1)) (6 : ZMod p)
     rw [K] at box
-    rw [box_comm (residue_zero_iff_exists_nsmul p l • _), ← box, smul_projective_op]
+    rw [box_comm (zeroTwoThreeWeight p l • _), ← box, smul_projective_op]
     exact congrArg (fibreInterp p (zeroTwoThreePoints p) · _) (funext (rename_fixes_shiftedStep_box hx.symmetric2 hy.symmetric2 hx.le hy.le
       (nondegenerate_pair_iff.2 ⟨hE, hTwoNondeg, ind⟩) (by rw [act, S0]; funext; simp)
       (by rw [act, S1]; funext; simp) t₂))

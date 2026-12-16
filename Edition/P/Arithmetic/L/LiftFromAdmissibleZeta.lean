@@ -24,9 +24,9 @@ theorem lift_of_admissible_zeta (h : HypAdmissibleZeta) : Lift := by
       exacts [one_mem _, zero_mem _], by simp [Pi.single_apply]⟩
   have hgl : ∀ i, c.IsCompatibleSection fun V => V.reduce2 (e i) := fun i =>
     (((h.sections K L W hW f ν.tr).1 c).2 _ (he i).1 (he i).2).2
-  have ht : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f)) ≠ 0 := fun b hb =>
+  have ht : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.1.reduce2 (c.t (b.localizedCoordinateSubring f)) ≠ 0 := fun b hb =>
     b.1.reduce_ne_zero_iff.2 (c.unit b hb)
-  have pick : ∀ O : ν.N.image fun b => b.compare_of_coordinate_dependence f, ∃ τ ∈ ν.N, ∃ σ ∈ ν.N, τ.compare_of_coordinate_dependence f = O ∧ σ.compare_of_coordinate_dependence f = O ∧ τ ≠ σ ∧
+  have pick : ∀ O : ν.N.image fun b => b.localizedCoordinateSubring f, ∃ τ ∈ ν.N, ∃ σ ∈ ν.N, τ.localizedCoordinateSubring f = O ∧ σ.localizedCoordinateSubring f = O ∧ τ ≠ σ ∧
       τ.1 ∉ S := by
     rintro ⟨O, hO⟩
     obtain ⟨b, hb, rfl⟩ := Finset.mem_image.1 hO
@@ -47,7 +47,7 @@ theorem lift_of_admissible_zeta (h : HypAdmissibleZeta) : Lift := by
     have hExtendApply : ∀ O, w (τ O) = a O := inj.extend_apply a 0
     have hExtendZero : ∀ b, (¬ ∃ O, τ O = b) → w b = 0 := fun b hb => Function.extend_apply' _ _ _ hb
     have : ∀ V : residualTranscendenceLocus W f, ∃ z ∈ riemannRochSpace (c.E V.1), ∀ P ∈ componentPlaces ν.N V.1,
-        P.ev (z / V.1.reduce2 (c.t (GoodReductionData.compare_of_coordinate_dependence ⟨V.1, P⟩ f))) = w ⟨V.1, P⟩ := fun V => by
+        P.ev (z / V.1.reduce2 (c.t (GoodReductionData.localizedCoordinateSubring ⟨V.1, P⟩ f))) = w ⟨V.1, P⟩ := fun V => by
       by_cases s : V.1 ∈ S
       · refine ⟨0, zero_mem _, fun P _ => ?_⟩
         rw [hExtendZero _ fun ⟨O, e⟩ => τS O (by rw [e]; exact s)]
@@ -61,17 +61,17 @@ theorem lift_of_admissible_zeta (h : HypAdmissibleZeta) : Lift := by
     have hSumEq58 := hExtendZero (σ O) fun ⟨O', e⟩ => ne O (by
       rw [← e, show O' = O from Subtype.ext (by rw [← hTauValue, e, hSigmaValue])])
     exact (congrArg₂ (· - ·) (e1.trans (hExtendApply O)) (e2.trans hSumEq58)).trans (sub_zero _)
-  have card : ν.N.card ≤ 2 * Fintype.card (ν.N.image fun b => b.compare_of_coordinate_dependence f) := by
+  have card : ν.N.card ≤ 2 * Fintype.card (ν.N.image fun b => b.localizedCoordinateSubring f) := by
     refine le_trans (Finset.card_le_card (t := Finset.univ.image τ ∪ Finset.univ.image σ) fun b hb => ?_)
       ((Finset.card_union_le _ _).trans (by
         rw [two_mul]; exact add_le_add Finset.card_image_le Finset.card_image_le))
-    let O : ν.N.image fun b => b.compare_of_coordinate_dependence f := ⟨b.compare_of_coordinate_dependence f, Finset.mem_image_of_mem _ hb⟩
+    let O : ν.N.image fun b => b.localizedCoordinateSubring f := ⟨b.localizedCoordinateSubring f, Finset.mem_image_of_mem _ hb⟩
     rcases (huniq _ _ (ν.on _ (tauN O)) (ν.on _ (hSigmaN O)) ((hTauValue O).trans (hSigmaValue O).symm) (ne O)).2 b (ν.on b hb) (hTauValue O)
       with e | e
     · exact Finset.mem_union_left _ (Finset.mem_image.2 ⟨O, Finset.mem_univ _, e.symm⟩)
     · exact Finset.mem_union_right _ (Finset.mem_image.2 ⟨O, Finset.mem_univ _, e.symm⟩)
   have dim : finrank (ResidueField W) (∀ V : residualTranscendenceLocus W f, riemannRochSpace (c.E V.1)) ≤
-      finrank K (riemannRochSpace c.D) + Fintype.card (ν.N.image fun b => b.compare_of_coordinate_dependence f) := by
+      finrank K (riemannRochSpace c.D) + Fintype.card (ν.N.image fun b => b.localizedCoordinateSubring f) := by
     have e1 := degree_add_one_le_dimension_add_genus c.D
     have e2 := hExactProp c
     rw [← finsum_set_coe_eq_finsum_mem, finsum_eq_sum_of_fintype] at e2 hg

@@ -63,12 +63,12 @@ theorem TorsionPoints2.P.left_supplement_of_base (_ : TorsionPoints2.ProfiniteIn
   obtain ⟨F⟩ := ((PeriodLatticeRealization.exists_period_data_and_finite_fixers K).2 (mollify A) e).1
   let h : Multiplicative (AbelianVarietyGalois.GeometricPoint2 (mollify A)) →* GeometricPoint2 A := .mk' (fun P => P.toAdd.hom) fun _ _ => rfl
   have hi : Function.Injective h := fun _ _ p => p
-  let r : absoluteGaloisGroup K → Matrix (Siegel2.SymplecticIndex A.dim2) (Siegel2.SymplecticIndex A.dim2) ProfiniteIntegers := fun s => .of fun i j => ⟨F.law (is_galois_of_algebraic_alg_closed s) i j, action_entry_compatible F _ i j⟩
+  let r : absoluteGaloisGroup K → Matrix (Siegel2.SymplecticIndex A.dim2) (Siegel2.SymplecticIndex A.dim2) ProfiniteIntegers := fun s => .of fun i j => ⟨F.law (toAbelianVarietyGaloisGroup s) i j, action_entry_compatible F _ i j⟩
   have hMapInj := Matrix.map_injective (m := Siegel2.SymplecticIndex A.dim2) (n := Siegel2.SymplecticIndex A.dim2) (f := ProfiniteIntegers.subtype) Subtype.val_injective
   refine ⟨⟨⟨F.complex, ⟨⟨r, hMapInj (F.law.map_one.trans (Matrix.map_one _ rfl rfl).symm)⟩, fun s t =>
-    hMapInj ((F.law.map_mul (is_galois_of_algebraic_alg_closed s) (is_galois_of_algebraic_alg_closed t)).trans (Matrix.map_mul (f := ProfiniteIntegers.subtype) (L := r s) (M := r t)).symm)⟩⟩,
+    hMapInj ((F.law.map_mul (toAbelianVarietyGaloisGroup s) (toAbelianVarietyGaloisGroup t)).trans (Matrix.map_mul (f := ProfiniteIntegers.subtype) (L := r s) (M := r t)).symm)⟩⟩,
     fun n => h.comp (AddMonoidHom.toMultiplicative (tau2 F n)), fun n => ⟨hi.comp (torsion_coordinates_injective F n), fun P => ⟨?_, fun o => ?_⟩⟩,
-    fun s n p => .trans (Over.OverMorphism.ext rfl) (congrArg AbelianVarietyGalois.CoordinateFamily.hom (smul_torsion_coordinates F (is_galois_of_algebraic_alg_closed s) n p))⟩,
+    fun s n p => .trans (Over.OverMorphism.ext rfl) (congrArg AbelianVarietyGalois.CoordinateFamily.hom (smul_torsion_coordinates F (toAbelianVarietyGaloisGroup s) n p))⟩,
     F, rfl, fun _ => rfl, fun n m => congrArg AbelianVarietyGalois.CoordinateFamily.hom (torsion_coordinates_of_int F n m)⟩
   · rintro ⟨p, rfl⟩
     rw [← map_pow, show p ^ (n : ℕ) = 1 from funext fun i => show (n : ℕ) • p.toAdd i = 0 by simp, map_one]

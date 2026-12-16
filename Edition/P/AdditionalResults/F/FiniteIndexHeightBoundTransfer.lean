@@ -50,8 +50,8 @@ theorem CanonicalHeights2.P.subgroup_bound_of_coset_cover (slot_degree_growth_bo
   have hFourLeG : (4 : ℝ) ≤ G := by exact_mod_cast (by omega : 4 ≤ G)
   have hGPos : (0 : ℝ) < G := by linarith
   have wd : ∀ e ≤ G, ∀ b, b ∈ degreeClosure e x {a | a ∈ AddSubgroup.closure S ∧ canonicalHeight3 (ht ∘ x) a ≤ ((G : ℝ) ^ (2 * G)) ^ 2 * t} := fun e he b p hp => by
-    have u : ∀ y : ι → Q, (fun r : (Fin e → ι) × (Fin 0 → ι) => p r.1) ⬝ᵥ CanonicalHeights2.toTensor2 (degree_le_of_bounded_shear e y) (degree_le_of_bounded_shear 0 y) = p ⬝ᵥ degree_le_of_bounded_shear e y := fun y => by
-      simp [dotProduct, CanonicalHeights2.toTensor2, degree_le_of_bounded_shear, Fintype.sum_prod_type]
+    have u : ∀ y : ι → Q, (fun r : (Fin e → ι) × (Fin 0 → ι) => p r.1) ⬝ᵥ CanonicalHeights2.toTensor2 (tensorPower e y) (tensorPower 0 y) = p ⬝ᵥ tensorPower e y := fun y => by
+      simp [dotProduct, CanonicalHeights2.toTensor2, tensorPower, Fintype.sum_prod_type]
     refine hSBound b e p fun a s => (u _).symm.trans (vanishing_on_generated_subgroup ι ι T x x _ _ e 0 _ S E.ResidueVector E.ResidueVector (fun w r => (u _).trans (hp w ⟨?_,
       (hLast S _ t t0 (fun a s => (hS a s).2) w r).trans (mul_le_mul_of_nonneg_right (sq_monomial_count_le_pow_sq (by omega) he (by omega)) t0)⟩)) a s)
     obtain ⟨l, -, h, rfl⟩ := r
@@ -62,7 +62,7 @@ theorem CanonicalHeights2.P.subgroup_bound_of_coset_cover (slot_degree_growth_bo
   generalize 16 * c ^ 2 * G ^ 2 * (G ^ (2 * G)) ^ 2 * d ^ 3 = Z at hTraceBounds hTopGram hThreeTermRatio hCastEq
   generalize (G : ℝ) ^ (2 * G) = N at wd hOneLePow hCastEq
   have eq : ∀ (g : (ι → Q) ≃ₗ[Q] ι → Q) (k₁ : GroundField) (H : ℝ), 0 ≤ H → (∀ a ∈ AddSubgroup.closure S, canonicalHeight3 (ht ∘ x) a ≤ 4 * (N ^ 2 * t) → Corresponds k₁ (g (x a)) ∧ ht (g (x a)) ≤ H) →
-      HasUniformTupleHeightBound ξ (c * (c * (H + 1) + 1)) ∧ ∃ F : Matrix ι (Fin 4 → ι) Q, (∀ i, Support2 k₁ (F i)) ∧ ∀ a, NonzeroScalarProportional (F *ᵥ degree_le_of_bounded_shear 4 (g (x a))) (g (x (2 • a))) := fun g k₁ H H0 h =>
+      HasUniformTupleHeightBound ξ (c * (c * (H + 1) + 1)) ∧ ∃ F : Matrix ι (Fin 4 → ι) Q, (∀ i, Support2 k₁ (F i)) ∧ ∀ a, NonzeroScalarProportional (F *ᵥ tensorPower 4 (g (x a))) (g (x (2 • a))) := fun g k₁ H H0 h =>
     (pairedWordEquiv g k₁ _ H (wd (2 * R) (by omega)) fun a ha n hn => h _ (nsmul_mem ha.1 n) (((congrArg _ (natCast_zsmul a n)).symm.trans (hFirst n a)).trans_le (sq_mul_le_four_mul_of_one_or_two hn (by positivity) ha.2))).imp_left
       fun j n a => ((polynomial_map_height_bound _ j).2 n a).trans (mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_right (Nat.cast_le.2 c2) (by linarith)) le_rfl) c.cast_nonneg)
   have hTopTuple : ∀ y : ι → Q, Corresponds ⊤ y := fun y => ⟨y, fun _ => IntermediateField.mem_top, 1, one_ne_zero, (one_smul _ _).symm⟩

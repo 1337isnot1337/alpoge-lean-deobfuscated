@@ -150,7 +150,7 @@ theorem approx_regime_bound : approxRegimeBoundClaim := by
     (weightSum7 := (∑ l, (levelFraction β r l : ℝ)) * D) (logFactor3 := S₁ ^ 6 * Real.log scaleR) (by norm_num) hOneLeScaledRho le_rfl hB1
     (Real.sq_sqrt (by linarith)) hNuNonneg hONonneg hδ1 hTwoLeCastRZero hSPowMulLogNonneg hLogFourNonneg hLogFourLe hLogSixRNonneg hLogSixRLe hSqSumNonneg hMNonneg hMDef.le hSumNormSqLe
     (by linarith) hF
-  have hTransferPairEq : threePointCombination h q' R₀ (stackScaledComap (β := β) s.y) = TransferCertificate.saturated_of_lift_base threePoints_injective (0, 1)
+  have hTransferPairEq : threePointCombination h q' R₀ (stackScaledComap (β := β) s.y) = TransferCertificate.averagedStructuralData threePoints_injective (0, 1)
       (Real.toNNReal (scaledHeight2 h * (shiftedLevelCount β r : ℝ))) R₀ (fun i => coordinateSetoid (β := β) (some (threePoints i)) q' (stackScaledComap (β := β) s.y)) :=
     rfl
   rw [hTransferPairEq]

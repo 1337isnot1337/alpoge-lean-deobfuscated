@@ -69,8 +69,8 @@ private lemma binEntropy_le_small {T x : ℝ} (hT : 100 ≤ T) (h0 : 0 ≤ x) (h
 theorem entropy_error_le_three_eighths {T e' τ r o l : ℝ} (hT : 100 ≤ T) (he0 : 0 ≤ e') (he : e' ≤ (T ^ 6)⁻¹) (hTauLower : 0 ≤ τ)
     (hτ : τ ≤ (T ^ 12)⁻¹) (hr0 : 0 ≤ r) (hr : r ≤ (T ^ 10)⁻¹) (ho : o ≤ (T ^ 6)⁻¹) (hLNonneg14 : 0 ≤ l)
     (hl : l ≤ 2 * T) :
-    (70 * e' + 20 * conditionalEntropy_le_error_bound (2 * r + 2 * τ) (4 * T)) +
-        Real.sqrt (2 * o + 2 * (70 * e' + 20 * conditionalEntropy_le_error_bound (2 * r + 2 * τ) (4 * T)) * Real.sqrt l) ≤
+    (70 * e' + 20 * entropyScale (2 * r + 2 * τ) (4 * T)) +
+        Real.sqrt (2 * o + 2 * (70 * e' + 20 * entropyScale (2 * r + 2 * τ) (4 * T)) * Real.sqrt l) ≤
       3 / (8 * T) := by
   have hTPos4 : 0 < T := by linarith
   rw [← inv_pow] at he hτ hr ho
@@ -104,7 +104,7 @@ theorem entropy_error_le_three_eighths {T e' τ r o l : ℝ} (hT : 100 ≤ T) (h
   set x := 2 * r + 2 * τ with hxDef
   have hx0 : 0 ≤ x := by linarith
   have hx : x ≤ 4 * t ^ 10 := by linarith
-  set F := conditionalEntropy_le_error_bound x (4 * T) with hFEq5
+  set F := entropyScale x (4 * T) with hFEq5
   have hF0 : 0 ≤ F := Real.sqrt_nonneg _
   have hH : Real.binEntropy x ≤ 41 * t ^ 9 := binEntropy_le_small hT hx0 hx
   have hXMulLe : x * (4 * T) ≤ 16 * t ^ 9 := by
@@ -115,7 +115,7 @@ theorem entropy_error_le_three_eighths {T e' τ r o l : ℝ} (hT : 100 ≤ T) (h
   have hFSqLe : F ^ 2 ≤ 57 * t ^ 9 := by
     have hle : F ≤ √(57 * t ^ 9) := by
       rw [hFEq5]
-      unfold conditionalEntropy_le_error_bound
+      unfold entropyScale
       exact Real.sqrt_le_sqrt (by linarith)
     have := pow_le_pow_left₀ hF0 hle 2
     rwa [Real.sq_sqrt (by positivity)] at this

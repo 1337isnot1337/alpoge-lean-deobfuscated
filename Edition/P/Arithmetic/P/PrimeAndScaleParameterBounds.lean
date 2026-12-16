@@ -260,7 +260,7 @@ theorem scale_bounds : ScaleBounds := by
     rw [firstErrorBound]; unfold ArithmeticCore.Scale3.invLogPow; rw [hP]; simp only [inv_pow]; field_simp; ring
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, fun k => twice_budget_mul_pow_le_next (by linarith) k, ?_⟩
   · rw [← NNReal.coe_le_coe, NNReal.coe_one, hWidthEq]; nlinarith
-  · rw [hWidthEq, auxiliary_structure_of_components, pow_add]
+  · rw [hWidthEq, errorScaleFactor, pow_add]
     nlinarith [mul_le_mul_of_nonneg_right (show 1616 * (n : ℝ) ≤ tOfScale s ^ 2 by linarith)
       (show (0 : ℝ) ≤ tOfScale s ^ (2 * a) by positivity)]
   · have hl : tOfScale s ^ ((12 * a + 12) * (n + 1) + 9) ≤ s.lam :=
@@ -269,7 +269,7 @@ theorem scale_bounds : ScaleBounds := by
       rw [firstErrorBound]; unfold ArithmeticCore.Scale3.invLogPow; simp only [inv_pow]; field_simp; ring
     rw [he]
     exact mul_le_mul_of_nonneg_left hl (by rw [firstErrorBound]; unfold ArithmeticCore.Scale3.invLogPow; positivity)
-  · rw [hEncodingProdEq, Real.sqrt_sq (by positivity), auxiliary_structure_of_components, ← pow_mul, ← mul_pow, mul_inv_cancel₀ hEncodingPos.ne',
+  · rw [hEncodingProdEq, Real.sqrt_sq (by positivity), errorScaleFactor, ← pow_mul, ← mul_pow, mul_inv_cancel₀ hEncodingPos.ne',
         one_pow]
   · rw [← hWidthGapEq]
     exact mul_le_mul_of_nonneg_left (variance_sub_le_sub hEtaNonneg (by linarith) (by linarith)) (by linarith)

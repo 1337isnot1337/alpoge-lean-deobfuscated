@@ -140,26 +140,26 @@ theorem _root_.BoundContext.Over.exists_prime_of_valuation2 {k Ω τ : Type} [Fi
   have l := (O.valuation_le_one_iff _).2 (m P)
   have e := O.valuation_lt_one_iff ⟨_, m P⟩
   exact ⟨l, e, (not_congr e).trans (not_lt.trans ⟨l.antisymm, fun e => e.ge⟩)⟩
-theorem eventually_rep_ultraOrbit (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) : ∀ᶠ i in σ.U, (fun j => σ.rep (σ.relfinrank_bounds_of_orbit_card S x n j) i) = S.map_mem2^[n i] x :=
+theorem eventually_rep_ultraOrbit (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) : ∀ᶠ i in σ.U, (fun j => σ.rep (σ.iteratePoint S x n j) i) = S.map_mem2^[n i] x :=
   (eventually_all.2 fun j => σ.rep_coe fun i => S.map_mem2^[n i] x j).mono fun _ h => funext h
-theorem maxValuation_ultraOrbit_eq_one (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (q : σ.asymptoticallyBoundedPoints) (hx : S.HasDenseRange x) : maxValuation2 (σ.placeSubring2 q) (σ.relfinrank_bounds_of_orbit_card S x n) = 1 := by
-  have e : ∀ m, maxValuation2 (σ.placeSubring2 q) (σ.relfinrank_bounds_of_orbit_card S x m) = 1 ↔ ∀ᶠ i in σ.U, maxValuation2 (q.1 i).1 (S.map_mem2^[m i] x) = 1 := fun m => by
-    obtain ⟨a, h1, h2⟩ := σ.exists_maxValuation_eq_eventually q (σ.relfinrank_bounds_of_orbit_card S x m)
+theorem maxValuation_ultraOrbit_eq_one (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (q : σ.asymptoticallyBoundedPoints) (hx : S.HasDenseRange x) : maxValuation2 (σ.placeSubring2 q) (σ.iteratePoint S x n) = 1 := by
+  have e : ∀ m, maxValuation2 (σ.placeSubring2 q) (σ.iteratePoint S x m) = 1 ↔ ∀ᶠ i in σ.U, maxValuation2 (q.1 i).1 (S.map_mem2^[m i] x) = 1 := fun m => by
+    obtain ⟨a, h1, h2⟩ := σ.exists_maxValuation_eq_eventually q (σ.iteratePoint S x m)
     rw [h1, (σ.placeSubring_valuation_iff q a).1]
     exact eventually_congr ((h2.and (σ.eventually_rep_ultraOrbit S x m)).mono fun i h => by rw [← h.1, h.2])
   refine (e n).2 (σ.eventually_of_induction (fun i m => maxValuation2 (q.1 i).1 (S.map_mem2^[m] x) = 1) ((e fun _ => 0).1 ?_) (fun m h =>
     (e fun i => m i + 1).1 ?_) n)
   · obtain ⟨j, hj⟩ := Function.ne_iff.1 (S.iterate_ne_zero_of_has_dense_range hx 0)
     exact le_antisymm (Finset.sup_le fun j _ => ((σ.placeSubring2 q).valuation_le_one_iff _).2 (σ.placeSubring_over q (x j)))
-      (((σ.placeSubring_over q).valuation_algebraMap_eq_one9 hj).ge.trans (Finset.le_sup (f := fun j => (σ.placeSubring2 q).valuation (σ.relfinrank_bounds_of_orbit_card S x (fun _ => 0) j))
+      (((σ.placeSubring_over q).valuation_algebraMap_eq_one9 hj).ge.trans (Finset.le_sup (f := fun j => (σ.placeSubring2 q).valuation (σ.iteratePoint S x (fun _ => 0) j))
         (Finset.mem_univ j)))
   · rw [← map_ultraOrbit_eq_succ, (S.sup_norm_scheme_map (σ.on_ultraOrbit S hx.1 m) _ (σ.placeSubring_over q)).1, (e m).2 h, one_pow]
 theorem exists_mem_valuation_eq_one (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (D) (q : σ.asymptoticallyBoundedPoints) (hx : S.HasDenseRange x) (hD : S.IsPrimeDivisor D) (h : S.IsExceptional D) :
-    ∃ P ∈ D, (σ.placeSubring2 q).valuation (aeval (σ.relfinrank_bounds_of_orbit_card S x n) P) = 1 := by
+    ∃ P ∈ D, (σ.placeSubring2 q).valuation (aeval (σ.iteratePoint S x n) P) = 1 := by
   have hS : S.ShiftChainCondition := fun p hp h => (Nat.cast_ne_zero.2 hp.ne_zero h).elim
   choose G hG using fun D : Ideal S.R => (IsNoetherian.noetherian D : D.FG)
-  choose p hp hp' using fun m => (σ.placeSubring_over q).exists_prime_of_valuation2 (y := σ.relfinrank_bounds_of_orbit_card S x m) fun j => ((σ.placeSubring2 q).valuation_le_one_iff _).1
-    ((Finset.le_sup (f := fun j => (σ.placeSubring2 q).valuation (σ.relfinrank_bounds_of_orbit_card S x m j)) (Finset.mem_univ j)).trans_eq (σ.maxValuation_ultraOrbit_eq_one S x m q hx))
+  choose p hp hp' using fun m => (σ.placeSubring_over q).exists_prime_of_valuation2 (y := σ.iteratePoint S x m) fun j => ((σ.placeSubring2 q).valuation_le_one_iff _).1
+    ((Finset.le_sup (f := fun j => (σ.placeSubring2 q).valuation (σ.iteratePoint S x m j)) (Finset.mem_univ j)).trans_eq (σ.maxValuation_ultraOrbit_eq_one S x m q hx))
   have e : ∀ m, (∀ D ∈ {D | S.IsPrimeDivisor D ∧ S.IsExceptional D}, ¬ D ≤ p m) ↔ ∀ᶠ i in σ.U, ∀ D ∈ {D | S.IsPrimeDivisor D ∧ S.IsExceptional D},
       ∃ P ∈ (G D : Set S.R), (q.1 i).v (aeval (S.map_mem2^[m i] x) P) = 1 := fun m => by
     rw [eventually_all_finite (S.finite_divisors_finitePreimages hS)]
@@ -276,8 +276,8 @@ structure PlaceSystem : Type 1 where
   zero : ∀ (ι : Type) [Fintype ι] (a : ι → σ.Q) (i : ι) (M : ℕ), a i ≠ 0 →
     M * mass {q | (O q).valuation (a i) ≤ (O q).valuation (ϖ q) ^ M * maxValuation2 (O q) a} ≤ σ.indicatorWeight a
   reductionDefect : ∀ (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (D) (q), S.HasDenseRange x → S.IsPrimeDivisor D → S.IsExceptional D →
-    ∃ P ∈ D, (O q).valuation (aeval (σ.relfinrank_bounds_of_orbit_card S x n) P) = 1
-  prim : ∀ (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (q), S.HasDenseRange x → maxValuation2 (O q) (σ.relfinrank_bounds_of_orbit_card S x n) = 1
+    ∃ P ∈ D, (O q).valuation (aeval (σ.iteratePoint S x n) P) = 1
+  prim : ∀ (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (q), S.HasDenseRange x → maxValuation2 (O q) (σ.iteratePoint S x n) = 1
 
 def canonicalPlaceSystem : σ.PlaceSystem where
   P := σ.asymptoticallyBoundedPoints

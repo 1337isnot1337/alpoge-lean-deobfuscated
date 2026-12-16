@@ -57,7 +57,7 @@ namespace InfiniteDepthScaling
 variable (dep) (s : InfiniteDepthScaling) [Fintype ι] [DecidableEq ι] {V : Type} [Zero V]
 def volume3 (β : SignedDigitExpansion dep) (α : ℝ) : StageDatum dep V := ⟨0, Pi.single β 1, Pi.single β 1, α⟩
 def cut2 (ω : ι → ℝ≥0) (γ : ℝ) : StageDatum dep V := ⟨0, 0, fun β => ω (SignedDigitExpansion.slot β), γ * s.N⟩
-def controlled_approx_of_same_point (z : V) (T : Finset ι) (θ : ℝ) : StageDatum dep V :=
+def slotSubsetStageDatum (z : V) (T : Finset ι) (θ : ℝ) : StageDatum dep V :=
   ⟨z, fun β => if SignedDigitExpansion.slot β ∈ T then 1 else 0, 0, coordinateCountOverSlots dep T * s.A - θ * s.N⟩
 def slotCell (β : SignedDigitExpansion dep) : LatticeExpression (StageDatum dep V) := .atom (volume3 dep β s.A) ⊓ .atom ⟨0, 0, Pi.single β 1, 0⟩
 def M : LatticeExpression (StageDatum dep V) :=
@@ -68,7 +68,7 @@ def CoordPolynomial : LatticeExpression (StageDatum dep V) :=
   M dep s ⊓ .joinExpressions (.atom (cut2 dep s 1 1)) ((Finset.univ : Finset (SignedDigitExpansion dep)).toList.map fun β =>
     .atom (volume3 dep β (s.A + s.ε * s.N)))
 def S : Constraint ι V → LatticeExpression (StageDatum dep V)
-  | .t z T θ => (M dep s ⊓ .atom (controlled_approx_of_same_point dep s z T θ)) ⊔ CoordPolynomial dep s
+  | .t z T θ => (M dep s ⊓ .atom (slotSubsetStageDatum dep s z T θ)) ⊔ CoordPolynomial dep s
   | .c ω γ => (M dep s ⊓ .atom (cut2 dep s ω γ)) ⊔ CoordPolynomial dep s
 end InfiniteDepthScaling
 end CoordinateDepths

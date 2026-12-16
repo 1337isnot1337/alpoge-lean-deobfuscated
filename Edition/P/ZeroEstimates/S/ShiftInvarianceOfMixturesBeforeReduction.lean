@@ -37,13 +37,13 @@ theorem mixRows_add_residueLift_top {w : Setup2 L} {c cF : ℕ} {sc : InfiniteDe
       mixRows w.W (fun α => residueLiftMap p (W α)) t ⊞₂ blockX.top w.W := by
   classical
   haveI : w.W.IsDense := w.toExt.isDense
-  obtain ⟨R, _, e, he⟩ := ZeroEstimates.Field.IntegerLiftResidues.exists_equiv_quotient_prod (w.right_independent_of_basis_change 1) p.1.ι hG.dvd
+  obtain ⟨R, _, e, he⟩ := ZeroEstimates.Field.IntegerLiftResidues.exists_equiv_quotient_prod (w.galoisConjugateBasis 1) p.1.ι hG.dvd
   letI : Fintype (𝓞 L ⧸ RingHom.ker p.1.ι) := Fintype.ofSurjective (fun x => (e x).1) fun c => by
     obtain ⟨x, hx⟩ := e.surjective (c, (e 0).2)
     exact ⟨x, by simp only [hx]⟩
-  set E : SampleDomain → κ → 𝓞 L ⧸ RingHom.ker p.1.ι := fun o α => Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.right_independent_of_basis_change 1) (W α o)) with hEDef11
+  set E : SampleDomain → κ → 𝓞 L ⧸ RingHom.ker p.1.ι := fun o α => Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.galoisConjugateBasis 1) (W α o)) with hEDef11
   set Z : SampleDomain → ∀ α, ResidueVector w.D (AlgNumbers (pos α)) := fun o α => X (pos α) o with blockMatrix
-  set f : (∀ α, ResidueVector w.D (AlgNumbers (pos α))) → κ → 𝓞 L ⧸ RingHom.ker p.1.ι := fun z α => Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.right_independent_of_basis_change 1) (z α)) with hF4
+  set f : (∀ α, ResidueVector w.D (AlgNumbers (pos α))) → κ → 𝓞 L ⧸ RingHom.ker p.1.ι := fun z α => Ideal.Quotient.mk (RingHom.ker p.1.ι) (lift2 (w.galoisConjugateBasis 1) (z α)) with hF4
   obtain ⟨-, hWNondeg, hIndepXW⟩ := nondegenerate_pair_iff.1 hG.nondegeneratePair
   have hENondeg : Uniform2 E := by
     have h1 := Locality.nondegenerate_comp_equiv hWNondeg

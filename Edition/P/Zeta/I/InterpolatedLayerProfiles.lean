@@ -50,7 +50,7 @@ def roundingRadius (sc : InfiniteDepthScaling) : ℕ := ⌈scaledHeight2 h * shi
 def matrixBlock {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {Φ : Type} [Fintype Φ] [DecidableEq Φ] {modulus7 : ℕ} [NeZero modulus7] (Q : ℕ) [NeZero Q]
     (J : ∀ x : GridParameters Φ β r, w.VanishingWeights sc modulus7 (segmentStepProfile h η β r k₀ (x.1.2 : ℕ) (x.2 : ℕ))) (α : Φ × Fin (r + 1)) :
     StructuralData w (WeightedStepFiberCompatibility.Box fun _ : Unit × Fin (segmentDegree β r + 1) => Q) :=
-  TransferCertificate.saturated_of_lift_base threePoints_injective (0, 1) (segmentScale h β r) (roundingRadius h β r sc) fun v =>
+  TransferCertificate.averagedStructuralData threePoints_injective (0, 1) (segmentScale h β r) (roundingRadius h β r sc) fun v =>
     StructuralData.smul ((shiftedLevelCount β r : ℝ≥0)⁻¹)
       (GradedFlag.pushNodeFamily (fun _ : Unit × Fin (segmentDegree β r + 1) => Q) (some (threePoints v)) (2 * r : ℝ≥0)
         (GradedFlag.weightedStackFamily (Q := fun _ : Unit × Fin (segmentDegree β r + 1) => modulus7) (2 * r : ℝ≥0) fun b => J (α, b.2)))

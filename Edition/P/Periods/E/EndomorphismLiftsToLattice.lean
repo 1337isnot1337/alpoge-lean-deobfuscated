@@ -30,13 +30,13 @@ theorem endAddHom_isAlgebraicPointMap (f : A.X ⟶ A.X) [IsMonHom f] :
 theorem endAddHom_compatible_points (f : A.X ⟶ A.X) [IsMonHom f]
     (h : Hypotheses.IsAlgebraicPointMap (A := model5 A) (B := model5 A) (endAddHom f : GeometricPoint2 A →+ GeometricPoint2 A))
     (e : AlgNumbers →+* ℂ) (P : Hypotheses.CoordinateFamily (model5 A) (e.comp (algebraMap K AlgNumbers))) :
-    (Hypotheses.hSizeBound8.ext h e rfl rfl P).exists_morphism_of_point_map = P.exists_morphism_of_point_map ≫ f.left := by
-  have hm : Hypotheses.hSizeBound8.exists_morphism_of_point_map h = Limits.pullback.fst _ _ ≫ f.left := Hypotheses.hSizeBound8.ext_of_points
+    (Hypotheses.hSizeBound8.ext h e rfl rfl P).schemeHom = P.schemeHom ≫ f.left := by
+  have hm : Hypotheses.hSizeBound8.pointMapMorphism h = Limits.pullback.fst _ _ ≫ f.left := Hypotheses.hSizeBound8.ext_of_points
     ((Hypotheses.hSizeBound8.morphism_comp_structure h).trans (by
       rw [Category.assoc, Over.w]
       exact Limits.pullback.condition.symm))
     (fun P => (Hypotheses.hSizeBound8.basePoint_comp_morphism h P).trans (by rw [Hypotheses.hSizeBound8.point_lift_fst_assoc]; rfl))
-  change Hypotheses.hSizeBound8.pointToPullback e rfl P ≫ Hypotheses.hSizeBound8.exists_morphism_of_point_map h = _
+  change Hypotheses.hSizeBound8.pointToPullback e rfl P ≫ Hypotheses.hSizeBound8.pointMapMorphism h = _
   rw [hm, Hypotheses.hSizeBound8.point_lift_fst_assoc]
 
 end EndomorphismLifts
@@ -45,19 +45,19 @@ open EndomorphismLifts in
 theorem endomorphism_lifts : EndomorphismLifts := by
   intro K _ A e m c U t u x k Z X f law
   obtain ⟨T, hT⟩ : ∃ T : Matrix (Fin (dim A)) (Fin (dim A)) ℂ, ∀ z,
-      (u (T *ᵥ z)).exists_morphism_of_point_map = (u z).exists_morphism_of_point_map ≫ f.hom.hom.left := by
+      (u (T *ᵥ z)).schemeHom = (u z).schemeHom ≫ f.hom.hom.left := by
     have h := endAddHom_isAlgebraicPointMap (A := A) f.hom.hom
     obtain ⟨T, hT⟩ := exists_linear_lift_of_geometric_hom (A := model5 A) (B := model5 A) (e := e) (t := t) (t' := t)
       (u := u) (u' := u) h ⟨x.1, x.2, x.3, x.4⟩ ⟨x.1, x.2, x.3, x.4⟩
     exact ⟨T, fun z =>
-      (congrArg Hypotheses.CoordinateFamily.exists_morphism_of_point_map (hT z)).symm.trans (endAddHom_compatible_points f.hom.hom h e (u z))⟩
+      (congrArg Hypotheses.CoordinateFamily.schemeHom (hT z)).symm.trans (endAddHom_compatible_points f.hom.hom h e (u z))⟩
   obtain ⟨E, hE⟩ := Z.siegelProof.exists_differential_equiv_rat
   set M := Z.linear⁻¹ * T * Z.linear with hM
   let real : V (Fin (dim A)) →ₗ[ℝ] V (Fin (dim A)) :=
     E.symm.toLinearMap ∘ₗ (M.mulVecLin.restrictScalars ℝ) ∘ₗ E.toLinearMap
   have hRealCond (a) : remaining_condition Z.Ω (real a) = M *ᵥ remaining_condition Z.Ω a := by
     simp [real, ← hE]
-  have hCoverEq (a) : (Z.cover (real a)).exists_morphism_of_point_map = (Z.cover a).exists_morphism_of_point_map ≫ f.hom.hom.left := by
+  have hCoverEq (a) : (Z.cover (real a)).schemeHom = (Z.cover a).schemeHom ≫ f.hom.hom.left := by
     rw [Z.coverEq, Z.coverEq, hRealCond, mulVec_mulVec, hM, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
       mul_nonsing_inv _ Z.det_ne_zero.isUnit, Matrix.one_mul, ← mulVec_mulVec, hT]
   have hcov (a) : Z.cover (real a) = endAddHom f.hom.hom (Z.cover a) := CoordinateFamily.ext (hCoverEq a)

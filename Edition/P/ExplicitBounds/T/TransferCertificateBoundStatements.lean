@@ -47,7 +47,7 @@ def BoxExpressionNaturality : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq 
   (S S' : Type) [CommRing S] [CommRing S'] (f : S →+* S') (z : ColumnExchange (σ ⊕ Fin r) s s' r' S),
   (∀ i, κ.leadCoordinate (z.map f) i = f (κ.leadCoordinate z i)) ∧ κ.base_proof (z.map f) = f (κ.base_proof z) ∧
     (∀ i, κ.chartCoordinate (z.map f) i = Prod.map f (Prod.map f id) (κ.chartCoordinate z i)) ∧
-    κ.auxiliary_structure_of_components (z.map f) D W l' = Prod.map f (Prod.map f id) (κ.auxiliary_structure_of_components z D W l')
+    κ.scaledQuotientTuple (z.map f) D W l' = Prod.map f (Prod.map f id) (κ.scaledQuotientTuple z D W l')
 
 def UniversalBoxPolynomialBounds : Prop := PolynomialBoundProperties → ∀ (σ : Type) [Fintype σ] [DecidableEq σ]
     (s s' r r' D W l' : ℕ)
@@ -56,7 +56,7 @@ def UniversalBoxPolynomialBounds : Prop := PolynomialBoundProperties → ∀ (σ
   let b := auxDegreeBound2 (card σ + r) W D l'
   (∀ i, Bounded2 b (κ.leadCoordinate z i)) ∧ Bounded2 b (κ.base_proof z) ∧
     (∀ i, Bounded2 b (κ.chartCoordinate z i).1 ∧ Bounded2 b (κ.chartCoordinate z i).2.1) ∧
-    Bounded2 b (κ.auxiliary_structure_of_components z D W l').1 ∧ Bounded2 b (κ.auxiliary_structure_of_components z D W l').2.1
+    Bounded2 b (κ.scaledQuotientTuple z D W l').1 ∧ Bounded2 b (κ.scaledQuotientTuple z D W l').2.1
 
 def BoundedAgreementCount : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (s s' r W : ℕ),
   {κ : GaussianRayAgreement σ s s' r | κ.isAdmissibleKind W}.Finite ∧

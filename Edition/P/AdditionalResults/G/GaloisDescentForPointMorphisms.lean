@@ -50,13 +50,13 @@ theorem exists_complex_aut_of_embeddings {Ω : Type} [Field Ω] {e e' : AlgNumbe
 
 variable {A B : AbelianVariety3 K} {φ : GeometricPoint2 A →+ GeometricPoint2 B}
 
-theorem galoisTwist_comp_morphism_eq (h : IsGaloisAlgebraicPointMap φ) (g : absoluteGaloisGroup K) : hSizeBound8.slotDegree A g ≫ hSizeBound8.exists_morphism_of_point_map h.alg = hSizeBound8.exists_morphism_of_point_map h.alg :=
+theorem galoisTwist_comp_morphism_eq (h : IsGaloisAlgebraicPointMap φ) (g : absoluteGaloisGroup K) : hSizeBound8.slotDegree A g ≫ hSizeBound8.pointMapMorphism h.alg = hSizeBound8.pointMapMorphism h.alg :=
   hSizeBound8.ext_of_points ((hSizeBound8.galoisTwist_morphism_comp_structure h.alg rfl).trans (hSizeBound8.morphism_comp_structure h.alg).symm) fun P => by
     rw [← smul_inv_smul g P, hSizeBound8.galoisTwist_comp_morphism_point h.alg rfl, hSizeBound8.basePoint_comp_morphism, smul_inv_smul, ← h.smul,
       smul_inv_smul]
 
 theorem comp_alg_eq_of_fst_eq (h : IsGaloisAlgebraicPointMap φ) {Ω : Type} [Field Ω] {a b : Spec (.of Ω) ⟶ hSizeBound8.baseChangedScheme A}
-    (e : a ≫ pullback.fst _ _ = b ≫ pullback.fst _ _) : a ≫ hSizeBound8.exists_morphism_of_point_map h.alg = b ≫ hSizeBound8.exists_morphism_of_point_map h.alg := by
+    (e : a ≫ pullback.fst _ _ = b ≫ pullback.fst _ _) : a ≫ hSizeBound8.pointMapMorphism h.alg = b ≫ hSizeBound8.pointMapMorphism h.alg := by
   obtain ⟨⟨e₁⟩, h₁⟩ := Spec.map_surjective (a ≫ pullback.snd _ _)
   obtain ⟨⟨e₂⟩, h₂⟩ := Spec.map_surjective (b ≫ pullback.snd _ _)
   change specMap2 e₁ = _ at h₁
@@ -83,7 +83,7 @@ theorem exists_model_morphism_of_galois_algebraic (h : IsGaloisAlgebraicPointMap
   let p := pullback.fst A.X.hom (specMap2 (algebraMap K AlgNumbers))
   have : IsLocallyNoetherian (hSizeBound8.baseChangedScheme A) :=
     LocallyOfFiniteType.isLocallyNoetherian (pullback.snd A.X.hom (specMap2 (algebraMap K AlgNumbers)))
-  have k : pullback.fst p p ≫ hSizeBound8.exists_morphism_of_point_map h.alg = pullback.snd p p ≫ hSizeBound8.exists_morphism_of_point_map h.alg :=
+  have k : pullback.fst p p ≫ hSizeBound8.pointMapMorphism h.alg = pullback.snd p p ≫ hSizeBound8.pointMapMorphism h.alg :=
     ext_of_fromSpecResidueField_eq _ _ B.X.hom Set.univ dense_univ
       (fun x _ => by
         rw [← Category.assoc, ← Category.assoc]
@@ -91,12 +91,12 @@ theorem exists_model_morphism_of_galois_algebraic (h : IsGaloisAlgebraicPointMap
           rw [Category.assoc, Category.assoc, pullback.condition]))
       (by rw [Category.assoc, Category.assoc, hSizeBound8.morphism_comp_structure, ← pullback.condition,
         pullback.condition_assoc])
-  let f := EffectiveEpi.desc p (hSizeBound8.exists_morphism_of_point_map h.alg) fun a b e => by
+  let f := EffectiveEpi.desc p (hSizeBound8.pointMapMorphism h.alg) fun a b e => by
     rw [← pullback.lift_fst a b e, Category.assoc, k, pullback.lift_snd_assoc]
-  have hf : p ≫ f = hSizeBound8.exists_morphism_of_point_map h.alg := EffectiveEpi.fac _ _ _
+  have hf : p ≫ f = hSizeBound8.pointMapMorphism h.alg := EffectiveEpi.fac _ _ _
   refine ⟨Over.homMk f (by rw [← cancel_epi p, reassoc_of% hf, hSizeBound8.morphism_comp_structure, pullback.condition]),
     fun P => Over.OverMorphism.ext ?_⟩
-  change (φ P).exists_morphism_of_point_map = P.exists_morphism_of_point_map ≫ f
+  change (φ P).schemeHom = P.schemeHom ≫ f
   rw [← hSizeBound8.basePoint_comp_morphism h.alg, ← hf, hSizeBound8.point_lift_fst_assoc]
 
 end CommutantGeneratedBound

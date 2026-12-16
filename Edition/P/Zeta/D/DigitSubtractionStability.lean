@@ -75,11 +75,11 @@ theorem dist_pair_sub_digits_le : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensi
       _ ≤ E.sc.T ^ 2 := le_self_pow₀ hOneLeT (by norm_num)
   have hBaseChangeNe : ∀ i, prob (fun o => E.w.galoisIntegerLift 1 (fun ω j => X i ω j - (((D i ω j).val : ℕ) : ZMod (q i))) o ≠
       (1 : 𝓞 L) * E.w.galoisIntegerLift 1 (X i) o + (fun (i : ι) (z : ι → ResidueVector E.w.D (E.P ^ r)) =>
-        -(ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (z i))) i ((fun o (i : ι) => D i o) o)) ≤ E.sc.τ / 8 := by
+        -(ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (z i))) i ((fun o (i : ι) => D i o) o)) ≤ E.sc.τ / 8 := by
     intro i
-    have hind : AuxiliaryTheory.PrimeCoordinates.Indep (X i) (fun ω => -(ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (D i ω))) :=
+    have hind : AuxiliaryTheory.PrimeCoordinates.Indep (X i) (fun ω => -(ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (D i ω))) :=
       (nondegenerate_pair_iff.1 (hNondegXD i)).2.2.mono (fun ω ω' h => h) (fun ω ω' h => by rw [h])
-    have hB : ∀ ω j, |(((E.w.right_independent_of_basis_change 1).repr (-(ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (D i ω))) j : ℤ) : ℝ)| ≤
+    have hB : ∀ ω j, |(((E.w.galoisConjugateBasis 1).repr (-(ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (D i ω))) j : ℤ) : ℝ)| ≤
         ((E.P ^ r : ℕ) : ℝ) := by
       intro ω j
       rw [map_neg, Finsupp.neg_apply, NegLiftShift.basis_repr_integerLift]
@@ -87,19 +87,19 @@ theorem dist_pair_sub_digits_le : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensi
       push_cast
       rw [abs_neg, abs_of_nonneg (by positivity)]
       exact_mod_cast this.le
-    have hp := ZeroEstimates.Field.Quantitative2.LowerBound.ModulusSelection3.prob_integerLift_shift_ne_le (E.w.right_independent_of_basis_change 1)
+    have hp := ZeroEstimates.Field.Quantitative2.LowerBound.ModulusSelection3.prob_integerLift_shift_ne_le (E.w.galoisConjugateBasis 1)
       (Locality.nondegenerate_fst_of_pair (hNondegXD i)) hind hB
     refine le_trans (le_of_eq ?_) (hp.trans (NegLiftShift.card_mul_pow_div_le_tau_div_eight E (hq i) hc hZT))
     congr 1
     funext ω
-    simp only [ZeroEstimates.Field.Quantitative2.Setup2.galoisIntegerLift, one_mul, NegLiftShift.sub_val_eq_shift_neg_lift (E.w.right_independent_of_basis_change 1), ← sub_eq_add_neg]
+    simp only [ZeroEstimates.Field.Quantitative2.Setup2.galoisIntegerLift, one_mul, NegLiftShift.sub_val_eq_shift_neg_lift (E.w.galoisConjugateBasis 1), ← sub_eq_add_neg]
   have hν : (Fintype.card ι : ℝ) ≤ E.sc.T :=
     le_trans hι (le_trans (pow_le_pow_right₀ hOneLeZ (by omega : κ ≤ κ + k + 6)) hZc)
   have key := ZetaTheory.RealizationSystem.dist_gather_box_sum_affine_le E.ℛ hν hc
     (fun i => ⟨(hb2 i).1, (hb2 i).2.1, E.g, E.width_params_exist, E.hAdmit, (hb2 i).2.2.2.1⟩)
     (fun i => (hb2 i).2.2.2.2) (fun i => (hb2 i).2.2.2.2) (X := X)
     (X' := fun i ω j => X i ω j - (((D i ω j).val : ℕ) : ZMod (q i))) hXD hX' hH (fun _ => 1)
-    (fun _ => Or.inl rfl) (fun i z => -(ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (z i))) hBaseChangeNe
+    (fun _ => Or.inl rfl) (fun i z => -(ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (z i))) hBaseChangeNe
   unfold ZeroDensityData2.combinedOutput
   rw [dist_comm]
   refine key.trans ?_

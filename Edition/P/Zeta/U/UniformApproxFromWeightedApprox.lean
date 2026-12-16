@@ -32,7 +32,7 @@ theorem hasUniformApprox_of_weighted {w : Setup2 L} {ω : PrimeWeights2} {S : �
     obtain ⟨I, hI⟩ := Loc.comp hX.1 fun v => v α.1
     exact ⟨I, fun o o' ho => by
       have h' : X α.1 o = X α.1 o' := hI ho
-      show α.2 • lift2 (w.right_independent_of_basis_change 1) (X α.1 o) = α.2 • lift2 (w.right_independent_of_basis_change 1) (X α.1 o')
+      show α.2 • lift2 (w.galoisConjugateBasis 1) (X α.1 o) = α.2 • lift2 (w.galoisConjugateBasis 1) (X α.1 o')
       rw [h']⟩
   have key := Setup2.HasWeightedApprox.move hst hω hV h g
   have e : scaledComponent w X' = fun α => rename2 g (scaledComponent w X α) := by

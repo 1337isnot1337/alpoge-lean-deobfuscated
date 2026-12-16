@@ -14,14 +14,14 @@ namespace UniformPoints2
 open MvPolynomial IntermediateField Set GT
 open Filter hiding map
 open UniformBounds2 (TranscendenceBasisWithDualDerivations TaggedIndex HasPointsOnFGSubalgebras ForAllFieldExtensions ForAllDerivationBases ForAllAlgClosedCharZero PrimeDefects)
-open SmoothHypersurfaces2.Vojta (Val HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input hundred_le_lam HasComputableWitness)
+open SmoothHypersurfaces2.Vojta (Val HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input scaledAndReciprocalFamily HasComputableWitness)
 open BoundContext (defectIdeal)
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 open Complexes.FirstOrder3
 section cmFieldPropertiesProof
 variable {k K L ι σ : Type} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L] [Fintype ι] {N r s C p c : ℕ}
 def CertificateConditions (E b m : ℕ) (τ : Fin p → L) (u : Fin c → Fin p → L) (f : L) : Prop := 0 < p ∧ p ≤ b ∧ c ≤ b ∧ m ≤ b ∧ GridBoundary E τ ∧ f ≠ 0 ∧ (∀ a, τ a ≠ 0) ∧ ∃ v : Fin c → Fin p → Fin p → L,
-  (∀ j, base_scale_input (u j) (v j) ≠ 0 ∧ ∀ i, HasBoundedImplicitDerivative b τ (u j i) fun a => v j a i) ∧ RestrictsWithDiagonal b (fun _ : Unit => (0 : L)) (fun j => hundred_le_lam (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1) fun _ _ => 0
+  (∀ j, base_scale_input (u j) (v j) ≠ 0 ∧ ∀ i, HasBoundedImplicitDerivative b τ (u j i) fun a => v j a i) ∧ RestrictsWithDiagonal b (fun _ : Unit => (0 : L)) (fun j => scaledAndReciprocalFamily (base_scale_input (u j) (v j) ^ m / f) τ (u j) 1) fun _ _ => 0
 variable (L) in
 def Lang2 (E : ℕ → ℕ) : Prop := ∀ b m p c (τ : Fin p → L) (u : Fin c → Fin p → L) f, ¬ CertificateConditions (E b) b m τ u f
 def HasRationalCertificate (E b n : ℕ) (y : ι → L) : Prop := ∃ m p c, ∃ (τ : Fin p → L) (u : Fin c → Fin p → L) (f : L), CertificateConditions E b m τ u f ∧ HasBoundedRationalExpression n y f ∧ ∀ i, HasBoundedRationalExpression n y (τ i) ∧ ∀ j, HasBoundedRationalExpression n y (u j i)

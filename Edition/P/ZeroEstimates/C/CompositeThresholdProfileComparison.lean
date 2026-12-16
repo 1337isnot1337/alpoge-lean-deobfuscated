@@ -58,12 +58,12 @@ theorem shiftRatio_mul_ratio_eq (m : ℕ) {wd r : ℝ} (hVarPos : 0 < wd) (hr : 
   field_simp
   ring
 
-theorem iterateBound_max_zero (γ e : ℝ) (N : ℕ) : ThresholdIteration.iterate_bound_of_nonneg_gain (max γ 0) e N = ThresholdIteration.iterate_bound_of_nonneg_gain γ e N := by
-  unfold ThresholdIteration.iterate_bound_of_nonneg_gain
+theorem iterateBound_max_zero (γ e : ℝ) (N : ℕ) : ThresholdIteration.thresholdIterate (max γ 0) e N = ThresholdIteration.thresholdIterate γ e N := by
+  unfold ThresholdIteration.thresholdIterate
   rw [show ThresholdIteration.doubleLowerThreshold (max γ 0) e = ThresholdIteration.doubleLowerThreshold γ e from funext (threshold_max_gain_zero γ e)]
 
 theorem shiftRatio_mul_iterateBound (γ : ℝ) (B N i : ℕ) :
-    bandGain B * ThresholdIteration.iterate_bound_of_nonneg_gain γ (1 / (2 * ((B : ℝ) + 5))) N i = ThresholdIteration.iterate_bound_of_nonneg_gain (bandGain B * γ) (bandStep B) N i := by
+    bandGain B * ThresholdIteration.thresholdIterate γ (1 / (2 * ((B : ℝ) + 5))) N i = ThresholdIteration.thresholdIterate (bandGain B * γ) (bandStep B) N i := by
   rw [← shiftRatio_mul_inv_eq_invStep B, iterateBound_smul (shiftRatio_pos B)]
   simp only [Pi.smul_apply, smul_eq_mul]
 

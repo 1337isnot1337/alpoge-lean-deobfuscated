@@ -103,13 +103,13 @@ def polynomialOfWordCoefficients (a : (Fin e → ι) → Q) : MvPolynomial ι Q 
 theorem word_polynomial_isHomogeneous (a : (Fin e → ι) → Q) : (polynomialOfWordCoefficients a).IsHomogeneous e :=
   IsHomogeneous.sum _ _ _ fun w _ => isHomogeneous_monomial _ (word_exponent_degree w)
 
-theorem eval_word_polynomial (y : ι → Q) (a : (Fin e → ι) → Q) : eval y (polynomialOfWordCoefficients a) = a ⬝ᵥ degree_le_of_bounded_shear e y := by
+theorem eval_word_polynomial (y : ι → Q) (a : (Fin e → ι) → Q) : eval y (polynomialOfWordCoefficients a) = a ⬝ᵥ tensorPower e y := by
   rw [polynomialOfWordCoefficients, map_sum]
   refine Finset.sum_congr rfl fun w _ => ?_
   have h1 : (∏ s, X (w s) : MvPolynomial ι Q) = monomial (wordExponent w) 1 := (monomial_sum_one _ _).symm
   have h : monomial (wordExponent w) (a w) = C (a w) * ∏ s, X (w s) := by rw [h1, C_mul_monomial, mul_one]
   rw [h, map_mul, eval_C, map_prod]
-  simp only [eval_X, degree_le_of_bounded_shear]
+  simp only [eval_X, tensorPower]
 
 open Classical in
 theorem coeff_monomial_mul_word_polynomial (a : (Fin e → ι) → Q) (γ α : ι →₀ ℕ) :

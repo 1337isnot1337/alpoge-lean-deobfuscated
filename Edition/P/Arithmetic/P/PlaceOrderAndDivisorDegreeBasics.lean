@@ -216,7 +216,7 @@ theorem Divisor2.assemble_apply (φ : Place5 k F → ℤ) (h : (Function.support
   rw [dif_pos h]
   rfl
 
-theorem principal_divisor_apply2 (hDataZ : orderFiniteSupport) {f : F} (hf : f ≠ 0) (P : Place5 k F) : isBetweenAt_of_affine k f P = P.order3 f :=
+theorem principal_divisor_apply2 (hDataZ : orderFiniteSupport) {f : F} (hf : f ≠ 0) (P : Place5 k F) : principalDivisor k f P = P.order3 f :=
   Divisor2.assemble_apply _ (hDataZ k F f hf) P
 
 end ArithmeticCore.ValuedFunctionFields

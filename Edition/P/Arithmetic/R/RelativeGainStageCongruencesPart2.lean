@@ -139,7 +139,7 @@ theorem eval_stage_coordinate_polynomial {d : ℕ} (e : ι ≃ Fin d) (ρ : κ �
     simp [eval_rename, Function.comp_def]
 
 theorem conic_param_grid_vertex (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (i : Fin s)
-    (g : ι → Fin (b_le_T2 ι n s k + 1)) (l : AuxiliaryBounds ι κ φ s) :
+    (g : ι → Fin (vertexInputBound ι n s k + 1)) (l : AuxiliaryBounds ι κ φ s) :
     vertexInput (s := s) (k := k) n z ρ u (.inr (.inr (i, g))) l = family_residue_sum_mem ρ u i (fun m => (g m : ℤ)) l := by
   rcases l with m | c | ⟨j, f⟩ | ⟨j, m⟩ | u'
   all_goals first
@@ -171,8 +171,8 @@ theorem conic_param_eq_on_base_slots (z : ι → ℤ) (ρ : κ → MvPolynomial 
   rcases l with m | c | ⟨j', f⟩ | ⟨j', m⟩ | u' <;> simp [baseConstraintSlots] at hl <;> rfl
 
 theorem near_integer_conic_param_congr (hn : 0 < n) {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ}
-    {y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u))
-    {v w : VertexInputIndex ι s (b_le_T2 ι n s k)} {l : AuxiliaryBounds ι κ φ s}
+    {y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u))
+    {v w : VertexInputIndex ι s (vertexInputBound ι n s k)} {l : AuxiliaryBounds ι κ φ s}
     (h : vertexInput (s := s) (k := k) n z ρ u v l = vertexInput (s := s) (k := k) n z ρ u w l) :
     y' v l ≡ y' w l [ZMOD (p : ℤ) ^ coordinateDepth ι κ φ n s l] :=
   ((hy v l).trans (by rw [h]; exact (hy w l).symm)).of_dvd (pow_dvd_pow _ (coordinate_depth_le_n2 hn l))
@@ -183,14 +183,14 @@ section main
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]
 
 theorem stage_submodule_le_of_near_integer2 (h1f : TranslatedWeightCongruenceMonotonicity) (hn : 0 < n) {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
-    {u : ℕ → φ → MvPolynomial ι ℤ} {N : ℝ} {y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ}
+    {u : ℕ → φ → MvPolynomial ι ℤ} {N : ℝ} {y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ}
     (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u)) (i : Fin s) :
     expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (baseConstraint (ι := ι) (φ := φ) (s := s) (k := k) κ n) ≤
       expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint (ι := ι) (φ := φ) (k := k) κ n i) :=
   expression_submodule_t_le_of_mod_eq h1f (base_constraint_slots_subset_stage_slots3 i) (fun l hl => near_integer_conic_param_congr hn hy (conic_param_eq_on_base_slots z ρ u i l hl))
 
 theorem base_submodule_le_of_near_integer (h1f : TranslatedWeightCongruenceMonotonicity) (hn : 0 < n) {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
-    {u : ℕ → φ → MvPolynomial ι ℤ} {N : ℝ} {y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ}
+    {u : ℕ → φ → MvPolynomial ι ℤ} {N : ℝ} {y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ}
     (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u)) {i j : Fin s} (h : j ≤ i) :
     expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint (ι := ι) (φ := φ) (k := k) κ n j) ≤
       expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint (ι := ι) (φ := φ) (k := k) κ n i) :=
@@ -201,7 +201,7 @@ theorem stage_gain_bound_of_near_integer (h1f : TranslatedWeightCongruenceMonoto
     {u : ℕ → φ → MvPolynomial ι ℤ}
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c))
     (hu : ∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) (hp : Size2.sz k < p) {N : ℝ} (hN : (Size2.sz k : ℝ) ≤ N)
-    {y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u))
+    {y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (hy : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u))
     (i : Fin s) :
     expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (product_le_sections (ι := ι) (φ := φ) (k := k) κ n i) ≤
       expressionSubmodule p (coordinateDepth ι κ φ n s) N y' (stageConstraint (ι := ι) (φ := φ) (k := k) κ n i) := by
@@ -236,7 +236,7 @@ theorem stage_gain_bound_of_near_integer (h1f : TranslatedWeightCongruenceMonoto
     intro ω hω
     let g₀ : ι → Fin (homogeneous_vanish_of_generic ι n s k + 1) := fun m =>
       ⟨(ω (Fintype.equivFin ι m)).toNat, Nat.lt_succ_of_le (Int.toNat_le.2 (hω _).2)⟩
-    let g : ι → Fin (b_le_T2 ι n s k + 1) := extendGridIndex2 g₀
+    let g : ι → Fin (vertexInputBound ι n s k + 1) := extendGridIndex2 g₀
     have hg : ∀ m, (g m : ℤ) = ω (Fintype.equivFin ι m) := fun m => Int.toNat_of_nonneg (hω _).1
     have hOmegaEq : ω = fun a => (g ((Fintype.equivFin ι).symm a) : ℤ) := by
       funext a
@@ -379,7 +379,7 @@ theorem stage_relative_dimension_gain_bound2 : StageRelativeDimensionGainBound :
           relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (leftConstraintExpr κ n x i) ≤
         (∑ f ∈ Finset.univ.filter (fun f => x.2.2.2 i f = true), dq i f * nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f)) *
           relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n) + 1 / (Size2.sz k : ℝ) := by
-      have h := weighted_rule_gain_le_sum_mul_add_inv (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') (o := (.inl () : VertexInputIndex ι s (b_le_T2 ι n s k)))
+      have h := weighted_rule_gain_le_sum_mul_add_inv (dep := coordinateDepth ι κ φ n s) (N := N) (y := y') (o := (.inl () : VertexInputIndex ι s (vertexInputBound ι n s k)))
         (dp := dp) (R := (Size2.sz k : ℝ))
         (D := relativeDimensionGain p (coordinateDepth ι κ φ n s) N y' (stageConstraint κ n i) (stageExpression2 κ n x i ⊓ product_le_sections κ n i ⊓ baseConstraint κ n)) (hR _ hmem)
         (fun f hf => by obtain ⟨hAtZero3, -, rfl⟩ := List.mem_map.1 hf; rfl)

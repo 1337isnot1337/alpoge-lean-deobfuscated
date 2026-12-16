@@ -46,7 +46,7 @@ theorem iff_lt_card_filter_of_downward {p : ℕ → Prop} [DecidablePred p] {r :
 theorem threshold_unit_family_eq {h₀ : ℕ} (hN : ParameterSet h η β r k₀) (φ : Φ) (i : Fin (r + 1)) (l : Fin (segmentDegree β r + 1))
     (lv : Fin (2 ^ h₀)) :
     binaryDyadicLayers h₀ (shiftedUnitFamily (Φ := Φ) (β := β) (r := r) h η) (((φ, i), l), lv) =
-      WeightSystem.exists_weights_halve_of_truncate (fun k => thresholdCount η β r h₀ (l, lv) k - i) := by
+      WeightSystem.indicatorBelow (fun k => thresholdCount η β r h₀ (l, lv) k - i) := by
   have hl : (l : ℕ) ≤ segmentDegree β r := Nat.lt_succ_iff.mp l.isLt
   have hNBound := withinBounds_unitMonomialSupport hN hl
   rw [unit_profile_eq_unit_scale hN.h_pos] at hNBound
@@ -68,7 +68,7 @@ theorem threshold_unit_family_eq {h₀ : ℕ} (hN : ParameterSet h η β r k₀)
     rw [hd]
     exact key.trans (by omega)
   rw [← unit_profile_eq_unit_scale hN.h_pos] at e
-  simp only [binaryDyadicLayers, shiftedUnitFamily, WeightSystem.exists_weights_halve_of_truncate]
+  simp only [binaryDyadicLayers, shiftedUnitFamily, WeightSystem.indicatorBelow]
   exact if_congr e rfl rfl
 
 end ZetaTheory.SieveParams.Sieve.ThresholdCounting

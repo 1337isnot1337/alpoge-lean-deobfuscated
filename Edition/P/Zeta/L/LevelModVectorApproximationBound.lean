@@ -47,7 +47,7 @@ theorem levelMod_vanishingWeights_bound {w : ZeroEstimates.Setup2} {sc : Infinit
       ((StructuralData.stack fun α => (J₂ α).toRationalApproximantFamily.toStructuralData).Y (fun o α => D o α + (((B' o α).val : ℕ) : ZMod (Q₂ α)) +
           ((gridLiftInt 𝓔 N (X o) α : ℤ) : ZMod (Q₂ α))) ⊞₂ partitionValue w.A.toEquivariantModel D) ≤
       √(Fintype.card (CoordIndex2 κ m) : ℝ) * (50 * sc.e) +
-        Fintype.card (CoordIndex2 κ m) * (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * t + 2 * sc.τ) sc.T) := by
+        Fintype.card (CoordIndex2 κ m) * (20 * sc.e + 20 * entropyScale (2 * t + 2 * sc.τ) sc.T) := by
   classical
   set M : ℝ := (Fintype.card (CoordIndex2 κ m) : ℝ) with hM
   obtain ⟨hD, hBX, hIndepDBX⟩ := (nondegenerate_pair_iff (E := D) (E' := pair2 B' X)).1 hU
@@ -137,7 +137,7 @@ theorem levelMod_vanishingWeights_bound {w : ZeroEstimates.Setup2} {sc : Infinit
       linarith [hRPowLeQ α]
     refine le_trans (le_of_eq ?_) (hWraparoundProbLe.trans hle)
     simp [lift2, W]
-  have hB : ∀ α, dist (y α) (z α) ≤ 20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * t + 2 * sc.τ) sc.T := fun α => by
+  have hB : ∀ α, dist (y α) (z α) ≤ 20 * sc.e + 20 * entropyScale (2 * t + 2 * sc.τ) sc.T := fun α => by
     refine ZeroEstimates.Setup2.VanishingWeights.dist_le_of_disagreement w (J₂ α) (J₂ α) (hWNondeg α) (hNondegWTwo α) hTLeQuarter ?_
     have hIndepBImage : Indep (fun o => B' o α) (fun o => gridLiftInt 𝓔 N (X o) α) :=
       hB'X.mono (fun o o' h => by simp only [h]) (fun o o' h => by simp only [h])
@@ -174,18 +174,18 @@ theorem levelMod_vanishingWeights_bound {w : ZeroEstimates.Setup2} {sc : Infinit
     have h := Real.sqrt_le_sqrt hsq
     rwa [Real.sqrt_sq dist_nonneg, Real.sqrt_sq (by positivity)] at h
   have hDistYZLe : dist (coneSum Finset.univ y ⊞₂ coneSum Finset.univ fieldFamily) (coneSum Finset.univ z ⊞₂ coneSum Finset.univ fieldFamily) ≤
-      M * (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * t + 2 * sc.τ) sc.T) := by
+      M * (20 * sc.e + 20 * entropyScale (2 * t + 2 * sc.τ) sc.T) := by
     refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
     rw [dist_self, add_zero]
     refine (dist_finset_box_sum_le_sum_dist _ _ _).trans ?_
-    calc ∑ α, dist (y α) (z α) ≤ ∑ _α : CoordIndex2 κ m, (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * t + 2 * sc.τ) sc.T) :=
+    calc ∑ α, dist (y α) (z α) ≤ ∑ _α : CoordIndex2 κ m, (20 * sc.e + 20 * entropyScale (2 * t + 2 * sc.τ) sc.T) :=
           Finset.sum_le_sum fun α _ => hB α
-      _ = M * (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * t + 2 * sc.τ) sc.T) := by
+      _ = M * (20 * sc.e + 20 * entropyScale (2 * t + 2 * sc.τ) sc.T) := by
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   calc dist (coneSum Finset.univ x ⊞₂ coneSum Finset.univ fieldFamily) (coneSum Finset.univ z ⊞₂ coneSum Finset.univ fieldFamily)
       ≤ dist (coneSum Finset.univ x ⊞₂ coneSum Finset.univ fieldFamily) (coneSum Finset.univ y ⊞₂ coneSum Finset.univ fieldFamily) +
         dist (coneSum Finset.univ y ⊞₂ coneSum Finset.univ fieldFamily) (coneSum Finset.univ z ⊞₂ coneSum Finset.univ fieldFamily) :=
         dist_triangle _ _ _
-    _ ≤ √M * (50 * sc.e) + M * (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * t + 2 * sc.τ) sc.T) := add_le_add hDistXYLe hDistYZLe
+    _ ≤ √M * (50 * sc.e) + M * (20 * sc.e + 20 * entropyScale (2 * t + 2 * sc.τ) sc.T) := add_le_add hDistXYLe hDistYZLe
 
 end ZetaTheory.ShiftEstimates3

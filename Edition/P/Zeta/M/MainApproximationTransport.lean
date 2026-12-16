@@ -140,7 +140,7 @@ theorem main_approximation_bound (hH : ZeroEstimates.BandApproximantExists) (hT 
   have hMonoApprox := hS.mono hx (show approxConst ≤ C₁ by omega) (show approxExp ≤ c by omega)
   have hMonoCentral := hS.mono hx (show centralConst ≤ C₁ by omega) (show cm ≤ c by omega)
   have hMonoStep := hS.mono hx (show stepConst ≤ C₁ by omega) (show cr ≤ c by omega)
-  have hWideScale : ScaleConditions2 c₀ sc hS.exists_bounded_coeffs_det_ne_zero := by
+  have hWideScale : ScaleConditions2 c₀ sc hS.baseGridPoint := by
     refine ⟨⟨?_, hS.hGridInvBetaLeTau⟩, hS0.wide⟩
     rw [hS.scale9.eEq]
     exact inv_anti₀ (pow_pos hTPos _) (pow_le_pow_right₀ hOneLeT (by omega))
@@ -149,11 +149,11 @@ theorem main_approximation_bound (hH : ZeroEstimates.BandApproximantExists) (hT 
   have hRT : (R : ℝ) ≤ twoFifths h * sc.T := by
     refine hR.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
     exact (pow_le_pow_right₀ hThetaOne (by omega)).trans hS.hThetaPowBound
-  obtain ⟨𝓔, hPowNeZero, hinj, hBounded, hEProps⟩ := hHeightOrSubspace w sc hS.exists_bounded_coeffs_det_ne_zero hWideScale hST.wide hST.hInput3 hST.scale9.lambdaLower hS.scale9.eEq hS.prime_power_scale_of_bounds
+  obtain ⟨𝓔, hPowNeZero, hinj, hBounded, hEProps⟩ := hHeightOrSubspace w sc hS.baseGridPoint hWideScale hST.wide hST.hInput3 hST.scale9.lambdaLower hS.scale9.eEq hS.prime_power_scale_of_bounds
     ε Θ n κ hS.ε_pos hS.epsBound (by show η ≤ 1 / 10; linarith [hS.eta_le_one_div_fifty]) hS.hKeyEq hn1 hS.mLeN hS.hmLeTheta2 hS.hKappaLeTheta hS.hInvEpsLeTheta
     hS.hNLogYLeTheta hS.theta_ge_hundred hST.hThetaLower3 hST.hThetaPowBound (twoFifths h) kl kl logTwoSteps le_rfl (le_of_eq rfl)
     (by
-      rw [hϖ]; simp only [WideScaleApproximationBounds.exists_bounded_coeffs_det_ne_zero, baseGrid2]
+      rw [hϖ]; simp only [WideScaleApproximationBounds.baseGridPoint, baseGrid2]
       rw [mul_assoc h, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one])
     hS.hKTwoEq hS.kl_eq tetrahedralNumber hST.alphaSizeBound hS.hNLeTwoTheta
   obtain ⟨-, hEMem, hRSpec4, -⟩ := hEProps R hST.radiusLower hRT

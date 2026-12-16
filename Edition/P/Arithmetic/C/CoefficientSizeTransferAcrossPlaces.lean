@@ -29,7 +29,7 @@ theorem valuation_lt_one_iff_marked_local_ring (h : HypUniformModelBounds) (hW :
     (hφ : c.φ ∈ ({f, f⁻¹} : Set L)) (g : c.Good W.toSubring Q) (hzMem35 : c.z ∈ hScaleBound10 W.toSubring c.φ)
     (lc : hScaleBound10 W.toSubring c.φ ≤ c.ring W.toSubring) {U : ValuationSubring L} (hCompat86 : LiesOver3 W U) (hRingHyp : c.φ ∈ U)
     (hh : U.valuation (c.val c.h) = 1) :
-    U.valuation (c.residualTerm Q) < 1 ↔ ∃ j, compare_of_coordinate_dependence W f U = compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j)) := by
+    U.valuation (c.residualTerm Q) < 1 ↔ ∃ j, localizedCoordinateSubring W f U = localizedCoordinateSubring W f (compositeValuationSubring W (Q j)) := by
   have lw := h.valuationBounds K L W hW f tr
   have hs := (h.basic K L W hW).2.2.2.2
   have hClosureLe5 : hScaleBound10 W.toSubring c.φ ≤ U.toSubring := integral_closure_le_valuation_subring (fun a m => (hCompat86 a).2 m) hRingHyp
@@ -68,9 +68,9 @@ theorem valuation_lt_one_iff_marked_local_ring (h : HypUniformModelBounds) (hW :
     exact exists_congr fun s => and_congr_right fun m => and_congr_left fun _ => key s (lc m)
   · rintro ⟨j, e⟩
     obtain ⟨hLocal68, hs⟩ := hs (Q j)
-    have lo : ∀ y ∈ hScaleBound10 W.toSubring c.φ, y ∈ compare_of_coordinate_dependence W f U := fun y m =>
+    have lo : ∀ y ∈ hScaleBound10 W.toSubring c.φ, y ∈ localizedCoordinateSubring W f U := fun y m =>
       ((lw U hCompat86).1 _ hφ hRingHyp y).2 ⟨1, one_mem _, map_one _, by rwa [one_mul]⟩
-    have le : ∀ y ∈ compare_of_coordinate_dependence W f U, (Q j).1 y ≤ 1 ∧ (Q j).ev y ∈ W := fun y m =>
+    have le : ∀ y ∈ localizedCoordinateSubring W f U, (Q j).1 y ≤ 1 ∧ (Q j).ev y ∈ W := fun y m =>
       (hs y).2.1.1 ((lw _ hLocal68).2.2.1 (e ▸ m))
     have φQ := le _ (lo _ hPhiMem)
     have em := on j φQ.1 (le _ ((lw U hCompat86).2.2.2.1 _ (lo _ hB) hh)).1

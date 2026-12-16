@@ -312,7 +312,7 @@ private lemma eventually_points_eq_of_same_column (cell_decomposition_inputs_ass
     · obtain ⟨i₀, rfl⟩ := hj
       rw [Q.branch u i₀] at hReClose ⊢
       by_contra hb
-      exact (Q.edges u.saturated_of_lift_base).2.1 i₀ (h2 _ (Ioo_subset_Icc_self hReClose) hb)
+      exact (Q.edges u.toRootMonodromyGood).2.1 i₀ (h2 _ (Ioo_subset_Icc_self hReClose) hb)
     · obtain ⟨i₀, rfl⟩ := (Q.cover u p).1 hj
       have := (hInInterval i₀ hReClose).2
       rwa [(Q.point u i₀).1]

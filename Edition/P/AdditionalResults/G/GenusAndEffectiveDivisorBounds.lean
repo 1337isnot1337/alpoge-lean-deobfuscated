@@ -13,11 +13,11 @@ open IntermediateField ArithmeticBackground Module
 variable {k E : Type} [Field k] [Field E] [Algebra k E]
 theorem degree_eq_sum_of_support_subset2 (X : IndexSet k E →₀ ℕ) {T : Finset (IndexSet k E)} (h : X.support ⊆ T) : (X.degree : ℤ) = ∑ v ∈ T, (X v : ℤ) := by
   rw [show X.degree = ∑ v ∈ X.support, X v from rfl, Finset.sum_subset h fun v _ m => Finsupp.notMem_support_iff.1 m, Nat.cast_sum]
-theorem uniformizer_zpow_order_ge (v : IndexSet k E) (n : ℤ) : v.OrderGE (v.exists_uniform_multiplier_of_lifts ^ n) n := v.ordGe_iff.2 (Or.inr (by simp))
+theorem uniformizer_zpow_order_ge (v : IndexSet k E) (n : ℤ) : v.OrderGE (v.uniformizer ^ n) n := v.ordGe_iff.2 (Or.inr (by simp))
 variable [IsAlgClosed k] [CharZero k] [OneVariableFunctionField k E]
 theorem exists_ne_zero_of_degree_lt_card {n : ℕ} {f : Fin n → E} (li : LinearIndependent k f) {a : IndexSet k E → ℤ} (h : ∀ i (v : IndexSet k E), v.OrderGE (f i) (a v)) (D : IndexSet k E →₀ ℕ) (l : D.degree < n) :
     ∃ g ≠ (0 : E), ∀ v : IndexSet k E, v.OrderGE g (D v + a v) := by
-  choose α hα using fun (v : IndexSet k E) i => v.exists_common_frame_coordinates (D v) (f i * v.exists_uniform_multiplier_of_lifts ^ (-a v)) (((h i v).mul (uniformizer_zpow_order_ge v _)).mono (add_neg_cancel _).ge)
+  choose α hα using fun (v : IndexSet k E) i => v.exists_common_frame_coordinates (D v) (f i * v.uniformizer ^ (-a v)) (((h i v).mul (uniformizer_zpow_order_ge v _)).mono (add_neg_cancel _).ge)
   have hNotLinIndep : ¬ LinearIndependent k fun i (p : Σ v : D.support, Fin (D v)) => α p.1 i p.2 := fun q => by
     have c := q.fintype_card_le_finrank
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sigma, Fintype.card_fin] at c
@@ -29,7 +29,7 @@ theorem exists_ne_zero_of_degree_lt_card {n : ℕ} {f : Fin n → E} (li : Linea
   have z' : ∀ j, ∑ i, c i * α v i j = 0 := fun j => by
     have := congrFun z ⟨⟨v, Finsupp.mem_support_iff.2 j.pos.ne'⟩, j⟩
     simpa using this
-  have e : ∑ i, c i • f i = (∑ i, c i • (f i * v.exists_uniform_multiplier_of_lifts ^ (-a v) - ∑ j, α v i j • v.exists_uniform_multiplier_of_lifts ^ (j : ℕ))) * v.exists_uniform_multiplier_of_lifts ^ a v := by
+  have e : ∑ i, c i • f i = (∑ i, c i • (f i * v.uniformizer ^ (-a v) - ∑ j, α v i j • v.uniformizer ^ (j : ℕ))) * v.uniformizer ^ a v := by
     simp only [smul_sub, Finset.sum_sub_distrib, Finset.smul_sum, smul_smul]
     rw [Finset.sum_comm]
     simp only [← Finset.sum_smul, z', zero_smul, Finset.sum_const_zero, sub_zero, Finset.sum_mul, smul_mul_assoc, mul_assoc, ← zpow_add₀ v.uniformizer_ne_zero3, neg_add_cancel,

@@ -73,10 +73,10 @@ variable {w} {ω : PrimeWeights2} {Y : ℕ} {ζ : ℝ} (T : w.BranchCertificate 
 
 theorem exists_equiv_sub_mem_ideal_iff (β : L ≃ₐ[ℚ] L) (N' : ℕ) [NeZero Y] [NeZero N'] :
     ∃ ψ : ZMod Y × ZMod (w.cosetFiberSize Y N') ≃ ResidueVector w.D (Y * N'), ∀ a a' x x',
-      lift2 (w.right_independent_of_basis_change β) (ψ (a, x)) - lift2 (w.right_independent_of_basis_change β) (ψ (a', x')) ∈ T.𝔞 ↔ a = a' := by
+      lift2 (w.galoisConjugateBasis β) (ψ (a, x)) - lift2 (w.galoisConjugateBasis β) (ψ (a', x')) ∈ T.𝔞 ↔ a = a' := by
   classical
   haveI : NeZero (Y * N') := ⟨Nat.mul_ne_zero (NeZero.ne Y) (NeZero.ne N')⟩
-  set b := w.right_independent_of_basis_change β
+  set b := w.galoisConjugateBasis β
   let f : ResidueVector w.D (Y * N') → 𝓞 L ⧸ T.𝔞 := fun x => Ideal.Quotient.mk T.𝔞 (lift2 b x)
   have hqa : Ideal.span {(((Y * N' : ℕ)) : 𝓞 L)} ≤ T.𝔞 := by
     rw [Ideal.span_singleton_le_iff_mem, Nat.cast_mul]

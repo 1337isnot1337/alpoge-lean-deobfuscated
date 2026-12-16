@@ -10,7 +10,7 @@ namespace ProjectiveVarieties2.hMulLe17
 open MvPolynomial IsLocalRing
 open Algebra PreSubmersivePresentation in
 theorem flat {A : Type} [CommRing A] {N c : ℕ} (F : Fin c → Poly2 N A) {κ : Fin c → Fin N} (inj : Function.Injective κ) (r : Poly2 N A ⧸ Ideal.span (Set.range F))
-    (e : r = Ideal.Quotient.mk _ (exists_eval_det_ne_zero_of_indep F id κ)) : Module.Flat A (Localization.Away r) := by
+    (e : r = Ideal.Quotient.mk _ (jacobianMinor F id κ)) : Module.Flat A (Localization.Away r) := by
   let P := naive (v := F) κ inj
   let Q := localizationAway (Localization.Away r) r
   have hr : IsUnit (algebraMap _ (Localization.Away r) r) := IsLocalization.Away.algebraMap_isUnit r
@@ -27,11 +27,11 @@ theorem flat {A : Type} [CommRing A] {N c : ℕ} (F : Fin c → Poly2 N A) {κ :
   have := (⟨Q.comp P, h⟩ : SubmersivePresentation _ _ _ _).isStandardSmooth
   exact Algebra.Smooth.flat A _
 theorem exists_prime_le_contains_gen_of_minor {A : Type} [CommRing A] [IsDomain A] {N c : ℕ} (F : Fin c → Poly2 N A) (κ : Fin c → Fin N) (P : Ideal (Poly2 N A)) [P.IsPrime] (h : ∀ i, F i ∈ P)
-    (n : exists_eval_det_ne_zero_of_indep F id κ ∉ P) : ∃ Q : Ideal (Poly2 N A), Q.IsPrime ∧ Q ≤ P ∧ gen F ≤ Q ∧ ∀ u, C u ∈ Q → u = 0 := by
+    (n : jacobianMinor F id κ ∉ P) : ∃ Q : Ideal (Poly2 N A), Q.IsPrime ∧ Q ≤ P ∧ gen F ≤ Q ∧ ∀ u, C u ∈ Q → u = 0 := by
   have inj : Function.Injective κ := fun i j e => by_contra fun q => n (by
-    have z : exists_eval_det_ne_zero_of_indep F id κ = 0 := Matrix.det_zero_of_column_eq q fun l => congrArg (pderiv · (F l)) e
+    have z : jacobianMinor F id κ = 0 := Matrix.det_zero_of_column_eq q fun l => congrArg (pderiv · (F l)) e
     exact z ▸ P.zero_mem)
-  obtain ⟨r, e⟩ : ∃ r : Poly2 N A ⧸ Ideal.span (Set.range F), r = Ideal.Quotient.mk _ (exists_eval_det_ne_zero_of_indep F id κ) := ⟨_, rfl⟩
+  obtain ⟨r, e⟩ : ∃ r : Poly2 N A ⧸ Ideal.span (Set.range F), r = Ideal.Quotient.mk _ (jacobianMinor F id κ) := ⟨_, rfl⟩
   have := flat F inj r e
   have hk : Ideal.span (Set.range F) ≤ RingHom.ker (algebraMap _ P.ResidueField) :=
     Ideal.span_le.2 (Set.range_subset_iff.2 fun i => Ideal.algebraMap_residueField_eq_zero.2 (h i))
@@ -71,7 +71,7 @@ theorem lci_implies_reduction (fb : FieldExtensionLaws) (lp : LocalPrimeComponen
   obtain ⟨ι, κ, h₀, hG, n⟩ := hGSpec _ φ x on
   rw [eval₂_mul] at n
   have z : ∀ i, eval x (quarterMin φ (G ∘ ι) i) = 0 := fun i => (eval_map _ _ _).trans (on.2 _ (Ideal.subset_span ⟨ι i, rfl⟩))
-  have hMapDetEq : map φ (exists_eval_det_ne_zero_of_indep G ι κ) = exists_eval_det_ne_zero_of_indep (quarterMin φ (G ∘ ι)) id κ := (RingHom.map_det _ _).trans (congrArg _ (Matrix.ext fun i j => pderiv_map.symm))
+  have hMapDetEq : map φ (jacobianMinor G ι κ) = jacobianMinor (quarterMin φ (G ∘ ι)) id κ := (RingHom.map_det _ _).trans (congrArg _ (Matrix.ext fun i j => pderiv_map.symm))
   obtain ⟨P, _, hP⟩ := lp N c _ (quarterMin φ (G ∘ ι)) κ x z (by rw [← hMapDetEq, eval_map]; exact right_ne_zero_of_mul n)
   have ev : ∀ f ∈ P.comap (map φ), eval₂ φ x f = 0 := fun f hf => by
     obtain ⟨h, a, b⟩ := (hP _).1 hf

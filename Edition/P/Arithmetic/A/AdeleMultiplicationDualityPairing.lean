@@ -123,13 +123,13 @@ private theorem rrSpace_neg_eq_bot [IsCurveFunctionField k F] (hI : memRRSpaceIf
   intro f hf
   by_contra h0
   rw [hI k F] at hf
-  have hle : ∀ P : Place5 k F, B P ≤ isBetweenAt_of_affine k f P := by
+  have hle : ∀ P : Place5 k F, B P ≤ principalDivisor k f P := by
     intro P
     rw [principal_divisor_apply2 hDataZ h0]
     have h := (P.upperTail_iff_of_ne_zero h0).mp (hf P)
     simp only [Finsupp.coe_neg, Pi.neg_apply, neg_neg] at h
     exact h
-  have hnn : 0 ≤ (isBetweenAt_of_affine k f - B).indexWeight := by
+  have hnn : 0 ≤ (principalDivisor k f - B).indexWeight := by
     unfold Divisor2.indexWeight
     rw [Finsupp.sum]
     exact Finset.sum_nonneg fun P _ => by

@@ -33,7 +33,7 @@ public theorem height_inequality_chain_holds : heightInequalityChain := by
   have hnLeS : (n : ℝ) ≤ s := by exact_mod_cast hns
   have hCubeLe6 : 8 * ((s : ℝ) + 1) ^ 3 ≤ baseChangeSubmodule := by exact_mod_cast hsK
   have hkNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
-  set ε : ℝ := 1 / (exponent_le_vanishing_bound g n + 1 : ℝ) with hε
+  set ε : ℝ := 1 / (goodConditionParameter g n + 1 : ℝ) with hε
   set u : ℝ := 1 / (n + 1 : ℝ) with hu
   have hε0 : 0 < ε := by positivity
   have hu0 : 0 < u := by positivity
@@ -42,7 +42,7 @@ public theorem height_inequality_chain_holds : heightInequalityChain := by
   obtain ⟨hgk, hgBound, hg2, hgg, hgg', hGapBound3, hFirstBound⟩ := auxiliary_square_bounds hkNonneg hkLeReal hgs'
   obtain ⟨hsq, hSecondBound, hBBound, hTagCapacity, hFirstIndexCard⟩ := succ_pow_bounds (Nat.cast_nonneg s : (0 : ℝ) ≤ s)
   have hEpsMul : ε * (100 * (g + 1) ^ 2 * (n + 1) + 1) = 1 := by
-    rw [hε]; unfold exponent_le_vanishing_bound; push_cast; field_simp
+    rw [hε]; unfold goodConditionParameter; push_cast; field_simp
   have hDeltaMul : δ * (baseChangeSubmodule + 1) = 1 := by rw [hδ]; field_simp
   have hum : u * (n + 1) = 1 := by rw [hu]; field_simp
   have h2' : hD + (g - k) * hW ≤ hπ + (g - k) * (k₁ + 1) * (e * X) + (hπ + e * X + crossTerm) * δ + c := by

@@ -197,7 +197,7 @@ theorem boundary_index_lt_final_length (S : ResolutionProblem.{u})
   have h1 : s.boundaryList2 S.boundary s.length = s.boundary s.length :=
     MarkedBlowupSequenceData.boundary_transform_eq_marked_boundary s s.length le_rfl
   have h2 : s.boundaryList2 S.boundary s.length
-      = S.boundary.map (s.toBlowupSequenceData.approximable_of_good_approx s.length) ++
+      = S.boundary.map (s.toBlowupSequenceData.strictTransformAt s.length) ++
         s.boundaryList2 ([] : List S.scheme.IdealSheafData) s.length :=
     BlowupSequenceData.boundary_list_eq_map_append_nil s.toBlowupSequenceData S.boundary s.length
   have h5 : S.boundary.length ≤ (s.boundary s.length).length := by

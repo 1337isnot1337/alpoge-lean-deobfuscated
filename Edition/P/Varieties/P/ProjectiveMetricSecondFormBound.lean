@@ -183,7 +183,7 @@ theorem fin {a b a' b' L : ℝ} (hLNonneg28 : 0 ≤ L) (a0 : 0 ≤ a') (ha : a' 
 theorem curvature_form_bound {G ξ : J → ComplexPolynomial N} (hG : ∀ j, (G j).IsHomogeneous d) {p : E n → E N} {y : E n} (im : IsConeImmersionAt p y) (P0 : p y ≠ 0)
     (tg : ∀ᶠ z in 𝓝 y, ∀ (a : ℂ) u, dirDerivAt G (p z) (a • p z + fderiv ℂ p z u) = 0) {Y : E N} (hY : ∀ j, dirDerivAt G (p y) Y j + eval (p y) (ξ j) = 0) {D ρ : ℝ} (D1 : 1 ≤ D) (hRhoPos18 : 0 < ρ)
     (b : ∀ j, ‖eval (p y) (ξ j)‖ ≤ D ∧ ∀ i, ‖eval (p y) (pderiv i (G j))‖ ≤ D ∧ ∀ k, ‖eval (p y) (pderiv k (pderiv i (G j)))‖ ≤ D)
-    (ι : Fin c → J) (κ : Fin c → Fin N) (l : N ≤ c + (n + 1)) (hρ : ρ ≤ ‖eval (p y) (exists_eval_det_ne_zero_of_indep G ι κ)‖) {t v w : E n}
+    (ι : Fin c → J) (κ : Fin c → Fin N) (l : N ≤ c + (n + 1)) (hρ : ρ ≤ ‖eval (p y) (jacobianMinor G ι κ)‖) {t v w : E n}
     (o : ∀ u, fubiniStudyForm (p y) (Y - fderiv ℂ p y t) (fderiv ℂ p y u) = 0)
     (e : fubiniStudyForm (p y) (fderiv ℂ p y v) (fderiv ℂ p y v) = fubiniStudyForm (p y) (Y - fderiv ℂ p y t) (fderiv ℂ (fun z => fderiv ℂ p z v) y w)) :
     (fubiniStudyForm (p y) (fderiv ℂ p y v) (fderiv ℂ p y v)).re ≤

@@ -13,7 +13,7 @@ open scoped Classical
 
 variable {P P' : Type} [HasSize P] [HasSize P'] {V : P → Type} {V' : P' → Type}
 
-def reindex2 {ρ : P' → P} (h : ShiftChainCondition ρ) (e : ∀ π, V (ρ π) → V' π) : Hom ((GaussianRayAgreement.base_proof P').discriminant_estimates_le_bound V') ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound V) :=
+def reindex2 {ρ : P' → P} (h : ShiftChainCondition ρ) (e : ∀ π, V (ρ π) → V' π) : Hom ((GaussianRayAgreement.base_proof P').adjoinCoordinates V') ((GaussianRayAgreement.base_proof P).adjoinCoordinates V) :=
   ⟨ρ, h, fun {π} x => (x.1, x.2 ∘ e π), fun π => Sum.map id (e π), fun π x y r => ⟨trivial, by
     have := r.2
     show x.2 ∘ e π = _
@@ -29,7 +29,7 @@ theorem definable_coordinate_graph (D : DefinableLogic) (T : DefinableComplexFun
 
 theorem definable_relation_substitution (D : DefinableLogic) {R} (d : IsDefinableRelation V R) {Γ : GaussianRayAgreement} {ρ : Γ.P → P} (h : ShiftChainCondition ρ) {a}
     (ha : IsDefinableFamily Γ (fun π => V (ρ π)) a) : UniformlyDefinable Γ fun π x => R (ρ π) (a π x) :=
-  D.subst (R := fun π _ y => R (ρ π) y) (UniformlyDefinable.pull d (Hom.discriminant_estimates_le_bound (Γ := GaussianRayAgreement.base_proof P)
+  D.subst (R := fun π _ y => R (ρ π) y) (UniformlyDefinable.pull d (Hom.adjoinCoordinates (Γ := GaussianRayAgreement.base_proof P)
     ⟨ρ, h, fun _ => PUnit.unit, fun _ e => e.elim, fun _ _ _ _ => trivial⟩ V)) ha
 
 theorem definable_coordinate_image (D : DefinableLogic) (T : DefinableComplexFunctions) {R} (d : IsDefinableRelation V R) {I S} (h : IsAlgebraicFamily V I S) :
@@ -38,9 +38,9 @@ theorem definable_coordinate_image (D : DefinableLogic) (T : DefinableComplexFun
       y (.inr p.2) = S p.1 ⟨ℂ, y ∘ .inl, .trivial⟩ p.2 :=
     definable_coordinate_graph D T (V' := fun p : Σ π, I π => V p.1 ⊕ I p.1) h.2 (fun _ => Sum.inl) fun p => Sum.inr p.2
   have g' : IsDefinableRelation (fun π => V π ⊕ I π) fun π y => ∀ i, y (.inr i) = S π ⟨ℂ, y ∘ .inl, .trivial⟩ i :=
-    D.forallIndex (Γ := (GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound fun π => V π ⊕ I π) h.1 fun Γ' ρ j =>
-      UniformlyDefinable.pull (Γ := ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound fun π => V π ⊕ I π).parameterExtension I) g (ρ.toSigma2 j)
-  refine D.forallFunction (Γ := (GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound I) fun Γ' ρ a ha => D.and (definable_relation_substitution D d ρ.components2 ha) ?_
+    D.forallIndex (Γ := (GaussianRayAgreement.base_proof P).adjoinCoordinates fun π => V π ⊕ I π) h.1 fun Γ' ρ j =>
+      UniformlyDefinable.pull (Γ := ((GaussianRayAgreement.base_proof P).adjoinCoordinates fun π => V π ⊕ I π).parameterExtension I) g (ρ.toSigma2 j)
+  refine D.forallFunction (Γ := (GaussianRayAgreement.base_proof P).adjoinCoordinates I) fun Γ' ρ a ha => D.and (definable_relation_substitution D d ρ.components2 ha) ?_
   exact definable_relation_substitution D g' ρ.components2 (T.elim ha ((D.var (Γ := GaussianRayAgreement.base_proof P) I).pull ρ))
 
 theorem map {I S} (h : IsAlgebraicFamily V I S) (π : P) {k k' : Type} [Field k] [Field k'] (σ : k →+* k') (y : V π → k) (v v')

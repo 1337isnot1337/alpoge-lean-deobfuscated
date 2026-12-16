@@ -70,20 +70,20 @@ theorem dense_orbit_determines : QuarticFormLawMatch → DenseOrbitDetermines :=
     have key := homogeneous_vanishing_of_dense_points (A := diagonalEqualizer.stepFiber.model5 A) (P := P) ⟨hu.1, hu.2, hu.3, hu.4⟩ (e.comp (algebraMap K AlgNumbers))
       (f := fun v μ => h (some μ) (W.symm v)) (differentiable_pi.2 fun μ => (hd (some μ)).comp W.symm.differentiable)
       (fun v h0 => (hExistsNonzero (W.symm v)).elim fun μ hμ => hμ (congrFun h0 μ)) (fun τ v hτ hp b c' => ?_) dense
-      (z := fun j => W (remaining_condition X.Ω (a j))) (fun j => (congrArg CoordinateFamily.exists_morphism_of_point_map (cover (a j))).symm.trans (param j)) hQ
+      (z := fun j => W (remaining_condition X.Ω (a j))) (fun j => (congrArg CoordinateFamily.schemeHom (cover (a j))).symm.trans (param j)) hQ
       (fun j => by simpa using hz j) (W w)
     · simpa using key
     · obtain ⟨x, hx⟩ : ∃ x, W (remaining_condition X.Ω x) = v := ⟨R.symm (W.symm v), by rw [← hR, R.apply_symm_apply, W.apply_symm_apply]⟩
       subst hx
       simp only [W.symm_apply_apply]
       have hTauFixes : (τ : ℂ →+* ℂ).comp (e.comp (algebraMap K AlgNumbers)) = e.comp (algebraMap K AlgNumbers) := RingHom.ext hτ
-      have hTauCover : specMap2 (τ : ℂ →+* ℂ) ≫ (Z.cover x).exists_morphism_of_point_map = (Z.cover x).exists_morphism_of_point_map := by rw [cover]; exact hp
-      have hTauCoverNeg : specMap2 (τ : ℂ →+* ℂ) ≫ (Z.cover (-x)).exists_morphism_of_point_map = (Z.cover (-x)).exists_morphism_of_point_map := by
+      have hTauCover : specMap2 (τ : ℂ →+* ℂ) ≫ (Z.cover x).schemeHom = (Z.cover x).schemeHom := by rw [cover]; exact hp
+      have hTauCoverNeg : specMap2 (τ : ℂ →+* ℂ) ≫ (Z.cover (-x)).schemeHom = (Z.cover (-x)).schemeHom := by
         have h1 : CoordinateFamily.map A (τ : ℂ →+* ℂ) hTauFixes (Z.cover x) = Z.cover x := CoordinateFamily.ext hTauCover
         rw [map_neg]
-        exact congrArg CoordinateFamily.exists_morphism_of_point_map ((map_neg _ _).trans (congrArg Neg.neg h1))
+        exact congrArg CoordinateFamily.schemeHom ((map_neg _ _).trans (congrArg Neg.neg h1))
       let co : Torsion5.ProjectiveCoordCover A.X (Fin m) := ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩
-      have scale (y) (hy : specMap2 (τ : ℂ →+* ℂ) ≫ (Z.cover y).exists_morphism_of_point_map = (Z.cover y).exists_morphism_of_point_map) :
+      have scale (y) (hy : specMap2 (τ : ℂ →+* ℂ) ≫ (Z.cover y).schemeHom = (Z.cover y).schemeHom) :
           ∃ l : ℂ, l ≠ 0 ∧ ∀ i, τ (Z.form i y) = l * Z.form i y := by
         have h1 := Torsion5.ProjectiveCoordCover.FieldInequalityAt.map co (τ : ℂ →+* ℂ) (Z.unitFactor2 y)
         rw [hy] at h1

@@ -109,7 +109,7 @@ theorem oppositeCell_dist_sq_le (hS : BandApproximantExists) (c₁ : ℕ) :
     ∀ R : ℕ, (σ' : ℝ) * sc.G ^ 5 + 2 ≤ R → (R : ℝ) ≤ sc.G ^ 7 →
     ∀ s : ℤ, TransferCertificate.admissiblePoint ν (s, 1) → (|s| : ℝ) ≤ H →
     ∀ Θ : ℝ, (∀ α, Real.log (Q α) ≤ Θ) → ∀ Z : SampleDomain → Box N, Uniform2 Z →
-      norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z) ^ 2 ≤
+      norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z) ^ 2 ≤
         totalSelfEnergy sc.n st - 2 * levelMassDrop e sc.n st / (k * σ') +
           2 * Fintype.card Pl * sc.n * hi ^ 2 * Real.log 2 / (k * σ') ^ 2 +
           c * ((Fintype.card σ : ℝ) ^ 2 * Θ + 1) / √(σ' : ℝ) + (sc.T ^ c₁)⁻¹ := by
@@ -150,9 +150,9 @@ theorem oppositeCell_dist_sq_le (hS : BandApproximantExists) (c₁ : ℕ) :
   have hF0 : 0 ≤ F := Real.sqrt_nonneg _
   have hPartitionNormEqF : norm2 (partitionValue w.A.toEquivariantModel B') = F := by
     rw [hFEq5, ← hSumLogEqNormSq, Real.sqrt_sq (normOf_nonneg _)]
-  have hK' : dist ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+  have hK' : dist ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
         (fun o => liftAdd (B' o) (Z o)) ⊞₂ partitionValue w.A.toEquivariantModel B')
-      ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z ⊞₂
+      ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z ⊞₂
         partitionValue w.A.toEquivariantModel B') ≤
       100 * ((sc.T ^ (2 * c₁ + 60))⁻¹ + √((sc.T ^ (2 * c₁ + 60))⁻¹ + 100 * Fintype.card σ * F / σ') +
         √(((sc.T ^ (2 * c₁ + 60))⁻¹ + (sc.T ^ (2 * c₁ + 60))⁻¹ + 1 / σ') * (F + 1)) +
@@ -180,9 +180,9 @@ theorem oppositeCell_dist_sq_le (hS : BandApproximantExists) (c₁ : ℕ) :
   obtain ⟨hy1, hy2⟩ := hN cN le_rfl w sc g (ZeroEstimates.ScaleConditions2.mono hCNLeC hBalance) hBetaTPowLeG e st m l L q₀ N Q H
     (levelData_mono_exponent hCNLeC hHundredLeT hOneLeBetaT hYNonneg hC) lo hi hsupp hhi hLoLe J ν hν hk hKLeT hNuAbsLe2 σ'
     hσ1 hSigmaLeLo hHiLe4 hSigmaGTPowLeLambda R hR1 hSqrtLe12 s hs hSLe5 B' Z hBPrimeSpec
-  generalize hX : (TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z = indexedWittVariables
+  generalize hX : (TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z = indexedWittVariables
     at hK' ⊢
-  generalize hY : (TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+  generalize hY : (TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
     (fun o => liftAdd (B' o) (Z o)) = firstPoint2 at hK' hy1 hy2
   generalize hShiftEq10 : partitionValue w.A.toEquivariantModel B' = shiftPoint at hK'
   have hNormLeNormAddDist : norm2 indexedWittVariables ≤ norm2 firstPoint2 + dist (firstPoint2 ⊞₂ shiftPoint) (indexedWittVariables ⊞₂ shiftPoint) := by

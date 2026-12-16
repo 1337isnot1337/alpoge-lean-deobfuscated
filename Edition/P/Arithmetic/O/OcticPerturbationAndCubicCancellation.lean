@@ -62,7 +62,7 @@ theorem CharTwoValuedField.cubic_coeff_zero_and_sq_split {κ : Type} [Field κ] 
   exact ⟨d, hd, rfl, by rw [hValFactor, hScalarEq4, hScalarRatioEq]; ring, by rw [hScalarEq4]; ring⟩
 
 variable {K : Type} {F : Type} [NormedField K] [IsAlgClosed K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 theorem NormalForm2.val_sq_add_mul_lt_one {C : CurveData K t} {m s r : nuUnitBall K t} (N : NormalForm2 C m 1 s (r - s)) (hRBound26 : HasLevel 1 r) : unitBallNu (r ^ 2 + r * T) < 1 := by
   by_contra one_le_base_indicator_sub_const
   have hGa := N.ga; have cm := N.hNormSpec4; have := C.xRenaming; have := C.zRenaming; have := C.gp; have := C.hzPrime4; have := C.hPsi2_2

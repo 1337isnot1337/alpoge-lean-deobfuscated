@@ -58,7 +58,7 @@ structure WideScaleApproximationBounds (ce C c : ℕ) (B x : ℝ) (sc : Infinite
   hNLeTwoTheta : Real.log N ≤ Θ
   radiusLower : (twoFifths h : ℝ) * Θ ^ C ≤ R
 
-def WideScaleApproximationBounds.exists_bounded_coeffs_det_ne_zero {ce C c : ℕ} {B x : ℝ} {sc : InfiniteDepthScaling} {h η ε Θ : ℝ} {m κ kl logTwoSteps N R : ℕ}
+def WideScaleApproximationBounds.baseGridPoint {ce C c : ℕ} {B x : ℝ} {sc : InfiniteDepthScaling} {h η ε Θ : ℝ} {m κ kl logTwoSteps N R : ℕ}
     (hS : WideScaleApproximationBounds ce C c B x sc h η ε Θ m κ kl logTwoSteps N R) : ExtendedGridPoint :=
   baseGrid2 h η hS.hh hS.hη hS.eta_le_one_div_fifty kl logTwoSteps
 

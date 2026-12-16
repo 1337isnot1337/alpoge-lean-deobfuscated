@@ -183,7 +183,7 @@ theorem derivation_eq_zero_of_coeff (derivation6 : DerivationCriteria) (hChartUn
     exacts [hwlOne ▸ D'.map_one_eq_zero, z _ (.inr ⟨a, rfl⟩)]
   refine by_contra fun ne => ?_
   obtain ⟨a, rfl⟩ : i ∈ Set.range κ := by_contra fun m => ne (hVanishOffRange i m)
-  rw [exists_eval_det_ne_zero_of_indep, ← coe_eval₂Hom, RingHom.map_det] at u
+  rw [jacobianMinor, ← coe_eval₂Hom, RingHom.map_det] at u
   have inj : κ.Injective := fun a b e => by_contra fun o => u.ne_zero (det_zero_of_column_eq o fun r => by simp [e])
   refine ne (congrFun (eq_zero_of_mulVec_eq_zero u.ne_zero (v := fun a => D' (w (κ a))) (funext fun r => ?_)) a)
   have := chain_of_normal (algebraMap E R) w D' (G (ι r)) fun α => derivation_eq_zero_of_transcendenceBasis2 derivation6 ht D' (fun a => z _ (.inl ⟨a, rfl⟩)) ⟨_, hCoeffMem _ α⟩

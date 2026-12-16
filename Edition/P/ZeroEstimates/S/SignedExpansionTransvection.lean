@@ -74,7 +74,7 @@ theorem exists_signed_expansion_transvection (w : Setup2 L) (p : Place2 L) {T : 
       simp only [f, h, dite_true]
       exact hU o h.choose h.choose_spec.symm
     let e : indexType2 → (ResidueVector w.D N × bound12) ≃ (ResidueVector w.D N × bound12) := fun t =>
-      (Equiv.addRight (coordReduce (w.right_independent_of_basis_change 1) N (u * f t))).prodCongr (Equiv.refl bound12)
+      (Equiv.addRight (coordReduce (w.galoisConjugateBasis 1) N (u * f t))).prodCongr (Equiv.refl bound12)
     obtain ⟨hShearNondegenerate, hShearIndep⟩ := Indep.shearMatrix hPairNondegenerate hind e
     have hY : (fun o => (e (T₁ o)) (X o, T₀ o)) = fun o => (w.shiftByIntegralVector 1 X (fun o => u * U o) o, T₀ o) := by
       funext o

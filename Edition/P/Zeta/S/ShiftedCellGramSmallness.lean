@@ -122,7 +122,7 @@ theorem gram_shifted_cell_partition_small (hS : BandApproximantExists) (c₁ : �
   calc pairing2 (J.Y (shift2 B (lift2 X))) (partitionValue w.A.toEquivariantModel B)
       ≤ pairing2 (J.Y (shift2 B (lift2 X'))) (partitionValue w.A.toEquivariantModel B) +
         norm2 (partitionValue w.A.toEquivariantModel B) * dist (J.Y (shift2 B (lift2 X))) (J.Y (shift2 B (lift2 X'))) := by linarith [hLeAbsBound]
-    _ ≤ (sc.T ^ (c₁ + 1))⁻¹ + Real.sqrt sc.T * (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (((q₀ ^ m : ℕ) : ℝ) / q) + 2 * sc.τ) sc.T) :=
+    _ ≤ (sc.T ^ (c₁ + 1))⁻¹ + Real.sqrt sc.T * (20 * sc.e + 20 * entropyScale (2 * (((q₀ ^ m : ℕ) : ℝ) / q) + 2 * sc.τ) sc.T) :=
         add_le_add hEApplied hmul
     _ ≤ (sc.T ^ c₁)⁻¹ := hnum
 

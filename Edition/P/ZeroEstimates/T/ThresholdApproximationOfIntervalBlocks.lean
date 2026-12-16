@@ -20,9 +20,9 @@ def thresholdGain (t lam μ : ℝ) : ℝ := 2 * min 1 (μ / t) - 2 * μ / lam - 
 def matrixBlock (j : ℕ) (lo hi : ℝ) (i : ℕ) (μ : ℝ) : ℝ := if i < j ∧ μ ∈ Set.Ioo lo hi then 1 else 0
 
 def intervalBlockApprox (j : ℕ) (de e baseLeft baseRight upperLeft upperRight lowerLeft lL : ℝ) (i : ℕ) (μ : ℝ) : ℝ :=
-  max (min (4 * (ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) j)) 1 +
-      min (20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i) 1 +
-      min (20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i) 1 - 2) 0
+  max (min (4 * (ThresholdIteration.thresholdIterate (thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) j)) 1 +
+      min (20 / de * ThresholdIteration.thresholdIterate (thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i) 1 +
+      min (20 / de * ThresholdIteration.thresholdIterate (thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i) 1 - 2) 0
 
 theorem gain_le_one_of_nonneg {t lam μ : ℝ} (hLamLowerBound : 0 < lam) (hμ : 0 ≤ μ) : thresholdGain t lam μ ≤ 1 := by
   unfold thresholdGain
@@ -121,7 +121,7 @@ theorem lower_cutoff_gain_bounds {lo hi de t lam : ℝ} (hlo : 0 < lo) (hlh : lo
       linarith
 
 theorem gain_iterate_le_unit_iterate {t lam e : ℝ} (ht : 0 < t) (hTLeLam : t ≤ lam) (he : 0 ≤ e) (N i : ℕ) (μ : ℝ) :
-    ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain t lam μ) e N i ≤ ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 N i := by
+    ThresholdIteration.thresholdIterate (thresholdGain t lam μ) e N i ≤ ThresholdIteration.thresholdIterate 1 0 N i := by
   rcases le_total 0 (thresholdGain t lam μ) with hγ | hγ
   · have h1 := (ThresholdIteration.iterate_between_scaled_bounds hγ he N i).2
     have h2 := gain_le_one2 ht hTLeLam μ
@@ -130,7 +130,7 @@ theorem gain_iterate_le_unit_iterate {t lam e : ℝ} (ht : 0 < t) (hTLeLam : t �
   · rw [ThresholdIteration.iterate_eq_zero_of_gain_nonpos hγ he N]
     exact ThresholdIteration.iterate_nonneg 1 0 N i
 
-theorem iterate_eq_zero_of_nonpos_gain {γ e : ℝ} (hγ : γ ≤ 0) (he : 0 ≤ e) (N i : ℕ) : ThresholdIteration.iterate_bound_of_nonneg_gain γ e N i = 0 := by
+theorem iterate_eq_zero_of_nonpos_gain {γ e : ℝ} (hγ : γ ≤ 0) (he : 0 ≤ e) (N i : ℕ) : ThresholdIteration.thresholdIterate γ e N i = 0 := by
   rw [ThresholdIteration.iterate_eq_zero_of_gain_nonpos hγ he N]
   rfl
 
@@ -160,8 +160,8 @@ theorem interval_block_mem_unit_interval (j : ℕ) (lo hi : ℝ) (i : ℕ) (μ :
   split_ifs <;> norm_num
 
 theorem interval_block_approx_eq_clipped_sum (j : ℕ) (de e baseLeft baseRight upperLeft upperRight lowerLeft lL : ℝ) (i : ℕ) (μ : ℝ) :
-    intervalBlockApprox j de e baseLeft baseRight upperLeft upperRight lowerLeft lL i μ = sq_le_sq_add (4 * (ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) j))
-      (20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i) (20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i) := rfl
+    intervalBlockApprox j de e baseLeft baseRight upperLeft upperRight lowerLeft lL i μ = sq_le_sq_add (4 * (ThresholdIteration.thresholdIterate (thresholdGain baseLeft baseRight μ) e ((4 * j + 2) ^ 3) i - ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) j))
+      (20 / de * ThresholdIteration.thresholdIterate (thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i) (20 / de * ThresholdIteration.thresholdIterate (thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i) := rfl
 
 theorem interval_block_approx_error_bound {lo hi de e : ℝ} (j : ℕ) (hlo : 0 < lo) (hlh : lo < hi) (hde : 0 < de) (hPrimeFactorsEq : de ≤ 1 / 10)
     (he : 0 ≤ e) (hOneLeE4 : e ≤ de / (50 * ((4 * j + 2) ^ 3 : ℕ))) {baseLeft baseRight upperLeft upperRight lowerLeft lL : ℝ}
@@ -181,11 +181,11 @@ theorem interval_block_approx_error_bound {lo hi de e : ℝ} (j : ℕ) (hlo : 0 
     exact_mod_cast Nat.one_le_pow _ _ (by omega)
   have hFirstPairLe : baseLeft ≤ baseRight := by nlinarith
   have hSecondPairLe : upperLeft ≤ upperRight := by rw [hUEq]; linarith
-  have hw0 : ∀ k, 0 ≤ ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) k := fun k => ThresholdIteration.iterate_nonneg 1 0 _ k
-  have hwa : Antitone (ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3)) := ThresholdIteration.iterate_antitone le_rfl _
-  have hwq : ∀ k, ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) k ≤ ((4 * j + 2) ^ 3 : ℕ) / 4 :=
+  have hw0 : ∀ k, 0 ≤ ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) k := fun k => ThresholdIteration.iterate_nonneg 1 0 _ k
+  have hwa : Antitone (ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3)) := ThresholdIteration.iterate_antitone le_rfl _
+  have hwq : ∀ k, ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) k ≤ ((4 * j + 2) ^ 3 : ℕ) / 4 :=
     fun k => ThresholdIteration.iterateBound_le_quarter le_rfl le_rfl _ k
-  have hIterateDrop : ∀ i < j, 1 / 2 ≤ ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i - ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) (i + 1) :=
+  have hIterateDrop : ∀ i < j, 1 / 2 ≤ ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i - ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) (i + 1) :=
     fun i hi => ThresholdIteration.half_le_gap_of_lt j hi
   have heN : e * ((4 * j + 2) ^ 3 : ℕ) ≤ de / 50 := by
     have h := (le_div_iff₀ (by positivity : (0 : ℝ) < 50 * ((4 * j + 2) ^ 3 : ℕ))).1 hOneLeE4
@@ -212,7 +212,7 @@ theorem interval_block_approx_error_bound {lo hi de e : ℝ} (j : ℕ) (hlo : 0 
           refine clipped_sum_le_zero_of_second_nonpos _ ?_ _
           rw [iterate_eq_zero_of_nonpos_gain hg he, mul_zero]
       · have h1 := gain_iterate_le_unit_iterate htH hFirstPairLe he ((4 * j + 2) ^ 3) i μ
-        have h2 : ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i ≤ ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) j := hwa (not_lt.1 hij)
+        have h2 : ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i ≤ ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) j := hwa (not_lt.1 hij)
         refine clipped_sum_le_zero_of_first_nonpos ?_ _ _
         linarith
   have hWeightEqOneOnIcc : ∀ i < j, ∀ μ ∈ Set.Icc (lo * (1 + de)) (hi * (1 - de)), intervalBlockApprox j de e baseLeft baseRight upperLeft upperRight lowerLeft lL i μ = 1 := by
@@ -220,7 +220,7 @@ theorem interval_block_approx_error_bound {lo hi de e : ℝ} (j : ℕ) (hlo : 0 
     obtain ⟨hμ1, hMuUpper⟩ := hμ
     have hLoLeMu : lo ≤ μ := by nlinarith
     have hMuLeHi : μ ≤ hi := by nlinarith
-    have hwi : 1 / 2 ≤ ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i := by
+    have hwi : 1 / 2 ≤ ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i := by
       have := hIterateDrop i hij
       have := hw0 (i + 1)
       linarith
@@ -232,13 +232,13 @@ theorem interval_block_approx_error_bound {lo hi de e : ℝ} (j : ℕ) (hlo : 0 
         linarith
       have hValueNonneg2 : 0 ≤ thresholdGain baseLeft baseRight μ := by linarith
       have hr := (ThresholdIteration.iterate_between_scaled_bounds hValueNonneg2 he ((4 * j + 2) ^ 3) i).1
-      have hIterateJLeSucc : ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) j ≤ ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) (i + 1) := hwa (by omega)
+      have hIterateJLeSucc : ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) j ≤ ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) (i + 1) := hwa (by omega)
       have hh := hIterateDrop i hij
-      have e1 : (1 - 1 / (4 * (((4 * j + 2) ^ 3 : ℕ) : ℝ))) * ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i ≤
-          thresholdGain baseLeft baseRight μ * ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i := mul_le_mul_of_nonneg_right hγ (hw0 i)
-      have e2 : (1 - 1 / (4 * (((4 * j + 2) ^ 3 : ℕ) : ℝ))) * ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i =
-          ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i - ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i / (4 * (((4 * j + 2) ^ 3 : ℕ) : ℝ)) := by ring
-      have hIterateDivLe : ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i / (4 * (((4 * j + 2) ^ 3 : ℕ) : ℝ)) ≤ 1 / 16 := by
+      have e1 : (1 - 1 / (4 * (((4 * j + 2) ^ 3 : ℕ) : ℝ))) * ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i ≤
+          thresholdGain baseLeft baseRight μ * ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i := mul_le_mul_of_nonneg_right hγ (hw0 i)
+      have e2 : (1 - 1 / (4 * (((4 * j + 2) ^ 3 : ℕ) : ℝ))) * ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i =
+          ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i - ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i / (4 * (((4 * j + 2) ^ 3 : ℕ) : ℝ)) := by ring
+      have hIterateDivLe : ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i / (4 * (((4 * j + 2) ^ 3 : ℕ) : ℝ)) ≤ 1 / 16 := by
         rw [div_le_iff₀ (by positivity)]
         have := hwq i
         nlinarith
@@ -246,20 +246,20 @@ theorem interval_block_approx_error_bound {lo hi de e : ℝ} (j : ℕ) (hlo : 0 
     · have hγ := (upper_cutoff_gain_bounds (de := de) hlo hlh htU hUMiddle hUEq).2 μ ⟨hLoLeMu, hMuUpper⟩
       have hValueNonneg2 : 0 ≤ thresholdGain upperLeft upperRight μ := by linarith
       have hr := (ThresholdIteration.iterate_between_scaled_bounds hValueNonneg2 he ((4 * j + 2) ^ 3) i).1
-      have e1 : de * ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i ≤ thresholdGain upperLeft upperRight μ * ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i :=
+      have e1 : de * ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i ≤ thresholdGain upperLeft upperRight μ * ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i :=
         mul_le_mul_of_nonneg_right hγ (hw0 i)
-      have e2 : de * (1 / 2) ≤ de * ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i := mul_le_mul_of_nonneg_left hwi hde.le
-      rw [show 20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i = 20 * ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i / de by ring,
+      have e2 : de * (1 / 2) ≤ de * ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i := mul_le_mul_of_nonneg_left hwi hde.le
+      rw [show 20 / de * ThresholdIteration.thresholdIterate (thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i = 20 * ThresholdIteration.thresholdIterate (thresholdGain upperLeft upperRight μ) e ((4 * j + 2) ^ 3) i / de by ring,
         le_div_iff₀ hde]
       linarith
     · have hγ := (lower_cutoff_gain_bounds hlo hlh hde hPrimeFactorsEq htBound hLMiddle heqL hlLeL).2 μ ⟨hμ1, hMuLeHi⟩
       have hValueNonneg2 : 0 ≤ thresholdGain lowerLeft lL μ := by linarith
       have hr := (ThresholdIteration.iterate_between_scaled_bounds hValueNonneg2 he ((4 * j + 2) ^ 3) i).1
-      have e1 : de / 6 * ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i ≤ thresholdGain lowerLeft lL μ * ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i :=
+      have e1 : de / 6 * ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i ≤ thresholdGain lowerLeft lL μ * ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i :=
         mul_le_mul_of_nonneg_right hγ (hw0 i)
-      have e2 : de / 6 * (1 / 2) ≤ de / 6 * ThresholdIteration.iterate_bound_of_nonneg_gain 1 0 ((4 * j + 2) ^ 3) i :=
+      have e2 : de / 6 * (1 / 2) ≤ de / 6 * ThresholdIteration.thresholdIterate 1 0 ((4 * j + 2) ^ 3) i :=
         mul_le_mul_of_nonneg_left hwi (by linarith)
-      rw [show 20 / de * ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i = 20 * ThresholdIteration.iterate_bound_of_nonneg_gain (thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i / de by ring,
+      rw [show 20 / de * ThresholdIteration.thresholdIterate (thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i = 20 * ThresholdIteration.thresholdIterate (thresholdGain lowerLeft lL μ) e ((4 * j + 2) ^ 3) i / de by ring,
         le_div_iff₀ hde]
       linarith
   have hSqDiffIntegrable : ∀ i, IntegrableOn (fun μ => (intervalBlockApprox j de e baseLeft baseRight upperLeft upperRight lowerLeft lL i μ - matrixBlock j lo hi i μ) ^ 2 / μ) (Set.Ioi 0) ∧

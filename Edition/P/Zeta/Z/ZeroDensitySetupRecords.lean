@@ -43,7 +43,7 @@ structure ZeroDensityData (β₀ A a : ℝ) (c : ℕ) (B : ℝ) where
   ψ : Fin N → (L ≃ₐ[ℚ] L) → ℕ → ℕ
   D : ℝ
   J : ∀ ν : Fin N, w.VanishingWeightsFamily sc ((fun _ => q) ν) fun τ' =>
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile K (start ν) (ψ ν τ'))) h η
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile K (start ν) (ψ ν τ'))) h η
   hEtaLower4 : x ^ (-a) ≤ η
   etaLe : η ≤ 1 / 50
   primeField : (K : ℝ) * η = Real.log x

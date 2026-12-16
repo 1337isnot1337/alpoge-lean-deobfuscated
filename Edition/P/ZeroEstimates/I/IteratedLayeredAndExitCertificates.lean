@@ -18,21 +18,21 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 theorem Setup2.pair_bound_of_iterated_gain (w : Setup2) {ω : PrimeWeights2} {S G : ℝ} (hreg : GrowthScale ω S G) {n : ℕ} {V : Fin 2 → SampleDomain → ℤ}
     {γ : ℝ → ℝ} (hGammaMeasurable2 : Measurable γ) (hγ : ∀ μ, γ μ ≤ 1) {e : ℝ} (he₀ : 0 ≤ e) (he : e ≤ 1) {N i₀ : ℕ}
-    (hi₀ : i₀ + 1 ≤ n) (hz : ∀ r < N, ∀ i, i₀ ≤ i → ∀ μ, iterate_bound_of_nonneg_gain γ e r i μ = 0) (hN : 4 * (N : ℝ) + 2 ≤ S) {h : ℝ}
+    (hi₀ : i₀ + 1 ≤ n) (hz : ∀ r < N, ∀ i, i₀ ≤ i → ∀ μ, thresholdProfile γ e r i μ = 0) (hN : 4 * (N : ℝ) + 2 ≤ S) {h : ℝ}
     (hh : 0 ≤ h) (hG : N * (h + S ^ 30) ≤ G) (hswap : midpointAveragingStep w ω S G n V)
     (hStepDistLe : ∀ r < N, ∀ B e', 0 ≤ B → B ≤ G → e' ≤ 4 * r / S →
-      w.HasWeightedApprox ω S n (fun _ => ![iterate_bound_of_nonneg_gain γ e r, iterate_bound_of_nonneg_gain γ e r]) V B e' →
-        w.HasWeightedApprox ω S n (fun _ => ![upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e r), lowerThreshold2 e (iterate_bound_of_nonneg_gain γ e r)]) V (B + h) (e' + 2 / S)) :
-    w.HasWeightedApprox ω S n (fun _ => ![iterate_bound_of_nonneg_gain γ e N, iterate_bound_of_nonneg_gain γ e N]) V (N * (h + S ^ 30)) (4 * N / S) := by
+      w.HasWeightedApprox ω S n (fun _ => ![thresholdProfile γ e r, thresholdProfile γ e r]) V B e' →
+        w.HasWeightedApprox ω S n (fun _ => ![upperThreshold2 γ e (thresholdProfile γ e r), lowerThreshold2 e (thresholdProfile γ e r)]) V (B + h) (e' + 2 / S)) :
+    w.HasWeightedApprox ω S n (fun _ => ![thresholdProfile γ e N, thresholdProfile γ e N]) V (N * (h + S ^ 30)) (4 * N / S) := by
   have hS : (0 : ℝ) < S := by linarith [hreg.1]
   have hT : 0 ≤ h + S ^ 30 := add_nonneg hh (pow_nonneg hS.le 30)
   have key : ∀ r, r ≤ N →
-      w.HasWeightedApprox ω S n (fun _ => ![iterate_bound_of_nonneg_gain γ e r, iterate_bound_of_nonneg_gain γ e r]) V (r * (h + S ^ 30)) (4 * r / S) := by
+      w.HasWeightedApprox ω S n (fun _ => ![thresholdProfile γ e r, thresholdProfile γ e r]) V (r * (h + S ^ 30)) (4 * r / S) := by
     intro r
     induction r with
     | zero =>
       intro _
-      have h0 : (fun _ : Nat.Primes => ![iterate_bound_of_nonneg_gain γ e 0, iterate_bound_of_nonneg_gain γ e 0]) = 0 := by
+      have h0 : (fun _ : Nat.Primes => ![thresholdProfile γ e 0, thresholdProfile γ e 0]) = 0 := by
         rw [gain_iterate_zero]
         funext P k
         fin_cases k <;> rfl
@@ -50,7 +50,7 @@ theorem Setup2.pair_bound_of_iterated_gain (w : Setup2) {ω : PrimeWeights2} {S 
       have h1 := ih (by omega)
       have h2 := hStepDistLe r hrN _ _ hB0 (by linarith) le_rfl h1
       have hzr := hz r hrN
-      have hValuesLeS : ∀ i μ, ((upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e r) i μ : ℝ≥0) : ℝ) ≤ S := by
+      have hValuesLeS : ∀ i μ, ((upperThreshold2 γ e (thresholdProfile γ e r) i μ : ℝ≥0) : ℝ) ≤ S := by
         intro i μ
         rw [coe_upperThreshold_iterate]
         refine (ThresholdIteration.profile_le_add_one (fun j => ThresholdIteration.iterateBound_le_quarter (hγ μ) he₀ r j) (hγ μ) he₀ (by positivity) i).trans ?_
@@ -66,17 +66,17 @@ theorem Setup2.pair_bound_of_iterated_gain (w : Setup2) {ω : PrimeWeights2} {S 
 
 theorem Setup2.has_of_iterated_gain (w : Setup2) {ω : PrimeWeights2} {S G : ℝ} (hreg : GrowthScale ω S G) {n : ℕ} {V : Fin 2 → SampleDomain → ℤ}
     {γ : ℝ → ℝ} (hGammaMeasurable2 : Measurable γ) (hγ : ∀ μ, γ μ ≤ 1) {e : ℝ} (he₀ : 0 ≤ e) (he : e ≤ 1) {N i₀ : ℕ}
-    (hi₀ : i₀ + 1 ≤ n) (hz : ∀ r < N, ∀ i, i₀ ≤ i → ∀ μ, iterate_bound_of_nonneg_gain γ e r i μ = 0) (hN : 4 * (N : ℝ) + 2 ≤ S) {h : ℝ}
+    (hi₀ : i₀ + 1 ≤ n) (hz : ∀ r < N, ∀ i, i₀ ≤ i → ∀ μ, thresholdProfile γ e r i μ = 0) (hN : 4 * (N : ℝ) + 2 ≤ S) {h : ℝ}
     (hh : 0 ≤ h) (hG : N * (h + S ^ 30) ≤ G) (hswap : midpointAveragingStep w ω S G n V) {q : ℕ} [NeZero q]
     (hGood9 : pairToSingleModulus w ω S G n V q)
     (hStepDistLe : ∀ r < N, ∀ B e', 0 ≤ B → B ≤ G → e' ≤ 4 * r / S →
-      w.HasWeightedApprox ω S n (fun _ => ![iterate_bound_of_nonneg_gain γ e r, iterate_bound_of_nonneg_gain γ e r]) V B e' →
-        w.HasWeightedApprox ω S n (fun _ => ![upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e r), lowerThreshold2 e (iterate_bound_of_nonneg_gain γ e r)]) V (B + h) (e' + 2 / S)) :
-    w.Has2 ω S n (fun _ (_ : Unit) => iterate_bound_of_nonneg_gain γ e N) (fun _ : Unit => q) (N * (h + S ^ 30) + S ^ 30) ((4 * N + 1) / S) := by
+      w.HasWeightedApprox ω S n (fun _ => ![thresholdProfile γ e r, thresholdProfile γ e r]) V B e' →
+        w.HasWeightedApprox ω S n (fun _ => ![upperThreshold2 γ e (thresholdProfile γ e r), lowerThreshold2 e (thresholdProfile γ e r)]) V (B + h) (e' + 2 / S)) :
+    w.Has2 ω S n (fun _ (_ : Unit) => thresholdProfile γ e N) (fun _ : Unit => q) (N * (h + S ^ 30) + S ^ 30) ((4 * N + 1) / S) := by
   have hS : (0 : ℝ) < S := by linarith [hreg.1]
   have hA := w.pair_bound_of_iterated_gain hreg hGammaMeasurable2 hγ he₀ he hi₀ hz hN hh hG hswap hStepDistLe
-  have hst : IsDecreasingProfile n (iterate_bound_of_nonneg_gain γ e N) := iterate_admissible_of_measurable hGammaMeasurable2 hγ he₀ hi₀ (iterate_succ_vanishes he₀ hz)
-  have hValuesLeS : ∀ i μ, ((iterate_bound_of_nonneg_gain γ e N i μ : ℝ≥0) : ℝ) ≤ S := by
+  have hst : IsDecreasingProfile n (thresholdProfile γ e N) := iterate_admissible_of_measurable hGammaMeasurable2 hγ he₀ hi₀ (iterate_succ_vanishes he₀ hz)
+  have hValuesLeS : ∀ i μ, ((thresholdProfile γ e N i μ : ℝ≥0) : ℝ) ≤ S := by
     intro i μ
     rw [coe_iterate_apply]
     have := ThresholdIteration.iterateBound_le_quarter (hγ μ) he₀ N i

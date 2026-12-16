@@ -71,7 +71,7 @@ theorem global_height_lower_bound (ol : AuxiliaryHypotheses) (gadgetVars : Effec
   obtain ⟨h1, h2⟩ := hC π h0 (fun L τ hL x ⟨ht, C, _, _, X, e, _, f, Q, o, hx⟩ => by
     simp only [map_inr_eq_of_coord x _ hx]
     refine first_moment_nonneg_of_local_bounds _ ℂ C.K _ o L τ π.J π.n' π.p hL hn ht ?_
-    obtain ⟨n, n0, h⟩ := (hThreshold11 ℂ ⊤ _ (assembleDatum (x ∘ .inl) X e f Q).discriminant_estimates_le_bound π.J (is_member_top _)).1
+    obtain ⟨n, n0, h⟩ := (hThreshold11 ℂ ⊤ _ (assembleDatum (x ∘ .inl) X e f Q).toAuxiliaryCoordinates π.J (is_member_top _)).1
     have := (ol.term.area_mean_value_inequalities2 ℂ L ℂ τ hL (.id ℂ)).1 ⊤ _ h
     have h2 := (ol.point_bound_inputs.degreeSub.mean L ℂ τ hL).map₂ (fun a _ => (n : ℝ)⁻¹ * a) _ _ (by simp) this this
     simp only [ne_eq, Nat.cast_eq_zero, n0, not_false_eq_true, inv_mul_cancel_left₀] at h2

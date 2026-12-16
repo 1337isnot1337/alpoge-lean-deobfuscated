@@ -197,8 +197,8 @@ theorem shearFamily_Y_eq_stack (e : PairDecomposition Pl Rest σ) {Q : σ → �
 theorem saturatedLift_shear_Y_eq_stack (e : PairDecomposition Pl Rest σ) {Q : σ → ℕ} [∀ α, NeZero (Q α)] (J : ∀ α, StructuralData w (ZMod (Q α)))
     {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν) (pt : ℤ × ℤ) (t : ℝ≥0) (R : ℕ) (X : SampleDomain → Box Q)
     (hX : Uniform2 X) :
-    (TransferCertificate.saturated_of_lift_base hν pt t R fun v => shearedFamily e J (ν v)).Y X =
-      (TransferCertificate.saturated_of_lift_base hν pt t R fun v => StructuralData.stack (blockFamily e J (ν v))).Y (fun o => splitPowerCoordinates e Q (X o)) := by
+    (TransferCertificate.averagedStructuralData hν pt t R fun v => shearedFamily e J (ν v)).Y X =
+      (TransferCertificate.averagedStructuralData hν pt t R fun v => StructuralData.stack (blockFamily e J (ν v))).Y (fun o => splitPowerCoordinates e Q (X o)) := by
   show TransferCertificate.averagedFiberValue hν pt t R _ X = TransferCertificate.averagedFiberValue hν pt t R _ _
   unfold TransferCertificate.averagedFiberValue TransferCertificate.truncatedChartData
   simp only [shearFamily_Y_eq_stack e J _ X hX]

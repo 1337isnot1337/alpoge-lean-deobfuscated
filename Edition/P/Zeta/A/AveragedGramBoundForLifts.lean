@@ -25,7 +25,7 @@ variable {w : ZeroEstimates.Setup2}
 theorem avg_gram_le_gram_lift {Γ : Type} [Fintype Γ] {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ}
     (hCoeffBound15 : TransferCertificate.admissiblePoint ν pt) {t : ℝ≥0} (ht : 0 < t) (R : ℕ) (z : Fin k → StructuralData w Γ) (X : SampleDomain → Γ)
     (y : w.A.M.F) (hy : y.mean2 = 0) :
-    ((k : ℝ) * t)⁻¹ * ∑ v, pairing2 (LocalModels.normalizeTrunc R (t • (z v).Y X)) y ≤ pairing2 ((TransferCertificate.saturated_of_lift_base hν pt t R z).Y X) y := by
+    ((k : ℝ) * t)⁻¹ * ∑ v, pairing2 (LocalModels.normalizeTrunc R (t • (z v).Y X)) y ≤ pairing2 ((TransferCertificate.averagedStructuralData hν pt t R z).Y X) y := by
   classical
   set D := TransferCertificate.truncatedChartData hν t R z X with hD
   let nd : Fin k → OnePoint ℚ := fun v => ((ν v : ℚ) : OnePoint ℚ)

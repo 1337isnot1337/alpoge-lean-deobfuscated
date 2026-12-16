@@ -107,7 +107,7 @@ theorem inf2 (cs : DiagonalAbsoluteValueBounds) (hFNe3 : f ≠ 0) (t0 : ∀ a, �
 
 theorem fin (cs : DiagonalAbsoluteValueBounds) (hMulNe2 : 0 < N) (hFNe3 : f ≠ 0) (t0 : ∀ a, τ a ≠ 0) (n0 : ∀ j, ξ j ≠ 0 ∧ J j ≠ 0 ∧ ∀ i, u j i ≠ 0)
     (h : RestrictsWithDiagonal b (fun _ : Unit => (0 : K)) (fun j (i : Option (Fin p)) => J j ^ m / f / i.elim 1 τ) (fun _ _ => 0))
-    (h' : RestrictsWithDiagonal b y (fun j => hundred_le_lam ((J j * ξ j) ^ m / f) τ (u j) (ξ j)) fun j => Sum.elim (fun _ => 0) fun _ => (ξ j)⁻¹)
+    (h' : RestrictsWithDiagonal b y (fun j => scaledAndReciprocalFamily ((J j * ξ j) ^ m / f) τ (u j) (ξ j)) fun j => Sum.elim (fun _ => 0) fun _ => (ξ j)⁻¹)
     (hy : ∀ O : ValuationSubring K, O.valuation (N : K) = 1 → ∀ i, y i ∈ O) (w : FinitePlace K) :
     ∃ j, ∃ t : ℝ, (t = logPrimeNorm3 w ∨ t = 0 ∧ ∀ i, w (u j i) = 1) ∧ ∀ i,
       log (w (f * one2 τ i)) ≤ m * (log (w (J j)) - t) - (m + 1) * log (w ((N * b.factorial : ℕ) : K)) := by
@@ -128,7 +128,7 @@ theorem fin (cs : DiagonalAbsoluteValueBounds) (hMulNe2 : 0 < N) (hFNe3 : f ≠ 
   · have e1 : w (b.factorial : K) = 1 := le_antisymm (finite_place_nat_cast_le_one5 w _) (e ▸ l1)
     have e2 : w (N : K) = 1 := by rw [mu, e1, mul_one] at e; exact e
     obtain ⟨j, q⟩ := (cs _ _ _ _ _ _ _ _ w.1 h' fun i => finite_place_le_one_of_mem_valuation_subring w (hy _ (valuation_eq_one_of_finite_place_eq_one w e2) i)).1 hNonarch
-    replace q : ∀ k, w (Sum.elim (fun _ => (0 : K)) (fun _ => (ξ j)⁻¹) k) ≤ 1 → 1 ≤ w (hundred_le_lam ((J j * ξ j) ^ m / f) τ (u j) (ξ j) k) :=
+    replace q : ∀ k, w (Sum.elim (fun _ => (0 : K)) (fun _ => (ξ j)⁻¹) k) ≤ 1 → 1 ≤ w (scaledAndReciprocalFamily ((J j * ξ j) ^ m / f) τ (u j) (ξ j) k) :=
       fun k a => e1 ▸ q k a
     have x0 : 0 < w (ξ j) := FinitePlace.pos_iff.2 (n0 j).1
     have k : ∀ i, log (w (f * one2 τ i)) ≤ m * (log (w (J j)) + log (w (ξ j))) := fun i => by

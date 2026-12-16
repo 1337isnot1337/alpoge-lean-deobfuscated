@@ -3229,9 +3229,9 @@ theorem exists_integral_scaled_order_one {v : IndexSet Qbar (T.fullField u)} (hW
   have hqr : reduce2 v q ≠ 0 := hJSub.ne_zero ⟨a, haJ⟩
   have hqProp5 : v.val q = 1 := order_pos_of_residue_zero v (mem_placeRing_of_order_nonneg v hNeBot9) hqr
   have hqNeZero : q ≠ 0 := fun h => by rw [h, map_zero] at hqProp5; exact zero_ne_one hqProp5
-  have hπ : v.OrderGE v.exists_uniform_multiplier_of_lifts 0 := v.ordGe_iff.2 (Or.inr (by simp))
+  have hπ : v.OrderGE v.uniformizer 0 := v.ordGe_iff.2 (Or.inr (by simp))
   obtain ⟨s, hs1, -, hsSpec3⟩ := exists_uniformizing_element (T.coordElem2 u) hWitness.1 hπ
-  set x : T.fullField u := s * v.exists_uniform_multiplier_of_lifts with hxDef
+  set x : T.fullField u := s * v.uniformizer with hxDef
   have hs0 : s ≠ 0 := fun h => by rw [h, map_zero] at hs1; exact zero_ne_one hs1
   have hValOne : v.ord2 x = 1 := by
     rw [hxDef, IndexSet.order_mul6 _ hs0 v.uniformizer_ne_zero3, IndexSet.ord_uniformizer]; simp [IndexSet.ord2, hs1]

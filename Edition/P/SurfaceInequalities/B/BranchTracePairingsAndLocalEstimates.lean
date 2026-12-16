@@ -39,7 +39,7 @@ def pair2 (u : Fin s → k) (φ : K) : k :=
 
 def dividedDifference4 (u : Fin s → k) (π : Fin s × Fin s) : k := (u π.1 - u π.2) / (b π.1 - b π.2)
 
-def exists_prime_valuation_of_not_integral (u : Fin r → Fin s → k) (n : ℕ) : ℝ := Real.log (⨆ (q : Fin (n + 1)) (σ : (Fin q → Fin r) × (Fin q → Fin s × Fin s)),
+def logSupDividedDifferenceDet (u : Fin r → Fin s → k) (n : ℕ) : ℝ := Real.log (⨆ (q : Fin (n + 1)) (σ : (Fin q → Fin r) × (Fin q → Fin s × Fin s)),
   v (Matrix.of fun i j => dividedDifference4 b (u (σ.1 i)) (σ.2 j)).det)
 
 abbrev dim (g w : ℕ) : ℕ := (2 * w - 1) * (g - 1)
@@ -81,13 +81,13 @@ def BranchNormAgreement : Prop := ForAllBranchFrames fun _ _ _ _ _ _ _ _ X β _ 
 
 def LocalMinorBound : Prop := ForAllBranchFrames fun L Ω F _ _ _ _ _ X β s b => ∀ (r : ℕ) (u : Fin r → Fin s → Ω)
   (ξ : Fin r → F →ₗ[Ω] Ω), (∀ a, ∀ η ∈ X.R 2 0, ξ a η = pair2 X b (u a) η) →
-    PolynomialEstimates L X β ξ ((2 * genus2 Ω F - 2) * exists_prime_valuation_of_not_integral (fun a => β a) b u r)
+    PolynomialEstimates L X β ξ ((2 * genus2 Ω F - 2) * logSupDividedDifferenceDet (fun a => β a) b u r)
 
 def RefinedLocalMinorBound : Prop := ∀ g : ℕ, ∃ n₀ n₁ : ℕ, 2 ≤ n₀ ∧ 2 ≤ n₁ ∧ Odd n₁ ∧ ∃ A : ℝ,
   ForAllBranchFrames fun L Ω F _ _ _ _ _ X β s b => genus2 Ω F = g → ∀ (r ν : ℕ) (u : Fin r → Fin s → Ω)
     (ξ : Fin r → F →ₗ[Ω] Ω) (G : ∀ w, Fin (dim g w) → F) (q : Ω) (δ θ : ℝ), 0 ≤ δ → 0 ≤ θ →
     (∀ a, ∀ η ∈ X.R 2 0, ξ a η = pair2 X b (u a) η) → ApproximationCondition (fun a => β a) X b n₀ n₁ G q ν u δ θ →
-      PolynomialEstimates L X β ξ ((2 * g - 2) * (θ + exists_prime_valuation_of_not_integral (fun a => β a) b u r - exists_prime_valuation_of_not_integral (fun a => β a) b u 1) +
+      PolynomialEstimates L X β ξ ((2 * g - 2) * (θ + logSupDividedDifferenceDet (fun a => β a) b u r - logSupDividedDifferenceDet (fun a => β a) b u 1) +
         3 * ν * localContribution2 (fun a => β a) q + A * δ)
 
 def LocalData : Prop := TracePairingAndDerivation ∧ BranchNormAgreement ∧ LocalMinorBound ∧ RefinedLocalMinorBound

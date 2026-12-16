@@ -43,7 +43,7 @@ theorem common_chart_for_family : ImportedFoundations → reembeddingExists := b
   have hAevalCoe : ∀ c i (f : Poly2 N E), ((aeval (ξ c i) f : affineChartAlgebra E z c.2) : L) = aeval (x' c i) f := fun c i f => by
     rw [AffineChartCoordinates.coe_aeval_subalgebra2, hξ]
   obtain ⟨M, hM⟩ : ∃ M : ∀ c : H × Fin (N' + 1), (Fin r → Fin (N - (n + 1)) → J) × (Fin r → Fin (N - (n + 1)) → Fin N) → affineChartAlgebra E z c.2,
-    ∀ c s, M c s = ∏ i, aeval (ξ c i) (exists_eval_det_ne_zero_of_indep (G c.1) (s.1 i) (s.2 i)) := ⟨_, fun _ _ => rfl⟩
+    ∀ c s, M c s = ∏ i, aeval (ξ c i) (jacobianMinor (G c.1) (s.1 i) (s.2 i)) := ⟨_, fun _ _ => rfl⟩
   obtain ⟨Δ, hΔ⟩ : ∃ Δ : H × Fin (N' + 1) → (Fin r → Fin n → Fin N) → L, ∀ c S,
     Δ c S = (Matrix.of fun u v : Fin r × Fin n => D (.inr u) (x' c v.1 (S v.1 v.2))).det := ⟨_, fun _ _ => rfl⟩
   obtain ⟨q, c, S, ne, all⟩ := AffineChartCoordinates.exists_finite_enumeration fun (c : H × Fin (N' + 1))

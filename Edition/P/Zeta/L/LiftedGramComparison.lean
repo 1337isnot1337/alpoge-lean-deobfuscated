@@ -127,7 +127,7 @@ theorem gram_le_gram_lift_add_err : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDen
   have hLiftedDWComparison := ZetaTheory.RealizationSystem.dist_gather_box_sum_affine_le E.ℛ (a := c) (X := D'') (X' := W) (Z := xJoint) hν (by omega)
     (fun i => hSizeImplies (hc i)) (fun i => (hc i).2.2.2.2) (fun i => (hc i).2.2.2.2) hUc hWCoordNondeg
     (by rw [AuxiliaryTheory.PrimeCoordinates.Uniform2.H hZNondeg]; exact hVAux) (fun _ => 1) (fun _ => Or.inl rfl)
-    (fun i z => ∑ l, (G i l : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (z l)) hiv
+    (fun i z => ∑ l, (G i l : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (z l)) hiv
   have hHeightTransfer := ZetaTheory.ImportedHeightTransferSite.gram_reduce_le_add_norm_mul_dist E.S hPartitionZSpec hu' hu'' ho' hOBound hKA hLiftedDCancelsOnSteps hWCancelsOnSteps hLiftedDWComparison
   have hnA : norm2 (E.combinedOutput a copyCount3 X') ≤ E.Z ^ (κ + 1) := hN E (hE.mono (by omega)) m a copyCount3 X' hι ha hXNondeg
   have hnS : norm2 (E.combinedOutput (fun _ => s) multiplicity2 D) ≤ E.Z ^ (κ + 1) :=

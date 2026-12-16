@@ -39,7 +39,7 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
     0 ≤ ε → ε ≤ 1 / 4 → 0 ≤ o → o ≤ sc.T ^ (-(6 / 10 : ℝ)) → 0 ≤ δ → sc.T ^ (1 / 1000 : ℝ) / 10 ≤ U → U ≤ sc.T ^ (1 / 1000 : ℝ) / 2 →
     stageDominates w sc h η m f (fun s => if s = 0 then e₀ else side) E ρ o ε (3 * sc.n * Real.log sc.Y) U δ →
     Nonempty (BandExpansionData w sc h η (Setup3 m r Λ × Fin N) (fun α => shiftedHeight2 f α.1) (2 ^ side)
-      (h * (∑ α : Setup3 m r Λ × Fin N, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α.1)) η m 0 (topScaleIndex η)) *
+      (h * (∑ α : Setup3 m r Λ × Fin N, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α.1)) η m 0 (topScaleIndex η)) *
           (side * Real.log 2) +
         C * h * Fintype.card (Λ × Fin (m + 1)) * N * (E + n ^ 2 + ε * n * (side * Real.log 2) ^ 2 + 1))
       (Θ ^ C * N) (Real.sqrt N * o + sc.T ^ (-(9 / 10 : ℝ))) (C * ε + PrimePowerApproximation.lowDigitSum sc 9) (3 * sc.n * Real.log sc.Y)
@@ -101,8 +101,8 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
     (GridAssembly.hPSpec5 (m := m) (r := r) f) side N (stageDegreeBound2 h η m f (fun s => if s = 0 then e₀ else side) E + h / N) o ε U δ
     hProdCompat hn hCombinedParameters hWeightedExtensionBounds hmn hUnitIntervalModel hIndexLeM (GridAssembly.card_sum_le_mul_card_special hcp Λ hCpLt hrm) hN1 hN2 hNValid hY hη hD0 hScaledSumLe
     hε0 hkAux4 hONonneg hOBound4 hδ hUnitNondegenerate hParamSix s hs
-  have hWeightSumEq : (∑ α : Setup3 m r Λ × Fin N, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α.1)) η m 0 (topScaleIndex η)) =
-      N * ∑ α : Setup3 m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α)) η m 0 (topScaleIndex η) := by
+  have hWeightSumEq : (∑ α : Setup3 m r Λ × Fin N, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α.1)) η m 0 (topScaleIndex η)) =
+      N * ∑ α : Setup3 m r Λ, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α)) η m 0 (topScaleIndex η) := by
     rw [Fintype.sum_prod_type]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     rw [Finset.mul_sum]
@@ -130,11 +130,11 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
   have hHProductNonneg : 0 ≤ h * (Fintype.card (Λ × Fin (m + 1)) * N *
       ((n : ℝ) ^ 2 + ε * n * ((side : ℝ) * Real.log 2) ^ 2 + 1)) := by linarith
   have hD : (N : ℝ) * (stageDegreeBound2 h η m f (fun s => if s = 0 then e₀ else side) E + h / N) -
-        N * h * (∑ i : GridAssembly.InteriorBandIndex m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (GridAssembly.hPSpec5 (m := m) (r := r) f (Sum.inr i))) η m 0 (topScaleIndex η)) *
+        N * h * (∑ i : GridAssembly.InteriorBandIndex m r Λ, WeightSystem.wt (WeightSystem.indicatorBelow (GridAssembly.hPSpec5 (m := m) (r := r) f (Sum.inr i))) η m 0 (topScaleIndex η)) *
           (side * Real.log 2) +
         ceThreshold * h * Fintype.card (Setup3 m r Λ ⊕ GridAssembly.InteriorBandIndex m r Λ) * N *
           (n ^ 2 + ε * n * (side * Real.log 2) ^ 2 + 1) ≤
-      h * (∑ α : Setup3 m r Λ × Fin N, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α.1)) η m 0 (topScaleIndex η)) *
+      h * (∑ α : Setup3 m r Λ × Fin N, WeightSystem.wt (WeightSystem.indicatorBelow (shiftedHeight2 f α.1)) η m 0 (topScaleIndex η)) *
           (side * Real.log 2) +
         (ceThreshold + 2) * h * Fintype.card (Λ × Fin (m + 1)) * N * (E + n ^ 2 + ε * n * (side * Real.log 2) ^ 2 + 1) := by
     rw [hWeightSumEq, hsplit]

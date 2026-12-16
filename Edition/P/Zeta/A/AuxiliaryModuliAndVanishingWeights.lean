@@ -24,17 +24,17 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 open Classical
 
 private theorem indicator_profile_within_bounds {σ₀ : Type} {η : ℝ} {m : ℕ} {g : σ₀ → ℤ → ℕ} (hη : 0 < η) (hg : HasBandSupport η m g) (a : σ₀) :
-    (WeightSystem.exists_weights_halve_of_truncate (g a)).withinBounds m 0 (topScaleIndex η) := by
+    (WeightSystem.indicatorBelow (g a)).withinBounds m 0 (topScaleIndex η) := by
   refine ⟨fun k i j hij => ?_, fun j k => ?_, fun j k hj => ?_, fun j k hNonzero => ?_⟩
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs with h1 h2 <;> first | exact le_rfl | exact zero_le_one | omega
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> simp
   · have h1 : ¬ j < g a k := not_lt.2 (le_trans (hg.1 a k) hj)
-    simp [WeightSystem.exists_weights_halve_of_truncate, h1]
+    simp [WeightSystem.indicatorBelow, h1]
   · have hj : j < g a k := by
       by_contra h1
-      exact hNonzero (by simp [WeightSystem.exists_weights_halve_of_truncate, h1])
+      exact hNonzero (by simp [WeightSystem.indicatorBelow, h1])
     obtain ⟨hLeftAtK, hRightAtK⟩ := hg.2 a k (by omega)
     constructor
     · by_contra hk
@@ -64,7 +64,7 @@ theorem exists_moduli_and_vanishing_weights (hH : BandApproximantExists) : ∃ t
     ∃ (Q₁ : ℕ) (_ : NeZero Q₁), (q : ℝ) * sc.T ^ 10 ≤ Q₁ ∧ (Q₀ : ℝ) * 3 ^ r * (r + 1) * sc.T ^ 10 ≤ Q₁ ∧
       3 * sc.n * Real.log sc.Y ≤ Real.log Q₁ ∧ Real.log Q₁ ≤ U ∧
       Real.log Q₁ + Real.log Q₀ ≤ sc.T ^ (1 / 1000 : ℝ) ∧
-      Nonempty (∀ a : σ₀, w.VanishingWeights sc Q₁ ((WeightSystem.exists_weights_halve_of_truncate (g a)).toBoundedStep h η)) := by
+      Nonempty (∀ a : σ₀, w.VanishingWeights sc Q₁ ((WeightSystem.indicatorBelow (g a)).toBoundedStep h η)) := by
   obtain ⟨threshold3, hce⟩ := HalfThresholdStage.TopScaleProfileExistence.topScale_profile_existence hH
   refine ⟨threshold3, fun ce hCe => ?_⟩
   obtain ⟨c₁, hc₁⟩ := hce ce hCe
@@ -194,7 +194,7 @@ theorem exists_moduli_and_vanishing_weights (hH : BandApproximantExists) : ∃ t
   have hAppliedCOne := hc₁ c hc1 Θ B x w sc h η (Fintype.card (σ₀ × Fin (r + 1))) m q' hProdCompat hEnergy hmn hYPowMulHTPowLeQPrime
   refine ⟨⌈max ((q : ℝ) * sc.T ^ 10) ((Q₀ : ℝ) * 3 ^ r * (r + 1) * sc.T ^ 10)⌉₊, hNonzero, le_trans (le_max_left _ _) hMaxLeCeil, le_trans (le_max_right _ _) hMaxLeCeil,
     le_trans hQZeroSpec (Real.log_le_log hQZeroPos hQZeroLeCeilMax), hLogCeilMaxLeU, by linarith,
-    ⟨fun a => Classical.choice ((hAppliedCOne (WeightSystem.exists_weights_halve_of_truncate (g a)) (indicator_profile_within_bounds hEnergy.hEtaPos7 hSize a)).2
+    ⟨fun a => Classical.choice ((hAppliedCOne (WeightSystem.indicatorBelow (g a)) (indicator_profile_within_bounds hEnergy.hEtaPos7 hSize a)).2
       ⌈max ((q : ℝ) * sc.T ^ 10) ((Q₀ : ℝ) * 3 ^ r * (r + 1) * sc.T ^ 10)⌉₊ hQPrimeLeCeilMax (by linarith))⟩⟩
 
 end ZetaTheory.DefectVanishesOn.ThreeNodeApproximation

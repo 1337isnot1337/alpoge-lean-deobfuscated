@@ -49,12 +49,12 @@ theorem prob_frame_galois_mismatch_le (w : Setup2 L) {P : Nat.Primes} (hP : P �
     (hX : ∀ j, prob (fun o => (((Z o j).val : ℕ) : ℤ) ≠
       (((F₀ o j).val : ℕ) : ℤ) + (((P : ℕ) ^ n : ℕ) : ℤ) * ((Q o j : ℕ) : ℤ)) ≤ (((P : ℕ) ^ n : ℕ) : ℝ) / q)
     (τ' : L ≃ₐ[ℚ] L) :
-    prob (fun o => evalBasisCoords (w.right_independent_of_basis_change 1) (fun τ : L ≃ₐ[ℚ] L =>
+    prob (fun o => evalBasisCoords (w.galoisConjugateBasis 1) (fun τ : L ≃ₐ[ℚ] L =>
              (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ)) (F₀ o) τ' ≠
              w.evalOrZero P n (τ' • w.galoisIntegerLift 1 Z o)) ≤ (Fintype.card w.D : ℝ) * ((P : ℕ) ^ n : ℕ) / q := by
   classical
   have hrd : ∀ a, w.evalOrZero P n a = w.reduction_exists P hP n a := fun a => by rw [Setup2.evalOrZero, dif_pos hP]; rfl
-  have hsub : ∀ o, evalBasisCoords (w.right_independent_of_basis_change 1) (fun τ : L ≃ₐ[ℚ] L =>
+  have hsub : ∀ o, evalBasisCoords (w.galoisConjugateBasis 1) (fun τ : L ≃ₐ[ℚ] L =>
         (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ)) (F₀ o) τ' ≠
         w.evalOrZero P n (τ' • w.galoisIntegerLift 1 Z o) →
       ∃ j : w.D, (((Z o j).val : ℕ) : ℤ) ≠ (((F₀ o j).val : ℕ) : ℤ) + (((P : ℕ) ^ n : ℕ) : ℤ) * ((Q o j : ℕ) : ℤ) := by
@@ -114,12 +114,12 @@ theorem dist_frame_binomial_cone_le {w : Setup2 L} {ω : PrimeWeights2} {S G : �
   haveI := (w.core P).dense
   haveI : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
   have hAutCardEqCardD : Fintype.card (L ≃ₐ[ℚ] L) = Fintype.card w.D := by
-    rw [← Module.finrank_eq_card_basis (w.right_independent_of_basis_change 1), NumberField.RingOfIntegers.rank, ← Nat.card_eq_fintype_card,
+    rw [← Module.finrank_eq_card_basis (w.galoisConjugateBasis 1), NumberField.RingOfIntegers.rank, ← Nat.card_eq_fintype_card,
       IsGalois.card_aut_eq_finrank]
   let eq : (L ≃ₐ[ℚ] L) ≃ w.D := Fintype.equivOfCardEq hAutCardEqCardD
   let evalHom : (L ≃ₐ[ℚ] L) → 𝓞 L →+* ZMod ((P : ℕ) ^ n) := fun τ' =>
     (w.reduction_exists P hPs n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ')
-  have hb : Function.Bijective (evalBasisCoords (w.right_independent_of_basis_change 1) evalHom) := w.conjugate_reduction_bijective hPs n
+  have hb : Function.Bijective (evalBasisCoords (w.galoisConjugateBasis 1) evalHom) := w.conjugate_reduction_bijective hPs n
   let coordEquiv : ResidueVector w.D ((P : ℕ) ^ n) ≃ ((L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) := Equiv.ofBijective _ hb
   let productEquiv : (κ × Fin (r + 1) → ResidueVector w.D ((P : ℕ) ^ n)) ≃ ((κ × Fin (r + 1)) × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
     ((Equiv.piCongrRight fun _ => coordEquiv).trans (Equiv.curry _ _ _).symm).trans (binomialCoordinateEquiv (v : ZMod ((P : ℕ) ^ n)))
@@ -164,13 +164,13 @@ theorem dist_frame_binomial_cone_le {w : Setup2 L} {ω : PrimeWeights2} {S G : �
   have hPrimeE := hForallF fun o => binomialCoordinateEquiv (v : ZMod ((P : ℕ) ^ n)) (fun y => E y o)
   beta_reduce at hPrimeF0 hPrimeE
   rw [hLHS, hEvalEq, hPrimeF0, hPrimeE, (w.toBase5.core P).isometry_pushforward.dist_eq]
-  let g : Matrix (L ≃ₐ[ℚ] L) (L ≃ₐ[ℚ] L) (ZMod ((P : ℕ) ^ n)) := fun τ' τ'' => evalHom τ' (w.right_independent_of_basis_change 1 (eq τ''))
+  let g : Matrix (L ≃ₐ[ℚ] L) (L ≃ₐ[ℚ] L) (ZMod ((P : ℕ) ^ n)) := fun τ' τ'' => evalHom τ' (w.galoisConjugateBasis 1 (eq τ''))
   have hMulVecEq : ∀ y : ResidueVector w.D ((P : ℕ) ^ n), Matrix.mulVec g (fun τ'' => y (eq τ'')) = coordEquiv y := by
     intro y
     funext τ'
     simp only [Matrix.mulVec, dotProduct, g, coordEquiv, Equiv.ofBijective_apply, evalBasisCoords]
     exact (Finset.sum_congr rfl fun x _ => mul_comm _ _).trans
-      (Equiv.sum_comp eq (fun j => y j * evalHom τ' (w.right_independent_of_basis_change 1 j)))
+      (Equiv.sum_comp eq (fun j => y j * evalHom τ' (w.galoisConjugateBasis 1 j)))
   have hgu : IsUnit g := Matrix.mulVec_surjective_iff_isUnit.1 fun t =>
     ⟨fun τ'' => coordEquiv.symm t (eq τ''), by rw [hMulVecEq (coordEquiv.symm t), Equiv.apply_symm_apply]⟩
   have hgl := ZetaTheory.GridApproximation.cone_mulVec_unit (w.toBase5.sys P h7) (b := fun k : κ × Fin (r + 1) => A k.1 k.2)

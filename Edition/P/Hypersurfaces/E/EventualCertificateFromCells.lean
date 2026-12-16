@@ -25,7 +25,7 @@ theorem eventually_certificate_of_cells : Sized2 → DiagonalRestrictionOfValuat
       refine hValGeOne O _ (div_ne_zero (div_ne_zero (pow_ne_zero _ (h1 j).2.1) hfNeZero) n) ?_
       have := mul_mem (r.2.1 i) (pow_mem r.1 m)
       rwa [e, mul_pow, ← div_div, div_mul_cancel₀ _ (pow_ne_zero m (h1 j).1), ← inv_div, ← div_div] at this
-  have c2 := cc ι (Option (Fin p) ⊕ Option (Fin p ⊕ Fin p)) K c y (fun j => hundred_le_lam ((base_scale_input (u j) (fun a i => D j a (u j i)) * ξ j) ^ m / f) τ (u j) (ξ j))
+  have c2 := cc ι (Option (Fin p) ⊕ Option (Fin p ⊕ Fin p)) K c y (fun j => scaledAndReciprocalFamily ((base_scale_input (u j) (fun a i => D j a (u j i)) * ξ j) ^ m / f) τ (u j) (ξ j))
     (fun j => Sum.elim (fun _ => 0) fun _ => (ξ j)⁻¹) fun O o z => (h2 O o).imp fun j r k a => by
       rcases k with k | k
       · obtain ⟨n, i, e⟩ := on k

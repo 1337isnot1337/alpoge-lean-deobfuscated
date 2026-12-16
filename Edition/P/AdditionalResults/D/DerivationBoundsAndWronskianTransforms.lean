@@ -748,9 +748,9 @@ theorem HasLinearDerivativeOrderBound.of_integral_of_eventual_order_bound [Finty
   obtain ⟨T, hT⟩ := exists_taylor_hom_of_commuting hD
   obtain ⟨C, hCPos, hC⟩ := exists_bound_of_tail_bound v D r g s₀ h
   obtain ⟨C', hC'⟩ := integral_powers_iterate_bound v D r A hA g hg C hCPos hC
-  have hw : v.exists_uniform_multiplier_of_lifts ^ ⌈C'⌉₊ ≠ 0 := pow_ne_zero _ v.uniformizer_ne_zero3
+  have hw : v.uniformizer ^ ⌈C'⌉₊ ≠ 0 := pow_ne_zero _ v.uniformizer_ne_zero3
   apply iterate_bound_of_taylor_coeff_bound v D r hD T hT g
-  refine coeff_bound_of_bounded_powers r (MvPowerSeries.C (v.exists_uniform_multiplier_of_lifts ^ ⌈C'⌉₊)) (T g) ?_ ?_
+  refine coeff_bound_of_bounded_powers r (MvPowerSeries.C (v.uniformizer ^ ⌈C'⌉₊)) (T g) ?_ ?_
   · intro e
     exact hw (MvPowerSeries.C_injective (by rw [e, map_zero]))
   · intro n α

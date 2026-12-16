@@ -92,26 +92,26 @@ theorem isReduced_pullback_of_local_radical (I : Ideal S)
 end
 
 theorem IsIntegralModel.point_comp_structure_map3 (h : IsIntegralModel c G j) {F : Type} [Field F] {i : K →+* F} (P : CoordinateFamily A i) :
-    (P.exists_morphism_of_point_map ≫ j) ≫ G.hom = specMap2 (i.comp O.subtype) := by
-  rw [Category.assoc, h.generic2.w, ← Category.assoc, show P.exists_morphism_of_point_map ≫ A.X.hom = specMap2 i from Over.w P.hom,
+    (P.schemeHom ≫ j) ≫ G.hom = specMap2 (i.comp O.subtype) := by
+  rw [Category.assoc, h.generic2.w, ← Category.assoc, show P.schemeHom ≫ A.X.hom = specMap2 i from Over.w P.hom,
     ← Spec.map_comp]
   rfl
 
 theorem IsIntegralModel.aeval_homogenized_relation_eq_zero (h : IsIntegralModel c G j) {U : G.left.Opens} {k : ι}
     {φ : MvPolynomial ι O →+* Γ(G.left, U)} (hφ : ∀ (F : Type) [Field F] (i : K →+* F) (P : CoordinateFamily A i) x,
-      c.IsChartCoordinates P.exists_morphism_of_point_map x → x k = 1 → ∀ p, ev (P.exists_morphism_of_point_map ≫ j) U (φ p) = eval₂ (i.comp O.subtype) x p)
+      c.IsChartCoordinates P.schemeHom x → x k = 1 → ∀ p, ev (P.schemeHom ≫ j) U (φ p) = eval₂ (i.comp O.subtype) x p)
     {p q : MvPolynomial ι O} {π : O} {m n : ℕ} (hm : m ≠ 0) (hp : p.totalDegree < n) (hq : q.totalDegree < n * m)
-    (e : φ p ^ m = globalSectionsMap G.hom U π * φ q) (P : GeometricPoint2 A) (y : ι → AlgNumbers) (hy : c.IsChartCoordinates P.exists_morphism_of_point_map y) :
+    (e : φ p ^ m = globalSectionsMap G.hom U π * φ q) (P : GeometricPoint2 A) (y : ι → AlgNumbers) (hy : c.IsChartCoordinates P.schemeHom y) :
     aeval y (map O.subtype (homogenize17 k n p ^ m - C π * homogenize17 k (n * m) q)) = 0 := by
   rw [aeval_def, eval₂_map]
   by_cases hk : y k = 0
   · rw [eval₂_sub, eval₂_pow, eval₂_mul, eval_homogenizeOn_of_eq_zero _ hk hp, eval_homogenizeOn_of_eq_zero _ hk hq,
       zero_pow hm, mul_zero, sub_zero]
   obtain ⟨l, hl, hu, hy⟩ := hy
-  have hx : c.IsChartCoordinates P.exists_morphism_of_point_map fun i => (y k)⁻¹ * y i :=
+  have hx : c.IsChartCoordinates P.schemeHom fun i => (y k)⁻¹ * y i :=
     ⟨l, hl, (inv_ne_zero hk).isUnit.mul hu, fun i => by rw [mul_assoc, ← hy]⟩
   have h₁ := hφ _ _ P _ hx (inv_mul_cancel₀ hk)
-  have hP : ⊤ ≤ (P.exists_morphism_of_point_map ≫ j) ⁻¹ᵁ U := by
+  have hP : ⊤ ≤ (P.schemeHom ≫ j) ⁻¹ᵁ U := by
     by_contra hP
     have := h₁ 1
     rw [ev, dite_eq_right hP, eval₂_one] at this
@@ -153,17 +153,17 @@ theorem IsIntegralModel.isReduced_special_fiber [IsDiscreteValuationRing O] (h :
   obtain ⟨F, _, _, _, _, R, _, e, η, hR, -, hη⟩ := exists_special_point_local_model h.generic2 hj
   let P : CoordinateFamily A (algebraMap K F) := Additive.ofMul η
   let ψ : Γ(G.left, U) →+* R := (G.left.presheaf.germ U y hy ≫ e.hom).hom
-  have hP : P.exists_morphism_of_point_map ≫ j = specMap2 (R.subtype.comp ψ) ≫ hU.fromSpec := by
+  have hP : P.schemeHom ≫ j = specMap2 (R.subtype.comp ψ) ≫ hU.fromSpec := by
     refine hη.symm.trans ?_
     rw [← hU.fromSpecStalk_eq_fromSpecStalk hy, IsAffineOpen.fromSpecStalk, ← Spec.map_comp_assoc,
       ← Spec.map_comp_assoc]
     rfl
-  obtain ⟨h₁, h₂⟩ : ⊤ ≤ (P.exists_morphism_of_point_map ≫ j) ⁻¹ᵁ U ∧ ∀ s, ev (P.exists_morphism_of_point_map ≫ j) U s = R.subtype.comp ψ s :=
+  obtain ⟨h₁, h₂⟩ : ⊤ ≤ (P.schemeHom ≫ j) ⁻¹ᵁ U ∧ ∀ s, ev (P.schemeHom ≫ j) U s = R.subtype.comp ψ s :=
     hP ▸ Torsion5.SchemePointEval.ev_spec_map_from_spec hU (R.subtype.comp ψ)
-  have h₃ : ⊤ ≤ P.exists_morphism_of_point_map ⁻¹ᵁ c.domain k := hk ▸ h₁
-  obtain ⟨x, h₄, hx⟩ : ∃ x, x k = 1 ∧ c.IsChartCoordinates P.exists_morphism_of_point_map x := by
-    have h₄ : ev P.exists_morphism_of_point_map (c.domain k) (c.ratio k k) = 1 := by rw [c.ratio_self2, ev_eq_eval_ring_hom h₃, map_one]
-    exact ⟨fun i => ev P.exists_morphism_of_point_map (c.domain k) (c.ratio k i), h₄, k, h₃, by simp only [h₄, isUnit_one],
+  have h₃ : ⊤ ≤ P.schemeHom ⁻¹ᵁ c.domain k := hk ▸ h₁
+  obtain ⟨x, h₄, hx⟩ : ∃ x, x k = 1 ∧ c.IsChartCoordinates P.schemeHom x := by
+    have h₄ : ev P.schemeHom (c.domain k) (c.ratio k k) = 1 := by rw [c.ratio_self2, ev_eq_eval_ring_hom h₃, map_one]
+    exact ⟨fun i => ev P.schemeHom (c.domain k) (c.ratio k i), h₄, k, h₃, by simp only [h₄, isUnit_one],
       fun i => by simp only [h₄, one_mul]⟩
   have h₅ := hChart F _ P _ hx h₄
   have hg : IsContentGenerator R x 1 := by

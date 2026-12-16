@@ -17,7 +17,7 @@ open Fintype (card)
 
 def RationalTangentRegularity : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ)
   (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A, IsTangentFrameAt 𝓛 c₀ x V A →
-    IsRegularSystemAt (Finset.univ.map (linear_combination_not_torsion 𝓛)) (fun i => subst c₀ (jacobianMatrix 𝓛 i)) x
+    IsRegularSystemAt (Finset.univ.map (leftIndexEmbedding 𝓛)) (fun i => subst c₀ (jacobianMatrix 𝓛 i)) x
 
 def ScaledEmbeddingTangentIdentity : Prop := ∀ (F : Type) [Field F] [NumberField F] (σ : Type) [Fintype σ] [DecidableEq σ] (r : ℕ)
   (𝓛 : RationalPolynomialData σ r) (c₀ : 𝓛.γ → F) (x : σ ⊕ Fin r → F) V A (γ : Type) [Fintype γ] (𝒮 : ScaledEmbedding γ 𝓛.s (σ ⊕ Fin r))
@@ -26,8 +26,8 @@ def ScaledEmbeddingTangentIdentity : Prop := ∀ (F : Type) [Field F] [NumberFie
   (∀ (S : Type) [CommRing S] [Algebra F S] (t : Fin 𝓛.s → S) (θ : S), evalCoeffPoly (algebraMap F S ∘ c) t θ 𝒮.W = 0 →
     IsUnit (evalCoeffPoly (algebraMap F S ∘ c) t θ 𝒮.B) →
     let y := fun l => evalCoeffPoly (algebraMap F S ∘ c) t θ (𝒮.A l) * Ring.inverse (evalCoeffPoly (algebraMap F S ∘ c) t θ 𝒮.B)
-    (∀ i, evaluationHom2 (algebraMap F S ∘ c) y (rename (Sum.map j id) (jacobianMatrix 𝓛 i)) = 0 ∨ i ∈ Set.range (linear_combination_not_torsion 𝓛)) ∧
-      ∀ i, y (linear_combination_not_torsion 𝓛 i) = t i) →
+    (∀ i, evaluationHom2 (algebraMap F S ∘ c) y (rename (Sum.map j id) (jacobianMatrix 𝓛 i)) = 0 ∨ i ∈ Set.range (leftIndexEmbedding 𝓛)) ∧
+      ∀ i, y (leftIndexEmbedding 𝓛 i) = t i) →
   ∀ i l, 𝒮.logDeriv4 c (fun i => x (.inl (𝓛.e i))) ϑ (Sum.elim 0 (Pi.single i 1)) l = A i l / x l
 
 def DerivativeCoordinatesOfRegularity : Prop := RationalTangentRegularity → ScaledEmbeddingTangentIdentity

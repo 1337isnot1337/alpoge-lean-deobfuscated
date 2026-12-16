@@ -259,7 +259,7 @@ theorem size_bound_of_matching_height_bound {de e i n B : ℕ} {C C₀ : ℝ} (h
     rw [← h, one_div, ← div_eq_inv_mul, le_div_iff₀' (by positivity)] at this
     rw [le_div_iff₀ e0]
     linarith only [this]
-  obtain ⟨y, y₁, y₂, y₃, lo⟩ := hn K (T ∪ T.image (commutant_bound_of_pow_sub f)).eraseNone (size f / (2 * κ)) fun a b c hAB ac hBC => by
+  obtain ⟨y, y₁, y₂, y₃, lo⟩ := hn K (T ∪ T.image (evalProjective f)).eraseNone (size f / (2 * κ)) fun a b c hAB ac hBC => by
     have := high hRatioEst hde f hAB ac hBC T (size f / (2 * κ)) (div_nonneg s0 (by linarith only [hKappaPos])) (by
       rw [← hκ, ← hA, ← mul_div_assoc, mul_comm 2 κ, mul_div_mul_left _ _ hKappaPos.ne']
       linarith only [not_le.1 hb])

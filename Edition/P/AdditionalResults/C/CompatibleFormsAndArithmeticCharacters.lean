@@ -47,10 +47,10 @@ open TorsionPoints2.P.ArithmeticCompatibleForms Matrix in
 theorem TorsionPoints2.P.right_base_of_compatible_forms (_ : TorsionPoints2.ProfiniteIntegerLaws) : TorsionPoints2.CommonCharacterForRealizedForms := by
   intro K _
   obtain ⟨χ, h⟩ := PeriodLatticeRealization.exists_cyclotomic_character K
-  refine ⟨fun s => ⟨χ (TorsionPoints2.is_galois_of_algebraic_alg_closed s), mem_hom_iff_intertwines h _⟩, fun A e g Φ ⟨F, hj, hl, _⟩ => ?_⟩
+  refine ⟨fun s => ⟨χ (TorsionPoints2.toAbelianVarietyGaloisGroup s), mem_hom_iff_intertwines h _⟩, fun A e g Φ ⟨F, hj, hl, _⟩ => ?_⟩
   obtain ⟨E, r, c⟩ := inv2 F h
   refine ⟨E, by rw [hj]; exact sq_relation F.periodLattice4.1 F.periodLattice4.2.1, by rw [hj]; exact r, fun s => ?_⟩
-  have k : (F.law (TorsionPoints2.is_galois_of_algebraic_alg_closed s))ᵀ * E.map (↑) * F.law (TorsionPoints2.is_galois_of_algebraic_alg_closed s) = χ (TorsionPoints2.is_galois_of_algebraic_alg_closed s) • E.map (↑) := c (TorsionPoints2.is_galois_of_algebraic_alg_closed s)
+  have k : (F.law (TorsionPoints2.toAbelianVarietyGaloisGroup s))ᵀ * E.map (↑) * F.law (TorsionPoints2.toAbelianVarietyGaloisGroup s) = χ (TorsionPoints2.toAbelianVarietyGaloisGroup s) • E.map (↑) := c (TorsionPoints2.toAbelianVarietyGaloisGroup s)
   rw [← hl] at k
   have z : (TorsionPoints2.intMatrixCast4 TorsionPoints2.ProfiniteIntegers E).map TorsionPoints2.ProfiniteIntegers.subtype = E.map (↑) := Matrix.ext fun i l => map_intCast TorsionPoints2.ProfiniteIntegers.subtype (E i l)
   apply Matrix.map_injective (f := TorsionPoints2.ProfiniteIntegers.subtype) Subtype.val_injective

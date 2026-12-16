@@ -107,7 +107,7 @@ theorem hLowerBound7 (hH : BandApproximantExists L) :
         have hsq : s ≤ AlgNumbers (pos α₁) := Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne _)) (hs α₁).1
         have hOneLePos : (1 : ℝ) ≤ AlgNumbers (pos α₁) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne _)
         have hOneLeCardD : (1 : ℝ) ≤ Fintype.card w.D := by
-          have : Nonempty w.D := (w.right_independent_of_basis_change 1).index_nonempty
+          have : Nonempty w.D := (w.galoisConjugateBasis 1).index_nonempty
           exact_mod_cast Fintype.card_pos
         have hLogPosLe : Real.log (AlgNumbers (pos α₁)) ≤ cardBound := by
           have h0 : 0 ≤ Real.log (AlgNumbers (pos α₁)) := Real.log_nonneg hOneLePos

@@ -46,7 +46,7 @@ theorem digits_eq_of_combined_eq {a M N : ℕ} [NeZero a] [NeZero M] (hN : N = a
 
 theorem upper_companion_val_cast (E : ZeroDensityData2 L) (r : ℕ) {q : ℕ} (Y : SampleDomain → ResidueVector E.w.D q) (o : SampleDomain) (j : E.w.D) :
     E.upper_companion r Y o j = ((Y o j).val : ZMod (E.P ^ r)) := by
-  show (((E.w.right_independent_of_basis_change 1).repr (lift2 (E.w.right_independent_of_basis_change 1) (Y o)) j : ℤ) : ZMod (E.P ^ r)) = _
+  show (((E.w.galoisConjugateBasis 1).repr (lift2 (E.w.galoisConjugateBasis 1) (Y o)) j : ℤ) : ZMod (E.P ^ r)) = _
   rw [repr_integerLift]
   exact Int.cast_natCast _
 

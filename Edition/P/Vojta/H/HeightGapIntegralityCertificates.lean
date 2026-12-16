@@ -97,7 +97,7 @@ variable {P : Type} [HasSize P] (V : P → Type)
 
 structure IsRegularFamily2 (φ : ∀ π (τ : ValuedPoint (V π)), τ.k) : Prop where
   map : ∀ π (τ τ' : ValuedPoint (V π)) (σ : τ.k →+* τ'.k), τ'.φ = σ ∘ τ.φ → φ π τ' = σ (φ π τ)
-  liftData5 : IsDefinableValue ((GaussianRayAgreement.base_proof P).discriminant_estimates_le_bound V) fun π x => φ π ⟨ℂ, x.2, .trivial⟩
+  liftData5 : IsDefinableValue ((GaussianRayAgreement.base_proof P).adjoinCoordinates V) fun π x => φ π ⟨ℂ, x.2, .trivial⟩
 
 def IsAlgebraicFamily (I : P → Type) (φ : ∀ π (τ : ValuedPoint (V π)), I π → τ.k) : Prop :=
   IsAdmissible8 I ∧ IsRegularFamily2 (fun p : Σ π, I π => V p.1) fun p τ => φ p.1 τ p.2

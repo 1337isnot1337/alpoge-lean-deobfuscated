@@ -42,11 +42,11 @@ theorem block_bound_from_log : WeightedTensorStep := by
     rw [mem_congruenceSubspace_iff, hν, Pi.sup_apply, sup_le_iff, Finset.sup_le_iff]
     constructor
     · rintro ⟨⟨-, h1⟩, h2⟩
-      have hb : q ∈ forall_mem_countable X b.1 2 := ⟨by exact_mod_cast hq, by exact_mod_cast h1⟩
+      have hb : q ∈ gaussSupNormUnitBall X b.1 2 := ⟨by exact_mod_cast hq, by exact_mod_cast h1⟩
       refine ⟨h1, fun a _ => ?_⟩
       exact (hξ a _ ((hBTwo.1 q).mp hb a.1)).mp (h2 a.1 a.2)
     · rintro ⟨h1, h2⟩
-      have hb : q ∈ forall_mem_countable X b.1 2 := ⟨by exact_mod_cast hq, by exact_mod_cast h1⟩
+      have hb : q ∈ gaussSupNormUnitBall X b.1 2 := ⟨by exact_mod_cast hq, by exact_mod_cast h1⟩
       refine ⟨hb, fun β hβ => ?_⟩
       exact (hξ ⟨β, hβ⟩ _ ((hBTwo.1 q).mp hb β)).mpr (h2 ⟨β, hβ⟩ (Finset.mem_univ _))
   obtain ⟨r, e, hSpanE, hBound⟩ := hNuSupp

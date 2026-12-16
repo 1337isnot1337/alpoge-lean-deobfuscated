@@ -32,7 +32,7 @@ theorem rescale_mem {s : ℕ} (h : F ∈ X.conjugateSectionSpace (s ^ 2) σ) (s�
   obtain ⟨F', h, c⟩ := h
   exact ⟨_, h.scale_transfer_props r s₀ (by push_cast; field_simp), c.scale_transfer_props r s₀⟩
 
-theorem coordTheta_mem (σ : Γ) (r : ℕ) (t : RatCharSpace (Fin g)) : translate_theta_eq_root_mul X.Ω r t ∈ X.conjugateSectionSpace (r ^ 2) σ := by
+theorem coordTheta_mem (σ : Γ) (r : ℕ) (t : RatCharSpace (Fin g)) : scaledTranslatedTheta X.Ω r t ∈ X.conjugateSectionSpace (r ^ 2) σ := by
   obtain ⟨s, s₀, F, F₀, F', h, h', c⟩ := X.conjugate σ
   have s₁ : 2 * s ≠ 0 := by positivity
   have m := rescale_mem ⟨F', h'.to_weak, c⟩ s₀ (2 * s)
@@ -46,14 +46,14 @@ theorem coordTheta_mem (σ : Γ) (r : ℕ) (t : RatCharSpace (Fin g)) : translat
     simpa [o] using congrFun sum ((2 : ℝ)⁻¹ • x)
   obtain ⟨u, hu⟩ := part b
   have k₀ := X.ne_zero
-  have m₁ : translate_theta_eq_root_mul X.Ω (2 * s) (hpq2 b) ∈ X.conjugateSectionSpace ((2 * s) ^ 2) σ := by
+  have m₁ : scaledTranslatedTheta X.Ω (2 * s) (hpq2 b) ∈ X.conjugateSectionSpace ((2 * s) ^ 2) σ := by
     rw [← Submodule.smul_mem_iff _ hb, ← Submodule.smul_mem_iff _
       (Nat.cast_ne_zero.2 (by positivity) : (((2 * s * k) ^ (2 * g) : ℕ) : ℂ) ≠ 0), Nat.cast_smul_eq_nsmul, hu]
     exact Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (rational_translate_mem m _)
   have m₂ := rational_translate_mem m₁ (((2 * s : ℕ) : ℚ)⁻¹ • (t - hpq2 b))
   rw [translate_scaled_theta, Submodule.smul_mem_iff _ (hBetaLe5.ex_ne_zero _), nsmul_inv_smul s₁, sub_add_cancel] at m₂
   convert rescale_mem m₂ s₁ r using 2 with x
-  rw [translate_theta_eq_root_mul, translate_theta_eq_root_mul, smul_smul, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 s₁)]
+  rw [scaledTranslatedTheta, scaledTranslatedTheta, smul_smul, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 s₁)]
 
 theorem exists_conjugate_section (σ : Γ) (r₀ : r ≠ 0) (hr : Even r) (h : IsLatticeSection X.Ω X.lattice (r ^ 2) F) :
     ∃ F', IsLatticeSection X.Ω X.lattice (r ^ 2) F' ∧ ConjugateOnRationalClasses σ.1 (X.action σ) F F' := by
@@ -78,7 +78,7 @@ theorem exists_galois_action (r₀ : r ≠ 0) (hr : Even r) :
 
 theorem exists_eigenvalue_of_fixing_torsion (r₀ : r ≠ 0) (hr : Even r)
     (fix : ∀ y, (2 * (r ^ 2 * k ^ 2) ^ 2) • y = 0 → X.action σ y = y) : ∃ d : ℂ, d ≠ 0 ∧ ∀ t, IsScaledDualVector X.lattice r t →
-      ConjugateOnRationalClasses σ.1 (X.action σ) (translate_theta_eq_root_mul X.Ω r t) (d • translate_theta_eq_root_mul X.Ω r t) := by
+      ConjugateOnRationalClasses σ.1 (X.action σ) (scaledTranslatedTheta X.Ω r t) (d • scaledTranslatedTheta X.Ω r t) := by
   have k₀ := X.ne_zero
   have n₀ : r ^ 2 * k ^ 2 ≠ 0 := by positivity
   obtain ⟨F, h, c⟩ := exists_conjugate_section σ r₀ hr
@@ -104,7 +104,7 @@ theorem exists_eigenvalue_of_fixing_torsion (r₀ : r ≠ 0) (hr : Even r)
     have c' := move ((r : ℚ)⁻¹ • t) (by
       rw [show r ^ 2 * k ^ 2 = k * (r * k) * r by ring, mul_smul, nsmul_inv_smul r₀, mul_smul]
       exact X.exponent _ mem)
-    have e : translateWitt (r ^ 2 : ℕ) (withTensor ((r : ℚ)⁻¹ • t)) (translate_theta_eq_root_mul X.Ω r 0) = translate_theta_eq_root_mul X.Ω r t := by
+    have e : translateWitt (r ^ 2 : ℕ) (withTensor ((r : ℚ)⁻¹ • t)) (scaledTranslatedTheta X.Ω r 0) = scaledTranslatedTheta X.Ω r t := by
       rw [translate_scaled_theta, nsmul_inv_smul r₀, add_zero, show hyPolar 0 t = 0 by simp [hyPolar], Rat.cast_zero, hBetaLe5.ex_zero,
         one_smul]
     rw [← e]

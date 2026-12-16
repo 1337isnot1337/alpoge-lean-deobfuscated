@@ -81,7 +81,7 @@ theorem reduction_depth_le_iterate {H : ℕ → ℕ} (h : Good H) {M₃ : ℕ �
   have hg : max g 2 ≤ H^[2] (g + n) := max_le (h.up (i := 0) (Nat.le_add_right g n) (by omega))
     (le_iterate_of_le_thousand h (by omega) le_rfl)
   have hn : n ≤ H^[0] (g + n) := Nat.le_add_left n g
-  unfold reductionDepthIndex VectorFiltrationSystem.depthIndex auxDegree2 exponent_le_vanishing_bound
+  unfold reductionDepthIndex VectorFiltrationSystem.depthIndex auxDegree2 goodConditionParameter
   generalize max g 2 = k at hg
   repeat' with_reducible first
     | (intro; beta_reduce) | exact h.up ‹_› (by omega) | exact le_iterate_of_le_thousand h (by decide) (by omega) | apply m

@@ -60,7 +60,7 @@ theorem weight_mass_b_eq_activity_mul_mass_a (i : Option (σ₀ ⊕ Unit) × (L 
   ring
 
 theorem product_le_sections_lo_eq_sum (A : Finset (σ₀ ⊕ Unit)) :
-    D.transfer16.product_le_sections D.lo A = D.lo * ∑ τ', totalWeight5 sc.n (D.transfer16.b (none, τ')) +
+    D.transfer16.truncatedProfileSum D.lo A = D.lo * ∑ τ', totalWeight5 sc.n (D.transfer16.b (none, τ')) +
       D.lo * ∑ γ ∈ A, ∑ τ', totalWeight5 sc.n (D.transfer16.b (some γ, τ')) := by
   classical
   have hd : ∀ m μ, ((D.transfer16.b (none, D.transfer16.τ) m μ : ℝ) - D.transfer16.b (some (.inr D.transfer16.j), D.transfer16.τ) m μ) ≠ 0 →
@@ -97,17 +97,17 @@ theorem product_le_sections_lo_eq_sum (A : Finset (σ₀ ⊕ Unit)) :
         ∑ τ' ∈ Finset.univ.erase D.transfer16.τ, totalWeight5 sc.n (D.transfer16.b (some (.inr D.transfer16.j), τ')) :=
     (Finset.add_sum_erase Finset.univ (fun τ' => totalWeight5 sc.n (D.transfer16.b (some (.inr D.transfer16.j), τ')))
       (Finset.mem_univ D.transfer16.τ)).symm
-  unfold ProfilePerturbationData.product_le_sections
+  unfold ProfilePerturbationData.truncatedProfileSum
   rw [hSumInt]
   linear_combination D.lo * hSumSomeEq - D.lo * hSumNoneEq
 
-theorem product_le_sections_lo_univ_inl : D.transfer16.product_le_sections D.lo (Finset.univ.map Function.Embedding.inl) = D.lo * D.transfer16.betaScale2 * D.baseAndLeftWeightMass := by
+theorem product_le_sections_lo_univ_inl : D.transfer16.truncatedProfileSum D.lo (Finset.univ.map Function.Embedding.inl) = D.lo * D.transfer16.betaScale2 * D.baseAndLeftWeightMass := by
   rw [product_le_sections_lo_eq_sum, Finset.sum_map]
   simp only [Function.Embedding.inl_apply, weight_mass_b_eq_activity_mul_mass_a, ← Finset.mul_sum]
   unfold SphereCapData.baseAndLeftWeightMass SphereCapData.baseWeightMass
   ring
 
-theorem product_le_sections_lo_empty : D.transfer16.product_le_sections D.lo ∅ = D.lo * D.transfer16.betaScale2 * D.baseWeightMass := by
+theorem product_le_sections_lo_empty : D.transfer16.truncatedProfileSum D.lo ∅ = D.lo * D.transfer16.betaScale2 * D.baseWeightMass := by
   rw [product_le_sections_lo_eq_sum]
   simp only [Finset.sum_empty, mul_zero, add_zero, weight_mass_b_eq_activity_mul_mass_a, ← Finset.mul_sum]
   unfold SphereCapData.baseWeightMass

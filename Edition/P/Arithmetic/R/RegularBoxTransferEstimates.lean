@@ -112,41 +112,41 @@ private theorem radial_eq_zero_or_one (i : ℕ) : κ.kindOneTerm i = 0 ∨ κ.ki
 
 omit [Fintype σ] in
 private theorem intMatrixExt_denom_ne_zero [CharZero F] {W : ℕ} (z : GaussianRayData (σ ⊕ Fin r) s s' r' F) (hx : ∀ l, z.x l ≠ 0)
-    (hκ : κ.Regular2 z W) (i : SystemVarIndex (σ ⊕ Fin r) r' r) : (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 ≠ 0 := by
+    (hκ : κ.Regular2 z W) (i : SystemVarIndex (σ ⊕ Fin r) r' r) : (κ.differenceQuotientData z i).2.1 ≠ 0 := by
   obtain ⟨-, hb, hp⟩ := hκ
   rcases i with (((_ | l) | l) | ⟨_ | l, a | j⟩) | (_ | j) <;>
-    simp [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, hx, hb.ne_zero, (hp _).ne_zero]
+    simp [GaussianRayAgreement.differenceQuotientData, hx, hb.ne_zero, (hp _).ne_zero]
   split_ifs <;> simp [(hp _).ne_zero]
 
 private theorem auxiliaryStructure_ne_zero {D W l' : ℕ} (z : GaussianRayData (σ ⊕ Fin r) s s' r' F) (hx : ∀ l, z.x l ≠ 0)
-    (hκ : κ.Regular2 z W) : (κ.auxiliary_structure_of_components z D W l').1 ≠ 0 ∧ (κ.auxiliary_structure_of_components z D W l').2.1 ≠ 0 := by
+    (hκ : κ.Regular2 z W) : (κ.scaledQuotientTuple z D W l').1 ≠ 0 ∧ (κ.scaledQuotientTuple z D W l').2.1 ≠ 0 := by
   obtain ⟨-, -, hp⟩ := hκ
-  simp [GaussianRayAgreement.auxiliary_structure_of_components, Finset.prod_ne_zero_iff, hx, (hp _).ne_zero]
+  simp [GaussianRayAgreement.scaledQuotientTuple, Finset.prod_ne_zero_iff, hx, (hp _).ne_zero]
 
 omit [Fintype σ] in
 private theorem intMatrixExt_natAbs_le {W : ℕ} {S : Type} [CommRing S] (z : GaussianRayData (σ ⊕ Fin r) s s' r' S)
     (hL : κ.IsAdmissible12 W) (i : SystemVarIndex (σ ⊕ Fin r) r' r) :
-    (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.1.natAbs + (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.2.natAbs ≤ W + 2 := by
+    (κ.differenceQuotientData z i).2.2.1.natAbs + (κ.differenceQuotientData z i).2.2.2.natAbs ≤ W + 2 := by
   have he := hL.1
-  rcases i with (((_ | l) | l) | ⟨_ | l, a | j⟩) | (_ | j) <;> simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, GaussianRayAgreement.kindOneTerm] <;>
+  rcases i with (((_ | l) | l) | ⟨_ | l, a | j⟩) | (_ | j) <;> simp only [GaussianRayAgreement.differenceQuotientData, GaussianRayAgreement.kindOneTerm] <;>
     (try have := he l) <;> (try split_ifs) <;> (try simp) <;> omega
 
 private theorem auxiliaryStructure_natAbs_le {D W l' : ℕ} {S : Type} [CommRing S] (z : GaussianRayData (σ ⊕ Fin r) s s' r' S)
     (hL : κ.IsAdmissible12 W) (hD : D ≤ W) :
-    (κ.auxiliary_structure_of_components z D W l').2.2.1.natAbs + (κ.auxiliary_structure_of_components z D W l').2.2.2.natAbs ≤ 4 * (W + 1) * (D + l' + (card σ + r) + 2) := by
+    (κ.scaledQuotientTuple z D W l').2.2.1.natAbs + (κ.scaledQuotientTuple z D W l').2.2.2.natAbs ≤ 4 * (W + 1) * (D + l' + (card σ + r) + 2) := by
   have hS : ∑ l, (κ.e l).natAbs ≤ (card σ + r) * W := by
     have := Finset.sum_le_card_nsmul Finset.univ (fun l => (κ.e l).natAbs) W fun l _ => hL.1 l
     simpa [Fintype.card_sum] using this
-  have hBoundLe : κ.exists_prime_valuation_of_not_integral D W ≤ D + W + 2 * ∑ l, (κ.e l).natAbs := by
-    unfold GaussianRayAgreement.exists_prime_valuation_of_not_integral
+  have hBoundLe : κ.kindShift D W ≤ D + W + 2 * ∑ l, (κ.e l).natAbs := by
+    unfold GaussianRayAgreement.kindShift
     generalize κ.kind = k
     fin_cases k <;> simp; omega
   have hMulLe : (card σ + r) * D ≤ (card σ + r) * W := Nat.mul_le_mul_left _ hD
-  have h1 : (κ.auxiliary_structure_of_components z D W l').2.2.1.natAbs ≤ l' + κ.exists_prime_valuation_of_not_integral D W := by
-    simp only [GaussianRayAgreement.auxiliary_structure_of_components]
+  have h1 : (κ.scaledQuotientTuple z D W l').2.2.1.natAbs ≤ l' + κ.kindShift D W := by
+    simp only [GaussianRayAgreement.scaledQuotientTuple]
     rcases radial_eq_zero_or_one κ (s + r) with h | h <;> rcases radial_eq_zero_or_one κ s with h' | h' <;> simp [h, h'] <;> omega
-  have h2 : (κ.auxiliary_structure_of_components z D W l').2.2.2.natAbs = (card σ + r) * (D + 1) := by
-    simp only [GaussianRayAgreement.auxiliary_structure_of_components, Int.natAbs_neg, Int.natAbs_natCast, Fintype.card_sum, Fintype.card_fin]
+  have h2 : (κ.scaledQuotientTuple z D W l').2.2.2.natAbs = (card σ + r) * (D + 1) := by
+    simp only [GaussianRayAgreement.scaledQuotientTuple, Int.natAbs_neg, Int.natAbs_natCast, Fintype.card_sum, Fintype.card_fin]
   rw [h2]
   nlinarith
 end GaussianRayAgreement
@@ -281,29 +281,29 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
       by_contra hNonzero
       exact hk ⟨Ne.symm hNonzero, Or.inl ⟨k, rfl⟩⟩
   have hmem : ∀ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W → ∀ y : F, y ≠ 0 →
-      (y = κ.base_proof z ∨ (∃ i, y = κ.leadingMinor z i) ∨ y = (κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1 ∨
-        ∃ i, y = (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1) → y ∈ P :=
+      (y = κ.base_proof z ∨ (∃ i, y = κ.leadingMinor z i) ∨ y = (κ.scaledQuotientTuple z D W l').1 / (κ.scaledQuotientTuple z D W l').2.1 ∨
+        ∃ i, y = (κ.differenceQuotientData z i).1 / (κ.differenceQuotientData z i).2.1) → y ∈ P :=
     fun κ hκ y hy h => ⟨hy, Or.inr (Or.inr (Or.inr (Or.inr ⟨κ, hκ, h⟩)))⟩
   have hFiniteKappa : {κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}.Finite :=
     (hL2 σ s 𝓛.s r W).1.subset fun κ hκ => hκ.1
   let ψ := ↥{κ : GaussianRayAgreement σ s 𝓛.s r | κ.Regular2 z W}
   let fintypePsi : Fintype ψ := hFiniteKappa.fintype
-  have hgmem : ∀ κ : ψ, (κ.1.auxiliary_structure_of_components z D W l').1 / (κ.1.auxiliary_structure_of_components z D W l').2.1 ∈ P := fun κ =>
+  have hgmem : ∀ κ : ψ, (κ.1.scaledQuotientTuple z D W l').1 / (κ.1.scaledQuotientTuple z D W l').2.1 ∈ P := fun κ =>
     hmem κ.1 κ.2 _ (div_ne_zero (auxiliaryStructure_ne_zero (D := D) (l' := l') κ.1 z hx κ.2).1
       (auxiliaryStructure_ne_zero (D := D) (l' := l') κ.1 z hx κ.2).2) (Or.inr (Or.inr (Or.inl rfl)))
-  have hRatioMemOfNeZero : ∀ (κ : ψ) i, (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 ≠ 0 → (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.1 ∈ P :=
+  have hRatioMemOfNeZero : ∀ (κ : ψ) i, (κ.1.differenceQuotientData z i).1 ≠ 0 → (κ.1.differenceQuotientData z i).1 / (κ.1.differenceQuotientData z i).2.1 ∈ P :=
     fun κ i h => hmem κ.1 κ.2 _ (div_ne_zero h (intMatrixExt_denom_ne_zero κ.1 z hx κ.2 i)) (Or.inr (Or.inr (Or.inr ⟨i, rfl⟩)))
   let 𝒞 : MonomialChartData Φ (Bool × Bool) ψ (SystemVarIndex (σ ⊕ Fin r) r' r) :=
-    ⟨fun κ => (sym ⟨_, hgmem κ⟩, Pi.single (false, κ.1.real) (κ.1.auxiliary_structure_of_components z D W l').2.2.1 +
-        Pi.single (true, κ.1.real) (κ.1.auxiliary_structure_of_components z D W l').2.2.2),
-      fun κ i => if h : (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 = 0 then none else
-        some (sym ⟨_, hRatioMemOfNeZero κ i h⟩, Pi.single (false, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.1 +
-          Pi.single (true, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.2)⟩
+    ⟨fun κ => (sym ⟨_, hgmem κ⟩, Pi.single (false, κ.1.real) (κ.1.scaledQuotientTuple z D W l').2.2.1 +
+        Pi.single (true, κ.1.real) (κ.1.scaledQuotientTuple z D W l').2.2.2),
+      fun κ i => if h : (κ.1.differenceQuotientData z i).1 = 0 then none else
+        some (sym ⟨_, hRatioMemOfNeZero κ i h⟩, Pi.single (false, κ.1.real) (κ.1.differenceQuotientData z i).2.2.1 +
+          Pi.single (true, κ.1.real) (κ.1.differenceQuotientData z i).2.2.2)⟩
   let 𝒩 : EncodesPermutation σ s 𝓛.s r r' Φ ψ := ⟨ε, z.map lookupSymbol, span, fun κ => κ.1, 𝒞⟩
-  have hz : ∀ (κ : ψ) i, (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 = 0 → 𝒩.classes.z κ i = none := fun κ i h => dite_eq_left h
-  have hz' : ∀ (κ : ψ) i (h : (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 ≠ 0), 𝒩.classes.z κ i =
-      some (sym ⟨_, hRatioMemOfNeZero κ i h⟩, Pi.single (false, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.1 +
-        Pi.single (true, κ.1.real) (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.2.2) := fun κ i h => dite_eq_right h
+  have hz : ∀ (κ : ψ) i, (κ.1.differenceQuotientData z i).1 = 0 → 𝒩.classes.z κ i = none := fun κ i h => dite_eq_left h
+  have hz' : ∀ (κ : ψ) i (h : (κ.1.differenceQuotientData z i).1 ≠ 0), 𝒩.classes.z κ i =
+      some (sym ⟨_, hRatioMemOfNeZero κ i h⟩, Pi.single (false, κ.1.real) (κ.1.differenceQuotientData z i).2.2.1 +
+        Pi.single (true, κ.1.real) (κ.1.differenceQuotientData z i).2.2.2) := fun κ i h => dite_eq_right h
   have hDecodedName : 𝒩.name.map (fun o => o.elim 0 v) = normalizedColumnExchange ε x V A ν :=
     boxMap_eq_self (fun y => (lookupSymbol y).elim 0 v) z hDecodeBoxCoord
   have hSymbolSpec : CoordinateTransferData 𝓛 c₀ 𝒩 δ g W D l' x V A ν v (Sum.elim co sym) :=
@@ -331,7 +331,7 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
       classes := by
         intro κ
         refine ⟨⟨.inr _, rfl⟩, fun i μ hμ => ?_⟩
-        by_cases h : (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 = 0
+        by_cases h : (κ.1.differenceQuotientData z i).1 = 0
         · rw [hz κ i h] at hμ
           cases hμ
         · rw [hz' κ i h] at hμ
@@ -341,15 +341,15 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
         intro κ
         have hg := auxiliaryStructure_ne_zero (D := D) (l' := l') κ.1 z hx κ.2
         refine ⟨⟨?_, rfl⟩, fun i => ?_⟩
-        · change (κ.1.auxiliary_structure_of_components z D W l').2.1 * v (sym ⟨_, hgmem κ⟩) = (κ.1.auxiliary_structure_of_components z D W l').1
+        · change (κ.1.scaledQuotientTuple z D W l').2.1 * v (sym ⟨_, hgmem κ⟩) = (κ.1.scaledQuotientTuple z D W l').1
           rw [hWitness]
           exact mul_div_cancel₀ _ hg.2
-        · by_cases h : (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 = 0
+        · by_cases h : (κ.1.differenceQuotientData z i).1 = 0
           · rw [hz κ i h]
             exact h
           · rw [hz' κ i h]
             refine ⟨?_, rfl⟩
-            change (κ.1.int_matrix_ext_of_mod_mul_vec z i).2.1 * v (sym ⟨_, hRatioMemOfNeZero κ i h⟩) = (κ.1.int_matrix_ext_of_mod_mul_vec z i).1
+            change (κ.1.differenceQuotientData z i).2.1 * v (sym ⟨_, hRatioMemOfNeZero κ i h⟩) = (κ.1.differenceQuotientData z i).1
             rw [hWitness]
             exact mul_div_cancel₀ _ (intMatrixExt_denom_ne_zero κ.1 z hx κ.2 i) }
   refine ⟨auxCount5, Φ, ψ, hNumDen, auxDim, fintypePsi, 𝓜, differenceChartEquations kernelIdeal, kernelIdeal, coordMap11 ∘ Sum.inl, 𝒩, ϑ, v, isStandard_mono2 phiCount hG1, ?_, hKernelVanishes,
@@ -363,7 +363,7 @@ theorem column_exchange_model_construction_reduction : ColumnExchangeModelConstr
       simp only [Fintype.card_prod, Fintype.card_bool]
       linarith only [hψ, hE, hProductEstimate, hg₀]
     · exact (natAbs_single_add_single_le _ _ _ _ j).trans ((auxiliaryStructure_natAbs_le κ.1 z κ.2.1 hD).trans (hMulLe2.trans hg₀))
-    · by_cases h : (κ.1.int_matrix_ext_of_mod_mul_vec z i).1 = 0
+    · by_cases h : (κ.1.differenceQuotientData z i).1 = 0
       · rw [hz κ i h] at hμ
         cases hμ
       · rw [hz' κ i h] at hμ

@@ -94,7 +94,7 @@ theorem exists_threshold_support_fiber_bound (c₁ : ℕ) : ∃ c₀ : ℕ, ∀ 
               σ' • (w.cone2 P sc.n (st (e.up ())) (fun ω => E (e.up ()) ω +
                   ((ν v : ℤ) : ZMod ((P : ℕ) ^ sc.n)) * E (e.lo ()) ω) ⊞₂
                 w.cone2 P sc.n (st (e.lo ())) (E (e.lo ())))) →
-            dist (w.A.restrictValue P ((saturated_of_lift_base hν (s, 1) σ' R fun v =>
+            dist (w.A.restrictValue P ((averagedStructuralData hν (s, 1) σ' R fun v =>
                 shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B))
               (((k : ℝ≥0) * σ')⁻¹ • supportFiberLimit (P : ℕ)
                 (Finset.univ.image fun v => (((ν v : ℤ) : algClosureZMod P) : OnePoint (algClosureZMod P))) z
@@ -194,9 +194,9 @@ theorem exists_threshold_support_fiber_bound (c₁ : ℕ) : ∃ c₀ : ℕ, ∀ 
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hSumLe
     have hDivLe3 := div_le_div_of_nonneg_right hSumLe hKPos.le
     rw [mul_div_cancel_left₀ _ hKPos.ne'] at hDivLe3
-    have hlip : dist (w.A.restrictValue P ((saturated_of_lift_base hν (s, 1) σ' R fun v =>
+    have hlip : dist (w.A.restrictValue P ((averagedStructuralData hν (s, 1) σ' R fun v =>
         shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B)) (w.A.restrictValue P r) ≤ o + 10 / σ' := by
-      have := (ArithmeticModel.lipschitz_reduce P).dist_le_mul ((saturated_of_lift_base hν (s, 1) σ' R fun v =>
+      have := (ArithmeticModel.lipschitz_reduce P).dist_le_mul ((averagedStructuralData hν (s, 1) σ' R fun v =>
         shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B) r
       rw [NNReal.coe_one, one_mul] at this
       exact this.trans ((dist_comm _ _).le.trans hr1)

@@ -17,7 +17,7 @@ namespace kernel_local_data_of_standard_charts
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
 theorem mem_level_iff_valuation_le {W : ValuationSubring K} (hW : Over k W) (τ f : K) :
-    f ∈ forall_mem_countable k W τ ↔ W.valuation f ≤ W.valuation τ := by
+    f ∈ valuationBallSubmodule k W τ ↔ W.valuation f ≤ W.valuation τ := by
   refine ⟨fun hf => ?_, fun hf => Submodule.subset_span hf⟩
   induction hf using Submodule.span_induction with
   | mem x hx => exact hx
@@ -103,7 +103,7 @@ theorem mem_valuation_ideal_iff {R : Subalgebra k K} {W : ValuationSubring K} {h
 theorem finiteDimensional_valuation_quotient {R : Subalgebra k K} (hR : IsAffineDedekindModel R) {W : ValuationSubring K}
     (hW : Over k W) (hSub25 : (R : Set K) ⊆ W)
     (hunit : ∀ f ∈ W, ∃ s ∈ R, W.valuation s = 1 ∧ s * f ∈ R) {τ : K} (hτ : τ ≠ 0) :
-    FiniteDimensional k (Quot (forall_mem_countable k W 1) (forall_mem_countable k W τ)) := by
+    FiniteDimensional k (Quot (valuationBallSubmodule k W 1) (valuationBallSubmodule k W τ)) := by
   have := hR.isDedekind
   have := hR.fraction
   let I := valuationIdealIntersection R W hSub25 τ
@@ -122,17 +122,17 @@ theorem finiteDimensional_valuation_quotient {R : Subalgebra k K} (hR : IsAffine
     rw [ha] at hab'
     exact hτ ((mul_eq_zero.1 hab').resolve_right hCastBNeZero)
   have := finite_quotient_of_nonzero_ideal hR I hI
-  let e : R →ₗ[k] forall_mem_countable k W 1 :=
+  let e : R →ₗ[k] valuationBallSubmodule k W 1 :=
     { toFun := fun r => ⟨r, (mem_level_iff_valuation_le hW 1 r).2 (by
         rw [map_one]; exact (W.valuation_le_one_iff _).2 (hSub25 r.2))⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
-  let f : R →ₗ[k] Quot (forall_mem_countable k W 1) (forall_mem_countable k W τ) := (Submodule.mkQ _).comp e
+  let f : R →ₗ[k] Quot (valuationBallSubmodule k W 1) (valuationBallSubmodule k W τ) := (Submodule.mkQ _).comp e
   have hRestrictLeKer : I.restrictScalars k ≤ LinearMap.ker f := by
     intro r hr
     rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
       Submodule.Quotient.mk_eq_zero]
-    change (r : K) ∈ forall_mem_countable k W τ
+    change (r : K) ∈ valuationBallSubmodule k W τ
     exact (mem_level_iff_valuation_le hW τ r).2 hr
   have : Module.Finite k (R ⧸ I.restrictScalars k) :=
     Module.Finite.equiv (Submodule.Quotient.restrictScalarsEquiv k I).symm
@@ -156,7 +156,7 @@ theorem finiteDimensional_valuation_quotient {R : Subalgebra k K} (hR : IsAffine
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
   refine ⟨Submodule.Quotient.mk r, ?_⟩
   rw [Submodule.liftQ_apply, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
-  change ((r : K) - g) ∈ forall_mem_countable k W τ
+  change ((r : K) - g) ∈ valuationBallSubmodule k W τ
   rw [mem_level_iff_valuation_le hW]
   have hd : (⟨s, hSinW⟩ * r - ⟨s * g, hsg⟩ : R) ∈ I := by
     rw [← Ideal.Quotient.eq, map_mul]; exact hx
@@ -225,8 +225,8 @@ theorem kernel_local_data_of_standard_charts : KernelLocalDataOfStandardCharts :
             W.valuation s = 1 ∧ s * f ∈ R.toSubring) ∧
             (W ≠ ⊤ → IsDiscreteValuationRing W ∧ IsCoatom W)) →
         (W ≠ ⊤ → IsDiscreteValuationRing W ∧ IsCoatom W) ∧
-          ∀ τ : K, (∀ f, f ∈ forall_mem_countable k W τ ↔ W.valuation f ≤ W.valuation τ) ∧
-            (τ ≠ 0 → FiniteDimensional k (Quot (forall_mem_countable k W 1) (forall_mem_countable k W τ))) := by
+          ∀ τ : K, (∀ f, f ∈ valuationBallSubmodule k W τ ↔ W.valuation f ≤ W.valuation τ) ∧
+            (τ ≠ 0 → FiniteDimensional k (Quot (valuationBallSubmodule k W 1) (valuationBallSubmodule k W τ))) := by
       intro R hR hSub25 hValuationData
       exact ⟨(hValuationData.2.2 W hSub25).2, fun τ => ⟨kernel_local_data_of_standard_charts.mem_level_iff_valuation_le hW τ,
         fun hτ => kernel_local_data_of_standard_charts.finiteDimensional_valuation_quotient hR hW hSub25 (hValuationData.2.2 W hSub25).1 hτ⟩⟩

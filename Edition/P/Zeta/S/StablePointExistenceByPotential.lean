@@ -31,7 +31,7 @@ namespace BusemannSystem
 
 structure BoundedTensorSublattice (S : BusemannSystem 𝔏 X) (IsAdmissibleExtension : Set (Filtration2 𝔏)) (Y : Finset (Filtration2 𝔏))
     (P : Finset (Filtration2 𝔏 × Filtration2 𝔏)) (e ε : ℝ) (Λ : X) : Prop where
-  extensionBound : ∀ μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2, ∀ y ∈ Y, S.auxiliary_structure_of_components Λ y μ ≤ e
+  extensionBound : ∀ μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2, ∀ y ∈ Y, S.busemannDifference Λ y μ ≤ e
   hVariationBound : ∀ μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2, ∀ p ∈ P, |S.b p.1 (S.R μ p.2) - S.b p.1 (S.R Λ p.2)| ≤ ε
 
 namespace Choice
@@ -43,26 +43,26 @@ variable (S : BusemannSystem 𝔏 X)
 variable {Y : Finset (Filtration2 𝔏)} {P : Finset (Filtration2 𝔏 × Filtration2 𝔏)} {IsAdmissibleExtension : Set (Filtration2 𝔏)} {r r' κ : ℝ}
 
 theorem neg_kappa_le_relBusemann_step (hA : AdmissibleSteps Y r' κ IsAdmissibleExtension) {n : X} (hn : n ∈ S.baseSubmodule) {y : Filtration2 𝔏} (hy : y ∈ Y)
-    (hyc : HasZeroFirstMoment y) {z : Filtration2 𝔏} (hz : z ∈ IsAdmissibleExtension) : -κ ≤ S.auxiliary_structure_of_components n y (S.R n z) := by
+    (hyc : HasZeroFirstMoment y) {z : Filtration2 𝔏} (hz : z ∈ IsAdmissibleExtension) : -κ ≤ S.busemannDifference n y (S.R n z) := by
   obtain ⟨hzDom, -, -, hzSpec14⟩ := hA z hz
   have h1 := S.hGramAddLe n hn y z hyc hzDom
   have h2 := (abs_le.mp (hzSpec14 y hy)).1
-  simp only [auxiliary_structure_of_components]
+  simp only [busemannDifference]
   linarith
 
 theorem neg_two_kappa_le_relBusemann_closure (hL : IsBoundedTestFamily Y P r) (hA : AdmissibleSteps Y r' κ IsAdmissibleExtension) (hκ : 0 ≤ κ) {Λ : X}
     (hΛ : Λ ∈ S.baseSubmodule) {μ : X} (hμ : μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2) {y : Filtration2 𝔏} (hy : y ∈ Y) :
-    -(2 * κ) ≤ S.auxiliary_structure_of_components Λ y μ := by
+    -(2 * κ) ≤ S.busemannDifference Λ y μ := by
   have hyc := (hL.1 y hy).1
   rcases mem_forwardClosure_two S hμ with rfl | ⟨z, hz, rfl⟩ | ⟨z, hz, w, hw, rfl⟩
-  · simp only [auxiliary_structure_of_components, sub_self]
+  · simp only [busemannDifference, sub_self]
     linarith
   · linarith [neg_kappa_le_relBusemann_step S hA hΛ hy hyc hz]
   · obtain ⟨hzDom, ⟨a, ha⟩, -⟩ := hA z hz
     have hn1 : S.R Λ z ∈ S.baseSubmodule := S.hRMemIndex Λ hΛ z hzDom a ha
     have h1 := neg_kappa_le_relBusemann_step S hA hΛ hy hyc hz
     have h2 := neg_kappa_le_relBusemann_step S hA hn1 hy hyc hw
-    simp only [auxiliary_structure_of_components] at h1 h2 ⊢
+    simp only [busemannDifference] at h1 h2 ⊢
     linarith
 
 theorem dist_closure_le_two_r (hA : AdmissibleSteps Y r' κ IsAdmissibleExtension) (hr' : 0 ≤ r') {Λ : X} (hΛ : Λ ∈ S.baseSubmodule)
@@ -94,7 +94,7 @@ theorem abs_pair_b_closure_sub_le (hL : IsBoundedTestFamily Y P r) (hA : Admissi
 
 theorem b_ray_sub_error_le_b_iterated_ray (hL : IsBoundedTestFamily Y P r) (hA : AdmissibleSteps Y r' κ IsAdmissibleExtension) (hr' : 1 ≤ r') {n : X}
     (hn : n ∈ S.baseSubmodule) {p : Filtration2 𝔏 × Filtration2 𝔏} (hp : p ∈ P) {z : Filtration2 𝔏} (hz : z ∈ IsAdmissibleExtension) {e' : ℝ}
-    (hOneLeE4 : S.auxiliary_structure_of_components n p.2 (S.R n z) ≤ e') (hEstimateAux5 : e' + κ ≤ 1) :
+    (hOneLeE4 : S.busemannDifference n p.2 (S.R n z) ≤ e') (hEstimateAux5 : e' + κ ≤ 1) :
     S.b p.1 (S.R n p.2) - (κ + r * (5 * √r' * (e' + κ) ^ (1 / 4 : ℝ))) ≤
       S.b p.1 (S.R (S.R n z) p.2) := by
   obtain ⟨hy, hu, hPointRelation⟩ := hL.2 p hp
@@ -118,7 +118,7 @@ theorem b_ray_sub_error_le_b_iterated_ray (hL : IsBoundedTestFamily Y P r) (hA :
 
 theorem pair_b_closure_lower_bound (hL : IsBoundedTestFamily Y P r) (hA : AdmissibleSteps Y r' κ IsAdmissibleExtension) (hr : 0 ≤ r) (hr' : 1 ≤ r')
     (hκ : 0 ≤ κ) {e : ℝ} (he : 0 ≤ e) (hTwoPowKappaLeW : e + 2 * κ ≤ 1) {Λ : X} (hΛ : Λ ∈ S.baseSubmodule)
-    (hS1 : ∀ μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2, ∀ y ∈ Y, S.auxiliary_structure_of_components Λ y μ ≤ e) {μ : X} (hμ : μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2)
+    (hS1 : ∀ μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2, ∀ y ∈ Y, S.busemannDifference Λ y μ ≤ e) {μ : X} (hμ : μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2)
     {p : Filtration2 𝔏 × Filtration2 𝔏} (hp : p ∈ P) :
     S.b p.1 (S.R Λ p.2) - 2 * (κ + r * (5 * √r' * (e + 2 * κ) ^ (1 / 4 : ℝ))) ≤
       S.b p.1 (S.R μ p.2) := by
@@ -144,8 +144,8 @@ theorem pair_b_closure_lower_bound (hL : IsBoundedTestFamily Y P r) (hA : Admiss
     have hn1 : S.R Λ z ∈ S.baseSubmodule := S.hRMemIndex Λ hΛ z hzDom a ha
     have h1 := hS1 _ hμ _ hu
     have h2 := neg_kappa_le_relBusemann_step S hA hΛ hu huc hz
-    have hg : S.auxiliary_structure_of_components (S.R Λ z) p.2 (S.R (S.R Λ z) w) ≤ e + κ := by
-      simp only [auxiliary_structure_of_components] at h1 h2 ⊢
+    have hg : S.busemannDifference (S.R Λ z) p.2 (S.R (S.R Λ z) w) ≤ e + κ := by
+      simp only [busemannDifference] at h1 h2 ⊢
       linarith
     have h3 := b_ray_sub_error_le_b_iterated_ray S hL hA hr' hn1 hp hw hg (by linarith)
     rw [show e + κ + κ = e + 2 * κ by ring] at h3
@@ -206,13 +206,13 @@ theorem exists_closure_potential_increase (hL : IsBoundedTestFamily Y P r) (hA :
     {Λ : X} (hΛ : Λ ∈ S.baseSubmodule) (hns : ¬ S.BoundedTensorSublattice IsAdmissibleExtension Y P e ε Λ) :
     ∃ μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2, weightedPotential S Y P a Λ + ε / 2 ≤ weightedPotential S Y P a μ := by
   have hdiff : ∀ μ, weightedPotential S Y P a μ - weightedPotential S Y P a Λ =
-      a * ∑ y ∈ Y, S.auxiliary_structure_of_components Λ y μ + ∑ p ∈ P, (S.b p.1 (S.R μ p.2) - S.b p.1 (S.R Λ p.2)) := by
+      a * ∑ y ∈ Y, S.busemannDifference Λ y μ + ∑ p ∈ P, (S.b p.1 (S.R μ p.2) - S.b p.1 (S.R Λ p.2)) := by
     intro μ
-    simp only [weightedPotential, auxiliary_structure_of_components, Finset.sum_sub_distrib]
+    simp only [weightedPotential, busemannDifference, Finset.sum_sub_distrib]
     ring
   have hYMulTwoKappa := mul_le_mul_of_nonneg_right hY (by linarith : (0 : ℝ) ≤ 2 * κ)
   have hTwoKappaNaNonneg : 0 ≤ 2 * κ * N * a := mul_nonneg (mul_nonneg (by linarith) (by linarith)) ha
-  by_cases hS1 : ∀ μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2, ∀ y ∈ Y, S.auxiliary_structure_of_components Λ y μ ≤ e
+  by_cases hS1 : ∀ μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2, ∀ y ∈ Y, S.busemannDifference Λ y μ ≤ e
   · have hS2 : ¬ ∀ μ ∈ S.reachableWithin IsAdmissibleExtension Λ 2, ∀ p ∈ P,
         |S.b p.1 (S.R μ p.2) - S.b p.1 (S.R Λ p.2)| ≤ ε := fun h => hns ⟨hS1, h⟩
     push_neg at hS2
@@ -234,7 +234,7 @@ theorem exists_closure_potential_increase (hL : IsBoundedTestFamily Y P r) (hA :
       (fun p hp => by have := hChoice6 p hp; linarith) hp0
     simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at hs
     have hPc := mul_le_mul_of_nonneg_right hP (by linarith : (0 : ℝ) ≤ 2 * c)
-    have hSumLower : ∑ _y ∈ Y, (-(2 * κ)) ≤ ∑ y ∈ Y, S.auxiliary_structure_of_components Λ y μ :=
+    have hSumLower : ∑ _y ∈ Y, (-(2 * κ)) ≤ ∑ y ∈ Y, S.busemannDifference Λ y μ :=
       Finset.sum_le_sum fun y hy => neg_two_kappa_le_relBusemann_closure S hL hA hκ hΛ hμ hy
     rw [Finset.sum_const, nsmul_eq_mul] at hSumLower
     have hScaled10 := mul_le_mul_of_nonneg_left hSumLower ha
@@ -244,7 +244,7 @@ theorem exists_closure_potential_increase (hL : IsBoundedTestFamily Y P r) (hA :
     linarith
   · push_neg at hS1
     obtain ⟨μ, hμ, yZero, hy0, hlt⟩ := hS1
-    have hs := Finset.single_le_sum (f := fun y => S.auxiliary_structure_of_components Λ y μ + 2 * κ)
+    have hs := Finset.single_le_sum (f := fun y => S.busemannDifference Λ y μ + 2 * κ)
       (fun y hy => by have := neg_two_kappa_le_relBusemann_closure S hL hA hκ hΛ hμ hy; linarith) hy0
     simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at hs
     have hsP : ∑ _p ∈ P, (-(r * (2 * r'))) ≤
@@ -254,7 +254,7 @@ theorem exists_closure_potential_increase (hL : IsBoundedTestFamily Y P r) (hA :
         linarith
     rw [Finset.sum_const, nsmul_eq_mul] at hsP
     have hPMulTwoRRPrime := mul_le_mul_of_nonneg_right hP (mul_nonneg hr (by linarith) : (0 : ℝ) ≤ r * (2 * r'))
-    have hgs : e - 2 * κ * N ≤ ∑ y ∈ Y, S.auxiliary_structure_of_components Λ y μ := by linarith
+    have hgs : e - 2 * κ * N ≤ ∑ y ∈ Y, S.busemannDifference Λ y μ := by linarith
     have hScaled10 := mul_le_mul_of_nonneg_left hgs ha
     refine ⟨μ, hμ, ?_⟩
     have := hdiff μ

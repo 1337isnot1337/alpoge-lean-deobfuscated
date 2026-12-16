@@ -207,7 +207,7 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
     ∀ B : SampleDomain → Box Q, Uniform2 B →
       ∃ h : ℝ, 0 ≤ h ∧
         h ^ 2 ≤ totalSelfEnergy sc.n st - 2 * levelMassDrop e sc.n st / (k * σ') + 2 * m * hi ^ 2 * Real.log 2 / (k * σ') ^ 2 ∧
-        norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B) ≤
+        norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B) ≤
           h + (sc.T ^ c₁)⁻¹ + 20 / σ' := by
   obtain ⟨baseExponent, hShiftedEstimate⟩ := exists_threshold_support_fiber_bound c₁
   refine ⟨max baseExponent 1, fun c hc w sc g hSize hG σ _ _ e st m l L q₀ N Q _ _ H hC lo hi hs hhi hlh J k ν hν hk hKLeT hKCondition
@@ -337,11 +337,11 @@ theorem single_pair_saturated_bound (hS : BandApproximantExists) (c₁ : ℕ) :
       rw [MetricCone.normOf_smul, ((w.core P).gram_norm_pushforward _ 0).2]
       push_cast
       rfl
-    have h1 : norm2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B) =
-        norm2 (w.A.restrictValue P ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B)) :=
+    have h1 : norm2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B) =
+        norm2 (w.A.restrictValue P ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B)) :=
       (ArithmeticModel.norm_reduce P _).symm
     rw [h1]
-    have h3 := dist_triangle (w.A.restrictValue P ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+    have h3 := dist_triangle (w.A.restrictValue P ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
       shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y B))
       ((((k : ℝ≥0) * σ')⁻¹) • (w.core P).shiftIncrement (fibreInterp (P : ℕ) (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices P ν)
         (SchemeGeometricInputs.hError w P h7 sc.n e st σ' E) (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.branchSpace P s))) 0

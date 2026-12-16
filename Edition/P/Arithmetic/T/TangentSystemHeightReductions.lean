@@ -78,9 +78,9 @@ def LocalAgreementHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F]
   let z := normalizedColumnExchange ε x V A ν
   ∃ (u : Bool × Bool → Fˣ) (integerShift : InfinitePlace F → GaussianRayAgreement σ s 𝓛.s r) (κ₁ : FinitePlace F → GaussianRayAgreement σ s 𝓛.s r),
     (∀ b, ht (u b : F) ≤ (6 * K + 1) * J) ∧ (∀ κ ∈ Set.range integerShift ∪ Set.range κ₁, κ.Regular2 z W) ∧
-    (∀ (w : InfinitePlace F) i, w (differenceQuotient u (integerShift w).real ((integerShift w).int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
-    (∀ (w : FinitePlace F) i, w (differenceQuotient u (κ₁ w).real ((κ₁ w).int_matrix_ext_of_mod_mul_vec z i)) ≤ 1) ∧
-    finrank ℚ F * J ≤ negativeLocalLogSum (fun κ : GaussianRayAgreement σ s 𝓛.s r => differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l')) integerShift κ₁
+    (∀ (w : InfinitePlace F) i, w (differenceQuotient u (integerShift w).real ((integerShift w).differenceQuotientData z i)) ≤ 1) ∧
+    (∀ (w : FinitePlace F) i, w (differenceQuotient u (κ₁ w).real ((κ₁ w).differenceQuotientData z i)) ≤ 1) ∧
+    finrank ℚ F * J ≤ negativeLocalLogSum (fun κ : GaussianRayAgreement σ s 𝓛.s r => differenceQuotient u κ.real (κ.scaledQuotientTuple z D W l')) integerShift κ₁
 
 variable (a : ℕ) (G : ℕ → ℕ)
 

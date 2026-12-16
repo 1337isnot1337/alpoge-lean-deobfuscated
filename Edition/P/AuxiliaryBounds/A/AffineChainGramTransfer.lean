@@ -31,7 +31,7 @@ theorem gram_transfer_lower_bound (w : Setup2 L) (p : Place2 L) {Γ : Type} [Fin
     (hIndexJ : (β : ℝ) * pairing2 (partitionValue w.W V) J₀ - K ≤ pairing2 (partitionValue w.W V) (β • pB))
     (hEventually17 : dist ((w.stageFactor p).nu2 (β • pB)) ((w.stageFactor p).nu2 (β • basePoint8)) ≤ distBound)
     (hshift : dist ((w.stageFactor p).nu2 (β • (γ • basePoint8))) ((w.stageFactor p).nu2 (β • basePoint8)) ≤ epsAux2) :
-    (β : ℝ) * pairing2 (partitionValue w.W V) J₀ - (K + √T * (distBound + epsAux2) + 2 * conditionalEntropy_le_error_bound τ T * (β * norm2 basePoint8)) ≤
+    (β : ℝ) * pairing2 (partitionValue w.W V) J₀ - (K + √T * (distBound + epsAux2) + 2 * entropyScale τ T * (β * norm2 basePoint8)) ≤
       (w.stageFactor p).b (partitionValue w.W Y') ((w.stageFactor p).nu2 (β • basePoint8)) := by
   have hm : AuxiliaryTheory.mass2 (w.W.M.Sub Unit) = 1 := FiniteRankModel.lattice_unitDim_eq.trans w.W.mass
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
@@ -71,10 +71,10 @@ theorem gram_transfer_lower_bound (w : Setup2 L) (p : Place2 L) {Γ : Type} [Fin
     linarith [le_abs_self ((w.stageFactor p).b (partitionValue w.W (rename2 γ V)) ((w.stageFactor p).nu2 (β • (γ • basePoint8))) -
       (w.stageFactor p).b (partitionValue w.W (rename2 γ V)) ((w.stageFactor p).nu2 (β • basePoint8)))]
   have hTransformedPairingLe : (w.stageFactor p).b (partitionValue w.W (rename2 γ V)) ((w.stageFactor p).nu2 (β • basePoint8)) ≤
-      (w.stageFactor p).b (partitionValue w.W Y') ((w.stageFactor p).nu2 (β • basePoint8)) + 2 * conditionalEntropy_le_error_bound τ T * (β * norm2 basePoint8) := by
+      (w.stageFactor p).b (partitionValue w.W Y') ((w.stageFactor p).nu2 (β • basePoint8)) + 2 * entropyScale τ T * (β * norm2 basePoint8) := by
     have h := ZeroEstimates.LevelData.abs_b_sub_le_dist_centered (w.stageFactor p) (partitionValue w.W (rename2 γ V)) (partitionValue w.W Y') hNuBetaComponentZero
     have hc : 0 ≤ Real.log (Fintype.card Γ) := Real.log_nonneg (by exact_mod_cast Fintype.card_pos)
-    have hd : dist (partitionValue w.W (rename2 γ V)).center2 (partitionValue w.W Y').center2 ≤ 2 * conditionalEntropy_le_error_bound τ T :=
+    have hd : dist (partitionValue w.W (rename2 γ V)).center2 (partitionValue w.W Y').center2 ≤ 2 * entropyScale τ T :=
       le_trans (Filtration2.dist_truncation_le hm _ _) (partition_dist_le_of_disagreement w.W (hV.rename2 γ) hY hτ hτ2 (by linarith))
     have ho : dist ((w.stageFactor p).nu2 (β • basePoint8)) ImportedChain.o ≤ β * norm2 basePoint8 := by
       rw [(w.stageFactor p).dist_center_origin, Filtration2.truncation_smul, MetricCone.normOf_smul]
@@ -82,7 +82,7 @@ theorem gram_transfer_lower_bound (w : Setup2 L) (p : Place2 L) {Γ : Type} [Fin
       have h2 : norm2 basePoint8.center2 ≤ norm2 basePoint8 :=
         (sq_le_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 (by rw [h1]; nlinarith [sq_nonneg basePoint8.mean2])
       exact mul_le_mul_of_nonneg_left h2 β.2
-    have hf : 0 ≤ 2 * conditionalEntropy_le_error_bound τ T := by unfold conditionalEntropy_le_error_bound; positivity
+    have hf : 0 ≤ 2 * entropyScale τ T := by unfold entropyScale; positivity
     have h' := mul_le_mul hd ho dist_nonneg hf
     linarith [le_abs_self ((w.stageFactor p).b (partitionValue w.W (rename2 γ V)) ((w.stageFactor p).nu2 (β • basePoint8)) -
       (w.stageFactor p).b (partitionValue w.W Y') ((w.stageFactor p).nu2 (β • basePoint8)))]
@@ -131,7 +131,7 @@ theorem affine_transfer_estimate (w : ZeroEstimates.Field.Quantitative2.Setup2 L
       g.β * pairing2 (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 o))
           (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o)) -
         (g.β * (G.n * (Fintype.card w.D : ℝ) * κ) + √sc.T * (distBound + epsAux2) +
-          2 * conditionalEntropy_le_error_bound errorBound sc.T * g.β *
+          2 * entropyScale errorBound sc.T * g.β *
             norm2 (G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)) ≤
       (w.stageFactor p₀).b (partitionValue w.W (localValues2 j))
         ((w.stageFactor p₀).nu2 (g.β.toNNReal • G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)) := by

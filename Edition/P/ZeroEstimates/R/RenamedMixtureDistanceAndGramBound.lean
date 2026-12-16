@@ -34,7 +34,7 @@ theorem scaled_mixture_dist_and_gram_nonneg {w : Setup2 L} {c cF : ℕ} {sc : In
         pairing2 (blockW.top (w.A.res p.1.P)) C ∧
       Filtration2.CancelsOnSteps (blockX.top (w.A.res p.1.P)) (blockX.neg2 (w.A.res p.1.P)) scaledHeight2 ∧ Filtration2.CancelsOnSteps (blockX.top (w.A.res p.1.P)) (blockX.neg2 (w.A.res p.1.P)) (blockW.top (w.A.res p.1.P)) ∧
       dist (k • reducedResidueMixture w p X pos t ⊞₂ blockX.top (w.A.res p.1.P)) (scaledHeight2 ⊞₂ blockX.top (w.A.res p.1.P)) ≤
-        Fintype.card κ * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) ∧
+        Fintype.card κ * (2 * entropyScale (sc.τ / 4) sc.T) ∧
       0 ≤ pairing2 (blockW.top (w.A.res p.1.P)) (reducedResidueMixture w p X pos t) := by
   have hWr : blockW.top (w.A.res p.1.P) = partitionValue (w.A.res p.1.P) (fun o α => W α o) := by
     unfold SignedDigitExpansion.top partitionValue

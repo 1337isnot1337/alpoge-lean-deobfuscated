@@ -50,7 +50,7 @@ def SumProductState.Size2 {σ : Type} (S : SumProductState σ) (g : ℕ) : Prop 
 def SumProductState.FieldInequalityAt {σ F : Type} [Fintype σ] [Field F] (S : SumProductState σ) (c : S.γ → F) (t : σ → F) : Prop :=
   IsRegularSystemAt S.U S.H c ∧ IsRegularSystemAt S.T (fun i => (aeval (Sum.elim (fun j => C (c j)) X) (S.R i) : MvPolynomial σ F)) t
 
-def SumProductState.linear_combination_not_torsion {σ F : Type} (S : SumProductState σ) (c : S.γ → F) (t : σ → F) : S.U ⊕ S.T → F :=
+def SumProductState.restrictedCoordinates {σ F : Type} (S : SumProductState σ) (c : S.γ → F) (t : σ → F) : S.U ⊕ S.T → F :=
   Sum.elim (fun j => c j) fun i => t i
 
 def IsExceptionalPoint (g : ℕ) {σ ι F : Type} [Fintype σ] [DecidableEq σ] [Fintype ι] [Field F] [NumberField F] (x : ι → F)
@@ -64,12 +64,12 @@ def RegularStateDescentAlternatives (G : ℕ → ℕ) : Prop :=
     ∀ (F : Type) [Field F] [NumberField F] (g' : ℕ) (r : ℝ), g + finrank ℚ F ≤ g' → 1 ≤ g' * r →
       ∀ (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F) (c : S.γ → F), IsTangentData ρ x v → S.FieldInequalityAt c (x ∘ .inl) → IsExceptionalPoint g x v →
         G g' * (1 + Real.log |(discr F : ℝ)|) ≤ ∑ l, ht (x l) → (∀ j, G g' * ht (c j) ≤ ∑ l, ht (x l)) →
-        Exceptional2 (G g) (x ∘ .inl) ∨ Exceptional2 (G g) (S.linear_combination_not_torsion c (x ∘ .inl)) ∨
+        Exceptional2 (G g) (x ∘ .inl) ∨ Exceptional2 (G g) (S.restrictedCoordinates c (x ∘ .inl)) ∨
           HasBoundedRelation (G g) (r * ∑ l, ht (x l)) fun i : S.T => x (.inl i)
 
 def RegularStateReduction (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (σ F : Type) [Fintype σ] [Field F] [NumberField F] (S : SumProductState σ)
   (c : S.γ → F) (t : σ → F), Fintype.card σ ≤ g → S.Size2 g → S.FieldInequalityAt c t →
-  (Exceptional2 g (S.linear_combination_not_torsion c t) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' = c j) ∧
+  (Exceptional2 g (S.restrictedCoordinates c t) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' = c j) ∧
     (S'.T.card < S.T.card ∨ S'.T = S.T ∧ S'.U.card < S.U.card)) ∧
   ∀ r : ℝ, (HasBoundedRelation g r fun i : S.T => t i) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧
     (∀ j', (∃ j, c' j' = c j) ∨ ht (c' j') ≤ r) ∧ S'.T.card < S.T.card

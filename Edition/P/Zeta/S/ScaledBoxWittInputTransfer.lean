@@ -26,7 +26,7 @@ theorem witt_inputs_scaled_box_transfer {w : ZeroEstimates.Setup2} {σ Pl Rest :
     {R' : ℕ} {y : StructuralData w (Box q)} {R₁ D₁ hOrbitAux z S S₁ deltaR : ℝ} (hr : TransferCertificate.ApproxRegime S S₁ deltaR)
     (hqa : ∀ α, Real.log (e.scaledModuli a q α) ≤ z) (hz : 1 ≤ z) (hM : (Fintype.card σ : ℝ) * z ≤ S₁) (hσ1 : 1 ≤ Fintype.card σ)
     (hR : R₁ + 300 * Real.sqrt (Fintype.card σ * z) * Real.log S₁ ≤ S₁) (hD : D₁ + 10 * S₁ ^ 6 * Real.log S ≤ S / 10 ^ 9)
-    (h : HasUniformPathApproximation (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => e.transformedFamily2 (ν v) y) R₁ D₁ hOrbitAux) :
+    (h : HasUniformPathApproximation (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R' fun v => e.transformedFamily2 (ν v) y) R₁ D₁ hOrbitAux) :
     HasUniformPathApproximation (e.transformedShearFamily hν wi t R' ha y) (R₁ + 300 * Real.sqrt (Fintype.card σ * z) * Real.log S₁)
       (D₁ + 10 * S₁ ^ 6 * Real.log S) (hOrbitAux + 20 * deltaR) := by
   have hS₁ : (10 : ℝ) ^ 9 ≤ S₁ := hr.hBase3

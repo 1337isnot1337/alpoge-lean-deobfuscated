@@ -25,9 +25,9 @@ theorem final_consequence_of_base (base_input_of_profinite_integers : ProfiniteI
     ⟨by have := F.periodLattice4.1; rw [← hj] at this; exact this, F.periodLattice4.2.1,
     fun z => (F.kernel z).1, F.map_torsion, fun U s u y => PeriodLatticeRealization.exists_exponential_transition_matrix (A := model5 (mollify A)) (v := F.exp) y
       ⟨x.1, x.2, x.3, x.4⟩,
-    by simp⟩ (by simp; omega) (fun σ => ⟨(is_galois_of_algebraic_alg_closed (r σ)).1, (is_galois_of_algebraic_alg_closed (r σ)).2⟩) hr (fun σ => hZSpec _ (fx _ fun x m => e.injective
+    by simp⟩ (by simp; omega) (fun σ => ⟨(toAbelianVarietyGaloisGroup (r σ)).1, (toAbelianVarietyGaloisGroup (r σ)).2⟩) hr (fun σ => hZSpec _ (fx _ fun x m => e.injective
       ((hr σ x).trans (σ.2 ⟨_, le m⟩)))) fun σ N m m' q => ?_
-  have := (F.torsionSmulIff (is_galois_of_algebraic_alg_closed (r σ)) N m m').1 q
+  have := (F.torsionSmulIff (toAbelianVarietyGaloisGroup (r σ)) N m m').1 q
   rw [← hρ] at this
   exact this
 

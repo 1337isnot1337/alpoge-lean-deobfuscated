@@ -20,7 +20,7 @@ def markedPolynomialCoeff (D : ℕ) (u : MarkedPlanePresentation k d n) (i : Fin
 
 abbrev AdmissibleParameters2 (k d n : ℕ) : Type := {u : MarkedPlanePresentation k d n // u.Good}
 
-def AdmissibleParameters2.saturated_of_lift_base (u : AdmissibleParameters2 k d n) : RootMonodromy.Good k d := ⟨u.1.1, u.2.1⟩
+def AdmissibleParameters2.toRootMonodromyGood (u : AdmissibleParameters2 k d n) : RootMonodromy.Good k d := ⟨u.1.1, u.2.1⟩
 
 def IsRightLimitSheet (S : Frame k d) (u : WeightedPlaneAndMonicCoefficients k d) (z : ℂ × ℂ) (v : Fin k) : Prop :=
   Tendsto (fun b => S.Y v (u, b, z.1.im)) (𝓝[>] z.1.re) (𝓝 z.2)
@@ -35,8 +35,8 @@ def MarkedScalingProperties : Prop := ∀ k d n : ℕ, AnalyticOnNhd ℂ (fun w 
     (κ ≠ 0 → ((u.scale_transfer_props κ).MatchedGenerated ↔ u.MatchedGenerated) ∧ ((u.scale_transfer_props κ).Good ↔ u.Good) ∧ ((u.scale_transfer_props κ).ImportedGeneralCase ↔ u.ImportedGeneralCase)) ∧
     (‖κ‖ = 1 → ∀ v : ℂ → MarkedPlanePresentation k d n, MarkedPlanePresentation.HasSeparatedExceptionalFiber (fun s => (v s).scale_transfer_props κ) → MarkedPlanePresentation.HasSeparatedExceptionalFiber v)
 
-def RightLimitSheetStability : Prop := ∀ (k d : ℕ) (S : Frame k d) (u : WeightedPlaneAndMonicCoefficients k d), 0 < k → ∀ z ∈ u.saturated_of_lift_base univ,
-  (∃! v, IsRightLimitSheet S u z v) ∧ ∀ v, IsRightLimitSheet S u z v → ∀ᶠ b in 𝓝[>] z.1.re, ∀ᶠ w in 𝓝 (u, z), w.2 ∈ w.1.saturated_of_lift_base univ →
+def RightLimitSheetStability : Prop := ∀ (k d : ℕ) (S : Frame k d) (u : WeightedPlaneAndMonicCoefficients k d), 0 < k → ∀ z ∈ u.separableRootLocus univ,
+  (∃! v, IsRightLimitSheet S u z v) ∧ ∀ v, IsRightLimitSheet S u z v → ∀ᶠ b in 𝓝[>] z.1.re, ∀ᶠ w in 𝓝 (u, z), w.2 ∈ w.1.separableRootLocus univ →
     ∀ v', IsRightLimitSheet S w.1 w.2 v' → ∀ᶠ b' in 𝓝[>] w.2.1.re, IsSeparableRectangle w.1 b' b w.2.1.im ∧ S.M w.1 b' b w.2.1.im v' = v
 
 structure MarkedBranchData (k d n : ℕ) extends GaloisBasis k (d + 2) where
@@ -46,16 +46,16 @@ structure MarkedBranchData (k d n : ℕ) extends GaloisBasis k (d + 2) where
   j : AdmissibleParameters2 k (d + 2) n → Fin (d + 2) ↪o Fin (d + n + 2)
   m : AdmissibleParameters2 k (d + 2) n → Fin n → Fin (d + n + 2)
   ε' : AdmissibleParameters2 k (d + 2) n → Fin (d + n + 2) → Sym2 (Fin k)
-  branch : ∀ u i, R'.y (all u) (j u i) = R.y u.saturated_of_lift_base.degreeSteps i
+  branch : ∀ u i, R'.y (all u) (j u i) = R.y u.toRootMonodromyGood.degreeSteps i
   point : ∀ u i, R'.y (all u) (m u i) = (u.1.2 i).1 ∧ ∃ v, IsRightLimitSheet S u.1.1 (u.1.2 i) v ∧ ε' u (m u i) = s(v, v)
   cover : ∀ u p, p ∉ range (j u) ↔ p ∈ range (m u)
-  extend : ∀ u, IsDiagonalExtension (j u) (ε u.saturated_of_lift_base) (ε' u)
+  extend : ∀ u, IsDiagonalExtension (j u) (ε u.toRootMonodromyGood) (ε' u)
 
 def MarkedBranchDataExistence : Prop := ∀ k d n : ℕ, 0 < k → k ≤ d + 2 → Nonempty (MarkedBranchData k d n)
 
 open Classical in
 def MarkedBranchTransportProperties : Prop := ∀ (k d n : ℕ) (Q : MarkedBranchData k d n), Continuous Q.all ∧ ∀ u, IsFullPowerTransitive (Q.ε' u) ∧
-  (∀ v, ¬IsPeriodic2 (Q.ε u.saturated_of_lift_base) .univ v ∧ ¬IsPeriodic2 (Q.ε' u) .univ v) ∧ ∀ a b h v, IsSeparableRectangle u.1.1 a b h → Q.S.M u.1.1 a b h v =
+  (∀ v, ¬IsPeriodic2 (Q.ε u.toRootMonodromyGood) .univ v ∧ ¬IsPeriodic2 (Q.ε' u) .univ v) ∧ ∀ a b h v, IsSeparableRectangle u.1.1 a b h → Q.S.M u.1.1 a b h v =
     walkEndpoint (Q.ε' u) v (subsetWord {p | (Q.R'.y (Q.all u) p).re ∈ Ioo a b ∧ (Q.R'.y (Q.all u) p).im < h})
 
 def MarkedBranchCompatibility : Prop := ∀ (k d n : ℕ) (Q : MarkedBranchData k d n),
@@ -85,9 +85,9 @@ def LocallyAtSplitParameters (P : ∀ {k d n : ℕ}, MarkedBranchData k d n → 
     Prop := ∀ (k d n : ℕ) (Q : MarkedBranchData k d n) u₀ L a β, SplitDataWithMarkedPoints u₀ L a β → ∃ O ∈ 𝓝 u₀, ∀ u, u.1 ∈ O → P Q u₀ L a β u
 
 def NearbyMarkedColumnProperties : Prop := LocallyAtSplitParameters fun Q u₀ L a β u => (∃ col, IsColumnAssignment (Q.R'.y (Q.all u)) L a col) ∧
-  ∀ col, IsColumnAssignment (Q.R'.y (Q.all u)) L a col → IsMonotoneRootStripAssignment Q.R u.saturated_of_lift_base L a (col ∘ Q.j u) ∧
+  ∀ col, IsColumnAssignment (Q.R'.y (Q.all u)) L a col → IsMonotoneRootStripAssignment Q.R u.toRootMonodromyGood L a (col ∘ Q.j u) ∧
     (∀ i, β (col (Q.m u i)) = (u₀.2 i).1) ∧
-    ∀ t < L, (u₀.1.HasTotalMultiplicity (β t) ↔ ∀ v, IsPeriodic2 (Q.ε u.saturated_of_lift_base) {i | col (Q.j u i) = t} v)
+    ∀ t < L, (u₀.1.HasTotalMultiplicity (β t) ↔ ∀ v, IsPeriodic2 (Q.ε u.toRootMonodromyGood) {i | col (Q.j u i) = t} v)
 
 def SameOrbitForcesMarkedPointEquality : Prop := LocallyAtSplitParameters fun Q u₀ L a _ u => ∀ col t i i', IsColumnAssignment (Q.R'.y (Q.all u)) L a col → col (Q.m u i) = t →
   col (Q.m u i') = t → ∀ v ∈ Q.ε' u (Q.m u i), ∀ g ∈ sub2 {p | col p = t}, walkEndpoint (Q.ε' u) v g ∈ Q.ε' u (Q.m u i') →

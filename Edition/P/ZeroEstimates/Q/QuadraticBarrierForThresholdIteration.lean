@@ -87,24 +87,24 @@ theorem quadraticBarrier_nonneg {e : ℝ} (he : 0 ≤ e) (B i : ℕ) : 0 ≤ qua
   positivity
 
 theorem iterate_nonneg_le_quadraticBarrier {γ e : ℝ} (he : 0 ≤ e) {B : ℕ} (hB : 1 ≤ B) (hγ : max γ 0 ≤ max (2 * e * (2 * B - 1)) 0)
-    (N : ℕ) : ∀ i, 0 ≤ iterate_bound_of_nonneg_gain γ e N i ∧ iterate_bound_of_nonneg_gain γ e N i ≤ quadraticBarrier e B i := by
+    (N : ℕ) : ∀ i, 0 ≤ thresholdIterate γ e N i ∧ thresholdIterate γ e N i ≤ quadraticBarrier e B i := by
   induction N with
-  | zero => intro i; simp only [iterate_bound_of_nonneg_gain, Function.iterate_zero, id, Pi.zero_apply]; exact ⟨le_rfl, quadraticBarrier_nonneg he B i⟩
+  | zero => intro i; simp only [thresholdIterate, Function.iterate_zero, id, Pi.zero_apply]; exact ⟨le_rfl, quadraticBarrier_nonneg he B i⟩
   | succ N ih =>
     intro i
-    have hIterateSucc : iterate_bound_of_nonneg_gain γ e (N + 1) = doubleLowerThreshold γ e (iterate_bound_of_nonneg_gain γ e N) := by
-      simp only [iterate_bound_of_nonneg_gain]
+    have hIterateSucc : thresholdIterate γ e (N + 1) = doubleLowerThreshold γ e (thresholdIterate γ e N) := by
+      simp only [thresholdIterate]
       exact Function.iterate_succ_apply' _ _ _
     rw [hIterateSucc]
     refine ⟨doubleLowerThreshold_nonneg2 _ _ _ _, ?_⟩
-    calc doubleLowerThreshold γ e (iterate_bound_of_nonneg_gain γ e N) i ≤ doubleLowerThreshold (2 * e * (2 * B - 1)) e (quadraticBarrier e B) i :=
+    calc doubleLowerThreshold γ e (thresholdIterate γ e N) i ≤ doubleLowerThreshold (2 * e * (2 * B - 1)) e (quadraticBarrier e B) i :=
           threshold_mono hγ (fun j => (ih j).2) i
       _ = quadraticBarrier e B i := threshold_quadraticBarrier he hB i
 
 end QuadraticBarrierBounds
 
 theorem iterate_eq_zero_of_cutoff_le {γ : ℝ} (hγ : γ ≤ 1) {B : ℕ} (hB : 1 ≤ B) (N : ℕ) {i : ℕ} (hi : B ≤ i) :
-    iterate_bound_of_nonneg_gain γ (1 / (2 * B)) N i = 0 := by
+    thresholdIterate γ (1 / (2 * B)) N i = 0 := by
   have hB' : (1 : ℝ) ≤ B := by exact_mod_cast hB
   have he : (0 : ℝ) ≤ 1 / (2 * B) := by positivity
   have hg : 2 * (1 / (2 * (B : ℝ))) * (2 * B - 1) = 2 - 1 / B := by

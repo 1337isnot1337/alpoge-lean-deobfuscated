@@ -53,7 +53,7 @@ theorem aeval_mem_of_mem8 {F : IntermediateField Qbar Ω} {a : ι → Ω} (h : �
   | C c => simp
   | add p q hp hq => simpa using add_mem hp hq
   | mul_X p i hp => simpa using mul_mem hp (h i)
-theorem iterate_mem_of_mem {F : IntermediateField Qbar Ω} {a : Fin N → Ω} (h : ∀ i, a i ∈ F) (f j n) : ∀ l, relfinrank_bounds_of_orbit_card f j a n l ∈ F := by
+theorem iterate_mem_of_mem {F : IntermediateField Qbar Ω} {a : Fin N → Ω} (h : ∀ i, a i ∈ F) (f j n) : ∀ l, shiftedOrbit f j a n l ∈ F := by
   induction n with
   | zero => exact h
   | succ n ih => exact fun l => div_mem (by rw [← aeval_affineComponent]; exact aeval_mem_of_mem8 ih _) (by rw [den, ← aeval_affineComponent]; exact aeval_mem_of_mem8 ih _)

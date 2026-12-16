@@ -125,9 +125,9 @@ theorem gram_cone_transvection_partition_bound {w : Setup2 L} {sc : InfiniteDept
           rw [← mul_div_assoc, div_le_div_iff₀ hTPos (by norm_num)]
           linarith [mul_le_mul_of_nonneg_left hEightCardProdLeT hTauNonneg.le]
   have hPairTransvectionLoc : Loc (fun o k => w.shiftByIntegralVector 1 (inputFamily k) (fun o' => -w.galoisIntegerLift 1 X o') o) :=
-    Loc.comp' hU.1 (fun p k => shiftByElement (w.right_independent_of_basis_change 1) (p.2 k) (-ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) p.1))
+    Loc.comp' hU.1 (fun p k => shiftByElement (w.galoisConjugateBasis 1) (p.2 k) (-ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) p.1))
   have hIndexTransvectionLoc : Loc (fun o k => w.shiftByIntegralVector 1 (indexMap3 k) (fun o' => -w.galoisIntegerLift 1 X o') o) :=
-    Loc.comp' hU'.1 (fun p k => shiftByElement (w.right_independent_of_basis_change 1) (p.2 k) (-ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) p.1))
+    Loc.comp' hU'.1 (fun p k => shiftByElement (w.galoisConjugateBasis 1) (p.2 k) (-ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) p.1))
   have hValCastInjective : Function.Injective (fun (z : κ → ResidueVector w.D ((P : ℕ) ^ m * (q / (P : ℕ) ^ m))) (k : κ) (j : w.D) => (((z k j).val : ℕ) : ZMod q)) := by
     intro z z' h
     funext k j
@@ -180,10 +180,10 @@ theorem gram_cone_transvection_partition_bound {w : Setup2 L} {sc : InfiniteDept
     exact hDistinctPairZero k l τ hkLeLam
   have hEPrimeNondeg : Uniform2 (fun o i => E' i o) := by convert hShiftLift.1
   have hSFamilyEstimate := ShiftedConeMerging.dist_eq2 w hPMemSubFamily (fun i : κ × (L ≃ₐ[ℚ] L) => S i.1 i.2) hSSpec hSLeOne (fun i => hPairZeroOne i.1 i.2) hOrthogonal3 (Locality.nondegenerate_snd_of_pair (CommonLiftTranslation.nondegenerate_pair_neg_lift_translate w X indexMap3 hU')) E' hEPrimeNondeg hind
-    (fun (i : κ × (L ≃ₐ[ℚ] L)) (z : κ → ResidueVector w.D ((P : ℕ) ^ m * (q / (P : ℕ) ^ m))) => w.evalOrZero P m (i.2 • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (z i.1))) hBound
+    (fun (i : κ × (L ≃ₐ[ℚ] L)) (z : κ → ResidueVector w.D ((P : ℕ) ^ m * (q / (P : ℕ) ^ m))) => w.evalOrZero P m (i.2 • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (z i.1))) hBound
   have hIp := ShiftedConeMerging.gram_cone_partition_eq_zero w hPMemSubFamily (fun i : κ × (L ≃ₐ[ℚ] L) => S i.1 i.2) hSSpec hSLeOne (fun i => hPairZeroOne i.1 i.2) hOrthogonal3 (Locality.nondegenerate_snd_of_pair (CommonLiftTranslation.nondegenerate_pair_neg_lift_translate w X indexMap3 hU')) E' hEPrimeNondeg
-    hind (fun (i : κ × (L ≃ₐ[ℚ] L)) (z : κ → ResidueVector w.D ((P : ℕ) ^ m * (q / (P : ℕ) ^ m))) => w.evalOrZero P m (i.2 • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (z i.1))) hBound
-  refine ⟨fun i o => E' ((), i.2) o + w.evalOrZero P m (i.2 • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (w.shiftByIntegralVector 1 (indexMap3 i.1) (fun o' => -w.galoisIntegerLift 1 X o') o)),
+    hind (fun (i : κ × (L ≃ₐ[ℚ] L)) (z : κ → ResidueVector w.D ((P : ℕ) ^ m * (q / (P : ℕ) ^ m))) => w.evalOrZero P m (i.2 • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (z i.1))) hBound
+  refine ⟨fun i o => E' ((), i.2) o + w.evalOrZero P m (i.2 • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (w.shiftByIntegralVector 1 (indexMap3 i.1) (fun o' => -w.galoisIntegerLift 1 X o') o)),
     E', ?_, ?_, ?_, ?_⟩
   · have h := nearResidues_of_perturb w hApprox hIndexMapSpec
     exact ⟨h.1, fun α τ' => (h.2 α τ').trans (by linarith)⟩
@@ -210,7 +210,7 @@ theorem gram_cone_transvection_partition_bound {w : Setup2 L} {sc : InfiniteDept
     have hCardProdEq : (Fintype.card (κ × (L ≃ₐ[ℚ] L)) : ℝ) = Fintype.card κ * Fintype.card w.D := by
       rw [Fintype.card_prod, Nat.cast_mul, PartitionNormBounds2.card_aut_eq_card_index w]
     have hSumNormBound : norm2 (coneSum Finset.univ fun i : κ × (L ≃ₐ[ℚ] L) => w.toBase5.cone2 P m (S i.1 i.2)
-        (fun o => E' ((), i.2) o + w.evalOrZero P m (i.2 • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (w.shiftByIntegralVector 1 (indexMap3 i.1) (fun o' => -w.galoisIntegerLift 1 X o') o)))) ≤
+        (fun o => E' ((), i.2) o + w.evalOrZero P m (i.2 • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (w.shiftByIntegralVector 1 (indexMap3 i.1) (fun o' => -w.galoisIntegerLift 1 X o') o)))) ≤
         Fintype.card κ * Fintype.card w.D * Real.sqrt sc.T := by
       rw [← hCardProdEq]
       exact hnb.trans (mul_le_mul_of_nonneg_left hsq (by positivity))

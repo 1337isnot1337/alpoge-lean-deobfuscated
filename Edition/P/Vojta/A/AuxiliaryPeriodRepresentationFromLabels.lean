@@ -271,7 +271,7 @@ private theorem embedded_interval_compatibility (𝓜 : ImportedModel γ s Φ B)
         (∀ f i, evalCoeffPoly c x ϑ ((embedInterval 𝓜 κ l D).z f i) / evaluationHom2 c x (embedInterval 𝓜 κ l D).D =
           (κ f).expTower 𝓜 v u i) ∧
         ∀ f, evalCoeffPoly c x ϑ ((embedInterval 𝓜 κ l D).β f) / evaluationHom2 c x (embedInterval 𝓜 κ l D).D =
-          (κ f).auxiliary_structure_of_components 𝓜 l D v u := by
+          (κ f).evalFrameMonomial 𝓜 l D v u := by
   refine ⟨?_, ?_, ?_⟩
   · intro I hI S _ c x Θ hc hD hW
     have hd : evaluationHom2 c (x ∘ Sum.inl) 𝓜.dl ≠ 0 := fun h => hD (by
@@ -304,7 +304,7 @@ private theorem embedded_interval_compatibility (𝓜 : ImportedModel γ s Φ B)
       rw [← eval_at_root_map_inl]; exact hW
     have hZ' : Z = (κ f).expTower 𝓜 v u := funext fun i => hUnit.mul_left_cancel ((hZSpec i).trans
       (eval_stage_factor 𝓜 hWitness u hx (κ f) (by omega) (exponent_natAbs_le κ f) i))
-    have hβ' : β = (κ f).auxiliary_structure_of_components 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
+    have hβ' : β = (κ f).evalFrameMonomial 𝓜 l D v u := hUnit.mul_left_cancel (hβ.trans
       (eval_stage_polynomial 𝓜 hWitness u hx (κ f) (by omega) (stageIndex_N_le_max κ f)))
     rw [hZ', hβ']
     exact hF S (fun i => x (.inl i)) Θ v u (hU ▸ U.isUnit) hW' hWitness

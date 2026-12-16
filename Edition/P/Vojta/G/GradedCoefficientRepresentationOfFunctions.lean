@@ -11,11 +11,11 @@ namespace GradedExistence
 open MvPolynomial ValuedFunctionFields
 open scoped Classical
 
-abbrev withNatAndVariables (Γ : GaussianRayAgreement) : GaussianRayAgreement := Γ.withNat.discriminant_estimates_le_bound fun _ => B
+abbrev withNatAndVariables (Γ : GaussianRayAgreement) : GaussianRayAgreement := Γ.withNat.adjoinCoordinates fun _ => B
 
 def polyMapProj (Γ : GaussianRayAgreement) : Hom (withNatAndVariables Γ) Γ := (Hom.adjoinProj Γ.withNat _).trans (Hom.natProj Γ)
 
-abbrev pairCoeffContext (Γ : GaussianRayAgreement) : GaussianRayAgreement := (withNatAndVariables Γ).discriminant_estimates_le_bound fun _ => Bool × B
+abbrev pairCoeffContext (Γ : GaussianRayAgreement) : GaussianRayAgreement := (withNatAndVariables Γ).adjoinCoordinates fun _ => Bool × B
 
 def pairCoeffProj (Γ : GaussianRayAgreement) : Hom (pairCoeffContext Γ) Γ := (Hom.adjoinProj (withNatAndVariables Γ) _).trans (polyMapProj Γ)
 

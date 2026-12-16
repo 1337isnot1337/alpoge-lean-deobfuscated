@@ -112,8 +112,8 @@ theorem exists_box_of_band_approximant (hH : BandApproximantExists L) (c₁ : �
 
 theorem boundedStep_admissible (g : ExtendedGridPoint) {m : ℕ} (f : ℤ → ℕ) (hfm : ∀ i, f i ≤ m)
     (hf : ∀ i, f i ≠ 0 → 0 ≤ i ∧ i < g.K) :
-    IsDecreasingProfile m (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate f) g.β g.η) ∧ g.IsBandConstant (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate f) g.β g.η) ∧
-      ∀ j μ, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate f) g.β g.η j μ ≤ 1 := by
+    IsDecreasingProfile m (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow f) g.β g.η) ∧ g.IsBandConstant (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow f) g.β g.η) ∧
+      ∀ j μ, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow f) g.β g.η j μ ≤ 1 := by
   have hβ := g.betaPos
   have hη := g.etaPos
   have hMemIffCeil : ∀ (μ : ℝ), 0 < μ → ∀ i : ℕ,
@@ -131,14 +131,14 @@ theorem boundedStep_admissible (g : ExtendedGridPoint) {m : ℕ} (f : ℤ → �
   have hMemPos : ∀ i : ℕ, ∀ μ ∈ g.schemeTensor i, 0 < μ := fun i μ hμ =>
     lt_trans (mul_pos hβ (Real.exp_pos _)) hμ.1
   have hStepOnInterval : ∀ j (i : ℕ), ∀ μ ∈ g.schemeTensor i,
-      WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate f) g.β g.η j μ = if j < f i then 1 else 0 := by
+      WeightSystem.toBoundedStep (WeightSystem.indicatorBelow f) g.β g.η j μ = if j < f i then 1 else 0 := by
     intro j i μ hμ
     have h0 := hMemPos i μ hμ
     have hc := (hMemIffCeil μ h0 i).1 hμ
-    simp only [WeightSystem.toBoundedStep, WeightSystem.exists_weights_halve_of_truncate, if_pos h0, hc, add_sub_cancel_right]
-  have hStepOutside : ∀ j μ, (∀ i < g.K, μ ∉ g.schemeTensor i) → WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate f) g.β g.η j μ = 0 := by
+    simp only [WeightSystem.toBoundedStep, WeightSystem.indicatorBelow, if_pos h0, hc, add_sub_cancel_right]
+  have hStepOutside : ∀ j μ, (∀ i < g.K, μ ∉ g.schemeTensor i) → WeightSystem.toBoundedStep (WeightSystem.indicatorBelow f) g.β g.η j μ = 0 := by
     intro j μ hμ
-    unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
     split_ifs with h0 hj
     · exfalso
       set k : ℤ := ⌈Real.log (μ / g.β) / g.η⌉ - 1 with hk
@@ -152,21 +152,21 @@ theorem boundedStep_admissible (g : ExtendedGridPoint) {m : ℕ} (f : ℤ → �
     · rfl
   refine ⟨⟨fun j => ?_, ⟨1, fun j μ => ?_⟩, fun j μ => ?_, fun j hj => ?_⟩, ⟨fun j i _ μ hμ μ' hμ' => ?_,
     fun j μ hμ => hStepOutside j μ hμ⟩, fun j μ => ?_⟩
-  · unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+  · unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
     refine Measurable.ite measurableSet_Ioi ?_ measurable_const
     exact (measurable_of_countable (fun k : ℤ => if j < f (k - 1) then (1 : NNReal) else 0)).comp
       (Int.measurable_ceil.comp ((Real.measurable_log.comp (measurable_id.div_const _)).div_const _))
-  · unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+  · unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
     split_ifs <;> simp
-  · unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+  · unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
     split_ifs <;> first | exact le_rfl | exact zero_le_one | exact zero_le _ | omega
   · funext μ
-    unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
     split_ifs with h0 hj
     · have := hfm (⌈Real.log (μ / g.β) / g.η⌉ - 1)
       omega
     · rfl
     · rfl
   · rw [hStepOnInterval j i μ hμ, hStepOnInterval j i μ' hμ']
-  · unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+  · unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
     split_ifs <;> simp

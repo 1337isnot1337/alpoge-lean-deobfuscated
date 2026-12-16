@@ -30,13 +30,13 @@ theorem exists_residues_indep_of_quotient (w : Setup2 L) {P : Nat.Primes} (hP : 
   have hLocalSecond : Loc fun o => (remainderQuotientEquiv w.D Ω v (X o)).2 := hUV.2.1
   obtain ⟨E', hEPrime, hApproximation⟩ := ZeroEstimates.Field.Quantitative2.GoodPointAssembly.exists_conjugates_near_residues2 w hP n hm hU hLocalSecond hUV
   let g : (w.D → Fin v) → (Unit × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) := fun k i =>
-    w.evalOrZero P n (i.2 • ∑ c, (((Ω * (k c).val : ℕ) : ℤ)) • w.right_independent_of_basis_change 1 c)
+    w.evalOrZero P n (i.2 • ∑ c, (((Ω * (k c).val : ℕ) : ℤ)) • w.galoisConjugateBasis 1 c)
   obtain ⟨shiftedFamily, hShearIndep⟩ := Indep.shearMatrix hEPrime.1 hApproximation fun k => Equiv.addRight (g k)
   refine ⟨fun i o => E' i o + g ((remainderQuotientEquiv w.D Ω v (X o)).2) i, ⟨shiftedFamily, fun α τ' => ?_⟩, hShearIndep⟩
   refine le_trans (prob_mono ?_) (hEPrime.2 α τ')
   intro o hNotMem heq
   apply hNotMem
-  show E' (α, τ') o + g ((remainderQuotientEquiv w.D Ω v (X o)).2) (α, τ') = w.evalOrZero P n (τ' • lift2 (w.right_independent_of_basis_change 1) (X o))
-  rw [heq, integer_lift_eq_remainder_add_sum (w.right_independent_of_basis_change 1) (X o), smul_add, map_add]
+  show E' (α, τ') o + g ((remainderQuotientEquiv w.D Ω v (X o)).2) (α, τ') = w.evalOrZero P n (τ' • lift2 (w.galoisConjugateBasis 1) (X o))
+  rw [heq, integer_lift_eq_remainder_add_sum (w.galoisConjugateBasis 1) (X o), smul_add, map_add]
 
 end ZetaTheory.RealizationSystem.QuotientResidueIndependence

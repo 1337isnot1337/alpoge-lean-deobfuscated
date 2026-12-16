@@ -11,8 +11,8 @@ but never goes below 0. A gain γ enters at the left end. The definitions allow 
 · `doubleLowerThreshold γ e f` (16) is the mean of these two. This is the step, called T below.
   Where neither positive part cuts anything off and i ≥ 1,
   T f(i) = (f(i − 1) + 2 f(i) + f(i + 1))/4 − e.
-· `iterate_bound_of_nonneg_gain γ e N` (18) is the profile reached from 0 after N steps. Despite
-  the reading name it is the iterate itself, not a bound for it.
+· `thresholdIterate γ e N` (18) is the profile reached from 0 after N steps.
+  Thus the next profile is T applied to the current one.
 
 With γ = 2 and e = 1/4 the first two iterates are (3/8, 0, 0, …) and (9/16, 0, 0, …). P.M92761 and
 P.M39936 prove the order and scaling rules of T and of its iterates. P.M08064 finds a fixed point,
@@ -36,6 +36,6 @@ def lowerThreshold2 (e : ℝ) (om : ℕ → ℝ) (i : ℕ) : ℝ := max ((om i +
 
 def doubleLowerThreshold (γ e : ℝ) (om : ℕ → ℝ) : ℕ → ℝ := fun i => (upperThreshold2 γ e om i + lowerThreshold2 e om i) / 2
 
-def iterate_bound_of_nonneg_gain (γ e : ℝ) (N : ℕ) : ℕ → ℝ := (doubleLowerThreshold γ e)^[N] 0
+def thresholdIterate (γ e : ℝ) (N : ℕ) : ℕ → ℝ := (doubleLowerThreshold γ e)^[N] 0
 
 end ZeroEstimates.ThresholdIteration

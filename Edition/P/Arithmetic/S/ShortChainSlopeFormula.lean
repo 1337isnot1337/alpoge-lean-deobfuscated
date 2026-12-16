@@ -28,7 +28,7 @@ theorem short_chain_slope_formula : ShortChainSlopeStep := by
   have hIsoIff := (hV.val_eq_one_iff_reduce_ne_zero he.le).mp he
   let Z := (hC.finiteSupport2 Ω F a ha).toFinset
   let ι : Place5 L (S.K i) ↪ S.ComponentPlace := .sigmaMk (β := fun i => Place5 L (S.K i)) i
-  let B₀ := (S.nodeSupport2 ∪ Z.image M.sp).preimage ι ι.injective.injOn ∪ (isBetweenAt_of_affine L (M.red i (e • a))).support
+  let B₀ := (S.nodeSupport2 ∪ Z.image M.sp).preimage ι ι.injective.injOn ∪ (principalDivisor L (M.red i (e • a))).support
   have hFirstEq : ∀ γ ∈ B₀.map ι, γ.1 = i := fun γ h => by
     obtain ⟨P, -, rfl⟩ := Finset.mem_map.mp h
     rfl

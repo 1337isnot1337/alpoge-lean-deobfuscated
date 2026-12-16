@@ -76,15 +76,15 @@ theorem eq_one_of_left_and_diagonal_eq_one {δ : A.X ⊗ A.X ⟶ B.X} (left : η
 variable {I : Type}
 
 private theorem exists_morphism_matching_evaluations (c : importedCharts A.X I) (c' : importedCharts B.X I)
-    (h : ∀ (y : I → AlgNumbers) (P : GeometricPoint2 A), c.IsChartCoordinates P.exists_morphism_of_point_map y → ∃ Q : GeometricPoint2 B, c'.IsChartCoordinates Q.exists_morphism_of_point_map y) :
-    ∃ f : A.X ⟶ B.X, ∀ (y : I → AlgNumbers) (P : GeometricPoint2 A) (Q : GeometricPoint2 B), c.IsChartCoordinates P.exists_morphism_of_point_map y → c'.IsChartCoordinates Q.exists_morphism_of_point_map y →
+    (h : ∀ (y : I → AlgNumbers) (P : GeometricPoint2 A), c.IsChartCoordinates P.schemeHom y → ∃ Q : GeometricPoint2 B, c'.IsChartCoordinates Q.schemeHom y) :
+    ∃ f : A.X ⟶ B.X, ∀ (y : I → AlgNumbers) (P : GeometricPoint2 A) (Q : GeometricPoint2 B), c.IsChartCoordinates P.schemeHom y → c'.IsChartCoordinates Q.schemeHom y →
       P.hom ≫ f = Q.hom := by
   have : IsIntegral A.X.left := GeometricallyIntegral.isIntegral_of_subsingleton A.X.hom
   let d : Torsion5.ProjectiveCoordCover A.X I := ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩
   let d' : Torsion5.ProjectiveCoordCover B.X I := ⟨c'.1, c'.2, c'.3, c'.4, c'.5, c'.6, c'.7, c'.8⟩
-  choose x hx using fun P : GeometricPoint2 A => d.exists_coords_of_local_ring P.exists_morphism_of_point_map
+  choose x hx using fun P : GeometricPoint2 A => d.exists_coords_of_local_ring P.schemeHom
   choose φ hφ using fun P => h _ P (hx P)
-  have key {P : GeometricPoint2 A} {y} (k : d.FieldInequalityAt P.exists_morphism_of_point_map y) : d'.FieldInequalityAt (φ P).exists_morphism_of_point_map y :=
+  have key {P : GeometricPoint2 A} {y} (k : d.FieldInequalityAt P.schemeHom y) : d'.FieldInequalityAt (φ P).schemeHom y :=
     (Torsion5.ProjectiveCoordCover.FieldInequalityAt.smul d' (hφ P)).2 ((Torsion5.ProjectiveCoordCover.FieldInequalityAt.smul d (hx P)).1 k)
   obtain ⟨f, hf⟩ := Torsion5.exists_hom_of_points (S := Set.univ) d' (Set.image_univ ▸ Torsion5.alg_closed_points_very_dense (algebraMap K AlgNumbers) A.X)
     (fun P => (φ P.1).hom) fun P => (hx P.1).elim fun j k => ⟨_, c.ratio j, k.1, fun Q m => key (P := Q.1) (by
@@ -96,15 +96,15 @@ private theorem exists_morphism_matching_evaluations (c : importedCharts A.X I) 
   exact ⟨f, fun y P Q k k' => (hf ⟨P.hom, trivial⟩).trans (Torsion5.ProjectiveCoordCover.FieldInequalityAt.ext d' (key k) k')⟩
 
 theorem isomorphic_of_same_chart_points (c : importedCharts A.X I) (c' : importedCharts B.X I)
-    (h : ∀ y : I → AlgNumbers, (∃ P : GeometricPoint2 A, c.IsChartCoordinates P.exists_morphism_of_point_map y) ↔ ∃ Q : GeometricPoint2 B, c'.IsChartCoordinates Q.exists_morphism_of_point_map y) {o : I → AlgNumbers}
-    (zero : c.IsChartCoordinates (0 : GeometricPoint2 A).exists_morphism_of_point_map o) (zero' : c'.IsChartCoordinates (0 : GeometricPoint2 B).exists_morphism_of_point_map o) : Isomorphic2 A B := by
+    (h : ∀ y : I → AlgNumbers, (∃ P : GeometricPoint2 A, c.IsChartCoordinates P.schemeHom y) ↔ ∃ Q : GeometricPoint2 B, c'.IsChartCoordinates Q.schemeHom y) {o : I → AlgNumbers}
+    (zero : c.IsChartCoordinates (0 : GeometricPoint2 A).schemeHom o) (zero' : c'.IsChartCoordinates (0 : GeometricPoint2 B).schemeHom o) : Isomorphic2 A B := by
   obtain ⟨f, hf⟩ := exists_morphism_matching_evaluations c c' fun y P k => (h y).1 ⟨P, k⟩
   obtain ⟨g, hg⟩ := exists_morphism_matching_evaluations c' c fun y P k => (h y).2 ⟨P, k⟩
   have ext {T : Over (Spec (.of K))} [IsReduced T.left] [LocallyOfFiniteType T.hom] {C : AbelianVariety3 K} {u v : T ⟶ C.X}
       (k : ∀ P : spec (algebraMap K AlgNumbers) ⟶ T, P ≫ u = P ≫ v) : u = v :=
     Torsion5.ext4 (S := Set.univ) (Set.image_univ ▸ Torsion5.alg_closed_points_very_dense (algebraMap K AlgNumbers) T) fun P _ => k P
-  have point {C : AbelianVariety3 K} (d : importedCharts C.X I) (P : GeometricPoint2 C) : ∃ y, d.IsChartCoordinates P.exists_morphism_of_point_map y :=
-    Torsion5.ProjectiveCoordCover.exists_coords_of_local_ring ⟨d.1, d.2, d.3, d.4, d.5, d.6, d.7, d.8⟩ P.exists_morphism_of_point_map
+  have point {C : AbelianVariety3 K} (d : importedCharts C.X I) (P : GeometricPoint2 C) : ∃ y, d.IsChartCoordinates P.schemeHom y :=
+    Torsion5.ProjectiveCoordCover.exists_coords_of_local_ring ⟨d.1, d.2, d.3, d.4, d.5, d.6, d.7, d.8⟩ P.schemeHom
   have : IsIntegral A.X.left := GeometricallyIntegral.isIntegral_of_subsingleton A.X.hom
   have : IsIntegral B.X.left := GeometricallyIntegral.isIntegral_of_subsingleton B.X.hom
   have one : (1 : A.X ⟶ A.X) ≫ f = 1 := ext fun P => by

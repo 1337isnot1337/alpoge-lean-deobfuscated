@@ -19,15 +19,15 @@ namespace ZeroEstimates.Field.ChainGluingData
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates.Field.Quantitative2
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
-variable (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) {G₀ e₀ ε₀ : ℝ}
+variable (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) {G₀ e₀ ε₀ : ℝ}
   (a : ℕ → (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0)
 
 def initialApproximantSum (stepFamily2 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.M k) sc.n (a r τ') G₀ G₀ e₀ sc.τ ε₀) : w.W.M.F :=
-  coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o)
+  coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)
 
 def tailApproximantSum (stepFamily2 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.M k) sc.n (a r τ') G₀ G₀ e₀ sc.τ ε₀) : w.W.M.F :=
   coneSum ((Finset.range G.n \ {0}) ×ˢ Finset.univ) fun indexAut2 =>
-    (stepFamily2 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M indexAut2.1) (G.hundred_le_lam indexAut2.1 o)
+    (stepFamily2 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M indexAut2.1) (G.hundred_le_lam indexAut2.1 o)
 
 theorem dist_chain_initial_box_tail_le {g : ExtendedGridPoint} {p₀ : Place2 L} {τ₀ τ₁ : L ≃ₐ[ℚ] L} {ϑ : ℝ} (C : ImportedChain g sc.n G.n τ₀ τ₁ ϑ) {c : ℕ}
     (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) (hnNonneg : 0 < G.n)
@@ -48,7 +48,7 @@ theorem dist_chain_initial_box_tail_le {g : ExtendedGridPoint} {p₀ : Place2 L}
     rw [w.card_index_eq_finrank2, ← Nat.card_eq_fintype_card]
     exact IsGalois.card_aut_eq_finrank ℚ L
   have hTAddOneLeExpT : sc.T + 1 ≤ Real.exp sc.T := by linarith [Real.add_one_le_exp sc.T]
-  let pointFamily : ∀ k, SampleDomain → ResidueVector w.D (G.M k) := fun k o => coordReduce (w.right_independent_of_basis_change 1) (G.M k) (G.hundred_le_lam k o)
+  let pointFamily : ∀ k, SampleDomain → ResidueVector w.D (G.M k) := fun k o => coordReduce (w.galoisConjugateBasis 1) (G.M k) (G.hundred_le_lam k o)
   have hPointFamilyNondeg : ∀ k, k ≤ G.n → Uniform2 (pointFamily k) := fun k hk => G.reduce_level_nondegenerate hk
   have hε₀ : 0 ≤ ε₀ := le_trans (Finset.sum_nonneg fun P _ => sc.ω.nonneg P)
     ((stepFamily2 (G.n - 0) 0 1).names (pointFamily 0) (hPointFamilyNondeg 0 (Nat.zero_le _)))

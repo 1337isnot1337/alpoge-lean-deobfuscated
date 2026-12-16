@@ -73,12 +73,12 @@ theorem CanonicalHeights2.P.base_witness_of_siegel_input (t : CanonicalHeights2.
     exact ⟨U a, hU a hN, ac.1 a⟩
   refine ⟨{ e := e, ε := ε, M := M, k := k', X := X, y := y, j := j, Λ := Λ, u := u, π := π, W := W, φ := φ, l := l, κ := κ,
             θ := θ, binaryEquiv := i, emb := em, hAnalytic2 := hBasisSpec, un := z, shearMatrix := s, hFinMod := hThetaSpec, le := le.trans le',
-            fd := ⟨inferInstance, ?_⟩, fix := fun σ P o => (fx (CanonicalHeights2.is_galois_of_algebraic_alg_closed le' σ)).1 P o, law := fun σ N hNNeZero7 => ?_ }⟩
+            fd := ⟨inferInstance, ?_⟩, fix := fun σ P o => (fx (CanonicalHeights2.toAbsoluteGaloisGroup le' σ)).1 P o, law := fun σ N hNNeZero7 => ?_ }⟩
   · have q := (ActionDescent.size A.dim _ (t.2.1 0 A.dim)).trans (t.2.2.1 0 A.dim _ le_rfl)
     refine hDegPrime.trans ((Nat.mul_le_mul_left _ deg).trans (le_trans (le_of_eq ?_) (Nat.mul_le_mul_right _ q)))
     rw [mul_comm _ 16, ← mul_assoc _ 16, ← mul_assoc]
-  · obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx (CanonicalHeights2.is_galois_of_algebraic_alg_closed le' σ))) (32 * N) (mul_ne_zero (by norm_num) hNNeZero7)
-    refine ⟨U, ac, fun a o => fx' (CanonicalHeights2.is_galois_of_algebraic_alg_closed le_rfl σ) a _ o (hU a ?_), fun a o => hU a ?_⟩
+  · obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx (CanonicalHeights2.toAbsoluteGaloisGroup le' σ))) (32 * N) (mul_ne_zero (by norm_num) hNNeZero7)
+    refine ⟨U, ac, fun a o => fx' (CanonicalHeights2.toAbsoluteGaloisGroup le_rfl σ) a _ o (hU a ?_), fun a o => hU a ?_⟩
     · rw [mul_comm 32 N, mul_smul]
       exact nsmul_mem o N
     · rw [mul_smul]

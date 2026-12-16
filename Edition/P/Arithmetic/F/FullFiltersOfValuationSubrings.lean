@@ -93,7 +93,7 @@ theorem IsRationalFilter.eventually_extension_set_subset (hf : Transcendental K 
   rw [mul_inv_cancel₀ (derivation_ne_zero_of_transcendental3 d0 hx), V.reduce_one4, e, ← ha, δ.map_algebraMap, zero_mul] at this
   exact one_ne_zero this
 
-theorem IsRationalFilter.compare_of_coordinate_dependence (hf : Transcendental K f) (Q : Place2 K L) (hx : Q.1 x ≤ 1) : ∀ᶠ W in 𝓕, x ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W Q) := by
+theorem IsRationalFilter.compare_of_coordinate_dependence (hf : Transcendental K f) (Q : Place2 K L) (hx : Q.1 x ≤ 1) : ∀ᶠ W in 𝓕, x ∈ localizedCoordinateSubring W f (compositeValuationSubring W Q) := by
   obtain ⟨φ, m, tr, hφ⟩ : ∃ φ ∈ ({f, f⁻¹} : Set L), Transcendental K φ ∧ Q.1 φ ≤ 1 := by
     rcases le_total (Q.1 f) 1 with e | e
     · exact ⟨f, by simp, hf, e⟩

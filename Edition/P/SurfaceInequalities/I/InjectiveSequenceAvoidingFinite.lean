@@ -88,11 +88,11 @@ theorem independent_specialization : WittWeightReduction := by
   rw [Finset.sum_const, sc, nsmul_eq_mul] at hSumLe
   obtain ⟨p, hp⟩ : ∃ p, p = ∏ n ∈ s, (u - mapConstant Ω (c n)) := ⟨_, rfl⟩
   have p0 : p ≠ 0 := hp ▸ Finset.prod_ne_zero_iff.mpr fun n _ => (h1 n).1
-  have hKerEq : U ⊓ LinearMap.ker ev = riemannRochSpace2 Ω (E N - isBetweenAt_of_affine Ω p) := by
+  have hKerEq : U ⊓ LinearMap.ker ev = riemannRochSpace2 Ω (E N - principalDivisor Ω p) := by
     rw [hDistBound, e1, hp, divisor_prod hC s fun n _ => (h1 n).1, Finset.sum_biUnion (hdis s),
       ← Finset.sum_congr rfl fun n _ => (h1 n).2.2, Finset.sum_add_distrib, Finset.sum_const, sc]
     congr 1; abel
-  have hq : ∀ φ, φ ∈ riemannRochSpace2 Ω (E N - isBetweenAt_of_affine Ω p) ↔ p⁻¹ * φ ∈ riemannRochSpace2 Ω (E N) := fun φ => by
+  have hq : ∀ φ, φ ∈ riemannRochSpace2 Ω (E N - principalDivisor Ω p) ↔ p⁻¹ * φ ∈ riemannRochSpace2 Ω (E N) := fun φ => by
     rw [← hmul p (E N) p0, mul_inv_cancel_left₀ p0]
   have em : (U ⊓ LinearMap.ker ev).map (evalMap ∘ₗ LinearMap.mulLeft Ω p⁻¹) = (riemannRochSpace2 Ω (E N)).map evalMap := by
     rw [Submodule.map_comp, hKerEq]

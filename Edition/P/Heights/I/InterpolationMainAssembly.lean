@@ -17,28 +17,28 @@ theorem htPos2 {Z J : Type} [Fintype J] (f : J → Z → Q) (A B : Set Z) (hA : 
   exact ⟨fun h z _ => congrFun (hA _ m h) z, fun h z _ => congrFun (hB _ m h) z⟩
 
 theorem corresponds_and_height_tensor_le (hk : ProjectiveHeightLaws) {ι : Type} [Fintype ι] {k : GroundField} {u v : ι → Q} (u0 : u ≠ 0) (v0 : v ≠ 0) (hu : Corresponds k u) (hWitness : Corresponds k v) {c : Q} (c0 : c ≠ 0) {a b r : ℕ}
-    (j : Fin r → (Fin a → ι) × (Fin b → ι)) : Corresponds k (fun l => c * toTensor2 (degree_le_of_bounded_shear a u) (degree_le_of_bounded_shear b v) (j l)) ∧ ht (fun l => c * toTensor2 (degree_le_of_bounded_shear a u) (degree_le_of_bounded_shear b v) (j l)) ≤ a * ht u + b * ht v := by
+    (j : Fin r → (Fin a → ι) × (Fin b → ι)) : Corresponds k (fun l => c * toTensor2 (tensorPower a u) (tensorPower b v) (j l)) ∧ ht (fun l => c * toTensor2 (tensorPower a u) (tensorPower b v) (j l)) ≤ a * ht u + b * ht v := by
   constructor
   · obtain ⟨y, partner3, d, d0, rfl⟩ := hu
     obtain ⟨y', hyMem, d', hdMem, rfl⟩ := hWitness
-    refine ⟨fun l => toTensor2 (degree_le_of_bounded_shear a y) (degree_le_of_bounded_shear b y') (j l), fun l => mul_mem (prod_mem fun s _ => partner3 _) (prod_mem fun s _ => hyMem _), c * d ^ a * d' ^ b,
+    refine ⟨fun l => toTensor2 (tensorPower a y) (tensorPower b y') (j l), fun l => mul_mem (prod_mem fun s _ => partner3 _) (prod_mem fun s _ => hyMem _), c * d ^ a * d' ^ b,
       mul_ne_zero (mul_ne_zero c0 (pow_ne_zero _ d0)) (pow_ne_zero _ hdMem), funext fun l => ?_⟩
-    simp only [toTensor2, degree_le_of_bounded_shear, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    simp only [toTensor2, tensorPower, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     ring
-  · have nz : ∀ (e : ℕ) (w : ι → Q), w ≠ 0 → degree_le_of_bounded_shear e w ≠ 0 := fun e w h h0 => by
+  · have nz : ∀ (e : ℕ) (w : ι → Q), w ≠ 0 → tensorPower e w ≠ 0 := fun e w h h0 => by
       obtain ⟨i, hi⟩ := Function.ne_iff.1 h
       exact Finset.prod_ne_zero_iff.2 (fun _ _ => hi) (congrFun h0 fun _ => i)
-    have h1 := (hk _ ι (fun l => c * toTensor2 (degree_le_of_bounded_shear a u) (degree_le_of_bounded_shear b v) (j l)) u).2.1 (fun l => toTensor2 (degree_le_of_bounded_shear a u) (degree_le_of_bounded_shear b v) (j l)) ⟨c, c0, rfl⟩
-    have h2 := (hk _ _ (toTensor2 (degree_le_of_bounded_shear a u) (degree_le_of_bounded_shear b v)) fun l => toTensor2 (degree_le_of_bounded_shear a u) (degree_le_of_bounded_shear b v) (j l)).2.2.2.2.2.1 fun l => Or.inr ⟨j l, 1, IsOfFinOrder.one, (one_mul _).symm⟩
-    rw [(hk _ _ (degree_le_of_bounded_shear a u) (degree_le_of_bounded_shear b v)).2.2.2.1 (nz _ _ u0) (nz _ _ v0), (hk _ ι u u).2.2.2.2.1, (hk _ ι v v).2.2.2.2.1] at h2
+    have h1 := (hk _ ι (fun l => c * toTensor2 (tensorPower a u) (tensorPower b v) (j l)) u).2.1 (fun l => toTensor2 (tensorPower a u) (tensorPower b v) (j l)) ⟨c, c0, rfl⟩
+    have h2 := (hk _ _ (toTensor2 (tensorPower a u) (tensorPower b v)) fun l => toTensor2 (tensorPower a u) (tensorPower b v) (j l)).2.2.2.2.2.1 fun l => Or.inr ⟨j l, 1, IsOfFinOrder.one, (one_mul _).symm⟩
+    rw [(hk _ _ (tensorPower a u) (tensorPower b v)).2.2.2.1 (nz _ _ u0) (nz _ _ v0), (hk _ ι u u).2.2.2.2.1, (hk _ ι v v).2.2.2.2.1] at h2
     exact h1.trans_le h2
 
 theorem den (vanishing_on_generated_subgroup : BihomogeneousVanishingPropagation) (exists_bounded_related_representative : CommonEvaluationBasisExists) {ι T : Type} [Fintype ι] [AddCommGroup T] {x : T → ι → Q} {L : BiquadraticMatrix ι} (hAssign : ProjectiveAdditionLaw x L) {S : Set T}
     (dense : ∀ b, b ∈ valClosure x (AddSubgroup.closure S)) (e : ℕ) : ∃ W ⊆ boundedSignedSums S ((2 * e + 1) ^ card ι), W.Finite ∧ ∀ g ∈ homogeneousMonomialSpan e x, (∀ a ∈ W, g a = 0) → g = 0 := by
   have d : ∀ g ∈ homogeneousMonomialSpan e x, (∀ a ∈ boundedSignedSums S ((2 * e + 1) ^ card ι), g a = 0) → g = 0 := fun g hg h => by
     obtain ⟨p, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun Q).1 hg
-    have e1 : ∀ a, p ⬝ᵥ degree_le_of_bounded_shear e (x a) = (∑ w, p w • fun z => ∏ s, x z (w s)) a := fun a => by simp [dotProduct, degree_le_of_bounded_shear]
-    have e2 : ∀ a, (fun J => p J.1) ⬝ᵥ toTensor2 (degree_le_of_bounded_shear e (x a)) (degree_le_of_bounded_shear 0 (x a)) = p ⬝ᵥ degree_le_of_bounded_shear e (x a) := fun a => by simp [dotProduct, Fintype.sum_prod_type, toTensor2, degree_le_of_bounded_shear]
+    have e1 : ∀ a, p ⬝ᵥ tensorPower e (x a) = (∑ w, p w • fun z => ∏ s, x z (w s)) a := fun a => by simp [dotProduct, tensorPower]
+    have e2 : ∀ a, (fun J => p J.1) ⬝ᵥ toTensor2 (tensorPower e (x a)) (tensorPower 0 (x a)) = p ⬝ᵥ tensorPower e (x a) := fun a => by simp [dotProduct, Fintype.sum_prod_type, toTensor2, tensorPower]
     have := vanishing_on_generated_subgroup ι ι T x x L L e 0 (fun J => p J.1) S hAssign hAssign fun a ha => by
       rw [e2, e1]
       exact h a (by simpa using ha)
@@ -170,9 +170,9 @@ theorem CanonicalHeights2.P.conclusion_of_combined_inputs (slot_degree_growth_bo
   have r1 : r ≤ spanRank2 (k' + A * s) x univ := by
     have a := finrank_span_comp_le (fun J z => c z * row x n ((i + 1) * A) (C * s) z J) (Subtype.val : {w ∈ {a ∈ W | x a i0 ≠ 0} | ‖φ (x w partner3 / x w i0) - φ (x p partner3 / x p i0)‖ ≤ ρ} → T)
     rw [hc] at a
-    exact (hZMem.trans_le a).trans (finrank_span_comp_le (fun w (z : (univ : Set T)) => degree_le_of_bounded_shear (k' + A * s) (x z) w) fun z : T => ⟨z, trivial⟩)
+    exact (hZMem.trans_le a).trans (finrank_span_comp_le (fun w (z : (univ : Set T)) => tensorPower (k' + A * s) (x z) w) fun z : T => ⟨z, trivial⟩)
   have r2 : spanRank2 k' x univ ≤ finrank Q (homogeneousMonomialSpan k' x) := by
-    have a := finrank_span_comp_le (fun w z => degree_le_of_bounded_shear k' (x z) w) (Subtype.val : ↥(univ : Set T) → T)
+    have a := finrank_span_comp_le (fun w z => tensorPower k' (x z) w) (Subtype.val : ↥(univ : Set T) → T)
     exact a
   have hUpdateFst := (hUpdates k').1
   refine fin hForget (hUpdateFst.trans_le r2) (by omega) ((r1.trans ((hUpdates _).2.2.trans ((Nat.pow_le_pow_right (Nat.succ_pos _) hCardLe).trans

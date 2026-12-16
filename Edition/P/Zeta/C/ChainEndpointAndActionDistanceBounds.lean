@@ -24,7 +24,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates Z
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem chain_endpoint_dist_le (c₀ : ℕ) : ∃ c : ℕ, ∀ (w : Setup2 L) (cp : PermutingSymmetry w.toExt) (p₀ : Place2 L)
-    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (m : ℕ)
+    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (m : ℕ)
     (C : RectangleRefinementChain g m G.n component2 (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))) (depth6 : ℕ) (B : ℝ) (ℛ : RealizationSystem w sc depth6 B),
     1 ≤ m → m ≤ sc.n → RectanglePerturbationBound c₀ w S → GluingChainConditions w G c (InfiniteDepthScaling.depth sc m) g p₀ component2 →
     (∀ r ≤ G.n, ShiftChainCondition w sc depth6 B m (C.weight3 r)) →
@@ -37,7 +37,7 @@ theorem chain_endpoint_dist_le (c₀ : ℕ) : ∃ c : ℕ, ∀ (w : Setup2 L) (c
     fun k hk => (hc w cp p₀ S sc g component2 G m C depth6 B ℛ hm1 hmn hR hF hT hA k hk).1
 
 theorem chain_action_dist_le (c₀ : ℕ) : ∃ c : ℕ, ∀ (w : Setup2 L) (cp : PermutingSymmetry w.toExt) (p₀ : Place2 L)
-    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (m : ℕ)
+    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (m : ℕ)
     (C : RectangleRefinementChain g m G.n component2 (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))) (depth6 : ℕ) (B : ℝ) (ℛ : RealizationSystem w sc depth6 B),
     1 ≤ m → m ≤ sc.n → RectanglePerturbationBound c₀ w S → GluingChainConditions w G c (InfiniteDepthScaling.depth sc m) g p₀ component2 →
     (∀ r ≤ G.n, ShiftChainCondition w sc depth6 B m (C.weight3 r)) →

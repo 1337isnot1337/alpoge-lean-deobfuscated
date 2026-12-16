@@ -29,22 +29,22 @@ theorem weight_zero_eq_zero {g : ExtendedGridPoint} {n R : ℕ} {component2 : �
 
 theorem gather_coord_reduce_congr_modulus {w : Setup2 L} {sc : InfiniteDepthScaling} {depth6 : ℕ} {B : ℝ} (ℛ : RealizationSystem w sc depth6 B) (a : GaloisWeightFamily L)
     {q q' : ℕ} [NeZero q] [NeZero q'] (hq : q = q') (y : SampleDomain → 𝓞 L) :
-    ℛ.evalOrZero a q (fun o => coordReduce (w.right_independent_of_basis_change 1) q (y o)) = ℛ.evalOrZero a q' (fun o => coordReduce (w.right_independent_of_basis_change 1) q' (y o)) := by
+    ℛ.evalOrZero a q (fun o => coordReduce (w.galoisConjugateBasis 1) q (y o)) = ℛ.evalOrZero a q' (fun o => coordReduce (w.galoisConjugateBasis 1) q' (y o)) := by
   subst hq
   rfl
 
 theorem lift_coord_reduce_congr_modulus {w : Setup2 L} {q q' : ℕ} [NeZero q] [NeZero q'] (hq : q = q') (t : 𝓞 L) :
-    lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) q t) = lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) q' t) := by
+    lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) q t) = lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) q' t) := by
   subst hq
   rfl
 
 theorem nondegenerate_reduce_of_modulus_eq {w : Setup2 L} {q q' : ℕ} [NeZero q] [NeZero q'] (hq : q = q') (y : SampleDomain → 𝓞 L)
-    (hu : Uniform2 fun o => coordReduce (w.right_independent_of_basis_change 1) q' (y o)) : Uniform2 fun o => coordReduce (w.right_independent_of_basis_change 1) q (y o) := by
+    (hu : Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) q' (y o)) : Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) q (y o) := by
   subst hq
   exact hu
 
-theorem lift_reduce_small_eq_self {w : Setup2 L} (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (top : SampleDomain → 𝓞 L) {k : ℕ} (hk : k < G.n) :
-    (fun o => lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small top k o))) = G.small top k := by
+theorem lift_reduce_small_eq_self {w : Setup2 L} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (top : SampleDomain → 𝓞 L) {k : ℕ} (hk : k < G.n) :
+    (fun o => lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (G.modulus_eq_step_mul_succ2 k) (G.small top k o))) = G.small top k := by
   funext o
   obtain ⟨d, hd⟩ : ∃ d, G.n - k = d + 1 := ⟨G.n - k - 1, by omega⟩
   have hk' : G.n - (d + 1) = k := by omega
@@ -53,20 +53,20 @@ theorem lift_reduce_small_eq_self {w : Setup2 L} (G : ChainGluingData (w.right_i
 
 variable {w : Setup2 L} {sc : InfiniteDepthScaling} {depth6 : ℕ} {B : ℝ}
 
-theorem mixed_gather_congr_family (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (a : ℕ → GaloisWeightFamily L) (moduli2 : ℕ → ℕ)
+theorem mixed_gather_congr_family (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (a : ℕ → GaloisWeightFamily L) (moduli2 : ℕ → ℕ)
     [∀ j, NeZero (moduli2 j)] {v v' : ℕ → SampleDomain → 𝓞 L} (hWitness : ∀ j < G.n, v j = v' j) (h : ℕ) :
     mixedGatherSum ℛ G a moduli2 v h = mixedGatherSum ℛ G a moduli2 v' h := by
   unfold mixedGatherSum coneSum
   refine congrArg (List.foldr _ _) (List.map_congr_left fun j hj => ?_)
   rw [hWitness j (Finset.mem_range.mp (Finset.mem_toList.mp hj))]
 
-theorem good_combined_point_mixed_gather (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) {c : ℕ} {g : ExtendedGridPoint} {p₀ : Place2 L}
+theorem good_combined_point_mixed_gather (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) {c : ℕ} {g : ExtendedGridPoint} {p₀ : Place2 L}
     {component2 : ℕ → (L ≃ₐ[ℚ] L)} {m : ℕ} {ϑ : ℝ} (C : RectangleRefinementChain g m G.n component2 ϑ) (hm1 : 1 ≤ m) (hmn : m ≤ sc.n)
     (hF : GluingChainConditions w G c (InfiniteDepthScaling.depth sc m) g p₀ component2) (hT : ∀ r ≤ G.n, ShiftChainCondition w sc depth6 B m (C.weight3 r))
     (moduli2 : ℕ → ℕ) [∀ j, NeZero (moduli2 j)] (v : ℕ → SampleDomain → 𝓞 L)
     (hA : ∀ j < G.n, IsAdmissibleExtension w sc m (G.modulus_eq_step_mul_succ2 j) ∧ IsAdmissibleExtension w sc m (moduli2 j))
-    (hU : ∀ j < G.n, Uniform2 fun o => coordReduce (w.right_independent_of_basis_change 1) (moduli2 j) (v j o))
-    (hiv : ∀ j < G.n, (fun o => lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) (moduli2 j) (v j o))) = v j)
+    (hU : ∀ j < G.n, Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o))
+    (hiv : ∀ j < G.n, (fun o => lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o))) = v j)
     {k h : ℕ} (hk : k < G.n) (h1 : k ≤ h) (h2 : h ≤ k + 1) :
     w.IsGoodCombinedPoint (InfiniteDepthScaling.depth sc m) (splitWeightProfile G C k) (G.replaceFamily v k (G.replacePrefix v h k))
       (mixedGatherSum ℛ G C.weight3 moduli2 v h) := by
@@ -76,11 +76,11 @@ theorem good_combined_point_mixed_gather (ℛ : RealizationSystem w sc depth6 B)
   haveI hQNonneg2 : ∀ i, NeZero (q i) := fun i => by
     show NeZero (ite _ _ _)
     split <;> infer_instance
-  let X : ∀ i, SampleDomain → ResidueVector w.D (q i) := fun i o => coordReduce (w.right_independent_of_basis_change 1) (q i) (G.replacePrefix v h (σ i) o)
-  have hLiftEq : ∀ i, (fun o => lift2 (w.right_independent_of_basis_change 1) (X i o)) = G.replacePrefix v h (σ i) := by
+  let X : ∀ i, SampleDomain → ResidueVector w.D (q i) := fun i o => coordReduce (w.galoisConjugateBasis 1) (q i) (G.replacePrefix v h (σ i) o)
+  have hLiftEq : ∀ i, (fun o => lift2 (w.galoisConjugateBasis 1) (X i o)) = G.replacePrefix v h (σ i) := by
     intro i
     funext o
-    show lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) (q i) (G.replacePrefix v h (σ i) o)) = _
+    show lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (q i) (G.replacePrefix v h (σ i) o)) = _
     by_cases hi : σ i < h
     · rw [lift_coord_reduce_congr_modulus (show q i = G.modulus_eq_step_mul_succ2 (σ i) from if_pos hi)]
       simp only [ChainGluingData.replacePrefix, if_pos hi, coordReduce_integerLift]
@@ -89,10 +89,10 @@ theorem good_combined_point_mixed_gather (ℛ : RealizationSystem w sc depth6 B)
       exact congrFun (hiv _ (hSigmaLtN i)) o
   have hunif : ∀ i, Uniform2 (X i) := by
     intro i
-    show Uniform2 fun o => coordReduce (w.right_independent_of_basis_change 1) (q i) (G.replacePrefix v h (σ i) o)
+    show Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) (q i) (G.replacePrefix v h (σ i) o)
     by_cases hi : σ i < h
     · refine nondegenerate_reduce_of_modulus_eq (show q i = G.modulus_eq_step_mul_succ2 (σ i) from if_pos hi) _ ?_
-      have e : (fun o => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 (σ i)) (G.replacePrefix v h (σ i) o)) = G.X (σ i) := by
+      have e : (fun o => coordReduce (w.galoisConjugateBasis 1) (G.modulus_eq_step_mul_succ2 (σ i)) (G.replacePrefix v h (σ i) o)) = G.X (σ i) := by
         funext o
         simp only [ChainGluingData.replacePrefix, if_pos hi, coordReduce_integerLift]
       rw [e]
@@ -108,7 +108,7 @@ theorem good_combined_point_mixed_gather (ℛ : RealizationSystem w sc depth6 B)
   have hcard : (Fintype.card (Fin (Finset.range G.n).card) : ℝ) ≤ sc.T := by
     rw [Fintype.card_fin, Finset.card_range]
     have hD : (1 : ℝ) ≤ Fintype.card w.D := by
-      haveI := (w.right_independent_of_basis_change 1).index_nonempty
+      haveI := (w.galoisConjugateBasis 1).index_nonempty
       exact_mod_cast Fintype.card_pos
     have h0 : ((G.n : ℝ) + 2) * (Fintype.card w.D : ℝ) ≤ sc.T := hF.card_le
     have hNNonneg : (0 : ℝ) ≤ G.n := Nat.cast_nonneg _
@@ -118,12 +118,12 @@ theorem good_combined_point_mixed_gather (ℛ : RealizationSystem w sc depth6 B)
   have hGatherSumEq : (coneSum Finset.univ fun i => (1 : ℝ≥0) • ℛ.evalOrZero (C.weight3 (G.n - σ i)) (q i) (X i)) =
       mixedGatherSum ℛ G C.weight3 moduli2 v h := by
     show _ = coneSum (Finset.range G.n) fun j => if j < h then ℛ.evalOrZero (C.weight3 (G.n - j)) (G.modulus_eq_step_mul_succ2 j) (G.X j)
-      else ℛ.evalOrZero (C.weight3 (G.n - j)) (moduli2 j) fun o => coordReduce (w.right_independent_of_basis_change 1) (moduli2 j) (v j o)
+      else ℛ.evalOrZero (C.weight3 (G.n - j)) (moduli2 j) fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o)
     rw [FinsetEnumeration.box_sum_eq_of_enumeration hσ]
     congr 1
     funext i
     simp only [one_smul, Function.comp]
-    show ℛ.evalOrZero (C.weight3 (G.n - σ i)) (q i) (fun o => coordReduce (w.right_independent_of_basis_change 1) (q i) (G.replacePrefix v h (σ i) o)) = _
+    show ℛ.evalOrZero (C.weight3 (G.n - σ i)) (q i) (fun o => coordReduce (w.galoisConjugateBasis 1) (q i) (G.replacePrefix v h (σ i) o)) = _
     by_cases hi : σ i < h
     · rw [if_pos hi, gather_coord_reduce_congr_modulus ℛ _ (show q i = G.modulus_eq_step_mul_succ2 (σ i) from if_pos hi)]
       congr 1
@@ -155,13 +155,13 @@ theorem good_combined_point_mixed_gather (ℛ : RealizationSystem w sc depth6 B)
     rw [G.replacePrefix_insertIndex v hk h1 h2 (hSigmaLtN i).le]
     exact (hLiftEq i).symm
 
-theorem mixed_gather_endpoint_dist_le (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) {c : ℕ} {g : ExtendedGridPoint} {p₀ : Place2 L}
+theorem mixed_gather_endpoint_dist_le (ℛ : RealizationSystem w sc depth6 B) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) {c : ℕ} {g : ExtendedGridPoint} {p₀ : Place2 L}
     {cp : PermutingSymmetry w.toExt} (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) {component2 : ℕ → (L ≃ₐ[ℚ] L)} {m : ℕ} {ϑ : ℝ}
     (C : RectangleRefinementChain g m G.n component2 ϑ) (hm1 : 1 ≤ m) (hmn : m ≤ sc.n) (hF : GluingChainConditions w G c (InfiniteDepthScaling.depth sc m) g p₀ component2)
     (hT : ∀ r ≤ G.n, ShiftChainCondition w sc depth6 B m (C.weight3 r)) (moduli2 : ℕ → ℕ) [∀ j, NeZero (moduli2 j)] (v : ℕ → SampleDomain → 𝓞 L)
     (hA : ∀ j < G.n, IsAdmissibleExtension w sc m (G.modulus_eq_step_mul_succ2 j) ∧ IsAdmissibleExtension w sc m (moduli2 j))
-    (hU : ∀ j < G.n, Uniform2 fun o => coordReduce (w.right_independent_of_basis_change 1) (moduli2 j) (v j o))
-    (hiv : ∀ j < G.n, (fun o => lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) (moduli2 j) (v j o))) = v j)
+    (hU : ∀ j < G.n, Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o))
+    (hiv : ∀ j < G.n, (fun o => lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o))) = v j)
     (hStageComparison : ∀ k < G.n, ∀ x x' : w.W.M.F,
       w.IsGoodCombinedPoint (InfiniteDepthScaling.depth sc m) (splitWeightProfile G C k) (G.replaceFamily v k (w.galoisIntegerLift 1 (G.X k))) x →
       w.IsGoodCombinedPoint (InfiniteDepthScaling.depth sc m) (splitWeightProfile G C k) (G.replaceFamily v k (v k)) x' →
@@ -188,7 +188,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates Z
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem small_residue_chain_dist_le (c : ℕ) (w : Setup2 L) (cp : PermutingSymmetry w.toExt) (p₀ : Place2 L)
-    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (m : ℕ)
+    (S : ImportedHeightTransferSite w.toLocalExpansionData cp p₀) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (component2 : ℕ → (L ≃ₐ[ℚ] L)) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (m : ℕ)
     (C : RectangleRefinementChain g m G.n component2 (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc.T))) (depth6 : ℕ) (B : ℝ) (ℛ : RealizationSystem w sc depth6 B) :
     1 ≤ m → m ≤ sc.n → GluingChainConditions w G c (InfiniteDepthScaling.depth sc m) g p₀ component2 → (∀ r ≤ G.n, ShiftChainCondition w sc depth6 B m (C.weight3 r)) →
     (∀ k < G.n, IsAdmissibleExtension w sc m (G.modulus_eq_step_mul_succ2 k) ∧ IsAdmissibleExtension w sc m (G.M k)) →

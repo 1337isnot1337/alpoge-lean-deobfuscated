@@ -74,7 +74,7 @@ theorem HasTaggedMatrixLimit.split (hΦ : HasTaggedMatrixLimit O η' l' u Φ) :
     pair_proj_box_of_indep (nondegenerate_pair_iff.1 (nondegenerate_reassociate nondegenerate_input_and_two)).2.2 (fst_factors_through_pair _ _)
       (hSymm9.outputNode _ (generalPosition_inputCoord 1).exists_uniform_multiplier_of_lifts) (hSymm9.eqv.perm_apply_eq_of_fixes_torsion (generalPosition_inputCoord 1).exists_uniform_multiplier_of_lifts) hScaledPhiFixed, ← keep] at e
 theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h' : PrimeCoordinates.WindowBounds p η' l') {a a' : ℝ → ℝ≥0}
-    (hu : SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') a a' u) :
+    (hu : SaturatedFiltration O (zeroTwoThreeWeight p l') a a' u) :
     O.Lift (upperThreshold η' l') (energy η' l') (orbitExtension (inputCoord p j 0) (stabilizerProj (inputCoord p j 0) Φ)) := by
   have hψ := energy_admissible (p := p) η' l'
   have hSymm9 := symmetric_smul (symmetric_up h hG) (upperThreshold η' l')
@@ -113,7 +113,7 @@ theorem HasTaggedMatrixLimit.lift (hΦ : HasTaggedMatrixLimit O η' l' u Φ) (h'
     obtain ⟨-, hInputNondegenerate, i₂⟩ := nondegenerate_pair_iff.1 (nondegenerate_input_and_two (p := p) (j := j))
     have plus := Invariant2.fixed_by_finite_coord_stabilizer (Z := pair2 (digitCoordPair p j 0 1) (inputCoord p j 2))
         ((stabilizer_fixed_closed_subcone _).1.box _
-          (((stabilizer_fixed_closed_subcone _).1.smul (residue_zero_iff_exists_nsmul p l') _ (partitionElement_fixedByStabilizer hInputNondegenerate.1)).mono (snd_factors_through_pair _ _)) _
+          (((stabilizer_fixed_closed_subcone _).1.smul (zeroTwoThreeWeight p l') _ (partitionElement_fixedByStabilizer hInputNondegenerate.1)).mono (snd_factors_through_pair _ _)) _
           (hu.fix.mono (fst_factors_through_pair _ _))) nondegenerate_input_and_two.1
     have e := smul_weight_cut τ plus (doubleLowerThreshold η' l')
     rw [fixed, weight_cut_scaled_partition_box hInputNondegenerate i₂.symm hu.fix (residue_eq_upper_add_lower h' ▸ le_add_self), residue_eq_upper_add_lower h',

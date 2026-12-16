@@ -44,7 +44,7 @@ def residueRatio (t : Fin s → S) (ϑ : S) (z : γ ⊕ Fin s → S) (f : Polyno
 def logDeriv4 (t : Fin s → S) (ϑ : S) (z : γ ⊕ Fin s → S) (l : σ ⊕ Fin r) : S :=
   𝒮.residueRatio c t ϑ z (𝒮.A l) / evalCoeffPoly c t ϑ (𝒮.A l) - 𝒮.residueRatio c t ϑ z 𝒮.B / evalCoeffPoly c t ϑ 𝒮.B
 
-def exists_eval_det_ne_zero_of_indep (t : Fin s → S) (ϑ : S) (I : Fin s → σ ⊕ Fin r) : S :=
+def logDerivMinor (t : Fin s → S) (ϑ : S) (I : Fin s → σ ⊕ Fin r) : S :=
   (Matrix.of fun j i => 𝒮.logDeriv4 c t ϑ (Sum.elim 0 (Pi.single j 1)) (I i)).det
 
 def IsStandard (e : Fin s ↪ σ) : Prop := ∀ (S' : Type) [Field S'] [Algebra S S'] (t : Fin s → S') (ϑ : S'),
@@ -61,10 +61,10 @@ def HasIntegralTangentRelations (n : ℕ) (z : Fin r' → γ → S)
     (q : Fin r' → (Fin s → σ ⊕ Fin r) → σ ⊕ Fin r → Fin n → MvPolynomial (Fin s → σ ⊕ Fin r) S) (t₀ : Fin s → S) (hRatePos : S) :
     Prop := (∀ b I l k, (q b I l k).totalDegree ≤ n) ∧ 𝒮.Regular2 c t₀ hRatePos ∧ 𝒮.TangentDirectionsSpan c t₀ hRatePos z ∧
   ∀ (S' : Type) [Field S'] [Algebra S S'] (t : Fin s → S') (ϑ : S'), let c' := algebraMap S S' ∘ c
-    𝒮.Regular2 c' t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c' t ϑ (algebraMap S S' ∘ z b) ∧ ∀ I y, 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I ≠ 0 →
+    𝒮.Regular2 c' t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c' t ϑ (algebraMap S S' ∘ z b) ∧ ∀ I y, 𝒮.logDerivMinor c' t ϑ I ≠ 0 →
       let v := 𝒮.logDeriv4 c' t ϑ (Sum.elim (algebraMap S S' ∘ z b) y)
       (∀ j, v (I j) = 0) → ∀ l, v l ^ n +
-        ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I) (q b I l k) * v l ^ (k : ℕ) = 0
+        ∑ k, aeval (fun I' => 𝒮.logDerivMinor c' t ϑ I' / 𝒮.logDerivMinor c' t ϑ I) (q b I l k) * v l ^ (k : ℕ) = 0
 end ScaledEmbedding
 
 variable (a : ℕ) (G : ℕ → ℕ)
@@ -102,7 +102,7 @@ def integralGeneratorDenominatorBound : Prop := ∀ (γ σ E : Type) [Fintype γ
     ∃ (z' : Fin (card σ) → γ → ℤ) (m₀ m₁ : ℕ), 0 < m₀ ∧ 0 < m₁ ∧ Real.log (m₀ * m₁) ≤ (N + 2) ^ 6 * h ∧
       (∀ b k, ht (z' b k : ℚ) ≤ (N + 2) ^ 6 * h) ∧ 𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ hRatePos (fun b k => (z' b k : E)) ∧
       ∀ (t : Fin s → ℚ) (ϑ : ℚ), 𝒮.Regular2 c t ϑ → ∀ b, 𝒮.isScaledTangentDirection ρ c t ϑ (fun k => z' b k) ∧ ∀ w I v,
-        𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I ≠ 0 → (∀ I', placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I') ≤ placeNorm w (𝒮.exists_eval_det_ne_zero_of_indep c t ϑ I)) →
+        𝒮.logDerivMinor c t ϑ I ≠ 0 → (∀ I', placeNorm w (𝒮.logDerivMinor c t ϑ I') ≤ placeNorm w (𝒮.logDerivMinor c t ϑ I)) →
         (∀ j, 𝒮.logDeriv4 c t ϑ (Sum.elim (fun k => z' b k) v) (I j) = 0) → ∀ l,
           placeNorm w (m₀ * 𝒮.logDeriv4 c t ϑ (Sum.elim (fun k => z' b k) v) l) ≤ w.elim (m₀ * m₁ : ℝ) fun _ => 1
 

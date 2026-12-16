@@ -105,7 +105,7 @@ private theorem exists_nonzero_constant_mod_mul {G H : K[X][X]} (hG : G.Monic) (
     rw [map_mul, hy, AdjoinRoot.mk_C, AdjoinRoot.algebraMap_eq]
 
 private theorem wt_curveDeriv (h0 : WeightedMulStatement) {a N : ℕ} {G u : K[X][X]} {n : ℤ} (hG : LaurentPoly a (a * N) G) (hu : LaurentPoly a n u) :
-    LaurentPoly a (n + a * N - a - 1) (cast_finrank_pos G u) := by
+    LaurentPoly a (n + a * N - a - 1) (jacobianDeterminant G u) := by
   obtain ⟨hmul, hAddRelation, -, hdt, hMemProp, -⟩ := h0 K a
   have e1 := hmul _ _ _ _ (hMemProp _ _ hG) (hdt _ _ hu)
   have e2 := hmul _ _ _ _ (hdt _ _ hG) (hMemProp _ _ hu)
@@ -153,7 +153,7 @@ theorem pointwise_pair_of_differential_bounds (h0 : WeightedMulStatement) (h2 : 
   have hInvR := wt_curveDeriv h0 hA.ternaryWittCoeff hInvMemR
   obtain ⟨h, hh, liftPoly8, hHs⟩ := exists_nonzero_constant_mod_mul hA.monic hA.curvePolynomialIrreducible hH
   obtain ⟨A1, hA1_2⟩ : ∃ A1, A1 = (C (Δ ^ p) * liftPoly8 * R') %ₘ G := ⟨_, rfl⟩
-  obtain ⟨A2, hA2_2⟩ : ∃ A2, A2 = (-(C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R')) %ₘ G := ⟨_, rfl⟩
+  obtain ⟨A2, hA2_2⟩ : ∃ A2, A2 = (-(C (Δ ^ p) * liftPoly8 * jacobianDeterminant G R')) %ₘ G := ⟨_, rfl⟩
   obtain ⟨m1, hM1, hA1, hRhoEstOne⟩ := exists_coeff_mod_decomposition h A1
   obtain ⟨m2, hRhoMulLe, hA2, hRhoEstimate⟩ := exists_coeff_mod_decomposition h A2
   have hGNeOne : G ≠ 1 := by
@@ -176,26 +176,26 @@ theorem pointwise_pair_of_differential_bounds (h0 : WeightedMulStatement) (h2 : 
   have d1 : G ∣ A1 - C (Δ ^ p) * liftPoly8 * R' := by
     rw [hA1_2]
     exact dvd_modByMonic_sub_self _
-  have d2 : G ∣ A2 + C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R' := by
+  have d2 : G ∣ A2 + C (Δ ^ p) * liftPoly8 * jacobianDeterminant G R' := by
     rw [hA2_2, ← sub_neg_eq_add]
     exact dvd_modByMonic_sub_self _
   have hRepBound := hRep q qs qDouble R R' hrep
   have hSumBound := degreeCompatible_modByMonic (hsum _ _ _ _ _ _ _ _ _ _ (hsum _ _ _ _ _ _ _ _ _ _ hHouseOneLe (hLin (-m1) _ _ _ _ _ hRepBound))
     (hLin (-m2) _ _ _ _ _ hrep))
-  have dX : G ∣ C h * (C (Δ ^ p) + -m1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + -m2 * R) -
-      (hM1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + hRhoMulLe * R) := by
-    have e : C h * (C (Δ ^ p) + -m1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + -m2 * R) -
-        (hM1 * (cast_finrank_pos G R - derivative G * htPos2 p * R') + hRhoMulLe * R) =
-        C (Δ ^ p) * (C h - (R' * cast_finrank_pos G R - R * cast_finrank_pos G R' - derivative G * htPos2 p * R' ^ 2) * liftPoly8) -
-          (cast_finrank_pos G R - derivative G * htPos2 p * R') * (A1 - C (Δ ^ p) * liftPoly8 * R') -
-          R * (A2 + C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R') := by
+  have dX : G ∣ C h * (C (Δ ^ p) + -m1 * (jacobianDeterminant G R - derivative G * htPos2 p * R') + -m2 * R) -
+      (hM1 * (jacobianDeterminant G R - derivative G * htPos2 p * R') + hRhoMulLe * R) := by
+    have e : C h * (C (Δ ^ p) + -m1 * (jacobianDeterminant G R - derivative G * htPos2 p * R') + -m2 * R) -
+        (hM1 * (jacobianDeterminant G R - derivative G * htPos2 p * R') + hRhoMulLe * R) =
+        C (Δ ^ p) * (C h - (R' * jacobianDeterminant G R - R * jacobianDeterminant G R' - derivative G * htPos2 p * R' ^ 2) * liftPoly8) -
+          (jacobianDeterminant G R - derivative G * htPos2 p * R') * (A1 - C (Δ ^ p) * liftPoly8 * R') -
+          R * (A2 + C (Δ ^ p) * liftPoly8 * jacobianDeterminant G R') := by
       rw [hA1, hA2]
       ring
     rw [e]
     exact dvd_sub (dvd_sub (dvd_mul_of_dvd_right hHs _) (dvd_mul_of_dvd_right d1 _)) (dvd_mul_of_dvd_right d2 _)
-  have hDvd : G ∣ C h * (0 + -m1 * cast_finrank_pos G R' + -m2 * R') - (hM1 * cast_finrank_pos G R' + hRhoMulLe * R') := by
-    have e : C h * (0 + -m1 * cast_finrank_pos G R' + -m2 * R') - (hM1 * cast_finrank_pos G R' + hRhoMulLe * R') =
-        -(cast_finrank_pos G R' * (A1 - C (Δ ^ p) * liftPoly8 * R')) - R' * (A2 + C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R') := by
+  have hDvd : G ∣ C h * (0 + -m1 * jacobianDeterminant G R' + -m2 * R') - (hM1 * jacobianDeterminant G R' + hRhoMulLe * R') := by
+    have e : C h * (0 + -m1 * jacobianDeterminant G R' + -m2 * R') - (hM1 * jacobianDeterminant G R' + hRhoMulLe * R') =
+        -(jacobianDeterminant G R' * (A1 - C (Δ ^ p) * liftPoly8 * R')) - R' * (A2 + C (Δ ^ p) * liftPoly8 * jacobianDeterminant G R') := by
       rw [hA1, hA2]
       ring
     rw [e]
@@ -207,7 +207,7 @@ theorem pointwise_pair_of_differential_bounds (h0 : WeightedMulStatement) (h2 : 
   by_cases hWitness : evalBivariate8 R t0 s0 + evalBivariate8 R' t0 s0 * t1 = 0
   swap
   · exact ⟨q, qs, qDouble, R, R', hrep, And.intro (hmono _ _ _ (by linarith) hInvMem) (hmono _ _ _ (by linarith) hInvMemR), hWitness⟩
-  by_cases hEvalZero49 : evalBivariate8 (cast_finrank_pos G R - derivative G * htPos2 p * R') t0 s0 + evalBivariate8 (cast_finrank_pos G R') t0 s0 * t1 = 0
+  by_cases hEvalZero49 : evalBivariate8 (jacobianDeterminant G R - derivative G * htPos2 p * R') t0 s0 + evalBivariate8 (jacobianDeterminant G R') t0 s0 * t1 = 0
   swap
   · exact ⟨_, _, _, _, _, hRepBound, And.intro (hmono _ _ _ (by linarith) hHeightLe) (hmono _ _ _ (by linarith) hInvR), hEvalZero49⟩
   refine ⟨_, _, _, _, _, hSumBound, And.intro (hmono _ _ _ (by linarith) hReduceOne) (hmono _ _ _ (by linarith) hReduceTwo), ?_⟩

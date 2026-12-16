@@ -24,21 +24,21 @@ variable {K : ComplexSubfield} {A : AbelianVariety3 K} {σ : K →+* ℂ} {V : A
 
 open TorsionInertia ComplexUniformization in
 theorem exists_ball_section_quotient {I : Type} [Fintype I] {t : I → Γ(A.X.left, V)} {u : (I → ℂ) →+ CoordinateFamily A σ} (k : IsNormalizedExponential t u)
-    (s : Γ(A.X.left, V)) (a : I → ℂ) : ∃ r > 0, ∀ b ∈ Metric.ball a r, ⊤ ≤ (u b).exists_morphism_of_point_map ⁻¹ᵁ V →
+    (s : Γ(A.X.left, V)) (a : I → ℂ) : ∃ r > 0, ∀ b ∈ Metric.ball a r, ⊤ ≤ (u b).schemeHom ⁻¹ᵁ V →
       ∃ p q : (I → ℂ) → ℂ, ∀ z ∈ Metric.ball a r, AnalyticAt ℂ p z ∧ AnalyticAt ℂ q z ∧
-        (∃ᶠ w in 𝓝 z, q w ≠ 0) ∧ (q z ≠ 0 → ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ V ∧ p z = q z * ev (u z).exists_morphism_of_point_map V s) := by
+        (∃ᶠ w in 𝓝 z, q w ≠ 0) ∧ (q z ≠ 0 → ⊤ ≤ (u z).schemeHom ⁻¹ᵁ V ∧ p z = q z * ev (u z).schemeHom V s) := by
   obtain ⟨R, θ, _, y, -⟩ := Scheme.exists_affine_mem_range_and_range_subset
-    (U := ⊤) (x := (u a).exists_morphism_of_point_map (IsLocalRing.closedPoint ℂ)) trivial
+    (U := ⊤) (x := (u a).schemeHom (IsLocalRing.closedPoint ℂ)) trivial
   obtain ⟨U, h₁, h₂, h₃⟩ := exists_open_of_affine_open_immersion (S := R) θ
   obtain ⟨r, hRNe7, hr⟩ := Metric.isOpen_iff.1 (k.holomorphic U 0).1 a fun x _ => by
     obtain ⟨y, e⟩ := y
     have := h₁ (Set.mem_univ y)
     rw [show x = IsLocalRing.closedPoint ℂ from Subsingleton.elim (α := PrimeSpectrum ℂ) _ _]
     exact show _ ∈ U from e ▸ this
-  have : Nonempty (R →+* ℂ) := ⟨(exists_factorization_of_range_subset (R := R) θ (u a).exists_morphism_of_point_map (by
+  have : Nonempty (R →+* ℂ) := ⟨(exists_factorization_of_range_subset (R := R) θ (u a).schemeHom (by
     rintro _ ⟨x, rfl⟩
     exact h₃ _ (hr (Metric.mem_ball_self hRNe7) (Set.mem_univ x)))).choose⟩
-  choose! Z hDataZ using fun z (m : z ∈ Metric.ball a r) => exists_factorization_of_range_subset (R := R) θ (u z).exists_morphism_of_point_map (by
+  choose! Z hDataZ using fun z (m : z ∈ Metric.ball a r) => exists_factorization_of_range_subset (R := R) θ (u z).schemeHom (by
     rintro _ ⟨x, rfl⟩
     exact h₃ _ (hr m (Set.mem_univ x)))
   have hAnalytic : ∀ x, AnalyticOnNhd ℂ (Z · x) (Metric.ball a r) := fun x => by
@@ -56,11 +56,11 @@ theorem exists_ball_section_quotient {I : Type} [Fintype I] {t : I → Γ(A.X.le
   exact ⟨(e ℂ _ q).1, (mul_div_cancel₀ _ q).symm⟩
 
 theorem analytic_quotient_section_eval {I : Type} [Fintype I] {t : I → Γ(A.X.left, V)} {u : (I → ℂ) →+ CoordinateFamily A σ} (k : IsNormalizedExponential t u)
-    (s : Γ(A.X.left, V)) : IsLocallyAnalyticQuotient fun z => ev (u z).exists_morphism_of_point_map V s := by
+    (s : Γ(A.X.left, V)) : IsLocallyAnalyticQuotient fun z => ev (u z).schemeHom V s := by
   choose r hRNe7 h using exists_ball_section_quotient k s
-  have n : ∀ a ∈ closure {z | ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ V}, ∃ b ∈ Metric.ball a (r a), ⊤ ≤ (u b).exists_morphism_of_point_map ⁻¹ᵁ V :=
+  have n : ∀ a ∈ closure {z | ⊤ ≤ (u z).schemeHom ⁻¹ᵁ V}, ∃ b ∈ Metric.ball a (r a), ⊤ ≤ (u b).schemeHom ⁻¹ᵁ V :=
     fun a m => mem_closure_iff_nhds.1 m _ (Metric.ball_mem_nhds a (hRNe7 a))
-  have c : closure {z | ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ V} = Set.univ := IsClopen.eq_univ ⟨isClosed_closure,
+  have c : closure {z | ⊤ ≤ (u z).schemeHom ⁻¹ᵁ V} = Set.univ := IsClopen.eq_univ ⟨isClosed_closure,
     Metric.isOpen_iff.2 fun a m => ⟨r a, hRNe7 a, fun z q => by
       obtain ⟨b, hStep63, hNormSub3⟩ := n a m
       obtain ⟨f, g, e⟩ := h a b hStep63 hNormSub3

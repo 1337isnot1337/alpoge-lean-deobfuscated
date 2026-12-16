@@ -158,7 +158,7 @@ private lemma scaled_stage_pivot_properties (hMinorBound2 : LeadingMinorPivotBou
     {ch : StageChoices s r φ} (hC : AdmissibleChartChoices d g ch) (w : AbsoluteValue F ℝ)
     {κ : RectangleRepresentation (Fin s ⊕ Fin r)} (hκ : κ.IsAdmissible12 d.W) (hu : d.u κ.real ≠ 0) (j : Fin (s + 1)) :
     (∀ i, lead (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j)) i ≠ 0) ∧
-    (∀ i l, w (ArithmeticCore.One.exists_eval_det_ne_zero_of_indep (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j)) i l) ≤
+    (∀ i l, w (ArithmeticCore.One.updatedLeadingMinor (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j)) i l) ≤
       w (lead (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j)) i.succ)) ∧
     PivotedFactorizationConditions (d.scaledStageMatrix ch κ j) (choosePivotOrder w (d.scaledStageMatrix ch κ j))
       (d.stageFactorization ch (ch.cls κ fun j => choosePivotOrder w (d.scaledStageMatrix ch κ j)) j).1
@@ -171,9 +171,9 @@ private lemma scaled_stage_pivot_properties (hMinorBound2 : LeadingMinorPivotBou
       (Finset.prod_ne_zero_iff.mpr fun k _ => pow_ne_zero _ (scale_ne_zero3 d _))
   obtain ⟨τ, hτ, hTauSpec⟩ := hMinorBound2 F _ w _ M _ hLeadNe
   have hspec : (∀ i, lead M (choosePivotOrder w M) i ≠ 0) ∧
-      ∀ i l, w (ArithmeticCore.One.exists_eval_det_ne_zero_of_indep M (choosePivotOrder w M) i l) ≤ w (lead M (choosePivotOrder w M) i.succ) :=
+      ∀ i l, w (ArithmeticCore.One.updatedLeadingMinor M (choosePivotOrder w M) i l) ≤ w (lead M (choosePivotOrder w M) i.succ) :=
     Classical.epsilon_spec (p := fun τ : Fin (s + r) ≃ Fin s ⊕ Fin r =>
-      (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (ArithmeticCore.One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ))
+      (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (ArithmeticCore.One.updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ))
       ⟨τ, hτ, fun i l => (hTauSpec i).1 l⟩
   refine ⟨hspec.1, hspec.2, ?_⟩
   have hOrderEq : ch.order (ch.cls κ fun j => choosePivotOrder w (d.scaledStageMatrix ch κ j))

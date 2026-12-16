@@ -73,22 +73,22 @@ private theorem bot_order_profile_le_top (hPaired : IsDisjointPredecessorPairing
   split_ifs <;> first | exact le_rfl | exact zero_le_one | omega
 
 private theorem gram_form_add_right (S : IntervalDimensionModel A n) (f g h : σ × Fin n → ℝ) :
-    product_le_sections S f (fun q => g q + h q) = product_le_sections S f g + product_le_sections S f h := by
-  simp only [product_le_sections, mul_add, Finset.sum_add_distrib]
+    blockMinGramForm S f (fun q => g q + h q) = blockMinGramForm S f g + blockMinGramForm S f h := by
+  simp only [blockMinGramForm, mul_add, Finset.sum_add_distrib]
 
 private theorem gram_form_add_left (S : IntervalDimensionModel A n) (f g h : σ × Fin n → ℝ) :
-    product_le_sections S (fun q => f q + g q) h = product_le_sections S f h + product_le_sections S g h := by
-  simp only [product_le_sections, add_mul, Finset.sum_add_distrib]
+    blockMinGramForm S (fun q => f q + g q) h = blockMinGramForm S f h + blockMinGramForm S g h := by
+  simp only [blockMinGramForm, add_mul, Finset.sum_add_distrib]
 
 omit [Fintype B] in
 private theorem gram_order_self_eq_norm_sq (order : LevelWeightNormAndMassLaws) (S : IntervalDimensionModel A n) (ho : ∀ α, o α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o q : ℝ)) = weightDist S (orderIndicator o) 0 ^ 2 := by
+    blockMinGramForm S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o q : ℝ)) = weightDist S (orderIndicator o) 0 ^ 2 := by
   rw [(order S o ho).2.2.2.1 o ho, (order S o ho).1]
   simp
 
 private theorem gram_order_swapped_eq (order : LevelWeightNormAndMassLaws) (S : IntervalDimensionModel A n) (hPaired : IsDisjointPredecessorPairing top bot o)
     (ho : ∀ α, o α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) =
+    blockMinGramForm S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) =
       weightDist S (orderIndicator o) 0 ^ 2 - activeTopCount top o * S.κ := by
   rw [(order S o ho).2.2.2.1 (o ∘ swapPairedRows top bot) (fun α => ho _), (order S o ho).1,
     ← sum_min_swapped_add_active_count hPaired]
@@ -98,7 +98,7 @@ private theorem gram_order_swapped_eq (order : LevelWeightNormAndMassLaws) (S : 
 
 private theorem gram_swapped_order_eq (order : LevelWeightNormAndMassLaws) (S : IntervalDimensionModel A n) (hPaired : IsDisjointPredecessorPairing top bot o)
     (ho : ∀ α, o α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) (fun q => (orderIndicator o q : ℝ)) =
+    blockMinGramForm S (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) (fun q => (orderIndicator o q : ℝ)) =
       weightDist S (orderIndicator o) 0 ^ 2 - activeTopCount top o * S.κ := by
   rw [(order S (o ∘ swapPairedRows top bot) (fun α => ho _)).2.2.2.1 o ho, (order S o ho).1,
     ← sum_min_swapped_add_active_count hPaired]
@@ -109,7 +109,7 @@ private theorem gram_swapped_order_eq (order : LevelWeightNormAndMassLaws) (S : 
 omit [Fintype B] in
 private theorem gram_swapped_self_eq_norm_sq (order : LevelWeightNormAndMassLaws) (S : IntervalDimensionModel A n) (hPaired : IsDisjointPredecessorPairing top bot o)
     (ho : ∀ α, o α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ))
+    blockMinGramForm S (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ))
       (fun q => (orderIndicator (o ∘ swapPairedRows top bot) q : ℝ)) = weightDist S (orderIndicator o) 0 ^ 2 := by
   rw [(order S (o ∘ swapPairedRows top bot) (fun α => ho _)).2.2.2.1 (o ∘ swapPairedRows top bot)
     (fun α => ho _), (order S o ho).1]

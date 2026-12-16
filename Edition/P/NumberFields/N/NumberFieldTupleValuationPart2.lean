@@ -70,7 +70,7 @@ theorem rule_coordinate_admissibility : RuleCoordinateAdmissibility := by
     · exact h1
     · exact hInvCLe m
     · exact h1
-  have hgp : ∀ (gp : ι → Fin (b_le_T2 ι n s k + 1)) m, ((gp m : ℕ)) ≤ hRename2 (Fintype.card ι) n k s :=
+  have hgp : ∀ (gp : ι → Fin (vertexInputBound ι n s k + 1)) m, ((gp m : ℕ)) ≤ hRename2 (Fintype.card ι) n k s :=
     fun gp m => Nat.lt_succ_iff.mp (gp m).isLt
   have hLogHouseLe : ∀ l, (Q:ℝ) * (logHouse (y l) - e l * Real.log q) ≤ J := fun l =>
     mul_le_of_le_left_of_nonneg_bound hQNonneg hQQ' hJNonneg (hyEq l).2

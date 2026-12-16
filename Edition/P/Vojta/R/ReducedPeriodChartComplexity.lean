@@ -286,7 +286,7 @@ private theorem period_representation_bound_base (𝒜 : PeriodRepresentation γ
   refine ⟨?_, univariate_coefficient_bound_X (by nlinarith), fun f w => univariate_coefficient_bound_C ?_, fun f => univariate_coefficient_bound_C ?_⟩
   · exact bounded_mono94 (bounded_mul27 (bounded_mul27 (bounded_mul27 hBoundedD (hBoundedPow _ le_rfl)) hBoundedAll) hBoundedTau)
       (by nlinarith)
-  · rcases w with j | ⟨_ | i, j⟩ | ⟨⟩ <;> simp only [discriminant_estimates_le_bound]
+  · rcases w with j | ⟨_ | i, j⟩ | ⟨⟩ <;> simp only [reductionNumerator]
     · exact bounded_mono94 (bounded_mul27 (bounded_mul27 (bounded_mul27 (bounded_mul27 hBoundedD
         (hBoundedPow _ (Nat.sub_le _ _))) hBoundedAll) hBoundedTau) (hnum j)) (by nlinarith)
     · exact bounded_mono94 (bounded_mul27 (bounded_mul27 (bounded_mul27 (bounded_mul27 (bounded_mul27 hBoundedD

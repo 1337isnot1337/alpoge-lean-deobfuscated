@@ -98,7 +98,7 @@ theorem dist_box_sum_components_gather_at_le {sc : InfiniteDepthScaling} {c : �
   simp only [one_smul] at hOmegaBound2 hZero
   rw [← hAggregateBoundDef] at hOmegaBound2
   have hAllAutEstimate := PrimeWeights2.forMostGoodPrimes_finset_conj (ω := sc.ω) (Finset.univ : Finset (L ≃ₐ[ℚ] L)) (fun _ => ε₁)
-    (fun τ P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ₁ E (fun o => lift2 (w.right_independent_of_basis_change τ) (X o)) →
+    (fun τ P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ₁ E (fun o => lift2 (w.galoisConjugateBasis τ) (X o)) →
       dist (w.reduce2 P (component4 τ)) (w.toBase5.cone2 P n (a τ) E) ≤ componentError)
     fun τ _ => hnm τ
   simp only [Finset.sum_const, nsmul_eq_mul] at hAllAutEstimate
@@ -157,12 +157,12 @@ theorem dist_box_sum_components_gather_at_le {sc : InfiniteDepthScaling} {c : �
       have hReducedETauNondeg : Uniform2 (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) n ∘ E ((), τ)) :=
         hETauNondeg.comp (balanced_reduce (p := (P : ℕ)) hnn')
       have hGatherEqImp : ∀ o, E ((), τ) o = w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (τ • w.galoisIntegerLift 1 X o) →
-          (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) n ∘ E ((), τ)) o = w.evalOrZero P n (lift2 (w.right_independent_of_basis_change τ) (X o)) := by
+          (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) n ∘ E ((), τ)) o = w.evalOrZero P n (lift2 (w.galoisConjugateBasis τ) (X o)) := by
         intro o h
-        have e : τ • w.galoisIntegerLift 1 X o = lift2 (w.right_independent_of_basis_change τ) (X o) := (w.galoisIntegerLift_eq_smul τ X o).symm
+        have e : τ • w.galoisIntegerLift 1 X o = lift2 (w.galoisConjugateBasis τ) (X o) := (w.galoisIntegerLift_eq_smul τ X o).symm
         simp only [Function.comp_apply, h, e, AuxiliaryTheory.PrimeCoordinates.reduce2]
         rw [ZMod.natCast_val, ← w.castHom_gatherAt hSp hnn', ZMod.castHom_apply]
-      have hpr : prob (fun o => (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) n ∘ E ((), τ)) o ≠ w.evalOrZero P n (lift2 (w.right_independent_of_basis_change τ) (X o))) ≤
+      have hpr : prob (fun o => (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) n ∘ E ((), τ)) o ≠ w.evalOrZero P n (lift2 (w.galoisConjugateBasis τ) (X o))) ≤
           prob (fun o => E ((), τ) o ≠ w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (τ • w.galoisIntegerLift 1 X o)) :=
         MeasureTheory.measureReal_mono (fun o h h' => h (hGatherEqImp o h')) (MeasureTheory.measure_ne_top _ _)
       have hcone : w.toBase5.cone2 P (InfiniteDepthScaling.depth sc m).n (a τ) (E ((), τ)) =

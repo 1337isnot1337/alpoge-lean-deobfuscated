@@ -55,7 +55,7 @@ theorem _root_.ArithmeticCore.Scales.residue_zero_iff_exists_nsmul {j : ℕ} (hj
   · linarith [hs.hundred_mul_errorBound_succ_le a', hs.errorBound_antitone (show a' + 1 ≤ a₁ + a' + 2 + r by omega), hs.errorBound_pos (a' + 1),
       hs.exceptionRate_antitone (show 1 ≤ 4 by omega)]
   rintro p ⟨⟨⟨sh, hShiftProperty, controlled_approx_of_same_point⟩, hp₁⟩, hp₂⟩
-  have weight : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r * dist (A.reduceFiltration p.1 y) ((𝒮 p).pushforward (yo p B.X)) ≤ (ArithmeticCore.Scales.invLogPow s) (a₁ + a' + 2) * s.lam := by
+  have weight : (ArithmeticCore.Scales.tOfScale s) ^ r * dist (A.reduceFiltration p.1 y) ((𝒮 p).pushforward (yo p B.X)) ≤ (ArithmeticCore.Scales.invLogPow s) (a₁ + a' + 2) * s.lam := by
     rw [← hs.t_pow_mul_errorBound_add r, mul_assoc]
     exact mul_le_mul_of_nonneg_left controlled_approx_of_same_point (pow_pos hs.t_pos r).le
   have hMulLe := mul_le_mul_of_nonneg_right (hs.errorBound_antitone (show a₁ + a' + 2 ≤ a₁ + a' + 2 + r by omega)) hl.le
@@ -102,8 +102,8 @@ theorem _root_.ArithmeticCore.Scales.exists_transfer_parameters {j : ℕ} (hj : 
     fun ω => (abs_integerLift_le_modulus _ ω).trans (by exact_mod_cast budget_mono2 base (one_le_ex n j))
   have hSmul := hG.smul hA s.lambdaNNReal
   rw [hs.lambdaNNReal, ← pow_succ'] at hSmul
-  have range : 4 * (s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1)) ≤ s.lam ^ 4 := by
-    have : s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by gcongr; linarith [hs.hundred_mul_t_le_sq, hs.t]
+  have range : 4 * (s.lam * ((ArithmeticCore.Scales.tOfScale s) + 1)) ≤ s.lam ^ 4 := by
+    have : s.lam * ((ArithmeticCore.Scales.tOfScale s) + 1) ≤ s.lam * (ArithmeticCore.Scales.tOfScale s) ^ 2 := by gcongr; linarith [hs.hundred_mul_t_le_sq, hs.t]
     linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le (show 2 ≤ 4 by omega), hs.one_le_lam_pow 2]
   have hc := hs.twice_pow_le (show c ≤ c + 1 by omega)
   obtain ⟨z, hz, -, hzDist⟩ := hConstantBound y _ _ _ _ _ hy hSmul le_rfl (by linarith [hs.one_le_lam_pow 4])
@@ -180,7 +180,7 @@ theorem _root_.ArithmeticCore.Scales.is_unit_of_componentwise_is_unit {j : ℕ} 
   have hScaledFamily : ArithmeticCore.Scales.GoodApprox 𝒮 (2 * (ArithmeticCore.Scales.invLogPow s) (a' + 1)) (5 * (ArithmeticCore.Scales.invLogPow s) (a' + 1)) (s.lambdaNNReal⁻¹ • w) (fun p => (𝒮 p).T.G (j + 1)) V := by
     refine ForMostGoodPrimes.mono (ForMostGoodPrimes.conj2 lift' hwBound) (by linarith [hs.errorBound_antitone (show a' + 1 ≤ a' + 1 + r by omega)]) ?_
     rintro p ⟨hp₁, hp₂⟩ E hE
-    have weight : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r * dist (A.reduceFiltration p.1 (g • y)) ((𝒮 p).pushforward ((𝒮 p).T.q j (E₀ p))) ≤ (ArithmeticCore.Scales.invLogPow s) (a' + 1) * s.lam := by
+    have weight : (ArithmeticCore.Scales.tOfScale s) ^ r * dist (A.reduceFiltration p.1 (g • y)) ((𝒮 p).pushforward ((𝒮 p).T.q j (E₀ p))) ≤ (ArithmeticCore.Scales.invLogPow s) (a' + 1) * s.lam := by
       rw [← hs.t_pow_mul_errorBound_add r, mul_assoc]
       exact mul_le_mul_of_nonneg_left (hp₁ _ (hApproximation7 p)) (pow_pos hs.t_pos r).le
     have h₁ := last p E hE

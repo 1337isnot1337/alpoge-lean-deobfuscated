@@ -22,7 +22,7 @@ theorem change_of_derivations_of_semistable (h : HypSemistable) : UnstableReduct
   have hMemA : ∀ b, b ∈ A ↔ b ∈ ν.N ∧ b.1 = V₀ := fun b => Finset.mem_filter
   have mM : ∀ j, j ∈ M ↔ (ν.points9 j).1 = V₀ := fun j => by simp [hM]
   replace wt : 2 * V₀.g - 2 + (A.card + M.card) ≤ 0 := by convert wt; simp [MarkedReductionData.formally_smooth_special_fiber, MarkedReductionData.componentBranchCount, hA, hM]
-  obtain ⟨b, b', hb, mb', l, hCompare⟩ : ∃ b b' : GoodReductionData L W, b.1 = V₀ ∧ b'.1 ∈ residualTranscendenceLocus W f ∧ b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f ∧
+  obtain ⟨b, b', hb, mb', l, hCompare⟩ : ∃ b b' : GoodReductionData L W, b.1 = V₀ ∧ b'.1 ∈ residualTranscendenceLocus W f ∧ b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f ∧
       b'.1 ≠ V₀ := by
     by_contra! c
     have e := h.connected K L W hW f ν.tr {V₀} (by simpa using h₀) ⟨_, rfl⟩ c
@@ -39,9 +39,9 @@ theorem change_of_derivations_of_semistable (h : HypSemistable) : UnstableReduct
   have g₀ : V₀.g = 0 := by
     have : 0 ≤ V₀.g := Int.natCast_nonneg _
     omega
-  have self : ∀ c ∈ ν.N, ∀ c' ∈ ν.N, c.1 = V₀ → c'.1 = V₀ → c.compare_of_coordinate_dependence f = c'.compare_of_coordinate_dependence f → c = c' := fun c a c' a' p p' q => by
+  have self : ∀ c ∈ ν.N, ∀ c' ∈ ν.N, c.1 = V₀ → c'.1 = V₀ → c.localizedCoordinateSubring f = c'.localizedCoordinateSubring f → c = c' := fun c a c' a' p p' q => by
     by_contra n
-    have key : ∀ d ∈ ν.N, d.1 = V₀ → b.compare_of_coordinate_dependence f = d.compare_of_coordinate_dependence f → d = b := fun d x y z =>
+    have key : ∀ d ∈ ν.N, d.1 = V₀ → b.localizedCoordinateSubring f = d.localizedCoordinateSubring f → d = b := fun d x y z =>
       (only d (ν.on d x) z).resolve_right fun e => hCompare (e ▸ y)
     have : 2 < A.card := Finset.two_lt_card.2 ⟨b, hbMem, c, (hMemA _).2 ⟨a, p⟩, c', (hMemA _).2 ⟨a', p'⟩,
       fun e => n (e.symm.trans (key c' a' p' (by rw [e]; exact q)).symm),

@@ -15,11 +15,11 @@ namespace ArithmeticCore.PluriformRegularity.SexticExample
 variable {L K : Type} [Field L] [Field K] [Algebra L K] {X : ImportedModel L K} {b : Fin (X.M + 1)}
 
 theorem mem_singleton_span_iff {R : Set K} {ι : Type} [Fintype ι] [Unique ι] (z : ι → K) (w : K) :
-    w ∈ span_bounded_elements_eq_top R z ↔ ∃ c ∈ R, w = c * z default :=
+    w ∈ spanOver R z ↔ ∃ c ∈ R, w = c * z default :=
   ⟨fun ⟨c, hc, h⟩ => ⟨c default, hc _, by simpa using h⟩, fun ⟨c, hc, h⟩ => ⟨fun _ => c, fun _ => hc, by simpa using h⟩⟩
 
 theorem singleton_span_eq_local_maximal_ideal (q : PrimeSpectrum (X.chart2 b)) (g : X.chart2 b) (hg : g ∈ q.asIdeal)
-    (h : ∀ a ∈ q.asIdeal, ∃ t ∉ q.asIdeal, ∃ c, t * a = c * g) : span_bounded_elements_eq_top (X.localRing2 b q) ![(g : K)] = localMaximalIdeal X b q := by
+    (h : ∀ a ∈ q.asIdeal, ∃ t ∉ q.asIdeal, ∃ c, t * a = c * g) : spanOver (X.localRing2 b q) ![(g : K)] = localMaximalIdeal X b q := by
   ext w
   rw [mem_singleton_span_iff]
   constructor

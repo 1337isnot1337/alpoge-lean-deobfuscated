@@ -140,8 +140,8 @@ theorem exists_joint_residue_decomposition {σ : Type} [Fintype σ] [DecidableEq
 theorem gather_lift_eq_realFrame (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.SubFamily) (n : ℕ) {q : ℕ} (x : ResidueVector w.D q)
     (e : ResidueVector w.D ((P : ℕ) ^ n)) (hx : ∀ j, (((x j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
     (τ' : L ≃ₐ[ℚ] L) :
-    w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) x) =
-      evalBasisCoords (w.right_independent_of_basis_change 1) (fun τ'' => (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ''))
+    w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) x) =
+      evalBasisCoords (w.galoisConjugateBasis 1) (fun τ'' => (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ''))
         e τ' := by
   have hrd : ∀ a, w.evalOrZero P n a = w.reduction_exists P hP n a := fun a => by rw [Setup2.evalOrZero, dite_cond_eq_true (eq_true hP)]; rfl
   rw [hrd]

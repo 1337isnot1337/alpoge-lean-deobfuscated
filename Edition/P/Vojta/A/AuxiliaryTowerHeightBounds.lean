@@ -33,7 +33,7 @@ def expTower {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : TowerCo
         v (𝓜.fr κ.frame i) * (u κ.side ^ (-κ.e i) : Sˣ))
       fun i => v (𝓜.inv (𝓜.fr κ.frame i)) * (u κ.side ^ (κ.e i + κ.ε) : Sˣ))
 
-def auxiliary_structure_of_components (l D : ℕ) {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : S :=
+def evalFrameMonomial (l D : ℕ) {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : S :=
   v (𝓜.twistedBlock κ.frame) ^ l * v κ.top ^ D * ((u κ.side)⁻¹ ^ κ.N : Sˣ)
 
 def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
@@ -46,7 +46,7 @@ def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVec
     IsUnit (evalParamsVars c' T 𝓜.dl) → evalCoeffPoly c' T Θ 𝓜.W = 0 →
     (∀ f, evalParamsVars c' T 𝓜.dl * v f = evalCoeffPoly c' T Θ (𝓜.el f)) →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q =
-      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (κ.expTower 𝓜 v u) R
+      (κ.evalFrameMonomial 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _ (κ.expTower 𝓜 v u) R
 end FrameExponentData
 
 def selectedPlaceHeightBound : Prop := ∀ (F : Type) [Field F] [NumberField F] (Φ : Type) [Fintype Φ] (v : Φ → F)

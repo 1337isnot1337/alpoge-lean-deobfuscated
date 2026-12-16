@@ -40,14 +40,14 @@ theorem pairing_lower_bound_main (hH : ZeroEstimates.Field.Quantitative2.BandApp
   have ht : 0 ≤ Support2.twiceSquareScale := by unfold ZeroDensityData.twiceSquareScale ZeroDensityData.a₀; positivity
   let e : (R.ComponentIndex2 → ResidueVector Support2.w.D Support2.q) × (Fin Support2.I → ResidueVector Support2.w.D R.q') ≃
       (R.ComponentIndex2 → ResidueVector Support2.w.D Support2.q) × (Fin Support2.I → ResidueVector Support2.w.D R.q') :=
-    { toFun := fun z => (fun k => z.1 k + coordReduce (Support2.w.right_independent_of_basis_change 1) Support2.q (-lift2 (Support2.w.right_independent_of_basis_change 1) (z.2 (R.pieceBlock k))), z.2)
-      invFun := fun z => (fun k => z.1 k - coordReduce (Support2.w.right_independent_of_basis_change 1) Support2.q (-lift2 (Support2.w.right_independent_of_basis_change 1) (z.2 (R.pieceBlock k))), z.2)
+    { toFun := fun z => (fun k => z.1 k + coordReduce (Support2.w.galoisConjugateBasis 1) Support2.q (-lift2 (Support2.w.galoisConjugateBasis 1) (z.2 (R.pieceBlock k))), z.2)
+      invFun := fun z => (fun k => z.1 k - coordReduce (Support2.w.galoisConjugateBasis 1) Support2.q (-lift2 (Support2.w.galoisConjugateBasis 1) (z.2 (R.pieceBlock k))), z.2)
       left_inv := fun z => Prod.ext (funext fun k => add_sub_cancel_right _ _) rfl
       right_inv := fun z => Prod.ext (funext fun k => sub_add_cancel _ _) rfl }
   have hU' : Uniform2 fun o => ((fun k => X k o), fun b => blockPoints b o) := hU
   have hPairNondegenerate : Uniform2 (pair2 (fun o k => R.transvectedInputs X blockPoints k o) (fun o b => blockPoints b o)) := nondegenerate_comp_equiv hU' e
   have hFstNondegenerate : Uniform2 (fun o k => R.transvectedInputs X blockPoints k o) := nondegenerate_fst_of_pair hPairNondegenerate
-  have hL2 : Loc (fun o => ((fun b => coordReduce (Support2.w.right_independent_of_basis_change 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)),
+  have hL2 : Loc (fun o => ((fun b => coordReduce (Support2.w.galoisConjugateBasis 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)),
       fun k => R.transvectedInputs X blockPoints k o)) := by
     obtain ⟨I, hI⟩ := hU'.1
     refine ⟨I, fun ω ω' hω => ?_⟩
@@ -64,7 +64,7 @@ theorem pairing_lower_bound_main (hH : ZeroEstimates.Field.Quantitative2.BandApp
   have hip : pairing2 (R.coordinatePartition X blockPoints) (R.jointCoordinatePartition X blockPoints) = R.entropyBudget2 := by
     rw [inner_comm]
     unfold RefinedSetup.jointCoordinatePartition RefinedSetup.coordinatePartition
-    rw [gram_partitionElement_of_coarser hL2 (snd_factors_through_pair (fun o b => coordReduce (Support2.w.right_independent_of_basis_change 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o))
+    rw [gram_partitionElement_of_coarser hL2 (snd_factors_through_pair (fun o b => coordReduce (Support2.w.galoisConjugateBasis 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o))
       (fun o k => R.transvectedInputs X blockPoints k o)), entropy_eq_log_card_of_uniform hFstNondegenerate]
     unfold RefinedSetup.entropyBudget2
     simp only [Fintype.card_fun, ZMod.card, Nat.cast_pow, Real.log_pow]

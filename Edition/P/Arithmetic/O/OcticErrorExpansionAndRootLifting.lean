@@ -59,7 +59,7 @@ theorem CharTwoValuedField.horner_growth_and_coeffs_eq_zero {κ : Type} [Field �
     exact List.forall_mem_cons.2 ⟨hHeadBound, h3 hTailBound8⟩
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 theorem IsConstant.val_le_of_mul_le {c f g : nuUnitBall K t} (h : IsConstant c) (h0 : c ≠ 0) (a : unitBallNu (c * f) ≤ unitBallNu (c * g)) : unitBallNu f ≤ unitBallNu g :=
   le_of_not_gt fun b => a.not_gt (h.up h0 b)
 theorem IsConstant.val_mul_le_mul {c f g : nuUnitBall K t} (h : IsConstant c) (a : unitBallNu f ≤ unitBallNu g) : unitBallNu (c * f) ≤ unitBallNu (c * g) := by

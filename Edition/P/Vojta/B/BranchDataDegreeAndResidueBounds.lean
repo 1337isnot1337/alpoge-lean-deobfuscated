@@ -35,22 +35,22 @@ theorem weight_le_of_mem {n₀ n₁ w : ℕ} (h : w ∈ auxiliaryWeights n₀ n�
 
 theorem partial_fraction_coeffs_unique [Infinite k] {s : ℕ} {b r r' : Fin s → k} (hb : Function.Injective b)
     (h : ∀ c ∉ Set.range b, ∑ i, r i / (c - b i) = ∑ i, r' i / (c - b i)) : r = r' := by
-  have ev : ∀ (r : Fin s → k) c, (Val.is_fraction_ring_of_adjoin_eq_top2 b r).eval c = ∑ i, r i * ∏ j ∈ Finset.univ.erase i, (c - b j) := by
+  have ev : ∀ (r : Fin s → k) c, (Val.partialFractionNumerator b r).eval c = ∑ i, r i * ∏ j ∈ Finset.univ.erase i, (c - b j) := by
     intro r c
-    simp [Val.is_fraction_ring_of_adjoin_eq_top2, Polynomial.eval_finsetSum, Polynomial.eval_prod]
-  have off : ∀ (r : Fin s → k), ∀ c ∉ Set.range b, (Val.is_fraction_ring_of_adjoin_eq_top2 b r).eval c = (∑ i, r i / (c - b i)) * ∏ j, (c - b j) := by
+    simp [Val.partialFractionNumerator, Polynomial.eval_finsetSum, Polynomial.eval_prod]
+  have off : ∀ (r : Fin s → k), ∀ c ∉ Set.range b, (Val.partialFractionNumerator b r).eval c = (∑ i, r i / (c - b i)) * ∏ j, (c - b j) := by
     intro r c hc
     rw [ev, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
     have : c - b i ≠ 0 := sub_ne_zero.2 fun e => hc ⟨i, e.symm⟩
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
     field_simp
-  have on : ∀ (r : Fin s → k) i, (Val.is_fraction_ring_of_adjoin_eq_top2 b r).eval (b i) = r i * ∏ j ∈ Finset.univ.erase i, (b i - b j) := by
+  have on : ∀ (r : Fin s → k) i, (Val.partialFractionNumerator b r).eval (b i) = r i * ∏ j ∈ Finset.univ.erase i, (b i - b j) := by
     intro r i
     rw [ev]
     refine Finset.sum_eq_single i (fun l _ hl => ?_) (by simp)
     rw [Finset.prod_eq_zero (Finset.mem_erase.2 ⟨hl.symm, Finset.mem_univ i⟩) (sub_self _), mul_zero]
-  have e : Val.is_fraction_ring_of_adjoin_eq_top2 b r = Val.is_fraction_ring_of_adjoin_eq_top2 b r' := by
+  have e : Val.partialFractionNumerator b r = Val.partialFractionNumerator b r' := by
     refine Polynomial.eq_of_infinite_eval_eq _ _ ((Set.finite_range b).infinite_compl.mono fun c hc => ?_)
     show _ = _
     rw [off r c hc, off r' c hc, h c hc]

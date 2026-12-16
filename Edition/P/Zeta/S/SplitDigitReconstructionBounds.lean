@@ -67,7 +67,7 @@ theorem frame_mismatch_le_decode_error (w : Setup2 L) {P : Nat.Primes} (hP : P �
     (hDiffAnti : ∀ α e θ j, (((dec α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
     {Z : SampleDomain → (α : σ) → ResidueVector w.D (q α)} {F : SampleDomain → σ → ResidueVector w.D ((P : ℕ) ^ n)} {Q : SampleDomain → (α : σ) → Θ α}
     (α : σ) (τ' : L ≃ₐ[ℚ] L) :
-    prob (fun o => evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F o α) τ' ≠ w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (Z o α))) ≤
+    prob (fun o => evalBasisCoords (w.galoisConjugateBasis 1) (rho2 w P hP n) (F o α) τ' ≠ w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (Z o α))) ≤
       prob (fun o => Z o α ≠ dec α (F o α, Q o α)) := by
   refine prob_mono10 fun o ho heq => ho ?_
   rw [heq, gather_lift_eq_realFrame w hP n _ (F o α) (hDiffAnti α (F o α) (Q o α)) τ']
@@ -85,7 +85,7 @@ theorem bounds_sum_elim_integer_lift (w : Setup2 L) {P : Nat.Primes} (hP : P ∈
     (hU : Uniform2 (pair2 (pair2 F Q) (pair2 F' Q'))) {t : ℝ}
     (hDataZ : ∀ α, prob (fun o => Z o α ≠ dec α (F o α, Q o α)) ≤ t)
     (hX : ∀ α, prob (fun o => X' o α ≠ decodeAux α (F' o α, Q' o α)) ≤ t) :
-    w.Bounds5 P n t (fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n)
+    w.Bounds5 P n t (fun i o => evalBasisCoords (w.galoisConjugateBasis 1) (rho2 w P hP n)
         (Sum.elim (fun α => F o α) (fun α => F' o α) i.1) i.2)
       (scaledComponent w fun γ o => Split2.pairFamily Z X' γ o) := by
   haveI : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero n P.2.ne_zero⟩
@@ -118,11 +118,11 @@ theorem shifted_frame_mismatch_le (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.
     (hU : Uniform2 (pair2 (pair2 F Q) (pair2 F' Q'))) {s s' : σ → ℝ}
     (hDataZ : ∀ α, prob (fun o => Z o α ≠ dec α (F o α, Q o α)) ≤ s α)
     (hX : ∀ α, prob (fun o => X' o α ≠ decodeAux α (F' o α, Q' o α)) ≤ s' α) :
-    (Uniform2 fun o (i : σ × (L ≃ₐ[ℚ] L)) => evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F o i.1) i.2 +
-        evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F' o i.1) i.2) ∧
-      ∀ α τ', prob (fun o => evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F o α) τ' +
-          evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F' o α) τ' ≠
-            w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α))))) ≤
+    (Uniform2 fun o (i : σ × (L ≃ₐ[ℚ] L)) => evalBasisCoords (w.galoisConjugateBasis 1) (rho2 w P hP n) (F o i.1) i.2 +
+        evalBasisCoords (w.galoisConjugateBasis 1) (rho2 w P hP n) (F' o i.1) i.2) ∧
+      ∀ α τ', prob (fun o => evalBasisCoords (w.galoisConjugateBasis 1) (rho2 w P hP n) (F o α) τ' +
+          evalBasisCoords (w.galoisConjugateBasis 1) (rho2 w P hP n) (F' o α) τ' ≠
+            w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (shiftByElement (w.galoisConjugateBasis 1) (Z o α) (ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X' o α))))) ≤
         s α + s' α + (Fintype.card w.D : ℝ) * q' α / q α := by
   haveI : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero n P.2.ne_zero⟩
   obtain ⟨hPairFQ, hSecondNondeg3, hI⟩ := nondegenerate_pair_iff.1 hU
@@ -139,24 +139,24 @@ theorem shifted_frame_mismatch_le (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.
       (Equiv.arrowCongr (Equiv.refl σ) copySumEquiv2).trans (Equiv.curry _ _ _).symm
     convert Locality.nondegenerate_comp_equiv hsum e using 1
     funext o i
-    exact (congrFun (frame_map_add (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F o i.1) (F' o i.1)) i.2).symm
+    exact (congrFun (frame_map_add (w.galoisConjugateBasis 1) (rho2 w P hP n) (F o i.1) (F' o i.1)) i.2).symm
   obtain ⟨hZNondeg2, -, hPairIndep⟩ := nondegenerate_pair_iff.1 hPairZXPrime
   have hZCoordNondeg : Uniform2 fun o => Z o α := ((nondegenerate_family_iff (E := fun α o => Z o α)).1 hZNondeg2).1 α
-  have hZLiftXIndep : Indep (fun o => Z o α) (fun o => ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α)) :=
+  have hZLiftXIndep : Indep (fun o => Z o α) (fun o => ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X' o α)) :=
     hPairIndep.mono (fun o o' e => congrFun e α) fun o o' e => by rw [e]
-  have hw := prob_integerLift_shift_ne_le (w.right_independent_of_basis_change 1) hZCoordNondeg hZLiftXIndep (B := q' α) fun o => max_coord_abs_integer_lift_le (w.right_independent_of_basis_change 1) (X' o α)
+  have hw := prob_integerLift_shift_ne_le (w.galoisConjugateBasis 1) hZCoordNondeg hZLiftXIndep (B := q' α) fun o => max_coord_abs_integer_lift_le (w.galoisConjugateBasis 1) (X' o α)
   have key : ∀ o, Z o α = dec α (F o α, Q o α) → X' o α = decodeAux α (F' o α, Q' o α) →
-      ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α))) =
-        ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (Z o α) + ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α) →
-      evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F o α) τ' + evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F' o α) τ' =
-        w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α)))) := by
+      ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (shiftByElement (w.galoisConjugateBasis 1) (Z o α) (ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X' o α))) =
+        ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (Z o α) + ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X' o α) →
+      evalBasisCoords (w.galoisConjugateBasis 1) (rho2 w P hP n) (F o α) τ' + evalBasisCoords (w.galoisConjugateBasis 1) (rho2 w P hP n) (F' o α) τ' =
+        w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (shiftByElement (w.galoisConjugateBasis 1) (Z o α) (ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X' o α)))) := by
     intro o h1 h2 h3
     rw [h3, smul_add, map_add, h1, h2, gather_lift_eq_realFrame w hP n _ (F o α) (hDiffAnti α _ _) τ',
       gather_lift_eq_realFrame w hP n _ (F' o α) (hDecodeLift α _ _) τ']
     rfl
   calc _ ≤ prob (fun o => (Z o α ≠ dec α (F o α, Q o α) ∨ X' o α ≠ decodeAux α (F' o α, Q' o α)) ∨
-          ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α))) ≠
-            ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (Z o α) + ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α)) :=
+          ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (shiftByElement (w.galoisConjugateBasis 1) (Z o α) (ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X' o α))) ≠
+            ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (Z o α) + ZeroEstimates.Field.lift2 (w.galoisConjugateBasis 1) (X' o α)) :=
         prob_mono10 fun o ho => by
           by_contra hc
           push_neg at hc

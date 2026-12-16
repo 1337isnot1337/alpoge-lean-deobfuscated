@@ -46,10 +46,10 @@ theorem mem_up_iff2 (P : RationalPoints A) (U : A.toOver.left.Opens) : IsDefined
 theorem coordinates_up_eq_algebra_map_comp {P : RationalPoints A} {j : Fin m} (h : IsDefinedOn P (c.U j)) : sectionValues (e := algebraMap K Q) c (up A P) j = algebraMap K Q ∘ sectionValues c P j :=
   funext fun i => section_value_spec_map (toMul P).left (algebraMap K Q) h (c.s j i)
 theorem mem_galois_smul_iff (s : absoluteGaloisGroup K) (P : GeometricPoint2 A) (U : A.toOver.left.Opens) : IsDefinedOn (A := A) (i := algebraMap K Q) (s • P : GeometricPoint2 A) U ↔ IsDefinedOn (A := A) (i := algebraMap K Q) P U :=
-  mem_map2 P.exists_morphism_of_point_map (s.1 : Q →+* Q)
+  mem_map2 P.schemeHom (s.1 : Q →+* Q)
 theorem chart_coordinates_galois_smul (s : absoluteGaloisGroup K) {P : GeometricPoint2 A} {j : Fin m} (h : IsDefinedOn (A := A) (i := algebraMap K Q) P (c.U j)) :
     sectionValues (e := algebraMap K Q) c (s • P : GeometricPoint2 A) j = s.1 ∘ sectionValues (e := algebraMap K Q) c P j :=
-  funext fun i => section_value_spec_map P.exists_morphism_of_point_map (s.1 : Q →+* Q) h (c.s j i)
+  funext fun i => section_value_spec_map P.schemeHom (s.1 : Q →+* Q) h (c.s j i)
 theorem inj {P P' : A.points2 e} {i j : Fin m} (h : IsDefinedOn P (c.U i)) (h' : IsDefinedOn P' (c.U j)) {a : R} (q : sectionValues c P i = a • sectionValues c P' j) : P = P' := by
   have u := mem_chart_of_coordinate_ne_zero c h' (right_ne_zero_of_mul_eq_one ((congrFun q i).symm.trans (one2 c h)))
   obtain ⟨b, -, r⟩ := exists_sectionValues_eq_smul c u h'
@@ -68,7 +68,7 @@ open CanonicalHeights2.P.RepresentsEmbeddingCoordinates in
 theorem CanonicalHeights2.P.projective_chart_result_of_embedding (he : CanonicalHeights2.HeightNormalization) : CanonicalHeights2.EmbeddingCoordinateProperties := by
   intro K _ A m c
   refine ⟨?_, fun P P' q => ?_, fun y hy => ?_⟩
-  · choose j hj using fun P : GeometricPoint2 A => cast_val_of_dvd P.exists_morphism_of_point_map c.cover
+  · choose j hj using fun P : GeometricPoint2 A => cast_val_of_dvd P.schemeHom c.cover
     exact ⟨fun P => sectionValues (e := algebraMap K Q) c P (j P), fun P => ⟨j P, hj P, rfl⟩⟩
   · obtain ⟨j, h⟩ : ∃ j, IsDefinedOn P (c.U j) := cast_val_of_dvd (Additive.toMul P).left c.cover
     have h' : IsDefinedOn P' (c.U j) := (mem_up_iff2 P' _).1 ((congrArg (fun Z : GeometricPoint2 A => IsDefinedOn (A := A) (i := algebraMap K Q) Z (c.U j)) q).mp ((mem_up_iff2 P _).2 h))
@@ -91,7 +91,7 @@ theorem CanonicalHeights2.P.projective_chart_result_of_embedding (he : Canonical
   · refine rounding_balance_identity (K := K) p _ fun φ => by_contra fun z => ?_
     rw [hEq63] at z
     obtain ⟨O, l, hO⟩ := tripleForm c (j P) fun w => φ (p w)
-    obtain ⟨a, haMem, haRel⟩ := hS O (nonempty_of_top_le_preimage P.exists_morphism_of_point_map ((hO Q (algebraMap K Q) P (hNonzero40 P)).1 z))
+    obtain ⟨a, haMem, haRel⟩ := hS O (nonempty_of_top_le_preimage P.schemeHom ((hO Q (algebraMap K Q) P (hNonzero40 P)).1 z))
     have hMono : IsDefinedOn a (c.U (j P)) := mono (Additive.toMul a).left l haRel
     obtain ⟨t, t0, q⟩ := exists_sectionValues_eq_smul c ((mem_up_iff2 a _).2 hMono) (hNonzero40 (up A a))
     have e1 : y (up A a) = t • (algebraMap K Q ∘ sectionValues c a (j P)) := (hEq63 _).trans (q.trans (congrArg (t • ·) (coordinates_up_eq_algebra_map_comp c hMono)))

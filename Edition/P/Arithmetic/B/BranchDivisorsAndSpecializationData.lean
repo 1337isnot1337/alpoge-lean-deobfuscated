@@ -43,7 +43,7 @@ theorem exists_nodal_reduction_inv (T : ν.HasSimpleMarkedFibersAndDivisor) : �
 variable {d : Derivation K L L} {C : Divisor3 K L}
 
 theorem exists_local_generator_of_no_symmetry (T : ν.HasSimpleMarkedFibersAndDivisor) (hd : d ≠ 0) (hC : IsDerivationDivisor d C) (hU : LiesOver3 W U) (s : ∀ x, ¬ HasTranscendentalResidue K U x) :
-    ∃ l, IsLocalLogGenerator ν d C (compare_of_coordinate_dependence W f U) l := by
+    ∃ l, IsLocalLogGenerator ν d C (localizedCoordinateSubring W f U) l := by
   rcases U.mem_or_inv_mem f with hr | hr
   · obtain ⟨b, z, a, G, h, c, e⟩ := exists_chart_data_at_local_ring ν T hU (s _) hr
     exact ⟨_, e ▸ chart_differential_general ν c T hd hC⟩

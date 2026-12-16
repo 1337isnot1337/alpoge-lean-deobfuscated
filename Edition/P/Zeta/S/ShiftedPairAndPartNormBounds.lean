@@ -163,8 +163,8 @@ theorem RefinedSetup.shiftedPair_and_hPart_norm_bounds :
   have hNondegEach : ∀ b, Uniform2 (blockPoints b) := fun b => ((nondegenerate_family_iff (E := fun b o => blockPoints b o)).1 hNondegSwap).1 b
   let e : (R.ComponentIndex2 → ResidueVector Support2.w.D Support2.q) × (Fin Support2.I → ResidueVector Support2.w.D R.q') ≃
       (R.ComponentIndex2 → ResidueVector Support2.w.D Support2.q) × (Fin Support2.I → ResidueVector Support2.w.D R.q') :=
-    { toFun := fun z => (fun k => z.1 k + coordReduce (Support2.w.right_independent_of_basis_change 1) Support2.q (-lift2 (Support2.w.right_independent_of_basis_change 1) (z.2 (R.pieceBlock k))), z.2)
-      invFun := fun z => (fun k => z.1 k - coordReduce (Support2.w.right_independent_of_basis_change 1) Support2.q (-lift2 (Support2.w.right_independent_of_basis_change 1) (z.2 (R.pieceBlock k))), z.2)
+    { toFun := fun z => (fun k => z.1 k + coordReduce (Support2.w.galoisConjugateBasis 1) Support2.q (-lift2 (Support2.w.galoisConjugateBasis 1) (z.2 (R.pieceBlock k))), z.2)
+      invFun := fun z => (fun k => z.1 k - coordReduce (Support2.w.galoisConjugateBasis 1) Support2.q (-lift2 (Support2.w.galoisConjugateBasis 1) (z.2 (R.pieceBlock k))), z.2)
       left_inv := fun z => Prod.ext (funext fun k => add_sub_cancel_right _ _) rfl
       right_inv := fun z => Prod.ext (funext fun k => sub_add_cancel _ _) rfl }
   have hNondegPair : Uniform2 (pair2 (fun o k => R.transvectedInputs X blockPoints k o) (fun o b => blockPoints b o)) := nondegenerate_comp_equiv hUp e
@@ -184,14 +184,14 @@ theorem RefinedSetup.shiftedPair_and_hPart_norm_bounds :
   have hNormLe : norm2 (R.coordinatePartition X blockPoints) ≤ Real.sqrt Support2.I * (Support2.x * Real.sqrt S) := by
     rw [← Real.sqrt_sq (normOf_nonneg (R.coordinatePartition X blockPoints))]
     exact LogarithmicRootBounds.sqrt_le_of_mul_bound hI0 hx0.le (by rw [hNormSqEq]; exact hSqBound)
-  have hDetBy : determinedBy (fun o => ((fun b => coordReduce (Support2.w.right_independent_of_basis_change 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)),
+  have hDetBy : determinedBy (fun o => ((fun b => coordReduce (Support2.w.galoisConjugateBasis 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)),
       fun k => R.transvectedInputs X blockPoints k o)) (fun o => ((fun k => X k o), fun b => blockPoints b o)) := by
     intro ω ω' hω
     obtain ⟨h1, h2⟩ := Prod.mk.inj hω
     have hX : ∀ k, X k ω = X k ω' := fun k => congrFun h1 k
     have hCoordEq : ∀ b, blockPoints b ω = blockPoints b ω' := fun b => congrFun h2 b
     simp only [RefinedSetup.transvectedInputs, ZeroEstimates.Field.Quantitative2.Setup2.shiftByIntegralVector, ZeroEstimates.Field.Quantitative2.Setup2.galoisIntegerLift, hX, hCoordEq]
-  have hL2 : Loc (fun o => ((fun b => coordReduce (Support2.w.right_independent_of_basis_change 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)),
+  have hL2 : Loc (fun o => ((fun b => coordReduce (Support2.w.galoisConjugateBasis 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)),
       fun k => R.transvectedInputs X blockPoints k o)) := by
     obtain ⟨I, hI⟩ := hUp.1
     exact ⟨I, fun ω ω' hω => hDetBy ω ω' (hI hω)⟩

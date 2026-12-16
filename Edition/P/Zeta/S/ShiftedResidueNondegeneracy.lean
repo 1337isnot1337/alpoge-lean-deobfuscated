@@ -26,7 +26,7 @@ theorem nondegenerate_residue_add_shift (w : Setup2 L) {P : Nat.Primes} (hP : P 
     (hDvdOrSmall : (P : ℕ) ^ n ∣ q ∨ Fintype.card κ ≤ 1) (A : κ → SampleDomain → ResidueVector w.D q) (hA : Uniform2 fun o k => A k o)
     (E : Unit × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ n)) (hE : Uniform2 fun o i => E i o)
     (hIndepEA2 : Indep (fun o i => E i o) fun o k => A k o) :
-    Uniform2 (fun o (i : κ × (L ≃ₐ[ℚ] L)) => E ((), i.2) o + w.evalOrZero P n (i.2 • lift2 (w.right_independent_of_basis_change 1) (A i.1 o))) := by
+    Uniform2 (fun o (i : κ × (L ≃ₐ[ℚ] L)) => E ((), i.2) o + w.evalOrZero P n (i.2 • lift2 (w.galoisConjugateBasis 1) (A i.1 o))) := by
   have hrd : ∀ (τ : L ≃ₐ[ℚ] L) (a : 𝓞 L), w.evalOrZero P n (τ • a) =
       ((w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ)) a := by
     intro τ a
@@ -36,7 +36,7 @@ theorem nondegenerate_residue_add_shift (w : Setup2 L) {P : Nat.Primes} (hP : P 
   ·
     let reductionHom : (L ≃ₐ[ℚ] L) → 𝓞 L →+* ZMod ((P : ℕ) ^ n) := fun τ =>
       (w.reduction_exists P hP n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ)
-    have hb : Function.Bijective (evalBasisCoords (w.right_independent_of_basis_change 1) reductionHom) := w.conjugate_reduction_bijective hP n
+    have hb : Function.Bijective (evalBasisCoords (w.galoisConjugateBasis 1) reductionHom) := w.conjugate_reduction_bijective hP n
     let c : ZMod q →+* ZMod ((P : ℕ) ^ n) := ZMod.castHom hDvdOrSmall _
     let φ : (κ → ResidueVector w.D q) →+ (κ → ResidueVector w.D ((P : ℕ) ^ n)) :=
       { toFun := fun a k j => c (a k j)
@@ -52,8 +52,8 @@ theorem nondegenerate_residue_add_shift (w : Setup2 L) {P : Nat.Primes} (hP : P 
       show c _ = _
       rw [map_natCast, ZMod.natCast_zmod_val]
     have hY : Uniform2 fun o => φ (fun k => A k o) := Uniform2.comp hA (uniform_fibers_surjective_add_hom φ hφ)
-    have hR : Uniform2 fun o (i : κ × (L ≃ₐ[ℚ] L)) => w.evalOrZero P n (i.2 • lift2 (w.right_independent_of_basis_change 1) (A i.1 o)) := by
-      have h := nondegenerate_frame_of_bijective (w.right_independent_of_basis_change 1) reductionHom hb hY
+    have hR : Uniform2 fun o (i : κ × (L ≃ₐ[ℚ] L)) => w.evalOrZero P n (i.2 • lift2 (w.galoisConjugateBasis 1) (A i.1 o)) := by
+      have h := nondegenerate_frame_of_bijective (w.galoisConjugateBasis 1) reductionHom hb hY
       convert h using 1
       funext o i
       rw [hrd, residue_integerLift_eq_sum]
@@ -61,7 +61,7 @@ theorem nondegenerate_residue_add_shift (w : Setup2 L) {P : Nat.Primes} (hP : P 
       refine Finset.sum_congr rfl fun j _ => ?_
       show _ = c (A i.1 o j) * _
       rw [ZMod.castHom_apply, ZMod.cast_eq_val]
-    have hRA : determinedBy (fun o (i : κ × (L ≃ₐ[ℚ] L)) => w.evalOrZero P n (i.2 • lift2 (w.right_independent_of_basis_change 1) (A i.1 o)))
+    have hRA : determinedBy (fun o (i : κ × (L ≃ₐ[ℚ] L)) => w.evalOrZero P n (i.2 • lift2 (w.galoisConjugateBasis 1) (A i.1 o)))
         (fun o k => A k o) := by
       intro o o' h
       funext i
@@ -80,7 +80,7 @@ theorem nondegenerate_residue_add_shift (w : Setup2 L) {P : Nat.Primes} (hP : P 
       have hc : Fintype.card (κ × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) = 1 :=
         Fintype.card_eq_one_iff.mpr ⟨c, fun f => funext fun i => isEmptyElim i.1⟩
       have hConstEq : ∀ o, (fun i : κ × (L ≃ₐ[ℚ] L) =>
-          E ((), i.2) o + w.evalOrZero P n (i.2 • lift2 (w.right_independent_of_basis_change 1) (A i.1 o))) = c :=
+          E ((), i.2) o + w.evalOrZero P n (i.2 • lift2 (w.galoisConjugateBasis 1) (A i.1 o))) = c :=
         fun o => funext fun i => isEmptyElim i.1
       simp only [prob, hConstEq, Set.setOf_true, probReal_univ, hc]
       norm_num
@@ -88,7 +88,7 @@ theorem nondegenerate_residue_add_shift (w : Setup2 L) {P : Nat.Primes} (hP : P 
       obtain ⟨uniqueInst⟩ := hNonzero
       have hsub : Subsingleton κ := Fintype.card_le_one_iff_subsingleton.mp hcard
       let g : (κ → ResidueVector w.D q) → Unit × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n) :=
-        fun a i => w.evalOrZero P n (i.2 • lift2 (w.right_independent_of_basis_change 1) (a uniqueInst))
+        fun a i => w.evalOrZero P n (i.2 • lift2 (w.galoisConjugateBasis 1) (a uniqueInst))
       have key := (Indep.shearMatrix hE hIndepEA2 fun a => Equiv.addRight (g a)).1
       let e1 : Unit ≃ κ :=
         { toFun := fun _ => uniqueInst

@@ -65,7 +65,7 @@ theorem dist_partition_split_le_entropy (E : ZeroDensityData2 L) {S : Local2.Mod
     (X : Local2.ModularCascade.Construction3 S E.w.D) {j : ℕ} (hj : j < S.r) {τ T : ℝ}
     (hτ : 2 * (Fintype.card E.w.D : ℝ) * S.Ω / S.N (j + 1) ≤ τ) (hτ2 : τ ≤ 1 / 2)
     (hT : Real.log (Fintype.card (ResidueVector E.w.D S.P × ResidueVector E.w.D (S.carryModulus j))) ≤ T) :
-    dist (partitionValue E.w.W (X.X' j)) (partitionValue E.w.W fun ω => (X.δ j ω, X.H j ω)) ≤ 2 * ZeroEstimates.conditionalEntropy_le_error_bound τ T := by
+    dist (partitionValue E.w.W (X.X' j)) (partitionValue E.w.W fun ω => (X.δ j ω, X.H j ω)) ≤ 2 * ZeroEstimates.entropyScale τ T := by
   have hsplit : partitionValue E.w.W (X.X' j) =
       partitionValue E.w.W fun ω => (X.δ j ω, Local2.ModularCascade.divValMap S.P (S.carryModulus j) (X.X' j ω)) := by
     apply partition_element_eq_of_same_fibers E
@@ -166,10 +166,10 @@ theorem conditionalEntropy_le_error_bound (hH : Quantitative2.BandApproximantExi
   have hτ2 : ((E.Z ^ (k + 5)) ^ 40)⁻¹ ≤ 1 / 2 := by
     rw [one_div]
     exact inv_anti₀ (by norm_num) (le_trans (by norm_num) (hHundredLeZPow.trans (le_self_pow₀ (by linarith) (by norm_num))))
-  have hEntropyErrorBound : ZeroEstimates.conditionalEntropy_le_error_bound ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20) ≤ 2 * ((E.Z ^ (k + 5)) ^ 10)⁻¹ :=
+  have hEntropyErrorBound : ZeroEstimates.entropyScale ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20) ≤ 2 * ((E.Z ^ (k + 5)) ^ 10)⁻¹ :=
     ZeroEstimates.Field.Quantitative2.WeightEstimates2.conditional_entropy_error_le_inv_pow hHundredLeZPow (by positivity) le_rfl
   have hd : ∀ j : Fin F.S.r, dist (partitionValue E.w.W (F.X.X' j)) (partitionValue E.w.W fun ω => (F.X.δ j ω, F.X.H j ω)) ≤
-      2 * ZeroEstimates.conditionalEntropy_le_error_bound ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20) := by
+      2 * ZeroEstimates.entropyScale ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20) := by
     intro j
     have hJLtR : (j : ℕ) < F.r := F.r_eq ▸ j.2
     refine dist_partition_split_le_entropy E F.X j.2 ?_ hτ2 ?_
@@ -229,16 +229,16 @@ theorem conditionalEntropy_le_error_bound (hH : Quantitative2.BandApproximantExi
     intro j
     rw [Real.coe_toNNReal']
     exact max_le (F.sigma_le j) (mul_pos hβ hZPos).le
-  have hTwiceErrorNonneg : 0 ≤ 2 * ZeroEstimates.conditionalEntropy_le_error_bound ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20) :=
+  have hTwiceErrorNonneg : 0 ≤ 2 * ZeroEstimates.entropyScale ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20) :=
     mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
   have hD1 : dist F.profileTower (splitProfileTower F) ≤ ∑ j : Fin F.S.r,
-      ((F.σ j).toNNReal : ℝ) * (2 * ZeroEstimates.conditionalEntropy_le_error_bound ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20)) := by
+      ((F.σ j).toNNReal : ℝ) * (2 * ZeroEstimates.entropyScale ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20)) := by
     unfold DescentStepData.profileTower splitProfileTower
     refine (dist_finsetBoxSum_le_sum _ _ _).trans (Finset.sum_le_sum fun j _ => ?_)
     rw [MetricCone.dist_smul_smul]
     exact mul_le_mul_of_nonneg_left (hd j) (NNReal.coe_nonneg _)
   have hWeightedErrorSumBound : ∑ j : Fin F.S.r,
-      ((F.σ j).toNNReal : ℝ) * (2 * ZeroEstimates.conditionalEntropy_le_error_bound ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20)) ≤
+      ((F.σ j).toNNReal : ℝ) * (2 * ZeroEstimates.entropyScale ((E.Z ^ (k + 5)) ^ 40)⁻¹ ((E.Z ^ (k + 5)) ^ 20)) ≤
       ∑ _j : Fin F.S.r, E.g.β * E.Z * (2 * (2 * ((E.Z ^ (k + 5)) ^ 10)⁻¹)) :=
     Finset.sum_le_sum fun j _ => mul_le_mul (hσ j) (by linarith) hTwiceErrorNonneg (mul_pos hβ hZPos).le
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hWeightedErrorSumBound

@@ -20,7 +20,7 @@ theorem matrix_height_le_card_mul_row_bound (hk : ProjectiveHeightLaws) (G : Mat
   classical
   have : ∀ s : Finset κ, ht (one2 fun p : κ × ι => if p.1 ∈ s then G p.1 p.2 else 1) ≤ s.card * B := fun s => by
     induction s using Finset.induction_on with
-    | empty => exact (sub2 hk (x := degree_le_of_bounded_shear 0 (1 : Unit → Q)) fun j => ⟨Fin.elim0, .inl (by cases j <;> simp [one2, degree_le_of_bounded_shear])⟩).trans_eq ((hk Unit Unit 1 1).2.2.2.2.1 0 |>.trans (by simp))
+    | empty => exact (sub2 hk (x := tensorPower 0 (1 : Unit → Q)) fun j => ⟨Fin.elim0, .inl (by cases j <;> simp [one2, tensorPower])⟩).trans_eq ((hk Unit Unit 1 1).2.2.2.2.1 0 |>.trans (by simp))
     | insert a s n ih =>
       refine (sub2 hk (x := one2 (Sum.elim (G a) fun p : κ × ι => if p.1 ∈ s then G p.1 p.2 else 1)) ?_).trans ((hk _ _ _ _).2.2.2.2.2.2.1.trans ?_)
       · rintro (_ | ⟨i, j⟩)
@@ -34,7 +34,7 @@ theorem matrix_height_le_card_mul_row_bound (hk : ProjectiveHeightLaws) (G : Mat
   simpa using this Finset.univ
 
 omit [Fintype ι] in
-theorem monomial_vector_smul2 (e : ℕ) (c : Q) (x : ι → Q) : degree_le_of_bounded_shear e (c • x) = c ^ e • degree_le_of_bounded_shear e x := funext fun w => by simp [degree_le_of_bounded_shear, Finset.prod_mul_distrib]
+theorem monomial_vector_smul2 (e : ℕ) (c : Q) (x : ι → Q) : tensorPower e (c • x) = c ^ e • tensorPower e x := funext fun w => by simp [tensorPower, Finset.prod_mul_distrib]
 
 theorem is_galois_of_algebraic_alg_closed (t : ThetaCoordinateProperties k R ξ) (s : Q ≃ₐ[k] Q) (a b : D) : ∃ a' b', (∀ i, s (ξ a i) = ξ a' i) ∧ (∀ i, s (ξ b i) = ξ b' i) ∧ (∀ i, s (ξ (a + b) i) = ξ (a' + b') i) ∧
     (∀ i, s (ξ (a - b) i) = ξ (a' - b') i) ∧ ∀ i, s (ξ 0 i) = ξ 0 i := by
@@ -49,11 +49,11 @@ theorem zero_coordinates_supported_on (t : ThetaCoordinateProperties k R ξ) : S
 theorem hJoint5 (hk : ProjectiveHeightLaws) (lin : GaloisAnnihilatorHeightBound) (t : ThetaCoordinateProperties k R ξ) {o : ι} (z : ξ 0 o ≠ 0) : ∃ L : BiquadraticMatrix ι, (∀ i, Support2 k (L i)) ∧ ExactAdditionLaw ξ ((ξ 0 o * ξ 0 o)⁻¹ • L) ∧
     ∀ H, HasUniformTupleHeightBound ξ H → ∀ i, ht (one2 (L i)) ≤ (card ι ^ 4 + 1 : ℕ) * (4 * H + (card ι ^ 4 + 1 : ℕ)) := by
   obtain ⟨L₀, e₀⟩ := t.exact
-  have : ∀ i : ι × ι, ∃ l : (Fin 2 → ι) × (Fin 2 → ι) → Q, Support2 k l ∧ (∀ a b, l ⬝ᵥ toTensor2 (degree_le_of_bounded_shear 2 (ξ a)) (degree_le_of_bounded_shear 2 (ξ b)) = ξ 0 o * ξ 0 o * toTensor2 (ξ (a + b)) (ξ (a - b)) i) ∧
+  have : ∀ i : ι × ι, ∃ l : (Fin 2 → ι) × (Fin 2 → ι) → Q, Support2 k l ∧ (∀ a b, l ⬝ᵥ toTensor2 (tensorPower 2 (ξ a)) (tensorPower 2 (ξ b)) = ξ 0 o * ξ 0 o * toTensor2 (ξ (a + b)) (ξ (a - b)) i) ∧
       ∀ H, HasUniformTupleHeightBound ξ H → ht (one2 l) ≤ (card ι ^ 4 + 1 : ℕ) * (4 * H + (card ι ^ 4 + 1 : ℕ)) := fun i => by
-    obtain ⟨G, g1, g2, hGaloisBound⟩ := lin (D × D) (Option _) k (fun p w => w.elim (-(ξ 0 o * ξ 0 o * toTensor2 (ξ (p.1 + p.2)) (ξ (p.1 - p.2)) i)) (toTensor2 (degree_le_of_bounded_shear 2 (ξ p.1)) (degree_le_of_bounded_shear 2 (ξ p.2)))) fun s p => by
+    obtain ⟨G, g1, g2, hGaloisBound⟩ := lin (D × D) (Option _) k (fun p w => w.elim (-(ξ 0 o * ξ 0 o * toTensor2 (ξ (p.1 + p.2)) (ξ (p.1 - p.2)) i)) (toTensor2 (tensorPower 2 (ξ p.1)) (tensorPower 2 (ξ p.2)))) fun s p => by
       obtain ⟨a, b, h1, h2, h3, h4, h5⟩ := is_galois_of_algebraic_alg_closed t s p.1 p.2
-      exact ⟨(a, b), 1, one_ne_zero, funext fun w => by cases w <;> simp [toTensor2, degree_le_of_bounded_shear, h1, h2, h3, h4, h5]⟩
+      exact ⟨(a, b), 1, one_ne_zero, funext fun w => by cases w <;> simp [toTensor2, tensorPower, h1, h2, h3, h4, h5]⟩
     obtain ⟨j, n⟩ : ∃ j, G j none ≠ 0 := by
       by_contra! n
       obtain ⟨c, e⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 ((g2 (one2 ((ξ 0 o * ξ 0 o) • L₀ i))).1 fun p => by
@@ -67,25 +67,25 @@ theorem hJoint5 (hk : ProjectiveHeightLaws) (lin : GaloisAnnihilatorHeightBound)
       exact (eq_neg_of_add_eq_zero_right this).trans ((neg_mul_eq_mul_neg _ _).trans (congrArg _ (neg_neg _)))
     · rw [← (hk _ Unit (G j) 1).2.1 _ ⟨_, n, funext fun w => by cases w <;> simp [one2, n]⟩]
       refine (sub2 hk (x := one2 (G j)) fun w => ⟨some w, .inl rfl⟩).trans ((hGaloisBound (4 * H) (mul_nonneg (by norm_num) ((hk _ Unit _ 1).1.trans (h 0 Fin.elim0))) (fun p => ?_) j).trans_eq ?_)
-      · refine (sub2 hk (x := degree_le_of_bounded_shear 4 fun q : Fin 5 × ι => ξ (![p.1, p.2, p.1 + p.2, p.1 - p.2, 0] q.1) q.2) ?_).trans
+      · refine (sub2 hk (x := tensorPower 4 fun q : Fin 5 × ι => ξ (![p.1, p.2, p.1 + p.2, p.1 - p.2, 0] q.1) q.2) ?_).trans
           (((hk _ Unit _ 1).2.2.2.2.1 4).trans_le (mul_le_mul_of_nonneg_left (h 5 _) (Nat.cast_nonneg 4)))
         rintro (_ | ⟨u, w⟩)
-        · exact ⟨![(4, o), (4, o), (2, i.1), (3, i.2)], .inr (by simp [toTensor2, degree_le_of_bounded_shear, Fin.prod_univ_four, mul_assoc])⟩
-        · exact ⟨![(0, u 0), (0, u 1), (1, w 0), (1, w 1)], .inl (by simp [toTensor2, degree_le_of_bounded_shear, Fin.prod_univ_four, mul_assoc])⟩
+        · exact ⟨![(4, o), (4, o), (2, i.1), (3, i.2)], .inr (by simp [toTensor2, tensorPower, Fin.prod_univ_four, mul_assoc])⟩
+        · exact ⟨![(0, u 0), (0, u 1), (1, w 0), (1, w 1)], .inl (by simp [toTensor2, tensorPower, Fin.prod_univ_four, mul_assoc])⟩
       · rw [Fintype.card_option, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, ← pow_add]
   choose L l1 hDot2 hRowBound4 using this
   exact ⟨L, l1, fun a b => funext fun i => by
-    show ((ξ 0 o * ξ 0 o)⁻¹ • L i) ⬝ᵥ toTensor2 (degree_le_of_bounded_shear 2 (ξ a)) (degree_le_of_bounded_shear 2 (ξ b)) = _
+    show ((ξ 0 o * ξ 0 o)⁻¹ • L i) ⬝ᵥ toTensor2 (tensorPower 2 (ξ a)) (tensorPower 2 (ξ b)) = _
     rw [smul_dotProduct, hDot2, smul_eq_mul, inv_mul_cancel_left₀ (mul_ne_zero z z)], fun H h i => hRowBound4 i H h⟩
 
 theorem exists_defining_matrices_height_le (hTowerGrowth : TowerGrowthBounds) (hk : ProjectiveHeightLaws) (lin : GaloisAnnihilatorHeightBound) {T : Type} [AddCommGroup T] {β : ℕ} {x : T → ι → Q} {τ : D →+ T} (m : ProjectiveHeightData k R β x ξ τ) {o : ι} (z : ξ 0 o ≠ 0) :
-    ∃ (L : BiquadraticMatrix ι) (G : Matrix (Fin β → ι) (Fin β → ι) Q), (∀ i, Support2 k (L i)) ∧ (∀ i, Support2 k (G i)) ∧ ExactAdditionLaw ξ ((ξ 0 o * ξ 0 o)⁻¹ • L) ∧ (∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 ↔ ∃ a, NonzeroScalarProportional y (x a)) ∧
+    ∃ (L : BiquadraticMatrix ι) (G : Matrix (Fin β → ι) (Fin β → ι) Q), (∀ i, Support2 k (L i)) ∧ (∀ i, Support2 k (G i)) ∧ ExactAdditionLaw ξ ((ξ 0 o * ξ 0 o)⁻¹ • L) ∧ (∀ y ≠ 0, G *ᵥ tensorPower β y = 0 ↔ ∃ a, NonzeroScalarProportional y (x a)) ∧
       Corresponds k (x 0) ∧ ∀ H, HasUniformTupleHeightBound ξ H → ht (co L G) ≤ slotDegree 1 R * (H + 1) := by
   obtain ⟨L, l1, hDot2, hRowBound4⟩ := hJoint5 hk lin m.tor z
-  obtain ⟨G, g1, g2, hGaloisBound⟩ := lin D _ k (fun a => degree_le_of_bounded_shear β (ξ a)) fun s a => by
+  obtain ⟨G, g1, g2, hGaloisBound⟩ := lin D _ k (fun a => tensorPower β (ξ a)) fun s a => by
     obtain ⟨a', -, h, -⟩ := is_galois_of_algebraic_alg_closed m.tor s a a
-    exact ⟨a', 1, one_ne_zero, funext fun w => by simp [degree_le_of_bounded_shear, h]⟩
-  have e : ∀ {p y y'}, NonzeroScalarProportional y y' → (p ⬝ᵥ degree_le_of_bounded_shear β y = 0 ↔ p ⬝ᵥ degree_le_of_bounded_shear β (y' : ι → Q) = 0) := by
+    exact ⟨a', 1, one_ne_zero, funext fun w => by simp [tensorPower, h]⟩
+  have e : ∀ {p y y'}, NonzeroScalarProportional y y' → (p ⬝ᵥ tensorPower β y = 0 ↔ p ⬝ᵥ tensorPower β (y' : ι → Q) = 0) := by
     rintro p _ y ⟨c, c0, rfl⟩
     rw [monomial_vector_smul2, dotProduct_smul, smul_eq_zero_iff_right (pow_ne_zero _ c0)]
   refine ⟨L, G, l1, g1, hDot2, fun y hyMem => ⟨fun h => m.cut y hyMem fun p k => ?_, fun ⟨a, h⟩ => funext fun i => (e h).2 (m.dense a β (G i) (Set.forall_mem_range.2 fun b =>

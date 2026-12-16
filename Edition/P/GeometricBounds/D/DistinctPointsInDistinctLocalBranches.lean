@@ -19,8 +19,8 @@ variable {B : Subalgebra ℂ ℂ⸨X⸩} {k d : ℕ} {φ f : B} {b : Fin k → B
 
 theorem FiberBasisData.exists_approx_in_distinct_components (H : FiberBasisData φ f b u x) {β : ℂ} {p p' : B →ₐ[ℂ] ℂ} (hp : p ∈ algHomFiber φ β) (hp' : p' ∈ algHomFiber φ β)
     (hNonzero : p ≠ p') (h : Fin k → B) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∃ w w' : B →ₐ[ℂ] ℂ, w' φ = w φ ∧
-      (w φ, w f) ∈ u.saturated_of_lift_base (ball β r \ {β}) ∧ (w' φ, w' f) ∈ u.saturated_of_lift_base (ball β r \ {β}) ∧
-      (w' φ, w' f) ∉ connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (w φ, w f) ∧
+      (w φ, w f) ∈ u.separableRootLocus (ball β r \ {β}) ∧ (w' φ, w' f) ∈ u.separableRootLocus (ball β r \ {β}) ∧
+      (w' φ, w' f) ∉ connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (w φ, w f) ∧
       ∀ a, ‖w (h a) - p (h a)‖ < ε ∧ ‖w' (h a) - p' (h a)‖ < ε := by
   obtain ⟨y, hy, hy'⟩ := exists_separator_of_finite ((H.finite β).subset (sdiff_subset (t := {p}))) (x := p) (by simp)
   have hδ : 0 < min ε (1 / 2) := lt_min hε one_half_pos
@@ -43,10 +43,10 @@ theorem FiberBasisData.exists_approx_in_distinct_components (H : FiberBasisData 
   have e : w' φ = w φ := e
   obtain ⟨hz, hNormHalf2⟩ := H.point_mem_and_chart_eq hs
   obtain ⟨hz', hzSpec⟩ := H.point_mem_and_chart_eq (w := w') (e ▸ hs)
-  have hm : (w φ, w f) ∈ u.saturated_of_lift_base (ball β r \ {β}) := ⟨⟨hT, hT'⟩, hz.2⟩
+  have hm : (w φ, w f) ∈ u.separableRootLocus (ball β r \ {β}) := ⟨⟨hT, hT'⟩, hz.2⟩
   refine ⟨w, w', e, hm, ⟨e ▸ ⟨hT, hT'⟩, hz'.2⟩, fun hc => ?_,
     fun a => ⟨(hw (some a)).trans_le (min_le_left _ _), (hw' (some a)).trans_le (min_le_left _ _)⟩⟩
-  have hsub : connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (w φ, w f) ⊆ u.saturated_of_lift_base univ := fun z hz =>
+  have hsub : connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (w φ, w f) ⊆ u.separableRootLocus univ := fun z hz =>
     ⟨mem_univ _, (connectedComponentIn_subset _ _ hz).2⟩
   have h₄ : ‖w y - p y‖ < 1 / 2 := (hw none).trans_le (min_le_right _ _)
   have h₅ : ‖w' y - p' y‖ < 1 / 2 := (hw' none).trans_le (min_le_right _ _)

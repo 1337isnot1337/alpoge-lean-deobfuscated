@@ -15,15 +15,15 @@ variable {K : ComplexSubfield} {A A' : AbelianVariety3 K} {e : AlgNumbers →+* 
 
 private theorem importedCharts.normalized_exponential_chart_compat (c : importedCharts A.X ι) {σ U} {t : Fin g → _} {u : _ →+ CoordinateFamily A σ}
     (x : IsNormalizedExponential (U := U) t u) {y : (Fin g → ℂ) → ι → ℂ} (hy : Continuous y) (y₀ : ∀ z, y z ≠ 0) {D} (hD : Dense D)
-    (h : ∀ z ∈ D, c.IsChartCoordinates (u z).exists_morphism_of_point_map (y z)) (z : Fin g → ℂ) : c.IsChartCoordinates (u z).exists_morphism_of_point_map (y z) := by
+    (h : ∀ z ∈ D, c.IsChartCoordinates (u z).schemeHom (y z)) (z : Fin g → ℂ) : c.IsChartCoordinates (u z).schemeHom (y z) := by
   let c' : Torsion5.ProjectiveCoordCover A.X ι :=
     { U := c.domain, t := c.ratio, isAffineOpen_chart := c.affine, cover := c.cover, one := c.ratio_self2, inf := c.inf_eq,
       mul := c.ratio_mul, gen := c.generate }
-  obtain ⟨-, j, hj, -⟩ := c'.exists_coords_of_local_ring (u z).exists_morphism_of_point_map
-  have key (i) : y z i = y z j * ev (u z).exists_morphism_of_point_map (c.domain j) (c.ratio j i) := by
+  obtain ⟨-, j, hj, -⟩ := c'.exists_coords_of_local_ring (u z).schemeHom
+  have key (i) : y z i = y z j * ev (u z).schemeHom (c.domain j) (c.ratio j i) := by
     obtain ⟨o, d⟩ := x.holomorphic (c.domain j) (c.ratio j i)
     refine Set.EqOn.of_subset_closure (f := fun w => y w i)
-      (g := fun w => y w j * ev (u w).exists_morphism_of_point_map (c.domain j) (c.ratio j i)) (fun w hw => ?_) (by fun_prop)
+      (g := fun w => y w j * ev (u w).schemeHom (c.domain j) (c.ratio j i)) (fun w hw => ?_) (by fun_prop)
       (((continuous_apply j).comp hy).continuousOn.mul d.continuousOn) Set.inter_subset_left
       (hD.open_subset_closure_inter o) hj
     obtain ⟨k₁, k₂⟩ := Torsion5.ProjectiveCoordCover.FieldInequalityAt.chart2 c' (h w hw.2) j
@@ -42,8 +42,8 @@ private theorem UniformizationData.exists_iso_of_compatible_uniformizations (F :
     (T : (Fin g → ℂ) ≃ₗ[ℂ] (Fin g → ℂ)) (kernel : ∀ z, F'.exp (T z) = 0 ↔ F.exp z = 0)
     (action : ∀ (s : absoluteGaloisGroup K) (P : GeometricPoint2 A) (P' : GeometricPoint2 A') z w, IsOfFinAddOrder P → CoordinateFamily.map A e rfl P = F.exp z →
       CoordinateFamily.map A' e rfl P' = F'.exp (T z) → CoordinateFamily.map A e rfl (s • P) = F.exp w → CoordinateFamily.map A' e rfl (s • P') = F'.exp (T w)) :
-    ∃ f : A.X ≅ A'.X, ∀ q : symplecticIndex g → ℚ, (F.exp (F.period *ᵥ fun i => (q i : ℂ))).exists_morphism_of_point_map ≫ f.hom.left =
-      (F'.exp (T (F.period *ᵥ fun i => (q i : ℂ)))).exists_morphism_of_point_map := by
+    ∃ f : A.X ≅ A'.X, ∀ q : symplecticIndex g → ℚ, (F.exp (F.period *ᵥ fun i => (q i : ℂ))).schemeHom ≫ f.hom.left =
+      (F'.exp (T (F.period *ᵥ fun i => (q i : ℂ)))).schemeHom := by
   obtain ⟨a, ha⟩ := UniformizationData.exists_int_matrix_of_kernel_map F F' (LinearMap.toMatrix' T.toLinearMap) fun z hz => by
     rw [LinearMap.toMatrix'_mulVec]
     exact (kernel z).2 hz
@@ -82,7 +82,7 @@ open private importedCharts.comap2 importedCharts.has_chart_coordinates_comap_if
 private theorem UniformizationData.IsUniformizedBy.exists_chart_coords_of_algebraic_torsion [Fintype ι] {F : UniformizationData A e g} {X : ThetaCoverData g k _ _}
     (cover : F.IsUniformizedBy X) {ψ : ι → V (Fin g) → ℂ} (s : X.IsAdapted5 ψ)
     (hTorsionAlg : ∀ i (n : ℕ) x, n ≠ 0 → X.map (n • x) = 0 → IsAlgebraic ℚ (ψ i x)) :
-    ∃ c : importedCharts A.X ι, ∀ a, c.IsChartCoordinates (X.map a).exists_morphism_of_point_map fun i => ψ i (16 • a) := by
+    ∃ c : importedCharts A.X ι, ∀ a, c.IsChartCoordinates (X.map a).schemeHom fun i => ψ i (16 • a) := by
   obtain ⟨f, Λ, h⟩ := s.exists_importedModel
   have tor := h.tor (e := e) hTorsionAlg
   obtain ⟨B, c, u, hu⟩ := tor.exists_abelian_variety_uniformization K fun σ hσ =>

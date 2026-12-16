@@ -1,4 +1,2 @@
 project	entry	sha256	review
 project-11	AbcInequalityRationals	d2e215480f2f9a50287b213d944f96b37f085b2c2110f261a927dcef1d996ed8	The radical, power and tower unfold to the published definitions. ArithmeticCore.rational_abc takes the first projection of PrimeBounds.abc_and_gap and proves the complete rational statement.
-project-zilber-pink	ZilberPinkConjectureC	fecef57f641fc32af6cedfa2106d05492862e0bd5253fc0d5e1d374735476371	ConjectureBridge.iff.mpr combines the pure and mixed Shimura Zilber–Pink results with their respective effective bounds on optimal subvarieties to prove all four conjuncts of the public statement.
-project-zilber-pink	ZilberPinkHeightsC	814df980a72fae3aba9283bb994deae1b4d98bfcacbd4964b3e2b3c840cffe1b	HeightsBridge.of derives the two pure Shimura height claims from full model bounds and arithmetic intersection bounds, then combines them with the mixed Shimura height result to prove the published conjunction.

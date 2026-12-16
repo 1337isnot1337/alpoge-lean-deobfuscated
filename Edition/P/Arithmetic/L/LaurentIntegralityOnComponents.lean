@@ -52,7 +52,7 @@ theorem mem_local_ring_after_clearing_pole (ht : ν.HasSimpleMarkedFibersAndDivi
   · exact mul_le_one' (le_one_of_ne_pole2 hz c) (pow_le_one' (huVal P hP) k)
 
 theorem mem_localization_iff (hz : z ∈ riemannRochSpace (k • point2 (Q i))) (hV : ∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) {U : ValuationSubring L}
-    (hU : LiesOver3 W U) (hf : ¬ HasTranscendentalResidue K U f) (c : compare_of_coordinate_dependence W f U ≠ markedSubring ν i) : z ∈ compare_of_coordinate_dependence W f U :=
+    (hU : LiesOver3 W U) (hf : ¬ HasTranscendentalResidue K U f) (c : localizedCoordinateSubring W f U ≠ markedSubring ν i) : z ∈ localizedCoordinateSubring W f U :=
   h.locality K L W hW f ν.tr U hU hf z (fun b hb _ => hV _ hb) fun P hP => le_one_of_ne_pole2 hz fun e =>
     c (by rw [← hP, e]; exact (ν.centre i).symm)
 
@@ -73,10 +73,10 @@ theorem reduce_eq_zero_iff2 (ht : ν.HasSimpleMarkedFibersAndDivisor) {J : L →
       ← le_div_iff₀ exp_pos, ← exp_sub] at this
     refine DivisorTheory.lt_one_iff_le_exp_neg_one.2 (this.trans_eq ?_)
     congr 1; simp
-  have hzMem : ∀ b : GoodReductionData L W, b.compare_of_coordinate_dependence f ≠ markedSubring ν i → z ∈ b.compare_of_coordinate_dependence f := fun b c =>
+  have hzMem : ∀ b : GoodReductionData L W, b.localizedCoordinateSubring f ≠ markedSubring ν i → z ∈ b.localizedCoordinateSubring f := fun b c =>
     mem_localization_iff h hW hz hV (hBasic b).1 ((hBasic b).2 f).1 c
   have reg : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.2.1 (b.1.reduce2 z) ≤ 1 := fun b hb => by
-    by_cases c : b.compare_of_coordinate_dependence f = markedSubring ν i
+    by_cases c : b.localizedCoordinateSubring f = markedSubring ν i
     · rw [one b hb c]; exact a0.le
     · exact (((hBasic b).2 z).2.1.1 ((h.valuationBounds K L W hW f ν.tr _ (hBasic b).1).2.2.1 (hzMem b c))).2
   have zero : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.2.1 (b.1.reduce2 z) < 1 → b.1.reduce2 z = 0 := fun b hb hl => by
@@ -84,7 +84,7 @@ theorem reduce_eq_zero_iff2 (ht : ν.HasSimpleMarkedFibersAndDivisor) {J : L →
     exact eq_zero_of_integral_vanishing (fun P => reg ⟨b.1, P⟩ hb) hl
   have := h.connected K L W hW f ν.tr {V ∈ residualTranscendenceLocus W f | V.reduce2 z = 0} (fun _ a => a.1)
     ⟨_, ν.memCover i, zero _ (ν.memCover i) a0⟩ fun b b' hb hb' e => by
-      by_cases c : b.compare_of_coordinate_dependence f = markedSubring ν i
+      by_cases c : b.localizedCoordinateSubring f = markedSubring ν i
       · rw [one b' hb' (e ▸ c), ← one b hb.1 c]; exact hb
       · have := ((h.valuationBounds K L W hW f ν.tr _ (hBasic b).1).2.2.2.2.2.2.2.1 _ (hBasic b').1).1 e z (hzMem b c)
         exact ⟨hb', zero b' hb' (((hBasic b').2 z).2.2.1 (this.2 (((hBasic b).2 z).2.2.2 ⟨hV _ hb.1, by

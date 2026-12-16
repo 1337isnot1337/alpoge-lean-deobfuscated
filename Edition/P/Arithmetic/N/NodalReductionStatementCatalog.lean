@@ -77,7 +77,7 @@ def GluedRiemannRochCount : Prop :=
     ∃ n₀ : ℕ, ∀ n ≥ n₀, ∃ U : Submodule L (∀ i, S.K i), Module.Finite L U ∧
       (∀ q, q ∈ U ↔ (∀ β : S.ComponentPlace, β.2.OrderAtLeast3 (n * min 0 (β.2.order3 (y β.1))) (q β.1)) ∧
         ∀ β ∈ B, β.2.val (q β.1) = (π β).2.val (q (π β).1)) ∧
-      (finrank L U + B.card + ∑ i, genus2 L (S.K i) : ℤ) = n * ∑ i, (isBetweenAt_of_affine L (y i)).poleDegree + S.n
+      (finrank L U + B.card + ∑ i, genus2 L (S.K i) : ℤ) = n * ∑ i, (principalDivisor L (y i)).poleDegree + S.n
 
 def GluedRiemannRochStep : Prop := FunctionFieldInputs → GluedRiemannRochCount
 

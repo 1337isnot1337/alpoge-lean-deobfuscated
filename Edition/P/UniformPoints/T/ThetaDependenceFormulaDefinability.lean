@@ -11,7 +11,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace UniformPoints2.PointCountEncoding
 open MvPolynomial Complexes.FirstOrder3 SmoothHypersurfaces2.Vojta.Definable2
-open SmoothHypersurfaces2.Vojta (HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input hundred_le_lam)
+open SmoothHypersurfaces2.Vojta (HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input scaledAndReciprocalFamily)
 
 section cmFieldPropertiesProof
 variable {ι : Type} [Fintype ι] {s r : ℕ} (n : ℕ) (y : ι → ℂ) (η : Fin s ⊕ Fin r → ℂ) (m : ℕ) (f : ℂ) (a : Fin n → ℂ) (η' q : Option (Fin r) → ℂ)

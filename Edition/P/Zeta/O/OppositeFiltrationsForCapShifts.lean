@@ -42,7 +42,7 @@ theorem exists_opposite_expansion_for_shifts (D : SphereCapData w sc g c σ₀ b
   · simpa only [one_smul] using ZetaTheory.ImportedHeightTransferSite.is_opposite_reduce_smul_top_neg S B 1
   · intro v
     let e : ResidueVector w.D (AlgNumbers (.inr ())) → (ResidueVector w.D N × bound12) ≃ (ResidueVector w.D N × bound12) := fun y =>
-      (Equiv.addRight (coordReduce (w.right_independent_of_basis_change 1) N (D.ul v * lift2 (w.right_independent_of_basis_change 1) y))).prodCongr (Equiv.refl bound12)
+      (Equiv.addRight (coordReduce (w.galoisConjugateBasis 1) N (D.ul v * lift2 (w.galoisConjugateBasis 1) y))).prodCongr (Equiv.refl bound12)
     obtain ⟨hNondegV, hIndepVY⟩ := Indep.shearMatrix hNondegXTZero hIndepPairY e
     have hV : (fun o => e (D.Y o) (D.transfer16.X o, D.transfer16.T₀ o)) = fun o => (D.shiftedX v o, D.transfer16.T₀ o) := by
       funext o

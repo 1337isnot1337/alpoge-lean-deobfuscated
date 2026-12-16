@@ -115,7 +115,7 @@ variable {K : ComplexSubfield} {A : AbelianVariety3 K} {e : AlgNumbers →+* ℂ
 
 def UniformizationData.IsAdapted5 (Y : ThetaEmbeddedCover g q m (CoordinateFamily A (e.comp (algebraMap K AlgNumbers))) (Invariant2 (e '' K))) : Prop :=
   (∃ N : Matrix (Fin g) (Fin g) ℂ, N.det ≠ 0 ∧ ∀ a, Y.cover.map a = F.exp (N *ᵥ remaining_condition Y.cover.Ω a)) ∧
-    ∀ σ P, (Y.action σ P).exists_morphism_of_point_map = CategoryTheory.CategoryStruct.comp (specMap2 (σ.1 : ℂ →+* ℂ)) P.exists_morphism_of_point_map
+    ∀ σ P, (Y.action σ P).schemeHom = CategoryTheory.CategoryStruct.comp (specMap2 (σ.1 : ℂ →+* ℂ)) P.schemeHom
 
 structure UniformizationData.IsPeriodNormalization (Ω N : Matrix (Fin g) (Fin g) ℂ) (T : (symplecticIndex g → ℝ) ≃ₗ[ℝ] V (Fin g))
     (E : Matrix (symplecticIndex g) (symplecticIndex g) ℤ) : Prop where

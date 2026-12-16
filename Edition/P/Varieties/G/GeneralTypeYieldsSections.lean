@@ -54,7 +54,7 @@ theorem sections_of_general_type : CoreFoundations → HasFrameWitness → Valua
   obtain ⟨p, w, q⟩ := point2 (fun a => hOneLe11.chain_of_normal (D a) x) (fun j => on.2 _ (Ideal.subset_span ⟨j, rfl⟩)) hxlZeroNe (h := fun i => h i (l₀, ι₀)) (by
     simpa only [h2, mul_assoc] using hS)
   refine ⟨h, fun i u => ⟨h1 i u, fun u' κ z hz => ?_⟩, p, (l₀, ι₀), w, q⟩
-  have hHomog : ∀ ι, (exists_eval_det_ne_zero_of_indep G ι κ).IsHomogeneous ((N - (n + 1)) * (d - 1)) := fun ι => det_isHomogeneous_of_entries2 fun i j => (hBlocks.1 (ι i)).pderiv
+  have hHomog : ∀ ι, (jacobianMinor G ι κ).IsHomogeneous ((N - (n + 1)) * (d - 1)) := fun ι => det_isHomogeneous_of_entries2 fun i j => (hBlocks.1 (ι i)).pderiv
   obtain ⟨l, n0⟩ := Function.ne_iff.1 hz.1
   obtain ⟨s, t⟩ := (ge.1.2 (crossMinorDifference n m e G (h i) u u' κ) _ ((((isHomogeneous_X_pow _ _).mul (h1 i u)).mul ((hHomog _).pow _)).sub
     (((isHomogeneous_X_pow _ _).mul (h1 i u')).mul ((hHomog _).pow _)))).2 (by

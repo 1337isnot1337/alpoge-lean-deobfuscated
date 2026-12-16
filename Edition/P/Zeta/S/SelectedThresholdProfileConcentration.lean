@@ -96,7 +96,7 @@ theorem selected_shifted_weights_withinBounds {η : ℝ} {r h₀ : ℕ} {Φ : Ty
   obtain ⟨ℓ, s⟩ := α
   have hf := fun k => selected_count_le_rank η (1 / 20) r h₀ ℓ k
   have hs := s.isLt
-  unfold WeightSystem.withinBounds shiftedWeightSystem WeightSystem.exists_weights_halve_of_truncate shiftedProfile3
+  unfold WeightSystem.withinBounds shiftedWeightSystem WeightSystem.indicatorBelow shiftedProfile3
   dsimp only
   refine ⟨fun k a b hab => ?_, fun j k => ?_, fun j k hj => ?_, fun j k hNonzero => ?_⟩
   · dsimp only

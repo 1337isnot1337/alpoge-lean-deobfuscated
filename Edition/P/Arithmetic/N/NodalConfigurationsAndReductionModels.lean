@@ -83,7 +83,7 @@ def CoordPolynomial (β : S.ComponentPlace) : Set F := {a | (∀ x, M.Over x β 
 
 def branchLength (β : S.ComponentPlace) : ℝ := size2 (M.v (S.other4 β).1 (M.par β))
 
-def chain_of_normal (β : S.ComponentPlace) : ℝ := M.branchLength β + M.branchLength (S.proximity2 β)
+def branchLengthPairSum (β : S.ComponentPlace) : ℝ := M.branchLength β + M.branchLength (S.proximity2 β)
 
 def total_layout_size_le : ℝ := (∑ β ∈ S.nodeSupport2, M.branchLength β) / 2
 
@@ -140,7 +140,7 @@ def delta (X : Frame Ω F) (b : Valuation Ω ℝ≥0) : ℝ :=
 
 structure NodeAnnulusData (X : Frame Ω F) (b : Valuation Ω ℝ≥0) {S : NodalConfiguration L} (M : GaussianRayAgreement Ω F S) (β : S.ComponentPlace) (η : ℝ)
     (m : Valuation F ℝ≥0) (x y : F) (c : Ω) (A : Subring F) : Prop where
-  size : c ≠ 0 ∧ b c < 1 ∧ M.chain_of_normal β - η ≤ 2 * size2 (b c) ∧ 2 * size2 (b c) ≤ M.chain_of_normal β
+  size : c ≠ 0 ∧ b c < 1 ∧ M.branchLengthPairSum β - η ≤ 2 * size2 (b c) ∧ 2 * size2 (b c) ≤ M.branchLengthPairSum β
   mul : x * y = algebraMap Ω F (c ^ 2)
   taylorGaussNorm : IsGaussValuation2 b m (x / algebraMap Ω F c)
   le : ∀ a ∈ A, m a ≤ 1
@@ -149,7 +149,7 @@ structure NodeAnnulusData (X : Frame Ω F) (b : Valuation Ω ℝ≥0) {S : Nodal
   unitSubmodule : ∀ W : Submodule Ω F, Module.Finite Ω W → HasOrthogonalBasis b m W
   form : ∀ n ≥ (2 : ℤ), ∀ q ∈ X.R n 0, gaussSupNorm X n b q ≤ 1 → q * (x / X.D x) ^ n ∈ A ∧
     (M.reduceQuotientByDerivPow X n q β.1 ≠ 0 →
-      size2 (m (q * (x / X.D x) ^ n)) ≤ β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) * ((M.chain_of_normal β + η) / 2))
+      size2 (m (q * (x / X.D x) ^ n)) ≤ β.2.order3 (M.reduceQuotientByDerivPow X n q β.1 * S.gen β ^ n) * ((M.branchLengthPairSum β + η) / 2))
 
 variable (L F) in
 structure WeightedCopyFamily (t : Ω) where

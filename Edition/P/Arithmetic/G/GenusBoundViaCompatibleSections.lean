@@ -46,7 +46,7 @@ variable [CharZero (ResidueField W)]
 theorem finrank_add_genus_le_degree (hIndexJ : LargeDegreeDimensionAndApproximation) (c : Preliminaries5 W f) (N : Finset (GoodReductionData L W)) (hN : ∀ b ∈ N, b.1 ∈ residualTranscendenceLocus W f)
     [Fintype ↥(residualTranscendenceLocus W f)] (hd : ∀ V ∈ residualTranscendenceLocus W f, 2 * V.g - 1 + (N.card : ℤ) ≤ (c.E V).degree) :
     (finrank (ResidueField W) ((fiberConstantSubmodule f N).comap (evalAtBranchesMap c N hN)) : ℤ) + ∑ V : ↥(residualTranscendenceLocus W f), (V.1.g - 1) + N.card ≤
-      ∑ V : ↥(residualTranscendenceLocus W f), (c.E V.1).degree + (N.image fun b => b.compare_of_coordinate_dependence f).card := by
+      ∑ V : ↥(residualTranscendenceLocus W f), (c.E V.1).degree + (N.image fun b => b.localizedCoordinateSubring f).card := by
   have hr : LinearMap.range (evalAtBranchesMap c N hN) ⊔ fiberConstantSubmodule f N = ⊤ := by
     refine eq_top_iff.2 fun v _ => Submodule.mem_sup_left ?_
     refine mem_range_eval_of_supported_on_set hIndexJ c N hN Set.univ (fun V hV _ => ?_) v fun b hb => absurd (Set.mem_univ _) hb

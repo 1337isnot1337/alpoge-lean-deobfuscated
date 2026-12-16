@@ -36,7 +36,7 @@ theorem single_weight_node_family_approx (hH : BandApproximantExists) (hT : Zeta
     (m : ℝ) ≤ sc.n → HasBandSupport η m (fun _ : Unit => g) → PrimePowerApproximation.isAdmissible2 sc →
     ∀ (Q₁ Q₀ : ℕ) [NeZero Q₁] [NeZero Q₀], (Q₀ : ℝ) * 3 ^ r * (r + 1) * sc.T ^ 10 ≤ Q₁ →
       Real.log Q₁ + Real.log Q₀ ≤ sc.T ^ (1 / 1000 : ℝ) → sc.Y ^ (3 * sc.n) * (h * sc.T) ^ c ≤ Q₀ →
-    ∀ (J : w.VanishingWeights sc Q₁ ((WeightSystem.exists_weights_halve_of_truncate g).toBoundedStep h η))
+    ∀ (J : w.VanishingWeights sc Q₁ ((WeightSystem.indicatorBelow g).toBoundedStep h η))
       (J₀ : ∀ l : Fin (r + 1), w.VanishingWeights sc Q₀ ((weightedBandProfile r g l).toBoundedStep h η)),
     ∀ R : ℕ, 2 / 5 * h * sc.G ^ 2 ≤ R → (R : ℝ) ≤ sc.G ^ 4 →
       ControlledApprox (Full2.singleWeightNodeFamily r 0 J Q₀ (Real.toNNReal (2 / 5 * h)) R)

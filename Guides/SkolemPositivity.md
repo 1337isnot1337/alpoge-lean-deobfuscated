@@ -152,11 +152,23 @@ Conjugation sends roots to roots, because the polynomial has rational coefficien
 So conjugation restricts to a map $\tau$ on $K$ ([L97-L111](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L97-L111)).
 The distinct roots are the bases $\alpha_i$, and each multiplicity $\mu_i$ is its count among the roots.
 The multiplicities sum to $k$, and no root is zero, because the constant coefficient does not vanish ([L112-L138](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L112-L138)).
-An interpolation result, cited by statement, then gives a denominator $D$ and polynomials $P_i$ of degree below $\mu_i$ that match $D u_m$ at the first $k$ values ([L139-L144](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L139-L144)).
+An interpolation result then gives a denominator $D$ and polynomials $P_i$ of degree below $\mu_i$ that match $D u_m$ at the first $k$ values ([L139-L144](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L139-L144)).
 Both $D u_m$ and the exponential polynomial satisfy the same recurrence ([L145-L169](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L145-L169)).
 Agreement at the first $k$ values therefore gives agreement everywhere ([L170-L171](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L170-L171)).
 Last, $\tau$ permutes the roots and preserves each root count, which gives the index $j$ with $\alpha_j=\tau(\alpha_i)$ and $\mu_j=\mu_i$ ([L172-L190](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L172-L190)).
-The root integrality and house bound, the interpolation result, and the recurrence facts for exponential polynomials are cited by statement in this proof.
+The root integrality and house bound and the recurrence facts for exponential polynomials are cited by statement in this proof.
+The interpolation result is traced next.
+
+*The interpolation result.* [`interpolation_bound_of_uniqueness`](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L70-L131) uses the initial vanishing result proved below. For distinct nonzero bases, vanishing at the first $k$ values forces every coefficient polynomial satisfying the degree bounds to be zero.
+Index the unknown coefficients by pairs $(i,j)$ with $j<\mu_i$, so there are $k=\sum_i\mu_i$ of them ([L73-L75](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L73-L75)).
+The matrix $V$ has entry $\ell^j\alpha_i^\ell$ in row $\ell<k$ and column $(i,j)$.
+A coefficient vector $v$ gives polynomials $P_i=\sum_j v_{(i,j)}X^j$ of degree below $\mu_i$ ([L76-L78](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L76-L78)).
+Then $Vv$ lists the values $\sum_iP_i(\ell)\alpha_i^\ell$ for $\ell<k$ ([L79-L89](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L79-L89)).
+The matrix is invertible, because a vector in its kernel gives an exponential polynomial vanishing at the first $k$ values, and the uniqueness input makes every $P_i$ zero ([L44-L68](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L44-L68), [L90-L97](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L90-L97)).
+Set $D=\det V$ and take $v$ from Cramer's rule applied to the values $u_0,\dots,u_{k-1}$, so the resulting $P_i$ match $Du_\ell$ for $\ell<k$ ([L118](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L118), [L128-L131](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L128-L131)).
+Each entry of $V$ is an algebraic integer with house at most $k^k(M+1)^k$, using the house bound $M+1$ on the roots, and so is each $u_\ell$ ([L98-L114](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L98-L114)).
+A determinant of a $k\times k$ matrix with such entries is an algebraic integer with house at most $k!$ times the $k$-th power of that bound ([L35-L42](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L35-L42)).
+That bounds $D$, and through the Cramer determinants every coefficient of every $P_i$ ([L115-L127](../Edition/P/Roth/E/ExponentialPolynomialInterpolationBounds.lean#L115-L127)).
 
 *Initial vanishing.* [`exp_poly_initial_vanishing`](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L170-L172) is proved by induction on the count bound $N$ ([L100-L109](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L100-L109)).
 The step uses a weighted difference.
@@ -177,7 +189,10 @@ That exponent is bounded by a quantity that grows with the degree of $K$ ([L48-L
 The degree is at most $k!$, so the exponent divides the factorial of the torsion bound evaluated at $k!$.
 That factorial is the period $L$ ([definition](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L31)).
 Raising a root of unity first to the bounded exponent and then to the remaining factor gives $\zeta^L=1$ ([L59-L61](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L59-L61)).
-The existence of the bounded torsion exponent is cited by statement.
+The bounded exponent is the order $w$ of the torsion subgroup of the units of $\mathcal O_K$ ([`exists_bounded_torsion_exponent`](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L68-L73), `P.M67970 62–67`).
+A root of unity of order $w$ lies in $K$ and its cyclotomic polynomial is irreducible over $\mathbb Q$, so $\varphi(w)\le[K:\mathbb Q]$ ([L50-L59](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L50-L59)).
+Comparing each prime power in $w$ with $\varphi(w)$ then gives $w\le(2d)^{d+1}$ for $d=[K:\mathbb Q]$ ([L17-L48](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L17-L48)), and every root of unity in $K$ has order dividing $w$ ([L61-L66](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L61-L66)).
+The [Skolem problem guide](SkolemProblem.md#why-does-the-period-contain-a-second-factorial) spells out the prime power comparison.
 
 ## The sign estimate
 
@@ -351,10 +366,47 @@ The last line is `omega` ([L102](../Edition/P/Roth/D/DominantCountParity.lean#L1
 From $d\ge1$ and $c\ge3d+3$ it gets $c\ge6$.
 If $c=7$, then $3d+3\le7$ forces $d=1$, and $c-(d+1)=5$ is not even.
 
-The three hypotheses are proved in other modules, and those proofs are not traced here.
+The three hypotheses are proved in other modules, and their proofs are traced below.
 `ClassFormCanonical` follows from [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L81), applied to the uniqueness statement and to the existence theorem [traced above](#how-the-existence-proof-builds-a-class-form).
 The two results on dominant bases are [`real_dominant_root_exists_holds`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L261-L265) and [`complex_dominant_root_exists_holds`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L155-L158), and the second assumes `ClassFormCanonical` itself.
 [`classification_of_effective_inputs`](../Edition/P/Roth/M/MainClassificationFromInputs.lean#L16-L23) passes these theorems and `critical_count_from_canonical` to [`main_classification_assembly`](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L40-L47), which applies the count theorem at [L49](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L49) of `PositivityClassificationAssembly.lean`.
+
+*The canonical form.* [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L81-L98) compares any class form $(\beta,Q)$ with the one from the existence theorem, $(\beta',Q')$, which has count at most $k$, nondegenerate bases and conjugate indices ([L82–L83](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L82-L83)).
+For a complex number $b$ let $Q_b$ be the sum of the polynomials whose base is $b$.
+Distinct bases give $Q_{\beta_j}=Q_j$, and a base that does not occur gives $0$ ([L14–L26](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L14-L26)).
+Over a finite set $S$ containing all bases, $\sum_{b\in S}Q_b(m)b^m$ is the value at $m$ ([L28–L37](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L28-L37)).
+Both forms have the values $u_{Lm+r}$, so the differences $Q_b-Q'_b$ over the union of the two base sets give an exponential polynomial that vanishes at every $m$.
+The uniqueness statement makes each difference zero ([L39–L52](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L39-L52), [L59–L72](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L59-L72)).
+So every term of one form occurs in the other with the same base and the same polynomial ([L73–L79](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L73-L79)).
+This gives an injection $f$ from the terms of $(\beta,Q)$ into those of $(\beta',Q')$ ([L84–L86](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L84-L86)).
+The count of $(\beta,Q)$ is at most that of $(\beta',Q')$, hence at most $k$ ([L88–L93](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L88-L93)), and nondegeneracy carries over through $f$ ([L94–L95](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L94-L95)).
+For conjugates, the conjugate term of $f(i)$ in the second form matches back to a term of the first ([L96–L98](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L96-L98)).
+
+*The real dominant base.* [`real_dominant_root_of_real_sum`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L98-L259) needs only that the values $\sum_iQ_i(m)\beta_i^m$ are real, which holds because they are the integers $u_{Lm+r}$ ([L261–L265](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L261-L265)).
+Let $\rho$ be the largest modulus of a base, $e$ the largest degree among the terms of modulus $\rho$, and $\omega_i=\beta_i/\rho$ ([L102–L142](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L102-L142)).
+Let $c_i$ be the coefficient of $X^e$ in $Q_i$ and $S_m=\sum_{|\omega_i|=1}c_i\omega_i^m$.
+The dominant lead at $m$ is $\rho^m\operatorname{Re}S_m$, so not oscillating gives $\operatorname{Re}S_m\ge0$ ([L143–L156](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L143-L156)).
+Dividing the value at $m$ by $m^e\rho^m$ gives a real number.
+It differs from $S_m$ by terms tending to zero, because terms of lower degree lose a power of $m$ and terms of smaller modulus decay geometrically ([L52–L96](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L52-L96), [L157–L180](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L157-L180)).
+So $\operatorname{Im}S_m\to0$ ([L181–L186](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L181-L186)).
+Now suppose no term with base exactly $\rho$ has $c_i\ne0$.
+The averages of $\omega^0,\dots,\omega^{M-1}$ tend to $1$ for $\omega=1$ and to $0$ for every other $\omega$ of modulus $1$ ([L14–L50](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L14-L50)), so the averages of $S_m$ tend to zero ([L187–L199](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L187-L199)).
+With $\operatorname{Re}S_m\ge0$ and $\operatorname{Im}S_m\to0$, the averages of $|S_m|$ tend to zero as well ([L200–L216](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L200-L216)).
+Fix a dominant index $j$ and multiply by $\omega_j^{-m}$, which has modulus one.
+The averages of $\sum_ic_i(\omega_i/\omega_j)^m$ then tend to zero, but by the first limit they tend to $c_j$, so every $c_j$ is zero ([L217–L251](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L217-L251)).
+That contradicts the nonzero leading coefficient of a dominant term of degree $e$ ([L252–L254](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L252-L254)).
+So some term has base $\rho$ and a nonzero coefficient of $X^e$, and its degree is exactly $e$ ([L255–L259](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L255-L259)).
+
+*The complex dominant base.* [`complex_dominant_root_of_unstable`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L23-L153) also uses the conjugate indices from `ClassFormCanonical` ([L155–L158](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L155-L158)).
+Not oscillating means the dominant lead is nonnegative for every $m$ ([L29](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L29)).
+If every term of maximal modulus had degree zero, the dominant part would equal the dominant lead, and the class would be stable. So $e\ge1$ ([L47–L61](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L47-L61)).
+Now suppose every term of maximal modulus and degree $e$ had base $\rho$.
+Injectivity leaves one such term, with base $\rho$, and every other term of maximal modulus has degree below $e$ ([L63–L73](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L63-L73)).
+That term is its own conjugate, so its leading coefficient $c$ is real, the dominant lead is $c\rho^m$, and $c>0$ ([L74–L97](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L74-L97)).
+Write its polynomial as $R+cX^e$ with $\deg R<e$.
+For $x\ge1$ the other terms have absolute value at most $Mx^{e-1}\rho^m$, where $M$ adds up the absolute values of their coefficients below degree $e$ ([L14–L21](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L14-L21), [L99–L142](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L99-L142)).
+For $x\ge\max(1,M/c)$ the real dominant part is then at least $x^{e-1}\rho^m(xc-M)\ge0$.
+So the class would be stable, a contradiction ([L111–L113](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L111-L113), [L143–L153](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L143-L153)).
 
 ### The count-six exception
 

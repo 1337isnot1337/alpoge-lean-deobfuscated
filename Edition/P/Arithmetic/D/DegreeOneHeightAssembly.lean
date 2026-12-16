@@ -66,7 +66,7 @@ theorem exists_monomial_eq {σ : Type} {f : MvPolynomial σ ℤ} {e : ℕ} (h : 
 variable {σ ν ζ φ : Type} [Fintype φ] [DecidableEq φ]
 
 omit [DecidableEq φ] in
-theorem shearProduct_monomial_bound (T : Finset φ) : IsBoundedMonomial2 (degree_le_of_bounded_shear σ ν T) (2 * Fintype.card φ + 2) := by
+theorem shearProduct_monomial_bound (T : Finset φ) : IsBoundedMonomial2 (gridBoundaryMonomial σ ν T) (2 * Fintype.card φ + 2) := by
   refine (((bounded_monomial_X _).mul (bounded_monomial_prod _ fun f _ => bounded_monomial_X _)).mul (bounded_monomial_prod _ fun f _ => bounded_monomial_X _)).mono ?_
   have := Finset.card_le_univ T
   rw [Finset.card_univ, Fintype.card_option]
@@ -232,8 +232,8 @@ theorem degree_one_assembly : GadgetReductionAssembly := by
     ⟨Sum.elim x₀ (Sum.elim d fun q => ![u q.1, B q.1, lam q.1] q.2), rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl,
       fun _ => rfl⟩
   have z0 : ∀ o, z (.inl o) = x₀ o := congrFun hzInl
-  have em : ∀ T, eval z (degree_le_of_bounded_shear σ ν T) = N * (∏ f, d f) * ∏ f ∈ T, u f := fun T => by
-    simp only [degree_le_of_bounded_shear, map_mul, map_prod, eval_X, z0, hzD, hzRatio, hxNone]
+  have em : ∀ T, eval z (gridBoundaryMonomial σ ν T) = N * (∏ f, d f) * ∏ f ∈ T, u f := fun T => by
+    simp only [gridBoundaryMonomial, map_mul, map_prod, eval_X, z0, hzD, hzRatio, hxNone]
   have en : ∀ f, eval z (boundaryIndexVar bi σ f) = x (.inr (bi f)) := fun f => by rw [boundaryIndexVar, eval_X, z0, hx0None]
   have hEvalZ : eval z (gadgetDenominator k D bi) = eval x₀ (hom k D) * (x (.inr (bi none)) * (N * (∏ f, d f) * ∏ f, u f)) := by
     rw [gadgetDenominator, map_mul, map_mul, eval_rename, hzInl, en, em]

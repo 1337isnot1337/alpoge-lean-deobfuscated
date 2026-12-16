@@ -215,7 +215,7 @@ theorem saturated_lift_transfer_cert {sc : InfiniteDepthScaling} (hScaled8 : Pri
     (t : ℝ≥0) (htT : sc.T ≤ t) (hTLeG2 : (t : ℝ) ≤ sc.G) (R : ℕ) (hRLe11 : (R : ℝ) ≤ sc.G ^ 4)
     (z : Fin k → StructuralData w Γ) {o : ℝ} (ho : ∀ v, HasUniformBoundedApproximation (z v) (R / t) o)
     (hz : ∀ v, TransferCertificate.HasUniformPathApproximation (z v) (sc.G ^ 4) (sc.G ^ 20) (1 / sc.T)) :
-    TransferCertificate.HasUniformPathApproximation (saturated_of_lift_base hν pt t R z) (sc.G ^ 4) (sc.G ^ 30) (3 * o + 20 / sc.T) := by
+    TransferCertificate.HasUniformPathApproximation (averagedStructuralData hν pt t R z) (sc.G ^ 4) (sc.G ^ 30) (3 * o + 20 / sc.T) := by
   classical
   intro X hX
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
@@ -312,7 +312,7 @@ theorem saturated_lift_transfer_cert {sc : InfiniteDepthScaling} (hScaled8 : Pri
       nlinarith
     exact inv_mul_D_le_G_pow_thirty (by exact_mod_cast (by omega : 1 ≤ k)) hKLe13 haG hG (by linarith) (Nat.cast_nonneg _) hN
       (Nat.cast_nonneg _) hsup hHtNonneg hHtLe hS hDBound
-  · have hY : (saturated_of_lift_base hν pt t R z).Y X = ((k : ℝ≥0) * t)⁻¹ • (D.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := by
+  · have hY : (averagedStructuralData hν pt t R z).Y X = ((k : ℝ≥0) * t)⁻¹ • (D.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := by
       rw [hD]; rfl
     have hgg : D'.g = D.g := by rw [hD', hD]; rfl
     have hZEq : ∀ v, D'.z v = y v := fun v => by rw [hD']; rfl

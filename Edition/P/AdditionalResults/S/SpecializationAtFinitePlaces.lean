@@ -149,7 +149,7 @@ theorem exists_place_with_order_bounds {f : Φ} (hf : f ≠ 0) (Z : Finset (Inde
     EventuallyAwayFromFinitePlaces σ t fun K _ n w => w (σ.valInSubfield K n f) < 1 →
       ∃ v ∈ Z, ∀ g ∈ G, ∀ M : ℕ, v.OrderGE g M → w (σ.valInSubfield K n g) ≤ (norm2 w)⁻¹ ^ M := by
   have hτ : ∀ z : Z, ∃ τ, IsIntegral (Algebra.adjoin Qbar {t}) τ ∧ z.1.OrderGE τ 1 ∧ ¬ z.1.OrderGE τ 2 := fun z => by
-    have h1 : z.1.OrderGE z.1.exists_uniform_multiplier_of_lifts 1 := (z.1.ordGe_iff_le_ord z.1.uniformizer_ne_zero3).2 z.1.ord_uniformizer.ge
+    have h1 : z.1.OrderGE z.1.uniformizer 1 := (z.1.ordGe_iff_le_ord z.1.uniformizer_ne_zero3).2 z.1.ord_uniformizer.ge
     obtain ⟨b, s, hb, hs, hs1, e⟩ := z.1.exists_integral_fraction_of_regular ht (hZDom _ z.2) (h1.mono zero_le_one)
     refine ⟨b, hb, e ▸ h1.mul ((is_integral_iff_mem_all_valuation_rings ht s).1 hs _ (hZDom _ z.2)), fun h => ?_⟩
     have h2 := h.sub2 (h1.mul hs1)

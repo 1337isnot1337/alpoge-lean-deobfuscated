@@ -21,13 +21,13 @@ theorem eventually_imp_of_eventually_imp {p q : ℕ → Prop} (h : (∀ᶠ n in 
 namespace DescentSequence
 variable {δ : ℕ} (S : DescentSequence δ) {τ τ' : Type}
 theorem vanishes_iff_eventually_vanishes {R : Finset (MvPolynomial PointParamIndex S.LimitAlgebraicClosure)} {y : Fin 3 → Q} {s : Fin 2 → Q} :
-    SystemVanishes R y s ↔ ∀ᶠ n in hyperfilterNat, VanishesOnSystemAt R (S.specializePoly n) (mul_vec_eq_of_cm_fixed_torsion n y) (mul_vec_eq_of_cm_fixed_torsion n s) := by
+    SystemVanishes R y s ↔ ∀ᶠ n in hyperfilterNat, VanishesOnSystemAt R (S.specializePoly n) (germFamilyRep n y) (germFamilyRep n s) := by
   unfold VanishesOnSystemAt
   rw [eventually_all_finset]
   refine forall₂_congr fun P _ => S.aeval_eq_zero_iff_eventually_specialize.trans (eventually_congr (.of_forall fun n => ?_))
-  rw [show mul_vec_eq_of_cm_fixed_torsion n (Sum.elim y s) = Sum.elim (mul_vec_eq_of_cm_fixed_torsion n y) (mul_vec_eq_of_cm_fixed_torsion n s) from funext fun i => by cases i <;> rfl]
+  rw [show germFamilyRep n (Sum.elim y s) = Sum.elim (germFamilyRep n y) (germFamilyRep n s) from funext fun i => by cases i <;> rfl]
 theorem eventually_specialize_aeval_eq_eval [Finite τ'] (y : τ → Q) (A : τ' → MvPolynomial τ S.LimitAlgebraicClosure) :
-    ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n (fun i => aeval y (A i)) = fun i => eval (mul_vec_eq_of_cm_fixed_torsion n y) (S.specializePoly n (A i)) :=
+    ∀ᶠ n in hyperfilterNat, germFamilyRep n (fun i => aeval y (A i)) = fun i => eval (germFamilyRep n y) (S.specializePoly n (A i)) :=
   (eventually_all.2 fun i => S.specialize_aeval y (A i)).mono fun _ => funext
 theorem specializePoly_coeff_mem {G : MvPolynomial τ S.LimitAlgebraicClosure} {n : ℕ} {F : IntermediateField ℚ Qbar}
     (h : ∀ a ∈ G.coeffs, germRep (a : Q) n ∈ F) (α : τ →₀ ℕ) : (S.specializePoly n G).coeff α ∈ F := by
@@ -50,7 +50,7 @@ theorem tail_control_resolution_holds : RigidityFromPreperiodicCount := fun pp �
   choose! coefficientData2 hP using coordStepRel_spec.existsDegree
   obtain ⟨c, E, ext, mem⟩ := S.fin (Finset.univ.biUnion fun i : Fin 2 => (ψ.F i).coeffs ∪ (A i).coeffs)
   obtain ⟨n₀, num⟩ := exists_degree_threshold (R.sup fun P => (coefficientData2 P).1) B c k e.1 e.2
-  have h0 : ∀ y : Fin 3 → Q, ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n ((f.pow l).map_mem2 y) = ((S.d n).f.up (S.d n).σ)^[l] (mul_vec_eq_of_cm_fixed_torsion n y) := fun y =>
+  have h0 : ∀ y : Fin 3 → Q, ∀ᶠ n in hyperfilterNat, germFamilyRep n ((f.pow l).map_mem2 y) = ((S.d n).f.up (S.d n).σ)^[l] (germFamilyRep n y) := fun y =>
     ((S.eventually_specialize_aeval_eq_eval y (f.pow l).F).and (hf.pow l)).mono fun _ a => a.1.trans (a.2 _)
   have h1 : ∀ᶠ n in hyperfilterNat, ∀ z : PointParamIndex → Qbar, VanishesOnSystemAt R (S.specializePoly n) (z ∘ .inl) (z ∘ .inr) →
       VanishesOnSystemAt R (S.specializePoly n) (((S.d n).f.up (S.d n).σ)^[l] (z ∘ .inl)) fun i => eval (z ∘ .inr) (S.specializePoly n (ψ.F i)) :=

@@ -48,7 +48,7 @@ theorem dist_shift_le_height (hT : isAdmissible2 sc) {Q : ℕ} [NeZero Q] (hLogQ
   have hHNonneg : 0 ≤ H β := entropy_nonneg β
   have hcone : ∀ P ∈ sc.ω.S, ∀ E E' : SampleDomain → ZMod ((P : ℕ) ^ sc.n), IsApproximateReduction (sc.τ / 10) E (lift2 B) →
       IsApproximateReduction (sc.τ / 10) E' (lift2 B') →
-      dist (w.cone2 P sc.n a E) (w.cone2 P sc.n a E') ≤ 4 * √(H β) + 4 * conditionalEntropy_le_error_bound (sc.τ / 5) sc.T := by
+      dist (w.cone2 P sc.n a E) (w.cone2 P sc.n a E') ≤ 4 * √(H β) + 4 * entropyScale (sc.τ / 5) sc.T := by
     intro P hP E E' hE hRenamed
     have hP0 : (0 : ℝ) < P := by exact_mod_cast P.2.pos
     have hNLogPLeT2 : sc.n * Real.log P ≤ sc.T :=
@@ -75,22 +75,22 @@ theorem dist_shift_le_height (hT : isAdmissible2 sc) {Q : ℕ} [NeZero Q] (hLogQ
     have hmul : (prob fun o => E o - E' o ≠ f (β o)) * Real.log (Fintype.card (ZMod ((P : ℕ) ^ sc.n))) ≤
         sc.τ / 5 * sc.T := by
       rw [ZMod.card, Nat.cast_pow, Real.log_pow]; exact mul_le_mul hpr hNLogPLeT2 hLogTermNonneg3 (by positivity)
-    have hErrorSqEq : conditionalEntropy_le_error_bound (sc.τ / 5) sc.T ^ 2 = Real.binEntropy (sc.τ / 5) + sc.τ / 5 * sc.T := by
-      unfold conditionalEntropy_le_error_bound
+    have hErrorSqEq : entropyScale (sc.τ / 5) sc.T ^ 2 = Real.binEntropy (sc.τ / 5) + sc.τ / 5 * sc.T := by
+      unfold entropyScale
       have := Real.binEntropy_nonneg (p := sc.τ / 5) (by positivity) (by linarith)
       rw [Real.sq_sqrt (by positivity)]
-    have hDiffEntropyBound : H (fun o => E o - E' o) ≤ H β + conditionalEntropy_le_error_bound (sc.τ / 5) sc.T ^ 2 := by rw [hErrorSqEq]; linarith
-    have hErrorNonneg : 0 ≤ conditionalEntropy_le_error_bound (sc.τ / 5) sc.T := Real.sqrt_nonneg _
-    have hsq : √(H fun o => E o - E' o) ≤ √(H β) + conditionalEntropy_le_error_bound (sc.τ / 5) sc.T := by
-      calc √(H fun o => E o - E' o) ≤ √((√(H β) + conditionalEntropy_le_error_bound (sc.τ / 5) sc.T) ^ 2) := by
+    have hDiffEntropyBound : H (fun o => E o - E' o) ≤ H β + entropyScale (sc.τ / 5) sc.T ^ 2 := by rw [hErrorSqEq]; linarith
+    have hErrorNonneg : 0 ≤ entropyScale (sc.τ / 5) sc.T := Real.sqrt_nonneg _
+    have hsq : √(H fun o => E o - E' o) ≤ √(H β) + entropyScale (sc.τ / 5) sc.T := by
+      calc √(H fun o => E o - E' o) ≤ √((√(H β) + entropyScale (sc.τ / 5) sc.T) ^ 2) := by
             apply Real.sqrt_le_sqrt
             nlinarith [Real.sq_sqrt hHNonneg, Real.sqrt_nonneg (H β)]
-        _ = √(H β) + conditionalEntropy_le_error_bound (sc.τ / 5) sc.T := Real.sqrt_sq (by positivity)
+        _ = √(H β) + entropyScale (sc.τ / 5) sc.T := Real.sqrt_sq (by positivity)
     have hm := cone_dist_le_sqrt_entropy_sub (w := w) P J.toBoundedStep J.le_one hE.exists_uniform_multiplier_of_lifts hRenamed.exists_uniform_multiplier_of_lifts
     linarith
   have hM := PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω (J.names B hB) (J.names B' hB')
   have hQ : sc.ω.ForMostGoodPrimes (sc.e + sc.e) fun P => dist (w.A.restrictValue P (J.Y B)) (w.A.restrictValue P (J.Y B')) ≤
-      2 * sc.e + (4 * √(H β) + 4 * conditionalEntropy_le_error_bound (sc.τ / 5) sc.T) := by
+      2 * sc.e + (4 * √(H β) + 4 * entropyScale (sc.τ / 5) sc.T) := by
     refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω hM le_rfl fun P hP hPQ => ?_
     obtain ⟨E, hE⟩ := J.exists_nondegenerate_approx2 w hB P hP
     obtain ⟨E', hRenamed⟩ := J.exists_nondegenerate_approx2 w hB' P hP

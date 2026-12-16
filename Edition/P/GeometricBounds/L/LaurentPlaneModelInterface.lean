@@ -112,21 +112,21 @@ def ScalingCompatible : Prop := ∀ (k d : ℕ) (κ : ℂ) (u : WeightedPlaneAnd
   ∀ (A A' : Subalgebra ℂ ℂ⸨X⸩) (Φ : A ≃ₐ[ℂ] A') (φ f : A) (φ' f' : A'), IsMonicPole k φ.1 → IsMonicPole (k + 1) f.1 →
     Φ φ = κ ^ k • φ' → Φ f = κ ^ (k + 1) • f' → IsPlaneModel2 φ' f' u → IsPlaneModel2 φ f (u.scale_transfer_props κ)
 
-def planeCurvePropagation {k d : ℕ} (u : WeightedPlaneAndMonicCoefficients k d) (Δ : MvPolynomial (Fin 1) ℂ) : BranchedDomain (ℂ × ℂ) 1 := ⟨u.saturated_of_lift_base univ, fun z _ => z.1, Δ⟩
+def planeCurvePropagation {k d : ℕ} (u : WeightedPlaneAndMonicCoefficients k d) (Δ : MvPolynomial (Fin 1) ℂ) : BranchedDomain (ℂ × ℂ) 1 := ⟨u.separableRootLocus univ, fun z _ => z.1, Δ⟩
 
 def RegularFunctionsOnCurve : Prop := ∀ (B : Subalgebra ℂ ℂ⸨X⸩) (γ k d : ℕ) (φ f : B) (u : WeightedPlaneAndMonicCoefficients k d), HasGapCount B γ → 0 < k →
   IsMonicPole k φ.1 → IsMonicPole (k + 1) f.1 → residualTerm u.1 φ f = 0 → IsIntegrallyClosed B →
   ∃ (Δ : MvPolynomial (Fin 1) ℂ) (x : ℂ × ℂ → B →ₐ[ℂ] ℂ), (planeCurvePropagation u Δ).IsFiniteCover ∧ (planeCurvePropagation u Δ).indexWeight = k ∧
-    (∀ z ∈ u.saturated_of_lift_base univ, x z φ = z.1 ∧ x z f = z.2) ∧ (∀ y, (∀ z ∈ u.saturated_of_lift_base univ, x z y = 0) → y = 0) ∧
-    ∀ h : ℂ × ℂ → ℂ, (∃ y, ∀ z ∈ u.saturated_of_lift_base univ, h z = x z y) ↔
-      (planeCurvePropagation u Δ).IsRegularFunction h ∧ ∀ β : ℂ, ∃ r > 0, ∃ M, ∀ z ∈ u.saturated_of_lift_base (ball β r), ‖h z‖ ≤ M
+    (∀ z ∈ u.separableRootLocus univ, x z φ = z.1 ∧ x z f = z.2) ∧ (∀ y, (∀ z ∈ u.separableRootLocus univ, x z y = 0) → y = 0) ∧
+    ∀ h : ℂ × ℂ → ℂ, (∃ y, ∀ z ∈ u.separableRootLocus univ, h z = x z y) ↔
+      (planeCurvePropagation u Δ).IsRegularFunction h ∧ ∀ β : ℂ, ∃ r > 0, ∃ M, ∀ z ∈ u.separableRootLocus (ball β r), ‖h z‖ ≤ M
 
 def LocalBranchSeparation : Prop := ∀ (B : Subalgebra ℂ ℂ⸨X⸩) (γ k d : ℕ) (φ f : B) (u : WeightedPlaneAndMonicCoefficients k d) (D : ℂ[X]) (β : ℂ), HasGapCount B γ →
   0 < k → IsMonicPole k φ.1 → IsMonicPole (k + 1) f.1 → residualTerm u.1 φ f = 0 → IsIntegrallyClosed B → DetectsGeometricGoodReduction k φ D →
   u.HasLocalBranchCount β (algHomFiber φ β).ncard ∧ D.rootMultiplicity β + (algHomFiber φ β).ncard = k ∧ ∀ x ∈ algHomFiber φ β, ∀ x' ∈ algHomFiber φ β, x ≠ x' →
     ∀ (h : Fin k → B), ∀ ε > (0 : ℝ), ∀ᶠ r in 𝓝[>] (0 : ℝ), ∃ w w' : B →ₐ[ℂ] ℂ, w' φ = w φ ∧
-      (w φ, w f) ∈ u.saturated_of_lift_base (ball β r \ {β}) ∧ (w' φ, w' f) ∈ u.saturated_of_lift_base (ball β r \ {β}) ∧
-      (w' φ, w' f) ∉ connectedComponentIn (u.saturated_of_lift_base (ball β r \ {β})) (w φ, w f) ∧
+      (w φ, w f) ∈ u.separableRootLocus (ball β r \ {β}) ∧ (w' φ, w' f) ∈ u.separableRootLocus (ball β r \ {β}) ∧
+      (w' φ, w' f) ∉ connectedComponentIn (u.separableRootLocus (ball β r \ {β})) (w φ, w f) ∧
       ∀ a, ‖w (h a) - x (h a)‖ < ε ∧ ‖w' (h a) - x' (h a)‖ < ε
 
 def MatchedIffNormal : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (γ k d : ℕ) (φ f : A) (u : WeightedPlaneAndMonicCoefficients k d), HasGapCount A γ → 0 < k →

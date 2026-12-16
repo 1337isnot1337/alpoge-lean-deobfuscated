@@ -62,10 +62,10 @@ theorem theta_norm_control_via_retract (hr : 2 ≤ r) : ExistsIntegralThetaEmbed
     obtain ⟨a, rfl⟩ := T.surjective a
     rw [show j' z (T a) = T (j z a) from ((s.ratio_scalar_descends s').1 lin z a).symm]
     simp
-  let φ (i : Fin 8) := (consequence_of_common_and_shared i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
+  let φ (i : Fin 8) := (blockProj i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
   let ψ (i : Fin 8) := reindexRat q ∘ₗ T.symm.toLinearMap ∘ₗ inj (m := fun _ : Fin 8 => Fin g) i
-  have pi (i a) : φ i (reindexRat q (T.symm a)) = consequence_of_common_and_shared i a :=
-    congrArg (consequence_of_common_and_shared i) ((congrArg T (reindex_rat_symm_cancel q.symm _)).trans (T.apply_symm_apply a))
+  have pi (i a) : φ i (reindexRat q (T.symm a)) = blockProj i a :=
+    congrArg (blockProj i) ((congrArg T (reindex_rat_symm_cancel q.symm _)).trans (T.apply_symm_apply a))
   have hPhiPsi (i j a) : φ i (ψ j a) = if i = j then a else 0 := (pi i _).trans (Pi.single_apply _ _ _)
   have low (a) (o : ∀ i, φ i a ∈ X.lattice) : a ∈ intLattice _ := by
     simpa only [reindex_rat_symm_cancel] using reindex_rat_mem_lattice q (z.low (reindexRat q.symm a) o)
@@ -74,7 +74,7 @@ theorem theta_norm_control_via_retract (hr : 2 ≤ r) : ExistsIntegralThetaEmbed
   have reindex : IsPeriodLinear (W.submatrix q q) W (reindexRat q.symm) := by simpa using period_compat_submatrix_equiv q.symm (W.submatrix q q)
   have down (i) : IsPeriodLinear _ _ (φ i) := period_compatible_comp reindex (period_compatible_comp lin (period_compatible_proj i))
   have up (i) : IsPeriodLinear _ _ (ψ i) := period_compatible_comp (period_compatible_comp (period_compatible_inj (W := fun _ : Fin 8 => X.Ω) i) back) (period_compat_submatrix_equiv q W)
-  obtain ⟨Y, hY, fix⟩ := X.exists_pullback_theta_system (siegel_reindex q w) down isometry (fun x => ⟨_, fun i => pi i (exists_glue_of_local x)⟩) low z.ne
+  obtain ⟨Y, hY, fix⟩ := X.exists_pullback_theta_system (siegel_reindex q w) down isometry (fun x => ⟨_, fun i => pi i (ratCharOfBlocks x)⟩) low z.ne
     fun a o i => z.up _ (reindex_rat_mem_lattice q.symm o) i
   obtain ⟨κ, bal⟩ := theta_ratio_norm_control hr K e _ l Y p ι nd (fun σ s h f j => fix σ _ (hCond σ s h f j)) fun n n₀ =>
     (cont n n₀).imp fun S h σ o => fix σ n (h σ o)

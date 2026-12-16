@@ -58,8 +58,8 @@ private theorem _root_.ArithmeticCore.Scales.eventually_log_card_prime_pow_le (n
   rw [ZMod.card, Nat.cast_pow, Real.log_pow]
   have := Real.log_le_log (by exact_mod_cast p.1.2.pos) hp
   rw [Real.log_pow] at this
-  calc n * Real.log (p.1 : ℕ) ≤ n * (((C₀ + 1 : ℕ) : ℝ) * (ArithmeticCore.Scales.encoding_of_combined_input s)) := by gcongr; exact this.trans (mul_le_mul_of_nonneg_left hScaleCondition2 (by positivity))
-    _ = n * (C₀ + 1) * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 1 := by push_cast; ring
+  calc n * Real.log (p.1 : ℕ) ≤ n * (((C₀ + 1 : ℕ) : ℝ) * (ArithmeticCore.Scales.tOfScale s)) := by gcongr; exact this.trans (mul_le_mul_of_nonneg_left hScaleCondition2 (by positivity))
+    _ = n * (C₀ + 1) * (ArithmeticCore.Scales.tOfScale s) ^ 1 := by push_cast; ring
     _ ≤ s.J := hl.trans hIndexJ
 set_option linter.unusedVariables false in
 theorem _root_.ArithmeticCore.Scales.eventually_approx_of_small_change (h₀ : 10 ≤ C₀) (c : ℕ)
@@ -104,7 +104,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_bounded_radius (c : ℕ)
     (hBeLower2 : 4 * c + 5 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) (ς e R B : ℝ) (y : A.M.F) x (V : SampleDomain → ℤ),
     (∀ p E, Uniform2 E → HasGaussianEvenMomentBounds (x p E) ∧ norm2 (x p E) ≤ 1 ∧ (x p E).firstMoment = 0) → HasUniformPrimePowerApproximations s n C₀ V → ς < 1 → e ≤ 1 / 2 →
     IsRat d y R B → ArithmeticCore.Scales.GoodApprox 𝒮 ς e y x V →
-    ∃ y', IsRat d y' ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) B ∧ ArithmeticCore.Scales.GoodApprox 𝒮 ς (e + s.invLambdaPow c) y' x V := by
+    ∃ y', IsRat d y' ((ArithmeticCore.Scales.tOfScale s) + 1) B ∧ ArithmeticCore.Scales.GoodApprox 𝒮 ς (e + s.invLambdaPow c) y' x V := by
   filter_upwards [ArithmeticCore.Scales.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_exists_prime_power_approx,
     ArithmeticCore.Scales.eventually_goodPrimeCount_pos h₀,
@@ -114,11 +114,11 @@ theorem _root_.ArithmeticCore.Scales.eventually_approx_bounded_radius (c : ℕ)
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
     with s clip hat hn ht ⟨_, hTLeL, _⟩ small ⟨_, _, _, anti⟩ 𝒮 ς e R B y x V hx eventually_sizeParams_of_large_radius hSigmaLe he hy h
   clear hBeLower2
-  set a := (ArithmeticCore.Scales.encoding_of_combined_input s).toNNReal
-  have ha : (a : ℝ) = (ArithmeticCore.Scales.encoding_of_combined_input s) := Real.coe_toNNReal _ (by linarith)
-  have root : 10 * √(ArithmeticCore.Scales.encoding_of_combined_input s) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) := by
-    have : 10 ≤ √(ArithmeticCore.Scales.encoding_of_combined_input s) := Real.le_sqrt_of_sq_le (by linarith)
-    nlinarith [Real.mul_self_sqrt (show 0 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) by linarith)]
+  set a := (ArithmeticCore.Scales.tOfScale s).toNNReal
+  have ha : (a : ℝ) = (ArithmeticCore.Scales.tOfScale s) := Real.coe_toNNReal _ (by linarith)
+  have root : 10 * √(ArithmeticCore.Scales.tOfScale s) ≤ (ArithmeticCore.Scales.tOfScale s) := by
+    have : 10 ≤ √(ArithmeticCore.Scales.tOfScale s) := Real.le_sqrt_of_sq_le (by linarith)
+    nlinarith [Real.mul_self_sqrt (show 0 ≤ (ArithmeticCore.Scales.tOfScale s) by linarith)]
   have controlled_approx_of_same_point : ∀ p E, Uniform2 E → dist (A.reduceFiltration p.1 y) ((𝒮 p).pushforward (x p E)) ≤ e →
       dist (A.reduceFiltration p.1 (y.truncate2 a)).centerByFirstMoment ((𝒮 p).pushforward (x p E)) ≤ e + s.invLambdaPow (c + 1) ∧
         |(y.truncate2 a).firstMoment| ≤ e + s.invLambdaPow (c + 1) := fun p E hE H => by
@@ -192,9 +192,9 @@ theorem _root_.ArithmeticCore.Scales.wittAdditionPullback (c : ℕ)
   linarith
 theorem _root_.ArithmeticCore.Scales.exists_rational_box_approx (c : ℕ)
     [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : 36 * c + 183 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 36 * c + 183 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (𝒮 : ArithmeticCore.Scales.StructuralData A n C₀ s) {q q' : ℕ} (B : Box q q') (z : A.M.F)
-    (R D : ℝ) (localLift : ∀ p, (𝒮 p).W.M.F), 2 ≤ q → 2 ≤ q' → Real.log q + Real.log q' ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 → IsRat d z R D →
+    (R D : ℝ) (localLift : ∀ p, (𝒮 p).W.M.F), 2 ≤ q → 2 ≤ q' → Real.log q + Real.log q' ≤ (ArithmeticCore.Scales.tOfScale s) ^ 2 → IsRat d z R D →
     R ≤ s.lam ^ c → D ≤ s.J → (∀ p, Invariant2 (pair2 B.X B.Y) (localLift p)) →
-    ∃ w, IsRat d w (3 * R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2) (3 * D + s.lam ^ C') ∧ dist w (stabilizerProj B.X w) ≤ s.invLambdaPow c ∧
+    ∃ w, IsRat d w (3 * R + 3 * s.lam * (ArithmeticCore.Scales.tOfScale s) ^ 2) (3 * D + s.lam ^ C') ∧ dist w (stabilizerProj B.X w) ≤ s.invLambdaPow c ∧
       norm2 w ≤ 3 * norm2 z + 2 * s.lam * √(Real.log q + Real.log q') + 20 ∧ ForMostGoodPrimes (s.invLambdaPow c) fun p =>
         let e := 3 * dist (A.reduceFiltration p.1 z) ((𝒮 p).pushforward (localLift p)) + 20
         let u := cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p)
@@ -227,8 +227,8 @@ theorem _root_.ArithmeticCore.Scales.exists_rational_box_approx (c : ℕ)
     gcongr
   have pm : s.lam ^ C₁ ≤ s.lam ^ m ∧ s.lam ^ C₂ ≤ s.lam ^ m ∧ 0 ≤ s.lam ^ m :=
     ⟨hLamPowMono (by omega), hLamPowMono (by omega), by positivity⟩
-  have low : 18 ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := hl.trans (le_mul_of_one_le_right (by linarith) (one_le_pow₀ ht))
-  have range : 3 * R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 ≤ s.lam ^ (c + 3) := by
+  have low : 18 ≤ s.lam * (ArithmeticCore.Scales.tOfScale s) ^ 2 := hl.trans (le_mul_of_one_le_right (by linarith) (one_le_pow₀ ht))
+  have range : 3 * R + 3 * s.lam * (ArithmeticCore.Scales.tOfScale s) ^ 2 ≤ s.lam ^ (c + 3) := by
     nlinarith [step c, step (c + 2), hLamPowMono (show c + 1 ≤ c + 2 by omega), hLamPowMono (show 2 ≤ c + 2 by omega),
       mul_le_mul_of_nonneg_left hTLeL (show 0 ≤ s.lam by linarith), pow_nonneg (show 0 ≤ s.lam by linarith) c]
   have height : 3 * D + 3 * s.lam ^ m ≤ 2 * s.J ^ 2 := by nlinarith

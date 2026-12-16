@@ -57,8 +57,8 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
     exact ⟨c, f, g, v1 l f s hfSpec11 hDegLe56, v1 l g s hgSpec15 hSpec, by
       rw [hEvalDehom l f s hfSpec11, hEvalDehom l g s hgSpec15, div_div_div_cancel_right₀ (pow_ne_zero s (x0 l)), ← e]⟩
   have chart2 : ∀ U : ValuationSubring R, (∀ t, ψ t ∈ U) → ∃ (l : Fin N) (S : Fin n → Fin N) (d' : ℕ) (F : Fin (N - (n + 1)) → Poly2 N O)
-      (κ : Fin (N - (n + 1)) → Fin N), (∀ j, F j ∈ J ∧ (F j).IsHomogeneous d') ∧ (∀ j, z l j ∈ U) ∧ U.valuation (eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep F id κ)) = 1 ∧
-        V.valuation (eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep F id κ)) = 1 ∧ ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S := fun U h => by
+      (κ : Fin (N - (n + 1)) → Fin N), (∀ j, F j ∈ J ∧ (F j).IsHomogeneous d') ∧ (∀ j, z l j ∈ U) ∧ U.valuation (eval₂ ψ (z l) (jacobianMinor F id κ)) = 1 ∧
+        V.valuation (eval₂ ψ (z l) (jacobianMinor F id κ)) = 1 ∧ ∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S := fun U h => by
     obtain ⟨l₀, hl⟩ := AuxInequalities.hundred_le_lam U x0
     simp only [← hZEq] at hl
     obtain ⟨φ, w, -, b, e⟩ := exists_restriction_to_valuationSubring ψ h hl
@@ -80,7 +80,7 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
       exact mul_mem (valuation_eq_one_iff7.1 u1).2.2 (hl j)
     · rw [hzEq, hMulLe17.eval2_smul_of_isHomogeneous2 ψ _ _ hm, map_mul, map_pow, map_inv₀, u1, un _ _ hm f2, inv_one, one_pow, one_mul]
   have hChart : ∀ (l : Fin N) (S : Fin n → Fin N) (F : Fin (N - (n + 1)) → Poly2 N O) (κ : Fin (N - (n + 1)) → Fin N), (∀ j, eval₂ ψ (z l) (F j) = 0) →
-      V.valuation (eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep F id κ)) = 1 → (∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S) →
+      V.valuation (eval₂ ψ (z l) (jacobianMinor F id κ)) = 1 → (∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S) →
       ∀ u : Fin n → R, (∀ i, u i ∈ V) → V.valuation (map_log_jacobian_det D u) ≤ V.valuation (map_log_jacobian_det D fun k => z l (S k)) := fun l S F κ hFZero a r u hu => AuxInequalities.bound D fun i => by
     have k := derivative_vector_mem_of_unit_jacobian D ψ hPsiMemV (fun t b => (congrArg (D b) (hψ t)).trans ((D b).map_algebraMap _)) (hZMemV l) F κ hFZero a
       (M := Submodule.span V (Set.range fun k => AuxInequalities.derivVector2 D (z l (S k)))) fun j h => by
@@ -113,7 +113,7 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
   have hFrames : UniformBounds2.TranscendenceBasisWithDualDerivations (Sum.elim Empty.elim fun u : Unit × Fin n => y u.2) (D ∘ GenericPointBounds.emptySumUnitProdFinEquiv n) := by
     have := GenericPointBounds.homogeneousCoefficients_comp_equiv (GenericPointBounds.emptySumUnitProdFinEquiv n) homogeneousCoefficients_comp_equiv
     rwa [show y ∘ GenericPointBounds.emptySumUnitProdFinEquiv n = Sum.elim Empty.elim fun u : Unit × Fin n => y u.2 from funext (by rintro (⟨⟨⟩⟩ | _); rfl)] at this
-  have int : ∀ W : ValuationSubring R, (∀ a, algebraMap K R a ∈ W) → (∀ j, z l j ∈ W) → W.valuation (eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep F id κ)) = 1 →
+  have int : ∀ W : ValuationSubring R, (∀ a, algebraMap K R a ∈ W) → (∀ j, z l j ∈ W) → W.valuation (eval₂ ψ (z l) (jacobianMinor F id κ)) = 1 →
       W.valuation g ≤ W.valuation (map_log_jacobian_det D fun k => z l (S k)) ^ M := fun W a b e => by
     rw [← hZSmul] at e
     simp only [hZEq] at b ⊢
@@ -136,7 +136,7 @@ theorem derivations_compatible_with_valuation : GeometricHypotheses → primeRed
     (hMulLe17.isLocalCompleteIntersection_of_isCanonical o.gen o.saturation6 (fun j => (g1 j).2.map _) (hMulLe17.isCanonical_map2 _ can g2) hQuarter) hQuarter (x0 l)
   have hLocalSmooth := o.baseData4 K (Algebra.adjoin K (Set.range fun j => x j / x l))
   have hZMemAdjoin : ∀ j, z l j ∈ Algebra.adjoin K (Set.range fun j => x j / x l) := fun j => Algebra.subset_adjoin ⟨j, (hZEq l j).symm⟩
-  have hEvalMem : eval₂ ψ (z l) (exists_eval_det_ne_zero_of_indep F id κ) ∈ Algebra.adjoin K (Set.range fun j => x j / x l) := eval₂_mem (fun _ _ => by rw [hψ]; exact Subalgebra.algebraMap_mem _ _) hZMemAdjoin
+  have hEvalMem : eval₂ ψ (z l) (jacobianMinor F id κ) ∈ Algebra.adjoin K (Set.range fun j => x j / x l) := eval₂_mem (fun _ _ => by rw [hψ]; exact Subalgebra.algebraMap_mem _ _) hZMemAdjoin
   obtain ⟨s, hs⟩ := norm2 _ hEvalMem δ0 fun W a b => (valuation_le_pow_iff_div_mem hNonzeroLe M).1 (int W (fun t => a _ (Subalgebra.algebraMap_mem _ t)) (fun j => a _ (hZMemAdjoin j)) (valuation_eq_one_iff7.2 ⟨δ0, a _ hEvalMem, b⟩))
   have sV := mul_mem (pow_mem (valuation_eq_one_iff7.1 hMemRange).2.1 s) hPowBound
   rw [valuation_le_pow_iff_div_mem hNonzeroLe M, ← inv_mul_cancel_left₀ (pow_ne_zero s δ0) (g / _), ← inv_pow]

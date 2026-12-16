@@ -124,7 +124,7 @@ theorem generator_divisor_multiplicative : MultiplicativityReduction := by
           rw [hc] at h3
           exact lt_irrefl _ h3
       have e : componentDivisor M (fun _ => f) i =
-          -isBetweenAt_of_affine L (M.red i ((Classical.epsilon fun c : Ω => M.v i (c • f) = 1) • f)) := by
+          -principalDivisor L (M.red i ((Classical.epsilon fun c : Ω => M.v i (c • f) = 1) • f)) := by
         ext P
         rw [hWitness _ hG i P, Finsupp.neg_apply, principal_divisor_apply2 hC.finiteSupport2 hg]
         rfl

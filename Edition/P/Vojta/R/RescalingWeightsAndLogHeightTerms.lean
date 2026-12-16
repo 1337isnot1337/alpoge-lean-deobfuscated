@@ -94,7 +94,7 @@ variable (z : ∀ π, AuxiliaryCoordinates2 (V π) (S π)) (hS : ShiftChainCondi
 include al hAtom2 tr hS
 
 theorem regulator_term_definable {n : P → ℕ} (hn : ShiftChainCondition n) :
-    IsLogRatioDefinable V fun π τ => exists_prime_valuation_of_not_integral τ.v ((z π).map τ.φ).b ((z π).map τ.φ).u (n π) := by
+    IsLogRatioDefinable V fun π τ => logSupDividedDifferenceDet τ.v ((z π).map τ.φ).b ((z π).map τ.φ).u (n π) := by
   refine tr.log (hAtom2.many (I := fun π => Fin (n π + 1))
     (f := fun π τ q => ⨆ σ : (Fin q → Fin (S π).r) × (Fin q → Fin (S π).s × Fin (S π).s),
       τ.v (Matrix.of fun i j => dividedDifference4 ((z π).map τ.φ).b (((z π).map τ.φ).u (σ.1 i)) (σ.2 j)).det)

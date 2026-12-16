@@ -17,13 +17,13 @@ variable {γ Φ B : Type} {s : ℕ} {F : Type} [Field F]
 
 theorem stageIndex_bound_eq (𝓜 : ImportedModel γ s Φ B) (κ : FrameExponentData Φ B s) (l D : ℕ) (w : AbsoluteValue F ℝ) (v : Φ → F)
     (u : Bool → Fˣ) (hWitness : ∀ g, v g * v (𝓜.inv g) = 1) :
-    Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock κ.frame))) + D * Real.log (w (v κ.top)) +
+    Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock κ.frame))) + D * Real.log (w (v κ.top)) +
       κ.N * -Real.log (w (u κ.side : F)) := by
   have hNonzero : ∀ g, v g ≠ 0 := fun g h => by simpa [h] using hWitness g
   have ha : 0 < w (v (𝓜.twistedBlock κ.frame)) := w.pos_iff.2 (hNonzero _)
   have hb : 0 < w (v κ.top) := w.pos_iff.2 (hNonzero _)
   have hc : 0 < w (u κ.side : F) := w.pos_iff.2 (Units.ne_zero _)
-  simp only [auxiliary_structure_of_components, Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val, map_mul, map_pow, map_inv₀]
+  simp only [evalFrameMonomial, Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val, map_mul, map_pow, map_inv₀]
   rw [Real.log_mul (mul_pos (pow_pos ha _) (pow_pos hb _)).ne' (pow_pos (inv_pos.2 hc) _).ne',
     Real.log_mul (pow_pos ha _).ne' (pow_pos hb _).ne', Real.log_pow, Real.log_pow, Real.log_pow, Real.log_inv]
 
@@ -81,7 +81,7 @@ theorem local_tower_normalization : localTowerNormalizationStatement := by
   have hρ : 0 < w (u j : F) := w.pos_iff.2 (Units.ne_zero _)
   have hExistsKappa : (∀ i, w (v (𝓜.fr β i)) = 1) → ∃ κ : FrameExponentData Φ B s, κ.Admissible3 l c W A ∧
       (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧
-      Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f)) := by
+      Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f)) := by
     intro hξ
     refine ⟨⟨β, f, j, 0, 0, 0⟩, ⟨fun i => by simp, Or.inl ⟨rfl, rfl, rfl⟩⟩,
       FrameExponentData.stage_absolute_value_bound 𝓜 _ w v u hWitness hf hu (fun i => by simp [hξ]) (fun i => by simp [hξ]), ?_⟩

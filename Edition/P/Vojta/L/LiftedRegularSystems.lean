@@ -33,11 +33,11 @@ theorem subst_rename_sum_map {γ ι κ F : Type} [CommRing F] (c : γ → F) (f 
 theorem substituted_equations_of_approx : RationalTangentRegularity := by
   intro σ _ _ r 𝓛 x V A hA
   classical
-  have hT : ∀ i, Sum.inl (𝓛.e i) ∈ Finset.univ.map (linear_combination_not_torsion 𝓛) := fun i =>
+  have hT : ∀ i, Sum.inl (𝓛.e i) ∈ Finset.univ.map (leftIndexEmbedding 𝓛) := fun i =>
     Finset.mem_map.2 ⟨i, Finset.mem_univ _, rfl⟩
-  have hInlMemIff : ∀ i, Sum.inl i ∈ Finset.univ.map (linear_combination_not_torsion 𝓛) ↔ i ∈ Finset.univ.map 𝓛.e := fun i => by
-    simp [linear_combination_not_torsion]
-  have hInrNotMem : ∀ k, Sum.inr k ∉ Finset.univ.map (linear_combination_not_torsion 𝓛) := fun k => by simp [linear_combination_not_torsion]
+  have hInlMemIff : ∀ i, Sum.inl i ∈ Finset.univ.map (leftIndexEmbedding 𝓛) ↔ i ∈ Finset.univ.map 𝓛.e := fun i => by
+    simp [leftIndexEmbedding]
+  have hInrNotMem : ∀ k, Sum.inr k ∉ Finset.univ.map (leftIndexEmbedding 𝓛) := fun k => by simp [leftIndexEmbedding]
   have hSubstInl : ∀ i, subst 𝓛.c (jacobianMatrix 𝓛 (.inl i)) = rename Sum.inl (subst 𝓛.c (𝓛.R i)) := fun i =>
     subst_rename_sum_map _ _ _
   have hEvalSpec3 : ∀ (y : σ ⊕ Fin r → ℚ) (P : MvPolynomial (𝓛.γ ⊕ σ ⊕ Fin r) ℤ),

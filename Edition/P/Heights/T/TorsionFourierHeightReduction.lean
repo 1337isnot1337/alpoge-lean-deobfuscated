@@ -13,14 +13,14 @@ open Matrix
 open Fintype (card)
 variable {ι κ T : Type} {k : GroundField}
 
-def V (k : GroundField) (ι : Type) (e : ℕ) : Submodule k ((ι → Q) → Q) := .span k (Set.range fun w z => degree_le_of_bounded_shear e z w)
+def V (k : GroundField) (ι : Type) (e : ℕ) : Submodule k ((ι → Q) → Q) := .span k (Set.range fun w z => tensorPower e z w)
 
 theorem mul_mem_V_add {e e' : ℕ} {f g : (ι → Q) → Q} (hf : f ∈ V k ι e) (hg : g ∈ V k ι e') : f * g ∈ V k ι (e + e') := by
   have : V k ι e * V k ι e' ≤ V k ι (e + e') := by
     rw [V, V, Submodule.span_mul_span]
     refine Submodule.span_mono ?_
     rintro _ ⟨_, ⟨w, rfl⟩, _, ⟨w', rfl⟩, rfl⟩
-    exact ⟨Fin.append w w', funext fun z => by simp [degree_le_of_bounded_shear, Fin.prod_univ_add]⟩
+    exact ⟨Fin.append w w', funext fun z => by simp [tensorPower, Fin.prod_univ_add]⟩
   exact this (Submodule.mul_mem_mul hf hg)
 
 theorem prod_range_mem_V_two_mul (n : ℕ) (f : ℕ → (ι → Q) → Q) (h : ∀ j, f j ∈ V k ι 2) : ∏ j ∈ Finset.range n, f j ∈ V k ι (2 * n) := by
@@ -30,8 +30,8 @@ theorem prod_range_mem_V_two_mul (n : ℕ) (f : ℕ → (ι → Q) → Q) (h : �
     rw [Finset.prod_range_succ]
     exact mul_mem_V_add ih (h n)
 
-theorem monomial_vector_smul2 (e : ℕ) (c : Q) (y : ι → Q) : degree_le_of_bounded_shear e (c • y) = c ^ e • degree_le_of_bounded_shear e y := funext fun w => by
-  simp [degree_le_of_bounded_shear, Finset.prod_mul_distrib]
+theorem monomial_vector_smul2 (e : ℕ) (c : Q) (y : ι → Q) : tensorPower e (c • y) = c ^ e • tensorPower e y := funext fun w => by
+  simp [tensorPower, Finset.prod_mul_distrib]
 
 theorem corresponds_of_tensor {u : ι → Q} {v : κ → Q} (u0 : u ≠ 0) (v0 : v ≠ 0) (h : Corresponds k (toTensor2 u v)) : Corresponds k u ∧ Corresponds k v := by
   obtain ⟨w, hw, c, c0, e⟩ := h
@@ -43,9 +43,9 @@ theorem corresponds_of_tensor {u : ι → Q} {v : κ → Q} (u0 : u ≠ 0) (v0 :
   · rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, ← e', mul_div_cancel_right₀ _ hj]
   · rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, ← e', mul_div_cancel_left₀ _ hi]
 
-theorem scale2 (c : Q) {e N : ℕ} (h : e ≤ N) : ∃ w, c ^ e = 1 * degree_le_of_bounded_shear N ![1, c] w := by
+theorem scale2 (c : Q) {e N : ℕ} (h : e ≤ N) : ∃ w, c ^ e = 1 * tensorPower N ![1, c] w := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-  exact ⟨Fin.append (fun _ => 1) fun _ => 0, by simp [degree_le_of_bounded_shear, Fin.prod_univ_add]⟩
+  exact ⟨Fin.append (fun _ => 1) fun _ => 0, by simp [tensorPower, Fin.prod_univ_add]⟩
 
 theorem fourier_sum_shift {l : ℕ} {ζ : Q} (z0 : ζ ≠ 0) (h : ζ ^ l = 1) (t : ℕ → Q) (e : t l = t 0) :
     ∑ m ∈ Finset.range l, ζ⁻¹ ^ m * t (m + 1) = ζ * ∑ m ∈ Finset.range l, ζ⁻¹ ^ m * t m := by
@@ -69,16 +69,16 @@ theorem shift_eq_of_fourier_sums_vanish {l : ℕ} {ζ : Q} (hlPos9 : 0 < l) (h :
 
 variable [Fintype ι] [Fintype κ]
 
-theorem exists_supported_coeffs_of_mem_V {e : ℕ} {f : (ι → Q) → Q} (hf : f ∈ V k ι e) : ∃ p : HomogeneousFormCoeffs e ι, Support2 k p ∧ ∀ z, p ⬝ᵥ degree_le_of_bounded_shear e z = f z := by
+theorem exists_supported_coeffs_of_mem_V {e : ℕ} {f : (ι → Q) → Q} (hf : f ∈ V k ι e) : ∃ p : HomogeneousFormCoeffs e ι, Support2 k p ∧ ∀ z, p ⬝ᵥ tensorPower e z = f z := by
   obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun k).1 hf
   exact ⟨fun w => c w, fun w => (c w).2, fun z => by rw [Finset.sum_apply]; rfl⟩
 
 theorem addition_law_pairing_mem_V_two {L : BiquadraticMatrix ι} (hL : ∀ i, Support2 k (L i)) {y : ι → Q} (hy : Support2 k y) {α : ι × ι → Q} (hα : Support2 k α) : (fun z => α ⬝ᵥ extendedGroupLaw L z y) ∈ V k ι 2 := by
   have e : (fun z => α ⬝ᵥ extendedGroupLaw L z y) = ∑ p, ∑ q : (Fin 2 → ι) × (Fin 2 → ι),
-      (⟨α p * L p q * degree_le_of_bounded_shear 2 y q.2, mul_mem (mul_mem (hα p) (hL p q)) (prod_mem fun _ _ => hy _)⟩ : k) • fun z => degree_le_of_bounded_shear 2 z q.1 := funext fun z => by
+      (⟨α p * L p q * tensorPower 2 y q.2, mul_mem (mul_mem (hα p) (hL p q)) (prod_mem fun _ _ => hy _)⟩ : k) • fun z => tensorPower 2 z q.1 := funext fun z => by
     simp only [extendedGroupLaw, dotProduct, mulVec, toTensor2, Finset.sum_apply, Finset.mul_sum]
     refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
-    change _ = α p * L p q * degree_le_of_bounded_shear 2 y q.2 * degree_le_of_bounded_shear 2 z q.1
+    change _ = α p * L p q * tensorPower 2 y q.2 * tensorPower 2 z q.1
     ring
   rw [e]
   exact sum_mem fun p _ => sum_mem fun q _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨q.1, rfl⟩)
@@ -119,7 +119,7 @@ include hk
 theorem hPair2 (y : κ → Q) (h : ∀ j, y j = 0 ∨ y j = 1) : ht y ≤ 0 := by
   have h1 := (hk Unit Unit 1 1).2.2.2.2.1 0
   rw [Nat.cast_zero, zero_mul] at h1
-  exact ((hk (Fin 0 → Unit) κ (degree_le_of_bounded_shear 0 1) y).2.2.2.2.2.1 fun j => (h j).imp_right fun e => ⟨default, 1, IsOfFinOrder.one, by simp [e, degree_le_of_bounded_shear]⟩).trans h1.le
+  exact ((hk (Fin 0 → Unit) κ (tensorPower 0 1) y).2.2.2.2.2.1 fun j => (h j).imp_right fun e => ⟨default, 1, IsOfFinOrder.one, by simp [e, tensorPower]⟩).trans h1.le
 
 theorem hAdd2 (s t : Q) : ht ![1, s + t] ≤ ht ![1, s] + (ht ![1, t] + 2) := by
   have h1 := (hk _ (Fin 2) (toTensor2 ![1, s] ![1, t]) 0).2.2.2.2.2.2.2 (of fun j p => if p.1.1 + p.2.1 = j.1 then 1 else 0)
@@ -154,7 +154,7 @@ theorem height_root_ratio_le (c : ℕ) (i : ι) (u : ι → Q) (h : lam ι c ⬝
     fin_cases j
     · simp [mulVec]
     · simp [mulVec, mul_div_cancel₀ _ h]⟩
-  have h4 := (hk _ _ (degree_le_of_bounded_shear (card ι) ![1, (c : Q)]) fun p : Fin 2 × ι => (of ![lam ι c, Pi.single i 1] : Matrix _ _ Q) p.1 p.2).2.2.2.2.2.1 fun ⟨j, i'⟩ => by
+  have h4 := (hk _ _ (tensorPower (card ι) ![1, (c : Q)]) fun p : Fin 2 × ι => (of ![lam ι c, Pi.single i 1] : Matrix _ _ Q) p.1 p.2).2.2.2.2.2.1 fun ⟨j, i'⟩ => by
     fin_cases j
     · obtain ⟨w, hw⟩ := scale2 (c : Q) (Fintype.equivFin ι i').2.le
       exact .inr ⟨w, 1, IsOfFinOrder.one, hw⟩
@@ -194,7 +194,7 @@ theorem exists_supported_translate_relation {b : T} (hb : Corresponds k (x b)) (
 
 theorem exists_matrix_for_torsion_fourier_sum {b : T} (hb : Corresponds k (x b)) {l : ℕ} (hlPos9 : 0 < l) (lb : l • b = 0) (c : ℕ) (i : ι) {η : Q} (hη : η ∈ k) :
     ∃ P : Matrix (Fin 2) (Fin (2 * l) → ι) Q, (∀ j, Support2 k (P j)) ∧ ∀ a, (∀ m : ℕ, lam ι c ⬝ᵥ x (a + m • b) ≠ 0) →
-      NonzeroScalarProportional (P *ᵥ degree_le_of_bounded_shear _ (x a)) ![1, ∑ m ∈ Finset.range l, η ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))] := by
+      NonzeroScalarProportional (P *ᵥ tensorPower _ (x a)) ![1, ∑ m ∈ Finset.range l, η ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))] := by
   classical
   choose y hy e using exists_supported_translate_relation hFamily31 hL hb
   have hl : Support2 k (lam ι c) := fun _ => pow_mem (natCast_mem k c) _
@@ -208,7 +208,7 @@ theorem exists_matrix_for_torsion_fourier_sum {b : T} (hb : Corresponds k (x b))
     (fun m' z => if m' = m then toTensor2 (Pi.single i 1) (lam ι c) ⬝ᵥ extendedGroupLaw L z (y m') else toTensor2 (lam ι c) (lam ι c) ⬝ᵥ extendedGroupLaw L z (y m')) fun m' => by
       split_ifs
       exacts [v1 m', v0 m']))
-  refine ⟨of ![p₀, p₁], fun j => by fin_cases j; exacts [k₀, k₁], fun a ha => ⟨p₀ ⬝ᵥ degree_le_of_bounded_shear _ (x a), ?_, funext fun j => ?_⟩⟩
+  refine ⟨of ![p₀, p₁], fun j => by fin_cases j; exacts [k₀, k₁], fun a ha => ⟨p₀ ⬝ᵥ tensorPower _ (x a), ?_, funext fun j => ?_⟩⟩
   · rw [e₀, Finset.prod_apply]
     refine Finset.prod_ne_zero_iff.2 fun m _ => ?_
     obtain ⟨d, d0, h⟩ := e m a
@@ -218,7 +218,7 @@ theorem exists_matrix_for_torsion_fourier_sum {b : T} (hb : Corresponds k (x b))
     exact mul_ne_zero d0 (mul_ne_zero (ha _) (ha _))
   · fin_cases j
     · exact (mul_one _).symm
-    · change p₁ ⬝ᵥ degree_le_of_bounded_shear _ (x a) = p₀ ⬝ᵥ degree_le_of_bounded_shear _ (x a) * ∑ m ∈ Finset.range l, η ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))
+    · change p₁ ⬝ᵥ tensorPower _ (x a) = p₀ ⬝ᵥ tensorPower _ (x a) * ∑ m ∈ Finset.range l, η ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))
       rw [e₀, e₁, Finset.sum_apply, Finset.mul_sum]
       refine Finset.sum_congr rfl fun m hm => ?_
       change η ^ m * _ = _

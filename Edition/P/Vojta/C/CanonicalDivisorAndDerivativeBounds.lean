@@ -28,7 +28,7 @@ theorem canonical_positive_sum_le (X : Frame k K) (s : Finset (Place5 k K)) (hs1
 
 theorem canonical_support_card_le (X : Frame k K) :
     {P | X.K P ≠ 0}.ncard ≤ 2 * genus2 k K + 4 * functionDegree k X.x := by
-  let s := X.K.support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k X.x).support
+  let s := X.K.support ∪ (ValuedFunctionFields.principalDivisor k X.x).support
   have hs1 : X.K.support ⊆ s := Finset.subset_union_left
   have hxSupport6 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L (frame_x_ne_zero X) h)
@@ -60,7 +60,7 @@ theorem pole_degree_regular_form_le (X : Frame k K) (w : ℕ) :
     intro P
     have := (L.spaceMono k K _ φ).mp hφ' P
     simpa using this
-  let s := X.K.support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k X.x).support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k φ).support
+  let s := X.K.support ∪ (ValuedFunctionFields.principalDivisor k X.x).support ∪ (ValuedFunctionFields.principalDivisor k φ).support
   have hs1 : X.K.support ⊆ s := fun P h => Finset.mem_union_left _ (Finset.mem_union_left _ h)
   have hxSupport6 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_right _ (mem_support_principal_of_ord_ne_zero L (frame_x_ne_zero X) h))
@@ -88,8 +88,8 @@ theorem pole_degree_derivative_le (X : Frame k K) (f : K) :
   · rw [hf, map_zero, functionDegree_zero]; exact Nat.zero_le _
   by_cases hD : X.D f = 0
   · rw [hD, functionDegree_zero]; exact Nat.zero_le _
-  let s := X.K.support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k X.x).support ∪ (ValuedFunctionFields.isBetweenAt_of_affine k f).support ∪
-    (ValuedFunctionFields.isBetweenAt_of_affine k (X.D f)).support
+  let s := X.K.support ∪ (ValuedFunctionFields.principalDivisor k X.x).support ∪ (ValuedFunctionFields.principalDivisor k f).support ∪
+    (ValuedFunctionFields.principalDivisor k (X.D f)).support
   have hs1 : X.K.support ⊆ s := fun P h =>
     Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ h))
   have hxSupport6 : ∀ P : Place5 k K, P.order3 X.x ≠ 0 → P ∈ s := fun P h =>

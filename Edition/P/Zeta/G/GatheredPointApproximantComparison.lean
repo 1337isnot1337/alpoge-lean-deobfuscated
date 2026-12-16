@@ -105,7 +105,7 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
     (hX : Uniform2 X)
     (hExistsApprox2 : ∀ P ∈ sc.ω.S, ∀ τ : L ≃ₐ[ℚ] L, ∃ E : SampleDomain → ZMod ((P : ℕ) ^ n), w.nearResidues P n τ₁ E (w.galoisIntegerLift τ X)) :
     dist (coneSum Finset.univ fun τ => (J τ).Y X) (R.evalOrZero a q X) ≤
-      Fintype.card w.D * (1000 * e₁ + 1000 * conditionalEntropy_le_error_bound (2 * τ₁) sc.T) + sc.e * sc.T ^ 2 := by
+      Fintype.card w.D * (1000 * e₁ + 1000 * entropyScale (2 * τ₁) sc.T) + sc.e * sc.T ^ 2 := by
   classical
   have hOneLeLo := GatheredComponentEstimates.one_le_lo ha
   have hAuxFromCA := GatheredComponentEstimates.card_index_div_lo_le_tau hc ha
@@ -156,7 +156,7 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
   have hu0 : 0 ≤ sc.e / sc.T := by positivity
   have hEDivTFourthPowLe : (sc.e / sc.T) ^ 4 ≤ (1 / 100) ^ 4 := pow_le_pow_left₀ hu0 hEDivTLeHundredth 4
   have hu2 : (sc.e / sc.T) ^ 2 ≤ (1 / 100) ^ 2 := pow_le_pow_left₀ hu0 hEDivTLeHundredth 2
-  have hErrorBoundLeThreeEDivT : ∀ x : ℝ, 0 ≤ x → x ≤ 2 * (sc.e / sc.T) ^ 4 → conditionalEntropy_le_error_bound x sc.T ≤ 3 * (sc.e / sc.T) := by
+  have hErrorBoundLeThreeEDivT : ∀ x : ℝ, 0 ≤ x → x ≤ 2 * (sc.e / sc.T) ^ 4 → entropyScale x sc.T ≤ 3 * (sc.e / sc.T) := by
     intro x hx0 hx
     refine ZeroEstimates.entropy_error_le hx0 hu0 (by linarith) hx
       (ZeroEstimates.mul_le_sqrt_of_sq_le_one hx0 hTPos.le ?_)
@@ -181,7 +181,7 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
       have hx0 : 0 ≤ τ₁ + (Fintype.card w.D : ℝ) / sc.lo :=    by linarith
       have hx : τ₁ + (Fintype.card w.D : ℝ) / sc.lo ≤ 2 * (sc.e / sc.T) ^ 4 := by linarith
       have hf := hErrorBoundLeThreeEDivT _ hx0 hx
-      have hErrorBoundNonneg : 0 ≤ conditionalEntropy_le_error_bound (τ₁ + (Fintype.card w.D : ℝ) / sc.lo) sc.T := by unfold conditionalEntropy_le_error_bound; positivity
+      have hErrorBoundNonneg : 0 ≤ entropyScale (τ₁ + (Fintype.card w.D : ℝ) / sc.lo) sc.T := by unfold entropyScale; positivity
       have hs : τ₁ + (Fintype.card w.D : ℝ) / sc.lo ≤ 1 / 2    := by linarith
       have hNMulLogPLeT : ∀ P ∈ sc.ω.S, (n : ℝ) * Real.log ((P : ℕ) : ℝ) ≤ sc.T := by
         intro P hP
@@ -194,7 +194,7 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
         linarith only [mul_le_mul_of_nonneg_right hnn hLogPNonneg,
           mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg (α := ℝ) sc.n), hnl]
       refine ⟨(Fintype.card w.D : ℝ) / sc.lo,
-        eA + 4 * conditionalEntropy_le_error_bound (τ₁ + (Fintype.card w.D : ℝ) / sc.lo) sc.T, le_rfl, by positivity,
+        eA + 4 * entropyScale (τ₁ + (Fintype.card w.D : ℝ) / sc.lo) sc.T, le_rfl, by positivity,
         by linarith only [hf],
         fun τ => ?_⟩
       have hW := ZeroEstimates.Field.Quantitative2.Setup2.EncodesPermutation.of_radius_le w (hst τ) (hGAux τ).2.2 ((J τ).names X hX) (fun P hP => hExistsApprox2 P hP τ) hNMulLogPLeT hs
@@ -239,13 +239,13 @@ theorem dist_rational_box_sum_gather_le {m q n : ℕ} [NeZero q] {a : GaloisWeig
       _ = sc.e := by field_simp
   have hCardMulEDivTCubeLeE : (Fintype.card w.D : ℝ) * (sc.e / sc.T ^ 3) ≤ sc.e :=
     (mul_le_mul_of_nonneg_left hEDivTCubeLeEDivT hCardDNonneg).trans hCardMulEDivTLeE
-  have hScaledErrorTermNonneg : 0 ≤ (Fintype.card w.D : ℝ) * (1000 * conditionalEntropy_le_error_bound (2 * τ₁) sc.T) := by
-    unfold conditionalEntropy_le_error_bound; positivity
+  have hScaledErrorTermNonneg : 0 ≤ (Fintype.card w.D : ℝ) * (1000 * entropyScale (2 * τ₁) sc.T) := by
+    unfold entropyScale; positivity
   have hCardDMulEOneNonneg : 0 ≤ (Fintype.card w.D : ℝ) * e₁ := mul_nonneg hCardDNonneg he0
   have hTSqGe : (100 : ℝ) ≤ sc.T ^ 2 := by nlinarith only [hT]
   have hEMulBound := mul_le_mul_of_nonneg_left hTSqGe hep.le
-  have hCardDErrorSumEq : (Fintype.card w.D : ℝ) * (1000 * e₁ + 1000 * conditionalEntropy_le_error_bound (2 * τ₁) sc.T) =
-      1000 * ((Fintype.card w.D : ℝ) * e₁) + (Fintype.card w.D : ℝ) * (1000 * conditionalEntropy_le_error_bound (2 * τ₁) sc.T) := by
+  have hCardDErrorSumEq : (Fintype.card w.D : ℝ) * (1000 * e₁ + 1000 * entropyScale (2 * τ₁) sc.T) =
+      1000 * ((Fintype.card w.D : ℝ) * e₁) + (Fintype.card w.D : ℝ) * (1000 * entropyScale (2 * τ₁) sc.T) := by
     ring
   rw [hCardDErrorSumEq]
   linarith

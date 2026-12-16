@@ -54,11 +54,11 @@ theorem separable_scaleRoots_iff {p : ℂ[X]} {c : ℂ} (hc : c ≠ 0) : (p.scal
       Multiset.nodup_map_iff_of_injective (mul_right_injective₀ hc)]
 
 private theorem card_components_scale_eq (hκ : κ ≠ 0) (hk : 0 < k) (u : WeightedPlaneAndMonicCoefficients k d) (β : ℂ) (r : ℝ) :
-    Nat.card (ConnectedComponents ((u.scale_transfer_props κ).saturated_of_lift_base (ball (κ ^ k * β) (‖κ ^ k‖ * r) \ {κ ^ k * β}))) =
-      Nat.card (ConnectedComponents (u.saturated_of_lift_base (ball β r \ {β}))) := by
+    Nat.card (ConnectedComponents ((u.scale_transfer_props κ).separableRootLocus (ball (κ ^ k * β) (‖κ ^ k‖ * r) \ {κ ^ k * β}))) =
+      Nat.card (ConnectedComponents (u.separableRootLocus (ball β r \ {β}))) := by
   have hk₁ := pow_ne_zero k hκ
   have hk₂ := pow_ne_zero (k + 1) hκ
-  have e : u.saturated_of_lift_base (ball β r \ {β}) ≃ₜ (u.scale_transfer_props κ).saturated_of_lift_base (ball (κ ^ k * β) (‖κ ^ k‖ * r) \ {κ ^ k * β}) := by
+  have e : u.separableRootLocus (ball β r \ {β}) ≃ₜ (u.scale_transfer_props κ).separableRootLocus (ball (κ ^ k * β) (‖κ ^ k‖ * r) \ {κ ^ k * β}) := by
     refine ((Homeomorph.mulLeft₀ _ hk₁).prodCongr (Homeomorph.mulLeft₀ _ hk₂)).subtype fun z => ?_
     change _ ∧ _ ∧ _ ↔ (κ ^ k * z.1 ∈ _) ∧ ((u.scale_transfer_props κ).F (κ ^ k * z.1)).Separable ∧
       ((u.scale_transfer_props κ).F (κ ^ k * z.1)).IsRoot (κ ^ (k + 1) * z.2)

@@ -14,7 +14,7 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 variable (K : Type) {F : Type} [NormedField K] [Field F] [Algebra K F] (t : F) [HasAttainedConstantBound K t]
 local notation "ι" => algebraMap K F
 
-def encoding_of_combined_input : nuUnitBall K t := ⟨t, nu_t_le_one⟩
+def tInUnitBall : nuUnitBall K t := ⟨t, nu_t_le_one⟩
 variable {K t} in
 def IsConstant (g : nuUnitBall K t) : Prop := ∃ c : K, (g : F) = ι c
 
@@ -28,9 +28,9 @@ structure ReductionSystem where
   ker : ∀ g : nuUnitBall K t, nu2 K t g < 1 ↔ ∀ x, ρ x g = 0
   size_lt_one : ∀ g : nuUnitBall K t, IsConstant g → ∀ x, ρ x g = 0 → nu2 K t g < 1
   mem_C_iff : ∀ x z, z ∈ (G x).C ↔ ∃ g, IsConstant g ∧ z = ρ x g
-  rootAvoids : ∀ x, ρ x (encoding_of_combined_input K t) ∉ (G x).C
+  rootAvoids : ∀ x, ρ x (tInUnitBall K t) ∉ (G x).C
   Adj : nuUnitBall K t → (Σ x, (G x).D) → (Σ x, (G x).D) → Prop
-  adj : ∀ m e e', Adj m e e' → ∀ f ∈ [e, e'], (G f.1).v f.2 (ρ f.1 m) = max 1 ((G f.1).v f.2 (ρ f.1 (encoding_of_combined_input K t)))
+  adj : ∀ m e e', Adj m e e' → ∀ f ∈ [e, e'], (G f.1).v f.2 (ρ f.1 m) = max 1 ((G f.1).v f.2 (ρ f.1 (tInUnitBall K t)))
   conn : ∀ x, Relation.ReflTransGen (fun y z => ∃ m d d', Adj m ⟨y, d⟩ ⟨z, d'⟩) root x
 attribute [instance] ReductionSystem.instField13
 
@@ -47,7 +47,7 @@ theorem IsConstant.one2 : IsConstant (1 : nuUnitBall K t) := ⟨1, by simp⟩
 
 namespace ReductionSystem
 variable (R : ReductionSystem K t)
-abbrev T (x : R.V) : R.κ x := R.ρ x (encoding_of_combined_input K t)
+abbrev T (x : R.V) : R.κ x := R.ρ x (tInUnitBall K t)
 def Good (k : ℕ) (y : ∀ x, R.κ x) : Prop := (∀ x, (R.G x).H (R.T x) k (y x)) ∧
   ∀ m e e', R.Adj m e e' → ∃ g, IsConstant g ∧ ∀ f ∈ [e, e'], (R.G f.1).v f.2 (y f.1 / R.ρ f.1 m ^ k - R.ρ f.1 g) < 1
 variable {R} {j k : ℕ} {y z : ∀ x, R.κ x}
@@ -155,7 +155,7 @@ theorem Frame.one_le_base_indicator_sub_const (x : Φ.V) (c : K) : 1 ≤ (Φ.S x
   rw [this]
   refine le_trans ?_ (Finset.le_sup (b := 1) (by simp))
   simp
-theorem Frame.base_indicator_t_eq_one (x : Φ.V) : (Φ.S x).projectedUnitValuation t = 1 := le_antisymm (Φ.le x (encoding_of_combined_input K t)) (by simpa using Φ.one_le_base_indicator_sub_const x 0)
+theorem Frame.base_indicator_t_eq_one (x : Φ.V) : (Φ.S x).projectedUnitValuation t = 1 := le_antisymm (Φ.le x (tInUnitBall K t)) (by simpa using Φ.one_le_base_indicator_sub_const x 0)
 theorem Frame.base_indicator_eq_one_of_mem_one_t (x : Φ.V) {m : F} (h : m ∈ ({1, t} : Set F)) : (Φ.S x).projectedUnitValuation m = 1 := by
   rcases h with rfl | h
   · simp
@@ -199,7 +199,7 @@ def Frame.reduction6 (o : Φ.Good 1 fun _ => 1) : ReductionSystem K t where
       refine ih.tail ?_
       rcases le_total ((Φ.S y).w d t) 1 with a | a
       · exact ⟨1, d, d', h, Or.inl rfl, (map_one ((Φ.S y).w d)).trans (max_eq_left a).symm⟩
-      · exact ⟨encoding_of_combined_input K t, d, d', h, Or.inr rfl, (max_eq_right a).symm⟩
+      · exact ⟨tInUnitBall K t, d, d', h, Or.inr rfl, (max_eq_right a).symm⟩
 variable {Φ}
 theorem Frame.Good.le {k : ℕ} {Y : Φ.V → F} (a : Φ.Good k Y) (x : Φ.V) : (Φ.S x).projectedUnitValuation (Y x) ≤ 1 := by
   by_cases h : Nonempty (Φ.S x).Dir

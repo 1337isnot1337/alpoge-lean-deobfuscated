@@ -21,7 +21,7 @@ theorem nondegenerate_pair_neg_lift_translate (w : Setup2 L) {q q' : ℕ} [NeZer
     (X : SampleDomain → ResidueVector w.D q') (inputFamily : κ → SampleDomain → ResidueVector w.D q) (hU : Uniform2 (pair2 X fun o k => inputFamily k o)) :
     Uniform2 (pair2 X fun o k => w.shiftByIntegralVector 1 (inputFamily k) (fun o' => -w.galoisIntegerLift 1 X o') o) := by
   classical
-  let s : ResidueVector w.D q' → ResidueVector w.D q := fun x => coordReduce (w.right_independent_of_basis_change 1) q (-lift2 (w.right_independent_of_basis_change 1) x)
+  let s : ResidueVector w.D q' → ResidueVector w.D q := fun x => coordReduce (w.galoisConjugateBasis 1) q (-lift2 (w.galoisConjugateBasis 1) x)
   let e : ResidueVector w.D q' × (κ → ResidueVector w.D q) ≃ ResidueVector w.D q' × (κ → ResidueVector w.D q) :=
     { toFun := fun p => (p.1, fun k => p.2 k + s p.1)
       invFun := fun p => (p.1, fun k => p.2 k - s p.1)

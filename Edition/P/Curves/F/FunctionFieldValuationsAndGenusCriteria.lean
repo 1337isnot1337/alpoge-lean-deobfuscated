@@ -38,9 +38,9 @@ abbrev H (A B : Subalgebra k K) : Type := Quot (A ⊔ B).toSubmodule (A.toSubmod
 
 variable (k)
 
-def forall_mem_countable (Q : ValuationSubring K) (τ : K) : Submodule k K := Submodule.span k {f | Q.valuation f ≤ Q.valuation τ}
+def valuationBallSubmodule (Q : ValuationSubring K) (τ : K) : Submodule k K := Submodule.span k {f | Q.valuation f ≤ Q.valuation τ}
 
-def valuationQuotientDimension (Q : ValuationSubring K) (τ : K) : ℕ := finrank k (Quot (forall_mem_countable k Q 1) (forall_mem_countable k Q τ))
+def valuationQuotientDimension (Q : ValuationSubring K) (τ : K) : ℕ := finrank k (Quot (valuationBallSubmodule k Q 1) (valuationBallSubmodule k Q τ))
 
 def IsLocalParameterChoice (τ : ValuationSubring K → K) (S : Finset (ValuationSubring K)) : Prop := (∀ Q ∈ S, Over k Q) ∧
   ∀ Q, Over k Q → τ Q ≠ 0 ∧ τ Q ∈ Q ∧ (Q.valuation (τ Q) < 1 ↔ Q ∈ S)
@@ -78,8 +78,8 @@ def IntegralClosureChartProperties : Prop := ForAllPerfectFunctionFields fun k K
 def FieldProperties : Prop := ForAllPerfectFunctionFields fun k K _ _ _ => (∀ f : K, {W : ValuationSubring K | Over k W ∧ f ∉ W}.Finite) ∧
   (∀ f : K, (∀ W : ValuationSubring K, Over k W → f ∈ W) ↔ IsAlgebraic k f) ∧
   FiniteDimensional k (algebraicClosure k K) ∧ ∀ W : ValuationSubring K, Over k W →
-    (W ≠ ⊤ → IsDiscreteValuationRing W ∧ IsCoatom W) ∧ ∀ τ : K, (∀ f, f ∈ forall_mem_countable k W τ ↔ W.valuation f ≤ W.valuation τ) ∧
-      (τ ≠ 0 → FiniteDimensional k (Quot (forall_mem_countable k W 1) (forall_mem_countable k W τ)))
+    (W ≠ ⊤ → IsDiscreteValuationRing W ∧ IsCoatom W) ∧ ∀ τ : K, (∀ f, f ∈ valuationBallSubmodule k W τ ↔ W.valuation f ≤ W.valuation τ) ∧
+      (τ ≠ 0 → FiniteDimensional k (Quot (valuationBallSubmodule k W 1) (valuationBallSubmodule k W τ)))
 
 def PairChoiceIndependence : Prop := ForAllPerfectFunctionFields fun k K _ _ _ => ∀ A B A' B' : Subalgebra k K, CoveringAffinePair A B → CoveringAffinePair A' B' →
   Nonempty (H A B ≃ₗ[k] H A' B')

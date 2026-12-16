@@ -58,7 +58,7 @@ theorem controlled_approx_smul_comap_stack {σ : Type} [Fintype σ] [DecidableEq
 
 theorem controlled_approx_lift_comap {Γ Γ' : Type} [Fintype Γ] [Fintype Γ'] {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν)
     (pt : ℤ × ℤ) (t : ℝ≥0) (R : ℕ) (f : Γ' → Γ) (hf : isBalancedMap f) (z : Fin k → StructuralData w Γ) :
-    ControlledApprox (TransferCertificate.saturated_of_lift_base hν pt t R fun v => comap2 f hf (z v)) (comap2 f hf (TransferCertificate.saturated_of_lift_base hν pt t R z)) 0 := by
+    ControlledApprox (TransferCertificate.averagedStructuralData hν pt t R fun v => comap2 f hf (z v)) (comap2 f hf (TransferCertificate.averagedStructuralData hν pt t R z)) 0 := by
   intro X _
   exact (dist_self _).le
 
@@ -202,7 +202,7 @@ theorem exists_lift_stack_approx : ∃ c : ℕ, ∀ {w : ZeroEstimates.Setup2} {
     (le_max_left R₀ (Fintype.card (Φ × Fin (r + 1)) * roundingRadius h β r sc))
     (fun i => coordinateSetoid (Φ := Φ) (β := β) (r := r) (some (threePoints i)) Q (StructuralData.stack fun x => (J x).toRationalApproximantFamily.toStructuralData))
     (o := 2 * PrimePowerApproximation.lowDigitSum sc 5) fun i => SieveParams.FilteredShiftedMono.filteredShifted_mono_radius (hLastBound i) hG₀
-  have c2 := ControlledApprox.saturated_of_lift_base threePoints_injective admissiblePoint_threePoints (by norm_num) hLogHeightMulPos
+  have c2 := ControlledApprox.averagedStructuralData threePoints_injective admissiblePoint_threePoints (by norm_num) hLogHeightMulPos
     (max R₀ (Fintype.card (Φ × Fin (r + 1)) * roundingRadius h β r sc)) hControlledApprox
   have hTransferEstimate := LiftStackApprox.controlled_approx_lift_comap threePoints_injective (0, 1) t
     (max R₀ (Fintype.card (Φ × Fin (r + 1)) * roundingRadius h β r sc)) (splitByRowEquiv β r Φ Q) (TransferCertificate.uniform_fibers_equiv _)

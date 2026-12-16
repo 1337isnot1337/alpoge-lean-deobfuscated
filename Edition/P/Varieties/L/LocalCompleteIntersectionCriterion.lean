@@ -91,9 +91,9 @@ theorem exists_bounded_decomposition_translates (e : ℕ) {d : ℕ} {H : Fin c �
   simpa [σ] using this
 
 theorem exists_local_minor_of_bounded (hMembership8 : LocalAlgebraicityStatement) [Fintype J] {G : J → Poly2 N k} {x : Fin N → k} (hx : ∀ j, eval x (G j) = 0)
-    (h : ∀ e, ∃ (ι : Fin c → J) (κ : Fin c → Fin N), eval x (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0 ∧ ∀ j, ∃ q : Fin c ⊕ (Fin e → Fin N) → Poly2 N k,
+    (h : ∀ e, ∃ (ι : Fin c → J) (κ : Fin c → Fin N), eval x (jacobianMinor G ι κ) ≠ 0 ∧ ∀ j, ∃ q : Fin c ⊕ (Fin e → Fin N) → Poly2 N k,
       G j = ∑ i, q i * Sum.elim (G ∘ ι) (fun w : Fin e → Fin N => ∏ i, (X (w i) - C (x (w i)))) i) :
-    ∃ (ι : Fin c → J) (κ : Fin c → Fin N) (h : Poly2 N k), (∀ j, h * G j ∈ gen (G ∘ ι)) ∧ eval x (h * exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0 := by
+    ∃ (ι : Fin c → J) (κ : Fin c → Fin N) (h : Poly2 N k), (∀ j, h * G j ∈ gen (G ∘ ι)) ∧ eval x (h * jacobianMinor G ι κ) ≠ 0 := by
   classical
   choose ι κ a b using h
   obtain ⟨ι₀, inf⟩ := Finite.exists_infinite_fiber ι
@@ -116,7 +116,7 @@ theorem exists_local_minor_of_bounded (hMembership8 : LocalAlgebraicityStatement
     exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun j _ => h0 j) (a e₀)
 
 theorem isLocalCompleteIntersection_of_local_minors [IsAlgClosed k] {G : J → Poly2 N k} (h : ∀ x : Fin N → k, x ≠ 0 → (∀ j, eval x (G j) = 0) →
-    ∃ (ι : Fin c → J) (κ : Fin c → Fin N) (h : Poly2 N k), (∀ j, h * G j ∈ gen (G ∘ ι)) ∧ eval x (h * exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0) : IsLocalCompleteIntersection c G := by
+    ∃ (ι : Fin c → J) (κ : Fin c → Fin N) (h : Poly2 N k), (∀ j, h * G j ∈ gen (G ∘ ι)) ∧ eval x (h * jacobianMinor G ι κ) ≠ 0) : IsLocalCompleteIntersection c G := by
   intro K _ φ z hz
   by_contra! n
   refine hz.1 (funext fun l => ?_)

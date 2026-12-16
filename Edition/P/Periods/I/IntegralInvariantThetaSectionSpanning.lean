@@ -75,7 +75,7 @@ private theorem exists_galois_invariant_spanning_sections (s₀ : s ≠ 0) (hs :
   choose y y₁ y₂ using fun b a => show (G b).1 (withTensor a) ∈ (padicValuationSubring ι).toSubring.map e by
     convert mul_mem (show _ ∈ Subring.map e _ from ⟨_, root (hyPolar (hpq2 b.1) (s • a)), rfl⟩) (hκ (s • a + hpq2 b.1)) using 1
     rw [hε, mul_left_comm, withTensor_add2, ← Complex.ofReal_ratCast, ← sym_withTensor_eq_ratSymp, withTensor_nsmul2]
-    simp [G, translate_theta_eq_root_mul, translateWitt]
+    simp [G, scaledTranslatedTheta, translateWitt]
   have N₀ : s ^ 2 * k ^ 2 ≠ 0 := by have := X.ne_zero; positivity
   choose a a₁ a₂ using fun b => show ∃ a, (s ^ 2 * k ^ 2) • a ∈ X.lattice ∧ (G b).1 (withTensor a) ≠ 0 by
     by_contra! h

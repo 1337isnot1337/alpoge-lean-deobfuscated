@@ -68,7 +68,7 @@ theorem val_linear_combination2 {ι : Type} (s : Finset ι) (c : ι → Ω) (f :
       P.valuation_algebraMap_eq_one3 hC.existence3 hC.dualSpan hC.valZero hC.valMul]
 
 theorem mem_support_iff_val_eq_zero {E : Divisor2 Ω F} {a : F} (ha : a ∈ riemannRochSpace2 Ω E) (ha0 : a ≠ 0) (P : Place5 Ω F) :
-    P ∈ (isBetweenAt_of_affine Ω a + E).support ↔ P.val (a * P.uniformizer5 ^ E P) = 0 := by
+    P ∈ (principalDivisor Ω a + E).support ↔ P.val (a * P.uniformizer5 ^ E P) = 0 := by
   rw [Finsupp.mem_support_iff, Finsupp.add_apply, principal_divisor_apply2 hC.finiteSupport2 ha0,
     val_mul_uniformizer_eq_zero_iff hC ha ha0]
 
@@ -127,7 +127,7 @@ theorem unit_discriminant_atlas_reduction : GrowthFunctionReduction := by
     exact this
   have hMassMem2 := unit_discriminant_atlas_reduction.constantCombination_mem hmem relativeMass
   have hValAux := unit_discriminant_atlas_reduction.mem_support_iff_val_eq_zero hC hMassMem2 hs0
-  obtain ⟨supportPoint, hP2⟩ : (isBetweenAt_of_affine Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support.Nonempty := by
+  obtain ⟨supportPoint, hP2⟩ : (principalDivisor Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support.Nonempty := by
     rw [Finset.nonempty_iff_ne_empty, Ne, Finsupp.support_eq_empty]
     intro h
     have h1 := congrArg Divisor2.indexWeight h
@@ -135,7 +135,7 @@ theorem unit_discriminant_atlas_reduction : GrowthFunctionReduction := by
     rw [Divisor2.degree_add3, hC.gluingBound Ω F _ hs0, h0] at h1
     omega
   have := hC.liftExt Ω F
-  obtain ⟨freshPoint, hP1⟩ := Infinite.exists_notMem_finset (isBetweenAt_of_affine Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support
+  obtain ⟨freshPoint, hP1⟩ := Infinite.exists_notMem_finset (principalDivisor Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support
   have hWeightedSumNeZero2 : ∑ i, algebraMap L Ω (relativeMass i) * unit_discriminant_atlas_reduction.normalizedResidue S freshPoint i ≠ 0 := by
     rw [← unit_discriminant_atlas_reduction.val_constantCombination hC hmem relativeMass freshPoint]
     exact fun h => hP1 ((hValAux freshPoint).mpr h)
@@ -143,10 +143,10 @@ theorem unit_discriminant_atlas_reduction : GrowthFunctionReduction := by
   have hz : ∀ P : Place5 Ω F, ∃ z : S → L, z ≠ 0 ∧ ∀ l : S → L, l ⬝ᵥ z ≠ 0 →
       ∑ i, algebraMap L Ω (l i) • unit_discriminant_atlas_reduction.normalizedResidue S P i ≠ 0 := fun P => hA2 Ω (unit_discriminant_atlas_reduction.normalizedResidue S P) (hValNeZero P)
   choose xCoord4 hNoPole hzf using hz
-  obtain ⟨l1, hl1Spec⟩ := hA1 (exceptSet ∪ (isBetweenAt_of_affine Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support.image xCoord4) (by
+  obtain ⟨l1, hl1Spec⟩ := hA1 (exceptSet ∪ (principalDivisor Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support.image xCoord4) (by
     rw [Finset.mem_union, not_or, Finset.mem_image]
     exact ⟨hQBound, fun ⟨P, _, h⟩ => hNoPole P h⟩)
-  have hV1 : ∀ P ∈ (isBetweenAt_of_affine Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support,
+  have hV1 : ∀ P ∈ (principalDivisor Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support,
       ∑ i, algebraMap L Ω (l1 i) * unit_discriminant_atlas_reduction.normalizedResidue S P i ≠ 0 := fun P hP => by
     have := hzf P l1 (hl1Spec _ (Finset.mem_union_right _ (Finset.mem_image_of_mem xCoord4 hP)))
     simpa only [smul_eq_mul] using this
@@ -198,7 +198,7 @@ theorem unit_discriminant_atlas_reduction : GrowthFunctionReduction := by
     exact mul_ne_zero ((map_ne_zero _).mpr hc0) hPlaceCondition h1.symm
   have ham := unit_discriminant_atlas_reduction.constantCombination_mem hmem (fun i => relativeMass i + c * l1 i)
   refine ⟨fun i => relativeMass i + c * l1 i, unit_discriminant_atlas_reduction.constantCombination Ω S (fun i => relativeMass i + c * l1 i),
-    (isBetweenAt_of_affine Ω (unit_discriminant_atlas_reduction.constantCombination Ω S (fun i => relativeMass i + c * l1 i)) + divisorOfFinset Ω S).support, ?_, rfl, ?_, ?_⟩
+    (principalDivisor Ω (unit_discriminant_atlas_reduction.constantCombination Ω S (fun i => relativeMass i + c * l1 i)) + divisorOfFinset Ω S).support, ?_, rfl, ?_, ?_⟩
   ·
     intro z hz h
     have hDotAdd : (fun i => relativeMass i + c * l1 i) ⬝ᵥ z = relativeMass ⬝ᵥ z + c * (l1 ⬝ᵥ z) := by
@@ -216,14 +216,14 @@ theorem unit_discriminant_atlas_reduction : GrowthFunctionReduction := by
   ·
     refine ⟨ha0, ⟨_, rfl⟩, ?_⟩
     ext P
-    have hValShift : (isBetweenAt_of_affine Ω (unit_discriminant_atlas_reduction.constantCombination Ω S (fun i => relativeMass i + c * l1 i)) + divisorOfFinset Ω S) P =
+    have hValShift : (principalDivisor Ω (unit_discriminant_atlas_reduction.constantCombination Ω S (fun i => relativeMass i + c * l1 i)) + divisorOfFinset Ω S) P =
         P.order3 (unit_discriminant_atlas_reduction.constantCombination Ω S (fun i => relativeMass i + c * l1 i)) + divisorOfFinset Ω S P := by
       rw [Finsupp.add_apply, principal_divisor_apply2 hC.finiteSupport2 ha0]
     have hn := unit_discriminant_atlas_reduction.order_add_nonneg hC ham ha0 P
     have hle : P.order3 (unit_discriminant_atlas_reduction.constantCombination Ω S (fun i => relativeMass i + c * l1 i)) + divisorOfFinset Ω S P ≤ 1 := by
       by_contra hgt
       by_cases h1 : P.val (unit_discriminant_atlas_reduction.constantCombination Ω S l1 * P.uniformizer5 ^ divisorOfFinset Ω S P) = 0
-      · have hP : P ∉ (isBetweenAt_of_affine Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support := fun hP =>
+      · have hP : P ∉ (principalDivisor Ω (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass) + divisorOfFinset Ω S).support := fun hP =>
           hV1 P hP (by rw [← unit_discriminant_atlas_reduction.val_constantCombination hC hmem l1 P]; exact h1)
         have h0 : P.val (unit_discriminant_atlas_reduction.constantCombination Ω S relativeMass * P.uniformizer5 ^ divisorOfFinset Ω S P) ≠ 0 := fun h =>
           hP ((hValAux P).mpr h)

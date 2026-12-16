@@ -43,7 +43,7 @@ theorem gram_box_le_gram_add_error (U : LocalApproximationData h p ℓ A ρ o) (
     simp [BusemannSystem.reachableWithin]
   have he : 0 ≤ U.e := by
     have := U.bounded_images_form_sublattice.extensionBound _ hΛ _ (U.mem i).1
-    simpa only [BusemannSystem.auxiliary_structure_of_components, sub_self] using this
+    simpa only [BusemannSystem.busemannDifference, sub_self] using this
   have hε : 0 ≤ U.ε := (abs_nonneg _).trans (U.bounded_images_form_sublattice.hVariationBound _ hΛ _ (U.mem i).2.2.2)
   have hr : 0 ≤ U.r := (normOf_nonneg _).trans (U.covers3.1 _ (U.mem i).1).2
   have hκ := U.kappa_nonneg2

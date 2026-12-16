@@ -33,8 +33,8 @@ theorem exists_strip_cycle_indicator (monodromy_package_assembled : MonodromyCon
       walkEndpoint (Q.ε w) v g = walkEndpoint (Q.ε w) v (subsetWord {i | col i = t} ^ n))
     (hat : Q.R.at w {T | T.re ∈ Ioo (a t) (a (t + 1)) ∧ T.im < h'} = {i | col i = t})
     (hadm : IsSeparableRectangle w.1 (a t) (a (t + 1)) h') (j₀ : Fin k) :
-    ∃ e : ℂ × ℂ → ℂ, (∀ z ∈ w.1.saturated_of_lift_base {T | T.re ∈ Ioo (a t) (a (t + 1))},
-        ‖e z‖ ≤ 1 ∧ ∀ᶠ z' in 𝓝[w.1.saturated_of_lift_base univ] z, e z' = e z) ∧
+    ∃ e : ℂ × ℂ → ℂ, (∀ z ∈ w.1.separableRootLocus {T | T.re ∈ Ioo (a t) (a (t + 1))},
+        ‖e z‖ ≤ 1 ∧ ∀ᶠ z' in 𝓝[w.1.separableRootLocus univ] z, e z' = e z) ∧
       ∀ x ∈ Ioo (a t) (a (t + 1)), (∀ y, IsSeparableAt w.1 x y) → ∀ y j,
         e (⟨x, y⟩, Q.S.Y j (w.1, x, y)) = if (Q.S.M w.1 (a t) (a (t + 1)) h').SameCycle j₀ j then 1 else 0 := by
   classical

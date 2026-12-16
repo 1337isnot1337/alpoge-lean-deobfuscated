@@ -126,6 +126,6 @@ def LeftBaseConditionReduction : Prop := ThetaConeTangentParametrization → ∀
     ScaledThetaLiftExistence (fun g n => M₁ g n * M₂ g n * M₃ g n) G'
 def discriminantHeightBound3 : Prop := diagonalThetaFactorization → BoxEstimatesHold → ∀ M₁ M₂ G G', Lift G G' → (∀ g n, 2 ≤ g → 0 < M₂ g n) →
   AdmissibleConesExist G M₁ → GradientRelationsExist G → ConeDataSized G → ColumnExchangeHolds G → ScaledThetaLiftExistence M₂ G → UniformImportedBelow G →
-    thetaHeightDiscriminantBound2 (fun g n => M₁ (max g 2) * M₂ (max g 2) (exponent_le_vanishing_bound (max g 2) n)) fun g n M d => G' (g + n + M + d)
+    thetaHeightDiscriminantBound2 (fun g n => M₁ (max g 2) * M₂ (max g 2) (goodConditionParameter (max g 2) n)) fun g n M d => G' (g + n + M + d)
 
 end ArithmeticCore.AbelianHeights2.VectorFiltrationSystem

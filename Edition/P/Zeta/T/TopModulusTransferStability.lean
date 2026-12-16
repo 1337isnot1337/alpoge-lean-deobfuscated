@@ -132,7 +132,7 @@ theorem top_modulus_transfer_dist_le : ∀ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDen
         show ((((E.upper_companion r Y o j).val + E.P ^ r * (H o j).val : ℕ)) : ZMod E.top) =
           ((((E.upper_companion r Y' o j).val + E.P ^ r * (H o j).val : ℕ)) : ZMod E.top)
         rw [heq]
-      show lift2 (E.w.right_independent_of_basis_change 1) (E.liftWithHigh r Y H o) = lift2 (E.w.right_independent_of_basis_change 1) (E.liftWithHigh r Y' H o)
+      show lift2 (E.w.galoisConjugateBasis 1) (E.liftWithHigh r Y H o) = lift2 (E.w.galoisConjugateBasis 1) (E.liftWithHigh r Y' H o)
       rw [hx]))
   have hMismatchLeHalfTau : prob (fun o => E.w.galoisIntegerLift 1 (E.liftWithHigh r Y H) o ≠ E.w.galoisIntegerLift 1 (E.liftWithHigh r Y' H) o) ≤ E.sc.τ / 2 := by
     linarith [E.sc.tauPos]

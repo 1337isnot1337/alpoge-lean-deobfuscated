@@ -70,7 +70,7 @@ def StageEstimateFromAuxiliaryEstimates : Prop := TranslatedAboveMono → Copied
 def StageNormalizedDimensionGainBound : Prop := NormalizedGainProperties → TranslatedAboveMono → GridInterpolationBound Size2.exists_bounded_coeffs_det_ne_zero → ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (n s k : ℕ),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → 0 < n → n ≤ k → ScaleBounds3 ι κ Unit n s k →
   ∀ (p : ℕ) [Fact p.Prime] (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι)
-    (x : RuleParameters ι Unit s k) (N : ℝ) (dp : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ℝ) (dq : Fin s → Unit → ℝ),
+    (x : RuleParameters ι Unit s k) (N : ℝ) (dp : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ℝ) (dq : Fin s → Unit → ℝ),
     (∀ c, (ρ c).totalDegree ≤ k ∧ eval z (ρ c) = 0) →
     Size2.sz k < p → (Size2.sz k : ℝ) ≤ N → N ^ 3 ≤ p →
     (∀ i : Fin s, dp (.inr (.inl i)) (.inr (.inr (.inl (i, ())))) = dq i ()) → DegreeBalance x dq →
@@ -81,7 +81,7 @@ def WittNullSpaceVanishingFromStageBounds : Prop := NormalizedGainProperties →
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → 0 < n → n ≤ k → ScaleBounds3 ι κ Unit n s k →
   ∀ (p : ℕ) [Fact p.Prime] (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι)
     (g : ℕ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (x : RuleParameters ι Unit s k) (N : ℝ)
-    (dp : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ℝ) (dq : Fin s → Unit → ℝ),
+    (dp : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ℝ) (dq : Fin s → Unit → ℝ),
     (∀ c, (ρ c).totalDegree ≤ k ∧ eval z (ρ c) = 0) →
     Size2.sz k < p → (Size2.sz k : ℝ) ≤ N → N ^ 3 ≤ p →
     (∀ i : Fin s, dp (.inr (.inl i)) (.inr (.inr (.inl (i, ())))) = dq i ()) → DegreeBalance x dq →

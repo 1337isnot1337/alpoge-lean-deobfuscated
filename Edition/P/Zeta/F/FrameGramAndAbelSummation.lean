@@ -307,7 +307,7 @@ theorem gram_translated_eq_reversed_pairing (hU : IsOpen U) (hUI : U ⊆ admissi
     rfl
   have hXiEq : finiteShellPoint S (m + 1) (windowProfileFamily2 y U) (fun ω α => Z α ω) v = ξ Z (pascalShiftMatrix r (v : WittRing2 p)) (shiftIncrement (m + 1) y) :=
     calc finiteShellPoint S (m + 1) (windowProfileFamily2 y U) (fun ω α => Z α ω) v
-        = S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) (fun α ω => binomialMatrix ((v : ℤ) : ZMod (p ^ (m + 1))) (fun β => Z β ω) α)
+        = S.primePowerCombination (indicatorWeight U) (m + 1) (fun α ω => binomialMatrix ((v : ℤ) : ZMod (p ^ (m + 1))) (fun β => Z β ω) α)
             (shiftIncrement (m + 1) y) := cone_scaled_eq_lifting S hy hU hUI hE
       _ = ξ (fun α ω => binomialMatrix ((v : ℤ) : ZMod (p ^ (m + 1))) (fun β => Z β ω) α) 1 (shiftIncrement (m + 1) y) :=
           (hξ.2.base _ _ hE).symm

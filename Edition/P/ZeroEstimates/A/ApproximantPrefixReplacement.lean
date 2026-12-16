@@ -38,24 +38,24 @@ theorem replacePrefix_insertIndex (v : ℕ → SampleDomain → 𝓞 L) {r : ℕ
 
 end GridSection
 
-theorem dist_nu_sum_le (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet)
+theorem dist_nu_sum_le (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (C : ImportedChain g sc.n G.n τ₀ τ₁ ϑ) {c : ℕ} {p₀ : Place2 L} {G₀ e₀ ε₀ : ℝ}
     (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) (v : ℕ → SampleDomain → 𝓞 L) (moduli2 : ℕ → ℕ) [∀ j, NeZero (moduli2 j)]
     (shiftedFamily4 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (G.modulus_eq_step_mul_succ2 k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
     (hStep50 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc.ω τ' (moduli2 k) sc.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc.τ ε₀)
-    (hu : ∀ j < G.n, Uniform2 fun o => coordReduce (w.right_independent_of_basis_change 1) (moduli2 j) (v j o))
-    (hiv : ∀ j < G.n, w.galoisIntegerLift 1 (fun o => coordReduce (w.right_independent_of_basis_change 1) (moduli2 j) (v j o)) = v j)
+    (hu : ∀ j < G.n, Uniform2 fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o))
+    (hiv : ∀ j < G.n, w.galoisIntegerLift 1 (fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 j) (v j o)) = v j)
     (hStageComparison : ∀ k < G.n, ∀ x x' : w.W.M.F,
       w.IsGoodCombinedPoint sc (G.reindexedStepFamily C k) (G.replaceFamily v k (w.galoisIntegerLift 1 (G.X k))) x →
       w.IsGoodCombinedPoint sc (G.reindexedStepFamily C k) (G.replaceFamily v k (v k)) x' →
       dist ((w.stageFactor p₀).nu2 (g.β.toNNReal • x')) ((w.stageFactor p₀).nu2 (g.β.toNNReal • x)) ≤ g.β / sc.T) :
     dist ((w.stageFactor p₀).nu2 (g.β.toNNReal • coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 =>
-        (hStep50 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.right_independent_of_basis_change 1) (moduli2 indexAut2.1) (v indexAut2.1 o)))
+        (hStep50 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 indexAut2.1) (v indexAut2.1 o)))
       ((w.stageFactor p₀).nu2 (g.β.toNNReal • G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)) ≤
       G.n * g.β / sc.T := by
   classical
   have hD : (1 : ℝ) ≤ Fintype.card w.D := by
-    haveI := (w.right_independent_of_basis_change 1).index_nonempty
+    haveI := (w.galoisConjugateBasis 1).index_nonempty
     exact_mod_cast Fintype.card_pos
   have hcard := hF.card_le
   have hNRealNonneg : (0 : ℝ) ≤ G.n := Nat.cast_nonneg _
@@ -82,7 +82,7 @@ theorem dist_nu_sum_le (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : In
   let copyMaps : ∀ i, SampleDomain → ResidueVector w.D (q i) := fun i =>
     match i with
     | .inl p => G.X p.1
-    | .inr p => fun o => coordReduce (w.right_independent_of_basis_change 1) (moduli2 p.1) (v p.1 o)
+    | .inr p => fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 p.1) (v p.1 o)
   let sh : ℕ → Finset ((ℕ × (L ≃ₐ[ℚ] L)) ⊕ (ℕ × (L ≃ₐ[ℚ] L))) := fun h =>
     (Finset.range h ×ˢ Finset.univ).disjSum (Finset.Ico h G.n ×ˢ Finset.univ)
   let Q : ℕ → w.W.M.F := fun h => coneSum (sh h) fun i => (stepFamily i).Y (copyMaps i)
@@ -124,14 +124,14 @@ theorem dist_nu_sum_le (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : In
         simp only [replacePrefix, if_pos hj])
       hF.hEZeroPos hF.share hF.hScaledErrorLe2 hF.hOneLeGZero hF.hLogRatioLeT2 hN hF.hGrowthLeG
   let B : w.W.M.F := coneSum (Finset.range G.n ×ˢ Finset.univ) fun indexAut2 =>
-    (hStep50 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.right_independent_of_basis_change 1) (moduli2 indexAut2.1) (v indexAut2.1 o)
+    (hStep50 (G.n - indexAut2.1) indexAut2.1 indexAut2.2).Y fun o => coordReduce (w.galoisConjugateBasis 1) (moduli2 indexAut2.1) (v indexAut2.1 o)
   have hInitialStep : w.IsGoodCombinedPoint sc (G.reindexedStepFamily C 0) (G.replaceFamily v 0 (G.replacePrefix v 0 0)) B := by
     have hr : 0 < G.n := hnpos
     exact combined_point_is_good w G C hr hF.scaled_linear_term_le_fourth_pow (Finset.range G.n ×ˢ Finset.univ) Prod.fst Prod.snd
       (fun i hi => (Finset.mem_range.1 (Finset.mem_product.1 hi).1))
       (fun i _ j _ h h' => Prod.ext h h') (fun j hj τ' => ⟨(j, τ'), by simp [hj], rfl, rfl⟩)
       (fun p => moduli2 p.1) (fun p => hStep50 (G.n - p.1) p.1 p.2) hc hω
-      (fun p o => coordReduce (w.right_independent_of_basis_change 1) (moduli2 p.1) (v p.1 o))
+      (fun p o => coordReduce (w.galoisConjugateBasis 1) (moduli2 p.1) (v p.1 o))
       (fun p hp => hu p.1 (Finset.mem_range.1 (Finset.mem_product.1 hp).1))
       (G.replaceFamily v 0 (G.replacePrefix v 0 0))
       (fun p hp => by

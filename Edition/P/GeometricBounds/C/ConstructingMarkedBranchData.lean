@@ -47,18 +47,18 @@ theorem marked_branch_data_exists : MarkedBranchDataExistenceStep := by
   have hjl := hj k (d + 2) n (d + n + 2) hk (by omega)
   let joined : AdmissibleParameters2 k (d + 2) n → SeparableCoeffs (d + n + 2) := fun u => ⟨markedPolynomialCoeff _ u.1, (hjl.2 u.1).2.1 u.2⟩
   have hProdRoots : ∀ u : AdmissibleParameters2 k (d + 2) n, ∏ p, (X - C (R'.y (joined u) p)) =
-      (∏ i, (X - C (R.y u.saturated_of_lift_base.degreeSteps i))) * ∏ l, (X - C ((u.1.2 l).1)) := by
+      (∏ i, (X - C (R.y u.toRootMonodromyGood.degreeSteps i))) * ∏ l, (X - C ((u.1.2 l).1)) := by
     intro u
     have h1 : monicPolyOfCoeffs (joined u).1 = _ := R'.prod (joined u)
-    have h2 : monicPolyOfCoeffs u.1.1.2 = _ := R.prod u.saturated_of_lift_base.degreeSteps
+    have h2 : monicPolyOfCoeffs u.1.1.2 = _ := R.prod u.toRootMonodromyGood.degreeSteps
     rw [← h1, ← h2]
     exact (hjl.2 u.1).1
   have hsep : ∀ u : AdmissibleParameters2 k (d + 2) n,
-      ((∏ i, (X - C (R.y u.saturated_of_lift_base.degreeSteps i))) * ∏ l, (X - C ((u.1.2 l).1))).Separable := by
+      ((∏ i, (X - C (R.y u.toRootMonodromyGood.degreeSteps i))) * ∏ l, (X - C ((u.1.2 l).1))).Separable := by
     intro u
     rw [← hProdRoots u, ← R'.prod (joined u)]
     exact (joined u).2
-  have hGadgetEntry : ∀ (u : AdmissibleParameters2 k (d + 2) n) i, ∃ p, R'.y (joined u) p = R.y u.saturated_of_lift_base.degreeSteps i :=
+  have hGadgetEntry : ∀ (u : AdmissibleParameters2 k (d + 2) n) i, ∃ p, R'.y (joined u) p = R.y u.toRootMonodromyGood.degreeSteps i :=
     fun u i => (mem_roots_combined_iff (hProdRoots u) _).2 (Or.inl ⟨i, rfl⟩)
   have hInputEntry : ∀ (u : AdmissibleParameters2 k (d + 2) n) l, ∃ p, R'.y (joined u) p = (u.1.2 l).1 :=
     fun u l => (mem_roots_combined_iff (hProdRoots u) _).2 (Or.inr ⟨l, rfl⟩)
@@ -66,14 +66,14 @@ theorem marked_branch_data_exists : MarkedBranchDataExistenceStep := by
   choose m hm using hInputEntry
   have hmono : ∀ u, StrictMono (j₀ u) := by
     intro u i i' hii'
-    have := R.sorted u.saturated_of_lift_base.degreeSteps hii'
+    have := R.sorted u.toRootMonodromyGood.degreeSteps hii'
     simp only at this
     rw [← hBranch12 u i, ← hBranch12 u i'] at this
     exact (R'.sorted (joined u)).lt_iff_lt.1 this
   choose vertex2 hvx using fun (u : AdmissibleParameters2 k (d + 2) n) l =>
     (hv k (d + 2) S u.1.1 hk (u.1.2 l) (u.2.2.1 l)).1.exists
   let ε' : AdmissibleParameters2 k (d + 2) n → Fin (d + n + 2) → Sym2 (Fin k) := fun u p =>
-    if h : ∃ i, j₀ u i = p then ε u.saturated_of_lift_base h.choose
+    if h : ∃ i, j₀ u i = p then ε u.toRootMonodromyGood h.choose
     else if h' : ∃ l, m u l = p then s(vertex2 u h'.choose, vertex2 u h'.choose) else s(⟨0, hk⟩, ⟨0, hk⟩)
   have hjm : ∀ u i l, j₀ u i ≠ m u l := by
     intro u i l h
@@ -83,7 +83,7 @@ theorem marked_branch_data_exists : MarkedBranchDataExistenceStep := by
     intro u l l' h
     apply u.2.2.2
     simp only [← hm, h]
-  have hEdgeOld : ∀ u i, ε' u (j₀ u i) = ε u.saturated_of_lift_base i := by
+  have hEdgeOld : ∀ u i, ε' u (j₀ u i) = ε u.toRootMonodromyGood i := by
     intro u i
     have h : ∃ i', j₀ u i' = j₀ u i := ⟨i, rfl⟩
     simp only [ε', h, ↓reduceDIte]
@@ -110,7 +110,7 @@ theorem marked_branch_data_exists : MarkedBranchDataExistenceStep := by
     · rintro ⟨l, rfl⟩ ⟨i, hi⟩
       exact hjm u i l hi
   · intro u
-    refine ⟨fun i => ⟨hEdgeOld u i, (hε u.saturated_of_lift_base).1.1 i⟩, ?_⟩
+    refine ⟨fun i => ⟨hEdgeOld u i, (hε u.toRootMonodromyGood).1.1 i⟩, ?_⟩
     intro p hp
     simp only [OrderEmbedding.coe_ofStrictMono, mem_range] at hp
     by_cases h' : ∃ l, m u l = p

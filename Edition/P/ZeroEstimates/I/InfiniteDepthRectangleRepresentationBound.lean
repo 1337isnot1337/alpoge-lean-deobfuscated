@@ -46,8 +46,8 @@ private theorem modulus_lower_bound_of_exponent_le {c c' : ℕ} (hcc : c ≤ c')
   exact (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeBetaT6 hcc) hY).trans hq
 
 private theorem conditional_entropy_error_mono_left {x y T : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1 / 2) (hT : 0 ≤ T) :
-    conditionalEntropy_le_error_bound x T ≤ conditionalEntropy_le_error_bound y T := by
-  unfold conditionalEntropy_le_error_bound
+    entropyScale x T ≤ entropyScale y T := by
+  unfold entropyScale
   apply Real.sqrt_le_sqrt
   have hb : Real.binEntropy x ≤ Real.binEntropy y :=
     Real.binEntropy_strictMonoOn.monotoneOn ⟨hx, by norm_num; linarith⟩ ⟨hx.trans hxy, by norm_num; linarith⟩ hxy
@@ -64,7 +64,7 @@ private theorem bin_entropy_le_three_mul_sqrt {x : ℝ} (h0 : 0 ≤ x) (h1 : x �
   linarith
 
 private theorem conditional_entropy_error_le_inv_pow3 {T τ : ℝ} (hT : 100 ≤ T) (h0 : 0 ≤ τ) (hτ : τ ≤ 30 * (T ^ 40)⁻¹) :
-    conditionalEntropy_le_error_bound τ (2 * T) ≤ 5 * (T ^ 10)⁻¹ := by
+    entropyScale τ (2 * T) ≤ 5 * (T ^ 10)⁻¹ := by
   have hTPos4 : 0 < T := by linarith
   set u : ℝ := (T ^ 10)⁻¹ with hu
   have hu0 : 0 < u := by positivity
@@ -92,7 +92,7 @@ private theorem conditional_entropy_error_le_inv_pow3 {T τ : ℝ} (hT : 100 ≤
       _ = u ^ 2 * (60 * (u ^ 2 * T)) := by ring
       _ ≤ u ^ 2 * 1 := by gcongr; linarith
       _ = u ^ 2 := by ring
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   rw [Real.sqrt_le_left (by positivity)]
   nlinarith
 
@@ -281,11 +281,11 @@ theorem exists_harmonic_decomposition_norm_bounds (hH : BandApproximantExists) (
     unfold entropyErrorBudget
     rw [ST.hFieldsEq.2.2.2.2]
     have ht := ST.τ''.2.2.1
-    calc conditionalEntropy_le_error_bound (2 * (4 * (sc.T ^ 40)⁻¹) + 2 * ST.scale10.τ) (2 * sc.T) ≤ conditionalEntropy_le_error_bound (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) :=
+    calc entropyScale (2 * (4 * (sc.T ^ 40)⁻¹) + 2 * ST.scale10.τ) (2 * sc.T) ≤ entropyScale (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) :=
           conditional_entropy_error_mono_left (by positivity) (by linarith) (by linarith) (by linarith)
       _ ≤ 5 * (sc.T ^ 10)⁻¹ := conditional_entropy_error_le_inv_pow3 hT (by positivity) le_rfl
   have hF := conditional_entropy_error_le_inv_pow3 hT (by positivity : (0 : ℝ) ≤ 30 * (sc.T ^ 40)⁻¹) le_rfl
-  have hF0 : 0 ≤ conditionalEntropy_le_error_bound (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) := Real.sqrt_nonneg _
+  have hF0 : 0 ≤ entropyScale (30 * (sc.T ^ 40)⁻¹) (2 * sc.T) := Real.sqrt_nonneg _
   have hErrorEstimate := total_error_le_half_scaled_weight hT g.betaPos (Nat.cast_nonneg _) hcard hzBound s₀.2 hSZeroLeBetaT ST.e'' hPhiNonneg5 hΦ hF0 hF
     (η := Fintype.card σ * g.β / sc.T ^ 3) rfl
   have hsum : ∑ α, ((S α).cappedRectangleSumAboveCutoff (hi α) (s α) P - g.β / (2 * sc.T)) =

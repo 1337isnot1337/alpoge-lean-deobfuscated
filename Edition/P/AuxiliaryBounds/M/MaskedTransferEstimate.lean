@@ -192,9 +192,9 @@ theorem masked_transfer_estimate (hW : StandardWindowConventions) (hT : 1 ≤ T)
   have hBZeroLe : ∀ α, ∀ μ ∈ AuxiliaryTheory.CoordinateModels.admissibleInterval p, b α 0 μ ≤ scale12.toNNReal := fun α μ _ => by
     rw [← NNReal.coe_le_coe, hScaleToNNReal]; exact hLowerBound17 α 0 μ
   have hε0 : (0 : ℝ) ≤ 8 * c * τ := by positivity
-  set distBound3 : ℝ := 4 * (scale12.toNNReal : ℝ) * (√(c : ℝ) * conditionalEntropy_le_error_bound (8 * c * τ) (n * Real.log p)) with hDetBound8
+  set distBound3 : ℝ := 4 * (scale12.toNNReal : ℝ) * (√(c : ℝ) * entropyScale (8 * c * τ) (n * Real.log p)) with hDetBound8
   set scaledRadius : ℝ := (scale12.toNNReal : ℝ) * √((c : ℝ) * n * Real.log p) with hRadiusDef4
-  have hDetNonneg : 0 ≤ distBound3 := by rw [hDetBound8, conditionalEntropy_le_error_bound]; positivity
+  have hDetNonneg : 0 ≤ distBound3 := by rw [hDetBound8, entropyScale]; positivity
   have hLevelNonneg2 : 0 ≤ scaledRadius := by rw [hRadiusDef4]; positivity
   have hdist : ∀ w, dist (extendByZeroAtInfinity2 x w) (extendByZeroAtInfinity2 x'' w) ≤ distBound3 := by
     intro w
@@ -337,19 +337,19 @@ theorem masked_transfer_estimate (hW : StandardWindowConventions) (hT : 1 ≤ T)
     rw [hu, MetricCone.normOf_smul, ht]
     have := mul_le_mul (hlh.trans hhi) hPartitionNormLe hF0 hScaleNonneg
     linarith only [this]
-  have hErrorNonneg : 0 ≤ conditionalEntropy_le_error_bound (8 * c * τ) (3 * T ^ 2) := Real.sqrt_nonneg _
+  have hErrorNonneg : 0 ≤ entropyScale (8 * c * τ) (3 * T ^ 2) := Real.sqrt_nonneg _
   have hSqrtCLeT : √(c : ℝ) ≤ T := by
     calc √(c : ℝ) ≤ √(T ^ 2) := Real.sqrt_le_sqrt (hcard.trans (le_self_pow₀ hT two_ne_zero))
       _ = T := Real.sqrt_sq hTPos4
-  have hErrorLogPLe : conditionalEntropy_le_error_bound (8 * c * τ) (n * Real.log p) ≤ conditionalEntropy_le_error_bound (8 * c * τ) (3 * T ^ 2) := by
-    unfold conditionalEntropy_le_error_bound
+  have hErrorLogPLe : entropyScale (8 * c * τ) (n * Real.log p) ≤ entropyScale (8 * c * τ) (3 * T ^ 2) := by
+    unfold entropyScale
     have hTSqLe6 : T ≤ T ^ 2 := le_self_pow₀ hT two_ne_zero
     have hNLogPLe : (n : ℝ) * Real.log p ≤ 3 * T ^ 2 := by linarith only [hn, hTSqLe6, hT]
     have hEpsilonMulLe := mul_le_mul_of_nonneg_left hNLogPLe hε0
     exact Real.sqrt_le_sqrt (by linarith only [hEpsilonMulLe])
-  have hDetLe : distBound3 ≤ 4 * scale12 * T * conditionalEntropy_le_error_bound (8 * c * τ) (3 * T ^ 2) := by
+  have hDetLe : distBound3 ≤ 4 * scale12 * T * entropyScale (8 * c * τ) (3 * T ^ 2) := by
     rw [hDetBound8, hScaleToNNReal]
-    have : √(c : ℝ) * conditionalEntropy_le_error_bound (8 * c * τ) (n * Real.log p) ≤ T * conditionalEntropy_le_error_bound (8 * c * τ) (3 * T ^ 2) :=
+    have : √(c : ℝ) * entropyScale (8 * c * τ) (n * Real.log p) ≤ T * entropyScale (8 * c * τ) (3 * T ^ 2) :=
       mul_le_mul hSqrtCLeT hErrorLogPLe (Real.sqrt_nonneg _) hTPos4
     have h4 := mul_le_mul_of_nonneg_left this (by positivity : (0 : ℝ) ≤ 4 * scale12)
     linarith only [h4]

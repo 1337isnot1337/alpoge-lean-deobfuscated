@@ -18,7 +18,7 @@ theorem system_of_basic_valuation_data (h : WithRecursionBounds) : CurveHeightHy
       ⟨f⁻¹, .inr rfl, a, fun b => hf (IsAlgebraic.inv_iff.1 b)⟩
   obtain ⟨G, g1, g2⟩ := h.finite K L W hW φ tr
   have l := l1 φ m mU
-  have cl : hScaleBound10 W.toSubring φ ≤ compare_of_coordinate_dependence W f (compositeValuationSubring W x) := fun z hz =>
+  have cl : hScaleBound10 W.toSubring φ ≤ localizedCoordinateSubring W f (compositeValuationSubring W x) := fun z hz =>
     (l z).2 ⟨1, Subring.one_mem _, map_one _, by rwa [one_mul]⟩
   have gc : gen W.toSubring {φ} ≤ hScaleBound10 W.toSubring φ := fun z hz =>
     mem_integralClosureOfGenerator_iff.2 (isIntegral_algebraMap (x := (⟨z, hz⟩ : gen W.toSubring {φ})))

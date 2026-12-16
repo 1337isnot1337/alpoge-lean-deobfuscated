@@ -52,14 +52,14 @@ theorem mass_le_one : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : Infini
   have hCert : TransferCertificate.admissiblePoint (![0, 1, 2] : Fin 3 → ℤ) (1, 0) := ⟨by decide, fun v => by simp⟩
   set gradedFamilies : Fin 3 → StructuralData w (weightedSimplex (uncurryFinset E) N) := fun i =>
     StructuralData.smul (nodeWeight (nodeChoices i)) (filterFamily (w := w) m (nodeChoices i) (gridLiftInt (uncurryFinset E) N)) with hzAux
-  set gramValue := pairing2 ((TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R gradedFamilies).Y X) negB with hLowerEst2
+  set gramValue := pairing2 ((TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R gradedFamilies).Y X) negB with hLowerEst2
   have hA : ((3 : ℝ) * ϖ)⁻¹ * ∑ i, pairing2 (LocalModels.normalizeTrunc R (ϖ • (gradedFamilies i).Y X)) negB ≤ gramValue := by
     have h := SaturatedLifts.avg_gram_le_gram_lift three_injective hCert hVarpiPos R gradedFamilies X negB hNegBFirstMomentZero
     have e : ((Nat.succ 2 : ℕ) : ℝ) = 3 := by norm_num
     rw [e] at h
     exact h
   have hGramNegBEqTriple : pairing2 ((simplexFamily (w := w) (uncurryFinset E) N ϖ R).Y X) negB = 3 * gramValue := by
-    have e : (simplexFamily (w := w) (uncurryFinset E) N ϖ R).Y X = (3 : ℝ≥0) • (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R gradedFamilies).Y X := rfl
+    have e : (simplexFamily (w := w) (uncurryFinset E) N ϖ R).Y X = (3 : ℝ≥0) • (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R gradedFamilies).Y X := rfl
     rw [e, inner_smul_left2, hLowerEst2]
     norm_num
   have hWeightedGram : ∀ i : Fin 3, (ϖ : ℝ) * ((nodeWeight (nodeChoices i) : ℝ) * pairing2 ((filterFamily (w := w) m (nodeChoices i)

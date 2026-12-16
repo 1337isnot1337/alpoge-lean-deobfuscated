@@ -59,16 +59,16 @@ theorem card_div_upsilon_le (E : ZeroDensityData2 L) (hc : 1 ≤ E.depth6) (hZT 
   nlinarith
 
 theorem modular_sub_eq_transvection (E : ZeroDensityData2 L) {q q' : ℕ} (X : SampleDomain → ResidueVector E.w.D q) (Y : SampleDomain → ResidueVector E.w.D q') :
-    subCastVal X Y = E.w.shiftByIntegralVector 1 X ((fun y => -lift2 (E.w.right_independent_of_basis_change 1) y) ∘ Y) := by
+    subCastVal X Y = E.w.shiftByIntegralVector 1 X ((fun y => -lift2 (E.w.galoisConjugateBasis 1) y) ∘ Y) := by
   funext o j
   show X o j - (((Y o j).val : ℕ) : ZMod q) =
-    X o j + (((E.w.right_independent_of_basis_change 1).repr (-lift2 (E.w.right_independent_of_basis_change 1) (Y o)) j : ℤ) : ZMod q)
+    X o j + (((E.w.galoisConjugateBasis 1).repr (-lift2 (E.w.galoisConjugateBasis 1) (Y o)) j : ℤ) : ZMod q)
   rw [map_neg, Finsupp.neg_apply, E.w.repr_integerLift2 1]
   push_cast
   ring
 
 theorem max_coord_neg_lift_le (E : ZeroDensityData2 L) {q : ℕ} [NeZero q] (y : ResidueVector E.w.D q) :
-    maxCoordAbs (E.w.right_independent_of_basis_change 1) (-lift2 (E.w.right_independent_of_basis_change 1) y) ≤ q := by
+    maxCoordAbs (E.w.galoisConjugateBasis 1) (-lift2 (E.w.galoisConjugateBasis 1) y) ≤ q := by
   unfold maxCoordAbs
   refine Finset.sup_le fun j _ => ?_
   rw [map_neg, Finsupp.neg_apply, E.w.repr_integerLift2 1, Int.natAbs_neg, Int.natAbs_natCast]

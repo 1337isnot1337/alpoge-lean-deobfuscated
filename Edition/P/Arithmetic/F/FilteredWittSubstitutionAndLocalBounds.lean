@@ -462,11 +462,11 @@ theorem local_stage_coefficient_bound : LocalStageCoefficientBound := by
     (fun i => hC.elements.2.2 (some j) f (Sum.inl (Sum.inr i))) hCells6 hI
   rw [hExponentSplit] at hJoinShiftedUnit
   refine SetLike.le_def.mp (sup_le_sup_right (mul_le_mul_right ?_ _) _) hJoinShiftedUnit
-  have hsub := (hL p K (m + 1) _ S (P.int_matrix_ext_of_mod_mul_vec z (some j) f)).2.2.2.2.2.2.2 _
+  have hsub := (hL p K (m + 1) _ S (P.variableAssignment z (some j) f)).2.2.2.2.2.2.2 _
     (Sum.elim (Sum.elim (fun o : Option (Fin s ⊕ Fin r) => o.elim (z.u (P.shape f).real) (z.u' f))
         (z.t f))
       (z.y j f)) 1 ((k + 2) ^ 10 : ℕ) fun l => by
-        rw [Nat.cast_one]; exact (hL p K (m + 1) _ S (P.int_matrix_ext_of_mod_mul_vec z (some j) f)).2.2.2.1 (Sum.inl l)
+        rw [Nat.cast_one]; exact (hL p K (m + 1) _ S (P.variableAssignment z (some j) f)).2.2.2.1 (Sum.inl l)
   simpa using hsub
 
 end ArithmeticCore.FixedDegree2

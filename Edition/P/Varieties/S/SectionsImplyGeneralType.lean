@@ -26,7 +26,7 @@ theorem general_type_of_sections : CoreFoundations → HasFrameWitness → Secti
   obtain ⟨ι, κ, s, -, n0⟩ := hDProp.2.1 R _ x on
   rw [eval₂_mul] at n0
   have ex : ∀ i, ∃ g, ∀ v, aeval x (h i v) = g * (x v.1 ^ (e + m * (n + 1)) * ρ v.2 ^ m) := fun i =>
-    ThreeTermEstimates.forms2 (M := fun a => aeval x (exists_eval_det_ne_zero_of_indep G a κ)) (H := fun v => aeval x (h i v)) (fun a b => r₁ a b κ) r₂ (u := (l₀, ι)) x0 (right_ne_zero_of_mul n0) fun v => by
+    ThreeTermEstimates.forms2 (M := fun a => aeval x (jacobianMinor G a κ)) (H := fun v => aeval x (h i v)) (fun a b => r₁ a b κ) r₂ (u := (l₀, ι)) x0 (right_ne_zero_of_mul n0) fun v => by
       have := va _ ((LocalCompleteIntersection.mem_saturation_iff_vanishes o hDProp.2.1 _).2 ((hh i v).2 (l₀, ι) κ))
       simp only [crossMinorDifference, map_sub, map_mul, map_pow, aeval_X] at this
       exact this

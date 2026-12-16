@@ -36,12 +36,12 @@ namespace TowerIndex
 
 private theorem log_abs_auxiliary_component (𝓜 : Construction6.FrameSpecialization γ s Φ B) (κ : TowerIndex Φ B s) (l D : ℕ)
     (w : AbsoluteValue F ℝ) (v : Φ → F) (u : Bool → Fˣ) (hWitness : ∀ g, v g * v (𝓜.inv g) = 1) :
-    Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock κ.frame))) +
+    Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock κ.frame))) +
       D * Real.log (w (v κ.top)) + κ.N * -Real.log (w (u κ.side : F)) := by
   have ha := abs_value_pos 𝓜 w hWitness (𝓜.twistedBlock κ.frame)
   have hb := abs_value_pos 𝓜 w hWitness κ.top
   have hc : 0 < w (u κ.side : F) := w.pos_iff.2 (Units.ne_zero _)
-  simp only [auxiliary_structure_of_components, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val, map_mul,
+  simp only [evalFrameMonomial, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val, map_mul,
     map_pow, map_inv₀]
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
     Real.log_pow, Real.log_pow, Real.log_pow, Real.log_inv]
@@ -75,15 +75,15 @@ theorem TowerIndex.exists_bounded_stage_with_log_bounds (γ Φ B : Type) (s : �
     (hWitness : ∀ g, v g * v (𝓜.inv g) = 1) (hf : ∀ g, w (v g) ≤ w (v f)) (hu : w (u j : F) ≤ 1) :
     (w (u j : F) < 1 → Real.log (w (v f)) ≤ A * -Real.log (w (u j : F)) →
       ∃ κ : TowerIndex Φ B s, κ.IsAdmissible5 l c W A ∧ (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧
-        Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤
+        Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) ≤
           l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f)) + W * -Real.log (w (u j : F))) ∧
     ((∀ i, w (v (𝓜.fr β i)) = 1) → ∃ κ : TowerIndex Φ B s, κ.IsAdmissible5 l c W A ∧
       (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧
-      Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f))) ∧
+      Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) + D * Real.log (w (v f))) ∧
     (w (u j : F) < 1 → Real.log (w (v f)) ≤ A * -Real.log (w (u j : F)) →
       (∀ i, ∃ e : ℤ, w (v (𝓜.fr β i)) = w (u j : F) ^ e) →
       ∃ κ : TowerIndex Φ B s, κ.IsAdmissible5 l c W A ∧
-      (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧ Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) ≤
+      (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧ Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) ≤
         l * (Real.log (w (v (𝓜.twistedBlock β))) + -Real.log (w (u j : F))) +
           (D + c + s) * Real.log (w (v f))) := by
   have hpos := abs_value_pos 𝓜 w hWitness
@@ -96,7 +96,7 @@ theorem TowerIndex.exists_bounded_stage_with_log_bounds (γ Φ B : Type) (s : �
   have hρ : 0 < w (u j : F) := w.pos_iff.2 (Units.ne_zero _)
   have hExistsAdmissible : (∀ i, w (v (𝓜.fr β i)) = 1) → ∃ κ : TowerIndex Φ B s, κ.IsAdmissible5 l c W A ∧
       (∀ i, w (κ.expTower 𝓜 v u i) ≤ 1) ∧
-      Real.log (w (κ.auxiliary_structure_of_components 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) +
+      Real.log (w (κ.evalFrameMonomial 𝓜 l D v u)) = l * Real.log (w (v (𝓜.twistedBlock β))) +
           D * Real.log (w (v f)) := by
     intro hξ
     refine ⟨⟨β, f, j, 0, 0, 0⟩, ⟨fun i => by simp, Or.inl ⟨rfl, rfl, rfl⟩⟩,

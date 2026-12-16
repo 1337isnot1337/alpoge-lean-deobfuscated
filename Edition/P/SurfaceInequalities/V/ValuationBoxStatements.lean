@@ -24,7 +24,7 @@ def TracePolyRepresents (X : Frame k K) (φ : K) : Prop := aeval (AdjoinSimple.g
 
 def fiberResidueSum (X : Frame k K) (c : k) (η : K) : k := ∑ᶠ (y : Place5 k K) (_ : y.OrderAtLeast3 1 (X.x - algebraMap k K c)), X.residue4 y η
 
-def is_fraction_ring_of_adjoin_eq_top2 {s : ℕ} (b r : Fin s → k) : k[X] := ∑ i, C (r i) * ∏ j ∈ Finset.univ.erase i, (Polynomial.X - C (b j))
+def partialFractionNumerator {s : ℕ} (b r : Fin s → k) : k[X] := ∑ i, C (r i) * ∏ j ∈ Finset.univ.erase i, (Polynomial.X - C (b j))
 
 structure GaussNormProperties (β : Valuation k ℝ≥0) (c : k) (ρ : ℝ) : Prop where
   coeff : ∀ p j, β ((taylor c p).coeff j) * ρ ^ j ≤ taylorGaussNorm (valuationReal β) p c ρ
@@ -81,8 +81,8 @@ def ResidueSumRelations : Prop := ForAllCoveredFrames fun k K _ _ _ X _ b => ∀
   ∑ᶠ (y : Place5 k K) (_ : y.OrderAtLeast3 1 (X.x - algebraMap k K c)), y.val η = ∑ i, fiberResidueSum X (b i) η / (c - b i)
 
 def TracePolynomialAndPairingIdentities : Prop := ForAllCoveredFrames fun _ _ _ _ _ X _ b => ∀ η ∈ X.R 2 0, TracePolyRepresents X (η * exists_conjugating X b) ∧
-  translateWitt X (η * exists_conjugating X b) = is_fraction_ring_of_adjoin_eq_top2 b (fun i => fiberResidueSum X (b i) η) ∧
-  translateWitt X (η * exists_conjugating X b ^ 2) = is_fraction_ring_of_adjoin_eq_top2 b (fun i => fiberResidueSum X (b i) η) * ∏ j, (Polynomial.X - C (b j)) ∧
+  translateWitt X (η * exists_conjugating X b) = partialFractionNumerator b (fun i => fiberResidueSum X (b i) η) ∧
+  translateWitt X (η * exists_conjugating X b ^ 2) = partialFractionNumerator b (fun i => fiberResidueSum X (b i) η) * ∏ j, (Polynomial.X - C (b j)) ∧
   ∀ u, pair2 X b u η = ∑ i, u i * fiberResidueSum X (b i) η
 
 def PairingDerivativeFormula : Prop := ForAllCoveredFrames fun k K _ _ _ X _ b => ∀ (d : Derivation ℤ k k) (a : Derivation ℤ K K), ExtendsDerivation d a →
@@ -128,7 +128,7 @@ def ShiftChainCondition : Prop := ForAllCoveredFrames fun k _ _ _ _ X _ _ => ∀
   IsGaussValuationAt β X.x c ρ ν → ∀ u, (β (N.factorial : k) : ℝ) ^ N ^ 2 * ν (X.D u) * ρ ≤ ν u
 
 def PartialFractionSumBound : Prop := ∀ (k : Type) [Field k] (β : Valuation k ℝ≥0) (s : ℕ) (b r : Fin s → k) (c : k), ∀ ρ > (0 : ℝ),
-  β (∑ i with β (b i - c) < ρ, r i) * ∏ j, max ρ (β (c - b j)) ≤ ρ * taylorGaussNorm (valuationReal β) (is_fraction_ring_of_adjoin_eq_top2 b r) c ρ
+  β (∑ i with β (b i - c) < ρ, r i) * ∏ j, max ρ (β (c - b j)) ≤ ρ * taylorGaussNorm (valuationReal β) (partialFractionNumerator b r) c ρ
 
 def ResidueSumNormBound : Prop := ForAllCoveredFrames fun k _ _ _ _ X _ b => ∀ β : Valuation k ℝ≥0, ∀ η ∈ X.R 2 0, ∀ c, ∀ ρ > (0 : ℝ),
   β (∑ i with β (b i - c) < ρ, fiberResidueSum X (b i) η) * ρ ≤ auxiliaryImage (valuationReal β) X b 2 η c ρ ∧
@@ -154,12 +154,12 @@ def PairingValueSmall : Prop := ForAllCoveredFrames fun k _ _ _ _ X s b => ∀ �
   (∀ i j l, β (b i - b j) = β (b i - b l) → β (dividedDifference4 b u (i, j) - dividedDifference4 b u (i, l)) < 1) → β (pair2 X b u η) < 1
 
 def DeterminantSupCharacterization : Prop := ∀ (k : Type) [Field k] (v : k → ℝ) (s r : ℕ) (b : Fin s → k) (u : Fin r → Fin s → k) (n : ℕ),
-  (∀ a, 0 ≤ v a) → v 1 = 1 → 0 ≤ exists_prime_valuation_of_not_integral v b u n ∧ ∀ y : ℝ, exists_prime_valuation_of_not_integral v b u n ≤ y ↔ ∀ q ≤ n,
+  (∀ a, 0 ≤ v a) → v 1 = 1 → 0 ≤ logSupDividedDifferenceDet v b u n ∧ ∀ y : ℝ, logSupDividedDifferenceDet v b u n ≤ y ↔ ∀ q ≤ n,
     ∀ (σ : Fin q → Fin r) (τ : Fin q → Fin s × Fin s), v (Matrix.of fun i j => dividedDifference4 b (u (σ i)) (τ j)).det ≤ Real.exp y
 
 def DeterminantLevelOneBound : Prop := ∀ (k : Type) [Field k] (β : Valuation k ℝ≥0) (s r : ℕ) (b : Fin s → k) (u : Fin r → Fin s → k)
   (c : Fin s × Fin s → k) (ρ : Fin r → k), (∀ a π, β (dividedDifference4 b (u a) π - c π * ρ a) ≤ 1) →
-    ∀ n, exists_prime_valuation_of_not_integral (valuationReal β) b u n ≤ exists_prime_valuation_of_not_integral (valuationReal β) b u 1
+    ∀ n, logSupDividedDifferenceDet (valuationReal β) b u n ≤ logSupDividedDifferenceDet (valuationReal β) b u 1
 
 def AbsValueToValuationStep : Prop := AbsValueIsValuation
 def GaussNormStep : Prop := GaussNormProperties2

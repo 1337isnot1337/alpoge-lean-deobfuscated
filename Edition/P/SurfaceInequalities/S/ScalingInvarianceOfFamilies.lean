@@ -177,8 +177,8 @@ theorem measureBound_scale {μ : Place5 Ω F → ℝ} (h : depthCondition t E b 
 
 theorem weightedHeight_smul_eq [IsCurveFunctionField Ω F] (hM : OrderMul) (hC : orderConstZero) (X : Frame Ω F) (μ : Place5 Ω F → ℝ) (m : ℤ)
     {a : Ω} (ha : a ≠ 0) (q : F) : weightedDivisorSum X μ m (a • q) = weightedDivisorSum X μ m q := by
-  have : isBetweenAt_of_affine Ω (a • q) = isBetweenAt_of_affine Ω q := by
-    unfold isBetweenAt_of_affine
+  have : principalDivisor Ω (a • q) = principalDivisor Ω q := by
+    unfold principalDivisor
     congr 1
     funext P
     rw [Algebra.smul_def]

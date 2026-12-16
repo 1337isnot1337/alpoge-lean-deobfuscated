@@ -61,20 +61,20 @@ theorem coefficient_size_lower_bound_holds : AveragedLeadCostStep := by
   have hψ : Function.Injective ψ := fun p p' h => by
     have := Prod.mk.inj (Subtype.ext_iff.1 (hφ h))
     exact Subtype.ext (Sigma.ext this.1 (heq_of_eq this.2))
-  have hDimBound : ∀ p : T, (i - p.1.2 : ℝ) * M.chain_of_normal p.1.1 / 2 ≤ size2 (b.1 (c (ψ p))) := fun p => by
+  have hDimBound : ∀ p : T, (i - p.1.2 : ℝ) * M.branchLengthPairSum p.1.1 / 2 ≤ size2 (b.1 (c (ψ p))) := fun p => by
     obtain ⟨s, hs, h⟩ := hl.lead (ψ p)
     have h' := hPhiSpec ⟨(p.1.1, p.1.2), Finset.mem_sigma.1 p.2⟩
     exact hG L Ω F t ht hg X b S M hM hB _ (Finset.mem_sigma.1 p.2).1 a a' i _ (by omega) (by omega) s hs _ _
       ⟨hl.span ▸ Submodule.subset_span ⟨_, rfl⟩, (norm_frame_eq_one hl.on _).le⟩ (hl.size _).1 h h'.1 h'.2
-  calc _ ≤ ∑ β ∈ S.positiveDegreeBranches, ∑ N ∈ Finset.Icc 1 ⌈τ β * i⌉₊, (i - N : ℝ) * M.chain_of_normal β / 2 := by
+  calc _ ≤ ∑ β ∈ S.positiveDegreeBranches, ∑ N ∈ Finset.Icc 1 ⌈τ β * i⌉₊, (i - N : ℝ) * M.branchLengthPairSum β / 2 := by
         rw [Finset.sum_mul]
         refine Finset.sum_le_sum fun β hβ => ?_
         have h := mul_le_mul_of_nonneg_right (AveragedLeadCostBound.quadratic_mul_choose_two_le_sum_sub (τ β) i (hτ β).1 (hτ β).2)
           (hm.chains L Ω F t ht hg X b S M hM hB β hβ).1.le
         rw [← Finset.sum_div, ← Finset.sum_mul]
         linarith
-    _ = ∑ p : T, (i - p.1.2 : ℝ) * M.chain_of_normal p.1.1 / 2 := by
-        rw [Finset.sum_sigma', Finset.sum_coe_sort T fun p => (i - p.2 : ℝ) * M.chain_of_normal p.1 / 2]
+    _ = ∑ p : T, (i - p.1.2 : ℝ) * M.branchLengthPairSum p.1.1 / 2 := by
+        rw [Finset.sum_sigma', Finset.sum_coe_sort T fun p => (i - p.2 : ℝ) * M.branchLengthPairSum p.1 / 2]
     _ ≤ ∑ p : T, size2 (b.1 (c (ψ p))) := Finset.sum_le_sum fun p _ => hDimBound p
     _ = ∑ l ∈ Finset.univ.map ⟨ψ, hψ⟩, size2 (b.1 (c l)) := by rw [Finset.sum_map]; rfl
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun l _ _ => neg_log_nonneg_of_le_one (hl.size l).2

@@ -105,12 +105,12 @@ private theorem infinite_places (hFiniteGenus : poleDegreeEqFinrank) (hDataZ : o
     obtain ⟨hfin, hDegree45⟩ := hFiniteGenus k F _ hyc
     have hpos : 0 < Module.finrank (IntermediateField.adjoin k {(x - algebraMap k F c)⁻¹}) F :=
       Module.finrank_pos
-    have hsum : 0 < (isBetweenAt_of_affine k (x - algebraMap k F c)⁻¹).poleDegree := by
+    have hsum : 0 < (principalDivisor k (x - algebraMap k F c)⁻¹).poleDegree := by
       rw [hDegree45]
       exact_mod_cast hpos
     by_contra hAll12
     push Not at hAll12
-    have hz : (isBetweenAt_of_affine k (x - algebraMap k F c)⁻¹).poleDegree = 0 := by
+    have hz : (principalDivisor k (x - algebraMap k F c)⁻¹).poleDegree = 0 := by
       unfold Divisor2.poleDegree Finsupp.sum
       apply Finset.sum_eq_zero
       intro P _

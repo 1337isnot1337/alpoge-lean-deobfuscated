@@ -27,7 +27,7 @@ theorem prob_shear_reduce_mismatch_le (w : Setup2 L) {κ : Type} [Fintype κ] [D
       prob (fun o => ∃ k j, ((lifted3 k o j).val : ℕ) ≠ (inputFamily k o j).val) +
         Fintype.card κ * Fintype.card w.D * (q' : ℝ) / q₂ := by
   classical
-  have hrep : ∀ (t : ResidueVector w.D q') (j : w.D), (w.right_independent_of_basis_change 1).repr (-lift2 (w.right_independent_of_basis_change 1) t) j = -((t j).val : ℤ) := by
+  have hrep : ∀ (t : ResidueVector w.D q') (j : w.D), (w.galoisConjugateBasis 1).repr (-lift2 (w.galoisConjugateBasis 1) t) j = -((t j).val : ℤ) := by
     intro t j
     rw [map_neg, Finsupp.neg_apply, w.repr_integerLift2]
   refine (FiniteProbability.event_measure_le_add_of_imp_or (B := fun o => ∃ k j, ((lifted3 k o j).val : ℕ) ≠ (inputFamily k o j).val)

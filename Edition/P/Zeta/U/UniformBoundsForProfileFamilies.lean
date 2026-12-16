@@ -22,8 +22,8 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZeroEstimates Z
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem to_bounded_step_of_height_le_one2 (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ 1 := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ 1 := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem shiftedIndicatorProfile_le_one {N k M : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ) (β : Fin N × Fin k × Fin M) (j : ℕ) (μ : ℝ) :
@@ -36,7 +36,7 @@ theorem profile_of_height_apply2 {N k : ℕ} (f : Fin N → ℤ → ℕ) (h η :
     totalIndicatorProfile (n := k) f h η t j μ ≤ k := by
   unfold totalIndicatorProfile
   simp only [Finset.sum_apply]
-  calc ∑ c : Fin k, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun x => f t x - (c : ℕ)) h η j μ
+  calc ∑ c : Fin k, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun x => f t x - (c : ℕ)) h η j μ
         ≤ ∑ _c : Fin k, (1 : ℝ≥0) := Finset.sum_le_sum fun c _ => to_bounded_step_of_height_le_one2 _ _ _ _ _
     _ = k := by simp
 

@@ -22,7 +22,7 @@ def WronskianCondition : Prop := ∀ (k K : Type) [Field k] [Field K] [Algebra k
 def ApproximateDeterminantBound : Prop := forAllCopyFamilies fun L Ω F _ _ _ _ _ _ t C => ∀ (β : NormalizedPlace L t) (r : ℕ) (e : Fin r → F), ∀ η > (0 : ℝ),
   Submodule.span Ω (.range e) = C.X.R 32 0 → IsOrthonormal2 β.1 (C.ν 32 β) e → ∃ γ : Matrix (Fin r) (Fin r) Ω, γ.det ≠ 0 ∧
     size2 (β.1 γ.det) ≤ delta L C.X β.1 + η ∧
-      ∀ i, ∑ j, γ i j • e j ∈ linearCombinations (Val.valuationReal β.1) (Loc.setProduct (Loc.wronskianSet C.X β.1) (Loc.forall_mem_countable C.X β.1 17))
+      ∀ i, ∑ j, γ i j • e j ∈ linearCombinations (Val.valuationReal β.1) (Loc.setProduct (Loc.wronskianSet C.X β.1) (Loc.gaussSupNormUnitBall C.X β.1 17))
 
 section
 

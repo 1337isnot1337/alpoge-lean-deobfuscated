@@ -214,7 +214,7 @@ theorem coordinate_change_holds : RepresentationTransportReduction := by
     calc _ ≤ _ := dist_triangle _ _ _
       _ ≤ _ := add_le_add hMovedDist hWeightedSumLe
       _ = _ := by
-        rw [IntervalDimensionModel.conditionalEntropy_le_error_bound]
+        rw [IntervalDimensionModel.entropyErrorBound]
         ring
 
 end ArithmeticCore.NumberFields.SlopeEstimates

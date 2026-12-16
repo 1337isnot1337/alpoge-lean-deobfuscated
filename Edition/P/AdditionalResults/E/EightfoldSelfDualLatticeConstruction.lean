@@ -21,8 +21,8 @@ def PairsIntegrally (L : AddSubgroup (RatCharSpace n)) (a : RatCharSpace n) : Pr
 structure EightfoldSymplecticData (L : AddSubgroup (RatCharSpace n)) (T : RatCharSpace (EightCopies n) ≃ₗ[ℚ] RatCharSpace (EightCopies n)) (l : ℕ) : Prop where
   sp : ∀ a b, hyPolar (T a) (T b) = hyPolar a b
   ne : l ≠ 0
-  low : ∀ a, (∀ i, consequence_of_common_and_shared i (T a) ∈ L) → a ∈ intLattice _
-  up : ∀ a ∈ intLattice _, ∀ i, l • consequence_of_common_and_shared i (T a) ∈ L
+  low : ∀ a, (∀ i, blockProj i (T a) ∈ L) → a ∈ intLattice _
+  up : ∀ a ∈ intLattice _, ∀ i, l • blockProj i (T a) ∈ L
   keep : ∀ y : RatCharSpace n →ₗ[ℚ] RatCharSpace n, (∀ a ∈ L, y a ∈ L) → (∀ a, PairsIntegrally L a → PairsIntegrally L (y a)) →
     ∀ a ∈ intLattice _, T.symm (blockEndomorphism (fun _ : Fin 8 => y) (T a)) ∈ intLattice _
 

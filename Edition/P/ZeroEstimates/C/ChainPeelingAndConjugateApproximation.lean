@@ -177,7 +177,7 @@ end ParameterBounds3
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem exists_near_residue_reductions (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) {c : ℕ} {g : ExtendedGridPoint}
+theorem exists_near_residue_reductions (w : ZeroEstimates.Field.Quantitative2.Setup2 L) {sc : InfiniteDepthScaling} (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) {c : ℕ} {g : ExtendedGridPoint}
     {p₀ : Place2 L} {τ₀ τ₁ : L ≃ₐ[ℚ] L} {G₀ e₀ ε₀ : ℝ} (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) (hnNonneg : 0 < G.n) :
     ∀ P ∈ sc.ω.S, ∃ E : Fin G.n × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ sc.n),
       w.conjugatesNearResidues P sc.n (sc.τ / 4) E (fun α : Fin G.n => G.hundred_le_lam α) := by
@@ -189,7 +189,7 @@ theorem exists_near_residue_reductions (w : ZeroEstimates.Field.Quantitative2.Se
   have hu : (0 : ℝ) < G.u := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
   have hQLeB := ParameterBounds3.coeffBound_le_baseBound G
   have hCardOne : (1 : ℝ) ≤ (Fintype.card w.D : ℝ) := by
-    haveI := (w.right_independent_of_basis_change 1).index_nonempty
+    haveI := (w.galoisConjugateBasis 1).index_nonempty
     exact_mod_cast Fintype.card_pos
   have hh : 4 * ((G.n : ℝ) + 1) * (Fintype.card w.D : ℝ) * ((((P : ℕ) ^ sc.n : ℕ)) : ℝ) / (G.topModulus : ℝ) ≤
       sc.τ / 8 := by
@@ -207,18 +207,18 @@ theorem exists_near_residue_reductions (w : ZeroEstimates.Field.Quantitative2.Se
   ·
     have hPPowLeMZero : (P : ℕ) ^ sc.n ≤ G.M 0 := hPPowLeBound.trans (hBoundLeBZero.trans (ParameterBounds3.baseBound_le_pow_mul G _))
     have hDivNonneg := G.reduce_level_nondegenerate (Nat.zero_le G.n)
-    have hUc : Uniform2 fun o (_ : Fin G.n) => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o) :=
+    have hUc : Uniform2 fun o (_ : Fin G.n) => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o) :=
       ParameterBounds3.nondegenerate_const_family ⟨0, hnNonneg⟩ (fun k => Fin.ext (by have := k.2; simp only [Fin.val_mk]; omega)) hDivNonneg
     obtain ⟨E, hESpec, hEApprox⟩ := w.exists_conjugates_near_residues hP' sc.n (q := fun _ : Fin G.n => G.M 0) (G.M 0) hPPowLeMZero
-      (fun _ => le_rfl) (fun _ o => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o)) hUc
+      (fun _ => le_rfl) (fun _ o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)) hUc
     refine ⟨E, hESpec, fun α τ' => ?_⟩
     have hα : (α : ℕ) = 0 := by have := α.2; omega
-    have hLiftEq : ∀ o, lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o)) = G.hundred_le_lam α o := fun o => by
+    have hLiftEq : ∀ o, lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)) = G.hundred_le_lam α o := fun o => by
       rw [hα]
       exact congrFun (G.integerLift_reduce_level (Nat.zero_le G.n)) o
     have hM : (G.topModulus : ℝ) ≤ (G.M 0 : ℕ) := by exact_mod_cast hBoundLeBZero.trans (ParameterBounds3.baseBound_le_pow_mul G _)
     calc prob (fun o => E (α, τ') o ≠ w.evalOrZero P sc.n (τ' • G.hundred_le_lam α o))
-        = prob (fun o => E (α, τ') o ≠ w.evalOrZero P sc.n (τ' • lift2 (w.right_independent_of_basis_change 1) (coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o)))) :=
+        = prob (fun o => E (α, τ') o ≠ w.evalOrZero P sc.n (τ' • lift2 (w.galoisConjugateBasis 1) (coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)))) :=
           congrArg prob (funext fun o => by rw [hLiftEq o])
       _ ≤ _ := hEApprox α τ'
       _ ≤ sc.τ / 4 := ParameterBounds3.div_le_quarter_of_le (by positivity) hN1 (by positivity) hQ hM hh
@@ -227,7 +227,7 @@ theorem exists_near_residue_reductions (w : ZeroEstimates.Field.Quantitative2.Se
     have hGatherEqRho : ∀ x : 𝓞 L, w.evalOrZero P sc.n x = ρ x := fun x => by rw [hρ]; exact hrd x
     obtain ⟨E₀, hEZeroSpec, hpr⟩ := G.exists_large_coord_reduction (Nat.zero_le G.n) ((P : ℕ) ^ sc.n)
     have hU := ParameterBounds3.nondegenerate_comp_injective hEZeroSpec (Fin.succ_injective G.n)
-    have hRhoBasis := nondegenerate_galois_frame (w.hPrimeCondition4 P hP') ρ (w.right_independent_of_basis_change 1) hU
+    have hRhoBasis := nondegenerate_galois_frame (w.hPrimeCondition4 P hP') ρ (w.galoisConjugateBasis 1) hU
     obtain ⟨hX, hXZ, hFibreInterp⟩ := ParameterBounds3.first_var_indep_local G hnNonneg
     have hPPowLeScaledB : (P : ℕ) ^ sc.n ≤ (G.q₀ : ℕ) ^ (G.e + 2 * G.e * (G.n - 0 - 1)) * G.B₀ :=
       hPPowLeBound.trans (hBoundLeBZero.trans (ParameterBounds3.baseBound_le_pow_mul G _))
@@ -243,9 +243,9 @@ theorem exists_near_residue_reductions (w : ZeroEstimates.Field.Quantitative2.Se
         simp only [Fin.val_mk] at h2
         omega⟩) hSndEq)
       exact congrArg (galoisReduction ρ β.2) hb'
-    obtain ⟨E', hShiftNondeg, hLeftApprox, hRightApprox⟩ := exists_nondegenerate_residue_extension hFibreInterp hPPowLeScaledB (w.right_independent_of_basis_change 1) (galoisReduction ρ)
-      (galois_frame_bijective (w.hPrimeCondition4 P hP') ρ (w.right_independent_of_basis_change 1)) hX hXZ ht
-      (E := fun β o => evalBasisCoords (w.right_independent_of_basis_change 1) (galoisReduction ρ) (E₀ o β.1.succ) β.2) (by convert hRhoBasis)
+    obtain ⟨E', hShiftNondeg, hLeftApprox, hRightApprox⟩ := exists_nondegenerate_residue_extension hFibreInterp hPPowLeScaledB (w.galoisConjugateBasis 1) (galoisReduction ρ)
+      (galois_frame_bijective (w.hPrimeCondition4 P hP') ρ (w.galoisConjugateBasis 1)) hX hXZ ht
+      (E := fun β o => evalBasisCoords (w.galoisConjugateBasis 1) (galoisReduction ρ) (E₀ o β.1.succ) β.2) (by convert hRhoBasis)
     have hLeftErrorBound : ∀ β : Fin G.n × (L ≃ₐ[ℚ] L),
         prob (fun o => E' (Sum.inl β) o ≠ galoisReduction ρ β.2 (G.hundred_le_lam ((β.1 : ℕ) + 1) o)) ≤
           (Fintype.card w.D : ℝ) * (2 * ((G.n : ℝ) + 1) * ((((P : ℕ) ^ sc.n : ℕ)) : ℝ) / G.B₀ +
@@ -253,7 +253,7 @@ theorem exists_near_residue_reductions (w : ZeroEstimates.Field.Quantitative2.Se
       intro β
       refine le_trans (hLeftApprox β) (le_trans (AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_mono fun o ho =>
         ⟨β.1.succ, by simp, fun heq => ho ?_⟩) hpr)
-      show evalBasisCoords (w.right_independent_of_basis_change 1) (galoisReduction ρ) (E₀ o β.1.succ) β.2 = galoisReduction ρ β.2 (G.hundred_le_lam ((β.1 : ℕ) + 1) o)
+      show evalBasisCoords (w.galoisConjugateBasis 1) (galoisReduction ρ) (E₀ o β.1.succ) β.2 = galoisReduction ρ β.2 (G.hundred_le_lam ((β.1 : ℕ) + 1) o)
       rw [heq, frame_map_coord_reduce]
       simp [ChainGluingData.digitPrefix]
     have hThreeLeNSucc : (3 : ℝ) ≤ (G.n : ℝ) + 1 := by
@@ -273,9 +273,9 @@ theorem exists_near_residue_reductions (w : ZeroEstimates.Field.Quantitative2.Se
       · have hα : α = ⟨0, hnNonneg⟩ := Fin.ext h0
         subst hα
         refine le_trans (AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_mono (B := fun o =>
-          E' (Sum.inr τ') o ≠ galoisReduction ρ τ' (lift2 (w.right_independent_of_basis_change 1) (G.X 0 o)) ∨
+          E' (Sum.inr τ') o ≠ galoisReduction ρ τ' (lift2 (w.galoisConjugateBasis 1) (G.X 0 o)) ∨
             (E' (Sum.inl (⟨0, hnNonneg⟩, τ')) o ≠ galoisReduction ρ τ' (G.hundred_le_lam (0 + 1) o) ∨
-              G.hundred_le_lam 0 o ≠ lift2 (w.right_independent_of_basis_change 1) (G.X 0 o) + (G.s : 𝓞 L) * G.hundred_le_lam (0 + 1) o)) fun o ho => ?_)
+              G.hundred_le_lam 0 o ≠ lift2 (w.galoisConjugateBasis 1) (G.X 0 o) + (G.s : 𝓞 L) * G.hundred_le_lam (0 + 1) o)) fun o ho => ?_)
           ((AuxiliaryTheory.PrimeCoordinates.TowerApproximation.prob_or_le_add
             (le_trans (AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_mono fun o h => ⟨τ', h⟩) hRightApprox)
             (AuxiliaryTheory.PrimeCoordinates.TowerApproximation.prob_or_le_add (hLeftErrorBound (⟨0, hnNonneg⟩, τ')) (G.digit_recurrence_prob_le hnNonneg))).trans htop)

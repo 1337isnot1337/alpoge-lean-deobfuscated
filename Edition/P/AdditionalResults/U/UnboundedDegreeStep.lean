@@ -18,7 +18,7 @@ theorem unbounded_degree_step_holds : ChainDataFromCountBound := fun hInput hAux
   have st := eventually_specializedSelfMap_step S hf
   have hSeq := hundred_le_lam S hf u
   choose e e1 e2 using fun j => eventually_const_of_bounded ((st j).mono fun _ h => h.2.1)
-  have : ∀ j, ∃ (baseSet6 : ℕ → Finset hMulBound6) (fiberSet : ℕ → hMulBound6 → Finset hMulBound6), ∀ᶠ n in hyperfilterNat, FiberStructure (applyMap (specializedSelfMap S n j)) (exists_fin_range_cover_of_encard_le S n j) (baseSet6 n) (fiberSet n) ∧
+  have : ∀ j, ∃ (baseSet6 : ℕ → Finset hMulBound6) (fiberSet : ℕ → hMulBound6 → Finset hMulBound6), ∀ᶠ n in hyperfilterNat, FiberStructure (applyMap (specializedSelfMap S n j)) (specializedSelfMapDegree S n j) (baseSet6 n) (fiberSet n) ∧
       ∀ (G : ArithmeticCompatibleForms Qbar 1) d, G.IsHomogeneous d → ∀ a, (IsSingularPoint G (applyMap (specializedSelfMap S n j) a).rep → IsSingularPoint (bind₁ (specializedSelfMap S n j).F G) a.rep) ∧
         (a ∉ baseSet6 n → IsSingularPoint (bind₁ (specializedSelfMap S n j).F G) a.rep → IsSingularPoint G (applyMap (specializedSelfMap S n j) a).rep) := fun j =>
     ((st j).mono fun n h => joinedRays (specializedSelfMap S n j) h.1).choice.imp fun _ h => h.choice
@@ -66,7 +66,7 @@ theorem unbounded_degree_step_holds : ChainDataFromCountBound := fun hInput hAux
       eventually_all.2 fun i => S.specialize_aeval (S.p j a) (f.F i)] with n x y z ⟨_, _, _, c, _, k⟩ w
     obtain ⟨c', -, v⟩ := exists_scalar_rep_map (specializedSelfMap S n j) (a.at n)
     refine ⟨c' ^ S.m n (j + 1) * c, funext fun i => ?_⟩
-    rw [x, y, v, Pi.smul_apply, show mul_vec_eq_of_cm_fixed_torsion n (f.map_mem2 (S.p j a)) i = _ from w i, z]
+    rw [x, y, v, Pi.smul_apply, show germFamilyRep n (f.map_mem2 (S.p j a)) i = _ from w i, z]
     refine (eval_smul_of_isHomogeneous2 ((S.prob n (j + 1)).hom.1 i) _ _).trans ?_
     rw [← SupplementaryConditions.HomogeneousSelfMap.eval_bind_eq_eval_arithmeticAction, k, map_mul, eval_C, eval_compose, ← mul_assoc]; rfl
   · have : ∀ᶠ n in hyperfilterNat, δ ^ i * S.m n 0 = (∏ l ∈ Finset.range i, e l) * S.m n i := by
@@ -89,7 +89,7 @@ theorem unbounded_degree_step_holds : ChainDataFromCountBound := fun hInput hAux
     · filter_upwards [a, st j, ln j] with n x ⟨_, _, z, _⟩ l
       refine (Nat.mul_le_mul_left _ (Finset.card_biUnion_le_card_mul _ _ _ fun b _ => l.1.le b)).trans
         (Nat.le_of_mul_le_mul_left (c := δ) ?_ (by omega))
-      nlinarith [Nat.mul_le_mul_left (exists_fin_range_cover_of_encard_le S n j) x]
+      nlinarith [Nat.mul_le_mul_left (specializedSelfMapDegree S n j) x]
     · filter_upwards [b _ y, eventually_residue_map_at S j x, ln j] with n p q l
       exact Finset.mem_biUnion.2 ⟨_, p, (l.1.mem _ _).2 q.symm⟩
   · obtain ⟨g, hg⟩ := ((ln j).mono fun n l => (l.1.ne (b.at n)).imp fun _ => (l.1.mem _ _).1).choice

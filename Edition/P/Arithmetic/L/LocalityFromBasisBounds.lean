@@ -12,7 +12,7 @@ theorem locality_of_basis_bounds (h : HypBasisBounds) : LocalRingIntersection :=
   intro K L _ _ _ _ _ _ W hW f hf U hU m x
   obtain ⟨_, _, hV, -⟩ := h.basic K L W hW
   obtain ⟨φ, hφ, hPhiSpec, hPhiAux, hPhiExtra, el⟩ := exists_transcendental_replacement hU (h.closure K L W hW f hf).2.2.1 hf m
-  simp only [GoodReductionData.compare_of_coordinate_dependence, hPhiExtra, el]
+  simp only [GoodReductionData.localizedCoordinateSubring, hPhiExtra, el]
   intro hb hQ
   obtain ⟨fin, -, -, top, cl, -, -, fr, -⟩ := h.closure K L W hW φ hPhiSpec
   obtain ⟨-, -, hPhiThird, hLeImp⟩ := h.basisBounds K L W hW φ hPhiSpec U hU hPhiAux

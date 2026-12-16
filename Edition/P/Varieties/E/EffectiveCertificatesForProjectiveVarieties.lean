@@ -22,7 +22,7 @@ def HasBoundedDegreeCoeffsIn (Z : Set L) (b : ℕ) (q : MvPolynomial V L) : Prop
 
 def HasBoundedIdealRepresentation (Z : Set L) (b : ℕ) (H : J → Poly2 N L) (f : Poly2 N L) : Prop := ∃ q : J → Poly2 N L, (∀ j, HasBoundedDegreeCoeffsIn Z b (q j)) ∧ f = ∑ j, q j * H j
 
-def withJacobianMinors (c : ℕ) (G : J → Poly2 N L) : J ⊕ (Fin c → J) × (Fin c → Fin N) → Poly2 N L := Sum.elim G fun u => exists_eval_det_ne_zero_of_indep G u.1 u.2
+def withJacobianMinors (c : ℕ) (G : J → Poly2 N L) : J ⊕ (Fin c → J) × (Fin c → Fin N) → Poly2 N L := Sum.elim G fun u => jacobianMinor G u.1 u.2
 
 def rangeWithZero (y : ι → L) : Set L := insert 0 (Set.range y)
 
@@ -37,7 +37,7 @@ def HasTangentPluckerForms (n a b e : ℕ) (G : J → Poly2 N L) : Prop := ∃ �
         x l ^ e * (∏ t, (Matrix.of fun i j => w i (S t j)).det) * eval x (γ l' S')
 
 def JacobianMinorLocalGeneration (c d e : ℕ) (G : J → Poly2 N L) : Prop := ∀ x, CoordinateFamily G x → ∃ (ι : Fin c → J) (κ : Fin c → Fin N),
-  eval x (exists_eval_det_ne_zero_of_indep G ι κ) ≠ 0 ∧ ∀ j, HasBoundedIdealRepresentation Set.univ (e + d)
+  eval x (jacobianMinor G ι κ) ≠ 0 ∧ ∀ j, HasBoundedIdealRepresentation Set.univ (e + d)
     (Sum.elim (G ∘ ι) fun w : Fin e → Fin N => ∏ i, (X (w i) - C (x (w i)))) (G j)
 
 def LinearlyNormalAndGenerated (d e : ℕ) (G : J → Poly2 N L) : Prop := (∀ l : Fin N → L, (∀ x, CoordinateFamily G x → ∑ i, l i * x i = 0) → l = 0) ∧
@@ -59,7 +59,7 @@ def IsEffectiveCanonicalCertificate (Z : Set L) (n a b e e' : ℕ) (G : J → Po
   (∀ l S, (γ l S).IsHomogeneous (e' + a * (n + 1) + b) ∧ HasBoundedDegreeCoeffsIn Z e (γ l S)) ∧ ∀ l,
     (∃ h : (Fin (N - (n + 1)) → J) × (Fin (N - (n + 1)) → Fin N) → Poly2 N L,
       (∀ u, HasBoundedDegreeCoeffsIn Z e (h u) ∧ ∀ j, HasBoundedIdealRepresentation Z e (G ∘ u.1) (h u * G j)) ∧
-        ∃ k ≤ e, HasBoundedIdealRepresentation Z e G (X l ^ k - ∑ u, h u * exists_eval_det_ne_zero_of_indep G u.1 u.2)) ∧
+        ∃ k ≤ e, HasBoundedIdealRepresentation Z e G (X l ^ k - ∑ u, h u * jacobianMinor G u.1 u.2)) ∧
     (∃ k ≤ e, HasBoundedIdealRepresentation Z e (Sum.elim G fun u : Fin N × _ => γ u.1 u.2) (X l ^ k)) ∧
     ∀ (ι : Fin (N - (n + 1)) → J) κ μ l₁ l₂ S S', ∃ k ≤ e, HasBoundedIdealRepresentation Z e G (X l ^ k * rel e' γ (G ∘ ι) κ μ l₁ l₂ S S')
 
@@ -102,7 +102,7 @@ def JacobianConductorCriterion : Prop := ∀ (N c : ℕ) (k L : Type) [Field k] 
   (κ : Fin c → Fin N) (G : Fin c → Poly2 N k) (σ : L), IntermediateField.adjoin k (Set.range ξ) = ⊤ →
   (∀ j, aeval ξ (G j) = 0) → (AlgebraicIndependent k fun i : {i // i ∉ Set.range κ} => ξ i) →
   (∀ i, IsIntegral (Algebra.adjoin k (ξ '' (Set.range κ)ᶜ)) (ξ i)) → IsIntegral (Algebra.adjoin k (Set.range ξ)) σ →
-    aeval ξ (exists_eval_det_ne_zero_of_indep G id κ) * σ ∈ Algebra.adjoin k (Set.range ξ)
+    aeval ξ (jacobianMinor G id κ) * σ ∈ Algebra.adjoin k (Set.range ξ)
 
 def ForAllHomogeneousModels (Q : ∀ (N _n _a _b : ℕ) (k J : Type) [Field k] (_ : J → Poly2 N k), Prop) : Prop :=
   ∀ (N n d a b : ℕ) (k J : Type) [Field k] [CharZero k] [Fintype J] (G : J → Poly2 N k), (∀ j, (G j).IsHomogeneous d) →
@@ -111,7 +111,7 @@ def ForAllHomogeneousModels (Q : ∀ (N _n _a _b : ℕ) (k J : Type) [Field k] (
 def JacobianConductorProperty : Prop := ForAllHomogeneousModels fun N n _ _ k J _ G => ∀ (L : Type) [Field L] [Algebra k L] (ξ : Fin N → L) (σ : L),
   IntermediateField.adjoin k (Set.range ξ) = ⊤ → (∀ f, aeval ξ f = 0 ↔ IsSaturated2 (gen G) f) →
   IsIntegral (Algebra.adjoin k (Set.range ξ)) σ → ∀ (ι : Fin (N - (n + 1)) → J) κ,
-    aeval ξ (exists_eval_det_ne_zero_of_indep G ι κ) * σ ∈ Algebra.adjoin k (Set.range ξ)
+    aeval ξ (jacobianMinor G ι κ) * σ ∈ Algebra.adjoin k (Set.range ξ)
 
 def CanonicalFormExistence : Prop := ForAllHomogeneousModels fun N n a b _ _ _ G => ∀ e, (∀ l, X l ^ e ∈ gen (withJacobianMinors (N - (n + 1)) G)) →
   ∃ γ, DeterminantChartData n a b e (gen G) γ

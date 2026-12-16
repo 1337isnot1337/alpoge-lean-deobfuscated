@@ -14,7 +14,7 @@ open scoped BigOperators NumberField
 namespace ZeroEstimates.Field.ChainGluingData.LiftCoords
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ZeroEstimates.Field ZeroEstimates.Field.Quantitative2
 
-variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet}
+variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet}
   {c : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {p₀ : Place2 L} {τ₀ τ₁ : L ≃ₐ[ℚ] L} {G₀ e₀ ε₀ : ℝ}
 
 namespace StepSetup2
@@ -30,7 +30,7 @@ theorem log_modulus_product_nonneg : 0 ≤ Real.log ((G.S * G.u * G.B₀ * G.top
 
 variable (w) in
 theorem one_le_card_index : (1 : ℝ) ≤ Fintype.card w.D :=
-  Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr (w.right_independent_of_basis_change 1).index_nonempty)
+  Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr (w.galoisConjugateBasis 1).index_nonempty)
 
 theorem mul_log_card_le_scale (hF : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) {t : ℝ}
     (ht : t ≤ ((G.n : ℝ) + 2) * Fintype.card w.D) :

@@ -53,7 +53,7 @@ theorem exists_saturated_approx_inputs {k : ℕ} (hk : 0 < k) {ν : Fin k → �
       (∀ v, w.A.isFiniteBasic (vectors v)) ∧ (∀ v, w.d.D (vectors v) ≤ t * D) ∧
       (∀ v, dist (vectors v) (t • (z v).Y X₀) ≤ t * o + 4) ∧
       ∀ pt : ℤ × ℤ, admissiblePoint ν pt →
-        HasUniformPathApproximation (saturated_of_lift_base hν pt t R₀ z) (R₀ / t + o + 5 / t)
+        HasUniformPathApproximation (averagedStructuralData hν pt t R₀ z) (R₀ / t + o + 5 / t)
           (w.d.D ((chartData hν vectors R₀ hz).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) / (k * t)) (o + 10 / t) := by
   classical
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A

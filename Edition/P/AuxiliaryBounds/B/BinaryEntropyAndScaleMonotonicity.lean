@@ -32,8 +32,8 @@ theorem bin_entropy_le_three_mul_sqrt2 {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 
   nlinarith [Real.mul_self_sqrt h0, Real.sqrt_nonneg x]
 
 theorem conditionalEntropy_le_two_mul {x T u : ℝ} (h0 : 0 ≤ x) (hu : 0 ≤ u) (h12 : x ≤ 1 / 2) (hx : x ≤ u ^ 4)
-    (hMulLe62 : x * T ≤ u ^ 2) : ZeroEstimates.conditionalEntropy_le_error_bound x T ≤ 2 * u := by
-  unfold ZeroEstimates.conditionalEntropy_le_error_bound
+    (hMulLe62 : x * T ≤ u ^ 2) : ZeroEstimates.entropyScale x T ≤ 2 * u := by
+  unfold ZeroEstimates.entropyScale
   have hb := bin_entropy_le_three_mul_sqrt2 h0 h12
   have hsx : √x ≤ u ^ 2 := by
     rw [show u ^ 2 = √((u ^ 2) ^ 2) from (Real.sqrt_sq (by positivity)).symm]

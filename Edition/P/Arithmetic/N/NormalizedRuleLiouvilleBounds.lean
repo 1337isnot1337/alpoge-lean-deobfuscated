@@ -193,7 +193,7 @@ theorem numerator_stage_zero (hz : rescaledVector a.q a.SubmodulesInCoordinateSp
   congrArg (fun z => (⟨z, s, t, β⟩ : G.StageDatum T.dep (T.ι → ℤ))) hz
 
 theorem numeratorStageDatum_singleton (hz : rescaledVector a.q a.SubmodulesInCoordinateSpan y e T.o = 0) (s : CoordinateModels.InfiniteDepthScaling) (ϖ : T.ι) (g θ : ℝ) :
-    numeratorStageDatum T a y e (G.InfiniteDepthScaling.controlled_approx_of_same_point T.dep s (0 : LiftedConstraints.CoordinateFamily T) {ϖ} (g + θ)) =
+    numeratorStageDatum T a y e (G.InfiniteDepthScaling.slotSubsetStageDatum T.dep s (0 : LiftedConstraints.CoordinateFamily T) {ϖ} (g + θ)) =
       ⟨0, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0, G.coordinateCountOverSlots T.dep {ϖ} * s.A - θ * s.N - g * s.N⟩ := by
   show (⟨rescaledVector a.q a.SubmodulesInCoordinateSpan y e T.o, fun β => if G.SignedDigitExpansion.slot β ∈ ({ϖ} : Finset T.ι) then 1 else 0, 0,
       G.coordinateCountOverSlots T.dep {ϖ} * s.A - (g + θ) * s.N⟩ : G.StageDatum T.dep (T.ι → ℤ)) = _

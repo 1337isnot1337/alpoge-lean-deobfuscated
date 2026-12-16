@@ -32,7 +32,7 @@ theorem chart_marked_eq_some_iff {G h : K[X][Y]} {j} : (chart2 ν z b G h).point
     exact ⟨fun i => i ▸ e.choose_spec, fun i => ν.inj (e.choose_spec.trans i.symm)⟩
   · exact iff_of_false (by simp) fun i => e ⟨j, i⟩
 
-theorem marked_eq_of_same_ring (hb : b.1 ∈ residualTranscendenceLocus W f) {j} (e : b.compare_of_coordinate_dependence f = (ν.points9 j).compare_of_coordinate_dependence f) : ν.points9 j = b :=
+theorem marked_eq_of_same_ring (hb : b.1 ∈ residualTranscendenceLocus W f) {j} (e : b.localizedCoordinateSubring f = (ν.points9 j).localizedCoordinateSubring f) : ν.points9 j = b :=
   (only ν (ν.memCover j) (ν.off j) hb e).symm
 
 theorem order_reduce_sub_eq_one (T : ν.HasSimpleMarkedFibersAndDivisor) (s : b ∈ ν.N ∨ b ∈ Set.range ν.points9) (hb : b.1 ∈ residualTranscendenceLocus W f) {a : W}
@@ -41,7 +41,7 @@ theorem order_reduce_sub_eq_one (T : ν.HasSimpleMarkedFibersAndDivisor) (s : b 
   rwa [residue_sub_eq_of_lt hb.1 (a' := ⟨a', (W.valuation_le_one_iff _).1 h1.le⟩) (branch_val_lt_one_iff.1 h).2 (order_one_properties h2).2.2]
 
 theorem marked_place_properties (T : ν.HasSimpleMarkedFibersAndDivisor) (hr : f ∈ b.ring) {j} (e : ν.points9 j = b) :
-    compare_of_coordinate_dependence W f (compositeValuationSubring W (Q j)) = b.compare_of_coordinate_dependence f ∧ f - algebraMap K L ((Q j).ev f) ∈ b.compare_of_coordinate_dependence f ∧
+    localizedCoordinateSubring W f (compositeValuationSubring W (Q j)) = b.localizedCoordinateSubring f ∧ f - algebraMap K L ((Q j).ev f) ∈ b.localizedCoordinateSubring f ∧
       (Q j).1 (f - algebraMap K L ((Q j).ev f)) < 1 ∧ b.2.ord2 (b.1.reduce2 (f - algebraMap K L ((Q j).ev f))) = 1 := by
   subst e
   have m := closure_le_localRing ν.tr (branch_ring_above _) hr generator_mem_integral_closure
@@ -50,10 +50,10 @@ theorem marked_place_properties (T : ν.HasSimpleMarkedFibersAndDivisor) (hr : f
     order_reduce_sub_eq_one ν T (.inr ⟨j, rfl⟩) (ν.memCover j) (a := ⟨_, (place_val_le_one_and_ev_mem ν.tr (ν.centre j).symm m).2⟩) h3⟩
 
 theorem chart_differential_orders (T : ν.HasSimpleMarkedFibersAndDivisor) (hb : b.1 ∈ residualTranscendenceLocus W f) (hr : f ∈ b.ring) (G h : K[X][Y]) :
-    (∀ P, compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f → P.ord2 ((chart2 ν z b G h).residualTerm Q) = (∑ j, point2 (Q j)) P) ∧
-    ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f → b'.1.reduce2 ((chart2 ν z b G h).residualTerm Q) ≠ 0 ∧
+    (∀ P, localizedCoordinateSubring W f (compositeValuationSubring W P) = b.localizedCoordinateSubring f → P.ord2 ((chart2 ν z b G h).residualTerm Q) = (∑ j, point2 (Q j)) P) ∧
+    ∀ b' : GoodReductionData L W, b'.1 ∈ residualTranscendenceLocus W f → b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f → b'.1.reduce2 ((chart2 ν z b G h).residualTerm Q) ≠ 0 ∧
       b'.2.ord2 (b'.1.reduce2 ((chart2 ν z b G h).residualTerm Q)) = ∑ j, if ν.points9 j = b' then 1 else 0 := by
-  have hSubGtOne {P j} (e : compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f) (i : Q j = P) : ν.points9 j = b :=
+  have hSubGtOne {P j} (e : localizedCoordinateSubring W f (compositeValuationSubring W P) = b.localizedCoordinateSubring f) (i : Q j = P) : ν.points9 j = b :=
     marked_eq_of_same_ring ν hb (by rw [ν.centre, i, e])
   simp only [Finsupp.finsetSum_apply, Finsupp.single_apply]
   cases hm : (chart2 ν z b G h).points9 with
@@ -79,14 +79,14 @@ theorem chart_differential_orders (T : ν.HasSimpleMarkedFibersAndDivisor) (hb :
 
 structure IsLocalLogGenerator (d : Derivation K L L) (C : Divisor3 K L) (O : Subring L) (l : L) : Prop where
   ne : l ≠ 0
-  generic2 : ∀ P, compare_of_coordinate_dependence W f (compositeValuationSubring W P) = O → P.ord2 l = -(C + ∑ j, point2 (Q j) : Divisor3 K L) P
-  closed : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = O → ∀ x δ, IsInducedResidueDerivation d x b.1 δ → b.1.reduce2 (l / d x) ≠ 0 ∧
+  generic2 : ∀ P, localizedCoordinateSubring W f (compositeValuationSubring W P) = O → P.ord2 l = -(C + ∑ j, point2 (Q j) : Divisor3 K L) P
+  closed : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = O → ∀ x δ, IsInducedResidueDerivation d x b.1 δ → b.1.reduce2 (l / d x) ≠ 0 ∧
     b.2.ord2 (b.1.reduce2 (l / d x)) = b.2.ord2 (δ b.2.u) - (if b ∈ ν.N then 1 else 0) - ∑ j, if ν.points9 j = b then 1 else 0
 
 variable {a : W} {G h p : K[X][Y]} (c : LocalPlaneChartData f z b a G h) {d : Derivation K L L}
 include c ν
 
-theorem val_deriv_ratio_eq_uniformizer {P : Place2 K L} (e : compare_of_coordinate_dependence W f (compositeValuationSubring W P) = b.compare_of_coordinate_dependence f) :
+theorem val_deriv_ratio_eq_uniformizer {P : Place2 K L} (e : localizedCoordinateSubring W f (compositeValuationSubring W P) = b.localizedCoordinateSubring f) :
     P.1 (d f / aevalAeval f z (derivative G)) = P.1 (d P.u) := by
   have l := closure_le_localRing ν.tr (branch_ring_above b) c.generator_mem_ring
   have f1 := (place_val_le_one_and_ev_mem ν.tr e (l generator_mem_integral_closure)).1
@@ -106,7 +106,7 @@ theorem val_deriv_ratio_eq_uniformizer {P : Place2 K L} (e : compare_of_coordina
   obtain ⟨q, q', hSubGtOne, hSubEqOne⟩ := (hs P f1).2 x hx
   exact ⟨_, key _ (reg q'), by rw [map_mul, u, hSubGtOne, one_mul], by rw [mul_assoc, mul_comm _ x, hSubEqOne]; exact key _ (reg q)⟩
 
-theorem residue_derivative_order (hd : d ≠ 0) (hb : b'.1 ∈ residualTranscendenceLocus W f) (e : b'.compare_of_coordinate_dependence f = b.compare_of_coordinate_dependence f) {δ} (D : IsInducedResidueDerivation d x b'.1 δ) :
+theorem residue_derivative_order (hd : d ≠ 0) (hb : b'.1 ∈ residualTranscendenceLocus W f) (e : b'.localizedCoordinateSubring f = b.localizedCoordinateSubring f) {δ} (D : IsInducedResidueDerivation d x b'.1 δ) :
     b'.1.reduce2 (aevalAeval f z (derivative G)) ≠ 0 ∧
       b'.2.ord2 (δ (b'.1.reduce2 f) / b'.1.reduce2 (aevalAeval f z (derivative G))) =
       b'.2.ord2 (δ b'.2.u) - if b' ∈ ν.N then 1 else 0 := by
@@ -126,7 +126,7 @@ theorem residue_derivative_order (hd : d ≠ 0) (hb : b'.1 ∈ residualTranscend
     exact order_eq_of_val_eq (by rw [map_div₀, k, mul_div_cancel_left₀ _ (by simpa)])
 
 theorem chart_differential_general (T : ν.HasSimpleMarkedFibersAndDivisor) (hd : d ≠ 0) {C : Divisor3 K L} (hC : IsDerivationDivisor d C) :
-    IsLocalLogGenerator ν d C (b.compare_of_coordinate_dependence f) ((chart2 ν z b G h).chartRatio Q d) := by
+    IsLocalLogGenerator ν d C (b.localizedCoordinateSubring f) ((chart2 ν z b G h).chartRatio Q d) := by
   obtain ⟨hSubGtOne, hSubEqOne⟩ := chart_differential_orders (z := z) ν T c.on c.generator_mem_ring G h
   have el : (chart2 ν z b G h).chartRatio Q d = d f / aevalAeval f z (derivative G) / (chart2 ν z b G h).residualTerm Q :=
     (div_div _ _ _).symm

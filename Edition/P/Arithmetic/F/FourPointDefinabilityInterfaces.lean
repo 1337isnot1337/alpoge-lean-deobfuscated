@@ -57,10 +57,10 @@ def integralEquationDefinable : Prop := ∀ (a : ℕ) (G : ℕ → ℕ), IsGrowt
         (u : IntegralVars γ σ s r n → S) (t : Fin s → S') (ϑ : S'),
         let c' := algebraMap S S' ∘ c
         let baseMap5 := algebraMap S S' ∘ Sum.elim c u
-        ((𝒮.Regular2 c' t ϑ → ∀ y, 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I ≠ 0 →
+        ((𝒮.Regular2 c' t ϑ → ∀ y, 𝒮.logDerivMinor c' t ϑ I ≠ 0 →
             let v := 𝒮.logDeriv4 c' t ϑ (Sum.elim (algebraMap S S' ∘ directionVectors u b) y)
             (∀ j, v (I j) = 0) → v l ^ n +
-              ∑ k, aeval (fun I' => 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I' / 𝒮.exists_eval_det_ne_zero_of_indep c' t ϑ I) (coeffPolys u b I l k) * v l ^ (k : ℕ) = 0) ↔
+              ∑ k, aeval (fun I' => 𝒮.logDerivMinor c' t ϑ I' / 𝒮.logDerivMinor c' t ϑ I) (coeffPolys u b I l k) * v l ^ (k : ℕ) = 0) ↔
           (evalCoeffPoly c' t ϑ 𝒮.W = 0 → evalCoeffPoly baseMap5 t ϑ D ≠ 0 → evalCoeffPoly baseMap5 t ϑ P = 0))
 
 def integralityDefinable : Prop := ∀ (a : ℕ) (G : ℕ → ℕ), IsGrowthFunction a G → ∀ (γ σ : Type) [Fintype γ] [Fintype σ] [DecidableEq σ]

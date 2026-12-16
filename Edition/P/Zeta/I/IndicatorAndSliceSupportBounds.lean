@@ -24,8 +24,8 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 namespace IsFiberStable
 
 theorem indicatorStep_le_one (g : ℤ → ℕ) (h η : ℝ) (j : ℕ) (μ : ℝ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate g) h η j μ ≤ 1 := by
-  unfold WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow g) h η j μ ≤ 1 := by
+  unfold WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem totalIndicatorProfile_le {N n : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ) (t : Fin N) (j : ℕ) (μ : ℝ) :
@@ -39,7 +39,7 @@ theorem totalIndicatorProfile_le {N n : ℕ} (f : Fin N → ℤ → ℕ) (h η :
 
 theorem shiftedIndicator_zero_or_one {N n M : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ) (β : Fin N × Fin n × Fin M) (j : ℕ) (μ : ℝ) :
     profile2 f h η β j μ = 0 ∨ profile2 f h η β j μ = 1 := by
-  unfold profile2 WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+  unfold profile2 WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem mem_window_of_shifted_ne_zero {N n M : ℕ} {f : Fin N → ℤ → ℕ} {β₀ h η : ℝ} (hAdmissible22 : ∀ t, isAdmissibleProfile β₀ η n (f t))
@@ -50,7 +50,7 @@ theorem mem_window_of_shifted_ne_zero {N n M : ℕ} {f : Fin N → ℤ → ℕ} 
   · exact absurd (by simp [profile2, WeightSystem.toBoundedStep, hμ]) hNonzero
   by_cases hj : j < f β.1 (⌈Real.log (μ / h) / η⌉ - 1) - β.2.1
   swap
-  · exact absurd (by simp [profile2, WeightSystem.toBoundedStep, WeightSystem.exists_weights_halve_of_truncate, hμ, hj]) hNonzero
+  · exact absurd (by simp [profile2, WeightSystem.toBoundedStep, WeightSystem.indicatorBelow, hμ, hj]) hNonzero
   have hf : f β.1 (⌈Real.log (μ / h) / η⌉ - 1) ≠ 0 := by omega
   obtain ⟨hK0, hKSpec⟩ := (hAdmissible22 β.1).2 _ hf
   have hx0 : 0 < Real.log (μ / h) / η := Int.ceil_pos.1 (by omega)

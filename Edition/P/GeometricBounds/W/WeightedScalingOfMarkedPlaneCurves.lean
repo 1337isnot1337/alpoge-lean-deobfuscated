@@ -109,13 +109,13 @@ private lemma weightedScaleHomeomorph_apply {κ : ℂ} (hκ : κ ≠ 0) (z : ℂ
     weightedScaleHomeomorph k hκ z = (κ ^ k * z.1, κ ^ (k + 1) * z.2) := rfl
 
 private lemma mem_scaled_curve_iff {κ : ℂ} (hκ : κ ≠ 0) (u : WeightedPlaneAndMonicCoefficients k d) (O : Set ℂ) (z : ℂ × ℂ) :
-    weightedScaleHomeomorph k hκ z ∈ (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).saturated_of_lift_base O ↔ z ∈ u.saturated_of_lift_base ((κ ^ k * ·) ⁻¹' O) := by
+    weightedScaleHomeomorph k hκ z ∈ (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).separableRootLocus O ↔ z ∈ u.separableRootLocus ((κ ^ k * ·) ⁻¹' O) := by
   obtain ⟨T, Y⟩ := z
-  simp only [weightedScaleHomeomorph_apply, WeightedPlaneAndMonicCoefficients.saturated_of_lift_base, Set.mem_ofPred_eq, mem_preimage]
+  simp only [weightedScaleHomeomorph_apply, WeightedPlaneAndMonicCoefficients.separableRootLocus, Set.mem_ofPred_eq, mem_preimage]
   rw [scaled_family_eq_scale_roots hκ, separable_scaleRoots_iff (pow_ne_zero _ hκ), isRoot_scaleRoots_iff (pow_ne_zero _ hκ)]
 
 private lemma scaled_curve_eq_image {κ : ℂ} (hκ : κ ≠ 0) (u : WeightedPlaneAndMonicCoefficients k d) (O : Set ℂ) :
-    (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).saturated_of_lift_base O = weightedScaleHomeomorph k hκ '' u.saturated_of_lift_base ((κ ^ k * ·) ⁻¹' O) := by
+    (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).separableRootLocus O = weightedScaleHomeomorph k hκ '' u.separableRootLocus ((κ ^ k * ·) ⁻¹' O) := by
   ext w
   constructor
   · intro hw
@@ -163,14 +163,14 @@ private lemma eventually_div_nhdsGT_zero_iff {c : ℝ} (hc : 0 < c) (P : ℝ →
 private lemma local_branch_count_scale_iff {κ : ℂ} (hκ : κ ≠ 0) (u : WeightedPlaneAndMonicCoefficients k d) (β : ℂ) (n : ℕ) :
     (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).HasLocalBranchCount (κ ^ k * β) n ↔ u.HasLocalBranchCount β n := by
   have ha : κ ^ k ≠ 0 := pow_ne_zero _ hκ
-  have hcard : ∀ r : ℝ, Nat.card (ConnectedComponents ((WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).saturated_of_lift_base (ball (κ ^ k * β) r \ {κ ^ k * β}))) =
-      Nat.card (ConnectedComponents (u.saturated_of_lift_base (ball β (r / ‖κ ^ k‖) \ {β}))) := by
+  have hcard : ∀ r : ℝ, Nat.card (ConnectedComponents ((WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).separableRootLocus (ball (κ ^ k * β) r \ {κ ^ k * β}))) =
+      Nat.card (ConnectedComponents (u.separableRootLocus (ball β (r / ‖κ ^ k‖) \ {β}))) := by
     intro r
     rw [scaled_curve_eq_image hκ, preimage_mul_punctured_ball ha, card_connectedComponents_image]
   unfold WeightedPlaneAndMonicCoefficients.HasLocalBranchCount
   simp only [hcard]
   exact eventually_div_nhdsGT_zero_iff (norm_pos_iff.mpr ha) fun r =>
-    Nat.card (ConnectedComponents (u.saturated_of_lift_base (ball β r \ {β}))) = n
+    Nat.card (ConnectedComponents (u.separableRootLocus (ball β r \ {β}))) = n
 
 private lemma rootMultiplicity_scale_eq {κ : ℂ} (hκ : κ ≠ 0) (u : WeightedPlaneAndMonicCoefficients k d) (β : ℂ) :
     (monicPolyOfCoeffs (WeightedPlaneAndMonicCoefficients.scale_transfer_props κ u).2).rootMultiplicity (κ ^ k * β) = (monicPolyOfCoeffs u.2).rootMultiplicity β := by

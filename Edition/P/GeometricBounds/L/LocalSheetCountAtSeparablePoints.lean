@@ -73,16 +73,16 @@ private theorem card_connectedComponents_of_trivial {I : Type} [TopologicalSpace
     (H : (fun z : {z : (WeightedPlaneAndMonicCoefficients k d × ℂ) × ℂ // (z.1.1.F z.1.2).IsRoot z.2} => z.1.1) ⁻¹' U ≃ₜ U × I)
     (hH : ∀ x, (H x).1.1 = (fun z : {z : (WeightedPlaneAndMonicCoefficients k d × ℂ) × ℂ // (z.1.1.F z.1.2).IsRoot z.2} => z.1.1) x)
     {O : Set ℂ} (hO : IsConnected O) (hInU3 : ∀ T ∈ O, (u, T) ∈ U ∧ (u.F T).Separable) :
-    Nat.card (ConnectedComponents (u.saturated_of_lift_base O)) = Nat.card I := by
-  have hmem : ∀ z : u.saturated_of_lift_base O, z.1.1 ∈ O ∧ (u.F z.1.1).Separable ∧ (u.F z.1.1).IsRoot z.1.2 := fun z => z.2
-  have hMemOfRoot : ∀ w : ℂ × ℂ, w.1 ∈ O ∧ (u.F w.1).Separable ∧ (u.F w.1).IsRoot w.2 → w ∈ u.saturated_of_lift_base O :=
+    Nat.card (ConnectedComponents (u.separableRootLocus O)) = Nat.card I := by
+  have hmem : ∀ z : u.separableRootLocus O, z.1.1 ∈ O ∧ (u.F z.1.1).Separable ∧ (u.F z.1.1).IsRoot z.1.2 := fun z => z.2
+  have hMemOfRoot : ∀ w : ℂ × ℂ, w.1 ∈ O ∧ (u.F w.1).Separable ∧ (u.F w.1).IsRoot w.2 → w ∈ u.separableRootLocus O :=
     fun w h => h
-  let P : u.saturated_of_lift_base O → (fun z : {z : (WeightedPlaneAndMonicCoefficients k d × ℂ) × ℂ // (z.1.1.F z.1.2).IsRoot z.2} => z.1.1) ⁻¹' U :=
+  let P : u.separableRootLocus O → (fun z : {z : (WeightedPlaneAndMonicCoefficients k d × ℂ) × ℂ // (z.1.1.F z.1.2).IsRoot z.2} => z.1.1) ⁻¹' U :=
     fun z => ⟨⟨((u, z.1.1), z.1.2), (hmem z).2.2⟩, (hInU3 _ (hmem z).1).1⟩
   have hPc : Continuous P := by
     refine Continuous.subtype_mk (Continuous.subtype_mk ?_ _) _
     fun_prop
-  let φ : u.saturated_of_lift_base O → I := fun z => (H (P z)).2
+  let φ : u.separableRootLocus O → I := fun z => (H (P z)).2
   have hφ : Continuous φ := (H.continuous.comp hPc).snd
   let Q : I → O → (fun z : {z : (WeightedPlaneAndMonicCoefficients k d × ℂ) × ℂ // (z.1.1.F z.1.2).IsRoot z.2} => z.1.1) ⁻¹' U :=
     fun i t => H.symm (⟨(u, t.1), (hInU3 _ t.2).1⟩, i)
@@ -91,7 +91,7 @@ private theorem card_connectedComponents_of_trivial {I : Type} [TopologicalSpace
     have := hH (H.symm (⟨(u, t.1), (hInU3 _ t.2).1⟩, i))
     rw [Homeomorph.apply_symm_apply] at this
     exact this.symm
-  let s : I → O → u.saturated_of_lift_base O := fun i t => ⟨(t.1, (Q i t).1.1.2), by
+  let s : I → O → u.separableRootLocus O := fun i t => ⟨(t.1, (Q i t).1.1.2), by
     have h2 := (Q i t).1.2
     rw [hQ i t] at h2
     exact hMemOfRoot _ ⟨t.2, (hInU3 _ t.2).2, h2⟩⟩
@@ -106,7 +106,7 @@ private theorem card_connectedComponents_of_trivial {I : Type} [TopologicalSpace
     show (H (P (s i t))).2 = i
     rw [this]
     simp only [Q, Homeomorph.apply_symm_apply]
-  have hSectionInv : ∀ z : u.saturated_of_lift_base O, s (φ z) ⟨z.1.1, (hmem z).1⟩ = z := by
+  have hSectionInv : ∀ z : u.separableRootLocus O, s (φ z) ⟨z.1.1, (hmem z).1⟩ = z := by
     intro z
     have hPz : H (P z) = (⟨(u, z.1.1), (hInU3 _ (hmem z).1).1⟩, φ z) :=
       Prod.ext (Subtype.ext (hH (P z))) rfl
@@ -130,7 +130,7 @@ private theorem card_connectedComponents_of_trivial {I : Type} [TopologicalSpace
   have hsurj : Function.Surjective hφ.connectedComponentsLift := by
     intro i
     obtain ⟨t, ht⟩ := hO.nonempty
-    exact ⟨(s i ⟨t, ht⟩ : ConnectedComponents (u.saturated_of_lift_base O)), by
+    exact ⟨(s i ⟨t, ht⟩ : ConnectedComponents (u.separableRootLocus O)), by
       rw [hφ.connectedComponentsLift_apply_coe, hSection]⟩
   exact Nat.card_eq_of_bijective _ ⟨hinj, hsurj⟩
 

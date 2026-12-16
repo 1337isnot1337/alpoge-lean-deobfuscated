@@ -34,10 +34,10 @@ theorem Setup2.Has2.reindex3 {w : Setup2 L} {ω : PrimeWeights2} {S : ℝ} {n : 
     funext α
     simp
   have h1 := (h (fun α => X (eqv α)) hX').reindex3 hst eqv
-  have key : ∀ α₁ α₂ : σ', α₁ = α₂ → (fun o => lift2 (w.right_independent_of_basis_change β) (X α₁ o)) = fun o => lift2 (w.right_independent_of_basis_change β) (X α₂ o) := by
+  have key : ∀ α₁ α₂ : σ', α₁ = α₂ → (fun o => lift2 (w.galoisConjugateBasis β) (X α₁ o)) = fun o => lift2 (w.galoisConjugateBasis β) (X α₂ o) := by
     rintro _ _ rfl
     rfl
-  have h2 : ((fun α o => lift2 (w.right_independent_of_basis_change β) (X (eqv α) o)) ∘ eqv.symm) = fun α o => lift2 (w.right_independent_of_basis_change β) (X α o) := by
+  have h2 : ((fun α o => lift2 (w.galoisConjugateBasis β) (X (eqv α) o)) ∘ eqv.symm) = fun α o => lift2 (w.galoisConjugateBasis β) (X α o) := by
     funext α
     exact key _ _ (eqv.apply_symm_apply α)
   rw [h2] at h1

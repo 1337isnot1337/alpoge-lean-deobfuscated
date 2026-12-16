@@ -89,7 +89,7 @@ theorem dist_shifted_family_le_entropy_error (K : ∀ α, StructuralData w (ZMod
       κ (c (X o)) + lift2 (fun o => U o α) o) ≤ sc.τ / 4) :
     dist ((StructuralData.stack K).Y U ⊞₂ partitionValue w.A.toEquivariantModel (fun o => c (X o)))
       ((StructuralData.stack K).Y U' ⊞₂ partitionValue w.A.toEquivariantModel (fun o => c (X o))) ≤
-      50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * p + 2 * sc.τ) sc.T) := by
+      50 * sc.e + (20 * sc.e + 20 * entropyScale (2 * p + 2 * sc.τ) sc.T) := by
   classical
   set V : SampleDomain → ZMod (q α) := fun o => U o α + ((κ (c (X o)) : ℤ) : ZMod (q α)) with hVDef
   set F : w.A.M.F := partitionValue w.A.toEquivariantModel (fun o => c (X o)) with hFEq5
@@ -139,7 +139,7 @@ theorem dist_shifted_family_le_entropy_error (K : ∀ α, StructuralData w (ZMod
       hCXLoc hcard (hUc α) ?_ κ hV ?_
     · exact (hUIndepX.mono (fun _ _ h => by rw [h]) (fun o o' h => by simp only [h])).symm.symm
     · simpa using hPairCondition
-  have hDistUpdatedYUToYV : dist (J.Y fun o => U' o α) (J.Y V) ≤ 20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * p + 2 * sc.τ) sc.T :=
+  have hDistUpdatedYUToYV : dist (J.Y fun o => U' o α) (J.Y V) ≤ 20 * sc.e + 20 * entropyScale (2 * p + 2 * sc.τ) sc.T :=
     Setup2.VanishingWeights.dist_le_of_disagreement w J J (hUPrimeCoordNondeg α) hV hp hPairErrorBound
   have hA := (dist_box_and_assoc_of_indep (W := w.A.toEquivariantModel) hZIndepZAlt hMemFixedPolar hFixedByZ hZAltFixesYU hZAltFixesF).2
   have hB := (dist_box_and_assoc_of_indep (W := w.A.toEquivariantModel) hZIndepZAlt hMemFixedPolar hFixedByZ hZAltFixesYV hZAltFixesF).2
@@ -149,7 +149,7 @@ theorem dist_shifted_family_le_entropy_error (K : ∀ α, StructuralData w (ZMod
   calc dist ((J.Y fun o => U o α) ⊞₂ restSum ⊞₂ F) ((J.Y fun o => U' o α) ⊞₂ restSum ⊞₂ F)
       ≤ dist ((J.Y fun o => U o α) ⊞₂ restSum ⊞₂ F) (J.Y V ⊞₂ restSum ⊞₂ F) +
         dist (J.Y V ⊞₂ restSum ⊞₂ F) ((J.Y fun o => U' o α) ⊞₂ restSum ⊞₂ F) := dist_triangle _ _ _
-    _ ≤ 50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * p + 2 * sc.τ) sc.T) := by
+    _ ≤ 50 * sc.e + (20 * sc.e + 20 * entropyScale (2 * p + 2 * sc.τ) sc.T) := by
       gcongr
       · rw [box_comm (J.Y fun o => U o α), box_comm (J.Y V), ← hA, ← hB, dist_comm, hC]
         exact hunit
@@ -184,10 +184,10 @@ theorem comap_stack_le_of_shifts (f : Γ₀ → ∀ α, ZMod (q' α)) (hMapCondi
       prob (fun o => lift2 (fun o => f (A o) α + ((κ α (c (X o)) : ℤ) : ZMod (q' α))) o ≠
         κ α (c (X o)) + lift2 (fun o => f (A o) α) o) ≤ sc.τ / 4) :
     Le act (TransferCertificate.comap2 f hMapCondition2 (StructuralData.stack K)) (fibreReweight 1 g)
-      (L.card * (50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * p + 2 * sc.τ) sc.T))) := by
+      (L.card * (50 * sc.e + (20 * sc.e + 20 * entropyScale (2 * p + 2 * sc.τ) sc.T))) := by
   classical
   refine ⟨hact, fun A X hAX => ?_⟩
-  set δ₁ : ℝ := 50 * sc.e + (20 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * p + 2 * sc.τ) sc.T) with hδ₁
+  set δ₁ : ℝ := 50 * sc.e + (20 * sc.e + 20 * entropyScale (2 * p + 2 * sc.τ) sc.T) with hδ₁
   have hPartitionGEqC : partitionValue w.A.toEquivariantModel (fun o => g (X o)) = partitionValue w.A.toEquivariantModel (fun o => c (X o)) :=
     partitionElement_eq_of_refines (fun o o' h => (hSameFibers _ _).2 h) (fun o o' h => (hSameFibers _ _).1 h)
   have hYGPartitionEq : (fibreReweight (w := w) 1 g).Y X = partitionValue w.A.toEquivariantModel (fun o => c (X o)) := by
@@ -260,7 +260,7 @@ def prefixStack (K : ∀ α : Fin κ × Fin (m + 1), StructuralData w (ZMod (q �
 
 theorem chain_of_normal_eq_finsetBoxSum {Γ : Type} [Fintype Γ] {𝒦 : Set w.A.M.F} (hCone5 : FlatSubcone 𝒦) (t : ℕ → StructuralData w Γ)
     (X : SampleDomain → Γ) (n : ℕ) (hu : ∀ i < n, (t i).Y X ∈ 𝒦) :
-    (chain_of_normal t n).Y X = coneSum (Finset.range n) fun i => (t i).Y X := by
+    (chainPartialSum t n).Y X = coneSum (Finset.range n) fun i => (t i).Y X := by
   induction n with
   | zero => rw [Finset.range_zero, finsetBoxSum_empty]; rfl
   | succ n ih =>
@@ -269,11 +269,11 @@ theorem chain_of_normal_eq_finsetBoxSum {Γ : Type} [Fintype Γ] {𝒦 : Set w.A
       simp only [Finset.mem_insert, Finset.mem_range] at hi
       exact hu i (by omega)
     rw [Finset.range_add_one, finset_box_sum_insert_of_flat hCone5 (by simp) hmem]
-    show (chain_of_normal t n).Y X ⊞₂ (t n).Y X = _
+    show (chainPartialSum t n).Y X ⊞₂ (t n).Y X = _
     rw [ih (fun i hi => hu i (by omega)), box_comm]
 
 theorem weighted_stack_approx_prefix_chain (K : ∀ α : Fin κ × Fin (m + 1), StructuralData w (ZMod (q α))) :
-    TransferCertificate.ControlledApprox (StructuralData.stack fun α => StructuralData.smul ((m : ℝ≥0) - (α.2 : ℕ)) (K α)) (chain_of_normal (prefixStack K) m) 0 := by
+    TransferCertificate.ControlledApprox (StructuralData.stack fun α => StructuralData.smul ((m : ℝ≥0) - (α.2 : ℕ)) (K α)) (chainPartialSum (prefixStack K) m) 0 := by
   classical
   intro X hX
   obtain ⟨hXCoordNondeg2, hXFamilyIndep⟩ := (nondegenerate_family_iff (E := fun α o => X o α)).1 hX

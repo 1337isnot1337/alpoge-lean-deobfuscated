@@ -129,7 +129,7 @@ theorem correlation_bound_of_profile_data (D : ProfileCodeData F) (e : ι → F)
         (∑ k, (Fintype.card F * D.Q (num k) : ℕ) *
             (shiftedHeight3 h η K (start k) depth2 *
                 (∑ ν : Fin (D.rowCount (num k)) ⊕ Fin (D.GaloisTransferData (num k)), ∑ τ' : L ≃ₐ[ℚ] L,
-                  WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
+                  WeightSystem.wt (WeightSystem.indicatorBelow (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
                     η (num k) 0 depth2) * lq +
               D.rowCount (num k) * shiftedHeight3 h η K (start k) depth2 * (num k : ℝ) ^ 2 *
                 (logCoeff3 * Real.log (num k) + δ * Real.log x)) + supportedSet) / (h * x) -
@@ -164,7 +164,7 @@ theorem correlation_bound_of_profile_data (D : ProfileCodeData F) (e : ι → F)
     (fun k => ((Fintype.card F * D.Q (num k) : ℕ) : ℝ)) (fun k => (D.rowCount (num k) : ℝ))
     (fun k => (D.GaloisTransferData (num k) : ℝ)) (fun k => shiftedHeight3 h η K (start k) depth2)
     (fun k => ∑ ν : Fin (D.rowCount (num k)) ⊕ Fin (D.GaloisTransferData (num k)), ∑ τ' : L ≃ₐ[ℚ] L,
-      WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ')) η (num k) 0 depth2)
+      WeightSystem.wt (WeightSystem.indicatorBelow (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ')) η (num k) 0 depth2)
     (fun k => (num k : ℝ)) (fun k => Real.exp (-((start k : ℝ) * η)))
     (fun k => logCoeff3 * Real.log (num k) + δ * Real.log x)
     (fun b => primeShiftCorrelation (frobeniusShare L) K0 (Real.log x) (bucketProfileSum L η (bucketMap D e num) (fun n => start n.1) (profileAssignment L D num component2 depth2) b))

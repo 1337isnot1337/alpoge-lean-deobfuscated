@@ -97,7 +97,7 @@ theorem index_of_quantitative_inputs (T : AuxiliaryInputs) (hb : IntegralSection
   intro L Ω F _ _ _ _ _ _ t hB hg C b r e η hη he hon
   obtain ⟨S, M, E, μ, hM, hE, hμ⟩ := hs L Ω F t hB C.X b hg (η / (2 * r + 1)) (by positivity)
   have hn (β) (h : β ∈ E) : β ∈ S.nodeSupport2 := (Finset.mem_filter.mp (hE.filtration11.1 h)).1
-  have hball (a : Fin r → Ω) (ha : ∀ j, b.1 (a j) ≤ 1) : ∑ j, a j • e j ∈ forall_mem_countable C.X b.1 32 :=
+  have hball (a : Fin r → Ω) (ha : ∀ j, b.1 (a j) ≤ 1) : ∑ j, a j • e j ∈ gaussSupNormUnitBall C.X b.1 32 :=
     ⟨he ▸ Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩),
       (hon a).trans_le (Finset.sup_le fun j _ => ha j)⟩
   have hO := (hb L Ω F t hB C.X b S M hM.pre 32).1
@@ -111,7 +111,7 @@ theorem index_of_quantitative_inputs (T : AuxiliaryInputs) (hb : IntegralSection
     simp [size2] at this
   obtain ⟨γ, g1, g2, hKernel19⟩ := kernel b.1 E (fun β j => l β (e j * M.gen C.X β ^ 32)) c
     (fun β _ => hc β ▸ (hM.par β).1.2.2) fun β h j => by
-      have h1 : e j ∈ forall_mem_countable C.X b.1 32 := by
+      have h1 : e j ∈ gaussSupNormUnitBall C.X b.1 32 := by
         simpa [Pi.single_apply] using hball (Pi.single j 1) fun i => by
           rw [Pi.single_apply]
           split_ifs <;> simp

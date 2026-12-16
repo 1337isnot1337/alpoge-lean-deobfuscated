@@ -156,7 +156,7 @@ theorem quot_of_size_regular_box_value (hB : PolynomialBoundProperties) (hT : En
     (hκ : κ.Regular2 (normalizedColumns ε x V A ν) W) {y : ℚ}
     (hy0 : y ≠ 0) (hy : y = κ.base_proof (normalizedColumns ε x V A ν) ∨
       (∃ i, y = κ.leadCoordinate (normalizedColumns ε x V A ν) i) ∨ y =
-      (κ.auxiliary_structure_of_components (normalizedColumns ε x V A ν) D W l').1 / (κ.auxiliary_structure_of_components
+      (κ.scaledQuotientTuple (normalizedColumns ε x V A ν) D W l').1 / (κ.scaledQuotientTuple
           (normalizedColumns ε x V A ν) D W l').2.1 ∨ ∃ i, y =
       (κ.chartCoordinate (normalizedColumns ε x V A ν) i).1 / (κ.chartCoordinate (normalizedColumns ε x V A ν) i).2.1) :
     QuotOfSize2 (pointSizeBound (card σ + r) g W D l') (Sum.elim (Sum.elim 𝓛.c c') x) y := by
@@ -199,7 +199,7 @@ theorem regular_box_quotient_bounds : RegularBoxQuotientBounds := by
     exact quotOfSize_mono hB hn (quotOfSize_aeval hB w hP)
   obtain ⟨hfin, hLSpec⟩ := hL σ s 𝓛.s r W
   let T : GaussianRayAgreement σ s 𝓛.s r → Finset ℚ := fun κ => insert (κ.base_proof z)
-    (insert ((κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1)
+    (insert ((κ.scaledQuotientTuple z D W l').1 / (κ.scaledQuotientTuple z D W l').2.1)
       (Finset.univ.image (κ.leadCoordinate z) ∪ Finset.univ.image fun i =>
           (κ.chartCoordinate z i).1 / (κ.chartCoordinate z i).2.1))
   let F : Finset ℚ := (Finset.univ.image (transferDataCoords z) ∪ {aeval x (dependentJacobianDet

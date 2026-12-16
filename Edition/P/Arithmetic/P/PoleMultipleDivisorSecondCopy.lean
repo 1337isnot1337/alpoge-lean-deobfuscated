@@ -34,14 +34,14 @@ theorem mem_poleMultipleSpace_iff (hC : FunctionFieldInputs) {y : K} (hy : y ≠
   simp only [poleMultipleDivisor_apply2 hC hy, neg_neg]
 
 theorem divisor_support_subset2 (hC : FunctionFieldInputs) {y : K} (hy : y ≠ 0) :
-    (isBetweenAt_of_affine L y).support ⊆ (hC.finiteSupport2 L K y hy).toFinset := by
+    (principalDivisor L y).support ⊆ (hC.finiteSupport2 L K y hy).toFinset := by
   intro P hP
   rw [Finsupp.mem_support_iff, principal_divisor_apply2 hC.finiteSupport2 hy] at hP
   rw [Set.Finite.mem_toFinset]
   exact hP
 
 theorem degree_poleMultipleDivisor2 (hC : FunctionFieldInputs) {y : K} (hy : y ≠ 0) (n : ℕ) :
-    (poleMultipleDivisor2 n y : Divisor2 L K).indexWeight = n * (isBetweenAt_of_affine L y).poleDegree := by
+    (poleMultipleDivisor2 n y : Divisor2 L K).indexWeight = n * (principalDivisor L y).poleDegree := by
   have hE : (poleMultipleDivisor2 n y : Divisor2 L K).support ⊆ (hC.finiteSupport2 L K y hy).toFinset := by
     intro P hP
     rw [Finsupp.mem_support_iff, poleMultipleDivisor_apply2 hC hy] at hP
@@ -61,7 +61,7 @@ theorem degree_poleMultipleDivisor2 (hC : FunctionFieldInputs) {y : K} (hy : y �
     ring
 
 theorem exists_pole_of_nonconstant3 (hC : FunctionFieldInputs) {y : K} (hy : ∀ l : L, y ≠ algebraMap L K l) :
-    ∃ Q : Place5 L K, Q.order3 y < 0 ∧ 1 ≤ (isBetweenAt_of_affine L y).poleDegree := by
+    ∃ Q : Place5 L K, Q.order3 y < 0 ∧ 1 ≤ (principalDivisor L y).poleDegree := by
   have hy0 : y ≠ 0 := by simpa using hy 0
   obtain ⟨Q, hQ⟩ := exists_pole_of_nonconstant hC hy
   have hQ' : Q.order3 y < 0 := by
@@ -73,10 +73,10 @@ theorem exists_pole_of_nonconstant3 (hC : FunctionFieldInputs) {y : K} (hy : ∀
   have hQMem : Q ∈ (hC.finiteSupport2 L K y hy0).toFinset := by
     rw [Set.Finite.mem_toFinset]
     exact ne_of_lt hQ'
-  calc (1 : ℤ) ≤ max 0 (-(isBetweenAt_of_affine L y Q)) := by
+  calc (1 : ℤ) ≤ max 0 (-(principalDivisor L y Q)) := by
         rw [principal_divisor_apply2 hC.finiteSupport2 hy0]
         exact le_max_of_le_right (by omega)
-    _ ≤ _ := Finset.single_le_sum (f := fun P => max 0 (-(isBetweenAt_of_affine L y P))) (fun P _ => le_max_left _ _) hQMem
+    _ ≤ _ := Finset.single_le_sum (f := fun P => max 0 (-(principalDivisor L y P))) (fun P _ => le_max_left _ _) hQMem
 
 theorem exists_approx_in_pole_space (hC : FunctionFieldInputs) {y : K} (hy : ∀ l : L, y ≠ algebraMap L K l)
     (T : Finset (Place5 L K)) (hT : ∀ P ∈ T, P.OrderAtLeast3 0 y) (h : Place5 L K → K) (hh : ∀ P : Place5 L K, P.OrderAtLeast3 0 (h P)) :
@@ -212,7 +212,7 @@ theorem pole_space_statement_holds : GluedRiemannRochStep := by
     · intro h
       exact absurd (Finset.mem_univ β') h
   have hFinrankEq : ∀ i, (finrank L (riemannRochSpace2 L (poleMultipleDivisor2 n (y i))) : ℤ) =
-      n * (isBetweenAt_of_affine L (y i)).poleDegree + 1 - genus2 L (S.K i) := by
+      n * (principalDivisor L (y i)).poleDegree + 1 - genus2 L (S.K i) := by
     intro i
     obtain ⟨_, _, hd⟩ := exists_pole_of_nonconstant3 hC (hy i)
     have hg : 2 * genus2 L (S.K i) ≤ n :=
@@ -222,7 +222,7 @@ theorem pole_space_statement_holds : GluedRiemannRochStep := by
     have hnNonneg : (0 : ℤ) ≤ n := by positivity
     rw [hC.weightData L (S.K i) _ (by rw [degree_poleMultipleDivisor2 hC (hy0 i)]; nlinarith), degree_poleMultipleDivisor2 hC (hy0 i)]
   have hsum : (finrank L W : ℤ) =
-      n * ∑ i, (isBetweenAt_of_affine L (y i)).poleDegree + S.n - ∑ i, (genus2 L (S.K i) : ℤ) := by
+      n * ∑ i, (principalDivisor L (y i)).poleDegree + S.n - ∑ i, (genus2 L (S.K i) : ℤ) := by
     rw [e.finrank_eq, Module.finrank_pi_fintype, Nat.cast_sum]
     simp only [hFinrankEq]
     rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.mul_sum]

@@ -53,7 +53,7 @@ def embeddingNormIntegral (σ : E →+* ℂ) (m : ℕ) {n : ℕ} (s : Fin n → 
 
 variable [NumberField E]
 
-def forall_mem_countable (v : FinitePlace E) : ValuationSubring E := (v.maximalIdeal.valuation E).valuationSubring
+def placeValuationSubring (v : FinitePlace E) : ValuationSubring E := (v.maximalIdeal.valuation E).valuationSubring
 
 end
 
@@ -97,8 +97,8 @@ def ExistenceOfCompatibleCover : Prop := ForIntegralModels fun {E A} _ _ _ _ C _
 def EmbeddingMassScaling : Prop := ∀ (E : Type) [Field E] [NumberField E] (C : SmoothCurveData E) (a : ℝ≥0) (σ : E →+* ℂ) (m n : ℕ)
   (s : Fin n → C.field) t c, Transcendental E t → curve_coordinates_integral_over_x C a σ m s t c = a * embeddingNormIntegral σ m s t c
 
-def FinitePlaceValuationRings : Prop := ∀ (E : Type) [Field E] [NumberField E], (∀ (v : FinitePlace E) a, a ∈ forall_mem_countable v ↔ v a ≤ 1) ∧
-  ∀ O : ValuationSubring E, O ≠ ⊤ ↔ ∃ v, forall_mem_countable v = O
+def FinitePlaceValuationRings : Prop := ∀ (E : Type) [Field E] [NumberField E], (∀ (v : FinitePlace E) a, a ∈ placeValuationSubring v ↔ v a ≤ 1) ∧
+  ∀ O : ValuationSubring E, O ≠ ⊤ ↔ ∃ v, placeValuationSubring v = O
 
 def Assembly : Prop := ForDerivationBaseChanges fun {E K L K'} _ _ _ _ _ _ _ _ _ _ _ _ _ _ => ∀ (n : ℕ) (N : Fin n → Submodule (𝓞 E) K)
   (O : ValuationSubring L) (φ : K'), (∀ i, φ ∈ Submodule.span O (algebraMap K K' '' N i)) →
@@ -107,7 +107,7 @@ def Assembly : Prop := ForDerivationBaseChanges fun {E K L K'} _ _ _ _ _ _ _ _ _
 def LatticeIndexDeterminantFormula : Prop := ∀ (E K : Type) [Field E] [NumberField E] [Field K] [Algebra E K] (M : Submodule (𝓞 E) K) (n : ℕ)
   (s : Fin n → K), M.FG → LinearIndependent E s → (∀ j, s j ∈ M) → (M : Set K) ⊆ Submodule.span E (.range s) →
     index M s ≠ 0 ∧ ∃ β : FinitePlace E → Matrix (Fin n) (Fin n) E, (∀ v, (β v).det ≠ 0 ∧
-      Submodule.span (forall_mem_countable v) (.range fun i => ∑ j, β v i j • s j) = Submodule.span (forall_mem_countable v) (M : Set K)) ∧
+      Submodule.span (placeValuationSubring v) (.range fun i => ∑ j, β v i j • s j) = Submodule.span (placeValuationSubring v) (M : Set K)) ∧
       {v : FinitePlace E | v (β v).det ≠ 1}.Finite ∧ ∑ᶠ v : FinitePlace E, Real.log (v (β v).det) = Real.log (index M s)
 
 def WedgeIndexEqQuotientCard : Prop := ∀ (E M : Type) [Field E] [NumberField E] [AddCommGroup M] [Module (𝓞 E) M] [Module.Finite (𝓞 E) M]

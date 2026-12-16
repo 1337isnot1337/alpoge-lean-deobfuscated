@@ -51,10 +51,10 @@ theorem permutationEdgeExpansion_holds : PairingCriterionOfControlledApprox := b
   have hμ : unitBallNu μ < 1 := lt_of_pow_lt_pow_left₀ 8 zero_le_one (by rw [← size_pow, hSecondBound, hWPow8, C.nu_two2]; norm_num)
   rw [← hMuThird, ← hMuSecond, secondMinusOne, ← hz] at v2
   rw [← hMuThird, ← hMuSecond, diffZeroOne, ← hx] at v3
-  replace v2 : unitBallNu (C.z - 1 - μ * (1 + encoding_of_combined_input K (a 1))) < unitBallNu μ := v2.nu2 h2 p0
-  replace v3 : unitBallNu (C.x - encoding_of_combined_input K (a 1) - μ * (1 + encoding_of_combined_input K (a 1))) < unitBallNu μ := v3.nu2 h2 p0
-  have m1 : unitBallNu (C.z - 1) ≤ unitBallNu μ := (congrArg unitBallNu (by ring)).trans_le (val_add_le2 v2.le (size_mul_le_left μ (1 + encoding_of_combined_input K (a 1))))
-  have hXSubLe : unitBallNu (C.x - encoding_of_combined_input K (a 1)) ≤ unitBallNu μ := (congrArg unitBallNu (by ring)).trans_le (val_add_le2 v3.le (size_mul_le_left μ (1 + encoding_of_combined_input K (a 1))))
+  replace v2 : unitBallNu (C.z - 1 - μ * (1 + tInUnitBall K (a 1))) < unitBallNu μ := v2.nu2 h2 p0
+  replace v3 : unitBallNu (C.x - tInUnitBall K (a 1) - μ * (1 + tInUnitBall K (a 1))) < unitBallNu μ := v3.nu2 h2 p0
+  have m1 : unitBallNu (C.z - 1) ≤ unitBallNu μ := (congrArg unitBallNu (by ring)).trans_le (val_add_le2 v2.le (size_mul_le_left μ (1 + tInUnitBall K (a 1))))
+  have hXSubLe : unitBallNu (C.x - tInUnitBall K (a 1)) ≤ unitBallNu μ := (congrArg unitBallNu (by ring)).trans_le (val_add_le2 v3.le (size_mul_le_left μ (1 + tInUnitBall K (a 1))))
   obtain ⟨b, hb, -⟩ := hMuRoot.exists_factor_of_le m1
   obtain ⟨b', hb', -⟩ := hMuRoot.exists_factor_of_le hXSubLe
   obtain ⟨K₁, c1, e1⟩ := un k₁ hX1Bounded
@@ -65,8 +65,8 @@ theorem permutationEdgeExpansion_holds : PairingCriterionOfControlledApprox := b
   obtain ⟨q, hqCp, rfl, hqSpec⟩ := fr hX2Mem u4
   rw [← hx, ← hz, ← e1, ← hX1Eq] at hX1Rel
   rw [← hx, ← hz, ← e2, ← hX2Eq] at hX2Rel
-  replace hX1Rel : unitBallNu (C.x ^ 2 + K₁ * encoding_of_combined_input K (a 1) ^ 2 - w ^ 2 * p * C.z) ≤ unitBallNu (w ^ 14) := (hX1Rel.nu_le_max_of_le h2).trans_eq hMaxEq
-  replace hX2Rel : unitBallNu (C.z ^ 2 + K₂ * 1 ^ 2 - w ^ 2 * q * (C.x * encoding_of_combined_input K (a 1))) ≤ unitBallNu (w ^ 14) := (hX2Rel.nu_le_max_of_le h2).trans_eq hMaxEq
+  replace hX1Rel : unitBallNu (C.x ^ 2 + K₁ * tInUnitBall K (a 1) ^ 2 - w ^ 2 * p * C.z) ≤ unitBallNu (w ^ 14) := (hX1Rel.nu_le_max_of_le h2).trans_eq hMaxEq
+  replace hX2Rel : unitBallNu (C.z ^ 2 + K₂ * 1 ^ 2 - w ^ 2 * q * (C.x * tInUnitBall K (a 1))) ≤ unitBallNu (w ^ 14) := (hX2Rel.nu_le_max_of_le h2).trans_eq hMaxEq
   obtain ⟨r, hr, -⟩ := (hWProp.pow 14).exists_factor_of_le hX1Rel
   obtain ⟨s, hs, -⟩ := (hWProp.pow 14).exists_factor_of_le hX2Rel
   obtain ⟨hTraceBounds, gram, al, f1, f2, d1, d2, d3, hWidthBound, hCostLe, g1, g2, hPosLevel, hActionInv, hUniformizer, hIntegral, hDestab⟩ := C.quadratic_relation_bounds (a := b) (b := b') (s := s) hMuRoot

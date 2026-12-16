@@ -35,27 +35,27 @@ theorem norm_from_zero_box_le_add (x y : Filtration2 𝔏) : norm2 (x ⊞₂ y) 
 
 theorem abs_sub_pairing_ray_le_dist_mul_norm (S : BusemannSystem 𝔏 X) {Λ : X} (hΛ : Λ ∈ S.baseSubmodule) {y y' x : Filtration2 𝔏} (hy : HasZeroFirstMoment y)
     (hy' : HasZeroFirstMoment y') (hx : HasZeroFirstMoment x) :
-    |S.auxiliary_structure_of_components Λ y (S.R Λ x) - S.auxiliary_structure_of_components Λ y' (S.R Λ x)| ≤ dist y y' * norm2 x := by
+    |S.busemannDifference Λ y (S.R Λ x) - S.busemannDifference Λ y' (S.R Λ x)| ≤ dist y y' * norm2 x := by
   have hm := S.hRMemZ Λ hΛ x hx
   have h := S.mixed_difference_bound _ hm _ (S.hIndexSubset hΛ) y y' hy hy'
   rw [S.hDistREqNorm Λ hΛ x hx] at h
-  have e : S.auxiliary_structure_of_components Λ y (S.R Λ x) - S.auxiliary_structure_of_components Λ y' (S.R Λ x) =
+  have e : S.busemannDifference Λ y (S.R Λ x) - S.busemannDifference Λ y' (S.R Λ x) =
       (S.b y (S.R Λ x) - S.b y' (S.R Λ x)) - (S.b y Λ - S.b y' Λ) := by
-    unfold BusemannSystem.auxiliary_structure_of_components
+    unfold BusemannSystem.busemannDifference
     ring
   rw [e]
   exact h
 
 theorem increment_ray_lipschitz_right (S : BusemannSystem 𝔏 X) {Λ : X} (hΛ : Λ ∈ S.baseSubmodule) {y x x' : Filtration2 𝔏} (hy : HasZeroFirstMoment y)
     (hx : HasZeroFirstMoment x) (hx' : HasZeroFirstMoment x') :
-    |S.auxiliary_structure_of_components Λ y (S.R Λ x) - S.auxiliary_structure_of_components Λ y (S.R Λ x')| ≤ norm2 y * dist x x' := by
+    |S.busemannDifference Λ y (S.R Λ x) - S.busemannDifference Λ y (S.R Λ x')| ≤ norm2 y * dist x x' := by
   have hm := S.hRMemZ Λ hΛ x hx
   have hm' := S.hRMemZ Λ hΛ x' hx'
   have h := S.mixed_difference_bound _ hm _ hm' y 0 hy Filtration2.first_moment_eq_zero2
   rw [S.b_zero _ hm, S.b_zero _ hm', sub_zero, sub_zero] at h
   have hd := S.hNonexpansiveRight Λ hΛ x x' hx hx'
-  have e : S.auxiliary_structure_of_components Λ y (S.R Λ x) - S.auxiliary_structure_of_components Λ y (S.R Λ x') = S.b y (S.R Λ x) - S.b y (S.R Λ x') := by
-    unfold BusemannSystem.auxiliary_structure_of_components
+  have e : S.busemannDifference Λ y (S.R Λ x) - S.busemannDifference Λ y (S.R Λ x') = S.b y (S.R Λ x) - S.b y (S.R Λ x') := by
+    unfold BusemannSystem.busemannDifference
     ring
   rw [e]
   calc _ ≤ dist y 0 * dist (S.R Λ x) (S.R Λ x') := h
@@ -68,7 +68,7 @@ theorem drop_of_close_inputs (S : BusemannSystem 𝔏 X) {IsAdmissibleExtension 
     (hz₁ : HasZeroFirstMoment z₁) (hw₁ : HasZeroFirstMoment w₁) (hz₂ : z₂ ∈ IsAdmissibleExtension) (hw₂ : HasZeroFirstMoment w₂) (hWBound5 : A • w₂ ∈ IsAdmissibleExtension)
     (hdu : dist u₁ u₀ ≤ θ) (hDistZLe : dist z₁ z₂ ≤ θ) (hDistWLe : dist w₁ w₂ ≤ θ) (hNormUZeroLe : norm2 u₀ ≤ ρ)
     (hnz : norm2 z₁ ≤ ρ) (hNormWOneLe : norm2 w₁ ≤ ρ) (he : e + 2 * κ ≤ 1) (hκ : 0 ≤ κ) :
-    |S.auxiliary_structure_of_components Λ z₁ (S.R Λ (A • (u₁ ⊞₂ w₁))) - S.auxiliary_structure_of_components Λ z₁ (S.R Λ (A • w₁))| ≤
+    |S.busemannDifference Λ z₁ (S.R Λ (A • (u₁ ⊞₂ w₁))) - S.busemannDifference Λ z₁ (S.R Λ (A • w₁))| ≤
       2 * (r' + 1) * √(e + 2 * κ) + κ + r' * √(2 * (e + κ)) + A * θ * (6 * ρ + 4 * θ) := by
   have hθ : 0 ≤ θ := dist_nonneg.trans hdu
   have hρ : 0 ≤ ρ := (MetricCone.normOf_nonneg _).trans hNormUZeroLe

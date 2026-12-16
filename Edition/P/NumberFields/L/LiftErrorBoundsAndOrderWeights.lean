@@ -229,7 +229,7 @@ theorem topPath (hp : ModelPointGeometry) (L : LiftParameters A n) {𝒜 σ : Ty
   unfold IntervalDimensionModel.IsWittRepresentation IntervalDimensionModel.ForMostGoodPrimes IntervalDimensionModel.IsFrameApproximationAtPrime
   refine ⟨∅, by simp, fun P hP _ => ⟨hw P, fun E hE => ?_⟩⟩
   have hMetricAux := ((hp L.S P w E hP (hw P) hE.1).metric 0 0).2.1
-  have h0 : weightDist L.S (0 : σ × Fin n → ℝ≥0) 0 = 0 := by simp [weightDist, product_le_sections]
+  have h0 : weightDist L.S (0 : σ × Fin n → ℝ≥0) 0 = 0 := by simp [weightDist, blockMinGramForm]
   rw [h0, normOf_eq_zero] at hMetricAux
   have hEvalZero : A.reduceFiltration P 0 = 0 := normOf_eq_zero.1 (by rw [LocalExpansionData.norm_reduce]; exact normOf_eq_zero.2 rfl)
   rw [hMetricAux, hEvalZero, dist_self]
@@ -372,9 +372,9 @@ private theorem order_weight_mass (o : σ → ℕ) {α : σ} (ho : o α ≤ n) (
 
 private theorem order_weight_pairing_eq_sum_min [Fintype σ] [DecidableEq σ] {A : LocalExpansionData} (S : IntervalDimensionModel A n) {o o' : σ → ℕ}
     (ho : ∀ α, o α ≤ n) (ho' : ∀ α, o' α ≤ n) :
-    product_le_sections S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o' q : ℝ)) =
+    blockMinGramForm S (fun q => (orderIndicator o q : ℝ)) (fun q => (orderIndicator o' q : ℝ)) =
       (∑ α, min (o α) (o' α) : ℕ) * S.κ := by
-  simp only [product_le_sections, Fintype.sum_prod_type]
+  simp only [blockMinGramForm, Fintype.sum_prod_type]
   rw [Nat.cast_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun α _ => ?_
   have inner : ∀ i : Fin n, ∑ β, ∑ j : Fin n,

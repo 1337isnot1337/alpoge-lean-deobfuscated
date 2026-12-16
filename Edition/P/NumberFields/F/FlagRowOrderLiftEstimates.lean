@@ -26,7 +26,7 @@ structure ParameterConditions : Prop where
   levelBounds3 : (L.U : ℝ) ^ 15 * L.S.levelBounds3 ≤ L.μ₁ ∧ 40 * L.S.depth5 * ((L.U : ℝ) ^ 14 * L.top) / L.S.η ≤ L.μ₁ ∧
     (L.U : ℝ) ^ 15 * L.J ^ 2 ≤ L.μ₁ ∧ (L.U : ℝ) ^ 2 * L.μ₁ < L.S.card
   piBound2 : 0 < L.π ∧ L.π ≤ 1 / 1000 ∧ (L.U : ℝ) ^ 20 * L.N * Real.exp (n * L.S.logP2 - L.x) ≤ L.π ∧ 0 ≤ L.S.logP2 ∧ 1 ≤ L.N ∧
-    ∀ p, 0 ≤ p → p ≤ 300 * L.π → L.U * L.N * L.S.conditionalEntropy_le_error_bound p ≤ L.ε / 10
+    ∀ p, 0 ≤ p → p ≤ 300 * L.π → L.U * L.N * L.S.entropyErrorBound p ≤ L.ε / 10
   size : (L.U : ℝ) ^ 36 * (L.H + L.x) ≤ L.J ∧ degreeErrorConstant A.F ≤ L.J ∧ 1 ≤ L.H ∧ L.U ≤ L.x
   sharp_inequalities_and_all_degrees : JetReductionProperties A L.S.c₀ ∧ degreeLogConstant A.F ≤ L.H ∧ (L.U : ℝ) ^ 50 * L.top ≤ L.S.Db ∧ L.S.η ≤ 1
   aux : ∃ 𝒬 : Finset Nat.Primes, (∀ q ∈ 𝒬, 2 * L.U ^ 13 < (q : ℕ) ∧ Real.log (q : ℕ) ≤ L.x) ∧ A.dim * L.μ₁ < 𝒬.card
@@ -120,7 +120,7 @@ def ShearedFiltrationGeometryHolds : Prop := ∀ {A : LocalExpansionData} {n : �
 def LevelWeightNormAndMassLaws : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {σ : Type} [Fintype σ] [DecidableEq σ] (o : σ → ℕ),
   (∀ α, o α ≤ n) → hRelation3 S (orderIndicator o) 0 ^ 2 = (∑ α, o α : ℕ) * S.κ ∧ ∑ q, (orderIndicator (n := n) o q : ℝ) ≤ (∑ α, o α : ℕ) ∧
   (∀ α l, tailWeight (fun j : Fin n => orderIndicator o (α, j)) l = if l < o α then 1 else 0) ∧
-  (∀ o' : σ → ℕ, (∀ α, o' α ≤ n) → product_le_sections S (fun q => orderIndicator o q) (fun q => orderIndicator o' q) = (∑ α, min (o α) (o' α) : ℕ) * S.κ) ∧
+  (∀ o' : σ → ℕ, (∀ α, o' α ≤ n) → blockMinGramForm S (fun q => orderIndicator o q) (fun q => orderIndicator o' q) = (∑ α, min (o α) (o' α) : ℕ) * S.κ) ∧
   ∀ {B : Type} [Fintype B] (top bot : B → σ), IsDisjointPredecessorPairing top bot o →
     (∀ β, InterlacingTails (fun j : Fin n => orderIndicator o (top β, j)) fun j => orderIndicator o (bot β, j)) ∧
     ∑ β, (weightedLevelMass n S.κ (fun j => orderIndicator o (top β, j)) - weightedLevelMass n S.κ fun j => orderIndicator o (bot β, j)) = activeTopCount top o * S.κ

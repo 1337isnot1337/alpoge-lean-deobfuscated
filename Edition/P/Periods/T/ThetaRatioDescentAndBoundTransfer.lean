@@ -18,7 +18,7 @@ variable {K : ComplexSubfield} [NumberField K] {A : AbelianVariety3 K} {e : AlgN
 
 theorem exists_extension_fixing_theta_ratios (t : ExplicitRepresentation A Ω j) (principal : ∀ l, j (localShiftPoint l) = 0) (N₀ : N ≠ 0) (hNormOne10 : 8 ∣ N) :
     ∃ (L : ComplexSubfield) (_ : NumberField L), K ≤ L ∧ finrank ℚ L ≤ ((4 * N ^ 2) ^ (2 * g)).factorial * finrank ℚ K * 16 ∧
-      ∀ (τ : RingAut ℂ) a, (∀ x : L, τ (e x) = e x) → specMap2 (τ : ℂ →+* ℂ) ≫ (j a).exists_morphism_of_point_map = (j a).exists_morphism_of_point_map → ∀ b c,
+      ∀ (τ : RingAut ℂ) a, (∀ x : L, τ (e x) = e x) → specMap2 (τ : ℂ →+* ℂ) ≫ (j a).schemeHom = (j a).schemeHom → ∀ b c,
         τ (thetaLevel N Ω (remaining_condition Ω a) c / thetaLevel N Ω (remaining_condition Ω a) b) = thetaLevel N Ω (remaining_condition Ω a) c / thetaLevel N Ω (remaining_condition Ω a) b := by
   have n₀ : 4 * N ^ 2 ≠ 0 := by positivity
   have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A n₀
@@ -64,9 +64,9 @@ theorem LogHeightBoundedByThetaHeight.denseThetaOrbitBound_of_lower {d c D : ℕ
       rw [one_smul, q, principal]⟩, U, t, u, T, x, T₀, hj⟩ principal N₀ hNormOne10
   replace deg : finrank ℚ L ≤ D := deg.trans (hD ▸ by gcongr)
   have E := theta_level_projective_immersion s (even_iff_two_dvd.2 (.trans (by decide) hNormOne10)) N₀
-  have mor (n : ℕ) : (j (n • a)).exists_morphism_of_point_map = specMap2 (e.comp (algebraMap K AlgNumbers)) ≫ (n • P).exists_morphism_of_point_map := by
+  have mor (n : ℕ) : (j (n • a)).schemeHom = specMap2 (e.comp (algebraMap K AlgNumbers)) ≫ (n • P).schemeHom := by
     rw [map_nsmul, hj]
-    exact congrArg AbelianVarietyGalois.CoordinateFamily.exists_morphism_of_point_map ((congrArg (n • ·) ha).trans (map_nsmul _ n P).symm)
+    exact congrArg AbelianVarietyGalois.CoordinateFamily.schemeHom ((congrArg (n • ·) ha).trans (map_nsmul _ n P).symm)
   have value (b) : ∃ κ : ℂ, κ ≠ 0 ∧ trivialAbelianVariety N Ω (N • b) = κ • thetaLevel N Ω (remaining_condition Ω b) := ⟨_, hBetaLe5.ex_ne_zero _, by
     rw [← s.shifted_eq_exp_smul, ← Nat.cast_smul_eq_nsmul ℝ]
     exact funext fun c => theta_const_eq_translate s _ c⟩
@@ -86,7 +86,7 @@ theorem LogHeightBoundedByThetaHeight.denseThetaOrbitBound_of_lower {d c D : ℕ
     rw [← nsmul_inv_cast_smul N₀ b, q, eval_smul_of_isHomogeneous hQ, ← W.symm_apply_apply (remaining_condition Ω _)]
     refine mul_eq_zero_of_right _ (homogeneous_vanishing_of_dense_points (A := model5 A) (P := fun n : ℕ => (n • P :)) x
       (e.comp (algebraMap L AlgNumbers)) (E.1.comp W.symm.differentiable) (fun z => E.2 _) (fun τ z p q => ?_) dense
-      (z := fun n => W (remaining_condition Ω (n • a))) (fun n => (congrArg CoordinateFamily.exists_morphism_of_point_map (hj _)).symm.trans (mor n)) hQ (fun n => ?_) _)
+      (z := fun n => W (remaining_condition Ω (n • a))) (fun n => (congrArg CoordinateFamily.schemeHom (hj _)).symm.trans (mor n)) hQ (fun n => ?_) _)
     · obtain ⟨z, rfl⟩ := W.surjective z
       obtain ⟨z, rfl⟩ := hR ▸ R.surjective z
       rw [Function.comp_apply, W.symm_apply_apply]

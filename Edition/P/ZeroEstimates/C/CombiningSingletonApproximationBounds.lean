@@ -103,7 +103,7 @@ theorem Setup2.Has2.of_components2 {w : Setup2 L} {ω : PrimeWeights2} {S G : �
     have h1 := h α (fun _ => X α) (nondegenerate_single_component hX α)
     have hsa : HasUniformProfileBounds ω S n (fun P (_ : Unit) => s α P) :=
       ⟨fun P hP => ⟨fun _ => hst α P hP, fun _ m μ => (hle α P m μ).trans hS1⟩, by simpa using hS1, hnLogPLeS⟩
-    have h2 := h1.extend_by_zero2 hsa (fun (y : {γ : σ // γ ≠ α}) o => lift2 (w.right_independent_of_basis_change β) (X y.1 o))
+    have h2 := h1.extend_by_zero2 hsa (fun (y : {γ : σ // γ ≠ α}) o => lift2 (w.galoisConjugateBasis β) (X y.1 o))
     have hSingleton : HasUniformProfileBounds ω S n
         (fun P => Sum.elim (fun _ : Unit => s α P) (0 : {γ : σ // γ ≠ α} → ℕ → ℝ → ℝ≥0)) := by
       refine ⟨fun P hP => ⟨?_, ?_⟩, ?_, hnLogPLeS⟩
@@ -123,8 +123,8 @@ theorem Setup2.Has2.of_components2 {w : Setup2 L} {ω : PrimeWeights2} {S G : �
       · subst hγ
         simp [ht, unitSumComplEquiv2]
       · simp [ht, unitSumComplEquiv2, hγ]
-    have e2 : (fun (γ : σ) o => lift2 (w.right_independent_of_basis_change β) (X γ o)) = Sum.elim (fun (_ : Unit) o => lift2 (w.right_independent_of_basis_change β) (X α o))
-        (fun (y : {γ : σ // γ ≠ α}) o => lift2 (w.right_independent_of_basis_change β) (X y.1 o)) ∘ (unitSumComplEquiv2 α).symm := by
+    have e2 : (fun (γ : σ) o => lift2 (w.galoisConjugateBasis β) (X γ o)) = Sum.elim (fun (_ : Unit) o => lift2 (w.galoisConjugateBasis β) (X α o))
+        (fun (y : {γ : σ // γ ≠ α}) o => lift2 (w.galoisConjugateBasis β) (X y.1 o)) ∘ (unitSumComplEquiv2 α).symm := by
       funext γ
       by_cases hγ : γ = α
       · subst hγ

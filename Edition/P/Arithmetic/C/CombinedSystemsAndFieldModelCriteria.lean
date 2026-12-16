@@ -31,7 +31,7 @@ def CombinedSystemGenericLift : Prop := charZeroPolynomialStatement → Jacobian
   [DecidableEq ν] [Field F] [CharZero F] (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (S : SumProductState σ) (x : σ ⊕ ν → F)
   (c : S.γ → F), IsRegularSystemAt (combinedFreeIndices3 ν S) (combinedEquations ρ S) (Sum.elim c x) → IsRegularSystemAt S.U S.H c →
     ∃ (K : Type) (_ : Field K) (_ : CharZero K) (w : S.γ ⊕ (σ ⊕ ν) → K), gen w = ⊤ ∧
-      Specialises2 w (Sum.elim c x) ∧ AlgebraicIndependent ℚ (S.linear_combination_not_torsion (w ∘ .inl) (w ∘ .inr ∘ .inl)) ∧
+      Specialises2 w (Sum.elim c x) ∧ AlgebraicIndependent ℚ (S.restrictedCoordinates (w ∘ .inl) (w ∘ .inr ∘ .inl)) ∧
       IsRegularSystemAt (combinedFreeIndices3 ν S) (combinedEquations ρ S) w ∧ IsRegularSystemAt S.U S.H (w ∘ .inl) ∧
           ∀ i, aeval (w ∘ .inr) (ρ i) = 0
 
@@ -40,7 +40,7 @@ def CombinedSystemAlgebraicBounds : Prop := ∀ (G : ℕ → ℕ), Size2.Unramif
   (w : S.γ ⊕ (σ ⊕ ν) → K), card (σ ⊕ ν) ≤ g → (∀ i, Bounded2 g (ρ i)) → S.Size2 g →
   IsRegularSystemAt (combinedFreeIndices3 ν S) (combinedEquations ρ S) w → IsRegularSystemAt S.U S.H (w ∘ .inl) →
     (∀ j, AlgOfSize2 (G (2 * g)) (fun u : S.U => w (.inl u)) (w (.inl j))) ∧
-      ∀ l, AlgOfSize2 (G (2 * g)) (S.linear_combination_not_torsion (w ∘ .inl) (w ∘ .inr ∘ .inl)) (w l)
+      ∀ l, AlgOfSize2 (G (2 * g)) (S.restrictedCoordinates (w ∘ .inl) (w ∘ .inr ∘ .inl)) (w l)
 
 def TranscendenceBasisOverParameters : Prop := ∀ (K : Type) [Field K] [CharZero K] (γ υ τ : Type) [Fintype γ]
   [Fintype υ] [Fintype τ] (c : γ → K) (u : υ → K) (t : τ → K), AlgebraicIndependent ℚ (Sum.elim u t) →
@@ -50,11 +50,11 @@ def TranscendenceBasisOverParameters : Prop := ∀ (K : Type) [Field K] [CharZer
 def FieldModelOfGenericLift : Prop := DualDerivationsExist → TranscendenceBasisOverParameters → ∀ (g g₀ : ℕ) (σ ν K : Type) [Fintype σ]
   [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Field K] [CharZero K] (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ)
   (S : SumProductState σ) (w : S.γ ⊕ (σ ⊕ ν) → K), card (σ ⊕ ν) ≤ g → card S.γ ≤ g → 5 * g ≤ g₀ → gen w = ⊤ →
-  AlgebraicIndependent ℚ (S.linear_combination_not_torsion (w ∘ .inl) (w ∘ .inr ∘ .inl)) →
+  AlgebraicIndependent ℚ (S.restrictedCoordinates (w ∘ .inl) (w ∘ .inr ∘ .inl)) →
   (∀ j, AlgOfSize2 g₀ (fun u : S.U => w (.inl u)) (w (.inl j))) →
-  (∀ l, AlgOfSize2 g₀ (S.linear_combination_not_torsion (w ∘ .inl) (w ∘ .inr ∘ .inl)) (w l)) → (∀ i, aeval (w ∘ .inr) (ρ i) = 0) →
+  (∀ l, AlgOfSize2 g₀ (S.restrictedCoordinates (w ∘ .inl) (w ∘ .inr ∘ .inl)) (w l)) → (∀ i, aeval (w ∘ .inr) (ρ i) = 0) →
     ∃ (X : DerivationFrame) (c' : S.γ → X.K) (x' : σ ⊕ ν → X.K) (T : Fin X.s ≃ S.T), (∀ i, X.T i = x' (.inl (T i))) ∧
-      Sized2 g₀ X (S.linear_combination_not_torsion c' (x' ∘ .inl)) c' x' ∧
+      Sized2 g₀ X (S.restrictedCoordinates c' (x' ∘ .inl)) c' x' ∧
       (∀ f : MvPolynomial (S.γ ⊕ (σ ⊕ ν)) ℤ, aeval (Sum.elim c' x') f = 0 → aeval w f = 0) ∧
       ∀ i, aeval x' (ρ i) = 0
 

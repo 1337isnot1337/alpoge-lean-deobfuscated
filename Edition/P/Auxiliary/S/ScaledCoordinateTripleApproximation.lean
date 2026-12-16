@@ -38,7 +38,7 @@ abbrev coordinateApproximation (v : Fin 3) (i : ℕ) : S.A.M.F := scaledCoordina
 variable {S q l₁ l₂} {c : ℝ}
 
 theorem AsympMonotone.ResidueVector (h : S.AsympMonotone q l₁ l₂ c) : ∀ᶠ i in (R.U : Filter ℕ),
-    ((S.lam i : ℝ≥0) : ℝ) ^ 2 * Real.log (q i) ≤ c * R.encoding_of_combined_input i ^ 3 := by
+    ((S.lam i : ℝ≥0) : ℝ) ^ 2 * Real.log (q i) ≤ c * R.twentiethRoot i ^ 3 := by
   filter_upwards [h.2, S.eventually_lambda_bounds] with i ⟨_, _, _, hq⟩ ⟨_, hl⟩
   have := h.1
   rw [NNReal.coe_natCast]
@@ -63,13 +63,13 @@ theorem AsympMonotone.coordinate_bounds_and_support (h : S.AsympMonotone q l₁ 
     (triple_dependsOn_support (q := q i) (l₁ := l₁ i) (l₂ := l₂ i) v)
   rw [← triple_eq_shiftedStep] at f hD w
   refine ⟨⟨f, by rw [one_mul]; exact isIntegerStep_discretize _ _, hD.trans ?_⟩, w⟩
-  have hNormLe : MetricCone.norm2 (tripleFiltration S.A.toEquivariantModel (S.lam i) (q i) (l₁ i) (l₂ i) v) ≤ R.encoding_of_combined_input i ^ 2 := by
+  have hNormLe : MetricCone.norm2 (tripleFiltration S.A.toEquivariantModel (S.lam i) (q i) (l₁ i) (l₂ i) v) ≤ R.twentiethRoot i ^ 2 := by
     refine (pow_le_pow_iff_left₀ (normOf_nonneg _) (by positivity) two_ne_zero).1 ?_
     rw [((triple_pair_norms_and_gram _ _ (by omega) hl).2 v).1, ← pow_mul]
     exact hc.trans (mul_pow_le_pow_of_lt hScaledBound t1 (by norm_num))
   have c0 := S.hA.nonneg
-  calc _ ≤ S.c₀ * (R.encoding_of_combined_input i ^ 2 + R.encoding_of_combined_input i ^ 2) := by gcongr; exact one_le_pow₀ t1
-    _ = 2 * S.c₀ * R.encoding_of_combined_input i ^ 2 := by ring
+  calc _ ≤ S.c₀ * (R.twentiethRoot i ^ 2 + R.twentiethRoot i ^ 2) := by gcongr; exact one_le_pow₀ t1
+    _ = 2 * S.c₀ * R.twentiethRoot i ^ 2 := by ring
     _ ≤ _ := mul_pow_le_pow_of_lt hcPrimePos t1 (by norm_num)
 
 theorem AsympMonotone.triple_pair_dist_isLittleO (h : S.AsympMonotone q l₁ l₂ c) : (fun i => dist (rationalTripleFiltration S.A (S.coordinateApproximation q l₁ l₂ · i))

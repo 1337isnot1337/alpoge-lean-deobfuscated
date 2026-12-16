@@ -67,7 +67,7 @@ end WeightedCopies2
 
 theorem gram_weighted_lower (hH : Quantitative2.BandApproximantExists L) : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame, (F.M : ℝ) ≤ E.Z ^ κ →
     ∀ w w' : Fin F.M → ℝ≥0, w ≤ 1 → w' ≤ 1 →
-      (∑ j, (w j : ℝ) * w' j) * F.dist_sq_le_of_segment ^ 2 - (E.Z ^ k)⁻¹ ≤ pairing2 (F.weightedCopySum w) (F.weightedCopySum w') := by
+      (∑ j, (w j : ℝ) * w' j) * F.evalNorm ^ 2 - (E.Z ^ k)⁻¹ ≤ pairing2 (F.weightedCopySum w) (F.weightedCopySum w') := by
   intro κ k
   obtain ⟨c₁, h₁⟩ := gram_bounds_of_zero_weight hH κ (k + κ + κ)
   obtain ⟨c₂, h₂⟩ := column_norm_eq_base (L := L)
@@ -83,10 +83,10 @@ theorem gram_weighted_lower (hH : Quantitative2.BandApproximantExists L) : ∀ �
     have h := (h₁ E hWithinBoundsFirst F hM (Pi.single i 1) j (WeightedCopies2.single_one_le_one i)
       (by simp [hij.symm])).2
     rwa [F.combination_single_eq_column] at h
-  have hGramWeightedLower : ∀ j : Fin F.M, (w j : ℝ) * F.dist_sq_le_of_segment ^ 2 - F.M * e ≤ pairing2 (F.gatheredCopy j) (F.weightedCopySum w) := by
+  have hGramWeightedLower : ∀ j : Fin F.M, (w j : ℝ) * F.evalNorm ^ 2 - F.M * e ≤ pairing2 (F.gatheredCopy j) (F.weightedCopySum w) := by
     intro j
     have hsum := HasVanishingBaseTail.sum_gram_le_gram_total Finset.univ (fun i => w i • F.gatheredCopy i) (F.gatheredCopy j)
-    have hGramTermLower : ∀ i : Fin F.M, (if i = j then (w j : ℝ) * F.dist_sq_le_of_segment ^ 2 else 0) - e ≤ pairing2 (F.gatheredCopy j) (w i • F.gatheredCopy i) := by
+    have hGramTermLower : ∀ i : Fin F.M, (if i = j then (w j : ℝ) * F.evalNorm ^ 2 else 0) - e ≤ pairing2 (F.gatheredCopy j) (w i • F.gatheredCopy i) := by
       intro i
       rw [inner_smul_right2]
       by_cases hij : i = j
@@ -103,7 +103,7 @@ theorem gram_weighted_lower (hH : Quantitative2.BandApproximantExists L) : ∀ �
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hs
     exact hs.trans hsum
   have hcol := HasVanishingBaseTail.sum_gram_le_gram_total Finset.univ (fun j => w' j • F.gatheredCopy j) (F.weightedCopySum w)
-  have hGramScaledLower : ∀ j : Fin F.M, (w j : ℝ) * w' j * F.dist_sq_le_of_segment ^ 2 - F.M * e ≤ pairing2 (F.weightedCopySum w) (w' j • F.gatheredCopy j) := by
+  have hGramScaledLower : ∀ j : Fin F.M, (w j : ℝ) * w' j * F.evalNorm ^ 2 - F.M * e ≤ pairing2 (F.weightedCopySum w) (w' j • F.gatheredCopy j) := by
     intro j
     rw [inner_smul_right2, inner_comm]
     have hWeightPrimeLeOne : (w' j : ℝ) ≤ 1 := by exact_mod_cast hw' j
@@ -117,12 +117,12 @@ theorem gram_weighted_lower (hH : Quantitative2.BandApproximantExists L) : ∀ �
   have hnum : (F.M : ℝ) * (F.M * e) ≤ (E.Z ^ k)⁻¹ :=
     (mul_le_mul_of_nonneg_left (WeightedCopies2.mul_inv_pow_add_le_inv_pow2 (by linarith) hM (k + κ)) hMNonneg7).trans
       (WeightedCopies2.mul_inv_pow_add_le_inv_pow2 (by linarith) hM k)
-  calc (∑ j, (w j : ℝ) * w' j) * F.dist_sq_le_of_segment ^ 2 - (E.Z ^ k)⁻¹
-      ≤ (∑ j, (w j : ℝ) * w' j) * F.dist_sq_le_of_segment ^ 2 - F.M * (F.M * e) := by linarith
+  calc (∑ j, (w j : ℝ) * w' j) * F.evalNorm ^ 2 - (E.Z ^ k)⁻¹
+      ≤ (∑ j, (w j : ℝ) * w' j) * F.evalNorm ^ 2 - F.M * (F.M * e) := by linarith
     _ ≤ pairing2 (F.weightedCopySum w) (F.weightedCopySum w') := hSumGramLower.trans hcol
 
 theorem norm_weighted_sq_le (hH : Quantitative2.BandApproximantExists L) : ∀ κ k : ℕ, ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ F : E.CopyFrame, (F.M : ℝ) ≤ E.Z ^ κ →
-    ∀ w : Fin F.M → ℝ≥0, w ≤ 1 → norm2 (F.weightedCopySum w) ^ 2 ≤ (∑ j, (w j : ℝ) ^ 2) * F.dist_sq_le_of_segment ^ 2 + (E.Z ^ k)⁻¹ := by
+    ∀ w : Fin F.M → ℝ≥0, w ≤ 1 → norm2 (F.weightedCopySum w) ^ 2 ≤ (∑ j, (w j : ℝ) ^ 2) * F.evalNorm ^ 2 + (E.Z ^ k)⁻¹ := by
   intro κ k
   obtain ⟨c₁, h₁⟩ := gram_bounds_of_zero_weight hH κ (k + 1 + κ)
   obtain ⟨c₂, h₂⟩ := column_norm_eq_base (L := L)
@@ -134,13 +134,13 @@ theorem norm_weighted_sq_le (hH : Quantitative2.BandApproximantExists L) : ∀ �
   have he0 : 0 ≤ e := inv_nonneg.2 (pow_nonneg (by linarith) _)
   have hMNonneg7 : (0 : ℝ) ≤ F.M := Nat.cast_nonneg _
   have key : norm2 (HasVanishingBaseTail.coordinateSubmodule Finset.univ (fun j => w j • F.gatheredCopy j) Finset.univ) ^ 2 ≤
-      (∑ j ∈ Finset.univ, (w j : ℝ) ^ 2 * F.dist_sq_le_of_segment ^ 2) + ((Finset.univ : Finset (Fin F.M)).card : ℝ) * (2 * e) := by
+      (∑ j ∈ Finset.univ, (w j : ℝ) ^ 2 * F.evalNorm ^ 2) + ((Finset.univ : Finset (Fin F.M)).card : ℝ) * (2 * e) := by
     refine HasVanishingBaseTail.finset_box_induction Finset.univ (fun A => norm2 (HasVanishingBaseTail.coordinateSubmodule Finset.univ (fun j => w j • F.gatheredCopy j) A) ^ 2 ≤
-      (∑ j ∈ A, (w j : ℝ) ^ 2 * F.dist_sq_le_of_segment ^ 2) + (A.card : ℝ) * (2 * e)) ?_ ?_
+      (∑ j ∈ A, (w j : ℝ) ^ 2 * F.evalNorm ^ 2) + (A.card : ℝ) * (2 * e)) ?_ ?_
     · simp [HasVanishingBaseTail.coordinate_sum_empty]
     · intro A k' _ _ hkNotMem2 auxiliaryBlockCompatibility hQ
       show norm2 (HasVanishingBaseTail.coordinateSubmodule Finset.univ (fun j => w j • F.gatheredCopy j) (insert k' A)) ^ 2 ≤
-        (∑ j ∈ insert k' A, (w j : ℝ) ^ 2 * F.dist_sq_le_of_segment ^ 2) + ((insert k' A).card : ℝ) * (2 * e)
+        (∑ j ∈ insert k' A, (w j : ℝ) ^ 2 * F.evalNorm ^ 2) + ((insert k' A).card : ℝ) * (2 * e)
       rw [auxiliaryBlockCompatibility _ (fun j => w j • F.gatheredCopy j), normOf_box_sq, Finset.sum_insert hkNotMem2, Finset.card_insert_of_notMem hkNotMem2,
         normOf_smul, h₂ E hWithinBoundsSecond F k', inner_smul_left2, WeightedCopies2.vanishingTail_indicator_eq]
       have ho := (h₁ E hWithinBoundsFirst F hM (WeightedCopies2.cut2 w A) k' (WeightedCopies2.cutOut_le_one hw A)

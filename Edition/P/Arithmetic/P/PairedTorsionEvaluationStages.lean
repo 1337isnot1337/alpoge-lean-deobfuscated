@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithmeticCore.FixedDegree2
 open MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.V.FourPointHypotheses ArithmeticCore.V.Vojta HeightElimination
 open ArithmeticCore.NumberFields ArithmeticCore.UniformExplicitBoundsForm
-open ArithmeticCore.One (lead exists_eval_det_ne_zero_of_indep)
+open ArithmeticCore.One (lead updatedLeadingMinor)
 open StatementData (ht)
 open Fintype (card)
 
@@ -91,7 +91,7 @@ def PivotedFactorizationConditions (M : Matrix ι (Fin n) F) (τ : Fin n ≃ ι)
   M = Y * B ∧ (∀ i k, k < i → B i k = 0) ∧ (∀ i, B i i * lead M τ i.castSucc = lead M τ i.succ) ∧
     (∀ l i, QuotOfSize2 ((n + 1) ^ 2) (fun q : ι × Fin n => M q.1 q.2) (Y l i)) ∧
     (∀ i k, QuotOfSize2 ((n + 1) ^ 2) (fun q : ι × Fin n => M q.1 q.2) (B i k)) ∧
-    ∀ w : AbsoluteValue F ℝ, (∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ)) → ∀ c : ℝ,
+    ∀ w : AbsoluteValue F ℝ, (∀ i l, w (One.updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ)) → ∀ c : ℝ,
       ((2 : ℝ) ^ n ^ 2 ≤ c ∨ 1 ≤ c ∧ IsNonarchimedean w) → (∀ l i, w (Y l i) ≤ 1) ∧
       (∀ k (X : ℝ), (∀ l, w (M l k) ≤ X) → ∀ i, w (B i k) ≤ c * X) ∧
       ∀ τ' j, w (lead M τ' j) ≤ c * w (lead M τ j)
@@ -104,7 +104,7 @@ def reductionPair (M : Matrix ι (Fin n) F) (τ : Fin n ≃ ι) :
 def choosePivotOrder {s r : ℕ} (w : AbsoluteValue F ℝ) (M : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) F) :
     Fin (s + r) ≃ Fin s ⊕ Fin r :=
   @Classical.epsilon _ ⟨finSumFinEquiv.symm⟩ fun τ =>
-    (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ)
+    (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (One.updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ)
 end Factors
 
 namespace HeightSetup
@@ -135,7 +135,7 @@ def stageRepresentatives (ch : StageChoices s r φ) (e : ℕ) : SystemData2 s r 
     | some j => (∏ l, d.x l) ^ d.D *
         (∏ i : Fin (s + r) with j.val ≤ i.val, (d.stageFactorization ch f j).2 i i) ^
           (d.T - 2 * d.sectionMassDefect j - 1) /
-        (d.u (ch.shape f).real ^ (ch.shape f).exists_prime_valuation_of_not_integral d.D d.W *
+        (d.u (ch.shape f).real ^ (ch.shape f).kindExponent d.D d.W *
           d.inverseScale2 (ch.shape f).real ^ d.power2 j)
 
 def infinitePlaceClass (ch : StageChoices s r φ) (w : InfinitePlace F) : φ :=

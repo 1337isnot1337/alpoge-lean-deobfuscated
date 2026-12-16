@@ -19,7 +19,7 @@ theorem delta_threshold_characterization_holds (hTracePairing : TracePairingAndD
   choose ξ hξ using (hTracePairing k K D.X S.s D.b hD.branch).1
   obtain ⟨m1, hRhoInvMul, hHeightExists, hMul, hStep⟩ := mem_three_point_weights S.n₀ S.n₁
   have bas := (hD.cell ν).2.2
-  let d (w : ℕ) : ℝ := distortionFactor v (evaluationMatrix3 D.Q (D.G ν w)) (wt v D.b D.discriminant_estimates_le_bound.ξ w)
+  let d (w : ℕ) : ℝ := distortionFactor v (evaluationMatrix3 D.Q (D.G ν w)) (wt v D.b D.toAuxiliaryCoordinates.ξ w)
   have key (w) (hw : w ∈ auxiliaryWeights S.n₀ S.n₁) : 1 ≤ d w ∧ (∀ δ, d w ≤ Real.exp δ → LocalCondition2 v D.X D.b w (D.G ν w) δ) ∧
       (LocalCondition2 v D.X D.b w (D.G ν w) 0 → d w = 1) := by
     obtain ⟨hLowLeft, hLowRight⟩ := mem_weights_bounds hD.low.2.1 hD.low.2.2.1 hw
@@ -27,9 +27,9 @@ theorem delta_threshold_characterization_holds (hTracePairing : TracePairingAndD
       hD.progressionPlaces.1 (IsSectionBasis.mem_of_inputs (bas w hw))
     obtain ⟨p2, hp⟩ := p2 v
     replace hp := hp hvSpec h1
-    have pos (j) : 0 < wt v D.b D.discriminant_estimates_le_bound.ξ w j := (p2 j).elim fun c h => (v.pos h.1).trans_eq h.2.symm
+    have pos (j) : 0 < wt v D.b D.toAuxiliaryCoordinates.ξ w j := (p2 j).elim fun c h => (v.pos h.1).trans_eq h.2.symm
     obtain ⟨-, -, r1, -, r2⟩ := (hInterp9.augmentedJacobian4 k _ _ (evaluationMatrix3 D.Q (D.G ν w))).2 v _ fun j => (pos j).le
-    obtain ⟨d1, d2⟩ := hInterp9.coeff_bounds k _ _ v (evaluationMatrix3 D.Q (D.G ν w)) (wt v D.b D.discriminant_estimates_le_bound.ξ w) hvSpec fun j => (p2 j).imp fun _ h => h.2
+    obtain ⟨d1, d2⟩ := hInterp9.coeff_bounds k _ _ v (evaluationMatrix3 D.Q (D.G ν w)) (wt v D.b D.toAuxiliaryCoordinates.ξ w) hvSpec fun j => (p2 j).imp fun _ h => h.2
     refine ⟨r1, fun δ h => ⟨(bas w hw).2, fun a => ?_⟩, fun h => (d2 fun a => ?_).2⟩
     · obtain ⟨a1, a2⟩ := d1 (r2 (p1 (bas w hw).1) pos) a
       rw [hp]
@@ -38,7 +38,7 @@ theorem delta_threshold_characterization_holds (hTracePairing : TracePairingAndD
     · have := h.2 a
       rw [hp, Real.exp_zero, one_mul, one_mul] at this
       exact le_antisymm this.2 this.1
-  have e : (D.branchCoordinates ν).delta v (wt v D.b D.discriminant_estimates_le_bound.ξ) =
+  have e : (D.branchCoordinates ν).delta v (wt v D.b D.toAuxiliaryCoordinates.ξ) =
     Real.log (d 2 * d S.n₀ * d S.n₁ * d (2 * S.n₀ + S.n₁ - 1) * d (2 * S.n₀ + S.n₁ + 1)) := rfl
   have op (t : ℝ) (ht : 0 ≤ t) : (∀ η ∈ quadraticMultiplierSet v D.X S.n₀ S.n₁ (D.G ν) (D.q ν) n, ∀ a, v (pair2 D.X D.b (D.u a) η) ≤ t) ↔
       ∀ a, weightedCramerRatio v ((D.branchCoordinates ν).augmentedMinorMatrix2 n) ((D.branchCoordinates ν).diagramColumnWeight v n) ((D.branchCoordinates ν).p a) ≤ t := by

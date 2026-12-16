@@ -77,10 +77,10 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
       (∀ τ m μ, a τ m μ ≤ 1) → Nonempty (w.VanishingWeightsFamily sc q a))
     (hEstimateForN : ∀ n : ℕ, x ^ ε ≤ n → (n : ℝ) ≤ x ^ (0.9 : ℝ) → ∀ h' : ℝ, FieldScaleHypotheses w c B x sc h' →
       ∀ τ : L ≃ₐ[ℚ] L, ∀ J : ∀ ν : Fin (D.rowCount n) ⊕ Fin (D.GaloisTransferData n), w.VanishingWeightsFamily sc ((fun _ => q) ν)
-          fun τ' => WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g n) (D.g' n) τ ν τ')) h' η,
+          fun τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (combineProfiles L (D.g n) (D.g' n) τ ν τ')) h' η,
         conjugateBoxSumApprox w J (x ^ a')
           (h' * (∑ ν : Fin (D.rowCount n) ⊕ Fin (D.GaloisTransferData n), ∑ τ' : L ≃ₐ[ℚ] L,
-              WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g n) (D.g' n) τ ν τ')) η n 0 depth2) * Real.log q +
+              WeightSystem.wt (WeightSystem.indicatorBelow (combineProfiles L (D.g n) (D.g' n) τ ν τ')) η n 0 depth2) * Real.log q +
             D.rowCount n * h' * n ^ 2 * (slack8 * Real.log n + δ / 2 * Real.log x))
           (x ^ (-(A + 2))))
     (hUniformEstimate : ∀ (ν β' : Type) [Fintype ν] [DecidableEq ν] [Fintype β'] [DecidableEq β'] (matrixBlock : ν → β'),
@@ -93,7 +93,7 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
       (∀ n n', n ≠ n' → matrixBlock n = matrixBlock n' → ∀ τ, (∃ j, ψ n τ j ≠ 0) → (∃ j, ψ n' τ j ≠ 0) →
         (start n : ℝ) * η + β < start n' * η ∨ (start n' : ℝ) * η + β < start n * η) →
       ∀ D' : ℝ, ∀ J : ∀ n : ν, w.VanishingWeightsFamily sc ((fun _ => q) n) fun τ' =>
-          WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile g.K (start n) (ψ n τ'))) h η,
+          WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile g.K (start n) (ψ n τ'))) h η,
         conjugateBoxSumApprox w J (x ^ cardExponent) D' (x ^ (-A)) →
         ∑ b, primeShiftCorrelation (frobeniusShare L) K₀ (Real.log x) (bucketProfileSum L η matrixBlock start ψ b) ≤
           D' / (h * x) - Real.log q * ∑ b, dampedMass (Real.log x) (bucketProfileSum L η matrixBlock start ψ b) +
@@ -239,9 +239,9 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
       exact mul_le_mul_of_nonneg_left this hh.le
   have hsn : sc.n = ⌈x⌉₊ := (hInduct3 h le_rfl (le_mul_of_one_le_right hh.le hx.le)).n_eq
   have hInputAutSpec : ∀ (n : LabelIndex D num) (τ' : L ≃ₐ[ℚ] L),
-      IsDecreasingProfile sc.n (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η) ∧
-      g.IsBandConstant (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η) ∧
-      ∀ j μ, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η j μ ≤ 1 := by
+      IsDecreasingProfile sc.n (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η) ∧
+      g.IsBandConstant (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η) ∧
+      ∀ j μ, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η j μ ≤ 1 := by
     intro n τ'
     have hbound : ∀ i, reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ') i ≤ num n.1 := by
       intro i
@@ -266,15 +266,15 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
     have : num n.1 ≤ ⌈x⌉₊ := by exact_mod_cast this
     omega
   obtain ⟨J⟩ : Nonempty (∀ n : LabelIndex D num, w.VanishingWeightsFamily sc ((fun _ => q) n) fun τ' =>
-      WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η) :=
+      WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η) :=
     ⟨fun n => Classical.choice (hWeightExists
-      (fun τ' => WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η)
+      (fun τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile g.K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η)
       (fun τ' => (hInputAutSpec n τ').1) (fun τ' => (hInputAutSpec n τ').2.1) (fun τ' => (hInputAutSpec n τ').2.2))⟩
   have hShiftedStepEstimate := boxBound_labels_assemble L D (⇑e) num start component2 hh hη hDepthParams.g_supp hDepthParams.g_prime_supp hs w sc q
     (R := x ^ a') (ε := x ^ (-(A + 2)))
     (fun k => shiftedHeight3 h η g.K (start k) depth2 *
         (∑ ν : Fin (D.rowCount (num k)) ⊕ Fin (D.GaloisTransferData (num k)), ∑ τ' : L ≃ₐ[ℚ] L,
-          WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
+          WeightSystem.wt (WeightSystem.indicatorBelow (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
             η (num k) 0 depth2) * Real.log q +
       D.rowCount (num k) * shiftedHeight3 h η g.K (start k) depth2 * (num k : ℝ) ^ 2 *
         (slack8 * Real.log (num k) + δ / 2 * Real.log x))

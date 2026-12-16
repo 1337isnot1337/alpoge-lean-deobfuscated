@@ -47,12 +47,12 @@ theorem exists_grid_transfer_for_exponent (hH : BandApproximantExists) : ∃ thr
     sc.Y ^ (3 * sc.n) * (h * sc.T) ^ c ≤ 2 ^ side → η ≤ (side * Real.log 2) ^ (-3 : ℝ) →
     0 ≤ D → N * D ≤ h * sc.T / 2 → 0 ≤ ε → ε ≤ 1 / 4 → 0 ≤ o → o ≤ sc.T ^ (-(6 / 10 : ℝ)) → 0 ≤ δ →
     sc.T ^ (1 / 1000 : ℝ) / 10 ≤ U → U ≤ sc.T ^ (1 / 1000 : ℝ) / 2 →
-    ∀ s : HasLocalProductExpansion w sc h η (fun α => WeightSystem.exists_weights_halve_of_truncate (g α)) (fun _ => 2 ^ side) D (Θ ^ 2)
+    ∀ s : HasLocalProductExpansion w sc h η (fun α => WeightSystem.indicatorBelow (g α)) (fun _ => 2 ^ side) D (Θ ^ 2)
         (o + sc.T ^ (-(19 / 20 : ℝ))) (2 * ε + PrimePowerApproximation.lowDigitSum sc 5),
-    PrimePowerApproximation.UniformStackApproximation sc (fun α => (WeightSystem.exists_weights_halve_of_truncate (g α)).toBoundedStep h η) s.y (3 * sc.n * Real.log sc.Y) (U - 10 * Real.log sc.T)
+    PrimePowerApproximation.UniformStackApproximation sc (fun α => (WeightSystem.indicatorBelow (g α)).toBoundedStep h η) s.y (3 * sc.n * Real.log sc.Y) (U - 10 * Real.log sc.T)
       (2 * δ + PrimePowerApproximation.lowDigitSum sc 5) →
     Nonempty (BandExpansionData w sc h η (σ₁ × Fin N) (fun α => g (Sum.inl α.1)) (2 ^ side)
-      (N * D - N * h * (∑ i : σ₀, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
+      (N * D - N * h * (∑ i : σ₀, WeightSystem.wt (WeightSystem.indicatorBelow (g (Sum.inr i))) η m 0 (topScaleIndex η)) * (side * Real.log 2) +
         C * h * Fintype.card (σ₁ ⊕ σ₀) * N * (n ^ 2 + ε * n * (side * Real.log 2) ^ 2 + 1))
       (Θ ^ C * N) (Real.sqrt N * o + sc.T ^ (-(9 / 10 : ℝ))) (C * ε + PrimePowerApproximation.lowDigitSum sc 9) (3 * sc.n * Real.log sc.Y)
       (U - side * Real.log 2 - c₀ * Real.log sc.T) (C * δ + PrimePowerApproximation.lowDigitSum sc 9)) := by
@@ -76,22 +76,22 @@ theorem exists_grid_transfer_for_exponent (hH : BandApproximantExists) : ∃ thr
   have hEtaPos : 0 < η := hEnergy.hEtaPos7
   have hEtaLeOneDivFifty : η ≤ 1 / 50 := hEnergy.scaleEta_pos_le_one.trans (by norm_num)
   have hβ : (GridBandApproximation.shiftedGrid hh hEtaPos hEtaLeOneDivFifty 0 (topScaleIndex η)).β = h := by simp [GridBandApproximation.shiftedGrid]
-  have hP : ∀ α, (WeightSystem.exists_weights_halve_of_truncate (g α)).withinBounds m 0 (topScaleIndex η) := fun α =>
+  have hP : ∀ α, (WeightSystem.indicatorBelow (g α)).withinBounds m 0 (topScaleIndex η) := fun α =>
     AuxiliaryEstimates7.within_bounds_of_height_support hEtaPos (hg α) (fun k hk => hMAux α k hk)
   have hSumTypeCondition : StageAssembly.StageSetup ce c Θ B x sc h η n m (σ₁ ⊕ σ₀) (Fintype.card (σ₁ ⊕ σ₀)) N side
-      (fun α => WeightSystem.exists_weights_halve_of_truncate (g α)) (fun _ => side) U :=
+      (fun α => WeightSystem.indicatorBelow (g α)) (fun _ => side) U :=
     ⟨hS, hn, hEnergy, inferInstance, by linarith [hEnergy.names, hEnergy.ge], hN1, hN2, by exact_mod_cast hm, hP,
       fun _ => le_rfl, fun _ => hq, hz, hη, hEnergyAux, hUnitNondegenerate⟩
   obtain ⟨hScaleOk, hMid, ⟨Ω, hGroundFamily⟩, hBalance⟩ := hR c (by omega) Θ B x w sc h η n m (σ₁ ⊕ σ₀)
-    (Fintype.card (σ₁ ⊕ σ₀)) N side (fun α => WeightSystem.exists_weights_halve_of_truncate (g α)) (fun _ => side) U hh hEtaPos hEtaLeOneDivFifty hSumTypeCondition
+    (Fintype.card (σ₁ ⊕ σ₀)) N side (fun α => WeightSystem.indicatorBelow (g α)) (fun _ => side) U hh hEtaPos hEtaLeOneDivFifty hSumTypeCondition
   obtain ⟨hJNonneg, hM1, hM2, hM3, hGrowth, hLogQBound, h5, hMSix, hVariation⟩ := hJAtCe c (by omega) Θ B x w sc h η n m
-    (σ₁ ⊕ σ₀) (Fintype.card (σ₁ ⊕ σ₀)) N side (fun α => WeightSystem.exists_weights_halve_of_truncate (g α)) (fun _ => side) U hSumTypeCondition
+    (σ₁ ⊕ σ₀) (Fintype.card (σ₁ ⊕ σ₀)) N side (fun α => WeightSystem.indicatorBelow (g α)) (fun _ => side) U hSumTypeCondition
   obtain ⟨⟨hParamOne, hParamTwo, hParamThree, hParamFour, hParamFive, hParam5⟩, ⟨hRangeOne, hRayInput, hRangeThree, hRangeFour, hRangeFive, hRangeSix, hRangeSeven, hRangeEight⟩, sampleDegrees, hPeriodLeft, hPeriodRight, hMonoLeft, hSmall, hDenomNeZero, hSmallVal,
     hRatioZeroOne, hSide2, hFirstBound2, hRatioOneThreeNe⟩ := hN c (by omega) Θ B x sc h η n m σ₁ σ₀ g side N D o ε U δ hS hn hEnergy hEnergyAux hm hMAux hg
     hK hN1 hN2 hz hq hη hD hNDLeHalfHT hε0 hkAux4 hONonneg hOBound4 hδ hUnitNondegenerate hParamSix
   obtain ⟨y, hyR, hYCondition, hyA⟩ := hCopAtCe c (by omega) Θ B x w sc h η n m (σ₁ ⊕ σ₀) (Fintype.card (σ₁ ⊕ σ₀)) N side
-    (fun α => WeightSystem.exists_weights_halve_of_truncate (g α)) U hSumTypeCondition hD hParam5 (by positivity) le_rfl hParamOne hParamTwo hParamThree hParamFour hParamFive hParamSix s hApproximation2
-  let J : ∀ α : σ₁ ⊕ σ₀, w.VanishingWeights sc (2 ^ side) ((WeightSystem.exists_weights_halve_of_truncate (g α)).toBoundedStep h η) := fun α => (hJNonneg α).some
+    (fun α => WeightSystem.indicatorBelow (g α)) U hSumTypeCondition hD hParam5 (by positivity) le_rfl hParamOne hParamTwo hParamThree hParamFour hParamFive hParamSix s hApproximation2
+  let J : ∀ α : σ₁ ⊕ σ₀, w.VanishingWeights sc (2 ^ side) ((WeightSystem.indicatorBelow (g α)).toBoundedStep h η) := fun α => (hJNonneg α).some
   let sideScale : σ₁ ⊕ σ₀ → ℕ := fun _ => 2 ^ (side + 2 * sc.n)
   have hSideProductBound : ∀ α, (((fun _ : σ₁ ⊕ σ₀ => 2 ^ side) α : ℕ) : ℝ) *
       ((GridBandApproximation.shiftedGrid hh hEtaPos hEtaLeOneDivFifty 0 (topScaleIndex η)).β * sc.T) ^ c₀ ≤ sideScale α := by
@@ -99,7 +99,7 @@ theorem exists_grid_transfer_for_exponent (hH : BandApproximantExists) : ∃ thr
     rw [hβ]
     exact hM1 α
   have hQInRange : ∀ α (Q : ℕ) [NeZero Q], sideScale α ≤ Q → Q ≤ sideScale α * (fun _ : σ₁ ⊕ σ₀ => 2 ^ side) α →
-      Nonempty (w.VanishingWeights sc Q ((WeightSystem.exists_weights_halve_of_truncate (g α)).toBoundedStep h η)) := fun α Q _ h1 h2 => hM3 α Q h1 h2
+      Nonempty (w.VanishingWeights sc Q ((WeightSystem.indicatorBelow (g α)).toBoundedStep h η)) := fun α Q _ h1 h2 => hM3 α Q h1 h2
   let q' : σ₀ → ℕ := fun _ => 2 ^ (5 * sc.n)
   have hQPrimeLower : ∀ i, (5 : ℝ) ^ sc.n * sc.T ^ c₀ ≤ q' i := by
     intro i
@@ -111,11 +111,11 @@ theorem exists_grid_transfer_for_exponent (hH : BandApproximantExists) : ∃ thr
     rw [hβ]
     push_cast [q']
     exact hMSix (Sum.inr i)
-  let ζ' : ∀ i, CellStableFamily w sc (q' i) ((WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))).toBoundedStep h η) := fun i =>
+  let ζ' : ∀ i, CellStableFamily w sc (q' i) ((WeightSystem.indicatorBelow (g (Sum.inr i))).toBoundedStep h η) := fun i =>
     (hVariation (Sum.inr i)).choose
   have hζ' : ∀ i (X : SampleDomain → ZMod (q' i)), Uniform2 X →
-      |norm2 ((ζ' i).Y X) ^ 2 - crossEnergy sc.n ((WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))).toBoundedStep h η)
-        ((WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr i))).toBoundedStep h η)| ≤ 1 / sc.T :=
+      |norm2 ((ζ' i).Y X) ^ 2 - crossEnergy sc.n ((WeightSystem.indicatorBelow (g (Sum.inr i))).toBoundedStep h η)
+        ((WeightSystem.indicatorBelow (g (Sum.inr i))).toBoundedStep h η)| ≤ 1 / sc.T :=
     fun i X hX => (hVariation (Sum.inr i)).choose_spec.norm_sq_eq_weighted_step_sum X hX
   have hy₀ : ∀ X : SampleDomain → ∀ k : (σ₁ ⊕ σ₀) × Fin N, ZMod ((fun _ : σ₁ ⊕ σ₀ => 2 ^ side) k.1), Uniform2 X →
       w.PathApproximation (y.Y X) (Θ ^ 5 * Real.sqrt N) (N * D + h)
@@ -125,7 +125,7 @@ theorem exists_grid_transfer_for_exponent (hH : BandApproximantExists) : ∃ thr
     fun X hX => ⟨hyR X hX, hYCondition J X hX⟩
   have hI : AdaptedPathDistanceIdentity w.A := fun ℓ x x' hx hx' => dist_nu_eq_dist_centered w.exact ℓ hx hx'
   obtain ⟨sizeCeiling, hNatCast, y', -, hnr, hYPrimeCondition, -, hkp, -⟩ := hBaseConst w hI sc (GridBandApproximation.shiftedGrid hh hEtaPos hEtaLeOneDivFifty 0 (topScaleIndex η))
-    (2 * Θ) (side * Real.log 2) hMid σ₁ σ₀ N (fun α => (WeightSystem.exists_weights_halve_of_truncate (g α)).toBoundedStep h η) (fun _ => 2 ^ side) Ω
+    (2 * Θ) (side * Real.log 2) hMid σ₁ σ₀ N (fun α => (WeightSystem.indicatorBelow (g α)).toBoundedStep h η) (fun _ => 2 ^ side) Ω
     hGroundFamily J sideScale hSideProductBound hM2 hQInRange q' hQPrimeLower hScaledQPrimeUpper ζ' hζ' y _ _ _ (2 * ε + PrimePowerApproximation.lowDigitSum sc 5 + PrimePowerApproximation.lowDigitSum sc 6) hy₀ hRangeOne hRayInput hRangeThree
     (by rw [hβ]; exact hRangeFour) hRangeFive hRangeSix hRangeSeven hRangeEight ((h * sc.T) ^ 2) sc.T (1 / sc.T) hBalance sampleDegrees (by rw [hβ]; exact hPeriodLeft)
     (by rw [hβ]; exact hPeriodRight)
@@ -135,7 +135,7 @@ theorem exists_grid_transfer_for_exponent (hH : BandApproximantExists) : ∃ thr
       U - 20 * Real.log sc.T := by
     have := mul_le_mul_of_nonneg_right hTwentyLeCastSum hRatioOneThreeNe
     linarith
-  have hApprox18 : PrimePowerApproximation.UniformStackApproximation sc (fun α : σ₁ × Fin N => (WeightSystem.exists_weights_halve_of_truncate (g (Sum.inl α.1))).toBoundedStep h η) y'
+  have hApprox18 : PrimePowerApproximation.UniformStackApproximation sc (fun α : σ₁ × Fin N => (WeightSystem.indicatorBelow (g (Sum.inl α.1))).toBoundedStep h η) y'
       (3 * sc.n * Real.log sc.Y) (U - side * Real.log 2 - ((c₁ + c₂ + c₃ + c₄ + 20 : ℕ) : ℝ) * Real.log sc.T)
       (C * δ + PrimePowerApproximation.lowDigitSum sc 9) := by
     intro Q _ hQ hQl J'
@@ -145,14 +145,14 @@ theorem exists_grid_transfer_for_exponent (hH : BandApproximantExists) : ∃ thr
         Real.log (((fun _ : σ₀ => 2 ^ (side + 2 * sc.n)) j : ℕ) : ℝ) ≤ U - 20 * Real.log sc.T :=
       fun j => ⟨(hGrowth (Sum.inr j)).2.1, hSide2⟩
     let J₀ : ∀ j : σ₀, w.VanishingWeights sc ((fun _ : σ₀ => 2 ^ (side + 2 * sc.n)) j)
-        ((WeightSystem.exists_weights_halve_of_truncate (g (Sum.inr j))).toBoundedStep h η) := fun j =>
+        ((WeightSystem.indicatorBelow (g (Sum.inr j))).toBoundedStep h η) := fun j =>
       (hM3 (Sum.inr j) (2 ^ (side + 2 * sc.n)) le_rfl (Nat.le_mul_of_pos_right _ (by positivity))).some
     have hLogQRange : ∀ k, 3 * sc.n * Real.log sc.Y ≤ Real.log (Q k) ∧ Real.log (Q k) ≤ U - 20 * Real.log sc.T :=
       fun k => ⟨(hQl k).1, (hQl k).2.trans hUle⟩
     have hk := StageAssembly.le_stack_of_dominates_valuation (q := fun _ : σ₁ ⊕ σ₀ => 2 ^ side)
-      (p := fun α => (WeightSystem.exists_weights_halve_of_truncate (g α)).toBoundedStep h η) y hyA hRightSideTPowBound hLogQZeroRange J₀ hQ hLogQRange J'
+      (p := fun α => (WeightSystem.indicatorBelow (g α)).toBoundedStep h η) y hyA hRightSideTPowBound hLogQZeroRange J₀ hQ hLogQRange J'
     exact le_mono_error2 (hkp _ _ hk) hRatioZeroOne
-  let boundedFam : ∀ k : σ₁ × Fin N, CellStableFamily w sc (2 ^ side) ((WeightSystem.exists_weights_halve_of_truncate (g (Sum.inl k.1))).toBoundedStep h η) := fun k =>
+  let boundedFam : ∀ k : σ₁ × Fin N, CellStableFamily w sc (2 ^ side) ((WeightSystem.indicatorBelow (g (Sum.inl k.1))).toBoundedStep h η) := fun k =>
     (PrimePowerApproximation.exists_regular_of_approximant hScaleOk (hLogQBound (Sum.inl k.1)) (J (Sum.inl k.1))).choose
   have hProjectionAndApprox : ∀ k, (boundedFam k).toStructuralData = (J (Sum.inl k.1)).toRationalApproximantFamily.toStructuralData ∧ PrimePowerApproximation.CellApproximationBounds (boundedFam k) := fun k =>
     (PrimePowerApproximation.exists_regular_of_approximant hScaleOk (hLogQBound (Sum.inl k.1)) (J (Sum.inl k.1))).choose_spec

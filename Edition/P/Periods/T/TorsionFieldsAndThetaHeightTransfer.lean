@@ -88,9 +88,9 @@ theorem UniformizationData.exists_bounded_field_of_torsion_fixed [NumberField K]
     (fix _).1 (fun z m => e.injective ((hγ z).trans (h ⟨z, m⟩))) P hP
   refine AbelianVarietyGalois.CoordinateFamily.ext ((c.2 σ _).trans ?_)
   conv_rhs => rw [← q]
-  change CategoryTheory.CategoryStruct.comp _ (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 e) P.exists_morphism_of_point_map) =
+  change CategoryTheory.CategoryStruct.comp _ (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 e) P.schemeHom) =
     CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 e)
-      (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 (γ : AlgNumbers →+* AlgNumbers)) P.exists_morphism_of_point_map)
+      (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 (γ : AlgNumbers →+* AlgNumbers)) P.schemeHom)
   simp only [← AlgebraicGeometry.Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
   rw [show e.comp (γ : AlgNumbers →+* AlgNumbers) = (σ.1 : ℂ →+* ℂ).comp e from RingHom.ext hγ]
 

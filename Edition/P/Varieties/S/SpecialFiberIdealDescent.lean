@@ -26,8 +26,8 @@ theorem mem_span_of_bounded_combination [Fintype J] (i : Function.Injective ι) 
   rw [map_injective ι i (show map ι f₀ = map ι (∑ j, q₀ j * H₀ j) by simp only [map_sum, map_mul, h₀, hH, hf, e])]
   exact Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩)
 
-theorem map_jacobianMinor {c : ℕ} (G : J → Poly2 N A) (a : Fin c → J) (κ : Fin c → Fin N) : map ι (exists_eval_det_ne_zero_of_indep G a κ) = exists_eval_det_ne_zero_of_indep (quarterMin ι G) a κ := by
-  rw [exists_eval_det_ne_zero_of_indep, exists_eval_det_ne_zero_of_indep, RingHom.map_det]
+theorem map_jacobianMinor {c : ℕ} (G : J → Poly2 N A) (a : Fin c → J) (κ : Fin c → Fin N) : map ι (jacobianMinor G a κ) = jacobianMinor (quarterMin ι G) a κ := by
+  rw [jacobianMinor, jacobianMinor, RingHom.map_det]
   exact congrArg Matrix.det (Matrix.ext fun i j => pderiv_map.symm)
 
 theorem vanishesOnCommonZeros_spreadsOut {k : Type} [Field k] {φ : A →+* k} {x : Fin N → k} {H : J → Poly2 N A} (h : ∀ j, eval₂ φ x (H j) = 0) :

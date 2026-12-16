@@ -101,7 +101,7 @@ theorem exists_decomp_mul_of_unit_identities {A : Type} [CommRing A] [Algebra K 
     U' * V' * e₁ * e₂ * hXY + β * e₁ * e₂ * V * V' * hU + β * e₁ * e₂ * hV
 
 theorem admissible_kind_bound {ι : Type} [Fintype ι] (κ : RectangleRepresentation ι) {D W : ℕ} (h : κ.IsAdmissible12 W) :
-    κ.exists_prime_valuation_of_not_integral D W ≤ D + 1 + W + 3 * (Fintype.card ι * W) := by
+    κ.kindExponent D W ≤ D + 1 + W + 3 * (Fintype.card ι * W) := by
   have hs : ∑ l, (κ.e l).natAbs ≤ Fintype.card ι * W := by
     calc ∑ l, (κ.e l).natAbs ≤ ∑ _l : ι, W := Finset.sum_le_sum fun l _ => h.1 l
       _ = Fintype.card ι * W := by simp
@@ -109,7 +109,7 @@ theorem admissible_kind_bound {ι : Type} [Fintype ι] (κ : RectangleRepresenta
       D + 1 + W + 3 * ∑ l, (κ.e l).natAbs := by
     intro i
     fin_cases i <;> simp <;> omega
-  unfold RectangleRepresentation.exists_prime_valuation_of_not_integral
+  unfold RectangleRepresentation.kindExponent
   exact (hk κ.kind).trans (by omega)
 
 theorem three_mul_sq_le_four_mul_cube {a : ℕ} (h1 : 1 ≤ a) : 3 * (a * a) ≤ 4 * a ^ 3 := by
@@ -194,7 +194,7 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
       (segmentPoint p m z.x (P.chart2 z j f) Q).coeff I' ∈ 𝔅 * evalSpace p K (m + 1) w (d : ℝ) →
       (segmentPoint p m z.x (P.chart2 z j f) Q).coeff I' * ev K _ (fun q => a q.1 q.2) (monomial b 1) ∈
         Submodule.span K {(z.β (some j) f).coeff 0 ^ p ^ m} *
-          evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) (2 * (g + k + 2) ^ 10 : ℕ) ⊔
+          evalSpace p K (m + 1) (P.variableAssignment z (some j) f) (2 * (g + k + 2) ^ 10 : ℕ) ⊔
         𝔅 * evalSpace p K (m + 1) w (2 * (g + k + 2) ^ 10 : ℕ) := by
     intro d hd hdLow
     refine Submodule.mem_sup_right ?_
@@ -245,13 +245,13 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
   have hcc := hCReal p m D W T θ B e t g Γ θ' k K S η s r φ P ρ Q z w 𝔅 j f I' hC hΓ hk hSetAux hI'
   have hXY : (∏ l, (z.x l).coeff 0) ^ (D * p ^ m) *
       (∏ i : Fin (s + r) with (j : ℕ) ≤ i.val, (z.b j f (i, i)).coeff 0) ^ ((T - 2 * P.y j - 1) * p ^ m) =
-      (z.β (some j) f).coeff 0 ^ p ^ m * (z.u (P.shape f).real).coeff 0 ^ ((P.shape f).exists_prime_valuation_of_not_integral D W * p ^ m) *
+      (z.β (some j) f).coeff 0 ^ p ^ m * (z.u (P.shape f).real).coeff 0 ^ ((P.shape f).kindExponent D W * p ^ m) *
         (z.v (P.shape f).real).coeff 0 ^ (P.G j * p ^ m) := by
     have h0 := congrArg (fun x => WittVector.constantCoeff x ^ p ^ m) hβ
     simp only [map_mul, map_pow, map_prod, WittVector.constantCoeff_apply] at h0
     rw [pow_mul, pow_mul, pow_mul, pow_mul, ← mul_pow, ← h0, mul_pow, mul_pow]
-  have hCoeffPow : (z.u (P.shape f).real).coeff 0 ^ ((P.shape f).exists_prime_valuation_of_not_integral D W * p ^ m) *
-      u'.coeff 0 ^ ((P.shape f).exists_prime_valuation_of_not_integral D W * p ^ m) = 1 := by
+  have hCoeffPow : (z.u (P.shape f).real).coeff 0 ^ ((P.shape f).kindExponent D W * p ^ m) *
+      u'.coeff 0 ^ ((P.shape f).kindExponent D W * p ^ m) = 1 := by
     rw [← mul_pow, coeff_zero_mul_eq_one_of_mul_eq_one huu', one_pow]
   have hV1 : (z.v (P.shape f).real).coeff 0 ^ (P.G j * p ^ m) * v'.coeff 0 ^ (P.G j * p ^ m) = 1 := by
     rw [← mul_pow, coeff_zero_mul_eq_one_of_mul_eq_one hvv', one_pow]
@@ -260,12 +260,12 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
   refine Submodule.add_mem _ (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)
   · refine Submodule.mul_mem_mul (Submodule.mem_span_singleton_self _) ?_
     have hOptSpan : ∀ o : Option (Fin (s + r) × Fin (s + r)),
-        WittWeightBound p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) ((1 : ℕ) : ℝ) (o.elim (z.v (P.shape f).real) (z.b j f)) := by
+        WittWeightBound p K (m + 1) (P.variableAssignment z (some j) f) ((1 : ℕ) : ℝ) (o.elim (z.v (P.shape f).real) (z.b j f)) := by
       intro o
       rcases o with _ | q
-      · simpa [Wiring.int_matrix_ext_of_mod_mul_vec] using weighted_span_bound_generator (K := K) (n := m + 1) hL (P.int_matrix_ext_of_mod_mul_vec z (some j) f) (Sum.inr none)
-      · simpa [Wiring.int_matrix_ext_of_mod_mul_vec] using weighted_span_bound_generator (K := K) (n := m + 1) hL (P.int_matrix_ext_of_mod_mul_vec z (some j) f) (Sum.inr (some q))
-    have hLApplied := evaluatedFiltration_le_of_bounded hL (P.int_matrix_ext_of_mod_mul_vec z (some j) f) _ hOptSpan _ he₂
+      · simpa [Wiring.variableAssignment] using weighted_span_bound_generator (K := K) (n := m + 1) hL (P.variableAssignment z (some j) f) (Sum.inr none)
+      · simpa [Wiring.variableAssignment] using weighted_span_bound_generator (K := K) (n := m + 1) hL (P.variableAssignment z (some j) f) (Sum.inr (some q))
+    have hLApplied := evaluatedFiltration_le_of_bounded hL (P.variableAssignment z (some j) f) _ hOptSpan _ he₂
     refine eval_space_monotone hL _ ?_ (mul_mem_filtration hL _ he₁ hLApplied)
     have hSigmaJ := (hσ j).1
     have hSRTLe : (s + r) * T ≤ (g + k + 2) * (g + k + 2) := Nat.mul_le_mul hsr (by omega)
@@ -274,21 +274,21 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
     have hPowTenLe : (k + 2) ^ 10 ≤ (g + k + 2) ^ 10 := Nat.pow_le_pow_left (by omega) 10
     exact_mod_cast (by omega : (k + 2) ^ 10 + 1 * (P.G j + (s + r) * T) ≤ 2 * (g + k + 2) ^ 10)
   · have hu0 : u'.coeff 0 ∈ evalSpace p K (m + 1) w (g * (p : ℝ) ^ (0 + 1) / p ^ (m + 1)) := hu' 0 (by omega)
-    have hU'' := pow_mem_evaluated_filtration hL w hu0 ((P.shape f).exists_prime_valuation_of_not_integral D W * p ^ m)
+    have hU'' := pow_mem_evaluated_filtration hL w hu0 ((P.shape f).kindExponent D W * p ^ m)
     have h := mul_mem_submodule_mul_filtration hL w 𝔅 hb₁ (mul_mem_filtration hL w hU'' hN)
     refine (Submodule.mul_le.2 fun c hc d' hd' => Submodule.mul_mem_mul hc (eval_space_monotone hL w ?_ hd')) h
     have hShapeCard := admissible_kind_bound (P.shape f) (D := D) (hCSpec f)
     simp only [Fintype.card_sum, Fintype.card_fin] at hShapeCard
-    have hpg : (P.shape f).exists_prime_valuation_of_not_integral D W * g ≤ 4 * (g + k + 2) ^ 3 := by
+    have hpg : (P.shape f).kindExponent D W * g ≤ 4 * (g + k + 2) ^ 3 := by
       have : (s + r) * W ≤ g * g := Nat.mul_le_mul (by omega) (by omega)
       have hsq := Nat.le_mul_self (g + k + 2)
       have hgg : g * g ≤ (g + k + 2) * (g + k + 2) := Nat.mul_le_mul hGLe hGLe
-      have h1 : (P.shape f).exists_prime_valuation_of_not_integral D W ≤ 4 * ((g + k + 2) * (g + k + 2)) := by omega
-      calc (P.shape f).exists_prime_valuation_of_not_integral D W * g ≤ 4 * ((g + k + 2) * (g + k + 2)) * (g + k + 2) := Nat.mul_le_mul h1 hGLe
+      have h1 : (P.shape f).kindExponent D W ≤ 4 * ((g + k + 2) * (g + k + 2)) := by omega
+      calc (P.shape f).kindExponent D W * g ≤ 4 * ((g + k + 2) * (g + k + 2)) * (g + k + 2) := Nat.mul_le_mul h1 hGLe
         _ = 4 * (g + k + 2) ^ 3 := by ring
     have hpos : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-    have e1 : (((P.shape f).exists_prime_valuation_of_not_integral D W * p ^ m : ℕ) : ℝ) * (g * (p : ℝ) ^ (0 + 1) / p ^ (m + 1)) =
-        (((P.shape f).exists_prime_valuation_of_not_integral D W * g : ℕ) : ℝ) := by
+    have e1 : (((P.shape f).kindExponent D W * p ^ m : ℕ) : ℝ) * (g * (p : ℝ) ^ (0 + 1) / p ^ (m + 1)) =
+        (((P.shape f).kindExponent D W * g : ℕ) : ℝ) := by
       push_cast
       field_simp
       ring
@@ -299,6 +299,6 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
       calc 2 * (g + k + 2) ^ 5 ≤ (g + k + 2) ^ 5 * (g + k + 2) ^ 5 := Nat.mul_le_mul_right _ h2
         _ = (g + k + 2) ^ 10 := by ring
     exact_mod_cast (by omega :
-      (g + k + 2) ^ 10 + ((P.shape f).exists_prime_valuation_of_not_integral D W * g + (g + g * g) * (θ' + 1)) ≤ 2 * (g + k + 2) ^ 10)
+      (g + k + 2) ^ 10 + ((P.shape f).kindExponent D W * g + (g + g * g) * (θ' + 1)) ≤ 2 * (g + k + 2) ^ 10)
 
 end ArithmeticCore.FixedDegree2

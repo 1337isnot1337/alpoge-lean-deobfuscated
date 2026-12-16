@@ -110,7 +110,7 @@ theorem exists_reduction_dist_bound : ∃ c : ℕ, ∀ (w : ZeroEstimates.Setup2
         (∀ i, (y i).mean2 = 0) →
         z' ((0 : (ZMod (P : ℕ))) : (OnePoint (ZMod (P : ℕ)))) = t • y 0 → z' ((1 : (ZMod (P : ℕ))) : (OnePoint (ZMod (P : ℕ)))) = t • y 1 →
         z' ((2 : (ZMod (P : ℕ))) : (OnePoint (ZMod (P : ℕ)))) = t • y 2 →
-        dist (w.A.restrictValue P ((TransferCertificate.saturated_of_lift_base three_injective (1, 0) t R z).Y X))
+        dist (w.A.restrictValue P ((TransferCertificate.averagedStructuralData three_injective (1, 0) t R z).Y X))
           ((w.core P).shiftIncrement ((3 * t)⁻¹ • fibreInterp (P : ℕ) {((0 : (ZMod (P : ℕ))) : (OnePoint (ZMod (P : ℕ)))), ((1 : (ZMod (P : ℕ))) : (OnePoint (ZMod (P : ℕ)))),
             ((2 : (ZMod (P : ℕ))) : (OnePoint (ZMod (P : ℕ))))} z' OnePoint.infty)) ≤
           ∑ i, dist (w.A.restrictValue P ((z i).Y X)) ((w.core P).shiftIncrement (y i)) + 2 * o + PrimePowerApproximation.lowDigitSum sc 2 := by
@@ -308,7 +308,7 @@ theorem exists_reduction_dist_bound : ∃ c : ℕ, ∀ (w : ZeroEstimates.Setup2
     unfold fibreInterp Core.shiftIncrement
     rw [supportFiberLimit_map]
     rfl
-  have hY : (TransferCertificate.saturated_of_lift_base three_injective (1, 0) t R z).Y X = (3 * t)⁻¹ • (standardEnv.supportFiltration.eval2 (intPairToRat ((1 : ℤ), (0 : ℤ)))).center2 := by
+  have hY : (TransferCertificate.averagedStructuralData three_injective (1, 0) t R z).Y X = (3 * t)⁻¹ • (standardEnv.supportFiltration.eval2 (intPairToRat ((1 : ℤ), (0 : ℤ)))).center2 := by
     show (((3 : ℕ) : ℝ≥0) * t)⁻¹ • _ = _
     rw [Nat.cast_ofNat]
     rfl

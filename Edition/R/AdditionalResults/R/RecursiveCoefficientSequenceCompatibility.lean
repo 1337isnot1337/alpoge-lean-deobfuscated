@@ -41,28 +41,28 @@ theorem order_locus_comap_iso {X Y : Scheme.{u}} (e : X ≅ Y) (J : Y.IdealSheaf
 
 namespace BlowupSequenceData
 
-def approximable_of_good_approx {X : Scheme.{u}} (d : BlowupSequenceData X) (i : ℕ) (D : X.IdealSheafData) :
+def strictTransformAt {X : Scheme.{u}} (d : BlowupSequenceData X) (i : ℕ) (D : X.IdealSheafData) :
     (d.obj i).IdealSheafData :=
   Nat.rec (motive := fun j => (d.obj j).IdealSheafData) (D.comap d.isoZero.hom)
     (fun j J => strictTransformIdeal (d.map j) (d.center j) J) i
 
 @[simp] theorem strict_transform_zero {X : Scheme.{u}} (d : BlowupSequenceData X) (D : X.IdealSheafData) :
-    d.approximable_of_good_approx 0 D = D.comap d.isoZero.hom := rfl
+    d.strictTransformAt 0 D = D.comap d.isoZero.hom := rfl
 
 @[simp] theorem strict_transform_succ {X : Scheme.{u}} (d : BlowupSequenceData X) (i : ℕ)
     (D : X.IdealSheafData) :
-    d.approximable_of_good_approx (i + 1) D = strictTransformIdeal (d.map i) (d.center i) (d.approximable_of_good_approx i D) := rfl
+    d.strictTransformAt (i + 1) D = strictTransformIdeal (d.map i) (d.center i) (d.strictTransformAt i D) := rfl
 
 theorem boundary_transform_cons {X : Scheme.{u}} (d : BlowupSequenceData X) (D : X.IdealSheafData)
     (L : List X.IdealSheafData) (i : ℕ) :
-    d.boundaryList2 (D :: L) i = d.approximable_of_good_approx i D :: d.boundaryList2 L i := by
+    d.boundaryList2 (D :: L) i = d.strictTransformAt i D :: d.boundaryList2 L i := by
   induction i with
   | zero => simp [BlowupSequenceData.boundaryList_zero]
   | succ i ih => simp [BlowupSequenceData.boundaryList_succ, ih]
 
 theorem boundary_transform_append {X : Scheme.{u}} (d : BlowupSequenceData X)
     (L₁ L₂ : List X.IdealSheafData) (i : ℕ) :
-    d.boundaryList2 (L₁ ++ L₂) i = L₁.map (d.approximable_of_good_approx i) ++ d.boundaryList2 L₂ i := by
+    d.boundaryList2 (L₁ ++ L₂) i = L₁.map (d.strictTransformAt i) ++ d.boundaryList2 L₂ i := by
   induction L₁ with
   | nil => simp
   | cons D L ih => simp [BlowupSequenceData.boundary_transform_cons, ih]
@@ -319,7 +319,7 @@ private theorem order_locus_disjoint_strict_transform (hCoverCenter : CoverCente
     {E : List X.IdealSheafData} {d : BlowupSequenceData X} (hMarkedAdmissible : d.MarkedAdmissible p I m E)
     (D : X.IdealSheafData) (hD : orderLocus I m ∩ (D.support : Set ↥X) = ∅) :
     ∀ i, i ≤ d.length →
-      orderLocus (d.controlledIdeal I m i) m ∩ ((d.approximable_of_good_approx i D).support : Set ↥(d.obj i)) = ∅ := by
+      orderLocus (d.controlledIdeal I m i) m ∩ ((d.strictTransformAt i D).support : Set ↥(d.obj i)) = ∅ := by
   intro i
   induction i with
   | zero =>
@@ -340,9 +340,9 @@ private theorem order_locus_disjoint_strict_transform (hCoverCenter : CoverCente
         (d.controlledIdeal I m i) (d.controlledIdeal I m (i + 1)) m heq (hMarkedAdmissible.stepValid i hilt)
       rw [BlowupSequenceData.strict_transform_succ] at hx2
       have hmem : ⇑(d.map i) x ∈
-          orderLocus (d.controlledIdeal I m i) m ∩ ((d.approximable_of_good_approx i D).support : Set ↥(d.obj i)) :=
+          orderLocus (d.controlledIdeal I m i) m ∩ ((d.strictTransformAt i D).support : Set ↥(d.obj i)) :=
         ⟨hsub hx1,
-          strict_transform_support_subset (d.map i) (d.center i) (d.approximable_of_good_approx i D) hx2⟩
+          strict_transform_support_subset (d.map i) (d.center i) (d.strictTransformAt i D) hx2⟩
       rw [ihPrev] at hmem
       simp at hmem
 
@@ -366,7 +366,7 @@ private theorem admissible_replace_disjoint_prefix (hCoverCenter : CoverCenterHy
   rintro x ⟨hx1, hx2⟩
   have hx3 : x ∈ orderLocus (d.controlledIdeal I m i) m := hMarkedAdmissible.stepValid i hi hx2
   have hmem : x ∈ orderLocus (d.controlledIdeal I m i) m ∩
-      ((d.approximable_of_good_approx i preimageElem).support : Set ↥(d.obj i)) := ⟨hx3, hx1⟩
+      ((d.strictTransformAt i preimageElem).support : Set ↥(d.obj i)) := ⟨hx3, hx1⟩
   rw [hdis] at hmem
   simp at hmem
 

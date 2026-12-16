@@ -77,7 +77,7 @@ theorem base_scale_input {p : ℕ} (u : Fin p → K) (v : Fin p → Fin p → K)
   exact (congrArg _ (aeval_det_mvPolynomialX _).symm).trans (s.trans (aeval_det_mvPolynomialX (Matrix.of fun i j => ψ a (v i j) / ψ a (u j))))
 
 theorem hundred_le_lam {p : ℕ} (s : K) (τ u : Fin p → K) (ξ : K) (k) :
-    ∀ᶠ a in l, ψ a (hundred_le_lam s τ u ξ k) = hundred_le_lam (ψ a s) (fun i => ψ a (τ i)) (fun i => ψ a (u i)) (ψ a ξ) k := by
+    ∀ᶠ a in l, ψ a (scaledAndReciprocalFamily s τ u ξ k) = scaledAndReciprocalFamily (ψ a s) (fun i => ψ a (τ i)) (fun i => ψ a (u i)) (ψ a ξ) k := by
   rcases k with (_ | i) | _ | i | i
   · exact .of_forall fun a => (congrArg _ (div_one s)).trans (div_one _).symm
   exacts [h.eventually_map_div _ _, h.eventually_map_inv _, .of_forall fun _ => rfl, h.eventually_map_inv _]

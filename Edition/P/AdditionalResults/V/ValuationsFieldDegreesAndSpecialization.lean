@@ -2112,13 +2112,13 @@ theorem exists_heightOnePrime_of_extension {K L : Type} [Field K] [Field L] [Alg
     rw [Ideal.mem_comap, ValuationSubring.valuation_lt_one_iff, hequiv]
     rfl
   have hprime : P0.IsPrime := Ideal.comap_isPrime σ _
-  have hUnifLeOne : v.val v.exists_uniform_multiplier_of_lifts ≤ 1 := v.ordGe_zero_iff.1 (v.ordGe_iff.2 (Or.inr (by simp)))
-  have hUnifLtOne : v.val v.exists_uniform_multiplier_of_lifts < 1 := v.ordGe_one_iff.1 (v.ordGe_iff.2 (Or.inr (by simp)))
+  have hUnifLeOne : v.val v.uniformizer ≤ 1 := v.ordGe_zero_iff.1 (v.ordGe_iff.2 (Or.inr (by simp)))
+  have hUnifLtOne : v.val v.uniformizer < 1 := v.ordGe_one_iff.1 (v.ordGe_iff.2 (Or.inr (by simp)))
   have hNonzero : P0 ≠ ⊥ := by
     intro hbot
-    have hm : algebraMap (placeRing v) S ⟨v.exists_uniform_multiplier_of_lifts, hUnifLeOne⟩ ∈ P0 := by
+    have hm : algebraMap (placeRing v) S ⟨v.uniformizer, hUnifLeOne⟩ ∈ P0 := by
       rw [hmem, hAlgComm]
-      exact (hWitness v.exists_uniform_multiplier_of_lifts).2.1 hUnifLtOne
+      exact (hWitness v.uniformizer).2.1 hUnifLtOne
     rw [hbot, Ideal.mem_bot] at hm
     have := congrArg (algebraMap S L) hm
     rw [hAlgComm, map_zero, map_eq_zero_iff _ (algebraMap K L).injective] at this
@@ -2145,8 +2145,8 @@ theorem exists_heightOnePrime_of_extension {K L : Type} [Field K] [Field L] [Alg
     exact ha
   have hne_top : placeRing w ≠ ⊤ := by
     intro htop
-    have hx : w.exists_uniform_multiplier_of_lifts⁻¹ ∈ placeRing w := htop ▸ ValuationSubring.mem_top _
-    have h1 : w.OrderGE w.exists_uniform_multiplier_of_lifts⁻¹ 0 := w.ordGe_zero_iff.2 hx
+    have hx : w.uniformizer⁻¹ ∈ placeRing w := htop ▸ ValuationSubring.mem_top _
+    have h1 : w.OrderGE w.uniformizer⁻¹ 0 := w.ordGe_zero_iff.2 hx
     rcases w.ordGe_iff.1 h1 with h2 | h2
     · exact inv_ne_zero w.uniformizer_ne_zero3 h2
     · simp at h2
@@ -2157,20 +2157,20 @@ theorem exists_heightOnePrime_of_extension {K L : Type} [Field K] [Field L] [Alg
 
 theorem valuation_eq_uniformizer_pow_order {F Γ : Type} [Field F] [Algebra k F] [LinearOrderedCommGroupWithZero Γ]
     (u : IndexSet k F) (μ : Valuation F Γ) (h : ∀ x, μ x ≤ 1 ↔ u.val x ≤ 1) {x : F} (hx : x ≠ 0) :
-    μ x = μ u.exists_uniform_multiplier_of_lifts ^ u.ord2 x := by
+    μ x = μ u.uniformizer ^ u.ord2 x := by
   have hu0 := u.uniformizer_ne_zero3
-  have hp0 : u.exists_uniform_multiplier_of_lifts ^ u.ord2 x ≠ 0 := zpow_ne_zero _ hu0
-  have hQuotNeZero : x * (u.exists_uniform_multiplier_of_lifts ^ u.ord2 x)⁻¹ ≠ 0 := mul_ne_zero hx (inv_ne_zero hp0)
-  have hOrdZero : u.ord2 (x * (u.exists_uniform_multiplier_of_lifts ^ u.ord2 x)⁻¹) = 0 := by
+  have hp0 : u.uniformizer ^ u.ord2 x ≠ 0 := zpow_ne_zero _ hu0
+  have hQuotNeZero : x * (u.uniformizer ^ u.ord2 x)⁻¹ ≠ 0 := mul_ne_zero hx (inv_ne_zero hp0)
+  have hOrdZero : u.ord2 (x * (u.uniformizer ^ u.ord2 x)⁻¹) = 0 := by
     rw [u.order_mul6 hx (inv_ne_zero hp0), IndexSet.order_inv2, IndexSet.order_zpow2, IndexSet.ord_uniformizer]; ring
-  have hValOne2 : u.val (x * (u.exists_uniform_multiplier_of_lifts ^ u.ord2 x)⁻¹) = 1 := by rw [u.val_eq_measure hQuotNeZero, hOrdZero]; simp
-  have h1 : μ (x * (u.exists_uniform_multiplier_of_lifts ^ u.ord2 x)⁻¹) ≤ 1 := (h _).2 hValOne2.le
-  have h2 : μ (x * (u.exists_uniform_multiplier_of_lifts ^ u.ord2 x)⁻¹)⁻¹ ≤ 1 := (h _).2 (by rw [map_inv₀, hValOne2, inv_one])
-  have hμ0 : μ (x * (u.exists_uniform_multiplier_of_lifts ^ u.ord2 x)⁻¹) ≠ 0 := (Valuation.ne_zero_iff μ).2 hQuotNeZero
-  have h3 : μ (x * (u.exists_uniform_multiplier_of_lifts ^ u.ord2 x)⁻¹) = 1 := by
+  have hValOne2 : u.val (x * (u.uniformizer ^ u.ord2 x)⁻¹) = 1 := by rw [u.val_eq_measure hQuotNeZero, hOrdZero]; simp
+  have h1 : μ (x * (u.uniformizer ^ u.ord2 x)⁻¹) ≤ 1 := (h _).2 hValOne2.le
+  have h2 : μ (x * (u.uniformizer ^ u.ord2 x)⁻¹)⁻¹ ≤ 1 := (h _).2 (by rw [map_inv₀, hValOne2, inv_one])
+  have hμ0 : μ (x * (u.uniformizer ^ u.ord2 x)⁻¹) ≠ 0 := (Valuation.ne_zero_iff μ).2 hQuotNeZero
+  have h3 : μ (x * (u.uniformizer ^ u.ord2 x)⁻¹) = 1 := by
     rw [map_inv₀] at h2
     exact le_antisymm h1 ((inv_le_one₀ (zero_lt_iff.2 hμ0)).1 h2)
-  have hx' : x = x * (u.exists_uniform_multiplier_of_lifts ^ u.ord2 x)⁻¹ * u.exists_uniform_multiplier_of_lifts ^ u.ord2 x := by
+  have hx' : x = x * (u.uniformizer ^ u.ord2 x)⁻¹ * u.uniformizer ^ u.ord2 x := by
     rw [mul_assoc, inv_mul_cancel₀ hp0, mul_one]
   conv_lhs => rw [hx']
   rw [map_mul, h3, one_mul, map_zpow₀]
@@ -2263,21 +2263,21 @@ theorem ncard_place_embeddings_of_prime_data [IsAlgClosed Ω] {K L : Type} [Fiel
     rfl
   have hValCompare := fun (x : K) (hx : x ≠ 0) => valuation_eq_uniformizer_pow_order v (O.valuation.comap (algebraMap K Ω))
     (fun x => by rw [Valuation.comap_apply]; exact hIntIff x) hx
-  have hc0 : O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) ≠ 0 := by
+  have hc0 : O.valuation (algebraMap K Ω v.uniformizer) ≠ 0 := by
     rw [Valuation.ne_zero_iff, map_ne_zero_iff _ (algebraMap K Ω).injective]
     exact v.uniformizer_ne_zero3
-  have hcle : O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) ≤ 1 :=
+  have hcle : O.valuation (algebraMap K Ω v.uniformizer) ≤ 1 :=
     (hIntIff _).2 (v.ordGe_zero_iff.1 (v.ordGe_iff.2 (Or.inr (by simp))))
-  have hc1 : O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) ≠ 1 := by
+  have hc1 : O.valuation (algebraMap K Ω v.uniformizer) ≠ 1 := by
     intro h1
-    have h2 : O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts⁻¹) ≤ 1 := by rw [map_inv₀, map_inv₀, h1, inv_one]
+    have h2 : O.valuation (algebraMap K Ω v.uniformizer⁻¹) ≤ 1 := by rw [map_inv₀, map_inv₀, h1, inv_one]
     have h3 := (hIntIff _).1 h2
     rw [v.val_eq_measure (inv_ne_zero v.uniformizer_ne_zero3), IndexSet.order_inv2, IndexSet.ord_uniformizer, ← exp_zero, exp_le_exp] at h3
     norm_num at h3
-  have hUnifValLt : O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) < 1 := lt_of_le_of_ne hcle hc1
-  have hcpos : 0 < O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) := zero_lt_iff.2 hc0
+  have hUnifValLt : O.valuation (algebraMap K Ω v.uniformizer) < 1 := lt_of_le_of_ne hcle hc1
+  have hcpos : 0 < O.valuation (algebraMap K Ω v.uniformizer) := zero_lt_iff.2 hc0
   have hNormVal : O.valuation (algebraMap K Ω (Algebra.norm K (algebraMap S L y))) =
-      O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) ^ growthRate ψ := by
+      O.valuation (algebraMap K Ω v.uniformizer) ^ growthRate ψ := by
     have hNormNeZero : Algebra.norm K (algebraMap S L y) ≠ 0 := (Algebra.norm_ne_zero_iff).2 hy0
     have h1 := hValCompare _ hNormNeZero
     rw [Valuation.comap_apply, Valuation.comap_apply] at h1
@@ -2355,45 +2355,45 @@ theorem ncard_place_embeddings_of_prime_data [IsAlgClosed Ω] {K L : Type} [Fiel
         rw [map_mul, map_inv₀, map_mul, map_inv₀, hValOne, inv_one, mul_one]
         exact (ValuationSubring.valuation_le_one_iff _ _).2 (hint σ a)
       · intro htop
-        have hm : (algebraMap K L v.exists_uniform_multiplier_of_lifts)⁻¹ ∈ O.comap σ.toRingHom := htop ▸ ValuationSubring.mem_top _
+        have hm : (algebraMap K L v.uniformizer)⁻¹ ∈ O.comap σ.toRingHom := htop ▸ ValuationSubring.mem_top _
         rw [ValuationSubring.mem_comap, ← ValuationSubring.valuation_le_one_iff] at hm
-        have hSigmaInv : σ.toRingHom (algebraMap K L v.exists_uniform_multiplier_of_lifts)⁻¹ = (algebraMap K Ω v.exists_uniform_multiplier_of_lifts)⁻¹ := by
+        have hSigmaInv : σ.toRingHom (algebraMap K L v.uniformizer)⁻¹ = (algebraMap K Ω v.uniformizer)⁻¹ := by
           rw [map_inv₀]
-          exact congrArg _ (σ.commutes v.exists_uniform_multiplier_of_lifts)
+          exact congrArg _ (σ.commutes v.uniformizer)
         rw [hSigmaInv, map_inv₀] at hm
         exact absurd ((inv_le_one₀ hcpos).1 hm) (not_le.2 hUnifValLt)
     · rw [hMemComap2] at hMemComap
       exact le_antisymm ((ValuationSubring.valuation_le_one_iff _ _).2 (hint σ y)) (not_lt.1 hMemComap)
   have hEmbSpec : ∀ σ : L →ₐ[K] Ω, O.comap σ.toRingHom = placeRing w →
-      O.valuation (σ (algebraMap S L y)) ^ e = O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) := by
+      O.valuation (σ (algebraMap S L y)) ^ e = O.valuation (algebraMap K Ω v.uniformizer) := by
     intro σ hσ'
     have hValIff : ∀ x : L, (O.valuation.comap σ.toRingHom) x ≤ 1 ↔ w.val x ≤ 1 := by
       intro x
       rw [Valuation.comap_apply, ValuationSubring.valuation_le_one_iff, ← ValuationSubring.mem_comap, hσ']
       rfl
     have h1 := valuation_eq_uniformizer_pow_order w (O.valuation.comap σ.toRingHom) hValIff hy0
-    have hu0 : algebraMap K L v.exists_uniform_multiplier_of_lifts ≠ 0 := by simpa using v.uniformizer_ne_zero3
+    have hu0 : algebraMap K L v.uniformizer ≠ 0 := by simpa using v.uniformizer_ne_zero3
     have h2 := valuation_eq_uniformizer_pow_order w (O.valuation.comap σ.toRingHom) hValIff hu0
-    have hwe : w.ord2 (algebraMap K L v.exists_uniform_multiplier_of_lifts) = e := by
-      have h3 := h.2 v.exists_uniform_multiplier_of_lifts
+    have hwe : w.ord2 (algebraMap K L v.uniformizer) = e := by
+      have h3 := h.2 v.uniformizer
       simp only [IsScalarTower.coe_toAlgHom', IndexSet.ord_uniformizer, mul_one] at h3
       exact h3
     rw [Valuation.comap_apply, hwy, zpow_one] at h1
     rw [Valuation.comap_apply, hwe, zpow_natCast] at h2
-    have h4 : σ.toRingHom (algebraMap K L v.exists_uniform_multiplier_of_lifts) = algebraMap K Ω v.exists_uniform_multiplier_of_lifts := σ.commutes v.exists_uniform_multiplier_of_lifts
+    have h4 : σ.toRingHom (algebraMap K L v.uniformizer) = algebraMap K Ω v.uniformizer := σ.commutes v.uniformizer
     rw [h4] at h2
     show O.valuation (σ.toRingHom (algebraMap S L y)) ^ e = _
     rw [h1, h2]
   have hLocProduct : ∏ σ ∈ Finset.univ.filter (fun σ : L →ₐ[K] Ω => O.comap σ.toRingHom = placeRing w),
-      O.valuation (σ (algebraMap S L y)) = O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) ^ growthRate ψ := by
+      O.valuation (σ (algebraMap S L y)) = O.valuation (algebraMap K Ω v.uniformizer) ^ growthRate ψ := by
     rw [← hNormVal, Finset.prod_filter]
     refine Finset.prod_congr rfl fun σ _ => ?_
     split_ifs with hσ
     · rfl
     · exact (hB σ hσ).symm
-  have hPowBound8 : O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) ^
+  have hPowBound8 : O.valuation (algebraMap K Ω v.uniformizer) ^
       (Finset.univ.filter (fun σ : L →ₐ[K] Ω => O.comap σ.toRingHom = placeRing w)).card =
-      O.valuation (algebraMap K Ω v.exists_uniform_multiplier_of_lifts) ^ (growthRate ψ * e) := by
+      O.valuation (algebraMap K Ω v.uniformizer) ^ (growthRate ψ * e) := by
     rw [pow_mul, ← hLocProduct, ← Finset.prod_pow, Finset.prod_congr rfl fun σ hσ => hEmbSpec σ (Finset.mem_filter.1 hσ).2,
       Finset.prod_const]
   rw [pow_right_injective₀ hcpos hc1 hPowBound8, mul_comm]

@@ -28,7 +28,7 @@ variable {sc : InfiniteDepthScaling} {h η : ℝ} {m : ℕ} {k₀ k₁ : ℤ} {e
 
 theorem scaled_indicator_weights_apply (α : σ) (j : ℕ) (c : ℤ) :
     scaledIndicatorWeights A f α j c = if j < f α c then A else 0 := by
-  simp only [scaledIndicatorWeights, scaleWeights2, WeightSystem.exists_weights_halve_of_truncate]
+  simp only [scaledIndicatorWeights, scaleWeights2, WeightSystem.indicatorBelow]
   split_ifs <;> simp
 
 theorem transferred_indicator_weights_up (π : Pl) (j : ℕ) (c : ℤ) :

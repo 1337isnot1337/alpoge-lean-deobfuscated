@@ -29,13 +29,13 @@ theorem joint_coordinates_loc {X : R.ComponentIndex2 → SampleDomain → Residu
 
 theorem derived_coordinates_loc {X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q} {blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q'}
     (h : R.inputsNondegenerate X blockPoints) : Loc fun o => fun k => R.transvectedInputs X blockPoints k o :=
-  (R.joint_coordinates_loc h).comp fun v k => shiftByElement (Support2.w.right_independent_of_basis_change 1) (v.1 k) (-lift2 (Support2.w.right_independent_of_basis_change 1) (v.2 (R.pieceBlock k)))
+  (R.joint_coordinates_loc h).comp fun v k => shiftByElement (Support2.w.galoisConjugateBasis 1) (v.1 k) (-lift2 (Support2.w.galoisConjugateBasis 1) (v.2 (R.pieceBlock k)))
 
 theorem reduced_lifts_and_coordinates_loc {X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q} {blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q'}
     (h : R.inputsNondegenerate X blockPoints) :
-    Loc fun o => ((fun b => coordReduce (Support2.w.right_independent_of_basis_change 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)), fun k => R.transvectedInputs X blockPoints k o) :=
-  (R.joint_coordinates_loc h).comp fun v => ((fun b => coordReduce (Support2.w.right_independent_of_basis_change 1) (Q ^ R.r') (lift2 (Support2.w.right_independent_of_basis_change 1) (v.2 b))),
-    fun k => shiftByElement (Support2.w.right_independent_of_basis_change 1) (v.1 k) (-lift2 (Support2.w.right_independent_of_basis_change 1) (v.2 (R.pieceBlock k))))
+    Loc fun o => ((fun b => coordReduce (Support2.w.galoisConjugateBasis 1) (Q ^ R.r') (Support2.w.galoisIntegerLift 1 (blockPoints b) o)), fun k => R.transvectedInputs X blockPoints k o) :=
+  (R.joint_coordinates_loc h).comp fun v => ((fun b => coordReduce (Support2.w.galoisConjugateBasis 1) (Q ^ R.r') (lift2 (Support2.w.galoisConjugateBasis 1) (v.2 b))),
+    fun k => shiftByElement (Support2.w.galoisConjugateBasis 1) (v.1 k) (-lift2 (Support2.w.galoisConjugateBasis 1) (v.2 (R.pieceBlock k))))
 
 theorem coordinate_partition_first_moment_zero {X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q} {blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q'}
     (h : R.inputsNondegenerate X blockPoints) : (R.coordinatePartition X blockPoints).mean2 = 0 :=

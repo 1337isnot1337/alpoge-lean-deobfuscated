@@ -68,7 +68,7 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApp
 def ActiveKeysBounded (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.depth5 ∧ d.D y ≤ S.Db
 def levelBounds3 : ℝ := 4 * (S.Db + S.c₀ * (S.depth5 : ℝ) ^ 2) / S.η
 def translateWitt : ℝ := √(8 * S.depth5 * S.η)
-def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * S.lam * √(Real.binEntropy p + p * (n * S.logP2))
+def entropyErrorBound (p : ℝ) : ℝ := 4 * S.lam * √(Real.binEntropy p + p * (n * S.logP2))
 def ForMostGoodPrimes (m : ℝ) (q : Nat.Primes → Prop) : Prop :=
   ∃ B : Finset Nat.Primes, (B.card : ℝ) ≤ m ∧ ∀ P ∈ S.W, P ∉ B → q P
 end PrimePowerApproximationData

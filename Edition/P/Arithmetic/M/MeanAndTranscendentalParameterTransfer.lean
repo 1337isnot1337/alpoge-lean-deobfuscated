@@ -19,8 +19,8 @@ theorem valuation_data_of_mean : DegreeHeightStep := by
   have := N.2
   have hyNeZero : y ≠ 0 := fun e => ht (e ▸ isAlgebraic_zero)
   let y' : N.1 := ⟨y, hy⟩
-  have hD : ∀ P, isBetweenAt_of_affine L y' P = P.order3 y' := fun P => by
-    rw [isBetweenAt_of_affine, Divisor2.ofFunctionOrZero, dif_pos (show (Function.support fun P : Place5 L N.1 => P.order3 y').Finite from
+  have hD : ∀ P, principalDivisor L y' P = P.order3 y' := fun P => by
+    rw [principalDivisor, Divisor2.ofFunctionOrZero, dif_pos (show (Function.support fun P : Place5 L N.1 => P.order3 y').Finite from
       hC.finiteSupport2 L N.1 y' fun e => hyNeZero (congrArg Subtype.val e))]
     rfl
   let f : N.1 →ₐ[L] Ω := N.1.val.restrictScalars L
@@ -32,7 +32,7 @@ theorem valuation_data_of_mean : DegreeHeightStep := by
     congr 1
     ext z
     exact ⟨fun ⟨w, _, e⟩ => e ▸ w.2, fun h => ⟨⟨z, h⟩, mem_top, rfl⟩⟩
-  have h3 := (hψ ((isBetweenAt_of_affine L y').mapRange (fun n => ((max 0 (-n) : ℤ) : ℝ)) (by simp))).2
+  have h3 := (hψ ((principalDivisor L y').mapRange (fun n => ((max 0 (-n) : ℤ) : ℝ)) (by simp))).2
   rw [Finsupp.sum_mapRange_index fun _ => rfl, eq_div_iff (Nat.cast_ne_zero.2 finrank_pos.ne'), mul_comm] at h3
   rw [← h2, ← Int.cast_natCast (finrank L⟮y'⟯ N.1), ← h1, Divisor2.poleDegree, Finsupp.sum, Int.cast_sum]
   refine Eq.trans ?_ h3

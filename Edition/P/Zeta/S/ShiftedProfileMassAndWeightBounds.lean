@@ -26,7 +26,7 @@ theorem shifted_profile_weight_bound : ∀ (initialBound2 δ ϑ β₀ B : ℝ), 
       x ^ 2 ≤ Real.log q → (2 : ℝ) ^ dyadicExponent ≤ 2 * q * T ^ 10 → E ≤ initialBound2 * n ^ 2 * Real.log n + initialBound2 →
       stageDegreeBound2 (h * Real.exp (-(k₀ * η))) η r (fun α : Fin N × Fin M' => g α.1) (plateauExponents e₀ dyadicExponent) E + h ≤
         h * (∑ α : Fin N × Fin n × Fin M',
-            WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1) η n 0 (levelCount2 β₀ η)) * Real.log q +
+            WeightSystem.wt (WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1) η n 0 (levelCount2 β₀ η)) * Real.log q +
           (N * n * M' : ℕ) * h * n ^ 2 * ((2 * max initialBound2 0 + 2) * Real.log n + δ * Real.log x) := by
   intro initialBound2 δ ϑ β₀ B hδ hTheta hBetaPos hBetaLe
   have hK0 : 0 ≤ max initialBound2 0 := le_max_right _ _
@@ -84,7 +84,7 @@ theorem shifted_profile_weight_bound : ∀ (initialBound2 δ ϑ β₀ B : ℝ), 
     have := Real.exp_one_lt_d9
     linarith
   have hWtLeThreeN : ∀ (t : Fin N) (j : ℕ),
-      WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g t (k + k₀) - j) η n 0 (levelCount2 β₀ η) ≤ 3 * n := by
+      WeightSystem.wt (WeightSystem.indicatorBelow fun k => g t (k + k₀) - j) η n 0 (levelCount2 β₀ η) ≤ 3 * n := by
     intro t j
     rw [GridWeightEstimates.indicator_weight_eq_sum _ _ _ _ _ (fun k => by have := hg t (k + k₀); omega)]
     calc _ ≤ ∑ k ∈ Finset.Ico (0 : ℤ) (levelCount2 β₀ η), (n : ℝ) * (Real.exp ((k + 1) * η) - Real.exp (k * η)) := by
@@ -101,29 +101,29 @@ theorem shifted_profile_weight_bound : ∀ (initialBound2 δ ϑ β₀ B : ℝ), 
       ∑ s : Fin (r + 1), h * Real.exp (-(k₀ * η)) *
           (WeightSystem.wt (shiftedWeightSystem r (fun α : Fin N × Fin M' => g α.1) ((t, u), s)) η r 0 (topScaleIndex η) *
             (plateauExponents e₀ dyadicExponent s : ℝ) * Real.log 2) ≤
-        ∑ j : Fin n, h * WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g t (k + k₀) - j) η n 0 (levelCount2 β₀ η) *
+        ∑ j : Fin n, h * WeightSystem.wt (WeightSystem.indicatorBelow fun k => g t (k + k₀) - j) η n 0 (levelCount2 β₀ η) *
             (Real.log q + 11 * Real.log T) := by
     intro t u
     have hL := Fin.sum_univ_eq_sum_range (fun s : ℕ => h * Real.exp (-(k₀ * η)) *
-          (WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g t k + s - r) η r 0 (topScaleIndex η) * (plateauExponents e₀ dyadicExponent s : ℝ) * Real.log 2)) (r + 1)
-    have hR := Fin.sum_univ_eq_sum_range (fun j : ℕ => h * WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g t (k + k₀) - j) η n 0
+          (WeightSystem.wt (WeightSystem.indicatorBelow fun k => g t k + s - r) η r 0 (topScaleIndex η) * (plateauExponents e₀ dyadicExponent s : ℝ) * Real.log 2)) (r + 1)
+    have hR := Fin.sum_univ_eq_sum_range (fun j : ℕ => h * WeightSystem.wt (WeightSystem.indicatorBelow fun k => g t (k + k₀) - j) η n 0
           (levelCount2 β₀ η) * (Real.log q + 11 * Real.log T)) n
     refine le_trans (le_of_eq hL) (le_trans ?_ (le_of_eq hR.symm))
     apply GridWeightEstimates.sum_le_of_reverse_index_bound hrn
-    · have hz : WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g t k + 0 - r) η r 0 (topScaleIndex η) = 0 := by
+    · have hz : WeightSystem.wt (WeightSystem.indicatorBelow fun k => g t k + 0 - r) η r 0 (topScaleIndex η) = 0 := by
         rw [GridWeightEstimates.indicator_weight_eq_sum _ _ _ _ _ (fun k => by have := hg t k; omega)]
         exact Finset.sum_eq_zero fun k _ => by
           have := hg t k
           rw [show g t k + 0 - r = 0 by omega]
           simp
       show h * Real.exp (-(k₀ * η)) *
-          (WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g t k + 0 - r) η r 0 (topScaleIndex η) * (plateauExponents e₀ dyadicExponent 0 : ℝ) * Real.log 2) ≤ 0
+          (WeightSystem.wt (WeightSystem.indicatorBelow fun k => g t k + 0 - r) η r 0 (topScaleIndex η) * (plateauExponents e₀ dyadicExponent 0 : ℝ) * Real.log 2) ≤ 0
       rw [hz]
       simp
     · intro s hs1 hsr
       show h * Real.exp (-(k₀ * η)) *
-          (WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g t k + s - r) η r 0 (topScaleIndex η) * (plateauExponents e₀ dyadicExponent s : ℝ) * Real.log 2) ≤
-        h * WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g t (k + k₀) - (r - s)) η n 0 (levelCount2 β₀ η) *
+          (WeightSystem.wt (WeightSystem.indicatorBelow fun k => g t k + s - r) η r 0 (topScaleIndex η) * (plateauExponents e₀ dyadicExponent s : ℝ) * Real.log 2) ≤
+        h * WeightSystem.wt (WeightSystem.indicatorBelow fun k => g t (k + k₀) - (r - s)) η n 0 (levelCount2 β₀ η) *
           (Real.log q + 11 * Real.log T)
       have hls : plateauExponents e₀ dyadicExponent s = dyadicExponent := by
         unfold plateauExponents
@@ -147,17 +147,17 @@ theorem shifted_profile_weight_bound : ∀ (initialBound2 δ ϑ β₀ B : ℝ), 
   have hWeightedSum : h * Real.exp (-(k₀ * η)) * ∑ α : (Fin N × Fin M') × Fin (r + 1),
         WeightSystem.wt (shiftedWeightSystem r (fun α : Fin N × Fin M' => g α.1) α) η r 0 (topScaleIndex η) * (plateauExponents e₀ dyadicExponent α.2 : ℝ) *
           Real.log 2 ≤
-      h * (∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1) η n 0
+      h * (∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1) η n 0
           (levelCount2 β₀ η)) * (Real.log q + 11 * Real.log T) := by
     rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
     simp only [Fintype.sum_prod_type]
     refine Finset.sum_le_sum fun t _ => ?_
     refine le_trans (Finset.sum_le_sum fun u _ => hinner t u) (le_of_eq ?_)
     exact Finset.sum_comm
-  have hWtSumNonneg : 0 ≤ ∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1) η n 0
+  have hWtSumNonneg : 0 ≤ ∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1) η n 0
       (levelCount2 β₀ η) :=
     Finset.sum_nonneg fun α _ => GridWeightEstimates.wt_nonneg _ hη.le _ _ _
-  have hWtSumBound : ∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1) η n 0
+  have hWtSumBound : ∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1) η n 0
       (levelCount2 β₀ η) ≤ ((N * n * M' : ℕ) : ℝ) * (3 * n) := by
     calc _ ≤ ∑ α : Fin N × Fin n × Fin M', (3 * n : ℝ) := Finset.sum_le_sum fun α _ => hWtLeThreeN α.1 α.2.1
       _ = _ := by
@@ -195,14 +195,14 @@ theorem shifted_profile_weight_bound : ∀ (initialBound2 δ ϑ β₀ B : ℝ), 
     have hb := mul_nonneg hMaxBNonneg (by linarith : (0 : ℝ) ≤ n * Real.log x)
     have hc := mul_le_mul_of_nonneg_left hu (by linarith : (0 : ℝ) ≤ 4 * max initialBound2 0 + 2)
     linarith
-  have hWtSumIneq : (∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1) η n 0
+  have hWtSumIneq : (∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1) η n 0
       (levelCount2 β₀ η)) * Real.log T ≤ ((N * n * M' : ℕ) : ℝ) * (3 * n) * (max B 0 * Real.log x) := by
     have hB1 : B * Real.log x ≤ max B 0 * Real.log x :=
       mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)
-    calc _ ≤ (∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1) η n 0
+    calc _ ≤ (∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1) η n 0
           (levelCount2 β₀ η)) * (max B 0 * Real.log x) := mul_le_mul_of_nonneg_left (hTB.trans hB1) hWtSumNonneg
       _ ≤ _ := mul_le_mul_of_nonneg_right hWtSumBound (mul_nonneg hMaxBNonneg (by linarith))
-  have hQ : 11 * ((∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1) η n 0
+  have hQ : 11 * ((∑ α : Fin N × Fin n × Fin M', WeightSystem.wt (WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1) η n 0
       (levelCount2 β₀ η)) * Real.log T) + 2 * ((N * n * M' : ℕ) : ℝ) * (max initialBound2 0 * ((n : ℝ) ^ 2 * Real.log n + 1)) + 1 ≤
       ((N * n * M' : ℕ) : ℝ) * n ^ 2 * ((2 * max initialBound2 0 + 2) * Real.log n + δ * Real.log x) := by
     have hP0 : (0 : ℝ) ≤ ((N * n * M' : ℕ) : ℝ) := by linarith

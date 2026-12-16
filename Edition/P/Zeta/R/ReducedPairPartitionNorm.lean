@@ -31,20 +31,20 @@ theorem norm_reducedPairPartition_le (E : ZeroDensityData2 L) {ι κ : Type} [Fi
     nondegenerate_snd_of_pair (E := fun o => fun k => X k o) (E' := fun o => fun b => blockPoints b o) hU
   have eA : (fun o => fun k => E.shiftByLift matrixBlock X blockPoints k o) =
       (fun u : (κ → ResidueVector E.w.D q) × (ι → ResidueVector E.w.D q') =>
-        fun k => shiftByElement (E.w.right_independent_of_basis_change 1) (u.1 k) (-lift2 (E.w.right_independent_of_basis_change 1) (u.2 (matrixBlock k)))) ∘
+        fun k => shiftByElement (E.w.galoisConjugateBasis 1) (u.1 k) (-lift2 (E.w.galoisConjugateBasis 1) (u.2 (matrixBlock k)))) ∘
         (fun o => ((fun k => X k o), fun b => blockPoints b o)) := rfl
-  have hTransformedFamilyEq : (fun o => fun b => coordReduce (E.w.right_independent_of_basis_change 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) =
-      (fun t : ι → ResidueVector E.w.D q' => fun b => coordReduce (E.w.right_independent_of_basis_change 1) N (lift2 (E.w.right_independent_of_basis_change 1) (t b))) ∘
+  have hTransformedFamilyEq : (fun o => fun b => coordReduce (E.w.galoisConjugateBasis 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) =
+      (fun t : ι → ResidueVector E.w.D q' => fun b => coordReduce (E.w.galoisConjugateBasis 1) N (lift2 (E.w.galoisConjugateBasis 1) (t b))) ∘
         (fun o => fun b => blockPoints b o) := rfl
   have hA : Loc (fun o => fun k => E.shiftByLift matrixBlock X blockPoints k o) := by
     rw [eA]; exact Loc.comp hU.1 _
-  have hN : Loc (fun o => fun b => coordReduce (E.w.right_independent_of_basis_change 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) := by
+  have hN : Loc (fun o => fun b => coordReduce (E.w.galoisConjugateBasis 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) := by
     rw [hTransformedFamilyEq]; exact Loc.comp hRelationNondegenerate.1 _
-  have hTransformedEntropy : H (fun o => fun b => coordReduce (E.w.right_independent_of_basis_change 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) ≤ E.entropyBudget ι q' := by
-    have hf : determinedBy (fun o => fun b => coordReduce (E.w.right_independent_of_basis_change 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) (fun o => fun b => blockPoints b o) := by
+  have hTransformedEntropy : H (fun o => fun b => coordReduce (E.w.galoisConjugateBasis 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) ≤ E.entropyBudget ι q' := by
+    have hf : determinedBy (fun o => fun b => coordReduce (E.w.galoisConjugateBasis 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) (fun o => fun b => blockPoints b o) := by
       rw [hTransformedFamilyEq]
       exact fun ω ω' h =>
-        congrArg (fun t : ι → ResidueVector E.w.D q' => fun b => coordReduce (E.w.right_independent_of_basis_change 1) N (lift2 (E.w.right_independent_of_basis_change 1) (t b))) h
+        congrArg (fun t : ι → ResidueVector E.w.D q' => fun b => coordReduce (E.w.galoisConjugateBasis 1) N (lift2 (E.w.galoisConjugateBasis 1) (t b))) h
     refine (entropy_le_of_measurable hRelationNondegenerate.1 hf).trans (le_of_eq ?_)
     rw [hRelationNondegenerate.H, ZeroDensityData2.entropyBudget, Fintype.card_fun, hcard]
     push_cast
@@ -57,7 +57,7 @@ theorem norm_reducedPairPartition_le (E : ZeroDensityData2 L) {ι κ : Type} [Fi
     push_cast
     rw [Real.log_pow, Real.log_pow]; ring
   have hsq : norm2 (E.reducedPairPartition matrixBlock N X blockPoints) ^ 2 ≤ 2 * E.Z ^ integerShift := by
-    have e : E.reducedPairPartition matrixBlock N X blockPoints = partitionValue E.w.W (pair2 (fun o => fun b => coordReduce (E.w.right_independent_of_basis_change 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o))
+    have e : E.reducedPairPartition matrixBlock N X blockPoints = partitionValue E.w.W (pair2 (fun o => fun b => coordReduce (E.w.galoisConjugateBasis 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o))
         (fun o => fun k => E.shiftByLift matrixBlock X blockPoints k o)) := rfl
     rw [e, normFromZero_partitionElement_sq (Loc.pair2 hN hA)]
     linarith [joint_entropy_le_add hN hA]

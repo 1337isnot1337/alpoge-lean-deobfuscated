@@ -20,7 +20,7 @@ namespace ZetaTheory.WeightedStepFiberCompatibility.ScaledBoxTransfer
 open ZeroEstimates AuxiliaryTheory.PrimeCoordinates
 
 theorem entropy_error_le_six_div_sq (sc : InfiniteDepthScaling) :
-    conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T ≤ 6 / sc.T ^ 2 := by
+    entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T ≤ 6 / sc.T ^ 2 := by
   have hTPos4 : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTPos7 : 0 < sc.T := by linarith
   have he := sc.tPowInvPos
@@ -89,22 +89,22 @@ theorem exists_ninth_root_scale_two (sc : InfiniteDepthScaling) (hT : PrimePower
 
 theorem accumulated_error_le_low_digit_sum_mul_sqrt (sc : InfiniteDepthScaling) (hT : PrimePowerApproximation.isAdmissible2 sc) {n m : ℕ} (hnm : n ≤ m) (hm1 : 1 ≤ m)
     (hm : (m : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ)) :
-    (n : ℝ) * (50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) ≤ PrimePowerApproximation.lowDigitSum sc 2 * √(m : ℝ) := by
+    (n : ℝ) * (50 * sc.e + 20 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T) ≤ PrimePowerApproximation.lowDigitSum sc 2 * √(m : ℝ) := by
   obtain ⟨y, hy0, hFiftyOneLe, hNinthPower, hYBound21, hLowDigitSumAux⟩ := exists_ninth_root_scale_two sc hT
   have hTPos4 : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTPos7 : 0 < sc.T := by linarith
   have hTGe120 : (120 : ℝ) ≤ sc.T := by nlinarith [hFiftyOneLe, hNinthPower, pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 51) hFiftyOneLe 9]
   have he1 : sc.e ≤ 1 / sc.T := sc.power_bound
   have hf := entropy_error_le_six_div_sq sc
-  have hδ : 50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T ≤ 51 / sc.T := by
+  have hδ : 50 * sc.e + 20 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T ≤ 51 / sc.T := by
     have h2 : 120 / sc.T ^ 2 ≤ 1 / sc.T := by
       rw [div_le_div_iff₀ (by positivity) hTPos7]; nlinarith
     have : 20 * (6 / sc.T ^ 2) = 120 / sc.T ^ 2 := by ring
     have h3 : 50 * (1 / sc.T) + 1 / sc.T = 51 / sc.T := by ring
     nlinarith
-  have hBoundNonneg : 0 ≤ 50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T := by
+  have hBoundNonneg : 0 ≤ 50 * sc.e + 20 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T := by
     have := sc.tPowInvPos
-    have : 0 ≤ conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
+    have : 0 ≤ entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
     positivity
   have hnm' : (n : ℝ) ≤ m := by exact_mod_cast hnm
   have hMLeY : (m : ℝ) ≤ y := hm.trans hYBound21
@@ -121,7 +121,7 @@ theorem accumulated_error_le_low_digit_sum_mul_sqrt (sc : InfiniteDepthScaling) 
             _ ≤ y ^ 7 := pow_le_pow_right₀ hy1 (by norm_num)
       _ = y⁻¹ := one_div y
   rw [hLowDigitSumAux]
-  calc (n : ℝ) * (50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T)
+  calc (n : ℝ) * (50 * sc.e + 20 * entropyScale (2 * (sc.T ^ 10)⁻¹ + 2 * sc.τ) sc.T)
       ≤ (m : ℝ) * (51 / sc.T) := by gcongr
     _ ≤ y⁻¹ := key
     _ = y⁻¹ * 1 := (mul_one _).symm

@@ -31,9 +31,9 @@ def eval2 {Θ : Type} (f : Γ → Θ) (a : Γ) : Finset Γ := Finset.univ.filter
 
 def fibreReweight {Θ : Type} (c : ℝ≥0) (f : Γ → Θ) : StructuralData w Γ := reweight c (eval2 f) topPath
 
-def chain_of_normal (t : ℕ → StructuralData w Γ) : ℕ → StructuralData w Γ
+def chainPartialSum (t : ℕ → StructuralData w Γ) : ℕ → StructuralData w Γ
   | 0 => topPath
-  | n + 1 => add (chain_of_normal t n) (t n)
+  | n + 1 => add (chainPartialSum t n) (t n)
 
 private theorem genericFiber_eq_iff {Θ : Type} (f : Γ → Θ) (a b : Γ) : eval2 f a = eval2 f b ↔ f a = f b := by
   classical
@@ -53,7 +53,7 @@ private theorem partition_element_eq_of_fibers_eq {Θ targetType : Type} (Z : Sa
 
 private theorem chain_Y_eq_boxSum {𝒦 : Set w.A.M.F} (hCone5 : FlatSubcone 𝒦) (t : ℕ → StructuralData w Γ) (X : SampleDomain → Γ)
     (u : ℕ → w.A.M.F) (n : ℕ) (hu : ∀ i < n, (t i).Y X = u i ∧ u i ∈ 𝒦) :
-    (chain_of_normal t n).Y X = coneSum (Finset.range n) u := by
+    (chainPartialSum t n).Y X = coneSum (Finset.range n) u := by
   induction n with
   | zero =>
     rw [Finset.range_zero, finsetBoxSum_empty]
@@ -64,7 +64,7 @@ private theorem chain_Y_eq_boxSum {𝒦 : Set w.A.M.F} (hCone5 : FlatSubcone �
       simp only [Finset.mem_insert, Finset.mem_range] at hi
       exact (hu i (by omega)).2
     rw [Finset.range_add_one, finset_box_sum_insert_of_flat hCone5 (by simp) hmem]
-    show (chain_of_normal t n).Y X ⊞₂ (t n).Y X = _
+    show (chainPartialSum t n).Y X ⊞₂ (t n).Y X = _
     rw [ih (fun i hi => hu i (by omega)), (hu n (by omega)).1, box_comm]
 
 theorem fibreReweight_Y {Θ : Type} (c : ℝ≥0) (f : Γ → Θ) (X : SampleDomain → Γ) :
@@ -74,7 +74,7 @@ theorem fibreReweight_Y {Θ : Type} (c : ℝ≥0) (f : Γ → Θ) (X : SampleDom
 
 theorem le_compose_of_mostly_eq {Δ : Type} [Fintype Δ] {act : Γ → Δ → Γ} (hact : ∀ d, Function.Bijective fun a => act a d)
     {t : ℕ → StructuralData w Γ} {y : ℕ → StructuralData w Δ} {δ : ℕ → ℝ} (n : ℕ) (h : ∀ i < n, Le act (t i) (y i) (δ i)) :
-    Le act (chain_of_normal t n) (chain_of_normal y n) (∑ i ∈ Finset.range n, δ i) := by
+    Le act (chainPartialSum t n) (chainPartialSum y n) (∑ i ∈ Finset.range n, δ i) := by
   induction n with
   | zero =>
     refine ⟨hact, fun A X _ => ?_⟩
@@ -122,7 +122,7 @@ private theorem partition_truncatedRows_eq {m : ℕ} (v : IntegralProjectivePoin
   partition_element_eq_of_fibers_eq _ _ fun _ _ => truncatedRows_eq_iff v i _ _
 
 theorem filterFamily_controlled_by_chain (m : ℕ) (v : IntegralProjectivePoint) (T : Γ → Φ × Fin (m + 1) → ℤ) :
-    ControlledApprox (filterFamily (w := w) m v T) (chain_of_normal (fun i => fibreReweight 1 fun a => prefixRows v i (T a)) m) 0 := by
+    ControlledApprox (filterFamily (w := w) m v T) (chainPartialSum (fun i => fibreReweight 1 fun a => prefixRows v i (T a)) m) 0 := by
   intro X hX
   obtain ⟨𝒦, hCone5, hmem⟩ := ZetaTheory.GradedFlag.StepPathGramFormula.exists_flat_subcone_of_refining (w := w) X hX (fun i a => truncatedRows v i (T a))
     (fun i j hij a b h => truncatedRows_eq_of_le v hij h)
@@ -136,7 +136,7 @@ theorem filterFamily_controlled_by_chain (m : ℕ) (v : IntegralProjectivePoint)
 
 theorem shifted_filter_controlled {k m : ℕ} (hkm2 : k ≤ m) (s : ℤ) (T : Γ → Φ × Fin (k + 1) → ℤ) :
     ControlledApprox (reweight ((m - k : ℕ) : ℝ≥0) id (filterFamily (w := w) k (some s) T))
-      (chain_of_normal (fun i => if i < k then fibreReweight 1 (fun a => prefixRows (some s) i (T a)) else fibreReweight 1 id) m)
+      (chainPartialSum (fun i => if i < k then fibreReweight 1 (fun a => prefixRows (some s) i (T a)) else fibreReweight 1 id) m)
       0 := by
   intro X hX
   obtain ⟨𝒦, hCone5, hmem⟩ := ZetaTheory.GradedFlag.StepPathGramFormula.exists_flat_subcone_of_refining (w := w) X hX
@@ -199,7 +199,7 @@ theorem shifted_filter_controlled {k m : ℕ} (hkm2 : k ≤ m) (s : ℤ) (T : Γ
 
 theorem zero_reweight_filter_controlled {k m : ℕ} (hkm2 : k ≤ m) (T : Γ → Φ × Fin (k + 1) → ℤ) :
     ControlledApprox (reweight 0 id (filterFamily (w := w) k none T))
-      (chain_of_normal (fun i => if i + k < m then topPath else fibreReweight 1 fun a => prefixRows none (i + k - m) (T a)) m)
+      (chainPartialSum (fun i => if i + k < m then topPath else fibreReweight 1 fun a => prefixRows none (i + k - m) (T a)) m)
       0 := by
   intro X hX
   obtain ⟨𝒦, hCone5, hmem⟩ := ZetaTheory.GradedFlag.StepPathGramFormula.exists_flat_subcone_of_refining (w := w) X hX (fun i a => truncatedRows none i (T a))

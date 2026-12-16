@@ -121,19 +121,19 @@ theorem CanonicalHeights2.P.torsion_field_descent_of_inputs (t : CanonicalHeight
   have T : AbstractTheta 2 ε θ := AbstractTheta.transfer5 e.injective (RingHom.id _) c0 (by simpa only [hKappaTheta.ex, ← hKappaTheta.exceptionRateNNReal] using complex_theta_system hKappaTheta.sg two_ne_zero)
   have mem : ∀ b : Transcendence.K.LayeredIndex (Fin (8 * A.dim)) v, ∃ x : k', algebraMap k' CanonicalHeights2.Q x = θ (hpq2 b) := fun b =>
     (InfiniteGalois.mem_range_algebraMap_iff_fixed (k := k') (θ (hpq2 b))).2 fun σ => by
-      obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx (CanonicalHeights2.is_galois_of_algebraic_alg_closed le' σ))) _ hNNeZero7
+      obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx (CanonicalHeights2.toAbsoluteGaloisGroup le' σ))) _ hNNeZero7
       exact (ac.2 _ (LatticeResidues.up ((dvd_pow_self v two_ne_zero).mul_left 32) (LatticeResidues.nsmul_torsion_rep_mem v0 b))).1.trans
-        (TorsionFieldOfDefinition.bound_of_combined_polynomial_families T v0 (fun a o => fx' (CanonicalHeights2.is_galois_of_algebraic_alg_closed le_rfl σ) a _ o (hU a o)) b)
+        (TorsionFieldOfDefinition.bound_of_combined_polynomial_families T v0 (fun a o => fx' (CanonicalHeights2.toAbsoluteGaloisGroup le_rfl σ) a _ o (hU a o)) b)
   choose x hx using mem
   refine ⟨{ e := e, ε := ε, M := M, k := k', X := X, y := y, j := j, Λ := Λ, u := u, π := π, W := W, φ := φ, l := l, κ := κ,
             θ := θ, binaryEquiv := i, emb := em, hAnalytic2 := hBasisSpec, un := z, shearMatrix := s, hFinMod := hKappaTheta, le := le.trans le',
-            fd := ⟨inferInstance, ?_⟩, fix := fun σ P o => (fx (CanonicalHeights2.is_galois_of_algebraic_alg_closed le' σ)).1 P o, law := fun σ N hNNeZero7 => ?_ },
+            fd := ⟨inferInstance, ?_⟩, fix := fun σ P o => (fx (CanonicalHeights2.toAbsoluteGaloisGroup le' σ)).1 P o, law := fun σ N hNNeZero7 => ?_ },
     ⟨W, e.comp (algebraMap k' CanonicalHeights2.Q), x, hKappaTheta.sg, ⟨⟨_, le' hFieldProp⟩, (hε _).trans (by push_cast; rfl)⟩, κ, c0, funext fun b => ?_⟩, rfl, rfl,
     fun γ p hp n f g => hTorsionSpec ⟨γ.1, hFieldSpec γ (fun P => f 8 P (by simpa using nd p hp n 3 0)) fun ζ => g _ ζ (nd p hp n 4 2)⟩ p hp (nd p hp n 5 2) f⟩
   · refine hDegPrime.trans ((Nat.mul_le_mul_left _ deg).trans (le_trans (le_of_eq ?_) (Nat.mul_le_mul_right _ q)))
     rw [mul_comm _ (16 * v ^ 2), ← mul_assoc _ (16 * v ^ 2), ← mul_assoc]
-  · obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx (CanonicalHeights2.is_galois_of_algebraic_alg_closed le' σ))) (32 * N) (mul_ne_zero (by norm_num) hNNeZero7)
-    exact ⟨U, ac, fun a o => fx' (CanonicalHeights2.is_galois_of_algebraic_alg_closed le_rfl σ) a _ (LatticeResidues.up (dvd_mul_right 32 _) o) (hU a (LatticeResidues.up (dvd_mul_right 32 N) o)),
+  · obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx (CanonicalHeights2.toAbsoluteGaloisGroup le' σ))) (32 * N) (mul_ne_zero (by norm_num) hNNeZero7)
+    exact ⟨U, ac, fun a o => fx' (CanonicalHeights2.toAbsoluteGaloisGroup le_rfl σ) a _ (LatticeResidues.up (dvd_mul_right 32 _) o) (hU a (LatticeResidues.up (dvd_mul_right 32 N) o)),
       fun a o => hU a (LatticeResidues.up (dvd_mul_left N 32) o)⟩
   · have r : Transcendence.K.point2 b = withTensor (hpq2 b) := by ext <;> simp [Transcendence.K.point2, withTensor, hpq2]
     show Transcendence.K.thetaChar W (Transcendence.K.point2 b) = κ * e (algebraMap k' CanonicalHeights2.Q (x b))

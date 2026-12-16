@@ -34,7 +34,7 @@ theorem singlePair_saturated_gram_le (hS : BandApproximantExists) (c₁ : ℕ) :
     ∀ R : ℕ, (σ' : ℝ) * sc.G ^ 5 + 2 ≤ R → (R : ℝ) ≤ sc.G ^ 7 →
     ∀ s : ℤ, TransferCertificate.admissiblePoint ν (s, 1) → (|s| : ℝ) ≤ H →
     ∀ (B' : SampleDomain → Box Q) (Z : SampleDomain → Box N), Uniform2 (pair2 B' Z) →
-      pairing2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+      pairing2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
                (fun o => liftAdd (B' o) (Z o))) (partitionValue w.A.toEquivariantModel B') ≤ (sc.T ^ c₁)⁻¹ + 50 * √(∑ α, Real.log (Q α)) / σ' := by
   obtain ⟨thresholdW, hW⟩ := singlePair_prime_gram_le_cone_add_err hS (c₁ + 2)
   obtain ⟨thresholdC, hC⟩ := gram_partitionElement_le_of_cone hS (c₁ + 1)
@@ -96,7 +96,7 @@ theorem saturated_gram_partitionElement_le (hS : BandApproximantExists) (c₁ : 
     ∀ R : ℕ, (σ' : ℝ) * sc.G ^ 5 + 2 ≤ R → (R : ℝ) ≤ sc.G ^ 7 →
     ∀ s : ℤ, TransferCertificate.admissiblePoint ν (s, 1) → (|s| : ℝ) ≤ H →
     ∀ (B' : SampleDomain → Box Q) (Z : SampleDomain → Box N), Uniform2 (pair2 B' Z) →
-      pairing2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+      pairing2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
                (fun o => liftAdd (B' o) (Z o))) (partitionValue w.A.toEquivariantModel B') ≤
         (sc.T ^ c₁)⁻¹ + 100 * Fintype.card σ * √(∑ α, Real.log (Q α)) / σ' := by
   obtain ⟨cS, hSp⟩ := TransferPartitionGramBound.saturated_gram_le_sum_pairs hS (c₁ + 1)

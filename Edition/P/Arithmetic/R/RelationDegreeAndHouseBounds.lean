@@ -57,7 +57,7 @@ theorem tensor_pow_bounded_monomial {r : ℕ} (hr : 1 ≤ r) (v : Fin 3) : IsBou
     fun j _ => ((bounded_monomial_X _).pow _).mono (by rw [mul_one]; exact (ex_bounds hr j).2)
   rwa [Finset.card_univ, Fintype.card_fin] at this
 
-theorem energy_bounded_monomial {r : ℕ} (hr : 1 ≤ r) : IsBoundedMonomial2 (auxiliary_structure_of_components r)
+theorem energy_bounded_monomial {r : ℕ} (hr : 1 ≤ r) : IsBoundedMonomial2 (uReducedPowerProduct r)
     (3 * ((r ^ 2 + 1) * r ^ 2)) := by
   have := bounded_monomial_prod (n := (r ^ 2 + 1) * r ^ 2) Finset.univ
     (F := fun v : Fin 3 => ∏ j, (X (AuxVar2.u v j) : MvPolynomial (AuxVar2 r) ℤ) ^ (ex r j - 1)) fun v _ => by

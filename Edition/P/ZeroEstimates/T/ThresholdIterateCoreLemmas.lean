@@ -18,9 +18,9 @@ public import Mathlib.Tactic.LinearCombination
 noncomputable section
 namespace ZeroEstimates.ThresholdIteration.Preliminaries
 
-theorem gain_iterate_zero (γ e : ℝ) : iterate_bound_of_nonneg_gain γ e 0 = 0 := rfl
+theorem gain_iterate_zero (γ e : ℝ) : thresholdIterate γ e 0 = 0 := rfl
 
-theorem iterate_succ_eq (γ e : ℝ) (N : ℕ) : iterate_bound_of_nonneg_gain γ e (N + 1) = doubleLowerThreshold γ e (iterate_bound_of_nonneg_gain γ e N) :=
+theorem iterate_succ_eq (γ e : ℝ) (N : ℕ) : thresholdIterate γ e (N + 1) = doubleLowerThreshold γ e (thresholdIterate γ e N) :=
   Function.iterate_succ_apply' _ _ _
 
 theorem clampedPred_zero (γ : ℝ) (om : ℕ → ℝ) : shiftedProfile2 γ om 0 = om 0 + max γ 0 := if_pos rfl
@@ -119,58 +119,58 @@ theorem doubleLowerThreshold_smul2 {γ : ℝ} (hγ : 0 ≤ γ) (om : ℕ → ℝ
     mul_max_zero_of_nonneg hγ, mul_max_zero_of_nonneg hγ]
   ring
 
-theorem iterate_nonneg (γ e : ℝ) (N i : ℕ) : 0 ≤ iterate_bound_of_nonneg_gain γ e N i := by
+theorem iterate_nonneg (γ e : ℝ) (N i : ℕ) : 0 ≤ thresholdIterate γ e N i := by
   cases N with
   | zero => simp [gain_iterate_zero]
   | succ N => rw [iterate_succ_eq]; exact doubleLowerThreshold_nonneg2 _ _ _ _
 
-theorem iterate_antitone {γ e : ℝ} (he : 0 ≤ e) (N : ℕ) : Antitone (iterate_bound_of_nonneg_gain γ e N) := by
+theorem iterate_antitone {γ e : ℝ} (he : 0 ≤ e) (N : ℕ) : Antitone (thresholdIterate γ e N) := by
   induction N with
   | zero => intro a b _; simp [gain_iterate_zero]
   | succ N ih => rw [iterate_succ_eq]; exact step_antitone_of_antitone ih
 
-theorem iterate_le_succ_add_gain {γ e : ℝ} (he : 0 ≤ e) (N i : ℕ) : iterate_bound_of_nonneg_gain γ e N i ≤ iterate_bound_of_nonneg_gain γ e N (i + 1) + max γ 0 := by
+theorem iterate_le_succ_add_gain {γ e : ℝ} (he : 0 ≤ e) (N i : ℕ) : thresholdIterate γ e N i ≤ thresholdIterate γ e N (i + 1) + max γ 0 := by
   have hg : 0 ≤ max γ 0 := le_max_right γ 0
   induction N generalizing i with
   | zero => simp only [gain_iterate_zero, Pi.zero_apply, zero_add]; exact hg
   | succ N ih =>
-    have hp : shiftedProfile2 γ (iterate_bound_of_nonneg_gain γ e N) i ≤ shiftedProfile2 γ (iterate_bound_of_nonneg_gain γ e N) (i + 1) + max γ 0 := by
+    have hp : shiftedProfile2 γ (thresholdIterate γ e N) i ≤ shiftedProfile2 γ (thresholdIterate γ e N) (i + 1) + max γ 0 := by
       rw [clampedPred_succ]
       cases i with
       | zero => rw [clampedPred_zero]
       | succ k => rw [clampedPred_succ]; exact ih k
-    have a1 := max_zero_le_max_zero_add hg (show (shiftedProfile2 γ (iterate_bound_of_nonneg_gain γ e N) i + iterate_bound_of_nonneg_gain γ e N i) / 2 - e ≤
-      (shiftedProfile2 γ (iterate_bound_of_nonneg_gain γ e N) (i + 1) + iterate_bound_of_nonneg_gain γ e N (i + 1)) / 2 - e + max γ 0 by linarith [ih i])
-    have a2 := max_zero_le_max_zero_add hg (show (iterate_bound_of_nonneg_gain γ e N i + iterate_bound_of_nonneg_gain γ e N (i + 1)) / 2 - e ≤
-      (iterate_bound_of_nonneg_gain γ e N (i + 1) + iterate_bound_of_nonneg_gain γ e N (i + 1 + 1)) / 2 - e + max γ 0 by linarith [ih i, ih (i + 1)])
+    have a1 := max_zero_le_max_zero_add hg (show (shiftedProfile2 γ (thresholdIterate γ e N) i + thresholdIterate γ e N i) / 2 - e ≤
+      (shiftedProfile2 γ (thresholdIterate γ e N) (i + 1) + thresholdIterate γ e N (i + 1)) / 2 - e + max γ 0 by linarith [ih i])
+    have a2 := max_zero_le_max_zero_add hg (show (thresholdIterate γ e N i + thresholdIterate γ e N (i + 1)) / 2 - e ≤
+      (thresholdIterate γ e N (i + 1) + thresholdIterate γ e N (i + 1 + 1)) / 2 - e + max γ 0 by linarith [ih i, ih (i + 1)])
     rw [iterate_succ_eq]
     simp only [doubleLowerThreshold, upperThreshold2, lowerThreshold2]
     linarith
 
-theorem iterateBound_le_quarter {γ e : ℝ} (hγ : γ ≤ 1) (he : 0 ≤ e) (N i : ℕ) : iterate_bound_of_nonneg_gain γ e N i ≤ N / 4 := by
-  have h0 : ∀ N : ℕ, iterate_bound_of_nonneg_gain γ e N 0 ≤ N / 4 := by
+theorem iterateBound_le_quarter {γ e : ℝ} (hγ : γ ≤ 1) (he : 0 ≤ e) (N i : ℕ) : thresholdIterate γ e N i ≤ N / 4 := by
+  have h0 : ∀ N : ℕ, thresholdIterate γ e N 0 ≤ N / 4 := by
     intro N
     induction N with
     | zero => simp [gain_iterate_zero]
     | succ N ih =>
       have n0 := iterate_nonneg γ e N 0
       have n1 := iterate_nonneg γ e N 1
-      have a1 : iterate_bound_of_nonneg_gain γ e N 1 ≤ iterate_bound_of_nonneg_gain γ e N 0 := iterate_antitone he N (Nat.zero_le 1)
+      have a1 : thresholdIterate γ e N 1 ≤ thresholdIterate γ e N 0 := iterate_antitone he N (Nat.zero_le 1)
       have hg : max γ 0 ≤ 1 := max_le hγ zero_le_one
       have hg0 : 0 ≤ max γ 0 := le_max_right γ 0
-      have hZeroStepBound : upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e N) 0 ≤ (iterate_bound_of_nonneg_gain γ e N 0 + max γ 0 + iterate_bound_of_nonneg_gain γ e N 0) / 2 := by
+      have hZeroStepBound : upperThreshold2 γ e (thresholdIterate γ e N) 0 ≤ (thresholdIterate γ e N 0 + max γ 0 + thresholdIterate γ e N 0) / 2 := by
         unfold upperThreshold2; rw [clampedPred_zero]; exact max_le (by linarith) (by linarith)
-      have hZeroAverageBound : lowerThreshold2 e (iterate_bound_of_nonneg_gain γ e N) 0 ≤ (iterate_bound_of_nonneg_gain γ e N 0 + iterate_bound_of_nonneg_gain γ e N 1) / 2 := by
-        show max ((iterate_bound_of_nonneg_gain γ e N 0 + iterate_bound_of_nonneg_gain γ e N 1) / 2 - e) 0 ≤ _
+      have hZeroAverageBound : lowerThreshold2 e (thresholdIterate γ e N) 0 ≤ (thresholdIterate γ e N 0 + thresholdIterate γ e N 1) / 2 := by
+        show max ((thresholdIterate γ e N 0 + thresholdIterate γ e N 1) / 2 - e) 0 ≤ _
         exact max_le (by linarith) (by linarith)
-      have ht : iterate_bound_of_nonneg_gain γ e (N + 1) 0 = (upperThreshold2 γ e (iterate_bound_of_nonneg_gain γ e N) 0 + lowerThreshold2 e (iterate_bound_of_nonneg_gain γ e N) 0) / 2 := by
+      have ht : thresholdIterate γ e (N + 1) 0 = (upperThreshold2 γ e (thresholdIterate γ e N) 0 + lowerThreshold2 e (thresholdIterate γ e N) 0) / 2 := by
         rw [iterate_succ_eq]; rfl
       rw [ht]
       push_cast
       linarith
   exact (iterate_antitone he N (Nat.zero_le i)).trans (h0 N)
 
-theorem iterate_eq_zero_of_gain_nonpos {γ e : ℝ} (hγ : γ ≤ 0) (he : 0 ≤ e) (N : ℕ) : iterate_bound_of_nonneg_gain γ e N = 0 := by
+theorem iterate_eq_zero_of_gain_nonpos {γ e : ℝ} (hγ : γ ≤ 0) (he : 0 ≤ e) (N : ℕ) : thresholdIterate γ e N = 0 := by
   induction N with
   | zero => rfl
   | succ N ih =>
@@ -187,49 +187,49 @@ theorem iterate_eq_zero_of_gain_nonpos {γ e : ℝ} (hγ : γ ≤ 0) (he : 0 ≤
     norm_num
 
 theorem measurable_iterate {γ : ℝ → ℝ} (hγ : Measurable γ) (e : ℝ) (N i : ℕ) :
-    Measurable fun μ => iterate_bound_of_nonneg_gain (γ μ) e N i := by
+    Measurable fun μ => thresholdIterate (γ μ) e N i := by
   induction N generalizing i with
   | zero => simp only [gain_iterate_zero, Pi.zero_apply]; exact measurable_const
   | succ N ih =>
-    have hp : Measurable fun μ => shiftedProfile2 (γ μ) (iterate_bound_of_nonneg_gain (γ μ) e N) i := by
+    have hp : Measurable fun μ => shiftedProfile2 (γ μ) (thresholdIterate (γ μ) e N) i := by
       cases i with
       | zero => simp only [clampedPred_zero]; exact (ih 0).add (hγ.max measurable_const)
       | succ k => simp only [clampedPred_succ]; exact ih k
-    have hx : Measurable fun μ => max ((shiftedProfile2 (γ μ) (iterate_bound_of_nonneg_gain (γ μ) e N) i + iterate_bound_of_nonneg_gain (γ μ) e N i) / 2 - e) 0 :=
+    have hx : Measurable fun μ => max ((shiftedProfile2 (γ μ) (thresholdIterate (γ μ) e N) i + thresholdIterate (γ μ) e N i) / 2 - e) 0 :=
       (((hp.add (ih i)).div_const 2).sub_const e).max measurable_const
-    have hy : Measurable fun μ => max ((iterate_bound_of_nonneg_gain (γ μ) e N i + iterate_bound_of_nonneg_gain (γ μ) e N (i + 1)) / 2 - e) 0 :=
+    have hy : Measurable fun μ => max ((thresholdIterate (γ μ) e N i + thresholdIterate (γ μ) e N (i + 1)) / 2 - e) 0 :=
       ((((ih i).add (ih (i + 1))).div_const 2).sub_const e).max measurable_const
     simp only [iterate_succ_eq, doubleLowerThreshold, upperThreshold2, lowerThreshold2]
     exact (hx.add hy).div_const 2
 
-theorem iterate_bound_smul {γ : ℝ} (hγ : 0 ≤ γ) (N : ℕ) : iterate_bound_of_nonneg_gain γ 0 N = fun i => γ * iterate_bound_of_nonneg_gain 1 0 N i := by
+theorem iterate_bound_smul {γ : ℝ} (hγ : 0 ≤ γ) (N : ℕ) : thresholdIterate γ 0 N = fun i => γ * thresholdIterate 1 0 N i := by
   induction N with
   | zero => funext i; simp [gain_iterate_zero]
   | succ N ih => rw [iterate_succ_eq, iterate_succ_eq, ih]; funext i; exact doubleLowerThreshold_smul2 hγ _ i
 
-theorem iterate_le_iterate_zero_error {γ e : ℝ} (he : 0 ≤ e) (N i : ℕ) : iterate_bound_of_nonneg_gain γ e N i ≤ iterate_bound_of_nonneg_gain γ 0 N i := by
+theorem iterate_le_iterate_zero_error {γ e : ℝ} (he : 0 ≤ e) (N i : ℕ) : thresholdIterate γ e N i ≤ thresholdIterate γ 0 N i := by
   induction N generalizing i with
   | zero => simp [gain_iterate_zero]
   | succ N ih =>
     rw [iterate_succ_eq, iterate_succ_eq]
     exact (step_antitone_in_error he _ i).trans (threshold_mono ih i)
 
-theorem iterate_zero_error_sub_le_iterate {γ e : ℝ} (he : 0 ≤ e) (N i : ℕ) : iterate_bound_of_nonneg_gain γ 0 N i - e * N ≤ iterate_bound_of_nonneg_gain γ e N i := by
+theorem iterate_zero_error_sub_le_iterate {γ e : ℝ} (he : 0 ≤ e) (N i : ℕ) : thresholdIterate γ 0 N i - e * N ≤ thresholdIterate γ e N i := by
   induction N generalizing i with
   | zero => simp [gain_iterate_zero]
   | succ N ih =>
     have hc : 0 ≤ e * N := mul_nonneg he (Nat.cast_nonneg N)
-    have h1 := step_sub_const_le_step_of_sub (γ := γ) hc (iterate_bound_of_nonneg_gain γ 0 N) i
-    have h2 := threshold_mono (γ := γ) (e := 0) (om := fun k => iterate_bound_of_nonneg_gain γ 0 N k - e * N) (majorant := iterate_bound_of_nonneg_gain γ e N)
-      (fun k => by show iterate_bound_of_nonneg_gain γ 0 N k - e * N ≤ iterate_bound_of_nonneg_gain γ e N k; linarith [ih k]) i
-    have h3 := step_zero_sub_error_le_step (γ := γ) he (iterate_bound_of_nonneg_gain γ e N) i
+    have h1 := step_sub_const_le_step_of_sub (γ := γ) hc (thresholdIterate γ 0 N) i
+    have h2 := threshold_mono (γ := γ) (e := 0) (om := fun k => thresholdIterate γ 0 N k - e * N) (majorant := thresholdIterate γ e N)
+      (fun k => by show thresholdIterate γ 0 N k - e * N ≤ thresholdIterate γ e N k; linarith [ih k]) i
+    have h3 := step_zero_sub_error_le_step (γ := γ) he (thresholdIterate γ e N) i
     rw [iterate_succ_eq, iterate_succ_eq]
     push_cast
     linarith
 
 theorem iterate_between_scaled_bounds {γ e : ℝ} (hγ : 0 ≤ γ) (he : 0 ≤ e) (N i : ℕ) :
-    γ * iterate_bound_of_nonneg_gain 1 0 N i - e * N ≤ iterate_bound_of_nonneg_gain γ e N i ∧ iterate_bound_of_nonneg_gain γ e N i ≤ γ * iterate_bound_of_nonneg_gain 1 0 N i := by
-  have hs : iterate_bound_of_nonneg_gain γ 0 N i = γ * iterate_bound_of_nonneg_gain 1 0 N i := by rw [iterate_bound_smul hγ N]
+    γ * thresholdIterate 1 0 N i - e * N ≤ thresholdIterate γ e N i ∧ thresholdIterate γ e N i ≤ γ * thresholdIterate 1 0 N i := by
+  have hs : thresholdIterate γ 0 N i = γ * thresholdIterate 1 0 N i := by rw [iterate_bound_smul hγ N]
   exact ⟨hs ▸ iterate_zero_error_sub_le_iterate he N i, hs ▸ iterate_le_iterate_zero_error he N i⟩
 
 theorem clampedPred_abs_diff_le {γ γ' D : ℝ} {om majorant : ℕ → ℝ} (h : ∀ i, |om i - majorant i| ≤ D) (i : ℕ) :
@@ -257,7 +257,7 @@ theorem step_abs_diff_le {γ γ' e D : ℝ} {om majorant : ℕ → ℝ} (h : ∀
   exact abs_le.2 ⟨by linarith, by linarith⟩
 
 theorem iterate_abs_diff_le_gain_diff {γ γ' e : ℝ} (he : 0 ≤ e) (N i : ℕ) :
-    |iterate_bound_of_nonneg_gain γ e N i - iterate_bound_of_nonneg_gain γ' e N i| ≤ N / 4 * |max γ 0 - max γ' 0| := by
+    |thresholdIterate γ e N i - thresholdIterate γ' e N i| ≤ N / 4 * |max γ 0 - max γ' 0| := by
   induction N generalizing i with
   | zero => simp [gain_iterate_zero]
   | succ N ih =>

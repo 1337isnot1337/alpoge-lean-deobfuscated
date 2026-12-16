@@ -123,7 +123,7 @@ private theorem ideal_support_subset_hypersurface_transform (hCoverCenter : Cove
     (hSmoothProj : Smooth (u.proj t ≫ S.structureMap2))
     (hCharZero3 : CharZero S.base) :
     ((u.ideal t).support : Set ↥(u.obj t))
-      ⊆ ((u.toBlowupSequenceData.approximable_of_good_approx t H).support : Set ↥(u.obj t)) := by
+      ⊆ ((u.toBlowupSequenceData.strictTransformAt t H).support : Set ↥(u.obj t)) := by
   have := hLocallyFiniteType2
   have := hSmoothProj
   have := hCharZero3
@@ -576,7 +576,7 @@ theorem auxiliary_stages_of_mult_one (hCoverCenter : CoverCenterHypotheses.{u})
             ((fullBoundaryResolution T h.valid hinv A).boundary
               (fullBoundaryResolution T h.valid hinv A).length)) i
       = (BlowupSequenceData.ofBlowupSequence
-          (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).approximable_of_good_approx i
+          (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).strictTransformAt i
           (CoordinateCoverResolution.finalTransform (fullBoundaryResolution T h.valid hinv A)
             (CoordinateCoverResolutionEquations.coefficientCoverCoordinateIdeal T h.valid))
         :: (BlowupSequenceData.ofBlowupSequence (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).boundaryList2
@@ -590,7 +590,7 @@ theorem auxiliary_stages_of_mult_one (hCoverCenter : CoverCenterHypotheses.{u})
           ((fullBoundaryResolution T h.valid hinv A).boundary
             (fullBoundaryResolution T h.valid hinv A).length)) i
       = List.map ((BlowupSequenceData.ofBlowupSequence
-            (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).approximable_of_good_approx i)
+            (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).strictTransformAt i)
           (List.drop (CoordinateCoverResolutionEquations.coefficientCoverProblem T h.valid).boundary.length
             ((fullBoundaryResolution T h.valid hinv A).boundary
               (fullBoundaryResolution T h.valid hinv A).length))
@@ -599,18 +599,18 @@ theorem auxiliary_stages_of_mult_one (hCoverCenter : CoverCenterHypotheses.{u})
     BlowupSequenceData.boundary_list_eq_map_append_nil _ _ i
   have hBoundaryProp : (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).boundary i
       = (BlowupSequenceData.ofBlowupSequence
-          (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).approximable_of_good_approx i
+          (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).strictTransformAt i
           (CoordinateCoverResolution.finalTransform (fullBoundaryResolution T h.valid hinv A)
             (CoordinateCoverResolutionEquations.coefficientCoverCoordinateIdeal T h.valid))
         :: (List.map ((BlowupSequenceData.ofBlowupSequence
-              (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).approximable_of_good_approx i)
+              (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).strictTransformAt i)
             (List.drop (CoordinateCoverResolutionEquations.coefficientCoverProblem T h.valid).boundary.length
               ((fullBoundaryResolution T h.valid hinv A).boundary
                 (fullBoundaryResolution T h.valid hinv A).length))
           ++ (BlowupSequenceData.ofBlowupSequence
               (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).boundaryList2 [] i) :=
     (hBoundaryProp2.trans hSeqData2).trans (hSeqData.trans (congrArg (fun l =>
-      (BlowupSequenceData.ofBlowupSequence (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).approximable_of_good_approx i
+      (BlowupSequenceData.ofBlowupSequence (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).strictTransformAt i
         (CoordinateCoverResolution.finalTransform (fullBoundaryResolution T h.valid hinv A)
           (CoordinateCoverResolutionEquations.coefficientCoverCoordinateIdeal T h.valid)) :: l) hSeqData3))
   have hRb : (auxiliaryAsMarkedSequence (CoordinateCoverResolutionEquations.coefficientCoverProblem T h.valid)
@@ -620,7 +620,7 @@ theorem auxiliary_stages_of_mult_one (hCoverCenter : CoverCenterHypotheses.{u})
       (CoordinateCoverResolutionEquations.coefficientCoverProblem T h.valid).boundary.length
       (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)) hProp).boundary i
       = List.map ((BlowupSequenceData.ofBlowupSequence
-            (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).approximable_of_good_approx i)
+            (A 0 (auxiliaryAfterBoundary T h.valid hinv A hft)).toBlowupSequence2).strictTransformAt i)
           ((fullBoundaryResolution T h.valid hinv A).boundary
             (fullBoundaryResolution T h.valid hinv A).length)
         ++ (BlowupSequenceData.ofBlowupSequence

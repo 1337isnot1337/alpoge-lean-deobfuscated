@@ -59,7 +59,7 @@ theorem binary_layer_eq_shifted_count {h η β : ℝ} {r h₀ : ℕ} {Φ : Type}
     binaryDyadicLayers h₀ (shiftedUnitFamily (Φ := Φ) (β := β) (r := r) h η) (((φ, i), x.1.1), x.1.2) =
       shiftedWeightSystem r (taggedThresholdCount η β r h₀) (reflectedIndex φ i x) := by
   funext j k
-  simp only [binaryDyadicLayers, shiftedUnitFamily, shiftedWeightSystem, WeightSystem.exists_weights_halve_of_truncate, shiftedProfile3, taggedThresholdCount, reflectedIndex, unitMonomialSupport_scale_invariant hh]
+  simp only [binaryDyadicLayers, shiftedUnitFamily, shiftedWeightSystem, WeightSystem.indicatorBelow, shiftedProfile3, taggedThresholdCount, reflectedIndex, unitMonomialSupport_scale_invariant hh]
   have hi := i.isLt
   have key := dyadic_threshold_iff_lt_count (η := η) hβ x.1 k ((i : ℕ) + j)
   by_cases hc : ((x.1.2 : ℕ) : ℝ≥0) + 1 ≤ (2 : ℝ≥0) ^ h₀ * shiftedSegmentWeights 1 η β r (x.1.1 : ℕ) ((i : ℕ) + j) k

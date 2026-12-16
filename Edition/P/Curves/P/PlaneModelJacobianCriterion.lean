@@ -206,8 +206,8 @@ lemma contDiff_mollify [PerfectField k] (t x : K) (W : ValuationSubring K) (f : 
     (hloc : ∀ y ∈ W, ∃ u ∈ Algebra.adjoin k ({t, x} : Set K), W.valuation u = 1 ∧
       u * y ∈ Algebra.adjoin k ({t, x} : Set K))
     [IsDiscreteValuationRing W]
-    (hball : ∀ τ : K, (∀ g, g ∈ forall_mem_countable k W τ ↔ W.valuation g ≤ W.valuation τ) ∧
-      (τ ≠ 0 → FiniteDimensional k (ArithmeticCore.SmoothCurveData.Quot (forall_mem_countable k W 1) (forall_mem_countable k W τ))))
+    (hball : ∀ τ : K, (∀ g, g ∈ valuationBallSubmodule k W τ ↔ W.valuation g ≤ W.valuation τ) ∧
+      (τ ≠ 0 → FiniteDimensional k (ArithmeticCore.SmoothCurveData.Quot (valuationBallSubmodule k W 1) (valuationBallSubmodule k W τ))))
     (hF : W.valuation (aevalAeval t x (derivative f)) < 1)
     (hG : W.valuation (aevalAeval t x (innerDerivative3 f)) < 1) : False := by
   classical
@@ -290,13 +290,13 @@ lemma contDiff_mollify [PerfectField k] (t x : K) (W : ValuationSubring K) (f : 
     obtain ⟨hb1, -⟩ := hball 1
     obtain ⟨hBallTau, hfd⟩ := hball τ
     have := hfd hTauNeZero
-    have hmem : ∀ p : k[X], aeval (φ g) p ∈ forall_mem_countable k W 1 := by
+    have hmem : ∀ p : k[X], aeval (φ g) p ∈ valuationBallSubmodule k W 1 := by
       intro p
       rw [hb1, map_one, aeval_algHom_apply]
       exact (W.valuation_le_one_iff _).2 (hPhiMemW _)
-    let L : k[X] →ₗ[k] ArithmeticCore.SmoothCurveData.Quot (forall_mem_countable k W 1) (forall_mem_countable k W τ) :=
-      ((forall_mem_countable k W τ).submoduleOf (forall_mem_countable k W 1)).mkQ ∘ₗ
-        LinearMap.codRestrict (forall_mem_countable k W 1) (aeval (φ g)).toLinearMap hmem
+    let L : k[X] →ₗ[k] ArithmeticCore.SmoothCurveData.Quot (valuationBallSubmodule k W 1) (valuationBallSubmodule k W τ) :=
+      ((valuationBallSubmodule k W τ).submoduleOf (valuationBallSubmodule k W 1)).mkQ ∘ₗ
+        LinearMap.codRestrict (valuationBallSubmodule k W 1) (aeval (φ g)).toLinearMap hmem
     have hL : ¬ Function.Injective L := by
       intro hinj
       have := Module.Finite.of_injective L hinj
@@ -307,8 +307,8 @@ lemma contDiff_mollify [PerfectField k] (t x : K) (W : ValuationSubring K) (f : 
     obtain ⟨p, hp, hp0⟩ := hL
     refine ⟨p, hp0, ?_⟩
     rw [← hPsiAeval, hPsiZeroIff, ← aeval_algHom_apply]
-    have hAevalMem : aeval (φ g) p ∈ forall_mem_countable k W τ :=
-      (Submodule.Quotient.mk_eq_zero _ (x := (⟨aeval (φ g) p, hmem p⟩ : forall_mem_countable k W 1))).1 hp
+    have hAevalMem : aeval (φ g) p ∈ valuationBallSubmodule k W τ :=
+      (Submodule.Quotient.mk_eq_zero _ (x := (⟨aeval (φ g) p, hmem p⟩ : valuationBallSubmodule k W 1))).1 hp
     exact lt_of_le_of_lt ((hBallTau _).1 hAevalMem) hτ1
   have hsep : ∀ α β, δ α β π = 0 → ∀ g, δ α β g = 0 := by
     intro α β hAlg18 g

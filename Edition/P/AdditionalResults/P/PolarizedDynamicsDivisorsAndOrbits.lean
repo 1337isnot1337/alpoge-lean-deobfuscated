@@ -4626,20 +4626,20 @@ theorem loc_gp_valuation {l e : ℕ} {y : S.ι → Ω} (hy : S.GeneralPosition2 
   obtain rfl : e₀ = e := S.loc_gp_iterate hS hy ht hD (by rw [hw]; exact hc) h hl
   have le : ∀ a b, w.val a ≤ w.val b → O.valuation (φ a) ≤ O.valuation (φ b) := fun a b hab =>
     (exists_common_evaluation_bases.comap_valuation_le_iff16 (φ : L →+* Ω) a b).1 (by rw [← hw]; exact (w.val.isEquiv_valuation_valuationSubring a b).1 hab)
-  have key : ∀ a, a ≠ 0 → O.valuation (φ a) = O.valuation (φ w.exists_uniform_multiplier_of_lifts) ^ w.ord2 a := fun a ha => by
-    have e : w.val a = w.val (w.exists_uniform_multiplier_of_lifts ^ w.ord2 a) := by
+  have key : ∀ a, a ≠ 0 → O.valuation (φ a) = O.valuation (φ w.uniformizer) ^ w.ord2 a := fun a ha => by
+    have e : w.val a = w.val (w.uniformizer ^ w.ord2 a) := by
       rw [w.val_eq_measure ha, w.val_eq_measure (zpow_ne_zero _ w.uniformizer_ne_zero3), w.order_zpow2, w.ord_uniformizer, mul_one]
     rw [← map_zpow₀, ← map_zpow₀]
     exact le_antisymm (le _ _ e.le) (le _ _ e.ge)
   rw [exists_common_evaluation_bases.iterate_map_comp_alg_hom, S.algHom_on, S.algHom_on, ht]
-  refine ⟨φ w.exists_uniform_multiplier_of_lifts, ⟨_, mem_top, rfl⟩, (exists_common_evaluation_bases.comap_valuation_lt_one_iff2 (φ : L →+* Ω) _).1 (by
+  refine ⟨φ w.uniformizer, ⟨_, mem_top, rfl⟩, (exists_common_evaluation_bases.comap_valuation_lt_one_iff2 (φ : L →+* Ω) _).1 (by
     rw [← hw]; exact (exists_common_evaluation_bases.place_ring_valuation_lt_one_iff w).2 (w.ordGe_one_iff.1 w.val_uniformizer.le)), (map_ne_zero φ).2 w.uniformizer_ne_zero3, ?_, ?_,
-    φ v.exists_uniform_multiplier_of_lifts, ⟨_, v.exists_uniform_multiplier_of_lifts.2, rfl⟩, ?_⟩
+    φ v.uniformizer, ⟨_, v.uniformizer.2, rfl⟩, ?_⟩
   · rintro _ ⟨a, -, rfl⟩ ha
     exact ⟨_, key a ((map_ne_zero φ).1 ha)⟩
   · rintro _ ⟨a, ha', rfl⟩ ha
     exact ⟨v.ord2 ⟨a, ha'⟩, (key a ((map_ne_zero φ).1 ha)).trans (congrArg _ (hl.2 ⟨a, ha'⟩))⟩
-  · have e1 : w.ord2 v.exists_uniform_multiplier_of_lifts = e₀ * v.ord2 v.exists_uniform_multiplier_of_lifts := hl.2 v.exists_uniform_multiplier_of_lifts
+  · have e1 : w.ord2 v.uniformizer = e₀ * v.ord2 v.uniformizer := hl.2 v.uniformizer
     rw [key _ fun e => v.uniformizer_ne_zero3 (Subtype.ext e), e1, v.ord_uniformizer, mul_one, zpow_natCast]
 
 theorem finite_nonLocal_divisors : {D | S.IsPrimeDivisor D ∧ S.IsRamified2 D}.Finite := by

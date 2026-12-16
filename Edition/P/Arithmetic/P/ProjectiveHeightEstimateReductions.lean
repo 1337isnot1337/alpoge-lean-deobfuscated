@@ -69,9 +69,9 @@ def LaurentFrameAuxiliaryBound : Prop := ∀ (γ Φ η ψ ζ : Type) [Fintype γ
     (v : Φ → F) (u : η → Fˣ) (f₀ : InfinitePlace F → ψ) (f₁ : FinitePlace F → ψ),
     (Q + 2) ^ G g * logDegreeDiscScale (G g) F ≤ J → (∀ j, (Q + 2) ^ G g * ht (c j) ≤ J) → VanishesOnIdeal I c →
     Lifts3.IsPoint2 𝓜 c t ϑ v → (∀ f, ht (v f) ≤ g * J) → (∀ j, ht (u j : F) ≤ g * J) →
-    (∀ (w : InfinitePlace F) i, w (𝒞.int_matrix_ext_of_mod_mul_vec v u (f₀ w) i) ≤ 1) →
-    (∀ (w : FinitePlace F) i, w (𝒞.int_matrix_ext_of_mod_mul_vec v u (f₁ w) i) ≤ 1) →
-    finrank ℚ F * J ≤ g * negLogPlaceSum (𝒞.auxiliary_structure_of_components v u) f₀ f₁ → HasBoundedRelation (G g) (J / (Q + 1)) t
+    (∀ (w : InfinitePlace F) i, w (𝒞.evalLaurentEntry v u (f₀ w) i) ≤ 1) →
+    (∀ (w : FinitePlace F) i, w (𝒞.evalLaurentEntry v u (f₁ w) i) ≤ 1) →
+    finrank ℚ F * J ≤ g * negLogPlaceSum (𝒞.evalBeta v u) f₀ f₁ → HasBoundedRelation (G g) (J / (Q + 1)) t
 
 def explicitPrimeSelectionBound : Prop := ∀ n b : ℕ, 0 < n → n ≤ b →
   ExplicitAbc.projectiveBoundHolds (fun F _ _ ι κ _ _ => nonzeroWittVanishing F ι κ) (ExplicitAbc.projectiveExponent n) n b (ExplicitAbc.nonzeroVanishingCoefficient n b)

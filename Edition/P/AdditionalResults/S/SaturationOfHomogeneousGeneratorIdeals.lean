@@ -49,13 +49,13 @@ theorem ProjectiveVarieties2.saturation_of_homogeneous_generators : ProjectiveVa
     · obtain ⟨w, hw⟩ := hfr k φ x hx
       exact (((hGenSpec k φ x).2 hx).2 n w hw).2.1
     · intro l
-      obtain ⟨f, hf⟩ := h5 (exists_eval_det_ne_zero_of_indep G ι κ) (fun k _ φ x hx => by
+      obtain ⟨f, hf⟩ := h5 (jacobianMinor G ι κ) (fun k _ φ x hx => by
         obtain ⟨w, hw⟩ := hfr k φ x hx
         exact (((hGenSpec k φ x).2 hx).2 n w hw).2.2 ι κ) l
-      have hfI : (X l * exists_eval_det_ne_zero_of_indep G ι κ) ^ f ∈ I := by rw [← hSatEq]; exact h1 hf
-      have hm : exists_eval_det_ne_zero_of_indep G ι κ ∈ P :=
+      have hfI : (X l * jacobianMinor G ι κ) ^ f ∈ I := by rw [← hSatEq]; exact h1 hf
+      have hm : jacobianMinor G ι κ ∈ P :=
         (hPp.mem_or_mem (hPp.mem_of_pow_mem f (hIP _ hfI))).resolve_left (hXNotMem l)
-      have hMem : exists_eval_det_ne_zero_of_indep G ι κ ∈ ProjectiveVarieties2.hom_isSaturated (ProjectiveVarieties2.gen G) := by rw [hSatEq]; exact hPSubI _ hm
+      have hMem : jacobianMinor G ι κ ∈ ProjectiveVarieties2.hom_isSaturated (ProjectiveVarieties2.gen G) := by rw [hSatEq]; exact hPSubI _ hm
       exact hMem l
   have hGenProp : ProjectiveVarieties2.IsNondegenerate3 (ProjectiveVarieties2.gen G) := by
     intro k _ _ φ l hl

@@ -23,8 +23,8 @@ structure TowerConstants2 (S : Scheme2 Qbar) (x : S.ι → Qbar) (σ : InfiniteD
   cmp : σ.IsComparableToPower S.d n
   e : σ.CoordinateFamily Ω
   mem : ∀ u i, w u i ∈ e.O
-  val : ∀ u i, e.val (w u i) = σ.relfinrank_bounds_of_orbit_card S x (fun j => n j - u) i
-  faithful : ∀ (m : ℕ) (P : S.R), P.IsHomogeneous m → aeval (σ.relfinrank_bounds_of_orbit_card S x n) P = 0 → aeval (w 0) P = 0
+  val : ∀ u i, e.val (w u i) = σ.iteratePoint S x (fun j => n j - u) i
+  faithful : ∀ (m : ℕ) (P : S.R), P.IsHomogeneous m → aeval (σ.iteratePoint S x n) P = 0 → aeval (w 0) P = 0
   small : ∀ z ∈ Z, σ.Small2 (e.val z)
 
 end

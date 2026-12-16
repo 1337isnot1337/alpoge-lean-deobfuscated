@@ -34,7 +34,7 @@ def HeightTransfer2 : Prop :=
 def PrimePowerCombinationBounds : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (P : Nat.Primes) (E E' : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (p p' : ℝ) (a : σ × Fin n → ℝ≥0),
     P ∈ S.W → ModApprox ((P : ℕ) ^ n) Z E p → ModApprox ((P : ℕ) ^ n) Z E' p' → p + p' ≤ 1 / 2 →
-    dist (S.ζ P E a) (S.ζ P E' a) ≤ (∑ x, (a x : ℝ)) * S.conditionalEntropy_le_error_bound (p + p')
+    dist (S.ζ P E a) (S.ζ P E' a) ≤ (∑ x, (a x : ℝ)) * S.entropyErrorBound (p + p')
 
 def CombinationGramIdentities : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] (P : Nat.Primes) (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (a b : σ × Fin n → ℝ≥0),
@@ -52,14 +52,14 @@ def RenamingCombinationConsequences : Prop :=
     ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (⌈(ξ : ℝ) * S.step_le⌉₊ + 1) ∧
       d.D y ≤ ξ * ((1 + S.hL) * ((j : ℕ) + 1) * S.κ * z α + S.bounds_spec) ∧
       ∀ P ∈ S.W, ∀ E, ModApprox ((P : ℕ) ^ n) Z E p →
-        dist (A.restrictValue P y) (S.ζ P E (Pi.single (α, j) ξ)) ≤ ξ * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + 2
+        dist (A.restrictValue P y) (S.ζ P E (Pi.single (α, j) ξ)) ≤ ξ * (S.eL + S.entropyErrorBound (S.scale25 + π + p)) + 2
 
 def LogWeightedPrimeTransfer : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimePowerApproximationData d n) {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerObservable) (z : σ → ℝ) (π p : ℝ) (a : σ × Fin n → ℝ≥0) (r : ℕ),
     (∀ α, z α ∈ S.sizes ∧ Sized2 (Z α) (z α) π) → (∀ x, ⌈(a x : ℝ) * S.step_le⌉₊ + 1 ≤ r) →
     Fintype.card (σ × Fin n) * r ≤ S.depth5 → S.scale25 + π + p ≤ 1 / 2 →
     ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (Fintype.card (σ × Fin n) * r) ∧ d.D y ≤ weightedDegreeBudget S z a ∧
-      IsWittRepresentation S Z a y ((∑ x, (a x : ℝ)) * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + Fintype.card (σ × Fin n) * (2 + S.translateWitt)) p
+      IsWittRepresentation S Z a y ((∑ x, (a x : ℝ)) * (S.eL + S.entropyErrorBound (S.scale25 + π + p)) + Fintype.card (σ × Fin n) * (2 + S.translateWitt)) p
         (2 * weightedDegreeBudget S z a / S.η)
 
 def CombinationActionLaws : Prop :=

@@ -67,7 +67,7 @@ structure ThetaHeightReductionSteps : Prop where
   top : discriminantHeightBound3
 
 def depthIndex (M₁ : ℕ → ℕ) (M₂ M₃ : ℕ → ℕ → ℕ) (g n : ℕ) : ℕ :=
-  let N := exponent_le_vanishing_bound (max g 2) n
+  let N := goodConditionParameter (max g 2) n
   M₁ (max g 2) * (M₂ (max g 2) N * M₃ (max g 2) N * M₃ (max g 2) (auxDegree2 (max g 2) N))
 
 theorem theta_height_bound_of_inputs (S : ThetaHeightReductionSteps) {M₁ : ℕ → ℕ} {M₂ M₃ : ℕ → ℕ → ℕ} {G : ℕ → ℕ} (hG : Good G)

@@ -71,7 +71,7 @@ theorem coordWeight_properties (hC : FunctionFieldInputs) (S : Finset F) (hS : H
     · right
       rw [hLowEq, neg_neg]
       exact (low_attained_and_minimal _ hex P).2 ⟨s, hs⟩ h0
-  · have hle : ∀ P, 0 ≤ (divisorOfFinset Ω S + isBetweenAt_of_affine Ω s0) P := by
+  · have hle : ∀ P, 0 ≤ (divisorOfFinset Ω S + principalDivisor Ω s0) P := by
       intro P
       rw [Finsupp.add_apply, hLowEq, principal_divisor_apply2 hC.finiteSupport2 hs0Ne]
       have := (low_attained_and_minimal _ hex P).2 ⟨s0, hs0⟩ hs0Ne
@@ -83,7 +83,7 @@ theorem coordWeight_properties (hC : FunctionFieldInputs) (S : Finset F) (hS : H
     exact ⟨i, i.2, hi, by rw [hLowEq, neg_neg]; exact e⟩
 
 theorem mul_mem_space_iff (hC : FunctionFieldInputs) (a : F) (E : Divisor2 Ω F) (ha : a ≠ 0) (φ : F) :
-    a * φ ∈ riemannRochSpace2 Ω (E - isBetweenAt_of_affine Ω a) ↔ φ ∈ riemannRochSpace2 Ω E := by
+    a * φ ∈ riemannRochSpace2 Ω (E - principalDivisor Ω a) ↔ φ ∈ riemannRochSpace2 Ω E := by
   rw [hC.spaceMono Ω F, hC.spaceMono Ω F]
   refine forall_congr' fun P => ?_
   rw [Finsupp.sub_apply, principal_divisor_apply2 hC.finiteSupport2 ha]

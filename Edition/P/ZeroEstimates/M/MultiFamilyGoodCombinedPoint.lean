@@ -264,11 +264,11 @@ theorem is_good_combined_point_of_sum (w : Setup2 L) {sc : InfiniteDepthScaling}
       (fun k _ => by fin_cases k; exacts [hm₁, hm₂])
     rwa [hBoxSumPair] at h
   have hSumOne := PrimeWeights2.forMostGoodPrimes_finset_conj (ω := sc.ω) s₁ (fun _ => ε₀)
-    (fun i P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ sc.n), w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.right_independent_of_basis_change (e₁ i).2) (Z₁ i o)) →
+    (fun i P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ sc.n), w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.galoisConjugateBasis (e₁ i).2) (Z₁ i o)) →
       dist (w.reduce2 P ((J₁ i).Y (Z₁ i))) (w.toBase5.cone2 P sc.n (a (e₁ i)) E) ≤ e₀)
     fun i hi => (J₁ i).names (Z₁ i) (hZOneCondition i hi)
   have hSumTwo := PrimeWeights2.forMostGoodPrimes_finset_conj (ω := sc.ω) s₂ (fun _ => ε₀)
-    (fun j P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ sc.n), w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.right_independent_of_basis_change (e₂ j).2) (Z₂ j o)) →
+    (fun j P => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ sc.n), w.nearResidues P sc.n sc.τ E (fun o => lift2 (w.galoisConjugateBasis (e₂ j).2) (Z₂ j o)) →
       dist (w.reduce2 P ((J₂ j).Y (Z₂ j))) (w.toBase5.cone2 P sc.n (a (e₂ j)) E) ≤ e₀)
     fun j hj => (J₂ j).names (Z₂ j) (hNondeg30 j hj)
   simp only [Finset.sum_const, nsmul_eq_mul] at hSumOne hSumTwo
@@ -280,13 +280,13 @@ theorem is_good_combined_point_of_sum (w : Setup2 L) {sc : InfiniteDepthScaling}
     (PrimeWeights2.ForMostGoodPrimes.conj2 (ω := sc.ω) (PrimeWeights2.ForMostGoodPrimes.conj2 (ω := sc.ω) hCombinerOne hCombinerTwo) hPairCombiner)) hErrSum ?_
   rintro P _ ⟨⟨hn₁, hn₂⟩, ⟨hp₁, hp₂⟩, hp⟩ E hE
   have hENondeg : ∀ i, Uniform2 (E i) := fun i => ZeroEstimates.nondegenerate_coord12 hE.1 i
-  have hMismatchOne : ∀ i ∈ s₁, prob (fun o => E (e₁ i) o ≠ w.evalOrZero P sc.n (lift2 (w.right_independent_of_basis_change (e₁ i).2) (Z₁ i o))) ≤ sc.τ := by
+  have hMismatchOne : ∀ i ∈ s₁, prob (fun o => E (e₁ i) o ≠ w.evalOrZero P sc.n (lift2 (w.galoisConjugateBasis (e₁ i).2) (Z₁ i o))) ≤ sc.τ := by
     intro i hi
     have h1 := hE.2 (e₁ i).1 (e₁ i).2
     rw [hV₁ i hi] at h1
     convert h1 using 4 with o
     exact congrArg (w.evalOrZero P sc.n) (w.galoisIntegerLift_eq_smul (e₁ i).2 (Z₁ i) o)
-  have hMismatchTwo : ∀ j ∈ s₂, prob (fun o => E (e₂ j) o ≠ w.evalOrZero P sc.n (lift2 (w.right_independent_of_basis_change (e₂ j).2) (Z₂ j o))) ≤ sc.τ := by
+  have hMismatchTwo : ∀ j ∈ s₂, prob (fun o => E (e₂ j) o ≠ w.evalOrZero P sc.n (lift2 (w.galoisConjugateBasis (e₂ j).2) (Z₂ j o))) ≤ sc.τ := by
     intro j hj
     have h1 := hE.2 (e₂ j).1 (e₂ j).2
     rw [hV₂ j hj] at h1

@@ -17,7 +17,7 @@ theorem transfer_of_log_weighted_estimate : LogWeightedPrimeTransferReduction :=
   have hx : ∀ x : σ × Fin n, ∃ y, A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y (⌈(a x : ℝ) * S.step_le⌉₊ + 1) ∧
       d.D y ≤ a x * ((1 + S.hL) * ((x.2 : ℕ) + 1) * S.κ * z x.1 + S.bounds_spec) ∧
       ∀ P ∈ S.W, ∀ E, ModApprox ((P : ℕ) ^ n) Z E p →
-        dist (A.reduceFiltration P y) (S.ζ P E (Pi.single x (a x))) ≤ a x * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + 2 :=
+        dist (A.reduceFiltration P y) (S.ζ P E (Pi.single x (a x))) ≤ a x * (S.eL + S.entropyErrorBound (S.scale25 + π + p)) + 2 :=
     fun x => hK S Z z π p x.1 x.2 (a x) (hRBound x.1).1 (hRBound x.1).2 hπ
   choose y compatibility_of_successive_data ly hTermLe8 ry using hx
   have hs : (Finset.univ : Finset (σ × Fin n)).card * r ≤ S.depth5 := by
@@ -48,7 +48,7 @@ theorem transfer_of_log_weighted_estimate : LogWeightedPrimeTransferReduction :=
     (fun u v => hz.add E u v hE.1)
   rw [Finset.univ_sum_single a] at red
   have hSumDist : ∑ x ∈ (Finset.univ : Finset (σ × Fin n)), dist (A.reduceFiltration P (y x)) (S.ζ P E (Pi.single x (a x))) ≤
-      (∑ x, (a x : ℝ)) * (S.eL + S.conditionalEntropy_le_error_bound (S.scale25 + π + p)) + Fintype.card (σ × Fin n) * 2 := by
+      (∑ x, (a x : ℝ)) * (S.eL + S.entropyErrorBound (S.scale25 + π + p)) + Fintype.card (σ × Fin n) * 2 := by
     refine (Finset.sum_le_sum fun x _ => ry x P hP E hE).trans (le_of_eq ?_)
     rw [Finset.sum_add_distrib, Finset.sum_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hsq : √(8 * (S.depth5 : ℝ) * err P) ≤ S.translateWitt :=

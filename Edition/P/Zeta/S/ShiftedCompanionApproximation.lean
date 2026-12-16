@@ -45,13 +45,13 @@ theorem initialNodeLabel (E : ZeroDensityData2 L) {ι κ : Type} [Fintype ι] [D
   have hV := ZetaTheory.PairedSumDecoupling.coordinateVectors E matrixBlock m q q' X blockPoints integerShift hF
   set b₀ := matrixBlock k₁ with hb₀
   have hρ : ∀ {n : ℕ} (x : ResidueVector E.w.D n) (j : E.w.D),
-      ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) x) j = (((x j).val : ℤ) : ZMod (E.P ^ r)) := by
+      ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) x) j = (((x j).val : ℤ) : ZMod (E.P ^ r)) := by
     intro n x j
-    show (((E.w.right_independent_of_basis_change 1).repr (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) x) j : ℤ) : ZMod (E.P ^ r)) = _
+    show (((E.w.galoisConjugateBasis 1).repr (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) x) j : ℤ) : ZMod (E.P ^ r)) = _
     rw [ZeroEstimates.Field.lift2, Module.Basis.repr_sum_self]
   let φ : ResidueVector E.w.D q' →+ ResidueVector E.w.D (E.P ^ r) :=
     AddMonoidHom.compLeft (ZMod.castHom hr (ZMod (E.P ^ r))).toAddMonoidHom E.w.D
-  have hφ : ∀ x : ResidueVector E.w.D q', ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) x) = φ x := by
+  have hφ : ∀ x : ResidueVector E.w.D q', ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) x) = φ x := by
     intro x
     funext j
     rw [hρ]
@@ -64,8 +64,8 @@ theorem initialNodeLabel (E : ZeroDensityData2 L) {ι κ : Type} [Fintype ι] [D
     exact Classical.choose_spec (hs (z j))
   let h : (ι → ResidueVector E.w.D q') × (κ → ResidueVector E.w.D q) →+
       ResidueVector E.w.D (E.P ^ r) × ((κ → ResidueVector E.w.D q) × ({b : ι // b ≠ b₀} → ResidueVector E.w.D (E.P ^ r))) :=
-    { toFun := fun z => (ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (z.1 b₀)),
-        (z.2, fun b => ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (z.1 b.1))))
+    { toFun := fun z => (ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (z.1 b₀)),
+        (z.2, fun b => ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (z.1 b.1))))
       map_zero' := by
         simp only [hφ, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, map_zero] <;> rfl
       map_add' := by
@@ -76,20 +76,20 @@ theorem initialNodeLabel (E : ZeroDensityData2 L) {ι κ : Type} [Fintype ι] [D
     let g := Function.surjInv hPhiSurj
     let extendedLabels : ι → ResidueVector E.w.D q' := fun b => if hb : b = b₀ then g e else g (w ⟨b, hb⟩)
     refine ⟨(extendedLabels, a), ?_⟩
-    show (ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (extendedLabels b₀)),
-        (a, fun b => ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (extendedLabels b.1)))) = (e, a, w)
+    show (ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (extendedLabels b₀)),
+        (a, fun b => ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (extendedLabels b.1)))) = (e, a, w)
     refine Prod.ext ?_ (Prod.ext rfl ?_)
-    · show ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (extendedLabels b₀)) = e
+    · show ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (extendedLabels b₀)) = e
       rw [hφ]
       simp only [extendedLabels, dif_pos rfl]
       exact Function.surjInv_eq hPhiSurj e
     · funext b
-      show ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (extendedLabels b.1)) = w b
+      show ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (extendedLabels b.1)) = w b
       rw [hφ]
       simp only [extendedLabels, dif_neg b.2]
       exact Function.surjInv_eq hPhiSurj _
   let c : (κ → ResidueVector E.w.D q) → ResidueVector E.w.D (E.P ^ r) := fun a =>
-    ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) (a k₁))
+    ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) (a k₁))
   let g2 : ResidueVector E.w.D (E.P ^ r) × ((κ → ResidueVector E.w.D q) × ({b : ι // b ≠ b₀} → ResidueVector E.w.D (E.P ^ r))) ≃
       ResidueVector E.w.D (E.P ^ r) × ((κ → ResidueVector E.w.D q) × ({b : ι // b ≠ b₀} → ResidueVector E.w.D (E.P ^ r))) :=
     { toFun := fun z => (z.1 + c z.2.1, z.2)
@@ -118,7 +118,7 @@ theorem initialNodeLabel (E : ZeroDensityData2 L) {ι κ : Type} [Fintype ι] [D
       _ ≤ E.Z ^ 3 * E.Z := mul_le_mul hRLeZCube2 hCardLogLeZ (mul_nonneg (Nat.cast_nonneg _) hLogPNonneg)
           (pow_nonneg (by linarith [E.hundred_le]) 3)
       _ = E.Z ^ 4 := by ring
-  refine ⟨by rw [hPairEq]; exact hApplied, (hV.2 k₁).2.2 r, ?_, hNondegK1.1.comp (fun x => ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) x)), hLogCardLe, ?_⟩
+  refine ⟨by rw [hPairEq]; exact hApplied, (hV.2 k₁).2.2 r, ?_, hNondegK1.1.comp (fun x => ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) x)), hLogCardLe, ?_⟩
   ·
     unfold ZeroDensityData2.reducedPairPartition
     apply partitionElement_eq_of_refines
@@ -128,7 +128,7 @@ theorem initialNodeLabel (E : ZeroDensityData2 L) {ι κ : Type} [Fintype ι] [D
       refine Prod.ext ?_ (Prod.ext ha ?_)
       · have h1 : E.upper_companion r (blockPoints b₀) o = E.upper_companion r (blockPoints b₀) o' := congrFun hb b₀
         have h2 : E.upper_companion r (E.shiftByLift matrixBlock X blockPoints k₁) o = E.upper_companion r (E.shiftByLift matrixBlock X blockPoints k₁) o' :=
-          congrArg (fun z => ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) z)) (congrFun ha k₁)
+          congrArg (fun z => ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) z)) (congrFun ha k₁)
         show E.upper_companion r (blockPoints b₀) o + E.upper_companion r (E.shiftByLift matrixBlock X blockPoints k₁) o =
           E.upper_companion r (blockPoints b₀) o' + E.upper_companion r (E.shiftByLift matrixBlock X blockPoints k₁) o'
         rw [h1, h2]
@@ -142,7 +142,7 @@ theorem initialNodeLabel (E : ZeroDensityData2 L) {ι κ : Type} [Fintype ι] [D
       by_cases hb : b = b₀
       · subst hb
         have h2 : E.upper_companion r (E.shiftByLift matrixBlock X blockPoints k₁) o = E.upper_companion r (E.shiftByLift matrixBlock X blockPoints k₁) o' :=
-          congrArg (fun z => ZeroEstimates.Field.coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.right_independent_of_basis_change 1) z)) (congrFun hA k₁)
+          congrArg (fun z => ZeroEstimates.Field.coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ r) (ZeroEstimates.Field.lift2 (E.w.galoisConjugateBasis 1) z)) (congrFun hA k₁)
         have hSumEq : E.upper_companion r (blockPoints b₀) o + E.upper_companion r (E.shiftByLift matrixBlock X blockPoints k₁) o =
             E.upper_companion r (blockPoints b₀) o' + E.upper_companion r (E.shiftByLift matrixBlock X blockPoints k₁) o' := hE
         rw [h2] at hSumEq

@@ -75,7 +75,7 @@ def supportedWeightExtensionBound : Prop := ∀ {A : LocalExpansionData} {n : �
         (∀ x, x.1 ∉ Set.range (base_proof K dep τ) → a x = 0) ∧
     weightDist K.S a 0 ≤ N * (K.Q * K.lam) ∧ N *
         (K.affineHeight2 (budget K dep ∘ base_proof K dep τ) (G.wt dep s t) - 2 * K.invLogPow 10 * K.lam * K.J) ≤
-      ℓ * product_le_sections K.S (fun x => (a x : ℝ)) fun x => (initialWeight2 K dep τ x : ℝ)
+      ℓ * blockMinGramForm K.S (fun x => (a x : ℝ)) fun x => (initialWeight2 K dep τ x : ℝ)
 def boundedProductExpansionExistence : Prop := ∀ {A : LocalExpansionData} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι] (K : ValueContext A n)
     (dep : ι → ℕ) (τ : ι → ℝ≥0),
   K.Std → RectangleRepresentation K dep τ → Nonempty (ReductionData4 K dep τ)

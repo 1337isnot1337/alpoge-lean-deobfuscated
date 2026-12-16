@@ -18,19 +18,19 @@ open scoped Classical
 namespace Proof8
 
 theorem iterate_lift_eq_smul {K : Type} [Field K] {de : ℕ} (f : HomogeneousMap2 K de) (x : Option K) (n : ℕ) :
-    ∃ c : K, c ≠ 0 ∧ f.act2^[n] (projCoords x) = c • projCoords ((commutant_bound_of_pow_sub f)^[n] x) := by
+    ∃ c : K, c ≠ 0 ∧ f.act2^[n] (projCoords x) = c • projCoords ((evalProjective f)^[n] x) := by
   obtain ⟨-, -, -, -, -, -, -, ne, hMLast⟩ := M.homogeneous_map_basic_facts K de f
   induction n with
   | zero => exact ⟨1, one_ne_zero, (one_smul _ _).symm⟩
   | succ n ih =>
     obtain ⟨c, hc, e⟩ := ih
-    obtain ⟨a, ha, e'⟩ := CoordinateFamily.exists_smul_projective_rep (ne _ (CoordinateFamily.projective_rep_ne_zero ((commutant_bound_of_pow_sub f)^[n] x)))
+    obtain ⟨a, ha, e'⟩ := CoordinateFamily.exists_smul_projective_rep (ne _ (CoordinateFamily.projective_rep_ne_zero ((evalProjective f)^[n] x)))
     refine ⟨c ^ de * a⁻¹, mul_ne_zero (pow_ne_zero _ hc) (inv_ne_zero ha), ?_⟩
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', e, hMLast, commutant_bound_of_pow_sub.eq_1 f ((commutant_bound_of_pow_sub f)^[n] x), e', smul_smul,
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', e, hMLast, evalProjective.eq_1 f ((evalProjective f)^[n] x), e', smul_smul,
       inv_mul_cancel_right₀ ha]
 
 theorem preperiodic_of_iterate_eq {K : Type} [Field K] {de : ℕ} (f : HomogeneousMap2 K de) (x : Option K) {m n : ℕ} (h : m ≠ n)
-    (e : (commutant_bound_of_pow_sub f)^[m] x = (commutant_bound_of_pow_sub f)^[n] x) : isPreperiodic3 f x := by
+    (e : (evalProjective f)^[m] x = (evalProjective f)^[n] x) : isPreperiodic3 f x := by
   wlog hmn : m < n generalizing m n
   · exact this h.symm e.symm (by omega)
   obtain ⟨a, ha, e₁⟩ := iterate_lift_eq_smul f x m
@@ -51,15 +51,15 @@ theorem canonicalHeightLowerBound_holds (de : ℕ) : canonicalHeightLowerBound d
   rw [mul_assoc]
   generalize c * finrank ℚ K ^ 1080 = N at h hProdPos ⊢
   have D1 : (1 : ℝ) ≤ de := by exact_mod_cast (by omega : 1 ≤ de)
-  have ht : ∀ n, canonicalHeight4 f ((commutant_bound_of_pow_sub f)^[n] x) = (de : ℝ) ^ n * canonicalHeight4 f x := fun n => by
+  have ht : ∀ n, canonicalHeight4 f ((evalProjective f)^[n] x) = (de : ℝ) ^ n * canonicalHeight4 f x := fun n => by
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [Function.iterate_succ_apply', canonicalHeight_eq_limit, commutant_bound_of_pow_sub.eq_1 f ((commutant_bound_of_pow_sub f)^[n] x),
+      rw [Function.iterate_succ_apply', canonicalHeight_eq_limit, evalProjective.eq_1 f ((evalProjective f)^[n] x),
         (hBound2_2 K f _ ((t.m0 K de f).2.2.2.2.2.2.2.1 _ (CoordinateFamily.projective_rep_ne_zero _))).2.2.2.2.2, (hBound2_2 K f _ (CoordinateFamily.projective_rep_ne_zero _)).2.2.2.1,
         ← canonicalHeight_eq_limit, ih, pow_succ', mul_assoc]
   by_contra hn
-  have := h ((range (N + 1)).image fun n => (commutant_bound_of_pow_sub f)^[n] x) fun y hy => by
+  have := h ((range (N + 1)).image fun n => (evalProjective f)^[n] x) fun y hy => by
     obtain ⟨n, hn', rfl⟩ := mem_image.1 hy
     have p : (0 : ℝ) < (de : ℝ) ^ N := by positivity
     rw [ht]
@@ -105,11 +105,11 @@ theorem duplicationMap_apply {K : Type} [Field K] (W : WeierstrassCurve K) [W.Is
 
 open WeierstrassCurve.Affine in
 theorem duplicationMap_xRep {K : Type} [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic] (P : W.toAffine.Point) :
-    commutant_bound_of_pow_sub (duplicationMap W) (projRatio P.xRep) = projRatio (P + P).xRep := by
+    evalProjective (duplicationMap W) (projRatio P.xRep) = projRatio (P + P).xRep := by
   cases P with
   | zero =>
-    change commutant_bound_of_pow_sub (duplicationMap W) (projRatio (projCoords none)) = projRatio ((0 : W.toAffine.Point) + 0).xRep
-    rw [CoordinateFamily.projRatio_projCoords, add_zero, commutant_bound_of_pow_sub, projCoords, duplicationMap_apply, Point.xRep_zero]
+    change evalProjective (duplicationMap W) (projRatio (projCoords none)) = projRatio ((0 : W.toAffine.Point) + 0).xRep
+    rw [CoordinateFamily.projRatio_projCoords, add_zero, evalProjective, projCoords, duplicationMap_apply, Point.xRep_zero]
     simp [projRatio]
   | some x y h =>
     have e := (equation_iff x y).1 h.1
@@ -117,7 +117,7 @@ theorem duplicationMap_xRep {K : Type} [Field K] [DecidableEq K] (W : Weierstras
         (y - W.toAffine.negY x y) ^ 2 := by
       simp only [WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆, negY]
       linear_combination -4 * e
-    rw [Point.xRep_some, show ![x, 1] = projCoords (some x) from rfl, CoordinateFamily.projRatio_projCoords, commutant_bound_of_pow_sub, projCoords, duplicationMap_apply, g]
+    rw [Point.xRep_some, show ![x, 1] = projCoords (some x) from rfl, CoordinateFamily.projRatio_projCoords, evalProjective, projCoords, duplicationMap_apply, g]
     by_cases hy : y = W.toAffine.negY x y
     · rw [Point.add_self_of_Y_eq hy, Point.xRep_zero, ← hy]
       simp [projRatio]
@@ -133,7 +133,7 @@ theorem torsion_card_le2 : torsionCountBound := by
   intro hundred_le_lam
   obtain ⟨c, -, h⟩ := main_bound_of_components 4 (by norm_num) hundred_le_lam
   refine ⟨2 * c, fun K _ _ _ W _ T hT => ?_⟩
-  have it : ∀ (P : W.toAffine.Point) n, (commutant_bound_of_pow_sub (duplicationMap W))^[n] (projRatio P.xRep) = projRatio (2 ^ n • P).xRep := fun P n => by
+  have it : ∀ (P : W.toAffine.Point) n, (evalProjective (duplicationMap W))^[n] (projRatio P.xRep) = projRatio (2 ^ n • P).xRep := fun P n => by
     induction n with
     | zero => simp
     | succ n ih => rw [Function.iterate_succ_apply', ih, duplicationMap_xRep, pow_succ', mul_smul, two_smul]

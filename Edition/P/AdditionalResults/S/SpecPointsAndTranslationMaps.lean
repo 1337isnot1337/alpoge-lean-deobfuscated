@@ -142,16 +142,16 @@ def constantLift {T : Scheme.{0}} (t : T ⟶ Spec (.of AlgNumbers)) (P : Hypothe
 
 theorem comp_mul_constantLift_eq_add {T : Scheme.{0}} {t : T ⟶ Spec (.of AlgNumbers)} {R : Type} [CommRing R] {c : AlgNumbers →+* R}
     {s : Spec (.of R) ⟶ T} (hs : s ≫ t = specMap2 c) {a} (ha : c.comp (algebraMap K AlgNumbers) = a)
-    (x : Over.mk (t ≫ specMap2 (algebraMap K AlgNumbers)) ⟶ A.X) {Q : CoordinateFamily A a} (h : s ≫ x.left = Q.exists_morphism_of_point_map)
-    (P : Hypotheses.GeometricPoint2 A) : s ≫ (x * constantLift t P).left = (Q + CoordinateFamily.map A c ha P).exists_morphism_of_point_map := by
+    (x : Over.mk (t ≫ specMap2 (algebraMap K AlgNumbers)) ⟶ A.X) {Q : CoordinateFamily A a} (h : s ≫ x.left = Q.schemeHom)
+    (P : Hypotheses.GeometricPoint2 A) : s ≫ (x * constantLift t P).left = (Q + CoordinateFamily.map A c ha P).schemeHom := by
   have := MonObj.comp_mul (overHomOfComp t ha s hs) x (constantLift t P)
   rw [show overHomOfComp t ha s hs ≫ x = Q.hom from Over.OverMorphism.ext h,
     show overHomOfComp t ha s hs ≫ constantLift t P = (CoordinateFamily.map A c ha P).hom from Over.OverMorphism.ext
-      ((Category.assoc s t P.exists_morphism_of_point_map).symm.trans (congrArg (· ≫ P.exists_morphism_of_point_map) hs))] at this
+      ((Category.assoc s t P.schemeHom).symm.trans (congrArg (· ≫ P.schemeHom) hs))] at this
   exact congrArg CommaMorphism.left this
 
 theorem map_id_eq_self (P : Hypotheses.GeometricPoint2 A) : CoordinateFamily.map A (RingHom.id AlgNumbers) (id_comp_algebra_map K) P = P :=
-  CoordinateFamily.ext ((congrArg (· ≫ P.exists_morphism_of_point_map) (specMap_id2 AlgNumbers)).trans (Category.id_comp _))
+  CoordinateFamily.ext ((congrArg (· ≫ P.schemeHom) (specMap_id2 AlgNumbers)).trans (Category.id_comp _))
 
 def translationMap (P : Hypotheses.GeometricPoint2 A) : baseChangedScheme A ⟶ baseChangedScheme A :=
   pullback.lift ((Over.homMk (pullback.fst _ _) pullback.condition * constantLift (pullback.snd _ _) P :
@@ -188,7 +188,7 @@ theorem exists_hom_of_galois_equivariant (f : KernelTestBounds A e →+ KernelTe
     ∃ φ : Hypotheses.GeometricPoint2 A →+ Hypotheses.GeometricPoint2 B, IsAlgebraicPointMap φ ∧ ∀ P, CoordinateFamily.map B e rfl (φ P) = f (CoordinateFamily.map A e rfl P) := by
   have := specMap_epi_of_field e
   choose φ hφ using fun P : Hypotheses.GeometricPoint2 A => show ∃ R, CoordinateFamily.map B e rfl R = f (CoordinateFamily.map A e rfl P) by
-    obtain ⟨y, hy⟩ := exists_descent_of_aut_invariant e (f (CoordinateFamily.map A e rfl P)).exists_morphism_of_point_map fun σ k => congrArg CoordinateFamily.exists_morphism_of_point_map
+    obtain ⟨y, hy⟩ := exists_descent_of_aut_invariant e (f (CoordinateFamily.map A e rfl P)).schemeHom fun σ k => congrArg CoordinateFamily.schemeHom
       ((h σ k _).symm.trans (congrArg f (FixingAutomorphisms.map_map_of_comp_eq2 (RingHom.ext k) _ _ rfl P)))
     exact ⟨pointOfSpecMap y (by rw [← cancel_epi (specMap2 e), reassoc_of% hy, PointMorphisms.point_comp_structure_map, PointMorphisms.specMap_comp]),
       CoordinateFamily.ext hy⟩
@@ -197,19 +197,19 @@ theorem exists_hom_of_galois_equivariant (f : KernelTestBounds A e →+ KernelTe
   obtain ⟨i, hfApply2, hGenericPoint, hPointLift⟩ := exists_generic_complex_point (pullback.snd _ _ : baseChangedScheme A ⟶ _) e
   obtain ⟨Q, hQ⟩ := exists_point_of_section rfl hfApply2
   have mv : ∀ (σ : RingAut ℂ) R, specMap2 (σ : ℂ →+* ℂ) ≫ pointToPullback e rfl Q = pointToPullback e rfl R →
-      specMap2 (σ : ℂ →+* ℂ) ≫ (f Q).exists_morphism_of_point_map = (f R).exists_morphism_of_point_map := fun σ R c => by
+      specMap2 (σ : ℂ →+* ℂ) ≫ (f Q).schemeHom = (f R).schemeHom := fun σ R c => by
     have k := congrArg (· ≫ pullback.snd _ _) c
     have k' := congrArg (· ≫ pullback.fst _ _) c
     simp only [Category.assoc, point_lift_snd, point_lift_fst, PointMorphisms.specMap_comp] at k k'
-    exact congrArg CoordinateFamily.exists_morphism_of_point_map ((h σ (RingHom.congr_fun (specMap_injective3 k)) Q).symm.trans (congrArg f (CoordinateFamily.ext k')))
-  obtain ⟨y, hy⟩ := exists_descent_of_aut_invariant i (f Q).exists_morphism_of_point_map fun σ k => mv σ Q (by
+    exact congrArg CoordinateFamily.schemeHom ((h σ (RingHom.congr_fun (specMap_injective3 k)) Q).symm.trans (congrArg f (CoordinateFamily.ext k')))
+  obtain ⟨y, hy⟩ := exists_descent_of_aut_invariant i (f Q).schemeHom fun σ k => mv σ Q (by
     rw [← hQ, ← Category.assoc, PointMorphisms.specMap_comp, RingHom.ext (f := RingHom.comp _ i) k])
   have := specMap_epi_of_field i
   obtain ⟨U, hU, ρ, r1, r2⟩ := spread_out_of_isGermInjective'
     ((pullback.snd _ _ : baseChangedScheme A ⟶ _) ≫ specMap2 (algebraMap F AlgNumbers)) B.X.hom (x := genericPoint _) y
     ((cancel_epi (specMap2 i)).1 ((Category.assoc _ _ _).symm.trans (by
       rw [hy, PointMorphisms.point_comp_structure_map, ← PointMorphisms.specMap_comp, ← hfApply2, Category.assoc, Category.assoc])))
-  obtain ⟨ξ, n1, hXiSpec⟩ : ∃ ξ : Spec (.of ℂ) ⟶ U, ξ ≫ U.ι = pointToPullback e rfl Q ∧ ξ ≫ ρ = (f Q).exists_morphism_of_point_map :=
+  obtain ⟨ξ, n1, hXiSpec⟩ : ∃ ξ : Spec (.of ℂ) ⟶ U, ξ ≫ U.ι = pointToPullback e rfl Q ∧ ξ ≫ ρ = (f Q).schemeHom :=
     ⟨specMap2 i ≫ U.fromSpecStalkOfMem _ hU, by
       rw [Category.assoc, Scheme.Opens.fromSpecStalkOfMem_ι]; exact hQ, by
       rw [Category.assoc, ← r1]; exact hy⟩
@@ -241,7 +241,7 @@ theorem exists_hom_of_galois_equivariant (f : KernelTestBounds A e →+ KernelTe
       exact pointOfClosedPoint_apply ..) fun _ => inferInstance
   choose ζ hzMem14 hMulVec8 using fun P : Hypotheses.GeometricPoint2 A => show ∃ ζ : Spec (.of ℂ) ⟶ U,
       ζ ≫ U.ι ≫ translationMap (P - P₀) = pointToPullback e rfl Q ∧ ζ ≫ (r * constantLift t (φ P - R₀)).left =
-        (f Q + f (CoordinateFamily.map A e rfl P₀) - CoordinateFamily.map B e rfl R₀).exists_morphism_of_point_map by
+        (f Q + f (CoordinateFamily.map A e rfl P₀) - CoordinateFamily.map B e rfl R₀).schemeHom by
     obtain ⟨σ, hσ⟩ := hPointLift (pointToPullback e rfl Q ≫ translationMap (P₀ - P)) inferInstance
     refine ⟨specMap2 (σ : ℂ →+* ℂ) ≫ ξ, by
       rw [Category.assoc, reassoc_of% n1, reassoc_of% hσ, translationMap_comp_of_add_eq_zero (by abel), Category.comp_id], ?_⟩

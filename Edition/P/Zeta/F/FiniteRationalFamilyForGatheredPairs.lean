@@ -161,7 +161,7 @@ theorem exists_finite_rational_invariant_family (g : ExtendedGridPoint) (hc : 1 
   have he0 := sc.tPowInvPos
   have hAutCardEqCardD : Fintype.card (L ≃ₐ[ℚ] L) = Fintype.card w.D := by
     rw [← Nat.card_eq_fintype_card, IsGalois.card_aut_eq_finrank ℚ L, ← NumberField.RingOfIntegers.rank L,
-      Module.finrank_eq_card_basis (w.right_independent_of_basis_change 1)]
+      Module.finrank_eq_card_basis (w.galoisConjugateBasis 1)]
   set ε : ℝ≥0 := ⟨sc.e, sc.tPowInvPos.le⟩ with hε
   set N : ℕ := ⌊ε⁻¹⌋₊ with hNEq3
   have hN : (N : ℝ) ≤ sc.T ^ c := by

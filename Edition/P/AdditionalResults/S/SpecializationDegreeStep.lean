@@ -103,7 +103,7 @@ theorem specialization_degree_step_holds : FieldDataFromColumns := fun paramK δ
     refine ⟨_, mem_slowDegreeSubfield_iff.2 fun c => ?_, a2.symm⟩
     filter_upwards [hCoeffGrowth m a1 (c * δ), hφ j, st j] with n x ⟨y, _⟩ ⟨_, _, z, _⟩
     rw [y]
-    exact Nat.le_of_mul_le_mul_left (c := δ) (by nlinarith [Nat.mul_le_mul_left (exists_fin_range_cover_of_encard_le S n j) x]) (two_pos.trans_le S.two)
+    exact Nat.le_of_mul_le_mul_left (c := δ) (by nlinarith [Nat.mul_le_mul_left (specializedSelfMapDegree S n j) x]) (two_pos.trans_le S.two)
   · obtain ⟨K, hKSpec⟩ := degree_ratio_bound_of_vanishing_sum r (Nat.pos_of_ne_zero (by rintro rfl; exact (h 0).2.1 (by simpa using s)))
     choose T t1 t2 using fun i => (h i).1 j ((r + 1) * (2 * (c * K)))
     have z : ∀ i, ∀ᶠ n in hyperfilterNat, ∀ a : hMulBound6, eval a.rep (bind₁ (S.ι n j) (S.specializePoly n (A i))) = 0 → a ∈ T i n := fun i => eventually_forall_of_forall_seq fun x => by

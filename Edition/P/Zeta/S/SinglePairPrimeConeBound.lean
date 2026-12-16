@@ -42,7 +42,7 @@ theorem singlePair_prime_gram_le_cone_add_err (hS : BandApproximantExists) (c₁
       sc.ω.ForMostGoodPrimes (1 / 4) fun P =>
         ∀ E : σ → SampleDomain → ZMod ((P : ℕ) ^ sc.n), Uniform2 (fun ω α => E α ω) →
           (∀ α, prob (fun ω => E α ω ≠ project2 _ (lift2 fun o => liftAdd (B' o) (Z o) α) ω) ≤ sc.τ) →
-          pairing2 (w.A.restrictValue P ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+          pairing2 (w.A.restrictValue P ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
           (fun o => liftAdd (B' o) (Z o)))) (partitionValue (w.A.res P) B') ≤
             pairing2 (coneSum Finset.univ fun α => w.cone2 P sc.n (bandUnionProfile g m l L) (E α)) (partitionValue (w.A.res P) B') +
               ((sc.T ^ c₁)⁻¹ + 40 / σ') * √(∑ α, Real.log (Q α)) := by
@@ -88,7 +88,7 @@ theorem singlePair_prime_gram_le_cone_add_err (hS : BandApproximantExists) (c₁
   have hd := hP1 E hApproximationData hNuCastInjective hsK _ auxFamily
   rw [hWitnessSpec2] at hd
   have hBPrimeLocal : Loc B' := (Uniform2.toPaired hNondegPair11).1
-  set X := w.A.restrictValue P ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+  set X := w.A.restrictValue P ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
     (fun o => liftAdd (B' o) (Z o))) with hX
   set y := hError w P h7 sc.n e st σ' E with hy
   set Y := (((k : ℝ≥0) * σ')⁻¹ • (w.core P).shiftIncrement (fibreInterp (P : ℕ) (AuxiliaryTheory.PrimeCoordinates.WeightedStepFiberCompatibility.threeBranchMatrices P ν) y

@@ -35,7 +35,7 @@ def expTower {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : TowerCo
         v (𝓜.fr κ.frame i) * (u κ.side ^ (-κ.e i) : Sˣ))
       fun i => v (𝓜.inv (𝓜.fr κ.frame i)) * (u κ.side ^ (κ.e i + κ.ε) : Sˣ))
 
-def auxiliary_structure_of_components (l D : ℕ) {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : S :=
+def evalFrameMonomial (l D : ℕ) {S : Type} [CommRing S] (v : Φ → S) (u : Bool → Sˣ) : S :=
   v (𝓜.twistedBlock κ.frame) ^ l * v κ.top ^ D * ((u κ.side)⁻¹ ^ κ.N : Sˣ)
 
 def IsAdmissible5 (l c W A : ℕ) : Prop := (∀ i, (κ.e i).natAbs ≤ A) ∧
@@ -52,7 +52,7 @@ def CoordDual (l D : ℕ) (p : ℕ) [Fact p.Prime] (n : ℕ) (c : γ → WittVec
     IsUnit (evalParamsAndVars c' T 𝓜.dl) → evalAtRoot c' T Θ 𝓜.W = 0 →
     (∀ f, evalParamsAndVars c' T 𝓜.dl * v f = evalAtRoot c' T Θ (𝓜.el f)) →
     ev (PrimeCoordinates.PrimeFieldClosure p) _ T Q =
-      (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
+      (κ.evalFrameMonomial 𝓜 l D v u).coeff 0 ^ p ^ (n - 1) * ev (PrimeCoordinates.PrimeFieldClosure p) _
           (κ.expTower 𝓜 v u) R
 
 theorem finite_bounded_stage_indices (Φ B : Type) [Finite Φ] [Finite B] (s l c W A : ℕ) :
@@ -114,6 +114,6 @@ def AuxiliaryLocalSumLowerBound : Prop := ∀ (γ Φ B : Type) [Fintype Φ] [Fin
       l * ArithmeticCore.V.localHeightSum (fun β => (v (𝓜.twistedBlock β))⁻¹) (fun β i => v (𝓜.fr β i)) a b -
           (D + c + s) * ∑ f, logHeight₁ (v f) -
         W * finrank ℚ F * (3 * (∑ f, logHeight₁ (v f)) / A + (1 + Real.log |(discr F : ℝ)|)) ≤
-        negativeLocalLogSum (fun κ : TowerIndex Φ B s => κ.auxiliary_structure_of_components 𝓜 l D v u) a' b'
+        negativeLocalLogSum (fun κ : TowerIndex Φ B s => κ.evalFrameMonomial 𝓜 l D v u) a' b'
 
 end ArithBounds.PeriodBounds

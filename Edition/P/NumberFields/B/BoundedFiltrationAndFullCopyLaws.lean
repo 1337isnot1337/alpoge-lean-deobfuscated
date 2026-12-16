@@ -111,7 +111,7 @@ def representationMetricEstimates : Prop := ∀ {A : LocalExpansionData} {n : �
       K.S.StructuralData Z ((10 : ℕ) * K.π) →
   K.WittRepresentable Z w a y e i c → K.WittRepresentable Z w b y' e' i' c' → 10 ≤ i → 10 ≤ i' → c + c' ≤
       K.Q ^ 59 → |dist y y' - weightDist K.S a b| ≤ e + e' + 1 ∧
-  |pairing2 y.centerByFirstMoment y'.centerByFirstMoment - product_le_sections K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤
+  |pairing2 y.centerByFirstMoment y'.centerByFirstMoment - blockMinGramForm K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤
            e * weightDist K.S b 0 + e' * (weightDist K.S a 0 + 2 * e) + 1 ∧
   |norm2 y.centerByFirstMoment - weightDist K.S a 0| ≤ e ∧ |y.firstMoment| ≤ e ∧ weightDist K.S a a = 0
 def singleStepContractionLaws : Prop := ∀ {X : Type} [MetricSpace X] [MulAction finiteRenamingGroup X] [IsIsometricSMul finiteRenamingGroup X] {σ : Type}

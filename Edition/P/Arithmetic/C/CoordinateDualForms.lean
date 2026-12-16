@@ -23,10 +23,10 @@ variable [IsAlgClosed K] [CharZero K] [hasGraphSizeBound K L]
 
 theorem genus_zero_and_injective_of_weight (h : WithGridBoundary) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q) (hGenusBound4 : 3 < 2 * genus2 K L + m)
     {V₀ : ResidualTranscendentalValuation L W} (h₀ : V₀ ∈ residualTranscendenceLocus W f) (wt : 2 * V₀.g - 2 + ν.formally_smooth_special_fiber V₀ ≤ 1) (lt : ν.componentBranchCount V₀ < ν.formally_smooth_special_fiber V₀) :
-    V₀.g = 0 ∧ ∀ a ∈ ν.N, ∀ a' ∈ ν.N, a.1 = V₀ → a'.1 = V₀ → a.compare_of_coordinate_dependence f = a'.compare_of_coordinate_dependence f → a = a' := by
+    V₀.g = 0 ∧ ∀ a ∈ ν.N, ∀ a' ∈ ν.N, a.1 = V₀ → a'.1 = V₀ → a.localizedCoordinateSubring f = a'.localizedCoordinateSubring f → a = a' := by
   have two := (h.exact K L W hW f m Q ν).2.1
   have hCount := ν.count
-  obtain ⟨b, b', hb, mb', l, hCompare⟩ : ∃ b b' : GoodReductionData L W, b.1 = V₀ ∧ b'.1 ∈ residualTranscendenceLocus W f ∧ b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f ∧
+  obtain ⟨b, b', hb, mb', l, hCompare⟩ : ∃ b b' : GoodReductionData L W, b.1 = V₀ ∧ b'.1 ∈ residualTranscendenceLocus W f ∧ b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f ∧
       b'.1 ≠ V₀ := by
     by_contra! c
     have e := h.connected K L W hW f ν.tr {V₀} (by simpa using h₀) ⟨_, rfl⟩ c
@@ -44,7 +44,7 @@ theorem genus_zero_and_injective_of_weight (h : WithGridBoundary) (hW : ∀ q : 
   have pos := Finset.card_pos.2 ⟨b, hbMem⟩
   have : 0 ≤ V₀.g := Int.natCast_nonneg _
   refine ⟨by omega, fun c a c' a' p p' q => by_contra fun n => ?_⟩
-  have key : ∀ d ∈ ν.N, d.1 = V₀ → b.compare_of_coordinate_dependence f = d.compare_of_coordinate_dependence f → d = b := fun d x y z =>
+  have key : ∀ d ∈ ν.N, d.1 = V₀ → b.localizedCoordinateSubring f = d.localizedCoordinateSubring f → d = b := fun d x y z =>
     (only d (ν.on d x) z).resolve_right fun e => hCompare (e ▸ y)
   have : 2 < A.card := Finset.two_lt_card.2 ⟨b, hbMem, c, (hMemA _).2 ⟨a, p⟩, c', (hMemA _).2 ⟨a', p'⟩,
     fun e => n (e.symm.trans (key c' a' p' (by rw [e]; exact q)).symm),

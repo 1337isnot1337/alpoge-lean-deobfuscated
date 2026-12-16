@@ -164,8 +164,8 @@ theorem section_bound_of_addition_laws : tangentHeightReduction := by
   · exact_mod_cast (by omega : 4 * K + 1 ≤ g₂)
   · exact (congrArg w (hRepBound _ i)).trans_le (hf₀ w ▸ u₃ w i)
   · exact (congrArg w (hRepBound _ i)).trans_le (hf₁ w ▸ u₄ w i)
-  · have e : ∀ f, 𝒩.classes.auxiliary_structure_of_components v u f = _ := auxiliary_structure_of_components
-    have h : J ≤ ArithBounds.negativeLocalLogSum (𝒩.classes.auxiliary_structure_of_components v u) f₀ f₁ := by
+  · have e : ∀ f, 𝒩.classes.evalBeta v u f = _ := auxiliary_structure_of_components
+    have h : J ≤ ArithBounds.negativeLocalLogSum (𝒩.classes.evalBeta v u) f₀ f₁ := by
       simpa only [ArithBounds.negativeLocalLogSum, e, hf₀, hf₁] using u₅
     exact h.trans (le_mul_of_one_le_left (hJNonneg.trans h) (Nat.one_le_cast.2 (by omega)))
 

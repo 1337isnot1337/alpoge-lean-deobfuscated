@@ -36,19 +36,19 @@ theorem scaled_mixture_dist_le_entropy {w : Setup2 L} {c cF : ℕ} {sc : Infinit
     (hLocalX2 : blockX.isLocalOffBlock (fun o => ((fun γ : {γ // γ ∉ Set.range pos} => X γ.1 o), fun α => W α o))) (t : κ → ℝ≥0) (ht : ∀ α, t α ≤ 1) :
     dist (k • reducedResidueMixture w p X pos t ⊞₂ blockX.top (w.A.res p.1.P))
       (mixRows (w.A.res p.1.P) (fun α => residueLiftMap p (W α)) t ⊞₂ blockX.top (w.A.res p.1.P)) ≤
-        Fintype.card κ * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) := by
+        Fintype.card κ * (2 * entropyScale (sc.τ / 4) sc.T) := by
   rw [ReducedMixing.rename_smul_mixture_eq hG hk t]
   have hGBound := ReducedMixing.mixRows_add_top_eq hG hBX t ht
-  have hf : 0 ≤ 2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T := mul_nonneg zero_le_two (Real.sqrt_nonneg _)
+  have hf : 0 ≤ 2 * entropyScale (sc.τ / 4) sc.T := mul_nonneg zero_le_two (Real.sqrt_nonneg _)
   calc _ = dist (mixRows (w.A.res p.1.P) (fun α => residueLiftMap p (transvectSelectedRows w X pos W (pos α))) t ⊞₂ blockX.top (w.A.res p.1.P))
           (mixRows (w.A.res p.1.P) (fun α o => residueLiftMap p (X (pos α)) o + residueLiftMap p (W α) o) t ⊞₂ blockX.top (w.A.res p.1.P)) := by rw [hGBound]
     _ ≤ dist (mixRows (w.A.res p.1.P) (fun α => residueLiftMap p (transvectSelectedRows w X pos W (pos α))) t)
           (mixRows (w.A.res p.1.P) (fun α o => residueLiftMap p (X (pos α)) o + residueLiftMap p (W α) o) t) + dist (blockX.top (w.A.res p.1.P)) (blockX.top (w.A.res p.1.P)) := dist_box_eq_of_compatible _ _ _ _
-    _ ≤ ∑ α, (t α : ℝ) * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) := by
+    _ ≤ ∑ α, (t α : ℝ) * (2 * entropyScale (sc.τ / 4) sc.T) := by
         rw [dist_self, add_zero]
         exact ReducedMixing.dist_reduced_mixRows_le hG t
-    _ ≤ ∑ _α : κ, (1 : ℝ) * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) :=
+    _ ≤ ∑ _α : κ, (1 : ℝ) * (2 * entropyScale (sc.τ / 4) sc.T) :=
         Finset.sum_le_sum fun α _ => mul_le_mul_of_nonneg_right (by exact_mod_cast ht α) hf
-    _ = Fintype.card κ * (2 * conditionalEntropy_le_error_bound (sc.τ / 4) sc.T) := by simp
+    _ = Fintype.card κ * (2 * entropyScale (sc.τ / 4) sc.T) := by simp
 
 end ZeroEstimates.Field.Quantitative2.LowerBound.GlobalEstimates.TopDecomposition

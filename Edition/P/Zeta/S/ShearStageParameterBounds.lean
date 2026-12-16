@@ -111,7 +111,7 @@ theorem transformed_shear_stage_bounds (hS : ZeroEstimates.BandApproximantExists
     exact Real.rpow_le_one_of_one_le_of_nonpos hOneLeT (neg_nonpos.2 (by positivity))
   have hA1 : (1 / 2 : ℝ) ≤ A := by exact_mod_cast hH.hHalfLeA
   have hA2 : (A : ℝ) ≤ 1 := by exact_mod_cast hH.a_le_one
-  have hWeightDiffSumNonneg : 0 ≤ ∑ π, ((WeightSystem.exists_weights_halve_of_truncate (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.exists_weights_halve_of_truncate (f (e.lo π))).wt η m k₀ k₁) := by
+  have hWeightDiffSumNonneg : 0 ≤ ∑ π, ((WeightSystem.indicatorBelow (f (e.up π))).wt η m k₀ k₁ - (WeightSystem.indicatorBelow (f (e.lo π))).wt η m k₀ k₁) := by
     refine Finset.sum_nonneg fun π _ => sub_nonneg.2 ?_
     unfold WeightSystem.wt
     refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun coord _ => ?_
@@ -121,8 +121,8 @@ theorem transformed_shear_stage_bounds (hS : ZeroEstimates.BandApproximantExists
     have hEndpointOrder := (hH.pairStepBounds π coord).1
     by_cases h1 : j < f (e.lo π) coord
     · have h2 : j < f (e.up π) coord := lt_of_lt_of_le h1 hEndpointOrder
-      simp [WeightSystem.exists_weights_halve_of_truncate, h1, h2]
-    · simp [WeightSystem.exists_weights_halve_of_truncate, h1]
+      simp [WeightSystem.indicatorBelow, h1, h2]
+    · simp [WeightSystem.indicatorBelow, h1]
   have hOneLeA : 1 ≤ a := hH.admissibleScale_weightTarget.1
   have hLogANonneg : 0 ≤ Real.log a := Real.log_nonneg (by exact_mod_cast hOneLeA)
   have hSqrtMulLogNonneg : 0 ≤ Real.sqrt ((Fintype.card σ : ℝ) * z) * Real.log S₁ := by positivity
@@ -287,7 +287,7 @@ theorem transformed_shear_stage_bounds (hS : ZeroEstimates.BandApproximantExists
     dsimp only at hc
     linear_combination hc
   have hPairBound := hReduction ((a : ℤ) * ν wNew + 1, (a : ℤ)) hPairCond
-  have hPairLiftProp : HasUniformPathApproximation (saturated_of_lift_base hH.inj ((a : ℤ) * ν wNew + 1, (a : ℤ)) t R₀ fun v => e.transformedFamily2 (ν v) s.y)
+  have hPairLiftProp : HasUniformPathApproximation (averagedStructuralData hH.inj ((a : ℤ) * ν wNew + 1, (a : ℤ)) t R₀ fun v => e.transformedFamily2 (ν v) s.y)
       (R + 300 * Real.sqrt ((Fintype.card σ : ℝ) * z) * Real.log S₁)
       (D + S₁ ^ 6 * Real.log S + stageTransferBound sc h η m k₀ k₁ e f A a k c Θ lam ε ϖ t) (o + 3 * deltaR + 10 / t) :=
     pathApprox_mono hPairBound (by linarith [hRZeroEstimate])

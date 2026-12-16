@@ -22,7 +22,7 @@ def ParameterizedProfileApproximation (L : Type) [Field L] [NumberField L] [IsGa
     Real.log Y ≤ xVal2 → 2 ≤ B → 2 * B + 5 ≤ n → (n : ℝ) ≤ Real.sqrt S → (N : ℝ) ≤ Real.sqrt S → S ^ c ≤ k →
     ((k : ℝ) * S) ^ c ≤ lam / k → lam ^ c ≤ Y → lam ^ 3 ≤ G → w.SizeParams ω S n (fun _ : Unit => q) → 1 ≤ z →
     Real.log q ≤ z → z ≤ Real.sqrt S →
-    w.Has2 ω S n (fun (_ : Nat.Primes) (_ : Unit) => ZeroEstimates.iterate_bound_of_nonneg_gain (ZeroEstimates.rampDefectProfile k lam) (1 / (2 * B)) N) β
+    w.Has2 ω S n (fun (_ : Nat.Primes) (_ : Unit) => ZeroEstimates.thresholdProfile (ZeroEstimates.rampDefectProfile k lam) (1 / (2 * B)) N) β
       (fun _ => q) (N * lam * z * xVal2 ^ c) (10 * N / S)
 
 end ZeroEstimates.Field.Quantitative2

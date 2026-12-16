@@ -24,8 +24,8 @@ private theorem exists_uniform_residues {A : AbelianVariety3 K} {X : Ab M e ε (
     obtain ⟨-, s, w₂⟩ := symplectic_period_transformation (siegel_blockDiagonal fun _ : Fin 8 => X.hFinMod.sg) (T₀ := T'.toLinearMap) e₂
     exact ⟨_, s, _, fun a => (e₁ a ▸ w₂ (withTensor a) :)⟩
   have rr : ∀ a, reindexRat q.symm (reindexRat q a) = a := reindex_rat_symm_cancel q.symm
-  let φ (i : Fin 8) := (consequence_of_common_and_shared i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
-  have pi : ∀ i a, φ i (reindexRat q (T.symm a)) = consequence_of_common_and_shared i a := fun i a => by
+  let φ (i : Fin 8) := (blockProj i ∘ₗ T.toLinearMap) ∘ₗ reindexRat q.symm
+  have pi : ∀ i a, φ i (reindexRat q (T.symm a)) = blockProj i a := fun i a => by
     simp only [φ, LinearMap.comp_apply, rr, LinearEquiv.coe_coe, T.apply_symm_apply]
   have low : ∀ a, (∀ i, π (φ i a) = 0) → a ∈ Torsion5.intLattice _ := fun a o => by
     simpa only [reindex_rat_symm_cancel] using reindex_rat_mem_lattice q (z.low (reindexRat q.symm a) o)
@@ -36,7 +36,7 @@ private theorem exists_uniform_residues {A : AbelianVariety3 K} {X : Ab M e ε (
     fun a b => ((ratSymp_eq_sum_blocks _ _).symm.trans (z.sp _ _)).trans (rat_pairing_reindex q.symm a b), z.ne,
     fun i a k => h.ker.1 (up a k i)⟩
   refine ⟨W.submatrix q q, φ, l, reindexRat q ∘ₗ T.symm.toLinearMap ∘ₗ inj (m := fun _ : Fin 8 => Fin g) i₀,
-    ⟨h, siegel_reindex q w, iso, fun x => ⟨_, fun i => pi i (exists_glue_of_local x)⟩, low, up⟩, fun γ f => ⟨f, ?_⟩,
+    ⟨h, siegel_reindex q w, iso, fun x => ⟨_, fun i => pi i (ratCharOfBlocks x)⟩, low, up⟩, fun γ f => ⟨f, ?_⟩,
     fun i a => ?_, fun a o => sl a ?_⟩
   · obtain ⟨c, c0, k⟩ := z.lift h f
     refine ⟨c, c0, fun N U d u => ⟨reindexRat q ∘ₗ T.symm.toLinearMap ∘ₗ blockEndomorphism (fun _ : Fin 8 => U) ∘ₗ

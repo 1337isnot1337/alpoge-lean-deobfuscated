@@ -90,7 +90,7 @@ theorem gram_partition_le_cellDim_single_row (hU : IsOpen U) (hUI : U ⊆ admiss
       ξ Z ((1 : Matrix (Fin (r + 1)) (Fin (r + 1)) (WittRing2 p)).updateRow i (pascalShiftMatrix r x i)) (shiftIncrement (m + 1) c) ⊞₂
         ξ Z ((1 : Matrix (Fin (r + 1)) (Fin (r + 1)) (WittRing2 p)).updateRow i (pascalShiftMatrix r x i)) (shiftIncrement (m + 1) cm) :=
     hξ.2.add Z _ (shiftIncrement (m + 1) c) (shiftIncrement (m + 1) cm) hDataZ hw'
-  have hbase : ∀ a : Fin (r + 1) × Fin (m + 1) → ℝ≥0, ξ Z 1 a = S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1) Z a :=
+  have hbase : ∀ a : Fin (r + 1) × Fin (m + 1) → ℝ≥0, ξ Z 1 a = S.primePowerCombination (indicatorWeight U) (m + 1) Z a :=
     fun a => hξ.2.base Z a hDataZ
   have hXiSum : ξ Z (pascalShiftMatrix r x) (shiftIncrement (m + 1) c) ⊞₂ ξ Z 1 (shiftIncrement (m + 1) cm) =
       ZeroEstimates.Cone.coneSum2 S (m + 1) (windowProfileFamily2 cp U) (fun ω α => Z α ω) := by

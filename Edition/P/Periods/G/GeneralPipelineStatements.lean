@@ -93,7 +93,7 @@ def AuxiliaryChartBound : Prop := forNormalizedPoints fun G _ L _ z => ∀ f D, 
 def GenericPointStatement : Prop := forallChartData fun {_ _ A e _} c u => ∀ k (Z : ThetaCoordinateUniformization c u k) X G (W : ArithmeticThetaSystem G 1 _)
   (χ : Hom W X) f, Z.IsLaw2 X → Function.Surjective χ.real → NoHomogeneousRelation W.Ω f → letI := e.toAlgebra
     ∃ b, levelFourTheta W.Ω b (f none) ≠ 0 ∧ AlgebraicIndependent AlgNumbers (coordinateRatio5 (levelFourTheta W.Ω) f b) ∧
-      ∀ O : A.X.left.Opens, Nonempty O → ⊤ ≤ (Z.cover (χ.real b)).exists_morphism_of_point_map ⁻¹ᵁ O
+      ∀ O : A.X.left.Opens, Nonempty O → ⊤ ≤ (Z.cover (χ.real b)).schemeHom ⁻¹ᵁ O
 
 def scaledLevel (M₀ : ℕ → ℕ) (G : ℕ) : ℕ := M₀ G * (4 * (relationDegree2 G 4).factorial)
 

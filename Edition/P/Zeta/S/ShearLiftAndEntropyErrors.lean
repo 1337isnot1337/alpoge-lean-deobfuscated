@@ -188,11 +188,11 @@ theorem shear_carry_disagreement_measure_le {Pl Rest σ : Type} [Fintype σ] [De
 theorem weighted_entropy_error_le_inv_pow {T T₃ M e₂ τ : ℝ} (c c₂ c' : ℕ) (hc : 8 * c₂ + 40 ≤ c) (hc' : 8 * c₂ + 40 ≤ c')
     (hT : 100 ≤ T) (hTThreeNonneg : 0 ≤ T₃) (hT₃ : T₃ ≤ 2 * T) (hM : M ≤ T) (he0 : 0 ≤ e₂)
     (he : e₂ ≤ (T ^ c')⁻¹) (hTauNonneg : 0 ≤ τ) (hτ : τ ≤ (T ^ c)⁻¹) :
-    √M * (50 * e₂ + 4 * conditionalEntropy_le_error_bound ((T ^ c)⁻¹ + τ) T₃) +
-      M * (20 * e₂ + 20 * conditionalEntropy_le_error_bound (2 * (4 * (T ^ c)⁻¹) + 2 * τ) T₃) ≤ (T ^ c₂)⁻¹ := by
+    √M * (50 * e₂ + 4 * entropyScale ((T ^ c)⁻¹ + τ) T₃) +
+      M * (20 * e₂ + 20 * entropyScale (2 * (4 * (T ^ c)⁻¹) + 2 * τ) T₃) ≤ (T ^ c₂)⁻¹ := by
   have hOneLeT : (1:ℝ) ≤ T := by linarith
   have hTPos : (0:ℝ) < T := by linarith
-  have hSqrtNonneg : ∀ a b : ℝ, 0 ≤ conditionalEntropy_le_error_bound a b := fun a b => Real.sqrt_nonneg _
+  have hSqrtNonneg : ∀ a b : ℝ, 0 ≤ entropyScale a b := fun a b => Real.sqrt_nonneg _
   set P : ℝ := T ^ (c₂ + 3) with hP
   have hP1 : 1 ≤ P := one_le_pow₀ hOneLeT
   have hP0 : 0 < P := by linarith
@@ -228,7 +228,7 @@ theorem weighted_entropy_error_le_inv_pow {T T₃ M e₂ τ : ℝ} (c c₂ c' : 
             mul_le_mul_of_nonneg_right h1 (by positivity)
         _ = 1 := inv_mul_cancel₀ (by positivity)
     nlinarith
-  have key : ∀ x : ℝ, 0 ≤ x → x ≤ 10 * y → conditionalEntropy_le_error_bound x T₃ ≤ s := by
+  have key : ∀ x : ℝ, 0 ≤ x → x ≤ 10 * y → entropyScale x T₃ ≤ s := by
     intro x hx0 hx
     have h4 : x ≤ 2 * (s / 3) ^ 4 := hx.trans hTenYLe
     have hxh : x ≤ 1 / 2 := by
@@ -255,8 +255,8 @@ theorem weighted_entropy_error_le_inv_pow {T T₃ M e₂ τ : ℝ} (c c₂ c' : 
     calc √M ≤ √T := Real.sqrt_le_sqrt hM
       _ ≤ √(T ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
       _ = T := Real.sqrt_sq hTPos.le
-  have hA : 0 ≤ 50 * e₂ + 4 * conditionalEntropy_le_error_bound (y + τ) T₃ := by have := hSqrtNonneg (y + τ) T₃; positivity
-  have hB : 0 ≤ 20 * e₂ + 20 * conditionalEntropy_le_error_bound (2 * (4 * y) + 2 * τ) T₃ := by
+  have hA : 0 ≤ 50 * e₂ + 4 * entropyScale (y + τ) T₃ := by have := hSqrtNonneg (y + τ) T₃; positivity
+  have hB : 0 ≤ 20 * e₂ + 20 * entropyScale (2 * (4 * y) + 2 * τ) T₃ := by
     have := hSqrtNonneg (2 * (4 * y) + 2 * τ) T₃; positivity
   have hP' : P = T ^ c₂ * T ^ 3 := by rw [hP, pow_add]
   have hMulTLeCube : 94 * T ≤ T ^ 3 := by nlinarith [pow_pos hTPos 2]
@@ -268,7 +268,7 @@ theorem weighted_entropy_error_le_inv_pow {T T₃ M e₂ τ : ℝ} (c c₂ c' : 
     calc 94 * (T * ((T ^ c₂)⁻¹ * (T ^ 3)⁻¹)) = (T ^ c₂)⁻¹ * (94 * (T * (T ^ 3)⁻¹)) := by ring
       _ ≤ (T ^ c₂)⁻¹ * 1 := mul_le_mul_of_nonneg_left h1 hc0.le
       _ = (T ^ c₂)⁻¹ := mul_one _
-  calc √M * (50 * e₂ + 4 * conditionalEntropy_le_error_bound (y + τ) T₃) + M * (20 * e₂ + 20 * conditionalEntropy_le_error_bound (2 * (4 * y) + 2 * τ) T₃)
+  calc √M * (50 * e₂ + 4 * entropyScale (y + τ) T₃) + M * (20 * e₂ + 20 * entropyScale (2 * (4 * y) + 2 * τ) T₃)
       ≤ T * (50 * s + 4 * s) + T * (20 * s + 20 * s) :=
         add_le_add (mul_le_mul hSqrtMLeT (by linarith) hA hTPos.le) (mul_le_mul hM (by linarith) hB hTPos.le)
     _ = 94 * (T * s) := by ring

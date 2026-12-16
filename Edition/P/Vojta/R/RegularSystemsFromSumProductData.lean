@@ -276,7 +276,7 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
   have hwc : IsRegularSystemAt S.U S.H (w ∘ Sum.inl) := hRepr _ K F _ _ _ _ hSpecialises5 (fun j hj ↦ by
     have := hwBasis (.inl j) (by simpa [combinedFreeIndices2] using hj)
     rwa [combinedSystem2, Sum.elim_inl, aeval_rename] at this) hApprox.1
-  set y := S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)
+  set y := S.restrictedCoordinates (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)
   have hfy : (fun t : combinedFreeIndices2 (ν := ν) S ↦ w t) ∘ sumEquivCombinedFreeIndices S = y := by
     funext i
     cases i <;> rfl

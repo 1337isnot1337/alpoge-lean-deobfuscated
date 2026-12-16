@@ -11,15 +11,15 @@ namespace CanonicalHeights2.P.CyclicOrbitHeightGap
 open MvPolynomial Matrix
 variable {ι T : Type} [Fintype ι] [AddCommGroup T] {x : T → ι → Q} {e : ℕ}
 
-theorem dot_product_monomials_smul (p : HomogeneousFormCoeffs e ι) (c : Q) (z : ι → Q) : p ⬝ᵥ degree_le_of_bounded_shear e (c • z) = p ⬝ᵥ degree_le_of_bounded_shear e z * c ^ e := by
-  simp only [dotProduct, degree_le_of_bounded_shear, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_fin, Finset.sum_mul]
+theorem dot_product_monomials_smul (p : HomogeneousFormCoeffs e ι) (c : Q) (z : ι → Q) : p ⬝ᵥ tensorPower e (c • z) = p ⬝ᵥ tensorPower e z * c ^ e := by
+  simp only [dotProduct, tensorPower, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_fin, Finset.sum_mul]
   exact Finset.sum_congr rfl fun w _ => by ring
-theorem exists_polynomial_eval_eq_dot_product (p : HomogeneousFormCoeffs e ι) : ∃ P : MvPolynomial ι Q, ∀ z, P.eval z = p ⬝ᵥ degree_le_of_bounded_shear e z :=
-  ⟨∑ w, C (p w) * ∏ s, X (w s), fun z => by simp [dotProduct, degree_le_of_bounded_shear]⟩
-theorem map_dot_product_monomials (γ : Q ≃+* Q) (p : HomogeneousFormCoeffs e ι) (z : ι → Q) : γ ((γ.symm ∘ p) ⬝ᵥ degree_le_of_bounded_shear e z) = p ⬝ᵥ degree_le_of_bounded_shear e (γ ∘ z) := by
-  simp [dotProduct, degree_le_of_bounded_shear]
+theorem exists_polynomial_eval_eq_dot_product (p : HomogeneousFormCoeffs e ι) : ∃ P : MvPolynomial ι Q, ∀ z, P.eval z = p ⬝ᵥ tensorPower e z :=
+  ⟨∑ w, C (p w) * ∏ s, X (w s), fun z => by simp [dotProduct, tensorPower]⟩
+theorem map_dot_product_monomials (γ : Q ≃+* Q) (p : HomogeneousFormCoeffs e ι) (z : ι → Q) : γ ((γ.symm ∘ p) ⬝ᵥ tensorPower e z) = p ⬝ᵥ tensorPower e (γ ∘ z) := by
+  simp [dotProduct, tensorPower]
 
-theorem sub2 (of : ∀ e (P : MvPolynomial ι Q), P.IsHomogeneous e → ∃ p : HomogeneousFormCoeffs e ι, ∀ y, P.eval y = p ⬝ᵥ degree_le_of_bounded_shear e y) {k : GroundField} {β : ℕ}
+theorem sub2 (of : ∀ e (P : MvPolynomial ι Q), P.IsHomogeneous e → ∃ p : HomogeneousFormCoeffs e ι, ∀ y, P.eval y = p ⬝ᵥ tensorPower e y) {k : GroundField} {β : ℕ}
     (cut : CutOutByHomogeneousRelations β x) (is_galois_of_algebraic_alg_closed : ∀ γ : Q ≃+* Q, (∀ z ∈ k, γ z = z) → ∃ ρ : T ≃+ T, ∀ a, NonzeroScalarProportional (x (ρ a)) (γ ∘ x a)) {a : T}
     (hAlgebraic32 : ∀ m : ℤ, Corresponds k (x (m • a))) (ir : ∀ p q, VanishesToOrder (fun m : ℤ => x (m • a)) (p * q) →
       VanishesToOrder (fun m : ℤ => x (m • a)) p ∨ VanishesToOrder (fun m : ℤ => x (m • a)) q) {Γ : AddSubgroup T}
@@ -31,7 +31,7 @@ theorem sub2 (of : ∀ e (P : MvPolynomial ι Q), P.IsHomogeneous e → ∃ p : 
   have up : ∀ P, VanishesToOrder (fun m : ℤ => x (m • a)) P → VanishesToOrder (fun b : Γ => x b) P := fun P v b c => by
     choose p hp using fun e => of e _ (homogeneousComponent_isHomogeneous e P)
     have s : ∀ (z : ι → Q) (c : Q), P.eval (c • z) =
-        (∑ d ∈ Finset.range (P.totalDegree + 1), Polynomial.monomial d (p d ⬝ᵥ degree_le_of_bounded_shear d z)).eval c := fun z c => by
+        (∑ d ∈ Finset.range (P.totalDegree + 1), Polynomial.monomial d (p d ⬝ᵥ tensorPower d z)).eval c := fun z c => by
       rw [Polynomial.eval_finset_sum]
       refine (congrArg (eval (c • z)) (sum_homogeneousComponent P).symm).trans ((map_sum _ _ _).trans (Finset.sum_congr rfl fun d _ => ?_))
       rw [hp, dot_product_monomials_smul, Polynomial.eval_monomial]
@@ -41,7 +41,7 @@ theorem sub2 (of : ∀ e (P : MvPolynomial ι Q), P.IsHomogeneous e → ∃ p : 
     simpa [Polynomial.coeff_monomial, Finset.mem_range_succ_iff.1 l, Finset.mem_range.1 l] using congrArg (·.coeff d)
       (Polynomial.funext (q := 0) fun c => (s _ c).symm.trans ((v m c).trans Polynomial.eval_zero.symm))
   refine ⟨m0, fun y hY o => ?_, fun P P' v => (ir P P' fun m => v ⟨_, zsmul_mem m0 m⟩).imp (up P) (up P'), fun γ b => ?_⟩
-  · have w : ∀ e (p : HomogeneousFormCoeffs e ι), (∀ b ∈ Γ, p ⬝ᵥ degree_le_of_bounded_shear e (x b) = 0) → p ⬝ᵥ degree_le_of_bounded_shear e y = 0 := fun e p z => by
+  · have w : ∀ e (p : HomogeneousFormCoeffs e ι), (∀ b ∈ Γ, p ⬝ᵥ tensorPower e (x b) = 0) → p ⬝ᵥ tensorPower e y = 0 := fun e p z => by
       obtain ⟨P, hP⟩ := exists_polynomial_eval_eq_dot_product p
       exact (hP y).symm.trans (o P fun b c => by rw [hP, dot_product_monomials_smul, z b b.2, zero_mul])
     obtain ⟨b, c, c0, rfl⟩ := cut y hY fun p z => w _ p fun b _ => z b

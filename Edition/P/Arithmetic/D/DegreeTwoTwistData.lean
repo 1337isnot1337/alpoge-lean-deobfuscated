@@ -19,7 +19,7 @@ theorem degree_two_twist_data_exists : DegreeTwoTwistStep := by
   have hV := hM.toIsReductionModel
   obtain ⟨f1, f2, -, hSkel⟩ := (K.skel L S).2.2.2.1 β hβ h2
   have tt := (hSkel _ (S.swap_mem_branches_iff.mpr f1)).mpr (.inr rfl)
-  unfold GaussianRayAgreement.chain_of_normal
+  unfold GaussianRayAgreement.branchLengthPairSum
   generalize S.proximity2 β = φ at *
   obtain ⟨c₁, hc1Ne, -, e1⟩ := (hM.par β).2.2 hβ
   obtain ⟨c₂, hc2Ne, -, e2⟩ := (hM.par φ).2.2 f1

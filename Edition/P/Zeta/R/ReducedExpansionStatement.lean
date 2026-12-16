@@ -41,7 +41,7 @@ def ReducedExpansionStatement : Prop := ∃ c₀ : ℕ, ∀ c₄ : ℕ, c₀ ≤
             2 * (Fintype.card (Fin N × Fin n × Fin M') : ℝ) / sc'.T ≤
           x ^ (-A) * Real.sqrt (Fintype.card (Fin N × Fin n × Fin M') : ℝ) ∧
         Nonempty (HasLocalProductExpansion w sc' (h * Real.exp (-(k₀ * η))) η
-          (fun β : Fin N × Fin r × Fin M' => WeightSystem.exists_weights_halve_of_truncate fun k => g β.1 k - β.2.1) (fun _ => q) D₁ R₁ o₁ ε₁)
+          (fun β : Fin N × Fin r × Fin M' => WeightSystem.indicatorBelow fun k => g β.1 k - β.2.1) (fun _ => q) D₁ R₁ o₁ ε₁)
 
 set_option maxHeartbeats 800000 in
 theorem reducedExpansion_holds : ReducedExpansionStatement := by
@@ -359,7 +359,7 @@ theorem reducedExpansion_holds : ReducedExpansionStatement := by
     hRootLogLe hQT4Le (fun _ => hRLogLeLogQ) hCardPos s1
   have hFunEq : (fun a : Fin N × Fin r × Fin M' =>
       shiftedWeightSystem r (fun α : Fin N × Fin M' => g α.1) (tagLevelEquiv N r M' (Sum.inl a))) =
-      fun β : Fin N × Fin r × Fin M' => WeightSystem.exists_weights_halve_of_truncate fun k => g β.1 k - β.2.1 :=
+      fun β : Fin N × Fin r × Fin M' => WeightSystem.indicatorBelow fun k => g β.1 k - β.2.1 :=
     funext fun a => shiftedWeight_inl g a
   rw [hFunEq] at s2
   have hO1Nonneg : 0 ≤ o₁ sc' := by unfold o₁ PrimePowerApproximation.lowDigitSum; positivity

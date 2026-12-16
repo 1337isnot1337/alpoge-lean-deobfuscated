@@ -306,7 +306,7 @@ private theorem bounded_generic_polynomial {γ τ : Type} [Fintype τ] [Decidabl
 
 private theorem reduce_sum_product_state (cut : CutOutInWeight2) {σ F : Type} [Fintype σ] [Field F]
     [CharZero F] {g N : ℕ} (hN : 2 ^ g * g ≤ N) (S : SumProductState σ) (c : S.γ → F) (t : σ → F)
-    (hS : S.Size2 g) (hHeightBound60 : S.FieldInequalityAt c t) (hex : Exceptional2 g (S.linear_combination_not_torsion c t)) :
+    (hS : S.Size2 g) (hHeightBound60 : S.FieldInequalityAt c t) (hex : Exceptional2 g (S.restrictedCoordinates c t)) :
     ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 N ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' = c j) ∧
       (S'.T.card < S.T.card ∨ S'.T = S.T ∧ S'.U.card < S.U.card) := by
   classical

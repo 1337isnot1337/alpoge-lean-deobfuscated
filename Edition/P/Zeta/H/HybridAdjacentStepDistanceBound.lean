@@ -312,8 +312,8 @@ theorem dist_nu_mixRows_succ_le (hH : Quantitative2.BandApproximantExists L) : �
   have hLogHouseZeroLeT : Real.log (1 + NumberField.house (((0 : 𝓞 L)) : L)) ≤ E.sc.T := by
     have h1 : NumberField.house (((0 : 𝓞 L)) : L) = 0 := by simp [NumberField.house]
     rw [h1]; simp; linarith
-  have hXPrimeLoc : Loc (E.w.galoisIntegerLift 1 (F.X.X' k)) := Loc.comp hXPrimeNondegenerate.1 (fun z : ResidueVector E.w.D (F.S.N k) => lift2 (E.w.right_independent_of_basis_change 1) z)
-  have hXLoc : Loc (E.w.galoisIntegerLift 1 (F.X.X k)) := Loc.comp hXNondegenerate.1 (fun z : ResidueVector E.w.D (F.S.N k) => lift2 (E.w.right_independent_of_basis_change 1) z)
+  have hXPrimeLoc : Loc (E.w.galoisIntegerLift 1 (F.X.X' k)) := Loc.comp hXPrimeNondegenerate.1 (fun z : ResidueVector E.w.D (F.S.N k) => lift2 (E.w.galoisConjugateBasis 1) z)
+  have hXLoc : Loc (E.w.galoisIntegerLift 1 (F.X.X k)) := Loc.comp hXNondegenerate.1 (fun z : ResidueVector E.w.D (F.S.N k) => lift2 (E.w.galoisConjugateBasis 1) z)
   have hp1 : prob (fun o => E.w.galoisIntegerLift 1 (F.X.X' k) o ≠
       E.w.galoisIntegerLift 1 (F.X.X k) o + ((F.S.P : ℕ) : 𝓞 L) * E.w.galoisIntegerLift 1 (remainingFamily F k (.inr ())) o) ≤ E.sc.τ / 4 := by
     rw [otherVar_inr]; exact foldToWindow F hk h4

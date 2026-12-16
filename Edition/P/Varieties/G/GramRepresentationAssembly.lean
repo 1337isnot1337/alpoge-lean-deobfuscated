@@ -47,7 +47,7 @@ theorem gram_rep_assembly : CoverAndFamilyInputs → thetaInnerProductLocalForm 
     exact ((continuousAt_const.mul (((hg _ n r O θ' 𝓗 H).2 s o).1 v w)).congr
       (eventually_of_mem (H.isOpen.mem_nhds o) fun t ht => (e t ht v w).symm)).continuousWithinAt
   · obtain ⟨r, O, θ', 𝓗, o, H, e⟩ := tg k U G F y hy
-    have e1 : ∀ t ∈ O, exists_measure_of_chart_densities d θ G t = (r : ℝ)⁻¹ ^ k * gramDet fun i => exists_bounded_bezout_coefficients (θ' t (Pi.single i 1)) := fun t ht => gramDet_of_inner_scaled fun i j => e t ht _ _
+    have e1 : ∀ t ∈ O, pairingGramDet d θ G t = (r : ℝ)⁻¹ ^ k * gramDet fun i => exists_bounded_bezout_coefficients (θ' t (Pi.single i 1)) := fun t ht => gramDet_of_inner_scaled fun i j => e t ht _ _
     have hLineAnalytic : AnalyticAt ℂ (fun s : ℂ => y + s • v) 0 := analyticAt_const.add (analyticAt_id.smul analyticAt_const)
     have e2 : deriv (fun s : ℂ => y + s • v) 0 = v := (((hasDerivAt_id (0 : ℂ)).smul_const v).const_add y).deriv.trans (one_smul _ _)
     have hLineAtZero : y + (0 : ℂ) • v = y := by rw [zero_smul, add_zero]

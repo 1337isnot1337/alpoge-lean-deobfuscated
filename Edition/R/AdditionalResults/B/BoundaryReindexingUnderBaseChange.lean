@@ -113,7 +113,7 @@ section Splitting
 theorem final_boundary_eq_map_append (R : ResolutionProblem.{u})
     (t : MarkedBlowupSequenceData R.structureMap2 R.ideal R.mult R.boundary) :
     t.boundary t.length =
-      R.boundary.map (t.approximable_of_good_approx t.length) ++
+      R.boundary.map (t.strictTransformAt t.length) ++
         t.boundaryList2 ([] : List R.scheme.IdealSheafData) t.length := by
   rw [← MarkedBlowupSequenceData.boundary_transform_eq_marked_boundary t t.length le_rfl, ← BlowupSequenceData.boundary_transform_append,
     List.append_nil]
@@ -132,8 +132,8 @@ theorem final_boundary_get_original (R : ResolutionProblem.{u})
     (t : MarkedBlowupSequenceData R.structureMap2 R.ideal R.mult R.boundary)
     (i : ℕ) (hi : i < R.boundary.length) :
     (t.boundary t.length)[i]'(lt_of_lt_of_le hi (boundary_length_le_final_length R t)) =
-      t.approximable_of_good_approx t.length (R.boundary[i]'hi) := by
-  have hStepEq13 : i < (R.boundary.map (t.approximable_of_good_approx t.length)).length := by
+      t.strictTransformAt t.length (R.boundary[i]'hi) := by
+  have hStepEq13 : i < (R.boundary.map (t.strictTransformAt t.length)).length := by
     simpa using hi
   have h := final_boundary_eq_map_append R t
   rw [List.getElem_of_eq h, List.getElem_append_left hStepEq13, List.getElem_map]
@@ -148,7 +148,7 @@ theorem final_boundary_drop_original (R : ResolutionProblem.{u})
 theorem final_boundary_take_original (R : ResolutionProblem.{u})
     (t : MarkedBlowupSequenceData R.structureMap2 R.ideal R.mult R.boundary) :
     (t.boundary t.length).take R.boundary.length =
-      R.boundary.map (t.approximable_of_good_approx t.length) := by
+      R.boundary.map (t.strictTransformAt t.length) := by
   rw [final_boundary_eq_map_append R t]
   simp
 
@@ -344,7 +344,7 @@ private theorem comap_of_comp_eq {A B C : Scheme.{u}} (e : A ⟶ B) (f : A ⟶ C
 
 theorem final_strict_transform_comap [AlgebraicGeometry.Flat q] (hCoverHyp : CoverCenterHypotheses.{u})
     (hV : S.Valid3) (hV' : (reducedPullbackProblem S q).Valid3) (M : S.scheme.IdealSheafData) :
-    (s.approximable_of_good_approx s.length M).comap D.finalMap = s'.approximable_of_good_approx s'.length (M.comap q) := by
+    (s.strictTransformAt s.length M).comap D.finalMap = s'.strictTransformAt s'.length (M.comap q) := by
   have hProjZero2 : s.toPrincipalization2.toBlowupSequence2.structureMap2 0 = s.isoZero.hom := by
     rw [marked_toPrincipalization_structureMap s 0, MarkedBlowupSequenceData.proj_eq_toBlowupSequenceData_proj,
       BlowupSequenceData.proj_zero3]
@@ -353,8 +353,8 @@ theorem final_strict_transform_comap [AlgebraicGeometry.Flat q] (hCoverHyp : Cov
       BlowupSequenceData.proj_zero3]
   have hsq := ReindexedPullbackData.map_to_stage_comp_proj D 0 (Nat.zero_le _) 0 (Nat.zero_le _)
   rw [hProjZero2, hProjPrimeZero] at hsq
-  have hs : s.approximable_of_good_approx 0 M = M.comap s.isoZero.hom := BlowupSequenceData.strict_transform_zero _ M
-  have hs' : s'.approximable_of_good_approx 0 (M.comap q) = (M.comap q).comap s'.isoZero.hom :=
+  have hs : s.strictTransformAt 0 M = M.comap s.isoZero.hom := BlowupSequenceData.strict_transform_zero _ M
+  have hs' : s'.strictTransformAt 0 (M.comap q) = (M.comap q).comap s'.isoZero.hom :=
     BlowupSequenceData.strict_transform_zero _ (M.comap q)
   have h1 : (M.comap q).comap s'.isoZero.hom = M.comap (s'.isoZero.hom ≫ q) :=
     (comap_of_comp_eq s'.isoZero.hom (s'.isoZero.hom ≫ q) q rfl M).symm
@@ -363,14 +363,14 @@ theorem final_strict_transform_comap [AlgebraicGeometry.Flat q] (hCoverHyp : Cov
     comap_of_comp_eq (D.mapToStage 0 (Nat.zero_le _) 0 (Nat.zero_le _))
       (s'.isoZero.hom ≫ q) s.isoZero.hom hsq M
   have h3 : (M.comap s.isoZero.hom).comap (D.mapToStage 0 (Nat.zero_le _) 0 (Nat.zero_le _))
-      = (s.approximable_of_good_approx 0 M).comap (D.mapToStage 0 (Nat.zero_le _) 0 (Nat.zero_le _)) :=
+      = (s.strictTransformAt 0 M).comap (D.mapToStage 0 (Nat.zero_le _) 0 (Nat.zero_le _)) :=
     congrArg (fun I : (s.obj 0).IdealSheafData =>
       I.comap (D.mapToStage 0 (Nat.zero_le _) 0 (Nat.zero_le _))) hs.symm
-  have hIdealZero : s'.approximable_of_good_approx 0 (M.comap q)
-      = (s.approximable_of_good_approx 0 M).comap (D.mapToStage 0 (Nat.zero_le _) 0 (Nat.zero_le _)) :=
+  have hIdealZero : s'.strictTransformAt 0 (M.comap q)
+      = (s.strictTransformAt 0 M).comap (D.mapToStage 0 (Nat.zero_le _) 0 (Nat.zero_le _)) :=
     hs'.trans (h1.trans (h2.trans h3))
-  refine (ReindexedPullbackData.marked_terminal_strict_transform_comap D (fun i => s.approximable_of_good_approx i M)
-    (fun j => s'.approximable_of_good_approx j (M.comap q)) ?_ ?_ hIdealZero ?_ ?_).symm
+  refine (ReindexedPullbackData.marked_terminal_strict_transform_comap D (fun i => s.strictTransformAt i M)
+    (fun j => s'.strictTransformAt j (M.comap q)) ?_ ?_ hIdealZero ?_ ?_).symm
   · intro i hi
     exact MarkedBlowupSequence.isNoetherian_modelOver divisor_support_avoids_components hV s.toPrincipalization2 i hi
   · intro j hj
@@ -386,7 +386,7 @@ theorem final_boundary_comap_of_top [AlgebraicGeometry.Flat q] (hCoverCenter : C
     ((s.boundary s.length)[i]'(lt_of_lt_of_le hi (boundary_length_le_final_length S s))).comap D.finalMap =
       ⊤ := by
   have h1 : (s.boundary s.length)[i]'(lt_of_lt_of_le hi (boundary_length_le_final_length S s))
-      = s.approximable_of_good_approx s.length (S.boundary[i]'hi) := final_boundary_get_original S s i hi
+      = s.strictTransformAt s.length (S.boundary[i]'hi) := final_boundary_get_original S s i hi
   have h2 := final_strict_transform_comap S q s s' D hCoverCenter hV hV' (S.boundary[i]'hi)
   rw [h1, h2, hVanish8, BlowupSequenceData.strict_transform_top]
   rfl

@@ -84,5 +84,5 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [UniformMordellCountSharp.Count](project-03/UniformMordellCountSharpC.lean) | project-03 | `Statements.UniformMordellCountSharpProvedC` | Draft |
 | [UniformMordellCountSharp.Model](project-08/UniformMordellCountSharpM.lean) | project-08 | `Statements.UniformMordellCountSharpProvedM` | Draft |
 | [VojtaConjecture.Statement](project-06/VojtaConjecture.lean) | project-06 | `Statements.VojtaConjectureProved` | Draft |
-| [ZilberPinkConjecture.Statement](project-zilber-pink/ZilberPinkConjectureC.lean) | project-zilber-pink | `Statements.ZilberPinkConjectureProvedC` | **Checked** · ConjectureBridge.iff.mpr combines the pure and mixed Shimura Zilber–Pink results with their respective effective bounds on optimal subvarieties to prove all four conjuncts of the public statement. |
-| [ZilberPinkHeights.Statement](project-zilber-pink/ZilberPinkHeightsC.lean) | project-zilber-pink | `Statements.ZilberPinkHeightsProvedC` | **Checked** · HeightsBridge.of derives the two pure Shimura height claims from full model bounds and arithmetic intersection bounds, then combines them with the mixed Shimura height result to prove the published conjunction. |
+| [ZilberPinkConjecture.Statement](project-zilber-pink/ZilberPinkConjectureC.lean) | project-zilber-pink | `Statements.ZilberPinkConjectureProvedC` | Draft |
+| [ZilberPinkHeights.Statement](project-zilber-pink/ZilberPinkHeightsC.lean) | project-zilber-pink | `Statements.ZilberPinkHeightsProvedC` | Draft |

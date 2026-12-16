@@ -20,10 +20,10 @@ theorem hasFrameWitness_of_foundations : CoreFoundations → HasFrameWitness := 
     have := congrArg (aeval x) (hG j).sum_X_mul_pderiv
     rw [map_nsmul, z, smul_zero, map_sum] at this
     exact (Finset.sum_congr rfl fun i _ => by rw [map_mul, aeval_X, mul_comm]).trans this) fun j a => (chain_of_normal (D a) x (G j)).symm.trans (by rw [z, map_zero])
-  have hDetEval : ∀ ι κ, aeval x (exists_eval_det_ne_zero_of_indep G ι κ) = ρ ι * Δ κ := fun ι κ => (AlgHom.map_det _ _).trans ((h κ).1 ι)
+  have hDetEval : ∀ ι κ, aeval x (jacobianMinor G ι κ) = ρ ι * Δ κ := fun ι κ => (AlgHom.map_det _ _).trans ((h κ).1 ι)
   have ch : ∀ (O : ValuationSubring R) l, Over k O → x l ≠ 0 → (∀ j, x j / x l ∈ O) → ∃ (S : Fin n → Fin N) (ι₀ : _) (κ : Fin (N - (n + 1)) → Fin N),
-      (∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S) ∧ O.valuation (aeval ((x l)⁻¹ • x) (exists_eval_det_ne_zero_of_indep G ι₀ κ)) = 1 ∧ ∀ ι, O.valuation (aeval ((x l)⁻¹ • x) (exists_eval_det_ne_zero_of_indep G ι κ)) ≤ 1 ∧
-        O.valuation (aeval ((x l)⁻¹ • x) (exists_eval_det_ne_zero_of_indep G ι κ)) = O.valuation (ρ ι * x l ^ (n + 1) / x l ^ ((N - (n + 1)) * (d - 1))) *
+      (∀ i, i ∈ Set.range κ ↔ i ≠ l ∧ i ∉ Set.range S) ∧ O.valuation (aeval ((x l)⁻¹ • x) (jacobianMinor G ι₀ κ)) = 1 ∧ ∀ ι, O.valuation (aeval ((x l)⁻¹ • x) (jacobianMinor G ι κ)) ≤ 1 ∧
+        O.valuation (aeval ((x l)⁻¹ • x) (jacobianMinor G ι κ)) = O.valuation (ρ ι * x l ^ (n + 1) / x l ^ ((N - (n + 1)) * (d - 1))) *
           O.valuation (DerivationHeights.Frame2.J.map_log_jacobian_det D fun b => x (S b) / x l) := fun O l hAlgMem6 hlPos8 m => by
     have ev : ∀ p : Poly2 N k, ((eval₂ ((algebraMap k R).codRestrict O hAlgMem6) (fun j => ⟨_, m j⟩) p : O) : R) = aeval ((x l)⁻¹ • x) p := fun p =>
       (eval₂_comp_left O.subtype _ _ p).trans (congrArg (eval₂ (algebraMap k R) · p) (_root_.funext fun j => div_eq_inv_mul _ _))
@@ -31,7 +31,7 @@ theorem hasFrameWitness_of_foundations : CoreFoundations → HasFrameWitness := 
       fun j => Subtype.ext ((ev _).trans ((aeval_smul_of_isHomogeneous23 (hG j) _ x).trans (by rw [z, mul_zero]; rfl)))
     refine ⟨S, ι₀, κ, c, by rw [← ev]; exact (O.valuation_eq_one_iff _).1 u, fun ι => ⟨by rw [← ev]; exact O.valuation_le_one _, ?_⟩⟩
     obtain ⟨s, t⟩ := (h κ).2 l S hlPos8 c
-    have a : aeval ((x l)⁻¹ • x) (exists_eval_det_ne_zero_of_indep G ι κ) = (x l)⁻¹ ^ ((N - (n + 1)) * (d - 1)) * aeval x (exists_eval_det_ne_zero_of_indep G ι κ) := det_aeval_smul_eq_pow (fun i j => (hG (ι i)).pderiv) _ x
+    have a : aeval ((x l)⁻¹ • x) (jacobianMinor G ι κ) = (x l)⁻¹ ^ ((N - (n + 1)) * (d - 1)) * aeval x (jacobianMinor G ι κ) := det_aeval_smul_eq_pow (fun i j => (hG (ι i)).pderiv) _ x
     have b : O.valuation (Δ κ) = O.valuation (x l ^ (n + 1) * DerivationHeights.Frame2.J.map_log_jacobian_det D fun b => x (S b) / x l) := by
       rw [DerivationHeights.Frame2.J.map_log_jacobian_det, t]
       rcases Int.units_eq_one_or s with rfl | rfl <;> simp

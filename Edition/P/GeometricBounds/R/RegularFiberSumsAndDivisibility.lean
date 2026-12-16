@@ -59,8 +59,8 @@ theorem IsLocallyBoundedRegular.pow (hM : RegularFunctionFacts) (hS : (planeCurv
   | succ n ih => exact pow_succ h n ▸ ih.mul hM hS hh
 
 theorem IsLocallyBoundedRegular.exists_poly_sum_over_fiber (hM : RegularFunctionFacts) (hS : (planeCurvePropagation u Δ).IsFiniteCover) (hL : DetectsSeparableFibers u Δ) (hk : 0 < k)
-    (hn : ∀ T, (u.F T).Separable → (u.saturated_of_lift_base {T}).ncard = k) {h : ℂ × ℂ → ℂ} (hh : IsLocallyBoundedRegular u Δ h) :
-    ∃ q : ℂ[X], ∀ T, (u.F T).Separable → ∑ᶠ z ∈ u.saturated_of_lift_base {T}, h z = q.eval T := by
+    (hn : ∀ T, (u.F T).Separable → (u.separableRootLocus {T}).ncard = k) {h : ℂ × ℂ → ℂ} (hh : IsLocallyBoundedRegular u Δ h) :
+    ∃ q : ℂ[X], ∀ T, (u.F T).Separable → ∑ᶠ z ∈ u.separableRootLocus {T}, h z = q.eval T := by
   obtain ⟨a, P, hP⟩ := (hM 1 _ _ hS).2.2.2.1 h hh.1
   let π : MvPolynomial (Fin 1) ℂ →ₐ[ℂ] ℂ[X] := MvPolynomial.aeval fun _ => X
   have hπ : ∀ Q T, (π Q).eval T = MvPolynomial.eval (fun _ => T) Q := fun Q T => by
@@ -72,7 +72,7 @@ theorem IsLocallyBoundedRegular.exists_poly_sum_over_fiber (hM : RegularFunction
   have hΔ : π Δ ≠ 0 := fun h0 => hS.1 (MvPolynomial.funext fun ξ => by
     rw [show ξ = fun _ => ξ 0 from funext fun i => by rw [Subsingleton.elim i 0], map_zero]
     exact (hπ Δ _).symm.trans (by rw [h0, eval_zero]))
-  have hfin : ∀ T, (u.saturated_of_lift_base {T}).Finite := fun T => cover_fiber_eq_curve_fiber u Δ (fun _ => T) ▸ hS.2.2.2 fun _ => T
+  have hfin : ∀ T, (u.separableRootLocus {T}).Finite := fun T => cover_fiber_eq_curve_fiber u Δ (fun _ => T) ▸ hS.2.2.2 fun _ => T
   have hcard : ∀ T, (u.F T).Separable → (hfin T).toFinset.card = k := fun T hT =>
     (ncard_eq_toFinset_card _ (hfin T)).symm.trans (hn T hT)
   have hsum : ∀ T, (u.F T).Separable →

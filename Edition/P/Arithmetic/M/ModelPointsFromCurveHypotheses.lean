@@ -110,11 +110,11 @@ theorem model_points_statement_of_axioms : RelativeHeightBoundsOfCurveFacts := b
       have h2 := (PlaceOrders2.order_add_of_higher hL P hsZeroNe h0 hgt).2
       rw [hs, sub_eq_add_neg, h2]
       omega
-  have hBetweenEq : ∀ P, isBetweenAt_of_affine k s P = P.order3 s := principal_divisor_apply2 hL.finiteSupport2 hs0
-  refine ⟨s, ?_, s', hsPrimeMem2, (isBetweenAt_of_affine k s + E).support, hs0, hsPrimeProp, ?_, ?_⟩
+  have hBetweenEq : ∀ P, principalDivisor k s P = P.order3 s := principal_divisor_apply2 hL.finiteSupport2 hs0
+  refine ⟨s, ?_, s', hsPrimeMem2, (principalDivisor k s + E).support, hs0, hsPrimeProp, ?_, ?_⟩
   · rw [hs]
     exact U.sub_mem hsZeroMem (U.smul_mem c hsPrimeMem2)
-  · have hWeightEq : (isBetweenAt_of_affine k s + E).indexWeight = E.indexWeight := by
+  · have hWeightEq : (principalDivisor k s + E).indexWeight = E.indexWeight := by
       rw [Divisor2.degree_add3, hL.gluingBound k F s hs0, zero_add]
     rw [← hWeightEq, Divisor2.indexWeight, Finsupp.sum, Finset.card_eq_sum_ones]
     push_cast

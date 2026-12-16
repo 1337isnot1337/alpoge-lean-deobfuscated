@@ -34,7 +34,7 @@ theorem exists_independent_residue_complement {w : Setup2 L} {c₂ cF : ℕ} {sc
       exact dvd_pow_self _ hKNeZero
     exact h1.trans ((dvd_pow_self _ two_ne_zero).trans hN.2.1)
   let φ : ResidueVector w.D N →+ algClosureZMod p.1.P :=
-    { toFun := fun x => ∑ c, ZMod.castHom hPN (algClosureZMod p.1.P) (x c) * p.1.ι (w.right_independent_of_basis_change 1 c)
+    { toFun := fun x => ∑ c, ZMod.castHom hPN (algClosureZMod p.1.P) (x c) * p.1.ι (w.galoisConjugateBasis 1 c)
       map_zero' := by simp
       map_add' := by
         intro x y

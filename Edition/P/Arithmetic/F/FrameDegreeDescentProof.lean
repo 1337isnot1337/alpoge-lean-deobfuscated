@@ -94,10 +94,10 @@ theorem frame_degree_descent : FrameDegreeDescentStep := by
     · rw [adjoin_simple_le_iff]
       have h1 := add_mem (mem_adjoin_simple_self k t') (IntermediateField.algebraMap_mem k⟮t'⟯ c)
       rwa [htPrimeDef3, sub_add_cancel] at h1
-  have key : (isBetweenAt_of_affine k x).poleDegree ≤ (isBetweenAt_of_affine k t').poleDegree := by
+  have key : (principalDivisor k x).poleDegree ≤ (principalDivisor k t').poleDegree := by
     simp only [Divisor2.poleDegree, Finsupp.sum]
-    have hNegPartSumLe : ∑ P ∈ (isBetweenAt_of_affine k x).support, max 0 (-(isBetweenAt_of_affine k x P)) ≤
-        ∑ P ∈ (isBetweenAt_of_affine k x).support, ∑ Q ∈ S P, max 0 (-Q.order3 t') := by
+    have hNegPartSumLe : ∑ P ∈ (principalDivisor k x).support, max 0 (-(principalDivisor k x P)) ≤
+        ∑ P ∈ (principalDivisor k x).support, ∑ Q ∈ S P, max 0 (-Q.order3 t') := by
       apply Finset.sum_le_sum
       intro P _
       rw [principal_divisor_apply2 hCProp hx0 P, hValEq P]
@@ -105,25 +105,25 @@ theorem frame_degree_descent : FrameDegreeDescentStep := by
       · exact Finset.sum_nonneg (fun Q _ => le_max_left _ _)
       · rw [← Finset.sum_neg_distrib]
         exact Finset.sum_le_sum (fun Q _ => le_max_right _ _)
-    have hdisj : ((isBetweenAt_of_affine k x).support : Set (Place5 k F)).PairwiseDisjoint S := by
+    have hdisj : ((principalDivisor k x).support : Set (Place5 k F)).PairwiseDisjoint S := by
       intro P _ P' _ hNonzero
       rw [Function.onFun, Finset.disjoint_left]
       intro Q hQ hQ'
       exact hNonzero (((hS P Q).2 hQ).symm.trans ((hS P' Q).2 hQ'))
     rw [← Finset.sum_biUnion hdisj] at hNegPartSumLe
     refine hNegPartSumLe.trans ?_
-    have hSumFilterNe := Finset.sum_filter_of_ne (s := (isBetweenAt_of_affine k x).support.biUnion S)
-      (f := fun Q => max 0 (-Q.order3 t')) (p := fun Q => Q ∈ (isBetweenAt_of_affine k t').support) (by
+    have hSumFilterNe := Finset.sum_filter_of_ne (s := (principalDivisor k x).support.biUnion S)
+      (f := fun Q => max 0 (-Q.order3 t')) (p := fun Q => Q ∈ (principalDivisor k t').support) (by
         intro Q _ hQ
         rw [Finsupp.mem_support_iff, principal_divisor_apply2 hCProp hTPrimeNe Q]
         intro h0
         rw [h0] at hQ
         simp at hQ)
     rw [← hSumFilterNe]
-    calc _ ≤ ∑ Q ∈ (isBetweenAt_of_affine k t').support, max 0 (-Q.order3 t') :=
+    calc _ ≤ ∑ Q ∈ (principalDivisor k t').support, max 0 (-Q.order3 t') :=
           Finset.sum_le_sum_of_subset_of_nonneg (fun Q hQ => (Finset.mem_filter.1 hQ).2)
             (fun Q _ _ => le_max_left _ _)
-      _ = ∑ Q ∈ (isBetweenAt_of_affine k t').support, max 0 (-(isBetweenAt_of_affine k t' Q)) :=
+      _ = ∑ Q ∈ (principalDivisor k t').support, max 0 (-(principalDivisor k t' Q)) :=
           Finset.sum_congr rfl (fun Q _ => by rw [principal_divisor_apply2 hCProp hTPrimeNe Q])
   rw [← hadj]
   have h := key

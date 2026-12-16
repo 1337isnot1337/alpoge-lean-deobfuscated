@@ -115,20 +115,20 @@ theorem exists_common_denominator26 {K E α : Type} [Field K] [Field E] [Algebra
       · rw [mul_comm d c, mul_assoc]; exact Subalgebra.mul_mem _ hc (hdu k hk)
 
 theorem exists_uniformizer_residue_zero (v : IndexSet κ Φ) :
-    ∃ t : placeRing v, (t : Φ) = v.exists_uniform_multiplier_of_lifts ∧ IsLocalRing.residue (placeRing v) t = 0 := by
-  have hlt : v.val v.exists_uniform_multiplier_of_lifts < 1 := by
+    ∃ t : placeRing v, (t : Φ) = v.uniformizer ∧ IsLocalRing.residue (placeRing v) t = 0 := by
+  have hlt : v.val v.uniformizer < 1 := by
     rw [v.val_uniformizer, ← WithZero.exp_zero, WithZero.exp_lt_exp]; norm_num
-  have hmem : v.exists_uniform_multiplier_of_lifts ∈ placeRing v := by
+  have hmem : v.uniformizer ∈ placeRing v := by
     rw [Valuation.mem_valuationSubring_iff]; exact hlt.le
-  refine ⟨⟨v.exists_uniform_multiplier_of_lifts, hmem⟩, rfl, ?_⟩
+  refine ⟨⟨v.uniformizer, hmem⟩, rfl, ?_⟩
   rw [IsLocalRing.residue_eq_zero_iff, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
   intro hu
   obtain ⟨w, hw⟩ := hu.exists_right_inv
-  have h1 : v.val v.exists_uniform_multiplier_of_lifts * v.val (w : Φ) = 1 := by
+  have h1 : v.val v.uniformizer * v.val (w : Φ) = 1 := by
     have := congrArg (fun a : placeRing v => v.val (a : Φ)) hw
     simpa [map_mul] using this
   have h2 : v.val (w : Φ) ≤ 1 := (Valuation.mem_valuationSubring_iff _ _).1 w.2
-  have h3 : v.val v.exists_uniform_multiplier_of_lifts * v.val (w : Φ) ≤ v.val v.exists_uniform_multiplier_of_lifts := mul_le_of_le_one_right' h2
+  have h3 : v.val v.uniformizer * v.val (w : Φ) ≤ v.val v.uniformizer := mul_le_of_le_one_right' h2
   rw [h1] at h3
   exact absurd (lt_of_le_of_lt h3 hlt) (lt_irrefl 1)
 
@@ -476,8 +476,8 @@ theorem val_eq_of_ord_eq {k k' E F : Type} [Field k] [Field k'] [Field E] [Field
 
 theorem order_image_eq {k k' E F : Type} [Field k] [Field k'] [Field E] [Field F] [Algebra k E]
     [Algebra k' F] (j : E → F) (hj0 : j 0 = 0) (hj : ∀ x, x ≠ 0 → j x ≠ 0) (w : IndexSet k' F) (v : IndexSet k E)
-    (h : ∀ x, w.ord2 (j x) = v.ord2 x) (a : Finset E) : exists_prime_valuation_of_not_integral w (a.image j) = exists_prime_valuation_of_not_integral v a := by
-  unfold exists_prime_valuation_of_not_integral
+    (h : ∀ x, w.ord2 (j x) = v.ord2 x) (a : Finset E) : logSupValuation w (a.image j) = logSupValuation v a := by
+  unfold logSupValuation
   rw [Finset.sup_image]
   congr 1
   exact Finset.sup_congr rfl fun x _ => val_eq_of_ord_eq j hj0 hj w v h x
@@ -491,8 +491,8 @@ theorem finsum_eq_finsum_subtype {α : Type} (f : α → ℤ) (s : Set α) (h : 
     finsum_mem_support]
 
 theorem intersection_number_cons_eq_finsum (hl : ∀ c ∈ l, HasNonzeroElement c) (ha : HasNonzeroElement a) (ht : Algebra.trdeg κ Φ = (l.length + 1 : ℕ)) :
-    {v : IndexSet κ Φ | wt l v ≠ 0 ∧ exists_prime_valuation_of_not_integral v a ≠ 0}.Finite ∧
-      (intersectionIndex κ (a :: l) : ℤ) = ∑ᶠ v : IndexSet κ Φ, (wt l v : ℤ) * exists_prime_valuation_of_not_integral v a := by
+    {v : IndexSet κ Φ | wt l v ≠ 0 ∧ logSupValuation v a ≠ 0}.Finite ∧
+      (intersectionIndex κ (a :: l) : ℤ) = ∑ᶠ v : IndexSet κ Φ, (wt l v : ℤ) * logSupValuation v a := by
   obtain ⟨L, _, _, j, lam, hs⟩ := exists_genericRel (κ := κ) (Φ := Φ) (σ := Σ i : Fin l.length, (l.get i))
     (ι := Fin l.length) Sigma.fst (fun s => (s.2 : Φ)) (by
       intro i
@@ -535,17 +535,17 @@ theorem intersection_number_cons_eq_finsum (hl : ∀ c ∈ l, HasNonzeroElement 
     exact ⟨j y, Finset.mem_image_of_mem _ hy, (map_ne_zero j).2 hy0⟩
   obtain ⟨hfin, hsum⟩ := intersectionIndex_singleton_eq_finsum (κ := adjoin κ (Set.range lam)) (Φ := L) hK1 hCommonBases
   have hP : ∀ (w : IndexSet (adjoin κ (Set.range lam)) L) (v : IndexSet κ Φ), (∀ x, w.ord2 (j x) = v.ord2 x) →
-      exists_prime_valuation_of_not_integral w (a.image j) = exists_prime_valuation_of_not_integral v a := fun w v h =>
+      logSupValuation w (a.image j) = logSupValuation v a := fun w v h =>
     order_image_eq (⇑j) (map_zero j) (fun x hx => (map_ne_zero j).2 hx) w v h a
-  have hex : ∀ w : IndexSet (adjoin κ (Set.range lam)) L, exists_prime_valuation_of_not_integral w (a.image j) ≠ 0 → ∃ x, w.ord2 (j x) ≠ 0 := by
+  have hex : ∀ w : IndexSet (adjoin κ (Set.range lam)) L, logSupValuation w (a.image j) ≠ 0 → ∃ x, w.ord2 (j x) ≠ 0 := by
     intro w hw
     obtain ⟨y, hy, -, hyo⟩ := exists_mem_order_eq_neg w hCommonBases
     obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 hy
     exact ⟨x, by rw [hyo]; exact neg_ne_zero.2 hw⟩
-  have hPlaceFin := fun (w : {w : IndexSet (adjoin κ (Set.range lam)) L | exists_prime_valuation_of_not_integral w (a.image j) ≠ 0}) =>
+  have hPlaceFin := fun (w : {w : IndexSet (adjoin κ (Set.range lam)) L | logSupValuation w (a.image j) ≠ 0}) =>
     hs.stageFactor hl hL ht hi w.1 (hex w.1 w.2)
-  let e : {w : IndexSet (adjoin κ (Set.range lam)) L | exists_prime_valuation_of_not_integral w (a.image j) ≠ 0} →
-      {v : IndexSet κ Φ | wt l v ≠ 0 ∧ exists_prime_valuation_of_not_integral v a ≠ 0} := fun w =>
+  let e : {w : IndexSet (adjoin κ (Set.range lam)) L | logSupValuation w (a.image j) ≠ 0} →
+      {v : IndexSet κ Φ | wt l v ≠ 0 ∧ logSupValuation v a ≠ 0} := fun w =>
     ⟨(hPlaceFin w).choose, by
       obtain ⟨h1, h2, -⟩ := (hPlaceFin w).choose_spec
       exact ⟨h1, by rw [← hP w.1 _ h2]; exact w.2⟩⟩
@@ -561,24 +561,24 @@ theorem intersection_number_cons_eq_finsum (hl : ∀ c ∈ l, HasNonzeroElement 
   have hsurj : Function.Surjective e := by
     intro v
     obtain ⟨-, w, hw, -⟩ := hs.independent_and_exists_place_of_weight_ne hl hL v.1 v.2.1
-    have hValNe : exists_prime_valuation_of_not_integral w (a.image j) ≠ 0 := by rw [hP w v.1 hw]; exact v.2.2
+    have hValNe : logSupValuation w (a.image j) ≠ 0 := by rw [hP w v.1 hw]; exact v.2.2
     refine ⟨⟨w, hValNe⟩, Subtype.ext ?_⟩
     obtain ⟨-, h2, -⟩ := (hPlaceFin ⟨w, hValNe⟩).choose_spec
     exact place_ext_of_ord _ _ fun x => by rw [← h2 x, hw x]
-  have : Finite {w : IndexSet (adjoin κ (Set.range lam)) L | exists_prime_valuation_of_not_integral w (a.image j) ≠ 0} := hfin.to_subtype
+  have : Finite {w : IndexSet (adjoin κ (Set.range lam)) L | logSupValuation w (a.image j) ≠ 0} := hfin.to_subtype
   refine ⟨Set.finite_coe_iff.1 (Finite.of_surjective e hsurj), ?_⟩
   rw [happ, hsum,
-    finsum_eq_finsum_subtype _ {w : IndexSet (adjoin κ (Set.range lam)) L | exists_prime_valuation_of_not_integral w (a.image j) ≠ 0}
+    finsum_eq_finsum_subtype _ {w : IndexSet (adjoin κ (Set.range lam)) L | logSupValuation w (a.image j) ≠ 0}
       (fun w hw => right_ne_zero_of_mul hw),
-    finsum_eq_finsum_subtype _ {v : IndexSet κ Φ | wt l v ≠ 0 ∧ exists_prime_valuation_of_not_integral v a ≠ 0}
+    finsum_eq_finsum_subtype _ {v : IndexSet κ Φ | wt l v ≠ 0 ∧ logSupValuation v a ≠ 0}
       (fun v hWitness => ⟨Nat.cast_ne_zero.1 (left_ne_zero_of_mul hWitness), right_ne_zero_of_mul hWitness⟩)]
   refine finsum_eq_of_bijective e ⟨hinj, hsurj⟩ fun w => ?_
   obtain ⟨h1, h2, u⟩ := (hPlaceFin w).choose_spec
   obtain ⟨-, w', hw', hfr⟩ := hs.independent_and_exists_place_of_weight_ne hl hL (hPlaceFin w).choose h1
   have hEq2 := u w' hw'
   subst hEq2
-  show (Module.finrank (adjoin κ (Set.range lam)) (ControlData w.1) : ℤ) * exists_prime_valuation_of_not_integral w.1 (a.image j) =
-    (wt l (hPlaceFin w).choose : ℤ) * exists_prime_valuation_of_not_integral (hPlaceFin w).choose a
+  show (Module.finrank (adjoin κ (Set.range lam)) (ControlData w.1) : ℤ) * logSupValuation w.1 (a.image j) =
+    (wt l (hPlaceFin w).choose : ℤ) * logSupValuation (hPlaceFin w).choose a
   rw [hfr, hP w.1 _ h2]
 theorem has_nonzero_mul (a b : Finset Φ) (ha : HasNonzeroElement a) (hb : HasNonzeroElement b) : HasNonzeroElement (a * b) := by
   obtain ⟨x, hx, hx0⟩ := ha
@@ -591,12 +591,12 @@ theorem intersection_number_mul_cons (hl : ∀ c ∈ l, HasNonzeroElement c) (ha
   · obtain ⟨fab, hSumAB⟩ := intersection_number_cons_eq_finsum hl hab ht
     obtain ⟨fa, hFinsumEq2⟩ := intersection_number_cons_eq_finsum hl ha ht
     obtain ⟨fb, expansionSize⟩ := intersection_number_cons_eq_finsum hl hb ht
-    have hSupportFinA : (Function.support fun v : IndexSet κ Φ => (wt l v : ℤ) * exists_prime_valuation_of_not_integral v a).Finite := by
+    have hSupportFinA : (Function.support fun v : IndexSet κ Φ => (wt l v : ℤ) * logSupValuation v a).Finite := by
       refine fa.subset ?_
       intro v hWitness
       simp only [Function.mem_support, ne_eq, mul_eq_zero, not_or] at hWitness
       exact ⟨by exact_mod_cast hWitness.1, hWitness.2⟩
-    have hSupportFinB : (Function.support fun v : IndexSet κ Φ => (wt l v : ℤ) * exists_prime_valuation_of_not_integral v b).Finite := by
+    have hSupportFinB : (Function.support fun v : IndexSet κ Φ => (wt l v : ℤ) * logSupValuation v b).Finite := by
       refine fb.subset ?_
       intro v hWitness
       simp only [Function.mem_support, ne_eq, mul_eq_zero, not_or] at hWitness
@@ -609,8 +609,8 @@ theorem intersection_number_mul_cons (hl : ∀ c ∈ l, HasNonzeroElement c) (ha
   · have h1 : ∀ c : Finset Φ, intersectionIndex κ (c :: l) = 0 := fun c =>
       intersection_number_eq_zero_of_trdeg_ne (by simpa [List.length_cons] using ht)
     rw [h1, h1, h1]
-theorem order_singleton_eq_neg (v : IndexSet κ Φ) (g : Φ) : exists_prime_valuation_of_not_integral v ({g} : Finset Φ) = -v.ord2 g := by
-  simp [exists_prime_valuation_of_not_integral, IndexSet.ord2]
+theorem order_singleton_eq_neg (v : IndexSet κ Φ) (g : Φ) : logSupValuation v ({g} : Finset Φ) = -v.ord2 g := by
+  simp [logSupValuation, IndexSet.ord2]
 
 theorem finsum_weighted_ord_eq_zero (hl : ∀ c ∈ l, HasNonzeroElement c) (ht : Algebra.trdeg κ Φ = (l.length + 1 : ℕ)) (g : Φ) :
     {v : IndexSet κ Φ | wt l v ≠ 0 ∧ v.ord2 g ≠ 0}.Finite ∧ ∑ᶠ v : IndexSet κ Φ, (wt l v : ℤ) * v.ord2 g = 0 := by
@@ -625,20 +625,20 @@ theorem finsum_weighted_ord_eq_zero (hl : ∀ c ∈ l, HasNonzeroElement c) (ht 
     linarith
 
 theorem intersection_number_le_of_order_bound (hl : ∀ c ∈ l, HasNonzeroElement c) (ha : HasNonzeroElement a) (hb : HasNonzeroElement b) (p q : ℕ) (g : Φ)
-    (h : ∀ v : IndexSet κ Φ, p * exists_prime_valuation_of_not_integral v a ≤ q * exists_prime_valuation_of_not_integral v b + v.ord2 g) : p * intersectionIndex κ (a :: l) ≤ q * intersectionIndex κ (b :: l) := by
+    (h : ∀ v : IndexSet κ Φ, p * logSupValuation v a ≤ q * logSupValuation v b + v.ord2 g) : p * intersectionIndex κ (a :: l) ≤ q * intersectionIndex κ (b :: l) := by
   by_cases ht : Algebra.trdeg κ Φ = (l.length + 1 : ℕ)
   · obtain ⟨hfa, hsa⟩ := intersection_number_cons_eq_finsum hl ha ht
     obtain ⟨hfb, hsb⟩ := intersection_number_cons_eq_finsum hl hb ht
     obtain ⟨hfg, hsg⟩ := finsum_weighted_ord_eq_zero hl ht g
     let S := (hfa.union (hfb.union hfg)).toFinset
-    have hSupportCases : ∀ v : IndexSet κ Φ, (wt l v ≠ 0 ∧ exists_prime_valuation_of_not_integral v a ≠ 0) ∨ (wt l v ≠ 0 ∧ exists_prime_valuation_of_not_integral v b ≠ 0) ∨
+    have hSupportCases : ∀ v : IndexSet κ Φ, (wt l v ≠ 0 ∧ logSupValuation v a ≠ 0) ∨ (wt l v ≠ 0 ∧ logSupValuation v b ≠ 0) ∨
         (wt l v ≠ 0 ∧ v.ord2 g ≠ 0) → v ∈ S := fun v hWitness => by
       rw [Set.Finite.mem_toFinset]; exact hWitness
     have sub : ∀ f : IndexSet κ Φ → ℤ, (∀ v, f v ≠ 0 → v ∈ S) → ∑ᶠ v, f v = ∑ v ∈ S, f v := fun f hf =>
       finsum_eq_sum_of_support_subset f (fun v hWitness => Finset.mem_coe.2 (hf v hWitness))
-    have hFinsumEq2 : ∑ᶠ v : IndexSet κ Φ, (wt l v : ℤ) * exists_prime_valuation_of_not_integral v a = ∑ v ∈ S, (wt l v : ℤ) * exists_prime_valuation_of_not_integral v a :=
+    have hFinsumEq2 : ∑ᶠ v : IndexSet κ Φ, (wt l v : ℤ) * logSupValuation v a = ∑ v ∈ S, (wt l v : ℤ) * logSupValuation v a :=
       sub _ fun v hWitness => hSupportCases v (Or.inl ⟨by exact_mod_cast left_ne_zero_of_mul hWitness, right_ne_zero_of_mul hWitness⟩)
-    have expansionSize : ∑ᶠ v : IndexSet κ Φ, (wt l v : ℤ) * exists_prime_valuation_of_not_integral v b = ∑ v ∈ S, (wt l v : ℤ) * exists_prime_valuation_of_not_integral v b :=
+    have expansionSize : ∑ᶠ v : IndexSet κ Φ, (wt l v : ℤ) * logSupValuation v b = ∑ v ∈ S, (wt l v : ℤ) * logSupValuation v b :=
       sub _ fun v hWitness => hSupportCases v (Or.inr (Or.inl ⟨by exact_mod_cast left_ne_zero_of_mul hWitness, right_ne_zero_of_mul hWitness⟩))
     have eg : ∑ᶠ v : IndexSet κ Φ, (wt l v : ℤ) * v.ord2 g = ∑ v ∈ S, (wt l v : ℤ) * v.ord2 g :=
       sub _ fun v hWitness => hSupportCases v (Or.inr (Or.inr ⟨by exact_mod_cast left_ne_zero_of_mul hWitness, right_ne_zero_of_mul hWitness⟩))
@@ -646,13 +646,13 @@ theorem intersection_number_le_of_order_bound (hl : ∀ c ∈ l, HasNonzeroEleme
     have key : ((p * intersectionIndex κ (a :: l) : ℕ) : ℤ) ≤ ((q * intersectionIndex κ (b :: l) : ℕ) : ℤ) := by
       push_cast
       rw [hsa, hsb, hFinsumEq2, expansionSize, Finset.mul_sum, Finset.mul_sum]
-      calc ∑ v ∈ S, (p : ℤ) * ((wt l v : ℤ) * exists_prime_valuation_of_not_integral v a)
-          ≤ ∑ v ∈ S, ((q : ℤ) * ((wt l v : ℤ) * exists_prime_valuation_of_not_integral v b) + (wt l v : ℤ) * v.ord2 g) :=
+      calc ∑ v ∈ S, (p : ℤ) * ((wt l v : ℤ) * logSupValuation v a)
+          ≤ ∑ v ∈ S, ((q : ℤ) * ((wt l v : ℤ) * logSupValuation v b) + (wt l v : ℤ) * v.ord2 g) :=
             Finset.sum_le_sum fun v _ => by
               have hw : (0 : ℤ) ≤ wt l v := Nat.cast_nonneg _
               have := mul_le_mul_of_nonneg_left (h v) hw
               linarith
-        _ = ∑ v ∈ S, (q : ℤ) * ((wt l v : ℤ) * exists_prime_valuation_of_not_integral v b) := by rw [Finset.sum_add_distrib, hg', add_zero]
+        _ = ∑ v ∈ S, (q : ℤ) * ((wt l v : ℤ) * logSupValuation v b) := by rw [Finset.sum_add_distrib, hg', add_zero]
     exact_mod_cast key
   · have h1 : intersectionIndex κ (a :: l) = 0 := intersection_number_eq_zero_of_trdeg_ne (by rw [List.length_cons]; exact ht)
     have h2 : intersectionIndex κ (b :: l) = 0 := intersection_number_eq_zero_of_trdeg_ne (by rw [List.length_cons]; exact ht)
@@ -1092,7 +1092,7 @@ theorem val_map_eq_pow_of_ramification {L : Type} [Field L] [Algebra κ L] (φ :
     ring
 
 theorem order_image_eq_mul {L : Type} [Field L] [Algebra κ L] (φ : Φ →ₐ[κ] L) {w : IndexSet κ L}
-    {v : IndexSet κ Φ} {e : ℕ} (h : liesOverWithRamification φ w v e) (c : Finset Φ) : exists_prime_valuation_of_not_integral w (c.image φ) = e * exists_prime_valuation_of_not_integral v c := by
+    {v : IndexSet κ Φ} {e : ℕ} (h : liesOverWithRamification φ w v e) (c : Finset Φ) : logSupValuation w (c.image φ) = e * logSupValuation v c := by
   have hs : (c.image φ).sup w.val = c.sup v.val ^ e := by
     rw [Finset.sup_image]
     have hf : (w.val ∘ φ) = fun x => v.val x ^ e := funext (val_map_eq_pow_of_ramification φ h)
@@ -1106,25 +1106,25 @@ theorem order_image_eq_mul {L : Type} [Field L] [Algebra κ L] (φ : Φ →ₐ[�
         exact pow_le_pow_left' (Finset.le_sup (f := v.val) hy) e
       · rw [hxe]
         exact Finset.le_sup (f := fun x => v.val x ^ e) hx
-  rw [exists_prime_valuation_of_not_integral, exists_prime_valuation_of_not_integral, hs, WithZero.log_pow, nsmul_eq_mul]
+  rw [logSupValuation, logSupValuation, hs, WithZero.log_pow, nsmul_eq_mul]
 
 theorem exists_normalized_restriction_image {L : Type} [Field L] [Algebra κ L] (φ : Φ →ₐ[κ] L) {w : IndexSet κ L} {v : IndexSet κ Φ} {e : ℕ}
     (h : liesOverWithRamification φ w v e) (ψ : ControlData v →ₐ[κ] ControlData w) (hψ : ∀ x, ψ (reduce2 v x) = reduce2 w (φ x)) (c : Finset Φ) :
     ∃ g : ControlData w, g ≠ 0 ∧ normalizedRestriction w (c.image φ) = ((normalizedRestriction v c).image ψ).image (g * ·) := by
-  have hu0 : φ v.exists_uniform_multiplier_of_lifts ≠ 0 := (map_ne_zero φ).2 v.uniformizer_ne_zero3
-  have hw0 : w.exists_uniform_multiplier_of_lifts ≠ 0 := w.uniformizer_ne_zero3
-  have hRatioNe : w.exists_uniform_multiplier_of_lifts ^ ((e : ℤ) * exists_prime_valuation_of_not_integral v c) / φ v.exists_uniform_multiplier_of_lifts ^ exists_prime_valuation_of_not_integral v c ≠ 0 :=
+  have hu0 : φ v.uniformizer ≠ 0 := (map_ne_zero φ).2 v.uniformizer_ne_zero3
+  have hw0 : w.uniformizer ≠ 0 := w.uniformizer_ne_zero3
+  have hRatioNe : w.uniformizer ^ ((e : ℤ) * logSupValuation v c) / φ v.uniformizer ^ logSupValuation v c ≠ 0 :=
     div_ne_zero (zpow_ne_zero _ hw0) (zpow_ne_zero _ hu0)
-  have hValuationZero : w.ord2 (w.exists_uniform_multiplier_of_lifts ^ ((e : ℤ) * exists_prime_valuation_of_not_integral v c) / φ v.exists_uniform_multiplier_of_lifts ^ exists_prime_valuation_of_not_integral v c) = 0 := by
+  have hValuationZero : w.ord2 (w.uniformizer ^ ((e : ℤ) * logSupValuation v c) / φ v.uniformizer ^ logSupValuation v c) = 0 := by
     rw [w.order_div2 (zpow_ne_zero _ hw0) (zpow_ne_zero _ hu0), IndexSet.order_zpow2, IndexSet.order_zpow2, IndexSet.ord_uniformizer, h.2,
       IndexSet.ord_uniformizer]
     ring
-  have hValOne : w.val (w.exists_uniform_multiplier_of_lifts ^ ((e : ℤ) * exists_prime_valuation_of_not_integral v c) / φ v.exists_uniform_multiplier_of_lifts ^ exists_prime_valuation_of_not_integral v c) = 1 := by
+  have hValOne : w.val (w.uniformizer ^ ((e : ℤ) * logSupValuation v c) / φ v.uniformizer ^ logSupValuation v c) = 1 := by
     rw [w.val_eq_measure hRatioNe, hValuationZero]
     rfl
-  have hInvValOne : w.val (w.exists_uniform_multiplier_of_lifts ^ ((e : ℤ) * exists_prime_valuation_of_not_integral v c) / φ v.exists_uniform_multiplier_of_lifts ^ exists_prime_valuation_of_not_integral v c)⁻¹ = 1 := by
+  have hInvValOne : w.val (w.uniformizer ^ ((e : ℤ) * logSupValuation v c) / φ v.uniformizer ^ logSupValuation v c)⁻¹ = 1 := by
     rw [map_inv₀, hValOne, inv_one]
-  refine ⟨reduce2 w (w.exists_uniform_multiplier_of_lifts ^ ((e : ℤ) * exists_prime_valuation_of_not_integral v c) / φ v.exists_uniform_multiplier_of_lifts ^ exists_prime_valuation_of_not_integral v c), ?_, ?_⟩
+  refine ⟨reduce2 w (w.uniformizer ^ ((e : ℤ) * logSupValuation v c) / φ v.uniformizer ^ logSupValuation v c), ?_, ?_⟩
   · intro h0
     have h1 := residue_or_zero_mul4 w hValOne.le hInvValOne.le
     rw [mul_inv_cancel₀ hRatioNe, residue_or_zero_one4, h0, zero_mul] at h1
@@ -1133,12 +1133,12 @@ theorem exists_normalized_restriction_image {L : Type} [Field L] [Algebra κ L] 
     apply Finset.image_congr
     intro x hx
     simp only [Function.comp_apply]
-    have hNegOne2 : v.OrderGE (x * v.exists_uniform_multiplier_of_lifts ^ exists_prime_valuation_of_not_integral v c) 0 := by
-      have h1 : v.OrderGE x (-exists_prime_valuation_of_not_integral v c) := ordGe_neg_poleOrder_of_mem_span v (Submodule.subset_span (Finset.mem_coe.2 hx))
-      have h2 : v.OrderGE (v.exists_uniform_multiplier_of_lifts ^ exists_prime_valuation_of_not_integral v c) (exists_prime_valuation_of_not_integral v c) :=
+    have hNegOne2 : v.OrderGE (x * v.uniformizer ^ logSupValuation v c) 0 := by
+      have h1 : v.OrderGE x (-logSupValuation v c) := ordGe_neg_poleOrder_of_mem_span v (Submodule.subset_span (Finset.mem_coe.2 hx))
+      have h2 : v.OrderGE (v.uniformizer ^ logSupValuation v c) (logSupValuation v c) :=
         (v.ordGe_iff_le_ord (zpow_ne_zero _ v.uniformizer_ne_zero3)).2 (by rw [IndexSet.order_zpow2, IndexSet.ord_uniformizer, mul_one])
       simpa using h1.mul h2
-    have hxv : w.val (φ (x * v.exists_uniform_multiplier_of_lifts ^ exists_prime_valuation_of_not_integral v c)) ≤ 1 := by
+    have hxv : w.val (φ (x * v.uniformizer ^ logSupValuation v c)) ≤ 1 := by
       rw [val_map_eq_pow_of_ramification φ h]
       exact pow_le_one' (v.ordGe_zero_iff.1 hNegOne2) e
     rw [hψ, mul_comm (reduce2 w _), ← residue_or_zero_mul4 w hxv hValOne.le]

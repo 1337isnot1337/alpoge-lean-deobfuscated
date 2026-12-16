@@ -119,13 +119,13 @@ theorem lattice_determinant_proof : WedgeIndexFromIndex := by
     (Set.mem_Ioi.2 (Nat.cast_pos.2 a0.bot_lt)) ?_)
   rw [← a2, ← hCapacity]
   refine finsum_congr fun v => congrArg Real.log ?_
-  have h1 := lattice_determinant_proof.span_det_eq_span_minors (forall_mem_countable v) ((c : E) • β v) κ' (Submodule.map_injective_of_injective
-    (f := (Fintype.linearCombination E s).restrictScalars (forall_mem_countable v)) hX.fintypeLinearCombination_injective (by
+  have h1 := lattice_determinant_proof.span_det_eq_span_minors (placeValuationSubring v) ((c : E) • β v) κ' (Submodule.map_injective_of_injective
+    (f := (Fintype.linearCombination E s).restrictScalars (placeValuationSubring v)) hX.fintypeLinearCombination_injective (by
       rw [Submodule.map_span, Submodule.map_span, ← Set.range_comp, ← Set.range_comp]
-      refine Eq.trans (congrArg (fun f => Submodule.span (forall_mem_countable v) (.range f)) (funext fun i => ?_)) (a1 v).2
+      refine Eq.trans (congrArg (fun f => Submodule.span (placeValuationSubring v) (.range f)) (funext fun i => ?_)) (a1 v).2
       simp only [smul_smul, mul_comm _ (c : E)]
       exact Fintype.linearCombination_apply E s _))
-  have h2 : Submodule.span (forall_mem_countable v) {(γ v).det * c ^ n} = Submodule.span (forall_mem_countable v) {(β v).det * c ^ n} := by
+  have h2 : Submodule.span (placeValuationSubring v) {(γ v).det * c ^ n} = Submodule.span (placeValuationSubring v) {(β v).det * c ^ n} := by
     rw [Matrix.det_smul, Fintype.card_fin, mul_comm] at h1
     rw [h1]
     refine Eq.trans (by simp [Set.range_unique]) ((hScaled v).2.trans (le_antisymm (Submodule.span_le.2 ?_)
@@ -137,8 +137,8 @@ theorem lattice_determinant_proof : WedgeIndexFromIndex := by
     | zero => simp
     | add x y _ _ hx hy => exact map_add Δ x y ▸ add_mem hx hy
     | smul a x _ hx =>
-      exact map_smul Δ a x ▸ Submodule.smul_mem _ (⟨a, v.maximalIdeal.valuation_le_one a⟩ : forall_mem_countable v) hx
-  have h3 : ∀ x y : E, Submodule.span (forall_mem_countable v) {x * c ^ n} ≤ Submodule.span (forall_mem_countable v) {y * c ^ n} → v x ≤ v y :=
+      exact map_smul Δ a x ▸ Submodule.smul_mem _ (⟨a, v.maximalIdeal.valuation_le_one a⟩ : placeValuationSubring v) hx
+  have h3 : ∀ x y : E, Submodule.span (placeValuationSubring v) {x * c ^ n} ≤ Submodule.span (placeValuationSubring v) {y * c ^ n} → v x ≤ v y :=
     fun x y h => by
       obtain ⟨o, ho⟩ := Submodule.mem_span_singleton.1 (h (Submodule.mem_span_singleton_self _))
       rw [← mul_right_cancel₀ (pow_ne_zero n hcNe) ((mul_assoc (o : E) y _).trans ho), map_mul]

@@ -84,7 +84,7 @@ def ProfileRenaming : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueC
 def representationMetricEstimates : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (K : ValueContext A n), K.Admissible6 → ∀ {𝒜 σ : Type} [Fintype 𝒜] [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ] (Z : 𝒜 → IntegerObservable)
   (w : σ → 𝒜 → A.CoordPolynomial) (a b : σ × Fin n → ℝ≥0) (y y' : A.M.F) (e e' : ℝ) (i i' c c' : ℕ), K.S.StructuralData Z ((10 : ℕ) * K.π) →
   K.WittRepresentable Z w a y e i c → K.WittRepresentable Z w b y' e' i' c' → 10 ≤ i → 10 ≤ i' → c + c' ≤ K.Q ^ 59 → |dist y y' - hRelation3 K.S a b| ≤ e + e' + 1 ∧
-  |pairing2 y.centerByFirstMoment y'.centerByFirstMoment - product_le_sections K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
+  |pairing2 y.centerByFirstMoment y'.centerByFirstMoment - blockMinGramForm K.S (fun x => (a x : ℝ)) fun x => (b x : ℝ)| ≤ e * hRelation3 K.S b 0 + e' * (hRelation3 K.S a 0 + 2 * e) + 1 ∧
   |norm2 y.centerByFirstMoment - hRelation3 K.S a 0| ≤ e ∧ |y.firstMoment| ≤ e ∧ hRelation3 K.S a a = 0
 def singleStepContractionLaws : Prop := ∀ {X : Type} [MetricSpace X] [MulAction finiteRenamingGroup X] [IsIsometricSMul finiteRenamingGroup X] {σ : Type} [Fintype σ] (Z : σ → IntegerObservable)
   (pt : X), (∀ α, Loc (Z α)) → HasAdaptedRenamingWithSmallDisplacement Z pt id 0 0 ∧ (∀ φ p δ p' δ', HasAdaptedRenamingWithSmallDisplacement Z pt φ p δ → p ≤ p' → δ ≤ δ' → HasAdaptedRenamingWithSmallDisplacement Z pt φ p' δ') ∧

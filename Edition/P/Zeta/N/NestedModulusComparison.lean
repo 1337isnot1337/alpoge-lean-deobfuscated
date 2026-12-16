@@ -272,7 +272,7 @@ theorem transfer_le (hT : isAdmissible2 sc) (hσ : (Fintype.card σ : ℝ) ≤ s
             rw [one_div]; exact inv_le_one_of_one_le₀ hOneLeT5)) hVPos.le
         _ = v := one_mul v
     exact sc.tauBound2.trans (pow_le_pow_left₀ (div_nonneg sc.tPowInvPos.le hTPos4.le) h2 4)
-  have hf : conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T ≤ 3 * (2 * v) := by
+  have hf : entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T ≤ 3 * (2 * v) := by
     rw [hInvTFourthEqVFourth]
     have hx0 : 0 ≤ 2 * v ^ 4 + sc.τ := by have := sc.tauPos; positivity
     have hx3 : 2 * v ^ 4 + sc.τ ≤ 3 * v ^ 4 := by linarith
@@ -300,9 +300,9 @@ theorem transfer_le (hT : isAdmissible2 sc) (hσ : (Fintype.card σ : ℝ) ≤ s
     have : v ^ 2 ≤ v * (1 / 100) := by
       rw [sq]; exact mul_le_mul_of_nonneg_left hv1 hVPos.le
     linarith [hT.2.2]
-  have hc0 : (0 : ℝ) ≤ 50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T := by
-    have := sc.tPowInvPos; unfold conditionalEntropy_le_error_bound; positivity
-  have hc : 50 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T ≤ 25 / sc.T := by
+  have hc0 : (0 : ℝ) ≤ 50 * sc.e + 4 * entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T := by
+    have := sc.tPowInvPos; unfold entropyScale; positivity
+  have hc : 50 * sc.e + 4 * entropyScale (2 * (sc.T ^ 4)⁻¹ + sc.τ) sc.T ≤ 25 / sc.T := by
     rw [div_eq_mul_inv, ← hWitness]; linarith
   have hb := decay_arith_bound hT hM1 hσ hS0 hS hc0 hc
   have hScaledErrorEq : (δ + 2 * lowDigitSum sc 1) * √(Fintype.card σ : ℝ) =

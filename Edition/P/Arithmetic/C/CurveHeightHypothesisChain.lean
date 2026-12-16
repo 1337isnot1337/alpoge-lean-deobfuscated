@@ -60,9 +60,9 @@ end
 section
 variable {W : ValuationSubring K} {f : L} {Q : Fin m → Place2 K L} (ν : MarkedReductionData W f Q) (i : Fin m)
 
-abbrev markedSubring : Subring L := (ν.points9 i).compare_of_coordinate_dependence f
+abbrev markedSubring : Subring L := (ν.points9 i).localizedCoordinateSubring f
 
-abbrev isAboveMarked (P : Place2 K L) : Prop := compare_of_coordinate_dependence W f (compositeValuationSubring W P) = markedSubring ν i
+abbrev isAboveMarked (P : Place2 K L) : Prop := localizedCoordinateSubring W f (compositeValuationSubring W P) = markedSubring ν i
 
 end
 
@@ -156,8 +156,8 @@ def quadraticRecursionBounds : Prop := ∀ (K : Type) [Field K] [CharZero K] (n 
       ∀ i, ∀ l ≠ 0, ‖χ ((w i).coeff l)‖ ≤ 1
 
 def System : Prop := ForallTranscendental fun {K L} _ _ _ W f => ∀ (x : Place2 K L) (u : L), u ≠ 0 →
-  (∀ z ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W x), centerAt x z / u ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W x)) → ∀ s : Finset L, (∀ z ∈ s, z ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W x)) →
-    ∃ (n : ℕ) (w : Fin n → L) (q : Fin n → Fin n → Fin n → K), ↑s ⊆ Set.range w ∧ (∀ i, w i ∈ compare_of_coordinate_dependence W f (compositeValuationSubring W x)) ∧
+  (∀ z ∈ localizedCoordinateSubring W f (compositeValuationSubring W x), centerAt x z / u ∈ localizedCoordinateSubring W f (compositeValuationSubring W x)) → ∀ s : Finset L, (∀ z ∈ s, z ∈ localizedCoordinateSubring W f (compositeValuationSubring W x)) →
+    ∃ (n : ℕ) (w : Fin n → L) (q : Fin n → Fin n → Fin n → K), ↑s ⊆ Set.range w ∧ (∀ i, w i ∈ localizedCoordinateSubring W f (compositeValuationSubring W x)) ∧
       (∀ i a a', q i a a' ∈ W) ∧ IsQuadraticRecursion u (fun i => x.ev (w i)) q w
 
 def Estimates15 : Prop := forallKernelExpansion fun {K _} _ _ _ _ _ J => ∀ z, ∃ s : Finset K,
@@ -165,7 +165,7 @@ def Estimates15 : Prop := forallKernelExpansion fun {K _} _ _ _ _ _ J => ∀ z, 
 
 def markedLocalData : Prop := forallNodalMarked fun {K L} _ _ _ {W f _ Q} ν i => ((Q i).ord2 (centerAt (Q i) f) = 1 ∧
   centerAt (Q i) f ∈ markedSubring ν i ∧ (ν.points9 i).2.ord2 ((ν.points9 i).1.reduce2 (centerAt (Q i) f)) = 1) ∧
-  (∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = markedSubring ν i → b = ν.points9 i) ∧
+  (∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = markedSubring ν i → b = ν.points9 i) ∧
   (∀ z, z ∈ markedSubring ν i ↔ z ∈ (ν.points9 i).1.V ∧ ∀ P : Place2 K L, isAboveMarked ν i P → P.1 z ≤ 1) ∧
   (∀ P, isAboveMarked ν i P → P.ord2 (centerAt P f) = 1 ∧ (P ≠ Q i → P.1 (centerAt (Q i) f) = 1 ∧ P ∉ Set.range Q)) ∧
   ∀ z ∈ markedSubring ν i, (Q i).ev z ∈ W ∧ centerAt (Q i) z / centerAt (Q i) f ∈ markedSubring ν i ∧
@@ -187,7 +187,7 @@ def IsogenyLiftStatement : Prop := forallNodalMarked fun {_ _} _ _ _ {W f _ Q} �
 def ResidueValueExists : Prop := ForallNodalReduction fun {_ L} _ _ _ {W f _ _} ν => ∀ (c : Preliminaries5 W f) (b : GoodReductionData L W), b.1 ∈ residualTranscendenceLocus W f → b ∉ ν.N →
   (∀ V ∈ residualTranscendenceLocus W f, V ≠ b.1 → 2 * V.g - 1 + ν.componentBranchCount V ≤ (c.E V).degree) →
   2 * b.1.g + ν.componentBranchCount b.1 ≤ (c.E b.1).degree ∨ b.1.g = 0 ∧ (c.E b.1).degree = 0 ∧
-    (∀ a ∈ ν.N, ∀ a' ∈ ν.N, a.1 = b.1 → a'.1 = b.1 → a.compare_of_coordinate_dependence f = a'.compare_of_coordinate_dependence f → a = a') →
+    (∀ a ∈ ν.N, ∀ a' ∈ ν.N, a.1 = b.1 → a'.1 = b.1 → a.localizedCoordinateSubring f = a'.localizedCoordinateSubring f → a = a') →
   ∃ z ∈ riemannRochSpace c.D, (∀ V ∈ residualTranscendenceLocus W f, z ∈ V.V) ∧ b.2.1 (b.1.reduce2 z) = exp (c.E b.1 b.2)
 
 def ExistsIntegralDerivativeForm : Prop := forallNodalMarked fun {K L} _ _ _ {W f m Q} ν i => ν.IsStable2 → 3 < 2 * genus2 K L + m →

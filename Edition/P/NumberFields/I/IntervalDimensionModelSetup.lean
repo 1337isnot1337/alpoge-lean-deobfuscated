@@ -86,8 +86,8 @@ structure FunctionalBounds (I : Finset CoordSlot) (Φ : A.M.F → ℝ) {j : ℕ}
 end IntervalDimensionModel
 
 variable {A : LocalExpansionData} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
-def product_le_sections (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
+def blockMinGramForm (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ) : ℝ := ∑ x, ∑ y, a x * blockMinGram σ n S.κ x y * b y
 def weightDist (S : IntervalDimensionModel A n) (a b : σ × Fin n → ℝ≥0) : ℝ :=
-  √(product_le_sections S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
+  √(blockMinGramForm S (fun x => (a x : ℝ) - b x) fun x => (a x : ℝ) - b x)
 
 end ArithmeticCore.NumberFields.SlopeEstimates

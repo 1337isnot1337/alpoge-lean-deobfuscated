@@ -28,17 +28,17 @@ def localSupNorm (v : AlgebraicAbsoluteValue) (x : ι → Q) : ℝ := ⨆ i, v (
 open Classical in
 def wt (v : AlgebraicAbsoluteValue) (C : ℕ) : ℝ := if IsNonarchimedean v then 1 else C
 def toTensor2 (x : ι → Q) (y : κ → Q) : ι × κ → Q := fun p => x p.1 * y p.2
-def degree_le_of_bounded_shear (e : ℕ) (x : ι → Q) : (Fin e → ι) → Q := fun w => ∏ s, x (w s)
+def tensorPower (e : ℕ) (x : ι → Q) : (Fin e → ι) → Q := fun w => ∏ s, x (w s)
 abbrev HomogeneousFormCoeffs (e : ℕ) (ι : Type) := (Fin e → ι) → Q
 abbrev BiquadraticMatrix (ι : Type) := Matrix (ι × ι) ((Fin 2 → ι) × (Fin 2 → ι)) Q
 variable [Fintype ι] [Fintype κ] [AddCommGroup T] [AddCommGroup D]
-def extendedGroupLaw (L : BiquadraticMatrix ι) (x y : ι → Q) : ι × ι → Q := L *ᵥ toTensor2 (degree_le_of_bounded_shear 2 x) (degree_le_of_bounded_shear 2 y)
+def extendedGroupLaw (L : BiquadraticMatrix ι) (x y : ι → Q) : ι × ι → Q := L *ᵥ toTensor2 (tensorPower 2 x) (tensorPower 2 y)
 structure ProjectiveAdditionLaw (x : T → ι → Q) (L : BiquadraticMatrix ι) : Prop where
   ne : ∀ a, x a ≠ 0
   add : ∀ a b, NonzeroScalarProportional (extendedGroupLaw L (x a) (x b)) (toTensor2 (x (a + b)) (x (a - b)))
 def ExactAdditionLaw (ξ : D → ι → Q) (L : BiquadraticMatrix ι) : Prop := ∀ a b, extendedGroupLaw L (ξ a) (ξ b) = toTensor2 (ξ (a + b)) (ξ (a - b))
 omit [AddCommGroup T] in
-def valClosure (x : T → ι → Q) (S : Set T) : Set T := {b | ∀ e (p : HomogeneousFormCoeffs e ι), (∀ a ∈ S, p ⬝ᵥ degree_le_of_bounded_shear e (x a) = 0) → p ⬝ᵥ degree_le_of_bounded_shear e (x b) = 0}
+def valClosure (x : T → ι → Q) (S : Set T) : Set T := {b | ∀ e (p : HomogeneousFormCoeffs e ι), (∀ a ∈ S, p ⬝ᵥ tensorPower e (x a) = 0) → p ⬝ᵥ tensorPower e (x b) = 0}
 def boundedSignedSums (S : Set T) (n : ℕ) : Set T := {a | ∃ l : List T, l.length ≤ n ∧ (∀ b ∈ l, b ∈ S ∨ -b ∈ S) ∧ l.sum = a}
 def canonicalHeight3 (h : T → ℝ) (a : T) : ℝ := limUnder atTop fun n : ℕ => h (n • a) / n ^ 2
 def IsNonnegativeQuadratic (q : T → ℝ) : Prop := (∀ a, 0 ≤ q a) ∧ ∀ a b, q (a + b) + q (a - b) = 2 * q a + 2 * q b
@@ -55,7 +55,7 @@ structure PrimeVanishingIdeal (x : T → ι → Q) : Prop where
     VanishesToOrder x (P ^ n + ∑ i, c i * P ^ i.1 * P' ^ (n - i)) → ∃ L, L.IsHomogeneous 1 ∧ VanishesToOrder x (P - L * P')
 omit [AddCommGroup T] in
 def CutOutByHomogeneousRelations (β : ℕ) (x : T → ι → Q) : Prop :=
-  ∀ y ≠ 0, (∀ p : HomogeneousFormCoeffs β ι, (∀ a, p ⬝ᵥ degree_le_of_bounded_shear β (x a) = 0) → p ⬝ᵥ degree_le_of_bounded_shear β y = 0) → ∃ a, NonzeroScalarProportional y (x a)
+  ∀ y ≠ 0, (∀ p : HomogeneousFormCoeffs β ι, (∀ a, p ⬝ᵥ tensorPower β (x a) = 0) → p ⬝ᵥ tensorPower β y = 0) → ∃ a, NonzeroScalarProportional y (x a)
 structure ThetaCoordinateProperties (k : GroundField) (R : ℕ) (ξ : D → ι → Q) : Prop where
   exact : ∃ L, ExactAdditionLaw ξ L
   fin : ∀ a, (Set.range fun n : ℕ => ξ (n • a)).Finite
@@ -78,13 +78,13 @@ structure DefiningMatrices (k : GroundField) {β : ℕ} (x : T → ι → Q) (ξ
   supported2 : ∀ i, Support2 k (G i)
   exact : ∃ c ∈ k, ExactAdditionLaw ξ (c • L)
   ResidueVector : ProjectiveAdditionLaw x L
-  cut : ∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 ↔ ∃ a, NonzeroScalarProportional y (x a)
+  cut : ∀ y ≠ 0, G *ᵥ tensorPower β y = 0 ↔ ∃ a, NonzeroScalarProportional y (x a)
 omit [Fintype ι] [Fintype κ] in
 def co {α α' : Type} (F : Matrix ι α Q) (G : Matrix κ α' Q) : Option ((ι × α) ⊕ (κ × α')) → Q :=
   one2 (Sum.elim (fun p => F p.1 p.2) fun p => G p.1 p.2)
 def HasBoundedDuplicationModel (β : ℕ) (ξ : D → ι → Q) (H : ℝ) : Prop := ∃ (u : (ι → Q) ≃ₗ[Q] ι → Q) (r : ℕ) (F : Matrix ι (Fin 4 → ι) Q)
-  (G : Matrix (Fin r) (Fin β → ι) Q), ht (co F G) ≤ H ∧ (∀ y, G *ᵥ degree_le_of_bounded_shear β y = 0 → F *ᵥ degree_le_of_bounded_shear 4 y = 0 → y = 0) ∧
-    ∀ a, G *ᵥ degree_le_of_bounded_shear β (u (ξ a)) = 0 ∧ F *ᵥ degree_le_of_bounded_shear 4 (u (ξ a)) = u (ξ (2 • a))
+  (G : Matrix (Fin r) (Fin β → ι) Q), ht (co F G) ≤ H ∧ (∀ y, G *ᵥ tensorPower β y = 0 → F *ᵥ tensorPower 4 y = 0 → y = 0) ∧
+    ∀ a, G *ᵥ tensorPower β (u (ξ a)) = 0 ∧ F *ᵥ tensorPower 4 (u (ξ a)) = u (ξ (2 • a))
 omit [AddCommGroup T] in
 def Good (v : AlgebraicAbsoluteValue) (x : T → ι → Q) (L : BiquadraticMatrix ι) : Prop :=
   (∀ i j, v (L i j) ≤ 1) ∧ ∀ a, localSupNorm v (x a) ^ 4 ≤ localSupNorm v (extendedGroupLaw L (x a) (x a))
@@ -104,7 +104,7 @@ def TowerGrowthBounds : Prop := (∀ k k' R R', k ≤ k' → R ≤ R' → slotDe
 def HeightNormalization : Prop := ∀ (ι F : Type) [Finite ι] [Field F] [NumberField F] (i : F →+* Q) (y : ι → F),
   ht (i ∘ y) = Height.logHeight y / finrank ℚ F
 def ProjectiveHeightLaws : Prop := ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (x : ι → Q) (y : κ → Q), 0 ≤ ht x ∧ (∀ x', NonzeroScalarProportional x x' → ht x = ht x') ∧
-  (∀ s : Q →+* Q, ht (s ∘ x) = ht x) ∧ (x ≠ 0 → y ≠ 0 → ht (toTensor2 x y) = ht x + ht y) ∧ (∀ e, ht (degree_le_of_bounded_shear e x) = e * ht x) ∧
+  (∀ s : Q →+* Q, ht (s ∘ x) = ht x) ∧ (x ≠ 0 → y ≠ 0 → ht (toTensor2 x y) = ht x + ht y) ∧ (∀ e, ht (tensorPower e x) = e * ht x) ∧
   ((∀ j, y j = 0 ∨ ∃ i ζ, IsOfFinOrder ζ ∧ y j = ζ * x i) → ht y ≤ ht x) ∧ ht (one2 (Sum.elim x y)) ≤ ht (one2 x) + ht (one2 y) ∧
   ∀ a : Matrix κ ι Q, ht (a *ᵥ x) ≤ ht (fun p : κ × ι => a p.1 p.2) + ht x + Real.log (card ι)
 def LocalToGlobalHeightBound : Prop := ∀ (ι κ μ : Type) [Fintype ι] [Fintype κ] [Fintype μ] (x : ι → Q) (y : κ → Q) (z : μ → Q) (Δ : Q) (a b C : ℕ),
@@ -115,9 +115,9 @@ def EffectiveHomogeneousNullstellensatz : Prop := ∀ (ι : Type) [Fintype ι] (
   (∀ P ∈ S, ∃ e ≤ R, P.IsHomogeneous e) → (∀ y, (∀ P ∈ S, P.eval y = 0) → y = 0) →
     ∃ t ≤ slotDegree 1 R, ∀ P : MvPolynomial ι Q, P.IsHomogeneous t → P ∈ Ideal.span S
 def LocalHomogeneousMapBounds : Prop := ∀ (ι κ μ : Type) [Fintype ι] [Fintype κ] [Fintype μ] (R δ β : ℕ) (F : Matrix κ (Fin δ → ι) Q)
-  (G : Matrix μ (Fin β → ι) Q), card ι + δ + β ≤ R → (∀ y, G *ᵥ degree_le_of_bounded_shear β y = 0 → F *ᵥ degree_le_of_bounded_shear δ y = 0 → y = 0) → ∃ Δ ≠ 0,
-    (∀ k, Support2 k (co F G) → Δ ∈ k) ∧ ∀ v : AlgebraicAbsoluteValue, v Δ ≤ wt v (slotDegree 2 R) * localSupNorm v (co F G) ^ slotDegree 2 R ∧ ∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 →
-      v Δ * localSupNorm v y ^ δ ≤ wt v (slotDegree 2 R) * localSupNorm v (co F G) ^ slotDegree 2 R * localSupNorm v (F *ᵥ degree_le_of_bounded_shear δ y)
+  (G : Matrix μ (Fin β → ι) Q), card ι + δ + β ≤ R → (∀ y, G *ᵥ tensorPower β y = 0 → F *ᵥ tensorPower δ y = 0 → y = 0) → ∃ Δ ≠ 0,
+    (∀ k, Support2 k (co F G) → Δ ∈ k) ∧ ∀ v : AlgebraicAbsoluteValue, v Δ ≤ wt v (slotDegree 2 R) * localSupNorm v (co F G) ^ slotDegree 2 R ∧ ∀ y ≠ 0, G *ᵥ tensorPower β y = 0 →
+      v Δ * localSupNorm v y ^ δ ≤ wt v (slotDegree 2 R) * localSupNorm v (co F G) ^ slotDegree 2 R * localSupNorm v (F *ᵥ tensorPower δ y)
 def GaloisAnnihilatorHeightBound : Prop := ∀ (α ι : Type) [Fintype ι] (k : GroundField) (r : α → ι → Q), (∀ (s : Q ≃ₐ[k] Q) a, ∃ a', NonzeroScalarProportional (s ∘ r a) (r a')) →
   ∃ G : Matrix ι ι Q, (∀ i, Support2 k (G i)) ∧ (∀ p, (∀ a, p ⬝ᵥ r a = 0) ↔ p ∈ Submodule.span Q (Set.range G)) ∧
     ∀ H : ℝ, 0 ≤ H → (∀ a, ht (r a) ≤ H) → ∀ i, ht (one2 (G i)) ≤ card ι * (H + card ι)
@@ -137,8 +137,8 @@ def TranslateZeroSetPropagation : Prop := ∀ (T : Type) [AddCommGroup T] (U : S
   finrank Q U ≤ n → (∀ b, ∃ E ⊆ (U : Set (T → Q)), ∀ a, a + b ∈ Z ↔ ∀ f ∈ E, f a = 0) → boundedSignedSums S n ⊆ Z →
     (AddSubgroup.closure S : Set T) ⊆ Z
 def BihomogeneousVanishingPropagation : Prop := ∀ (ι κ T : Type) [Fintype ι] [Fintype κ] [AddCommGroup T] (x : T → ι → Q) (y : T → κ → Q) L L' e e' p S,
-  ProjectiveAdditionLaw x L → ProjectiveAdditionLaw y L' → (∀ a ∈ boundedSignedSums S ((2 * e + 1) ^ card ι * (2 * e' + 1) ^ card κ), p ⬝ᵥ toTensor2 (degree_le_of_bounded_shear e (x a)) (degree_le_of_bounded_shear e' (y a)) = 0) →
-    ∀ a ∈ AddSubgroup.closure S, p ⬝ᵥ toTensor2 (degree_le_of_bounded_shear e (x a)) (degree_le_of_bounded_shear e' (y a)) = 0
+  ProjectiveAdditionLaw x L → ProjectiveAdditionLaw y L' → (∀ a ∈ boundedSignedSums S ((2 * e + 1) ^ card ι * (2 * e' + 1) ^ card κ), p ⬝ᵥ toTensor2 (tensorPower e (x a)) (tensorPower e' (y a)) = 0) →
+    ∀ a ∈ AddSubgroup.closure S, p ⬝ᵥ toTensor2 (tensorPower e (x a)) (tensorPower e' (y a)) = 0
 def SubgroupClosureAndRationality : Prop := ∀ (ι T : Type) [Fintype ι] [AddCommGroup T] (x : T → ι → Q) L, ProjectiveAdditionLaw x L →
   (∀ Γ : AddSubgroup T, ∃ Γ' : AddSubgroup T, (Γ' : Set T) = valClosure x Γ) ∧
     ∀ k, (∀ i, Support2 k (L i)) → ∀ a b, Corresponds k (x a) → Corresponds k (x b) → Corresponds k (x (a + b)) ∧ Corresponds k (x (a - b))
@@ -171,7 +171,7 @@ def Lw (R d B : ℕ) : Prop := ∀ M β r, 1 ≤ M → M + 4 + β ≤ R → ∀ 
     f.IsConjugate u g ∧ (∃ e ≤ B, H.IsHomogeneous e) ∧ ¬ f.VanishesToOrder (H.map (algebraMap K _)) ∧
       ∀ x : Fin (M + 1) → K, x ≠ 0 → f.On2 x → H.eval x ≠ 0 → ∃ B' ≤ B, 1 + g.size ≤ B' * f.canonicalHeight8 x
 def DuplicationModelHeightLowerBound : Prop := ForAllDefiningMatrixHeights fun {ι _ _} _ _ _ k R β x ξ _ _ => ∀ d B, finrank ℚ k ≤ d → Lw R d B → ∃ (H : ℝ) (e : ℕ) (p : HomogeneousFormCoeffs e ι),
-  HasBoundedDuplicationModel β ξ H ∧ e ≤ B ∧ (∃ a, p ⬝ᵥ degree_le_of_bounded_shear e (x a) ≠ 0) ∧ ∀ a, Corresponds k (x a) → p ⬝ᵥ degree_le_of_bounded_shear e (x a) ≠ 0 → 1 + H ≤ d * B * canonicalHeight3 (ht ∘ x) a
+  HasBoundedDuplicationModel β ξ H ∧ e ≤ B ∧ (∃ a, p ⬝ᵥ tensorPower e (x a) ≠ 0) ∧ ∀ a, Corresponds k (x a) → p ⬝ᵥ tensorPower e (x a) ≠ 0 → 1 + H ≤ d * B * canonicalHeight3 (ht ∘ x) a
 def ConditionalSmallPointCount2 : Prop := ValuationHeights3.Small2 → ForAllProjectiveHeightData fun k R _ x _ =>
   {a | Corresponds k (x a) ∧ (ack 8 (R + finrank ℚ k) : ℕ) * canonicalHeight3 (ht ∘ x) a ≤ 1}.encard ≤ (ack 8 (R + finrank ℚ k) : ℕ)
 def TupleHeightOfDuplicationModel : Prop := ForAllProjectiveHeightData fun _ R β _ ξ => ∀ H, HasBoundedDuplicationModel β ξ H → 0 ≤ H ∧ HasUniformTupleHeightBound ξ (slotDegree 3 R * (H + 1))

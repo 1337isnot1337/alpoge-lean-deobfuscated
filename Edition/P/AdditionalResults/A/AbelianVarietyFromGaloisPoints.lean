@@ -57,9 +57,9 @@ theorem GaloisProjVariety.exists_abelian_variety_of_sub_law {k : ComplexSubfield
     {x : G → ι → AlgNumbers} (h : GaloisProjVariety k x)
     (law : HasMultihomogeneousRepresentation (RingHom.id AlgNumbers) (fun (a : G × G) (j : Fin 2) => x (![a.1, a.2] j))
       fun a => x (a.1 - a.2)) : ∃ (A : AbelianVariety3 k) (c : ProjectiveCoordCover A.X ι) (θ : GeometricPoint2 A ≃+ G),
-      (∀ (g : absoluteGaloisGroup k) P, θ (g • P) = g • θ P) ∧ (∀ P, c.FieldInequalityAt P.exists_morphism_of_point_map (x (θ P))) ∧
+      (∀ (g : absoluteGaloisGroup k) P, θ (g • P) = g • θ P) ∧ (∀ P, c.FieldInequalityAt P.schemeHom (x (θ P))) ∧
       ∀ (R : Type) [CommRing R] (e : k →+* R) (y : ι → R),
-        (∃ j, IsUnit (y j)) → ((∃ P : CoordinateFamily A e, c.FieldInequalityAt P.exists_morphism_of_point_map y) ↔ ∀ (p : MvPolynomial ι k) d,
+        (∃ j, IsUnit (y j)) → ((∃ P : CoordinateFamily A e, c.FieldInequalityAt P.schemeHom y) ↔ ∀ (p : MvPolynomial ι k) d,
           p.IsHomogeneous d → (∀ a, eval₂ (algebraMap k AlgNumbers) (x a) p = 0) → eval₂ e y p = 0) := by
   obtain ⟨X, _, _, c, θ, h₁, h₂⟩ := h.exists_proper_geometrically_integral_model
   have key : ∀ (P : spec (algebraMap k AlgNumbers) ⟶ X) a, c.FieldInequalityAt P.left (x a) → θ P = a := fun P a ha => by

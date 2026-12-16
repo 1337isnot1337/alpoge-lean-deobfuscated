@@ -89,7 +89,7 @@ def InertiaFiniteness : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] 
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ)
     (τ : ι → ℝ) (γ : ℕ → ℝ) (x : RuleParameters ι φ s k) (p : ℕ) [Fact p.Prime] (N : ℝ)
-    (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ),
+    (y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ),
     ApproximatesRuleData x g τ γ → (∀ i, (ρ i).totalDegree ≤ k) → (∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) →
     importedConstantSizeC k < p → (importedConstantSizeC k : ℝ) ≤ N → N ^ 3 ≤ p → IsNearInteger p n y' (vertexInput (s :=
         s) (k := k) n z ρ u) →
@@ -109,8 +109,8 @@ def StageRelativeDimensionGainBound : Prop := PointMorphisms → TranslatedWeigh
     ConstantTupleScaleBounds → ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (x : RuleParameters ι φ s k) (p : ℕ) [Fact p.Prime] (N : ℝ)
-    (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ) (dp : VertexInputIndex ι s
-        (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℝ)
+    (y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ) (dp : VertexInputIndex ι s
+        (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℝ)
     (dq : Fin s → φ → ℝ),
     (∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c)) → (∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) →
     importedConstantSizeC k < p → (importedConstantSizeC k : ℝ) ≤ N → N ^ 3 ≤ p → IsNearInteger p n y' (vertexInput (s :=
@@ -126,8 +126,8 @@ def WittVanishingFromStageBounds : Prop := PointMorphisms → DimensionGainOfNon
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
   ∀ (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ)
     (τ : ι → ℝ) (γ : ℕ → ℝ) (x : RuleParameters ι φ s k) (p : ℕ) [Fact p.Prime] (N : ℝ)
-    (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ) (dp : VertexInputIndex ι s
-        (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℝ)
+    (y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ) (dp : VertexInputIndex ι s
+        (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℝ)
     (dq : Fin s → φ → ℝ),
     (∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c)) → (∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) →
     importedConstantSizeC k < p → (importedConstantSizeC k : ℝ) ≤ N → N ^ 3 ≤ p → IsNearInteger p n y' (vertexInput (s :=

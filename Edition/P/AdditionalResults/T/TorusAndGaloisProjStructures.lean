@@ -47,6 +47,6 @@ structure ProjectiveUniformization (e : AlgNumbers →+* ℂ) {k : ComplexSubfie
     (Λ : AddSubgroup E) (f : E → ι → ℂ) (u : E →+ CoordinateFamily A (e.comp (algebraMap k AlgNumbers))) : Prop where
   surj : Function.Surjective u
   ker : u.ker = Λ
-  co : ∀ z, c.FieldInequalityAt (u z).exists_morphism_of_point_map (f z)
+  co : ∀ z, c.FieldInequalityAt (u z).schemeHom (f z)
 
 end Torsion5

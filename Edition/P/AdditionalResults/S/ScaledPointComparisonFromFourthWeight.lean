@@ -53,7 +53,7 @@ theorem CanonicalHeights2.P.exists_scaled_point_comparison : CanonicalHeights2.T
     obtain ⟨r, hr⟩ := exists_monomial_expansion4 _ Q hQData
     refine hQSpec ?_
     rw [hr, CanonicalHeights2.P.HomogeneousVanishing.toTensor2]
-    refine evalRight e r (fun t => CanonicalHeights2.degree_le_of_bounded_shear _ (x t)) (CanonicalHeights2.degree_le_of_bounded_shear _ y) H fun t => ?_
+    refine evalRight e r (fun t => CanonicalHeights2.tensorPower _ (x t)) (CanonicalHeights2.tensorPower _ y) H fun t => ?_
     obtain ⟨v, hRhoEq⟩ := QuotientAddGroup.mk_surjective (ρ t)
     obtain ⟨s, hs⟩ := P.val t v hRhoEq.symm
     have u := hQBound (((4 : ℕ) : ℝ) • v)

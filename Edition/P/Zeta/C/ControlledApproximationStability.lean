@@ -178,9 +178,9 @@ private theorem dist_normalizeTrunc_smul_le (y y' : w.A.M.F) (t : ℝ≥0) (R : 
     (LocalModels.normalizeTrunc R (t • y'))
   linarith [dist_comm (LocalModels.normalizeTrunc R (t • y)) ((t • y).truncate2 (R : ℝ≥0)), hDistNormalizeTruncLeOne (t • y), hDistNormalizeTruncLeOne (t • y')]
 
-theorem ControlledApprox.saturated_of_lift_base {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
+theorem ControlledApprox.averagedStructuralData {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
     (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) (R : ℕ) {z z' : Fin k → StructuralData w Γ} {e : ℝ} (h : ∀ v, ControlledApprox (z v) (z' v) e) :
-    ControlledApprox (saturated_of_lift_base hν pt t R z) (saturated_of_lift_base hν pt t R z') (e + 2 / t) := by
+    ControlledApprox (averagedStructuralData hν pt t R z) (averagedStructuralData hν pt t R z') (e + 2 / t) := by
   classical
   intro X hX
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A
@@ -211,7 +211,7 @@ theorem ControlledApprox.saturated_of_lift_base {ν : Fin k → ℤ} (hν : Func
       _ = k * (t * e + 2) := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have hFiberComparison := Filtration2.dist_truncation_le hm (D.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) (D'.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ)))
   have hY : ∀ (families2 : Fin k → StructuralData w Γ) (datum4 : LocalModels.Data2 w.A.M k), datum4 = truncatedChartData hν t R families2 X →
-      (TransferCertificate.saturated_of_lift_base hν pt t R families2).Y X = ((k : ℝ≥0) * t)⁻¹ • (datum4.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := by
+      (TransferCertificate.averagedStructuralData hν pt t R families2).Y X = ((k : ℝ≥0) * t)⁻¹ • (datum4.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := by
     intro families2 datum4 hx
     rw [hx]
     rfl

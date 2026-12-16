@@ -131,7 +131,7 @@ private theorem etale_transported_chart_map {k : Type u} [Field k] {X Y : Scheme
   have : AlgebraicGeometry.Etale c.map := c.etale2
   infer_instance
 
-def EtaleCoordinateChart.approximable_of_good_approx {k : Type u} [Field k] {X Y : Scheme.{u}}
+def EtaleCoordinateChart.transport {k : Type u} [Field k] {X Y : Scheme.{u}}
     (q : Y ⟶ Spec (CommRingCat.of k)) (e : X ≅ Y) {U : Y.Opens} {m : ℕ}
     (c : EtaleCoordinateChart q U m) : EtaleCoordinateChart (e.hom ≫ q) ((Opens.map e.hom.base).obj U) m where
   map := e.hom.resLE U ((Opens.map e.hom.base).obj U) le_rfl ≫ c.map
@@ -141,7 +141,7 @@ def EtaleCoordinateChart.approximable_of_good_approx {k : Type u} [Field k] {X Y
 theorem EtaleCoordinateChart.transported_chart_coordIdeal {k : Type u} [Field k] {X Y : Scheme.{u}}
     (q : Y ⟶ Spec (CommRingCat.of k)) (e : X ≅ Y) {U : Y.Opens} {m : ℕ}
     (c : EtaleCoordinateChart q U m) (S : Finset (Fin m)) :
-    (EtaleCoordinateChart.approximable_of_good_approx q e c).coordinateIdeal S =
+    (EtaleCoordinateChart.transport q e c).coordinateIdeal S =
       (c.coordinateIdeal S).comap (e.hom.resLE U ((Opens.map e.hom.base).obj U) le_rfl) := by
   rw [EtaleCoordinateChart.coordinate_ideal_eq_comap, EtaleCoordinateChart.coordinate_ideal_eq_comap]
   show (coordinateSubspaceIdeal k m S).comap
@@ -158,7 +158,7 @@ theorem boundaryCompatibility_comap_iso {k : Type u} [Field k] {X Y : Scheme.{u}
   rw [orderLocus_comap_iso e Z 1] at hx1
   have hx' : e.hom.base x ∈ Z.support := (mem_order_locus_one_iff _ _).1 hx1
   obtain ⟨U, hU, m, c, a, S, h1, h2, h3, h4⟩ := h (e.hom.base x) hx'
-  refine ⟨(Opens.map e.hom.base).obj U, hU, m, EtaleCoordinateChart.approximable_of_good_approx q e c, a, S, ?_, ?_, ?_, ?_⟩
+  refine ⟨(Opens.map e.hom.base).obj U, hU, m, EtaleCoordinateChart.transport q e c, a, S, ?_, ?_, ?_, ?_⟩
   · simpa using h1
   · intro i hi hai
     have hi' : i < F.length := by simpa using hi

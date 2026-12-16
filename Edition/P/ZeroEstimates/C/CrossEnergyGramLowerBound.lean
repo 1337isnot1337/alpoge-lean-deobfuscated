@@ -115,8 +115,8 @@ private theorem Setup2.crossEnergy_sub_le_gram_of_approx {q hU2 : ℕ} [NeZero q
       dist (w.reduce2 P (J.Y X)) (w.reduce2 P (ballData.Y U₀ ⊞₂ partitionValue w.W Z)) ^ 2 ≤
         norm2 (J.Y X) ^ 2 + norm2 (ballData.Y U₀ ⊞₂ partitionValue w.W Z) ^ 2 - 2 * crossEnergy sc.n b a +
           2 * (sc.e * norm2 (ballData.Y U₀ ⊞₂ partitionValue w.W Z) +
-            (7 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e))) :
-    crossEnergy sc.n b a - 1000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) ≤
+            (7 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e))) :
+    crossEnergy sc.n b a - 1000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) ≤
       pairing2 (J.Y X) (ballData.Y U₀ ⊞₂ partitionValue w.W Z) := by
   obtain ⟨hZNondeg, hUNondeg, -⟩ := nondegenerate_pair_iff.1 hZU
   have hZLocal : Loc Z := hZNondeg.1
@@ -138,7 +138,7 @@ private theorem Setup2.crossEnergy_sub_le_gram_of_approx {q hU2 : ℕ} [NeZero q
   have hTenLeSqrtT : 10 ≤ sqrtT := by
     rw [hSqrtTDef, show (10 : ℝ) = √(10 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
     exact Real.sqrt_le_sqrt (by linarith)
-  set φ := conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T with hPhiDef3
+  set φ := entropyScale (2 * τ₀ + 2 * sc.τ) sc.T with hPhiDef3
   have hPhiNonneg : 0 ≤ φ := Real.sqrt_nonneg _
   have hPhiLeTwoSqrtT : φ ≤ 2 * sqrtT := by
     have hb := Real.binEntropy_le_log_two (p := 2 * τ₀ + 2 * sc.τ)
@@ -146,7 +146,7 @@ private theorem Setup2.crossEnergy_sub_le_gram_of_approx {q hU2 : ℕ} [NeZero q
     have h4 : Real.binEntropy (2 * τ₀ + 2 * sc.τ) + (2 * τ₀ + 2 * sc.τ) * sc.T ≤ (2 * sqrtT) ^ 2 := by
       have : (2 * τ₀ + 2 * sc.τ) * sc.T ≤ 1 * sc.T := mul_le_mul_of_nonneg_right (by linarith) (by linarith)
       nlinarith
-    rw [hPhiDef3, conditionalEntropy_le_error_bound]
+    rw [hPhiDef3, entropyScale]
     calc √(Real.binEntropy (2 * τ₀ + 2 * sc.τ) + (2 * τ₀ + 2 * sc.τ) * sc.T) ≤ √((2 * sqrtT) ^ 2) :=
           Real.sqrt_le_sqrt h4
       _ = 2 * sqrtT := Real.sqrt_sq (by linarith)
@@ -275,7 +275,7 @@ theorem Setup2.crossEnergy_sub_le_gram {q hU2 : ℕ} [NeZero q] [NeZero hU2] {b 
     (hc : w.supportedSet ≤ sc.T) (ballData : w.VanishingWeights sc β hU2 a) {Z X : SampleDomain → ResidueVector w.D q} {U₀ : SampleDomain → ResidueVector w.D hU2}
     (hZU : Uniform2 (pair2 Z U₀)) (hX : Uniform2 X) {τ₀ : ℝ} (hSmallTermBound : τ₀ ≤ 1 / 4)
     (hAddErrorLe : prob (fun o => w.galoisIntegerLift β X o ≠ w.galoisIntegerLift β Z o + w.galoisIntegerLift β U₀ o) ≤ τ₀) :
-    crossEnergy sc.n b a - 1000 * √sc.T * (sc.e + conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) ≤
+    crossEnergy sc.n b a - 1000 * √sc.T * (sc.e + entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) ≤
       pairing2 (J.Y X) (ballData.Y U₀ ⊞₂ partitionValue w.W Z) := by
   exact w.crossEnergy_sub_le_gram_of_approx J hc ballData hZU hX hSmallTermBound hAddErrorLe @fun _ _ _ hda hDistLe22 _ hP h1 h2 h3 h4 =>
     w.approximation_bound_of_lift_add_error J ballData hZU hX ((FiniteProbability.prob_nonneg _).trans hAddErrorLe) hSmallTermBound hAddErrorLe hda hDistLe22 hP h1 h2 h3 h4

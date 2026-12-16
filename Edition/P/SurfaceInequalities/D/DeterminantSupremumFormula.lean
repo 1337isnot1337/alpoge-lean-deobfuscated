@@ -32,7 +32,7 @@ theorem determinant_sup_proof : DeterminantSupStep := by
   intro k _ v s r b u n hnPos h1
   set S := ⨆ (q : Fin (n + 1)) (σ : (Fin q → Fin r) × (Fin q → Fin s × Fin s)),
     v (Matrix.of fun i j => dividedDifference4 b (u (σ.1 i)) (σ.2 j)).det with hS4
-  have hLogDef : exists_prime_valuation_of_not_integral v b u n = Real.log S := rfl
+  have hLogDef : logSupDividedDifferenceDet v b u n = Real.log S := rfl
   have hS1 : 1 ≤ S := by
     have h0 : ∀ σ : (Fin ((0 : Fin (n + 1)) : ℕ) → Fin r) × (Fin ((0 : Fin (n + 1)) : ℕ) → Fin s × Fin s),
         v (Matrix.of fun i j => dividedDifference4 b (u (σ.1 i)) (σ.2 j)).det = 1 := by

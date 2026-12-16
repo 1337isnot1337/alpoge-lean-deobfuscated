@@ -33,7 +33,7 @@ theorem strict_transform_ideal_top2 {X' X : Scheme.{u}} (f : X' ⟶ X) (Z : X.Id
   exact top_le_iff.mp h2
 
 theorem BlowupSequenceData.strict_transform_top {X : Scheme.{u}} (d : BlowupSequenceData X) (i : ℕ) :
-    d.approximable_of_good_approx i ⊤ = ⊤ := by
+    d.strictTransformAt i ⊤ = ⊤ := by
   induction i with
   | zero =>
       rw [BlowupSequenceData.strict_transform_zero]

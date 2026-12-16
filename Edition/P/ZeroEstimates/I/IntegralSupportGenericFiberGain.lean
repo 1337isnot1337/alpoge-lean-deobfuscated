@@ -259,14 +259,14 @@ theorem energy_increment_ge (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * Real.log 
       have := mul_le_mul_of_nonneg_left hSqrtTLower (by linarith only [hScaleLarge] : (0 : ℝ) ≤ scale12)
       linarith only [hXPrimeEstimate, this]
     have h2 : norm2 x' ^ 2 ≤ (scale12 * T + 3) ^ 2 := pow_le_pow_left₀ (normOf_nonneg x') h1 2
-    have hf : 0 ≤ conditionalEntropy_le_error_bound (8 * (Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) * gatherBound) (3 * T ^ 2) := Real.sqrt_nonneg _
+    have hf : 0 ≤ entropyScale (8 * (Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) * gatherBound) (3 * T ^ 2) := Real.sqrt_nonneg _
     have hNineLeKSq : (9 : ℝ) ≤ (k : ℝ) ^ 2 := by
       have : (3 : ℝ) ≤ k := by exact_mod_cast hk
       nlinarith only [this]
     have e1 : (scale12 * T) ^ 2 ≤ shearErrorBound scale12 T gatherBound (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
       unfold shearErrorBound
       have hTPowLower4 : (1 : ℝ) ≤ 10 ^ 4 * T ^ 2 := by nlinarith only [hT]
-      have hkf : (1 : ℝ) ≤ 1 + (k : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * (Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) * gatherBound) (3 * T ^ 2) := by
+      have hkf : (1 : ℝ) ≤ 1 + (k : ℝ) ^ 2 * entropyScale (8 * (Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) * gatherBound) (3 * T ^ 2) := by
         have := mul_nonneg (by positivity : (0 : ℝ) ≤ (k : ℝ) ^ 2) hf
         linarith only [this]
       have h3 := one_le_mul_of_one_le_of_one_le hTPowLower4 hkf

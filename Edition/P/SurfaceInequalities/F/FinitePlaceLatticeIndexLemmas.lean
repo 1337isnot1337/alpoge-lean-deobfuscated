@@ -18,22 +18,22 @@ def matrixSmulFamily {n : ℕ} (B : Matrix (Fin n) (Fin n) E) (s : Fin n → K) 
 
 abbrev Good (v : FinitePlace E) (L : Submodule (𝓞 E) K) {n : ℕ} (s : Fin n → K)
     (B : Matrix (Fin n) (Fin n) E) : Prop :=
-  B.det ≠ 0 ∧ Submodule.span (forall_mem_countable v) (Set.range (matrixSmulFamily B s)) = Submodule.span (forall_mem_countable v) (L : Set K)
+  B.det ≠ 0 ∧ Submodule.span (placeValuationSubring v) (Set.range (matrixSmulFamily B s)) = Submodule.span (placeValuationSubring v) (L : Set K)
 
-theorem smul_mem_of_mem_valuation_subring {v : FinitePlace E} {S : Submodule (forall_mem_countable v) K} {x : E} (hx : x ∈ forall_mem_countable v) {y : K}
+theorem smul_mem_of_mem_valuation_subring {v : FinitePlace E} {S : Submodule (placeValuationSubring v) K} {x : E} (hx : x ∈ placeValuationSubring v) {y : K}
     (hy : y ∈ S) : x • y ∈ S := by
-  have h2 : (⟨x, hx⟩ : forall_mem_countable v) • y = x • y := (algebraMap_smul E (⟨x, hx⟩ : forall_mem_countable v) y).symm
+  have h2 : (⟨x, hx⟩ : placeValuationSubring v) • y = x • y := (algebraMap_smul E (⟨x, hx⟩ : placeValuationSubring v) y).symm
   exact h2 ▸ S.smul_mem _ hy
 
 theorem integers_smul_eq_algebraMap_smul (r : 𝓞 E) (y : K) : r • y = algebraMap (𝓞 E) E r • y := (algebraMap_smul E r y).symm
 
-theorem valSubring_smul_eq_coe_smul2 {v : FinitePlace E} (o : forall_mem_countable v) (y : K) : o • y = (o : E) • y :=
+theorem valSubring_smul_eq_coe_smul2 {v : FinitePlace E} (o : placeValuationSubring v) (y : K) : o • y = (o : E) • y :=
   (algebraMap_smul E o y).symm
 
-theorem inv_mem_valSubring_of_eq_one {v : FinitePlace E} {x : E} (hx : v x = 1) : x⁻¹ ∈ forall_mem_countable v := by
+theorem inv_mem_valSubring_of_eq_one {v : FinitePlace E} {x : E} (hx : v x = 1) : x⁻¹ ∈ placeValuationSubring v := by
   rw [finite_places_valuation_correspondence.mem_valuation_subring_iff_le_one2, map_inv₀, hx, inv_one]
 
-theorem algebraMap_integers_mem_valSubring (v : FinitePlace E) (r : 𝓞 E) : algebraMap (𝓞 E) E r ∈ forall_mem_countable v :=
+theorem algebraMap_integers_mem_valSubring (v : FinitePlace E) (r : 𝓞 E) : algebraMap (𝓞 E) E r ∈ placeValuationSubring v :=
   finite_places_valuation_correspondence.integers_mem_valuationSubring _ r
 
 theorem finite_place_eq_one_of_not_mem_maximal_ideal {v : FinitePlace E} {r : 𝓞 E} (hr : r ∉ v.maximalIdeal.asIdeal) :
@@ -75,9 +75,9 @@ theorem finite_place_le_inv_abs_norm_of_lt_one2 (P : HeightOneSpectrum (𝓞 E))
 
 theorem not_mem_local_span_of_ideal_smul (P : HeightOneSpectrum (𝓞 E)) (M0 : Submodule (𝓞 E) K) (m : K) (hm : m ∉ M0)
     (hP : ∀ a ∈ P.asIdeal, a • m ∈ M0) :
-    m ∉ Submodule.span (forall_mem_countable (FinitePlace.mk P)) (M0 : Set K) := by
+    m ∉ Submodule.span (placeValuationSubring (FinitePlace.mk P)) (M0 : Set K) := by
   have hOneNotMem : (1 : 𝓞 E) ∉ P.asIdeal := fun h => P.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr h)
-  have key : ∀ x ∈ Submodule.span (forall_mem_countable (FinitePlace.mk P)) (M0 : Set K),
+  have key : ∀ x ∈ Submodule.span (placeValuationSubring (FinitePlace.mk P)) (M0 : Set K),
       ∃ d : 𝓞 E, d ∉ P.asIdeal ∧ d • x ∈ M0 := by
     intro x hx
     induction hx using Submodule.span_induction with
@@ -94,7 +94,7 @@ theorem not_mem_local_span_of_ideal_smul (P : HeightOneSpectrum (𝓞 E)) (M0 : 
       obtain ⟨d, hd, h1⟩ := hx
       have hWitness : P.valuation E (o : E) ≤ 1 := by
         have := o.2
-        simpa only [forall_mem_countable, FinitePlace.maximalIdeal_mk, Valuation.mem_valuationSubring_iff] using this
+        simpa only [placeValuationSubring, FinitePlace.maximalIdeal_mk, Valuation.mem_valuationSubring_iff] using this
       obtain ⟨n', d', hnd⟩ := HeightOneSpectrum.exists_primeCompl_mul_eq_of_integer P (o : E) hWitness
       refine ⟨(d' : 𝓞 E) * d, fun h => (P.isPrime.mem_or_mem h).elim d'.2 hd, ?_⟩
       have e : ((d' : 𝓞 E) * d) • (o • x) = n' • (d • x) := by
@@ -110,8 +110,8 @@ theorem not_mem_local_span_of_ideal_smul (P : HeightOneSpectrum (𝓞 E)) (M0 : 
 
 theorem local_span_sup_eq_of_other_prime (v : FinitePlace E) (P : HeightOneSpectrum (𝓞 E)) (hWitness : v.maximalIdeal ≠ P)
     (M0 : Submodule (𝓞 E) K) (m : K) (hP : ∀ a ∈ P.asIdeal, a • m ∈ M0) :
-    Submodule.span (forall_mem_countable v) ((M0 ⊔ Submodule.span (𝓞 E) {m} : Submodule (𝓞 E) K) : Set K) =
-      Submodule.span (forall_mem_countable v) (M0 : Set K) := by
+    Submodule.span (placeValuationSubring v) ((M0 ⊔ Submodule.span (𝓞 E) {m} : Submodule (𝓞 E) K) : Set K) =
+      Submodule.span (placeValuationSubring v) (M0 : Set K) := by
   obtain ⟨a, haMem, hav⟩ : ∃ a ∈ P.asIdeal, a ∉ v.maximalIdeal.asIdeal := by
     by_contra h
     have hle : P.asIdeal ≤ v.maximalIdeal.asIdeal := fun a ha => by
@@ -120,8 +120,8 @@ theorem local_span_sup_eq_of_other_prime (v : FinitePlace E) (P : HeightOneSpect
     exact hWitness (HeightOneSpectrum.ext (P.isMaximal.eq_of_le v.maximalIdeal.isPrime.ne_top hle).symm)
   have h1 : v (algebraMap (𝓞 E) E a) = 1 := finite_place_eq_one_of_not_mem_maximal_ideal hav
   have ha0 : algebraMap (𝓞 E) E a ≠ 0 := fun h => by simp [h] at h1
-  have hm : m ∈ Submodule.span (forall_mem_countable v) (M0 : Set K) := by
-    have h2 : algebraMap (𝓞 E) E a • m ∈ Submodule.span (forall_mem_countable v) (M0 : Set K) := by
+  have hm : m ∈ Submodule.span (placeValuationSubring v) (M0 : Set K) := by
+    have h2 : algebraMap (𝓞 E) E a • m ∈ Submodule.span (placeValuationSubring v) (M0 : Set K) := by
       rw [← integers_smul_eq_algebraMap_smul]; exact Submodule.subset_span (hP a haMem)
     have h3 := smul_mem_of_mem_valuation_subring (inv_mem_valSubring_of_eq_one h1) h2
     rwa [smul_smul, inv_mul_cancel₀ ha0, one_smul] at h3

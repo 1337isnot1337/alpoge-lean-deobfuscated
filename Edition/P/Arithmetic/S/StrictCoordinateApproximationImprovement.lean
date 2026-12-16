@@ -62,10 +62,10 @@ theorem controlled_approx_upgrade_of_half : ForAllDyadicData fun K _ _ _ _ D a l
   have hMuNe : μ ≠ 0 := by rintro rfl; exact (size_pos_of_ne_zero C.two_ne_zero2).ne (by simpa [val_zero12] using hSecondBound)
   rw [← hMuThird, ← hMuSecond, secondMinusOne, ← hz] at v2
   rw [← hMuThird, ← hMuSecond, diffZeroOne, ← hx] at v3
-  replace v2 : unitBallNu (C.z - 1 - μ * (1 + encoding_of_combined_input K (a 1))) < unitBallNu μ := v2.nu2 h2 (size_pos_of_ne_zero hMuNe)
-  replace v3 : unitBallNu (C.x - encoding_of_combined_input K (a 1) - μ * (1 + encoding_of_combined_input K (a 1))) < unitBallNu μ := v3.nu2 h2 (size_pos_of_ne_zero hMuNe)
-  have m1 : unitBallNu (C.z - 1) ≤ unitBallNu μ := (congrArg unitBallNu (by ring)).trans_le (val_add_le2 v2.le (size_mul_le_left μ (1 + encoding_of_combined_input K (a 1))))
-  have hXSubLe : unitBallNu (C.x - encoding_of_combined_input K (a 1)) ≤ unitBallNu μ := (congrArg unitBallNu (by ring)).trans_le (val_add_le2 v3.le (size_mul_le_left μ (1 + encoding_of_combined_input K (a 1))))
+  replace v2 : unitBallNu (C.z - 1 - μ * (1 + tInUnitBall K (a 1))) < unitBallNu μ := v2.nu2 h2 (size_pos_of_ne_zero hMuNe)
+  replace v3 : unitBallNu (C.x - tInUnitBall K (a 1) - μ * (1 + tInUnitBall K (a 1))) < unitBallNu μ := v3.nu2 h2 (size_pos_of_ne_zero hMuNe)
+  have m1 : unitBallNu (C.z - 1) ≤ unitBallNu μ := (congrArg unitBallNu (by ring)).trans_le (val_add_le2 v2.le (size_mul_le_left μ (1 + tInUnitBall K (a 1))))
+  have hXSubLe : unitBallNu (C.x - tInUnitBall K (a 1)) ≤ unitBallNu μ := (congrArg unitBallNu (by ring)).trans_le (val_add_le2 v3.le (size_mul_le_left μ (1 + tInUnitBall K (a 1))))
   have hTwoLtMu : unitBallNu (2 : nuUnitBall K (a 1)) < unitBallNu (μ ^ 4) := hSecondBound.symm.trans_lt ((congrArg unitBallNu (by ring)).trans_lt
     ((hMuRoot.pow 4).val_mul_lt_of_lt_one (pow_ne_zero 4 hMuNe) ((size_mul_le_left μ (μ ^ 3)).trans_lt hμ)))
   obtain ⟨φ, b, δ, N⟩ := C.exists_normalization hMuRoot hTwoLtMu.le m1 hXSubLe
@@ -81,7 +81,7 @@ theorem controlled_approx_upgrade_of_half : ForAllDyadicData fun K _ _ _ _ D a l
     exact ⟨(mul_eq_zero.1 hOneLeNorm4).resolve_right (pow_ne_zero n (CharTwoValuedField.t_ne_zero (R.rootAvoids w))), hLeOne18⟩
   rw [← hz] at hβ
   replace hβ := le hβ
-  have hCoeffNormLe : ∀ i, ‖![k, k'] i‖ ≤ 1 := fun i => (norm_coeff_le_of_independent R₀ ![encoding_of_combined_input K (a 1) ^ 8, 1] R₀.root (fun c hc e => by
+  have hCoeffNormLe : ∀ i, ‖![k, k'] i‖ ≤ 1 := fun i => (norm_coeff_le_of_independent R₀ ![tInUnitBall K (a 1) ^ 8, 1] R₀.root (fun c hc e => by
     rw [Fin.sum_univ_two] at e
     exact Fin.forall_fin_two.2 (sep 7 R₀ _ _ (hc 0) _ (hc 1) (by simpa using e))) ![k, k'] i).trans (by
       rw [Fin.sum_univ_two]
@@ -112,17 +112,17 @@ theorem controlled_approx_upgrade_of_half : ForAllDyadicData fun K _ _ _ _ D a l
   obtain ⟨q, hCancelQ, rfl, hqSpec⟩ := fr hX2Mem u4
   rw [← hx, ← hz, ← e1, ← hX1Eq] at hEvalAdNeg
   rw [← hx, ← hz, ← e2, ← hX2Eq] at hBoundedEquiv
-  replace hEvalAdNeg : unitBallNu (C.x ^ 2 + K₁ * encoding_of_combined_input K (a 1) ^ 2 - al * p * C.z) ≤ unitBallNu (al ^ 2) :=
+  replace hEvalAdNeg : unitBallNu (C.x ^ 2 + K₁ * tInUnitBall K (a 1) ^ 2 - al * p * C.z) ≤ unitBallNu (al ^ 2) :=
     (le hEvalAdNeg).trans_eq (hGradingEq _ 2 (by norm_num))
-  replace hBoundedEquiv : unitBallNu (C.z ^ 2 + K₂ * 1 ^ 2 - al * q * (C.x * encoding_of_combined_input K (a 1))) ≤ unitBallNu (al ^ 2) :=
+  replace hBoundedEquiv : unitBallNu (C.z ^ 2 + K₂ * 1 ^ 2 - al * q * (C.x * tInUnitBall K (a 1))) ≤ unitBallNu (al ^ 2) :=
     (le hBoundedEquiv).trans_eq (hGradingEq _ 2 (by norm_num))
   obtain ⟨r, hr, -, hrEq⟩ := (hAlCancel.pow 2).exists_factor_of_le hEvalAdNeg
   obtain ⟨s', hs', -, hsEq⟩ := (hAlCancel.pow 2).exists_factor_of_le hBoundedEquiv
   replace hrEq := hrEq 2 (by gg)
   replace hsEq := hsEq 2 (by gg)
-  obtain ⟨d1, d2, succ_sub_ceil_div_eq_sub_div, mul_sub_div_le_mul_sub_div, -, -, hReduction1⟩ := C.exists_pair_reduction_coeffs (f := encoding_of_combined_input K (a 1) ^ 2) (f' := C.z) (by gg) (by gg)
+  obtain ⟨d1, d2, succ_sub_ceil_div_eq_sub_div, mul_sub_div_le_mul_sub_div, -, -, hReduction1⟩ := C.exists_pair_reduction_coeffs (f := tInUnitBall K (a 1) ^ 2) (f' := C.z) (by gg) (by gg)
     (fun R w x hx y hy e => sep 1 R w x hx y hy (by rwa [map_pow, hRhoZ, mul_one] at e)) hrEq
-  obtain ⟨d3, hd3Spec, mul_sub_ceil_div_le_mul_sub_div, hD3_2, -, -, hReduction3⟩ := C.exists_pair_reduction_coeffs (f := 1) (f' := C.x * encoding_of_combined_input K (a 1)) (by gg) (by gg)
+  obtain ⟨d3, hd3Spec, mul_sub_ceil_div_le_mul_sub_div, hD3_2, -, -, hReduction3⟩ := C.exists_pair_reduction_coeffs (f := 1) (f' := C.x * tInUnitBall K (a 1)) (by gg) (by gg)
     (fun R w x hx y hy e => (sep 1 R w y hy x hx (by
       rw [map_one, map_mul, hRhoX] at e; linear_combination e)).symm) hsEq
   have r1 : ∀ {g : nuUnitBall K (a 1)} (d : nuUnitBall K (a 1)), unitBallNu (g - 1) < 1 → ∀ (R : ReductionSystem K (a 1)) w, R.ρ w (g - al ^ 2 * d) = 1 :=
@@ -134,7 +134,7 @@ theorem controlled_approx_upgrade_of_half : ForAllDyadicData fun K _ _ _ _ D a l
       ∀ (R : ReductionSystem K (a 1)) w, R.ρ w (g + al * d) = 1 := fun d h R w => by rw [map_add, map_mul, h, hRhoAlZero, zero_mul, add_zero]
   have h7 := hs.nu2 h2 one_pos
   have M : CoefficientReductionData C al (p + al * d2) (q + al * hd3Spec) (K₁ - al ^ 2 * d1) (K₂ - al ^ 2 * d3)
-      (r - (d1 * encoding_of_combined_input K (a 1) ^ 2 + d2 * C.z)) (s' - (d3 * 1 + hd3Spec * (C.x * encoding_of_combined_input K (a 1)))) j₀ :=
+      (r - (d1 * tInUnitBall K (a 1) ^ 2 + d2 * C.z)) (s' - (d3 * 1 + hd3Spec * (C.x * tInUnitBall K (a 1)))) j₀ :=
     ⟨hAlCancel, by cn, by cn, by cn, by cn, hJ0Le, hAlFourth, fun R w => ⟨r2 _ hpSpec R w, r2 _ hqSpec R w, r1 _ u1 R w, r1 _ hK2MemBase R w, (by
       have hLeOne18 := R.z (hj.trans (by rw [C.nu_two2]; norm_num)) w
       have hOneLeNorm4 := R.z C.speed w
@@ -144,7 +144,7 @@ theorem controlled_approx_upgrade_of_half : ForAllDyadicData fun K _ _ _ _ D a l
     by gg, by gg, by linear_combination hr, by linear_combination hs', hBound.1, hBound.2,
     fun L π S y₀ y₁ hL hY0Y1 hπ hPair g1 e => by
       have gp := C.gp
-      refine C.list_bound L μ π _ (j₀ * y₀ - encoding_of_combined_input K (a 1) * C.p) (j₀ * y₁ + C.p) hL hY0Y1 hTwoLtMu.le m1 hXSubLe
+      refine C.list_bound L μ π _ (j₀ * y₀ - tInUnitBall K (a 1) * C.p) (j₀ * y₁ + C.p) hL hY0Y1 hTwoLtMu.le m1 hXSubLe
         (((IsConstant.ofNat_mem2 2).val_mul_lt_of_lt_one C.two_ne_zero2 ((congrArg unitBallNu (pow_two μ)).trans_lt ((size_mul_le_left _ _).trans_lt hμ))).trans_le hπ)
         (by gg) (by gg) (((congrArg unitBallNu (by rw [e]; ring)).trans_le (N.hSlice j₀)).trans_lt
         ((max_lt (((hMuRoot.pow 8).val_mul_lt_of_lt_one (pow_ne_zero 8 hMuNe) hφ).trans_eq hSecondBound) hj).trans_le hπ)),
@@ -163,7 +163,7 @@ theorem controlled_approx_upgrade_of_half : ForAllDyadicData fun K _ _ _ _ D a l
     · rw [← hk0, ← hcEq, hGradingEq _ 7 (by norm_num), show al ^ 7 = al ^ 2 * al ^ 5 by ring, (hAlCancel.pow 2).size_mul3]
       exact ((congrArg unitBallNu e).trans ((hAlCancel.pow 2).size_mul3 r)).trans_le (mul_le_mul_of_nonneg_left hProdLt6 (val_nonneg2 _))
   rw [LocalConfiguration, ← hx, ← hz]
-  exact ⟨fin M.hKCancels M.cp (r1 _ u1 R₀) (r2 _ hpSpec R₀) M.ha M.coefficient_bounds2.1, fin (x := C.z) (y := 1) (z := C.x * encoding_of_combined_input K (a 1)) M.cl M.hCancelQ
+  exact ⟨fin M.hKCancels M.cp (r1 _ u1 R₀) (r2 _ hpSpec R₀) M.ha M.coefficient_bounds2.1, fin (x := C.z) (y := 1) (z := C.x * tInUnitBall K (a 1)) M.cl M.hCancelQ
     (r1 _ hK2MemBase R₀) (r2 _ hqSpec R₀) (by linear_combination M.hc) M.coefficient_bounds2.2⟩
 
 theorem exists_strictly_smaller_approx_radius : LocalRadiusBounds := fun K F _ _ _ _ _ _ D a la h2 h c n =>

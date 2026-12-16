@@ -96,7 +96,7 @@ def LiftedChartOfBasisAndDuals : Prop := DualDerivationsExist → CombinedLifted
     ∃ (X' : GaussianRayAgreement) (ε : GaussianRayAgreement.Extension3 X X'), ε.RealizesRationalValues ω ∧ X'.Size2 e ∧
       (∀ k', (∃ k, X'.z.val (X'.c k') = X.z.val (X.c k)) ∨ ∃ k, X'.z.val (X'.c k') = c k) ∧
       (∀ (h : ℕ) (J : ℝ), X.CoordinateHeightBound h J → (∀ t, ht (ω t) ≤ h * J) → X'.CoordinateHeightBound h J) ∧
-      ∀ e' r, X'.ExceptionalOrSmallAuxPolynomial e' r → Exceptional2 e' (S.linear_combination_not_torsion c (Sum.elim (X.z.val ∘ X.T) ω)) ∨
+      ∀ e' r, X'.ExceptionalOrSmallAuxPolynomial e' r → Exceptional2 e' (S.restrictedCoordinates c (Sum.elim (X.z.val ∘ X.T) ω)) ∨
         HasBoundedRelation e' r fun i : S.T => Sum.elim (X.z.val ∘ X.T) ω i
 
 end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting

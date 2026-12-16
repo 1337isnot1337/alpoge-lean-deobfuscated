@@ -83,7 +83,7 @@ theorem stage_estimate_of_global_bound : GlobalStageEstimate := by
   constructor
   · intro f
     obtain ⟨hxs, hβ, -⟩ := hc.admissibleScale_weightTarget.2 f
-    have le := additionLawsExistIff p K (m + 1) _ S (P.int_matrix_ext_of_mod_mul_vec z none f)
+    have le := additionLawsExistIff p K (m + 1) _ S (P.variableAssignment z none f)
     by_cases hpos : 0 ≤ (P.shape f).e P.l₁
     · rw [hβ]
       simp only [hpos, ↓reduceIte]
@@ -94,15 +94,15 @@ theorem stage_estimate_of_global_bound : GlobalStageEstimate := by
       have hW : (((P.shape f).e P.l₁).toNat : ℝ) ≤ W := by
         have := ((hc.cut_parameter_bounds.2.2.2.1 f).1 P.l₁)
         exact_mod_cast (by omega : ((P.shape f).e P.l₁).toNat ≤ W)
-      have hSpanBound : WittWeightBound p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z none f) ((W + 1 : ℕ) : ℝ)
+      have hSpanBound : WittWeightBound p K (m + 1) (P.variableAssignment z none f) ((W + 1 : ℕ) : ℝ)
           (WittVector.teichmuller p ((z.x P.l₁).coeff 0)) := by
         intro j hj
         rcases Nat.eq_zero_or_pos j with rfl | hj0
         · rw [WittVector.teichmuller_coeff_zero, hxe, WittVector.mul_coeff_zero, pow_coeff_zero]
-          have hu : (z.u (P.shape f).real).coeff 0 ∈ evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z none f)
+          have hu : (z.u (P.shape f).real).coeff 0 ∈ evalSpace p K (m + 1) (P.variableAssignment z none f)
               ((1 : ℝ) * (p : ℝ) ^ (0 + 1) / p ^ (m + 1)) :=
             le.2.2.2.1 (Sum.inl (Sum.inl (Sum.inl none))) 0 (Nat.succ_pos m)
-          have hu' : (z.u' f P.l₁).coeff 0 ∈ evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z none f)
+          have hu' : (z.u' f P.l₁).coeff 0 ∈ evalSpace p K (m + 1) (P.variableAssignment z none f)
               ((1 : ℝ) * (p : ℝ) ^ (0 + 1) / p ^ (m + 1)) :=
             le.2.2.2.1 (Sum.inl (Sum.inl (Sum.inl (some P.l₁)))) 0 (Nat.succ_pos m)
           refine le.1 ?_ (le.2.2.1 _ _ _ _ (pow_mem_scaled_span additionLawsExistIff p K (m + 1) _ _ _ hu _) hu')
@@ -117,7 +117,7 @@ theorem stage_estimate_of_global_bound : GlobalStageEstimate := by
         · rw [WittVector.teichmuller_coeff_pos _ _ _ hj0]
           exact zero_mem _
       have hA : evalSpace p K (m + 1) (fun _ : Unit => WittVector.teichmuller p ((z.x P.l₁).coeff 0))
-          ((G m (D + 1) * (t + 1) : ℕ) : ℝ) ≤ evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z none f) (k : ℝ) :=
+          ((G m (D + 1) * (t + 1) : ℕ) : ℝ) ≤ evalSpace p K (m + 1) (P.variableAssignment z none f) (k : ℝ) :=
         (le.2.2.2.2.2.2.2 Unit _ (W + 1) _ fun _ => hSpanBound).trans (le.1 (by
           exact_mod_cast (Nat.mul_le_mul (by omega : W + 1 ≤ g + 1)
             (Nat.mul_le_mul hG (by omega : t + 1 ≤ g + 1))).trans hgk))
@@ -426,7 +426,7 @@ theorem stage_sequence_component : StageSequenceBound := by
       have hkLarge : (2 * g + kw + 2) ^ 11 ≤ k :=
         StageSequenceBound.le_of_power_le_hundred (StageSequenceBound.eleventh_power_le_power_seventy_seven hKwBound) (by norm_num) hk
       show y ∈ Submodule.span K {(z.β (StageSequenceBound.stageSlot s L Θ a) f).coeff 0 ^ p ^ m} *
-          evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (StageSequenceBound.stageSlot s L Θ a) f) k ⊔ _
+          evalSpace p K (m + 1) (P.variableAssignment z (StageSequenceBound.stageSlot s L Θ a) f) k ⊔ _
       rw [hSlot4]
       exact StageSequenceBound.combined_span_mono hL hReindexMono3 ρ z w _ _ _ hkLarge
         (StageSequenceBound.le_of_power_le_hundred hKwBound (by norm_num) hk) hst
@@ -441,7 +441,7 @@ theorem stage_sequence_component : StageSequenceBound := by
         (Submodule.span K (⋃ b < a, gen b)  * filtration) hC (by omega) le_rfl
         (hCutMem a Θ le_rfl (by rw [haEq, Nat.succ_mul]; omega))
       show _ ∈ Submodule.span K {(z.β (StageSequenceBound.stageSlot s L Θ a) f).coeff 0 ^ p ^ m} *
-          evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z  (StageSequenceBound.stageSlot s L Θ a) f) k ⊔ _
+          evalSpace p K (m + 1) (P.variableAssignment z  (StageSequenceBound.stageSlot s L Θ a) f) k ⊔ _
       rw [hSlot4]
       exact StageSequenceBound.combined_span_mul_le hL w _          _ _ _ hkBound (h1 f)
   · obtain ⟨-, y, hy, hxy⟩ := hE p W T θ B t g ((g + 2) ^ 4) K S η s r φ P ρ Q z w

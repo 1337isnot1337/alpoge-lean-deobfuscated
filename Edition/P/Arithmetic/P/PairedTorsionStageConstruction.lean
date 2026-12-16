@@ -153,8 +153,8 @@ def StageRepresentativeConstruction (G : ℕ → ℕ) : Prop := ∀ (F : Type) [
     P.CutParameters W T θ (G g) ∧ ∀ e : ℕ, ∃ (z : SystemData2 s r φ F) (a : InfinitePlace F → φ)
       (b : FinitePlace F → φ), z.x = x ∧ P.AdmissibleScale z D W T e (G g) ∧ P.HoldsOnWiringData z (· ≠ 0) ∧
       P.allEntriesSatisfy z (ht · ≤ G g * J) ∧ (∀ i, differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i = 0) ∧
-      (∀ j (w : InfinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (a w) i) ≤ 1) ∧
-      (∀ j (w : FinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (b w) i) ≤ 1) ∧
+      (∀ j (w : InfinitePlace F) i, w (P.variableAssignment z j (a w) i) ≤ 1) ∧
+      (∀ j (w : FinitePlace F) i, w (P.variableAssignment z j (b w) i) ≤ 1) ∧
       ∀ j, (∀ j' : Fin (s + 1), j = some j' → P.j₁ ≤ j'.val) →
         finrank ℚ F * J ≤ negLogPlaceSum (z.β j) a b
 

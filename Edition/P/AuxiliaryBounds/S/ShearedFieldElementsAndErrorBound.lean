@@ -29,6 +29,6 @@ def shearedFieldElement (n : ℕ) {σ : Type} [Fintype σ] [DecidableEq σ] (b :
 def extendByZeroAtInfinity2 (x : ℤ → W.M.F) (r : OnePoint (ZMod p)) : W.M.F := r.elim 0 fun v => x (v.val : ℤ)
 
 def shearErrorBound (scale12 T τ : ℝ) (card k : ℕ) : ℝ :=
-  10 ^ 4 * scale12 ^ 2 * T ^ 4 * (1 + k ^ 2 * conditionalEntropy_le_error_bound (8 * card * τ) (3 * T ^ 2))
+  10 ^ 4 * scale12 ^ 2 * T ^ 4 * (1 + k ^ 2 * entropyScale (8 * card * τ) (3 * T ^ 2))
 
 end ZeroEstimates

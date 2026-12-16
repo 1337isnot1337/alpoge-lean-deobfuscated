@@ -297,8 +297,8 @@ theorem valuation_eq_of_add_div_lt_one {F : Type} [Field F] (w : Valuation F Γ)
   rw [e, Valuation.map_add_eq_of_lt_right w (by rwa [Valuation.map_neg]), Valuation.map_neg]
 
 theorem reorder_eq_self_of_pairwise_eq {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
-    (hPairSum4 : w (u 0) = w (u 1)) (h23 : w (u 2) = w (u 3)) : reindex_eq_ordered_or_swapped w u = u := by
-  simp [reindex_eq_ordered_or_swapped, hPairSum4, h23]
+    (hPairSum4 : w (u 0) = w (u 1)) (h23 : w (u 2) = w (u 3)) : orderWithinPairs w u = u := by
+  simp [orderWithinPairs, hPairSum4, h23]
 
 theorem max_eq_of_pairwise_eq {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
     (hPairSum4 : w (u 0) = w (u 1)) (h23 : w (u 2) = w (u 3)) : maxCoordValuation w u = max (w (u 1)) (w (u 3)) := by
@@ -332,7 +332,7 @@ theorem paired_fourth_power_identities {K F : Type} [Field K] [Field F] [Algebra
     rw [max_eq_of_pairwise_eq w u hPairSum4 h23,
       max_eq_of_pairwise_eq w (swapPairs3 u) (by simpa [swapPairs3] using h23) (by simpa [swapPairs3] using hPairSum4)]
     simp [swapPairs3, max_comm]
-  have hs' : reindex_eq_ordered_or_swapped w (swapPairs3 u) = swapPairs3 u :=
+  have hs' : orderWithinPairs w (swapPairs3 u) = swapPairs3 u :=
     reorder_eq_self_of_pairwise_eq w (swapPairs3 u) (by simpa [swapPairs3] using h23) (by simpa [swapPairs3] using hPairSum4)
   have hc : ¬ w (swapPairs3 u 0) < w (swapPairs3 u 1) := by simp [swapPairs3, h23]
   have ha0 : swapPairs3 u 0 = u 2 := rfl
@@ -515,8 +515,8 @@ theorem base_ratio_and_derivative_sq_bounds {K F : Type} [Field K] [IsAlgClosed 
   have hSumTerm : S.projectedUnitValuation (u 2) = maxCoordValuation S.projectedUnitValuation u :=
     valuation_eq_of_cancellation S.projectedUnitValuation (hle 2) (by rwa [add_comm]) hThirdTerm
   have hZeroCase6 : maxCoordValuation S.projectedUnitValuation u ≠ 0 := hSecondTerm2 ▸ (S.projectedUnitValuation.ne_zero_iff).mpr (hNonzero 1)
-  have hReindexEqSelf : reindex_eq_ordered_or_swapped S.projectedUnitValuation u = u := by
-    unfold reindex_eq_ordered_or_swapped
+  have hReindexEqSelf : orderWithinPairs S.projectedUnitValuation u = u := by
+    unfold orderWithinPairs
     simp [hU0Max, hSecondTerm2, hSumTerm, hThirdTerm]
   rw [hReindexEqSelf] at hL hH
   unfold LocalRadiusBounds at hH
@@ -877,7 +877,7 @@ theorem dim_lt_of_lt_of_order_eq7 {γ γ' : Γ} (h : γ ≠ 0) (h' : γ' ≠ 0) 
 
 theorem reorder_and_max_of_small_pair_sum {F : Type} [Field F] (w : Valuation F Γ) {u : Fin 4 → F}
     (heq : ∑ i, u i = 0) (hPairSum4 : w (u 0 + u 1) < w (u 1)) (h13 : w (u 1) ≤ w (u 3)) :
-    reindex_eq_ordered_or_swapped w u = u ∧ w (u 3) = maxCoordValuation w u := by
+    orderWithinPairs w u = u ∧ w (u 3) = maxCoordValuation w u := by
   have h23 : u 2 + u 3 = -(u 0 + u 1) := by
     rw [Fin.sum_univ_four] at heq
     linear_combination heq
@@ -901,7 +901,7 @@ theorem reorder_and_max_of_small_pair_sum {F : Type} [Field F] (w : Valuation F 
     exact absurd (hPairSum4.trans_le h13) (lt_irrefl _)
   refine ⟨?_, ?_⟩
   · funext i
-    simp [reindex_eq_ordered_or_swapped, hValEq61, h32]
+    simp [orderWithinPairs, hValEq61, h32]
   · refine le_antisymm (Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ 3)) ?_
     refine Finset.sup_le fun i _ => ?_
     fin_cases i
@@ -1118,10 +1118,10 @@ theorem base_first_term_approximation {K F : Type} [Field K] [IsAlgClosed K] [Ch
     exact (key i).ne hi.symm
   have hU3EqMax : S.projectedUnitValuation (u 3) = maxCoordValuation S.projectedUnitValuation u := hU1EqU3_3.symm.trans hM1
   have hSmall48 : S.projectedUnitValuation (u 0 + u 1) < S.projectedUnitValuation (u 1) := hlt.trans_eq hM1.symm
-  have hReindexEqSelf : reindex_eq_ordered_or_swapped S.projectedUnitValuation u = u := by
+  have hReindexEqSelf : orderWithinPairs S.projectedUnitValuation u = u := by
     have n1 : ¬ S.projectedUnitValuation (u 1) < S.projectedUnitValuation (u 0) := not_lt.mpr ((hle 0).trans hM1.ge)
     have hNotU3LtU2 : ¬ S.projectedUnitValuation (u 3) < S.projectedUnitValuation (u 2) := not_lt.mpr ((hle 2).trans hU3EqMax.ge)
-    unfold reindex_eq_ordered_or_swapped; simp only [n1, hNotU3LtU2, ↓reduceIte]; rfl
+    unfold orderWithinPairs; simp only [n1, hNotU3LtU2, ↓reduceIte]; rfl
   rw [hReindexEqSelf] at hConditionalEstimate
   have hIndexJ := (hConditionalEstimate hU3EqMax).2.2.2.2
   simp only [hSmall48, ↓reduceIte] at hIndexJ
@@ -1398,10 +1398,10 @@ theorem base_swapped_term_approximation {K F : Type} [Field K] [IsAlgClosed K] [
       · exact hValEq79.le
       · exact le_rfl
     · exact Finset.le_sup (f := fun i => S.projectedUnitValuation (u i)) (Finset.mem_univ 3)
-  have hReindexEqSelf : reindex_eq_ordered_or_swapped S.projectedUnitValuation u = u := by
+  have hReindexEqSelf : orderWithinPairs S.projectedUnitValuation u = u := by
     have c1 : ¬ S.projectedUnitValuation (u 1) < S.projectedUnitValuation (u 0) := by rw [hw0]; exact lt_irrefl _
     have c2 : ¬ S.projectedUnitValuation (u 3) < S.projectedUnitValuation (u 2) := by rw [hValEq79]; exact lt_irrefl _
-    simp only [reindex_eq_ordered_or_swapped, if_neg c1, if_neg c2, Equiv.Perm.coe_one, Function.comp_id]
+    simp only [orderWithinPairs, if_neg c1, if_neg c2, Equiv.Perm.coe_one, Function.comp_id]
   obtain ⟨hL, -, hConditionalEstimate, -⟩ := hOneCond
   rw [hReindexEqSelf] at hL hConditionalEstimate
   have hLamEq10 : lam D u ≠ 0 := fun h => hLeadNe18 (by rw [← hL, h, map_zero])
@@ -1641,7 +1641,7 @@ theorem base_pair_sum_correction_error {K F : Type} [Field K] [IsAlgClosed K] [C
     have : u 2 = -u 3 + -(u 0 + u 1) := by linear_combination he
     rw [this, S.projectedUnitValuation.map_add_eq_of_lt_left (by rw [S.projectedUnitValuation.map_neg, S.projectedUnitValuation.map_neg]; exact hlt),
       S.projectedUnitValuation.map_neg]
-  have hReindexEqSelf : reindex_eq_ordered_or_swapped S.projectedUnitValuation u = u := by simp [reindex_eq_ordered_or_swapped, hPairSum4, h23]
+  have hReindexEqSelf : orderWithinPairs S.projectedUnitValuation u = u := by simp [orderWithinPairs, hPairSum4, h23]
   have hRatioDeriv : D (u 1 / u 3) ≠ 0 := by
     intro h0
     have hL := (hN.2.2.2.2.2.1).1

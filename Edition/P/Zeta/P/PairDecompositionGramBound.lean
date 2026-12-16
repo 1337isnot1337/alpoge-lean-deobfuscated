@@ -37,9 +37,9 @@ theorem saturated_gram_le_sum_pairs (hS : BandApproximantExists) (c₁ : ℕ) :
     ∀ R : ℕ, (σ' : ℝ) * sc.G ^ 5 + 2 ≤ R → (R : ℝ) ≤ sc.G ^ 7 →
     ∀ s : ℤ, TransferCertificate.admissiblePoint ν (s, 1) → (|s| : ℝ) ≤ H →
     ∀ (B' : SampleDomain → Box Q) (Z : SampleDomain → Box N), Uniform2 (pair2 B' Z) →
-      pairing2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+      pairing2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
                (fun o => liftAdd (B' o) (Z o))) (partitionValue w.A.toEquivariantModel B') ≤
-        ∑ π, pairing2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) σ' R fun v =>
+        ∑ π, pairing2 ((TransferCertificate.averagedStructuralData hν (s, 1) σ' R fun v =>
               shearedFamily singlePairEquiv (fun i => (J (pairCoord3 e π i)).toRationalApproximantFamily.toStructuralData) (ν v)).Y
               (fun o => liftAdd (fun i => B' o (pairCoord3 e π i)) (fun i => Z o (pairCoord3 e π i))))
             (partitionValue w.A.toEquivariantModel fun o i => B' o (pairCoord3 e π i)) +
@@ -83,9 +83,9 @@ theorem saturated_gram_le_sum_pairs (hS : BandApproximantExists) (c₁ : ℕ) :
   have hKPos : 0 < k := by omega
   have hpi := TransferCertificate.averaged_stack_close hν hCoeffBound15 hKPos ht hMulLe (fun v => rounding_balance_identity e J' (ν v)) hTransfer splitFamily hXs
   set cc : Pl ⊕ Rest → w.A.M.F := fun x =>
-    (TransferCertificate.saturated_of_lift_base hν (s, 1) t R' fun v => rounding_balance_identity e J' (ν v) x).Y fun o => splitFamily o x with hcc
+    (TransferCertificate.averagedStructuralData hν (s, 1) t R' fun v => rounding_balance_identity e J' (ν v) x).Y fun o => splitFamily o x with hcc
   set pointMap : Pl ⊕ Rest → w.A.M.F := Sum.elim
-      (fun π => (TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => rounding_balance_identity e J' (ν v) (Sum.inl π)).Y fun o => splitFamily o (Sum.inl π))
+      (fun π => (TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => rounding_balance_identity e J' (ν v) (Sum.inl π)).Y fun o => splitFamily o (Sum.inl π))
       (fun i => (J' (e (Sum.inr i))).Y fun o => splitFamily o (Sum.inr i)) with hDegreeLe
   have hcd : ∀ x, dist (cc x) (pointMap x) ≤
       Sum.elim (fun _ => 4 * (2 * sc.e) + 4 / (t : ℝ)) (fun _ => 2 * (2 * sc.e) + 22 / (t : ℝ)) x := by
@@ -95,12 +95,12 @@ theorem saturated_gram_le_sum_pairs (hS : BandApproximantExists) (c₁ : ℕ) :
     · exact TransferCertificate.averaged_const_close hν hCoeffBound15 hKPos ht (J' (e (Sum.inr i))) (hTransfer ⟨0, hKPos⟩ (Sum.inr i)) _
         (hSplitFst (Sum.inr i))
   have hCcSpec : ∀ x, Invariant2 (fun o => splitFamily o x) (cc x) ∧ (cc x).mean2 = 0 := fun x =>
-    ⟨(TransferCertificate.saturated_of_lift_base hν (s, 1) t R' fun v => rounding_balance_identity e J' (ν v) x).fix _ (hSplitFst x),
-      (TransferCertificate.saturated_of_lift_base hν (s, 1) t R' fun v => rounding_balance_identity e J' (ν v) x).mean _ (hSplitFst x)⟩
+    ⟨(TransferCertificate.averagedStructuralData hν (s, 1) t R' fun v => rounding_balance_identity e J' (ν v) x).fix _ (hSplitFst x),
+      (TransferCertificate.averagedStructuralData hν (s, 1) t R' fun v => rounding_balance_identity e J' (ν v) x).mean _ (hSplitFst x)⟩
   have hFixedCentered : ∀ x, Invariant2 (fun o => splitFamily o x) (pointMap x) ∧ (pointMap x).mean2 = 0 := by
     rintro (π | i)
-    · exact ⟨(TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => rounding_balance_identity e J' (ν v) (Sum.inl π)).fix _ (hSplitFst _),
-        (TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => rounding_balance_identity e J' (ν v) (Sum.inl π)).mean _ (hSplitFst _)⟩
+    · exact ⟨(TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => rounding_balance_identity e J' (ν v) (Sum.inl π)).fix _ (hSplitFst _),
+        (TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => rounding_balance_identity e J' (ν v) (Sum.inl π)).mean _ (hSplitFst _)⟩
     · exact ⟨(J' (e (Sum.inr i))).fix _ (hSplitFst (Sum.inr i)), (J' (e (Sum.inr i))).mean _ (hSplitFst (Sum.inr i))⟩
   have hFixedSpec := dist_finset_box_sum_le_sum_dist12 hSplitIndep hCcSpec hFixedCentered
   have hLiftSpec := gram_boxSum_partition_eq_split_sum e B' Z hNondegPair11 pointMap hFixedCentered
@@ -137,7 +137,7 @@ theorem saturated_gram_le_sum_pairs (hS : BandApproximantExists) (c₁ : ℕ) :
   have hB' : Uniform2 B' := (nondegenerate_pair_iff.mp hNondegPair11).1
   have hBSpec := norm_partition_box_eq_sqrt_log_sum (w := w) B' hB'
   have hLHS := saturated_shear_eq_split_stack e hν (s, 1) t R J' X hX
-  have hdist : dist ((TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily) (coneSum Finset.univ pointMap) ≤
+  have hdist : dist ((TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily) (coneSum Finset.univ pointMap) ≤
       (2 * (2 * sc.e) + 22 / (t : ℝ)) * Fintype.card (Pl ⊕ Rest) + ∑ x, dist (cc x) (pointMap x) :=
     le_trans (dist_triangle _ (coneSum Finset.univ cc) _) (add_le_add hpi hFixedSpec)
   have hsum : ∑ x, dist (cc x) (pointMap x) ≤ Fintype.card Pl * (4 * (2 * sc.e) + 4 / (t : ℝ)) +
@@ -152,7 +152,7 @@ theorem saturated_gram_le_sum_pairs (hS : BandApproximantExists) (c₁ : ℕ) :
     calc _ ≤ ∑ _i : Rest, (sc.T ^ (c₁ + 2))⁻¹ := Finset.sum_le_sum fun i _ => hGramLe i
       _ = _ := by simp [Finset.sum_const, nsmul_eq_mul]
   have hip := abs_inner_sub_le_norm_mul_dist (partitionValue w.A.toEquivariantModel B')
-    ((TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily) (coneSum Finset.univ pointMap)
+    ((TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily) (coneSum Finset.univ pointMap)
   rw [hBSpec] at hip
   have hS0 : 0 ≤ ∑ α, Real.log (Q α) := Finset.sum_nonneg fun α _ =>
     Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne (Q α)))
@@ -170,7 +170,7 @@ theorem saturated_gram_le_sum_pairs (hS : BandApproximantExists) (c₁ : ℕ) :
     rw [hn]; push_cast; ring
   rw [hCardSumCast] at hdist
   have hGramSumEq : pairing2 (coneSum Finset.univ pointMap) (partitionValue w.A.toEquivariantModel B') =
-      ∑ π, pairing2 ((TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v =>
+      ∑ π, pairing2 ((TransferCertificate.averagedStructuralData hν (s, 1) t R fun v =>
                    shearedFamily singlePairEquiv (fun i => (J (pairCoord3 e π i)).toRationalApproximantFamily.toStructuralData) (ν v)).Y
                    (fun o => liftAdd (fun i => B' o (pairCoord3 e π i)) (fun i => Z o (pairCoord3 e π i))))
             (partitionValue w.A.toEquivariantModel fun o i => B' o (pairCoord3 e π i)) +
@@ -179,15 +179,15 @@ theorem saturated_gram_le_sum_pairs (hS : BandApproximantExists) (c₁ : ℕ) :
     rfl
   rw [hLHS, inner_comm]
   rw [inner_comm] at hGramSumEq
-  have hDistNonneg : 0 ≤ dist ((TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily) (coneSum Finset.univ pointMap) :=
+  have hDistNonneg : 0 ≤ dist ((TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily) (coneSum Finset.univ pointMap) :=
     dist_nonneg
-  have hmul : √(∑ α, Real.log (Q α)) * dist ((TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily)
+  have hmul : √(∑ α, Real.log (Q α)) * dist ((TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily)
       (coneSum Finset.univ pointMap) ≤ √(∑ α, Real.log (Q α)) * ((2 * (2 * sc.e) + 22 / (t : ℝ)) *
         (Fintype.card Pl + Fintype.card Rest) + (Fintype.card Pl * (4 * (2 * sc.e) + 4 / (t : ℝ)) +
           Fintype.card Rest * (2 * (2 * sc.e) + 22 / (t : ℝ)))) :=
     mul_le_mul_of_nonneg_left (by linarith) hSqrtNonneg
   have hab := le_abs_self (pairing2 (partitionValue w.A.toEquivariantModel B')
-    ((TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily) -
+    ((TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => StructuralData.stack (rounding_balance_identity e J' (ν v))).Y splitFamily) -
       pairing2 (partitionValue w.A.toEquivariantModel B') (coneSum Finset.univ pointMap))
   linarith
 

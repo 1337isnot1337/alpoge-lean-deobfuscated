@@ -65,7 +65,7 @@ def boundedLimitSubfield : Subfield S.LimitAlgebraicClosure :=
 def specializePoly {τ : Type} (n : ℕ) (A : MvPolynomial τ S.LimitAlgebraicClosure) : MvPolynomial τ Qbar := composeLeft n (map (algebraMap S.LimitAlgebraicClosure Q) A)
 def isLimitMap (f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2) : Prop := f.d = δ ∧ ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (f.F i) = map (S.d n).σ ((S.d n).f.F i)
 def Y (j : ℤ) : Set (PointParamIndex → S.LimitAlgebraicClosure) := {z | ∀ᶠ n in hyperfilterNat, ∃ t ∈ (S.d n).C.X (S.level2 n j),
-  mul_vec_eq_of_cm_fixed_torsion n (fun i => (z i : Q)) = Sum.elim (point2 (S.ι n j) ((S.d n).σ ∘ t)) ((S.d n).σ ∘ t)}
+  germFamilyRep n (fun i => (z i : Q)) = Sum.elim (point2 (S.ι n j) ((S.d n).σ ∘ t)) ((S.d n).σ ∘ t)}
 def p (j : ℤ) (a : Place2) (i : Fin 3) : Q := ((fun n => point2 (S.ι n j) (a.at n).rep i : ℕ → Qbar) : Q)
 def φ (j : ℤ) (a : Place2) : Place2 := ((fun n => Projectivization.mk Qbar _
   ((((S.d n).C.φ (S.level2 n j)).map (S.d n).σ).arithmeticAction_ne_zero (a.at n).rep_nonzero) : ℕ → hMulBound6) : Place2)

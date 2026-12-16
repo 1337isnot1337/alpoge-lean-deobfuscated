@@ -45,7 +45,7 @@ theorem genus_frame_bound_of_toolkit : GenusFrameBoundStep := by
     obtain ⟨c, hc⟩ := (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := k) (K := k⟮X.x⟯)).2
       ⟨X.x, mem_adjoin_simple_self k X.x⟩
     exact hnc c (congrArg Subtype.val hc).symm
-  let L : Divisor2 k F := Finsupp.mapRange (fun m : ℤ => max 0 (-m)) (by simp) (isBetweenAt_of_affine k X.x)
+  let L : Divisor2 k F := Finsupp.mapRange (fun m : ℤ => max 0 (-m)) (by simp) (principalDivisor k X.x)
   have hLP : ∀ P : Place5 k F, L P = max 0 (-P.order3 X.x) := by
     intro P
     simp only [L, Finsupp.mapRange_apply, principal_divisor_apply2 hCField hx0 P]

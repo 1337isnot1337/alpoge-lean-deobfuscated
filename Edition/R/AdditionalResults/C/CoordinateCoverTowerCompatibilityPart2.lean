@@ -242,7 +242,7 @@ private theorem drop_trivial_boundary_list_filter {X : Scheme.{u}}
       = SchemeGeometry.dropTrivial (d.boundaryList2 L i) := by
   rw [BlowupSequenceData.boundary_list_eq_map_append_nil d (List.filter p L) i,
     BlowupSequenceData.boundary_list_eq_map_append_nil d L i]
-  exact drop_trivial_map_filter_append (d.approximable_of_good_approx i)
+  exact drop_trivial_map_filter_append (d.strictTransformAt i)
     (d.strict_transform_top i) p hp (d.boundaryList2 [] i) L
 
 theorem marked_admissible_restore_units (T : ResolutionProblem.{u}) (_hV : T.Valid3)

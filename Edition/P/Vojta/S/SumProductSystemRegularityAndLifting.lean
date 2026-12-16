@@ -221,7 +221,7 @@ def sumEquivCombinedFreeIndices2 : S.U ⊕ S.T ≃ combinedFreeIndices S ν :=
       · simp [combinedFreeIndices] at h⟩
 
 theorem combined_free_coords_comp_equiv {K : Type} (w : S.γ ⊕ (σ ⊕ ν) → K) :
-    (fun t : combinedFreeIndices S ν => w t) ∘ sumEquivCombinedFreeIndices2 S ν = S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl) := by
+    (fun t : combinedFreeIndices S ν => w t) ∘ sumEquivCombinedFreeIndices2 S ν = S.restrictedCoordinates (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl) := by
   funext a
   cases a <;> rfl
 
@@ -286,14 +286,14 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
     lift (S.γ ⊕ (σ ⊕ ν)) F (combinedFreeIndices S ν) (combinedSystem S ρ) (Sum.elim c x) hTangent
   have hEtale : IsRegularSystemAt (combinedFreeIndices S ν) (combinedSystem S ρ) w :=
     etale _ K F (combinedFreeIndices S ν) (combinedSystem S ρ) w (Sum.elim c x) hspec hEval93 hTangent
-  have hAlgIndep : AlgebraicIndependent ℚ (S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) := by
+  have hAlgIndep : AlgebraicIndependent ℚ (S.restrictedCoordinates (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) := by
     rw [← combined_free_coords_comp_equiv]
     exact hind.comp _ (sumEquivCombinedFreeIndices2 S ν).injective
   have hCardLe : card (S.γ ⊕ (σ ⊕ ν)) ≤ 2 * g := by
     rw [Fintype.card_sum]
     have := hGen.1
     omega
-  have hsize : ∀ l, AlgOfSize2 (G' g) (S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) (w l) := fun l => by
+  have hsize : ∀ l, AlgOfSize2 (G' g) (S.restrictedCoordinates (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) (w l) := fun l => by
     have h := hGProp (2 * g) _ K (combinedFreeIndices S ν) (combinedSystem S ρ) w hCardLe
       (fun i _ => bounded_mono74 (by omega) (combined_system_bounded hρ hGen i)) hEtale l
     have h' := alg_of_size_comp_equiv (sumEquivCombinedFreeIndices2 S ν) h
@@ -309,7 +309,7 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
   let eT : Fin (card S.T) ≃ S.T := (Fintype.equivFin S.T).symm
   let a : S.U → K := fun j => w (.inl j)
   let b : Fin (card S.T) → K := fun i => w (.inr (.inl (eT i)))
-  have hab : Sum.elim a b = S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl) ∘ Equiv.sumCongr (Equiv.refl _) eT := by
+  have hab : Sum.elim a b = S.restrictedCoordinates (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl) ∘ Equiv.sumCongr (Equiv.refl _) eT := by
     funext z
     cases z <;> rfl
   have hIndepAB : AlgebraicIndependent ℚ (Sum.elim a b) := by

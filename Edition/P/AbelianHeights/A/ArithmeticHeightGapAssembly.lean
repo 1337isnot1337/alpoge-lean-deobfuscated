@@ -106,7 +106,7 @@ theorem boxGapReduction_holds (hA : nondegeneracyAlternative) (hR : rankAlternat
     have hFinrankLe : finrank ℚ L ≤ finrank ℚ L' := by
       rw [← Module.finrank_mul_finrank ℚ L L']
       exact Nat.le_mul_of_pos_right _ Module.finrank_pos
-    obtain ⟨hk, hP⟩ := hBControl s g (exponent_le_vanishing_bound g n) k 𝒞 𝓗 E.τ L L' y x a₀ E₀ T' v col hS hEstimates hGrowth2 htan hrx
+    obtain ⟨hk, hP⟩ := hBControl s g (goodConditionParameter g n) k 𝒞 𝓗 E.τ L L' y x a₀ E₀ T' v col hS hEstimates hGrowth2 htan hrx
     have hK := hPreliminary bigK g b k 𝒞 𝓗 E L' w a₀ T' shiftDerivation x v E₀ col (sized_mono hsLeK hS) hEstimates (by omega)
       (columnExchange_mono hsLeK hData) (hDegLe.trans hsLeK) (forGenericSequence_mono hGLeK hReprAux) tangentPoint tangentDir ⟨f₀, hTangentEq2⟩ hrw
     dsimp only at hK
@@ -132,7 +132,7 @@ theorem boxGapReduction_holds (hA : nondegeneracyAlternative) (hR : rankAlternat
     have hGLe8 : (G s : ℝ) ≤ G bigK := by exact_mod_cast hGrowthMono2.1 hsLeK
     have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ L' := Nat.cast_nonneg _
     have hP' : 2 * logHeight (minorDet (fun e (q : E.τ × 𝓗.E) => 𝓗.relationPairing x a₀ (v q.1) e q.2) col) +
-        (k * (card E.τ - 1 : ℝ) - 1 / (exponent_le_vanishing_bound g n + 1 : ℝ)) * (finrank L L' * logHeight y) ≤
+        (k * (card E.τ - 1 : ℝ) - 1 / (goodConditionParameter g n + 1 : ℝ)) * (finrank L L' * logHeight y) ≤
         k * logHeight (auxiliaryValue2 (x ∘ Sum.inl) fun t => v t ∘ Sum.inl) + G bigK * finrank ℚ L' := by
       have := mul_le_mul_of_nonneg_right hGLe8 hFinrankNonneg
       have hc : ((k * (card E.τ - 1) : ℕ) : ℝ) = k * (card E.τ - 1 : ℝ) := by

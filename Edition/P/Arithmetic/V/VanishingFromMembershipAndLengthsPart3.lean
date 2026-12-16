@@ -81,7 +81,7 @@ theorem witt_null_space_vanishing_from_stage_bounds : WittNullSpaceVanishingFrom
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := Unit) κ i') hNPos.le (complex_equality_le_stage_error hθ _) hR).1
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := Unit) κ i') hNPos.le (complex_equality_le_tail_offset_bound k s _) hR).2)
   have hL : (LatticeExpression.atom (Constraint.t (.inr (.inl L)) Finset.univ (errorThreshold2 k s)) :
-      LatticeExpression (Constraint (AuxiliaryBounds ι κ Unit s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) = stageConstraint κ n L := by
+      LatticeExpression (Constraint (AuxiliaryBounds ι κ Unit s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) = stageConstraint κ n L := by
     simp only [stageConstraint, L, stageSet_last_eq_univ hs]
   rw [hL] at hE
   have hAuxApp := hAux h1 hloc h2 ι κ n s k hι hκ hEnergyNonneg hnk hLocalBound p z ρ pl x N dp dq hρ hp hN hNCubeLe

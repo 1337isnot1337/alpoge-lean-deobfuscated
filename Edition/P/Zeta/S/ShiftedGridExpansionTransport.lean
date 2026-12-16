@@ -23,11 +23,11 @@ theorem vanishing_weights_transport_Y {w : Setup2} {sc : InfiniteDepthScaling} {
   rfl
 
 theorem shift_indicator_step_eq_rescale (f : ℤ → ℕ) (k' : ℕ) {h η : ℝ} (hh : 0 < h) (hη : 0 < η) (k₀ : ℤ) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f (k + k₀) - k') h η =
-      WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f k - k') (h * Real.exp (-(k₀ * η))) η := by
-  have e1 : (WeightSystem.exists_weights_halve_of_truncate fun k => f (k + k₀) - k') = WeightSystem.shift (WeightSystem.exists_weights_halve_of_truncate fun k => f k - k') (-k₀) := by
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f (k + k₀) - k') h η =
+      WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f k - k') (h * Real.exp (-(k₀ * η))) η := by
+  have e1 : (WeightSystem.indicatorBelow fun k => f (k + k₀) - k') = WeightSystem.shift (WeightSystem.indicatorBelow fun k => f k - k') (-k₀) := by
     funext j k
-    simp [WeightSystem.shift, WeightSystem.exists_weights_halve_of_truncate, sub_neg_eq_add]
+    simp [WeightSystem.shift, WeightSystem.indicatorBelow, sub_neg_eq_add]
   have e2 : h * Real.exp (-(k₀ * η)) = h * Real.exp (((-k₀ : ℤ) : ℝ) * η) := by
     push_cast; ring_nf
   rw [e1, e2, WeightSystem.toBoundedStep_rescale_eq_shift _ hh hη]
@@ -51,7 +51,7 @@ theorem transport_shifted_stage_expansion : ∃ c₄ : ℕ, ∀ (A a₄ : ℝ) (
       x ^ (3 * a₄ + 10) ≤ R →
       StageExpansion w sc' (h * Real.exp (-(k₀ * η))) η r (Λ := Fin N × Fin M') (fun α => g α.1) (plateauExponents e₀ stages) E ρ o ε →
       ∀ J : ∀ α : Fin N × Fin n × Fin M',
-          w.VanishingWeights sc q (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 (k + k₀) - α.2.1) h η),
+          w.VanishingWeights sc q (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => g α.1 (k + k₀) - α.2.1) h η),
         w.CombinedApproxBound J R D (x ^ (-A)) := by
   obtain ⟨c₀, hS⟩ := LocalExpansionStep2.localExpansionStep_holds
   refine ⟨c₀, fun A a₄ ce cS cutBoxAtSix hce hcS B => ?_⟩
@@ -66,7 +66,7 @@ theorem transport_shifted_stage_expansion : ∃ c₄ : ℕ, ∀ (A a₄ : ℝ) (
   have hT := fun α : Fin N × Fin n × Fin M' => hBound q _ (hStepValid α) (J α)
   choose J' hJ' using hT
   let weights : ∀ α : Fin N × Fin n × Fin M',
-      w.VanishingWeights sc' q ((WeightSystem.exists_weights_halve_of_truncate fun k => g α.1 k - α.2.1).toBoundedStep (h * Real.exp (-(k₀ * η))) η) :=
+      w.VanishingWeights sc' q ((WeightSystem.indicatorBelow fun k => g α.1 k - α.2.1).toBoundedStep (h * Real.exp (-(k₀ * η))) η) :=
     fun α => shift_indicator_step_eq_rescale (g α.1) α.2.1 hh hη k₀ ▸ J' α
   have hWeightsYEq : ∀ α, (weights α).Y = (J α).Y := fun α => (vanishing_weights_transport_Y _ _).trans (hJ' α)
   have key := LocalExpansionStep2.combined_approximant_holds s hScaleOk hlq hsup hDBound hR₁ weights X hX

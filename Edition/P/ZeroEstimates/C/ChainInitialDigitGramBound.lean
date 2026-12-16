@@ -25,7 +25,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 set_option maxHeartbeats 800000 in
 theorem exists_level_data_digit_bound (hR : ZeroEstimates.Field.Quantitative2.PerturbationDistanceBound L) : ∃ c : ℕ, ∀ (w : ZeroEstimates.Field.Quantitative2.Setup2 L) (sc sc' : InfiniteDepthScaling)
-    (g : ExtendedGridPoint) (p₀ : Place2 L) (τ₀ τ₁ : L ≃ₐ[ℚ] L) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet)
+    (g : ExtendedGridPoint) (p₀ : Place2 L) (τ₀ τ₁ : L ≃ₐ[ℚ] L) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (C : ImportedChain g sc'.n G.n τ₀ τ₁ (((G.q₀ : ℕ) : ℝ) * (1 - 1 / sc'.T))) (G₀ e₀ ε₀ : ℝ),
     G.AdmissibleScale w c sc' g p₀ τ₀ τ₁ G₀ e₀ ε₀ →
     sc'.T = sc.T ^ 20 → sc.T ^ 8 ≤ (G.N : ℝ) → (G.N : ℝ) ≤ 2 * sc.T ^ 8 → sc.T ^ 20 ≤ g.β →
@@ -39,10 +39,10 @@ theorem exists_level_data_digit_bound (hR : ZeroEstimates.Field.Quantitative2.Pe
       (G.N : ℝ) * w.supportedSet ^ 2 * A * N₀ * sc.T ^ 40 ≤ G.M 0) →
     ∀ κ : ℝ, 0 ≤ κ → 16 * (G.n : ℝ) * (Fintype.card w.D : ℝ) * κ * sc.T ≤ 1 →
     (∀ k, 0 < k → k < G.n → ∀ τ' : L ≃ₐ[ℚ] L,
-      -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 o))
-        ((stepFamily2 (G.n - k) k τ').Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M k) (G.hundred_le_lam k o))) →
-    pairing2 (partitionValue w.W fun o => coordReduce (w.right_independent_of_basis_change 1) N₀ (G.hundred_le_lam 0 o))
-             (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.right_independent_of_basis_change 1) (G.M 0) (G.hundred_le_lam 0 o)) ≤
+      -κ ≤ pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
+        ((stepFamily2 (G.n - k) k τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M k) (G.hundred_le_lam k o))) →
+    pairing2 (partitionValue w.W fun o => coordReduce (w.galoisConjugateBasis 1) N₀ (G.hundred_le_lam 0 o))
+             (coneSum Finset.univ fun τ' => (stepFamily2 G.n 0 τ').Y fun o => coordReduce (w.galoisConjugateBasis 1) (G.M 0) (G.hundred_le_lam 0 o)) ≤
       1 / (2 * sc.T) := by
   obtain ⟨c₁, hFirstConstant⟩ := dist_chain_affine_le_of_perturbation hR
   obtain ⟨c₂, hSecondConstant⟩ := dist_rename_affine_le_of_perturbation hR
@@ -168,7 +168,7 @@ theorem exists_level_data_digit_bound (hR : ZeroEstimates.Field.Quantitative2.Pe
     calc 2 * sc.T ^ a ≤ sc.T * sc.T ^ a := by nlinarith [pow_pos hTPos a]
       _ = sc.T ^ (a + 1) := by ring
       _ ≤ sc.T ^ b := pow_le_pow_right₀ hOneLeT hab
-  have hErrorTermBound : conditionalEntropy_le_error_bound errorBound sc'.T ≤ 3 * (sc.T ^ 3)⁻¹ := by
+  have hErrorTermBound : entropyScale errorBound sc'.T ≤ 3 * (sc.T ^ 3)⁻¹ := by
     have hx : errorBound ≤ ((sc.T ^ 3)⁻¹) ^ 4 := by
       rw [inv_pow, ← pow_mul]; exact le_trans hErrorLeTwiceInvPow (key _ _ (by norm_num))
     have hErrorMulTPrimeBound : errorBound * sc'.T ≤ ((sc.T ^ 3)⁻¹) ^ 2 := by
@@ -180,7 +180,7 @@ theorem exists_level_data_digit_bound (hR : ZeroEstimates.Field.Quantitative2.Pe
         _ ≤ (sc.T ^ (3 * 2))⁻¹ := key _ _ (by norm_num)
     have h2 := DistanceBounds2.conditionalEntropy_le_two_mul hErrorNonneg hε.le hu hx hErrorMulTPrimeBound
     linarith
-  have hF0 : 0 ≤ conditionalEntropy_le_error_bound errorBound sc'.T := Real.sqrt_nonneg _
+  have hF0 : 0 ≤ entropyScale errorBound sc'.T := Real.sqrt_nonneg _
   have hFourLeLogHundred : (4 : ℝ) ≤ Real.log 100 := by
     rw [Real.le_log_iff_exp_le (by norm_num)]
     have h := Real.exp_one_lt_d9
@@ -217,7 +217,7 @@ theorem exists_level_data_digit_bound (hR : ZeroEstimates.Field.Quantitative2.Pe
     rw [e]; exact hKappaAux
   have hNormFromZeroNonneg : 0 ≤ norm2 (G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4) := dist_nonneg
   exact AlphaBound.alpha_le_inv_two_mul_scale (T := sc.T) (T' := sc'.T) (N := (G.N : ℝ)) (β := g.β)
-    (n := (G.n : ℝ)) (m := (G.n : ℝ) * d) (κ := κ) (F := conditionalEntropy_le_error_bound errorBound sc'.T)
+    (n := (G.n : ℝ)) (m := (G.n : ℝ) * d) (κ := κ) (F := entropyScale errorBound sc'.T)
     (X := norm2 (G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4))
     (D := dist ((w.stageFactor p₀).nu2 (g.β.toNNReal • G.exists_renaming_shift_digit w (fun r τ' => (C.S r τ').toBoundedStep) shiftedFamily4)) ImportedChain.o)
     (distBound := G.n * g.β / sc'.T + 20 * sc'.e * g.β) (epsAux2 := 2 * G.n * g.β / sc'.T + 20 * G.n * sc'.e * g.β)

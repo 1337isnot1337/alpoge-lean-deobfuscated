@@ -114,7 +114,7 @@ theorem gen_map_eq_map_gen (φ : A →+* B) (G : J → Poly2 N A) : gen (quarter
 theorem isLocalCompleteIntersection_map (φ : A →+* B) {c : ℕ} {G : J → Poly2 N A} (h : IsLocalCompleteIntersection c G) : IsLocalCompleteIntersection c (quarterMin φ G) := fun k _ ψ x o => by
   obtain ⟨ι, κ, u, a, b⟩ := h k (ψ.comp φ) x ⟨o.1, fun f m => (eval₂_map φ x ψ f).symm.trans (o.2 _ ((gen_map_eq_map_gen φ G).ge (Ideal.mem_map_of_mem _ m)))⟩
   refine ⟨ι, κ, map φ u, fun j => (gen_map_eq_map_gen φ (G ∘ ι)).ge ((map_mul (map φ) u (G j)) ▸ Ideal.mem_map_of_mem _ (a j)), ?_⟩
-  rwa [show exists_eval_det_ne_zero_of_indep (quarterMin φ G) ι κ = map φ (exists_eval_det_ne_zero_of_indep G ι κ) from ((RingHom.map_det _ _).trans (congrArg Matrix.det (Matrix.ext fun i j => pderiv_map.symm))).symm,
+  rwa [show jacobianMinor (quarterMin φ G) ι κ = map φ (jacobianMinor G ι κ) from ((RingHom.map_det _ _).trans (congrArg Matrix.det (Matrix.ext fun i j => pderiv_map.symm))).symm,
     ← map_mul, eval₂_map]
 theorem tangent_comp_eq_tangent_map (φ : A →+* B) (ψ : B →+* k) (I : Ideal (Poly2 N A)) {x : Fin N → k} (h : ∀ f ∈ I.map (map φ), eval₂ ψ x f = 0) :
     (∀ f ∈ I, eval₂ (ψ.comp φ) x f = 0) ∧ tangent2 I (ψ.comp φ) x = tangent2 (I.map (map φ)) ψ x := by

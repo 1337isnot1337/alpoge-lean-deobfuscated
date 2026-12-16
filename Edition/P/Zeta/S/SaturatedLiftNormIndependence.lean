@@ -21,7 +21,7 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 theorem saturated_lift_norm_indep_point {w : ZeroEstimates.Setup2} {Γ : Type} [Fintype Γ] {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν)
     {pt otherPt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt) (hOtherPt : admissiblePoint ν otherPt) (t : ℝ≥0) (R : ℕ) (z : Fin k → StructuralData w Γ)
     (X : SampleDomain → Γ) (hX : Uniform2 X) :
-    norm2 ((saturated_of_lift_base hν pt t R z).Y X) = norm2 ((saturated_of_lift_base hν otherPt t R z).Y X) := by
+    norm2 ((averagedStructuralData hν pt t R z).Y X) = norm2 ((averagedStructuralData hν otherPt t R z).Y X) := by
   change norm2 (averagedFiberValue hν pt t R z X) = norm2 (averagedFiberValue hν otherPt t R z X)
   simp only [averagedFiberValue]
   rw [normOf_smul, normOf_smul, centered_fiber_norm_indep_point hν hCoeffBound15 hOtherPt t R z X]

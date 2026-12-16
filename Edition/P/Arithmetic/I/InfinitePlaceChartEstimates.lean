@@ -98,10 +98,10 @@ theorem pivoted_factors_le_one (pivotedMinorBound2 : LeadingMinorPivotBounds) (p
     obtain ⟨Y, B, hBSpec⟩ := pivotedFactorization F _ _ M τ h
     have hF := Classical.epsilon_spec (p := fun p : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) F ×
       Matrix (Fin (s + r)) (Fin (s + r)) F => PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B), hBSpec⟩
-    have hτ : ∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ) := by
+    have hτ : ∀ i l, w (One.updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ) := by
       obtain ⟨τ', h', hp⟩ := pivotedMinorBound2 F _ w _ M τ (h (Fin.last _))
       exact (Classical.epsilon_spec (p := fun τ : Fin (s + r) ≃ Fin s ⊕ Fin r =>
-        (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ))
+        (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (One.updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ))
         ⟨τ', h', fun i => (hp i).1⟩).2
     obtain ⟨hY, hB, -⟩ := hF.2.2.2.2.2 w hτ _ (Or.inl le_rfl)
     refine ⟨hY, fun i k => (hB k _ (fun l => hM l k) i).trans ?_⟩
@@ -144,23 +144,23 @@ theorem infinite_place_chart_bound_from_growth : InfinitePlaceChartBoundFromGrow
       (infinite_place_chart_matrix_le d ch w hℓ (fun l a => (hMin.2.2.1 l a).2 w) hOneLeK18 hReal3 j₀)
   have hFactor := hfac (j.getD 0)
   rcases i with (((_ | l) | l) | ⟨_ | l, i⟩) | _ | q
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3] using huw
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3] using (hExp l).1
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3, hBoundThird, Sum.elim_inl,
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3] using huw
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3] using (hExp l).1
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3, hBoundThird, Sum.elim_inl,
       Sum.elim_inr, Option.getD, ↓reduceIte]
     convert (hExp l).2 using 2
     simp only [pow_one, zpow_add₀ hTrueSpec, zpow_one, zpow_neg, div_eq_mul_inv, mul_inv, inv_inv]
     ring
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3, Sum.elim_inl,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hFactor.1 _ _ | simp
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3, Sum.elim_inl,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderWitness, hReal3, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hFactor.1 _ _ | simp
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, HeightSetup.inverseScale2, orderWitness, hReal3,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, HeightSetup.inverseScale2, orderWitness, hReal3,
       Sum.elim_inr, Option.elim, ↓reduceIte]
     rw [map_inv₀, InfinitePlace.map_natCast]
     exact inv_le_one_of_one_le₀ (by exact_mod_cast one_le_scale2 d)
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives] using hFactor.2 q.1 q.2
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives] using hFactor.2 q.1 q.2
 
 end ArithmeticCore.FixedDegree2

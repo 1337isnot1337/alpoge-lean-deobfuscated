@@ -50,19 +50,19 @@ section Basic4
 variable {𝔏 : Type*} [CompleteValuedLattice 𝔏] {X : Type*} [MetricSpace X] (S : BusemannSystem 𝔏 X)
 
 theorem abs_relBusemann_sub_le_dist_mul {n m : X} (hn : n ∈ S.Z) (hm : m ∈ S.Z) {y y' : Filtration2 𝔏} (hy : HasZeroFirstMoment y)
-    (hy' : HasZeroFirstMoment y') : |S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y' m| ≤ dist y y' * dist m n := by
+    (hy' : HasZeroFirstMoment y') : |S.busemannDifference n y m - S.busemannDifference n y' m| ≤ dist y y' * dist m n := by
   have e := S.mixed_difference_bound m hm n hn y y' hy hy'
-  have h1 : S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y' m = (S.b y m - S.b y' m) - (S.b y n - S.b y' n) := by
-    unfold BusemannSystem.auxiliary_structure_of_components; ring
+  have h1 : S.busemannDifference n y m - S.busemannDifference n y' m = (S.b y m - S.b y' m) - (S.b y n - S.b y' n) := by
+    unfold BusemannSystem.busemannDifference; ring
   rw [h1]
   exact e
 
 theorem abs_relBusemann_sub_point_le {n m m' : X} (hm : m ∈ S.Z) (hm' : m' ∈ S.Z) {y : Filtration2 𝔏} (hy : HasZeroFirstMoment y) :
-    |S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y m'| ≤ norm2 y * dist m m' := by
+    |S.busemannDifference n y m - S.busemannDifference n y m'| ≤ norm2 y * dist m m' := by
   have e := S.mixed_difference_bound m hm m' hm' y 0 hy Filtration2.first_moment_eq_zero2
   rw [S.b_zero m hm, S.b_zero m' hm'] at e
-  have h1 : S.auxiliary_structure_of_components n y m - S.auxiliary_structure_of_components n y m' = (S.b y m - 0) - (S.b y m' - 0) := by
-    unfold BusemannSystem.auxiliary_structure_of_components; ring
+  have h1 : S.busemannDifference n y m - S.busemannDifference n y m' = (S.b y m - 0) - (S.b y m' - 0) := by
+    unfold BusemannSystem.busemannDifference; ring
   rw [h1, norm_eq_dist_zero, dist_comm 0 y]
   exact e
 
@@ -71,10 +71,10 @@ theorem relBusemann_split_bound_of_close {Λ : X} (hΛ : Λ ∈ S.baseSubmodule)
     (hWWeightBound : HasZeroFirstMoment w) (hYPrime2 : HasZeroFirstMoment y') (hRangeBound3 : HasZeroFirstMoment z') (hUPrimeWeightBound : HasZeroFirstMoment u') (hConjMap : HasZeroFirstMoment w')
     (hDegY4 : dist y y' ≤ θ) (hDistZLe2 : dist z z' ≤ θ) (du : dist u u' ≤ θ) (hDistWLe2 : dist w w' ≤ θ)
     (ny : norm2 y' ≤ ρ) (hNormUPrimeLe : norm2 u' ≤ ρ) (nz : norm2 z ≤ ρ) (hNormWLe : norm2 w ≤ ρ)
-    (h' : S.auxiliary_structure_of_components Λ (y' ⊞₂ z') (S.R Λ (A • (u' ⊞₂ w'))) ≤
-      S.auxiliary_structure_of_components Λ y' (S.R Λ (A • u')) + S.auxiliary_structure_of_components Λ z' (S.R Λ (A • (u' ⊞₂ w'))) + E) :
-    S.auxiliary_structure_of_components Λ (y ⊞₂ z) (S.R Λ (A • (u ⊞₂ w))) ≤
-      S.auxiliary_structure_of_components Λ y (S.R Λ (A • u)) + S.auxiliary_structure_of_components Λ z (S.R Λ (A • (u ⊞₂ w))) +
+    (h' : S.busemannDifference Λ (y' ⊞₂ z') (S.R Λ (A • (u' ⊞₂ w'))) ≤
+      S.busemannDifference Λ y' (S.R Λ (A • u')) + S.busemannDifference Λ z' (S.R Λ (A • (u' ⊞₂ w'))) + E) :
+    S.busemannDifference Λ (y ⊞₂ z) (S.R Λ (A • (u ⊞₂ w))) ≤
+      S.busemannDifference Λ y (S.R Λ (A • u)) + S.busemannDifference Λ z (S.R Λ (A • (u ⊞₂ w))) +
         (E + A * θ * (20 * ρ + 10 * θ)) := by
   have hLambdaMem : Λ ∈ S.Z := S.hIndexSubset hΛ
   have hCenteredAdd : ∀ {a b : Filtration2 𝔏}, HasZeroFirstMoment a → HasZeroFirstMoment b → HasZeroFirstMoment (a ⊞₂ b) := fun ha hb => by
@@ -208,8 +208,8 @@ def renamingDimensionAction (h : LocalExpansionData L) : FiniteRankModel.GroupAc
 
 theorem relBusemann_invariant_of_fixed {Λ : (h.matrixBlock p).T.toMeasuredLattice.X} (σ : finiteRenamingGroup CoordSlot) (hσ : (h.localAction p).actOnChains σ Λ = Λ)
     (Y X : h.W.M.F) :
-    (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components Λ (σ • Y) ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ (σ • X)) =
-      (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components Λ Y ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ X) := by
+    (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference Λ (σ • Y) ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ (σ • X)) =
+      (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference Λ Y ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ X) := by
   have hR : (IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ (σ • X) =
       (h.localAction p).actOnChains σ ((IntegralModelData.rayGeometry (h.matrixBlock p)).R Λ X) := by
     show upperRay (h.matrixBlock p) Λ (σ • X) = (h.localAction p).actOnChains σ (upperRay (h.matrixBlock p) Λ X)
@@ -220,11 +220,11 @@ theorem relBusemann_invariant_of_fixed {Λ : (h.matrixBlock p).T.toMeasuredLatti
   have hBSmulInvariant : (IntegralModelData.rayGeometry (h.matrixBlock p)).b (σ • Y) Λ = (IntegralModelData.rayGeometry (h.matrixBlock p)).b Y Λ := by
     have e := hb Λ
     rwa [hσ] at e
-  unfold BusemannSystem.auxiliary_structure_of_components
+  unfold BusemannSystem.busemannDifference
   rw [hR, hb, hBSmulInvariant]
 
 theorem selected_b_eq_relBusemann (s : SumProductState h p) (Y X : h.W.M.F) :
-    s.toReductionData7.b Y (s.toReductionData7.nu2 X) = (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components s.point2 ((permutingSymmetry h.toExt).φ Y)
+    s.toReductionData7.b Y (s.toReductionData7.nu2 X) = (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference s.point2 ((permutingSymmetry h.toExt).φ Y)
       ((IntegralModelData.rayGeometry (h.matrixBlock p)).R s.point2 ((permutingSymmetry h.toExt).φ X)) := by
   have hNuValueZero : s.toReductionData7.volume3 (s.toReductionData7.nu2 X) = 0 := by
     show s.toReductionData7.stageFactor.volume3 (s.toReductionData7.stageFactor.lubMap X.center2) = 0

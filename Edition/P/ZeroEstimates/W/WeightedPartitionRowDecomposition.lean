@@ -67,7 +67,7 @@ theorem dist_mixed_rows_le (hK : ∃ a : K, a ≠ 0 ∧ a ≠ 1) (hq : ∀ α, q
     (hg : (∀ α, rename2 g (X α) = shift2 (X α) fun ω => ((carrier2 ω k α).val : ℤ)) ∧ rename2 g carrier2 = carrier2) :
     dist (g • coneSum Finset.univ fun α => weights8 α • partitionValue W (pair2 (project2 (P : ℕ) (lift2 (X α))) (digitQuotient (Ω α) (v α) (X α))))
       (coneSum Finset.univ fun α => weights8 α • partitionValue W (pair2 (shiftedResiduesAndDigits (P : ℕ) n Ω v X carrier2 (.inl (k, α)))
-        (shiftedResiduesAndDigits (P : ℕ) n Ω v X carrier2 (.inr α)))) ≤ √(Fintype.card σ : ℝ) * (2 * conditionalEntropy_le_error_bound (2 * τ) T) := by
+        (shiftedResiduesAndDigits (P : ℕ) n Ω v X carrier2 (.inr α)))) ≤ √(Fintype.card σ : ℝ) * (2 * entropyScale (2 * τ) T) := by
   have hP : NeZero (P : ℕ) := ⟨P.2.ne_zero⟩
   classical
   obtain ⟨hNondeg3, hWNondeg, hXWIndep⟩ := nondegenerate_pair_iff.mp hNondeg21
@@ -105,7 +105,7 @@ theorem dist_mixed_rows_le (hK : ∃ a : K, a ≠ 0 ∧ a ≠ 1) (hq : ∀ α, q
     have : (1 : ℝ) ≤ v α := by exact_mod_cast NeZero.one_le
     have : (0 : ℝ) ≤ Ω α := by positivity
     nlinarith
-  have hper : ∀ α, dist (partitionValue W (Z α)) (partitionValue W (Z' α)) ≤ 2 * conditionalEntropy_le_error_bound (2 * τ) T := by
+  have hper : ∀ α, dist (partitionValue W (Z α)) (partitionValue W (Z' α)) ≤ 2 * entropyScale (2 * τ) T := by
     intro α
     have hIndepShift : Indep (X α) (shifted α) :=
       Indep.mono hXWIndep (fun ω ω' h => congrFun h α) (fun ω ω' h => by simp only [hLevelEq2, h])
@@ -141,15 +141,15 @@ theorem dist_mixed_rows_le (hK : ∃ a : K, a ≠ 0 ∧ a ≠ 1) (hq : ∀ α, q
       have : (0 : ℝ) ≤ (P : ℕ) := by positivity
       nlinarith
     exact partition_dist_le_of_disagreement W (hL α) (hL' α) hpr (by linarith) hLogCardLe
-  have hφ : 0 ≤ 2 * conditionalEntropy_le_error_bound (2 * τ) T := by unfold conditionalEntropy_le_error_bound; positivity
-  have hsq : dist (mixRows W Z weights8) (mixRows W Z' weights8) ^ 2 ≤ (Fintype.card σ : ℝ) * (2 * conditionalEntropy_le_error_bound (2 * τ) T) ^ 2 := by
+  have hφ : 0 ≤ 2 * entropyScale (2 * τ) T := by unfold entropyScale; positivity
+  have hsq : dist (mixRows W Z weights8) (mixRows W Z' weights8) ^ 2 ≤ (Fintype.card σ : ℝ) * (2 * entropyScale (2 * τ) T) ^ 2 := by
     refine hd.trans ?_
-    rw [show (Fintype.card σ : ℝ) * (2 * conditionalEntropy_le_error_bound (2 * τ) T) ^ 2 = ∑ _α : σ, (2 * conditionalEntropy_le_error_bound (2 * τ) T) ^ 2 by simp]
+    rw [show (Fintype.card σ : ℝ) * (2 * entropyScale (2 * τ) T) ^ 2 = ∑ _α : σ, (2 * entropyScale (2 * τ) T) ^ 2 by simp]
     refine Finset.sum_le_sum fun α _ => ?_
     have hs0 : (0 : ℝ) ≤ weights8 α := (weights8 α).2
     have hs1 : (weights8 α : ℝ) ≤ 1 := by exact_mod_cast hsi α
     have hDistNonneg := dist_nonneg (x := partitionValue W (Z α)) (y := partitionValue W (Z' α))
-    have h2 : dist (partitionValue W (Z α)) (partitionValue W (Z' α)) ^ 2 ≤ (2 * conditionalEntropy_le_error_bound (2 * τ) T) ^ 2 := pow_le_pow_left₀ hDistNonneg (hper α) 2
+    have h2 : dist (partitionValue W (Z α)) (partitionValue W (Z' α)) ^ 2 ≤ (2 * entropyScale (2 * τ) T) ^ 2 := pow_le_pow_left₀ hDistNonneg (hper α) 2
     have : (weights8 α : ℝ) ^ 2 ≤ 1 := by nlinarith
     have : (0 : ℝ) ≤ dist (partitionValue W (Z α)) (partitionValue W (Z' α)) ^ 2 := by positivity
     nlinarith

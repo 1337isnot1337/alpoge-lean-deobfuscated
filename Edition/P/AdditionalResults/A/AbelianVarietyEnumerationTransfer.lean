@@ -42,8 +42,8 @@ theorem good_reduction_away_iff_enumeration [NumberField K] {δ : 𝓞 K} : A.Go
   EffectiveAbelianVarieties.good_reduction_away_iff_enumeration (A := EffectiveAbelianVarieties.toAbelianVariety6 A.toAbelianVarietyData)
 
 theorem tangent_realization_iff_enumeration {o Z} : A.TangentRealization o Z ↔ ∃ c : PeriodLatticeRealization.importedCharts A.X (Fin m),
-    c.IsChartCoordinates (0 : GeometricPoint2 A.toAbelianVarietyData).exists_morphism_of_point_map o ∧
-      ∀ y, (∃ P : GeometricPoint2 A.toAbelianVarietyData, c.IsChartCoordinates P.exists_morphism_of_point_map y) ↔ y ≠ 0 ∧ y ∈ Z :=
+    c.IsChartCoordinates (0 : GeometricPoint2 A.toAbelianVarietyData).schemeHom o ∧
+      ∀ y, (∃ P : GeometricPoint2 A.toAbelianVarietyData, c.IsChartCoordinates P.schemeHom y) ↔ y ≠ 0 ∧ y ∈ Z :=
   ⟨fun ⟨c, h⟩ => ⟨⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩, h⟩,
     fun ⟨c, h⟩ => ⟨⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩, h⟩⟩
 

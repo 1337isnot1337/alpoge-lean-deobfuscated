@@ -86,8 +86,8 @@ theorem totalWeight_nonneg (n : ℕ) (a : ℕ → ℝ → ℝ≥0) : 0 ≤ total
 
 theorem sectionProduct_empty_eq (transfer16 : ProfilePerturbationData w sc g c σ₀ σ₁ bound12 indexType2 N AlgNumbers) {lo hi t : ℝ} (hAdmissible22 : transfer16.UnitIntervalModel lo hi)
     (ht : hi ≤ t) :
-    transfer16.product_le_sections t ∅ = t * ∑ τ', totalWeight5 sc.n (transfer16.b (some (.inr transfer16.j), τ')) + transfer16.D₁ := by
-  unfold ProfilePerturbationData.product_le_sections ProfilePerturbationData.D₁ positiveProfileGap
+    transfer16.truncatedProfileSum t ∅ = t * ∑ τ', totalWeight5 sc.n (transfer16.b (some (.inr transfer16.j), τ')) + transfer16.D₁ := by
+  unfold ProfilePerturbationData.truncatedProfileSum ProfilePerturbationData.D₁ positiveProfileGap
   rw [Finset.sum_empty, mul_zero, add_zero]
   congr 1
   refine Finset.sum_congr rfl fun m _ => setIntegral_congr_fun measurableSet_Ioi fun μ hμ => ?_
@@ -142,7 +142,7 @@ theorem tail_moment_le_pairing_infty_sub_degree (t : ℝ≥0) (hOneLeT4 : 1 ≤ 
   have hOneLeT7 : (1 : ℝ) ≤ t := by exact_mod_cast hOneLeT4
   have hY : Uniform2 D.Y := D.transfer16.uniformBound2 (.inr ())
   obtain ⟨y, hyI, hyCondition2, hyg⟩ := D.cur.hUniformEstimate3 (t : ℝ) hOneLeT7 ht' (ResidueVector w.D (AlgNumbers (.inr ())))
-    (card_residueVectors_le_exp hTPos4.le (D.transfer16.qBounds (.inr ())).2) D.Y hY (fun x => lift2 (w.right_independent_of_basis_change 1) x)
+    (card_residueVectors_le_exp hTPos4.le (D.transfer16.qBounds (.inr ())).2) D.Y hY (fun x => lift2 (w.galoisConjugateBasis 1) x)
     (pointMap_le_of_forall_not (fun o h => h rfl) (by positivity)) ∅ (Finset.notMem_empty _) (by simp)
   have hDetOne5 : (toCoordPolynomial !![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) (𝓞 L)).det = 1 := by
     simp [toCoordPolynomial, Matrix.det_fin_two]
@@ -155,7 +155,7 @@ theorem tail_moment_le_pairing_infty_sub_degree (t : ℝ≥0) (hOneLeT4 : 1 ≤ 
     (dist_res_reduce_le_three hY.1 t y hyCondition2)
   rw [hF, Real.coe_toNNReal _ hNormNonneg5.le] at hc
   rw [coord_def2]
-  have hG : D.transfer16.betaScale2 * (t * D.hDigitSumMem) + D.transfer16.D₁ ≤ D.transfer16.product_le_sections t ∅ := by
+  have hG : D.transfer16.betaScale2 * (t * D.hDigitSumMem) + D.transfer16.D₁ ≤ D.transfer16.truncatedProfileSum t ∅ := by
     rw [sectionProduct_empty_eq D.transfer16 D.joinShiftedUnit ht, D.tail_sum_eq_mul_tailMoment]; exact le_of_eq (by ring)
   unfold Data2.o
   exact sub_scaled_error_le hβ (by linarith) D.T_pow_sixty_le_k2 D.transfer16.betaLower D.cur.graded_piece_map_le hyg D.cur.degree_le2 D.three_norm_le_err hG hc
@@ -176,7 +176,7 @@ theorem local_pairing_sub_degree_lower_bound (t : ℝ≥0) (hOneLeT4 : 1 ≤ t) 
     have h0 : NumberField.house ((0 : 𝓞 L) : L) = 0 := by simp [NumberField.house]
     rw [h0, add_zero, Real.log_one]; positivity
   obtain ⟨y, hyI, hyCondition2, hyg⟩ := D.cur.hUniformEstimate4 0 hu hh (t : ℝ) hOneLeT7 ht' (ResidueVector w.D N)
-    (card_residueVectors_le_exp hTPos4.le D.transfer16.cardBounds.2) D.transfer16.X hX (fun x => lift2 (w.right_independent_of_basis_change 1) x)
+    (card_residueVectors_le_exp hTPos4.le D.transfer16.cardBounds.2) D.transfer16.X hX (fun x => lift2 (w.galoisConjugateBasis 1) x)
     (pointMap_le_of_forall_not (fun o h => h (by simp [ProfilePerturbationData.V])) (by positivity)) ∅
     (Finset.notMem_empty _) (by simp)
   have hDetOne5 : (upperShear2 (D.transfer16.τ • (0 : 𝓞 L))).det = 1 := by simp [upperShear2, Matrix.det_fin_two_of]
@@ -187,7 +187,7 @@ theorem local_pairing_sub_degree_lower_bound (t : ℝ≥0) (hOneLeT4 : 1 ≤ t) 
     (dist_res_reduce_le_three hX.1 t y hyCondition2)
   rw [Real.coe_toNNReal _ hNormNonneg5.le] at hc
   rw [coord_def2]
-  have hG : D.transfer16.betaScale2 * 0 + D.transfer16.D₁ ≤ D.transfer16.product_le_sections t ∅ := by
+  have hG : D.transfer16.betaScale2 * 0 + D.transfer16.D₁ ≤ D.transfer16.truncatedProfileSum t ∅ := by
     rw [sectionProduct_empty_eq D.transfer16 D.joinShiftedUnit ht, mul_zero, zero_add]
     exact le_add_of_nonneg_left (mul_nonneg t.2 (Finset.sum_nonneg fun _ _ => totalWeight_nonneg _ _))
   have h := sub_scaled_error_le hβ (by linarith) D.T_pow_sixty_le_k2 D.transfer16.betaLower D.cur.graded_piece_map_le hyg D.cur.degree_le2 D.three_norm_le_err hG hc

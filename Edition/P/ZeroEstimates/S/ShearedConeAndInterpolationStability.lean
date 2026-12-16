@@ -86,12 +86,12 @@ theorem sheared_element_dist_le_entropy {n : ℕ} (b : σ → ℕ → ℝ → �
     (h : ∀ (s : ZMod (p ^ n)) α, prob (fun ω => rowShear2 E i j s α ω ≠ rowShear2 E'' i j s α ω) ≤ ε)
     (s : ℤ) :
     dist (shearedFieldElement S n b E i j s) (shearedFieldElement S n b E'' i j s) ≤
-      4 * ϱ * (√(Fintype.card σ) * conditionalEntropy_le_error_bound ε (n * Real.log p)) := by
+      4 * ϱ * (√(Fintype.card σ) * entropyScale ε (n * Real.log p)) := by
   have h₁ := nondegenerate_shear5 hij hE (s : ZMod (p ^ n))
   have h₂ := nondegenerate_shear5 hij hNondegEDoublePrime (s : ZMod (p ^ n))
   refine (dist_cone_sum_le_entropy S hb hGammaLe10 h₁ h₂).trans ?_
   gcongr
-  rw [conditionalEntropy_le_error_bound, ← Real.sqrt_mul (Nat.cast_nonneg _)]
+  rw [entropyScale, ← Real.sqrt_mul (Nat.cast_nonneg _)]
   apply Real.sqrt_le_sqrt
   have hloc : ∀ α, Loc fun ω => rowShear2 E i j (s : ZMod (p ^ n)) α ω -
       rowShear2 E'' i j (s : ZMod (p ^ n)) α ω := fun α =>

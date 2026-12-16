@@ -23,13 +23,13 @@ theorem profileParams_of_bounds {ω : PrimeWeights2} {S : ℝ} {n : ℕ} {a : �
   ⟨fun _ _ => ⟨fun _ => ha, fun _ => haS⟩, by simpa using hS, hn⟩
 
 theorem iterateBound_le_quarter {γ : ℝ → ℝ} (hγ : ∀ μ, γ μ ≤ 1) {e : ℝ} (he : 0 ≤ e) (N i : ℕ) (μ : ℝ) :
-    (iterate_bound_of_nonneg_gain γ e N i μ : ℝ) ≤ N / 4 := by
-  simp only [iterate_bound_of_nonneg_gain]
+    (thresholdProfile γ e N i μ : ℝ) ≤ N / 4 := by
+  simp only [thresholdProfile]
   rw [Real.coe_toNNReal _ (ThresholdIteration.iterate_nonneg _ _ _ _)]
   exact ThresholdIteration.iterateBound_le_quarter (hγ μ) he N i
 
 theorem isDecreasingProfile_iterateBound {γ : ℝ → ℝ} (hGammaMeasurable : Measurable γ) (hγ : ∀ μ, γ μ ≤ 1) {e : ℝ} (he : 0 ≤ e) {N n : ℕ}
-    (hz : ∀ i, n ≤ i → ∀ μ, iterate_bound_of_nonneg_gain γ e N i μ = 0) : IsDecreasingProfile n (iterate_bound_of_nonneg_gain γ e N) := by
+    (hz : ∀ i, n ≤ i → ∀ μ, thresholdProfile γ e N i μ = 0) : IsDecreasingProfile n (thresholdProfile γ e N) := by
   refine ⟨fun i => (ThresholdIteration.measurable_iterate hGammaMeasurable e N i).real_toNNReal, ⟨(N : ℝ≥0) / 4, fun i μ => ?_⟩,
     fun i μ => ?_, fun i hi => funext (hz i hi)⟩
   · rw [← NNReal.coe_le_coe]

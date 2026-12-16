@@ -105,9 +105,9 @@ theorem UniformizationData.IsUniformizedBy.action_map (c : F.IsUniformizedBy X) 
     (h : ∀ z, σ.1 (e z) = e (γ.1 z)) (P : AbelianVarietyGalois.GeometricPoint2 A) :
     X.action σ (AbelianVarietyGalois.CoordinateFamily.map A e rfl P) = AbelianVarietyGalois.CoordinateFamily.map A e rfl (γ • P) := by
   refine AbelianVarietyGalois.CoordinateFamily.ext ((c.2 _ _).trans ?_)
-  change CategoryTheory.CategoryStruct.comp _ (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 e) P.exists_morphism_of_point_map) =
+  change CategoryTheory.CategoryStruct.comp _ (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 e) P.schemeHom) =
     CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 e)
-      (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 (γ.1 : AlgNumbers →+* AlgNumbers)) P.exists_morphism_of_point_map)
+      (CategoryTheory.CategoryStruct.comp (AbelianVarietyGalois.specMap2 (γ.1 : AlgNumbers →+* AlgNumbers)) P.schemeHom)
   simp only [← AlgebraicGeometry.Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
   rw [show e.comp (γ.1 : AlgNumbers →+* AlgNumbers) = (σ.1 : ℂ →+* ℂ).comp e from RingHom.ext fun z => (h z).symm]
 
@@ -142,7 +142,7 @@ theorem ThetaCertificate.PresentsVariety.of_isomorphic {m : ℕ} {C : ThetaCerti
     (i : Isomorphic2 A A') : C.PresentsVariety A := by
   obtain ⟨f, φ, hφ⟩ := i
   obtain ⟨c, origin, points⟩ := h
-  have mor : ∀ P : AbelianVarietyGalois.GeometricPoint2 A, (φ P).exists_morphism_of_point_map = P.exists_morphism_of_point_map ≫ f.hom.left := fun P => congrArg CommaMorphism.left (hφ P)
+  have mor : ∀ P : AbelianVarietyGalois.GeometricPoint2 A, (φ P).schemeHom = P.schemeHom ≫ f.hom.left := fun P => congrArg CommaMorphism.left (hφ P)
   refine ⟨importedCharts.comap2 c f, ?_, fun y => Iff.trans ⟨?_, ?_⟩ (points y)⟩
   · rw [importedCharts.has_chart_coordinates_comap_iff c, ← mor, map_zero]
     exact origin
@@ -150,7 +150,7 @@ theorem ThetaCertificate.PresentsVariety.of_isomorphic {m : ℕ} {C : ThetaCerti
     exact ⟨φ P, mor P ▸ (importedCharts.has_chart_coordinates_comap_iff c f _ y).1 hP⟩
   · rintro ⟨P, hP⟩
     refine ⟨Additive.ofMul (P.hom ≫ f.inv), (importedCharts.has_chart_coordinates_comap_iff c f _ y).2 ?_⟩
-    have : P.exists_morphism_of_point_map = ((P.hom ≫ f.inv) ≫ f.hom).left := by
+    have : P.schemeHom = ((P.hom ≫ f.inv) ≫ f.hom).left := by
       rw [Category.assoc, f.inv_hom_id, Category.comp_id]
       rfl
     rw [this] at hP

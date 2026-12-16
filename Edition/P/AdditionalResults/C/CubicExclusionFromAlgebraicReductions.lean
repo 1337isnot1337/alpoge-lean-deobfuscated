@@ -11,7 +11,7 @@ set_option linter.unusedSectionVars false
 
 namespace SupplementaryConditions.Construction17
 open MvPolynomial ArithmeticBackground
-open SupplementaryConditions.L (Invariant2 IsPeriodicCurve ratio_scalar_descends right_base_of_compatible_forms noCommonZero)
+open SupplementaryConditions.L (Invariant2 IsPeriodicCurve ratio_scalar_descends directionalDeriv noCommonZero)
 section
 variable (κ : Type) [Field κ]
 def primePullbackPrime : Prop := ∀ N (f : ArithmeticBackground.HomogeneousSelfMap κ N) (p : ArithmeticCompatibleForms κ N), Prime p → ∃ q, Prime q ∧ ∀ a, p ∣ f.pull a ↔ q ∣ a
@@ -25,8 +25,8 @@ def SelfMapDivisorAxioms : Prop := ∀ N (f : ArithmeticBackground.HomogeneousSe
   (∀ q l n, Invariant2 (f.pow l) q → Invariant2 (f.pow (l * n)) q) ∧
   ∀ s : Finset (ArithmeticCompatibleForms κ N), (∀ q ∈ s, IsPeriodicCurve f q) → (∀ q ∈ s, ∀ q' ∈ s, Associated q q' → q = q') → ∑ q ∈ s, q.totalDegree ≤ N + 1
 def pullbackImpliesFactorBounds : Prop := primePullbackPrime κ → SelfMapDivisorAxioms κ
-def polynomialClosureProperties : Prop := ∀ q : ArithmeticCompatibleForms κ 2, Prime q → q.IsHomogeneous 3 → ∃ v w n : Fin 3 → κ, v ≠ 0 ∧ n ≠ 0 ∧ ratio_scalar_descends n ∣ right_base_of_compatible_forms v q ∧
-  noCommonZero (ratio_scalar_descends n) (right_base_of_compatible_forms w q) q
+def polynomialClosureProperties : Prop := ∀ q : ArithmeticCompatibleForms κ 2, Prime q → q.IsHomogeneous 3 → ∃ v w n : Fin 3 → κ, v ≠ 0 ∧ n ≠ 0 ∧ ratio_scalar_descends n ∣ directionalDeriv v q ∧
+  noCommonZero (ratio_scalar_descends n) (directionalDeriv w q) q
 def cubicTangentReduction : Prop := LinearGeometryAxioms κ → polynomialClosureProperties κ
 def noInvariantCubic : Prop := ∀ (f : ArithmeticBackground.HomogeneousSelfMap κ 2) (q : ArithmeticCompatibleForms κ 2), 2 ≤ f.d → Prime q → q.IsHomogeneous 3 → ¬ Invariant2 f q
 def cubicExclusionReduction : Prop := primePullbackPrime κ → LinearGeometryAxioms κ → saturationByCoprimeForm κ → SelfMapDivisorAxioms κ → polynomialClosureProperties κ → noInvariantCubic κ
@@ -589,7 +589,7 @@ theorem eval_eq_eval_zero_of_degree_zero (φ : ArithmeticCompatibleForms κ 2) (
 
 theorem exists_polar_tensor_of_cubic (q : ArithmeticCompatibleForms κ 2) (hq : q.IsHomogeneous 3) :
     ∃ t : Fin 3 → Fin 3 → Fin 3 → κ, (∀ y, eval y q = cubicPolarForm t y y y / 6) ∧
-      ∀ v y, eval y (right_base_of_compatible_forms v q) = cubicPolarForm t y y v / 2 := by
+      ∀ v y, eval y (directionalDeriv v q) = cubicPolarForm t y y v / 2 := by
   set t : Fin 3 → Fin 3 → Fin 3 → κ := fun i j k => eval 0 (pderiv k (pderiv j (pderiv i q))) with ht
   have hSymm12 : ∀ i j k, t i j k = t j i k := by
     intro i j k; simp only [ht, pderiv_comm7 i j q]
@@ -636,8 +636,8 @@ theorem exists_polar_tensor_of_cubic (q : ArithmeticCompatibleForms κ 2) (hq : 
   · rw [hEvalCubic]
     simp only [Fin.sum_univ_three, hT010, hSwapLastZeroTwoZero, hSwapLastZeroTwoOne, hT100, hSwapFirstOneZeroOne, hSwapFirstOneZeroTwo, hT110, hT120, hSwapLastOneTwoOne, hT200, hPermTwoZeroOne, hSwapFirstTwoZeroTwo, hT210, hPermTwoOneOne, hSwapFirstTwoOneTwo, hPermTwoTwoZero, hPermTwoTwoOne]
     unfold cubicPolarForm; ring
-  · have : eval y (right_base_of_compatible_forms v q) = ∑ i : Fin 3, v i * eval y (pderiv i q) := by
-      simp [right_base_of_compatible_forms, map_sum]
+  · have : eval y (directionalDeriv v q) = ∑ i : Fin 3, v i * eval y (pderiv i q) := by
+      simp [directionalDeriv, map_sum]
     rw [this]
     simp only [g2, Fin.sum_univ_three, hT010, hSwapLastZeroTwoZero, hSwapLastZeroTwoOne, hT100, hSwapFirstOneZeroOne, hSwapFirstOneZeroTwo, hT110, hT120, hSwapLastOneTwoOne, hT200, hPermTwoZeroOne, hSwapFirstTwoZeroTwo, hT210, hPermTwoOneOne, hSwapFirstTwoOneTwo, hPermTwoTwoZero, hPermTwoTwoOne]
     unfold cubicPolarForm; ring
@@ -1313,7 +1313,7 @@ theorem cubic_tangent_reduction : cubicTangentReduction κ := by
   obtain ⟨v, a, b, hWitness, hab, hva, aeval_smul_of_isHomogeneous25⟩ := key
   obtain ⟨w, hw⟩ := exists_vector_separating_line_zeros t a b hab (hExistsNonzero3 a b hab) aeval_smul_of_isHomogeneous25
   refine ⟨v, w, crossProduct a b, hWitness, hab, ?_, ?_⟩
-  · refine ((hL.2 _ hab).2 (right_base_of_compatible_forms v q)).2 a b rfl (fun α β => ?_)
+  · refine ((hL.2 _ hab).2 (directionalDeriv v q)).2 a b rfl (fun α β => ?_)
     rw [hP, polar_cycle, hva, zero_div]
   · intro y hy1 hy2 hyZero2
     rw [eval_linearForm_eq_dot] at hy1
@@ -1375,7 +1375,7 @@ theorem cubic_exclusion_reduction : cubicExclusionReduction κ := by
   obtain ⟨v, w, n, hWitness, hn, log_house_one_div_le, hvwSpec⟩ := polynomial_closure_properties q hq hq3
   obtain ⟨hl, hPrimeSpec⟩ := hLogBounds2.2 n hn
   have hqNeZero7 : q ≠ 0 := hq.ne_zero
-  have hE : ¬ ratio_scalar_descends n ∣ right_base_of_compatible_forms w q := by
+  have hE : ¬ ratio_scalar_descends n ∣ directionalDeriv w q := by
     intro h
     have h0 : eval 0 q = 0 := by
       rw [eval_zero, constantCoeff_eq]
@@ -1391,9 +1391,9 @@ theorem cubic_exclusion_reduction : cubicExclusionReduction κ := by
     exact hqNeZero7 (f.pull_injective (by rw [hc, map_zero]))
   have hLinHomog : ∀ m : Fin 3 → κ, (ratio_scalar_descends m : ArithmeticCompatibleForms κ 2).IsHomogeneous 1 := fun m =>
     IsHomogeneous.sum _ _ _ fun i _ => isHomogeneous_C_mul_X _ _
-  have hQuadHomog : ∀ u : Fin 3 → κ, (right_base_of_compatible_forms u q).IsHomogeneous 2 := fun u =>
+  have hQuadHomog : ∀ u : Fin 3 → κ, (directionalDeriv u q).IsHomogeneous 2 := fun u =>
     IsHomogeneous.sum _ _ _ fun i _ => (hq3.pderiv (i := i)).C_mul _
-  have hw0 : right_base_of_compatible_forms w q ≠ 0 := fun h => hE (h ▸ dvd_zero _)
+  have hw0 : directionalDeriv w q ≠ 0 := fun h => hE (h ▸ dvd_zero _)
   have hPullC : ∀ x : κ, f.pull (C x) = C x := fun x => (f.pull).commutes x
   have hEvalPull : ∀ (y : Fin 3 → κ) (A : ArithmeticCompatibleForms κ 2), eval y (f.pull A) = eval (f.map_mem2 y) A := fun y A => by
     simpa using f.aeval_pull y A
@@ -1416,9 +1416,9 @@ theorem cubic_exclusion_reduction : cubicExclusionReduction κ := by
     rw [hGJ, map_smul, Matrix.mulVec_smul] at h1
     rw [ha]
     exact h1
-  have hpp : ∀ u : Fin 3 → κ, f.pull (right_base_of_compatible_forms u q) = ∑ i, C (u i) * G i := fun u => by
-    simp [right_base_of_compatible_forms, map_sum, map_mul, hPullC, hG]
-  have hcomp : ∀ k, crossProduct crossConst G k = C (w k) * f.pull (right_base_of_compatible_forms v q) - C (v k) * f.pull (right_base_of_compatible_forms w q) := by
+  have hpp : ∀ u : Fin 3 → κ, f.pull (directionalDeriv u q) = ∑ i, C (u i) * G i := fun u => by
+    simp [directionalDeriv, map_sum, map_mul, hPullC, hG]
+  have hcomp : ∀ k, crossProduct crossConst G k = C (w k) * f.pull (directionalDeriv v q) - C (v k) * f.pull (directionalDeriv w q) := by
     intro k
     rw [hpp, hpp]
     fin_cases k <;> simp [cross_apply, hCrossConst, Fin.sum_univ_three] <;> ring
@@ -1426,7 +1426,7 @@ theorem cubic_exclusion_reduction : cubicExclusionReduction κ := by
   have hA := CoordDual.of_homogeneous_ne_zero (f.pull_is_homogeneous (hLinHomog n)) hPullNeZero
   have hB := CoordDual.of_homogeneous_ne_zero (f.pull_is_homogeneous (hQuadHomog w)) ((map_ne_zero_iff _ f.pull_injective).2 hw0)
   have hQf := CoordDual.of_homogeneous_ne_zero hq3 hqNeZero7
-  have hPullPair : noCommonZero (f.pull (ratio_scalar_descends n)) (f.pull (right_base_of_compatible_forms w q)) q := by
+  have hPullPair : noCommonZero (f.pull (ratio_scalar_descends n)) (f.pull (directionalDeriv w q)) q := by
     intro y h1 h2 h3
     apply f.hSolutions y
     have h4 : f.map_mem2 y = 0 := hvwSpec _ (by rw [← hEvalPull]; exact h1) (by rw [← hEvalPull]; exact h2)
@@ -1434,15 +1434,15 @@ theorem cubic_exclusion_reduction : cubicExclusionReduction κ := by
     intro i
     have h5 := congrFun h4 i
     simpa [HomogeneousSelfMap.map_mem2] using h5
-  have hMemSpanOfDvd : ∀ X, f.pull (ratio_scalar_descends n) ∣ X → X ∈ Ideal.span {f.pull (ratio_scalar_descends n), f.pull (right_base_of_compatible_forms w q)} :=
+  have hMemSpanOfDvd : ∀ X, f.pull (ratio_scalar_descends n) ∣ X → X ∈ Ideal.span {f.pull (ratio_scalar_descends n), f.pull (directionalDeriv w q)} :=
     fun X ⟨r, hr⟩ => Ideal.mem_span_pair.2 ⟨r, 0, by rw [hr]; ring⟩
-  have hPullDvd : f.pull (ratio_scalar_descends n) ∣ f.pull (right_base_of_compatible_forms v q) := map_dvd f.pull log_house_one_div_le
-  have hXI : ∀ k, crossProduct crossConst G k ∈ Ideal.span {f.pull (ratio_scalar_descends n), f.pull (right_base_of_compatible_forms w q)} := fun k => by
+  have hPullDvd : f.pull (ratio_scalar_descends n) ∣ f.pull (directionalDeriv v q) := map_dvd f.pull log_house_one_div_le
+  have hXI : ∀ k, crossProduct crossConst G k ∈ Ideal.span {f.pull (ratio_scalar_descends n), f.pull (directionalDeriv w q)} := fun k => by
     rw [hcomp k]
     exact Ideal.sub_mem _ (Ideal.mul_mem_left _ _ (hMemSpanOfDvd _ hPullDvd))
       (Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp)))
   have hDetNe : J.det ≠ 0 := hJacDet ▸ f.jacobian_det_ne_zero2
-  have hsa : ∀ i, (C (c * f.d) * q ^ (f.d - 1)) * a i ∈ Ideal.span {f.pull (ratio_scalar_descends n), f.pull (right_base_of_compatible_forms w q)} := by
+  have hsa : ∀ i, (C (c * f.d) * q ^ (f.d - 1)) * a i ∈ Ideal.span {f.pull (ratio_scalar_descends n), f.pull (directionalDeriv w q)} := by
     intro i
     have h1 := congrArg (fun x => Matrix.mulVec (Matrix.adjugate J) x) hJMulVec
     simp only [Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec,
@@ -1488,17 +1488,17 @@ theorem cubic_exclusion_reduction : cubicExclusionReduction κ := by
       rw [mul_left_comm]
       exact dvd_mul_of_dvd_right (hpDvd.trans (hAa i)) _
   obtain ⟨k, hk⟩ := Function.ne_iff.1 hWitness
-  have hpDvdPull : p ∣ f.pull (right_base_of_compatible_forms w q) := by
+  have hpDvdPull : p ∣ f.pull (directionalDeriv w q) := by
     have h1 := hDvdMulVec k
     rw [hMulVecEq k, hcomp k] at h1
     have h2 := (IsUnit.dvd_mul_left ((isUnit_iff_ne_zero.2 hcNe).map C)).1 h1
-    have h3 : p ∣ C (v k) * f.pull (right_base_of_compatible_forms w q) := by
+    have h3 : p ∣ C (v k) * f.pull (directionalDeriv w q) := by
       have h4 := dvd_sub (dvd_mul_of_dvd_right (hpDvd.trans hPullDvd) (C (w k))) h2
       rwa [sub_sub_cancel] at h4
     exact (IsUnit.dvd_mul_left ((isUnit_iff_ne_zero.2 hk).map C)).1 h3
   obtain ⟨q', hq', hiff⟩ := hPrimePullback 2 f p hp
   have h1 : q' ∣ ratio_scalar_descends n := (hiff _).1 hpDvd
-  have h2 : q' ∣ right_base_of_compatible_forms w q := (hiff _).1 hpDvdPull
+  have h2 : q' ∣ directionalDeriv w q := (hiff _).1 hpDvdPull
   exact hE ((hq'.associated_of_dvd hl h1).symm.dvd.trans h2)
 theorem no_invariant_cubic : noInvariantCubic κ := cubic_exclusion_reduction wittAdditionPullback linearGeometryAxioms_holds (saturation_reduction linearGeometryAxioms_holds) (pullback_divisor_axioms wittAdditionPullback) (cubic_tangent_reduction linearGeometryAxioms_holds)
 

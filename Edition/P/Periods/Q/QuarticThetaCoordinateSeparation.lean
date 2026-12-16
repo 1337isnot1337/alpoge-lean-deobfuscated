@@ -41,7 +41,7 @@ theorem cover_eq_of_forms_proportional (Z : ThetaCoordinateUniformization c u k)
   have hKappaNe : κ ≠ 0 := by
     rintro rfl
     exact form_ne_zero Z a (funext fun i => by simpa using h i)
-  have hb : (toProjectiveCoordCover6 c).FieldInequalityAt (Z.cover b).exists_morphism_of_point_map fun i => Z.form i a :=
+  have hb : (toProjectiveCoordCover6 c).FieldInequalityAt (Z.cover b).schemeHom fun i => Z.form i a :=
     (ProjectiveCoordCover.FieldInequalityAt.smul (toProjectiveCoordCover6 c) (Z.unitFactor2 b)).2 ⟨Units.mk0 κ hKappaNe, funext fun i => by
       simp [h i, Units.smul_def]⟩
   exact CoordinateFamily.ext (congrArg (·.left) (ProjectiveCoordCover.FieldInequalityAt.ext (toProjectiveCoordCover6 c) (P := (Z.cover a).hom) (Q := (Z.cover b).hom)
@@ -50,7 +50,7 @@ theorem cover_eq_of_forms_proportional (Z : ThetaCoordinateUniformization c u k)
 theorem galois_form_proportional_of_labelSymmetry (Z : ThetaCoordinateUniformization c u k) {σ : RingAut ℂ} {a a' : V (Fin g)}
     (h : Z.HasLabelSymmetry σ a a') : ∃ κ : ℂ, κ ≠ 0 ∧ ∀ i, σ (Z.form i a) = κ * Z.form i a' := by
   have k₁ := ProjectiveCoordCover.FieldInequalityAt.map (toProjectiveCoordCover6 c) (σ : ℂ →+* ℂ) (Z.unitFactor2 a)
-  have k₂ : (toProjectiveCoordCover6 c).FieldInequalityAt (Z.cover a').exists_morphism_of_point_map fun i => (σ : ℂ →+* ℂ) (Z.form i a) := by
+  have k₂ : (toProjectiveCoordCover6 c).FieldInequalityAt (Z.cover a').schemeHom fun i => (σ : ℂ →+* ℂ) (Z.form i a) := by
     unfold ThetaCoordinateUniformization.HasLabelSymmetry at h
     rw [h]
     exact k₁

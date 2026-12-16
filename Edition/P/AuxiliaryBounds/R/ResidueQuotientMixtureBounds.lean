@@ -128,7 +128,7 @@ theorem b_mixture_combined_bound (hq : ∀ α, q α = Ω α * v α) (S : ∀ α,
         ((w.A.pl P).nu2 (mixRows w.A.toEquivariantModel (fun α => residueQuotientPair P (Ω α) (v α) (X α)) s)) ≤
       ∑ α, (s α : ℝ) * (Real.log P + (2 * r : ℕ) * Real.log (v α)) +
         radius7 * (Fintype.card σ * (κ₂ + 2 * κ₁ + 4 * T / (2 * r : ℕ) +
-          10 * (2 * r : ℕ) * T * (σ₀ + 2 * conditionalEntropy_le_error_bound (2 * τ) T))) +
+          10 * (2 * r : ℕ) * T * (σ₀ + 2 * entropyScale (2 * τ) T))) +
         2 * norm2 (coneSum Finset.univ (fun α => S α (X α)) ⊞₂
           ((2 * r : ℕ) : ℝ≥0) • partitionValue w.A.toEquivariantModel (fun ω α => digitQuotient (Ω α) (v α) (X α) ω)).center2 := by
   have hXNondeg7 : ∀ α, Uniform2 (X α) := (nondegenerate_family_iff.1 hX).1
@@ -146,7 +146,7 @@ theorem b_mixture_combined_bound (hq : ∀ α, q α = Ω α * v α) (S : ∀ α,
       ((2 * r : ℕ) : ℝ≥0) • partitionValue w.A.toEquivariantModel (fun ω α => digitQuotient (Ω α) (v α) (X α) ω))
     (K := ∑ α, (t α : ℝ) * (Real.log P + (2 * r : ℕ) * Real.log (v α)) +
         Fintype.card σ * (κ₂ + 2 * κ₁ + 4 * T / (2 * r : ℕ) +
-          10 * (2 * r : ℕ) * T * (σ₀ + 2 * conditionalEntropy_le_error_bound (2 * τ) T))) (by
+          10 * (2 * r : ℕ) * T * (σ₀ + 2 * entropyScale (2 * τ) T))) (by
       rw [← AuxiliaryTheory.PrimeCoordinates.Lift.reduce_centered, ← AuxiliaryTheory.PrimeCoordinates.Lift.reduce_centered, center_eq_self_of_firstMoment_zero hy0, center_eq_self_of_firstMoment_zero (firstMoment_mixRows (A := w.A) hI.1 t),
         reduceFiltration_mixRows_prime w P hI hI.1 t]
       exact hcap)

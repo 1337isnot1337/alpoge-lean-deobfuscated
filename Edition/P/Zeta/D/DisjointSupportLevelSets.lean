@@ -221,7 +221,7 @@ theorem grid_box_weighted_degree_le (hH : Quantitative2.BandApproximantExists L)
     fun b => Locality.nondegenerate_snd_of_pair (hBlockDegreeLe b).1
   have hBlocksIndep : mutuallyIndep fun b o (k : {k // matrixBlock k = b}) =>
       E.w.shiftByIntegralVector 1 (X k.1) (fun o' => -E.w.galoisIntegerLift 1 (blockPoints b) o') o :=
-    ZeroEstimates.mutuallyIndep_comp hYMutuallyIndep fun b p k => shiftByElement (E.w.right_independent_of_basis_change 1) (p.2 k) (-lift2 (E.w.right_independent_of_basis_change 1) p.1)
+    ZeroEstimates.mutuallyIndep_comp hYMutuallyIndep fun b p k => shiftByElement (E.w.galoisConjugateBasis 1) (p.2 k) (-lift2 (E.w.galoisConjugateBasis 1) p.1)
   have hBlockFamilyNondeg : Uniform2 fun o (b : ι) (k : {k // matrixBlock k = b}) =>
       E.w.shiftByIntegralVector 1 (X k.1) (fun o' => -E.w.galoisIntegerLift 1 (blockPoints b) o') o :=
     (nondegenerate_family_iff (E := fun b o (k : {k // matrixBlock k = b}) =>

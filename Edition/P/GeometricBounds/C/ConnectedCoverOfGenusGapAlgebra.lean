@@ -77,10 +77,10 @@ theorem exists_connected_evaluation_cover (E : FieldArithmeticInputs) {γ : ℕ}
   obtain ⟨Δ, x, hDelta, -, hx, hinj, hxSpec⟩ := E.latticeData2 A γ k 0 φ f u hA hk hφ hf hc0 hc
   have H := isChart_of_basis_and_points E.equationData hA hk hφ hf (u := u) hc0 hb hx
   have hsep := (hF 0 u hc0).1
-  have hNonzero : ∀ y : A, y ≠ 0 → ∃ z ∈ u.saturated_of_lift_base univ, x z y ≠ 0 := fun y hy => by
+  have hNonzero : ∀ y : A, y ≠ 0 → ∃ z ∈ u.separableRootLocus univ, x z y ≠ 0 := fun y hy => by
     by_contra! h
     exact hy (hinj y h)
-  have hxi : InjOn x (u.saturated_of_lift_base univ) := fun z hz z' hz' e =>
+  have hxi : InjOn x (u.separableRootLocus univ) := fun z hz z' hz' e =>
     Prod.ext (by rw [← (hx z hz).1, ← (hx z' hz').1, e]) (by rw [← (hx z hz).2, ← (hx z' hz').2, e])
   refine ⟨k, φ, b, planeCurvePropagation u Δ, x, by rw [hφ.order_eq_neg]; omega, hb, ⟨hDelta, ?_, ?_⟩, fun z hz => (hx z hz).1, hxi, ?_, hNonzero,
     fun y => ((hxSpec _).1 ⟨y, fun _ _ => rfl⟩).1, fun h hh ⟨z₀, hz₀, h₀⟩ => ?_⟩

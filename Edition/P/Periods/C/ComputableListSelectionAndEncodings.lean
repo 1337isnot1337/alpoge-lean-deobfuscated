@@ -57,7 +57,7 @@ theorem QuotientRepresentation.of_isomorphic {K : ComplexSubfield} {x : VarietyE
     QuotientRepresentation x A := by
   obtain ⟨f, φ, hφ⟩ := i
   obtain ⟨p, q, c, origin, points⟩ := h
-  have mor : ∀ P : GeometricPoint2 A, (φ P).exists_morphism_of_point_map = P.exists_morphism_of_point_map ≫ f.hom.left := fun P => congrArg CommaMorphism.left (hφ P)
+  have mor : ∀ P : GeometricPoint2 A, (φ P).schemeHom = P.schemeHom ≫ f.hom.left := fun P => congrArg CommaMorphism.left (hφ P)
   refine ⟨p, q, importedCharts.comap2 c f, ?_, fun y => Iff.trans ⟨?_, ?_⟩ (points y)⟩
   · rw [importedCharts.has_chart_coordinates_comap_iff c, ← mor, map_zero]
     exact origin
@@ -65,7 +65,7 @@ theorem QuotientRepresentation.of_isomorphic {K : ComplexSubfield} {x : VarietyE
     exact ⟨φ P, mor P ▸ (importedCharts.has_chart_coordinates_comap_iff c f _ y).1 hP⟩
   · rintro ⟨P, hP⟩
     refine ⟨Additive.ofMul (P.hom ≫ f.inv), (importedCharts.has_chart_coordinates_comap_iff c f _ y).2 ?_⟩
-    have : P.exists_morphism_of_point_map = ((P.hom ≫ f.inv) ≫ f.hom).left := by
+    have : P.schemeHom = ((P.hom ≫ f.inv) ≫ f.hom).left := by
       rw [Category.assoc, f.inv_hom_id, Category.comp_id]
       rfl
     rwa [this] at hP

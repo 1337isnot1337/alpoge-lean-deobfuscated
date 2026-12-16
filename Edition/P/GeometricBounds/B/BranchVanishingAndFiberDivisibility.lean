@@ -20,7 +20,7 @@ variable {B : Subalgebra ℂ ℂ⸨X⸩} {k d : ℕ} {φ f : B} {b : Fin k → B
   {β : ℂ} {ι : Type} [Fintype ι] {e : ι → ℕ} {σ : ι → ℂ → ℂ × ℂ} {r : ℝ}
 
 
-private theorem HasLocalBranchCharts.fst_ne_branch_center (hE : HasLocalBranchCharts u Δ β e σ r) {z : ℂ × ℂ} (hz : z ∈ u.saturated_of_lift_base univ) : z.1 ≠ β := by
+private theorem HasLocalBranchCharts.fst_ne_branch_center (hE : HasLocalBranchCharts u Δ β e σ r) {z : ℂ × ℂ} (hz : z ∈ u.separableRootLocus univ) : z.1 ≠ β := by
   intro h
   obtain ⟨⟨i, s⟩, ⟨hs, rfl⟩, -⟩ := hE.unique z ⟨h ▸ mem_ball_self hE.pos, hz.2⟩
   exact pow_ne_zero _ hs.1 (add_eq_left.1 ((hE.mem i s hs).2.symm.trans h))
@@ -34,7 +34,7 @@ private theorem exists_punctured_disc_power_bound {F : ℂ → ℂ} {n : ℕ} (h
 
 private theorem HasLocalBranchCharts.bounded_div_near (hE : HasLocalBranchCharts u Δ β e σ r) {h : ℂ × ℂ → ℂ}
     (hh : ∀ i, Count2.orderBoundAtZero (fun s => h (σ i s)) (e i)) :
-    ∃ ρ > 0, ∃ M, ∀ z ∈ u.saturated_of_lift_base (ball β ρ), ‖h z * (z.1 - β)⁻¹‖ ≤ M := by
+    ∃ ρ > 0, ∃ M, ∀ z ∈ u.separableRootLocus (ball β ρ), ‖h z * (z.1 - β)⁻¹‖ ≤ M := by
   choose c ρ hρ hc using fun i => exists_punctured_disc_power_bound (hh i)
   have hEventually : ∀ᶠ t in 𝓝 (0 : ℝ), t < r ∧ ∀ i, t < ρ i :=
     (eventually_lt_nhds hE.pos).and (eventually_all.2 fun i => eventually_lt_nhds (hρ i))

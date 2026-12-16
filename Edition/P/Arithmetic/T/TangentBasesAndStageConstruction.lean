@@ -52,8 +52,8 @@ def RectangleScalingConditions (K D W : ℕ) (x : ι → F) (J : ℝ) (u : Bool 
     (∀ l, w (x l * u false ^ (-(κ₁ w).e l)) ≤ 1 ∧
       w (u false ^ ((κ₁ w).e l + if (κ₁ w).kind = 2 then 1 else 0) / x l) ≤ 1) ∧
     ((κ₁ w).kind = 1 → order w (u false) = 1 ∧ w ((κ₁ w).e (κ₁ w).i₀) = 1)) ∧
-  -(∑ w : InfinitePlace F, w.mult * (integerShift w).exists_prime_valuation_of_not_integral D W * Real.log (w (u true)) +
-    ∑ w ∈ S, (κ₁ w).exists_prime_valuation_of_not_integral D W * Real.log (w (u false))) ≤
+  -(∑ w : InfinitePlace F, w.mult * (integerShift w).kindExponent D W * Real.log (w (u true)) +
+    ∑ w ∈ S, (κ₁ w).kindExponent D W * Real.log (w (u false))) ≤
     (D + 1) * -(∑ w ∈ S with (κ₁ w).kind = 1, Real.log (w (u false))) +
       finrank ℚ F * (10 * (K + 1) ^ 2 * J)
 end Defs
@@ -100,8 +100,8 @@ def StageRepresentativeConstruction (G : ℕ → ℕ) : Prop := ∀ (F : Type) [
     P.CutParameters W T θ (G g) ∧ ∀ e : ℕ, ∃ (z : SystemData2 s r φ F) (a : InfinitePlace F → φ)
       (b : FinitePlace F → φ), z.x = x ∧ P.AdmissibleScale z D W T e (G g) ∧ P.HoldsOnWiringData z (· ≠ 0) ∧
       P.allEntriesSatisfy z (ht · ≤ G g * J) ∧ (∀ i, differenceChartEquations (fun i => subst c (𝓛.ρ i)) z i = 0) ∧
-      (∀ j (w : InfinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (a w) i) ≤ 1) ∧
-      (∀ j (w : FinitePlace F) i, w (P.int_matrix_ext_of_mod_mul_vec z j (b w) i) ≤ 1) ∧
+      (∀ j (w : InfinitePlace F) i, w (P.variableAssignment z j (a w) i) ≤ 1) ∧
+      (∀ j (w : FinitePlace F) i, w (P.variableAssignment z j (b w) i) ≤ 1) ∧
       ∀ j, (∀ j' : Fin (s + 1), j = some j' → P.j₁ ≤ j'.val) →
         finrank ℚ F * J ≤ negativeLocalLogSum (z.β j) a b
 

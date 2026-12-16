@@ -27,7 +27,7 @@ abbrev toAbelianVariety6 (A : AbelianVariety3 K) : AbelianVariety2 K := ⟨.mk A
 theorem good_reduction_iff_enumeration {w} : A.GoodReduction3 w ↔ AbelianVarietyGalois.GoodReduction3 A.toAbelianVarietyData w :=
   ⟨fun h s ⟨E, hs⟩ n P hn hP => CoordinateFamily.ext (h E.p E.e (.ofRingEquiv (f := s.1) fun z => s.2 z z.2) n P.hom E.above
       (fun z hz => (pow_one z ▸ hs z hz :)) (by simpa [placeDividesInt] using hn) hP),
-    fun h p _ e s n P he hs hn hP => congrArg CoordinateFamily.exists_morphism_of_point_map (h ⟨s.toRingEquiv, fun z hz => s.commutes ⟨z, hz⟩⟩
+    fun h p _ e s n P he hs hn hP => congrArg CoordinateFamily.schemeHom (h ⟨s.toRingEquiv, fun z hz => s.commutes ⟨z, hz⟩⟩
       ⟨⟨p, e, he⟩, by simpa [ActsByResiduePower] using hs⟩ n (.ofMul P) (by simpa [placeDividesInt] using hn) hP)⟩
 
 theorem dimAndGoodReduction_iff_bridge : A.GoodReductionAwayFrom b n.factorial ↔ PeriodLatticeRealization.HasGoodReductionAbove b n A.toAbelianVarietyData := by
@@ -41,8 +41,8 @@ theorem good_reduction_away_iff_enumeration [NumberField K] {δ : 𝓞 K} : A.Go
     fun h u => good_reduction_iff_enumeration.2 fun s ⟨E, hs⟩ => h E ((norm_eq_one_iff_not_mem E δ).2 u) s ⟨E, hs⟩⟩)
 
 theorem tangent_realization_iff_enumeration {o Z} : A.TangentRealization o Z ↔ ∃ c : PeriodLatticeRealization.importedCharts A.X (Fin m),
-    c.IsChartCoordinates (0 : GeometricPoint2 A.toAbelianVarietyData).exists_morphism_of_point_map o ∧
-      ∀ y, (∃ P : GeometricPoint2 A.toAbelianVarietyData, c.IsChartCoordinates P.exists_morphism_of_point_map y) ↔ y ≠ 0 ∧ y ∈ Z :=
+    c.IsChartCoordinates (0 : GeometricPoint2 A.toAbelianVarietyData).schemeHom o ∧
+      ∀ y, (∃ P : GeometricPoint2 A.toAbelianVarietyData, c.IsChartCoordinates P.schemeHom y) ↔ y ≠ 0 ∧ y ∈ Z :=
   ⟨fun ⟨c, h⟩ => ⟨⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩, h⟩,
     fun ⟨c, h⟩ => ⟨⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩, h⟩⟩
 

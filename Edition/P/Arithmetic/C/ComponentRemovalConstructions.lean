@@ -63,9 +63,9 @@ theorem exists_section_with_prescribed_divisors (h : HypSemistable) (hW : ∀ q 
 
 theorem exists_function_excluding_rational_component (h : HypSemistable) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q) {V₀ : ResidualTranscendentalValuation L W}
     (h₀ : V₀ ∈ residualTranscendenceLocus W f) (g₀ : V₀.g = 0)
-    (self : ∀ b ∈ ν.N, ∀ b' ∈ ν.N, b.1 = V₀ → b'.1 = V₀ → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b = b') :
+    (self : ∀ b ∈ ν.N, ∀ b' ∈ ν.N, b.1 = V₀ → b'.1 = V₀ → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b = b') :
     ∃ x, ¬ HasTranscendentalResidue K V₀.V x ∧ (∀ V ∈ residualTranscendenceLocus W f, V ≠ V₀ → HasTranscendentalResidue K V.V x) ∧
-      ∀ U, LiesOver3 W U → x ∈ compare_of_coordinate_dependence W f U ∨ x⁻¹ ∈ compare_of_coordinate_dependence W f U := by
+      ∀ U, LiesOver3 W U → x ∈ localizedCoordinateSubring W f U ∨ x⁻¹ ∈ localizedCoordinateSubring W f U := by
   classical
   obtain ⟨_, _, hV, hb, -⟩ := h.basic K L W hW
   have fn : ∀ V : ResidualTranscendentalValuation L W, hasGraphSizeBound (ResidueField W) V.residueField4 := fun V => (hV V).1
@@ -79,13 +79,13 @@ theorem exists_function_excluding_rational_component (h : HypSemistable) (hW : �
     exists_section_with_prescribed_divisors h hW ν P n (fun V => (h2 V).le) hP fin.toFinset fun V a => (fin.mem_toFinset.1 a).1
   have e₀ : c.E V₀ = 0 := by simp [e]
   have e₁ : ∀ V ∈ residualTranscendenceLocus W f, V ≠ V₀ → c.E V = n V • point2 (P V) := fun V a b => by simp [e, a, b]
-  have hValExp : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.2.1 (b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f))) = WithZero.exp (c.E b.1 b.2) :=
+  have hValExp : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.2.1 (b.1.reduce2 (c.t (b.localizedCoordinateSubring f))) = WithZero.exp (c.E b.1 b.2) :=
     fun b a => by rw [c.closed b a]; exact b.2.v_eq_sum_V (b.1.reduce_ne_zero_iff.2 (c.unit b a))
   have e₂ : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.1 = V₀ ∨ b.2 ≠ P b.1 → c.E b.1 b.2 = 0 := fun ⟨V, p⟩ a o => by
     by_cases a' : V = V₀
     · subst a'; simp [e₀]
     · simp [e₁ V a a', (o.resolve_left a').symm]
-  have node : ∀ b ∈ ν.N, b.2.ev ((if b.1 = V₀ then 0 else y b.1) / b.1.reduce2 (c.t (b.compare_of_coordinate_dependence f))) = 0 := fun b a => by
+  have node : ∀ b ∈ ν.N, b.2.ev ((if b.1 = V₀ then 0 else y b.1) / b.1.reduce2 (c.t (b.localizedCoordinateSubring f))) = 0 := fun b a => by
     refine b.2.ev_eq_of_residue ?_
     rw [map_zero, sub_zero, map_div₀, hValExp b (ν.on b a), e₂ b (ν.on b a) (.inr fun q => hP b.1 (q ▸ a)),
       WithZero.exp_zero, div_one]
@@ -115,12 +115,12 @@ theorem exists_function_excluding_rational_component (h : HypSemistable) (hW : �
   rw [← l]
   obtain ⟨t0, sec⟩ := (h.sections K L W hW f ν.tr).1 c
   obtain ⟨-, -, le, inv, -⟩ := h.valuationBounds K L W hW f ν.tr _ (hb b).1
-  have t0 : c.t (b.compare_of_coordinate_dependence f) ≠ 0 := t0 _ (hb b).1 ((hb b).2 f).1
-  have a₁ : x / c.t (b.compare_of_coordinate_dependence f) ∈ b.compare_of_coordinate_dependence f := (sec x hxMem fun V a => (hx V a).1).1 _ (hb b).1 ((hb b).2 f).1
-  have a₂ : 1 / c.t (b.compare_of_coordinate_dependence f) ∈ b.compare_of_coordinate_dependence f := (sec 1 (divisor_space_mono d (mem_riemann_roch_iff_valuation_le.2 fun _ => by simp)) fun V _ => one_mem _).1 _
+  have t0 : c.t (b.localizedCoordinateSubring f) ≠ 0 := t0 _ (hb b).1 ((hb b).2 f).1
+  have a₁ : x / c.t (b.localizedCoordinateSubring f) ∈ b.localizedCoordinateSubring f := (sec x hxMem fun V a => (hx V a).1).1 _ (hb b).1 ((hb b).2 f).1
+  have a₂ : 1 / c.t (b.localizedCoordinateSubring f) ∈ b.localizedCoordinateSubring f := (sec 1 (divisor_space_mono d (mem_riemann_roch_iff_valuation_le.2 fun _ => by simp)) fun V _ => one_mem _).1 _
     (hb b).1 ((hb b).2 f).1
-  have unit : ∀ w ∈ b.1.V, w / c.t (b.compare_of_coordinate_dependence f) ∈ b.compare_of_coordinate_dependence f → b.2.1 (b.1.reduce2 w) = WithZero.exp (c.E b.1 b.2) →
-      (w / c.t (b.compare_of_coordinate_dependence f))⁻¹ ∈ b.compare_of_coordinate_dependence f := fun w a a' q => by
+  have unit : ∀ w ∈ b.1.V, w / c.t (b.localizedCoordinateSubring f) ∈ b.localizedCoordinateSubring f → b.2.1 (b.1.reduce2 w) = WithZero.exp (c.E b.1 b.2) →
+      (w / c.t (b.localizedCoordinateSubring f))⁻¹ ∈ b.localizedCoordinateSubring f := fun w a a' q => by
     refine inv _ a' (((b.ring.valuation_le_one_iff _).2 (le a')).antisymm (not_lt.1 fun s => ?_))
     have := (((hb b).2 _).2.2.1 s).2
     rw [b.1.reduce_div a (c.unit b hbMem), map_div₀, q, hValExp b hbMem, div_self (by simp)] at this
@@ -134,16 +134,16 @@ theorem exists_function_excluding_rational_component (h : HypSemistable) (hW : �
 
 theorem exists_transcendental_removing_component (h : HypSemistable) (hW : ∀ q : ℚ, (q : K) ∈ W) (ν : MarkedReductionData W f Q) {V₀ V₁ : ResidualTranscendentalValuation L W}
     (h₀ : V₀ ∈ residualTranscendenceLocus W f) (h₁ : V₁ ∈ residualTranscendenceLocus W f) (ne : V₁ ≠ V₀) (g₀ : V₀.g = 0)
-    (self : ∀ b ∈ ν.N, ∀ b' ∈ ν.N, b.1 = V₀ → b'.1 = V₀ → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b = b') :
+    (self : ∀ b ∈ ν.N, ∀ b' ∈ ν.N, b.1 = V₀ → b'.1 = V₀ → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b = b') :
     ∃ x, Transcendental K x ∧ residualTranscendenceLocus W x = residualTranscendenceLocus W f \ {V₀} ∧
-      (∀ b b' : GoodReductionData L W, b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b.compare_of_coordinate_dependence x = b'.compare_of_coordinate_dependence x) ∧
-      (∀ j, (ν.points9 j).compare_of_coordinate_dependence x = compare_of_coordinate_dependence W x (compositeValuationSubring W (Q j))) ∧
-      ∀ b b' : GoodReductionData L W, b.1 = V₀ → b'.1 = V₀ → b.compare_of_coordinate_dependence x = b'.compare_of_coordinate_dependence x := by
+      (∀ b b' : GoodReductionData L W, b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b.localizedCoordinateSubring x = b'.localizedCoordinateSubring x) ∧
+      (∀ j, (ν.points9 j).localizedCoordinateSubring x = localizedCoordinateSubring W x (compositeValuationSubring W (Q j))) ∧
+      ∀ b b' : GoodReductionData L W, b.1 = V₀ → b'.1 = V₀ → b.localizedCoordinateSubring x = b'.localizedCoordinateSubring x := by
   obtain ⟨x, n₀, mv, reg⟩ := exists_function_excluding_rational_component h hW ν h₀ g₀ self
   obtain ⟨_, _, hV, hb, hQ⟩ := h.basic K L W hW
   have tr : Transcendental K x := ((hV V₁).2.2.2 x (mv V₁ h₁ ne)).1
   have keep := fun U hU => ((h.valuationBounds K L W hW f ν.tr U hU).2.2.2.2.2.2.2.2 x tr (reg U hU)).2
-  have one : ∀ b : GoodReductionData L W, b.1 = V₀ → compare_of_coordinate_dependence W x V₀.V = b.compare_of_coordinate_dependence x := fun ⟨V, p⟩ a => by
+  have one : ∀ b : GoodReductionData L W, b.1 = V₀ → localizedCoordinateSubring W x V₀.V = b.localizedCoordinateSubring x := fun ⟨V, p⟩ a => by
     obtain rfl : V = V₀ := a
     obtain ⟨-, -, le, -, -, -, val, eq, -⟩ := h.valuationBounds K L W hW x tr V.V V.above
     refine (eq _ (hb ⟨V, p⟩).1).2 fun z hz => ⟨((hb ⟨V, p⟩).2 z).2.1.2 ⟨le hz, ?_⟩,

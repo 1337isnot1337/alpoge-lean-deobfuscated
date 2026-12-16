@@ -116,7 +116,7 @@ theorem generic_fiber_dist_sq_le_integral_bound (w : Setup2 L) {β : L ≃ₐ[�
   obtain ⟨goodData, hGoodSpec⟩ := hReductions2 E' hActivePair
   have hloc : ∀ v : ℕ, Loc (w.galoisIntegerLift β (w.shiftByIntegralVector β X fun o => -(v : 𝓞 L) * w.galoisIntegerLift β Y o)) := fun v =>
     (hX.pair2 hY).comp (fun x : ResidueVector w.D q₀ × ResidueVector w.D q' =>
-      lift2 (w.right_independent_of_basis_change β) (shiftByElement (w.right_independent_of_basis_change β) x.1 (-(v : 𝓞 L) * lift2 (w.right_independent_of_basis_change β) x.2)))
+      lift2 (w.galoisConjugateBasis β) (shiftByElement (w.galoisConjugateBasis β) x.1 (-(v : 𝓞 L) * lift2 (w.galoisConjugateBasis β) x.2)))
   have hDistBound : ∀ v : Fin k, dist (E'.z v) (c.shiftIncrement (D.digitPartition F fun ω => e₁ ω - ((v : ℕ) : ZMod (P : ℕ)) * e₂ ω)) ≤
       l * f₀ + 2 := by
     intro v

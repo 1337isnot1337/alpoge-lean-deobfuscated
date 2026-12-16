@@ -23,7 +23,7 @@ theorem map_injective12 {K R R' : Type} [Field K] [Field R] [Field R'] (A : Abel
     exact (inferInstance : Module.Flat R R')
   have : Surjective (specMap2 ψ) := ⟨fun x => ⟨Classical.arbitrary _, Subsingleton.elim _ _⟩⟩
   have := Flat.epi_of_flat_of_surjective (specMap2 ψ)
-  exact CoordinateFamily.ext ((cancel_epi (specMap2 ψ)).mp (congrArg CoordinateFamily.exists_morphism_of_point_map e))
+  exact CoordinateFamily.ext ((cancel_epi (specMap2 ψ)).mp (congrArg CoordinateFamily.schemeHom e))
 
 theorem specMap_comp {R S T : Type} [CommRing R] [CommRing S] [CommRing T] (f : R →+* S) (g : S →+* T) :
     specMap2 g ≫ specMap2 f = specMap2 (g.comp f) := by
@@ -72,8 +72,8 @@ theorem good_reduction_away_from : GoodReductionAwayFrom2 := by
   rw [ry] at mv
   refine GoodReductionAwayFrom2.map_injective12 A e rfl ?_
   apply CoordinateFamily.ext
-  have e₁ : (CoordinateFamily.map A e rfl P).exists_morphism_of_point_map = specMap2 e ≫ P.exists_morphism_of_point_map := rfl
-  have e₂ : (CoordinateFamily.map A e rfl (γ • P)).exists_morphism_of_point_map = specMap2 e ≫ specMap2 (γ.1 : AlgNumbers →+* AlgNumbers) ≫ P.exists_morphism_of_point_map := rfl
+  have e₁ : (CoordinateFamily.map A e rfl P).schemeHom = specMap2 e ≫ P.schemeHom := rfl
+  have e₂ : (CoordinateFamily.map A e rfl (γ • P)).schemeHom = specMap2 e ≫ specMap2 (γ.1 : AlgNumbers →+* AlgNumbers) ≫ P.schemeHom := rfl
   rw [e₂, ← ha, mv, ha, e₁, ← Category.assoc, ← Category.assoc, GoodReductionAwayFrom2.specMap_comp, GoodReductionAwayFrom2.specMap_comp]
   congr 2
   exact (RingHom.ext fun z => hψ z).symm

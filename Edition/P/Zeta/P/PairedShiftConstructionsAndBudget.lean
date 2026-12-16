@@ -32,7 +32,7 @@ def shiftedPartition2 (matrixBlock : κ → ι) {q q' : ℕ} (X : κ → SampleD
 
 def reducedPairPartition (matrixBlock : κ → ι) (N : ℕ) {q q' : ℕ} (X : κ → SampleDomain → ResidueVector E.w.D q) (blockPoints : ι → SampleDomain → ResidueVector E.w.D q') :
     E.w.W.M.F :=
-  partitionValue E.w.W fun o => ((fun b => coordReduce (E.w.right_independent_of_basis_change 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)), fun k => E.shiftByLift matrixBlock X blockPoints k o)
+  partitionValue E.w.W fun o => ((fun b => coordReduce (E.w.galoisConjugateBasis 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)), fun k => E.shiftByLift matrixBlock X blockPoints k o)
 
 def entropyBudget (κ : Type) [Fintype κ] (q : ℕ) : ℝ := Fintype.card κ * Fintype.card E.w.D * Real.log q
 

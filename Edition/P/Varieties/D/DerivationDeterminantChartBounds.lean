@@ -24,20 +24,20 @@ theorem map_det_cramerRows {R R' : Type} [CommRing R] [CommRing R'] (f : R →+*
   exact congrArg _ (Matrix.ext fun a b => eval₂_comp_left f φ x _)
 
 theorem det_mul_eq_det_mul_cramer (cr : JacobianDerivationLaws) (φ : A →+* K) (x : Fin N → K) (G : Fin c → Poly2 N A) {κ : Fin c → Fin N} {μ : Fin (n + 1) → Fin N} (inj : Function.Injective μ)
-    (h : ∀ j, j ∉ range κ ↔ j ∈ range μ) (m0 : eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0) (w : Fin (n + 1) → Fin N → K) (t : ∀ a i, ∑ j, eval₂ φ x (pderiv j (G i)) * w a j = 0)
-    (T : Fin (n + 1) → Fin N) : eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) ^ (n + 1) * selectedColumnsDet w T = selectedColumnsDet w μ * selectedColumnsDet (cramerRows φ x G κ μ) T := by
-  have em : eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) = (Matrix.of fun i j => eval₂ φ x (pderiv (κ j) (G i))).det := RingHom.map_det (eval₂Hom φ x) _
+    (h : ∀ j, j ∉ range κ ↔ j ∈ range μ) (m0 : eval₂ φ x (jacobianMinor G id κ) ≠ 0) (w : Fin (n + 1) → Fin N → K) (t : ∀ a i, ∑ j, eval₂ φ x (pderiv j (G i)) * w a j = 0)
+    (T : Fin (n + 1) → Fin N) : eval₂ φ x (jacobianMinor G id κ) ^ (n + 1) * selectedColumnsDet w T = selectedColumnsDet w μ * selectedColumnsDet (cramerRows φ x G κ μ) T := by
+  have em : eval₂ φ x (jacobianMinor G id κ) = (Matrix.of fun i j => eval₂ φ x (pderiv (κ j) (G i))).det := RingHom.map_det (eval₂Hom φ x) _
   have hKappaInj : Function.Injective κ := fun a b e => by_contra fun u => m0 (em.trans (Matrix.det_zero_of_column_eq u fun i => by simp only [Matrix.of_apply, e]))
-  have key : ∀ a j, eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) * w a j - ∑ b, w a (μ b) * cramerRows φ x G κ μ b j = 0 := fun a => by
-    have off : ∀ j ∉ range κ, eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) * w a j - ∑ b, w a (μ b) * cramerRows φ x G κ μ b j = 0 := fun j u => by
+  have key : ∀ a j, eval₂ φ x (jacobianMinor G id κ) * w a j - ∑ b, w a (μ b) * cramerRows φ x G κ μ b j = 0 := fun a => by
+    have off : ∀ j ∉ range κ, eval₂ φ x (jacobianMinor G id κ) * w a j - ∑ b, w a (μ b) * cramerRows φ x G κ μ b j = 0 := fun j u => by
       obtain ⟨b, rfl⟩ := (h j).1 u
       rw [Finset.sum_eq_single b (fun b' _ v => by rw [cramerRows, (cr N c A G κ _).2.2.1 _ u, ite_eq_right fun e => v (inj e).symm, eval₂_zero, mul_zero]) (by simp), cramerRows,
         (cr N c A G κ _).2.2.1 _ u, ite_eq_left rfl, mul_comm, sub_self]
     have z : ∀ b i, ∑ j, eval₂ φ x (pderiv j (G i)) * cramerRows φ x G κ μ b j = 0 := fun b i => by
       have := congrArg (eval₂Hom φ x) (((cr N c A G κ (μ b)).1 (G i)).symm.trans ((cr N c A G κ (μ b)).2.1 i))
       simpa only [map_sum, map_mul, map_zero, coe_eval₂Hom, cramerRows] using this
-    have := Matrix.eq_zero_of_mulVec_eq_zero (em ▸ m0) (v := fun s => eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) * w a (κ s) - ∑ b, w a (μ b) * cramerRows φ x G κ μ b (κ s)) (funext fun i => by
-      refine (Fintype.sum_of_injective κ hKappaInj _ (fun j => eval₂ φ x (pderiv j (G i)) * (eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) * w a j - ∑ b, w a (μ b) * cramerRows φ x G κ μ b j))
+    have := Matrix.eq_zero_of_mulVec_eq_zero (em ▸ m0) (v := fun s => eval₂ φ x (jacobianMinor G id κ) * w a (κ s) - ∑ b, w a (μ b) * cramerRows φ x G κ μ b (κ s)) (funext fun i => by
+      refine (Fintype.sum_of_injective κ hKappaInj _ (fun j => eval₂ φ x (pderiv j (G i)) * (eval₂ φ x (jacobianMinor G id κ) * w a j - ∑ b, w a (μ b) * cramerRows φ x G κ μ b j))
         (fun j u => mul_eq_zero_of_right _ (off j u)) fun _ => rfl).trans ?_
       simp only [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum, mul_left_comm (eval₂ φ x (pderiv _ _))]
       rw [Finset.sum_comm]
@@ -47,7 +47,7 @@ theorem det_mul_eq_det_mul_cramer (cr : JacobianDerivationLaws) (φ : A →+* K)
     · obtain ⟨s, rfl⟩ := u
       exact congrFun this s
     · exact off j u
-  rw [selectedColumnsDet, selectedColumnsDet, selectedColumnsDet, ← Matrix.det_mul, ← Fintype.card_fin (n + 1) |> congrArg (eval₂ φ x (exists_eval_det_ne_zero_of_indep G id κ) ^ ·), ← Matrix.det_smul]
+  rw [selectedColumnsDet, selectedColumnsDet, selectedColumnsDet, ← Matrix.det_mul, ← Fintype.card_fin (n + 1) |> congrArg (eval₂ φ x (jacobianMinor G id κ) ^ ·), ← Matrix.det_smul]
   exact congrArg _ (Matrix.ext fun a b => sub_eq_zero.1 (key a (T b)))
 
 theorem inj {l : Fin N} {S : Fin n → Fin N} {κ : Fin (N - (n + 1)) → Fin N} (le : n + 1 ≤ N) (h : ∀ i, i ∈ range κ ↔ i ≠ l ∧ i ∉ range S) :
@@ -112,8 +112,8 @@ theorem eval_smul_of_isHomogeneous17 (φ : A →+* K) {f : Poly2 N A} {d : ℕ} 
   simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, this]
   ring
 
-theorem jacobianMinor_map2 {B J : Type} [CommRing B] (f : A →+* B) (G : J → Poly2 N A) (ι : Fin c → J) (κ : Fin c → Fin N) : exists_eval_det_ne_zero_of_indep (quarterMin f G) ι κ = map f (exists_eval_det_ne_zero_of_indep G ι κ) := by
-  rw [exists_eval_det_ne_zero_of_indep, exists_eval_det_ne_zero_of_indep, RingHom.map_det]
+theorem jacobianMinor_map2 {B J : Type} [CommRing B] (f : A →+* B) (G : J → Poly2 N A) (ι : Fin c → J) (κ : Fin c → Fin N) : jacobianMinor (quarterMin f G) ι κ = map f (jacobianMinor G ι κ) := by
+  rw [jacobianMinor, jacobianMinor, RingHom.map_det]
   exact congrArg _ (Matrix.ext fun a b => pderiv_map)
 
 theorem exists_uniform_power_bound {I : Type} [Fintype I] (B : I → ℝ) (c : I → ℕ) : ∃ (B' : ℝ) (c' : ℕ), ∀ T : ℝ, 1 ≤ T → 0 ≤ B' * T ^ c' ∧ ∀ i, B i * T ^ c i ≤ B' * T ^ c' :=
@@ -214,12 +214,12 @@ theorem jacobian_density_bound (fs : SmoothSpreadsOut) (hDerivCriteria4 : Deriva
   have one : ∀ s : Fin q × (Fin r → Fin (n + 1) → Fin N) × (Fin r → Fin (N - (n + 1)) → J) × (Fin r → Fin (N - (n + 1)) → Fin N) × (Fin r → Fin N), ∃ (B : ℝ) (c : ℕ),
       ∀ (φ : A →ₐ[k] ℂ) w (R : ℝ), On2 (gen hG1) (φ : A →+* ℂ) w → eval₂ (φ : A →+* ℂ) w (P₁.h s.1) ≠ 0 → 1 ≤ R → (∀ i, ‖φ (y₁ i)‖ ≤ R) →
         (∀ i, (Function.Injective (s.2.1 i) ∧ ∀ a, a ∉ range (s.2.2.2.1 i) ↔ a ∈ range (s.2.1 i)) ∧
-          eval₂ (φ : A →+* ℂ) (P₁.point2 (φ : A →+* ℂ) s.1 w i) (exists_eval_det_ne_zero_of_indep (G₁ ∘ s.2.2.1 i) id (s.2.2.2.1 i)) ≠ 0) → ∃ T : Fin r → Fin (n + 1) → Fin N,
+          eval₂ (φ : A →+* ℂ) (P₁.point2 (φ : A →+* ℂ) s.1 w i) (jacobianMinor (G₁ ∘ s.2.2.1 i) id (s.2.2.2.1 i)) ≠ 0) → ∃ T : Fin r → Fin (n + 1) → Fin N,
         ‖eval₂ (φ : A →+* ℂ) w (P₁.u s.1) / eval₂ (φ : A →+* ℂ) w (P₁.h s.1) * (∏ i, selectedColumnsDet (cramerRows (φ : A →+* ℂ) (P₁.point2 (φ : A →+* ℂ) s.1 w i) (G₁ ∘ s.2.2.1 i) (s.2.2.2.1 i) (s.2.1 i))
           (Fin.cons (l s.1 i) (S s.1 i))) * ∏ i, P₁.point2 (φ : A →+* ℂ) s.1 w i (s.2.2.2.2 i) ^ (n + 1)‖ ≤
             B * R ^ c * ‖∏ i, selectedColumnsDet (cramerRows (φ : A →+* ℂ) (P₁.point2 (φ : A →+* ℂ) s.1 w i) (G₁ ∘ s.2.2.1 i) (s.2.2.2.1 i) (s.2.1 i)) (T i)‖ := by
     rintro ⟨β, μ, ι, κ, s⟩
-    by_cases hNonzero48 : P₁.h β ≠ 0 ∧ ∀ i, (Function.Injective (μ i) ∧ ∀ a, a ∉ range (κ i) ↔ a ∈ range (μ i)) ∧ eval₂ (j : A →+* L) (P₁.point2 (j : A →+* L) β z i) (exists_eval_det_ne_zero_of_indep (G₁ ∘ ι i) id (κ i)) ≠ 0
+    by_cases hNonzero48 : P₁.h β ≠ 0 ∧ ∀ i, (Function.Injective (μ i) ∧ ∀ a, a ∉ range (κ i) ↔ a ∈ range (μ i)) ∧ eval₂ (j : A →+* L) (P₁.point2 (j : A →+* L) β z i) (jacobianMinor (G₁ ∘ ι i) id (κ i)) ≠ 0
     swap
     · exact ⟨0, 0, fun φ w R g hNeZero69 _ _ h => (hNonzero48 ⟨fun u => hNeZero69 (by rw [u, eval₂_zero]), fun i => ⟨(h i).1, fun u => (h i).2
         ((chartEval_rename P₁ β φ w i _).symm.trans (ker β φ w g hNeZero69 _ ((chartEval_rename P₁ β j z i _).trans u)))⟩⟩).elim⟩

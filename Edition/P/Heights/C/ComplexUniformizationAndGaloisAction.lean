@@ -49,7 +49,7 @@ theorem ext {Ω : Matrix (Fin g) (Fin g) ℂ} {W : Matrix (Fin h) (Fin h) ℂ} (
 theorem complex_action_map_geometric_point {K : ComplexSubfield} (A : AbelianVariety3 K) {e : Q →+* ℂ} {σ : ℂ ≃+* ℂ} (k : ∀ z ∈ K, σ (e z) = e z) (γ : absoluteGaloisGroup K) (r : ∀ z, σ (e z) = e (γ.1 z)) (P : Hypotheses.GeometricPoint2 A) :
     conjugateMap A k (Hypotheses.CoordinateFamily.map A e rfl P) = Hypotheses.CoordinateFamily.map A e rfl (γ • P) := by
   refine Hypotheses.CoordinateFamily.ext ?_
-  show Spec.map (CommRingCat.ofHom (σ : ℂ →+* ℂ)) ≫ Spec.map (CommRingCat.ofHom e) ≫ P.exists_morphism_of_point_map = Spec.map (CommRingCat.ofHom e) ≫ Spec.map (CommRingCat.ofHom (γ.1 : Q →+* Q)) ≫ P.exists_morphism_of_point_map
+  show Spec.map (CommRingCat.ofHom (σ : ℂ →+* ℂ)) ≫ Spec.map (CommRingCat.ofHom e) ≫ P.schemeHom = Spec.map (CommRingCat.ofHom e) ≫ Spec.map (CommRingCat.ofHom (γ.1 : Q →+* Q)) ≫ P.schemeHom
   rw [← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
     show (σ : ℂ →+* ℂ).comp e = e.comp (γ.1 : Q →+* Q) from RingHom.ext r]
 
@@ -57,11 +57,11 @@ theorem exists_uniformization_with_galois_action (period_matrices_of_integral_pa
     {j : V (Fin A.dim) →+ KernelTestBounds (mollify A) e} (t : ExplicitRepresentation (mollify A) Ω j) : Function.Surjective j ∧ ∃ Θ : (Fin A.dim → ℂ) → Fin m → ℂ, Differentiable ℂ Θ ∧ (∀ z, Θ z ≠ 0) ∧
       (∀ a a', j a = j a' → ∃ κ : ℂ, Θ (remaining_condition Ω a) = κ • Θ (remaining_condition Ω a')) ∧ ∀ (σ : ℂ ≃+* ℂ) (k : ∀ z ∈ K, σ (e z) = e z) a a', IsConjugateProportional σ (Θ (remaining_condition Ω a)) (Θ (remaining_condition Ω a')) ↔ conjugateMap (mollify A) k (j a) = j a' := by
   obtain ⟨U, t', u, N₀, x, d₀, hj⟩ := t.exp
-  let mem : KernelTestBounds (mollify A) e → Fin m → Prop := fun P j => ⊤ ≤ P.exists_morphism_of_point_map ⁻¹ᵁ c.U j
-  let val : KernelTestBounds (mollify A) e → Fin m → Fin m → ℂ := fun P j i => Hypotheses.ev P.exists_morphism_of_point_map (c.U j) (c.s j i)
-  have h0 : ∀ P, ∃ j, mem P j := fun P => SchemeChartsAndPeriods.cast_val_of_dvd P.exists_morphism_of_point_map c.U c.cover
-  have h1 : ∀ P j, mem P j → val P j j = 1 := fun P j p => (congrArg (Hypotheses.ev P.exists_morphism_of_point_map (c.U j)) (c.self j)).trans (SchemeChartsAndPeriods.ev_one_of_mem_open P.exists_morphism_of_point_map _ p)
-  have h2 : ∀ P j i, mem P j → val P j i ≠ 0 → mem P i := fun P j i p n => SchemeChartsAndPeriods.mem_chart_of_ev_ne_zero P.exists_morphism_of_point_map p (c.s j i) n (c.inf i j)
+  let mem : KernelTestBounds (mollify A) e → Fin m → Prop := fun P j => ⊤ ≤ P.schemeHom ⁻¹ᵁ c.U j
+  let val : KernelTestBounds (mollify A) e → Fin m → Fin m → ℂ := fun P j i => Hypotheses.ev P.schemeHom (c.U j) (c.s j i)
+  have h0 : ∀ P, ∃ j, mem P j := fun P => SchemeChartsAndPeriods.cast_val_of_dvd P.schemeHom c.U c.cover
+  have h1 : ∀ P j, mem P j → val P j j = 1 := fun P j p => (congrArg (Hypotheses.ev P.schemeHom (c.U j)) (c.self j)).trans (SchemeChartsAndPeriods.ev_one_of_mem_open P.schemeHom _ p)
+  have h2 : ∀ P j i, mem P j → val P j i ≠ 0 → mem P i := fun P j i p n => SchemeChartsAndPeriods.mem_chart_of_ev_ne_zero P.schemeHom p (c.s j i) n (c.inf i j)
   have h3 : ∀ P i j k, mem P i → mem P j → val P j k = val P j i * val P i k := fun P i j k p q =>
     c.mul ℂ (e.comp (algebraMap K Q)) P i j k p q
   have h4 : ∀ P P' j, mem P j → mem P' j → (∀ i, val P j i = val P' j i) → P = P' := fun P P' j p q h =>

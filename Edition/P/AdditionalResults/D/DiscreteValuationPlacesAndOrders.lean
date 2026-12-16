@@ -32,14 +32,14 @@ def ord2 (u : Φ) : ℤ := -log (v.val u)
 
 def OrderGE (u : Φ) (n : ℤ) : Prop := v.val u ≤ exp (-n)
 
-def exists_uniform_multiplier_of_lifts : Φ := (v.surj (exp (-1))).choose
+def uniformizer : Φ := (v.surj (exp (-1))).choose
 
-theorem val_uniformizer : v.val v.exists_uniform_multiplier_of_lifts = exp (-1) := (v.surj (exp (-1))).choose_spec
-theorem uniformizer_ne_zero3 : v.exists_uniform_multiplier_of_lifts ≠ 0 := fun h => by
+theorem val_uniformizer : v.val v.uniformizer = exp (-1) := (v.surj (exp (-1))).choose_spec
+theorem uniformizer_ne_zero3 : v.uniformizer ≠ 0 := fun h => by
   have := v.val_uniformizer
   rw [h, map_zero] at this
   exact exp_ne_zero this.symm
-@[simp] theorem ord_uniformizer : v.ord2 v.exists_uniform_multiplier_of_lifts = 1 := by simp [ord2, val_uniformizer]
+@[simp] theorem ord_uniformizer : v.ord2 v.uniformizer = 1 := by simp [ord2, val_uniformizer]
 @[simp] theorem order_zero4 : v.ord2 0 = 0 := by simp [ord2]
 @[simp] theorem order_one6 : v.ord2 1 = 0 := by simp [ord2]
 @[simp] theorem order_neg3 (u : Φ) : v.ord2 (-u) = v.ord2 u := by simp [ord2]
@@ -129,7 +129,7 @@ theorem OrderGE.of_const_mul_error {u w : Φ} {m n : ℤ} (h : v.OrderGE (u * w)
 variable (v)
 def placeOrder3 {ι : Type} [Fintype ι] (y : ι → Φ) : ℤ := -log (Finset.univ.sup fun i => v.val (y i))
 
-def derivOrd (D : Derivation k Φ Φ) : ℤ := v.ord2 (D v.exists_uniform_multiplier_of_lifts)
+def derivOrd (D : Derivation k Φ Φ) : ℤ := v.ord2 (D v.uniformizer)
 end IndexSet
 
 def ht (k : Type) {Φ : Type} [Field k] [Field Φ] [Algebra k Φ] {ι : Type} [Fintype ι] (y : ι → Φ) : ℤ :=

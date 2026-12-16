@@ -153,7 +153,7 @@ theorem exists_combination_of_coefficients {A : σ → Fin s' → L} {ν : σ �
 
 theorem adapted_rescaling_of_regular_ray (κ : GaussianRayAgreement σ s s' r) (z : GaussianRayData (σ ⊕ Fin r) s s' r' L) {W : ℕ} (hκ : κ.Regular2 z W) (u lam : Lˣ)
     (E : SystemVarIndex (σ ⊕ Fin r) r' r → L) {e₀ : L} (he : e₀ = if κ.kind = 1 then (κ.e κ.i₀ : L) else 1) (he₀ : e₀ ≠ 0)
-    (hE : ∀ i, (κ.int_matrix_ext_of_mod_mul_vec z i).2.1 * E i = (κ.int_matrix_ext_of_mod_mul_vec z i).1 * (u ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.1 * lam ^ (κ.int_matrix_ext_of_mod_mul_vec z i).2.2.2 : Lˣ))
+    (hE : ∀ i, (κ.differenceQuotientData z i).2.1 * E i = (κ.differenceQuotientData z i).1 * (u ^ (κ.differenceQuotientData z i).2.2.1 * lam ^ (κ.differenceQuotientData z i).2.2.2 : Lˣ))
     (hV : ∀ a, ∃ (b : Fin s' → L) (b' : Fin r' → L), ∀ l, z.V l a = ∑ k, z.A l k * b k + ∑ a, z.ν l a * b' a) :
     IsAdaptedRescaling z.A z.ν (fun l a => (E (.inl (.inr (some l, a))) + κ.e l * E (.inl (.inr (none, a))) / u) / e₀)
       fun o => o.elim 1 (fun _ => if κ.real then 2 ^ (s + r) else 1) * E (.inr o) := by
@@ -170,8 +170,8 @@ theorem adapted_rescaling_of_regular_ray (κ : GaussianRayAgreement σ s s' r) (
     have h₂ := hE (.inl (.inr (none, .inl a)))
     have h₃ := hE (.inr none)
     have h₄ := bordered_minor_eq_lead_mul_sum M _ _ c₁ c₂ c₃ l
-    rw [exists_eval_det_ne_zero_of_indep, Fin.update_snoc_last, base, Fin.sum_univ_castSucc, c₁] at h₄
-    simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, ← he, zpow_zero, zpow_one, one_mul, zero_mul] at h₁ h₂ h₃
+    rw [updatedLeadingMinor, Fin.update_snoc_last, base, Fin.sum_univ_castSucc, c₁] at h₄
+    simp only [GaussianRayAgreement.differenceQuotientData, ← he, zpow_zero, zpow_one, one_mul, zero_mul] at h₁ h₂ h₃
     simp only [M, Matrix.of_apply, Fin.snoc_castSucc, Fin.snoc_last, Fin.succ_last] at h₄
     simp only [h₂, h₃, Option.elim, one_mul, mul_zero, zero_div, add_zero, mul_left_comm _ (lam : L), ← Finset.mul_sum]
     rw [div_eq_iff he₀]
@@ -203,7 +203,7 @@ theorem adapted_rescaling_of_regular_ray (κ : GaussianRayAgreement σ s s' r) (
           rw [Equiv.apply_symm_apply, hF, if_neg fun h => h.2 rfl] at this
           exact .inr this
         · exact .inl rfl
-      simp only [GaussianRayAgreement.int_matrix_ext_of_mod_mul_vec, hm, hF, zpow_zero, mul_one, Units.val_zpow_eq_zpow_val, zpow_sub₀ u0, zpow_one,
+      simp only [GaussianRayAgreement.differenceQuotientData, hm, hF, zpow_zero, mul_one, Units.val_zpow_eq_zpow_val, zpow_sub₀ u0, zpow_one,
         ne_eq, not_true, and_false, if_false] at h₁ h₂ h₃
       simp only [Option.elim]
       rw [mul_right_comm] at h₃

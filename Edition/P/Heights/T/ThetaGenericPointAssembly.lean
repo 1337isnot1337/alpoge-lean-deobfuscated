@@ -26,15 +26,15 @@ theorem exists_differentiable_level_four_theta_lift {G : ℕ} {W : Matrix (Fin G
 
 theorem dense_torsion {K : Ground2} {A : ArithmeticCore.AbelianHeights2.AbelianVariety2 K} {e : Q →+* ℂ} {g : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {j : V (Fin g) →+ diagonalEqualizer.stepFiber.KernelTestBounds (mollify A) e} (t : diagonalEqualizer.stepFiber.ExplicitRepresentation (mollify A) Ω j) :
     ∃ (L : V (Fin g) →ₗ[ℝ] Fin g → ℂ) (q : (Fin g → ℂ) → Prop), Function.Surjective L ∧ (∀ᶠ w in residual _, q w) ∧
-      ∀ a, q (L a) → ∀ O : A.toOver.left.Opens, Nonempty O → ⊤ ≤ (j a).exists_morphism_of_point_map ⁻¹ᵁ O := by
+      ∀ a, q (L a) → ∀ O : A.toOver.left.Opens, Nonempty O → ⊤ ≤ (j a).schemeHom ⁻¹ᵁ O := by
   obtain ⟨U, t₀, u, N, x, dt, hj⟩ := t.exp
   obtain ⟨π, hπ⟩ := t.sg.exists_differential_equiv_rat
   have := countable_algebraicClosure_rat
   have := A.proper
   refine ⟨(N.mulVecLin.restrictScalars ℝ).comp π.toLinearEquiv.toLinearMap, _, Function.Surjective.comp (g := N.mulVec) (CanonicalHeights2.P.SchemeChartsAndPeriods.exists_mulVec_eq_of_det_ne_zero dt) π.surjective,
-    gen A.toOver.hom (e.comp (algebraMap K Q)) (fun w => (u w).exists_morphism_of_point_map) (fun P h => (x.surj (Additive.ofMul (Over.homMk P h))).imp fun w r => congrArg Hypotheses.CoordinateFamily.exists_morphism_of_point_map r)
-      (fun w U s => Hypotheses.ev (u w).exists_morphism_of_point_map U s) (fun w U s h => ?_) (fun U s => x.holomorphic U s), fun a h => ?_⟩
-  · exact (show Hypotheses.ev (u w).exists_morphism_of_point_map U s = CanonicalHeights2.P.RepresentsEmbeddingCoordinates.ev _ h s from dif_pos h).symm ▸ CanonicalHeights2.P.RepresentsEmbeddingCoordinates.preimage_basic_open_iff_ev_ne_zero _ h s
+    gen A.toOver.hom (e.comp (algebraMap K Q)) (fun w => (u w).schemeHom) (fun P h => (x.surj (Additive.ofMul (Over.homMk P h))).imp fun w r => congrArg Hypotheses.CoordinateFamily.schemeHom r)
+      (fun w U s => Hypotheses.ev (u w).schemeHom U s) (fun w U s h => ?_) (fun U s => x.holomorphic U s), fun a h => ?_⟩
+  · exact (show Hypotheses.ev (u w).schemeHom U s = CanonicalHeights2.P.RepresentsEmbeddingCoordinates.ev _ h s from dif_pos h).symm ▸ CanonicalHeights2.P.RepresentsEmbeddingCoordinates.preimage_basic_open_iff_ev_ne_zero _ h s
   · rw [hj, ← hπ]
     exact h
 end CanonicalHeights2.P.GenericComplexPoints

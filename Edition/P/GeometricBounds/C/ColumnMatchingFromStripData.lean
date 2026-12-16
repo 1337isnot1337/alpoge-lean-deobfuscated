@@ -50,7 +50,7 @@ theorem column_matching_holds : ColumnClosureCriterionStep := by
   have hCoverExists : ∀ p, p ∉ range (Q.j u) → ∃ i, Q.m u i = p := fun p hp => (Q.cover u p).1 hp
   constructor
   · rintro ⟨hN, hinj⟩ p v
-    refine hMonodromy.cm_real_subfield d (d + n) (Fin k) (Q.j u) (Q.ε u.saturated_of_lift_base) (Q.ε' u) (Q.extend u) (colorClass col p) ?_ ?_ v
+    refine hMonodromy.cm_real_subfield d (d + n) (Fin k) (Q.j u) (Q.ε u.toRootMonodromyGood) (Q.ε' u) (Q.extend u) (colorClass col p) ?_ ?_ v
     · intro w
       have hw := (hnorm (col p) (hcol.2 p).1).1 (hN _) w
       convert hw using 2
@@ -69,15 +69,15 @@ theorem column_matching_holds : ColumnClosureCriterionStep := by
         by_cases hNonzero : ∃ i, col (Q.j u i) = t
         · obtain ⟨i, hi⟩ := hNonzero
           obtain ⟨π, σ, -, -, hSigmaSpec, hπ⟩ :=
-            hMonodromy.erase d (d + n) (Fin k) (Q.j u) (Q.ε u.saturated_of_lift_base) (Q.ε' u) (Q.extend u)
+            hMonodromy.erase d (d + n) (Fin k) (Q.j u) (Q.ε u.toRootMonodromyGood) (Q.ε' u) (Q.extend u)
           obtain ⟨N, hNMem, hN1⟩ := hInput (Q.j u i) w
-          have hclosed : IsPeriodic2 (Q.ε u.saturated_of_lift_base) {i' | Q.j u i' ∈ colorClass col (Q.j u i)} w := by
+          have hclosed : IsPeriodic2 (Q.ε u.toRootMonodromyGood) {i' | Q.j u i' ∈ colorClass col (Q.j u i)} w := by
             refine ⟨N, hNMem, ?_⟩
             rw [← hSigmaSpec, ← map_pow, ((hπ w).1 _).2, hN1, map_one]
           convert hclosed using 2
           simp [colorClass, hi]
         · push Not at hNonzero
-          convert closed_empty_word hAssembled.monodromy_package_assembled.walkTrace (Q.ε u.saturated_of_lift_base) w using 2
+          convert closed_empty_word hAssembled.monodromy_package_assembled.walkTrace (Q.ε u.toRootMonodromyGood) w using 2
           simp [hNonzero _]
       · push Not at hT
         exact (hAssembled.hCellReduction k d Q.toGaloisBasis u₀.1 L a β hEstimate.1).1 T hT

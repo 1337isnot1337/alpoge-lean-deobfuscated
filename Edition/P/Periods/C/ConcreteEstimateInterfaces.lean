@@ -131,12 +131,12 @@ def QuarticFormLawMatch : Prop := forallChartData fun c u => ∀ k (Z : ThetaCoo
 
 def PointThetaCorrespondence : Prop := forallChartData fun {K _ A e m} c u => ∀ k (Z : ThetaCoordinateUniformization c u k) X (P : CoordinateFamily A (RingHom.id K)),
   Z.IsLaw2 X → ∃ a, X.IsGaloisFixed a ∧ ∀ j : ℤ, Z.CoversPoint (j • P) (j • a) ∧ (j • a ∈ X.periodLattice3 ↔ j • P = 0) ∧
-    ∀ y y' : Fin m → K, c.IsChartCoordinates (j • P).exists_morphism_of_point_map y → c.IsChartCoordinates (-(j • P)).exists_morphism_of_point_map y' → ∃ w,
+    ∀ y y' : Fin m → K, c.IsChartCoordinates (j • P).schemeHom y → c.IsChartCoordinates (-(j • P)).schemeHom y' → ∃ w,
       LatticeDescription (e.comp (algebraMap K AlgNumbers)) w (Z.fourFormProduct · (j • a)) ∧ logHeight w = 2 * (logHeight y + logHeight y')
 
 def DenseOrbitDetermines : Prop := forallChartData fun {K _ A _ _} c u => ∀ k (Z : ThetaCoordinateUniformization c u k) X (α : Type)
   (P : α → CoordinateFamily A (RingHom.id K)) (a : α → _), Z.IsLaw2 X → (∀ j, Z.CoversPoint (P j) (a j)) →
-    (∀ O : A.X.left.Opens, (O : Set A.X.left).Nonempty → ∃ j, ⊤ ≤ (P j).exists_morphism_of_point_map ⁻¹ᵁ O) → IsDeterminingSet X (.range a)
+    (∀ O : A.X.left.Opens, (O : Set A.X.left).Nonempty → ∃ j, ⊤ ≤ (P j).schemeHom ⁻¹ᵁ O) → IsDeterminingSet X (.range a)
 
 def EndomorphismLifts : Prop := forallChartData fun {_ _ A _ _} c u => ∀ k (Z : ThetaCoordinateUniformization c u k) X
   (f : Grp.mk A.X ⟶ Grp.mk A.X), Z.IsLaw2 X →

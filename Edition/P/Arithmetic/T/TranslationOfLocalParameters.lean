@@ -13,7 +13,7 @@ open coordinateData.V IsLocalRing
 namespace LocalParameterTranslation
 variable {K L : Type} [Field K] [Field L] [Algebra K L] {W : ValuationSubring K} {f : L}
 
-theorem gen_le_compare {U : ValuationSubring L} (hf : f ∈ U) : gen W.toSubring {f} ≤ compare_of_coordinate_dependence W f U := fun x hx =>
+theorem gen_le_compare {U : ValuationSubring L} (hf : f ∈ U) : gen W.toSubring {f} ≤ localizedCoordinateSubring W f U := fun x hx =>
   Subring.subset_closure ⟨f, .inl rfl, hf, 1, one_mem _, map_one _, by
     rw [one_mul]
     exact mem_integralClosureOfGenerator_iff.2 (isIntegral_algebraMap (R := gen W.toSubring {f}) (x := ⟨x, hx⟩))⟩
@@ -35,7 +35,7 @@ theorem local_parameter_result_of_basic_data (h : WithFiniteGeneration) : CurveH
   have lw := h.valuationBounds K L W hW f ν.tr
   have lb := lw _ (hb (ν.points9 i)).1
   have hQ : isAboveMarked ν i (Q i) := (ν.centre i).symm
-  have only : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.compare_of_coordinate_dependence f = markedSubring ν i → b = ν.points9 i := fun b hbCover e =>
+  have only : ∀ b : GoodReductionData L W, b.1 ∈ residualTranscendenceLocus W f → b.localizedCoordinateSubring f = markedSubring ν i → b = ν.points9 i := fun b hbCover e =>
     by_contra fun ne => ν.off i (huniq _ b on hbCover e.symm (Ne.symm ne)).1
   have hMarkedSubV : ∀ z ∈ markedSubring ν i, z ∈ (ν.points9 i).1.V ∧ (ν.points9 i).2.1 ((ν.points9 i).1.reduce2 z) ≤ 1 := fun z hz =>
     ((hb _).2 z).2.1.1 (lb.2.2.1 hz)

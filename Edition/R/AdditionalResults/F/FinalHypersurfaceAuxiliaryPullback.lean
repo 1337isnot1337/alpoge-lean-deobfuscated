@@ -56,9 +56,9 @@ theorem final_transform_comap
     CoordinateCoverResolution.finalTransform s' (H.comap q)
       = (CoordinateCoverResolution.finalTransform s H).comap Datum2.finalMap := by
   have : AlgebraicGeometry.Flat q := inferInstance
-  have h1 : CoordinateCoverResolution.finalTransform s' (H.comap q) = s'.approximable_of_good_approx s'.length (H.comap q) := by
+  have h1 : CoordinateCoverResolution.finalTransform s' (H.comap q) = s'.strictTransformAt s'.length (H.comap q) := by
     rw [CoordinateCoverResolution.finalTransform_eq_transformAt, BoundarySeparation.transform_at_eq_strict_transform]
-  have h2 : CoordinateCoverResolution.finalTransform s H = s.approximable_of_good_approx s.length H := by
+  have h2 : CoordinateCoverResolution.finalTransform s H = s.strictTransformAt s.length H := by
     rw [CoordinateCoverResolution.finalTransform_eq_transformAt, BoundarySeparation.transform_at_eq_strict_transform]
   rw [h1, h2]
   exact (BoundaryPullbackComparison.final_strict_transform_comap S q s s' Datum2 hCoverCenter hV hV' H).symm

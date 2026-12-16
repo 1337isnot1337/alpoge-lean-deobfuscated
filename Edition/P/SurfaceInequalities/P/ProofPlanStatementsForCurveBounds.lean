@@ -63,10 +63,10 @@ def LeadingSpaceDescription : Prop := ForAllAdmissibleData3 fun S k K _ _ _ D =>
       ∃ a, norm2 v ((D.branchCoordinates ν).augmentedMinorMatrix2 ν) ((D.branchCoordinates ν).diagramColumnWeight v ν) a ≤ 1 ∧ η = ∑ i, a i • D.G ν 2 i
 
 def DeltaThresholdCharacterization : Prop := ForAllAdmissibleData3 fun S k K _ _ _ D => ∀ v : AbsoluteValue k ℝ, IsNonarchimedean v →
-  v (S.L.factorial : k) = 1 → ∀ ν : Fin S.g, 0 ≤ (D.branchCoordinates ν).delta v (wt v D.b D.discriminant_estimates_le_bound.ξ) ∧ 0 ≤ (D.branchCoordinates ν).logMaxPairingNorm v ν ∧
-    ApproximationCondition v D.X D.b S.n₀ S.n₁ (D.G ν) (D.q ν) ν D.u ((D.branchCoordinates ν).delta v (wt v D.b D.discriminant_estimates_le_bound.ξ)) ((D.branchCoordinates ν).logMaxPairingNorm v ν) ∧
+  v (S.L.factorial : k) = 1 → ∀ ν : Fin S.g, 0 ≤ (D.branchCoordinates ν).delta v (wt v D.b D.toAuxiliaryCoordinates.ξ) ∧ 0 ≤ (D.branchCoordinates ν).logMaxPairingNorm v ν ∧
+    ApproximationCondition v D.X D.b S.n₀ S.n₁ (D.G ν) (D.q ν) ν D.u ((D.branchCoordinates ν).delta v (wt v D.b D.toAuxiliaryCoordinates.ξ)) ((D.branchCoordinates ν).logMaxPairingNorm v ν) ∧
     ∀ θ, 0 ≤ θ → ApproximationCondition v D.X D.b S.n₀ S.n₁ (D.G ν) (D.q ν) ν D.u 0 θ →
-      (D.branchCoordinates ν).delta v (wt v D.b D.discriminant_estimates_le_bound.ξ) = 0 ∧ (D.branchCoordinates ν).logMaxPairingNorm v ν ≤ θ
+      (D.branchCoordinates ν).delta v (wt v D.b D.toAuxiliaryCoordinates.ξ) = 0 ∧ (D.branchCoordinates ν).logMaxPairingNorm v ν ≤ θ
 
 def LogRatioDefinability2 : Prop := ∀ (S : AuxiliaryParameters2) (K : Type) [Field K] (A : Subfield K) (z : LaurentFiltrations K S) (ν : ℕ)
   (ω : ValuedPoint K → ℕ → Fin S.M → ℝ), z.HasEntriesIn A → (∀ w j, IsRatioOfValuationSuprema A fun τ => ω τ w j) →
@@ -93,20 +93,20 @@ def WeightedMinorFirstMomentFormula : Prop := forAllCopyFamilies fun L Ω F _ _ 
 
 def AuxiliaryFirstMomentNonneg : Prop := ForAllAdmissibleData3 fun S Ω F _ _ _ D => ∀ (L : Type) [Field L] [Algebra L Ω] (t : Ω) (n' : ℕ)
   (p : Fin n' → MvPolynomial (Fin S.s) ℤ), FunctionFieldBase L t → LocalSpreadGain S.g S.n₀ S.n₁ S.A → IsTangentCondition p D.b D.u →
-    IsAdmissiblePlaceFunction (fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.cappedLocalBound (valuationToAbsoluteValue β.1)) → 0 ≤ mean2 fun β : NormalizedPlace L t => D.discriminant_estimates_le_bound.localDetVolumeTerm (valuationToAbsoluteValue β.1)
+    IsAdmissiblePlaceFunction (fun β : NormalizedPlace L t => D.toAuxiliaryCoordinates.cappedLocalBound (valuationToAbsoluteValue β.1)) → 0 ≤ mean2 fun β : NormalizedPlace L t => D.toAuxiliaryCoordinates.localDetVolumeTerm (valuationToAbsoluteValue β.1)
 
 def AdmissibleSpecialization2 : Prop := forAllFramedSpecializations fun I U k₀ F₀ k F _ _ _ _ _ _ φ Φ X₀ X sp => ∀ (S : AuxiliaryParameters2) (D : AuxiliaryFrameData k₀ F₀ S), D.X = X₀ →
-  D.IsWellFormed → ∀ᶠ i in U, (D.push (X i) (φ i) (Φ i) (sp i)).IsWellFormed ∧ (D.push (X i) (φ i) (Φ i) (sp i)).discriminant_estimates_le_bound = D.discriminant_estimates_le_bound.map (φ i)
+  D.IsWellFormed → ∀ᶠ i in U, (D.push (X i) (φ i) (Φ i) (sp i)).IsWellFormed ∧ (D.push (X i) (φ i) (Φ i) (sp i)).toAuxiliaryCoordinates = D.toAuxiliaryCoordinates.map (φ i)
 
 def HasFinitePlaceSupport {E : Type} [Field E] [NumberField E] [Algebra E Qbar] (T : Ext E) (y : AbsoluteValue Qbar ℝ → ℝ) : Prop :=
   (Function.support fun v => y (T.fin v)).Finite
 
 def EventualGlobalHeightLowerBound : Prop := forallAlgebraicFamily fun I U K _ φ κ _ a => ∀ (S : AuxiliaryParameters2) (F : Type) [Field F] [Algebra K F] [IsCurveFunctionField K F]
   (D : AuxiliaryFrameData K F S) (n' : ℕ) (p : Fin n' → MvPolynomial (Fin S.s) ℤ) (A : Subfield K), D.IsWellFormed →
-  LocalSpreadGain S.g S.n₀ S.n₁ S.A → IsTangentCondition p D.b D.u → D.discriminant_estimates_le_bound.HasEntriesIn A → ∀ ε > (0 : ℝ), ∃ (C : ℝ) (Z : Finset K), (Z : Set K) ⊆ A ∧
+  LocalSpreadGain S.g S.n₀ S.n₁ S.A → IsTangentCondition p D.b D.u → D.toAuxiliaryCoordinates.HasEntriesIn A → ∀ ε > (0 : ℝ), ∃ (C : ℝ) (Z : Finset K), (Z : Set K) ⊆ A ∧
     ∀ᶠ i in U, TangentFrame.ForallNumberField fun E _ _ _ => ∀ T : Ext E, (∀ c ∈ Z, IsInBaseField E (φ i c)) →
-      HasFinitePlaceSupport T (fun v => (D.discriminant_estimates_le_bound.map (φ i)).localDetVolumeTerm v) ∧
-        -(finrank ℚ E * (ε * ht (fun t => φ i (a t)) + C)) ≤ T.total_layout_size_le fun v => (D.discriminant_estimates_le_bound.map (φ i)).localDetVolumeTerm v
+      HasFinitePlaceSupport T (fun v => (D.toAuxiliaryCoordinates.map (φ i)).localDetVolumeTerm v) ∧
+        -(finrank ℚ E * (ε * ht (fun t => φ i (a t)) + C)) ≤ T.total_layout_size_le fun v => (D.toAuxiliaryCoordinates.map (φ i)).localDetVolumeTerm v
 
 def ProductFormulaAxioms : Prop := TangentFrame.ForallNumberField fun E _ _ _ => ∀ T : Ext E, (∀ v, IsNonarchimedean (T.fin v)) ∧
   (∀ y y', HasFinitePlaceSupport T y → HasFinitePlaceSupport T y' → HasFinitePlaceSupport T (fun v => y v + y' v) ∧ T.total_layout_size_le (fun v => y v + y' v) = T.total_layout_size_le y + T.total_layout_size_le y' ∧
@@ -129,10 +129,10 @@ structure LocalAuxiliaryBounds {E K : Type} [Field E] [NumberField E] [Algebra E
   fs : HasFinitePlaceSupport T y ∧ HasFinitePlaceSupport T l
   determinantNorm : ∀ v ∈ Set.range T.inf ∪ Set.range T.fin, ∀ Q : Fin (dim S.g S.m) → Place5 Qbar K, (∀ j, (Q j).OrderAtLeast3 0 D.X.x) →
     Real.exp (l v) * weightedEvaluationDet v D.X D.b S.m f Q ≤ 1
-  inf : ∀ v, (2 * S.g - 2) * exists_prime_valuation_of_not_integral (T.inf v) D.b D.u S.r ≤ y (T.inf v)
-  fin : ∀ v, (2 * S.g - 2) * exists_prime_valuation_of_not_integral (T.fin v) D.b D.u S.r ≤ y (T.fin v) ∨ T.fin v (N.factorial : Qbar) = 1 ∧
+  inf : ∀ v, (2 * S.g - 2) * logSupDividedDifferenceDet (T.inf v) D.b D.u S.r ≤ y (T.inf v)
+  fin : ∀ v, (2 * S.g - 2) * logSupDividedDifferenceDet (T.fin v) D.b D.u S.r ≤ y (T.fin v) ∨ T.fin v (N.factorial : Qbar) = 1 ∧
     ∃ (ν : Fin S.g) (θ : ℝ), 0 ≤ θ ∧ ApproximationCondition (T.fin v) D.X D.b S.n₀ S.n₁ (D.G ν) (D.q ν) ν D.u 0 θ ∧ (2 * S.g - 2) *
-      (θ + exists_prime_valuation_of_not_integral (T.fin v) D.b D.u S.r - exists_prime_valuation_of_not_integral (T.fin v) D.b D.u 1) + 3 * ν * localContribution2 (T.fin v) (D.q ν) ≤ y (T.fin v)
+      (θ + logSupDividedDifferenceDet (T.fin v) D.b D.u S.r - logSupDividedDifferenceDet (T.fin v) D.b D.u 1) + 3 * ν * localContribution2 (T.fin v) (D.q ν) ≤ y (T.fin v)
 
 def EvaluationSupFormula : Prop := ForAllEvaluationData fun k K _ _ _ X s b L w M Q r f => ∀ v : AbsoluteValue k ℝ,
   evaluationDetSup v X b L w f = weightedMaxMinor v (evaluationMatrix3 Q f) (wt v b (fun j => (Q j).val X.x) w)
@@ -152,8 +152,8 @@ def LatticeEstimates : Prop := ∀ g L : ℕ, ∃ A : ℝ, 0 ≤ A ∧ ∀ (K : 
 def GlobalVolumeInequality : Prop := TangentFrame.ForallNumberField fun E _ _ _ => ∀ (T : Ext E) (S : AuxiliaryParameters2) (K : Type) [Field K] [Algebra Qbar K]
   [IsCurveFunctionField Qbar K] (D : AuxiliaryFrameData Qbar K S) (N : ℕ) (f : Fin (dim S.g S.m) → K) (f₁ : Fin S.g → K) Z V y l, D.IsWellFormed →
   S.L ≤ N → IsSectionBasis D.X S.m f → IsBaseVolumeWitness D.X D.b S.L₁ f₁ Z V → (∀ a ∈ Z, IsInBaseField E a) → (∀ i j, IsInBaseField E (evaluationMatrix3 D.Q' f i j)) →
-  (∀ i j, IsInBaseField E (evaluationMatrix3 D.Q₁ f₁ i j)) → LocalAuxiliaryBounds T D N f y l → HasFinitePlaceSupport T (fun v => D.discriminant_estimates_le_bound.localDetVolumeTerm v) →
-    T.total_layout_size_le (fun v => D.discriminant_estimates_le_bound.localDetVolumeTerm v) + T.total_layout_size_le l ≤ S.m * (S.m - 1) / 2 * T.total_layout_size_le y + finrank ℚ E * V
+  (∀ i j, IsInBaseField E (evaluationMatrix3 D.Q₁ f₁ i j)) → LocalAuxiliaryBounds T D N f y l → HasFinitePlaceSupport T (fun v => D.toAuxiliaryCoordinates.localDetVolumeTerm v) →
+    T.total_layout_size_le (fun v => D.toAuxiliaryCoordinates.localDetVolumeTerm v) + T.total_layout_size_le l ≤ S.m * (S.m - 1) / 2 * T.total_layout_size_le y + finrank ℚ E * V
 
 def ExistsAdmissibleFrameOfGenerators : Prop := ∀ (k K : Type) [Field k] [Field K] [Algebra k K] [IsCurveFunctionField k K] (z : Fin 2 → K),
   adjoin k (Set.range z) = ⊤ → ∃ (j : Fin 2) (l l' : ℕ) (X : Frame k K) (s : ℕ) (b : Fin s → k),
@@ -225,7 +225,7 @@ def FiniteFieldOfDefinitionForAuxiliaryData : Prop := ForAllFrameData fun k K _ 
     (∀ ν, q ν ∈ T) → (∀ ν w i j, c ν w i j ∈ T) →
     ∀ D : AuxiliaryFrameData k K ⟨g, n₀, n₁, A, m, s, r, M, M', M₁, L, L', L₁, σ, σ', σ₁⟩,
       D = ⟨X, b, u, q, fun ν w i => ∑ j, c ν w i j • e w j, f, f₁, Q, Q', Q₁⟩ → D.IsWellFormed →
-        D.discriminant_estimates_le_bound.HasEntriesIn T ∧ (∀ i j, evaluationMatrix3 Q' f' i j ∈ T) ∧ ∀ i j, evaluationMatrix3 Q₁ f₁' i j ∈ T
+        D.toAuxiliaryCoordinates.HasEntriesIn T ∧ (∀ i j, evaluationMatrix3 Q' f' i j ∈ T) ∧ ∀ i j, evaluationMatrix3 Q₁ f₁' i j ∈ T
 
 def UniformParameterBound : Prop := ∀ (g n n₀ n₁ A N L₁ m s n' : ℕ) (A₀ ε : ℝ) (p : Fin n' → MvPolynomial (Fin s) ℤ), 0 ≤ A₀ →
   LocalSpreadGain g n₀ n₁ A → 2 ≤ m → 0 < ε → ∃ A₂ : ℝ, ForallCurveData n fun F K _ _ _ _ _ C => ∀ (L : ℕ) (X : Frame Qbar K)

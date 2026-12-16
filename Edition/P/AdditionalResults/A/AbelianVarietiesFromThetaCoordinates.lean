@@ -26,7 +26,7 @@ theorem exists_abelian_variety_of_theta_coords {F k G J : Type} [Field F] [Field
     (hi : ∀ z : k, IsAlgebraic i.fieldRange z) [Finite J] [AddCommGroup G] {x : G → J → k}
     (h : HasPermutationExpansion x) (ρ : AbelianVarietyArithmetic.Invariant2 (Set.range i) → G →+ G)
     (hρ : ∀ g a, ∃ c : k, (fun j => g.1 (x a j)) = c • x (ρ g a)) (law : Sub (RingHom.id k) x) :
-    ∃ (A : AbelianVariety3 F) (c : ProjectiveCoordCover A.X J) (Θ : Hypotheses.CoordinateFamily A i ≃+ G), ∀ P, c.FieldInequalityAt P.exists_morphism_of_point_map (x (Θ P)) := by
+    ∃ (A : AbelianVariety3 F) (c : ProjectiveCoordCover A.X J) (Θ : Hypotheses.CoordinateFamily A i ≃+ G), ∀ P, c.FieldInequalityAt P.schemeHom (x (Θ P)) := by
   let _ := i.toAlgebra
   have : CharZero F := i.charZero
   have : Algebra.IsAlgebraic F k := ⟨fun z => (hi z).ringHom_of_comp_eq
@@ -94,7 +94,7 @@ open MvPolynomial in
 theorem exists_abelian_variety_of_torus_param {E J : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
     [Fintype J] {Λ : AddSubgroup E} {X : E → J → ℂ} (h : IsProjectiveTorusParametrization (RingHom.id ℂ) Λ X) :
     ∃ (A : AbelianVariety3 ℂ) (c : ProjectiveCoordCover A.X J) (u : E →+ Hypotheses.CoordinateFamily A (RingHom.id ℂ)), Function.Surjective u ∧
-      u.ker = Λ ∧ ∀ z, c.FieldInequalityAt (u z).exists_morphism_of_point_map (X z) := by
+      u.ker = Λ ∧ ∀ z, c.FieldInequalityAt (u z).schemeHom (X z) := by
   have o : ∀ z : E, ∃ c : ℂ, c ≠ 0 ∧ X z = c • X (z : E ⧸ Λ).out := fun z =>
     ((h.inj _ _).2 (QuotientAddGroup.eq_iff_sub_mem.1 (QuotientAddGroup.out_eq' _).symm)).imp
       fun c e => ⟨fun k => h.ne z (by simp [e, k]), e⟩
@@ -163,7 +163,7 @@ theorem exists_conjugate_theta_data2 (h : CellAssignment Ω) (σ : RingAut ℂ) 
   have m1 : Function.Injective m := Hypotheses.map_injective_of_field A _ rfl
   have hSurj : Function.Surjective m := fun Q =>
     ⟨Hypotheses.CoordinateFamily.map A (σ.symm : ℂ →+* ℂ) (RingHom.ext σ.symm_apply_apply) Q, Hypotheses.CoordinateFamily.ext (by
-      change Hypotheses.specMap2 _ ≫ Hypotheses.specMap2 _ ≫ Q.exists_morphism_of_point_map = Q.exists_morphism_of_point_map
+      change Hypotheses.specMap2 _ ≫ Hypotheses.specMap2 _ ≫ Q.schemeHom = Q.schemeHom
       rw [← CategoryTheory.Category.assoc, ← AlgebraicGeometry.Spec.map_comp,
         ← CommRingCat.ofHom_comp, RingEquiv.comp_symm, CommRingCat.ofHom_id,
         AlgebraicGeometry.Spec.map_id, CategoryTheory.Category.id_comp])⟩
@@ -182,11 +182,11 @@ theorem exists_conjugate_theta_data2 (h : CellAssignment Ω) (σ : RingAut ℂ) 
   · exact ⟨fun e => Eq.trans e ψ.map_zero, fun e => Eq.trans e ψ.map_zero.symm⟩
   · rw [← k, ← km, ← hP]
     exact ⟨fun e => Eq.trans (Eq.symm e) u.map_zero, fun e => u.map_zero.trans (Eq.symm e)⟩
-  obtain ⟨y, j, hj, -⟩ := c.exists_coords_of_local_ring (u x).exists_morphism_of_point_map
-  refine ⟨fun z b => Hypotheses.ev (u z).exists_morphism_of_point_map (c.U j) (c.t j b), ?_⟩
+  obtain ⟨y, j, hj, -⟩ := c.exists_coords_of_local_ring (u x).schemeHom
+  refine ⟨fun z b => Hypotheses.ev (u z).schemeHom (c.U j) (c.t j b), ?_⟩
   filter_upwards [(hConj x _ (c.t j j) hj).1] with z hz
   refine ⟨differentiableAt_pi.2 fun b => (hConj z _ (c.t j b) hz).2, fun a e => ?_⟩
-  have e' : (u z).exists_morphism_of_point_map = Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ (u₀ (P a)).exists_morphism_of_point_map := congrArg Hypotheses.CoordinateFamily.exists_morphism_of_point_map e
+  have e' : (u z).schemeHom = Hypotheses.specMap2 (σ : ℂ →+* ℂ) ≫ (u₀ (P a)).schemeHom := congrArg Hypotheses.CoordinateFamily.schemeHom e
   have := (e' ▸ (hRest (P a)).map c (σ : ℂ →+* ℂ)).chart2 c j
   rw [h.shifted_eq_exp_smul, ← hP]
   generalize ex _ = t

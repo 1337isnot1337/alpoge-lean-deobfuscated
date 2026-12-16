@@ -43,7 +43,7 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
       sc.T ^ c * ((p₀.1.P : ℕ) : ℝ) ^ ((R : ℝ) / (Fintype.card w.D : ℝ)) ≤ (u : ℝ) →
       sc.Y ^ sc.n * (g.β * sc.T) ^ (c * (sc.n + 2)) ≤ ((N₀ * u : ℕ) : ℝ) →
       (Fintype.card w.D : ℝ) * Real.log ((N₀ * u : ℕ) : ℝ) ≤ sc.T →
-    ∃ (sc' : InfiniteDepthScaling) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet) (hR : G.n = R) (G₀ e₀ ε₀ κ : ℝ)
+    ∃ (sc' : InfiniteDepthScaling) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet) (hR : G.n = R) (G₀ e₀ ε₀ κ : ℝ)
       (iteratedData : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.modulus_eq_step_mul_succ2 k) sc'.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc'.τ ε₀)
       (levelData5 : ∀ r k (τ' : L ≃ₐ[ℚ] L), w.RationalApproximantFamily sc'.ω τ' (G.M k) sc'.n (C.S r τ').toBoundedStep G₀ G₀ e₀ sc'.τ ε₀),
       G.AdmissibleScale w c₁ sc' g p₀ τ₀ τ₁ G₀ e₀ ε₀ ∧ G.q₀ = p₀.1.P ∧
@@ -87,7 +87,7 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
   have hOneLeD : 1 ≤ w.supportedSet := hBoxEstimates.one_le
   have hDLeT : w.supportedSet ≤ sc.T := (le_self_pow₀ hOneLeD (by norm_num : (10 : ℕ) ≠ 0)).trans hDBound
   have hOneLeCardD : (1 : ℝ) ≤ (Fintype.card w.D : ℝ) := by
-    have : 0 < Fintype.card w.D := Fintype.card_pos_iff.2 (w.right_independent_of_basis_change 1).index_nonempty
+    have : 0 < Fintype.card w.D := Fintype.card_pos_iff.2 (w.galoisConjugateBasis 1).index_nonempty
     exact_mod_cast this
   have hCardDLeT : (Fintype.card w.D : ℝ) ≤ sc.T := hBoxEstimates.card_le.trans hDLeT
   have hOneLePrime : (1 : ℝ) ≤ ((p₀.1.P : ℕ) : ℝ) := by exact_mod_cast (p₀.1.P).2.one_lt.le
@@ -120,7 +120,7 @@ theorem exists_uniform_chain_realization (hH : BandApproximantExists L) (c₁ : 
         = 1 * (w.supportedSet ^ 4 * (w.supportedSet ^ 2 * ((p₀.1.P : ℕ) : ℝ) ^ 2)) * 1 := by ring
       _ ≤ _ := by gcongr
   obtain ⟨G, hQParam, hGDivE, hGStep, hGN, hGEstimate, hGBound, hGParamAux, hGH, -⟩ :=
-    ZeroEstimates.Field.ChainGluingData.exists_nondegenerate_indep (b := w.right_independent_of_basis_change 1) (c := w.supportedSet) p₀.1.P e R ⌈sc.T ^ 8⌉₊ B₀ R' π
+    ZeroEstimates.Field.ChainGluingData.exists_nondegenerate_indep (b := w.galoisConjugateBasis 1) (c := w.supportedSet) p₀.1.P e R ⌈sc.T ^ 8⌉₊ B₀ R' π
       (w.supportedSet ^ 2 * ((p₀.1.P : ℕ) : ℝ) ^ 2) hBoxEstimates he1 hOneLeDSqPrimeSq hPiAux hDPowPrimeSqLePrimePow hAvoid hdvd (fun _ : SampleDomain => ()) (FiniteProbability.loc_const ())
   have hOneLeGn : 1 ≤ G.n := hGStep ▸ hRBound
   have hMZeroEq : G.M 0 = (p₀.1.P : ℕ) ^ (2 * e * R) * B₀ := by

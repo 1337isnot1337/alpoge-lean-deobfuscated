@@ -84,10 +84,10 @@ def RegularAffineCharts : Prop := ∀ (L K : Type) [Field L] [CharZero L] [Field
 
 def ExistsLocalParametersAtClosedPoint : Prop := ∀ (L K : Type) [Field L] [CharZero L] [Field K] [Algebra L K] (X : ImportedModel L K) (n : ℕ) b
   (q : PrimeSpectrum (X.chart2 b)), HasTrdeg2 L K n → IsSmoothModel X → q.asIdeal.IsMaximal →
-    ∃ z : Fin n → K, span_bounded_elements_eq_top (X.localRing2 b q) z = localMaximalIdeal X b q
+    ∃ z : Fin n → K, spanOver (X.localRing2 b q) z = localMaximalIdeal X b q
 
 def LocalDifferentialSpan : Prop := ∀ (L K : Type) [Field L] [CharZero L] [Field K] [Algebra L K] (X : ImportedModel L K) (n : ℕ) b
-  (q : PrimeSpectrum (X.chart2 b)) (z : Fin n → K), q.asIdeal.IsMaximal → span_bounded_elements_eq_top (X.localRing2 b q) z = localMaximalIdeal X b q →
+  (q : PrimeSpectrum (X.chart2 b)) (z : Fin n → K), q.asIdeal.IsMaximal → spanOver (X.localRing2 b q) z = localMaximalIdeal X b q →
     ∀ w ∈ X.localRing2 b q, ∃ c : Fin n → K, (∀ i, c i ∈ X.localRing2 b q) ∧
       KaehlerDifferential.D L K w = ∑ i, c i • KaehlerDifferential.D L K (z i)
 
@@ -134,7 +134,7 @@ def RegularIntermediateModelExistence : Prop := ∀ (L K : Type) [Field L] [Char
 
 def ExistsLocalDualDerivations : Prop := ∀ (L K : Type) [Field L] [CharZero L] [Field K] [Algebra L K] (X : ImportedModel L K) (n : ℕ) b
   (q : PrimeSpectrum (X.chart2 b)) (z : Fin n → K), HasTrdeg2 L K n → q.asIdeal.IsMaximal →
-  span_bounded_elements_eq_top (X.localRing2 b q) z = localMaximalIdeal X b q → ∃ D : Fin n → Derivation L K K, IsDualDifferentialBasis D z ∧
+  spanOver (X.localRing2 b q) z = localMaximalIdeal X b q → ∃ D : Fin n → Derivation L K K, IsDualDifferentialBasis D z ∧
     ∀ p ≤ q, ∀ i, ∀ w ∈ X.localRing2 b p, D i w ∈ X.localRing2 b p
 
 def PluriFormJacobianExpansion : Prop := ∀ (L K : Type) [Field L] [CharZero L] [Field K] [Algebra L K] (n p m : ℕ)

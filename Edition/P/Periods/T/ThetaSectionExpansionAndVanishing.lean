@@ -47,10 +47,10 @@ theorem IsLatticeSection.val_translate (hPos22 : CellAssignment Ω) (h : IsLatti
 theorem eq_zero_of_vanish_on_rational_points (hPos22 : CellAssignment Ω) {c : ℝ} (h : IsHolomorphicAtIdentity Ω c F) (z : ∀ a, F (withTensor a) = 0) : F = 0 := by
   exact h.continuous2.ext_on dense_isRat continuous_zero fun x hx => (exists_rational_eq hx).elim fun a e => e ▸ z a
 
-theorem scaled_theta_translate_ne_zero (hPos22 : CellAssignment Ω) (r₀ : r ≠ 0) (t : RatCharSpace (Fin g)) : translate_theta_eq_root_mul Ω r t ≠ 0 := by
+theorem scaled_theta_translate_ne_zero (hPos22 : CellAssignment Ω) (r₀ : r ≠ 0) (t : RatCharSpace (Fin g)) : scaledTranslatedTheta Ω r t ≠ 0 := by
   refine fun e => hPos22.thetaChar_ne_zero (funext fun x => ?_)
   have := congrFun e ((r : ℝ)⁻¹ • (x - withTensor t))
-  rw [translate_theta_eq_root_mul, smul_inv_smul₀ (Nat.cast_ne_zero.2 r₀), translateWitt, sub_add_cancel] at this
+  rw [scaledTranslatedTheta, smul_inv_smul₀ (Nat.cast_ne_zero.2 r₀), translateWitt, sub_add_cancel] at this
   exact (mul_eq_zero.1 this).resolve_left (ex_ne_zero2 _)
 
 theorem holomorphic_of_scaled_argument {c : ℝ} (h : IsHolomorphicAtIdentity Ω c F) (s : ℝ) : IsHolomorphicAtIdentity Ω (s ^ 2 * c) fun x => F (s • x) := by
@@ -83,30 +83,30 @@ theorem exists_level_one_rescaling (r₀ : r ≠ 0) (h : IsHolomorphicAtIdentity
 theorem eq_of_scaled_arguments_eq (r₀ : r ≠ 0) (h : (fun x => F ((r : ℝ) • x)) = fun x => G ((r : ℝ) • x)) : F = G :=
   funext fun x => by simpa [smul_inv_smul₀ (Nat.cast_ne_zero.2 r₀ : (r : ℝ) ≠ 0)] using congrFun h ((r : ℝ)⁻¹ • x)
 
-theorem translate_scaled_theta (a t : RatCharSpace (Fin g)) : translateWitt (r ^ 2 : ℕ) (withTensor a) (translate_theta_eq_root_mul Ω r t) =
-    ex (hyPolar t (r • a) : ℚ) • translate_theta_eq_root_mul Ω r (r • a + t) := by
+theorem translate_scaled_theta (a t : RatCharSpace (Fin g)) : translateWitt (r ^ 2 : ℕ) (withTensor a) (scaledTranslatedTheta Ω r t) =
+    ex (hyPolar t (r • a) : ℚ) • scaledTranslatedTheta Ω r (r • a + t) := by
   refine (translate_nat_scaled_argument a _).trans (funext fun x => ?_)
-  simp [translate_translate2, sym_withTensor_eq_ratSymp, translate_theta_eq_root_mul, withTensor_add2]
+  simp [translate_translate2, sym_withTensor_eq_ratSymp, scaledTranslatedTheta, withTensor_add2]
 
 theorem eq_smul_theta_of_translation_law (hPos22 : CellAssignment Ω) (r₀ : r ≠ 0) (h : IsHolomorphicAtIdentity Ω (r ^ 2 : ℕ) F) (e : ∀ a, r • a ∈ intLattice _ →
-    translateWitt (r ^ 2 : ℕ) (withTensor a) F = ex ((r • a).1 ⬝ᵥ (r • a).2 : ℚ) • F) : ∃ d : ℂ, F = d • translate_theta_eq_root_mul Ω r 0 := by
+    translateWitt (r ^ 2 : ℕ) (withTensor a) F = ex ((r • a).1 ⬝ᵥ (r • a).2 : ℚ) • F) : ∃ d : ℂ, F = d • scaledTranslatedTheta Ω r 0 := by
   obtain ⟨G, hG, rfl⟩ := exists_level_one_rescaling r₀ h
   refine (hPos22.uniqueness2 hG fun l => eq_of_scaled_arguments_eq r₀ ?_).imp fun d hd => funext fun x => by
-    simp [hd, translate_theta_eq_root_mul, translateWitt, withTensor_zero, sym, ex]
+    simp [hd, scaledTranslatedTheta, translateWitt, withTensor_zero, sym, ex]
   have := e ((r : ℚ)⁻¹ • ofIntPair2 l) ((nsmul_inv_smul r₀ _).symm ▸ ofIntPair_mem_intLattice l)
   rw [translate_nat_scaled_argument, nsmul_inv_smul r₀, withTensor_ofIntPair] at this
   rw [this, ← hBetaLe5.ex_intCast]
   exact congrArg (ex · • _) (by simp [ofIntPair2, dotProduct])
 
-theorem translate_theta_of_integral_multiple (hPos22 : CellAssignment Ω) (ha : r • a ∈ intLattice _) (t : RatCharSpace (Fin g)) : translateWitt (r ^ 2 : ℕ) (withTensor a) (translate_theta_eq_root_mul Ω r t) =
-    ex ((r • a).1 ⬝ᵥ (r • a).2 + 2 * hyPolar t (r • a) : ℚ) • translate_theta_eq_root_mul Ω r t := by
+theorem translate_theta_of_integral_multiple (hPos22 : CellAssignment Ω) (ha : r • a ∈ intLattice _) (t : RatCharSpace (Fin g)) : translateWitt (r ^ 2 : ℕ) (withTensor a) (scaledTranslatedTheta Ω r t) =
+    ex ((r • a).1 ⬝ᵥ (r • a).2 + 2 * hyPolar t (r • a) : ℚ) • scaledTranslatedTheta Ω r t := by
   obtain ⟨l, hl⟩ := mem_intLattice_iff.1 ha
   have := translate_translate2 1 (withTensor t) (withTensor (ofIntPair2 l)) (thetaChar Ω)
   rw [withTensor_ofIntPair, hPos22.translate_lattice_thetaChar, ← withTensor_ofIntPair, hBetaLe5.translate_smul, ← hBetaLe5.ex_intCast, add_comm, ← withTensor_add2, sym_withTensor_eq_ratSymp, ratSymp_antisymm2] at this
   rw [translate_scaled_theta, hl]
   funext x
   have e := congrFun this ((r : ℝ) • x)
-  simp only [Pi.smul_apply, smul_eq_mul, translate_theta_eq_root_mul] at e ⊢
+  simp only [Pi.smul_apply, smul_eq_mul, scaledTranslatedTheta] at e ⊢
   rw [Rat.cast_add, hBetaLe5.ex_add, show (((ofIntPair2 l).1 ⬝ᵥ (ofIntPair2 l).2 : ℚ) : ℂ) = (l.1 ⬝ᵥ l.2 : ℤ) by
     simp [ofIntPair2, dotProduct], mul_right_comm, e, mul_right_comm, ← hBetaLe5.ex_add]
   congr 2
@@ -114,7 +114,7 @@ theorem translate_theta_of_integral_multiple (hPos22 : CellAssignment Ω) (ha : 
   ring
 
 theorem translate_theta_of_even_scale (hPos22 : CellAssignment Ω) (hr : Even r) (ha : a ∈ intLattice _) (t : RatCharSpace (Fin g)) :
-    translateWitt (r ^ 2 : ℕ) (withTensor a) (translate_theta_eq_root_mul Ω r t) = ex ((2 * (r * hyPolar t a : ℚ) : ℝ) : ℂ) • translate_theta_eq_root_mul Ω r t := by
+    translateWitt (r ^ 2 : ℕ) (withTensor a) (scaledTranslatedTheta Ω r t) = ex ((2 * (r * hyPolar t a : ℚ) : ℝ) : ℂ) • scaledTranslatedTheta Ω r t := by
   rw [translate_theta_of_integral_multiple hPos22 (nsmul_mem ha r), ratSymp_nsmul_right]
   obtain ⟨l, rfl⟩ := mem_intLattice_iff.1 ha
   obtain ⟨s, rfl⟩ := hr
@@ -127,7 +127,7 @@ theorem translate_theta_of_even_scale (hPos22 : CellAssignment Ω) (hr : Even r)
 namespace ArithmeticThetaSystem
 
 theorem scaled_theta_is_lattice_section (hr : Even r) (ht : IsScaledDualVector X.lattice r t) :
-    IsLatticeSection X.Ω X.lattice (r ^ 2) (translate_theta_eq_root_mul X.Ω r t) := by
+    IsLatticeSection X.Ω X.lattice (r ^ 2) (scaledTranslatedTheta X.Ω r t) := by
   have := holomorphic_of_scaled_argument (X.siegelProof.holomorphic.translateWitt X.siegelProof (withTensor t)) r
   rw [mul_one, ← Nat.cast_pow] at this
   refine ⟨this, fun l hl => ?_⟩
@@ -141,8 +141,8 @@ theorem rescaled_section_periodicity (r₀ : r ≠ 0) (h : IsLatticeSection X.Ω
 
 theorem exists_coord_expansion (r₀ : r ≠ 0) (hr : Even r) (h : IsLatticeSection X.Ω X.lattice (r ^ 2) F) :
     ∃ c : LayeredIndex (Fin g) (r * k) → ℂ, (∀ b, ¬ IsScaledDualVector X.lattice r (hpq2 b) → c b = 0) ∧
-      F = ∑ b, c b • translate_theta_eq_root_mul X.Ω r (hpq2 b) ∧ ∀ b, ∃ u : LayeredIndex (Fin g) (r * k) → ℚ, ((r * k) ^ (2 * g) : ℕ) • c b •
-        translate_theta_eq_root_mul X.Ω r (hpq2 b) = ∑ l, ex (u l) • translateWitt (r ^ 2 : ℕ) (withTensor (k • hpq2 l)) F := by
+      F = ∑ b, c b • scaledTranslatedTheta X.Ω r (hpq2 b) ∧ ∀ b, ∃ u : LayeredIndex (Fin g) (r * k) → ℚ, ((r * k) ^ (2 * g) : ℕ) • c b •
+        scaledTranslatedTheta X.Ω r (hpq2 b) = ∑ l, ex (u l) • translateWitt (r ^ 2 : ℕ) (withTensor (k • hpq2 l)) F := by
   obtain ⟨G, hG, rfl⟩ := exists_level_one_rescaling r₀ h.1
   have := NeZero.mk (mul_ne_zero r₀ X.ne_zero)
   choose c hc using hBetaLe5.projection_eq_smul_translate_theta X.siegelProof (hr.mul_right k) hG (rescaled_section_periodicity r₀ h)
@@ -150,7 +150,7 @@ theorem exists_coord_expansion (r₀ : r ≠ 0) (hr : Even r) (h : IsLatticeSect
   have z : (((r * k) ^ (2 * g) : ℕ) : ℂ) ≠ 0 := NeZero.ne _
   have vector (l : LayeredIndex (Fin g) (r * k)) : r • k • hpq2 l = ofIntPair2 (hBetaLe5.up l) := withTensor_injective (by
     rw [smul_smul, withTensor_nsmul2, withTensor_ratTorsionRep, hBetaLe5.torsionPoint_eq_inv_smul, smul_inv_smul₀ (NeZero.ne _), withTensor_ofIntPair])
-  have part (b) : ∃ u : LayeredIndex (Fin g) (r * k) → ℚ, c b • translate_theta_eq_root_mul X.Ω r (hpq2 b) =
+  have part (b) : ∃ u : LayeredIndex (Fin g) (r * k) → ℚ, c b • scaledTranslatedTheta X.Ω r (hpq2 b) =
       ∑ l, ex (u l) • translateWitt (r ^ 2 : ℕ) (withTensor (k • hpq2 l)) fun x => G ((r : ℝ) • x) := by
     refine ⟨fun l => -2 * hyPolar (hpq2 b) (ofIntPair2 (hBetaLe5.up l)) + ((hBetaLe5.up l).1 ⬝ᵥ (hBetaLe5.up l).2 : ℤ), funext fun x =>
       (withTensor_ratTorsionRep b ▸ congrFun (hc b).symm ((r : ℝ) • x) :).trans ?_⟩
@@ -160,7 +160,7 @@ theorem exists_coord_expansion (r₀ : r ≠ 0) (hr : Even r) (h : IsLatticeSect
   refine ⟨fun b => (((r * k) ^ (2 * g) : ℕ) : ℂ)⁻¹ * c b, fun b nd => mul_eq_zero_of_right _ (by_contra fun c₀ =>
     nd fun l hl => ?_), funext fun x => ?_, fun b => (part b).imp fun u e => ?_⟩
   · obtain ⟨u, e⟩ := part b
-    have m : translate_theta_eq_root_mul X.Ω r (hpq2 b) ∈ latticeSectionSpace X.Ω X.lattice (r ^ 2) := (Submodule.smul_mem_iff _ c₀).1
+    have m : scaledTranslatedTheta X.Ω r (hpq2 b) ∈ latticeSectionSpace X.Ω X.lattice (r ^ 2) := (Submodule.smul_mem_iff _ c₀).1
       (e ▸ Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (h.val_translate X.siegelProof fun y hy => by
         obtain ⟨z, hz⟩ := PeriodLatticeRealization.exists_int_symp (ofIntPair_mem_intLattice (hBetaLe5.up a)) (X.le hy)
         exact ⟨r * z, by rw [Int.cast_mul, ← hz, ← vector, ratSymp_nsmul_left r]; push_cast; ring⟩))
@@ -169,7 +169,7 @@ theorem exists_coord_expansion (r₀ : r ≠ 0) (hr : Even r) (h : IsLatticeSect
     exact ⟨w, by exact_mod_cast hw⟩
   · have := congrFun (hBetaLe5.sum_projections_eq_card_smul (m := r * k) (F := G)) ((r : ℝ) • x)
     simp only [hc, card, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at this
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, translate_theta_eq_root_mul, withTensor_ratTorsionRep, mul_assoc, ← Finset.mul_sum, this,
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, scaledTranslatedTheta, withTensor_ratTorsionRep, mul_assoc, ← Finset.mul_sum, this,
       inv_mul_cancel_left₀ z]
   · rw [← e, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, mul_inv_cancel_left₀ z]
 

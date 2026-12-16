@@ -19,8 +19,8 @@ theorem generates_of_saturation_laws : SaturationLaws → GeneratorLaws → Fiel
   have hIndexCardBound := ((gb N k (Fin c) (G ∘ ι)).2.2.2 L φ).1
   obtain ⟨s1, s2, -, hGenMember, -⟩ := hGenStructure N L (gen (quarterMin φ G))
   obtain ⟨-, -, -, -, -, -, hGenFinal⟩ := hGenStructure N k (gen G)
-  have d : eval x (exists_eval_det_ne_zero_of_indep (quarterMin φ (G ∘ ι)) id κ) ≠ 0 := by
-    rw [show exists_eval_det_ne_zero_of_indep (quarterMin φ (G ∘ ι)) id κ = exists_eval_det_ne_zero_of_indep (quarterMin φ G) ι κ from rfl, hTagCapacity, eval_map]
+  have d : eval x (jacobianMinor (quarterMin φ (G ∘ ι)) id κ) ≠ 0 := by
+    rw [show jacobianMinor (quarterMin φ (G ∘ ι)) id κ = jacobianMinor (quarterMin φ G) ι κ from rfl, hTagCapacity, eval_map]
     exact hΔ
   have hPointCond : On2 (gen (quarterMin φ G)) (RingHom.id L) x := by
     rw [hScaledBound]
@@ -35,7 +35,7 @@ theorem generates_of_saturation_laws : SaturationLaws → GeneratorLaws → Fiel
         (fun a b _ _ ha hb => ?_) (fun a b hb h => ?_) hf
       · rintro _ ⟨l, rfl⟩
         have e : jacobianDerivation3 (quarterMin φ (G ∘ ι)) κ j (quarterMin φ G l) =
-            exists_eval_det_ne_zero_of_indep (quarterMin φ G) (Fin.cons l ι : Fin (c + 1) → J) (Fin.cons j κ : Fin (c + 1) → Fin N) :=
+            jacobianMinor (quarterMin φ G) (Fin.cons l ι : Fin (c + 1) → J) (Fin.cons j κ : Fin (c + 1) → Fin N) :=
           congrArg Matrix.det (Matrix.ext fun a b => Fin.cases rfl (fun _ => rfl) a)
         rw [← (cr N c L _ κ j).1, e, hTagCapacity, hScaledBound]
         exact (hGenFinal L φ).1 (Ideal.mem_map_of_mem _ (combinedGens _ _))

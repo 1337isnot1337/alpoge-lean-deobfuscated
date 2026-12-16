@@ -29,7 +29,7 @@ private theorem shift_dist_le_entropy_bound {q : ℕ} [NeZero q] {a : ℕ → �
     {X : SampleDomain → ZMod q} (hX : Uniform2 X) {Δ : Type} [Fintype Δ] {Z : SampleDomain → Δ} (hDataZ : Loc Z) (hXZ : Indep X Z)
     (hH : H Z ≤ sc.G) (integerShift : Δ → ℤ) {τ₀ : ℝ} (hSmallTermBound : τ₀ ≤ 1 / 4) (hκ : ∀ c, |(integerShift c : ℝ)| ≤ τ₀ * q) {ϱ : ℝ≥0} (hGammaLe10 : ϱ ≤ 1) (hBoundRho : ∀ μ, a 0 μ ≤ ϱ) :
     dist (J.Y (shift2 X (integerShift ∘ Z)) ⊞₂ ϱ • partitionValue w.A.toEquivariantModel Z) (J.Y X ⊞₂ ϱ • partitionValue w.A.toEquivariantModel Z) ≤
-      50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+      50 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
   have hX' : Uniform2 (shift2 X (integerShift ∘ Z)) :=
     (Indep.shearMatrix hX hXZ fun c => Equiv.addRight ((integerShift c : ℤ) : ZMod q)).1
   have hτ : 0 < sc.τ := sc.tauPos
@@ -43,7 +43,7 @@ private theorem shift_dist_le_entropy_bound {q : ℕ} [NeZero q] {a : ℕ → �
     have h2 : (sc.e / sc.T) ^ 4 ≤ sc.e / sc.T :=
       pow_le_of_le_one (by positivity) (by linarith) (by norm_num)
     linarith [sc.tauBound2]
-  have hSqrtTermNonneg : 0 ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
+  have hSqrtTermNonneg : 0 ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := Real.sqrt_nonneg _
   by_cases hε : 2 * τ₀ + 2 * sc.τ ≤ 1 / 2
   swap
   ·
@@ -60,7 +60,7 @@ private theorem shift_dist_le_entropy_bound {q : ℕ} [NeZero q] {a : ℕ → �
       linarith
     have hEntropyArgLeOne : 2 * τ₀ + 2 * sc.τ ≤ 1 := by linarith
     have hEntropyBound5 : 0 ≤ Real.binEntropy (2 * τ₀ + 2 * sc.τ) := Real.binEntropy_nonneg (by linarith) hEntropyArgLeOne
-    have hs : √(sc.T / 4) ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T :=
+    have hs : √(sc.T / 4) ≤ entropyScale (2 * τ₀ + 2 * sc.τ) sc.T :=
       Real.sqrt_le_sqrt (by nlinarith only [hEntropyBound5, hε, hT])
     have hSqrtQuarterEqHalf : √(sc.T / 4) = √sc.T / 2 := by
       rw [Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4), show (4 : ℝ) = 2 ^ 2 by norm_num,
@@ -70,7 +70,7 @@ private theorem shift_dist_le_entropy_bound {q : ℕ} [NeZero q] {a : ℕ → �
   have hMostPrimesDist : sc.ω.ForMostGoodPrimes (1 / 2) fun P =>
       dist (w.A.restrictValue P (J.Y (shift2 X (integerShift ∘ Z))) ⊞₂ w.A.restrictValue P (ϱ • partitionValue w.A.toEquivariantModel Z))
         (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (ϱ • partitionValue w.A.toEquivariantModel Z)) ≤
-          2 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+          2 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     have n₁ : sc.ω.ForMostGoodPrimes sc.e _ := J.names _ hX'
     have n₂ : sc.ω.ForMostGoodPrimes sc.e _ := J.names X hX
     refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω n₁ n₂)
@@ -124,7 +124,7 @@ private theorem shift_dist_le_entropy_bound {q : ℕ} [NeZero q] {a : ℕ → �
       Real.binEntropy_strictMonoOn.monotoneOn ⟨hp0, by linarith⟩ ⟨by linarith, by linarith⟩ hp
     have hmul := mul_le_mul hp hLogCardZModLeT hLogCardZModNonneg (by linarith)
     have hConeDistBound : dist (w.cone2 P sc.n a E'') (w.cone2 P sc.n a (fun ω => E ω + ((integerShift (Z ω) : ℤ) : ZMod ((P : ℕ) ^ sc.n)))) ≤
-        4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+        4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
       simp only [Setup2.cone2, dif_pos h7]
       rw [(w.core P).isometry_pushforward.dist_eq]
       refine le_trans (ZeroEstimates.Cone.dist_layeredDigitSum_le_entropy (w.sys P h7) J.toBoundedStep (ϱ := ϱ) (fun μ _ => hBoundRho μ) hEApprox.1 hShiftedENondeg) ?_
@@ -133,7 +133,7 @@ private theorem shift_dist_le_entropy_bound {q : ℕ} [NeZero q] {a : ℕ → �
       have hRhoLe9 : (ϱ : ℝ) ≤ 1 := by exact_mod_cast hGammaLe10
       have hs0 := Real.sqrt_nonneg (H fun ω => E'' ω - (E ω + ((integerShift (Z ω) : ℤ) : ZMod ((P : ℕ) ^ sc.n))))
       have hRhoNonneg : (0 : ℝ) ≤ ϱ := ϱ.coe_nonneg
-      unfold conditionalEntropy_le_error_bound
+      unfold entropyScale
       nlinarith
     rw [w.A.reduce_smul, reduce_partitionElement P hDataZ]
     calc dist (w.A.restrictValue P (J.Y (shift2 X (integerShift ∘ Z))) ⊞₂ ϱ • partitionValue (w.A.res P) Z) (w.A.restrictValue P (J.Y X) ⊞₂ ϱ • partitionValue (w.A.res P) Z)
@@ -142,14 +142,14 @@ private theorem shift_dist_le_entropy_bound {q : ℕ} [NeZero q] {a : ℕ → �
             (w.cone2 P sc.n a (fun ω => E ω + ((integerShift (Z ω) : ℤ) : ZMod ((P : ℕ) ^ sc.n))) ⊞₂ ϱ • partitionValue (w.A.res P) Z) +
           dist (w.cone2 P sc.n a (fun ω => E ω + ((integerShift (Z ω) : ℤ) : ZMod ((P : ℕ) ^ sc.n))) ⊞₂ ϱ • partitionValue (w.A.res P) Z)
             (w.A.restrictValue P (J.Y X) ⊞₂ ϱ • partitionValue (w.A.res P) Z) := dist_triangle4 _ _ _ _
-      _ ≤ (sc.e + 0) + (4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T + 0) + (sc.e + 0) := by
+      _ ≤ (sc.e + 0) + (4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T + 0) + (sc.e + 0) := by
           refine add_le_add (add_le_add (le_trans (dist_box_eq_of_compatible _ _ _ _) ?_) (le_trans (dist_box_eq_of_compatible _ _ _ _) ?_)) ?_
           · rw [dist_self]; exact add_le_add d₁ le_rfl
           · rw [dist_self]; exact add_le_add hConeDistBound le_rfl
           · rw [hcone]
             refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
             rw [dist_self, dist_comm]; exact add_le_add d₂ le_rfl
-      _ = 2 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by ring
+      _ = 2 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by ring
   have hG : 100 ≤ sc.G := le_trans sc.hundred_le_T sc.threshold_le_half
   have hF0 : (partitionValue w.A.toEquivariantModel Z).mean2 = 0 := (w.A.toEquivariantModel.degree_norm_embed (partitionPath_isAdapted hDataZ)).1
   have hsq : 1 ≤ √sc.G := by rw [Real.one_le_sqrt]; linarith
@@ -170,7 +170,7 @@ private theorem shift_dist_le_entropy_bound {q : ℕ} [NeZero q] {a : ℕ → �
   linarith
 
 private theorem entropy_error_le_of_le_four_div_pow {x T : ℝ} (hT : 100 ≤ T) (h0 : 0 ≤ x) (hx : x ≤ 4 / T ^ 4) :
-    conditionalEntropy_le_error_bound x T ≤ 4 / (T * √T) := by
+    entropyScale x T ≤ 4 / (T * √T) := by
   have hTPos4 : 0 < T := by linarith
   have hTPowLe11 : 0 < T ^ 4 := pow_pos hTPos4 4
   have hTCubePos : 0 < T ^ 3 := pow_pos hTPos4 3
@@ -210,7 +210,7 @@ private theorem entropy_error_le_of_le_four_div_pow {x T : ℝ} (hT : 100 ≤ T)
       rw [← add_div]
       exact div_le_div_of_nonneg_right (by norm_num) hTCubePos.le
     nlinarith
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   calc √(Real.binEntropy x + x * T) ≤ √((4 / (T * √T)) ^ 2) := Real.sqrt_le_sqrt hsum
     _ = 4 / (T * √T) := Real.sqrt_sq (div_nonneg (by norm_num) (mul_nonneg hTPos4.le (Real.sqrt_nonneg _)))
 
@@ -274,7 +274,7 @@ theorem local_shift_dist_le_lowDigitSum (hT : isAdmissible2 sc) {Q : ℕ} [NeZer
     rw [hTau0Def]
     linarith
   have hf := entropy_error_le_of_le_four_div_pow hHundredLeT (by linarith [sc.tauPos]) hx
-  have hEntropySumLeInvSNinth : 50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T ≤ 130 * (s ^ 9)⁻¹ := by
+  have hEntropySumLeInvSNinth : 50 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T ≤ 130 * (s ^ 9)⁻¹ := by
     have h : 4 / (sc.T * √sc.T) = 4 * (s ^ 9)⁻¹ := by
       rw [hSqrtTEqSCube, ← hsSixthEqT, ← pow_add]
       ring
@@ -312,11 +312,11 @@ theorem local_shift_dist_le_lowDigitSum (hT : isAdmissible2 sc) {Q : ℕ} [NeZer
       (polar_of_mean_zero_of_dimensionProduct w.A.prod (J.mean _ hA)) (J.fix _ hA) hHBetaLeT (Setup2.VanishingWeights.norm_le_of_boundedBy w J hA')
       (Setup2.VanishingWeights.norm_le_of_boundedBy w J hA) h1 hn hθ.le
     rw [hSqrtTEqSCube] at hr
-    have hEntropySumNonneg : 0 ≤ 50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+    have hEntropySumNonneg : 0 ≤ 50 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
       have := Real.sqrt_nonneg (Real.binEntropy (2 * τ₀ + 2 * sc.τ) + (2 * τ₀ + 2 * sc.τ) * sc.T)
-      unfold conditionalEntropy_le_error_bound
+      unfold entropyScale
       linarith
-    have h3 : 4 * (50 * sc.e + 20 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) * s ^ 3 ≤ 520 * s⁻¹ ^ 6 := by
+    have h3 : 4 * (50 * sc.e + 20 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) * s ^ 3 ≤ 520 * s⁻¹ ^ 6 := by
       have h := mul_le_mul_of_nonneg_right hEntropySumLeInvSNinth (by positivity : (0 : ℝ) ≤ 4 * s ^ 3)
       have e1 : 130 * (s ^ 9)⁻¹ * (4 * s ^ 3) = 520 * s⁻¹ ^ 6 := by
         rw [hinv]

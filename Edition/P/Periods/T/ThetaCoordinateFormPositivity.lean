@@ -19,7 +19,7 @@ private def toProjectiveCoordCover2 (c : importedCharts A.X (Fin m)) : Torsion5.
   ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩
 
 private theorem eq_of_same_chart_coordinates {c : importedCharts A.X (Fin m)} {P Q : CoordinateFamily A σ} {x : Fin m → ℂ}
-    (h : c.IsChartCoordinates P.exists_morphism_of_point_map x) (k : c.IsChartCoordinates Q.exists_morphism_of_point_map x) : P = Q :=
+    (h : c.IsChartCoordinates P.schemeHom x) (k : c.IsChartCoordinates Q.schemeHom x) : P = Q :=
   CoordinateFamily.ext (congrArg (·.left) (Torsion5.ProjectiveCoordCover.FieldInequalityAt.ext (toProjectiveCoordCover2 c) (P := P.hom) (Q := Q.hom) h k))
 
 open Filter Topology in
@@ -38,14 +38,14 @@ private theorem eq_zero_of_complex_line_in_discrete {Λ : AddSubgroup (Fin g →
 
 theorem riemannForm_posDef {u : (Fin g → ℂ) →+ CoordinateFamily A σ} {H : Matrix (Fin g) (Fin g) ℂ} {ϑ : (Fin g → ℂ) → Fin m → ℂ}
     (c : importedCharts A.X (Fin m)) (hΛ : ThetaArithmetic.T.IsFullLattice2 u.ker) (hTheta31 : ThetaArithmetic.T.AuxIndex2 u.ker H ϑ)
-    (co : ∀ z, c.IsChartCoordinates (u z).exists_morphism_of_point_map (ϑ z)) : H.PosDef := by
+    (co : ∀ z, c.IsChartCoordinates (u z).schemeHom (ϑ z)) : H.PosDef := by
   have h₀ : ϑ ≠ 0 := fun e => by
     obtain ⟨j, -, hj, -⟩ := co 0
     exact hj.ne_zero (by rw [e]; rfl)
   obtain ⟨hKernel, -, hk⟩ := hTheta31.scaled_adjoint_product_nonneg hΛ h₀
   have hu : ∀ v, H *ᵥ v = 0 → u v = 0 := fun v hWitness => by
     have e : ϑ v = ϑ 0 := by simpa using hk v hWitness 0
-    have k : c.IsChartCoordinates (u v).exists_morphism_of_point_map (ϑ 0) := by rw [← e]; exact co v
+    have k : c.IsChartCoordinates (u v).schemeHom (ϑ 0) := by rw [← e]; exact co v
     rw [← map_zero u]
     exact eq_of_same_chart_coordinates k (co 0)
   have hWitness : ∀ v, H *ᵥ v = 0 → v = 0 := fun v hWitness =>

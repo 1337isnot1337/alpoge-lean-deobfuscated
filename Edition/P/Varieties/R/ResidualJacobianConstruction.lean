@@ -23,14 +23,14 @@ theorem hom (h : ∀ f ∈ I, ∀ m, homogeneousComponent m f ∈ I) : ∀ f ∈
 
 theorem exists_gens_residue_jacobian_ne_zero [CharZero K] [IsAlgClosed K] (o : DirectionsIncluded) (la : SmoothnessLaws) (sr : JacobianPrimitiveElement) (hInterp8 : IntegralOverProjection)
     (hInduction10 : ∀ c ≤ σ, ∀ (F L : Type) [Field F] [CharZero F] [Field L] [Algebra F L] (G : Fin c → Poly2 c F) (x : Fin c → L) (t : Poly2 c F),
-      (∀ j, (G j).totalDegree ≤ σ ∧ aeval x (G j) = 0) → aeval x (exists_eval_det_ne_zero_of_indep G id id) ≠ 0 → t.totalDegree ≤ 1 →
+      (∀ j, (G j).totalDegree ≤ σ ∧ aeval x (G j) = 0) → aeval x (jacobianMinor G id id) ≠ 0 → t.totalDegree ≤ 1 →
         ∃ χ : Polynomial F, χ ≠ 0 ∧ χ.natDegree ≤ D ∧ Polynomial.aeval (aeval x t) χ = 0)
     (le : N + d ≤ σ) (hGenerated12 : importedIsModel n d a b I) {κ : Fin (N - (n + 1)) → Fin N} (i : κ.Injective)
     (bounds_pull : ∀ (k : Type) [Field k] (φ : ResidueField O →+* k) z, On2 (I.comap (map O.subtype)) (φ.comp (residue O)) z → ∃ l ∉ range κ, z l ≠ 0)
     {x : Fin N → ResidueField O} (x0 : x ≠ 0)
     (ta : On2 (I.comap (map O.subtype)) (residue O) x → ∀ v ∈ tangent2 (I.comap (map O.subtype)) (residue O) x, (∀ l ∉ range κ, v l = 0) → v = 0)
     (va : ∀ f ∈ I.comap (map O.subtype), f.IsHomogeneous D → eval₂ (residue O) x f = 0) : On2 (I.comap (map O.subtype)) (residue O) x ∧
-      ∃ G : Fin (N - (n + 1)) → Poly2 N O, (∀ j, G j ∈ I.comap (map O.subtype) ∧ (G j).IsHomogeneous D) ∧ eval₂ (residue O) x (exists_eval_det_ne_zero_of_indep G id κ) ≠ 0 := by
+      ∃ G : Fin (N - (n + 1)) → Poly2 N O, (∀ j, G j ∈ I.comap (map O.subtype) ∧ (G j).IsHomogeneous D) ∧ eval₂ (residue O) x (jacobianMinor G id κ) ≠ 0 := by
   classical
   have := isAlgClosed_residueField3 O
   obtain ⟨hDim14, hI, -⟩ := (la N n K I).1 d a b hGenerated12
@@ -65,7 +65,7 @@ theorem exists_gens_residue_jacobian_ne_zero [CharZero K] [IsAlgClosed K] (o : D
     obtain ⟨χ, evalHom, hChiSpec, hChiBound⟩ := hInduction10 _ (by omega) _ L (fun j => θ (G j)) (ξ ∘ κ) (θ (∑ l, C (t l : K) * X l))
       (fun j => ⟨(hθ _).2.1.trans ((mG j).2.totalDegree_le.trans (by omega)), (hθ _).1.trans ((hξ _).1 (mG j).1)⟩)
       (by
-        rw [show exists_eval_det_ne_zero_of_indep (fun j => θ (G j)) id id = θ (exists_eval_det_ne_zero_of_indep G id κ) from (congrArg Matrix.det (Matrix.ext fun p q => (hθ (G p)).2.2 q)).trans (θ.map_det _).symm, (hθ _).1]
+        rw [show jacobianMinor (fun j => θ (G j)) id id = θ (jacobianMinor G id κ) from (congrArg Matrix.det (Matrix.ext fun p q => (hθ (G p)).2.2 q)).trans (θ.map_det _).symm, (hθ _).1]
         exact hGSpec21)
       ((hθ _).2.1.trans (IsHomogeneous.sum _ _ 1 fun l _ => isHomogeneous_C_mul_X _ l).totalDegree_le)
     rw [(hθ _).1, show aeval ξ (∑ l, C (t l : K) * X l : Poly2 N K) = ∑ l, (t l : K) • ξ l by simp [Algebra.smul_def]] at hChiBound
@@ -87,7 +87,7 @@ theorem exists_gens_residue_jacobian_ne_zero [CharZero K] [IsAlgClosed K] (o : D
   obtain ⟨s, hs, hsSpec⟩ := exists_forms_avoiding_finite_det_ne_zero (hLow.image (· - x)) i
   choose f hfSpec u u0 hu using fun p => (one _ (hs p)).2
   refine ⟨(one _ h₀).1, f, hfSpec, ?_⟩
-  rw [show eval₂ (residue O) x (exists_eval_det_ne_zero_of_indep f id κ) = (Matrix.of fun p j => u p * (Matrix.of fun p j => s p (κ j)) p j).det from
+  rw [show eval₂ (residue O) x (jacobianMinor f id κ) = (Matrix.of fun p j => u p * (Matrix.of fun p j => s p (κ j)) p j).det from
     ((eval₂Hom (residue O) x).map_det _).trans (congrArg Matrix.det (Matrix.ext hu)), Matrix.det_mul_column]
   exact mul_ne_zero (Finset.prod_ne_zero_iff.2 fun p _ => u0 p) hsSpec
 end hPowLe11

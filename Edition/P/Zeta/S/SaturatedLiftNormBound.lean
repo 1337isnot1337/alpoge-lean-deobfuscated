@@ -86,8 +86,8 @@ theorem exists_saturated_lift_norm_bound (hS : BandApproximantExists) :
     ∀ R : ℕ, (t : ℝ) * sc.G ^ 5 + 2 ≤ R → (R : ℝ) ≤ sc.G ^ 7 →
     ∀ s : ℤ, admissiblePoint ν (s, 1) → (|s| : ℝ) ≤ H →
     ∀ (B' : SampleDomain → Box Q) (Z : SampleDomain → Box N), Uniform2 (pair2 B' Z) →
-      norm2 ((saturated_of_lift_base hν (s, 1) t R fun v => IsAdmissibleZeta.gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z) ≤
-        norm2 ((saturated_of_lift_base hν (s, 1) t R fun v => IsAdmissibleZeta.shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+      norm2 ((averagedStructuralData hν (s, 1) t R fun v => IsAdmissibleZeta.gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z) ≤
+        norm2 ((averagedStructuralData hν (s, 1) t R fun v => IsAdmissibleZeta.shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
           fun o => liftAdd (B' o) (Z o)) + PrimePowerApproximation.lowDigitSum sc 4 := by
   obtain ⟨cB, hB⟩ := IsAdmissibleZeta.ShearedCellApprox.opposite_cell_gram_lower hS 40
   obtain ⟨cS, hSBound⟩ := IsAdmissibleZeta.saturated_gram_partitionElement_le hS 40
@@ -138,9 +138,9 @@ theorem exists_saturated_lift_norm_bound (hS : BandApproximantExists) :
       nlinarith
     exact (pow_le_pow_iff_left₀ hF0 (by linarith) two_ne_zero).1 h2
   have hEpsilonEstimate := sqrt_error_sum_le_inv2 (ε := ε) hTwoLeT (by rw [hDeltaDef4]; ring) hMLeT3 hF0 hFLeT4 hTPowLeT
-  generalize (TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => IsAdmissibleZeta.gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z = indexedWittVariables
+  generalize (TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => IsAdmissibleZeta.gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v) N).Y Z = indexedWittVariables
     at hK ⊢
-  generalize (TransferCertificate.saturated_of_lift_base hν (s, 1) t R fun v => IsAdmissibleZeta.shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
+  generalize (TransferCertificate.averagedStructuralData hν (s, 1) t R fun v => IsAdmissibleZeta.shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)).Y
     (fun o => liftAdd (B' o) (Z o)) = elemX at hK ⊢
   generalize partitionValue w.A.toEquivariantModel B' = shiftElem at hK hEpsilonEstimate
   have hNormLeNormAddDist : norm2 indexedWittVariables ≤ norm2 elemX + dist (elemX ⊞₂ shiftElem) (indexedWittVariables ⊞₂ shiftElem) := by

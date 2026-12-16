@@ -63,7 +63,7 @@ def lowerThreshold2 (e : ℝ) (om : ℕ → ℝ → ℝ≥0) : ℕ → ℝ → �
 def doubleLowerThreshold (γ : ℝ → ℝ) (e : ℝ) (om : ℕ → ℝ → ℝ≥0) : ℕ → ℝ → ℝ≥0 :=
   fun i μ => (ThresholdIteration.doubleLowerThreshold (γ μ) e (fun j => (om j μ : ℝ)) i).toNNReal
 
-def iterate_bound_of_nonneg_gain (γ : ℝ → ℝ) (e : ℝ) (N : ℕ) : ℕ → ℝ → ℝ≥0 := fun i μ => (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e N i).toNNReal
+def thresholdProfile (γ : ℝ → ℝ) (e : ℝ) (N : ℕ) : ℕ → ℝ → ℝ≥0 := fun i μ => (ThresholdIteration.thresholdIterate (γ μ) e N i).toNNReal
 
 open Classical in
 def HasMeanWeightTransformBound (w : Setup2) (ω : PrimeWeights2) (S : ℝ) (n : ℕ) (V : Fin 2 → SampleDomain → ℤ) (γ : ℝ → ℝ) (e : ℝ) (i₀ : ℕ)

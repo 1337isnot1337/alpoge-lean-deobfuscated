@@ -23,8 +23,8 @@ theorem integral_model_isLci : GoodReductionInputs → IntegralModelIsLci := fun
     have on : On2 I ψ ξ := ⟨fun h0 => p1.ne_top ((Ideal.eq_top_iff_one _).2 (p2 1 fun l => ⟨1, (hξ _).1 (by simp [h0])⟩)), fun f => (hξ f).2⟩
     obtain ⟨m, H, e⟩ := Submodule.fg_iff_exists_fin_generating_family.1 (IsNoetherian.noetherian I)
     obtain rfl : gen H = I := e
-    have fr : ∀ (k : Type) [Field k] (φ : K →+* k) x, On2 (gen H) φ x → (∃ (ι : Fin (N - (n + 1)) → Fin m) (κ : _), eval₂ φ x (exists_eval_det_ne_zero_of_indep H ι κ) ≠ 0) ∧
-        ∀ (ι : Fin (N - (n + 1) + 1) → Fin m) (κ : _), eval₂ φ x (exists_eval_det_ne_zero_of_indep H ι κ) = 0 := fun k _ φ x hx => by
+    have fr : ∀ (k : Type) [Field k] (φ : K →+* k) x, On2 (gen H) φ x → (∃ (ι : Fin (N - (n + 1)) → Fin m) (κ : _), eval₂ φ x (jacobianMinor H ι κ) ≠ 0) ∧
+        ∀ (ι : Fin (N - (n + 1) + 1) → Fin m) (κ : _), eval₂ φ x (jacobianMinor H ι κ) = 0 := fun k _ φ x hx => by
       obtain ⟨w, h1, h2⟩ := scaleChain.smooth k φ x hx.1 hx.2
       exact ((((o.gen N K _ H).1 k φ x).2 hx).2 n w ⟨h1, h2⟩).2
     obtain ⟨ι, κ, h, h1, h2⟩ := o.saturation6 N _ K _ H (fun k _ φ x hx => (fr k φ x hx).1) (fun ι κ => TangentIdeal.le_saturation2 _ ((hξ _).1 ((fr L ψ ξ on).2 ι κ))) L ψ ξ on
@@ -38,7 +38,7 @@ theorem integral_model_isLci : GoodReductionInputs → IntegralModelIsLci := fun
   obtain ⟨P, hBoundedPreds, hIsFormula, hEvalEq⟩ := o.cutInput N _ O k φ (G ∘ ι) κ x (fun j => hx.2 _ (hGenMem _)) h0
   obtain ⟨tagCapacity, hTagCapacity, -⟩ := (o.gen N O _ (G ∘ ι)).2.2.2 K (algebraMap O K)
   obtain ⟨u, u1, hu⟩ := swap ψ ξ H (quarterMin (algebraMap O K) (G ∘ ι)) h κ (fun t => (hξ _).2 (h1 t)) (fun t => (hξ _).2 ((mG _).1 (hGenMem _))) (fun e => h2 ((hξ _).1 e))
-    (fun t => h3 _ ((mG _).1 (hGenMem _))) fun e => h0 (hx.2 (exists_eval_det_ne_zero_of_indep (G ∘ ι) id κ) ((mG _).2 (hTagCapacity _ id κ ▸ (hξ _).1 e)))
+    (fun t => h3 _ ((mG _).1 (hGenMem _))) fun e => h0 (hx.2 (jacobianMinor (G ∘ ι) id κ) ((mG _).2 (hTagCapacity _ id κ ▸ (hξ _).1 e)))
   obtain ⟨h₀, v, v0, e'⟩ := clear (A := O) (u * h)
   have n0 : h₀ ∉ P := fun m => by
     obtain ⟨g, hgMem, g1⟩ := (hEvalEq _).1 m

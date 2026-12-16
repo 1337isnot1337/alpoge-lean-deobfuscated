@@ -91,7 +91,7 @@ private theorem frame_approximation_of_scheme [W.IsDense] {D : WeightedSupportSy
   intro hNonzero hI lam hl
   have ok := within_bounds_of_window_union h hNonzero hI hl
   obtain ⟨k, k₁, hScaleSpec⟩ := routing_union_moments h hl
-  refine ⟨S.trivial_of_quartic_vanish (indicatorWeight (shiftedUnitUnion η Λ)) n, by rw [intervalFirstMomentSum, intervalLengthSum, ← k, ← k₁]; exact S.scheme_tensor_admissible ok.pf ok.le,
+  refine ⟨S.primePowerCombination (indicatorWeight (shiftedUnitUnion η Λ)) n, by rw [intervalFirstMomentSum, intervalLengthSum, ← k, ← k₁]; exact S.scheme_tensor_admissible ok.pf ok.le,
     by rw [intervalFirstMomentSum, ← k]; exact S.exact interval_union_is_open (Set.iUnion₂_subset hI) ok n, fun E a hE => ?_⟩
   rw [S.schemeTensor_eq_window_comb hI 𝒥 (fun l j E hE => (e l j E hE).trans (S.link η l (h.par l l.2) (hI l l.2)
     (L l) (j + 1) _ (RowInterpolation.nondegenerate_reduce (Nat.succ_le_of_lt j.2) hE)).symm) hE a]

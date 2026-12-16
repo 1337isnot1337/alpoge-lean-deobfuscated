@@ -11,7 +11,7 @@ namespace PeriodLatticeRealization
 open Transcendence.K AbelianVarietyGalois AlgebraicGeometry Matrix Height Module
 
 def HasDenseMultiples {K : ComplexSubfield} {A : AbelianVariety3 K} (P : CoordinateFamily A (RingHom.id K)) : Prop :=
-  ∀ O : A.X.left.Opens, (O : Set A.X.left).Nonempty → ∃ j : ℕ, ⊤ ≤ (j • P).exists_morphism_of_point_map ⁻¹ᵁ O
+  ∀ O : A.X.left.Opens, (O : Set A.X.left).Nonempty → ∃ j : ℕ, ⊤ ≤ (j • P).schemeHom ⁻¹ᵁ O
 
 def DenseThetaOrbitBound (g N d c : ℕ) : Prop := ∀ (K : ComplexSubfield) [NumberField K] (A : AbelianVariety3 K) (σ : K →+* ℂ) (U : _)
   (t : Fin g → _) (u : _ →+ CoordinateFamily A σ) (Ω T : Matrix (Fin g) (Fin g) ℂ) (P : CoordinateFamily A (RingHom.id K)) (a : V (Fin g)),

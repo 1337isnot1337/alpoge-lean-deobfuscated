@@ -203,7 +203,7 @@ theorem translateWitt_shifted_nu (z : h.W.M.F) :
     (chosenEndomorphism (ext_generatedDense h.toExt)) (copyEndo_preservesDim (ext_generatedDense h.toExt)) z)
 
 theorem selectedShiftedBase_b_eq (y : h.W.M.F) {m : s.toReductionData7.X} (hm : s.toReductionData7.volume3 m = 0) :
-    s.toReductionData7.b y m = (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components s.point2 ((permutingSymmetry h.toExt).φ y) (translateWitt s.point_to_model_spec.2 m) := by
+    s.toReductionData7.b y m = (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference s.point2 ((permutingSymmetry h.toExt).φ y) (translateWitt s.point_to_model_spec.2 m) := by
   exact ShiftedSiteHelpers.shifted_b_eq_translateWitt_sub s y hm
 
 end SumProductState

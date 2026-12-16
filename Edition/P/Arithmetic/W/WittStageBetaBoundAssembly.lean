@@ -215,7 +215,7 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
       (segmentPoint p m z.x (P.chart2 z j f) Q).coeff I' ∈ 𝔅 * evalSpace p K (m + 1) w (d : ℝ) →
       (segmentPoint p m z.x (P.chart2 z j f) Q).coeff I' * ev K _ (fun q => a q.1 q.2) (monomial b 1) ∈
         Submodule.span K {(z.β (some j) f).coeff 0 ^ p ^ m} *
-          evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) (2 * (g + k + 2) ^ 10 : ℕ) ⊔
+          evalSpace p K (m + 1) (P.variableAssignment z (some j) f) (2 * (g + k + 2) ^ 10 : ℕ) ⊔
         𝔅 * evalSpace p K (m + 1) w (2 * (g + k + 2) ^ 10 : ℕ) := by
     intro d hd hdLow
     refine Submodule.mem_sup_right ?_
@@ -297,15 +297,15 @@ theorem stage_beta_bound_reduction : StageBetaBoundReduction := by
   refine Submodule.add_mem _ (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)
   · refine Submodule.mul_mem_mul (Submodule.mem_span_singleton_self _) ?_
     have hOptionCondition : ∀ o : Option (Fin (s + r) × Fin (s + r)),
-        WittWeightBound p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) ((1 : ℕ) : ℝ)
+        WittWeightBound p K (m + 1) (P.variableAssignment z (some j) f) ((1 : ℕ) : ℝ)
             (o.elim (z.v (P.shape f).real) (z.b j f)) := by
       intro o
       rcases o with _ | q
-      · simpa [Wiring.int_matrix_ext_of_mod_mul_vec] using weighted_span_bound_generator (K := K) (n := m + 1) hL (P.int_matrix_ext_of_mod_mul_vec z (some j) f)
+      · simpa [Wiring.variableAssignment] using weighted_span_bound_generator (K := K) (n := m + 1) hL (P.variableAssignment z (some j) f)
             (Sum.inr none)
-      · simpa [Wiring.int_matrix_ext_of_mod_mul_vec] using weighted_span_bound_generator (K := K) (n := m + 1) hL (P.int_matrix_ext_of_mod_mul_vec z (some j) f)
+      · simpa [Wiring.variableAssignment] using weighted_span_bound_generator (K := K) (n := m + 1) hL (P.variableAssignment z (some j) f)
             (Sum.inr (some q))
-    have hLApplied := evaluatedFiltration_le_of_bounded hL (P.int_matrix_ext_of_mod_mul_vec z (some j) f) _ hOptionCondition _ he₂
+    have hLApplied := evaluatedFiltration_le_of_bounded hL (P.variableAssignment z (some j) f) _ hOptionCondition _ he₂
     refine eval_space_monotone hL _ ?_ (mul_mem_filtration hL _ he₁ hLApplied)
     have hSigmaJ := (hσ j).1
     have hSRTLe : (s + r) * T ≤ (g + k + 2) * (g + k + 2) := Nat.mul_le_mul hsr (by omega)

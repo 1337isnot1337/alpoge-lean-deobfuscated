@@ -18,7 +18,7 @@ variable {g : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {K : ComplexSubfield} {e : 
 open CategoryTheory in
 theorem exists_galois_action [NumberField K] {A : AbelianVariety3 K} {j : V (Fin g) →+ KernelTestBounds A e} (t : ExplicitRepresentation A Ω j) :
     ∃ φ : AbelianVarietyArithmetic.Invariant2 (e '' K) →* Module.End ℤ (KernelTestBounds A e), J.GaloisUniformization Ω j φ ∧
-      (∀ σ P, (φ σ P).exists_morphism_of_point_map = Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ P.exists_morphism_of_point_map) ∧ ∀ (σ : RingAut ℂ) (γ : absoluteGaloisGroup K) B,
+      (∀ σ P, (φ σ P).schemeHom = Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ P.schemeHom) ∧ ∀ (σ : RingAut ℂ) (γ : absoluteGaloisGroup K) B,
         (∀ z, σ (e z) = e (γ.1 z)) → ThetaCompatible j φ B σ → TransportsTorsionPairing j γ σ fun a b => B a b := by
   obtain ⟨k₁, m, m0, k₂⟩ := t.ker
   let io := Hypotheses.CoordinateFamily.map A (i := algebraMap K AlgNumbers) e rfl
@@ -29,11 +29,11 @@ theorem exists_galois_action [NumberField K] {A : AbelianVariety3 K} {j : V (Fin
   let φ : AbelianVarietyArithmetic.Invariant2 (e '' K) →* Module.End ℤ (KernelTestBounds A e) :=
     { toFun σ := (conjugateMap A (fx σ)).toIntLinearMap
       map_one' := LinearMap.ext fun P => Hypotheses.CoordinateFamily.ext (by
-        change Hypotheses.specMap2 (RingHom.id ℂ) ≫ P.exists_morphism_of_point_map = _
+        change Hypotheses.specMap2 (RingHom.id ℂ) ≫ P.schemeHom = _
         simp [Hypotheses.specMap2])
       map_mul' σ τ := LinearMap.ext fun P => Hypotheses.CoordinateFamily.ext (by
-        change Hypotheses.specMap2 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.exists_morphism_of_point_map =
-          Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (τ.1 : ℂ →+* ℂ) ≫ P.exists_morphism_of_point_map
+        change Hypotheses.specMap2 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.schemeHom =
+          Hypotheses.specMap2 (σ.1 : ℂ →+* ℂ) ≫ Hypotheses.specMap2 (τ.1 : ℂ →+* ℂ) ≫ P.schemeHom
         simp [Hypotheses.specMap2]) }
   have hGaloisAct (σ : AbelianVarietyArithmetic.Invariant2 (e '' K)) (ν : absoluteGaloisGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
       φ σ (io P) = io (ν • P) := Hypotheses.CoordinateFamily.ext (by

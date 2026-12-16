@@ -22,13 +22,13 @@ theorem canonical_sections_step : CanonicalSectionsStep := by
   obtain ⟨x, hxE, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hNeBot
   rw [hI k F] at hxE
   have hValGe : ∀ R : Place5 k F, -(E R) ≤ R.order3 x := fun R => (hxE R).resolve_left hx0
-  have hD0 : ∀ R : Place5 k F, (isBetweenAt_of_affine k x + E) R = 0 := by
-    have hnn : ∀ R, 0 ≤ (isBetweenAt_of_affine k x + E) R := by
+  have hD0 : ∀ R : Place5 k F, (principalDivisor k x + E) R = 0 := by
+    have hnn : ∀ R, 0 ≤ (principalDivisor k x + E) R := by
       intro R; rw [Finsupp.add_apply, principal_divisor_apply2 hFibreInterp hx0]; have := hValGe R; omega
-    have hsum : (isBetweenAt_of_affine k x + E).indexWeight = 0 := by rw [Divisor2.degree_add3, hDLe k F x hx0, hDegZero]; ring
+    have hsum : (principalDivisor k x + E).indexWeight = 0 := by rw [Divisor2.degree_add3, hDLe k F x hx0, hDegZero]; ring
     intro R
     by_contra hRBound
-    have hmem : R ∈ (isBetweenAt_of_affine k x + E).support := Finsupp.mem_support_iff.mpr hRBound
+    have hmem : R ∈ (principalDivisor k x + E).support := Finsupp.mem_support_iff.mpr hRBound
     unfold Divisor2.indexWeight Finsupp.sum at hsum
     have := (Finset.sum_eq_zero_iff_of_nonneg (fun R _ => hnn R)).mp hsum R hmem
     exact hRBound this
@@ -51,12 +51,12 @@ theorem canonical_sections_step : CanonicalSectionsStep := by
     rw [hc, hC k F P c hc0] at hxP
     norm_num at hxP
   obtain ⟨_, hDivEq⟩ := hPD k F x hnc
-  have hDivisorEq : isBetweenAt_of_affine k x = Finsupp.single P 1 - Finsupp.single Q 1 := by
+  have hDivisorEq : principalDivisor k x = Finsupp.single P 1 - Finsupp.single Q 1 := by
     ext R
     rw [principal_divisor_apply2 hFibreInterp hx0, hOrderEqNeg, hE]
     simp only [Finsupp.sub_apply]
     ring
-  have hpd : (isBetweenAt_of_affine k x).poleDegree = 1 := by
+  have hpd : (principalDivisor k x).poleDegree = 1 := by
     rw [hDivisorEq]
     unfold Divisor2.poleDegree
     rw [Finsupp.sum_of_support_subset _ (s := {P, Q}) ?_ _ (fun _ _ => by simp)]

@@ -20,6 +20,6 @@ namespace Hypotheses
 open CategoryTheory AlgebraicGeometry NumberField IsDedekindDomain AbelianVarietyArithmetic
 variable {K F : ComplexSubfield}
 
-def mul_vec_eq_of_cm_fixed_torsion {I : Type} (y : I → K) : I → AlgNumbers := fun i => y i
+def toAlgNumbers {I : Type} (y : I → K) : I → AlgNumbers := fun i => y i
 
 end Hypotheses

@@ -28,7 +28,7 @@ theorem ncard_of_eventually_card {X : Type} [Nonempty X] {T : ℕ → Finset X} 
     exact ⟨fun a => ((out_coe_eq x).symm.trans (Germ.coe_eq.2 a)).symm, fun a => eventually_out_eq_of_eq a.symm⟩
   rw [this, Set.ncard_range_of_injective fun i j k => ((Germ.coe_eq.1 k).and hg).exists.elim fun n a => a.2.1 a.1]
   simp
-theorem coeff_vector_smul {x y : Fin 3 → Q} : (∃ c : Q, x = c • y) ↔ ∀ᶠ n in hyperfilterNat, ∃ c : Qbar, mul_vec_eq_of_cm_fixed_torsion n x = c • mul_vec_eq_of_cm_fixed_torsion n y := by
+theorem coeff_vector_smul {x y : Fin 3 → Q} : (∃ c : Q, x = c • y) ↔ ∀ᶠ n in hyperfilterNat, ∃ c : Qbar, germFamilyRep n x = c • germFamilyRep n y := by
   refine ⟨fun ⟨c, e⟩ => (eventually_all.2 fun i => eventually_out_mul c (y i)).mono fun n h => ⟨germRep c n, e ▸ funext h⟩, fun h => ?_⟩
   obtain ⟨c, h⟩ := h.choice
   refine ⟨(c : Germ hyperfilterNat Qbar), funext fun i => germ_eq_iff_eventually.2 ?_⟩

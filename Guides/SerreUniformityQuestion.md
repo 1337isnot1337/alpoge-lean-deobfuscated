@@ -601,7 +601,12 @@ Each embedding $a:F\to L$ comes with the following data.
 * for every $s\in\operatorname{Gal}(L/\mathbb Q)$ a matrix $S_s(a)$ over $\mathbb F_p$ satisfying
   $S_s(a)J_a=\pm J_{s\circ a}S_s(a)$, $s\zeta=\zeta^{\det S_s(a)}$ and
   $s(\xi(a,k,v))=\xi(s\circ a,k,S_s(a)v)$.
-  Since $s\zeta$ still has order $p$, $\det S_s(a)\ne0$, so $S_s(a)$ is invertible.
+  Since $s\zeta$ still has order $p$, $\det S_s(a)\ne0$, so $S_s(a)$ is invertible
+  ([`P.M22491 14–21`](../Edition/P/Consequences/F/FrameDeterminantIndependence.lean#L19-L26)):
+  a zero determinant would give $s\zeta=\zeta^0=1$, hence $\zeta=1$, which has order $1$ and not $p$.
+  The same relation shows that $\det S_s(a)$ is the same for every embedding $a$, because the
+  powers $\zeta^e$ with $0\le e<p$ are distinct
+  ([`P.M22491 23–26`](../Edition/P/Consequences/F/FrameDeterminantIndependence.lean#L28-L31)).
 
 Fix two **different** embeddings $a,b$, and suppose that some integral matrix of positive
 determinant sends $\tau_a$ to $\tau_b$ as a Möbius transformation. Since $W$ has no CM, all such

@@ -18,20 +18,20 @@ def normalizedHalfSymbol : F := halfSymbol D δ (u 0 / u 1) (u 1 / u 3) / lam D 
 def quadraticCorrection2 (c : F) : F := normalizedLogDerivRatio D u + D (normalizedLogDerivRatio D u) / lam D u + c * normalizedLogDerivRatio D u ^ 2
 def mixedQuadraticCorrection (c : F) : F := δ (normalizedLogDerivRatio D u) - δ (u 1 / u 3) / (u 1 / u 3) * D (normalizedLogDerivRatio D u) / lam D u + c * normalizedLogDerivRatio D u * 2 * normalizedHalfSymbol D δ u
 def secondDerivativeTerm : F := deletedRowDerivativeMinor D u (fun i => D (D (u i))) 0
-def reindex_eq_ordered_or_swapped : Fin 4 → F := u ∘ (if w (u 1) < w (u 0) then swap 0 1 else 1 : Perm (Fin 4)) ∘
+def orderWithinPairs : Fin 4 → F := u ∘ (if w (u 1) < w (u 0) then swap 0 1 else 1 : Perm (Fin 4)) ∘
   (if w (u 3) < w (u 2) then swap 2 3 else 1 : Perm (Fin 4))
 def derivativeFourthPowerValue : Γ := w (u 0 * u 1 * u 3 * quadraticCorrection2 D u (if w (u 0) < w (u 1) then 1 / 7 else 1) ^ 4 / u 2 ^ 3)
 def hTripleLeQuadruple : Γ := w (u 0 * u 1 * mixedQuadraticCorrection D δ u (if w (u 0) < w (u 1) then 1 / 7 else 0) ^ 4) / maxCoordValuation w u ^ 2
-def orderedPairBound : Γ := if w (u 2) = w (u 3) then derivativeFourthPowerValue D w (reindex_eq_ordered_or_swapped w u) else derivativeFourthPowerValue D w (swapPairs3 (reindex_eq_ordered_or_swapped w u))
-def orderedDeltaFourthPowerValue : Γ := hTripleLeQuadruple D w δ (reindex_eq_ordered_or_swapped w u)
+def orderedPairBound : Γ := if w (u 2) = w (u 3) then derivativeFourthPowerValue D w (orderWithinPairs w u) else derivativeFourthPowerValue D w (swapPairs3 (orderWithinPairs w u))
+def orderedDeltaFourthPowerValue : Γ := hTripleLeQuadruple D w δ (orderWithinPairs w u)
 def maxSwappedBound : Γ := max (orderedDeltaFourthPowerValue D w δ u) (orderedDeltaFourthPowerValue D w δ (swapPairs3 u))
 def LocalRadiusBounds (Θ : Γ) : Prop := w (u 3) = maxCoordValuation w u → Θ ≤ w (u 1 / u 3) ∧
   w ((u 0 + u 1) / u 3) ^ 7 ≤ max (w 2 ^ 7 * Θ ^ 4) (Θ ^ 7) ∧
   w (u 0 / u 1 * normalizedLogDerivRatio D u ^ 7) ≤ max (w 2 ^ 7 * Θ ^ 4 / w (u 1 / u 3) ^ 3) (Θ ^ 7) ∧
   w ((u 0 / u 1) ^ 2 * normalizedHalfSymbol D δ u ^ 14) ≤ max (w 2 ^ 7) (w (u 0 / u 1) ^ 2) ∧
   if w (u 0 + u 1) < w (u 1) then w (u 1 * scaledPairSumHalfSymbol D δ u / lam D u) ^ 2 = Θ * w (u 1 / u 3) else w (u 1 / u 3) = Θ
-def One (L Θ : Γ) : Prop := w (lam D (reindex_eq_ordered_or_swapped w u)) = L ∧ w (u 0 + u 1) < maxCoordValuation w u ∧
-  LocalRadiusBounds D w δ (reindex_eq_ordered_or_swapped w u) Θ ∧ LocalRadiusBounds D w δ (swapPairs3 (reindex_eq_ordered_or_swapped w u)) Θ
+def One (L Θ : Γ) : Prop := w (lam D (orderWithinPairs w u)) = L ∧ w (u 0 + u 1) < maxCoordValuation w u ∧
+  LocalRadiusBounds D w δ (orderWithinPairs w u) Θ ∧ LocalRadiusBounds D w δ (swapPairs3 (orderWithinPairs w u)) Θ
 def fourthPowerBaseSet : Set F := base_proof u ∪ {g | (∃ i j, g = logDeriv2 D (u i / u j)) ∨ g = secondDerivativeTerm D u ^ 4 ∨ g = (∏ i, u i) ^ 3}
 def fourthPowerComparisonSet : Set F := boundedLaurentProducts 100 (comparisonList D δ u ++ (Finset.univ : Finset (Perm (Fin 4))).toList.flatMap fun σ =>
   normalizedHalfSymbol D δ (u ∘ σ) :: scaledPairSumHalfSymbol D δ (u ∘ σ) :: [0, 1, 1 / 7, 1 / 8].flatMap fun c => [quadraticCorrection2 D (u ∘ σ) c, mixedQuadraticCorrection D δ (u ∘ σ) c])
@@ -84,7 +84,7 @@ def MaximizerPersistsWithoutSymmetry : Prop := ForallUniformValuationSteps fun {
 def SymmetricMaximizerExit : Prop := ForallUniformValuationSteps fun {_ _} _ _ _ {D} u S Θ => UniformFourthPowerBound u S Θ → DeltaMaximumBounds u S Θ → HasNonconstantReduction u S →
   ∃ b ∈ [u, swapPairs3 u], ∃ d, S.w d (b 1) < S.w d (b 3) ∧ orderedDeltaFourthPowerValue D (S.w d) (S.δ d) b = maxSwappedBound D S.projectedUnitValuation S.δ0 u
 def DirectionalFourthPowerOrderBounds : Prop := ForallUniformValuationSteps fun {K _} _ _ _ {D} u S _ => AtNormalizedPlaces K u (fun _ e => e = 0 ∨ 7 ≤ e) → ∀ d q,
-  HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ d) u) d → 0 ≤ secondaryOrder (orderedPairBound D (S.w d) u) ∧ ∀ b ∈ [reindex_eq_ordered_or_swapped (S.w d) u, swapPairs3 (reindex_eq_ordered_or_swapped (S.w d) u)],
+  HasCompatibleBoundaryPlace S q (fourthPowerComparisonSet D (S.δ d) u) d → 0 ≤ secondaryOrder (orderedPairBound D (S.w d) u) ∧ ∀ b ∈ [orderWithinPairs (S.w d) u, swapPairs3 (orderWithinPairs (S.w d) u)],
     secondaryOrder (S.w d (b 1 / b 3)) = 0 ∧ 0 ≤ secondaryOrder (hTripleLeQuadruple D (S.w d) (S.δ d) b) ∧
     (8 ∣ secondaryOrder (S.w d (b 0 / b 1)) → 0 ≤ secondaryOrder (S.w d (b 0 / b 1 * normalizedLogDerivRatio D b ^ 8)) ∧
       0 ≤ secondaryOrder (S.w d (b 0 / b 1 * normalizedHalfSymbol D (S.δ d) b ^ 8))) ∧ (secondaryOrder (S.w d (b 0 / b 1)) ≠ 0 →

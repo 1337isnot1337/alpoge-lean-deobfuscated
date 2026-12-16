@@ -29,7 +29,7 @@ private theorem pole_support_finite (hDataZ : orderFiniteSupport) [IsCurveFuncti
     omega
 
 private theorem principal_pole_degree_eq_sum (hDataZ : orderFiniteSupport) [IsCurveFunctionField k F] {x : F} (hx : x ≠ 0) :
-    (isBetweenAt_of_affine k x).poleDegree = ∑ P ∈ (hDataZ k F x hx).toFinset, max 0 (-P.order3 x) := by
+    (principalDivisor k x).poleDegree = ∑ P ∈ (hDataZ k F x hx).toFinset, max 0 (-P.order3 x) := by
   unfold Divisor2.poleDegree
   rw [Finsupp.sum_of_support_subset _ (s := (hDataZ k F x hx).toFinset)]
   · exact Finset.sum_congr rfl fun P _ => by rw [principal_divisor_apply2 hDataZ hx]

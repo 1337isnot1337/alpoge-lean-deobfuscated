@@ -45,7 +45,7 @@ theorem thousand_div_T_le_scale (hT : isAdmissible2 sc) : 1000 / sc.T ≤ lowDig
   nlinarith
 
 theorem profile_le_four_div_T (hT : isAdmissible2 sc) {τ₀ : ℝ} (hTau0Nonneg : 0 ≤ τ₀) (hTau0Le : τ₀ ≤ 2 * (sc.T ^ 4)⁻¹) :
-    conditionalEntropy_le_error_bound τ₀ sc.T ≤ 4 / sc.T := by
+    entropyScale τ₀ sc.T ≤ 4 / sc.T := by
   have hThousandLe2 : (10 : ℝ) ^ 3 ≤ sc.T := le_trans (pow_le_pow_right₀ (by norm_num) (by norm_num)) hT.1
   have hTPowLe11 : (0 : ℝ) < sc.T ^ 4 := by positivity
   have hx : (0 : ℝ) < 2 / sc.T := by positivity
@@ -62,7 +62,7 @@ theorem profile_le_four_div_T (hT : isAdmissible2 sc) {τ₀ : ℝ} (hTau0Nonneg
     have e1 : τ₀ * sc.T * sc.T ^ 2 = τ₀ * sc.T ^ 3 := by ring
     rw [e1]; linarith
   have hb := ShiftLevelOne.binEntropy_add_le_sq_of_small hTau0Nonneg hx hx1 (by rw [hPowLeOne4]; linarith) hL
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   rw [show 4 / sc.T = √((2 * (2 / sc.T)) ^ 2) by rw [Real.sqrt_sq (by positivity)]; ring]
   exact Real.sqrt_le_sqrt hb
 
@@ -96,7 +96,7 @@ theorem dist_replace_coordinate_le (hT : isAdmissible2 sc) {q q' : ℕ} [NeZero 
   have hInvTFourthLeHundredth : (sc.T ^ 4)⁻¹ ≤ 1 / 100 := by
     rw [inv_eq_one_div]; exact one_div_le_one_div_of_le (by norm_num) (le_trans hHundredLeT (le_self_pow₀ (by linarith) (by norm_num)))
   have hTauZeroLeHalf : τ₀ ≤ 1 / 2 := by linarith
-  have hEntropyBound : conditionalEntropy_le_error_bound τ₀ sc.T ≤ 4 / sc.T := by
+  have hEntropyBound : entropyScale τ₀ sc.T ≤ 4 / sc.T := by
     have hx : (0 : ℝ) < 2 / sc.T := by positivity
     have hx1 : 2 / sc.T ≤ 1 / 100 := by rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
     have hPowLeOne4 : (2 / sc.T) ^ 4 = 16 * (sc.T ^ 4)⁻¹ := by rw [div_pow, div_eq_mul_inv]; norm_num
@@ -110,12 +110,12 @@ theorem dist_replace_coordinate_le (hT : isAdmissible2 sc) {q q' : ℕ} [NeZero 
       have e1 : τ₀ * sc.T * sc.T ^ 2 = τ₀ * sc.T ^ 3 := by ring
       rw [e1]; linarith
     have hb := ShiftLevelOne.binEntropy_add_le_sq_of_small hTau0Nonneg hx hx1 (by rw [hPowLeOne4]; linarith) hL
-    unfold conditionalEntropy_le_error_bound
+    unfold entropyScale
     rw [show 4 / sc.T = √((2 * (2 / sc.T)) ^ 2) by rw [Real.sqrt_sq (by positivity)]; ring]
     exact Real.sqrt_le_sqrt hb
   have hDistMost : sc.ω.ForMostGoodPrimes (1 / 2) fun P =>
       dist (w.A.restrictValue P (J.Y (shift2 X (lift2 Y'))) ⊞₂ w.A.restrictValue P (J'.Y Y'))
-        (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (J'.Y Y')) ≤ 4 * sc.e + 4 * conditionalEntropy_le_error_bound τ₀ sc.T := by
+        (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (J'.Y Y')) ≤ 4 * sc.e + 4 * entropyScale τ₀ sc.T := by
     have n₁ : sc.ω.ForMostGoodPrimes sc.e _ := J.names _ hX'
     have n₂ : sc.ω.ForMostGoodPrimes sc.e _ := J.names X hX
     have n₃ : sc.ω.ForMostGoodPrimes sc.e _ := J'.names Y' hY
@@ -150,27 +150,27 @@ theorem dist_replace_coordinate_le (hT : isAdmissible2 sc) {q q' : ℕ} [NeZero 
       have := ZeroEstimates.Cone.layeredDigitSum_shear_invariant (w.sys P h7) J.toBoundedStep J'.toBoundedStep 0 (fun m μ _ => by simpa using ha m μ) 1 1 hPairNondeg
       simpa using this
     have d₁' : dist (w.A.restrictValue P (J.Y (shift2 X (lift2 Y')))) (w.cone2 P sc.n a fun ω => E ω + eHat ω) ≤
-        sc.e + 4 * conditionalEntropy_le_error_bound τ₀ sc.T := (dist_triangle _ _ _).trans (add_le_add d₁ hc)
+        sc.e + 4 * entropyScale τ₀ sc.T := (dist_triangle _ _ _).trans (add_le_add d₁ hc)
     calc dist (w.A.restrictValue P (J.Y (shift2 X (lift2 Y'))) ⊞₂ w.A.restrictValue P (J'.Y Y'))
           (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (J'.Y Y'))
         ≤ dist (w.A.restrictValue P (J.Y (shift2 X (lift2 Y'))) ⊞₂ w.A.restrictValue P (J'.Y Y'))
             (w.cone2 P sc.n a (fun ω => E ω + eHat ω) ⊞₂ w.cone2 P sc.n a' eHat) +
           dist (w.cone2 P sc.n a (fun ω => E ω + eHat ω) ⊞₂ w.cone2 P sc.n a' eHat)
             (w.A.restrictValue P (J.Y X) ⊞₂ w.A.restrictValue P (J'.Y Y')) := dist_triangle _ _ _
-      _ ≤ ((sc.e + 4 * conditionalEntropy_le_error_bound τ₀ sc.T) + sc.e) + (sc.e + sc.e) := by
+      _ ≤ ((sc.e + 4 * entropyScale τ₀ sc.T) + sc.e) + (sc.e + sc.e) := by
           refine add_le_add (le_trans (dist_box_eq_of_compatible _ _ _ _) (add_le_add d₁' d₃)) ?_
           rw [hcone]
           refine le_trans (dist_box_eq_of_compatible _ _ _ _) ?_
           rw [dist_comm (w.cone2 P sc.n a E), dist_comm (w.cone2 P sc.n a' eHat)]
           exact add_le_add d₂ d₃
-      _ = 4 * sc.e + 4 * conditionalEntropy_le_error_bound τ₀ sc.T := by ring
+      _ = 4 * sc.e + 4 * entropyScale τ₀ sc.T := by ring
   have hG : 100 ≤ sc.G := le_trans sc.hundred_le_T sc.threshold_le_half
   have heLeOne : sc.e ≤ 1 := by linarith
   have hGLeDiv : sc.G ≤ sc.G / sc.e := by
     rw [le_div_iff₀ he]; nlinarith only [heLeOne, hG, he]
   have key := w.dist_boxAdd_le_of_most_reductions sc (J.approx _ hX') (J.approx X hX) (J'.mean Y' hY) (J'.approx Y' hY)
     (by linarith) (by linarith) (by linarith) (by linarith) hDistMost
-  have hFourEntropyLe : 4 * conditionalEntropy_le_error_bound τ₀ sc.T ≤ 16 / sc.T := by
+  have hFourEntropyLe : 4 * entropyScale τ₀ sc.T ≤ 16 / sc.T := by
     have : 4 * (4 / sc.T) = 16 / sc.T := by ring
     linarith
   linarith

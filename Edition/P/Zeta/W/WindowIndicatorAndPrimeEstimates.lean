@@ -117,7 +117,7 @@ theorem exp_ceil_log_sum_le_scaled_modulus {ε η T : ℝ} {q₀ kl logTwoSteps 
         exact mul_le_mul_of_nonneg_right hq.le (by linarith)
 
 theorem entropy_error_le_inv_pow2 {T p : ℝ} (hT : 100 ≤ T) (hp0 : 0 ≤ p) (hp : p ≤ (T ^ 28)⁻¹) :
-    conditionalEntropy_le_error_bound p (4 * T) ≤ (T ^ 6)⁻¹ := by
+    entropyScale p (4 * T) ≤ (T ^ 6)⁻¹ := by
   have hTPos4 : 0 < T := by linarith
   set i : ℝ := T⁻¹ with hi
   have hInvTSign2 : 0 < i := inv_pos.2 hTPos4
@@ -143,7 +143,7 @@ theorem entropy_error_le_inv_pow2 {T p : ℝ} (hT : 100 ≤ T) (hp0 : 0 ≤ p) (
     have h7 : 0 ≤ i ^ 12 := by positivity
     rw [h6]
     nlinarith
-  unfold conditionalEntropy_le_error_bound
+  unfold entropyScale
   calc Real.sqrt (Real.binEntropy p + p * (4 * T)) ≤ Real.sqrt ((i ^ 6) ^ 2) := Real.sqrt_le_sqrt hsum
     _ = i ^ 6 := Real.sqrt_sq (by positivity)
     _ = (T ^ 6)⁻¹ := by rw [hi, inv_pow]

@@ -33,7 +33,7 @@ end AlgebraicDependenceStep
 open AlgebraicDependenceStep in
 theorem exceptional_of_algebraic_dependence : ExceptionalOfDependentLift := by
   intro G hG hAddLaws g σ ν F _ _ _ _ _ S X c' x' c x hS hSCond hDepthPos
-  let E : IndependentParameterField := ⟨X.K, S.U ⊕ S.T, S.linear_combination_not_torsion c' (x' ∘ .inl), hS.indep⟩
+  let E : IndependentParameterField := ⟨X.K, S.U ⊕ S.T, S.restrictedCoordinates c' (x' ∘ .inl), hS.indep⟩
   have hGraded : E.StructuralData (G g) (x' ∘ .inl) := by
     refine ⟨?_, ?_, fun l => hS.size.2.1 (.inl l)⟩
     · have := hS.card_le

@@ -96,7 +96,7 @@ def leadingCoordPowerPoly (f : φ) : Poly 𝓛.γ s r φ :=
 def numeratorExponents (j : Fin (s + 1)) (f : φ) : FactorIndex s r φ → ℕ :=
   of_single (unitFactorIndex (P.shape f).real) 1 + ∑ i, of_single (radialFactorIndex j f i) 1
 def stageExponents (j : Fin (s + 1)) (f : φ) : FactorIndex s r φ → ℕ :=
-  of_single (unitFactorIndex (P.shape f).real) ((P.shape f).exists_prime_valuation_of_not_integral D W) +
+  of_single (unitFactorIndex (P.shape f).real) ((P.shape f).kindExponent D W) +
     if (P.shape f).real then of_single sizeFactorIndex (P.G j) else 0
 
 def entryNumeratorPoly (j : Fin (s + 1)) (f : φ) : SystemVarIndex s r → Poly 𝓛.γ s r φ :=

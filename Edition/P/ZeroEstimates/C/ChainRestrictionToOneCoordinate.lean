@@ -81,7 +81,7 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ZeroEstimates.Field.Quanti
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem AdmissibleScale.restrictToCoordinate {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet} {c : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint}
+theorem AdmissibleScale.restrictToCoordinate {w : ZeroEstimates.Field.Quantitative2.Setup2 L} {G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet} {c : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint}
     {p₀ : Place2 L} {τ₀ τ₁ : L ≃ₐ[ℚ] L} {G₀ e₀ ε₀ : ℝ} (h : G.AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀) (j : ℕ) (hj : j < G.N) :
     (G.restrictToCoordinate j hj).AdmissibleScale w c sc g p₀ τ₀ τ₁ G₀ e₀ ε₀ :=
   ⟨h.width_params_exist, h.q_eq, h.hBound28, h.hLogQBound5, h.scaled_linear_term_le_fourth_pow, h.card_le, h.hPowerLower5, h.hShareLe, h.exists_nondegenerate_residue_approx, h.hScaleLeModulusPow, h.size_le, h.hEZeroPos,

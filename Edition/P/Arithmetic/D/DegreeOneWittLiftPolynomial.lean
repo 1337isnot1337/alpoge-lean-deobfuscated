@@ -122,7 +122,7 @@ def denominatorCofactor [Fintype φ] (k : ℕ) (D : MvPolynomial (σ ⊕ ν) ℤ
 
 theorem degreeOneDenominator_eq_cofactor_mul [Fintype φ] (k : ℕ) (D : MvPolynomial (σ ⊕ ν) ℤ) (bi : Option φ → ν) :
     gadgetDenominator k D bi = denominatorCofactor k D bi * X (.inr (.inl none)) := by
-  rw [gadgetDenominator, denominatorCofactor, degree_le_of_bounded_shear, Fintype.prod_option]
+  rw [gadgetDenominator, denominatorCofactor, gridBoundaryMonomial, Fintype.prod_option]
   ring
 
 theorem denominatorCofactor_totalDegree_le [Fintype φ] {k : ℕ} {D : MvPolynomial (σ ⊕ ν) ℤ} (bi : Option φ → ν) (h : (hom k D).totalDegree ≤ k) :
@@ -155,15 +155,15 @@ theorem trivialAbelianVariety [Fintype φ] [DecidableEq φ] (hH : Homogenization
     left_ne_zero_of_mul (by rwa [WittVector.mul_coeff_zero] at h)
   have right : ∀ {y z : WittVector p S}, (y * z).coeff 0 ≠ 0 → z.coeff 0 ≠ 0 := fun h =>
     right_ne_zero_of_mul (by rwa [WittVector.mul_coeff_zero] at h)
-  have split : ∀ f, aeval (x ∘ .inl) (degree_le_of_bounded_shear σ ν (Finset.univ : Finset φ)) =
-      aeval (x ∘ .inl) (degree_le_of_bounded_shear σ ν (Finset.univ.erase f)) * x (.inl (.inr (.inr (f, 0)))) := fun f => by
-    rw [degree_le_of_bounded_shear, degree_le_of_bounded_shear, ← Finset.mul_prod_erase _ _ (Finset.mem_univ f)]
+  have split : ∀ f, aeval (x ∘ .inl) (gridBoundaryMonomial σ ν (Finset.univ : Finset φ)) =
+      aeval (x ∘ .inl) (gridBoundaryMonomial σ ν (Finset.univ.erase f)) * x (.inl (.inr (.inr (f, 0)))) := fun f => by
+    rw [gridBoundaryMonomial, gridBoundaryMonomial, ← Finset.mul_prod_erase _ _ (Finset.mem_univ f)]
     simp only [map_mul, aeval_X, Function.comp]
     ring
   simp only [gadgetDenominator, map_mul, aeval_rename, boundaryIndexVar, aeval_X] at h0 hr
   have hm := right (right h0)
   have hm' := hm
-  rw [degree_le_of_bounded_shear, map_mul, map_mul, aeval_X] at hm'
+  rw [gridBoundaryMonomial, map_mul, map_mul, aeval_X] at hm'
   have hN := left (left hm')
   have hβ := left (right h0)
   have hn : ∀ f, (x (.inl (.inr (.inl f)))).coeff 0 ≠ 0 := fun f => by
@@ -186,7 +186,7 @@ theorem trivialAbelianVariety [Fintype φ] [DecidableEq φ] (hH : Homogenization
     refine mul_left_cancel₀ (mul_ne_zero (pow_ne_zero k (ne hN)) (mul_ne_zero (ne hβ) (ne hm))) ?_
     simp only [Function.comp]
     linear_combination n' f * h + x (.inl (.inl none)) ^ k * aeval (fun l => N' * x (.inl (.inl (some l)))) (b f w) *
-      x (.inl (.inl (some (.inr (bi none))))) * aeval (x ∘ .inl) (degree_le_of_bounded_shear σ ν (Finset.univ : Finset φ)) * hn' f
+      x (.inl (.inl (some (.inr (bi none))))) * aeval (x ∘ .inl) (gridBoundaryMonomial σ ν (Finset.univ : Finset φ)) * hn' f
   · have h := hr (.inr (f, 0))
     simp only [gadgetRelation, map_mul, map_pow, aeval_rename, boundaryIndexVar, aeval_X, if_true, split f, Function.comp] at h
     refine mul_left_cancel₀ (mul_ne_zero (ne hLeft) (ne (left (split f ▸ hm)))) ?_

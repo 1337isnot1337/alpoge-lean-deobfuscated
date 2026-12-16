@@ -49,7 +49,7 @@ def GeneratorDegreeFacts : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X
   ∀ φ ∈ integralSections M G, ∀ i, M.v i φ = componentGeneratorSize M G i → 0 ≤ componentDegree M G i
 
 def GeneratorMultiplicativity : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M =>
-  (∀ f, f ≠ 0 → CompatibleLocalGenerators M (fun _ => f) ∧ negativeWeightDivisor M (fun _ => f) = -isBetweenAt_of_affine Ω f ∧ ∀ i, componentDegree M (fun _ => f) i = 0) ∧
+  (∀ f, f ≠ 0 → CompatibleLocalGenerators M (fun _ => f) ∧ negativeWeightDivisor M (fun _ => f) = -principalDivisor Ω f ∧ ∀ i, componentDegree M (fun _ => f) i = 0) ∧
   ∀ G, CompatibleLocalGenerators M G → (∀ n : ℤ, CompatibleLocalGenerators M (G ^ n) ∧ negativeWeightDivisor M (G ^ n) = n • negativeWeightDivisor M G ∧
       ∀ i, componentDivisor M (G ^ n) i = n • componentDivisor M G i ∧ componentDegree M (G ^ n) i = n * componentDegree M G i ∧ componentGeneratorSize M (G ^ n) i = componentGeneratorSize M G i ^ n) ∧
     (∀ G', CompatibleLocalGenerators M G' → CompatibleLocalGenerators M (G * G') ∧ negativeWeightDivisor M (G * G') = negativeWeightDivisor M G + negativeWeightDivisor M G' ∧

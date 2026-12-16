@@ -21,7 +21,7 @@ theorem negative_degree_sections_trivial : NegativeDegreeVanishingStep := by
   rw [Submodule.mem_bot]
   by_contra hfNeZero2
   rw [hI k F] at hf
-  have hnn : 0 ≤ (isBetweenAt_of_affine k f + E).indexWeight := by
+  have hnn : 0 ≤ (principalDivisor k f + E).indexWeight := by
     apply Divisor2.degree_nonneg3
     intro P
     rw [Finsupp.add_apply, principal_divisor_apply2 hCondition hfNeZero2]

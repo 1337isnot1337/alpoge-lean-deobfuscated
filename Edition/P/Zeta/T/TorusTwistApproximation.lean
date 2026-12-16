@@ -50,7 +50,7 @@ theorem hasGeometricApproximation_of_close {L : Type} [CompleteValuedLattice L] 
 
 theorem columnTorusCompatibility_of_admissible {ξ : WittMatrixFiltrationFamily W (m + 1)} (hξ : IsLawfulSchemeCombination S U lam m ξ)
     (hX : ∀ N, isTame N → FiniteRankModel.mapFiltration φ (hφ Unit) (X.ζ N) = S.extendedRep (indicatorWeight U) lam ι N) (l : Fin (r + 1)) :
-    IsCompatibleCoordinateGrading (S.trivial_of_quartic_vanish (indicatorWeight U) (m + 1)) ξ (basisCoordForms ι r) l ((X.coordGrading l).map hφ) := by
+    IsCompatibleCoordinateGrading (S.primePowerCombination (indicatorWeight U) (m + 1)) ξ (basisCoordForms ι r) l ((X.coordGrading l).map hφ) := by
   obtain ⟨N, hN, hNSpec, hdn⟩ := hξ.1.2 ι Fin.valEmbedding l (Pi.single l 1) (by simp)
   have hsum : (∑ k : Fin (r + 1), (Pi.single l 1 : Fin (r + 1) → ZMod (p ^ (m + 1))) k •
       (basisVector (Fin.valEmbedding k) : LevelVector p m)) = basisVector (l : ℕ) := by

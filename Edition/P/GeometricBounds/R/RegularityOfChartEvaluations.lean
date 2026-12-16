@@ -36,7 +36,7 @@ theorem FiberBasisData.eval_isRegular (H : FiberBasisData φ f b u x) (Δ : MvPo
   intro O σ hσ
   obtain ⟨N, hN, hP⟩ := H.exists_denominator_interpolation
   obtain ⟨P, hP⟩ := hP y
-  have hc : ∀ ξ ∈ O, σ ξ ∈ u.saturated_of_lift_base univ := fun ξ hξ => (hσ.2.2 ξ hξ).1
+  have hc : ∀ ξ ∈ O, σ ξ ∈ u.separableRootLocus univ := fun ξ hξ => (hσ.2.2 ξ hξ).1
   have h1 : ∀ ξ ∈ O, (σ ξ).1 = ξ 0 := fun ξ hξ => congrFun (hσ.2.2 ξ hξ).2 0
   have hp : ∀ q : ℂ[X], DifferentiableOn ℂ (fun ξ : Hyperbolic2.ComplexVec 1 => q.eval (ξ 0)) O := fun q =>
     (q.differentiable.comp (differentiable_apply 0)).differentiableOn
@@ -51,7 +51,7 @@ theorem FiberBasisData.eval_isLocallyBoundedRegular (H : FiberBasisData φ f b u
     IsLocallyBoundedRegular u Δ fun z => x z y := by
   obtain ⟨C, N, hC, hy⟩ := H.basis.card_weightLevel_sqrt_growth y
   obtain ⟨C', hC', hΔ⟩ := exists_norm_eval_le_poly_bound Δ
-  have hz : ∀ z ∈ u.saturated_of_lift_base univ, ‖x z y‖ ≤ C * (1 + ‖z.1‖ ^ 2) ^ N := fun z hz => (H.point z hz).1 ▸ hy (x z)
+  have hz : ∀ z ∈ u.separableRootLocus univ, ‖x z y‖ ≤ C * (1 + ‖z.1‖ ^ 2) ^ N := fun z hz => (H.point z hz).1 ▸ hy (x z)
   refine ⟨⟨H.eval_isRegular Δ y, N, C' ^ N * C, fun z hz' => ?_⟩, fun β => ⟨1, one_pos, C * (1 + (‖β‖ + 1) ^ 2) ^ N, ?_⟩⟩
   · have h1 := hΔ fun _ => z.1
     have h2 := hz z hz'

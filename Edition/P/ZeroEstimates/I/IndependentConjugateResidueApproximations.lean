@@ -98,7 +98,7 @@ theorem exists_indep_digits_of_good_config : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ �
   set m := (P : ℕ) ^ sc.n with hm
   have hIndep : Indep (fun o γ => X γ o) (fun o α => W α o) := WeightedDigitApproximation.indep_of_nondegenerate_pair hG.nondegeneratePair
   have hLocW : Loc (fun o α => W α o) := hG.nondegeneratePair.1.comp Prod.snd
-  obtain ⟨F, hFSpec, hNondegFQ, hIndependence, hpr⟩ := exists_digit_split_family (σ := ν) (m := m) (fun _ => w.right_independent_of_basis_change 1)
+  obtain ⟨F, hFSpec, hNondegFQ, hIndependence, hpr⟩ := exists_digit_split_family (σ := ν) (m := m) (fun _ => w.galoisConjugateBasis 1)
     (q := AlgNumbers) (X := X) hG.hNondegenerate hLocW hIndep (fun γ => (hb γ).2)
   let e2 : ((γ : ν) → ResidueVector w.D m × (w.D → Fin (AlgNumbers γ / m))) ≃
       (ν → ResidueVector w.D m) × ((γ : ν) → (w.D → Fin (AlgNumbers γ / m))) :=
@@ -111,21 +111,21 @@ theorem exists_indep_digits_of_good_config : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ �
     AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_fst_of_pair (E' := fun o (u : ν) => hFSpec u o) hLocality
   let reductionMap : (L ≃ₐ[ℚ] L) → 𝓞 L →+* ZMod m := fun τ' =>
     (w.reduction_exists P hSp sc.n).comp (MulSemiringAction.toRingHom (L ≃ₐ[ℚ] L) (𝓞 L) τ')
-  have hbij : Function.Bijective (evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap) := w.conjugate_reduction_bijective hSp sc.n
-  refine ⟨fun i o => evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (F i.1 o) i.2, ⟨?_, fun α τ' => ?_⟩, ?_⟩
-  · convert nondegenerate_frame_of_bijective (w.right_independent_of_basis_change 1) reductionMap hbij hF
+  have hbij : Function.Bijective (evalBasisCoords (w.galoisConjugateBasis 1) reductionMap) := w.conjugate_reduction_bijective hSp sc.n
+  refine ⟨fun i o => evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (F i.1 o) i.2, ⟨?_, fun α τ' => ?_⟩, ?_⟩
+  · convert nondegenerate_frame_of_bijective (w.galoisConjugateBasis 1) reductionMap hbij hF
   · have hrd : ∀ a, w.evalOrZero P sc.n a = w.reduction_exists P hSp sc.n a := fun a => by rw [Setup2.evalOrZero, dif_pos hSp]; rfl
     have hg : ∀ a : 𝓞 L, w.evalOrZero P sc.n (τ' • a) = reductionMap τ' a := fun a => by rw [hrd]; rfl
-    have key : ∀ o, lift2 (w.right_independent_of_basis_change 1) (X α o) =
-        lift2 (w.right_independent_of_basis_change 1) (F α o) + (m : ℤ) • ∑ j, ((hFSpec α o j : ℕ) : ℤ) • w.right_independent_of_basis_change 1 j →
-        evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (F α o) τ' = w.evalOrZero P sc.n (τ' • w.galoisIntegerLift 1 (X α) o) := by
+    have key : ∀ o, lift2 (w.galoisConjugateBasis 1) (X α o) =
+        lift2 (w.galoisConjugateBasis 1) (F α o) + (m : ℤ) • ∑ j, ((hFSpec α o j : ℕ) : ℤ) • w.galoisConjugateBasis 1 j →
+        evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (F α o) τ' = w.evalOrZero P sc.n (τ' • w.galoisIntegerLift 1 (X α) o) := by
       intro o ho
       rw [hg, Setup2.galoisIntegerLift, ho, map_add, map_zsmul, residue_integerLift_eq_sum]
       simp only [evalBasisCoords, ZMod.natCast_zmod_val, zsmul_eq_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul,
         add_zero]
-    calc prob (fun o => evalBasisCoords (w.right_independent_of_basis_change 1) reductionMap (F α o) τ' ≠ w.evalOrZero P sc.n (τ' • w.galoisIntegerLift 1 (X α) o))
-        ≤ prob (fun o => lift2 (w.right_independent_of_basis_change 1) (X α o) ≠
-            lift2 (w.right_independent_of_basis_change 1) (F α o) + (m : ℤ) • ∑ j, ((hFSpec α o j : ℕ) : ℤ) • w.right_independent_of_basis_change 1 j) :=
+    calc prob (fun o => evalBasisCoords (w.galoisConjugateBasis 1) reductionMap (F α o) τ' ≠ w.evalOrZero P sc.n (τ' • w.galoisIntegerLift 1 (X α) o))
+        ≤ prob (fun o => lift2 (w.galoisConjugateBasis 1) (X α o) ≠
+            lift2 (w.galoisConjugateBasis 1) (F α o) + (m : ℤ) • ∑ j, ((hFSpec α o j : ℕ) : ℤ) • w.galoisConjugateBasis 1 j) :=
           measureReal_mono (fun o ho h => ho (key o h))
       _ ≤ (Fintype.card w.D : ℝ) * (m : ℝ) / AlgNumbers α := hpr α
       _ ≤ sc.τ / 4 := (hb α).1

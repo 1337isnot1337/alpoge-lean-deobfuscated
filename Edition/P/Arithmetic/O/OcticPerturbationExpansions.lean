@@ -38,7 +38,7 @@ end
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 structure NormalForm2 (C : CurveData K t) (μ φ a δ : A) : Prop where
   hNormSpec4 : IsConstant μ

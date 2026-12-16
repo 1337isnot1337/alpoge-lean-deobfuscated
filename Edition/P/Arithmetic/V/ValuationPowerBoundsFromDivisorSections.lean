@@ -104,7 +104,7 @@ theorem valuation_power_bounds_holds : GapSequenceImplication := by
     obtain ⟨q, hq, hqNe16, hEq81⟩ := (hMemShiftedImage n).1 hn
     have h1 := hpos q hq hqNe16
     have hGluing3 := hC.gluingBound L K q hqNe16
-    have hle := DivisorSectionExistence.le_degree_of_nonneg (isBetweenAt_of_affine L q + ((2 : ℤ) • X.K + E)) (fun Q => by
+    have hle := DivisorSectionExistence.le_degree_of_nonneg (principalDivisor L q + ((2 : ℤ) • X.K + E)) (fun Q => by
         have := (Q.upperTail_iff_of_ne_zero hqNe16).1 ((hmem q).1 hq Q)
         rw [Finsupp.add_apply, principal_divisor_apply2 hC.finiteSupport2 hqNe16]
         linarith) P
@@ -142,7 +142,7 @@ theorem valuation_power_bounds_holds : GapSequenceImplication := by
     obtain ⟨ω, hω, hOmegaNeZero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hK0
     have hOmegaSpec := (hI L K X.K ω).1 hω
     have hGluing3 := hC.gluingBound L K ω hOmegaNeZero
-    have hle := DivisorSectionExistence.le_degree_of_nonneg (isBetweenAt_of_affine L ω + X.K) (fun Q => by
+    have hle := DivisorSectionExistence.le_degree_of_nonneg (principalDivisor L ω + X.K) (fun Q => by
         have := (Q.upperTail_iff_of_ne_zero hOmegaNeZero).1 (hOmegaSpec Q)
         rw [Finsupp.add_apply, principal_divisor_apply2 hC.finiteSupport2 hOmegaNeZero]
         linarith) P

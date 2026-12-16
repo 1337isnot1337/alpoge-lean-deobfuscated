@@ -59,7 +59,7 @@ theorem local_generator_construction : LocalComparisonStep := by
   have hG' : ∀ β, (∏ j, branchGenerator2 M (s' j) ^ m j) β = ∏ j, branchGenerator2 M (s' j) β ^ m j := fun β => by simp
   generalize (∏ j, branchGenerator2 M (s' j) ^ m j) = G' at p1 p2 hG'
   rw [← p2] at hE
-  have hz : sectionDivisor Ω s σ = isBetweenAt_of_affine Ω σ + negativeWeightDivisor M (branchGenerator2 M s) := by rw [g2, sectionDivisor]
+  have hz : sectionDivisor Ω s σ = principalDivisor Ω σ + negativeWeightDivisor M (branchGenerator2 M s) := by rw [g2, sectionDivisor]
   have hc0 : b.1 (c b) ≠ 0 := (map_ne_zero _).2 (hc b).1
   have hmem : (c b)⁻¹ • φ ∈ integralSections M G' := fun β => by
     refine (((l.rings L Ω F t ht X b S M hM).2 β).2.2.1 _).2 fun V hV hO => ?_

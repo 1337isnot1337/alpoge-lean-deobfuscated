@@ -21,15 +21,15 @@ theorem exists_refined_uniform_residues {K M : ComplexSubfield} [NumberField K] 
   have rr : ∀ a, reindexRat q.symm (reindexRat q a) = a := reindex_rat_symm_cancel q.symm
   have l₁ : IsPeriodLinear (fourfoldBlockDiagonal W) (blockDiagonal' fun _ : Fin 4 => W) (reindexRat q.symm) := by
     simpa [fourfoldBlockDiagonal, q] using period_compat_submatrix_equiv q.symm (fourfoldBlockDiagonal W)
-  have mem : ∀ a ∈ Torsion5.intLattice _, ∀ k, consequence_of_common_and_shared k (reindexRat q.symm a) ∈ Torsion5.intLattice _ := fun a o => mem_intLattice_iff_blocks.1 (reindex_rat_mem_lattice q.symm o)
-  refine ⟨fun x => φ x.2 ∘ₗ consequence_of_common_and_shared x.1 ∘ₗ reindexRat q.symm, ⟨z.exists_model_with_given_periods, siegel_reindex q (siegel_blockDiagonal fun _ => z.sg), ⟨fun x => period_compatible_comp
+  have mem : ∀ a ∈ Torsion5.intLattice _, ∀ k, blockProj k (reindexRat q.symm a) ∈ Torsion5.intLattice _ := fun a o => mem_intLattice_iff_blocks.1 (reindex_rat_mem_lattice q.symm o)
+  refine ⟨fun x => φ x.2 ∘ₗ blockProj x.1 ∘ₗ reindexRat q.symm, ⟨z.exists_model_with_given_periods, siegel_reindex q (siegel_blockDiagonal fun _ => z.sg), ⟨fun x => period_compatible_comp
     (period_compatible_comp l₁ (period_compatible_proj x.1)) (z.iso.lin x.2), fun a b => ?_, z.iso.3, fun x a o => z.iso.4 _ _ (mem a o _)⟩,
     fun x => ?_, fun a o => ?_, fun a o x => z.up _ (mem a o _) _⟩, fun γ ⟨f, c, c0, k⟩ => ⟨f, c, c0, fun N U d u => ?_⟩⟩
   · rw [Fintype.sum_prod_type, ← rat_pairing_reindex q.symm a b, ratSymp_eq_sum_blocks]
     exact Finset.sum_congr rfl fun k _ => z.iso.2 _ _
   · choose a ha using fun k => z.jet_block_map_eq_top fun i => x (k, i)
-    exact ⟨reindexRat q (exists_glue_of_local a), fun y => (congrArg (fun b => φ y.2 (consequence_of_common_and_shared y.1 b)) (rr _)).trans (ha y.1 y.2)⟩
-  · simpa only [reindex_rat_symm_cancel] using reindex_rat_mem_lattice q (mem_intLattice_iff_blocks.2 fun k => z.low (consequence_of_common_and_shared k (reindexRat q.symm a)) fun i => o (k, i))
+    exact ⟨reindexRat q (ratCharOfBlocks a), fun y => (congrArg (fun b => φ y.2 (blockProj y.1 b)) (rr _)).trans (ha y.1 y.2)⟩
+  · simpa only [reindex_rat_symm_cancel] using reindex_rat_mem_lattice q (mem_intLattice_iff_blocks.2 fun k => z.low (blockProj k (reindexRat q.symm a)) fun i => o (k, i))
   obtain ⟨U', u₁, hU⟩ := k N U d u
   refine ⟨reindexRat q ∘ₗ blockEndomorphism (fun _ => U') ∘ₗ reindexRat q.symm, fun x a => ?_, fun a o => ?_⟩
   · simp only [LinearMap.comp_apply, rr, proj_block_map, u₁]

@@ -25,7 +25,7 @@ theorem card_index_eq_finrank3 : (Fintype.card h.D : ℝ) = (Module.finrank ℚ 
 
 theorem exists_idealCoverBound : ∃ c : ℝ, ∀ supportedSet ≥ c, h.idealCoverBound supportedSet := by
   classical
-  choose C hCLower5 hC using fun τ : L ≃ₐ[ℚ] L => exists_small_coord_rep_mod_ideal L (h.right_independent_of_basis_change τ)
+  choose C hCLower5 hC using fun τ : L ≃ₐ[ℚ] L => exists_small_coord_rep_mod_ideal L (h.galoisConjugateBasis τ)
   refine ⟨∑ τ, C τ, fun supportedSet hExpNonneg3 τ 𝔞 hNeBot4 x => ?_⟩
   obtain ⟨y, hy, hyb⟩ := hC τ 𝔞 hNeBot4 x
   refine ⟨y, hy, fun j => (hyb j).trans ?_⟩
@@ -35,9 +35,9 @@ theorem exists_idealCoverBound : ∃ c : ℝ, ∀ supportedSet ≥ c, h.idealCov
 
 theorem exists_houseCoordComparable : ∃ c : ℝ, ∀ supportedSet ≥ c, h.houseCoordComparable supportedSet := by
   classical
-  choose c hc0 hc using fun τ : L ≃ₐ[ℚ] L => exists_basis_coord_le_mul_house (L := L) (h.right_independent_of_basis_change τ)
-  set K : (L ≃ₐ[ℚ] L) → ℝ := fun τ => c τ + ∑ j, house ((h.right_independent_of_basis_change τ j : 𝓞 L) : L) with hK
-  have hHouseSumNonneg : ∀ τ, 0 ≤ ∑ j, house ((h.right_independent_of_basis_change τ j : 𝓞 L) : L) := fun τ =>
+  choose c hc0 hc using fun τ : L ≃ₐ[ℚ] L => exists_basis_coord_le_mul_house (L := L) (h.galoisConjugateBasis τ)
+  set K : (L ≃ₐ[ℚ] L) → ℝ := fun τ => c τ + ∑ j, house ((h.galoisConjugateBasis τ j : 𝓞 L) : L) with hK
+  have hHouseSumNonneg : ∀ τ, 0 ≤ ∑ j, house ((h.galoisConjugateBasis τ j : 𝓞 L) : L) := fun τ =>
     Finset.sum_nonneg fun j _ => house_nonneg _
   have hK0 : ∀ τ, 0 ≤ K τ := fun τ => add_nonneg (hc0 τ) (hHouseSumNonneg τ)
   refine ⟨∑ τ, K τ, fun supportedSet hExpNonneg3 τ a => ⟨fun j => ?_, ?_⟩⟩
@@ -45,19 +45,19 @@ theorem exists_houseCoordComparable : ∃ c : ℝ, ∀ supportedSet ≥ c, h.hou
     have hcc : c τ ≤ supportedSet := le_trans (by simp only [hK]; linarith [hHouseSumNonneg τ]) hKc
     exact (hc τ a j).trans (mul_le_mul_of_nonneg_right hcc (house_nonneg _))
   · have hKc : K τ ≤ supportedSet := (Finset.single_le_sum (fun τ _ => hK0 τ) (Finset.mem_univ τ)).trans hExpNonneg3
-    have hHouseSumLe : ∑ j, house ((h.right_independent_of_basis_change τ j : 𝓞 L) : L) ≤ supportedSet :=
+    have hHouseSumLe : ∑ j, house ((h.galoisConjugateBasis τ j : 𝓞 L) : L) ≤ supportedSet :=
       le_trans (by simp only [hK]; linarith [hc0 τ]) hKc
-    have ha : (h.right_independent_of_basis_change τ).equivFun.symm (fun j => (h.right_independent_of_basis_change τ).repr a j) = a :=
-      (h.right_independent_of_basis_change τ).equivFun.symm_apply_apply a
-    have h1 := house_basis_equivFun_symm_le (L := L) (h.right_independent_of_basis_change τ) (fun j => (h.right_independent_of_basis_change τ).repr a j)
+    have ha : (h.galoisConjugateBasis τ).equivFun.symm (fun j => (h.galoisConjugateBasis τ).repr a j) = a :=
+      (h.galoisConjugateBasis τ).equivFun.symm_apply_apply a
+    have h1 := house_basis_equivFun_symm_le (L := L) (h.galoisConjugateBasis τ) (fun j => (h.galoisConjugateBasis τ).repr a j)
     rw [ha] at h1
     refine h1.trans ?_
-    calc ∑ j, |((h.right_independent_of_basis_change τ).repr a j : ℝ)| * house ((h.right_independent_of_basis_change τ j : 𝓞 L) : L)
-        ≤ ∑ j, |((h.right_independent_of_basis_change τ).repr a j : ℝ)| * supportedSet := by
+    calc ∑ j, |((h.galoisConjugateBasis τ).repr a j : ℝ)| * house ((h.galoisConjugateBasis τ j : 𝓞 L) : L)
+        ≤ ∑ j, |((h.galoisConjugateBasis τ).repr a j : ℝ)| * supportedSet := by
           gcongr with j
-          exact (Finset.single_le_sum (fun i _ => house_nonneg ((h.right_independent_of_basis_change τ i : 𝓞 L) : L))
+          exact (Finset.single_le_sum (fun i _ => house_nonneg ((h.galoisConjugateBasis τ i : 𝓞 L) : L))
             (Finset.mem_univ j)).trans hHouseSumLe
-      _ = supportedSet * ∑ j, (|(h.right_independent_of_basis_change τ).repr a j| : ℝ) := by
+      _ = supportedSet * ∑ j, (|(h.galoisConjugateBasis τ).repr a j| : ℝ) := by
           rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by push_cast; ring
 
 theorem exists_shortGeneratorBound : ∃ (m0 : ℕ) (c : ℝ), 0 < m0 ∧ ∀ supportedSet ≥ c, h.shortGeneratorBound supportedSet m0 := by

@@ -63,7 +63,7 @@ variable {w : Setup2 L} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {c :
   {AlgNumbers : σ₀ ⊕ Unit → ℕ} [∀ γ, NeZero (AlgNumbers γ)] {C : Type} [Fintype C] [DecidableEq C]
   {p : Place2 L} (D : SphereCapData w sc g c σ₀ bound12 indexType2 N AlgNumbers C p)
 
-theorem weighted_sum_empty_eq_base_moment (t : ℝ) (hScalarCondition : 0 ≤ t) (ht : t ≤ D.lo) : D.transfer16.product_le_sections t ∅ = t * D.transfer16.betaScale2 * D.baseWeightMass := by
+theorem weighted_sum_empty_eq_base_moment (t : ℝ) (hScalarCondition : 0 ≤ t) (ht : t ≤ D.lo) : D.transfer16.truncatedProfileSum t ∅ = t * D.transfer16.betaScale2 * D.baseWeightMass := by
   have hScaleNonneg : 0 ≤ D.transfer16.betaScale2 := le_trans g.betaPos.le D.transfer16.betaLower
   have hint : ∀ i m, IntegrableOn (fun μ : ℝ => (D.transfer16.a i m μ : ℝ) / μ) (Set.Ioi 0) := fun i m =>
     integrableOn_div_of_bandConstant (D.transfer16.nonneg6 i) (D.transfer16.le_one i) (D.transfer16.toBoundedStep i).1 m
@@ -93,7 +93,7 @@ theorem weighted_sum_empty_eq_base_moment (t : ℝ) (hScalarCondition : 0 ≤ t)
   rw [Finset.sum_sub_distrib] at hdiff
   have hBScaledEq : ∀ i, totalWeight5 sc.n (D.transfer16.b i) = D.transfer16.betaScale2 * totalWeight5 sc.n (D.transfer16.a i) := fun i =>
     totalWeight_const_mul sc.n hScaleNonneg (D.transfer16.a i)
-  unfold ProfilePerturbationData.product_le_sections SphereCapData.baseWeightMass
+  unfold ProfilePerturbationData.truncatedProfileSum SphereCapData.baseWeightMass
   rw [hsum, Finset.sum_empty, mul_zero, add_zero]
   simp only [hBScaledEq]
   rw [← Finset.mul_sum]

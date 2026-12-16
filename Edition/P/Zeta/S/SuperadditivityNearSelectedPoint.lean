@@ -64,8 +64,8 @@ private theorem embed_group_smul (g : finiteRenamingGroup CoordSlot) (x : h.W.M.
 
 private theorem relBusemann_group_invariant (g : finiteRenamingGroup CoordSlot) {Λ : (h.matrixBlock p).T.toMeasuredLattice.X} (hΛ : (h.localAction p).actOnChains g Λ = Λ)
     (x : h.W.M.F) (n : (h.matrixBlock p).T.toMeasuredLattice.X) :
-    (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components Λ (g • x) ((h.localAction p).actOnChains g n) =
-      (IntegralModelData.rayGeometry (h.matrixBlock p)).auxiliary_structure_of_components Λ x n := by
+    (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference Λ (g • x) ((h.localAction p).actOnChains g n) =
+      (IntegralModelData.rayGeometry (h.matrixBlock p)).busemannDifference Λ x n := by
   have e1 := Pairing4.pairing_action_invariant h p g x n
   have e2 := Pairing4.pairing_action_invariant h p g x Λ
   rw [hΛ] at e2
@@ -94,9 +94,9 @@ private theorem volume_translate_eq_zero_of_volume_eq_zero (s : SumProductState 
 
 private theorem abs_sub_pairing_le_dist_mul_dist {𝔏 X : Type*} [CompleteValuedLattice 𝔏] [MetricSpace X] (S : BusemannSystem 𝔏 X) {Λ M : X}
     (hΛ : Λ ∈ S.Z) (hM : M ∈ S.Z) {a a' : Filtration2 𝔏} (ha : HasZeroFirstMoment a) (ha' : HasZeroFirstMoment a') :
-    |S.auxiliary_structure_of_components Λ a M - S.auxiliary_structure_of_components Λ a' M| ≤ dist a a' * dist M Λ := by
+    |S.busemannDifference Λ a M - S.busemannDifference Λ a' M| ≤ dist a a' * dist M Λ := by
   have e := S.mixed_difference_bound M hM Λ hΛ a a' ha ha'
-  unfold BusemannSystem.auxiliary_structure_of_components
+  unfold BusemannSystem.busemannDifference
   convert e using 2
   ring
 
@@ -130,7 +130,7 @@ theorem sup2 (U : LocalApproximationData h p ℓ A ρ o) {γ : ℝ}
   obtain ⟨σ, hSigma, hScaledAdmissible, weights, hWeightsSpec, -, hSigmaMulLower⟩ := exists_fixing_shift_to_fresh_support U.s J₀ hJ₀ hIJ.symm
   set Λ := U.s.point2 with hLambdaDef
   set M := (h.localAction p).actOnChains σ ((h.localAction p).actOnChains (copyIndex k) (translateWitt U.s.point_to_model_spec.2 m)) with hM
-  have hb : ∀ x : h.W.M.F, U.s.toReductionData7.b x m = S.auxiliary_structure_of_components Λ (σ • φ (k • x)) M := by
+  have hb : ∀ x : h.W.M.F, U.s.toReductionData7.b x m = S.busemannDifference Λ (σ • φ (k • x)) M := by
     intro x
     rw [U.s.selectedShiftedBase_b_eq x hm, hM, relBusemann_group_invariant σ hSigma, hφ, embed_group_smul, relBusemann_group_invariant (copyIndex k) (actOn_copyHom_fixes_point U.s k)]
   have hMemZ2 : M ∈ S.Z := by

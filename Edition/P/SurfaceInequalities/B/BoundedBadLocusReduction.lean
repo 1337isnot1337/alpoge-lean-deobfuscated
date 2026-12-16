@@ -61,7 +61,7 @@ theorem bounded_bad_locus_reduction : PlaceCombinedReduction := by
   have hRNonneg : (0 : ℝ) ≤ R l * logAbsNorm l := by positivity
   have e1 : v (up (P.π l / P.p l)) = Real.exp (t * P.ramificationIndex l) := by
     rw [e, PrimeUniformizerData.ramificationIndex, Real.rpow_def_of_pos (by rw [map_div₀]; exact div_pos (P.place_uniformizer_pos l) (P.place_prime_pos l)), mul_comm]
-  have all : exists_prime_valuation_of_not_integral v b u r ≤ t * (P.ramificationIndex l + logAbsNorm l) := by
+  have all : logSupDividedDifferenceDet v b u r ≤ t * (P.ramificationIndex l + logAbsNorm l) := by
     refine p2.trans (p1 _ (by positivity) fun a π => ?_)
     have e2 : v (P.p l) = Real.exp (-(t * (P.ramificationIndex l + logAbsNorm l))) := by
       have := e (P.p l)
@@ -91,7 +91,7 @@ theorem bounded_bad_locus_reduction : PlaceCombinedReduction := by
   swap
   · have h1 := hS0Bound l hLMem9 v ha
     have h2 := hBase.unit F P s r b u η v l hLogNonneg.points hmo ha h1
-    have h3 : exists_prime_valuation_of_not_integral v b u r ≤ t * P.ramificationIndex l := p2.trans (p1 _ (by positivity) fun a π => by
+    have h3 : logSupDividedDifferenceDet v b u r ≤ t * P.ramificationIndex l := p2.trans (p1 _ (by positivity) fun a π => by
       by_cases hπ : π.1 = π.2
       · simp [dividedDifference4, hπ, (Real.exp_pos _).le]
       · rw [dividedDifference4, map_div₀, h1.2 _ _ hπ, div_one, ← e1, sub_eq_add_neg]

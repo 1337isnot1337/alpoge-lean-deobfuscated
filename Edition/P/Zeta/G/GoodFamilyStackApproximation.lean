@@ -213,14 +213,14 @@ theorem exists_good_family_stack_approx (hH : BandApproximantExists) (hT : ZetaT
         _ ≤ R₀ := hScaledHGSqLeR
     have h3 : modulus5 ≤ R₀ := by exact_mod_cast h2
     exact h3.trans (Nat.le_mul_of_pos_left R₀ hOneLeCardSigma)
-  have hFamilyWithin : ∀ a, (WeightSystem.exists_weights_halve_of_truncate (g a)).withinBounds m 0 (topScaleIndex η) := fun a =>
+  have hFamilyWithin : ∀ a, (WeightSystem.indicatorBelow (g a)).withinBounds m 0 (topScaleIndex η) := fun a =>
     WeightedStackEstimates.within_bounds_of_exp_support2 hEta (fun k => hSize.1 a k) (fun k => hSize.2 a k)
   have hComponentCondition : ∀ α : σ₀ × Fin (r + 1), (weightedBandProfile r (g α.1) α.2).withinBounds m 0 (topScaleIndex η) := fun α =>
     WeightedStackEstimates.layer_profile_within_bounds hEta hr1 (fun k => hSize.1 α.1 k) (fun k => hSize.2 α.1 k) α.2
   have hFc := hF c hcF Θ B x w sc h η (Fintype.card (σ₀ × Fin (r + 1))) m q' hS hSt hmn hYPowMulLeQPrime
-  have J : ∀ a, w.VanishingWeights sc q ((WeightSystem.exists_weights_halve_of_truncate (g a)).toBoundedStep h η) := fun a =>
+  have J : ∀ a, w.VanishingWeights sc q ((WeightSystem.indicatorBelow (g a)).toBoundedStep h η) := fun a =>
     Classical.choice ((hFc _ (hFamilyWithin a)).2 q hQPrimeLeQ hLogQLeT)
-  have hEachApproximation : ∀ a, w.VanishingWeights sc Q ((WeightSystem.exists_weights_halve_of_truncate (g a)).toBoundedStep h η) := fun a =>
+  have hEachApproximation : ∀ a, w.VanishingWeights sc Q ((WeightSystem.indicatorBelow (g a)).toBoundedStep h η) := fun a =>
     Classical.choice ((hFc _ (hFamilyWithin a)).2 Q hQPrimeLeBigQ hLogBigQLeT)
   have J₀ : ∀ α : σ₀ × Fin (r + 1), w.VanishingWeights sc q' ((weightedBandProfile r (g α.1) α.2).toBoundedStep h η) := fun α =>
     Classical.choice ((hFc _ (hComponentCondition α)).2 q' le_rfl hLogQPrimeLeT)
@@ -269,7 +269,7 @@ theorem exists_good_family_stack_approx (hH : BandApproximantExists) (hT : ZetaT
       (ZetaTheory.Filter.combineNodes (Real.toNNReal (2 / 5 * h)) (Fintype.card σ₀ * R₀) fun v =>
         GradedFlag.pushNodeFamily (fun _ : σ₀ × Fin (r + 1) => q') v 0 (descendingWeightedStack r (StructuralData.stack fun a => (J a).toRationalApproximantFamily.toStructuralData)))
       (3 * (4 * (r * Real.sqrt (r + 1) * errorBound) + 2 / (2 / 5 * h))) := by
-    have h0 := ControlledApprox.smul 3 (ControlledApprox.saturated_of_lift_base ZetaTheory.Filter.three_injective hCert (by norm_num) hScaledHPos (Fintype.card σ₀ * R₀) hEachControlledApprox)
+    have h0 := ControlledApprox.smul 3 (ControlledApprox.averagedStructuralData ZetaTheory.Filter.three_injective hCert (by norm_num) hScaledHPos (Fintype.card σ₀ * R₀) hEachControlledApprox)
     refine controlledApprox_mono h0 (le_of_eq ?_)
     rw [hϖ]
     norm_num

@@ -90,14 +90,14 @@ def combinedGrowthBound (M n : ℕ) : ℕ := combinedParameterBound M n ^ 2 + 10
     parameterProductMaximum M n + 11 * n + 20 + 10 ^ 30
 def LatticeExpr (M n : ℕ) : ℕ := 3 ^ combinedGrowthBound M n
 
-def growthBoundsFromScaleThreshold : Prop := ∀ (M n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J → ten_pow_eight_le_T ≤ Real.log J ∧
+def growthBoundsFromScaleThreshold : Prop := ∀ (M n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J → tThreshold ≤ Real.log J ∧
   10 ^ 6 * ((hWMeasurable M n : ℝ) + 1) ^ 3 ≤ Real.log J ∧ Real.log J ^ (exponentialParameterOffset M n * hEq7 n) ≤ J ∧
   ∀ c₀ : ℝ, c₀ ≤ M → ContainsSpecialLinear2 n (exponentialParameterOffset M n) (parameterProductMaximum M n) c₀ J (Real.log J)
 
 def plainLimitDataAboveThreshold : Prop := ∀ {A : ArithmeticModel} (d : DegreeTheory A) (c₀ : ℝ) (M : ℕ), d.DegreeEstimates c₀ → c₀ ≤ M →
   ∀ (n : ℕ) (J : ℝ), (LatticeExpr M n : ℝ) ≤ J →
     ∃ W : Setup2 d n, W.J = J ∧ W.c₀ = c₀ ∧ W.b = exponentialParameterOffset M n ∧ W.C = parameterProductMaximum M n ∧
-        W ∈ {W : Setup2 d n | ten_pow_eight_le_T ≤ W.t}
+        W ∈ {W : Setup2 d n | tThreshold ≤ W.t}
 
 def CenteredCoordApproxCertificateExistence : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (W :
     Setup2 d n) (j : Fin n) (z : ℝ),
@@ -176,7 +176,7 @@ def FrobeniusDataOfScaleEstimates : Prop := primeIntervalSelection → SingleCoo
 def frobeniusParameterErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S :
     PrimePowerApproximationData d n) (b C : ℕ) (J t : ℝ), ParameterSet S b J t →
   ContainsSpecialLinear2 n b C S.c₀ J t → S.levelBounds3 ≤ 5 * J ^ 5 ∧ S.translateWitt ≤ 3 * J ^ (-7 / 8 : ℝ) ∧
-    ∀ p : ℝ, 0 ≤ p → p ≤ 2 * J ^ (-1 / 3 : ℝ) → S.conditionalEntropy_le_error_bound p ≤ S.lam / t ^ 6
+    ∀ p : ℝ, 0 ≤ p → p ≤ 2 * J ^ (-1 / 3 : ℝ) → S.entropyErrorBound p ≤ S.lam / t ^ 6
 
 def limitEstimateLaws : Prop :=
   linearApproachMonotonicity ∧ linearApproachProduct ∧ linearApproachSum ∧ linearApproachPower ∧

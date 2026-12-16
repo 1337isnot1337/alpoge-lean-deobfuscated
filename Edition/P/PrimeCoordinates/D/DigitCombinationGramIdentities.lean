@@ -53,47 +53,47 @@ namespace DigitCombination
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {n : ℕ} {η : ℝ} {Λ : Finset ℝ}
   (T : ∀ l : Λ, IntervalDimensionModel D n η l) {σ : Type} [Fintype σ]
 
-def trivial_of_quartic_vanish (E : σ → SampleDomain → ZMod (p ^ n)) (a : σ × Λ × Fin n → ℝ≥0) : W.M.F :=
+def generatorCombination (E : σ → SampleDomain → ZMod (p ^ n)) (a : σ × Λ × Fin n → ℝ≥0) : W.M.F :=
   coneSum Finset.univ fun α => weightedGeneratorSum T (fun q => a (α, q)) (E α)
 
 theorem combination_unit (E : SampleDomain → ZMod (p ^ n)) (a : Unit × Λ × Fin n → ℝ≥0) :
-    trivial_of_quartic_vanish T (fun _ : Unit => E) a = weightedGeneratorSum T (fun q => a ((), q)) E := by
-  simp [trivial_of_quartic_vanish, coneSum, Finset.univ_unique]
+    generatorCombination T (fun _ : Unit => E) a = weightedGeneratorSum T (fun q => a ((), q)) E := by
+  simp [generatorCombination, coneSum, Finset.univ_unique]
 variable [DecidableEq σ] [W.IsDense] (h : SeparatedWindows p η Λ) {E : σ → SampleDomain → ZMod (p ^ n)}
   (hE : Uniform2 fun ω α => E α ω)
 include h hE
 
 theorem exists_flat_subcone_combination : ∃ ℒ : Set W.M.F, FlatSubcone ℒ ∧ (∀ α a, weightedGeneratorSum T a (E α) ∈ ℒ) ∧
     (∀ x ∈ ℒ, InFixedPolar x ∧ Invariant2 (fun ω α => E α ω) x) ∧
-    ∀ a b, pairing2 (trivial_of_quartic_vanish T E a) (trivial_of_quartic_vanish T E b) = ∑ α, pairing2 (weightedGeneratorSum T (fun q => a (α, q)) (E α))
+    ∀ a b, pairing2 (generatorCombination T E a) (generatorCombination T E b) = ∑ α, pairing2 (weightedGeneratorSum T (fun q => a (α, q)) (E α))
       (weightedGeneratorSum T (fun q => b (α, q)) (E α)) := by
   have hU := (nondegenerate_family_iff.1 hE).1
   obtain ⟨ℒ, fl, sub, hN, hip⟩ := exists_common_flat_subcone (nondegenerate_family_iff.1 hE).2
     (fun α => cone_flat T (hU α) h) fun α _ hx => mem_cone_polar_and_fixed (hU α) h hx
   exact ⟨ℒ, fl, fun α a => sub α (weighted_sum_mem T (E α) a), hN, fun a b =>
     hip _ _ (fun α => weighted_sum_mem T (E α) _) fun α => weighted_sum_mem T (E α) _⟩
-theorem cone_add_eq_join (a b : σ × Λ × Fin n → ℝ≥0) : trivial_of_quartic_vanish T E (a + b) = trivial_of_quartic_vanish T E a ⊞₂ trivial_of_quartic_vanish T E b := by
+theorem cone_add_eq_join (a b : σ × Λ × Fin n → ℝ≥0) : generatorCombination T E (a + b) = generatorCombination T E a ⊞₂ generatorCombination T E b := by
   obtain ⟨ℒ, fl, mem, -⟩ := exists_flat_subcone_combination T h hE
-  unfold trivial_of_quartic_vanish
+  unfold generatorCombination
   rw [← fl.finsetBoxSum_box (fun α _ => mem α _) fun α _ => mem α _]
   exact finsetBoxSum_congr fun α _ => weightedGeneratorSum_add T ((nondegenerate_family_iff.1 hE).1 α) h _ _
-theorem gram_combination (a b : σ × Λ × Fin n → ℝ≥0) : pairing2 (trivial_of_quartic_vanish T E a) (trivial_of_quartic_vanish T E b) =
+theorem gram_combination (a b : σ × Λ × Fin n → ℝ≥0) : pairing2 (generatorCombination T E a) (generatorCombination T E b) =
     ∑ α, ∑ l, ∑ j, ∑ j', (a (α, l, j) * b (α, l, j') : ℝ) * (min (j : ℕ) j' + 1) * dyadicScale η := by
   obtain ⟨-, -, -, -, hip⟩ := exists_flat_subcone_combination T h hE
   rw [hip]
   exact Finset.sum_congr rfl fun α _ => gram_weightedGeneratorSums T ((nondegenerate_family_iff.1 hE).1 α) h _ _
 theorem combination_restrict {τ : Type} [Fintype τ] (i : τ ↪ σ) {a : σ × Λ × Fin n → ℝ≥0}
     (ha : ∀ q, q.1 ∉ Set.range i → a q = 0) :
-    trivial_of_quartic_vanish T E a = trivial_of_quartic_vanish T (E ∘ i) fun q => a (i q.1, q.2) := by
+    generatorCombination T E a = generatorCombination T (E ∘ i) fun q => a (i q.1, q.2) := by
   obtain ⟨ℒ, fl, mem, -⟩ := exists_flat_subcone_combination T h hE
   refine fl.finsetBoxSum_embedding i (fun α => mem α _) fun α hα => ?_
   rw [show (fun q => a (α, q)) = 0 from funext fun q => ha (α, q) hα]
   exact digit_combination_zero T (E α)
 theorem combination_inFixedPolar_fixed (a : σ × Λ × Fin n → ℝ≥0) :
-    InFixedPolar (trivial_of_quartic_vanish T E a) ∧ Invariant2 (fun ω α => E α ω) (trivial_of_quartic_vanish T E a) := by
+    InFixedPolar (generatorCombination T E a) ∧ Invariant2 (fun ω α => E α ω) (generatorCombination T E a) := by
   obtain ⟨ℒ, fl, mem, hN, -⟩ := exists_flat_subcone_combination T h hE
   exact hN _ (fl.finsetBoxSum_mem fun α _ => mem α _)
-theorem weighted_sum_split_two_coords {α γ : σ} (e : α ≠ γ) (a : σ × Λ × Fin n → ℝ≥0) : trivial_of_quartic_vanish T E a =
+theorem weighted_sum_split_two_coords {α γ : σ} (e : α ≠ γ) (a : σ × Λ × Fin n → ℝ≥0) : generatorCombination T E a =
     (weightedGeneratorSum T (fun q => a (α, q)) (E α) ⊞₂ weightedGeneratorSum T (fun q => a (γ, q)) (E γ)) ⊞₂
       coneSum ((Finset.univ.erase α).erase γ) fun δ => weightedGeneratorSum T (fun q => a (δ, q)) (E δ) := by
   obtain ⟨ℒ, fl, mem, -⟩ := exists_flat_subcone_combination T h hE
@@ -117,8 +117,8 @@ theorem nondegenerate_update_of_injective {α γ : σ} (e : α ≠ γ) (β : (ZM
 theorem cone_update_eq (a : σ × Λ × Fin n → ℝ≥0) {α γ : σ} (β : (ZMod (p ^ n))ˣ) (χ : ZMod (p ^ n))
     (i : Fin 2) (e : α ≠ γ)
     (ha : ∀ l m, upperTailAggregate (fun q => a (α, q)) l (m + i) ≤ upperTailAggregate (fun q => a (γ, q)) l m) :
-    trivial_of_quartic_vanish T (Function.update E α fun ω => β * E α ω + (p : ZMod (p ^ n)) ^ (i : ℕ) * χ * E γ ω) a =
-      trivial_of_quartic_vanish T E a := by
+    generatorCombination T (Function.update E α fun ω => β * E α ω + (p : ZMod (p ^ n)) ^ (i : ℕ) * χ * E γ ω) a =
+      generatorCombination T E a := by
   have hp2 : Uniform2 (pair2 (fun ω => β * E α ω) (E γ)) := by
     simpa using nondegenerate_update_unimodular (MixedLift.nondegenerate_fin_two_iff_pair hE e) β 0
   have sh := weightedGeneratorSum_taggedSlot T h i χ ha _ _ hp2
@@ -130,8 +130,8 @@ theorem cone_update_eq (a : σ × Λ × Fin n → ℝ≥0) {α γ : σ} (β : (Z
     rw [Function.update_of_ne (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hδ))]
 theorem digit_combination_decomposition {Δ : Type} {Z : SampleDomain → Δ} (ind : Indep (fun ω α => E α ω) Z)
     (a b : σ × Λ × Fin n → ℝ≥0) {y y' : W.M.F} (hy : Invariant2 Z y) (hy' : Invariant2 Z y') :
-    dist (trivial_of_quartic_vanish T E a ⊞₂ y) (trivial_of_quartic_vanish T E b ⊞₂ y') ^ 2 =
-      dist (trivial_of_quartic_vanish T E a) (trivial_of_quartic_vanish T E b) ^ 2 + dist y y' ^ 2 := by
+    dist (generatorCombination T E a ⊞₂ y) (generatorCombination T E b ⊞₂ y') ^ 2 =
+      dist (generatorCombination T E a) (generatorCombination T E b) ^ 2 + dist y y' ^ 2 := by
   have hU := (nondegenerate_family_iff.1 hE).1
   have d := fun {y y' : W.M.F} (hy : Invariant2 Z y) (hy' : Invariant2 Z y') => (indep_sum_with_extra_factor (nondegenerate_family_iff.1 hE).2 ind
     (fun α => (cone_flat T (hU α) h).toClosedCone) (fun α _ hx => mem_cone_polar_and_fixed (hU α) h hx)
@@ -139,15 +139,15 @@ theorem digit_combination_decomposition {Δ : Type} {Z : SampleDomain → Δ} (i
     hy hy').2.1
   have d₀ := d (stabilizer_fixed_closed_subcone Z).1.zero (stabilizer_fixed_closed_subcone Z).1.zero
   simp only [box_zero, dist_self] at d₀
-  unfold trivial_of_quartic_vanish
+  unfold generatorCombination
   rw [d hy hy', d₀]
   ring
 private theorem exists_controlledApprox_digitSum (hp : 3 ≤ p) (a : σ × Λ × Fin n → ℝ≥0) :
     ∃ (Ξ : W.M.F) (γ : σ → ℕ → ℝ → ℝ≥0), (∀ α i, isAdmissibleWeight p (γ α i)) ∧
-      ControlledApprox Ξ (trivial_of_quartic_vanish T E a) (coneSum Finset.univ fun α => weighted_digit_sum_mem D n (γ α) (E α)) := by
+      ControlledApprox Ξ (generatorCombination T E a) (coneSum Finset.univ fun α => weighted_digit_sum_mem D n (γ α) (E α)) := by
   rcases n with _ | m
   ·
-    exact ⟨0, 0, fun _ _ => zero_weight_admissible, by simp [trivial_of_quartic_vanish, weightedGeneratorSum, weighted_digit_sum_mem, coneSum, ControlledApprox.refl2]⟩
+    exact ⟨0, 0, fun _ _ => zero_weight_admissible, by simp [generatorCombination, weightedGeneratorSum, weighted_digit_sum_mem, coneSum, ControlledApprox.refl2]⟩
   have hU := (nondegenerate_family_iff.1 hE).1
   have hγ : ∀ α i, isAdmissibleWeight p (∑ q : Λ × Fin (m + 1),
       if i ≤ (q.2 : ℕ) then a (α, q) • windowIndicator η q.1 else 0) := fun α i =>
@@ -163,7 +163,7 @@ private theorem exists_controlledApprox_digitSum (hp : 3 ≤ p) (a : σ × Λ ×
     (by simpa only [one] using fun α => weightedGeneratorSum_controlled T (hU α) h fun q => a (α, q)) hp
   simp only [digit] at hUnitAux
   exact ⟨_, _, hγ, hUnitAux⟩
-theorem gaussian_moment_bound (hp : 3 ≤ p) (a : σ × Λ × Fin n → ℝ≥0) : HasGaussianMoments (trivial_of_quartic_vanish T E a) := by
+theorem gaussian_moment_bound (hp : 3 ≤ p) (a : σ × Λ × Fin n → ℝ≥0) : HasGaussianMoments (generatorCombination T E a) := by
   obtain ⟨Ξ, γ, hγ, hn⟩ := exists_controlledApprox_digitSum T h hE hp a
   obtain ⟨𝒦, flat, mem, -⟩ := D.flat (DigitCombination.nondegenerate_digit_family hE)
   rw [HasGaussianMoments, hn.extendedGroupLaw.1, hn.extendedGroupLaw.2.1]

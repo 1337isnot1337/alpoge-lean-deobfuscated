@@ -35,51 +35,51 @@ private theorem coeffDeriv_mul (u v : K[X][X]) : coeffwiseDerivative2 (u * v) = 
 private theorem coefficient_derivative_constant (f : K[X]) : coeffwiseDerivative2 (C f) = C (derivative f) := by
   ext1 n; rw [coeff_coefficient_derivative2, coeff_C, coeff_C]; split_ifs <;> simp
 
-private theorem curveDeriv_add (G u v : K[X][X]) : cast_finrank_pos G (u + v) = cast_finrank_pos G u + cast_finrank_pos G v := by
-  simp only [cast_finrank_pos, coefficient_derivative_add, derivative_add]; ring
+private theorem curveDeriv_add (G u v : K[X][X]) : jacobianDeterminant G (u + v) = jacobianDeterminant G u + jacobianDeterminant G v := by
+  simp only [jacobianDeterminant, coefficient_derivative_add, derivative_add]; ring
 
-private theorem curveDeriv_sub (G u v : K[X][X]) : cast_finrank_pos G (u - v) = cast_finrank_pos G u - cast_finrank_pos G v := by
-  simp only [cast_finrank_pos, sub_eq_add_neg, coefficient_derivative_add, coeffDeriv_neg, derivative_add, derivative_neg]; ring
+private theorem curveDeriv_sub (G u v : K[X][X]) : jacobianDeterminant G (u - v) = jacobianDeterminant G u - jacobianDeterminant G v := by
+  simp only [jacobianDeterminant, sub_eq_add_neg, coefficient_derivative_add, coeffDeriv_neg, derivative_add, derivative_neg]; ring
 
-private theorem curveDeriv_zero (G : K[X][X]) : cast_finrank_pos G 0 = 0 := by
+private theorem curveDeriv_zero (G : K[X][X]) : jacobianDeterminant G 0 = 0 := by
   have h := curveDeriv_add G 0 0
   rw [add_zero] at h
   linear_combination -h
 
 private theorem curveDeriv_sum (G : K[X][X]) (s : Finset ℕ) (f : ℕ → K[X][X]) :
-    cast_finrank_pos G (∑ i ∈ s, f i) = ∑ i ∈ s, cast_finrank_pos G (f i) := by
+    jacobianDeterminant G (∑ i ∈ s, f i) = ∑ i ∈ s, jacobianDeterminant G (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp only [Finset.sum_empty, curveDeriv_zero]
   | insert j s hj ih => rw [Finset.sum_insert hj, Finset.sum_insert hj, curveDeriv_add, ih]
 
-private theorem curveDeriv_mul (G u v : K[X][X]) : cast_finrank_pos G (u * v) = cast_finrank_pos G u * v + u * cast_finrank_pos G v := by
-  simp only [cast_finrank_pos, coeffDeriv_mul, derivative_mul]; ring
+private theorem curveDeriv_mul (G u v : K[X][X]) : jacobianDeterminant G (u * v) = jacobianDeterminant G u * v + u * jacobianDeterminant G v := by
+  simp only [jacobianDeterminant, coeffDeriv_mul, derivative_mul]; ring
 
-private theorem curveDeriv_self (G : K[X][X]) : cast_finrank_pos G G = 0 := by
-  simp only [cast_finrank_pos]; ring
+private theorem curveDeriv_self (G : K[X][X]) : jacobianDeterminant G G = 0 := by
+  simp only [jacobianDeterminant]; ring
 
-private theorem curveDeriv_C (G : K[X][X]) (f : K[X]) : cast_finrank_pos G (C f) = derivative G * C (derivative f) := by
-  simp only [cast_finrank_pos, coefficient_derivative_constant, derivative_C, mul_zero, sub_zero]
+private theorem curveDeriv_C (G : K[X][X]) (f : K[X]) : jacobianDeterminant G (C f) = derivative G * C (derivative f) := by
+  simp only [jacobianDeterminant, coefficient_derivative_constant, derivative_C, mul_zero, sub_zero]
 
 private theorem curveDeriv_pow_succ (G u : K[X][X]) (k : ℕ) :
-    cast_finrank_pos G (u ^ (k + 1)) = ((k + 1 : ℕ) : K[X][X]) * u ^ k * cast_finrank_pos G u := by
+    jacobianDeterminant G (u ^ (k + 1)) = ((k + 1 : ℕ) : K[X][X]) * u ^ k * jacobianDeterminant G u := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, curveDeriv_mul, ih]; push_cast; ring
 
-private theorem curveDeriv_pow_char (p : ℕ) [Fact p.Prime] [CharP K p] (G u : K[X][X]) : cast_finrank_pos G (u ^ p) = 0 := by
+private theorem curveDeriv_pow_char (p : ℕ) [Fact p.Prime] [CharP K p] (G u : K[X][X]) : jacobianDeterminant G (u ^ p) = 0 := by
   obtain ⟨k, hk⟩ : ∃ k, p = k + 1 := ⟨p - 1, (Nat.succ_pred_eq_of_pos (Fact.out : p.Prime).pos).symm⟩
   have h0 : ((k + 1 : ℕ) : K[X][X]) = 0 := by rw [← hk]; exact CharP.cast_eq_zero _ p
   rw [hk, curveDeriv_pow_succ, h0, zero_mul, zero_mul]
 
-private theorem dvd_curveDeriv_of_dvd2 (G w : K[X][X]) (h : G ∣ w) : G ∣ cast_finrank_pos G w := by
+private theorem dvd_curveDeriv_of_dvd2 (G w : K[X][X]) (h : G ∣ w) : G ∣ jacobianDeterminant G w := by
   obtain ⟨v, rfl⟩ := h
   rw [curveDeriv_mul, curveDeriv_self, zero_mul, zero_add]
   exact dvd_mul_right G _
 
 private theorem curveDeriv_C_mul_X_pow_char_mul (p : ℕ) [Fact p.Prime] [CharP K p] (G : K[X][X]) (f : K[X]) (i : ℕ) :
-    cast_finrank_pos G (C f * X ^ (p * i)) = derivative G * C (derivative f) * X ^ (p * i) := by
+    jacobianDeterminant G (C f * X ^ (p * i)) = derivative G * C (derivative f) * X ^ (p * i) := by
   rw [curveDeriv_mul, curveDeriv_C, show (X : K[X][X]) ^ (p * i) = (X ^ i) ^ p from pow_mul' _ _ _, curveDeriv_pow_char p]
   ring
 
@@ -226,12 +226,12 @@ theorem differential_nondivisibility : differentialNondivisibility := by
     have h0 : ((p : ℕ) : K[X][X]) = 0 := CharP.cast_eq_zero _ p
     rw [hk] at h0; push_cast at h0 ⊢; linear_combination h0
   set u := R * R' ^ (p - 1) * S ^ p with hu
-  have hdu : cast_finrank_pos G u = S ^ p * R' ^ k * (R' * cast_finrank_pos G R - R * cast_finrank_pos G R') := by
+  have hdu : jacobianDeterminant G u = S ^ p * R' ^ k * (R' * jacobianDeterminant G R - R * jacobianDeterminant G R') := by
     rw [hu, hPredEq, curveDeriv_mul, curveDeriv_pow_char p, curveDeriv_mul, curveDeriv_pow_succ]
-    linear_combination (R * R' ^ k * cast_finrank_pos G R' * S ^ p) * hcast
-  have hGDvd : G ∣ cast_finrank_pos G u - derivative G * htPos2 p * C n ^ p := by
-    have e : cast_finrank_pos G u - derivative G * htPos2 p * C n ^ p =
-        S ^ p * R' ^ k * (R' * cast_finrank_pos G R - R * cast_finrank_pos G R' - derivative G * htPos2 p * R' ^ 2) +
+    linear_combination (R * R' ^ k * jacobianDeterminant G R' * S ^ p) * hcast
+  have hGDvd : G ∣ jacobianDeterminant G u - derivative G * htPos2 p * C n ^ p := by
+    have e : jacobianDeterminant G u - derivative G * htPos2 p * C n ^ p =
+        S ^ p * R' ^ k * (R' * jacobianDeterminant G R - R * jacobianDeterminant G R' - derivative G * htPos2 p * R' ^ 2) +
           derivative G * htPos2 p * ((R' * S) ^ p - C n ^ p) := by
       have hPowSplit : R' ^ p = R' ^ k * R' ^ 2 := by rw [hk, pow_add]
       rw [hdu, mul_pow, hPowSplit]; ring
@@ -249,9 +249,9 @@ theorem differential_nondivisibility : differentialNondivisibility := by
       refine congrArg (C (h ^ p) * u - ·) (Finset.sum_congr rfl (fun i _ => ?_))
       simp only [f', map_mul]; ring
     rw [e]; exact dvd_mul_of_dvd_right hf _
-  have hGDvdSum : G ∣ C (h ^ p) * cast_finrank_pos G u -
+  have hGDvdSum : G ∣ C (h ^ p) * jacobianDeterminant G u -
       ∑ i ∈ Finset.range N, derivative G * C (derivative (f' i)) * X ^ (p * i) := by
-    have hEvalZero : cast_finrank_pos G (C (h ^ p)) = 0 := by rw [map_pow]; exact curveDeriv_pow_char p G _
+    have hEvalZero : jacobianDeterminant G (C (h ^ p)) = 0 := by rw [map_pow]; exact curveDeriv_pow_char p G _
     have := dvd_curveDeriv_of_dvd2 G _ hGDvdScaledUSubSum
     rwa [curveDeriv_sub, curveDeriv_mul, curveDeriv_sum, hEvalZero, zero_mul, zero_add,
       Finset.sum_congr rfl (fun i _ => curveDeriv_C_mul_X_pow_char_mul p G (f' i) i)] at this
@@ -259,8 +259,8 @@ theorem differential_nondivisibility : differentialNondivisibility := by
       C (h ^ p * X ^ (p - 1) * n ^ p)) := by
     have e : derivative G * (∑ i ∈ Finset.range N, C (derivative (f' i)) * X ^ (p * i) -
         C (h ^ p * X ^ (p - 1) * n ^ p)) =
-        C (h ^ p) * (cast_finrank_pos G u - derivative G * htPos2 p * C n ^ p) -
-          (C (h ^ p) * cast_finrank_pos G u - ∑ i ∈ Finset.range N, derivative G * C (derivative (f' i)) * X ^ (p * i)) := by
+        C (h ^ p) * (jacobianDeterminant G u - derivative G * htPos2 p * C n ^ p) -
+          (C (h ^ p) * jacobianDeterminant G u - ∑ i ∈ Finset.range N, derivative G * C (derivative (f' i)) * X ^ (p * i)) := by
       have hs : ∑ i ∈ Finset.range N, derivative G * C (derivative (f' i)) * X ^ (p * i) =
           derivative G * ∑ i ∈ Finset.range N, C (derivative (f' i)) * X ^ (p * i) := by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => mul_assoc _ _ _

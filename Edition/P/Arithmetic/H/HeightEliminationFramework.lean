@@ -36,7 +36,7 @@ abbrev u (v : Fin 3) (j : Fin (r ^ 2 + 1)) : AuxVar2 r := .inr (.inr (v, j))
 end AuxVar2
 
 def scale2 (r : ℕ) (v : Fin 3) : MvPolynomial (AuxVar2 r) ℤ := ∏ j, X (AuxVar2.u v j) ^ ex r j
-def auxiliary_structure_of_components (r : ℕ) : MvPolynomial (AuxVar2 r) ℤ := ∏ v, ∏ j, X (AuxVar2.u v j) ^ (ex r j - 1)
+def uReducedPowerProduct (r : ℕ) : MvPolynomial (AuxVar2 r) ℤ := ∏ v, ∏ j, X (AuxVar2.u v j) ^ (ex r j - 1)
 def rel (r : ℕ) : Fin 7 → MvPolynomial (AuxVar2 r) ℤ :=
   ![X AuxVar2.initialWeight2 - scale2 r 0 * (scale2 r 2 * X (AuxVar2.q 1) + X AuxVar2.unitB ^ r * scale2 r 1 * X (AuxVar2.q 2)),
     X AuxVar2.prodB - scale2 r 1 * (scale2 r 2 * X (AuxVar2.q 0) - X AuxVar2.unitA ^ r * scale2 r 0 * X (AuxVar2.q 2)),
@@ -44,7 +44,7 @@ def rel (r : ℕ) : Fin 7 → MvPolynomial (AuxVar2 r) ℤ :=
     X AuxVar2.b - X AuxVar2.unitB ^ r * X AuxVar2.prodB,
     X AuxVar2.c - (X AuxVar2.a + X AuxVar2.b),
     X AuxVar2.m - (X AuxVar2.s * X AuxVar2.b + X AuxVar2.t * X AuxVar2.a),
-    X AuxVar2.energy - auxiliary_structure_of_components r]
+    X AuxVar2.energy - uReducedPowerProduct r]
 def auxVarOfIndex (r : ℕ) : ℕ → AuxVar2 r
   | 0 => AuxVar2.energy
   | _ + 1 => AuxVar2.c

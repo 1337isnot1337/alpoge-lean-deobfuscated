@@ -73,8 +73,8 @@ theorem exists_model_of_compatible_data [Fintype ι] (frames : AdelicRepresentat
     {X : ThetaCoverData g k _ _} (cover : F.IsUniformizedBy X) {ψ : ι → V (Fin g) → ℂ} {f Λ} (s : X.IsAdapted5 ψ) (h : X.ProjectiveEmbedding ψ f Λ)
     (hTorsionAlg : ∀ i (n : ℕ) x, n ≠ 0 → X.map (n • x) = 0 → IsAlgebraic ℚ (ψ i x)) :
     ∃ (A' : AbelianVariety3 K) (c : importedCharts A'.X ι), Isomorphic2 A A' ∧
-      (∀ y : ι → AlgNumbers, (e ∘ y = fun i => ψ i 0) → c.IsChartCoordinates (0 : GeometricPoint2 A').exists_morphism_of_point_map y) ∧
-      ∀ y : ι → AlgNumbers, (∃ P : GeometricPoint2 A', c.IsChartCoordinates P.exists_morphism_of_point_map y) ↔ y ≠ 0 ∧ ∃ z, ∃ a : ℂ, e ∘ y = a • f z := by
+      (∀ y : ι → AlgNumbers, (e ∘ y = fun i => ψ i 0) → c.IsChartCoordinates (0 : GeometricPoint2 A').schemeHom y) ∧
+      ∀ y : ι → AlgNumbers, (∃ P : GeometricPoint2 A', c.IsChartCoordinates P.schemeHom y) ↔ y ≠ 0 ∧ ∃ z, ∃ a : ℂ, e ∘ y = a • f z := by
   have tor := h.tor (e := e) hTorsionAlg
   obtain ⟨B, c, u, hu⟩ := tor.exists_abelian_variety_uniformization K fun σ hσ =>
     h.exists_galois_action_on_torsion s tor ⟨σ, by rintro _ ⟨x, hx, rfl⟩; exact hσ x hx⟩
@@ -90,7 +90,7 @@ theorem exists_model_of_compatible_data [Fintype ι] (frames : AdelicRepresentat
     rw [hP]
     exact ⟨a, (hN a).symm, (hT _).trans (congrArg u (by simp))⟩
   have desc : ∀ (y : ι → AlgNumbers) z (a : ℂ), a ≠ 0 → e ∘ y = a • f z →
-      ∃ Q : Hypotheses.GeometricPoint2 B, c.FieldInequalityAt Q.exists_morphism_of_point_map y ∧ Hypotheses.CoordinateFamily.map B e rfl Q = u z := fun y z a a₀ hy => by
+      ∃ Q : Hypotheses.GeometricPoint2 B, c.FieldInequalityAt Q.schemeHom y ∧ Hypotheses.CoordinateFamily.map B e rfl Q = u z := fun y z a a₀ hy => by
     obtain ⟨Q, hQ, hQ'⟩ := Torsion5.ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective c (algebraMap K AlgNumbers) e (P := (u z).hom) ((hu.co z).smul.2 ⟨Units.mk0 a a₀, hy⟩)
     exact ⟨Q, hQ, Hypotheses.CoordinateFamily.ext hQ'⟩
   refine ⟨⟨B.X, B.grp, B.proper, B.integral⟩, ⟨c.U, c.t, c.isAffineOpen_chart, c.cover, c.one, c.inf, c.mul, c.gen⟩,
@@ -108,9 +108,9 @@ theorem exists_model_of_compatible_data [Fintype ι] (frames : AdelicRepresentat
       (σ := ⟨σ, by rintro _ ⟨x, hx, rfl⟩; rw [hσ, γ.2 x hx]⟩) n₀.ne'
       (by rw [map_nsmul, ← ha, ← hQ, ← map_nsmul, hn, map_zero]) (CoordinateFamily.ext ?_))
     rw [act, ← ha, ← hb, ← hQ, ← hw]
-    change specMap2 (σ : ℂ →+* ℂ) ≫ specMap2 e ≫ Q.exists_morphism_of_point_map = specMap2 e ≫ specMap2 (γ.1 : AlgNumbers →+* AlgNumbers) ≫ Q.exists_morphism_of_point_map
+    change specMap2 (σ : ℂ →+* ℂ) ≫ specMap2 e ≫ Q.schemeHom = specMap2 e ≫ specMap2 (γ.1 : AlgNumbers →+* AlgNumbers) ≫ Q.schemeHom
     rw [← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
-    exact congrArg (specMap2 · ≫ Q.exists_morphism_of_point_map) (RingHom.ext hσ)
+    exact congrArg (specMap2 · ≫ Q.schemeHom) (RingHom.ext hσ)
   · obtain ⟨a, a₀, ha⟩ := h.value 0
     rw [← hP, map_zero, smul_zero, ← hy, ← inv_smul_eq_iff₀ a₀] at ha
     obtain ⟨Q, hQ, hQ'⟩ := desc y 0 _ (inv_ne_zero a₀) ha.symm

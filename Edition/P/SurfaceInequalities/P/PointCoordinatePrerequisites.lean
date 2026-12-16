@@ -69,10 +69,10 @@ def CoordinateConditions : Prop := ∀ (k : Type) [Field k] (s : ℕ),
 def CoordinateSelection : Prop := CoordinateConditions
 
 def LogMinorBounds : Prop := ∀ (v : AbsoluteValue Qbar ℝ) (s r : ℕ) (b : Fin s → Qbar) (u : Fin r → Fin s → Qbar),
-  (∀ η, 0 ≤ η → HasBoundedRatiosAndSlopes v b u η → exists_prime_valuation_of_not_integral v b u r ≤ r * (r + η)) ∧
-  (∀ η, 0 ≤ η → (∀ a π, v (dividedDifference4 b (u a) π) ≤ Real.exp η) → exists_prime_valuation_of_not_integral v b u 1 ≤ η) ∧
+  (∀ η, 0 ≤ η → HasBoundedRatiosAndSlopes v b u η → logSupDividedDifferenceDet v b u r ≤ r * (r + η)) ∧
+  (∀ η, 0 ≤ η → (∀ a π, v (dividedDifference4 b (u a) π) ≤ Real.exp η) → logSupDividedDifferenceDet v b u 1 ≤ η) ∧
   (IsNonarchimedean v → ∀ p : ℕ, p ≠ 0 → AuxiliaryParameters2 v b u p →
-    exists_prime_valuation_of_not_integral v b u r ≤ exists_prime_valuation_of_not_integral v b u 1 ∧ ∀ a π, v (p * dividedDifference4 b (u a) π) ≤ 1)
+    logSupDividedDifferenceDet v b u r ≤ logSupDividedDifferenceDet v b u 1 ∧ ∀ a π, v (p * dividedDifference4 b (u a) π) ≤ 1)
 def PoleOrderBound : Prop := LogMinorBounds
 
 def UnitCoordinateBound : Prop := ForallNumberField fun F _ _ _ => ∀ (P : PrimeUniformizerData F) (s r : ℕ) (b : Fin s → Qbar)

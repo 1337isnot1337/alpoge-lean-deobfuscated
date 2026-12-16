@@ -52,7 +52,7 @@ theorem pairing_le_pairing_low_digits_sum (hH : Quantitative2.BandApproximantExi
   have hres : ∀ j : ℕ, determinedBy (E.upper_companion (j + 1) F.X.baseCoord7) F.X.baseCoord7 := by
     intro j o o' h
     exact congrArg (fun x : ResidueVector E.w.D F.S.Ω =>
-      coordReduce (E.w.right_independent_of_basis_change 1) (E.P ^ (j + 1)) (E.w.galoisIntegerLift 1 (fun _ => x) o)) h
+      coordReduce (E.w.galoisConjugateBasis 1) (E.P ^ (j + 1)) (E.w.galoisIntegerLift 1 (fun _ => x) o)) h
   have hLocal : ∀ j : ℕ, Loc (E.upper_companion (j + 1) F.X.baseCoord7) := fun j => hXNondeg.1.of_determined (hres j)
   have hInPolar : InFixedPolar (E.piSuffixProd F.σ F.r F.X.baseCoord7) :=
     ZeroEstimates.Field.Quantitative2.LowerBound.PolarMembership.inFixedPolar_finsetBoxSum E.w _ fun j _ =>

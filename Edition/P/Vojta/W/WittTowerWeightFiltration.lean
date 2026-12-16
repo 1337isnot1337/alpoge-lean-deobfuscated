@@ -30,13 +30,13 @@ theorem tower_mul {R : Type} [CommRing R] (v w : Φ → R) (u : Bool → Rˣ) :
   rcases i with (_ | g) | (_ | i) | i <;> simp [FrameExponentData.expTower] <;> ring
 
 theorem auxiliary_mul {R : Type} [CommRing R] (l D : ℕ) (v w : Φ → R) (u : Bool → Rˣ) :
-    κ.auxiliary_structure_of_components 𝓜 l D (v * w) u = κ.auxiliary_structure_of_components 𝓜 l D v u * κ.auxiliary_structure_of_components 𝓜 l D w 1 := by
-  simp [FrameExponentData.auxiliary_structure_of_components]
+    κ.evalFrameMonomial 𝓜 l D (v * w) u = κ.evalFrameMonomial 𝓜 l D v u * κ.evalFrameMonomial 𝓜 l D w 1 := by
+  simp [FrameExponentData.evalFrameMonomial]
   ring
 
 theorem auxiliary_add_exponent {R : Type} [CommRing R] (l D D' : ℕ) (v : Φ → R) (u : Bool → Rˣ) :
-    κ.auxiliary_structure_of_components 𝓜 l (D + D') v u = κ.auxiliary_structure_of_components 𝓜 l D v u * v κ.top ^ D' := by
-  simp only [FrameExponentData.auxiliary_structure_of_components, pow_add]
+    κ.evalFrameMonomial 𝓜 l (D + D') v u = κ.evalFrameMonomial 𝓜 l D v u * v κ.top ^ D' := by
+  simp only [FrameExponentData.evalFrameMonomial, pow_add]
   ring
 
 theorem tower_map {R R' : Type} [CommRing R] [CommRing R'] (f : R →+* R') (v : Φ → R) (u : Bool → Rˣ)
@@ -44,8 +44,8 @@ theorem tower_map {R R' : Type} [CommRing R] [CommRing R'] (f : R →+* R') (v :
   rcases i with (_ | g) | (_ | i) | i <;> simp [FrameExponentData.expTower, ← map_zpow]
 
 theorem auxiliary_map {R R' : Type} [CommRing R] [CommRing R'] (f : R →+* R') (l D : ℕ) (v : Φ → R) (u : Bool → Rˣ) :
-    κ.auxiliary_structure_of_components 𝓜 l D (fun g => f (v g)) (fun b => Units.map f (u b)) = f (κ.auxiliary_structure_of_components 𝓜 l D v u) := by
-  simp [FrameExponentData.auxiliary_structure_of_components, ← map_inv, ← map_pow]
+    κ.evalFrameMonomial 𝓜 l D (fun g => f (v g)) (fun b => Units.map f (u b)) = f (κ.evalFrameMonomial 𝓜 l D v u) := by
+  simp [FrameExponentData.evalFrameMonomial, ← map_inv, ← map_pow]
 
 theorem truncate_tower_congr {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R] (n : ℕ) {v v' : Φ → WittVector p R}
     (u : Bool → (WittVector p R)ˣ) (h : ∀ g, WittVector.truncate n (v g) = WittVector.truncate n (v' g))
@@ -53,9 +53,9 @@ theorem truncate_tower_congr {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R] (n
   rcases i with (_ | g) | (_ | i) | i <;> simp [FrameExponentData.expTower, h]
 
 theorem coeff_zero_auxiliary {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R] (l D : ℕ) (v : Φ → WittVector p R)
-    (u : Bool → (WittVector p R)ˣ) : (κ.auxiliary_structure_of_components 𝓜 l D v u).coeff 0 = (v (𝓜.twistedBlock κ.frame)).coeff 0 ^ l *
+    (u : Bool → (WittVector p R)ˣ) : (κ.evalFrameMonomial 𝓜 l D v u).coeff 0 = (v (𝓜.twistedBlock κ.frame)).coeff 0 ^ l *
       (v κ.top).coeff 0 ^ D * ((((u κ.side)⁻¹ ^ κ.N : (WittVector p R)ˣ) : WittVector p R)).coeff 0 := by
-  simp only [FrameExponentData.auxiliary_structure_of_components, ← WittVector.constantCoeff_apply, map_mul, map_pow]
+  simp only [FrameExponentData.evalFrameMonomial, ← WittVector.constantCoeff_apply, map_mul, map_pow]
 end Tower
 
 section Weight
@@ -207,7 +207,7 @@ def liftedWittVariables2 : CoordinateFamily p (TowerConstants2 Φ s) (CoordPolyn
 
 def auxiliaryTowerEval (l E : ℕ) (ρ : CoordinateFamily p Φ (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : Fin s => n)) (R : CoordPolynomial K fun _ : TowerConstants2 Φ s => n) :
     CoordPolynomial (CoordPolynomial (CoordPolynomial K fun _ : Φ => n) fun _ : TowerConstants2 Φ s => n) fun _ : Fin s => n :=
-  (κ.auxiliary_structure_of_components 𝓜 l E (shiftedFamily2 p n ρ) 1).coeff 0 ^ p ^ (n - 1) * ev K _ (liftedWittVariables2 p n * κ.expTower 𝓜 (shiftedFamily2 p n ρ) 1) R
+  (κ.evalFrameMonomial 𝓜 l E (shiftedFamily2 p n ρ) 1).coeff 0 ^ p ^ (n - 1) * ev K _ (liftedWittVariables2 p n * κ.expTower 𝓜 (shiftedFamily2 p n ρ) 1) R
 
 variable {p} in
 theorem hasWittDegreeBound_tower {S : Type} [CommRing S] {Ψ : WittAuxiliary.Filtration2 S} {m : ℕ} {w : Φ → WittVector p S}
@@ -232,10 +232,10 @@ theorem auxiliaryTowerEval_mem_filtration (hn : 0 < n) (N : ℝ) (ρ : Coordinat
   have hGraded : ∀ i, WittAuxiliary.HasWittDegreeBound Ψ 1 (n - 1) (liftedWittVariables2 p n i) := fun i j hj => by
     rw [liftedWittVariables2, CoordinateFamily.map, WittVector.map_coeff, AdditionPullback.wittVariables_coeff (by omega : j < n), one_mul]
     exact C_X_mem_filtration _
-  have hg : WittAuxiliary.HasWittDegreeBound Ψ 0 (n - 1) (κ.auxiliary_structure_of_components 𝓜 l E (shiftedFamily2 p n ρ) 1) := by
-    simp only [FrameExponentData.auxiliary_structure_of_components, Pi.one_apply, inv_one, one_pow, Units.val_one, mul_one]
+  have hg : WittAuxiliary.HasWittDegreeBound Ψ 0 (n - 1) (κ.evalFrameMonomial 𝓜 l E (shiftedFamily2 p n ρ) 1) := by
+    simp only [FrameExponentData.evalFrameMonomial, Pi.one_apply, inv_one, one_pow, Units.val_one, mul_one]
     exact (((hw _).pow l).mul ((hw _).pow E)).of_eq2 (by ring)
-  have hCoeffMem : (κ.auxiliary_structure_of_components 𝓜 l E (shiftedFamily2 p n ρ) 1).coeff 0 ^ p ^ (n - 1) ∈ Ψ.F 0 :=
+  have hCoeffMem : (κ.evalFrameMonomial 𝓜 l E (shiftedFamily2 p n ρ) 1).coeff 0 ^ p ^ (n - 1) ∈ Ψ.F 0 :=
     pow_mem_filtration_zero3 Ψ (by simpa using hg 0 (Nat.zero_le _)) _
   have hz : ∀ i, WittAuxiliary.HasWittDegreeBound Ψ 1 (n - 1) (liftedWittVariables2 p n i * κ.expTower 𝓜 (shiftedFamily2 p n ρ) 1 i) := fun i =>
     ((hGraded i).mul (hasWittDegreeBound_tower 𝓜 κ hw i)).of_eq2 (by ring)

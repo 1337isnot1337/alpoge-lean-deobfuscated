@@ -20,8 +20,8 @@ variable [ArithmeticCore.Scales.logT]
 open MetricCone GenericFiberSampling
 variable {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {C₀ : ℕ}
 structure _root_.ArithmeticCore.Scales.GridApproximation (d : DegreeTheory A) (C₀ : ℕ) (s : Sc) (y G : A.M.F) (R D : ℝ) (r : ℕ) (z₀ : A.M.F) : Prop where
-  low : R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ r * s.exceptionRateNNReal 16
-  high : (r : ℝ) * s.exceptionRateNNReal 16 ≤ R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) + s.invLambdaPow 16
+  low : R + 3 * s.lam * (ArithmeticCore.Scales.tOfScale s) ≤ r * s.exceptionRateNNReal 16
+  high : (r : ℝ) * s.exceptionRateNNReal 16 ≤ R + 3 * s.lam * (ArithmeticCore.Scales.tOfScale s) + s.invLambdaPow 16
   fin : A.isFiniteBasic z₀
   discreteBounded : IsDiscreteBounded z₀ (s.exceptionRateNNReal 16) (r * s.exceptionRateNNReal 16)
   ht : d.D z₀ ≤ D
@@ -31,7 +31,7 @@ structure _root_.ArithmeticCore.Scales.GridApproximation (d : DegreeTheory A) (C
     dist (A.reduceFiltration p.1 z₀) (A.reduceFiltration p.1 y ⊞₂ upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • A.reduceFiltration p.1 G) ≤ 3 * s.invLambdaPow 16
 theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
     [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower2 : c + 2 ≤ ArithmeticCore.Scales.logT.be) : ∃ C₁ : ℕ, C₁ = c + 52 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y G : A.M.F) (R D : ℝ),
-    IsRat d y R D → IsRat d G ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) (s.lam ^ c) → R ≤ s.lam ^ 3 → D ≤ s.J →
+    IsRat d y R D → IsRat d G ((ArithmeticCore.Scales.tOfScale s) + 1) (s.lam ^ c) → R ≤ s.lam ^ 3 → D ≤ s.J →
     ∃ r z₀, ArithmeticCore.Scales.GridApproximation d C₀ s y G R (D + s.lam ^ C₁) r z₀) := by
   obtain ⟨C', hCMem, box⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction hA h₀ 16 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨c + C' + 2, by omega, ?_⟩
@@ -48,9 +48,9 @@ theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEsti
   have ϱ := ArithmeticCore.Scales.upperScaleNN_le_two_mul (zero_le_one.trans l₁) (by linarith)
   have hLamMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := fun h => pow_le_pow_right₀ l₁ h
   have hJLeCube : s.J ≤ s.J ^ 3 := le_self_pow₀ hJ₁ (by norm_num)
-  have range : (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) ≤ 2 * s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) := by gcongr
-  have hLamBound : 2 * s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) ≤ s.lam ^ 3 :=
-    calc 2 * s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) ≤ 2 * s.lam * s.lam := by gcongr; linarith
+  have range : (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) * ((ArithmeticCore.Scales.tOfScale s) + 1) ≤ 2 * s.lam * ((ArithmeticCore.Scales.tOfScale s) + 1) := by gcongr
+  have hLamBound : 2 * s.lam * ((ArithmeticCore.Scales.tOfScale s) + 1) ≤ s.lam ^ 3 :=
+    calc 2 * s.lam * ((ArithmeticCore.Scales.tOfScale s) + 1) ≤ 2 * s.lam * s.lam := by gcongr; linarith
       _ ≤ s.lam * s.lam * s.lam := by gcongr; linarith
       _ = s.lam ^ 3 := by ring
   have height : (upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) * s.lam ^ c ≤ 2 * s.lam ^ (c + 1) := by
@@ -61,10 +61,10 @@ theorem _root_.ArithmeticCore.Scales.exists_grid_approximation2 (hA : DegreeEsti
   have pos : 0 < s.invLambdaPow 16 := anti.2.2.1 16
   have one : s.invLambdaPow 16 ≤ 1 := anti.2.2.2 (Nat.zero_le 16)
   have R₀ := IsRat.radius_nonneg3 hy
-  have top : 0 ≤ R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by positivity
-  set r := ⌈(R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) / s.invLambdaPow 16⌉₊
-  have low : R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ r * s.invLambdaPow 16 := (div_le_iff₀ pos).1 (Nat.le_ceil _)
-  have high : (r : ℝ) * s.invLambdaPow 16 ≤ R + 3 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) + s.invLambdaPow 16 := by
+  have top : 0 ≤ R + 3 * s.lam * (ArithmeticCore.Scales.tOfScale s) := by positivity
+  set r := ⌈(R + 3 * s.lam * (ArithmeticCore.Scales.tOfScale s)) / s.invLambdaPow 16⌉₊
+  have low : R + 3 * s.lam * (ArithmeticCore.Scales.tOfScale s) ≤ r * s.invLambdaPow 16 := (div_le_iff₀ pos).1 (Nat.le_ceil _)
+  have high : (r : ℝ) * s.invLambdaPow 16 ≤ R + 3 * s.lam * (ArithmeticCore.Scales.tOfScale s) + s.invLambdaPow 16 := by
     have := mul_le_mul_of_nonneg_right (Nat.ceil_lt_add_one (div_nonneg top pos.le)).le pos.le
     rwa [add_mul, div_mul_cancel₀ _ pos.ne', one_mul] at this
   obtain ⟨z₀, fin, hDiscreteBounded, ht', hAuxBound, mean⟩ := hw.discretize hA pos (R' := r * s.invLambdaPow 16) (by nlinarith)

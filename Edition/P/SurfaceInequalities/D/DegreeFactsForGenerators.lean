@@ -48,14 +48,14 @@ theorem generator_degree_facts : GeneratorDegreeReduction := by
       have := (hM.regularMem i (c • φ) hc.le).mp h0
       rw [hc] at this
       exact lt_irrefl _ this
-    have e : (fun P => M.normalizedReductionOrder Ω ⟨i, P⟩ (φ / G ⟨i, P⟩)) = ⇑(isBetweenAt_of_affine L (M.red i (c • φ)) + componentDivisor M G i) := by
+    have e : (fun P => M.normalizedReductionOrder Ω ⟨i, P⟩ (φ / G ⟨i, P⟩)) = ⇑(principalDivisor L (M.red i (c • φ)) + componentDivisor M G i) := by
       funext P
       rw [generator_degree_facts.order_div12 hK _ hφ (hG.ne _), hK.reduceUnit ⟨i, P⟩ φ c hc, Finsupp.add_apply,
         principal_divisor_apply2 hC.finiteSupport2 hg, (hAuxNonzero ⟨i, P⟩).1]
       simp only
       ring
     refine ⟨?_, ?_⟩
-    · have := (isBetweenAt_of_affine L (M.red i (c • φ)) + componentDivisor M G i).finite_support
+    · have := (principalDivisor L (M.red i (c • φ)) + componentDivisor M G i).finite_support
       refine this.subset fun P hP => ?_
       have h' := congrFun e P
       simp only [Set.mem_setOf_eq] at hP

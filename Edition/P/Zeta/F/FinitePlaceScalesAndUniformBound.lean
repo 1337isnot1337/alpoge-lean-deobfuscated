@@ -98,7 +98,7 @@ theorem exists_uniform_cone_approximation (w₀ : Setup2 L) {ϖ : 𝓞 L} (hgen 
       x ^ 2 ≤ Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m) ∧ Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m) ≤ x ^ 3 ∧
       Real.log (fullModulus q (binaryPrecision A x) (x ^ c₀) m) ≤ Real.log q + logHeightBound w₀ ϖ * n + Real.log x ^ 3 ∧
       Nonempty (∀ α : Fin N × Fin n × Fin M, w.toBase5.VanishingWeights sc' (fullModulus q (binaryPrecision A x) (x ^ c₀) m)
-        (WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f α.1 k - α.2.1) h η)) ∧
+        (WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f α.1 k - α.2.1) h η)) ∧
       x ^ aQ ≤ (x ^ c₀) ^ 7 ∧ 0 ≤ ν ∧ ν ^ 2 ≤ 2000 * Fintype.card (L ≃ₐ[ℚ] L) * (n : ℝ) ^ 4 ∧ sc.n = ⌈x⌉₊ ∧
       ∀ P ∈ sc.ω.S, ∀ (s : ZMod ((P : ℕ) ^ sc.n))
         (E : ((Fin N × Fin n × Fin M) × Fin (fiftyTimes n + 1)) × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ sc.n)),

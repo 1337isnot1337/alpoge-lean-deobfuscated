@@ -403,7 +403,7 @@ theorem weighted_bound_adjacent_bounds {A : LocalExpansionData} (S : IntervalDim
     · positivity
   have t0 : ∀ x y, 0 ≤ (adjacentLevelWeights j x : ℝ) * blockMinGram Bool n S.κ x y * adjacentLevelWeights j y := fun x y =>
     mul_nonneg (mul_nonneg (NNReal.coe_nonneg _) (hGramNonneg x y)) (NNReal.coe_nonneg _)
-  simp only [weightDist, product_le_sections, Pi.zero_apply, NNReal.coe_zero, sub_zero]
+  simp only [weightDist, blockMinGramForm, Pi.zero_apply, NNReal.coe_zero, sub_zero]
   rw [Real.sq_sqrt (Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => t0 x y)]
   constructor
   · refine le_trans ?_ ((Finset.single_le_sum (fun y _ => t0 (false, j) y)

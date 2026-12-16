@@ -52,7 +52,7 @@ def ProfilePerturbationBound : Prop :=
 namespace Setup2
 variable (w : Setup2) {σ : Type} [Fintype σ] [DecidableEq σ]
 
-def shift_invariant_of_le (ω : PrimeWeights2) (n : ℕ) (ε e τ : ℝ) (a : σ → ℕ → ℝ → ℝ≥0) (V : σ → SampleDomain → ℤ) (x : w.A.M.F) : Prop :=
+def HasPrimeConeSumApproximation (ω : PrimeWeights2) (n : ℕ) (ε e τ : ℝ) (a : σ → ℕ → ℝ → ℝ≥0) (V : σ → SampleDomain → ℤ) (x : w.A.M.F) : Prop :=
   ω.ForMostGoodPrimes ε fun P => ∀ E : σ → SampleDomain → ZMod ((P : ℕ) ^ n), Uniform2 (fun ω α => E α ω) →
     (∀ α, prob (fun ω => E α ω ≠ project2 _ (V α) ω) ≤ τ) → dist (w.A.restrictValue P x) (w.coneSum2 P n a E) ≤ e
 

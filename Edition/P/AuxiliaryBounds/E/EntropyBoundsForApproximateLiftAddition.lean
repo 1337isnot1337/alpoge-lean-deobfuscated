@@ -23,8 +23,8 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.MetricCone
 
 theorem sqrt_entropy_le_of_rare_nonzero {m : ℕ} [NeZero m] {D : SampleDomain → ZMod m} (hD : Loc D) {τ₀ τ T : ℝ}
     (hpr : prob (fun ω => D ω ≠ 0) ≤ τ₀ + 2 * τ) (hTauZeroNonneg : 0 ≤ τ₀) (hTauBound7 : τ₀ ≤ 1 / 4) (hTauNonneg : 0 ≤ τ)
-    (hτ : τ ≤ 1 / 100) (hm : Real.log m ≤ T) : √(H D) ≤ conditionalEntropy_le_error_bound (2 * τ₀ + 2 * τ) T := by
-  unfold conditionalEntropy_le_error_bound
+    (hτ : τ ≤ 1 / 100) (hm : Real.log m ≤ T) : √(H D) ≤ entropyScale (2 * τ₀ + 2 * τ) T := by
+  unfold entropyScale
   apply Real.sqrt_le_sqrt
   have hF := entropy_le_fano_const hD (0 : ZMod m)
   rw [ZMod.card] at hF
@@ -67,7 +67,7 @@ theorem Setup2.approximation_bound_of_lift_add_error {q hU2 : ℕ} [NeZero q] [N
     dist (w.A.restrictValue P (J.Y X)) (w.A.restrictValue P (frameData5.Y U₀ ⊞₂ partitionValue w.A.toEquivariantModel Z)) ^ 2 ≤
       norm2 (J.Y X) ^ 2 + norm2 (frameData5.Y U₀ ⊞₂ partitionValue w.A.toEquivariantModel Z) ^ 2 - 2 * crossEnergy sc.n b a +
         2 * (sc.e * norm2 (frameData5.Y U₀ ⊞₂ partitionValue w.A.toEquivariantModel Z) +
-          (7 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e)) := by
+          (7 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e)) := by
   obtain ⟨hZNondeg, hU, hZUIndep⟩ := nondegenerate_pair_iff.1 hZU
   have hLocZ : Loc Z := hZNondeg.1
   have : NeZero ((P : ℕ) ^ sc.n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
@@ -141,7 +141,7 @@ theorem Setup2.approximation_bound_of_lift_add_error {q hU2 : ℕ} [NeZero q] [N
   set u := w.A.restrictValue P (J.Y X)
   set v := w.A.restrictValue P (frameData5.Y U₀ ⊞₂ partitionValue w.A.toEquivariantModel Z)
   have hu : dist u coneB ≤ sc.e := h1 liftX hLiftXApprox
-  have hDistVOther : dist v coneAWithZ ≤ 7 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+  have hDistVOther : dist v coneAWithZ ≤ 7 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
     have d1 : dist v (w.A.restrictValue P wz) ≤ 3 * sc.e := (w.reduceFiltration_dist_le P _ _).trans (by rw [dist_comm]; exact hDistLe22)
     have d2 : dist (w.A.restrictValue P hPrimeMem4) (w.cone2 P sc.n a coupledLift) ≤ 2 * sc.e := by
       have := (w.reduceFiltration_dist_le P hPrimeMem4 (frameData5.Y U₀)).trans hda
@@ -150,7 +150,7 @@ theorem Setup2.approximation_bound_of_lift_add_error {q hU2 : ℕ} [NeZero q] [N
     have d3 : dist (w.A.restrictValue P hPrimeMem4 ⊞₂ w.A.restrictValue P approxPoint5) (w.cone2 P sc.n a coupledLift ⊞₂ partitionValue (w.A.res P) Z) ≤ 3 * sc.e := by
       have := MetricCone2.dist_box_eq_of_compatible (w.A.restrictValue P hPrimeMem4) (w.A.restrictValue P approxPoint5) (w.cone2 P sc.n a coupledLift) (partitionValue (w.A.res P) Z)
       linarith
-    have hConeDistLe : dist (w.cone2 P sc.n a coupledLift ⊞₂ partitionValue (w.A.res P) Z) coneAWithZ ≤ 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T := by
+    have hConeDistLe : dist (w.cone2 P sc.n a coupledLift ⊞₂ partitionValue (w.A.res P) Z) coneAWithZ ≤ 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T := by
       linarith
     linarith [dist_triangle v (w.A.restrictValue P wz) (w.A.restrictValue P hPrimeMem4 ⊞₂ w.A.restrictValue P approxPoint5),
       dist_triangle v (w.A.restrictValue P hPrimeMem4 ⊞₂ w.A.restrictValue P approxPoint5) (w.cone2 P sc.n a coupledLift ⊞₂ partitionValue (w.A.res P) Z),
@@ -168,7 +168,7 @@ theorem Setup2.approximation_bound_of_lift_add_error {q hU2 : ℕ} [NeZero q] [N
   have p1 : dist coneB u * norm2 v ≤ sc.e * norm2 (frameData5.Y U₀ ⊞₂ partitionValue w.A.toEquivariantModel Z) := by
     rw [hNormVEq, dist_comm]
     exact mul_le_mul_of_nonneg_right hu (by unfold norm2; exact dist_nonneg)
-  have p2 : dist coneAWithZ v * norm2 coneB ≤ (7 * sc.e + 4 * conditionalEntropy_le_error_bound (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e) := by
+  have p2 : dist coneAWithZ v * norm2 coneB ≤ (7 * sc.e + 4 * entropyScale (2 * τ₀ + 2 * sc.τ) sc.T) * (norm2 (J.Y X) + sc.e) := by
     rw [dist_comm]
     exact mul_le_mul hDistVOther hNormFinalLe (by unfold norm2; exact dist_nonneg) (by linarith [dist_nonneg (x := v) (y := coneAWithZ)])
   have hd : dist u v ^ 2 = norm2 u ^ 2 + norm2 v ^ 2 - 2 * pairing2 u v := by unfold pairing2; ring

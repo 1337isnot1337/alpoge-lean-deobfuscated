@@ -154,6 +154,66 @@ counting hypotheses. Injectivity is needed only in the subsequent step
 that identifies a representative with the unique preimage.
 <!-- passage-translation:end -->
 
+### The two assemblies, case by case (`07/P.M85500`, `07/P.M29229`)
+
+The sentences above on `07/P.M85500 24–63` and `07/P.M29229 22–67` each stand for a four-way case split.
+This subsection opens both modules.
+Neither one proves an estimate.
+Each theorem is an implication whose hypotheses are named `Prop`s from `07/P.M88718`.
+The structure `w836271` has a field for each ([the two fields](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L400-L401), `07/P.M88718 394–395`), and its instance fills those fields with the two theorems ([the instance](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L113-L114), `07/P.M00790 107–108`).
+The joint proof applies the fields to those hypotheses in its last four lines ([the final `exact`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L424-L427), `07/P.M88718 418–421`).
+Write $f(z)$ for `val f z`, the rational value of $f$ at an integer point $z$ ([definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L21), `07/P.M88718 15`).
+
+**The four outcomes.** Both proofs start from a classification with the same four outcomes for a set $S$ of rational points.
+
+1. `HasPowerSavingCount f S` (`w731249`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L45-L47), `07/P.M88718 39–41`): there are $H\ne0$, $\delta>0$ and $C$ such that, for every real $N\ge1$, at most $CN^{1-\delta}$ integer points $z$ of $S$ have $H(z)\ne0$ and $|f(z)|\le N$.
+2. `HasLinearRayFamily f S` (`w850933`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L54-L55), `07/P.M88718 48–49`): there are a polynomial automorphism $\sigma$, whose point map fixes the origin, and a rational $c_0$ such that $\sigma f$ has degree at most one in $X$ and, for every $c>c_0$, the point map sends $(t,c)$ into $S$ once $t$ is large.
+3. `IsCompositeOrQuadraticNorm f` (`v820467`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L57-L58), `07/P.M88718 51–52`): $f=P(Q)$ with $\deg P\ge2$, or $f=c\,(u^2-\Delta v^2)+e$ with polynomials $u,v$ and a nonsquare integer $\Delta$.
+4. `HasQuadraticNormalForm f` (`w089941`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L60-L61), `07/P.M88718 54–55`) together with the failure of `BoundedBelowOnSublattice f S` (`w098372`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L49-L50), `07/P.M88718 43–44`): such a $\sigma$ gives $\sigma f=cY^2+bY+g(X)$, and for no integer $M>0$ is $f$ bounded below on the integer points of $S$ with both coordinates divisible by $M$.
+
+Outcomes 2 to 4 together are `SectorExceptionalCase f S` (`w733592`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L63), `07/P.M88718 57`).
+`Quantitative2` (`v690086`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L268), `07/P.M88718 262`) asserts the four-way alternative for the first quadrant when $\deg f\ge3$.
+`WholePlaneDichotomy` (`w112121`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L272), `07/P.M88718 266`) asserts it for the whole plane with no degree condition.
+
+**What is used against each outcome.**
+
+- `PolynomialSectionCover` (`v984753`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L323-L326), `07/P.M88718 317–320`), for $S$ the quadrant or the plane. If outcome 1 holds and every natural number is a value of $f$ at an integer point of $S$, there are a finite list $L$ of pairs $\ell=(p,q)$ of rational polynomials and a threshold $n_0$ such that, for every natural $n\ge n_0$, some $\ell\in L$ has $\ell(n)=(p(n),q(n))$ an integer point of $S$ with $f(\ell(n))=n$. This is the eventual coverage reached at the end of the subsection above.
+- `FiniteCurvesMissPoint` (`w576023`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L330-L331), `07/P.M88718 324–325`): for every finite list $L$ there are naturals $x,y$ with $\ell(r)\ne(x,y)$ for all $\ell\in L$ and all rational $r$.
+- `LineFamilyNotInjective` (`w869498`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L290-L291), `07/P.M88718 284–285`): under outcome 2, $f$ is not injective on the integer points of $S$.
+- `QuadraticFormNotInjective` (`w896656`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L295), `07/P.M88718 289`): a polynomial with the quadratic normal form is not injective on $\mathbb Z^2$.
+- `DegenerateFormsSparse` (`w665932`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L313), `07/P.M88718 307`) and `SparseMissesNatural` (`w896614`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L317), `07/P.M88718 311`): under outcome 3 the values of $f$ obey the bound $CN/\sqrt{\log N}$ of `sourceLandauFew` (`w856689`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L25-L26), `07/P.M88718 19–20`), and a polynomial whose values obey that bound misses some natural number.
+
+**Degree at most two for a pairing of $\mathbb N^2$.** `total_degree_le_two_of_bijection` (`w835326`, [statement and proof](../Edition/P/Arithmetic/D/DegreeBoundForBijectivePolynomials.lean#L30-L69), `07/P.M85500 24–63`) proves `PairingDegreeAssembly` (`w725853`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L340), `07/P.M88718 334`).
+From `Quantitative2` and the hypotheses above other than `QuadraticFormNotInjective`, every `IsNatPairingPoly f` (`v436139`, [definition](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L336), `07/P.M88718 330`) has total degree at most two.
+Such an $f$ comes with a bijection $e:\mathbb N^2\to\mathbb N$ and $f(x,y)=e(x,y)$ for all naturals $x,y$.
+Line 25 names the hypotheses `hQuantitative`, `hDecompose`, `hExistsPair`, `hScaleAux30`, `hScaleCond` and `hFewOpt`, in the order of the `Prop`.
+Two small lemmas pass between integer points of the quadrant and pairs of naturals (`w717254` and `w104133`, [the two lemmas](../Edition/P/Arithmetic/D/DegreeBoundForBijectivePolynomials.lean#L16-L25), `07/P.M85500 10–19`).
+The proof assumes $\deg f\ge3$ and prepares two facts: $f$ is injective on the integer points of the quadrant (`hinj`, lines 28–35), and $f(e^{-1}(n))=n$ for every natural $n$ (`hsurj`, lines 36–39).
+Line 40 splits `Quantitative2` into the four outcomes.
+
+- **Outcome 1** (lines 41–56). The cover hypothesis gives $L$ and $n_0$. Lines 44–45 enlarge $L$ by the constant pairs with value $e^{-1}(n)$ for $n<n_0$, and the miss hypothesis gives a natural point $(x,y)$ off the enlarged list. Put $n=e(x,y)$. If $n<n_0$, the constant pair for $n$ takes the value $(x,y)$ (lines 47–49). If $n\ge n_0$, some $\ell\in L$ has $\ell(n)=z$ in the quadrant with $f(z)=n$; then $z$ is a pair of naturals with the same image under $e$, so $z=(x,y)$ (lines 50–56). Either way the list reaches $(x,y)$, which it was chosen to miss.
+- **Outcome 2** (line 57) contradicts `hinj`.
+- **Outcome 3** (lines 58–59) makes $f$ miss some natural $n$, against `hsurj`.
+- **Outcome 4** (lines 60–63). The proof discards the normal form and refutes the other half: with $M=1$ and bound $0$, $f$ is bounded below on the quadrant, because its values there are the natural numbers $e(x,y)$.
+
+**No pairing of $\mathbb Z^2$ with $\mathbb Z$.** `assemble_bijection_obstructions` (`w945186`, [statement and proof](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L27-L72), `07/P.M29229 22–67`) proves `IntegerBijectionAssembly` (`w223471`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L333-L334), `07/P.M88718 327–328`).
+From `WholePlaneDichotomy` and all six hypotheses above, it derives `NoIntPairing2` (`w508086`, [statement](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L34), `07/P.M88718 28`): no $f$ maps $\mathbb Z^2$ bijectively onto the integers.
+Line 23 names the hypotheses `hW`, `hCAux`, `hConeValue`, `hData`, `hQCAux`, `hTLe` and `hStep`.
+Lines 24–28 unpack the bijection into injectivity (`hInj`) and a preimage for every integer (`hpre`).
+Line 29 splits `WholePlaneDichotomy`; there is no degree assumption to make first.
+
+- **Outcome 1** (lines 30–62). The cover hypothesis is used twice. For $f$ it gives $L$ and $n_0$ (lines 30–32). For $-f$ it gives $L'$ and $n_1$ (lines 33–35). That needs outcome 1 for $-f$, which `power_saving_neg` (`w796962`, [lemma](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L18-L22), `07/P.M29229 13–17`) obtains with the same $H$, $\delta$ and $C$ from $(-f)(z)=-f(z)$ (`val_neg2`, `v286949`, [lemma](../Edition/P/Arithmetic/B/BinaryValueBijectionReduction.lean#L15-L16), `07/P.M29229 10–11`). Line 36 fixes a preimage $\mathrm{pt}(m)$ of every integer $m$, and lines 37–38 apply the miss hypothesis to $L\cup L'$ together with the constant pairs with value $\mathrm{pt}(m)$ for $-n_1<m<n_0$. Let $(x,y)$ be the missed natural point and $m=f(x,y)$, an integer by line 39. If $m\ge n_0$, a pair in $L$ evaluated at $m$ gives a point $z$ with $f(z)=m$, so $z=(x,y)$ by `hInj` (lines 40–47). If $m\le-n_1$, a pair in $L'$ evaluated at $-m$ gives $z$ with $-f(z)=-m$, and again $z=(x,y)$ (lines 48–58). Otherwise $\mathrm{pt}(m)=(x,y)$, and the constant pair for $m$ takes that value (lines 59–62).
+- **Outcome 2** (line 63) contradicts `hInj`, with $S$ the whole plane.
+- **Outcome 3** (lines 64–66) makes $f$ miss some natural $n$, which `hpre` rules out.
+- **Outcome 4** (line 67) contradicts `hInj` through `QuadraticFormNotInjective`. Here the proof keeps the normal form and discards the unboundedness.
+
+In both proofs the reading name `hL` appears with two meanings: the case split gives it to outcome 2, and inside outcome 1 it names the covering statement.
+
+The two proofs treat outcome 4 in opposite ways.
+On $\mathbb N^2$ the values are nonnegative, so the unboundedness half fails and the normal form is never examined.
+On $\mathbb Z^2$ nothing bounds $f$ below, so the normal form itself has to contradict injectivity. That is why `QuadraticFormNotInjective` is a hypothesis of the second assembly only.
+Outcome 1 shows the same contrast: a pairing of $\mathbb N^2$ needs one tail and a finite initial segment, while a pairing of $\mathbb Z^2$ needs two tails and the finite interval between them.
+
 ## Finding the two quadratics
 
 The input on the quadrant may have real coefficients. `07/P.M35860 35–60` chooses a $\mathbb Q$-linear map $\mathbb R\to\mathbb Q$ sending $1$ to $1$ and applies it coefficientwise.

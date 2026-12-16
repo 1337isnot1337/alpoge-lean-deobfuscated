@@ -28,7 +28,7 @@ theorem controlledApprox_lift_stack {k : ℕ} {σ : Type} [Fintype σ] [Decidabl
     {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
     (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) {R R' : ℕ} (hRadiusLe7 : Fintype.card σ * R' ≤ R)
     (z : Fin k → ∀ α, StructuralData w (Γ' α)) {o : ℝ} (hz : ∀ v α, HasUniformBoundedApproximation (z v α) (R' / t) o) :
-    ControlledApprox (saturated_of_lift_base hν pt t R fun v => StructuralData.stack (z v)) (StructuralData.stack fun α => saturated_of_lift_base hν pt t R' fun v => z v α)
+    ControlledApprox (averagedStructuralData hν pt t R fun v => StructuralData.stack (z v)) (StructuralData.stack fun α => averagedStructuralData hν pt t R' fun v => z v α)
       ((2 * o + 22 / t) * Fintype.card σ) := by
   intro X hX
   have hTRealPos : (0 : ℝ) < t := by exact_mod_cast ht
@@ -80,8 +80,8 @@ theorem controlledApprox_lift_stack {k : ℕ} {σ : Type} [Fintype σ] [Decidabl
       ((Finset.univ : Finset σ).toList.length * R') hS
     refine this.trans (le_of_eq ?_)
     rw [hlen]
-  have hY : (saturated_of_lift_base hν pt t R fun v => StructuralData.stack (z v)).Y X = ((k : ℝ≥0) * t)⁻¹ • (leftData.supportFiltration.eval2 q).center2 := rfl
-  have hY' : (StructuralData.stack fun α => saturated_of_lift_base hν pt t R' fun v => z v α).Y X =
+  have hY : (averagedStructuralData hν pt t R fun v => StructuralData.stack (z v)).Y X = ((k : ℝ≥0) * t)⁻¹ • (leftData.supportFiltration.eval2 q).center2 := rfl
+  have hY' : (StructuralData.stack fun α => averagedStructuralData hν pt t R' fun v => z v α).Y X =
       coneSum Finset.univ fun α => ((k : ℝ≥0) * t)⁻¹ • (F α).center2 := rfl
   rw [hY, hY', ← smul_box_sum, ← centered_finsetBoxSum, AuxiliaryTheory.MetricCone.dist_smul_smul]
   have hm : mass2 (w.A.M.Sub Unit) = 1 := mass_sub_eq_one w.A

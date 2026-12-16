@@ -30,9 +30,9 @@ private theorem neg_order_ite_eq (hC : FunctionFieldInputs) (P : Place5 k F) {g 
     rw [max_eq_left (by omega)]
 
 private theorem poleDegree_eq_finsum (hC : FunctionFieldInputs) {g : F} (hg : g ≠ 0) :
-    (isBetweenAt_of_affine k g).poleDegree = ∑ᶠ P : Place5 k F, max 0 (-P.order3 g) := by
+    (principalDivisor k g).poleDegree = ∑ᶠ P : Place5 k F, max 0 (-P.order3 g) := by
   unfold Divisor2.poleDegree Finsupp.sum
-  rw [finsum_eq_sum_of_support_subset _ (s := (isBetweenAt_of_affine k g).support) ?_]
+  rw [finsum_eq_sum_of_support_subset _ (s := (principalDivisor k g).support) ?_]
   · exact Finset.sum_congr rfl fun P _ => by rw [principal_divisor_apply2 hC.finiteSupport2 hg]
   · intro P hP
     rw [Function.mem_support] at hP

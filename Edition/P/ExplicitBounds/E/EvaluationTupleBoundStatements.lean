@@ -27,7 +27,7 @@ def transferValueSet {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} (�
       else evalParamsAndVars 𝓛.c (x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det ∨
     y = (Matrix.of fun i j => Sum.elim (z.A (.inl i)) (z.ν (.inl i)) (span j)).det ∨
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W ∧ (y = κ.base_proof z ∨ (∃ i, y = κ.leadCoordinate z i) ∨
-      y = (κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1 ∨ ∃ i, y =
+      y = (κ.scaledQuotientTuple z D W l').1 / (κ.scaledQuotientTuple z D W l').2.1 ∨ ∃ i, y =
           (κ.chartCoordinate z i).1 / (κ.chartCoordinate z i).2.1))}
 
 def liftedEquations3 {σ : Type} {r : ℕ} (𝓛 : RationalTangentSystem σ r) (γ' : Type) :

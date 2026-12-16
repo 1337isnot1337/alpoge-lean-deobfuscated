@@ -62,6 +62,6 @@ theorem congruenceStep_holds : CongruenceStepReduction := by
     have h₁ : e' * norm2 y ≤ e' * (hRelation3 K.S a 0 + e) := mul_le_mul_of_nonneg_left hny heNonneg
     have h₂ : K.S.translateWitt ^ 2 / 2 ≤ 1 := by nlinarith
     nlinarith
-  · simp [hRelation3, product_le_sections]
+  · simp [hRelation3, blockMinGramForm]
 
 end ArithmeticCore.E.InfiniteDepthScaling

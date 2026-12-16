@@ -58,9 +58,9 @@ theorem includeBranch_injective {S : NodalConfiguration L} (I : Set S.ι) (hI : 
 
 theorem poleDegree_eq_sum {k K : Type} [Field k] [Field K] [Algebra k K] [IsCurveFunctionField k K] (hC : FunctionFieldInputs)
     {g : K} (hg : g ≠ 0) :
-    (isBetweenAt_of_affine k g).poleDegree = ∑ x ∈ (hC.finiteSupport2 k K g hg).toFinset, max 0 (-x.order3 g) := by
+    (principalDivisor k g).poleDegree = ∑ x ∈ (hC.finiteSupport2 k K g hg).toFinset, max 0 (-x.order3 g) := by
   unfold Divisor2.poleDegree Finsupp.sum
-  have hs : (isBetweenAt_of_affine k g).support = (hC.finiteSupport2 k K g hg).toFinset := by
+  have hs : (principalDivisor k g).support = (hC.finiteSupport2 k K g hg).toFinset := by
     ext x
     simp [Finsupp.mem_support_iff, principal_divisor_apply2 hC.finiteSupport2 hg]
   rw [hs]
@@ -234,7 +234,7 @@ theorem mem_or_inv_mem3 (k : GaloisBasis) (hR : LocalRingProperties2) [IsCurveFu
   have hsum : ∑ x ∈ Z, max 0 (-x.order3 f) ≤
       ∑ x ∈ Z, if ¬M.Over x β then max 0 (-x.order3 f) else 0 := by
     rw [← poleDegree_eq_sum hC hfNeZero, hSubApprox]
-    calc ∑ i : (sub2 S I hI).ι, (isBetweenAt_of_affine L ((restrictModel M I hI).red i f)).poleDegree
+    calc ∑ i : (sub2 S I hI).ι, (principalDivisor L ((restrictModel M I hI).red i f)).poleDegree
         ≤ ∑ σ ∈ T, ∑ x ∈ Z,
             if M.sp x = includeBranch I hI σ ∧ ¬M.Over x β then max 0 (-x.order3 f) else 0 := by
           rw [Finset.sum_sigma]

@@ -86,9 +86,9 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ZeroEstimates ZeroEstimate
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem nondegenerate_small_high_residues (w : Setup2 L) (G : ChainGluingData (w.right_independent_of_basis_change 1) w.supportedSet)
+theorem nondegenerate_small_high_residues (w : Setup2 L) (G : ChainGluingData (w.galoisConjugateBasis 1) w.supportedSet)
     (residueVector : SampleDomain → ResidueVector w.D (((G.q₀ : ℕ) ^ (2 * G.e * G.n) * G.R' : ℕ))) (hScaleCases : residueVector = G.R ∨ ∃ j < G.N, residueVector = G.modulus5 j)
-    (c' : ℤ) : Uniform2 fun o (k : Fin G.n) => coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w c' residueVector) k o) := by
+    (c' : ℤ) : Uniform2 fun o (k : Fin G.n) => coordReduce (w.galoisConjugateBasis 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w c' residueVector) k o) := by
   classical
   let E : SampleDomain → ((k : Fin G.n) → ResidueVector w.D (G.modulus_eq_step_mul_succ2 k)) := fun ω k => G.X k ω
   have hU : AuxiliaryTheory.PrimeCoordinates.Uniform2 (AuxiliaryTheory.PrimeCoordinates.pair2 E (fun ω => (G.Z ω, G.R ω, fun j : Fin G.N => (G.modulus5 j ω, G.baseCondition3 j ω)))) := G.exists_uniform_multiplier_of_lifts
@@ -101,13 +101,13 @@ theorem nondegenerate_small_high_residues (w : Setup2 L) (G : ChainGluingData (w
     · exact congrArg (fun t => (t.2.2 ⟨j, hj⟩).1) h
   let e : ResidueVector w.D ((G.q₀ : ℕ) ^ (2 * G.e * G.n) * G.R') →
       ((k : Fin G.n) → ResidueVector w.D (G.modulus_eq_step_mul_succ2 k)) ≃ ((k : Fin G.n) → ResidueVector w.D (G.modulus_eq_step_mul_succ2 k)) := fun z =>
-    Equiv.ofBijective (ChainDigitRecursion.squareInterp G ((c' : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) z))
+    Equiv.ofBijective (ChainDigitRecursion.squareInterp G ((c' : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) z))
       (ChainDigitRecursion.square_interp_injective G _).bijective_of_finite
   have hIndepProp := (AuxiliaryTheory.PrimeCoordinates.Indep.shearMatrix hE hIndepE e).1
   convert hIndepProp using 1
   funext o k
-  show coordReduce (w.right_independent_of_basis_change 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w c' residueVector) k o) =
-    ChainDigitRecursion.squareInterp G ((c' : 𝓞 L) * lift2 (w.right_independent_of_basis_change 1) (residueVector o)) (E o) k
+  show coordReduce (w.galoisConjugateBasis 1) (G.modulus_eq_step_mul_succ2 k) (G.small (intMulGaloisIntegerLift w c' residueVector) k o) =
+    ChainDigitRecursion.squareInterp G ((c' : 𝓞 L) * lift2 (w.galoisConjugateBasis 1) (residueVector o)) (E o) k
   simp only [ChainDigitRecursion.squareInterp, ChainGluingData.small, ChainDigitRecursion.smallRec_eq_digitRec]
   congr 1
   exact ChainDigitRecursion.digitRec_eq_of_suffix_eq G _ (by omega) (fun m _ hm => by simp [ChainDigitRecursion.extendDigitsByZero, hm, E])

@@ -10,7 +10,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 namespace UniformPoints2.PointCountEncoding
 open MvPolynomial Complexes.FirstOrder3 SmoothHypersurfaces2.Vojta.Definable2
-open SmoothHypersurfaces2.Vojta (HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input hundred_le_lam)
+open SmoothHypersurfaces2.Vojta (HasBoundedRationalExpression HasBoundedAlgebraicRelation GridBoundary HasBoundedImplicitDerivative RestrictsWithDiagonal base_scale_input scaledAndReciprocalFamily)
 
 theorem not_forall_eval_zero_iff_ne_zero {σ : Type} (A : MvPolynomial σ ℂ) : (¬ ∀ x, eval x A = 0) ↔ A ≠ 0 :=
   not_congr ⟨fun h => MvPolynomial.funext fun x => (h x).trans (map_zero _).symm, fun h x => by rw [h, map_zero]⟩

@@ -68,10 +68,10 @@ theorem reconstructed_expansion_action_bound {w : ZeroEstimates.Setup2} {sc : In
     {t : ℝ≥0} (ht : 1 ≤ t) (baseRadius R' : ℕ) {st st' : σ → ℕ → ℝ → ℝ≥0} (hVanishing12 : ∀ α, w.VanishingWeights sc (Q α) (st α))
     (J' : ∀ α, w.VanishingWeights sc (e.scaledModuli a Q α) (st' α)) (hVanishing : ∀ π, w.VanishingWeights sc (Q (e.lo π)) (st' (e.lo π)))
     (Z : StructuralData w (Box q)) {d e₁ : ℝ}
-    (hle : Le liftAdd (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t baseRadius fun v =>
+    (hle : Le liftAdd (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t baseRadius fun v =>
         comap2 (e.shearMatrix (ν v)) (e.shear_matrix_balanced (ν v)) (StructuralData.stack fun α => (hVanishing12 α).toRationalApproximantFamily.toStructuralData)) Z d)
     (hControlledApprox : ControlledApprox (comap2 (e.ex a wi) (e.ex_balanced hCompatible5 wi)
-        (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t baseRadius fun v =>
+        (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t baseRadius fun v =>
           comap2 (e.shearMatrix (ν v)) (e.shear_matrix_balanced (ν v)) (StructuralData.stack fun α => (hVanishing12 α).toRationalApproximantFamily.toStructuralData)))
         (gluedFamily e hCompatible5 (fun α => (J' α).toRationalApproximantFamily.toStructuralData) (fun π => (hVanishing π).toRationalApproximantFamily.toStructuralData)) e₁) :
     Le liftAdd (StructuralData.stack fun α => (J' α).toRationalApproximantFamily.toStructuralData)

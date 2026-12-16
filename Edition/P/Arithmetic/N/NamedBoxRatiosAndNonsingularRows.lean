@@ -53,9 +53,9 @@ structure CoordinateNamingData {σ Φ ψ Ξ : Type} [Fintype σ] [DecidableEq σ
   classes : ∀ f, (𝒩.classes.β f).1 ∈ Set.range nm ∧ ∀ i μ, 𝒩.classes.z f i = some μ →
       μ.1 ∈ Set.range nm
   chartRelations : ∀ f, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (some (𝒩.classes.β f))
-      ((𝒩.chart2 f).auxiliary_structure_of_components (normalizedColumnExchange2 𝒩.ε x V A ν) D W l') ∧
+      ((𝒩.chart2 f).scaledQuotientTuple (normalizedColumnExchange2 𝒩.ε x V A ν) D W l') ∧
     ∀ i, RepresentsDifferenceQuotient q (𝒩.chart2 f).real (𝒩.classes.z f i)
-        ((𝒩.chart2 f).int_matrix_ext_of_mod_mul_vec (normalizedColumnExchange2 𝒩.ε x V A ν) i)
+        ((𝒩.chart2 f).differenceQuotientData (normalizedColumnExchange2 𝒩.ε x V A ν) i)
 
 def JacobianUnitTransfer : Prop := PolynomialBoundProperties →
     ∀ (σ Φ ψ Ξ S : Type) [Fintype σ] [DecidableEq σ] [CommRing S]
@@ -101,8 +101,8 @@ def ChartClassValueTransfer2 : Prop := PolynomialBoundProperties → Certificate
       (∀ φ, IsUnit (v φ)) →
   let z := 𝒩.name.map fun o => o.elim 0 v
   ∀ f, (𝒩.chart2 f).BoundedWithUnitMinors z W ∧ RepresentsDifferenceQuotient v (𝒩.chart2 f).real (some (𝒩.classes.β f))
-      ((𝒩.chart2 f).auxiliary_structure_of_components z D W l') ∧
-    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).int_matrix_ext_of_mod_mul_vec z i)
+      ((𝒩.chart2 f).scaledQuotientTuple z D W l') ∧
+    ∀ i, RepresentsDifferenceQuotient v (𝒩.chart2 f).real (𝒩.classes.z f i) ((𝒩.chart2 f).differenceQuotientData z i)
 
 def chartExpressionValues {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : ℕ} (𝓛 : RationalPolynomialData σ r)
   {F : Type} [Field F] (c₀ : 𝓛.γ → F) (ε : Fin s ≃ σ) (W D l' : ℕ)
@@ -114,8 +114,8 @@ def chartExpressionValues {σ : Type} [Fintype σ] [DecidableEq σ] {s r r' : �
       else evalParamsVars c₀ (x ∘ .inl) (pderiv (.inr j) (𝓛.R i))).det ∨
     y = (Matrix.of fun i j => Sum.elim (z.A (.inl i)) (z.ν (.inl i)) (span j)).det ∨
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.BoundedWithUnitMinors z W ∧ (y = κ.base_proof z ∨ (∃ i, y = κ.leadingMinor z i) ∨
-      y = (κ.auxiliary_structure_of_components z D W l').1 / (κ.auxiliary_structure_of_components z D W l').2.1 ∨ ∃ i, y =
-          (κ.int_matrix_ext_of_mod_mul_vec z i).1 / (κ.int_matrix_ext_of_mod_mul_vec z i).2.1))}
+      y = (κ.scaledQuotientTuple z D W l').1 / (κ.scaledQuotientTuple z D W l').2.1 ∨ ∃ i, y =
+          (κ.differenceQuotientData z i).1 / (κ.differenceQuotientData z i).2.1))}
 
 def ChartPointCountSizeBound : Prop := PolynomialBoundProperties → ∀ (σ γ' : Type) [Fintype σ] [DecidableEq σ] [Fintype γ']
     (s r r' g D W l' : ℕ)
@@ -261,10 +261,10 @@ private theorem box_expressions_eval_universalBox (hN : CertificateMapCompatibil
     (κ : GaussianRayAgreement σ s s' r) {R : Type} [CommRing R] (z : GaussianRayData (σ ⊕ Fin r) s s' r' R) (D W l' : ℕ) :
     (∀ i, κ.leadingMinor z i = aeval (boxCoord z) (κ.leadingMinor (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
       κ.base_proof z = aeval (boxCoord z) (κ.base_proof (universalBox (σ ⊕ Fin r) s s' r')) ∧
-      (∀ i, κ.int_matrix_ext_of_mod_mul_vec z i = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
-        (κ.int_matrix_ext_of_mod_mul_vec (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
-      κ.auxiliary_structure_of_components z D W l' = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
-        (κ.auxiliary_structure_of_components (universalBox (σ ⊕ Fin r) s s' r') D W l') := by
+      (∀ i, κ.differenceQuotientData z i = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
+        (κ.differenceQuotientData (universalBox (σ ⊕ Fin r) s s' r') i)) ∧
+      κ.scaledQuotientTuple z D W l' = Prod.map (aeval (boxCoord z)) (Prod.map (aeval (boxCoord z)) id)
+        (κ.scaledQuotientTuple (universalBox (σ ⊕ Fin r) s s' r') D W l') := by
   have h := hN σ s s' r r' D W l' κ _ R (aeval (R := ℤ) (boxCoord z)).toRingHom
       (universalBox (σ ⊕ Fin r) s s' r')
   rw [universalBox_map_aeval_boxCoord] at h

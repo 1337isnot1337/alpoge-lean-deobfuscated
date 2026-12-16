@@ -40,7 +40,7 @@ theorem P.of_move_integral (h : P c D O I) {g : GL (Fin N) K} (m : ∀ i j, g.va
   exact ((o.move N K I g).2.1 _).2 (a j).1
 theorem exists_finset_eventually_holds {q : ℕ} {G : Fin q → Poly2 N K} (a : ∀ j, G j ∈ I ∧ (G j).IsHomogeneous D) (r : MinorsNonvanishing c G) : ∃ T : Finset K, ∀ O : ValuationSubring K, (∀ x ∈ T, x ∈ O) → P c D O I := by
   classical
-  obtain ⟨u, e, u0, h⟩ := o.hSolutions N K _ K (Sum.elim G fun p : (Fin c → Fin q) × (Fin c → Fin N) => exists_eval_det_ne_zero_of_indep G p.1 p.2) (Sum.elim (fun _ => D) fun _ => c * (D - 1)) (RingHom.id K)
+  obtain ⟨u, e, u0, h⟩ := o.hSolutions N K _ K (Sum.elim G fun p : (Fin c → Fin q) × (Fin c → Fin N) => jacobianMinor G p.1 p.2) (Sum.elim (fun _ => D) fun _ => c * (D - 1)) (RingHom.id K)
     (fun j => by cases j; exacts [(a _).2, (o.gen N K _ G).2.2.1 D c (fun j => (a j).2) _ _]) fun k _ ψ x p => by
       obtain ⟨ι, κ, e⟩ := r k _ x ⟨p.1, fun f m => p.2 f (gen_le_gen_of_forall_exists (G := G) (fun j => ⟨.inl j, rfl⟩) m)⟩
       exact e (p.2 _ (Ideal.subset_span ⟨.inr (ι, κ), rfl⟩))
@@ -51,7 +51,7 @@ theorem exists_finset_eventually_holds {q : ℕ} {G : Fin q → Poly2 N K} (a : 
   choose w₀ e₁ using fun l j => li (w l j) fun x p => m x (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨l, Finset.mem_univ _, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, p⟩⟩))
   obtain rfl : quarterMin O.subtype G₀ = G := funext e₀
   refine ⟨q, G₀, fun j => ⟨(a j).1, (a j).2.of_map O.subtype_injective⟩, fun k _ φ x p => by_contra fun z => p.1 (funext fun l => by_contra fun n => pow_ne_zero e n ?_)⟩
-  have s : ∑ j, w₀ l j * Sum.elim G₀ (fun p : (Fin c → Fin q) × (Fin c → Fin N) => exists_eval_det_ne_zero_of_indep G₀ p.1 p.2) j = X l ^ e := map_injective _ O.subtype_injective (by
+  have s : ∑ j, w₀ l j * Sum.elim G₀ (fun p : (Fin c → Fin q) × (Fin c → Fin N) => jacobianMinor G₀ p.1 p.2) j = X l ^ e := map_injective _ O.subtype_injective (by
     rw [map_pow, map_X, ← hw l, map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_mul, e₁]

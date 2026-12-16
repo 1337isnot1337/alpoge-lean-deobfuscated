@@ -71,9 +71,9 @@ theorem CanonicalHeights2.P.bound_of_combined_polynomial_families (slot_degree_g
       rw [map_sum]
       exact Finset.sum_congr rfl fun b _ => by rw [hz, eval_monomial, eval_monomial, one_mul, smul_eq_mul, mul_comm]
     · exact Finset.sum_eq_zero fun b _ => by rw [hP.coeff_eq_zero fun e => q (e.symm.trans (c1 b)), smul_zero]
-  have hNonneg : 0 ≤ localSupNorm v y ^ t * localSupNorm v (F *ᵥ degree_le_of_bounded_shear δ y) / localSupNorm v y ^ δ :=
+  have hNonneg : 0 ≤ localSupNorm v y ^ t * localSupNorm v (F *ᵥ tensorPower δ y) / localSupNorm v y ^ δ :=
     div_nonneg (mul_nonneg (pow_pos m0 t).le (coord_sup_nonneg v _)) (pow_pos m0 δ).le
-  have hb : ∀ a, v (∑ b, z b • M a b) ≤ localSupNorm v y ^ t * localSupNorm v (F *ᵥ degree_le_of_bounded_shear δ y) / localSupNorm v y ^ δ := fun a => by
+  have hb : ∀ a, v (∑ b, z b • M a b) ≤ localSupNorm v y ^ t * localSupNorm v (F *ᵥ tensorPower δ y) / localSupNorm v y ^ δ := fun a => by
     simp only [hM]
     generalize j a = q
     rcases q with l | l
@@ -81,16 +81,16 @@ theorem CanonicalHeights2.P.bound_of_combined_polynomial_families (slot_degree_g
       rw [hom _ _ ((isHomogeneous_monomial 1 rfl).mul (word_polynomial_isHomogeneous (F l)))]
       split_ifs with q
       · rw [map_mul, map_mul, eval_word_polynomial, le_div_iff₀ (pow_pos m0 δ), ← q, pow_add, mul_right_comm]
-        exact mul_le_mul (mul_le_mul_of_nonneg_right (val_monomial_le_coord_sup_pow v y _) (pow_pos m0 δ).le) (val_le_coord_sup v (F *ᵥ degree_le_of_bounded_shear δ y) l) (v.nonneg _)
+        exact mul_le_mul (mul_le_mul_of_nonneg_right (val_monomial_le_coord_sup_pow v y _) (pow_pos m0 δ).le) (val_le_coord_sup v (F *ᵥ tensorPower δ y) l) (v.nonneg _)
           (mul_nonneg (pow_pos m0 _).le (pow_pos m0 δ).le)
       · exact (map_zero v).trans_le hNonneg
     · change v (∑ b, z b • (monomial (γ a) 1 * polynomialOfWordCoefficients (G l)).coeff (c b)) ≤ _
       rw [hom _ _ ((isHomogeneous_monomial 1 rfl).mul (word_polynomial_isHomogeneous (G l)))]
-      have hDotZero : G l ⬝ᵥ degree_le_of_bounded_shear β y = 0 := congrFun hG l
+      have hDotZero : G l ⬝ᵥ tensorPower β y = 0 := congrFun hG l
       rw [map_mul, eval_word_polynomial, hDotZero, mul_zero, ite_self]
       exact (map_zero v).trans_le hNonneg
   have dl := det_le_wt_factorial_mul_prod v (M.updateCol w fun a => ∑ b, z b • M a b)
-    (fun b => E * if b = w then localSupNorm v y ^ t * localSupNorm v (F *ᵥ degree_le_of_bounded_shear δ y) / localSupNorm v y ^ δ else 1) fun a b => by
+    (fun b => E * if b = w then localSupNorm v y ^ t * localSupNorm v (F *ᵥ tensorPower δ y) / localSupNorm v y ^ δ else 1) fun a b => by
       rw [updateCol_apply]
       split_ifs
       · exact (hb a).trans (le_mul_of_one_le_left hNonneg hOneLeWt)

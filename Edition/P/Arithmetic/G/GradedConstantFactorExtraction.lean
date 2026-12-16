@@ -59,7 +59,7 @@ end CharTwoValuedField
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
 local notation "A" => nuUnitBall K t
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 theorem constLift_coe {c : K} {h : ‖c‖ ≤ 1} : ((constOfNormLeOne c h : A) : F) = algebraMap K F c := rfl
 theorem coe_T2 : ((T : A) : F) = t := rfl

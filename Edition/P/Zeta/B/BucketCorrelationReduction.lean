@@ -74,7 +74,7 @@ theorem primeCorrelation_bucket_bound (hl : primeCorrelationStatement L) (w₀ :
       (∀ n n', n ≠ n' → matrixBlock n = matrixBlock n' → ∀ τ, (∃ j, ψ n τ j ≠ 0) → (∃ j, ψ n' τ j ≠ 0) →
         (start n : ℝ) * η + β₀ < start n' * η ∨ (start n' : ℝ) * η + β₀ < start n * η) →
     ∀ D : ℝ, ∀ J : ∀ n : ν, w.VanishingWeightsFamily sc ((fun _ => q) n) fun τ' =>
-        WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile K (start n) (ψ n τ'))) h η,
+        WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile K (start n) (ψ n τ'))) h η,
       conjugateBoxSumApprox w J (x ^ a) D (x ^ (-A)) →
       ∑ b, primeShiftCorrelation (frobeniusShare L) K₀ (Real.log x) (bucketProfileSum L η matrixBlock start ψ b) ≤
         D / (h * x) - Real.log q * ∑ b, dampedMass (Real.log x) (bucketProfileSum L η matrixBlock start ψ b) +

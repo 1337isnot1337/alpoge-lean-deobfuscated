@@ -53,7 +53,7 @@ theorem mem_null_space_join_expressions2 {w : LatticeExpression (Constraint L V)
 end CMFieldProperties2
 
 theorem stage_null_space_le_of_lt {ι κ : Type} [Fintype ι] [Fintype κ] {n s k : ℕ} {p : ℕ} [Fact p.Prime] {N : ℝ}
-    {y : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p} (x : RuleParameters ι Unit s k) (j : Fin s) {i : ℕ}
+    {y : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p} (x : RuleParameters ι Unit s k) (j : Fin s) {i : ℕ}
     (h : (j : ℕ) < i) :
     nullSpace2 p (coordinateDepth ι κ Unit n s) N y (leftConstraintExpr κ n x j) ≤ nullSpace2 p (coordinateDepth ι κ Unit n s) N y (stageExpression2 κ n x i) := by
   induction i, h using Nat.le_induction with
@@ -88,7 +88,7 @@ theorem stage_estimate_from_auxiliary_estimates : StageEstimateFromAuxiliaryEsti
   obtain ⟨r, hr⟩ : ∃ r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n), r = substitutedWittFamily p n ρ := ⟨_, rfl⟩
   obtain ⟨U, hU⟩ : ∃ U : ℕ → Unit → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n,
     U = fun j (_ : Unit) => wittFrobeniusSubstitution p _ _ (X (pl j)) ^ g j := ⟨_, rfl⟩
-  obtain ⟨y', hy'⟩ : ∃ y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p,
+  obtain ⟨y', hy'⟩ : ∃ y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p,
     y' = vertexWittFamily (s := s) (k := k) n z ρ pl := ⟨_, rfl⟩
   have hY := hYEstimate hIntAux ι κ n s k c1 c2 slotLabels widthFactor hPowerLower p z ρ pl N hρ hp hN
   have hπ := hPiEstimate hIntAux ι κ n s k c1 c2 slotLabels widthFactor hPowerLower p z ρ pl N hp hN
@@ -140,16 +140,16 @@ theorem stage_estimate_from_auxiliary_estimates : StageEstimateFromAuxiliaryEsti
   have hGiLeK : g i ≤ k := hgEq ▸ Nat.lt_succ_iff.1 (x.2.2.1 i f).2
   have hOneLeCastGi : (1 : ℝ) ≤ g i := Nat.one_le_cast.2 hgPos
   have hCastGiLeK : (g i : ℝ) ≤ k := Nat.cast_le.2 hGiLeK
-  show _ ∈ nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (((stageExpression2 κ n x i ⊓ product_le_sections κ n i) ⊓ baseConstraint κ n) ⊓
+  show _ ∈ nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (((stageExpression2 κ n x i ⊓ stageGridConstraint κ n i) ⊓ baseConstraint κ n) ⊓
     .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (x.2.2.1 i f) + errorThreshold2 k s)))
   rw [null_space_inf2, null_space_inf2, null_space_inf2, hgEq]
   obtain ⟨Z₀, hZEqSup⟩ : ∃ Z₀, Z₀ = nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (stageExpression2 κ n x i) ⊔
-    nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (product_le_sections κ n i) ⊔ nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (baseConstraint κ n) ⊔
+    nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (stageGridConstraint κ n i) ⊔ nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (baseConstraint κ n) ⊔
     nullSpace2 p (coordinateDepth ι κ Unit n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (nonnegativeOffsetGap k s (i + 1) (g i) + errorThreshold2 k s))) := ⟨_, rfl⟩
   have hXSatisfyingLeZ : nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (stageExpression2 κ n x i) ≤ Z₀ :=
     hZEqSup ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
-  have hISatisfyingLeZ : nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (product_le_sections κ n i) ≤ Z₀ :=
+  have hISatisfyingLeZ : nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (stageGridConstraint κ n i) ≤ Z₀ :=
     hZEqSup ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_right)
   have hCommonSatisfyingLeZ : nullSpace2 p (coordinateDepth ι κ Unit n s) N y' (baseConstraint κ n) ≤ Z₀ := hZEqSup ▸ le_sup_of_le_left le_sup_right
   have hAtomSatisfyingLeZ : nullSpace2 p (coordinateDepth ι κ Unit n s) N y'

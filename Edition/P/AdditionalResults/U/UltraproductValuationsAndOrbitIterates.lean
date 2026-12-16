@@ -156,14 +156,14 @@ theorem aeval_eq_zero_iff_eventually2 {τ : Type} (y : τ → σ.Q) (P : MvPolyn
   rw [← eventually_const (f := (σ.U : Filter σ.I)) (p := aeval y P = 0)]
   exact eventually_congr (((σ.eventually_rep_field_ops (aeval y P) 0 0 0).and (σ.eventually_rep_aeval3 y P)).mono fun i h => by
     rw [← h.2, h.1.2.2.2.2.2])
-theorem eventually_rep_ultraOrbit2 (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) : ∀ᶠ i in σ.U, (fun j => σ.rep (σ.relfinrank_bounds_of_orbit_card S x n j) i) = S.map_mem2^[n i] x :=
+theorem eventually_rep_ultraOrbit2 (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) : ∀ᶠ i in σ.U, (fun j => σ.rep (σ.iteratePoint S x n j) i) = S.map_mem2^[n i] x :=
   (eventually_all.2 fun j => σ.rep_coe fun i => S.map_mem2^[n i] x j).mono fun _ h => funext h
 theorem aeval_ultraOrbit_eq_zero_iff (S : Scheme2 Qbar) (x) (n : σ.I → ℕ) (P : S.R) :
-    aeval (σ.relfinrank_bounds_of_orbit_card S x n) P = 0 ↔ ∀ᶠ i in σ.U, eval (S.map_mem2^[n i] x) P = 0 :=
+    aeval (σ.iteratePoint S x n) P = 0 ↔ ∀ᶠ i in σ.U, eval (S.map_mem2^[n i] x) P = 0 :=
   (aeval_eq_zero_iff_eventually2 _ P).trans (eventually_congr ((eventually_rep_ultraOrbit2 S x n).mono fun i h => by rw [h]; rfl))
-theorem ultraOrbit_congr (S : Scheme2 Qbar) (x) {n n' : σ.I → ℕ} (h : ∀ᶠ i in σ.U, n i = n' i) : σ.relfinrank_bounds_of_orbit_card S x n = σ.relfinrank_bounds_of_orbit_card S x n' :=
+theorem ultraOrbit_congr (S : Scheme2 Qbar) (x) {n n' : σ.I → ℕ} (h : ∀ᶠ i in σ.U, n i = n' i) : σ.iteratePoint S x n = σ.iteratePoint S x n' :=
   funext fun _ => Germ.coe_eq.2 (h.mono fun i h => by simp only [h])
-theorem ultraOrbit_ne_zero (S : Scheme2 Qbar) {x} (hx : S.HasDenseRange x) (n : σ.I → ℕ) : σ.relfinrank_bounds_of_orbit_card S x n ≠ 0 := fun h => by
+theorem ultraOrbit_ne_zero (S : Scheme2 Qbar) {x} (hx : S.HasDenseRange x) (n : σ.I → ℕ) : σ.iteratePoint S x n ≠ 0 := fun h => by
   obtain ⟨i, hi⟩ := (eventually_all.2 fun j => (aeval_ultraOrbit_eq_zero_iff S x n (X j)).1 (by simp [h])).exists
   exact S.iterate_ne_zero_of_has_dense_range hx (n i) (funext fun j => by simpa using hi j)
 theorem eventually_le_vanishing_ideal {τ : Type} [Finite τ] {D : Ideal (MvPolynomial τ Qbar)} {y : τ → σ.Q} (h : D ≤ defectIdeal Qbar y) :

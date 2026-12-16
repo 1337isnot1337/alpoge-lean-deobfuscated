@@ -189,8 +189,8 @@ theorem truncation_step_of_hypotheses (hH : ZeroEstimates.BandApproximantExists)
       hWidthSq := width_params_exist.hWidthSq }
   have hWeightNonneg : 0 ≤ shiftedWeightSum η m f s := Finset.sum_nonneg fun ℓ _ => wt_nonneg _ hη _ _ _
   have hSuccWeightNonneg : 0 ≤ shiftedWeightSum η m f (s + 1) := Finset.sum_nonneg fun ℓ _ => wt_nonneg _ hη _ _ _
-  have hsum : (∑ π : Λ, ((WeightSystem.exists_weights_halve_of_truncate (shiftedProfile3 m f ((adjacentLevelMarking m s hs Λ).up π))).wt η m 0 (topScaleIndex η) -
-      (WeightSystem.exists_weights_halve_of_truncate (shiftedProfile3 m f ((adjacentLevelMarking m s hs Λ).lo π))).wt η m 0 (topScaleIndex η))) =
+  have hsum : (∑ π : Λ, ((WeightSystem.indicatorBelow (shiftedProfile3 m f ((adjacentLevelMarking m s hs Λ).up π))).wt η m 0 (topScaleIndex η) -
+      (WeightSystem.indicatorBelow (shiftedProfile3 m f ((adjacentLevelMarking m s hs Λ).lo π))).wt η m 0 (topScaleIndex η))) =
       shiftedWeightSum η m f (s + 1) - shiftedWeightSum η m f s := by
     unfold shiftedWeightSum
     rw [← Finset.sum_sub_distrib]

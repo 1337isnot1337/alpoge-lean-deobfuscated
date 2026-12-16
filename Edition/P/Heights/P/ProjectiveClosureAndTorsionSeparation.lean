@@ -29,21 +29,21 @@ theorem ratio_eq_of_proportional_images {s s' : Q ≃+* Q} (h : NonzeroScalarPro
   have e' : ∀ j, s (u j) = c * s' (u j) := congrFun e
   rw [map_div₀, map_div₀, e', e', mul_div_mul_left _ _ p]
 variable [Fintype ι]
-theorem homogeneous_zero_iff_proportional2 (h : NonzeroScalarProportional u v) (n : ℕ) (p : HomogeneousFormCoeffs n ι) : p ⬝ᵥ degree_le_of_bounded_shear n u = 0 ↔ p ⬝ᵥ degree_le_of_bounded_shear n v = 0 := by
+theorem homogeneous_zero_iff_proportional2 (h : NonzeroScalarProportional u v) (n : ℕ) (p : HomogeneousFormCoeffs n ι) : p ⬝ᵥ tensorPower n u = 0 ↔ p ⬝ᵥ tensorPower n v = 0 := by
   obtain ⟨c, c0, rfl⟩ := h
-  have e : degree_le_of_bounded_shear n (c • v) = c ^ n • degree_le_of_bounded_shear n v := funext fun j => by
-    simp only [degree_le_of_bounded_shear, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  have e : tensorPower n (c • v) = c ^ n • tensorPower n v := funext fun j => by
+    simp only [tensorPower, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   rw [e, dotProduct_smul, smul_eq_zero, or_iff_right (pow_ne_zero n c0)]
 theorem degree_closure_eq_preimage {y y' : Y → ι → Q} (φ : Y → Y) (h : ∀ z, NonzeroScalarProportional (y' z) (y (φ z))) (n : ℕ) (A : Set Y) : degreeClosure n y' A = φ ⁻¹' degreeClosure n y (φ '' A) :=
   Set.ext fun z => forall_congr' fun p => imp_congr ((forall₂_congr fun a _ => homogeneous_zero_iff_proportional2 (h a) n p).trans
-    (forall_mem_image (p := fun a => p ⬝ᵥ degree_le_of_bounded_shear n (y a) = 0)).symm) (homogeneous_zero_iff_proportional2 (h z) n p)
-theorem exists_conjugate_tensor_pullback (s : Q ≃+* Q) (w : ι → Q) (n : ℕ) (p : HomogeneousFormCoeffs n (ι × ι)) : ∃ p' : HomogeneousFormCoeffs n ι, ∀ u, p ⬝ᵥ degree_le_of_bounded_shear n (toTensor2 w (s ∘ u)) = s (p' ⬝ᵥ degree_le_of_bounded_shear n u) := by
+    (forall_mem_image (p := fun a => p ⬝ᵥ tensorPower n (y a) = 0)).symm) (homogeneous_zero_iff_proportional2 (h z) n p)
+theorem exists_conjugate_tensor_pullback (s : Q ≃+* Q) (w : ι → Q) (n : ℕ) (p : HomogeneousFormCoeffs n (ι × ι)) : ∃ p' : HomogeneousFormCoeffs n ι, ∀ u, p ⬝ᵥ tensorPower n (toTensor2 w (s ∘ u)) = s (p' ⬝ᵥ tensorPower n u) := by
   classical
-  refine ⟨∑ j, Pi.single (Prod.snd ∘ j) (s.symm (p j * degree_le_of_bounded_shear n w (Prod.fst ∘ j))), fun u => ?_⟩
+  refine ⟨∑ j, Pi.single (Prod.snd ∘ j) (s.symm (p j * tensorPower n w (Prod.fst ∘ j))), fun u => ?_⟩
   rw [sum_dotProduct, map_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [single_dotProduct, map_mul, s.apply_symm_apply]
-  simp only [degree_le_of_bounded_shear, toTensor2, map_prod, Finset.prod_mul_distrib, Function.comp_apply, mul_assoc]
+  simp only [tensorPower, toTensor2, map_prod, Finset.prod_mul_distrib, Function.comp_apply, mul_assoc]
 
 variable [AddCommGroup T] [AddCommGroup D] {k : GroundField} {R β : ℕ} {x : T → ι → Q} {ξ : D → ι → Q} {τ : D →+ T}
 

@@ -25,7 +25,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 theorem gatheredMinor_gram_lower_bound (hH : Quantitative2.BandApproximantExists L) : ∀ k : ℕ, ∃ c cF : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c →
     ∀ (m r : ℕ) (F : ℕ → ZeroDensityData2.DepthProfile L), 1 ≤ m → (m : ℝ) ≤ E.Z → m ≤ E.sc.n → 1 ≤ r → (r : ℝ) ≤ E.Z ^ 3 →
       E.IsBoundedIncrementSequence m r F → ∀ hExtension6 : ℕ, cF ≤ hExtension6 → ∀ (K : GluedChainSetup E m r F hExtension6) (j : Fin 2),
-      totalCrossEnergy m (E.weightLevelSet (F r)) (E.weightLevelSet (F r)) - (E.Z ^ k)⁻¹ / 3 ≤ pairing2 (E.S.reduce2 (gatheredMinorSum E.ℛ K.G K.C.weight3)) (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω))) := by
+      totalCrossEnergy m (E.weightLevelSet (F r)) (E.weightLevelSet (F r)) - (E.Z ^ k)⁻¹ / 3 ≤ pairing2 (E.S.reduce2 (gatheredMinorSum E.ℛ K.G K.C.weight3)) (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω))) := by
   intro k
   refine ⟨k + 8, 0, ?_⟩
   intro E hE m r F hm hNBound hmn hr hRLeZCube hF hExtension6 _ K j
@@ -48,14 +48,14 @@ theorem gatheredMinor_gram_lower_bound (hH : Quantitative2.BandApproximantExists
   have hLevelSetParams : ShiftChainCondition E.w E.sc E.depth6 E.B m (E.weightLevelSet (F r)) := by
     rw [← K.weightEq r hrn]; exact K.pairModel_property r hrn
   have hInitialModulusAdm : IsAdmissibleExtension E.w E.sc m (K.G.M 0) := (K.adm 0 hLengthPos).2
-  have hInitialNondeg : Uniform2 (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) :=
+  have hInitialNondeg : Uniform2 (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) :=
     ZeroEstimates.Field.ChainGluingData.reduce_level_nondegenerate K.G (Nat.zero_le _)
-  set initialGather := E.ℛ.evalOrZero (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) with hy0
+  set initialGather := E.ℛ.evalOrZero (E.weightLevelSet (F r)) (K.G.M 0) (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω)) with hy0
   set f : ℕ → E.w.W.M.F := fun i => E.ℛ.evalOrZero (K.C.weight3 (K.G.n - i)) (K.G.M i)
-    (fun o => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M i) (K.G.hundred_le_lam i o)) with hf
+    (fun o => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M i) (K.G.hundred_le_lam i o)) with hf
   have hGramUpper : pairing2 (gatheredMinorSum E.ℛ K.G K.C.weight3) initialGather ≤
       pairing2 (E.S.reduce2 (gatheredMinorSum E.ℛ K.G K.C.weight3)) (E.restrictedGather (E.weightLevelSet (F r)) (K.G.M 0)
-        (fun ω => coordReduce (E.w.right_independent_of_basis_change 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω))) := by
+        (fun ω => coordReduce (E.w.galoisConjugateBasis 1) (K.G.M 0) (K.G.hundred_le_lam 0 ω))) := by
     simp only [ZeroDensityData2.restrictedGather]
     exact ZetaTheory.ZeroDensityData2.AdditiveCouplingBounds.gram_le_gram_reduce E.S _ _
   have hSumGramLe : ∑ i ∈ Finset.range K.G.n, pairing2 (f i) initialGather ≤ pairing2 (gatheredMinorSum E.ℛ K.G K.C.weight3) initialGather :=

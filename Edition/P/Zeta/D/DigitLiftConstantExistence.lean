@@ -84,11 +84,11 @@ theorem exists_const_digit_lift_approx : ∃ C : ℕ, ∀ {w : ZeroEstimates.Set
     rw [this, hsum]
     exact_mod_cast Nat.mul_le_mul_left 6 (Nat.sub_le m k)
   have hBoxEq : (combineNodes ϖ R fun v => TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus))) =
-      StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => TransferCertificate.reweight (ρ i : ℝ≥0) id (z i)) := by
-    show StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i))
+      StructuralData.smul 3 (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun i => TransferCertificate.reweight (ρ i : ℝ≥0) id (z i)) := by
+    show StructuralData.smul 3 (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i))
       (TransferCertificate.reweight (gapWeight m k (nodeChoices i)) id (filterFamily (w := w) k (nodeChoices i) (gridLiftInt targetEquations secondaryModulus)))) = _
     simp only [hSmulEq]
-  have hModelEq : simplexFamily (w := w) targetEquations secondaryModulus ϖ R = StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R z) := rfl
+  have hModelEq : simplexFamily (w := w) targetEquations secondaryModulus ϖ R = StructuralData.smul 3 (TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R z) := rfl
   have hScaledSum : (3 : ℝ≥0) * (((∑ v, ρ v : ℕ) : ℝ≥0) / ((3 : ℕ) : ℝ≥0)) = ((6 * (m - k) : ℕ) : ℝ≥0) := by
     rw [hsum]
     apply NNReal.eq

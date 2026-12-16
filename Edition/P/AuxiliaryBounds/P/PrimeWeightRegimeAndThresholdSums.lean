@@ -115,6 +115,6 @@ def thresholdScale (m : ℕ) (wd r : ℝ) (B : ℕ) : ℝ :=
 
 def weightedThresholdSum (m k : ℕ) (wd r μ : ℝ) (i : ℕ) : ℝ :=
   ∑ B ∈ Finset.Icc 2 (blockParam m), Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) * bandGain B *
-    ThresholdIteration.iterate_bound_of_nonneg_gain (rampDefectProfile k (thresholdScale m wd r B) μ) (1 / (2 * ((B : ℝ) + 5))) (sampleCount B) i
+    ThresholdIteration.thresholdIterate (rampDefectProfile k (thresholdScale m wd r B) μ) (1 / (2 * ((B : ℝ) + 5))) (sampleCount B) i
 
 end ZeroEstimates

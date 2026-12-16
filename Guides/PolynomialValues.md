@@ -294,6 +294,91 @@ The module imports only `P.M88718`, for the two definitions in the statement; th
 The outputs $0<q$ and $\chi\ne1$ are the two hypotheses of `InertEvenHarmonicSum` in the list above.
 The statement does not ask that $q$ be the conductor of $\chi$, and the proof does not show it.
 
+### How a quadratic irrational root of the top-degree form is reduced
+
+One step of the sparse case treats the weight $\lambda=1$, a real quadratic irrational $a$, and a polynomial whose top-degree form vanishes to exactly half its degree at $x=ay$.
+The module `P.M30380` proves the reduction for that step from three imported modules, and this subsection follows it.
+
+For $\lambda=1$ the weight [`wt`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L75) (`P.M88718 69`) of a monomial $x^iy^j$ is $i+j$.
+[`IsMaxWeight`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L77) (`P.M88718 71`) with $\lambda=1$ and $\mu=2k$ then says that every monomial of $f$ has degree at most $2k$ and one has degree $2k$.
+The [`edgePolynomial`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L79-L80) (`P.M88718 73–74`) is $E(X)=\sum_{i+j=2k}f_{ij}X^i$, the top-degree form of $f$ at $y=1$.
+[`edgeRootMultiplicity`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L82) (`P.M88718 76`) is the multiplicity of a real number $a$ as a root of $E$.
+
+[`ExceptionalRootCases`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L156-L161) (`w558872`, `P.M88718 150–155`) gives five alternatives for a root of $E$: the inequality that the generic estimate needs, or one of four exceptional cases.
+Its fourth alternative ([line 160](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L160), `P.M88718 154`) is $\lambda=1$ and $\mu=2k$, where $k\ge2$ is the multiplicity of $a$ and the minimal polynomial of $a$ over $\mathbb Q$ has degree two.
+[`EvenCaseReduction`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L189-L190) (`w790625`, `P.M88718 183–184`) is the statement about that alternative.
+Its hypotheses are `IsMaxWeight f 1 (2 * k)`, degree two for the minimal polynomial of $a$, $k\ge2$, and multiplicity exactly $k$.
+Its conclusion is an alternative.
+Either $f$ is a composite $P(Q)$ with $\deg P\ge2$ or a norm form $c(u^2-\Delta v^2)+e$ ([`IsCompositeOrQuadraticNorm`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L57-L58), `P.M88718 51–52`), or some real $b$ satisfies
+[`HasAsymmetricAffineNormalForm`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L184-L187) (`P.M88718 178–181`).
+That predicate asks for a real polynomial $F(u,v)$ and real numbers $a'\ne a$ and $b'$ with
+
+$$
+f(x,y)=F\bigl(x-ay-b,\;x-a'y-b'\bigr)
+$$
+
+over $\mathbb R$, and for three conditions on the monomials $u^iv^j$ of $F$.
+Each has $i+j<2k$ or $(i,j)=(k,k)$, and none is $u^{k-1}v^k$.
+The monomial $u^kv^k$ occurs.
+Some monomial has $i<j$.
+
+1. **The top-degree form is a constant times a $k$-th power ([lines 143–177](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L143-L177), `P.M54226 138–172`).**
+   Write the minimal polynomial of $a$ as $X^2+p_1X+p_0$ and put $q_a(x,y)=x^2+p_1xy+p_0y^2$, which is [`homogenizedQuadraticMinpoly`](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L16-L17) (`w040228`, `P.M54226 11–12`).
+   [`exists_quadratic_power_remainder`](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L143-L145) (`w173877`, `P.M54226 138–140`) takes $k\ge1$ and the first, second and fourth hypotheses above, and gives a rational $c\ne0$ and a polynomial $R$ of total degree less than $2k$ with $f=c\,q_a^k+R$.
+   The polynomial $E$ is not zero, because $f$ has a monomial of degree $2k$ and its coefficient is a coefficient of $E$ ([lines 146–151](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L146-L151), `P.M54226 141–146`).
+   That identification of coefficients is [`coeff_weight_one_slice`](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L75-L76) (`w966853`, `P.M54226 70–71`), and [`nat_degree_weight_one_slice_le`](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L88) (`w797934`, `P.M54226 83`) gives $\deg E\le2k$.
+   [`quadratic_minpoly_pow_dvd`](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L94-L96) (`w100189`, `P.M54226 89–91`) says that a nonzero rational polynomial with $a$ as a real root of multiplicity at least $i$ is divisible by the $i$-th power of the minimal polynomial.
+   Its proof is an induction on $i$ ([lines 98–114](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L98-L114), `P.M54226 93–109`).
+   The polynomial vanishes at $a$, so the minimal polynomial divides it.
+   The minimal polynomial is irreducible over $\mathbb Q$, hence separable, so $a$ is a simple root of it.
+   Root multiplicities add in a product, so the quotient has $a$ as a root of multiplicity at least $i-1$, and the induction hypothesis applies to it.
+   [`eq_const_mul_quadratic_minpoly_pow`](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L116-L119) (`w403995`, `P.M54226 111–114`) applies this to $E$ with $i=k$.
+   The quotient has degree at most $2k-2k=0$, so $E=c\,(X^2+p_1X+p_0)^k$ with $c\ne0$ ([lines 120–129](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L120-L129), `P.M54226 115–124`).
+   The polynomial $c\,q_a^k$ is homogeneous of degree $2k$ ([lines 154–155](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L154-L155), `P.M54226 149–150`), and at $y=1$ it is $E$ ([lines 156–158](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L156-L158), `P.M54226 151–153`).
+   Put $R=f-c\,q_a^k$.
+   In degree above $2k$ both terms have coefficient zero, and in degree $2k$ both coefficients are the coefficient of $E$, so every monomial of $R$ has degree less than $2k$ ([lines 159–173](../Edition/P/Arithmetic/Q/QuadraticLeadingFormFactorization.lean#L159-L173), `P.M54226 154–168`).
+2. **Conjugation on $\mathbb Q(a)$ ([lines 26–89](../Edition/P/Arithmetic/C/ConjugationOnQuadraticIrrationals.lean#L26-L89), `P.M34344 20–83`).**
+   [`exists_quadratic_conjugation`](../Edition/P/Arithmetic/C/ConjugationOnQuadraticIrrationals.lean#L26-L30) (`w101649`, `P.M34344 20–24`) takes $a$ with minimal polynomial of degree two.
+   It gives an intermediate field $K$ of $\mathbb R/\mathbb Q$, a ring homomorphism $\tau\colon K\to K$ and elements $\alpha,\alpha'\in K$ such that $\alpha$ is $a$, $\alpha\ne\alpha'$, $\tau\alpha=\alpha'$, $\tau\circ\tau$ is the identity, every element fixed by $\tau$ is rational, $\alpha+\alpha'=-p_1$ and $\alpha\alpha'=p_0$.
+   The field is $K=\mathbb Q(a)$ and $\alpha$ is its generator, which satisfies $\alpha^2+p_1\alpha+p_0=0$ ([lines 37–45](../Edition/P/Arithmetic/C/ConjugationOnQuadraticIrrationals.lean#L37-L45), `P.M34344 31–39`).
+   The second root is defined as $\alpha'=-p_1-\alpha$ ([lines 46–49](../Edition/P/Arithmetic/C/ConjugationOnQuadraticIrrationals.lean#L46-L49), `P.M34344 40–43`).
+   The power basis $1,\alpha$ of $K$ gives the $\mathbb Q$-algebra homomorphism $\sigma$ with $\sigma\alpha=\alpha'$ through `PowerBasis.lift` ([lines 50–52](../Edition/P/Arithmetic/C/ConjugationOnQuadraticIrrationals.lean#L50-L52), `P.M34344 44–46`).
+   Since $\sigma\alpha'=-p_1-\alpha'=\alpha$, the composite $\sigma\circ\sigma$ fixes the generator and is the identity ([lines 53–56](../Edition/P/Arithmetic/C/ConjugationOnQuadraticIrrationals.lean#L53-L56), `P.M34344 47–50`).
+   If $\alpha=\alpha'$ then $\alpha=-p_1/2$ is rational and the minimal polynomial of $a$ has degree one ([lines 57–67](../Edition/P/Arithmetic/C/ConjugationOnQuadraticIrrationals.lean#L57-L67), `P.M34344 51–61`).
+   An element of $K$ is $c_1\alpha+c_0$ with rational $c_0,c_1$.
+   If $\sigma$ fixes it then $c_1(\alpha-\alpha')=0$, so $c_1=0$ ([lines 72–87](../Edition/P/Arithmetic/C/ConjugationOnQuadraticIrrationals.lean#L72-L87), `P.M34344 66–81`).
+   The sum and the product follow from the definition of $\alpha'$ and the quadratic equation ([lines 88–89](../Edition/P/Arithmetic/C/ConjugationOnQuadraticIrrationals.lean#L88-L89), `P.M34344 82–83`).
+3. **The assembly ([lines 17–48](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L17-L48), `P.M30380 11–42`).**
+   [`quadratic_edge_root_dichotomy`](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L17) (`w865985`, `P.M30380 11`) first calls items 1 and 2 ([lines 19–20](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L19-L20), `P.M30380 13–14`).
+   Item 1 needs only $k\ge1$, which follows from $k\ge2$.
+   From the sum and the product, $q_a=(x-\alpha y)(x-\alpha'y)$ over $K$ ([lines 21–25](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L21-L25), `P.M30380 15–19`), so
+
+   $$
+   f=c\,\bigl((x-\alpha y)(x-\alpha'y)\bigr)^k+R
+   $$
+
+   over $K$ ([lines 26–29](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L26-L29), `P.M30380 20–23`).
+   The total degree of $R$ is the same over $K$, because $\mathbb Q\to K$ is injective ([lines 30–31](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L30-L31), `P.M30380 24–25`).
+   These are the hypotheses of [`exists_asymmetric_conjugate_normal_form`](../Edition/P/Arithmetic/C/ConjugateFactorNormalForm.lean#L56-L65) (`P.M46702 51–60`), called in [line 32](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L32) (`P.M30380 26`).
+   Its conclusion is that $f$ is a composite or a norm form, or that there are $F\in K[u,v]$ and $b\in K$ with $f=F(x-\alpha y-b,\;x-\alpha'y-\tau b)$ and the three conditions on the monomials of $F$.
+   The substitution is [`affineFactorSubstitution`](../Edition/P/Arithmetic/A/AffineFactorCoordinateChanges.lean#L19-L20) (`w739475`, `P.M00797 13–14`).
+   Its second argument is the conjugate of its first.
+   The proof of that theorem, the rest of `P.M46702`, is not traced here.
+   In the first case the reduction returns the first alternative ([line 33](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L33), `P.M30380 27`).
+   In the second case let $j\colon K\to\mathbb R$ be the inclusion ([lines 34–37](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L34-L37), `P.M30380 28–31`).
+   The witnesses are $b:=j(b)$, the polynomial $F$ with $j$ applied to its coefficients, $a'=j(\alpha')$ and $b'=j(\tau b)$, and $a'\ne a$ because $j$ is injective ([line 38](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L38), `P.M30380 32`).
+   The identity over $\mathbb R$ comes from the one over $K$ and [`map_factor_substitution`](../Edition/P/Arithmetic/A/AffineFactorCoordinateChanges.lean#L69-L71) (`w223317`, `P.M00797 63–65`), which moves a ring homomorphism through the substitution ([lines 39–43](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L39-L43), `P.M30380 33–37`).
+   The three conditions on monomials pass to the image of $F$, because an injective homomorphism does not change the support ([lines 44–48](../Edition/P/Arithmetic/Q/QuadraticEdgeRootDichotomy.lean#L44-L48), `P.M30380 38–42`).
+
+So in the real normal form $a'$ is the conjugate of $a$ and $b'$ is the conjugate of $b$.
+`HasAsymmetricAffineNormalForm` records only $a'\ne a$.
+
+The theorem is the field `quadratic_edge_root_dichotomy` of the bundle `PackingReductionLemmas` ([line 371](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L371), `P.M88718 365`), filled in [line 84](../Edition/P/Arithmetic/S/ShafarevichPairingReduction.lean#L84) (`P.M00790 78`).
+The conditional theorem passes the field to `assemble_edge_root_alternatives` ([lines 411–414](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L411-L414), `P.M88718 405–408`), which is [`assemble_edge_root_alternatives`](../Edition/P/Arithmetic/E/EdgeRootAlternativesByReciprocalSwap.lean#L84-L85) (`w131146`, `P.M89022 78–79`).
+There [`small`](../Edition/P/Arithmetic/E/EdgeRootAlternativesByReciprocalSwap.lean#L21-L25) (`P.M89022 15–19`) reaches the fourth alternative of `ExceptionalRootCases` and applies the reduction ([lines 34–39](../Edition/P/Arithmetic/E/EdgeRootAlternativesByReciprocalSwap.lean#L34-L39), `P.M89022 28–33`).
+A composite or a norm form is the middle alternative of the conclusion.
+A normal form goes to [`QuadraticIrrationalEvenCase`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L199-L200) (`w180748`, `P.M88718 193–194`), which gives the power-saving count on a region $|x-ay|\le\kappa y$, $y>c$ around the line $x=ay$.
+
 ## Two different sector statements
 
 Both assume a **real** polynomial giving a bijection from the specified lattice

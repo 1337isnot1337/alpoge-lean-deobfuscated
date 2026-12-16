@@ -68,16 +68,16 @@ theorem endomorphism_orders_infty_le (w₀ : C) (V₀ : SampleDomain → 𝓞 L)
     have hN : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
     rw [← Real.exp_log (pow_pos hN _), Real.log_pow]
     exact Real.exp_le_exp.2 (by linarith [D.transfer16.cardBounds.2])
-  have hNeLiftProp : prob (fun o => (fun v => lift2 (w.right_independent_of_basis_change 1) v) (D.transfer16.X o) ≠
+  have hNeLiftProp : prob (fun o => (fun v => lift2 (w.galoisConjugateBasis 1) v) (D.transfer16.X o) ≠
       D.transfer16.V none o + (0 : 𝓞 L) * D.transfer16.V (some (.inr D.transfer16.j)) o) ≤ (sc.T ^ 901)⁻¹ := by
-    have : (fun o => (fun v => lift2 (w.right_independent_of_basis_change 1) v) (D.transfer16.X o) ≠
+    have : (fun o => (fun v => lift2 (w.galoisConjugateBasis 1) v) (D.transfer16.X o) ≠
         D.transfer16.V none o + (0 : 𝓞 L) * D.transfer16.V (some (.inr D.transfer16.j)) o) = fun _ => False := by
       funext o; simp [ProfilePerturbationData.V]
     rw [this, AuxiliaryTheory.PrimeCoordinates.FiniteProbability.prob_eq_zero_of_impossible (fun _ h => h)]
     positivity
   obtain ⟨y, hy, hyProp, hyc⟩ := D.cur.hUniformEstimate4 0 hoff hLogHouseZeroLeTSq D.hi hOneLeHi D.upper_scale_le (ResidueVector w.D N) hcard D.transfer16.X hCurrentSpec
-    (fun v => lift2 (w.right_independent_of_basis_change 1) v) hNeLiftProp ∅ (by simp) (by simp)
-  have hEmptyFormula : D.transfer16.product_le_sections D.hi ∅ = D.hi * D.transfer16.betaScale2 * D.hDigitSumMem + D.transfer16.D₁ := by
+    (fun v => lift2 (w.galoisConjugateBasis 1) v) hNeLiftProp ∅ (by simp) (by simp)
+  have hEmptyFormula : D.transfer16.truncatedProfileSum D.hi ∅ = D.hi * D.transfer16.betaScale2 * D.hDigitSumMem + D.transfer16.D₁ := by
     have heq : (∑ m ∈ Finset.range sc.n, ∫ μ in Set.Ioi (0 : ℝ),
         ((D.transfer16.b (none, D.transfer16.τ) m μ : ℝ) - D.transfer16.b (some (.inr D.transfer16.j), D.transfer16.τ) m μ) * min D.hi μ / μ) =
         D.transfer16.D₁ := by
@@ -95,7 +95,7 @@ theorem endomorphism_orders_infty_le (w₀ : C) (V₀ : SampleDomain → 𝓞 L)
       unfold SphereCapData.hDigitSumMem
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun τ' _ => WeightSums.weight_mass_const_mul sc.n hActivityPos.le _
-    unfold ProfilePerturbationData.product_le_sections
+    unfold ProfilePerturbationData.truncatedProfileSum
     rw [heq, hDigitSumEq, Finset.sum_empty, mul_zero, add_zero]
     ring
   have hg0 : (upperShear2 (0 : 𝓞 L)).det = 1 := by simp [upperShear2, Matrix.det_fin_two]
@@ -167,7 +167,7 @@ theorem endomorphism_orders_infty_le (w₀ : C) (V₀ : SampleDomain → 𝓞 L)
         S.res.filtrationDefect D.cur.D.supportFiltration ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) q := by
     rw [one_smul, NNReal.coe_one, one_mul]
     have third_joint_of_generation_and_bounds := D.cur.degree_le2
-    have hG : (D.cur.k : ℝ) * D.transfer16.product_le_sections D.hi ∅ = D.hi * (a * D.hDigitSumMem) + D.cur.k * D.transfer16.D₁ := by
+    have hG : (D.cur.k : ℝ) * D.transfer16.truncatedProfileSum D.hi ∅ = D.hi * (a * D.hDigitSumMem) + D.cur.k * D.transfer16.D₁ := by
       rw [hEmptyFormula, haCoeEq]; ring
     linarith
   have hZeroNeInfty : ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) ≠ OnePoint.infty := OnePoint.coe_ne_infty _

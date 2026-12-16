@@ -39,18 +39,18 @@ theorem is_decreasing_profile_sum2 {n : ℕ} {σ : Type} (s : Finset σ) (a : σ
     exact Finset.sum_eq_zero fun i _ => by rw [(ha i).2.2.2 m hm, Pi.zero_apply]
 
 theorem indicator_grid_within_bounds {g : ℤ → ℕ} {n : ℕ} {β₀ η : ℝ} (hη : 0 < η) (hle : ∀ τ, g τ ≤ n)
-    (hsupp : ∀ τ, g τ ≠ 0 → 0 ≤ τ ∧ (τ + 1) * η ≤ β₀) : (WeightSystem.exists_weights_halve_of_truncate g).withinBounds n 0 ⌈β₀ / η⌉ := by
+    (hsupp : ∀ τ, g τ ≠ 0 → 0 ≤ τ ∧ (τ + 1) * η ≤ β₀) : (WeightSystem.indicatorBelow g).withinBounds n 0 ⌈β₀ / η⌉ := by
   refine ⟨fun τ a b hab => ?_, fun j τ => ?_, fun j τ hj => ?_, fun j τ hNonzero => ?_⟩
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> first | exact le_rfl | exact zero_le_one | omega
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     split_ifs <;> first | exact le_rfl | exact zero_le_one
-  · simp only [WeightSystem.exists_weights_halve_of_truncate]
+  · simp only [WeightSystem.indicatorBelow]
     exact if_neg (by have := hle τ; omega)
   · have hg : g τ ≠ 0 := by
       intro h0
       apply hNonzero
-      simp only [WeightSystem.exists_weights_halve_of_truncate, h0]
+      simp only [WeightSystem.indicatorBelow, h0]
       exact if_neg (Nat.not_lt_zero _)
     obtain ⟨h0, h1⟩ := hsupp τ hg
     have h2 : ((τ : ℝ) + 1) ≤ β₀ / η := (le_div_iff₀ hη).2 h1
@@ -66,7 +66,7 @@ open IndicatorProfileBounds
 
 theorem shifted_indicator_zero_or_one {N k M : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ) (β : Fin N × Fin k × Fin M) (j : ℕ) (μ : ℝ) :
     profile2 f h η β j μ = 0 ∨ profile2 f h η β j μ = 1 := by
-  unfold profile2 WeightSystem.toBoundedStep WeightSystem.exists_weights_halve_of_truncate
+  unfold profile2 WeightSystem.toBoundedStep WeightSystem.indicatorBelow
   split_ifs <;> simp
 
 theorem mem_window_and_bounds_of_profile_ne_zero (hW : ZeroEstimates.StandardWindowConventions) {ω : PrimeWeights2} {n k N M : ℕ} {f : Fin N → ℤ → ℕ} {β₀ h η : ℝ}
@@ -84,7 +84,7 @@ theorem mem_window_and_bounds_of_profile_ne_zero (hW : ZeroEstimates.StandardWin
   have hj : j < f β.1 τ - (β.2.1 : ℕ) := by
     by_contra hj
     apply hNonzero
-    simp only [profile2, WeightSystem.toBoundedStep, WeightSystem.exists_weights_halve_of_truncate, if_pos hμ, ← hx, ← hτ]
+    simp only [profile2, WeightSystem.toBoundedStep, WeightSystem.indicatorBelow, if_pos hμ, ← hx, ← hτ]
     exact if_neg hj
   obtain ⟨h0, hle⟩ := hS τ (by omega)
   have hc : ((⌈x⌉ : ℤ) : ℝ) = (τ : ℝ) + 1 := by
@@ -122,7 +122,7 @@ theorem shifted_add_total_indicator_bound {ω : PrimeWeights2} {n k N M : ℕ} {
   obtain ⟨hF, -⟩ := hAdmissible22 β.1
   have hβ := β.2.1.isLt
   by_cases hμ : 0 < μ
-  · simp only [profile2, totalIndicatorProfile, Finset.sum_apply, WeightSystem.toBoundedStep, WeightSystem.exists_weights_halve_of_truncate, hμ, ↓reduceIte]
+  · simp only [profile2, totalIndicatorProfile, Finset.sum_apply, WeightSystem.toBoundedStep, WeightSystem.indicatorBelow, hμ, ↓reduceIte]
     generalize ⌈Real.log (μ / h) / η⌉ - 1 = τ
     have hFTau := hF τ
     have split : ∀ x : Fin k, (if j < f β.1 τ - (x : ℕ) then (1 : ℝ≥0) else 0) =

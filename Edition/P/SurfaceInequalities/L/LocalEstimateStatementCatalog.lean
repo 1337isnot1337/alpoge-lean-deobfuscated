@@ -23,7 +23,7 @@ def DividedDifferenceMinorBound : Prop := ∀ (k : Type) [Field k] (β : Valuati
   (Λ : Fin n → Fin s × Fin s → k) (θ : ℝ), 0 ≤ θ → (∀ j π, β (Λ j π) ≤ 1) →
   (∀ a j, β (∑ π, dividedDifference4 b (u a) π * Λ j π) ≤ Real.exp θ) → ∀ (q : ℕ) (σ : Fin q → Fin r) (τ : Fin q → Fin n),
     β (Matrix.of fun i j => ∑ π, dividedDifference4 b (u (σ i)) π * Λ (τ j) π).det ≤
-      Real.exp (θ + exists_prime_valuation_of_not_integral (valuationReal β) b u r - exists_prime_valuation_of_not_integral (valuationReal β) b u 1)
+      Real.exp (θ + logSupDividedDifferenceDet (valuationReal β) b u r - logSupDividedDifferenceDet (valuationReal β) b u 1)
 
 def UnitSubobjectSupFamily : Prop := ∀ (Ω V ι : Type) [Field Ω] [AddCommGroup V] [Module Ω V] [Fintype ι] (b : Valuation Ω ℝ≥0)
   (ν : V → ℝ≥0) (W : Submodule Ω V) (ξ : ι → V →ₗ[Ω] Ω), HasOrthogonalBasis b ν W →
@@ -42,8 +42,8 @@ def FiniteHyperplaneAvoidance2 : Prop := ∀ (L ι : Type) [Field L] [Infinite L
   ∃ l : ι → L, ∀ j, ∑ i, l i * m i j ≠ 0
 
 def IntegralSectionProperties : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ n : ℕ,
-  (∀ q, q ∈ forall_mem_countable X b n ↔ ∀ β, q * M.gen X β ^ n ∈ M.CoordPolynomial β) ∧ HasOrthogonalBasis b (gaussSupNorm X n b) (X.R n 0) ∧
-  linearCombinations (valuationReal b) (forall_mem_countable X b n) ⊆ forall_mem_countable X b n ∧ ∀ n', setProduct (forall_mem_countable X b n) (forall_mem_countable X b n') ⊆ forall_mem_countable X b (n + n')
+  (∀ q, q ∈ gaussSupNormUnitBall X b n ↔ ∀ β, q * M.gen X β ^ n ∈ M.CoordPolynomial β) ∧ HasOrthogonalBasis b (gaussSupNorm X n b) (X.R n 0) ∧
+  linearCombinations (valuationReal b) (gaussSupNormUnitBall X b n) ⊆ gaussSupNormUnitBall X b n ∧ ∀ n', setProduct (gaussSupNormUnitBall X b n) (gaussSupNormUnitBall X b n') ⊆ gaussSupNormUnitBall X b (n + n')
 
 def BranchIdealProperties : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ β, (∀ a, inBranchIdeal M (S.other4 β) a ↔ inBranchIdeal M β a) ∧ inBranchIdeal M β 0 ∧
   (∀ a a', inBranchIdeal M β a → inBranchIdeal M β a' → inBranchIdeal M β (a + a')) ∧ (∀ a ∈ M.CoordPolynomial β, ∀ a', inBranchIdeal M β a' → inBranchIdeal M β (a * a')) ∧
@@ -66,8 +66,8 @@ def DerivativeOrderControl : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _
   (β ∈ S.nodeSupport2 → β.2.OrderAtLeast3 2 (M.red β.1 a) → β.2.OrderAtLeast3 2 (M.red β.1 (M.gen X β * X.D a)))
 
 def WronskianOrderControl : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M =>
-  (∀ φ ∈ linearCombinations (valuationReal b) (wronskianSet X b), φ ∈ forall_mem_countable X b 15 ∧ ∀ β ∈ S.nodeSupport2, inBranchIdeal M β (φ * M.gen X β ^ 15)) ∧
-  ∀ a ∈ forall_mem_countable X b 7, ∀ a' ∈ forall_mem_countable X b 7, ∀ β, (β.2.val (sectionReduction X M 7 β a) ≠ 0 → β.2.order3 (sectionReduction X M 7 β a') = 1 →
+  (∀ φ ∈ linearCombinations (valuationReal b) (wronskianSet X b), φ ∈ gaussSupNormUnitBall X b 15 ∧ ∀ β ∈ S.nodeSupport2, inBranchIdeal M β (φ * M.gen X β ^ 15)) ∧
+  ∀ a ∈ gaussSupNormUnitBall X b 7, ∀ a' ∈ gaussSupNormUnitBall X b 7, ∀ β, (β.2.val (sectionReduction X M 7 β a) ≠ 0 → β.2.order3 (sectionReduction X M 7 β a') = 1 →
     HasPrescribedBranchOrder β (sectionReduction X M 15 β (a * X.D a' - a' * X.D a))) ∧
     (β ∈ S.nodeSupport2 → β.2.OrderAtLeast3 2 (sectionReduction X M 7 β a') → β.2.OrderAtLeast3 2 (sectionReduction X M 15 β (a * X.D a' - a' * X.D a)))
 
@@ -82,14 +82,14 @@ def NonvanishingSectionAtVertex : Prop := ∀ (L : Type) [Field L] (S : NodalCon
   ∃ y ∈ S.gluedDifferentials n 0, γ.2.val (y γ.1 * S.gen γ ^ n) ≠ 0
 
 def SectionInterpolationProperties : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ n : ℕ,
-  (3 ≤ n → ∀ γ : S.ComponentPlace, ∃ s ∈ forall_mem_countable X b n, γ.2.val (sectionReduction X M n γ s) ≠ 0) ∧
-  (2 ≤ n → ∀ E ⊆ S.positiveDegreeBranches, (∀ β ∈ E, S.proximity2 β ∉ E) → ∀ l : S.ComponentPlace → L, ∃ s ∈ forall_mem_countable X b n,
+  (3 ≤ n → ∀ γ : S.ComponentPlace, ∃ s ∈ gaussSupNormUnitBall X b n, γ.2.val (sectionReduction X M n γ s) ≠ 0) ∧
+  (2 ≤ n → ∀ E ⊆ S.positiveDegreeBranches, (∀ β ∈ E, S.proximity2 β ∉ E) → ∀ l : S.ComponentPlace → L, ∃ s ∈ gaussSupNormUnitBall X b n,
     ∀ β ∈ E, β.2.val (sectionReduction X M n β s) = l β) ∧
-  (7 ≤ n → ∀ γ : S.ComponentPlace, 0 < S.d γ.1 → ∃ s ∈ forall_mem_countable X b n, γ.2.order3 (sectionReduction X M n γ s) = 1 ∧
+  (7 ≤ n → ∀ γ : S.ComponentPlace, 0 < S.d γ.1 → ∃ s ∈ gaussSupNormUnitBall X b n, γ.2.order3 (sectionReduction X M n γ s) = 1 ∧
     ∀ β ∈ S.nodeSupport2, β ≠ γ → β.2.OrderAtLeast3 2 (sectionReduction X M n β s))
 
 def IsAdmissibleZeta : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ n ≥ 2, ∀ E, BranchPairingCondition S E → ∀ β ∈ E,
-  ∃ g ∈ forall_mem_countable X b n, ∀ β' ∈ E, inBranchIdeal M β' (g * M.gen X β' ^ n - if β' = β then 1 else 0)
+  ∃ g ∈ gaussSupNormUnitBall X b n, ∀ β' ∈ E, inBranchIdeal M β' (g * M.gen X β' ^ n - if β' = β then 1 else 0)
 
 def SplitGadgetExists : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ μ : Ω, μ ≠ 0 → b μ < 1 →
   (∀ β ∈ S.nodeSupport2, size2 (b μ) < M.branchLength β) → ∃ (S' : NodalConfiguration L) (M' : GaussianRayAgreement Ω F S') (T : Set S'.ι),
@@ -114,20 +114,20 @@ def GluedModelIdealTransfer : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ 
 def GluedModelNonvanishing : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ (E : Finset S.ComponentPlace) (c : S.ComponentPlace → Ω) (C : E → ReductionChart L Ω F)
   (I : S.ExtendedPlaceInvolution C) sp p, S.IsOneSidedNodeSet E → (∀ e : E, IsCompatibleReductionChart b M e.1 (c e.1) (C e)) → IsInsertedModel M I sp p → ∀ (e : E) l (n : ℕ),
     ∀ s, s * M.gen X e.1 ^ n ∈ M.CoordPolynomial e.1 → e.1.2.val (sectionReduction X M n e.1 s) ≠ 0 →
-      (S.gadget_inputs_of_ingredients C e l).2.val (sectionReduction X (M.modelWithSpecializationAndParameters I sp p) n (S.gadget_inputs_of_ingredients C e l) s) ≠ 0
+      (S.insertedLinePlace C e l).2.val (sectionReduction X (M.modelWithSpecializationAndParameters I sp p) n (S.insertedLinePlace C e l) s) ≠ 0
 
 def CongruenceSubspaceRealization : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ (P : Finset S.ComponentPlace) (c : S.ComponentPlace → Ω), FreeSplitConfiguration X b M P →
   S.IsOneSidedNodeSet P → (∀ β ∈ P, M.IsAdmissibleScale b β (c β)) → ∃ (S' : NodalConfiguration L) (M' : GaussianRayAgreement Ω F S') (P' : Finset S'.ComponentPlace),
-    FreeSplitConfiguration X b M' P' ∧ ∀ φ, φ ∈ splitQuadraticSections X b M' P' ↔ φ ∈ forall_mem_countable X b 2 ∧
+    FreeSplitConfiguration X b M' P' ∧ ∀ φ, φ ∈ splitQuadraticSections X b M' P' ↔ φ ∈ gaussSupNormUnitBall X b 2 ∧
       ∀ β ∈ P, ∃ e, b e ≤ b (c β) ∧ inBranchIdeal M β (φ * M.gen X β ^ 2 - algebraMap Ω F e)
 
 def CertificateCoordinates : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ β ∈ S.positiveDegreeBranches, M.branchLength (S.proximity2 β) < M.branchLength β →
-  ∀ k, ∀ t ∈ forall_mem_countable X b k, inBranchIdeal M β (t * M.gen X β ^ k) → (S.proximity2 β).2.order3 (sectionReduction X M k (S.proximity2 β) t) = 1 →
+  ∀ k, ∀ t ∈ gaussSupNormUnitBall X b k, inBranchIdeal M β (t * M.gen X β ^ k) → (S.proximity2 β).2.order3 (sectionReduction X M k (S.proximity2 β) t) = 1 →
     ∀ γ : S.ComponentPlace, γ.1 = (S.other4 β).1 →
       M.normalizedReductionOrder Ω γ (t * M.gen X γ ^ k) = if γ = S.other4 β then 1 else if γ = S.other4 (S.proximity2 β) then -1 else 0
 
 def BranchParameterDecomposition : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ β ∈ S.positiveDegreeBranches, M.branchLength (S.proximity2 β) < M.branchLength β →
-  ∀ k, ∀ t ∈ forall_mem_countable X b k, inBranchIdeal M β (t * M.gen X β ^ k) → (S.proximity2 β).2.order3 (sectionReduction X M k (S.proximity2 β) t) = 1 →
+  ∀ k, ∀ t ∈ gaussSupNormUnitBall X b k, inBranchIdeal M β (t * M.gen X β ^ k) → (S.proximity2 β).2.order3 (sectionReduction X M k (S.proximity2 β) t) = 1 →
     ∀ μ : Ω, M.branchLength (S.proximity2 β) = size2 (b μ) →
       (∀ γ : S.ComponentPlace, γ.1 = (S.other4 β).1 → γ ≠ S.other4 β → ∃ u ∈ M.CoordPolynomial γ, algebraMap Ω F μ = t * M.gen X γ ^ k * u) ∧
       ∃ a ∈ M.CoordPolynomial β, ∃ g ∈ M.CoordPolynomial β, M.ev β g ≠ 0 ∧ t * M.gen X β ^ k = M.par β * a + M.par (S.other4 β) * μ • g
@@ -141,26 +141,26 @@ def ExistsDegreeFifteenSectionPair : Prop := forAllImportedModels fun L Ω F _ _
 def ScaledLocalSpan : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ E μ k s t, BranchLengthData b M E μ → SectionPairData X b M E k s t →
   ∀ γ, ∀ a ∈ M.CoordPolynomial γ, (γ ∈ E ∨ S.other4 γ ∈ E → inBranchIdeal M γ a) → MemLocalSectionSpan X M γ k s t (μ • a)
 
-def SectionPairSpan : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ k n, k + 2 ≤ n → ∀ s ∈ forall_mem_countable X b k,
-  ∀ t ∈ forall_mem_countable X b k, s ≠ 0 → ∀ μ : Ω, b μ ≤ 1 → (∀ γ ∉ S.nodeSupport2, MemLocalSectionSpan X M γ k s t (algebraMap Ω F μ)) →
+def SectionPairSpan : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ k n, k + 2 ≤ n → ∀ s ∈ gaussSupNormUnitBall X b k,
+  ∀ t ∈ gaussSupNormUnitBall X b k, s ≠ 0 → ∀ μ : Ω, b μ ≤ 1 → (∀ γ ∉ S.nodeSupport2, MemLocalSectionSpan X M γ k s t (algebraMap Ω F μ)) →
     ∀ f, (∀ γ, MemLocalSectionSpan X M γ k s t (f * M.gen X γ ^ (k + n))) →
-      ∃ u ∈ forall_mem_countable X b n, ∃ v ∈ forall_mem_countable X b n, μ • f = s * u + t * v
+      ∃ u ∈ gaussSupNormUnitBall X b n, ∃ v ∈ gaussSupNormUnitBall X b n, μ • f = s * u + t * v
 
-def Span : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ E μ, BranchLengthData b M E μ → ∀ f ∈ forall_mem_countable X b 32,
-  (∀ β ∈ E, inBranchIdeal M β (f * M.gen X β ^ 32)) → μ ^ 2 • f ∈ linearCombinations (valuationReal b) (setProduct (wronskianSet X b) (forall_mem_countable X b 17))
+def Span : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ E μ, BranchLengthData b M E μ → ∀ f ∈ gaussSupNormUnitBall X b 32,
+  (∀ β ∈ E, inBranchIdeal M β (f * M.gen X β ^ 32)) → μ ^ 2 • f ∈ linearCombinations (valuationReal b) (setProduct (wronskianSet X b) (gaussSupNormUnitBall X b 17))
 
-def CongruenceLiftToHigherWeight : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ E, BranchPairingCondition S E → ∀ A ⊆ forall_mem_countable X b 2,
-  ∀ φ ∈ forall_mem_countable X b 2, (∀ β ∈ E, ∃ a ∈ linearCombinations (valuationReal b) A, inBranchIdeal M β ((φ - a) * M.gen X β ^ 2)) → ∀ g ∈ forall_mem_countable X b 30,
-    ∃ f ∈ forall_mem_countable X b 32, (∀ β ∈ E, inBranchIdeal M β (f * M.gen X β ^ 32)) ∧ φ * g - f ∈ linearCombinations (valuationReal b) (setProduct A (forall_mem_countable X b 30))
+def CongruenceLiftToHigherWeight : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X b S M => S.IsStableDegreeData → ∀ E, BranchPairingCondition S E → ∀ A ⊆ gaussSupNormUnitBall X b 2,
+  ∀ φ ∈ gaussSupNormUnitBall X b 2, (∀ β ∈ E, ∃ a ∈ linearCombinations (valuationReal b) A, inBranchIdeal M β ((φ - a) * M.gen X β ^ 2)) → ∀ g ∈ gaussSupNormUnitBall X b 30,
+    ∃ f ∈ gaussSupNormUnitBall X b 32, (∀ β ∈ E, inBranchIdeal M β (f * M.gen X β ^ 32)) ∧ φ * g - f ∈ linearCombinations (valuationReal b) (setProduct A (gaussSupNormUnitBall X b 30))
 
-def ApproximateSubspaceRealization : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ E μ, BranchLengthData b M E μ → ∀ A ⊆ forall_mem_countable X b 2, A.Finite →
+def ApproximateSubspaceRealization : Prop := forAllImportedModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ E μ, BranchLengthData b M E μ → ∀ A ⊆ gaussSupNormUnitBall X b 2, A.Finite →
   ∃ (S' : NodalConfiguration L) (M' : GaussianRayAgreement Ω F S') (P : Finset S'.ComponentPlace), FreeSplitConfiguration X b M' P ∧ A ⊆ splitQuadraticSections X b M' P ∧
     ∀ φ ∈ splitQuadraticSections X b M' P, ∀ β ∈ E, ∃ a ∈ linearCombinations (valuationReal b) A, inBranchIdeal M β ((μ • φ - a) * M.gen X β ^ 2)
 
-def ApproximateQuadraticProductSpan : Prop := holdsForAllPlaces fun L Ω F _ _ _ _ _ _ X b => 2 ≤ genus2 Ω F → ∀ A ⊆ forall_mem_countable X b 2, A.Finite → ∀ η > (0 : ℝ),
+def ApproximateQuadraticProductSpan : Prop := holdsForAllPlaces fun L Ω F _ _ _ _ _ _ X b => 2 ≤ genus2 Ω F → ∀ A ⊆ gaussSupNormUnitBall X b 2, A.Finite → ∀ η > (0 : ℝ),
   ∃ (S : NodalConfiguration L) (M : GaussianRayAgreement Ω F S) (P : Finset S.ComponentPlace) (μ : Ω), FreeSplitConfiguration X b M P ∧ μ ≠ 0 ∧ b μ ≤ 1 ∧ size2 (b μ) ≤ η ∧
-    A ⊆ splitQuadraticSections X b M P ∧ ∀ φ ∈ splitQuadraticSections X b M P, ∀ g ∈ forall_mem_countable X b 30,
-      μ • (φ * g) ∈ linearCombinations (valuationReal b) (setProduct (wronskianSet X b) (forall_mem_countable X b 17) ∪ setProduct A (forall_mem_countable X b 30))
+    A ⊆ splitQuadraticSections X b M P ∧ ∀ φ ∈ splitQuadraticSections X b M P, ∀ g ∈ gaussSupNormUnitBall X b 30,
+      μ • (φ * g) ∈ linearCombinations (valuationReal b) (setProduct (wronskianSet X b) (gaussSupNormUnitBall X b 17) ∪ setProduct A (gaussSupNormUnitBall X b 30))
 
 def WeightedTensorUnitBall : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ P ⊆ S.nodeSupport2,
   HasOrthogonalBasis b (spanGauge b (splitQuadraticSections X b M P)) (X.R 2 0) ∧
@@ -168,24 +168,24 @@ def WeightedTensorUnitBall : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _
 
 def LengthSumBound : Prop := holdsForAllPreModels fun L Ω F _ _ _ _ _ _ X b S M => ∀ P, FreeSplitConfiguration X b M P → ∀ (n : ℕ) (G : Fin n → F)
   (c : Fin n → Ω) (κ : Ω), κ ≠ 0 → b κ ≤ 1 → (∀ j, c j ≠ 0 ∧ b (c j) ≤ 1 ∧ c j • G j ∈ splitQuadraticSections X b M P) →
-    (∀ q ∈ forall_mem_countable X b 2, κ • q ∈ linearCombinations (valuationReal b) (.range G)) → ∑ β ∈ P, M.branchLength β ≤ n * size2 (b κ) + ∑ j, size2 (b (c j))
+    (∀ q ∈ gaussSupNormUnitBall X b 2, κ • q ∈ linearCombinations (valuationReal b) (.range G)) → ∑ β ∈ P, M.branchLength β ≤ n * size2 (b κ) + ∑ j, size2 (b (c j))
 
 def DropBoundFromBranchNorms : Prop := ForAllBranchFrames fun L Ω F _ _ _ _ _ X β s b => ∀ (r : ℕ) (u : Fin r → Fin s → Ω)
   (ξ : Fin r → F →ₗ[Ω] Ω) (S : NodalConfiguration L) (M : GaussianRayAgreement Ω F S) (P : Finset S.ComponentPlace) (θ : ℝ), 0 ≤ θ → FreeSplitConfiguration X β M P →
   (∀ a, ∀ η ∈ X.R 2 0, ξ a η = pair2 X b (u a) η) → (∀ η ∈ splitQuadraticSections X β M P, ∀ a, β (ξ a η) ≤ Real.exp θ) →
     drop (spanGauge β (splitQuadraticSections X β M P)) (spanGauge β (splitQuadraticSections X β M P) ⊔ fun η => Finset.univ.sup fun a => β (ξ a η))
-      (X.R 2 0) ≤ θ + exists_prime_valuation_of_not_integral (valuationReal β) b u r - exists_prime_valuation_of_not_integral (valuationReal β) b u 1
+      (X.R 2 0) ≤ θ + logSupDividedDifferenceDet (valuationReal β) b u r - logSupDividedDifferenceDet (valuationReal β) b u 1
 
 def InfiniteDepthScaling : Prop := ForAllBranchFrames fun L Ω F _ _ _ _ _ X β s b => ∀ (w n : ℕ) (e : Fin n → F) (δ : ℝ) (κ : Ω), 0 < w →
   β κ * Real.exp δ ≤ 1 → LocalCondition2 (valuationReal β) X b w e δ →
-    (∀ j, κ • e j ∈ forall_mem_countable X β w) ∧ ∀ q ∈ forall_mem_countable X β w, κ • q ∈ linearCombinations (valuationReal β) (.range e)
+    (∀ j, κ • e j ∈ gaussSupNormUnitBall X β w) ∧ ∀ q ∈ gaussSupNormUnitBall X β w, κ • q ∈ linearCombinations (valuationReal β) (.range e)
 
 def ScaledQuadraticMultiplierMembership : Prop := ∀ (Ω F : Type) [Field Ω] [Field F] [Algebra Ω F] (X : Frame Ω F) (b : Valuation Ω ℝ≥0) (g ν : ℕ)
   (G : ∀ w, Fin (dim g w) → F) (q q' κ μ : Ω) (φ : F), b κ ≤ 1 → b μ ≤ 1 → b q' ≤ b q →
-  (∀ w ∈ ({2, 7, 17, 30, 32} : Finset ℕ), (∀ j, κ • G w j ∈ forall_mem_countable X b w) ∧
-    ∀ f ∈ forall_mem_countable X b w, κ • f ∈ linearCombinations (valuationReal b) (.range (G w))) → setProduct (forall_mem_countable X b 2) (forall_mem_countable X b 30) ⊆ forall_mem_countable X b 32 →
-  φ ∈ forall_mem_countable X b 2 → (∀ f ∈ forall_mem_countable X b 30, μ • (φ * f) ∈ linearCombinations (valuationReal b) (setProduct (wronskianSet X b) (forall_mem_countable X b 17) ∪
-    setProduct (.range fun j : Fin (dim g 2) => (if ν ≤ j then κ else q' * κ) • G 2 j) (forall_mem_countable X b 30))) →
+  (∀ w ∈ ({2, 7, 17, 30, 32} : Finset ℕ), (∀ j, κ • G w j ∈ gaussSupNormUnitBall X b w) ∧
+    ∀ f ∈ gaussSupNormUnitBall X b w, κ • f ∈ linearCombinations (valuationReal b) (.range (G w))) → setProduct (gaussSupNormUnitBall X b 2) (gaussSupNormUnitBall X b 30) ⊆ gaussSupNormUnitBall X b 32 →
+  φ ∈ gaussSupNormUnitBall X b 2 → (∀ f ∈ gaussSupNormUnitBall X b 30, μ • (φ * f) ∈ linearCombinations (valuationReal b) (setProduct (wronskianSet X b) (gaussSupNormUnitBall X b 17) ∪
+    setProduct (.range fun j : Fin (dim g 2) => (if ν ≤ j then κ else q' * κ) • G 2 j) (gaussSupNormUnitBall X b 30))) →
       (μ * κ ^ 4) • φ ∈ quadraticMultiplierSet (valuationReal b) X 7 17 G q ν
 
 def ProductMinorStep : Prop := ProductMinorDominates

@@ -61,7 +61,7 @@ variable (S : BusemannSystem 𝔏 X)
 
 theorem scaled_increment_le_of_defect {n : X} (hn : n ∈ S.baseSubmodule) {u z : Filtration2 𝔏} (hu : HasZeroFirstMoment u) (hz : HasZeroFirstMoment z)
     {r : ℝ≥0} (hr : r ≤ 1) :
-    (r : ℝ) * S.auxiliary_structure_of_components n z (S.R n u) ≤
+    (r : ℝ) * S.busemannDifference n z (S.R n u) ≤
       (r : ℝ) ^ 2 * norm2 z ^ 2 / 2 + r * pairing2 u z + S.sectionMassDefect n u z := by
   have hNMemZ : n ∈ S.Z := S.hIndexSubset hn
   have hRUMemZ : S.R n u ∈ S.Z := S.hRMemZ n hn u hu
@@ -79,18 +79,18 @@ theorem scaled_increment_le_of_defect {n : X} (hn : n ∈ S.baseSubmodule) {u z 
   have hmono := S.section_mass_defect_smul_mono hn hu hz (s := r) (t := 1) hr
   rw [one_smul] at hmono
   have hDefectSmulEq : S.sectionMassDefect n u (r • z) = S.b u (S.R n (r • z)) - S.b u n - r * pairing2 u z := by
-    unfold sectionMassDefect auxiliary_structure_of_components
+    unfold sectionMassDefect busemannDifference
     rw [inner_smul_right2]
   rw [hDefectSmulEq] at hmono
   have hDistNonneg := dist_nonneg (x := S.R n u) (y := S.R n (r • z))
   have hu0 := normOf_nonneg u
-  unfold auxiliary_structure_of_components
+  unfold busemannDifference
   nlinarith [sq_nonneg (norm2 u - dist (S.R n u) (S.R n (r • z)))]
 
 theorem reverse_increment_defect_bounds {n : X} (hn : n ∈ S.baseSubmodule) {u z : Filtration2 𝔏} (hu : HasZeroFirstMoment u) (hz : HasZeroFirstMoment z)
-    {κ e ρ : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.auxiliary_structure_of_components n u (S.R n z) ≤ e) (hzρ : norm2 z ≤ ρ)
+    {κ e ρ : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.busemannDifference n u (S.R n z) ≤ e) (hzρ : norm2 z ≤ ρ)
     {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
-    r * S.auxiliary_structure_of_components n z (S.R n u) ≤ r ^ 2 * ρ ^ 2 / 2 + (e + κ) ∧
+    r * S.busemannDifference n z (S.R n u) ≤ r ^ 2 * ρ ^ 2 / 2 + (e + κ) ∧
       r * S.sectionMassDefect n z u ≤ r ^ 2 * ρ ^ 2 / 2 + (e + κ) := by
   have hToNNRealLeOne : r.toNNReal ≤ 1 := by
     rw [← Real.toNNReal_one]
@@ -99,10 +99,10 @@ theorem reverse_increment_defect_bounds {n : X} (hn : n ∈ S.baseSubmodule) {u 
   rw [Real.coe_toNNReal _ hr0.le] at key
   have hz2 : norm2 z ^ 2 ≤ ρ ^ 2 := pow_le_pow_left₀ (normOf_nonneg z) hzρ 2
   have hScaledNormSqLe : r ^ 2 * norm2 z ^ 2 ≤ r ^ 2 * ρ ^ 2 := mul_le_mul_of_nonneg_left hz2 (sq_nonneg r)
-  have hδ : S.sectionMassDefect n u z = S.auxiliary_structure_of_components n u (S.R n z) - pairing2 u z := rfl
+  have hδ : S.sectionMassDefect n u z = S.busemannDifference n u (S.R n z) - pairing2 u z := rfl
   have hNegAbsLeGram := neg_abs_le (pairing2 u z)
   have hKappaNonneg : 0 ≤ κ := (abs_nonneg _).trans hκ
-  have hD : S.sectionMassDefect n z u = S.auxiliary_structure_of_components n z (S.R n u) - pairing2 u z := by
+  have hD : S.sectionMassDefect n z u = S.busemannDifference n z (S.R n u) - pairing2 u z := by
     unfold sectionMassDefect
     rw [inner_comm]
   refine ⟨?_, ?_⟩
@@ -112,15 +112,15 @@ theorem reverse_increment_defect_bounds {n : X} (hn : n ∈ S.baseSubmodule) {u 
     nlinarith
 
 theorem defect_nonneg_le_add {n : X} (hn : n ∈ S.baseSubmodule) {u z : Filtration2 𝔏} (hu : HasZeroFirstMoment u) (hz : HasZeroFirstMoment z)
-    {κ e : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.auxiliary_structure_of_components n u (S.R n z) ≤ e) :
+    {κ e : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.busemannDifference n u (S.R n z) ≤ e) :
     0 ≤ S.sectionMassDefect n u z ∧ S.sectionMassDefect n u z ≤ e + κ := by
   have h0 := S.section_mass_defect_nonneg2 hn hu hz
-  have h1 : S.sectionMassDefect n u z = S.auxiliary_structure_of_components n u (S.R n z) - pairing2 u z := rfl
+  have h1 : S.sectionMassDefect n u z = S.busemannDifference n u (S.R n z) - pairing2 u z := rfl
   have := neg_abs_le (pairing2 u z)
   exact ⟨h0, by linarith⟩
 
 theorem reverse_defect_le_sqrt {n : X} (hn : n ∈ S.baseSubmodule) {u z : Filtration2 𝔏} (hu : HasZeroFirstMoment u) (hz : HasZeroFirstMoment z)
-    {κ e ρ : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.auxiliary_structure_of_components n u (S.R n z) ≤ e) (hSumLeOne2 : e + κ ≤ 1)
+    {κ e ρ : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.busemannDifference n u (S.R n z) ≤ e) (hSumLeOne2 : e + κ ≤ 1)
     (hzρ : norm2 z ≤ ρ) (hρ : 1 ≤ ρ) :
     S.sectionMassDefect n z u ≤ 3 / 2 * ρ * √(e + κ) := by
   obtain ⟨h0, h1⟩ := S.defect_nonneg_le_add hn hu hz hκ he
@@ -128,9 +128,9 @@ theorem reverse_defect_le_sqrt {n : X} (hn : n ∈ S.baseSubmodule) {u z : Filtr
     (S.reverse_increment_defect_bounds hn hu hz hκ he hzρ hr0 hr1).2
 
 theorem reverse_increment_le_sqrt {n : X} (hn : n ∈ S.baseSubmodule) {u z : Filtration2 𝔏} (hu : HasZeroFirstMoment u) (hz : HasZeroFirstMoment z)
-    {κ e ρ : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.auxiliary_structure_of_components n u (S.R n z) ≤ e) (hSumLeOne2 : e + κ ≤ 1)
+    {κ e ρ : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.busemannDifference n u (S.R n z) ≤ e) (hSumLeOne2 : e + κ ≤ 1)
     (hzρ : norm2 z ≤ ρ) (hρ : 1 ≤ ρ) :
-    S.auxiliary_structure_of_components n z (S.R n u) ≤ 2 * ρ * √(e + κ) := by
+    S.busemannDifference n z (S.R n u) ≤ 2 * ρ * √(e + κ) := by
   obtain ⟨h0, h1⟩ := S.defect_nonneg_le_add hn hu hz hκ he
   have h := RayCommutationEstimates.le_mul_sqrt_of_quadratic_bound hρ (h0.trans h1) hSumLeOne2 fun r hr0 hr1 =>
     (S.reverse_increment_defect_bounds hn hu hz hκ he hzρ hr0 hr1).1
@@ -139,7 +139,7 @@ theorem reverse_increment_le_sqrt {n : X} (hn : n ∈ S.baseSubmodule) {u z : Fi
 
 theorem dist_rays_commute_le {n : X} (hn : n ∈ S.baseSubmodule) {u z : Filtration2 𝔏} (hu : HasZeroFirstMoment u) (hz : HasZeroFirstMoment z)
     (hUValid : IsBoundedStep2 u) (hzb : IsBoundedStep2 z)
-    {κ e ρ : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.auxiliary_structure_of_components n u (S.R n z) ≤ e) (hSumLeOne2 : e + κ ≤ 1)
+    {κ e ρ : ℝ} (hκ : |pairing2 u z| ≤ κ) (he : S.busemannDifference n u (S.R n z) ≤ e) (hSumLeOne2 : e + κ ≤ 1)
     (hzρ : norm2 z ≤ ρ) (hρ : 1 ≤ ρ) :
     dist (S.R (S.R n z) u) (S.R (S.R n u) z) ≤ 5 * √ρ * (e + κ) ^ (1 / 4 : ℝ) := by
   obtain ⟨hDeltaNonneg, hδ⟩ := S.defect_nonneg_le_add hn hu hz hκ he

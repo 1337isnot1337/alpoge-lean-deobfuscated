@@ -47,10 +47,10 @@ section Data
 variable {N n M : ℕ} (f : Fin N → ℤ → ℕ) (h η : ℝ)
 
 def profile2 (β : Fin N × Fin n × Fin M) : ℕ → ℝ → ℝ≥0 :=
-  WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f β.1 k - β.2.1) h η
+  WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f β.1 k - β.2.1) h η
 
 def totalIndicatorProfile (t : Fin N) : ℕ → ℝ → ℝ≥0 :=
-  ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate fun k => f t k - k') h η
+  ∑ k' : Fin n, WeightSystem.toBoundedStep (WeightSystem.indicatorBelow fun k => f t k - k') h η
 
 def profileMonomialTable (r : ℕ) (β : Fin N × Fin n × Fin M) : ProjectiveLineShells.ProfileFamily r :=
   linearStageWeights r (profile2 f h η β) (totalIndicatorProfile (n := n) f h η β.1)

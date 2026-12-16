@@ -116,7 +116,7 @@ theorem saturated_lift_prime_dist_le {sc : InfiniteDepthScaling} (hScaled8 : Pri
       (Function.Injective fun v => IntegralProjectivePoint.weightLevelSet (P : ℕ) (some (ν v))) ∧
       ∀ (y : Fin k → (w.core P).W'.M.F) (Z : OnePoint (ZMod (P : ℕ)) → (w.core P).W'.M.F),
         (∀ v, Z (IntegralProjectivePoint.weightLevelSet (P : ℕ) (some (ν v))) = t • y v) →
-        dist (w.A.restrictValue P ((saturated_of_lift_base hν pt t R z).Y X))
+        dist (w.A.restrictValue P ((averagedStructuralData hν pt t R z).Y X))
           ((w.core P).shiftIncrement (((k : ℝ≥0) * t)⁻¹ •
             fibreInterp (P : ℕ) (Finset.univ.image fun v => IntegralProjectivePoint.weightLevelSet (P : ℕ) (some (ν v))) Z (reducePointMod (P : ℕ) pt))) ≤
           2 * (∑ v, dist (w.A.restrictValue P ((z v).Y X)) ((w.core P).shiftIncrement (y v))) / k + 10 * o + 20 / t + 10 / sc.T := by
@@ -155,7 +155,7 @@ theorem saturated_lift_prime_dist_le {sc : InfiniteDepthScaling} (hScaled8 : Pri
   have hPointCastNeZero : ((pt.1 : ℚ), (pt.2 : ℚ)) ≠ 0 := castPair_ne_zero 0 zero_ne_one hp
   set cc : ℝ≥0 := ((k : ℝ≥0) * t)⁻¹ with hcc
   have hCcCastEq : (cc : ℝ) = ((k : ℝ) * t)⁻¹ := by rw [hcc]; push_cast; ring
-  have hY : (saturated_of_lift_base hν pt t R z).Y X = cc • ((truncatedChartData hν t R z X).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := rfl
+  have hY : (averagedStructuralData hν pt t R z).Y X = cc • ((truncatedChartData hν t R z X).supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := rfl
   have hGradedComparison := LocalModels.dist_supportFiltration_eval_le (truncatedChartData hν t R z X) D₂ rfl _ hPointCastNeZero
   have hZNormalizeTrunc : ∀ v, (truncatedChartData hν t R z X).z v = LocalModels.normalizeTrunc R (t • (z v).Y X) := fun v => rfl
   have hZEqCoordinate : ∀ v, D₂.z v = roundedPoint v := fun v => rfl
@@ -164,7 +164,7 @@ theorem saturated_lift_prime_dist_le {sc : InfiniteDepthScaling} (hScaled8 : Pri
     intro v
     have := dist_triangle (LocalModels.normalizeTrunc R (t • (z v).Y X)) (t • (z v).Y X) (roundedPoint v)
     linarith [hℓ v, hDist11 v, dist_comm (roundedPoint v) (t • (z v).Y X)]
-  have hCenteredDistBound : dist ((saturated_of_lift_base hν pt t R z).Y X) (cc • F₂.center2) ≤
+  have hCenteredDistBound : dist ((averagedStructuralData hν pt t R z).Y X) (cc • F₂.center2) ≤
       (cc : ℝ) * (k * (3 + 2 * (t * (1 / sc.T)) + 6 * (t * o))) := by
     rw [hY, AuxiliaryTheory.MetricCone.dist_smul_smul]
     gcongr
@@ -286,9 +286,9 @@ theorem saturated_lift_prime_dist_le {sc : InfiniteDepthScaling} (hScaled8 : Pri
     rw [ArithmeticModel.reduce_smul, Lift.reduce_centered, AuxiliaryTheory.MetricCone.dist_smul_smul]
     gcongr
     linarith
-  have hDistReduceSat : dist (w.A.restrictValue P ((saturated_of_lift_base hν pt t R z).Y X)) (w.A.restrictValue P (cc • F₂.center2)) ≤
+  have hDistReduceSat : dist (w.A.restrictValue P ((averagedStructuralData hν pt t R z).Y X)) (w.A.restrictValue P (cc • F₂.center2)) ≤
       (cc : ℝ) * (k * (3 + 2 * (t * (1 / sc.T)) + 6 * (t * o))) := (lipschitz_reduce P _ _).trans hCenteredDistBound
-  have hReducedDistTriangle := dist_triangle (w.A.restrictValue P ((saturated_of_lift_base hν pt t R z).Y X)) (w.A.restrictValue P (cc • F₂.center2)) (cc • H₀)
+  have hReducedDistTriangle := dist_triangle (w.A.restrictValue P ((averagedStructuralData hν pt t R z).Y X)) (w.A.restrictValue P (cc • F₂.center2)) (cc • H₀)
   set sumDist := ∑ v, coordWeight v with hSd
   have hKTPos : (0 : ℝ) < k * t := by positivity
   have e1 : (cc : ℝ) * (k * (3 + 2 * (t * (1 / sc.T)) + 6 * (t * o))) = 3 / t + 2 / sc.T + 6 * o := by

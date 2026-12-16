@@ -69,7 +69,7 @@ private theorem regular_and_val_aeval {k K : Type} [Field k] [Field K] [Algebra 
 theorem vanishing_order_two_of_pderiv_zero {k F : Type} [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F]
     (hL : FunctionFieldInputs) (lt varIdx2 : Fin 2) (hNonzero : lt ≠ varIdx2) (v : Fin 2 → F)
     (g : MvPolynomial (Fin 2) k) (hg : MvPolynomial.aeval v g = 0) (hMonic75 : (polyInVar varIdx2 g).Monic)
-    (hDegEq23 : ((polyInVar varIdx2 g).natDegree : ℤ) = (isBetweenAt_of_affine k (v lt)).poleDegree)
+    (hDegEq23 : ((polyInVar varIdx2 g).natDegree : ℤ) = (principalDivisor k (v lt)).poleDegree)
     (hgen : IntermediateField.adjoin k {v lt, v varIdx2} = ⊤)
     (hreg : ∀ Q : Place5 k F, Q.OrderAtLeast3 0 (v lt) → Q.OrderAtLeast3 0 (v varIdx2))
     (hnc : ∀ c : k, v lt ≠ algebraMap k F c) (p : Fin 2 → k) (hp : MvPolynomial.eval p g = 0) :
@@ -236,12 +236,12 @@ theorem vanishing_order_two_of_pderiv_zero {k F : Type} [Field k] [Field F] [Alg
       obtain ⟨topIndex, hTopSpec⟩ := hExistsNegVal
       have hDegreeAux := hL.gluingBound k F _ hu
       simp only [Divisor2.indexWeight, Finsupp.sum] at hDegreeAux
-      have hmem : topIndex ∈ (isBetweenAt_of_affine k (v lt - algebraMap k F (p lt))).support := by
+      have hmem : topIndex ∈ (principalDivisor k (v lt - algebraMap k F (p lt))).support := by
         rw [Finsupp.mem_support_iff, principal_divisor_apply2 hL.finiteSupport2 hu topIndex]
         omega
       rw [← Finset.add_sum_erase _ _ hmem, principal_divisor_apply2 hL.finiteSupport2 hu topIndex] at hDegreeAux
-      have hErasedSum : ∑ x ∈ (isBetweenAt_of_affine k (v lt - algebraMap k F (p lt))).support.erase topIndex,
-          (isBetweenAt_of_affine k (v lt - algebraMap k F (p lt))) x ≤ 0 :=
+      have hErasedSum : ∑ x ∈ (principalDivisor k (v lt - algebraMap k F (p lt))).support.erase topIndex,
+          (principalDivisor k (v lt - algebraMap k F (p lt))) x ≤ 0 :=
         Finset.sum_nonpos fun Q _ => by rw [principal_divisor_apply2 hL.finiteSupport2 hu Q]; exact hle Q
       omega
     obtain ⟨lowerPlace, hQLower⟩ := hExistsTail

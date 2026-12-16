@@ -48,7 +48,7 @@ private theorem smul_extended_rep_linear_combo5 {p : ℕ} [Fact p.Prime] {W : Re
 
 theorem realized_combination_identity : RealizedCombinationIdentity := by
   intro hC p _ _ W _ D S U lam m _ _ ok R σ _ _ E a hE
-  unfold realizedCombination Scheme2.trivial_of_quartic_vanish
+  unfold realizedCombination Scheme2.primePowerCombination
   rw [PrimeCoordinates.smul_finset_box_sum]
   refine PrimeCoordinates.finsetBoxSum_congr fun α _ => ?_
   rw [PrimeCoordinates.smul_finset_box_sum]

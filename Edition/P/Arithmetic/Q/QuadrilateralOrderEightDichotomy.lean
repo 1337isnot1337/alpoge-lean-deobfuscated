@@ -233,8 +233,8 @@ theorem _root_.ArithmeticCore.QuadrilateralBound.order_dichotomy_of_local_estima
       · obtain ⟨-, -, hLamEq12, hBoundRest2⟩ := strict_reindex_local_properties s (hModularRelation ⟨x0, d0⟩) (m := 1) y
         exact (log_deriv_ratio_le_lam (n 1) (reindex_preserves_sum_and_fourth s 1).2.1 t1 ((hTopGram ⟨x0, d0⟩).selectedColumn 1) y.le hSmallRest (hLamNe12 hLamEq12) hCoordFive.le hBoundRest2).trans_eq hLamEq12
       · obtain ⟨hLamEq12, -, hBoundRest2, -⟩ := hModularRelation ⟨x0, d0⟩
-        rw [show reindex_eq_ordered_or_swapped ((C.S x0).w d0) u = u by
-          unfold reindex_eq_ordered_or_swapped; rw [if_neg y, if_neg (A2.trans hSmallRest.symm).not_gt]; rfl] at hLamEq12 hBoundRest2
+        rw [show orderWithinPairs ((C.S x0).w d0) u = u by
+          unfold orderWithinPairs; rw [if_neg y, if_neg (A2.trans hSmallRest.symm).not_gt]; rfl] at hLamEq12 hBoundRest2
         exact (log_deriv_ratio_le_lam s.ne (reindex_preserves_sum_and_fourth s 0).2.1 t1 (hTopGram ⟨x0, d0⟩) (not_lt.1 y) hSmallRest (hLamNe12 hLamEq12) hCoordFive.le hBoundRest2).trans_eq hLamEq12
     have b := I ⟨x0, d0⟩
     rw [if_neg hNotCancelBlock, map_pow] at b

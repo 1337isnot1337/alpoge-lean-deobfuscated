@@ -31,7 +31,7 @@ theorem map_map_of_comp_eq2 {K : ComplexSubfield} {A : AbelianVariety3 K} {R R' 
   subst w
   apply CoordinateFamily.ext
   show CategoryTheory.CategoryStruct.comp (specMap2 ψ')
-    (CategoryTheory.CategoryStruct.comp (specMap2 ψ) P.exists_morphism_of_point_map) = _
+    (CategoryTheory.CategoryStruct.comp (specMap2 ψ) P.schemeHom) = _
   rw [← CategoryTheory.Category.assoc, PointMorphisms.specMap_comp]
   rfl
 
@@ -57,16 +57,16 @@ theorem exists_algebraic_matrix_of_point_map {F : ComplexSubfield} {B : AbelianV
       exact congrArg specMapOfRingHom (Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap))
   have key : ∀ {Ω : Type} [CommRing Ω] (e : AlgNumbers →+* Ω) (P : CoordinateFamily A (e.comp (algebraMap K AlgNumbers)))
       (w : C.S ⊗[K] AlgNumbers →+* Ω) (z : C.S →+* Ω), (∀ r, w (r ⊗ₜ 1) = z r) → (∀ q, w (1 ⊗ₜ q) = e q) →
-      P.exists_morphism_of_point_map = specMapOfRingHom z ≫ hasCompatibleGaloisLift C.θ → (hSizeBound8.ext h e rfl rfl P).exists_morphism_of_point_map = specMapOfRingHom w ≫ j ≫ hSizeBound8.exists_morphism_of_point_map h := by
+      P.schemeHom = specMapOfRingHom z ≫ hasCompatibleGaloisLift C.θ → (hSizeBound8.ext h e rfl rfl P).schemeHom = specMapOfRingHom w ≫ j ≫ hSizeBound8.pointMapMorphism h := by
     intro Ω _ e P w z h1 h2 h3
     rw [← Category.assoc]
-    refine congrArg (· ≫ hSizeBound8.exists_morphism_of_point_map h) (pullback.hom_ext ?_ ?_)
+    refine congrArg (· ≫ hSizeBound8.pointMapMorphism h) (pullback.hom_ext ?_ ?_)
     · rw [hSizeBound8.point_lift_fst, Category.assoc, pullback.lift_fst, ← Category.assoc, ← specMap_comp3, h3]
       exact congrArg (specMapOfRingHom · ≫ _) (RingHom.ext h1).symm
     · rw [hSizeBound8.point_lift_snd, Category.assoc, pullback.lift_snd, ← specMap_comp3]
       exact congrArg specMapOfRingHom (RingHom.ext h2).symm
   have h0 : ⊤ ≤ (specMapOfRingHom (productMap ((Algebra.ofId K AlgNumbers).comp C.o) (AlgHom.id K AlgNumbers)).toRingHom ≫
-      j ≫ hSizeBound8.exists_morphism_of_point_map h) ⁻¹ᵁ b.U := by
+      j ≫ hSizeBound8.pointMapMorphism h) ⁻¹ᵁ b.U := by
     rw [← key (RingHom.id AlgNumbers) 0 _ ((Algebra.ofId K AlgNumbers).comp C.o).toRingHom (by simp) (by simp)
       (congrArg hasCompatibleGaloisLift C.one_eq_translate_comp), map_zero]
     have := hv₀.mem
@@ -100,7 +100,7 @@ theorem exists_algebraic_matrix_of_point_map {F : ComplexSubfield} {B : AbelianV
       | zero => simp
       | tmul a b => simp [hYTensor, z0]
       | add a b h k => simp only [map_add, h, k]
-  have hEventually : ∀ᶠ x in 𝓝 0, (((hSizeBound8.ext h e rfl rfl).comp u) x).exists_morphism_of_point_map = specMapOfRingHom (Y x) ≫ j ≫ hSizeBound8.exists_morphism_of_point_map h :=
+  have hEventually : ∀ᶠ x in 𝓝 0, (((hSizeBound8.ext h e rfl rfl).comp u) x).schemeHom = specMapOfRingHom (Y x) ≫ j ≫ hSizeBound8.pointMapMorphism h :=
     hZRest.mono fun x hx => key e _ _ _ (hYTensorOne x) (y2 x) hx
   have hw : IsHolomorphicAtIdentity ((hSizeBound8.ext h e rfl rfl).comp u) := ⟨map_zero _, fun W s hs => by
     obtain ⟨hFirst, hSecond⟩ := eventually_mem_and_eval_diff_at_zero _ hDiff (hEventually.self_of_nhds ▸ hs) s

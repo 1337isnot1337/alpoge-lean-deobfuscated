@@ -84,9 +84,9 @@ theorem first_variable_coeff_reflect_eq_reversed {K s : ℕ} {ψ : ℕ → ℕ} 
 theorem toBoundedStep_reversed_eq_indicator {K s : ℕ} {ψ : ℕ → ℕ} {h η x β₀ : ℝ} (hh : 0 < h) (hx : 0 < x) (hη : 0 < η)
     (hK : (K : ℝ) * η = Real.log x) (hs : (s : ℝ) * η + β₀ ≤ Real.log x)
     (hz : ∀ j : ℕ, β₀ < ((j : ℝ) + 1) * η → ψ j = 0) :
-    WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile K s ψ)) h η = levelIndicator2 (h * x) (shiftedStepFunction η (fun j => (ψ j : ℝ)) s) := by
+    WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile K s ψ)) h η = levelIndicator2 (h * x) (shiftedStepFunction η (fun j => (ψ j : ℝ)) s) := by
   funext j μ
-  unfold WeightSystem.toBoundedStep levelIndicator2 WeightSystem.exists_weights_halve_of_truncate
+  unfold WeightSystem.toBoundedStep levelIndicator2 WeightSystem.indicatorBelow
   by_cases hμ : 0 < μ
   · have hu : Real.log (h * x / μ) = ((K : ℝ) - Real.log (μ / h) / η) * η := by
       have e : h * x / μ = x / (μ / h) := by field_simp
@@ -129,7 +129,7 @@ theorem reflected_profile_assembly (hH : ZeroEstimates.Field.Quantitative2.BandA
   have hOneLeTPow : 1 ≤ Support2.sc.T ^ c := one_le_pow₀ (by linarith)
   have hOneLeH : 1 ≤ Support2.h := le_trans hOneLeTPow Support2.hSieve2.hPowLeH
   have hη : 0 < Support2.η := lt_of_lt_of_le (Real.rpow_pos_of_pos hx0 _) Support2.hEtaLower4
-  have hTauMapEq : (fun τ' => WeightSystem.toBoundedStep (WeightSystem.exists_weights_halve_of_truncate (reversedProfile Support2.K (Support2.start ν) (Support2.ψ ν τ'))) Support2.h Support2.η) =
+  have hTauMapEq : (fun τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile Support2.K (Support2.start ν) (Support2.ψ ν τ'))) Support2.h Support2.η) =
       indicatorProfile2 Support2.a₀ (R.S (.inl ν)) := by
     funext τ
     exact toBoundedStep_reversed_eq_indicator (by linarith) hx0 hη Support2.primeField (Support2.hStartLe ν) (fun j hj => Support2.ψ_zero ν τ j hj)

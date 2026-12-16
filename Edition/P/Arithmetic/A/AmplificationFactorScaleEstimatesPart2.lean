@@ -162,8 +162,8 @@ theorem amplification_scale_bounds : AmplifiedScaleBounds := by
     linarith
   · have h₁ : (k + 2) ^ s ≤ (2 * k + 2) ^ a :=
       (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) hs)
-    have h₂ : (b_le_T2 ι n s k + 1) ^ Fintype.card ι ≤ (2 * k + 2) ^ ((G + 8) * a) := by
-      have hSuccPowBound : b_le_T2 ι n s k + 1 ≤ (2 * k + 2) ^ (G + 8) :=
+    have h₂ : (vertexInputBound ι n s k + 1) ^ Fintype.card ι ≤ (2 * k + 2) ^ ((G + 8) * a) := by
+      have hSuccPowBound : vertexInputBound ι n s k + 1 ≤ (2 * k + 2) ^ (G + 8) :=
         (Nat.le_succ _).trans (hg2.trans (Nat.pow_le_pow_right (by omega) (by omega)))
       rw [pow_mul]
       exact (Nat.pow_le_pow_left hSuccPowBound _).trans (Nat.pow_le_pow_right (one _) hι)

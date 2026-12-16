@@ -50,7 +50,7 @@ namespace BlowupSequenceData
 
 theorem boundary_list_eq_map_append_nil {X : Scheme.{u}} (d : BlowupSequenceData X)
     (L : List X.IdealSheafData) (i : ℕ) :
-    d.boundaryList2 L i = L.map (d.approximable_of_good_approx i) ++ d.boundaryList2 ([] : List X.IdealSheafData) i := by
+    d.boundaryList2 L i = L.map (d.strictTransformAt i) ++ d.boundaryList2 ([] : List X.IdealSheafData) i := by
   have h := d.boundary_transform_append L ([] : List X.IdealSheafData) i
   rwa [List.append_nil] at h
 
@@ -65,14 +65,14 @@ private theorem support_subset_of_strict_mono {X : Scheme.{u}} (d : BlowupSequen
       ((strictTransformIdeal (d.map i) (d.center i) A).support : Set ↥(d.obj (i + 1))) ⊆
         ((strictTransformIdeal (d.map i) (d.center i) B).support : Set ↥(d.obj (i + 1))))
     (t : ℕ) (ht : t ≤ d.length) :
-    ((d.approximable_of_good_approx t D).support : Set ↥(d.obj t)) ⊆ ((K t).support : Set ↥(d.obj t)) := by
+    ((d.strictTransformAt t D).support : Set ↥(d.obj t)) ⊆ ((K t).support : Set ↥(d.obj t)) := by
   have key : ∀ s, s ≤ d.length →
-      ((d.approximable_of_good_approx s D).support : Set ↥(d.obj s)) ⊆ ((K s).support : Set ↥(d.obj s)) := by
+      ((d.strictTransformAt s D).support : Set ↥(d.obj s)) ⊆ ((K s).support : Set ↥(d.obj s)) := by
     intro s
     induction s with
     | zero =>
         intro _ x hx
-        have hz : K 0 = d.approximable_of_good_approx 0 D := by rw [h0, strict_transform_zero]
+        have hz : K 0 = d.strictTransformAt 0 D := by rw [h0, strict_transform_zero]
         rw [hz]
         exact hx
     | succ n ih =>
@@ -81,11 +81,11 @@ private theorem support_subset_of_strict_mono {X : Scheme.{u}} (d : BlowupSequen
         have hle := ih (Nat.le_of_lt hlt)
         rcases hStep17 n hlt with hh | hh
         · rw [hh, strict_transform_succ]
-          exact hsupp n hlt (d.approximable_of_good_approx n D) (K n) hle
+          exact hsupp n hlt (d.strictTransformAt n D) (K n) hle
         · rw [hh, strict_transform_succ]
           intro y hy
           have h1 := strict_transform_support_subset (d.map n) (d.center n)
-            (d.approximable_of_good_approx n D) hy
+            (d.strictTransformAt n D) hy
           have h2 := hle h1
           exact (one_le_order_at_iff_mem_support ((K n).comap (d.map n)) y).1
             (le_trans ((one_le_order_at_iff_mem_support (K n) _).2 h2)
@@ -100,7 +100,7 @@ theorem strict_support_subset_mixed_transform {X : Scheme.{u}} (d : BlowupSequen
       K (t + 1) = strictTransformIdeal (d.map t) (d.center t) (K t) ∨
         K (t + 1) = (K t).comap (d.map t))
     (t : ℕ) (ht : t ≤ d.length) :
-    ((d.approximable_of_good_approx t D).support : Set ↥(d.obj t)) ⊆ ((K t).support : Set ↥(d.obj t)) := by
+    ((d.strictTransformAt t D).support : Set ↥(d.obj t)) ⊆ ((K t).support : Set ↥(d.obj t)) := by
   refine support_subset_of_strict_mono d D K h0 hStep17 ?_ t ht
   intro i hi A B hAB
   have := hN (i + 1) hi
@@ -265,7 +265,7 @@ theorem smooth_proj_comp (hCoverCenter : CoverCenterHypotheses.{u}) (S : Resolut
 theorem transform_at_eq_strict_transform {k : Type u} [Field k] {X : Scheme.{u}}
     {p : X ⟶ Spec (CommRingCat.of k)} {I : X.IdealSheafData} {m : ℕ} {E : List X.IdealSheafData}
     (s : MarkedBlowupSequenceData p I m E) (H : X.IdealSheafData) (i : ℕ) :
-    CoordinateCoverResolution.transformAt s H i = s.toBlowupSequenceData.approximable_of_good_approx i H := by
+    CoordinateCoverResolution.transformAt s H i = s.toBlowupSequenceData.strictTransformAt i H := by
   induction i with
   | zero =>
       rewrite [CoordinateCoverResolution.transformAt_zero, BlowupSequenceData.strict_transform_zero]

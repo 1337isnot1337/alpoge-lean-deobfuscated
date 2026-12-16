@@ -63,7 +63,7 @@ noncomputable def ofFunctionOrZero (φ : Place5 k F → ℤ) : Divisor2 k F :=
 
 end Divisor2
 
-noncomputable def isBetweenAt_of_affine (k : Type) {F : Type} [Field k] [Field F] [Algebra k F] (f : F) :
+noncomputable def principalDivisor (k : Type) {F : Type} [Field k] [Field F] [Algebra k F] (f : F) :
     Divisor2 k F :=
   Divisor2.ofFunctionOrZero fun P : Place5 k F => P.order3 f
 

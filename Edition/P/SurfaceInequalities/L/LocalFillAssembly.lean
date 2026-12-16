@@ -22,7 +22,7 @@ theorem local_fill_assembly : ApproximateSubspaceStep := by
   have μb : b.1 μ ≠ 0 := (map_ne_zero _).mpr hE.small.1
   have main : ∀ β, ∃ c : Ω, β ∈ E → M.v (S.other4 β).1 (M.par β) < b.1 c ∧
       (∀ a ∈ A, ∃ e, b.1 e ≤ b.1 c ∧ inBranchIdeal M β (a * M.gen X β ^ 2 - algebraMap Ω F e)) ∧
-      ∀ φ ∈ forall_mem_countable X b.1 2, (b.1 c < 1 → ∃ e, b.1 e ≤ b.1 c ∧ inBranchIdeal M β (φ * M.gen X β ^ 2 - algebraMap Ω F e)) →
+      ∀ φ ∈ gaussSupNormUnitBall X b.1 2, (b.1 c < 1 → ∃ e, b.1 e ≤ b.1 c ∧ inBranchIdeal M β (φ * M.gen X β ^ 2 - algebraMap Ω F e)) →
         ∃ a ∈ linearCombinations (valuationReal b.1) A, inBranchIdeal M β ((μ • φ - a) * M.gen X β ^ 2) := fun β => by
     by_cases hβ : β ∈ E
     swap

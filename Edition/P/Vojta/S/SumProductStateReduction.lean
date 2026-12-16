@@ -43,7 +43,7 @@ private theorem C_mul_aeval_monomial_eq_rename {τ σ F : Type} [Field F] (f : �
 
 private theorem reduce_state_of_exceptional {σ F : Type} [Fintype σ] [Field F] [CharZero F]
     (S : SumProductState σ) (c : S.γ → F) (t : σ → F) {g b : ℕ} (hb : g + 2 * (g * g) ≤ b)
-    (hS : S.Size2 g) (hHeightBound57 : S.FieldInequalityAt c t) (hE : Exceptional2 g (S.linear_combination_not_torsion c t)) :
+    (hS : S.Size2 g) (hHeightBound57 : S.FieldInequalityAt c t) (hE : Exceptional2 g (S.restrictedCoordinates c t)) :
     ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 b ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' = c j) ∧
       (S'.T.card < S.T.card ∨ S'.T = S.T ∧ S'.U.card < S.U.card) := by
   classical

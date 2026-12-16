@@ -91,7 +91,7 @@ theorem averagedFiberValue_fixedByStabilizer {ν : Fin k → ℤ} (hν : Functio
     (z : Fin k → StructuralData w Γ) (X : SampleDomain → Γ) (hX : Uniform2 X) : Invariant2 X (averagedFiberValue hν pt t R z X) :=
   (averagedFiberValue_eqv hν pt t R z).perm_apply_eq_of_fixes_torsion hX
 
-def saturated_of_lift_base {ν : Fin k → ℤ} (hν : Function.Injective ν) (pt : ℤ × ℤ) (t : ℝ≥0) (R : ℕ)
+def averagedStructuralData {ν : Fin k → ℤ} (hν : Function.Injective ν) (pt : ℤ × ℤ) (t : ℝ≥0) (R : ℕ)
     (z : Fin k → StructuralData w Γ) : StructuralData w Γ where
   Y := averagedFiberValue hν pt t R z
   eqv := averagedFiberValue_eqv hν pt t R z

@@ -36,7 +36,7 @@ theorem improvement_step : SlopeLowerBoundStep := by
   have c1 := c₀.mono (Finset.subset_union_left (s₂ := Finset.univ.biUnion Φ'))
   have c2 := fun T => (c' T).mono ((Finset.subset_biUnion_of_mem Φ' (Finset.mem_univ T)).trans
     (Finset.subset_union_right (s₁ := Φ₀)))
-  obtain ⟨σ, hσ, hz⟩ := exists_growth_section_avoiding hP hG ht c1 (isBetweenAt_of_affine Ω φ + ∑ T : D.support, m T • poleDivisor Ω (s' T)).support
+  obtain ⟨σ, hσ, hz⟩ := exists_growth_section_avoiding hP hG ht c1 (principalDivisor Ω φ + ∑ T : D.support, m T • poleDivisor Ω (s' T)).support
   obtain ⟨e1, e2⟩ := hM L Ω _ t ht ι s hs D.support _ s' (fun T => m T) φ σ _ _ (fun _ => 1) c1 c2 hσ hφ rfl
     (fun y => or_iff_not_imp_left.2 fun h => hz y (Finsupp.mem_support_iff.2 h))
     (fun b => ⟨one_ne_zero, fun V h e he => by
@@ -49,14 +49,14 @@ theorem improvement_step : SlopeLowerBoundStep := by
       rw [← hV']
       simpa [a1] using this⟩) (by simpa [neg_log_one] using (HasMeanValue.map_zero10 (k.hMoment3 ht)).1)
   simp only [map_one, neg_log_one, (HasMeanValue.map_zero10 (k.hMoment3 ht)).2, zero_mul, add_zero] at e2
-  have hIndexSum : ((isBetweenAt_of_affine Ω φ + ∑ T : D.support, m T • poleDivisor Ω (s' T)).indexWeight : ℝ) = ∑ T : D.support, m T * (poleDivisor Ω (s' T)).indexWeight := by
+  have hIndexSum : ((principalDivisor Ω φ + ∑ T : D.support, m T • poleDivisor Ω (s' T)).indexWeight : ℝ) = ∑ T : D.support, m T * (poleDivisor Ω (s' T)).indexWeight := by
     rw [Divisor2.degree_add3, hC.gluingBound Ω _ φ hφ, zero_add]
     induction (Finset.univ : Finset D.support) using Finset.induction_on with
     | empty => simp [Divisor2.indexWeight]
     | insert j A hj ih =>
       rw [Finset.sum_insert hj, Finset.sum_insert hj, Divisor2.degree_add3, Divisor2.degree_zsmul, Int.cast_add, ih,
         Int.cast_add]
-  generalize isBetweenAt_of_affine Ω φ + ∑ T : D.support, m T • poleDivisor Ω (s' T) = E at e1 e2 hIndexSum
+  generalize principalDivisor Ω φ + ∑ T : D.support, m T • poleDivisor Ω (s' T) = E at e1 e2 hIndexSum
   have hIndexBound : a * E.indexWeight ≤ E.sum fun y i => i * negativeFirstMoment L s t y := by
     rw [Divisor2.indexWeight, Finsupp.sum, Int.cast_sum, Finset.mul_sum]
     exact Finset.sum_le_sum fun y _ => (mul_comm _ _).trans_le

@@ -53,7 +53,7 @@ theorem zmod_mul_val_pair_injective {N Q : ℕ} [NeZero (N * Q)] (hCoprime11 : N
 theorem nondegenerate_companion_reduce (E : ZeroDensityData2 L) {ι : Type} [Fintype ι] [DecidableEq ι] {q' : ℕ} [NeZero q']
     (blockPoints : ι → SampleDomain → ResidueVector E.w.D q') (hU : Uniform2 fun o b => blockPoints b o) (r N : ℕ) [NeZero N]
     (hq : q' = N * E.P ^ r) (hN : N.Coprime E.P) :
-    Uniform2 fun o => ((fun b => E.upper_companion r (blockPoints b) o), fun b => coordReduce (E.w.right_independent_of_basis_change 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) := by
+    Uniform2 fun o => ((fun b => E.upper_companion r (blockPoints b) o), fun b => coordReduce (E.w.galoisConjugateBasis 1) N (E.w.galoisIntegerLift 1 (blockPoints b) o)) := by
   subst hq
   have hCoprime11 : N.Coprime (E.P ^ r) := Nat.Coprime.pow_right r hN
   let f : (ι → ResidueVector E.w.D (N * E.P ^ r)) → (ι → ResidueVector E.w.D (E.P ^ r)) × (ι → ResidueVector E.w.D N) :=

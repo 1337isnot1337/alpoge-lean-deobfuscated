@@ -12,7 +12,7 @@ namespace ArithmeticCore.GaussNorm
 open ArithmeticCore.ValuationComplexes
 
 variable {K : Type} {F : Type} [NormedField K] [Field F] [Algebra K F] {t : F} [HasAttainedConstantBound K t]
-local notation "T" => encoding_of_combined_input K t
+local notation "T" => tInUnitBall K t
 
 structure CoefficientReductionData (C : CurveData K t) (al p q k l r s j : nuUnitBall K t) : Prop where
   hASmul : IsConstant al

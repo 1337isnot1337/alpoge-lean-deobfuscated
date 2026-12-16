@@ -33,32 +33,32 @@ theorem measurable_clipped_gain (t lam : ℝ) : Measurable (signedRampDifference
   fun_prop
 
 theorem iterate_admissible_of_measurable {γ : ℝ → ℝ} (hGammaMeasurable3 : Measurable γ) (hγ : ∀ μ, γ μ ≤ 1) {B : ℕ} (hB : 1 ≤ B) (r : ℕ)
-    {m : ℕ} (hm : B ≤ m) : IsDecreasingProfile m (iterate_bound_of_nonneg_gain γ (1 / (2 * (B : ℝ))) r) := by
+    {m : ℕ} (hm : B ≤ m) : IsDecreasingProfile m (thresholdProfile γ (1 / (2 * (B : ℝ))) r) := by
   refine ⟨fun i => ?_, ⟨((r : ℝ) / 4).toNNReal, fun i μ => ?_⟩, fun i μ => ?_, fun i hi => ?_⟩
   · exact (ThresholdIteration.measurable_iterate hGammaMeasurable3 _ r i).real_toNNReal
   · exact Real.toNNReal_le_toNNReal (ThresholdIteration.iterateBound_le_quarter (hγ μ) (by positivity) r i)
   · exact Real.toNNReal_le_toNNReal (ThresholdIteration.iterate_antitone (by positivity) r (Nat.le_succ i))
   · funext μ
-    show (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) _ r i).toNNReal = 0
+    show (ThresholdIteration.thresholdIterate (γ μ) _ r i).toNNReal = 0
     rw [ThresholdIteration.iterate_eq_zero_of_cutoff_le (hγ μ) hB r (hm.trans hi)]
     simp
 
 theorem iterate_le_quarter_steps {γ : ℝ → ℝ} (hγ : ∀ μ, γ μ ≤ 1) {e : ℝ} (he : 0 ≤ e) (r i : ℕ) (μ : ℝ) :
-    (iterate_bound_of_nonneg_gain γ e r i μ : ℝ) ≤ r / 4 := by
-  show ((ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e r i).toNNReal : ℝ) ≤ _
+    (thresholdProfile γ e r i μ : ℝ) ≤ r / 4 := by
+  show ((ThresholdIteration.thresholdIterate (γ μ) e r i).toNNReal : ℝ) ≤ _
   rw [Real.coe_toNNReal _ (ThresholdIteration.iterate_nonneg _ _ _ _)]
   exact ThresholdIteration.iterateBound_le_quarter (hγ μ) he r i
 
 theorem iterate_le_succ_add_positive_gain (γ : ℝ → ℝ) {e : ℝ} (he : 0 ≤ e) (r i : ℕ) (μ : ℝ) :
-    (iterate_bound_of_nonneg_gain γ e r i μ : ℝ) ≤ iterate_bound_of_nonneg_gain γ e r (i + 1) μ + max (γ μ) 0 := by
-  show ((ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e r i).toNNReal : ℝ) ≤ ((ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e r (i + 1)).toNNReal : ℝ) + _
+    (thresholdProfile γ e r i μ : ℝ) ≤ thresholdProfile γ e r (i + 1) μ + max (γ μ) 0 := by
+  show ((ThresholdIteration.thresholdIterate (γ μ) e r i).toNNReal : ℝ) ≤ ((ThresholdIteration.thresholdIterate (γ μ) e r (i + 1)).toNNReal : ℝ) + _
   rw [Real.coe_toNNReal _ (ThresholdIteration.iterate_nonneg _ _ _ _), Real.coe_toNNReal _ (ThresholdIteration.iterate_nonneg _ _ _ _)]
   exact ThresholdIteration.iterate_le_succ_add_gain he r i
 
 theorem iterate_log_lipschitz {t lam : ℝ} (ht : 0 < t) (hTLeLam : t ≤ lam) {e : ℝ} (he : 0 ≤ e) (r i : ℕ) {μ μ' : ℝ}
     (hμ : 0 < μ) (hμ' : 0 < μ') :
-    |(iterate_bound_of_nonneg_gain (signedRampDifference t lam) e r i μ : ℝ) - iterate_bound_of_nonneg_gain (signedRampDifference t lam) e r i μ'| ≤ r / 2 * |Real.log μ - Real.log μ'| := by
-  have hc : ∀ x, (iterate_bound_of_nonneg_gain (signedRampDifference t lam) e r i x : ℝ) = ThresholdIteration.iterate_bound_of_nonneg_gain (signedRampDifference t lam x) e r i := fun x =>
+    |(thresholdProfile (signedRampDifference t lam) e r i μ : ℝ) - thresholdProfile (signedRampDifference t lam) e r i μ'| ≤ r / 2 * |Real.log μ - Real.log μ'| := by
+  have hc : ∀ x, (thresholdProfile (signedRampDifference t lam) e r i x : ℝ) = ThresholdIteration.thresholdIterate (signedRampDifference t lam x) e r i := fun x =>
     Real.coe_toNNReal _ (ThresholdIteration.iterate_nonneg _ _ _ _)
   rw [hc, hc]
   have h1 := ThresholdIteration.iterate_abs_diff_le_gain_diff (γ := signedRampDifference t lam μ) (γ' := signedRampDifference t lam μ') he r i
@@ -74,10 +74,10 @@ theorem iterate_log_lipschitz {t lam : ℝ} (ht : 0 < t) (hTLeLam : t ≤ lam) {
     _ = _ := by ring
 
 theorem scaled_gain_iterate_eq {k : ℕ} {lam : ℝ} (hk : 0 < k) (hl : 0 < lam) {e : ℝ} (he : 0 ≤ e) (N : ℕ) :
-    iterate_bound_of_nonneg_gain (rampDefectProfile k lam) e N = iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) e N := by
+    thresholdProfile (rampDefectProfile k lam) e N = thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) e N := by
   funext i μ
-  show (ThresholdIteration.iterate_bound_of_nonneg_gain (rampDefectProfile k lam μ) e N i).toNNReal =
-    (ThresholdIteration.iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k)) μ) e N i).toNNReal
+  show (ThresholdIteration.thresholdIterate (rampDefectProfile k lam μ) e N i).toNNReal =
+    (ThresholdIteration.thresholdIterate (signedRampDifference (lam / k) ((k : ℝ) * (lam / k)) μ) e N i).toNNReal
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
   have hOneLeKReal : (1 : ℝ) ≤ k := by exact_mod_cast hk
   rcases le_or_gt 0 μ with hμ | hμ
@@ -99,10 +99,10 @@ theorem scaled_gain_iterate_eq {k : ℕ} {lam : ℝ} (hk : 0 < k) (hl : 0 < lam)
       simp
     rw [ThresholdIteration.iterate_eq_zero_of_gain_nonpos h1 he, ThresholdIteration.iterate_eq_zero_of_gain_nonpos h2 he]
 
-theorem gain_iterate_zero (γ : ℝ → ℝ) (e : ℝ) : iterate_bound_of_nonneg_gain γ e 0 = 0 := by
+theorem gain_iterate_zero (γ : ℝ → ℝ) (e : ℝ) : thresholdProfile γ e 0 = 0 := by
   funext i μ
-  show (ThresholdIteration.iterate_bound_of_nonneg_gain (γ μ) e 0 i).toNNReal = 0
-  simp [ThresholdIteration.iterate_bound_of_nonneg_gain]
+  show (ThresholdIteration.thresholdIterate (γ μ) e 0 i).toNNReal = 0
+  simp [ThresholdIteration.thresholdIterate]
 
 theorem local_digit_zero_one (H N' : ℕ) : Loc (packedDigitValue H N') := by
   refine ⟨{digitIndex H 0, digitIndex N' 1}, fun x y hxy => ?_⟩

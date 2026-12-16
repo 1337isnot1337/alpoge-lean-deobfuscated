@@ -38,9 +38,9 @@ structure AuxiliaryInputs : Prop where
 
 variable {L Ω F : Type} [Field L] [Field Ω] [Field F] [Algebra L Ω] [Algebra Ω F] (X : Frame Ω F) (b : Valuation Ω ℝ≥0)
 
-def forall_mem_countable (n : ℕ) : Set F := {q | q ∈ X.R n 0 ∧ gaussSupNorm X n b q ≤ 1}
+def gaussSupNormUnitBall (n : ℕ) : Set F := {q | q ∈ X.R n 0 ∧ gaussSupNorm X n b q ≤ 1}
 
-def wronskianSet : Set F := {φ | ∃ a ∈ forall_mem_countable X b 7, ∃ a' ∈ forall_mem_countable X b 7, φ = a * X.D a' - a' * X.D a}
+def wronskianSet : Set F := {φ | ∃ a ∈ gaussSupNormUnitBall X b 7, ∃ a' ∈ gaussSupNormUnitBall X b 7, φ = a * X.D a' - a' * X.D a}
 
 def setProduct (A B : Set F) : Set F := {φ | ∃ a ∈ A, ∃ a' ∈ B, φ = a * a'}
 
@@ -70,7 +70,7 @@ structure BranchLengthData (E : Finset S.ComponentPlace) (μ : Ω) : Prop where
   len : ∀ β ∈ E, M.branchLength (S.proximity2 β) = size2 (b μ) ∧ size2 (b μ) < M.branchLength β
 
 structure SectionPairData (E : Finset S.ComponentPlace) (k : ℕ) (s t : F) : Prop where
-  mem : s ∈ forall_mem_countable X b k ∧ t ∈ forall_mem_countable X b k ∧ s ≠ 0
+  mem : s ∈ gaussSupNormUnitBall X b k ∧ t ∈ gaussSupNormUnitBall X b k ∧ s ≠ 0
   node : ∀ β ∈ S.nodeSupport2, inBranchIdeal M β (s * M.gen X β ^ k) ∧ inBranchIdeal M β (t * M.gen X β ^ k)
   long : ∀ β ∈ E, β.2.order3 (sectionReduction X M k β s) = 1 ∧ β.2.OrderAtLeast3 2 (sectionReduction X M k β t)
   short : ∀ β ∈ S.positiveDegreeBranches, β ∉ E → β.2.order3 (sectionReduction X M k β s) = 1 ∧ β.2.order3 (sectionReduction X M k β t) = 1
@@ -81,7 +81,7 @@ def MemLocalSectionSpan (β : S.ComponentPlace) (k : ℕ) (s t a : F) : Prop :=
 
 omit [Algebra L Ω] in
 theorem mem_congruenceSubspace_iff (P : Finset S.ComponentPlace) (η : F) :
-    η ∈ splitQuadraticSections X b M P ↔ η ∈ forall_mem_countable X b 2 ∧ ∀ β ∈ P, inBranchIdeal M β (η * M.gen X β ^ 2) :=
+    η ∈ splitQuadraticSections X b M P ↔ η ∈ gaussSupNormUnitBall X b 2 ∧ ∀ β ∈ P, inBranchIdeal M β (η * M.gen X β ^ 2) :=
   ⟨fun h => ⟨⟨h.1, h.2.1⟩, h.2.2⟩, fun h => ⟨h.1.1, h.1.2, h.2⟩⟩
 
 section MainSection2

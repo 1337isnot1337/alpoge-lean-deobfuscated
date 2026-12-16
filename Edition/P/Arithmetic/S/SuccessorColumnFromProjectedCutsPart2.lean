@@ -250,20 +250,20 @@ theorem successor_column (hPrimeParams3 : PrimeParameterBounds) (hScaleBounds : 
   have hEncodingNonneg : 0 ≤ tOfScale s := by linarith
   have hOneLeWidthDenom : (1 : ℝ) ≤ widthDenominator n a s := by exact_mod_cast hRhoIneq
   have hε : 0 < firstErrorBound n a s := pow_pos (inv_pos.2 (by linarith)) _
-  have hOneLeAux : 1 ≤ auxiliary_structure_of_components a s := by linarith
+  have hOneLeAux : 1 ≤ errorScaleFactor a s := by linarith
   have hSigmaNonneg16 := Real.sqrt_nonneg (tOfScale s * firstErrorBound n a s)
   have hσ1 : √(tOfScale s * firstErrorBound n a s) ≤ 1 := by nlinarith [one_le_pow₀ (n := n + 1) hOneLeAux]
   have hSigmaSq : √(tOfScale s * firstErrorBound n a s) ^ 2 = tOfScale s * firstErrorBound n a s := Real.sq_sqrt (by positivity)
   have hLamCoeEq : (s.lambdaNNReal : ℝ) = s.lam := Real.coe_toNNReal _ (by linarith)
   have hn : (n : ℝ) ≤ tOfScale s := (ArithmeticCore.Scale3.le_T (n : ℝ)).trans hadm.ok.1
-  have hScaleLeLam : 40 * (widthDenominator n a s : ℝ) * auxiliary_structure_of_components a s ^ k * tOfScale s ^ 2 ≤ s.lam := by
+  have hScaleLeLam : 40 * (widthDenominator n a s : ℝ) * errorScaleFactor a s ^ k * tOfScale s ^ 2 ≤ s.lam := by
     have hScaleCoeEq : (widthDenominator n a s : ℝ) = 8 * n * tOfScale s ^ (2 * a) := Real.coe_toNNReal _ (by positivity)
-    have hk : auxiliary_structure_of_components a s ^ k ≤ tOfScale s ^ ((2 * a + 2) * n) := by
-      rw [auxiliary_structure_of_components, ← pow_mul]
+    have hk : errorScaleFactor a s ^ k ≤ tOfScale s ^ ((2 * a + 2) * n) := by
+      rw [errorScaleFactor, ← pow_mul]
       exact pow_le_pow_right₀ hOneLeT4 (Nat.mul_le_mul_left _ (by omega))
     have hEncodingCubeLower : (320 : ℝ) ≤ tOfScale s ^ 3 := le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) ht 3)
     rw [hScaleCoeEq]
-    calc 40 * (8 * n * tOfScale s ^ (2 * a)) * auxiliary_structure_of_components a s ^ k * tOfScale s ^ 2
+    calc 40 * (8 * n * tOfScale s ^ (2 * a)) * errorScaleFactor a s ^ k * tOfScale s ^ 2
         ≤ 40 * (8 * tOfScale s * tOfScale s ^ (2 * a)) * tOfScale s ^ ((2 * a + 2) * n) * tOfScale s ^ 2 := by gcongr
       _ = 320 * tOfScale s ^ (2 * a + (2 * a + 2) * n + 3) := by ring
       _ ≤ tOfScale s ^ 3 * tOfScale s ^ (2 * a + (2 * a + 2) * n + 3) := by gcongr
@@ -271,8 +271,8 @@ theorem successor_column (hPrimeParams3 : PrimeParameterBounds) (hScaleBounds : 
       _ ≤ tOfScale s ^ ((12 * a + 12) * (n + 1) + 9) := pow_le_pow_right₀ hOneLeT4 (by nlinarith)
       _ ≤ s.lam := hLevelScaleAux
   obtain ⟨n1, hISupFinTwoEqMax, sampleDegrees, hPeriodLeft, hPeriodRight, hMonoLeft, hSmall, hDenomNeZero, hSmallVal, hRatioZeroOne, hUniformBound, hFirstBound, hRatioOneThreeNe⟩ :=
-    combined_scale_error_bounds (e := auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam)
-        (d := auxiliary_structure_of_components a s ^ k * √(tOfScale s * firstErrorBound n a s) * s.lam) ht hOneLeWidthDenom
+    combined_scale_error_bounds (e := errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam)
+        (d := errorScaleFactor a s ^ k * √(tOfScale s * firstErrorBound n a s) * s.lam) ht hOneLeWidthDenom
       hDepthBound hε h6 hSigmaNonneg16 hσ1 hSigmaSq (one_le_pow₀ hOneLeAux) hScaleLeLam hLamPowLeJ rfl rfl
   rw [← show s.invLambdaPow 1 = s.lam⁻¹ ^ 1 from rfl] at hDenomNeZero hSmallVal
   set θ := upperLevel (enlargedWidth n a s) s.lambdaNNReal with hThetaDef
@@ -349,14 +349,14 @@ theorem successor_column (hPrimeParams3 : PrimeParameterBounds) (hScaleBounds : 
     ⟨hPointAtSixNondegenerate.1, hPointAtSixNondegenerate, EquivariantPartitions.fixed_smul (hb2 p) _, hsize p⟩
   have hPointImplication := fun p (hp : ∀ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), Uniform2 E →
       prob (fun ω => E ω ≠ project2 _ (lift2 B.pointAtSix) ω) ≤ s.J⁻¹ ^ 4 / 2 →
-      dist (b p) ((y₄ p).up n E) ≤ 12 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam)) =>
+      dist (b p) ((y₄ p).up n E) ≤ 12 * (errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam)) =>
     hShiftBounds2 (widthDenominator n a s) (hPrimeBounds2 p).1 hj1 (hBAtSucc p) (hCut6 p).1 (hpn p) hp
   choose Y hShiftLevel using fun p => hShiftLevel3 (W := (𝒮 p).W) s.lambdaNNReal (hSmulBAtSucc p)
-  have hErrorBound : ForMostGoodPrimes (2 * (9 * auxiliary_structure_of_components a s ^ k * firstErrorBound n a s) + s.invLambdaPow 1) fun p =>
+  have hErrorBound : ForMostGoodPrimes (2 * (9 * errorScaleFactor a s ^ k * firstErrorBound n a s) + s.invLambdaPow 1) fun p =>
       dist (A.reduceFiltration p.1 (widthDenominator n a s • u)) ((𝒮 p).pushforward (widthDenominator n a s • b p)) ≤
-        widthDenominator n a s * (7 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam)) ∧
+        widthDenominator n a s * (7 * (errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam)) ∧
       ApproxPrimeShift B.pointAtSix id (widthDenominator n a s • b p) (j + 1) (2 * (s.budget n 10 (2 * n + 49 - k) : ℝ)) s.J
-        (2 * widthDenominator n a s * (12 * (auxiliary_structure_of_components a s ^ k * firstErrorBound n a s * s.lam))) :=
+        (2 * widthDenominator n a s * (12 * (errorScaleFactor a s ^ k * firstErrorBound n a s * s.lam))) :=
     hPairSpec.mono le_rfl fun p hp => ⟨by
       rw [ArithmeticModel.reduce_smul, TowerTransport.pushforward_smul, MetricCone.dist_smul_smul]
       exact mul_le_mul_of_nonneg_left hp.1 (widthDenominator n a s).2, (hPointImplication p hp.2.2).1⟩
@@ -369,9 +369,9 @@ theorem successor_column (hPrimeParams3 : PrimeParameterBounds) (hScaleBounds : 
   swap
   · rw [show 2 * n + 50 - (k + 1) = 2 * n + 49 - k by omega] at hVProp
     obtain ⟨w, hw, hwBound⟩ := hNextWitness V hV hVProp
-    rw [pow_succ (auxiliary_structure_of_components a s) k]
+    rw [pow_succ (errorScaleFactor a s) k]
     exact ⟨w, hw.mono hMonoLeft hSmall, hwBound.mono hSmallVal hRatioOneThreeNe⟩
-  rw [pow_succ (auxiliary_structure_of_components a s) k, Nat.add_sub_add_right]
+  rw [pow_succ (errorScaleFactor a s) k, Nat.add_sub_add_right]
   refine (((hyProp.conj2 hyPrimeProp).conj2 hPairSpec).conj2 nextWitness).mono hDenomNeZero fun p ⟨⟨⟨H1, H0⟩, Hc⟩, Hp⟩ =>
       ⟨?_, ?_, fun E hE => (Hp E hE).trans hFirstBound⟩
   ·

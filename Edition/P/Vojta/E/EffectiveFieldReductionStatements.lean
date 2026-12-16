@@ -41,7 +41,7 @@ def FieldGenusBound : Prop :=
     (ρ : ν → MvPolynomial (σ ⊕ ν) ℤ) (S : SumProductState σ) (x : σ ⊕ ν → F) (v : σ → σ ⊕ ν → F) (c : S.γ → F),
     card (σ ⊕ ν) ≤ g → (∀ i, Bounded2 g (ρ i)) → S.Size2 g → IsTangentData ρ x v → S.FieldInequalityAt c (x ∘ .inl) →
     ∃ (X : DerivationFrame) (c' : S.γ → X.K) (x' : σ ⊕ ν → X.K) (T : Fin X.s ≃ S.T), (∀ i, X.T i = x' (.inl (T i))) ∧
-      Sized2 (G g) X (S.linear_combination_not_torsion c' (x' ∘ .inl)) c' x' ∧ Specialises2 (Sum.elim c' x') (Sum.elim c x) ∧
+      Sized2 (G g) X (S.restrictedCoordinates c' (x' ∘ .inl)) c' x' ∧ Specialises2 (Sum.elim c' x') (Sum.elim c x) ∧
       ∀ i, aeval x' (ρ i) = 0
 
 def CharZeroFieldReduction : Prop := ∀ (σ ν K : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Field K]

@@ -145,16 +145,16 @@ theorem dist_gather_with_residual_le : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, 
     rfl
   rw [hc] at hw
   have hFailureEventEq : (fun o => E.w.galoisIntegerLift 1 (F.X.X' j) o ≠
-        1 * E.w.galoisIntegerLift 1 (fun ω => F.X.U ω j) o + lift2 (E.w.right_independent_of_basis_change 1) (residualDigit F j o)) =
+        1 * E.w.galoisIntegerLift 1 (fun ω => F.X.U ω j) o + lift2 (E.w.galoisConjugateBasis 1) (residualDigit F j o)) =
       (fun o => E.w.galoisIntegerLift 1 (F.X.X' j) o ≠ E.w.galoisIntegerLift 1 (residualDigit F j) o + E.w.galoisIntegerLift 1 (fun ω => F.X.U ω j) o) := by
     funext o
     rw [one_mul, add_comm]
   have hpr : prob (fun o => E.w.galoisIntegerLift 1 (F.X.X' j) o ≠
-      1 * E.w.galoisIntegerLift 1 (fun ω => F.X.U ω j) o + lift2 (E.w.right_independent_of_basis_change 1) (residualDigit F j o)) ≤ E.sc.τ / 8 := by
+      1 * E.w.galoisIntegerLift 1 (fun ω => F.X.U ω j) o + lift2 (E.w.galoisConjugateBasis 1) (residualDigit F j o)) ≤ E.sc.τ / 8 := by
     rw [hFailureEventEq]
     linarith [E.sc.tauPos]
   exact ZetaTheory.RealizationSystem.dist_gather_affine_le_three_mul_error E.ℛ hc1 hEDataAtJ F.hUpperAdmissible hAdmAtJ hXZ hX' hH hELeSigmaDivA hs 1 (Or.inl rfl)
-    (lift2 (E.w.right_independent_of_basis_change 1)) hpr
+    (lift2 (E.w.galoisConjugateBasis 1)) hpr
 
 end ZetaTheory.ZeroDensityData2.DiscretizationSteps.ConstantChoice2
 

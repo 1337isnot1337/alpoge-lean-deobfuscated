@@ -228,7 +228,7 @@ theorem layer_weight_nonneg (B : ℕ) : 0 ≤ Real.log (1 + 1 / (B : ℝ)) * (8 
 
 theorem weightedThresholdSum_eq_smul_sum {m k : ℕ} {wd r : ℝ} (i : ℕ) (μ : ℝ) :
     ((∑ B ∈ Finset.Icc 2 (blockParam m), (Real.log (1 + 1 / (B : ℝ)) * (8 * bandStep B) * bandGain B).toNNReal •
-      iterate_bound_of_nonneg_gain (rampDefectProfile k (thresholdScale m wd r B)) (1 / (2 * ((B + 5 : ℕ) : ℝ))) (sampleCount B)) i μ : ℝ) =
+      thresholdProfile (rampDefectProfile k (thresholdScale m wd r B)) (1 / (2 * ((B + 5 : ℕ) : ℝ))) (sampleCount B)) i μ : ℝ) =
       weightedThresholdSum m k wd r μ i := by
   simp only [Finset.sum_apply, NNReal.coe_sum, Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, coe_iterate_apply]
   unfold weightedThresholdSum

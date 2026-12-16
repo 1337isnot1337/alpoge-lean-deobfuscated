@@ -255,7 +255,7 @@ def ModelPointsStatement : Prop := FunctionFieldInputs → GaussNormProperties2 
 
 def PoleDegreeAdditive : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
   ∀ f, EnumeratesGaussValuations b V.v f →
-  (isBetweenAt_of_affine Ω f).poleDegree = ∑ i, (isBetweenAt_of_affine L (V.red i f)).poleDegree
+  (principalDivisor Ω f).poleDegree = ∑ i, (principalDivisor L (V.red i f)).poleDegree
 
 def PoleDegreeAdditiveStep : Prop := FunctionFieldInputs → GaussPointCriterion → ClosureToolkitHolds → ResidueDiskOrderSum → PoleDegreeAdditive
 

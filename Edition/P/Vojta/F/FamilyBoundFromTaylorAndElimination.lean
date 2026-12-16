@@ -34,7 +34,7 @@ theorem triple_form_linear_pow {γ Φ B : Type} {s : ℕ} (𝓜 : ImportedModel 
     FrameExponentData.CoordDual 𝓜 { κ with N := a * κ.N } (a * l) (a * E) p n c (Q ^ a) (R ^ a) := by
   intro S _ _ T Θ v u c' hdl hW hBound
   have key := h S T Θ v u hdl hW hBound
-  have hg : FrameExponentData.auxiliary_structure_of_components 𝓜 { κ with N := a * κ.N } (a * l) (a * E) v u = FrameExponentData.auxiliary_structure_of_components 𝓜 κ l E v u ^ a := by
+  have hg : FrameExponentData.evalFrameMonomial 𝓜 { κ with N := a * κ.N } (a * l) (a * E) v u = FrameExponentData.evalFrameMonomial 𝓜 κ l E v u ^ a := by
     show v (𝓜.twistedBlock κ.frame) ^ (a * l) * v κ.top ^ (a * E) * (((u κ.side)⁻¹ ^ (a * κ.N) : (WittVector p S)ˣ) :
         WittVector p S) = (v (𝓜.twistedBlock κ.frame) ^ l * v κ.top ^ E * (((u κ.side)⁻¹ ^ κ.N : (WittVector p S)ˣ) :
         WittVector p S)) ^ a

@@ -191,7 +191,7 @@ theorem exists_swap_certificate (hH : Quantitative2.BandApproximantExists L) : �
     have hU := nondegenerate_update_transvection E hIndexJ hxy u
     have hUx := hU x
     rw [Function.update_self] at hUx
-    refine ⟨E.w.galoisIntegerLift 1 (E.w.shiftByIntegralVector 1 (X x) fun o => u * E.w.galoisIntegerLift 1 (X y) o), hUx.1.comp (lift2 (E.w.right_independent_of_basis_change 1)), ?_, ?_⟩
+    refine ⟨E.w.galoisIntegerLift 1 (E.w.shiftByIntegralVector 1 (X x) fun o => u * E.w.galoisIntegerLift 1 (X y) o), hUx.1.comp (lift2 (E.w.galoisConjugateBasis 1)), ?_, ?_⟩
     · rw [hDBound]
       exact transvection_mismatch_density_le E hIndexJ hxy u hu hd hQStep2
     · have h1 := combined_point_of_layers E a q _ hCardIotaLeT hConstantCase2 hU

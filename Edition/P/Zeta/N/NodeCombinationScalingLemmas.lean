@@ -54,7 +54,7 @@ theorem smul_comap_stack_approx_zero {σ : Type} [Fintype σ] [DecidableEq σ] {
 
 theorem saturated_lift_comap_commute {Γ Γ' : Type} [Fintype Γ] [Fintype Γ'] {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν)
     (pt : ℤ × ℤ) (t : ℝ≥0) (R : ℕ) (f : Γ' → Γ) (hf : isBalancedMap f) (z : Fin k → StructuralData w Γ) :
-    ControlledApprox (TransferCertificate.saturated_of_lift_base hν pt t R fun v => comap2 f hf (z v)) (comap2 f hf (TransferCertificate.saturated_of_lift_base hν pt t R z)) 0 := by
+    ControlledApprox (TransferCertificate.averagedStructuralData hν pt t R fun v => comap2 f hf (z v)) (comap2 f hf (TransferCertificate.averagedStructuralData hν pt t R z)) 0 := by
   intro X _
   exact (dist_self _).le
 
@@ -132,7 +132,7 @@ theorem combineNodes_controlled_approx {sc : InfiniteDepthScaling} (hScaled8 : P
       (fun φ => GradedFlag.pushNodeFamily (fun _ : Unit × Fin (m + 1) => q') v (rootNodeWeight k v)
         (GradedFlag.weightedStackFamily (Q := fun _ : Unit × Fin (m + 1) => q) (rootNodeWeight k v) fun _ => J φ)))
     exact controlled_approx_mono approxComp (by simp)
-  have s2 := ControlledApprox.smul 3 (ControlledApprox.saturated_of_lift_base three_injective admissible_zero_one_two_point (by norm_num) hVarpiPosNN R₁ fun i => h1 (nodeChoices i))
+  have s2 := ControlledApprox.smul 3 (ControlledApprox.averagedStructuralData three_injective admissible_zero_one_two_point (by norm_num) hVarpiPosNN R₁ fun i => h1 (nodeChoices i))
   have approxThree := ControlledApprox.smul 3 (saturated_lift_comap_commute three_injective (1, 0) ϖ R₁ _
     (TransferCertificate.uniform_fibers_equiv (GradedFlag.splitByRowEquiv fun _ : Φ × Fin (m + 1) => q'))
     fun i => StructuralData.stack fun φ => StructuralData.smul (nodeWeight (nodeChoices i)) (GradedFlag.pushNodeFamily (fun _ : Unit × Fin (m + 1) => q') (nodeChoices i)
@@ -140,7 +140,7 @@ theorem combineNodes_controlled_approx {sc : InfiniteDepthScaling} (hScaled8 : P
   have approxSmulThree := ControlledApprox.smul 3 (ControlledApprox.comap2 (TransferCertificate.uniform_fibers_equiv (GradedFlag.splitByRowEquiv fun _ : Φ × Fin (m + 1) => q'))
     (averaged_stack_close three_injective admissible_zero_one_two_point (by norm_num) hVarpiPosNN hR₁ _ fun i φ => hz i φ))
   have approxTransfer := smul_comap_stack_approx_zero 3 _ (TransferCertificate.uniform_fibers_equiv (GradedFlag.splitByRowEquiv fun _ : Φ × Fin (m + 1) => q'))
-    (fun φ => TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R' fun i => StructuralData.smul (nodeWeight (nodeChoices i))
+    (fun φ => TransferCertificate.averagedStructuralData three_injective (1, 0) ϖ R' fun i => StructuralData.smul (nodeWeight (nodeChoices i))
       (GradedFlag.pushNodeFamily (fun _ : Unit × Fin (m + 1) => q') (nodeChoices i) (rootNodeWeight k (nodeChoices i))
         (GradedFlag.weightedStackFamily (Q := fun _ : Unit × Fin (m + 1) => q) (rootNodeWeight k (nodeChoices i)) fun _ => J φ)))
   refine controlled_approx_mono (controlled_approx_trans (controlled_approx_trans (controlled_approx_trans s2 approxThree) approxSmulThree) approxTransfer) ?_

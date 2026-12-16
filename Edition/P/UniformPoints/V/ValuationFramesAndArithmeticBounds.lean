@@ -75,7 +75,7 @@ theorem padded_tensor_map_iff (hDerivHeights : UniformBounds2.jacobianBoundAtAll
   have mu := fun j => hU (u j) (hUInj.le ⟨j, rfl⟩)
   have e1 := Filter.eventually_all.2 fun j => Filter.eventually_all.2 fun i =>
     ((sz (Fin p) W z (u j i)).2 (tb.isAlgebraic_field.isAlgebraic _)).2 D hDual
-  have e2 := cc Unit _ W c (fun _ => 0) (fun j => SmoothHypersurfaces2.Vojta.hundred_le_lam (SmoothHypersurfaces2.Vojta.base_scale_input (u j) (fun a i => D a (u j i)) ^ m / g) z (u j) 1) (fun _ _ => 0)
+  have e2 := cc Unit _ W c (fun _ => 0) (fun j => SmoothHypersurfaces2.Vojta.scaledAndReciprocalFamily (SmoothHypersurfaces2.Vojta.base_scale_input (u j) (fun a i => D a (u j i)) ^ m / g) z (u j) 1) (fun _ _ => 0)
     fun O o _ => by
       obtain ⟨_, mv, a, b⟩ := hO O o
       obtain ⟨j, rfl⟩ := hUInj.ge mv

@@ -21,7 +21,7 @@ theorem one_le_order_of_valuation_lt_one2 (hPl : FieldProperties) {k L : Type} [
   obtain ⟨-, -, -, hW⟩ := hPl k L h1
   obtain ⟨-, hb⟩ := hW Q hQ
   obtain ⟨hτ, hfd⟩ := hb τ
-  have h1b : (1 : L) ∈ forall_mem_countable k Q 1 := ((hb 1).1 1).2 le_rfl
+  have h1b : (1 : L) ∈ valuationBallSubmodule k Q 1 := ((hb 1).1 1).2 le_rfl
   have := hfd h0
   unfold valuationQuotientDimension
   refine Module.finrank_pos_iff_exists_ne_zero.2 ⟨Submodule.Quotient.mk ⟨1, h1b⟩, ?_⟩

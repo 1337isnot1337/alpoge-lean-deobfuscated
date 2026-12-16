@@ -58,20 +58,20 @@ theorem interlaced_profile_shear_estimate (hW : StandardWindowConventions) (hT :
   have hex := inserted_frame_norm_sq_lower_bound S i j b N hW hij hb hint' hd hNotInfty hk E'' hU hs hF hConstructionAux A hINotMem hjNotMem3 hConstructionBound t r
   have hnum := positive_excess_pairing_sum hW hT hn (hb i) (hb j) (fun m μ => hLowerBound17 i m μ) (hsupp i) hint N hk hEval13 t ht
   simp only [AuxiliaryEstimates9.norm_fibreInterp_eq_filtration] at hex ⊢
-  have hφ : 0 ≤ conditionalEntropy_le_error_bound (8 * (Fintype.card I : ℝ) * τ) (3 * T ^ 2) := by
-    unfold conditionalEntropy_le_error_bound
+  have hφ : 0 ≤ entropyScale (8 * (Fintype.card I : ℝ) * τ) (3 * T ^ 2) := by
+    unfold entropyScale
     exact Real.sqrt_nonneg _
-  have hK : 1 ≤ 1 + (N.card : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * (Fintype.card I : ℝ) * τ) (3 * T ^ 2) := by
+  have hK : 1 ≤ 1 + (N.card : ℝ) ^ 2 * entropyScale (8 * (Fintype.card I : ℝ) * τ) (3 * T ^ 2) := by
     have := mul_nonneg (sq_nonneg (N.card : ℝ)) hφ
     linarith
   have hTSqLeTPowFour : T ^ 2 ≤ T ^ 4 := pow_le_pow_right₀ hT (by norm_num)
   have hB : 0 ≤ scale12 ^ 2 := sq_nonneg _
   have h4 : scale12 ^ 2 * T ^ 2 ≤ scale12 ^ 2 * T ^ 4 := mul_le_mul_of_nonneg_left hTSqLeTPowFour hB
   have h5 : scale12 ^ 2 * T ^ 4 ≤ scale12 ^ 2 * T ^ 4 *
-      (1 + (N.card : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * (Fintype.card I : ℝ) * τ) (3 * T ^ 2)) :=
+      (1 + (N.card : ℝ) ^ 2 * entropyScale (8 * (Fintype.card I : ℝ) * τ) (3 * T ^ 2)) :=
     le_mul_of_one_le_right (by positivity) hK
   have hScaleSumBound : 2 * (10 ^ 3 * scale12 ^ 2 * T ^ 4 *
-      (1 + (N.card : ℝ) ^ 2 * conditionalEntropy_le_error_bound (8 * (Fintype.card I : ℝ) * τ) (3 * T ^ 2))) + 100 * scale12 ^ 2 * T ^ 2 ≤
+      (1 + (N.card : ℝ) ^ 2 * entropyScale (8 * (Fintype.card I : ℝ) * τ) (3 * T ^ 2))) + 100 * scale12 ^ 2 * T ^ 2 ≤
       shearErrorBound scale12 T τ (Fintype.card I) N.card := by
     unfold shearErrorBound
     nlinarith

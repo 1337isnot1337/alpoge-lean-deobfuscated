@@ -131,7 +131,7 @@ def divisorOfFinset (S : Finset F) : Divisor2 Ω F := poleDivisor Ω fun s : S =
 
 variable (L) in
 def ReductionChart (S : Finset F) (a : F) (Z : Finset (Place5 Ω F)) : Prop := a ≠ 0 ∧
-  (∃ l : S → L, a = ∑ s : S, mapConstant Ω (l s) * (s : F)) ∧ isBetweenAt_of_affine Ω a + divisorOfFinset Ω S = ∑ P ∈ Z, Finsupp.single P 1
+  (∃ l : S → L, a = ∑ s : S, mapConstant Ω (l s) * (s : F)) ∧ principalDivisor Ω a + divisorOfFinset Ω S = ∑ P ∈ Z, Finsupp.single P 1
 
 variable (Ω) in
 def IsAdmissible9 (S₀ S : Finset F) : Prop := HasNonzero2 S₀ ∧ HasNonzero2 S ∧ Submodule.span Ω (S₀ : Set F) = riemannRochSpace2 Ω (divisorOfFinset Ω S₀) ∧

@@ -142,7 +142,7 @@ def UniformPowerBasisDiscriminantBounds : Prop := ∀ d₀ : ℕ, ∃ C ≤ (G d
 
 def SumProductStateReduction : Prop := ∀ (g : ℕ) (σ F : Type) [Fintype σ] [Field F] [NumberField F] (S : SumProductState σ)
   (c : S.γ → F) (t : σ → F), card σ ≤ g → S.Size2 g → S.FieldInequalityAt c t →
-  (Exceptional2 g (S.linear_combination_not_torsion c t) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧
+  (Exceptional2 g (S.restrictedCoordinates c t) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧
     Set.range c' = Set.range c ∧ (S'.T.card < S.T.card ∨ S'.T = S.T ∧ S'.U.card < S.U.card)) ∧
   ∀ r : ℝ, (HasBoundedRelation g r fun i : S.T => t i) → ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 (G g) ∧ S'.FieldInequalityAt c' t ∧
     (∀ j, ∃ j', c' j' = c j) ∧ (∀ j', (∃ j, c' j' = c j) ∨ ht (c' j') ≤ r) ∧ S'.T.card < S.T.card
@@ -151,7 +151,7 @@ def SumProductUniformDichotomy : Prop := ∀ G G', IteratedLift 2 G G' → SumPr
   [Field E] [NumberField E] (J : ℝ) (c : γ → E) (y : τ → E), card γ + card τ ≤ g₀ → (∀ j, G' g₀ * ht (c j) ≤ J) → 0 ≤ J →
     ¬ ∀ (g g' : ℕ) (r : ℝ) (S : SumProductState τ) (c' : S.γ → E), g₀ ≤ g → g ≤ g' → G g' ≤ G' g₀ → 1 ≤ g' * r → S.Size2 g →
       S.FieldInequalityAt c' y → (∀ j, ∃ j', c' j' = c j) → (∀ j', G g' * ht (c' j') ≤ J) →
-      Exceptional2 (G g) (S.linear_combination_not_torsion c' y) ∨ HasBoundedRelation (G g) (r * J) fun i : S.T => y i
+      Exceptional2 (G g) (S.restrictedCoordinates c' y) ∨ HasBoundedRelation (G g) (r * J) fun i : S.T => y i
 
 def LocalLogSumRelationAtScale {γ σ ν ζ φ : Type} (𝒜 : PeriodRepresentation γ (σ ⊕ ν) ζ φ) (I : Ideal (MvPolynomial γ ℤ)) (d e B : ℕ) (δ C r ρ : ℝ)
     (good : ∀ (F : Type) [Field F] [NumberField F], Prop) : Prop :=

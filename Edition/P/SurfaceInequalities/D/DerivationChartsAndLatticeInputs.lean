@@ -69,7 +69,7 @@ def HasChartCover : Prop := ∃ (n : ℕ) (B : Fin n → Subalgebra (𝓞 E) K) 
 def HasAdelicDeterminantBound (t : K) (m : ℕ) (h : ℝ) : Prop := ∀ (n : ℕ) (s : Fin n → K) (γ : InfinitePlace E → Matrix (Fin n) (Fin n) E)
   (γ' : FinitePlace E → Matrix (Fin n) (Fin n) E), IsSectionBasis d m s →
   (∀ v, (γ v).det ≠ 0 ∧ ∀ i σ, InfinitePlace.mk σ = v → embeddingMass σ m (∑ j, γ v i j • s j) t ≤ 1) →
-  (∀ v, (γ' v).det ≠ 0 ∧ ∀ i, IsLocallyIntegralLogForm d (forall_mem_countable v) m (∑ j, γ' v i j • s j)) → {v : FinitePlace E | v (γ' v).det ≠ 1}.Finite →
+  (∀ v, (γ' v).det ≠ 0 ∧ ∀ i, IsLocallyIntegralLogForm d (placeValuationSubring v) m (∑ j, γ' v i j • s j)) → {v : FinitePlace E | v (γ' v).det ≠ 1}.Finite →
     ∑ v : InfinitePlace E, v.mult * Real.log (v (γ v).det) + ∑ᶠ v : FinitePlace E, Real.log (v (γ' v).det) ≤ h
 
 end

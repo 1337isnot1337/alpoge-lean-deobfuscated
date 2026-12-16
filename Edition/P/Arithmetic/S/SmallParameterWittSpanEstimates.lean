@@ -283,7 +283,7 @@ theorem small_parameter_estimate : SmallParameterEstimate := by
         fun i => evaluationHom2 (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) wittVars (𝒜.ρ i) := by
       funext i; simp only [map_subst2]; exact hRhoBound i
     have hVanishFst := fun j f => (hVanish j f).1
-    have hEvalFamily : ∀ j f, P.int_matrix_ext_of_mod_mul_vec z j f = fun i =>
+    have hEvalFamily : ∀ j f, P.variableAssignment z j f = fun i =>
         E * evaluationHom2 (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) wittVars (𝒜.z j f i) :=
       fun j f => funext (hVanish j f).2
     rw [e1] at hc

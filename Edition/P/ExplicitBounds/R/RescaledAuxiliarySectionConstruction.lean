@@ -199,7 +199,7 @@ theorem auxiliary_section_construction : auxiliaryLiftReduction := by
   have h₃ := fun l => hE (.inl (.inl (.inr l)))
   have h₄ : E (.inr none) = u (true, κ.real) := by simpa [GaussianRayAgreement.chartCoordinate] using hE (.inr none)
   have h₅ := fun j => hE (.inr (some j))
-  simp only [GaussianRayAgreement.chartCoordinate, GaussianRayAgreement.auxiliary_structure_of_components,
+  simp only [GaussianRayAgreement.chartCoordinate, GaussianRayAgreement.scaledQuotientTuple,
       one_mul, zpow_zero, mul_one] at h₂ h₃ h₅ hβ
   generalize u (false, κ.real) = U at h₁ h₂ h₃ h₅ hβ hE ad
   generalize u (true, κ.real) = Λ at h₄ hβ hE
@@ -216,7 +216,7 @@ theorem auxiliary_section_construction : auxiliaryLiftReduction := by
     simp only [π, Option.elim]
     ring
   rw [e₁, OrderedLevels.leadingProduct, hR', hRAux Ω' (fun l => E (.inl (.inl (.inl (some l)))))
-    (fun l => E (.inl (.inl (.inr l)))) U (𝒩.classes.auxiliary_structure_of_components (χ ∘ v) u f)
+    (fun l => E (.inl (.inl (.inr l)))) U (𝒩.classes.evalBeta (χ ∘ v) u f)
         (fun q => E (.inl (.inr q))) π (U.isUnit.map cc').ne_zero ?_ ?_ ?_ ?_ ?_ ?_]
   · refine congrArg (_ * ev _ _ · R) (funext ?_)
     rintro ((((_ | l) | l) | q) | (_ | j)) <;> simp [← h₁, hEDef, π, apply_ite Int.cast] <;> rfl

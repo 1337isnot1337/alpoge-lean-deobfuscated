@@ -125,7 +125,7 @@ theorem compatible_of_pole_twist {c c' : Preliminaries5 W f} (ht : ∀ O, c'.t O
   refine ⟨fun V m => ?_, fun b b' m m' q => ?_⟩
   · obtain ⟨_, -⟩ := hV V
     exact mem_of_mul_mem (hfNeZero3 V m) (hE V m ▸ hy.1 V m) (hE V m ▸ e V m ▸ hy'.1 V m)
-  by_cases n : f ∈ b.compare_of_coordinate_dependence f
+  by_cases n : f ∈ b.localizedCoordinateSubring f
   · have := hy.2 b b' m m' q
     rwa [ht, ht, ite_eq_left n, ite_eq_left (q ▸ n), mul_one, mul_one] at this
   · have := hy'.2 b b' m m' q

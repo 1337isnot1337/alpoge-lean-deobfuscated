@@ -15,7 +15,7 @@ namespace ExistsPackedMaskImage
 variable {g k r m : ℕ} {Γ : Subgroup (RingAut ℂ)} {X : ArithmeticThetaSystem g k Γ}
 
 noncomputable def thetaExpressionValue2 (X : ArithmeticThetaSystem g k Γ) (r : ℕ) (b : LayeredIndex (Fin g) (r * k)) : V (Fin g) → ℂ :=
-  open Classical in if IsScaledDualVector X.lattice r (hpq2 b) then translate_theta_eq_root_mul X.Ω r (hpq2 b) else 0
+  open Classical in if IsScaledDualVector X.lattice r (hpq2 b) then scaledTranslatedTheta X.Ω r (hpq2 b) else 0
 
 theorem stageSlot_lattice_section (hr : Even r) (b : LayeredIndex (Fin g) (r * k)) :
     IsLatticeSection X.Ω X.lattice (r ^ 2) (thetaExpressionValue2 X r b) := by
@@ -48,8 +48,8 @@ theorem exists_ne_zero3 (r₀ : r ≠ 0) (hr : Even r) (x : V (Fin g)) :
     rw [← hz, ← ratSymp_nsmul_left, nsmul_inv_smul r₀]
   have hTensorEqModel : withTensor t = point2 b := by
     ext i <;> simp [t, w, withTensor, point2, ofIntPair2, div_eq_inv_mul]
-  refine ⟨translate_theta_eq_root_mul X.Ω r t, scaled_theta_is_lattice_section hr ht, ?_⟩
-  rw [translate_theta_eq_root_mul, hTensorEqModel]
+  refine ⟨scaledTranslatedTheta X.Ω r t, scaled_theta_is_lattice_section hr ht, ?_⟩
+  rw [scaledTranslatedTheta, hTensorEqModel]
   rwa [theta_const_eq_translate X.siegelProof] at hb
 
 theorem exists_twisted_expansion {ρ : Γ →* AddMonoid.End (latticeSectionSpace X.Ω X.lattice (r ^ 2))}

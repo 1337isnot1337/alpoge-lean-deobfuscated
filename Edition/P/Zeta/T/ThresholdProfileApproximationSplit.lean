@@ -49,7 +49,7 @@ theorem HasUniformApprox.split {w : Setup2 L} {ω : PrimeWeights2} {S G : ℝ} (
   have hst' := ProfileSplitting.uniform_bounds_split_profiles ha hσ θ
   refine DigitLifting.hasUniformApprox_of_weighted hst' hω (X := fun γ o => Split2.pairFamily Z X' γ o) (Split2.nondegenerate_pairFamily hIndep) ?_
   obtain ⟨y₀, f₀, hy₀, hf₀, hPairSpec, hPairBound⟩ :=
-    h (fun α o => shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (lift2 (w.right_independent_of_basis_change 1) (X' o α))) (Split2.nondegenerate_shiftByElement (w.right_independent_of_basis_change 1) hIndep)
+    h (fun α o => shiftByElement (w.galoisConjugateBasis 1) (Z o α) (lift2 (w.galoisConjugateBasis 1) (X' o α))) (Split2.nondegenerate_shiftByElement (w.galoisConjugateBasis 1) hIndep)
   have hSplitZ := Split2.entropy_and_log_card_le hZNondeg hS0.le (fun α => (hq α).1) hcard
   have hSplitXPrime := Split2.entropy_and_log_card_le hXPrimeNondeg hS0.le (fun α => (hq' α).1) hcard
   have hEntropyI : H (restrictTo I) ≤ S ^ 2 := (entropy_le_of_measurable hZNondeg.1 hDetermined).trans hSplitZ.1

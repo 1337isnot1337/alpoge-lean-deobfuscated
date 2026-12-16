@@ -213,21 +213,21 @@ theorem scaled_fixedProfile_le_positive_part_sq {γ e : ℝ} (hγ : 0 ≤ γ) (h
     nlinarith [mul_nonneg (mul_self_nonneg e) (sq_nonneg (cutoffFraction γ e)),
       mul_nonneg (mul_self_nonneg e) (Nat.cast_nonneg (α := ℝ) s), mul_self_nonneg e]
 
-theorem iterateBound_le_fixedProfile {γ e : ℝ} (hγ : 0 ≤ γ) (he : 0 < e) (N : ℕ) : iterate_bound_of_nonneg_gain γ e N ≤ fixedProfile γ e := by
+theorem iterateBound_le_fixedProfile {γ e : ℝ} (hγ : 0 ≤ γ) (he : 0 < e) (N : ℕ) : thresholdIterate γ e N ≤ fixedProfile γ e := by
   induction N with
   | zero => exact fun i => fixedProfile_nonneg he i
   | succ n ih =>
-    have hs : iterate_bound_of_nonneg_gain γ e (n + 1) = doubleLowerThreshold γ e (iterate_bound_of_nonneg_gain γ e n) := Function.iterate_succ_apply' _ _ _
+    have hs : thresholdIterate γ e (n + 1) = doubleLowerThreshold γ e (thresholdIterate γ e n) := Function.iterate_succ_apply' _ _ _
     rw [hs]
-    calc doubleLowerThreshold γ e (iterate_bound_of_nonneg_gain γ e n) ≤ doubleLowerThreshold γ e (fixedProfile γ e) := doubleLowerThreshold_mono le_rfl ih
+    calc doubleLowerThreshold γ e (thresholdIterate γ e n) ≤ doubleLowerThreshold γ e (fixedProfile γ e) := doubleLowerThreshold_mono le_rfl ih
       _ = fixedProfile γ e := threshold_fixedProfile hγ he
 
 theorem iterateBound_zero_of_cutoff_le {γ e : ℝ} (hγ : 0 ≤ γ) (he : 0 < e) (N : ℕ) {i : ℕ}
-    (hi : profileCutoff γ e ≤ i) : iterate_bound_of_nonneg_gain γ e N i = 0 :=
+    (hi : profileCutoff γ e ≤ i) : thresholdIterate γ e N i = 0 :=
   le_antisymm ((iterateBound_le_fixedProfile hγ he N i).trans (fixedProfile_zero_of_cutoff_le hi).le) (iterateBound_nonneg γ e N i)
 
 theorem iterate_eq_zero_of_cutoff_le {γ e : ℝ} (he : 0 < e) (N : ℕ) {i : ℕ} (hi : γ / (4 * e) + 1 / 2 ≤ i) :
-    iterate_bound_of_nonneg_gain γ e N i = 0 := by
+    thresholdIterate γ e N i = 0 := by
   rcases le_or_gt γ 0 with hγ | hγ
   · simp [iterateBound_zero_of_gain_nonpos hγ he.le N]
   · exact iterateBound_zero_of_cutoff_le hγ.le he N (Nat.floor_le_of_le hi)

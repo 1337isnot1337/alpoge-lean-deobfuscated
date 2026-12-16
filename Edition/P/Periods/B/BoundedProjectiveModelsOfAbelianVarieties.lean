@@ -32,8 +32,8 @@ def HasBoundedPolynomialRoot (H : ℕ) (R : List (List ℤ)) {K : Type} [Field K
 
 def HasBoundedProjectivePresentation (H : ℕ) {K : ComplexSubfield} (p : K → Prop) (A : AbelianVariety3 K) : Prop :=
   ∃ m ≤ H, ∃ d ≤ H, ∃ (c : importedCharts A.X (Fin m)) (o : Fin m → K) (S : Set ((Fin d → Fin m) → K)),
-    c.IsChartCoordinates (0 : GeometricPoint2 A).exists_morphism_of_point_map (fun i => o i) ∧ (∀ i, p (o i)) ∧ (∀ Q ∈ S, ∀ μ, p (Q μ)) ∧
-      ∀ y : Fin m → AlgNumbers, (∃ P : GeometricPoint2 A, c.IsChartCoordinates P.exists_morphism_of_point_map y) ↔
+    c.IsChartCoordinates (0 : GeometricPoint2 A).schemeHom (fun i => o i) ∧ (∀ i, p (o i)) ∧ (∀ Q ∈ S, ∀ μ, p (Q μ)) ∧
+      ∀ y : Fin m → AlgNumbers, (∃ P : GeometricPoint2 A, c.IsChartCoordinates P.schemeHom y) ↔
         y ≠ 0 ∧ ∀ Q ∈ S, ∑ μ, (Q μ : AlgNumbers) * ∏ j, y (μ j) = 0
 
 def EffectiveProjectivePresentationBound (β : ℕ → ℕ) : Prop := ∃ (H : ℕ → ℕ) (R : ℕ → List (List ℤ)), Computable H ∧ Computable R ∧
@@ -42,8 +42,8 @@ def EffectiveProjectivePresentationBound (β : ℕ → ℕ) : Prop := ∃ (H : �
       HasBoundedProjectivePresentation (H n) (HasBoundedPolynomialRoot (H n) (R n)) A
 
 def IsomorphismFromPointCoordinates : Prop := ∀ (K : ComplexSubfield) (A B : AbelianVariety3 K) (ι : Type) (c : importedCharts A.X ι) (c' : importedCharts B.X ι) (o : ι → AlgNumbers),
-  (∀ y : ι → AlgNumbers, (∃ P : GeometricPoint2 A, c.IsChartCoordinates P.exists_morphism_of_point_map y) ↔ ∃ Q : GeometricPoint2 B, c'.IsChartCoordinates Q.exists_morphism_of_point_map y) →
-    c.IsChartCoordinates (0 : GeometricPoint2 A).exists_morphism_of_point_map o → c'.IsChartCoordinates (0 : GeometricPoint2 B).exists_morphism_of_point_map o → Isomorphic2 A B
+  (∀ y : ι → AlgNumbers, (∃ P : GeometricPoint2 A, c.IsChartCoordinates P.schemeHom y) ↔ ∃ Q : GeometricPoint2 B, c'.IsChartCoordinates Q.schemeHom y) →
+    c.IsChartCoordinates (0 : GeometricPoint2 A).schemeHom o → c'.IsChartCoordinates (0 : GeometricPoint2 B).schemeHom o → Isomorphic2 A B
 
 def ProjectivePresentationCriteria : Prop :=
   (HeightFunctions.CenteredGaussianCombinations → ∀ b, EffectiveProjectivePresentationBound fun _ => b) ∧ (HeightFunctions.IsEffective → EffectiveProjectivePresentationBound id) ∧ IsomorphismFromPointCoordinates

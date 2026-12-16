@@ -78,7 +78,7 @@ theorem copied_frobenius_power_estimate : CopiedFrobeniusPowerEstimate := by
     have := SevenSlotEmbedding.exactWeight_implies_upper_bound (hCoordAtM 1 1)
     rw [pow_one] at this
     exact weightAtMost_mono5 (by simpa using hk) this
-  have iU : ∀ g : ι → Fin (b_le_T2 ι (m + 1) s k + 1), translateWitt (coordinateDepth ι κ Unit (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p)
+  have iU : ∀ g : ι → Fin (vertexInputBound ι (m + 1) s k + 1), translateWitt (coordinateDepth ι κ Unit (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p)
       (vertexWittFamily (s := s) (k := k) (m + 1) z ρ pl (.inr (.inr (i, g))))
       (X (zeroCoordIndex10 _ hm0) ^ p ^ m - X (zeroCoordIndex10 _ h0)) ∈ weightAtLeast p _ _ (indicatorWeight2 (stageSlots2 κ i)) 1 := fun g => by
     have hPlCoordEq : vertexWittFamily (s := s) (k := k) (m + 1) z ρ pl (.inr (.inr (i, g))) (.inl (pl i)) =

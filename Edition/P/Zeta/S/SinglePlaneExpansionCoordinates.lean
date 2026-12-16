@@ -70,7 +70,7 @@ theorem exists_single_plane_expansion_bound : ∃ c : ℕ, ∀ {w : ZeroEstimate
                 (E₁ ω + ((wi : ℤ) : ZMod ((P : ℕ) ^ sc.n)) * E₂ ω) + E₂ ω) ⊞₂ w.cone2 P sc.n Y E₂) ≤ δ₀) →
     sc.e ≤ (sc.T ^ c)⁻¹ →
       ControlledApprox (comap2 (e.ex a wi) (e.ex_balanced ha wi)
-          (saturated_of_lift_base hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
+          (averagedStructuralData hν ((a : ℤ) * wi + 1, (a : ℤ)) t R fun v =>
             comap2 (e.shearMatrix (ν v)) (e.shear_matrix_balanced (ν v)) (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData)))
         (add (comap2 (e.topCoordinate a) (e.topCoordinate_balanced ha) hXVanishing.toRationalApproximantFamily.toStructuralData)
           (comap2 (e.mergedLowCoord a) (e.mergedLowCoord_balanced ha) hVanishing.toRationalApproximantFamily.toStructuralData))
@@ -349,9 +349,9 @@ theorem exists_single_plane_expansion_bound : ∃ c : ℕ, ∀ {w : ZeroEstimate
     have h6 : (24 : ℝ) * (4 * sc.T)⁻¹ = 6 / sc.T := by field_simp; ring
     linarith only [hoLeInvTSq, h4, h6]
   have hDivComparison : 24 / (t : ℝ) ≤ 30 / t := div_le_div_of_nonneg_right (by norm_num) (by positivity)
-  show dist ((saturated_of_lift_base hν pt t R z).Y shiftedX) tgt ≤ _
-  calc dist ((saturated_of_lift_base hν pt t R z).Y shiftedX) tgt
-      ≤ dist ((saturated_of_lift_base hν pt t R z).Y shiftedX) ((saturated_of_lift_base hν pt t R₀ z).Y shiftedX) + dist ((saturated_of_lift_base hν pt t R₀ z).Y shiftedX) r +
+  show dist ((averagedStructuralData hν pt t R z).Y shiftedX) tgt ≤ _
+  calc dist ((averagedStructuralData hν pt t R z).Y shiftedX) tgt
+      ≤ dist ((averagedStructuralData hν pt t R z).Y shiftedX) ((averagedStructuralData hν pt t R₀ z).Y shiftedX) + dist ((averagedStructuralData hν pt t R₀ z).Y shiftedX) r +
           dist r tgt := dist_triangle4 _ _ _ _
     _ ≤ (4 * o + 4 / t) + (o + 10 / t) + (15 / sc.T + o + 10 / t + δ₀ + 2 * (0 + o + 4 * (1 / sc.T)) + 1 / sc.T) := by
         rw [dist_comm, dist_comm _ r]

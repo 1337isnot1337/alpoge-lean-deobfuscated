@@ -95,8 +95,8 @@ theorem combination_bound_of_extension : CombinationBoundsReduction := by
       ≤ ∑ α, 4 * (S.lam * ∑ j, a (α, j)) * √(Real.binEntropy (p + p') + (p + p') * (n * S.logP2)) := by
         gcongr with α
         exact hH α
-    _ = (∑ x, (a x : ℝ)) * S.conditionalEntropy_le_error_bound (p + p') := by
-        rw [PrimePowerApproximationData.conditionalEntropy_le_error_bound, Fintype.sum_prod_type, Finset.sum_mul]
+    _ = (∑ x, (a x : ℝ)) * S.entropyErrorBound (p + p') := by
+        rw [PrimePowerApproximationData.entropyErrorBound, Fintype.sum_prod_type, Finset.sum_mul]
         refine Finset.sum_congr rfl fun α _ => ?_
         push_cast
         ring

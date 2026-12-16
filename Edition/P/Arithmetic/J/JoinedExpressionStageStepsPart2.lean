@@ -25,7 +25,7 @@ theorem mem_joinExpressions_iff {ι V : Type} [Fintype ι] [DecidableEq ι] {p :
 variable [Size2]
 
 theorem gridExpression_submodule_le {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k p : ℕ} [Fact p.Prime] {N : ℝ}
-    {y : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (i : Fin s) :
+    {y : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ} (i : Fin s) :
     expressionSubmodule p (coordinateDepth ι κ φ n s) N y (ConstantTuple2.product_le_sections κ n i) ≤ expressionSubmodule p (coordinateDepth ι κ φ n s) N y (product_le_sections κ n i) := by
   intro q hq
   unfold ConstantTuple2.product_le_sections at hq

@@ -10,7 +10,7 @@ set_option autoImplicit false
 noncomputable section
 namespace ProjectiveVarieties2.E
 open MvPolynomial Complexes Complexes.FirstOrder3 Complexes.IndexedDefinability SmoothHypersurfaces2.Vojta.DefinabilityApi
-attribute [local irreducible] HasBoundedIdealRepresentation exists_eval_det_ne_zero_of_indep CoordinateFamily IsDefinablePolynomialFamily AdmissibleSubspaceSequence IsFormula Datum2 IsPrimrecBoundedIndex HomogeneousSelfMap
+attribute [local irreducible] HasBoundedIdealRepresentation jacobianMinor CoordinateFamily IsDefinablePolynomialFamily AdmissibleSubspaceSequence IsFormula Datum2 IsPrimrecBoundedIndex HomogeneousSelfMap
 
 theorem LadderCompactness.forall_homogeneous_definable (K : GaloisBasis) (hCoeffLaws2 : CoefficientLaws) {Γ : EncodedContext} {J : Γ.α → Type} [∀ a, NatCoded (J a)] [∀ a, Fintype (J a)] (t : IsPrimrecBoundedIndex Γ J) {N b : Γ.α → ℕ} (hN : bigN Γ N) (hb : bigN Γ b)
     (Φ : ∀ a, (J a → Poly2 (N a) ℂ) → Prop) (h : ∀ Δ σ (q : ∀ z, J (σ z) → Poly2 (N (σ z)) ℂ), HomogeneousSelfMap Γ Δ σ → HasScaledHomogeneousFamily Δ q → IsFormula Δ fun z => Φ (σ z) (q z)) :
@@ -34,7 +34,7 @@ theorem LadderCompactness.isMember_univ_definable {J' : Γ.α → Type} [∀ a, 
   exact (isFormula_forall_index3 K t a1 :)
 include hCoeffLaws2 pf in
 theorem LadderCompactness.isFormula_minor_ne_zero_and_representation (hc : bigN Γ c) (hd : bigN Γ d) (he : bigN Γ e) {x : ∀ a, Fin (N a) → ℂ} {ι : ∀ a, Fin (c a) → J a} {κ : ∀ a, Fin (c a) → Fin (N a)} (hx : Vec2 Γ x) (hι : Datum2 Γ ι)
-    (hκ : Datum2 Γ κ) : IsFormula Γ fun a => eval (x a) (exists_eval_det_ne_zero_of_indep (G a) (ι a) (κ a)) ≠ 0 ∧ ∀ j, HasBoundedIdealRepresentation Set.univ (e a + d a)
+    (hκ : Datum2 Γ κ) : IsFormula Γ fun a => eval (x a) (jacobianMinor (G a) (ι a) (κ a)) ≠ 0 ∧ ∀ j, HasBoundedIdealRepresentation Set.univ (e a + d a)
       (Sum.elim (G a ∘ ι a) fun w : Fin (e a) → Fin (N a) => ∏ i, (X (w i) - C (x a (w i)))) (G a j) := by
   have y := sort_fin2 K hN
   have d1 := LadderCompactness.definable_sum_inr K (J := J) (hCofWeight K hι hκ)
@@ -50,7 +50,7 @@ theorem LadderCompactness.isFormula_minor_ne_zero_and_representation (hc : bigN 
 include hCoeffLaws2 pf in
 theorem LadderCompactness.isFormula_jacobianMinorLocalGeneration (hc : bigN Γ c) (hd : bigN Γ d) (he : bigN Γ e) : IsFormula Γ fun z => JacobianMinorLocalGeneration (c z) (d z) (e z) (G z) := by
   have y := sort_fin2 K hN
-  refine LadderCompactness.isFormula_forall_mem_of_pointwise K y (S := fun a => {x | CoordinateFamily (G a) x}) (pf.2 Γ J t N G hN hG).1 (Φ := fun a x => ∃ (ι : Fin (c a) → J a) (κ : Fin (c a) → Fin (N a)), eval x (exists_eval_det_ne_zero_of_indep (G a) ι κ) ≠ 0 ∧ ∀ j, HasBoundedIdealRepresentation Set.univ (e a + d a)
+  refine LadderCompactness.isFormula_forall_mem_of_pointwise K y (S := fun a => {x | CoordinateFamily (G a) x}) (pf.2 Γ J t N G hN hG).1 (Φ := fun a x => ∃ (ι : Fin (c a) → J a) (κ : Fin (c a) → Fin (N a)), eval x (jacobianMinor (G a) ι κ) ≠ 0 ∧ ∀ j, HasBoundedIdealRepresentation Set.univ (e a + d a)
     (Sum.elim (G a ∘ ι) fun w : Fin (e a) → Fin (N a) => ∏ i, (X (w i) - C (x (w i)))) (G a j)) fun Δ σ m x hx => ?_
   refine LadderCompactness.isFormula_exists_of_pullbacks K (hOrth3 K m (isType_fin_arrow K t hc)) fun Θ τ m₁ ι hι => LadderCompactness.isFormula_exists_of_pullbacks K (hOrth3 K (computable_comp3 K m m₁) (isType_fin_arrow K y hc)) fun Ξ ρ m₂ κ hκ => ?_
   have M := computable_comp3 K (computable_comp3 K m m₁) m₂

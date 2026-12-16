@@ -329,7 +329,7 @@ theorem small_component : SmallParameterEstimate := by
             (𝒜.ρ i) := by
       funext i; simp only [map_subst2]; exact hRhoBound i
     have hVanishFst := fun j f => (hVanish j f).1
-    have hEvalScaledByE : ∀ j f, P.int_matrix_ext_of_mod_mul_vec z j f = fun i =>
+    have hEvalScaledByE : ∀ j f, P.variableAssignment z j f = fun i =>
         E * evalParamsVars (fun g => WittVector.map (algebraMap (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) S) (c' g)) hSAlg
             (𝒜.z j f i) :=
       fun j f => funext (hVanish j f).2

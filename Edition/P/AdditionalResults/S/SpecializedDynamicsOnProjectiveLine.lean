@@ -18,15 +18,15 @@ open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
 variable {δ : ℕ} (S : DescentSequence δ) {f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2}
-def exists_fin_range_cover_of_encard_le (n : ℕ) (j : ℤ) : ℕ := (S.d n).C.e (S.level2 n j)
-def specializedSelfMap (n : ℕ) (j : ℤ) : SupplementaryConditions.HomogeneousSelfMap Qbar 1 (exists_fin_range_cover_of_encard_le S n j) := ((S.d n).C.φ (S.level2 n j)).map (S.d n).σ
-theorem eventually_specializedSelfMap_step (hf : S.isLimitMap f) (j : ℤ) : ∀ᶠ n in hyperfilterNat, 0 < exists_fin_range_cover_of_encard_le S n j ∧ exists_fin_range_cover_of_encard_le S n j ≤ δ ^ 2 ∧ exists_fin_range_cover_of_encard_le S n j * S.m n (j + 1) = δ * S.m n j ∧
+def specializedSelfMapDegree (n : ℕ) (j : ℤ) : ℕ := (S.d n).C.e (S.level2 n j)
+def specializedSelfMap (n : ℕ) (j : ℤ) : SupplementaryConditions.HomogeneousSelfMap Qbar 1 (specializedSelfMapDegree S n j) := ((S.d n).C.φ (S.level2 n j)).map (S.d n).σ
+theorem eventually_specializedSelfMap_step (hf : S.isLimitMap f) (j : ℤ) : ∀ᶠ n in hyperfilterNat, 0 < specializedSelfMapDegree S n j ∧ specializedSelfMapDegree S n j ≤ δ ^ 2 ∧ specializedSelfMapDegree S n j * S.m n (j + 1) = δ * S.m n j ∧
     ∃ c : Qbar, c ≠ 0 ∧ ∀ i, bind₁ (specializedSelfMap S n j).F (S.ι n (j + 1) i) = C c * bind₁ (S.ι n j) (S.specializePoly n (f.F i)) := by
   filter_upwards [S.eventually_index_shift j 1, hf.2] with n ⟨_, l1, routing_lower_bound⟩ b
   rw [Nat.cast_one] at l1
   obtain ⟨s1, s2, -, c, hSumEstimate3⟩ := (S.d n).C.step (S.level2 n j) (by omega)
   rw [← l1] at s1 hSumEstimate3
-  have e0 : 0 < exists_fin_range_cover_of_encard_le S n j := Nat.pos_of_ne_zero fun z => (Nat.mul_pos (two_pos.trans_le S.two) (S.prob n j).scaled_adjoint_product_nonneg).ne'
+  have e0 : 0 < specializedSelfMapDegree S n j := Nat.pos_of_ne_zero fun z => (Nat.mul_pos (two_pos.trans_le S.two) (S.prob n j).scaled_adjoint_product_nonneg).ne'
     (s1.symm.trans (mul_eq_zero_of_left z _))
   have k : ∀ i, bind₁ (specializedSelfMap S n j).F (S.ι n (j + 1) i) = C ((S.d n).σ c) * bind₁ (S.ι n j) (S.specializePoly n (f.F i)) := fun i => by
     have := congrArg (map (S.d n).σ) (hSumEstimate3 i)
@@ -51,7 +51,7 @@ theorem hundred_le_lam (hf : S.isLimitMap f) (u : S.TendsToInfinity) (j : ℤ) :
     filter_upwards [ih (δ * K), eventually_specializedSelfMap_step S hf (-i - 1)] with n a ⟨b, _, c, _⟩
     rw [sub_add_cancel] at c
     exact Nat.le_of_mul_le_mul_left (c := δ) (a.trans ((Nat.le_mul_of_pos_left _ b).trans_eq c)) (by omega)
-theorem eventually_cmFixed_eq_pointToModel (j : ℤ) (a : Place2) : ∀ᶠ n in hyperfilterNat, mul_vec_eq_of_cm_fixed_torsion n (S.p j a) = point2 (S.ι n j) (a.at n).rep :=
+theorem eventually_cmFixed_eq_pointToModel (j : ℤ) (a : Place2) : ∀ᶠ n in hyperfilterNat, germFamilyRep n (S.p j a) = point2 (S.ι n j) (a.at n).rep :=
   (eventually_all.2 fun i => eventually_out_coe fun n => point2 (S.ι n j) (a.at n).rep i).mono fun _ => funext
 theorem aeval_eq_zero_iff_eventually_eval_bind {j : ℤ} {a : Place2} {A : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2} :
     aeval (S.p j a) A = 0 ↔ ∀ᶠ n in hyperfilterNat, eval (a.at n).rep (bind₁ (S.ι n j) (S.specializePoly n A)) = 0 :=
@@ -82,7 +82,7 @@ theorem exists_finite_field_of_definition (f : ArithmeticBackground.HomogeneousS
     refine ih.imp (supportedOn_bind fun i => ?_) (supportedOn_bind fun i => ?_) <;> exact e _ _ ((Finset.subset_biUnion_of_mem
       (fun i => (map (algebraMap S.LimitAlgebraicClosure Q) (f.F i)).coeffs) (Finset.mem_univ i)).trans Finset.subset_union_left)
 theorem card_preimage_bound (hf : S.isLimitMap f) (u : S.TendsToInfinity) {baseSet6 : ℤ → ℕ → Finset hMulBound6} {fiberSet : ℤ → ℕ → hMulBound6 → Finset hMulBound6}
-    (ln : ∀ j, ∀ᶠ n in hyperfilterNat, FiberStructure (applyMap (specializedSelfMap S n j)) (exists_fin_range_cover_of_encard_le S n j) (baseSet6 j n) (fiberSet j n))
+    (ln : ∀ j, ∀ᶠ n in hyperfilterNat, FiberStructure (applyMap (specializedSelfMap S n j)) (specializedSelfMapDegree S n j) (baseSet6 j n) (fiberSet j n))
     (P : ℕ → ℤ → ℕ → hMulBound6 → Prop) (c₀ : ℕ)
     (h0 : ∀ v j, ∀ᶠ n in hyperfilterNat, ∃ T : Finset hMulBound6, T.card ≤ c₀ * S.m n j ∧ ∀ a, P v j n a → a ∈ T)
     (h1 : ∀ v j, ∀ᶠ n in hyperfilterNat, ∀ a, P v (j + 1) n (applyMap (specializedSelfMap S n j) a) → P (v + 1) j n a) (j : ℤ) :
@@ -99,7 +99,7 @@ theorem card_preimage_bound (hf : S.isLimitMap f) (u : S.TendsToInfinity) {baseS
       filter_upwards [h, ln i, h1 v i, eventually_specializedSelfMap_step S hf i] with n ⟨T, t1, t2⟩ l p ⟨e0, e1, e2, _⟩
       obtain ⟨T', s1, s2⟩ := l.card_preimage_bound T
       refine ⟨T', Nat.le_of_mul_le_mul_left ?_ e0, fun b x => s2 b fun a y => t2 a (p a (y ▸ x))⟩
-      generalize exists_fin_range_cover_of_encard_le S n i = e at e0 e1 e2 s1
+      generalize specializedSelfMapDegree S n i = e at e0 e1 e2 s1
       calc _ = e * T'.card * δ ^ (w + 1) := by ring
         _ ≤ (T.card + e * (2 * δ ^ 2)) * δ ^ (w + 1) := by gcongr; exact s1.trans (by gcongr)
         _ = T.card * δ ^ w * δ + e * (2 * δ ^ 2 * δ ^ (w + 1)) := by ring

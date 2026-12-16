@@ -36,7 +36,7 @@ theorem stage_input_reconstruction : StageInputReconstruction := by
   intro hF s r D W T θ e t g φ _ _ P 𝓛 _ R _ c x E hden z j f
   refine ⟨rfl, ?_⟩
   rintro ((((_ | l) | l) | q) | _ | q) <;>
-    simp only [z, Wiring.int_matrix_ext_of_mod_mul_vec, clearedRepresentatives, entryNumeratorPoly, Sum.elim_inl, Sum.elim_inr,
+    simp only [z, Wiring.variableAssignment, clearedRepresentatives, entryNumeratorPoly, Sum.elim_inl, Sum.elim_inr,
       Option.elim_none, Option.elim_some]
   all_goals exact (eval_cleared_zero_div_eq hF P 𝓛 c x E hden _).symm
 

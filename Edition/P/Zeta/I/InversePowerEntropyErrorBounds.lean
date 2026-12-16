@@ -186,7 +186,7 @@ theorem rescaled_entropy_error_le_inv_pow {T T' e' p : ℝ} {c₁ cF : ℕ} (hT 
 
 theorem conditional_entropy_error_le_inv_pow2 {T e x : ℝ} {c₁ : ℕ} (hT : 100 ≤ T) (he0 : 0 ≤ e)
     (he : e ≤ (T ^ (4 * (c₁ + 5)))⁻¹) (hx0 : 0 ≤ x) (hx : x ≤ (T ^ (4 * (c₁ + 5)))⁻¹) :
-    (T ^ (c₁ + 1))⁻¹ + Real.sqrt T * (20 * e + 20 * conditionalEntropy_le_error_bound x T) ≤ (T ^ c₁)⁻¹ := by
+    (T ^ (c₁ + 1))⁻¹ + Real.sqrt T * (20 * e + 20 * entropyScale x T) ≤ (T ^ c₁)⁻¹ := by
   have hTPos4 : 0 < T := by linarith
   have hOneLeT5 : 1 ≤ T := by linarith
   set a := T ^ c₁ with ha
@@ -214,8 +214,8 @@ theorem conditional_entropy_error_le_inv_pow2 {T e x : ℝ} {c₁ : ℕ} (hT : 1
       have h0 : 0 ≤ (Y ^ 2)⁻¹ := by positivity
       nlinarith
     linarith
-  have hf : conditionalEntropy_le_error_bound x T ≤ 3 * Y⁻¹ := by
-    unfold conditionalEntropy_le_error_bound
+  have hf : entropyScale x T ≤ 3 * Y⁻¹ := by
+    unfold entropyScale
     have h5 : Real.binEntropy x + x * T ≤ (3 * Y⁻¹) ^ 2 := by
       have : (3 * Y⁻¹) ^ 2 = 9 * (Y ^ 2)⁻¹ := by field_simp; try ring
       have hInvYSqNonneg : 0 ≤ (Y ^ 2)⁻¹ := by positivity
@@ -224,11 +224,11 @@ theorem conditional_entropy_error_le_inv_pow2 {T e x : ℝ} {c₁ : ℕ} (hT : 1
       _ = 3 * Y⁻¹ := Real.sqrt_sq (by positivity)
   have hELeInvY : e ≤ Y⁻¹ := he.trans (inv_anti₀ hYPos (le_self_pow₀ hOneLeY (by norm_num)))
   have hSqrtTLeT : Real.sqrt T ≤ T := by rw [Real.sqrt_le_iff]; exact ⟨hTPos4.le, by nlinarith⟩
-  have hErrorSumUpper : 20 * e + 20 * conditionalEntropy_le_error_bound x T ≤ 80 * Y⁻¹ := by linarith
-  have hErrorSumNonneg : 0 ≤ 20 * e + 20 * conditionalEntropy_le_error_bound x T := by
-    have : 0 ≤ conditionalEntropy_le_error_bound x T := Real.sqrt_nonneg _
+  have hErrorSumUpper : 20 * e + 20 * entropyScale x T ≤ 80 * Y⁻¹ := by linarith
+  have hErrorSumNonneg : 0 ≤ 20 * e + 20 * entropyScale x T := by
+    have : 0 ≤ entropyScale x T := Real.sqrt_nonneg _
     linarith
-  have m1 : Real.sqrt T * (20 * e + 20 * conditionalEntropy_le_error_bound x T) ≤ T * (80 * Y⁻¹) :=
+  have m1 : Real.sqrt T * (20 * e + 20 * entropyScale x T) ≤ T * (80 * Y⁻¹) :=
     mul_le_mul hSqrtTLeT hErrorSumUpper hErrorSumNonneg hTPos4.le
   have e1 : T * (80 * Y⁻¹) = 80 / (a * T ^ 4) := by rw [hY]; field_simp; try ring
   have e2 : (T ^ (c₁ + 1))⁻¹ = 1 / (a * T) := by rw [ha, pow_succ]; field_simp

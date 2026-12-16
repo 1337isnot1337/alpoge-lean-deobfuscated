@@ -9,30 +9,30 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scales (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scales (logT tOfScale etaOfScale invLogPow residueRatio)
 
 private theorem scale_bounds_of_depth_exp_lower [K : logT] {n a : ℕ} {s : Sc} [Scales.Control (n : ℝ)] (h : ScaleAssumptions n a s)
-    (h6 : encoding_of_combined_input s ^ 6 ≤ firstErrorBound n a s ^ 3 * s.lam) :
-    10 ^ 6 * ((n : ℝ) + 1) ≤ encoding_of_combined_input s ∧ 0 < firstErrorBound n a s ∧
-        encoding_of_combined_input s * firstErrorBound n a s ≤ 1 ∧ encoding_of_combined_input s ^ 6 ≤
+    (h6 : tOfScale s ^ 6 ≤ firstErrorBound n a s ^ 3 * s.lam) :
+    10 ^ 6 * ((n : ℝ) + 1) ≤ tOfScale s ∧ 0 < firstErrorBound n a s ∧
+        tOfScale s * firstErrorBound n a s ≤ 1 ∧ tOfScale s ^ 6 ≤
         firstErrorBound n a s * s.lam ∧
-      tau2 n a s * encoding_of_combined_input s = firstErrorBound n a s * s.lam ∧ 1 ≤ s.lam ∧ s.lam ^ 6 ≤ s.J := by
+      tau2 n a s * tOfScale s = firstErrorBound n a s * s.lam ∧ 1 ≤ s.lam ∧ s.lam ^ 6 ≤ s.J := by
   obtain ⟨hT, hOkAux, hbe, -⟩ := h.ok
   unfold logT.T at hT
   have hm : (n : ℝ) ≤ K.m := Scales.Control.le
   have hm0 : (0 : ℝ) ≤ K.m := Nat.cast_nonneg _
   have hMSuccLeCube : ((K.m : ℝ) + 1) ≤ ((K.m : ℝ) + 1) ^ 3 := le_self_pow₀ (by linarith) (by norm_num)
-  have ht : 10 ^ 6 * ((n : ℝ) + 1) ≤ encoding_of_combined_input s := by nlinarith
-  have hOneLeT4 : 1 ≤ encoding_of_combined_input s := by nlinarith
-  have hScalarCondition : 0 < encoding_of_combined_input s := by linarith
-  have hinv : (encoding_of_combined_input s)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hOneLeT4
+  have ht : 10 ^ 6 * ((n : ℝ) + 1) ≤ tOfScale s := by nlinarith
+  have hOneLeT4 : 1 ≤ tOfScale s := by nlinarith
+  have hScalarCondition : 0 < tOfScale s := by linarith
+  have hinv : (tOfScale s)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hOneLeT4
   have he0 : 0 < firstErrorBound n a s := by unfold firstErrorBound invLogPow; positivity
-  have he1 : firstErrorBound n a s ≤ (encoding_of_combined_input s)⁻¹ := by
+  have he1 : firstErrorBound n a s ≤ (tOfScale s)⁻¹ := by
     unfold firstErrorBound invLogPow
     simpa using pow_le_pow_of_le_one (by positivity) hinv (show 1 ≤ (4 * a + 4) * (n + 1) + 1 by omega)
-  have hte : encoding_of_combined_input s * firstErrorBound n a s ≤ 1 := by
-    calc encoding_of_combined_input s * firstErrorBound n a s ≤ encoding_of_combined_input s *
-        (encoding_of_combined_input s)⁻¹ := mul_le_mul_of_nonneg_left he1 hScalarCondition.le
+  have hte : tOfScale s * firstErrorBound n a s ≤ 1 := by
+    calc tOfScale s * firstErrorBound n a s ≤ tOfScale s *
+        (tOfScale s)⁻¹ := mul_le_mul_of_nonneg_left he1 hScalarCondition.le
       _ = 1 := mul_inv_cancel₀ hScalarCondition.ne'
   have hFirstErrorLeOne : firstErrorBound n a s ≤ 1 := he1.trans hinv
   have hOneLe23 : 1 ≤ s.lam := (one_le_pow₀ hOneLeT4).trans hOkAux
@@ -82,7 +82,7 @@ private theorem initial_column_error_bounds {t ε l τ ρ N : ℝ} (ht : 10 ^ 6 
   · rw [inv_le_iff_one_le_mul₀ hLamPos8]
     nlinarith
 
-private theorem lambda_div_lower_scale_le_two [logT] {s : Sc} (hl : 1 ≤ s.lam) (ht : 1 ≤ encoding_of_combined_input s) :
+private theorem lambda_div_lower_scale_le_two [logT] {s : Sc} (hl : 1 ≤ s.lam) (ht : 1 ≤ tOfScale s) :
     ((s.lambdaNNReal / lowerScaleNN (etaOfScale s) s.lambdaNNReal : ℝ≥0) : ℝ) ≤ 2 := by
   have hη : etaOfScale s ≤ 1 := by unfold etaOfScale; exact pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ ht)
   have hEtaNonneg : 0 ≤ etaOfScale s := by unfold etaOfScale; positivity
@@ -100,7 +100,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
   simp only [levelApproxInvariant, pow_zero, one_mul, mul_one, Nat.sub_zero]
   obtain ⟨-, -, h6, -, -, -, hPolyWitness, hScaleAux2⟩ := hScaleBounds hadm
   obtain ⟨ht, he0, hte, hScaleAux, hτ, hOneLe23, hScaleBound⟩ := scale_bounds_of_depth_exp_lower hadm h6
-  have hOneLeT4 : 1 ≤ encoding_of_combined_input s := by nlinarith
+  have hOneLeT4 : 1 ≤ tOfScale s := by nlinarith
   have hJ1 : 1 ≤ s.J := (one_le_pow₀ hOneLe23).trans hScaleBound
   have hmono : Monotone fun k => (s.budget n 10 k : ℝ) := monotone_nat_of_le_succ fun k => by
     have := hPolyWitness k
@@ -108,7 +108,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
     nlinarith [(Nat.cast_nonneg (s.budget n 10 k) : (0 : ℝ) ≤ _)]
   have hLamPos8 : 0 ≤ s.lam := by linarith
   rcases Nat.eq_zero_or_pos j with rfl | hj0
-  · have h0 : 0 ≤ √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam := mul_nonneg (Real.sqrt_nonneg _) hLamPos8
+  · have h0 : 0 ≤ √(tOfScale s * firstErrorBound n a s) * s.lam := mul_nonneg (Real.sqrt_nonneg _) hLamPos8
     refine ⟨fun _ _ => 0, fun _ g _ _ => action_zero g, ForMostGoodPrimes.of_forall2 (by linarith) fun p =>
       ⟨fun E E' _ => ?_, fun E E' _ => by rw [dist_self]; exact h0, fun E _ => ?_⟩,
       fun V _ _ => ⟨0, (IsRat.zero_of_estimates hA).mono (by positivity) (by positivity), ForMostGoodPrimes.of_forall2
@@ -155,7 +155,7 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
       have h2 : (1 : ℝ) ≤ n := by exact_mod_cast hadm.order
       calc Real.log (size n s i) ≤ Real.log (size n s 0) :=
             Real.log_le_log (by have := hTwoLeSize i; exact_mod_cast (show 0 < size n s i by omega)) (hmono (Nat.sub_le _ _))
-        _ ≤ encoding_of_combined_input s ^ 2 := by nlinarith
+        _ ≤ tOfScale s ^ 2 := by nlinarith
         _ ≤ s.J := hnum.logModulusBounds.2.2
   choose Y hY using fun p => hShiftLevelExists s.lambdaNNReal (hsrc p)
   have hSizeStep : ∀ k < n, (size n s (k + 1) : ℝ) * s.J ^ 45 ≤ size n s k := fun k hk => by

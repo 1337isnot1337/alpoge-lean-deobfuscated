@@ -39,7 +39,7 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
   have he0 : (0 : ℝ) ≤ 1 / (2 * (B : ℝ)) := by positivity
   rcases Nat.eq_zero_or_pos N with rfl | hN1
   · intro X hX
-    have h0 : (fun (_ : Nat.Primes) (_ : Unit) => iterate_bound_of_nonneg_gain (rampDefectProfile k lam) (1 / (2 * (B : ℝ))) 0) = 0 := by
+    have h0 : (fun (_ : Nat.Primes) (_ : Unit) => thresholdProfile (rampDefectProfile k lam) (1 / (2 * (B : ℝ))) 0) = 0 := by
       funext P u
       exact GainIterationEstimates.gain_iterate_zero _ _
     rw [h0]
@@ -202,20 +202,20 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
   have hNRealLeSqrtS : (N : ℝ) ≤ Real.sqrt S := hNLeSqrtS
   have hOneLeNReal : (1 : ℝ) ≤ N := by exact_mod_cast hN1
   have hFourNAddTwoLeS : 4 * (N : ℝ) + 2 ≤ S := by linarith
-  have hz : ∀ r < N, ∀ i, B ≤ i → ∀ μ, iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ = 0 := by
+  have hz : ∀ r < N, ∀ i, B ≤ i → ∀ μ, thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ = 0 := by
     intro r _ i hi μ
-    show (ThresholdIteration.iterate_bound_of_nonneg_gain _ _ r i).toNNReal = 0
+    show (ThresholdIteration.thresholdIterate _ _ r i).toNNReal = 0
     rw [ThresholdIteration.iterate_eq_zero_of_cutoff_le (hWeightLeOne μ) hB1 r hi]
     simp
   have hIterateLeSSubOne : ∀ r < N, ∀ i μ,
-      (iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ : ℝ) ≤ S - 1 := by
+      (thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ : ℝ) ≤ S - 1 := by
     intro r hr i μ
     have h1 := GainIterationEstimates.iterate_le_quarter_steps hWeightLeOne he0 r i μ
     have h2 : (r : ℝ) ≤ N := by exact_mod_cast hr.le
     linarith
   have hlip : ∀ r < N, ∀ i μ μ', 0 < μ → 0 < μ' →
-      |(iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ : ℝ) -
-        iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ'| ≤
+      |(thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ : ℝ) -
+        thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r i μ'| ≤
         S * |Real.log μ - Real.log μ'| := by
     intro r hr i μ μ' hμ hμ'
     have h1 := GainIterationEstimates.iterate_log_lipschitz (lam := (k : ℝ) * (lam / k)) hLamDivKPos (by rw [hKMulLamDivKEqLam]; exact hLamDivKLeLam) he0 r i hμ hμ'
@@ -223,8 +223,8 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
     have h3 : (r : ℝ) / 2 ≤ S := by linarith
     exact h1.trans (mul_le_mul_of_nonneg_right h3 (abs_nonneg _))
   have hIterateFamily : ∀ r < N, w.ShiftChainCondition ω S n
-      (fun _ => ![iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r,
-        iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r]) V := by
+      (fun _ => ![thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r,
+        thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r]) V := by
     intro r hr
     refine ⟨?_, ?_, fun P hP => ⟨?_, ?_, hNLogPLeS P hP, ?_⟩⟩
     · exact fun α => hR.1 α
@@ -299,11 +299,11 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
     linarith [Real.sqrt_nonneg S]
   have hSPowFourLeLamDivK : S ^ 4 ≤ lam / k := (pow_le_pow_right₀ hS1 (by omega)).trans ht
   have hIterationStep : ∀ r < N, ∀ B' e', 0 ≤ B' → B' ≤ G → e' ≤ 4 * r / S →
-      w.HasWeightedApprox ω S n (fun _ => ![iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r,
-        iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r]) V B' e' →
+      w.HasWeightedApprox ω S n (fun _ => ![thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r,
+        thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r]) V B' e' →
       w.HasWeightedApprox ω S n (fun _ => ![upperThreshold2 (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ)))
-          (iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r),
-        lowerThreshold2 (1 / (2 * (B : ℝ))) (iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r)])
+          (thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r),
+        lowerThreshold2 (1 / (2 * (B : ℝ))) (thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) r)])
         V (B' + hc) (e' + 2 / S) := by
     intro r hr B' e' hB0 hBPrimeLeG hePrimeLeFourRDivS hH
     have hePrimeLeThreeHalves : e' ≤ 3 / 2 := by
@@ -319,7 +319,7 @@ theorem sieveBound_of_positivePath (h : positivePathHypothesis L) : Parameterize
     ring
   have hIterationResult := w.iterate_exit_bound hreg hWeightMeasurable hWeightLeOne he0 he1 (by omega) hz hFourNAddTwoLeS hhcNonneg hNMulSumLeG hswap hRegularityConsequence hIterationStep
   have hFamilyCondition : HasUniformProfileBounds ω S n (fun (_ : Nat.Primes) (_ : Unit) =>
-      iterate_bound_of_nonneg_gain (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) N) := by
+      thresholdProfile (signedRampDifference (lam / k) ((k : ℝ) * (lam / k))) (1 / (2 * (B : ℝ))) N) := by
     refine ⟨fun P _ => ⟨fun _ => GainIterationEstimates.iterate_admissible_of_measurable hWeightMeasurable hWeightLeOne hB1 N (by omega), fun _ m μ => ?_⟩, by simp; linarith, hNLogPLeS⟩
     have h1 := GainIterationEstimates.iterate_le_quarter_steps hWeightLeOne he0 N m μ
     linarith

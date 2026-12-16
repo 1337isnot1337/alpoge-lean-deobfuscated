@@ -78,7 +78,7 @@ theorem integer_lift_matrix_add_of_no_carry (E : ZeroDensityData2 L) {ι : Type}
     (Y : ι → SampleDomain → ResidueVector E.w.D E.top) (X' : ∀ i, SampleDomain → ResidueVector E.w.D (copyCount3 i)) (i : ι) (ω : SampleDomain)
     (h : ∀ c, (Y i ω c).val + ∑ l, copyCount3 l < E.top) :
     E.w.galoisIntegerLift 1 (Moduli.shiftByMatrix E G Y X' i) ω =
-      1 * E.w.galoisIntegerLift 1 (Y i) ω + ∑ l, (G i l : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (X' l ω) := by
+      1 * E.w.galoisIntegerLift 1 (Y i) ω + ∑ l, (G i l : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (X' l ω) := by
   have hIntValEq : ∀ c, ((Moduli.shiftByMatrix E G Y X' i ω c).val : ℤ) =
       ((Y i ω c).val : ℤ) + ∑ l, G i l * ((X' l ω c).val : ℤ) := by
     intro c
@@ -123,7 +123,7 @@ theorem matrix_lift_disagreement_le : ∀ κ : ℕ, ∃ c : ℕ, ∀ E : ZeroDen
       ∀ i, prob (fun o => E.w.galoisIntegerLift 1 (Moduli.shiftByMatrix E G (Moduli.hGApprox E G r D H)
           (fun l => Moduli.subCastVal (X l) (D l)) i) o ≠
           1 * E.w.galoisIntegerLift 1 (Moduli.hGApprox E G r D H i) o +
-            ∑ l, (G i l : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (Moduli.subCastVal (X l) (D l) o)) ≤ E.sc.τ / 8 := by
+            ∑ l, (G i l : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (Moduli.subCastVal (X l) (D l) o)) ≤ E.sc.τ / 8 := by
   intro κ
   refine ⟨κ + 2, ?_⟩
   intro E hE ι _ _ r G copyCount3 multiplicity2 _ _ X D H hcard hr hqBound4 hDetAux hRestriction hPD hqAux8 hqX hU i
@@ -139,7 +139,7 @@ theorem matrix_lift_disagreement_le : ∀ κ : ℕ, ∃ c : ℕ, ∀ E : ZeroDen
   have hPointwiseCondition : ∀ ω, (E.w.galoisIntegerLift 1 (Moduli.shiftByMatrix E G (Moduli.hGApprox E G r D H)
       (fun l => Moduli.subCastVal (X l) (D l)) i) ω ≠
         1 * E.w.galoisIntegerLift 1 (Moduli.hGApprox E G r D H i) ω +
-          ∑ l, (G i l : 𝓞 L) * lift2 (E.w.right_independent_of_basis_change 1) (Moduli.subCastVal (X l) (D l) ω)) →
+          ∑ l, (G i l : 𝓞 L) * lift2 (E.w.galoisConjugateBasis 1) (Moduli.subCastVal (X l) (D l) ω)) →
       ∃ c : E.w.D, E.top - K ≤ (Moduli.hGApprox E G r D H i ω c).val := by
     intro ω hOmega
     by_contra hno

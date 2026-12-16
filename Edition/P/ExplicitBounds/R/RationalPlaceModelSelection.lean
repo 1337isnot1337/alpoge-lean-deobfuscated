@@ -84,7 +84,7 @@ theorem local_model_log_estimate (hLocalModel4 : 𝓛.FieldInequalityAt x V A) (
         w ((C * V) a l / x l - ρ * integerShift.e l) ≤ 1) → O ≤ -log (w C.det)) :
     ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 (normalizedColumns ε x V A ν) W ∧
       (∀ i, w (differenceQuotient u κ.real (κ.chartCoordinate (normalizedColumns ε x V A ν) i)) ≤ 1) ∧
-      log (w (differenceQuotient u κ.real (κ.auxiliary_structure_of_components (normalizedColumns ε x V A ν) D W l'))) + l' * O ≤
+      log (w (differenceQuotient u κ.real (κ.scaledQuotientTuple (normalizedColumns ε x V A ν) D W l'))) + l' * O ≤
         D * log (w (∏ l, x l)) - l' * log (w (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (w (u (true, integerShift.real))) +
           (integerShift.chartDegree D W - if integerShift.kind = 1 then (l' : ℝ) else 0) * -log (w (u (false, integerShift.real))) := by
@@ -135,7 +135,7 @@ theorem local_model_log_estimate (hLocalModel4 : 𝓛.FieldInequalityAt x V A) (
     log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
         log_div (by positivity) (by positivity),
     log_mul (by positivity) (by positivity), log_pow, log_pow, log_pow, log_zpow, log_zpow]
-  simp only [GaussianRayAgreement.auxiliary_structure_of_components]
+  simp only [GaussianRayAgreement.scaledQuotientTuple]
   push_cast
   linear_combination (l' : ℝ) * h₁ - (l' : ℝ) * h₂ + mul_le_mul_of_nonneg_left h₃
       (Nat.cast_nonneg (α := ℝ) l')
@@ -256,7 +256,7 @@ theorem chartSelection_holds : localModelReduction := by
   have key : ∀ w, ∃ κ : GaussianRayAgreement σ s 𝓛.s r, κ.Regular2 z W ∧
       (∀ i, RationalHeights.RationalPlaces.stageFactor w (differenceQuotient u κ.real (κ.chartCoordinate z i)) ≤ 1) ∧ log
           (RationalHeights.RationalPlaces.stageFactor w
-        (differenceQuotient u κ.real (κ.auxiliary_structure_of_components z D W l'))) + l' * w.elim o' (fun q => o q * log (q : ℕ)) ≤
+        (differenceQuotient u κ.real (κ.scaledQuotientTuple z D W l'))) + l' * w.elim o' (fun q => o q * log (q : ℕ)) ≤
             D * log (RationalHeights.RationalPlaces.stageFactor w (∏ l, x l)) - l' * log (RationalHeights.RationalPlaces.stageFactor w
                 (∏ i, x (.inl i))) -
           (Fintype.card (σ ⊕ Fin r) * (D + 1) : ℕ) * log (RationalHeights.RationalPlaces.stageFactor w m₀) - (K + 1)
@@ -451,7 +451,7 @@ theorem chartSelection_holds : localModelReduction := by
   · exact (((he w).2 _).trans (RationalHeights.RationalPlaces.rational_places_facts_holds.1 _ _).symm).trans_le (κ₂ _ i)
   clear κ₂ hU₁ fin u₁ hTrueFalseEq u₃ u₄ M₁ M₂ M₃ nN hIndexJ hΛ n0 hLambdaBounds
   obtain ⟨β, hβ⟩ : ∃ β : GaussianRayAgreement σ s 𝓛.s r → ℚ, β = fun κ => differenceQuotient u κ.real
-      (κ.auxiliary_structure_of_components z D W l') :=
+      (κ.scaledQuotientTuple z D W l') :=
       ⟨_, rfl⟩
   simp only [← congrFun hβ] at κ₃ ⊢
   have fβ : (Function.support fun w => log (RationalHeights.RationalPlaces.stageFactor w (β (κ w)))).Finite :=

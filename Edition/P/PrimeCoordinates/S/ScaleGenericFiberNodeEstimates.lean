@@ -79,8 +79,8 @@ theorem _root_.ArithmeticCore.Scales.eventually_not_dvd_of_exp_bound (C₁ : ℝ
     _ = s.invLambdaPow 1 := by unfold Sc.invLambdaPow; field_simp
 include hA
 theorem _root_.ArithmeticCore.Scales.exists_eventually_scaled_box_dist_bound
-    [ArithmeticCore.Scales.Control (C : ℝ)] : ∃ C' : ℕ, C' = 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y₁ y₂ : A.M.F) (D₁ D₂ : ℝ), IsRat d y₁ ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) D₁ →
-    IsRat d y₂ ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) D₂ → D₁ ≤ s.J ^ 3 → D₂ ≤ s.J ^ 3 → ∃ (z : A.M.F) (R : ℕ), A.isFiniteBasic z ∧ LocalModels.IsIntegerStep z R ∧
+    [ArithmeticCore.Scales.Control (C : ℝ)] : ∃ C' : ℕ, C' = 5 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y₁ y₂ : A.M.F) (D₁ D₂ : ℝ), IsRat d y₁ ((ArithmeticCore.Scales.tOfScale s) + 1) D₁ →
+    IsRat d y₂ ((ArithmeticCore.Scales.tOfScale s) + 1) D₂ → D₁ ≤ s.J ^ 3 → D₂ ≤ s.J ^ 3 → ∃ (z : A.M.F) (R : ℕ), A.isFiniteBasic z ∧ LocalModels.IsIntegerStep z R ∧
       (R : ℝ) ≤ s.lam ^ 2 ∧ |z.firstMoment| ≤ 2 ∧ d.D z ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (D₁ + D₂ + s.lam ^ C') ∧
       ForMostGoodPrimes (s.invLambdaPow 1) fun p : PrimeInDyadicInterval C₀ s.J => ∀ a b, dist (A.reduceFiltration p.1 z) (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • (a ⊞₂ b)) ≤
         lo (ArithmeticCore.Scales.etaOfScale s) s.lam * (dist (A.reduceFiltration p.1 y₁) a + dist (A.reduceFiltration p.1 y₂) b) + 3) := by
@@ -96,11 +96,11 @@ theorem _root_.ArithmeticCore.Scales.exists_eventually_scaled_box_dist_bound
   have e : (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) = lo (ArithmeticCore.Scales.etaOfScale s) s.lam := Real.coe_toNNReal _ hlo
   obtain ⟨w, hw₀, -, hwBound⟩ := hCBound y₁ y₂ _ _ _ _ h₁ h₂ (by linarith) (by linarith) hDFirst hDSecond
   obtain ⟨z, fin, hBound, hD, hW, mean⟩ := (hw₀.smul hA (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam)).discretize hA one_pos
-    (Nat.le_ceil (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1 + ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) + 1) + 2 * 1))
+    (Nat.le_ceil (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam * ((ArithmeticCore.Scales.tOfScale s) + 1 + ((ArithmeticCore.Scales.tOfScale s) + 1) + 1) + 2 * 1))
   refine ⟨z, _, fin, grid_bounded_one_iff_integer_step.1 hBound, ?_, by simpa using mean, e ▸ hD, hwBound.mono le_rfl fun p hp a b => ?_⟩
   · refine (Nat.ceil_lt_add_one (by positivity)).le.trans ?_
     rw [e]
-    have := mul_le_mul_of_nonneg_right hw.lo_le (show 0 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) + 1 + ((ArithmeticCore.Scales.encoding_of_combined_input s) + 1) + 1 by linarith)
+    have := mul_le_mul_of_nonneg_right hw.lo_le (show 0 ≤ (ArithmeticCore.Scales.tOfScale s) + 1 + ((ArithmeticCore.Scales.tOfScale s) + 1) + 1 by linarith)
     nlinarith
   · have hti : lo (ArithmeticCore.Scales.etaOfScale s) s.lam * s.invLambdaPow 1 ≤ 1 := by
       rw [Sc.invLambdaPow, pow_one, ← div_eq_mul_inv, div_le_one (by linarith)]

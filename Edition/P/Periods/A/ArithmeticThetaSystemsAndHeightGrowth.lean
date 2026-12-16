@@ -86,7 +86,7 @@ structure ThetaCoordinateUniformization {K : ComplexSubfield} {A : AbelianVariet
   coverEq : ∀ a, cover a = u (linear *ᵥ remaining_condition Ω a)
   kernel : ∀ a, cover a = 0 → ∃ l, a = localShiftPoint l
   exponent : ∀ l, cover (k • localShiftPoint l) = 0
-  unitFactor2 : ∀ a, c.IsChartCoordinates (cover a).exists_morphism_of_point_map (form · a)
+  unitFactor2 : ∀ a, c.IsChartCoordinates (cover a).schemeHom (form · a)
   isSection4 : ∀ i, IsHolomorphicAtIdentity Ω 1 (form i)
   periodic : ∀ l, cover l = 0 → ∃ χ : ℂ, ∀ i, translateWitt 1 l (form i) = χ • form i
 
@@ -98,7 +98,7 @@ variable {K : ComplexSubfield} {A : AbelianVariety3 K} {e : AlgNumbers →+* ℂ
 def fourFormProduct (i : Fin 4 → Fin m) (a : V (Fin g)) : ℂ :=
   Z.form (i 0) a * Z.form (i 1) (-a) * (Z.form (i 2) a * Z.form (i 3) (-a))
 
-def HasLabelSymmetry (σ : RingAut ℂ) (a a' : V (Fin g)) : Prop := (Z.cover a').exists_morphism_of_point_map = specMap2 (σ : ℂ →+* ℂ) ≫ (Z.cover a).exists_morphism_of_point_map
+def HasLabelSymmetry (σ : RingAut ℂ) (a a' : V (Fin g)) : Prop := (Z.cover a').schemeHom = specMap2 (σ : ℂ →+* ℂ) ≫ (Z.cover a).schemeHom
 
 structure IsLaw2 (X : ArithmeticThetaSystem g k (Invariant2 (e '' K))) : Prop where
   period : X.Ω = Z.Ω
@@ -106,7 +106,7 @@ structure IsLaw2 (X : ArithmeticThetaSystem g k (Invariant2 (e '' K))) : Prop wh
   action : ∀ σ (a a' : RatCharSpace (Fin g)), X.action σ a = a' ↔ Z.HasLabelSymmetry σ.1 (withTensor a) (withTensor a')
 
 def CoversPoint (P : CoordinateFamily A (RingHom.id K)) (a : V (Fin g)) : Prop :=
-  (Z.cover a).exists_morphism_of_point_map = specMap2 (e.comp (algebraMap K AlgNumbers)) ≫ P.exists_morphism_of_point_map
+  (Z.cover a).schemeHom = specMap2 (e.comp (algebraMap K AlgNumbers)) ≫ P.schemeHom
 
 end ThetaCoordinateUniformization
 

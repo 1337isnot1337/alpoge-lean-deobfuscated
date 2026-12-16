@@ -57,7 +57,7 @@ variable {K L : Type} [Field K] [IsAlgClosed K] [CharZero K] [Field L] [Algebra 
 
 theorem exists_integral_closure_approximation {S : Set (GoodReductionData L W)} (hS : S.Finite) (α : ∀ b : GoodReductionData L W, b.1.residueField4) (w : GoodReductionData L W → ℤᵐ⁰)
     (hα : ∀ b, b.1 ∈ residualTranscendenceLocus W f → f ∈ b.ring → b.2.1 (α b) ≤ 1 ∧ w b ≠ 0)
-    (glue : ∀ b ∈ ν.N, ∀ b' ∈ ν.N, f ∈ b.ring → b.compare_of_coordinate_dependence f = b'.compare_of_coordinate_dependence f → b.2.ev (α b) = b'.2.ev (α b')) :
+    (glue : ∀ b ∈ ν.N, ∀ b' ∈ ν.N, f ∈ b.ring → b.localizedCoordinateSubring f = b'.localizedCoordinateSubring f → b.2.ev (α b) = b'.2.ev (α b')) :
     ∃ x ∈ hScaleBound10 W.toSubring f, ∀ b ∈ S, b.1 ∈ residualTranscendenceLocus W f → f ∈ b.ring → b.2.1 (b.1.reduce2 x - α b) < w b := by
   have key (V : ResidualTranscendentalValuation L W) : ∃ y : V.residueField4, V ∈ residualTranscendenceLocus W f → (∀ P : Place2 (ResidueField W) V.residueField4, P.1 (V.reduce2 f) ≤ 1 → P.1 y ≤ 1) ∧
       ∀ P, (⟨V, P⟩ : GoodReductionData L W) ∈ S ∪ ν.N → f ∈ GoodReductionData.ring ⟨V, P⟩ → P.1 (y - α ⟨V, P⟩) < min (w ⟨V, P⟩) 1 := by

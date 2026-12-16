@@ -270,7 +270,7 @@ def LocalChartCoefficientBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T �
   (z.u (P.shape f).real).coeff 0 ^ ((P.shape f).sideLength2 D W * p ^ m) *
       (segmentPoint p m z.x (P.chart2 z j f) Q).coeff I ∈
     Submodule.span K {(∏ l, (z.x l).coeff 0) ^ (D * p ^ m)} *
-      evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) ((k + 2) ^ 10 : ℕ) ⊔
+      evalSpace p K (m + 1) (P.variableAssignment z (some j) f) ((k + 2) ^ 10 : ℕ) ⊔
     𝔅 * evalSpace p K (m + 1) w ((g + k + 2) ^ 10 : ℕ)
 
 def ChartTailDegreeBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g Γ θ' k : ℕ) (K S η : Type)
@@ -302,7 +302,7 @@ def StageBetaCoefficientBound : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ
   ∑ i, P.σ j i * slotDegree p I i + Finset.univ.sup (P.σ j) * p ^ m ≤ P.G j * p ^ m →
   (segmentPoint p m z.x (P.auxiliary z j) Q).coeff I ∈
     Submodule.span K {(z.β (some j) f).coeff 0 ^ p ^ m} *
-      evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) (2 * (g + k + 2) ^ 10 : ℕ) ⊔
+      evalSpace p K (m + 1) (P.variableAssignment z (some j) f) (2 * (g + k + 2) ^ 10 : ℕ) ⊔
     𝔅 * evalSpace p K (m + 1) w (2 * (g + k + 2) ^ 10 : ℕ)
 
 def BoundedStageMatrixInverse : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g : ℕ) (K S η : Type) [Field K]
@@ -347,7 +347,7 @@ def RowInterpolation : Prop := ∀ (p : ℕ) [Fact p.Prime] (m D W T θ B e t g 
       ActiveKeysBounded p m Γ θ' z.x Q (𝔄 * evalSpace p K (m + 1) w ((g + k + 2) ^ 5 : ℕ)) →
   P.j₁ ≤ j.val → (∀ j' : ℕ, j.val < j' → j' ≤ s → stageSpace p m Γ T θ' j' P z Q ⊆ (𝔄 : Set S)) →
   stageSpace p m Γ T θ' j P z Q ⊆ ((Submodule.span K {(z.β (some j) f).coeff 0 ^ p ^ m} *
-      evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z (some j) f) ((2 * g + k + 2) ^ 11 : ℕ) ⊔
+      evalSpace p K (m + 1) (P.variableAssignment z (some j) f) ((2 * g + k + 2) ^ 11 : ℕ) ⊔
     (𝔄 ⊔ differenceEquationSpan p m k ρ z) * evalSpace p K (m + 1) w ((2 * g + k + 2) ^ 11 : ℕ) :
         Submodule K S) : Set S)
 
@@ -361,7 +361,7 @@ def GlobalStageBound (G : ℕ → ℕ → ℕ) : Prop := ∀ m D : ℕ, ∃ e �
   G m (D + 1) ≤ g → (g + 2) ^ 4 ≤ k → ActiveKeysBounded p m (stageWeightParameter m D (s + r))
       (stageThresholdBound m D (s + r) + 1) z.x Q 𝔅 →
   (∀ f, (z.x P.l₁).coeff 0 ^ (e * p ^ m) ∈ Submodule.span K {(z.β none f).coeff 0 ^ p ^ m} *
-      evalSpace p K (m + 1) (P.int_matrix_ext_of_mod_mul_vec z none f) k ⊔ 𝔅 * evalSpace p K (m + 1) w k) ∧
+      evalSpace p K (m + 1) (P.variableAssignment z none f) k ⊔ 𝔅 * evalSpace p K (m + 1) w k) ∧
     ∃ y ∈ evalSpace p K (m + 1) w k, (z.x P.l₁).coeff 0 ^ (e * p ^ m) * y = 1
 
 def TerminalStageBoundReduction : Prop := PeriodRepresentation.weightedSpanLawsStatement → TangentSubstitutionFiltration → WeightBoundRelaxation → WeightBoundOfSlotDegreeSum →

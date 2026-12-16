@@ -157,7 +157,7 @@ section IndexSection2
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
 theorem stage_point_congruence (p : ℕ) [Fact p.Prime] (hn : 0 < n) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ)
-    (u : ℕ → φ → MvPolynomial ι ℤ) (y' : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ)
+    (u : ℕ → φ → MvPolynomial ι ℤ) (y' : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ)
     (hc : IsNearInteger p n y' (vertexInput (s := s) (k := k) n z ρ u)) (i j : Fin s) (hij : i ≤ j) :
     ∀ l ∈ stageSlots2 κ i, y' (.inr (.inl i)) l ≡ y' (.inr (.inl j)) l [ZMOD (p : ℤ) ^ coordinateDepth ι κ φ n s l] := by
   intro l hl
@@ -198,7 +198,7 @@ theorem vanishing_statement_holds : WittVanishingFromStageBounds := by
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := φ) κ i') hNPos.le (complex_equality_le_stage_error hθ _) hR).1
       (mem_indicator_and_unit_weight_of_below3 p _ (stageSlots2 (ι := ι) (φ := φ) κ i') hNPos.le (complex_equality_le_tail_offset_bound k s _) hR).2)
   have hL : (LatticeExpression.atom (Constraint.t (.inr (.inl L)) Finset.univ (errorThreshold2 k s)) :
-      LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) = stageConstraint κ n L := by
+      LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k)))) = stageConstraint κ n L := by
     simp only [stageConstraint, L, stageSet_last_eq_univ hs]
   rw [hL] at hE
   have hAuxApplied := hAux h1 h1f h2 hEleven ι κ φ n s k hι hκ hφ hEnergyNonneg hnk hsk z ρ u x p N y' dp dq hρ hu hp hN hCubeLe15 hcong

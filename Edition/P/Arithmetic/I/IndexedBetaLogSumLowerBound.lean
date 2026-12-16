@@ -89,11 +89,11 @@ theorem indexed_beta_log_sum_lower_bound : IndexedBetaLogSumLowerBound := by
   have hLogEq : ∀ (w : AbsoluteValue F ℝ) (f : φ), Real.log (w ((d.stageRepresentatives ch e).β (some j) f)) =
       d.D * Real.log (w (∏ l, d.x l)) + ((d.T - 2 * d.sectionMassDefect j - 1 : ℕ) : ℝ) *
         ∑ i : Fin (s + r) with j.val ≤ i.val, Real.log (w ((d.stageFactorization ch f j).2 i i)) -
-        ((ch.shape f).exists_prime_valuation_of_not_integral d.D d.W * Real.log (w (d.u (ch.shape f).real)) +
+        ((ch.shape f).kindExponent d.D d.W * Real.log (w (d.u (ch.shape f).real)) +
           d.power2 j * Real.log (w (d.inverseScale2 (ch.shape f).real))) := by
     intro w f
     have h1 := log_abs_pow_product_div w hX (hDiagProdNe f) (hu (ch.shape f).real).1 (hWitness (ch.shape f).real) d.D
-      (d.T - 2 * d.sectionMassDefect j - 1) ((ch.shape f).exists_prime_valuation_of_not_integral d.D d.W) (d.power2 j)
+      (d.T - 2 * d.sectionMassDefect j - 1) ((ch.shape f).kindExponent d.D d.W) (d.power2 j)
     have h2 : Real.log (w (∏ i : Fin (s + r) with j.val ≤ i.val, (d.stageFactorization ch f j).2 i i)) =
         ∑ i : Fin (s + r) with j.val ≤ i.val, Real.log (w ((d.stageFactorization ch f j).2 i i)) := by
       rw [map_prod, Real.log_prod (fun i _ => (w.pos (hb f i)).ne')]
@@ -108,7 +108,7 @@ theorem indexed_beta_log_sum_lower_bound : IndexedBetaLogSumLowerBound := by
         d.D * Real.log (v (∏ l, d.x l)) + ((d.T - 2 * d.sectionMassDefect j - 1 : ℕ) : ℝ) *
           ∑ i : Fin (s + r) with j.val ≤ i.val,
             Real.log (v ((d.stageFactorization ch (d.infinitePlaceClass ch v) j).2 i i)) -
-          ((d.integerShift v).exists_prime_valuation_of_not_integral d.D d.W * Real.log (v (d.u true)) + d.power2 j * -d.logScale5) := by
+          ((d.integerShift v).kindExponent d.D d.W * Real.log (v (d.u true)) + d.power2 j * -d.logScale5) := by
     intro v
     have h1 := hLogEq v.1 (d.infinitePlaceClass ch v)
     have h2 : v.1 (d.inverseScale2 true) = ((d.scale_transfer_props : ℕ) : ℝ)⁻¹ := by
@@ -121,7 +121,7 @@ theorem indexed_beta_log_sum_lower_bound : IndexedBetaLogSumLowerBound := by
         d.D * Real.log (w (∏ l, d.x l)) + ((d.T - 2 * d.sectionMassDefect j - 1 : ℕ) : ℝ) *
           ∑ i : Fin (s + r) with j.val ≤ i.val,
             Real.log (w ((d.stageFactorization ch (d.finitePlaceClass ch w) j).2 i i)) -
-          (d.κ₁ w).exists_prime_valuation_of_not_integral d.D d.W * Real.log (w (d.u false)) := by
+          (d.κ₁ w).kindExponent d.D d.W * Real.log (w (d.u false)) := by
     intro w
     have h1 := hLogEq w.1 (d.finitePlaceClass ch w)
     have h2 : w.1 (d.inverseScale2 false) = 1 := by simp [HeightSetup.inverseScale2]
@@ -140,9 +140,9 @@ theorem indexed_beta_log_sum_lower_bound : IndexedBetaLogSumLowerBound := by
     Finset.mem_coe.2 (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨f, Finset.mem_univ _,
       Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, (hbf f i).mem_toFinset.2 hw⟩⟩))
   have hST : S ⊆ T := fun w hw => Finset.mem_union_left _ (Finset.mem_union_left _ hw)
-  have hZeroOutside : ∀ w ∉ S, (((d.κ₁ w).exists_prime_valuation_of_not_integral d.D d.W : ℕ) : ℝ) = 0 := by
+  have hZeroOutside : ∀ w ∉ S, (((d.κ₁ w).kindExponent d.D d.W : ℕ) : ℝ) = 0 := by
     intro w hw
-    simp [RectangleRepresentation.exists_prime_valuation_of_not_integral, (hfin w).2.2.1 hw]
+    simp [RectangleRepresentation.kindExponent, (hfin w).2.2.1 hw]
   have hGf : ∀ w ∉ T, ∑ i : Fin (s + r) with j.val ≤ i.val,
       Real.log (w ((d.stageFactorization ch (d.finitePlaceClass ch w) j).2 i i)) = 0 := fun w hw =>
     Finset.sum_eq_zero fun i _ => log_eq_zero_outside_mul_support (hSupportFin _ i) hw
@@ -165,7 +165,7 @@ theorem indexed_beta_log_sum_lower_bound : IndexedBetaLogSumLowerBound := by
     (fun v => (v.mult : ℝ) * Real.log (v (∏ l, d.x l)))
     (fun v => (v.mult : ℝ) * ∑ i : Fin (s + r) with j.val ≤ i.val,
       Real.log (v ((d.stageFactorization ch (d.infinitePlaceClass ch v) j).2 i i)))
-    (fun v => (v.mult : ℝ) * ((d.integerShift v).exists_prime_valuation_of_not_integral d.D d.W : ℕ) * Real.log (v (d.u true)))
+    (fun v => (v.mult : ℝ) * ((d.integerShift v).kindExponent d.D d.W : ℕ) * Real.log (v (d.u true)))
     (fun v => (v.mult : ℝ)) d.D ((d.T - 2 * d.sectionMassDefect j - 1 : ℕ) : ℝ) (d.power2 j * d.logScale5)
     (fun v _ => by rw [hLogInf v]; ring)
   have E2 := hasSum_prod_four T
@@ -173,11 +173,11 @@ theorem indexed_beta_log_sum_lower_bound : IndexedBetaLogSumLowerBound := by
     (fun w => Real.log (w (∏ l, d.x l)))
     (fun w => ∑ i : Fin (s + r) with j.val ≤ i.val,
       Real.log (w ((d.stageFactorization ch (d.finitePlaceClass ch w) j).2 i i)))
-    (fun w => ((d.κ₁ w).exists_prime_valuation_of_not_integral d.D d.W : ℕ) * Real.log (w (d.u false)))
+    (fun w => ((d.κ₁ w).kindExponent d.D d.W : ℕ) * Real.log (w (d.u false)))
     (fun _ => 0) d.D ((d.T - 2 * d.sectionMassDefect j - 1 : ℕ) : ℝ) 0
     (fun w _ => by rw [hLogFin w]; ring)
-  have hSumT : ∑ w ∈ T, ((d.κ₁ w).exists_prime_valuation_of_not_integral d.D d.W : ℕ) * Real.log (w (d.u false)) =
-      ∑ w ∈ S, ((d.κ₁ w).exists_prime_valuation_of_not_integral d.D d.W : ℕ) * Real.log (w (d.u false)) :=
+  have hSumT : ∑ w ∈ T, ((d.κ₁ w).kindExponent d.D d.W : ℕ) * Real.log (w (d.u false)) =
+      ∑ w ∈ S, ((d.κ₁ w).kindExponent d.D d.W : ℕ) * Real.log (w (d.u false)) :=
     (Finset.sum_subset hST fun w _ hWNotMem => by rw [hZeroOutside w hWNotMem, zero_mul]).symm
   have hProductFormula : ∑ v : InfinitePlace F, (v.mult : ℝ) * Real.log (v (∏ l, d.x l)) +
       ∑ w ∈ T, Real.log (w (∏ l, d.x l)) = 0 := by

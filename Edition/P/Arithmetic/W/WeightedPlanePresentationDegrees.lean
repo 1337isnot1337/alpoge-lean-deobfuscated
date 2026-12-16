@@ -13,7 +13,7 @@ open ArithmeticCore.ValuedFunctionFields Polynomial
 
 theorem degree_eq_of_unique_pole {k F : Type} [Field k] [Field F] [Algebra k F] [IsCurveFunctionField k F]
     (hL : FunctionFieldInputs) (P : Place5 k F) (t : F) (n : ℕ) (hn : 1 ≤ n) (hP : P.order3 t = -n)
-    (hreg : ∀ Q : Place5 k F, Q ≠ P → Q.OrderAtLeast3 0 t) : (isBetweenAt_of_affine k t).poleDegree = n := by
+    (hreg : ∀ Q : Place5 k F, Q ≠ P → Q.OrderAtLeast3 0 t) : (principalDivisor k t).poleDegree = n := by
   have ht : t ≠ 0 := by
     rintro rfl
     rw [Place5.valuation_order_zero] at hP

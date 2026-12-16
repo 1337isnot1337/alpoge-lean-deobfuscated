@@ -44,10 +44,10 @@ theorem pivoted_factors_le_one_of_nonarchimedean (minorBound : LeadingMinorPivot
     obtain ⟨Y, B, hBSpec⟩ := pivotFactor F _ _ M τ h
     have hF := Classical.epsilon_spec (p := fun p : Matrix (Fin s ⊕ Fin r) (Fin (s + r)) F ×
       Matrix (Fin (s + r)) (Fin (s + r)) F => PivotedFactorizationConditions M τ p.1 p.2) ⟨(Y, B), hBSpec⟩
-    have hτ : ∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ) := by
+    have hτ : ∀ i l, w (One.updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ) := by
       obtain ⟨τ', h', hp⟩ := minorBound F _ w _ M τ (h (Fin.last _))
       exact (Classical.epsilon_spec (p := fun τ : Fin (s + r) ≃ Fin s ⊕ Fin r =>
-        (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (One.exists_eval_det_ne_zero_of_indep M τ i l) ≤ w (lead M τ i.succ))
+        (∀ i, lead M τ i ≠ 0) ∧ ∀ i l, w (One.updatedLeadingMinor M τ i l) ≤ w (lead M τ i.succ))
         ⟨τ', h', fun i => (hp i).1⟩).2
     obtain ⟨hY, hB, -⟩ := hF.2.2.2.2.2 w hτ 1 (Or.inr ⟨le_rfl, hna⟩)
     exact ⟨hY, fun i k => by simpa using hB k 1 (fun l => hM l k) i⟩
@@ -89,21 +89,21 @@ theorem finite_place_chart_bound2 : FinitePlaceChartBound := by
     exact pivoted_factors_le_one_of_nonarchimedean minorBound pivotFactor (fun x y => w.add_le x y) (hM j₀)
   have hFactor := hfac (j.getD 0)
   rcases i with (((_ | l) | l) | ⟨_ | l, i⟩) | _ | q
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec] using huw
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec] using (hExp l).1
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec, Sum.elim_inl,
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec] using huw
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec] using (hExp l).1
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     convert (hExp l).2 using 2
     by_cases hKindTwo : (d.κ₁ w).kind = 2 <;>
       simp only [hKindTwo, ↓reduceIte, pow_one, pow_zero, add_zero, zpow_add₀ hUFalse, zpow_one, zpow_neg,
         div_eq_mul_inv, mul_inv, inv_inv] <;> ring
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec, Sum.elim_inl,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hFactor.1 _ _ | simp
-  · simp only [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec, Sum.elim_inl,
+  · simp only [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, orderBound, hWitnessSpec, Sum.elim_inl,
       Sum.elim_inr, Option.getD]
     split_ifs <;> first | exact hFactor.1 _ _ | simp
-  · simp [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, HeightSetup.inverseScale2, orderBound, hWitnessSpec]
-  · simpa [Wiring.int_matrix_ext_of_mod_mul_vec, HeightSetup.exists_routing, HeightSetup.stageRepresentatives] using hFactor.2 q.1 q.2
+  · simp [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives, HeightSetup.inverseScale2, orderBound, hWitnessSpec]
+  · simpa [Wiring.variableAssignment, HeightSetup.exists_routing, HeightSetup.stageRepresentatives] using hFactor.2 q.1 q.2
 
 end ArithmeticCore.FixedDegree2

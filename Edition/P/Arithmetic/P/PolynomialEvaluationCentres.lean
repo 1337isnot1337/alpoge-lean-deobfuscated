@@ -99,7 +99,7 @@ instance {T : ValuationSubring L} (hT : LiesOver3 W T) (h : φ ∈ T) : (small U
 
 theorem exists_cover_dominating_denominators (z : ValuationExtensionAndCompactness) (hU : LiesOver3 W U) (hφ : φ ∈ U) (V : ResidualTranscendentalValuation L W) (hPhiMem15 : HasTranscendentalResidue K V.V φ)
     (G : ∀ g : W[X], ∃ c : W, C c ∣ g ∧ V.V.valuation (ev W φ g) = V.V.valuation (ev W φ (C c))) :
-    ∃ T ∈ residualTranscendenceLocus W φ, compare_of_coordinate_dependence W φ U ≤ T.V.toSubring ∧ ∀ t ∈ den W T.V φ, ∃ s ∈ den W U φ,
+    ∃ T ∈ residualTranscendenceLocus W φ, localizedCoordinateSubring W φ U ≤ T.V.toSubring ∧ ∀ t ∈ den W T.V φ, ∃ s ∈ den W U φ,
       V.V.valuation s ≤ V.V.valuation t := by
   let _ := (ev W φ).toAlgebra
   have : Algebra.IsIntegral W[X] (hScaleBound10 W.toSubring φ) := ⟨ev_isIntegral⟩

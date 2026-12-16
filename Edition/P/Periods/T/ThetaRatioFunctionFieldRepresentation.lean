@@ -167,7 +167,7 @@ theorem theta_ratio_representation : thetaRatioRepresentationStatement := by
     | mul_X _ c a => simpa only [map_mul, eval₂Hom_X'] using a.fun_mul (diff c)
   obtain ⟨hD, D₀⟩ := meet (diff _) ne (o.inter ((x.holomorphic W r).1.preimage T.continuous)) (dense V₀ o m)
   set D := V₀ ∩ _ ∩ _
-  let h (z) := ev (CoordinateFamily.exists_morphism_of_point_map (A := B) (u (T z))) W r
+  let h (z) := ev (CoordinateFamily.schemeHom (A := B) (u (T z))) W r
   have hh : ContinuousOn h D := (x.holomorphic W r).2.continuousOn.comp T.continuous.continuousOn fun _ k => k.1.2
   have := countable_algebraic_numbers
   have : Countable (MvPolynomial (ThetaCharacteristic A.dim M) AlgNumbers) := Cardinal.mk_le_aleph0_iff.1
@@ -188,8 +188,8 @@ theorem theta_ratio_representation : thetaRatioRepresentationStatement := by
       obtain ⟨p, q, n, a, b, c, k⟩ := exists_homogeneous_ratio_of_fixed e hz.2 (x := h z) fun τ h₁ h₂ => by
         obtain ⟨b, hb⟩ := P.surjective ((M : ℂ)⁻¹ • z)
         rw [hP] at hb
-        have k : specMap2 (τ : ℂ →+* ℂ) ≫ (j b).exists_morphism_of_point_map = (j b).exists_morphism_of_point_map :=
-          congrArg CoordinateFamily.exists_morphism_of_point_map (fixes_point_of_theta_ratio_fixed tr principal hM.ne' hNormOne10 hb h₁ hz.2 h₂)
+        have k : specMap2 (τ : ℂ →+* ℂ) ≫ (j b).schemeHom = (j b).schemeHom :=
+          congrArg CoordinateFamily.schemeHom (fixes_point_of_theta_ratio_fixed tr principal hM.ne' hNormOne10 hb h₁ hz.2 h₂)
         rw [hj, hb] at k
         exact ((SchemePointEval.top_le_preimage_and_ev_spec_map hz.1.2 (τ : ℂ →+* ℂ)).2 r).symm.trans (congrArg (ev · W r) k)
       exact ⟨⟨(p, q), ⟨n, a, b⟩, fun o => c (congrFun o z)⟩, fun _ => sub_eq_zero.2 k⟩))).inter_open_nonempty D hD D₀
