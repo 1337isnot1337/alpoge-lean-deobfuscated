@@ -67,6 +67,36 @@ Write $A,B,G$ for the normalized sums of $a_v,b_v,g_v$ against $\log Nv$ and $H=
 * When both invariants are nonzero, $D\le H$, $3A\le H$ and $2B\le H+\log 2$. Thus $A+B\le 5H/6+(\log 2)/2$.
 * When either invariant vanishes, $D\le 5T+12\log 6$. Here $j$ is 0 or 1728. The proof handles this case before the call to abc at $x$.
 
+**The local radical bound.** [`local_bound_of_minimal_model_bound`](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L171-L234) (`P.M31966 166–229`) proves $g_v+r_v\le a_v+b_v+f_v+4\operatorname{ord}_v6$ from the scaling restriction. It first picks a minimizing model with `Nat.sInf_mem`.
+
+The adjusted orders are the orders of $c_4$ and $c_6$ on that model, and both are nonnegative ([lines 123–169](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L123-L169)).
+
+The scaling restriction enters as a hypothesis. If $4t\le a_v$ and $6t\le b_v$ for a natural number $t$, then $t\le\operatorname{ord}_v6$ ([lines 180–185](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L180-L185)). The proof applies it at $t=\min(\lfloor a_v/4\rfloor,\lfloor b_v/6\rfloor)$.
+
+The conductor exponent is then split into its three cases. Either $m_v=0$ and $f_v=0$, or $f_v=1$ and $a_v=0$, or $f_v=2$ ([lines 186–197](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L186-L197)). The middle case reads $a_v=0$ off a minimizing model whose $c_4$ is a unit.
+
+Last, the orders of $x$ and $x-1$ are written out. They are $3\operatorname{ord}_v c_4-\operatorname{ord}_v\Delta-\operatorname{ord}_v1728$ and $2\operatorname{ord}_v c_6-\operatorname{ord}_v\Delta-\operatorname{ord}_v1728$ ([lines 212–222](../Edition/P/Consequences/M/MinimalModelLocalOrderReduction.lean#L212-L222)).
+
+With those identities, each case of the conductor split closes by integer arithmetic. The indicator $r_v$ is handled by splitting on whether $x$ or $x-1$ is a nonunit.
+
+**The invariant height comparisons.** [`invariant_bounds_of_normalized_j`](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L274-L357) (`P.M28203 269–352`) proves $D\le H$, $3A\le H$ and $2B\le H+\log2$ when both invariants are nonzero. Here $H=h(x)+G$ already includes the normalized common order. Each bound comes from summing a local inequality. At each place, $m_v$ is at most the pole order of $x$ plus $g_v$.
+
+Also $3a_v$ is at most the zero order of $x$ plus $g_v$, and $2b_v$ is at most the zero order of $x-1$ plus $g_v$ ([lines 168–173](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L168-L173)).
+
+The sums are finite. Outside the places where a coefficient is nonintegral, or where $\Delta$, $c_4$, $c_6$ or $1728$ is a nonunit, every local term vanishes ([lines 290–322](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L290-L322)). At such a place the given model is already minimizing, so $m_v=0$ and the adjusted orders vanish.
+
+After division by $d=[F:\mathbb Q]$, each of the two sums of pole orders and zero orders of $x$, weighted by $\log Nv$, is at most $h(x)$ ([lines 212–229](../Edition/P/Consequences/N/NormalizedJHeightBounds.lean#L212-L229)). The $2B$ bound uses $x-1$ in place of $x$. Its height exceeds the height of $x$ by at most $\log2$. That is the source of the extra term.
+
+**The exceptional discriminant bound.** [`exceptional_j_discriminant_bound`](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L330-L379) (`P.M37077 325–374`) proves $D\le5T+12\log6$ when $c_4$ or $c_6$ vanishes. The local bound is $m_v\le5f_v+12\operatorname{ord}_v6$ ([lines 269–272](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L269-L272)).
+
+When $m_v>0$ in this case, the conductor exponent is $2$. A model with controlled discriminant order then bounds $m_v$.
+
+The proof multiplies the local bound by $\log Nv$ and sums. The weighted sum of $\operatorname{ord}_v6$ is $d\log6$ ([line 349](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L349)). Dividing by $d$ gives the stated bound.
+
+Places with $f_v\ne0$ lie among places with $m_v\ne0$, so the conductor sum is finite whenever the discriminant sum is ([lines 354–373](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L354-L373)).
+
+Helpers below these three proofs stay cited by statement. That covers the scaling restriction, the local order bounds, the height sums over places, and the exceptional model construction.
+
 `P.M14037 377–439, 482–538` combines the estimates. In the first case, summing the local inequality gives $G+R(x)\le A+B+T+4\log 6$. Since $G\ge0$, adding $G$ to the abc estimate and inserting the bound on $A+B$ yields
 
 $$
