@@ -233,6 +233,215 @@ The list decision in [`P.M89629 22–30`](../Edition/P/Roth/C/ComputableSimpleRe
 The [companion positivity entry point](../EntryPoints/project-03/SkolemPositivity.lean#L126-L142) gives another route for simple lists and also addresses eventual positivity.
 
 [`Statements.SkolemProblemProved 33–50`](../Edition/Statements/SkolemProblemProved.lean#L39-L56) identifies the conjunction by reflexivity and supplies each theorem.
+
+## Three reductions unpacked: order induction, representation, decision
+
+Three earlier sections state a reduction in one paragraph; this section opens those
+paragraphs at the level of the Lean proofs. Keep the distinction between a theorem proved
+in the named module and a specification passed in as a hypothesis: `P.M55575` and
+`P.M24575` are implications whose hypotheses are discharged in `P.M49425`, `P.M50225`,
+and the assembly `P.M85133`, whereas `P.M10217`, `P.M14204`, `P.M29899`, and `P.M96593`
+prove their specifications from the hypotheses written into them, and no stronger black box.
+
+### 1. Dropping a vanishing last coefficient, and induction on order
+
+The target is [`SkolemPeriodicZeroBoundReduction`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L126-L128): the shift spec
+[`RecSeqTrailingZeroShiftSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L122-L124) plus the last-nonzero periodicity spec imply
+[`UniformZeroPeriodicity`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L16-L18) with period `skolemResiduePeriod` and cutoff
+`zeroPeriodicityCutoff`. Periodicity is [`ZerosPeriodicStrictlyAfter`](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L28-L29):
+$k,k'>B$, $k\equiv k'\pmod L$ give $f(k)=0\iff f(k')=0$. The cutoff is
+$\sum_{N'\le N}L_{N'}(\mathrm{levelBound}(A,C,N',M)+1)+N$
+([`zeroPeriodicityCutoff`](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L50-L54)), so both induction steps are bookkeeping on that sum.
+
+**One-step shift (`P.M49425`).** The step shifts the window left and appends the recurrence
+sum at the last coordinate ([`reverseStateRecurrenceStep`](../Edition/P/Roth/I/IntegerRecurrenceZeroComputability.lean#L14-L18)).
+[`rec_step_succ_of_last_coeff_zero`](../Edition/P/Roth/R/RecurrenceLastCoefficientZero.lean#L14-L25) says that when $c_N=0$, successor coordinate
+$j$ in order $N+1$ equals coordinate $j$ in order $N$ for truncated coefficients and shifted
+state. If $j+1<N$ both sides take the shift branch (`dite` left, `congr`). At the boundary
+both take the sum branch; `Fin.sum_univ_castSucc` splits off the last summand, $c_N=0$ kills
+it, and `Fin.rev_castSucc` reindexes the rest: literally, the last coefficient multiplies
+the term that has just left the window.
+
+[`iterate_rec_step_succ_of_last_zero`](../Edition/P/Roth/R/RecurrenceLastCoefficientZero.lean#L27-L38) lifts this to $k$ steps by induction on $k$
+*generalizing* $j$ — essential, since after one step the relevant coordinate is again
+arbitrary. The successor case rewrites by `Function.iterate_succ_apply'`, aligns the two
+state vectors by `funext` on the induction hypothesis, and applies the one-step lemma.
+[`rec_seq_succ_of_last_coeff_zero`](../Edition/P/Roth/R/RecurrenceLastCoefficientZero.lean#L40-L54) reads off position $0$: for $N=0$, $c_0=0$ makes the
+order-one step sum $0$ and the order-zero term is $0$ by definition; for $N=n+1$ it
+specializes the iterate lemma at $j=\langle0,\_\rangle$ and the step branches agree. The
+identity $u_{k+1}=v_k$ holds for every $k$. The positive indices at which $u$
+vanishes are exactly the zero indices of $v$ shifted forward by one.
+
+**Induction (`P.M55575`).** [`recurrence_zero_bound_by_induction`](../Edition/P/Roth/R/RecurrenceZeroBoundInduction.lean#L22-L46) intros $A,C$, shift spec
+`hS`, last-nonzero spec `hN`, then $N,M$, and inducts on $N$ before introducing $c,u_0$. At
+$N=0$ the period is a factorial, hence positive, and the sequence is identically zero.
+In the successor vanishing case ([`P.M55575` branch](../Edition/P/Roth/R/RecurrenceZeroBoundInduction.lean#L29-L41)) the hypothesis is applied to
+$i\mapsto c(i.\mathrm{castSucc})$ and $i\mapsto u_0(i.\mathrm{succ})$, bounds restricting
+pointwise. Two payments precede `hS`: cutoff monotonicity
+$\mathrm{cutoff}(N,M)+1\le\mathrm{cutoff}(N+1,M)$ by `Finset.sum_range_succ` and `omega`, so
+$k,k'$ above the larger cutoff write as $j+1,j'+1$ with $j,j'$ above the smaller; and
+period divisibility $L_N\mid L_{N+1}$, from
+[`torsion_bound_mono`](../Edition/P/Roth/R/RecurrenceZeroBoundInduction.lean#L14-L20) (base and exponent both monotone, $b=0$ split off) via
+$N!\le(N+1)!$ and `Nat.factorial_dvd_factorial`. Congruence mod $L_{N+1}$ gives congruence
+mod $L_N$ (`Nat.ModEq.of_dvd`), cancelling $+1$ by `Nat.ModEq.add_right_cancel'`. Rewriting
+with `hS` reduces to $v_j=0\iff v_{j'}=0$. The $+1$ is exactly the price of the lost index
+$0$, which the larger cutoff never queries.
+
+In the nonvanishing branch ([`P.M55575` branch](../Edition/P/Roth/R/RecurrenceZeroBoundInduction.lean#L42-L46)) `hN` gives periodicity above
+$L_{N+1}(\mathrm{levelBound}(A,C,N+1,M)+1)$, and that is $\le\mathrm{cutoff}(N+1,M)$ because
+the cutoff sum contains this final summand, other summands are nonnegative, and there is
+$+(N+1)$ slack. Thus `P.M55575` proves only the implication `hS → hN → UniformZeroPeriodicity`:
+`hS` is discharged by `P.M49425`, `hN` is the `P.M50225` reduction traced above.
+
+### 2. From roots to an exponential polynomial, then grouping by residue class
+
+**Representation (`P.M24575`).**
+[`RecSeqExpPolyReprSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L65-L74)
+starts with an order-$N+1$ recurrence with $c_N\ne0$ and all coefficients
+and initial values bounded by $M$ in absolute value. The mapped characteristic
+polynomial must have $N+1$ roots in the number field $K$, counted with multiplicity.
+The conclusion gives $n\le N+1$ distinct nonzero bases $\alpha_i$ covering all
+roots, each integral of house $\le M+1$, and
+$D\,u_k=\sum_iP_i(k)\alpha_i^k$ for every $k$. Here $D\ne0$ and
+$\mathrm{natDegree}(P_i)<N+1$. Both $D$ and the coefficients of the $P_i$
+are integral of house $\le\mathrm{polyCoeffBound}(N+1,M)$. The reduction
+([`RecSeqExpPolyReprReduction`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L76-L77)) assumes four specs, named in order in
+[`recurrence_zero_bound_of_root_facts`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L14-L44):
+`hDeg` ([`PolyExpRecurrenceSolutionSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L39-L42)): $(X-Ca)^m\mid$ charpoly and $a\ne0$ imply
+$k\mapsto k^ja^k$ solves the recurrence for $j<m$; `hB`
+([`RecSeqCharAndUniquenessSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L44-L48)): the sequence and uniqueness from the first $N$ terms;
+`hRoot` ([`CharRootIntegralHouseBoundSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L50-L52)): roots integral of house $\le M+1$;
+`hI` ([`ExpPolyInterpolationSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L54-L61)): from injective nonzero roots with multiplicities
+summing to $N$ and bounded $b$, some $D\ne0$, $P_i$ of degree $<m_i$, all of bounded house,
+interpolate $D\,b_k$ on the first $N$ indices only.
+
+The proof sets $g$ the mapped polynomial ($g\ne0$ since its root count is $N+1$), enumerates
+distinct roots $\alpha$ from `g.roots.toFinset` via `equivFin.symm`, and gets injectivity and
+root-hood from `Subtype.val_injective` and `mem_roots`. Nonvanishing
+([`hAlphaNe`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L28-L34)): at $x=0$ only the term with $\mathrm{rev}(i)=0$, i.e.
+$i=\mathrm{Fin.last}\,N$, survives in $X^{N+1}-\sum_ic_iX^{\mathrm{rev}(i)}$, so
+$\alpha_s=0$ forces $c(\mathrm{Fin.last}\,N)=0$, against `hlast`. Multiplicities
+$m_s=\mathrm{count}(\alpha_s)$ sum to $N+1$ by `Multiset.toFinset_sum_count_eq` and reindexing,
+each $\le N+1$ as one summand ([`P.M24575` multiplicities](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L36-L42)); `hRoot` bounds every $\alpha_s$.
+Applying `hI`, exhaustion is membership in the root finset, and
+$\mathrm{natDegree}(P_i)<N+1$ follows from $\deg P_i<m_i\le N+1$ via
+`natDegree_lt_iff_degree_lt`, with $P_i=0$ by `simp`
+([`P.M24575` assembly](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L43-L51)).
+
+Extension from the first $N+1$ terms uses uniqueness. $D\cdot u$ solves the recurrence:
+rewrite by `hB.1`'s recurrence, push the cast, distribute $D$ (`Finset.mul_sum`), close by
+`sum_congr`/`ring` ([`P.M24575`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L52-L58)). The exponential polynomial does too: expand
+$P_s(k)$ over $j<m_s$ by `eval_eq_sum_range'`, swap sums (`Finset.sum_comm` twice), and apply
+`hDeg` at each $(s,j)$, where $(X-C\alpha_s)^{m_s}\mid g$ is `count_roots` plus
+`pow_rootMultiplicity_dvd`; the monomial recurrence reassembles by `ring`
+([`P.M24575`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L59-L79)). Agreement on the window is interpolation `hPe` with `hB.1`; uniqueness
+`hB.2` and `congrFun` give all $k$ ([`P.M24575`](../Edition/P/Roth/R/RecurrenceZeroFromRootFacts.lean#L80-L85)). So this module proves the reduction
+exactly: its four hypotheses are supplied downstream with
+`polyExpSeq_satisfies_recurrence`, `rec_seq_initial_recurrence_unique`,
+`recurrence_root_integral_bounded`, and `interpolation_bound_of_uniqueness` applied to
+`exp_poly_initial_vanishing` (the sum-uniqueness input)
+([`P.M85133`](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L33-L39);
+[`recurrence_bound_of_hypotheses` signature](../Edition/P/Roth/R/RecurrenceZeroBoundAssembly.lean#L14-L20)).
+
+**Grouping (`P.M10217`).** This proves
+[`ExpPolyNondegenSubseqSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L87-L96)
+over a number field $K$. Start with $n\le N$ distinct nonzero bases $\alpha_i$
+integral of house $\le M+1$. Assume $\mathrm{natDegree}(P_i)<N$ and that all
+coefficients of the $P_i$ are integral of house $\le R$. Take $L>0$ such that
+$\zeta^L=1$ for every root of unity in $K$ (`hLBound`). For $r<L$, put
+$\ell(X)=LX+r$ and $G_b=\sum_{\alpha_i^L=b}C(\alpha_i^r)(P_i\circ\ell)$, discard $G_b=0$, and
+output $\beta$ enumerating the surviving $b=\alpha_i^L$, $Q_s=G_{\beta_s}$ with $n'\le n$,
+nondegenerate $\beta$, $Q_s\ne0$, $\mathrm{natDegree}(Q_s)<N$, houses $\le(M+1)^L$ for $\beta$ and
+$\le\mathrm{zeroSetConst}(N,M,L,R)$ for $Q$ coefficients, and
+$\sum_iP_i(Lm+r)\alpha_i^{Lm+r}=\sum_sQ_s(m)\beta_s^m$ for all $m$
+([`exp_poly_progression_bound`](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L53-L66)).
+
+Card is `card_filter_le`/`card_image_le`; $\beta_s\ne0$ by `pow_ne_zero`. Nondegeneracy: if
+$s\ne t$ and $(\beta_s/\beta_t)^m=1$, $m>0$, lift to $\alpha_i,\alpha_j$; `div_pow`/`pow_mul`
+give $(\alpha_i/\alpha_j)^{Lm}=1$, `hLBound` gives $(\alpha_i/\alpha_j)^L=1$, hence
+$\alpha_i^L=\alpha_j^L$, contradicting $s\ne t$
+([`P.M10217` quotient](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L67-L73)) — precisely
+[`hasNondegenerateBases`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L95-L96): no quotient of distinct grouped bases is torsion, since
+torsion would collapse already at exponent $L$. Degree: each summand has natDegree
+$\le\mathrm{natDegree}(P_i)\cdot\mathrm{natDegree}(\ell)\le N-1$ ($\ell$ affine), and a sum is
+bounded by its summands ([`P.M10217` degree](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L74-L85)).
+
+Houses use the file's five helpers (monotone, multiply, power, sum costing cardinality, and the nat-cast base case)
+([`P.M10217` helpers](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L17-L38)). A coefficient of $P_i\circ\ell$ is
+$\sum_{j<N}(P_i).coeff_j(\ell^j).coeff_t$; $(\ell^j).coeff_t$ is a natural
+$a\le(L+r)^j\le(2L)^N$ by [`linear_pow_coeff_nat_bound`](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L40-L50) (compute in
+$\mathbb N[X]$, evaluate at $1$, bound one coefficient by the sum). The factor $\alpha_i^r$
+costs $(M+1)^L$ since $r<L$. Summing over $j<N$ and over the fiber $\alpha_i^L=b$ (at most $n\le N$
+elements) gives $N\cdot((M+1)^L\cdot(N\cdot R\cdot(2L)^N))=\mathrm{zeroSetConst}(N,M,L,R)
+=N^2(M+1)^L(2L)^NR$ ([`zeroSetConst`](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L35-L38);
+[`P.M10217` coefficients](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L88-L114)). The identity rewrites the grouped sum over the
+enumeration, removes the $G_b=0$ filter by `Finset.sum_filter_of_ne`, ungroups by
+`Finset.sum_fiberwise_of_maps_to`, and closes termwise by `eval_comp`, `pow_add`, `pow_mul`,
+`ring` ([`P.M10217` identity](../Edition/P/Roth/E/ExponentialPolynomialProgressionBounds.lean#L115-L127)). No $A,C$ black box occurs; `hLBound` is
+the caller's torsion input from `P.M28172`.
+
+### 3. From periodicity to a first zero, a decision, and the whole zero set
+
+**First zero (`P.M14204`).** [`zero_within_bound_of_periodic`](../Edition/P/Roth/E/EarlyZeroOfPeriodicSequence.lean#L13-L20): if $0<L$ and $f$ is
+zero-periodic strictly after $B$, a zero at $k$ has a representative $\le B+L$ — itself if
+$k\le B+L$, else $k'=B+1+(k-(B+1))\bmod L\in(B,B+L]$, congruent to $k$ by `Nat.add_mod_mod`
+and $B+1+(k-(B+1))=k$. The interval $(B,B+L]$ has one point per residue class.
+[`early_zero_of_modular_periodicity`](../Edition/P/Roth/E/EarlyZeroOfPeriodicSequence.lean#L22-L25) specializes to
+[`SkolemBoundOfPeriodicZerosSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L130-L131): `UniformZeroPeriodicity` gives $0<P\,N$ and
+periodicity, concluding [`FirstZeroWithinBound`](../Edition/P/Roth/I/IntegerRecurrenceZeroComputability.lean#L20-L22) for $B\,N\,M+P\,N$.
+
+**Decision (`P.M29899`).** [`SkolemDecidableOfBoundSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L142-L143) assumes a computable evaluator for
+[`paddedSkolemSequence`](../Edition/P/Roth/I/IntegerRecurrenceZeroComputability.lean#L26-L29) (`RecSeqListComputableSpec`), computable $B$, and
+`FirstZeroWithinBound B`, and must compute "$\exists k$, term $=0$". Its height is the exact
+maximum $\mathrm{natAbs}$ over both lists
+([`P.M29899` height](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L17-L36)): primitive recursive via
+$z.\mathrm{natAbs}=(\mathrm{encode}\,z+1)/2$ (sign cases), then `list_foldr` over append/map/max.
+Entrywise completeness is induction (`le_max_left`/tail monotonicity), with `getD` defaulting
+to $0$ out of range ([`P.M29899` completeness](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L38-L63)) — this is what licenses applying
+`FirstZeroWithinBound` at $M=\mathrm{height}$ to the padded functions.
+
+Search is `hasZeroThrough p (n+1)=hasZeroThrough p n || decide(term(n+1)=0)`, characterized by
+[`has_zero_through_iff`](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L65-L84) (induction, $k\le n+1$ split as $k<n+1$ or $=n+1$), and
+computable by `Computable.nat_rec` from the evaluator via `Primrec.eq.decide`
+([`P.M29899` search](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L86-L109)). The main theorem exhibits
+$p\mapsto\mathrm{hasZeroThrough}\ p\ (B\,\mathrm{len}\,\mathrm{height}\ p)$ and proves equivalence
+by `propext`: the forward direction applies the assumed
+first-zero bound at the dominating height; the backward direction drops the bound on the found zero ([`skolem_decidable_of_computable_bound`](../Edition/P/Roth/S/SkolemDecidabilityByBoundedSearch.lean#L111-L125)).
+Evaluator and bound are hypotheses here; the module proves bounded search decides, given them.
+
+**Zero set (`P.M96593`).** [`SkolemZeroSetOfPeriodicSpec`](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L145-L147) assumes computable evaluator, $P$, $B$ and
+`UniformZeroPeriodicity P B`, and must give computable $Z$ satisfying
+[`ComputableSkolemZeroDescription`](../Edition/P/Roth/I/IntegerRecurrenceZeroComputability.lean#L31-L33): $k$ zero iff $k$ is listed finitely or lies in a
+listed progression $(s,L)$, $s\le k$, $k\equiv s\pmod L$. Its height is coarser,
+$\max\mathrm{encode}$ over the concatenated lists: $\mathrm{natAbs}\le\mathrm{encode}$ by sign
+cases, primitive recursive by `list_foldr`
+([`P.M96593` height](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L14-L37)). Coarseness is harmless because $B,P$ are only applied at a
+dominating $M$.
+
+The lists ([`finiteAndPeriodicZeroLists`](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L58-L64)) are zeros $\le B$ and pairs
+$(B+1+t,P)$ for $t<P$ with zero at $B+1+t$. Computability uses a general
+`range`/`filter`/`map` combinator proved by identifying it with a conditional-append
+`Nat.rec` ([`P.M96593` combinator](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L39-L56)), assembled in
+[`P.M96593` computability](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L66-L90). Correctness
+([`recurrence_zero_iff_mem_description`](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L92-L141)) derives bounds at $M=\mathrm{encoding}$,
+gets $0<L$ and periodicity above $b$, generalizes $b,L$, then runs the representative
+argument both ways for arbitrary $k$: $k\le b$ is finite-list membership; $k>b$ transfers to
+$s=b+1+(k-(b+1))\bmod L\le k$, $s\equiv k$, which is listed, and conversely a listed start
+$s>b$ with $s\le k$, $k\equiv s$ transfers back. Packaging is
+[`computable_zeros_of_periodicity`](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean#L143-L145). No first-zero lemma is needed, since
+correctness is direct for every $k$.
+
+**Assembly.** [`P.M85133`](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L33-L39) is composition: thirteen named inputs (initial vanishing,
+solution, uniqueness, root bound, interpolation, `P.M24575`, integer-root bound, form-height
+bound, `P.M10217`, residue collapse, root criterion, `P.M49425`, `P.M55575`) feed
+`recurrence_bound_of_hypotheses`; the variants then append:
+`early_zero_of_modular_periodicity` ([`P.M85133` bound](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L41-L48));
+`early_zero_of_modular_periodicity` and `computable_skolem_period_and_bounds` ([`P.M85133` existence](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L50-L57));
+`early_zero_of_modular_periodicity`, `computable_skolem_period_and_bounds`, `computable_recSeqList`, and `skolem_decidable_of_computable_bound` ([`P.M85133` decision](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L59-L67));
+or `computable_skolem_period_and_bounds`, `computable_recSeqList`, and `computable_zeros_of_periodicity` ([`P.M85133` zero set](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L69-L76)).
+Computability of the evaluator, of $P,B$ from computable $A,C$, and $A,C$ themselves come from those named modules;
+`P.M85133` proves the pieces fit across those four variants, and separately packages `ExistsSkolemBound` from `exists_uniform_first_zero_bound` ([`P.M85133` auxiliary input](../Edition/P/Roth/S/SkolemReductionAssembly.lean#L78-L80)).
+
 To read the two cancellation cases use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
 ```sh

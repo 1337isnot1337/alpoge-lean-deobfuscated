@@ -261,6 +261,245 @@ For simple lists the root expansion has constant coefficients. After taking $L$t
 To trace the assembly start at `P.M40932 11–31` and `P.M19548 11–18`.
 To inspect the finite tests, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
+## Three proof chains in detail
+
+The sections above summarise the sign estimate, the finite tests and the removal of the tame promise. This
+section unpacks three of those chains step by step. Throughout, **proved** means proved in the cited file
+from its stated hypotheses; **imported** means taken as a hypothesis of the cited theorem (its own proof
+lies in another module, not traced here).
+
+### 1. Algebraic bounds become a computable sign threshold (`P.M05302`)
+
+The target is `StrictDominantSignAgreement`
+([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L74-L80)): a computable $N(k,H)$ such
+that $m\ge N(k,H)$ implies $u_{Lm+r}D(m,m)>0$ for every nonempty class form. The transfer theorem
+[`sign_threshold_with_bounds`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L16-L24) proves this for the
+explicit threshold $N(k,H)=\mathtt{combinedGapThreshold}\ A\ C\ k\ (B\,k\,H)$,
+where $C$ denotes `auxBound3`. It uses four imported inputs.
+
+* `hA : InfinitePlaceExponentialSumBounds A` and `hC : GeneratorDiscriminantBounds auxBound3` — the
+  exponential-sum and discriminant estimates, used only through the comparison $\lVert T'\rVert<\lVert
+  T\rVert$ unpacked above;
+* `hLift66 : AlgebraicDataBoundWith B`, which says
+  ([definition](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L25-L33)) that every bounded
+  recurrence has a number field $K$ of degree $\le k!$, an embedding $\sigma:K\to\mathbb C$, a conjugation
+  lift $\tau$ with $\sigma(\tau x)=\overline{\sigma x}$, and, in every residue class, data $\alpha_i,P_i,D$
+  with $D\ne0$ representing $u_{Lm+r}$ after applying $\sigma$ and scaling by $(\sigma D)^{-1}$, all
+  integral of house at most $B(k,H)$;
+* `hIndepAux11 : ClassFormCanonical`, which says
+  ([definition](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L37-L41)) that **every** class
+  form has $\sum_i(\deg Q_i+1)\le k$, nondegenerate bases, and conjugation symmetry.
+
+Fix $k,H,a,u$ bounded data, a residue $r<L$, a nonempty form $\beta,Q$ and $m\ge N(k,H)$. The proof at
+[L16–L24](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L16-L24) obtains $(K,\sigma,\tau)$ and the
+algebraic form $(\alpha,P,D)$ from `hLift66`, applies canonicity to that algebraic form to get the degree
+count, nondegeneracy and conjugation data, and rewrites $D(m,m)$ using representation invariance: two forms
+of the same residue have the same dominant part
+([proof](../Edition/P/Roth/D/DominantPartRepresentationInvariance.lean#L24-L40), by matching terms via
+coefficient uniqueness). Hence it suffices to prove the product inequality for the algebraic form, whose
+arithmetic data are controlled.
+
+The bookkeeping that feeds the comparison lemma is
+[L26–L50](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L26-L50):
+
+1. **The algebraic form is nonempty.** If $s'=0$ there would be no index matching index $0$ of the original
+   nonempty form; matching via uniqueness gives $s'>0$ (L26–L28).
+2. **Degrees are preserved and bounded.** Scaling by the nonzero constant $(\sigma D)^{-1}$ preserves
+   `natDegree` (L29–L30), so the canonical count $\sum_i(\deg P_i+1)\le k$ transfers (L31); each degree is
+   $\le k$ by a single-term estimate (L32–L35); and $s'\le k$ since each summand is at least $1$ (L36–L40).
+   Each $P_i\ne0$ (L41).
+3. **Nondegeneracy transfers to $K$.** If a ratio $(\alpha_i/\alpha_j)^p=1$ in $K$, applying $\sigma$ gives
+   the same relation for $\sigma\alpha_i/\sigma\alpha_j$, contradicting canonicity (L42–L46).
+4. **Houses gain one unit of slack.** The bound $B(k,H)$ in $K$ is weakened to $B(k,H)+1$ by monotonicity
+   (`linarith`) (L47–L50) — exactly the $B+1$ hypothesis of the comparison lemma.
+
+Now split the $\sigma$-image sum at the maximal modulus
+([L51–L64](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L51-L64)). A maximal index exists since $s'>0$
+(L55–L58). Let $T$ be the sum over dominant indices of $\sigma(P_i(m))\,\sigma(\alpha_i)^m$ and $T'$ the
+rest (L59–L62). Every hypothesis of `dominant_sum_beats_rest` has now been verified — $s'\le k$, $[K:\mathbb
+Q]\le k!$, nondegenerate bases, $P_i\ne0$, $\deg P_i\le k$, houses $\le B+1$, a maximal-modulus index, and
+all norms $\le\rho$ — so the imported comparison estimate (whose proof is the passage-translated passage
+above) yields $\lVert T'\rVert<\lVert T\rVert$ (L63–L64). This is the **only** place in this chain where the
+deep exponential-sum lower bound enters.
+
+It remains to convert $\lVert T'\rVert<\lVert T\rVert$ into a statement about real parts. Reconstructing
+$u_{Lm+r}$ from the algebraic form gives $u_{Lm+r}=(\sigma D)^{-1}(T+T')$ in $\mathbb C$
+([L65–L73](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L65-L73)), and the dominant part of the algebraic
+form is exactly $(\sigma D)^{-1}T$ (L74–L80). Conjugation symmetry of the algebraic form implies this
+dominant sum is real: pairing each index $i$ with its conjugate partner $c(i)$ is an involution preserving
+the maximal modulus set, and evaluations conjugate accordingly
+([proof](../Edition/P/Roth/D/DominantPartRepresentationInvariance.lean#L42-L57)); applied here it gives
+$\Im((\sigma D)^{-1}T)=0$ ([L81–L84](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L81-L84)).
+
+Therefore, with $R$ the real dominant part, $R=\Re((\sigma D)^{-1}T)$ and $u_{Lm+r}=R+\Re((\sigma
+D)^{-1}T')$ ([L85–L93](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L85-L93)). Multiply the norm
+inequality by $\lVert(\sigma D)^{-1}\rVert>0$: the rest's real part is at most its norm, while the dominant
+part's norm equals the absolute value of its real part because its imaginary part vanishes (L94–L104). Hence
+$|\Re((\sigma D)^{-1}T')|<|\Re((\sigma D)^{-1}T)|$. Trichotomy on the dominant real part finishes
+([L105–L113](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L105-L113)): if it is negative, the sum
+$R+\Re((\sigma D)^{-1}T')$ is still negative; if positive, still positive; zero is impossible since it would
+force $|\Re((\sigma D)^{-1}T')|<0$. In both surviving cases the product $u_{Lm+r}D(m,m)$ is positive —
+indeed both factors are nonzero with the same sign.
+
+Computability is assembled separately
+([L115–L122](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L115-L122)): computable witnesses $A$,
+`auxBound3` and $B$ are obtained from `simple_data_computable`, `cube_bound_computable_exists` and
+`AlgebraicDataBoundEffective`, and `computable_combined_gap_threshold` (whose threshold is an explicit finite supremum expression plus $4\cdot\mathrm{factorialGapBound}\,k\,B\cdot\mathrm{gapCombinationFactor}\,k\,B$ plus $B+4$,
+[definition](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L26-L28),
+[computability](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L87-L90)) shows $N(k,H)$
+computable. The bound $B$ itself is effective: its specification
+([`algebraicDataBound_spec`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L208-L245)) starts from a
+splitting-field representation of degree $\le k!$ with conjugation lift and root multiplicities summing to
+$k$ ([statement](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L63-L72), [degree
+bound](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L82-L96)), proves coefficient bounds by an
+imported interpolation bound ([L139–L144](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L139-L144)),
+groups $L$th powers using that $L$ kills torsion in degree $\le k!$ ([torsion
+lemma](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L56-L61)) via an imported progression bound
+(L220–L222 of the same file), and raises all houses to the single computable bound `algebraicDataBound`
+(L205–L206, L223–L234), summarised as
+[`algebraic_data_bound_effective`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286). The full
+wiring — canonical bounds, then the sign threshold — is
+[`class_forms_and_positivity`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L17-L23).
+
+### 2. A class dichotomy becomes two finite interval tests (`P.M48845`, `P.M34347`)
+
+Suppose a predicate $P$ admits a computable dichotomy: computable $N,N'$ such that every nonempty $P$-class
+either is nonnegative from $N(k,H)$ onward, or has a negative term in $[N,N']$ and negative terms
+arbitrarily far out ([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L106-L116)). This
+chain gives computable Boolean tests for global and ultimate positivity on valid
+list inputs whose nonempty class forms all satisfy $P$
+([specifications](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L118-L126)). No further analysis
+of $P$ enters; the searches for stable, oscillating and critical witnesses are entirely inside the
+dichotomy's proof.
+
+First, the dichotomy is restated for list recurrences
+([`list_recurrence_sign_dichotomy`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L48-L66)). Given a
+valid list input and residue $r$, height bounds make it a `BoundedRecurrenceData` (L57, imported), and an
+imported decomposition theorem supplies one class form $\beta,Q$ for this residue (L58). If $s=0$ the form
+is empty, so $u_{Lq+r}=0$ for every $q$ (L60–L65) and the left, eventually-nonnegative outcome holds
+trivially. If $s>0$, the assumed dichotomy applies directly, using the promise that **every** nonempty form
+satisfies $P$ (L66). This is where the proof uses `AllNonemptyClassesSatisfy`.
+
+Second, the finite check itself is proved correct and primitive recursive
+([`checkNonnegativeInterval`](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L143-L158)): it
+folds `decide (m < lo) || decide (0 ≤ u m)` over `List.range (hi+1)`, i.e. it tests exactly the indices in
+$[lo,hi]$ (scanning from $0$ but skipping $m<lo$). Primitive recursiveness uses that iterating the
+recurrence step is primitive recursive
+([L129–L134](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L129-L134)) together with fold/range/lt primrec lemmas. Correctness is an
+induction on the folded list: the `and`/`or` fold is true iff every listed index $\ge lo$ passes
+([`check_nonnegative_interval_iff`](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L160-L182)).
+
+Third, computability plumbing ([L68–L91](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L68-L91))
+expresses $k=\mathtt{length}$, $H$, $L$, $K=N\,k\,H$, $K'+1$, $LK$, $L(K'+1)$ and $L\max(K,K'+1)$ as
+computable compositions (`Primrec` multiplication/maximum and length/height lemmas). The $+1$ in $K'+1$ is
+built in here (L79–L80) so that the inclusive upper endpoint below covers the class witness at index $K'$.
+
+**Global test.** The Boolean function checks $[0,\,L\max(K,K'+1)]$
+([L92–L99](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L92-L99)). Correctness rewrites the goal by
+the interval iff and proves the contrapositive form (L96–L97): if the check passes but some $u_m<0$ (L108),
+write $m=Lq+r$ with $q=m/L$, $r=m\%L<L$ (L104–L105) and apply the list dichotomy at $r$ (L98–L99). Three
+cases ([L109–L120](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L109-L120)):
+
+* left outcome and $q\ge K$: the class term $u_m$ is nonnegative — contradiction (L110–L113);
+* left outcome and $q<K$: then $q+1\le K$, so $m<L(q+1)\le LK\le hi$, and the passing check already gives
+  $u_m\ge0$ — contradiction (L114–L117). This is why the global test must include the whole prefix before
+  $LK$;
+* right outcome: the bounded witness $q_0\in[K,K']$ with $u_{Lq_0+r}<0$ satisfies $Lq_0+r\le hi$ since
+  $L(q_0+1)\le L(K'+1)\le hi$, again contradicting the passing check (L118–L120).
+
+The converse is trivial: global nonnegativity restricts to the interval (L97).
+
+**Ultimate test.** The Boolean function checks $[LK,\,L(K'+1)]$
+([L121–L130](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L121-L130)). Forward: a passing check
+yields eventual nonnegativity with the explicit bound $LK$ (L132–L133). For $m\ge LK$ write again $m=Lq+r$;
+then $q\ge K$ by division monotonicity (L134–L136). The left outcome gives $u_m\ge0$ (L137–L139). In the
+right outcome the witness index $Lq_0+r$ lies in the checked interval: $LK\le Lq_0$ by monotonicity (L141)
+and $Lq_0+r<L(q_0+1)\le L(K'+1)$ (L140–L142), so the check gives $u_{Lq_0+r}\ge0$, contradicting its
+negativity (L143). Backward: from eventual nonnegativity $\langle M_0,\cdot\rangle$, every checked $m\ge LK$
+has $q=m/L\ge K$ (L144–L147); the left outcome applies as before, and in the right outcome the arbitrarily
+late negative term at some $q_0\ge M_0$ contradicts eventuality because $Lq_0+r\ge q_0\ge M_0$ (using
+$q_0\le Lq_0$, L151–L153). Note the upper endpoint is discarded here (`_` at L144): dichotomy plus
+eventuality already forces all terms with $q\ge K$ nonnegative, whereas the forward direction needs the
+upper endpoint to catch the bounded witness.
+
+### 3. Discharging the promise: order at most five, and simple lists
+
+The deciders above assume `AllNonemptyClassesSatisfy P`. Two mechanisms
+remove that condition. The first is
+predicate strengthening: if $P'\Rightarrow P$ pointwise and $P$ has an effective dichotomy, the **same**
+$N,N'$ give a dichotomy for the stronger predicate $P'$
+([`dichotomy_of_imp`](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L13-L17)). The second is
+proving the promise outright for special inputs.
+
+**Degree zero implies stable or oscillating.** If `maximalDominantDegree = 0` then the class is stable or
+oscillating
+([`stable_or_oscillating_of_degree_zero`](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L19-L38)).
+Either some $E(m)<0$ (oscillating, L21–L22) or $E(m)\ge0$ for all $m$ after `push_neg` (L24). In the latter
+case every dominant polynomial has degree $\le$ the maximum $=0$, hence degree $0$ (L25–L28); taking the
+stability bound $X=0$ (L29), and since a degree-zero polynomial evaluates to its constant coefficient,
+`realDominantPart` coincides with `dominantLead2` for every $x,m$ (L30–L36),
+so stability follows from $E(m)\ge0$
+(L37–L38). No threshold is needed: with $d=0$ the dominant part is independent of $x$. Strengthening
+transfers the tame dichotomy first to `stable ∨ oscillating`, then (by this lemma) to `maximalDominantDegree
+= 0`, yielding all three decision packages from one dichotomy
+([assembly](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L48-L55)).
+
+**Order at most five.** Reuse the tame deciders $f,g$ themselves
+([L61–L63](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L61-L63)): what must be proved is that
+every nonempty class of a list with $k\le5$ is tame, via its third disjunct
+`dominantMultiplicitySum β Q ≤ 5` ([tame
+definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L56-L58)). Canonicity bounds the
+**full** count: $\sum_i(\deg Q_i+1)\le k$ (L67, with the list converted to bounded recurrence data by the
+imported height lemma); the dominant count is a sub-sum over a filter, hence no larger (L68–L70:
+`Finset.sum_le_sum_of_subset`). `omega` closes $c\le\sum_i(\deg Q_i+1)\le k\le5$ (L71), the tame promise
+holds, and the tame specifications give both tests unconditionally (L72). The algorithm is unchanged; only
+its correctness hypothesis is discharged by counting.
+
+**Simple lists: every class polynomial is constant.** For a simple list the imported input is a root
+expansion in a splitting field: $u_m=\sum_j\gamma_j z_j^{\,m}$ with distinct nonzero roots $z_j$
+([specification](../Edition/P/Roth/S/SimpleRecurrencePositivitySpecs.lean#L21-L27), whose proof begins by
+adjoining the separable characteristic polynomial's root set
+([L150–L162](../Edition/P/Roth/R/RecurrenceRootAndDeterminantHeights.lean#L150-L162))). Two proved steps
+convert this into "every $Q_i$ has degree zero"
+([`simple_class_term_nat_degree_zero`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L52-L70)):
+
+1. *Grouped constants stay constant.* For `polynomialAtBase` — the sum of $Q_j$ over indices with
+   $\beta_j=b$ ([definition](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L14-L16)) — if
+   every $Q_j=C(c_j)$ is constant, the grouped polynomial is the single constant $C(\sum_{\beta_j=b}c_j)$,
+   with `natDegree` zero even when the sum vanishes
+   ([`nat_degree_grouped_constants`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L19-L27)).
+   Distinct roots may merge after raising to $L$th powers, but a sum of constants is still constant.
+2. *Uniqueness identifies coefficients across representations.* For any two forms of the same subsequence,
+   $Q_i$ equals the grouped polynomial of the other form at base $\beta_i$
+   ([`polynomial_at_base_eq_class_term`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L29-L50)):
+   over the union $S$ of both base sets (L34–L38), with $0\notin S$ (L39–L42), the grouped difference sums
+   to zero at every $m$ because both grouped sums reconstruct the same subsequence value ([grouped-sum
+   lemma](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L28-L37)); coefficient uniqueness
+   for vanishing exponential sums
+   ([statement](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L39-L52)) then forces the
+   difference to vanish at $\beta_i$ (L43–L48), and injectivity of $\beta$ identifies the grouped value with
+   $Q_i$ (L49–L50).
+
+Apply this to the simple expansion: applying $\sigma$ to $u_{Lm+r}=\sum_j\gamma_j z_j^{Lm+r}$ gives bases
+$\sigma(z_j)^L$ with constant coefficients $C(\sigma\gamma_j\cdot\sigma(z_j)^r)$ (L56–L67,
+`map_sum`/`map_pow` then `ring`). The powered bases are nonzero (L68),
+even if some coefficients vanish. By step 2, $Q_i$ equals the grouped constant
+at $\beta_i$, hence has `natDegree` zero by step 1 (L69–L70). A simple list input
+([definition](../Edition/P/Roth/I/IntegerRecurrencePositivityDecision.lean#L22-L24)) drops separability to
+become a valid input (L76), gains linearity and height bounds from the list lemma (L77), and assembles
+`IsSimpleRecurrence2` (L78–L79; cf.
+[definition](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L23-L25)); then
+`maximalDominantDegree`, a supremum over dominant indices
+([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L36-L37)), is $\le0$ since every
+degree is zero (L80–L84). Finally the degree-zero deciders — whose specifications are
+`DominantDegreeZeroDecisions`
+([definition](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L133-L135)), supplied by
+[`simpleDominantPositivityProof`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L33-L33) — are
+instantiated with this discharged promise for both the global
+([L86–L91](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L86-L91)) and ultimate
+([L93–L98](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L93-L98)) tests. No new search or
+threshold appears: discharging the promise is the entire content of the simple case.
+
 ```sh
 python3 scripts/inventory.py --copies project-03 P.M48845
 python3 scripts/inventory.py --read . project-03 P.M48845 | cat -n | sed -n '62,147p'
