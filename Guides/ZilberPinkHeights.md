@@ -350,6 +350,11 @@ sites; their own proofs were not inspected here:
   (`P.M77963:72`), which produces the scale `A 5 R` in the conclusion.
 <!-- passage-translation:end -->
 
+### Why the cone over the maximal component is definable
+
+**Irreducibility gives a prime cone ideal.** Write $V_X(\mathcal G)$ for the points $y\in X$ at which every polynomial in $\mathcal G$ vanishes on all nonzero multiples of $\phi(y)$. Write $I(W)$ for the ideal of polynomials vanishing on those multiples for every $y\in W$ ([`P.M20114 11–17`](../Edition/P/SpecialPoints/P/ProjectiveConeZeroLoci.lean#L17-L23)).
+[`prob`](../Edition/P/SpecialPoints/P/ProjectiveConeZeroLoci.lean#L30-L41) (`P.M20114 24–35`) shows that $I(W)$ is prime if $W$ is nonempty and a cover of $W$ by two single-polynomial loci forces one locus to contain $W$. Nonemptiness rules out $1\in I(W)$ by evaluation at scale $1$. If $fg\in I(W)$, fix $y\in W$ and substitute $X_i=\phi(y)_i T$ into each factor. The resulting product in $\mathbb C[T]$ vanishes identically: it evaluates to zero at every nonzero scalar, hence also at zero. Since $\mathbb C[T]$ has no zero divisors, one factor vanishes identically, putting $y$ in $V_X(\{f\})$ or $V_X(\{g\})$. The cover condition now puts one factor in $I(W)$. The use of a polynomial in the scalar is essential: it makes the choice of factor valid on the whole ray, not just at each scale separately.
+
 ## The public boundary: one closed analytic input, three specializations
 
 The public statement takes no analytic hypothesis. That hypothesis is discharged
