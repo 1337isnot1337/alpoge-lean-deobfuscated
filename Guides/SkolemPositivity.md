@@ -297,6 +297,12 @@ splits according to the number of indices in $I$.
   below $e^{-m/(2G)}R^m\le R^m$, so $\lVert T'\rVert<X^{-k!}R^m\le\lVert T\rVert$.
 <!-- passage-translation:end -->
 
+#### How the cutoff handles cancellation
+
+*Making the exponential beat the polynomial.* [`poly_lt_exp_of_large`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L52-L82) (`w840557`, `P.M05402 46–76`) splits the exponent $m/(2G)$ into $(m+1)/(4G)$ and $(m-1)/(4G)$. Write $M=K_0c(4G)^E E!$. The $E$th term of the exponential series at $(m+1)/(4G)$ bounds $K_0c(m+1)^E$ by $M\exp((m+1)/(4G))$ ([L55-L69](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L55-L69)).
+The cutoff $m\ge4GM+1$ gives $M\le(m-1)/(4G)<\exp((m-1)/(4G))$, where the strict inequality follows from $1+y\le e^y$. Multiplying the two estimates gives the strict bound by $\exp(m/(2G))$ ([L70-L82](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L70-L82)).
+For $kX^{k!+1}$ the proof takes $K_0=k$, $c=((k+1)(B+1))^{k!+1}$ and $E=k(k!+1)$. The term $4G\,\mathrm{gapCombinationFactor}(k,B)$ in the combined cutoff is $4GM$ for these choices; the extra $B+4$ supplies the needed $+1$ ([L22-L28](../Edition/P/Roth/C/CombinedGapThresholdComputability.lean#L22-L28), [L180-L192](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L180-L192)).
+
 #### Why the polynomial values stay controlled
 
 *The house bound for an evaluation.* [`houseBound_eval_nat`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L17-L39) (`w896591`, `P.M05402 11–33`) expands $P(m)$ as $\sum_{j=0}^k [X^j]P\,m^j$. The coefficients and the natural number $m$ are integral, so the sum is integral too ([L20-L24](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L20-L24)).
