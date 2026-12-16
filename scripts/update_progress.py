@@ -46,6 +46,12 @@ def entry_summary(targets, checks):
             f"[{len(checks)} of {len(targets)} entries](EntryPoints/README.md#results)")
 
 
+def heading_anchor(title):
+    # GitHub retains letters and decimal digits, but drops the superscript in L².
+    slug = "".join(c for c in title.lower() if c.isalpha() or c.isdecimal() or c in "_- ")
+    return slug.replace(" ", "-")
+
+
 def main():
     import verify_entry
     targets = verify_entry.catalog()
@@ -59,7 +65,7 @@ def main():
     sections = {}
     for title, body in re.findall(r"^## (.+?)\n(.*?)(?=^## |\Z)", notes, re.M | re.S):
         for module, _ in re.findall(verification.MODULE_ROW, body, re.M):
-            sections[module] = re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
+            sections[module] = heading_anchor(title)
     checked = {row["module"] for row in verification.rows(verification.RECORDS)}
     if checked != sections.keys():
         raise SystemExit("Review notes and data/checked.tsv disagree")
