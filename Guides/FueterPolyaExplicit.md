@@ -253,6 +253,85 @@ It supplies `PrimitiveSumRadicalBound A` via `radical_bound_of_constant_le` (`w6
 Given an odd $n$ with $(x\mapsto 2^x)^{[6]}(y+400+1)\le n$, it rewrites the left-hand side to $2^{2^{T_4(y+400+1)}}$ using `iterate_two_pow_eq_tower` and two unfoldings of `expTower`, then applies `double_exp_dominates_threshold` at $u=T_4(y+400)$ and $v=T_4(y+400+1)$ — with $2\le y+400\le u$ by `le_tower` and $u+1\le v$ by `tower_add_le_tower_add_input` at $c=1$ — to conclude the strict inequality $24+2A<n$.
 Finally, [`injectiveFromProof`](../Edition/P/Arithmetic/S/SixfoldTowerRationalInjection.lean#L57) (`w884596`, `P.M12871 52`) specializes $z=421$ (so $y=20$ and $A=T_6(420)$) with `le_rfl`.
 
+## The proved inputs in detail
+
+The five hypotheses of `uniform_zero_sum_radical_bound_of_proximity` (`w972596`) are not axioms in the final assembly.
+In `P.M12871` they are supplied, in order, by `default_kappa39_valid` (`w582772`), `zero_sum_frame_proximity_bound` (`w797762`), `zero_sum_tail_height_bounds` (`w021305`), `sum_coordinate_forms_discriminant_identity` (`w650896`) and `list_height_and_log_bounds` (`w645750`).
+Below we unpack the four geometric inputs, then the two rational inputs to `P.M22364`, and finally the numerical bound for the first input.
+
+### Local form selection (`P.M23597`)
+
+The statement proved is [`zeroSumFrameProximityBound`](../Edition/P/Roth/Z/ZeroSumProximityAndBoundDefinitions.lean#L29-L34) (`w108576`, `P.M96122 24–29`): for $j\ge2$ in the guide notation (Lean `n`), every zero-sum $x\in K^{n+1}$ with `NoVanishingSubsum x` admits $(T,f_\infty,f_{\mathrm{fin}})$ placewise linearly independent for $L=$ `sumAndCoordinateForms`, with $\log N(T)/[K:\mathbb Q]=\operatorname{logRadical2}(x)$ and
+
+$$
+(n+1)h(x)-n\log n\le \Phi_T(x'),\qquad x'=(x_1,\dots,x_n).
+$$
+
+Three private lemmas prepare the choice of forms.
+[`log_sum_le_sum_log_div`](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L18-L34) (`w828694`, `P.M23597 12–28`) is the logarithmic ratio estimate.
+For $f\colon\operatorname{Fin}(n+1)\to\mathbb R$ strictly positive, $f_k\le ca$ with $c>0$, it asserts
+
+$$
+(n+1)\log f_k-\sum_r\log f_r-n\log c
+\le\sum_{i:\operatorname{Fin} n}\log\frac{a}{f(k.\mathrm{succAbove}\,i)}.
+$$
+
+It first gets $0<a$ from $0<f_k\le ca$, rewrites $\log f_k\le\log c+\log a$ by `Real.log_mul` and monotonicity, splits $\sum_r\log f_r$ at $k$ (`Fin.sum_univ_succAbove`), and writes the right-hand sum as $n\log a-\sum_i\log f(k.\mathrm{succAbove}\,i)$ via `Real.log_div`; `nlinarith` with $0\le n$ closes it ([lines 22–34](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L22-L34), `P.M23597 16–28`).
+
+[`linearIndependent_sumAndCoordinateForms`](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L36-L64) (`w925884`, `P.M23597 30–58`) says that omitting any one row $k$ leaves $n$ linearly independent forms $i\mapsto L_{k.\mathrm{succAbove}\,i}$.
+A relation with coefficients $g$ is extended by $0$ at $k$ (`Fin.insertNth`) to $G$.
+Evaluating at coordinate $j$ gives only the two nonzero entries of a row, hence $G_0+G_{j.\mathrm{succ}}=0$ for every $j$.
+If $k=0$ then $G_0=0$ by construction; if $k=s+1$ the case $j=s$ gives $G_0=0$ since $G_k=0$.
+Then every $G_{j.\mathrm{succ}}=0$, and pulling back along `succAbove` gives $g=0$.
+This is why `PlacewiseLinearIndependent` below needs no extra check at each place.
+
+[`sumAndCoordinateForms_dotProduct`](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L66-L73) (`w071443`, `P.M23597 60–67`) evaluates a row against the tail:
+$L_r\cdot x'=-x_0$ if $r=0$, and $L_r\cdot x'=x_r$ if $r=s+1$.
+The case $r=0$ is $\sum_jx_{j.\mathrm{succ}}=-x_0$, i.e. the zero-sum relation rewritten by `Fin.sum_univ_succ` and closed by `linear_combination`; the other case is `simp` with the definition of `sumAndCoordinateForms`.
+
+The main proof is [`zero_sum_frame_proximity_bound`](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L75-L270) (`w797762`, `P.M23597 69–264`).
+Every $x_r\ne0$: the singleton $\{r\}$ is nonempty and proper (its cardinality is $1\ne n+1$), so `NoVanishingSubsum` gives $x_r\ne0$ ([lines 78–85](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L78-L85), `P.M23597 72–79`).
+
+For each place choose a coordinate where the local norm of $x$ is attained, `infChoice w` and `finChoice v`, using `exists_eq_ciSup_of_finite`; a `choose` makes them functions ([lines 106–109](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L106-L109), `P.M23597 100–103`).
+The omitted index at $w$ (resp. $v$) will be this maximizer, and $f_\infty(w)=(\mathrm{infChoice}\,w).\mathrm{succAbove}$, $f_{\mathrm{fin}}(v)=(\mathrm{finChoice}\,v).\mathrm{succAbove}$.
+
+Two norm comparisons feed `log_sum_le_sum_log_div`.
+At an infinite place, $\|x\|_w\le n\|x'\|_w$: the $0$th term is $w(x_0)=w(-\sum_jx_{j.\mathrm{succ}})\le\sum_jw(x_{j.\mathrm{succ}})\le n\|x'\|_w$ by the triangle inequality, and a tail term is $\le\|x'\|_w\le n\|x'\|_w$ since $1\le n$ ([lines 114–128](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L114-L128), `P.M23597 108–122`).
+At a finite place the factor is $1$, not $n$: $v(x_0)\le\|x'\|_v$ by ultrametricity (`FinitePlace.add_le` and `max_le`, packaged as a `Finset.sum_induction`), and tail terms are $\le\|x'\|_v$ ([lines 129–143](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L129-L143), `P.M23597 123–137`).
+This $c=n$ versus $c=1$ is exactly why only the infinite places contribute the $-n\log n$ term.
+
+Let $U$ be the finite union of the multiplicative supports of the $v(x_r)$ (`FinitePlace.hasFiniteMulSupport`, using $x_r\ne0$); outside $U$ every $v(x_r)=1$ ([lines 144–152](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L144-L152), `P.M23597 138–146`).
+Let $P(v)$ say that the values $v(x_i)$ are not all equal, and put $T=U.\mathrm{filter}\,P$.
+If $\neg P(v)$ then $\|x\|_v=v(x_r)$ for every $r$, since the supremum is over a constant finite family ([lines 154–159](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L154-L159), `P.M23597 148–153`).
+Every $P(v)$ lies in $U$: outside $U$ all values are $1$.
+
+The returned triple is therefore $\langle T,f_\infty,f_{\mathrm{fin}},\text{independence},\log N(T)=\operatorname{logRadical2},\text{proximity}\rangle$ ([lines 165–168](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L165-L168), `P.M23597 159–162`).
+Independence at every place is the omitted-row lemma above, applied to the chosen maximizer.
+For the radical identity, $\log N(T)=\sum_{v\in T}\log N(v)$ (`Real.log_prod`, norms nonzero) and the `finsum` defining `logRadical2` restricts to $U$ and then to $T$ (`finsum_eq_sum_of_support_subset`, `Finset.sum_filter`), since off $T$ the `if` term is $0$ ([lines 169–179](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L169-L179), `P.M23597 163–173`).
+
+The proximity inequality is proved by logarithms.
+The product formula for each coordinate,
+$\sum_w w.\mathrm{mult}\log w(x_r)+\sum_{v\in U}\log v(x_r)=0$ (`prod_abs_eq_one`, restricted to $U$, then `Real.log_one`), is `hpf` ([lines 199–210](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L199-L210), `P.M23597 193–204`).
+Also $\log(\text{relative height of }x)=\sum_w w.\mathrm{mult}\log\|x\|_w+\sum_{v\in U}\log\|x\|_v$, by `finprod_eq_prod_of_mulSupport_subset` and `Real.log_mul`/`Real.log_prod` ([lines 191–198](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L191-L198), `P.M23597 185–192`).
+
+Write $e=\sum_{v\in U\setminus T}\log\|x\|_v$.
+Off $T$ one has $\|x\|_v=v(x_r)$, so $\sum_{v\in U}\log v(x_r)=\sum_{v\in T}\log v(x_r)+e$ and $\sum_{v\in U}\log\|x\|_v=\sum_{v\in T}\log\|x\|_v+e$ ([lines 211–218](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L211-L218), `P.M23597 205–212`).
+Hence `hpf` gives, per coordinate $r$, infinite logs $+\sum_T$ finite logs $=-e$; summing over the $n+1$ coordinates gives $-(n+1)e$ (`hSumCoordLogs`, [lines 255–262](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L255-L262), `P.M23597 249–256`).
+
+Now apply the ratio lemma at the maximizer.
+Infinite places give, with $c=n$ and $a=\|x'\|_w$,
+
+$$
+(n+1)\log\|x\|_w-\sum_r\log w(x_r)-n\log n
+\le\sum_i\log\frac{\|x'\|_w}{w(L_{(\mathrm{infChoice}\,w).\mathrm{succAbove}\,i}\cdot x')},
+$$
+
+using $w(L_r\cdot x')=w(x_r)$ (the minus sign at $r=0$ dies under $w$) ([lines 219–227](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L219-L227), `P.M23597 213–221`).
+Finite places give the same shape with $c=1$, so the $n\log c$ term is $0$ ([lines 228–236](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L228-L236), `P.M23597 222–230`).
+
+Weighting the infinite inequalities by $w.\mathrm{mult}\ge0$, using $\sum_w w.\mathrm{mult}=[K:\mathbb Q]$ (`InfinitePlace.sum_mult_eq`), and summing the finite ones over $T$ gives `hInfiniteLogDiff` and `hFiniteLogDiffLe` ([lines 237–254](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L237-L254), `P.M23597 231–248`).
+Unfolding `frameProximitySum` and `absoluteLogProjectiveHeight`, multiplying through by $d=[K:\mathbb Q]>0$, and substituting the height decomposition, `linarith` closes the goal from these two aggregates and `hSumCoordLogs` — the stray $e$ cancels ([lines 263–270](../Edition/P/Roth/Z/ZeroSumLocalFormSelection.lean#L263-L270), `P.M23597 257–264`).
+
 ## Compare the other rational statement
 
 The [rational part of the conjecture](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L272-L297) uses a different choice, $A=U(2,1,0)+U(3,1,0)$ with its own choice of the function $U$, and states $n>24+2A$.
