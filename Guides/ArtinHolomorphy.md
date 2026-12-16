@@ -538,8 +538,53 @@ Steps 1–3 collect the lemmas it calls, and steps 4–8 follow the two cases.
 
 For $\gamma\ne0$, the negative leading term therefore comes only from the two frequencies $\pm\gamma$, where the modulation $e^{\pm i\gamma u}$ cancels and leaves the full mass $W(0)=R$ next to $\varphi$ or $\overline\varphi$.
 At $t=0$ in this case, $R$ enters as a constant and disappears because $\sum_\sigma\theta_0(\sigma)=0$. When $\gamma=0$ all three frequencies coincide, and the nonconstant part $Rx$ survives in the single term.
-This passage uses the statement of `value_neg_eq_conj` and leaves its proof (`P.M87396 74–182`) for a later walkthrough.
-The second called lemma, `exists_target_spectral_bounds`, is not traced here either.
+**The conjugation symmetry (`P.M87396`).** The proof of `value_neg_eq_conj` (`P.M87396 74–182`)
+reads $\theta_\gamma(\sigma)$ as a residue. Write $g(s)=\sum_k c_{\sigma k}D_k'(s)/D_k(s)$ and
+$\rho=1/2+i\gamma$, so $\overline\rho=1/2-i\gamma$
+([the setup](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L80-L90), `P.M87396 75–85`).
+For every $z$, $(s-z)g(s)$ tends to $\sum_k c_{\sigma k}\operatorname{ord}_z(D_k)$ as $s\to z$ with
+$s\ne z$ ([the residue limit](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L91-L105),
+`P.M87396 86–100`). For a single factor the proof writes $D_k$ locally as $(s-z)^n$ times an
+analytic factor that does not vanish at $z$, so $(s-z)D_k'(s)/D_k(s)$ is $n$ plus a term that tends
+to $0$ ([`tendsto_mul_logDeriv_order`](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L18-L54),
+`P.M87396 13–49`). The order is finite because infinite order at a point would force $D_k$ to vanish identically,
+against the record hypothesis `hNonvanish` at $s=2$.
+
+Conjugation is first checked where the prime-power series converges. For $\Re s>1$, the record
+field `seriesHasSum` gives the series at $s$ and at $\overline s$. Each term at $\overline s$ is
+the conjugate of the term at $s$ because the prime-power coefficient is real and conjugation commutes with the power of the positive real base
+([`prime_power_term_conj`](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L57-L67),
+`P.M87396 52–62`). Uniqueness of the sum, plus conjugation of the pole term $1/(|G|(s-1))$, gives
+$g(\overline s)=\overline{g(s)}$
+([conjugation on the half-plane](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L106-L122),
+`P.M87396 101–117`).
+
+Analytic continuation moves this identity to the critical line. Let $P(s)=\prod_k D_k(s)$, and let
+$N(s)$ be the sum over $k$ of $c_{\sigma k}D_k'(s)\prod_{j\ne k}D_j(s)$. Where no $D_k$ vanishes,
+$N(s)=g(s)P(s)$
+([the numerator identity](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L123-L132),
+`P.M87396 118–127`). Both $N$ and $P$ are differentiable, and so are their conjugate twists
+$s\mapsto\overline{N(\overline s)}$ and $s\mapsto\overline{P(\overline s)}$
+([differentiability](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L133-L144),
+`P.M87396 128–139`). The two sides of $\overline{N(\overline s)}P(s)=N(s)\overline{P(\overline s)}$
+are therefore analytic. They agree near $s=2$, where $\Re s>1$ and the half-plane identity
+applies, so they agree everywhere
+([analytic continuation](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L145-L156),
+`P.M87396 140–151`). Near $\overline\rho$, with $s\ne\overline\rho$, every $D_k$ is eventually
+nonzero, since its order there is finite, and the same holds at $\overline s$ near $\rho$.
+Cancelling the nonzero factors $P(s)$ and $\overline{P(\overline s)}$ gives
+$g(s)=\overline{g(\overline s)}$ on a punctured neighbourhood of $\overline\rho$
+([cancellation](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L157-L175),
+`P.M87396 152–170`).
+
+The residue limit at $\overline\rho$ now has two values. Directly, it is
+$\theta_{-\gamma}(\sigma)$. Through the identity just proved, it is the conjugate of the residue
+limit at $\rho$, which is $\overline{\theta_\gamma(\sigma)}$. Uniqueness of limits gives the
+stated equality
+([the limit comparison](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L176-L187),
+`P.M87396 171–182`). The record fields `hDifferentiable`, `hNonvanish` and `seriesHasSum` are used
+as hypotheses here. Their own proofs are not traced in this passage. The second called lemma,
+`exists_target_spectral_bounds`, is not traced here either.
 
 ## Filling in the removable singularities
 
@@ -832,7 +877,7 @@ The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity a
 
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
-- The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
+- The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package). Its input `w055356` (`P.M87396:72–73`) is traced in the same passage.
 - The arithmetic estimate `w285283` and the proof that the Frobenius share satisfies the share-system hypothesis (both definitions, `w883580.w761053` and `w883580.w909312`, are [traced above](#on-the-critical-line), with hypotheses at `P.M71019:22`, `P.M29129:89`).
 - The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
