@@ -379,13 +379,24 @@ $$
 
 ## Why a prime estimate can rule out zeros
 
-**1. Continue each weighted series.** Write $R_i(z)$ for the Laplace transform of $S_i-\ell_i$. The norm of the integrand is $|S_i(t)-\ell_i|e^{-\Re(z)t}$, so `P.M85263:28-58` gives holomorphy on $\Re z>-\delta$. For $D=D_{a_i,1/n}$ and $P$ formed as above with this $D$, put $B(z)=(1-z)(2-z)(3-z)$. Since $B(z)M(z)=24$, solving for $z\widehat D(z)$ gives
+**1. Continue each weighted series.** Write $R_i(z)$ for the Laplace transform of $S_i-\ell_i$. The norm of the integrand is $|S_i(t)-\ell_i|e^{-\Re(z)t}$, so `P.M85263:28-58` gives holomorphy on $\Re z>-\delta$. For $D=D_{a_i,1/n}$ and $P$ formed as above with this $D$, put $B(z)=(1-z)(2-z)(3-z)$. Away from $1,2,3$ we have $B(z)M(z)=24$. The [kernel calculation](../Edition/P/ZeroEstimates/A/AnalyticContinuationOfWeightedPrimeSeries.lean#L97-L120) in `w458222` (`P.M85263:91-114`) clears the denominators in $B(z)P(z)$ to give the polynomial
 
 $$
-V(z)=\frac{B(z)(\ell_i+zR_i(z))+zB(z)P(z)}{24}.
+Q(z)=12\widehat D(1)(2-z)(3-z)-24\widehat D(2)(1-z)(3-z)+12\widehat D(3)(1-z)(2-z).
 $$
 
-Expand $BP$ as a polynomial. Continuity fills in $1,2,3$ (`P.M85263:91-148`). Then `P.M85263:149-179` and `P.M64602:13-30` give the holomorphic function $s^2V(s-1)+(s+1)/n$ on $\Re s>1-\delta$, equal for $\Re s>1$ to
+**Why treat zero separately?** On $\Re z>0$, [`hLaplaceDEqG`](../Edition/P/ZeroEstimates/A/AnalyticContinuationOfWeightedPrimeSeries.lean#L121-L138) identifies $\widehat D(z)$ with
+$G(z)=(B(z)(\ell_i/z+R_i(z))+Q(z))/24$.
+At $j=1,2,3$ only one term in $Q$ survives, giving $Q(j)=24\widehat D(j)$. Lean gets equality at all three points in one step. [`w317881`](../Edition/P/ZeroEstimates/A/AnalyticContinuationOfWeightedPrimeSeries.lean#L18-L32) (`P.M85263:12-26`) shows that the functions agree eventually in each punctured neighbourhood, then uses uniqueness of the limit.
+
+Zero lies outside that half-plane. To cross it, [the proof defines](../Edition/P/ZeroEstimates/A/AnalyticContinuationOfWeightedPrimeSeries.lean#L139-L154)
+
+$$
+V(z)=\frac{B(z)(\ell_i+zR_i(z))+zQ(z)}{24}.
+$$
+
+This formula is holomorphic on $\Re z>-\delta$ and gives $V(0)=\ell_i/4$. The identity $V(z)=z\widehat D(z)$ is needed only for $\Re z>0$, so the argument never assumes convergence of the integral defining $\widehat D$ at zero.
+Then `P.M85263:149-179` and `P.M64602:13-30` give the holomorphic function $s^2V(s-1)+(s+1)/n$ on $\Re s>1-\delta$, equal for $\Re s>1$ to
 
 $$
 \sum_p a_i(p)(\log p)p^{-s}-\frac{1/n}{s-1}.
