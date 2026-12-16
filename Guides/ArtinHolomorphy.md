@@ -707,6 +707,26 @@ Proof walk-through of `w184098` (`P.M71019:22`):
    At the call site $A$ is `D.w502354` and $B$ is the scale $R$ from step 7.
    Step 11 supplies the bound on $Z'$, and the conclusion is the $\kappa R^2/4$ cross term used in step 12.
 4. First choose `e2` using `D.w395792` at scale `w873201/(4(C0(1+|γ|))²)`. Next choose an integer `m > max 4 (1/e2)`, so `1/m ≤ e2`. Only now is the second scale `w873201/(4(C0 m)²)` fixed. Use it to choose `e1` (`P.M71019:32–43`).
+   The choice uses [`energy_small_of_fourier_decay`](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L149-L152) (`D.w395792`, in `P.M06171`).
+   Given a tolerance $\eta>0$, it produces a threshold $\varepsilon_0>0$ with this property.
+   For every $0<\varepsilon\le\varepsilon_0$, every $M\ge0$, every $T\in\mathbb R$, every $0<\delta\le1$ and every family $F$ whose truncated transforms obey $\|\widehat F_\tau(t)\|\le M\varepsilon$ and, for $t\ne0$, $\|\widehat F_\tau(t)\|\le M/|t|$, the energy `D.weightedL2Energy T δ F` is at most $\operatorname{ofReal}(\eta M^2)$.
+   The proof splits the frequency line into unit intervals $(n,n+1]$ for integers $n$.
+   On one interval the two transform bounds combine into a single squared bound.
+   If $\varepsilon|t|\le1$ the first bound gives the estimate, and if $\varepsilon|t|>1$ the second bound does ([two bounds](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L108-L130)).
+   The result is $\|\widehat F_\tau(t)\|^2\le M^2\cdot 2\varepsilon^2/(1+\varepsilon^2t^2)$.
+   On $(n,n+1]$ the shifted quantity $\max(|n|-1,0)$ is at most $|t|$ ([shift](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L36-L43)), so $t^2$ in the denominator can be replaced by $\max(|n|-1,0)^2$.
+   Summing over $\tau$ gives a factor $|G|$ ([interval bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L170-L181)).
+   For each fixed index $k$, the integral of the absolute weight over the interval is at most $\max(C,1)\log(2+|n|)$.
+   Here $C$ comes from the record bound `D.exists_logDeriv_bound`, used by statement only ([weight bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L193-L197)).
+   So one interval contributes at most $|G|M^2\max(C,1)$ times the term $2\varepsilon^2\log(2+|n|)/(1+\varepsilon^2\max(|n|-1,0)^2)$ ([per-interval bound](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L187-L220)).
+   The series of these terms over $n$ tends to $0$ as $\varepsilon\to0$.
+   For $\varepsilon^2\le1$ each term is at most $2\log(2+|n|)/(1+\max(|n|-1,0)^2)$ ([domination](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L54-L57)), and that dominating series converges because its terms are at most $40|n|^{-3/2}$ for $|n|\ge1$ ([summable](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L84-L92)).
+   Dominated convergence then gives the limit ([limit](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L94-L106)).
+   The threshold $\varepsilon_0$ is chosen so the series is below $\eta/(|\mathrm{idx}|\cdot|G|\max(C,1)+1)$ ([choice](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L156-L165)).
+   Summing the interval bounds over $n$ ([sum over intervals](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L221-L234)) and then over the index set ([final sum](../Edition/P/Zeta/S/SmallEnergyFromFourierDecay.lean#L242-L249)) gives the stated energy bound.
+   At the two calls (`P.M71019:33,43`) $\eta$ is first `w873201/(4(C0(1+|γ|))²)`, which fixes `e2`, and then `w873201/(4(C0 m)²)`, which fixes `e1`.
+   Step 11 (`P.M71019:94–99`) first applies the $e_1$ estimate to `w047994` with $M=C_0mR$ and $\varepsilon=\min(e_1,1/(4m))$. It then applies the $e_2$ estimate to `w260135` with $M=C_0(1+|\gamma|)R$ and $\varepsilon=1/m$.
+   Each application gives an error energy of at most `w873201/4·R²`.
 5. Instantiate the package at `m` and `min e1 (1/(4m))` to get `K0, A', C1, hK`; `w760272` supplies the prime-sum lower-bound data at `K0`, and `w783792` fixes the shift thresholds (`P.M71019:45–48`).
    The prime-sum data comes from [`exists_explicit_formula_comparison`](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L136-L139) (`w760272`, `P.M99978:130–133`).
    Given the share system and the cutoff $K_0$, it produces one constant $C$ that works for every $T>0$, every $\delta\ge0$ and every nonnegative family $F$ with the bounded-variation and support condition.
@@ -791,7 +811,6 @@ The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity a
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
-- The record-level approximation lemma `D.w395792`, called at `P.M71019:33`.
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
