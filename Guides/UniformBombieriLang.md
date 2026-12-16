@@ -6708,6 +6708,451 @@ The estimates in [P.M99382 9–23](https://github.com/Deicyde/alpoge-dec14/blob/
 
 See the [reading proof](../Edition/P/UniformPoints/S/SectionDefectClosureProperties.lean#L179-L236) and [growth assembly](../Edition/P/UniformPoints/G/GradeFunctionGrowthBounds.lean#L14-L28).
 
+### Local order criteria and the ramification weights for descent
+
+Two local comparison inputs enter the global proof at P.M22716 41–42.
+The first, w916509, tests a weighted determinant bound using a corrected field element and its natural valuation order.
+The second, w224452, transports the regular determinant bounds from a finite Galois extension to weighted bounds on the original field.
+The weights in the second result are obtained from ramification indices, rather than chosen arbitrarily to satisfy the local tests.
+We follow the two computations separately, retaining the local dichotomy in each.
+
+#### The monomial alternative at a discrete place
+
+Use a characteristic-zero field extension $K/k$ with a finite frame $(z,D)$ as in w387038.
+Fix a discrete valuation subring $O$ over $k$, and write $v_O$ for its intrinsic multiplicative valuation.
+For a finite tuple $h$, write $J_D(h)=w707046(D,h)$ for its Jacobian determinant.
+The monomial alternative w239808 in [P.M99919 13–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99919.lean#L13-L77) begins with an adapted tuple $v$ whose distinguished coordinate $v_i=\pi$ is a uniformizer.
+Suppose the entries $h_j$ belong to $O$, and suppose natural numbers $a_j$ satisfy $v_O(h_j)=v_O(\pi)^{a_j}$.
+The conclusion is the disjunction
+$$
+v_O(J_D(h))\le v_O\left(J_D(v)\prod_j h_j\right)
+$$
+or the existence of an adapted tuple $y$ with distinguished index $i_0$, satisfying
+$$
+y_{i_0}=h_{i_0},\qquad
+y_j=h_j^{a_{i_0}}/h_{i_0}^{a_j}\quad(j\ne i_0).
+$$
+At this stage the $h_j$ are not assumed to form a transcendence basis.
+Their nonvanishing follows instead from the positive value of the uniformizer and the equations for their values.
+
+The adapted frame theorem w537204 gives the frame $E$ dual to $v$, the determinant transformation, and integrality of derivatives of elements of $O$ in this frame.
+The adapted-basis theorem gives the ground-field inclusion and the determinant estimate for this frame.
+Since the value of $\pi$ is positive, every power of it is positive, and hence $h_j\ne0$ for every $j$.
+The determinant transformation gives $J_D(h)=J_D(v)J_E(h)$.
+If the first alternative in the disjunction fails, the inequality $v_O(J_E(h))\le v_O(\prod_jh_j)$ must fail too.
+Indeed multiplication by $v_O(J_D(v))$ would otherwise give the first alternative.
+We work with this failure in the adapted frame.
+
+If every $a_j$ were zero, all $h_j$ would have value one.
+The derivative-closure property would make the matrix of their derivatives in $E$ integral.
+Its determinant would have value at most one by the integral determinant estimate.
+The product of the $h_j$ would have value one as well.
+This contradicts the failed inequality.
+Therefore some index $i_0$ satisfies $a_{i_0}\ne0$.
+Choose one such index; the proof does not require an index of maximal or minimal positive order.
+
+Define $y$ by the displayed power ratios and by retaining $h_{i_0}$ at the distinguished index.
+For $j\ne i_0$, the numerator and denominator have equal positive value, since
+$$
+a_j a_{i_0}=a_{i_0}a_j.
+$$
+Thus $v_O(y_j)=1$.
+The distinguished coordinate belongs to $O$ by assumption on $h$, and its value is strictly below one because $a_{i_0}>0$.
+In particular every entry of $y$ is integral.
+The remaining work is to prove the basis and polynomial unit conditions, not merely to check the values of the entries individually.
+
+#### The Jacobian of the ratio tuple
+
+For the determinant computation in P.M99919 37–60, introduce
+$$
+s_{i_0}=1,\qquad s_j=y_j a_{i_0}/h_j\quad(j\ne i_0).
+$$
+For a nonzero field element $c$ and a natural $b$, differentiation gives
+$$
+E_\ell(c^b)=c^b\,b\,E_\ell(c)/c.
+$$
+The proof treats $b=0$ first and uses the Leibniz power identity and the nonzero denominator in the successor case.
+Apply this identity and the quotient rule to the coordinates of $y$.
+For $j\ne i_0$ one gets
+$$
+E_\ell(y_j)=s_j E_\ell(h_j)
+ -\frac{y_j a_j}{h_{i_0}}E_\ell(h_{i_0}).
+$$
+For the distinguished coordinate, $E_\ell(y_{i_0})=E_\ell(h_{i_0})$.
+Transpose the derivative matrices so that the coordinate index is the row index.
+After scaling the rows of the old matrix by $s_j$, the new matrix differs only by adding multiples of the distinguished row to the other rows.
+The determinant identity for these row operations is valid also when there is only one coordinate.
+Transposition leaves determinants unchanged.
+Consequently
+$$
+J_E(y)=\left(\prod_j s_j\right)J_E(h).
+$$
+The product of the $s_j$ times the product of the $h_j$ has value $v_O(h_{i_0})$.
+For each nondistinguished factor, $s_jh_j=y_ja_{i_0}$, which has value one.
+Here $a_{i_0}$ is nonzero in the characteristic-zero ground field, and its value is one since the valuation is over $k$.
+For the distinguished factor, $s_{i_0}h_{i_0}=h_{i_0}$.
+This also proves that the value of the product of the $s_j$ is positive.
+If $v_O(J_E(y))\le v_O(h_{i_0})$, the two determinant/product identities and cancellation of that positive value would imply $v_O(J_E(h))\le v_O(\prod_jh_j)$.
+That contradicts the failed inequality.
+Hence the new tuple satisfies the strict estimate
+$$
+v_O(J_E(y))>v_O(h_{i_0}).
+$$
+In particular its Jacobian is nonzero.
+
+The source proves algebraic independence directly using the polynomial induction w451839.
+A nonzero constant does not evaluate to zero in the field.
+For the derivative step, replace the coordinate at an index $j$ by the evaluation of a polynomial whose relevant partial derivative evaluates to one.
+The determinant identity w292125 identifies the resulting determinant with the original determinant times that evaluated partial derivative.
+If the polynomial evaluates to zero, the replaced coordinate is zero and its derivative column vanishes.
+This contradicts the nonzero determinant established above.
+The polynomial induction therefore excludes all nonzero polynomial relations.
+The cardinality of the tuple equals that of the original transcendence basis, since the index type is unchanged.
+The finite-cardinality criterion for transcendence bases makes this algebraically independent tuple a transcendence basis.
+This is the first component of adaptedness for $y$.
+
+It remains to verify the valuation-one property for nonzero polynomials using only the nondistinguished variables.
+Apply the same polynomial induction, now restricted to the indices other than $i_0$.
+A nonzero constant has value one because the valuation contains the ground field.
+In the derivative step let $P$ have its relevant partial derivative at index $j\ne i_0$ evaluating to one.
+Its evaluation at $y$ is integral, since all the coefficients and coordinates are integral.
+If its value is not one, the value is strictly below one.
+By maximality of the uniformizer value it is at most $v_O(\pi)$.
+Replace $y_j$ by this evaluation.
+The determinant identity again says that the new Jacobian equals $J_E(y)$.
+The adapted-frame determinant estimate for the modified tuple gives
+$$
+v_O(\pi)\,v_O(J_E(y))
+ \le v_O\left(\prod_{\ell\ne j}y_\ell\cdot P(y)\right).
+$$
+Only the distinguished factor and the replaced coordinate can have value below one in this product.
+Thus the right side is at most $v_O(h_{i_0})v_O(\pi)$.
+Cancel the positive value of $\pi$.
+The conclusion contradicts the strict estimate for $J_E(y)$.
+This verifies the polynomial unit property and completes w239808.
+It is important that the original proof proves adaptedness after the determinant computation; equal values of individual monomial ratios do not by themselves give adaptedness.
+See [the monomial alternative](../Edition/P/UniformPoints/L/LocalJacobianAndOrderCriteria.lean#L18-L82).
+
+#### The exact order of the corrected element
+
+The natural order w875373 in [P.M33025 17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33025.lean#L17) is the supremum of the natural $b$ for which $v_O(x)\le v_O(\pi)^b$ for every uniformizer $\pi$.
+The helper w006822 of [P.M99919 79–81](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99919.lean#L79-L81) proves that if $v_O(x)=v_O(\pi)^a$, this supremum is $a$.
+For any other uniformizer its value is at least that of $\pi$, by the defining maximality condition.
+Hence $a$ is in the set defining the supremum.
+Conversely, if $b$ belongs to that set, apply its defining inequality at $\pi$.
+Because $0<v_O(\pi)<1$, the power inequality gives $b\le a$.
+Thus $a$ is the greatest element of the set.
+This argument does not require assigning an infinite integer order to zero.
+
+The predicate v904517 of [P.M33025 23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33025.lean#L23) is the existence of the adapted power-ratio tuple, now using these intrinsic natural orders.
+The local bound w056814 is at line 26.
+For a frame $h,D'$ with all $h_j$ integral at $O$, a field element $g$, and $e\ne0$, put
+$$
+G=g\left(\frac{\prod_jh_j}{J_D(h)}\right)^m/e.
+$$
+The basis property gives $h_j\ne0$, and the frame-change theorem gives $J_D(h)\ne0$.
+Write $r=m\lceil/\rceil\mu(O)$, which satisfies $r\le m$.
+The theorem w916509 of [P.M33025 37–39](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33025.lean#L37-L39) has two conditional clauses.
+If v904517 fails, $G\in O$ implies the weighted bound.
+If v904517 holds, there is a valuation-preserving bound for every logarithmic derivation $h_jD'_j$, and the weighted bound is equivalent to $G\in O$ together with $r\le w875373(O,G)$ when $G\ne0$.
+The order condition is conditional on nonvanishing even though the integrality condition is not.
+Neither clause says that integrality alone is sufficient in the second case.
+
+The local computation w017091 in [P.M99919 99–166](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99919.lean#L99-L166) first takes an arbitrary natural-order function with the power-identification property of w006822.
+Choose a uniformizer $\varpi$ and the factorization of nonzero integral elements into a unit times a power of $\varpi$.
+For any uniformizer $\pi$ the two uniformizer values agree by maximality.
+It follows that every nonzero $x\in O$ satisfies $v_O(x)=v_O(\pi)^{\operatorname{ord}(x)}$ for the given order function.
+In particular this holds for all the entries of $h$.
+
+When v904517 fails, use w999701 at $O$.
+If every field element has the degree-one determinant bound, apply it to $J_D(h)/\prod_jh_j$.
+Otherwise w999701 supplies an adapted tuple with its distinguished coordinate a uniformizer.
+Apply w239808 using the orders of the entries of $h$ just obtained.
+Its power-ratio alternative is excluded by failure of v904517.
+Its determinant alternative therefore gives the degree-one bound for $J_D(h)/\prod_jh_j$, with that adapted tuple as witness.
+Raise this bound to degree $m$.
+For any uniformizer $\pi$, multiply the tested element by $G\pi^{m-r}e$.
+If $G\in O$, the multiplier has value at most $v_O(e)$ because $\pi^{m-r}$ has value at most one.
+The multiplicative bound rule gives a degree-$m$ bound with factor $v_O(e)$.
+Cancel the reciprocal determinant factors, the nonzero $e$, and the nonzero product of the entries of $h$ in the tested element.
+The result is the weighted determinant bound for $g\pi^{m-r}$.
+This proves the first clause for every uniformizer.
+
+Now suppose v904517 holds, with adapted tuple $y$ and distinguished index $i_0$.
+For a fixed $i$ use the derivation $\delta=h_iD'_i$.
+For every $j$, the quotient $\delta(h_j)/h_j$ is zero or one by duality.
+For each nondistinguished coordinate the quotient-rule identity w213559 at P.M99919 83–91 gives
+$$
+\delta(y_j)=y_j\left(
+ a_{i_0}\frac{\delta(h_j)}{h_j}
+ -a_j\frac{\delta(h_{i_0})}{h_{i_0}}\right).
+$$
+The factor $y_j$ is integral by adaptedness.
+All the other terms of this expression are integral, so the derivative is integral.
+For the distinguished coordinate $y_{i_0}=h_{i_0}$, the corresponding logarithmic quotient is also zero or one.
+The coordinate is nonzero and has value below one.
+The extension theorem w872861 applied to this adapted tuple now gives
+$$
+v_O(h_iD'_i c)\le v_O(c)
+$$
+for all field elements $c$.
+This is the additional differential conclusion of the second clause of w916509.
+
+#### Equality of the two local Jacobian comparisons
+
+Fix a uniformizer $\pi$ at $O$.
+Replace $y_{i_0}$ by $\pi$ to obtain an adapted tuple $v$ using the adapted-basis theorem.
+Take its dual frame $E$.
+For clarity, denote the following values in the one value group at $O$ by
+$$
+p=v_O(\pi),\quad H=v_O(\prod_jh_j),\quad
+J=v_O(J_D(h)),\quad U=v_O(J_D(v)).
+$$
+The quantities $p,H,J$ are positive by the relevant nonvanishing.
+The key identity proved at P.M99919 147–157 is
+$$
+UH=Jp.
+$$
+For one inequality, apply the determinant estimate to the matrix with entries $h_iD'_i(v_j)/v_j$.
+They are integral by the logarithmic derivative bounds and nonvanishing of all coordinates of $v$.
+Its determinant has value at most one.
+The determinant scaling formula gives
+$$
+H\,v_O(J_{D'}(v))\le v_O(\prod_jv_j)\le p.
+$$
+The last inequality uses integrality of every nondistinguished coordinate and $v_{i_0}=\pi$.
+Multiply by $J$ and use the frame-change identity to obtain $UH\le Jp$.
+For the other inequality, use the adapted-frame determinant estimate for $E$ on the integral tuple $h$.
+It gives $p\,v_O(J_E(h))\le H$.
+Multiply by $U$ and apply the frame transformation $J_D(h)=J_D(v)J_E(h)$.
+This proves $Jp\le UH$.
+Both comparisons use the original determinant estimates, rather than identifying the valuations of all determinants without proof.
+
+Write $m=r+t$ using $r\le m$.
+The local Jacobian criterion w931621 at the adapted tuple $v$ says that the bound for $g\pi^{m-r}$ with factor $v_O(e)$ is equivalent to
+$$
+v_O(g)p^t\le v_O(e)U^{r+t}.
+$$
+The ordered-group identity w011199 at P.M99919 93–97 uses $U(H/J)=p$.
+Multiply the inequality by $(H/J)^{r+t}$, which is positive.
+Cancel the positive factor $p^t$ and divide by $v_O(e)>0$.
+The resulting inequality is precisely
+$$
+v_O(G)\le p^r.
+$$
+Every operation is reversible under the nonvanishing hypotheses.
+This proves the equivalence separately for each uniformizer.
+
+If the weighted bound holds for all uniformizers, apply the equivalence at the chosen $\varpi$.
+Since its value is less than one, the resulting inequality gives $G\in O$.
+If $G\ne0$, the factorization identifies its value with $v_O(\varpi)^{\operatorname{ord}(G)}$.
+Comparison of powers of a value strictly below one gives $r\le\operatorname{ord}(G)$.
+Conversely, suppose the integrality and the conditional order bound hold.
+For $G=0$, the needed valuation inequality is immediate.
+For $G\ne0$, apply the factorization with any uniformizer and use the inequality of the exponents to obtain $v_O(G)\le p^r$.
+The local equivalence then gives the bound at that uniformizer.
+This completes w017091 without taking an order of a zero element.
+
+Finally w189195 at P.M99919 168–171 proves the inequality $m\lceil/\rceil\mu\le m$.
+For $\mu=0$ it follows from the natural-number division convention.
+For positive $\mu$, the ceiling-division characterization reduces it to $m\le\mu m$.
+The assembly w725579 in [P.M32040 7–9](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32040.lean#L7-L9) supplies w017091 with the actual natural-order function, w006822, and this inequality for $r$.
+This is exactly w916509.
+See [the local order criterion](../Edition/P/UniformPoints/L/LocalJacobianAndOrderCriteria.lean#L84-L176) and [its assembly](../Edition/P/UniformPoints/L/LocalValuationInputAssembly.lean#L12-L14).
+
+#### Extending and restricting discrete places
+
+We turn to the descent statement w224452 in [P.M33133 24–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33133.lean#L24-L25).
+The hypotheses include the Galois extension $N/K$ from w139441 and the frame $D$ on the image of a tuple $z$ from $K$.
+The conclusion provides a dual frame $D_0$ for $z$ over $k$ in $K$ and a positive natural weight $\mu$ on valuation subrings of $K$.
+For every finite tuple $x$ in $K$, integer $c$, degree $m$ and $g\in K$, the weighted global bound for $D_0,\mu$ with factor $H_x^c$ is equivalent to the ordinary global bound for $D$ on the images, with factor $H_{\bar x}^c$.
+The same $\mu$ must work for all these inputs.
+Its construction uses the local ramification comparison in P.M70366.
+
+The first helper w074524 in [P.M70366 15–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70366.lean#L15-L26) starts with a discrete valuation ring $V$ of $K$ and a Dedekind domain $B$ with fraction field $N$.
+The compatible ring map from $V$ to $B$ carries a chosen irreducible $\pi_0$ into a prime $P$ lying over the maximal ideal of $V$.
+The image of $\pi_0$ in $N$ is nonzero by injectivity of the field map.
+Therefore $P$ is nonzero.
+The associated height-one prime of $B$ supplies a discrete valuation of $N$.
+Its valuation subring $O$ contains the image of $V$ because every element of $B$ has value at most one at that prime.
+The comap of $O$ to $K$ is not the whole field.
+Otherwise $\pi_0^{-1}$ would have value at most one, contradicting the value strictly below one of the image of $\pi_0$.
+The maximality of a discrete valuation subring among proper valuation overrings now gives $O\cap K=V$.
+Here the intersection denotes comap along the field embedding, not a comparison of the underlying value-group types.
+
+For a finite separable extension $N/K$, take $B$ to be the integral closure of $V$ in $N$.
+It is a Dedekind domain with fraction field $N$ by the imported finite-extension theorems.
+Lying over supplies a maximal ideal of $B$ over the maximal ideal of $V$.
+Apply w074524 to this ideal and the canonical algebra map.
+This is v834982 at P.M70366 28–33, giving a discrete extension of every discrete place downstairs.
+
+Conversely v586620 at P.M70366 35–43 restricts a discrete place $O$ of an algebraic extension $N/K$ over $k$.
+The valuation-subring restriction theorem says the comap is either discrete or the whole field.
+If the whole field $K$ were contained in $O$, algebraicity of $N/K$ would imply integrality of every element of $N$ over $O$.
+In particular the inverse of a uniformizer of $O$ would be integral over $O$.
+Since valuation rings are integrally closed in their fraction field, it would belong to $O$.
+This contradicts its value strictly greater than one.
+Thus the comap is discrete.
+It contains the image of $k$ by the scalar-tower identity and the over-$k$ condition on $O$.
+
+At a discrete valuation ring, w951349 at P.M70366 45–47 expresses the value of any nonzero element of value below one as a strictly positive natural power of the value of a chosen uniformizer.
+This follows from the uniformizer factorization with an exponent of the form $a+1$.
+The next lemma v116123 extends the assertion to all nonzero field elements using integer powers.
+For an element of value below one, take the positive exponent just obtained.
+For value one take exponent zero.
+For value above one, apply the positive exponent result to its inverse, and negate the exponent.
+The result is a value identity, not a choice of a unit factor in the field.
+See [the place extension and order lemmas](../Edition/P/UniformPoints/R/RamificationAndValuationBounds.lean#L20-L58).
+
+#### The ramification exponent in the determinant bound
+
+The two ordered arithmetic lemmas w868153 and w365333 in [P.M70366 54–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70366.lean#L54-L68) prepare the local comparison.
+For $0<p<1$, $J>0$ and integer exponents $a,b$, cancellation of $J^m$ gives
+$$
+J^mp^a\le (Jp^b)^m\quad\Longleftrightarrow\quad bm\le a.
+$$
+The reversal of order comes from the base $p<1$ and is valid for integer, not just natural, powers.
+For a positive natural $e$, the ceiling-division characterization gives
+$$
+(1-e)m\le en
+\quad\Longleftrightarrow\quad
+0\le n+(m-m\lceil/\rceil e)
+$$
+for $n\in\mathbb Z$.
+In the source, first establish $m\lceil/\rceil e\le m$ to rewrite the cast of the natural subtraction.
+In the forward direction, the integer inequality implies $n+m\ge0$.
+Represent this integer by a natural $t$.
+Then $m\le et$, so the ceiling quotient is at most $t=n+m$.
+In the reverse direction, multiply the lower bound on $n+m$ by $e$ and use $m\le e(m\lceil/\rceil e)$.
+These two implications prove the exact exponent without replacing ceiling division by real division.
+
+The local theorem v807956 in [P.M70366 75–120](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70366.lean#L75-L120) compares two discrete places $O$ upstairs and $V$ downstairs with $O\cap K=V$.
+Choose uniformizers $\pi$ and $\pi_0$ respectively and a positive $e$ such that
+$$
+v_O(\bar\pi_0)=v_O(\pi)^e.
+$$
+An overbar indicates the field embedding into $N$.
+The desired equivalence is between the degree-$m$ bound with factor one for $\bar g$ at $O$ and the degree-$m$ bound with factor one for $g\pi_0^{m-m\lceil/\rceil e}$ at $V$.
+First restrict the discrete place by v586620.
+The uniqueness of extension of derivations in the algebraic characteristic-zero extension gives compatibility of the derivative matrices for tuples from $K$.
+Applying the determinant to this entrywise compatibility gives $J_D(\bar w)=\overline{J_{D_0}(w)}$.
+
+Apply the dichotomy w999701 at the downstairs place.
+If all elements have the degree-one bound, treat degree zero separately.
+In degree zero the two bounds simply assert the respective valuation inequalities with factor one.
+The twisting exponent is zero.
+Comparison of valuations under comap identifies these inequalities.
+For degree $m+1$, the product of a degree-$m$ bound for one and a degree-one bound for any given element yields a degree-$m+1$ bound downstairs.
+The original degree-one bounds give both of these factors, by taking powers as necessary.
+In particular the twisted element on the downstairs side has the desired bound.
+To get the upstairs bound for $\bar g$, map a witness tuple for $g$ downstairs to $N$.
+The comap identity gives integrality of the mapped tuple at $O$.
+The determinant compatibility and comparison of valuations give the required bound there.
+Thus both sides of the equivalence hold in this branch for positive degree.
+
+In the other branch let $w$ be the adapted tuple downstairs with distinguished coordinate $w_i$ a uniformizer.
+Its image in $N$ is adapted at $O$: the basis ascends through the algebraic extension and the polynomial unit conditions follow by comap.
+Its distinguished coordinate has value strictly below one.
+Replace that coordinate upstairs by $\pi$ using the adapted-basis theorem.
+Choose the frames dual to the mapped tuple and to this updated tuple.
+The logarithmic specialization input w938007 compares the derivative of the old distinguished coordinate in the updated frame with a nonzero natural scalar.
+More precisely, the difference between the ratio of the scaled derivative and that natural scalar has value below one.
+The natural scalar has value one because it is nonzero in the characteristic-zero ground field and its inverse is also in the ground field.
+The nonarchimedean equality for a difference of value below one therefore makes the scaled derivative ratio have value one.
+The old distinguished coordinate has value $v_O(\pi)^e$: downstairs $w_i$ and $\pi_0$ have equal uniformizer values, and equality of values transfers under comap.
+Solving the ratio identity gives value $v_O(\pi)^e/v_O(\pi)$ for the derivative of the old distinguished coordinate in the updated frame.
+The change-of-frame determinant identity then yields the determinant value
+$$
+v_O(J_D(\bar w[i\mapsto\pi]))
+ =v_O(\overline{J_{D_0}(w)})\,v_O(\pi)^{1-e}.
+$$
+The exponent here is an integer and can be negative.
+The determinant of the original frame on the downstairs tuple is nonzero by the basis property.
+The determinant comparison is applied to the updated adapted tuple upstairs and the original adapted tuple downstairs.
+
+If $g=0$, both local bounds hold directly.
+Otherwise use v116123 on the nonzero element $g/J_{D_0}(w)^m$ downstairs.
+For some integer $n$ this gives
+$$
+v_V(g)=v_V(J_{D_0}(w))^m v_V(\pi_0)^n.
+$$
+By comparison under comap, the analogous equality holds upstairs for the images of these elements.
+Using the ramification identity, the final factor upstairs is $v_O(\pi)^{en}$.
+The adapted determinant criterion upstairs, the determinant update formula, and w868153 turn the upstairs bound into $(1-e)m\le en$.
+The adapted determinant criterion downstairs turns the twisted bound into $0\le n+(m-m\lceil/\rceil e)$.
+By w365333 these are equivalent.
+This proves v807956, with the exact correction dictated by ramification at the two places.
+See [the ramification comparison](../Edition/P/UniformPoints/R/RamificationAndValuationBounds.lean#L59-L125).
+
+#### Height factors and the global minimum of ramification indices
+
+The theorem v044035 in [P.M70366 122–160](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70366.lean#L122-L160) assembles the global equivalence.
+The image of $z$ is a transcendence basis upstairs, so $z$ is a transcendence basis downstairs.
+The downstairs field is finitely generated by the descent theorem for the finite generation hypothesis.
+Choose its dual frame $D_0$ using w846000.
+The extension $N/K$ is finite, by algebraicity together with finite generation, and separable by characteristic zero.
+
+For each valuation subring $V$ of $K$, define $\mathcal E(V)$ to be the set of positive integers $e$ for which some discrete valuation subring $O$ of $N$ over $k$ comaps to $V$, with uniformizers $\pi,\pi_0$ satisfying $v_O(\bar\pi_0)=v_O(\pi)^e$.
+For every discrete $O$ upstairs over $k$, restriction to $K$ is discrete by v586620.
+Choose uniformizers at both places.
+The image of the downstairs uniformizer is nonzero and has value below one upstairs.
+The positive power lemma w951349 gives a witness $e$ in the set.
+The weight is defined on all valuation subrings by
+$$
+\mu(V)=\max(1,\inf\mathcal E(V)).
+$$
+The infimum is the natural-number infimum used by the source.
+This definition gives a positive weight even when the set is empty.
+For a discrete $V$ over $k$, extension of places and the preceding construction show the set is nonempty.
+The natural-number infimum is then attained and positive.
+Thus at such a place the weight is the least of the eligible ramification indices.
+No assertion that the indices are all equal is needed for the construction.
+
+For a finite tuple $x$ in $K$ and an integer $c$, the local comparison must also handle the factor $H_x(V)^c$.
+Use the height-maximum input top to choose $b\ne0$ in $K$ whose value at $V$ equals $H_x(V)$ and whose value is bounded by the height at all places upstairs after applying the field embedding.
+At the given extension place $O$, the comap comparison gives the reverse height inequality:
+the value of one and the value of every $\bar x_j$ are bounded by $v_O(\bar b)$.
+Hence $v_O(\bar b)=H_{\bar x}(O)$.
+The helper w714484 at P.M70366 71–72 moves a nonzero valuation factor to the tested element by multiplying by the inverse of the corresponding field element.
+Use this helper with $b^c$ downstairs and $\bar b^c$ upstairs; both are nonzero even for negative $c$.
+The field map commutes with integer powers.
+The local equivalence v807956 for $b^{-c}g$ now gives the desired equivalence with height factors on both sides.
+The downstairs twisting exponent is still $m-m\lceil/\rceil e$.
+This establishes the auxiliary local equivalence lc before the global quantifiers are used.
+
+Suppose the global weighted bound holds downstairs with the constructed $\mu$.
+Take an arbitrary discrete upstairs place $O$ and the corresponding restriction and ramification data.
+Since its index $e$ belongs to $\mathcal E(V)$, we have $\mu(V)\le e$.
+Because both natural numbers are positive, the ceiling-division comparison gives
+$$
+m\lceil/\rceil e\le m\lceil/\rceil\mu(V).
+$$
+Therefore the twisting exponent required for $e$ is at least the exponent in the weighted hypothesis.
+Write the larger exponent as the smaller exponent plus a natural $r$.
+The extra multiplier $\pi_0^r$ has value at most one.
+The multiplication rule for the determinant bounds gives the required bound downstairs for index $e$, preserving the height factor.
+Apply lc to obtain the bound at $O$.
+The argument holds at every discrete place upstairs, proving the ordinary global bound.
+
+Conversely suppose the ordinary global bound holds upstairs.
+Fix a discrete $V$ over $k$ and any chosen uniformizer $\pi_1$ downstairs.
+Use the finite separable place extension lemma to show that $\mathcal E(V)$ is nonempty.
+Choose witnesses at its least element by the natural-number infimum membership theorem.
+Call this least positive index $e$ and the corresponding upstairs place $O'$.
+Then $\mu(V)=e$.
+The downstairs uniformizer in the witness for $e$ may differ from $\pi_1$.
+Their intrinsic values at $V$ are equal by the two maximality conditions.
+Comparison under comap transfers equality to $O'$.
+Hence the same ramification power identity holds for the chosen $\pi_1$.
+Apply the ordinary bound at $O'$ and the reverse local comparison lc using this uniformizer.
+It gives the weighted bound with exponent $m-m\lceil/\rceil\mu(V)$ and factor \(H_x(V)^c\).
+Since the original $V$ and $\pi_1$ were arbitrary, this is the required global weighted bound.
+The construction of $\mu$ and the two directions do not depend on the height tuple, its exponent, the section degree or the tested element.
+
+The wrapper in [P.M22883 5–7](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22883.lean#L5-L7) invokes v044035 under the Galois hypotheses of w224452.
+See [the global weight construction](../Edition/P/UniformPoints/R/RamificationAndValuationBounds.lean#L127-L165) and [the descent assembly](../Edition/P/AdditionalResults/U/UniformPointsGaloisWeightDescent.lean#L12-L14).
+These are the weighted bounds used by the later Galois descent argument; the trace/norm descent and final automorphism count remain separate published steps.
+
 ### Bounded coefficients for the generators of a general-type subfield
 
 The output of [P.M89462 12–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89462.lean#L12-L32) (original `w352420`, reading `subfield_param_main`) is the predicate `BoundedSubfieldGenerators` in P.M16746 44–46. For a generic tuple $\xi$ of the parameter fibre, let $W$ be a general-type intermediate field contained in $K(\xi)$. The conclusion represents $W$ by at most $N+1$ ratios of evaluations of polynomials over $K$, with a common denominator nonzero at $\xi$. It bounds not only the degrees of those polynomials but the algebraic descriptions of their coefficients over the original parameters $\kappa$.
