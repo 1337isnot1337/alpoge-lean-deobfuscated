@@ -180,6 +180,143 @@ See `07/P.M68029 19–100`.
 Thus the two possibilities are $s(s+1)/2+x$ and $s(s+1)/2+y$.
 For $s=2$ the first gives $3,4,5$ as $x$ runs from zero to two. The second reverses that order.
 
+### How second differences force the homogeneous part, then the collision forces the linear part
+
+The real-to-rational step is a theorem proved in `07/P.M35860`, not a hypothesis:
+from a $\mathbb Q$-linear $\varphi:\mathbb R\to\mathbb Q$ with $\varphi(1)=1$
+(`Module.Projective.exists_dual_eq_one`), the coefficientwise projection
+$\operatorname{proj}\varphi f$ takes the same natural values as $f$ on $\mathbb N^2$
+because $\varphi$ fixes naturals, and agreement on a product of infinite sets
+identifies $f$ with the image of its projection
+([The projection step](../Edition/P/Arithmetic/R/RealToRationalPolynomialProjection.lean#L41-L66),
+`07/P.M35860 35–60`).
+What that module then consumes — the degree bound, the rational shape, and the
+coefficient values — are the named inputs `hD`, `hF`, `hL` of its final theorem.
+
+Write a rational quadratic of total degree at most two as
+$f=Ax^2+Bxy+C'y^2+Dx+Ey+G$ with $A,B,C',D,E,G\in\mathbb Q$, realized by a bijection
+$e:\mathbb N\times\mathbb N\simeq\mathbb N$ with $f(x,y)=e(x,y)$ on naturals
+([The expansion and its values](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L36-L49),
+`07/P.M97034 31–44`, theorem `quadratic_case_reduction`).
+Second differences at lattice points read off integers immediately:
+$2A=e(2,0)-2e(1,0)+e(0,0)$,
+$B=e(1,1)-e(1,0)-e(0,1)+e(0,0)$, and
+$2C'=e(0,2)-2e(0,1)+e(0,0)$, proved by rewriting with the value formula and `ring`
+([Second differences](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L54-L71),
+`07/P.M97034 49–66`).
+Call these integers $a,b,c$, so the homogeneous quadratic part of $2f$ is
+$ax^2+2bxy+cy^2$.
+Fix a natural $K$ dominating $|2D|$, $|2E|$, $|2G|$ in $\mathbb Q$; in particular
+$-K\le 2D,2E,2G\le K$ (`07/P.M97034 67–74`, same link block).
+
+The inequalities $a\ge1$ and $c\ge1$ are proved in the module by trichotomy.
+If $a\le-1$, evaluating at $(K+1,0)$ gives $2e(K+1,0)\ge0$ while
+$2A(K+1)^2\le-(K+1)^2$, $2D(K+1)\le K(K+1)$, and $2G\ge-K$, a contradiction by
+`nlinarith` (`07/P.M97034 75–93`); $c\le-1$ is symmetric at $(0,K+1)$
+(`07/P.M97034 94–112`).
+The boundary cases $a=0$ and $c=0$ are different: they exhibit a linear ray family
+through the isotropic directions $(1,0)$ and $(0,1)$ via
+`quadratic_reduction_of_isotropic`, contradicting the hypothesis
+`hNotQuadricRepresentation : ¬ HasLinearRayFamily f firstQuadrant` derived from the
+input `LineFamilyNotInjective` (`07/P.M97034 88–92` and `108–111`).
+So $a,c\ge1$ is proved modulo that imported line-family input, not from scratch.
+
+Let $\Delta=b^2-ac\in\mathbb Z$.
+If $\Delta$ is not a square in $\mathbb Z$, it is nonzero (otherwise $0$ would be a
+square witness), and completing the square writes
+$f=Cc\,(u^2-C\Delta\,v^2)+Ce$ with $u=aX_0+bX_1+D$,
+$v=X_1-(aE-bD)/\Delta$, $c=1/(2a)$, and
+$e=((aE-bD)^2/\Delta+2aG-D^2)/(2a)$; the identity is checked by `MvPolynomial.funext`,
+`field_simp`, and `ring` after substituting $A=a/2$, $C'=c/2$
+([The nonsquare completion](../Edition/P/Arithmetic/Q/QuadraticCaseNormalization.lean#L121-L137),
+`07/P.M97034 116–132`).
+That puts $f$ in the right disjunct of `IsCompositeOrQuadraticNorm`, contradicting
+`hNotQuadraticCondition`, which itself comes from the imported inputs
+`DegenerateFormsSparse` and `SparseMissesNatural`. The sparsity estimate for norm
+forms is therefore consumed here as a hypothesis; `07/P.M97034` only builds the
+representation. Note the sign: the form is $u^2-\Delta v^2$ with $\Delta$ nonsquare,
+and the scalar is exactly $1/(2a)>0$ since $a\ge1$.
+
+Now suppose $\Delta=s^2$ for some $s\in\mathbb Z$, so
+$(|s|:\mathbb Q)^2=b^2-ac$ (`07/P.M97034 133–136`, same file).
+If $b<0$ then $|s|<-b$ because $s^2=b^2-ac<b^2$ as $ac\ge1$; the rational
+$r=(-b-|s|)/a\ge0$ satisfies $ar=-b-|s|$ and kills the homogeneous part in direction
+$(r,1)$: $a(Ar^2+Br+C')=0$ by `linear_combination`, contradicting the same
+line-family input (`07/P.M97034 137–149`).
+If $b=0$ then $s^2=-ac<0$ (since $a,c\ge1$), impossible by `nlinarith`
+(`07/P.M97034 150–152`).
+Hence $b\ge1$, i.e. $b=1$ or $b\ge2$ by `omega`.
+
+The case $b\ge2$ is ruled out by pure counting in `07/P.M68396`, whose theorem
+`false_of_pairing_quadratic_lower_bound` is proved completely in that module:
+for $F:\mathbb N\to\mathbb N\to\mathbb Q$ equal to a bijection $e$ and any $K:\mathbb N$,
+the lower bound
+$(x+y)^2+2xy-K(x+y)-K\le 2F(x,y)$ for all $x,y$ is impossible
+([The counting theorem statement](../Edition/P/Arithmetic/I/IncompatibleQuadraticCountingBounds.lean#L21-L27),
+`07/P.M68396 16–22`).
+In `07/P.M97034` the bound is verified from $a,c\ge1$, $b\ge2$, and
+$|2D|,|2E|,|2G|\le K$: indeed
+$2F=ax^2+2bxy+cy^2+2Dx+2Ey+2G\ge x^2+4xy+y^2-Kx-Ky-K=(x+y)^2+2xy-K(x+y)-K$,
+closed by `nlinarith` with the five nonnegative products
+$x^2(a-1)$, $xy(b-2)$, $y^2(c-1)$, $x(2D+K)$, $y(2E+K)$ and $-K\le2G$
+(`07/P.M97034 163–173`).
+Inside `07/P.M68396`, set $L=20(K+1)$, $M=L+2K+3$, $N=32L^2$, $S=7L+M=8L+2K+3$.
+First, $F(x,y)\le N$ forces $x+y<S$ (contrapositive at $x+y\ge S$).
+Second, in the middle range $7L\le x+y\le4x$ and $x+y\le4y$ one gets the strict
+$N<F(x,y)$, using $3(x+y)^2\le16xy$ from $(4x-(x+y))(4y-(x+y))\ge0$
+([Middle range](../Edition/P/Arithmetic/I/IncompatibleQuadraticCountingBounds.lean#L41-L55),
+`07/P.M68396 36–50`).
+Counting preimages of $0,\ldots,N$ gives at least $N+1$ points with $F\le N$ inside
+$\operatorname{range}S\times\operatorname{range}S$ (`07/P.M68396 51–63`).
+On each diagonal $x+y=n<S$ the first coordinate is injective, so the full diagonal
+$n+1$ bounds the fiber for $n<7L$, while for $n\ge7L$ the middle-range exclusion
+leaves only $x<n/4+1$ or $x\ge n-n/4$, giving $4\cdot(\text{fiber})\le2n+8$
+(`07/P.M68396 64–98`).
+Summing, $4(N+1)\le2(7L)(7L+1)+M(2(7L+M)+8)$; substituting
+$N=32L^2$, $M=L+2K+3$, $L=20(K+1)$ contradicts this by `nlinarith`
+(`07/P.M68396 99–118`).
+Thus $b=1$, and then $s^2=1-ac\ge0$ with $a,c\ge1$ forces $ac\le1$, hence
+$a=c=1$; Lean returns $2f=(X_0+X_1)^2+C(2D)X_0+C(2E)X_1+C(2G)$ by `funext` and
+`linear_combination` (`07/P.M97034 153–162`).
+
+It remains to solve $2f=(x+y)^2+dx+ey+g$ over $\mathbb Q$ (`07/P.M68029`).
+Evaluating the coefficient identity at $(x,y)$ gives
+$2e(x,y)=(x+y)^2+dx+ey+g$ (`07/P.M68029 102–106`).
+The case $d=e$ is impossible: at $(1,0)$ and $(0,1)$ the right sides agree, so
+$e(1,0)=e(0,1)$ in $\mathbb Q$, hence in $\mathbb N$, contradicting injectivity of $e$
+(`07/P.M68029 123–131`).
+By trichotomy the other case is $e<d$ after possibly composing $e$ with
+`Equiv.prodComm` to swap coordinates (`07/P.M68029 116–122` and `132–133`).
+
+Assume $e<d$ (strict). Put $G=e(0,0)$, $c=e(0,1)-e(0,0)$,
+$H=e(1,0)-e(0,1)\in\mathbb Z$.
+Norm-num evaluation at $(0,0),(0,1),(1,0)$ gives $g=2G$, $e=2c-1$, $d=e+2H$;
+since $e<d$, $H>0$ in $\mathbb Q$, so $H\ge1$ in $\mathbb Z$
+([Rewriting with $G,c,H$](../Edition/P/Arithmetic/Q/QuadraticPairingBijectionCoefficients.lean#L80-L105),
+`07/P.M68029 75–91`).
+With $s=x+y$ the identity becomes, over $\mathbb Z$,
+$2e(x,y)=2G+s(s-1)+2sc+2Hx$, i.e.
+$f$ corresponds to $G+s(s-1)/2+c_0s+Hx$ with $c_0=c$ (`07/P.M68029 92–99`).
+The collision lemma `pairing_form_constants_eq` proves $H=1\wedge c=1\wedge G=0$
+from $1\le H$ alone (`07/P.M68029 19–22`):
+if not ($H=1$ and $1\le c$) then $c\le0$ or $2\le H$ by `omega`; take
+$t=|c|\in\mathbb N$ and $m=(H-1)t-c\ge0$ (nonnegative in both cases by `nlinarith`),
+so $m\in\mathbb N$ via `Int.toNat_of_nonneg`; then
+$e(t,m)=e(0,t+m+1)$ by `linear_combination h1-h2-2hm`, injectivity forces
+$m=t+m+1$ on second coordinates, impossible
+([The collision](../Edition/P/Arithmetic/Q/QuadraticPairingBijectionCoefficients.lean#L32-L54),
+`07/P.M68029 27–49`).
+Hence $H=1$ and $c\ge1$.
+Surjectivity at $G+1$ (note $G=e(0,0)\ge0$) forces $c\le1$: a preimage $(x,y)$ has
+$s=x+y$ with $s(s-1)\ge0$ (`07/P.M68029 13–17`), and if $c\ge2$ the value at any
+$s\ge1$ already exceeds $G+1$ after doubling, while $s=0$ gives $G$
+(`07/P.M68029 50–63`).
+So $c=1$ by antisymmetry, and surjectivity at $0$ forces $G=0$ since every term
+$2G$, $s(s-1)$, $2s$, $2x$ is nonnegative (`07/P.M68029 64–73`).
+Back-substituting $g=2G$, $e=2c-1$, $d=e+2H$ yields $g=0$, $d=3$, $e=1$
+(strict $e<d$), and symmetrically $d=1$, $e=3$ in the swapped case
+(`07/P.M68029 75–77` and `110–133`).
+
 ## Why a rational polynomial cannot be bijective
 
 `05/P.M90531 7–10` gives two separate rational results.
