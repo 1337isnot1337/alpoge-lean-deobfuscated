@@ -613,7 +613,32 @@ The proof is one application of a reduction to three inputs ([lines 47–49](../
 The first input gives a basis of the kernel that works over both $\mathbb{Z}$ and $\mathbb{R}$ ([lines 349–354](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L349-L354)).
 The second input represents a linear functional taking integer values on the integer kernel by an integer vector with the same pairings there ([lines 356–358](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L356-L358)).
 The third input is the row span fact below ([lines 360–362](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L360-L362)).
-The reduction and the first two inputs are used at their statements here.
+The reduction is [`kernel_bound_of_basis_duality_rounding`](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L276-L317).
+Take the basis $b$ from the first input, so $x$ lies in its real span.
+A nonzero vector $y$ in that span with integer pairings against the integer span has $\|y\|\ge\varepsilon$.
+Otherwise the pairing input writes the pairings of $y$ on the kernel through an integer vector $\xi$.
+Then $\xi-y$ annihilates the real kernel, so the row span fact writes it as a row combination.
+The test hypothesis applies to $\xi$, since each coordinate of $y$ is below $\varepsilon$ in absolute value.
+So $\xi$, and therefore $y$, pairs to zero with every basis vector, and $y$ pairs to zero with itself.
+A lattice approximation step then gives an integer combination $u$ of the basis within $n\sqrt n/(2\varepsilon)$ of $x$, where $n$ is the number of basis vectors.
+Real independence gives $n\le N$, so each coordinate of $x-u$ is at most $N^2/\varepsilon$.
+
+The first input is [`exists_integral_kernel_basis`](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L366-L437).
+The kernel of $M$ over $\mathbb{Z}$ is a submodule of a free module over a principal ideal domain, so it has a basis $b$.
+That basis spans the integer kernel by construction, and integer independence gives real independence.
+For the real span, a projection $\rho$ onto the kernel comes with vectors $w$ whose images under $M$ are real independent.
+Every unit vector splits into a kernel part, an integer combination of $b$, plus an integer combination of the $w$ vectors.
+Writing $x$ through that splitting gives real coefficients on $b$ and on $w$.
+Applying $M$ kills the $b$ part and $x$ itself, so the $w$ coefficients give a vanishing combination of the independent images $Mw$.
+Those coefficients are zero, and $x$ is a real combination of $b$ alone.
+
+The second input is [`extend_integral_pairing_on_kernel`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L431-L462).
+Apply the same projection $\rho$ to each unit vector, giving integer kernel vectors $e_j$.
+The hypothesis says $y$ pairs with each $e_j$ to an integer $m_j$.
+An integer kernel vector $k$ equals its projection, and linearity writes that projection as $\sum_j k_j e_j$.
+Pairing with $y$ and swapping the sums gives $\sum_j m_j k_j$, so the integer vector $m$ has the same pairings as $y$ on the kernel.
+
+The lattice approximation step, the projection construction, and the basis facts for submodules over a principal ideal domain stay cited by statement here.
 
 The row span fact says this.
 If a real vector $z$ pairs to zero with every real vector in the kernel of $M$, then $z$ is a real combination of the rows of $M$.
