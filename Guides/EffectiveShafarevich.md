@@ -381,6 +381,85 @@ Division of labour: the covering-chart construction, Galois descent of the equat
 from other modules. Proved in this chain are the degree identification $\deg A=8g-8$, the $E-Y^n$ collapse, the support count $(n+1)^2$, irreducibility
 transport, and the final absorption into $\mathrm{jump2}^{[4]}$.
 
+### Six jumps, nine jumps, and the Ackermann factor
+
+`plane_model_bound_of_six_jumps` (`P.M89177 30–57`, [`SixJumpPlaneModelBound.lean:35–62`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L35-L62)) closes
+the loop between the descent and the public bound. Fix $g\ge2$, $d$, $F$, $K$, $L$, $S$, with good reduction outside $S$. The moves are: enlarge $S$, run
+the halving descent at $S'$, convert to a plane model, and pay for the enlargement.
+
+**Enlarging $S$.** Let $c=8(8g-8)^4=\mathrm{gridCoefficientBound}\ g$
+([`WeightedChartLineFrames.lean:21–23`](../Edition/P/Arithmetic/W/WeightedChartLineFrames.lean#L21-L23)). `exists_enlargement_avoiding_small_ints`
+([`ConductorBoundsForSmallPrimeEnlargement.lean:56–88`](../Edition/P/Arithmetic/C/ConductorBoundsForSmallPrimeEnlargement.lean#L56-L88)) takes $S'=S\cup T$,
+where $T$ is the finite set of prime ideals dividing $c!$ (lines 61–68). If $\mathfrak l\notin S'$ and $0<i\le c$, then $i\mid c!$ (`Nat.dvd_factorial`), so
+$i\in\mathfrak l$ would put $(c!)\in\mathfrak l$, i.e. $\mathfrak l\in T$ — contradiction (lines 69–74). Thus $S'$-outside primes have no small residue
+characteristics up to $c$, which is `hasNoSmallResidueChars c`
+([`GoodReductionCurveDatum.lean:88–90`](../Edition/P/Arithmetic/G/GoodReductionCurveDatum.lean#L88-L90)), exactly the hypothesis of the uniform threshold. The
+cost is $\log$-linear: distinct prime ideals dividing $N=c!$ have product dividing $(N)$, so $\prod N\mathfrak l\le N^d$ and $\sum_{\mathfrak l\in T}\log
+N\mathfrak l\le d\log N$ (`sum_log_abs_norm_le_finrank_mul_log4`, lines 19–33); splitting $S\cup T$ by inclusion–exclusion gives $D(S')\le D(S)+\log(c!)$, and
+$1\le D(S)$ upgrades this to $D(S')\le(1+\log c!)D(S)$ (lines 75–88; also `one_le_conductor_size`, lines 44–48).
+
+**Descent and conversion at $S'$.** The initial family is built at $S'$ by `exists_integral_spanning_basis`, inheriting good reduction since $S\subseteq S'$
+([`SixJumpPlaneModelBound.lean:38–40`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L38-L40)). The threshold $h:\mathrm{UniformDatumThreshold}\ G$,
+i.e. $J\ge G(b)\cdot\mathrm{size}$ implies a controlled lattice pair at scale $J/m$
+([`BoundedRationalBasisRepresentations.lean:60–62`](../Edition/P/Arithmetic/B/BoundedRationalBasisRepresentations.lean#L60-L62)), is applied at $i=0$ together
+with the no-small-characteristics hypothesis, producing $\mathrm{IsIntegralSpanningBasis}\ (G^{[30]}(g+d)D(S'))\ e'$ (the halving mechanism is spelled out
+above). The plane conversion of the previous subsection, with $b=g+d$, then gives a $\mathrm{HasPlaneModel2}$ bound of
+$(\mathrm{jump2}^{[4]}G(g+d)\cdot\max(1,G^{[30]}(g+d)D(S')))$ in degree
+$8g-8$, as recorded in the code at that point (see the link below).
+([`SixJumpPlaneModelBound.lean:41–45`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L41-L45)).
+
+**Paying for $S'$ inside six jumps.** Since $D(S')\ge1$ and $G^{[30]}(g+d)\ge1$, the $\max$ is the plain product (lines 47–53). Then $D(S')\le(1+\log
+c!)D(S)\le((c!)+1)D(S)$, using $1+\log x\le x+1$ (`Real.log_le_self`, lines 50–52), and the whole bound reassociates (by `push_cast`/`ring`, lines 59–61) to
+$(\mathrm{jump2}^{[4]}G(g+d)\cdot G^{[30]}(g+d)\cdot(c!+1))\cdot D(S)$. The private arithmetic lemma `jump_mul_iterate_mul_factorial_succ_le`
+([`SixJumpPlaneModelBound.lean:22–33`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L22-L33); orig. `P.M89177 17–28`) bounds the bracket by
+$\mathrm{jump2}^{[6]}G(g+d)$: with $H=\mathrm{jump2}^{[5]}G$, Goodness gives $\mathrm{jump2}^{[4]}\le H$ (one iterate, lines 25–27),
+$G^{[30]}\le\mathrm{jump2}\,G\le H$ because $30\le10^9$ (`le_jump_of_billion_iterates`, lines 28–31), and $c!+1\le H^{[7]}(g+d)$ via `eight_mul_degree_fourth_le_iterate`, `factorial_le_growth`, and `add_one_le_iterate_succ` at
+the bound $8(8g-8)^4$ (lines 32–33); `Good` product arithmetic combines the three factors into $H^{[8]}(g+d)$, and `le_next_jump_of_billion_iterates`
+promotes $H$ to $\mathrm{jump2}^{[6]}G$ ([`ComputableGrowthJumps.lean:23–28`](../Edition/P/Vojta/C/ComputableGrowthJumps.lean#L23-L28)). `HasPlaneModel2.mono`
+then yields the stated bound with $A=\mathrm{jump2}^{[6]}G(g+d)$ (lines 46–62).
+
+**Nine more jumps for the threshold.** The hypothesis `UniformDatumThreshold` is not assumed in the final theorem; it is manufactured nine jumps up.
+`chart_transfer_of_nine_jumps` ([`NineJumpChartTransferEstimate.lean:42–73`](../Edition/P/Arithmetic/N/NineJumpChartTransferEstimate.lean#L42-L73)) proves
+$\mathrm{UniformDatumThreshold}(\mathrm{jump2}^{[9]}\Gamma)$ from an `IsWittGluingLogBound Γ` (whose first component is `Good Γ`) and chart-tree hypotheses.
+Internally it sets $K=\mathrm{jump2}^{[8]}\Gamma$, builds a reduced-basis family at the scales $b_1=\mathrm{jump2}^{[6]}\Gamma b$ and
+$b_2=\mathrm{jump2}^{[6]}\Gamma b_1$ (lines 53–57), bounds $Kb_2\le K^{[3]}b\le\mathrm{jump2}^{[9]}\Gamma b$ by monotonicity and one next-jump step (lines
+58–64), and bounds the transfer cost $2\cdot\mathrm{transferCost}\cdot m$ by $(b_2+2)^3\le Kb_2$ (lines 65–67). The reduced-basis estimates feeding
+`transfer_of_size_and_cost_bounds` (lines 28–40) and `lattice_pair_of_family_statement` (line 52) are inputs proved in the lattice-pair modules. Fifteen jumps
+are then just $15=6+9$: `plane_model_bound_of_fifteen_jumps` (`P.M46729 11–14`,
+[`ComputablePlaneModelBounds.lean:16–20`](../Edition/P/Arithmetic/C/ComputablePlaneModelBounds.lean#L16-L20)) rewrites $\mathrm{jump2}^{[15]}\Gamma$ as six
+jumps of $\mathrm{jump2}^{[9]}\Gamma$ (`Function.iterate_add_apply`), using `h.1.jump_iterate_step_bounded 9` for Goodness of $\mathrm{jump2}^{[9]}\Gamma$ and
+the chart transfer for the threshold.
+
+**Eight jumps for the arithmetic input.** The function $\Gamma$ is instantiated as eight jumps of the imported base bound: `planeModelBound` is defined by
+$\mathrm{jump2}^{[15]}(\mathrm{jump2}^{[8]}(\mathrm{importedBaseBound}\ \mathrm{importedConstantZero}\ \mathrm{importedBlockSize}))(g+d)$
+([`EffectivePlaneModelBounds.lean:16–21`](../Edition/P/Arithmetic/E/EffectivePlaneModelBounds.lean#L16-L21)). The eight-jump input
+`negative_local_log_sum_eight_jumps` ([`EffectiveLocalLogSumEstimates.lean:96–99`](../Edition/P/Arithmetic/E/EffectiveLocalLogSumEstimates.lean#L96-L99)) is
+assembled from `slope_one_ingredients` (lines 54–89 of the same file — Witt, vanishing, and height-transfer components, each an upstream theorem) and the two
+`baseBound_properties` components, via `local_log_sum_bound_of_prime_selection`; `.to_projective_filtration_bound` converts it to the `IsWittGluingLogBound`
+needed by the fifteen-jump theorem. This is the deepest imported input of the whole proof: the local logarithmic sum estimate at scale $J/m$. Everything after
+it in this guide is growth bookkeeping.
+
+**From $23$ jumps to $\mathrm{ack}\,28$.** The final comparison (`P.M17739 6–8`,
+[`AckermannBoundForIteratedBaseGrowth.lean:11–14`](../Edition/P/Arithmetic/A/AckermannBoundForIteratedBaseGrowth.lean#L11-L14)) collapses $8+15=23$ jumps of the
+base bound into one: by `iterate_amplify_le_ack_iterate`, $23$ jumps of a function dominated by $(\mathrm{ack}\,4)^{[5]}$ are dominated by
+$(\mathrm{ack}(4+23))^{[5]}=(\mathrm{ack}\,27)^{[5]}$
+([`AckermannBoundsForEffectiveGrowth.lean:49–54`](../Edition/P/Vojta/A/AckermannBoundsForEffectiveGrowth.lean#L49-L54)), the domination being
+`imported_base_le_ack_four_iterate`: $\mathrm{importedBaseBound}\ \mathrm{importedConstantZero}\ \mathrm{importedBlockSize}\le(\mathrm{ack}\,4)^{[5]}$
+([`AckermannBoundsForEffectiveGrowth.lean:82–94`](../Edition/P/Vojta/A/AckermannBoundsForEffectiveGrowth.lean#L82-L94), proved there from a tower bound for the
+blocks). Five iterates of $\mathrm{ack}\,27$ cost one level: $(\mathrm{ack}\,27)^{[5]}b\le\mathrm{ack}\,28\,(5+b)$ by `iterate_ack_le_ack_succ`
+([`AckermannBoundsForEffectiveGrowth.lean:12–17`](../Edition/P/Vojta/A/AckermannBoundsForEffectiveGrowth.lean#L12-L17)), and commutativity of addition gives
+$\mathrm{ack}\,28\,(b+5)$. Finally `plane_model_bound_ackermann` (`P.M35885 28–35`,
+[`EffectivePlaneModelBounds.lean:37–45`](../Edition/P/Arithmetic/E/EffectivePlaneModelBounds.lean#L37-L45)) transports the model: the coefficient-height sum is
+monotone in the factor, and $D(S)\ge0$ because $|\mathrm{disc}\,F|\ge1$ (`discr_ne_zero`, line 43) and every $\log N\mathfrak l\ge0$. With $b=g+d$ this is
+$\mathrm{PlaneHeightBoundForGenusDegree}\ g\ d\ (\mathrm{ack}\,28\,(g+d+5))$, which is precisely the hypothesis `h` of `shafarevich_bound_of_uniform` at
+$A=\lambda b.\,\mathrm{ack}\,28\,(b+5)$
+([`ShafarevichReductionToGeometricData.lean:75–78`](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L75-L78)).
+
+Division of labour: the slope-one/Witt assembly (eight jumps) and the reduced-basis machinery (nine jumps) are the substantive imported inputs. Proved in this
+chain are the enlargement cost $D(S')\le(1+\log c!)D(S)$, the six-jump absorption of $\mathrm{jump2}^{[4]}\cdot G^{[30]}\cdot(c!+1)$, the $15=6+9$ split, and
+the $23$-jump Ackermann comparison. The constants $28$ and $5$ are therefore not optimized: $28=4+23+1$ counts the base level $4$, the $23$ amplification steps,
+and the final passage from five $\mathrm{ack}\,27$ iterates to one $\mathrm{ack}\,28$; $+5$ is the five iterates themselves.
+
 ```sh
 python3 scripts/inventory.py --copies project-02 P.M89177
 python3 scripts/inventory.py --read . project-02 P.M89177 | cat -n | sed -n '30,57p'
