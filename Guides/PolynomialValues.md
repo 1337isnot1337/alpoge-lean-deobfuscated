@@ -131,6 +131,7 @@ Each implication is stated as a field of `PackingReductionLemmas` (`w836271`, [`
 * **Inert-prime character, harmonic sum and degenerate forms ([`P.M88718 293–309`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L299-L315)).**
   * `IsInertEvenValuation χ m` (`w566262`, archive lines 293–294): for a $\mathbb Z$-valued (hence trivial or quadratic, taking values in $\{-1,0,1\}$) `χ : DirichletCharacter ℤ q`, requires $0<m$ and even `m.factorization l` at every prime $l$ with $\chi(l)=-1$.
   * `QuadraticNormCharacterExists` (`w827422`, archive lines 296–297; proved by [`quadratic_norm_character_exists`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L204-L227), `w967193`, `P.M29873 198–221`): supplies $q>0$ and $\chi\ne1$ for any nonsquare $\Delta\in\mathbb Z$ such that $|x^2-\Delta y^2|$ is admissible whenever $x^2-\Delta y^2\ne0$.
+    The construction is traced [below](#how-the-jacobi-symbol-gives-the-inert-prime-character).
   * `InertEvenHarmonicSum` (`w882342`, archive lines 299–300; proved by [`admissible_reciprocal_sum_bound`](../Edition/P/Arithmetic/D/DirichletCharacterReciprocalSumBound.lean#L337-L414), `w239582`, `P.M08879 332–409`): for any $q>0$, $\chi\ne1$, yields $C_1$ such that $\sum_{m\in T}1/m\le C_1\sqrt{\log Y}$ for every $Y\ge2$ and finite $T\subseteq\mathbb N$ of admissible $m\le Y$.
   * `HarmonicImpliesCount` (`w191495`, archive line 305; proved by [`count_bound_from_prime_power_sieve`](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L199-L247), `w007950`, `P.M01170 194–242`): deduces `InertEvenCount` (`w324770`, archive lines 302–303: $|T|\le CY/\sqrt{\log Y}$) with $C=1+2C_1C_2$, where $C_2\ge0$ satisfies `primePowerLogSum x ≤ C₂ x` for all $x\ge0$ ([lines 203–205](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L203-L205), `P.M01170 198–200`).
     Dividing out the full prime-power part $p^{v_p(m)}$ (`p ^ m.factorization p`) for a prime $p$ preserves `IsInertEvenValuation χ` (`even_exponent_cond_div_prime_part`, starting at [line 84](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L84), `P.M01170 79`, called at [line 218](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L218), `P.M01170 213`), giving $\sum_{m\in T}\log m\le C_1C_2Y\sqrt{\log Y}$ ([lines 213–231](../Edition/P/Arithmetic/P/PrimePowerLogarithmSieveBound.lean#L213-L231), `P.M01170 208–226`); splitting $T$ at $\sqrt Y$ via `card_le_sqrt_add_of_sum_log_le` and using $\sqrt Y\le Y/\sqrt{\log Y}$ yields
@@ -138,6 +139,74 @@ Each implication is stated as a field of `PackingReductionLemmas` (`w836271`, [`
     |T|\le\sqrt Y+\frac{2\,C_1C_2Y\sqrt{\log Y}}{\log Y}\le(1+2C_1C_2)\,\frac{Y}{\sqrt{\log Y}}.
     $$
   * `DegenerateSparseAssembly` (`w458703`, archive line 309; proved by [`few_values_of_special_form`](../Edition/P/Arithmetic/S/SparseValuesOfSpecialForms.lean#L285-L289), `w848976`, `P.M56095 280–284`): yields `DegenerateFormsSparse` (`w665932`, archive line 307: `IsCompositeOrQuadraticNorm f → sourceLandauFew f`) from `PolyDerivLowerCount`, `QuadraticNormCharacterExists` and `InertEvenCount`, dispatching $P(Q)$ and $c(u^2-\Delta v^2)+e$ to `few_values_of_nonlinear_composition` and `few_values_of_quadratic_norm`.
+
+### How the Jacobi symbol gives the inert-prime character
+
+`QuadraticNormCharacterExists` ([`P.M88718 296–297`](../Edition/P/Arithmetic/P/PolynomialValueSetsOnIntegerLattice.lean#L302-L303)) is proved in the module `P.M29873`, which contains one definition and seven theorems (all but the last inside `QuadraticNormCharacter`, `w570825`).
+For a nonsquare $\Delta\in\mathbb Z$ the modulus is $q=4|\Delta|$, and the character sends an odd $n$ to the Jacobi symbol $J(\Delta\mid n)$ and an even $n$ to $0$.
+Here $J(a\mid b)$ is Mathlib's `J(a | b)` for $a\in\mathbb Z$ and $b\in\mathbb N$.
+The module imports only `P.M88718`, for the two definitions in the statement; the lemmas it calls are Mathlib's.
+
+1. **Even exponent at a prime where $\Delta$ is a nonsquare ([lines 18–58](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L18-L58), `P.M29873 12–52`).**
+   [`even_norm_valuation_of_nonsquare`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L18-L19) (`w054835`, `P.M29873 12–13`) takes a prime $l$ such that $\Delta$ is not a square in $\mathbb Z/l$, and proves that `n.factorization l` is even for every nonzero $n=|x^2-\Delta y^2|$.
+   The proof is a strong induction on $n$ ([line 21](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L21), `P.M29873 15`).
+   If $l\nmid n$, the exponent is $0$ ([lines 57–58](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L57-L58), `P.M29873 51–52`).
+   If $l\mid n$, then $x^2-\Delta y^2=0$ in $\mathbb Z/l$ ([lines 25–28](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L25-L28), `P.M29873 19–22`).
+   If $y$ were nonzero there, $\Delta=(xy^{-1})^2$ would be a square, so $y=0$ and then $x=0$ in $\mathbb Z/l$ ([lines 29–37](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L29-L37), `P.M29873 23–31`).
+   Write $x=la$ and $y=lb$, so that $n=l^2\,|a^2-\Delta b^2|$ ([lines 38–43](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L38-L43), `P.M29873 32–37`).
+   The number $n'=|a^2-\Delta b^2|$ is nonzero, and $n'<n$ because $l^2>1$ ([lines 44–53](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L44-L53), `P.M29873 38–47`).
+   The exponent of $l$ in $n$ is $2$ plus its exponent in $n'$, which is even by the induction hypothesis ([lines 54–56](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L54-L56), `P.M29873 48–50`).
+2. **Two facts about the modulus $4|\Delta|$ ([lines 60–70](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L60-L70), `P.M29873 54–64`).**
+   [`odd_mod_four_mul_nat_abs_iff`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L60-L61) (`w892686`, `P.M29873 54–55`) says that $n\bmod4|\Delta|$ is odd exactly when $n$ is odd, because $2$ divides $4|\Delta|$.
+   [`coprime_four_mul_nat_abs_of_odd`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L63-L70) (`w162530`, `P.M29873 57–64`) says that an odd $n$ with $\gcd(\Delta,n)=1$ is coprime to $4|\Delta|$.
+3. **The character ([lines 72–98](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L72-L98), `P.M29873 66–92`).**
+   [`jacobiCharacter`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L72-L90) (`w862490`, `P.M29873 66–84`) takes $\Delta\ne0$ and defines a `DirichletCharacter ℤ (4 * Δ.natAbs)`.
+   Its value at a residue class $a$ is $J(\Delta\mid a.\mathrm{val})$ if the representative `a.val` in $[0,4|\Delta|)$ is odd, and $0$ otherwise ([line 73](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L73), `P.M29873 67`).
+   Three fields are proved.
+   The value at the class of $1$ is $J(\Delta\mid1)=1$ ([lines 74–76](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L74-L76), `P.M29873 68–70`).
+   For multiplicativity ([lines 77–82](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L77-L82), `P.M29873 71–76`), the representative of $ab$ is $(a.\mathrm{val}\cdot b.\mathrm{val})\bmod4|\Delta|$.
+   By item 2 it is odd exactly when the product $a.\mathrm{val}\cdot b.\mathrm{val}$ is odd, that is, when both representatives are odd.
+   In that case Mathlib's `jacobiSym.mod_right` (for odd $b$, $J(a\mid b)=J(a\mid b\bmod4|a|)$) removes the reduction, and `jacobiSym.mul_right'` splits the symbol of the product.
+   Otherwise both sides are $0$.
+   A non-unit goes to $0$ ([lines 83–90](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L83-L90), `P.M29873 77–84`): if `a.val` is odd and $\gcd(\Delta,a.\mathrm{val})=1$, item 2 would make $a$ a unit, so the gcd is not $1$ and `jacobiSym.eq_zero_iff` gives $J(\Delta\mid a.\mathrm{val})=0$.
+   The hypothesis $\Delta\ne0$ is used here, to make the modulus nonzero ([line 84](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L84), `P.M29873 78`).
+   [`jacobi_character_nat_cast`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L92-L98) (`w535380`, `P.M29873 86–92`) evaluates the character at the class of any $n\in\mathbb N$: the value is $J(\Delta\mid n)$ for odd $n$ and $0$ for even $n$, again by item 2 and `jacobiSym.mod_right`.
+4. **A number $b\equiv1\pmod{4r}$ with $J(p\mid b)=-1$ ([lines 100–138](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L100-L138), `P.M29873 94–132`).**
+   [`exists_jacobi_neg_one_in_progression`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L100-L101) (`w355853`, `P.M29873 94–95`) takes a prime $p$ and $r>0$ with $p\nmid r$.
+   For $p=2$ ([lines 103–116](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L103-L116), `P.M29873 97–110`), the Chinese remainder theorem gives $b\equiv5\pmod8$ and $b\equiv1\pmod r$, since $8$ and $r$ are coprime.
+   Then $b\equiv1$ modulo $4$ and modulo $r$, hence modulo $4r$.
+   By `jacobiSym.at_two` and `ZMod.χ₈_nat_eq_if_mod_eight`, $J(2\mid b)=\chi_8(b)=-1$ because $b\equiv5\pmod8$.
+   For odd $p$ ([lines 117–138](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L117-L138), `P.M29873 111–132`), `FiniteField.exists_nonsquare` gives a nonsquare $a\in\mathbb Z/p$.
+   Since $p$ is coprime to $4r$, the Chinese remainder theorem gives $b\equiv a\pmod p$ and $b\equiv1\pmod{4r}$.
+   Because $b\equiv1\pmod4$, quadratic reciprocity in the form `jacobiSym.quadratic_reciprocity_one_mod_four` gives $J(p\mid b)=J(b\mid p)$.
+   This is $-1$ by `ZMod.nonsquare_iff_jacobiSym_eq_neg_one`, because $b\equiv a$ is not a square modulo $p$.
+5. **An odd $b$ with $J(\Delta\mid b)=-1$ ([lines 140–199](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L140-L199), `P.M29873 134–193`).**
+   [`exists_odd_jacobi_neg_one`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L140-L141) (`w684881`, `P.M29873 134–135`) assumes only that $\Delta$ is not a square in $\mathbb Z$, so $\Delta\ne0$ ([lines 142–145](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L142-L145), `P.M29873 136–139`).
+   The proof splits on whether every prime has an even exponent in $|\Delta|$ ([line 146](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L146), `P.M29873 140`).
+   If so ([lines 147–177](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L147-L177), `P.M29873 141–171`), $|\Delta|=s^2$ with $s\ge1$.
+   A nonnegative $\Delta$ would then be a square, so $\Delta<0$ and $\Delta=-s^2$.
+   Take $b=4s^2-1$, which is odd and coprime to $s$ because $4s\cdot s-(4s^2-1)=1$.
+   Then $J(\Delta\mid b)=J(-1\mid b)\,J(s\mid b)^2=\chi_4(b)\cdot1=-1$, since $b\equiv3\pmod4$ (`jacobiSym.at_neg_one`, `jacobiSym.sq_one` and `ZMod.χ₄_nat_three_mod_four`).
+   If not ([lines 178–199](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L178-L199), `P.M29873 172–193`), let $p$ be a prime whose exponent $e$ in $|\Delta|$ is odd, and let $r=|\Delta|/p^e$.
+   Then $r>0$, $p\nmid r$ and $\Delta=p^e\cdot\operatorname{sign}(\Delta)\,r$ ([lines 181–188](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L181-L188), `P.M29873 175–182`).
+   Item 4 gives $b\equiv1\pmod{4r}$ with $J(p\mid b)=-1$, and such a $b$ is odd ([lines 189–193](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L189-L193), `P.M29873 183–187`).
+   Since $|\operatorname{sign}(\Delta)\,r|=r$, `jacobiSym.mod_right` replaces $b$ by $b\bmod4r=1$ in the second factor below, and $(-1)^e=-1$ because $e$ is odd ([lines 194–199](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L194-L199), `P.M29873 188–193`):
+   $$
+   J(\Delta\mid b)=J(p\mid b)^e\cdot J(\operatorname{sign}(\Delta)\,r\mid b)=(-1)^e\cdot J(\operatorname{sign}(\Delta)\,r\mid1)=-1.
+   $$
+6. **Assembly ([lines 204–227](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L204-L227), `P.M29873 198–221`).**
+   [`quadratic_norm_character_exists`](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L204-L227) (`w967193`, `P.M29873 198–221`) takes a nonsquare $\Delta$, so $\Delta\ne0$.
+   It takes the odd $b$ with $J(\Delta\mid b)=-1$ from item 5 and returns $q=4|\Delta|>0$ with $\chi$ the character of item 3 ([lines 205–210](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L205-L210), `P.M29873 199–204`).
+   The number $b$ shows $\chi\ne1$ ([lines 211–221](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L211-L221), `P.M29873 205–215`).
+   Its symbol is not $0$, so $\gcd(\Delta,b)=1$ by `jacobiSym.eq_zero_iff`, and item 2 makes $b$ a unit modulo $4|\Delta|$.
+   The trivial character takes the value $1$ at a unit, but $\chi(b)=J(\Delta\mid b)=-1$ by item 3.
+   For admissibility ([lines 222–227](../Edition/P/Arithmetic/Q/QuadraticNormJacobiCharacter.lean#L222-L227), `P.M29873 216–221`), let $x^2-\Delta y^2\ne0$ and $m=|x^2-\Delta y^2|$, so $m>0$.
+   Let $l$ be a prime with $\chi(l)=-1$.
+   By item 3, $l$ is odd, since $\chi(l)=0$ for even $l$, and $J(\Delta\mid l)=-1$.
+   Mathlib's `ZMod.nonsquare_of_jacobiSym_eq_neg_one` then says that $\Delta$ is not a square in $\mathbb Z/l$, and item 1 gives an even exponent of $l$ in $m$.
+
+The outputs $0<q$ and $\chi\ne1$ are the two hypotheses of `InertEvenHarmonicSum` in the list above.
+The statement does not ask that $q$ be the conductor of $\chi$, and the proof does not show it.
 
 ## Two different sector statements
 
