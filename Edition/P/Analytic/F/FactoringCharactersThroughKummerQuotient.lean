@@ -1,6 +1,61 @@
 /- Reading edition
-Splits ideals into supported and avoiding parts via factor counts, then factors a totally
-positive Hecke character of exponent n through the Kummer quotient of units.
+P.M86045 · When does a finite-order Hecke character factor through a Kummer quotient?
+
+In project-zeros, let n, k : ℕ, let S : Finset (Ideal (𝓞 K)) consist of maximal ideals (hS), and
+assume HasSupportedIdealRepresentatives K (· ∈ S) (P.M51919, line 39). Let d : HeckeCharacter K
+(P.M33870, line 18) satisfy: (i) d.supportSet2 = ∅ (so d((a)) = 1 whenever a ≠ 0 and
+a − 1 ∈ d.modulus, with no sign factor at real places), (ii) every maximal p with d.modulus ≤ p
+lies in S (hsupp), (iii) primeMultiplicity K d.modulus p ≤ k for every p ∈ S (hk; P.M51919, line
+43), and (iv) d.toFun I ^ n = 1 for every nonzero ideal I coprime to d.modulus (hd). No positivity
+hypothesis is placed on n or k, nor nonemptiness on S: n = 0 makes hd trivial (since z^0 = 1) and
+gives (Kˣ)⁰ = {1}, k = 0 forces d.modulus = ⊤ via hsupp and hk, and S = ∅ is handled explicitly. The main theorem
+heckeCharacter_apply_eq_of_coprime (w736489, source lines 117–359) produces a single homomorphism
+θ : Kˣ ⧸ kummerSubgroup K n S k →* ℂˣ (independent of ρ) such that for every ρ with
+IsRayClassRepresentation K n S k ρ (P.M63431, lines 29–33) and every I ≠ ⊥ with AvoidsPrimes K S I,
+(θ (ρ I) : ℂ) = d.toFun I.
+
+1. Factor-count helpers (source lines 24–110, section Aux). Every normalized factor of I ≠ ⊥ is
+   maximal and contains I (isMaximal_and_le_of_mem_factors, w441010, lines 24–28); primes not
+   containing I have count 0 (count_factors_eq_zero_of_not_le, w386039, lines 30–34); nonzero
+   ideals with equal counts at all maximal ideals are equal (eq_of_count_factors_eq, w325596,
+   lines 36–46). Filtering normalizedFactors I by · ∈ S splits any I ≠ ⊥ as A · B with
+   SupportedOnPrimes K S A and AvoidsPrimes K S B (exists_factor_supported_mul_coprime, w378073,
+   lines 48–72), and count_avoiding_part (w651495, lines 78–87, using ne_bot_of_mul_ne_bot,
+   w516661, lines 75–76) gives count q B = 0 if q ∈ S and count q I otherwise. Then
+   mem_modulus_of_mem_pow_all (w027494, lines 89–110) shows that for m ≠ ⊥ supported on S with
+   multiplicities ≤ k, having z ∈ p^k for all p ∈ S implies z ∈ m (handling z = 0 directly and
+   comparing factor counts otherwise).
+2. Unit character and n-th powers (source lines 125–173). P.M01691's exists_unit_character_of_hecke
+   yields δ : Kˣ →* ℂˣ. Record integral-fraction representations v = r · s⁻¹ (lines 137–153) and
+   splittings (x) = A · B with δ x = d.toFun B for nonzero x : 𝓞 K (lines 154–160). To show
+   kummerSubgroup K n S k ≤ δ.ker (lines 161–333), first check nthPowerSubgroup K n (lines
+   163–173): each nonzero x gives δ x ^ n = d.toFun B ^ n = 1 by hd, so δ (v^n) = 1.
+3. Local congruences and S-units (source lines 174–333). For γ ∈ localCongruenceInter K S k
+   (lines 174–295), P.M45720's mem_localCongruence_iff (w306059, line 17) gives xf p, yf p ∈ 𝓞 K \ p
+   with γ · yf p = xf p and xf p − yf p ∈ p^k. If S = ∅ take any fraction γ = w / s; otherwise
+   D := span {yf p | p ∈ S} is coprime to each p ∈ S, hence to ∏ p ∈ S, p, yielding s ∈ D outside
+   every p ∈ S (so s ≠ 0) and w = s · γ ∈ 𝓞 K (lines 184–226). From w · yf p = s · xf p, we get
+   w ∉ p and w − s ∈ p^k for all p ∈ S, so w − s ∈ d.modulus by mem_modulus_of_mem_pow_all (lines
+   227–254). Pick a ≠ 0 with s · a − 1 ∈ d.modulus (if the Bezout coefficient is 0, then
+   1 ∈ d.modulus and a = 1 works, lines 255–267); then w · a − 1 ∈ d.modulus too. Using d.map_span
+   and d.supportSet2 = ∅, d((w)) · d((a)) = 1 = d((s)) · d((a)), so d((w)) = d((s)) and δ γ = 1
+   (lines 268–295). For u ∈ sUnitSubgroup K S (lines 296–333), write u = r / s and split
+   (r) = Ar · Br, (s) = As · Bs; at every maximal q ∉ S, writing u = x / y with x, y ∉ q gives
+   r · y = s · x, so Br and Bs have equal factor counts at all maximal ideals, whence Br = Bs and
+   δ u = 1.
+4. Quotient lift and matching ρ (source lines 334–359). Set θ := QuotientGroup.lift _ δ hKerLe.
+   For any ray class representation ρ and I ≠ ⊥ avoiding S, pick J ≠ ⊥ supported on S and
+   a, b ≠ 0 with (a) · I = (b) · J, put u = b / a, and split (a) = Aa · Ba, (b) = Ab · Bb. Then
+   θ (ρ I) = δ u = d.toFun Bb · (d.toFun Ba)⁻¹. Matching maximal-ideal counts inside and outside S
+   gives Ba · I = Bb, and cancelling d.toFun Ba ≠ 0 yields d.toFun I.
+
+Sanity check: take K = ℚ, n = 2, S = {(5)}, k = 1, and d((m)) = (|m|/5) (Legendre symbol mod 5,
+d.modulus = (5), d.supportSet2 = ∅ since (−1/5) = 1 so a ≡ 1 mod 5 gives (|a|/5) = 1 for both
+signs of a). For I = (3), using (2)(3) = (6)(1) (a = 2, b = 6, J = (1), u = 3) gives Ba = (2),
+Bb = (6), Ba · I = Bb, and θ(3) = d((6)) / d((2)) = 1 / (−1) = −1 = d((3)); using (5)(3) = (3)(5)
+(u = 3/5) gives Ba = (1), Bb = (3), and θ(3/5) = (−1) / 1 = −1.
+
+Used by P.M16968.
 -/
 
 import Mathlib
@@ -28,9 +83,9 @@ variable {K : Type} [Field K] [NumberField K]
 
 private lemma isMaximal_and_le_of_mem_factors (I q : Ideal (𝓞 K)) (hI : I ≠ ⊥)
     (hq : q ∈ normalizedFactors I) : q.IsMaximal ∧ I ≤ q := by
-  have hNeBot6 : q ≠ ⊥ := (prime_of_normalized_factor q hq).ne_zero
+  have hqNotBot : q ≠ ⊥ := (prime_of_normalized_factor q hq).ne_zero
   rw [Ideal.mem_normalizedFactors_iff hI] at hq
-  exact ⟨hq.1.isMaximal hNeBot6, hq.2⟩
+  exact ⟨hq.1.isMaximal hqNotBot, hq.2⟩
 
 private lemma count_factors_eq_zero_of_not_le (I q : Ideal (𝓞 K)) (h : ¬ I ≤ q) :
     Multiset.count q (normalizedFactors I) = 0 := by
@@ -85,11 +140,11 @@ private lemma count_avoiding_part (S : Finset (Ideal (𝓞 K))) (I A B : Ideal (
     (hq : q.IsMaximal) :
     Multiset.count q (normalizedFactors B) =
       if q ∈ S then 0 else Multiset.count q (normalizedFactors I) := by
-  obtain ⟨witness, hB0⟩ := ne_bot_of_mul_ne_bot A B (hIFactor ▸ hI)
-  split_ifs with hNotMem29
-  · exact count_factors_eq_zero_of_not_le B q (hB q hNotMem29)
-  · rw [hIFactor, normalizedFactors_mul witness hB0, Multiset.count_add,
-      count_factors_eq_zero_of_not_le A q (fun h => hNotMem29 (hA q hq h)), zero_add]
+  obtain ⟨hANotBot, hB0⟩ := ne_bot_of_mul_ne_bot A B (hIFactor ▸ hI)
+  split_ifs with hqMemS
+  · exact count_factors_eq_zero_of_not_le B q (hB q hqMemS)
+  · rw [hIFactor, normalizedFactors_mul hANotBot hB0, Multiset.count_add,
+      count_factors_eq_zero_of_not_le A q (fun h => hqMemS (hA q hq h)), zero_add]
 
 private lemma mem_modulus_of_mem_pow_all (S : Finset (Ideal (𝓞 K))) (k : ℕ) (m : Ideal (𝓞 K))
     (hm : m ≠ ⊥) (hsupp : ∀ p : Ideal (𝓞 K), p.IsMaximal → m ≤ p → p ∈ S)
@@ -102,16 +157,16 @@ private lemma mem_modulus_of_mem_pow_all (S : Finset (Ideal (𝓞 K))) (k : ℕ)
     dvd_iff_normalizedFactors_le_normalizedFactors hm hs0, Multiset.le_iff_count]
   intro q
   by_cases hq : q ∈ normalizedFactors m
-  · obtain ⟨hqm, hqSpec⟩ := isMaximal_and_le_of_mem_factors m q hm hq
-    have hNotMem29 := hsupp q hqm hqSpec
+  · obtain ⟨hqm, hmLeQ⟩ := isMaximal_and_le_of_mem_factors m q hm hq
+    have hqMemS := hsupp q hqm hmLeQ
     have hirr : Irreducible q := (prime_of_normalized_factor q hq).irreducible
-    have hNeBot6 : q ≠ ⊥ := (prime_of_normalized_factor q hq).ne_zero
+    have hqNotBot : q ≠ ⊥ := (prime_of_normalized_factor q hq).ne_zero
     have hdvd : q ^ k ∣ Ideal.span {z} :=
-      Ideal.dvd_iff_le.mpr ((Ideal.span_singleton_le_iff_mem _).mpr (hz q hNotMem29))
-    have hle := (dvd_iff_normalizedFactors_le_normalizedFactors (pow_ne_zero k hNeBot6) hs0).mp hdvd
+      Ideal.dvd_iff_le.mpr ((Ideal.span_singleton_le_iff_mem _).mpr (hz q hqMemS))
+    have hle := (dvd_iff_normalizedFactors_le_normalizedFactors (pow_ne_zero k hqNotBot) hs0).mp hdvd
     have hc := Multiset.count_le_of_le q hle
     rw [normalizedFactors_of_irreducible_pow hirr, normalize_eq, Multiset.count_replicate_self] at hc
-    exact (hk q hNotMem29).trans hc
+    exact (hk q hqMemS).trans hc
   · rw [Multiset.count_eq_zero.mpr hq]; exact Nat.zero_le _
 
 end Aux
@@ -137,7 +192,7 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
   have hCoeNeZero : ∀ x : 𝓞 K, x ≠ 0 → (x : K) ≠ 0 := fun x hx => RingOfIntegers.coe_ne_zero_iff.mpr hx
   have hSpanNeBot : ∀ x : 𝓞 K, x ≠ 0 → Ideal.span {x} ≠ ⊥ := fun x hx => by
     rwa [Ne, Ideal.span_singleton_eq_bot]
-  have hSupport : ∀ x : 𝓞 K, (∀ p ∈ S, x ∉ p) → AvoidsPrimes K S (Ideal.span {x}) :=
+  have hSpanAvoids : ∀ x : 𝓞 K, (∀ p ∈ S, x ∉ p) → AvoidsPrimes K S (Ideal.span {x}) :=
     fun x hx p hp h => hx p hp ((Ideal.span_singleton_le_iff_mem _).mp h)
   have hFracRep : ∀ v : Kˣ, ∃ r s : 𝓞 K, ∃ (hr : r ≠ 0) (hs : s ≠ 0),
       v = Units.mk0 (r : K) (hCoeNeZero r hr) * (Units.mk0 (s : K) (hCoeNeZero s hs))⁻¹ ∧
@@ -169,12 +224,12 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
       rw [MonoidHom.mem_ker]
       have hPowOne : ∀ (x : 𝓞 K) (hx : x ≠ 0), δ (Units.mk0 (x : K) (hCoeNeZero x hx)) ^ n = 1 := by
         intro x hx
-        obtain ⟨B, hB, hB0, -, hWitness⟩ := hIdealRep x hx
+        obtain ⟨B, hB, hB0, -, hvx⟩ := hIdealRep x hx
         ext
-        rw [Units.val_pow_eq_pow_val, hWitness, Units.val_one]
+        rw [Units.val_pow_eq_pow_val, hvx, Units.val_one]
         exact hd B hB0 (hcop B hB)
-      obtain ⟨r, s, hr, hs, hWitness, -⟩ := hFracRep v
-      rw [powMonoidHom_apply, map_pow, hWitness, map_mul, map_inv, mul_pow, inv_pow, hPowOne r hr,
+      obtain ⟨r, s, hr, hs, hvFracEq, -⟩ := hFracRep v
+      rw [powMonoidHom_apply, map_pow, hvFracEq, map_mul, map_inv, mul_pow, inv_pow, hPowOne r hr,
         hPowOne s hs, inv_one, mul_one]
     · intro γ hγ
       rw [MonoidHom.mem_ker]
@@ -185,30 +240,30 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
         unfold localCongruenceInter at hγ
         rw [Subgroup.mem_iInf] at hγ
         exact (RayNormReciprocity.NormIndex.mem_localCongruence_iff p k γ).mp (Subgroup.mem_iInf.mp (hγ p) hp)
-      choose! otherGen primeGen hxf hyf hMemPow2 hMemP using hLocalRep
+      choose! xf yf hxf hyf hGammaMulYf hxyfDiffMem using hLocalRep
       obtain ⟨s, hs0, hsS, w, hw⟩ : ∃ s : 𝓞 K, s ≠ 0 ∧ (∀ p ∈ S, s ∉ p) ∧
           ∃ w : 𝓞 K, (s : K) * (γ : K) = (w : K) := by
-        by_cases hEmpty6 : S = ∅
+        by_cases hSEmpty : S = ∅
         · obtain ⟨r, s, hr, hs, -, hrs⟩ := hFracRep γ
-          exact ⟨s, hs, by simp [hEmpty6], r, by rw [mul_comm]; exact hrs⟩
-        · let D : Ideal (𝓞 K) := Ideal.span {t | ∃ p ∈ S, t = primeGen p}
+          exact ⟨s, hs, by simp [hSEmpty], r, by rw [mul_comm]; exact hrs⟩
+        · let D : Ideal (𝓞 K) := Ideal.span {t | ∃ p ∈ S, t = yf p}
           have hD : ∀ t ∈ D, ∃ w : 𝓞 K, (t : K) * (γ : K) = (w : K) := by
             intro t ht
             induction ht using Submodule.span_induction with
             | mem t ht =>
               obtain ⟨p, hp, rfl⟩ := ht
-              exact ⟨otherGen p, by rw [mul_comm]; exact hMemPow2 p hp⟩
+              exact ⟨xf p, by rw [mul_comm]; exact hGammaMulYf p hp⟩
             | zero => exact ⟨0, by simp⟩
             | add a b _ _ ha hb =>
-              obtain ⟨witnessA, hwa⟩ := ha
-              obtain ⟨offsetB, hwb⟩ := hb
-              refine ⟨witnessA + offsetB, ?_⟩
+              obtain ⟨wA, hwa⟩ := ha
+              obtain ⟨wB, hwb⟩ := hb
+              refine ⟨wA + wB, ?_⟩
               rw [RingOfIntegers.coe_eq_algebraMap, RingOfIntegers.coe_eq_algebraMap, map_add,
                 map_add, add_mul]
               exact congrArg₂ (· + ·) hwa hwb
             | smul c a _ ha =>
-              obtain ⟨witnessA, hwa⟩ := ha
-              refine ⟨c * witnessA, ?_⟩
+              obtain ⟨wA, hwa⟩ := ha
+              refine ⟨c * wA, ?_⟩
               rw [smul_eq_mul, RingOfIntegers.coe_eq_algebraMap, RingOfIntegers.coe_eq_algebraMap,
                 map_mul, map_mul, mul_assoc]
               exact congrArg _ hwa
@@ -217,7 +272,7 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
             rw [Ideal.isCoprime_iff_sup_eq]
             by_contra h
             have heq := (hS p hp).eq_of_le h le_sup_right
-            have hmem : primeGen p ∈ D ⊔ p := Ideal.mem_sup_left (Ideal.subset_span ⟨p, hp, rfl⟩)
+            have hmem : yf p ∈ D ⊔ p := Ideal.mem_sup_left (Ideal.subset_span ⟨p, hp, rfl⟩)
             rw [← heq] at hmem
             exact hyf p hp hmem
           have hcp : IsCoprime D (∏ p ∈ S, p) := IsCoprime.prod_right hCoprime
@@ -227,38 +282,38 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
             intro p hp hsInP
             have htp : t ∈ p := Ideal.le_of_dvd (Finset.dvd_prod_of_mem _ hp) ht
             exact (hS p hp).ne_top ((Ideal.eq_top_iff_one _).mpr (hst ▸ p.add_mem hsInP htp))
-          obtain ⟨p0, hp0⟩ := Finset.nonempty_iff_ne_empty.mpr hEmpty6
+          obtain ⟨p0, hp0⟩ := Finset.nonempty_iff_ne_empty.mpr hSEmpty
           exact ⟨s, fun h => hsS p0 hp0 (h ▸ p0.zero_mem), hsS, hD s hsMem⟩
       have hr0 : w ≠ 0 := by
         rintro rfl
         have h0 : ((0 : 𝓞 K) : K) = 0 := map_zero _
         rw [h0, mul_eq_zero] at hw
         exact hw.elim (hCoeNeZero s hs0) γ.ne_zero
-      have hwy : ∀ p ∈ S, w * primeGen p = s * otherGen p := by
+      have hwy : ∀ p ∈ S, w * yf p = s * xf p := by
         intro p hp
-        have h1 := hMemPow2 p hp
+        have h1 := hGammaMulYf p hp
         apply RingOfIntegers.coe_injective
         rw [map_mul, map_mul]
-        linear_combination (-((primeGen p : 𝓞 K) : K)) * hw + (s : K) * h1
+        linear_combination (-((yf p : 𝓞 K) : K)) * hw + (s : K) * h1
       have hrS : ∀ p ∈ S, w ∉ p := by
         intro p hp hwp
         have := (hS p hp).isPrime
-        have h2 : s * otherGen p ∈ p := hwy p hp ▸ p.mul_mem_right _ hwp
+        have h2 : s * xf p ∈ p := hwy p hp ▸ p.mul_mem_right _ hwp
         rcases Ideal.IsPrime.mem_or_mem ‹_› h2 with h | h
         exacts [hsS p hp h, hxf p hp h]
-      have hDiffMem3 : ∀ p ∈ S, w - s ∈ p ^ k := by
+      have hDiffMemAllPow : ∀ p ∈ S, w - s ∈ p ^ k := by
         intro p hp
         have := (hS p hp).isPrime
-        have h1 : (w - s) * primeGen p ∈ p ^ k := by
-          have e : (w - s) * primeGen p = s * (otherGen p - primeGen p) := by
+        have h1 : (w - s) * yf p ∈ p ^ k := by
+          have e : (w - s) * yf p = s * (xf p - yf p) := by
             rw [sub_mul, hwy p hp]; ring
-          rw [e]; exact Ideal.mul_mem_left _ _ (hMemP p hp)
+          rw [e]; exact Ideal.mul_mem_left _ _ (hxyfDiffMem p hp)
         rcases Ideal.IsPrime.mem_pow_mul p h1 with h | h
         exacts [h, absurd h (hyf p hp)]
       have hDiffMem : w - s ∈ d.modulus :=
-        mem_modulus_of_mem_pow_all S k d.modulus d.mapBot hsupp hk _ hDiffMem3
+        mem_modulus_of_mem_pow_all S k d.modulus d.mapBot hsupp hk _ hDiffMemAllPow
       obtain ⟨a, ha0, ha⟩ : ∃ a : 𝓞 K, a ≠ 0 ∧ s * a - 1 ∈ d.modulus := by
-        have hc := hcop _ (hSupport s hsS)
+        have hc := hcop _ (hSpanAvoids s hsS)
         rw [Ideal.isCoprime_iff_sup_eq, Ideal.eq_top_iff_one, Submodule.mem_sup] at hc
         obtain ⟨y1, hy1, y2, hy2, hy⟩ := hc
         obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.mp hy1
@@ -270,7 +325,7 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
           have h1 : (1 : 𝓞 K) ∈ d.modulus := by simpa [ha0] using d.modulus.neg_mem hsa
           rw [(Ideal.eq_top_iff_one _).mpr h1]; exact Submodule.mem_top
         · exact ⟨a, ha0, hsa⟩
-      have hModulus : ∀ x : 𝓞 K, x ≠ 0 → x * a - 1 ∈ d.modulus →
+      have hCharMulOne : ∀ x : 𝓞 K, x ≠ 0 → x * a - 1 ∈ d.modulus →
           d.toFun (Ideal.span {x}) * d.toFun (Ideal.span {a}) = 1 := by
         intro x hx hxa
         rw [← d.map_mul, Ideal.span_singleton_mul_span_singleton,
@@ -278,8 +333,8 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
       have hwa : w * a - 1 ∈ d.modulus := by
         have e : w * a - 1 = (w - s) * a + (s * a - 1) := by ring
         rw [e]; exact d.modulus.add_mem (d.modulus.mul_mem_right _ hDiffMem) ha
-      have h1 := hModulus w hr0 hwa
-      have h2 := hModulus s hs0 ha
+      have h1 := hCharMulOne w hr0 hwa
+      have h2 := hCharMulOne s hs0 ha
       have hda : d.toFun (Ideal.span {a}) ≠ 0 := fun h => by
         rw [h, mul_zero] at h2; exact zero_ne_one h2
       have heq : d.toFun (Ideal.span {w}) = d.toFun (Ideal.span {s}) :=
@@ -287,7 +342,7 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
       have hCoprimeRep : ∀ (x : 𝓞 K) (hx : x ≠ 0), (∀ p ∈ S, x ∉ p) →
           (δ (Units.mk0 (x : K) (hCoeNeZero x hx)) : ℂ) = d.toFun (Ideal.span {x}) := by
         intro x hx hxS
-        refine hδ x _ ⊤ _ rfl (by rw [Ideal.top_mul]) ?_ (hSupport x hxS)
+        refine hδ x _ ⊤ _ rfl (by rw [Ideal.top_mul]) ?_ (hSpanAvoids x hxS)
         intro Q hQ hle
         exact (hQ.ne_top (top_le_iff.mp hle)).elim
       have hγ' : γ = Units.mk0 (w : K) (hCoeNeZero w hr0) * (Units.mk0 (s : K) (hCoeNeZero s hs0))⁻¹ := by
@@ -300,20 +355,20 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
       rw [hCoprimeRep w hr0 hrS, hCoprimeRep s hs0 hsS, heq]
     · intro u hu
       rw [MonoidHom.mem_ker]
-      obtain ⟨r, s, hr, hs, hWitness, hrs⟩ := hFracRep u
-      obtain ⟨hBound, hBAux, hErrNonneg, ⟨relationInput, hRelAux, hALe⟩, hvAux⟩ := hIdealRep r hr
-      obtain ⟨termIndex, hBs, hBsNonneg, ⟨As, hWeightedNonneg, hAs⟩, hvs⟩ := hIdealRep s hs
-      have hB : hBound = termIndex := by
-        apply eq_of_count_factors_eq hBound termIndex hErrNonneg hBsNonneg
+      obtain ⟨r, s, hr, hs, huFracEq, hrs⟩ := hFracRep u
+      obtain ⟨Br, hBr, hBrNeBot, ⟨Ar, hSpanR, hAr⟩, hvr⟩ := hIdealRep r hr
+      obtain ⟨Bs, hBs, hBsNeBot, ⟨As, hSpanS, hAs⟩, hvs⟩ := hIdealRep s hs
+      have hB : Br = Bs := by
+        apply eq_of_count_factors_eq Br Bs hBrNeBot hBsNeBot
         intro q hq
-        rw [count_avoiding_part S _ relationInput hBound (hSpanNeBot r hr) hRelAux hALe hBAux q hq,
-          count_avoiding_part S _ As termIndex (hSpanNeBot s hs) hWeightedNonneg hAs hBs q hq]
-        split_ifs with hNotMem29
+        rw [count_avoiding_part S _ Ar Br (hSpanNeBot r hr) hSpanR hAr hBr q hq,
+          count_avoiding_part S _ As Bs (hSpanNeBot s hs) hSpanS hAs hBs q hq]
+        split_ifs with hqMemS
         · rfl
         · have huMem : u ∈ RayNormReciprocity.NormIndex.localCongruenceSubgroup K q 0 := by
             unfold RayNormReciprocity.NormIndex.sUnitSubgroup at hu
             rw [Subgroup.mem_iInf] at hu
-            exact Subgroup.mem_iInf.mp (hu q) ⟨hq, hNotMem29⟩
+            exact Subgroup.mem_iInf.mp (hu q) ⟨hq, hqMemS⟩
           have := hq.isPrime
           obtain ⟨x, y, hx, hy, hxy, -⟩ := (RayNormReciprocity.NormIndex.mem_localCongruence_iff q 0 u).mp huMem
           have hx0 : x ≠ 0 := fun h => hx (h ▸ q.zero_mem)
@@ -333,35 +388,35 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
             count_factors_eq_zero_of_not_le (Ideal.span {x}) q (by rwa [Ideal.span_singleton_le_iff_mem]),
             add_zero, add_zero] at h
           exact h
-      rw [hWitness, map_mul, map_inv, mul_inv_eq_one]
+      rw [huFracEq, map_mul, map_inv, mul_inv_eq_one]
       ext
-      rw [hvAux, hvs, hB]
+      rw [hvr, hvs, hB]
   refine ⟨QuotientGroup.lift _ δ hKerLe, ?_⟩
   intro ρ hρ I hI hIS
-  obtain ⟨J, a, b, ha, hb, hJa, hab, hJSpec⟩ := hSupported11 I hI
+  obtain ⟨J, a, b, ha, hb, hJNeBot, hab, hJSupported⟩ := hSupported11 I hI
   have hu : ((Units.mk0 (b : K) (hCoeNeZero b hb) * (Units.mk0 (a : K) (hCoeNeZero a ha))⁻¹ : Kˣ) : K) *
       (a : K) = b := by
     simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.val_mk0]
     exact inv_mul_cancel_right₀ (hCoeNeZero a ha) _
-  rw [hρ I J a b _ hI hJa ha hJSpec hab hu, QuotientGroup.lift_mk, map_mul, map_inv]
-  obtain ⟨dataA, haBound, haMem, ⟨relA, hAaProp, hAa⟩, hva⟩ := hIdealRep a ha
-  obtain ⟨wittB, hBb, hbMem2, ⟨Ab, hAbProp, hAStep⟩, hvb⟩ := hIdealRep b hb
-  have hBI : dataA * I = wittB := by
-    apply eq_of_count_factors_eq _ _ (fun h => (Ideal.mul_eq_bot.mp h).elim haMem hI) hbMem2
+  rw [hρ I J a b _ hI hJNeBot ha hJSupported hab hu, QuotientGroup.lift_mk, map_mul, map_inv]
+  obtain ⟨Ba, hBa, hBaNeBot, ⟨Aa, hSpanA, hAa⟩, hva⟩ := hIdealRep a ha
+  obtain ⟨Bb, hBb, hBbNeBot, ⟨Ab, hSpanB, hAb⟩, hvb⟩ := hIdealRep b hb
+  have hBI : Ba * I = Bb := by
+    apply eq_of_count_factors_eq _ _ (fun h => (Ideal.mul_eq_bot.mp h).elim hBaNeBot hI) hBbNeBot
     intro q hq
-    rw [UniqueFactorizationMonoid.normalizedFactors_mul haMem hI, Multiset.count_add,
-      count_avoiding_part S _ relA dataA (hSpanNeBot a ha) hAaProp hAa haBound q hq,
-      count_avoiding_part S _ Ab wittB (hSpanNeBot b hb) hAbProp hAStep hBb q hq]
-    split_ifs with hNotMem29
-    · rw [count_factors_eq_zero_of_not_le I q (hIS q hNotMem29)]
+    rw [UniqueFactorizationMonoid.normalizedFactors_mul hBaNeBot hI, Multiset.count_add,
+      count_avoiding_part S _ Aa Ba (hSpanNeBot a ha) hSpanA hAa hBa q hq,
+      count_avoiding_part S _ Ab Bb (hSpanNeBot b hb) hSpanB hAb hBb q hq]
+    split_ifs with hqMemS
+    · rw [count_factors_eq_zero_of_not_le I q (hIS q hqMemS)]
     · have h := congrArg (fun X => Multiset.count q (UniqueFactorizationMonoid.normalizedFactors X)) hab
       rw [UniqueFactorizationMonoid.normalizedFactors_mul (hSpanNeBot a ha) hI,
-        UniqueFactorizationMonoid.normalizedFactors_mul (hSpanNeBot b hb) hJa, Multiset.count_add,
-        Multiset.count_add, count_factors_eq_zero_of_not_le J q (fun h => hNotMem29 (hJSpec q hq h)), add_zero] at h
+        UniqueFactorizationMonoid.normalizedFactors_mul (hSpanNeBot b hb) hJNeBot, Multiset.count_add,
+        Multiset.count_add, count_factors_eq_zero_of_not_le J q (fun h => hqMemS (hJSupported q hq h)), add_zero] at h
       exact h
   rw [Units.val_mul, Units.val_inv_eq_inv_val, hvb, hva, ← hBI, d.map_mul]
-  have hda : d.toFun dataA ≠ 0 := fun h => ((d.eq_zero_iff dataA haMem).mp h) (hcop dataA haBound)
-  rw [mul_comm (d.toFun dataA), mul_assoc, mul_inv_cancel₀ hda, mul_one]
+  have hda : d.toFun Ba ≠ 0 := fun h => ((d.eq_zero_iff Ba hBaNeBot).mp h) (hcop Ba hBa)
+  rw [mul_comm (d.toFun Ba), mul_assoc, mul_inv_cancel₀ hda, mul_one]
 
 end
 

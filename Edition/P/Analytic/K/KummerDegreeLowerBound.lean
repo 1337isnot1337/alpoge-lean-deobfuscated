@@ -1,6 +1,49 @@
 /- Reading edition
-Develops Kummer ratios σ(α)/α for n-th roots of base elements and shows the closure of a
-Kummer generating set modulo n-th powers has size at most the extension degree.
+P.M64380 · Why does the extension degree bound the Kummer generating group modulo n-th powers?
+
+In project-zeros, let K and L be number fields with [Algebra K L] and [IsGalois K L], let n : ℕ
+with 0 < n (hn), let ζ : K satisfy IsPrimitiveRoot ζ n (hζ), and let G : Finset Kˣ satisfy
+IsKummerGenerated K n L (G : Set Kˣ) (h; P.M63431, lines 35–37). Writing
+B := Subgroup.closure (G : Set Kˣ), the main theorem card_quotient_nth_powers_le_finrank
+(w458938, source lines 60–139) proves
+  Nat.card (B ⧸ (nthPowerSubgroup K n).subgroupOf B) ≤ Module.finrank K L.
+Finiteness of the quotient is also established along the way (so Nat.card is not degenerately 0)
+by embedding it into the finite character group Gal(L/K) →* Lˣ. The hypothesis h.2 enters only
+through P.M05516's kummer_abelian_exponent_dvd; [IsGalois K L] is used for the fixed-field
+characterization and |Gal(L/K)| = Module.finrank K L.
+
+1. Kummer-ratio helpers (source lines 17–58). Any ξ ∈ L with ξ^n = 1 lies in the image of K as
+   ζ^i (root_of_unity_in_base, w158333, lines 17–22). Hence nonzero α, β ∈ L with α^n = β^n differ
+   by a nonzero element of K, giving σ α / α = σ β / β for all σ ∈ Gal(L/K)
+   (kummer_ratio_eq_of_pow_eq, w232949, lines 24–32); similarly, if α ≠ 0 and
+   α^n = algebraMap K L u for u ∈ K, then τ α / α comes from K and yields the cocycle-to-hom
+   identity σ (τ α) / α = (σ α / α) · (τ α / α) (kummer_ratio_mul, w729778, lines 34–44). By
+   Subgroup.closure_induction, every b ∈ B has an n-th root in L (exists_root_of_mem_closure,
+   w162372, lines 46–58).
+2. Kummer pairing homomorphism Φ (source lines 64–96). For each b : B, choose nthRoot b : L with
+   nthRoot b ^ n = algebraMap K L b; 0 < n and b ≠ 0 imply nthRoot b ≠ 0 (lines 65–73). Define
+   galoisCharacter b : Gal(L/K) →* Lˣ by σ ↦ σ (nthRoot b) / nthRoot b via kummer_ratio_mul
+   (lines 74–83), and assemble Φ : B →* (Gal(L/K) →* Lˣ), checking map_one and map_mul with
+   kummer_ratio_eq_of_pow_eq against 1 and nthRoot a · nthRoot b (lines 85–96).
+3. Kernel identification (source lines 97–124). Prove Φ.ker = (nthPowerSubgroup K n).subgroupOf B.
+   If b ∈ Φ.ker, then every σ ∈ Gal(L/K) fixes nthRoot b, so IsGalois.mem_bot_iff_fixed gives
+   x ∈ K with algebraMap K L x = nthRoot b; since nthRoot b ≠ 0 we have x ≠ 0, and injectivity of
+   algebraMap K L yields b = x^n. Conversely, if b = x^n with x ∈ Kˣ, comparing nthRoot b with
+   algebraMap K L x via kummer_ratio_eq_of_pow_eq gives σ (nthRoot b) / nthRoot b = 1 for all σ.
+4. Counting characters (source lines 125–139). P.M05516's kummer_abelian_exponent_dvd (w338026)
+   makes Gal(L/K) a CommGroup of exponent dividing n. Because algebraMap K L ζ is a primitive n-th
+   root of unity in L, L has enough roots of unity of order n and hence of order
+   Monoid.exponent Gal(L/K). Thus Nat.card (Gal(L/K) →* Lˣ) = Nat.card Gal(L/K) =
+   Module.finrank K L, which is positive by Module.finrank_pos (proving Finite (Gal(L/K) →* Lˣ)).
+   Injectivity of QuotientGroup.kerLift Φ finishes the bound.
+
+Sanity check: take K = ℚ(i), n = 4, ζ = i, G = {2}, and L = ℚ(i, 2^(1/4)) ([L : K] = 4). Here
+B = ⟨2⟩; 2² = 4 = −(1 + i)⁴ is not a fourth power in ℚ(i) (any z ∈ ℚ(i) with z⁴ = 4 lies in ℤ[i]
+and satisfies z² = ±2, whereas the elements of ℤ[i] of norm 2 are ±1 ± i with squares ±2i), and N(2) = 4 is not a fourth power, so
+B ∩ (Kˣ)⁴ = ⟨2⁴⟩ and |B ⧸ (B ∩ (Kˣ)⁴)| = 4 ≤ 4. For G = {−4} = {(1 + i)⁴} and L = K, both sides
+are 1.
+
+Used by P.M16968.
 -/
 
 import Mathlib
