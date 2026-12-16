@@ -7386,6 +7386,493 @@ See [the logarithmic derivative and valuation argument](../Edition/P/UniformPoin
 [the integer relation input](../Edition/P/UniformPoints/I/IntegerRelationCriterion.lean#L10-L12),
 and [the weighted-section assembly](../Edition/P/UniformPoints/G/GradedValuationCriteriaAssembly.lean#L11-L19).
 
+### Compressing the degree of a residue witness by Frobenius extraction
+
+The input w496632 of [P.M61470 97–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L97-L99) is used after residue-power lifting in the lower-dimensional scaled-basis argument.
+We work in the adapted reduction setup w309057, with fields $k,L,S$, a valuation ring $O$ of $L$, and a surjective local map $\phi:O\to S$.
+The distinguished coordinate is $\pi=u_i$, a uniformizer of $O$.
+Write $E$ for the frame over $k$ on $L$ and $v$ for the residue transcendence basis over $k$ indexed by $\tau$.
+The weights satisfy $\mu(O)=0$ and $\mu(U)>0$ for $U\ne O$.
+Let $z:\tau\to S$ be the new transcendence basis over $k$.
+It need not coincide with the residue basis $v$.
+Let $R_j$ be the set w398963 of residues of $\pi^j$ times elements of the weighted section space of degree $j$.
+In the source, membership in $R_j$ includes the existence of an integral lift of this product, not integrality of the untwisted section.
+Assume $m>0$, $g,c\ne0$, and
+$$
+c(g^Jp)\in R_{a+mJ}
+\quad
+\left(J\in\mathbb N,\quad
+p\in\operatorname{span}_k(\{1\}\cup\operatorname{range}z)^J\right).
+$$
+Assume also that both $R_w$ and $R_{w+1}$ contain a nonzero element.
+The conclusion is a single $h\ne0$ satisfying
+$$
+hp\in R_{(|\tau|+3)m+1}
+\qquad(p\in\{1\}\cup\operatorname{range}z).
+$$
+Neither the original offset $a$ nor the auxiliary degree $w$ occurs in the concluding degree.
+The proof uses a reduction in positive characteristic to find a simultaneous multiplier, and then verifies the original valuation bounds for lifts of its products.
+It does not require the original field $S$ to have positive characteristic.
+The degree compression is separate from the earlier proof that the power memberships hold.
+
+#### A monomial extraction calculation in positive characteristic
+
+First consider the algebraic calculation w133764 in [P.M90188 21–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90188.lean#L21-L41).
+The ambient field is denoted $R$ and the scalar field $F$.
+The tuple $Z$ is indexed by the sum of finite types $\iota$ and $\tau$.
+The two submodules $B,V$ both contain $1$.
+The coordinates $Z_{\mathrm{inl}(i)}$ lie in $B$, and $Z_{\mathrm{inr}(j)}$ lie in $V$.
+Let $C:R\to R$ be additive, with
+$$
+C(x^p y)=xC(y),\qquad C(b)=1
+$$
+for all $x,y$ and a specified element $b$.
+The hypothesis called gen is that every element of $R$ has an expansion
+$$
+\sum_{\alpha:\iota\sqcup\tau\to\operatorname{Fin}(p)}
+d_\alpha^p Z^\alpha,
+\qquad Z^\alpha=\prod_i Z_i^{\alpha_i}.
+$$
+These are the Frobenius-linear and monomial-generation properties; multiplicativity of $C$ is not assumed.
+Take nonzero $q,\eta$ with $q\in Q,\eta\in H$, where $Q,G,H$ are the submodules in w133764.
+The containment hypothesis is
+$$
+Q\bigl(B^{|\iota|(2s)}V^{(|\tau|+2)s}\bigr)\le G.
+$$
+Assume
+$$
+p=sj+(s+1),\qquad (|\tau|+2)(s+1)\le p.
+$$
+Let $N$ be a set containing all $C(x)$ with $x\in G^j H$.
+We seek $h\ne0$ with $h\in N$ and $Z_{\mathrm{inr}(i)}h\in N$ for every $i$.
+
+There exists $\alpha$ with
+$$
+h=C(q^j\eta Z^\alpha)\ne0.
+$$
+Indeed $q^j\eta\ne0$.
+If all these values were zero, apply the expansion property to $b/(q^j\eta)$.
+Multiplying the expansion by $q^j\eta$ expresses $b$ as a sum of $d_\alpha^p(q^j\eta Z^\alpha)$.
+Additivity of $C$ and Frobenius-linearity turn the image of each summand into $d_\alpha C(q^j\eta Z^\alpha)$.
+Every image would be zero, contradicting $C(b)=1$.
+This finds one monomial, used for every coordinate in the rest of the proof.
+
+For arbitrary $x\in V$, Frobenius-linearity gives
+$$
+xh=C(x^p q^j\eta Z^\alpha).
+$$
+We must put the argument of $C$ in $G^jH$.
+The preliminary estimates w857491 and v454453, [P.M90188 14–20](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90188.lean#L14-L20), do this with explicit powers.
+If $1\in V$, then $V^a\le V^b$ for $a\le b$.
+The same property holds for $B$.
+Each coordinate with exponent in $\operatorname{Fin}(p)$ gives an element of the corresponding $p$-th power, by monotonicity of the powers.
+Induction over the finite index set gives the product bound with exponent equal to its cardinality times $p$.
+Split the monomial into its two index sets.
+Its first part lies in $B^{|\iota|p}$.
+Its second part lies in $V^{|\tau|p}$.
+Multiplication by $x^p$ adds another $p$ to the exponent of $V$.
+The exponent inequalities needed for the containment are
+$$
+|\iota|p\le |\iota|(2s)j,
+\qquad
+(|\tau|+1)p\le (|\tau|+2)sj.
+$$
+For the first, the lower bound on $p$ implies $sj\ge s+1$, so $p\le2sj$.
+For the second, the same lower bound gives $sj\ge(|\tau|+1)(s+1)$.
+Substitution of $p=sj+(s+1)$ gives the stated inequality.
+These computations also cover an empty index set $\iota$ or $\tau$.
+We can therefore put the monomial times $x^p$ in $B^{|\iota|(2s)j} V^{(|\tau|+2)sj}$.
+Multiplying by $q^j$, and using the submodule containment raised to power $j$, puts the product in $G^j$.
+The remaining factor $\eta$ lies in $H$.
+Thus $xh\in N$ for every $x\in V$.
+Taking $x=1$ and each $Z_{\mathrm{inr}(i)}$ gives exactly the required simultaneous memberships.
+In particular there is no need to select a different nonzero image for each coordinate.
+
+#### Lifting a simultaneous system of residue memberships
+
+The next ingredient is w749021 in [P.M55583 32–52](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55583.lean#L32-L52).
+Here $S$ is over the original algebraic-number field, denoted $Q_0$ in this passage.
+Use the source's family $W$ of reduction valuation rings and its integral change-of-basis condition.
+For a prime parameter $p$, write $\overline{x}$ for the source's totalized reduction w398963 at $W(S,p)$.
+An element outside the reduction ring is sent to zero by this convention.
+Inside the ring it is the usual residue map.
+Let $N$ be a finitely generated $Q_0$-submodule of $S$, and $T$ a finite set of elements of $S$.
+Eventually in the source's prime filter, the following implication holds for every nonzero residue $b$:
+$$
+b\in\overline N,\quad
+\overline y\,b\in\overline N\ (y\in T)
+\ \Longrightarrow\
+\exists h\in N,\
+yh\in N\ (y\in T),\quad\overline h=b .
+$$
+Here $\overline N$ denotes the set image of $N$ under totalized reduction.
+The nonzero condition on $b$ is used to ensure integrality of its chosen lift.
+The eventual condition is uniform in $b$.
+
+Two elementary linear-algebra constructions are used.
+For the finite set $T$ define
+$$
+N_T=N\cap\bigcap_{y\in T}(\operatorname{mul}_y)^{-1}(N).
+$$
+This is a submodule, and it is finitely generated because it is a subspace of the finite-dimensional space $N$.
+Its membership is precisely the simultaneous membership condition on $h$.
+This is v121055 in [P.M90188 42–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90188.lean#L42-L43).
+Choose a linear map $P:S\to S$ with kernel $N$.
+The construction in w314679, P.M90188 44–46, takes the quotient map $S\to S/N$ and a linear right inverse of that surjection.
+The right inverse is injective.
+Consequently their composition has kernel exactly $N$.
+
+Proceed by induction on the finite set $T$.
+For $T=\varnothing$, membership of $b$ in the image of $N$ already provides the desired $h$.
+At an insertion step, denote the new element by $y$ and the old set by $T$.
+The induction hypothesis gives $h\in N_T$ with $\overline h=b$.
+Use the eventual linear-map reduction result v957874 twice:
+first for the map $P\circ\operatorname{mul}_y$ on $N_T$,
+and then for $P$ on the finite-dimensional submodule $yN+N$.
+Both spaces are finitely generated.
+Also impose integrality of the fixed element $y$ at the chosen prime.
+These eventual conditions can be intersected with the induction condition.
+Since $\overline h\ne0$, the totalized reduction convention implies $h\in W(S,p)$.
+The residue $\overline y\,\overline h$ belongs to the image of $N$.
+Take a lift $n\in N$ of that residue.
+If $n$ is not integral at this reduction ring, its residue is zero, so replace it by $0\in N$.
+Now both $yh$ and $n$ are integral.
+Their difference belongs to $yN+N$ and reduces to zero.
+Apply the reduction compatibility for $P$ on this sum.
+The resulting relation is that $P(yh)$ reduces to zero, since $P(n)=0$.
+The reduction compatibility for $P\circ\operatorname{mul}_y$ on $N_T$ then supplies $h'\in N_T$ with the same residue as $h$ and $P(yh')=0$.
+By the kernel property, $yh'\in N$.
+Membership in $N_T$ retains all the earlier products.
+This proves the induction step without changing the nonzero prescribed residue.
+The lemma lifts simultaneous image memberships, rather than independently lifting each of the products.
+
+#### Choosing one prime for the Frobenius calculation
+
+The reduction theorem w817088 is [P.M55583 54–80](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55583.lean#L54-L80).
+In its hypotheses there is a frame $\Delta$ on the basis $w$ of $S/Q_0$ and a second frame $\Delta'$ on the combined basis $(t,z)$.
+The spaces $G,H,N$ are over $Q_0$, with $N$ finitely generated.
+There is a subset $U\subseteq N$ and the specified reduction-growth condition w767388 for $G,H,U$ with exponents $s,s+1$.
+Here $s>0$.
+Take nonzero $q,y$ in $S$, with $y\in H$, and the containment
+$$
+\operatorname{span}_{Q_0}\{q\}
+\left(
+\operatorname{span}_{Q_0}(\{1\}\cup\operatorname{range}t)^{|\iota|(2s)}
+\operatorname{span}_{Q_0}(\{1\}\cup\operatorname{range}z)^{(|\tau|+2)s}
+\right)\le G .
+$$
+The goal is $h\ne0$ in $N$ with every $z_jh\in N$.
+The proof transfers this containment into a residue field at a suitable prime.
+
+For a reduction ring $W'$ above $W$ and a submodule $A$, use the reduced submodule w199037, which is the span of the residues over the reduced coefficient field.
+Do not identify this construction with a bare set image without the additional reduction hypotheses.
+The product comparison w061882, [P.M55583 17–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55583.lean#L17-L22), gives
+$$
+\operatorname{red}(A)\operatorname{red}(B)
+\le\operatorname{red}(AB).
+$$
+For each reduced element use the integral representative provided by w538126.
+The product of representatives belongs to $AB$ and is integral.
+The residue multiplication identity then gives the product comparison.
+Induction using this comparison proves
+$$
+\operatorname{red}(A)^r\le\operatorname{red}(A^r).
+$$
+The degree-zero case uses that $1$ has residue $1$ and is in the unit submodule.
+The successor case multiplies the induction containment by $\operatorname{red}(A)$.
+This is w133014, P.M55583 23–31.
+These one-way containments, and monotonicity of reduction, suffice for the desired transfer of the given hypothesis.
+
+The source chooses a prime $p$ from a frequent condition in the prime filter,
+$$
+p\equiv1\pmod{s}.
+$$
+This uses the published prime-progression result, including the case $s=1$.
+Impose the eventual lower bound $(|\tau|+2)(s+1)\le p$.
+Also intersect the eventual conditions on the reduced coefficient field and field extension, the reduction of both derivative frames, and the reduction-growth hypothesis.
+Impose nonvanishing of the reductions of $q$ and $y$.
+Finally impose w749021 for the finite set $\operatorname{range}z$ and the space $N$.
+A frequent condition and finitely many eventual conditions give one prime at which all hold.
+No single prime is assumed to work for arbitrary input data.
+The lower bound implies $p\ge s+1$.
+The congruence gives a nonnegative integer $j$ such that
+$$
+p=sj+(s+1).
+$$
+The source obtains $j$ by divisibility of the nonnegative difference $p-(s+1)$.
+This is the identity used in the monomial calculation above.
+
+From the two reduced frames obtain the two Frobenius operators by the published theorem w023119.
+The operator $C$ for the first frame has the additive and Frobenius-linear properties, and takes value one on the monomial of all exponents $p-1$.
+The operator for the second frame supplies the monomial expansion property for the combined reduced tuple $(\overline t,\overline z)$.
+Thus the gen property and the evaluation operator in w133764 come from different frames.
+The residue of $1$ belongs to each of the reduced spaces spanned by $1$ and the coordinate tuples.
+Each reduced coordinate belongs to its respective reduced submodule.
+The residue of $q$ lies in the reduced singleton span, and the residue of $y$ lies in the reduced $H$.
+The product and power comparisons transfer the displayed containment to these reduced spaces.
+The reduction-growth property sends $C$ of the required products in $\operatorname{red}(G)^j\operatorname{red}(H)$ to the image of $U$.
+All hypotheses of w133764 are now available at this same prime.
+It gives a nonzero residue $b$ in the image of $U$ whose products with every $\overline z_i$ are also in the image of $U$.
+By $U\subseteq N$, these belong to the image of $N$.
+Apply w749021 at the chosen prime to the nonzero residue $b$.
+The resulting $h$ lies in $N$ and all $z_i h$ lie in $N$.
+It is nonzero because its residue is nonzero whereas the residue of zero is zero.
+This proves the characteristic-zero assertion from the one simultaneous finite-characteristic calculation.
+
+#### The growth submodule before reduction
+
+The next bridge is w254406 in [P.M55583 82–114](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55583.lean#L82-L114).
+It proves the criterion w850436 defined in [P.M90188 93–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90188.lean#L93-L99).
+In this step the reducing map is the original $\phi:O\to S$, not one of the prime reductions used in w817088.
+The coefficient field is $Q_0$.
+The basis $u$ before this reduction is adapted to $O$, and its distinguished coordinate is the uniformizer $\pi=u_i$.
+Let $G$ be the given finitely generated subspace of $L$, all of whose elements are in $O$.
+The given element $\eta$ has a lift $\pi\eta\in O$ with nonzero residue $y$.
+There is also a nonzero $q$ such that every $q x$ with
+$$
+x\in
+\operatorname{span}_{Q_0}(\{1\}\cup\operatorname{range}t)^{|\iota|(2s)}
+\operatorname{span}_{Q_0}(\{1\}\cup\operatorname{range}z)^{(|\tau|+2)s}
+$$
+has a lift in $G$.
+Here $(t,z)$ is a transcendence basis of $S/Q_0$.
+The criterion asserts a single $h\ne0$ with a lift of every $hp$, $p\in\{1\}\cup\operatorname{range}z$, of the form $\pi n$.
+In addition that $n$ has the following degree-one-step estimate for each relative valuation $U$, integer $a$ and $\beta\ne0$:
+$$
+\begin{aligned}
+&\bigl(\forall x\in G,\ 
+ w588642(E,U,sa,x,v_U(\beta)^s)\bigr),\\
+& w588642(E,U,(s+1)a+1,\eta,v_U(\beta)^{s+1})\\
+&\hspace{2em}\Longrightarrow\
+w588642(E,U,a+1,n,v_U(\beta)).
+\end{aligned}
+$$
+The source uses the same $n$ for every choice of $U,a,\beta$ for this $p$.
+
+Choose a reduction family with the published integral change-of-basis property.
+The adapted valuation theorem supplies relative DVR data and the transcendence basis property for the residue coordinates.
+Choose dual frames for the residue basis and for $(t,z)$.
+Both $L$ and $S$ meet the finite-generation and regularity conditions over the algebraically closed number field required for these reduction results.
+Apply the growth-submodule theorem lim to $G$, the singleton span of $\eta$, and degrees $s,s+1$.
+This gives a finitely generated space $M$ of possible lifts with the stated growth estimate and the reduction-growth property before passing to residues.
+For every $n\in M$, the product $\pi n$ is integral at $O$.
+To prove this, evaluate the growth estimate at $O$ with auxiliary degree zero and $\beta=\pi^{-1}$.
+All elements of $G$ have value at most one, whereas $v_O(\pi^{-1})^s>1$.
+The strict branch of the growth estimate applies without the second bound on $\eta$.
+The adapted-basis valuation inequality then gives the integrality of $\pi n$.
+The strictness uses $s>0$.
+
+Take the finite-dimensional residue subspace $N$ obtained from the image of $\pi M$.
+The source's lemma w373349 supplies both directions of the lift-membership correspondence for $N$.
+This ensures that membership in $N$ has a representative in $M$, and that every integral element of $\pi M$ maps into $N$.
+The reduction-growth theorem hres can be applied using the integrality of $G$ and of $\pi(\operatorname{span}\{\eta\}+M)$.
+For the latter, scalar multiples of $\pi\eta$ by $Q_0$ are integral by compatibility of the coefficient field.
+The other summands are integral by the preceding argument for $\pi M$.
+Consequently the image space has the required reduction-growth condition relative to the residue bases.
+The residue of $\pi\eta$ gives the nonzero element $y$ in the residue of its singleton span.
+The assumed lifts of the elements $qx$ give the product containment of w817088 after taking spans: scalar multiples are handled by linearity of the residue map over $Q_0$.
+Apply w817088 to these spaces and $N$.
+It gives $h\ne0$ with $h,z_i h\in N$.
+For each $p$ in the augmented tuple choose $n\in M$ representing $hp$ under $\phi(\pi n)$.
+Membership for $p=1$ uses $h\in N$; membership for $p=z_i$ uses $z_i h\in N$ and commutativity.
+The growth estimate for this same $n$ gives the displayed local implication, using its branch with both conductor bounds.
+This completes w850436.
+The finite-characteristic argument was used to obtain the common residue, whereas the local inequalities follow from the original growth space.
+
+#### Consecutive degrees and coefficient-field enlargement
+
+We now use w588890 in [P.M90188 101–193](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90188.lean#L101-L193).
+Write $A_j(b)$ for the predicate w193074 of line 92:
+there is a section $f$ satisfying w141995 of degree $j$ and an integral product $\pi^j f$ with residue $b$.
+The predicate is equivalent to membership of $b$ in the original residue set once the weighted-section membership theorem is applied.
+For the present proof use this predicate, since it exhibits the untwisted section explicitly.
+If $A_j(b)$ and $A_{j'}(b')$ hold, multiplying the sections gives
+$$
+A_{j+j'}(bb').
+$$
+The degree is additive by the weighted conductor product theorem.
+The residue identity follows by multiplying the two integral products and using $\pi^{j+j'}=\pi^j\pi^{j'}$.
+Induction gives $A_{rj}(b^r)$ for every $r$.
+For $r=0$ use the section $1$ at degree zero and its residue $1$.
+No positivity assumption on $j$ is used in this multiplication statement.
+
+The two initial nonzero residues in degrees $w,w+1$ imply a nonzero residue in every degree $x\ge w^2$.
+If $w=0$, use the degree-one residue raised to power $x$.
+If $w>0$, divide $x$ by $w$.
+Write $x=qw+r$ with $0\le r<w$.
+The inequality $x\ge w^2$ implies $q\ge w$, hence $q\ge r$.
+Therefore
+$$
+x=(q-r)w+r(w+1).
+$$
+Multiply the degree-$w$ residue to power $q-r$ and the degree-$(w+1)$ residue to power $r$.
+The product is nonzero and has the required degree.
+This is the consecutive-degree construction w641148; its threshold is $w^2$, not a divisibility restriction.
+
+For the application of the reduction criterion the coefficient field is enlarged from $Q_0$ to $k$ in the field tower, while the frame must be viewed over $Q_0$.
+Choose a finite transcendence basis $t$ of $k/Q_0$ indexed by $\iota$.
+The source's finite-generation assumption $v021549(Q_0,k)$ supplies this basis.
+The combined tuple $(t,u)$ is a transcendence basis of $L/Q_0$.
+Choose its dual frame $D$.
+The relative frame comparison rel identifies the conductor bounds over $k$ and $Q_0$ at the relative valuations over $k$ used in the theorem.
+This applies because the extra coordinates are in $k$.
+The coefficient-field residue compatibility descends from $k$ to $Q_0$.
+Deleting the distinguished coordinate of the combined tuple gives the index type equivalent to $\iota\sqcup\tau$.
+The equivalence v048702 in P.M90188 61–67 keeps the $\iota$-summand and applies the original residue reindexing to the remaining $\sigma$-coordinates.
+The residue of each retained coordinate from $t$ is its image under $k\to S$.
+The other retained coordinates have the residues specified by $v$.
+Their combined tuple is algebraically independent over $Q_0$, because $t$ is a basis of $k/Q_0$ and $v$ a basis of $S/k$.
+By w553883, P.M90188 71–81, this proves the required adapted-basis property of the combined tuple at $O$.
+Indeed a nonzero polynomial avoiding the distinguished coordinate can be rewritten as a polynomial on the retained indices.
+Its value reduces to the evaluation on the retained residue tuple, by induction on polynomial expressions.
+That evaluation is nonzero by algebraic independence, so the original value is a unit at the local ring.
+The distinguished coordinate remains the same uniformizer $\pi$.
+The new output basis $(t,z)$ of $S/Q_0$ is likewise a combined transcendence basis, but it is not identified with $(t,v)$.
+
+Put
+$$
+A=(|\tau|+3)m,\qquad s=w^2+a+1 .
+$$
+Thus $A,s>0$.
+Since $m>0$, there exists $x\ge w^2$ with $sm=a+x$.
+Use the preceding consecutive-degree argument to obtain a nonzero $q$ at degree $x$.
+Choose also a nonzero $y$ at degree $(s+1)A+1$, with an untwisted section $\eta$ witnessing this membership.
+That degree is at least $w^2$.
+The second lift in the reduction criterion will be $\pi^{(s+1)A}\eta$, since its product with $\pi$ has residue $y$.
+
+Define the finite-dimensional space
+$$
+X=
+\operatorname{span}_{Q_0}(\{1\}\cup\operatorname{range}t)^{|\iota|(2s)}
+\operatorname{span}_{Q_0}(\{1\}\cup\operatorname{range}z)^{(|\tau|+2)s},
+$$
+where the $t$-coordinates are mapped into $S$.
+Both tuple spans are finitely generated and so are their powers and product.
+The first tuple is in the image of $k$.
+Its span over $Q_0$ is contained in the unit $k$-submodule of $S$.
+The second span over $Q_0$ is contained in the restriction of scalars of its span over $k$.
+The comparison w487574 in P.M90188 47–52 preserves this inclusion under every submodule power, by induction using products.
+The first factor thus contributes no extra $k$-degree.
+It follows that each $b\in X$ belongs to $\operatorname{span}_k(\{1\}\cup\operatorname{range}z)^{(|\tau|+2)s}$.
+Apply the given power membership with $J=(|\tau|+2)s$ and $p=b$.
+Multiply by the residue $q$ of degree $x$.
+The degree identity is
+$$
+x+a+m(|\tau|+2)s=sA
+$$
+by $a+x=sm$ and the definition of $A$.
+Hence each $q(cg^{(|\tau|+2)s})b$ has an untwisted section $\gamma_b$ of degree $sA$ whose product $\pi^{sA}\gamma_b$ has that residue.
+Choose one such section for each $b\in X$.
+For a finite-dimensional space of lifts, it suffices to choose them for a finite generating family of $X$.
+
+More precisely, the source takes a finite tuple whose span is $X$, chooses the sections on the members of that tuple, and takes the span of their integral products over $Q_0$.
+Denote this space by $G$.
+It is finitely generated and its elements are integral at $O$.
+The source verifies integrality by the zero-degree submodule of elements satisfying the valuation inequality, since the chosen generators are integral.
+At each generator the residue is $q(cg^{(|\tau|+2)s})$ times the chosen element of $X$.
+By span induction the same property, with existence of a lift in $G$, holds for every $b\in X$.
+The zero case uses the zero lift.
+The addition case adds the two representatives in $G$.
+The scalar case uses the compatibility of $\phi$ with $Q_0$.
+The multiplier $q(cg^{(|\tau|+2)s})$ is nonzero.
+We have now verified all the input conditions of w850436, with degrees $s,s+1$, space $G$, and the lift $\pi^{(s+1)A}\eta$ for the second input.
+Apply it in the combined frame $D$.
+It yields a common nonzero $h$ and, for each $p\in\{1\}\cup\operatorname{range}z$, an element $n$ with residue $\phi(\pi n)=hp$ and the local implication of that criterion.
+
+#### Returning to the original weights
+
+For each of these $n$ put $f=n/\pi^A$.
+Since $\pi\ne0$,
+$$
+\pi^{A+1}f=\pi n.
+$$
+Thus the integral product required for residue degree $A+1$ already has the desired residue.
+It remains to verify the section condition w141995 for $f$ at degree $A+1$.
+This is done at every relative valuation $U$ over $k$ and every uniformizer $\varpi$ of $U$.
+The exponent of the uniformizer in this condition is
+$$
+A+1-\left\lceil\frac{A+1}{\mu(U)}\right\rceil
+$$
+with the source's natural-number ceiling-division convention also at zero weight.
+There are two separate cases.
+
+First let $U=O$.
+The original adapted tuple $u$ consists of elements integral at $O$: the distinguished coordinate is integral by its uniformizer property, and the other coordinates have the specified residues.
+The determinant in its dual frame $E$ is one.
+As $\mu(O)=0$, the ceiling-division term is zero by the convention in the original definition.
+The required inequality can be checked with the witness tuple $u$.
+The uniformizer property gives $v_O(\varpi)\le v_O(\pi)$ because $\varpi$ is a nonzero nonunit.
+After raising to degree $A+1$, this bounds the valuation of $\varpi^{A+1} f$ by that of $\pi^{A+1}f=\pi n$.
+The latter is at most one by the residue lift.
+This proves the zero-weight local bound.
+No estimate involving division by the positive weight is used at this place.
+
+Now let $U\ne O$, so $\mu=\mu(U)>0$.
+The natural-number identities in w141647, w738066 and w794062, [P.M90188 54–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90188.lean#L54-L60), give
+$$
+A+1-\lceil(A+1)/\mu\rceil=A-\lfloor A/\mu\rfloor=:e,
+$$
+$$
+rA-\lceil rA/\mu\rceil\le r e.
+$$
+For the first identity use $\lceil(A+1)/\mu\rceil=\lfloor A/\mu\rfloor+1$.
+For the inequality, $\lfloor rA/\mu\rfloor\ge r\lfloor A/\mu\rfloor$ and ceiling division is at least floor division.
+The subtractions are in $\mathbb N$, as in the source.
+In particular the exponents in the degree-$sA$ bounds of the generators of $G$ are at most $se$.
+The exponent at degree $(s+1)A+1$ of $\eta$ is at most $(s+1)e$, by the first identity applied to $(s+1)A$ and the floor inequality.
+The extra degree one is exactly the reason that the same $e$ can be used.
+
+Take the nonzero field element
+$$
+\beta=\pi^A/\varpi^e .
+$$
+For each generator $b$ of the space $G$, its original section satisfies the degree-$sA$ conductor bound with the prescribed uniformizer twist.
+The comparison w905812, [P.M90188 82–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90188.lean#L82-L91), converts this into a bound for $\pi^{sA}$ times the section with right-hand side $v_U(\beta)^s$.
+Its general calculation is as follows.
+If the known uniformizer exponent is $d\le re$, write $re=d+j$ with $j\ge0$.
+Then
+$$
+\pi^{rA}f=(\pi^A/\varpi^e)^r\varpi^j(f\varpi^d).
+$$
+The value of $\varpi^j$ is at most one.
+The scalar-multiplication rule for w588642 proves the required bound with right-hand side $v_U(\beta)^r$.
+Use this calculation for $r=s$ on the generators of $G$.
+The relative frame comparison transfers the bound to $D$.
+The degree-$sA$ conductor submodule for $D$ contains all the generators, so it contains all of $G$.
+Use the same calculation with $r=s+1$ on $\eta$, then transfer its bound to $D$.
+The resulting two inequalities are precisely the hypotheses of w850436 with $a=A$ and the displayed $\beta$.
+Its conclusion is the degree-$A+1$ bound on $n$ with right-hand side $v_U(\beta)$.
+Transfer that bound back from $D$ to $E$ using the other direction of the relative frame comparison.
+Finally
+$$
+f\varpi^e
+=\beta^{-1}n .
+$$
+Multiplying the last conductor bound by $\beta^{-1}$ changes its right-hand side to one because $v_U(\beta^{-1})v_U(\beta)=1$.
+This is the required condition on $f$.
+The calculation holds for every $U\ne O$ and every specified uniformizer there.
+Combined with the separate case at $O$, it proves $A_{A+1}(hp)$ for each $p$ in the augmented tuple.
+The nonzero $h$ is unchanged throughout the local calculations.
+Thus w588890 has removed both the original offset and the auxiliary residue degree from the final bound.
+
+The wrapper w620623, [P.M55583 116–123](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M55583.lean#L116-L123), uses the weighted-section membership equivalence of w605964 in both directions.
+An element of the residue set w398963 has a lift in the section submodule; membership in that submodule is equivalent to w141995.
+Conversely a lift satisfying w141995 gives a member of the submodule and hence a residue in w398963.
+This identifies all occurrences of the residue-set hypothesis and conclusion with w193074, including the two consecutive-degree conditions and the full quantified power membership.
+Apply w588890 with the proof w254406 of its reduction criterion.
+The characteristic-zero instance for $k$ follows from the injective algebra map of $Q_0$.
+The result is exactly w496632 with degree $(|\tau|+3)m+1$.
+The assembly [P.M22716 63–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L63-L64) supplies this theorem to the lower-dimensional scaled-basis proof.
+The growth, reduction and frame theorems in the preceding argument are its original published inputs, not new assumptions on w496632.
+
+See [the monomial and common-multiplier calculations](../Edition/P/UniformPoints/R/ResidueMultiplierConstruction.lean#L19-L57),
+[the exponent identities, adapted basis and valuation twist](../Edition/P/UniformPoints/R/ResidueMultiplierConstruction.lean#L59-L104),
+[the degree-compression proof](../Edition/P/UniformPoints/R/ResidueMultiplierConstruction.lean#L106-L198),
+[the product and power reduction and simultaneous lifting](../Edition/P/UniformPoints/F/FrobeniusReductionAndMultiplierLifting.lean#L22-L57),
+[the Frobenius extraction and growth-space criterion](../Edition/P/UniformPoints/F/FrobeniusReductionAndMultiplierLifting.lean#L59-L119),
+and [the final wrapper](../Edition/P/UniformPoints/F/FrobeniusReductionAndMultiplierLifting.lean#L121-L128).
+
+
 ### The graded span growth input in one additional transcendental variable
 
 The separate graded-growth input w329354, used in the dimension induction for the uniform section bound, is stated in [P.M61470 74–75](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L74-L75).
