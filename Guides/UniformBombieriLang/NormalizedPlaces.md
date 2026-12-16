@@ -6,7 +6,7 @@
 
 Two proofs in project-04 use three short modules. P.M60002 is about generic polynomials with prescribed support. P.M71471 counts monomials and bounds a field degree. P.M27874 enlarges a finite subset of a valuation ring until the algebra it generates is stable under the specified derivations.
 
-- The bounded parameterization in [P.M87057 178–241](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L178-L241) ([reading 184–247](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L184-L247)) is discussed in "How coefficient replacement bounds the relation degree from below". It states its conclusion through the generic polynomial `gen` of P.M60002 ([P.M87057 178–183](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L178-L183), [reading 184–189](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L184-L189)). It transfers the rational basis from $W$ to $L$ with `basis_generator_properties_under_inclusion` at [P.M87057 187](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L187) ([reading 193](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L193)). It takes the monomial boxes $V$ and $B$ from `box` of P.M71471 at [P.M87057 195–196](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L195-L196) ([reading 201–202](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L201-L202)). It uses `hStep18` and `rep` to verify the coefficient array $p$ at [P.M87057 215–217](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L215-L217) ([reading 221–223](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L221-L223)). It rewrites the specialized polynomial with `generalPosition_image_iff` to check nonvanishing and the relation. The degree estimate uses `degreeOf_generic_family_le` followed by the bound on the last generator at [P.M87057 228–229](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L228-L229) ([reading 234–235](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L234-L235)). Finally it uses `rep` again at [P.M87057 234](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L234) ([reading 240](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L240)).
+- The bounded parameterization in [P.M87057 178–241](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L178-L241) ([reading 184–247](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L184-L247)) is discussed in "How coefficient replacement bounds the relation degree from below". It states its conclusion through the generic polynomial `gen` of P.M60002 ([P.M87057 178–183](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L178-L183), [reading 184–189](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L184-L189)). It transfers the rational basis from $W$ to $`L`$ with `basis_generator_properties_under_inclusion` at [P.M87057 187](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L187) ([reading 193](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L193)). It takes the monomial boxes $V$ and $B$ from `box` of P.M71471 at [P.M87057 195–196](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L195-L196) ([reading 201–202](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L201-L202)). It uses `hStep18` and `rep` to verify the coefficient array $p$ at [P.M87057 215–217](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L215-L217) ([reading 221–223](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L221-L223)). It rewrites the specialized polynomial with `generalPosition_image_iff` to check nonvanishing and the relation. The degree estimate uses `degreeOf_generic_family_le` followed by the bound on the last generator at [P.M87057 228–229](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L228-L229) ([reading 234–235](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L234-L235)). Finally it uses `rep` again at [P.M87057 234](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M87057.lean#L234) ([reading 240](../../Edition/P/UniformPoints/S/SubfieldParametrizationByCoefficients.lean#L240)).
 - The place assembly w281308 of P.M21297 is discussed in "A finite set distinguishing an adapted valuation". Its first part calls w416336 and the finite generation lemma w050415 at [P.M21297 15–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21297.lean#L15-L16) ([reading 20–21](../../Edition/P/UniformPoints/P/ProjectorRealizationAssembly.lean#L20-L21)). The center finiteness theorem quoted in its second part is w001209, applied at [P.M21297 29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21297.lean#L29) ([reading 34](../../Edition/P/UniformPoints/P/ProjectorRealizationAssembly.lean#L34)). The function-update identity w823946 is used at [P.M21297 36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21297.lean#L36) ([reading 41](../../Edition/P/UniformPoints/P/ProjectorRealizationAssembly.lean#L41)).
 
 Several theorems of P.M60002 and P.M71471 are not used by either assembly. These are `admissible_of_choice`, the counting lemma `left_independent_input_proof` and `discriminant_estimates_le_bound`. Their consumer is the assembly [P.M45208 18–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45208.lean#L18-L27) ([reading 23–32](../../Edition/P/UniformPoints/T/ThetaSpecialSetAssembly.lean#L23-L32)). The degree bound `finrank_le_of_degree_bound` is used in [P.M16681 6](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M16681.lean#L6) ([reading 11](../../Edition/P/UniformPoints/F/FiniteDegreeBoundInstance.lean#L11)), which instantiates the proposition `UniformPoints2.S.polynomialMapDegreeBound`. The statements below explain what these additional theorems contribute.
@@ -15,38 +15,38 @@ Several theorems of P.M60002 and P.M71471 are not used by either assembly. These
 
 Fix a field extension $L/k$, a variable type $\sigma$, and a finite set $\tau$ of exponent vectors. The polynomial `gen` in [P.M60002 19–20](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L19-L20) ([reading 25–26](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L25-L26)) is
 
-$$
+```math
 \mathrm{gen}_{k,\rho,\tau}=\sum_{\gamma\in\tau}Y_\gamma\,X^\gamma .
-$$
+```
 
 Its variables are $X_s$ for $s\in\sigma$. Its coefficients lie in the polynomial ring over $k$ in the variables indexed by $\rho\oplus\tau$. Only the variables $Y_\gamma$ indexed by $\tau$ occur. The type $\rho$ only reserves room for further parameters. Four small facts follow.
 
 - [P.M60002 21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L21) ([reading 27](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L27)) (original `w611470`, reading `generalPosition_image_iff`). Specializing the coefficients at $p:\rho\oplus\tau\to k$ gives $\sum_{\gamma\in\tau}p(\gamma)X^\gamma$. Here $p(\gamma)$ abbreviates $p(\operatorname{inr}\gamma)$.
 - [P.M60002 22–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L22-L23) ([reading 28–29](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L28-L29)) (`rep`). If $\operatorname{supp}R\subseteq\tau$, then $R=\sum_{\gamma\in\tau}R_\gamma X^\gamma$.
-- [P.M60002 24–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L24-L26) ([reading 30–32](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L30-L32)) (`w177215`, reading `hStep18`). Under the same hypothesis, $\sum_{\gamma\in\tau}R_\gamma\,\xi^\gamma=R(\xi)$ for every $\xi:\sigma\to L$.
+- [P.M60002 24–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L24-L26) ([reading 30–32](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L30-L32)) (`w177215`, reading `hStep18`). Under the same hypothesis, $`\sum_{\gamma\in\tau}R_\gamma\,\xi^\gamma=R(\xi)`$ for every $\xi:\sigma\to L$.
 - [P.M60002 27–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L27-L28) ([reading 33–34](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L33-L34)) (`w792774`, reading `degreeOf_generic_family_le`). If $\gamma_s\le e$ for every $\gamma\in\tau$, then the degree of `gen` in $X_s$ is at most $e$.
 
-**Equations over the base.** [P.M60002 8–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L8-L16) ([reading 14–22](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L14-L22)) (`v467982`, reading `exists_equations_over_base_of_eval_eq_zero`) concerns any $E\in L[X_\pi]$, with no finiteness assumption on $\pi$ or on $[L:k]$. There is a set $T$ of polynomials over $k$, possibly infinite, with $\deg A\le\deg E$ for each $A\in T$. For every $p:\pi\to k$, all members of $T$ vanish at $p$ if and only if $E(p)=0$. *Proof.* Take $T$ to be the polynomials $\sum_m\varphi(E_m)X^m$ with $\varphi$ ranging over the $k$-linear functionals on $L$. Then $\varphi(E(p))$ is the value at $p$ of the polynomial for $\varphi$. An element of $L$ is zero exactly when every functional kills it.
+**Equations over the base.** [P.M60002 8–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L8-L16) ([reading 14–22](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L14-L22)) (`v467982`, reading `exists_equations_over_base_of_eval_eq_zero`) concerns any $E\in L[X_\pi]$, with no finiteness assumption on $\pi$ or on $[L:k]$. There is a set $T$ of polynomials over $k$, possibly infinite, with $\deg A\le\deg E$ for each $A\in T$. For every $p:\pi\to k$, all members of $T$ vanish at $p$ if and only if $E(p)=0$. *Proof.* Take $T$ to be the polynomials $\sum_m\varphi(E_m)X^m$ with $\varphi$ ranging over the $k$-linear functionals on $`L`$. Then $\varphi(E(p))$ is the value at $p$ of the polynomial for $\varphi$. An element of $`L`$ is zero exactly when every functional kills it.
 
-**Cleared ratio equations.** [P.M60002 30–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L30-L46) ([reading 36–52](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L36-L52)) (`v477196`, reading `admissible_of_choice`) is the base-field version of the cleared expression $H(p,\xi)$ of the transfer lemma above. Let $\sigma$ and $\rho$ be finite, $\beta:\rho\to L$, and let every $\gamma\in\tau$ satisfy $\sum_s\gamma_s\le D$. For a coefficient array $p$ on $(\operatorname{Option}\sigma\times\rho)\oplus\tau$ write $a_o(p)=\sum_{l\in\rho}p_{(o,l)}\beta_l$. The theorem gives a set $T$ of polynomials over $k$ of total degree at most $D+1$. For every $p$ with $a_{\mathrm{none}}(p)\ne0$, all members of $T$ vanish at $p$ if and only if the specialized generic polynomial $\sum_\gamma p_\gamma X^\gamma$ vanishes at the ratios $a_{\mathrm{some}(s)}(p)/a_{\mathrm{none}}(p)$. Without $a_{\mathrm{none}}(p)\ne0$ the theorem says nothing. *Proof.* Each $a_o$ is a linear form over $L$ in the coefficient variables. Apply the previous theorem to
+**Cleared ratio equations.** [P.M60002 30–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L30-L46) ([reading 36–52](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L36-L52)) (`v477196`, reading `admissible_of_choice`) is the base-field version of the cleared expression $H(p,\xi)$ of the transfer lemma above. Let $\sigma$ and $\rho$ be finite, $\beta:\rho\to L$, and let every $\gamma\in\tau$ satisfy $\sum_s\gamma_s\le D$. For a coefficient array $p$ on $(\operatorname{Option}\sigma\times\rho)\oplus\tau$ write $a_o(p)=\sum_{l\in\rho}p_{(o,l)}\beta_l$. The theorem gives a set $T$ of polynomials over $k$ of total degree at most $D+1$. For every $p$ with $a_{\mathrm{none}}(p)\ne0$, all members of $T$ vanish at $p$ if and only if the specialized generic polynomial $\sum_\gamma p_\gamma X^\gamma$ vanishes at the ratios $a_{\mathrm{some}(s)}(p)/a_{\mathrm{none}}(p)$. Without $a_{\mathrm{none}}(p)\ne0$ the theorem says nothing. *Proof.* Each $a_o$ is a linear form over $`L`$ in the coefficient variables. Apply the previous theorem to
 
-$$
+```math
 E=\sum_{\gamma\in\tau}\Bigl(\prod_s a_{\mathrm{some}(s)}^{\gamma_s}\Bigr)a_{\mathrm{none}}^{D-\sum_s\gamma_s}\,Y_\gamma ,
-$$
+```
 
 which has total degree at most $D+1$. If $a_{\mathrm{none}}(p)\ne0$, then $E(p)$ is $a_{\mathrm{none}}(p)^D$ times the value at the ratios.
 
-**Transfer of a rational basis.** [P.M60002 48–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L48-L54) ([reading 54–60](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L54-L60)) (`v075138`, reading `basis_generator_properties_under_inclusion`) takes an intermediate field $W$ of $L/k$ and a tuple $w:\operatorname{Option}\sigma\to W$. It assumes that $(w_{\mathrm{some}(s)})_s$ is a transcendence basis of $W/k$ and that $k(w)=W$. It concludes three facts about the same elements viewed in $L$. The entries $w_{\mathrm{some}(s)}$ are algebraically independent over $k$. The whole tuple is not algebraically independent. The tuple generates $W$ as an intermediate field of $L$. The second fact holds because $w_{\mathrm{none}}$ is algebraic over the transcendence basis. In P.M87057 these three facts become the hypotheses `f1`, `f2` and `hModelIds`.
+**Transfer of a rational basis.** [P.M60002 48–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L48-L54) ([reading 54–60](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L54-L60)) (`v075138`, reading `basis_generator_properties_under_inclusion`) takes an intermediate field $W$ of $L/k$ and a tuple $w:\operatorname{Option}\sigma\to W$. It assumes that $`(w_{\mathrm{some}(s)})_s`$ is a transcendence basis of $`W/k`$ and that $`k(w)=W`$. It concludes three facts about the same elements viewed in $`L`$. The entries $`w_{\mathrm{some}(s)}`$ are algebraically independent over $k$. The whole tuple is not algebraically independent. The tuple generates $W$ as an intermediate field of $`L`$. The second fact holds because $w_{\mathrm{none}}$ is algebraic over the transcendence basis. In P.M87057 these three facts become the hypotheses `f1`, `f2` and `hModelIds`.
 
-**Counting covered points.** [P.M60002 56–67](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L56-L67) ([reading 62–73](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L62-L73)) (`w361913`, reading `left_independent_input_proof`) is a pure counting lemma, despite its name. The same original name `w361913` also labels unrelated theorems in other namespaces, for instance in P.M81897. Let $\iota$ be finite. For each $i$ let $\mathcal Z_i$ be a set of cardinality at most $B$. Let each $Z\in\mathcal Z_i$ carry a subset $f_i(Z)$ of $\alpha$ with at most one element. If every point of $s\subseteq\alpha$ lies in some $f_i(Z)$ with $Z\in\mathcal Z_i$, then $|s|\le|\iota|\,B$, with $|s|$ counted in $\mathbb N\cup\{\infty\}$. *Proof.* Embed each $\mathcal Z_i$ into $\{0,\dots,B-1\}$. Then send a point to its index $i$ and the image of a chosen $Z$. This map $s\to\iota\times\{0,\dots,B-1\}$ is injective because each $f_i(Z)$ has at most one element.
+**Counting covered points.** [P.M60002 56–67](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L56-L67) ([reading 62–73](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L62-L73)) (`w361913`, reading `left_independent_input_proof`) is a pure counting lemma, despite its name. The same original name `w361913` also labels unrelated theorems in other namespaces, for instance in P.M81897. Let $\iota$ be finite. For each $i$ let $\mathcal Z_i$ be a set of cardinality at most $B$. Let each $Z\in\mathcal Z_i$ carry a subset $f_i(Z)$ of $\alpha$ with at most one element. If every point of $s\subseteq\alpha$ lies in some $f_i(Z)$ with $Z\in\mathcal Z_i$, then $`|s|\le|\iota|\,B`$, with $|s|$ counted in $`\mathbb N\cup\{\infty\}`$. *Proof.* Embed each $\mathcal Z_i$ into $`\{0,\dots,B-1\}`$. Then send a point to its index $i$ and the image of a chosen $Z$. This map $`s\to\iota\times\{0,\dots,B-1\}`$ is injective because each $f_i(Z)$ has at most one element.
 
 **A numerical tower bound.** [P.M60002 69–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60002.lean#L69-L91) ([reading 75–97](../../Edition/P/UniformPoints/S/ScaledLocalChartEquations.lean#L75-L97)) (`v952775`, reading `discriminant_estimates_le_bound`) is an inequality between natural numbers and involves no discriminants. The same original name labels the unrelated `Control` lemma of P.UniformPoints.I.IteratedAckermannBounds, which is the one P.M87057 uses at lines 190 and 200. Assume $N+8\le c$ and $D=(N+1)(c+2)^N$. Then
 
-$$
+```math
 (N+1)(D+1)\bigl(2(D+1)+4\bigr)^{(N+2)(c+N)^N+(D+N+1)^{N+1}}\le 2^{\,c^{\,2^{N+8}}}.
-$$
+```
 
-*Outline.* Put $v=c\,(c^2)^N$. Then $D$, $(N+2)(c+N)^N$ and $c$ are all at most $v$. An induction on $N$ gives $(2N+2)(N+3)\le2^{N+8}$, so $(cv)^{N+3}\le c^{2^{N+8}}$. With $u=cv\ge8v$, each base on the left is at most $2^u$. The total exponent of $2$ is then at most $u^{N+3}$.
+*Outline.* Put $`v=c\,(c^2)^N`$. Then $D$, $(N+2)(c+N)^N$ and $c$ are all at most $v$. An induction on $N$ gives $(2N+2)(N+3)\le2^{N+8}$, so $(cv)^{N+3}\le c^{2^{N+8}}$. With $u=cv\ge8v$, each base on the left is at most $2^u$. The total exponent of $2$ is then at most $u^{N+3}$.
 
 ### Monomial boxes and a field-degree bound (P.M71471)
 
@@ -91,10 +91,10 @@ It concludes that there is a finite $A\supseteq T$ with $A\subseteq O$ and $D_j 
 
 1. $k[B]=B$, by `derivation_mem_of_mem_adjoin` and `sub2`.
 2. If $x\in k[B]$ and $v_O(x)=1$, then $x^{-1}\in k[B]$, since $D(x^{-1})=-x^{-2}Dx$.
-3. Each $u_j$ lies in $B$, since $D_lu_j\in\{0,1\}$.
+3. Each $u_j$ lies in $B$, since $`D_lu_j\in\{0,1\}`$.
 4. Every element of $F$ in $O$ lies in $k[B]$. For a nonzero element write $P(u)/Q(u)$ with $Q(u)\ne0$ and factor both polynomials using `exists_unit_factorization`. The value bound forces the power of $u_i$ in the numerator to be at least the one in the denominator.
 
-For $\theta$, take $S=\{\theta,g'(\theta)^{-1}\}$, where $g$ is $\chi$ mapped to $K$, and put the coefficients of $g$ in the finite part. Since $g(\theta)=0$, `derivation_eval_sub_mem` puts $-g'(\theta)D_j\theta$ in $R$. Multiplying by $-g'(\theta)^{-1}$ puts $D_j\theta$ in $R$ too. The power rule and the known derivatives of the coefficients now give $D_j(g'(\theta))\in R$, so the inverse rule handles the other generator. Now `mem_of_etale_chart` over the base field $F$ with $R=k[B]$ yields $O\subseteq k[B]=B$.
+For $\theta$, take $`S=\{\theta,g'(\theta)^{-1}\}`$, where $g$ is $\chi$ mapped to $K$, and put the coefficients of $g$ in the finite part. Since $g(\theta)=0$, `derivation_eval_sub_mem` puts $-g'(\theta)D_j\theta$ in $R$. Multiplying by $-g'(\theta)^{-1}$ puts $D_j\theta$ in $R$ too. The power rule and the known derivatives of the coefficients now give $D_j(g'(\theta))\in R$, so the inverse rule handles the other generator. Now `mem_of_etale_chart` over the base field $F$ with $R=k[B]$ yields $O\subseteq k[B]=B$.
 
 **Finiteness of adapted places.** [P.M27874 125–131](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27874.lean#L125-L131) ([reading 131–137](../../Edition/P/UniformPoints/P/PlacesAndDerivationClosure.lean#L131-L137)) (`w001209`, reading `finite_centered_places`) assumes that $K/k$ is finitely generated. It also assumes a separation property: every $O$ at which $u$ is adapted at $i$ has an $h$ with $v_O(h)=1$, and every other such $O'$ satisfies $O'=O$ or $v_{O'}(h)<1$. Under these hypotheses the set of valuation subrings at which $u$ is adapted at $i$ is finite. If that set is nonempty, $u$ is a transcendence basis and $K/k(u)$ is finite. The theorem `left_independent_input_proof` of P.M81897 then bounds the set by $[K:k(u)]$.
 
@@ -132,21 +132,21 @@ For a single element $x_0=1$, this lemma proves algebraic independence of $u$ wh
 **Use finite degree to obtain short valuation relations.** Let $d=[K:k(u)]$. The extension is finite because $K/k$ is finitely generated and $K/k(u)$ is algebraic. For $n=d+1$, any $n$ elements $x_j$ of $O$ are linearly dependent over $k(u)$. Linear independence over the coordinate algebra $k[u]$ would imply linear independence over its fraction field $k(u)$, so the same family is dependent over $k[u]$. This provides polynomial coefficients $P_j$, at least one nonzero, satisfying the relation above.
 The lemma `dim` in [P.M45332 60–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45332.lean#L60-L79) applies `v040221` and obtains, for every such family, coefficients in the remaining variables satisfying
 
-$$
+```math
 \exists j\ (R_j\ne0),\qquad
 v\!\left(\sum_jR_j(u_{l\ne i})x_j\right)\le v(u_i).
-$$
+```
 
 The constant $n$ depends on the field degree for the particular chosen basis. It need not be a single degree bound for every replacement of $u_i$.
 
 **Finiteness of value intervals.** The value group of the valuation associated to the subring is equipped with a surjective valuation map. In [P.M45332 81–102](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45332.lean#L81-L102), suppose infinitely many values satisfy $v(u_i)<\gamma\le1$. Choose $n$ distinct such values and elements $x_j$ with precisely these values. The elements are integral, so the relation from `dim` applies. Among indices with $R_j\ne0$, choose an index $a$ with maximal $v(x_a)$. Each nonzero coefficient evaluation has valuation one, while every zero coefficient has valuation zero. Therefore $R_a(u_{l\ne i})x_a$ has strictly larger valuation than every other summand. The equality clause in the nonarchimedean sum lemma gives
 
-$$
+```math
 v\!\left(\sum_jR_j(u_{l\ne i})x_j\right)=v(x_a)>v(u_i).
-$$
+```
 
 This contradicts the relation bound. Thus the interval is finite.
-Given an arbitrary $t\ne0$ with $v(t)<1$, first replace $u_i$ by $t$ using P.M80735 46–57 and repeat this argument for the replaced basis. This proves finiteness of $\{\gamma:v(t)<\gamma\le1\}$ for every such $t$; the use of replacement is essential to the quantifier in `w630540`.
+Given an arbitrary $t\ne0$ with $v(t)<1$, first replace $u_i$ by $t$ using P.M80735 46–57 and repeat this argument for the replaced basis. This proves finiteness of $`\{\gamma:v(t)<\gamma\le1\}`$ for every such $t$; the use of replacement is essential to the quantifier in `w630540`.
 
 **Principal ideals and a uniformizer.** Given a subset $T\subseteq O$ with a nonzero element $x$, [P.M45332 104–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45332.lean#L104-L129) chooses an element of maximal value in $T$. If $v(x)=1$, choose $x$. Otherwise restrict to elements with value at least $v(x)$: their values lie in a finite interval including its lower endpoint, so there is a maximum. For a nonzero ideal of $O$, apply this to its underlying set. An element of maximal value divides every element of the ideal inside $O$, by the valuation-ring divisibility criterion. Hence every nonzero ideal is principal, and the zero ideal is principal as well. Since the nonzero element $u_i$ is a nonunit, the ring is not a field. This proves the discrete-valuation-ring conclusion of `w630540`.
 Apply the same maximum argument to the set of elements with valuation strictly less than one. The maximizing element is nonzero because its value is at least $v(u_i)>0$. It satisfies exactly the uniformizer predicate of P.M32657 24: nonzero, valuation less than one, and maximal value among all elements of value less than one. Replacement by this element preserves adaptedness. The proof of the additional Jacobian determinant bound (P.M32657 45 and P.M38759 95) in P.M80735 72–74 uses the earlier theorem P.M80735 9–17 and the one-dimensional valuation lemma there; the specialization argument uses neither that estimate nor a new derivation choice.
@@ -180,17 +180,17 @@ See [P.M82773 719–731](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f86
 
 ### Restricting a normalized place to a subfield
 
-Let $\varphi:K\to L$ be a $k$-algebra embedding and let $w$ be a normalized place of $L$ over $k$.
+Let $\varphi:K\to L$ be a $k$-algebra embedding and let $w$ be a normalized place of $`L`$ over $k$.
 The relation w070328 between $w$, a normalized place $v$ of $K$, and a natural number $e$ is
 
-$$
+```math
 e>0,\qquad
 o_w(\varphi(a))=e\,o_v(a)\quad(a\in K).
-$$
+```
 
 It records the ramification index, so restriction is not in general equality of normalized orders.
 Write $d(\varphi)=\dim_{\varphi(K)}L$, the source's growthRate with finrank convention.
-The hypothesis $0<d(\varphi)$ implies finite dimensionality of $L$ over the field range of $\varphi$.
+The hypothesis $0<d(\varphi)$ implies finite dimensionality of $`L`$ over the field range of $\varphi$.
 It is retained in the restriction existence theorem.
 
 The first step w505952 in [P.M82773 733–766](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L733-L766) asserts that some element of the image of $K$ has nonzero order under $w$.
@@ -198,7 +198,7 @@ Suppose instead that all image elements have order zero.
 Choose a uniformizer $\pi$ of $w$, with order one; it is nonzero.
 It is integral over $\varphi(K)$ by finite dimensionality.
 Its minimal polynomial over that field has nonzero constant coefficient, by integrality and $\pi\ne0$.
-Every nonzero coefficient of the polynomial, mapped into $L$, has order zero by the assumed trivial restriction.
+Every nonzero coefficient of the polynomial, mapped into $`L`$, has order zero by the assumed trivial restriction.
 Here “order at least $n$” means $x=0$ or $o_w(x)\ge n$. This matters for vanishing terms since the assigned order of zero is zero.
 All coefficients, including zero, satisfy the order bound at $n=0$.
 In the relation obtained by evaluating the minimal polynomial at $\pi$, each positive-degree summand has order at least one.
@@ -219,9 +219,9 @@ $$
 
 Evaluating on a uniformizer $\pi_{v'}$ of $v'$ similarly gives
 
-$$
+```math
 e'=e\,o_v(\pi_{v'}).
-$$
+```
 
 Since both indices are positive integers, the orders on the right are positive integers.
 The first equation implies $e\ge e'$ and the second $e'\ge e$.
@@ -248,12 +248,12 @@ For nonzero products, the order-addition formula and divisibility by $e$ give $V
 Products with zero are handled directly by the first clause of the definition.
 The image of one has order zero, so $V(1)=1$.
 For the sum inequality first handle zero summands and zero sum separately.
-For nonzero $a,c,a+c$, the order inequality in $L$ gives
+For nonzero $a,c,a+c$, the order inequality in $`L`$ gives
 
-$$
+```math
 \min\{o_w(\varphi(a)),o_w(\varphi(c))\}
 \le o_w(\varphi(a+c)).
-$$
+```
 
 Division by the positive $e$ preserves this inequality.
 Taking the exponential of the negated quotient converts it to the required multiplicative valuation inequality.
@@ -298,7 +298,7 @@ The same reasoning with strict positivity for nonzero elements shows that the ma
 The source constructs the restricted ring map $O_v\to O_w$ using the forward membership implication.
 To prove that it is a local homomorphism, let the image of $a\in O_v$ have a multiplicative inverse in $O_w$.
 Then $a\ne0$.
-The inverse in $L$ equals $\varphi(a^{-1})$ by the field homomorphism laws.
+The inverse in $`L`$ equals $\varphi(a^{-1})$ by the field homomorphism laws.
 Reflection of membership in the valuation ring puts $a^{-1}$ in $O_v$.
 Hence $a$ is a unit in $O_v$, proving the local-homomorphism condition.
 
@@ -374,19 +374,19 @@ See [reading normalized equality and DVR construction](../../Edition/P/Additiona
 ### Places above a given place and height-one primes
 
 Fix an extension $L/K$ over $k$ and a place $v$ of $K$.
-Let $S$ be a Dedekind domain realizing the integral closure of $O_v$ in $L$, with fraction field $L$ and the compatible algebra structures in the source.
-For a place $w$ of $L$ lying above $v$ with ramification index $e$, w689151 in [P.M82773 1251–1274](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L1251-L1274) gives both weak and strict comparison with one:
+Let $S$ be a Dedekind domain realizing the integral closure of $O_v$ in $`L`$, with fraction field $`L`$ and the compatible algebra structures in the source.
+For a place $w$ of $`L`$ lying above $v$ with ramification index $e$, w689151 in [P.M82773 1251–1274](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L1251-L1274) gives both weak and strict comparison with one:
 
 $$
 v(a)\le1\Longleftrightarrow w(a)\le1,\qquad
 v(a)<1\Longleftrightarrow w(a)<1.
 $$
 
-The element on the right is the image of $a$ in $L$.
+The element on the right is the image of $a$ in $`L`$.
 The proof translates to the zero-or-order conditions and uses positivity of $e$ to preserve nonnegativity and strict positivity.
 This is the valuation form of the two ring and maximal-ideal comparisons.
 
-In w151543, [P.M82773 1276–1296](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L1276-L1296), any height-one prime $P$ of $S$ supplies a normalized valuation $P.\mathrm{valuation}$ of $L$.
+In w151543, [P.M82773 1276–1296](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L1276-L1296), any height-one prime $P$ of $S$ supplies a normalized valuation $P.\mathrm{valuation}$ of $`L`$.
 Its surjectivity is the height-one-prime valuation theorem.
 To make it a place over $k$, check the base scalar condition.
 For $c\ne0$ in $k$, both $c$ and $c^{-1}$ come from $O_v$ and therefore from $S$.
@@ -398,7 +398,7 @@ The converse correspondence w447767 in [P.M82773 1298–1372](https://github.com
 The inclusion $O_v\to O_w$ follows from the weak comparison.
 Every element $s\in S$ is integral over $O_v$.
 Map its integral relation into $O_w$ using that inclusion and the compatible field maps.
-The image of $s$ in $L$ is integral over $O_w$.
+The image of $s$ in $`L`$ is integral over $O_w$.
 Since a valuation subring is integrally closed, the image belongs to $O_w$.
 Hence there is a restricted ring map $\sigma:S\to O_w$.
 
@@ -411,9 +411,9 @@ $$
 
 Here the equivalence with the maximal ideal uses equality of strict comparisons for a valuation and the associated valuation-subring valuation.
 To see that $P$ is nonzero, take a uniformizer of $v$ in $O_v$.
-Its image in $S$ has value strictly less than one in $L$ by the strict comparison.
+Its image in $S$ has value strictly less than one in $`L`$ by the strict comparison.
 It therefore belongs to $P$.
-That image cannot be zero because its composite image in $L$ is the nonzero uniformizer embedded from $K$.
+That image cannot be zero because its composite image in $`L`$ is the nonzero uniformizer embedded from $K$.
 So $P$ defines a height-one prime of the Dedekind domain.
 For every $a\in O_v$, its image belongs to $P$ precisely when its value under $w$ is strictly less than one.
 The strict comparison says this is equivalent to membership in the maximal ideal of $O_v$.
@@ -426,7 +426,7 @@ Thus the ratio has value at most one and belongs to $O_w$.
 The place ring $O_w$ is proper because the inverse of its uniformizer does not lie in it.
 The same valuation-subring equality lemma as above now gives equality of $S_P$ and $O_w$.
 Both corresponding normalized valuations are surjective.
-Apply w748488 to identify $w$ with $P.\mathrm{valuation}$ as functions on $L$.
+Apply w748488 to identify $w$ with $P.\mathrm{valuation}$ as functions on $`L`$.
 This proves the converse prime correspondence without assuming that a normalized valuation is determined by a field embedding alone.
 See [reading the prime-over-place correspondence](../../Edition/P/AdditionalResults/P/PlacesValuationsAndZeroDensity.lean#L1258-L1379).
 
@@ -463,7 +463,7 @@ $$
 The domain is a field, since a height-one prime in the Dedekind domain is maximal, so the map is injective.
 For surjectivity, choose an integral lift $y\in O_w$ of a given residue.
 Membership in $O_w$ is the condition that the prime valuation of $y$ is at most one.
-The localization theorem for the prime supplies $n,d\in S$ with $d\notin P$ and $n=yd$ after inclusion into $L$.
+The localization theorem for the prime supplies $n,d\in S$ with $d\notin P$ and $n=yd$ after inclusion into $`L`$.
 The reduction of $d$ is nonzero by the prime membership criterion.
 Consequently the reduction of $y$ is the image under $j_0$ of $(n\bmod P)(d\bmod P)^{-1}$.
 This proves surjectivity and gives a field isomorphism $j:S/P\simeq\kappa(w)$.
@@ -483,7 +483,7 @@ See [reading ramification and residue degree](../../Edition/P/AdditionalResults/
 
 The final finite-extension theorem w160785 in [P.M82773 1471–1552](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L1471-L1552) assumes $L/K$ finite-dimensional and separable.
 Start with the DVR structure of $O_v$.
-Its integral closure $S$ in $L$ is a Dedekind domain, with fraction field $L$ and finite torsion-free module structure over $O_v$, by the finite separable integral-closure theorems.
+Its integral closure $S$ in $`L`$ is a Dedekind domain, with fraction field $`L`$ and finite torsion-free module structure over $O_v$, by the finite separable integral-closure theorems.
 The base maximal ideal $p$ is nonzero by w521298.
 The Dedekind-domain ramification–inertia theorem therefore applies:
 
@@ -521,10 +521,10 @@ This is equality, not merely the fundamental inequality, under the specific fini
 The separate residue-map existence result ensures that these inertia degrees are realized by compatible residue embeddings.
 
 The theorem w794760 in [P.M82773 1554–1584](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82773.lean#L1554-L1584) rewrites the result for a general $k$-algebra embedding $\varphi:K\to L$ with $d(\varphi)>0$ and separability over $\varphi(K)$.
-Equip $L$ with the $K$-algebra structure from $\varphi$.
+Equip $`L`$ with the $K$-algebra structure from $\varphi$.
 The scalar tower over $k$ follows from the base-field commutation property of $\varphi$.
 The field $K$ is isomorphic to $\varphi(K)$ by the embedding, restricted to its image.
-This isomorphism intertwines the new structure map $K\to L$ with inclusion of the field range into $L$.
+This isomorphism intertwines the new structure map $K\to L$ with inclusion of the field range into $`L`$.
 Invariance of finrank and separability under these field equivalences gives
 
 $$

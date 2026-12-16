@@ -128,11 +128,11 @@ For $g\in R_D(m)$ the local weight in that input is the zeroth power of the coor
 This is one at every valuation, so the ordinary section hypothesis suffices.
 The bound gives a nonzero $\delta$, a natural number $c$ and a finite tuple $\mu$, with
 
-$$
+```math
 \delta^{m+1}g\in
 \operatorname{span}_k(\{1\}\cup\operatorname{range}z)^{c(m+1)}
 \cdot V_\mu,
-$$
+```
 
 where $V_\mu$ is the finite span v657442 of the tuple used in the bound.
 Multiplication by $\delta^{-(m+1)}$ returns $g$ to a submodule obtained by multiplying this bounded span by a one-dimensional submodule.
@@ -162,9 +162,9 @@ Algebraicity over its generated field passes to the field of ratios by w443746.
 In the opposite direction assume the ordinary space is nonzero and the field of its ratios makes $K$ algebraic.
 Choose $g\ne0$ in the ordinary space and form
 
-$$
+```math
 S=\{a\in K:ag\in R_D(m)\}.
-$$
+```
 
 For every $b\in R_D(m)$ one has $b/g\in S$.
 Every ratio $b/b'$ of ordinary elements is a quotient of two elements in $S$, namely $(b/g)/(b'/g)$.
@@ -188,13 +188,13 @@ The Taylor expansion input w785269 provides $\tau$ with $\tau(y_i)=C(y_i)+X_i$.
 The coefficient-space lemma w516983 in [P.M28560 39–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M28560.lean#L39-L41) allows finite sums indexed by any finite type, by reindexing with its equivalence to a finite ordinal.
 For each map $p:\sigma\to\mathrm{Bool}$ let
 
-$$
+```math
 u_p=\prod_i
 \begin{cases}g&p_i=\mathrm{true},\\-y_i g&p_i=\mathrm{false},\end{cases}
 \qquad
 c_p=\prod_i
 \begin{cases}y_i&p_i=\mathrm{true},\\1&p_i=\mathrm{false}.\end{cases}
-$$
+```
 
 The product of the two-term sums in w302275 is
 
@@ -230,19 +230,19 @@ and [the box and general-type clauses](../../Edition/P/AdditionalResults/D/Deriv
 ### Semilinear descent of a stable subspace
 
 The scalar-extension argument first isolates a linear-algebra fact which does not involve regular sections.
-In [P.M71183, 9–48, v467982](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L9-L48), let $j:K\to L$ be the given embedding over the base $k$, and let $U$ be an $F$-submodule of $L$.
+In [P.M71183, 9–48, v467982](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L9-L48), let $j:K\to L$ be the given embedding over the base $k$, and let $`U`$ be an $F$-submodule of $L$.
 Assume that for every $c\in F$ outside the image of $k$ there are ring homomorphisms $s:F\to F$ and $\alpha:L\to L$ moving $c$ and satisfying
 
-$$
+```math
 s(c)\ne c,\qquad
 \alpha(d\,j(a))=s(d)\,j(a),\qquad
 \alpha(U)\subseteq U.
-$$
+```
 
 Here the second identity is required for every $d\in F$ and $a\in K$.
-Put $W=\operatorname{span}_F j(\{a\in K:j(a)\in U\})$.
-The claim is that every element of $U$ in the $F$-span of $j(K)$ belongs to $W$.
-It does not yet assert that all of $U$ lies in this ambient span.
+Put $`W=\operatorname{span}_F j(\{a\in K:j(a)\in U\})`$.
+The claim is that every element of $`U`$ in the $F$-span of $j(K)$ belongs to $W$.
+It does not yet assert that all of $`U`$ lies in this ambient span.
 
 Write an element of the ambient span as
 
@@ -258,7 +258,7 @@ Otherwise choose $i\in S$ and multiply by $x_i^{-1}$, so that the normalized coe
 Both the submodule hypothesis and the desired membership are unchanged by this normalization.
 If all the normalized coefficients belong to the image of $k$, choose preimages $b_a\in k$.
 Then the normalized sum is the image under $j$ of $\sum_{a\in S}b_a a$.
-Its membership in $U$ makes it a generator of $W$.
+Its membership in $`U`$ makes it a generator of $W$.
 If some normalized coefficient $x_\ell$ is not in the image of $k$, use the assumed pair $(s,\alpha)$ for that coefficient.
 The difference
 
@@ -266,7 +266,7 @@ $$
 v=\alpha(u)-u=\sum_{a\in S}(s(x_a)-x_a)j(a)
 $$
 
-belongs to $U$.
+belongs to $`U`$.
 Its coefficient at $i$ vanishes because $s(1)=1$.
 Thus $v\in W$ by the induction hypothesis.
 The second element
@@ -275,12 +275,12 @@ $$
 w=u-\frac{x_\ell}{s(x_\ell)-x_\ell}v
 $$
 
-also belongs to $U$, and its coefficient at $\ell$ vanishes.
+also belongs to $`U`$, and its coefficient at $\ell$ vanishes.
 The denominator is nonzero by the choice of $s$.
 Apply induction once more to obtain $w\in W$.
-Recover $u$ from $w$ and the scalar multiple of $v$ and undo the initial normalization.
+Recover $u$ from $`w`$ and the scalar multiple of $v$ and undo the initial normalization.
 The finite-support description of span membership then gives the assertion for the original element.
-The two erasures are separate applications of strong induction; no finite-dimensionality of $U$ is assumed here.
+The two erasures are separate applications of strong induction; no finite-dimensionality of $`U`$ is assumed here.
 
 See [mem_span_image_of_galois_stable](../../Edition/P/AdditionalResults/L/LowerComparisonBaseChange.lean#L15-L54).
 
@@ -294,9 +294,9 @@ Its image is linearly independent over $F$ by the assumption.
 Each $j(N)$ lies in the $F$-span of the image of its basis, since $j$ respects the action of the base field.
 Consequently the two $F$-spans are disjoint:
 
-$$
+```math
 \operatorname{span}_F j(N)\ \cap\ \operatorname{span}_F j(N')=\{0\}.
-$$
+```
 
 For the reflection statement, suppose $j(a)\in\operatorname{span}_F j(N)$ but $a\notin N$.
 Then the one-dimensional span of $a$ over $k$ is disjoint from $N$.
@@ -319,9 +319,9 @@ $$
 The inclusion follows since $B\subseteq O_0$.
 The source constructs a subring of $L$:
 
-$$
+```math
 A=\{x\in L:\exists q\in B_0,\ q\ne0,\ qx\in A_0\}.
-$$
+```
 
 It contains $A_0$ by taking $q=1$.
 For $x,x'$ with witnesses $q,q'$, the product has witness $qq'$.
@@ -329,7 +329,7 @@ The sum has the same witness since $(qq')(x+x')=q'(qx)+q(q'x')$ belongs to $A_0$
 Negation preserves the witness; zero and one have witness one.
 Thus the construction is a localization inside the field $L$, with all nonzero elements of $B_0$ invertible in $A$.
 
-Define the $k$-submodule $M=\{a\in K:v_0(a)<1\}$.
+Define the $k$-submodule $`M=\{a\in K:v_0(a)<1\}`$.
 It is closed under addition by the valuation inequality.
 Multiplication by a base scalar preserves membership, since every base scalar is integral at $O_0$.
 Its intersection with $B$ is zero by the unit-value hypothesis.
@@ -555,15 +555,15 @@ The same argument applies to $s^{-1}$.
 The two composites of the extensions of $s$ and $s^{-1}$ fix both generating fields, hence are the identity on $L$.
 In addition $\alpha_s$ maps $A$ into $A$ by algebra generation.
 
-For any stable $F$-submodule $U$, the earlier semilinear descent result now applies to an element of $U\cap A$.
+For any stable $F$-submodule $`U`$, the earlier semilinear descent result now applies to an element of $U\cap A$.
 The coefficient-moving automorphism exists by the characteristic-zero algebraically closed field argument.
 The extension satisfies the required semilinear rule because it fixes $j(K)$ and acts as $s$ on $F$.
 The algebra-span lemma, with the whole source field viewed as a multiplicative submonoid, gives $A\subseteq\operatorname{span}_F j(K)$.
 Thus
 
-$$
+```math
 U\cap A\subseteq\operatorname{span}_F j(\{a:j(a)\in U\}).
-$$
+```
 
 The restriction to $A$ matters: field generation alone does not say that every element of $L$ is already a linear combination of images of $K$.
 
@@ -581,9 +581,9 @@ Apply the common-denominator statement to a finite generating set.
 Linearity then gives $rR'\subseteq A$.
 Define the $F$-submodule
 
-$$
+```math
 Q=A/R'=\{x\in L:\forall w\in R',\ xw\in A\},
-$$
+```
 
 where the notation is the submodule quotient used in the source, not a quotient vector space.
 It contains the nonzero $r\in A$.
@@ -602,9 +602,9 @@ Since $j(a)^{-1}=j(a^{-1})\in A$, it follows that $g\in A$.
 We have proved $R'\subseteq A$, rather than assumed it.
 A second application of the stable-submodule conclusion, now with $U=R'$, gives
 
-$$
+```math
 R'\subseteq\operatorname{span}_F j(\{a:j(a)\in R'\}).
-$$
+```
 
 This proves the span inclusion v417229 over an algebraically closed coefficient field.
 The next argument, v044035, applies pointwise descent v105279 to the composite embedding.
@@ -614,7 +614,7 @@ See [mem_span_image_of_stable](../../Edition/P/AdditionalResults/L/LowerComparis
 ### Removing algebraic closedness of the coefficient field
 
 The final comparison [P.M71183, 318–337, v044035](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M71183.lean#L318-L337) proves equality for the original coefficient field $F$.
-The inclusion of $\operatorname{span}_F j(R_D(m))$ into $R_{D'}(m)$ follows from ordinary transport and submodule closure.
+The inclusion of $`\operatorname{span}_F j(R_D(m))`$ into $`R_{D'}(m)`$ follows from ordinary transport and submodule closure.
 For the reverse inclusion, extend the coefficient field to an algebraic closure $\overline F$ and use the given base-change construction to obtain an embedding $j':L\to L'$.
 The new field is generated by $\overline F$ and $j'(L)$, with the corresponding transcendence-degree equality.
 The composite $j'\circ j$ also satisfies the generation and transcendence-degree requirements, by field generation and transitivity of the equalities.
@@ -697,9 +697,9 @@ It makes $v(f(\pi))<1$ and $v(f(c))=1$ whenever $\pi$ does not divide $c$.
 If $f(a)/f(b)\in O$ and $\pi$ divides the nonzero denominator $b$, write $b=\pi b_1$.
 If $\pi$ did not divide $a$, then
 
-$$
+```math
 1=v(f(a))=v(f(a)/f(b))\,v(f(\pi))\,v(f(b_1))<1.
-$$
+```
 
 Consequently $\pi$ divides $a$ as well.
 A reduced fraction for an element of $O$ cannot have a denominator divisible by $\pi$.
@@ -835,10 +835,10 @@ The constant polynomial with coefficient $\pi$ is prime in $O_0[X_s]$.
 It cannot divide the image of a nonzero polynomial over $k$: choose one nonzero coefficient of that polynomial.
 The coefficient is a unit of $O_0$ because the base field is contained in $O_0$.
 Divisibility by the constant polynomial would force $\pi$ to divide this unit.
-The previous lemma thus constructs a discrete valuation ring $U$ of $L$ over $F$ containing $j(O_0)$.
-It also proves preservation of $U$ by a derivation over $F$ whenever the derivation is integral on $j(O_0)$.
+The previous lemma thus constructs a discrete valuation ring $`U`$ of $L$ over $F$ containing $j(O_0)$.
+It also proves preservation of $`U`$ by a derivation over $F$ whenever the derivation is integral on $j(O_0)$.
 
-The additional assertion is that if $\operatorname{ev}(P)$ is integral at $U$, every coefficient of $P$ is integral at $O_0$.
+The additional assertion is that if $\operatorname{ev}(P)$ is integral at $`U`$, every coefficient of $P$ is integral at $O_0$.
 Suppose a coefficient is not integral.
 Choose an index $\beta$ in the finite support with maximal value at $O_0$.
 Then $v_0(P_\beta)>1$ and $P_\beta\ne0$.
@@ -847,7 +847,7 @@ Every coefficient of $bP$ belongs to $O_0$ by the maximal choice of $\beta$.
 Thus $bP$ is the image of a polynomial $Q$ over $O_0$ and $Q_\beta=1$.
 We can express $\operatorname{ev}(P)$ as the evaluation of $Q$ divided by the evaluation of the constant polynomial $b$.
 The uniformizer divides $b$ because $b$ is a nonunit.
-Integrality at $U$ and the prime-denominator property imply that the constant prime polynomial with coefficient $\pi$ divides $Q$.
+Integrality at $`U`$ and the prime-denominator property imply that the constant prime polynomial with coefficient $\pi$ divides $Q$.
 In particular $\pi$ divides $Q_\beta=1$.
 This is impossible.
 Hence all coefficients of $P$ belong to $O_0$.
@@ -869,22 +869,22 @@ In particular fix the resulting frames $D,D'$ on $z,j\circ z$.
 Assume general type of $L/F$.
 The general-type height theorem w641148 gives a positive degree $m$ and a nonzero $g\in L$ satisfying the target height condition.
 Write $H_{jz}(U)=\max(1,\max_i v_U(j(z_i)))$.
-For each discrete valuation ring $U$ over $F$, the condition gives an integral tuple $w$ with
+For each discrete valuation ring $`U`$ over $F$, the condition gives an integral tuple $`w`$ with
 
 $$
 H_{jz}(U)v_U(g)\le v_U(J_{D'}(w))^m.
 $$
 
-To apply the denominator-clearing lemma, first consider a valuation $U$ containing all of $j(K)$ and satisfying its derivation-preservation hypothesis.
+To apply the denominator-clearing lemma, first consider a valuation $`U`$ containing all of $j(K)$ and satisfying its derivation-preservation hypothesis.
 For every source element $x$,
 
 $$
 D'_i(j(x))=j(D_i(x))\in U.
 $$
 
-The preservation hypothesis therefore gives $D'_i(U)\subseteq U$.
-The determinant of the integral tuple $w$ is integral by the permutation expansion.
-Since $H_{jz}(U)\ge1$, the height inequality implies $g\in U$.
+The preservation hypothesis therefore gives $`D'_i(U)\subseteq U`$.
+The determinant of the integral tuple $`w`$ is integral by the permutation expansion.
+Since $`H_{jz}(U)\ge1`$, the height inequality implies $g\in U$.
 This verifies the integrality hypothesis of clear for every valuation in its quantified class.
 
 Use clear to obtain a scalar $a\in F$ and a nonzero polynomial $P$ over $K$ satisfying $\operatorname{ev}(P)=ag$.
@@ -904,7 +904,7 @@ Because $m>0$, raising the Jacobian value to the $m$-th power preserves the lowe
 Thus $H_z(O_0)v_0(p)\le v_0(J_D(u))^m$.
 
 In the adapted-basis case let $u$ be the adapted tuple at $O_0$.
-Use w290733 to extend $O_0$ to a discrete valuation ring $U$ over $F$, with coefficientwise reflection of integrality and the derivation-preservation property.
+Use w290733 to extend $O_0$ to a discrete valuation ring $`U`$ over $F$, with coefficientwise reflection of integrality and the derivation-preservation property.
 Choose dual frames $E,E'$ on $u,j\circ u$ with the compatibility identity.
 The adapted-basis derivation theorem w107538, applied after restriction to integer scalars, shows that $E_i$ preserves $O_0$.
 The input integrality on the base and the basis is supplied by the zero derivative of constants and the delta identities.
@@ -914,8 +914,8 @@ $$
 E'_i(j(x))=j(E_i(x))\in U\qquad(x\in O_0).
 $$
 
-The preservation property of the extended valuation makes every $E'_i$ preserve $U$.
-For the integral tuple $w$ given by the target height condition, this implies $v_U(J_{E'}(w))\le1$.
+The preservation property of the extended valuation makes every $`E'_i`$ preserve $`U`$.
+For the integral tuple $`w`$ given by the target height condition, this implies $`v_U(J_{E'}(w))\le1`$.
 The frame identity gives
 
 $$
@@ -939,9 +939,9 @@ Q=\frac{x}{J_D(u)^m}P
 $$
 
 over $K$ in the transcendental coefficient-field variables.
-Its evaluation is $j(x/J_D(u)^m)\,ag$.
+Its evaluation is $`j(x/J_D(u)^m)\,ag`$.
 Since $a$ lies in the base field $F$ of the extended valuation, its image is integral.
-The last displayed height inequality implies that the evaluation of $Q$ has value at most one at $U$.
+The last displayed height inequality implies that the evaluation of $Q$ has value at most one at $`U`$.
 By coefficientwise descent, every coefficient of $Q$ is in $O_0$.
 In particular the coefficient at $\alpha$ satisfies
 
@@ -984,16 +984,16 @@ Here $k$ is algebraically closed of characteristic zero, $N/k$ is a finitely gen
 The matrix of these derivations on $z$ is the identity.
 The eventual dimension estimate on regular elements is
 
-$$
+```math
 \dim_k\operatorname{span}_k\{g:\mathrm{GT}.v703907(D,j,g)\}\le vj^n .
-$$
+```
 
 It holds eventually in $j$, not necessarily at every degree.
 The conclusion is finiteness of $\operatorname{Aut}_k(N)$ and
 
-$$
+```math
 |\operatorname{Aut}_k(N)|\le 2^{n\,2^{n+13}}v .
-$$
+```
 
 We first trace the descended section theorem w220016 and then the fixed-field and counting construction.
 The finiteness theorem for general-type embeddings and the controlled-ratio theorem are already proved inputs to the final assembly.
@@ -1006,9 +1006,9 @@ There is a frame $D$ on $N$ dual to the image of a transcendence basis $z$ in $K
 Write $\iota:K\to N$ for the embedding and $R_D(m)$ for w392597, the ordinary regular section submodule.
 The descended section space w987681 in $K$ is
 
-$$
+```math
 S_D(m)=\operatorname{span}_k\{g\in K:\iota(g)\in R_D(m)\}.
-$$
+```
 
 The height witness w915273 is an existential assertion involving a possibly different basis and its frame.
 It asks for a nonzero $g\in K$ satisfying all the local determinant bounds with the reciprocal height of that basis.
@@ -1212,7 +1212,7 @@ The section $g$ is nonzero, so the submodule is not bottom.
 Every basis coordinate $y_i=(y_i g)/g$ lies in the ratio field.
 Algebraicity over the field generated by the basis implies algebraicity over the larger field.
 For the converse, choose a nonzero $g\in S_D(m)$ once.
-Put $T=\{a\in K:ag\in S_D(m)\}$.
+Put $`T=\{a\in K:ag\in S_D(m)\}`$.
 For each $u\in S_D(m)$, $u/g$ lies in $T$.
 For every ratio $u/v$ of members of $S_D(m)$ we have
 
@@ -1303,7 +1303,7 @@ $$
 \end{cases}
 $$
 
-The finite set is the singleton $\{g_0\}$ together with the range of $x$.
+The finite set is the singleton $`\{g_0\}`$ together with the range of $x$.
 The construction supplies precisely the two equalities used in the source's case distinctions.
 The modified weights have the finite-exception property with that finite set.
 We must verify that the chosen witness survives the modification and that controlled sections for the modified weights still give ordinary sections upstairs.
@@ -1333,17 +1333,17 @@ The original weight gives an exponent $j-\lceil j/\mu(O)\rceil$ in the natural n
 Multiplication by that nonnegative power of the uniformizer can only decrease the valuation.
 Thus the same tuple proves the old bound.
 If the finite set is not integral, the weights coincide and no comparison is needed.
-This proves s2, at every degree, not just $l$.
+This proves s2, at every degree, not just $`l`$.
 
 ### Obtaining a basis of ratios at one fixed degree
 
-The field generated by the ratios of controlled elements at degree $l$ contains each $x_i=(g_0x_i)/g_0$, by s1.
+The field generated by the ratios of controlled elements at degree $`l`$ contains each $x_i=(g_0x_i)/g_0$, by s1.
 The nonzero multiplier is the same for all these ratios.
 The basis $x$ makes $K$ algebraic over this ratio field.
 Relative algebraic closedness of $k$ in $K$ follows from algebraic closedness of $k$.
 An algebraic element has irreducible minimal polynomial, which has degree one over an algebraically closed field, hence lies in the image of $k$.
 The frame on $x$ supplies the finite-generation and dual-matrix data.
-Apply w206550 to $\mu'$ using its finite-exception property and degree-$l$ witness.
+Apply w206550 to $\mu'$ using its finite-exception property and degree-$`l`$ witness.
 It gives the top ratio field at
 
 $$
@@ -1359,7 +1359,7 @@ y_i=g_i/g_i',\qquad C_{\mu'}(m,g_i),\ C_{\mu'}(m,g_i').
 $$
 
 Each $g_i'$ is nonzero by algebraic independence of the ratio tuple, since a zero denominator would make the ratio zero.
-By s2 the images of both numerator and denominator are members of $R_{D'}(m)$.
+By s2 the images of both numerator and denominator are members of $`R_{D'}(m)`$.
 Their ratios remain algebraically independent after embedding $K$ in $N$.
 The ratios lie in the fixed field $K$, whereas the section memberships are in $N$.
 The degree $m$ is fixed solely in terms of $n$ before the dimension-growth estimate.
@@ -1369,7 +1369,7 @@ The degree $m$ is fixed solely in terms of $n$ before the dimension-growth estim
 The counting helper w361913 of [P.M96194 19–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M96194.lean#L19-L45) is stated for an abstract submodule filtration $R(j)$ of $N$.
 It assumes $R(a)R(b)\le R(a+b)$.
 It uses a $K$-basis $\nu:\operatorname{Fin}d\to N$, algebraically independent ratios $y_i=g_i/g_i'$ in $K$, and $g_i,g_i'\in R(m)$.
-Suppose there is a nonzero $\theta$ with $\theta\nu_l\in R(w)$ for every $l$.
+Suppose there is a nonzero $\theta$ with $\theta\nu_l\in R(w)$ for every $`l`$.
 Let $c\ne0$ and let $V$ be a finite-dimensional $k$-submodule containing every $cf$ for $f\in R(w+n(mj))$.
 Then the lemma gives
 
@@ -1431,8 +1431,8 @@ The regular-section properties w942037 supply multiplication of the filtration a
 They supply a nonzero frame-change factor $c_0$ comparing $R_{D'}(a)$ and $R_D(a)$ by multiplication by $c_0^a$ at each degree $a$.
 Choose the $K$-basis $\nu$ of $N$ supplied by finite-dimensionality.
 Use the general-type height input with this finite tuple.
-It gives $w>0$ and $\theta\ne0$ in $N$ with the reciprocal-height bound at degree $w$.
-By w866949, $\theta\nu_l\in R_{D'}(w)$ for every $l$.
+It gives $w>0$ and $\theta\ne0$ in $N$ with the reciprocal-height bound at degree $`w`$.
+By w866949, $\theta\nu_l\in R_{D'}(w)$ for every $`l`$.
 These are the initial sections for the filtration count.
 The source does not assert that the basis vectors alone are regular.
 
@@ -1450,7 +1450,7 @@ is nonzero.
 Every $\theta'\nu_l$ is in $R_{D'}(w+wJ)$.
 The new starting degree is at least $J$ because $w>0$.
 This padding is needed to apply an eventual dimension inequality to the degree in the count.
-It is not a bound on the original general-type witness degree $w$.
+It is not a bound on the original general-type witness degree $`w`$.
 
 Use the counting lemma with monomial parameter $j=w+wJ$ and initial degree also $j$.
 The chosen numerator and denominator sections have degree $m$.
@@ -1506,9 +1506,9 @@ Put $s=2^{n+12}$, so $m=2^s$ and $n\le s<2^s$.
 It follows that $n2^s+1\le 2^{2s}$.
 Taking the $n$-th power yields
 
-$$
+```math
 (nm+1)^n\le 2^{n\,2^{n+13}}.
-$$
+```
 
 The positive degree $d$ again supplies the nonnegativity of $v$ needed for multiplication.
 This calculation also applies when $n=0$.

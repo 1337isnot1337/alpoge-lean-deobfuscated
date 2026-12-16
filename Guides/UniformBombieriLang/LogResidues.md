@@ -9,11 +9,11 @@ The proof is w072485 in P.M37912, with its local differential lemmas in P.M69536
 This is the residual-control input, distinct from the existence of an attaining section and from the power-lifting and degree-compression results.
 In particular, this theorem proves a bound on the residue of an already given twisted section.
 
-Use the data of w309057: a finitely generated characteristic-zero extension $L/k$, a finite transcendence basis $u$ with dual derivations $E$, an adapted valuation subring $O$ with distinguished index $i$, and a surjective local map $\phi:O\to S$ compatible with $k$.
+Use the data of w309057: a finitely generated characteristic-zero extension $L/k$, a finite transcendence basis $u$ with dual derivations $E$, an adapted valuation subring $O$ with distinguished index $`i`$, and a surjective local map $\phi:O\to S$ compatible with $`k`$.
 Write $\pi_0=u_i$, which is a uniformizer.
-The residual coordinates $w$ are indexed by the nondistinguished indices via the specified equivalence $\varepsilon$, and $\Delta$ is their dual frame over $k$.
+The residual coordinates $w$ are indexed by the nondistinguished indices via the specified equivalence $\varepsilon$, and $\Delta$ is their dual frame over $`k`$.
 The finite set $A$ satisfies w219439 for this adapted data.
-Thus $A$ lies in $O$ and contains all the $u_j$. The associated ring w231743 of elements integral at every valuation ring over $k$ containing $A$ satisfies the derivative-closure condition in w116281. Any valuation subring containing $A$ with the same adapted tuple and distinguished index is $O$.
+Thus $A$ lies in $O$ and contains all the $u_j$. The associated ring w231743 of elements integral at every valuation ring over $`k`$ containing $A$ satisfies the derivative-closure condition in w116281. Any valuation subring containing $A$ with the same adapted tuple and distinguished index is $O$.
 The weight function $\mu$ has a finite witnessing set $T$ for w049370.
 There is the additional condition
 
@@ -23,8 +23,8 @@ U\text{ discrete over }k,\quad A\subseteq U,\quad v_U(\pi_0)=1
 $$
 
 It is not a condition on all valuation subrings containing $A$.
-Let the positive section degree be $n$.
-Assume w141995 for $g$ with degree $n$, weights $\mu$ and conductor factor $H_A(U)^{-1}$.
+Let the positive section degree be $`n`$.
+Assume w141995 for $g$ with degree $`n`$, weights $\mu$ and conductor factor $H_A(U)^{-1}$.
 The height here is the maximum of one and the values of the elements of $A$.
 The local formulation of this hypothesis at a discrete place $U$ with uniformizer $\pi$ is
 
@@ -33,10 +33,10 @@ $$
  \bigl(g\pi^{n-n\lceil/\rceil\mu(U)},H_A(U)^{-1}\bigr).
 $$
 
-Here $\operatorname{Bound}_{E,U,n}(x,\gamma)$ denotes w588642: there exists an integral witness tuple whose Jacobian determinant gives the specified degree-$n$ valuation inequality for $x$, with factor $\gamma$.
+Here $\operatorname{Bound}_{E,U,n}(x,\gamma)$ denotes w588642: there exists an integral witness tuple whose Jacobian determinant gives the specified degree-$`n`$ valuation inequality for $x$, with factor $\gamma$.
 We use the intrinsic multiplicative valuation $v_U$; all the inequalities at a particular place are in its own value group.
-The theorem concludes, at every other discrete place $U\ne O$, both w056814 for the constant weight function $n$ and, if $A\subseteq U$, the inverse-coordinate bound w588642 for $\pi_0^{-1}$ in degree one.
-It also proves that $\pi_0^ng$ belongs to $O$ and that its residue satisfies w345036 for the frame $\Delta$ in degree $n$.
+The theorem concludes, at every other discrete place $U\ne O$, both w056814 for the constant weight function $`n`$ and, if $A\subseteq U$, the inverse-coordinate bound w588642 for $\pi_0^{-1}$ in degree one.
+It also proves that $\pi_0^ng$ belongs to $O$ and that its residue satisfies w345036 for the frame $\Delta$ in degree $`n`$.
 These are separate conclusions; integrality at $O$ alone is not the residual differential bound.
 
 ### Local changes in the twisting exponent
@@ -44,12 +44,12 @@ These are separate conclusions; integrality at $O$ alone is not the residual dif
 The elementary bound transformations are in [P.M69536 12–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L12-L38).
 The natural ceiling-division identities w141647 and w514658 are used for weight one and for weight equal to the positive degree, respectively.
 For weight one the twisting exponent is zero.
-For $n=m+1$ and weight $n$, the ceiling quotient is one, so the twisting exponent is $m$.
+For $n=m+1$ and weight $`n`$, the ceiling quotient is one, so the twisting exponent is $`m`$.
 This use of a positive degree is the reason the main proof writes the degree as a successor.
 In w000499, if a bound holds for $g\pi^{n-c}$, it also holds for $g\pi^n$ with the same valuation factor.
 Multiply the former element by $\pi^{n-(n-c)}$.
 This multiplier has value at most one because $\pi$ is a uniformizer.
-The sum of these two natural exponents is $n$, since $n-c\le n$.
+The sum of these two natural exponents is $`n`$, since $n-c\le n$.
 The argument works with truncated natural subtraction and does not assume $c\le n$.
 
 The complementary cancellation lemma v709357 starts with $a\notin U$.
@@ -62,7 +62,7 @@ $$
 
 by maximality of the uniformizer value.
 Dividing by the positive value of $\pi$ shows that $(a\pi)^{-1}$ has value at most one.
-In w403882 a degree-$m+1$ determinant bound for $a(g\pi^{m+1})$ therefore implies the same bound for $g\pi^m$.
+In w403882 a degree-$`m+1`$ determinant bound for $a(g\pi^{m+1})$ therefore implies the same bound for $g\pi^m$.
 Indeed multiply the first tested element by $(a\pi)^{-1}$ and use its value bound.
 The identity uses nonvanishing of both $a$ and $\pi$.
 This is how a missing integral generator of $A$ compensates for removing one uniformizer factor.
@@ -109,7 +109,7 @@ For a general $x\in L$, at least one of $x,x^{-1}$ belongs to $O$.
 Applying the preceding argument to that element gives membership in the pulled-back subring for one of the two.
 This proves that the subring is a valuation subring and verifies the criterion.
 There is no claim here that the composed ring $Q$ is discrete.
-In the application, support statements valid for all valuation subrings over $k$ will be evaluated at $Q$, whereas the differential estimates requiring discreteness are proved first at other rings.
+In the application, support statements valid for all valuation subrings over $`k`$ will be evaluated at $Q$, whereas the differential estimates requiring discreteness are proved first at other rings.
 
 ### A determinant estimate with two row blocks
 
@@ -146,16 +146,16 @@ For a frame $(z,D)$ indexed by $\operatorname{Fin}(n)$, the extension over $k(z)
 Choose a primitive element $\theta$ over $k(z)$, so that $k(z,\theta)=L$.
 For a finite set $T$, apply the coefficient-height theorem w681056 to the tuple consisting of $\theta$ and all the elements of $T$, indexed by $\operatorname{Option}(T)$.
 Every entry is algebraic over $k(z)$ by the basis property.
-The theorem returns a common nonzero multiplier $d$ and a natural height exponent $l$ for this tuple.
+The theorem returns a common nonzero multiplier $d$ and a natural height exponent $`l`$ for this tuple.
 Set
 
-$$
+```math
 s=n+[L:k(z)]+\#T+l.
-$$
+```
 
 It bounds the basis cardinality, the degree of the finite extension and the cardinality of $T$.
 It also bounds the height exponent of every individual entry $t$ of the tuple.
-Indeed the singleton height of $t$ is at most the height of the tuple, and increasing the exponent from $l$ to $s$ preserves the bound because the height of $z$ is at least one.
+Indeed the singleton height of $t$ is at most the height of the tuple, and increasing the exponent from $`l`$ to $s$ preserves the bound because the height of $z$ is at least one.
 The same $d$ works for these singleton inequalities.
 In this lemma the set $T$ need not exclude zero; that hypothesis is supplied separately when invoking w108480.
 
@@ -163,19 +163,19 @@ The theorem w511153 in [P.M37912 10–19](https://github.com/Deicyde/alpoge-dec1
 Reindex the given frame by the equivalence with the standard finite index type.
 Apply v319415 to the reindexed frame and the finite set $T$.
 When $0\notin T$, all hypotheses of the uniform approximation result w108480 at parameter $s$ hold.
-Apply that result and choose the local data at the specified valuation subring over $k$.
+Apply that result and choose the local data at the specified valuation subring over $`k`$.
 Discard the global cardinality and height bounds for the finite covering set; this application only needs the existence of a finite $B$ in the specified ring and of the data $(B,\beta,h)$ satisfying w873598.
-Reindex the resulting tuple $h$ and its dual frame back to the original index type.
-Reindexing preserves the derivative conditions and the following unit condition. At any valuation ring $U$ over $k$ containing $B$ with $v_U(\beta)=1$, every member of $T\cup\operatorname{range}h$ has value one.
-Thus at a chosen valuation subring $Q$ over $k$ one can obtain the required logarithmic frame with $B\subseteq Q$.
+Reindex the resulting tuple $`h`$ and its dual frame back to the original index type.
+Reindexing preserves the derivative conditions and the following unit condition. At any valuation ring $U$ over $`k`$ containing $B$ with $v_U(\beta)=1$, every member of $T\cup\operatorname{range}h$ has value one.
+Thus at a chosen valuation subring $Q$ over $`k`$ one can obtain the required logarithmic frame with $B\subseteq Q$.
 This is the local form of the uniform approximation input, not a new bound on the size of $B$.
 See [the primitive-element parameter](../../Edition/P/UniformPoints/L/LogarithmicJacobianResidueBounds.lean#L87-L99) and [the local frame choice](../../Edition/P/UniformPoints/C/ControlledLogarithmicResidueAssembly.lean#L15-L24).
 
 ### Adaptedness or a bound for the inverse coordinate
 
 The criterion w982965 in [P.M69536 96–106](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L96-L106) assumes all $u_j\in U$ and $v_U(u_i)<1$.
-If for all $j\ne i$ the derivations $E_j$ satisfy $v_U(E_jc)\le v_U(c)$ on the whole field, then $u$ is adapted at $i$.
-To verify the polynomial condition, use the earlier polynomial induction w451839 on nonzero polynomials whose variables avoid $i$.
+If for all $j\ne i$ the derivations $E_j$ satisfy $v_U(E_jc)\le v_U(c)$ on the whole field, then $u$ is adapted at $`i`$.
+To verify the polynomial condition, use the earlier polynomial induction w451839 on nonzero polynomials whose variables avoid $`i`$.
 A nonzero constant has value one because $U$ is over the ground field.
 The derivative step uses the dual-frame identity for evaluating a polynomial partial derivative.
 The determinant for the dual frame is one.
@@ -184,15 +184,15 @@ The upper estimate is integrality of its evaluation, since all coefficients and 
 Thus the value equals one, as required.
 Characteristic zero is used by the polynomial induction in this argument.
 
-For the comparison w553964 in [P.M69536 110–119](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L110-L119), let $t$ be adapted at $U$ with distinguished index $i$.
-Let $h$ be another basis with dual frame $D'$ and assume
+For the comparison w553964 in [P.M69536 110–119](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L110-L119), let $t$ be adapted at $U$ with distinguished index $`i`$.
+Let $`h`$ be another basis with dual frame $D'$ and assume
 
 $$
 v_U(h_jD'_j c)\le v_U(c)
 $$
 
 for every $j,c$.
-Suppose the degree-$n$ bound for $g\pi^n$ holds for every uniformizer at $U$.
+Suppose the degree-$`n`$ bound for $g\pi^n$ holds for every uniformizer at $U$.
 Choose one uniformizer and replace the distinguished coordinate of $t$ by it, using the adapted-basis theorem.
 The local Jacobian bound w931621 converts the assumed determinant bound to the comparison for the resulting adapted tuple.
 Change from the original frame $E$ to $D'$ by the determinant transformation theorem.
@@ -207,7 +207,7 @@ $$
 The hypothesis here is the full uniformizer power, unlike the earlier comparison with exponent $n-r$.
 
 We next follow v798554 in [P.M69536 123–164](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L123-L164).
-Fix a discrete valuation subring $U$ over $k$ and assume all the coordinates $u_j$ belong to it.
+Fix a discrete valuation subring $U$ over $`k`$ and assume all the coordinates $u_j$ belong to it.
 The result is the disjunction
 
 $$
@@ -220,8 +220,8 @@ If $v_U(u_i)=1$, then $u_i^{-1}\in U$ and w813940 gives the first alternative di
 In the strict case $v_U(u_i)<1$, apply the earlier dichotomy w999701.
 It either gives degree-one bounds for every field element, which implies the desired first alternative, or it supplies an adapted tuple $t$ with a distinguished uniformizer.
 In the latter branch, modify the original tuple by replacing $u_j$ by $1+u_j$ precisely when $j\ne i$ and $v_U(u_j)\ne1$.
-Denote the new tuple by $h$.
-Its $i$th entry is unchanged.
+Denote the new tuple by $`h`$.
+Its $`i`$th entry is unchanged.
 For $j\ne i$, all its entries have value one: when a replacement is made, $v_U(u_j)<1$ and the valuation of $1+u_j$ is one.
 Its derivative matrix with respect to $E$ equals that of $u$, since each change is addition of a constant.
 The coordinate $u_i$ is nonzero by algebraic independence.
@@ -229,11 +229,11 @@ Factor it as a power $\pi^N$ of the chosen uniformizer times an element of value
 Thus the modified tuple has the required common lower bound $v_U(\pi)^N$ on all its coordinate values.
 
 Apply the monomial alternative w288552 to the modified tuple.
-In its first case it yields the comparison between the Jacobian of $h$ and the product of its coordinates using the adapted tuple $t$.
+In its first case it yields the comparison between the Jacobian of $`h`$ and the product of its coordinates using the adapted tuple $t$.
 The Jacobian is one because the derivative matrix is unchanged.
 The value of the coordinate product equals $v_U(u_i)$ because every other entry has value one.
 The resulting comparison is exactly the degree-one inverse-coordinate bound with integral witness $t$.
-In the other case w288552 gives an adapted tuple $y$ and distinguished index $i_0$, with the specified power ratios of the entries of $h$.
+In the other case w288552 gives an adapted tuple $y$ and distinguished index $i_0$, with the specified power ratios of the entries of $`h`$.
 The distinguished coordinate has value below one, and is equal to $h_{i_0}$.
 Since all $h_j$ for $j\ne i$ have value one, this forces $i_0=i$.
 
@@ -244,9 +244,9 @@ The power-ratio expression for that coordinate has the form $h_\ell^a/h_i^b$ wit
 Since $h_i=u_i$, the denominator is killed by $E_j$.
 Differentiating the quotient gives
 
-$$
+```math
 E_j(y_\ell)=y_\ell\,a\,E_j(h_\ell)h_\ell^{-1}.
-$$
+```
 
 This identity includes the case $a=0$, handled separately in the original proof.
 The factor $y_\ell$ is integral by adaptedness.
@@ -256,7 +256,7 @@ The inverse $h_\ell^{-1}$ is integral because $v_U(h_\ell)=1$ for $\ell\ne i$.
 Thus $E_j(y_\ell)\in U$.
 The extension theorem also uses $E_j(u_i)/u_i=0$ and the nonzero element $u_i$ of value strictly below one.
 It yields $v_U(E_j c)\le v_U(c)$ for every field element $c$.
-Apply w982965 to the original tuple $u$ to deduce that $u$ is adapted at $i$.
+Apply w982965 to the original tuple $u$ to deduce that $u$ is adapted at $`i`$.
 This completes the disjunction; the proof does not assert that the two alternatives are mutually exclusive.
 See [the adaptedness and inverse-coordinate estimates](../../Edition/P/UniformPoints/L/LogarithmicJacobianResidueBounds.lean#L101-L169).
 
@@ -266,7 +266,7 @@ The theorem w349983 of [P.M69536 166–183](https://github.com/Deicyde/alpoge-de
 At a discrete valuation subring $U$, take a uniformizer $\pi$, a matrix $M$ indexed by $\rho\oplus\sigma$, and nonzero entries $z_b$.
 The first block of rows is integral and the other block has entries $E_j(z_b)/z_b$.
 Again apply w999701; if every field element has a degree-one bound, the conclusion is immediate.
-Otherwise choose an adapted tuple $t$ with distinguished index $i$ and uniformizer $t_i$.
+Otherwise choose an adapted tuple $t$ with distinguished index $`i`$ and uniformizer $t_i$.
 Use its dual frame $D$.
 The frame expansion v113546 gives
 
@@ -277,7 +277,7 @@ $$
 For the row factors in w683382 take one for every nondistinguished index and $t_i$ at the distinguished index.
 The derivation extension theorem w872861 shows that these scaled logarithmic derivatives are integral.
 For the nondistinguished coordinate tests of that theorem, use the dual-frame identities.
-For the distinguished uniformizer test, the factor $t_i$ gives the integral quotient at $i$, and the other derivatives give zero.
+For the distinguished uniformizer test, the factor $t_i$ gives the integral quotient at $`i`$, and the other derivatives give zero.
 The determinant estimate therefore gives
 
 $$
@@ -291,7 +291,7 @@ The tuple $t$ is integral, so it witnesses the degree-one bound for $\det M\cdot
 
 The central logarithmic residue lemma w674535 is in [P.M69536 185–232](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69536.lean#L185-L232).
 Use the adapted tuple $u$ and uniformizer $\pi_0=u_i$ at $O$, with residual frame $w,\Delta$.
-Suppose the entries of a tuple $h$ are nonzero and integral at $O$.
+Suppose the entries of a tuple $`h`$ are nonzero and integral at $O$.
 Write
 
 $$
@@ -324,14 +324,14 @@ The calculation at $a_b=0$ is handled separately before the cancellation for the
 No inverse of $h_b$ inside $O$ is needed; the inverse in this identity is taken in $L$.
 The determinant column-scaling formula for $h_b^{-1}$ and the distinguished row-scaling formula give
 
-$$
+```math
 r=\pi_0\,J_E(h)/\prod_b h_b
-$$
+```
 
 as an equality in $L$.
 Thus the specified logarithmic determinant with its uniformizer factor has an integral representative.
 
-Now reduce $M$ by $\phi$ and reindex both rows and columns by the equivalence between $\{i\}\oplus\tau$ and $\sigma$.
+Now reduce $M$ by $\phi$ and reindex both rows and columns by the equivalence between $`\{i\}\oplus\tau`$ and $\sigma$.
 Its determinant is $\phi(r)$ by functoriality of the determinant and simultaneous permutation of rows and columns.
 The distinguished row reduces to the natural scalars $a_b$ because $\phi(\pi_0)=0$.
 These scalars belong to every valuation subring $P$ of $S$.
@@ -339,7 +339,7 @@ For the remaining rows the logarithmic specialization theorem w938007 identifies
 Here the reindexing w252179 is applied to that frame.
 The residue of $\eta_b^{-1}$ is the inverse of the nonzero residue of $\eta_b$, by the product identity.
 Consequently the remaining rows are exactly the logarithmic derivative rows of the nonzero residues of the unit factors.
-Apply w349983 in $S$ to this matrix for any discrete valuation subring $P$ over $k$ and any uniformizer $\pi$ at $P$.
+Apply w349983 in $S$ to this matrix for any discrete valuation subring $P$ over $`k`$ and any uniformizer $\pi$ at $P$.
 The conclusion is
 
 $$
@@ -361,7 +361,7 @@ $$
 w231743(k,A,u_i^n g).
 $$
 
-This is integrality at every valuation subring over $k$ containing $A$.
+This is integrality at every valuation subring over $`k`$ containing $A$.
 The reduction theorem w560818 applies because $A$ contains the transcendence basis $u$.
 Thus it suffices to test rings containing $A$ that admit an adapted tuple whose nondistinguished coordinates all lie in $A$, as required by w563048.
 Take such a ring $U$ and choose a uniformizer $\pi$ using its adapted data.
@@ -369,35 +369,35 @@ The support subalgebra for $A$ contains the generators and generates $L$ as a fi
 The derivative-closure condition for $A$ and w296086 give integrality of the derivatives of every integral element at this test ring.
 In particular the tuple $u$ with its dual derivations meets the integrality condition w351783 at $U$.
 The determinant comparison w786402 for this tuple specializes using $J_E(u)=1$.
-The hypothesis on $g$ yields a degree-$n$ determinant bound with factor $H_A(U)^{-1}$; drop this factor by v911437.
+The hypothesis on $g$ yields a degree-$`n`$ determinant bound with factor $H_A(U)^{-1}$; drop this factor by v911437.
 
 If $v_U(u_i)=1$, the condition on $\mu$ for rings containing $A$ gives $\mu(U)=1$.
 The twisting exponent becomes zero by w141647.
 The determinant comparison now gives integrality of $g$ at $U$.
 Multiplying by the integral element $u_i^n$ proves the required assertion.
-If $v_U(u_i)<1$, use w000499 to enlarge the twisting exponent of the given bound to the full degree $n$.
+If $v_U(u_i)<1$, use w000499 to enlarge the twisting exponent of the given bound to the full degree $`n`$.
 The determinant comparison yields integrality of $g\pi^n$.
 Maximality of the uniformizer value gives $v_U(u_i)\le v_U(\pi)$.
 Hence $v_U(u_i^ng)\le v_U(\pi^ng)\le1$.
 This proves the support assertion after reduction, for both cases.
-The original ring $O$ is over $k$ by compatibility of $\phi$ with $k$, and contains $A$.
+The original ring $O$ is over $`k`$ by compatibility of $\phi$ with $`k`$, and contains $A$.
 In particular $u_i^ng\in O$, providing an actual element of the domain of the residue map.
 
 ### Bounds at the other original places
 
-At lines 41–52 fix a discrete valuation subring $U\ne O$ over $k$.
+At lines 41–52 fix a discrete valuation subring $U\ne O$ over $`k`$.
 If it contains $A$, all the $u_j$ are integral there.
-The disjunction v798554 then gives either the degree-one bound for $u_i^{-1}$ or adaptedness of $u$ at $i$.
+The disjunction v798554 then gives either the degree-one bound for $u_i^{-1}$ or adaptedness of $u$ at $`i`$.
 The latter alternative would give $U=O$ by w219439.
 Thus it gives the inverse-coordinate bound in this branch.
 This verifies the second local conclusion of w783174.
 
-For the first conclusion, the constant weight function $n=m+1$ has twisting exponent $m$ by w514658.
+For the first conclusion, the constant weight function $n=m+1$ has twisting exponent $`m`$ by w514658.
 Take an arbitrary uniformizer $\pi$ at $U$.
-When $A\subseteq U$, raise the inverse-coordinate bound to the power $n$.
+When $A\subseteq U$, raise the inverse-coordinate bound to the power $`n`$.
 Multiply the tested element $u_i^{-n}$ by $u_i^ng\pi^m$.
 The multiplier is integral: the support assertion gives integrality of $u_i^ng$ and the uniformizer power is integral.
-The multiplication rule for w588642 therefore gives the degree-$n$ bound for $g\pi^m$, after cancellation of $u_i^n$.
+The multiplication rule for w588642 therefore gives the degree-$`n`$ bound for $g\pi^m$, after cancellation of $u_i^n$.
 In the other branch there is $a\in A$ not in $U$.
 Apply w000499 to the original conductor-weight hypothesis to obtain the full twisting power $\pi^n$.
 Then w269537 multiplies the tested element by the selected coordinate $a$ and removes the inverse height factor.
@@ -407,20 +407,20 @@ Thus the constant-weight conclusion holds at every other place, independently of
 
 ### Transferring the bound to a residual place
 
-The remaining proof, P.M37912 53–91, takes a discrete valuation subring $P$ of $S$ over $k$ and an arbitrary uniformizer $\pi$ there.
-We must show the degree-$n$ bound for $\phi(u_i^ng)\pi^m$.
+The remaining proof, P.M37912 53–91, takes a discrete valuation subring $P$ of $S$ over $`k`$ and an arbitrary uniformizer $\pi$ there.
+We must show the degree-$`n`$ bound for $\phi(u_i^ng)\pi^m$.
 Use comp to construct the valuation subring $Q$ of $L$ lying over the residue condition at $P$.
-It contains $k$ by the compatibility of $\phi$ and the assumption on $P$.
+It contains $`k`$ by the compatibility of $\phi$ and the assumption on $P$.
 If $Q$ contains $A$, the support assertion puts $u_i^ng$ in $Q$.
 Hence its residue is integral in $P$.
 Every coordinate of the residual basis also belongs to $P$: choose its nondistinguished index in $u$ by surjectivity of $\varepsilon$, then use membership of that coordinate in $A\subseteq Q$ and the residue relation.
-Since $\pi^m$ is integral at $P$, the dual-frame witness lemma w813940 gives the desired degree-$n$ bound immediately.
+Since $\pi^m$ is integral at $P$, the dual-frame witness lemma w813940 gives the desired degree-$`n`$ bound immediately.
 
 Suppose instead $A$ is not contained in $Q$.
 Choose $a\in A$ with $a\notin Q$.
 It belongs to $O$ and is nonzero.
 By the defining criterion of $Q$, its residue does not belong to $P$.
-Choose a finite set $T$ witnessing w049370. Apply w511153 at $Q$ to $T\setminus\{0\}$ because the approximation step needs nonzero elements.
+Choose a finite set $T$ witnessing w049370. Apply w511153 at $Q$ to $`T\setminus\{0\}`$ because the approximation step needs nonzero elements.
 This gives a finite $B\subseteq Q$, a nonzero $\beta\in B$ and a logarithmic frame $h,D'$ with the properties w873598.
 All $h_j$ lie in $B$ and are nonzero by the basis property.
 Their Jacobian $J_E(h)$ is nonzero by the change-of-frame theorem.
@@ -431,7 +431,7 @@ H=a g\left(\frac{\prod_jh_j}{J_E(h)}\right)^n
 $$
 
 satisfies w231743 for $B$.
-Using the basis $h$ to meet the field-generation hypothesis, the source again reduces to the test rings w563048 containing $B$. Each has a witnessing adapted tuple with all nondistinguished coordinates in $B$.
+Using the basis $`h`$ to meet the field-generation hypothesis, the source again reduces to the test rings w563048 containing $B$. Each has a witnessing adapted tuple with all nondistinguished coordinates in $B$.
 At such a ring $U$, the logarithmic-frame theorem w300620 provides its two cases for the value of $\beta$.
 Choose a uniformizer at $U$ from the adapted-basis theorem.
 
@@ -440,11 +440,11 @@ The zero elements of $T$ are also integral.
 Therefore the witnessing condition on $T$ gives $\mu(U)=1$.
 The original twisting exponent of the conductor bound is zero.
 Use w269537 with $a\in A$ to remove the inverse height factor and obtain the determinant bound for $ag$.
-The frame $h$ has integral dual derivations at $U$ by the equality branch of w300620.
-The comparison w786402 bounds $ag$ by the $n$th power of the determinant $J_E(h)$.
+The frame $`h`$ has integral dual derivations at $U$ by the equality branch of w300620.
+The comparison w786402 bounds $ag$ by the $`n`$th power of the determinant $J_E(h)$.
 After dividing by the nonzero determinant power, the quotient is integral.
 The product of the $h_j$ is integral because each $h_j\in B\subseteq U$.
-Multiplying by its $n$th power gives $H\in U$.
+Multiplying by its $`n`$th power gives $H\in U$.
 This is the first case of the support proof.
 
 If $v_U(\beta)<1$, the other branch of w300620 provides the inequality for every logarithmic derivation $h_jD'_j$ on the whole field.
@@ -452,15 +452,15 @@ For each uniformizer, apply w000499 and w269537 to the conductor hypothesis, obt
 The local comparison w553964 applies with $ag$ as its tested element and the logarithmic frame $h,D'$.
 It gives $H\in U$.
 These two cases prove the support assertion for $B$.
-As $B\subseteq Q$ and $Q$ is over $k$, it follows that $H\in Q$.
+As $B\subseteq Q$ and $Q$ is over $`k`$, it follows that $H\in Q$.
 In particular there is an integral representative of $H$ at $O$ whose residue belongs to $P$.
 This is where the proof uses composition of places rather than requiring $Q$ to be a discrete ring.
 
 Every $h_j\in B$ lies in $Q$, hence in $O$.
-Apply w674535 to $h$ and the original adapted data at $O$.
+Apply w674535 to $`h`$ and the original adapted data at $O$.
 It gives $r\in O$ with $r=u_iJ_E(h)/\prod_j h_j$ and the degree-one bound for $\phi(r)\pi$ at $P$.
-Raise this bound to degree $n$ and multiply by the integral residue of $H$ at $P$.
-The result is the degree-$n$ bound for the residue of $Hr^n$ times $\pi^n$.
+Raise this bound to degree $`n`$ and multiply by the integral residue of $H$ at $P$.
+The result is the degree-$`n`$ bound for the residue of $Hr^n$ times $\pi^n$.
 The field identity
 
 $$
@@ -474,9 +474,9 @@ uses the nonzero product and Jacobian, as checked in the final lines of P.M37912
 The same equality holds between the corresponding integral representatives by subtype extensionality.
 Therefore the bound is for $\phi(a)\phi(u_i^ng)\pi^n$.
 But $\phi(a)\notin P$, so the cancellation lemma w403882 at $P$ removes both $\phi(a)$ and one factor of $\pi$.
-This gives the degree-$n$ bound for $\phi(u_i^ng)\pi^{n-1}$.
+This gives the degree-$`n`$ bound for $\phi(u_i^ng)\pi^{n-1}$.
 Since $n-1=m$, it is the precise twist for the residual homogeneous bound w345036.
-The proof applies at every discrete residual valuation subring over $k$ and every uniformizer.
+The proof applies at every discrete residual valuation subring over $`k`$ and every uniformizer.
 This completes the residual conclusion and hence w783174.
 
 See [the controlled logarithmic residue assembly](../../Edition/P/UniformPoints/C/ControlledLogarithmicResidueAssembly.lean#L26-L96).
@@ -486,7 +486,7 @@ The assembly at P.M22716 59 uses this theorem as the residual-control input w058
 
 The auxiliary input `MinimalPrimeBoundedPoints` (P.M16746 42–43) is used at P.M93940 25–26 to obtain bounded subfield generators. Its proof is [P.M02556 173–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L173-L230), original `v044035`. Let $K$ be an uncountable algebraically closed field over $\overline{\mathbb Q}$. Take finite index sets $\iota,\pi$ for the parameters and points with $|\iota|+|\pi|\le s$. The set $S\subseteq K^\iota\times K^\pi$ must be invariant under the bounded vanishing tests of P.M33179 27–28. If two tuples have the same vanishing polynomials among those over $\overline{\mathbb Q}$ satisfying `productCoeff s`, either both belong to $S$ or neither does.
 
-Fix $\kappa\in K^\iota$ and write $A=\{p:(\kappa,p)\in S\}$. In this paragraph $I(p)$ is the kernel of evaluation at $p$ for polynomials over $K$. For each minimal prime $\mathfrak q$ of the vanishing ideal of $A$, the conclusion chooses **one** point $p\in A$ with $\mathfrak q\subseteq I(p)$. Each coordinate $p_l$ has a bounded polynomial relation over the parameters, with a witness of nonvanishing when just the distinguished variable is changed. The conclusion does not require $I(p)=\mathfrak q$.
+Fix $\kappa\in K^\iota$ and write $`A=\{p:(\kappa,p)\in S\}`$. In this paragraph $I(p)$ is the kernel of evaluation at $p$ for polynomials over $K$. For each minimal prime $\mathfrak q$ of the vanishing ideal of $A$, the conclusion chooses **one** point $p\in A$ with $\mathfrak q\subseteq I(p)$. Each coordinate $p_l$ has a bounded polynomial relation over the parameters, with a witness of nonvanishing when just the distinguished variable is changed. The conclusion does not require $I(p)=\mathfrak q$.
 
 The component-isolating lemma [P.M02556 55–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L55-L77) (original `v709014`) uses the fibre-ideal bound $B=U(9,s)$. For each other minimal prime $\mathfrak r$, choose a polynomial of degree at most $B$ in $\mathfrak r\setminus\mathfrak q$. If every bounded-degree generator of $\mathfrak r$ belonged to $\mathfrak q$, minimality would force equality. For $\mathfrak r=\mathfrak q$, use $1$. Their product $f$ has degree at most $D=B^2$, is outside $\mathfrak q$, and hence is nonzero somewhere on $A$. If $f(p)\ne0$ for $p\in A$, a minimal prime contained in $I(p)$ must be $\mathfrak q$, since the factor for any other minimal prime would vanish. This proves the required inclusion.
 
@@ -498,18 +498,18 @@ $\mathcal P_h(J)$ for the polynomials on a finite index set $J$
 satisfying the original size predicate `productCoeff h`,
 and $z\sim_h z'$ for agreement on their vanishing tests.
 A set invariant under this equivalence is called a section-defect
-set at $h$ in the source. This condition concerns bounded tests,
+set at $`h`$ in the source. This condition concerns bounded tests,
 not equality of the full polynomial evaluation kernels.
 
 **Operations on bounded tests (P.M02556 14–18, 36–41).**
 The lemma `w392549` restricts the relation $z\sim_h z'$
 along an injective coordinate map $i:J\to J'$.
-For a test $P$ on $J$, its renaming along $i$ has the
+For a test $P$ on $J$, its renaming along $`i`$ has the
 same size bound, using $1\le h$.
 The evaluation of the renamed polynomial at $z$ is the
 evaluation of $P$ at $z\circ i$, and likewise for $z'$.
 Consequently the inverse image of a section-defect set
-under this coordinate restriction is again invariant at $h$
+under this coordinate restriction is again invariant at $`h`$
 (`w099961`). The complement is invariant by symmetry
 of the equivalence (`w413520`).
 For $h\ge2$, the coordinate equality $z_i=z_j$ is itself
@@ -519,9 +519,9 @@ among $0,1,-1$. The source verifies the size predicate also
 when $i=j$, in which case the polynomial is zero.
 
 **Free coordinates and the finite exceptional set.**
-In [P.M02556 19–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L19-L35), a coordinate $l$ of $z$
-is free at $h$ if every $P\in\mathcal P_h(J)$ vanishing at $z$
-still vanishes at every replacement of the $l$-th value.
+In [P.M02556 19–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L19-L35), a coordinate $`l`$ of $z$
+is free at $`h`$ if every $P\in\mathcal P_h(J)$ vanishing at $z$
+still vanishes at every replacement of the $`l`$-th value.
 The definition only speaks about tests that are zero at $z$.
 To preserve the other tests, the source uses `v852754`.
 For a fixed polynomial $P$ with $P(z)\ne0$, specialize
@@ -536,12 +536,12 @@ $$
 
 In particular $Q_P(z_l)=P(z)\ne0$, so $Q_P$ is nonzero.
 Its zero set is finite.
-If the family of size-$h$ tests is finite, form the set
+If the family of size-$`h`$ tests is finite, form the set
 
-$$
+```math
 E_l=\bigcup_{\substack{P\in\mathcal P_h(J)\\P(z)\ne0}}
 \{a\in K:Q_P(a)=0\}.
-$$
+```
 
 It is a finite union of finite root sets.
 For a replacement $a\notin E_l$, any test previously nonzero
@@ -559,10 +559,10 @@ The following observation in [P.M02556 43–53](https://github.com/Deicyde/alpog
 `v939934`, is used after projection in the final argument.
 For an arbitrary set $A\subseteq K^J$ with finite $J$, put
 
-$$
+```math
 D_A(f)=\{x\in A:f(x)\ne0\},\qquad
 \mathfrak a=\{f\in K[X_J]:D_A(f)\text{ is finite}\}.
-$$
+```
 
 The source equips $\mathfrak a$ with the structure of an ideal:
 $D_A(0)$ is empty, $D_A(f+g)$ lies in
@@ -575,10 +575,10 @@ kernel containing all the generators, hence all of $\mathfrak a$.
 It cannot have $f(p)\ne0$ for any $f\in\mathfrak a$.
 Consequently
 
-$$
+```math
 \{p\in A:\exists f,\ p\in D_A(f),\ D_A(f)\text{ finite}\}
 \subseteq\bigcup_{i=1}^m D_A(f_i).
-$$
+```
 
 The right-hand side is finite.
 Notice that $A$ need not itself be finite or closed,
@@ -588,11 +588,11 @@ vary with the point.
 **A bounded tuple of free natural constants.**
 In [P.M02556 88–121](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L88-L121), fix a parameter tuple
 $x:\sigma\to K$, an auxiliary index set $\tau$, and suppose
-that the size-$h$ test family on $\sigma\sqcup\tau$ contains
+that the size-$`h`$ test family on $\sigma\sqcup\tau$ contains
 at most $N$ polynomials. The goal of `w623496` is to choose
 $b:\tau\to\mathbb N$ with each $b_l\le Nh$,
 such that all the auxiliary coordinates of $(x,b)$ are free
-at $h$ simultaneously.
+at $`h`$ simultaneously.
 Here and below a natural constant is mapped into $K$.
 
 For each test $P$, use partial evaluation
@@ -612,10 +612,10 @@ gives $\deg R_P\le\deg P\le h$.
 
 Discard the tests with $R_P=0$ as polynomials and take
 
-$$
+```math
 H(Y)=\prod_{\substack{P\in\mathcal P_h(\sigma\sqcup\tau)\\R_P\ne0}}
 R_P(Y).
-$$
+```
 
 This product is nonzero because the coefficient ring is a field.
 Its total degree is at most $Nh$ by the number of retained tests
@@ -623,7 +623,7 @@ and the bound on each factor.
 In particular, its degree in each variable is at most $Nh$.
 The map from natural numbers into $K$ is injective:
 $K$ contains $k_0$ and has characteristic zero.
-The grid $\{0,1,\ldots,Nh\}^\tau$ therefore has $Nh+1$
+The grid $`\{0,1,\ldots,Nh\}^\tau`$ therefore has $Nh+1$
 distinct values available for each coordinate.
 If $H$ vanished everywhere on this product of finite sets,
 the polynomial evaluation lemma used at line 112 would give
@@ -632,7 +632,7 @@ than the size of its corresponding set.
 This contradiction chooses a tuple of natural constants
 $b$ at which $H$ is nonzero.
 
-Now if a size-$h$ test vanishes at $(x,b)$ and its partial
+Now if a size-$`h`$ test vanishes at $(x,b)$ and its partial
 evaluation $R_P$ were nonzero, it would be a factor of $H$
 vanishing at $b$. Thus $R_P=0$ as a polynomial.
 Any replacement of one auxiliary coordinate still has the
@@ -656,21 +656,21 @@ z\sim_{U(9,h)}z'
 $$
 
 for some $w'$ and each given $w$.
-Thus projection of a section-defect set at $h$ is invariant
+Thus projection of a section-defect set at $`h`$ is invariant
 at $U(9,h)$ (`w796031`).
 
 The freeness predicate itself is invariant at $U(9,h)$
 when $|J|+1\le h$ (`w032519`).
 To see the direction of the argument, let $z$ be free
-at coordinate $l$ and $z\sim_{U(9,h)} z'$.
-Take a test $P$ of size $h$ vanishing at $z'$, and an arbitrary
+at coordinate $`l`$ and $z\sim_{U(9,h)} z'$.
+Take a test $P$ of size $`h`$ vanishing at $z'$, and an arbitrary
 replacement $w=z'[l\leftarrow a']$.
 By weakening the bounded equivalence, $P(z)=0$.
 Apply equivalence extension in the direction from $z'$ to $z$
 with the single extra value $a'$.
-It gives an extra value $a$ at $z$ and equivalence at $h$
+It gives an extra value $a$ at $z$ and equivalence at $`h`$
 of the two enlarged tuples $(z',a')$ and $(z,a)$.
-The injection from $J$ into $J\sqcup\{\ast\}$ that sends $l$
+The injection from $J$ into $`J\sqcup\{\ast\}`$ that sends $`l`$
 to the new index and every other coordinate to its old index
 restricts this equivalence to
 
@@ -692,70 +692,70 @@ following construction.
 
 **Sections with maximal coordinate constraints.**
 The lemma `v537254` in [P.M02556 136–168](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L136-L168)
-starts with $S\subseteq K^{\sigma\sqcup\tau}$ invariant at $h$
+starts with $S\subseteq K^{\sigma\sqcup\tau}$ invariant at $`h`$
 and the inequality $|\sigma|+2|\tau|+2\le h$.
 For $I\subseteq\tau$, define a set of triples by
 
-$$
+```math
 T_I=\{(y,b,p):(y,p)\in S,\ p_l=b_l\text{ for }l\in I\}.
-$$
+```
 
 The retained coordinate indices inject into the full index set.
 Precomposing a tuple with this injection drops its middle block.
 The projection of tuples can identify distinct tuples.
 The equalities $p_l=b_l$ are bounded tests, so $T_I$ is
-invariant at $h$ by the preceding closure lemmas.
+invariant at $`h`$ by the preceding closure lemmas.
 Its projection
 
-$$
+```math
 D_I=\{(y,b):\exists p,\ (y,b,p)\in T_I\}
-$$
+```
 
 is invariant at $U(9,h)$.
 The source constructs $G_I\subseteq T_I$ by adding two conditions:
-every $b_l$ in $(y,b)$ is free at $U(9,h)$, and
-$(y,b)\notin D_{I\cup\{l\}}$ for every $l\notin I$.
+every $`b_l`$ in $(y,b)$ is free at $U(9,h)$, and
+$`(y,b)\notin D_{I\cup\{l\}}`$ for every $`l\notin I`$.
 The second condition is maximality of the set of imposed
 equalities for that fixed pair $(y,b)$.
 
 All three conditions defining $G_I$ transfer under
 equivalence at $U(18,h)$.
-For the first condition weaken the tests to $h$.
+For the first condition weaken the tests to $`h`$.
 For freeness use the just-proved freeness invariance at
 $U(9,U(9,h))$, bounded by $U(18,h)$.
 For the maximality conditions use the complement of each
-projected set $D_{I\cup\{l\}}$, invariant at $U(9,h)$,
+projected set $`D_{I\cup\{l\}}`$, invariant at $U(9,h)$,
 and restrict the full triple to its first two blocks.
 These are the three components of the first conclusion of
 the lemma, at lines 150–154.
 
 Fix $(y,b,p)\in G_I$.
-For every $l$, freeness and finiteness of the test family
+For every $`l`$, freeness and finiteness of the test family
 give a finite exception set $E_l$ as above, at $U(9,h)$.
-Consider any point $p'$ of the section
+Consider any point $`p'`$ of the section
 
-$$
+```math
 A_I(y,b)=\{p':(y,p')\in S,\ p'_j=b_j\text{ for }j\in I\}.
-$$
+```
 
-The source proves $p'_l\in E_l\cup\{b_l\}$ for every $l$.
-Suppose instead that $p'_l\notin E_l\cup\{b_l\}$.
-Then $l\notin I$.
-Replace the middle value $b_l$ by $p'_l$, writing the
-new middle tuple as $b'$.
+The source proves $`p'_l\in E_l\cup\{b_l\}`$ for every $`l`$.
+Suppose instead that $`p'_l\notin E_l\cup\{b_l\}`$.
+Then $`l\notin I`$.
+Replace the middle value $`b_l`$ by $`p'_l`$, writing the
+new middle tuple as $`b'`$.
 Freeness outside the exception set gives
-$(y,b)\sim_{U(9,h)}(y,b')$.
-All equalities for indices in $I$ are still satisfied by $p'$,
+$`(y,b)\sim_{U(9,h)}(y,b')`$.
+All equalities for indices in $`I`$ are still satisfied by $`p'`$,
 since none of them uses the changed coordinate.
-The extra equality at $l$ holds by construction.
-Thus $(y,b')\in D_{I\cup\{l\}}$ with witness $p'$.
+The extra equality at $`l`$ holds by construction.
+Thus $`(y,b')\in D_{I\cup\{l\}}`$ with witness $`p'`$.
 Invariance of this projection transfers membership back to
 $(y,b)$, contradicting the defining maximality of $G_I$.
 Therefore
 
-$$
+```math
 A_I(y,b)\subseteq\prod_{l\in\tau}(E_l\cup\{b_l\}).
-$$
+```
 
 The product is finite. This proves the finite-section
 conclusion without assuming that the original fibre of $S$
@@ -767,7 +767,7 @@ on the pair $(y,b)$.
 The cardinal bound on the tests is $U(1,U(9,h))=U(10,h)$,
 so the selected constants satisfy
 $b_l\le U(10,h)U(9,h)$.
-Choose an inclusion-maximal $I$ among the finite subsets
+Choose an inclusion-maximal $`I`$ among the finite subsets
 of $\tau$ for which $D_I$ contains $(y,b)$.
 The empty set is feasible because the fibre is nonempty.
 A witness $p$ for the maximal set then belongs to $G_I$,
@@ -806,7 +806,7 @@ $\kappa$, fixed natural constants $b$, and a coefficient
 tuple for $f$. In [P.M02556 201–218](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L201-L218)
 the source projects a set with variables consisting of the
 distinguished value $a$, the pair $(\kappa,b)$, the coefficient
-array $c$, and a prospective point $p'$.
+array $c$, and a prospective point $`p'`$.
 In lines 204–208 the retained indices inject into the larger index set.
 Precomposition forgets $a$ and puts the retained coordinates in the order
 $((\kappa,c),b,p')$ required by $G_I$.
@@ -817,35 +817,35 @@ also invariant there, using the coordinate equality lemma.
 Projection onto $(a,\kappa,b)$ is invariant at
 $U(9,U(18,g))\le U(27,g)$.
 
-Suppose the distinguished value $p_l$ were free at $U(27,g)$
+Suppose the distinguished value $p_l$ were free at $`U(27,g)`$
 in the tuple $(p_l,\kappa,b)$.
 The finite exceptional set lemma would give the same
 bounded tests for every replacement $a$ outside a finite set.
 Projection invariance would therefore produce, for every
-such $a$, some coefficient array $c'$ and point $p'$ with
+such $a$, some coefficient array $c'$ and point $`p'`$ with
 $p'_l=a$ and $((\kappa,c'),b,p')\in G_I$.
 The coefficient array is permitted to vary with $a$.
-The point $p'$ lies in the fixed section
+The point $`p'`$ lies in the fixed section
 
-$$
+```math
 A_I=\{x:(\kappa,x)\in S,\ x_j=b_j\text{ for }j\in I\}
-$$
+```
 
 of the original family, and the polynomial given by $c'$
-is nonzero at $p'$.
+is nonzero at $`p'`$.
 The finite-section conclusion for the enlarged family
 says precisely that the part of $A_I$ on which that polynomial
 is nonzero is finite.
 By `v939934`, only finitely many points of $A_I$ can belong
 to any finite principal open of $A_I$.
-Their $l$-th coordinate values form a finite set.
+Their $`l`$-th coordinate values form a finite set.
 This contradicts infinitude of $K$, because every $a$
 outside the finite exception set was obtained in this way.
 It is not sufficient to apply finiteness to a single
 coefficient array: the Noetherian-ideal argument above
 is needed for the union over the varying arrays.
 
-Negate the freeness predicate. The witness is a size-$U(27,g)$
+Negate the freeness predicate. The witness is a size-$`U(27,g)`$
 polynomial $P$ vanishing at $(p_l,\kappa,b)$, together with
 a tuple differing only in the distinguished coordinate
 at which $P$ does not vanish.
@@ -877,11 +877,11 @@ $$
 g=U(1,2(D+1)^s+sD+2s+2),
 $$
 
-it supplies an index subset $I$, natural constants $b_l\le U(10,g)U(9,g)$ and a point $p$ on the selected section. Its section in the enlarged fibre, where the coordinates indexed by $I$ equal $b_l$, is finite. The chosen point still satisfies $f(p)\ne0$, so the inclusion above applies.
+it supplies an index subset $`I`$, natural constants $b_l\le U(10,g)U(9,g)$ and a point $p$ on the selected section. Its section in the enlarged fibre, where the coordinates indexed by $`I`$ equal $`b_l`$, is finite. The chosen point still satisfies $f(p)\ne0$, so the inclusion above applies.
 
-For each $l$, lines 201–218 show that the distinguished value $p_l$ is not free for the bounded relations at $U(27,g)$ with the parameters $(\kappa,b)$ fixed. Here free means that every bounded polynomial vanishing at the tuple would continue to vanish after replacing that coordinate by any value. If it were free, all but finitely many replacements would have the same bounded relation tests, by P.M02556 19–35. The projected section condition transfers to these replacements. Each would then occur as the $l$-th coordinate of a point of the fixed section of the original fibre lying in some finite principal open of that section. By [P.M02556 43–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L43-L53), only finitely many such points exist, even though the witnessing principal open may vary. Indeed the polynomials with finite nonzero locus on a set form an ideal, and finitely many generators suffice by Noetherianity. This contradicts infinitude of $K$.
+For each $`l`$, lines 201–218 show that the distinguished value $p_l$ is not free for the bounded relations at $`U(27,g)`$ with the parameters $(\kappa,b)$ fixed. Here free means that every bounded polynomial vanishing at the tuple would continue to vanish after replacing that coordinate by any value. If it were free, all but finitely many replacements would have the same bounded relation tests, by P.M02556 19–35. The projected section condition transfers to these replacements. Each would then occur as the $`l`$-th coordinate of a point of the fixed section of the original fibre lying in some finite principal open of that section. By [P.M02556 43–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M02556.lean#L43-L53), only finitely many such points exist, even though the witnessing principal open may vary. Indeed the polynomials with finite nonzero locus on a set form an ideal, and finitely many generators suffice by Noetherianity. This contradicts infinitude of $K$.
 
-Negating freeness produces a bounded polynomial vanishing at $p_l$ but not at some other distinguished value. In lines 219–230 substitute the constants $b_l$ and keep the parameter variables and distinguished variable. The evaluation identity for this substitution preserves both witnesses. The polynomial-size bound becomes
+Negating freeness produces a bounded polynomial vanishing at $p_l$ but not at some other distinguished value. In lines 219–230 substitute the constants $`b_l`$ and keep the parameter variables and distinguished variable. The evaluation identity for this substitution preserves both witnesses. The polynomial-size bound becomes
 
 $$
 C(s)=U(1,U(27,g)+U(10,g)U(9,g)+1).
@@ -902,8 +902,8 @@ We follow the two computations separately, retaining the local dichotomy in each
 ### The monomial alternative at a discrete place
 
 Use a characteristic-zero field extension $K/k$ with a finite frame $(z,D)$ as in w387038.
-Fix a discrete valuation subring $O$ over $k$, and write $v_O$ for its intrinsic multiplicative valuation.
-For a finite tuple $h$, write $J_D(h)=w707046(D,h)$ for its Jacobian determinant.
+Fix a discrete valuation subring $O$ over $`k`$, and write $v_O$ for its intrinsic multiplicative valuation.
+For a finite tuple $`h`$, write $J_D(h)=w707046(D,h)$ for its Jacobian determinant.
 The monomial alternative w239808 in [P.M99919 13–77](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99919.lean#L13-L77) begins with an adapted tuple $v$ whose distinguished coordinate $v_i=\pi$ is a uniformizer.
 Suppose the entries $h_j$ belong to $O$, and suppose natural numbers $a_j$ satisfy $v_O(h_j)=v_O(\pi)^{a_j}$.
 The conclusion is the disjunction
@@ -946,7 +946,7 @@ a_j a_{i_0}=a_{i_0}a_j.
 $$
 
 Thus $v_O(y_j)=1$.
-The distinguished coordinate belongs to $O$ by assumption on $h$, and its value is strictly below one because $a_{i_0}>0$.
+The distinguished coordinate belongs to $O$ by assumption on $`h`$, and its value is strictly below one because $a_{i_0}>0$.
 In particular every entry of $y$ is integral.
 The remaining work is to prove the basis and polynomial unit conditions, not merely to check the values of the entries individually.
 
@@ -960,9 +960,9 @@ $$
 
 For a nonzero field element $c$ and a natural $b$, differentiation gives
 
-$$
+```math
 E_\ell(c^b)=c^b\,b\,E_\ell(c)/c.
-$$
+```
 
 The proof treats $b=0$ first and uses the Leibniz power identity and the nonzero denominator in the successor case.
 Apply this identity and the quotient rule to the coordinates of $y$.
@@ -986,7 +986,7 @@ $$
 
 The product of the $s_j$ times the product of the $h_j$ has value $v_O(h_{i_0})$.
 For each nondistinguished factor, $s_jh_j=y_ja_{i_0}$, which has value one.
-Here $a_{i_0}$ is nonzero in the characteristic-zero ground field, and its value is one since the valuation is over $k$.
+Here $a_{i_0}$ is nonzero in the characteristic-zero ground field, and its value is one since the valuation is over $`k`$.
 For the distinguished factor, $s_{i_0}h_{i_0}=h_{i_0}$.
 This also proves that the value of the product of the $s_j$ is positive.
 If $v_O(J_E(y))\le v_O(h_{i_0})$, the two determinant/product identities and cancellation of that positive value would imply $v_O(J_E(h))\le v_O(\prod_jh_j)$.
@@ -1021,10 +1021,10 @@ Replace $y_j$ by this evaluation.
 The determinant identity multiplies $J_E(y)$ by $(\partial_j P)(y)$. The new Jacobian therefore has the same valuation as $J_E(y)$.
 The adapted-frame determinant estimate for the modified tuple gives
 
-$$
+```math
 v_O(\pi)\,v_O(J_E(y))
  \le v_O\left(\prod_{\ell\ne j}y_\ell\cdot P(y)\right).
-$$
+```
 
 Only the distinguished factor and the replaced coordinate can have value below one in this product.
 Thus the right side is at most $v_O(h_{i_0})v_O(\pi)$.
@@ -1065,24 +1065,24 @@ The local computation w017091 in [P.M99919 99–166](https://github.com/Deicyde/
 Choose a uniformizer $\varpi$ and the factorization of nonzero integral elements into a unit times a power of $\varpi$.
 For any uniformizer $\pi$ the two uniformizer values agree by maximality.
 It follows that every nonzero $x\in O$ satisfies $v_O(x)=v_O(\pi)^{\operatorname{ord}(x)}$ for the given order function.
-In particular this holds for all the entries of $h$.
+In particular this holds for all the entries of $`h`$.
 
 When v904517 fails, use w999701 at $O$.
 If every field element has the degree-one determinant bound, apply it to $J_D(h)/\prod_jh_j$.
 Otherwise w999701 supplies an adapted tuple with its distinguished coordinate a uniformizer.
-Apply w239808 using the orders of the entries of $h$ just obtained.
+Apply w239808 using the orders of the entries of $`h`$ just obtained.
 Its power-ratio alternative is excluded by failure of v904517.
 Its determinant alternative therefore gives the degree-one bound for $J_D(h)/\prod_jh_j$, with that adapted tuple as witness.
-Raise this bound to degree $m$.
+Raise this bound to degree $`m`$.
 For any uniformizer $\pi$, multiply the tested element by $G\pi^{m-r}e$.
 If $G\in O$, the multiplier has value at most $v_O(e)$ because $\pi^{m-r}$ has value at most one.
-The multiplicative bound rule gives a degree-$m$ bound with factor $v_O(e)$.
-Cancel the reciprocal determinant factors, the nonzero $e$, and the nonzero product of the entries of $h$ in the tested element.
+The multiplicative bound rule gives a degree-$`m`$ bound with factor $v_O(e)$.
+Cancel the reciprocal determinant factors, the nonzero $e$, and the nonzero product of the entries of $`h`$ in the tested element.
 The result is the weighted determinant bound for $g\pi^{m-r}$.
 This proves the first clause for every uniformizer.
 
 Now suppose v904517 holds, with adapted tuple $y$ and distinguished index $i_0$.
-For a fixed $i$ use the derivation $\delta=h_iD'_i$.
+For a fixed $`i`$ use the derivation $\delta=h_iD'_i$.
 For every $j$, the quotient $\delta(h_j)/h_j$ is zero or one by duality.
 For each nondistinguished coordinate the quotient-rule identity w213559 at P.M99919 83–91 gives
 
@@ -1129,14 +1129,14 @@ They are integral by the logarithmic derivative bounds and nonvanishing of all c
 Its determinant has value at most one.
 The determinant scaling formula gives
 
-$$
+```math
 H\,v_O(J_{D'}(v))\le v_O(\prod_jv_j)\le p.
-$$
+```
 
 The last inequality uses integrality of every nondistinguished coordinate and $v_{i_0}=\pi$.
 Multiply by $J$ and use the frame-change identity to obtain $UH\le Jp$.
-For the other inequality, use the adapted-frame determinant estimate for $E$ on the integral tuple $h$.
-It gives $p\,v_O(J_E(h))\le H$.
+For the other inequality, use the adapted-frame determinant estimate for $E$ on the integral tuple $`h`$.
+It gives $`p\,v_O(J_E(h))\le H`$.
 Multiply by $U$ and apply the frame transformation $J_D(h)=J_D(v)J_E(h)$.
 This proves $Jp\le UH$.
 Both comparisons use the original determinant estimates, rather than identifying the valuations of all determinants without proof.
@@ -1181,8 +1181,8 @@ See [the local order criterion](../../Edition/P/UniformPoints/L/LocalJacobianAnd
 
 We turn to the descent statement w224452 in [P.M33133 24–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M33133.lean#L24-L25).
 The hypotheses include the Galois extension $N/K$ from w139441 and the frame $D$ on the image of a tuple $z$ from $K$.
-The conclusion provides a dual frame $D_0$ for $z$ over $k$ in $K$ and a positive natural weight $\mu$ on valuation subrings of $K$.
-For every finite tuple $x$ in $K$, integer $c$, degree $m$ and $g\in K$, the weighted global bound for $D_0,\mu$ with factor $H_x^c$ is equivalent to the ordinary global bound for $D$ on the images, with factor $H_{\bar x}^c$.
+The conclusion provides a dual frame $D_0$ for $z$ over $`k`$ in $K$ and a positive natural weight $\mu$ on valuation subrings of $K$.
+For every finite tuple $x$ in $K$, integer $c$, degree $`m`$ and $g\in K$, the weighted global bound for $D_0,\mu$ with factor $H_x^c$ is equivalent to the ordinary global bound for $D$ on the images, with factor $H_{\bar x}^c$.
 The same $\mu$ must work for all these inputs.
 Its construction uses the local ramification comparison in P.M70366.
 
@@ -1203,14 +1203,14 @@ Lying over supplies a maximal ideal of $B$ over the maximal ideal of $V$.
 Apply w074524 to this ideal and the canonical algebra map.
 This is v834982 at P.M70366 28–33, giving a discrete extension of every discrete place downstairs.
 
-Conversely v586620 at P.M70366 35–43 restricts a discrete place $O$ of an algebraic extension $N/K$ over $k$.
+Conversely v586620 at P.M70366 35–43 restricts a discrete place $O$ of an algebraic extension $N/K$ over $`k`$.
 The valuation-subring restriction theorem says the comap is either discrete or the whole field.
 If the whole field $K$ were contained in $O$, algebraicity of $N/K$ would imply integrality of every element of $N$ over $O$.
 In particular the inverse of a uniformizer of $O$ would be integral over $O$.
 Since valuation rings are integrally closed in their fraction field, it would belong to $O$.
 This contradicts its value strictly greater than one.
 Thus the comap is discrete.
-It contains the image of $k$ by the scalar-tower identity and the over-$k$ condition on $O$.
+It contains the image of $`k`$ by the scalar-tower identity and the over-$`k`$ condition on $O$.
 
 At a discrete valuation ring, w951349 at P.M70366 45–47 expresses the value of any nonzero element of value below one as a strictly positive natural power of the value of a chosen uniformizer.
 This follows from the uniformizer factorization with an exponent of the form $a+1$.
@@ -1255,7 +1255,7 @@ v_O(\bar\pi_0)=v_O(\pi)^e.
 $$
 
 An overbar indicates the field embedding into $N$.
-The desired equivalence is between the degree-$m$ bound with factor one for $\bar g$ at $O$ and the degree-$m$ bound with factor one for $g\pi_0^{m-m\lceil/\rceil e}$ at $V$.
+The desired equivalence is between the degree-$`m`$ bound with factor one for $\bar g$ at $O$ and the degree-$`m`$ bound with factor one for $g\pi_0^{m-m\lceil/\rceil e}$ at $V$.
 First restrict the discrete place by v586620.
 The uniqueness of extension of derivations in the algebraic characteristic-zero extension gives compatibility of the derivative matrices for tuples from $K$.
 Applying the determinant to this entrywise compatibility gives $J_D(\bar w)=\overline{J_{D_0}(w)}$.
@@ -1265,7 +1265,7 @@ If all elements have the degree-one bound, treat degree zero separately.
 In degree zero the two bounds simply assert the respective valuation inequalities with factor one.
 The twisting exponent is zero.
 Comparison of valuations under comap identifies these inequalities.
-For degree $m+1$, the product of a degree-$m$ bound for one and a degree-one bound for any given element yields a degree-$m+1$ bound downstairs.
+For degree $`m+1`$, the product of a degree-$`m`$ bound for one and a degree-one bound for any given element yields a degree-$`m+1`$ bound downstairs.
 The original degree-one bounds give both of these factors, by taking powers as necessary.
 In particular the twisted element on the downstairs side has the desired bound.
 To get the upstairs bound for $\bar g$, map a witness tuple for $g$ downstairs to $N$.
@@ -1286,10 +1286,10 @@ The old distinguished coordinate has value $v_O(\pi)^e$: downstairs $w_i$ and $\
 Solving the ratio identity gives value $v_O(\pi)^e/v_O(\pi)$ for the derivative of the old distinguished coordinate in the updated frame.
 The change-of-frame determinant identity then yields the determinant value
 
-$$
+```math
 v_O(J_D(\bar w[i\mapsto\pi]))
  =v_O(\overline{J_{D_0}(w)})\,v_O(\pi)^{1-e}.
-$$
+```
 
 The exponent here is an integer and can be negative.
 The determinant of the original frame on the downstairs tuple is nonzero by the basis property.
@@ -1297,7 +1297,7 @@ The determinant comparison is applied to the updated adapted tuple upstairs and 
 
 If $g=0$, both local bounds hold directly.
 Otherwise use v116123 on the nonzero element $g/J_{D_0}(w)^m$ downstairs.
-For some integer $n$ this gives
+For some integer $`n`$ this gives
 
 $$
 v_V(g)=v_V(J_{D_0}(w))^m v_V(\pi_0)^n.
@@ -1319,8 +1319,8 @@ The downstairs field is finitely generated by the descent theorem for the finite
 Choose its dual frame $D_0$ using w846000.
 The extension $N/K$ is finite, by algebraicity together with finite generation, and separable by characteristic zero.
 
-For each valuation subring $V$ of $K$, define $\mathcal E(V)$ to be the set of positive integers $e$ for which some discrete valuation subring $O$ of $N$ over $k$ comaps to $V$, with uniformizers $\pi,\pi_0$ satisfying $v_O(\bar\pi_0)=v_O(\pi)^e$.
-For every discrete $O$ upstairs over $k$, restriction to $K$ is discrete by v586620.
+For each valuation subring $V$ of $K$, define $\mathcal E(V)$ to be the set of positive integers $e$ for which some discrete valuation subring $O$ of $N$ over $`k`$ comaps to $V$, with uniformizers $\pi,\pi_0$ satisfying $v_O(\bar\pi_0)=v_O(\pi)^e$.
+For every discrete $O$ upstairs over $`k`$, restriction to $K$ is discrete by v586620.
 Choose uniformizers at both places.
 The image of the downstairs uniformizer is nonzero and has value below one upstairs.
 The positive power lemma w951349 gives a witness $e$ in the set.
@@ -1332,7 +1332,7 @@ $$
 
 The infimum is the natural-number infimum used by the source.
 This definition gives a positive weight even when the set is empty.
-For a discrete $V$ over $k$, extension of places and the preceding construction show the set is nonempty.
+For a discrete $V$ over $`k`$, extension of places and the preceding construction show the set is nonempty.
 The natural-number infimum is then attained and positive.
 Thus at such a place the weight is the least of the eligible ramification indices.
 No assertion that the indices are all equal is needed for the construction.
@@ -1366,7 +1366,7 @@ Apply lc to obtain the bound at $O$.
 The argument holds at every discrete place upstairs, proving the ordinary global bound.
 
 Conversely suppose the ordinary global bound holds upstairs.
-Fix a discrete $V$ over $k$ and any chosen uniformizer $\pi_1$ downstairs.
+Fix a discrete $V$ over $`k`$ and any chosen uniformizer $\pi_1$ downstairs.
 Use the finite separable place extension lemma to show that $\mathcal E(V)$ is nonempty.
 Choose witnesses at its least element by the natural-number infimum membership theorem.
 Call this least positive index $e$ and the corresponding upstairs place $O'$.

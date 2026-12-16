@@ -11,18 +11,17 @@ The hypothesis $\mathrm{Lw}(D,\mu,\ell)$ supplies a positive degree $\ell$, a tr
 Write $R_j=v844034(D,\mu,y,j)$, with its original $k$-submodule structure.
 Fix $W>0$ and suppose there is a box over $F$ in $R_{\lambda W}$ with parameter $2W$.
 In the first conclusion, the map $F\to M$ is assumed surjective.
-Then $M$ is algebraic over the field generated over $k$ by $R_{\lambda+1}$.
+Then $`M`$ is algebraic over the field generated over $k$ by $R_{\lambda+1}$.
 In the second conclusion, the map need not be surjective.
 Let $b$ and $f$ be finite tuples and suppose $b_i\in R_w$ for all $i$.
 Take $m>0$ and the differential condition w391041 for $E,F,y^{-2},b,m,f$.
 The result is
 
-$$
-\exists w'\ \forall J\ \exists\theta\ne0\
-\forall g\in\bigl(\operatorname{span}_F(\{1\}\cup\operatorname{range} f)\bigr)^{WJ},
+```math
+\exists w'\ \forall J\ \exists\theta\ne0\ \forall g\in\bigl(\operatorname{span}_F(\{1\}\cup\operatorname{range} f)\bigr)^{WJ},
 \quad
 \theta g\in\operatorname{span}_F R_{(\lambda+1)mWJ+w'}.
-$$
+```
 
 Here $w'$ is chosen before $J$; the multiplier $\theta$ may depend on $J$ but not on $g$.
 Neither conclusion replaces the box by an arbitrary spanning set.
@@ -33,17 +32,17 @@ The previously established bigraded power criterion w981201 is used as a theorem
 
 The input w032523 is proved by w489854 in [P.M80770 10–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80770.lean#L10-L54).
 Use the adapted-coordinate reduction setup of w309057.
-There is a valuation ring $O$ in $L$, a surjective local homomorphism $\phi:O\to S$, a frame $E$ before reduction, and a frame $\Delta$ after deleting the distinguished coordinate $u_i$.
+There is a valuation ring $O$ in $`L`$, a surjective local homomorphism $\phi:O\to S$, a frame $E$ before reduction, and a frame $\Delta$ after deleting the distinguished coordinate $u_i$.
 The adapted basis hypothesis includes that $u_i$ is a uniformizer of $O$.
 The coefficient field here is the algebraic-number field of the source.
-Every $U\in\{I\}\cup\mathcal V$ is a relative DVR and satisfies the domination hypothesis w380270. For every $g\in L$,
+Every $`U\in\{I\}\cup\mathcal V`$ is a relative DVR and satisfies the domination hypothesis w380270. For every $g\in L$,
 
 $$
 w588642(E,U,1,g,1)\quad\Longrightarrow\quad v_U(g)\le v_U(\Theta).
 $$
 
 The field $F$ acts on $S$.
-The image of $F$ is contained in the image under $\phi$ of the elements integral at every ring in $\{I\}\cup\mathcal V$.
+The image of $F$ is contained in the image under $\phi$ of the elements integral at every ring in $`\{I\}\cup\mathcal V`$.
 Fix $x_j\in O$ and use the valuation height
 
 $$
@@ -69,7 +68,7 @@ Zero has the zero lift.
 For two lifts in the same grade their sum is a lift of the sum.
 The nonarchimedean inequality bounds the valuation of their sum by the same upper bound at each $U$.
 To multiply a residue by a scalar from $F$, choose a lift of that scalar using the hypothesis on the image of $F$.
-At every $U\in\{I\}\cup\mathcal V$ the scalar lift has valuation at most one.
+At every $`U\in\{I\}\cup\mathcal V`$ the scalar lift has valuation at most one.
 Multiplying the two lifts therefore increases neither bound.
 Its residue is the requested scalar multiple by the algebra structure on $S$.
 This proves that the residue set is an $F$-submodule, not merely an additive subgroup.
@@ -112,7 +111,7 @@ The identities use the nonvanishing of every $v_j$ and of $H$.
 The increased exponent $\gamma_j+1$ comes from the product $Q$ in the denominator of the logarithmic determinant.
 They are precisely the rearrangements supplied by v784864 in [P.M03530 16–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M03530.lean#L16-L21).
 The residue-lifting theorem w642595 in [P.M32200 8–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32200.lean#L8-L44) applies to $a$ and $b\Theta$.
-It produces an element $h$ in $L$ with $u_i h\in O$ and residue $A J_\Delta(v)$.
+It produces an element $h$ in $`L`$ with $u_i h\in O$ and residue $A J_\Delta(v)$.
 It also controls the degree-one determinant bound of $h$ at every relative DVR.
 More precisely, for $\beta\ne0$, the bound with right-hand side $v_U(\beta)$ follows from either
 
@@ -128,7 +127,7 @@ w588642(E,U,1,b\Theta,v_U(\beta)^r).
 $$
 
 This is an alternative, not a requirement that both inequalities involving $a$ be strict.
-The lifting theorem uses the growth-submodule and reduction inputs with the spans of the singletons $\{a\}$ and $\{b\Theta\}$.
+The lifting theorem uses the growth-submodule and reduction inputs with the spans of the singletons $`\{a\}`$ and $`\{b\Theta\}`$.
 It first finds a submodule whose elements become integral after multiplication by $u_i$.
 The integrality uses the strict inequality $1<v_O(u_i^{-1})^n$ and the integrality of the lift $a$.
 It then forms the residue submodule of these scaled elements.
@@ -143,18 +142,17 @@ The second element is a unit of $O$ because its image is a nonzero element of th
 Its inverse in $O$ has residue $H^{-1}$.
 The quotient $h/\Theta$ therefore lies in $O$ and has residue
 
-$$
+```math
 g\,\frac{J_\Delta(v)}{\prod_j v_j}\,/H.
-$$
+```
 
 We now check its filtration grade.
 For any relative DVR $U$ with the degree-one bound dominated by $\Theta$, w277002 of P.M03530 gives
 
-$$
-w588642(E,U,1,h,v_U(\beta))\ \Longrightarrow\
-v_U(h/\Theta)\le v_U(\beta)
+```math
+w588642(E,U,1,h,v_U(\beta))\ \Longrightarrow\ v_U(h/\Theta)\le v_U(\beta)
 \qquad(\beta\ne0).
-$$
+```
 
 Indeed rescale $h$ by $\beta^{-1}$ in the degree-one bound.
 The defining domination by $\Theta$ bounds that rescaled element.
@@ -195,7 +193,7 @@ All height factors multiplied on both sides are positive.
 Use the strict branch of w642595 with value $C_I$, followed by w277002.
 This step does not use the second lift's $I$-bound, and so puts no restriction on $c'$.
 The resulting quotient lift lies in grade $(c+1,d)$.
-This proves the extension clause while retaining the second grading $d$ unchanged.
+This proves the extension clause while retaining the second grading $`d`$ unchanged.
 In particular it explains why the first grading increases by one rather than by a quantity depending on $c'$.
 
 ### The local chart alternative
@@ -225,7 +223,7 @@ $$
 
 The Top property includes nonvanishing, value strictly below one, and cofinal powers as specified by the source.
 For the finite tuple $h$ it yields a common exponent $B$ making both $l^Bh_i$ and $l^B/h_i$ integral at $O$.
-By maximality of $v_O(f_j)$, every element $a$ of $\{1\}\cup\operatorname{range}f$ satisfies $v_O(a)\le v_O(f_j)$.
+By maximality of $v_O(f_j)$, every element $a$ of $`\{1\}\cup\operatorname{range}f`$ satisfies $v_O(a)\le v_O(f_j)$.
 The nonzero denominator and this inequality give $a/(\varepsilon L_D(h)/\Theta)^m\in O$.
 This is the desired second alternative of w189078.
 
@@ -254,7 +252,7 @@ $$
 with $r_i\in C(A)$ and $e_i\in\mathbb N$ for each $i$.
 Here $D'$ is the dual frame of the approximation coordinates.
 The uniqueness part of the frame theorem identifies it with the frame appearing in the original data.
-At every ring containing $A\cup\{x\}$ the old integrality and unit conditions persist.
+At every ring containing $`A\cup\{x\}`$ the old integrality and unit conditions persist.
 For the new derivative condition use the algebra generated by $C(A)$ and $x$.
 Its elements have integral values at such a ring.
 The scaled derivatives send $C(A)$ back into $C(A)$ by the old data.
@@ -262,7 +260,7 @@ They send $x$ into the generated algebra by the displayed identities.
 Consequently they preserve this algebra by linearity and Leibniz.
 It is $C(A)$ that generates the field over $F$. Since $A$ contains the coordinates of a transcendence basis, every field element $z$ is algebraic over the fraction field of $C(A)$.
 Choose a nonzero $b\in C(A)$ so that $bz$ is integral over $C(A)$. Then $bz$ belongs to every valuation ring defining $C(A)$, so $z=(bz)/b$ is a ratio of elements of $C(A)$. See [P.M75970 21–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75970.lean#L21-L26).
-Apply the support-from-adapted-valuations input and the valuation cancellation theorem to obtain the required derivative condition for every member of $C(A\cup\{x\})$.
+Apply the support-from-adapted-valuations input and the valuation cancellation theorem to obtain the required derivative condition for every member of $`C(A\cup\{x\})`$.
 This yields w873598 for the enlarged set, with $\beta,h$ unchanged.
 
 For a set $A$ having these data and containing $f_j^{-1}$, define
@@ -281,7 +279,7 @@ In the strict case the adapted basis gives a uniformizer $\pi$ and the correspon
 The first differential inequality is twisted by $\pi^m$ (weight zero).
 Cancel its nonzero value to deduce $Z\in U$.
 If all $b_i$ are integral, the second differential inequality is untwisted and gives $v_U(Z)\le v_U(\pi)^m<1$.
-Positivity of $m$ is used in this last comparison.
+Positivity of $`m`$ is used in this last comparison.
 Thus, at all these adapted valuations, $Z$ is integral; it has strictly smaller value than one when $b$ is integral and $\beta$ has strictly smaller value than one.
 The support-from-adapted-valuations theorem now gives $Z\in C(A)$.
 We have not yet asserted strictness at every valuation.
@@ -331,10 +329,10 @@ In the first alternative take $\operatorname{range}f$.
 Any set containing those elements also satisfies the first alternative.
 In the second alternative take the union of the following finite sets:
 
-$$
+```math
 \{l\},\quad\{l^Bh_i\}_i,\quad\{l^B/h_i\}_i,\quad
 \left\{a/(\varepsilon L_D(h)/\Theta)^m:a\in\{1\}\cup\operatorname{range}f\right\}.
-$$
+```
 
 All these elements are integral at the valuation under consideration.
 The chart witnesses $l,\varepsilon,h,B$ and their nonvanishing and inverse-alternative conditions are held fixed.
@@ -344,17 +342,17 @@ Use the finite-monomial family theorem v130188 with finite subsets as parameters
 Its output includes a tuple $x$ containing $1$ and $Z_0$ in its range, so that $F(x)=K$.
 It also gives finitely many nonzero chart denominators $X_i$.
 For each denominator, $X_i$ and all $X_i t$ with $t$ in the corresponding witness set are members of $\operatorname{range}x$.
-Therefore the normalized chart set $\{x_j/X_i\}_j$ contains the entire witness set.
+Therefore the normalized chart set $`\{x_j/X_i\}_j`$ contains the entire witness set.
 It satisfies w189078 by the defining property of that witness set.
 Finally v130188 supplies the submodule containment
 
-$$
+```math
 \forall c\ \exists e,\quad
 (\operatorname{span}_F\operatorname{range}x)^{c+e}
 \le
 (\operatorname{span}_F\operatorname{range}(X^c))\,
 (\operatorname{span}_F\operatorname{range}x)^e .
-$$
+```
 
 Here $X^c$ is the tuple of elementwise powers of the chart denominators.
 This is the final clause of w691164.
@@ -364,30 +362,29 @@ The local chart theorem is used only to obtain the witness sets; the finite-mono
 ### The box-preserving reduction and the lifting comparison
 
 The first theorem of [P.M31087 12–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31087.lean#L12-L70), w370779, prepares both parts of the section comparison.
-Let $s$ be a transcendence basis of $F$ over the source's algebraic-number field and $v$ a transcendence basis of $M$ over $F$, with relative frame $D_F$.
+Let $s$ be a transcendence basis of $F$ over the source's algebraic-number field and $v$ a transcendence basis of $`M`$ over $F$, with relative frame $D_F$.
 The assumed box has degree parameter $n$ and box parameter $N$.
 Apply the published box-preserving reduction w148903.
 The required relative algebraic closedness for its application to the rational extension follows from w281695.
-The reduction provides a new coefficient field $\Omega$, an extension $L$, a residue field $S$, the valuation ring and map $\phi$, an embedding $j:M\to L$, and an element $a\ne0$ in $M$.
+The reduction provides a new coefficient field $`\Omega`$, an extension $`L`$, a residue field $S$, the valuation ring and map $\phi$, an embedding $j:M\to L$, and an element $a\ne0$ in $`M`$.
 It also supplies the auxiliary coordinates before and after reduction, their residue identities, and the box monomial condition.
 In particular the residue coordinates in $S$, denoted here by $\xi$, are indexed by a finite type $\tau$.
 Choose the dual frame of the combined basis before reduction using the frame theorem.
 Apply the frame comparison w657628.
-This gives a nonzero $c\in M$, a frame over $\Omega$ on $L$ adapted to the image of the original rational-extension basis, and the implication
+This gives a nonzero $c\in M$, a frame over $`\Omega`$ on $`L`$ adapted to the image of the original rational-extension basis, and the implication
 
-$$
-w588642(E,U,m,g,1)\ \Longrightarrow\
-w588642(D_F,U,m,g c^m,1)
-$$
+```math
+w588642(E,U,m,g,1)\ \Longrightarrow\ w588642(D_F,U,m,g c^m,1)
+```
 
-at every relative DVR $U$ over $F$ in $M$.
+at every relative DVR $U$ over $F$ in $`M`$.
 The same frame comparison transfers the dominating degree-one bounds after the extension of the coefficient field.
-It has a further factor given by the inverse of the nonzero distinguished basis element from $\Omega$.
+It has a further factor given by the inverse of the nonzero distinguished basis element from $`\Omega`$.
 This factor is retained until reduction.
 Since $y\ne0$ by the basis hypothesis, the combined scale $y^{-2}c$ is nonzero.
 
 The original rational extension is recovered in the new coefficient field by v121055:
-there is a field $K'$ with embedding $j':K\to K'$ compatible with $j$ and with $L$ generated by $j(y)$ over $K'$.
+there is a field $K'$ with embedding $j':K\to K'$ compatible with $j$ and with $`L`$ generated by $j(y)$ over $K'$.
 The image of the original coefficient basis is a transcendence basis of $K'/\Omega$.
 Choose its frame $D'$.
 Apply the weighted Gauss valuation intersection theorem w867926 to $K',L$, the transported frames and the pulled weights.
@@ -414,18 +411,15 @@ In particular they apply to the scale $y^{-2}c$.
 The product of the deleted coordinate and its inverse times $j(y^{-2}c)$ equals $j(y^{-2}c)$.
 Thus its residue is the image of the required scale and is nonzero.
 
-For any chosen finite tuple $x$ in $M$ apply w032523 with the integral lifts $j(x_i)$ and the transported degree-one bound.
-The image of the coefficient field $F$ has lifts integral at the rings $\{I\}\cup\mathcal V$: the reduction supplies the coefficient lifts from $\Omega$, and those rings contain the new coefficient field.
+For any chosen finite tuple $x$ in $`M`$ apply w032523 with the integral lifts $j(x_i)$ and the transported degree-one bound.
+The image of the coefficient field $F$ has lifts integral at the rings $`\{I\}\cup\mathcal V`$: the reduction supplies the coefficient lifts from $`\Omega`$, and those rings contain the new coefficient field.
 The residual bigraded system now has scale equal to the image of $y^{-2}c$ and generators equal to the images of $x_i$.
 Its exact membership description is
 
-$$
+```math
 B\in\Psi(t,d)
-\ \Longleftrightarrow\ \exists G\in O,\
-\phi(G)=B,\
-v_U(G)\le T_U^d\ (U\in\mathcal V),\
-v_I(G)\le v_I(j(y))^t T_I^d,
-$$
+\ \Longleftrightarrow\ \exists G\in O,\ \phi(G)=B,\ v_U(G)\le T_U^d\ (U\in\mathcal V),\ v_I(G)\le v_I(j(y))^t T_I^d,
+```
 
 with $T_U=\max(1,\max_i v_U(j(x_i)))$.
 The membership equivalence is obtained from w032523 by rewriting the tuple of lifts and the image of the scale.
@@ -438,11 +432,11 @@ Together with nonvanishing of its image this is the original box predicate w3450
 
 The comparison also has an algebraicity clause when the relative basis index type is empty.
 If each extra residue coordinate $\xi_i$ lies in $\Psi(t,0)$, choose a lift in $R'_t$ with its prescribed residue.
-These lifts belong to the intermediate field generated by $j(R_t)$ and $\Omega$, because a span is contained in the field generated by its elements.
+These lifts belong to the intermediate field generated by $j(R_t)$ and $`\Omega`$, because a span is contained in the field generated by its elements.
 Apply the algebraicity-descent theorem w917691 to these lifts and the reduction.
 The necessary compatibility on the coefficient field follows from the equality of the specified residue image of the coefficient subfield with the image of $F$.
 The absence of the relative basis coordinates is used here.
-It gives algebraicity of $M$ over the field generated by $R_t$ over $k$.
+It gives algebraicity of $`M`$ over the field generated by $R_t$ over $k$.
 This implication is not asserted in the general nonempty-relative-basis case.
 
 For the remaining comparison take $q\in R_w$ with $qx_i\in R_w$ for every $i$.
@@ -476,16 +470,16 @@ It multiplies by $q^d$, not by a power whose exponent depends on $t$.
 
 The final assembly w847778 is [P.M31087 71–110](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31087.lean#L71-L110).
 The box itself provides finite generation of $F/k$ through its intermediate-field datum.
-Together with the finite-generation assumptions on $k$ and $M$, this lets the source choose a finite transcendence basis $s$ of $F$ over the algebraic-number field.
+Together with the finite-generation assumptions on $k$ and $`M`$, this lets the source choose a finite transcendence basis $s$ of $F$ over the algebraic-number field.
 It also gives finite generation of $M/F$.
 The algebra structure on $F$ over the algebraic-number field is the composition through $k$.
 
 For the first conclusion suppose $F\to M$ is surjective.
-Use an empty relative basis: every element of $M$ is an image of a scalar from $F$, hence is algebraic over the field generated by the empty tuple.
+Use an empty relative basis: every element of $`M`$ is an image of a scalar from $F$, hence is algebraic over the field generated by the empty tuple.
 Choose its relative frame and apply w370779 with box parameters $\lambda W$ and $2W$.
 Use the empty tuple $x$ in the residual bigraded system.
 The residual coordinates $\xi_i$ have monomials of exponents at most $2W$ after multiplication by the fixed image of $a$.
-In this surjective case every nonzero element of $M$ acts on the $F$-submodules in $S$ by an invertible scalar.
+In this surjective case every nonzero element of $`M`$ acts on the $F$-submodules in $S$ by an invertible scalar.
 The image of $a$ can therefore be cancelled in any grade.
 The combined basis is $(s,\xi)$, with no relative basis coordinates.
 Its derivative determinant in the dual frame $\Delta$ is one.
@@ -502,7 +496,7 @@ Use the constant polynomial $1$ with its zero support index, and put $n=W,r=1,c=
 The required second expression is $g_i$ times the logarithmic determinant of the combined basis divided by the image of $y^{-2}c$.
 Because the combined determinant is one, the product of the extra coordinates cancels in this expression.
 What remains is $\xi_i$ times the inverse of the nonzero product of the $F$-coordinates and the scale.
-This factor is the image of a nonzero element of $M$ and hence an invertible $F$-scalar.
+This factor is the image of a nonzero element of $`M`$ and hence an invertible $F$-scalar.
 The exponent-one monomial of $\xi_i$ belongs to the box since $W>0$.
 Therefore the second expression is in $\Psi(\lambda W,0)$ as required.
 The extension clause places it in $\Psi(\lambda+1,0)$.
@@ -515,29 +509,29 @@ For the second conclusion no surjectivity is assumed.
 Choose a finite transcendence basis $v$ of $M/F$ and its relative dual frame $D_F$.
 Apply w370779 with the same box and obtain the common scale factor $c$, residual field and frame, and the lifting comparison.
 The differential condition for $E,F,y^{-2},b,m,f$ transfers to that for $D_F,F,y^{-2}c,b,m,f$.
-Indeed both clauses of w391041 are local bounds of degree $m$.
+Indeed both clauses of w391041 are local bounds of degree $`m`$.
 For the twisted one commute the uniformizer factor with the scale and use the frame implication.
 For the untwisted one use the same integrality hypothesis on the tuple $b$.
 In both cases multiplication of the old factor by $c^m$ gives the new factor $(y^{-2}c)^m$.
 The scale is nonzero.
-The local chart theorem w786125 now applies with the field $M$ as its ambient field and frame $D_F$.
+The local chart theorem w786125 now applies with the field $`M`$ as its ambient field and frame $D_F$.
 The finite chart theorem w692986 then produces a generating tuple $x$ with the required normalized chart data.
 Use that particular tuple in w370779 to obtain $\Psi$.
 All the images of the input elements $b_i$ are in $\Psi(w,0)$ by their original memberships in $R_w$.
 The image of $a$ and the extra coordinates satisfy w345090 with box parameter $W$, since the box obtained from reduction has parameter $2W$ and its monomial bounds imply the smaller ones.
 Apply w981201 to this system, using its nonzero scale, its generating family, the images of the input tuple, and the box.
-The result is an integer $d$ such that for every $J$ and every $g$ in the specified power of the span of $1$ and $f$,
+The result is an integer $`d`$ such that for every $J$ and every $g$ in the specified power of the span of $1$ and $f$,
 
 $$
 \iota(a^{mJ}g)\in\Psi((\lambda+1)mWJ,d).
 $$
 
 Here $\iota:M\to S$ denotes the residue-side embedding.
-The integer $d$ is chosen before $J$ and before $g$.
+The integer $`d`$ is chosen before $J$ and before $g$.
 It depends on the chosen generating family and the fixed data, not on the degree of the subsequent power.
 
-To pass back to $M$, use the graded-span growth theorem w329354.
-It gives multiplication of graded spans and a degree at which ratios generate $M$ over $k$.
+To pass back to $`M`$, use the graded-span growth theorem w329354.
+It gives multiplication of graded spans and a degree at which ratios generate $`M`$ over $k$.
 Also $1\in R_0$ directly from the zero-degree valuation condition.
 The common-denominator lemma den, [P.M23539 11–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M23539.lean#L11-L41), applies to the finite tuple $x$.
 To see its role, for a ratio of two elements of the generating degree use its nonzero denominator; if the denominator is zero the field's totalized division gives zero and the denominator $1$ in degree zero suffices.
@@ -547,12 +541,12 @@ The numerator of the sum is the sum of the products of the old numerators with t
 Both products belong to that same degree by the multiplication rule.
 For inversion of a nonzero element interchange its numerator and denominator in the same degree.
 For inversion of zero use the zero-element construction.
-Induction on the field generated by the ratios proves the existence for each element of $M$.
+Induction on the field generated by the ratios proves the existence for each element of $`M`$.
 A second induction on the finite tuple multiplies the denominators together and adds their degrees.
 Thus there exist $w_0$ and a nonzero $q$ with $q,qx_i\in R_{w_0}$ for all $i$.
 This choice is made once for the fixed finite generating tuple, not separately for $J$ or $g$.
 
-Apply the lifting comparison of w370779 to the image of $a^{mJ}g$ with first grade $(\lambda+1)mWJ$ and second grade $d$.
+Apply the lifting comparison of w370779 to the image of $a^{mJ}g$ with first grade $(\lambda+1)mWJ$ and second grade $`d`$.
 It gives
 
 $$
@@ -583,7 +577,7 @@ and [the two box-section comparison theorems](../../Edition/P/UniformPoints/B/Bo
 
 The relation lemma in the last part of the bounded-presentation argument, [P.M86469 23–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86469.lean#L23-L50) (original `w793289`), is not just a count of monomials in the dependent tuple. Its length can be smaller than the transcendence degree of the ambient field, so the proof first supplements it by independent coordinates.
 
-**Choosing a complement.** The helper [P.M75217 32–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75217.lean#L32-L54) (original `v072991`) applies to a finite field-generating tuple $x$ of $K/k$, a dependent tuple $l$ of length $t$, and $n=\operatorname{trdeg}_k K$. Put $R_0=k[l]$, the subalgebra rather than its fraction field. The algebra generated by $x$ over $R_0$ has $K$ algebraic over it since the field generated by $x$ over $k$ is all of $K$. Choose a transcendence basis $y$ over $R_0$ from the coordinates of $x$, of size $m$. Its independence over $k$ gives $m\le n$.
+**Choosing a complement.** The helper [P.M75217 32–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75217.lean#L32-L54) (original `v072991`) applies to a finite field-generating tuple $x$ of $K/k$, a dependent tuple $l$ of length $t$, and $n=\operatorname{trdeg}_k K$. Put $R_0=k[l]$, the subalgebra rather than its fraction field. The algebra generated by $x$ over $R_0$ has $K$ algebraic over it since the field generated by $x$ over $k$ is all of $K$. Choose a transcendence basis $y$ over $R_0$ from the coordinates of $x$, of size $`m`$. Its independence over $k$ gives $m\le n$.
 If $t+m\le n$, then the concatenated tuple $(l,y)$ has at most $n$ entries and $K$ is algebraic over the subalgebra it generates. The criterion for an algebraically spanning finite tuple of size at most the transcendence degree makes $(l,y)$ independent. Its subtuple $l$ would be independent, a contradiction. Hence the source obtains $r=n+1-m\le t$, and in particular $t+m\ge n+1$. The complement lies in the original field-generating tuple $x$; arbitrary new coordinates with unbounded height would not suffice.
 
 **Box independence and the product family.** In [P.M75217 7–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75217.lean#L7-L17), the lemma `box` proves that the monomials with all exponents at most $e$ in a tuple of length $t$ are linearly independent if no nonzero polynomial of total degree at most $te$ vanishes there. A linear relation would define such a polynomial; its coefficients are the given linear-combination scalars because distinct exponent functions map injectively to distinct monomials. For the independent tuple $y$ this applies for every $e$, now over $R_0$. Products of the independent monomials in $l$ over $k$ and those in $y$ over $R_0$ are independent over $k$: regard the first family as elements of $R_0$ and use linear independence of scalar products, as in the auxiliary [P.M75217 23–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75217.lean#L23-L30).
@@ -631,7 +625,7 @@ $$
 d<|\sigma|,\qquad \operatorname{trdeg}_F M=d+1
 $$
 
-and assume the dimension-$d$ witness bound v413262 False $d$ $B$.
+and assume the dimension-$`d`$ witness bound v413262 False $`d`$ $B$.
 The output includes a transcendence basis $f$ of $M/F$ indexed by $\operatorname{Fin}(d+1)$, a finite tuple of elements of a graded section span, and a positive degree $m\le(d+4)B$ satisfying the differential condition w391041.
 The proof can use exactly the tuple
 
@@ -646,7 +640,7 @@ The distinction between the two possible positions of $F$ is essential.
 
 ### Coefficient places of a simple rational-function extension
 
-The preliminary arguments in [P.M04045 12–51](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L12-L51) concern a valuation subring $O$ of $M$ containing the image of all of $K$.
+The preliminary arguments in [P.M04045 12–51](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L12-L51) concern a valuation subring $O$ of $`M`$ containing the image of all of $K$.
 For every nonzero $c\in K$, the valuation of $\iota(c)$ is one.
 Indeed both $\iota(c)$ and its inverse lie in $O$, so the value is bounded above and below by one.
 If $y\in O$, then all polynomial evaluations in $y$ with coefficients from $K$ belong to $O$.
@@ -700,7 +694,7 @@ For a contradiction assume $t$ algebraic.
 Write $t=p(y)/q(y)$.
 The denominator evaluation cannot be zero, since that would make $t=0$ in the image of $K$.
 In particular $q$ is nonzero and its leading coefficient is nonzero.
-The relative algebraic closure of $K$ in $M$ contains $t$.
+The relative algebraic closure of $K$ in $`M`$ contains $t$.
 The element $y$ is still transcendental over that algebraic extension of $K$.
 Over this coefficient field the polynomial
 
@@ -710,13 +704,13 @@ $$
 
 (with coefficients mapped to the relative algebraic closure and $t$ used as a constant coefficient) evaluates to zero at $y$.
 Injectivity of evaluation makes it the zero polynomial.
-Compare the coefficients at the degree of $q$ and map back to $M$.
+Compare the coefficients at the degree of $q$ and map back to $`M`$.
 This expresses $t$ as the image of $p_{\deg q}/q_{\deg q}\in K$, contrary to the assumption.
 Hence $t$ is transcendental.
 This is used when the field $F$ contains an element outside $K$.
 
-The element $y^{-1}$ generates $M$ over $K$, because its generated intermediate field contains its inverse $y$.
-Similarly if $J\in K^\times$, then $y\iota(J)$ generates $M$: divide the generator by the nonzero coefficient $\iota(J)$.
+The element $y^{-1}$ generates $`M`$ over $K$, because its generated intermediate field contains its inverse $y$.
+Similarly if $J\in K^\times$, then $y\iota(J)$ generates $`M`$: divide the generator by the nonzero coefficient $\iota(J)$.
 The lemma v274435 also proves transcendence of $\iota(J)y$ over $K$.
 Otherwise multiplying it by the algebraic element $\iota(J^{-1})$ would make $y$ algebraic.
 Thus both the reciprocal change and the nonzero coefficient scaling are available with the original generation or transcendence hypotheses.
@@ -762,14 +756,14 @@ The equivalence between the adjoined algebra and adjoined field in the algebraic
 The finite-generation assertion w796661, lines 101–108, assumes $k/Q$ is finitely generated and applies to the finitely generated field $M/k$, and an intermediate coefficient field $F$ whose image is finitely generated over $k$.
 The algebra map $Q\to F$ is constructed by composition through $k$.
 The scalar tower is the one induced by this composition.
-The field image of $F$ is isomorphic to $F$ because the field map to $M$ is injective.
+The field image of $F$ is isomorphic to $F$ because the field map to $`M`$ is injective.
 Finite type of that image transports to $F$.
 The tower rules give finite generation of $M/F$ and of $F/Q$.
 In the later application the finite-generation theorem for intermediate fields supplies the required image hypothesis.
 These finite-generation checks allow application of the frame existence theorem and the dimension bound over $F$.
 
 If a relative DVR is over $F$, then it is over $k$ by restriction of the scalar tower, as in w368547.
-If the image of $F$ in $M$ is contained in the image of $K$, w995028 constructs an algebra structure $F\to K$ and both scalar towers $F\to K\to M$ and $k\to F\to K$.
+If the image of $F$ in $`M`$ is contained in the image of $K$, w995028 constructs an algebra structure $F\to K$ and both scalar towers $F\to K\to M$ and $k\to F\to K$.
 Choose a preimage in $K$ for each element of $F$.
 The map is a ring homomorphism because its composite with the injective map $K\to M$ is the given algebra map, so preservation of addition, multiplication, zero and one follows by injectivity.
 The same injectivity checks compatibility of the two maps from $k$ to $K$.
@@ -777,7 +771,7 @@ This constructs actual compatible algebra structures, not merely an informal inc
 
 ### Elements that control the distance to a coefficient
 
-The lemma w684590 in [P.M04045 116–127](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L116-L127) assumes the witness basis $v$ over $k$ and an element $t\in F$ whose image $\widetilde t$ in $M$ is transcendental over $K$.
+The lemma w684590 in [P.M04045 116–127](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L116-L127) assumes the witness basis $v$ over $k$ and an element $t\in F$ whose image $\widetilde t$ in $`M`$ is transcendental over $K$.
 For any $c\in K$ it produces a nonzero element $\phi\in F[\iota(v_j)]$ such that
 
 $$
@@ -809,15 +803,15 @@ $$
 also is a transcendence basis when $\operatorname{trdeg}_k M=|\sigma|+1$.
 The element $\iota(g)t$ is transcendental over $K$ by nonzero coefficient scaling.
 The intermediate field generated by the displayed tuple contains that element and each $\iota(v_j)$, by dividing the some coordinate by the none coordinate.
-The combined basis result and enlargement of the coefficient field give algebraicity of $M$ over the displayed tuple.
+The combined basis result and enlargement of the coefficient field give algebraicity of $`M`$ over the displayed tuple.
 Its cardinality is the full transcendence degree, which gives independence as well.
 The same statement applies with base field $F$ and an $F$-transcendence basis of $K$ once the scalar towers have been constructed.
-Finally, when $F$ maps into $K$ and $\operatorname{trdeg}_F M=d+1$, the tower identity and the original degrees of $K$ and $M$ give $\operatorname{trdeg}_F K=d$.
-The cancellation of the finite cardinal summand one uses the original option-indexed basis of $M$.
+Finally, when $F$ maps into $K$ and $\operatorname{trdeg}_F M=d+1$, the tower identity and the original degrees of $K$ and $`M`$ give $\operatorname{trdeg}_F K=d$.
+The cancellation of the finite cardinal summand one uses the original option-indexed basis of $`M`$.
 
 ### Constructing a multiplier valid at every relative valuation
 
-The main multiplier lemma w360882 in [P.M04045 154–207](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L154-L207) is needed when the given image of $F$ in $M$ is not contained in the image of $K$.
+The main multiplier lemma w360882 in [P.M04045 154–207](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L154-L207) is needed when the given image of $F$ in $`M`$ is not contained in the image of $K$.
 For its proof write the positive initial degree as $L=l+1$ and put
 
 $$
@@ -860,8 +854,8 @@ Thus the first property of $\psi$ follows at every such ring.
 
 For the second property consider first a relative DVR $O$ over $F$ that does not contain the whole image of $K$.
 It is also relative over $k$ by restriction.
-The assumed degree-$L$ bound for $b_o$ with the power $\pi^{L-1}$ implies the bound for
-$b_o(\Theta\pi)^L$ at degree $L$.
+The assumed degree-$`L`$ bound for $b_o$ with the power $\pi^{L-1}$ implies the bound for
+$b_o(\Theta\pi)^L$ at degree $`L`$.
 The source uses the local determinant-bound multiplication rule for a scalar, with the extra uniformizer factor of value at most one.
 For hom use the predicate
 
@@ -874,7 +868,7 @@ The bounds just established give grade one for $G$ and the $G\iota(v_j)$.
 The addition rule applies at equal degrees because the twist is the same.
 The multiplication rule applies because $(\Theta\pi)^{Lr}(\Theta\pi)^{Lr'}=(\Theta\pi)^{L(r+r')}$.
 The fixed exponent $N$ from hom now gives control of $\psi(\Theta\pi)^{LN}$ at degree $LN$.
-Multiply by the original bound of $b_o\Theta^L\pi^{L-1}$ at degree $L$.
+Multiply by the original bound of $b_o\Theta^L\pi^{L-1}$ at degree $`L`$.
 The degree becomes $LN+L=W+1$ and the power of $\pi$ becomes $LN+L-1=W$.
 This is the desired bound, using no integrality assumption on $b_o$ at this ring.
 
@@ -915,7 +909,7 @@ $$
 $$
 
 has value at most $v_O(E_{\rm none}(s))^{W+1}$ because all the factors preceding $(s/y)^{W+1}$ are integral.
-The determinant identity makes this the degree-$(W+1)$ local bound with factor one.
+The determinant identity makes this the degree-$`(W+1)`$ local bound with factor one.
 The algebraic identity in lines 197–201 identifies this element with $b_o\psi\Theta^{W+1}\pi^W$.
 Indeed the powers of $s$ cancel since $-1-W+(W+1)=0$.
 The power of $y$ in the target is $L(N+1)-2(W+1)=-(W+1)$, since $W+1=L(N+1)$.
@@ -953,7 +947,7 @@ $$
 \Delta_D(x)=J\Delta_{D'}(x)\quad\text{for every tuple }x,\qquad J\ne0.
 $$
 
-A local degree-$m$ determinant bound for $gJ^m$ in frame $D$ is equivalent to the same bound for $g$ in frame $D'$.
+A local degree-$`m`$ determinant bound for $gJ^m$ in frame $D$ is equivalent to the same bound for $g$ in frame $D'$.
 Use the same integral tuple in both directions.
 The factor $v_O(J)^m$ occurs on both sides and is positive, hence it cancels.
 This works for any nonnegative degree, including zero, and the same value-group factor on both sides.
@@ -961,8 +955,8 @@ This works for any nonnegative degree, including zero, and the same value-group 
 In v224196, [P.M04045 208–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04045.lean#L208-L230), apply the frame theorem to the extended basis $v'$ and choose a $k$-frame $D_2$ dual to it.
 The comparison with $D$ gives $J=\Delta_D(v')\ne0$.
 Set $y'=y\iota(J)$.
-It is transcendental over $K$ and generates $M$ over $K$.
-The tuple $(y',\iota(v'))$ is a $k$-transcendence basis of $M$, by the combined basis theorem and the original dimension.
+It is transcendental over $K$ and generates $`M`$ over $K$.
+The tuple $(y',\iota(v'))$ is a $k$-transcendence basis of $`M`$, by the combined basis theorem and the original dimension.
 Choose its dual frame $E_2$.
 Its determinant comparison with $E$ has factor
 
@@ -984,16 +978,15 @@ Any coordinate outside its range is a some coordinate outside the original embed
 The second relative comparison also applies.
 Combining these comparisons with w683317 gives the two exact equivalences for every relative DVR over $F$:
 
-$$
+```math
 \begin{aligned}
 &w588642(D,O,m,hJ^m,1)
- \ \Longleftrightarrow\ w588642(D',O,m,h,1),\\
-&w588642(E,O,m,h\,\iota(J)^{2m},1)
+ \ \Longleftrightarrow\ w588642(D',O,m,h,1),\\ &w588642(E,O,m,h\,\iota(J)^{2m},1)
  \ \Longleftrightarrow\ w588642(E',O,m,h,1).
 \end{aligned}
-$$
+```
 
-The first equivalence concerns valuations of $K$ and the second valuations of $M$.
+The first equivalence concerns valuations of $K$ and the second valuations of $`M`$.
 These two factors are subsequently cancelled against different powers of the generator.
 
 ### The two cases of the relative scaled-basis theorem
@@ -1016,12 +1009,12 @@ The scalar field $F$ has characteristic zero.
 Finite generation of $M/F$ and of $F$ over the algebraic-number field follows from w796661 and the finite-generation theorem for intermediate fields.
 Each $gv_o\in R_l$ by the witness hypothesis.
 Positivity of all the original weights gives uniform level control of each of these elements via w605964.
-It suffices to find a basis $f$ and degree $m$ satisfying the bound and differential condition for the original option-indexed tuple $b$.
+It suffices to find a basis $f$ and degree $`m`$ satisfying the bound and differential condition for the original option-indexed tuple $b$.
 The finite reindexing of $b$ then supplies the requested finite tuple of graded elements.
 
 First suppose the image of $F$ is contained in the image of $K$ (lines 34–56).
 Use w995028 for the scalar towers.
-The transcendence degree of $K/F$ is $d$ by the tower calculation.
+The transcendence degree of $K/F$ is $`d`$ by the tower calculation.
 Since $v$ generates an algebra over which $K$ is algebraic, its generated algebra over $F$ also has algebraic ambient extension.
 Extract $u_0=v\circ e$ as an $F$-transcendence basis for $K$, indexed by $\operatorname{Fin}(d)$.
 Extend this basis to a $k$-transcendence basis as in ext and apply the simultaneous-frame-change result.
@@ -1038,7 +1031,7 @@ The source chooses the canonical weights for this finite tuple of coefficients.
 The weighted-section theorem ensures they are positive and satisfy the finite-exception property.
 It converts the uniform level controls into membership in the new weighted section space of degree $l$.
 Nonvanishing of $g'$ and the basis property of $u_0$ give a witness over $F$.
-Apply the dimension-$d$ induction hypothesis v413262 False $d$ $B$.
+Apply the dimension-$`d`$ induction hypothesis v413262 False $`d`$ $B$.
 It supplies a positive degree $m\le B$, an $F$-transcendence basis $u$ and a nonzero multiplier $c$ in the corresponding section space, with the products $cu_i$.
 There is no relative-algebraic-closedness hypothesis in this induction input.
 Using the same weights and the lifting theorem w031809 gives the differential condition in the frame $E'$ for the coefficient tuple
@@ -1050,9 +1043,9 @@ $$
 and the output tuple $\iota(cu_o)(y')^m$.
 Here $u_{\rm none}=1$.
 The factor in that differential condition is $(y')^{-2}$.
-The output tuple is a transcendence basis of $M/F$, since $(y')^m$ is transcendental over $K$ by positivity of $m$, and the scaled-coordinates lemma applies.
+The output tuple is a transcendence basis of $M/F$, since $(y')^m$ is transcendental over $K$ by positivity of $`m`$, and the scaled-coordinates lemma applies.
 Reindex it by $\operatorname{Fin}(d+1)$.
-For every $o$, $b'_o$ equals the corresponding original $b_{o.map(e)}$ by cancellation of $J^l$.
+For every $o$, $`b'_o`$ equals the corresponding original $`b_{o.map(e)}`$ by cancellation of $J^l$.
 Thus integrality of the original tuple implies integrality of this smaller tuple.
 The second determinant equivalence transfers the local bound with $(y')^{-2m}$ to that with $y^{-2m}$, since multiplication by $\iota(J)^{2m}$ cancels the generator scaling.
 Apply v674267 to transfer both differential clauses to $E$ and the original tuple.
@@ -1060,7 +1053,7 @@ The degree bound $m\le B$ implies the required weaker bound $m\le(d+4)B$.
 
 Now suppose there is an element $t\in F$ whose image $\widetilde t$ does not lie in the image of $K$ (lines 57–77).
 It is transcendental over $K$ by w902978.
-The tuple $(\widetilde t,\iota(v))$ is a transcendence basis over $k$, using the original dimension bound on $M$.
+The tuple $(\widetilde t,\iota(v))$ is a transcendence basis over $k$, using the original dimension bound on $`M`$.
 Its none coordinate already belongs to the image of $F$.
 Enlarging the coefficient field therefore gives algebraicity over the $F$-algebra generated by just $\iota(v_i)$.
 Extract a subfamily $\iota(v_{e(i)})$ indexed by $\operatorname{Fin}(d+1)$ which is a transcendence basis over $F$.
@@ -1078,21 +1071,21 @@ The nonzero factor here need not belong to $K$.
 Write the original positive witness degree as $L=l+1$.
 The first lifting statement w031809 gives the hypothesis of w360882 for the tuple $b$ and exponent $L-1$ of the uniformizer, since $\lceil L/L\rceil=1$.
 Apply w360882 with the chosen $t$ to obtain the common nonzero multiplier $\psi$ and $W$.
-Consider the tuple indexed by an option type over $\operatorname{Fin}(d+1)$ given by $b''_o=b_{o.map(e)}\psi$.
+Consider the tuple indexed by an option type over $\operatorname{Fin}(d+1)$ given by $`b''_o=b_{o.map(e)}\psi`$.
 Its none entry is nonzero since $g,y,\psi$ are nonzero.
 Dividing each some entry by the none entry gives exactly the extracted basis $\iota(v_{e(i)})$.
 This cancellation is why the same common multiplier was necessary in all the entries.
-Use the comparison with $D'$ to rewrite the degree-$(W+1)$ local bound for $b''_o$ with factor $y^{-2}$ as the bound with factor $y^{-2}c_0$ in the new frame.
+Use the comparison with $D'$ to rewrite the degree-$`(W+1)`$ local bound for $b''_o$ with factor $y^{-2}$ as the bound with factor $y^{-2}c_0$ in the new frame.
 The uniformizer exponent is $W$, since ceiling division of the positive degree $W+1$ by itself is one.
 Thus the tuple satisfies uniform level control at degree $W+1$ with the required common scaling.
-Apply the published lower-dimensional scaled-basis input v003300 with parameter $d$, bound $B$, the frame $D'$ of cardinality $d+1$, and factor $y^{-2}c_0$.
+Apply the published lower-dimensional scaled-basis input v003300 with parameter $`d`$, bound $B$, the frame $D'$ of cardinality $d+1$, and factor $y^{-2}c_0$.
 Its remaining hypotheses are precisely finite generation of the new base, nonvanishing of the scaling factor and the basis property of the ratios just verified.
 It returns a basis $f$ over $F$ with positive degree $m\le(d+4)B$ and w391041 for $D',y^{-2}c_0,b'',m,f$.
 If all original $b_o$ are integral at a relative DVR over $F$, then $\psi$ is integral by its first multiplier property.
 All entries of $b''$ are consequently integral.
-The determinant equivalence transfers both local clauses at degree $m$ from the factor $y^{-2}c_0$ back to $y^{-2}$ in $E$.
+The determinant equivalence transfers both local clauses at degree $`m`$ from the factor $y^{-2}c_0$ back to $y^{-2}$ in $E$.
 Applying v674267 with the identity output reindexing now proves the required differential condition.
-This completes w811979 in the case where the given image of $F$ in $M$ is not contained in the image of $K$.
+This completes w811979 in the case where the given image of $F$ in $`M`$ is not contained in the image of $K$.
 The two cases together give exactly the same bound and the same original graded input tuple after its finite reindexing.
 In [P.M22716 61–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L61-L65), w889248 supplies all six inputs, including v003300 and w031809. The box-degree proof w103311 then uses the assembled result in [P.M22716 68–69](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L68-L69).
 
@@ -1114,7 +1107,7 @@ $$
 
 This use of integrality concerns every extension valuation containing the base ring; the membership of $a$ in the initially chosen $O$ alone would not give the coefficient conclusion.
 
-**Rescaling before using the criterion.** Fix $O$ containing $k$ and choose $\beta$ from $\{1\}\cup\{z_i\}$ so that $\beta\ne0$ and $v_O(\beta)=h_z(O)$. Let $r=\beta^c\in F_0^\times$ and $a'=a/r$. The minimal-polynomial formula for scaling roots gives, with $d=\deg m_{a',F_0}=\deg m_{a,F_0}$,
+**Rescaling before using the criterion.** Fix $O$ containing $k$ and choose $\beta$ from $`\{1\}\cup\{z_i\}`$ so that $\beta\ne0$ and $v_O(\beta)=h_z(O)$. Let $r=\beta^c\in F_0^\times$ and $a'=a/r$. The minimal-polynomial formula for scaling roots gives, with $d=\deg m_{a',F_0}=\deg m_{a,F_0}$,
 
 $$
 (m_{a,F_0})_i=r^{d-i}(m_{a',F_0})_i
@@ -1146,10 +1139,10 @@ because $n_i$ belongs to every valuation subring. For $i+1>d$ the term is zero. 
 
 **A bounded nonzero scalar from the base field.** If $a\ne0$, the constant coefficient of its minimal polynomial is nonzero. In [P.M82018 93–103](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82018.lean#L93-L103) the source sets
 
-$$
+```math
 r=-(m_{a,F_0})_0,\qquad
 \psi=(\operatorname{divX}m_{a,F_0})(a).
-$$
+```
 
 Evaluating $m_{a,F_0}=X\operatorname{divX}m_{a,F_0}+(m_{a,F_0})_0$ at $a$ gives $r=\psi a$. The preceding two coefficient estimates show
 
@@ -1215,7 +1208,7 @@ Cancellation would imply $e_1+1\le sB_1^n\le e_1$. This is the precise degree es
 
 **A primitive element from a linear span.** The lemma [P.M63374 36–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63374.lean#L36-L54) first notes that a finite family generating $K$ over $k$ also generates it over a larger intermediate field $F$; if $K/F$ is algebraic, this is a finite extension. The second lemma finds a primitive element over $F$ in the $k$-linear span of such a family. To see why the span suffices, fix the canonical embedding $i_0:K\to\overline K$ over $F$. Each different $F$-embedding $\sigma$ has a proper equalizer subspace on that span: otherwise it would agree with $i_0$ on every member of the generating family, and then agree on $K$ by field-generation induction. Since $k$ is infinite and there are finitely many embeddings, their proper equalizer subspaces do not cover the span. An element outside all of them separates $i_0$ from every other embedding. The characteristic-zero primitive-element criterion implies that this element generates $K/F$. This argument gives a primitive element in a linear span, not the bounded integer weights of P.M19827 72–118.
 
-In the application let $F_z=k(z)$ and $F_u=k(u)$ for the two given transcendence bases. Write $\theta_0$ for the original primitive element. The hypotheses give $[K:F_z]\le s$, a nonzero multiplier $\phi$ for $\theta_0$ and a nonzero multiplier $\psi$ for all $u_i$, with both multipliers and their indicated products of $z$-height exponent $s$. The finite field-generating family is $\{\theta_0\}\cup\{z_i\}$. Both extensions are algebraic because the two tuples are transcendence bases. The displayed family generates $K$ over each base field, so finite generation makes both extensions finite.
+In the application let $F_z=k(z)$ and $F_u=k(u)$ for the two given transcendence bases. Write $\theta_0$ for the original primitive element. The hypotheses give $[K:F_z]\le s$, a nonzero multiplier $\phi$ for $\theta_0$ and a nonzero multiplier $\psi$ for all $u_i$, with both multipliers and their indicated products of $z$-height exponent $s$. The finite field-generating family is $`\{\theta_0\}\cup\{z_i\}`$. Both extensions are algebraic because the two tuples are transcendence bases. The displayed family generates $K$ over each base field, so finite generation makes both extensions finite.
 
 **A bound on every member of the original linear span.** The scalar lemma applied to $\phi$ replaces $\theta_0$ by a nonzero $F_z$-multiple which still generates over $F_z$ and has $z$-height exponent $s^2+s$. If $a$ lies in the $k$-linear span of the original generating family, then $H(k,z,s+1,\phi a)$ follows from the height submodule: the term $\phi\theta_0$ has exponent $s$, and each $\phi z_i$ has exponent at most $s+1$. The common nonzero multiplier for the tuple $(a,u)$ is $\phi\psi$. Its height and that of all its products with the tuple are at most $s+1+s$:
 
@@ -1239,14 +1232,14 @@ $$
 
 This establishes the key statement in P.M63374 191–200.
 
-**Choose the new generator and control its exceptional polynomial.** Select a primitive element $t$ over $F_u$ from the original span, by the equalizer argument above. Its minimal-polynomial degree is the extension degree $[K:F_u]$, so $[K:F_u]\le M$. Replace $t$ by $\theta_1=r_t t$ for the multiplier from the key statement; then $\theta_1$ still generates over $F_u$ and has $u$-height exponent at most $M$.
+**Choose the new generator and control its exceptional polynomial.** Select a primitive element $t$ over $F_u$ from the original span, by the equalizer argument above. Its minimal-polynomial degree is the extension degree $[K:F_u]$, so $[K:F_u]\le M$. Replace $t$ by $\theta_1=r_t t$ for the multiplier from the key statement; then $\theta_1$ still generates over $F_u$ and has $u$-height exponent at most $`M`$.
 
 The lemma [P.M63374 104–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63374.lean#L104-L113) applies the shifted-coefficient estimate to the derivative of the minimal polynomial of such a generator. Its derivative value has height exponent at most $M[K:F_u]$. The nonzero scalar lemma again produces a nonzero element of $F_u$ equal to this value times a bounded factor. The valuation-to-degree input represents this scalar as $p(u)$ for $p\ne0$ of total degree at most $M[K:F_u]^2\le M^3$. With all $u_i$ in a valuation subring containing $k$ and $v_O(p(u))=1$, the derivative is a unit and the minimal-polynomial coefficients are integral, exactly as in the preceding unit argument. Thus the new generator and its minimal polynomial satisfy the étale-generator condition at all such places. Unlike the unit criterion in P.M82018 108–117, this proof invokes the version of the valuation-to-degree lemma which also handles an empty basis.
 
-**Recover bounded descriptions of the old basis.** Apply the key statement to each original $z_i$, and multiply its nonzero multipliers $r_{z_i}$ to get $\lambda=\prod_i r_{z_i}$. The product inequality gives the exponent $nM\le sM$ for $\lambda$. To bound $\lambda z_i$, split off $r_{z_i}$ from the product and use the height estimate for $r_{z_i}z_i$; the other $n-1$ factors have exponent $M$. Thus $H(k,u,sM,\lambda z_i)$ for every $i$ as well. This gives the original coordinates' new bounded presentation in the form required by the theorem. The growth lemma P.M63374 174–176 bounds the combined budget $M^3+sM$ by $\operatorname{ackIterate}(6,100,s)$. The degree and multiplier bounds are obtained separately before that combination. See [reading `rel` and `exists_bounded_basis_change`](../../Edition/P/UniformPoints/H/HeightBoundsForBasisChange.lean#L149-L214).
+**Recover bounded descriptions of the old basis.** Apply the key statement to each original $z_i$, and multiply its nonzero multipliers $r_{z_i}$ to get $\lambda=\prod_i r_{z_i}$. The product inequality gives the exponent $nM\le sM$ for $\lambda$. To bound $\lambda z_i$, split off $r_{z_i}$ from the product and use the height estimate for $r_{z_i}z_i$; the other $n-1$ factors have exponent $`M`$. Thus $H(k,u,sM,\lambda z_i)$ for every $i$ as well. This gives the original coordinates' new bounded presentation in the form required by the theorem. The growth lemma P.M63374 174–176 bounds the combined budget $M^3+sM$ by $\operatorname{ackIterate}(6,100,s)$. The degree and multiplier bounds are obtained separately before that combination. See [reading `rel` and `exists_bounded_basis_change`](../../Edition/P/UniformPoints/H/HeightBoundsForBasisChange.lean#L149-L214).
 
 **The primitive element used in the descended field.** To relate the preceding linear-span construction to P.M05357, the auxiliary lemma [P.M86469 51–74](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86469.lean#L51-L74) works with $D/\Omega/k$, where $\Omega=k(e)$, $D=\Omega(c_i)$ and $t$ is a transcendence basis of $\Omega/k$. Select $u$ as a transcendence basis of $D/\Omega$ from the finite family $(c_i)$. The combined tuple $(t,u)$ is a transcendence basis of $D/k$ by the tower theorem.
-The proof first verifies the field equality $D=k(e,c)$ by induction on the adjoining operations in $\Omega(c)$, using generation by $e$ to include every scalar from $\Omega$. As the extension of $k(t,u)$ to $D$ is algebraic and finitely generated, it is finite. Apply the primitive-element-in-span lemma with the family $(e,c)$ and base $k(t,u)$ to obtain $\theta$ in its $k$-span satisfying
+The proof first verifies the field equality $D=k(e,c)$ by induction on the adjoining operations in $\Omega(c)$, using generation by $e$ to include every scalar from $`\Omega`$. As the extension of $k(t,u)$ to $D$ is algebraic and finitely generated, it is finite. Apply the primitive-element-in-span lemma with the family $(e,c)$ and base $k(t,u)$ to obtain $\theta$ in its $k$-span satisfying
 
 $$
 D=k(t,u)(\theta)=k(\theta,t,u).
@@ -1272,27 +1265,27 @@ The lemma also bounds $\operatorname{ack}(8,C+1)$ by $\operatorname{ackIterate}(
 
 In P.M41029 25–30 the preparatory field and relation lemmas construct the fields $\Omega,F,R,M$ and the presentation data needed by P.M05357. The leading-coefficient lemma supplies the primitive-element multiplier. The assembly invokes the trace-height result at $U(3,G)+2$, obtaining $D$, a basis of positive size, and its bounded equation. In lines 31–32 it uses the general-type algebraic-cover input via [P.M19827 533–549](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L533-L549), with the number of copies $\operatorname{ack}(8,C+1)$ for the presentation bound $C$.
 
-The earlier fibre-power lemma [P.M19827 145–181](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L145-L181), original `fin`, constructs independent copies of the finitely generated field over $\Omega$. Their compositum is countable and embeds in the uncountable algebraically closed ambient field $K$. The independent copies of the positive-size relative transcendence basis of $D$ remain algebraically independent. Let $M$ be the compositum of the copies of $D$ inside the larger compositum of the copies of $R$. The cover input produces a general-type field $W$ over the original base, with $W\subseteq M$ and $M$ algebraic over $\Omega(W)$ (P.M19827 161–166). Its image cannot be the bottom field, since that would make a relative basis element algebraic over $\Omega$. The lemma transports all relations of the joint tuple to every tuple of the same length satisfying the individual fibre relations. Their relation ideals may differ. Finally P.M41029 33 uses the generic-fibre relation characterization in both directions to obtain actual fibre points and the universal relation inclusion, with the budget from the growth lemma. This is the input to the later polynomial obstruction on a generic fibre power.
+The earlier fibre-power lemma [P.M19827 145–181](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L145-L181), original `fin`, constructs independent copies of the finitely generated field over $`\Omega`$. Their compositum is countable and embeds in the uncountable algebraically closed ambient field $K$. The independent copies of the positive-size relative transcendence basis of $D$ remain algebraically independent. Let $`M`$ be the compositum of the copies of $D$ inside the larger compositum of the copies of $R$. The cover input produces a general-type field $W$ over the original base, with $W\subseteq M$ and $`M`$ algebraic over $\Omega(W)$ (P.M19827 161–166). Its image cannot be the bottom field, since that would make a relative basis element algebraic over $`\Omega`$. The lemma transports all relations of the joint tuple to every tuple of the same length satisfying the individual fibre relations. Their relation ideals may differ. Finally P.M41029 33 uses the generic-fibre relation characterization in both directions to obtain actual fibre points and the universal relation inclusion, with the budget from the growth lemma. This is the input to the later polynomial obstruction on a generic fibre power.
 
 ## Why independent copies give the universal relation inclusion
 
-The relation-transfer step in the preceding fibre-power construction is [P.M19827 119–143](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L119-L143), original `w001061` and `w401430`, reading `exists_linear_factor_of_ker_le` and `joint_relations_of_independent_copies`. Let $\rho$ be a finite tuple in a field $R$ over $\Omega$, let $j_i:R\to E$ be $\Omega$-embeddings indexed by a finite set $I$, and let $x=(x_{i,l})$ be an array over another extension $K/\Omega$. Write $I_\Omega(z)$ for the kernel of evaluation over $\Omega$. Assume
+The relation-transfer step in the preceding fibre-power construction is [P.M19827 119–143](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L119-L143), original `w001061` and `w401430`, reading `exists_linear_factor_of_ker_le` and `joint_relations_of_independent_copies`. Let $\rho$ be a finite tuple in a field $R$ over $`\Omega`$, let $j_i:R\to E$ be $`\Omega`$-embeddings indexed by a finite set $I$, and let $x=(x_{i,l})$ be an array over another extension $K/\Omega$. Write $I_\Omega(z)$ for the kernel of evaluation over $`\Omega`$. Assume
 
 $$
 I_\Omega(\rho)\subseteq I_\Omega(x_i)\qquad(i\in I).
 $$
 
-The extra hypothesis on the embeddings is that for any linearly independent family $(b_a)$ in $R$ over $\Omega$, the family of products $\prod_{i\in I}j_i(b_{J(i)})$, indexed by all functions $J$ from $I$ into the index set of the family, is linearly independent over $\Omega$. The generic-compositum input supplies this extra independence across different copies.
+The extra hypothesis on the embeddings is that for any linearly independent family $(b_a)$ in $R$ over $`\Omega`$, the family of products $\prod_{i\in I}j_i(b_{J(i)})$, indexed by all functions $J$ from $I$ into the index set of the family, is linearly independent over $`\Omega`$. The generic-compositum input supplies this extra independence across different copies.
 
-**Factoring the row evaluations (lines 119–127).** For linear maps $f:V\to N$ and $g:V\to P$ with $\ker f\subseteq\ker g$, the source factors $g$ through $V/\ker f$, identifies this quotient with the range of $f$, and extends the resulting linear map on that range to $N$. The resulting $u:N\to P$ satisfies $u(f(v))=g(v)$. Apply this construction to the two polynomial evaluations at $\rho$ and $x_i$. For each $i$ we obtain an $\Omega$-linear map $u_i:R\to K$ satisfying
+**Factoring the row evaluations (lines 119–127).** For linear maps $f:V\to N$ and $g:V\to P$ with $\ker f\subseteq\ker g$, the source factors $g$ through $V/\ker f$, identifies this quotient with the range of $f$, and extends the resulting linear map on that range to $N$. The resulting $u:N\to P$ satisfies $u(f(v))=g(v)$. Apply this construction to the two polynomial evaluations at $\rho$ and $x_i$. For each $i$ we obtain an $`\Omega`$-linear map $u_i:R\to K$ satisfying
 
 $$
 u_i(Q(\rho))=Q(x_i)
 $$
 
-for every polynomial $Q$ over $\Omega$. The target row may satisfy additional relations. The next step uses only the linearity of $u_i$.
+for every polynomial $Q$ over $`\Omega`$. The target row may satisfy additional relations. The next step uses only the linearity of $u_i$.
 
-**Combining the row maps (lines 128–143).** Choose an $\Omega$-vector-space basis $b$ of $R$. The products $\prod_i j_i(b_{J(i)})$ are linearly independent by the hypothesis on the embeddings. Consequently the linear-combination map on finitely supported coefficient families of these products has zero kernel. Apply the same factorization lemma to it and to the linear-combination map on the corresponding products $\prod_i u_i(b_{J(i)})$. This gives an $\Omega$-linear map $\Lambda:E\to K$ with the prescribed values on all the basis products.
+**Combining the row maps (lines 128–143).** Choose an $`\Omega`$-vector-space basis $b$ of $R$. The products $\prod_i j_i(b_{J(i)})$ are linearly independent by the hypothesis on the embeddings. Consequently the linear-combination map on finitely supported coefficient families of these products has zero kernel. Apply the same factorization lemma to it and to the linear-combination map on the corresponding products $\prod_i u_i(b_{J(i)})$. This gives an $`\Omega`$-linear map $\Lambda:E\to K$ with the prescribed values on all the basis products.
 
 By multilinear extensionality on the basis $b$, these values imply
 
@@ -1304,20 +1297,20 @@ $$
 
 For a monomial in the joint array variables, group its factors by row and apply this equality to $r_i=\prod_l\rho_l^{m_{i,l}}$. The defining property of $u_i$ evaluates this row monomial at $x_i$. Including the scalar coefficient and then using additivity proves, by polynomial induction,
 
-$$
+```math
 \Lambda\bigl(P((j_i(\rho_l))_{i,l})\bigr)=P(x)
 \qquad(P\in\Omega[X_{i,l}]).
-$$
+```
 
 Thus any polynomial vanishing on the independent-copy array vanishes on $x$. The inclusion can be strict when the rows of $x$ satisfy additional relations.
 
-**Using the inclusion over the original coefficient field (P.M19827 145–181).** In `fin`, $R$ is finitely generated over the countable field $\Omega$ by $\rho$, and $\Omega$ is relatively algebraically closed in $R$. For the given $n>0$, the generic-compositum input supplies $n$ copies $j_i$ of $R$ over $\Omega$, with a finitely generated compositum $L$ and the product-independence property above. Since $L$ is countable, the embedding hypothesis gives $\phi:L\to K$. Set $\xi_{i,l}=\phi(j_i(\rho_l))$. Injectivity identifies each row's kernel with $I_\Omega(\rho)$ and preserves the joint kernel.
+**Using the inclusion over the original coefficient field (P.M19827 145–181).** In `fin`, $R$ is finitely generated over the countable field $`\Omega`$ by $\rho$, and $`\Omega`$ is relatively algebraically closed in $R$. For the given $n>0$, the generic-compositum input supplies $n$ copies $j_i$ of $R$ over $`\Omega`$, with a finitely generated compositum $`L`$ and the product-independence property above. Since $`L`$ is countable, the embedding hypothesis gives $\phi:L\to K$. Set $\xi_{i,l}=\phi(j_i(\rho_l))$. Injectivity identifies each row's kernel with $I_\Omega(\rho)$ and preserves the joint kernel.
 
-For the original coefficient field $k$, let $e$ generate $\Omega$ over $k$. A polynomial over $k$ in the parameter and row variables can be evaluated first at $e$ in the parameter variables, leaving a polynomial over $\Omega$ in the row variables. The evaluation identity `ev` identifies this two-stage evaluation with the original joint evaluation. The preceding inclusion therefore yields the desired inclusion of the kernels over $k$ for the combined arrays $(e,\xi)$ and $(e,x)$, with the images of $e$ in $K$ understood. It applies to every $x$ satisfying the individual $\Omega$-relations.
+For the original coefficient field $k$, let $e$ generate $`\Omega`$ over $k$. A polynomial over $k$ in the parameter and row variables can be evaluated first at $e$ in the parameter variables, leaving a polynomial over $`\Omega`$ in the row variables. The evaluation identity `ev` identifies this two-stage evaluation with the original joint evaluation. The preceding inclusion therefore yields the desired inclusion of the kernels over $k$ for the combined arrays $(e,\xi)$ and $(e,x)$, with the images of $e$ in $K$ understood. It applies to every $x$ satisfying the individual $`\Omega`$-relations.
 
-For the other conclusion of `fin`, take the given transcendence basis $u$ of size $d>0$ for $D/\Omega$ and extend it by a transcendence basis of $R/D$. The generic-compositum input preserves algebraic independence of the combined copies of these bases. In particular the copies of $u$ are independent. The free-compositum lemma applied to the restrictions of $\phi\circ j_i$ to $D$ gives a field $M$ with embeddings $j'_i:D\to M$ and $v:M\to K$ whose compositions recover those restrictions. The copies generate $M$ over $\Omega$ and $\operatorname{trdeg}_\Omega M=n\operatorname{trdeg}_\Omega D$. This is the independent-compositum condition of P.M91941 11–12. The general-type input therefore gives a field $W/k$ of general type with $M$ algebraic over $\Omega(W)$. To see why $v(W)$ lies in the field generated by the combined tuple, first use generation by $e$ to include the image of $\Omega$, and then generation by $\rho$ in every copy of $R$ to include the image of every copy of $D$. These copies generate $M$. The general-type transport input applies to the field generated over $k$ by the image of $W$.
+For the other conclusion of `fin`, take the given transcendence basis $u$ of size $d>0$ for $D/\Omega$ and extend it by a transcendence basis of $R/D$. The generic-compositum input preserves algebraic independence of the combined copies of these bases. In particular the copies of $u$ are independent. The free-compositum lemma applied to the restrictions of $\phi\circ j_i$ to $D$ gives a field $`M`$ with embeddings $`j'_i:D\to M`$ and $`v:M\to K`$ whose compositions recover those restrictions. The copies generate $`M`$ over $`\Omega`$ and $`\operatorname{trdeg}_\Omega M=n\operatorname{trdeg}_\Omega D`$. This is the independent-compositum condition of P.M91941 11–12. The general-type input therefore gives a field $W/k$ of general type with $`M`$ algebraic over $\Omega(W)$. To see why $v(W)$ lies in the field generated by the combined tuple, first use generation by $e$ to include the image of $`\Omega`$, and then generation by $\rho$ in every copy of $R$ to include the image of every copy of $D$. These copies generate $`M`$. The general-type transport input applies to the field generated over $k$ by the image of $W$.
 
-If this last field were the bottom intermediate field over $k$, every image of an element of $W$ would be a scalar from $k$ and hence algebraic over $\Omega$. Thus every element of $v(\Omega(W))$ would be algebraic over $\Omega$. Since $M$ is algebraic over $\Omega(W)$, transitivity would make $v(j'_0(u_0))$ algebraic over $\Omega$. But $v(j'_0(u_0))=\phi(j_0(u_0))$ belongs to the algebraically independent family above, using $D\subseteq R$. The indices exist because $n>0$ and $d>0$. This proves the nontriviality required in the fibre-power conclusion.
+If this last field were the bottom intermediate field over $k$, every image of an element of $W$ would be a scalar from $k$ and hence algebraic over $`\Omega`$. Thus every element of $v(\Omega(W))$ would be algebraic over $`\Omega`$. Since $`M`$ is algebraic over $\Omega(W)$, transitivity would make $v(j'_0(u_0))$ algebraic over $`\Omega`$. But $v(j'_0(u_0))=\phi(j_0(u_0))$ belongs to the algebraically independent family above, using $D\subseteq R$. The indices exist because $n>0$ and $d>0$. This proves the nontriviality required in the fibre-power conclusion.
 
 See the [reading factorization and relation proof](../../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L124-L148) and [reading fibre-power lemma](../../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L150-L186). The linear maps used in the relation argument are not the embeddings used in the general-type argument; the proof needs both constructions for different conclusions.
 

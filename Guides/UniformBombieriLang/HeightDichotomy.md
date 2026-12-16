@@ -24,11 +24,11 @@ In these applications $k$ has characteristic zero. The predicate `GeneralType2` 
 - an intermediate field $K$ between $\mathbb Q(t)$ and $k$ with $\operatorname{rank}_{\mathbb Q(t)}K\le\sigma$,
 - a set $X\subseteq k^N$ cut out in weight $\sigma$.
 
-For all such data it asserts $p(B,K,X)$ with $B=\operatorname{ack}(23,\sigma+1)$, which depends only on $\sigma$. Bounding the cardinal $\operatorname{rank}$ by a natural number forces $K$ to be finite over $\mathbb Q(t)$. The $K$-points are $X(K)=\{x\in X: x_i\in K\text{ for all }i\}$ (`points2`).
+For all such data it asserts $p(B,K,X)$ with $B=\operatorname{ack}(23,\sigma+1)$, which depends only on $\sigma$. Bounding the cardinal $\operatorname{rank}$ by a natural number forces $K$ to be finite over $\mathbb Q(t)$. The $K$-points are $`X(K)=\{x\in X: x_i\in K\text{ for all }i\}`$ (`points2`).
 
 - `Uniform3` (line 9) applies if `Dominates2 e X` holds for some natural number $e$. Such a witness gives a generic point $\xi$ of $X$ and $e$ polynomials $a_i$ and $b$ of degree $\le e$. The field $W=k(a_i(\xi)/b(\xi))$ must strictly contain $k$ and be of general type. Thus $b(\xi)\ne0$, since division by zero in Lean would make all the generators zero. For such $X$ there is $P$ with $\deg P\le B$ that vanishes on $X(K)$ but not on all of $X$.
 - `Lang2` (line 10) covers $X(K)$ by at most $B$ sets $Z$. Each $Z$ is closed and irreducible in $X$ (`Irred2 X Z`, hence $Z\subseteq X$) and cut out in weight $B$, and no $Z$ has a dominance witness of any degree $e$.
-- `Count2` (lines 11–12) bounds $\#X(K)\le B$ under a hypothesis. Let $L$ be any extension of $k$ and $\xi\in L^N$ any tuple at which every polynomial vanishing on $X$ vanishes. Then $k(\xi)$ must be general type. The hypothesis covers every such $\xi$, not only generic points, so it also applies to points of $X$ itself (take $L=k$).
+- `Count2` (lines 11–12) bounds $`\#X(K)\le B`$ under a hypothesis. Let $L$ be any extension of $k$ and $\xi\in L^N$ any tuple at which every polynomial vanishing on $X$ vanishes. Then $k(\xi)$ must be general type. The hypothesis covers every such $\xi$, not only generic points, so it also applies to points of $X$ itself (take $L=k$).
 
 ### Independent copies (P.M78811)
 
@@ -40,7 +40,7 @@ For all such data it asserts $p(B,K,X)$ with $B=\operatorname{ack}(23,\sigma+1)$
 - $k(x)=R$;
 - $P\ne0$, $P(x)=0$ and $q+d+\deg P\le s$.
 
-The conclusion holds for every $n\ge\operatorname{ack}(8,s+1)$ and every $L$ with compatible $\Omega$- and $k$-algebra structures. Let $\iota_1,\dots,\iota_n:R\to L$ be $\Omega$-embeddings that form an independent compositum, meaning that their images generate $L$ and $\operatorname{trdeg}_\Omega L=n\operatorname{trdeg}_\Omega R$. Then some intermediate field $W$ of $L/k$ is general type over $k$ and $L$ is algebraic over $\Omega(W)$. P.M19827 uses this with exactly $n=\operatorname{ack}(8,s+1)$ and with $R$ an intermediate field $D$.
+The conclusion holds for every $n\ge\operatorname{ack}(8,s+1)$ and every $L$ with compatible $\Omega$- and $k$-algebra structures. Let $\iota_1,\dots,\iota_n:R\to L$ be $\Omega$-embeddings that form an independent compositum, meaning that their images generate $L$ and $`\operatorname{trdeg}_\Omega L=n\operatorname{trdeg}_\Omega R`$. Then some intermediate field $W$ of $L/k$ is general type over $k$ and $L$ is algebraic over $\Omega(W)$. P.M19827 uses this with exactly $n=\operatorname{ack}(8,s+1)$ and with $R$ an intermediate field $D$.
 
 ### The Lie-domain chain (P.M00897)
 
@@ -66,10 +66,10 @@ Let $\iota$ be a finite index set.
 
 Lean uses $a/0=0$. We indicate where a nonzero denominator is an explicit hypothesis.
 
-- `minimalRelationDegreeBound` (lines 23–25) is stated over cut-out tuples. Fix $c\ge\delta$ and polynomials $a_o,b$ of degree $\le c$, and put $w_o=a_o(\xi)/b(\xi)$. Suppose $(w_o)_{o\in\sigma}$ is algebraically independent and $w$ is not. Then the relation ideal of $w$ is principal, $(R)$, with $\deg_{x_\ast}R=$ `lastGeneratorDegree k w` and $\deg R\le(N+1)(c+2)^N$.
+- `minimalRelationDegreeBound` (lines 23–25) is stated over cut-out tuples. Fix $c\ge\delta$ and polynomials $a_o,b$ of degree $\le c$, and put $w_o=a_o(\xi)/b(\xi)$. Suppose $`(w_o)_{o\in\sigma}`$ is algebraically independent and $`w`$ is not. Then the relation ideal of $`w`$ is principal, $`(R)`$, with $`\deg_{x_\ast}R=`$ `lastGeneratorDegree k w` and $\deg R\le(N+1)(c+2)^N$.
 - `boundedRationalTranscendenceBasis` (lines 26–28) assumes `generalTypeRatiosGenerate`. Take any general-type $W$ over $k$, given as an abstract field, with at least one $k$-embedding into $L$. Then there are $d\le N$ and generators $w_\ast,w_1,\dots,w_d$ of $W$, where $w_1,\dots,w_d$ is a transcendence basis. For *each* embedding $j$ there are $a,b$ of degree $\le(\delta+2)^{2^{N+16}}$ with $b(\xi)\ne0$ and $j(w_o)=a_o(\xi)/b(\xi)$.
-- `generalTypeSpecializes` (lines 30–32) has the following hypotheses: $k$ algebraically closed, $K/k$ finitely generated, and $j:K\to L$ with $L=F(j(K))$ and $\operatorname{trdeg}_F L=\operatorname{trdeg}_k K$. The data are $\eta$ generating $F$ and a coefficient tuple $p\in k^\pi$ satisfying every $k$-relation of $\eta$. The coefficients $p$ build $w$ in $K$, and the coefficients $\eta$ build $w'$ in $L$. Further hypotheses are a nonzero denominator for $w$, independence of $w$ away from $\ast$, dependence of $w'$, and $\operatorname{lastGeneratorDegree}(w')\le\operatorname{lastGeneratorDegree}(w)$. Then $k(w)$ general type implies $F(w')$ general type.
-- `generalTypeFiberUnique` (lines 33–36) has the following data: $k$ algebraically closed, $L$ finitely generated over $k$, $Z\subseteq k^\pi$ irreducible and $R$ with coefficients in $k[\pi]$ whose specialization vanishes at $w(p)$ whenever the denominator is nonzero. Then $p\mapsto k(w(p))$ is constant on the points of $Z$ where the following hold: the denominator and the specialized $R$ are nonzero, $(w(p)_o)_{o\in\sigma}$ is independent, $\deg_{x_\ast}R\le$ `lastGeneratorDegree`, and $k(w(p))$ is general type.
+- `generalTypeSpecializes` (lines 30–32) has the following hypotheses: $k$ algebraically closed, $K/k$ finitely generated, and $j:K\to L$ with $L=F(j(K))$ and $\operatorname{trdeg}_F L=\operatorname{trdeg}_k K$. The data are $\eta$ generating $F$ and a coefficient tuple $p\in k^\pi$ satisfying every $k$-relation of $\eta$. The coefficients $p$ build $`w`$ in $K$, and the coefficients $\eta$ build $w'$ in $L$. Further hypotheses are a nonzero denominator for $`w`$, independence of $`w`$ away from $\ast$, dependence of $w'$, and $\operatorname{lastGeneratorDegree}(w')\le\operatorname{lastGeneratorDegree}(w)$. Then $k(w)$ general type implies $F(w')$ general type.
+- `generalTypeFiberUnique` (lines 33–36) has the following data: $k$ algebraically closed, $L$ finitely generated over $k$, $Z\subseteq k^\pi$ irreducible and $R$ with coefficients in $k[\pi]$ whose specialization vanishes at $w(p)$ whenever the denominator is nonzero. Then $p\mapsto k(w(p))$ is constant on the points of $Z$ where the following hold: the denominator and the specialized $R$ are nonzero, $`(w(p)_o)_{o\in\sigma}`$ is independent, $\deg_{x_\ast}R\le$ `lastGeneratorDegree`, and $k(w(p))$ is general type.
 - `GeneralTypeSubfieldCount` (line 37) assumes `generalTypeRatiosGenerate`. It bounds the number of general-type intermediate fields of a cut-out $L$ by $2^{(\delta+2)^{2^{2N+24}}}$. As an `encard` bound it includes finiteness.
 
 *Proof outline.* P.M45208 derives `GeneralTypeSubfieldCount` from `componentCountBound`, `minimalRelationDegreeBound`, `boundedRationalTranscendenceBasis` and `generalTypeFiberUnique`. P.M12507 derives `minimalRelationDegreeBound` from `BezoutIsolatedPoints`. Neither proof is traced here.
@@ -79,7 +79,7 @@ Lean uses $a/0=0$. We indicate where a nonzero denominator is an explicit hypoth
 `GeneralTypeFieldAndEmbeddingBounds B k L` ([P.M36075 6–7](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M36075.lean#L6-L7), [reading 11–12](../../Edition/P/UniformPoints/G/GeneralTypeFieldCountingBounds.lean#L11-L12)) has two parts. At most $B$ intermediate fields of $L/k$ are general type. For every general-type $W$ over $k$, at most $B$ $k$-embeddings $W\to L$ exist, counted by `ENat.card`, so infinitely many count as $\top$. Two propositions use this predicate.
 
 - `GeneralTypeBoundsOfAffinePresentation` (lines 8–9) states it with $B=2^{(\delta+2)^{2^{2N+24}}}$ for every cut-out tuple.
-- `FieldCountFromSectionGrowth` (lines 10–12) takes $k$ algebraically closed, $L/k$ general type, a transcendence basis $z\in L^n$ with dual derivations $D$, and eventual growth $\dim_k\operatorname{span}\{g:\text{regular }j\text{-form}\}\le v j^n$. Under these it states the predicate with $B=2^{(v+2)^{2^{4n+44}}}$. The dimension is `finrank`, which is $0$ for an infinite-dimensional span. At such $j$ the growth hypothesis therefore holds automatically.
+- `FieldCountFromSectionGrowth` (lines 10–12) takes $k$ algebraically closed, $L/k$ general type, a transcendence basis $z\in L^n$ with dual derivations $D$, and eventual growth $`\dim_k\operatorname{span}\{g:\text{regular }j\text{-form}\}\le v j^n`$. Under these it states the predicate with $B=2^{(v+2)^{2^{4n+44}}}$. The dimension is `finrank`, which is $0$ for an infinite-dimensional span. At such $j$ the growth hypothesis therefore holds automatically.
 
 In P.M63038, `TM` (line 38) is `generalTypeRatiosGenerate → FiniteGeneralTypeEmbeddings → GeneralTypeSubfieldCount → GeneralTypeBoundsOfAffinePresentation`. `restrictTo` (line 39) is `generalTypeRatiosGenerate → GeneralTypeBoundsOfAffinePresentation → FieldCountFromSectionGrowth`. Together these implications pass from subfield counts to bounds for both fields and embeddings.
 
@@ -119,7 +119,7 @@ See the [reading assembly](../../Edition/P/UniformPoints/U/UniformLangAndCountin
 
 ## How the height dichotomy gives a polynomial on the model
 
-The first arrow of the assembly is [P.M09286 9–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09286.lean#L9-L26), original `v663616`, reading name `shearedGrading`. The result is the predicate `LatticeModel` ([P.M16746 29–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M16746.lean#L29-L30)). For a bounded tuple $w:\sigma\to K$ whose generated field over $\overline{\mathbb Q}$ is of general type and not the bottom intermediate field, it provides a polynomial $P$ over $\overline{\mathbb Q}$ outside the evaluation kernel of $w$. This polynomial vanishes at every tuple $y$ with coordinates in the designated exceptional field at $g$ and with evaluation kernel containing that of $w$. The size bound controls both total degree and coefficients.
+The first arrow of the assembly is [P.M09286 9–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09286.lean#L9-L26), original `v663616`, reading name `shearedGrading`. The result is the predicate `LatticeModel` ([P.M16746 29–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M16746.lean#L29-L30)). For a bounded tuple $w:\sigma\to K$ whose generated field over $\overline{\mathbb Q}$ is of general type and not the bottom intermediate field, it provides a polynomial $P$ over $\overline{\mathbb Q}$ outside the evaluation kernel of $`w`$. This polynomial vanishes at every tuple $y$ with coordinates in the designated exceptional field at $g$ and with evaluation kernel containing that of $`w`$. The size bound controls both total degree and coefficients.
 
 Let $C$ be the function supplied by the height dichotomy. The exact choices at lines 10–13 are
 
@@ -194,16 +194,16 @@ different coefficient fields is made.
 **Constructing the model and its integer relation certificates.**
 In [P.M73880 34–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73880.lean#L34-L61), the lemma
 `w539151` starts with a bounded-defect tuple $w:\sigma\to K$
-generating $K$ over $k_0$, with $K/k_0$ of general type.
+generating $K$ over $`k_0`$, with $K/k_0$ of general type.
 Let $e:\operatorname{Fin}(|\sigma|)\simeq\sigma$.
 The first construction supplies $E$, $j:E\to K$ and $x$
 with $j\circ x=w\circ e$ and $\mathbb Q(x)=E$.
-Apply the coordinate-basis lemma to $w\circ e$ over $k_0$;
+Apply the coordinate-basis lemma to $w\circ e$ over $`k_0`$;
 write its basis as $w\circ e\circ T$ for
 $T:\operatorname{Fin}(n)\to\operatorname{Fin}(|\sigma|)$.
 The basis is independent, so $T$ is injective and $n\le|\sigma|$.
 
-The size hypothesis on $w$ gives both $|\sigma|\le g$ and
+The size hypothesis on $`w`$ gives both $|\sigma|\le g$ and
 the bounded evaluation-ideal predicate at $g$.
 The coordinate-size-and-ideal input is the third implication of
 `w511577` in [P.M89610 56–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L56-L57).
@@ -213,7 +213,7 @@ $$
 |\sigma|+n\le 2g.
 $$
 
-The proof enlarges the bounded-defect budget of $w$ from $g$
+The proof enlarges the bounded-defect budget of $`w`$ from $g$
 to $g+g$, and supplies the independence of the selected basis,
 the inclusion of its range in the full coordinate range,
 and algebraicity of every $w_{e(l)}$ over the selected basis field.
@@ -248,8 +248,8 @@ Thus every $x_l$ has the required bounded algebraic description
 relative to $x\circ T$.
 
 **Why the same positions give a basis over the rationals.**
-In $K$, the image $j\circ x\circ T$ is independent over $k_0$.
-Restrict scalars from $k_0$ to $\mathbb Q$ and use the
+In $K$, the image $j\circ x\circ T$ is independent over $`k_0`$.
+Restrict scalars from $`k_0`$ to $\mathbb Q$ and use the
 injectivity of $j$ to get independence of $x\circ T$ over $\mathbb Q$.
 To show that this independent tuple is a transcendence basis of
 $E/\mathbb Q$, the source shows that every $x_l$ is algebraic
@@ -277,10 +277,10 @@ and $j(x_l)=w_{e(l)}$.
 Therefore $k_0(j(E))=K$ by the original generation hypothesis.
 Moreover
 
-$$
+```math
 \operatorname{trdeg}_{k_0}K
 =n=\operatorname{trdeg}_{\mathbb Q}E,
-$$
+```
 
 because the selected positions are transcendence bases over
 the respective fields. These facts verify exactly the
@@ -293,20 +293,20 @@ transcendence degrees.
 **Allowing an ambient field and transporting rational relations.**
 The lemma `v452872` in
 [P.M73880 63–89](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73880.lean#L63-L89)
-does not require $w$ to generate its ambient $K$.
+does not require $`w`$ to generate its ambient $K$.
 It instead sets $A=k_0(w)$ and regards each coordinate as an
 element $u_i\in A$. Its inclusion $A\to K$ is injective.
 The intermediate-field lifting identity proves $k_0(u)=A$;
 compatibility of evaluation with the inclusion gives
 $I_{k_0}(u)=I_{k_0}(w)$.
-Thus the bounded-defect predicate for $w$ is also valid for $u$.
+Thus the bounded-defect predicate for $`w`$ is also valid for $u$.
 The previous model lemma applies to $u$, using the general-type
 hypothesis on $A/k_0$ rather than on the ambient $K/k_0$.
 
 The assumption $A\ne k_0$ ensures that the selected basis is
 not empty. If $n=0$, its basis property would make $A/k_0$
-algebraic. Since $k_0$ is algebraically closed, every element
-of $A$ would lie in the image of $k_0$, making $A$ the bottom
+algebraic. Since $`k_0`$ is algebraically closed, every element
+of $A$ would lie in the image of $`k_0`$, making $A$ the bottom
 intermediate field. This contradicts the hypothesis.
 Accordingly the source writes the length as $n'+1$.
 The new basis is independent in the ambient $K$ by injectivity
@@ -319,7 +319,7 @@ $I_{k_0}(w)\subseteq I_{k_0}(y)$, and a characteristic-zero
 field $F$ with homomorphism $\varphi:F\to k_0$.
 Assume the lifted tuple $y'$ satisfies $\varphi\circ y'=y\circ e$.
 For $P\in\mathbb Q[X_{\operatorname{Fin}(|\sigma|)}]$ with
-$P(x)=0$, first map its coefficients into $k_0$ and rename
+$P(x)=0$, first map its coefficients into $`k_0`$ and rename
 the variables by $e$:
 
 $$
@@ -344,7 +344,7 @@ In [P.M73880 91–110](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631
 $f:\operatorname{Fin}(n+1)\to\sigma$ and $|\sigma|\le b$.
 Independence implies injectivity of $f$, hence
 $n+1\le|\sigma|\le b$.
-The ideal $I_{k_0}(w)$ is prime, being the kernel of evaluation
+The ideal $`I_{k_0}(w)`$ is prime, being the kernel of evaluation
 into a field.
 The first prime-ideal product clause of the tuple-and-ideal
 closure input, [P.M89610 52–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L52-L53),
@@ -372,7 +372,7 @@ $$
 In the exceptional-relation case the input gives a nonzero
 integer polynomial $H$ with the bounded integer predicate
 at $b$ and $H(y\circ f)=0$.
-The integer-to-$k_0$ coefficient map is injective, so the
+The integer-to-$`k_0`$ coefficient map is injective, so the
 mapped $Q$ remains nonzero.
 The polynomial-closure clause of
 [P.M89610 29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L29-L29) bounds its size by $b+2$.
@@ -399,8 +399,8 @@ Evaluating at the constant tuple with value $a+1$ gives $-1$,
 which proves $Q\ne0$ in the source.
 At $y\circ f$ the value of $X_0$ is $a$, so the polynomial vanishes.
 
-For either choice, $\operatorname{rename}_f Q$ is outside
-$I_{k_0}(w)$: otherwise evaluation on $w\circ f$ would vanish,
+For either choice, $`\operatorname{rename}_f Q`$ is outside
+$`I_{k_0}(w)`$: otherwise evaluation on $w\circ f$ would vanish,
 and algebraic independence would imply $Q=0$.
 Injective renaming preserves the size predicate at $U(2,b)$.
 The common-polynomial divisibility clause now gives a
@@ -414,7 +414,7 @@ the auxiliary $Q$ and the quotient $R$ may depend on $y$.
 
 In [P.M73880 112–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73880.lean#L112-L118),
 `w086941` takes the exceptional field at $g$ itself
-as the number field $F$, and its inclusion into $k_0$
+as the number field $F$, and its inclusion into $`k_0`$
 as the map $\varphi$.
 The number-field property and the degree and discriminant
 bounds are obtained from the earlier exceptional-field result
@@ -442,8 +442,8 @@ $$
 
 where $h_{\mathrm{norm}}$ denotes original `v154339`.
 The numerator is nonnegative and the finite degree is at least
-one. Hence $\operatorname{Height.logHeight}_1(x)\le c$
-implies $h_{\mathrm{norm}}(\varphi(x))\le c$.
+one. Hence $`\operatorname{Height.logHeight}_1(x)\le c`$
+implies $`h_{\mathrm{norm}}(\varphi(x))\le c`$.
 The exceptional-number implication of `v952775` at $c$
 and the growth monotonicity comparison give the
 exceptional-number predicate at $U(1,c)$ for $\varphi(x)$.
@@ -457,7 +457,7 @@ The original count bound gives $|\sigma|\le h$, and the
 degree and discriminant bounds $U(1,g)\le h$ allow the
 height input at $h$ for the number field $F$.
 For a tuple $y$ in the exceptional field at $g$ with kernel
-containing that of $w$, lift its coordinates at the positions
+containing that of $`w`$, lift its coordinates at the positions
 $e(i)$ into $F$. The previous rational-kernel argument
 establishes the required inclusion for the lifted tuple.
 
@@ -475,7 +475,7 @@ Its image is $y(e(T(0)))$, giving exactly the second
 exceptional case of `v122109` with $f=e\circ T$.
 Both branches therefore establish vanishing of the polynomial
 already chosen at $b$, with size at most $U(4,b)$ and
-nonvanishing at $w$.
+nonvanishing at $`w`$.
 
 See the [reading rational model constructions](../../Edition/P/UniformPoints/R/RationalModelsAndExceptionalLoci.lean#L20-L67),
 [transport of relations](../../Edition/P/UniformPoints/R/RationalModelsAndExceptionalLoci.lean#L69-L95),

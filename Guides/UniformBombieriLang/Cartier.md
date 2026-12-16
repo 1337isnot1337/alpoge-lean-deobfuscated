@@ -27,10 +27,10 @@ The vector $B$ is a column and $u^{\mathsf T}$ is a row, so their product has th
 No invertibility of $c$ is needed.
 Indeed the two factors
 
-$$
+```math
  L=\begin{pmatrix}cI&B\\0&c\end{pmatrix},
  \qquad R=\begin{pmatrix}A&0\\u^{\mathsf T}&1\end{pmatrix}
-$$
+```
 
 have product $M$.
 The upper left block is $cIA+Bu^{\mathsf T}$.
@@ -77,9 +77,9 @@ The full derivation frame includes derivations dual to the base coordinates.
 Suppose the columns corresponding to those coordinates are the corresponding columns of the identity matrix.
 After partitioning rows and columns into base and relative indices, the full Jacobian has the form
 
-$$
+```math
  \begin{pmatrix}I&B\\0&A\end{pmatrix}.
-$$
+```
 
 Its determinant is precisely $\det A$.
 The unspecified upper right block places no restriction on the derivatives of the relative coordinates in the base directions.
@@ -90,12 +90,12 @@ The identity permits a change of the relative coordinates while retaining the sa
 
 [P.M09547, lines 9–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09547.lean#L9-L17); [reading edition](../../Edition/P/AdditionalResults/H/HomogeneousPolynomialMultipliers.lean#L15-L23). Declaration w239670.
 
-Let $P$ be a multivariate polynomial over the coefficient field and $f$ a tuple in the extension field.
+Let $P$ be a multivariate polynomial over the coefficient field and $`f`$ a tuple in the extension field.
 For a derivation $\delta$ over the coefficient field, the source proves the evaluation chain rule
 
-$$
+```math
  \delta(P(f))=\sum_i(\partial_iP)(f)\,\delta(f_i).
-$$
+```
 
 For a constant polynomial both sides vanish since $\delta$ annihilates the coefficients.
 For a sum, evaluation and the two derivative operations are additive.
@@ -108,11 +108,11 @@ $$
 On the right, $\partial_i(X_jP)$ is the sum of $X_j\partial_iP$ and the contribution $P$ when $i=j$.
 The sum of contributions of the latter kind is exactly $\delta(f_j)P(f)$.
 The other summands equal $f_j\delta(P(f))$ by the induction hypothesis.
-This establishes the chain rule by polynomial induction without assuming algebraic independence of $f$.
+This establishes the chain rule by polynomial induction without assuming algebraic independence of $`f`$.
 
 [P.M09547, lines 18–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09547.lean#L18-L25); [reading edition](../../Edition/P/AdditionalResults/H/HomogeneousPolynomialMultipliers.lean#L24-L31). Declaration v111333.
 
-Introduce an indeterminate $T$ and replace each coordinate $f_i$ by $f_iT$.
+Introduce an indeterminate $T$ and replace each coordinate $`f_i`$ by $f_iT$.
 For each monomial $X^\alpha$, evaluation at this tuple is $f^\alpha T^{|\alpha|}$.
 Its coefficient of $T^n$ is $f^\alpha$ if $|\alpha|=n$, and zero otherwise.
 The homogeneous component $(X^\alpha)_n$ has the same two cases.
@@ -128,7 +128,7 @@ It does not require $Q$ itself to be homogeneous.
 
 [P.M09547, lines 27–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09547.lean#L27-L43); [reading edition](../../Edition/P/AdditionalResults/H/HomogeneousPolynomialMultipliers.lean#L33-L49). Declaration w424390.
 
-Now the extension has characteristic zero and the augmented Wronskian of $f$ is nonzero.
+Now the extension has characteristic zero and the augmented Wronskian of $`f`$ is nonzero.
 The claim is that a homogeneous polynomial $P$ satisfying $P(f)=0$ is itself zero.
 The source inducts on the homogeneous degree $n$.
 In degree zero the polynomial is constant.
@@ -152,7 +152,7 @@ $$
  \sum_i D_j(f_i)v_i=0.
 $$
 
-Taken together, these equations assert that the augmented Wronskian matrix annihilates $v$.
+Taken together, these equations assert that the augmented Wronskian matrix annihilates $`v`$.
 The determinant hypothesis implies that this matrix has trivial kernel.
 It follows that every $v_i=0$.
 Each formal partial derivative $\partial_iP$ is homogeneous of the preceding degree, with the zero polynomial allowed.
@@ -169,36 +169,36 @@ This is why the homogeneous relation is constructed before specialization.
 
 [P.M09547, lines 44–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09547.lean#L44-L65); [reading edition](../../Edition/P/AdditionalResults/H/HomogeneousPolynomialMultipliers.lean#L50-L71). Declaration w514916, first part.
 
-The relative coordinate tuple $y$ is a transcendence basis of size $r$ over $\Omega$.
+The relative coordinate tuple $y$ is a transcendence basis of size $r$ over $`\Omega`$.
 Take the $r+1$ elements $g_i=f_iT$ of the polynomial ring $R[T]$.
 If a multivariate polynomial $Q$ satisfies $Q(g)=0$, then every homogeneous component satisfies $Q_n(f)=0$ by the coefficient identity.
 The preceding result gives $Q_n=0$ for each $n$.
 A polynomial is the finite sum of its homogeneous components, hence $Q=0$.
-This proves algebraic independence of the tuple $g$ over $\Omega$.
+This proves algebraic independence of the tuple $g$ over $`\Omega`$.
 
 Adjoining one indeterminate increases the transcendence degree from $r$ to $r+1$.
 The independent tuple $g$ has exactly that cardinality.
 It is therefore a transcendence basis.
 In particular the element $dT^\ell$, for $d\in R$, is algebraic over the algebra generated by $g$.
 
-Let $V$ be the specified $\Omega$-subspace containing every $f_i$.
+Let $`V`$ be the specified $`\Omega`$-subspace containing every $`f_i`$.
 The filtration is encoded by the subalgebra
 
-$$
+```math
  S=\{A\in R[T]:[T^n]A\in V^n\text{ for all }n\}.
-$$
+```
 
-Here powers of $V$ are subspace products.
+Here powers of $`V`$ are subspace products.
 The coefficient of a sum belongs to the appropriate power because that power is a subspace.
 For multiplication the convolution formula is
 
-$$
+```math
  [T^n](AB)=\sum_{i+j=n}([T^i]A)([T^j]B).
-$$
+```
 
 Every summand lies in $V^iV^j=V^n$.
 The finite sum also lies in $V^n$.
-A constant from $\Omega$ belongs to $S$ because only the coefficient of degree zero can be nonzero, and it belongs to $V^0$.
+A constant from $`\Omega`$ belongs to $S$ because only the coefficient of degree zero can be nonzero, and it belongs to $V^0$.
 These closure facts give the subalgebra structure.
 Each $f_iT$ belongs to $S$ by $f_i\in V$.
 If $d\in V^\ell$, the monomial $dT^\ell$ belongs to $S$ as well.
@@ -214,7 +214,7 @@ $$
  dT^\ell A=Q(g)\ne0
 $$
 
-for a polynomial $Q$ over $\Omega$.
+for a polynomial $Q$ over $`\Omega`$.
 The representation on the right is the evaluation description of the algebra generated by $g$.
 Since the product is nonzero, $A\ne0$.
 By the preceding subalgebra inclusion, $A\in S$.
@@ -236,10 +236,10 @@ We have obtained a homogeneous multiplier relation with the exact filtration bou
 
 This wrapper supplies the homogeneous-multiplier assertion w859282, stated in [P.M69038, lines 59–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L59-L60).
 The relative transcendence basis is already part of the frame data.
-For the selected tuple $f=x\circ I$, every entry is in the span $V$ of the generating family $x$.
+For the selected tuple $f=x\circ I$, every entry is in the span $`V`$ of the generating family $x$.
 The nonzero determinant and the specified nonzero $d\in V^\ell$ provide the remaining hypotheses.
 No extra bound on $\ell'$ is asserted at this point.
-The eventual bound involving $p$ will follow by first fixing the characteristic-zero witnesses.
+The eventual bound involving $`p`$ will follow by first fixing the characteristic-zero witnesses.
 
 ### Iterating the filtration certificate
 
@@ -251,7 +251,7 @@ $$
  TV^{N+c}\subseteq W^eV^N.
 $$
 
-For every $s$ and $n\ge N$, the iterated certificate is
+For every $`s`$ and $n\ge N$, the iterated certificate is
 
 $$
  T^sV^{n+sc}\subseteq W^{es}V^n.
@@ -282,8 +282,8 @@ $$
 
 Each power belongs to the corresponding subspace power, and the finite product combines the exponents additively.
 The empty product is the unit in $V^0$.
-For the next lemma specialize $T$ to $\operatorname{span}_\Omega\{\theta\}$.
-Suppose $J=es+1$, $N\le J$, $w\in W$, and $v\in V^{J+sc}$.
+For the next lemma specialize $T$ to $`\operatorname{span}_\Omega\{\theta\}`$.
+Suppose $J=es+1$, $N\le J$, $`w\in W`$, and $v\in V^{J+sc}$.
 The preceding iteration gives
 
 $$
@@ -291,12 +291,12 @@ $$
 $$
 
 Multiplying by $w$ gives $w\theta^s v\in W^{es+1}V^J=W^JV^J$.
-For any $\eta$, the element $\eta^J$ belongs to $\operatorname{span}_\Omega\{\eta\}^J$.
+For any $\eta$, the element $\eta^J$ belongs to $`\operatorname{span}_\Omega\{\eta\}^J`$.
 Therefore
 
-$$
+```math
  \eta^Jw\theta^s v\in(\operatorname{span}_\Omega\{\eta\}WV)^J.
-$$
+```
 
 The exponent of $W$ is exactly $J$ because of the single extra factor $w$.
 
@@ -320,7 +320,7 @@ The complementary exponents are chosen relative to $q$, and the same total degre
 
 In the application the Frobenius exponent is $p=q+1$; the auxiliary lemma itself only assumes the following operator identities for the natural number $q$.
 The operator $C$ is additive and satisfies $C(a^{q+1}b)=aC(b)$.
-The monomial evaluation rule in the relative tuple $u$ gives $\phi(c)$ at the exponent vector with all coordinates $q$ and zero at the other representatives with coordinates between zero and $q$.
+The monomial evaluation rule in the relative tuple $u$ gives $`\phi(c)`$ at the exponent vector with all coordinates $q$ and zero at the other representatives with coordinates between zero and $q$.
 For arbitrary natural exponents $n_i$, write
 
 $$
@@ -335,7 +335,7 @@ $$
 
 Semilinearity pulls out the first factor with exponent one.
 Consequently if any remainder $r_i\ne q$, the image is zero.
-For the particular tuple whose exponents are all $q$, the value is exactly $\phi(c)$.
+For the particular tuple whose exponents are all $q$, the value is exactly $`\phi(c)`$.
 The distinction is between a remainder condition on arbitrary exponents and an exact evaluation on the chosen representatives.
 
 [P.M35207, lines 98–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L98-L129); [reading edition](../../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L103-L134). Declaration v122109.
@@ -349,7 +349,7 @@ $$
  cP(f)\left(\prod_b f_b^{q-\beta_b}\right)f_0^{r+1}.
 $$
 
-The total exponent of $f_0$ after substituting $f_i=f_0u_i$ is
+The total exponent of $`f_0`$ after substituting $f_i=f_0u_i$ is
 
 $$
  |\gamma|+\sum_b(q-\beta_b)+r+1=(r+1)(q+1).
@@ -389,24 +389,24 @@ Homogeneity is what makes the latter sufficient to distinguish all support expon
 [P.M69038, lines 10–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69038.lean#L10-L23) defines the original certificate w558391 and the spaces w467740.
 
 Return to the relative tuple $y$, indexed by $\kappa$, and the finite family $x$ in $R$.
-Write $V=\operatorname{span}_\Omega\{x_i\}$ and $W=\operatorname{span}_\Omega\{W_D(x\circ I)\}$, where $I$ runs over all augmented tuples of indices.
-The certificate requires $\{1\}\cup\operatorname{range}(y)\subseteq\operatorname{range}(x)$.
-It also requires that $x$ generate $R$ as a field over $\Omega$, that $\theta\ne0$,
+Write $`V=\operatorname{span}_\Omega\{x_i\}`$ and $`W=\operatorname{span}_\Omega\{W_D(x\circ I)\}`$, where $I$ runs over all augmented tuples of indices.
+The certificate requires $`\{1\}\cup\operatorname{range}(y)\subseteq\operatorname{range}(x)`$.
+It also requires that $x$ generate $R$ as a field over $`\Omega`$, that $\theta\ne0$,
 that $e>0$, and that the following inclusion hold.
 
-$$
+```math
  \operatorname{span}_\Omega\{\theta\}V^{N+e(r+1)+1}\subseteq W^eV^N.
-$$
+```
 
 The family $x$ itself is finite; the space $W$ is finite-dimensional because the augmented index tuples form a finite set.
 For natural indices $a,w$, the associated space is
 
-$$
+```math
  E_{a,w}=\operatorname{span}_\Omega\{\theta^a\}W^wV^{a-w(r+1)}.
-$$
+```
 
 The subtraction in this definition is natural-number subtraction.
-In the application below, $a=r+2$ and $w=1$, so the exponent of $V$ is exactly one.
+In the application below, $a=r+2$ and $w=1$, so the exponent of $`V`$ is exactly one.
 
 [P.M35207, lines 132–165](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L132-L165); [reading edition](../../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L137-L170). Declaration v537254.
 
@@ -419,7 +419,7 @@ $$
 $$
 
 The other numerical assumptions are $N\le J$ and $\ell\le aj$.
-Choose $s$ so that $aj=\ell+s$.
+Choose $`s`$ so that $aj=\ell+s$.
 Substitution into the equality for $J+e\ell$ gives $J=es+1$ by cancellation.
 Let $P$ be a nonzero homogeneous polynomial of degree $n=m\ell+\ell'<q+1$.
 The input relation is $dd'=P(f)$ with $d'\in V^{\ell'}$.
@@ -460,7 +460,7 @@ $$
 Only identities of nonnegative exponents are used; no inverse of $\theta$ is needed here.
 The equation for $J$ supplies exactly the exponent of the first factor.
 
-Take $v\in V$, $w\in W$, and a tuple $f$ with entries in $V$.
+Take $v\in V$, $`w\in W`$, and a tuple $`f`$ with entries in $`V`$.
 The normalized determinant is assumed to satisfy $w=f_0^{r+1}\omega$.
 The product
 
@@ -469,7 +469,7 @@ $$
 $$
 
 belongs to $V^{\ell'+(q+1)+\sum_i(q-\beta_i)}$.
-Indeed each factor is in its designated power of $V$, and subspace multiplication adds exponents.
+Indeed each factor is in its designated power of $`V`$, and subspace multiplication adds exponents.
 By the first numerical identity this is $V^{J+sc_0}$.
 Apply v509008 with $\eta=\theta^a$ and the given $w$.
 The resulting element
@@ -478,9 +478,9 @@ $$
  (\theta^a)^J w\theta^s b
 $$
 
-belongs to $(\operatorname{span}_\Omega\{\theta^a\}WV)^J$.
-Multiplying it by the generator $\theta^{m\ell}d$ places it in the required product with the singleton span.
-Finally multiply by the scalar $P_\beta^{-1}$.
+belongs to $`(\operatorname{span}_\Omega\{\theta^a\}WV)^J`$.
+Multiplying it by the generator $`\theta^{m\ell}d`$ places it in the required product with the singleton span.
+Finally multiply by the scalar $`P_\beta^{-1}`$.
 Scalar multiplication preserves that product subspace, and the inverse exists because $\beta$ belongs to the support.
 Thus the explicit witness is
 
@@ -514,12 +514,12 @@ By v122109 its image is $f_0^{r+1}\phi(cP_\beta^{-1}P_\beta)$.
 The coefficient cancellation gives $\phi(cP_\beta^{-1}P_\beta)=\phi(c)$.
 After putting back the factors pulled outside the operator, we obtain
 
-$$
+```math
  C_1(cg)=\theta^a v\,\omega f_0^{r+1}\phi(c)
         =C_1(cY)\,\theta^a wv.
-$$
+```
 
-The proof rewrites the powers and rearranges the remaining field multiplication; it does not use linearity of the Cartier operator over $\Omega$.
+The proof rewrites the powers and rearranges the remaining field multiplication; it does not use linearity of the Cartier operator over $`\Omega`$.
 The semilinearity is the reason for the exponent $q+1$ on the factor $\theta^av$.
 Both the filtration membership of $g$ and the equality for every $c$ are part of the conclusion.
 
@@ -539,7 +539,7 @@ For zero in the span, choose the witness zero.
 For the sum of two elements with witnesses $g_1,g_2$, take $g_1+g_2$ in $\Theta$.
 Additivity gives $C(c(g_1+g_2))=C(cY)(h_1+h_2)$.
 For a scalar multiple $bh$ with $b\in\Omega$, take $b^{q+1}g$ rather than $bg$.
-The witness belongs to $\Theta$ since that is an $\Omega$-subspace.
+The witness belongs to $\Theta$ since that is an $`\Omega`$-subspace.
 The semilinearity and commutativity of multiplication give
 
 $$
@@ -547,7 +547,7 @@ $$
 $$
 
 Span induction now proves the existential assertion for every $h$ in the target space.
-The scalar lift of the witness is essential: ordinary $\Omega$-linearity of $C$ is not an assumption.
+The scalar lift of the witness is essential: ordinary $`\Omega`$-linearity of $C$ is not an assumption.
 
 [P.M56365, lines 7–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M56365.lean#L7-L17); [reading edition](../../Edition/P/AdditionalResults/C/CartierOperatorChangeOfCoordinates.lean#L12-L22). Declaration w683317.
 
@@ -560,7 +560,7 @@ $$
 $$
 
 Distributivity and additivity of $C_1$ prove additivity of $C$.
-The base field has characteristic $p$ and the extension has characteristic $p$ by the injective algebra map.
+The base field has characteristic $`p`$ and the extension has characteristic $`p`$ by the injective algebra map.
 For $a,b$ in the extension,
 
 $$
@@ -569,12 +569,12 @@ $$
 $$
 
 To verify the monomial axiom in the new tuple, use the determinant-weighted monomial identity w223089 with the original dual frame and original Cartier axioms.
-For an exponent vector $\alpha$ in $\{0,\ldots,p-1\}^{|\sigma|}$ it gives
+For an exponent vector $\alpha$ in $`\{0,\ldots,p-1\}^{|\sigma|}`$ it gives
 
-$$
+```math
  C_1\left(\omega\prod_i h_i^{\alpha_i}\right)
   =\begin{cases}\omega&\text{if every }\alpha_i=p-1,\\0&\text{otherwise}.\end{cases}
-$$
+```
 
 Division by the nonzero determinant proves the corresponding normalized monomial axiom for $C$.
 The generation clause for the new tuple follows from w839729 with the old generation axiom and the new semilinearity and monomial axiom.
@@ -589,10 +589,10 @@ Take the new tuple to be the concatenation of $t$ and $f_i/f_0$ for the relative
 The relative part of its Jacobian is the ratio Jacobian used in w999414.
 By w325159 its determinant is also the determinant $\omega$ of the full Jacobian.
 Consequently the augmented determinant using only the relative derivations is $f_0^{r+1}\omega$.
-When it is nonzero, both $f_0$ and $\omega$ are nonzero.
+When it is nonzero, both $`f_0`$ and $\omega$ are nonzero.
 The preceding coordinate-change theorem is therefore applicable with unchanged base coordinates.
 
-[P.M32608, lines 13–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L13-L25) states the predicate w813283 and the characteristic-$p$ key theorem w369628.
+[P.M32608, lines 13–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L13-L25) states the predicate w813283 and the characteristic-$`p`$ key theorem w369628.
 
 For subspaces $\Theta,F$, put $Y=\prod_i y_i^{p-1}$.
 The predicate w813283 is
@@ -604,8 +604,8 @@ $$
 
 The related predicate w446596 also requires $C_1(g)\in F$ for every $g\in\Theta$.
 The key theorem proves the first predicate, w813283, and does not claim the additional containment required by w446596.
-The setting w309057 quantifies over a prime $p$, a perfect base field $k$ of characteristic $p$, and a compatible tower $k\subseteq\Omega\subseteq R$.
-It includes the coordinate frame on $\Omega$ for $t$ and the full coordinate frame on $R$ for $(t,y)$.
+The setting w309057 quantifies over a prime $`p`$, a perfect base field $k$ of characteristic $`p`$, and a compatible tower $k\subseteq\Omega\subseteq R$.
+It includes the coordinate frame on $`\Omega`$ for $t$ and the full coordinate frame on $R$ for $(t,y)$.
 The additive operator $C_1$ is assumed to satisfy the full Cartier property for that concatenated tuple.
 Besides the certificate, the key theorem assumes $a=r+2$, $m=ea+1$, $p=mj+1$, and $J+e\ell=eaj+1$.
 Its inequalities are $N\le J$, $0<J$, and $\ell\le aj$.
@@ -615,19 +615,19 @@ These relations are required only for the nonzero Wronskians.
 
 [P.M65332, lines 16–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M65332.lean#L16-L44); [reading edition](../../Edition/P/AdditionalResults/K/KeyVanishingFromWronskian.lean#L21-L49). Declaration v233583, proving w369628.
 
-The proof obtains a Cartier operator on $\Omega$ for the base tuple by w023119.
+The proof obtains a Cartier operator on $`\Omega`$ for the base tuple by w023119.
 Write $q=mj$, so $p=q+1$.
 With the specified value of $a$, the space $E=E_{a,1}$ becomes
 
-$$
+```math
  E=\operatorname{span}_\Omega\{\theta^a\}WV
   =\operatorname{span}_\Omega\{\theta^aW_D(x\circ I)x_i:I,i\}.
-$$
+```
 
 The equality follows by rewriting the product of spans as the span of products.
 In particular it does not require that the listed products be linearly independent.
-The witness space is $E^J\operatorname{span}_\Omega\{\theta^{m\ell}d\}$.
-By lead, it is enough to prove the identity for each displayed generator of $E$.
+The witness space is $`E^J\operatorname{span}_\Omega\{\theta^{m\ell}d\}`$.
+By lead, it is enough to prove the identity for each displayed generator of $`E`$.
 Fix $I,i$ and put $w=W_D(x\circ I)$ and $v=x_i$.
 
 If $w=0$, the generator $\theta^awv$ is zero.
@@ -637,14 +637,14 @@ No homogeneous relation is invoked in this case.
 If $w\ne0$, the supplied hypothesis gives $\ell',d',P$ for this $I$.
 With $f=x\circ I$, w083681 gives $f_0\ne0$.
 The full-frame comparison w678040 gives $w=f_0^{r+1}\omega$ with $\omega\ne0$.
-Change the full Cartier coordinates to $(t,(f_i/f_0)_i)$ by w683317.
-The base tuple has not changed, so w392675 expresses the relative monomial rules for both operators in terms of the same base operator on $\Omega$.
-Thus the value $\phi(c)$ in the new relative top-monomial rule is $C_1(cY)$ for the original operator.
-Every $f_i$ and $v$ belongs to $V$ by the span definition, and $w\in W$ by its own index tuple.
-The normalized identity for $f$ follows by multiplying the ratio by $f_0$.
+Change the full Cartier coordinates to $`(t,(f_i/f_0)_i)`$ by w683317.
+The base tuple has not changed, so w392675 expresses the relative monomial rules for both operators in terms of the same base operator on $`\Omega`$.
+Thus the value $`\phi(c)`$ in the new relative top-monomial rule is $`C_1(cY)`$ for the original operator.
+Every $`f_i`$ and $`v`$ belongs to $`V`$ by the span definition, and $`w\in W`$ by its own index tuple.
+The normalized identity for $`f`$ follows by multiplying the ratio by $`f_0`$.
 The certificate inclusion, with its exponent reassociated, is the one required by v537254.
 That lemma supplies the desired witness for the fixed generator.
-Applying the span lemma proves w813283 for the target $E$ and witness space $E^J\operatorname{span}_\Omega\{\theta^{m\ell}d\}$.
+Applying the span lemma proves w813283 for the target $`E`$ and witness space $`E^J\operatorname{span}_\Omega\{\theta^{m\ell}d\}`$.
 
 ### Specialization of determinants and homogeneous relations
 
@@ -682,7 +682,7 @@ $$
 
 For the augmented Wronskian, assume every value $f_b$ lies in the valuation ring.
 Assume also each old derivation maps integral elements to integral elements and its residue agrees there with the new operator.
-In the value row all entries are integral by the hypothesis on $f$.
+In the value row all entries are integral by the hypothesis on $`f`$.
 In each derivative row integrality follows from the preservation condition on the corresponding derivation.
 After reduction, an entry in the value row is $\bar f_b$.
 An entry in a derivative row is $\overline{D_i(f_b)}=\bar D_i(\bar f_b)$.
@@ -712,7 +712,7 @@ $$
 For an exponent $\alpha$ in the original support, its coefficient in $Q$ is $\overline{P_\alpha}$ by the coefficient formula for a finite sum of monomials.
 For an exponent not in the original support, the coefficient of $P$ is zero and its residue is zero.
 The coefficient of $Q$ there is also zero.
-Hence $\operatorname{coeff}_\alpha Q=\overline{\operatorname{coeff}_\alpha P}$ for every exponent, whether or not it belongs to the support.
+Hence $`\operatorname{coeff}_\alpha Q=\overline{\operatorname{coeff}_\alpha P}`$ for every exponent, whether or not it belongs to the support.
 The support can shrink, since a nonzero integral coefficient may have zero residue.
 
 To prove compatibility of evaluation, expand $P(x)$ as a sum over the original support.
@@ -742,10 +742,10 @@ Eventual integrality of a nonzero element alone would not suffice.
 
 For a singleton subspace $\Omega a$, the finite-generation reduction theorem gives eventual equality
 
-$$
+```math
  \mathcal R(\operatorname{span}_\Omega\{a\})
      =\operatorname{span}_{\bar\Omega}\{\bar a\}.
-$$
+```
 
 Here equality is eventual with respect to the prime filter, and is uniform in the compatible residue-ring structure at those primes.
 For a finite family $x$ and $V=\operatorname{span}_\Omega\operatorname{range}(x)$, its image family is $\bar x$.
@@ -789,12 +789,12 @@ Thus $Q$ is homogeneous of the same degree $n$.
 The element $\overline{d'}$ belongs to $\mathcal R(V^{\ell'})=\bar V^{\ell'}$.
 Since both $d$ and $d'$ are integral, reduce their product identity to obtain
 
-$$
+```math
  \bar d\,\overline{d'}=\overline{dd'}
    =\overline{P(x\circ I)}=Q(\bar x\circ I).
-$$
+```
 
-This is the exact relation needed in the key theorem, with its degree strictly less than $p$.
+This is the exact relation needed in the key theorem, with its degree strictly less than $`p`$.
 The argument does not claim that all original nonzero coefficients remain nonzero; one selected coefficient is enough.
 
 ### The characteristic-zero certificate implies the eventual key assertion
@@ -809,19 +809,19 @@ Its conclusion is the predicate specified for that prime, operator and index.
 In w449706 the specified predicate is w813283 with witness space $\mathcal R(E)^J\mathcal R(K)$ and target $\mathcal R(E)$.
 The conclusion w197272 uses $N_0=e\ell$, not the original certificate parameter $N$.
 It starts with $E=E_{r+2,1}$ and a nonzero $d\in V^{m\ell}$ such that $\theta^{m\ell}d\in K$.
-Here $K$ denotes an $\Omega$-subspace of $R$, not a coefficient field.
+Here $K$ denotes an $`\Omega`$-subspace of $R$, not a coefficient field.
 
 [P.M90873, lines 96–115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L96-L115); [reading edition](../../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L102-L121). Declaration w067502, selection of frames and relations.
 
-The field $\Omega$ is finitely generated over the algebraic closure of the rationals.
+The field $`\Omega`$ is finitely generated over the algebraic closure of the rationals.
 The analytic relative frame includes finite generation of $R/\Omega$.
 By transitivity $R$ is finitely generated over the same base.
 Apply w510753 to the two extensions to obtain the regular-extension data used by the residue system.
-The analytic frame existence input w846000 gives a frame $D_0$ on $\Omega$ for the base tuple $t$.
+The analytic frame existence input w846000 gives a frame $D_0$ on $`\Omega`$ for the base tuple $t$.
 The tower transcendence-basis result gives the concatenated tuple $(t,y)$ as a transcendence basis of $R$ over the base.
 Apply the same existence input to obtain a full frame $D'$ on $R$ for that tuple.
 The frame restriction input w243048 applies to the inclusion of the relative-coordinate summand in the full index set.
-Every full index outside that summand is a base-coordinate index; its corresponding element is the image of a coordinate $t_i$ of $\Omega$.
+Every full index outside that summand is a base-coordinate index; its corresponding element is the image of a coordinate $t_i$ of $`\Omega`$.
 The condition in the restriction input thus holds on all indices outside the image.
 It gives
 
@@ -846,8 +846,8 @@ The order of choices matters: the witnesses are obtained in characteristic zero 
 
 The Wronskian span $W$ is finitely generated, since its displayed generating family is finite.
 Unfold w449706 and w820043, and intersect the finite family of eventual conditions used in w067502.
-The first group consists of the simultaneous relation assertions, the residue-field structure conditions for the base, $\Omega$ and $R$, and the compatibility conditions for their residue maps.
-The second group specializes the frame for $t$ on $\Omega$ and the full frame for $(t,y)$ on $R$.
+The first group consists of the simultaneous relation assertions, the residue-field structure conditions for the base, $`\Omega`$ and $R$, and the compatibility conditions for their residue maps.
+The second group specializes the frame for $t$ on $`\Omega`$ and the full frame for $(t,y)$ on $R$.
 The third group includes the bound
 
 $$
@@ -863,7 +863,7 @@ For its left side, specialize the product of the singleton span of $\theta$ and 
 Specialize that singleton span itself.
 For its right side, specialize the product $W^eV^N$, using finite generation of $W^e$.
 Specialize the power $W^e$ by the finite range of augmented determinants.
-To specialize $E$, use the product of $\operatorname{span}\{\theta^{r+2}\}W$ with the power $V^{(r+2)-(r+1)}$.
+To specialize $`E`$, use the product of $`\operatorname{span}\{\theta^{r+2}\}W`$ with the power $V^{(r+2)-(r+1)}$.
 Specialize the first two factors using the singleton span and the finite determinant family at power one.
 Finally specialize the singleton span of $\theta^{r+2}$ itself.
 Each condition is an eventual equality or structure assertion for fixed finite data.
@@ -899,9 +899,9 @@ $$
 Thus the reduced generating family of determinants is exactly the augmented determinant family of the reduced frame.
 Taking spans gives the equality needed to identify $\mathcal R(W)$ with the reduced determinant span, using the finite-family span theorem.
 
-[P.M90873, lines 139–147](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L139-L147); [reading edition](../../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L145-L153). The reduced certificate and the space $E$.
+[P.M90873, lines 139–147](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M90873.lean#L139-L147); [reading edition](../../Edition/P/AdditionalResults/R/ReductionOfDeterminantsAndSpans.lean#L145-L153). The reduced certificate and the space $`E`$.
 
-Put $V_p=\operatorname{span}_{\bar\Omega}\operatorname{range}(\bar x)$ and $W_p=\operatorname{span}_{\bar\Omega}\{W_{D_p}(\bar x\circ I)\}$.
+Put $`V_p=\operatorname{span}_{\bar\Omega}\operatorname{range}(\bar x)`$ and $`W_p=\operatorname{span}_{\bar\Omega}\{W_{D_p}(\bar x\circ I)\}`$.
 The reduced range still contains one and the range of $\bar y$.
 Indeed apply the residue function to the original range inclusion and use $\bar 1=1$.
 By finite-family specialization, the entries of $\bar x$ generate the residue field
@@ -911,22 +911,22 @@ The inequality $e>0$ is unchanged, since it is an inequality of natural numbers.
 For the inclusion of the certificate, apply monotonicity of residue-image spans to the original inclusion.
 By the left-side product and singleton equalities its reduced left side is
 
-$$
+```math
  \operatorname{span}_{\bar\Omega}\{\bar\theta\}
        V_p^{N+e(r+1)+1}.
-$$
+```
 
 By the right-side product and power equalities, and the reduced determinant-family equality, its right side is $W_p^eV_p^N$.
 These are all five clauses of the reduced certificate w558391.
 
-The specialization of $E$ is exact as well.
+The specialization of $`E`$ is exact as well.
 The three selected product and singleton equalities identify it with
 
-$$
+```math
  \mathcal R(E)=
    \operatorname{span}_{\bar\Omega}\{\overline{\theta^{r+2}}\}
         W_p V_p^{(r+2)-(r+1)}.
-$$
+```
 
 Integrality of $\theta$ gives $\overline{\theta^{r+2}}=\bar\theta^{r+2}$.
 The natural subtraction in the exponent of $V_p$ equals one.
@@ -950,10 +950,10 @@ Use the reduced certificate, the specialized base and full frames, the given red
 For a tuple whose reduced Wronskian is nonzero, rewrite it as the residue of the old Wronskian, then apply that assertion.
 The key theorem now supplies w813283 with target $\mathcal R(E)$ and witness space
 
-$$
+```math
  \mathcal R(E)^J\operatorname{span}_{\bar\Omega}
                    \{\bar\theta^{m\ell}\bar d\}.
-$$
+```
 
 The assumption $\theta^{m\ell}d\in K$ implies its residue lies in $\mathcal R(K)$ by the generator inclusion.
 Integrality of $\theta$ and $d$ identifies that residue with $\bar\theta^{m\ell}\bar d$.
@@ -972,16 +972,16 @@ The result is the key spanning step used later in the fibre-power argument.
 The preceding certificate and filtration statements concern one extension $R/\Omega$.
 To propagate the spans to several embeddings of $R$ into a common field $L$, the original proof introduces the product compatibility statement w743359.
 Its definition is [P.M32608 29–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L29-L31) ([reading 35–37](../../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L35-L37)).
-First the Cartier image lies in the product of the target submodules. To get equality with that product, multiply $G$ by a bounded power of the $k$-span of $1$ and the base coordinates, apply Cartier, then take the $\Omega$-span.
+First the Cartier image lies in the product of the target submodules. To get equality with that product, multiply $G$ by a bounded power of the $k$-span of $1$ and the base coordinates, apply Cartier, then take the $`\Omega`$-span.
 The latter uses the additional Cartier image condition on the original factor.
 Neither conclusion asserts that the Cartier operator is multiplicative.
 
 ### The coefficientwise Cartier expansion
 
-For [P.M99007 13–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L13-L35) ([reading 18–40](../../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L18-L40)), original w066486, write $t=(t_l)_{l\in\sigma}$ for the base tuple in $\Omega$ and $y=(y_j)_{j\in\tau}$ for the relative tuple in $R$.
-Let $\iota_i:R\to L$ be the given $\Omega$-embeddings, indexed by the finite set $I$.
+For [P.M99007 13–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L13-L35) ([reading 18–40](../../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L18-L40)), original w066486, write $`t=(t_l)_{l\in\sigma}`$ for the base tuple in $`\Omega`$ and $`y=(y_j)_{j\in\tau}`$ for the relative tuple in $R$.
+Let $\iota_i:R\to L$ be the given $`\Omega`$-embeddings, indexed by the finite set $I$.
 Use $C_0,C_R,C_L$ for the three specified Cartier operators, respectively on the tuples $t$, $(t,y)$ and $(t,\iota_i(y_j))_{i,j}$.
-All three have the same characteristic parameter $p$.
+All three have the same characteristic parameter $`p`$.
 The source assumes their Cartier properties, not an arbitrary family of additive maps.
 
 A multi-index $\gamma$ on the disjoint union $\sigma\sqcup\tau$ takes values in $\operatorname{Fin}(p)$.
@@ -998,7 +998,7 @@ The same expansion is made for every $i$.
 No compatibility among the chosen coefficients $h_i$ is required.
 
 Apply $\iota_i$ to each equality and multiply the resulting finite sums.
-Since each $\iota_i$ fixes $\Omega$, the base-coordinate monomials can be collected into one coefficient.
+Since each $\iota_i$ fixes $`\Omega`$, the base-coordinate monomials can be collected into one coefficient.
 An index for the resulting sum is a family $\Gamma=(\gamma_i)_{i\in I}$.
 For this family put
 
@@ -1014,8 +1014,8 @@ $$
 \prod_i\iota_i(g_i)=\sum_\Gamma H_\Gamma^p(a_\Gamma\cdot Y_\Gamma).
 $$
 
-Here the coefficient $a_\Gamma$ is in $\Omega$, whereas $H_\Gamma$ and $Y_\Gamma$ are in $L$.
-The factorization uses multiplicativity of the embeddings and of the $p$th power, before applying the Cartier operator.
+Here the coefficient $a_\Gamma$ is in $`\Omega`$, whereas $H_\Gamma$ and $Y_\Gamma$ are in $L$.
+The factorization uses multiplicativity of the embeddings and of the $`p`$th power, before applying the Cartier operator.
 It does not use multiplicativity of the operator.
 
 Multiply this equality by $c\in\Omega$.
@@ -1075,7 +1075,7 @@ If an index does not satisfy the relative condition, both sides of the summand c
 This completes the two branches of the termwise equality.
 The formula expresses the large Cartier image through a finite sum of products of the smaller Cartier images.
 
-### One submodule power contains every base monomial with exponents below $p$
+### One submodule power contains every base monomial with exponents below $`p`$
 
 The separate elementary lemma w318077 is [P.M99007 37–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L37-L42) ([reading 42–47](../../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L42-L47)).
 Let $T$ be a $k$-submodule of a field, containing $1$ and each member of a finite tuple $t$.
@@ -1089,7 +1089,7 @@ t_l^{\gamma(l)}1^{p-1-\gamma(l)}
 \in T^{p-1}.
 $$
 
-The subtraction is legitimate because the index is strictly below $p$.
+The subtraction is legitimate because the index is strictly below $`p`$.
 Taking the product over $l$ gives
 
 $$
@@ -1102,17 +1102,17 @@ In the application below the base tuple is indexed by $\tau$ rather than $\sigma
 ### Containment and equality of the product Cartier image
 
 The proof of w743359 is w715666 in [P.M99007 43–88](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99007.lean#L43-L88) ([reading 48–93](../../Edition/P/AdditionalResults/C/CartierOperatorOnTensorProducts.lean#L48-L93)).
-For any $\Omega$-submodule $U\subset R$ write
+For any $`\Omega`$-submodule $U\subset R$ write
 
 $$
 P(U)=\prod_{i\in I}\iota_i(U)
 $$
 
 for the product submodule of $L$; this is the linear span of products of individual images, not the Cartesian product of the spaces.
-The hypotheses give $\Omega$-submodules $\Theta,F\subset R$ such that $C_R(\Theta)\subset F$.
+The hypotheses give $`\Omega`$-submodules $\Theta,F\subset R$ such that $C_R(\Theta)\subset F$.
 The proof first constructs $C_0$ from the given base frame and uses the expansion w066486.
 
-For any family $g_i\in\Theta$ and scalar $c\in\Omega$, each $u(\gamma_i)g_i$ remains in $\Theta$, since $u(\gamma_i)$ is an $\Omega$-scalar.
+For any family $g_i\in\Theta$ and scalar $c\in\Omega$, each $u(\gamma_i)g_i$ remains in $\Theta$, since $u(\gamma_i)$ is an $`\Omega`$-scalar.
 Thus $C_R(u(\gamma_i)g_i)$ lies in $F$.
 Its image under $\iota_i$ belongs to the corresponding mapped submodule.
 Each product in the expansion belongs to $P(F)$.
@@ -1124,7 +1124,7 @@ C_L(cx)\in P(F)\qquad(x\in P(\Theta),\ c\in\Omega).
 $$
 
 Taking $c=1$ yields the first conclusion.
-The stronger assertion with arbitrary $c$ is needed because the product submodule is an $\Omega$-span, and the Cartier operator is not assumed $\Omega$-linear.
+The stronger assertion with arbitrary $c$ is needed because the product submodule is an $`\Omega`$-span, and the Cartier operator is not assumed $`\Omega`$-linear.
 
 For the equality assertion, assume the additional Cartier image condition w813283.
 Its definition is [P.M32608 13–13](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32608.lean#L13) ([reading 19](../../Edition/P/AdditionalResults/M/ModPSpanWitnessesAndAnalyticLifts.lean#L19)).
@@ -1137,13 +1137,13 @@ $$
 Let $G$ be the given $k$-submodule of $L$ with $\operatorname{span}_\Omega G=P(\Theta)$.
 Set
 
-$$
+```math
 T=\operatorname{span}_k\bigl(\{1\}\cup\{t_l:l\in\tau\}\bigr),\qquad
 q=|\tau|(p-1).
-$$
+```
 
 The coordinates in the definition of $T$ are regarded as elements of $L$.
-Since they all come from $\Omega$, extending scalars sends $T$ to the unit submodule $\Omega\cdot1$.
+Since they all come from $`\Omega`$, extending scalars sends $T$ to the unit submodule $\Omega\cdot1$.
 The inclusion into this unit submodule is checked on each spanning generator.
 The reverse inclusion follows because $1$ is a spanning generator of $T$.
 
@@ -1170,8 +1170,8 @@ $$
 C_L(cx)\in\operatorname{span}_\Omega C_L(T^qG).
 $$
 
-To check the assertion, reduce by the $\Omega$-span inclusion criterion to $x\in G$ and an arbitrary scalar $c$.
-Expand $c$ over the base monomials using the Cartier frame on $\Omega$:
+To check the assertion, reduce by the $`\Omega`$-span inclusion criterion to $x\in G$ and an arbitrary scalar $c$.
+Expand $c$ over the base monomials using the Cartier frame on $`\Omega`$:
 
 $$
 c=\sum_\gamma v(\gamma)^p\prod_l t_l^{\gamma(l)}.
@@ -1186,8 +1186,8 @@ $$
 
 By w318077 the monomial in parentheses lies in $T^q$.
 Each Cartier image in this sum belongs to the generating set of the desired span.
-The coefficients $v(\gamma)$ lie in $\Omega$.
-This verifies the auxiliary assertion without requiring $G$ to be closed under $\Omega$-scalars.
+The coefficients $v(\gamma)$ lie in $`\Omega`$.
+This verifies the auxiliary assertion without requiring $G$ to be closed under $`\Omega`$-scalars.
 
 For a generating product $\prod_i\iota_i(h_i)$ of $P(F)$, choose the witnesses $g_i\in\Theta$ supplied by the Cartier image condition.
 Put
@@ -1254,7 +1254,7 @@ an arbitrary characteristic-zero derivation admits a Cartier operator.
 
 **Product submodules (v784864, w898319, w106505; original lines 20–35).**
 
-For a finite family of embeddings $\iota_i:R\to L$ over $\Omega$, write
+For a finite family of embeddings $\iota_i:R\to L$ over $`\Omega`$, write
 
 $$
  P(U)=\prod_i\iota_i(U).
@@ -1267,13 +1267,13 @@ The original definition uses precisely the finite product of these images.
 
 A commutative-semiring rearrangement, v784864, records the identity
 
-$$
+```math
  (M^{m+1}B^{q(m+2)})^j
  (M^{1+Am}KB^{q(m+2)A})
  =
  B^{q(m+2)(j+A)}
  (M^{(m+1)j+1+Am}K).
-$$
+```
 
 It will be used with submodule multiplication.
 No inequality or divisibility hypothesis on the natural-number exponents is
@@ -1296,9 +1296,9 @@ different embeddings to have trivial intersections.
 
 For w106505, consider the set
 
-$$
+```math
  S_U=\{\prod_i\iota_i(u_i):\ \forall i,\ u_i\in U\}.
-$$
+```
 
 Each individual image submodule is the span of the image of the underlying
 set of $U$. Multiplying these spans expresses their product as the span
@@ -1324,12 +1324,12 @@ $$
 $$
 
 The map ex is a monoid homomorphism on submodules.
-The unit is the span of $1$; spanning it again over $\Omega$ gives the
-unit submodule over $\Omega$.
+The unit is the span of $1$; spanning it again over $`\Omega`$ gives the
+unit submodule over $`\Omega`$.
 For multiplication, the product $AB$ is the span over $k$ of products
 of one element from each submodule.
 The tower rule for spans permits replacing this inner $k$-span by its
-set of generators when taking the outer $\Omega$-span.
+set of generators when taking the outer $`\Omega`$-span.
 The span of these products is $E(A)E(B)$.
 Consequently w538789 gives
 
@@ -1338,8 +1338,8 @@ $$
 $$
 
 Let $B$ be the $k$-span of $1$ and the base coordinates $t$.
-All its generators lie in the copy of $\Omega$ in $L$.
-It follows that $E(B)\leq 1$ as submodules over $\Omega$.
+All its generators lie in the copy of $`\Omega`$ in $L$.
+It follows that $E(B)\leq 1$ as submodules over $`\Omega`$.
 In the hypotheses of v537254, write $M$ and $\mathcal K$ for the
 two submodules over $k$ satisfying
 
@@ -1353,7 +1353,7 @@ $$
  g\in B^e(M^n\mathcal K),
 $$
 
-then $g$ belongs to the $\Omega$-span of this product.
+then $g$ belongs to the $`\Omega`$-span of this product.
 The homomorphism ex identifies that span with
 
 $$
@@ -1404,9 +1404,9 @@ $$
 
 Set
 
-$$
+```math
  S_F=\{u\in V:\ u\text{ is integral and }\rho_R(u)\in F\}.
-$$
+```
 
 The corresponding reduced embeddings are denoted by $\bar\iota_i$.
 The compatibility hypothesis asserts that integral elements map to
@@ -1426,20 +1426,20 @@ submodule of these images.
 
 For the reverse inclusion, w106505 reduces the problem to a product of
 the $\bar\iota_i(f_i)$ with $f_i\in F$.
-Since $F\leq\operatorname{red}(V)$, each $f_i$ lies in
+Since $F\leq\operatorname{red}(V)$, each $`f_i`$ lies in
 $\operatorname{red}(V)$.
 The lifting result w538126 supplies an element $u_i\in V$
-which is integral and whose residue is exactly $f_i$.
+which is integral and whose residue is exactly $`f_i`$.
 In particular $u_i\in S_F$.
 The residue of their product maps to the required generating product.
 Taking spans proves the equality
 
-$$
+```math
  \operatorname{span}_{\bar\Omega}
  \{\rho_L(\prod_i\iota_i(u_i)):u_i\in S_F\}
  =
  \prod_i\bar\iota_i(F).
-$$
+```
 
 The reverse inclusion uses the stated lifting lemma, not an assumption
 that arbitrary elements of a span of residues are individually residues.
@@ -1451,13 +1451,9 @@ All eventual statements here are on the source's prime filter.
 In w123296 the reduction axioms give the correspondence conditions
 for the pairs
 
-$$
- (\overline{\mathbb Q},\Omega),\
- (\overline{\mathbb Q},R),\
- (\overline{\mathbb Q},L),\
- (\Omega,R),\
- (\Omega,L).
-$$
+```math
+ (\overline{\mathbb Q},\Omega),\ (\overline{\mathbb Q},R),\ (\overline{\mathbb Q},L),\ (\Omega,R),\ (\Omega,L).
+```
 
 Intersecting these five eventual conditions gives the instances
 simultaneously.
@@ -1472,8 +1468,8 @@ homomorphism on an eventual set of primes.
 Since the index type is finite, the eventual conditions for all the
 $\iota_i$ can be intersected.
 For each resulting prime the homomorphisms are algebra homomorphisms over
-the residue field of $\Omega$:
-to verify this, lift a base residue to an integral element of $\Omega$
+the residue field of $`\Omega`$:
+to verify this, lift a base residue to an integral element of $`\Omega`$
 and use the compatibility of the corresponding structure maps and of
 $\iota_i$.
 The resulting maps have both the integral-element and residue
@@ -1492,36 +1488,36 @@ eventually.
 The exponent $j$ is fixed before obtaining the eventual condition;
 this lemma alone does not make the assertion uniform in unbounded $j$.
 
-For w139160, choose a finite generating set $s$ for an $\overline{\mathbb Q}$-submodule $U$.
-The finite-span axiom computes $\operatorname{red}_{\overline{\mathbb Q}}(U)$ by the span
-over the reduced ground field of the residues of $s$.
-It also computes the reduction over $\Omega$ of
-$\operatorname{span}_{\Omega}U=\operatorname{span}_{\Omega}s$
+For w139160, choose a finite generating set $`s`$ for an $\overline{\mathbb Q}$-submodule $U$.
+The finite-span axiom computes $`\operatorname{red}_{\overline{\mathbb Q}}(U)`$ by the span
+over the reduced ground field of the residues of $`s`$.
+It also computes the reduction over $`\Omega`$ of
+$`\operatorname{span}_{\Omega}U=\operatorname{span}_{\Omega}s`$
 using the same generating residues.
 The scalar-tower identity w731930 makes the nested spans agree.
 Hence eventually
 
-$$
+```math
  \operatorname{span}_{\bar\Omega}\operatorname{red}_{\overline{\mathbb Q}}(U)
  =
  \operatorname{red}_{\Omega}(\operatorname{span}_{\Omega}U).
-$$
+```
 
 The finite generation is used to apply the finite-span axiom on
 both sides.
 
 Finally, in w294552, every $\iota_i(V)$ is finitely generated
-because $V$ is finitely generated and the embedding is linear.
+because $`V`$ is finitely generated and the embedding is linear.
 The finite-product axiom for this family expresses the reduction
 of their product as the product of their reductions.
 For each factor, w536965 exchanges reduction with its compatible
 embedding.
 This proves eventually, with the required correspondence instances,
 
-$$
+```math
  \operatorname{red}_{\Omega}(P(V))
    =\prod_i\bar\iota_i(\operatorname{red}_{\Omega}(V)).
-$$
+```
 
 **A common reduced Cartier product statement
 (w133764; original lines 120–143).**
@@ -1656,12 +1652,12 @@ In the second identity the relation for $J+N$ first gives
 $J=(m+1)j+1+(N+i)m+i$, so the subtraction is legitimate.
 The commutative-semiring identity v784864 of P.M69922 now gives
 
-$$
+```math
  \overline G^{\,j}\overline H
  =
  \overline B^{\,q(p-1)}
  \bigl(\overline M^{\,J-i}\overline{\mathcal K}\bigr).
-$$
+```
 
 Here a bar on a submodule denotes the reduction used by the original
 declaration.
@@ -1672,7 +1668,7 @@ unbounded power by invoking w115084.
 
 **The input to the one-step construction (v122109, original lines 36–49).**
 
-Write $P(V)$ for the product of the embedded copies of $V$, as in
+Write $P(V)$ for the product of the embedded copies of $`V`$, as in
 P.M69922.
 The hypotheses supply the characteristic-zero frames, including the
 uniqueness condition for the frame derivation on the product field,
@@ -1714,7 +1710,7 @@ inputs and with $s,r$.
 It obtains a finitely generated submodule $M'$.
 The output includes the reduction-growth property for $M'$,
 a containment principle against a finitely generated candidate
-$\Omega$-submodule satisfying the required growth condition,
+$`\Omega`$-submodule satisfying the required growth condition,
 and a valuation comparison principle.
 All three conclusions are used below; merely producing the
 submodule $M'$ is not sufficient for v122109.
@@ -1723,7 +1719,7 @@ submodule $M'$ is not sufficient for v122109.
 
 Use $P(V)$ as the candidate submodule in the containment principle.
 It is finitely generated because it is a finite product of
-linear-map images of the finitely generated submodule $V$.
+linear-map images of the finitely generated submodule $`V`$.
 
 Intersect the eventual conditions for compatible reductions,
 the common Cartier product theorem, the exponent identity,
@@ -1757,18 +1753,18 @@ $$
 The original containment $M\leq P(V)$, followed by the
 compatibility of product reduction, gives
 
-$$
+```math
  \operatorname{span}_{\bar\Omega}\overline M
  \leq \prod_\ell\bar\iota_\ell(V_p).
-$$
+```
 
 The scalar-extension condition on $\mathcal K$, together with
 w139160 and w294552, similarly identifies
 
-$$
+```math
  \operatorname{span}_{\bar\Omega}\overline{\mathcal K}
  =\prod_\ell\bar\iota_\ell(K_p).
-$$
+```
 
 Thus v537254, applied over the reduced fields, places the input in
 
@@ -1835,9 +1831,9 @@ comparison conclusion of w719631 with the parameter $m+1$.
 
 Define the target exponent
 
-$$
+```math
  e=\max\{c-1,(q+1)s\}.
-$$
+```
 
 The natural-number subtraction in this formula is the subtraction
 from the original statement.
@@ -1872,7 +1868,7 @@ $$
 $$
 
 This establishes the claimed height exponent
-$\max\{c-1,(|\tau|+1)(m+2)\}$.
+$`\max\{c-1,(|\tau|+1)(m+2)\}`$.
 
 **Propagation of the reduced span (original lines 93–110).**
 
@@ -1880,7 +1876,7 @@ The remaining conclusion concerns a Cartier step with both the
 containment and the image hypotheses w446596.
 Intersect the eventual reduction conditions with the
 growth property of $M'$, the common Cartier product statement,
-and the eventual lower bound on $p$ by $r$.
+and the eventual lower bound on $`p`$ by $r$.
 
 For an admissible prime $p=sj_0+1$, the latter inequality gives
 $j_0\geq N+i$.
@@ -1890,7 +1886,7 @@ Then $p=sj+r$, as required by the growth condition for $M'$.
 Let $F,F'$ be the reduced submodules in the hypothesis of the
 propagation statement.
 The source's target span $T$, generated by reduced products
-of integral lifts belonging to $V$ and reducing into $F'$,
+of integral lifts belonging to $`V`$ and reducing into $F'$,
 is identified by w859727:
 
 $$
@@ -1930,13 +1926,13 @@ as the ground-field submodule in the second conclusion of
 the common Cartier product theorem.
 Its scalar extension is
 
-$$
+```math
  \operatorname{span}_{\bar\Omega}D
  =
  P_p(F)^{J-i}P_p(K_p)
  =
  P_p(F^{J-i}K_p).
-$$
+```
 
 Here the first equality uses the scalar extension of
 $\overline{\mathcal K}$, and the second uses w898319.
@@ -1991,8 +1987,8 @@ The first part of w885326, proved at original lines 125–131,
 starts with a finitely generated $M$ whose scalar extension
 equals $P(E)$ for a submodule $E\leq V$.
 Choose a finite generating set $a$ of $M$.
-The finite generation of $V$ implies finite generation of
-$E$, since these are vector spaces over a field.
+The finite generation of $`V`$ implies finite generation of
+$`E`$, since these are vector spaces over a field.
 After intersecting the relevant eventual conditions,
 the span of reduced products of lifts into $E_p$ is
 
@@ -2019,9 +2015,9 @@ Denote the resulting submodule by $M'_i$.
 All these submodules satisfy the same height bound at order $m$
 with exponent
 
-$$
+```math
  \max\{c-1,(|\tau|+1)m\}.
-$$
+```
 
 They also lie in the same product submodule $P(V)$.
 Define $M'$ to be their supremum over the finite index type.
@@ -2046,24 +2042,24 @@ index family.
 
 The reduction-span generation condition in [P.M67406, lines 15–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L15-L17) ([reading edition](../../Edition/P/AdditionalResults/C/CartierReductionChains.lean#L21-L23))
 uses two different kinds of subsets.
-Declaration v379560 takes a submodule $V$ of $R$, a prime $p$ and
+Declaration v379560 takes a submodule $`V`$ of $R$, a prime $`p`$ and
 a subset $F$ of the residue field of $R$.
 Its output is the subset
 
-$$
+```math
  A(V,p,F)=\{g\in R:g\in V,\ g\in W(R,p),\ \rho_R(g)\in F\}.
-$$
+```
 
 In particular $F$ is not a submodule of the original field.
 The second subset, denoted $M$ in w591806, is a subset of $L$.
 The assertion quantifies over the correspondence of the valuation
-subrings of the base $\Omega$ and the product field $L$.
-For every submodule $T$ over the residue field of $\Omega$, it assumes
+subrings of the base $`\Omega`$ and the product field $L$.
+For every submodule $T$ over the residue field of $`\Omega`$, it assumes
 
-$$
+```math
  T=\operatorname{span}_{\bar\Omega}
  \{\rho_L(\prod_{i\in I}\iota_i(g_i)):\forall i,\ g_i\in A\}.
-$$
+```
 
 It then requires
 
@@ -2095,14 +2091,13 @@ the supremum of the individual outputs in the proof of w002291.
 
 For comparison, the stabilization assertion w397929 in
 [P.M67406, lines 27–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M67406.lean#L27-L30) ([reading edition](../../Edition/P/AdditionalResults/C/CartierReductionChains.lean#L33-L36))
-has additional hypotheses on the initial submodule $E$ and the
-finite-dimensional ambient submodule $V$.
+has additional hypotheses on the initial submodule $`E`$ and the
+finite-dimensional ambient submodule $`V`$.
 It assumes $\dim_\Omega V<\rho$ and $E\leq V$,
 the analytic condition v887503 on the family $K$,
 the closure hypothesis w366016,
 and the initial image condition w449706.
-Its eventual conclusion supplies functions $F:\mathbb N\to
-\operatorname{Submodule}_{\bar\Omega}(\bar R)$ and
+Its eventual conclusion supplies functions $`F:\mathbb N\to \operatorname{Submodule}_{\bar\Omega}(\bar R)`$ and
 $n:\mathbb N\to\mathbb N$ satisfying
 
 $$
@@ -2112,9 +2107,9 @@ $$
 
 The transition is the full predicate w446596 on the pair
 
-$$
+```math
  (F(a)^{J-n(a)}K_{n(a),p},\,F(a+1)).
-$$
+```
 
 The sequence also satisfies $F(a)=F(\rho)$ for every $a\geq\rho$.
 This conclusion is distinct from the propagation theorem:
@@ -2136,16 +2131,16 @@ For every frame derivation $D$ satisfying w387038 on $z$,
 w719631 supplies a finitely generated submodule $M'$ satisfying
 the reduction-growth predicate with parameters
 
-$$
+```math
  (W,z,s,G,\{r\},\,r'\mapsto H).
-$$
+```
 
 The singleton is the set of admissible offsets.
 Thus in v122109 the offset is exactly $1+(m+2)(N+i)$,
 not an arbitrary offset chosen separately for each prime.
 The comparison against a candidate submodule $U$ quantifies over
-a regular extension $\Omega$ of the ground field, a scalar tower
-through $\Omega$, and a finitely generated $\Omega$-submodule
+a regular extension $`\Omega`$ of the ground field, a scalar tower
+through $`\Omega`$, and a finitely generated $`\Omega`$-submodule
 $U$ of $L$.
 If $U$ satisfies the same reduction-growth predicate, the conclusion
 is the inclusion of underlying sets $M'\subseteq U$.
@@ -2164,11 +2159,10 @@ $$
 
 and
 
-$$
+```math
  \left(\forall g\in G,\ Q_D(O,sa,g,v(\beta)^s)\right)
- \ \land\
- \left(\forall\eta\in H,\ Q_D(O,ra+1,\eta,v(\beta)^r)\right).
-$$
+ \ \land\ \left(\forall\eta\in H,\ Q_D(O,ra+1,\eta,v(\beta)^r)\right).
+```
 
 Either alternative implies
 

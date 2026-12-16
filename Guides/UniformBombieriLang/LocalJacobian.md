@@ -599,13 +599,13 @@ remains equal to one.
 It yields $s,b\in B$ with $v(s)=1$ and $b=s a$.
 Using property G for $b$ and $s$ separately gives
 
-$$
+```math
 \delta(\mu'(\theta)b)-a\,\delta(\mu'(\theta)s)\in O,
-$$
+```
 
 since $a\in O$.
 Substitute $b=s a$ and apply the product rule.
-The expression is exactly $\mu'(\theta)s\,\delta(a)$.
+The expression is exactly $`\mu'(\theta)s\,\delta(a)`$.
 The multiplier has valuation one, as both factors do.
 Unit cancellation gives $\delta(a)\in O$.
 This is the final argument in lines 139–146.
@@ -648,7 +648,7 @@ If $m>0$, the denominator has nonzero value since $u_i\ne0$
 and $R(u)\ne0$.
 Suppose $X_i$ did not divide $P$.
 Then $v(P(u))=1$, whereas the equality
-$P(u)=a\,u_i^mR(u)$ would give $v(P(u))<1$,
+$`P(u)=a\,u_i^mR(u)`$ would give $v(P(u))<1$,
 using $v(a)\le1$, $v(u_i)<1$ and $v(R(u))=1$.
 This contradiction forces $P=X_iP_1$.
 Cancel the common nonzero factor $u_i$ in the fraction.

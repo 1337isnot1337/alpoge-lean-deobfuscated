@@ -36,11 +36,10 @@ Consequently [P.M09050 14–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d
 gives the following characterization of the source's predicate
 `w536022` (reading `IsExceptionalNumber`):
 
-$$
+```math
 a\in S_g\quad\Longleftrightarrow\quad
-\exists p\in\mathbb Z[X]\setminus\{0\},\
-\deg p\le g,\ L(p)\le2^g,\ p(a)=0.
-$$
+\exists p\in\mathbb Z[X]\setminus\{0\},\ \deg p\le g,\ L(p)\le2^g,\ p(a)=0.
+```
 
 The equivalence preserves nonzeroness, the degree condition, the
 coefficient sum and the evaluation identity in both directions.
@@ -48,7 +47,7 @@ In particular this is not a condition requiring the minimal
 polynomial of $a$ to be monic over the integers.
 For the source's separate size predicate `v074912`,
 the certificate instead bounds each coefficient in absolute
-value by $g$, as well as the degree by $g$.
+value by $`g`$, as well as the degree by $`g`$.
 The support contains at most $g+1$ exponents.
 The inequality $(g+1)g\le2^{g+2}$ is proved by induction
 in [P.M99008 23–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L23-L29).
@@ -75,10 +74,10 @@ Conversely the final filter ensures that every element
 retained belongs to $S_g$.
 For each polynomial the cardinality of the root finset is
 at most the cardinality of its root multiset, hence at most
-its natural degree, which is at most $g$.
+its natural degree, which is at most $`g`$.
 The bound on the number of polynomials is compared with
 $T_9(g)$ in line 25 using the earlier growth identities.
-Multiplication by $g$ is absorbed into $T_{10}(g)$ by
+Multiplication by $`g`$ is absorbed into $T_{10}(g)$ by
 the indexed growth rule in line 29.
 Thus `w361913` gives a finset $s$ with
 
@@ -120,7 +119,7 @@ The two cases avoid any division by $z$ when $z=0$.
 For a root $x$ in a number field $F$, the element $cx$ is
 integral over $\mathbb Z$ by the leading-coefficient
 integrality theorem used at [P.M99008 60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L60-L60).
-Every complex embedding $\phi$ sends the root equation to
+Every complex embedding $`\phi`$ sends the root equation to
 the same integer polynomial evaluated at $\phi(x)$.
 Applying the preceding estimate gives
 $|\phi(cx)|\le L(p)$ (line 61).
@@ -162,7 +161,7 @@ The polynomial certificate defines membership in the exceptional set.
 In [P.M99008 48–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L48-L58),
 `v301926` takes a finite set $s$ of elements of an
 extension of $\mathbb Q$. Each has a nonzero annihilating
-polynomial over $\mathbb Q$ of degree at most $g$.
+polynomial over $\mathbb Q$ of degree at most $`g`$.
 The proof inducts on the finset.
 For the empty set the generated field is $\mathbb Q$,
 of dimension $1=g^0$.
@@ -186,7 +185,7 @@ Now in [P.M09050 76–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8
 choose an integer certificate $p_a$ for each $a\in S_g$.
 Mapping coefficients into $\mathbb Q$ preserves nonzeroness
 by injectivity and gives a rational annihilating polynomial
-of degree at most $g$.
+of degree at most $`g`$.
 The exceptional field $F_g=\mathbb Q(S_g)$ is finite
 dimensional, by adjoining the finitely many algebraic elements.
 The previous degree bound and $|S_g|\le T_{10}(g)$ give
@@ -202,15 +201,15 @@ height identity in line 89 yields $h(a)\le g+1$ for $a\in S_g$.
 
 **Converting a normalized height bound back to a certificate.**
 For [P.M09050 37–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L37-L42),
-`v602423` bounds $|\phi(x)|$ for any complex embedding
-by $\operatorname{mulHeight}_1(x)$.
+`v602423` bounds $`|\phi(x)|`$ for any complex embedding
+by $`\operatorname{mulHeight}_1(x)`$.
 In the product formula for the affine height, the factor
-at the infinite place associated to $\phi$ dominates
-$|\phi(x)|$ (its multiplicity is positive).
+at the infinite place associated to $`\phi`$ dominates
+$`|\phi(x)|`$ (its multiplicity is positive).
 Every other factor is at least one, so the whole product
 dominates that one factor.
 In [43–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L43-L70), let
-$D=[F:\mathbb Q]\le T_{12}(g)$ and suppose
+$`D=[F:\mathbb Q]\le T_{12}(g)`$ and suppose
 $\operatorname{logHeight}_1(x)\le gD$.
 Exponentiate and use $\exp(1)<3$ to get
 
@@ -254,15 +253,15 @@ $$
 $$
 
 The indexed product and power comparisons absorb this
-expression into $T_{19}(g)$, also bounding the degree
-by $T_{19}(g)$. This produces a certificate with
+expression into $`T_{19}(g)`$, also bounding the degree
+by $`T_{19}(g)`$. This produces a certificate with
 the separate coefficientwise size predicate.
 
 In the assembly [P.M09050 98–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L98-L99),
-take $x\in F_g$ with normalized height at most $g$.
+take $x\in F_g$ with normalized height at most $`g`$.
 Multiplication by the positive degree of $F_g$ gives
 the required field-dependent logarithmic-height hypothesis.
-The preceding lemma produces the size-$T_{19}(g)$ certificate;
+The preceding lemma produces the size-$`T_{19}(g)`$ certificate;
 the coefficient-sum conversion enlarges the size by two,
 and the growth comparison in line 99 gives
 membership in $S_{T_{20}(g)}$.
@@ -305,9 +304,9 @@ the $w_j$ form a basis.
 Using $N,h,D\le t$, the elementary power-of-two estimates
 at lines 91–96 bound the conjugates of $\zeta$ by
 
-$$
+```math
 2^{\,t+(3t+1)t+t}.
-$$
+```
 
 Take the power basis $1,\zeta,\ldots,\zeta^{D-1}$.
 Each entry is integral, and its conjugates are bounded by
@@ -380,7 +379,7 @@ The earlier proof is w456828.B.v784864 in P.M70710.
 Keep these names separate when following their applications.
 
 Write $F=\overline{\mathbb Q}$.
-An integer polynomial is bounded at $g$ when its total degree is at most $g$ and the sum of the absolute values of its coefficients is at most $2^g$.
+An integer polynomial is bounded at $`g`$ when its total degree is at most $`g`$ and the sum of the absolute values of its coefficients is at most $2^g$.
 Write $A_g(y,a)$ for w854558: there is a nonzero bounded integer polynomial $H(Z,Y)$ with $H(a,y)=0$.
 The predicate w117227 additionally includes the parameter-tuple cardinality bound.
 Write $Q_g(w,a)$ for w913216: two bounded integer polynomials $p,q$ satisfy $q(w)\ne0$ and $q(w)a=p(w)$.
@@ -394,13 +393,13 @@ The distinction accounts for the larger intermediate parameter $2g$.
 The following arguments use a field $L$ of characteristic zero.
 In [P.M47174 9–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L9-L18), w123946 of a set $S\subseteq L$ and an element $a$ means algebraicity of $a$ over the subalgebra $\mathbb Z[S]$.
 The subalgebra need not itself be a field.
-Every member of $S$ is algebraic over it by its inclusion.
+Every member of $`S`$ is algebraic over it by its inclusion.
 The lemma w547770 proves that evaluation of an integer polynomial on a tuple of elements algebraic over $\mathbb Z[S]$ remains algebraic over it.
 In the constant case use algebraicity of integer scalars.
 For a sum use closure of algebraic elements under addition.
 For multiplication by a variable use closure under multiplication and the hypothesis for the variable value.
 The lemma w436465 identifies this predicate with membership in the closure of the algebraic-independence matroid.
-Its closure transitivity gives w251559: if every member of $S$ is algebraic over $\mathbb Z[T]$, then any element algebraic over $\mathbb Z[S]$ is algebraic over $\mathbb Z[T]$.
+Its closure transitivity gives w251559: if every member of $`S`$ is algebraic over $\mathbb Z[T]$, then any element algebraic over $\mathbb Z[S]$ is algebraic over $\mathbb Z[T]$.
 
 For the option-variable equivalence of [P.M47174 19–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L19-L32), view $H$ as a polynomial in $Z$ with coefficients in $\mathbb Z[Y]$.
 The evaluation identity w788286 is
@@ -414,7 +413,7 @@ Define an evaluation map from $\mathbb Z[Y]$ into $\mathbb Z[\operatorname{range
 Composing it with inclusion into $L$ recovers evaluation at $y$, by equality of the maps on the variables and integer constants.
 Suppose $H(a,y)=0$ and some coefficient $H_j(y)\ne0$.
 The polynomial in $Z$ obtained by the evaluation map into $\mathbb Z[\operatorname{range}y]$ is nonzero.
-Indeed its $j$th coefficient maps to $H_j(y)$.
+Indeed its $`j`$th coefficient maps to $H_j(y)$.
 It has root $a$ by the preceding composition identity.
 It therefore proves algebraicity over that subalgebra; this is w084747.
 The nonzero evaluated coefficient need not be the leading coefficient of $H$.
@@ -435,7 +434,7 @@ This extracts an integer relation on $u$ once a nonzero coefficient polynomial $
 It does not assert that $\mu$ itself depends only on $u$.
 
 The lemma w029846 in [P.M47174 49–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L49-L64) clears denominators of a rational multivariate polynomial $P$:
-there are $d\in\mathbb Z\setminus\{0\}$ and $Q\in\mathbb Z[X]$ with $\iota_*Q=dP$.
+there are $`d\in\mathbb Z\setminus\{0\}`$ and $Q\in\mathbb Z[X]$ with $\iota_*Q=dP$.
 For a rational constant take its denominator and numerator.
 For a sum, multiply the two denominators and take the sum of the integer polynomials multiplied by the opposite denominators.
 For multiplication by a variable keep the denominator and multiply the integer polynomial by that variable.
@@ -461,7 +460,7 @@ Every $u_i$ is algebraic over the ring generated by $u|_S$.
 Every $y_l$ is algebraic over the ring generated by all of $u$ and $y|_T$.
 By transitivity and the identity for adjoining a union of two sets, every $y_l$ is algebraic over the ring generated by $u|_S$ and $y|_T$.
 The preceding rank estimate gives $|\tau|\le |S|+|T|$.
-The subfamily $S$ must be proper: otherwise independence of $u|_S$ would imply independence of $u$.
+The subfamily $`S`$ must be proper: otherwise independence of $u|_S$ would imply independence of $u$.
 Thus $|S|<|\sigma|$, so that
 
 $$
@@ -549,7 +548,7 @@ The integer-size calculus used for this system is collected in [P.M70710 12–30
 Renaming variables preserves size, and taking a coefficient in the option-variable presentation preserves size.
 A variable has size one, and the constants zero and one have size zero.
 The product of polynomials at sizes $g,g'$ has size $g+g'$.
-Subtracting two polynomials of size $g$ has size at most $g+1$.
+Subtracting two polynomials of size $`g`$ has size at most $g+1$.
 These are instances of the previously proved integer polynomial calculus w283160.
 For a bounded exceptional relation on a subtuple, injective renaming keeps the polynomial nonzero and gives a relation on the entire tuple.
 This is w336717.
@@ -557,7 +556,7 @@ For a rational expression on a subtuple, renaming both numerator and denominator
 This is w179871; it does not require injectivity because nonvanishing is tested after evaluation.
 A coordinate is itself a rational expression of size one, using its variable as numerator and one as denominator.
 
-In w889322.v896483, [P.M70710 47–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L47-L58), assume structural data at $g$ and rational expressions for all $u_i$ in $(y,w)$ at $k\ge g$.
+In w889322.v896483, [P.M70710 47–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L47-L58), assume structural data at $`g`$ and rational expressions for all $u_i$ in $(y,w)$ at $k\ge g$.
 Assume $|\tau|<|\sigma|$ and the auxiliary-variable count is at most $M$.
 Choose the $H_l$ from the structural data and the $p_i,q_i$ from the rational-expression hypotheses.
 Each $H_l$ has size at most $k$.
@@ -595,7 +594,7 @@ Thus the same bound holds for an exceptional relation on $u$ alone.
 See [reading the two elimination lemmas](../../Edition/P/AdditionalResults/B/BoundedPolynomialExceptionalSets.lean#L53-L77).
 
 For the earlier closure theorem w456828.B.v784864, [P.M70710 72–81](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L72-L81), take the output tuple $(a,y)$ indexed by $\operatorname{Option}(\tau)$.
-Its distinguished entry $a$ has a size-$g$ rational expression in $w$ by hypothesis.
+Its distinguished entry $a$ has a size-$`g`$ rational expression in $w$ by hypothesis.
 The remaining entries are coordinates of $y$, represented by their variables.
 Apply w889322.v896483 at $k=g+1$ and $M=2g+1$.
 Indeed the auxiliary-variable count is $2|\tau|+2|\kappa|+1\le2g+1$, and the output length is $|\tau|+1$.
@@ -608,7 +607,7 @@ See [reading the earlier closure theorem](../../Edition/P/AdditionalResults/B/Bo
 
 The final input requires not only rational expressions, but roots of bounded polynomials with coefficients evaluated at $w$.
 The auxiliary system w419095 in [P.M69567 23–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L23-L42) has parameter tuple $(a,y)$ and auxiliary variables $W_l$, inverse variables $V_l$ and one additional inverse variable $D$.
-For a chosen coefficient index $j$ of the integer relation $R(Z,W)$, it consists of
+For a chosen coefficient index $`j`$ of the integer relation $R(Z,W)$, it consists of
 
 $$
 H_l(W_l,Y)=0,\quad L_l(Y)V_l-1=0,
@@ -621,10 +620,10 @@ $$
 The count of auxiliary variables is $|\kappa|+(|\kappa|+1)$.
 The equivalence w606811 shows that solvability is exactly the existence of $w$ satisfying its coordinate equations and nonzero leading coefficients, the relation $R(a,w)=0$, and $R_j(w)\ne0$.
 The inverse variables are chosen as in the earlier rational-expression system, now using $R_j(w)^{-1}$ in the last position.
-The distinguished index $j$ need not be the index of the leading coefficient of $R$.
+The distinguished index $`j`$ need not be the index of the leading coefficient of $`R`$.
 
-In v485831 of [P.M69567 43–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L43-L59), assume the given parameters $y$ are algebraically independent over $\mathbb Q$, each $w_l$ has $A_k(y,w_l)$, and $R$ has size $k$, vanishes at $(a,w)$, and has one nonzero evaluated coefficient.
-For any solution of the encoded system, the $w_l$ are algebraic over the ring generated by $y$, and $a$ is algebraic over the ring generated by $w$ by w084747 applied to $R$.
+In v485831 of [P.M69567 43–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L43-L59), assume the given parameters $y$ are algebraically independent over $\mathbb Q$, each $w_l$ has $A_k(y,w_l)$, and $`R`$ has size $k$, vanishes at $(a,w)$, and has one nonzero evaluated coefficient.
+For any solution of the encoded system, the $w_l$ are algebraic over the ring generated by $y$, and $a$ is algebraic over the ring generated by $w$ by w084747 applied to $`R`$.
 Transitivity makes $a$ algebraic over the ring generated by $y$.
 The entire parameter tuple $(a,y)$ is therefore algebraic over the ring generated by $y$.
 If the parameter tuple were independent over $\mathbb Q$, the rank estimate would imply $|\tau|+1\le|\tau|$, a contradiction.
@@ -641,25 +640,25 @@ See [reading auxiliary equations and root elimination](../../Edition/P/Additiona
 
 ### Assembly of the six closure clauses
 
-In w930540.v784864, [P.M69567 62–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L62-L83), let the ambient field contain $F$, let $y$ be independent over $F$, let $|\tau|,|\kappa|\le g$, and let every $w_l$ have a bounded algebraic presentation at $g$.
+In w930540.v784864, [P.M69567 62–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L62-L83), let the ambient field contain $F$, let $y$ be independent over $F$, let $|\tau|,|\kappa|\le g$, and let every $w_l$ have a bounded algebraic presentation at $`g`$.
 Characteristic zero follows from the embedding of $F$.
 Algebraic independence over $F$ implies algebraic independence over $\mathbb Q$ by restriction to the integers and w390991.
 The structural data w889322 now hold at $2g$ by the combined cardinality bound and monotonicity of the witnesses.
 The proof records an indexed estimate for $2g+1+2$ at level three over $T(0,g)$.
-The certificate bound lemma v602622 in lines 10–12 bounds $D(M,k)$ at indexed level $j+4+2$ if both $M$ and $k$ are controlled at level $j$.
+The certificate bound lemma v602622 in lines 10–12 bounds $D(M,k)$ at indexed level $j+4+2$ if both $M$ and $k$ are controlled at level $`j`$.
 It follows by expanding the base $k+M+3$ and exponent $4(M+2)^3$ and applying the indexed rules.
-The auxiliary implication w022064 in lines 69–72 uses $M=2g+1$ and size $2g+1$ for $R$.
+The auxiliary implication w022064 in lines 69–72 uses $M=2g+1$ and size $2g+1$ for $`R`$.
 The root-elimination lemma and the recorded indexed estimate enlarge its output bound to $T(20,g)$.
 The original cardinality bound for $y$ is also enlarged, so the result is the full predicate w117227.
 
 For the first clause, a bounded univariate polynomial $P$ over the integer polynomial ring in $w$ is assumed nonzero after coefficient specialization and vanishes at $a$.
 Some evaluated coefficient is nonzero, since otherwise extensionality of the specialized polynomial would make it zero.
-Use the inverse of the option-variable algebra equivalence to express $P$ as a multivariate integer polynomial $R$.
+Use the inverse of the option-variable algebra equivalence to express $P$ as a multivariate integer polynomial $`R`$.
 The integer polynomial calculus controls its size, and w788286 identifies the two evaluations.
 Apply w022064 with that chosen coefficient index.
-For the second clause, a size-$g$ rational expression in $w$ is also one at $2g$ by monotonicity.
+For the second clause, a size-$`g`$ rational expression in $w$ is also one at $2g$ by monotonicity.
 The earlier w456828.B.v784864 gives a presentation at $T(8,2g)$, with the exact indexed comparison in the source enlarged to $T(20,g)$.
-For the third clause, if $w$ is itself independent over $F$ and $a$ has a bounded presentation over $w$, take the polynomial $H$ of that presentation as $R$.
+For the third clause, if $w$ is itself independent over $F$ and $a$ has a bounded presentation over $w$, take the polynomial $H$ of that presentation as $`R`$.
 Its leading coefficient in the distinguished variable does not vanish at $w$ by algebraic independence over $\mathbb Q$ and lead.
 Use the degree of $H$ in the distinguished variable as the coefficient index in w022064.
 This produces the bounded presentation over $y$ at $T(20,g)$.
@@ -677,8 +676,8 @@ For the fifth clause, when $1\le g$, the element $y_t$ has the relation $X_{\mat
 The two variable indices are distinct, so injectivity of the variable map makes their difference nonzero.
 The total degree is at most one and the coefficient sum at most two: this is the size-one estimate w884470.
 Evaluation is zero by the definition of the tuple.
-Enlarge the size to $g$, keeping the original bound on $|\tau|$.
-For the sixth clause, an exceptional constant $c$ over $F$ has a one-variable nonzero integer relation of size $g$.
+Enlarge the size to $`g`$, keeping the original bound on $|\tau|$.
+For the sixth clause, an exceptional constant $c$ over $F$ has a one-variable nonzero integer relation of size $`g`$.
 Transport that relation under the coefficient-field embedding by w461332 and rename its variable to the distinguished option index, which is an injective renaming.
 It is still nonzero, vanishes at the image of $c$, and preserves the size bound.
 Together with $|\tau|\le g$ this proves its presentation over $y$ without any increase of the parameter.
@@ -698,7 +697,7 @@ $$
 \deg P\le g,\qquad P_\alpha\in E_g\quad\text{for every exponent }\alpha,
 $$
 
-where $E_g$ is the finite set of exceptional algebraic numbers of parameter $g$ described above.
+where $E_g$ is the finite set of exceptional algebraic numbers of parameter $`g`$ described above.
 In particular the coefficient condition includes zero coefficients outside the support.
 For an integer polynomial $H$ the separate predicate v992012, denoted $\mathcal Z_g(H)$ here, requires
 
@@ -715,7 +714,7 @@ T(j,T(k,g))\le T(n,g)\qquad(j+k+1\le n).
 $$
 
 Each bound $a\le T(j,g)$ with $j\le99$ implies $a\le U(1,g)$ by w753228.
-The proof uses these intermediate bounds to obtain one common parameter $U(1,g)$ in the statement.
+The proof uses these intermediate bounds to obtain one common parameter $`U(1,g)`$ in the statement.
 
 ### Integer encodings and finite supports
 
@@ -740,31 +739,31 @@ $$
 The empty sum and empty product are included.
 The sum uses the size of the index set in the exponent bound, not the number of distinct monomials.
 The product adds the degree and logarithmic coefficient-sum budgets.
-When the variables split into $\sigma\sqcup\kappa$, the algebra equivalence regards an integer polynomial $R$ as a polynomial in the first block with coefficients in $\mathbb Z[X_\kappa]$.
-The coefficient polynomial at an exponent $\alpha$ in the first block satisfies $\mathcal Z_g$ whenever $R$ does, by w220025.
-The degree of that coefficient polynomial and its coefficient sum are bounded by those of $R$.
+When the variables split into $\sigma\sqcup\kappa$, the algebra equivalence regards an integer polynomial $`R`$ as a polynomial in the first block with coefficients in $\mathbb Z[X_\kappa]$.
+The coefficient polynomial at an exponent $\alpha$ in the first block satisfies $\mathcal Z_g$ whenever $`R`$ does, by w220025.
+The degree of that coefficient polynomial and its coefficient sum are bounded by those of $`R`$.
 Finally w375114 gives $\mathcal Z_g(-H)$ and $\mathcal Z_{2g}(\partial_iH)$.
 The sign does not change any absolute coefficient value.
-The derivative introduces a nonnegative exponent factor bounded by $g$.
+The derivative introduces a nonnegative exponent factor bounded by $`g`$.
 
 The finite-support estimate used by the encoding is proved in [P.M52341 12–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52341.lean#L12-L25).
-In v928440, if $\deg Q\le g$, every exponent in the support is at most $g$ in each coordinate.
+In v928440, if $\deg Q\le g$, every exponent in the support is at most $`g`$ in each coordinate.
 The map from finitely supported exponent functions to their underlying functions is injective.
-Thus the support injects into the product of $|\sigma|$ copies of $\{0,\ldots,g\}$, giving
+Thus the support injects into the product of $|\sigma|$ copies of $`\{0,\ldots,g\}`$, giving
 
 $$
 |\operatorname{supp}Q|\le(g+1)^{|\sigma|}.
 $$
 
-The box can contain exponents whose total degree exceeds $g$. The argument uses only that the support lies in this box.
+The box can contain exponents whose total degree exceeds $`g`$. The argument uses only that the support lies in this box.
 In w221899 the monomial with exponent $\alpha$ and coefficient one is renamed and multiplied by one more variable.
 If $\sum_i\alpha_i\le g$, this polynomial has integer size at most $g+1$.
-The finite sum lemma w228578 combines a family of such polynomials of size $e$ over a finite set $S$ to give size $e+|S|$.
+The finite sum lemma w228578 combines a family of such polynomials of size $e$ over a finite set $`S`$ to give size $e+|S|$.
 Its induction adds a new summand after enlarging its size bound to the induction parameter for the sum already constructed.
 See [reading support and sum lemmas](../../Edition/P/AdditionalResults/M/MultivariatePolynomialSizeEstimates.lean#L17-L30).
 
 The encoding in [P.M27210 39–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L39-L60) first notes that membership in $E_g$ implies $1\le g$.
-Indeed the nonzero integer polynomial with the given algebraic root has positive degree, and its degree is at most $g$.
+Indeed the nonzero integer polynomial with the given algebraic root has positive degree, and its degree is at most $`g`$.
 Taking the coefficient at the zero exponent shows that $\mathcal B_g(Q)$ implies $1\le g$ even for the zero polynomial.
 The source chooses one finite set $E_g$ from the exceptional-number enumeration theorem, with
 
@@ -803,7 +802,7 @@ See [reading integer encoding](../../Edition/P/AdditionalResults/Q/QuantitativeP
 
 ### Substitution over the algebraic numbers
 
-The auxiliary evaluation theorem w466898 in [P.M27210 61–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L61-L64) takes an integer polynomial $H$ of size $g$ and at most $g$ algebraic arguments $c_i\in E_g$.
+The auxiliary evaluation theorem w466898 in [P.M27210 61–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L61-L64) takes an integer polynomial $H$ of size $`g`$ and at most $`g`$ algebraic arguments $c_i\in E_g$.
 It obtains
 
 $$
@@ -814,7 +813,7 @@ The proof invokes the earlier arithmetic bound v784864 with the empty independen
 It uses $H/1$ as a rational expression, with denominator evaluation one.
 Thus it proves bounded algebraic size, not merely algebraicity of the evaluation.
 
-For w729032 in [P.M27210 65–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L65-L73), take an integer polynomial $H$ of size $g$ and a polynomial family $f_i\in F[X_\kappa]$ satisfying $\mathcal B_g(f_i)$.
+For w729032 in [P.M27210 65–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L65-L73), take an integer polynomial $H$ of size $`g`$ and a polynomial family $f_i\in F[X_\kappa]$ satisfying $\mathcal B_g(f_i)$.
 The degree estimate for $H(f)$ follows from $\deg H\le g$ and $\deg f_i\le g$.
 It is the coefficients that need additional arithmetic control.
 For every $i$ choose the integer encoding $F_i(X,Y)$ of $f_i$ from w505685, of size at most $T(4,g)$.
@@ -827,7 +826,7 @@ g+gT(4,g)\le T(6,g).
 $$
 
 The proof enlarges this to $T(10,g)$ so that the number of coefficient variables and their exceptional-number parameter are controlled by the same argument.
-Regard $R$ as a polynomial in $X$ with integer polynomial coefficients in $Y$.
+Regard $`R`$ as a polynomial in $X$ with integer polynomial coefficients in $Y$.
 For each exponent $\alpha$, its coefficient $R_\alpha(Y)$ still has integer size at most $T(10,g)$.
 The coefficient identity used in line 71 gives
 
@@ -867,7 +866,7 @@ This uses the algebraic evaluation identity of the encoding rather than assuming
 
 In w880105 the endomorphism $f$ has the same variable set as $P$.
 Write $A_0(x)=T(99,x)$ for w930540.A at level zero (P.M48547 12–14).
-Here $U(1,g)$ is w930540.A at level three applied to $g$.
+Here $`U(1,g)`$ is w930540.A at level three applied to $`g`$.
 The local definition w756626.A shifts levels by five (P.M90883 7–8).
 The lemma bounds every iterate of its substitution endomorphism by
 
@@ -876,10 +875,10 @@ $$
 $$
 
 The zero-iterate case is the hypothesis.
-For the successor step the preceding parameter is at least $g$, so both $f$ and the variable count satisfy the input bounds for v774573 at that parameter.
+For the successor step the preceding parameter is at least $`g`$, so both $f$ and the variable count satisfy the input bounds for v774573 at that parameter.
 Its tower bound $T(36,-)$ is at most one application of $A_0$.
 This proves the induction for all $b$.
-Only at the final assembly does the extra restriction $b\le g$ give the common bound $U(1,g)$.
+Only at the final assembly does the extra restriction $b\le g$ give the common bound $`U(1,g)`$.
 See [reading substitution and iteration](../../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L67-L96).
 
 ### Partial derivatives, integer coefficients and finiteness
@@ -888,7 +887,7 @@ For w983510 in [P.M27210 91–98](https://github.com/Deicyde/alpoge-dec14/blob/e
 The zero branch uses the positive tower parameter to bound the algebraic number zero.
 In the other branch represent multiplication by $n$ as the integer polynomial $nX$ in one variable.
 Its integer size is at most $T(0,g)$: the degree is one and $n\le g$ gives the coefficient bound.
-The single argument $P_{\alpha'}$ is exceptional at size $g$, hence also at $T(0,g)$.
+The single argument $P_{\alpha'}$ is exceptional at size $`g`$, hence also at $T(0,g)$.
 Apply w466898 at this enlarged size.
 The result has parameter
 
@@ -899,13 +898,13 @@ $$
 The total degree of the derivative is bounded separately by that of the input.
 This proves the polynomial derivative bound without asserting that multiplication of arbitrary exceptional algebraic numbers preserves the original parameter.
 
-In w846476, [P.M27210 99–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L99-L101), start with an integer polynomial $H$ of integer size $g$.
+In w846476, [P.M27210 99–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L99-L101), start with an integer polynomial $H$ of integer size $`g`$.
 Each coefficient $h_\alpha$ has $|h_\alpha|\le2^g$.
 Its image in $F$ is a root of the nonzero integer polynomial $X-h_\alpha$.
 That polynomial has degree one and coefficient sum at most $1+2^g\le 2^{g+2}$.
 Thus every coefficient is exceptional at size $g+2$.
 Mapping coefficients does not increase the degree, and the conclusion is $\mathcal B_{g+2}(\iota_*H)$.
-In this clause the small bound $g+2$ is retained instead of enlarging it to $U(1,g)$.
+In this clause the small bound $g+2$ is retained instead of enlarging it to $`U(1,g)`$.
 
 For the count w066285 in [P.M27210 102–107](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L102-L107), the encoding gives a surjection onto the bounded polynomials from a suitable subset of the integer polynomials of size $T(4,g)$ on $\sigma\sqcup E_g$.
 More precisely the whole bounded-polynomial set is contained in the image of that finite integer-polynomial set under evaluation of the coefficient variables.
@@ -914,23 +913,23 @@ The integer-polynomial count w074208 is applied at the augmented variable count.
 The parameter sum is bounded by $T(12,g)$, since both $T(4,g)$ and the variable count at most $T(11,g)$ are bounded at level eleven before addition.
 Its tower estimate therefore gives
 
-$$
+```math
 \operatorname{encard}\{P:\mathcal B_g(P)\}\le T(21,g),
-$$
+```
 
 using the composition of $T(8,-)$ with $T(12,g)$.
-Every ideal generated by its size-$g$ elements is determined by a subset of this finite polynomial set.
+Every ideal generated by its size-$`g`$ elements is determined by a subset of this finite polynomial set.
 The counting lemma used at the final assembly bounds the number of such ideals by the number of subsets, not by the number of individual polynomials.
 The bound $2^{T(21,g)}$ is at most $T(23,g)$ in that assembly.
-Both finite counts fit within $U(1,g)$.
+Both finite counts fit within $`U(1,g)`$.
 See [reading derivative, integer map and count](../../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L97-L113).
 
 ### Bounded algebraic presentations over independent coordinates
 
-For a finite algebraically independent tuple $y$ over $F$, the predicate w117227 on an element $a$ means that the length of $y$ is at most $g$ and there is a nonzero integer relation of size $g$ on $(a,y)$.
+For a finite algebraically independent tuple $y$ over $F$, the predicate w117227 on an element $a$ means that the length of $y$ is at most $`g`$ and there is a nonzero integer relation of size $`g`$ on $(a,y)$.
 The tuple $y$ itself has no nonzero integer polynomial relation, by independence and injectivity of $\mathbb Z\to F$.
 This is w092495 in [P.M27210 121–123](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L121-L123).
-The theorem w884572 supplies the presentations of the coordinates $y_i$ when $1\le g$ and of the images of exceptional constants of size $g$.
+The theorem w884572 supplies the presentations of the coordinates $y_i$ when $1\le g$ and of the images of exceptional constants of size $`g`$.
 The absence of an integer relation on $y$ is also needed to count the possible elements of bounded size.
 
 In the direct prerequisite [P.M17483 14–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M17483.lean#L14-L42), separate the first variable of an integer relation $H(Z,Y)$.
@@ -940,25 +939,25 @@ $$
 h_y(Z)=\sum_j H_j(y)Z^j.
 $$
 
-The coefficient and degree estimate w517334 bounds the degree by $g$ and gives size-$g$ integer polynomial coefficients $H_j$ before specialization.
+The coefficient and degree estimate w517334 bounds the degree by $`g`$ and gives size-$`g`$ integer polynomial coefficients $H_j$ before specialization.
 The evaluation identity ev gives $h_y(a)=H(a,y)$.
-If $H\ne0$ and $h_y=0$, the leading coefficient of $H$ in the distinguished variable would be a nonzero size-$g$ relation on $y$.
+If $H\ne0$ and $h_y=0$, the leading coefficient of $H$ in the distinguished variable would be a nonzero size-$`g`$ relation on $y$.
 This contradicts the hypothesis of nz.
-Consequently each nonzero admissible $H$ produces at most $g$ distinct roots.
-The proof takes the union of the root sets over the finite set of integer polynomials of size $g$, including the zero polynomial as an index whose Lean root finset is empty.
+Consequently each nonzero admissible $H$ produces at most $`g`$ distinct roots.
+The proof takes the union of the root sets over the finite set of integer polynomials of size $`g`$, including the zero polynomial as an index whose Lean root finset is empty.
 A witness $H\ne0$ ensures that membership in its root finset is equivalent to vanishing.
 The union count in w361913 is
 
-$$
+```math
 T(8,g+|\operatorname{Option}(\kappa)|)\,g.
-$$
+```
 
 For $|\kappa|\le g$, w481141 of P.M27210 bounds the input $g+|\kappa|+1$ by $T(2,g)$.
 The tower composition and multiplication then bound the count by $T(12,g)$.
 This yields the finite size set in the framework, with no requirement that $K$ be algebraically closed.
 Compare [reading specialized root sets](../../Edition/P/AdditionalResults/F/FiniteSpecializedAlgebraicRootSets.lean#L19-L47) and [reading count](../../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L142-L149).
 
-For rational evaluation in w352420, take a tuple $w$ of at most $g$ elements with bounded presentations over $y$ and suppose
+For rational evaluation in w352420, take a tuple $w$ of at most $`g`$ elements with bounded presentations over $y$ and suppose
 
 $$
 q(w)\ne0,\qquad q(w)a=p(w),\qquad\mathcal B_g(p),\ \mathcal B_g(q).
@@ -982,16 +981,16 @@ See [reading subfield_param_main](../../Edition/P/AdditionalResults/Q/Quantitati
 
 ### Deriving the bounded derivative relation
 
-Let $\delta:K\to K$ be an $F$-derivation, and suppose $a$ and every $\delta(y_i)$ have bounded presentations of size $g$ over the independent tuple $y$.
+Let $\delta:K\to K$ be an $F$-derivation, and suppose $a$ and every $\delta(y_i)$ have bounded presentations of size $`g`$ over the independent tuple $y$.
 The relation for $a$ cannot simply be differentiated and divided by its derivative in the distinguished variable: that derivative might vanish.
 The source first uses the auxiliary theorem w051283 in [P.M19762 8–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19762.lean#L8-L43).
-For a nonzero integer relation $H$ of size $g$, use the same specialization map $\phi:H\mapsto h_y(Z)$ as above.
+For a nonzero integer relation $H$ of size $`g`$, use the same specialization map $\phi:H\mapsto h_y(Z)$ as above.
 It commutes with the distinguished partial derivative and the ordinary derivative in $Z$.
 It also preserves evaluation at $a$.
 The polynomial $h_y$ is nonzero by nonexceptionality of $y$.
-The $j$-fold distinguished partial derivative of $H$ has integer size at most $2^jg$ by induction using the factor-two derivative bound.
-If all derivatives through order $g$ vanished at $a$, the root multiplicity of $h_y$ at $a$ would be greater than $g$.
-This contradicts its degree bound $g$, since the corresponding power of $Z-a$ divides $h_y$.
+The $`j`$-fold distinguished partial derivative of $H$ has integer size at most $2^jg$ by induction using the factor-two derivative bound.
+If all derivatives through order $`g`$ vanished at $a$, the root multiplicity of $h_y$ at $a$ would be greater than $`g`$.
+This contradicts its degree bound $`g`$, since the corresponding power of $Z-a$ divides $h_y$.
 Characteristic zero is used in the root-multiplicity derivative criterion.
 Choose the first nonvanishing derivative, of order $j+1\le g$; it has positive order because $H(a,y)=0$.
 Then $\rho=(\partial_Z)^jH$ satisfies
@@ -1080,8 +1079,8 @@ See [reading pull](../../Edition/P/AdditionalResults/Q/QuantitativePolynomialClo
 
 At [P.M27210 174–196](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L174-L196) the source gathers the preceding results into w316072.
 For a homogeneous component, every coefficient is either the original coefficient or zero.
-Its total degree is at most the original degree, so the original parameter $g$ suffices.
-The derivative and substitution bounds use $T(21,g)$ and $T(36,g)$, respectively, both within $U(1,g)$.
+Its total degree is at most the original degree, so the original parameter $`g`$ suffices.
+The derivative and substitution bounds use $T(21,g)$ and $T(36,g)$, respectively, both within $`U(1,g)`$.
 The iterate bound uses $b\le g$ at this final stage, as explained above.
 For arbitrary variable renaming, express renaming as substitution by coordinate polynomials.
 At $T(0,g)$ these polynomials meet the algebraic coefficient bound; this also covers the possibility $g=1$.
@@ -1090,13 +1089,13 @@ This proof allows repeated target variables in the renaming.
 For evaluation at exceptional algebraic constants, substitute constant polynomials and read the coefficient at the zero exponent of the resulting constant.
 For a sum of a bounded polynomial family, use the integer sum of coordinate variables as the outer polynomial in w729032.
 Its size is bounded at $T(0,g)$, yielding $T(31,T(0,g))\le T(32,g)$.
-For the product, the product of the coordinate variables already has integer size at most $g$, so w729032 can be applied at $g$.
+For the product, the product of the coordinate variables already has integer size at most $`g`$, so w729032 can be applied at $`g`$.
 The degree and arithmetic bounds are supplied by the same substitution theorem.
 The integer-to-algebraic coefficient clause retains $g+2$ as above.
 The polynomial and ideal counts use $T(21,g)$ and $T(23,g)$.
 The integer relation for a vanishing tuple uses $T(33,g)$.
 Finally the bounded presentation count, rational evaluation and derivation use $T(12,g)$, $T(32,g)$ and $T(27,g)$.
-All of these tower indices are at most $99$, which permits the same common bound $U(1,g)$.
+All of these tower indices are at most $99$, which permits the same common bound $`U(1,g)`$.
 This proves the framework statement with all of its conjunctions, under the common cardinality hypothesis $|\sigma|+|\kappa|\le g$.
 See [reading polynomial_closure_properties2](../../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L180-L202) and [reading framework specification](../../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L30-L38).
 The later ideal and fibre arguments can consequently use closure under these operations without introducing new arithmetic hypotheses.
@@ -1107,7 +1106,7 @@ The arithmetic framework uses agreement on bounded polynomial equations rather t
 Its extension theorem w126738, specified in [P.M89610 36–39](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L36-L39), is proved by w444515 in P.M41905.
 Write $F=\overline{\mathbb Q}$ and let $K/F$ be a field extension.
 For a polynomial $P$ over $F$, use $\mathcal B_g(P)$ for the degree and exceptional-coefficient predicate v071449.
-The equivalence of tuples $z,z'$ at size $g$, denoted here by $z\sim_g z'$, means
+The equivalence of tuples $z,z'$ at size $`g`$, denoted here by $z\sim_g z'$, means
 
 $$
 P(z)=0\ \Longleftrightarrow\ P(z')=0
@@ -1115,8 +1114,8 @@ P(z)=0\ \Longleftrightarrow\ P(z')=0
 $$
 
 The tuples can lie in different extensions of $F$.
-The equivalence is preserved by field embeddings, is symmetric and transitive, and can be weakened by reducing $g$.
-A subset of a tuple space is invariant at size $g$ if membership passes from any member to every size-$g$ equivalent tuple in that space.
+The equivalence is preserved by field embeddings, is symmetric and transitive, and can be weakened by reducing $`g`$.
+A subset of a tuple space is invariant at size $`g`$ if membership passes from any member to every size-$`g`$ equivalent tuple in that space.
 This is the predicate w673381.
 The separate valuation equivalence w734571 compares the order of the values of every pair of bounded polynomials, not just their vanishing.
 The conclusion of w126738 concerns finite index sets $\sigma,\kappa$ with $|\sigma|+|\kappa|\le g$.
@@ -1126,21 +1125,21 @@ See [reading framework statements](../../Edition/P/AdditionalResults/B/BoundedPo
 ### Passing between the two arithmetic size predicates
 
 The imported comparison framework has its own coefficient predicate, w399838.w123946.
-A coefficient $c$ satisfies this predicate at $R$ when a nonzero polynomial $p\in\mathbb Z[X]$ satisfies
+A coefficient $c$ satisfies this predicate at $`R`$ when a nonzero polynomial $p\in\mathbb Z[X]$ satisfies
 
 $$
 p(c)=0,\qquad \deg p\le R,\qquad |p_j|\le R\quad\text{for all }j.
 $$
 
-The exceptional-number predicate w536022 instead requires a degree bound $g$ and a sum of absolute values of coefficients bounded by $2^g$.
+The exceptional-number predicate w536022 instead requires a degree bound $`g`$ and a sum of absolute values of coefficients bounded by $2^g$.
 These are not identical size conventions.
 The first pair of lemmas in [P.M42425 11–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42425.lean#L11-L22) compares them in both directions.
-For w637391, a polynomial witnessing the imported predicate at $g$ has at most $g+1$ coefficients, so its coefficient sum is at most $g(g+1)$.
+For w637391, a polynomial witnessing the imported predicate at $`g`$ has at most $g+1$ coefficients, so its coefficient sum is at most $g(g+1)$.
 The source uses the conversion theorem w324344 to put the resulting algebraic number in the exceptional set at $g+2$.
-For w661304, start with the witnessing polynomial of an exceptional algebraic number at $g$.
+For w661304, start with the witnessing polynomial of an exceptional algebraic number at $`g`$.
 Each coefficient in the support is bounded by the sum of absolute values of coefficients.
 A coefficient outside the support is zero.
-The estimate $2^g\le U(1,g)$ and $g\le U(1,g)$ therefore give the imported predicate at $U(1,g)$.
+The estimate $2^g\le U(1,g)$ and $g\le U(1,g)$ therefore give the imported predicate at $`U(1,g)`$.
 It is the very same integer polynomial that witnesses this implication.
 
 The comparison of the polynomial predicates also needs descent of coefficients.
@@ -1175,19 +1174,19 @@ All points of this complement agree on which polynomials of the family vanish: o
 The complement is uncountable because the field is uncountable and the root union is finite.
 It also contains a natural-number scalar among the first one more than the cardinality of the root union, since characteristic zero makes those scalars distinct.
 
-For the conversion of set invariance, first assume a subset $S$ of $K^\sigma$ invariant under size-$g$ vanishing tests over $F$.
-If two tuples agree on imported equality tests at $U(2,g)$, compare a polynomial $P$ of size $g$ over $F$ to zero.
+For the conversion of set invariance, first assume a subset $`S`$ of $K^\sigma$ invariant under size-$`g`$ vanishing tests over $F$.
+If two tuples agree on imported equality tests at $U(2,g)$, compare a polynomial $P$ of size $`g`$ over $F$ to zero.
 The source enlarges the parameter to $g+1$ so that the zero polynomial also satisfies the coefficient bound.
 It renames the coordinates through the finite-coordinate equivalence and maps coefficients into $K$.
 The preceding comparison bounds these imported polynomials by $U(1,g+1)\le U(2,g)$.
-Hence agreement on the imported tests gives agreement on the original vanishing tests and transfers membership of $S$.
+Hence agreement on the imported tests gives agreement on the original vanishing tests and transfers membership of $`S`$.
 
-Conversely assume $S$ invariant under imported equality tests at $g$.
-For two imported size-$g$ polynomials $P,Q$ the equality of their values is vanishing of $P-Q$.
+Conversely assume $`S`$ invariant under imported equality tests at $`g`$.
+For two imported size-$`g`$ polynomials $P,Q$ the equality of their values is vanishing of $P-Q$.
 The difference bound and the coefficient-descent lemma lift $P-Q$ to a polynomial over $F$.
 Its size in the exceptional-number convention is at most $\operatorname{ack}(4,g+18)+2$.
 After renaming, it satisfies the bound $U(2,g)$.
-Agreement on the original vanishing tests at this enlarged bound therefore gives agreement on every imported equality test at $g$.
+Agreement on the original vanishing tests at this enlarged bound therefore gives agreement on every imported equality test at $`g`$.
 This proves the other set-invariance implication.
 Both comparisons retain the shift in parameter; they do not identify the two notions at the same size.
 See [reading equality and valuation consequences](../../Edition/P/AdditionalResults/E/EqualityAndValuationFrameworkBounds.lean#L16-L59).
@@ -1215,7 +1214,7 @@ This construction is distinct from the common-field input w710439 that additiona
 The eventual-boundedness facts w147368 and w351792 are in [P.M41905 30–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L30-L44).
 Every $c\in F$ is algebraic over the integers, by passage from $\mathbb Q$ to its fraction-ring presentation.
 Choose a nonzero integer polynomial with root $c$ and convert it to a one-variable multivariate polynomial.
-Every sufficiently large $R$ bounds its degree and the sum of absolute coefficient values.
+Every sufficiently large $`R`$ bounds its degree and the sum of absolute coefficient values.
 In particular that sum is at most $2^R$.
 Thus $c$ is exceptional at every sufficiently large parameter.
 For a polynomial over $F$, combine the degree bound, eventual boundedness of zero, and eventual boundedness of every coefficient in its finite support.
@@ -1224,7 +1223,7 @@ This assertion is eventual rather than a uniform quantitative bound for an arbit
 It will be used only for a finite family of fixed coordinate equations below.
 
 Define the bounded algebraic witness predicate w987681 in [P.M41905 46–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L46-L47).
-For a parameter tuple $a$ and an element $b$, it asks for a polynomial $P(X,Z)$ over $F$ of size $g$ such that
+For a parameter tuple $a$ and an element $b$, it asks for a polynomial $P(X,Z)$ over $F$ of size $`g`$ such that
 
 $$
 P(a,b)=0,\qquad \exists t\quad P(a,t)\ne0.
@@ -1236,7 +1235,7 @@ A relation that vanishes for every last coordinate would give no algebraicity of
 In w987681.v377363, let $j:E\to\Omega$ be an embedding of an algebraically closed extension $E/F$, and suppose the parameters are $j\circ z$ for $z\in E^\sigma$.
 Map the polynomial $P$ to $E[Z]$ by evaluating the parameter variables at $z$ and keeping the last variable as the indeterminate.
 Call the result $p$.
-For every $t\in\Omega$, evaluation of $p$ along $j$ agrees with $P(j\circ z,t)$.
+For every $t\in\Omega$, evaluation of $p$ along $`j`$ agrees with $P(j\circ z,t)$.
 This is an equality of algebra homomorphisms proved on the two blocks of variables.
 The witness $t$ makes $p$ nonzero, and the relation at $b$ makes $b$ algebraic over the embedded field $E$.
 The minimal polynomial over the algebraically closed field $E$ has degree one.
@@ -1249,8 +1248,8 @@ Rename the single last variable of the witness polynomial to the Unit variable.
 The witness of nonvanishing at another element implies this renamed polynomial is nonzero, since renaming is injective.
 Its evaluation at $c$ is zero by compatibility with the embedding.
 At $1\le g$ the renaming preserves the polynomial size.
-The polynomial-closure theorem w316072 converts this nonzero algebraic-coefficient relation into an integer relation of size $U(1,g)$.
-Thus $c$ is exceptional at $U(1,g)$.
+The polynomial-closure theorem w316072 converts this nonzero algebraic-coefficient relation into an integer relation of size $`U(1,g)`$.
+Thus $c$ is exceptional at $`U(1,g)`$.
 The proof yields a quantitative bound on the descended scalar, not merely that $b$ is algebraic.
 See [reading common fields, eventual bounds and witnesses](../../Edition/P/AdditionalResults/B/BoundedTupleEquivalenceExtension.lean#L18-L75).
 
@@ -1258,37 +1257,37 @@ See [reading common fields, eventual bounds and witnesses](../../Edition/P/Addit
 
 The subtraction lemma v121055 in [P.M41905 71–79](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L71-L79) uses the polynomial-closure input, this time in the exceptional-coefficient convention.
 Assume $|\sigma|+2\le g$ and $\mathcal B_g(P),\mathcal B_g(Q)$.
-The constant polynomial $-1$ has the required coefficient bound at $g$.
-Form $(-1)Q$ by the product clause for a two-entry family at $g$.
+The constant polynomial $-1$ has the required coefficient bound at $`g`$.
+Form $(-1)Q$ by the product clause for a two-entry family at $`g`$.
 The result satisfies $\mathcal B_{U(1,g)}$.
 Then form the sum $P+(-1)Q$ by the sum clause at the enlarged parameter.
 The two applications of closure give $\mathcal B_{U(2,g)}(P-Q)$, using the hierarchy equality for the two successive applications.
-The $+2$ in the cardinality bound counts the two indices in $\mathrm{Fin}\,2$ for each operation. The set of polynomial variables stays the same.
+The $+2$ in the cardinality bound counts the two indices in $`\mathrm{Fin}\,2`$ for each operation. The set of polynomial variables stays the same.
 
 The next lemmas in [P.M41905 81–116](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L81-L116) transport the two comparison conventions for an algebraically closed ambient field $\Omega$.
-The map up sends a polynomial of original size $g$ over $F$ to an imported-size-$U(1,g)$ polynomial over $\Omega$.
+The map up sends a polynomial of original size $`g`$ over $F$ to an imported-size-$`U(1,g)`$ polynomial over $\Omega$.
 It preserves total degree and uses the coefficient conversion in w864303.
 The map in v105279 works in the reverse direction.
-For every coefficient of an imported-size-$g$ polynomial $P$ over $\Omega$, choose its preimage in $F$ exceptional at $g+2$ by w864303.
+For every coefficient of an imported-size-$`g`$ polynomial $P$ over $\Omega$, choose its preimage in $F$ exceptional at $g+2$ by w864303.
 Reconstruct $Q$ from those chosen coefficients on the support of $P$.
 The coefficient map takes $Q$ to $P$ by the support expansion formula.
 Since the coefficient map is injective, equality of mapped coefficients proves that the reconstructed coefficients agree with the chosen ones even outside the support.
 Total degree is preserved by the map.
-The parameter $U(1,g)$ bounds $g+2$ and the original degree, so $\mathcal B_{U(1,g)}(Q)$ holds.
+The parameter $`U(1,g)`$ bounds $g+2$ and the original degree, so $\mathcal B_{U(1,g)}(Q)$ holds.
 
 The evaluation identity w201548 commutes this coefficient map with evaluation in the imported finite-coordinate presentation.
-For any imported comparison relation $r$ on the values of two polynomials, w607116 therefore takes imported equivalence at $U(1,g)$ and yields agreement of $r$ on every pair of original-size-$g$ polynomials.
-The converse w416153 takes agreement of $r$ on every original-size-$U(1,g)$ pair and yields imported equivalence at $g$.
+For any imported comparison relation $r$ on the values of two polynomials, w607116 therefore takes imported equivalence at $`U(1,g)`$ and yields agreement of $r$ on every pair of original-size-$`g`$ polynomials.
+The converse w416153 takes agreement of $r$ on every original-size-$`U(1,g)`$ pair and yields imported equivalence at $`g`$.
 It uses the two coefficient descents just proved.
 For the equality comparison specifically, w689211 starts with imported equivalence at $U(2,g)$.
-Compare $P$ to zero after increasing its parameter to $U(1,g)$.
+Compare $P$ to zero after increasing its parameter to $`U(1,g)`$.
 This gives $z\sim_g z'$.
 The equivalence conclusion is only about vanishing of the original bounded polynomials.
 See [reading transport of comparisons](../../Edition/P/AdditionalResults/B/BoundedTupleEquivalenceExtension.lean#L77-L122).
 
 The tuple type in the following extension lemmas is the function space $\sigma\to\Omega$ equipped with the identity finite-coordinate chart.
-For valuation comparison, w914126 in [P.M41905 123–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L123-L129) starts with proper valuation subrings $O,O'$ and agreement of all size-$U(3,g)$ original valuation comparisons for $z,z'$.
-The imported extension input is applied at $U(1,g)$, which is at least $65536$ and bounds the two index-set cardinalities.
+For valuation comparison, w914126 in [P.M41905 123–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L123-L129) starts with proper valuation subrings $O,O'$ and agreement of all size-$`U(3,g)`$ original valuation comparisons for $z,z'$.
+The imported extension input is applied at $`U(1,g)`$, which is at least $65536$ and bounds the two index-set cardinalities.
 Its required stronger imported equivalence is obtained by the reverse transport w416153 and the hierarchy comparison
 
 $$
@@ -1297,7 +1296,7 @@ $$
 
 where $A_{\rm imp}$ denotes the imported hierarchy.
 The additional tuple $w$ can then be extended to a tuple $w'$ on the other side.
-The imported agreement on the combined tuples transports by w607116 to agreement on original size-$g$ valuation comparisons.
+The imported agreement on the combined tuples transports by w607116 to agreement on original size-$`g`$ valuation comparisons.
 The valuations are not required to have a common value group; only the truth values of their order comparisons are transported.
 
 For equality extension, w389736 in [P.M41905 130–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L130-L139) starts with $z\sim_{U(6,g)}z'$.
@@ -1323,7 +1322,7 @@ See [reading valuation and equality extensions](../../Edition/P/AdditionalResult
 
 ### Invariant fibres and finite algebraic approximations
 
-Let $\Omega$ now be uncountable and algebraically closed. Take a size-$g$ invariant set $S$ with $|\sigma|+|\kappa|\le g$ and suppose $(a,b)\in S$.
+Let $\Omega$ now be uncountable and algebraically closed. Take a size-$`g`$ invariant set $`S`$ with $|\sigma|+|\kappa|\le g$ and suppose $(a,b)\in S$.
 The fibre lemma w644784 in [P.M41905 141–153](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L141-L153) applies the imported bounded-fibre input at $U(2,g)$.
 The same fixed parameter $a$ is used throughout the fibre.
 Agreement of imported equality tests at the chosen parameter yields original vanishing agreement by w689211.
@@ -1338,22 +1337,20 @@ The quantitative comparison bounds the resulting witness predicate w987681 at $U
 The imported count bound $A_{\rm imp}(2,U(2,g))$ is at most $U(4,g)$.
 Hence
 
-$$
+```math
 \begin{gathered}
 \exists b'\colon (a,b')\in S,\quad
-\forall j\ w987681(U(5,g),a,b'_j),\\
-S_a\text{ countable}\ \Longrightarrow\
-\left(\forall j\ w987681(U(5,g),a,b_j)\right)
+\forall j\ w987681(U(5,g),a,b'_j),\\ S_a\text{ countable}\ \Longrightarrow\ \left(\forall j\ w987681(U(5,g),a,b_j)\right)
 \ \land\ \operatorname{Set.ncard}(S_a)\le U(4,g).
 \end{gathered}
-$$
+```
 
-Here $S_a=\{v:(a,v)\in S\}$.
+Here $`S_a=\{v:(a,v)\in S\}`$.
 Finiteness matters because `Set.ncard` returns zero on infinite sets.
 In [P.M72662 63–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M72662.lean#L63-L68) the proof embeds this countable fibre into tuples of roots drawn from a finite set.
 The product estimate in [P.M92392 7–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M92392.lean#L7-L12) proves finiteness and bounds the cardinality of the whole fibre.
 
-The auxiliary empty-block lemma w331618 in [P.M41905 155–157](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L155-L157) takes a size-$g$ invariant subset of $\Omega^\sigma$.
+The auxiliary empty-block lemma w331618 in [P.M41905 155–157](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L155-L157) takes a size-$`g`$ invariant subset of $`\Omega^\sigma`$.
 Its pullback to the tuple space indexed by $\varnothing\sqcup\sigma$ is invariant at $g+1$.
 To transfer each bounded test, rename its variables by the second inclusion.
 This inclusion is injective and preserves the coefficient bound at the enlarged positive parameter.
@@ -1362,10 +1359,10 @@ The source keeps the extra one in the size.
 
 For v749107 in [P.M41905 159–168](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M41905.lean#L159-L168), take any tuple $z$ in an extension $\Omega/F$ with $|\sigma|\le g$.
 Embed $\Omega$ into a common uncountable algebraically closed field $E$ by w641148.
-In $E$, consider the set of tuples that are size-$g$ equivalent to $z$.
+In $E$, consider the set of tuples that are size-$`g`$ equivalent to $z$.
 It is invariant by transitivity and contains the image of $z$.
 Use the empty-block lemma and the existential part of w644784 at parameter $g+1$.
-This yields a tuple $b$ of the same size-$g$ equivalence class, each of whose coordinates has a witness over the empty parameter tuple at $U(5,g+1)$.
+This yields a tuple $b$ of the same size-$`g`$ equivalence class, each of whose coordinates has a witness over the empty parameter tuple at $U(5,g+1)$.
 Apply w987681.small to each coordinate.
 The witnesses descend to $a_i\in F$ exceptional at
 
@@ -1385,7 +1382,7 @@ For the first, take an arbitrary source field $L/F$, an algebraically closed tar
 Assume $z\sim_{U(9,g)} z'$.
 Embed both fields into a common uncountable algebraically closed field $\Omega$ using w641148.
 Within that field apply w389736 at the weaker hypothesis $U(6,g)$.
-The output is a combined tuple with the target parameter block and some additional tuple in $\Omega$ agreeing with $(z,w)$ at size $g$.
+The output is a combined tuple with the target parameter block and some additional tuple in $\Omega$ agreeing with $(z,w)$ at size $`g`$.
 It is not yet an additional tuple in $K$.
 Use the invariant set in $\Omega$ of tuples equivalent to the image of $(z,w)$.
 In its fibre over the image of $z'$ the existential witness conclusion of w644784 gives another tuple with each additional coordinate bounded algebraic over that fixed parameter block.
@@ -1394,10 +1391,10 @@ Choose their preimages $w'_j$ in $K$.
 Compatibility with both embeddings and transitivity of bounded equivalence give $(z,w)\sim_g(z',w')$ in the original fields.
 
 The second conclusion follows directly from v749107, enlarging the coefficient bound $U(7,g)$ to $U(9,g)$.
-For the third, take a finite size-$g$ invariant subset $S$ of $F^\sigma$.
+For the third, take a finite size-$`g`$ invariant subset $`S`$ of $F^\sigma$.
 Embed $F$ in an uncountable algebraically closed field $\Omega$.
-Let $S^*$ be the set of tuples in $\Omega^\sigma$ size-$g$ equivalent to at least one member of $S$.
-The image of $S$ is contained in $S^*$.
+Let $`S^*`$ be the set of tuples in $`\Omega^\sigma`$ size-$`g`$ equivalent to at least one member of $`S`$.
+The image of $`S`$ is contained in $`S^*`$.
 For the reverse inclusion, fix $b\in S^*$.
 Choose a common sufficiently large parameter $R\ge g$ bounding every polynomial
 
@@ -1408,22 +1405,22 @@ $$
 in the original coefficient convention.
 Such a parameter exists by w351792 and finiteness of the family.
 The theorem v749107 gives $a'\in F^\sigma$ with $a'\sim_R b$.
-Since $b$ is equivalent at $g$ to some member of $S$ and $R\ge g$, invariance puts $a'$ in $S$.
-Its own coordinate polynomials $X_i-a'_i$ thus belong to the chosen bounded family at $R$.
-They vanish at $a'$, so they vanish at $b$ by the size-$R$ agreement.
+Since $b$ is equivalent at $`g`$ to some member of $`S`$ and $R\ge g$, invariance puts $a'$ in $`S`$.
+Its own coordinate polynomials $X_i-a'_i$ thus belong to the chosen bounded family at $`R`$.
+They vanish at $a'$, so they vanish at $b$ by the size-$`R`$ agreement.
 Therefore $b_i=\iota(a'_i)$ for every $i$.
 This proves $S^*=\iota(S)$, not just a bound on the number of representatives of equivalence classes.
-The eventual parameter $R$ is eliminated from the final estimates.
+The eventual parameter $`R`$ is eliminated from the final estimates.
 
-Now $S^*$ is finite and hence countable, since the map from $S$ is injective.
+Now $`S^*`$ is finite and hence countable, since the map from $`S`$ is injective.
 Use w331618 and the countable-fibre part of w644784 with the empty parameter block at $g+1$.
-For a nonempty $S$ choose any member to apply the countable-fibre conclusion; the empty case has cardinality zero.
+For a nonempty $`S`$ choose any member to apply the countable-fibre conclusion; the empty case has cardinality zero.
 The bound on the whole fibre is $U(4,g+1)$, which the source enlarges to $U(9,g)$.
 By the image equality and injectivity this is also a bound on $|S|$.
 For every member and each coordinate, the countable-fibre conclusion also gives an empty-parameter witness at $U(5,g+1)$.
 The small-witness lemma puts its preimage in $F$ in the exceptional set at $U(1,U(5,g+1))$.
-Enlarging to $U(9,g)$ proves the required coefficient bound for every member of $S$, not only some chosen representative.
-Finally the fourth conclusion is w914126 with the stronger input valuation parameter $U(9,g)$ weakened to $U(3,g)$.
+Enlarging to $U(9,g)$ proves the required coefficient bound for every member of $`S`$, not only some chosen representative.
+Finally the fourth conclusion is w914126 with the stronger input valuation parameter $U(9,g)$ weakened to $`U(3,g)`$.
 This completes all four clauses of w126738.
 The framework assembly P.M69090 38 supplies the two previously proved inputs w864303 and w316072 to w444515.
 See [reading equivalence_extension_of_closure](../../Edition/P/AdditionalResults/B/BoundedTupleEquivalenceExtension.lean#L176-L211).

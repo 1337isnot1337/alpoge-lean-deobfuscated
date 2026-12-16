@@ -69,7 +69,7 @@ in the tensor product.
 independent family in $L$ remains $F$-linearly independent after $j$.
 In particular the map from the free $F$-vector space on the chosen
 $k$-basis $(b_i)$ to $L'$, sending its standard vectors to $j(b_i)$,
-is injective. The source chooses an $F$-linear left inverse $g$;
+is injective. The source chooses an $F$-linear left inverse $`g`$;
 no finite-dimensionality of $L/k$ is required for this step.
 For any $\ell:L\to k$, form the $F$-linear map
 
@@ -156,7 +156,7 @@ specialization of the common denominator.
 **Polynomial independence of ratios.**
 In [P.M84306 114–128](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84306.lean#L114-L128), write
 $A_i=E_{s_0,\mathrm{id}}(a_i)$ and
-$A'_i=E_{e,j}(a_i)$ for $a_i\in T$.
+$`A'_i=E_{e,j}(a_i)`$ for $a_i\in T$.
 Assume polynomial independence at $s_0$ of a finite coefficient family
 $(c_n)\subset L$ relative to $(A_i/B_{s_0})_i$.
 The monomial characterization from P.M84306 45–54 identifies
@@ -169,7 +169,7 @@ c_n\prod_i(A_i/B_{s_0})^{\alpha_i}.
 $$
 
 The source checks an arbitrary finite set $D$ of these indices.
-Set $d=\max(\{0\}\cup\{|\alpha|:(n,\alpha)\in D\})$. The finite supremum is zero when $D$ is empty.
+Set $`d=\max(\{0\}\cup\{|\alpha|:(n,\alpha)\in D\})`$. The finite supremum is zero when $D$ is empty.
 For each $(n,\alpha)\in D$ take the tensor
 
 $$
@@ -200,7 +200,7 @@ and coefficient $j(c_n)$. Independence of the multiplied family
 implies independence of the unmultiplied family.
 Since the finite set $D$ was arbitrary, the monomial criterion
 gives `w072722`, polynomial independence over $F$ of $(j(c_n))$
-relative to $(A'_i/B_\eta)_i$. This works with every finite
+relative to $`(A'_i/B_\eta)_i`$. This works with every finite
 coefficient family, not just the family consisting of $1$.
 
 **A relation that survives where the denominator vanishes.**
@@ -243,9 +243,9 @@ identity give zero for the first factor.
 Hence $E_{e,j}(xb)=0$.
 Substituting the induction formula at the generic point gives
 
-$$
+```math
 R_e((A'_i/B_\eta)_i)\,B_\eta^{N+1}=0.
-$$
+```
 
 Since $B_\eta\ne0$, the first factor is zero.
 This is the reason the relation is transported without imposing
@@ -378,7 +378,7 @@ and [generic parameter construction](../../Edition/P/UniformPoints/G/GenericPoin
 
 ### Applying the tensor lemmas to the family
 
-**The generic tuple and its relations (lines 10–34).** Choose a generic parameter $\eta$ of $Z$ in its function field $F$ using the earlier generic-point lemma. An independent base extension supplies an embedding $j:L\to L'$ compatible with $F$. In the tensor product $k[X_\pi]\otimes_k L$, use the elements $a_o=\sum_l X_{i(o,l)}\otimes\beta_l$. Evaluating at $q$ with the identity on $L$ recovers the specialized linear combinations. Evaluating at $\eta$ with $j$ gives the generic ones. Form the generic ratio tuple $w'$ using the same denominator position. The tensor independence lemma transfers polynomial independence of any finite coefficient family at an admissible point to the corresponding family at the generic point. Taking the family consisting of $1$ gives algebraic independence of $w'\circ\operatorname{some}$. The nonzero relation at $p$ forces $R_\eta\ne0$, since a coefficient vanishing at the generic point vanishes on all of $Z$. Clearing denominators in the relation gives $R_\eta(w')=0$. The degree lemma in P.M84306 12–26 gives integrality of $w'_{\mathrm{none}}$ over the generic coordinate field and its minimal polynomial degree $d_\eta\le\deg_{\mathrm{none}}R$.
+**The generic tuple and its relations (lines 10–34).** Choose a generic parameter $\eta$ of $Z$ in its function field $F$ using the earlier generic-point lemma. An independent base extension supplies an embedding $j:L\to L'$ compatible with $F$. In the tensor product $k[X_\pi]\otimes_k L$, use the elements $a_o=\sum_l X_{i(o,l)}\otimes\beta_l$. Evaluating at $q$ with the identity on $L$ recovers the specialized linear combinations. Evaluating at $\eta$ with $j$ gives the generic ones. Form the generic ratio tuple $w'$ using the same denominator position. The tensor independence lemma transfers polynomial independence of any finite coefficient family at an admissible point to the corresponding family at the generic point. Taking the family consisting of $1$ gives algebraic independence of $w'\circ\operatorname{some}$. The nonzero relation at $p$ forces $R_\eta\ne0$, since a coefficient vanishing at the generic point vanishes on all of $Z$. Clearing denominators in the relation gives $R_\eta(w')=0$. The degree lemma in P.M84306 12–26 gives integrality of $`w'_{\mathrm{none}}`$ over the generic coordinate field and its minimal polynomial degree $`d_\eta\le\deg_{\mathrm{none}}R`$.
 
 **Descend the generic field (lines 35–38).** The supplied general-type specialization input applies to $p$ and $\eta$. The generic relation is nonzero, the generic parameter generates $F$, and $d_\eta\le\deg_{\mathrm{none}}R\le d_p$. The resulting general-type field over $F$ is then descended by the subfield descent input. Thus there is a subfield $C\subseteq L$ over $k$ such that $F(w')=F(j(C))$ in $L'$. Both inputs are earlier results used by the assembly.
 
@@ -393,7 +393,7 @@ For a finite transcendence basis $z$ with index set $\operatorname{Fin}(n)$,
 a dual derivation frame $D$ and degree $m>0$, write
 $\Delta_D(u)=\det(D_a(u_b))$.
 The element $g\ne0$ in the definition must satisfy the regularity predicate
-v703907 both for $g$ itself and for every product $gz_i$.
+v703907 both for $`g`$ itself and for every product $gz_i$.
 At every relative discrete valuation ring $O$, the regularity predicate
 requires a representation $g=a\Delta_D(u)^m$ with $a\in O$ and $u\in O^n$.
 The proofs below transport that witness without replacing general type
@@ -403,7 +403,7 @@ The local bound w648548 in [P.M32657 60–62](https://github.com/Deicyde/alpoge-
 $k\subseteq F\subseteq L$, a $k$-embedding $j:K\to L$,
 and dual frames $D$ over $k$ and $D'$ over $F$ on the two fields.
 Assume $L$ is algebraic over $F(j(K))$.
-The goal is a single $\phi\in L\setminus\{0\}$ such that, for every
+The goal is a single $`\phi\in L\setminus\{0\}`$ such that, for every
 relative discrete valuation ring $O$ of $L/F$ and tuple $u$ in $K$
 whose images lie in $O$, there exists an integral tuple $v$ with
 
@@ -546,7 +546,7 @@ Exactness of the differential sequence supplies
 $\eta\in L\otimes_K\Omega_{K/k}$ with image $\omega$
 under the base-change map to $\Omega_{L/k}$.
 Choose a basis $b$ of $\Omega_{K/k}$ as a $K$-vector space.
-For each basis index $m$, the coordinate functional $b_m^*$
+For each basis index $`m`$, the coordinate functional $b_m^*$
 composed with $d_{K/k}$ is a $k$-derivation of $K$ into itself.
 Use up to extend it to a derivation $\delta_m$ of $L$.
 Its restriction to $K$ is the original coordinate derivation,
@@ -558,9 +558,9 @@ $b_m^*$ followed by the inclusion of $K$ in $L$.
 Consequently for a pure tensor $a\otimes\zeta$,
 its functional after the base-change map is
 
-$$
+```math
 a\,j_K(b_m^*(\zeta)),
-$$
+```
 
 where $j_K:K\to L$ is the given inclusion.
 This is the coordinate of that tensor in the base-changed basis.
@@ -649,10 +649,10 @@ Write $R,R'$ for the two upper-row arrays, $S$ for the lower rows,
 and $J$ and $C$ for the upper square matrix and lower rectangular matrix.
 Suppose
 
-$$
+```math
 R=JR',\qquad R'_{ai}\in O,\qquad
 S_{bi}-\sum_a C_{ba}R'_{ai}\in O.
-$$
+```
 
 Form the square matrix $A'$ indexed by $\tau\sqcup\rho$,
 with upper rows $R'$ and lower rows $S-CR'$
@@ -661,9 +661,9 @@ All its entries belong to the valuation subring $O$.
 The original combined square matrix, with rows and columns indexed
 by $\sigma$, is the simultaneous reindexing of
 
-$$
+```math
 \begin{pmatrix}J&0\\C&I\end{pmatrix}A'.
-$$
+```
 
 This identity is checked entrywise by splitting the row index
 according to the disjoint union.
@@ -744,12 +744,12 @@ Hence $E_a(j(u_i))\in O$.
 
 Set
 
-$$
+```math
 R_{ai}=D'_a(j(u_i)),\quad
 R'_{ai}=E_a(j(u_i)),\quad
 J_{aa'}=D'_a(v_{a'}),\quad
 C_{ba}=c_b(v_a),\quad S_{bi}=c_b(j(u_i)).
-$$
+```
 
 The derivation expansion on $L/F$ in the dual frame $E$
 gives $R=JR'$.
@@ -834,7 +834,7 @@ it is obtained from the valuation-ring comparison lemma rather than
 cancellation of a possibly zero determinant.
 
 For a finite tuple $b$, the next lemma w558633
-in [P.M77319 46–62](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M77319.lean#L46-L62) ([reading](../../Edition/P/AdditionalResults/R/RegularityViaValuationJacobians.lean#L52-L68)) combines regularity of $g$
+in [P.M77319 46–62](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M77319.lean#L46-L62) ([reading](../../Edition/P/AdditionalResults/R/RegularityViaValuationJacobians.lean#L52-L68)) combines regularity of $`g`$
 and regularity of every $gb_i$ into the single condition
 
 $$
@@ -843,7 +843,7 @@ v_O(g)\le H_O(b)^{-1}v_O(\Delta_D(u))^m.
 $$
 
 In the forward direction use the height alternative at the place $O$.
-If the height is one, regularity of $g$ supplies the witness.
+If the height is one, regularity of $`g`$ supplies the witness.
 Otherwise choose a coordinate attaining the height.
 Regularity of $gb_i$ then gives
 $H_O(b)v_O(g)\le v_O(\Delta_D(u))^m$.
@@ -869,9 +869,9 @@ v_O(\phi)v_O(\Delta_D(u))\le v_O(\Delta_{D'}(u'))
 $$
 
 for an integral $u'$ whenever $u$ is integral.
-For any nonnegative $m$ and any weight function $\gamma(O)$,
+For any nonnegative $`m`$ and any weight function $\gamma(O)$,
 multiply a bound $v_O(g)\le\gamma(O)v_O(\Delta_D(u))^m$
-by $v_O(\phi)^m$ and apply the local comparison to the $m$th power.
+by $v_O(\phi)^m$ and apply the local comparison to the $`m`$th power.
 The result is the same bound in the new frame
 with element $\phi^m g$ and the same weight.
 No extra condition on $\gamma$ is used in this transfer.
@@ -889,7 +889,7 @@ v_O(d)H_O(x)\le H_O(y)^l
 $$
 
 at every valuation ring containing $k$.
-Given a nonzero witness $g$ of degree $m>0$ for the old weight,
+Given a nonzero witness $`g`$ of degree $m>0$ for the old weight,
 the new element and degree are
 
 $$
@@ -1012,10 +1012,10 @@ The candidate target element is $g_L=\phi^m j(g)$,
 which is nonzero because the embedding is injective.
 
 Apply the converse of the general-type criterion with tuple $j(z)$,
-degree $m$, and element $g_L$.
+degree $`m`$, and element $g_L$.
 It remains to establish the weighted bound at every relative discrete
 place $O$ of $L/F$.
-For any element $q$ satisfying source regularity at degree $m$,
+For any element $q$ satisfying source regularity at degree $`m`$,
 the helper key constructs an integral target tuple giving
 
 $$
@@ -1031,7 +1031,7 @@ by the scalar tower relation and the assumption that $O$ contains $F$.
 The source regularity at that comap gives
 $q=a\Delta_D(u)^m$ with $j(a)$ and all $j(u_i)$ in $O$.
 Both cases produce the same kind of factorization.
-Apply the local transfer to $u$ and raise its estimate to power $m$.
+Apply the local transfer to $u$ and raise its estimate to power $`m`$.
 The coefficient $j(a)$ has valuation at most one,
 so it does not increase the bound on $\phi^m j(q)$.
 This proves key in lines 20–38.
@@ -1077,12 +1077,12 @@ of the witness; it is not an arbitrary count of auxiliary charts.
 
 First the minimal-polynomial estimate w225675
 in [P.M84171 5–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84171.lean#L5-L19) ([reading](../../Edition/P/AdditionalResults/T/ThetaRatioGaloisEquivariance.lean#L10-L24)) supplies the input w876214.
-For $q\in L\setminus\{0\}$ choose
+For $`q\in L\setminus\{0\}`$ choose
 
-$$
+```math
 e=\deg(\operatorname{minpoly}_{K}q)>0,\qquad
 N=\operatorname{minpoly}_{K}(q)(0)\ne0.
-$$
+```
 
 Algebraicity makes the minimal polynomial monic and positive-degree,
 and $q\ne0$ gives nonzero constant coefficient.
@@ -1128,10 +1128,10 @@ For a dual frame on $K$ at such a basis $u$, characteristic zero
 makes the algebraic extension of the generated rational field separable.
 The published derivation expansion and determinant chain rule then give
 
-$$
+```math
 \Delta_{D'}(j_K(h))
 =\Delta_{D'}(j_K(u))\,j_K(\Delta_D(h))
-$$
+```
 
 for any tuple $h$ and any $k$-derivation frame $D'$ on $L$
 with the same row index set.
@@ -1146,7 +1146,7 @@ They therefore belong to any valuation ring in question.
 Restriction to $\mathbb Z$ does not change the values (line 25).
 
 The remaining helpers at [P.M50603 51–76](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M50603.lean#L51-L76) ([reading](../../Edition/P/AdditionalResults/A/AlgebraicExtensionJacobianComparison.lean#L56-L81)) handle the heights.
-For a valuation ring $V$ of $K$, choose $h\in K\setminus\{0\}$
+For a valuation ring $V$ of $K$, choose $`h\in K\setminus\{0\}`$
 with $v_V(h)=H_V(x)$ such that at every place $O$ of $L$,
 $v_O(j_K(h))\le H_O(j_K(x))$.
 Take $h=1$ if the height is one;
@@ -1253,17 +1253,17 @@ The adapted-basis theorem then makes $O$ a relative discrete place over $k$
 and supplies the local logarithmic determinant estimate for its adapted basis.
 It does not require the image of the uniformizer of $V$
 to be a uniformizer of $O$.
-Choose a tuple $y$ witnessing the given inequality for $g$ at $O$.
+Choose a tuple $y$ witnessing the given inequality for $`g`$ at $O$.
 Let $D_2$ be the frame on $L/k$ dual to $j_K(u)$
 and $D_1$ the frame on $K/k$ dual to $u$.
 
 Changing the frame on $L$ gives
 
-$$
+```math
 \Delta_D(y)=
 \Delta_D(j_K(u))\,\Delta_{D_2}(y)
 =c\,j_K(\Delta_{D_0}(u))\,\Delta_{D_2}(y),
-$$
+```
 
 using the algebraic-extension chain rule with $z_0$.
 To apply the last ordered-group inequality it remains to show, for every $l$,
@@ -1305,7 +1305,7 @@ It bounds the determinant value by $H_O(j_K(w_l))$.
 This second branch uses the source uniformizer comparison
 rather than requiring an étale generator at $O$.
 
-The original inequality for $g$, together with the changed determinant,
+The original inequality for $`g`$, together with the changed determinant,
 now has the form of v395425:
 the large height is $H_O(j_K(x))$,
 the smaller height representative is $v_O(j_K(h))$,
@@ -1349,11 +1349,11 @@ The input in P.M16746 (the predicate now named `GeneralTypeFromSpecialization`) 
 
 The two field presentations use a common polynomial $R$ in the variables indexed by $\operatorname{Option}(\sigma)$, with coefficients in the parameter polynomial ring over $k$. After evaluation at $\eta$ and $p$, it vanishes at $w$ and $w'$, respectively. The coordinates with index `some` are algebraically independent over the corresponding base field. The specialized polynomial is nonzero, and its distinguished-variable degree before specialization satisfies
 
-$$
+```math
 \deg_{\mathrm{none}} R
 \le
 \deg\operatorname{minpoly}_{F'(w'_{\mathrm{some}})}(w'_{\mathrm{none}}).
-$$
+```
 
 The degree condition controls the distinguished coordinate. Under these hypotheses the conclusion transfers general type of $L'/F'$ to $L/F$, in the reverse direction to specialization.
 
@@ -1388,7 +1388,7 @@ It has two clauses: a scalar degree-and-height criterion for exceptional numbers
 The field in the second clause must contain the evaluated values of *all* elements with such presentations, not just one chosen value.
 The proof combines the integer-polynomial root bounds with a local-to-global height argument.
 Write $F_0=\overline{\mathbb Q}$, $h(x)=\texttt{v154339}(x)$, and retain the source's tower functions $T$ and $U$.
-For an integer multivariate polynomial, the size bound at $g$ is the conjunction
+For an integer multivariate polynomial, the size bound at $`g`$ is the conjunction
 
 $$
 \deg P\le g,\qquad
@@ -1403,9 +1403,9 @@ See [the reading companion statement](../../Edition/P/AdditionalResults/B/Bounde
 The starting lemmas are in [P.M04486 8–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04486.lean#L8-L34).
 For a field $K$, an absolute value $v:K\to\mathbb R$, and a finite tuple $w=(w_l)$, define
 
-$$
+```math
 W_v(w)=\prod_l\max\{v(w_l),1\}.
-$$
+```
 
 This is w382937, and w560330 gives $W_v(w)\ge1$, including for an empty tuple.
 It is a product of coordinate maxima, not the maximum of all coordinates.
@@ -1413,20 +1413,20 @@ For $\alpha\in\operatorname{supp}P$, each exponent $\alpha_l$ is at most $\deg P
 the degree in the corresponding variable bounds the exponent, and the total degree bounds that degree.
 Consequently
 
-$$
+```math
 v(w^\alpha)=\prod_l v(w_l)^{\alpha_l}
 \le\prod_l\max\{v(w_l),1\}^{\deg P}
 =W_v(w)^{\deg P}.
-$$
+```
 
 This is v454453.
 The estimate is deliberately uniform in the monomial; it does not replace the total-degree bound with an assumption of equal exponents.
 
 For a finite sum of terms of absolute value at most $C$, w223394 bounds its absolute value by the number of terms times $C$.
 The nonarchimedean variant w584844 gives the bound $C$ itself, by induction on the finite sum, assuming $C\ge0$.
-For an integer $m$, w213143 rewrites the absolute value of its image in $K$ as the absolute value of a sum of $|m|$ copies of $1$, using invariance under negation.
+For an integer $`m`$, w213143 rewrites the absolute value of its image in $K$ as the absolute value of a sum of $|m|$ copies of $1$, using invariance under negation.
 The ordinary sum estimate gives $v(m)\le |m|$.
-For nonarchimedean $v$ it gives $v(m)\le1$, whether or not $m$ vanishes in $K$.
+For nonarchimedean $v$ it gives $v(m)\le1$, whether or not $`m`$ vanishes in $K$.
 There is no assumption of characteristic zero in this local step.
 
 Expand evaluation of an integer polynomial over its finite support.
@@ -1444,7 +1444,7 @@ $$
 v(P(w))\le W_v(w)^{\deg P}.
 $$
 
-In [P.M46121 13–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L13-L17), the two bounds are specialized to a size-$g$ polynomial, using monotonicity of powers of $W_v(w)\ge1$:
+In [P.M46121 13–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L13-L17), the two bounds are specialized to a size-$`g`$ polynomial, using monotonicity of powers of $W_v(w)\ge1$:
 
 $$
 \begin{aligned}
@@ -1462,9 +1462,9 @@ In [P.M04486 35–52](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c
 Write $n=\operatorname{natDegree}(p)$, with $n=0$ for the zero polynomial. The lemma also assumes that every sum indexed by $0\le i<n$ whose terms have absolute value at most $C\ge0$ has absolute value at most $NC$.
 The conclusion is
 
-$$
+```math
 v(\operatorname{lc}p)\max\{v(a),1\}\le NB.
-$$
+```
 
 The source does not assume the polynomial monic.
 If $v(a)\le1$, the left side equals $v(\operatorname{lc}p)$, and the coefficient bound suffices because $B\ge0$ and $N\ge1$.
@@ -1525,22 +1525,21 @@ The proof applies the product inequalities to the two families separately before
 This is why the sharper local nonarchimedean bound is essential.
 
 For $c\ne0$, the family $v\mapsto v(c)$ belongs to the submonoid by the finite-support property of admissible absolute values.
-The family $v\mapsto\max\{v(x),1\}$ also belongs to it: for $x=0$ it is constantly one, and otherwise its nonarchimedean multiplicative support is contained in that of $v(x)$.
+The family $`v\mapsto\max\{v(x),1\}`$ also belongs to it: for $x=0$ it is constantly one, and otherwise its nonarchimedean multiplicative support is contained in that of $v(x)$.
 The product of the second family is the multiplicative affine height $\operatorname{mulHeight}_1(x)$.
 The product of the first family is one by the product formula.
 
 In v233583 let $a$ and $c\ne0$ be elements of the field and suppose for integers $e,k\ge0$ that
 
-$$
+```math
 \begin{aligned}
-v(c)\max\{v(a),1\}&\le 2^k W_v(w)^e&&\text{for all }v,\\
-v(c)\max\{v(a),1\}&\le W_v(w)^e&&\text{for nonarchimedean }v.
+v(c)\max\{v(a),1\}&\le 2^k W_v(w)^e&&\text{for all }v,\\ v(c)\max\{v(a),1\}&\le W_v(w)^e&&\text{for nonarchimedean }v.
 \end{aligned}
-$$
+```
 
-Use $f(v)=v(c)\max\{v(a),1\}$ and $g(v)=W_v(w)^e$ in w387185.
+Use $`f(v)=v(c)\max\{v(a),1\}`$ and $g(v)=W_v(w)^e$ in w387185.
 The product of $f$ is $\operatorname{mulHeight}_1(a)$ by cancellation of the product of $v(c)$.
-The product of $g$ is $\left(\prod_l\operatorname{mulHeight}_1(w_l)\right)^e$ by multiplicativity.
+The product of $`g`$ is $\left(\prod_l\operatorname{mulHeight}_1(w_l)\right)^e$ by multiplicativity.
 Hence
 
 $$
@@ -1603,7 +1602,7 @@ $$
 h(P(w))\le g\left(\sum_l h(w_l)+1\right).
 $$
 
-The root clause instead starts with a polynomial $P(Z)$ over the multivariate integer polynomial ring whose degree in $Z$ is at most $g$ and whose coefficients have the integer size bound at $g$.
+The root clause instead starts with a polynomial $P(Z)$ over the multivariate integer polynomial ring whose degree in $Z$ is at most $`g`$ and whose coefficients have the integer size bound at $`g`$.
 After evaluation of its coefficients at $w$, the resulting univariate polynomial is assumed nonzero and has root $a$.
 Lift $a,w$ into a common number field $K$.
 The specialized polynomial $p$ in $K[Z]$ is still nonzero:
@@ -1615,15 +1614,15 @@ For every absolute value the coefficients of $p$ are bounded by $2^g W_v(w)^g$.
 For the lower-term sum take $N=2^g$, which is at least the number of lower terms.
 The ordinary local root estimate gives
 
-$$
+```math
 v(c)\max\{v(a),1\}\le2^{2g}W_v(w)^g.
-$$
+```
 
 At nonarchimedean places both the coefficient estimate and lower-term sum bound have no factor of $2^g$, so
 
-$$
+```math
 v(c)\max\{v(a),1\}\le W_v(w)^g.
-$$
+```
 
 Apply the local-to-global lemma with $e=g$ and $k=2g$.
 After normalization the stronger estimate is $h(a)\le2g+g\sum_l h(w_l)$.
@@ -1654,21 +1653,21 @@ Injectivity of the inclusion of $F(c)$ into $L$ identifies this minimal polynomi
 The degree formula for the tower and the equality $[F(c):F]=\deg\min_F(c)$ give the bound, since $\min_F(c)$ divides the nonzero relation $q$.
 The lemma w242273 instantiates the same result for an intermediate field of $L/k$.
 
-For the specialized relation lemmas in [P.M73804 34–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L34-L61), let $w$ be a tuple of algebraic numbers and assume that it is not exceptional at $g$ in the tuple sense w536890.
-In other words, there is no nonzero integer polynomial of size $g$ vanishing at $w$.
-For a nonzero integer relation $H(Z,Y)$ of size $g$, regard it as a univariate polynomial in the distinguished option variable $Z$ with coefficients in the integer polynomial ring in $Y$.
+For the specialized relation lemmas in [P.M73804 34–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L34-L61), let $w$ be a tuple of algebraic numbers and assume that it is not exceptional at $`g`$ in the tuple sense w536890.
+In other words, there is no nonzero integer polynomial of size $`g`$ vanishing at $w$.
+For a nonzero integer relation $H(Z,Y)$ of size $`g`$, regard it as a univariate polynomial in the distinguished option variable $Z$ with coefficients in the integer polynomial ring in $Y$.
 The option-variable equivalence is an algebra equivalence.
 Its univariate degree is the degree of $H$ in the distinguished variable, at most its total degree.
-The coefficient-size lemma w122795 bounds each resulting polynomial coefficient by the same size $g$.
+The coefficient-size lemma w122795 bounds each resulting polynomial coefficient by the same size $`g`$.
 Thus v057790 supplies exactly the bounded univariate-polynomial predicate needed in w514559.
 The leading coefficient before evaluating the parameter variables is nonzero because $H\ne0$.
 If the specialization of the univariate polynomial at $w$ were zero, evaluation of this leading coefficient would vanish.
-It would give a nonzero size-$g$ integer polynomial vanishing at $w$, contradicting the nonexceptionality assumption.
+It would give a nonzero size-$`g`$ integer polynomial vanishing at $w$, contradicting the nonexceptionality assumption.
 This is nz.
 The statement asserts nonvanishing. In this proof the leading coefficient survives because the tuple is nonexceptional. Specialization at an arbitrary tuple can lower the degree.
 
 Assume $|\tau|\le g$ for the parameter index set.
-The set of all size-$g$ integer polynomials on $\operatorname{Option}(\tau)$ is finite by the previously proved integer-polynomial count.
+The set of all size-$`g`$ integer polynomials on $\operatorname{Option}(\tau)$ is finite by the previously proved integer-polynomial count.
 Its cardinality is at most $T(8,g+|\tau|+1)$.
 The growth comparisons of w361913 give
 
@@ -1678,10 +1677,10 @@ T(8,g+|\tau|+1)\le T(11,g).
 $$
 
 For each of the finitely many polynomials, take the finite set of roots of its specialized univariate polynomial.
-Each root set has cardinality at most $g$ by the univariate degree bound.
+Each root set has cardinality at most $`g`$ by the univariate degree bound.
 Here the source uses the polynomial-root multiset, and the zero polynomial has empty root multiset by convention; a nonzero relation witnessing membership is separately handled by nz.
 Take the union of these root sets and filter it by the actual bounded-presentation predicate w854558.
-A root of a nonzero size-$g$ relation belongs to this union by evaluation compatibility and nz.
+A root of a nonzero size-$`g`$ relation belongs to this union by evaluation compatibility and nz.
 Conversely the filter requires exactly the desired bounded-presentation predicate.
 The resulting finite set $s$ satisfies
 
@@ -1691,7 +1690,7 @@ a\in s\ \Longleftrightarrow\ \texttt{w854558}(g,w,a),
 |s|\le T(12,g).
 $$
 
-The count follows by multiplying the number of polynomials by the root bound $g$ and applying the indexed growth inequality.
+The count follows by multiplying the number of polynomials by the root bound $`g`$ and applying the indexed growth inequality.
 The construction supplies a single finite set containing every admissible value, not a bound on the number of roots of just one chosen relation.
 
 In v957260, [P.M73804 62–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L62-L73), suppose all $w_l$ are in a finite-dimensional intermediate field $F/\mathbb Q$.
@@ -1699,7 +1698,7 @@ Lift the evaluated parameters to $F$.
 The specialized univariate relation over $F$ maps to the specialized polynomial over $F_0$ by composition of coefficient maps, verified on the integers and variables.
 It is nonzero because its image is nonzero by nz.
 Evaluation at the root is zero by the option-variable evaluation identity.
-Its degree is at most $g$.
+Its degree is at most $`g`$.
 Applying w242273 yields $\deg\min_{\mathbb Q}(a)\le [F:\mathbb Q]g$ for every $a$ satisfying the bounded-presentation predicate.
 See [reading degree and specialized root estimates](../../Edition/P/AdditionalResults/A/AlgebraicDegreeAndHeightEstimates.lean#L22-L78).
 
@@ -1712,7 +1711,7 @@ The integer-polynomial certificate theorem w495262.v037707 in [P.M09050 43–44]
 Evaluation commutes with inclusion in $F_0$, so that certificate is also a certificate for $a$.
 By w495262.w324344 in P.M09050 line 19, this makes $a$ exceptional at $T(19,g)+2$. The final tower comparison raises the bound to $T(20,g)$.
 For the first clause of w617402, take $F=\mathbb Q(a)$.
-The minimal polynomial degree is its field degree, at most $g$, hence at most $T(12,g)$.
+The minimal polynomial degree is its field degree, at most $`g`$, hence at most $T(12,g)$.
 Apply w405061 and the comparison $T(20,g)\le U(1,g)$.
 This proves
 
@@ -1726,15 +1725,15 @@ For the second clause of w617402, fix the source model $M$ at size $G$ with $U(1
 As in [P.M48547 22–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48547.lean#L22-L37) and [P.M89610 66–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L66-L68), the ambient field $\Omega$ is algebraically closed over $\overline{\mathbb Q}$, the index type $\tau$ is finite and $M.y$ is algebraically independent over $\overline{\mathbb Q}$.
 The model chooses a specialization $M.\mathrm{val}$ compatible with its valuation and sets $M.\mathrm{ht}(u)=h(M.\mathrm{val}(u))$.
 The earlier exceptional-field theorem supplies a number-field structure on $F_g$ and the degree bound $[F_g:\mathbb Q]\le T(15,g)$.
-If the number of parameter indices exceeds $g$, there are no bounded presentations at size $g$ by their cardinality requirement.
+If the number of parameter indices exceeds $`g`$, there are no bounded presentations at size $`g`$ by their cardinality requirement.
 In this branch the source simply takes $F_g$ as the output field, enlarges its degree bound to $U(2,g)$, and the universal assertion about presentations is vacuous.
 In the remaining branch $|\tau|\le g$.
 The model's genericity axiom excludes an exceptional integer relation at the model size $G$ on the specialized parameter tuple.
-An exceptional relation at size $g$ would also be exceptional at $G$ by monotonicity and $g\le U(1,g)\le G$.
-Hence the specialized tuple is not exceptional at $g$.
+An exceptional relation at size $`g`$ would also be exceptional at $G$ by monotonicity and $g\le U(1,g)\le G$.
+Hence the specialized tuple is not exceptional at $`g`$.
 Apply w361913 to it and obtain the finite set $s$ just constructed.
 
-For an element $a$ with a bounded algebraic presentation over $M.y$ at $g$, choose its original nonzero size-$g$ integer polynomial relation.
+For an element $a$ with a bounded algebraic presentation over $M.y$ at $`g`$, choose its original nonzero size-$`g`$ integer polynomial relation.
 By the valuation theorem in [P.M91081 105–130](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M91081.lean#L105-L130), stated as w026662 in [P.M01073 27–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M01073.lean#L27-L30), the presentation and $g\le G$ put $a$ in the admissible domain.
 The model supplies admissibility of each parameter coordinate. The second clause of w026662 now gives compatibility with integer polynomial evaluation on $(a,M.y)$.
 The relation vanishes before applying $M.\mathrm{val}$, and the value of zero is zero.

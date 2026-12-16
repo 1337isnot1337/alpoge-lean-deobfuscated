@@ -28,17 +28,17 @@ $$
 R_m(D',j_*\mu)=\operatorname{span}_F j(R_m(D,\mu)).
 $$
 
-The second starts with a finite tuple $b$ in $K$, a positive degree $w$, and a weight function $\mu'$ positive at every target place.
-Assume $j(b_i)\in R_w(D',\mu')$ for each $i$.
-It concludes both the original uniform degree-$w$ condition on each $b_i$ and
+The second starts with a finite tuple $b$ in $K$, a positive degree $`w`$, and a weight function $`\mu'`$ positive at every target place.
+Assume $j(b_i)\in R_w(D',\mu')$ for each $`i`$.
+It concludes both the original uniform degree-$`w`$ condition on each $b_i$ and
 
 $$
 j(R_m(D,\mu_b))\subset R_m(D',\mu')\qquad(m\ge0),
 $$
 
 where $\mu_b$ is the least-positive-bound function w841755 for $D,w,b$ (with its specified maximum with one).
-There is no generic-multiplicity-one requirement on $\mu'$ in this second assertion.
-The comparison is not an assertion that $\mu'$ equals $j_*\mu_b$.
+There is no generic-multiplicity-one requirement on $`\mu'`$ in this second assertion.
+The comparison is not an assertion that $`\mu'`$ equals $j_*\mu_b$.
 
 ### Local valuation arithmetic
 
@@ -68,11 +68,9 @@ This proves the maximality clause for $\pi$ and the simultaneous power represent
 The latter representation will be used for the image of a source uniformizer.
 The strict-comparison lemma w938749 uses the uniformizer property on $a/b$:
 
-$$
-v_O(a)<v_O(b)\ \Longrightarrow\
-v_O(a/b)<1\ \Longrightarrow\
-v_O(a)\le v_O(\pi b).
-$$
+```math
+v_O(a)<v_O(b)\ \Longrightarrow\ v_O(a/b)<1\ \Longrightarrow\ v_O(a)\le v_O(\pi b).
+```
 
 Division is legitimate because the strict inequality implies $v_O(b)>0$.
 Thus a strict comparison is strengthened by one uniformizer factor.
@@ -131,11 +129,11 @@ J_D(u)=w707046(D,u),\qquad
 $$
 
 Here $J_D$ denotes the ordinary derivative determinant, not the logarithmic determinant.
-The lemma all first shows that if $B_D(O,1,a)$ holds for every $a$, then it holds in every positive degree $m$.
+The lemma all first shows that if $B_D(O,1,a)$ holds for every $a$, then it holds in every positive degree $`m`$.
 Choose an element whose value is $\max(1,v_O(a))$, using surjectivity of the valuation.
 The degree-one witness has determinant value at least this maximum.
 Raising a value at least one to a positive power cannot decrease it.
-The same integral tuple is therefore a witness at degree $m$.
+The same integral tuple is therefore a witness at degree $`m`$.
 The lemma w972648 permits replacing the element tested in $B_D$ by any element of smaller or equal value.
 In swap, let $\varpi$ be a uniformizer of a source restriction and $\pi$ one of the target.
 The image $\phi(\varpi)$ has value strictly less than one.
@@ -171,16 +169,16 @@ In that case both the determinant and its quotient by the product vanish.
 Otherwise $\prod_i u_i$ is nonzero and integral, so division by it cannot decrease the determinant value.
 This proves the right side also in this branch, including the possibility of a zero determinant.
 
-In the other branch the frame alternative gives an adapted tuple $u$ and a distinguished coordinate $i$ which is a uniformizer.
-Every coordinate is integral and the product of all coordinates other than $i$ has value at most one.
+In the other branch the frame alternative gives an adapted tuple $u$ and a distinguished coordinate $`i`$ which is a uniformizer.
+Every coordinate is integral and the product of all coordinates other than $`i`$ has value at most one.
 The coordinates are algebraically independent and in particular nonzero.
 The supplied local Jacobian theorem identifies the local bound with the determinant bound for this fixed adapted tuple.
 In comparing it to the logarithmic quotient, use
 
-$$
+```math
 v_O(J_D(u))\,v_O(u_i)\,/\,v_O(\textstyle\prod_j u_j)
 \ge v_O(J_D(u)).
-$$
+```
 
 The two uniformizers $u_i,\pi$ have equal value.
 For any value $x$, the identity used to cancel the twist is
@@ -195,7 +193,7 @@ For the reverse implication take an arbitrary witness $y$ for the logarithmic co
 Choose the frame of derivations dual to the adapted tuple $u$.
 The determinant change-of-frame identity expresses $J_D(y)$ as $J_D(u)$ times the determinant for that new frame at $y$.
 The original adapted local logarithmic estimate bounds the latter determinant after division by the product of the coordinates of $y$ and multiplication by $u_i$.
-After taking the $m$th power and using the same twist identity, the bound for $y$ implies the fixed adapted determinant bound.
+After taking the $`m`$th power and using the same twist identity, the bound for $y$ implies the fixed adapted determinant bound.
 This proves the equivalence without claiming that the logarithmic determinants of all tuples coincide.
 See [P.M37117 58–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M37117.lean#L58-L84) and [reading lines 64–90](../../Edition/P/UniformPoints/U/UniformizerTransferOfConductorBounds.lean#L64-L90).
 
@@ -242,10 +240,10 @@ See [P.M37117 91–107](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f863
 
 The transport v761359 is needed when the target weight cannot be compared directly with the source least bound.
 Take $r,\mu,w>0$.
-Suppose $g$ passes the degree-$m$ test for weight $r+1$ at every uniformizer of $O$.
-Suppose $b$ fails the degree-$w$ test at $O$ for weight $r$, for a specified uniformizer $\pi$.
-Assume $\phi b$ passes the degree-$w$ test at $U$ for weight $\mu$.
-The theorem proves the target degree-$m$ test for $\phi g$ at weight $\mu$.
+Suppose $g$ passes the degree-$`m`$ test for weight $r+1$ at every uniformizer of $O$.
+Suppose $b$ fails the degree-$`w`$ test at $O$ for weight $r$, for a specified uniformizer $\pi$.
+Assume $\phi b$ passes the degree-$`w`$ test at $U$ for weight $\mu$.
+The theorem proves the target degree-$`m`$ test for $\phi g$ at weight $\mu$.
 When $m=0$, it reduces immediately to up.
 Otherwise put $C=m\mathbin{\lceil/\rceil}(r+1)$ and $M=m\mathbin{\lceil/\rceil}\mu$.
 By w553964 applied to $g$ and $\phi b$, there are tuples $u,y$ with
@@ -285,7 +283,7 @@ t^{e(c+1)}a^w\le t^e v_U(\phi b),\qquad
 v_U(\phi b)\le t^{w\mathbin{\lceil/\rceil}\mu}d^w.
 $$
 
-The target test requires a tuple with bound $t^M$ times its logarithmic determinant value to the $m$th power.
+The target test requires a tuple with bound $t^M$ times its logarithmic determinant value to the $`m`$th power.
 The source separates the cases $a<d$ and $d\le a$.
 
 If $a<d$, the strict-comparison lemma in the target yields $a\le td$.
@@ -361,9 +359,9 @@ The converse inclusion requires v417229 in [P.M49911 44–93](https://github.com
 Here $F$ is algebraically closed, $V$ is a finitely generated $F$-submodule of $L$, and $V$ is stable under field self-maps fixing $j(K)$, mapping the coefficient field into itself and commuting with the target derivations.
 The conclusion is
 
-$$
+```math
 V\subseteq\operatorname{span}_F\{j(a):j(a)\in V\}.
-$$
+```
 
 The supplied base-change property extends every $k$-automorphism $s$ of $F$ to a map $\alpha_s$ of $L$ fixing $j(K)$ and acting by $s$ on coefficients.
 The proof checks that these extended maps commute with $D'$.
@@ -382,9 +380,9 @@ The semilinear-span input v467982 is applied with the coefficients $F$, the embe
 The available automorphism-existence input v905798 provides the coefficient automorphisms required by that theorem.
 For a scalar $c$ and $a\in K$,
 
-$$
+```math
 \alpha_s(c\,j(a))=s(c)j(a).
-$$
+```
 
 This is the semilinearity condition; it follows from multiplicativity and the two prescribed restrictions of $\alpha_s$.
 The separate subalgebra-to-span input v179057 identifies membership in $A$ with the span needed by the semilinear theorem.
@@ -403,18 +401,18 @@ This is the finite denominator lemma den.
 
 Choose $S$ generating $V$ and let
 
-$$
+```math
 U=A/V=\{t\in L:tV\subset A\},
-$$
+```
 
 where the quotient notation on submodules denotes the multiplier submodule.
 The common denominator $r$ belongs to $U\cap A$; the property on $S$ extends to its span by linearity.
 The submodule $U$ is stable under all $\alpha_s$.
 For $t\in U$ and $v\in V$, write
 
-$$
+```math
 \alpha_s(t)v=\alpha_s(t\,\alpha_{s^{-1}}(v)).
-$$
+```
 
 The inverse map preserves $V$, so the argument of the outer map lies in $A$.
 The outer map preserves $A$, giving the required multiplier property.
@@ -431,11 +429,11 @@ See [reading lines 50–99](../../Edition/P/UniformPoints/W/WeightedSectionsUnde
 ### Descending an individual local condition
 
 The lemma v105279 in [P.M49911 95–122](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M49911.lean#L95-L122) proves downward transfer at positive degree.
-The target weight $\mu'$ must agree with the source weight on nontrivial restrictions.
+The target weight $`\mu'`$ must agree with the source weight on nontrivial restrictions.
 Assume the pointwise adapted height bound for $j(a)$ at every target place; the goal is the source bound for $a$.
 Fix a source admissible ring and a uniformizer $\pi$.
-In the universal degree-one branch of the frame alternative, all supplies the required degree-$m$ bound directly.
-Otherwise choose an adapted tuple $u$ and its distinguished index $i$.
+In the universal degree-one branch of the frame alternative, all supplies the required degree-$`m`$ bound directly.
+Otherwise choose an adapted tuple $u$ and its distinguished index $`i`$.
 The base-change hypotheses transfer transcendence-basis status to $j\circ u$.
 The place-lifting theorem supplies a target place $U$ whose restriction is exactly the original source ring $O$, with the required adapted chart on $j\circ u$.
 The proof identifies the restriction by proving both directions of membership in the valuation ring.
@@ -493,9 +491,9 @@ The frame-compatibility theorem makes the derivations commute with $j'$.
 Apply w529478 to the given element $g\in R_m(D',j_*\mu)$.
 The result is
 
-$$
+```math
 j'g\in R_m(D'',j'_*(j_*\mu))=R_m(D'',(j'j)_*\mu),
-$$
+```
 
 where the equality of weights is pp.
 The new weight has generic multiplicity one by w379032 applied to the composite.
@@ -541,35 +539,35 @@ At positive degree the converse inclusion is precisely v044035.
 The image inclusion for every degree is w529478 extended by the span property.
 Together these give the first clause of w364420.
 
-For the second clause, let all $j(b_i)$ satisfy the weight-$\mu'$ bounds at degree $w>0$, with $\mu'$ everywhere positive.
-The positive-weight part of w605964 first gives the uniform degree-$w$ bound for every $j(b_i)$.
-This uniform bound is the adapted height test with constant weight $w$.
-Apply v105279 at degree $w$ with the constant weight $w$ on both fields.
+For the second clause, let all $j(b_i)$ satisfy the weight-$`\mu'`$ bounds at degree $w>0$, with $`\mu'`$ everywhere positive.
+The positive-weight part of w605964 first gives the uniform degree-$`w`$ bound for every $j(b_i)$.
+This uniform bound is the adapted height test with constant weight $`w`$.
+Apply v105279 at degree $`w`$ with the constant weight $`w`$ on both fields.
 The required agreement on nontrivial restrictions is automatic for a constant function.
-Each $b_i$ therefore satisfies the original uniform degree-$w$ condition.
+Each $b_i$ therefore satisfies the original uniform degree-$`w`$ condition.
 For the remaining inclusion fix $g\in R_m(D,\mu_b)$ and an arbitrary target place $U$.
 If the image of $K$ is contained in $U$, use triv.
 Otherwise the restriction $O$ is admissible, and the source section condition gives the local test at $O$ for weight $\mu_b(O)$.
 This weight is at least one by its definition.
 Write $\mu_b(O)=s+1$ for a natural $s$.
 If $s=0$, the source exponent in up is $c=m\mathbin{\lceil/\rceil}1=m$.
-The target exponent parameter $c'=m\mathbin{\lceil/\rceil}\mu'(U)$ is at most $m$.
+The target exponent parameter $c'=m\mathbin{\lceil/\rceil}\mu'(U)$ is at most $`m`$.
 Thus up gives the desired test directly.
 If $s>0$, the maximum-with-one definition and $s<s+1$ imply
 
-$$
+```math
 s<\inf\{r>0:\text{all the specified source tests for }b_i\text{ hold at weight }r\}.
-$$
+```
 
 Here the infimum is the natural-number sInf in the definition.
 In particular $s$ cannot satisfy the predicate in this set.
 Since $s>0$, failure of membership is failure of at least one of the local tests, rather than failure of the positivity condition.
-Choose such an index $i$ and a uniformizer at which the source degree-$w$ test fails.
+Choose such an index $`i`$ and a uniformizer at which the source degree-$`w`$ test fails.
 The given membership of $j(b_i)$ supplies the corresponding target test at weight $\mu'(U)$.
 The membership of $g$ supplies its source test at weight $s+1$.
 Now apply v761359 with $r=s$ and $\mu=\mu'(U)$.
-Its required positivity assumptions hold by construction and by the hypothesis on $\mu'$.
-It supplies exactly the target test at degree $m$.
+Its required positivity assumptions hold by construction and by the hypothesis on $`\mu'`$.
+It supplies exactly the target test at degree $`m`$.
 As $U$ was arbitrary, the section characterization yields $jg\in R_m(D',\mu')$.
 This proves the second clause without identifying the two weight functions or replacing the minimum-weight argument by an inequality assumed in advance.
 
@@ -613,18 +611,18 @@ r_F(i)\le(ri+1)^q r_E(i)
 \qquad(i>0,\ j'\mid i).
 $$
 
-It also supplies positive integers $J',N'$ with a box over $F'$ in the $J'$th power of the $F$-span of $U$ and $rJ'\le CN'$.
-The divisibility condition on $i$ is part of the extraction input and is retained in the induction.
+It also supplies positive integers $J',N'$ with a box over $F'$ in the $`J'`$th power of the $F$-span of $U$ and $rJ'\le CN'$.
+The divisibility condition on $`i`$ is part of the extraction input and is retained in the induction.
 
 The strong induction variable in v113546 is the remaining transcendence degree $d=\operatorname{trdeg}_F K$.
-At an intermediate stage the data include a positive modulus $j$, an exponent $J$ and a positive box size $N$.
+At an intermediate stage the data include a positive modulus $`j`$, an exponent $J$ and a positive box size $`N`$.
 There is a box over $F$ in $U^J$, and a nonnegative real parameter $\rho$ with
 
 $$
 \rho J\le(n-d)CN.
 $$
 
-For all positive $i$ divisible by $j$, the accumulated estimate is
+For all positive $`i`$ divisible by $`j`$, the accumulated estimate is
 
 $$
 r_k(i)\le P_d(i)r_F(i),\qquad
@@ -645,10 +643,10 @@ Since $F$ is relatively algebraically closed in $K$, every element belongs to th
 Thus the dimension of $K$ over $F$ is one.
 This is how the source obtains finite dimension even though finite dimension was not a general hypothesis of the descent.
 Every $F$-span of $U^i$ consequently has dimension at most one.
-For any lower cutoff $m$, the index $i=j(m+1)$ is positive, divisible by $j$, and at least $m$.
+For any lower cutoff $`m`$, the index $i=j(m+1)$ is positive, divisible by $`j`$, and at least $`m`$.
 Apply the accumulated estimate and replace $r_F(i)$ by one.
 The interval of indices in $P_0(i)$ is precisely the initial range of length $n$.
-This proves the frequently-at-top conclusion in the base case, not a bound for every $i$ without its divisibility constraint.
+This proves the frequently-at-top conclusion in the base case, not a bound for every $`i`$ without its divisibility constraint.
 
 For positive $d$, apply the extraction input at $F$.
 Write $d'=\operatorname{trdeg}_{F'}K$.
@@ -668,12 +666,12 @@ The source uses exactly that estimate in this case.
 The choice avoids increasing the old budget when bringing the new rank comparison into the induction.
 
 The boxes are combined in [P.M84011 45–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84011.lean#L45-L57).
-The new box over $F'$ can be raised to the $N$th power, multiplying its size by $N$.
-The old box over $F$ can be raised to the $N'$th power, multiplying its size by $N'$.
+The new box over $F'$ can be raised to the $`N`$th power, multiplying its size by $`N`$.
+The old box over $F$ can be raised to the $`N'`$th power, multiplying its size by $`N'`$.
 The box-stability input w230998 then combines them along the field tower.
 The new box over $F'$ has exponent $JN'+J'N$ and size $NN'$.
 In rewriting the submodule in the extraction input the source uses w066715:
-the $i$th power of the $F$-span of $U$ equals the $F$-span of $U^i$.
+the $`i`$th power of the $F$-span of $U$ equals the $F$-span of $U^i$.
 This identity follows from the product-of-spans identity and the transitivity of scalar extension for spans.
 It is used here to ensure that the combined box concerns powers of the original $k$-submodule.
 The nonnegative parameter $s$ satisfies
@@ -688,7 +686,7 @@ The first summand uses $sJ\le(n-d)CN$.
 The second uses $s\le r$ and $rJ'\le CN'$.
 The last inequality uses $d-d'=p\ge1$.
 The calculation is valid also when $J=0$.
-Both $N$ and $N'$ are positive.
+Both $`N`$ and $`N'`$ are positive.
 
 The hypothesis on boxes over smaller-dimensional fields applies to $F'$ viewed as an intermediate field over $k$.
 It bounds $\tau(d')NN'$ by $JN'+J'N$.
@@ -701,7 +699,7 @@ $$
 
 For every $x$ in the interval $d'\le x<d$, antitonicity gives $\tau(x)\le\tau(d')$.
 Thus $s\tau(x)\le nC$.
-Dividing by the positive $\tau(x)$ and multiplying by the nonnegative $i$ gives
+Dividing by the positive $\tau(x)$ and multiplying by the nonnegative $`i`$ gives
 
 $$
 si+1\le nCi/\tau(x)+1.
@@ -734,10 +732,10 @@ The $F$-span of $U$ is finitely generated by the same finite set of vectors as t
 Its ratios generate $K$ over $F$ since the original ratios already generate over $k$.
 Characteristic zero transfers from $k$ to $F$ by injectivity of the algebra map.
 Apply w310173 to this span in dimension $d$.
-It returns a nontrivial relatively algebraically closed field $F'$ and positive parameters $j,T,j'$ together with a box of size $N$.
-The rank comparison w915899 concerns powers of the $j$th power of the $F$-span.
+It returns a nontrivial relatively algebraically closed field $F'$ and positive parameters $j,T,j'$ together with a box of size $`N`$.
+The rank comparison w915899 concerns powers of the $`j`$th power of the $F$-span.
 Its parameter $T$ is a natural number.
-For indices $i$ divisible by $j$ write $i=ja$.
+For indices $`i`$ divisible by $`j`$ write $i=ja$.
 The rank comparison becomes the desired estimate with real parameter $r=T/j$:
 
 $$
@@ -800,10 +798,10 @@ $$
 l(iJ)^{n+1}\le(n+1)!r_k(i)
 $$
 
-for every positive $i$.
+for every positive $`i`$.
 The submodule is finitely generated and nonzero.
 Indeed the lower estimate at $i=1$ excludes the zero submodule since $l,J>0$.
-The product rule for the graded spans proves by induction that the $(j+1)$st power of the span at degree $c$ is contained in the span at degree $(j+1)c$.
+The product rule for the graded spans proves by induction that the $`(j+1)`$st power of the span at degree $c$ is contained in the span at degree $(j+1)c$.
 
 To apply the upper growth bound in dimension $n+1$, choose
 
@@ -814,7 +812,7 @@ $$
 All denominators are positive.
 Monotonicity of $\beta$ gives antitonicity of $\tau$.
 We must check the box hypothesis for every relatively algebraically closed intermediate $F$ with $\operatorname{trdeg}_F M=d<n+1$.
-Suppose there is a box over $F$ in $U^j$ of size $N$, where $j>0$.
+Suppose there is a box over $F$ in $U^j$ of size $`N`$, where $j>0$.
 If $N=0$, the required inequality is immediate.
 Otherwise the power containment for graded spans carries the box into the graded span of degree $w=2ljJ$.
 The source performs this by composing the witness inclusion in the box data with the submodule power containment.
@@ -829,7 +827,7 @@ Since $\beta(d)\le\beta(n)$, the large case implies $2A\beta(d)<l$.
 
 The arithmetic lemma v455516, [P.M63908 18–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63908.lean#L18-L22), now applies with $C=A\beta(d)$.
 It assumes $2C<l$ and $l\le C(\lfloor2ljJ/N\rfloor+1)$.
-Multiplying the latter inequality by $N$ and using the division remainder bound gives
+Multiplying the latter inequality by $`N`$ and using the division remainder bound gives
 
 $$
 lN\le C(2ljJ+N).
@@ -844,32 +842,32 @@ The argument uses the least witness degree in an essential way; an arbitrary deg
 ### Comparing the upper and lower growth bounds
 
 The lemma v655071 in [P.M63908 32–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63908.lean#L32-L46) compares the lower estimate with the frequently-at-top upper estimate in dimension $n+1$.
-Choose one positive integer $i$ at which the upper estimate holds.
+Choose one positive integer $`i`$ at which the upper estimate holds.
 There is such an integer because the upper estimate holds frequently at the at-top filter.
 Writing $D_0=(n+1)2^{2(n+3)^2}$, the upper factors are
 
-$$
+```math
 D_0 i\,4A\beta(d)J+1.
-$$
+```
 
 The expression is a natural number cast to the reals, so the inequality converts back to the natural-number rank bound.
 Each product term without the final one is positive.
 Hence adding one is at most doubling that term.
-The resulting bound for each factor is $D_0\,8A\,\beta(d)(iJ)$.
+The resulting bound for each factor is $`D_0\,8A\,\beta(d)(iJ)`$.
 Multiplying over $d<n+1$ yields
 
-$$
+```math
 r_k(i)\le (D_0\,8A)^{n+1}
 (iJ)^{n+1}\prod_{d<n+1}\beta(d).
-$$
+```
 
 Substitute into the lower estimate and cancel the positive power $(iJ)^{n+1}$.
 This gives
 
-$$
+```math
 l\le(n+1)!(D_0\,8A)^{n+1}
 \prod_{d<n+1}\beta(d).
-$$
+```
 
 The constant estimate size, [P.M63908 23–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M63908.lean#L23-L31), bounds the first two factors by $2^{4(n+3)^3}$.
 It uses $n+3\le2^{n+3}$, $n+1\le2^{n+3}$ and $(n+1)!\le(n+1)^{n+1}$.
@@ -906,7 +904,7 @@ In particular the generic-multiplicity-one hypothesis transfers using the same f
 
 Choose a derivation frame $D'$ over $F$ dual to the original coordinate tuple.
 This is possible by preservation of the transcendence basis.
-The frame comparison clause of w605964 gives $c\ne0$ and an equivalence of local determinant bounds over $F$ after multiplying by $c^m$ at degree $m$.
+The frame comparison clause of w605964 gives $c\ne0$ and an equivalence of local determinant bounds over $F$ after multiplying by $c^m$ at degree $`m`$.
 Using the equivalence of relative valuation conditions and commuting $c^m$ with the uniformizer twist gives
 
 $$
@@ -915,7 +913,7 @@ g\in R_m(D,\mu).
 $$
 
 The membership equivalences with the adapted predicates are used at both ends of this calculation.
-For a witness at degree $m$ over $k$, replace its nonzero multiplier $g$ by $gc^m$.
+For a witness at degree $`m`$ over $k$, replace its nonzero multiplier $g$ by $gc^m$.
 The coordinate tuple remains a transcendence basis over $F$.
 For each product with a basis coordinate, the membership equivalence gives membership in the new section space.
 Conversely for a witness over $F$, divide its multiplier by $c^m$.
@@ -958,10 +956,10 @@ v_O\bigl(g\pi^{m-\lceil m/\mu(O)\rceil}\bigr).
 $$
 
 The exponent uses the source's natural-number ceiling-division convention, including its zero-denominator case.
-The required upper bound is the $m$th power of the valuation of a determinant of the $D_i$ evaluated on a tuple of elements of $O$.
+The required upper bound is the $`m`$th power of the valuation of a determinant of the $D_i$ evaluated on a tuple of elements of $O$.
 For general value-group bounds, the predicate w141995 also includes a multiplicative factor in that inequality.
 Here the factor is one.
-In [P.M45545 8–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45545.lean#L8-L16), the field generated over $k$ by all ratios of pairs of determinant-controlled elements at degree $m$ is w546738.
+In [P.M45545 8–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45545.lean#L8-L16), the field generated over $k$ by all ratios of pairs of determinant-controlled elements at degree $`m`$ is w546738.
 The lemma [P.M88234 13–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88234.lean#L13-L27) identifies the determinant condition phrased with irreducible elements of $O$ with the adapted-height formulation.
 In a discrete valuation ring, irreducibility of $\pi$ means that its principal ideal is the maximal ideal.
 Membership in the principal ideal is the inequality $v_O(a)\le v_O(\pi)$, expressed by divisibility in the ring.
@@ -993,11 +991,11 @@ w>0,\quad
 $$
 
 The basis $y$ in this witness need not be the original basis $z$ dual to the derivations.
-The parameter $w$ is a degree at which the witness is available.
+The parameter $`w`$ is a degree at which the witness is available.
 The finite-exception condition w049370 says that some finite set $T\subset K$ forces $\mu(O)=1$ for the relevant valuation subrings containing $T$.
 The controlled-ratio theorem assumes this condition in the stronger form for all valuation subrings containing $T$.
 
-Suppose $K$ is algebraic over $F_w(\mu)$ for some degree $w$.
+Suppose $K$ is algebraic over $F_w(\mu)$ for some degree $`w`$.
 The goal of the first reduction in [P.M78904 88–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L88-L94) is either to obtain $L_w(D,\mu)$ or to show that every intermediate field is already the top field.
 The degree-zero case cannot simply invoke the positive-degree witness theorem.
 At degree zero the product rule for adapted-height bounds in [P.M78904 68–71](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L68-L71) gives multiplicative closure of $V_0(\mu)$.
@@ -1006,8 +1004,8 @@ Their product has degree $0+0=0$ and factor $1\cdot1=1$.
 The finite-exception condition supplies finite generation of this submodule via the weighted-section properties theorem.
 
 The auxiliary lemma triv in [P.M88234 53–63](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88234.lean#L53-L63) applies to a submodule $U$ whose ratio field makes $K$ algebraic.
-It assumes either $U=\{0\}$ or that $U$ is finitely generated as a $k$-module and closed under multiplication.
-If $U=\{0\}$, all its elements belong to the bottom intermediate field.
+It assumes either $`U=\{0\}`$ or that $U$ is finitely generated as a $k$-module and closed under multiplication.
+If $`U=\{0\}`$, all its elements belong to the bottom intermediate field.
 Otherwise every $a\in U$ sends $U$ into itself by multiplication.
 The integrality criterion for multiplication on a nonzero finitely generated module gives integrality, hence algebraicity, of $a$ over $k$.
 Relative algebraic closedness places $a$ in the bottom intermediate field again.
@@ -1016,9 +1014,9 @@ The entire ratio field is therefore bottom.
 By the assumed algebraicity of $K$ over the ratio field, every element of $K$ is algebraic over $k$.
 Relative algebraic closedness then places all of $K$ in the bottom field.
 Every intermediate field equals top in this situation.
-This also treats positive degree when $V_w(\mu)=\{0\}$.
+This also treats positive degree when $`V_w(\mu)=\{0\}`$.
 
-For $w>0$ and $V_w(\mu)\ne\{0\}$, the final clause of the first weighted-section-properties conjunction (P.M61470 48–49) gives $L_w(D,\mu)$ from algebraicity over the ratio field.
+For $w>0$ and $`V_w(\mu)\ne\{0\}`$, the final clause of the first weighted-section-properties conjunction (P.M61470 48–49) gives $L_w(D,\mu)$ from algebraicity over the ratio field.
 These are the only cases in low.
 The proof does not infer a basis witness from an empty section space.
 
@@ -1027,15 +1025,15 @@ The proof does not infer a basis witness from an empty section space.
 The theorem for a finitely generated base requires all weights to be positive.
 The original $\mu$ may have zero values.
 The repair in [P.M88234 76–111](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88234.lean#L76-L111) starts from a genuine $L_l(D,\mu)$ witness with $l>0$, basis $y$ and nonzero $g$.
-For any relevant valuation, the height $H_y(O)=\max(1,v_O(y_i))$ is attained by a nonzero element $\beta$ of $\{1\}\cup\{y_i\}$.
+For any relevant valuation, the height $H_y(O)=\max(1,v_O(y_i))$ is attained by a nonzero element $\beta$ of $`\{1\}\cup\{y_i\}`$.
 The witness bounds $g\beta$ at degree $l$ with factor one.
 Multiply by $\beta^{-1}$ to get a bound on $g$ at degree $l$ with factor $H_y(O)^{-1}$.
 The equality of valuations of $\beta$ and $H_y(O)$ is why the inverse-height factor is exactly the required one.
-The multiplicative property of the adapted-height bounds then proves by induction on $e$ that for every $a\in\{1\}\cup\{y_i\}$,
+The multiplicative property of the adapted-height bounds then proves by induction on $e$ that for every $`a\in\{1\}\cup\{y_i\}`$,
 
-$$
+```math
 g\,a\,g^e
-$$
+```
 
 has degree $(e+1)l$ and value-group factor $H_y(O)^{-e}$.
 For $e=0$ this is the original witness.
@@ -1052,9 +1050,9 @@ v_O(d)H_y(O)^{-e}\le H_T(O)^{-1}.
 $$
 
 Here $H_T(O)$ is the height of the tuple enumerating $T$.
-Set $w=(e+1)l$, which is strictly positive, and $G=d\,g^{e+1}$.
+Set $w=(e+1)l$, which is strictly positive, and $`G=d\,g^{e+1}`$.
 It is nonzero because both $d$ and $g$ are nonzero.
-For every $a$ in the witness set the new product $Ga$ satisfies the bound at degree $w$ with the inverse-$H_T$ factor.
+For every $a$ in the witness set the new product $Ga$ satisfies the bound at degree $`w`$ with the inverse-$`H_T`$ factor.
 
 Define $\nu(O)=w$ when $\mu(O)=0$, and $\nu(O)=\mu(O)$ otherwise.
 To prove the determinant inequality for this new weight, distinguish the two cases.
@@ -1064,9 +1062,9 @@ Consequently $v_O(t)>1$ and $t^{-1}$ has valuation below one.
 The uniformizer property gives $v_O(t^{-1})\le v_O(\pi)$.
 Since $H_T(O)\ge v_O(t)$, it follows that $H_T(O)^{-1}\le v_O(\pi)$.
 Multiplication of the controlled expression by $\pi^{-1}$ therefore allows its value-group factor to be increased to one.
-The old exponent at $\mu(O)=0$ is $w$, whereas at the new positive weight $w$ it is $w-1$.
+The old exponent at $\mu(O)=0$ is $`w`$, whereas at the new positive weight $`w`$ it is $w-1$.
 The cancellation of one factor of $\pi$ is exactly this change of exponent.
-The proof explicitly uses ceiling division by zero and ceiling division of $w$ by itself.
+The proof explicitly uses ceiling division by zero and ceiling division of $`w`$ by itself.
 It yields $L_w(D,\nu)$ with the same transcendence basis $y$ and the new common multiplier $G$.
 
 The theorem reduce2 (original v040221), [P.M78904 73–86](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L73-L86), packages the local repair.
@@ -1204,13 +1202,13 @@ The derivation-frame theorem supplies derivations $D_1$ over $k_1$ dual to $z_1$
 Choose the option-indexed tuple $b$ of length $n+1$ in $K_1$:
 $b_{\mathrm{none}}=g_1$ and $b_{\mathrm{some}(i)}=g_1y_{1,i}$.
 Its images are exactly the elements of the original basis witness.
-The second weighted-section-transfer clause (P.M61470 54–56) applies at the original positive degree $w$ and positive weights $\mu$.
+The second weighted-section-transfer clause (P.M61470 54–56) applies at the original positive degree $`w`$ and positive weights $\mu$.
 It gives uniform level control of every $b_i$ in the smaller field.
-It also guarantees that for every degree $m$, the image of every element of the section space with the smaller model's canonical weight belongs to the original space $V_m(\mu)$.
+It also guarantees that for every degree $`m`$, the image of every element of the section space with the smaller model's canonical weight belongs to the original space $V_m(\mu)$.
 
 The canonical weight in P.M61470 19 is a maximum of one and an infimum of admissible positive weights for the finite tuple $b$.
 It is positive by construction.
-The second clause of the weighted-section properties gives the finite-exception condition and membership of each $b_i$ in that canonical space at degree $w$.
+The second clause of the weighted-section properties gives the finite-exception condition and membership of each $b_i$ in that canonical space at degree $`w`$.
 Consequently $y_1,g_1$ give the smaller-field witness $L_w$.
 Apply the double-exponential basis-degree bound in dimension $n$ over $k_1$.
 This is permitted because $k_1$ is finitely generated over $\overline{\mathbb Q}$.
@@ -1251,7 +1249,7 @@ the basis comparison preserves the basis condition, the embedding preserves nonv
 The base-change input also supplies the relative algebraic closedness condition needed for mid on $L/F$.
 That theorem now gives ratio generation over $F$ at the same cutoff $2^{2^{n+12}}$.
 Substitute the equality of section spaces in that conclusion.
-The descent step uses preservation of linear independence. If a family in $K$ is linearly independent over $k$, its image under $j$ is linearly independent over $F$ ([P.M32657 84–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L84-L85)).
+The descent step uses preservation of linear independence. If a family in $K$ is linearly independent over $k$, its image under $`j`$ is linearly independent over $F$ ([P.M32657 84–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L84-L85)).
 The ratio-field descent lemma uses this property in P.M78904 line 60 to deduce generation over $k$ by ratios of the original sections.
 The conclusion depends on this descent lemma, not on an assumption that a general field extension reflects equality of arbitrary intermediate fields.
 
@@ -1261,7 +1259,7 @@ Rewrite the field of determinant-controlled ratios using the identity above.
 In the degenerate case low has proved every intermediate field is top, and the conclusion follows directly.
 The final wrapper w504903 (lines 105–113) converts the finite-generation, transcendence-basis and dual-matrix hypotheses into the derivation-frame structure.
 The witness that some controlled-ratio field makes $K$ algebraic supplies its degree $l$.
-The theorem applies for every $m$ at least the stated double-exponential cutoff, not just for one degree produced by the proof.
+The theorem applies for every $`m`$ at least the stated double-exponential cutoff, not just for one degree produced by the proof.
 This is the predicate w206550 in P.M45545 15–16.
 
 ### Recovering the ordinary regular-ratio theorem
@@ -1276,7 +1274,7 @@ $v_O(g)\le v_O(\det(D_i(u_j))^m)$
 is equivalent to existence of an element of $O$ multiplying that determinant power to give $g$.
 The valuation-divisibility equivalence includes the possible zero determinant.
 Together with commutation of the existential quantifiers this is exactly the regular-section definition, GT.v703907.
-Therefore the field of controlled ratios at weight one is the field of ratios of regular sections of order $m$.
+Therefore the field of controlled ratios at weight one is the field of ratios of regular sections of order $`m`$.
 
 The general-type input w710439 in P.M32657 line 68, used here in line 18, supplies an order $l>0$ and a nonzero $g$ with the local determinant estimates including the height of the original basis $z$.
 For an element $a$ satisfying $v_O(a)\le H_z(O)$ at every valuation ring, multiply this estimate by $a$.
