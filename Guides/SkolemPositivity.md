@@ -49,6 +49,100 @@ Two different arguments make these quantifiers compatible.
 
 Thus the proof may switch to a representation with controlled arithmetic data without changing the dominant part.
 
+### How the existence proof builds a class form
+
+Item 1 above is proved in the module `P.M35734`, by the theorem [`class_form_decomposition_exists`](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L202-L205) (`w305472`, `P.M35734 196–199`).
+This subsection follows that proof.
+Labels such as L23–L24 link to lines of the reading-edition file `ClassFormDecompositionProof.lean`.
+The matching lines of `P.M35734` are six lower.
+
+The statement is [`ClassFormDecompositionExists`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L19-L23).
+For bounded recurrence data of order $k$ and a residue $r$, there are $s$, bases $\beta_1,\dots,\beta_s$ and polynomials $Q_1,\dots,Q_s$ that make a class form for $u_{Lm+r}$, and three more properties hold.
+Throughout this proof $\deg$ denotes Lean’s `Polynomial.natDegree`, so $\deg 0=0$. The count satisfies $\sum_i(\deg Q_i+1)\le k$.
+No ratio $\beta_i/\beta_j$ with $i\ne j$ is a root of unity.
+For every $i$ there is $j$ with $\beta_j=\overline{\beta_i}$ and $Q_j=\overline{Q_i}$, where the bar on a polynomial conjugates its coefficients.
+The statement assumes $r<L$, but the proof does not use it: the hypothesis is dropped by the `_` at [L203](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L203).
+
+The proof has two halves.
+The first works with the whole sequence, and the second with one residue class.
+
+**First half: a root expansion over $\mathbb C$ that is closed under conjugation.** [`exists_conj_stable_expPoly_repr`](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L15-L21) (`w500611`, `P.M35734 9–15`) gives distinct nonzero $\gamma_1,\dots,\gamma_n\in\mathbb C$, natural numbers $\mu_i$ with $\sum_i\mu_i=k$, polynomials $R_i\in\mathbb C[X]$ with $\deg R_i<\mu_i$, and a permutation $\pi$ of the indices, such that
+
+$$
+u_m=\sum_iR_i(m)\,\gamma_i^m,\qquad\gamma_{\pi(i)}=\overline{\gamma_i},\qquad R_{\pi(i)}=\overline{R_i}.
+$$
+
+It also gives a torsion property: if $\gamma_i/\gamma_j$ is a root of unity, then $(\gamma_i/\gamma_j)^L=1$.
+
+*From a number field to $\mathbb C$.* The input [`exists_numberField_expPoly_repr`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L63-L72) supplies a number field $K$ of degree at most $k!$, an embedding $\sigma:K\to\mathbb C$, a ring map $\tau:K\to K$ with $\sigma(\tau x)=\overline{\sigma x}$, distinct nonzero $\alpha_i\in K$ with multiplicities $\mu_i$ that sum to $k$, a nonzero $D\in K$, and polynomials $P_i\in K[X]$ with $\deg P_i<\mu_i$ and $D\,u_m=\sum_iP_i(m)\,\alpha_i^m$ ([L23–L24](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L23-L24)).
+The integrality and house bounds of that input are discarded here.
+The proof sets $\gamma_i=\sigma(\alpha_i)$ and $R_i=\sigma(D)^{-1}\sigma(P_i)$ ([L26–L27](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L26-L27)).
+The $\gamma_i$ are distinct and nonzero because $\sigma$ is injective ([L28–L29](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L28-L29)).
+The degree bound survives ([L30–L32](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L30-L32)).
+Applying $\sigma$ to the identity for $D\,u_m$ and dividing by $\sigma(D)$ gives the expansion of $u_m$ ([L33–L39](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L33-L39)).
+
+*The permutation.* For each $i$ the input provides an index $j$ with $\alpha_j=\tau(\alpha_i)$ and $\mu_j=\mu_i$, and `choose` makes $j$ a function of $i$ ([L40](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L40)).
+The map $\tau$ is an involution, because $\sigma(\tau(\tau x))=\sigma(x)$ and $\sigma$ is injective ([L41](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L41)).
+Since the $\alpha_i$ are distinct, the index function is an involution as well, so it is a permutation $\pi$ ([L42–L44](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L42-L44)).
+Then $\gamma_{\pi(i)}=\sigma(\tau(\alpha_i))=\overline{\gamma_i}$ ([L45–L48](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L45-L48)).
+
+*The polynomials are conjugate too.* The input says nothing about $P_{\pi(i)}$.
+The proof gets $R_{\pi(i)}=\overline{R_i}$ from uniqueness instead.
+Each $u_m$ is an integer, so conjugating its expansion and reindexing by $\pi$ gives a second expansion with the same bases, $u_m=\sum_i\overline{R_{\pi(i)}}(m)\,\gamma_i^m$ ([L49–L56](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L49-L56)).
+The differences $R_i-\overline{R_{\pi(i)}}$ therefore define an exponential polynomial that vanishes at every $m$ ([L68–L73](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L68-L73)).
+Each difference has degree below $\mu_i$, because $\mu_{\pi(i)}=\mu_i$, so the degrees plus one sum to at most $k$ ([L58–L67](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L58-L67)).
+The input [`exp_poly_initial_vanishing`](../Edition/P/Roth/E/ExponentialPolynomialInitialVanishing.lean#L170-L172) ([statement](../Edition/P/Roth/S/SkolemProblemSpecifications.lean#L34-L37)) says that an exponential polynomial with distinct nonzero bases and count at most $k$ that vanishes for all $m<k$ has only zero coefficient polynomials.
+So $R_i=\overline{R_{\pi(i)}}$ for all $i$, and the same identity at $\pi(i)$ is $R_{\pi(i)}=\overline{R_i}$ ([L75–L77](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L75-L77)).
+
+*Torsion.* Suppose $(\gamma_i/\gamma_j)^M=1$ with $M>0$.
+Then $(\alpha_i/\alpha_j)^M=1$ in $K$, again because $\sigma$ is injective.
+The torsion lemma [`root_of_unity_pow_skolemPeriod`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L56-L58) says that every root of unity in a number field of degree at most $k!$ has $L$th power $1$.
+Applying $\sigma$ to $(\alpha_i/\alpha_j)^L=1$ gives the claim ([L78–L81](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L78-L81)).
+
+**Second half: one residue class.** [`exists_class_form_of_repr`](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L84-L92) (`w525631`, `P.M35734 78–86`) uses only the output of the first half and $L>0$.
+Fix $r$ and write $q=LX+r$ ([L94](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L94)).
+
+*Group equal $L$th powers.* For $b\in\mathbb C$ put
+
+$$
+G_b=\sum_{i:\ \gamma_i^L=b}\gamma_i^{\,r}\,R_i(LX+r)
+$$
+
+([L95–L96](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L95-L96)).
+For each $i$ one has $R_i(Lm+r)\,\gamma_i^{Lm+r}=\bigl(\gamma_i^{\,r}R_i(q)\bigr)(m)\cdot(\gamma_i^L)^m$ ([L107–L113](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L107-L113)).
+Collecting the indices with the same $L$th power gives $u_{Lm+r}=\sum_bG_b(m)\,b^m$, where $b$ runs over the finitely many values $\gamma_i^L$ ([L114–L123](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L114-L123)).
+
+*Drop the groups that cancel.* Let $B$ be the set of values $b=\gamma_i^L$ with $G_b\ne0$ ([L97](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L97)).
+Leaving out the other values does not change the sum ([L124–L128](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L124-L128)).
+The class form has $s=|B|$.
+Its bases are the members of $B$, listed through `B.equivFin`, and its polynomials are the matching $G_b$ ([L98](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L98) and [L169–L171](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L169-L171)).
+The bases are distinct.
+Each is nonzero, as a power of some $\gamma_i\ne0$ ([L165–L168](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L165-L168)).
+Each polynomial is nonzero by the definition of $B$, and the identity for $u_{Lm+r}$ is the one just proved ([L172–L175](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L172-L175)).
+This step is where an empty form comes from.
+In the example $u_m=1+(-1)^m$ of the previous section, the root expansion has $\gamma=(1,-1)$ and $R_1=R_2=1$.
+Both bases have $L$th power $1$ because $L$ is even, so the only group is $G_1=1+(-1)^r$.
+It is $2$ for even $r$ and $0$ for odd $r$, and for odd $r$ the set $B$ is empty.
+
+*The count.* The claim is $\deg G_b+1\le\sum_{\gamma_i^L=b}\mu_i$ for $b\in B$ ([L129–L130](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L129-L130)).
+Substituting the linear polynomial $q$ does not raise a degree, so each term of $G_b$ has degree at most $\mu_i-1$, and $\deg G_b\le\bigl(\sum_{\gamma_i^L=b}\mu_i\bigr)-1$ ([L136–L144](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L136-L144)).
+Subtraction of natural numbers stops at zero, so one more fact is needed before adding $1$ to both sides.
+The group of $b$ contains some index $i_0$, and $0\le\deg R_{i_0}<\mu_{i_0}$ even if $R_{i_0}=0$. Thus $\mu_{i_0}\ge1$, so the sum is at least $1$ ([L145–L147](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L145-L147)).
+Summing the claim over $B$, and then enlarging the sum to all values $\gamma_i^L$, gives $\sum_{b\in B}(\deg G_b+1)\le\sum_i\mu_i=k$ ([L176–L183](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L176-L183)).
+
+*No ratio of two bases is a root of unity.* Take $b=\gamma_i^L$ and $b'=\gamma_j^L$ in $B$ with $(b/b')^M=1$ for some $M>0$.
+Then $(\gamma_i/\gamma_j)^{LM}=1$, so the torsion property gives $(\gamma_i/\gamma_j)^L=1$, which says $b=b'$ ([L184–L191](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L184-L191)).
+This is the purpose of the period $L$: one exponent removes every root of unity that can occur as a ratio of two roots.
+
+*Conjugation.* The polynomial $q$ has natural-number coefficients, so $\overline q=q$ ([L148–L151](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L148-L151)).
+The permutation $\pi$ maps the group of $b$ onto the group of $\overline b$ and conjugates each term, so $G_{\overline b}=\overline{G_b}$ ([L152–L164](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L152-L164)).
+Hence $\overline b\in B$ whenever $b\in B$, and the index of $\overline b$ is the $j$ that the statement asks for ([L192–L200](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L192-L200)).
+
+**Assembly.** [L204–L205](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L204-L205) pass the output of the first half to the second, with $L$ equal to `skolemResiduePeriod k`.
+This $L$ is positive because it is a factorial ([definition](../Edition/P/Roth/R/RecurrenceZeroPeriodicityConstants.lean#L31)).
+
+Three inputs are used as statements in this subsection: `exists_numberField_expPoly_repr`, `exp_poly_initial_vanishing` and `root_of_unity_pow_skolemPeriod`.
+
 ## The sign estimate
 
 For $s>0$, let $\rho=\max_i|\beta_i|$, $I=\{i:|\beta_i|=\rho\}$ and $d=\max_{i\in I}\deg Q_i$.
@@ -374,8 +468,9 @@ dichotomy's proof.
 
 First, the dichotomy is restated for list recurrences
 ([`list_recurrence_sign_dichotomy`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L48-L66)). Given a
-valid list input and residue $r$, height bounds make it a `BoundedRecurrenceData` (L57, imported), and an
-imported decomposition theorem supplies one class form $\beta,Q$ for this residue (L58). If $s=0$ the form
+valid list input and residue $r$, height bounds make it a `BoundedRecurrenceData` (L57, imported), and the
+decomposition theorem ([traced above](#how-the-existence-proof-builds-a-class-form)) supplies one class form
+$\beta,Q$ for this residue (L58). If $s=0$ the form
 is empty, so $u_{Lq+r}=0$ for every $q$ (L60–L65) and the left, eventually-nonnegative outcome holds
 trivially. If $s>0$, the assumed dichotomy applies directly, using the promise that **every** nonempty form
 satisfies $P$ (L66). This is where the proof uses `AllNonemptyClassesSatisfy`.
