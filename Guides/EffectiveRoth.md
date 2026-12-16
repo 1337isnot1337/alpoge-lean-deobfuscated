@@ -62,7 +62,11 @@ holds for all forms, points, primes and weights in range, after one excluded
 integer `D` has been fixed. This passage unpacks those definitions and the
 quantifier order. The proof that the package holds for suitable parameters is a
 separate input, packaged with the parameter conditions in `w690265`
-(`P.M10391:68–71`). It is not traced here.
+(`P.M10391:68–71`) and unpacked below. The later section
+[Tracing the witness construction](#tracing-the-witness-construction-from-resultant-to-w428036)
+follows the witness proof and the polynomial-index form of that
+parameter existence. It does not prove the literal exponential-index
+statement.
 
 ### Identifier dictionary
 
@@ -80,6 +84,7 @@ separate input, packaged with the parameter conditions in `w690265`
 | `w859874` | `Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean:19` | `def binaryPolyCoeffL1Norm (Φ : MvPolynomial (Fin 2) ℤ) : ℝ := ∑ m ∈ Φ.support, \|(Φ.coeff m : ℝ)\|` | the coefficient size L(F) of the form |
 | `v023688` | `Edition/P/Roth/R/RothParameterStatements.lean:63` | `integerLogHeight D ≤ k * (1 + Real.log (binaryPolyCoeffL1Norm F))` | logarithmic size bound on the excluded integer D |
 | `w053542` | `P.M10391:64–66` | `1 ≤ t₀ ∧ 1 ≤ h ∧ 4 ≤ K + e ∧ 0 < n ∧ n ≤ k ∧ 3 * h ≤ k ∧ K + e ≤ k ∧ 4 * (d + 2) ≤ k ∧ 0 ≤ κ ∧ κ * ((t₀ : ℝ) − 1) ≤ K + e + 1 ∧ (e : ℝ) + 1 + 4 * ((d : ℝ) + 2) / k ≤ κ * ((t₀ : ℝ) − 1)` | the parameter conditions under which the package is proved to exist |
+| `w690265` | `P.M10391:68–71` | `def w690265 (adm : ℕ → ℕ → ℝ → Prop) : Prop := ∀ n d t, 2 ≤ n → 3 ≤ d → ∀ κ, adm n d κ → 1 / (t + 1) ≤ d − κ → ∃ K h e t₀, w053542 n d (w581183 n d t) K h e t₀ (κ + 1 / (t + 1)) ∧ w428036 n d (w581183 n d t) K h e t₀ (κ + 1 / (t + 1))` | for admissible parameters, some K, h, e, t₀ satisfy both the parameter conditions and the nonvanishing package at the increased κ: reading name `RothParametersExist` |
 
 ### The nonvanishing property (`P.M10391:48–53`)
 
@@ -142,6 +147,22 @@ The parameter conditions `w053542` (`P.M10391:64–66`) keep these scales in the
 range where the later proof operates. In particular `3h ≤ k`, `K + e ≤ k`, and
 `κ * (t₀ − 1)` lies between `(e : ℝ) + 1 + 4(d + 2)/k` and `K + e + 1`.
 
+### The parameter existence statement (`P.M10391:68–71`)
+
+`w690265` is a definition, not a proof. It is read as
+[`RothParametersExist`](../Edition/P/Roth/R/RothParameterStatements.lean#L74-L77).
+The admissibility predicate `adm` is a parameter of the definition.
+Given `2 ≤ n`, `3 ≤ d`, a real `κ` with `adm n d κ`, and
+`1 / (t + 1) ≤ d − κ`, it asks for natural numbers `K, h, e, t₀` such
+that the parameter conditions `w053542` and the nonvanishing package
+`w428036` both hold. Two choices are fixed before `K, h, e, t₀` are
+chosen. The index bound is `k = w581183 n d t`, read as
+[`rothIndexBound`](../Edition/P/Roth/R/RothParameterStatements.lean#L14-L22),
+and `κ` is increased to `κ + 1 / (t + 1)` in both conclusions.
+The concrete form used later fixes `adm` to the Thue-Siegel
+admissibility predicate
+([`ThueSiegelRothParametersExist`](../Edition/P/Roth/R/RothParameterStatements.lean#L79)).
+
 ### The use site (`P.M07083:233–247`)
 
 Each weight is the logarithmic height of a coordinate divided by the
@@ -168,12 +189,13 @@ This translation verifies every cited line above directly from the recovered
 source, but the following inputs are used as black boxes at the cited call
 sites. Their own proofs were not inspected here:
 
-- The proof that `w428036` holds for suitable parameters. `w690265`
-  (`P.M10391:68–71`) [takes an admissibility predicate](../Edition/P/Roth/R/RothParameterStatements.lean#L74-L79)
-  `adm`. Given `2 ≤ n`, `3 ≤ d`, `adm n d κ` and `1 / (t + 1) ≤ d − κ`,
-  suitable `K, h, e, t₀` exist.
-  Both `w053542` and `w428036` then use the **increased** parameter
-  `κ + 1 / (t + 1)` and `k = w581183 n d t`. The existence proof lies upstream.
+- The proof that `w428036` holds for suitable parameters, in the
+  literal exponential-index form `w690265` (`P.M10391:68–71`).
+  The statement itself is unpacked above. The later tracing section
+  proves the polynomial-index analogue, with the same
+  `∃ K h e t₀, w053542 ∧ w428036` conclusion at increased
+  `κ + 1 / (t + 1)`. That analogue is not a proof of the literal
+  statement, whose index bound is `k = w581183 n d t`.
 - The Witt substitution machinery: `w317477`, `w199037`, `w664217` and the ring
   `w080701.w702044 p`, used at `P.M10391:50–53` at their types only.
 - The universal vanishing component `w307406` at `P.M07083:177`, used at line
