@@ -461,6 +461,14 @@ The absolute ideal norm is multiplicative; each prime ideal's norm is at least $
 The norm of $(R)$ is $R^{[K:\mathbb Q]}$ by the norm formula for a rational integer ([`absNorm_span_natCast2`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L16-L18), `P.M45190 11–13`).
 Consequently $2^{|B|}\le R^{[K:\mathbb Q]}$.
 
+**Bounding the count when all prime norms divide $r$.** [`primeIdealCount_le`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L88-L90) (`P.M45190 83–85`) applies the preceding bound to the primes in a set $S$ of norm at most $u^2$, where $u\ge1$. Its assumption is that every rational prime occurring as one of those norms divides the positive integer $r$.
+Write $y=\lfloor u\rfloor$. Each prime ideal in the count contains the integer $r\,y!$.
+If its norm is prime, the ideal contains its own norm and hence $r$. Otherwise, the ideal contains a rational prime $p$ with $p^2$ at most the norm: starting from the norm in the ideal, primality supplies a prime divisor $p$ in the ideal. The ideal then divides $(p)$, so its norm divides $p^{[K:\mathbb Q]}$ and, being neither $1$ nor prime, is a power of $p$ with exponent at least $2$ ([`P.M45190 32–58`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L37-L63)).
+In this second case $p\le u$, hence $p\le y$ and $p\mid y!$ ([`P.M45190 96–115`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L101-L120)).
+
+If $c_S$ is the count, the product estimate now gives $2^{c_S}\le (r\,y!)^{[K:\mathbb Q]}$. Replacing $y!$ by $y^y$ and taking logarithms bounds $c_S\log 2$ by $[K:\mathbb Q](\log r+y\log y)$.
+Using $\log 2\ge 1/2$ and $1\le y\le u$ gives $c_S\le 2[K:\mathbb Q](\log r+u\log u)$ ([`P.M45190 116–130`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L121-L135)).
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
