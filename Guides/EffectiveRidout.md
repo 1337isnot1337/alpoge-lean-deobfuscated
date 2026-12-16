@@ -784,6 +784,37 @@ $\gamma$. Closure under sums gives the result for $\sigma_B(Q)$.
 This part uses no invertibility of $B$; invertibility is needed for
 injectivity, not for membership in the submodule.
 
+#### Transporting the first-slot weight ideal
+
+For a Witt vector $f$ with polynomial coefficients, let
+$\operatorname{ev}_f$ denote evaluation of a one-slot coordinate
+polynomial at the first $n$ coefficients of $f$.
+[`weightIdeal2`](../Edition/P/Roth/B/BinaryWittAuxiliaryConstructionCriteria.lean#L26-L28)
+(`P.M58536 20–22`) takes the ideal span of the images
+$\operatorname{ev}_f(P)$ for $P$ in the one-slot `weightAtLeast`
+submodule at $t$. The bound $t$ is imposed on $P$ before evaluation.
+
+The [evaluation lemmas](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L161-L175)
+(`P.M93850 142–152`) first check on the one-slot generators that
+$\sigma_B\circ\operatorname{ev}_{X_0}=\operatorname{ev}_{(B\mathbf X)_0}$.
+Indeed, a generator in position $j$ goes to $X_{0,j}$ under
+$\operatorname{ev}_{X_0}$, then to coefficient $j$ of $(B\mathbf X)_0$
+under $\sigma_B$. Expanding the two-term matrix row identifies
+$(B\mathbf X)_0$ with $L=B_{00}X_0+B_{01}X_1$, with matrix entries
+lifted to the Witt vectors over the coordinate ring.
+
+In [`matrix_action_bound`](../Edition/P/Roth/W/WittMatrixActionWeightFiltration.lean#L177-L194)
+(`P.M93850 154–167`), Lean proves the source ideal is contained in the
+comap of the target ideal along $\sigma_B$. For a source generator
+$g=\operatorname{ev}_{X_0}(P)$, the same witness $P$ gives
+$\sigma_B(g)=\operatorname{ev}_L(P)$, a target generator at the same
+$t$. Checking this on generators suffices for the ideal inclusion by
+`Ideal.span_le`. This transports ideal membership without requiring
+the linear form to be homogeneous in the first-slot weight alone.
+For the matrix with first row $(\alpha,\beta)$ and unit determinant,
+`primitive_lift_exists` packages this transport together with
+injectivity and preservation of exact total weight.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
