@@ -3287,6 +3287,388 @@ See [weighted control](../Edition/P/UniformPoints/W/WeightedControlAndCommonDeno
 [the next-degree spanning and generation theorem](../Edition/P/UniformPoints/L/LargeDegreeWeightedSectionGeneration.lean#L17-L108),
 and [the fixed-degree ratio lemma](../Edition/P/AdditionalResults/R/RatioGenerationFromDominantElements.lean#L21-L58).
 
+### The Wronskian certificate and its Cartier reduction
+
+The reduction step uses an augmented Wronskian rather than a determinant of derivatives alone.
+A homogeneous polynomial relation must first be obtained in characteristic zero.
+After specialization its degree must be strictly smaller than the residue characteristic.
+The complementary monomial then isolates one coefficient by the Cartier operator.
+The final assertion is a spanning condition for a specified product of subspaces, not merely the existence of a nonzero Cartier image.
+
+#### Normalizing the augmented determinant
+
+[P.M35207, lines 8–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L8-L15); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L13-L20). Declaration w597183.
+
+Let $r=|\kappa|$, and index the augmented matrix by $\operatorname{Option}(\kappa)$.
+Order the ordinary indices first and the extra index last.
+The assumptions on the matrix $M$ describe four blocks:
+
+$$
+ M=\begin{pmatrix}cA+Bu^{\mathsf T}&B\\
+ cu^{\mathsf T}&c\end{pmatrix}.
+$$
+
+The vector $B$ is a column and $u^{\mathsf T}$ is a row, so their product has the shape of $A$.
+No invertibility of $c$ is needed.
+Indeed the two factors
+
+$$
+ L=\begin{pmatrix}cI&B\\0&c\end{pmatrix},
+ \qquad R=\begin{pmatrix}A&0\\u^{\mathsf T}&1\end{pmatrix}
+$$
+
+have product $M$.
+The upper left block is $cIA+Bu^{\mathsf T}$.
+The upper right block is $B$; the lower left block is $cu^{\mathsf T}$, and the lower right block is $c$.
+Multiplicativity of the determinant gives $\det M=\det L\det R$.
+The determinant of the block triangular matrix $L$ is $c^r c$.
+The determinant of $R$ is $\det A\cdot1$.
+Consequently
+
+$$
+ \det M=c^{r+1}\det A.
+$$
+
+The identity also holds when $c=0$, since the argument uses no division.
+
+[P.M35207, lines 17–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L17-L26); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L22-L31). Declarations w999414 and w083681.
+
+Write $f_0=f(\mathrm{none})$ and $f_i=f(\mathrm{some}(i))$.
+The augmented Wronskian $W_D(f)$ has a row of values $f_b$ and rows $D_j(f_b)$.
+If $f_0\ne0$, set $u_i=f_i/f_0$.
+Then $f_i=f_0u_i$ yields
+
+$$
+ D_j(f_i)=D_j(f_0)u_i+f_0D_j(u_i).
+$$
+
+Apply the preceding factorization with $c=f_0$, $B_j=D_j(f_0)$, and $A_{ji}=D_j(u_i)$.
+The resulting identity is
+
+$$
+ W_D(f)=f_0^{r+1}\det(D_j u_i)_{j,i}.
+$$
+
+The exponent is $r+1$, not $r$, because of the row of values.
+For the nonvanishing test, suppose $f_0=0$.
+Every derivation sends zero to zero, so the entire column indexed by $\mathrm{none}$ vanishes.
+A matrix with a zero column has zero determinant.
+Thus $W_D(f)\ne0$ implies $f_0\ne0$.
+Combining the implication with the factorization also shows that the ratio Jacobian is nonzero.
+
+[P.M35207, lines 28–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L28-L31); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L33-L36). Declaration w325159.
+
+The full derivation frame includes derivations dual to the base coordinates.
+Suppose the columns corresponding to those coordinates are the corresponding columns of the identity matrix.
+After partitioning rows and columns into base and relative indices, the full Jacobian has the form
+
+$$
+ \begin{pmatrix}I&B\\0&A\end{pmatrix}.
+$$
+
+Its determinant is precisely $\det A$.
+The unspecified upper right block places no restriction on the derivatives of the relative coordinates in the base directions.
+The zero lower left block expresses the annihilation of the base coordinates by the relative derivations.
+The identity permits a change of the relative coordinates while retaining the same base tuple.
+
+#### Homogeneous relations from a nonzero Wronskian
+
+[P.M09547, lines 9–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09547.lean#L9-L17); [reading edition](../Edition/P/AdditionalResults/H/HomogeneousPolynomialMultipliers.lean#L15-L23). Declaration w239670.
+
+Let $P$ be a multivariate polynomial over the coefficient field and $f$ a tuple in the extension field.
+For a derivation $\delta$ over the coefficient field, the source proves the evaluation chain rule
+
+$$
+ \delta(P(f))=\sum_i(\partial_iP)(f)\,\delta(f_i).
+$$
+
+For a constant polynomial both sides vanish since $\delta$ annihilates the coefficients.
+For a sum, evaluation and the two derivative operations are additive.
+For multiplication by a variable $X_j$, the left side becomes
+
+$$
+ \delta(f_j P(f))=\delta(f_j)P(f)+f_j\delta(P(f)).
+$$
+
+On the right, $\partial_i(X_jP)$ is the sum of $X_j\partial_iP$ and the contribution $P$ when $i=j$.
+The sum of contributions of the latter kind is exactly $\delta(f_j)P(f)$.
+The other summands equal $f_j\delta(P(f))$ by the induction hypothesis.
+This establishes the chain rule by polynomial induction without assuming algebraic independence of $f$.
+
+[P.M09547, lines 18–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09547.lean#L18-L25); [reading edition](../Edition/P/AdditionalResults/H/HomogeneousPolynomialMultipliers.lean#L24-L31). Declaration v111333.
+
+Introduce an indeterminate $T$ and replace each coordinate $f_i$ by $f_iT$.
+For each monomial $X^\alpha$, evaluation at this tuple is $f^\alpha T^{|\alpha|}$.
+Its coefficient of $T^n$ is $f^\alpha$ if $|\alpha|=n$, and zero otherwise.
+The homogeneous component $(X^\alpha)_n$ has the same two cases.
+By additivity and compatibility with coefficients,
+
+$$
+ [T^n]Q(fT)=Q_n(f)
+$$
+
+for every multivariate polynomial $Q$, where $Q_n$ is its homogeneous component of degree $n$.
+The equality is about the ordinary univariate coefficient after substitution.
+It does not require $Q$ itself to be homogeneous.
+
+[P.M09547, lines 27–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09547.lean#L27-L43); [reading edition](../Edition/P/AdditionalResults/H/HomogeneousPolynomialMultipliers.lean#L33-L49). Declaration w424390.
+
+Now the extension has characteristic zero and the augmented Wronskian of $f$ is nonzero.
+The claim is that a homogeneous polynomial $P$ satisfying $P(f)=0$ is itself zero.
+The source inducts on the homogeneous degree $n$.
+In degree zero the polynomial is constant.
+Evaluation of that constant is the image of its coefficient under the injective field embedding.
+
+For positive degree, consider the vector
+
+$$
+ v_i=(\partial_iP)(f).
+$$
+
+Euler's identity gives
+
+$$
+ \sum_i f_i v_i=nP(f)=0.
+$$
+
+Applying each derivation $D_j$ to the equality $P(f)=0$ and using the chain rule gives
+
+$$
+ \sum_i D_j(f_i)v_i=0.
+$$
+
+Taken together, these equations assert that the augmented Wronskian matrix annihilates $v$.
+The determinant hypothesis implies that this matrix has trivial kernel.
+It follows that every $v_i=0$.
+Each formal partial derivative $\partial_iP$ is homogeneous of the preceding degree, with the zero polynomial allowed.
+The induction hypothesis now shows that $\partial_iP=0$ as a polynomial for every $i$.
+Use Euler's identity again, this time as a polynomial identity:
+
+$$
+ nP=\sum_i X_i\partial_iP=0.
+$$
+
+In characteristic zero the scalar $n$ is nonzero, so cancellation yields $P=0$.
+The degree induction would not justify that cancellation in arbitrary positive characteristic.
+This is why the homogeneous relation is constructed before specialization.
+
+[P.M09547, lines 44–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09547.lean#L44-L65); [reading edition](../Edition/P/AdditionalResults/H/HomogeneousPolynomialMultipliers.lean#L50-L71). Declaration w514916, first part.
+
+The relative coordinate tuple $y$ is a transcendence basis of size $r$ over $\Omega$.
+Take the $r+1$ elements $g_i=f_iT$ of the polynomial ring $R[T]$.
+If a multivariate polynomial $Q$ satisfies $Q(g)=0$, then every homogeneous component satisfies $Q_n(f)=0$ by the coefficient identity.
+The preceding result gives $Q_n=0$ for each $n$.
+A polynomial is the finite sum of its homogeneous components, hence $Q=0$.
+This proves algebraic independence of the tuple $g$ over $\Omega$.
+
+Adjoining one indeterminate increases the transcendence degree from $r$ to $r+1$.
+The independent tuple $g$ has exactly that cardinality.
+It is therefore a transcendence basis.
+In particular the element $dT^\ell$, for $d\in R$, is algebraic over the algebra generated by $g$.
+
+Let $V$ be the specified $\Omega$-subspace containing every $f_i$.
+The filtration is encoded by the subalgebra
+
+$$
+ S=\{A\in R[T]:[T^n]A\in V^n\text{ for all }n\}.
+$$
+
+Here powers of $V$ are subspace products.
+The coefficient of a sum belongs to the appropriate power because that power is a subspace.
+For multiplication the convolution formula is
+
+$$
+ [T^n](AB)=\sum_{i+j=n}([T^i]A)([T^j]B).
+$$
+
+Every summand lies in $V^iV^j=V^n$.
+The finite sum also lies in $V^n$.
+A constant from $\Omega$ belongs to $S$ because only the coefficient of degree zero can be nonzero, and it belongs to $V^0$.
+These closure facts give the subalgebra structure.
+Each $f_iT$ belongs to $S$ by $f_i\in V$.
+If $d\in V^\ell$, the monomial $dT^\ell$ belongs to $S$ as well.
+The algebra generated by these elements is therefore contained in $S$.
+
+[P.M09547, lines 66–74](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09547.lean#L66-L74); [reading edition](../Edition/P/AdditionalResults/H/HomogeneousPolynomialMultipliers.lean#L72-L80). Declaration w514916, multiplier extraction.
+
+Assume $d\ne0$.
+Then $dT^\ell\ne0$, and the polynomial ring over a field has no zero divisors.
+The algebraic-multiplier lemma supplies an element $A$ of the algebra generated by $g$ and $dT^\ell$, such that
+
+$$
+ dT^\ell A=Q(g)\ne0
+$$
+
+for a polynomial $Q$ over $\Omega$.
+The representation on the right is the evaluation description of the algebra generated by $g$.
+Since the product is nonzero, $A\ne0$.
+By the preceding subalgebra inclusion, $A\in S$.
+Put $\ell'=\deg A$ and $d'=[T^{\ell'}]A$.
+The leading coefficient is nonzero because $A\ne0$.
+The definition of $S$ gives $d'\in V^{\ell'}$.
+Taking the coefficient of degree $\ell+\ell'$ in the product identity yields
+
+$$
+ dd'=[T^{\ell+\ell'}]Q(g)=Q_{\ell+\ell'}(f).
+$$
+
+Set $P=Q_{\ell+\ell'}$.
+This polynomial is homogeneous of degree $\ell+\ell'$.
+It is nonzero since its evaluation equals the nonzero product $dd'$.
+We have obtained a homogeneous multiplier relation with the exact filtration bound on $d'$, not merely an algebraic relation with unrestricted coefficients.
+
+[P.M42169, lines 6–8](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42169.lean#L6-L8); [reading edition](../Edition/P/AdditionalResults/N/NormalizedPointBoundAssembly.lean#L12-L14). Declaration w446696.
+
+This wrapper supplies the homogeneous-multiplier assertion w859282.
+The relative transcendence basis is already part of the frame data.
+For the selected tuple $f=x\circ I$, every entry is in the span $V$ of the generating family $x$.
+The nonzero determinant and the specified nonzero $d\in V^\ell$ provide the remaining hypotheses.
+No extra bound on $\ell'$ is asserted at this point.
+The eventual bound involving $p$ will follow by first fixing the characteristic-zero witnesses.
+
+#### Iterating the filtration certificate
+
+[P.M35207, lines 33–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L33-L43); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L38-L48). Declaration tow.
+
+Suppose subspaces $T,V,W$ satisfy
+
+$$
+ TV^{N+c}\subseteq W^eV^N.
+$$
+
+For every $s$ and $n\ge N$, the iterated certificate is
+
+$$
+ T^sV^{n+sc}\subseteq W^{es}V^n.
+$$
+
+For $s=0$ this is the identity inclusion.
+For the induction step write $n=N+r_0$ with $r_0\ge0$.
+Use the induction hypothesis at $n+c$, which is again at least $N$.
+It gives
+
+$$
+ T^sV^{n+c+sc}\subseteq W^{es}V^{n+c}.
+$$
+
+Multiplication by $T$ gives an inclusion with right side $W^{es}TV^{n+c}$.
+The factor $TV^{n+c}$ equals $(TV^{N+c})V^{r_0}$.
+The original certificate bounds this by $W^eV^NV^{r_0}=W^eV^n$.
+Combining the inclusions yields the result at $s+1$.
+The shifts preserve the threshold $n\ge N$ at each application of the induction hypothesis.
+
+[P.M35207, lines 45–56](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L45-L56); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L50-L61). Declarations pm and v509008.
+
+If each $f_b\in V$, then
+
+$$
+ \prod_b f_b^{k_b}\in V^{\sum_b k_b}.
+$$
+
+Each power belongs to the corresponding subspace power, and the finite product combines the exponents additively.
+The empty product is the unit in $V^0$.
+For the next lemma specialize $T$ to $\operatorname{span}_\Omega\{\theta\}$.
+Suppose $J=es+1$, $N\le J$, $w\in W$, and $v\in V^{J+sc}$.
+The preceding iteration gives
+
+$$
+ \theta^s v\in W^{es}V^J.
+$$
+
+Multiplying by $w$ gives $w\theta^s v\in W^{es+1}V^J=W^JV^J$.
+For any $\eta$, the element $\eta^J$ belongs to $\operatorname{span}_\Omega\{\eta\}^J$.
+Therefore
+
+$$
+ \eta^Jw\theta^s v\in(\operatorname{span}_\Omega\{\eta\}WV)^J.
+$$
+
+The exponent of $W$ is exactly $J$ because of the single extra factor $w$.
+
+#### Complementary monomials and Cartier extraction
+
+[P.M35207, lines 58–66](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L58-L66); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L63-L71). Declarations v648556 and w794073.
+
+For a homogeneous polynomial $P$ of degree $n$, every exponent $\beta$ in its support satisfies $\sum_b\beta_b=n$.
+If $n<q+1$, then $\beta_b\le n\le q$ for every coordinate.
+Thus each natural-number subtraction $q-\beta_b$ is the genuine difference.
+Summing the identities $(q-\beta_b)+\beta_b=q$ gives
+
+$$
+ \sum_b(q-\beta_b)+n=|I|q.
+$$
+
+In the augmented tuple the index set $I$ has cardinality $r+1$.
+The complementary exponents are chosen relative to $q$, and the same total degree is used for every support exponent.
+
+[P.M35207, lines 84–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L84-L95); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L89-L100). Declarations v187697 and top.
+
+Write the Frobenius exponent as $p=q+1$.
+The operator $C$ is additive and satisfies $C(a^{q+1}b)=aC(b)$.
+The monomial evaluation rule in the relative tuple $u$ gives $\phi(c)$ at the exponent vector with all coordinates $q$ and zero at the other representatives with coordinates between zero and $q$.
+For arbitrary natural exponents $n_i$, write
+
+$$
+ n_i=(q+1)k_i+r_i,\qquad 0\le r_i<q+1.
+$$
+
+The monomial factors as
+
+$$
+ \prod_i u_i^{n_i}=\left(\prod_i u_i^{k_i}\right)^{q+1}\prod_i u_i^{r_i}.
+$$
+
+Semilinearity pulls out the first factor with exponent one.
+Consequently if any remainder $r_i\ne q$, the image is zero.
+For the particular tuple whose exponents are all $q$, the value is exactly $\phi(c)$.
+The distinction is between a remainder condition on arbitrary exponents and an exact evaluation on the chosen representatives.
+
+[P.M35207, lines 98–129](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M35207.lean#L98-L129); [reading edition](../Edition/P/AdditionalResults/W/WronskianDeterminantPowerCertificates.lean#L103-L134). Declaration v122109.
+
+Let $P$ be homogeneous of degree $n<q+1$ in the augmented coordinates $f_b$.
+Assume $f_{\mathrm{some}(i)}=f_0u_i$.
+Fix $\beta$ in the support of $P$.
+For each exponent $\gamma$ in that support, the coefficient $P_\gamma$ contributes to the expression
+
+$$
+ cP(f)\left(\prod_b f_b^{q-\beta_b}\right)f_0^{r+1}.
+$$
+
+The total exponent of $f_0$ after substituting $f_i=f_0u_i$ is
+
+$$
+ |\gamma|+\sum_b(q-\beta_b)+r+1=(r+1)(q+1).
+$$
+
+This holds for every $\gamma$, since $|\gamma|=|\beta|=n$.
+Hence its contribution to the Cartier image is
+
+$$
+ f_0^{r+1}C\left(cP_\gamma
+       \prod_{i\in\kappa}u_i^{\gamma_{\mathrm{some}(i)}+q-\beta_{\mathrm{some}(i)}}\right).
+$$
+
+For $\gamma=\beta$, every relative exponent is $q$.
+The monomial rule gives $f_0^{r+1}\phi(cP_\beta)$.
+For $\gamma\ne\beta$, at least one ordinary coordinate differs.
+Otherwise equality on all ordinary coordinates would imply equality also at the extra coordinate by equality of total degree.
+Choose a differing ordinary coordinate $i$.
+If $\gamma_i<\beta_i$, the exponent $\gamma_i+q-\beta_i$ lies between zero and $q-1$.
+Its remainder modulo $q+1$ is not $q$.
+If $\gamma_i>\beta_i$, the exponent lies between $q+1$ and $2q$.
+Subtracting $q+1$ gives a remainder at most $q-1$.
+The bound $n<q+1$ is used in both cases to keep every support coordinate at most $q$.
+The general remainder test kills the contribution from every $\gamma\ne\beta$.
+Using additivity of $C$ on the finite support sum leaves
+
+$$
+ C\left(cP(f)\prod_b f_b^{q-\beta_b}f_0^{r+1}\right)
+       =f_0^{r+1}\phi(cP_\beta).
+$$
+
+The extra coordinate is included in the complementary product, but not in the relative monomial test.
+Homogeneity is what makes the latter sufficient to distinguish all support exponents.
+
 ### From unit polynomial evaluations to adapted bases
 
 The valuation condition used in the height argument is obtained by [P.M68881 13–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L13-L47) (original `w982965`, reading `adapted_of_unit_polynomial_evaluations`) and [67–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L67-L73) (original `w331963`). Let $K/k$ be a field extension with a transcendence basis $z$ of size $n$, and let $O$ be a valuation subring of $K$ with multiplicative valuation $v$. Suppose $w$ is a tuple of length $r$ with $n\le r+1$, and that
