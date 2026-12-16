@@ -240,6 +240,24 @@ The five predicates of `w621260` appear in `P.M56340:18-19`. Each row describes 
 | `w327258` (`P.M71675:50-79`) | When one layer changes on the specified interval, the two permitted lifts have scaled local images at distance at most $\beta/T$. |
 | `w782170` (`P.M71675:81-103`) | One auxiliary variable and approximant for all selected Frobenius pairs with the local bound involving $s(\log p+\log\lvert\Theta\rvert+3\eta)$ and $200\,n_{\rm sc}\log(\beta T)\beta e^{i_\alpha\eta}/p$, with an additional $\beta/T$ after summation. |
 
+One of the five predicates is constructed from the band approximant hypothesis. The local estimate at Frobenius pairs, `w782170`, is [`TruncatedRectangleEstimate`](../Edition/P/ZeroEstimates/Q/QuantitativeMainBoundComponents.lean#L87-L109) (`P.M71675:81-103`).
+
+Its construction is [`cap_estimates_of_band_approximant`](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L123-L138) (`P.M25603:117-132`). The final assembly applies it to the band approximant data ([line 38](../Edition/P/ZeroEstimates/F/FieldCriterionFromMainHypotheses.lean#L37-L38)).
+
+The proof first takes a threshold $c_2\ge10$ from [`exists_cap_threshold_bound`](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L53-L61) (`P.M25603:47-55`). Component data from the band approximants then gives $c_F\ge c_2$ ([`exists_component_data_of_band`](../Edition/P/ZeroEstimates/C/ComponentDataFromBandApproximants.lean#L23)).
+
+The cap threshold at $(c_2,c_F)$ gives $c_1$. The component data at $c_F$ gives $c_3$. The exponent in the predicate is $\max(c_1,c_3)$, so both inputs apply at once.
+
+For data satisfying the cap input conditions at that exponent, the component data gives a prime stage context $U$. The cap threshold gives the local bound at every selected prime for that same $U$.
+
+The conclusion packages the fields of $U$. These are the auxiliary variable $Z$ and its joint uniformity with the entire family of pairs $(X_\alpha,V_\alpha)$, the base point in the fixed polar with its invariance, norm and path approximation bounds, and the local bound at each prime. The component data lemma is used here by statement. The cap threshold is derived as follows.
+
+The cap threshold itself combines three bounds. Their thresholds are merged by taking a maximum, and the working exponent is at least $39$ ([lines 62-71](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L62-L71)).
+
+In the [two cases](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L76-L85), when $\sigma=1$ the trivial twist bound applies directly. At $\sigma\ne1$ the proof combines the prime component bound with the layer and separation bounds.
+
+Two elementary estimates absorb the error terms. They are a logarithmic ratio bound ([`log_ratio_bound2`](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L25-L35)) and a small product bound ([`small_product_le`](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L37-L50)). The condition $c\ge39$ ensures $T^{39}\le T^c\le\beta$ in the logarithmic bound. The three cap inputs are used here by statement.
+
 With exactly these hypotheses, there exist $c,c',b,h\in\mathbb N$ with $c\ge1$ and $C\in\mathbb R$ such that for **every** $w,m,q$, record `P : w022612 w c c' w879939 cH m q₀` (`P.M56340:20-21`) and $\sigma\in\Gamma$,
 
 $$
@@ -550,7 +568,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates and the nine remaining extension estimates remain upstream inputs here. The prime supply, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind the other four predicates and the nine remaining extension estimates remain upstream inputs here. The prime supply, the Frobenius pair local estimate construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
