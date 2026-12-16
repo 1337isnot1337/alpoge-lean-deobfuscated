@@ -151,6 +151,86 @@ when $F(1,t_0,s_0)=0$ (`P.M92723 8–9` and `P.M10611 167–192`). Its proof is 
 * The selection rule `P.M56484 104–119` supplies a prime avoiding an excluded integer and $d$ maps from the ring of integers into Witt vectors. Their product on each element equals its norm. The rule forces vanishing for every polynomial in a prescribed space at the combined coordinate point.
 * `P.M10611 129–143` invokes local nonvanishing witnesses for each map. `P.M88021 244–263` multiplies the polynomials in their separate coordinate blocks. `P.M88021 289–293` checks membership and nonvanishing of the product. This contradicts the selection rule. The production of the local witnesses is a separate input to this argument.
 
+### The Witt-vector contradiction inside the weighted height bound
+
+The contradiction is proved in `bound_of_number_field_prime_selection` in
+[EffectiveCurveHeightBoundAssembly.lean:119-L154](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L119-L154) (`P.M10611 113–143`). It proves,
+**assuming** a prime-selection hypothesis `hO`, that $\mathrm{ht}(t)\le A\cdot\mathrm{dataHeight}+J_0$ for $A=\mathrm{curveHeightMultiplier}(a,N,d)(Q+1)$. The caller
+`weighted_parameter_height_bound` then supplies `hO` and converts $A,J_0$ into the explicit powers of $15aNd$ in
+[EffectiveCurveHeightBoundAssembly.lean:178-L204](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L178-L204) (`P.M10611 167–192`), matching the
+statement form in [ExplicitCurveHeightStatementsPart4.lean:14-L15](../Edition/P/Arithmetic/E/ExplicitCurveHeightStatementsPart4.lean#L14-L15) (`P.M92723 8–9`).
+
+1. **Assume the height is too large.** After `by_contra`, the proof derives the strict inequality $A\cdot\mathrm{dataHeight}<\mathrm{ht}(t)$ and $\mathrm{ht}(t)\ge
+   J_0$ by `linarith`, in [EffectiveCurveHeightBoundAssembly.lean:119-L135](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L119-L135)
+   (`P.M10611 113–128`). Both inequalities are needed: the first triggers the auxiliary construction, the second supplies its height threshold.
+2. **Five integral coordinates.** The construction is invoked as the theorem `large_height_auxiliary_construction`; its *statement type*
+   `LargeHeightAuxiliaryConstruction` is defined in
+   [CurveTransferParametersAndStatements.lean:32-L67](../Edition/P/ExplicitBounds/C/CurveTransferParametersAndStatements.lean#L32-L67) (`P.M87940 27–61`), and the
+   theorem itself is proved in [PackagedCurveBoundProof.lean:14-L62](../Edition/P/ExplicitBounds/P/PackagedCurveBoundProof.lean#L14-L62) (`P.M72736 8–52`) from an
+   integral-model alternative and two reduction-exception lemmas. It returns $J$, an integral model $G'$ over $\mathcal O_F$, $m_0\in\mathcal O_F$, five coordinates
+   $z_0,\dots,z_4\in\mathcal O_F$, a scale $\tau\ge0$, and an excluded nonzero integer $M$ with $\log|M|\le kJ$, in
+   [CurveTransferParametersAndStatements.lean:38-L50](../Edition/P/ExplicitBounds/C/CurveTransferParametersAndStatements.lean#L38-L50) (`P.M87940 33–45`). The
+   coordinate height bounds are $\log\max(1,\mathrm{house}(z_l))\le\tau w_l J$ with $\tau w_l\le1/5$, where $(w_l)=![1,a,1,1,1]$.
+3. **The two relations.** The relations are `curveRelations G' m0`, defined in
+   [ExplicitCurveReductionStatements.lean:22-L27](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L22-L27) (`P.M58935 16–21`): the first
+   component renames the variables of $G'$ by $U\mapsto X_0$, $V\mapsto X_2$, $Z\mapsto X_1$, and the second is $C(m_0)-X_3X_0-X_4X_2$. Evaluating at $z$ therefore
+   gives exactly $\widetilde F(z_0,z_2,z_1)=0$ and $m_0=z_3z_0+z_4z_2$, as recorded in the construction output. The cutoffs in that output are
+   $\mathrm{curveSelectionDegreeBound}=2(d+1)\cdot\mathrm{relationWeightCutoff}$ with $\mathrm{relationWeightCutoff} =\mathrm{witnessWeightBound}+100a^2N^4+5$, in
+   [ExplicitCurveReductionStatements.lean:47-L55](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L47-L55) (`P.M58935 41–49`).
+
+The selection rule is the definition `NumberFieldPrimeSelectionBound` in
+[ArithmeticConstraintAndVanishingData.lean:116-L131](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L116-L131) (`P.M56484 104–119`), and the
+prescribed polynomial space is the inductively defined `null` in
+[ArithmeticConstraintAndVanishingData.lean:91-L96](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L91-L96) (`P.M56484 82–86`). It is applied
+with $\iota=\mathrm{Fin}\,5$, $\kappa=\mathrm{Fin}\,2$, $n=2$, $s=1$, the two relations above, $u\equiv0$, $g\equiv\mathrm{witnessWeightBound}+1$, $\tau_l=\tau w_l$,
+and the single-step $\gamma$. The $j<1$ hypothesis is assembled from $\log\mathrm{Norm}(z_0)\le J/5$ and the construction inequality $\gamma+1/k\le
+g\cdot(\log\mathrm{Norm}(z_0)/J)$, in
+[EffectiveCurveHeightBoundAssembly.lean:136-L144](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L136-L144) (`P.M10611 129–135`). The output is
+a prime $p\nmid M$ with $k<p$, maps $\sigma_i:\mathcal O_F\to W(p)$ ($i\in\mathrm{Fin}\,d$) satisfying $\prod_i\sigma_i(x)=(\mathrm{Norm}(x):W(p))$, and the
+universal vanishing statement for the `null` space at the combined point $(z_l)_{l,i}\mapsto\sigma_i(z_l)$, in
+[ArithmeticConstraintAndVanishingData.lean:125-L131](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L125-L131) (`P.M56484 113–119`). In the
+application the norm-product formula is the component discarded by `-` in the `obtain`; only $p\nmid M$, $k<p$, and universal vanishing are used.
+
+4. **Pass from $k<p$ to the cutoff.** From $k=\mathrm{curveSelectionDegreeBound}<p$ the proof derives $\mathrm{relationWeightCutoff}(a,N)<p$ by `lt_of_le_of_lt
+   (size_le_selection_size …)`, in [EffectiveCurveHeightBoundAssembly.lean:145-L154](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L145-L154)
+   (`P.M10611 136–143`). This weaker bound is the exact hypothesis of the single-Witt-witness statement.
+5. **Local witnesses, one per $\sigma_i$.** For each $i$, the last component of the construction output (`hp`) is applied to $p$ and $\sigma_i$; it supplies the
+   Witt-ring admissibility and reduced curve data over the residue field, the two nonvanishing statements for $\mathrm{Norm}(F_Z)$ at $[0,1]$ and at
+   $[\bar\sigma_i(z_0),\bar\sigma_i(z_2)]$ (with $\bar{\ }=\mathrm{constantCoeff}:W(p)\to k_p$), the nonvanishing of $\bar\sigma_i(z_0)$ and $\bar\sigma_i(m_0)$, and
+   vanishing of both lifted relations at $(\sigma_i(z_l))_l$, in
+   [CurveTransferParametersAndStatements.lean:50-L67](../Edition/P/ExplicitBounds/C/CurveTransferParametersAndStatements.lean#L50-L67) (`P.M87940 45–61`). These are
+   precisely the hypotheses of `SingleWittWitnessStatement` in
+   [ExplicitCurveReductionStatements.lean:62-L84](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L62-L84) (`P.M58935 56–77`), whose conclusion
+   is a polynomial $P_i$ in the three prescribed membership classes with $\mathrm{ev}(\sigma_i\circ z,P_i)\ne0$. That statement is a *definition* here; it is proved
+   as the imported theorem `single_witt_witness` in
+   [ExplicitWeightedCurveHeightBound.lean:69-L70](../Edition/P/ExplicitBounds/E/ExplicitWeightedCurveHeightBound.lean#L69-L70) (`P.M81657 60–61`), by applying
+   `witt_witness_of_homogenization` to two named inputs. The proof in `P.M10611` invokes it; it does not reprove it.
+
+6. **Multiply the local witnesses.** The product statement `ProductWittWitnessStatement` in
+   [ExplicitCurveReductionStatements.lean:86-L106](../Edition/P/ExplicitBounds/E/ExplicitCurveReductionStatements.lean#L86-L106) (`P.M58935 79–98`) **assumes** such
+   a $P_i$ for every $i$ and concludes that a product polynomial lies in the combined `null` space with nonzero evaluation. Its proof `combine_witt_witnesses` in
+   [ProductsOfWittWitnessesAcrossEmbeddings.lean:253-L264](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L253-L264) (`P.M88021 244–255`)
+   chooses the $P_i$ and forms $\prod_i \mathrm{embed}_i(P_i)$, where $\mathrm{embed}_i$ renames variable $l$ to $(l,i)$, in
+   [ProductsOfWittWitnessesAcrossEmbeddings.lean:16-L20](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L16-L20) (`P.M88021 10–14`).
+   Membership in `null` at $s=1$ is checked in three components: the unweighted bound ($d$ copies of the cutoff degree sum to at most $k$, using
+   $2d\cdot\mathrm{cutoff}\le k$), the weighted bound with weights $\tau w_l$, and the $(\mathrm{span}\{(\prod_iX_{(0,i)})^{n+1}\}\sqcup
+   \mathrm{relationSpace})\cdot\mathrm{weight}$ component, where $n=\mathrm{witnessWeightBound}$ and $n+1\le\mathrm{cutoff}$ gives
+   $(n+1)+\mathrm{cutoff}\le2\cdot\mathrm{cutoff}$; see
+   [ProductsOfWittWitnessesAcrossEmbeddings.lean:286-L303](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L286-L303) (`P.M88021 275–291`). Nonvanishing is `map_prod` plus evaluation of each renamed block, in
+   [ProductsOfWittWitnessesAcrossEmbeddings.lean:304-L305](../Edition/P/ExplicitBounds/P/ProductsOfWittWitnessesAcrossEmbeddings.lean#L304-L305) (`P.M88021 292–293`).
+7. **Contradiction.** Selection says every polynomial in the combined `null` space evaluates to $0$ at $(\sigma_i(z_l))_{l,i}$; the product in step 6 lies in that
+   space and evaluates nonzero. The final line is exactly this clash, in
+   [EffectiveCurveHeightBoundAssembly.lean:145-L154](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L145-L154) (`P.M10611 136–143`).
+
+To summarize the layering: inside `P.M10611` the proved ingredients are the elementary derivations of the two strict height inequalities, the assembly of the $j<1$
+selection hypothesis from the construction bounds, and the final clash. The genuinely imported inputs at this layer are the construction theorem (`P.M72736`), the
+single-witness theorem (`P.M81657`), the product theorem (`P.M88021`, proved there from the assumed local witnesses), and the selection bound
+`NumberFieldPrimeSelectionBound`, which is a hypothesis `hO` of `bound_of_number_field_prime_selection` but is supplied by its caller via
+`number_field_prime_selection_bound` in [EffectiveCurveHeightBoundAssembly.lean:88-L92](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L88-L92)
+(`P.M10611 82–86`); that theorem's proof in turn invokes the coordinate-vanishing criterion in
+[EffectiveCurveHeightBoundAssembly.lean:68-L80](../Edition/P/ExplicitBounds/E/EffectiveCurveHeightBoundAssembly.lean#L68-L80) (`P.M10611 62–74`). No local witness or
+selection prime is constructed inside `P.M10611` itself beyond invoking those theorems.
+
 Finally, specialization at $\Delta(t_0)=0$ requires a separate estimate because of the denominator in $s$. `P.M70076 247–255` and `P.M96308 182–187` retain a direct small-height alternative. Otherwise each original coordinate has height at most $(\delta+2)^6(1+\eta+h(t_0))$. The full change-of-model estimate in `P.M39105 144–152` gives $\Sigma\le(\delta d+2)^{200}(1+\eta)$. Since $N\le\delta$, one has $Y_\ast\le X_\ast^{10}$. `P.M00823 37–51` and `P.M00823 63–69` absorb these factors into the two final exponents.
 
 ### Specialization at the discriminant locus and final exponent assembly
