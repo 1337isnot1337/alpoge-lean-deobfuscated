@@ -401,6 +401,60 @@ is wired as `w022911` (`P.M74234 58–60`):
 `w856556` into `w587507` (`P.M74488 54–58`) to get `ExplicitAbcFaltingsBound` (`w835793`):
 [statement](../Edition/P/Consequences/E/EllipticPeriodsAndHeightConductorBounds.lean#L87-L91).
 
+### Part Q (project-10), second chain: divisor count and final assembly
+
+For $k\ge1$, $\tau(m)\le(2k)^{2^k}m^{1/k}$ (`w564066`, project-10 `P.M47223 72–104`; type `w307547`). The
+prime-power step is, for prime $p$,
+$e+1\le(\text{if }p<2^k\text{ then }2k\text{ else }1)(p^e)^{1/k}$ (`w891139`, `P.M47223 43–70`):
+[prime power factor](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L49-L76). Write
+$(p^e)^{1/k}=(p^{1/k})^e$. If $p<2^k$: Bernoulli (`one_add_mul_le_pow`) gives $1+e(r-1)\le r^e$, hence
+$e+1\le\max(1,1/(r-1))r^e$ for $r>1$ (`w807105`):
+[Bernoulli step](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L14-L25). At $r=2^{1/k}$,
+$1+\tfrac1{2k}\le2^{1/k}$ because $\log2>\tfrac12$ (`Real.log_two_gt_d9`, `Real.add_one_le_exp`), so
+$r-1\ge1/(2k)$ and the max is $\le2k$ (`w446588`, `w791142`):
+[two lemmas](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L27-L47); then
+$(2^{1/k})^e\le(p^{1/k})^e$ since $2\le p$. If $p\ge2^k$: $(2^k)^{1/k}=2\le p^{1/k}$ (`Real.rpow_le_rpow`)
+and $e+1\le2^e$ (`Nat.lt_two_pow_self`), no penalty. Multiplying over $p\mid m$ using
+$\tau(m)=\prod(e_p+1)$ (`Nat.card_divisors`) and $m^{1/k}=\prod p^{e_p/k}$ (`Real.finsetProd_rpow`):
+penalties contribute $(2k)^{\#\{p\mid m:p<2^k\}}\le(2k)^{2^k}$ since those primes lie in
+`Finset.range (2^k)` (`Finset.card_le_card`, `pow_le_pow_right₀`); $m=0$ is trivial. Full proof:
+[product argument](../Edition/P/Consequences/E/ExplicitDivisorCountBoundProof.lean#L78-L110).
+
+Now replace $T_W$ by the conductor $N$. For $p\mid\Delta$ the local estimates (`P.M93117 21–29`) give exponent
+$1$ if $p\nmid c_4$ and between $2$ and $2+v_p(1728)$ if $p\mid c_4$
+([reading](../Edition/P/Consequences/C/ConductorAndWeightedRadicalComparison.lean#L26-L34));
+hence $N=\prod_{p\mid\Delta}p^{\text{exponent}_p}$ is a finite product (`w387742`):
+[conductor product](../Edition/P/Consequences/C/ConductorAndWeightedRadicalComparison.lean#L36-L53). Each weighted-radical
+factor ($p^2$ if $p\mid c_4$, else $p$, from
+[definition](../Edition/P/Consequences/A/AbcHallAndSzpiroCorollaryStatements.lean#L17-L23), `w537826` / `w445573`) divides the corresponding conductor factor $p^{\text{exponent}_p}$ (since the exponent is $\ge2$, resp. $1$), so
+$T_W\mid N$ and $1\le N$ (`w385480`, `P.M93117 61–71`), whence $T_W\ge1$ and $T_W\le N$ by
+`Nat.pos_of_dvd_of_pos`/`Nat.le_of_dvd` in the assembly below:
+[divisibility](../Edition/P/Consequences/C/ConductorAndWeightedRadicalComparison.lean#L66-L76).
+
+For $B_a=6(K(36a)^{1+\epsilon})^{1/(2(1-5\epsilon))}$ (`w707298`) project-10 `P.M75345` proves monotonicity in $a$
+(`w980737`, 21–30, `gcongr`), positivity for $a\ge1$ (`w055908`, 32–38), the twelfth power
+$B_a^{12}=6^{12}(K(36a)^{1+\epsilon})^{6/(1-5\epsilon)}$ (`w466370`, 40–49) and
+$\log B_a=\log6+(\log K+(1+\epsilon)\log36a)/(2(1-5\epsilon))$ (`w467298`, 51–61):
+[helpers](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L26-L66). The assembly
+`conductor_bound_of_abc_and_divisibility` (`w689739`, `P.M75345 63–97`) then: raises the abc bound at $T_W$
+(`w636706`, 16–19) to the twelfth power and moves it to $B_N$ along $B_{T_W}\le B_N$; rewrites the Faltings bound
+as $\log B_{T_W}$ and enlarges to $\log B_N$ (`log_le_log`); and for the Tamagawa product uses
+$\prod_p i_p\le\tau(|\Delta|)$ (`w093067`:
+[statement](../Edition/P/Consequences/T/TamagawaConductorStatements.lean#L43-L47)), then $\tau(|\Delta|)\le
+(2k)^{2^k}|\Delta|^{1/k}$, $|\Delta|\le B_N^{12}$ (from $|\Delta|\le1728|\Delta|\le\max\le B_N^{12}$), and
+$(B_N^{12})^{1/k}=B_N^{12/k}$ (`rpow_natCast`/`rpow_mul`, `ring_nf`):
+[all three conclusions](../Edition/P/Consequences/I/InvariantSizeRootAndConductorBounds.lean#L68-L102).
+
+Specializing at $\epsilon=1/(n+6)$, $K=\mathrm{tower}(3,12(n+5)+90)$ is `w066376` (`P.M04824 15–25`):
+[reading](../Edition/P/Arithmetic/E/ExplicitWeierstrassConductorBounds.lean#L21-L31), via `w322033`
+(`P.M04824 9–10`) $=$ `w190578` (`P.M56423 9–11`) applied to `w689739`, with $0<\epsilon$ by `positivity`,
+$\epsilon<1/5$ from $n\ge0$, and $1\le K$ by `Nat.one_le_two_pow`. Finally `Statements.SzpiroConjectureSharpProvedQ`
+matches Ogg witnesses constructor by constructor (`w333539`, original lines 41–68; $\mathrm I^{\star}$ splits at
+$0$), hence exponents and conductor (`w268921`, `w716796`), rewrites `OverRationals` (`w118672`) and transfers
+`w066376` (`w765667`):
+[conductor equality](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L82-L99),
+[height/index equalities](../Edition/Statements/SzpiroConjectureSharpProvedQ.lean#L27-L41).
+
 ## Reading the originals
 
 Use parts 1, 2 and 10 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) with the [inventory command](../CONTRIBUTING.md#trace-the-mathematics). These excerpts show the cancellation at 1728 and the disk estimate.
