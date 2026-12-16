@@ -887,6 +887,40 @@ weight ideal of $F$ at $\nu$. Finally the evaluation of the Frobenius
 factor is nonzero because $p\nmid y$, and $B$ has nonzero evaluation
 by the auxiliary polynomial's pairing condition.
 
+#### Replacing the certificate by a weighted graph representative
+
+Put $R=r^2+1$ and let $J_b$ denote the product of the relation space
+at degree bound $b$ with the weight-at-most-$b$ submodule of the
+factor-system ring. The [graph approximation](../Edition/P/Roth/B/BoundedGraphApproximation.lean#L18-L64)
+(`P.M04727 12–58`) starts with a homogeneous lift $Q$ of
+$\mathcal A$ and splits its support according to whether the weight
+in the auxiliary graph slot is at least $1$. The substitution sends
+that slot to the coefficients of the graph relation, so the part
+with weight at least $1$ lands in $J_b$. The image of the part
+with auxiliary weight less than $1$ is the representative $P$.
+The lift has combined weight at least $\nu$ in the auxiliary and
+value slots, so in the latter part the value slot already has
+weight at least $\nu-1$. The substitution preserves this lower bound
+by leaving that slot in place.
+
+The [application at depth two](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L107-L119)
+(`P.M78530 101–113`) takes $b=K+e$, not the full budget $k$.
+By the [graph approximation specification](../Edition/P/Roth/F/FactorAuxiliaryAndCountingReductions.lean#L65-L77)
+(`P.M04309 60–72`), $P$ then has total weight at most $K+e$,
+value-slot weight at least $\nu-1$ and $\tau$-weight at most
+
+$$
+\lambda\big((1+s)E-(\nu-1)((1+s)d-M)\big).
+$$
+
+Both upper bounds are weakened for the final witness: $K+e\le k$
+for total weight, and $E\le K+e$ for the $\tau$-bound since
+$\lambda(1+s)\ge0$. The difference $\operatorname{rename}(\mathcal A)-P$
+lies in $J_{K+e}\subseteq J_k$. Lean gets this inclusion by enlarging
+the weight bound in each factor of the submodule product. It retains
+the original total bound $K+e$ on $P$ as well, for the group-power
+constraints.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
