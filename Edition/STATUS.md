@@ -20,10 +20,10 @@ A statement split across several projects needs every part. Follow a statement l
 | [BogomolovMiyaokaYau](../Guides/BogomolovMiyaokaYau.md) | project-02 | 8,257 / 8,257 | 8,257 / 8,257 | [Read Lean](Statements/BogomolovMiyaokaYauProved.lean) |
 | [BombieriLangConjecture · A](../Guides/BombieriLangConjecture.md) | project-05 | 3,503 / 3,503 | 3,503 / 3,503 | [Read Lean](Statements/BombieriLangConjectureProvedA.lean) |
 | [BombieriLangConjecture · B](../Guides/BombieriLangConjecture.md) | project-01 | 3,418 / 3,418 | 3,418 / 3,418 | [Read Lean](Statements/BombieriLangConjectureProvedB.lean) |
-| [BombieriLangHeights · A](../Guides/BombieriLangHeights.md) | project-04 | 6,203 / 6,203 | 5,807 / 6,203 | [Read Lean](Statements/BombieriLangHeightsProvedA.lean) |
+| [BombieriLangHeights · A](../Guides/BombieriLangHeights.md) | project-04 | 6,203 / 6,203 | 5,824 / 6,203 | [Read Lean](Statements/BombieriLangHeightsProvedA.lean) |
 | [BombieriLangHeights · C](../Guides/BombieriLangHeights.md) | project-05 | 3,503 / 3,503 | 3,503 / 3,503 | [Read Lean](Statements/BombieriLangHeightsProvedC.lean) |
 | [BombieriLangHeights · D](../Guides/BombieriLangHeights.md) | project-09 | 4,235 / 4,235 | 4,235 / 4,235 | [Read Lean](Statements/BombieriLangHeightsProvedD.lean) |
-| [BombieriLangHypersurface](../Guides/BombieriLangHypersurface.md) | project-04 | 5,859 / 5,859 | 5,557 / 5,859 | [Read Lean](Statements/BombieriLangHypersurfaceProved.lean) |
+| [BombieriLangHypersurface](../Guides/BombieriLangHypersurface.md) | project-04 | 5,859 / 5,859 | 5,574 / 5,859 | [Read Lean](Statements/BombieriLangHypersurfaceProved.lean) |
 | [ClassGroupsAndFields](../Guides/ClassGroupsAndFields.md) | project-11 | 3,011 / 3,011 | 3,011 / 3,011 | [Read Lean](Statements/ClassGroupsAndFieldsProved.lean) |
 | [DedekindConjecture · C](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 6,402 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedC.lean) |
 | [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 6,402 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedE.lean) |
@@ -61,13 +61,13 @@ A statement split across several projects needs every part. Follow a statement l
 | [SzpiroConjectureSharp · F](../Guides/SzpiroConjectureSharp.md) | project-01 | 4,466 / 4,466 | 4,466 / 4,466 | [Read Lean](Statements/SzpiroConjectureSharpProvedF.lean) |
 | [SzpiroConjectureSharp · Q](../Guides/SzpiroConjectureSharp.md) | project-10 | 4,074 / 4,074 | 4,074 / 4,074 | [Read Lean](Statements/SzpiroConjectureSharpProvedQ.lean) |
 | [TorsionConjecture](../Guides/TorsionConjecture.md) | project-01 | 6,566 / 6,566 | 6,566 / 6,566 | [Read Lean](Statements/TorsionConjectureProved.lean) |
-| [UniformBombieriLang](../Guides/UniformBombieriLang.md) | project-04 | 6,043 / 6,043 | 5,581 / 6,043 | [Read Lean](Statements/UniformBombieriLangProved.lean) |
+| [UniformBombieriLang](../Guides/UniformBombieriLang.md) | project-04 | 6,043 / 6,043 | 5,598 / 6,043 | [Read Lean](Statements/UniformBombieriLangProved.lean) |
 | [UniformMordellCount](../Guides/UniformMordellCount.md) | project-08 | 3,740 / 3,740 | 3,740 / 3,740 | [Read Lean](Statements/UniformMordellCountProved.lean) |
 | [UniformMordellCountSharp · C](../Guides/UniformMordellCountSharp.md) | project-03 | 4,249 / 4,249 | 4,249 / 4,249 | [Read Lean](Statements/UniformMordellCountSharpProvedC.lean) |
 | [UniformMordellCountSharp · M](../Guides/UniformMordellCountSharp.md) | project-08 | 3,739 / 3,739 | 3,739 / 3,739 | [Read Lean](Statements/UniformMordellCountSharpProvedM.lean) |
 | [VojtaConjecture](../Guides/VojtaConjecture.md) | project-06 | 5,087 / 5,087 | 5,087 / 5,087 | [Read Lean](Statements/VojtaConjectureProved.lean) |
-| [ZilberPinkConjecture · C](../Guides/ZilberPinkConjecture.md) | project-zilber-pink | 12,518 / 12,518 | 4,111 / 12,518 | [Read Lean](Statements/ZilberPinkConjectureProvedC.lean) |
-| [ZilberPinkHeights · C](../Guides/ZilberPinkHeights.md) | project-zilber-pink | 12,525 / 12,525 | 4,111 / 12,525 | [Read Lean](Statements/ZilberPinkHeightsProvedC.lean) |
+| [ZilberPinkConjecture · C](../Guides/ZilberPinkConjecture.md) | project-zilber-pink | 12,518 / 12,518 | 12,518 / 12,518 | [Read Lean](Statements/ZilberPinkConjectureProvedC.lean) |
+| [ZilberPinkHeights · C](../Guides/ZilberPinkHeights.md) | project-zilber-pink | 12,525 / 12,525 | 12,525 / 12,525 | [Read Lean](Statements/ZilberPinkHeightsProvedC.lean) |
 
 ## All archived files
 
