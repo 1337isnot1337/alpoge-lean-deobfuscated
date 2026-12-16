@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the bounded squarefree trace duals used by its `code` field, the approximation count assembly used by its `codeBound2` field, the denominator clearing used by its `denominator` field, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, and the weighted polynomial estimates used by its `shrink2` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the bounded squarefree trace duals used by its `code` field, the approximation count assembly used by its `codeBound2` field, the denominator clearing used by its `denominator` field, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, the residue encoding used by its `finite` field, the linear Taylor relations used by its `conclusion7` field, the approximate jet lift used by its `germs` field, and the weighted polynomial estimates used by its `shrink2` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -833,6 +833,88 @@ The answer is the cited implicit iterate at step $m+1$ ([lines 461–468](../Edi
 Its size bound uses the contraction step and the inverse house bound.
 Zero constant coefficient, the span membership, the linear identity at $i_2$, and the residual degree come from cited iterate lemmas.
 Those lemmas and the quadratic estimate are used at their statements.
+
+#### Residue classes from base digits
+
+The `finite` field is filled at [line 399](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L399) by [`exists_bounded_residue_encoding`](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L290).
+That name is [`bounded_residue_encoding_by_digits`](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L169-L289).
+Its type is [`boundedResidueLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L62-L65).
+Fix a nonzero $a$ with house at most $e^A$.
+The output is a tuple $t$ with $3$ blocks of $\mathrm{dual}$ entries.
+Each entry has house at most $\mathrm{idealConstant}\cdot e^A$.
+Every $x$ then agrees modulo $a$ with a squarefree-monomial value of $t$.
+The integer coefficients are at most $2^{\mathrm{dual}}(e^A+2)$ in absolute value.
+
+The proof starts with a selector tuple $u$ and an element $\theta$.
+Modulo $a$, each $x$ is a sum over subsets $g$ of selector factors `leadingCoefficientSpace u g` times integer polynomials in $\theta$ ([lines 247–262](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L247-L262)).
+A positive multiple $M$ of $a$ is chosen below $H^{2^{\mathrm{dual}}}$, where $H=\lfloor e^A\rfloor+1$.
+The three raw blocks are $u_j$, $\theta^{2^j}$, and $H^{2^j}$.
+Each raw entry is replaced by a congruent entry with house at most $\mathrm{idealConstant}\cdot\mathrm{house}(a)$ ([lines 190–198](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L190-L198)).
+
+For the coefficients, each coefficient of these polynomials is reduced modulo $M$.
+Reduction modulo $M$ does not change the class modulo $a$, since $a$ divides $M$.
+The reduced coefficient is written in base $H$.
+Its digits are placed by an inclusion-exclusion sum over subsets ([lines 209–212](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L209-L212)).
+A cited three-block identity turns those digits back into the coefficient polynomials in $\theta$ ([lines 243–262](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L243-L262)).
+Each digit is below $H$, so each digit is at most $e^A$.
+At most $2^{\mathrm{dual}}$ signed digits are added, which gives the coefficient bound ([lines 263–289](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L263-L289)).
+The selector representation, the multiple $M$, the entry reduction, and the three-block identity are used at their statements.
+
+#### Linear Taylor relations from trace duals
+
+The `conclusion7` field is filled at [lines 407–408](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L407-L408).
+It applies [`weighted_relations_of_taylor_bounds`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L74-L194) to three inputs.
+Those inputs are a trace dual basis, a linear jet identity, and polynomial weight bound laws.
+The result still takes the `shrink2` and `value` fields as inputs.
+Its output type is [`differentLinearLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L109-L113).
+Fix a presentation, an index $i$, and $\delta$ in the different ideal with house at most $e^\Lambda$.
+The output is a polynomial $P$ whose Taylor expansion agrees with $\delta X_i$ below degree $2$.
+The weighted bound for $P$ is at level $4$ with constant $e^{40\Lambda}$.
+
+Take an integral basis $\omega$ and its trace duals $\omega'$.
+Since $\delta$ is in the different, each $\delta\omega'_j$ is an algebraic integer $z_j$ ([lines 75–78](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L75-L78)).
+The `value` field writes each $\omega_j$ and each $z_j$ with bounded coefficients.
+The third part of `shrink2` turns those coefficients into level $1$ polynomials $\Omega_j$ and $L_j$ ([lines 81–89](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L81-L89)).
+Multiplication by $s_i$ on the basis gives an integer matrix $t_{jk}$.
+The lifts satisfy the two matrix identities for $\Omega$ and $L$, with $t$ transposed in the second one ([lines 90–105](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L90-L105)).
+They also satisfy $\sum_j \Omega_j(s)L_j(s)=\delta$, from $\sum_j\omega_j\omega'_j=1$ ([lines 106–115](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L106-L115)).
+The linear jet input then gives the stated congruence for $\sum_j (X_i\Omega_j-\sum_k t_{jk}\Omega_k)L_j$.
+
+Write $E=e^\Lambda$.
+The presentation size gives $8\le E$, rank at most $E$, and the basis and constant bounds used below ([lines 24–73](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L24-L73)).
+The lifts $\Omega_j$ have bound $E^3$, and the lifts $L_j$ have bound $E^4$.
+Each matrix entry $t_{jk}$ is at most $E^3$ in absolute value ([lines 141–162](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L141-L162)).
+So each product term has level $3$ bound $E^{14}$ ([lines 163–190](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L163-L190)).
+Summing over the basis costs one more factor of $E$.
+The total is below $E^{40}=e^{40\Lambda}$ at level $4$ ([lines 191–194](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L191-L194)).
+The trace dual basis, the linear jet identity, and the weight bound laws are used at their statements.
+
+#### Approximate jets from trace interpolation
+
+The `germs` field is filled at [line 414](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L414) by [`trace_interpolation_polynomial_exists`](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L385-L517).
+It takes the `shrink2` field as its only field input.
+Its output type is [`approximateJetLiftStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L138-L141).
+Fix a presentation, a level $m$, and a jet $\eta$ with weighted bound $B\ge0$.
+The output is an integer polynomial $P$.
+The residual jet $\eta$ minus the Taylor expansion of $P$ has bound $e^{10m\Lambda}$.
+The polynomial $P$ has level $3m$ bound $e^{30m^3(r+\mathrm{dual})}B+e^{3m\Lambda}$.
+
+At $m=0$ the proof returns $P=0$ ([lines 387–391](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L387-L391)).
+For $m\ge1$, take the frame coefficients $c_i$ and trace duals $b'_i$ from the presentation.
+The third part of `shrink2` lifts each $c_i$ to a level $1$ polynomial $\Pi_i$ ([lines 392–396](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L392-L396)).
+Form $\Psi$ as a cutoff product.
+The first factor applies `binomialCutoff m` to $\sum_i b'_i\Pi_i$.
+The other factor is the Taylor sum of $\eta$ in the variables $X_i-s_i$, using only degrees below $m$ ([lines 397–399](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L397-L399)).
+Then $Q$ takes the trace of each coefficient of $\Psi$, and $P$ rounds each trace to an integer ([lines 400–419](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L400-L419)).
+
+Every exponent in $\Psi$ has each coordinate at most $3m$ ([lines 420–425](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L420-L425)).
+So $P$ has the stated level $3m$ degree bound.
+A cited trace identity says the low-degree coefficients of the Taylor expansion of $Q$ match $\eta$ ([lines 462–470](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L462-L470)).
+The difference $R$ between $Q$ and $P$ has coefficient house at most $1/2$, by rounding.
+A cited shifted bound turns that into the residual bound $e^{10m\Lambda}$ ([lines 438–461](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L438-L461)).
+For the size of $P$, each rounded trace is at most rank times the coefficient house, plus $1/2$.
+The weighted house bound for $\Psi$ and a cited size estimate give the stated constant ([lines 430–437](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L430-L437), [lines 478–515](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L478-L515)).
+The frame data, the cutoff and trace identities, and the size estimates are used at their statements.
 
 
 <!-- passage-translation:end -->
