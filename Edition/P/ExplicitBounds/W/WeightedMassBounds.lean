@@ -1,6 +1,6 @@
 /- Reading edition
 Bounds per-fiber mass and weighted mass sums by total weights and derives the
-weighted-mass approximation specification for the constructed scale parameters.
+small representatives property for the canonical scale parameters.
 -/
 
 import P.ExplicitBounds.C.CanonicalScaleNumericalBounds
