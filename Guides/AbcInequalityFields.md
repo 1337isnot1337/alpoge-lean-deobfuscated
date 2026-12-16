@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace two steps of th
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties` and the local generators used by its `base17` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, and the local principal generator helper used in that step.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -306,7 +306,18 @@ The proof reduces the generator count by passing to the image of $M$.
 6. The closing lemma [`exists_local_prime_generators`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L39-L44) takes a prime ideal strictly contained in a maximal ideal of a Noetherian ring, $r+1$ generators of the maximal ideal, and a pair $\pi',a'$ with $a'x-c\pi'$ in the prime ideal solvable for every $x$ in the maximal ideal. It returns the $r$ generators and the multiplier.
    The pair condition transfers from step 5: for $x$ in $M$, $\varphi(x)$ lies in $\varphi(M)$, so $a\varphi(x)=c\pi$ for some $c$, and lifting $c$ puts $a'x-c'\pi'$ in the kernel (lines 200–203).
 
-The proofs of the two helper lemmas in steps 5 and 6 are cited by their statements here. Every other step is read directly.
+The step 5 helper has a short proof ([lines 138–156](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L138-L156)).
+A nonzero prime ideal $p$ in a Dedekind domain strictly contains its square.
+So some $\pi$ lies in $p$ but not in $p^2$ (line 141).
+The principal ideal $(\pi)$ sits inside $p$, so it factors as $(\pi)=pq$ for some ideal $q$ (lines 142–143).
+That factor $q$ is not contained in $p$.
+Otherwise $(\pi)=pq$ would sit inside $p^2$, against the choice of $\pi$ (lines 144–150).
+Pick $a$ in $q$ but outside $p$ (line 151).
+For every $x$ in $p$, the product $ax$ lies in $pq=(\pi)$ (lines 153–155).
+Membership in $(\pi)$ is exactly an equation $ax=c\pi$ (line 156).
+So one element $\pi$ generates $p$ after the single multiplier $a$ outside $p$.
+
+The proof of the helper lemma in step 6 is cited by its statement here. Every other step is read directly.
 
 <!-- passage-translation:end -->
 
