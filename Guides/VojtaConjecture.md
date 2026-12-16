@@ -254,6 +254,74 @@ evaluate to $0$ at $P$. A unit cannot evaluate to $0$, so $H(\tau)$ cannot be a 
 $H$ from level $e'$ to level $e$ by monotonicity then puts $P_{\mathrm{pt}}$ in the $H$-piece of $Z_e$, contradiction.
 Hence outside $Z_e$ neither exceptional alternative at level $\le e$ can occur.
 
+### From place-dependent divisors to the single divisor $D$
+
+**Two different height statements.** The place-dependent statement is `ParameterizedAtlasPlaceBound` (`P.M12552
+11–23`; [reading edition](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L16-L28)). It has fixed $K$ and $A$
+only. After the exceptional alternative, it allows, for every choice of charts $c(w)$ maximizing at $w$, every finite
+set $T$ of places, every family $D_w$ of divisors indexed by $w\in T$, and every choice of an equation $h_w$ for $D_w$
+on chart $c(w)$, the inequality $\sum_w\ell_K(c(w))+\sum_{w\in T}(\ell_{D_w}(c(w))-n_w)
+\le\frac1{j+1}\sum_w\ell_A(c(w))+\mathrm{err}$. Here $\ell_E$ abbreviates the negative log norm of the chosen chart
+equation. The truncated statement instead fixes one divisor $D$ with normal crossings and concludes
+$\sum_w\ell_K+\sum_w\ell_D \le\sum_{w\nmid S}\min(\ell_D,n_w)+\sum_{w\in S}n_w +\frac1{j+1}\sum_w\ell_A+\mathrm{err}$
+(`P.M44786 26–39`;
+[`LogDivisorHeightBound`](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L32-L45)). The
+reduction between them is proved in `P.M78198`; the two explicit exponent/error pairs are imported black-box inputs to
+that reduction, not proved there.
+
+**The combinatorial splitting lemma.** The heart is the private lemma at `P.M78198 7–39`
+([`exists_finset_finsum_sub_le`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L12-L44)). Let
+$l_w=-\log\|P(h(c(w)))\|$ and $n_w$ be the logarithmic place weight, assumed nonnegative. Fix two complementary
+predicates $p$ and $q$. If $l$ has finite support, represented by a finset $s$, put $T_1=\{w\in s:p(w)\}$ and
+$T=\{w\in s:p(w)\ \text{or}\ n_w<l_w\}$. Then $\sum_w l_w-\sum_{q(w)}\min(l_w,n_w) \le\sum_{w\in
+T}(l_w-n_w)+\sum_{w\in T_1}n_w$. The proof is pointwise after rewriting both `finsum`s as sums over $s$. If $p(w)$
+holds, the right side contributes $(l_w-n_w)+n_w=l_w$, matching the untruncated term. If $p(w)$ fails but $n_w<l_w$,
+the truncated term is $n_w$, so the left contribution is $l_w-n_w$, exactly the term put into $T$. If $p(w)$ fails and
+$n_w\ge l_w$, the truncated term is $l_w$, the left contribution is $0$, and no term is needed. Finite support is
+essential to turn the infinite sums into these finite case checks.
+
+**Finite support of the chosen local terms.** In the application $l_w$ really has finite support: `P.M78198 41–53`
+([`finite_support_selected_neg_log_norm`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L46-L58))
+bounds the support by the union over charts $i$ of the places where the evaluated $h_i$ is nonzero and has norm
+$\ne1$. For a fixed nonzero value the product formula makes the latter set finite; for a zero value the set is empty.
+This uses the product-formula package `hL`, an imported input to the reduction, not a new estimate for $h_i$
+themselves.
+
+**Feeding the single divisor $D$ into all places of $T$.** The main reduction (`P.M78198 55–66`;
+[`truncated_bounds_from_place_facts`](../Edition/P/Arithmetic/F/FiniteSupportAndTruncatedPlaceSums.lean#L60-L71))
+starts from the place-dependent bound for $K,A$. Its exceptional alternative is passed through unchanged. Given charts
+$c$ and a finite set $S$ of places of $F$, it applies the splitting lemma with $p(w):=(w\in S)$ and $q(w):=(w\notin
+S)$. Thus $T_1$ consists of supported places lying over the chosen finite set $S$, while $T$ consists of supported
+places that either lie in $S$ or satisfy $n_w<l_w$, i.e. places where truncation by $n_w$ actually reduces the local
+$D$-term. The single divisor $D$ is then fed into the place-dependent bound by taking the constant family $D_w=D$ for
+$w\in T$ and the equation $h_w=h(c(w))$. The hypotheses are exactly that $D$ has normal crossings and that $h(c(w))$
+is the $D$-equation on chart $c(w)$, both part of the package. The place-dependent conclusion becomes
+$\sum\ell_K+\sum_{w\in T}(l_w-n_w) \le\frac1{j+1}\sum\ell_A+\mathrm{err}$. Since $T_1\subseteq S$ and all $n_w$ are
+nonnegative, $\sum_{w\in T_1}n_w\le\sum_{w\in S}n_w$ by monotonicity of finite sums over subsets. Adding the splitting
+inequality and this subset bound, then cancelling the $\sum_{w\in T}(l_w-n_w)$ term, yields precisely the truncated
+inequality with the full $\sum\ell_D$ on the left and $\sum_{w\notin S}\min(\ell_D,n_w)+\sum_{w\in S}n_w$ on the
+right. No new height estimate has been proved: a place-dependent estimate for $K,A$ plus finite-support bookkeeping
+produces the truncated $D$-estimate, with the *same* error term.
+
+**Where the two error shapes come from.** They are the errors of the two imported place-dependent inputs. In the
+degree-dependent case the input is `ExplicitAtlasPlaceBound`: $e(g,j,d)=T(g+d,j)$ and
+$\mathrm{err}(g,j,d,L)=L+T(g+d,j)$
+([`ExplicitAtlasPlaceBound`](../Edition/P/Vojta/P/ParameterizedAtlasPlaceBounds.lean#L36-L37); `P.M12552 30`).
+Applying the reduction gives `DegreeDependentLogDivisorBound` (`P.M44786 41–42`), proved at `P.M53072 26`
+([`degree_dependent_log_divisor_bound`](../Edition/P/Arithmetic/L/LangBoundsToEffectiveHeightEstimates.lean#L32-L34))
+to the explicit place-dependent bound. In the uniform case the input is `UniformCanonicalHeightBound`:
+$e(g,j,d)=T(g,j)$ and $\mathrm{err}(g,j,d,L)=T(g,j)\bigl(d(1+\log d)^{T(g,j)}+L\bigr)$ ([reading
+edition](../Edition/P/Arithmetic/E/ExplicitHypersurfaceAndDivisorHeightBounds.lean#L50-L51)). Applying the same
+reduction gives `UniformLogDivisorHeightBound` (`P.M44786 44–48`), proved at `P.M07054 21`
+([`uniform_log_divisor_height_bound`](../Edition/P/Arithmetic/U/UniformVarietyHeightEstimates.lean#L26-L28)) to the
+uniform canonical bound (`P.M07054 18–19`). The Weil-function transfer then turns these two log-divisor bounds into
+global truncated bounds with unchanged $e$ and $\mathrm{err}$: the degree-dependent one is `P.M23771 7–8`
+([`main_bound_at_data_size_add_degree`](../Edition/P/Arithmetic/G/GenusShiftedMainBound.lean#L13-L14)), and the
+uniform one is `P.M45611 7–9` ([`main_bound_log_power`](../Edition/P/Arithmetic/L/LogPowerMainBound.lean#L12-L14)). At
+this stage $d=[F:\mathbb Q]$ and $L=\log|\mathrm{disc}\,F|$ are still unnormalized; normalization is the next step.
+The substantive analytic inputs are therefore the two place-dependent bounds and the Weil transfer; `P.M78198` itself
+is a reduction that preserves the error term exactly.
+
 Use parts 7 and 8 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
