@@ -856,7 +856,7 @@ w103054	BoxDensityFromEffectiveIndex
 w103055	restrictions
 w103056	hHLeTheta
 w103059	hMixSupp
-w103073	comap_open_eq_restrict_ker
+w103073	le_length_of_le_length
 w103081	toReal_log_mul_extendedLocalDefect
 w103084	hNPrimeBound4
 w103092	tau_fromBlocks

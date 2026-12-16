@@ -25,7 +25,7 @@ theorem eq_zero_of_cone_relations {E : Type} [NormedAddCommGroup E] [NormedSpace
   have mem : ∀ Q : MvPolynomial ((ι ⊕ κ) ⊕ μ) ℂ, (∀ a, eval (p a) Q = 0) ↔ ∀ z ∈ coneImage U φ, eval z Q = 0 :=
     fun Q => ⟨fun k => by rintro _ ⟨u, hu, c, rfl⟩; exact k (⟨u, hu⟩, c), fun k a => k _ ⟨a.1, a.1.2, a.2, rfl⟩⟩
   obtain ⟨R, _, _, _, x, ε, -, hx, ext⟩ := PeriodLatticeRealization.exists_coordinate_domain_of_prime (p := p) (⟨u₀, hu0Mem⟩, 1)
-    fun Q Q' k => by simpa only [mem] using vanishes_on_cone_mul_iff_factor h ((mem _).1 k)
+    fun Q Q' k => by simpa only [mem] using vanishes_on_cone_or_of_mul h ((mem _).1 k)
   have value : ∀ {τ : Type} (v : τ → R) (Q : MvPolynomial τ ℂ) a, ε a (aeval v Q) = eval (fun k => ε a (v k)) Q :=
     fun v Q a => AlgHom.congr_fun (comp_aeval v (ε a)) Q
   have hEvalValue : ∀ Q a, ε a (aeval x Q) = eval (p a) Q := fun Q a => (value x Q a).trans (by simp only [hx])

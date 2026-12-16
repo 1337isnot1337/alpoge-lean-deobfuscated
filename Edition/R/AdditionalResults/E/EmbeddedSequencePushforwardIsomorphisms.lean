@@ -71,7 +71,7 @@ instance stageMapIsClosedImmersion (P : EmbeddedSequencePushforward S S') (i : �
     AlgebraicGeometry.IsClosedImmersion (P.stageMap i hi) :=
   P.componentProperty i hi
 
-theorem comap_open_eq_restrict_ker (P : EmbeddedSequencePushforward S S') {i : ℕ} (hi : i ≤ S'.length3) : i ≤ S.length3 :=
+theorem le_length_of_le_length (P : EmbeddedSequencePushforward S S') {i : ℕ} (hi : i ≤ S'.length3) : i ≤ S.length3 :=
   hi.trans_eq P.lengthEq2.symm
 
 end Basic
@@ -152,7 +152,7 @@ private theorem map_strict_ideal {T T' : EmbeddedSequenceData k Y hDimY}
     intro hi
     have hn : n < T'.length3 := Nat.lt_of_succ_le hi
     have : AlgebraicGeometry.IsNoetherian (T.importedProjectiveLevelBound (n + 1)) :=
-      T.isNoetherian_level (n + 1) (P.comap_open_eq_restrict_ker hi)
+      T.isNoetherian_level (n + 1) (P.le_length_of_le_length hi)
     have : AlgebraicGeometry.IsNoetherian (T'.importedProjectiveLevelBound (n + 1)) :=
       T'.isNoetherian_level (n + 1) hi
     have hsq : P.stageMap (n + 1) hi ≫ T'.stepMap3 n = T.stepMap3 n ≫ P.stageMap n hn.le :=

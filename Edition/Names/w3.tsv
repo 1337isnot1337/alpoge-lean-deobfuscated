@@ -22268,7 +22268,7 @@ w379500	packedInteger
 w379502	isSmoothIntegralModel_adjoin
 w379503	hUnitVal
 w379506	exists_rename_shifted_update
-w379508	vanishes_on_cone_mul_iff_factor
+w379508	vanishes_on_cone_or_of_mul
 w379509	pow_seven_log_le_two_mul
 w379512	integral_quartic_kernel_div
 w379516	span_jacobian_dets_eq_top

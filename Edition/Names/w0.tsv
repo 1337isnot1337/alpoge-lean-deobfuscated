@@ -333,7 +333,7 @@ w001140	pairing_defect_scaled_point_lower
 w001141	point_eq_of_stalk_retractions
 w001146	hUpperEq
 w001147	PlaneCurveGenus
-w001151	cone_vanishing_mul_iff_factor
+w001151	cone_vanishing_or_of_mul
 w001156	ShiftedCriterionOfStarCoordinates
 w001157	fieldExtension_compatible_aux
 w001160	base_place_order_div

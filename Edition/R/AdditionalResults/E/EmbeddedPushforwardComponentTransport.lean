@@ -181,11 +181,11 @@ theorem comap_droppedIdeal (P : EmbeddedSequencePushforward S S') [AlgebraicGeom
   have hn' : TopologicalSpace.NoetherianSpace ↥(S'.strictSubscheme i) :=
     S'.strict_subscheme_noetherian_space3 i hi.le
   have hn : TopologicalSpace.NoetherianSpace ↥(S.strictSubscheme i) :=
-    S.strict_subscheme_noetherian_space3 i (P.comap_open_eq_restrict_ker hi.le)
+    S.strict_subscheme_noetherian_space3 i (P.le_length_of_le_length hi.le)
   have hr' : AlgebraicGeometry.IsReduced (S'.strictSubscheme i) :=
     S'.strict_subscheme_reduced i hi.le
   have hr : AlgebraicGeometry.IsReduced (S.strictSubscheme i) :=
-    S.strict_subscheme_reduced i (P.comap_open_eq_restrict_ker hi.le)
+    S.strict_subscheme_reduced i (P.le_length_of_le_length hi.le)
   have hfl : AlgebraicGeometry.Flat (P.strictSubschemeIso i hi.le).hom := inferInstance
   have hS : S'.componentsInCenter i ⊆ irreducibleComponents ↥(S'.strictSubscheme i) :=
     fun C hC => ((S'.mem_componentsInCenter i C).mp hC).1

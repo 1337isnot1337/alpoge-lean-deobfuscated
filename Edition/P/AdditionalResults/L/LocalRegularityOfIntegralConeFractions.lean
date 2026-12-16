@@ -169,7 +169,7 @@ theorem exists_cone_projection_derivative_data (h : Cone U g) (h₁ : IsLocallyO
       smul_mem' := fun _ _ a z hz => by rw [smul_eq_mul, map_mul, a z hz, mul_zero] }
   have hI : ∀ P, P ∈ I ↔ ∀ z ∈ coneImage U g, eval z P = 0 := fun _ => Iff.rfl
   have x0 : g u₀ ∈ coneImage U g := ⟨u₀, hu, 1, (one_smul _ _).symm⟩
-  have : I.IsPrime := ⟨(Ideal.ne_top_iff_one _).2 fun c => by simpa using c _ x0, vanishes_on_cone_mul_iff_factor h⟩
+  have : I.IsPrime := ⟨(Ideal.ne_top_iff_one _).2 fun c => by simpa using c _ x0, vanishes_on_cone_or_of_mul h⟩
   clear_value I
   let linMap := LinearMap.toContinuousLinearMap L.mulVecLin
   have hDeriv := analyticAt_coneParam h (w := (1, u₀)) hu
@@ -310,7 +310,7 @@ theorem exists_local_ratio_of_integral (h : Cone U g) (h₁ : IsLocallyOpenModul
       ∀ u ∈ U, ∀ c : ℂ, eval (c • g u) (a * b' - a' * b) = 0 := by
   obtain ⟨L, k, j, P, -, -, -, h3, h4⟩ := exists_cone_projection_derivative_data h h₁ hu
   obtain ⟨u, hu', c, hc⟩ := hb
-  obtain ⟨G, hG⟩ := h4 a b Q ⟨_, ⟨u, hu', c, rfl⟩, hc⟩ hQ ((vanishes_on_cone_mul_iff_factor h (P := b) (by
+  obtain ⟨G, hG⟩ := h4 a b Q ⟨_, ⟨u, hu', c, rfl⟩, hc⟩ hQ ((vanishes_on_cone_or_of_mul h (P := b) (by
     rintro _ ⟨u, hu, c, rfl⟩
     rw [map_mul]
     by_cases d : eval (c • g u) b = 0
