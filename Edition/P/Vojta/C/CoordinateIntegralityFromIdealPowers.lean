@@ -56,12 +56,12 @@ theorem isIntegral_X_of_pow_mem_span [Finite κ] {K : Type} [Field K] (f : κ �
     induction n using Nat.strong_induction_on with
     | _ n ih =>
     intro a ha
-    by_cases hBelow4 : ∀ j, a j < N + m
-    · refine Submodule.subset_span ⟨fun j => ⟨a j, hBelow4 j⟩, ?_⟩
+    by_cases hBelow : ∀ j, a j < N + m
+    · refine Submodule.subset_span ⟨fun j => ⟨a j, hBelow j⟩, ?_⟩
       ext j
       simp
-    push Not at hBelow4
-    obtain ⟨j, hj⟩ := hBelow4
+    push Not at hBelow
+    obtain ⟨j, hj⟩ := hBelow
     have hmn : m ≤ n := ha ▸ (by omega : m ≤ a j).trans (Finsupp.le_degree j a)
     have hmem : monomial a (1 : K) ∈ Ideal.span (Set.range f) := by
       have : monomial a (1 : K) = monomial (a - Finsupp.single j N) 1 * X j ^ N := by
