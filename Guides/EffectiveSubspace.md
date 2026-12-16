@@ -141,6 +141,31 @@ See the line-anchored passage translation at the end of this guide for the entry
 
 There is a concrete overlap with [Effective Roth](EffectiveRoth.md). `P.M21481 56–62` and `P.M00090 101–107` invoke the same uniform prime-selection theorem from `P.M51623 32–33`. The [uniform selection translation](../Integration/UniformSelection.lean#L44-L51) displays the two inputs. The two applications use different index sets and lead to different height inequalities.
 
+## Unpacking the elimination and Witt-witness assembly behind $w155753$
+
+The passage translation at the end of this guide reads the statement $w155753$ hypothesis by hypothesis.
+It does not follow the two assemblies that prove an instance of it.
+There are two different threshold functions and two different Witt assemblies, and conflating them loses the actual quantifiers.
+This section traces both, in dependency order: first the counting polynomial and the common-factor extraction, then the binary elimination certificate, then the two certificate frameworks, and finally the prime-selection step that turns null membership into the height bound.
+
+### The two instances of $w155753$
+
+The first instance is in [P.M12257 60–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L60-L65), reading [orthogonalHeightConstant and transferredHeightConstant](../Edition/P/ExplicitBounds/C/ComputableSubspaceConstantsAssembly.lean#L66-L70):
+
+$$w401943=w761581\bigl(w135238\,(w893043\,w658245\,w693281.w713114)\;w854341\bigr),\qquad w772914=w298913\,w401943.$$
+
+In reading names, $w401943$ is `importedKappa30 (productBound (importedKappa31 selectionBound transferBound) importedKappa28)`, and $w772914$ is its image under the finite-place transfer (`normalHeightTransferConstant`).
+The second instance is in [P.M21481 37–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L37-L38):
+
+$$w679185=w604560\Bigl(w761581\ \lambda N\,q\,d\,t\,u,\;\bigl(2^{w701091\,N q d t u}+1\bigr)\bigl(w854341\,N q d t u+1\bigr)\Bigr).$$
+
+Here $w604560$ is `adjustedHeightThreshold`.
+The two instances therefore differ in the inner function fed to $w761581$ (`importedKappa30`): a product bound built from the selection bound and the integral transfer bound in `P.M12257`, against the explicit product $(2^{w701091}+1)(w854341+1)$ in `P.M21481`.
+Neither assembly proves the other's instance.
+`P.M12257` proves $w155753\,w772914$ outright at [P.M12257 101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M12257.lean#L101).
+`P.M21481` proves $w155753\,w679185$ conditionally on an auxiliary null-membership hypothesis at [P.M21481 40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21481.lean#L40), and then discharges that hypothesis from the counting and factorization inputs.
+The rest of this section traces the shared counting, extraction, elimination and closure inputs first, then the `P.M12257` route, and finally the `P.M21481` route, where the prime-selection argument appears in unpacked form inside the hole of $w083402$.
+
 To inspect the gap argument in part 10 of the [MIT archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html), follow the [inventory instructions](../CONTRIBUTING.md#trace-the-mathematics) and run
 
 ```sh
