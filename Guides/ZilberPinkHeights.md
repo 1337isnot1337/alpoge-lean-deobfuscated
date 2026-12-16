@@ -339,9 +339,9 @@ sites; their own proofs were not inspected here:
   `P.M77963:78`. These are what turn the polynomial witnesses at scale `A 4 R` into bounded
   coordinates at scale `A 5 R` inside `w356777`.
 - The proof of `w938321` (`P.M20114:86–98`); its statement at
-  `P.M20114:83–85` was read, and the reading-edition statement is at
-  `Edition/P/SpecialPoints/P/ProjectiveConeZeroLoci.lean:89–92`. The inputs
-  `cl` and `w684624` are read at `P.M09161:70–82` but not re-proved here.
+  `P.M20114:83–85` supplies cone definability. See
+  [the proof trace below](#why-the-cone-over-the-maximal-component-is-definable).
+  The inputs `cl` and `w684624` are read at `P.M09161:70–82` but not re-proved here.
 - The countability of `W`, `w130284` (`P.M09161:153–168`), which the guide
   already summarizes in step 3 above; only its use at `P.M09161:171–173` is
   traced here.
@@ -369,6 +369,12 @@ It takes the coefficient-bounded branch of the general bound, not the degree-onl
 Let $J$ be the intersection of the other minimal primes over $I(Z)$; there are finitely many by Noetherianity. The proof puts $(fg)\cap J$ inside $I(Z)$, hence inside $p$. Indeed, each $y\in Z$ has a prime ray ideal $I(\{y\})$ containing $I(Z)$, so it contains some minimal prime $q$ over $I(Z)$. If $q=p$, the point $y$ belongs to $V_X(p)$ and the cover forces $fg$ to vanish on its ray. If $q\ne p$, then $J\subseteq q$, so every member of $J$ vanishes on that ray. Either way, all members of $(fg)\cap J$ vanish there.
 
 Since $p$ is prime, $(fg)\subseteq p$ or $J\subseteq p$. The first would put $f$ or $g$ in $p$. In the second, primality applied to the finite intersection puts another minimal prime $q$ inside $p$, contradicting minimality. Thus one of the two closed loci already contains $V_X(p)$, which is the irreducibility condition used here.
+
+**Maximality identifies the saturated prime locus.** In [`definable_maximal_component`](../Edition/P/SpecialPoints/P/ProjectiveConeZeroLoci.lean#L89-L102) (`P.M20114 83–96`), put $Z=V_X(\mathcal G)$ and let $W$ be a maximal irreducible closed subset of $Z$ for the saturated closed-set predicate $C'$. Descent writes $W$ as the $\Lambda$-saturation of a $C$-irreducible $Y$. For a cone point $s\phi(\gamma y)$ with $y\in Y$ and $\gamma\in\Lambda$, the translate $\gamma Y$ is still $C$-irreducible and lies in $Z$. Its prime cone ideal contains $I(Z)$, so choose a minimal prime $p$ over $I(Z)$ contained in $I(\gamma Y)$. Then $\gamma Y\subseteq V_X(p)\subseteq Z$.
+
+The locus $V_X(p)$ is irreducible by the preceding argument, since it contains the nonempty translate. Its saturation is $C'$-irreducible by `q.sbo` and stays inside $Z$ because $Z$ is $\Lambda$-stable. The saturation also contains $W$, since saturating $\gamma Y$ gives the same set as saturating $Y$. Maximality now forces the saturation of $V_X(p)$ to be $W$.
+
+To transfer the original cone point to a bounded-equivalent one, first use the equations $\mathcal G$ to obtain definability of the cone over $Z$ at scale $N$. This is the input to the generator bound for $p$; it does not require definability of $W$. The equations for $p$ at scale $A(11,N)$ cut out $V_X(p)$ because they span $p$. Applying the bounded-equation transfer at this larger scale puts the new point in the cone over $V_X(p)$ and hence over $W$. The normalized-slice caller uses this with ambient scale $A(3,N)$, yielding $A(11,A(3,N))=A(14,N)$ for the cone before normalization ([`P.M09161 132–134`](../Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean#L137-L139)).
 
 ## The public boundary: one closed analytic input, three specializations
 
