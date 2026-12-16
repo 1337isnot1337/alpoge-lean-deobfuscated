@@ -1,7 +1,69 @@
 /- Reading edition
-Computes traces of coset permutation representations as induced trivial characters, proves
-transitivity of induction and surjectivity of Galois restriction, and builds entire models
-from Dedekind zeta functions.
+P.M47490 · Why does (s - 1) * dedekindZeta M s form an entire Artin model for Gal(L/K) ⧸ Gal(L/M)?
+
+In project-zeros, the main theorem dedekindZeta_entire_model (w262361, source lines 221–270, in
+namespace ZetaTheory.ArtinHolomorphy3, w920300.w842245) takes a Galois extension of number fields
+K, L : Type, an intermediate field M : IntermediateField K L, and a function Z : ℂ → ℂ with
+hDataZ : Differentiable ℂ Z (w512847) and hZEq11 : ∀ s : ℂ, 1 < s.re →
+Z s = (s - 1) * dedekindZeta M s (w146146). With ρ_M = Representation.ofMulAction ℂ (L ≃ₐ[K] L)
+((L ≃ₐ[K] L) ⧸ M.fixingSubgroup), it proves
+  isEntireArtinModel (representationTrace ρ_M) (Module.finrank ℂ ρ_M.invariants) Z
+(w064071, w682963). Existence of Z is supplied by the caller, not asserted here.
+
+Supporting lemmas live in ZetaTheory.ArtinHolomorphy3.InducedPermutationCharacters (w908679,
+source lines 13–211):
+- Fiber counting and induced class functions (lines 19–63). Unfolds inducedFunction2 (w376962,
+  from P.M41277) in general (inducedClassFunction_apply, w101505, lines 19–21, rfl) and for the
+  constant-1 function (inducedTrivial_apply, w695753, lines 23–26). Proves
+  card_subtype_eq_sum_ite (w489184, lines 28–30), sum_comp_of_uniform_fibers (w169899,
+  lines 32–41: ∑ a, F (q a) = |T| * ∑ x, F x when every fiber of q is equivalent to finite T),
+  fiberEquivKer (w491834, lines 43–50: {a // π a = z} ≃ π.ker for surjective π : A →* G), and
+  cosetFiberEquiv (w275127, lines 52–63: {y : G // (y : G ⧸ H) = c} ≃ H).
+- Transitivity of induction (induced_trivial_transitivity, w075974, lines 65–123). For finite
+  groups Γ, G : Type, subgroups B ≤ A ≤ Γ, H ≤ G, and surjective π : A →* G with
+  ∀ a : A, (a : Γ) ∈ B ↔ π a ∈ H, shows inducedFunction2 A (inducedFunction2 H 1 ∘ π) g =
+  inducedFunction2 B 1 g. Computes |B| = |π.ker| * |H| (hCardBEqKerMulH, w382820, lines 75–83;
+  with nonzero cardinalities at lines 71–74, incl. hCardANeZero w671926, hCardNeZero w152520),
+  rewrites inducedFunction2 H 1 (π a) as |B|⁻¹ * ∑_{y : A} 1_{y⁻¹ a y ∈ B} (hConjugateSumEq,
+  w660186, lines 84–96), splits on x⁻¹ g x ∈ A (∉ A via B ≤ A, lines 97–110), reindexes x ↦ x * y
+  via Equiv.mulRight (lines 111–113), then swaps the x, y sums and cancels |A| (lines 114–123).
+- Traces and coset invariants (lines 125–179). trace_permutation_eq_fixed_points (w808509,
+  lines 125–136; G need not be finite, only [Fintype X] [DecidableEq X]) equates the trace of
+  ofMulAction ℂ G X g with its fixed-point count. trace_coset_rep_eq_induced (w570845,
+  lines 138–150) equates the trace on G ⧸ H with inducedFunction2 H 1 via cosetFiberEquiv and
+  g • yH = yH ↔ y⁻¹ g y ∈ H. finrank_coset_invariants_eq_one (w797479, lines 152–179) proves the
+  invariant subspace equals ℂ ∙ v0 (hInvariantsEqSpan, w477261, lines 157–175), where v0 has
+  coefficient 1 on every coset, and v0 ≠ 0 because the trivial coset (1 : G) : G ⧸ H exists.
+- Galois restriction (section Restrict, lines 181–207). For number fields K, L, N : Type with
+  [IsScalarTower K L N], [IsGalois K L], [IsGalois K N], defines fixingToGalRestrict L N :
+  fixingSubgroup3 K N →* Gal(L/K) (w303353, w229611, lines 187–189) and proves surjectivity of
+  toRelativeGalHom (w580628) (fixingToGal_surjective, w085443, lines 191–198, omitting
+  [NumberField K] [IsGalois K N]) and of fixingToGalRestrict (fixingRestrict_surjective, w471397,
+  lines 200–205, omitting [NumberField L]).
+
+Proof of dedekindZeta_entire_model (source lines 226–270):
+1. Rewrite finrank ρ_M.invariants to 1 (line 227), supply hDataZ for entireness (line 228), and
+   fix s : ℂ with 1 < s.re.
+2. Pick a common Galois overfield N of K and L that is Galois over ℚ and K via
+   GaloisInduction.exists_galois_extension_over_rat_and_base (w070653, from P.M19830, line 229),
+   giving IsScalarTower ℚ M N and IsGalois M N (lines 230–234).
+3. Show fixingSubgroup3 M N ≤ fixingSubgroup3 K N (hBA, lines 235–242) and membership matches
+   fixingToGalRestrict L N a ∈ M.fixingSubgroup (hB, lines 243–256, via restrictNormal_commutes
+   and injectivity of algebraMap L N). Combining trace_coset_rep_eq_induced with
+   induced_trivial_transitivity and fixingRestrict_surjective gives inducedRestrictedCharacter
+   (w701386) N ρ_M = inducedFunction2 (fixingSubgroup3 M N) 1 (hchar, lines 257–265).
+4. Rewrite Z s by hZEq11, apply logL_inflation_compat (w669657, from P.M05175) and hchar
+   (line 266), then apply LocalFactors.series_induction_eq (w677200, from P.M62316) and
+   LocalFactors.exp_artinLogSeries_trivial_eq_dedekindZeta (w298242, from P.M29016) (lines
+   268–270).
+
+Small cases. For M = ⊥ (M = K), M.fixingSubgroup = ⊤ and ρ_M is the 1-dimensional trivial
+representation (trace 1, invariant dim 1). For M = ⊤ (M = L) with [L : K] = 2, M.fixingSubgroup
+= ⊥ and ρ_M is the 2-dimensional regular representation (trace 2 at 1, 0 at the non-identity
+element, matching inducedFunction2 ⊥ 1; invariant dim 1). In trace_permutation_eq_fixed_points,
+X = Empty gives trace 0; G ⧸ H is always nonempty so its invariant dimension is 1, never 0.
+
+Imported directly only by P.M94670 (outside all 56 entry trees).
 -/
 
 module
