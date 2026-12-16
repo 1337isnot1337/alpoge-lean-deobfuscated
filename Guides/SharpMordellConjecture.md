@@ -209,7 +209,40 @@ Step 4 uses the statement of `ThreePointedGenusZero.change`. This passage omits 
 5. **The coordinate $v$.** [Lines 37–46](../Edition/P/Curves/T/ThreePointedGenusZeroBaseChange.lean#L37-L46) (`P.M42001 32–41`) set $v=(u-\alpha)/(\beta-\alpha)$ (`hWitness`), so that $u=(\beta-\alpha)v+\alpha$ since the image of $\beta-\alpha$ is nonzero (`n'`). Then $v\notin$ `W (y 2).centre2` (line 40). Otherwise $u$ would lie in that ring by this identity, since the ring contains the images of $E$ (`w.base`), against `pole`. If $v$ were algebraic over $E$ (lines 42–43), the field [`hScalarAux2`](../Edition/P/Curves/A/AuxiliaryNonvanishingDependencyAssembly.lean#L90) (`w088202`, `P.M58392 84`) that `b` inherits, of type [`AlgebraicFunctionsAreConstant`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L59-L60) (`w158171`, `P.M89778 54–55`), would make $v$ the image of an element of $E$, which lies in `W (y 2).centre2` by `w.base`, as just excluded. Finally (lines 44–46), $E(v)$ contains $v$ and the images of $E$, hence $u$ by this identity, hence $E(u)$, the whole field by `hu`.
 6. **The three valuations.** [Lines 47–52](../Edition/P/Curves/T/ThreePointedGenusZeroBaseChange.lean#L47-L52) (`P.M42001 42–47`) treat $k=0,1,2$, for which `threeUnits v k` is $v$, $v-1$ and $v^{-1}$. For $k=0$, the valuation of $v$ at `W (y 0).centre2` is that of $u-\alpha$ divided by that of $\beta-\alpha$, which is $1$ by [`valuation_algebraMap_eq_one3`](../Edition/P/Curves/T/ThreePointValuationsAndDifferentials.lean#L23-L24) (`w154774`, `P.M65237 18–19`) with `w.base` and `n`. Now `hα` concludes. For $k=1$, $v-1=\bigl((u-\alpha)-(\beta-\alpha)\bigr)/(\beta-\alpha)$ by `div_sub_one` with `n'`. At `W (y 1).centre2` the denominator again has valuation $1$, the numerator is $u-\beta$, and `hβ` concludes. For $k=2$, `valuation_inv_lt_one2` applied to $v\notin$ `W (y 2).centre2` makes the valuation of $v^{-1}$ at `W (y 2).centre2` less than $1$, which is the goal since `threeUnits v 2` is $v^{-1}$ by definition.
 
-This passage still uses the statements of `exists_algEquiv_of_generators` (`P.M42001 52–56`), `unique2` (`P.M65237 90–91`) and `DerivationExtension5.valuationRingsAt` (`P.M95793 86–100`), leaving their proofs for a later walkthrough.
+This passage still uses the statements of `exists_algEquiv_of_generators` (`P.M42001 52–56`) and `unique2` (`P.M65237 90–91`), leaving their proofs for a later walkthrough.
+
+**The proof of `DerivationExtension5.valuationRingsAt`.** Its statement is [line 90](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L90) (`P.M95793 85`).
+Given `b : BaseIngredients`, a perfect field $F$ and a curve $C$ over $F$, it gives $W$ assigning a valuation ring of the function field to each point of $C$.
+The assignment satisfies [`Construction4`](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L80-L88) (`P.M95793 75–83`).
+Its proof (`P.M95793 86–100`) uses four fields of `b` to build $W$ and prove `Construction4`.
+
+1. **Points as valuation rings.** [Line 91](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L91) (`P.M95793 86`) applies [`hKernelInput`](../Edition/P/Curves/A/AuxiliaryNonvanishingDependencyAssembly.lean#L89) (`P.M58392 83`), of type [`CurveValuationProperties`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L55-L57) (`P.M89778 50–52`), to $F$ and $C$.
+   It gives `h`, that the function field is a one-variable function field over $F$, and an equivalence `e` from the points of $C$ to the valuation rings containing the image of $F$.
+   For each point $x$, `he x` says the ring `e x` has the local ring at $x$ as its underlying subring.
+   It also says that if `e x` is not the whole field, then $\{x\}$ is closed and $x$ is not the generic point.
+2. **Two further inputs.** [Line 92](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L92) (`P.M95793 87`) applies `hLocalData9`, of type [`FieldProperties`](../Edition/P/Curves/F/FunctionFieldValuationsAndGenusCriteria.lean#L78-L82), to $F$, the function field and `h`.
+   The proof keeps `p`: an element lies in every valuation ring containing the image of $F$ exactly when it is algebraic over $F$.
+   It also keeps `q`: every such ring other than the whole field is a discrete valuation ring and a coatom, that is, maximal among proper valuation rings.
+   [Line 93](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L93) (`P.M95793 88`) applies [`hSections7`](../Edition/P/Curves/A/AuxiliaryNonvanishingDependencyAssembly.lean#L91) (`P.M58392 85`), of type [`PointsEquivPlaces`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L62-L63) (`P.M89778 57–58`), to $F$ and $C$.
+   It gives an equivalence `r` from rational points to `rationalValuationRings F C.field`.
+   For each rational point $x$, `hr x` says the ring `r x` has the local ring at the centre of $x$ as its underlying subring.
+3. **The witness.** [Line 94](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L94) (`P.M95793 89`) proves `inj`: the map sending $x$ to the ring part of `e x` is injective, since `e` is.
+   [Line 95](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L95) (`P.M95793 90`) proves `top`: the ring at the generic point is the whole field, since otherwise `he` would make the generic point differ from itself.
+   [Lines 96–99](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L96-L99) (`P.M95793 91–94`) take $W\,x$ to be the ring part of `e x` and fill the fields of `Construction4` in order, leaving `closed` and one direction of `const` for steps 4 and 5.
+   Membership in $W\,x$ is membership in the local ring at $x$ by `he x`, and $W\,x$ contains the image of $F$ by the second component of `e x`.
+   Every valuation ring containing the image of $F$ is $W\,x$ for $x$ its preimage under `e`, and `inj` is the injectivity field.
+   For `centre`, rational points with the same centre have the same local ring there, hence the same ring under `r` by `hr`, hence are equal since `r` is injective.
+   For `point`, a ring in `rationalValuationRings F C.field` is `r x` for $x$ its preimage under `r`, and $W$ at the centre of $x$ has the same underlying subring by `he` and `hr`, so the two rings are equal.
+4. **Closed points.** [Lines 100–103](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L100-L103) (`P.M95793 95–98`) treat a point $x$ other than the generic point.
+   Its ring is not the whole field: otherwise `inj` and `top` would identify $x$ with the generic point.
+   Then `he x` makes $\{x\}$ closed.
+   If $W\,y\le W\,x$, the ring at $y$ is also not the whole field, since it sits inside a proper ring.
+   Equality of the rings gives $y=x$ by `inj`.
+   A strict inclusion would contradict `q`, which makes the ring at $y$ a coatom, since the ring at $x$ is still proper.
+5. **Constants.** The `const` field starts in the assembly at [line 97](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L97) (`P.M95793 92`) and finishes at [lines 104–105](../Edition/P/Curves/C/CurveValuationCorrespondenceAndSeparation.lean#L104-L105) (`P.M95793 99–100`).
+   If $f$ lies in every valuation ring containing the image of $F$, then `p` makes $f$ algebraic over $F$.
+   The field [`hScalarAux2`](../Edition/P/Curves/A/AuxiliaryNonvanishingDependencyAssembly.lean#L90) (`P.M58392 84`), of type [`AlgebraicFunctionsAreConstant`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L59-L60) (`P.M89778 54–55`), then writes $f$ as the image of an element of $F$.
+   In the other direction, the image of an element of $F$ lies in every such ring by the definition of containing the image of $F$.
 
 ## The remaining quantitative branches
 
