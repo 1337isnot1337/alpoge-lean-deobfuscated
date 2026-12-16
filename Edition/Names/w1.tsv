@@ -799,7 +799,7 @@ w102848	assemble_large_height_point_count
 w102854	CantorPairingAssembly
 w102866	sum_spectralProj_eq_one
 w102873	fourfoldBlockDiagonal
-w102875	lt_of_dim_eq_of_order_lt
+w102875	eq_of_size_eq_of_order_eq
 w102877	small_X2
 w102878	hLogRatio
 w102881	padFin_castLE
@@ -1630,7 +1630,7 @@ w105730	sigmaAux
 w105734	le_of_asymptotic_const
 w105739	zero_mem_agreement_mod_ideal
 w105740	CubicRootApproximationMahlerWithThresholds
-w105746	norm_add_eq_of_lt
+w105746	norm_sum_le_of_forall_norm_le
 w105747	box_indep_of_quotient_remainder
 w105748	cubicSystemCountBound
 w105753	tensorAction_sum_smul
@@ -2921,7 +2921,7 @@ w110355	taylor_X_sub_C
 w110357	hmSpec
 w110363	affineRootNormalization
 w110366	digitsOf
-w110367	swap_pairs_max_eq
+w110367	first_pair_max_ratio_le_one
 w110370	local_density_product_convergence
 w110371	exists_reindex_sum_of_support
 w110373	model_scheme_resolution_step
@@ -3591,7 +3591,7 @@ w112814	hWeightedSumNeZero
 w112815	approxClosure_eq_univ_of_image_mem
 w112817	bounded_generic_coeff
 w112822	PlaceExtendsByRadical
-w112823	specialization_lt_of_square_lt
+w112823	normalized_bracket_sup_selected_column2
 w112824	UniformJHeightBound
 w112835	comp_aut_mem_holomorphic_growth
 w112841	uniform_finiteness_of_id_bound
@@ -14545,7 +14545,7 @@ w152346	RankLowerBound
 w152363	hValSixP2
 w152370	abs_integrated_deviation_le
 w152380	eq_zero_of_mul_eq_zero_of_det_ne_zero2
-w152382	valuation_chart_le_one
+w152382	valuation_aeval_eq_one_of_unit_constant_coeff2
 w152383	hLogNCopy
 w152384	multiplicity_one_part_dvd
 w152392	hRangeFinite
@@ -19454,7 +19454,7 @@ w170217	shift_eq_of_reachable
 w170222	vanishing_ideal_comp_alg_hom
 w170223	hMinLeT
 w170224	frame_coordinate_bound
-w170225	pair_val_eq_closed
+w170225	projected_auxiliary_expression_lt_log_deriv_sq
 w170227	invariant_iff_modular_weight
 w170230	hAux20
 w170231	localGraphParamExists
@@ -22601,7 +22601,7 @@ w181472	liftToAdjoinClosure
 w181483	filtrationPairAxioms_embed
 w181486	DivisorCountBound
 w181489	WeightedBlockMinorSelection
-w181490	ext_root_norm_eq
+w181490	val_bracket_div_mul_le_normalized_bracket_sup
 w181492	energy_nonneg
 w181495	inl_comp_inl_eq
 w181496	hScoreIntegrable
@@ -23448,7 +23448,7 @@ w184543	continuous_lipschitzSupApprox
 w184545	hAlphaBound6
 w184547	total_degree_eq_zero_of_is_unit
 w184548	NormalizedOrderDenominatorBound
-w184551	val_sub_eq_of_lt
+w184551	val_nat_mul_pow_le_pow_seven
 w184553	IsRecursivelyGenerated
 w184558	ite_eq_rat_indicator_mul
 w184559	subfieldCountBound
@@ -23729,7 +23729,7 @@ w185683	weighted_pairScore_le
 w185687	gram_sub_le_of_asymptoticDist
 w185695	reduced_ideal_eq_map_comap
 w185701	hiNotMem3
-w185702	val_eq_of_c_eq
+w185702	val_pow_sub_one_lt_one
 w185703	InertiaUniformizerPrimitiveAction
 w185707	fullSliceCount_le
 w185712	supportLogLe
@@ -23846,7 +23846,7 @@ w186115	exists_base_decomposition
 w186117	sectionNormSqBounds
 w186122	hXSameOrder
 w186126	splitting_bounds_of_root_evaluations
-w186127	ext_cube_val_le
+w186127	val_algebra_map_eq_one_of_pow_eight_eq_neg_one2
 w186131	differentiableAt_pullback
 w186132	PrimitiveShortModelComparison
 w186134	DeterminantBounds
@@ -23986,7 +23986,7 @@ w186611	linearCombination_fin_two
 w186614	twist_mem_integral_iff
 w186615	hHcLeHn
 w186621	layered_digit_sum_family_reindex
-w186622	valuation_sub_le_max2
+w186622	max_mul_val_eq_of_val_sub_lt
 w186623	hPreimageSet
 w186626	distinct_branches_refine
 w186632	gram_indep_pair_layered_sum_eq_mass
@@ -24964,7 +24964,7 @@ w190066	hIndepAux6
 w190067	hComparisonLeft
 w190068	chart_eval_scale_ratio
 w190069	ratio_block_valuation_bound
-w190073	val_c_le_one
+w190073	max_coord_valuation_eq_max_max2
 w190075	hPowTwentyLe
 w190085	eq_zero_of_vanishes_on_orbit
 w190087	hnCompare
@@ -26347,7 +26347,7 @@ w194989	wedge_mem_log_lattice_of_dlog
 w194994	eventually_mul_J_le_geometric_growth
 w195000	torsionCountBound
 w195021	coordinates_injective_on_symm
-w195022	valuation_eq_of_poly_values
+w195022	valuation_le_one_of_isIntegral_polynomial
 w195024	norm_le_sup_determinants
 w195025	hMemShift
 w195026	reesDegreeZeroHom

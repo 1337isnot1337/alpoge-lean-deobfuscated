@@ -956,7 +956,7 @@ w503447	residue_sum_smul
 w503449	hSumStab
 w503450	ExistsGoodReductionAbelianVariety
 w503452	function_field_eval_const
-w503453	val_pow_eq_of
+w503453	val_sub_lt_of_seventh_power_identity
 w503456	hYBase
 w503457	exists_chart_defined_at
 w503459	subst_relationPoly
@@ -2486,7 +2486,7 @@ w509097	poly_mul
 w509102	projectionEntryBound
 w509105	tower_metric_identities
 w509112	CubicCoverRegularity
-w509114	ext_disc_val_lt
+w509114	weighted_symbol_eq_of_octic_relation
 w509119	hBall3
 w509120	hEight2
 w509121	controlledTransform
@@ -3567,7 +3567,7 @@ w513031	poleOrderFiltration
 w513036	hOSpec3
 w513037	adapted_diagonal_inv
 w513045	accumInr_eq
-w513046	quad_norm_le_of_coordinate_bounds
+w513046	max_coord_valuation_eq_of_val_eq4
 w513048	solution_valuation_square_bound
 w513051	exists_root_of_unity_approx
 w513057	telescoped
@@ -7052,7 +7052,7 @@ w525419	diagonal_row_eq_of_entry_eq
 w525421	ofFinitaryPerm_e
 w525422	hEmb
 w525428	ratio_zero_single_eq_snd
-w525438	valuation_eq_of_sub_lt
+w525438	valuation_mul_sub_one_lt_one
 w525439	hWPrimeMonic
 w525440	coeff_residueMap
 w525456	main_conclusions_of_reductions
@@ -8305,7 +8305,7 @@ w530009	scaled_period_pair_one
 w530012	WeightedMinorSubmodularity
 w530014	eventually_linear_log_le_sq
 w530017	genericGeneratorsFromIntegralEquation
-w530019	derivative_scaled_three_term_le
+w530019	deleted_row_minor_eq2
 w530030	vanishingConditions
 w530037	ideal_le_of_restrict_cover_eq
 w530038	prod_prob_eq_sum_second_slices
@@ -8382,7 +8382,7 @@ w530342	exists_number_field_degree_height_le
 w530344	norm_eq_dehomogenized_resultant
 w530350	totalDegree_zero2
 w530351	mem_theta_relations_iff
-w530353	ext_poly_root_le
+w530353	scaled_deleted_row_minor_twisted_swap_one
 w530360	hGrowthAux15
 w530373	bounds_rename2
 w530375	approximation_product_estimate
@@ -13625,7 +13625,7 @@ w549138	hCardNSq
 w549146	div_mul_le_base
 w549150	hValSixP
 w549154	truncation_idempotent
-w549157	selection_differential_error_le
+w549157	second_chart_expression_reorder_sub_eq
 w549162	PowerBasisCoefficientBoundWith
 w549164	hEffectiveHeight
 w549165	exceptional_substitution_relation
@@ -15936,7 +15936,7 @@ w557095	integral_coeffs_iff_mem_lifts
 w557102	hLogModulusLower
 w557103	coordinate_threshold_max_bound
 w557107	hWedgeWeightedBound
-w557110	coords_val_sum_le
+w557110	pp_eq_val_log_deriv_pow_seven2
 w557112	hDetAux4
 w557114	exists_constraint_iff_val_and_pow
 w557115	gram_cone_intStep
@@ -17684,7 +17684,7 @@ w563466	map_constant_exact_degree_zero
 w563467	hRPrimeLe2
 w563471	modularForm_transform_ofComplex
 w563477	PrimeSelectionGrowthOfVanishing
-w563478	ext_poly_root_lt
+w563478	scaled_deleted_row_minor_twisted_swap_zero
 w563481	dvd_val_add_sub_val
 w563488	hZLevel
 w563489	succ_sq_le_two_pow_double
@@ -17716,7 +17716,7 @@ w563572	row_min_moment_succ
 w563573	val_neg7
 w563586	hOrderBound
 w563587	tripleForm_prod_expand
-w563589	valuation_weighted_strict_lt
+w563589	valuation_algebra_map_eq_one_of_norm_eq_one
 w563591	max_one_pow_eq_max_pow_one
 w563595	fourteenth_pow_le_ratio_pow_seven
 w563596	transformed_boundary_prod_eq
@@ -18305,7 +18305,7 @@ w565717	lossWeight_scale_eigen
 w565725	hDerivProd
 w565727	aeval_monomial_expToFinsupp
 w565730	arithmeticForms_comp
-w565734	val_two_inv_le
+w565734	val_add_eq_of_val_sq_add_mul_lt
 w565735	map_shear_eq_self_of_coeff_zero
 w565741	hGPrimeLast
 w565748	coordinate_height_bound
@@ -18492,7 +18492,7 @@ w566368	holomorphic_of_subset
 w566369	perturbation_polynomial_coords
 w566373	all_generics_avoid_after_step
 w566376	subschemeIsoOfIdealEq
-w566380	ext_eps_root_le
+w566380	scaled_deleted_row_minor_klein_four_permute_zero
 w566381	shearedTransitionLift
 w566383	supportedIn_single
 w566384	hGenPos2
@@ -19534,7 +19534,7 @@ w570100	hValX2
 w570106	hRegularAway
 w570115	finiteness_base_input
 w570118	UniformJacobianDenominator
-w570122	alg_root_dist_le
+w570122	deleted_row_minor_sub_eq
 w570131	hValASq
 w570132	sym_isSymm3
 w570133	hGrowth25
@@ -20785,7 +20785,7 @@ w574539	eventually_transport_compatible
 w574544	GenericFiberCommutativity
 w574545	normalized_relation_is_formula
 w574547	SpecialFiberTorsionSeparation
-w574548	weightedNorm_sub_le
+w574548	norm_coeff_zero_mul_eq_one
 w574550	sum_root_exponents_le_natDegree
 w574557	theta_derivatives_linearIndependent
 w574559	valuationComparison
@@ -21665,7 +21665,7 @@ w577692	bounded_root_of_multiplication_table
 w577697	congr_pow_iff_norm_sub_le
 w577698	evalSet2
 w577705	top_lift_center_eq_pushforward
-w577709	generator_valuation_le
+w577709	octic_pairing_bound_term_eq_pow_four
 w577712	hEventuallyNormGt
 w577713	summable_norm_lattice_of_gaussian_bound
 w577716	degLeCoeff_C
@@ -22440,7 +22440,7 @@ w580644	descentHeightBound
 w580646	isTranscendenceBasis_of_intermediateField
 w580647	hIntegral40
 w580661	valuation_eval_dim_zero
-w580662	ext_max_val_eq
+w580662	val_seventh_power_bracket_sum_sub_lt
 w580666	LadicPrimeBound
 w580667	conjugate_pair_poly_monic
 w580668	norm_corrected_divergence_le2
@@ -22539,7 +22539,7 @@ w581014	exponent_succ_lt_tower
 w581016	ValuationModelImplications
 w581025	top_component_mul2
 w581028	im_complexify_dotProduct
-w581031	coordinate_valuation_le_sup
+w581031	max_coord_valuation_klein_four_permute3
 w581036	algClosed_twist_ne_zero
 w581040	hLtAux
 w581044	hNormBoxUW
@@ -23150,7 +23150,7 @@ w583256	hLeftRadius
 w583257	map_ne_zero_of_on
 w583260	hTXNonneg
 w583262	hLift17
-w583263	val_b_lt_one
+w583263	max_coord_valuation_eq_of_val_eq3
 w583265	hqNeZero
 w583269	GramBoundScale
 w583274	finsum_mem_eq_sum_of_bijOn
@@ -25138,7 +25138,7 @@ w590482	JordanImpliesNeatDecomposition
 w590486	addMod_castMod
 w590490	has_trace_mul_generator
 w590491	binomialMatrix_vanish_above
-w590492	matched_generator_magnitude_eq
+w590492	real_magnitude_projected_lt_of_projected_lt
 w590493	pow_dvd_b8_of_b_invariants
 w590497	hBaseJ4
 w590512	mem_cone_of_mem_closure_reduced
@@ -25544,7 +25544,7 @@ w591904	int_valuation_div
 w591913	isUnit_pow_sub_of_small_exponent
 w591914	trace_pairing_zero_on_span
 w591917	scaled_height_ineq
-w591919	aeval_sub_eq
+w591919	valuation_aeval_le_one_of_coeff_norm_le_one
 w591923	hKappaThetaLtTheta
 w591926	sym_withTensor_eq_ratSymp
 w591929	C_mem_weightFiltration2
@@ -27553,7 +27553,7 @@ w599111	constantField2
 w599115	generator_magnitude_congr
 w599121	matBound_map_compatible_iff
 w599124	sum_diff_mul_sq_eq
-w599137	val_zeta_le_of
+w599137	val_eq_one_of_pow_eight_eq_neg_one2
 w599139	explicit_abelian_height_bounds
 w599144	BadPlaceSumHeightBound
 w599146	normalizedStageBoundFromFrames

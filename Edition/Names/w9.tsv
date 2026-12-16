@@ -187,7 +187,7 @@ w900686	ResidueOfDifferential
 w900691	right_subgradient_le_dim_increment
 w900692	localTermZeroReduction
 w900694	lower_shear_mul_vec
-w900698	valuation_coordinate_le_norm
+w900698	val_eq_one_of_pow_eight_eq_neg_one3
 w900703	hLaw
 w900711	eq_sum_single_coeff
 w900719	structureLieRing
@@ -306,7 +306,7 @@ w901121	hStep35
 w901122	toBlowupSequence_stepMap
 w901123	exists_tame_inertia_uniformizer_action
 w901132	trivial_valuation_of_transcendental_residue
-w901138	ext_add_val_lt
+w901138	projected_eq_max_coord_valuation_of_forall_dir_val_eq2
 w901139	BadPlaceDecomposition
 w901143	unit_action_bool_indicator_of_stab
 w901145	box_assoc_of_indep_fixed
@@ -624,7 +624,7 @@ w902200	height_one_statement_of_parts
 w902203	shift_span_bot
 w902212	vanishingSurvivesValuationStatement
 w902217	interleave_oddIndex
-w902221	ratfunc_valuation_eq
+w902221	valuation_polynomial_le_one_of_X_le_one
 w902226	hFlagInput
 w902229	reduce_div
 w902233	weighted_sum_update_eq
@@ -2028,7 +2028,7 @@ w907215	sum_liftedPoint
 w907219	red_eval_homogenized_derivative
 w907220	reduce_depth_in_derivative_ideal
 w907221	triple_form_family_bound
-w907227	ext_norm_lt_one
+w907227	derivative_bracket_swap2
 w907230	hBranchExists
 w907232	valuation_le_one_of_good_prime
 w907233	hInitial17
@@ -3891,7 +3891,7 @@ w913822	of_monic_homogeneous_relation
 w913823	hI0Le
 w913827	velu_weighted_discr_identity
 w913828	extension_value_le
-w913833	exists_dominant_expansion_coeff
+w913833	ex_ne_zero_of_ne_zero
 w913840	directional_derivative_rename_unit
 w913841	exists_defining_polys_level_theta
 w913842	eligible_generic_order_lt_top
@@ -7029,7 +7029,7 @@ w924992	towerRect
 w924993	hBlockValNe
 w925000	A_mulVec_eq_zero_of_eigen_I
 w925005	periodGraphPlane
-w925008	ext_height_root_lt
+w925008	projected_second_pair_quartic_sub_eq
 w925012	HasCompatibleGaloisLift
 w925014	ad_mem_matrix_ideal
 w925016	hOnSubspace
@@ -12199,7 +12199,7 @@ w943580	idealGerms
 w943584	exists_period_frame_dim_bound
 w943586	hLogHTLeTheta2
 w943592	one_le_dim2
-w943599	val_sum_coeff_le
+w943599	max_coord_valuation_comp_involution
 w943601	GrowthStep
 w943602	choose_bound
 w943603	shortLocalConductorExponent
@@ -12470,7 +12470,7 @@ w944632	mulVec_ne_zero_of_det_ne_zero
 w944639	metric_comparison_from_origin
 w944641	hSpanBase
 w944645	mem_rational_relation_ideal_iff
-w944649	ext_val_sum_le
+w944649	scaled_deleted_row_minor_zero_sub_eq
 w944651	hGeometry
 w944653	hMainBound7
 w944662	matrix_congr_trans
@@ -13589,7 +13589,7 @@ w948791	hEvalProd
 w948806	integer_step_discretize_translate
 w948809	finite_lattice_closed_ball
 w948810	roundInput
-w948819	charP_pow_val_eq
+w948819	size_projected_lt_of_projected_lt
 w948822	cast_mem_symplectic_group
 w948827	ratio_mem_exp_grid_interval
 w948832	map_derivation_baseChangeMatrix
@@ -14874,7 +14874,7 @@ w953494	GaussianMoments
 w953495	matrix_weightedSubringDerivation
 w953496	torusIntegrable_cauchy_kernel_mul
 w953497	hSigmaQuasiCompact
-w953501	ext_add_val_le
+w953501	normalized_bracket_pair_max_selected_column_one
 w953503	squareBlockPow_symplectic_of_components
 w953514	AtlasValuationAssembly
 w953515	diagonal_of_fixes_cartan
@@ -15431,7 +15431,7 @@ w955495	hZetaLower
 w955502	shift_sub_carry_eq
 w955503	hFrameEq3
 w955507	conePoint_row_operation_invariant
-w955508	val_x_add_eq
+w955508	val_mul_lt_of_val_lt_one
 w955511	hRKLeRows
 w955512	tail_complement_symmetric
 w955515	weighted_sum_inl_eq_scaled_moment
@@ -20132,7 +20132,7 @@ w972593	FiniteQuotientFromCells
 w972596	explicit_kappa40_of_zero_sum_bound
 w972599	hLenRfl
 w972601	modEtale_comp
-w972603	blockVector_val_le
+w972603	pp_eq_val_log_deriv_pow_seven
 w972609	hMapEq44
 w972610	interpolation_of_laws_and_estimates
 w972618	has_p_basis_expansion_aeval_mul
@@ -20747,7 +20747,7 @@ w974976	constantCoeff_dual_shift
 w974978	regularAt_of_specializes
 w974980	xHomogeneousSubalgebra
 w974982	isAlgebraic_ev_of_field
-w974983	exists_common_affine_intervals
+w974983	disc_representatives_eq_of_norm_sub_lt
 w974984	adjoin_tower_eq_top
 w974985	exactWeightFiltration2
 w974988	hDerivNe3
@@ -21578,7 +21578,7 @@ w977970	WeakSpecialGeneric
 w977972	hTLe
 w977976	hOneLtBetaTTwo
 w977980	hGalois3
-w977982	ext_sum_val_le_max
+w977982	dir_val_octic_add_eq_sq_cross_pair
 w977984	inv_mem_of_valuation_eq_one2
 w977985	ThetaFunctionField
 w977988	ofReal_dist_eq_add_rel
@@ -23705,7 +23705,7 @@ w985502	small_or_place_value_definable
 w985504	HypersurfaceIndependence
 w985505	has_independent_powers_iff
 w985506	deriv_uniformizer_ne_zero_and_val_eq
-w985507	ext_unit_val_lt
+w985507	symbol_add_deleted_row_minor_div_eq
 w985513	complexify_vector_smul
 w985517	heightInput5
 w985521	evalHom3
@@ -26282,7 +26282,7 @@ w994874	integral_ray_differentiableOn
 w994878	hTenYNTLeTauQTwo
 w994895	hExtendRange
 w994896	GaloisActionOnDomainPoints
-w994898	val_coeff_le_max
+w994898	max_coord_valuation_selected_column
 w994900	clipped_sum_le_zero_of_third_nonpos
 w994902	scaled_mixture_dist_and_gram_nonneg
 w994905	measurable_interval_block_approx

@@ -3111,7 +3111,7 @@ w811129	killing_eq_zero_of_expanding
 w811133	window_parameters_of_bounds
 w811134	hApprox15
 w811135	exists_full_frame_of_generation
-w811137	val_inv_lt_of
+w811137	val_eq_of_val_mul_sub_mul_lt
 w811143	effective_frame_input
 w811145	exists_map_of_not_module_finite
 w811149	exists_maximal_ideal_of_specialized_root
@@ -6407,7 +6407,7 @@ w822934	holomorphic_cutOut
 w822940	minimal_vector_ideal_bounds
 w822944	eventually_generic_fiber_degree_le
 w822949	theta_invariant_even_shift
-w822951	val_triple_eq_transfer
+w822951	val_le_of_val_mul_add_mul_le
 w822953	restrictedSubmoduleSystem
 w822960	exists_isometric_strip
 w822961	hPLeXSq
@@ -8398,7 +8398,7 @@ w830030	hTen3
 w830032	aeval_pderiv_mem2
 w830034	hDSpec6
 w830040	hPointwiseBound3
-w830041	root_val_ge_bound
+w830041	dir_val_eq_max_coord_valuation_of_projected_sub_lt
 w830044	instGradedRingComponents
 w830045	dominated_stack_aux_fixed
 w830049	shear_of_single_slot_update
@@ -12156,7 +12156,7 @@ w843524	has_wirtinger_fderiv_of_has_deriv
 w843543	mul_p_pow_coeffs
 w843548	differenceProductDegree
 w843549	hValueMem
-w843550	valuation_weighted_lead_eq
+w843550	valuation_algebra_map_lt_one_of_norm_lt_one
 w843553	goodBaseChangeCriterion
 w843561	lastExponent_apply
 w843565	complement_at_grid
@@ -18202,7 +18202,7 @@ w865443	expansion_data_of_growth
 w865450	derivation_polynomial_eval_chain
 w865456	hyNeZero
 w865460	hGramQLAPrime
-w865464	valuation_norm_le_max
+w865464	max_coord_valuation_eq_max_max3
 w865468	aeval_D_X_rat_eq_int
 w865469	subst_mem_box
 w865470	tensor_one_commutes_sum
@@ -19875,7 +19875,7 @@ w871686	bounded_representation_mono
 w871699	shifted_rpow_sum_le_twelve
 w871700	hCubeMulLe
 w871701	isViscosityPsh
-w871702	valuation_four_term_sum_le
+w871702	max_coord_valuation_klein_four_permute2
 w871713	gram_det_pos_iff_linear_independent2
 w871717	hMatrix3
 w871718	embedding_ambient_levels_noetherian
@@ -20094,7 +20094,7 @@ w872490	exists_algClosed_with_independent_triple
 w872493	two_add_four_log_four_le_log_2400
 w872501	center_cert_of_support_subset
 w872505	extendPrimeToPolynomial
-w872508	swap_pairs_sup_eq
+w872508	max_coord_valuation_pos
 w872510	primePowerSum_dyadic_le_of_no_primes
 w872511	CertificateWiring
 w872523	TorsionPoints2
@@ -20224,7 +20224,7 @@ w873003	card_coords_le
 w873005	comap_prime_chain_aux
 w873009	isAlgebraic_ev_of_inputs
 w873010	exists_frobenius_twisted_correction
-w873012	ext_zeta_sub_le
+w873012	weighted_symbol_selected_column_two_eq
 w873016	bound_of_log_power_inequality
 w873017	value_eq_sq_of_direction_block
 w873022	trace_eq_two_of_fixed_vector
@@ -22205,7 +22205,7 @@ w880191	stepSpan
 w880192	dist_comb_dyadic_average_le
 w880196	bounded_section_span_of_inputs
 w880199	torsionBoundFromInputs
-w880203	val_coord_le_max
+w880203	val_eq_max_coord_valuation_of_pair_sums_below_max
 w880211	mul_le_dominatedSpace
 w880216	familiesStep
 w880217	finite_bounded_weight_space
@@ -22413,7 +22413,7 @@ w880934	consistentBlockSum_empty
 w880936	routing_definedAtLevel_le
 w880937	PairedSubalgebras
 w880940	reduction_step_of_inputs
-w880942	quad_norm_le_max
+w880942	max_coord_valuation_klein_four_permute_one
 w880944	canonical_height_nonneg_of_lower_bound
 w880946	localHeight_blockSum
 w880950	hGeneratorSpec
@@ -22889,7 +22889,7 @@ w882716	hEquivAux3
 w882717	independence_of_distinct_valuations
 w882726	clusterPolynomials_bounded
 w882727	hjInvDef
-w882729	val_b_pow_le
+w882729	first_pair_max_eq_of_not_ratio_lt
 w882731	rat_to_real_nsmul
 w882736	coeff_succ_eq_eval_implicit_coeff
 w882743	mul_mem_and_leading_coeff_mul
@@ -24533,7 +24533,7 @@ w888415	polynomialLocalApply2
 w888423	desc_cone_fst_range_subset_inr
 w888436	splitLowDigits
 w888443	hDegEq3
-w888448	val_rho_mul_eq
+w888448	val_two_by_two_det_lt
 w888454	projectiveVector_ne_zero
 w888465	one_add_log_bounds_of_level_le
 w888466	hCompatible3
@@ -27635,7 +27635,7 @@ w899572	hHeightLeJ
 w899577	hActionMem3
 w899580	wt_le_indicator_depth
 w899582	MassChangeOfParameter
-w899583	val_c_lt_one
+w899583	first_pair_max_eq_max_coord_valuation_of_not_ratio_lt
 w899584	generalDegree_of_degreeOne
 w899585	place_bivariate_eval_bound
 w899586	small_sum_quadratic_monomials
