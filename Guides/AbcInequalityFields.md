@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace two steps of th
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, and the monomial coefficient identity used by its `monomial` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, and the monomial ranking and counts used by its `order` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -356,6 +356,33 @@ When $\nu$ is no greater in the pair order than $\mu$ and $\nu$ has degree below
 If the difference from the monomial $\mu$ had a nonzero $\nu$ coefficient, the ideal membership would force $f(\mu)+1\le f(\nu)$.
 That contradicts the comparison, so the difference has $\nu$ coefficient $0$ (lines 246–250).
 The coefficient of the product at $\nu$ is then the coefficient of the monomial $\mu$ there, which is the stated $1$ or $0$ (lines 251–256).
+
+#### The monomial ranking and counts
+
+The `order` field is filled at [line 423](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L423) by [`bounded_exponent_order`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L388), which is [`bounded_exponent_order_properties`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L332-L386).
+Its type is [`monomialRankingAndCountStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L256-L260).
+Fix $r$, $m$ and coordinates $i_1,i_2$. Let $E$ be the exponent vectors of degree $d$ satisfying $1\le d<m$ ([lines 162–163](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L162-L163)).
+The statement gives four facts about $E$: a rank injective on $E$ that respects the [refined monomial order](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L168-L171), a vanishing weighted sum, the bound $|E|\le(r+1)^m$, and at most $m$ exponents concentrated on $i_1$.
+
+The rank starts from a three-digit number in base $m+1$ ([lines 234–235](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L234-L235)):
+$\bigl((m-(\deg\mu-\mu_{i_1}))(m+1)+(m-\mu_{i_2})\bigr)(m+1)+\mu_{i_1}$.
+The first two digits reverse their comparisons, while the last keeps its usual order. A larger $\deg\mu-\mu_{i_1}$ makes the first digit smaller. A larger $\mu_{i_2}$ makes the second digit smaller. A smaller $\mu_{i_1}$ makes the last digit smaller.
+So an earlier exponent in the order gets a smaller digit number ([lines 237–252](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L237-L252)).
+
+Digit numbers can collide, so the proof adds a tie-breaker ([lines 336–356](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L336-L356)).
+Each $\mu\in E$ also gets its index in $E$, a number below $|E|$. The rank is the digit number times $|E|$, plus that index.
+Equal ranks force equal digit numbers first, since the index is too small to carry. Then the indices agree, and equal indices mean equal exponents.
+The order comparison survives the same way. A smaller digit number stays smaller after scaling, whatever the index adds.
+
+The weighted sum, taken in $\mathbb R$, is $\sum_{\mu\in E}(m-\deg\mu)(\mu_{i_1}-\mu_{i_2})$.
+Swapping the coordinates $i_1$ and $i_2$ permutes $E$ and preserves degrees ([lines 253–268](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L253-L268)).
+Under the swap, the $\mu_{i_1}$ sum and the $\mu_{i_2}$ sum exchange places. Their difference is therefore zero ([lines 357–370](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L357-L370)).
+
+For the count, $E$ sits inside the exponents of degree at most $m$.
+Those exponents number at most $(r+1)^m$ by induction on $m$ ([lines 283–319](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L283-L319)).
+Each exponent of degree at most $k+1$ comes from one of degree at most $k$ by adding nothing or one unit vector. That is $r+1$ choices at each step.
+An exponent with $\deg\mu=\mu_{i_1}$ is a pure power of the $i_1$ coordinate ([lines 321–330](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L321-L330)).
+Its degree lies in $[1,m)$, so there are at most $m$ of them ([lines 374–386](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L374-L386)).
 
 <!-- passage-translation:end -->
 
