@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, and the integer kernel approximation used by its `kernel` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, and the replicated shift flag construction.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -464,6 +464,48 @@ The proof sorts the terms by which factor is large.
 Representations add, so the full sum is represented below degree $m$.
 Converting back from vanishing error to equal coefficients gives the stated agreement (lines 303–304).
 The cubic exponent is what makes the split work: every binomial term has either at least $m$ error factors or at least $m^2$ factors of $d$.
+
+#### The replicated shift flag
+
+The `construct_replicated_shift_flag` field is filled at [line 425](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L425) by [`replicated_shift_flag_reduction`](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L363), which is [`construct_replicated_shift_flag`](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L246-L361).
+Its type is [`repeatedVariableShiftFlagStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L268-L271).
+Given a Taylor shift flag for $s$ in $r$ variables, it builds a weighted shift flag for the replicated tuple in $rk$ variables, where each $s_i$ is repeated $k$ times.
+The parameters $m$, $\ell$, $H$ and $E$ stay the same. The inputs assume $m\le k$, $0\le\ell$ and $\ell m\le H$.
+
+Call a small subset $I$ a profile subset when it is the canonical subset encoding its block degree $\mu$ ([line 15](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L15)).
+Profile subsets correspond to exponent vectors $\mu$ of degree below $m$. The other subsets are extra coordinates created by replication.
+The construction treats the two kinds differently (lines 258–263).
+Profile subsets inherit the step, weight and shift data of $\mu$ from the given flag.
+Other subsets get step $1$ and weight $\ell|I|$, with shift data built directly below.
+
+The matrix $g$ has substitution rows at profile subsets and identity rows elsewhere ([lines 41–44](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L41-L44)).
+Its determinant is a unit ([lines 47–94](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L47-L94)).
+The matrix is block triangular. The non-profile block is the identity.
+The profile block is the substitution matrix of $\Phi$, and the truncated inverse $G$ supplies its inverse.
+A nonzero entry forces $|I'|\le|I|$ (lines 264–272): off the identity rows, a substitution coefficient vanishes when the row degree is smaller.
+
+The rank puts every non-profile subset below every profile subset ([lines 96–99](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L96-L99)).
+Below the cut, rank grows with $|I|$. Above it, rank is the old rank of $\mu$ shifted by the cut.
+The step and weight bounds are direct (lines 273–286).
+Off profile subsets, the house of $1$ is $1\le e^H$, and $|\ell|I||\le\ell m\le H$.
+
+For the shift at a profile subset, the old flag gives a polynomial $P$ (lines 288–309).
+Flattening its coefficients gives coefficients for the replicated tuple.
+The value stays zero, the coefficient at $I$ is $N$ times the old step, and higher profile coefficients vanish by the old rank condition.
+No non-profile subset has higher rank, so nothing else needs checking.
+The weight bound transfers from $P$ to its flattened coefficients.
+
+For the shift at a non-profile subset $I$, the coefficients are $N$ at $I$ and $-N$ at the profile subset with the same block degree ([lines 158–159](../Edition/P/NumberFields/P/ProfileSubstitutionAndReplicatedFlags.lean#L158-L159), used at lines 310–350).
+Equal block degrees make the flattened value zero.
+Derivative identities give coefficient $N$ at $I$, which is $N$ times the step $1$.
+Higher profile coefficients vanish because the flattened polynomial is zero.
+A higher non-profile rank forces at least as many elements, and the derivative coefficient then vanishes unless the subsets agree.
+The weight bound is direct, since the coefficients sit at two subsets of the same size.
+
+The total splits over the two kinds of subsets (lines 351–361).
+Non-profile terms vanish, because the weight there is exactly $\ell|I|$.
+Profile terms match the old total over exponent vectors, which is at most $E$.
+So replication adds coordinates without changing the parameters or the total.
 
 <!-- passage-translation:end -->
 
