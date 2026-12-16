@@ -206,7 +206,21 @@ Its threshold is [`exists_idealCoverBound`](../Edition/P/ZeroEstimates/G/GaloisC
 
 The threshold is $\sum_\tau C_\tau$. Every $\lambda$ at or above it is at least each $C_\tau$, since all terms are positive. The equality $d=[L:\mathbb Q]$ ([`card_index_eq_finrank3`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L23-L24)) converts the exponent.
 
-The assembly takes this threshold as one of the twelve bounds ([`BoxEstimatesAssembly`](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L38)) and fills `cover` from it ([line 67](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L67)). The small representative lemma is cited by statement only.
+The small representative lemma is [`exists_small_coord_rep_mod_ideal`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L253-L297) (`P.M12782`). It first takes a representative $y$ with small house from [`exists_small_house_rep_mod_ideal`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L206-L209).
+
+That representative already satisfies $x-y\in\mathfrak a$. Only its coordinates in the chosen basis $\omega$ still need a bound.
+
+Write $y$ in the standard integral basis. The $j$-th $\omega$-coordinate is the sum over $i$ of the $i$-th standard coordinate times the $j$-th $\omega$-coordinate of the $i$-th standard basis element ([lines 266-272](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L266-L272)).
+
+A cited coordinate bound controls each standard coordinate by a fixed operator norm times the house of $y$ ([`abs_basis_repr_le_norm_mul_house`](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L114-L123)).
+
+Let $E$ be the sum over all $i$ and $j$ of that operator norm times the absolute basis-change entry ([lines 259-261](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L259-L261)).
+
+The triangle inequality bounds every $\omega$-coordinate by $E$ times the house of $y$ ([lines 273–294](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L273-L294)).
+
+The constant is $(E+1)C$, where $C$ is the small house constant ([lines 263-265](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L263-L265), [lines 295-297](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L295-L297)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 38 of `BoxEstimatesAssembly`](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L38)) and fills `cover` from it ([line 67](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L67)). The small house representative and the coordinate norm bound behind it are cited by statement only.
 
 Another of the twelve is the `box` field, [`BoxDefectLowerBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L59-L63) (`P.M90161`).
 For finite basic $y,z$ that are grid bounded at scales $0<\delta\le R$, and a finite set $s$ of places whose underlying primes differ from every prime in the support of $\nu$, it requires
@@ -236,7 +250,21 @@ The threshold is $\sum_\tau K_\tau$. Every $\lambda$ at or above it is at least 
 
 For the reverse bound, [`house_basis_equivFun_symm_le`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L81-L82) applied to the coordinate vector of $a$ bounds the house of $a$ by $\sum_j |a_j|\,\mathrm{house}(b_j)$, where $a=\sum_j a_j b_j$ in the twisted basis. Replacing each basis house by $\lambda$ gives the stated bound.
 
-The assembly takes this threshold as one of the twelve bounds ([line 39](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L39)) and fills `house` from it ([line 68](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L68)). The two basis lemmas are cited by statement only.
+The first basis lemma is [`exists_basis_coord_le_mul_house`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L22-L60) (`P.M43925`). A library bound controls the coordinates of an algebraic integer in the integral basis reindexed by the complex embeddings by a constant $c_0$ times its house ([lines 27-30](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L27-L30)).
+
+Undoing the reindexing gives the same control in $b=$ `RingOfIntegers.basis L`, with $\max(c_0,0)$ in place of $c_0$ ([lines 31-40](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L31-L40)).
+
+For a general basis $\omega$, each $\omega$-coordinate is a sum of $b$-coordinates times basis-change entries ([lines 41-45](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L41-L45)).
+
+The triangle inequality and the $b$-coordinate bound control that sum by $\max(c_0,0)$ times the house times the sum of the absolute entries in one column ([lines 48-54](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L48-L54)).
+
+Enlarging the column sum to the sum over all entries gives one constant for every coordinate ([lines 46](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L46), [lines 55-60](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L55-L60)).
+
+The second basis lemma is [`house_basis_equivFun_symm_le`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L81-L88). The element with coordinate vector $y$ is the sum of the integer multiples $y_j$ of the basis elements ([line 83](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L83)).
+
+The house of a sum is at most the sum of the houses. The house of $y_j$ times a basis element is at most $|y_j|$ times the house of that element ([lines 85-88](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L85-L88)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 39](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L39)) and fills `house` from it ([line 68](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L68)). The library house facts behind the two basis bounds are cited by statement only.
 
 Another of the twelve is the auxiliary cell bound, the `localBound6` field ([`auxCellBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L124-L130), `P.M90161`). Start with a finite basic $S_0$, grid bounded at scales $\delta$ and $R$, supported on $J$, with integrated score at most $B$. Take $I'$ disjoint from $J$, $1\le R$, $0\le B$, $0<\kappa\le1$ and $0<\delta\le\kappa/(B+3)$.
 
@@ -859,7 +887,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The guide now traces the assembly of all twelve box estimates. The individual passages identify which auxiliary lemmas they use by statement. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the auxiliary cell estimate, the threshold projection bound, the good reduction bound, the frame value height bound, the width bound, the node reduction bound, the discretization height bound, the tower span bound, the short generator bound, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The guide now traces the assembly of all twelve box estimates. The individual passages identify which auxiliary lemmas they use by statement. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the small coordinate representative bound, the basis coordinate house bounds, the auxiliary cell estimate, the threshold projection bound, the good reduction bound, the frame value height bound, the width bound, the node reduction bound, the discretization height bound, the tower span bound, the short generator bound, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
