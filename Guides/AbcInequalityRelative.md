@@ -211,14 +211,69 @@ The following inputs enter at the indicated lines.
 - The supply of `u`: `w939350` at `P.M44300:329–330`, including the transport
   packages `w942800` and `w573938` and the hypotheses they consume
   (`w529567`, `hsum`, `w552858`).
-- The dichotomy alternative `w833760` and the selected-coordinate recovery
-  `w573381.1`, used at `P.M44300:332–347`.
-- The formal-curve data components `(hf i).1` and `(hf i).2`, used in the
-  rewrites at `P.M44300:348–365`.
-- The height data supplied by `w169087` for the evaluated polynomials.
 - The single-row bound `w152924`, called at line 357. Its reading name is
   `tangent_height_le_of_single_row` at
   `Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean:113`.
+
+Three further inputs unfold as follows. Each one is a hypothesis of
+the step theorem, so the trace states what the hypothesis gives at the
+call site. The proof that supplies the hypothesis sits upstream.
+
+**The dichotomy alternative and the recovery.** The alternative is the
+second disjunct of `SmallAuxPolynomialOrFormalTangentLifts2`
+([lines 352–357](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L352-L357)).
+Given a regular point, a compatible tangent matrix `v`, and bounded
+polynomials `ξ`, it returns either a bounded relation or
+`IsHeightRelation ξ a v`. This branch uses the second outcome.
+`IsHeightRelation`
+([lines 188–192](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L188-L192))
+says that for every coefficient vector `c` there is a formal curve `γ`
+with constant term `a`, linear term `∑ b, c b * v b l` in coordinate
+`l`, and `ξ i` vanishing on `γ` whenever it vanishes at `a`. The call
+feeds in `c` scaled by `u`, which is how the combined row `v₁` inherits
+the relation. The recovery `w573381.1` is the first component of
+`IsCompatible4`
+([lines 324–326](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L324-L326)):
+`v i (𝓛.e j)` is `1` when `i = j` and `0` otherwise. Evaluating the
+combined row at a selected coordinate therefore returns the matching
+entry of `u`, which is the nonvanishing argument above.
+
+**The formal-curve components.** The pair `(hf i).1`, `(hf i).2` is one
+conjunct of the conclusion of `BoundedTangentCoordinateExtension2`
+([lines 359–370](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L359-L370)).
+That statement extends the coordinate system by `r` new coordinates and
+returns an index map `f` for the polynomials with nonzero value at `a`.
+For each such `i`, `(hf i).1` is the evaluation identity
+`x (f i) = aeval a (ξ i)`. The second component `(hf i).2` is the row
+identity `V j (f i) = ∑ l, aeval a (pderiv l (ξ i)) * v j l` for every
+row `j`. The two rewrites at the call site replace the extended
+coordinates and rows by these evaluated forms. The same conclusion
+carries `FieldInequalityAt`
+([lines 47–57](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L47-L57)):
+no coordinate vanishes, the defining equations vanish at `x`, the
+Jacobian determinant is nonzero, and the rows of `V` are tangent vectors
+that read off the selected coordinates.
+
+**The height data.** The term `w169087` is the last component of
+`InvariantTangentHeightBound`
+([lines 198–208](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L198-L208)).
+It first supplies `N ≤ factorialBound d` bounded polynomials `ξ`. Then,
+for any `x₀` of degree `d` with `x₀ ≠ 0, 1`, any linearly independent
+tangent matrix `v` satisfying `IsHeightRelation`, it returns
+`HasHeightGap` for the nonzero values `aeval a (ξ i)`, the derivative
+row `∑ l, aeval a (pderiv l (ξ i)) * v b l`, and the gap
+`s * symmetricTowerExcess x₀ - factorialBound d`. Here `s` is the number
+of rows, so `s = 1` at this call site, and `symmetricTowerExcess x₀`
+is `ht x₀` minus the logarithmic radical and the log root discriminant
+([line 172](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L172)).
+`HasHeightGap`
+([lines 31–38](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L31-L38))
+packages the gap as local weights: a finite set of finite places with
+weights `o`, infinite-place weights `o'`, the bound
+`finrank ℚ F * G ≤ ∑ w ∈ S, o w + ∑ w, w.mult * o' w`, and a
+determinant bound on each weight once the rows have the stated local
+corrections. That package is exactly the hypothesis `hG` that the
+single-row bound consumes.
 <!-- passage-translation:end -->
 
 ## Project 02 · two routes from small radical to contradiction
