@@ -12262,6 +12262,224 @@ Finally w194778 says that the field generated over $k$ by ratios of elements of 
 The applications below assume $U\ne0$ separately or deduce it in positive transcendence degree. If $K=k$, even the empty set of ratios generates $K$ over $k$.
 It is transported through the positive powers and products below.
 
+#### Restricting the dual frame along a tower of coefficient fields
+
+The theorem w243048 used in the box product is the result rel in [P.M21978 8–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M21978.lean#L8-L34) ([reading 14–40](../Edition/P/AdditionalResults/B/BoundedSeminormKernelAssembly.lean#L14-L40)).
+Its interface in [P.M32657 63–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M32657.lean#L63-L65) asserts two things.
+Given compatible transcendence bases on a tower $k\subseteq F\subseteq L$, the selected full-frame derivatives equal the relative-frame derivatives on every element of $L$.
+It also asserts an equivalence of the local determinant bounds for the full and relative frames at every discrete valuation subring over $F$.
+The second conclusion is needed in other applications of the same published theorem.
+The proof below follows both conclusions, retaining the local adapted-basis and integral-derivative inputs of the assembly.
+
+##### Existence and uniqueness of a dual family of derivations
+
+The separability helper v709014 in [P.M99945 13–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L13-L16) ([reading 19–22](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L19-L22)) starts with a transcendence basis $z$ of $K/k$.
+The extension of $k(z)$ to $K$ is algebraic by the basis condition.
+The characteristic-zero structure transfers from $k$ by injectivity of the field inclusion.
+Thus the algebraic extension is separable.
+This separability instance is used for existence of dual derivations and for uniqueness of their restrictions.
+
+For the existence theorem w979282 in [P.M99945 19–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L19-L43) ([reading 25–49](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L25-L49)), put $R=k[z]$.
+Algebraic independence of $z$ identifies the polynomial ring $k[\mathbf X]$ with the subalgebra $R$ by the evaluation equivalence $\varepsilon$.
+The field $k(z)$ is the localization of $R$ at its nonzero divisors, hence formally étale over $R$.
+The separable algebraic extension $K/k(z)$ is formally étale as well.
+By composition $K$ is formally étale over $R$.
+The Kähler differential base-change theorem therefore applies to the map from the differentials of $R/k$ to those of $K/k$.
+
+For each coordinate $a$, define a map $d_a:R\to K$ by transporting the polynomial partial derivative:
+$$
+d_a(r)=\operatorname{ev}_z
+\left(\frac{\partial}{\partial X_a}\varepsilon^{-1}(r)\right).
+$$
+It is $k$-linear as a composition of the indicated linear maps.
+The identity $\operatorname{ev}_z(\varepsilon^{-1}(r))=\operatorname{algebraMap}_{R,K}(r)$ identifies the evaluated factor with scalar multiplication by $r$.
+Thus evaluating the polynomial Leibniz rule gives
+$$
+d_a(rs)=r\,d_a(s)+s\,d_a(r),
+$$
+where the scalars act through the inclusion of $R$ into $K$.
+Consequently $d_a$ is a $k$-derivation with values in $K$.
+Its linear lift on Kähler differentials over $R$ extends uniquely by the base-change property to a $K$-linear map on the differentials of $K/k$.
+Compose this lift with the universal derivation of $K/k$ to obtain $D_a:K\to K$.
+To evaluate $D_a(z_b)$, express $z_b$ as the image of $\varepsilon(X_b)$.
+Naturality of the universal differential and the base-change lift identity reduce the evaluation to $d_a(\varepsilon(X_b))$.
+The inverse evaluation equivalence cancels $\varepsilon$.
+The remaining polynomial derivative is $\partial X_b/\partial X_a$.
+It evaluates to $1$ if $a=b$ and $0$ otherwise.
+This proves the duality formula for the constructed family.
+
+The uniqueness lemma w689368 in [P.M99945 45–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L45-L50) ([reading 51–56](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L51-L56)) is for any two $k$-derivations $\delta,\delta'$ of $K$ agreeing on the basis $z$.
+Their difference vanishes on the range of $z$.
+Apply the published derivation-vanishing lemma w836126 with that range and the separability instance v709014.
+It shows that the difference vanishes on every $a\in K$.
+Extensionality of derivations proves equality.
+This is the uniqueness property used in the restriction proof.
+
+##### Changing the determinant frame
+
+Use the notation $J_D(u)=w707046(D,u)$ for the determinant of the matrix with entries $D_a(u_b)$.
+The determinant comparison w616108 in [P.M99945 54–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L54-L58) ([reading 60–64](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L60-L64)) takes a dual family $D'$ for the basis $z$ and an arbitrary derivation tuple $D$ on the same finite index type.
+It obtains
+$$
+J_D(u)=J_D(z)J_{D'}(u)
+$$
+from the published Jacobian composition theorem w375084 applied to the identity $k$-algebra map of $K$.
+The separable extension hypothesis of that theorem is supplied by v709014.
+The identity holds for arbitrary $u$; no independence of $u$ is required.
+The lemma w760508 in lines 61–63 evaluates $J_D(z)=1$ when $D$ is dual to $z$: the matrix is the identity by the duality equations.
+This evaluation itself does not require characteristic zero.
+The nonzero comparison w833129 in lines 65–68 takes $D$ dual to a tuple $z'$ and assumes $z$ is a transcendence basis.
+Choose a family $D'$ dual to $z$ using w979282.
+Apply the determinant comparison to $z'$:
+$$
+1=J_D(z')=J_D(z)J_{D'}(z').
+$$
+The first factor on the right is therefore nonzero.
+The proof does not need to assume independently that $z'$ is a transcendence basis in this lemma.
+
+##### Completing the relative coordinate set
+
+Consider the field tower $k\subseteq F\subseteq L$, a finite full index type $\sigma$, and an injection $e:\tau\hookrightarrow\sigma$ from the relative index type.
+Let $z:\sigma\to L$ be a transcendence basis of $L/k$ and $z\circ e$ a transcendence basis of $L/F$.
+Assume
+$$
+z_b\in\operatorname{im}(F\to L)\qquad(b\notin\operatorname{range}e).
+$$
+Write $B=\{b:\sigma\mid b\notin\operatorname{range}e\}$.
+The equivalence v874003 in [P.M99945 74–75](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L74-L75) identifies $\tau\oplus B$ with $\sigma$.
+It first uses injectivity to identify $\tau$ with the range of $e$.
+Then the sum of the range and its complement is equivalent to the whole index type.
+The complement-extension tuple w392085 (lines 77–81) associated to any $u:\tau\to L$ is the tuple on $\sigma$ obtained from $u$ on the image of $e$ and from $z_b$ on $B$.
+Write it as $\widetilde u$.
+Under the displayed equivalence its evaluations are
+$$
+\widetilde u(e(i))=u_i,\qquad
+\widetilde u(b)=z_b\quad(b\in B).
+$$
+These equations follow by cancellation of the inverse equivalence in w526765.
+They are used to evaluate matrices entry by entry.
+
+The restriction lemma v772921 in [P.M99945 84–96](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L84-L96) ([reading 90–102](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L90-L102)) takes $D$ dual to $z$ over $k$ and $D'$ dual to $z\circ e$ over $F$.
+For $i\in\tau$, restrict scalars of $D'_i$ to $k$.
+Compare this derivation with $D_{e(i)}$ on every $z_b$.
+If $b=e(j)$, duality gives the two values $\mathbf1_{e(i)=e(j)}$ and $\mathbf1_{i=j}$, which agree by injectivity of $e$.
+If $b$ lies outside the range of $e$, it is the image of a scalar from $F$.
+The derivative $D'_i$ vanishes on that image.
+The full duality formula gives $D_{e(i)}(z_b)=0$ as well because $e(i)\ne b$.
+Thus the two derivations agree on the full basis.
+Apply w689368 to deduce
+$$
+D_{e(i)}(a)=D'_i(a)\qquad(i\in\tau,\ a\in L).
+$$
+The equality on arbitrary inputs is the first conclusion used in the field-tower product of boxes.
+
+The determinant completion theorem w008743 in [P.M99945 99–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L99-L113) ([reading 105–119](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L105-L119)) evaluates $J_D(\widetilde u)$.
+Reindex both rows and columns of its matrix by the same equivalence $\tau\oplus B\cong\sigma$.
+This leaves its determinant unchanged.
+In the top-left block the derivative restriction gives $D'_i(u_j)$.
+In the top-right block the full duality equations give $D_{e(i)}(z_b)=0$ because $b\in B$.
+The bottom-left block consists of the derivatives $D_a(u_j)$ for $a\in B$; no condition on this block is required.
+The bottom-right block is the identity on $B$ by duality.
+The reindexed matrix is therefore
+$$
+\begin{pmatrix}
+(D'_i u_j)_{i,j\in\tau}&0\\
+(D_a u_j)_{a\in B,j\in\tau}&I_B
+\end{pmatrix}.
+$$
+Its determinant is the product of the two diagonal-block determinants.
+The bottom determinant is one, so
+$$
+J_D(\widetilde u)=J_{D'}(u).
+$$
+In particular no factor depending on the complementary transcendence coordinates occurs in this comparison.
+
+##### A basis in the lower field and a local determinant comparison
+
+The lemma w731587 in [P.M99945 116–125](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L116-L125) ([reading 122–131](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L122-L131)) chooses lower-field elements $y_b$ with image $z_b$ for $b\in B$.
+Their independence over $k$ follows by reflecting the independence of the subtuple of $z$ along $F\to L$.
+The cardinality of the full tuple is $\#\tau+\#B$ by the complement equivalence.
+The tower formula and the two given basis cardinalities give
+$$
+\#\tau+\#B=\operatorname{trdeg}_k F+\#\tau.
+$$
+After commuting the right-hand sum, cancel the finite cardinal $\#\tau$.
+This gives $\#B=\operatorname{trdeg}_k F$.
+The independent finite family $y$ is therefore a transcendence basis of $F/k$.
+The proof uses the finiteness of the relative index type in the cancellation.
+
+In w152799, [P.M99945 127–154](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99945.lean#L127-L154) ([reading 133–160](../Edition/P/AdditionalResults/J/JacobiansOverTranscendenceBases.lean#L133-L160)), let $O$ be a valuation subring of $L$ containing the image of $F$.
+Let $w:\tau\to L$ be a transcendence basis over $F$ with the following integrality property:
+for any $k$-derivation $\delta$ of $L$, if its values on the image of $F$ and on all $w_i$ are in $O$, its values on all of $O$ are in $O$.
+The theorem bounds the full determinant for every integral tuple $u:\sigma\to O$ by the relative determinant on $w$.
+First lift the complementary coordinates to $y_b\in F$ and use the preceding lemma to obtain a basis of $F/k$.
+By combining this basis with $w$, the tuple $\widetilde w$ is a transcendence basis of $L/k$.
+Choose a $k$-dual family $E$ on $\widetilde w$ and a $k$-dual family $Y$ on $y$ using w979282.
+Every value of every $E_a$ on a coordinate of $\widetilde w$ is zero or one, hence belongs to $O$.
+
+For $c\in F$, the published expansion v113546 for a derivation across the inclusion $F\to L$ gives
+$$
+E_a(\operatorname{algebraMap}_{F,L}(c))=
+\sum_{b\in B} E_a(z_b)\operatorname{algebraMap}_{F,L}(Y_b(c)).
+$$
+Its separability requirement is supplied by v709014 for the lower basis $y$.
+The first factor of each summand is a dual-frame value, hence in $O$.
+The second factor belongs to $O$ because the entire image of $F$ does.
+Thus the sum lies in $O$.
+The values $E_a(w_i)$ are also in $O$ by duality.
+The given integrality property applies to each $E_a$.
+It follows that $E_a(u_b)\in O$ for every integral input $u_b$.
+The determinant valuation inequality w597286, bounding by the maximum of products of matrix-entry valuations, now gives
+$$
+v_O(J_E(u))\le1
+$$
+because each entry has valuation at most one.
+Use the determinant change-of-frame equality
+$$
+J_D(u)=J_D(\widetilde w)J_E(u)
+$$
+and the complement determinant formula $J_D(\widetilde w)=J_{D'}(w)$.
+Multiplicativity and the bound by one on the second determinant yield
+$$
+v_O(J_D(u))\le v_O(J_{D'}(w)).
+$$
+This is the exact comparison needed in the adapted-basis branch of rel.
+
+##### Equivalence of the local determinant bounds
+
+Return to the interface w243048, with $O$ a discrete valuation subring over $F$.
+The local predicate w588642 for a frame $D$ says that there exists an integral tuple $u$ of its index type with
+$$
+v_O(g)\le\gamma\,v_O(J_D(u))^m.
+$$
+The exponent $m$ and weight $\gamma$ are unchanged when passing between the two frames.
+The proof of rel first obtains the derivative restriction by v772921.
+For the forward implication choose a full-frame integral witness $u$.
+It suffices to find a relative integral tuple $w$ such that $v_O(J_D(u))\le v_O(J_{D'}(w))$.
+The published local alternative w999701 applied to the relative frame over $F$ gives two cases.
+In the first case every element of $L$ has a degree-one local bound of weight one.
+Apply this to $J_D(u)$.
+Simplifying the factor one and exponent one supplies exactly the required relative tuple and determinant inequality.
+
+In the second case the alternative gives an adapted relative basis $w$ and a distinguished coordinate $w_i$ which is a uniformizer of $O$.
+The adapted-basis theorem w866873 makes every $w_j$ integral.
+The integral-derivation input w951829 says that a derivation integral on the specified scalars and on the adapted basis has integral values throughout $O$.
+To apply it to the $k$-derivation in w152799, restrict scalars to $\mathbb Z$ as in the source.
+The two parts of the integrality hypothesis for that lemma supply the required values on the generating set: elements of $F$ and entries of $w$.
+This verifies the integrality property in w152799, giving the desired comparison in the second case as well.
+No new local ramification estimate is proved here; the three local inputs are used with their published hypotheses.
+From either comparison, monotonicity of the natural power and multiplication by $\gamma$ transports the original bound to the relative frame.
+
+For the reverse implication start with a relative integral witness $u$.
+Complete it to $\widetilde u$ on the full index type.
+The coordinates in the range of $e$ are integral by the original witness hypothesis.
+Every complementary coordinate $z_b$ is the image of an element of $F$, so is integral because $O$ lies over $F$.
+The determinant completion formula gives equality $J_D(\widetilde u)=J_{D'}(u)$.
+The same bound on $v_O(g)$ therefore holds for the full tuple, with the same $m$ and $\gamma$.
+This proves the reverse implication without using the local alternative.
+Together with the restriction of derivatives, these two implications prove rel.
+The assembly P.M30292 85 packages it as w617276, supplying the derivative comparison in P.M61148 70–77 and hence the box-product construction.
+
 #### Proof of the weighted lowest-coefficient calculus
 
 The box stability statement w230998 is not a closure property imposed on the definition of a box.
