@@ -170,6 +170,32 @@ $$
 
 Both $H'$ (via $1\le g+2$) and $PH'$ (via $g\le g+2$) inherit this degree bound ([`P.M74223 92–93`](../Edition/P/AdditionalResults/D/DegreeBoundedExceptionalCosets.lean#L97-L98)).
 
+## Assembly audits: size data, discharge order, and specialization mechanisms
+
+The preceding sections name the main reductions. This section audits the intermediate objects that those reductions actually consume, in the order in which they are discharged: the size predicates, the extended-equations adapter, the sevenfold discharge of `CosetListReduction`, the generic lift, localization at a kernel, the two derivation criteria, the bad-place height assembly, the coupling subgroup, and the determinant argument for cut-out equations. The final numerical section below then only has to identify the resulting growth functions.
+
+### The size predicates, field by field
+
+[`DataOfSize`](../Edition/Statements/EffectiveFaltingsCosets.lean#L184-L188) (lines 184–188) and its imported twin `DataOfSize2` record the following at a single parameter $g$:
+
+| Field | Content |
+| --- | --- |
+| `adjoin` | $\mathbb Q(\theta)=k$, i.e. `IntermediateField.adjoin ℚ {θ} = ⊤` |
+| $\mu$ | a nonzero $\mu\in\mathbb Z[T]$ with `Bounded g μ` and $\mu(\theta)=0$ |
+| $\#\iota$ | `Fintype.card ι ≤ g` (the count `G.n` of law tuples is *not* bounded here) |
+| $r$ | `r + 1 ≤ g` |
+| $M$ | `ω.M ≤ g` |
+| $\omega.g$ | `ω.g ≤ g` |
+| $\rho$ | `∀ i, Sized g θ (ρ i)` |
+| $c$ | `∀ a b l, Sized g θ (ω.c a b l)` |
+
+* `Sized g θ p` ([lines 181–182](../Edition/Statements/EffectiveFaltingsCosets.lean#L181-L182)) is $\exists q,\ \mathrm{Bounded}\ g\ q\ \wedge\ \mathrm{specialise}\ \theta\ q=p$, where [`Bounded`](../Edition/Statements/EffectiveFaltingsCosets.lean#L67-L68) (lines 67–68) is $\deg q\le g\ \wedge\ \sum_{\alpha\in\operatorname{supp}q}|q_\alpha|\le 2^g$ and [`specialise`](../Edition/Statements/EffectiveFaltingsCosets.lean#L94-L96) (lines 94–96) substitutes $C\theta$ in the `none` slot and $X$ in the `some` slots. Thus every ambient equation, form coefficient, extra equation and law entry is the specialization at the *same* $\theta$ of a bounded integer polynomial; no coefficient height is being bounded, only degree and coefficient $\ell^1$-size at the integer level.
+* [`LawsOfSize`](../Edition/Statements/EffectiveFaltingsCosets.lean#L243-L246) (lines 243–246) is the same statement for `G.law j l`, with index type `Option (Fin (r+1) ⊕ Fin (r+1))`; its imported form is [`LawsOfSize2`](../Edition/P/Consequences/E/EffectiveSubgroupAndCosetBounds.lean#L24-L27) (`P.M62209 19–22`).
+* [`IsGenericPoint`](../Edition/Statements/EffectiveFaltingsCosets.lean#L202-L205) (lines 202–205) has three clauses: `InChart o ζ`; generation, `adjoin k (range ζ) = ⊤`; and transfer of *homogeneous* $k$-vanishing from $\zeta$ to every point, for every degree $m$ and every homogeneous $q$ of degree $m$. Homogeneity is essential for the last clause, because representatives are only defined up to a nonzero scalar.
+* The internal [`PointOfSize`](../Edition/P/Consequences/P/ProductCompatibilityBoundStatements.lean#L28-L30) (`P.M48503 22–24`) is stronger in its chart clause than the public predicate inside [`SizedSubgroup`](../Edition/Statements/EffectiveFaltingsCosets.lean#L235-L241) (lines 235–241): internally it requires `InChart2 o b`, i.e. $\Lambda_o=\varnothing$, $b_o=1$ and $\rho_i(b)=0$ for all $i$, whereas the public predicate only writes $\delta.\mathrm{Has}\ b$, $b_o=1$, algebraic independence of $b_T$ over $E$, `AlgOfSize` bounds, and $p\in H\iff\delta$ specialises to $p$. The missing $\Lambda_o=\varnothing$ is supplied in the proof by the interior index $o$ from Step 1, not by the predicate.
+* Monotonicity in the size parameter is proved once and used silently everywhere: `data_and_laws_of_size_mono2`, `exceptional_mono` and `quot_of_size_mono` ([`P.M77211 25–45`](../Edition/P/Consequences/A/AssemblyOfBoundedCosetLists.lean#L31-L51)) transport `DataAndLawsOfSize`, `Exceptional2` and `QuotOfSize2` from $g$ to any $g'\ge g$ by $\deg\le g\le g'$ and $\sum|\cdot|\le 2^g\le 2^{g'}$, reusing the same integer polynomials. This is what licenses the successive upgrades $g\le m$, $m\le Gm$, $G^{\circ2}m$, $G^{\circ5}m$ in the assembly below without re-verifying size hypotheses.
+* Quantifier contrast worth keeping: `CosetsUniform` requires `[Fintype ι']` and the combined budget $\#\rho+\#\sigma+r+M+\omega.g\le g$ ([lines 273–283](../Edition/Statements/EffectiveFaltingsCosets.lean#L273-L283)), while `CosetListWith` puts no `Fintype` requirement on $\iota'$ and no combined budget; instead $\sigma_i$ enters through `Sized g θ (σ i)` for each $i$ separately ([lines 248–260](../Edition/Statements/EffectiveFaltingsCosets.lean#L248-L260)).
+
 ## Where the numerical bounds enter
 
 `Statements.EffectiveFaltingsCosets` ([line 65](../Edition/Statements/EffectiveFaltingsCosets.lean#L65), [320–369](../Edition/Statements/EffectiveFaltingsCosets.lean#L320-L369), [373–384](../Edition/Statements/EffectiveFaltingsCosets.lean#L373-L384)) specifies $J(G)(b)=G^{\circ(G^{\circ99}(b))}(b)$ and $V=J^{\circ7}(B_0)$. With $s$ denoting `blockSize` and $c$ denoting `constantZero`,
