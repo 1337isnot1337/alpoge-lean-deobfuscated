@@ -630,8 +630,89 @@ and the internal definition
 use the same matrix and the same subtraction. So the frame width built from
 this number is the same on both sides.
 
-The other seven `rfl` steps still use definitional equality with the
-underlying definitions folded.
+**The arithmetic subgroup.** The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L172-L174))
+has two clauses. Every element of $\Gamma$ is an automorphism. And some
+finite set $T$ in $\mathrm{GL}_n(\mathbb Z)$ meets every coset of $\Gamma$ among the integral automorphisms.
+For each such $\gamma$ there is a $t$ in $T$ with $t^{-1}\gamma$ in
+$\Gamma$. So $\Gamma$ has finite index in the group of integral automorphisms.
+There is no requirement to choose exactly one representative per coset.
+
+The internal definition
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L59-L61))
+has the same two clauses, with the same finite set $T$ and the same
+condition $t^{-1}\gamma\in\Gamma$. The automorphism predicate also
+matches. Both sides ask for nonzero determinant, commutation with the
+adjoint action, pointwise fixing of the weight-two part, and preservation
+of the Hermitian domain, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L168-L170))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L55-L57)).
+The weight-two part is the same eigenspace on both sides, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L131-L132))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L18-L19)).
+The adjoint matrix is the same weighted sum of structure-constant
+matrices, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L22-L23))
+and internal
+([`LieDomainZilberPinkFormulation`](../Edition/P/PureShimura/L/LieDomainZilberPinkFormulation.lean#L20-L21)).
+The datum transport `toD` copies the lattice, weight, submodule and the
+three proof fields without change
+([`Statements.ZilberPinkHeightsDefinitions`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L26)).
+That is why the equality of arithmetic predicates closes by `rfl`.
+
+**The special set.** The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L198-L200))
+asks for a rational submodule $U$ with four properties. It is closed
+under the bracket: $\operatorname{ad}(x)y$ stays in $U$ for $x$ and $y$
+in $U$. It contains the datum submodule $u$. Its domain is nonempty.
+And the set $S$ is the hull of that domain under orbit equivalence.
+
+The domain is the part of the Hermitian domain that lies in the complex
+span of $U$, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L195-L196))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L82-L83)).
+Orbit equivalence moves a point by an element of $\Gamma$ and a factor
+$1+\operatorname{ad}(s)$, where $s$ lies in the complex span of $u$,
+public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L192-L193))
+and internal
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L79-L80)).
+The hull of a set under a relation is the set of points related to a
+point of the set, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L112))
+and internal
+([`OptimalAndAtypicalSubvarietyFramework`](../Edition/P/MixedShimura/O/OptimalAndAtypicalSubvarietyFramework.lean#L35)).
+The complex span is the span of the cast rational vectors on both sides,
+public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L118-L119))
+and internal
+([`OptimalAndAtypicalSubvarietyFramework`](../Edition/P/MixedShimura/O/OptimalAndAtypicalSubvarietyFramework.lean#L71-L72)).
+The internal definition
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L85-L87))
+repeats the four properties of $U$ clause by clause. No larger or
+smaller family of special sets is admitted on either side.
+
+**The index.** The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L340-L342))
+is the arithmetic condition with a bound. Every element of $\Gamma$ is
+an automorphism, as above. There is a finite
+set $T\subseteq\mathrm{GL}_n(\mathbb Z)$ with at most $s$ elements, again meeting every integral
+automorphism $\gamma$ through some $t$ in $T$ with
+$t^{-1}\gamma\in\Gamma$.
+
+The internal definition
+([`ShimuraComponentBoundDefinitions`](../Edition/P/SpecialSubvarieties/S/ShimuraComponentBoundDefinitions.lean#L22-L24))
+has the same two clauses and the same bound on the size of $T$. It uses
+the internal automorphism predicate already matched above. So the index
+bound $s$ counts the same representatives on both sides. Nothing is
+rescaled in the transport.
+
+The small predicate, the Ackermann bound, the cut-out predicate and the
+equations predicate still use definitional equality with the underlying
+definitions folded.
 
 ## Pure callers: the pair construction and the reduction inputs
 
