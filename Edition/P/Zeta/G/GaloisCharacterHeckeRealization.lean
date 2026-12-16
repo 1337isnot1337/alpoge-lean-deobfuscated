@@ -24,6 +24,6 @@ def galoisCharacterRealization : Prop :=
         if ∀ g ∈ Q.inertia Gal(L/K), ψ g = 1 then (ψ σ : ℂ) else 0) ∧
     ∀ (v : {v : InfinitePlace K // v.IsReal}) (φ : L →+* ℂ) (τ : Gal(L/K)),
       φ.comp (algebraMap K L) = v.1.embedding → ComplexEmbedding.IsConj φ τ →
-      (v ∈ c.supportSet2 ↔ ψ τ ≠ 1)
+      (v ∈ c.realSignPlaces ↔ ψ τ ≠ 1)
 
 end ZetaTheory

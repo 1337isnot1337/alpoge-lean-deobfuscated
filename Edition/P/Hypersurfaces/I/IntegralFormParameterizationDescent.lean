@@ -1,7 +1,7 @@
 /- Reading edition
-Combines substitution identities and the universal parameterization to show a homogeneous
-form with an elimination certificate has parameters integral at every valuation where N·d
-is a unit.
+Encode a homogeneous form with good reduction away from N by parameters that
+are integral wherever Nd is a unit. Obtain a model for the gradient and use the
+Jacobian encoding laws to recover the form and its Jacobian power identity.
 -/
 
 import P.Hypersurfaces.E.EffectiveFormBoundsAndCertificates

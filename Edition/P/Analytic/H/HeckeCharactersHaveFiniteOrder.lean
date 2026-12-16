@@ -43,7 +43,7 @@ theorem exists_pow_eq_one_on_coprime (c : HeckeCharacter K) :
     ∃ n : ℕ, 0 < n ∧ ∀ I : Ideal (𝓞 K), I ≠ ⊥ → IsCoprime I c.modulus → c.toFun I ^ n = 1 := by
   classical
   have : Finite (𝓞 K ⧸ c.modulus) :=
-    Ideal.finiteQuotientOfFreeOfNeBot c.modulus c.mapBot
+    Ideal.finiteQuotientOfFreeOfNeBot c.modulus c.modulus_ne_bot
   have hh : 0 < Nat.card (ClassGroup (𝓞 K)) := Nat.card_pos
   have hφ : 0 < Nat.card (𝓞 K ⧸ c.modulus)ˣ := Nat.card_pos
   refine ⟨Nat.card (ClassGroup (𝓞 K)) * (2 * Nat.card (𝓞 K ⧸ c.modulus)ˣ), by positivity, ?_⟩

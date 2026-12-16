@@ -361,6 +361,29 @@ $A(s)=(Q(1+s)-s-2)/(1+s)^2$ (`P.M76666:14-18`).
 With $\widehat D(s)=\int_0^\infty D_{1,1}(t)e^{-st}\,dt$, `P.M19752:15-20` gives $\widehat D(s)=A(s)/s$ on $\Re s>0$.
 `P.M58427:17-75` proves $A(0)$ real and uses the continuous extension of the transform of $D_{1,1}-c_0$ to $\Re s\ge0$, where $c_0=\Re A(0)$. The Lipschitz limit lemma (`P.M99335:11-16`) gives $D_{1,1}\to c_0$. The smoothing kernel has mass $12-24/2+12/3=4$, hence $U_0\to4c_0$ (`P.M30865:50-64`).
 
+The Lipschitz limit lemma is [`tendsto_zero_of_laplace_continuousOn`](../Edition/P/ZeroEstimates/L/LipschitzLaplaceTransformVanishing.lean#L17-L22) (`P.M99335:11-16`).
+A real function $G$, Lipschitz on $[0,\infty)$ with constant $L$, tends to $0$ when its Laplace transform on $\Re s>0$ extends continuously to $\Re s\ge0$.
+Here $G=D_{1,1}-c_0$.
+Its proof (`P.M99335:17-65`) is a scaling argument.
+Write $M$ for `kernelAbsoluteFirstMoment`, the integral of $|u|$ against the norm of the inverse bump kernel ([`P.M65040 13`](../Edition/P/ZeroEstimates/L/LaplaceBoundaryConvolutionBound.lean#L18)).
+The key claim is that for every $c>0$ and $\varepsilon>0$, eventually $|G(T)|\le LcM+\varepsilon$ (`P.M99335:17-18`).
+Rescaling to $t\mapsto G(ct)$ multiplies the Lipschitz constant by $c$ (`P.M99335:20-27`).
+The rescaled transform $c^{-1}F(s/c)$ stays continuous on the closed half-plane (`P.M99335:28-31`), and the substitution $v=ct$ in the integral, through `integral_comp_mul_left_Ioi`, identifies it as the Laplace transform of the rescaled function (`P.M99335:32-49`).
+The cited bound `eventually_abs_le_kernel_moment_add` ([`P.M65040 134–138`](../Edition/P/ZeroEstimates/L/LaplaceBoundaryConvolutionBound.lean#L139-L143)) then gives $|G(ct)|\le LcM+\varepsilon$ eventually, and $t=T/c$ turns this into the key claim (`P.M99335:50-54`).
+For the limit, take $c=\varepsilon/(4(LM+1))$ and apply the key claim with $\varepsilon/4$ in place of $\varepsilon$.
+Since $LM/(LM+1)\le1$, the term $LcM$ is at most $\varepsilon/4$, so $|G(T)|\le\varepsilon/2$ eventually (`P.M99335:55-65`).
+The proof of `eventually_abs_le_kernel_moment_add` (`P.M65040:134-149`) splits $G(T)$ into a convolution term and an error term.
+The error bound is [`norm_sub_convolution_le`](../Edition/P/ZeroEstimates/L/LaplaceBoundaryConvolutionBound.lean#L51-L93) (`P.M65040:46-88`).
+Since the inverse bump kernel has integral $1$, the constant $G(T)$ is its own convolution against the kernel.
+Subtracting the convolution of the damped extension of $G$ at damping parameter $0$ leaves an integrand with factor $G(T)-G(T-u)$ for $u<T$.
+The Lipschitz condition bounds that factor by $L|u|$, which integrates to $LM$.
+For $u\ge T$ the damped extension is $0$, and $|G(T)|\le |G(0)|+LT$ bounds the integrand’s scalar factor on the kernel tail $\int_T^\infty \lVert\text{kernel}\rVert\,du$.
+That tail term tends to $0$ even after multiplication by $|G(0)|+LT$ ([`affine_mul_kernel_tail_tendsto_zero`](../Edition/P/ZeroEstimates/L/LaplaceBoundaryConvolutionBound.lean#L95-L137), `P.M65040:90-132`).
+For $T\ge1$, $T$ times the tail is at most the tail of the first-moment integral $\int_T^\infty |u|\,\lVert\text{kernel}\rVert\,du$, and dominated convergence sends that tail to $0$.
+The convolution term itself is identified with a boundary Fourier integral of the bump times $F$ on the imaginary axis, and its norm tends to $0$ as $T\to\infty$.
+So eventually the convolution and the tail term are each below $\varepsilon/2$, and the triangle inequality gives $|G(T)|\le LM+\varepsilon$.
+The kernel facts used here (integrability, integral $1$, first-moment integrability) and the boundary Fourier identification with its limit are cited by statement from the imported module.
+
 **2. Force an eventual sign.** Take $x=e^t$. For the chosen $x'$ set $t'=\log x'\ge t+\log2$. The integral identity in `P.M77103:58-62` and the estimate through prime cutoff $N$ leave an error $12\log(4)x'/N$. Holding $x'$ fixed and sending $N\to\infty$ cancels $4(t'-t)$ and gives $U_0(t')-U_0(t)\le C_*e^{-\delta t}$ (`P.M47327:11-17`, `P.M47327:100-135`). No upper bound on the jump is needed. The $k$th iterate is at least $t+k\log2$, so telescoping to the known limit gives
 $4c_0-U_0(t)\le C'e^{-\delta t}$ eventually, with $C'=\max(C_*,0)/(1-2^{-\delta})$ (`P.M01728:11-75`).
 Consequently $f(t)=U_0(t)-4c_0+C'e^{-\delta t}$ is eventually nonnegative.
@@ -446,7 +469,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates, the prime supply and the proof of the Lipschitz limit lemma remain upstream inputs here. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates and the prime supply remain upstream inputs here. The Lipschitz limit lemma and the kernel convolution bound behind it are traced above from the kernel integrability facts and the boundary Fourier identification, which remain cited inputs. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 

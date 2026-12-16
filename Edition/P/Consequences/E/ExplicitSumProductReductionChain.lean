@@ -1,7 +1,7 @@
 /- Reading edition
-Defines quantitative entropy, valuation, counting and height hypotheses, then combines the
-reduction, exclusion, telescoping and tower estimates to derive both explicit sum-product
-conclusions.
+State the quantitative hypotheses for the sum-product argument. The final proof takes
+the obstruction from a small sum-product set as an input. Excluding that obstruction
+gives the three-set estimate, and telescoping yields the many-term estimate.
 -/
 
 module

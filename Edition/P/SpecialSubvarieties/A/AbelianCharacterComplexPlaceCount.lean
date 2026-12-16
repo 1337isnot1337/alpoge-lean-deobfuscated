@@ -52,7 +52,7 @@ private lemma card_chars_nontrivial_on_involution (hab : ∀ a b : Gal(L/K), a *
   omega
 
 theorem sum_support_card_add_complex_places (hr : galoisCharacterRealization) (hab : ∀ a b : Gal(L/K), a * b = b * a) :
-    ∑ ψ ∈ galoisCharacters K L, (realizingHeckeCharacter hr ψ).supportSet2.card + Nat.card Gal(L/K) * nrComplexPlaces K =
+    ∑ ψ ∈ galoisCharacters K L, (realizingHeckeCharacter hr ψ).realSignPlaces.card + Nat.card Gal(L/K) * nrComplexPlaces K =
       nrComplexPlaces L := by
   classical
   choose φ τ hφ hτ using fun v : {v : InfinitePlace K // v.IsReal} =>
@@ -70,15 +70,15 @@ theorem sum_support_card_add_complex_places (hr : galoisCharacterRealization) (h
       simp [h]
     · rw [← hU] at h
       exact card_chars_nontrivial_on_involution hab _ (ComplexEmbedding.orderOf_isConj_two_of_ne_one (hτ v) h)
-  have h1 : ∀ ψ, (realizingHeckeCharacter hr ψ).supportSet2 = Finset.univ.filter (fun v => ψ (τ v) ≠ 1) := by
+  have h1 : ∀ ψ, (realizingHeckeCharacter hr ψ).realSignPlaces = Finset.univ.filter (fun v => ψ (τ v) ≠ 1) := by
     intro ψ
     ext v
     simp [mem_supportSet_iff_character_ne_one hr ψ v (φ v) (τ v) (hφ v) (hτ v)]
-  have hL : ∑ ψ ∈ galoisCharacters K L, (realizingHeckeCharacter hr ψ).supportSet2.card =
+  have hL : ∑ ψ ∈ galoisCharacters K L, (realizingHeckeCharacter hr ψ).realSignPlaces.card =
       (Finset.univ.filter
         (fun v : {v : InfinitePlace K // v.IsReal} => ¬ v.1.IsUnramifiedIn L)).card *
         (Nat.card Gal(L/K) / 2) := by
-    calc ∑ ψ ∈ galoisCharacters K L, (realizingHeckeCharacter hr ψ).supportSet2.card
+    calc ∑ ψ ∈ galoisCharacters K L, (realizingHeckeCharacter hr ψ).realSignPlaces.card
         = ∑ ψ ∈ galoisCharacters K L, ∑ v, (if ψ (τ v) ≠ 1 then 1 else 0) := by
           refine Finset.sum_congr rfl (fun ψ _ => ?_)
           rw [h1, Finset.card_filter]

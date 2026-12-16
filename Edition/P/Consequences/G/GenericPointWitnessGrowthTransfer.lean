@@ -1,6 +1,6 @@
 /- Reading edition
-Transfers a logarithmic cotangent result to a larger growth function using generic point
-data, a boundary hypothesis and polynomial witnesses.
+Turn bounds on the degrees and logarithmic heights of cosets into a finite coset cover in the boundary-free case. It covers points of
+the locus with a nonzero multiple defined over the number field. Bound its cardinality in terms of the data and field discriminant.
 -/
 
 module
@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2
 open NumberField Module ArithmeticCore.V.Vojta
 
-theorem generic_witness_growth_transfer : DivisionCoverFromHeightBound := by
+theorem division_coset_cover_of_height_bound : DivisionCoverFromHeightBound := by
   intro Γ Γ' hTorusMulJ hL g k _ _ θ r ι ι' _ ρ hρ ω G hHomogSpan hSchemeCrit hΛ hData hGrowth K _ _ o ζ hgen σ hσ hLogHeight F E _ _ _ _ _ _ _ _
   have hΓ : Good Γ := hTorusMulJ.1
   have hr : r + 1 ≤ g := hData.2.2.2.1

@@ -37,12 +37,12 @@ theorem exists_embedding_conj_over_real_place (v : {v : InfinitePlace K // v.IsR
 theorem mem_supportSet_iff_character_ne_one (hr : galoisCharacterRealization) (ψ : Gal(L/K) →* ℂˣ)
     (v : {v : InfinitePlace K // v.IsReal}) (φ : L →+* ℂ) (τ : Gal(L/K))
     (hφ : φ.comp (algebraMap K L) = v.1.embedding) (hτ : ComplexEmbedding.IsConj φ τ) :
-    v ∈ (realizingHeckeCharacter hr ψ).supportSet2 ↔ ψ τ ≠ 1 := by
+    v ∈ (realizingHeckeCharacter hr ψ).realSignPlaces ↔ ψ τ ≠ 1 := by
   unfold realizingHeckeCharacter
   exact (hr K L ψ).choose_spec.2 v φ τ hφ hτ
 
 theorem supportSet_trivial_character_empty (hr : galoisCharacterRealization) :
-    (realizingHeckeCharacter (K := K) (L := L) hr 1).supportSet2 = ∅ := by
+    (realizingHeckeCharacter (K := K) (L := L) hr 1).realSignPlaces = ∅ := by
   ext v
   simp only [Finset.notMem_empty, iff_false]
   obtain ⟨φ, τ, hφ, hτ⟩ := exists_embedding_conj_over_real_place (L := L) v

@@ -1518,10 +1518,10 @@ theorem bridge_domain_estimate (o : Hypotheses) : AnalyticNumberTheoryInputs.Uni
   o.primeCount
 theorem bridge_domain_bound (o : Hypotheses) : AnalyticNumberTheoryInputs.BoundedFrobeniusPrime :=
   o.frobPrime
-theorem bridge_domain_derived (o : Hypotheses) : AnalyticNumberTheoryInputs.OrthogonalToBoth :=
+theorem bridge_domain_derived (o : Hypotheses) : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds :=
   ⟨(bridge_domain_estimate o), (bridge_domain_bound o)⟩
 theorem bridge_domain_refined (o : Hypotheses) : PureShimura2.E.BoundedFrobeniusPrime :=
-  ZilberPinkReduction.selectCoordinateBlock (bridge_domain_derived o)
+  ZilberPinkReduction.bounded_frobenius_prime (bridge_domain_derived o)
 theorem bridge_domain_consequence (_o : Hypotheses) : PureShimura2.PadicFrobeniusLift.CoordinateDenominatorBound :=
   PureShimura2.PadicFrobeniusLift.sum_product_of_injective_placement
 theorem bridge_orbit_premise (o : Hypotheses) : PureShimura2.hasTranslationInvariantSize.PlaceExistenceHypothesis :=
@@ -2401,7 +2401,7 @@ theorem stabilizers_scheme_bound (o : Hypotheses) (S : PureShimura2.Scheme2) : P
 theorem pow_div_bound (_o : Hypotheses) : PureShimura2.hPowDiv2.heightSubmodule :=
   PureShimura2.hPowDiv2.TraceDualIntegrality.weightedProductSum
 theorem finiteness_branch_holds (o : Hypotheses) : PureShimura2.UniformDedekindZetaZeroFreeRegion :=
-  ZilberPinkReduction.finite_coord_valuations_below_one (bridge_domain_derived o)
+  ZilberPinkReduction.dedekind_zero_free_region (bridge_domain_derived o)
 theorem extension_scheme_base (_o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.E.DiscriminantBoundOfDefinition S :=
   PureShimura2.E.galoisDescent2.discriminant_bound_of_definition (S := S)
 theorem extension_scheme_bound (_o : Hypotheses) (S : PureShimura2.Scheme2) : PureShimura2.E.unipotentGrowth S :=
@@ -2765,5 +2765,5 @@ theorem companion_branch_scheme (o : Hypotheses) (S : PureShimura2.Scheme2) : Pu
 theorem auxiliary_branch_holds (o : Hypotheses) : ZilberPinkReduction.UniformZilberPink :=
   Nonempty.elim (rank_structure o) fun S => ZilberPinkReduction.uniform_zilber_pink_of_reduction (S := S) (zilberPink_reduction_holds o) (flag_branch_scheme o S) (companion_branch_scheme o S)
 
-theorem hEstimate13 : AnalyticNumberTheoryInputs.OrthogonalToBoth → PureShimura2.ZilberPink2 := fun h => auxiliary_branch_holds ⟨h.finite_coord_valuations_below_one, h.ch⟩ ()
+theorem hEstimate13 : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds → PureShimura2.ZilberPink2 := fun h => auxiliary_branch_holds ⟨h.zeroFreeRegion, h.ch⟩ ()
 end FinitenessBranchBridge

@@ -40,7 +40,7 @@ theorem scaled_excess_complexity_bound : UniformDifferenceHeightBound2 (fun g =>
   coefficient_height_reduction_holds _ _ excess_bound_of_specialization
 
 theorem integral_log_form_descent : IntegralDifferentialDescent :=
-  field_reduction_of_point_bounds log_form_combination_descent integral_difference_transfer
+  integral_differential_descent_of_form_combination_descent log_form_combination_descent integral_difference_transfer
       (specialise_differential_relations valuation_controlled_extension) generic_point_translate_cover
 
 theorem log_cotangent_auxiliary_consequence : SimultaneousNonintegrality2 := simultaneous_nonintegrality

@@ -1,7 +1,7 @@
 /- Reading edition
-Uses tensor product embeddings and derivation extensions to show that law polynomials are
-proportional along a fixed identity coordinate, and relates log form values to derivation
-pairings of the law at points on the variety.
+On the diagonal, use vanishing at base points to show proportionality of the
+difference law coordinates to those of the identity. Relate the resulting pairing
+to the logarithmic form and prove the cross-multiplied identity for two laws.
 -/
 
 module

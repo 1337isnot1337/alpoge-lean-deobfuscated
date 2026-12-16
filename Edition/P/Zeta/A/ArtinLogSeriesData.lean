@@ -75,7 +75,7 @@ def matchesAtFinitePrimes [IsGalois K L] (ψ : Gal(L/K) →* ℂˣ) (c : HeckeCh
 def matchesAtRealPlaces (ψ : Gal(L/K) →* ℂˣ) (c : HeckeCharacter K) : Prop :=
   ∀ (v : {v : InfinitePlace K // v.IsReal}) (φ : L →+* ℂ) (τ : Gal(L/K)),
     φ.comp (algebraMap K L) = v.1.embedding → ComplexEmbedding.IsConj φ τ →
-      (v ∈ c.supportSet2 ↔ ψ τ ≠ 1)
+      (v ∈ c.realSignPlaces ↔ ψ τ ≠ 1)
 
 def pullbackClassFunction (φ : Gal(L/K) → ℂ) (h : fixingSubgroup3 K L) : ℂ :=
   φ (toRelativeGal h)

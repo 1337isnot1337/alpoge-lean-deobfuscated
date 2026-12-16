@@ -241,14 +241,12 @@ outside this passage.
 
 ### Upstream results used here
 
-This translation verifies every cited line above directly from the recovered
-source, but the following inputs are used as black boxes at the cited call
-sites. Their own proofs were not inspected here:
+The following list records which inputs the proof uses. We trace two steps of the weighted presentation argument below.
 
-- The components assembled in `w282740` (`P.M30189:22–29`): the elimination
+- The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Only the assembly is read here.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties` and the local generators used by its `base17` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -257,6 +255,59 @@ sites. Their own proofs were not inspected here:
   outside this passage.
 - The relation between `w561528` and the reduction form at
   `P.M47063:26–44` (`w923919`, lines 35–42) consumed in the binary-form proof.
+
+### How `bound_of_encoding_properties` supplies the weighted presentation
+
+The assembly consumes [`bound_of_encoding_properties`](../Edition/P/NumberFields/B/BoundedAbcInequalities.lean#L27-L34) as one of its structural inputs.
+Its proof is a single application ([`LocalIdealGeneratorsAndMonomialOrder.lean:429`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L429)):
+
+```lean
+theorem bound_of_encoding_properties : weightedPresentationStatement :=
+  weighted_presentation_of_inputs encoding_and_denominator_properties
+```
+
+The argument `encoding_and_denominator_properties` fills the structure [`WeightedPresentationInputs`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L13-L44) field by field ([lines 394–427](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L394-L427)).
+Some fields name a single theorem. Others apply an assembly theorem to several inputs.
+The encoding fields come first: bounded squarefree trace duals, an approximation count assembled from a house bound, a trace integral cover and an ideal box count, denominator clearing, residue encoding, a squarefree remainder, and integer kernel approximation (lines 395–401).
+The presentation fields follow: parameter choice, weighted polynomial estimates, shift extension, value lift, kernel relations, and a conclusion assembled from trace duals, a linear Taylor relation and polynomial weight bound laws (lines 402–408).
+The local fields supply conductor scaling, maximal generators, local generators from a surjective evaluation map, Taylor vanishing, a symbol elimination step, germs, jets, integral relations, shear data and its inverse, and a bounded implicit approximation (lines 409–419).
+The closing fields supply small representatives, a monomial coefficient identity, a dyadic jet shift, the monomial order, shift flags, and the presentation and data reductions (lines 420–427).
+The `order` field is `bounded_exponent_order`, proved in the same module at [line 388](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L388) from `bounded_exponent_order_properties`.
+
+The reduction [`weighted_presentation_of_inputs`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L46-L55) then wires the package together.
+It first forms `conclusion7` from `shrink2` and `value`.
+It applies `jacobianMatrix` to `code`, `codeBound2`, `denominator`, `finite`, `infinite` and `kernel`, then `presentation` to that result with the code and extend fields.
+It applies `flag` to the conductor field, a jet term built from `shrink2`, the symbol calculation and the germs estimate, and the normal, inverse, shift and order fields. Inside the symbol calculation, `base17` consumes `maximal`, and `power` consumes that result. The shift term combines the small, parameter and monomial fields.
+Finally `data` takes the presentation result, the value field, `conclusion7`, `integral3`, the flag result and the replicated shift flag field, and returns `weightedPresentationStatement`.
+This reduction assembles the field theorems. The argument above uses their statements.
+
+#### Local generators from a surjective evaluation map
+
+The `base17` field of the encoding package is filled at [line 411](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L411) by [`local_generators_of_surjective_aeval`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L163-L203).
+Its type is `localKernelGeneratorsReduction`, the implication from `maximalIdealGeneratorsStatement` to `localKernelGeneratorsStatement` ([`ArithmeticPresentationAndJetLiftingInputs.lean:282`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L282)).
+The input says a maximal ideal in $\mathbb{Z}[x_1,\ldots,x_r]$ containing a prime number is generated by $r+1$ polynomials.
+The output concerns the ideal of relations among the chosen elements.
+Given a number field $F$, a tuple $s=(s_1,\ldots,s_r)$ of $\mathcal{O}_F$ whose squarefree values cover $\mathcal{O}_F$, and a maximal ideal $M$ containing every polynomial relation among the $s_i$, there are $r$ relations $f_i$ and a multiplier $t\notin M$.
+For every relation $P$, the product $tP$ lies in the span of the $f_i$ ([lines 119–127](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L119-L127)).
+So $r$ local generators suffice after one multiplier outside $M$.
+
+The proof reduces the generator count by passing to the image of $M$.
+
+1. Let $\varphi$ be evaluation at $s$ as a ring map. It is surjective: every value of the squarefree evaluation is an evaluation of a squarefree sum ([lines 158–162](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L158-L162)), and those values cover $\mathcal{O}_F$ by hypothesis (lines 164–171).
+   The relation ideal is the kernel of $\varphi$ by definition (line 172), and it sits inside $M$.
+2. The preimage of the image ideal $\varphi(M)$ is $M$ itself (lines 173–176). Surjectivity gives the preimage as $M$ joined with the kernel, and the kernel already sits inside $M$.
+3. The image ideal $\varphi(M)$ is maximal (lines 177–179). Under a surjective map it is either everything or maximal, and everything would pull back to everything, against $M$ maximal.
+   It is also nonzero (lines 180–183): the zero ideal maximal would make $\mathcal{O}_F$ a field.
+   The kernel is not $M$ (lines 184–186), since equality would make the image ideal zero. The kernel is prime (line 187).
+4. The residue field $\mathcal{O}_F/\varphi(M)$ has prime characteristic $q$, and the constant polynomial $q$ lies in $M$ (lines 188–193). The cast of $q$ vanishes in the quotient, so it lies in $\varphi(M)$, and step 2 pulls it back into $M$.
+   The input hypothesis then gives $r+1$ polynomials spanning $M$ (line 194).
+5. In the Dedekind domain $\mathcal{O}_F$, the nonzero prime ideal $\varphi(M)$ has a local principal generator: some $\pi\in\varphi(M)$ and $a\notin\varphi(M)$ with $ax=c\pi$ solvable for every $x\in\varphi(M)$ ([lines 138–157](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L138-L157), applied at line 195).
+   Surjectivity lifts $\pi$ and $a$ to polynomials $\pi'$ and $a'$, and step 2 gives $\pi'\in M$ and $a'\notin M$ (lines 196–199).
+6. The closing lemma [`exists_local_prime_generators`](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L39-L44) takes a prime ideal strictly contained in a maximal ideal of a Noetherian ring, $r+1$ generators of the maximal ideal, and a pair $\pi',a'$ with $a'x-c\pi'$ in the prime ideal solvable for every $x$ in the maximal ideal. It returns the $r$ generators and the multiplier.
+   The pair condition transfers from step 5: for $x$ in $M$, $\varphi(x)$ lies in $\varphi(M)$, so $a\varphi(x)=c\pi$ for some $c$, and lifting $c$ puts $a'x-c'\pi'$ in the kernel (lines 200–203).
+
+The proofs of the two helper lemmas in steps 5 and 6 are cited by their statements here. Every other step is read directly.
+
 <!-- passage-translation:end -->
 
 Part 4 of the same archive series offers a useful comparison with `project-02 P.M83202 77–83`. Its slope-one estimate implies the third bound simply by enlarging the coefficient of $D$ from $B_t$ to $C_t$. The public Fields wrapper uses the direct `project-13` proof described above.

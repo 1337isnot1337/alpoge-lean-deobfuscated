@@ -3,7 +3,7 @@ P.M01691 · How does a Hecke character on ideals induce a multiplicative charact
 
 In project-zeros, let d : HeckeCharacter K (P.M33870, line 18) and let S : Finset (Ideal (𝓞 K))
 consist of maximal ideals (hS) containing every maximal ideal with d.modulus ≤ p (hsupp). Neither
-d.supportSet2 = ∅ nor finite order on d is assumed. The main theorem
+d.realSignPlaces = ∅ nor finite order on d is assumed. The main theorem
 exists_unit_character_of_hecke (w658857, source lines 85–130) constructs a homomorphism
 δ : Kˣ →* ℂˣ such that whenever x : 𝓞 K, u : Kˣ, and A, B : Ideal (𝓞 K) satisfy (u : K) = x,
 (x) = A · B, SupportedOnPrimes K S A, and AvoidsPrimes K S B (P.M63431, lines 23–27), we have
@@ -33,7 +33,7 @@ exists_unit_character_of_hecke (w658857, source lines 85–130) constructs a hom
    (lines 119–130).
 
 Sanity check: take K = ℚ, S = {(2)}, and d((m)) = χ₄(|m|) for the nontrivial character χ₄ mod 4
-(d.modulus = (4), d.supportSet2 = {∞}, since a ≡ 1 mod 4 gives χ₄(|a|) = sign a). For x = ±12
+(d.modulus = (4), d.realSignPlaces = {∞}, since a ≡ 1 mod 4 gives χ₄(|a|) = sign a). For x = ±12
 and (12) = (4)(3) with (4) supported on S and (3) avoiding S, δ(12) = δ(−12) = d((3)) = −1 (note
 δ(−1) = d((1)) = 1), and for u = 3/5 localization gives δ(3/5) = g(3)/g(5) = (−1)/1 = −1.
 

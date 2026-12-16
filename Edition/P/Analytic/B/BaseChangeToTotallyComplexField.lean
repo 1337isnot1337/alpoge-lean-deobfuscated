@@ -46,10 +46,10 @@ theorem exists_hecke_character_comp_rel_norm {K K' : Type} [Field K] [NumberFiel
   refine ⟨{
     toFun := fun I => c.toFun (Ideal.relNorm (𝓞 K) I)
     modulus := c.modulus.map (algebraMap (𝓞 K) (𝓞 K'))
-    supportSet2 := ∅
-    mapBot := by
+    realSignPlaces := ∅
+    modulus_ne_bot := by
       intro h
-      exact c.mapBot ((Ideal.map_eq_bot_iff_of_injective hinj).mp h)
+      exact c.modulus_ne_bot ((Ideal.map_eq_bot_iff_of_injective hinj).mp h)
     map_top := by
       show c.toFun (Ideal.relNorm (𝓞 K) ⊤) = 1
       rw [Ideal.relNorm_top]

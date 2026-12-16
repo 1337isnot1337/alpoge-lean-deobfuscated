@@ -103,13 +103,13 @@ theorem exists_entire_regularized_lseries (c : HeckeCharacter K) : ∃ f : ℂ �
     (∀ s : ℂ, 1 < s.re → f s = (s - 1) * c.lSeries s) ∧
     ∃ C B : ℝ, ∀ s : ℂ, -1 / 2 ≤ s.re → ‖f s‖ ≤ C * (1 + ‖s‖) ^ B := by
   obtain ⟨ξ, hXiDiff, hξ, -, hXiProp, ⟨C₁, hgr⟩, ⟨C₂, N, hPolyBound⟩⟩ := exists_completed_hecke_function c
-  set r := nrRealPlaces K - c.supportSet2.card with hr
-  set a := c.supportSet2.card with ha
+  set r := nrRealPlaces K - c.realSignPlaces.card with hr
+  set a := c.realSignPlaces.card with ha
   set q := nrComplexPlaces K with hq
-  have hinv : ∀ s : ℂ, (c.gammaFactor2 s)⁻¹ =
+  have hinv : ∀ s : ℂ, (c.heckeGammaFactor s)⁻¹ =
       (Gammaℝ s)⁻¹ ^ r * (Gammaℝ (s + 1))⁻¹ ^ a * (Gammaℂ s)⁻¹ ^ q := by
     intro s
-    rw [HeckeCharacter.gammaFactor2, mul_inv, mul_inv, inv_pow, inv_pow, inv_pow]
+    rw [HeckeCharacter.heckeGammaFactor, mul_inv, mul_inv, inv_pow, inv_pow, inv_pow]
   have hGammaRInvDiff : Differentiable ℂ fun s : ℂ => (Gammaℝ s)⁻¹ := differentiable_Gammaℝ_inv
   have hInvGammaShiftDiff : Differentiable ℂ fun s : ℂ => (Gammaℝ (s + 1))⁻¹ :=
     hGammaRInvDiff.comp (differentiable_id.add_const 1)
@@ -119,17 +119,17 @@ theorem exists_entire_regularized_lseries (c : HeckeCharacter K) : ∃ f : ℂ �
   have hGammaCInvDiff : Differentiable ℂ fun s : ℂ => (Gammaℂ s)⁻¹ := by
     simp only [hGammaCInvEq]
     exact hGammaRInvDiff.mul hInvGammaShiftDiff
-  have hInvFactorDiff : Differentiable ℂ fun s : ℂ => (c.gammaFactor2 s)⁻¹ := by
+  have hInvFactorDiff : Differentiable ℂ fun s : ℂ => (c.heckeGammaFactor s)⁻¹ := by
     simp only [hinv]
     exact ((hGammaRInvDiff.pow r).mul (hInvGammaShiftDiff.pow a)).mul (hGammaCInvDiff.pow q)
-  have hgne : ∀ s : ℂ, 0 < s.re → c.gammaFactor2 s ≠ 0 := by
+  have hgne : ∀ s : ℂ, 0 < s.re → c.heckeGammaFactor s ≠ 0 := by
     intro s hs
     have h1 : Gammaℝ s ≠ 0 := Gammaℝ_ne_zero_of_re_pos hs
     have h2 : Gammaℝ (s + 1) ≠ 0 := Gammaℝ_ne_zero_of_re_pos (by simp; linarith)
     have h3 : Gammaℂ s ≠ 0 := by rw [← Gammaℝ_mul_Gammaℝ_add_one]; exact mul_ne_zero h1 h2
-    rw [HeckeCharacter.gammaFactor2]
+    rw [HeckeCharacter.heckeGammaFactor]
     exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ h1) (pow_ne_zero _ h2)) (pow_ne_zero _ h3)
-  set G : ℂ → ℂ := fun s => ξ s * (c.gammaFactor2 s)⁻¹ with hG
+  set G : ℂ → ℂ := fun s => ξ s * (c.heckeGammaFactor s)⁻¹ with hG
   have hGDiff : Differentiable ℂ G := hXiDiff.mul hInvFactorDiff
   have hGZero : G 0 = 0 := by
     have hGammaRZero : Gammaℝ 0 = 0 := Gammaℝ_eq_zero_iff.mpr ⟨0, by simp⟩
@@ -138,13 +138,13 @@ theorem exists_entire_regularized_lseries (c : HeckeCharacter K) : ∃ f : ℂ �
     · have hrank := card_add_two_mul_card_eq_rank (K := K)
       have hpos : 0 < Module.finrank ℚ K := Module.finrank_pos
       have hle : nrRealPlaces K ≤ a := Nat.sub_eq_zero_iff_le.mp hrq.1
-      have hFinsetNonempty : c.supportSet2.Nonempty := by
+      have hFinsetNonempty : c.realSignPlaces.Nonempty := by
         rw [← Finset.card_pos]
         rw [← hq, hrq.2] at hrank
         omega
       simp only [hG, hXiProp hFinsetNonempty, zero_mul]
-    · have hz : c.gammaFactor2 0 = 0 := by
-        rw [HeckeCharacter.gammaFactor2, hGammaRZero, hGammaCZero]
+    · have hz : c.heckeGammaFactor 0 = 0 := by
+        rw [HeckeCharacter.heckeGammaFactor, hGammaRZero, hGammaCZero]
         rcases not_and_or.mp hrq with h | h
         · rw [← hr, zero_pow h, zero_mul, zero_mul]
         · rw [← hq, zero_pow h, mul_zero]
@@ -171,7 +171,7 @@ theorem exists_entire_regularized_lseries (c : HeckeCharacter K) : ∃ f : ℂ �
         (quadratic_exp_growth_mul (fun s : ℂ => (Gammaℝ s)⁻¹ ^ r) (fun s : ℂ => (Gammaℝ (s + 1))⁻¹ ^ a)
           (quadratic_exp_growth_pow _ hR r) (quadratic_exp_growth_pow (fun s : ℂ => (Gammaℝ (s + 1))⁻¹) (quadratic_exp_growth_add_one _ hR) a))
         (quadratic_exp_growth_pow _ hGammaCGrowth q)
-    have hP' : HasGaussianGrowth fun s : ℂ => (c.gammaFactor2 s)⁻¹ := by simpa only [hinv] using hP
+    have hP' : HasGaussianGrowth fun s : ℂ => (c.heckeGammaFactor s)⁻¹ := by simpa only [hinv] using hP
     exact quadratic_exp_growth_mul ξ _ hXiGrowth hP'
   obtain ⟨growthConst, hGrowthBound⟩ := hGGrowth
   have cG := growth_constant_nonneg G growthConst hGrowthBound
@@ -212,25 +212,25 @@ theorem exists_entire_regularized_lseries (c : HeckeCharacter K) : ∃ f : ℂ �
       rw [hs] at this
       norm_num at this
       linarith
-    have h1 : ‖s‖ * ‖f s‖ = ‖ξ s‖ * ‖c.gammaFactor2 s‖⁻¹ := by
+    have h1 : ‖s‖ * ‖f s‖ = ‖ξ s‖ * ‖c.heckeGammaFactor s‖⁻¹ := by
       rw [← norm_mul, hf s, hG, norm_mul, norm_inv]
-    have hxi : ‖ξ s‖ ≤ C₂' * (1 + ‖s‖) ^ N * ‖c.gammaFactor2 s‖ := by
-      calc ‖ξ s‖ ≤ C₂ * (1 + ‖s‖) ^ N * ‖c.gammaFactor2 s‖ := hPolyBound s hs
-        _ = C₂ * ((1 + ‖s‖) ^ N * ‖c.gammaFactor2 s‖) := by ring
-        _ ≤ C₂' * ((1 + ‖s‖) ^ N * ‖c.gammaFactor2 s‖) :=
+    have hxi : ‖ξ s‖ ≤ C₂' * (1 + ‖s‖) ^ N * ‖c.heckeGammaFactor s‖ := by
+      calc ‖ξ s‖ ≤ C₂ * (1 + ‖s‖) ^ N * ‖c.heckeGammaFactor s‖ := hPolyBound s hs
+        _ = C₂ * ((1 + ‖s‖) ^ N * ‖c.heckeGammaFactor s‖) := by ring
+        _ ≤ C₂' * ((1 + ‖s‖) ^ N * ‖c.heckeGammaFactor s‖) :=
             mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
-        _ = C₂' * (1 + ‖s‖) ^ N * ‖c.gammaFactor2 s‖ := by ring
-    have hNormMulInvLeOne : ‖c.gammaFactor2 s‖ * ‖c.gammaFactor2 s‖⁻¹ ≤ 1 := by
-      rcases eq_or_ne ‖c.gammaFactor2 s‖ 0 with h | h
+        _ = C₂' * (1 + ‖s‖) ^ N * ‖c.heckeGammaFactor s‖ := by ring
+    have hNormMulInvLeOne : ‖c.heckeGammaFactor s‖ * ‖c.heckeGammaFactor s‖⁻¹ ≤ 1 := by
+      rcases eq_or_ne ‖c.heckeGammaFactor s‖ 0 with h | h
       · rw [h, zero_mul]; exact zero_le_one
       · rw [mul_inv_cancel₀ h]
     have hQ : 0 ≤ C₂' * (1 + ‖s‖) ^ N := by positivity
     have h2 : ‖s‖ * ‖f s‖ ≤ C₂' * (1 + ‖s‖) ^ N := by
       rw [h1]
-      calc ‖ξ s‖ * ‖c.gammaFactor2 s‖⁻¹
-          ≤ C₂' * (1 + ‖s‖) ^ N * ‖c.gammaFactor2 s‖ * ‖c.gammaFactor2 s‖⁻¹ :=
+      calc ‖ξ s‖ * ‖c.heckeGammaFactor s‖⁻¹
+          ≤ C₂' * (1 + ‖s‖) ^ N * ‖c.heckeGammaFactor s‖ * ‖c.heckeGammaFactor s‖⁻¹ :=
             mul_le_mul_of_nonneg_right hxi (inv_nonneg.mpr (norm_nonneg _))
-        _ = C₂' * (1 + ‖s‖) ^ N * (‖c.gammaFactor2 s‖ * ‖c.gammaFactor2 s‖⁻¹) := by ring
+        _ = C₂' * (1 + ‖s‖) ^ N * (‖c.heckeGammaFactor s‖ * ‖c.heckeGammaFactor s‖⁻¹) := by ring
         _ ≤ C₂' * (1 + ‖s‖) ^ N * 1 := mul_le_mul_of_nonneg_left hNormMulInvLeOne hQ
         _ = C₂' * (1 + ‖s‖) ^ N := mul_one _
     have h3 : ‖f s‖ ≤ 2 * (C₂' * (1 + ‖s‖) ^ N) := by nlinarith [norm_nonneg (f s)]

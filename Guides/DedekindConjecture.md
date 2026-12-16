@@ -380,13 +380,27 @@ The average $v$ is a genuine fixed vector with $[v]=[y]$, so `hinv` applies to i
 
 **Traced and cited inputs.** The statement and the local proof steps above are traced directly in `P.M15249 31–81`.
 The project-local theorem `w238218` is cited at `P.M15249 45`.
-Its statement is read at `P.M05420 12–15`.
-Its proof is summarized, not traced line by line. It chooses bases of $U$ and $X\mathbin{/}U$, uses `Module.Basis.sumQuot`, and compares matrix traces (`P.M05420 16–32`).
+Its statement is read at `P.M05420 12–15`, as [`trace_eq_restrict_add_quotient`](../Edition/P/Zeta/T/TraceDecompositionAlongSubspaces.lean#L17-L37).
+For an endomorphism $f$ of a finite-dimensional complex space $X$ and a submodule $U$ with $f(U)\subseteq U$, it states $\operatorname{tr}_X(f)=\operatorname{tr}_U(f|_U)+\operatorname{tr}_{X/U}(\bar f)$.
+Its proof (`P.M05420 16–32`) runs as follows.
+
+1. Choose a basis `basisU` of $U$ and a basis `bQ` of $X\mathbin{/}U$ with `Module.Free.chooseBasis` (`P.M05420 17–18`).
+   `Module.Basis.sumQuot` combines them into a basis `b` of $X$ indexed by the disjoint union of the two index types (`P.M05420 19`).
+2. Rewrite all three traces as matrix traces in these bases with `LinearMap.trace_eq_matrix_trace` (`P.M05420 20–21`).
+   Unfolding `Matrix.trace` and `Matrix.diag` and applying `Fintype.sum_sum_type` splits the diagonal sum for $X$ into its $U$ part and its quotient part (`P.M05420 22`).
+   `congr 1` reduces the goal to two equalities of sums (`P.M05420 23`). In each branch `Finset.sum_congr` reduces the comparison to one diagonal entry (`P.M05420 24, 29`).
+3. On a $U$ index $i$, invariance gives $f(\mathrm{basisU}\ i)\in U$ (`P.M05420 25`).
+   `Module.Basis.sumQuot_inl` identifies the basis vector, and `Module.Basis.sumQuot_repr_inl_of_mem` identifies the $i$th coordinate of the image in `basisU` with its `Sum.inl i` coordinate in `b` (`P.M05420 26–27`).
+   The diagonal entry is therefore the corresponding entry of the matrix of $f|_U$ (`P.M05420 28`).
+4. On a quotient index $j$, `Module.Basis.sumQuot_repr_inr` computes the `Sum.inr j` coordinate of a vector by projecting it to $X/U$ and taking its $j$th coordinate in `bQ` (`P.M05420 29–30`).
+   By `Module.Basis.sumQuot_inr`, the class of `b (Sum.inr j)` is `bQ j`. Thus `Submodule.mapQ_apply` identifies the class of the image under $f$ with the image of `bQ j` under $\bar f$ (`P.M05420 31–32`).
+   The diagonal entry is therefore the corresponding entry of the matrix of $\bar f$.
+
 The definitions `w099778` and `w468125` are read at `P.M15249 14–25`.
 The project-local definition `w800957` is read at `P.M70825 34–35`. It is unfolded, not used as a hidden proof input.
 
 **Unexpanded external names.** The proof also uses standard Mathlib lemmas about traces, quotient modules, finite sums and scalar cancellation.
-They include `LinearMap.trace_conj'`, `Submodule.comapSubtypeEquivOfLe`, `Representation.character`, `Representation.mem_invariants`, `Submodule.finrank_eq_zero`, `eq_bot_iff`, `Submodule.mem_bot`, `Submodule.Quotient.mk_surjective`, `Nat.cast_ne_zero`, `Fintype.card_ne_zero`, `Submodule.Quotient.mk_eq_zero`, `Equiv.sum_comp`, `Equiv.mulLeft`, `Finset.sum_const`, `Finset.card_univ`, `Nat.cast_smul_eq_nsmul`, `smul_smul`, `inv_mul_cancel₀` and `one_smul`.
+They include `LinearMap.trace_conj'`, `Submodule.comapSubtypeEquivOfLe`, `Representation.character`, `Representation.mem_invariants`, `Submodule.finrank_eq_zero`, `eq_bot_iff`, `Submodule.mem_bot`, `Submodule.Quotient.mk_surjective`, `Nat.cast_ne_zero`, `Fintype.card_ne_zero`, `Submodule.Quotient.mk_eq_zero`, `Equiv.sum_comp`, `Equiv.mulLeft`, `Finset.sum_const`, `Finset.card_univ`, `Nat.cast_smul_eq_nsmul`, `smul_smul`, `inv_mul_cancel₀`, `one_smul`, `Module.Free.chooseBasis`, `Module.Basis.sumQuot`, `LinearMap.trace_eq_matrix_trace`, `Fintype.sum_sum_type`, `Finset.sum_congr`, `Module.Basis.sumQuot_inl`, `Module.Basis.sumQuot_repr_inl_of_mem`, `Module.Basis.sumQuot_repr_inr`, `Module.Basis.sumQuot_inr` and `Submodule.mapQ_apply`.
 They are cited as black-box rewriting inputs and are not expanded here.
 
 ## C. The quotient of two zeta functions
@@ -632,14 +646,64 @@ sites. Their own proofs were not inspected here:
   of that module). This is the one substantive arithmetic input: it compares
   Frobenius averages in `M` over `ℚ` with averages over `K`. Its statement is
   read and used exactly as quoted.
-- Summability `w133070` (`P.M24581:171–172`), used at `P.M62316:172`. Its proof
-  bounds the local terms by a summable majorant. That estimate is not traced.
-- The contraction machinery inside `w924382`: Mathlib's
-  `Ideal.absNorm_pow_inertiaDeg` (`P.M62316:44`) and the integrality argument
-  in `w716101` (`P.M62316:32–33`) are used at their statements.
+- Summability `w133070` (`P.M24581:171–174`), used at `P.M62316:172`, read as
+  [`summable_artinLogTerm`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L177-L180).
+  For $\Re s>1$, compare the norm of each term with
+  $(\sum_g \|\varphi g\|) \cdot \mathrm{absNorm}(v)^{-\Re s} \cdot 2^{-j}$ at $(v, j)$.
+  The comparison uses the following estimates.
+  1. The term bound is [`norm_artinLogTerm_le`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L124-L152)
+     (`P.M24581:118–146`). For $1 \le \tau \le \Re s$ it gives
+     $\|\mathrm{artinLogTerm}\ \varphi\ s\ (v,j)\| \le (\sum_g \|\varphi g\|)(\mathrm{absNorm}(v)^{-\tau} 2^{-j})$.
+     Unfolding the term and taking norms turns the complex power into
+     $\mathrm{absNorm}(v)^{-(j+1)\Re s}$ by `norm_absNorm_cpow_eq` (`P.M24581:110–116`),
+     and the denominator into $j+1$.
+     The Frobenius average is at most $\sum_g \|\varphi g\|$ by
+     [`norm_averageFrobeniusValue_le`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L30-L47)
+     (`P.M24581:24–41`). Replacing $\Re s$ by $\tau$ only grows the power, and
+     [`rpow_neg_succ_mul_le_geometric`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L73-L86)
+     (`P.M24581:67–80`) gives $x^{-(j+1)\tau} \le x^{-\tau} 2^{-j}$ for $x \ge 2$ and $\tau \ge 1$.
+     Here $x = \mathrm{absNorm}(v) \ge 2$ by
+     [`two_le_place_absNorm`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L68-L71)
+     (`P.M24581:62–65`). The last step absorbs the factor $1/(j+1) \le 1$.
+  2. The majorant sums by
+     [`summable_absNorm_rpow_geometric`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L105-L114)
+     (`P.M24581:99–108`). For $\sigma > 1$ the majorant, apart from its constant factor, is a product of two nonnegative summable functions.
+     Summability of $\mathrm{absNorm}(v)^{-\sigma}$ over the height-one primes comes from
+     `ZeroEstimates.summable_abs_norm_neg_rpow`, restricted along the injective map to nonzero ideals.
+     Summability of $2^{-j}$ is `summable_geometric_two`. `Summable.mul_of_nonneg` combines them.
+  3. The comparison closes at $\tau = \sigma = \Re s$ (`P.M24581:173–174`).
+     `Summable.of_norm_bounded` takes the majorant scaled by $\sum_g \|\varphi g\|$
+     and the term bound at `hs.le` and `le_rfl`.
+  We use `ZeroEstimates.summable_abs_norm_neg_rpow` here by its statement. It gives
+  summability of $\mathrm{absNorm}(I)^{-\sigma}$ over nonzero ideals for $\sigma > 1$.
+- The contraction machinery inside `w924382` (`P.M62316:39–50`), read as
+  [`absNorm_eq_pow_contraction`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L44-L55).
+  It rests on two steps.
+  1. The contraction is nonzero. [`comap_ring_of_integers_ne_bot`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L34-L38)
+     (`w716101`, `P.M62316:29–33`) picks a nonzero $x$ in the prime ideal of $v$
+     by `Submodule.exists_mem_ne_zero_of_ne_bot`. The element $x$ is integral over
+     $\mathbb Z$ by `RingOfIntegers.isIntegral`, hence integral over
+     $\mathcal O_{\mathbb Q}$ by `IsIntegral.tower_top`. Then
+     `Ideal.comap_ne_bot_of_integral_mem` gives that the contraction of the ideal
+     to $\mathcal O_{\mathbb Q}$ is not $\bot$. With primality from `v.isPrime`,
+     [`rationalPrimeBelow`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L40-L42)
+     (`v746011`, `P.M62316:35–37`) packages the contraction as a height-one prime
+     of $\mathbb Q$.
+  2. The norm is a power of the norm below. The proof first registers
+     `Module.Finite (𝓞 ℚ) (𝓞 K)`, from finiteness over $\mathbb Z$ by
+     `Module.Finite.of_restrictScalars_finite`, and the `LiesOver` instance for
+     the prime of $v$ over its contraction, which holds by `rfl`. Mathlib's
+     `Ideal.absNorm_pow_inertiaDeg` (`P.M62316:44`) then gives
+     $\mathrm{absNorm}(\mathrm{rationalPrimeBelow}\ v)^{\mathrm{inertiaDeg}}=\mathrm{absNorm}(v)$,
+     and the proof uses `e.symm` with $f$ equal to that inertia degree. It proves $f\ge1$ by
+     contradiction. If $f=0$, the same equation gives $\mathrm{absNorm}(v)=1$.
+     That contradicts `w411799` (`P.M62316:15–19`), read as
+     [`two_le_abs_norm5`](../Edition/P/Zeta/I/InductionOfLocalFactorSeries.lean#L20-L24):
+     the norm is not $0$, since the ideal is not $\bot$, and not $1$, since the
+     ideal is not $\top$.
 - The counting inside `w008144`: the average is over the Frobenius pairs
   `w856676` (`P.M82919:23–28`) in the extension `M/K`. How those pairs are
-  counted is inside `w425004` and is not traced here.
+  counted is traced in the unpacking section below (`P.M21485`).
 - The induced class function algebra: `w376962` is used only at its definition
   (`P.M41277:20–21`). All manipulation of it happens inside `w425004`.
 <!-- passage-translation:end -->
@@ -685,10 +749,32 @@ x\cdot[M:K]=[M:\mathbb Q]\cdot A\cdot j$ (`P.M40476 106–112`). Nonvanishing of
 — $x\ne0$ by an omega contradiction from $2\le2^{[M:\mathbb Q]} \le\mathrm{absNorm}(p)^{[M:\mathbb Q]}$ (`P.M40476
 98–105`), $A\ne0$ and $j\ne0$ at `P.M40476 114–116`, $[M:K]>0$ as a finrank — and $\#H=[M:K]$ is
 `card_fixingSubgroup_eq_finrank2` (`P.M75049 66–71`), cast to $\mathbb C$ and finished by `field_simp` and
-`linear_combination` (`P.M40476 117–128`). Ramification enters only inside the cited counting theorem, whose proof
-counts pairs as $(\#\text{primes over }v)\cdot(\text{ramification index})$ via the inertia coset ([`P.M21485
-60–84`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L65-L89), `P.M21485 42–58`): a ramified $Q$ contributes its
-whole inertia coset of $\sigma$'s to $\mathrm{pairs}_M(v,j)$, and is never excluded.
+`linear_combination` (`P.M40476 117–128`). Ramification enters only inside the cited counting theorem.
+How that theorem counts the pairs is traced in the next paragraph.
+
+**How the pairs are counted (`P.M21485`).** Fix a prime $Q$ of $M$ over $v$. Here $M$ plays the role of $L$ in the Lean lemma. Write $N(v)=\#(\mathcal O_K/v)$ and $N(Q)=\#(\mathcal O_M/Q)$.
+An arithmetic Frobenius element $\sigma$ at $Q$ exists by `IsArithFrobAt.exists_of_isInvariant` (`P.M21485 49`).
+Induction on $j$ shows that $\sigma^j$ satisfies $\sigma^j(y)\equiv y^{N(v)^j}\pmod Q$ for every $y\in\mathcal O_M$ ([`arithFrob_pow_congruence`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L22-L32), `P.M21485 17–27`).
+
+Two elements satisfying the same congruence differ by an inertia element.
+If $g$ and $\tau$ both satisfy it, then $g\tau^{-1}$ lies in the inertia group at $Q$ ([`mul_inv_mem_inertia_of_congruence`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L34-L38), `P.M21485 29–33`).
+Multiplying a solution on the left by an inertia element gives another solution ([`inertia_mul_preserves_congruence`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L40-L45), `P.M21485 35–40`).
+So $g\mapsto g(\sigma^j)^{-1}$ is a bijection from the congruence set at $Q$ to the inertia group, with inverse $h\mapsto h\sigma^j$.
+The two sets have the same cardinality ([`card_congruence_set_eq_card_inertia`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L47-L63), `P.M21485 42–58`).
+The proof uses maximality of $Q$, which follows from integrality of $\mathcal O_M$ over $\mathcal O_K$ and maximality of $v$ (`P.M21485 46–48`).
+
+The pairs then split over the primes above $v$.
+The pair set is equivalent to the disjoint union, over those primes $Q$, of the congruence set at $Q$.
+The maps just regroup the prime, the automorphism and their witnesses. Both inverse identities hold by `rfl` (`P.M21485 67–73`).
+Each fiber has cardinality equal to the ramification index of $v$ in $M$, by `Ideal.card_inertia_eq_ramificationIdxIn` (`P.M21485 74–81`).
+If $g$ primes lie over $v$ and the ramification index is $e$, summing the fiber sizes gives $A=ge$ pairs ([`ncard_frobeniusPrimePairs_eq`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L65-L89), `P.M21485 60–84`).
+
+The cited counting theorem combines that count with two standard identities.
+With $f$ the inertia degree, the degree formula gives $gef=[M:K]$.
+The norm formula `Ideal.absNorm_pow_inertiaDeg` gives $N(v)^f=N(Q)$.
+Consequently $N(v)^{[M:K]}=(N(v)^f)^{ge}=N(Q)^A$ (`P.M21485 94–102`).
+For a ramified $Q$, the solutions form the full coset $I_Q\sigma^j$.
+This accounts for the factor $e$ in the count.
 
 **Regrouping $X$ by fibres over $K$ (`hD`, `P.M40476 129–202`).** The claim $\sum_X g=\sum_{(v,j)\in
 S}\sum_{\mathrm{pairs}_M(v,j)}\varphi$ is proved by `Finset.sum_bij` sending

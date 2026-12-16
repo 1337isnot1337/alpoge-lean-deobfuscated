@@ -67,7 +67,7 @@ theorem exists_field_dedekind_realization (hR : galoisCharacterRealization) (K' 
     rfl
   obtain ⟨c, -, hc⟩ := hR (IntermediateField.fixedField K') M
     (1 : Gal(M/IntermediateField.fixedField K') →* ℂˣ)
-  have hCardZero : c.supportSet2.card = 0 := by
+  have hCardZero : c.realSignPlaces.card = 0 := by
     rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
     intro v hv
     obtain ⟨φ', τ', hφ', hτ'⟩ := exists_embedding_conj_real (M := M) v

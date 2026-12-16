@@ -165,7 +165,7 @@ namespace TwoVarietyReduction
 open PureShimuraBounds2 PureShimuraBounds2.J
 
 structure Hypotheses : Prop where
-  structureInput : AnalyticNumberTheoryHypotheses.OrthogonalToBoth
+  structureInput : AnalyticNumberTheoryHypotheses.ExplicitZetaAndFrobeniusBounds
 
 theorem height_bridge_holds (o : Hypotheses) : FinitenessBranchBridge.Hypotheses :=
   PureShimuraBounds2.J.to_combined_input o.structureInput
@@ -1323,7 +1323,7 @@ theorem core_projection_volume (o : Hypotheses) (S : PureShimura2.Scheme2) (n : 
   fun F g l => PureShimuraBounds2.J.x_of_ground_relation_and_m (F := (hxPolar^[19] F)) (S := S) (ground_iterated_scale g 19) ((core_projection_stabilizer o S n).at g l 19)
 theorem core_projection_bridge (o : Hypotheses) : PureShimuraBounds2.QuantitativeReduction.SegmentOutputBound :=
   PureShimuraBounds2.QuantitativeReduction.exit
-theorem bridge_domain_derived (o : Hypotheses) : AnalyticNumberTheoryInputs.OrthogonalToBoth :=
+theorem bridge_domain_derived (o : Hypotheses) : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds :=
   FinitenessBranchBridge.bridge_domain_derived (height_bridge_holds o)
 theorem core_projection_summary (o : Hypotheses) : PureShimuraBounds2.X.uniformTraceDescentCondition :=
   PureShimuraBounds2.J.abs2 o.structureInput
@@ -1944,5 +1944,5 @@ theorem explicit_constants (o : Hypotheses) : PureShimuraBounds2.UniformPointCoo
 theorem explicit_and_two_variety_inputs (o : Hypotheses) : PureShimuraBounds2.J.ExplicitBoundsAndTwoVarietyInputs :=
   (exists_choice_with_source (core_implication_chain o)).elim fun S n => ⟨(ackermann_component_bounds o S n), (combined_explicit_bounds o S n), (bounded_coordinates_exist o S n), (imported_two_variety_statement o S n), (counting_and_height_bounds o S n), (explicit_constants o)⟩
 
-theorem top : AnalyticNumberTheoryHypotheses.OrthogonalToBoth → PureShimuraBounds2.J.ExplicitBoundsAndTwoVarietyInputs := fun h => explicit_and_two_variety_inputs ⟨h⟩
+theorem top : AnalyticNumberTheoryHypotheses.ExplicitZetaAndFrobeniusBounds → PureShimuraBounds2.J.ExplicitBoundsAndTwoVarietyInputs := fun h => explicit_and_two_variety_inputs ⟨h⟩
 end TwoVarietyReduction

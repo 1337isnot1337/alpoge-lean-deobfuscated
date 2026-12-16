@@ -1,6 +1,6 @@
 /- Reading edition
-Extracts a uniform Dedekind zeta zero-free region and a bounded Frobenius prime condition
-from a shared hypothesis package.
+Project the uniform zero-free region and the polynomial Frobenius prime
+estimate from the analytic hypotheses used in the Zilber–Pink reduction.
 -/
 
 import P.SpecialSubvarieties.Z.ZeroFreeRegionFrobeniusInputs
@@ -8,6 +8,6 @@ import P.PureShimura.Z.ZilberPinkReductionInputs
 import P.PureShimura.E.EffectiveArithmeticInputStatements
 
 namespace ZilberPinkReduction
-theorem finite_coord_valuations_below_one (h : AnalyticNumberTheoryInputs.OrthogonalToBoth) : PureShimura2.UniformDedekindZetaZeroFreeRegion := h.finite_coord_valuations_below_one
-theorem selectCoordinateBlock (h : AnalyticNumberTheoryInputs.OrthogonalToBoth) : PureShimura2.E.BoundedFrobeniusPrime := h.ch
+theorem dedekind_zero_free_region (h : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds) : PureShimura2.UniformDedekindZetaZeroFreeRegion := h.zeroFreeRegion
+theorem bounded_frobenius_prime (h : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds) : PureShimura2.E.BoundedFrobeniusPrime := h.ch
 end ZilberPinkReduction

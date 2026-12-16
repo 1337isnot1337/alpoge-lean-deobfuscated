@@ -15,10 +15,10 @@ namespace ZetaTheory.Consequences
 open NumberField IsDedekindDomain
 
 theorem erhProof : internalERH :=
-  internal_erh_of_inputs Deduction2.Compatibility.base_analytic_result ZeroEstimates.main_statement_proof
+  internal_erh_of_inputs Deduction2.Compatibility.dedekind_zeta_functional_equation ZeroEstimates.main_statement_proof
 
 theorem extended_riemann_variant_proof : artinRiemannFactoredStatement :=
-  artin_factorization_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension
+  artin_factorization_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.dedekind_zeta_functional_equation Deduction2.Compatibility.exists_character_of_extension
     ZeroEstimates.main_statement_proof
 
 theorem local_factor_exists (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L]

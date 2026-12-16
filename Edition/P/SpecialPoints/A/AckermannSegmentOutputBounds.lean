@@ -70,7 +70,7 @@ theorem ground_iterate_mono_count {h : ℕ} (b : ContainsSpecialLinear2 R) (e : 
   exact (a _).trans ((J.ack_iterate_le_next_level 6 _ _).trans (ack_mono_right 7 (le_trans (by rw [pow_add]; omega) ((t r).trans (ack_mono_left r (by decide))))))
 theorem exit : SegmentOutputBound := fun w S D R r₀ _ s i r2 l => by
   letI := projectiveNumerator R
-  have o : Hypotheses := ⟨w.finite_coord_valuations_below_one, w.ch⟩
+  have o : Hypotheses := ⟨w.zeroFreeRegion, w.ch⟩
   haveI := hyperUltrafilter o i.abs
   have x : ((paddedTensor S D).conj2 ((Condition D).conj2 (Condition r₀))).p R :=
     ⟨⟨R, le_rfl, i⟩, ⟨⟨R, le_rfl, let ⟨_, _, h, _⟩ := i.env; h.1⟩, R, le_rfl, fun c => (i.reduction_lemma c).2.1⟩, l⟩

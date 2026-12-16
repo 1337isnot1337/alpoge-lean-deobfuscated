@@ -648,10 +648,10 @@ theorem core_hypothesis (o : AssemblyInputs) : AnalyticNumberTheoryInputs.Unifor
   o.primeCount
 theorem bounded_frobenius_prime2 (o : AssemblyInputs) : AnalyticNumberTheoryInputs.BoundedFrobeniusPrime :=
   o.frobPrime
-theorem frobenius_prime_pair_holds (o : AssemblyInputs) : AnalyticNumberTheoryInputs.OrthogonalToBoth :=
+theorem frobenius_prime_pair_holds (o : AssemblyInputs) : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds :=
   ⟨(core_hypothesis o), (bounded_frobenius_prime2 o)⟩
 theorem bounded_frobenius_prime_of_zilber_pink (o : AssemblyInputs) : PureShimura2.E.BoundedFrobeniusPrime :=
-  ZilberPinkReduction.selectCoordinateBlock (frobenius_prime_pair_holds o)
+  ZilberPinkReduction.bounded_frobenius_prime (frobenius_prime_pair_holds o)
 theorem auxiliary_base_fact (_o : AssemblyInputs) : PureShimura2.PadicFrobeniusLift.CoordinateDenominatorBound :=
   PureShimura2.PadicFrobeniusLift.sum_product_of_injective_placement
 theorem top_base_fact (_o : AssemblyInputs) : PureShimura2.Top.affineSubspaceLiftFromInputs :=
@@ -1251,5 +1251,5 @@ theorem zilber_pink_reduction2 (o : AssemblyInputs) : ZilberPinkReduction.Adapte
 theorem algebraic_size_bounds_of_inputs (o : AssemblyInputs) : ZilberPinkReduction.hMulLe17 :=
   Nonempty.elim (zilber_pink_reduction2 o) fun S => ZilberPinkReduction.special_closure_of_analytic_curve (S := S) (translation_size_consequence o) (lie_frame_derived o) (bounded_frobenius_prime_of_zilber_pink o) (auxiliary_base_fact o) (dimension_top_assembly o) (translation_invariant_size_bound o) (lattice_model_main3 o S)
 
-theorem special_closure_of_analytic_curve (h : AnalyticNumberTheoryInputs.OrthogonalToBoth) : PureShimura2.maximalAtypicalFinite := algebraic_size_bounds_of_inputs ⟨h.finite_coord_valuations_below_one, h.ch⟩ ()
+theorem special_closure_of_analytic_curve (h : AnalyticNumberTheoryInputs.ZetaAndFrobeniusBounds) : PureShimura2.maximalAtypicalFinite := algebraic_size_bounds_of_inputs ⟨h.zeroFreeRegion, h.ch⟩ ()
 end AbelianFinitenessAssembly

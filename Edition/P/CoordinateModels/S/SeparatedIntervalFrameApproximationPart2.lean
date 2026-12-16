@@ -2,6 +2,18 @@
 Defines a frame approximation property for combination systems over finite sets of
 separated intervals and proves existence, transfer along cores, and a separated scale
 approximation from degree estimates.
+
+In separated_approx_of_degree_estimates, the tower lemma supplies one exponent c
+for all levels before the scale J and the interval centres are chosen. For each
+large enough b the conclusion uses the same C in two places. Taking C at least
+10 * ((n + 4) * C₀ + 21) makes C * log J ≤ z strong enough to apply the lift
+at scale (J, l). Taking C at least b * c absorbs its additive error because
+l ^ c ≤ ((log J) ^ b) ^ c = (log J) ^ (b * c). The maximum meets both needs.
+
+The combination systems are chosen for all eligible primes before l, j and L.
+Only then does the proof take the site at l from each system to form the
+structural data for the lift. The witness y and exceptional primes can depend
+on this later choice.
 -/
 
 module

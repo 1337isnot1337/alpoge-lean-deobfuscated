@@ -245,7 +245,7 @@ def SumProductImpliesManyFold : Prop := SumProduct2 → IteratedSumProduct
 structure CoreInputs : Prop where
   finite_entropy_laws : EntropyBasics
   small_entropy_summand_recovery : SmallEntropyFromBasics
-  cond_entropy_bound_of_sq_sum : CollisionBoundFromBasics
+  cond_entropy_bound_of_copy_disagreement : CollisionBoundFromBasics
   hInput22 : CopyBoundFromParts
   hSpread2 : SpreadFromBasics
   event_bound_of_cond_entropy : GuessingFromBasics
@@ -271,7 +271,7 @@ structure CoreInputs : Prop where
   hSumProduct : SumProductImpliesManyFold
 
 theorem CoreInputs.core4 (s : CoreInputs) : Core :=
-  s.entropyAssembly s.finite_entropy_laws (s.hInput22 (s.small_entropy_summand_recovery s.finite_entropy_laws) (s.cond_entropy_bound_of_sq_sum s.finite_entropy_laws))
+  s.entropyAssembly s.finite_entropy_laws (s.hInput22 (s.small_entropy_summand_recovery s.finite_entropy_laws) (s.cond_entropy_bound_of_copy_disagreement s.finite_entropy_laws))
     (s.hSpread2 s.finite_entropy_laws) (s.event_bound_of_cond_entropy s.finite_entropy_laws) (s.dyadicCountingStep s.finite_entropy_laws s.complex_dyadic_counting_bound) s.exists_stable_state_of_small_growth
     s.sum_product_state_decomposition s.count
     (s.hStuckAssembly s.finite_entropy_laws (s.hSpread2 s.finite_entropy_laws) (s.event_bound_of_cond_entropy s.finite_entropy_laws) s.hSpreadBad s.hNearPairMass s.local_concentration_of_stuck)

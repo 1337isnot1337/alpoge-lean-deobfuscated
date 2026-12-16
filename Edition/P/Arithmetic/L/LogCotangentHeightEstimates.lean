@@ -56,7 +56,7 @@ theorem seven_jump_approximation_bound :
     (bounded_generic_lift_reduction _ _ (jump_iterate_step_bounded 5 6) (jump_iterate_property 5))
     (derive_generic_point_size_bound closed_subgroup_structure _ _ (jump_iterate_step_bounded 1 5).1 (bounded_generic_lift_reduction _ _ (jump_iterate_step_bounded 1 5) (jump_iterate_property 1)))
     (bounded_data_of_derivation_field (derivation_field_of_no_exact_forms exact_log_form_combination_vanishes) _ _ (jump_iterate_step_bounded 1 5) (jump_iterate_property 1)) (bounded_integral_approximation_of_jump_iterate 5 (by norm_num))
-    (exceptional_size_transfer_holds _ _ (jump_iterate_step_bounded 1 5) (jump_iterate_property 1)) (bounded_algebraic_size_count _ _ (jump_iterate_step_bounded 1 5) (jump_iterate_property 1))
+    (specialised_coordinate_height_bound_of_quantitative_inputs _ _ (jump_iterate_step_bounded 1 5) (jump_iterate_property 1)) (bounded_algebraic_size_count _ _ (jump_iterate_step_bounded 1 5) (jump_iterate_property 1))
     (homogeneous_local_height_after_four 5 (by norm_num))
 
 theorem regularity_of_empty_labels : EmptyBoundaryDerivativeRegularity := regularity_of_determined_frame subgroup_structure_and_steps

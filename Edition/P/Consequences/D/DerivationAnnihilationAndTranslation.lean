@@ -1,7 +1,7 @@
 /- Reading edition
-Constructs a common field supporting independent automorphisms and uses derivation
-expansions to prove that certain translations fix points whose coordinates satisfy
-annihilation conditions.
+An automorphism sends a generating point Z to a translate of Z. Prove it fixes
+Ψ when the specified derivations annihilate the normalized coordinates of Ψ.
+Extend the automorphisms to a common field and expand derivations in a basis.
 -/
 
 module

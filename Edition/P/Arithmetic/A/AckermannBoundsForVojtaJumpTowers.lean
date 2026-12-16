@@ -68,7 +68,7 @@ theorem tower_final_bound_of_jump_bound {A : ℕ → ℕ} (h : IteratedLift 1 (A
       (lift_growth_stabilizer_bound specialisation_diff_stabilizer uses_steps_of_subgroup_condition _ _ (jump_iterate_step_bounded 2 3) (jump_iterate_property 2) (bounded_specialisation_holds _ _ (jump_iterate_step_bounded 1 2))) log_cotangent_bound_three_jumps)
     (s.towerInit _ _ (jump_iterate_step_bounded 8 9) (conjugate_bound_eighth_jump s) unconditional_bound_eighth_jump)
     (bounded_data_of_derivation_field (derivation_field_of_no_exact_forms exact_log_form_combination_vanishes) _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1)) (bounded_integral_approximation_of_jump_iterate 9 (by norm_num))
-    (valuative_chart_bound_holds _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1)) (good_bound_of_iterated_jump s 9) (exceptional_size_transfer_holds _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1))
+    (valuative_chart_bound_holds _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1)) (good_bound_of_iterated_jump s 9) (specialised_coordinate_height_bound_of_quantitative_inputs _ _ (jump_iterate_step_bounded 1 9) (jump_iterate_property 1))
     (lift_discriminant_bound _ _ (jump_iterate_step_bounded 1 9))
 
 end ArithmeticCore.VojtaJumpTower

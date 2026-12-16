@@ -9,7 +9,7 @@ import P.SpecialSubvarieties.A.AnalyticInputObligationDischarge
 import P.Siegel.E.EffectiveExponentAssembly
 
 namespace PureShimuraBounds2.J
-theorem to_combined_input (h : AnalyticNumberTheoryHypotheses.OrthogonalToBoth) : FinitenessBranchBridge.Hypotheses := ⟨h.to_combined_input.finite_coord_valuations_below_one, h.to_combined_input.ch⟩
-theorem abs2 (h : AnalyticNumberTheoryHypotheses.OrthogonalToBoth) : X.uniformTraceDescentCondition := fun _ b =>
+theorem to_combined_input (h : AnalyticNumberTheoryHypotheses.ExplicitZetaAndFrobeniusBounds) : FinitenessBranchBridge.Hypotheses := ⟨h.to_combined_input.zeroFreeRegion, h.to_combined_input.ch⟩
+theorem abs2 (h : AnalyticNumberTheoryHypotheses.ExplicitZetaAndFrobeniusBounds) : X.uniformTraceDescentCondition := fun _ b =>
   ⟨b, ⟨24, le_trans (by decide) b, h.ch⟩, 2, le_trans (by decide) b, fun k _ _ => Siegel2.ValuationGaloisDescent.DiscriminantPrimeFactorBound.P.hKRate k⟩
 end PureShimuraBounds2.J

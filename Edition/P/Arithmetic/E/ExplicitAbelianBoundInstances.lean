@@ -51,7 +51,7 @@ theorem squares_definable_of_rigidity :
 
 theorem products_definable_of_rigidity :
     ProductDefinable (max (HomogeneousMap.polynomialRigidityBound DerivedPolynomialBounds.sharpLevelConstant 2) 2) :=
-  square_sequence_bound_of_rigidity _ DerivedPolynomialBounds.eventual_consecutive_squares
+  product_definable_of_square_sequence_rigidity _ DerivedPolynomialBounds.eventual_consecutive_squares
 
 theorem generalized_fermat_bound :
     GeneralizedFermatBound (fermatExponentConst ImportedConstants.abcVariantConstant UniformDegreeBound2.ExplicitInequalities2.sexticDegreeBound

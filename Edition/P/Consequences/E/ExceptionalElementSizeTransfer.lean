@@ -1,6 +1,6 @@
 /- Reading edition
-Uses preservation of exceptional elements under algebra maps and monotonicity of algebraic
-size to establish a bound for a lifted growth function.
+Choose independent coordinates and distinguish the empty and nonempty cases. Produce a bounded integer polynomial nonzero at
+the original coordinates, then bound the sum of heights at admissible number field specializations where it stays nonzero.
 -/
 
 module
@@ -46,7 +46,7 @@ private theorem exceptional_singleton_algebra_map {A B : Type} [CommRing A] [Com
   have : (fun _ : Unit => algebraMap A B t) = algebraMap A B ∘ fun _ : Unit => t := rfl
   rw [this, MvPolynomial.aeval_algebraMap_apply, hHNe9, map_zero]
 
-theorem exceptional_size_transfer_holds : CoordinateHeightReduction := by
+theorem specialised_coordinate_height_bound_of_quantitative_inputs : CoordinateHeightReduction := by
   intro G G' hIndexJ hT S g θ hS C _ _ _ _ _ a N p u n o y lam w hN hg hu hProp1 hProp2 hy hProp3 W
   classical
   have hGrowth9 := hIndexJ.1

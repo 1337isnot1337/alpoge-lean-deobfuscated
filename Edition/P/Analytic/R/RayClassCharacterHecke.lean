@@ -23,8 +23,8 @@ noncomputable def rayCharacterToHecke (hm : m ≠ ⊥) [Finite (RayNormQuotient 
     HeckeCharacter K where
   toFun := idealCharacterOrZero χ
   modulus := m
-  supportSet2 := characterSigns χ
-  mapBot := hm
+  realSignPlaces := characterSigns χ
+  modulus_ne_bot := hm
   map_top := characterArithmetic_top χ
   map_mul := characterArithmetic_mul χ
   norm_le_one := norm_characterArithmetic_le_one χ

@@ -24,8 +24,8 @@ variable (K) in
 def trivialValue : HeckeCharacter K where
   toFun _ := 1
   modulus := ⊤
-  supportSet2 := ∅
-  mapBot := top_ne_bot
+  realSignPlaces := ∅
+  modulus_ne_bot := top_ne_bot
   map_top := rfl
   map_mul _ _ := (mul_one 1).symm
   norm_le_one _ := by simp

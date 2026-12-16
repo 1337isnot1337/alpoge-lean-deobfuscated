@@ -51,7 +51,7 @@ theorem norm_averageFrobeniusValue_le (φ : Gal(M/F) → ℂ) {C : ℝ} (hC : 0 
 
 variable [IsGalois F M]
 
-theorem kernel_membership_of_pairs (ψ : Gal(M/F) →* ℂˣ) (c : HeckeCharacter F) (hc : matchesAtFinitePrimes ψ c) (hP : c.isPrincipal2)
+theorem kernel_membership_of_pairs (ψ : Gal(M/F) →* ℂˣ) (c : HeckeCharacter F) (hc : matchesAtFinitePrimes ψ c) (hP : c.IsPrincipalCharacter)
     (v : HeightOneSpectrum (𝓞 F)) (hWitness : IsCoprime v.asIdeal c.modulus) (j : ℕ) (hj : 1 ≤ j) :
     ∀ x ∈ frobeniusPrimePairs (L := M) v j, ψ x.2 = 1 := by
   have hloc := LocalFactors.average_frob_eq_hecke_char_pow ψ c hc v j hj
@@ -88,7 +88,7 @@ theorem norm_sectionMassDefect_le (H : Subgroup Gal(M/F)) (g : Gal(M/F)) : ‖su
 
 theorem finite_noncoprime_places (c : HeckeCharacter F) :
     {v : HeightOneSpectrum (𝓞 F) | ¬ IsCoprime v.asIdeal c.modulus}.Finite := by
-  refine (Ideal.finite_factors c.mapBot).subset fun v hWitness => ?_
+  refine (Ideal.finite_factors c.modulus_ne_bot).subset fun v hWitness => ?_
   simp only [Set.mem_setOf_eq] at hWitness ⊢
   rw [Ideal.isCoprime_iff_sup_eq] at hWitness
   rw [Ideal.dvd_iff_le]
@@ -100,7 +100,7 @@ theorem two_le_place_absNorm (v : HeightOneSpectrum (𝓞 F)) : 2 ≤ Ideal.absN
   omega
 
 theorem averageFrobenius_defect_zero (ψ : Gal(M/F) →* ℂˣ) (c : HeckeCharacter F) (hc : matchesAtFinitePrimes ψ c)
-    (hP : c.isPrincipal2) (v : HeightOneSpectrum (𝓞 F)) (hWitness : IsCoprime v.asIdeal c.modulus)
+    (hP : c.IsPrincipalCharacter) (v : HeightOneSpectrum (𝓞 F)) (hWitness : IsCoprime v.asIdeal c.modulus)
     (j : ℕ) (hj : 1 ≤ j) : averageFrobeniusValue (subgroupIndicatorSubIndex ψ.ker) v j = 0 := by
   unfold averageFrobeniusValue
   rw [finsum_mem_eq_zero_of_forall_eq_zero fun x hx => by
@@ -124,7 +124,7 @@ theorem norm_prime_power_term_le (v : HeightOneSpectrum (𝓞 F)) (j : ℕ) {s :
     _ = (1 / 2 : ℝ) ^ j := by rw [Real.rpow_natCast, one_div, inv_pow]
 
 theorem exists_log_bound_of_principal (ψ : Gal(M/F) →* ℂˣ) (c : HeckeCharacter F) (hc : matchesAtFinitePrimes ψ c)
-    (hP : c.isPrincipal2) : ∃ C : ℝ, ∀ s : ℂ, 1 < s.re → ‖artinLogSeries (subgroupIndicatorSubIndex ψ.ker) s‖ ≤ C := by
+    (hP : c.IsPrincipalCharacter) : ∃ C : ℝ, ∀ s : ℂ, 1 < s.re → ‖artinLogSeries (subgroupIndicatorSubIndex ψ.ker) s‖ ≤ C := by
   classical
   obtain ⟨S, hS⟩ : ∃ S : Finset (HeightOneSpectrum (𝓞 F)),
       S = (finite_noncoprime_places c).toFinset := ⟨_, rfl⟩
@@ -249,7 +249,7 @@ open NumberField
 
 theorem character_trivial_of_principal {F M : Type} [Field F] [NumberField F] [Field M] [NumberField M]
     [Algebra F M] [IsGalois F M] (ψ : Gal(M/F) →* ℂˣ) (c : HeckeCharacter F) (hc : matchesAtFinitePrimes ψ c)
-    (hP : c.isPrincipal2) : ψ = 1 := by
+    (hP : c.IsPrincipalCharacter) : ψ = 1 := by
   obtain ⟨C, hC⟩ := PrincipalHeckeTriviality.exists_log_bound_of_principal ψ c hc hP
   have hidx : ψ.ker.index ≤ 1 := by
     refine PrincipalHeckeTriviality.power_le_one_of_zeta_domination F (IntermediateField.fixedField ψ.ker) ψ.ker.index

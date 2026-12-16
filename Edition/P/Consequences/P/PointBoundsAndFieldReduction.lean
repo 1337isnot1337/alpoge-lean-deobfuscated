@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a point bound hypothesis with three auxiliary results to derive a logarithmic
-cotangent conclusion involving points and field extensions.
+Use descent of weighted logarithmic forms to find a point over the intermediate field with values matching a positive multiple
+of the original ones. Combine the integral difference, lift and translate cover hypotheses to descend integral differentials.
 -/
 
 module
@@ -13,15 +13,15 @@ noncomputable section
 namespace ArithmeticResults.LogCotangent2
 open Module MvPolynomial
 
-theorem field_reduction_of_point_bounds : DifferentialDescentStatement := by
-  intro pointBoundsFromUniform isInternal SL threeBallBound k _ _ r ι ρ hρ ω G homogeneousEqSpan schemeCriterion E C K _ _ _ _ _ _ _ _ _ _ _ _ _ o ξ hξ hK hC m p e lam he hLamBound hBasisMem
+theorem integral_differential_descent_of_form_combination_descent : DifferentialDescentStatement := by
+  intro descendForms transferDifference SL translateCover k _ _ r ι ρ hρ ω G homogeneousEqSpan schemeCriterion E C K _ _ _ _ _ _ _ _ _ _ _ _ _ o ξ hξ hK hC m p e lam he hLamBound hBasisMem
   classical
   haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap k E).injective
   haveI : CharZero K := charZero_of_injective_algebraMap (algebraMap k K).injective
   haveI : IsScalarTower k C K := IsScalarTower.of_algebraMap_eq fun x => by
     rw [IsScalarTower.algebraMap_apply k E K, IsScalarTower.algebraMap_apply E C K,
       ← IsScalarTower.algebraMap_apply k E C]
-  obtain ⟨n, chartIndex, constantCoords, hn, hPsiEq, hψ⟩ := pointBoundsFromUniform k r ι ρ hρ ω G schemeCriterion E C K o ξ hξ hK hC p lam hLamBound
+  obtain ⟨n, chartIndex, constantCoords, hn, hPsiEq, hψ⟩ := descendForms k r ι ρ hρ ω G schemeCriterion E C K o ξ hξ hK hC p lam hLamBound
   obtain ⟨P, hP⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hξ.2.2 ⟨o, hξ.1, by rw [hξ.2.1]; exact one_ne_zero⟩
   obtain ⟨ψ, hPsiSpec⟩ := importedLogForms.RationalPoint2.exists_point_of_equations (ω := ω) hρ hPsiEq.2.2
     ⟨chartIndex, hPsiEq.1, by rw [hPsiEq.2.1]; exact one_ne_zero⟩
@@ -87,7 +87,7 @@ theorem field_reduction_of_point_bounds : DifferentialDescentStatement := by
     refine hB.trans ?_
     rw [hValueScale, hValueScale, hValueZero, hvSpec a, mul_zero, sub_zero, nsmul_eq_mul]
     field_simp
-  obtain ⟨K₀, _, _, _, _, hKZeroProp, ζ, hζ, hZetaProp, hcov⟩ := threeBallBound k r ι ρ hρ ω G E K o ξ (P : G.RationalPoint2 K) hξ hP hK
+  obtain ⟨K₀, _, _, _, _, hKZeroProp, ζ, hζ, hZetaProp, hcov⟩ := translateCover k r ι ρ hρ ω G E K o ξ (P : G.RationalPoint2 K) hξ hP hK
   obtain ⟨q, hq, hqSpec⟩ := SL k r ι ρ hρ ω G homogeneousEqSpan E K K₀ m p e lam he repIndex β hβ hLamSum hExistsDeriv hKZeroProp ζ hζ hZetaProp
   obtain ⟨N, s, x, hx, hint⟩ := hcov q hq
   have hxc : ∀ j, ω.InChart2 hKZeroProp (x j) := fun j => by
@@ -127,7 +127,7 @@ theorem field_reduction_of_point_bounds : DifferentialDescentStatement := by
       simp only [Derivation.coe_restrictScalars] at this
       rw [← hLamBound v i]
       exact Finset.sum_congr rfl fun a _ => by rw [this a]
-    obtain ⟨nn, o', y, hnn, hy, hIntegral40, hValueEq6⟩ := DifferentialDescentStatement.exists_const_point_value_integral hρ G homogeneousEqSpan isInternal hC lam hxv
+    obtain ⟨nn, o', y, hnn, hy, hIntegral40, hValueEq6⟩ := DifferentialDescentStatement.exists_const_point_value_integral hρ G homogeneousEqSpan transferDifference hC lam hxv
       (aeval (x j) q) hη (fun O h1 h2 h3 => hEtaProp O h1 h2 (by rwa [hAevalEq])) hEtaSpec
     refine ⟨nn, o', y, hnn, hy, fun D D' hDerivEq i => ?_, hValueEq6⟩
     rw [hIntegral40 D D' hDerivEq i]

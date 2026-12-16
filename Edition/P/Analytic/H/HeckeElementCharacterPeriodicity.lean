@@ -41,7 +41,7 @@ private theorem elementCharacter_eq_one_of_modulus_top (c : HeckeCharacter K) (h
     elementCharacter c a = 1 := by
   by_cases ha : a = 0
   · simp [elementCharacter, ha, htop]
-  · have h1 : c.toFun (span {a}) = realPlaceSignProduct c.supportSet2 (a : K) := by
+  · have h1 : c.toFun (span {a}) = realPlaceSignProduct c.realSignPlaces (a : K) := by
       rw [c.map_span a ha (by rw [htop]; exact Submodule.mem_top)]
       rfl
     have ha' : (a : K) ≠ 0 := by exact_mod_cast ha
@@ -70,7 +70,7 @@ private theorem elementCharacter_eq_zero_of_mem_modulus (c : HeckeCharacter K) (
 open Ideal in
 private theorem elementCharacter_eq_one_of_sub_one_mem (c : HeckeCharacter K) {x : 𝓞 K} (hx : x ≠ 0)
     (h : x - 1 ∈ c.modulus) : elementCharacter c x = 1 := by
-  have h1 : c.toFun (span {x}) = realPlaceSignProduct c.supportSet2 (x : K) := by
+  have h1 : c.toFun (span {x}) = realPlaceSignProduct c.realSignPlaces (x : K) := by
     rw [c.map_span x hx h]
     rfl
   have hx' : (x : K) ≠ 0 := by exact_mod_cast hx

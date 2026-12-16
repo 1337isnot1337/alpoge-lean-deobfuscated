@@ -11,6 +11,6 @@ import P.Analytic.D.DedekindZetaEntireFunctionalEquation
 
 namespace Deduction2
 
-theorem base_analytic_result : dedekindZetaFunctionalEquation := fun K _ _ ↦ HeckeAnalysis.exists_entire_dedekind_xi K
+theorem dedekind_zeta_functional_equation : dedekindZetaFunctionalEquation := fun K _ _ ↦ HeckeAnalysis.exists_entire_dedekind_xi K
 
 end Deduction2

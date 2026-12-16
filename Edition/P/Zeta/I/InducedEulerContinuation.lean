@@ -42,8 +42,8 @@ private theorem lseries_residue_vanishes {K : Type} [Field K] [NumberField K] (c
     f 1 = 0 := by
   have hInvDifferentiable : Differentiable ℂ fun s => (c.archimedeanGammaFactor2 s)⁻¹ := by
     have h : (fun s => (c.archimedeanGammaFactor2 s)⁻¹) = fun s =>
-        ((Complex.Gammaℝ s)⁻¹) ^ (NumberField.InfinitePlace.nrRealPlaces K - c.supportSet2.card) *
-          ((Complex.Gammaℝ (s + 1))⁻¹) ^ c.supportSet2.card *
+        ((Complex.Gammaℝ s)⁻¹) ^ (NumberField.InfinitePlace.nrRealPlaces K - c.realSignPlaces.card) *
+          ((Complex.Gammaℝ (s + 1))⁻¹) ^ c.realSignPlaces.card *
           ((Complex.Gammaℂ s)⁻¹) ^ NumberField.InfinitePlace.nrComplexPlaces K := by
       funext s
       simp only [HeckeCharacter.archimedeanGammaFactor2, mul_inv, inv_pow]
@@ -161,7 +161,7 @@ theorem exists_entire_induced_euler (hH : heckeAnalyticContinuation) (hR : galoi
   by_cases hψ : ψ = 1
   · refine ⟨f, hfd, fun s hs => ?_, C, B, hfb⟩
     rw [hfeq s hs, hL s hs, trivialIndicator, if_pos hψ, pow_one]
-  · have hnp : ¬ c.isPrincipal2 := by
+  · have hnp : ¬ c.IsPrincipalCharacter := by
       intro hP
       apply hψ
       have h1 := character_trivial_of_principal ψ' c hrc hP

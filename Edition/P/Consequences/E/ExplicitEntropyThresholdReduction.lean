@@ -53,7 +53,7 @@ private lemma entropy_error_le_exp_bound (ε : ℝ) (hε : 0 < ε) (hEpsLe14 : �
 theorem entropy_estimate_exp_threshold (ε : ℝ) (hε : 0 < ε) (hEpsLe14 : ε ≤ 1) :
     CopyEntropyBound ε (ε ^ 2 * Real.exp (-22 / ε) / 100) := by
   have hEntropyLaws : SmallEntropyCopyBound := small_entropy_summand_recovery finite_entropy_laws
-  have hCollision : CopyCollisionBound := cond_entropy_bound_of_sq_sum finite_entropy_laws
+  have hCollision : CopyCollisionBound := cond_entropy_bound_of_copy_disagreement finite_entropy_laws
   unfold CopyEntropyBound
   set κ : ℝ := ε ^ 2 * Real.exp (-22 / ε) / 100 with hκ
   have hExpPos4 : 0 < Real.exp (-22 / ε) := Real.exp_pos _

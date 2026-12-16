@@ -36,7 +36,7 @@ noncomputable section
 open scoped Classical in
 def HeckeCharacter.satisfiesGRH {K : Type*} [Field K] [NumberField K] (c : HeckeCharacter K) : Prop :=
   ∃ f : ℂ → ℂ, Differentiable ℂ f ∧
-    (∀ s : ℂ, 1 < s.re → f s = (if c.isPrincipal2 then s - 1 else 1) * c.lSeries s) ∧
+    (∀ s : ℂ, 1 < s.re → f s = (if c.IsPrincipalCharacter then s - 1 else 1) * c.lSeries s) ∧
     ∀ s : ℂ, 0 < s.re → f s = 0 → s.re = 1 / 2
 
 def heckeGRH : Prop :=

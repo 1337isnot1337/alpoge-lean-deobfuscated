@@ -27,7 +27,7 @@ variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algeb
   [IsGalois K L]
 
 theorem realizing_character_not_principal (hr : galoisCharacterRealization) (hab : ∀ a b : Gal(L/K), a * b = b * a)
-    {ψ : Gal(L/K) →* ℂˣ} (hψ : ψ ≠ 1) : ¬ (realizingHeckeCharacter hr ψ).isPrincipal2 := by
+    {ψ : Gal(L/K) →* ℂˣ} (hψ : ψ ≠ 1) : ¬ (realizingHeckeCharacter hr ψ).IsPrincipalCharacter := by
   classical
   intro hP
   set N : Subgroup Gal(L/K) := ψ.ker with hN

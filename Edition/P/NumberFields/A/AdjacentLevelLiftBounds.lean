@@ -1,7 +1,7 @@
 /- Reading edition
-Proves parameter bounds for lifting data, logarithmic control of the convolution size, and
-lifts combining or dropping adjacent level copies, which together establish the lift
-doubling step.
+Combine lifts at adjacent levels and control the logarithm of ⌊exp(z/2)⌋
+to prove the doubling step. The second part establishes the shear
+identities for frames by computing the action on coordinate rows.
 -/
 
 import P.NumberFields.P.ProofStepStatementRegistryCopy

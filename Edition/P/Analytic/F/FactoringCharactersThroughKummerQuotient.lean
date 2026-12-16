@@ -3,7 +3,7 @@ P.M86045 · When does a Hecke character factor through a Kummer quotient?
 
 In project-zeros, let n, k : ℕ, let S : Finset (Ideal (𝓞 K)) consist of maximal ideals (hS), and
 assume HasSupportedIdealRepresentatives K (· ∈ S) (P.M51919, line 39). Let d : HeckeCharacter K
-(P.M33870, line 18) satisfy: (i) d.supportSet2 = ∅ (so d((a)) = 1 whenever a ≠ 0 and
+(P.M33870, line 18) satisfy: (i) d.realSignPlaces = ∅ (so d((a)) = 1 whenever a ≠ 0 and
 a − 1 ∈ d.modulus, with no sign factor at real places), (ii) every maximal p with d.modulus ≤ p
 lies in S (hsupp), (iii) primeMultiplicity K d.modulus p ≤ k for every p ∈ S (hk; P.M51919, line
 43), and (iv) d.toFun I ^ n = 1 for every nonzero ideal I coprime to d.modulus (hd). No positivity
@@ -38,7 +38,7 @@ IsRayClassRepresentation K n S k ρ (P.M63431, lines 29–33) and every I ≠ �
    w ∉ p and w − s ∈ p^k for all p ∈ S, so w − s ∈ d.modulus by mem_modulus_of_mem_pow_all (lines
    227–254). Pick a ≠ 0 with s · a − 1 ∈ d.modulus (if the Bezout coefficient is 0, then
    1 ∈ d.modulus and a = 1 works, lines 255–267); then w · a − 1 ∈ d.modulus too. Using d.map_span
-   and d.supportSet2 = ∅, d((w)) · d((a)) = 1 = d((s)) · d((a)), so d((w)) = d((s)) and δ γ = 1
+   and d.realSignPlaces = ∅, d((w)) · d((a)) = 1 = d((s)) · d((a)), so d((w)) = d((s)) and δ γ = 1
    (lines 268–295). For u ∈ sUnitSubgroup K S (lines 296–333), write u = r / s and split
    (r) = Ar · Br, (s) = As · Bs; at every maximal q ∉ S, writing u = x / y with x, y ∉ q gives
    r · y = s · x, so Br and Bs have equal factor counts at all maximal ideals, whence Br = Bs and
@@ -50,7 +50,7 @@ IsRayClassRepresentation K n S k ρ (P.M63431, lines 29–33) and every I ≠ �
    gives Ba · I = Bb, and cancelling d.toFun Ba ≠ 0 yields d.toFun I.
 
 Sanity check: take K = ℚ, n = 2, S = {(5)}, k = 1, and d((m)) = (|m|/5) (Legendre symbol mod 5,
-d.modulus = (5), d.supportSet2 = ∅ since (−1/5) = 1 so a ≡ 1 mod 5 gives (|a|/5) = 1 for both
+d.modulus = (5), d.realSignPlaces = ∅ since (−1/5) = 1 so a ≡ 1 mod 5 gives (|a|/5) = 1 for both
 signs of a). For I = (3), using (2)(3) = (6)(1) (a = 2, b = 6, J = (1), u = 3) gives Ba = (2),
 Bb = (6), Ba · I = Bb, and θ(3) = d((6)) / d((2)) = 1 / (−1) = −1 = d((3)); using (5)(3) = (3)(5)
 (u = 3/5) gives Ba = (1), Bb = (3), and θ(3/5) = (−1) / 1 = −1.
@@ -175,7 +175,7 @@ end Aux
 variable {K : Type} [Field K] [NumberField K]
 
 theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K))) (k : ℕ) (hS : ∀ p ∈ S, p.IsMaximal)
-    (hSupported11 : RayNormReciprocity.NormIndex.HasSupportedIdealRepresentatives K (· ∈ S)) (d : HeckeCharacter K) (hSupportEmpty : d.supportSet2 = ∅)
+    (hSupported11 : RayNormReciprocity.NormIndex.HasSupportedIdealRepresentatives K (· ∈ S)) (d : HeckeCharacter K) (hSupportEmpty : d.realSignPlaces = ∅)
     (hsupp : ∀ p : Ideal (𝓞 K), p.IsMaximal → d.modulus ≤ p → p ∈ S)
     (hk : ∀ p ∈ S, RayNormReciprocity.NormIndex.primeMultiplicity K d.modulus p ≤ k)
     (hd : ∀ I : Ideal (𝓞 K), I ≠ ⊥ → IsCoprime I d.modulus → d.toFun I ^ n = 1) :
@@ -311,7 +311,7 @@ theorem heckeCharacter_apply_eq_of_coprime (n : ℕ) (S : Finset (Ideal (𝓞 K)
         rcases Ideal.IsPrime.mem_pow_mul p h1 with h | h
         exacts [h, absurd h (hyf p hp)]
       have hDiffMem : w - s ∈ d.modulus :=
-        mem_modulus_of_mem_pow_all S k d.modulus d.mapBot hsupp hk _ hDiffMemAllPow
+        mem_modulus_of_mem_pow_all S k d.modulus d.modulus_ne_bot hsupp hk _ hDiffMemAllPow
       obtain ⟨a, ha0, ha⟩ : ∃ a : 𝓞 K, a ≠ 0 ∧ s * a - 1 ∈ d.modulus := by
         have hc := hcop _ (hSpanAvoids s hsS)
         rw [Ideal.isCoprime_iff_sup_eq, Ideal.eq_top_iff_one, Submodule.mem_sup] at hc

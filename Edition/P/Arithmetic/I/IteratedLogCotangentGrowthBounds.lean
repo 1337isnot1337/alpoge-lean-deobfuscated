@@ -60,6 +60,6 @@ theorem log_cotangent_bound_ten_jumps : BoundaryFreeCosetHeightBound (Arithmetic
       (lift_growth_stabilizer_bound specialisation_diff_stabilizer uses_steps_of_subgroup_condition _ _ (jump_iterate_step_bounded 2 3) (jump_iterate_property 2) (bounded_specialisation_holds _ _ (jump_iterate_step_bounded 1 2))) log_cotangent_bound_three_jumps)
     (lift_bound_using_cyclic_bezout _ _ (jump_iterate_step_bounded 7 8) local_subgroup_bound_seven_jumps unconditional_bound_eighth_jump)
     (bounded_data_of_derivation_field (derivation_field_of_no_exact_forms exact_log_form_combination_vanishes) _ _ (jump_iterate_step_bounded 1 8) (jump_iterate_property 1)) (bounded_integral_approximation_of_jump_iterate 8 (by norm_num))
-    (exceptional_size_transfer_holds _ _ (jump_iterate_step_bounded 1 8) (jump_iterate_property 1)) (lift_discriminant_bound _ _ (jump_iterate_step_bounded 1 8))
+    (specialised_coordinate_height_bound_of_quantitative_inputs _ _ (jump_iterate_step_bounded 1 8) (jump_iterate_property 1)) (lift_discriminant_bound _ _ (jump_iterate_step_bounded 1 8))
 
 end ArithmeticCore.Effective.LogCotangent2

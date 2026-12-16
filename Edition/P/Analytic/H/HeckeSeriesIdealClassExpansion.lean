@@ -28,7 +28,7 @@ theorem hecke_series_eq_class_sum (c : HeckeCharacter K) {ι : Type*} [Fintype �
     c.lSeries s = ((Units.torsionOrder K : ℕ) : ℂ)⁻¹ *
       ∑ i, ((Ideal.absNorm (J i : Ideal (𝓞 K)) : ℕ) : ℂ) ^ s *
         weightedConeSeries (((J i : Ideal (𝓞 K)) : FractionalIdeal (𝓞 K)⁰ K) : Set K)
-          (fun x ↦ scaledElementChar c (J i) x * realPlaceSignProduct c.supportSet2 x) s := by
+          (fun x ↦ scaledElementChar c (J i) x * realPlaceSignProduct c.realSignPlaces x) s := by
   classical
   set w : ℂ := ((Units.torsionOrder K : ℕ) : ℂ) with hw
   have hw0 : w ≠ 0 := by
@@ -41,7 +41,7 @@ theorem hecke_series_eq_class_sum (c : HeckeCharacter K) {ι : Type*} [Fintype �
             ((Ideal.absNorm ((I : (Ideal (𝓞 K))⁰) : Ideal (𝓞 K)) : ℕ) : ℂ) ^ (-s) =
         w⁻¹ * (((Ideal.absNorm (J : Ideal (𝓞 K)) : ℕ) : ℂ) ^ s *
           weightedConeSeries (((J : Ideal (𝓞 K)) : FractionalIdeal (𝓞 K)⁰ K) : Set K)
-            (fun x ↦ scaledElementChar c J x * realPlaceSignProduct c.supportSet2 x) s) := by
+            (fun x ↦ scaledElementChar c J x * realPlaceSignProduct c.realSignPlaces x) s) := by
     intro J hJNe2
     have hJNe3 : (J : Ideal (𝓞 K)) ≠ ⊥ := nonZeroDivisors.coe_ne_zero J
     have hToFunNe : c.toFun J ≠ 0 := fun h ↦ ((c.eq_zero_iff _ hJNe3).1 h) hJNe2
@@ -62,7 +62,7 @@ theorem hecke_series_eq_class_sum (c : HeckeCharacter K) {ι : Type*} [Fintype �
         cpow_neg ((Ideal.absNorm (J : Ideal (𝓞 K)) : ℕ) : ℂ)]
       field_simp
     have hW : ∀ a : 𝓞 K, a ≠ 0 →
-        (fun x ↦ scaledElementChar c J x * realPlaceSignProduct c.supportSet2 x) (a : K) =
+        (fun x ↦ scaledElementChar c J x * realPlaceSignProduct c.realSignPlaces x) (a : K) =
           (fun P ↦ c.toFun P / c.toFun J) (Ideal.span {a}) := by
       intro a ha
       simp only

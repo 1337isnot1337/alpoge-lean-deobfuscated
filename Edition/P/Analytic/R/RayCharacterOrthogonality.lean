@@ -20,7 +20,7 @@ variable {K M : Type} [Field K] [NumberField K] [Field M] [NumberField M] [Algeb
   [IsGalois K M] {m : Ideal (𝓞 K)}
 
 theorem rayCharacterToHecke_not_principal (hm : m ≠ ⊥) [Finite (RayNormQuotient K M m)] (χ : RayNormQuotient K M m →* ℂˣ)
-    (hχ : χ ≠ 1) : ¬ (rayCharacterToHecke hm χ).isPrincipal2 := by
+    (hχ : χ ≠ 1) : ¬ (rayCharacterToHecke hm χ).IsPrincipalCharacter := by
   intro hP
   obtain ⟨x, hx⟩ := DFunLike.ne_iff.mp hχ
   obtain ⟨I, hI, rfl⟩ := exists_rayClassMk_eq x

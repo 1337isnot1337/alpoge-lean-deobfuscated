@@ -32,5 +32,5 @@ theorem three_step_bound_of_parameter_data (o : Hypotheses) (S : Scheme2) (n : P
     up (frame_torsion_large_shift o) 16 900, up (frame_torsion_scheme_level o S n) 16 900, up (uniform_imported_inputs o S n) 16 900, up (period_coordinates_in_domain o) 16 900,
     up (uniform_scheme_period_bound o S n) 16 900, PureShimuraBounds2.HeightSizeComparisons.everyAtom.eventual_domain_and_chart_bounds (height_bridge_holds o), theta_chart_existence o, first_auxiliary_input o, four_input_consequence o, paired_input_consequence o,
     integral_descent_trace_bound o, integral_descent_base_case o, integral_descent_coefficient_bound o, integral_descent_denominator_bound o, directions_included o⟩
-theorem importedMixedShimuraEffectiveBound (h : AnalyticNumberTheoryHypotheses.OrthogonalToBoth) : AckermannComponentBoundsForm := (PureShimuraBounds2.exists_choice_with_source (core_implication_chain ⟨h⟩)).elim fun S n => mid (three_step_bound_of_parameter_data ⟨h⟩ S n)
+theorem importedMixedShimuraEffectiveBound (h : AnalyticNumberTheoryHypotheses.ExplicitZetaAndFrobeniusBounds) : AckermannComponentBoundsForm := (PureShimuraBounds2.exists_choice_with_source (core_implication_chain ⟨h⟩)).elim fun S n => mid (three_step_bound_of_parameter_data ⟨h⟩ S n)
 end ShimuraComponentBounds.J

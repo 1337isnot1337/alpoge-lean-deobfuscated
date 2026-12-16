@@ -21,14 +21,14 @@ variable {K : Type*} [Field K] [NumberField K]
 
 open Ideal Classical in
 noncomputable def elementCharacter (c : HeckeCharacter K) (a : 𝓞 K) : ℂ :=
-  if a = 0 then (if c.modulus = ⊤ then 1 else 0) else c.toFun (span {a}) * realPlaceSignProduct c.supportSet2 (a : K)
+  if a = 0 then (if c.modulus = ⊤ then 1 else 0) else c.toFun (span {a}) * realPlaceSignProduct c.realSignPlaces (a : K)
 
 noncomputable def averagedElementCharacter (c : HeckeCharacter K) : ℂ :=
   (Nat.card (𝓞 K ⧸ c.modulus) : ℂ)⁻¹ * ∑ᶠ x : 𝓞 K ⧸ c.modulus, elementCharacter c (Quotient.out x)
 
 open Ideal in
 private theorem toFun_span_eq_sign_of_trivial (c : HeckeCharacter K) (h : c.modulus = ⊤) {b : 𝓞 K} (hb : b ≠ 0) :
-    c.toFun (span {b}) = realPlaceSignProduct c.supportSet2 (b : K) := by
+    c.toFun (span {b}) = realPlaceSignProduct c.realSignPlaces (b : K) := by
   have hm : b - 1 ∈ c.modulus := by rw [h]; exact Submodule.mem_top
   rw [c.map_span b hb hm]
   rfl
@@ -64,7 +64,7 @@ theorem elementCharacter_mul (c : HeckeCharacter K) (a b : 𝓞 K) : elementChar
 
 open Ideal Classical in
 theorem elementCharacter_unit_mul (c : HeckeCharacter K) (ε : (𝓞 K)ˣ) (a : 𝓞 K) :
-    elementCharacter c ((ε : 𝓞 K) * a) = realPlaceSignProduct c.supportSet2 ((ε : 𝓞 K) : K) * elementCharacter c a := by
+    elementCharacter c ((ε : 𝓞 K) * a) = realPlaceSignProduct c.realSignPlaces ((ε : 𝓞 K) : K) * elementCharacter c a := by
   have he : (ε : 𝓞 K) ≠ 0 := Units.ne_zero ε
   by_cases ha : a = 0
   · subst ha
@@ -92,7 +92,7 @@ theorem norm_elementCharacter_le_one (c : HeckeCharacter K) (a : 𝓞 K) : ‖el
 
 open Ideal Classical in
 theorem toFun_span_eq_mul_sign (c : HeckeCharacter K) {a : 𝓞 K} (ha : a ≠ 0) :
-    c.toFun (span {a}) = elementCharacter c a * realPlaceSignProduct c.supportSet2 (a : K) := by
+    c.toFun (span {a}) = elementCharacter c a * realPlaceSignProduct c.realSignPlaces (a : K) := by
   simp only [elementCharacter, if_neg ha]
   rw [mul_assoc, realPlaceSignProduct_mul_self _ (coe_ne_zero_of_ne_zero3 ha), mul_one]
 

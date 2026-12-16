@@ -10,21 +10,21 @@ Uses `exists_entire_factor_removing_primes` (`w454555`, `P.M03360`),
 Main theorem: `isPrincipal_iff_of_eq_away_from` (`w008666`, source lines 91–95).
 Assumes `hhk : heckeAnalyticContinuation` (`w632576`), `c d : HeckeCharacter K`, a nonzero ideal
 `a : Ideal (𝓞 K)` (`ha : a ≠ ⊥`), and `c.toFun p = d.toFun p` for every maximal ideal `p` with
-`¬ a ≤ p`. Proves `c.isPrincipal2 ↔ d.isPrincipal2` (`v137734`). No agreement of `modulus` or
-infinite-place `supportSet2` is required. The hypothesis `ha : a ≠ ⊥` is essential: at `a = ⊥`,
+`¬ a ≤ p`. Proves `c.IsPrincipalCharacter ↔ d.IsPrincipalCharacter` (`v137734`). No agreement of `modulus` or
+infinite-place `realSignPlaces` is required. The hypothesis `ha : a ≠ ⊥` is essential: at `a = ⊥`,
 no maximal ideal satisfies `¬ ⊥ ≤ p`, making the agreement hypothesis vacuous.
 
 The equivalence follows by applying the private implication `isPrincipal_of_eq_away_from`
-(`w200585`, 17–89) in both directions. Assuming `c.isPrincipal2` and `¬ d.isPrincipal2` (21):
+(`w200585`, 17–89) in both directions. Assuming `c.IsPrincipalCharacter` and `¬ d.IsPrincipalCharacter` (21):
 1. Covering bad rational primes (22–46). Sets `T := (Ideal.absNorm (a * c.modulus)).primeFactors`.
-   Since `a ≠ ⊥` and `c.modulus ≠ ⊥` (`c.mapBot`, `w980209`), the norm is nonzero (24–26). Any
+   Since `a ≠ ⊥` and `c.modulus ≠ ⊥` (`c.modulus_ne_bot`, `w980209`), the norm is nonzero (24–26). Any
    finite prime `v` whose norm avoids all `ℓ ∈ T` satisfies `¬ a ≤ v.asIdeal` and `IsCoprime
    v.asIdeal c.modulus`, so `d.toFun v.asIdeal = c.toFun v.asIdeal = 1` (`hdEqOneAway`, `w107972`, 27–46).
 2. Matching `twistedMangoldt` and removing Euler factors (47–67). For every `n : ℕ` avoiding `T`,
    `d.twistedMangoldt n` equals `(trivialValue K).twistedMangoldt n` (47–57). Applying `P.M03360`
    to `d` and `trivialValue K` produces entire factors `factorD` and `A1` (nonzero on `0 < s.re`)
    with `factorD s * d.lSeries s = A1 s * dedekindZeta K s` for `1 < s.re` (58–67).
-3. Pole contradiction at `s = 1` (68–89). Since `¬ d.isPrincipal2`, `P.M48102` supplies an entire
+3. Pole contradiction at `s = 1` (68–89). Since `¬ d.IsPrincipalCharacter`, `P.M48102` supplies an entire
    `f` agreeing with `d.lSeries` for `1 < s.re` (68–70). Letting real `x → 1⁺`, `(x - 1) *
    (factorD x * f x)` tends to `0` by continuity (71–76), whereas `A1 x * ((x - 1) *
    dedekindZeta K x)` tends to `A1 1 * dedekindZeta_residue K` (77–86). Since `0 < (1 : ℂ).re`, `A1 1 ≠ 0`.
@@ -32,7 +32,7 @@ The equivalence follows by applying the private implication `isPrincipal_of_eq_a
 
 Small-case check: when `a = ⊤` and `c = trivialValue K` (so `c.modulus = ⊤`), `a * c.modulus = ⊤`
 has norm `1` and `T = 1.primeFactors = ∅`; `d` agrees with `1` at every maximal ideal, so
-`d.isPrincipal2` holds directly.
+`d.IsPrincipalCharacter` holds directly.
 -/
 
 import Mathlib
@@ -53,14 +53,14 @@ variable {K : Type} [Field K] [NumberField K]
 
 private theorem isPrincipal_of_eq_away_from (hhk : heckeAnalyticContinuation) (c d : HeckeCharacter K) (a : Ideal (𝓞 K))
     (ha : a ≠ ⊥) (h : ∀ p : Ideal (𝓞 K), p.IsMaximal → ¬ a ≤ p → c.toFun p = d.toFun p)
-    (hc : c.isPrincipal2) : d.isPrincipal2 := by
+    (hc : c.IsPrincipalCharacter) : d.IsPrincipalCharacter := by
   classical
   by_contra hd
   set T : Finset ℕ := (Ideal.absNorm (a * c.modulus)).primeFactors with hTDef
   have hT : ∀ ℓ ∈ T, ℓ.Prime := fun ℓ hℓ => Nat.prime_of_mem_primeFactors hℓ
   have hNormNeZero : Ideal.absNorm (a * c.modulus) ≠ 0 := by
     rw [Ne, Ideal.absNorm_eq_zero_iff]
-    exact mul_ne_zero ha c.mapBot
+    exact mul_ne_zero ha c.modulus_ne_bot
   have hdEqOneAway : ∀ v : IsDedekindDomain.HeightOneSpectrum (𝓞 K),
       (∀ ℓ ∈ T, ¬ ℓ ∣ Ideal.absNorm v.asIdeal) → d.toFun v.asIdeal = 1 := by
     intro v hvCoprimeT
@@ -127,7 +127,7 @@ private theorem isPrincipal_of_eq_away_from (hhk : heckeAnalyticContinuation) (c
 
 theorem isPrincipal_iff_of_eq_away_from (hhk : heckeAnalyticContinuation) {c d : HeckeCharacter K} (a : Ideal (𝓞 K))
     (ha : a ≠ ⊥) (h : ∀ p : Ideal (𝓞 K), p.IsMaximal → ¬ a ≤ p → c.toFun p = d.toFun p) :
-    c.isPrincipal2 ↔ d.isPrincipal2 :=
+    c.IsPrincipalCharacter ↔ d.IsPrincipalCharacter :=
   ⟨isPrincipal_of_eq_away_from hhk c d a ha h,
     isPrincipal_of_eq_away_from hhk d c a ha fun p hp hap => (h p hp hap).symm⟩
 
