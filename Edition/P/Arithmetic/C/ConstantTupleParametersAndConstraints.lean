@@ -28,7 +28,7 @@ def hRename2 (d n k s : ℕ) : ℕ := dimensionDepthBound d n (depthScaleCeiling
 def baseSet2 (k s j : ℕ) : ℝ := ((k : ℝ) ^ 2 / (3 * hEvalAux7 k) + 2) ^ (j + 1) / (growthScale k s 1 * hEvalAux7 k)
 end size_and_grid_log_bounds2
 
-def b_le_T2 (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := hRename2 (Fintype.card ι) n k s
+def vertexInputBound (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := hRename2 (Fintype.card ι) n k s
 
 abbrev AuxiliaryBounds (ι κ φ : Type) (s : ℕ) : Type := ι ⊕ κ ⊕ (Fin s × φ) ⊕ (Fin s × ι) ⊕ Unit
 noncomputable instance (priority := high) decEqInstance (ι κ φ : Type) (s : ℕ) : DecidableEq (AuxiliaryBounds ι κ φ s) :=
@@ -60,9 +60,9 @@ def baseConstraintSlots : Finset (AuxiliaryBounds ι κ φ s) :=
 variable {κ}
 
 variable (κ)
-def stageConstraint (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) :=
+def stageConstraint (i : Fin s) : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) :=
   .atom (.t (.inr (.inl i)) (stageSlots2 κ i) (errorThreshold2 k s))
-def baseConstraint : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k))) := .atom (.t (.inl ()) (baseConstraintSlots κ) (errorThreshold2 k s))
+def baseConstraint : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (vertexInputBound ι n s k))) := .atom (.t (.inl ()) (baseConstraintSlots κ) (errorThreshold2 k s))
 
 variable (ι φ s k)
 
@@ -72,7 +72,7 @@ section Local6
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 open Classical in
 def vertexInput (n : ℕ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) :
-    VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ φ s → ℤ
+    VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ φ s → ℤ
   | .inl _, _ => 0
   | .inr (.inl i), l => match l with
     | .inl m => z m

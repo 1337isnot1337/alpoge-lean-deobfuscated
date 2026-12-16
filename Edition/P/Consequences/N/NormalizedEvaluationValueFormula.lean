@@ -90,12 +90,12 @@ theorem normalized_eval_value_formula : InverseEvaluationSpecialization := by
   intro _ F K _ _ _ _ 𝓑 y H q M _ _ P j x z hx hz hDetNe60
   classical
   set W : Matrix 𝓑.Index2 𝓑.Index2 F := Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b)
-  let V : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b
+  let V : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => coordinateValue P (.inr (j c)) b
   have hs : ∀ i b, 𝓑.s b ∈ (x i).1 := fun i b =>
     mul_mem (pow_mem ((hx i).2.2 _ (Or.inl rfl)).1 _)
       ((hx i).2.2 _ (Or.inr (Or.inr (Or.inr ⟨b.1, rfl⟩)))).1
   have hEntryMem : ∀ i b,
-      mul_vec_eq_of_cm_fixed_torsion P (.inr i) b ∈ z.A ∧ z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) = residueValue (x i) (𝓑.s b) :=
+      coordinateValue P (.inr i) b ∈ z.A ∧ z.val (coordinateValue P (.inr i) b) = residueValue (x i) (𝓑.s b) :=
     fun i b => hz.mem (.inr i) (𝓑.s b) (hs i b)
   have hVW : V.map z.val = W := by
     ext b c
@@ -109,7 +109,7 @@ theorem normalized_eval_value_formula : InverseEvaluationSpecialization := by
     simp only [Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
       Finset.mem_univ, ite_true]
     exact (hinv a b).2
-  · have h := val_dotProduct z (fun b => inverseEvaluationEntry P j a b) (fun b => mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)
+  · have h := val_dotProduct z (fun b => inverseEvaluationEntry P j a b) (fun b => coordinateValue P (.inr i) b)
       (fun b => (hinv a b).1) (fun b => (hEntryMem i b).1)
     refine ⟨h.1, ?_⟩
     rw [normalizedEvaluation, h.2, basisOfMatrix_repr]

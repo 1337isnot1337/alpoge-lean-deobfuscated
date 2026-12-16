@@ -25,7 +25,7 @@ theorem base_change_witness_transfer (unitaryLieAlgebra : LatticeExpressionJoinB
   let ⟨D₁, baseIndex10, φ, z, l, a, b, e, f⟩ := unitaryLieAlgebra D c 𝔱 U R (h.hPowSevenLe sp) r
   ⟨D₁, baseIndex10, φ, z, l, (torsionUniformization_of_boundedPoint g sp ⟨a, l.one.1.1, b, LatticeExpressionJoinBound.has_bounded_coords_iff.1 a.2.2⟩).up (g.hMax2 2), matrix_bounded_mono (fun i j => int_cast (e i j)) (g.hMax2 1),
     coords_bounded_mono (LatticeExpressionJoinBound.has_bounded_coords_iff.2 f) (g.hMax2 1)⟩
-theorem zero_weight_witness_transfer (tr : LatticeExpressionJoinBound.BoundedAbelianLieExtension F) (isFormula_set_eq : LatticeExpressionJoinBound.BoundedToriAndFrameReductions F) : ChartStatements (hxPolar F) := fun D R s => by
+theorem zero_weight_witness_transfer (tr : LatticeExpressionJoinBound.BoundedAbelianLieExtension F) (isFormula_set_eq : LatticeExpressionJoinBound.BoundedToriAndFrameReductions F) : BoundedSpecialPointAndAdmissibleData (hxPolar F) := fun D R s => by
   refine ⟨?_, fun k => (isFormula_set_eq D R s k).1.imp fun _ h => (torsionUniformization_of_boundedPoint g sp h).up (g.hMax2 2)⟩
   obtain ⟨y, -, 𝔱, a, b, -, e⟩ := tr D R Set.univ s isOpen_univ (fun _ _ _ _ _ _ => trivial) ⟨_, trivial, mem_connectedComponentIn D.mem⟩
   have le : D.partner y ≤ 𝔱 := sInf_le a.2

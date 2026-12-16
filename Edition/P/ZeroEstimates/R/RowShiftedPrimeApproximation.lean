@@ -126,7 +126,7 @@ theorem exists_profile_perturbation_dist_bound {L : Type} [Field L] [NumberField
     (by positivity) (inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT)) (by positivity) (by positivity) hIn
     (DistinguishedCoordinateShift.scaled_log_term_le_lambda hT hOneLeBeta hOneLeIndexCardReal hIndexCardLeT (Nat.cast_nonneg _) hCardDLeT hWNonneg hInputAux hBetaTPowLeLambda)
   simp only [one_mul] at hyAux
-  have hActivitySmul := Setup2.shift_invariant_of_le.smul w transfer16.toBoundedStep hyAux transfer16.betaScale2.toNNReal
+  have hActivitySmul := Setup2.GaloisConeSumApproximation.smul w transfer16.toBoundedStep hyAux transfer16.betaScale2.toNNReal
   have hy1 := IsRat.smul4 hyR transfer16.betaScale2.toNNReal
   have hb : ∀ i, IsDecreasingProfile sc.n (transfer16.b i) := fun i => IsDecreasingProfile.smul (transfer16.toBoundedStep i) transfer16.betaScale2.toNNReal
   have hCardRatioLeInvTPow : (Fintype.card w.D : ℝ) * ((((k + 2) * AlgNumbers (.inr transfer16.j) : ℕ)) : ℝ) / N ≤ 3 * (sc.T ^ 939)⁻¹ := by

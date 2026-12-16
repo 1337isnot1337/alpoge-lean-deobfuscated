@@ -42,7 +42,7 @@ def LocalSpecializationBoundsData : Prop := ∀ (F K : Type) [Field F] [NumberFi
               w (c a * z.val (normalizedEvaluation P j a i) ^ m a) ≤ max 1 (w (N : F)) * max 1 (w (N : F)⁻¹) *
                 ((∏ b, μ (j b) ^ e a b) * μ i ^ m a * ν ^ ((m a : ℝ) / (k + 1))))) ∧
           (IsNonarchimedean w → (∀ s ∈ S, w s ≤ 1) → w (N : F) = 1 →
-            (∀ i a, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ μ i) →
+            (∀ i a, w (z.val (coordinateValue P (.inr i) a)) ≤ μ i) →
             (∀ i, w (z.val (h i)) ≤ μ i ^ r) ∧ ∀ a b, w (c a * z.val (inverseEvaluationEntry P j a b) ^ m a) ≤
               ∏ b', μ (j b') ^ e a b')
 
@@ -111,7 +111,7 @@ def NonvanishingHankelSpecialization (G : ℕ → ℕ) : Prop := ∀ (F K : Type
   (𝓑 : IntegralBasisData F K) (P₀ : F[X][X]) (y : K) (g D₀ : ℕ) (H : ℝ) (q : 𝓑.Index2 → points2 F K) (M : Type)
   [Fintype M] [DecidableEq M] (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (i : M), BoundedSmoothModel 𝓑 P₀ y g H →
     (∀ j, IsGoodPoint 𝓑 y H (q j)) → IsAdmissiblePointFamily 𝓑 q → Nonempty 𝓑.Index2 → 1 ≤ D₀ → ∃ e ≤ Fintype.card 𝓑.Index2, ∃ D, D₀ ≤ D ∧
-      D ≤ G (g + D₀) ∧ MvPolynomial.aeval (fun a => mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) (taylorHankelDet P e D) ≠ 0
+      D ≤ G (g + D₀) ∧ MvPolynomial.aeval (fun a => coordinateValue P (.inr i) a) (taylorHankelDet P e D) ≠ 0
 
 def NonvanishingReduction : Prop := PlaceResidueProperties → TaylorHomAndHankelProperties → CompatibleSpecializationExistence → IndependentCurveCopiesExistence → CurveCopiesEmbedding →
   SpecializedHankelCoeffCompatibility → ∀ G : ℕ → ℕ, SpecializedFormsCommonZero G → NonvanishingHankelSpecialization G

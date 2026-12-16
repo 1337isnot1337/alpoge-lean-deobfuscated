@@ -70,7 +70,7 @@ theorem reflection_smul_finCoord (s : PrimeFieldClosure p) : X.a (pairReflection
 theorem reflection_torus_eq_shear_torus (D : ℕ) (t : (PrimeFieldClosure p)ˣ) : X.a (pairReflection p m a b) • unitAction2 ((X.coordGrading a).tor p D t)⁻¹ •
     constrainedValue X a b 1 =
     X.a (transvectionElem a (basisVector b)) • unitAction2 ((X.coordGrading a).tor p D t)⁻¹ • constrainedValue X a b (-1) := by
-  rw [pairReflection, map_mul, mul_smul, ← map_inv ((X.coordGrading a).tor p D), ← mul_smul (X.a (uniform_bound_of_inputs b (-1))),
+  rw [pairReflection, map_mul, mul_smul, ← map_inv ((X.coordGrading a).tor p D), ← mul_smul (X.a (scaleCoordinate b (-1))),
     X.action_mul_torus, mul_smul, constrainedValue, X.action_smul_zeta _ (.inl (slopeBlock_fg 0 1)), scaleCoordinate_twistedBlock h, TorusOrbits.coordGrading,
     X.limitSmul_gradingOf (scaleCoordinate_preserves_grading _ b _), one_mul, Units.val_neg, Units.val_one]
 theorem controlledApprox_of_units_add_one (D : ℕ) {σ τ : (PrimeFieldClosure p)ˣ} (e : (σ : PrimeFieldClosure p) + τ = 1) :

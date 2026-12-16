@@ -19,7 +19,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {E : ZeroDensityD
 
 theorem hybrid_sum_eq_reindexed_box_sum (F : E.DescentStepData) {k height4 : ℕ} (hk : k < F.r) (hLevelCases : height4 = k ∨ height4 = k + 1) :
     mixRows F height4 = coneSum Finset.univ fun α : Option (Spec k F.S.r ⊕ Unit) =>
-      E.ℛ.evalOrZero (F.e (scaled_adjoint_product_nonneg k F.S.r α)) (F.S.N (scaled_adjoint_product_nonneg k F.S.r α)) (hybridCoordinate F height4 (scaled_adjoint_product_nonneg k F.S.r α)) := by
+      E.ℛ.evalOrZero (F.e (gatherIndex k F.S.r α)) (F.S.N (gatherIndex k F.S.r α)) (hybridCoordinate F height4 (gatherIndex k F.S.r α)) := by
   classical
   have hR : F.S.r = F.r := F.r_eq
   have hkLtR : k < F.S.r := by omega
@@ -97,12 +97,12 @@ theorem hybrid_sum_eq_reindexed_box_sum (F : E.DescentStepData) {k height4 : ℕ
   have hSumErase : coneSum Finset.univ u = coneSum (Finset.univ.erase (Fin.last F.S.r)) u := by
     rw [(hF _).erase (Finset.mem_univ (Fin.last F.S.r)), hlast, zero_box]
   let specIndex : Option (Spec k F.S.r ⊕ Unit) → Fin (F.S.r + 1) := fun α =>
-    ⟨scaled_adjoint_product_nonneg k F.S.r α, by have := reindex_le_depth F hk α; omega⟩
+    ⟨gatherIndex k F.S.r α, by have := reindex_le_depth F hk α; omega⟩
   have hPairwise : ∀ a ∈ (Finset.univ : Finset (Option (Spec k F.S.r ⊕ Unit))), ∀ b ∈ Finset.univ,
       specIndex a = specIndex b → a = b := by
     intro a _ b _ hab
-    have h : scaled_adjoint_product_nonneg k F.S.r a = scaled_adjoint_product_nonneg k F.S.r b := congrArg Fin.val hab
-    rcases a with _ | ((i | i) | ⟨⟩) <;> rcases b with _ | ((j | j) | ⟨⟩) <;> simp only [scaled_adjoint_product_nonneg] at h <;>
+    have h : gatherIndex k F.S.r a = gatherIndex k F.S.r b := congrArg Fin.val hab
+    rcases a with _ | ((i | i) | ⟨⟩) <;> rcases b with _ | ((j | j) | ⟨⟩) <;> simp only [gatherIndex] at h <;>
       (try have := i.isLt) <;> (try have := j.isLt) <;>
       first | rfl | omega | (congr 2; congr 1; exact Fin.ext (by omega))
   have hImageUniv : (Finset.univ : Finset (Option (Spec k F.S.r ⊕ Unit))).image specIndex = Finset.univ := by
@@ -112,10 +112,10 @@ theorem hybrid_sum_eq_reindexed_box_sum (F : E.DescentStepData) {k height4 : ℕ
     have hn := n.isLt
     rcases lt_trichotomy (n : ℕ) k with h | h | h
     · exact ⟨some (.inl (.inl ⟨n, h⟩)), Fin.ext rfl⟩
-    · exact ⟨none, Fin.ext (by simp [specIndex, scaled_adjoint_product_nonneg, h])⟩
+    · exact ⟨none, Fin.ext (by simp [specIndex, gatherIndex, h])⟩
     · by_cases h1 : (n : ℕ) = k + 1
-      · exact ⟨some (.inr ()), Fin.ext (by simp [specIndex, scaled_adjoint_product_nonneg, h1])⟩
-      · exact ⟨some (.inl (.inr ⟨n - k - 2, by omega⟩)), Fin.ext (by simp [specIndex, scaled_adjoint_product_nonneg]; omega)⟩
+      · exact ⟨some (.inr ()), Fin.ext (by simp [specIndex, gatherIndex, h1])⟩
+      · exact ⟨some (.inl (.inr ⟨n - k - 2, by omega⟩)), Fin.ext (by simp [specIndex, gatherIndex]; omega)⟩
   show mixRows F height4 = coneSum Finset.univ fun α => u (specIndex α)
   rw [hcomp specIndex Finset.univ hPairwise, hImageUniv, hL, hcomp Fin.castSucc Finset.univ hcs, hImageCastSucc, ← hSumErase]
 

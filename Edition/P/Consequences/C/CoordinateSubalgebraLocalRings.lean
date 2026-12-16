@@ -51,8 +51,8 @@ theorem partial_derivation_aeval_coord (j : 𝓑.Index2 ⊕ ι) (q : P.L[X]) :
   derivation_aeval_of_apply_eq_zero (P.pd j) (Y.pd j) (Y.pd_algebraMap j) _ (Y.hPdYZero j _) q
 
 theorem pd_eval_basis_poly (j : 𝓑.Index2 ⊕ ι) (a : Fin (𝓑.m + 1) → P.L[X]) :
-    Y.pd j (trivial_of_quartic_vanish 𝓑 Y.y a) = trivial_of_quartic_vanish 𝓑 Y.y (fun l => derivCoeffs (P.pd j) (a l)) := by
-  simp only [trivial_of_quartic_vanish, map_sum, Derivation.leibniz, Y.hPdYZero, partial_derivation_aeval_coord, smul_eq_mul]
+    Y.pd j (weightedGeneratorSum 𝓑 Y.y a) = weightedGeneratorSum 𝓑 Y.y (fun l => derivCoeffs (P.pd j) (a l)) := by
+  simp only [weightedGeneratorSum, map_sum, Derivation.leibniz, Y.hPdYZero, partial_derivation_aeval_coord, smul_eq_mul]
   exact Finset.sum_congr rfl fun l _ => by rw [mul_zero, zero_add, mul_comm]
 
 theorem partial_derivation_mem_coordinate_ring (j : 𝓑.Index2 ⊕ ι) {f : Y.E} (hf : f ∈ coordinateSubalgebra Y) : Y.pd j f ∈ coordinateSubalgebra Y := by
@@ -167,19 +167,19 @@ theorem evalIdeal_injective : Function.Injective (evalIdeal Y) := by
 
 theorem eval_basis_poly_mul_left {A : Type} [CommRing A] [Algebra k A] [Algebra P.L A] [IsScalarTower k P.L A]
     (φ : K →ₐ[k] A) (r : P.L[X]) (a : Fin (𝓑.m + 1) → P.L[X]) :
-    trivial_of_quartic_vanish 𝓑 φ (fun l => r * a l) = aeval (φ 𝓑.t) r * trivial_of_quartic_vanish 𝓑 φ a := by
-  simp [trivial_of_quartic_vanish, Finset.mul_sum, mul_assoc]
+    weightedGeneratorSum 𝓑 φ (fun l => r * a l) = aeval (φ 𝓑.t) r * weightedGeneratorSum 𝓑 φ a := by
+  simp [weightedGeneratorSum, Finset.mul_sum, mul_assoc]
 
-def localUnitPolynomial (p : 𝓑.Index2 ⊕ ι) : Y.E := trivial_of_quartic_vanish 𝓑 Y.y (fun l => C (P.x p (𝓑.dual l)))
+def localUnitPolynomial (p : 𝓑.Index2 ⊕ ι) : Y.E := weightedGeneratorSum 𝓑 Y.y (fun l => C (P.x p (𝓑.dual l)))
 
 theorem localUnit_mem_coord_subalgebra (p : 𝓑.Index2 ⊕ ι) : localUnitPolynomial Y p ∈ coordinateSubalgebra Y := ⟨_, rfl⟩
 
 theorem kernel_eq_local_unit_div_param_value (p : 𝓑.Index2 ⊕ ι) : Y.kernel p = localUnitPolynomial Y p / Y.chartDisplacement p := by
-  simp [IndependentDifferentialExtension.kernel, localUnitPolynomial, trivial_of_quartic_vanish, Algebra.smul_def]
+  simp [IndependentDifferentialExtension.kernel, localUnitPolynomial, weightedGeneratorSum, Algebra.smul_def]
 
 theorem eval_localUnit_eq_one (p : 𝓑.Index2 ⊕ ι) : coordinateEvaluation Y p ⟨_, localUnit_mem_coord_subalgebra Y p⟩ = 1 := by
   refine (evalPolynomialOverMv_mk Y (P.x p) (fun l => C (P.x p (𝓑.dual l))) (localUnit_mem_coord_subalgebra Y p)).trans ?_
-  rw [trivial_of_quartic_vanish]
+  rw [weightedGeneratorSum]
   simp only [aeval_C, Algebra.algebraMap_self, RingHom.id_apply, ← map_mul, ← map_sum]
   rw [← map_one (P.x p), ← sum_basis_mul_dual_eq_one2 𝓑]
   simp only [map_sum, map_mul, mul_comm]
@@ -189,13 +189,13 @@ theorem localUnit_mul_sub_eval_dvd (p : 𝓑.Index2 ⊕ ι) (b : coordinateSubal
   set a := polynomialCoordinates Y b
   set E : Fin (𝓑.m + 1) → P.L[X] := fun l => C (P.x p (𝓑.dual l))
   set v := coordinateEvaluation Y p b
-  have hvDef : v = trivial_of_quartic_vanish 𝓑 (P.x p) a := rfl
+  have hvDef : v = weightedGeneratorSum 𝓑 (P.x p) a := rfl
   set δ : Fin (𝓑.m + 1) → P.L[X] := productCoordinates 𝓑 a E - fun l => C v * E l
   have hRoot : ∀ c, (δ c).IsRoot (P.x p 𝓑.t) := by
     intro c
     have ht : ∀ q : k[X], eval (P.x p 𝓑.t) (q.map (algebraMap k P.L)) = P.x p (aeval 𝓑.t q) := fun q => by
       rw [map_aeval_eq_aeval_map3 𝓑 (L := P.L) (P.x p) q, coe_aeval_eq_eval]
-    simp only [IsRoot, δ, Pi.sub_apply, eval_sub, eval_mul, eval_C, productCoordinates, eval_finset_sum, E, hvDef, trivial_of_quartic_vanish,
+    simp only [IsRoot, δ, Pi.sub_apply, eval_sub, eval_mul, eval_C, productCoordinates, eval_finset_sum, E, hvDef, weightedGeneratorSum,
       coe_aeval_eq_eval, ht]
     rw [sub_eq_zero, Finset.sum_mul]
     refine Finset.sum_congr rfl fun l _ => ?_
@@ -203,11 +203,11 @@ theorem localUnit_mul_sub_eval_dvd (p : 𝓑.Index2 ⊕ ι) (b : coordinateSubal
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_mul]
     ring
-  refine ⟨trivial_of_quartic_vanish 𝓑 Y.y (fun c => δ c /ₘ (X - C (P.x p 𝓑.t))), ⟨_, rfl⟩, ?_⟩
+  refine ⟨weightedGeneratorSum 𝓑 Y.y (fun c => δ c /ₘ (X - C (P.x p 𝓑.t))), ⟨_, rfl⟩, ?_⟩
   rw [param_value_eq_aeval, ← eval_basis_poly_mul_left]
   simp_rw [mul_divByMonic_eq_iff_isRoot.2 (hRoot _)]
   rw [show δ = productCoordinates 𝓑 a E - fun l => C v * E l from rfl, basis_eval_sub, ← basis_eval_mul_basis_eval, weightedGeneratorSum_C_mul,
-    show trivial_of_quartic_vanish 𝓑 Y.y a = b from weightedGeneratorSum_restrictCoordinates Y b]
+    show weightedGeneratorSum 𝓑 Y.y a = b from weightedGeneratorSum_restrictCoordinates Y b]
   rfl
 
 end CoordinateSubalgebraLocalRings

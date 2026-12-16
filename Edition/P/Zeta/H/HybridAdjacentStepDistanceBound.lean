@@ -162,36 +162,36 @@ theorem dist_nu_mixRows_succ_le (hH : Quantitative2.BandApproximantExists L) : �
     (nondegenerate_family_iff.1 (Locality.nondegenerate_fst_of_pair (F.X.nondegenerate_prefix_suffix (k + 1) hSuccKLeR))).1 ⟨k, by omega⟩
   have hNames := nondegenerate_remaining_family F hk
   have hFamilyNondegenerate : ∀ γ, Uniform2 (remainingFamily F k γ) := fun γ => (nondegenerate_family_iff.1 hNames).1 γ
-  have hIndexedNondegenerate : ∀ α, Uniform2 (hybridCoordinate F k (scaled_adjoint_product_nonneg k F.S.r α)) := by
+  have hIndexedNondegenerate : ∀ α, Uniform2 (hybridCoordinate F k (gatherIndex k F.S.r α)) := by
     rintro (_ | γ)
     · show Uniform2 (hybridCoordinate F k k); rw [hybrid_coordinate_self]; exact hXNondegenerate
     · exact hFamilyNondegenerate γ
-  have hConicNondegenerate : ∀ α, Uniform2 (hybridCoordinate F (k + 1) (scaled_adjoint_product_nonneg k F.S.r α)) := by
+  have hConicNondegenerate : ∀ α, Uniform2 (hybridCoordinate F (k + 1) (gatherIndex k F.S.r α)) := by
     rintro (_ | γ)
     · show Uniform2 (hybridCoordinate F (k + 1) k); rw [hybridVar_succ_self]; exact hXPrimeNondegenerate
     · rw [hybridVar_succ_some]; exact hFamilyNondegenerate γ
   have hESpec : ∀ j, ZetaTheory.ShiftChainCondition E.w E.sc E.depth6 E.B F.m' (F.e j) :=
     fun j => ⟨hm1, F.hMPrimeLeN, E.g, E.width_params_exist, E.hAdmit, profile_on_grid F j⟩
-  have hLevelStep : ∀ height4, (height4 = k ∨ height4 = k + 1) → (∀ α, Uniform2 (hybridCoordinate F height4 (scaled_adjoint_product_nonneg k F.S.r α))) →
-      E.w.IsGoodCombinedPoint (ZetaTheory.InfiniteDepthScaling.depth E.sc F.m') (intStep F k) (fun α => E.w.galoisIntegerLift 1 (hybridCoordinate F height4 (scaled_adjoint_product_nonneg k F.S.r α))) (mixRows F height4) := by
+  have hLevelStep : ∀ height4, (height4 = k ∨ height4 = k + 1) → (∀ α, Uniform2 (hybridCoordinate F height4 (gatherIndex k F.S.r α))) →
+      E.w.IsGoodCombinedPoint (ZetaTheory.InfiniteDepthScaling.depth E.sc F.m') (intStep F k) (fun α => E.w.galoisIntegerLift 1 (hybridCoordinate F height4 (gatherIndex k F.S.r α))) (mixRows F height4) := by
     intro height4 hLevelCases hU
-    have h := E.ℛ.hApproximation8 F.m' (fun α : Option (Spec k F.S.r ⊕ Unit) => F.e (scaled_adjoint_product_nonneg k F.S.r α))
-      (fun α => F.S.N (scaled_adjoint_product_nonneg k F.S.r α)) (fun α => hybridCoordinate F height4 (scaled_adjoint_product_nonneg k F.S.r α)) (fun _ => 1) hOptionCardLeT
+    have h := E.ℛ.hApproximation8 F.m' (fun α : Option (Spec k F.S.r ⊕ Unit) => F.e (gatherIndex k F.S.r α))
+      (fun α => F.S.N (gatherIndex k F.S.r α)) (fun α => hybridCoordinate F height4 (gatherIndex k F.S.r α)) (fun _ => 1) hOptionCardLeT
       (fun α => hESpec _) (fun α => F.adm _ (reindex_le_depth F hk α)) hU (fun _ => le_rfl)
     simp only [one_smul] at h
     rw [hybrid_sum_eq_reindexed_box_sum F hk hLevelCases]
     exact h
   have hx1 := hLevelStep (k + 1) (Or.inr rfl) hConicNondegenerate
   have hx0 := hLevelStep k (Or.inl rfl) hIndexedNondegenerate
-  have hV1 : (fun α : Option (Spec k F.S.r ⊕ Unit) => E.w.galoisIntegerLift 1 (hybridCoordinate F (k + 1) (scaled_adjoint_product_nonneg k F.S.r α))) =
+  have hV1 : (fun α : Option (Spec k F.S.r ⊕ Unit) => E.w.galoisIntegerLift 1 (hybridCoordinate F (k + 1) (gatherIndex k F.S.r α))) =
       fun α => α.elim (E.w.galoisIntegerLift 1 (F.X.X' k)) fun γ => E.w.galoisIntegerLift 1 (remainingFamily F k γ) := by
     funext α
     rcases α with _ | γ
     · show E.w.galoisIntegerLift 1 (hybridCoordinate F (k + 1) k) = E.w.galoisIntegerLift 1 (F.X.X' k)
       rw [hybridVar_succ_self]
-    · show E.w.galoisIntegerLift 1 (hybridCoordinate F (k + 1) (scaled_adjoint_product_nonneg k F.S.r (some γ))) = E.w.galoisIntegerLift 1 (remainingFamily F k γ)
+    · show E.w.galoisIntegerLift 1 (hybridCoordinate F (k + 1) (gatherIndex k F.S.r (some γ))) = E.w.galoisIntegerLift 1 (remainingFamily F k γ)
       rw [hybridVar_succ_some]; rfl
-  have hV0 : (fun α : Option (Spec k F.S.r ⊕ Unit) => E.w.galoisIntegerLift 1 (hybridCoordinate F k (scaled_adjoint_product_nonneg k F.S.r α))) =
+  have hV0 : (fun α : Option (Spec k F.S.r ⊕ Unit) => E.w.galoisIntegerLift 1 (hybridCoordinate F k (gatherIndex k F.S.r α))) =
       fun α => α.elim (E.w.galoisIntegerLift 1 (F.X.X k)) fun γ => E.w.galoisIntegerLift 1 (remainingFamily F k γ) := by
     funext α
     rcases α with _ | γ

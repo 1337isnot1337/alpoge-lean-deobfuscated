@@ -130,7 +130,7 @@ end Interpolation3
 open Interpolation3 in
 theorem chain_le_inf_comap_map (ℓ : Nat.Primes) {b : ℕ} (hb : 1 ≤ b) (hBDvd : b ∣ 2 * F.radius8)
     {B : ℕ → SaturatedFamily A.M} (hB : Antitone B) (hfin : ∀ i, (B i).HasFiniteDegree) {t : ℕ} (ht : t < 2 * F.radius8 / b) :
-    BlockChain.chain_of_normal (A.pl ℓ).T ((A.placeImage ℓ (F.stackedSampledJets b B)).map F.nodeInterpolationMatrix) (fun s => BlockChain.divCoeffMatrix F b (s * b)) t ≤
+    BlockChain.comapChain (A.pl ℓ).T ((A.placeImage ℓ (F.stackedSampledJets b B)).map F.nodeInterpolationMatrix) (fun s => BlockChain.divCoeffMatrix F b (s * b)) t ≤
       (A.placeImage ℓ (F.stackedSampledJets b B) ⊓ SubmoduleModel.Sub.comap2 (lowerMask F (t * b)) ⊥).map F.nodeInterpolationMatrix := by
   classical
   have hX : A.placeImage ℓ (F.stackedSampledJets b B) ∈ (A.pl ℓ).T.C _ := (A.pure2 ℓ _).1.1
@@ -147,7 +147,7 @@ theorem chain_le_inf_comap_map (ℓ : Nat.Primes) {b : ℕ} (hb : 1 ≤ b) (hBDv
       calc t * b + b = (t + 1) * b := (add_one_mul t b).symm
         _ ≤ 2 * F.radius8 / b * b := Nat.mul_le_mul_right _ ht.le
         _ ≤ 2 * F.radius8 := Nat.div_mul_le_self _ _
-    rw [BlockChain.chain_of_normal]
+    rw [BlockChain.comapChain]
     refine (inf_le_inf_right _ (ih ht')).trans ?_
     rw [← SubmoduleModel.Sub.map_inf_comap, SubmoduleModel.Sub.comap_comap2]
     refine SubmoduleModel.Sub.map_mono2 _ ?_

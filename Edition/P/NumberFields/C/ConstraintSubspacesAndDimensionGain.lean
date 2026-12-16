@@ -48,7 +48,7 @@ variable {ι κ : Type} [Fintype ι] [Fintype κ] {s k : ℕ} {p : ℕ} [Fact p.
 
 open Classical in
 def inputTupleValue (n : ℕ) (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι) :
-    VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p
+    VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p
   | .inl _, _ => 0
   | .inr (.inl i), l => match l with
     | .inl m => z m
@@ -64,7 +64,7 @@ def inputTupleValue (n : ℕ) (z : ι → ResidueClosureWittVectors p) (ρ : κ 
     | .inr (.inr (.inr (.inr _))) => 0
 
 def vertexWittFamily (n : ℕ) (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι)
-    (v : VertexInputIndex ι s (b_le_T2 ι n s k)) : AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p :=
+    (v : VertexInputIndex ι s (vertexInputBound ι n s k)) : AuxiliaryBounds ι κ Unit s → ResidueClosureWittVectors p :=
   CoordinateFamily.iterateFrobenius2 (fun l => n - coordinateDepth ι κ Unit n s l) (inputTupleValue (s := s) (k := k) n z ρ pl v)
 end values
 
@@ -73,7 +73,7 @@ variable {F : Type} [Field F] [NumberField F] {ι κ : Type} [Fintype ι] [Finty
 
 open Classical in
 def integralInputTuple (n : ℕ) (y : ι → 𝓞 F) (ρ : κ → MvPolynomial ι (𝓞 F)) (pl : ℕ → ι) :
-    VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → 𝓞 F
+    VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → 𝓞 F
   | .inl _, _ => 0
   | .inr (.inl i), l => match l with
     | .inl m => y m
@@ -89,7 +89,7 @@ def integralInputTuple (n : ℕ) (y : ι → 𝓞 F) (ρ : κ → MvPolynomial �
     | .inr (.inr (.inr (.inr _))) => 0
 
 open Classical in
-def inputDenominatorExp (n : ℕ) (e : ι → ℕ) (pl : ℕ → ι) : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ℕ
+def inputDenominatorExp (n : ℕ) (e : ι → ℕ) (pl : ℕ → ι) : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ℕ
   | .inr (.inl i), l => match l with
     | .inl m => e m
     | .inr (.inl _) => 0

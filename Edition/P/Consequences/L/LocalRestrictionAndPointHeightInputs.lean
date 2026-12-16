@@ -72,7 +72,7 @@ def LocalInverseEvaluationBounds : Prop := ∀ (F K : Type) [Field F] [NumberFie
               w (c a * z.val (normalizedEvaluation P j a i) ^ m a) ≤ max 1 (w (N : F)) * max 1 (w (N : F)⁻¹) *
                 ((∏ b, μ (j b) ^ e a b) * μ i ^ m a * ν ^ ((m a : ℝ) / (k + 1))))) ∧
           (IsNonarchimedean w → (∀ s ∈ S, w s ≤ 1) → w (N : F) = 1 →
-            (∀ i a, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ μ i) →
+            (∀ i a, w (z.val (coordinateValue P (.inr i) a)) ≤ μ i) →
             (∀ i, w (z.val (h i)) ≤ μ i ^ r) ∧ ∀ a b, w (c a * z.val (inverseEvaluationEntry P j a b) ^ m a) ≤
               ∏ b', μ (j b') ^ e a b')
 

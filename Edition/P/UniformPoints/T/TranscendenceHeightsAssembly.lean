@@ -10,7 +10,7 @@ namespace UniformPoints2.TranscendenceHeights.W
 open UniformPoints2.W UniformBounds2 Set
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 
-theorem transcendence_heights_main (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (hAdaptedValuations : UniformPoints2.W.AdaptedValuationEstimates) (log : UniformPoints2.W.JacobianOrPowerRatioBasis) (hJacobianOrBasis3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hLocalJacobianBound3 : UniformBounds2.localJacobianBoundProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.W.RestrictedValuationCriterion := by
+theorem transcendence_heights_main (hSupportFromAdaptedValuations : UniformPoints2.W.SupportFromAdaptedValuations) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (hAdaptedValuations : UniformPoints2.W.AdaptedValuationEstimates) (log : UniformPoints2.W.JacobianOrPowerRatioBasis) (hJacobianOrBasis3 : UniformBounds2.jacobianBoundOrAdaptedBasis) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hLocalJacobianBound3 : UniformBounds2.localJacobianBoundProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) : UniformPoints2.W.RestrictedValuationCriterion := by
   intro k K _ _ _ _ fg σ _ _ z D hCoordForm ι _ ξ top s m g one rel hLocalData H
   refine mem_weightedDerivationSpace_iff.2 fun O hO => ?_
   have s0 : s ≠ 0 := degree_bound_ne_zero_of_relation_at_one (rel 1 (by omega) ![1] fun i => by rw [Matrix.cons_val_fin_one]; exact Submodule.subset_span one)
@@ -31,7 +31,7 @@ theorem transcendence_heights_main (hSq : UniformPoints2.W.SupportFromAdaptedVal
       rw [hChangeFormula D' f' w] at hw
       refine ⟨scaled_power_mem_of_valuation_le_pow (t := 1) hDenomNe hBetaSpec hw ((O'.valuation_le_one_iff _).2 (mul_mem (prod_mem fun j _ => a1 _ (hA j)) ((O'.valuation_le_one_iff _).1
         ((det_valuation_le_prod O' _ (fun _ => 1) fun a b => (O'.valuation_le_one_iff _).2 (hTransform a _ trivial (hwMem22 b))).trans_eq Finset.prod_const_one)))) (by rw [one_pow, e]), fun j => ?_⟩
-      rw [coordWeight (h0 j), map_pow, e, one_pow, hLocalSpec.unit O' hPlaceData.2 a1 e _ (.inr ⟨j, rfl⟩)]
+      rw [div_mem_iff_valuation_le_of_ne_zero (h0 j), map_pow, e, one_pow, hLocalSpec.unit O' hPlaceData.2 a1 e _ (.inr ⟨j, rfl⟩)]
     · have hUpdatedCoords : IsValuationAdaptedBasis k O' (Function.update u i β) i := update_transcendence_coordinate hPlaceData.2 du.1 huMem du.2.2 hBetaSpec e
       have hUpdateMemRange : ∀ j, Function.update u i β j ∈ range ξ := fun j => by
         by_cases q : j = i
@@ -48,10 +48,10 @@ theorem transcendence_heights_main (hSq : UniformPoints2.W.SupportFromAdaptedVal
       have hw := ((hLocalJacobianBound3 k K fg σ z D hCoordForm O' hPlaceData).2.1 _ i m g 1 (hPlaceBound π un) (by rwa [Function.update_self])).1 hLocalBound
       rw [hChangeFormula dualDerivs hBasisSpec] at hw
       refine ⟨scaled_power_mem_of_valuation_le_pow hDenomNe hBetaSpec hw ((scaled_det_valuation_le O' _ h _ i (hAdaptedBasisProps k K fg σ O' _ i (hPlaceBound π un)).2.1 fun a b => c2 e a _).trans_eq (by rw [Function.update_self])) (hValLower β hBetaMem hBetaSpec), fun j => ?_⟩
-      rw [coordWeight (h0 j), map_pow]
+      rw [div_mem_iff_valuation_le_of_ne_zero (h0 j), map_pow]
       exact (pow_le_pow_left₀ zero_le (un.2.2 β e) _).trans (hValLower _ (hA j) (h0 j))
-  have hGlobalMem := hSq k K fg σ z D hCoordForm A (isAlgebraic_adjoin_of_isTranscendenceBasis hBasisSpec.tb hA) _ (fun O' pa => (key O' pa).1) O hO.2 hSetMem
-  have hGlobalCoord := fun j => (coordWeight (h0 j)).1 (hSq k K fg σ z D hCoordForm A (isAlgebraic_adjoin_of_isTranscendenceBasis hBasisSpec.tb hA) _ (fun O' pa => (key O' pa).2 j) O hO.2 hSetMem)
+  have hGlobalMem := hSupportFromAdaptedValuations k K fg σ z D hCoordForm A (isAlgebraic_adjoin_of_isTranscendenceBasis hBasisSpec.tb hA) _ (fun O' pa => (key O' pa).1) O hO.2 hSetMem
+  have hGlobalCoord := fun j => (div_mem_iff_valuation_le_of_ne_zero (h0 j)).1 (hSupportFromAdaptedValuations k K fg σ z D hCoordForm A (isAlgebraic_adjoin_of_isTranscendenceBasis hBasisSpec.tb hA) _ (fun O' pa => (key O' pa).2 j) O hO.2 hSetMem)
   have hValBetaLeOne := (O.valuation_le_one_iff β).2 (hSetMem β hBetaMem)
   rcases hJacobianOrBasis3 k K fg σ z D hCoordForm O hO with a | ⟨v, i, hvSpec9, un⟩
   · obtain ⟨w, hwMem22, hw⟩ := a (map_log_jacobian_det D h / ∏ j, h j)

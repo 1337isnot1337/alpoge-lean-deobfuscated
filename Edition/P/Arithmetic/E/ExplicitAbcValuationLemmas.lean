@@ -79,30 +79,30 @@ theorem mem_ideal_pow_of_le_order (v : HeightOneSpectrum (𝓞 F)) {x : 𝓞 F} 
 theorem e_ne_zero2 (f : RelationIndex3 r) : f.e ≠ 0 := by
   rcases f with f | f <;> simp [RelationIndex3.e]
 
-def jet_block_map_eq_top (f : RelationIndex3 r) : Constraint r → Constraint r := Sum.map id fun x => (f, x.2)
+def reindexConstraint (f : RelationIndex3 r) : Constraint r → Constraint r := Sum.map id fun x => (f, x.2)
 
-theorem rename_initialNodeLabel (f : RelationIndex3 r) (i : Fin 5) : rename (jet_block_map_eq_top f) (f.constraintVariable i) = f.constraintVariable i := by
-  simp [RelationIndex3.constraintVariable, jet_block_map_eq_top]
+theorem rename_initialNodeLabel (f : RelationIndex3 r) (i : Fin 5) : rename (reindexConstraint f) (f.constraintVariable i) = f.constraintVariable i := by
+  simp [RelationIndex3.constraintVariable, reindexConstraint]
 
-theorem rename_toPaired (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.selectedLinearForm = f.selectedLinearForm := by
-  unfold RelationIndex3.selectedLinearForm; generalize f.tripleIndex = j; fin_cases j <;> simp [jet_block_map_eq_top]
+theorem rename_toPaired (f : RelationIndex3 r) : rename (reindexConstraint f) f.selectedLinearForm = f.selectedLinearForm := by
+  unfold RelationIndex3.selectedLinearForm; generalize f.tripleIndex = j; fin_cases j <;> simp [reindexConstraint]
 
-theorem rename_snd (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.snd = f.snd := by
-  unfold RelationIndex3.snd; generalize f.tripleIndex = j; fin_cases j <;> simp [jet_block_map_eq_top]
+theorem rename_snd (f : RelationIndex3 r) : rename (reindexConstraint f) f.snd = f.snd := by
+  unfold RelationIndex3.snd; generalize f.tripleIndex = j; fin_cases j <;> simp [reindexConstraint]
 
-theorem rename_scaleParameter (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.scaleParameter = f.scaleParameter := by
+theorem rename_scaleParameter (f : RelationIndex3 r) : rename (reindexConstraint f) f.scaleParameter = f.scaleParameter := by
   unfold RelationIndex3.scaleParameter; split_ifs <;> simp [rename_initialNodeLabel]
 
-theorem rename_top (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.top = f.top := by
+theorem rename_top (f : RelationIndex3 r) : rename (reindexConstraint f) f.top = f.top := by
   unfold RelationIndex3.top; split_ifs <;> simp [rename_initialNodeLabel, rename_toPaired, rename_snd]
 
-theorem rename_relationPoly (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.constraintPolynomial = f.constraintPolynomial := by
+theorem rename_relationPoly (f : RelationIndex3 r) : rename (reindexConstraint f) f.constraintPolynomial = f.constraintPolynomial := by
   simp [RelationIndex3.constraintPolynomial, rename_initialNodeLabel, rename_top, rename_scaleParameter, rename_snd]
 
-theorem rename_tripleForm2 (f : RelationIndex3 r) (s : Fin 6) : rename (jet_block_map_eq_top f) (f.tripleForm s) = f.tripleForm s := by
+theorem rename_tripleForm2 (f : RelationIndex3 r) (s : Fin 6) : rename (reindexConstraint f) (f.tripleForm s) = f.tripleForm s := by
   fin_cases s <;> simp [RelationIndex3.tripleForm, rename_initialNodeLabel, rename_top, rename_toPaired, rename_snd]
 
-theorem rename_lead (f : RelationIndex3 r) : rename (jet_block_map_eq_top f) f.lead = f.lead := by
+theorem rename_lead (f : RelationIndex3 r) : rename (reindexConstraint f) f.lead = f.lead := by
   simp [RelationIndex3.lead, rename_initialNodeLabel, rename_top, rename_scaleParameter]
 
 

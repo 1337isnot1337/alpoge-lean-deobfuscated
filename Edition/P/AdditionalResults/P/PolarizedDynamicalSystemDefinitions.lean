@@ -67,10 +67,10 @@ def GridBoundary (C : Set (Ideal S.R)) (D : Ideal S.R) : Prop := ∀ j, ∀ c �
 def IsExceptional (D : Ideal S.R) : Prop := {D' | S.IsPrimeDivisor D' ∧ ∃ j, S.push^[j] D' = D}.Finite
 def ShiftChainCondition : Prop := ∀ (p : ℕ), p.Prime → (p : k) = 0 → ∀ (Ω : Type) [Field Ω] [Algebra k Ω] (y : S.ι → Ω), S.GeneralPosition2 y →
   (adjoin k (Set.range fun i => y (.inl i))).relfinrank (S.kerFixedField y) * S.d ^ S.n < p
-def controlled_approx_of_same_point (O : ValuationSubring Ω) (l : ℕ) (y : S.ι → Ω) : Set (S.ι → Ω) :=
+def localIterateFiber (O : ValuationSubring Ω) (l : ℕ) (y : S.ι → Ω) : Set (S.ι → Ω) :=
   {y' | S.On2 y' ∧ S.map_mem2^[l] y' = S.map_mem2^[l] y ∧ ∀ i, O.valuation (y' i - y i) < 1}
 def Loc (l : ℕ) (D : Ideal S.R) (e : ℕ) : Prop := ∀ (Ω : Type) [Field Ω] [Algebra k Ω] [IsAlgClosed Ω]
-  (y : S.ι → Ω) (O : ValuationSubring Ω), S.GeneralPosition2 y → IsValuationCenter O y D → (S.controlled_approx_of_same_point O l y).ncard = e
+  (y : S.ι → Ω) (O : ValuationSubring Ω), S.GeneralPosition2 y → IsValuationCenter O y D → (S.localIterateFiber O l y).ncard = e
 def IsRamified2 (D : Ideal S.R) : Prop := ¬ S.Loc 1 D 1
 def isGenericBackwardOrbit (y : ℤ → S.ι → Ω) : Prop := (∀ b, S.GeneralPosition2 (y b)) ∧ ∀ b, S.map_mem2 (y (b + 1)) = y b
 def valuesMatchAwayFrom (C : Set (Ideal S.R)) (y y' : ℤ → S.ι → Ω) : Prop := ∀ b (O : ValuationSubring Ω) D D', S.IsPrimeDivisor D →

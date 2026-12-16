@@ -26,7 +26,7 @@ theorem pd_parameter_difference {i l : M} (h : l ≠ i) : P.pd (.inr i) (P.x (.i
 
 theorem pd_inverse_evaluation_entry_eq_zero {i : M} (hi : i ∉ Set.range j) (a b : 𝓑.Index2) : P.pd (.inr i) (inverseEvaluationEntry P j a b) = 0 := by
   classical
-  set A : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b' c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b' with hADef
+  set A : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b' c => coordinateValue P (.inr (j c)) b' with hADef
   have hA : ∀ b' c, P.pd (.inr i) (A b' c) = 0 := fun b' c =>
     pd_coordinate_other P (fun h => hi ⟨c, h⟩) _
   show P.pd (.inr i) (A⁻¹ a b) = 0
@@ -51,12 +51,12 @@ theorem pd_inverse_evaluation_entry_eq_zero {i : M} (hi : i ∉ Set.range j) (a 
 
 theorem pd_normalized_eval_other {i l : M} (hi : i ∉ Set.range j) (h : l ≠ i) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a l) = 0 := by
-  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, pd_coordinate_other P h, smul_zero, add_zero,
+  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, coordinateValue, pd_coordinate_other P h, smul_zero, add_zero,
     Finset.sum_const_zero]
 
 theorem pd_normalized_evaluation {i : M} (hi : i ∉ Set.range j) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a i) = ∑ b, inverseEvaluationEntry P j a b * P.x (.inr i) (𝓑.D (𝓑.s b)) := by
-  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, pd_coordinate_self, smul_eq_mul, mul_zero,
+  simp only [normalizedEvaluation, map_sum, Derivation.leibniz, pd_inverse_evaluation_entry_eq_zero P j hi, coordinateValue, pd_coordinate_self, smul_eq_mul, mul_zero,
     add_zero]
 
 theorem residue_ratio_eq_derivative_quotient {o i : M} (a₀ a₁ : 𝓑.Index2) (hi : i ∉ Set.range j) (hiNeO : o ≠ i)

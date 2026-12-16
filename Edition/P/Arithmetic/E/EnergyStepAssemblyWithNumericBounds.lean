@@ -11,7 +11,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
-open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scale3 (logT tOfScale etaOfScale invLogPow residueRatio)
 
 namespace EnergyStep
 
@@ -279,24 +279,24 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
   classical
   have ok := hs.ok
   obtain ⟨-, -, -, -, -, -, hScaleBound, -⟩ := hScaleOk2 hs
-  have hEncodingLower : (10 : ℝ) ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans ok.1
+  have hEncodingLower : (10 : ℝ) ^ 6 ≤ tOfScale s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans ok.1
   have hExponentLower : 57 ≤ ArithmeticCore.Scale3.logT.al := by
     have := hs.exponent
     have := hs.order
     have := hs.accuracy
     nlinarith
-  have hTLeL : encoding_of_combined_input s ^ 57 ≤ s.lam := ok.pow_le_lam hExponentLower
+  have hTLeL : tOfScale s ^ 57 ≤ s.lam := ok.pow_le_lam hExponentLower
   have hLamPowLe : s.lam ^ 530 ≤ s.J := ok.lam_pow_le_J ArithmeticCore.Scale3.logT.be_lower_bound
-  have hLogJLe4 : Real.log s.J ≤ encoding_of_combined_input s := ok.2.2.2
-  have hC : 198 * C ≤ encoding_of_combined_input s :=
+  have hLogJLe4 : Real.log s.J ≤ tOfScale s := ok.2.2.2
+  have hC : 198 * C ≤ tOfScale s :=
     (ArithmeticCore.Scale3.le_T_of_le_mul (by linarith only [(inferInstance : ArithmeticCore.Scale3.Control C).le,
                                                 (ArithmeticCore.Scale3.logT.m).cast_nonneg (α := ℝ)])).trans ok.1
   have C0 : 0 ≤ C := hA.nonneg
-  have t1 : (1 : ℝ) ≤ encoding_of_combined_input s := le_trans (by norm_num) hEncodingLower
-  have hEncodingSixLeLam : encoding_of_combined_input s ^ 6 ≤ s.lam := (pow_le_pow_right₀ t1 (by norm_num)).trans hTLeL
-  have hEncodingLeLam : encoding_of_combined_input s ≤ s.lam := (le_self_pow₀ t1 (by norm_num)).trans hTLeL
-  have hEncodingSqLeLam : encoding_of_combined_input s ^ 2 ≤ s.lam := (pow_le_pow_right₀ t1 (by norm_num)).trans hEncodingSixLeLam
-  have t11 : 11 * encoding_of_combined_input s ≤ s.lam := by nlinarith only [hEncodingSqLeLam, hEncodingLower, t1]
+  have t1 : (1 : ℝ) ≤ tOfScale s := le_trans (by norm_num) hEncodingLower
+  have hEncodingSixLeLam : tOfScale s ^ 6 ≤ s.lam := (pow_le_pow_right₀ t1 (by norm_num)).trans hTLeL
+  have hEncodingLeLam : tOfScale s ≤ s.lam := (le_self_pow₀ t1 (by norm_num)).trans hTLeL
+  have hEncodingSqLeLam : tOfScale s ^ 2 ≤ s.lam := (pow_le_pow_right₀ t1 (by norm_num)).trans hEncodingSixLeLam
+  have t11 : 11 * tOfScale s ≤ s.lam := by nlinarith only [hEncodingSqLeLam, hEncodingLower, t1]
   have hSixLeLam : (10 : ℝ) ^ 6 ≤ s.lam := hEncodingLower.trans hEncodingLeLam
   have hLNonneg6 : 0 < s.lam := by linarith only [hSixLeLam]
   have l1 : (1 : ℝ) ≤ s.lam := by linarith only [hSixLeLam]
@@ -354,9 +354,9 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
     have := (hWitness a).1
     simp [Z, EnergyStep.translationIntegralSupportData, LocalModels.Data2.formValue, hE2, intMatrixCast, intPairToRat]
     omega⟩
-  have hLamEncodingSqLower : 2 ≤ s.lam * encoding_of_combined_input s ^ 2 :=
+  have hLamEncodingSqLower : 2 ≤ s.lam * tOfScale s ^ 2 :=
     le_trans (by linarith only [hSixLeLam]) (le_mul_of_one_le_right hLNonneg6.le (one_le_pow₀ t1))
-  have hRadiusUpper : (R₀ : ℝ) ≤ 3 * s.lam * encoding_of_combined_input s ^ 2 := by linarith only [hFloorRadiusLe, hR, hLamEncodingSqLower]
+  have hRadiusUpper : (R₀ : ℝ) ≤ 3 * s.lam * tOfScale s ^ 2 := by linarith only [hFloorRadiusLe, hR, hLamEncodingSqLower]
   have hH : (Z.H : ℝ) ≤ 9 * s.J ^ 10 := by
     show (((k * m' : ℕ)) : ℝ) ≤ _
     push_cast
@@ -375,9 +375,9 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
   set y := (k : ℝ≥0)⁻¹ • Z.eval2 (intPairToRat (0, 1)) with hy
   have hTotalRadiusLe : (Z.totalRadius : ℝ) ≤ s.lam ^ 5 := by
     rw [hTotalRadiusEq]
-    calc (k : ℝ) * R₀ ≤ (2 * s.lam) * (3 * s.lam * encoding_of_combined_input s ^ 2) :=
+    calc (k : ℝ) * R₀ ≤ (2 * s.lam) * (3 * s.lam * tOfScale s ^ 2) :=
           mul_le_mul hku hRadiusUpper (Nat.cast_nonneg _) (by positivity)
-      _ = 6 * s.lam ^ 2 * encoding_of_combined_input s ^ 2 := by ring
+      _ = 6 * s.lam ^ 2 * tOfScale s ^ 2 := by ring
       _ ≤ s.lam * s.lam ^ 2 * s.lam := by
           gcongr
           linarith only [hSixLeLam]
@@ -561,7 +561,7 @@ theorem energy_step (hFieldBound10 : sampledFiberAverageEstimate) (hPrimeParams 
       ((st.fix p).mono (SupportedStabilizerProjections.restrict_determinedBy_of_subset sub))
       (fun E hE hind => hq.2 E hE (hind.mono (fun _ _ h => h) (SupportedStabilizerProjections.restrict_determinedBy_of_subset sub))) h3 hlk
           hVLePow hinj
-  have hnorm : norm2 y.centerByFirstMoment ^ 2 ≤ norm2 u ^ 2 - Ψ + 23 * s.lam * encoding_of_combined_input s ^ 2 := by
+  have hnorm : norm2 y.centerByFirstMoment ^ 2 ≤ norm2 u ^ 2 - Ψ + 23 * s.lam * tOfScale s ^ 2 := by
     have hy0 : norm2 y.centerByFirstMoment ^ 2 ≤ norm2 y ^ 2 := by
       rw [Filtration2.normOf_centerByFirstMoment_sq (mass_sub_eq_one A)]
       linarith only [sq_nonneg y.firstMoment]

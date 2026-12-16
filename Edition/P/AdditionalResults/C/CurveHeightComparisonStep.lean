@@ -63,20 +63,20 @@ theorem exists_generic_height_ratio : BoxPolynomialBasics → CurveFiberRootFact
     have e₂ : 16 * S.P.m ^ 4 * S.P.M * S.P.E = 16 * (S.P.m ^ 4 * S.P.M * S.P.E) := by ring
     omega
   obtain ⟨O, hO, hOBound⟩ : ∃ O ∈ F, S.P.E * (3 * S.P.m ^ 3 * S.P.M) <
-      ((S.on point).filter fun x => ev O (S.degree4 (S.t x)) = 0).card := by
+      ((S.on point).filter fun x => ev O (S.pairedImage (S.t x)) = 0).card := by
     by_contra hn
     push Not at hn
     have a := card_biUnion_le_card_mul F _ _ hn
-    have b : S.on point ⊆ F.biUnion fun O => (S.on point).filter fun x => ev O (S.degree4 (S.t x)) = 0 := fun x hx => by
+    have b : S.on point ⊆ F.biUnion fun O => (S.on point).filter fun x => ev O (S.pairedImage (S.t x)) = 0 := fun x hx => by
       obtain ⟨O, hO, h⟩ := cover _ (hv x (mem_filter.1 hx).1).2
       exact mem_biUnion.2 ⟨O, hO, mem_filter.2 ⟨hx, h⟩⟩
     have := (card_le_card b).trans (a.trans (Nat.mul_le_mul_right _ hF))
     omega
-  set X₁ := (S.on point).filter fun x => ev O (S.degree4 (S.t x)) = 0 with hX₁
+  set X₁ := (S.on point).filter fun x => ev O (S.pairedImage (S.t x)) = 0 with hX₁
   have hXOneSub : ∀ x ∈ X₁, x ∈ S.X := fun x hx => (mem_filter.1 (mem_filter.1 hx).1).1
   choose fb hfb hFiber3 using exists_small_cover_of_rational_fiber S.A
-  have inj : Function.Injective S.degree4 := fun a b h => S.s.injective (congrArg Prod.fst h)
-  set Z := (X₁.image S.t).image S.degree4 with hDataZ
+  have inj : Function.Injective S.pairedImage := fun a b h => S.s.injective (congrArg Prod.fst h)
+  set Z := (X₁.image S.t).image S.pairedImage with hDataZ
   have hZc : 3 * S.P.m ^ 3 * S.P.M < Z.card := by
     rw [hDataZ, card_image_of_injective _ inj]
     have := card_le_mul_card_image (f := S.t) X₁ S.P.E fun b _ => by
@@ -92,7 +92,7 @@ theorem exists_generic_height_ratio : BoxPolynomialBasics → CurveFiberRootFact
     have a := (abs_le.1 (A.close (s (S.t x)))).1
     have b : A.hh (s (S.t x)) = S.P.E * A.hh (s x) := by rw [f₂, A.mul _ f₁]
     nlinarith [A.nonneg (s (S.t x))]
-  have hZCover : ∀ z ∈ Z, ∃ x ∈ X₁, z = S.degree4 (S.t x) := fun z hz => by
+  have hZCover : ∀ z ∈ Z, ∃ x ∈ X₁, z = S.pairedImage (S.t x) := fun z hz => by
     obtain ⟨y, hy, rfl⟩ := mem_image.1 hz
     obtain ⟨x, hx, rfl⟩ := mem_image.1 hy
     exact ⟨x, hx, rfl⟩
@@ -114,7 +114,7 @@ theorem exists_generic_height_ratio : BoxPolynomialBasics → CurveFiberRootFact
     S.A'.natDegree_B0_le S.A'.natDegree_B1_le
   have hPointDvd : point ∣ H := by
     by_contra hn
-    have := c2 L S.P.m _ _ point H (X₁.image S.degree4) c hH hn fun z hz => by
+    have := c2 L S.P.m _ _ point H (X₁.image S.pairedImage) c hH hn fun z hz => by
       obtain ⟨x, hx, rfl⟩ := mem_image.1 hz
       have f := S.fits2 x (hXOneSub x hx)
       have f' := S.fits' x (hXOneSub x hx)

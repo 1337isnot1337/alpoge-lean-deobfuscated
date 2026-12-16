@@ -35,18 +35,18 @@ variable (F : TensorValuation P) (w : J → G) (T : (V → X) → ℚ) (u : V) (
 
 theorem val_double_copy_tensor_diagonal (o : Option (Option V)) {b : P}
     (h : (Set.range fun v : (univ.erase o : Finset _) => extendLabelsTwice q p y v) = Set.range (extendLabels b y)) :
-    F.val (mkLabeled (tensor2 (eq_zero_of_zsmul_eq_zero T u c) (diagonalIndicator (A := J) (univ.erase o))) (extendLabelsTwice q p y)) ≤
-      F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice q p y)) + F.g (extendLabels b y) * Real.log (Fintype.card J) := by
+    F.val (mkLabeled (tensor2 (copyLabelTwice T u c) (diagonalIndicator (A := J) (univ.erase o))) (extendLabelsTwice q p y)) ≤
+      F.val (mkLabeled (copyLabelTwice T u c) (extendLabelsTwice q p y)) + F.g (extendLabels b y) * Real.log (Fintype.card J) := by
   exact (F.val_prod_le_add _ _ _).trans (by rw [F.val_uniform, F.g_eq_of_range_eq h])
 
 theorem val_twisted_copy_le_of_outer_label :
     F.val (mkLabeled (frobeniusRootMatrix w T u c) (extendLabelsTwice q p y)) ≤
-      F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice q p y)) + F.g (extendLabels q y) * Real.log (Fintype.card J) := by
+      F.val (mkLabeled (copyLabelTwice T u c) (extendLabelsTwice q p y)) + F.g (extendLabels q y) * Real.log (Fintype.card J) := by
   refine le_trans (F.upper_companion (restricts_attach_label _ (fun z => (z (some (some u))).2) none) _) <| le_trans
     (F.upper_companion (RatRestricts.sub' (fun a z => a.elim ((z.1.1.1, (w z.2)⁻¹ • z.1.1.2), z.2) fun _ => z.1) ?_) _)
     (val_double_copy_tensor_diagonal F T u c y q p (some none) ?_)
   · intro z
-    simp only [frobeniusRootMatrix, eq_zero_of_zsmul_eq_zero, tensor2, diagonal_indicator_erase_apply (u := some (some u)) (p := some none) (by simp),
+    simp only [frobeniusRootMatrix, copyLabelTwice, tensor2, diagonal_indicator_erase_apply (u := some (some u)) (p := some none) (by simp),
       Option.forall, Option.elim, eq_inv_smul_iff, mul_ite, mul_one, mul_zero, ← ite_and]
     congr 1
     grind
@@ -54,14 +54,14 @@ theorem val_twisted_copy_le_of_outer_label :
 
 theorem val_twisted_copy_le_of_symmetry (hG : HasLabelSymmetry G T u c) :
     F.val (mkLabeled (frobeniusRootMatrix w T u c) (extendLabelsTwice q p y)) ≤
-      F.val (mkLabeled (eq_zero_of_zsmul_eq_zero T u c) (extendLabelsTwice q p y)) + F.g (extendLabels p y) * Real.log (Fintype.card J) := by
+      F.val (mkLabeled (copyLabelTwice T u c) (extendLabelsTwice q p y)) + F.g (extendLabels p y) * Real.log (Fintype.card J) := by
   choose r hr hc using hG
   refine le_trans (F.upper_companion (restricts_attach_label _ (fun z => (z (some (some u))).2) (some none)) _) <| le_trans
     (F.upper_companion (RatRestricts.sub' (fun a z => a.elim z.1 fun b => b.elim ((z.1.1.1, w z.2 • z.1.1.2), z.2)
       fun v => ((r (w z.1.2) v z.1.1.1, z.1.1.2), z.1.2)) ?_) _)
     (val_double_copy_tensor_diagonal F T u c y q p none ?_)
   · intro z
-    simp only [frobeniusRootMatrix, eq_zero_of_zsmul_eq_zero, tensor2, diagonal_indicator_erase_apply (u := some (some u)) (p := none) (by simp),
+    simp only [frobeniusRootMatrix, copyLabelTwice, tensor2, diagonal_indicator_erase_apply (u := some (some u)) (p := none) (by simp),
       Option.forall, Option.elim, hc, mul_ite, mul_one, mul_zero, ← ite_and]
     split_ifs with h1 h2 h2
     · exact (hr (w (z (some (some u))).1.2) _).symm.trans

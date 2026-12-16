@@ -56,7 +56,7 @@ open UniformBounds2.Top UniformPoints2.Top
 theorem height_domination_rules2 : UniformPoints2.W.HeightDominationRules :=
   UniformPoints2.ScaledHeightBounds.W.uniform_height_bound_rules
 theorem support_from_adapted_valuations2 : UniformPoints2.W.SupportFromAdaptedValuations :=
-  UniformPoints2.TranscendencePlaces.W.hSq
+  UniformPoints2.TranscendencePlaces.W.support_of_place_avoidance
 theorem valuation_cancellation : UniformPoints2.W.ValuationCancellation :=
   UniformPoints2.JacobianValuationBounds.W.valuation_cancellation_of_adapted_basis analytic_frame_coordinates2 adapted_basis_properties exists_weight_zero_quotient
 theorem local_approximation_estimates2 : UniformPoints2.W.LocalApproximationEstimates :=

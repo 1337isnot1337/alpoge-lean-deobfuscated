@@ -199,7 +199,7 @@ theorem coord_difference_neg_degree_bound [Fintype ι] [Fintype κ] (i : Fin s) 
 
 theorem lifted_witt_point_spec [Fintype ι] [Fintype κ] (n : ℕ) (z : ι → ResidueClosureWittVectors p)
     (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι) (i : Fin s)
-    (g : ι → Fin (b_le_T2 ι n s k + 1)) (l : ι) :
+    (g : ι → Fin (vertexInputBound ι n s k + 1)) (l : ι) :
     vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g))) (.inr (.inr (.inr (.inl (i, l))))) =
       vertexWittFamily (s := s) (k := k) n z ρ pl (.inr (.inr (i, g))) (.inl l) := by
   simp [vertexWittFamily, CoordinateFamily.iterateFrobenius2, inputTupleValue, coordinateDepth]

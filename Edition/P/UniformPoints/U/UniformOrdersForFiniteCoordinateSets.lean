@@ -31,7 +31,7 @@ theorem netParams {m μ w : ℕ} (h : 0 < μ) (l : μ ≤ w) (N : ℕ) : N * m �
   exact Nat.mul_le_mul_left N ((le_smul_ceilDiv h).trans (Nat.mul_le_mul_right _ l))
 theorem valuation_mul_le_pow_of_div_mem {g c : K} {m r : ℕ} (l : r ≤ m) (p : π ≠ 0) (h : (g * π ^ (m - r) * c) ^ 1 / π ^ m ∈ O) : O.valuation (g * c) ≤ O.valuation π ^ r := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le l
-  rw [← map_pow, ← TranscendenceHeights.W.coordWeight (pow_ne_zero _ p)]
+  rw [← map_pow, ← TranscendenceHeights.W.div_mem_iff_valuation_le_of_ne_zero (pow_ne_zero _ p)]
   convert h using 1
   rw [Nat.add_sub_cancel_left]
   field_simp

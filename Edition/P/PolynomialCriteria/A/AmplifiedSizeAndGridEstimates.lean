@@ -160,7 +160,7 @@ theorem scale_bounds_of_power_size [Size2] {ι κ φ : Type} [Fintype ι] [Finty
     (hak : a ≤ k)
     (hnNonneg : 0 < n) (hn : n ≤ k) (hs : s ≤ k) (hR : Size2.sz k = (2 * k + 2) ^ E)
     (hE : (4 * s + 14) * ((2 * s + 3) * a * n) + 10 * (s + 2) ≤ E)
-    (hWeightLe22 : homogeneous_vanish_of_generic ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) :
+    (hWeightLe22 : gridIndexBound ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) :
         ScaleBounds3 ι κ φ n s k := by
   have hk : 1 ≤ k := ha.trans hak
   have q := quartic_sum_le_two_mul_add_two_pow_four k
@@ -184,7 +184,7 @@ theorem scale_bounds_of_power_size [Size2] {ι κ φ : Type} [Fintype ι] [Finty
   have four : ∀ e : ℕ, 4 * (2 * k + 2) ^ e ≤ (2 * k + 2) ^ (e + 1) := fun e => by
     rw [pow_succ']
     exact Nat.mul_le_mul_right _ (by omega)
-  have hg1 : homogeneous_vanish_of_generic ι n s k + 1 ≤ (2 * k + 2) ^ (G + 1) := by
+  have hg1 : gridIndexBound ι n s k + 1 ≤ (2 * k + 2) ^ (G + 1) := by
     have := four G
     have := one G
     omega
@@ -232,7 +232,7 @@ theorem scale_bounds_of_power_size [Size2] {ι κ φ : Type} [Fintype ι] [Finty
     refine le_trans ?_ h₃
     gcongr
   · have h₁ : (k + 2) ^ s ≤ (2 * k + 2) ^ s := Nat.pow_le_pow_left (by omega) _
-    have h₂ : (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι ≤ (2 * k + 2) ^ ((G + 1) * a) := by
+    have h₂ : (gridIndexBound ι n s k + 1) ^ Fintype.card ι ≤ (2 * k + 2) ^ ((G + 1) * a) := by
       rw [pow_mul]
       exact (Nat.pow_le_pow_left hg1 _).trans (Nat.pow_le_pow_right (one _) hι)
     have h₃ := four ((G + 1) * a)

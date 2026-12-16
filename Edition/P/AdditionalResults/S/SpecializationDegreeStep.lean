@@ -37,7 +37,7 @@ theorem specialization_degree_step_holds : FieldDataFromColumns := fun paramK δ
   haveI : Nonempty (Φ →ₐ[Qbar] Φ) := ⟨.id _ _⟩
   choose φ hφ using fun j => ((st j).mono fun n h => star (specializedSelfMap S n j) h.1).choice
   have x1 := isHomogeneous_X (σ := Fin 3) S.LimitAlgebraicClosure
-  have hEvAeval : ∀ j, ∀ᶠ n in hyperfilterNat, ∀ i, ev S j (X i) n = aeval encoding_of_combined_input (S.ι n j i) := fun j => eventually_all.2 fun i =>
+  have hEvAeval : ∀ j, ∀ᶠ n in hyperfilterNat, ∀ i, ev S j (X i) n = aeval basePoint (S.ι n j i) := fun j => eventually_all.2 fun i =>
     (S.specialize_X i).mono fun n h => by rw [ev, h, bind₁_X_right]
   have key : ∀ j, ∀ a ∈ ratioField S.LimitAlgebraicClosure, ρ a ∈ ratioField S.LimitAlgebraicClosure ∧ ∃ w : ℕ → Φ, θ (j + 1) a = RatFunc.C (germRingHom4 Φ w) ∧
       θ j (ρ a) = RatFunc.C (germRingHom4 Φ fun n => φ j n (w n)) := fun j a m => by
@@ -83,7 +83,7 @@ theorem specialization_degree_step_holds : FieldDataFromColumns := fun paramK δ
       (b _ (isHomogeneous_X _ 0) (by rwa [bind₁_X_right])))
     simp only [Pi.div_apply, a] at c
     rw [Fin.sum_univ_three] at this
-    have p := le_mul_of_one_le_right (Nat.cast_nonneg (S.m n 0)) (show 1 ≤ ArithmeticBackground.ht Qbar encoding_of_combined_input from height_basePoint_pos)
+    have p := le_mul_of_one_le_right (Nat.cast_nonneg (S.m n 0)) (show 1 ≤ ArithmeticBackground.ht Qbar basePoint from height_basePoint_pos)
     have := c 0; have := c 1; have := c 2; have := (S.prob n 0).scaled_adjoint_product_nonneg
     omega
   · obtain ⟨p, pm, e⟩ := al.isIntegral

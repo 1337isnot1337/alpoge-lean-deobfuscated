@@ -54,7 +54,7 @@ variable {E F : Type} [Field E] [Field F] [Algebra E F] {d : ℕ} {φ ζ : Type}
   (κ : GaussianRayAgreement E F d z)
 def lossWeight (β : φ → F) (N : ℕ) : F := ∑ f, κ.ε f ^ N / β f
 def derivAtRoot : F := d * κ.θ ^ (d - 1) + ∑ j, κ.g j • ((j : ℕ) * κ.θ ^ ((j : ℕ) - 1))
-def auxiliary_structure_of_components (β : φ → F) (N M : ℕ) : E := (Algebra.norm E (κ.lossWeight β N) * Algebra.norm E κ.derivAtRoot ^ M)⁻¹
+def inverseNormProduct (β : φ → F) (N M : ℕ) : E := (Algebra.norm E (κ.lossWeight β N) * Algebra.norm E κ.derivAtRoot ^ M)⁻¹
 def expTower : Fin d ⊕ (φ × Option ζ) × Fin d → E := Sum.elim κ.g fun q => κ.a q.1 q.2
 end GaussianRayAgreement
 
@@ -98,7 +98,7 @@ def ChartNormWittBound : Prop := ∀ (γ σ ν ζ φ ψ : Type) [Fintype γ] [Fi
       (∀ α, ∃ q : Polynomial X.κ, q ≠ 0 ∧ (q.map X.κ.subtype).aeval (H.coeff α) = 0) →
       eval (fun l => t (.inl l)) H = 0 → H = 0) →
     ∀ κ : ψ → GaussianRayAgreement X.K L d fun f i => evalCoeffPoly c' t ϑ (𝒜.z f i) / evaluationHom2 c' t 𝒜.D, (∀ j, (κ j).lossWeight β (n * k) ≠ 0) →
-      ∃ k', specializedHomogeneousWitnesses X (fun j => (κ j).auxiliary_structure_of_components β (n * k) (n ^ 3 * k)) (fun j => (κ j).expTower) n k'
+      ∃ k', specializedHomogeneousWitnesses X (fun j => (κ j).inverseNormProduct β (n * k) (n ^ 3 * k)) (fun j => (κ j).expTower) n k'
 def ChartNormBoundFromRootProduct : Prop :=
   WittConstruction.HomogeneousClearing → PeriodRepresentation.WittSplittingOfSeparableReduction → WittRootProductWeightBound → PrimitiveElementSpecialization → LinearIndependenceSpecialization → ChartNormWittBound
 
@@ -121,7 +121,7 @@ def importedCharts : Prop := ∀ (φ ζ : Type) [Fintype φ] [Fintype ζ] (d₀ 
     ∃ (κ : Fin 3 → GaussianRayAgreement E F (finrank E F) z) (b' : FinitePlace E → Fin 3),
       (∀ j, (κ j).lossWeight β N ≠ 0 ∧ ht (κ j).θ ≤ C' * J ∧ ∀ f, ht ((κ j).ε f) ≤ C' * J) ∧
       (∀ (v : FinitePlace E) i, v ((κ (b' v)).expTower i) ≤ 1) ∧ (∀ (v : InfinitePlace E) i, v ((κ 0).expTower i) ≤ 1) ∧
-      negativeLocalLogSum β a b - M * Real.log |(discr F : ℝ)| - C' ≤ negativeLocalLogSum (fun j => (κ j).auxiliary_structure_of_components β N M) (fun _ => 0) b'
+      negativeLocalLogSum β a b - M * Real.log |(discr F : ℝ)| - C' ≤ negativeLocalLogSum (fun j => (κ j).inverseNormProduct β N M) (fun _ => 0) b'
 def HeightToPairBoundStep : Prop := NumberFieldApproximationBounds → MonogenicModuloLargePrime → importedCharts
 
 def PowerBasisAndDiscriminantBounds : Prop := ∀ d₀ : ℕ, ∃ C : ℝ, ∀ (E F : Type) [Field E] [NumberField E] [Field F] [NumberField F]

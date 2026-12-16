@@ -34,7 +34,7 @@ def boundedStepPoints (P : Type) : Subalgebra ℂ (P → ℂ) where
 def coeffDefect {g : ℕ} (C : SaturatedFiltration ℂ g) (q l : ℕ) : ℂ := (if l = q then 1 else 0) - (C.f l).coeff (-(q : ℤ))
 
 theorem eta_coeff_eq_gap_pairing {g : ℕ} (C : SaturatedFiltration ℂ g) (a : Fin g) (l : ℕ) (hl : 1 ≤ l) :
-    (gapDifferential C a).coeff ((l : ℤ) - 1) = coeffDefect C (scaled_adjoint_product_nonneg C a) l := by
+    (gapDifferential C a).coeff ((l : ℤ) - 1) = coeffDefect C (nthGap C a) l := by
   obtain ⟨n, rfl⟩ : ∃ n, l = n + 1 := ⟨l - 1, by omega⟩
   have : ((n + 1 : ℕ) : ℤ) - 1 = (n : ℤ) := by push_cast; ring
   rw [this, gapDifferential, HahnSeries.ofPowerSeries_apply_coeff, PowerSeries.coeff_mk]
@@ -89,7 +89,7 @@ end normalized_coordinate_bounds
 namespace normalized_coordinate_bounds
 
 theorem gap_indices_image_and_injective (hWeightNorm3 : FormRepresentationInput) {g : ℕ} (C : SaturatedFiltration ℂ g) (hC : C.IsStandard) :
-    C.order_nonpos_and_gap_encard_eq = Finset.univ.image (scaled_adjoint_product_nonneg C) ∧ Function.Injective (scaled_adjoint_product_nonneg C) := by
+    C.order_nonpos_and_gap_encard_eq = Finset.univ.image (nthGap C) ∧ Function.Injective (nthGap C) := by
   obtain ⟨-, hmono, hrange⟩ := (hWeightNorm3 g C hC).2.2.1
   refine ⟨?_, hmono.injective⟩
   ext l
@@ -178,10 +178,10 @@ theorem gap_pairing_relation_of_nongap (hFiltrationSpan : StandardFiltrationSpan
 theorem gap_coeff_defect_det_ne_zero (hFiltrationSpan : StandardFiltrationSpan) (hWeightNorm3 : FormRepresentationInput) {g : ℕ} (E C' : SaturatedFiltration ℂ g) (hStandard17 : E.IsStandard)
     (hAdmissible76 : E.IsAdmissibleZeta) (hC' : C'.IsStandard) (hRingEq4 : E.ring = C'.ring) (weights19 : Fin g → ℕ)
     (hG : E.order_nonpos_and_gap_encard_eq = Finset.univ.image weights19) (hinj : Function.Injective weights19) :
-    (Matrix.of fun a b : Fin g => coeffDefect C' (scaled_adjoint_product_nonneg C' a) (weights19 b)).det ≠ 0 := by
+    (Matrix.of fun a b : Fin g => coeffDefect C' (nthGap C' a) (weights19 b)).det ≠ 0 := by
   intro hSumEq54
   obtain ⟨c, hc0, hcM⟩ := Matrix.exists_vecMul_eq_zero_iff.2 hSumEq54
-  set ω : ℕ → ℂ := fun l => ∑ a, c a * coeffDefect C' (scaled_adjoint_product_nonneg C' a) l with hω
+  set ω : ℕ → ℂ := fun l => ∑ a, c a * coeffDefect C' (nthGap C' a) l with hω
   have hOmegaZero : ∀ b, ω (weights19 b) = 0 := fun b => by
     have := congrFun hcM b
     simpa [Matrix.vecMul, dotProduct, hω] using this
@@ -191,12 +191,12 @@ theorem gap_coeff_defect_det_ne_zero (hFiltrationSpan : StandardFiltrationSpan) 
     · rw [hG] at hl
       obtain ⟨b, -, rfl⟩ := Finset.mem_image.1 hl
       exact hOmegaZero b
-    · have h := fun a => gap_pairing_relation_of_nongap hFiltrationSpan E C' hStandard17 hAdmissible76 hC' hRingEq4 weights19 hG hinj l hl (scaled_adjoint_product_nonneg C' a)
-      have hsum : ∑ a, c a * (coeffDefect C' (scaled_adjoint_product_nonneg C' a) l +
-          ∑ b, (E.f l).coeff (-(weights19 b : ℤ)) * coeffDefect C' (scaled_adjoint_product_nonneg C' a) (weights19 b)) = 0 := by
+    · have h := fun a => gap_pairing_relation_of_nongap hFiltrationSpan E C' hStandard17 hAdmissible76 hC' hRingEq4 weights19 hG hinj l hl (nthGap C' a)
+      have hsum : ∑ a, c a * (coeffDefect C' (nthGap C' a) l +
+          ∑ b, (E.f l).coeff (-(weights19 b : ℤ)) * coeffDefect C' (nthGap C' a) (weights19 b)) = 0 := by
         simp [h]
-      rw [show (∑ a, c a * (coeffDefect C' (scaled_adjoint_product_nonneg C' a) l +
-          ∑ b, (E.f l).coeff (-(weights19 b : ℤ)) * coeffDefect C' (scaled_adjoint_product_nonneg C' a) (weights19 b))) =
+      rw [show (∑ a, c a * (coeffDefect C' (nthGap C' a) l +
+          ∑ b, (E.f l).coeff (-(weights19 b : ℤ)) * coeffDefect C' (nthGap C' a) (weights19 b))) =
           ω l + ∑ b, (E.f l).coeff (-(weights19 b : ℤ)) * ω (weights19 b) by
         simp only [hω, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
         congr 1
@@ -205,9 +205,9 @@ theorem gap_coeff_defect_det_ne_zero (hFiltrationSpan : StandardFiltrationSpan) 
       simpa [hOmegaZero] using hsum
   apply hc0
   funext a'
-  have hMemCorner : scaled_adjoint_product_nonneg C' a' ∈ C'.order_nonpos_and_gap_encard_eq := by
+  have hMemCorner : nthGap C' a' ∈ C'.order_nonpos_and_gap_encard_eq := by
     rw [(gap_indices_image_and_injective hWeightNorm3 C' hC').1]; simp
-  have := hOmegaAll (scaled_adjoint_product_nonneg C' a')
+  have := hOmegaAll (nthGap C' a')
   simp only [hω, coeffDefect, hC'.zero _ hMemCorner, HahnSeries.coeff_zero, sub_zero] at this
   have hInj := (gap_indices_image_and_injective hWeightNorm3 C' hC').2
   simpa [hInj.eq_iff, eq_comm] using this
@@ -221,7 +221,7 @@ open scoped Matrix
 theorem coeff_eq_adjugate_sum_of_basis_change (hFiltrationSpan : StandardFiltrationSpan) (hWeightNorm3 : FormRepresentationInput) (hEmbeddings4 : Genus2.ScaledAutoGroupoidProperties) (hEnvInput : FieldBasisChangeAndExtension)
     (hNormalForm4 : BasisReduction) {g : ℕ} {C C' : SaturatedFiltration ℂ g} {μ : ℂˣ} {Φ : ℂ⸨X⸩ ≃ₐ[ℂ] ℂ⸨X⸩}
     (hStandard16 : C.IsStandard) (hCe : C.IsAdmissibleZeta) (hiso : C.EquivariantBasisChanges C' μ Φ) (hStandard15 : C'.IsStandard)
-    (q weights19 : Fin g → ℕ) (G : Finset ℕ) (hq : scaled_adjoint_product_nonneg C' = q) (hp : scaled_adjoint_product_nonneg C = weights19) (hGapsEq : C.order_nonpos_and_gap_encard_eq = G) :
+    (q weights19 : Fin g → ℕ) (G : Finset ℕ) (hq : nthGap C' = q) (hp : nthGap C = weights19) (hGapsEq : C.order_nonpos_and_gap_encard_eq = G) :
     ∃ hSumEq54 : (Matrix.of fun a b : Fin g => coeffDefect C' (q a) (weights19 b)).det ≠ 0,
       ∃ (E : SaturatedFiltration ℂ g) (Ψ : ℂ⸨X⸩ ≃ₐ[ℂ] ℂ⸨X⸩), E.IsStandard ∧ E.IsAdmissibleZeta ∧ E.order_nonpos_and_gap_encard_eq = G ∧
         C.EquivariantBasisChanges E (μ * Units.mk0 _ hSumEq54) Ψ ∧ (∀ k w, k ∈ G → E.c k w = 0) ∧
@@ -241,9 +241,9 @@ theorem coeff_eq_adjugate_sum_of_basis_change (hFiltrationSpan : StandardFiltrat
     rw [this, Subalgebra.map_id]
   have hNormal := gaps_eq_of_basis_change_and_ring_eq hFiltrationSpan hEmbeddings4 hStandard16 hCe hiso hEnvSpec hEnvMem hRingEq4
   obtain ⟨hImage, hinj⟩ := gap_indices_image_and_injective hWeightNorm3 C hStandard16
-  have hG : standardEnv.order_nonpos_and_gap_encard_eq = Finset.univ.image (scaled_adjoint_product_nonneg C) := hNormal.trans hImage
-  have hSumEq54 := gap_coeff_defect_det_ne_zero hFiltrationSpan hWeightNorm3 standardEnv C' hEnvSpec hEnvMem hStandard15 hRingEq4 (scaled_adjoint_product_nonneg C) hG hinj
-  set M := Matrix.of fun a b : Fin g => coeffDefect C' (scaled_adjoint_product_nonneg C' a) (scaled_adjoint_product_nonneg C b) with hMDef
+  have hG : standardEnv.order_nonpos_and_gap_encard_eq = Finset.univ.image (nthGap C) := hNormal.trans hImage
+  have hSumEq54 := gap_coeff_defect_det_ne_zero hFiltrationSpan hWeightNorm3 standardEnv C' hEnvSpec hEnvMem hStandard15 hRingEq4 (nthGap C) hG hinj
+  set M := Matrix.of fun a b : Fin g => coeffDefect C' (nthGap C' a) (nthGap C b) with hMDef
   obtain ⟨E, hESpec, hStandard17, hECoeff, hEExpand, -, -, -, hex⟩ := (hNormalForm4 ℂ g standardEnv hEnvSpec).2.2.2.2.1 (Units.mk0 _ hSumEq54)
   have hIsoComp := basis_change_trans hEmbeddings4 (basis_change_trans hEmbeddings4 hiso hFrame) hEExpand
   rw [mul_one] at hIsoComp
@@ -260,11 +260,11 @@ theorem coeff_eq_adjugate_sum_of_basis_change (hFiltrationSpan : StandardFiltrat
     rw [this, if_pos rfl]
   · intro k n hk
     have hkNotMem : k ∉ standardEnv.order_nonpos_and_gap_encard_eq := hNormal ▸ hk
-    set x : Fin g → ℂ := fun b => (standardEnv.f k).coeff (-(scaled_adjoint_product_nonneg C b : ℤ)) with hx
-    set u : Fin g → ℂ := fun a => coeffDefect C' (scaled_adjoint_product_nonneg C' a) k with hu
+    set x : Fin g → ℂ := fun b => (standardEnv.f k).coeff (-(nthGap C b : ℤ)) with hx
+    set u : Fin g → ℂ := fun a => coeffDefect C' (nthGap C' a) k with hu
     have hSolve : M *ᵥ x = -u := by
       funext a
-      have := gap_pairing_relation_of_nongap hFiltrationSpan standardEnv C' hEnvSpec hEnvMem hStandard15 hRingEq4 (scaled_adjoint_product_nonneg C) hG hinj k hkNotMem (scaled_adjoint_product_nonneg C' a)
+      have := gap_pairing_relation_of_nongap hFiltrationSpan standardEnv C' hEnvSpec hEnvMem hStandard15 hRingEq4 (nthGap C) hG hinj k hkNotMem (nthGap C' a)
       simp only [Matrix.mulVec, dotProduct, hMDef, Matrix.of_apply, Pi.neg_apply, hx, hu]
       rw [eq_neg_iff_add_eq_zero, add_comm]
       rw [← this]
@@ -273,19 +273,19 @@ theorem coeff_eq_adjugate_sum_of_basis_change (hFiltrationSpan : StandardFiltrat
     have hdx : M.det • x = -(M.adjugate *ᵥ u) := by
       rw [← Matrix.mulVec_neg, ← hSolve, Matrix.mulVec_mulVec, Matrix.adjugate_mul,
         Matrix.smul_mulVec, Matrix.one_mulVec]
-    rw [hECoeff.2, SaturatedFiltration.c, nongap_coeff_change_of_basis hFiltrationSpan standardEnv C' hEnvSpec hEnvMem hStandard15 hRingEq4 (scaled_adjoint_product_nonneg C) hG hinj k hkNotMem]
+    rw [hECoeff.2, SaturatedFiltration.c, nongap_coeff_change_of_basis hFiltrationSpan standardEnv C' hEnvSpec hEnvMem hStandard15 hRingEq4 (nthGap C) hG hinj k hkNotMem]
     rw [Units.val_zpow_eq_zpow_val, zpow_natCast, Units.val_mk0]
     have hb : ∀ b, M.det * x b = -(M.adjugate *ᵥ u) b := fun b => by
       have := congrFun hdx b
       simpa using this
     rw [mul_add, pow_succ, Finset.mul_sum]
-    have hsum : ∀ b ∈ Finset.univ, M.det ^ n * M.det * ((standardEnv.f k).coeff (-(scaled_adjoint_product_nonneg C b : ℤ)) *
-        (C'.f (scaled_adjoint_product_nonneg C b)).coeff (((n + 1 : ℕ) : ℤ) - k)) =
-        -(M.det ^ n * ((M.adjugate *ᵥ u) b * (C'.f (scaled_adjoint_product_nonneg C b)).coeff (((n + 1 : ℕ) : ℤ) - k))) :=
+    have hsum : ∀ b ∈ Finset.univ, M.det ^ n * M.det * ((standardEnv.f k).coeff (-(nthGap C b : ℤ)) *
+        (C'.f (nthGap C b)).coeff (((n + 1 : ℕ) : ℤ) - k)) =
+        -(M.det ^ n * ((M.adjugate *ᵥ u) b * (C'.f (nthGap C b)).coeff (((n + 1 : ℕ) : ℤ) - k))) :=
       fun b _ => by
         have := hb b
         simp only [hx] at this
-        linear_combination (M.det ^ n * (C'.f (scaled_adjoint_product_nonneg C b)).coeff (((n + 1 : ℕ) : ℤ) - k)) * this
+        linear_combination (M.det ^ n * (C'.f (nthGap C b)).coeff (((n + 1 : ℕ) : ℤ) - k)) * this
     rw [Finset.sum_congr rfl hsum, Finset.sum_neg_distrib, SaturatedFiltration.c, Finset.mul_sum]
     ring
 
@@ -295,12 +295,12 @@ namespace normalized_coordinate_bounds
 
 open scoped Matrix
 
-theorem gap_indices_eq_of_gaps_eq {g : ℕ} {C D : SaturatedFiltration ℂ g} (h : C.order_nonpos_and_gap_encard_eq = D.order_nonpos_and_gap_encard_eq) : scaled_adjoint_product_nonneg C = scaled_adjoint_product_nonneg D := by
+theorem gap_indices_eq_of_gaps_eq {g : ℕ} {C D : SaturatedFiltration ℂ g} (h : C.order_nonpos_and_gap_encard_eq = D.order_nonpos_and_gap_encard_eq) : nthGap C = nthGap D := by
   funext a
-  simp only [scaled_adjoint_product_nonneg, h]
+  simp only [nthGap, h]
 
-theorem gap_det_eq_det_coeff_defect {g : ℕ} (C' C0 : SaturatedFiltration ℂ g) (h : ∀ b, 1 ≤ scaled_adjoint_product_nonneg C0 b) :
-    columnMinor C' C0 = (Matrix.of fun a b : Fin g => coeffDefect C' (scaled_adjoint_product_nonneg C' a) (scaled_adjoint_product_nonneg C0 b)).det := by
+theorem gap_det_eq_det_coeff_defect {g : ℕ} (C' C0 : SaturatedFiltration ℂ g) (h : ∀ b, 1 ≤ nthGap C0 b) :
+    columnMinor C' C0 = (Matrix.of fun a b : Fin g => coeffDefect C' (nthGap C' a) (nthGap C0 b)).det := by
   unfold columnMinor
   congr 1
   ext a b
@@ -361,12 +361,12 @@ theorem normalized_coordinate_bounds : ScaledCoefficientBoundFromArithmetic := b
       linarith
     · exact_mod_cast (show (ε / 2 : ℝ) ≠ 0 by positivity)
   set G := (C 0).order_nonpos_and_gap_encard_eq with hGEq2
-  set q := scaled_adjoint_product_nonneg (C' 0) with hqDef2
-  set weights19 := scaled_adjoint_product_nonneg (C 0) with hPointwiseDef
+  set q := nthGap (C' 0) with hqDef2
+  set weights19 := nthGap (C 0) with hPointwiseDef
   have hWeightPos : ∀ b, 1 ≤ weights19 b := by
     obtain ⟨hv, -, -, hg0, -⟩ := hGoodPunct _ hs0.1 hs0.2
     intro b
-    have hmem : scaled_adjoint_product_nonneg (C ((ε / 2 : ℝ) : ℂ)) b ∈ (C ((ε / 2 : ℝ) : ℂ)).order_nonpos_and_gap_encard_eq := by
+    have hmem : nthGap (C ((ε / 2 : ℝ) : ℂ)) b ∈ (C ((ε / 2 : ℝ) : ℂ)).order_nonpos_and_gap_encard_eq := by
       rw [(normalized_coordinate_bounds.gap_indices_image_and_injective hWeightNorm3 _ hv).1]; simp
     rw [normalized_coordinate_bounds.gap_indices_eq_of_gaps_eq hg0] at hmem
     exact (hv.range _ hmem).1

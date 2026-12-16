@@ -148,16 +148,16 @@ theorem derive_section_growth_bound : FiberDifferentialToWeightedSections := by
       simp only [Pi.mul_apply, Pi.pow_apply, Pi.zero_apply] at this
       exact mul_ne_zero (pow_ne_zero _ hEvalSpec6) (pow_ne_zero _ hxZeroMem2) this
   obtain ⟨g, hg, hg0⟩ := adjoint n d X U y b Λ hU hy hb hLambdaContinuousOn hLambdaSpec6
-  have hInclusion : U.bergmanSpaceWithPotential (U.trivial_of_quartic_vanish y κ (0, -(j : ℤ), (M : ℤ))) ⊆ U.boundedStepPoints (κ + U.trivial_of_quartic_vanish y κ (0, -(j : ℤ), (M : ℤ))) :=
+  have hInclusion : U.bergmanSpaceWithPotential (U.integerWeightCombination y κ (0, -(j : ℤ), (M : ℤ))) ⊆ U.boundedStepPoints (κ + U.integerWeightCombination y κ (0, -(j : ℤ), (M : ℤ))) :=
     hκ.bounded (0, -(j : ℤ), (M : ℤ)) X id 1 (id_is_affine_pair_cover_one2 U) (continuous_map_has_identity_cover hy.1)
-  have e₁ : Λ + (n + 1 : ℝ) • energy y = U.trivial_of_quartic_vanish y κ (0, -(j : ℤ), (M : ℤ)) := by
+  have e₁ : Λ + (n + 1 : ℝ) • energy y = U.integerWeightCombination y κ (0, -(j : ℤ), (M : ℤ)) := by
     funext x
-    simp only [hΛ, hM, BranchedDomain.trivial_of_quartic_vanish, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+    simp only [hΛ, hM, BranchedDomain.integerWeightCombination, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
     push_cast
     ring
-  have e₂ : κ + U.trivial_of_quartic_vanish y κ (0, -(j : ℤ), (M : ℤ)) = (j + n + 3 : ℝ) • κ - (j : ℝ) • energy y := by
+  have e₂ : κ + U.integerWeightCombination y κ (0, -(j : ℤ), (M : ℤ)) = (j + n + 3 : ℝ) • κ - (j : ℝ) • energy y := by
     funext x
-    simp only [hM, BranchedDomain.trivial_of_quartic_vanish, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+    simp only [hM, BranchedDomain.integerWeightCombination, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
     push_cast
     ring
   rw [e₁] at hg

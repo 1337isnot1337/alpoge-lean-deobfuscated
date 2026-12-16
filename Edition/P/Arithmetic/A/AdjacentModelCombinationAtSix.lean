@@ -22,9 +22,9 @@ theorem generated_app (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ) 
         (∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter,
     ∀ (𝒮 : ArithmeticCore.Scale3.StructuralData A n C₀ s) {q q' : ℕ} (B : Box q q') (z : A.M.F) (R D : ℝ)
         (localLift : ∀ p, (𝒮 p).W.M.F)
-    (θ : ℝ≥0), 2 ≤ q → 2 ≤ q' → Real.log q + Real.log q' ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 → IsRat d z R D →
+    (θ : ℝ≥0), 2 ≤ q → 2 ≤ q' → Real.log q + Real.log q' ≤ (ArithmeticCore.Scale3.tOfScale s) ^ 2 → IsRat d z R D →
     R ≤ s.lam ^ c → D ≤ s.J → (∀ p, Invariant2 (pair2 B.X B.Y) (localLift p)) → (θ : ℝ) ≤ 2 * s.lam →
-    ∃ w, IsRat d w (3 * R + 3 * s.lam * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2) (3 * D + s.lam ^ C') ∧
+    ∃ w, IsRat d w (3 * R + 3 * s.lam * (ArithmeticCore.Scale3.tOfScale s) ^ 2) (3 * D + s.lam ^ C') ∧
         ForMostGoodPrimes (s.invLambdaPow c) fun p =>
       dist (B.g 6 • A.reduceFiltration p.1 w) ((𝒮 p).pushforward (stabilizerProj B.pointAtSix (cutBoxAtSix θ B (localLift p)))) ≤
           3 * dist (A.reduceFiltration p.1 z) ((𝒮 p).pushforward (localLift p)) + 20 ∧
@@ -60,9 +60,9 @@ theorem generated_app (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ) 
     gcongr
   have pm : s.lam ^ C₁ ≤ s.lam ^ m ∧ s.lam ^ C₂ ≤ s.lam ^ m ∧ 0 ≤ s.lam ^ m :=
     ⟨hLamPowMono (by omega), hLamPowMono (by omega), by positivity⟩
-  have low : 18 ≤ s.lam * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 :=
+  have low : 18 ≤ s.lam * (ArithmeticCore.Scale3.tOfScale s) ^ 2 :=
       hl.trans (le_mul_of_one_le_right (by linarith) (one_le_pow₀ ht))
-  have range : 3 * R + 3 * s.lam * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 ≤ s.lam ^ (c + 3) := by
+  have range : 3 * R + 3 * s.lam * (ArithmeticCore.Scale3.tOfScale s) ^ 2 ≤ s.lam ^ (c + 3) := by
     nlinarith [step c, step (c + 2), hLamPowMono (show c + 1 ≤ c + 2 by omega), hLamPowMono (show 2 ≤ c + 2 by omega),
       mul_le_mul_of_nonneg_left hTLeL (show 0 ≤ s.lam by linarith),
           pow_nonneg (show 0 ≤ s.lam by linarith) c]
@@ -254,7 +254,7 @@ theorem combine_adjacent_models (hPrimeParams2 : PrimeParameterBounds) (hScaleBo
     nlinarith [(s.budget n 10 i).cast_nonneg (α := ℝ)]
   have hLogSizeNonneg : 0 ≤ Real.log (size n s 0) :=
       Real.log_nonneg (by exact_mod_cast (Sc.two_le_budget s n 10 _).trans' one_le_two)
-  have partitionEntropy : Real.log (s.budget n 10 k) + Real.log (s.budget n 10 1) ≤ ArithmeticCore.Scale3.encoding_of_combined_input s ^ 2 := by
+  have partitionEntropy : Real.log (s.budget n 10 k) + Real.log (s.budget n 10 1) ≤ ArithmeticCore.Scale3.tOfScale s ^ 2 := by
     have l₁ := Real.log_le_log (by show (0 : ℝ) < s.budget n 10 k; exact_mod_cast (show 0 < s.budget n 10
                                      k by omega)) (mono (show k ≤ 3 * n + 51 - 0 by omega))
     have l₂ := Real.log_le_log (by show (0 : ℝ) < s.budget n 10 1; exact_mod_cast (show 0 < s.budget n 10

@@ -62,7 +62,7 @@ theorem window_sum_apply_of_not_mem {Λ : Finset ℝ} (c : ℝ → ℝ≥0) (hμ
   rw [Finset.sum_apply]
   exact Finset.sum_eq_zero fun l hl => by simp [windowIndicator, hμ l hl]
 
-def approximationBound2 (p : ℕ) (η : ℝ) : ℕ := ⌈p / (ratio_const_of_sq_eq η - 1)⌉₊
+def approximationBound2 (p : ℕ) (η : ℝ) : ℕ := ⌈p / (scaleRatio η - 1)⌉₊
 open Classical in
 def gradedFamily (p : ℕ) (U : Set ℝ) (η : ℝ) : Finset ℝ :=
   ((Finset.range (approximationBound2 p η)).image (gridPoint2 1 η 1)).filter fun l => joinShiftedUnit η l ⊆ U
@@ -102,20 +102,20 @@ theorem graded_family_digit_condition (hp : 7 ≤ p) (hU : U ⊆ Set.Ioo 1 (p : 
   ⟨fun _ hl => orthogonal_of_window_bounds2 hp hη hEtaLtQuarter (window_pos hη hEtaLtQuarter hl)
     (lo_ge_one_and_hi_le_of_subset hη (window_pos hη hEtaLtQuarter hl) ((window_subset_of_mem_centers hl).trans hU)), interior_windows_separated hη hEtaLtQuarter⟩
 
-theorem le_ratio_pow_window_count : (p : ℝ) ≤ ratio_const_of_sq_eq η ^ approximationBound2 p η := by
+theorem le_ratio_pow_window_count : (p : ℝ) ≤ scaleRatio η ^ approximationBound2 p η := by
   have r := (ratio_bounds hη hEtaLtQuarter).1
-  have hn := (div_le_iff₀ (sub_pos.2 r)).1 (Nat.le_ceil ((p : ℝ) / (ratio_const_of_sq_eq η - 1)))
-  have hb := one_add_mul_le_pow (a := ratio_const_of_sq_eq η - 1) (by linarith) (approximationBound2 p η)
+  have hn := (div_le_iff₀ (sub_pos.2 r)).1 (Nat.le_ceil ((p : ℝ) / (scaleRatio η - 1)))
+  have hb := one_add_mul_le_pow (a := scaleRatio η - 1) (by linarith) (approximationBound2 p η)
   rw [add_sub_cancel] at hb
   unfold approximationBound2 at hb ⊢
   linarith
 
-theorem exists_nearby_point_of_closed_ball_subset (hμ : μ ∈ Set.Ioo 1 (p : ℝ)) (off : ∀ k : ℕ, μ ≠ ratio_const_of_sq_eq η ^ k)
+theorem exists_nearby_point_of_closed_ball_subset (hμ : μ ∈ Set.Ioo 1 (p : ℝ)) (off : ∀ k : ℕ, μ ≠ scaleRatio η ^ k)
     (ball : Metric.closedBall μ (η * μ) ⊆ U) : ∃ x, dist x μ ≤ η * μ ∧ windowApprox p U η g μ = g x := by
   obtain ⟨r1, r2, -⟩ := ratio_bounds hη hEtaLtQuarter
   obtain ⟨k, hPowLeMu, hMuLtNextPow⟩ := exists_nat_pow_near (x := μ) hμ.1.le r1
-  have below : ratio_const_of_sq_eq η ^ k < μ := lt_of_le_of_ne hPowLeMu (off k).symm
-  have len : 1 * 1 * ratio_const_of_sq_eq η ^ (k + 1) - 1 * 1 * ratio_const_of_sq_eq η ^ k ≤ η * μ := by
+  have below : scaleRatio η ^ k < μ := lt_of_le_of_ne hPowLeMu (off k).symm
+  have len : 1 * 1 * scaleRatio η ^ (k + 1) - 1 * 1 * scaleRatio η ^ k ≤ η * μ := by
     rw [pow_succ]; nlinarith [pow_pos (zero_lt_one.trans r1) k]
   have mem : μ ∈ joinShiftedUnit η (gridPoint2 1 η 1 k) := by
     rw [joinShiftedUnit, lo_centre hEtaLtQuarter, upper_centre]; exact ⟨by linarith, by linarith⟩
@@ -158,7 +158,7 @@ theorem tendsto_mesh_zero : Tendsto clippedFloor atTop (𝓝 0) := by
   simpa using tendsto_one_div_add_atTop_nhds_zero_nat.div_const (5 : ℝ)
 
 theorem tendsto_approximation_indicator (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 1 (p : ℝ)) (hg : Continuous g)
-    (off : ∀ n k : ℕ, μ ≠ ratio_const_of_sq_eq (clippedFloor n) ^ k) :
+    (off : ∀ n k : ℕ, μ ≠ scaleRatio (clippedFloor n) ^ k) :
     Tendsto (fun n => windowApprox p U (clippedFloor n) g μ) atTop (𝓝 (U.indicator g μ)) := by
   by_cases hμU : μ ∈ U
   swap
@@ -198,7 +198,7 @@ theorem tendsto_scaled_step_integral (hU : IsOpen U) (hU' : U ⊆ Set.Ioo 1 (p :
     exact sq_le_sq' (by linarith [NNReal.coe_nonneg (U.indicator g μ)])
       (by linarith [NNReal.coe_nonneg (windowApprox p U (clippedFloor n) g μ)])
   · filter_upwards [ae_not_mem_countable (p := p)
-      (Set.countable_range fun q : ℕ × ℕ => ratio_const_of_sq_eq (clippedFloor q.1) ^ q.2)] with μ hμ
+      (Set.countable_range fun q : ℕ × ℕ => scaleRatio (clippedFloor q.1) ^ q.2)] with μ hμ
     have t := NNReal.tendsto_coe.2 (tendsto_approximation_indicator hU hU' hg fun n k h => hμ ⟨(n, k), h.symm⟩)
     simpa using ((tendsto_const_nhds (x := ((U.indicator g μ : ℝ≥0) : ℝ))).sub t).pow 2
 

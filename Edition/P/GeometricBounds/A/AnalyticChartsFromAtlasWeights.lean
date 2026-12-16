@@ -66,23 +66,23 @@ private lemma normSq_nonneg7 {ι : Type} [Fintype ι] (v : ι → ℂ) : 0 ≤ n
   Finset.sum_nonneg fun _ _ => by positivity
 
 private lemma continuous_sq_norm_eval {ι : Type} [Fintype ι] (w : ι → K) :
-    Continuous fun φ : ComplexPoint R => normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion w) :=
+    Continuous fun φ : ComplexPoint R => normSq2 (φ.evalFamily w) :=
   continuous_finsetSum _ fun i _ => ((continuous_val2 (w i)).norm.pow 2)
 
 private lemma sq_norm_eval_pos_of_unit_coord (φ : ComplexPoint R) {ι : Type} [Fintype ι] {w : ι → K}
-    (hw : ∃ j, w j ∈ R ∧ (w j)⁻¹ ∈ R ∧ w j ≠ 0) : 0 < normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion w) := by
+    (hw : ∃ j, w j ∈ R ∧ (w j)⁻¹ ∈ R ∧ w j ≠ 0) : 0 < normSq2 (φ.evalFamily w) := by
   obtain ⟨j, h1, h2, h3⟩ := hw
   have hj : 0 < ‖φ.val (w j)‖ ^ 2 := pow_pos (norm_pos_iff.2 (val_ne_zero7 φ h1 h2 h3)) 2
   exact hj.trans_le (Finset.single_le_sum (f := fun i => ‖φ.val (w i)‖ ^ 2) (fun i _ => by positivity)
     (Finset.mem_univ j))
 
 private lemma continuous_log_sq_norm_eval {ι : Type} [Fintype ι] {w : ι → K}
-    (hw : ∃ j, w j ∈ R ∧ (w j)⁻¹ ∈ R ∧ w j ≠ 0) : Continuous fun φ : ComplexPoint R => Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion w)) :=
+    (hw : ∃ j, w j ∈ R ∧ (w j)⁻¹ ∈ R ∧ w j ≠ 0) : Continuous fun φ : ComplexPoint R => Real.log (normSq2 (φ.evalFamily w)) :=
   (continuous_sq_norm_eval w).log fun φ => (sq_norm_eval_pos_of_unit_coord φ hw).ne'
 
 private lemma log_sq_norm_eval_bound {n : ℕ} {U : BranchedDomain (ComplexPoint R) n} (hValMem6 : ∀ s ∈ R, U.IsRegularFunction (ComplexPoint.val s)) {r : ℕ}
     {w : Fin r → K} (hw : ∀ j, w j ∈ R) (h : ∃ j, w j ∈ R ∧ (w j)⁻¹ ∈ R ∧ w j ≠ 0) :
-    U.IsLogSumOfSquares fun φ => Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion w)) :=
+    U.IsLogSumOfSquares fun φ => Real.log (normSq2 (φ.evalFamily w)) :=
   ⟨r, fun j => ComplexPoint.val (w j), fun j => hValMem6 _ (hw j), fun x _ => ⟨sq_norm_eval_pos_of_unit_coord x h, rfl⟩⟩
 
 omit [Algebra k ℂ] in
@@ -213,12 +213,12 @@ theorem analytic_charts_from_atlas_weights : AnalyticChartsFromAtlasWeights := b
     refine Fin.cases ?_ (fun j => ?_) j
     · simp
     · simpa using hw 4 j
-  have hLogNormEq : (P.hundred_le_lam : ComplexPoint R → ℝ) =
-      fun φ => Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (Fin.cons 1 (P.w 4) : Fin (P.len + 1) → K))) := by
+  have hLogNormEq : (P.logOneAddNormSq : ComplexPoint R → ℝ) =
+      fun φ => Real.log (normSq2 (φ.evalFamily (Fin.cons 1 (P.w 4) : Fin (P.len + 1) → K))) := by
     funext φ
-    simp only [RepresentsUpperLevels.hundred_le_lam, normSq2, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, val_one2, norm_one,
+    simp only [RepresentsUpperLevels.logOneAddNormSq, normSq2, ComplexPoint.evalFamily, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, val_one2, norm_one,
       one_pow]
-  have hLogNormBounded : U.IsLogSumOfSquares P.hundred_le_lam := by
+  have hLogNormBounded : U.IsLogSumOfSquares P.logOneAddNormSq := by
     rw [hLogNormEq]
     exact log_sq_norm_eval_bound hNormProd.hData27 hcons ⟨0, by simp, by simp, by simp⟩
   set ω : Fin A.N → K := fun b => P.w 0 (l b 0) / P.w 1 (l b 1) with hω
@@ -311,7 +311,7 @@ theorem analytic_charts_from_atlas_weights : AnalyticChartsFromAtlasWeights := b
       (pow_ne_zero 2 (norm_ne_zero_iff.2 (inv_ne_zero hpz))), add_sub_cancel_right]
     exact hInvMem21
   have hα : Continuous U.α := by
-    have he : (U.α : ComplexPoint R → ℝ) = fun φ => Real.log (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) := by
+    have he : (U.α : ComplexPoint R → ℝ) = fun φ => Real.log (1 + normSq2 (φ.evalFamily A.affineCoordinates3)) := by
       funext φ
       simp only [BranchedDomain.α, hNormProd.proj]
     rw [he]
@@ -359,19 +359,19 @@ theorem analytic_charts_from_atlas_weights : AnalyticChartsFromAtlasWeights := b
     refine ⟨|Real.log (∑ j, B j)|, fun φ _ => ?_⟩
     have h2 := sq_norm_eval_pos_of_unit_coord φ (hUnitCoeffs 2)
     have h3 := sq_norm_eval_pos_of_unit_coord φ (hUnitCoeffs 3)
-    have hle : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 3)) ≤ (∑ j, B j) * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 2)) :=
-      calc normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 3)) = ∑ j, ‖φ.val (P.w 3 j)‖ ^ 2 := rfl
-        _ ≤ ∑ j, B j * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 2)) := Finset.sum_le_sum fun j _ => hB j φ
-        _ = (∑ j, B j) * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 2)) := (Finset.sum_mul _ _ _).symm
+    have hle : normSq2 (φ.evalFamily (P.w 3)) ≤ (∑ j, B j) * normSq2 (φ.evalFamily (P.w 2)) :=
+      calc normSq2 (φ.evalFamily (P.w 3)) = ∑ j, ‖φ.val (P.w 3 j)‖ ^ 2 := rfl
+        _ ≤ ∑ j, B j * normSq2 (φ.evalFamily (P.w 2)) := Finset.sum_le_sum fun j _ => hB j φ
+        _ = (∑ j, B j) * normSq2 (φ.evalFamily (P.w 2)) := (Finset.sum_mul _ _ _).symm
     have hS : 0 < ∑ j, B j := by
       by_contra hS
       nlinarith [not_lt.1 hS]
-    have hLogBound28 : Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 3))) ≤ Real.log (∑ j, B j) + Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 2))) := by
+    have hLogBound28 : Real.log (normSq2 (φ.evalFamily (P.w 3))) ≤ Real.log (∑ j, B j) + Real.log (normSq2 (φ.evalFamily (P.w 2))) := by
       rw [← Real.log_mul hS.ne' h2.ne']
       exact Real.log_le_log h3 hle
     simp only [Pi.zero_apply, RepresentsUpperLevels.θ, Pi.sub_apply, RepresentsUpperLevels.logNormSq]
     linarith [le_abs_self (Real.log (∑ j, B j))]
-  have hPrincipal2 : ∀ γ, (T γ).ExistsRegularLift P.hundred_le_lam := fun γ => by
+  have hPrincipal2 : ∀ γ, (T γ).ExistsRegularLift P.logOneAddNormSq := fun γ => by
     rw [hLogNormEq]
     have hx := (hMemAll (b γ)).1 4
     have hd := (hCoeffSpec (b γ) (T γ) (hdisc γ) (hAdapted22 γ)).2 (P.len + 1) (Fin.cons 1 (P.w 4))

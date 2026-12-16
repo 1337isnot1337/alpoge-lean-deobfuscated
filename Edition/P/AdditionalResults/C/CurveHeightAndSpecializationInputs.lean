@@ -24,7 +24,7 @@ def HasPoleBound (t ω : E) (d : ℕ) : Prop := ∀ v : IndexSet k E, v.OrderGE 
 def lam (ζ : IndexSet k E → E) (p : E → F) (w : AbsoluteValue F ℝ) (v : IndexSet k E) : ℝ := posLog (w (p (ζ v))) / (-v.ord2 (ζ v) : ℤ)
 def normalizedPoleHeight [NumberField F] (ζ : IndexSet k E → E) (p : E → F) (v : IndexSet k E) : ℝ := logHeight₁ (p (ζ v)) / (-v.ord2 (ζ v) : ℤ)
 open Classical in
-def derivation_mem_valuationSubring {σ : Type} (j : E) (u : σ → E) (v : IndexSet k E) : ℤ := -v.ord2 j - if ∃ i, v.ord2 (u i) ≠ 0 then 1 else 0
+def adjustedPoleOrder {σ : Type} (j : E) (u : σ → E) (v : IndexSet k E) : ℤ := -v.ord2 j - if ∃ i, v.ord2 (u i) ≠ 0 then 1 else 0
 def specializedAdjustedLogSum {B σ : Type} [NumberField F] (p : E → F) (j : B → E) (u : B → σ → E) (a : InfinitePlace F → B) (b : FinitePlace F → B) : ℝ :=
   weightedPlaceSum2 (fun w => log (norm2 w)) (p ∘ j) (fun β i => p (u β i)) a b
 variable (k E)
@@ -63,7 +63,7 @@ def NormalizedHeightComparison : Prop := ForAllSinglePoleFamilies fun k E _ _ _ 
   |normalizedPoleHeight ζ p v - normalizedPoleHeight ζ p v₀| ≤ δ * normalizedPoleHeight ζ p v₀ + e ∧ |logHeight₁ (p y) - indexWeight k y * normalizedPoleHeight ζ p v₀| ≤ δ * normalizedPoleHeight ζ p v₀ + e
 def WeightedHeightToAdjustedLogSum : Prop := ForAllSinglePoleFamilies fun k E _ _ _ ζ => ∀ (B σ : Type) [Fintype B] [Fintype σ] (j : B → E) (u : B → σ → E) (b : IndexSet k E → B) (S : Finset (IndexSet k E)),
   (∀ β, j β ≠ 0 ∧ (∀ i, u β i ≠ 0) ∧ ∀ v ∉ S, v.ord2 (j β) = 0 ∧ ∀ i, v.ord2 (u β i) = 0) → WithUniformNumberFieldHeightError k E fun _ _ _ p e =>
-    ∃ a b', ∑ v ∈ S, derivation_mem_valuationSubring (j (b v)) (u (b v)) v * normalizedPoleHeight ζ p v ≤ specializedAdjustedLogSum p j u a b' + e
+    ∃ a b', ∑ v ∈ S, adjustedPoleOrder (j (b v)) (u (b v)) v * normalizedPoleHeight ζ p v ≤ specializedAdjustedLogSum p j u a b' + e
 def NumberFieldQuotientDiscriminantBound : Prop := ∀ (F₀ : Type) [Field F₀] [NumberField F₀] (n : ℕ) (M : ℝ), 0 < n → ∃ C : ℝ, ∀ (A : Type) [CommRing A] [Algebra F₀ A] (ω : Basis (Fin n) F₀ A) (r : Fin n → ℝ),
   (∀ i, IsIntegral ℤ (ω i) ∧ 1 ≤ r i) → Algebra.discr F₀ ω ≠ 0 → (∀ (s : F₀ →+* ℂ) i j, ‖s (Algebra.trace F₀ A (ω i * ω j))‖ ≤ M * (r i * r j)) →
     ∃ (F : Type) (_ : Field F) (_ : NumberField F) (_ : Algebra F₀ F) (_ : A →ₐ[F₀] F), finrank F₀ F ≤ n ∧
@@ -74,7 +74,7 @@ def NumberFieldSpecializationDiscriminantBound : Prop := ForBoundedPolynomialFam
 def ValuationSumBoundFromSpecializations : Prop := ForAllCurveModels fun k E _ _ _ => ∀ (B σ ι : Type) [Fintype B] [Fintype σ] [Fintype ι] (j : B → E) (u : B → σ → E) (y : ι → E) (e : ι → ℝ) (C : ℕ) (c : ℕ → ℝ)
   (G : Finset E), (∀ β, j β ≠ 0 ∧ ∀ i, u β i ≠ 0) → (∀ (F : Type) [Field F] [NumberField F] (p : E → F), CoordinateFamily ℤ G p → ∀ a b,
     specializedAdjustedLogSum p j u a b ≤ ∑ i, e i * logHeight₁ (p (y i)) + c (finrank ℚ F) + C * log |(discr F : ℝ)|) →
-  ∀ b : IndexSet k E → B, (∑ᶠ v, derivation_mem_valuationSubring (j (b v)) (u (b v)) v : ℤ) ≤ ∑ i, e i * indexWeight k (y i) + 4 * C * genus2 k E
+  ∀ b : IndexSet k E → B, (∑ᶠ v, adjustedPoleOrder (j (b v)) (u (b v)) v : ℤ) ≤ ∑ i, e i * indexWeight k (y i) + 4 * C * genus2 k E
 
 def UniformOverIndependentParameters (q : ∀ (Ω R : Type) [Field Ω] [Field R] [Algebra Ω R] (n : ℕ), (Fin n → R) → (Fin n → Derivation Ω R R) → Prop) : Prop :=
   ForAllFieldExtensions fun Ω R _ _ _ => ∀ n z D, IsDualTranscendenceFrame z D → q Ω R n z D
@@ -85,7 +85,7 @@ def ArithmeticLogJacobianBound : Prop := UniformOverIndependentParameters fun Ω
 def AlgebraicSpecializationDegreeBound : Prop := ForAllFieldExtensions fun Ω R _ _ _ => ∀ (ι : Type) [Fintype ι] (s : ι → R) (y : R), IsAlgebraic (adjoin Ω (range s)) y →
   UniformCurveSpecialization Ω R fun C k _ _ _ _ p h => indexWeight k (p y) ≤ C * (∑ i, indexWeight k (p (s i)) + h)
 def CurveLogJacobianBound : Prop := UniformOverIndependentParameters fun Ω R _ _ _ n z D => ∀ (B : Type) [Fintype B] (u : B → Fin n → R), (∀ β, logJacobianDet2 D (u β) ≠ 0) → ∀ ε > (0 : ℝ), UniformCurveSpecialization Ω R fun C k E _ _ _ p h =>
-  ∀ b : IndexSet k E → B, (∑ᶠ v, derivation_mem_valuationSubring (p (logJacobianDet2 D (u (b v)))) (p ∘ u (b v)) v : ℤ) ≤ ε * ∑ i, indexWeight k (p (z i)) + C * (genus2 k E + h)
+  ∀ b : IndexSet k E → B, (∑ᶠ v, adjustedPoleOrder (p (logJacobianDet2 D (u (b v)))) (p ∘ u (b v)) v : ℤ) ≤ ε * ∑ i, indexWeight k (p (z i)) + C * (genus2 k E + h)
 def WeightedOrderComparison : Prop := ∀ (R E : Type) [Field R] [Field E] (G : Finset R) (p : R → E) (V : ValuationSubring E), CoordinateFamily ℤ G p → ∃ O : ValuationSubring R,
   ∀ a ∈ Algebra.adjoin ℤ (G : Set R), ∀ a' ∈ Algebra.adjoin ℤ (G : Set R), p a' ≠ 0 → (O.valuation a ≤ O.valuation a' ↔ V.valuation (p a) ≤ V.valuation (p a'))
 def ValuationCompactnessAndBounds : Prop := ForAllFieldExtensions fun Ω R _ _ _ => (∀ (A : Type) (q : A → ValuationSubring R → Prop), (∀ a, ∃ Y : Finset R, ∀ O O', (∀ y ∈ Y, y ∈ O ↔ y ∈ O') → q a O → q a O') →

@@ -105,7 +105,7 @@ theorem le_three_mul_pow_of_le {A B R n : ℕ} (hA : A ≤ B) (hR : R ≠ 0) (h 
   h.trans ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (Nat.pos_of_ne_zero hR) hA)).trans_eq (mul_pow 3 R B).symm)
 
 theorem abs_le_of_primitive_solution (s : Fin 4 → ℤ) (h : NondegenerateZeroSum s) (hg : Finset.univ.gcd s = 1) (i : Fin 4) :
-    (s i).natAbs ≤ (3 * ExplicitInequalities2.deriv_le_of_monomial_bound s) ^ ack 13 29 :=
+    (s i).natAbs ≤ (3 * ExplicitInequalities2.radicalOfValuationsBelowSeven s) ^ ack 13 29 :=
   le_three_mul_pow_of_le (ack_mono_right 13 (Nat.le_succ 28)) (Finset.prod_ne_zero_iff.2 fun l hl =>
     (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter l hl)).ne_zero)
     (natAbs_le_of_smooth_orbit (fun s p => rational_height_bound (B := ack 13) p (height_bound_number_field ℚ s p)) s h hg i)

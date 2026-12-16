@@ -84,21 +84,21 @@ section NormalizedPlace
 
 variable {L Ω K : Type} [Field L] [Field Ω] [Field K] [Algebra L Ω] [Algebra Ω K] {t : Ω}
 
-def exists_prime_valuation_of_not_integral (b : NormalizedPlace L t) : Ω := if 1 < b.1 t then t else 1
+def poleChoice (b : NormalizedPlace L t) : Ω := if 1 < b.1 t then t else 1
 
-theorem valuation_poleChoice_eq_max (b : NormalizedPlace L t) : b.1 (exists_prime_valuation_of_not_integral b) = max 1 (b.1 t) := by
-  unfold exists_prime_valuation_of_not_integral
+theorem valuation_poleChoice_eq_max (b : NormalizedPlace L t) : b.1 (poleChoice b) = max 1 (b.1 t) := by
+  unfold poleChoice
   split_ifs with h
   · exact (max_eq_right h.le).symm
   · simp [max_eq_left (not_lt.1 h)]
 
-theorem poleChoice_ne_zero (ht : t ≠ 0) (b : NormalizedPlace L t) : exists_prime_valuation_of_not_integral b ≠ 0 := by
-  unfold exists_prime_valuation_of_not_integral
+theorem poleChoice_ne_zero (ht : t ≠ 0) (b : NormalizedPlace L t) : poleChoice b ≠ 0 := by
+  unfold poleChoice
   split_ifs <;> simp [ht]
 
 theorem valuation_map_poleChoice_eq_max (ht : t ≠ 0) (b : NormalizedPlace L t) (V : ValuationSubring K)
     (h : (∀ a, algebraMap Ω K a ∈ V) ∨ ∀ a, algebraMap Ω K a ∈ V ↔ b.1 a ≤ 1) :
-    V.valuation (algebraMap Ω K (exists_prime_valuation_of_not_integral b)) = max 1 (V.valuation (algebraMap Ω K t)) := by
+    V.valuation (algebraMap Ω K (poleChoice b)) = max 1 (V.valuation (algebraMap Ω K t)) := by
   rcases h with h | h
   · have h1 : V.valuation (algebraMap Ω K t) = 1 := by
       have hle := (V.valuation_le_one_iff _).2 (h t)
@@ -106,9 +106,9 @@ theorem valuation_map_poleChoice_eq_max (ht : t ≠ 0) (b : NormalizedPlace L t)
       rw [map_inv₀, map_inv₀] at hinv
       have hValNe : V.valuation (algebraMap Ω K t) ≠ 0 := by simp [ht]
       exact le_antisymm hle ((inv_le_one₀ (zero_lt_iff.2 hValNe)).1 hinv)
-    unfold exists_prime_valuation_of_not_integral
+    unfold poleChoice
     split_ifs <;> simp [h1]
-  · unfold exists_prime_valuation_of_not_integral
+  · unfold poleChoice
     split_ifs with hb
     · have hn : algebraMap Ω K t ∉ V := fun m => (not_le.2 hb) ((h t).1 m)
       rw [← V.valuation_le_one_iff, not_le] at hn
@@ -161,10 +161,10 @@ variable {L Ω K : Type} [Field L] [Field Ω] [Field K] [Algebra L Ω] [Algebra 
 
 theorem poleChoice_generalPosition_props (hG : LocalDivisorGeneratorLaws) [IsAlgClosed K] (ht : t ≠ 0) (b : NormalizedPlace L t) (V : ValuationSubring K)
     (h : (∀ a, algebraMap Ω K a ∈ V) ∨ ∀ a, algebraMap Ω K a ∈ V ↔ b.1 a ≤ 1) (k : ℕ) :
-    RepresentsDivisorValuation (eval2 K t) V (algebraMap Ω K (exists_prime_valuation_of_not_integral b)) ∧ (algebraMap Ω K (exists_prime_valuation_of_not_integral b) ^ k)⁻¹ ∈ V ∧
-      algebraMap Ω K t ^ k / algebraMap Ω K (exists_prime_valuation_of_not_integral b) ^ k ∈ V ∧ algebraMap Ω K (exists_prime_valuation_of_not_integral b) ≠ 0 := by
+    RepresentsDivisorValuation (eval2 K t) V (algebraMap Ω K (poleChoice b)) ∧ (algebraMap Ω K (poleChoice b) ^ k)⁻¹ ∈ V ∧
+      algebraMap Ω K t ^ k / algebraMap Ω K (poleChoice b) ^ k ∈ V ∧ algebraMap Ω K (poleChoice b) ≠ 0 := by
   have hWitness := valuation_map_poleChoice_eq_max ht b V h
-  have h0 : algebraMap Ω K (exists_prime_valuation_of_not_integral b) ≠ 0 := by simp [poleChoice_ne_zero ht b]
+  have h0 : algebraMap Ω K (poleChoice b) ≠ 0 := by simp [poleChoice_ne_zero ht b]
   refine ⟨generalPosition_fiber_of_val_eq_max hG V hWitness, ?_, ?_, h0⟩
   · rw [← V.valuation_le_one_iff, map_inv₀, map_pow, hWitness]
     exact inv_le_one_of_one_le₀ (one_le_pow₀ (le_max_left _ _))
@@ -174,19 +174,19 @@ theorem poleChoice_generalPosition_props (hG : LocalDivisorGeneratorLaws) [IsAlg
 variable {ρ : ℕ} {ν : NormalizedPlace L t → (Fin ρ → Ω) → ℝ≥0}
 
 theorem inv_pow_smul_le_one (h : HasGaloisOrthonormalBasis ν (⊤ : Submodule Ω (Fin ρ → Ω))) (b : NormalizedPlace L t) {k : ℕ} {q : Fin ρ → Ω}
-    (hq : ν b q ≤ max 1 (b.1 t) ^ k) : ν b ((exists_prime_valuation_of_not_integral b ^ k)⁻¹ • q) ≤ 1 := by
+    (hq : ν b q ≤ max 1 (b.1 t) ^ k) : ν b ((poleChoice b ^ k)⁻¹ • q) ≤ 1 := by
   have hpos : 0 < max 1 (b.1 t) ^ k := pow_pos (lt_of_lt_of_le one_pos (le_max_left _ _)) k
   rw [family_norm_smul h, map_inv₀, map_pow, valuation_poleChoice_eq_max]
   exact (inv_mul_le_iff₀ hpos).2 (by simpa using hq)
 
 theorem pow_smul_le_max_pow (h : HasGaloisOrthonormalBasis ν (⊤ : Submodule Ω (Fin ρ → Ω))) (b : NormalizedPlace L t) (k : ℕ) {e : Fin ρ → Ω}
-    (he : ν b e ≤ 1) : ν b (exists_prime_valuation_of_not_integral b ^ k • e) ≤ max 1 (b.1 t) ^ k := by
+    (he : ν b e ≤ 1) : ν b (poleChoice b ^ k • e) ≤ max 1 (b.1 t) ^ k := by
   rw [family_norm_smul h, map_pow, valuation_poleChoice_eq_max]
   exact mul_le_of_le_one_right (by positivity) he
 
 theorem mul_pow_smul_up_inv_pow_smul (ht : t ≠ 0) (b : NormalizedPlace L t) (k : ℕ) (u : K) (q : Fin ρ → Ω) :
-    (u * algebraMap Ω K (exists_prime_valuation_of_not_integral b) ^ k) • up K ((exists_prime_valuation_of_not_integral b ^ k)⁻¹ • q) = u • up K q := by
-  have h0 : algebraMap Ω K (exists_prime_valuation_of_not_integral b) ^ k ≠ 0 := pow_ne_zero _ (by simp [poleChoice_ne_zero ht b])
+    (u * algebraMap Ω K (poleChoice b) ^ k) • up K ((poleChoice b ^ k)⁻¹ • q) = u • up K q := by
+  have h0 : algebraMap Ω K (poleChoice b) ^ k ≠ 0 := pow_ne_zero _ (by simp [poleChoice_ne_zero ht b])
   rw [up_smul, smul_smul, map_inv₀, map_pow, mul_assoc, mul_inv_cancel₀ h0, mul_one]
 
 end Auxiliary63
@@ -248,7 +248,7 @@ theorem generic_drop_step_holds : ShiftedDivisorStep := by
     obtain ⟨u, θ, y, hu, hθ, hy, hyV, p, hpSpec, ⟨c, p₀, hp₀, rfl⟩, w, hSpan⟩ := hSSpec.shape b V hV
     obtain ⟨hPoleNe, hinv, hPoleGen, hPolePos⟩ := poleChoice_generalPosition_props hG ht b V ((hU V).2 b hV) k₀
     have hu0 := ne_zero_of_generalPosition hG V hu
-    set τ := algebraMap Ω K (exists_prime_valuation_of_not_integral b) with hτ
+    set τ := algebraMap Ω K (poleChoice b) with hτ
     let ψ : SubFamily K r →ₗ[K] SubFamily K n := τ ^ k₀ • matrixLift π
     have hψ : ∀ g, ψ g = τ ^ k₀ • matrixLift π g := fun g => rfl
     set G' := G.image (matrixLift π) ∪ G.image (fun g => algebraMap Ω K t ^ k₀ • matrixLift π g) ∪
@@ -256,7 +256,7 @@ theorem generic_drop_step_holds : ShiftedDivisorStep := by
     have hgen : ∀ g ∈ G, ψ g ∈ (G' : Set (SubFamily K n)) := by
       intro g hg
       rw [hψ, hτ]
-      unfold exists_prime_valuation_of_not_integral
+      unfold poleChoice
       split_ifs
       · exact Finset.mem_coe.2 (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hg)))
       · rw [map_one, one_pow, one_smul]
@@ -310,7 +310,7 @@ theorem generic_drop_step_holds : ShiftedDivisorStep := by
         exact smul_mem_of_mem_integer hPoleGen (hT g₀ (Submodule.subset_span hg₀))
       · obtain ⟨⟨q, i⟩, hq, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hg)
         have hqMem33 := (Finset.mem_product.1 hq).1
-        have e : s i • up K q = (s i / u) • ((u * τ ^ k₀) • up K ((exists_prime_valuation_of_not_integral b ^ k₀)⁻¹ • q)) := by
+        have e : s i • up K q = (s i / u) • ((u * τ ^ k₀) • up K ((poleChoice b ^ k₀)⁻¹ • q)) := by
           rw [mul_pow_smul_up_inv_pow_smul ht b k₀ u q, smul_smul, div_mul_cancel₀ _ hu0]
         rw [SetLike.mem_coe, e]
         exact smul_mem_of_mem_integer (div_mem_of_generalPosition_levelSet hG V hs hu i) (Submodule.subset_span (Or.inl
@@ -318,7 +318,7 @@ theorem generic_drop_step_holds : ShiftedDivisorStep := by
     · rw [Submodule.span_le]
       rintro g (⟨e, he, rfl⟩ | hg)
       · obtain ⟨i₀, hi₀, hi0Spec⟩ := exists_ne_zero_inv_div_mem hG V hs hu
-        obtain ⟨a, ha, hae⟩ := (hB b).2 (exists_prime_valuation_of_not_integral b ^ k₀ • e) Submodule.mem_top (pow_smul_le_max_pow hRowBound b k₀ he)
+        obtain ⟨a, ha, hae⟩ := (hB b).2 (poleChoice b ^ k₀ • e) Submodule.mem_top (pow_smul_le_max_pow hRowBound b k₀ he)
         have hsum : (u * τ ^ k₀) • up K e =
             ∑ q ∈ B, algebraMap Ω K (a q) • ((u / s i₀) • (s i₀ • up K q)) := by
           simp_rw [smul_smul (u / s i₀), div_mul_cancel₀ _ hi₀, smul_comm _ u, ← Finset.smul_sum,
@@ -341,7 +341,7 @@ theorem generic_drop_step_holds : ShiftedDivisorStep := by
     obtain ⟨hPoleNe, hinv, hPoleGen, hPolePos⟩ := poleChoice_generalPosition_props hG ht b V ((hU V).2 b hb) k₀
     have hu0 := ne_zero_of_generalPosition hG V hu
     have hUAux := ne_zero_of_generalPosition hG V hu'
-    set τ := algebraMap Ω K (exists_prime_valuation_of_not_integral b) with hτ
+    set τ := algebraMap Ω K (poleChoice b) with hτ
     have hgen := generalPosition_add_nsmul_fiber hG V hu hPoleNe k₀
     have hWitness : V.valuation u' = V.valuation (u * τ ^ k₀) := (((hG K V).2.1 _ _ hgen).2.2.1 u').1 hu'
     have hSubsetCover : ∀ (a : K) (S : Set K), S ⊆ ↑(Ψ ∪ Z.image (fun c => algebraMap Ω K (t - algebraMap L Ω c))) →

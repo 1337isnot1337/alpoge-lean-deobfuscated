@@ -32,7 +32,7 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
     (hdiff : ∀ i l, l ≠ i → P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t ∈ Ξ i ∪ targetFiltration i)
     (hRatioInXi : ∀ i ∉ insert o (Set.range j), relativeEvalRatio P j o a₀ a₁ i ∈ Ξ i)
     (hValsNeZero : ∀ i, ∀ u ∈ Ξ i ∪ targetFiltration i, z.val u ≠ 0 ∧ z.val (P.pd (.inr i) u) ≠ 0)
-    (hEntries7 : ∀ i a, mul_vec_eq_of_cm_fixed_torsion P (.inr i) a ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s a)) ∈ z.A)
+    (hEntries7 : ∀ i a, coordinateValue P (.inr i) a ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s a)) ∈ z.A)
     (hdc : ∀ a b, inverseEvaluationEntry P j a b ∈ z.A)
     (hEvalNeZero39 : ∀ a, ∀ i ∉ Set.range j, z.val (normalizedEvaluation P j a i) ≠ 0)
     (hh : ∀ i, z.val (h i) ≠ 0)
@@ -41,9 +41,9 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
     (hinv : ∀ a ∈ z.A, z.val a ≠ 0 → a⁻¹ ∈ z.A) (hNMem7 : (N : F) ∈ S)
     (hNonempty18 : goodSet5.Nonempty) (hScSub : Sc ⊆ S) (hHtLe7 : ∀ s ∈ Sc ∪ valSet, ht s ≤ Hc) (hHcBound3 : 0 ≤ Hc)
     (hcov : ∀ i (w : FinitePlace F), (∀ s ∈ S, w s = 1) → ∃ u ∈ goodSet5, w (z.val (P.x (.inr i) u)) = 1 ∧
-      ∀ a b, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ w (z.val (P.x (.inr i) (𝓑.D u))) ∧
-        w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
-          z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) ≤
+      ∀ a b, w (z.val (coordinateValue P (.inr i) a)) ≤ w (z.val (P.x (.inr i) (𝓑.D u))) ∧
+        w (z.val (coordinateValue P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
+          z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (coordinateValue P (.inr i) b)) ≤
             w (z.val (P.x (.inr i) (𝓑.D u))) ^ 3)
     (hDetLocal : ∀ (w : AbsoluteValue F ℝ) (μ : M → ℝ), (IsNonarchimedean w ∨ ∀ n : ℕ, (n : ℝ) ≤ w n) →
       (∀ i, 0 < μ i) →
@@ -54,7 +54,7 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
           w (c a * z.val (normalizedEvaluation P j a i) ^ m a) ≤ max 1 (w (N : F)) * max 1 (w (N : F)⁻¹) *
             ((∏ b, μ (j b) ^ e a b) * μ i ^ m a * ν ^ ((m a : ℝ) / (k + 1))))) ∧
       (IsNonarchimedean w → (∀ s ∈ Sc, w s ≤ 1) → w (N : F) = 1 →
-        (∀ i a, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ μ i) →
+        (∀ i a, w (z.val (coordinateValue P (.inr i) a)) ≤ μ i) →
         (∀ i, w (z.val (h i)) ≤ μ i ^ r) ∧ ∀ a b, w (c a * z.val (inverseEvaluationEntry P j a b) ^ m a) ≤
           ∏ b', μ (j b') ^ e a b'))
     (hE : 0 ≤ E)
@@ -96,9 +96,9 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
     rw [hValDiv i u hu]; exact div_ne_zero (hValsNeZero i u hu).2 (hValsNeZero i u hu).1
   have hxv : ∀ i, ∀ u ∈ goodSet5, P.x (.inr i) u ∈ Ξ i ∧ P.x (.inr i) u ∈ targetFiltration i := hWitness
   have hExistsUnit : ∀ i (w : FinitePlace F), (∀ c' ∈ S', w (z.val c') = 1) → ∃ u ∈ goodSet5,
-      w (z.val (P.x (.inr i) u)) = 1 ∧ (∀ a, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ w (z.val (P.x (.inr i) (𝓑.D u)))) ∧
-      ∀ a b, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
-        z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) ≤
+      w (z.val (P.x (.inr i) u)) = 1 ∧ (∀ a, w (z.val (coordinateValue P (.inr i) a)) ≤ w (z.val (P.x (.inr i) (𝓑.D u)))) ∧
+      ∀ a b, w (z.val (coordinateValue P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
+        z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (coordinateValue P (.inr i) b)) ≤
           w (z.val (P.x (.inr i) (𝓑.D u))) ^ 3 := fun i w hw => by
     obtain ⟨u, hu, h1, h2⟩ := hcov i w ((hPlaceIff w).1 hw)
     obtain ⟨a₂⟩ : Nonempty 𝓑.Index2 := ⟨a₀⟩
@@ -200,9 +200,9 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
   have hBadStep : ∀ p, isBadPlace p → ∀ i, ∀ u ∈ targetFiltration i, p.absValue (z.val (P.pd (.inr i) u / u)) ≤ massB i p :=
     fun p hb i u hu => hStepLocal p i u hu fun w hp hg => absurd hg (hb w hp)
   have hGoodPlace : ∀ w : T, (∀ c' ∈ S', w.1 (z.val c') = 1) → ∀ i,
-      (∀ a, w.1 (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ min (mF i (.inr w)) (massB i (.inr w))) ∧
-      ∀ a b, w.1 (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
-        z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) ≤
+      (∀ a, w.1 (z.val (coordinateValue P (.inr i) a)) ≤ min (mF i (.inr w)) (massB i (.inr w))) ∧
+      ∀ a b, w.1 (z.val (coordinateValue P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
+        z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (coordinateValue P (.inr i) b)) ≤
           min (mF i (.inr w)) (massB i (.inr w)) ^ 3 := by
     intro w hw i
     obtain ⟨u, hu, h1, hs, hW⟩ := hExistsUnit i w.1 hw
@@ -347,7 +347,7 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
   have hExpLam : ∀ i p, Real.exp (lam i p) = max (mF i p) (massB i p) := fun i p => by
     rw [← hLogMax, Real.exp_log (lt_max_of_lt_left (hmFPos i p))]
   have hValNormEval : ∀ a i, z.val (normalizedEvaluation P j a i) =
-      ∑ b, z.val (inverseEvaluationEntry P j a b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) := fun a i => by
+      ∑ b, z.val (inverseEvaluationEntry P j a b) * z.val (coordinateValue P (.inr i) b) := fun a i => by
     unfold normalizedEvaluation
     rw [val_sum9 z _ _ (fun b _ => z.A.mul_mem (hdc a b) (hEntries7 i b).1)]
     exact Finset.sum_congr rfl fun b _ => mem_and_val_mul z (hdc a b) (hEntries7 i b).1
@@ -403,7 +403,7 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
     · have hgd := ((hDetLocal _ _ (hNonarchOrArch _) hμ).2 (hNonarch w) (hScLeOne w hw) (hN1 w hw)
         (fun i a => ((hGoodPlace w hw i).1 a).trans min_le_max)).2 a
       have hdl := nonarch_scaled_dot_pow_le (IndexSet.absValue (Sum.inr w : IndexSet T)) (hNonarch w) (c a)
-        (fun b => z.val (inverseEvaluationEntry P j a b)) (fun b => z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i.1) b)) (m a) _
+        (fun b => z.val (inverseEvaluationEntry P j a b)) (fun b => z.val (coordinateValue P (.inr i.1) b)) (m a) _
         (max (mF i.1 (.inr w)) (massB i.1 (.inr w))) (hμ i.1).le hgd
         (fun b => ((hGoodPlace w hw i.1).1 b).trans min_le_max)
       rw [← hValNormEval] at hdl
@@ -477,7 +477,7 @@ theorem residue_ratio_height_bound (hpf : LogProductFormula2) (hInvNatLog : Inve
           Real.exp ((R a' (.inr w) - logCoeff a' (.inr w)) / expWeight a') := fun a' b =>
         abs_le_exp_of_scaled_pow_bound _ (hCmLe a').1 (hCmLe a').2.1 (hgd a' b) (by rw [hLogProd]; exact hSumLe a' (.inr w))
       exact log_abs_scaled_determinant_le (IndexSet.absValue (Sum.inr w : IndexSet T)) hNonarchDet (hNonarch w)
-        (fun b => z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i.1) b))
+        (fun b => z.val (coordinateValue P (.inr i.1) b))
         (fun b => z.val (P.x (.inr i.1) (𝓑.D (𝓑.s b)))) (fun b => z.val (inverseEvaluationEntry P j a₀ b))
         (fun b => z.val (inverseEvaluationEntry P j a₁ b)) (lam := lam i.1 (.inr w)) hValEq14 hs0 hWeightA0 hAOneONe hAZeroINe
         (fun a b => ((hGoodPlace w hw i.1).2 a b).trans (by

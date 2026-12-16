@@ -38,10 +38,10 @@ private theorem encodeSparse_exponents_mem_support {n : ℕ} (f : MvPolynomial (
 private theorem exists_coeffs_of_mem_ideal_ofList (hInput54 : interpretationLemmas) {n : ℕ} :
     ∀ (l : List SparsePoly) (f : MvPolynomial (Fin n) ℤ),
       f ∈ Ideal.ofList (l.map (SparsePoly.toMvPolynomial2 n)) →
-      ∃ cs : List SparsePoly, cs.length = l.length ∧ (SparsePoly.add_sub_identity (cs.zip l)).toMvPolynomial2 n = f
+      ∃ cs : List SparsePoly, cs.length = l.length ∧ (SparsePoly.sumProducts (cs.zip l)).toMvPolynomial2 n = f
   | [], f, hf => by
     have hfZero : f = 0 := by simpa [Ideal.ofList] using hf
-    exact ⟨[], rfl, by simp [hfZero, SparsePoly.add_sub_identity, SparsePoly.toMvPolynomial2]⟩
+    exact ⟨[], rfl, by simp [hfZero, SparsePoly.sumProducts, SparsePoly.toMvPolynomial2]⟩
   | a :: l, f, hf => by
     have hMapCons : {x | x ∈ (a :: l).map (SparsePoly.toMvPolynomial2 n)} =
         insert (a.toMvPolynomial2 n) {x | x ∈ l.map (SparsePoly.toMvPolynomial2 n)} := by

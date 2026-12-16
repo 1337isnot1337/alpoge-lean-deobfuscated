@@ -12,7 +12,7 @@ open MvPolynomial MeasureTheory Filter Topology Matrix
 namespace ProjectiveVarieties2.OperatorModel
 open nuProps
 
-theorem valid_data_of_analytic_inputs : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.hasLogSupport_of_eventuallyEq_of_le J D.ϑ D.ν := fun o σ J J' _ _ D ok p U G G' P hMemU y hy s hs => by
+theorem valid_data_of_analytic_inputs : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.IteratedDerivativeNormBound J D.ϑ D.ν := fun o σ J J' _ _ D ok p U G G' P hMemU y hy s hs => by
   obtain ⟨pj, -, hLift53⟩ := ok (G' y) (o.holomorphicCharts _ _ _ _ _ _ J' U G' hMemU.top y hy)
   have pa := hMemU.patch y hy
   obtain ⟨hLift53, mp, pf⟩ := hLift53 (G y) (P y) pa

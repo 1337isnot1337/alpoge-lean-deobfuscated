@@ -38,7 +38,7 @@ def restrictToBaseSubring {O : Subring F} {R : Type} [CommRing R] [Algebra O R] 
 @[simp] theorem coe_restrictToBaseSubring {O : Subring F} {R : Type} [CommRing R] [Algebra O R] (φ : R →ₐ[O] F)
     (h : ∀ r, φ r ∈ O) (r : R) : (restrictToBaseSubring φ h r : F) = φ r := rfl
 
-def forall_mem_countable [NumberField F] (w : FinitePlace F) {O : Subring F} (hO : ∀ a, a ∈ O ↔ w a ≤ 1) (t : ℝ)
+def placeBallIdeal [NumberField F] (w : FinitePlace F) {O : Subring F} (hO : ∀ a, a ∈ O ↔ w a ≤ 1) (t : ℝ)
     (ht : 0 ≤ t) : Ideal O where
   carrier := {x | w (x : F) ≤ t}
   zero_mem' := by simpa using ht
@@ -52,7 +52,7 @@ def forall_mem_countable [NumberField F] (w : FinitePlace F) {O : Subring F} (hO
       _ = t := one_mul t
 
 theorem mem_ball_iff [NumberField F] (w : FinitePlace F) {O : Subring F} (hO : ∀ a, a ∈ O ↔ w a ≤ 1)
-    (t : ℝ) (ht : 0 ≤ t) (x : O) : x ∈ forall_mem_countable w hO t ht ↔ w (x : F) ≤ t := Iff.rfl
+    (t : ℝ) (ht : 0 ≤ t) (x : O) : x ∈ placeBallIdeal w hO t ht ↔ w (x : F) ≤ t := Iff.rfl
 
 theorem congr_of_square_le_of_unramified {O R : Type} [CommRing O] [CommRing R] [Algebra O R]
     [Algebra.FormallyUnramified O R]
@@ -148,7 +148,7 @@ theorem bounded_separated_of_unramified [NumberField F] {n : ℕ} {A : Subalgebr
     exact (hO _).2 (hValLeOne14 k x)
   let θ : Fin n → ((B ⧸ I.comap B.val) →ₐ[O] O) := fun k => restrictToBaseSubring (ψ k) (hmem k)
   have hθ : ∀ k x, (θ k (Ideal.Quotient.mk _ x) : F) = χ k x.1 := fun _ _ => rfl
-  have key : ∀ m : ℕ, ∀ r, θ i r - θ j r ∈ forall_mem_countable w hO ((1 / 2) ^ (m + 1)) (by positivity) := by
+  have key : ∀ m : ℕ, ∀ r, θ i r - θ j r ∈ placeBallIdeal w hO ((1 / 2) ^ (m + 1)) (by positivity) := by
     intro m
     induction m with
     | zero =>

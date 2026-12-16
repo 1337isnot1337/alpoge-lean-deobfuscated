@@ -218,7 +218,7 @@ theorem grid_space_le_stage_of_span (hDepthBound4 : GridInterpolationBound Size2
         (CoordinateFamily.iterateFrobenius2 (fun l => n - coordinateDepth ι κ Unit n s l) fun l => eval (fun a => ((ω a : ℤ) : ResidueClosureWittVectors p)) (stageCoordinatePolynomial e ρ pl i l))
         (indicatorWeight2 (stageSlots2 κ i)) (errorThreshold2 k s * N + errorThreshold2 k s * N) := by
     intro ω hω
-    let g₀ : ι → Fin (homogeneous_vanish_of_generic ι n s k + 1) := fun m =>
+    let g₀ : ι → Fin (gridIndexBound ι n s k + 1) := fun m =>
       ⟨(ω (e m)).toNat, Nat.lt_succ_of_le (Int.toNat_le.2 (hω _).2)⟩
     let g : ι → Fin (b_le_T2 ι n s k + 1) := extendGridIndex2 g₀
     have hg : ∀ a, ((ω a : ℤ) : ResidueClosureWittVectors p) = ((g (e.symm a) : ℕ) : ResidueClosureWittVectors p) := by

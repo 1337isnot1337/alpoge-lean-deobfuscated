@@ -95,13 +95,13 @@ def infimumEnvelope (y : ComplexVec N) : ℝ := sInf {a | ∃ ψ, C.isAdmissible
 def weightedGreenEnergy (X : ℂ → ComplexVec N) : ℝ :=
   ∫ z in ball (0 : ℂ) 1, 2 / Real.pi * (-Real.log ‖z‖) * C.tripleForm δ φ (X z) (deriv X z)
 
-def auxiliary_structure_of_components (ε : ℝ) (X : ℂ → ComplexVec N) : ℝ := projectiveMetricSq (X 0) (deriv X 0) - C.weightedGreenEnergy δ φ X - ε * diskEnergy X
+def diskFunctional (ε : ℝ) (X : ℂ → ComplexVec N) : ℝ := projectiveMetricSq (X 0) (deriv X 0) - C.weightedGreenEnergy δ φ X - ε * diskEnergy X
 
 def IsAdmissibleDisc (x : ComplexVec N) (X : ℂ → ComplexVec N) : Prop := C.toPair.IsSmoothFormDisk X ∧ (∃ a : ℂ, X 0 = a • x) ∧
   IntegrableOn (fun z => normSq2 (deriv X z) / normSq2 (X z)) (ball 0 1)
 
 def isExtremalDisk (ε : ℝ) (x : ComplexVec N) (X : ℂ → ComplexVec N) : Prop :=
-  C.IsAdmissibleDisc x X ∧ ∀ Y, C.IsAdmissibleDisc x Y → C.auxiliary_structure_of_components δ φ ε Y ≤ C.auxiliary_structure_of_components δ φ ε X
+  C.IsAdmissibleDisc x X ∧ ∀ Y, C.IsAdmissibleDisc x Y → C.diskFunctional δ φ ε Y ≤ C.diskFunctional δ φ ε X
 
 def isFrameCertificate (h : Fin C.R → Fin C.R → MvPolynomial (Fin N × Fin N) ℂ) : Prop := ∀ y ∈ C.periodPoints2, normSq2 y = 1 →
   (Matrix.of fun i j => MvPolynomial.eval (fun p => y p.1 * star (y p.2)) (h i j)).PosDef ∧ ∀ c, C.IsPolyBasis y c →
@@ -185,7 +185,7 @@ def WeightedDiscVariationBound : Prop := ∀ (N n : ℕ) (C : MetricCone3 N n) (
 
 def NearMaximizerWeightLowerBound : Prop := ∀ (N n : ℕ) (C : MetricCone3 N n) (δ : ℝ) (φ : ComplexVec N → ℝ), 0 ≤ δ → C.isAdmissibleWeight2 δ φ → ∃ A,
   ∀ (T ε : ℝ), 0 < ε → ∀ η > 0, ∃ θ > 0, ∀ x X c L B M v, C.isBoundedDiskWithDualFrame T X c L → C.IsBoundedDualFrame T X B M → C.IsAdmissibleDisc x X →
-    C.SlopeInequality2 x v → (∀ Y, C.IsAdmissibleDisc x Y → C.auxiliary_structure_of_components δ φ ε Y ≤ C.auxiliary_structure_of_components δ φ ε X + θ) →
+    C.SlopeInequality2 x v → (∀ Y, C.IsAdmissibleDisc x Y → C.diskFunctional δ φ ε Y ≤ C.diskFunctional δ φ ε X + θ) →
       -C.weightedGreenEnergy δ φ X - A * ε * (1 + diskEnergy X) - η - v ≤ φ x
 
 def AdmissiblePotentialLowerBound : Prop := ∀ (N n : ℕ) (C : MetricCone3 N n) (δ : ℝ) (φ : ComplexVec N → ℝ) (x : ComplexVec N) (D v : ℝ), 0 ≤ δ →

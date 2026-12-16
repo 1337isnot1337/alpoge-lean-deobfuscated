@@ -81,11 +81,11 @@ def coeff (ω : importedLogForms ρ) (a : Fin (ω.g + Fintype.card (S × Fin 2))
   | .inr (s, t) => unitCoordCoeff ω.M s t ((leadingCoefficientSpace S r).symm j).1 ((leadingCoefficientSpace
       S r).symm j).2 ((leadingCoefficientSpace S r).symm j')
 
-def mul_vec_eq_of_cm_fixed_torsion {F : Type} [Field F] (c : S → F) : ExtendedCoeffIndex S → F
+def extendedCoeffFactor {F : Type} [Field F] (c : S → F) : ExtendedCoeffIndex S → F
   | none => 1
   | some (s, t) => ![c s, (c s)⁻¹, 1 - c s, (1 - c s)⁻¹] t
 
 def extendedCoordinates2 {F : Type} [Field F] (z : Fin (r + 1) → F) (c : S → F) : Fin (dim S r + 1) → F :=
-  fun j => z ((leadingCoefficientSpace S r).symm j).1 * mul_vec_eq_of_cm_fixed_torsion c ((leadingCoefficientSpace S r).symm j).2
+  fun j => z ((leadingCoefficientSpace S r).symm j).1 * extendedCoeffFactor c ((leadingCoefficientSpace S r).symm j).2
 
 end ArithmeticResults.LogCotangent2.heightBoundTransfer

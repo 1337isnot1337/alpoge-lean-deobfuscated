@@ -63,7 +63,7 @@ theorem defect_mul_le_kronecker {C C' : Type} {r : TaggedMatrixRank C Unit} {r' 
     ring
   have hd : kroneckerIdentity Z ⟨(), 0⟩ (fun _ : ρ => ⟨c₀, 0⟩) (1 : Matrix ρ ρ ℚ) (fun _ : ρ' => ⟨cBasePrime, 0⟩)
       (1 : Matrix ρ' ρ' ℚ) =
-      span_bounded_elements_eq_top Z ⟨(), 0⟩ (fun _ : ρ × ρ' => ⟨(c₀, cBasePrime), 0⟩)
+      columnSpanWithBase Z ⟨(), 0⟩ (fun _ : ρ × ρ' => ⟨(c₀, cBasePrime), 0⟩)
         (1 : Matrix (ρ × ρ') (ρ × ρ') ℚ) := by
     simp [kroneckerIdentity, Tag.mul, Matrix.one_kronecker_one]
   have hKIdentity := hK (fun _ : ρ => ⟨c₀, 0⟩) (1 : Matrix ρ ρ ℚ) (fun _ : ρ' => ⟨cBasePrime, 0⟩)

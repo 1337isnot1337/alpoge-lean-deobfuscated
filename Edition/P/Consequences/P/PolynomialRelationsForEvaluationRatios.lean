@@ -62,7 +62,7 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
   set V : Matrix 𝓑.Index2 𝓑.Index2 F := Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b) with hV
   have hγ : ∀ a b, inverseEvaluationEntry P j a b ∈ z.A ∧ z.val (inverseEvaluationEntry P j a b) = V⁻¹ a b := by
     intro a b
-    let LevelState : Matrix 𝓑.Index2 𝓑.Index2 z.A := fun b' c => ⟨mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b', (hXMem (j c) b').1⟩
+    let LevelState : Matrix 𝓑.Index2 𝓑.Index2 z.A := fun b' c => ⟨coordinateValue P (.inr (j c)) b', (hXMem (j c) b').1⟩
     have h2 : z.φ.mapMatrix LevelState = V := by
       ext b' c
       change z.φ ⟨_, (hXMem (j c) b').1⟩ = residueValue (x (j c)) (𝓑.s b')
@@ -72,7 +72,7 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
       rw [val_eq_apply z LevelState.det.2, ← h2, ← RingHom.map_det]
     have hinv : (LevelState.det : P.L)⁻¹ ∈ z.A := hz.inv _ LevelState.det.2 (by rw [hDetEq]; exact hDetNe61)
     have hdc : inverseEvaluationEntry P j a b = (LevelState.det : P.L)⁻¹ * (LevelState.adjugate a b : P.L) := by
-      have h1 : (Matrix.of fun b' c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b') = z.A.subtype.mapMatrix LevelState := rfl
+      have h1 : (Matrix.of fun b' c => coordinateValue P (.inr (j c)) b') = z.A.subtype.mapMatrix LevelState := rfl
       simp only [inverseEvaluationEntry, h1, Matrix.inv_def, ← RingHom.map_det, ← RingHom.map_adjugate,
         Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul]
       rfl
@@ -86,12 +86,12 @@ private lemma exists_specialized_ratio_relation (hPlaceProps : PlaceResiduePrope
   have hEvalMem : ∀ a i, normalizedEvaluation P j a i ∈ z.A ∧
       z.val (normalizedEvaluation P j a i) = ∑ b, V⁻¹ a b * residueValue (x i) (𝓑.s b) := by
     intro a i
-    have h := sum_mem_and_val_sum z Finset.univ (fun b => inverseEvaluationEntry P j a b * mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)
+    have h := sum_mem_and_val_sum z Finset.univ (fun b => inverseEvaluationEntry P j a b * coordinateValue P (.inr i) b)
       (fun b _ => mul_mem (hγ a b).1 (hXMem i b).1)
     refine ⟨h.1, ?_⟩
     rw [normalizedEvaluation, h.2]
     refine Finset.sum_congr rfl fun b _ => ?_
-    rw [val_mul2 z (b := mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) (hγ a b).1 (hXMem i b).1, (hγ a b).2]
+    rw [val_mul2 z (b := coordinateValue P (.inr i) b) (hγ a b).1 (hXMem i b).1, (hγ a b).2]
     exact congrArg (V⁻¹ a b * ·) (hXMem i b).2
   have hPdMem : ∀ a, ∀ i ∉ Set.range j, P.pd (.inr i) (normalizedEvaluation P j a i) ∈ z.A ∧
       z.val (P.pd (.inr i) (normalizedEvaluation P j a i)) = ∑ b, V⁻¹ a b * residueValue (x i) (𝓑.D (𝓑.s b)) := by

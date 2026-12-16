@@ -157,11 +157,11 @@ theorem finite_nonLocal_divisors (hS : S.ShiftChainCondition) : {c | S.IsPrimeDi
   exact (S.finite_divisors_containing (g := bind₁ S.F Δ) fun h => h1 ((iterate_push_defining_ideal S 1).le h)).subset fun c hc =>
     ⟨hc.1, h2 c hc.1.1 hc.1.2.1 hc.2⟩
 omit [IsAlgClosed k] in
-theorem local_fiber_mono {l l' : ℕ} (h : l ≤ l') : S.controlled_approx_of_same_point O l x ⊆ S.controlled_approx_of_same_point O l' x := fun w hw => by
+theorem local_fiber_mono {l l' : ℕ} (h : l ≤ l') : S.localIterateFiber O l x ⊆ S.localIterateFiber O l' x := fun w hw => by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le' h
   exact ⟨hw.1, by rw [Function.iterate_add_apply, Function.iterate_add_apply, hw.2.1], hw.2.2⟩
 theorem local_degree_lt_of_fiber_difference [IsAlgClosed Ω] (hS : S.ShiftChainCondition) (h : S.GeneralPosition2 x) (hc : IsValuationCenter V x D) (hc' : IsValuationCenter O x D') (hb : ImportedBelow k x V O) {l : ℕ}
-    (h₁ : x' ∈ S.controlled_approx_of_same_point O l x) (h₂ : x' ∉ S.controlled_approx_of_same_point V l x) : S.minLocalExponent l D < S.minLocalExponent l D' := by
+    (h₁ : x' ∈ S.localIterateFiber O l x) (h₂ : x' ∉ S.localIterateFiber V l x) : S.minLocalExponent l D < S.minLocalExponent l D' := by
   have hX : ∀ (w : S.ι → Ω) (i), IsIntegral (hFlatRep k w) (w i) := fun w i => by simpa using is_integral_adjoin_aeval (k := k) w (X i)
   rw [← (local_multiplicity_spec hS l (is_prime_and_ker_le_of_centered hc).1 ((on_of_generic h).trans (is_prime_and_ker_le_of_centered hc).2)).1 Ω x V h hc,
     ← (local_multiplicity_spec hS l (is_prime_and_ker_le_of_centered hc').1 ((on_of_generic h).trans (is_prime_and_ker_le_of_centered hc').2)).1 Ω x O h hc']

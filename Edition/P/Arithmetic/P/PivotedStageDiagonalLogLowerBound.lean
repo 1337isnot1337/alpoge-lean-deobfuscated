@@ -250,7 +250,7 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
   obtain ⟨logFin, hLogFinSpec⟩ : ∃ f : FinitePlace F → ℝ, f = fun w => Real.log (w (lead
       (d.scaledStageMatrix ch (d.κ₁ w) j) (choosePivotOrder w.1 (d.scaledStageMatrix ch (d.κ₁ w) j))
       (Fin.last _))) := ⟨_, rfl⟩
-  have hSizeEq : d.auxiliary_structure_of_components ch j =
+  have hSizeEq : d.negLogDiagonalSum ch j =
       -(∑ w : InfinitePlace F, (w.mult : ℝ) * (logInfAlt w - logInf w) + ∑ w ∈ T, (logFin w - lF w)) := by
     have hInfSum : ∀ w : InfinitePlace F, ∑ i : Fin (s + r) with j.val ≤ i.val,
         Real.log (w ((d.stageFactorization ch (d.infinitePlaceClass ch w) j).2 i i)) = logInfAlt w - logInf w := by
@@ -265,7 +265,7 @@ theorem diagonal_log_sum_lower_bound : DiagonalLogSumLowerBound := by
       rw [hLogFinSpec, hLogFinDef]; dsimp only
       rw [hStageEqOut w fun h => hw (hST h), hT w hw _ _ (hl _), hT w hw _ _ (hl _), Real.log_one,
         sub_self]
-    unfold HeightSetup.auxiliary_structure_of_components
+    unfold HeightSetup.negLogDiagonalSum
     simp_rw [hInfSum, hFinSum]
     rw [finsum_eq_sum_of_support_subset (s := T) _ fun w hw => ?_]
     by_contra h; exact hw (hsupp w h)

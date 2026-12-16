@@ -41,7 +41,7 @@ theorem sq_error_le_of_close {u τ t δ μ B P : ℝ} (hu : 0 ≤ u) (hu1 : u �
   have h4 : (τ - t) * (u * τ) ≤ (δ * P) * B := mul_le_mul hTauSubTLeDeltaMulP huB (by positivity) (by positivity)
   nlinarith [h1, h2, h3, h4]
 
-theorem isBoundedMeasurable_sq {f : ℝ → ℝ} (hf : Truncation3.integral_add_logMeasure f) : Truncation3.integral_add_logMeasure (fun μ => f μ ^ 2) := by
+theorem isBoundedMeasurable_sq {f : ℝ → ℝ} (hf : Truncation3.IsBoundedMeasurable f) : Truncation3.IsBoundedMeasurable (fun μ => f μ ^ 2) := by
   obtain ⟨hm, B, hB⟩ := hf
   refine ⟨hm.pow_const 2, B ^ 2, fun μ => ?_⟩
   calc |f μ ^ 2| = |f μ| ^ 2 := abs_pow _ _

@@ -158,14 +158,14 @@ structure PairedEmbeddingData (K L : Type) [Field K] [NumberField K] [Field L] [
 namespace PairedEmbeddingData
 variable (S : PairedEmbeddingData K L)
 
-def degree4 (x : K) : L × L := (S.s x, S.s' x)
+def pairedImage (x : K) : L × L := (S.s x, S.s' x)
 
 def pairDistance (τ : AffineShift K L) (z : L × L) : ℝ := S.Λ.averageDistance S.P.D (τ.u S.s z.1) (τ.u S.s' z.2)
 
 def shiftDist (τ : AffineShift K L) (x x' : L) : ℝ := S.Λ.averageDistance S.P.D (τ.u S.s x) (τ.u S.s x')
 
 open Classical in
-def on (G : L[X][X]) : Finset K := S.X.filter fun x => ev G (S.degree4 x) = 0
+def on (G : L[X][X]) : Finset K := S.X.filter fun x => ev G (S.pairedImage x) = 0
 
 open Classical in
 def IsBalancedSubset (τ : AffineShift K L) (A : Finset K) : Prop :=
@@ -177,7 +177,7 @@ def hasFewClosePoints (τ : AffineShift K L) : Prop :=
     (∀ x ∈ T, S.P.s₀ * S.A.hh x ≤ S.U ∧ 8 * S.Λ.averageDistance S.P.D (τ.u S.s x) c ≤ S.Λ.wt) → T.card ≤ S.P.m
 
 def IsVanishingRelation (thetaChar : L[X][X]) : Prop :=
-  thetaChar ≠ 0 ∧ thetaChar ∈ box S.P.m S.P.m ∧ ∀ x ∈ S.X, ev thetaChar (S.degree4 x) = 0 ∧ ev thetaChar (S.degree4 (S.t x)) = 0
+  thetaChar ≠ 0 ∧ thetaChar ∈ box S.P.m S.P.m ∧ ∀ x ∈ S.X, ev thetaChar (S.pairedImage x) = 0 ∧ ev thetaChar (S.pairedImage (S.t x)) = 0
 
 def IsSplittingRelation (thetaChar : L[X][X]) : Prop :=
   S.IsVanishingRelation thetaChar ∧ ∀ x ∈ S.X, SplitsToDepth thetaChar (2 * S.P.m + 2) (S.s x) ∧ SplitsToDepth thetaChar (2 * S.P.m + 2) (S.s' x)

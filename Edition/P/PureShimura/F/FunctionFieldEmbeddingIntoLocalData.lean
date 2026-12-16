@@ -473,7 +473,7 @@ theorem exists_span_denominator_of_invariant {C : D.ThetaFamilyData} {m : T.term
     have fa := hinv g hg π hp
     have m1 : π a ∈ μ.O x' := ((hp a).2 x' hx').1.2 (e ▸ h2)
     rw [← e, ← ((hp a).2 x' hx').2 m1, fa]
-  obtain ⟨j, f, g, hf, hg, gy, hQuotient2⟩ := μ.left_supplement_of_base 3 T.k (by norm_num) (by norm_num) T.kpos _ hy a ha hfix
+  obtain ⟨j, f, g, hf, hg, gy, hQuotient2⟩ := μ.exists_ratio_of_level_invariant 3 T.k (by norm_num) (by norm_num) T.kpos _ hy a ha hfix
   obtain ⟨l, c, F, hF, hfRep⟩ := (o.coordForm 3 j f (by norm_num)).1 hf
   obtain ⟨l', c', G, hG, hCoordRep⟩ := (o.coordForm 3 j g (by norm_num)).1 hg
   have eq_on_invariants_of_eq_coords : ∀ {H : T.R}, (∀ a', ∀ γ ∈ D.level2 3, o.mat a' = normProduct.queryKey γ.1 → T.ρ a' H = H) → H ∈ T.perm_apply_eq_of_fixes_torsion m.Γ :=
@@ -610,7 +610,7 @@ theorem val_of_hasValueAt_embedding {C : D.ThetaFamilyData} {m : T.termModel} (h
   classical
   have hy := pr_mem_domain2 o x
   obtain ⟨N, hN, h3, hfix⟩ := exists_level_preserving_values o μ a
-  obtain ⟨j, f, g, hf, hg, gy, hQuotient2⟩ := μ.left_supplement_of_base N T.k hN h3 T.kpos _ hy _ h.1 hfix
+  obtain ⟨j, f, g, hf, hg, gy, hQuotient2⟩ := μ.exists_ratio_of_level_invariant N T.k hN h3 T.kpos _ hy _ h.1 hfix
   obtain ⟨l, c, F, hF, hfRep⟩ := (o.coordForm N j f hN).1 hf
   obtain ⟨l', c', G, hG, hCoordRep⟩ := (o.coordForm N j g hN).1 hg
   obtain ⟨idx25, hEvNe⟩ : ∃ i, T.ev x (m.z i) ≠ 0 := by

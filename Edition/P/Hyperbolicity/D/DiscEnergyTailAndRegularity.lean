@@ -55,7 +55,7 @@ private lemma disc_energy_tail_bound (hD : DiscRescalingEstimates) {C : MetricCo
     have hXHasDeriv : HasDerivAt X (deriv X 0) ((fun z : ℂ => (r : ℂ) * z) 0) := by
       simpa using hXDiff0.hasDerivAt
     exact (hXHasDeriv.scomp (0 : ℂ) hh).deriv
-  simp only [MetricCone3.auxiliary_structure_of_components, mul_zero, hDerivEq22, projective_form_smul_vector, Complex.norm_real, Real.norm_eq_abs, sq_abs,
+  simp only [MetricCone3.diskFunctional, mul_zero, hDerivEq22, projective_form_smul_vector, Complex.norm_real, Real.norm_eq_abs, sq_abs,
     hAdmAux] at hg
   rw [← hf] at hg
   have hNegLogNonneg : 0 ≤ -Real.log r := neg_nonneg.2 (Real.log_nonpos hr0.le hrBound.le)

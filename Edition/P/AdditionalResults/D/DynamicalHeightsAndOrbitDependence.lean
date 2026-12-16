@@ -51,8 +51,8 @@ def MinimallyAlgDependent (K : Type) [Field K] {Ω : Type} [Field Ω] [Algebra K
 def EventuallyAlgDependent {I ι : Type} (U : Ultrafilter I) (ξ : ι → I → AlgNumbers) : Prop :=
   ∃ P : MvPolynomial ι AlgNumbers, P ≠ 0 ∧ ∀ᶠ t in U, MvPolynomial.eval (fun i => ξ i t) P = 0
 
-def relfinrank_bounds_of_orbit_card (f : AlgNumbers[X]) (x : AlgNumbers) (n : ℕ) : AlgNumbers := (fun a => f.eval a)^[n] x
-def HasInjectiveOrbit (f : AlgNumbers[X]) (x : AlgNumbers) : Prop := Function.Injective (relfinrank_bounds_of_orbit_card f x)
+def orbitValue (f : AlgNumbers[X]) (x : AlgNumbers) (n : ℕ) : AlgNumbers := (fun a => f.eval a)^[n] x
+def HasInjectiveOrbit (f : AlgNumbers[X]) (x : AlgNumbers) : Prop := Function.Injective (orbitValue f x)
 
 def EventuallyAffinelyRelated {I : Type} (U : Ultrafilter I) (m n : I → ℕ) : Prop :=
   ∃ (a b : ℕ) (c : ℤ), 0 < a ∧ 0 < b ∧ ∀ᶠ t in U, (a : ℤ) * m t - b * n t = c
@@ -62,10 +62,10 @@ def LiesInFinitelyGeneratedSubgroup {I : Type} (w : I → AlgNumbers) : Prop :=
 
 def OrbitDependenceImpliesRelated (f g : AlgNumbers[X]) : Prop := ∀ (I : Type) (U : Ultrafilter I) (x y : AlgNumbers) (m n : I → ℕ),
   HasInjectiveOrbit f x → HasInjectiveOrbit g y → Tendsto m U atTop → Tendsto n U atTop →
-  EventuallyAlgDependent U ![fun t => relfinrank_bounds_of_orbit_card f x (m t), fun t => relfinrank_bounds_of_orbit_card g y (n t)] → EventuallyAffinelyRelated U m n
+  EventuallyAlgDependent U ![fun t => orbitValue f x (m t), fun t => orbitValue g y (n t)] → EventuallyAffinelyRelated U m n
 
 def DegenerateOrbitsRelatedIndices {ι : Type} (f : ι → AlgNumbers[X]) : Prop := ∀ (I : Type) (U : Ultrafilter I) (s : Finset ι) (x : ι → AlgNumbers)
   (n : ι → I → ℕ), (∀ i ∈ s, HasInjectiveOrbit (f i) (x i) ∧ Tendsto (n i) U atTop) →
-  EventuallyAlgDependent U (fun i : {i // i ∈ s} => fun t => relfinrank_bounds_of_orbit_card (f i.1) (x i.1) (n i.1 t)) →
-  ∃ s' ⊆ s, (∀ i ∈ s', ∀ j ∈ s', EventuallyAffinelyRelated U (n i) (n j)) ∧ EventuallyAlgDependent U (fun i : {i // i ∈ s'} => fun t => relfinrank_bounds_of_orbit_card (f i.1) (x i.1) (n i.1 t))
+  EventuallyAlgDependent U (fun i : {i // i ∈ s} => fun t => orbitValue (f i.1) (x i.1) (n i.1 t)) →
+  ∃ s' ⊆ s, (∀ i ∈ s', ∀ j ∈ s', EventuallyAffinelyRelated U (n i) (n j)) ∧ EventuallyAlgDependent U (fun i : {i // i ∈ s'} => fun t => orbitValue (f i.1) (x i.1) (n i.1 t))
 end SupportingFramework

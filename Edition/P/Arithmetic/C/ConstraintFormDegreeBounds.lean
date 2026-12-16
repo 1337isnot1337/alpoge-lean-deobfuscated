@@ -52,7 +52,7 @@ theorem loss_weight_pos_le_certificate_weight_bound (t : ℕ) (q : Constraint (c
 theorem depth_scaled_weight_le_degree (t : ℕ) : depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) ≤ certificateWeightBound t :=
   (Nat.le_mul_of_pos_left _ (by have := (DegreeEstimates3 t).1; omega)).trans (DegreeEstimates3 t).2.2.2.2
 
-theorem exponent_le_certificate_weight_bound (t : ℕ) (f : RelationIndex3 (clippedFloor t)) : f.auxiliary_structure_of_components (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) ≤ certificateWeightBound t := by
+theorem exponent_le_certificate_weight_bound (t : ℕ) (f : RelationIndex3 (clippedFloor t)) : f.multiplicityExponent (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) ≤ certificateWeightBound t := by
   obtain ⟨-, h₁, h₂, -, h₃⟩ := DegreeEstimates3 t
   refine ((Nat.sub_le _ _).trans (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans
     (Nat.mul_le_mul_right _ ((Nat.sub_le _ _).trans (exponent_le_sq f)))))).trans (le_trans ?_ h₃)

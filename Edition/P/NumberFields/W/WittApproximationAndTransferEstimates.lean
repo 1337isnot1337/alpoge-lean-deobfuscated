@@ -83,7 +83,7 @@ structure FrameApproximationAtPrimeLaws {A : LocalExpansionData} {n : ℕ} (S : 
     (p' p'' : ℝ), (∀ α, Loc (Z α)) → (∃ E : PrimePowerApproximation A n P 𝒜, ModApprox ((P.1 : ℕ) ^ n) Z E p) →
         IsAdapted (renameFamily2 g (map_mem2 φ Z)) Z' p' →
     IsRowFormPullback φ w' w → p + p' + p'' ≤ 1 / 2 →
-    S.IsFrameApproximationAtPrime P Z' w' a (g • y) (e + (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * S.conditionalEntropy_le_error_bound (p + p' + p'')) p''
+    S.IsFrameApproximationAtPrime P Z' w' a (g • y) (e + (∑ x, (a x : ℝ)) * Fintype.card 𝒜' * S.entropyErrorBound (p + p' + p'')) p''
 def FrameApproximationLawsHold : Prop := ∀ {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) (P : A.pairConsistencyIndicator) {𝒜 σ : Type} [Fintype 𝒜]
     [DecidableEq 𝒜] [Fintype σ] [DecidableEq σ]
   (Z : 𝒜 → IntegerObservable) (w : σ → 𝒜 → A.CoordPolynomial) (a : σ × Fin n → ℝ≥0) (y : A.M.F) (e p : ℝ), P ∈ S.W →

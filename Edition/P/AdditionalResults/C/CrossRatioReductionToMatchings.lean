@@ -14,23 +14,23 @@ open Finset Real NumberField Height Module MvPolynomial
 
 def CrossRatioDistanceBound (m : ℕ) : Prop :=
   ∃ (H : MvPolynomial (Fin m) ℤ) (B : ℕ), H ≠ 0 ∧ ∀ (F : Type) [Field F] [NumberField F] (z : Fin (m + 3) → F),
-    z 0 = 0 → z 1 = 0 → z 2 = 1 → aeval (fun k => z (linear_combination_not_torsion k)) H ≠ 0 →
+    z 0 = 0 → z 1 = 0 → z 2 = 1 → aeval (fun k => z (shiftByThree k)) H ≠ 0 →
     ∀ (a : InfinitePlace F → Fin m → Fin (m + 3)) (b : FinitePlace F → Fin m → Fin (m + 3)),
-      (∀ v k, a v k < linear_combination_not_torsion k ∧ z (linear_combination_not_torsion k) - z (a v k) ≠ 0) → (∀ w k, b w k < linear_combination_not_torsion k ∧ z (linear_combination_not_torsion k) - z (b w k) ≠ 0) →
-      truncatedDistanceSum z a b ≤ 1 / (2 * m + 1) * ∑ k, logHeight₁ (z (linear_combination_not_torsion k)) +
+      (∀ v k, a v k < shiftByThree k ∧ z (shiftByThree k) - z (a v k) ≠ 0) → (∀ w k, b w k < shiftByThree k ∧ z (shiftByThree k) - z (b w k) ≠ 0) →
+      truncatedDistanceSum z a b ≤ 1 / (2 * m + 1) * ∑ k, logHeight₁ (z (shiftByThree k)) +
         finrank ℚ F * (B * ((1 + log (finrank ℚ F)) ^ B + log |(discr F : ℝ)| / finrank ℚ F))
 
 variable {m : ℕ}
 
-def den (m : ℕ) : MvPolynomial (Fin (m + 3)) ℤ := ∏ k : Fin m, (X (linear_combination_not_torsion k) - X 0) * (X 2 - X 1)
+def den (m : ℕ) : MvPolynomial (Fin (m + 3)) ℤ := ∏ k : Fin m, (X (shiftByThree k) - X 0) * (X 2 - X 1)
 
 theorem aeval_den {K : Type} [Field K] (y : Fin (m + 3) → K) :
-    aeval y (den m) = ∏ k : Fin m, (y (linear_combination_not_torsion k) - y 0) * (y 2 - y 1) := by
+    aeval y (den m) = ∏ k : Fin m, (y (shiftByThree k) - y 0) * (y 2 - y 1) := by
   simp [den]
 
 theorem exists_polynomial_clearing_denominators (H : MvPolynomial (Fin m) ℤ) : ∃ (Θ : MvPolynomial (Fin (m + 3)) ℤ) (N : ℕ),
     ∀ (K : Type) [Field K] (y : Fin (m + 3) → K), aeval y (den m) ≠ 0 →
-      aeval y Θ = aeval y (den m) ^ N * aeval (fun k => cross_ratio y (linear_combination_not_torsion k)) H := by
+      aeval y Θ = aeval y (den m) ^ N * aeval (fun k => cross_ratio y (shiftByThree k)) H := by
   classical
   induction H using MvPolynomial.induction_on with
   | C a => exact ⟨C a, 0, fun K _ y _ => by simp⟩
@@ -42,20 +42,20 @@ theorem exists_polynomial_clearing_denominators (H : MvPolynomial (Fin m) ℤ) :
     ring
   | mul_X p k hp =>
     obtain ⟨Θ, N, h⟩ := hp
-    refine ⟨Θ * ((X (linear_combination_not_torsion k) - X 1) * (X 2 - X 0) * ∏ l ∈ univ.erase k, (X (linear_combination_not_torsion l) - X 0) * (X 2 - X 1)), N + 1,
+    refine ⟨Θ * ((X (shiftByThree k) - X 1) * (X 2 - X 0) * ∏ l ∈ univ.erase k, (X (shiftByThree l) - X 0) * (X 2 - X 1)), N + 1,
       fun K _ y hy => ?_⟩
     have hd := aeval_den y
     rw [← mul_prod_erase _ _ (mem_univ k)] at hd
-    have hk : (y (linear_combination_not_torsion k) - y 0) * (y 2 - y 1) ≠ 0 := left_ne_zero_of_mul (hd ▸ hy)
-    have hc : aeval y (den m) * cross_ratio y (linear_combination_not_torsion k) = (y (linear_combination_not_torsion k) - y 1) * (y 2 - y 0) *
-        ∏ l ∈ univ.erase k, (y (linear_combination_not_torsion l) - y 0) * (y 2 - y 1) := by
+    have hk : (y (shiftByThree k) - y 0) * (y 2 - y 1) ≠ 0 := left_ne_zero_of_mul (hd ▸ hy)
+    have hc : aeval y (den m) * cross_ratio y (shiftByThree k) = (y (shiftByThree k) - y 1) * (y 2 - y 0) *
+        ∏ l ∈ univ.erase k, (y (shiftByThree l) - y 0) * (y 2 - y 1) := by
       rw [hd, cross_ratio, mul_right_comm, mul_div_cancel₀ _ hk]
     simp only [map_mul, map_sub, map_prod, aeval_X, h K y hy, ← hc]
     ring
 
 theorem exists_nonzero_polynomial_preserving_ne_zero {H : MvPolynomial (Fin m) ℤ} (hH : H ≠ 0) : ∃ Θ : MvPolynomial (Fin (m + 3)) ℤ, Θ ≠ 0 ∧
     ∀ (K : Type) [Field K] (y : Fin (m + 3) → K), Function.Injective y → aeval y Θ ≠ 0 →
-      aeval (fun k => cross_ratio y (linear_combination_not_torsion k)) H ≠ 0 := by
+      aeval (fun k => cross_ratio y (shiftByThree k)) H ≠ 0 := by
   obtain ⟨Θ, N, h⟩ := exists_polynomial_clearing_denominators H
   refine ⟨Θ, fun h0 => ?_, fun K _ y hy hΘ => ?_⟩
   · obtain ⟨K, _, ι, hinj⟩ : ∃ (K : Type) (_ : Field K) (ι : MvPolynomial (Fin m) ℤ →+* K), Function.Injective ι :=
@@ -76,14 +76,14 @@ theorem exists_nonzero_polynomial_preserving_ne_zero {H : MvPolynomial (Fin m) �
     have hy0 : y 0 = 0 := rfl
     have hy1 : y 1 = 2 := rfl
     have y2 : y 2 = 1 := rfl
-    have hyFormula : ∀ k, y (linear_combination_not_torsion k) = 2 / (ι (X k) + 1) := fun k => rfl
+    have hyFormula : ∀ k, y (shiftByThree k) = 2 / (ι (X k) + 1) := fun k => rfl
     have h12 : (1 : K) - 2 = -1 := by ring
     have hden : aeval y (den m) ≠ 0 := by
       rw [aeval_den]
       refine prod_ne_zero_iff.2 fun k _ => ?_
       rw [hy0, hy1, y2, hyFormula, sub_zero, h12]
       exact mul_ne_zero (div_ne_zero h2 (h1 k)) (neg_ne_zero.2 one_ne_zero)
-    have hc : (fun k => cross_ratio y (linear_combination_not_torsion k)) = fun k => ι (X k) := funext fun k => by
+    have hc : (fun k => cross_ratio y (shiftByThree k)) = fun k => ι (X k) := funext fun k => by
       have := h1 k
       rw [cross_ratio, hy0, hy1, y2, hyFormula, sub_zero, sub_zero, h12]
       field_simp
@@ -138,7 +138,7 @@ theorem matching_bound_of_distance_bound (hT : ∀ m, CrossRatioDistanceBound m)
   have h4 := log_error_bound (B := B) (C := 32 * r ^ 4) (Module.finrank_pos (R := ℚ) (M := K)) (by positivity) hℓ
   have hd : (0 : ℝ) < finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hr' : (13 : ℝ) ≤ r := by exact_mod_cast hr
-  have h5 : 1 / (2 * (m : ℝ) + 1) * ∑ k, logHeight₁ (cross_ratio (y ∘ τ₁.symm) (linear_combination_not_torsion k)) ≤
+  have h5 : 1 / (2 * (m : ℝ) + 1) * ∑ k, logHeight₁ (cross_ratio (y ∘ τ₁.symm) (shiftByThree k)) ≤
       logHeight (matchingProduct (r := r) (y ∘ τ₁.symm)) / 2 := by
     rw [one_div_mul_eq_div, div_le_div_iff₀ (by positivity) two_pos]
     linarith

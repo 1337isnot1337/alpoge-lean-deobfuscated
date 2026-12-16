@@ -15,10 +15,10 @@ open CountingFields2 NumberField Module
 
 def fieldsOfDegreeDisc (d D : ℕ) : Set EmbeddedNumberField := {K | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D}
 
-def unramified_outside_of_core (d m : ℕ) : Set EmbeddedNumberField :=
+def fieldsOfDegreeUnramifiedOutside (d m : ℕ) : Set EmbeddedNumberField :=
   {K | finrank ℚ K.1 = d ∧ ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K.1 → p ∣ m}
 
-theorem disc_fiber_subset_unramified_outside (d D : ℕ) : fieldsOfDegreeDisc d D ⊆ unramified_outside_of_core d D := by
+theorem disc_fiber_subset_unramified_outside (d D : ℕ) : fieldsOfDegreeDisc d D ⊆ fieldsOfDegreeUnramifiedOutside d D := by
   rintro K ⟨hd, hD⟩
   exact ⟨hd, fun p _ hp => hD ▸ Int.natCast_dvd.1 hp⟩
 

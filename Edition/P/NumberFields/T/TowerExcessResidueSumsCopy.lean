@@ -21,11 +21,11 @@ def symmetricTowerExcess (E : A.B.IntegralSupportData k) (π : A.pairConsistency
     ∑ j ∈ Finset.range (2 * E.totalRadius), (FiniteRankModel.relativeDimension (h.choose.sectionSpace (j + 1)) - FiniteRankModel.relativeDimension (E.sectionSpace (j + 1)))
   else 0
 
-def torsion_of_smooth_case (E : A.B.IntegralSupportData k) (P : Nat.Primes) (j : ℕ) : ℝ :=
+def localMapDefectTerm (E : A.B.IntegralSupportData k) (P : Nat.Primes) (j : ℕ) : ℝ :=
   (A.B.localMapDefect P (SupportReduction.graphEquationMatrix (SupportReduction.co E.mappedLift E.R (j + 1)))
     ((⊤ : A.M.Sub (Fin (j + 1))).blockSum (SupportReduction.lam E.z E.R))).toReal
 
-def torsionSum (E : A.B.IntegralSupportData k) (P : Nat.Primes) : ℝ := ∑ j ∈ Finset.range (2 * E.totalRadius), torsion_of_smooth_case E P j
+def torsionSum (E : A.B.IntegralSupportData k) (P : Nat.Primes) : ℝ := ∑ j ∈ Finset.range (2 * E.totalRadius), localMapDefectTerm E P j
 
 theorem tower_section_generated (E : A.B.IntegralSupportData k) (e : ℕ) : A.B.toEquivariantModel.Generated (E.sectionSpace e) :=
   (E.word_saturatedFamily_and_sections (fun v => (E.fin v).2) e e).2
@@ -77,16 +77,16 @@ theorem weighted_residue_sum_le (indicatorWeight : GenericFiberDegreeEstimates.S
       2 * E.totalRadius * (∑ v, A.D (E.z v) + 90 * E.totalRadius ^ 2 * Real.log (2 * E.H * E.totalRadius)) := by
   rcases Nat.eq_zero_or_pos E.totalRadius with h0 | hpos
   · simp [torsionSum, h0]
-  have hSumEq38 : ∀ j ∈ Finset.range (2 * E.totalRadius), ∑ P ∈ t, Real.log (P : ℕ) * torsion_of_smooth_case E P j ≤
+  have hSumEq38 : ∀ j ∈ Finset.range (2 * E.totalRadius), ∑ P ∈ t, Real.log (P : ℕ) * localMapDefectTerm E P j ≤
       ∑ v, A.D (E.z v) + 90 * E.totalRadius ^ 2 * Real.log (2 * E.H * E.totalRadius) := fun j hj => by
     have hj' : j + 1 ≤ 2 * E.totalRadius + 1 := by have := Finset.mem_range.1 hj; omega
     have low := indicatorWeight A E (j + 1) t hpos hj'
     have top := A.dg.nonpos _ (tower_section_generated E (j + 1))
     simp only [Finset.sum_neg_distrib] at low
-    unfold torsion_of_smooth_case
+    unfold localMapDefectTerm
     linarith
   calc ∑ P ∈ t, torsionSum E P * Real.log (P : ℕ)
-      = ∑ j ∈ Finset.range (2 * E.totalRadius), ∑ P ∈ t, Real.log (P : ℕ) * torsion_of_smooth_case E P j := by
+      = ∑ j ∈ Finset.range (2 * E.totalRadius), ∑ P ∈ t, Real.log (P : ℕ) * localMapDefectTerm E P j := by
         simp only [torsionSum, Finset.sum_mul]
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_comm _ _

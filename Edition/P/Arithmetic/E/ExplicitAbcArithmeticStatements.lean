@@ -73,7 +73,7 @@ def LocalPlaceBounds : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F) 
 
 def power2 (r : ℕ) : ℕ := 10 ^ 5 * r
 def representationSize (r : ℕ) : ℕ := (power2 r * degreeBound14 r + 1) ^ 6
-def SlopeOnePeriodCover : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F) (θ : ℝ) (a b : 𝓞 F) (r : ℕ), 10 ≤ r →
+def SlopeTwoWittCover : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F) (θ : ℝ) (a b : 𝓞 F) (r : ℕ), 10 ≤ r →
   BoundedIntegralRepresentation x θ a b → θ ≤ 500 * StatementData.ht x → 40 * r ^ 2 ≤ StatementData.ht x →
   StatementData.logarithmicRadical2 x + (1 + 2 / r) * logRootDiscriminant F ≤ (1 / 2 - 4 / r) * StatementData.ht x →
   ∃ c : WeightedPolynomialPlaceData F 2 (representationSize r) (Constraint r) (RelationIndex3 r) (RelationIndex3 r)
@@ -96,8 +96,8 @@ def InfinitePlaceTripleReduction : Prop := ConstantTaylorJetClosure → ZeroDiff
 def PeriodCoverReduction : Prop := ZeroDifferentialGivesConstantTwoJet → LocalPowerCriterionForZeroDifferential →
     AuxiliaryPlaceSumBound → FinitePlaceTripleExistence → InfinitePlaceTripleExistence → LocalPlaceBounds →
     ConstraintPolynomialBounds →
-  WittFormWeightedSpanBound → PowerExpansionFromWeightedSpan → SlopeOnePeriodCover
-def SlopeTwoFromArithmeticInputs : Prop := EvaluationCompatibility → BasePairExistence → SlopeOnePeriodCover →
+  WittFormWeightedSpanBound → PowerExpansionFromWeightedSpan → SlopeTwoWittCover
+def SlopeTwoFromArithmeticInputs : Prop := EvaluationCompatibility → BasePairExistence → SlopeTwoWittCover →
     NonvanishingInvariantWittForms → ∀ (E : ℕ) (C : ℕ → ℕ → ℕ), 2 ≤ E →
   (∀ a, 3 ≤ a → vanishingModPrimeStatement E 2 a (C a)) → sourceSlopeTwoWith (slopeTwoConstant C) E
 

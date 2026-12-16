@@ -81,12 +81,12 @@ theorem recurrence_threshold_reduction : PositivityImplication := by
     obtain ⟨lowerUnit, hLowerDef⟩ : ∃ lowerUnit : ℤ × ℤ × ℤ, lowerUnit = (w 0 + c₁ * w 2, w 1, w 2) := ⟨_, rfl⟩
     obtain ⟨shiftedUnit, hvc⟩ : ∃ shiftedUnit : ℤ × ℤ × ℤ, shiftedUnit = lowerUnit + ((c : ℤ), 0, 0) := ⟨_, rfl⟩
     have hEval : ∀ u : ℤ × ℤ × ℤ,
-        U.trivial_of_quartic_vanish y κ u = (u.1 : ℝ) • U.α + (u.2.1 : ℝ) • energy y + (u.2.2 : ℝ) • κ := fun u => rfl
-    have e₀ : ∑ i, ((fun i => (w i : ℝ)) - Pi.single 0 ε' : Fin 3 → ℝ) i • B i + ε' • U.α = U.trivial_of_quartic_vanish y κ lowerUnit := by
+        U.integerWeightCombination y κ u = (u.1 : ℝ) • U.α + (u.2.1 : ℝ) • energy y + (u.2.2 : ℝ) • κ := fun u => rfl
+    have e₀ : ∑ i, ((fun i => (w i : ℝ)) - Pi.single 0 ε' : Fin 3 → ℝ) i • B i + ε' • U.α = U.integerWeightCombination y κ lowerUnit := by
       rw [hsum, hEval]; funext x; simp [hLowerDef]; ring
-    have hSumEq : ∑ i, (fun i => (w i : ℝ)) i • B i = U.trivial_of_quartic_vanish y κ lowerUnit := by
+    have hSumEq : ∑ i, (fun i => (w i : ℝ)) i • B i = U.integerWeightCombination y κ lowerUnit := by
       rw [hsum, hEval]; funext x; simp [hLowerDef]
-    have hShiftSum : ∑ i, ((fun i => (w i : ℝ)) + Pi.single 0 (c : ℝ) : Fin 3 → ℝ) i • B i = U.trivial_of_quartic_vanish y κ shiftedUnit := by
+    have hShiftSum : ∑ i, ((fun i => (w i : ℝ)) + Pi.single 0 (c : ℝ) : Fin 3 → ℝ) i • B i = U.integerWeightCombination y κ shiftedUnit := by
       rw [hsum, hEval]
       refine hF _ _ _ _ _ _ ?_ ?_ ?_ <;> simp [hvc, hLowerDef]
       ring
@@ -112,9 +112,9 @@ theorem recurrence_threshold_reduction : PositivityImplication := by
       fun i => (n + 1 : ℝ) * V.genericLineDegree (B i), ?_, fun t => ?_, hVBound, fun i t => ?_, ?_⟩
     · rw [hv, le_div_iff₀ (by positivity), mul_comm]
       exact hRatioSpec
-    · refine (slopeGap n X U V' (U.trivial_of_quartic_vanish y κ lowerUnit) U.α l' t hSetup29 (hCombo _ _ _) hfα hLPos hVPrime).trans_eq ?_
+    · refine (slopeGap n X U V' (U.integerWeightCombination y κ lowerUnit) U.α l' t hSetup29 (hCombo _ _ _) hfα hLPos hVPrime).trans_eq ?_
       rw [hv]; dsimp only; rw [sum_smul_add_single2, hSumEq, hB₀]
-    · have h := slopeGap n X U V (U.trivial_of_quartic_vanish y κ shiftedUnit) (B i) 1 t hSetup29 (hCombo _ _ _) (hBasisIndep i) one_pos
+    · have h := slopeGap n X U V (U.integerWeightCombination y κ shiftedUnit) (B i) 1 t hSetup29 (hCombo _ _ _) (hBasisIndep i) one_pos
         (by rwa [one_smul])
       simp only [one_pow, div_one] at h
       refine h.trans_eq ?_

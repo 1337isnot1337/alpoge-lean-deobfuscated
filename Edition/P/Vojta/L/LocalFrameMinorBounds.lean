@@ -55,31 +55,31 @@ theorem exists_frame_minor_bound {F : Type} [Field F] {x : S.σ ⊕ S.ν → F} 
         ⟨shiftedVertexProduct (S.β (.inl s)), hb s⟩
     · exact Real.iSup_le (fun l => hmax s l.1 l.2) (abv.nonneg _)
   have hfac := minor_eq_coord_prod_mul_log_jacobian S h hl hN (shiftedVertexProduct, I, c) hI hlead hxb hu
-  have hInl : exists_eval_det_ne_zero_of_indep S v Sum.inl = 1 := by
+  have hInl : minorDet S v Sum.inl = 1 := by
     have hTriple := h.2.2.1
-    rw [exists_eval_det_ne_zero_of_indep]
+    rw [minorDet]
     convert Matrix.det_one (n := S.σ) (R := F)
     ext s t
     simp [hTriple, Matrix.one_apply]
-  have hpos : 0 < abv (exists_eval_det_ne_zero_of_indep S v I) := by
+  have hpos : 0 < abv (minorDet S v I) := by
     have h1 := hIProp Sum.inl (fun _ => rfl)
     rw [hInl, map_one] at h1
     by_contra hle
     push_neg at hle
-    have h2 : κ ^ Fintype.card S.σ * abv (exists_eval_det_ne_zero_of_indep S v I) ≤ 0 :=
+    have h2 : κ ^ Fintype.card S.σ * abv (minorDet S v I) ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by positivity) hle
     linarith
   refine ⟨fun hCMem5 => ?_, fun J => ?_⟩
-  · have : exists_eval_det_ne_zero_of_indep S v I = 0 := by
-      show exists_eval_det_ne_zero_of_indep S v (shiftedVertexProduct, I, c).2.1 = 0
+  · have : minorDet S v I = 0 := by
+      show minorDet S v (shiftedVertexProduct, I, c).2.1 = 0
       rw [hfac, hCMem5, mul_zero]
     rw [this, map_zero] at hpos
     exact lt_irrefl _ hpos
   · have hBetaEq : ∀ t, S.β (J.1 t) = S.β (.inl t) := fun t => congrFun J.2 t
     have h1 := hIProp J.1 hBetaEq
-    have h2 : abv (exists_eval_det_ne_zero_of_indep S v I) = (∏ s, abv (x (shiftedVertexProduct (S.β (.inl s))))) *
+    have h2 : abv (minorDet S v I) = (∏ s, abv (x (shiftedVertexProduct (S.β (.inl s))))) *
         (∏ t, abv (S.frameRatio2 lead x (shiftedVertexProduct, I, c) t)) * abv (S.frameLogJacobian lead x v (shiftedVertexProduct, I, c)) := by
-      show abv (exists_eval_det_ne_zero_of_indep S v (shiftedVertexProduct, I, c).2.1) = _
+      show abv (minorDet S v (shiftedVertexProduct, I, c).2.1) = _
       rw [hfac, map_mul, map_mul, map_prod, map_prod]
     rw [← h2]
     exact h1

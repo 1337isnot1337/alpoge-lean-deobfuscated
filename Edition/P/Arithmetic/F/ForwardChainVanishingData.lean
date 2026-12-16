@@ -65,16 +65,16 @@ def trivialAbelianVariety : CoordinateFamily p (α ⊕ β) D.Field := Sum.elim D
 
 def graphEval2 : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β) →ₐ[PrimeFieldClosure p] D.Field := ev (PrimeFieldClosure p) _ D.trivialAbelianVariety
 
-def span_bounded_elements_eq_top (b : ℝ) : Submodule (PrimeFieldClosure p) D.Field := evalSpace p (PrimeFieldClosure p) D.n (fun o : Option α => o.elim D.inverseDenominator D.localizedUniversal) b
+def localizedEvalSpace (b : ℝ) : Submodule (PrimeFieldClosure p) D.Field := evalSpace p (PrimeFieldClosure p) D.n (fun o : Option α => o.elim D.inverseDenominator D.localizedUniversal) b
 
 def differenceChartEquations : Submodule (PrimeFieldClosure p) D.Field := positiveFilteredSpan p (PrimeFieldClosure p) D.n D.k fun i => evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal (D.ρ i)
 
 def IsForwardChain (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) : Prop :=
-  𝒞 0 = ⊥ ∧ (∀ a < D.len, 𝒞 (a + 1) ≤ D.span_bounded_elements_eq_top D.k ∧ ∀ q ∈ 𝒞 (a + 1),
+  𝒞 0 = ⊥ ∧ (∀ a < D.len, 𝒞 (a + 1) ≤ D.localizedEvalSpace D.k ∧ ∀ q ∈ 𝒞 (a + 1),
     ∃ P R : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β), P ∈ weightAtMost p _ _ (D.τ ∘ .inl) (D.γ a) ∧ P ∈ weightAtMost p _ _ 1 D.k ∧ R ∈ weightAtMost p _ _ 1 D.k ∧
-      q ∈ Submodule.span (PrimeFieldClosure p) {D.graphEval2 P} * D.span_bounded_elements_eq_top D.k ⊔ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k ∧
-      D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ∧
-  (1 : D.Field) ∈ (𝒞 D.len ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k
+      q ∈ Submodule.span (PrimeFieldClosure p) {D.graphEval2 P} * D.localizedEvalSpace D.k ⊔ (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k ∧
+      D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k) ∧
+  (1 : D.Field) ∈ (𝒞 D.len ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k
 
 def auxiliaryPolys : CoordinateFamily p (Option (β ⊕ κ)) (UniformCoordPolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) := fun i =>
   eval₂ (WittVector.map C) (wittVariables p _ (PrimeFieldClosure p)) (augmentedGraphEquations D.den D.num D.ρ i)
@@ -95,16 +95,16 @@ def pullLeft : UniformCoordPolynomial (PrimeFieldClosure p) D.n α →ₐ[PrimeF
 
 def liftGraphVars : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β) →ₐ[PrimeFieldClosure p] UniformCoordPolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool) := pull p (PrimeFieldClosure p) D.n .inl
 
-def eq_inner_of_bounded : ℕ := (D.N + 2) * (D.k + 1)
+def baseWeight : ℕ := (D.N + 2) * (D.k + 1)
 
-def spanLevel (a : ℕ) : ℕ := D.eq_inner_of_bounded * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.eq_inner_of_bounded * (D.H + 2) ^ D.len
+def spanLevel (a : ℕ) : ℕ := D.baseWeight * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.baseWeight * (D.H + 2) ^ D.len
 
-def globalWeightBound : ℕ := 2 * D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len)
+def globalWeightBound : ℕ := 2 * D.baseWeight * (D.H + 2) ^ (2 * D.len)
 
 def denominatorExponent3 : ℕ := D.n * D.globalWeightBound
 
 def CoverStage (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) : Prop :=
-  ∀ y ∈ (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.span_bounded_elements_eq_top (D.spanLevel a), ∀ Q : UniformCoordPolynomial (PrimeFieldClosure p) D.n α,
+  ∀ y ∈ (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.localizedEvalSpace (D.spanLevel a), ∀ Q : UniformCoordPolynomial (PrimeFieldClosure p) D.n α,
     algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * y →
     D.pullLeft Q ∈ (D.scaledGermValuation (3 * a) ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 (D.c ^ 2 : ℕ)
 

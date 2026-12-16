@@ -149,7 +149,7 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
     · exact (hDerivCompat4 u hu).1
   obtain ⟨Ξ, hXiSpec, hT, hT', hsub, hdiff, hStepProp, hStepBound⟩ := exists_step_family hLift67 F K hLogHeightLe.saturated_of_lift_base 𝓑 hLogHeightLe.smooth M P j o a₀ a₁ ho
     ha exceptionalSets candidates coverWithT hPartialNe (fun u hu => (hCandidatesMem u hu).1) hDNe
-  set dt : P.L := (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).det with hdt
+  set dt : P.L := (Matrix.of fun b c => coordinateValue P (.inr (j c)) b).det with hdt
   set U : Finset P.L :=
     ((Finset.univ ×ˢ closureSet).image fun p : M × K => P.x (.inr p.1) p.2) ∪
     ((Finset.univ.filter fun p : M × M => p.1 ≠ p.2).image fun p =>
@@ -256,9 +256,9 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
       have h4 : 0 ≤ (G^[99] g : ℝ) * (1 + H) := by positivity
       rw [hHcBound3]; linarith
   have hcov' : ∀ i (w : FinitePlace F), (∀ s ∈ S, w s = 1) → ∃ u ∈ coverWithT, w (z.val (P.x (.inr i) u)) = 1 ∧
-      ∀ a b, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ w (z.val (P.x (.inr i) (𝓑.D u))) ∧
-        w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
-          z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) ≤
+      ∀ a b, w (z.val (coordinateValue P (.inr i) a)) ≤ w (z.val (P.x (.inr i) (𝓑.D u))) ∧
+        w (z.val (coordinateValue P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
+          z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (coordinateValue P (.inr i) b)) ≤
             w (z.val (P.x (.inr i) (𝓑.D u))) ^ 3 := by
     intro i w hw
     have hCoverValNe : ∀ u ∈ coverSet, residueValue (x i) u ≠ 0 := fun u hu => by
@@ -282,26 +282,26 @@ theorem assemble_local_height_estimates : MainPipelineReduction := by
         sub_mem (mul_mem (hPsiMem i _ (hBasisMemPsi a)) (hPsiMem i _ (hDSMem b)))
           (mul_mem (hPsiMem i _ (hBasisMemPsi b)) (hPsiMem i _ (hDSMem a)))
       have hW : residueValue (x i) (𝓑.s a * 𝓑.D (𝓑.s b) - 𝓑.s b * 𝓑.D (𝓑.s a)) =
-          z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
-            z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) := by
+          z.val (coordinateValue P (.inr i) a) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))) -
+            z.val (P.x (.inr i) (𝓑.D (𝓑.s a))) * z.val (coordinateValue P (.inr i) b) := by
         rw [← (hmem i _ hWronskMem).2, map_sub, map_mul, map_mul,
           ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.val_sub17 z (z.A.mul_mem m1 hDsbMem) (z.A.mul_mem hsbMem hDsaMem),
           ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.mem_and_val_mul z m1 hDsbMem,
           ArithmeticCore.hData34.heightBound29.NumberFieldPlaces.mem_and_val_mul z hsbMem hDsaMem]
-        unfold mul_vec_eq_of_cm_fixed_torsion; ring
+        unfold coordinateValue; ring
       rw [hW, ev i _ (hAuxSubPsi _ hu'.2)] at h1
       exact h1
-  have hAMem10 : ∀ i a, mul_vec_eq_of_cm_fixed_torsion P (.inr i) a ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s a)) ∈ z.A := fun i a =>
+  have hAMem10 : ∀ i a, coordinateValue P (.inr i) a ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s a)) ∈ z.A := fun i a =>
     ⟨(hmem i _ (hPsiMem i _ (hBasisMemPsi a))).1, (hmem i _ (hPsiMem i _ (hDSMem a))).1⟩
   have hDtMemU : dt ∈ U := by
     rw [hU]; simp only [Finset.mem_union]
     exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr (by simp)))))
   have hDtMem : dt ∈ z.A := hMemOfValNe _ (hValNeU _ hDtMemU)
   have hDtInvMem : dt⁻¹ ∈ z.A := hxAux.inv _ hDtMem (hValNeU _ hDtMemU)
-  have hadj : ∀ a b, (Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b).adjugate a b ∈ z.A := by
+  have hadj : ∀ a b, (Matrix.of fun b c => coordinateValue P (.inr (j c)) b).adjugate a b ∈ z.A := by
     intro a b
-    let A' : Matrix 𝓑.Index2 𝓑.Index2 z.A := fun b c => ⟨mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b, (hAMem10 (j c) b).1⟩
-    have hA' : z.A.subtype.mapMatrix A' = Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b := by ext; rfl
+    let A' : Matrix 𝓑.Index2 𝓑.Index2 z.A := fun b c => ⟨coordinateValue P (.inr (j c)) b, (hAMem10 (j c) b).1⟩
+    have hA' : z.A.subtype.mapMatrix A' = Matrix.of fun b c => coordinateValue P (.inr (j c)) b := by ext; rfl
     rw [← hA', ← RingHom.map_adjugate]
     exact (A'.adjugate a b).2
   have hdc : ∀ a b, inverseEvaluationEntry P j a b ∈ z.A := fun a b => by

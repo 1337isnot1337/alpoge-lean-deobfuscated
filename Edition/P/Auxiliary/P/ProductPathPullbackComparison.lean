@@ -75,10 +75,10 @@ variable {w} {ρ : RankRealization w.r}
   (q : Matrix μ ι ℚ) (q' : Matrix μ' ι' ℚ) (p : Matrix κ μ ℚ) (p' : Matrix κ' μ' ℚ)
 
 include ha hb' in
-theorem dim_column_sum_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.zeroPath)).vectorTimesRow
-      (matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k))) =
-    FiniteRankModel.size2 (M := W.N) (span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.zeroPath)) *
-      FiniteRankModel.size2 (M := W.N) (matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k)) := by
+theorem dim_column_sum_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((span2 q fun i => columnRead W (a i, w.B.pc PartitionPath.zeroPath)).vectorTimesRow
+      (matrixComapInf p' fun k => rowRead W (w.A.pr PartitionPath.zeroPath, b' k))) =
+    FiniteRankModel.size2 (M := W.N) (span2 q fun i => columnRead W (a i, w.B.pc PartitionPath.zeroPath)) *
+      FiniteRankModel.size2 (M := W.N) (matrixComapInf p' fun k => rowRead W (w.A.pr PartitionPath.zeroPath, b' k)) := by
   classical
   rw [product_eq_left_inf_right, left_column_sum, right_row_preimage, dim_sigma_inf_jump_eq_rank (fun i => product_column_le_left w (ha i.1) (w.B.pc _))
     (fun k => product_row_le_right w (w.A.pr _) (hb' k.2)), ← Matrix.mul_kronecker_mul, Matrix.one_mul,
@@ -88,10 +88,10 @@ theorem dim_column_sum_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((s
   ring
 
 include hb ha' in
-theorem dim_row_preimage_times_column_sum : FiniteRankModel.size2 (M := W.N) ((matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)).vectorTimesRow
-      (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.zeroPath, a' i))) =
-    FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)) *
-      FiniteRankModel.size2 (M := W.N) (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.zeroPath, a' i)) := by
+theorem dim_row_preimage_times_column_sum : FiniteRankModel.size2 (M := W.N) ((matrixComapInf p fun k => rowRead W (b k, w.B.pr PartitionPath.zeroPath)).vectorTimesRow
+      (span2 q' fun i => columnRead W (w.A.pc PartitionPath.zeroPath, a' i))) =
+    FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => rowRead W (b k, w.B.pr PartitionPath.zeroPath)) *
+      FiniteRankModel.size2 (M := W.N) (span2 q' fun i => columnRead W (w.A.pc PartitionPath.zeroPath, a' i)) := by
   classical
   rw [product_eq_left_inf_right, left_row_preimage, right_column_sum, inf_comm, dim_sigma_inf_jump_eq_rank
     (fun i => product_column_le_right w (w.A.pc _) (ha' i.2)) (fun k => product_row_le_left w (hb k.1) (w.B.pr _)),
@@ -102,10 +102,10 @@ theorem dim_row_preimage_times_column_sum : FiniteRankModel.size2 (M := W.N) ((m
   ring
 
 include ha ha' in
-theorem dim_column_sum_times_column_sum : FiniteRankModel.size2 (M := W.N) ((span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.zeroPath)).vectorTimesRow
-      (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.zeroPath, a' i))) =
-    FiniteRankModel.size2 (M := W.N) (span2 q fun i => commutant_bound_of_pow_sub W (a i, w.B.pc PartitionPath.zeroPath)) *
-      FiniteRankModel.size2 (M := W.N) (span2 q' fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.zeroPath, a' i)) := by
+theorem dim_column_sum_times_column_sum : FiniteRankModel.size2 (M := W.N) ((span2 q fun i => columnRead W (a i, w.B.pc PartitionPath.zeroPath)).vectorTimesRow
+      (span2 q' fun i => columnRead W (w.A.pc PartitionPath.zeroPath, a' i))) =
+    FiniteRankModel.size2 (M := W.N) (span2 q fun i => columnRead W (a i, w.B.pc PartitionPath.zeroPath)) *
+      FiniteRankModel.size2 (M := W.N) (span2 q' fun i => columnRead W (w.A.pc PartitionPath.zeroPath, a' i)) := by
   classical
   have hA : ∀ i : ι × μ', w.r.ColumnDominatedBy (a i.1, w.B.pc PartitionPath.zeroPath) _ := fun i => product_column_le_left w (ha i.1) _
   have hB : ∀ i : μ × ι', w.r.ColumnDominatedBy (w.A.pc PartitionPath.zeroPath, a' i.2) _ := fun i => product_column_le_right w _ (ha' i.2)
@@ -113,11 +113,11 @@ theorem dim_column_sum_times_column_sum : FiniteRankModel.size2 (M := W.N) ((spa
     (by rintro (i | i); exacts [hA i, hB i])
     (Matrix.fromCols (q ⊗ₖ (1 : Matrix μ' μ' ℚ)) ((1 : Matrix μ μ ℚ) ⊗ₖ q')) W
   have hm := FiniteRankModel.dim_sup_add_dim_inf
-    (span2 (q ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun i => commutant_bound_of_pow_sub W (a i.1, w.B.pc PartitionPath.zeroPath))
-    (span2 ((1 : Matrix μ μ ℚ) ⊗ₖ q') fun i => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.zeroPath, a' i.2))
-  rw [show (fun i => commutant_bound_of_pow_sub W (kronPaddingCols (w.A.pc PartitionPath.zeroPath) (w.B.pc PartitionPath.zeroPath) a a' μ μ' i)) =
-      Sum.elim (fun i : ι × μ' => commutant_bound_of_pow_sub W (a i.1, w.B.pc PartitionPath.zeroPath))
-        (fun i : μ × ι' => commutant_bound_of_pow_sub W (w.A.pc PartitionPath.zeroPath, a' i.2)) from
+    (span2 (q ⊗ₖ (1 : Matrix μ' μ' ℚ)) fun i => columnRead W (a i.1, w.B.pc PartitionPath.zeroPath))
+    (span2 ((1 : Matrix μ μ ℚ) ⊗ₖ q') fun i => columnRead W (w.A.pc PartitionPath.zeroPath, a' i.2))
+  rw [show (fun i => columnRead W (kronPaddingCols (w.A.pc PartitionPath.zeroPath) (w.B.pc PartitionPath.zeroPath) a a' μ μ' i)) =
+      Sum.elim (fun i : ι × μ' => columnRead W (a i.1, w.B.pc PartitionPath.zeroPath))
+        (fun i : μ × ι' => columnRead W (w.A.pc PartitionPath.zeroPath, a' i.2)) from
       funext (by rintro (i | i) <;> rfl), span_fromCols, kron_padded_col_rank_bound w.symmetry2 (product_rank_multiplicative w)
       (identity_columns_formula w.A ha q) (identity_columns_formula w.B ha' q') (rank_one_top_path_eq_card w.A μ) (rank_one_top_path_eq_card w.B μ')
       (fun i => product_column_le_left w (ha i)) fun u j => product_column_le_right w u (ha' j)] at hIndexJ
@@ -129,16 +129,16 @@ theorem dim_column_sum_times_column_sum : FiniteRankModel.size2 (M := W.N) ((spa
   linarith
 
 include hb hb' in
-theorem dim_row_preimage_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)).vectorTimesRow
-      (matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k))) =
-    FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (b k, w.B.pr PartitionPath.zeroPath)) *
-      FiniteRankModel.size2 (M := W.N) (matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (w.A.pr PartitionPath.zeroPath, b' k)) := by
+theorem dim_row_preimage_times_row_preimage : FiniteRankModel.size2 (M := W.N) ((matrixComapInf p fun k => rowRead W (b k, w.B.pr PartitionPath.zeroPath)).vectorTimesRow
+      (matrixComapInf p' fun k => rowRead W (w.A.pr PartitionPath.zeroPath, b' k))) =
+    FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => rowRead W (b k, w.B.pr PartitionPath.zeroPath)) *
+      FiniteRankModel.size2 (M := W.N) (matrixComapInf p' fun k => rowRead W (w.A.pr PartitionPath.zeroPath, b' k)) := by
   classical
   have hIndexJ : ∀ k, w.r.RowDominatedBy (kronPaddingCols (w.A.pr PartitionPath.zeroPath) (w.B.pr PartitionPath.zeroPath) b b' μ μ' k)
       (w.A.pr PartitionPath.zeroPath, w.B.pr PartitionPath.zeroPath) := by
     rintro (k | k); exacts [product_row_le_left w (hb k.1) _, product_row_le_right w _ (hb' k.2)]
   rw [product_eq_left_inf_right, left_row_preimage, right_row_preimage, ← cutOut_fromRows, show Sum.elim _ _ =
-      fun k => nsmul_eq_zero_of_mem_kernel W (kronPaddingCols (w.A.pr PartitionPath.zeroPath) (w.B.pr PartitionPath.zeroPath) b b' μ μ' k) from
+      fun k => rowRead W (kronPaddingCols (w.A.pr PartitionPath.zeroPath) (w.B.pr PartitionPath.zeroPath) b b' μ μ' k) from
       funext (by rintro (k | k) <;> rfl),
     dim_jump_row_read_eq_rank hIndexJ, ← Matrix.one_kronecker_one,
     IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) (fun _ => w.A.pr _) (fun _ => w.A.pc _) 1 (fun _ => w.B.pr _)

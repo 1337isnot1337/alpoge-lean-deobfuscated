@@ -79,23 +79,23 @@ theorem order_of_monic_pole {φ : ℂ⸨X⸩} {k : ℕ} (h : Genus2.IsMonicPole 
 
 
 theorem gap_differential_leading_coeff {g : ℕ} {C : SaturatedFiltration ℂ g} (hV : C.IsStandard) (hX : C.IsAdmissibleZeta) (a : Fin g)
-    (hp : 1 ≤ scaled_adjoint_product_nonneg C a) (hIndexMem7 : scaled_adjoint_product_nonneg C a ∈ C.order_nonpos_and_gap_encard_eq) :
-    (∀ m < (scaled_adjoint_product_nonneg C a : ℤ) - 1, (gapDifferential C a).coeff m = 0) ∧ (gapDifferential C a).coeff ((scaled_adjoint_product_nonneg C a : ℤ) - 1) = 1 := by
+    (hp : 1 ≤ nthGap C a) (hIndexMem7 : nthGap C a ∈ C.order_nonpos_and_gap_encard_eq) :
+    (∀ m < (nthGap C a : ℤ) - 1, (gapDifferential C a).coeff m = 0) ∧ (gapDifferential C a).coeff ((nthGap C a : ℤ) - 1) = 1 := by
   refine ⟨fun m hm => ?_, ?_⟩
   · unfold gapDifferential
     rw [PowerSeries.coeff_coe]
     split_ifs with h0
     · rfl
     rw [PowerSeries.coeff_mk]
-    have hn : m.natAbs + 1 < scaled_adjoint_product_nonneg C a := by omega
-    have hc := hX (m.natAbs + 1) (((m.natAbs + 1 : ℕ) : ℤ) - scaled_adjoint_product_nonneg C a) (by omega)
+    have hn : m.natAbs + 1 < nthGap C a := by omega
+    have hc := hX (m.natAbs + 1) (((m.natAbs + 1 : ℕ) : ℤ) - nthGap C a) (by omega)
     simp only [SaturatedFiltration.c] at hc
-    rw [show ((m.natAbs + 1 : ℕ) : ℤ) - scaled_adjoint_product_nonneg C a - ((m.natAbs + 1 : ℕ) : ℤ) = -(scaled_adjoint_product_nonneg C a : ℤ) by ring]
+    rw [show ((m.natAbs + 1 : ℕ) : ℤ) - nthGap C a - ((m.natAbs + 1 : ℕ) : ℤ) = -(nthGap C a : ℤ) by ring]
       at hc
     rw [hc, if_neg (by omega), sub_zero]
   · unfold gapDifferential
     rw [PowerSeries.coeff_coe, if_neg (by omega), PowerSeries.coeff_mk]
-    have e : ((scaled_adjoint_product_nonneg C a : ℤ) - 1).natAbs + 1 = scaled_adjoint_product_nonneg C a := by omega
+    have e : ((nthGap C a : ℤ) - 1).natAbs + 1 = nthGap C a := by omega
     rw [e, hV.zero _ hIndexMem7, if_pos rfl, HahnSeries.coeff_zero, sub_zero]
 
 theorem scaled_differential_leading_coeff {μ : ℂˣ} {Φ : ℂ⸨X⸩ ≃ₐ[ℂ] ℂ⸨X⸩} (hch : Genus2.IsLeadingScaledAuto μ Φ) {y : ℂ⸨X⸩} {n : ℤ}
@@ -281,7 +281,7 @@ theorem exists_pos_def_differential_mass_matrix (hL : BoxEstimates) (hE : FieldA
     hE.latticeData2 C.ring g (2 * g + 1) 0 φ f u hRingData hk hPhiOrder hfm hc0 hI
   obtain ⟨⟨D, ⟨hDenomData, hDenomAux⟩, -⟩, -⟩ := hE.equations2 C.ring g (2 * g + 1) φ f hRingData hk hPhiOrder hfm
   obtain ⟨hδ, hOrderSpec, -⟩ := hF g C hV
-  have hcoeff : ∀ (c : Fin g → ℂ) b, (∑ i, c i • gapDifferential C i).coeff (scaled_adjoint_product_nonneg C b - 1 : ℤ) = c b := by
+  have hcoeff : ∀ (c : Fin g → ℂ) b, (∑ i, c i • gapDifferential C i).coeff (nthGap C b - 1 : ℤ) = c b := by
     intro c b
     rw [HahnSeries.coeff_sum]
     simp only [HahnSeries.coeff_smul, hδ, smul_eq_mul, mul_ite, mul_one, mul_zero,
@@ -444,7 +444,7 @@ theorem differential_gram_det_change (hL : BoxEstimates) (hE : FieldArithmeticIn
     {g : ℕ} (C : SaturatedFiltration ℂ g) (hV : C.IsStandard) (hI : IsIntegrallyClosed C.ring) (C' : SaturatedFiltration ℂ g)
     (μ : ℂˣ) (Φ : ℂ⸨X⸩ ≃ₐ[ℂ] ℂ⸨X⸩) (H H' : Matrix (Fin g) (Fin g) ℂ) (hX : C.IsAdmissibleZeta)
     (hV' : C'.IsStandard) (hRelated5 : C.EquivariantBasisChanges C' μ Φ) (hG : IsDifferentialGramMatrix C H) (hG' : IsDifferentialGramMatrix C' H') :
-    H.det.re * ‖columnMinor C' C‖ ^ 2 = ‖(μ : ℂ)‖ ^ (2 * ∑ a, scaled_adjoint_product_nonneg C a) * H'.det.re := by
+    H.det.re * ‖columnMinor C' C‖ ^ 2 = ‖(μ : ℂ)‖ ^ (2 * ∑ a, nthGap C a) * H'.det.re := by
   obtain ⟨φ, D, a, hOrderNeg4, hrep, -, -, -⟩ := exists_pos_def_differential_mass_matrix hL hE hF hD hFE C hV hI
   obtain ⟨hδ, hOrderSpec, ⟨-, hmono, hrange⟩, hiso⟩ := hF g C hV
   obtain ⟨-, hCurveSat, -, -⟩ := hF g C' hV'
@@ -454,7 +454,7 @@ theorem differential_gram_det_change (hL : BoxEstimates) (hE : FieldArithmeticIn
   have he : ∀ y : C.ring, (e y : ℂ⸨X⸩) = Φ y := fun y => rfl
   have hEtaMem : ∀ i, gapDifferential C i ∈ forms2 C.ring := fun i => (hOrderSpec _).2 (by simp [hδ])
   let M : Matrix (Fin g) (Fin g) ℂ := fun b i =>
-    (Φ (gapDifferential C i) * laurentDerivative (Φ (HahnSeries.single 1 1))).coeff (scaled_adjoint_product_nonneg C' b - 1 : ℤ)
+    (Φ (gapDifferential C i) * laurentDerivative (Φ (HahnSeries.single 1 1))).coeff (nthGap C' b - 1 : ℤ)
   have hEtaExpansion : ∀ i, Φ (gapDifferential C i) * laurentDerivative (Φ (HahnSeries.single 1 1)) = ∑ b, M b i • gapDifferential C' b :=
     fun i => (hCurveSat _).1 (hfo _ (hEtaMem i))
   have hPhiEtaSum : ∀ c : Fin g → ℂ, Φ (∑ i, c i • gapDifferential C i) * laurentDerivative (Φ (HahnSeries.single 1 1)) =
@@ -490,41 +490,41 @@ theorem differential_gram_det_change (hL : BoxEstimates) (hE : FieldArithmeticIn
     simp only [Matrix.star_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul]
   have hHK : H = M.conjTranspose * H' * M :=
     hermitian_eq_of_re_quad_eq hG.1.1 (Matrix.isHermitian_conjTranspose_mul_mul M hG'.1.1) hq
-  have hIndexPosMem : ∀ i, 1 ≤ scaled_adjoint_product_nonneg C i ∧ scaled_adjoint_product_nonneg C i ∈ C.order_nonpos_and_gap_encard_eq := fun i => by
-    have hm' : scaled_adjoint_product_nonneg C i ∈ (C.order_nonpos_and_gap_encard_eq : Set ℕ) := by rw [← hrange]; exact ⟨i, rfl⟩
-    have hm : scaled_adjoint_product_nonneg C i ∈ C.order_nonpos_and_gap_encard_eq := hm'
+  have hIndexPosMem : ∀ i, 1 ≤ nthGap C i ∧ nthGap C i ∈ C.order_nonpos_and_gap_encard_eq := fun i => by
+    have hm' : nthGap C i ∈ (C.order_nonpos_and_gap_encard_eq : Set ℕ) := by rw [← hrange]; exact ⟨i, rfl⟩
+    have hm : nthGap C i ∈ C.order_nonpos_and_gap_encard_eq := hm'
     exact ⟨(hV.range _ hm).1, hm⟩
-  have hlead : ∀ i, (∀ m < (scaled_adjoint_product_nonneg C i : ℤ) - 1,
+  have hlead : ∀ i, (∀ m < (nthGap C i : ℤ) - 1,
       (Φ (gapDifferential C i) * laurentDerivative (Φ (HahnSeries.single 1 1))).coeff m = 0) ∧
-      (Φ (gapDifferential C i) * laurentDerivative (Φ (HahnSeries.single 1 1))).coeff ((scaled_adjoint_product_nonneg C i : ℤ) - 1) =
-        ((μ ^ ((scaled_adjoint_product_nonneg C i : ℤ) - 1 + 1) : ℂˣ) : ℂ) := fun i =>
+      (Φ (gapDifferential C i) * laurentDerivative (Φ (HahnSeries.single 1 1))).coeff ((nthGap C i : ℤ) - 1) =
+        ((μ ^ ((nthGap C i : ℤ) - 1 + 1) : ℂˣ) : ℂ) := fun i =>
     scaled_differential_leading_coeff hRelated5.1 (gap_differential_leading_coeff hV hX i (hIndexPosMem i).1 (hIndexPosMem i).2).1
       (gap_differential_leading_coeff hV hX i (hIndexPosMem i).1 (hIndexPosMem i).2).2
-  let P : Matrix (Fin g) (Fin g) ℂ := fun r b => (gapDifferential C' b).coeff (scaled_adjoint_product_nonneg C r - 1 : ℤ)
+  let P : Matrix (Fin g) (Fin g) ℂ := fun r b => (gapDifferential C' b).coeff (nthGap C r - 1 : ℤ)
   let N : Matrix (Fin g) (Fin g) ℂ := fun r i =>
-    (Φ (gapDifferential C i) * laurentDerivative (Φ (HahnSeries.single 1 1))).coeff (scaled_adjoint_product_nonneg C r - 1 : ℤ)
+    (Φ (gapDifferential C i) * laurentDerivative (Φ (HahnSeries.single 1 1))).coeff (nthGap C r - 1 : ℤ)
   have hPMEqN : P * M = N := by
     ext r i
     rw [Matrix.mul_apply]
-    have := congrArg (fun y : ℂ⸨X⸩ => y.coeff (scaled_adjoint_product_nonneg C r - 1 : ℤ)) (hEtaExpansion i)
+    have := congrArg (fun y : ℂ⸨X⸩ => y.coeff (nthGap C r - 1 : ℤ)) (hEtaExpansion i)
     simp only [HahnSeries.coeff_sum, HahnSeries.coeff_smul, smul_eq_mul] at this
     rw [show N r i = _ from this]
     exact Finset.sum_congr rfl fun b _ => mul_comm (P r b) (M b i)
-  have hDetN : N.det = (μ : ℂ) ^ (∑ a, scaled_adjoint_product_nonneg C a) := by
+  have hDetN : N.det = (μ : ℂ) ^ (∑ a, nthGap C a) := by
     rw [Matrix.det_of_isLowerTriangular N (fun r i hri => ?_)]
     · rw [← Finset.prod_pow_eq_pow_sum]
       refine Finset.prod_congr rfl fun i _ => ?_
       simp only [N]
       rw [(hlead i).2, sub_add_cancel, zpow_natCast, Units.val_pow_eq_pow_val]
     · simp only [N]
-      have : scaled_adjoint_product_nonneg C r < scaled_adjoint_product_nonneg C i := hmono hri
+      have : nthGap C r < nthGap C i := hmono hri
       exact (hlead i).1 _ (by omega)
   have hDetPEq : columnMinor C' C = P.det := by
     rw [columnMinor, ← Matrix.det_transpose]
     rfl
   have hDetH : H.det = star M.det * H'.det * M.det := by
     rw [hHK, Matrix.det_mul, Matrix.det_mul, Matrix.det_conjTranspose]
-  have hnorm : ‖columnMinor C' C‖ * ‖M.det‖ = ‖(μ : ℂ)‖ ^ (∑ a, scaled_adjoint_product_nonneg C a) := by
+  have hnorm : ‖columnMinor C' C‖ * ‖M.det‖ = ‖(μ : ℂ)‖ ^ (∑ a, nthGap C a) := by
     rw [hDetPEq, ← norm_mul, ← Matrix.det_mul, hPMEqN, hDetN, norm_pow]
   have hDetEq24 : H.det.re = ‖M.det‖ ^ 2 * H'.det.re := by
     rw [hDetH, show star M.det * H'.det * M.det = star M.det * M.det * H'.det by ring,

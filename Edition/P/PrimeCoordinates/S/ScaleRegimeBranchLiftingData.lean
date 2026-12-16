@@ -26,8 +26,8 @@ structure _root_.ArithmeticCore.Scale3.FinitePlace2 (d : DegreeTheory A) {s : Sc
   hLoc18 : Loc Y
   y₁ : A.M.F
   y₂ : A.M.F
-  hRatOne : IsRat d y₁ ((ArithmeticCore.Scale3.encoding_of_combined_input s) + 1) D₁
-  hRatTwo : IsRat d y₂ ((ArithmeticCore.Scale3.encoding_of_combined_input s) + 1) D₂
+  hRatOne : IsRat d y₁ ((ArithmeticCore.Scale3.tOfScale s) + 1) D₁
+  hRatTwo : IsRat d y₂ ((ArithmeticCore.Scale3.tOfScale s) + 1) D₂
   hApproxFirst : ArithmeticCore.Scale3.GoodApprox 𝒮 ε₁ ε₁ y₁ (fun p => (𝒮 p).T.interpolated j α) X
   lift₂ : ArithmeticCore.Scale3.GoodApprox 𝒮 ε₂ ε₂ y₂ (fun p => (𝒮 p).T.G j) Y
   g : Fin k → RenamingGroup

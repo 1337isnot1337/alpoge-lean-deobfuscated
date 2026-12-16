@@ -11,9 +11,9 @@ namespace ArithmeticCore.MilnorWood2.StepBounds.Size2
 
 open Set Filter Topology Metric
 open Genus2 (small PowerConditionProperties)
-open FiltrationDifferentials (columnMinor scaled_adjoint_product_nonneg IsDifferentialGramMatrix)
+open FiltrationDifferentials (columnMinor nthGap IsDifferentialGramMatrix)
 open Genus2 (small PowerConditionProperties)
-open FiltrationDifferentials (columnMinor scaled_adjoint_product_nonneg IsDifferentialGramMatrix)
+open FiltrationDifferentials (columnMinor nthGap IsDifferentialGramMatrix)
 
 namespace weighted_effectivity_of_cusp_budgets
 

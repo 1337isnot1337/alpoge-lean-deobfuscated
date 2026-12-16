@@ -86,13 +86,13 @@ theorem exists_adapted_valuation_subring [CharZero Ω] {P : MvPolynomial σ ℚ}
     ((degreeOf_le_totalDegree _ _).trans h))⟩, mem_univ _, Finsupp.ext fun _ => (he _ _).symm⟩) fun m _ c => by
       rw [notMem_support_iff.1 c, map_zero, zero_mul]).trans (sum_image fun k _ l _ c => _root_.funext fun s =>
         Fin.ext (by rw [he, c, he]))).symm
-def height_bound_of_offdiag (o : σ) (c : (σ → Fin (d + 1)) → R) (n m : σ → R) : R :=
+def clearedForm (o : σ) (c : (σ → Fin (d + 1)) → R) (n m : σ → R) : R :=
   n o * ∑ μ, c μ * ∏ l, n l ^ (μ l : ℕ) * m l ^ (d - μ l) - m o * ∏ l, m l ^ d
 theorem cleared_form_eq_zero_iff (φ : R →+* Ω) {o : σ} {c : (σ → Fin (d + 1)) → R} {n m : σ → R} (h : ∀ l, φ (m l) ≠ 0) :
-    φ (height_bound_of_offdiag o c n m) = 0 ↔ φ (n o) / φ (m o) * equalityExponent (fun μ => φ (c μ)) (fun l => φ (n l) / φ (m l)) = 1 := by
+    φ (clearedForm o c n m) = 0 ↔ φ (n o) / φ (m o) * equalityExponent (fun μ => φ (c μ)) (fun l => φ (n l) / φ (m l)) = 1 := by
   have e : ∀ (μ : σ → Fin (d + 1)) l, φ (n l) ^ (μ l : ℕ) * φ (m l) ^ (d - μ l) = (φ (n l) / φ (m l)) ^ (μ l : ℕ) * φ (m l) ^ d :=
     fun μ l => by rw [div_pow, pow_sub₀ _ (h l) (μ l).is_le]; ring
-  simp only [height_bound_of_offdiag, map_sub, map_mul, map_sum, map_prod, map_pow, e]
+  simp only [clearedForm, map_sub, map_mul, map_sum, map_prod, map_pow, e]
   simp only [prod_mul_distrib, ← mul_assoc, ← sum_mul]
   rw [← sub_mul, mul_eq_zero_iff_right (prod_ne_zero_iff.2 fun l _ => pow_ne_zero _ (h l)), sub_eq_zero, div_mul_eq_mul_div,
     div_eq_one_iff_eq (h o), equalityExponent]

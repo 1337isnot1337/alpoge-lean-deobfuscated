@@ -16,15 +16,15 @@ variable {p : ℕ} [Fact p.Prime] {α β κ : Type} [Fintype α] [Fintype β] [F
 
 private abbrev optionCoords : Option α → WittVector p D.Field := fun o => o.elim D.inverseDenominator D.localizedUniversal
 
-private theorem filtration_eq_evaluated_filtration (b : ℝ) : D.span_bounded_elements_eq_top b = evalSpace p (PrimeFieldClosure p) D.n (optionCoords D) b := rfl
+private theorem filtration_eq_evaluated_filtration (b : ℝ) : D.localizedEvalSpace b = evalSpace p (PrimeFieldClosure p) D.n (optionCoords D) b := rfl
 
-theorem shift_span_mono {a b : ℝ} (h : a ≤ b) : D.span_bounded_elements_eq_top a ≤ D.span_bounded_elements_eq_top b :=
+theorem shift_span_mono {a b : ℝ} (h : a ≤ b) : D.localizedEvalSpace a ≤ D.localizedEvalSpace b :=
   (D.localData18 p (PrimeFieldClosure p) D.n (Option α) D.Field (optionCoords D)).1 h
 
-theorem one_mem_filtration_zero2 : (1 : D.Field) ∈ D.span_bounded_elements_eq_top 0 :=
+theorem one_mem_filtration_zero2 : (1 : D.Field) ∈ D.localizedEvalSpace 0 :=
   (D.localData18 p (PrimeFieldClosure p) D.n (Option α) D.Field (optionCoords D)).2.1
 
-theorem filtration_mul_le_add (a b : ℝ) : D.span_bounded_elements_eq_top a * D.span_bounded_elements_eq_top b ≤ D.span_bounded_elements_eq_top (a + b) :=
+theorem filtration_mul_le_add (a b : ℝ) : D.localizedEvalSpace a * D.localizedEvalSpace b ≤ D.localizedEvalSpace (a + b) :=
   Submodule.mul_le.2 fun y hy z hz => (D.localData18 p (PrimeFieldClosure p) D.n (Option α) D.Field (optionCoords D)).2.2.1 a b y z hy hz
 
 section WittWeightBound
@@ -74,7 +74,7 @@ end WittWeightBound
 
 open ArithmeticCore.V.PeriodRepresentation (WittWeightBound) in
 theorem graph_eval_mem_filtration {b : ℕ} {A : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)} (hA : A ∈ weightAtMost p _ (PrimeFieldClosure p) 1 b) :
-    D.graphEval2 A ∈ D.span_bounded_elements_eq_top ((D.N + 1) * b : ℕ) := by
+    D.graphEval2 A ∈ D.localizedEvalSpace ((D.N + 1) * b : ℕ) := by
   have L := D.localData18 p (PrimeFieldClosure p) D.n (Option α) D.Field (optionCoords D)
   have hSomeProp : ∀ a, WittWeightBound p (PrimeFieldClosure p) D.n (optionCoords D) 1 (D.localizedUniversal a) := fun a => L.2.2.2.1 (some a)
   have hAllProp : ∀ l, WittWeightBound p (PrimeFieldClosure p) D.n (optionCoords D) (D.N + 1 : ℕ) (D.trivialAbelianVariety l) := by
@@ -89,7 +89,7 @@ theorem graph_eval_mem_filtration {b : ℕ} {A : UniformCoordPolynomial (PrimeFi
   exact h
 
 open ArithmeticCore.V.PeriodRepresentation (WittWeightBound) in
-theorem relation_space_le_filtration : D.differenceChartEquations ≤ D.span_bounded_elements_eq_top (D.N * D.k : ℕ) := by
+theorem relation_space_le_filtration : D.differenceChartEquations ≤ D.localizedEvalSpace (D.N * D.k : ℕ) := by
   have L := D.localData18 p (PrimeFieldClosure p) D.n (Option α) D.Field (optionCoords D)
   have hr : ∀ i, WittWeightBound p (PrimeFieldClosure p) D.n (optionCoords D) D.N (evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal (D.ρ i)) := fun i =>
     weightedSpanBound_evalWittPolynomial D D.localizedUniversal (fun a => L.2.2.2.1 (some a)) (D.ρ i) (D.deg_le i)

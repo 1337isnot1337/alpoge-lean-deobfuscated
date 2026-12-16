@@ -98,7 +98,7 @@ theorem transvection_step_holds : IdentityDepthWitnessOfBlockTorus := by
   have hDimPointEq : mapFilt (b.preservesDim ()) (TwistedBlockOrbits.coordThreePointLimit X 0 1 ((0 : PrimeFieldClosure p) : OnePoint (PrimeFieldClosure p))) =
       ξ Z 1 (adjacentPairWeights α γ j) := by
     rw [fibre, hTeichZeroOne]
-  have hXiImageEq : norm2 (ThreePointModelBounds.saturated_of_lift_base X) = norm2 (ξ Z 1 (adjacentPairWeights α γ j)) := by
+  have hXiImageEq : norm2 (ThreePointModelBounds.threePointModel X) = norm2 (ξ Z 1 (adjacentPairWeights α γ j)) := by
     rw [← hDimPointEq, mapFilt, norm_map_filtration, ← ThreePointModelBounds.model_generic_fiber_eq_star, LocalModels.ProjectiveFiltration.norm_eval]
   have hMapFiltPreservesPairing : ∀ x y : (b.Ω ()).F, pairing2 x y = pairing2 (mapFilt (b.preservesDim ()) x) (mapFilt (b.preservesDim ()) y) := fun x y =>
     (FiniteRankModel.inner_mapFiltration _ _ x y).symm
@@ -115,7 +115,7 @@ theorem transvection_step_holds : IdentityDepthWitnessOfBlockTorus := by
     rw [fin_coord_infty_eq_basis_box]
     linarith
   have hgen : ∃ a c : PrimeFieldClosure p, a ≠ c ∧ a ≠ 0 ∧ a ≠ 1 ∧ c ≠ 0 ∧ c ≠ 1 ∧
-      κ ≤ norm2 (ThreePointModelBounds.saturated_of_lift_base X) ^ 2 - pairing2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 (a : PrimeFieldClosure p))
+      κ ≤ norm2 (ThreePointModelBounds.threePointModel X) ^ 2 - pairing2 (TwistedBlockOrbits.coordThreePointLimit X 0 1 (a : PrimeFieldClosure p))
           (TwistedBlockOrbits.coordThreePointLimit X 0 1 (c : PrimeFieldClosure p)) := by
     obtain ⟨a, ha⟩ := Infinite.exists_notMem_finset ({0, 1} : Finset (PrimeFieldClosure p))
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, a} : Finset (PrimeFieldClosure p))
@@ -124,20 +124,20 @@ theorem transvection_step_holds : IdentityDepthWitnessOfBlockTorus := by
     rw [hMapFiltPreservesPairing, fibre, fibre, gram_distinct_teichmuller fr hDataZ hαγ (Ne.symm hc.2.2), hXiImageEq, g₃]
     linarith
   obtain ⟨fin, dg, con⟩ := ThreePointModelBounds.model_degree_and_pairing_bounds X (fin_coord_infty_eq_basis_box X) hsum hgen
-  have hMapFiltCompatibility := extended_degree_hom_le (b.φ ()) (b.preservesDim ()) (ThreePointModelBounds.saturated_of_lift_base X)
-  refine ⟨(ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.preservesDim () Unit), ne_top_of_le_ne_top fin hMapFiltCompatibility, ?_, ∅,
+  have hMapFiltCompatibility := extended_degree_hom_le (b.φ ()) (b.preservesDim ()) (ThreePointModelBounds.threePointModel X)
+  refine ⟨(ThreePointModelBounds.threePointModel X).hom (b.φ ()) (b.preservesDim () Unit), ne_top_of_le_ne_top fin hMapFiltCompatibility, ?_, ∅,
       Finset.disjoint_empty_left F,
     fun t _ t' ht' => ?_⟩
   · rw [mass_depthWeight_sub hαγ]
     exact (ENNReal.toReal_mono fin hMapFiltCompatibility).trans dg
-  · have hf : ((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.preservesDim () Unit)).eval2 (t : OnePoint (PrimeFieldClosure p)) =
+  · have hf : ((ThreePointModelBounds.threePointModel X).hom (b.φ ()) (b.preservesDim () Unit)).eval2 (t : OnePoint (PrimeFieldClosure p)) =
         ξ Z (rowShear α γ t' 1) (adjacentPairWeights α γ j) := by
       rw [LocalModels.ProjectiveFiltration.generic_fiber_hom, ThreePointModelBounds.model_generic_fiber_eq_star, ← mapFilt, fibre,
           value_eq_teichmuller_transvection fr hDataZ hαγ t', ht']
     refine ⟨hf, ?_⟩
-    have key : norm2 (ThreePointModelBounds.saturated_of_lift_base X) ^ 2 ≤
-        ((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.preservesDim () Unit)).localPairing t
-            (((ThreePointModelBounds.saturated_of_lift_base X).hom (b.φ ()) (b.preservesDim () Unit)).eval2 t) := by
+    have key : norm2 (ThreePointModelBounds.threePointModel X) ^ 2 ≤
+        ((ThreePointModelBounds.threePointModel X).hom (b.φ ()) (b.preservesDim () Unit)).localPairing t
+            (((ThreePointModelBounds.threePointModel X).hom (b.φ ()) (b.preservesDim () Unit)).eval2 t) := by
       rw [LocalModels.ProjectiveFiltration.generic_fiber_hom, LocalModels.ProjectiveFiltration.local_pairing_hom]
       exact con t
     rw [hf, hXiImageEq] at key

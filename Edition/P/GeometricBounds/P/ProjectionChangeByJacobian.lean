@@ -86,17 +86,17 @@ private lemma affine_points_t2_space (R : Subalgebra k K) : T2Space (ComplexPoin
   simpa [ComplexPoint.val, s.2] using this
 
 private lemma continuous_eval_coordinates {R : Subalgebra k K} {ι : Type} (s : ι → K) :
-    Continuous (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion s : ComplexPoint R → ι → ℂ) :=
+    Continuous (ComplexPoint.evalFamily s : ComplexPoint R → ι → ℂ) :=
   continuous_pi fun i => (continuous_apply (s i)).comp
     (continuous_induced_dom (f := fun (φ : ComplexPoint R) (t : K) => φ.val t))
 
 private lemma det_fderiv_eq_val_jacobian {R : Subalgebra k K} {U : BranchedDomain (ComplexPoint R) n} {z : Fin n → K}
     {D : Fin n → Derivation k K K} (hD : DerivationsCompatible U D) (hz : ∀ i, z i ∈ R) (hHolomorphic2 : ∀ i, U.IsRegularAlong (ComplexPoint.val (z i)))
     {O : Set (ComplexVec n)} {σ : ComplexVec n → ComplexPoint R} (hσ : U.IsLocalSection O σ) {ζ : ComplexVec n} (hζ : ζ ∈ O) :
-    (fderiv ℂ (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z ∘ σ) ζ).det = (σ ζ).val (base_scale_input D z) := by
+    (fderiv ℂ (ComplexPoint.evalFamily z ∘ σ) ζ).det = (σ ζ).val (base_scale_input D z) := by
   have hdiff : ∀ i, DifferentiableAt ℂ (ComplexPoint.val (z i) ∘ σ) ζ := fun i =>
     ((hHolomorphic2 i) O σ hσ ζ hζ).differentiableAt (hσ.1.mem_nhds hζ)
-  have hF : (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z ∘ σ) = fun w i => (ComplexPoint.val (z i) ∘ σ) w := rfl
+  have hF : (ComplexPoint.evalFamily z ∘ σ) = fun w i => (ComplexPoint.val (z i) ∘ σ) w := rfl
   rw [hF, fderiv_pi hdiff, ContinuousLinearMap.det, ← LinearMap.det_toMatrix',
     (jacobian_mem_and_val fun i j => (hD (z i) (hz i) j).1).2]
   congr 1
@@ -134,17 +134,17 @@ private lemma indep_of_jacobian_nonvanishing (additionLawsExistIff : BoxEstimate
   obtain ⟨σ, hσ, hbij⟩ := hCont (ball (U.p x₀) r) isOpen_ball (convex_ball _ _) fun ζ hζ => hball hζ
   obtain ⟨i, -, hi⟩ := (hbij _ (mem_ball_self hr)).surjOn (show x₀ ∈ U.stableLead (U.p x₀) from ⟨hx₀, rfl⟩)
   have hHolomorphic2 : ∀ j, U.IsRegularAlong (ComplexPoint.val (z j)) := fun j => (hU.hData27 _ (hz j)).1
-  have hAnalytic : AnalyticAt ℂ (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z ∘ σ i) (U.p x₀) := by
+  have hAnalytic : AnalyticAt ℂ (ComplexPoint.evalFamily z ∘ σ i) (U.p x₀) := by
     have : ∀ j, AnalyticAt ℂ (ComplexPoint.val (z j) ∘ σ i) (U.p x₀) := fun j =>
       ((additionLawsExistIff.hyperbolic_inputs_hold.holomorphicDiscAlgebra n _ isOpen_ball).1 _ (hHolomorphic2 j _ _ (hσ i))).1 _ (mem_ball_self hr)
     exact AnalyticAt.pi this
-  have hDetNe : (fderiv ℂ (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z ∘ σ i) (U.p x₀)).det ≠ 0 := by
+  have hDetNe : (fderiv ℂ (ComplexPoint.evalFamily z ∘ σ i) (U.p x₀)).det ≠ 0 := by
     rw [det_fderiv_eq_val_jacobian hU.setup4 hz hHolomorphic2 (hσ i) (mem_ball_self hr)]
     exact hNonzero _
   let e := (LinearMap.equivOfDetNeZero _ hDetNe).toContinuousLinearEquiv
-  have hstrict : HasStrictFDerivAt (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z ∘ σ i) (e : ComplexVec n →L[ℂ] ComplexVec n) (U.p x₀) :=
+  have hstrict : HasStrictFDerivAt (ComplexPoint.evalFamily z ∘ σ i) (e : ComplexVec n →L[ℂ] ComplexVec n) (U.p x₀) :=
     hAnalytic.hasStrictFDerivAt
-  have hmem : (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z ∘ σ i) '' ball (U.p x₀) r ∈ 𝓝 ((ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z ∘ σ i) (U.p x₀)) := by
+  have hmem : (ComplexPoint.evalFamily z ∘ σ i) '' ball (U.p x₀) r ∈ 𝓝 ((ComplexPoint.evalFamily z ∘ σ i) (U.p x₀)) := by
     rw [← hstrict.map_nhds_eq_of_equiv]
     exact image_mem_map (ball_mem_nhds _ hr)
   obtain ⟨w, ⟨ζ, hζ, rfl⟩, hw⟩ := exists_eval_ne_zero_mem_nhds hQ hmem
@@ -243,9 +243,9 @@ theorem projection_lift_of_jacobian : JacobianChartChangeReduction := by
   have hind : U.Indep (fun i => ComplexPoint.val (z i)) 1 := indep_of_jacobian_nonvanishing additionLawsExistIff hU hz hNonzero
   refine ⟨hind, fun H hH => ?_⟩
   have hValRegular : ∀ i, U.IsRegularFunction (ComplexPoint.val (z i)) := fun i => hU.hData27 _ (hz i)
-  have hEvalRegular : U.IsRegularFunction fun φ : ComplexPoint R => MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion z) H :=
+  have hEvalRegular : U.IsRegularFunction fun φ : ComplexPoint R => MvPolynomial.eval (φ.evalFamily z) H :=
     regular_mv_polynomial_eval additionLawsExistIff.hData27 hU.regular8.1 hValRegular H
-  have hgne : ∃ x ∈ U.Ω, MvPolynomial.eval (x.mul_vec_eq_of_cm_fixed_torsion z) H ≠ 0 := by
+  have hgne : ∃ x ∈ U.Ω, MvPolynomial.eval (x.evalFamily z) H ≠ 0 := by
     obtain ⟨x, hx, -, hQ⟩ := hind H hH
     simp only [Pi.one_apply, div_one] at hQ
     exact ⟨x, hx, hQ⟩
@@ -254,21 +254,21 @@ theorem projection_lift_of_jacobian : JacobianChartChangeReduction := by
     convert this using 1
     funext φ
     exact (val_one2 φ).symm
-  obtain ⟨-, hOpen2⟩ := additionLawsExistIff.extensionBound2 n (ComplexPoint R) U (fun φ => MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion z) H) hU.regular8 hEvalRegular hgne
+  obtain ⟨-, hOpen2⟩ := additionLawsExistIff.extensionBound2 n (ComplexPoint R) U (fun φ => MvPolynomial.eval (φ.evalFamily z) H) hU.regular8 hEvalRegular hgne
   obtain ⟨V, J, hJ, hV⟩ := hOpen2 (fun i => ComplexPoint.val (z i)) 1 hValRegular hOne hind
-  have hPEq : ∀ x ∈ V.Ω, V.p x = x.mul_vec_eq_of_cm_fixed_torsion z := fun x hx => funext fun i => by
-    simpa [ComplexPoint.mul_vec_eq_of_cm_fixed_torsion] using (hV x hx).2.2 i
+  have hPEq : ∀ x ∈ V.Ω, V.p x = x.evalFamily z := fun x hx => funext fun i => by
+    simpa [ComplexPoint.evalFamily] using (hV x hx).2.2 i
   obtain ⟨hVs, hVNontrivial, ⟨h, hhProperty, hDeltaV, hCoordNormLe⟩, hDomain, -, -, -⟩ := hJ
-  have hEvalNe2 : ∀ x ∈ V.Ω, MvPolynomial.eval (x.mul_vec_eq_of_cm_fixed_torsion z) H ≠ 0 := fun x hx => (hV x hx).1
+  have hEvalNe2 : ∀ x ∈ V.Ω, MvPolynomial.eval (x.evalFamily z) H ≠ 0 := fun x hx => (hV x hx).1
   have := affine_points_t2_space R
-  refine ⟨⟨V.Ω, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z, V.Δ * H⟩, ComplexPoint.val (base_scale_input D z), ⟨finite_cover_mul_discriminant hVs hPEq hH hEvalNe2, hVNontrivial,
+  refine ⟨⟨V.Ω, ComplexPoint.evalFamily z, V.Δ * H⟩, ComplexPoint.val (base_scale_input D z), ⟨finite_cover_mul_discriminant hVs hPEq hH hEvalNe2, hVNontrivial,
     ⟨h, hhProperty, hDeltaV, fun i => ?_⟩, fun f hf => regular_of_proj_eq_on_delta_mul hVs.1 hPEq hH (hDomain f hf),
     regular_of_proj_eq_on_delta_mul hVs.1 hPEq hH (hDomain _ (hU.hData27 _ hEval)), fun x _ => hNonzero x,
     fun O σ hσ ζ hζ _ => det_fderiv_eq_val_jacobian hU.setup4 hz (fun i => (hValRegular i).1) hσ hζ⟩, ?_, ?_,
     fun φ _ => ⟨rfl, rfl⟩⟩
   · obtain ⟨f, hf, hfe⟩ := hCoordNormLe i
     refine ⟨f, hf, fun x hx => ?_⟩
-    show x.mul_vec_eq_of_cm_fixed_torsion z i * h x = f x
+    show x.evalFamily z i * h x = f x
     rw [← hPEq x hx]
     exact hfe x hx
   · ext x

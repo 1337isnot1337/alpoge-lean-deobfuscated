@@ -63,19 +63,19 @@ theorem affine_point_bounds_reduction : AffinePointBoundsReduction := by
     simp only [hF, hG]
     exact dominates_mul_left g f _ hdom)
   refine ⟨B, fun φ => ?_⟩
-  have hp : (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) ∈ Z.periodPoints2 := hrange ▸ ⟨φ, rfl⟩
+  have hp : (φ.evalFamily ξ, φ.val t) ∈ Z.periodPoints2 := hrange ▸ ⟨φ, rfl⟩
   have hB' := hB _ hp
   have hDeltaPowMem : δ ^ e ∈ R := R.pow_mem hδ e
   rw [← (hPolySpec F).2 φ, hF, val_mul51 φ hDeltaPowMem hf, val_pow6 φ hδ] at hB'
-  have hEvalGEq : (fun j => evalAt4 (complexifyPolynomial (G j)) (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t)) = fun j => φ.val δ ^ e * φ.val (g j) := by
+  have hEvalGEq : (fun j => evalAt4 (complexifyPolynomial (G j)) (φ.evalFamily ξ, φ.val t)) = fun j => φ.val δ ^ e * φ.val (g j) := by
     funext j
     rw [← (hPolySpec (G j)).2 φ, hG, val_mul51 φ hDeltaPowMem (hg j), val_pow6 φ hδ]
   rw [hEvalGEq] at hB'
   have hNormDeltaSqPos : 0 < ‖φ.val δ ^ e‖ ^ 2 := by
     have := val_ne_zero_of_inv_mem2 φ hδ hDeltaInvMem hDeltaSpec
     exact pow_pos (norm_pos_iff.2 (pow_ne_zero _ this)) 2
-  have hScaleEq : normSq2 (fun j => φ.val δ ^ e * φ.val (g j)) = ‖φ.val δ ^ e‖ ^ 2 * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion g) := by
-    simp only [normSq2, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, norm_mul, mul_pow, Finset.mul_sum]
+  have hScaleEq : normSq2 (fun j => φ.val δ ^ e * φ.val (g j)) = ‖φ.val δ ^ e‖ ^ 2 * normSq2 (φ.evalFamily g) := by
+    simp only [normSq2, ComplexPoint.evalFamily, norm_mul, mul_pow, Finset.mul_sum]
   rw [hScaleEq, norm_mul, mul_pow, mul_left_comm] at hB'
   exact le_of_mul_le_mul_left hB' hNormDeltaSqPos
 

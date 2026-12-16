@@ -116,8 +116,8 @@ theorem height_transfer_of_chart_data (h : ConeInputs) (atlas : MonomialAtlasExi
   have eq : target A P a U c m 1 0 k + ((X.n : ℝ) + 1) • (fun φ => Real.log (1 + exists_lattice_matrix_factorization (fun i => ComplexPoint.val (P.w 4 i)) φ)) =
       target A P a U c m 1 0 (k + (X.n + 1)) := by
     funext φ
-    have hValEq : (fun i => ComplexPoint.val (P.w 4 i) φ) = ComplexPoint.mul_vec_eq_of_cm_fixed_torsion (P.w 4) φ := rfl
-    simp only [target, RepresentsUpperLevels.hundred_le_lam, MilnorWood2.exists_lattice_matrix_factorization, hValEq, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    have hValEq : (fun i => ComplexPoint.val (P.w 4 i) φ) = ComplexPoint.evalFamily (P.w 4) φ := rfl
+    simp only [target, RepresentsUpperLevels.logOneAddNormSq, MilnorWood2.exists_lattice_matrix_factorization, hValEq, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     push_cast
     ring
   rw [eq] at hg

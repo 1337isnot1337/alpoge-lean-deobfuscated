@@ -73,8 +73,8 @@ theorem elimination_certificate_complete : ReductionFromCheckedCertificates := b
         (cs.drop ρ.length).zip (l.map (ChartCertificate2.substitutedDelta n)) := by
     rw [← List.zip_append hTakeLen, List.take_append_drop]
   rw [hsplit, hsum, List.map_append, List.sum_append] at hcs
-  have heq : SparsePoly.polyEqCheck n (SparsePoly.add (SparsePoly.add_sub_identity ((cs.take ρ.length).zip ρ))
-      (SparsePoly.add_sub_identity ((cs.drop ρ.length).zip (l.map (ChartCertificate2.substitutedDelta n)))))
+  have heq : SparsePoly.polyEqCheck n (SparsePoly.add (SparsePoly.sumProducts ((cs.take ρ.length).zip ρ))
+      (SparsePoly.sumProducts ((cs.drop ρ.length).zip (l.map (ChartCertificate2.substitutedDelta n)))))
       (SparsePoly.const c) = true := by
     rw [hSumAux, hShape, hsum, hsum, hconst]
     exact hcs

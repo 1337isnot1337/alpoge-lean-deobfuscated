@@ -35,12 +35,12 @@ theorem HomogeneousSelfMap.hDerivEq12 (h : HomogeneousSelfMap d F) (D : Relative
   rintro p ⟨a, b, lt, hIterEq⟩ i
   obtain ⟨χ, x1, hChi⟩ := (ThetaHeights.fin (iterate_isHomogeneous h.hom a) (iterate_isHomogeneous h.hom b) (Nat.pow_lt_pow_right h.two lt) (h.nz.iterate_le_dominating_scale a)).1 (X i)
   obtain ⟨s, s1, s2⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd _ (x1.map constantCoeff).ne_zero (p i)
-  let I := Ideal.span (Set.range (iterate_le_dominating_scale F a - iterate_le_dominating_scale F b))
+  let I := Ideal.span (Set.range (iteratedPolynomial F a - iteratedPolynomial F b))
   have := map_derivation_eq_zero_of_pow_mul (E := Δ) (I := I) (fun z hz => by
       induction hz using Submodule.span_induction with
       | mem z hz =>
         obtain ⟨j, rfl⟩ := hz
-        rw [Pi.sub_apply, map_sub, iterate_le_dominating_scale, iterate_le_dominating_scale, c2, c2, dX, hm, map_sum, map_sum, ← Finset.sum_sub_distrib]
+        rw [Pi.sub_apply, map_sub, iteratedPolynomial, iteratedPolynomial, c2, c2, dX, hm, map_sum, map_sum, ← Finset.sum_sub_distrib]
         exact I.sum_mem fun l _ => by
           rw [map_smul, map_smul, ← smul_sub]; exact I.smul_of_tower_mem _ (Ideal.subset_span ⟨l, rfl⟩)
       | zero => rw [map_zero]; exact I.zero_mem
@@ -53,11 +53,11 @@ theorem HomogeneousSelfMap.hDerivEq12 (h : HomogeneousSelfMap d F) (D : Relative
       have := congrArg (Polynomial.eval₂ C (X i : MvPolynomial ι k)) s1
       rw [Polynomial.eval₂_mul, Polynomial.eval₂_pow, Polynomial.eval₂_sub, Polynomial.eval₂_X, Polynomial.eval₂_C] at this
       have hq : (Ideal.Quotient.mk I).comp (C.comp constantCoeff) =
-          (Ideal.Quotient.mk I).comp (bind₁ (iterate_le_dominating_scale F a - iterate_le_dominating_scale F b)).toRingHom := ringHom_ext (by simp) fun j => by
-        have z : Ideal.Quotient.mk I ((iterate_le_dominating_scale F a - iterate_le_dominating_scale F b) j) = 0 :=
+          (Ideal.Quotient.mk I).comp (bind₁ (iteratedPolynomial F a - iteratedPolynomial F b)).toRingHom := ringHom_ext (by simp) fun j => by
+        have z : Ideal.Quotient.mk I ((iteratedPolynomial F a - iteratedPolynomial F b) j) = 0 :=
           Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨j, rfl⟩)
         show Ideal.Quotient.mk I (C (constantCoeff (X j : MvPolynomial ι k))) =
-          Ideal.Quotient.mk I (bind₁ (iterate_le_dominating_scale F a - iterate_le_dominating_scale F b) (X j))
+          Ideal.Quotient.mk I (bind₁ (iteratedPolynomial F a - iteratedPolynomial F b) (X j))
         rw [bind₁_X_right, z, constantCoeff_X, map_zero, map_zero]
       rw [← this]
       refine (Ideal.Quotient.eq_zero_iff_mem (I := I)).1 ?_

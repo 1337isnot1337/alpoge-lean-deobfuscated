@@ -23,7 +23,7 @@ def CanonicalWeightedSectionExistence : Prop := ∀ (n d e : ℕ) (X : Type) [To
     ∀ j : ℕ, ∃ h ∈ U.boundedStepPoints ((j + n + 3 : ℝ) • κ - (j : ℝ) • energy y), h ≠ 0
 
 def AtlasSectionToValuationBound : Prop := ForAllAtlasData fun {_ K} _ _ _ _ {_ _ y _} A U c => ∀ m j : ℕ,
-  (∃ h ∈ U.boundedStepPoints ((m : ℝ) • A.lossWeight U c - (j : ℝ) • energy (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y)), h ≠ 0) → ∃ f : K, f ≠ 0 ∧
+  (∃ h ∈ U.boundedStepPoints ((m : ℝ) • A.lossWeight U c - (j : ℝ) • energy (ComplexPoint.evalFamily y)), h ≠ 0) → ∃ f : K, f ≠ 0 ∧
     ∀ (O : ValuationSubring K) b, (∀ x ∈ A.ring b, x ∈ O) → ∀ a,
       O.valuation (y a ^ j * f) ≤ O.valuation (A.monomialVolumeRatio b) ^ m
 

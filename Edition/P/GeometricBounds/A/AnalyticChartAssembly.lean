@@ -88,56 +88,56 @@ private theorem val_ne_zero_of_inv_mem (φ : ComplexPoint R) {s : K} (hs : s ∈
   rw [mul_inv_cancel₀ h0, val_one2, h, zero_mul] at this
   exact one_ne_zero this
 
-private theorem one_le_norm_sq_of_coord_one {d : ℕ} {y : Fin (d + 2) → K} (hy1 : y 1 = 1) (φ : ComplexPoint R) : 1 ≤ normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion y) := by
-  have h := Finset.single_le_sum (f := fun a => ‖φ.mul_vec_eq_of_cm_fixed_torsion y a‖ ^ 2) (fun a _ => by positivity) (Finset.mem_univ 1)
-  show 1 ≤ ∑ a, ‖φ.mul_vec_eq_of_cm_fixed_torsion y a‖ ^ 2
-  simpa [ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, hy1, val_one2] using h
+private theorem one_le_norm_sq_of_coord_one {d : ℕ} {y : Fin (d + 2) → K} (hy1 : y 1 = 1) (φ : ComplexPoint R) : 1 ≤ normSq2 (φ.evalFamily y) := by
+  have h := Finset.single_le_sum (f := fun a => ‖φ.evalFamily y a‖ ^ 2) (fun a _ => by positivity) (Finset.mem_univ 1)
+  show 1 ≤ ∑ a, ‖φ.evalFamily y a‖ ^ 2
+  simpa [ComplexPoint.evalFamily, hy1, val_one2] using h
 
 end Points
 
 private theorem exists_coord_norm_bound_of_dominates [Algebra k ℂ] {n d : ℕ} {y : Fin (d + 2) → K} (A : MonomialChartModel k y (n + 1))
     {R : Subalgebra k K} (hR : AdmissibleBounds R) (hy : ∀ a, y a ∈ R) (hw : ∀ i, A.w i ∈ R) {s : K} {e : ℕ} (hs : s ∈ R)
     (hdom : ∀ i, Dominates2 k (fun a => y a ^ e) (s * (A.w ∘ A.o) i)) :
-    ∃ C : ℝ, ∀ φ : ComplexPoint R, ‖φ.val s‖ ^ 2 * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) ≤ C * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion y) ^ e := by
+    ∃ C : ℝ, ∀ φ : ComplexPoint R, ‖φ.val s‖ ^ 2 * (1 + normSq2 (φ.evalFamily A.affineCoordinates3)) ≤ C * normSq2 (φ.evalFamily y) ^ e := by
   choose B hB using fun i : Fin (n + 2) => hR (Fin (d + 2)) (fun a => y a ^ e) (s * A.w (A.o i))
     (fun a => R.pow_mem (hy a) e) (R.mul_mem hs (hw _)) (hdom i)
   refine ⟨(∑ i, |B i|) * (d + 2), fun φ => ?_⟩
-  have hNormPowLe : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun a => y a ^ e) ≤ (d + 2) * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion y) ^ e := by
-    calc normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun a => y a ^ e) = ∑ a, (‖φ.val (y a)‖ ^ 2) ^ e := by
-          simp only [normSq2, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, val_pow2 φ (hy _), norm_pow, ← pow_mul, mul_comm]
-      _ ≤ ∑ _a : Fin (d + 2), normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion y) ^ e := Finset.sum_le_sum fun a _ =>
-          pow_le_pow_left₀ (by positivity) (Finset.single_le_sum (f := fun a => ‖φ.mul_vec_eq_of_cm_fixed_torsion y a‖ ^ 2)
+  have hNormPowLe : normSq2 (φ.evalFamily fun a => y a ^ e) ≤ (d + 2) * normSq2 (φ.evalFamily y) ^ e := by
+    calc normSq2 (φ.evalFamily fun a => y a ^ e) = ∑ a, (‖φ.val (y a)‖ ^ 2) ^ e := by
+          simp only [normSq2, ComplexPoint.evalFamily, val_pow2 φ (hy _), norm_pow, ← pow_mul, mul_comm]
+      _ ≤ ∑ _a : Fin (d + 2), normSq2 (φ.evalFamily y) ^ e := Finset.sum_le_sum fun a _ =>
+          pow_le_pow_left₀ (by positivity) (Finset.single_le_sum (f := fun a => ‖φ.evalFamily y a‖ ^ 2)
             (fun a _ => by positivity) (Finset.mem_univ a)) e
-      _ = (d + 2) * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion y) ^ e := by simp
-  have hN : 0 ≤ normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun a => y a ^ e) := Finset.sum_nonneg fun _ _ => by positivity
-  have hsum : ‖φ.val s‖ ^ 2 * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) = ∑ i, ‖φ.val (s * A.w (A.o i))‖ ^ 2 := by
+      _ = (d + 2) * normSq2 (φ.evalFamily y) ^ e := by simp
+  have hN : 0 ≤ normSq2 (φ.evalFamily fun a => y a ^ e) := Finset.sum_nonneg fun _ _ => by positivity
+  have hsum : ‖φ.val s‖ ^ 2 * (1 + normSq2 (φ.evalFamily A.affineCoordinates3)) = ∑ i, ‖φ.val (s * A.w (A.o i))‖ ^ 2 := by
     simp only [val_mul49 φ hs (hw _), norm_mul, mul_pow, ← Finset.mul_sum]
     rw [Fin.sum_univ_succ, A.one, val_one2, norm_one, one_pow]
     rfl
   rw [hsum]
-  calc ∑ i, ‖φ.val (s * A.w (A.o i))‖ ^ 2 ≤ ∑ i, |B i| * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun a => y a ^ e) :=
+  calc ∑ i, ‖φ.val (s * A.w (A.o i))‖ ^ 2 ≤ ∑ i, |B i| * normSq2 (φ.evalFamily fun a => y a ^ e) :=
         Finset.sum_le_sum fun i _ => (hB i φ).trans (mul_le_mul_of_nonneg_right (le_abs_self _) hN)
-    _ = (∑ i, |B i|) * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun a => y a ^ e) := by rw [Finset.sum_mul]
-    _ ≤ (∑ i, |B i|) * ((d + 2) * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion y) ^ e) :=
+    _ = (∑ i, |B i|) * normSq2 (φ.evalFamily fun a => y a ^ e) := by rw [Finset.sum_mul]
+    _ ≤ (∑ i, |B i|) * ((d + 2) * normSq2 (φ.evalFamily y) ^ e) :=
         mul_le_mul_of_nonneg_left hNormPowLe (Finset.sum_nonneg fun _ _ => abs_nonneg _)
-    _ = (∑ i, |B i|) * (d + 2) * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion y) ^ e := by ring
+    _ = (∑ i, |B i|) * (d + 2) * normSq2 (φ.evalFamily y) ^ e := by ring
 
 private theorem effective_energy_sub_alpha_of_norm_bound [Algebra k ℂ] {n d : ℕ} {R : Subalgebra k K} (U : BranchedDomain (ComplexPoint R) n) (ξ : Fin n → K)
-    (y : Fin (d + 2) → K) {s : K} {e : ℕ} {C : ℝ} (hp : U.p = ComplexPoint.mul_vec_eq_of_cm_fixed_torsion ξ) (hPullback12 : U.IsRegularFunction (ComplexPoint.val s))
-    (hNonzero : U.Ω.Nonempty) (hs : ∀ φ : ComplexPoint R, φ.val s ≠ 0) (hy : ∀ φ : ComplexPoint R, 1 ≤ normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion y))
-    (hC : ∀ φ : ComplexPoint R, ‖φ.val s‖ ^ 2 * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion ξ)) ≤ C * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion y) ^ e) :
-    U.Vojta ((e : ℝ) • energy (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) - U.α) := by
+    (y : Fin (d + 2) → K) {s : K} {e : ℕ} {C : ℝ} (hp : U.p = ComplexPoint.evalFamily ξ) (hPullback12 : U.IsRegularFunction (ComplexPoint.val s))
+    (hNonzero : U.Ω.Nonempty) (hs : ∀ φ : ComplexPoint R, φ.val s ≠ 0) (hy : ∀ φ : ComplexPoint R, 1 ≤ normSq2 (φ.evalFamily y))
+    (hC : ∀ φ : ComplexPoint R, ‖φ.val s‖ ^ 2 * (1 + normSq2 (φ.evalFamily ξ)) ≤ C * normSq2 (φ.evalFamily y) ^ e) :
+    U.Vojta ((e : ℝ) • energy (ComplexPoint.evalFamily y) - U.α) := by
   classical
   refine ⟨1, one_pos, U.Ω.indicator (ComplexPoint.val s), ⟨fun O σ hσ => ?_, fun x hx => indicator_of_notMem hx _, C,
     fun x hx => ?_⟩, ?_⟩
   · exact (hPullback12.1 O σ hσ).congr fun ζ hζ => by simp [Function.comp, indicator_of_mem (hσ.2.2 ζ hζ).1]
   · rw [indicator_of_mem hx]
-    have hN : 0 < normSq2 (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y x) := lt_of_lt_of_le one_pos (hy x)
+    have hN : 0 < normSq2 (ComplexPoint.evalFamily y x) := lt_of_lt_of_le one_pos (hy x)
     have hP : 0 < 1 + normSq2 (U.p x) := by
       have : 0 ≤ normSq2 (U.p x) := Finset.sum_nonneg fun _ _ => by positivity
       linarith
-    have hExpEq : Real.exp ((((1 : ℕ) : ℝ) • ((e : ℝ) • energy (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) - U.α) : ComplexPoint R → ℝ) x) =
-        normSq2 (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y x) ^ e / (1 + normSq2 (U.p x)) := by
+    have hExpEq : Real.exp ((((1 : ℕ) : ℝ) • ((e : ℝ) • energy (ComplexPoint.evalFamily y) - U.α) : ComplexPoint R → ℝ) x) =
+        normSq2 (ComplexPoint.evalFamily y x) ^ e / (1 + normSq2 (U.p x)) := by
       simp only [Nat.cast_one, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, energy, BranchedDomain.α, one_mul]
       rw [Real.exp_sub, Real.exp_log hP, Real.exp_nat_mul, Real.exp_log hN]
     rw [hExpEq, mul_div_assoc', le_div_iff₀ hP, hp]
@@ -174,15 +174,15 @@ theorem assemble_analytic_chart_input : CombinedInputsToLogWronskianBound := by
     have hyR : ∀ a, y a ∈ R := fun a => (hRSpec.2.1 a).1
     have hBaseRelation := hFormAux k K (n + 1) d c y A R U hinj hy0 hy1 hc hRSpec hU
     obtain ⟨N, hNSpec, T, hcov, hdisc⟩ := hConstruction k K (n + 1) d c y A R U hinj hy0 hy1 hc hRSpec hU
-    have hClassBound := hClassFormBounds (n + 1) d N c (ComplexPoint R) U (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) (A.lossWeight U c) T _ _ hU.regular8 hBaseRelation.1
+    have hClassBound := hClassFormBounds (n + 1) d N c (ComplexPoint R) U (ComplexPoint.evalFamily y) (A.lossWeight U c) T _ _ hU.regular8 hBaseRelation.1
       (hBaseRelation.2 N hNSpec T hcov hdisc)
     have hindep := (hAuxData k K (n + 1) R U A.affineCoordinates3 (y ∘ indexMap) A.D hU (fun i => hyR _) hDetNeZero (ht 0)).1
-    have hpos := hPos n d (ComplexPoint R) U (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) (A.lossWeight U c) indexMap hU.regular8 hU.clopen.isOpen hBaseRelation.1 hindep hClassBound
+    have hpos := hPos n d (ComplexPoint R) U (ComplexPoint.evalFamily y) (A.lossWeight U c) indexMap hU.regular8 hU.clopen.isOpen hBaseRelation.1 hindep hClassBound
     obtain ⟨C, hC⟩ := exists_coord_norm_bound_of_dominates A hU.bounds2 hyR hRSpec.1 (ht 1) hdom
-    have hScaledMem : U.Vojta ((e : ℝ) • energy (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) - U.α) :=
+    have hScaledMem : U.Vojta ((e : ℝ) • energy (ComplexPoint.evalFamily y) - U.α) :=
       effective_energy_sub_alpha_of_norm_bound U A.affineCoordinates3 y hU.proj (hU.hData27 s (ht 1)) hU.regular8.2.nonempty
         (fun φ => val_ne_zero_of_inv_mem φ (ht 1) (ht 2) hs) (one_le_norm_sq_of_coord_one hy1) hC
-    obtain ⟨h, hh, hNonzero⟩ := hEstimate (n + 1) d e (ComplexPoint R) U (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) (A.lossWeight U c) indexMap hU.regular8 hBaseRelation.1 hindep hClassBound
+    obtain ⟨h, hh, hNonzero⟩ := hEstimate (n + 1) d e (ComplexPoint R) U (ComplexPoint.evalFamily y) (A.lossWeight U c) indexMap hU.regular8 hBaseRelation.1 hindep hClassBound
       hpos hScaledMem j
     have hcast : ((j + (n + 1) + 3 : ℕ) : ℝ) = (j : ℝ) + ((n + 1 : ℕ) : ℝ) + 3 := by push_cast; ring
     obtain ⟨f, hf, hfBound⟩ := formHeight k K (n + 1) d c y A R U hinj hy0 hy1 hc hRSpec hU (j + (n + 1) + 3) j

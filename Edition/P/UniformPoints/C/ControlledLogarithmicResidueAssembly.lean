@@ -76,7 +76,7 @@ theorem controlled_residue_of_log_bounds (uniform_flag_bound_of_step : UniformPo
     rcases ((U.valuation_le_one_iff _).2 (HasOptimalBound _ hHeightBound.mem.1)).eq_or_lt with e | l
     · have b := bound_coordinate_mul_of_inv_height (castIntegralMatrix U o π q) ⟨a, ha⟩
       rw [hT U o fun t m => ?_, sub_ceil_div_one_eq_zero, pow_zero, mul_one, (hDegreeWitness2 k L f.fg σ u D f U h o.2 (c1 e)).2.1, one_mul, ← map_pow,
-        ← TranscendenceHeights.W.coordWeight (pow_ne_zero _ hFact)] at b
+        ← TranscendenceHeights.W.div_mem_iff_valuation_le_of_ne_zero (pow_ne_zero _ hFact)] at b
       · rw [div_pow, mul_div_left_comm]
         exact mul_mem (pow_mem (prod_mem fun j _ => HasOptimalBound _ (hHeightBound.mem.2.2 j)) _) b
       · by_cases z : t = 0

@@ -17,9 +17,9 @@ variable {F : Type} [Field F] [NumberField F] {r m : ℕ}
 open Classical in
 def truncatedDistanceSum (z : Fin (m + 3) → F) (a : InfinitePlace F → Fin m → Fin (m + 3))
     (b : FinitePlace F → Fin m → Fin (m + 3)) : ℝ :=
-  ∑ v : InfinitePlace F, v.mult * log (v (∏ k, (z (linear_combination_not_torsion k) - z (a v k)))⁻¹) +
-    ∑ᶠ w : FinitePlace F, (log (w (∏ k, (z (linear_combination_not_torsion k) - z (b w k)))⁻¹) -
-      if ∃ k, w (z (linear_combination_not_torsion k) - z (b w k)) ≠ 1 then log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)
+  ∑ v : InfinitePlace F, v.mult * log (v (∏ k, (z (shiftByThree k) - z (a v k)))⁻¹) +
+    ∑ᶠ w : FinitePlace F, (log (w (∏ k, (z (shiftByThree k) - z (b w k)))⁻¹) -
+      if ∃ k, w (z (shiftByThree k) - z (b w k)) ≠ 1 then log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0)
 
 theorem log_abs_norm_le_abs_log (w : FinitePlace F) {x : F} (hx : x ≠ 0) (h : w x ≠ 1) :
     log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ |log (w x)| := by
@@ -63,14 +63,14 @@ include hy
 omit [NumberField F] in
 theorem local_matching_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m + 3)) (v : AbsoluteValue F ℝ) {κ : ℝ} (hκ : 0 ≤ κ)
     (hWitness : ∀ a b, v (a + b) ≤ exp κ * max (v a) (v b)) :
-    ∃ p : Fin m → Fin (m + 3), (∀ k, p k < linear_combination_not_torsion k ∧ cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (p k) ≠ 0) ∧
-      ∀ c : ℝ, (c ≤ 0 ∨ ∃ k, c ≤ |log (v (cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (p k)))|) →
+    ∃ p : Fin m → Fin (m + 3), (∀ k, p k < shiftByThree k ∧ cross_ratio y (shiftByThree k) - cross_ratio y (p k) ≠ 0) ∧
+      ∀ c : ℝ, (c ≤ 0 ∨ ∃ k, c ≤ |log (v (cross_ratio y (shiftByThree k) - cross_ratio y (p k)))|) →
         (r - 1) * log (⨆ τ : Fin r ⊕ Fin r ≃ Fin (m + 3), v (matchingProduct y τ)) ≤
           3 * log (⨆ τ : Fin r ⊕ Fin r ≃ Fin (m + 3), v (halfVandermondeProduct y τ)) + (r - 1) * log (v (normalizedDifferenceProduct y)) +
-            (r - 1) * (log (v (∏ k, (cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (p k)))⁻¹) - c) + 32 * r ^ 4 * κ := by
+            (r - 1) * (log (v (∏ k, (cross_ratio y (shiftByThree k) - cross_ratio y (p k)))⁻¹) - c) + 32 * r ^ 4 * κ := by
   have : Nonempty (Fin r ⊕ Fin r ≃ Fin (m + 3)) := ⟨τ₁⟩
   obtain ⟨p, τ₀, hp, h⟩ := exists_parent_choice_bound hy hr τ₁ v hκ hWitness
-  have hDiffNe : ∀ k, cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (p k) ≠ 0 := fun k =>
+  have hDiffNe : ∀ k, cross_ratio y (shiftByThree k) - cross_ratio y (p k) ≠ 0 := fun k =>
     crossRatio_sub_ne_zero hy (Fin.succ_ne_zero k.succ.succ) (hp k).1 (hp k).2.ne'
   refine ⟨p, fun k => ⟨(hp k).2, hDiffNe k⟩, fun c hc => ?_⟩
   obtain ⟨τ, hτ⟩ := exists_eq_ciSup_of_finite (f := fun τ : Fin r ⊕ Fin r ≃ Fin (m + 3) => v (matchingProduct y τ))
@@ -81,8 +81,8 @@ theorem local_matching_bound (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m 
 
 theorem exists_place_choices (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m + 3)) :
     ∃ (a : InfinitePlace F → Fin m → Fin (m + 3)) (b : FinitePlace F → Fin m → Fin (m + 3)),
-      (∀ v k, a v k < linear_combination_not_torsion k ∧ cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (a v k) ≠ 0) ∧
-      (∀ w k, b w k < linear_combination_not_torsion k ∧ cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (b w k) ≠ 0) ∧
+      (∀ v k, a v k < shiftByThree k ∧ cross_ratio y (shiftByThree k) - cross_ratio y (a v k) ≠ 0) ∧
+      (∀ w k, b w k < shiftByThree k ∧ cross_ratio y (shiftByThree k) - cross_ratio y (b w k) ≠ 0) ∧
       (r - 1) * logHeight (matchingProduct (r := r) y) ≤ 3 * logHeight (halfVandermondeProduct (r := r) y) + (r - 1) * truncatedDistanceSum (cross_ratio y) a b +
         finrank ℚ F * (32 * r ^ 4) := by
   classical
@@ -111,14 +111,14 @@ theorem exists_place_choices (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m 
   have h1 := sum_le_sum fun (v : InfinitePlace F) (_ : v ∈ univ) =>
     mul_le_mul_of_nonneg_left (hA v 0 (.inl le_rfl)) (Nat.cast_nonneg v.mult)
   have h2 := sum_le_sum fun (w : FinitePlace F) (_ : w ∈ S) => hB w
-    (if ∃ k, w (cross_ratio y (linear_combination_not_torsion k) - cross_ratio y (b w k)) ≠ 1 then log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) (by
+    (if ∃ k, w (cross_ratio y (shiftByThree k) - cross_ratio y (b w k)) ≠ 1 then log (Ideal.absNorm w.maximalIdeal.asIdeal) else 0) (by
       split_ifs with h
       · obtain ⟨k, hk⟩ := h
         exact .inr ⟨k, log_abs_norm_le_abs_log w (hb w k).2 hk⟩
       · exact .inl le_rfl)
   rw [truncatedDistanceSum, finsum_eq_sum_of_support_subset _ (s := S) fun w hw => by
     by_contra hMem128
-    have hu := fun k => (hS w hMem128).2.2 (linear_combination_not_torsion k, b w k) (hb w k).2
+    have hu := fun k => (hS w hMem128).2.2 (shiftByThree k, b w k) (hb w k).2
     exact hw (by simp [map_prod, hu]), hM, hH, ← hd]
   simp only [← InfinitePlace.coe_apply, ← FinitePlace.coe_apply, sub_zero, mul_one, mul_zero, add_zero, mul_add,
     mul_left_comm (InfinitePlace.mult _ : ℝ), sum_add_distrib, ← mul_sum, ← sum_mul] at h1 h2
@@ -127,13 +127,13 @@ theorem exists_place_choices (hr : 5 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m 
   linarith
 
 theorem crossRatio_height_le (hr : 2 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m + 3)) (k : Fin m) :
-    logHeight₁ (cross_ratio y (linear_combination_not_torsion k)) ≤ logHeight (matchingProduct (r := r) y) := by
+    logHeight₁ (cross_ratio y (shiftByThree k)) ≤ logHeight (matchingProduct (r := r) y) := by
   obtain ⟨s, t, hst⟩ : ∃ s t : Fin r, s ≠ t := ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩
   have hf : Function.Injective (![.inl s, .inr s, .inl t, .inr t] : Fin 4 → Fin r ⊕ Fin r) := by
     intro i j h
     fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-  have hg : Function.Injective (![linear_combination_not_torsion k, 1, 2, 0] : Fin 4 → Fin (m + 3)) := by
-    have hWitness : Fin.val ∘ (![linear_combination_not_torsion k, 1, 2, 0] : Fin 4 → Fin (m + 3)) = ![k.val + 3, 1, 2, 0] := by
+  have hg : Function.Injective (![shiftByThree k, 1, 2, 0] : Fin 4 → Fin (m + 3)) := by
+    have hWitness : Fin.val ∘ (![shiftByThree k, 1, 2, 0] : Fin 4 → Fin (m + 3)) = ![k.val + 3, 1, 2, 0] := by
       funext i
       fin_cases i
       exacts [rfl, Fin.val_one _, Fin.val_two, rfl]
@@ -141,13 +141,13 @@ theorem crossRatio_height_le (hr : 2 ≤ r) (τ₁ : Fin r ⊕ Fin r ≃ Fin (m 
     fin_cases i <;> fin_cases j <;> first | rfl | simp at h
   obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair _ _ (τ₁.injective.comp hf) hg
   set τ := τ₁.trans σ with hτ
-  have e0 : τ (.inl s) = linear_combination_not_torsion k := hσ 0
+  have e0 : τ (.inl s) = shiftByThree k := hσ 0
   have e1 : τ (.inr s) = 1 := hσ 1
   have e2 : τ (.inl t) = 2 := hσ 2
   have hTauZero : τ (.inr t) = 0 := hσ 3
   clear_value τ
   set τ' := (Equiv.swap (.inr s) (.inr t)).trans τ with hτ'
-  have hq : matchingProduct y τ / matchingProduct y τ' = cross_ratio y (linear_combination_not_torsion k) := by
+  have hq : matchingProduct y τ / matchingProduct y τ' = cross_ratio y (shiftByThree k) := by
     rw [matchingProduct, matchingProduct, ← prod_div_distrib, Fintype.prod_eq_mul s t hst fun x hx => ?_]
     · simp only [hτ', Equiv.trans_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
         Equiv.swap_apply_of_ne_of_ne Sum.inl_ne_inr Sum.inl_ne_inr, e0, e1, e2, hTauZero]

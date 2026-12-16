@@ -262,10 +262,10 @@ private theorem partition_eq_first_digit_box_tail {j : ℕ} {L : SampleDomain �
     simp only [pair2, Function.comp, e]
 
 private theorem iterated_prepend_diagonal {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) :
-    ∀ j (E : SampleDomain → ZMod (p ^ j)), Uniform2 E → model_integral_le_pow L j j E = partitionValue W E
+    ∀ j (E : SampleDomain → ZMod (p ^ j)), Uniform2 E → prependedLevel L j j E = partitionValue W E
   | 0, E, _ => by
     have : Subsingleton (ZMod (p ^ 0)) := ZMod.subsingleton_iff.2 (pow_zero p)
-    rw [show model_integral_le_pow L 0 0 = L.G 0 from rfl, L.zero]
+    rw [show prependedLevel L 0 0 = L.G 0 from rfl, L.zero]
     exact ((partitionElement_eq_of_refines (fun _ _ _ => Subsingleton.elim _ _) fun _ _ _ => rfl).trans
         (partitionElement_const ())).symm
   | j + 1, E, hE => by
@@ -312,12 +312,12 @@ theorem pre_smul_eq_smul_prependDigit {j : ℕ} (c : ℝ≥0) (x : LevelFunction
   funext fun L => by simp only [pre, prependDigit, MetricCone.smul_box]
 
 theorem iterated_prepend_succ_succ {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) (i j : ℕ) :
-    model_integral_le_pow L (i + 1) (j + 1) = prependDigit (model_integral_le_pow L i j) := by
-  simp only [model_integral_le_pow]
+    prependedLevel L (i + 1) (j + 1) = prependDigit (prependedLevel L i j) := by
+  simp only [prependedLevel]
 
 theorem iterated_prepend_symmetric_le [NeZero p] [W.IsDense] (hPreTransform : PreTransformBounds) {D : WeightedSupportSystem W} {η l : ℝ}
     (growthLabelVertex : PrimeCoordinates.WindowParams p η l)
-    (L : OrderedLevels D η l) : ∀ i j, EquivariantPolarFamily (model_integral_le_pow L i j) ∧ Le (model_integral_le_pow L i j) (partitionValue W)
+    (L : OrderedLevels D η l) : ∀ i j, EquivariantPolarFamily (prependedLevel L i j) ∧ Le (prependedLevel L i j) (partitionValue W)
   | 0, j => ⟨(L.good j).symmetric2, (L.good j).le_partition growthLabelVertex⟩
   | i + 1, 0 => ⟨(L.good 0).symmetric2, (L.good 0).le_partition growthLabelVertex⟩
   | i + 1, j + 1 => by

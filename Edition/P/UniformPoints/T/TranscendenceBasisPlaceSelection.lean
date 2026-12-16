@@ -78,7 +78,7 @@ theorem exists_place_avoiding_element [Finite σ] [DecidableEq σ] [Finite ι] {
   obtain ⟨u, hu, e⟩ := base_proof tb U i _ ((map_ne_zero_iff _ inj).2 pp.ne_zero) lt hf
   exact ⟨U, u, i, hu, fun j h => ⟨_, (e j h).symm⟩, xU, hValuationBound7⟩
 
-theorem hSq : UniformPoints2.W.SupportFromAdaptedValuations := by
+theorem support_of_place_avoidance : UniformPoints2.W.SupportFromAdaptedValuations := by
   intro k K _ _ _ _ _ σ _ _ z D f A hA a ha O hBaseMem12 hInO
   by_contra hNotIntegral3
   have hRangeA : range (fun b : A => (b : K)) = (A : Set K) := by

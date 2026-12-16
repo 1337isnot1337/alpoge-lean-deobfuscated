@@ -209,16 +209,16 @@ theorem ratio_derivative_determinant_formula {F K : Type} [Field F] [Field K] [A
     (d0 : normalizedEvaluation P j a₀ i ∈ z.A) (hInvMem53 : (normalizedEvaluation P j a₀ i)⁻¹ ∈ z.A) (d1 : normalizedEvaluation P j a₁ i ∈ z.A)
     (e0 : normalizedEvaluation P j a₀ o ∈ z.A) (e1 : normalizedEvaluation P j a₁ o ∈ z.A) (hInvMem54 : (normalizedEvaluation P j a₁ o)⁻¹ ∈ z.A)
     (hdc : ∀ a b, inverseEvaluationEntry P j a b ∈ z.A)
-    (hEntries7 : ∀ b, mul_vec_eq_of_cm_fixed_torsion P (.inr i) b ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s b)) ∈ z.A)
+    (hEntries7 : ∀ b, coordinateValue P (.inr i) b ∈ z.A ∧ P.x (.inr i) (𝓑.D (𝓑.s b)) ∈ z.A)
     (hZeroBound2 : normalizedEvaluation P j a₀ i ≠ 0) (hWeightA0 : normalizedEvaluation P j a₀ o ≠ 0) (hOrder9 : normalizedEvaluation P j a₁ o ≠ 0) :
     z.val (normalizedFactor2 P j o a₀ a₁ i) = z.val (normalizedEvaluation P j a₀ o) / z.val (normalizedEvaluation P j a₁ o) *
-      ((∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) *
+      ((∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (coordinateValue P (.inr i) b)) *
           (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b)))) -
-        (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) *
+        (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (coordinateValue P (.inr i) b)) *
           (∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b))))) /
       z.val (normalizedEvaluation P j a₀ i) ^ 3 := by
   have hEvalSum : ∀ a, z.val (normalizedEvaluation P j a i) =
-      ∑ b, z.val (inverseEvaluationEntry P j a b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b) := fun a => by
+      ∑ b, z.val (inverseEvaluationEntry P j a b) * z.val (coordinateValue P (.inr i) b) := fun a => by
     unfold normalizedEvaluation
     rw [val_sum9 z _ _ (fun b _ => z.A.mul_mem (hdc a b) (hEntries7 b).1)]
     exact Finset.sum_congr rfl fun b _ => mem_and_val_mul z (hdc a b) (hEntries7 b).1
@@ -233,9 +233,9 @@ theorem ratio_derivative_determinant_formula {F K : Type} [Field F] [Field K] [A
   set W : P.L := normalizedEvaluation P j a₀ i * (∑ b, inverseEvaluationEntry P j a₁ b * P.x (.inr i) (𝓑.D (𝓑.s b))) -
     normalizedEvaluation P j a₁ i * (∑ b, inverseEvaluationEntry P j a₀ b * P.x (.inr i) (𝓑.D (𝓑.s b))) with hCast2
   have hWMem : W ∈ z.A := z.A.sub_mem (z.A.mul_mem d0 (hSumMem12 a₁)) (z.A.mul_mem d1 (hSumMem12 a₀))
-  have hWVal : z.val W = (∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) *
+  have hWVal : z.val W = (∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (coordinateValue P (.inr i) b)) *
         (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b)))) -
-      (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) b)) *
+      (∑ b, z.val (inverseEvaluationEntry P j a₁ b) * z.val (coordinateValue P (.inr i) b)) *
         (∑ b, z.val (inverseEvaluationEntry P j a₀ b) * z.val (P.x (.inr i) (𝓑.D (𝓑.s b)))) := by
     rw [hCast2, val_sub17 z (z.A.mul_mem d0 (hSumMem12 a₁)) (z.A.mul_mem d1 (hSumMem12 a₀)),
       mem_and_val_mul z d0 (hSumMem12 a₁), mem_and_val_mul z d1 (hSumMem12 a₀), hEvalSum, hEvalSum, hValSum3, hValSum3]

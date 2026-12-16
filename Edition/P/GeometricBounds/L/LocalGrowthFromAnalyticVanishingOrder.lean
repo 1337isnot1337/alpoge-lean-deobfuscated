@@ -11,9 +11,9 @@ namespace ArithmeticCore.MilnorWood2.StepBounds.Size2
 
 open Set Filter Topology Metric
 open Genus2 (small PowerConditionProperties)
-open FiltrationDifferentials (columnMinor scaled_adjoint_product_nonneg IsDifferentialGramMatrix)
+open FiltrationDifferentials (columnMinor nthGap IsDifferentialGramMatrix)
 open Genus2 (small PowerConditionProperties)
-open FiltrationDifferentials (columnMinor scaled_adjoint_product_nonneg IsDifferentialGramMatrix)
+open FiltrationDifferentials (columnMinor nthGap IsDifferentialGramMatrix)
 
 namespace size_bound_of_equivariant_changes
 
@@ -125,9 +125,9 @@ theorem size_bound_of_equivariant_changes : LocalGrowthOfGramAndCoordinates := b
       simp only [hZeroPow]; exact (hC _).1)
   have hDiscEq : ∀ s, columnMinor (M' s).toSaturatedFiltration (M (s ^ N)).toSaturatedFiltration =
       columnMinor (M' s).toSaturatedFiltration (M 0).toSaturatedFiltration := by
-    intro s; simp only [columnMinor, scaled_adjoint_product_nonneg, (hC (s ^ N)).1.1.2.2.2]
-  have hpos : ∀ s, ∑ a, scaled_adjoint_product_nonneg (M (s ^ N)).toSaturatedFiltration a = ∑ a, scaled_adjoint_product_nonneg (M 0).toSaturatedFiltration a := by
-    intro s; simp only [scaled_adjoint_product_nonneg, (hC (s ^ N)).1.1.2.2.2]
+    intro s; simp only [columnMinor, nthGap, (hC (s ^ N)).1.1.2.2.2]
+  have hpos : ∀ s, ∑ a, nthGap (M (s ^ N)).toSaturatedFiltration a = ∑ a, nthGap (M 0).toSaturatedFiltration a := by
+    intro s; simp only [nthGap, (hC (s ^ N)).1.1.2.2.2]
   refine ⟨(m : ℝ) / N, by positivity, fun p => ?_, ?_⟩
   · rcases p with ⟨j, w⟩ | ⟨i, j⟩
     · rcases lt_or_ge w 0 with hw | hw
@@ -176,12 +176,12 @@ theorem size_bound_of_equivariant_changes : LocalGrowthOfGramAndCoordinates := b
     rw [hDiscEq, hpos, hNormMu s hs'.1] at heq
     have hc' := hUniform23 H' hHPrimeSpec
     have hDiscPos : 0 < ‖columnMinor (M' s).toSaturatedFiltration (M 0).toSaturatedFiltration‖ := norm_pos_iff.mpr hs.1
-    have key := size_bound_of_equivariant_changes.rpow_sub_div_mul_sq_eq hq hN (∑ a, scaled_adjoint_product_nonneg (M 0).toSaturatedFiltration a) m e
+    have key := size_bound_of_equivariant_changes.rpow_sub_div_mul_sq_eq hq hN (∑ a, nthGap (M 0).toSaturatedFiltration a) m e
     rw [norm_pow]
-    set X := (‖s‖ ^ N) ^ (2 * (((∑ a, scaled_adjoint_product_nonneg (M 0).toSaturatedFiltration a : ℕ) : ℝ) * ((e : ℝ) / N)
+    set X := (‖s‖ ^ N) ^ (2 * (((∑ a, nthGap (M 0).toSaturatedFiltration a : ℕ) : ℝ) * ((e : ℝ) / N)
       - (m : ℝ) / N))
     set Y := ‖s‖ ^ m
-    set A2 := (‖s‖ ^ (e : ℝ)) ^ (2 * ∑ a, scaled_adjoint_product_nonneg (M 0).toSaturatedFiltration a)
+    set A2 := (‖s‖ ^ (e : ℝ)) ^ (2 * ∑ a, nthGap (M 0).toSaturatedFiltration a)
     set minorNorm := ‖columnMinor (M' s).toSaturatedFiltration (M 0).toSaturatedFiltration‖
     have hA : A2 * c ≤ A2 * H'.det.re := mul_le_mul_of_nonneg_left hc' (by positivity)
     have hSqLe : minorNorm ^ 2 ≤ (b * Y) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hab'.2 2

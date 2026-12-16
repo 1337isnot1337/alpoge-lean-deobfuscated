@@ -22,9 +22,9 @@ namespace RootConstraintExpansion
 
 section BoundLemmas
 
-theorem positive_exponent_le_base_multiplicity_mul_sub {r : ℕ} (f : RelationIndex3 r) (s l m : ℕ) (hg : 0 < f.auxiliary_structure_of_components s l m) :
-    (f.auxiliary_structure_of_components s l m : ℝ) ≤ (baseMultiplicity m : ℝ) * (((f.e : ℝ) - 1) * l - s * f.e) - (f.e + m + 1) := by
-  unfold RelationIndex3.auxiliary_structure_of_components at hg ⊢
+theorem positive_exponent_le_base_multiplicity_mul_sub {r : ℕ} (f : RelationIndex3 r) (s l m : ℕ) (hg : 0 < f.multiplicityExponent s l m) :
+    (f.multiplicityExponent s l m : ℝ) ≤ (baseMultiplicity m : ℝ) * (((f.e : ℝ) - 1) * l - s * f.e) - (f.e + m + 1) := by
+  unfold RelationIndex3.multiplicityExponent at hg ⊢
   have h1 : f.e + m + 1 ≤ baseMultiplicity m * ((f.e - 1) * l - s * f.e) := by omega
   have h2 : s * f.e ≤ (f.e - 1) * l := by
     by_contra h
@@ -85,7 +85,7 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
     (hP : P ∈ rootConstraintSpace p (PrimeFieldClosure p) m (fun j => (periodSlopes j : ResidueClosureWittVectors p)) (r ^ 2) l (baseMultiplicity m) s)
     (hhom : P.IsWeightedHomogeneous (frobeniusWeight2 p (constantDepth 2 (m + 1))) N₀) :
     InWeightedSpanModuloRelations p (m + 1) k RelationIndex3.constraintPolynomial (lossWeight r) (X (.inr (f, 2)) ^ depthScaledWeightBound s l m)
-      (fun _ : Unit => X (.inr (f, 0)) ^ f.auxiliary_structure_of_components s l m) (fun _ => f.auxiliary_structure_of_components s l m * f.lossWeight 0) Finset.univ
+      (fun _ : Unit => X (.inr (f, 0)) ^ f.multiplicityExponent s l m) (fun _ => f.multiplicityExponent s l m * f.lossWeight 0) Finset.univ
       (auxiliaryDegreeAllowance s l m + depthScaledWeightBound s l m * f.lossWeight 2)
       (ev (PrimeFieldClosure p) (constantDepth 2 (m + 1)) (fun i => wittVariables p (fun _ : Constraint r => m + 1) (PrimeFieldClosure p) (.inl i)) P) := by
   classical
@@ -222,16 +222,16 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
         exact zero_mem _
       · exact ⟨hx1 j hj, he1 j hj⟩
   obtain ⟨R, hR⟩ : ∃ R, lowWeightTaylorSum p (PrimeFieldClosure p) m P x e =
-      wittFrobeniusSubstitution p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (X (.inr (f, 0))) ^ f.auxiliary_structure_of_components s l m * R := by
-    by_cases hg : 0 < f.auxiliary_structure_of_components s l m
+      wittFrobeniusSubstitution p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (X (.inr (f, 0))) ^ f.multiplicityExponent s l m * R := by
+    by_cases hg : 0 < f.multiplicityExponent s l m
     · have h := exists_factor_frobenius_pow (K := PrimeFieldClosure p) (ι := Constraint r) (m := m) θ f.e
-        ((baseMultiplicity m : ℝ) * (((f.e : ℝ) - 1) * l - s * f.e)) P (.inr (f, 0)) L U e (f.auxiliary_structure_of_components s l m) hframe
+        ((baseMultiplicity m : ℝ) * (((f.e : ℝ) - 1) * l - s * f.e)) P (.inr (f, 0)) L U e (f.multiplicityExponent s l m) hframe
         (positive_exponent_le_base_multiplicity_mul_sub f s l m hg)
       rw [hxDef]
       exact h
-    · exact ⟨lowWeightTaylorSum p (PrimeFieldClosure p) m P x e, by rw [show f.auxiliary_structure_of_components s l m = 0 by omega, pow_zero, one_mul]⟩
+    · exact ⟨lowWeightTaylorSum p (PrimeFieldClosure p) m P x e, by rw [show f.multiplicityExponent s l m = 0 by omega, pow_zero, one_mul]⟩
   have hMulEq : c ^ (p ^ m * auxiliaryDegreeAllowance s l m - N₀) * lowWeightTaylorSum p (PrimeFieldClosure p) m P x e =
-      wittFrobeniusSubstitution p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (X (.inr (f, 0))) ^ f.auxiliary_structure_of_components s l m *
+      wittFrobeniusSubstitution p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (X (.inr (f, 0))) ^ f.multiplicityExponent s l m *
         (c ^ (p ^ m * auxiliaryDegreeAllowance s l m - N₀) * R) := by
     rw [hR]
     ring
@@ -240,10 +240,10 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
     have hLBoundFn := hHouse hLBound
     have hPowElevenFn := hLBoundFn hXPowEleven
     have hq3 := hPowElevenFn hOneLeZ
-    have h := weight_bound_of_lift_pow_mul (K := PrimeFieldClosure p) (ι := Constraint r) (m := m) (.inr (f, 0)) (f.auxiliary_structure_of_components s l m) 1 _ hMulEq hq3
+    have h := weight_bound_of_lift_pow_mul (K := PrimeFieldClosure p) (ι := Constraint r) (m := m) (.inr (f, 0)) (f.multiplicityExponent s l m) 1 _ hMulEq hq3
     refine mem_weight_le_of_le h ?_
     simp only [Pi.one_apply, mul_one]
-    have hg0 : (0 : ℝ) ≤ f.auxiliary_structure_of_components s l m := Nat.cast_nonneg _
+    have hg0 : (0 : ℝ) ≤ f.multiplicityExponent s l m := Nat.cast_nonneg _
     have hsplit : ((p ^ m * auxiliaryDegreeAllowance s l m - N₀ : ℕ) : ℝ) * ((m + 1) / p ^ m) =
         (m + 1) * (((p ^ m * auxiliaryDegreeAllowance s l m - N₀ : ℕ) : ℝ) / p ^ m) := by ring
     rw [hsplit]
@@ -259,8 +259,8 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
     linarith
   have hMulMem : c ^ (p ^ m * auxiliaryDegreeAllowance s l m - N₀) * R ∈ weightAtMost p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p)
       (fun l => (lossWeight r l : ℝ)) (((auxiliaryDegreeAllowance s l m + depthScaledWeightBound s l m * f.lossWeight 2 : ℕ) : ℝ) -
-        ((f.auxiliary_structure_of_components s l m * f.lossWeight 0 : ℕ) : ℝ)) := by
-    have h := weight_bound_of_lift_pow_mul (K := PrimeFieldClosure p) (ι := Constraint r) (m := m) (.inr (f, 0)) (f.auxiliary_structure_of_components s l m) (fun l => (lossWeight r l : ℝ)) _ hMulEq
+        ((f.multiplicityExponent s l m * f.lossWeight 0 : ℕ) : ℝ)) := by
+    have h := weight_bound_of_lift_pow_mul (K := PrimeFieldClosure p) (ι := Constraint r) (m := m) (.inr (f, 0)) (f.multiplicityExponent s l m) (fun l => (lossWeight r l : ℝ)) _ hMulEq
       (hWeightClaim _ hwt (((m : ℝ) + 1) * f.lossWeight 2 + 1) (by positivity) hWeightLeFour hMulLe hWeightAux hZAux)
     refine mem_weight_le_of_le h ?_
     simp only [lossWeight, Sum.elim_inr]
@@ -315,7 +315,7 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
   rw [hFrob, mul_assoc, hEvalEq]
   have hEvalMul : c ^ (p ^ m * auxiliaryDegreeAllowance s l m - N₀) * ev (PrimeFieldClosure p) (constantDepth 2 (m + 1)) (x + e) P =
       c ^ (p ^ m * auxiliaryDegreeAllowance s l m - N₀) * (ev (PrimeFieldClosure p) (constantDepth 2 (m + 1)) (x + e) P - lowWeightTaylorSum p (PrimeFieldClosure p) m P x e) +
-        wittFrobeniusSubstitution p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (X (.inr (f, 0))) ^ f.auxiliary_structure_of_components s l m *
+        wittFrobeniusSubstitution p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (X (.inr (f, 0))) ^ f.multiplicityExponent s l m *
           (c ^ (p ^ m * auxiliaryDegreeAllowance s l m - N₀) * R) := by
     rw [← hMulEq]
     ring
@@ -323,8 +323,8 @@ theorem root_expansion_of_weighted_homogeneous (hr : 1 ≤ r) (f : RelationIndex
   refine add_mem ?_ ?_
   · exact Submodule.mem_sup_right hScaledErrorMem
   · refine Submodule.mem_sup_left ?_
-    have hPowMem : wittFrobeniusSubstitution p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (X (.inr (f, 0))) ^ f.auxiliary_structure_of_components s l m ∈
-        Submodule.span (PrimeFieldClosure p) {frobeniusSymbol p (m + 1) (X (.inr (f, 0)) ^ f.auxiliary_structure_of_components s l m : MvPolynomial (Constraint r) ℤ)} := by
+    have hPowMem : wittFrobeniusSubstitution p (constDepthSucc (Constraint r) m) (PrimeFieldClosure p) (X (.inr (f, 0))) ^ f.multiplicityExponent s l m ∈
+        Submodule.span (PrimeFieldClosure p) {frobeniusSymbol p (m + 1) (X (.inr (f, 0)) ^ f.multiplicityExponent s l m : MvPolynomial (Constraint r) ℤ)} := by
       rw [int_lift_X_pow_eq_frobenius_lift_pow]
       exact Submodule.mem_span_singleton_self _
     have hmem := Submodule.mul_mem_mul hPowMem (Submodule.mem_inf.2 ⟨hR1, hMulMem⟩)

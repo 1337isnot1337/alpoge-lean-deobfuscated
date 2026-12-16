@@ -23,7 +23,7 @@ variable {A : ArithmeticModel} {k : ℕ} (F : UniformNodeData A k)
 
 theorem map_chain_le_localSum (ℓ : Nat.Primes) {b : ℕ} (hb : 1 ≤ b) (hBDvd : b ∣ 2 * F.radius8)
     {B : ℕ → SaturatedFamily A.M} (hB : Antitone B) (hfin : ∀ i, (B i).HasFiniteDegree) {t : ℕ} (ht : t < 2 * F.radius8 / b) :
-    (chain_of_normal (A.pl ℓ).T ((A.placeImage ℓ (F.stackedSampledJets b B)).map F.nodeInterpolationMatrix) (fun s => divCoeffMatrix F b (s * b)) t).map
+    (comapChain (A.pl ℓ).T ((A.placeImage ℓ (F.stackedSampledJets b B)).map F.nodeInterpolationMatrix) (fun s => divCoeffMatrix F b (s * b)) t).map
         (divCoeffMatrix F b (t * b)) ≤
       F.jetPolyImage ℓ (B (2 * F.radius8 - t * b)) b (2 * F.radius8 - t * b) := by
   have hm : t * b + b ≤ 2 * F.radius8 := by

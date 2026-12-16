@@ -103,14 +103,14 @@ def suppAtQ : Finset (Place2 L) := R.supp.filter fun p => (p.1.P : ℕ) = Q
 
 def boxWithWeightedPartition (p : Place2 L) (hp : p ∈ R.supp) (v : Fin Support2.I → ZeroDensityData2.WeightProfile L) (X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q)
     (blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q') : Support2.w.W.M.F :=
-  coneSum Finset.univ (fun b => (R.compare_of_coordinate_dependence p hp).A • R.ℛ.evalOrZero ((R.compare_of_coordinate_dependence p hp).weight3 (v b)) R.q' (blockPoints b)) ⊞₂
+  coneSum Finset.univ (fun b => (R.localZeroDensityData p hp).A • R.ℛ.evalOrZero ((R.localZeroDensityData p hp).weight3 (v b)) R.q' (blockPoints b)) ⊞₂
     (Support2.scaledWeightPerPrime p).toNNReal • R.coordinatePartition X blockPoints
 
 def hPart2 (X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q) (blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q') : Support2.w.W.M.F :=
   Support2.twiceSquareScale.toNNReal • R.jointCoordinatePartition X blockPoints
 
 def flatCount (p : Place2 L) (hp : p ∈ R.supp) (b : Fin Support2.I) : ZeroDensityData2.DepthProfile L := fun τ j =>
-  ∑ k ∈ Finset.univ.filter (fun k => R.pieceBlock k = b), (R.compare_of_coordinate_dependence p hp).flat Support2.a₀ (R.S k) τ j
+  ∑ k ∈ Finset.univ.filter (fun k => R.pieceBlock k = b), (R.localZeroDensityData p hp).flat Support2.a₀ (R.S k) τ j
 
 def inputsNondegenerate (X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q) (blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q') : Prop :=
   haveI := Support2.qNeZero
@@ -126,7 +126,7 @@ def attachedLargePrimeSupport : Finset R.supp := R.supp.attach.filter fun p => K
 
 def attachedSuppAtQ : Finset R.supp := R.supp.attach.filter fun p => (p.1.1.P : ℕ) = Q
 
-abbrev L' (p : R.supp) : ZeroDensityData2 L := R.compare_of_coordinate_dependence p.1 p.2
+abbrev L' (p : R.supp) : ZeroDensityData2 L := R.localZeroDensityData p.1 p.2
 
 end RefinedSetup
 

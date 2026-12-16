@@ -172,16 +172,16 @@ section Values
 variable {k K : Type} [Field k] [Field K] [Algebra k K] [Algebra k ℂ] {R : Subalgebra k K}
 
 private lemma norm_sq_pos_of_coord_inv_mem {ι : Type} [Fintype ι] (g : ι → K) (i : ι) (hg : g i ∈ R) (hi : (g i)⁻¹ ∈ R)
-    (hNonzero : g i ≠ 0) (φ : ComplexPoint R) : 0 < normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion g) := by
-  have h1 := Finset.single_le_sum (f := fun j => ‖φ.mul_vec_eq_of_cm_fixed_torsion g j‖ ^ 2) (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+    (hNonzero : g i ≠ 0) (φ : ComplexPoint R) : 0 < normSq2 (φ.evalFamily g) := by
+  have h1 := Finset.single_le_sum (f := fun j => ‖φ.evalFamily g j‖ ^ 2) (fun j _ => sq_nonneg _) (Finset.mem_univ i)
   refine lt_of_lt_of_le ?_ h1
   have := val_ne_zero_of_inv_mem hg hi hNonzero φ
-  simp only [ComplexPoint.mul_vec_eq_of_cm_fixed_torsion]
+  simp only [ComplexPoint.evalFamily]
   positivity
 
 private lemma norm_sq_eval_le_sq_norm {ι : Type} [Fintype ι] (g : ι → K) (i : ι) (φ : ComplexPoint R) :
-    ‖φ.val (g i)‖ ^ 2 ≤ normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion g) :=
-  Finset.single_le_sum (f := fun j => ‖φ.mul_vec_eq_of_cm_fixed_torsion g j‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+    ‖φ.val (g i)‖ ^ 2 ≤ normSq2 (φ.evalFamily g) :=
+  Finset.single_le_sum (f := fun j => ‖φ.evalFamily g j‖ ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
 
 end Values
 
@@ -227,18 +227,18 @@ theorem valuation_bound_from_analytic_charts : ValuationBoundFromAnalyticCharts 
   obtain ⟨b₀, -⟩ := hGlue.1 ⊤ (fun _ => ValuationSubring.mem_top _)
   have hN : Nonempty (Fin A.N) := ⟨b₀⟩
   have hlen : Nonempty (Fin P.len) := ⟨ignoreExtra b₀ 0⟩
-  have hu : ∀ φ : ComplexPoint R, normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o)) = 1 + normSq2 (U.p φ) := by
+  have hu : ∀ φ : ComplexPoint R, normSq2 (φ.evalFamily (A.w ∘ A.o)) = 1 + normSq2 (U.p φ) := by
     intro φ
     rw [hNormProd.proj]
-    simp only [normSq2, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, Fin.sum_univ_succ, Function.comp_apply, A.one, val_one2, norm_one, one_pow]
+    simp only [normSq2, ComplexPoint.evalFamily, Fin.sum_univ_succ, Function.comp_apply, A.one, val_one2, norm_one, one_pow]
     rfl
   have hP : ∀ φ : ComplexPoint R, 0 < 1 + normSq2 (U.p φ) := fun φ =>
     add_pos_of_pos_of_nonneg one_pos (sq_norm_nonneg3 _)
-  have hW : ∀ φ : ComplexPoint R, normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion W) = 1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4)) := by
+  have hW : ∀ φ : ComplexPoint R, normSq2 (φ.evalFamily W) = 1 + normSq2 (φ.evalFamily (P.w 4)) := by
     intro φ
-    simp only [normSq2, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, W, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, val_one2, norm_one, one_pow]
-  have hV : ∀ φ : ComplexPoint R, 0 < normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion V) := fun φ => norm_sq_pos_of_coord_inv_mem V b₀ (hS b₀).1 (hS b₀).2.1 (hS b₀).2.2 φ
-  have hpos : ∀ i (φ : ComplexPoint R), 0 < normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w i)) := fun i φ =>
+    simp only [normSq2, ComplexPoint.evalFamily, W, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, val_one2, norm_one, one_pow]
+  have hV : ∀ φ : ComplexPoint R, 0 < normSq2 (φ.evalFamily V) := fun φ => norm_sq_pos_of_coord_inv_mem V b₀ (hS b₀).1 (hS b₀).2.1 (hS b₀).2.2 φ
+  have hpos : ∀ i (φ : ComplexPoint R), 0 < normSq2 (φ.evalFamily (P.w i)) := fun i φ =>
     norm_sq_pos_of_coord_inv_mem _ (ignoreExtra b₀ i) (hW2 i _).1 (hW2 i _).2 ((hMemAll b₀).1 i).1 φ
   obtain ⟨chartBound, hChartBoundNonneg, hChartBound⟩ : ∃ B : ℝ, 0 ≤ B ∧ ∀ (φ : ComplexPoint R) b,
       ‖φ.val (A.σ b)‖ ^ 2 ≤ B * (1 + normSq2 (U.p φ)) := by
@@ -252,16 +252,16 @@ theorem valuation_bound_from_analytic_charts : ValuationBoundFromAnalyticCharts 
           (Finset.single_le_sum (f := fun b => max (B b) 0) (fun  b _ => le_max_right (B b) 0)
             (Finset.mem_univ b)) hP0
   have hExpBound : ∀ φ : ComplexPoint R, Real.exp (target A P a U c M j e r φ) *
-      (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 0)) ^ j * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4)) ^ e * (1 + normSq2 (U.p φ)) ^ (c * M)) =
-        normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion V) ^ M * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 1)) ^ j * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4))) ^ r := by
+      (normSq2 (φ.evalFamily (P.w 0)) ^ j * normSq2 (φ.evalFamily (P.w 4)) ^ e * (1 + normSq2 (U.p φ)) ^ (c * M)) =
+        normSq2 (φ.evalFamily V) ^ M * normSq2 (φ.evalFamily (P.w 1)) ^ j * (1 + normSq2 (φ.evalFamily (P.w 4))) ^ r := by
     intro φ
     have := exp_log_weights_mul_powers (hV φ) (hpos 0 φ) (hpos 1 φ) (hpos 4 φ) (hP φ) c M j e r
-    simp only [target, weightedLogNorm, RepresentsUpperLevels.logNormSq, RepresentsUpperLevels.hundred_le_lam, BranchedDomain.α, Pi.add_apply, Pi.sub_apply,
+    simp only [target, weightedLogNorm, RepresentsUpperLevels.logNormSq, RepresentsUpperLevels.logOneAddNormSq, BranchedDomain.α, Pi.add_apply, Pi.sub_apply,
       Pi.smul_apply, smul_eq_mul] at this ⊢
     exact this
   have hNormBound : ∀ φ ∈ U.Ω, ‖h φ‖ ^ 2 *
-      (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 0)) ^ j * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4)) ^ e * (1 + normSq2 (U.p φ)) ^ (c * M)) ≤
-        max C 0 * (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion V) ^ M * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 1)) ^ j * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4))) ^ r) := by
+      (normSq2 (φ.evalFamily (P.w 0)) ^ j * normSq2 (φ.evalFamily (P.w 4)) ^ e * (1 + normSq2 (U.p φ)) ^ (c * M)) ≤
+        max C 0 * (normSq2 (φ.evalFamily V) ^ M * normSq2 (φ.evalFamily (P.w 1)) ^ j * (1 + normSq2 (φ.evalFamily (P.w 4))) ^ r) := by
     intro φ hφ
     rw [← hExpBound φ, ← mul_assoc (max C 0)]
     refine mul_le_mul_of_nonneg_right ((hC φ hφ).trans
@@ -283,28 +283,28 @@ theorem valuation_bound_from_analytic_charts : ValuationBoundFromAnalyticCharts 
     · exact hWMem p
     · exact huInvMem
   have hNormSqG : ∀ φ : ComplexPoint R, normSq2 (fun i => φ.val (G i)) =
-      normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion V) + (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 1)) + (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion W) + ‖φ.val u⁻¹‖ ^ 2)) := by
+      normSq2 (φ.evalFamily V) + (normSq2 (φ.evalFamily (P.w 1)) + (normSq2 (φ.evalFamily W) + ‖φ.val u⁻¹‖ ^ 2)) := by
     intro φ
     simp only [normSq2, Fintype.sum_sum_type, G, Sum.elim_inl, Sum.elim_inr, Finset.univ_unique,
-      Finset.sum_singleton, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion]
+      Finset.sum_singleton, ComplexPoint.evalFamily]
   have hHolo : U.IsRegularFunction h := by
     refine growth_of_sq_norm_domination U (fun i φ => φ.val (G i)) h (M + j + r + 1) (max C 0)
       (fun i => hNormProd.hData27 _ (hGMem i)) hhPropOne (fun φ hφ => ?_)
     set S := normSq2 (fun i => φ.val (G i))
     have hS0 : 0 ≤ S := sq_norm_nonneg3 _
-    have hn1 := sq_norm_nonneg3 (φ.mul_vec_eq_of_cm_fixed_torsion V)
-    have hn2 := sq_norm_nonneg3 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 1))
-    have hn3 := sq_norm_nonneg3 (φ.mul_vec_eq_of_cm_fixed_torsion W)
+    have hn1 := sq_norm_nonneg3 (φ.evalFamily V)
+    have hn2 := sq_norm_nonneg3 (φ.evalFamily (P.w 1))
+    have hn3 := sq_norm_nonneg3 (φ.evalFamily W)
     have hNonneg72 : 0 ≤ ‖φ.val u⁻¹‖ ^ 2 := sq_nonneg _
     have hsum := hNormSqG φ
-    have hNormV : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion V) ≤ S := by linarith
-    have hNormPOne : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 1)) ≤ S := by linarith
-    have hNormPFour : 1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4)) ≤ S := by rw [← hW φ]; linarith
+    have hNormV : normSq2 (φ.evalFamily V) ≤ S := by linarith
+    have hNormPOne : normSq2 (φ.evalFamily (P.w 1)) ≤ S := by linarith
+    have hNormPFour : 1 + normSq2 (φ.evalFamily (P.w 4)) ≤ S := by rw [← hW φ]; linarith
     have hiS : ‖φ.val u⁻¹‖ ^ 2 ≤ S := by linarith
     have hUnitProd : ‖φ.val u‖ ^ 2 * ‖φ.val u⁻¹‖ ^ 2 = 1 := by
       rw [← mul_pow, ← norm_mul, ← val_mul39 huMem huInvMem, mul_inv_cancel₀ hu0, val_one2, norm_one, one_pow]
     have hhuBound : ‖h φ‖ ^ 2 * ‖φ.val u‖ ^ 2 ≤
-        max C 0 * (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion V) ^ M * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 1)) ^ j * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4))) ^ r) := by
+        max C 0 * (normSq2 (φ.evalFamily V) ^ M * normSq2 (φ.evalFamily (P.w 1)) ^ j * (1 + normSq2 (φ.evalFamily (P.w 4))) ^ r) := by
       refine le_trans (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)) (hNormBound φ hφ)
       have hNormU : ‖φ.val u‖ ^ 2 = (‖φ.val (P.w 0 (ignoreExtra b₀ 0))‖ ^ 2) ^ j * (‖φ.val (P.w 4 (ignoreExtra b₀ 4))‖ ^ 2) ^ e := by
         rw [huEq, val_mul39 (R.pow_mem (hW2 0 _).1 _) (R.pow_mem (hW2 4 _).1 _), val_pow_of_mem3 (hW2 0 _).1,
@@ -312,20 +312,20 @@ theorem valuation_bound_from_analytic_charts : ValuationBoundFromAnalyticCharts 
         ring
       rw [hNormU]
       calc (‖φ.val (P.w 0 (ignoreExtra b₀ 0))‖ ^ 2) ^ j * (‖φ.val (P.w 4 (ignoreExtra b₀ 4))‖ ^ 2) ^ e
-          ≤ normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 0)) ^ j * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4)) ^ e :=
+          ≤ normSq2 (φ.evalFamily (P.w 0)) ^ j * normSq2 (φ.evalFamily (P.w 4)) ^ e :=
             mul_le_mul (pow_le_pow_left₀ (sq_nonneg _) (norm_sq_eval_le_sq_norm _ _ φ) _)
               (pow_le_pow_left₀ (sq_nonneg _) (norm_sq_eval_le_sq_norm _ _ φ) _) (pow_nonneg (sq_nonneg _) _)
               (pow_nonneg (hpos 0 φ).le _)
         _ ≤ _ := le_mul_of_one_le_right (mul_nonneg (pow_nonneg (hpos 0 φ).le _) (pow_nonneg (hpos 4 φ).le _))
             (one_le_pow₀ (le_add_of_nonneg_right (sq_norm_nonneg3 _)))
     calc ‖h φ‖ ^ 2 = ‖h φ‖ ^ 2 * ‖φ.val u‖ ^ 2 * ‖φ.val u⁻¹‖ ^ 2 := by rw [mul_assoc, hUnitProd, mul_one]
-      _ ≤ max C 0 * (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion V) ^ M * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 1)) ^ j * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4))) ^ r) *
+      _ ≤ max C 0 * (normSq2 (φ.evalFamily V) ^ M * normSq2 (φ.evalFamily (P.w 1)) ^ j * (1 + normSq2 (φ.evalFamily (P.w 4))) ^ r) *
           ‖φ.val u⁻¹‖ ^ 2 := mul_le_mul_of_nonneg_right hhuBound hNonneg72
       _ ≤ max C 0 * (S ^ M * S ^ j * S ^ r) * S := by
           refine mul_le_mul (mul_le_mul_of_nonneg_left (mul_le_mul (mul_le_mul
             (pow_le_pow_left₀ hn1 hNormV _) (pow_le_pow_left₀ hn2 hNormPOne _) (pow_nonneg hn2 _) (pow_nonneg hS0 _))
-            (pow_le_pow_left₀ (by linarith [sq_norm_nonneg3 (φ.mul_vec_eq_of_cm_fixed_torsion          (P.w 4))]) hNormPFour _)
-            (pow_nonneg (by linarith [sq_norm_nonneg3 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w           4))]) _)
+            (pow_le_pow_left₀ (by linarith [sq_norm_nonneg3 (φ.evalFamily          (P.w 4))]) hNormPFour _)
+            (pow_nonneg (by linarith [sq_norm_nonneg3 (φ.evalFamily (P.w           4))]) _)
             (mul_nonneg (pow_nonneg hS0 _) (pow_nonneg hS0 _))) (le_max_right _ _)) hiS hNonneg72
             (mul_nonneg (le_max_right _ _) (by positivity))
       _ = max C 0 * S ^ (M + j + r + 1) := by ring
@@ -378,12 +378,12 @@ theorem valuation_bound_from_analytic_charts : ValuationBoundFromAnalyticCharts 
       _ ≤ (v (A.σ b) ^ (c * M))⁻¹ * (v (A.σ b) ^ (c * M) * (v (P.w 1 l') ^ j * B ^ r * v (monomialVolumeRatio A a b) ^ M)) :=
           mul_le_mul' le_rfl h2
       _ = _ := inv_mul_cancel_left₀ hPowNe _
-  have hg : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun q : Fin A.N × Fin P.len × Fin (P.len + 1) => V q.1 ^ M * (P.w 1 q.2.1 ^ j * W q.2.2 ^ r)) =
+  have hg : normSq2 (φ.evalFamily fun q : Fin A.N × Fin P.len × Fin (P.len + 1) => V q.1 ^ M * (P.w 1 q.2.1 ^ j * W q.2.2 ^ r)) =
       (∑ b, (‖φ.val (V b)‖ ^ 2) ^ M) * ((∑ l, (‖φ.val (P.w 1 l)‖ ^ 2) ^ j) * ∑ p, (‖φ.val (W p)‖ ^ 2) ^ r) := by
-    have ev : (φ.mul_vec_eq_of_cm_fixed_torsion fun q : Fin A.N × Fin P.len × Fin (P.len + 1) => V q.1 ^ M * (P.w 1 q.2.1 ^ j * W q.2.2 ^ r)) =
+    have ev : (φ.evalFamily fun q : Fin A.N × Fin P.len × Fin (P.len + 1) => V q.1 ^ M * (P.w 1 q.2.1 ^ j * W q.2.2 ^ r)) =
         fun q => φ.val (V q.1) ^ M * (φ.val (P.w 1 q.2.1) ^ j * φ.val (W q.2.2) ^ r) := by
       funext q
-      simp only [ComplexPoint.mul_vec_eq_of_cm_fixed_torsion]
+      simp only [ComplexPoint.evalFamily]
       rw [val_mul39 (R.pow_mem (hS q.1).1 _) (R.mul_mem (R.pow_mem (hW2 1 _).1 _) (R.pow_mem (hWMem _) _)),
         val_mul39 (R.pow_mem (hW2 1 _).1 _) (R.pow_mem (hWMem _) _), val_pow_of_mem3 (hS q.1).1, val_pow_of_mem3 (hW2 1 _).1,
         val_pow_of_mem3 (hWMem _)]
@@ -395,9 +395,9 @@ theorem valuation_bound_from_analytic_charts : ValuationBoundFromAnalyticCharts 
   have hV1 := sum_pow_le_card_pow_mul_sum_pow (fun b : Fin A.N => ‖φ.val (V b)‖ ^ 2) (fun _ => sq_nonneg _) M
   have hSumPowJ := sum_pow_le_card_pow_mul_sum_pow (fun l : Fin P.len => ‖φ.val (P.w 1 l)‖ ^ 2) (fun _ => sq_nonneg _) j
   have hSumPowR := sum_pow_le_card_pow_mul_sum_pow (fun p : Fin (P.len + 1) => ‖φ.val (W p)‖ ^ 2) (fun _ => sq_nonneg _) r
-  have hNormVSum : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion V) = ∑ b, ‖φ.val (V b)‖ ^ 2 := rfl
-  have e1 : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 1)) = ∑ l, ‖φ.val (P.w 1 l)‖ ^ 2 := rfl
-  have hNormWSum : 1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4)) = ∑ p, ‖φ.val (W p)‖ ^ 2 := (hW φ).symm
+  have hNormVSum : normSq2 (φ.evalFamily V) = ∑ b, ‖φ.val (V b)‖ ^ 2 := rfl
+  have e1 : normSq2 (φ.evalFamily (P.w 1)) = ∑ l, ‖φ.val (P.w 1 l)‖ ^ 2 := rfl
+  have hNormWSum : 1 + normSq2 (φ.evalFamily (P.w 4)) = ∑ p, ‖φ.val (W p)‖ ^ 2 := (hW φ).symm
   have hhSqNonneg : 0 ≤ ‖h φ‖ ^ 2 := sq_nonneg _
   have hs : ‖h φ * φ.val (P.w 0 l ^ j * P.w 4 p ^ e * A.σ b ^ (c * M))‖ ^ 2 =
       ‖h φ‖ ^ 2 * ((‖φ.val (P.w 0 l)‖ ^ 2) ^ j * (‖φ.val (P.w 4 p)‖ ^ 2) ^ e * (‖φ.val (A.σ b)‖ ^ 2) ^ (c * M)) := by
@@ -410,17 +410,17 @@ theorem valuation_bound_from_analytic_charts : ValuationBoundFromAnalyticCharts 
   have hPosZero := (hpos 0 φ).le
   have hNonneg72 := (hpos 4 φ).le
   calc ‖h φ‖ ^ 2 * ((‖φ.val (P.w 0 l)‖ ^ 2) ^ j * (‖φ.val (P.w 4 p)‖ ^ 2) ^ e * (‖φ.val (A.σ b)‖ ^ 2) ^ (c * M))
-      ≤ ‖h φ‖ ^ 2 * (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 0)) ^ j * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4)) ^ e * (chartBound * (1 + normSq2 (U.p φ))) ^ (c * M)) := by
+      ≤ ‖h φ‖ ^ 2 * (normSq2 (φ.evalFamily (P.w 0)) ^ j * normSq2 (φ.evalFamily (P.w 4)) ^ e * (chartBound * (1 + normSq2 (U.p φ))) ^ (c * M)) := by
         refine mul_le_mul_of_nonneg_left (mul_le_mul (mul_le_mul
           (pow_le_pow_left₀ (sq_nonneg _) (norm_sq_eval_le_sq_norm _ _ φ) _)
           (pow_le_pow_left₀ (sq_nonneg _) (norm_sq_eval_le_sq_norm _ _ φ) _) (pow_nonneg (sq_nonneg _) _)
           (pow_nonneg hPosZero _)) (pow_le_pow_left₀ (sq_nonneg _) (hChartBound φ b) _) (pow_nonneg (sq_nonneg _) _)
           (mul_nonneg (pow_nonneg hPosZero _) (pow_nonneg hNonneg72 _))) hhSqNonneg
     _ = chartBound ^ (c * M) * (‖h φ‖ ^ 2 *
-          (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 0)) ^ j * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4)) ^ e * (1 + normSq2 (U.p φ)) ^ (c * M))) := by
+          (normSq2 (φ.evalFamily (P.w 0)) ^ j * normSq2 (φ.evalFamily (P.w 4)) ^ e * (1 + normSq2 (U.p φ)) ^ (c * M))) := by
         rw [mul_pow]; ring
     _ ≤ chartBound ^ (c * M) * (max C 0 *
-          (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion V) ^ M * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 1)) ^ j * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w 4))) ^ r)) :=
+          (normSq2 (φ.evalFamily V) ^ M * normSq2 (φ.evalFamily (P.w 1)) ^ j * (1 + normSq2 (φ.evalFamily (P.w 4))) ^ r)) :=
         mul_le_mul_of_nonneg_left (hNormBound φ hφ) (pow_nonneg hChartBoundNonneg _)
     _ ≤ chartBound ^ (c * M) * (max C 0 * (((Fintype.card (Fin A.N) : ℝ) ^ M * ∑ b, (‖φ.val (V b)‖ ^ 2) ^ M) *
           ((Fintype.card (Fin P.len) : ℝ) ^ j * ∑ l, (‖φ.val (P.w 1 l)‖ ^ 2) ^ j) *

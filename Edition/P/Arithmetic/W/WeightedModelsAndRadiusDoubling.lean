@@ -17,7 +17,7 @@ noncomputable section
 namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex shiftedStep nodeIntegralSupportData)
-open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scale3 (logT tOfScale etaOfScale invLogPow residueRatio)
 
 namespace weightedModelOfEstimates
 
@@ -90,9 +90,9 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   intro width_params_exist hWidthAux red lines hSectionMassDefect hSectionAux K A d C n j Q s _ _ _ 𝒮 ε₁ ε₂ D₁ D₂ U hA hW hj hQ hLogBound28 he₁
       he₂ hDFirst hDSecond
   obtain ⟨hT, hExponent6, hbe, -⟩ := hW.ok
-  have ht : 10 ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans hT
-  have hl : encoding_of_combined_input s ^ 20 ≤ s.lam := (pow_le_pow_right₀ (by linarith) hW.exponent).trans hExponent6
-  have t1 : (1 : ℝ) ≤ encoding_of_combined_input s := by linarith
+  have ht : 10 ^ 6 ≤ tOfScale s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans hT
+  have hl : tOfScale s ^ 20 ≤ s.lam := (pow_le_pow_right₀ (by linarith) hW.exponent).trans hExponent6
+  have t1 : (1 : ℝ) ≤ tOfScale s := by linarith
   have hLamLowerBound : 10 ^ 6 ≤ s.lam := ht.trans ((le_self_pow₀ t1 (by norm_num)).trans hl)
   have hw := ArithmeticCore.Scale3.eventually_scale_iff.1 ArithmeticCore.Scale3.eventually_unitIntervalModel s hW.ok
   have hApproxAtScale := ArithmeticCore.Scale3.eventually_scale_iff.1 (ArithmeticCore.Scale3.eventually_goodPrimeCount_pos (C₀ := 10) le_rfl) s hW.ok
@@ -100,13 +100,13 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
     (pow_le_pow_right₀ (by linarith) (by have := K.be_lower_bound; omega)).trans hbe
   have hLeSeventhPow : s.lam ≤ s.lam ^ 7 := le_self_pow₀ (by linarith) (by norm_num)
   have hIndexJ : 10 ^ 6 ≤ s.J := by linarith
-  have hk : ((ceilSeventhPower (encoding_of_combined_input s) + 2 : ℕ) : ℝ) ≤ s.lam := card_le_pow_two_of_fixed_squares ht hl
-  have hk' : (ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2 ≤ s.lam := by exact_mod_cast hk
-  have hSizeNonneg2 : (total_layout_size_le (encoding_of_combined_input s) : ℝ) = 2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2 := coe_total_weight _
-  have hSplitNonneg : (0 : ℝ) ≤ ceilSeventhPower (encoding_of_combined_input s) := Nat.cast_nonneg _
+  have hk : ((ceilSeventhPower (tOfScale s) + 2 : ℕ) : ℝ) ≤ s.lam := card_le_pow_two_of_fixed_squares ht hl
+  have hk' : (ceilSeventhPower (tOfScale s) : ℝ) + 2 ≤ s.lam := by exact_mod_cast hk
+  have hSizeNonneg2 : (total_layout_size_le (tOfScale s) : ℝ) = 2 + (ceilSeventhPower (tOfScale s) : ℝ) / 2 := coe_total_weight _
+  have hSplitNonneg : (0 : ℝ) ≤ ceilSeventhPower (tOfScale s) := Nat.cast_nonneg _
   have hlo : s.lam / 2 ≤ lo (etaOfScale s) s.lam := hw.lamLower
   have hLoLeLam : lo (etaOfScale s) s.lam ≤ s.lam := hw.lo_le
-  have hOneLeLayoutMulLo : 1 ≤ (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam := by rw [hSizeNonneg2]; nlinarith
+  have hOneLeLayoutMulLo : 1 ≤ (total_layout_size_le (tOfScale s) : ℝ) * lo (etaOfScale s) s.lam := by rw [hSizeNonneg2]; nlinarith
   obtain ⟨y, z, R, r, hR, hV, hDz, controlled_approx_of_same_point⟩ := hWidthAux U hA hW hj hDFirst hDSecond
   choose hf hz hIntegralZero hy hzy hCoeff3 using hV
   have hSumDLeJFourth : ∑ v, d.D (z v) ≤ s.J ^ 4 := hDz.trans (weighted_degree_sum_le_fourth_pow (by rw [hSizeNonneg2]; positivity)
@@ -114,7 +114,7 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   have hDistLe17 := red z R Q hf hz hA hW.ok hQ hk hR hLogBound28 hSumDLeJFourth
   obtain ⟨hFiberEstimate, hParam6⟩ := LevelStepLifting.integer_step_fiber_estimate hA hf hz hQ hIntegralZero
   obtain ⟨_, rfl, hScaleBound⟩ := ArithmeticCore.Scale3.eventually_generic_fiber_degree_le hA 2
-  have hSplitLeLamSq : ((ceilSeventhPower (encoding_of_combined_input s) + 2 : ℕ) : ℝ) ≤ s.lam ^ 2 :=
+  have hSplitLeLamSq : ((ceilSeventhPower (tOfScale s) + 2 : ℕ) : ℝ) ≤ s.lam ^ 2 :=
       hk.trans (le_self_pow₀ (by linarith) two_ne_zero)
   have hhf := ArithmeticCore.Scale3.eventually_scale_iff.1 hScaleBound s hW.ok (nodeIntegralSupportData z R hf hz) R Q hQ (fun _ => rfl)
       (fun _ => rfl) rfl hSplitLeLamSq hR
@@ -126,15 +126,15 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   have hε0 : 0 ≤ ε₁ + ε₂ := add_nonneg (LevelStepLifting.error_nonneg U.hApproxFirst hApproxAtScale)
       (LevelStepLifting.error_nonneg U.lift₂ hApproxAtScale)
   have hInvLogPowLeTenth : invLogPow s 5 ≤ 10⁻¹ := by
-    have h1 : (encoding_of_combined_input s)⁻¹ ≤ 10⁻¹ := inv_anti₀ (by norm_num) (by linarith)
+    have h1 : (tOfScale s)⁻¹ ≤ 10⁻¹ := inv_anti₀ (by norm_num) (by linarith)
     exact (pow_le_of_le_one (by positivity) (h1.trans (by norm_num)) (by norm_num)).trans h1
   have hti : s.invLambdaPow 1 ≤ 10⁻¹ := by
     rw [Sc.invLambdaPow, pow_one]
     exact inv_anti₀ (by norm_num) (by linarith)
   obtain ⟨p, hGrowthData, hGrowthAux⟩ := (controlled_approx_of_same_point.conj2 hDistLe17).exists_of_lt_one (by linarith) hApproxAtScale
   have hWidthParams := width_params_exist hW p
-  have hEpsSmall : ε₁ + ε₂ ≤ 2 * (encoding_of_combined_input s)⁻¹ ^ 5 := by
-    have hInvPow5 : invLogPow s 5 = (encoding_of_combined_input s)⁻¹ ^ 5 := rfl
+  have hEpsSmall : ε₁ + ε₂ ≤ 2 * (tOfScale s)⁻¹ ^ 5 := by
+    have hInvPow5 : invLogPow s 5 = (tOfScale s)⁻¹ ^ 5 := rfl
     linarith
   obtain ⟨hν, hParamsAux, hParamsBound⟩ := hSectionAux hWidthParams hj hε0 hEpsSmall
   have hLinesAux := (lines (𝒮 p) hWidthParams hj (U.exists_uniform_multiplier_of_lifts p)).2
@@ -151,8 +151,8 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
     have h2 : norm2 ((𝒮 p).pushforward (U.x p 0)) = lineNorm (etaOfScale s) s.lam j := (hLinesAux _).1
     rw [(reduce_firstMoment_and_norm p.1 (y 0)).2, hy 0] at h1
     linarith [hGrowthData 0]
-  have hS : ∑ v, norm2 (z v).centerByFirstMoment ≤ 2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) +
-      (2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2) * r := by
+  have hS : ∑ v, norm2 (z v).centerByFirstMoment ≤ 2 * ((ceilSeventhPower (tOfScale s) : ℝ) + 2) +
+      (2 + (ceilSeventhPower (tOfScale s) : ℝ) / 2) * r := by
     rw [← sum_two_add_weight_mul]
     refine Finset.sum_le_sum fun v _ => ?_
     have h1 : norm2 (z v).centerByFirstMoment ≤ dist (z v).centerByFirstMoment (exists_rounded_average v • y v) + norm2 (exists_rounded_average v • y v) :=
@@ -160,7 +160,7 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
     rw [normOf_smul, hy v] at h1
     linarith [hCoeff3 v]
   have hza : ∑ v, dist (A.reduceFiltration p.1 (z v)) (A.reduceFiltration p.1 (z v).centerByFirstMoment) ≤
-      2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) := by
+      2 * ((ceilSeventhPower (tOfScale s) : ℝ) + 2) := by
     refine (Finset.sum_le_sum (g := fun _ => (2 : ℝ)) fun v _ => ?_).trans_eq (by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring)
     rw [dist_comm]
@@ -181,32 +181,32 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   have hsa : ∑ v, norm2 (A.reduceFiltration p.1 (z v).centerByFirstMoment) = ∑ v, norm2 (z v).centerByFirstMoment :=
     Finset.sum_congr rfl fun v _ => (reduce_firstMoment_and_norm p.1 _).2
   rw [hsa] at hMassDefect
-  have hScaleCondition : normDefectBound (encoding_of_combined_input s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j)
+  have hScaleCondition : normDefectBound (tOfScale s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j)
       (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 6) (2 * 2) +
-      5 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) =
-      normDefectBound (encoding_of_combined_input s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j)
+      5 * ((ceilSeventhPower (tOfScale s) : ℝ) + 2) =
+      normDefectBound (tOfScale s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j)
           (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 6) 9 := by
     unfold normDefectBound
     ring
   have hdiff : ∑ v, norm2 (z v).centerByFirstMoment - norm2 h₀.centerByFirstMoment ≤
-      normDefectBound (encoding_of_combined_input s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j)
+      normDefectBound (tOfScale s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j)
           (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 6) 9 := by
     linarith
-  have hT : (0 : ℝ) ≤ total_layout_size_le (encoding_of_combined_input s) := by rw [hSizeNonneg2]; positivity
+  have hT : (0 : ℝ) ≤ total_layout_size_le (tOfScale s) := by rw [hSizeNonneg2]; positivity
   have hLoNonneg : 0 ≤ lo (etaOfScale s) s.lam := by linarith
-  have hX : ∑ v, norm2 (z v).centerByFirstMoment ≤ total_layout_size_le (encoding_of_combined_input s) *
+  have hX : ∑ v, norm2 (z v).centerByFirstMoment ≤ total_layout_size_le (tOfScale s) *
       (lineNorm (etaOfScale s) s.lam j + lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14) := by
     rw [hSizeNonneg2]
     have := weighted_sum_le_total_mul_add hSplitNonneg (show r ≤ lineNorm (etaOfScale s) s.lam j + lo (etaOfScale s) s.lam *
         (ε₁ + ε₂) + 5 by linarith)
     linarith
   have hEtaTermNonneg : 0 ≤ windowLogWidth (etaOfScale s) := by linarith [hw.hLowerLe, hw.pos]
-  have hRatioEq24 : (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam * residueRatio s =
-      total_layout_size_le (encoding_of_combined_input s) * ((1 + 3 / √(encoding_of_combined_input s)) * lo (etaOfScale s) s.lam ^ 2 * windowLogWidth (etaOfScale s)) := by
+  have hRatioEq24 : (total_layout_size_le (tOfScale s) : ℝ) * lo (etaOfScale s) s.lam * residueRatio s =
+      total_layout_size_le (tOfScale s) * ((1 + 3 / √(tOfScale s)) * lo (etaOfScale s) s.lam ^ 2 * windowLogWidth (etaOfScale s)) := by
     rw [ArithmeticCore.Scale3.residueRatio]
     ring
   have hfac : norm2 h₀.centerByFirstMoment * (∑ v, norm2 (z v).centerByFirstMoment - norm2 h₀.centerByFirstMoment) ≤
-      total_layout_size_le (encoding_of_combined_input s) * lo (etaOfScale s) s.lam * residueRatio s := by
+      total_layout_size_le (tOfScale s) * lo (etaOfScale s) s.lam * residueRatio s := by
     rw [hRatioEq24]
     refine mul_defect_le_of_scaled_bound dist_nonneg hT (by have := mul_nonneg hLoNonneg hε0; linarith) hX hdiff hParamsBound
         (by positivity)
@@ -216,13 +216,13 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
     exact add_two_mul_add_le_fourth_pow hk' hR (Nat.cast_nonneg _) (by linarith)
   · exact degree_le_weighted_budget le_rfl hDz hLogScaledFactor hOneLeLayoutMulLo (by linarith)
   · refine (controlled_approx_of_same_point.conj2 hDistLe17).mono (by linarith) fun q ⟨h₁, h₂⟩ => ?_
-    have hkp : ceilSeventhPower (encoding_of_combined_input s) + 2 ≤ (q.1 : ℕ) := by
+    have hkp : ceilSeventhPower (tOfScale s) + 2 ≤ (q.1 : ℕ) := by
       have : s.J ≤ s.J ^ 10 := le_self_pow₀ (by linarith) (by norm_num)
       exact_mod_cast hk.trans ((hLeSeventhPow.trans hLamPow).trans (this.trans q.2.1))
     have hc := LevelStepLifting.nodeIndex_cast_injective (AlgebraicClosure (ZMod q.1)) q.1 hkp
     rw [TowerTransport.pushforward_integer_family_operation _ hc]
     have h4 : ∑ v, dist (A.reduceFiltration q.1 (z v)) ((𝒮 q).pushforward (exists_rounded_average v • U.x q v)) ≤
-        2 * ((ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2) + (2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2) *
+        2 * ((ceilSeventhPower (tOfScale s) : ℝ) + 2) + (2 + (ceilSeventhPower (tOfScale s) : ℝ) / 2) *
             (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5) := by
       rw [← sum_two_add_weight_mul]
       refine Finset.sum_le_sum fun v _ => ?_
@@ -255,7 +255,7 @@ noncomputable section
 namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 open AuxiliaryTheory.PrimeCoordinates.LevelStepLifting (negatedNodeIndex shiftedStep)
-open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scale3 (logT tOfScale etaOfScale invLogPow residueRatio)
 
 namespace fiberApproxOfModelAndAverage
 
@@ -297,67 +297,67 @@ theorem approximate_fibre : fiberApproxOfModelAndAverage := by
   intro width_params_exist hSaturated hProjBound K A d C n j Q s _ _ _ 𝒮 ε₁ ε₂ D₁ D₂ U hA hW hWeightBound30 hj hQ hLogBound28 he₁ he₂ hDFirst hDSecond
   obtain ⟨h, hParam6, good⟩ := hSaturated U hA hW hj hQ hLogBound28 he₁ he₂ hDFirst hDSecond
   obtain ⟨hT, hExponent6, -, -⟩ := hW.ok
-  have ht : 10 ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans hT
-  have hl : encoding_of_combined_input s ^ 20 ≤ s.lam := (pow_le_pow_right₀ (by linarith) hW.exponent).trans hExponent6
+  have ht : 10 ^ 6 ≤ tOfScale s := (ArithmeticCore.Scale3.le_T_of_le_million le_rfl).trans hT
+  have hl : tOfScale s ^ 20 ≤ s.lam := (pow_le_pow_right₀ (by linarith) hW.exponent).trans hExponent6
   have hLamOne : 1 ≤ s.lam := (one_le_pow₀ (by linarith)).trans hl
   have hL : s.lam / 2 ≤ lo (etaOfScale s) s.lam := half_le_lo (by linarith) (by linarith)
-  have hTwoLe : (2 : ℝ) ≤ total_layout_size_le (encoding_of_combined_input s) := by
-    exact_mod_cast (le_self_add : (2 : ℝ≥0) ≤ 2 + ceilSeventhPower (encoding_of_combined_input s) / 2)
+  have hTwoLe : (2 : ℝ) ≤ total_layout_size_le (tOfScale s) := by
+    exact_mod_cast (le_self_add : (2 : ℝ≥0) ≤ 2 + ceilSeventhPower (tOfScale s) / 2)
   have hLoPos : (0 : ℝ) < lo (etaOfScale s) s.lam := by linarith
-  have hOneLeProd : 1 ≤ (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam := by nlinarith
-  have coe : (((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹ : ℝ≥0) : ℝ) =
-      ((total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam)⁻¹ := by
+  have hOneLeProd : 1 ≤ (total_layout_size_le (tOfScale s) : ℝ) * lo (etaOfScale s) s.lam := by nlinarith
+  have coe : (((total_layout_size_le (tOfScale s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹ : ℝ≥0) : ℝ) =
+      ((total_layout_size_le (tOfScale s) : ℝ) * lo (etaOfScale s) s.lam)⁻¹ := by
     rw [NNReal.coe_inv, NNReal.coe_mul, lowerScaleNN, Real.coe_toNNReal _ hLoPos.le]
-  have hProdNe : total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam ≠ 0 := by
+  have hProdNe : total_layout_size_le (tOfScale s) * lowerScaleNN (etaOfScale s) s.lam ≠ 0 := by
     intro h0
     have := congrArg ((↑) : ℝ≥0 → ℝ) h0
     rw [NNReal.coe_mul, lowerScaleNN, Real.coe_toNNReal _ hLoPos.le, NNReal.coe_zero] at this
     linarith
-  refine ⟨(total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹ • h,
-    (hParam6.smul hA (total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹).mono ?_ ?_, good.mono le_rfl fun p hp => ?_⟩
+  refine ⟨(total_layout_size_le (tOfScale s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹ • h,
+    (hParam6.smul hA (total_layout_size_le (tOfScale s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹).mono ?_ ?_, good.mono le_rfl fun p hp => ?_⟩
   · rw [coe]
     exact mul_le_of_le_one_left (by positivity) (inv_le_one_of_one_le₀ hOneLeProd)
   · rw [coe, ← mul_assoc, inv_mul_cancel₀ (by linarith), one_mul]
   · have tr := hProjBound (𝒮 p) (Q : ℤ) (width_params_exist hW p) (hWeightBound30 p) hj (U.exists_uniform_multiplier_of_lifts p)
-    have hSizeNonneg2 : total_layout_size_le (encoding_of_combined_input s) ≠ 0 := by
+    have hSizeNonneg2 : total_layout_size_le (tOfScale s) ≠ 0 := by
       intro h0
       rw [h0, NNReal.coe_zero] at hTwoLe
       linarith
-    set Z := fiberInterpInt p.1 (negatedNodeIndex (ceilSeventhPower (encoding_of_combined_input s) + 2)) (fun v => exists_rounded_average v • U.x p v) Q
+    set Z := fiberInterpInt p.1 (negatedNodeIndex (ceilSeventhPower (tOfScale s) + 2)) (fun v => exists_rounded_average v • U.x p v) Q
     set b := (𝒮 p).T.interpolated j 1 (linearCombo (U.E₁ p) (U.E₂ p) Q) ⊞₂ (𝒮 p).T.G j (U.E₂ p)
-    have e0 : total_layout_size_le (encoding_of_combined_input s) • joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q =
-        (total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b := by
+    have e0 : total_layout_size_le (tOfScale s) • joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q =
+        (total_layout_size_le (tOfScale s) * lowerScaleNN (etaOfScale s) s.lam) • b := by
       rw [← smul_smul]
       rfl
-    have e1 : (𝒮 p).pushforward b = (total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹ • (𝒮 p).pushforward
-        ((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b) := by
+    have e1 : (𝒮 p).pushforward b = (total_layout_size_le (tOfScale s) * lowerScaleNN (etaOfScale s) s.lam)⁻¹ • (𝒮 p).pushforward
+        ((total_layout_size_le (tOfScale s) * lowerScaleNN (etaOfScale s) s.lam) • b) := by
       rw [TowerTransport.pushforward_smul, smul_smul, inv_mul_cancel₀ hProdNe, one_smul]
-    have d2 : dist ((𝒮 p).pushforward Z) ((𝒮 p).pushforward ((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b)) ≤
-        total_layout_size_le (encoding_of_combined_input s) * (3 * lo (etaOfScale s) s.lam * (inductionError (encoding_of_combined_input s) + (encoding_of_combined_input s)⁻¹ ^ 8)) := by
+    have d2 : dist ((𝒮 p).pushforward Z) ((𝒮 p).pushforward ((total_layout_size_le (tOfScale s) * lowerScaleNN (etaOfScale s) s.lam) • b)) ≤
+        total_layout_size_le (tOfScale s) * (3 * lo (etaOfScale s) s.lam * (inductionError (tOfScale s) + (tOfScale s)⁻¹ ^ 8)) := by
       rw [← e0, TowerTransport.dist_pushforward]
-      calc dist Z _ = dist (total_layout_size_le (encoding_of_combined_input s) • (total_layout_size_le (encoding_of_combined_input s))⁻¹ • Z)
-            (total_layout_size_le (encoding_of_combined_input s) • joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q) := by
+      calc dist Z _ = dist (total_layout_size_le (tOfScale s) • (total_layout_size_le (tOfScale s))⁻¹ • Z)
+            (total_layout_size_le (tOfScale s) • joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q) := by
             rw [smul_smul, mul_inv_cancel₀ hSizeNonneg2, one_smul]
-        _ = total_layout_size_le (encoding_of_combined_input s) * dist ((total_layout_size_le (encoding_of_combined_input s))⁻¹ • Z) (joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q) :=
+        _ = total_layout_size_le (tOfScale s) * dist ((total_layout_size_le (tOfScale s))⁻¹ • Z) (joinedRays (𝒮 p).T j (U.E₁ p) (U.E₂ p) Q) :=
             MetricCone.dist_smul_smul _ _ _
         _ ≤ _ := by gcongr; exact tr
     have key := normalization_error_le_half ht hl
-    have hEtaEq : etaOfScale s = (encoding_of_combined_input s)⁻¹ ^ 2 := rfl
+    have hEtaEq : etaOfScale s = (tOfScale s)⁻¹ ^ 2 := rfl
     rw [← hEtaEq] at key
     rw [ArithmeticModel.reduce_smul, e1, MetricCone.dist_smul_smul, coe]
     have hShiftDistTriangle := dist_triangle (A.reduceFiltration p.1 h) ((𝒮 p).pushforward Z)
-        ((𝒮 p).pushforward ((total_layout_size_le (encoding_of_combined_input s) * lowerScaleNN (etaOfScale s) s.lam) • b))
+        ((𝒮 p).pushforward ((total_layout_size_le (tOfScale s) * lowerScaleNN (etaOfScale s) s.lam) • b))
     rw [inv_mul_le_iff₀ (by linarith)]
     have hFourteen : 14 = lo (etaOfScale s) s.lam * (14 / lo (etaOfScale s) s.lam) := by field_simp
-    have hLayoutSizePos : (0 : ℝ) < total_layout_size_le (encoding_of_combined_input s) := by linarith
-    have hsum : dist (A.reduceFiltration p.1 h) ((𝒮 p).pushforward Z) + total_layout_size_le (encoding_of_combined_input s) *
-        (3 * lo (etaOfScale s) s.lam * (inductionError (encoding_of_combined_input s) + (encoding_of_combined_input s)⁻¹ ^ 8)) ≤
-        (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam * (ε₁ + ε₂ + 7 / 2 * inductionError (encoding_of_combined_input s)) := by
+    have hLayoutSizePos : (0 : ℝ) < total_layout_size_le (tOfScale s) := by linarith
+    have hsum : dist (A.reduceFiltration p.1 h) ((𝒮 p).pushforward Z) + total_layout_size_le (tOfScale s) *
+        (3 * lo (etaOfScale s) s.lam * (inductionError (tOfScale s) + (tOfScale s)⁻¹ ^ 8)) ≤
+        (total_layout_size_le (tOfScale s) : ℝ) * lo (etaOfScale s) s.lam * (ε₁ + ε₂ + 7 / 2 * inductionError (tOfScale s)) := by
       have hp' : dist (A.reduceFiltration p.1 h) ((𝒮 p).pushforward Z) ≤
-          total_layout_size_le (encoding_of_combined_input s) * (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14) := hp
+          total_layout_size_le (tOfScale s) * (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14) := hp
       rw [hFourteen] at hp'
-      have : (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam * (14 / lo (etaOfScale s) s.lam + 3 * (encoding_of_combined_input s)⁻¹ ^ 8) ≤
-          (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam * (inductionError (encoding_of_combined_input s) / 2) := by gcongr
+      have : (total_layout_size_le (tOfScale s) : ℝ) * lo (etaOfScale s) s.lam * (14 / lo (etaOfScale s) s.lam + 3 * (tOfScale s)⁻¹ ^ 8) ≤
+          (total_layout_size_le (tOfScale s) : ℝ) * lo (etaOfScale s) s.lam * (inductionError (tOfScale s) / 2) := by gcongr
       nlinarith
     linarith
 
@@ -374,7 +374,7 @@ open scoped NNReal BigOperators
 noncomputable section
 namespace ArithmeticCore.E.Lifting6
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.LevelStepLifting MetricCone
-open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale invLogPow residueRatio)
+open ArithmeticCore.Scale3 (logT tOfScale etaOfScale invLogPow residueRatio)
 
 private theorem inv_pow_six_le_induction_error {t : ℝ} (ht : 1 ≤ t) : t⁻¹ ^ 6 ≤ inductionError t := by
   have h₀ : 0 < t := by linarith
@@ -415,13 +415,13 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
   have m₀ : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have one : (fun p => (𝒮 p).T.interpolated j 1) = fun p => (𝒮 p).T.G (j + 1) := funext fun p => levelStep_one _ j
   have zero : ∀ p, (𝒮 p).T.interpolated j 0 = (𝒮 p).T.G j := fun p => by funext E; simp [TowerConstants2.interpolated, geodesicPoint]
-  set k := ceilSeventhPower (encoding_of_combined_input s) + 2 with hk
+  set k := ceilSeventhPower (tOfScale s) + 2 with hk
   have hShiftedEstimate := centeredCoord_nearly_uniform (J := s.J) (z := z / 2 + s.logSizeBound n 10) (by linarith) (by linarith) 0
   have sY := centeredCoord_nearly_uniform (J := s.J) (z := z - Real.log (halfExpFloor z)) (by linarith) (by linarith) 1
   obtain ⟨hSupport, hg, hSupportAux⟩ := hApproxAtN z 0 1 hz fun h => zero_ne_one (congrArg Prod.snd h)
   have hKLeLam : (k : ℝ) ≤ s.lam := by
-    have := Nat.ceil_lt_add_one (show 0 ≤ encoding_of_combined_input s ^ 7 by positivity)
-    have h7 : (1 : ℝ) ≤ encoding_of_combined_input s ^ 7 := one_le_pow₀ (by linarith)
+    have := Nat.ceil_lt_add_one (show 0 ≤ tOfScale s ^ 7 by positivity)
+    have h7 : (1 : ℝ) ≤ tOfScale s ^ 7 := one_le_pow₀ (by linarith)
     simp only [hk, ceilSeventhPower, Nat.cast_add, Nat.cast_ofNat]
     linarith
   choose g hg using fun v : Fin k => hg (negatedNodeIndex k v) (by
@@ -437,18 +437,18 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
       ⟨_, _, hShiftedEstimate.isLocal, sY.isLocal, y₁, y₂, r₁, r₂, one ▸ l₁, l₂, g, E₁, E₂,
     exists_uniform_multiplier_of_lifts, fun p v => line_pair_approx_of_rename_error (by linarith) (exists_uniform_multiplier_of_lifts p) (controlled_approx_of_same_point p) (hg v)⟩
   obtain ⟨w, hParam6, hDistLe17⟩ := fibre (Q := halfExpFloor z) U hA wide hWeightBound30 hj hQ (by linarith) hε₁ hε₂ hDFirst hDSecond
-  have t1 : 1 ≤ encoding_of_combined_input s := by linarith
+  have t1 : 1 ≤ tOfScale s := by linarith
   have hFirstAtT := inv_pow_six_le_induction_error t1
   have hSecondAtT := induction_error_le_inv_pow_five t1
-  have hInvPow5 : (encoding_of_combined_input s)⁻¹ ^ 5 ≤ 1 / 16 := by
-    have : (encoding_of_combined_input s)⁻¹ ≤ 16⁻¹ := by gcongr
-    calc (encoding_of_combined_input s)⁻¹ ^ 5 ≤ (encoding_of_combined_input s)⁻¹ := pow_le_of_le_one (by positivity) (by linarith) (by norm_num)
+  have hInvPow5 : (tOfScale s)⁻¹ ^ 5 ≤ 1 / 16 := by
+    have : (tOfScale s)⁻¹ ≤ 16⁻¹ := by gcongr
+    calc (tOfScale s)⁻¹ ^ 5 ≤ (tOfScale s)⁻¹ := pow_le_of_le_one (by positivity) (by linarith) (by norm_num)
       _ ≤ 1 / 16 := by linarith
-  have hEightMulLeErrorRate : 8 * s.invLambdaPow 1 ≤ inductionError (encoding_of_combined_input s) := hti.trans hFirstAtT
+  have hEightMulLeErrorRate : 8 * s.invLambdaPow 1 ≤ inductionError (tOfScale s) := hti.trans hFirstAtT
   have hLogFloorProductBound : residueRatio s * Real.log (halfExpFloor z) ≤ s.lam * s.J :=
     mul_le_mul hRatioEq24 (by linarith) (Real.log_natCast_nonneg _) (by linarith)
   have hPosOne := pos 1
-  have hfin := hEven3 𝒮 j 1 z _ _ (ε₁ + ε₂ + 4 * inductionError (encoding_of_combined_input s)) _ _ w _ hj m₁
+  have hfin := hEven3 𝒮 j 1 z _ _ (ε₁ + ε₂ + 4 * inductionError (tOfScale s)) _ _ w _ hj m₁
       (by linarith) hSupport hParam6 ?_ hDistLe17 hu
     (by linarith) (by linarith) ?_
   · rw [one] at hfin
@@ -460,7 +460,7 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
     have h₅ : s.lam * s.J ≤ s.J ^ 2 / 2 := by nlinarith
     have h₆ : s.J ≤ s.J ^ 2 / 2 := by nlinarith
     linarith
-  · have : invLogPow s 5 = (encoding_of_combined_input s)⁻¹ ^ 5 := rfl
+  · have : invLogPow s 5 = (tOfScale s)⁻¹ ^ 5 := rfl
     linarith
 
 end ArithmeticCore.E.Lifting6

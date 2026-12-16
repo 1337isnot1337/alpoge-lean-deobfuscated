@@ -28,12 +28,12 @@ theorem exists_padic_embedding_above (w : FinitePlace6 K) : Nonempty (Coordinate
     have h4 := h3.eq_of_le (Ideal.IsPrime.under ℤ R).ne_top
       ((Ideal.span_singleton_le_iff_mem _).2 (by simpa [Ideal.mem_comap] using hPMem))
     rw [← Ideal.mem_span_singleton, h4, Ideal.mem_comap, eq_intCast]
-  have m1 : (p : 𝓞 AlgNumbers) ∈ PadicPrimeIdeal.hundred_le_lam e := by
+  have m1 : (p : 𝓞 AlgNumbers) ∈ PadicPrimeIdeal.padicPrimeIdeal e := by
     change ‖e ((p : 𝓞 AlgNumbers) : AlgNumbers)‖ < 1
     rw [show ((p : 𝓞 AlgNumbers) : AlgNumbers) = p from map_natCast (algebraMap (𝓞 AlgNumbers) AlgNumbers) p, map_natCast,
       ArithmeticAuxiliaries.norm_nat_cast_lt_one_iff_dvd]
   have hpMem : (p : 𝓞 AlgNumbers) ∈ Q := by rwa [← h2, Ideal.mem_comap, map_natCast] at hPrime
-  obtain ⟨g, hg⟩ := hTwoLeC.exists_galois_conj_of_under_eq ℚ (PadicPrimeIdeal.hundred_le_lam e) Q (Ideal.ext fun x => by
+  obtain ⟨g, hg⟩ := hTwoLeC.exists_galois_conj_of_under_eq ℚ (PadicPrimeIdeal.padicPrimeIdeal e) Q (Ideal.ext fun x => by
     obtain ⟨n, rfl⟩ := Rat.ringOfIntegersEquiv.symm.surjective x
     rw [Ideal.mem_comap, Ideal.mem_comap, eq_intCast, map_intCast, key _ inferInstance m1,
       key _ h1.isPrime hpMem])

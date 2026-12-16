@@ -118,13 +118,13 @@ theorem log_forms_reduction : LogFormsReduction := by
     obtain ⟨hAdmissible, ht⟩ := admissible_scale_and_mem_of_generators_mem A _ R hu
     have hBaseRelation := hFormAux k K (n + 1) d c y A R U hinj hy0 hy1 hc hAdmissible hU
     obtain ⟨N, hNSpec, T, hcov, hdisc⟩ := hConstruction k K (n + 1) d c y A R U hinj hy0 hy1 hc hAdmissible hU
-    have hClassBound := hClassFormBounds (n + 1) d N c (ComplexPoint R) U (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) (A.lossWeight U c) T _ _ hU.regular8 hBaseRelation.1
+    have hClassBound := hClassFormBounds (n + 1) d N c (ComplexPoint R) U (ComplexPoint.evalFamily y) (A.lossWeight U c) T _ _ hU.regular8 hBaseRelation.1
       (hBaseRelation.2 N hNSpec T hcov hdisc)
     have hindep := (hAuxData k K (n + 1) R U A.affineCoordinates3 (y ∘ indexMap) A.D hU (fun i => (hAdmissible.2.1 _).1) hDetNeZero ht).1
     obtain ⟨s, e', hs, hdom⟩ := hGrowth k K d (n + 1 + 1) y (A.w ∘ A.o) hy1 halg
     have hDenomPos : 0 < e' * (⌈ε⁻¹⌉₊ + 1) + 1 := Nat.succ_pos _
     have hLeDenom : e' ≤ e' * (⌈ε⁻¹⌉₊ + 1) + 1 := by nlinarith
-    have hPosResult := hPos n d (ComplexPoint R) U (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) (A.lossWeight U c) indexMap hU.regular8 hU.clopen.isOpen hBaseRelation.1 hindep
+    have hPosResult := hPos n d (ComplexPoint R) U (ComplexPoint.evalFamily y) (A.lossWeight U c) indexMap hU.regular8 hU.clopen.isOpen hBaseRelation.1 hindep
       hClassBound ((e' * (⌈ε⁻¹⌉₊ + 1) + 1 : ℕ) : ℝ)⁻¹ (by positivity)
     obtain ⟨e, f, he, hf, hScaledEq2⟩ := hFormHeight k K (n + 1) d c y A R U hinj hy0 hy1 hc hAdmissible hU _ hDenomPos hPosResult
     obtain ⟨cc, hcc, hlv⟩ := ((hDerivationAux k K (n + 1)).2 A.D).2.2 D

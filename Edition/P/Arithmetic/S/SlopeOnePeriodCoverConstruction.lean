@@ -153,8 +153,8 @@ theorem lift_mem_C {t : ℕ} (hCE : RootConstraintExpansion) (hAuxExists2 : auxi
     (hρ : c.ρ = RelationIndex3.constraintPolynomial) (hw : c.w = lossWeight (clippedFloor t))
     (hΛ : ∀ f, c.Λ f = X (.inr (f, 2)) ^ depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)))
     (hLamLowerBound : ∀ f, c.lam f = depthScaledWeightBound (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) * f.lossWeight 2)
-    (hμ : ∀ f, c.μ f = fun _ => X (.inr (f, 0)) ^ f.auxiliary_structure_of_components (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)))
-    (hMuEq6 : ∀ f, c.mu f = fun _ => f.auxiliary_structure_of_components (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) * f.lossWeight 0)
+    (hμ : ∀ f, c.μ f = fun _ => X (.inr (f, 0)) ^ f.multiplicityExponent (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)))
+    (hMuEq6 : ∀ f, c.mu f = fun _ => f.multiplicityExponent (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t)) * f.lossWeight 0)
     (hUseUniv : ∀ f, c.use f = Finset.univ) (hE : c.E = auxiliaryDegreeAllowance (rootAuxiliaryOffset 3) (certificateLevel t) (certificateDepth 3 (certificateLevel t))) :
     ∀ (p : ℕ) [Fact p.Prime], certificateWeightBound t < p →
       ∃ (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ certificateWeightBound t ∧
@@ -271,7 +271,7 @@ theorem period_cover_reduction : PeriodCoverReduction := by
       exact ⟨coeffTriple, hF, fun v hMemFilter7 hc => hWitness v (Finset.mem_filter.2 ⟨hMemFilter7, hc⟩), fun h => by simp at h⟩
   choose tt hF hfin hinf using hRelExists
   set z : Constraint r → 𝓞 F := Sum.elim ![a, b] fun q => tt q.1 q.2 with hzDef2
-  set g : RelationIndex3 r → ℕ := fun f => f.auxiliary_structure_of_components s l m with hgDef2
+  set g : RelationIndex3 r → ℕ := fun f => f.multiplicityExponent s l m with hgDef2
   set placeGap : InfinitePlace F → ℝ := fun v => θ - Real.log (v ((joinedRays (j' v) a b : 𝓞 F) : F)) with hEvalDef4
   set V : InfinitePlace F → ℝ := fun v => g ((j' v, none) : RelationIndex3 r) * placeGap v / r - 2 * r * C with hVDef2
   have hNuNonneg : 0 ≤ ν := by linarith

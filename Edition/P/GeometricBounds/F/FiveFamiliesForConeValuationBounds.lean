@@ -25,7 +25,7 @@ structure RepresentsUpperLevels (K : Type) where
 namespace RepresentsUpperLevels
 variable (P : RepresentsUpperLevels K) {R : Subalgebra k K}
 
-def logNormSq (i : Fin 5) (φ : ComplexPoint R) : ℝ := Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (P.w i)))
+def logNormSq (i : Fin 5) (φ : ComplexPoint R) : ℝ := Real.log (normSq2 (φ.evalFamily (P.w i)))
 def ψ : ComplexPoint R → ℝ := (P.m : ℝ)⁻¹ • (P.logNormSq 0 - P.logNormSq 1)
 def θ : ComplexPoint R → ℝ := P.logNormSq 2 - P.logNormSq 3
 

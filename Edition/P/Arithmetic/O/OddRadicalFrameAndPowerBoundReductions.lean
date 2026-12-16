@@ -34,7 +34,7 @@ def BoundedNumberFieldZero (G : ℕ → ℕ) : Prop := ∀ (g : ℕ) (h : ℝ) (
       ∀ i, logHeight₁ (u i) ≤ G g * (1 + h)
 end Auxiliary69
 
-def deriv_le_of_monomial_bound (s : Fin 4 → ℤ) : ℕ :=
+def radicalOfValuationsBelowSeven (s : Fin 4 → ℤ) : ℕ :=
   ((∏ i, s i).natAbs.primeFactors.filter fun l : ℕ => ∃ i, (l : ℤ) ∣ s i ∧ ¬ (l : ℤ) ^ 7 ∣ s i).prod id
 def quadraticDegreeBound (n : ℕ) : ℕ := 84 * (n ^ 2 + n + 1)
 def auxDegreeBound3 (n : ℕ) : ℕ := (9 * n) ^ 7
@@ -43,7 +43,7 @@ def scaledGrowthBound (G : ℕ → ℕ) (n : ℕ) : ℕ := G (auxDegreeBound3 n 
 def bound (k n : ℕ) (G : ℕ → ℕ) (ρ : ℕ → ℕ → ℕ → ℕ) : ℕ :=
   (k + 2 + (Finset.range (6 * n ^ 2 + 1)).sup fun d => ρ d (coeffHeightBound2 n) (2 * quadraticDegreeBound n)) ^ (4 * quadraticDegreeBound n) * 2 ^ (scaledGrowthBound G n + auxDegreeBound3 n) ^ 7
 def HeightBoundStatement2 (e K G : ℕ → ℕ) (ρ : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ s : Fin 4 → ℤ, NondegenerateZeroSum s → Finset.univ.gcd s = 1 →
-  Odd (deriv_le_of_monomial_bound s) → ∀ i, (s i).natAbs ≤ bound (K 3) ((e 3 + 3) ^ 3) G ρ * deriv_le_of_monomial_bound s ^ (2 * quadraticDegreeBound ((e 3 + 3) ^ 3))
+  Odd (radicalOfValuationsBelowSeven s) → ∀ i, (s i).natAbs ≤ bound (K 3) ((e 3 + 3) ^ 3) G ρ * radicalOfValuationsBelowSeven s ^ (2 * quadraticDegreeBound ((e 3 + 3) ^ 3))
 
 def OddCoefficientPowerBound (e K G : ℕ → ℕ) (ρ : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ (c x : Fin 4 → ℤ) (k : Fin 4 → ℕ), (∀ i, Odd (c i)) →
   (∀ i, 7 ≤ k i) → NondegenerateZeroSum (fun i => c i * x i ^ k i) → Finset.univ.gcd x = 1 → ∀ i, (x i ^ k i).natAbs ≤
@@ -98,10 +98,10 @@ def ExistsSmallCoverPolynomial : Prop := ∀ n Ψ c s a b d, Frame n Ψ c s a b 
 def ChartModelExists : Prop := ∀ n Ψ c f s a b d, Frame n Ψ c s a b d → SingularRootsCondition n Ψ c f → homogeneousEval3 f a b ≠ 0 →
   ∃ (L : Type) (_ : Field L) (_ : Algebra ℚ L) (x y : L), ChartModel Ψ a b d L x y
 def OddRadicalCubicSupportExclusion : Prop := ∀ n Ψ c s a b d (L : Type) [Field L] [Algebra ℚ L] (x y t z : L) (p : Polynomial ℚ),
-  Frame n Ψ c s a b d → Odd (deriv_le_of_monomial_bound s) → ChartModel Ψ a b d L x y → Squarefree p → p.natDegree = 3 → QuadraticPolynomialModel p t z →
+  Frame n Ψ c s a b d → Odd (radicalOfValuationsBelowSeven s) → ChartModel Ψ a b d L x y → Squarefree p → p.natDegree = 3 → QuadraticPolynomialModel p t z →
   ¬ NormalizedOrdersIn (fourLinearForms c 1 x y) fun _ => {e | e = 0 ∨ 7 ≤ e}
 def ApproximationDichotomy : Prop := ∀ n Ψ c f s a b d (L : Type) [Field L] [Algebra ℚ L] (x y : L), Frame n Ψ c s a b d →
-  Odd (deriv_le_of_monomial_bound s) → SingularRootsCondition n Ψ c f → ChartModel Ψ a b d L x y → PlaceCountInequality Ψ c f x y
+  Odd (radicalOfValuationsBelowSeven s) → SingularRootsCondition n Ψ c f → ChartModel Ψ a b d L x y → PlaceCountInequality Ψ c f x y
 def GrowthParametersOfFewOptimal : Prop := ∀ n Ψ c f s a b d (L : Type) [Field L] [Algebra ℚ L] (x y : L), Frame n Ψ c s a b d →
   SingularRootsCondition n Ψ c f → ChartModel Ψ a b d L x y → PlaceCountInequality Ψ c f x y → ExistsIntegralCertificate n Ψ c f ℚ fun _ => True
 def BoundedGrowthParameterDescent : Prop := ∀ G n Ψ c f s a b d, BoundedNumberFieldZero G → Frame n Ψ c s a b d → SingularRootsCondition n Ψ c f →
@@ -112,7 +112,7 @@ def FrameCountHeightInequality : Prop := ∀ n (J : ℕ) Ψ c f s a b d (F : Typ
   a = g * a' → b = g * b' → IsCoprime a' b' → homogeneousEval3 f a' b' ≠ 0 →
   max a'.natAbs b'.natAbs ≤ 2 ^ (J + auxDegreeBound3 n) ^ 3 ∨
     radical2 (homogeneousEval3 f a' b').natAbs ^ quadraticDegreeBound n * max a'.natAbs b'.natAbs ^ (2 * quadraticDegreeBound n + 1) ≤
-      deriv_le_of_monomial_bound s ^ quadraticDegreeBound n * 2 ^ (J + auxDegreeBound3 n) ^ 6 * max a'.natAbs b'.natAbs ^ (quadraticDegreeBound n * f.natDegree)
+      radicalOfValuationsBelowSeven s ^ quadraticDegreeBound n * 2 ^ (J + auxDegreeBound3 n) ^ 6 * max a'.natAbs b'.natAbs ^ (quadraticDegreeBound n * f.natDegree)
 def FrameHeightBounds : Prop := ∀ n Ψ c s a b d (g a' b' : ℤ), Frame n Ψ c s a b d → a = g * a' → b = g * b' →
   ∀ i, (s i).natAbs ≤ 2 ^ (3 * n + 2) * max a'.natAbs b'.natAbs
 

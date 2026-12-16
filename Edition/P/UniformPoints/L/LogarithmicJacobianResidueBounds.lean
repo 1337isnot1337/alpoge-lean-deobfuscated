@@ -178,7 +178,7 @@ theorem bound_log_derivative_det_mul_uniformizer [Fintype ρ] [DecidableEq ρ] (
   have r := valuation_det_mul_prod_le_of_row_expansion O M (Matrix.of fun a b => E a (t b)) (fun l b => D l (z b) / z b) (Pi.mulSingle i (t i)) a (fun j b => by
     rw [e, show E j (z b) = _ from chain_of_normal f'.dual (AlgHom.id k K) (E j) (z b), Finset.sum_div]
     exact Finset.sum_congr rfl fun l _ => mul_div_assoc _ _ _) fun l b => by
-      rw [← mul_div_assoc, TranscendenceHeights.W.coordWeight (z0 b)]
+      rw [← mul_div_assoc, TranscendenceHeights.W.div_mem_iff_valuation_le_of_ne_zero (z0 b)]
       refine (JacobianValuationBounds.W.derivation_mem_and_valuation_le left_supplement_of_base dvr_of_transcendence_center shiftDerivation f.fg d ((Pi.mulSingle i (t i) : σ → K) l • D l) fun j n => ?_).2 _ q.1 q.2.1 ?_ _
       · by_cases x : l = j <;> simp [f'.dual, x, n]
       · by_cases x : l = i <;> simp [f'.dual, x, q.1]

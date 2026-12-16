@@ -44,9 +44,9 @@ end CyclotomicFrobenius
 
 theorem sum_char_mul_frobenius_share_eq (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) {p : ℕ}
     (hp : p.Prime) (hPNotDvd : ¬ p ∣ N) (hd : ¬ (p : ℤ) ∣ discr (CyclotomicField N ℚ)) :
-    ∑ c, logInner_congr_of_prod_eq N χ c * (frobeniusShare (CyclotomicField N ℚ) c p : ℂ) = χ p := by
+    ∑ c, dirichletValueOnGalois N χ c * (frobeniusShare (CyclotomicField N ℚ) c p : ℂ) = χ p := by
   classical
-  have key : ∀ c, logInner_congr_of_prod_eq N χ c * (frobeniusShare (CyclotomicField N ℚ) c p : ℂ) =
+  have key : ∀ c, dirichletValueOnGalois N χ c * (frobeniusShare (CyclotomicField N ℚ) c p : ℂ) =
       χ p * (frobeniusShare (CyclotomicField N ℚ) c p : ℂ) := by
     intro c
     by_cases h : frobeniusShare (CyclotomicField N ℚ) c p = 0
@@ -59,7 +59,7 @@ theorem sum_char_mul_frobenius_share_eq (N : ℕ) [NeZero N] (χ : DirichletChar
         simp only [frobeniusShare, hp, hd, not_false_eq_true, and_self, ↓reduceIte, h0,
           Nat.cast_zero, zero_div]
       obtain ⟨⟨P, hP, hc⟩⟩ := (Nat.card_ne_zero.mp h0).1
-      rw [logInner_congr_of_prod_eq, CyclotomicFrobenius.cyclotomic_frobenius_eq_prime_mod N hPNotDvd c hP hc]
+      rw [dirichletValueOnGalois, CyclotomicFrobenius.cyclotomic_frobenius_eq_prime_mod N hPNotDvd c hP hc]
   rw [Finset.sum_congr rfl fun c _ => key c, ← Finset.mul_sum, ← Complex.ofReal_sum,
     sum_frobeniusShare_eq_one (CyclotomicField N ℚ) hp hd, Complex.ofReal_one, mul_one]
 

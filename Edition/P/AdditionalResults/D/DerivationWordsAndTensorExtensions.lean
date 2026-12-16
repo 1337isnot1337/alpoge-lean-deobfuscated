@@ -76,7 +76,7 @@ def RelativeDerivation.ratio_scalar_descends (h : boundedStrip κ E ⊆ H) (δ :
   toFun := δ.f
   map_add' := map_add δ.f
   map_smul' c a := by simp only [Algebra.smul_def, RingHom.id_apply]; exact δ.map_mul_of_map_eq_zero (δ.kill _ (h ⟨c, rfl⟩)) a
-def exists_int_lift_of_reduction (h : boundedStrip κ E ⊆ H) (δ : RelativeDerivation H) : RelativeDerivation (∅ : Set (E ⊗[κ] L)) where
+def tensorDerivation (h : boundedStrip κ E ⊆ H) (δ : RelativeDerivation H) : RelativeDerivation (∅ : Set (E ⊗[κ] L)) where
   f := ((δ.ratio_scalar_descends h).rTensor L).toAddMonoidHom
   mul a b := by
     induction a using TensorProduct.induction_on with
@@ -91,13 +91,13 @@ def exists_int_lift_of_reduction (h : boundedStrip κ E ⊆ H) (δ : RelativeDer
         show δ.f (r * r') ⊗ₜ[κ] (g * g') = (r * δ.f r') ⊗ₜ[κ] (g * g') + (r' * δ.f r) ⊗ₜ[κ] (g' * g)
         rw [δ.mul, TensorProduct.add_tmul, mul_comm g' g]
   kill _ h := h.elim
-@[simp] theorem tensorDerivation_tmul (h : boundedStrip κ E ⊆ H) (δ : RelativeDerivation H) (r : E) (g : L) : (exists_int_lift_of_reduction L h δ).f (r ⊗ₜ[κ] g) = δ.f r ⊗ₜ[κ] g := rfl
+@[simp] theorem tensorDerivation_tmul (h : boundedStrip κ E ⊆ H) (δ : RelativeDerivation H) (r : E) (g : L) : (tensorDerivation L h δ).f (r ⊗ₜ[κ] g) = δ.f r ⊗ₜ[κ] g := rfl
 variable {L}
 def ev (F : Type) [Field F] [Algebra κ F] [Algebra F E] [IsScalarTower κ F E] (w : L →ₐ[κ] E) : F ⊗[κ] L →ₐ[F] E :=
   Algebra.TensorProduct.lift (Algebra.ofId F E) w fun _ _ => Commute.all _ _
 @[simp] theorem ev_tmul (F : Type) [Field F] [Algebra κ F] [Algebra F E] [IsScalarTower κ F E] (w : L →ₐ[κ] E) (r : F)
     (g : L) : ev F w (r ⊗ₜ[κ] g) = algebraMap F E r * w g := rfl
-def evaluationKernelFiltration (h : boundedStrip κ E ⊆ H) (w : L →ₐ[κ] E) (j : ℕ) : Ideal (E ⊗[κ] L) := iterateDerivIdeal (exists_int_lift_of_reduction L h) (RingHom.ker (ev E w)) j
+def evaluationKernelFiltration (h : boundedStrip κ E ⊆ H) (w : L →ₐ[κ] E) (j : ℕ) : Ideal (E ⊗[κ] L) := iterateDerivIdeal (tensorDerivation L h) (RingHom.ker (ev E w)) j
 def V (κ E : Type) [Field κ] [Field E] [Algebra κ E] [Algebra κ L] (A : Set L) : Submodule E (E ⊗[κ] L) :=
   Submodule.span E ((fun a => (1 : E) ⊗ₜ[κ] a) '' A)
 def filteredVanishingIdeal (w : L →ₐ[κ] E) (A : ℕ → Set L) (s : ℕ) : Ideal (E ⊗[κ] L) :=

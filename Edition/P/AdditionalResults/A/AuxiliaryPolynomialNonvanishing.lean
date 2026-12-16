@@ -64,7 +64,7 @@ private theorem weight_contradiction_of_bounds {j r n U Q wt T B : ℝ} (hr : 0 
 
 end
 
-theorem exists_vanishing_relation_of_balanced : hErrorNonneg2 → embeddingDist_pseudometric_facts → unitB_degree_eq_zero → WeightedDistanceSumBound → BoxPolynomialBasics → ProductGridVanishing → BalancedSubsetGivesVanishingRelation := by
+theorem exists_vanishing_relation_of_balanced : hErrorNonneg2 → embeddingDist_pseudometric_facts → PairDistanceEqZeroOnPairedImage → WeightedDistanceSumBound → BoxPolynomialBasics → ProductGridVanishing → BalancedSubsetGivesVanishingRelation := by
   intro _ localStep pairStep weighted_distance_sum_bound _ extension2 K L _ _ _ _ S τ A hA
   by_contra hn
   obtain ⟨hwt, hU, scaleChain⟩ := weight_pos_and_height_bounds localStep S
@@ -75,7 +75,7 @@ theorem exists_vanishing_relation_of_balanced : hErrorNonneg2 → embeddingDist_
   rw [mul_assoc] at hj
   have g := fun p (hp : p ≤ S.P.m) => (extension2 L p p (A.image S.s) (A.image S.s') (by omega)).1 (by omega)
   obtain ⟨T, hT, T', hT', hCard7, -, h⟩ := weighted_distance_sum_bound K L S.s S.s' S.P.p₀ S.P.D S.P.s₀ S.P.m S.P.j₀ S.Λ S.U _ _
-    (A.image S.s ×ˢ A.image S.s') ((S.X ∪ S.X.image S.t).image S.degree4) (fun w => (S.s (τ.c w))⁻¹)
+    (A.image S.s ×ˢ A.image S.s') ((S.X ∪ S.X.image S.t).image S.pairedImage) (fun w => (S.s (τ.c w))⁻¹)
     (fun w => -S.s (τ.a w) / S.s (τ.c w)) (fun w => (S.s' (τ.c w))⁻¹) (fun w => -S.s' (τ.a w) / S.s' (τ.c w)) S.hU
     S.A.jetIndexZero S.A'.jetIndexZero S.P.hm (by omega)
     (by
@@ -173,7 +173,7 @@ theorem conclusion_of_auxiliary_hypotheses : hErrorNonneg2 → embeddingDist_pse
   push_cast [Nat.cast_sub le] at b ⊢
   nlinarith [mul_le_mul_of_nonneg_right q hwt.le]
 
-theorem hFrame6 : embeddingDist_pseudometric_facts → unitB_degree_eq_zero → WeightedDistanceSumBound → BoxPolynomialBasics → card_common_zeros_le_of_not_dvd → curve_evaluation_finrank → GenericCurveDistanceBound := by
+theorem hFrame6 : embeddingDist_pseudometric_facts → PairDistanceEqZeroOnPairedImage → WeightedDistanceSumBound → BoxPolynomialBasics → card_common_zeros_le_of_not_dvd → curve_evaluation_finrank → GenericCurveDistanceBound := by
   intro localStep pairStep weighted_distance_sum_bound _ c2 hRestrict K L _ _ _ _ S τ point c hN
   obtain ⟨hwt, hU, scaleChain⟩ := weight_pos_and_height_bounds localStep S
   let goodPair : L × L → Prop := fun z => ev point z = 0 ∧ S.P.s₁ * S.A.hh z.1 ≤ S.U ∧ S.P.s₁ * S.A'.hh z.2 ≤ S.U ∧
@@ -201,7 +201,7 @@ theorem hFrame6 : embeddingDist_pseudometric_facts → unitB_degree_eq_zero → 
   have r₁ := hRestrict L S.P.m k point Z c (by omega) (fun z hz => (hDataZ z hz).1) (by have := hBoundMono k le_rfl; omega)
   have r₂ := hRestrict L S.P.m (k - S.P.j₁ * S.P.D) point Z c (by omega) (fun z hz => (hDataZ z hz).1)
     (by have := hBoundMono _ (Nat.sub_le k (S.P.j₁ * S.P.D)); omega)
-  have inj : Function.Injective S.degree4 := fun a b h => S.s.injective (congrArg Prod.fst h)
+  have inj : Function.Injective S.pairedImage := fun a b h => S.s.injective (congrArg Prod.fst h)
   have hBoxBound : ∀ Y : Finset (L × L), (∀ z ∈ Y, ev point z = 0) → 2 * S.P.m ^ 2 * S.P.s₁ ^ 2 < Y.card → ∀ G ∈ box k k,
       ((∀ z ∈ Y, ev G z = 0) ↔ point ∣ G) := fun Y hY hc G hG => by
     constructor
@@ -217,7 +217,7 @@ theorem hFrame6 : embeddingDist_pseudometric_facts → unitB_degree_eq_zero → 
       rw [evalEval_mul, this, zero_mul]
   obtain ⟨a1, am, ha1Spec, hamSpec⟩ := c.2
   obtain ⟨T, hT₁, T', hT', hCard7, -, h⟩ := weighted_distance_sum_bound K L S.s S.s' S.P.p₀ S.P.D S.P.s₁ k S.P.j₁ S.Λ S.U _ _
-    Z ((S.on point).image S.degree4) (fun w => (S.s (τ.c w))⁻¹)
+    Z ((S.on point).image S.pairedImage) (fun w => (S.s (τ.c w))⁻¹)
     (fun w => -S.s (τ.a w) / S.s (τ.c w)) (fun w => (S.s' (τ.c w))⁻¹) (fun w => -S.s' (τ.a w) / S.s' (τ.c w)) S.hU
     S.A.jetIndexOne S.A'.jetIndexOne hk (by omega)
     (by

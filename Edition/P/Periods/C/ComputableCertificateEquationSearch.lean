@@ -17,7 +17,7 @@ theorem Isomorphic2.dim_eq_num_coordinates {K : ComplexSubfield} {A B : AbelianV
     (AlgebraicGeometry.Scheme.homeoOfIso ((CategoryTheory.Over.forget _).mapIso f)).isHomeomorph)
 
 noncomputable def equations (g : ℕ) (x : EquationEncoding) : VarietyEncoding :=
-  (x.2.2.2.1, x.2.2.2.2.map (valuation_mul_pow_lt_iff (relationDegree2 g (16 * x.1.1)) x.1.2))
+  (x.2.2.2.1, x.2.2.2.2.map (decodePolynomialTerms (relationDegree2 g (16 * x.1.1)) x.1.2))
 
 def certificateSearchLevel (g q d : ℕ) : ℕ := 9 * (q * q * (densityDegreeBound g q d).factorial)
 

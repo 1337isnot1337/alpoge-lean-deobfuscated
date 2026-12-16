@@ -13,7 +13,7 @@ open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
-open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale)
+open ArithmeticCore.Scale3 (logT tOfScale etaOfScale)
 
 private theorem windowParams_of_prime_lower_bound {s : Sc} {p : ℕ} {η : ℝ} (h0 : 0 < η) (h4 : η < 1 / 4) (hl : 2 ≤ s.lam)
     (hIndexJ : 768 * s.lam ^ 2 ≤ s.J) (hp : s.J ^ 10 ≤ p) : WindowParams p η s.lam := by
@@ -50,7 +50,7 @@ section Bounds
 variable [K : logT] {n a : ℕ} {s : Sc}
 
 private theorem prelim_prime_scale_bounds [hn : Scale3.Control (n : ℝ)] (h : ScaleAssumptions n a s) :
-    11 * (n : ℝ) + 4 ≤ encoding_of_combined_input s ∧ encoding_of_combined_input s ^ 2 ≤ s.lam ∧ 768 * s.lam ^ 2 ≤ s.J ∧
+    11 * (n : ℝ) + 4 ≤ tOfScale s ∧ tOfScale s ^ 2 ≤ s.lam ∧ 768 * s.lam ^ 2 ≤ s.J ∧
       (2 * s.J ^ 10) ^ (n + 3) * s.J ^ 20 ≤ s.baseSizeBound n 10 := by
   have ev {q : Sc → Prop} (hq : ∀ᶠ s' in Scale3.scaleFilter, q s') : q s :=
       Scale3.eventually_scale_iff.1 hq s h.ok
@@ -59,17 +59,17 @@ private theorem prelim_prime_scale_bounds [hn : Scale3.Control (n : ℝ)] (h : S
     (ev (Scale3.eventually_size_and_log_bounds n (C₀ := 10) (by norm_num))).2.2⟩
   simpa using ev (Scale3.eventually_mul_log_pow_le_lambda 1 2 (Scale3.le_T_of_le_million (by norm_num)) (Scale3.affineLineGrading (by intro _ _; omega)))
 
-private theorem shifted_eta_pos_lt_quarter (h : ScaleAssumptions n a s) (ht : 4 ≤ encoding_of_combined_input s) :
+private theorem shifted_eta_pos_lt_quarter (h : ScaleAssumptions n a s) (ht : 4 ≤ tOfScale s) :
     0 < enlargedWidth n a s ∧ enlargedWidth n a s < 1 / 4 := by
-  have hOneLeT4 : 1 ≤ encoding_of_combined_input s := by linarith
+  have hOneLeT4 : 1 ≤ tOfScale s := by linarith
   have hn : (1 : ℝ) ≤ n := by exact_mod_cast h.order
-  have hEncodingSqLePow : encoding_of_combined_input s ^ 2 ≤ encoding_of_combined_input s ^ (2 * a) := pow_le_pow_right₀ hOneLeT4 (by linarith [h.accuracy])
-  have hWidthEq : (widthDenominator n a s : ℝ) = 8 * n * encoding_of_combined_input s ^ (2 * a) := Real.coe_toNNReal _ (by positivity)
-  have hSqLower4 : 16 ≤ encoding_of_combined_input s ^ 2 := by nlinarith
-  have hA : 8 * encoding_of_combined_input s ^ 2 ≤ (widthDenominator n a s : ℝ) := by rw [hWidthEq]; nlinarith
+  have hEncodingSqLePow : tOfScale s ^ 2 ≤ tOfScale s ^ (2 * a) := pow_le_pow_right₀ hOneLeT4 (by linarith [h.accuracy])
+  have hWidthEq : (widthDenominator n a s : ℝ) = 8 * n * tOfScale s ^ (2 * a) := Real.coe_toNNReal _ (by positivity)
+  have hSqLower4 : 16 ≤ tOfScale s ^ 2 := by nlinarith
+  have hA : 8 * tOfScale s ^ 2 ≤ (widthDenominator n a s : ℝ) := by rw [hWidthEq]; nlinarith
   have hq : 2 / (widthDenominator n a s : ℝ) ≤ 1 / 64 := by
     rw [div_le_iff₀ (by linarith)]; linarith
-  have he : etaOfScale s = (encoding_of_combined_input s ^ 2)⁻¹ := by rw [Scale3.etaOfScale, inv_pow]
+  have he : etaOfScale s = (tOfScale s ^ 2)⁻¹ := by rw [Scale3.etaOfScale, inv_pow]
   have hEtaLeSixteenth : etaOfScale s ≤ 1 / 16 := by rw [he]; exact inv_le_of_inv_le₀ (by norm_num) (by linarith)
   refine ⟨add_pos (by rw [he]; positivity) (div_pos two_pos (by linarith)), ?_⟩
   rw [enlargedWidth]; linarith
@@ -80,12 +80,12 @@ theorem prime_parameter_bounds : PrimeParameterBounds := by
   intro _ n a s _ _ h p
   obtain ⟨ht, hLe3, hIndexJ, hbase⟩ := prelim_prime_scale_bounds h
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast h.order
-  have hFourLeEncoding : 4 ≤ encoding_of_combined_input s := by linarith
+  have hFourLeEncoding : 4 ≤ tOfScale s := by linarith
   have hl : 2 ≤ s.lam := by nlinarith
   have hJ1 : 1 ≤ s.J := by nlinarith
   obtain ⟨hp1, hp2⟩ : s.J ^ 10 ≤ ((p.1 : ℕ) : ℝ) ∧ ((p.1 : ℕ) : ℝ) ≤ 2 * s.J ^ 10 := p.2
   obtain ⟨hu0, hUBound⟩ := shifted_eta_pos_lt_quarter h hFourLeEncoding
-  have he : etaOfScale s = (encoding_of_combined_input s ^ 2)⁻¹ := by rw [Scale3.etaOfScale, inv_pow]
+  have he : etaOfScale s = (tOfScale s ^ 2)⁻¹ := by rw [Scale3.etaOfScale, inv_pow]
   have he0 : 0 < etaOfScale s := by rw [he]; positivity
   have hEtaLtQuarter : etaOfScale s < 1 / 4 := by rw [he]; exact inv_lt_of_inv_lt₀ (by norm_num) (by nlinarith)
   have hP := windowParams_of_prime_lower_bound hu0 hUBound hl hIndexJ hp1
@@ -104,13 +104,13 @@ theorem prime_parameter_bounds : PrimeParameterBounds := by
     rw [hθ, hR, hLamCoeEq]
     exact ⟨by nlinarith, by nlinarith, by nlinarith⟩
   · have hp0 : 0 < ((p.1 : ℕ) : ℝ) := by nlinarith [one_le_pow₀ (n := 10) hJ1]
-    have hLogBound28 : Real.log ((p.1 : ℕ) : ℝ) ≤ 1 + 10 * encoding_of_combined_input s :=
+    have hLogBound28 : Real.log ((p.1 : ℕ) : ℝ) ≤ 1 + 10 * tOfScale s :=
       calc Real.log ((p.1 : ℕ) : ℝ) ≤ Real.log (2 * s.J ^ 10) := Real.log_le_log hp0 hp2
         _ = Real.log 2 + 10 * Real.log s.J := by
           rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]; push_cast; ring
-        _ ≤ 1 + 10 * encoding_of_combined_input s := by linarith [Real.log_two_lt_d9, h.ok.2.2.2]
-    calc (n : ℝ) * Real.log ((p.1 : ℕ) : ℝ) ≤ n * (1 + 10 * encoding_of_combined_input s) := by gcongr
-      _ ≤ encoding_of_combined_input s ^ 2 := by nlinarith
+        _ ≤ 1 + 10 * tOfScale s := by linarith [Real.log_two_lt_d9, h.ok.2.2.2]
+    calc (n : ℝ) * Real.log ((p.1 : ℕ) : ℝ) ≤ n * (1 + 10 * tOfScale s) := by gcongr
+      _ ≤ tOfScale s ^ 2 := by nlinarith
   · nlinarith
   · have hOneLeTwiceJPowTen : 1 ≤ 2 * s.J ^ 10 := by nlinarith [one_le_pow₀ (n := 10) hJ1]
     rw [Sc.budget, pow_one]
@@ -134,7 +134,7 @@ open scoped NNReal
 noncomputable section
 namespace ArithmeticCore.E.Admissible9
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
-open ArithmeticCore.Scale3 (logT encoding_of_combined_input etaOfScale invLogPow)
+open ArithmeticCore.Scale3 (logT tOfScale etaOfScale invLogPow)
 
 private theorem variance_sub_le_sub {η η' : ℝ} (h0 : 0 ≤ η) (hle : η ≤ η') (h1 : η' ≤ 1) :
     windowLogWidth η' - windowLogWidth η ≤ η' - η := by
@@ -157,26 +157,26 @@ section Bounds
 variable [K : logT] {n a : ℕ} {s : Sc}
 
 private theorem million_mul_order_cube_le_scale [hn : Scale3.Control (n : ℝ)] (h : ScaleAssumptions n a s) : 10 ^ 6 * ((n : ℝ) + 1) ^ 3 ≤
-    encoding_of_combined_input s := by
+    tOfScale s := by
   refine le_trans ?_ h.ok.1
   have := hn.le
   unfold logT.T
   gcongr
 
 private theorem million_mul_order_le_scale [Scale3.Control (n : ℝ)] (h : ScaleAssumptions n a s) : 10 ^ 6 * ((n : ℝ) + 1) ≤
-    encoding_of_combined_input s := by
+    tOfScale s := by
   have h1 : (1 : ℝ) ≤ (n : ℝ) + 1 := by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
   have : (n : ℝ) + 1 ≤ ((n : ℝ) + 1) ^ 3 := le_self_pow₀ h1 (by norm_num)
   linarith [million_mul_order_cube_le_scale h]
 
-private theorem scale_le_J [Scale3.Control (n : ℝ)] (h : ScaleAssumptions n a s) : encoding_of_combined_input s ≤ s.J := by
-  have ht : 1 ≤ encoding_of_combined_input s := by linarith [million_mul_order_le_scale h, (n.cast_nonneg : (0 : ℝ) ≤ n)]
+private theorem scale_le_J [Scale3.Control (n : ℝ)] (h : ScaleAssumptions n a s) : tOfScale s ≤ s.J := by
+  have ht : 1 ≤ tOfScale s := by linarith [million_mul_order_le_scale h, (n.cast_nonneg : (0 : ℝ) ≤ n)]
   have hExponentNeZero : K.al ≠ 0 := by have := h.exponent; omega
-  have hl : encoding_of_combined_input s ≤ s.lam := (le_self_pow₀ ht hExponentNeZero).trans h.ok.2.1
+  have hl : tOfScale s ≤ s.lam := (le_self_pow₀ ht hExponentNeZero).trans h.ok.2.1
   have hbe : K.be ≠ 0 := by have := K.be_lower_bound; omega
   exact hl.trans ((le_self_pow₀ (ht.trans hl) hbe).trans h.ok.2.2.1)
 
-private theorem coe_comparison_factor (h : 0 ≤ encoding_of_combined_input s) : (widthDenominator n a s : ℝ) = 8 * n * encoding_of_combined_input s ^ (2 * a) :=
+private theorem coe_comparison_factor (h : 0 ≤ tOfScale s) : (widthDenominator n a s : ℝ) = 8 * n * tOfScale s ^ (2 * a) :=
   Real.coe_toNNReal _ (by positivity)
 
 omit K in
@@ -229,17 +229,17 @@ theorem scale_bounds : ScaleBounds := by
   intro K n a s hn _ h
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast h.order
   have hLe3 := million_mul_order_le_scale h
-  have hOneLeT4 : 1 ≤ encoding_of_combined_input s := by linarith
-  have hEncodingPos : 0 < encoding_of_combined_input s := by linarith
+  have hOneLeT4 : 1 ≤ tOfScale s := by linarith
+  have hEncodingPos : 0 < tOfScale s := by linarith
   have hIndexJ := scale_le_J h
   have hWidthEq := coe_comparison_factor (n := n) (a := a) (s := s) hEncodingPos.le
-  have hpa : 1 ≤ encoding_of_combined_input s ^ (2 * a) := one_le_pow₀ hOneLeT4
-  have hSqLower4 : encoding_of_combined_input s ≤ encoding_of_combined_input s ^ 2 := le_self_pow₀ hOneLeT4 (by norm_num)
+  have hpa : 1 ≤ tOfScale s ^ (2 * a) := one_le_pow₀ hOneLeT4
+  have hSqLower4 : tOfScale s ≤ tOfScale s ^ 2 := le_self_pow₀ hOneLeT4 (by norm_num)
   have hEtaNonneg : 0 ≤ etaOfScale s := by unfold ArithmeticCore.Scale3.etaOfScale; positivity
-  have hinv : (encoding_of_combined_input s)⁻¹ ≤ 1 / 2 := by rw [inv_le_comm₀ hEncodingPos (by norm_num)]; linarith
+  have hinv : (tOfScale s)⁻¹ ≤ 1 / 2 := by rw [inv_le_comm₀ hEncodingPos (by norm_num)]; linarith
   have hEtaLeQuarter : etaOfScale s ≤ 1 / 4 := by
     unfold ArithmeticCore.Scale3.etaOfScale
-    calc (encoding_of_combined_input s)⁻¹ ^ 2 ≤ (1 / 2) ^ 2 := pow_le_pow_left₀ (inv_nonneg.2 hEncodingPos.le) hinv 2
+    calc (tOfScale s)⁻¹ ^ 2 ≤ (1 / 2) ^ 2 := pow_le_pow_left₀ (inv_nonneg.2 hEncodingPos.le) hinv 2
       _ = 1 / 4 := by norm_num
   have hWidthGapEq : n * (enlargedWidth n a s - etaOfScale s) = invLogPow s a ^ 2 / 4 := by
     rw [enlargedWidth, hWidthEq]; unfold ArithmeticCore.Scale3.invLogPow; simp only [inv_pow]; field_simp; ring
@@ -256,16 +256,16 @@ theorem scale_bounds : ScaleBounds := by
     rw [inv_pow, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
     nlinarith
   have hP : (4 * a + 4) * (n + 1) + 1 = 2 * ((2 * a + 2) * (n + 1)) + 1 := by ring
-  have hEncodingProdEq : encoding_of_combined_input s * firstErrorBound n a s = ((encoding_of_combined_input s)⁻¹ ^ ((2 * a + 2) * (n + 1))) ^ 2 := by
+  have hEncodingProdEq : tOfScale s * firstErrorBound n a s = ((tOfScale s)⁻¹ ^ ((2 * a + 2) * (n + 1))) ^ 2 := by
     rw [firstErrorBound]; unfold ArithmeticCore.Scale3.invLogPow; rw [hP]; simp only [inv_pow]; field_simp; ring
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, fun k => twice_budget_mul_pow_le_next (by linarith) k, ?_⟩
   · rw [← NNReal.coe_le_coe, NNReal.coe_one, hWidthEq]; nlinarith
   · rw [hWidthEq, auxiliary_structure_of_components, pow_add]
-    nlinarith [mul_le_mul_of_nonneg_right (show 1616 * (n : ℝ) ≤ encoding_of_combined_input s ^ 2 by linarith)
-      (show (0 : ℝ) ≤ encoding_of_combined_input s ^ (2 * a) by positivity)]
-  · have hl : encoding_of_combined_input s ^ ((12 * a + 12) * (n + 1) + 9) ≤ s.lam :=
+    nlinarith [mul_le_mul_of_nonneg_right (show 1616 * (n : ℝ) ≤ tOfScale s ^ 2 by linarith)
+      (show (0 : ℝ) ≤ tOfScale s ^ (2 * a) by positivity)]
+  · have hl : tOfScale s ^ ((12 * a + 12) * (n + 1) + 9) ≤ s.lam :=
       (pow_le_pow_right₀ hOneLeT4 h.exponent).trans h.ok.2.1
-    have he : encoding_of_combined_input s ^ 6 = firstErrorBound n a s ^ 3 * encoding_of_combined_input s ^ ((12 * a + 12) * (n + 1) + 9) := by
+    have he : tOfScale s ^ 6 = firstErrorBound n a s ^ 3 * tOfScale s ^ ((12 * a + 12) * (n + 1) + 9) := by
       rw [firstErrorBound]; unfold ArithmeticCore.Scale3.invLogPow; simp only [inv_pow]; field_simp; ring
     rw [he]
     exact mul_le_mul_of_nonneg_left hl (by rw [firstErrorBound]; unfold ArithmeticCore.Scale3.invLogPow; positivity)
@@ -280,19 +280,19 @@ theorem scale_bounds : ScaleBounds := by
       have := Sc.two_le_budget s n 10 (3 * n + 51 - 0); simp only [size]; positivity
     have hLogBound28 := (Real.log_le_log hpos hs).trans_eq (Real.log_pow _ _)
     have hM : (((10 * n + 61) * (3 * n + 51) + 1 : ℕ) : ℝ) * Real.log s.J ≤
-        (((10 * n + 61) * (3 * n + 51) + 1 : ℕ) : ℝ) * encoding_of_combined_input s :=
+        (((10 * n + 61) * (3 * n + 51) + 1 : ℕ) : ℝ) * tOfScale s :=
       mul_le_mul_of_nonneg_left h.ok.2.2.2 (Nat.cast_nonneg _)
     push_cast at hM hLogBound28
-    have hEncodingLower : 400 * (n : ℝ) * ((10 * n + 61) * (3 * n + 51) + 1) ≤ encoding_of_combined_input s := by
+    have hEncodingLower : 400 * (n : ℝ) * ((10 * n + 61) * (3 * n + 51) + 1) ≤ tOfScale s := by
       have := million_mul_order_cube_le_scale h
       nlinarith [mul_nonneg (mul_nonneg (n.cast_nonneg : (0 : ℝ) ≤ n) n.cast_nonneg) n.cast_nonneg,
         mul_nonneg (n.cast_nonneg : (0 : ℝ) ≤ n) n.cast_nonneg]
     calc 400 * (n : ℝ) * Real.log (size n s 0 : ℝ)
-        ≤ 400 * n * (((10 * n + 61) * (3 * n + 51) + 1) * encoding_of_combined_input s) := by
+        ≤ 400 * n * (((10 * n + 61) * (3 * n + 51) + 1) * tOfScale s) := by
           gcongr; linarith
-      _ = 400 * n * ((10 * n + 61) * (3 * n + 51) + 1) * encoding_of_combined_input s := by ring
-      _ ≤ encoding_of_combined_input s * encoding_of_combined_input s := by gcongr
-      _ = encoding_of_combined_input s ^ 2 := by ring
+      _ = 400 * n * ((10 * n + 61) * (3 * n + 51) + 1) * tOfScale s := by ring
+      _ ≤ tOfScale s * tOfScale s := by gcongr
+      _ = tOfScale s ^ 2 := by ring
 
 end ArithmeticCore.E.Admissible9
 

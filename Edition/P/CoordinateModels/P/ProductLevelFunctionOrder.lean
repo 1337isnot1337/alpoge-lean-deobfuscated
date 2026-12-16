@@ -18,7 +18,7 @@ namespace AuxiliaryTheory.CoordinateModels.LevelFunctionOrder
 open MetricCone PrimeCoordinates EquivariantIndependence
 variable {K : Type} [Field K] {W : EquivariantModel K} {Γ Δ : Type} [Fintype Γ] [Fintype Δ]
 
-def eq_zero_of_zsmul_eq_zero (x : (SampleDomain → Γ) → W.M.F) (y : (SampleDomain → Δ) → W.M.F) (E : SampleDomain → Γ × Δ) : W.M.F :=
+def productLevelFunction (x : (SampleDomain → Γ) → W.M.F) (y : (SampleDomain → Δ) → W.M.F) (E : SampleDomain → Γ × Δ) : W.M.F :=
   x (fun ω => (E ω).1) ⊞₂ y fun ω => (E ω).2
 
 theorem nondegenerate_pair_of_reindex {Γ' Δ' : Type} [Fintype Γ'] [Fintype Δ'] {A : SampleDomain → Γ} {B : SampleDomain → Δ}
@@ -27,9 +27,9 @@ theorem nondegenerate_pair_of_reindex {Γ' Δ' : Type} [Fintype Γ'] [Fintype Δ
   h.comp (uniform_fibers_equiv (Equiv.prodProdProdComm Γ Δ Γ' Δ'))
 
 variable {x x' : (SampleDomain → Γ) → W.M.F} {y y' : (SampleDomain → Δ) → W.M.F}
-theorem eqv_product (hx : Eqv x) (hy : Eqv y) : Eqv (eq_zero_of_zsmul_eq_zero x y) := fun g E hE => by
+theorem eqv_product (hx : Eqv x) (hy : Eqv y) : Eqv (productLevelFunction x y) := fun g E hE => by
   obtain ⟨a, b, -⟩ := nondegenerate_pair_iff.1 hE
-  rw [eq_zero_of_zsmul_eq_zero, smul_box2, hx g _ a, hy g _ b]
+  rw [productLevelFunction, smul_box2, hx g _ a, hy g _ b]
   rfl
 
 section Limits
@@ -68,7 +68,7 @@ theorem inFixedPolar_box_of_nondegenerate (hx : EquivariantPolarFamily x) (hy : 
   let ⟨a, b, i⟩ := nondegenerate_pair_iff.1 u
   (invariantPart_and_polar_box_of_indep i (hx.outputNode A a) (hx.eqv.perm_apply_eq_of_fixes_torsion a) (hy.eqv.perm_apply_eq_of_fixes_torsion b)).2 (hy.outputNode B b)
 
-theorem symmetric_product (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) : EquivariantPolarFamily (eq_zero_of_zsmul_eq_zero x y) :=
+theorem symmetric_product (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) : EquivariantPolarFamily (productLevelFunction x y) :=
   ⟨eqv_product hx.eqv hy.eqv, fun _ hE => inFixedPolar_box_of_nondegenerate hx hy hE⟩
 
 theorem box_interchange_of_nondegenerate (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : Eqv y') {A A' : SampleDomain → Γ}
@@ -82,11 +82,11 @@ theorem box_interchange_of_nondegenerate (hx : EquivariantPolarFamily x) (hy : E
 
 variable [AddCommGroup Γ] [AddCommGroup Δ]
 theorem product_mono (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : Eqv y') (h₁ : Le x x')
-    (h₂ : Le y y') : Le (eq_zero_of_zsmul_eq_zero x y) (eq_zero_of_zsmul_eq_zero x' y') := fun E E' hE => by
+    (h₂ : Le y y') : Le (productLevelFunction x y) (productLevelFunction x' y') := fun E E' hE => by
   obtain ⟨u, u', i⟩ := nondegenerate_pair_iff.1 hE
   have s := shift u i fun c => c
   obtain ⟨p, q, -⟩ := nondegenerate_pair_iff.1 (nondegenerate_pair_of_reindex hE)
-  simp only [eq_zero_of_zsmul_eq_zero, Prod.fst_add, Prod.snd_add]
+  simp only [productLevelFunction, Prod.fst_add, Prod.snd_add]
   rw [box_interchange_of_nondegenerate hx hy hx' hy' (nondegenerate_pair_iff.2 ⟨s.1, u', s.2⟩), h₁ _ _ p, h₂ _ _ q,
     box_interchange_of_nondegenerate hx hy hx' hy' hE]
 
@@ -111,14 +111,14 @@ theorem stabilizerProj_add_left (A A' : SampleDomain → Γ) (u : W.M.F) :
     obtain ⟨e₁, e₂⟩ := Prod.mk.inj e; simp_all) u
 
 theorem le_left_of_product_le (hx : EquivariantPolarFamily x) (hy : EquivariantPolarFamily y) (hx' : Eqv x') (hy' : EquivariantPolarFamily y')
-    (h : Le (eq_zero_of_zsmul_eq_zero x y) (eq_zero_of_zsmul_eq_zero x' y')) : Le x x' := fun A A' hA => by
+    (h : Le (productLevelFunction x y) (productLevelFunction x' y')) : Le x x' := fun A A' hA => by
   obtain ⟨F, hF, i⟩ := exists_nondegenerate_indep (Δ × Δ) hA.1
   have u : Uniform2 (pair2 (pair2 A fun ω => (F ω).1) (pair2 A' fun ω => (F ω).2)) :=
     nondegenerate_pair_of_reindex (nondegenerate_pair_iff.2 ⟨hA, hF, i.symm⟩)
   obtain ⟨v, w, j⟩ := nondegenerate_pair_iff.1 u
   have s := shift v j fun c => c
   have e := congrArg (stabilizerProj (pair2 (fun ω => A ω + A' ω) A')) (h _ _ u)
-  simp only [eq_zero_of_zsmul_eq_zero, Prod.fst_add, Prod.snd_add] at e
+  simp only [productLevelFunction, Prod.fst_add, Prod.snd_add] at e
   rwa [stabilizerProj_product_box hx hy hx' hy' (nondegenerate_pair_iff.2 ⟨s.1, w, s.2⟩), stabilizerProj_add_left,
     stabilizerProj_product_box hx hy hx' hy' u] at e
 

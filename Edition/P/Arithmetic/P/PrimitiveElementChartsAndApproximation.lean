@@ -31,7 +31,7 @@ variable {E F : Type} [Field E] [Field F] [Algebra E F] {d : ℕ} {φ ζ : Type}
   (κ : GaussianRayAgreement E F d z)
 def lossWeight (β : φ → F) (N : ℕ) : F := ∑ f, κ.ε f ^ N / β f
 def derivAtRoot : F := d * κ.θ ^ (d - 1) + ∑ j, κ.g j • ((j : ℕ) * κ.θ ^ ((j : ℕ) - 1))
-def auxiliary_structure_of_components (β : φ → F) (N M : ℕ) : E := (Algebra.norm E
+def inverseNormProduct (β : φ → F) (N M : ℕ) : E := (Algebra.norm E
     (κ.lossWeight β N) * Algebra.norm E κ.derivAtRoot ^ M)⁻¹
 end GaussianRayAgreement
 

@@ -213,18 +213,18 @@ theorem sections_absorbed_by_canonical_shift : SectionAbsorptionReduction := by
   obtain ⟨hfhol, hfzero, hfBound⟩ := hf
   refine ⟨hfhol, hfzero, ?_⟩
   have hComb := comb n d N c X U y κ T σ a hU hy hA
-  have hφc : ContinuousOn (U.trivial_of_quartic_vanish y κ v) U.Ω := (hComb v).2.1
+  have hφc : ContinuousOn (U.integerWeightCombination y κ v) U.Ω := (hComb v).2.1
   have hKappaCont : ContinuousOn κ U.Ω := by
     have h := (hComb (0, 0, 1)).2.1
     convert h using 1
     funext x
-    simp [BranchedDomain.trivial_of_quartic_vanish]
-  set M : ℝ≥0 := ((U.pull π).mass2 fun z => ‖f z‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-U.trivial_of_quartic_vanish y κ v (π z)))).toNNReal
+    simp [BranchedDomain.integerWeightCombination]
+  set M : ℝ≥0 := ((U.pull π).mass2 fun z => ‖f z‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-U.integerWeightCombination y κ v (π z)))).toNNReal
     with hMDef
-  have hM : ((U.pull π).mass2 fun z => ‖f z‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-U.trivial_of_quartic_vanish y κ v (π z)))) ≤ M := by
+  have hM : ((U.pull π).mass2 fun z => ‖f z‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-U.integerWeightCombination y κ v (π z)))) ≤ M := by
     rw [hMDef]
     exact (ENNReal.coe_toNNReal hfBound.ne).ge
-  have hSB := fun γ => bound n X U (T γ) (U.trivial_of_quartic_vanish y κ v) hU (hA.covers.1 γ) hφc ((hComb v).2.2 γ)
+  have hSB := fun γ => bound n X U (T γ) (U.integerWeightCombination y κ v) hU (hA.covers.1 γ) hφc ((hComb v).2.2 γ)
   choose boundConst4 hConstPos9 hBoundProp2 using hSB
   choose canonicalConst hGammaBound16 using hA.canonical
   set K : Fin N → ℝ := fun γ => boundConst4 γ * M * Real.exp (canonicalConst γ) *
@@ -235,7 +235,7 @@ theorem sections_absorbed_by_canonical_shift : SectionAbsorptionReduction := by
     have := hConstPos9 γ
     positivity
   have hNormBound54 : ∀ z, π z ∈ U.Ω → (∀ γ, π z ∈ (T γ).V.Ω) →
-      ‖f z‖ ^ 2 ≤ (∑ γ, K γ) * Real.exp (κ (π z) + U.trivial_of_quartic_vanish y κ v (π z)) := by
+      ‖f z‖ ^ 2 ≤ (∑ γ, K γ) * Real.exp (κ (π z) + U.integerWeightCombination y κ v (π z)) := by
     intro z hz hZCond
     obtain ⟨γ, hb, hι⟩ := hA.covers.2 (π z) hz hZCond
     have hcover : (T γ).V.IsCoveringOfDegree π e :=
@@ -248,7 +248,7 @@ theorem sections_absorbed_by_canonical_shift : SectionAbsorptionReduction := by
   have hCover65 := (hBase.cover n X X' U π e hU.1 hπ).1
   have hfc : ContinuousOn f (π ⁻¹' U.Ω) := (hBase.hAddition3 n X' (U.pull π) hCover65).2.2.2.2.2.1 f hfhol
   have hPiCont : ContinuousOn π (π ⁻¹' U.Ω) := hπ.1.continuousOn
-  have hProdCont : ContinuousOn (fun z => (∑ γ, K γ) * Real.exp (κ (π z) + U.trivial_of_quartic_vanish y κ v (π z))) (π ⁻¹' U.Ω) :=
+  have hProdCont : ContinuousOn (fun z => (∑ γ, K γ) * Real.exp (κ (π z) + U.integerWeightCombination y κ v (π z))) (π ⁻¹' U.Ω) :=
     continuousOn_const.mul ((hKappaCont.comp hPiCont fun _ hz => hz).add (hφc.comp hPiCont fun _ hz => hz)).rexp
   have hCommon := (common n N X U (fun γ => (T γ).V) (fun γ => (T γ).J) hU fun γ => (hA.covers.1 γ).1).2.2 X' π e hπ
   refine ⟨∑ γ, K γ, fun z hz => ?_⟩

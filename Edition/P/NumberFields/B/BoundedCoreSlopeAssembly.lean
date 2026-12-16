@@ -397,7 +397,7 @@ theorem normalized_rule_slope_bound (V : a.WeightedFiltrationData) (s : Coordina
   · rw [hPl2] at hlen
     simp at hlen
 
-def core_slope_of_bounded_components (V : a.WeightedFiltrationData) (s : CoordinateModels.InfiniteDepthScaling) (m : ℕ) (hK : K.Admissible6)
+def normalizedLatticeModel (V : a.WeightedFiltrationData) (s : CoordinateModels.InfiniteDepthScaling) (m : ℕ) (hK : K.Admissible6)
     (hT : E.LiftedConstraints.satisfiesStageHypotheses T s m) (hBase4 : hasAtMostOnePlacement T) (hQ : K.Q = 100 * m ^ 3) (hM : M ≠ 0)
     (hShiftLift2 : divisorPowersControlledAt K a.q M)
     (hWitness : AdmissibleRuleCoordinates T Q' K.J a.q M y e) (hS : ∀ r ∈ T.rules, r.z ∈ vertexAtPlace ∧ a.HasAlmostFixedWeightedPoint r.ω)
@@ -467,7 +467,7 @@ theorem bounded_core_slope_reduction : houseTransferReduction := by
   intro hAuxInput hFormulaInput A T K a V s m Q' M m₀ vertexAtPlace y e c hK hT hBase4 hQ hM hShiftLift2 hWitness hS hc htop hClosedV hcon
     hAdmissible48
   obtain ⟨-, -, -, hRules, -⟩ := hFormulaInput T K s m hT hQ
-  exact ⟨core_slope_of_bounded_components V s m hK hT hBase4 hQ hM hShiftLift2 hWitness hS hc htop hClosedV hcon hAdmissible48
+  exact ⟨normalizedLatticeModel V s m hK hT hBase4 hQ hM hShiftLift2 hWitness hS hc htop hClosedV hcon hAdmissible48
       (fun x => (hAuxInput x x).1) hRules,
     fun x => congrArg ValuedLattice.val (LatticeExpression.eval_map2 V.val (mapStageCoordinates c) x).symm⟩
 

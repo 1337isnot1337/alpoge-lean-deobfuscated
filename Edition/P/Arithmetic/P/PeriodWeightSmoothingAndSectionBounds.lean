@@ -25,7 +25,7 @@ def complexJacobianNormSq (f : ComplexVec n → ComplexVec n) (y : ComplexVec n)
 def penalizedMollification (ρ : ComplexVec n → ℝ) (τ : ℝ) (a w : ComplexVec n → ℝ) (y : ComplexVec n) : ℝ :=
   sInf ((fun σ => convolve ρ (Real.exp σ) w y - τ * σ - τ * Real.log (a y - σ)) '' Iio (a y))
 
-def exists_chart_valuation_of_not_integral (ε x : ℝ) : ℝ := if x ≤ 1 then Real.log (max x ε) + 1 - x else 0
+def truncatedLogPerturbation (ε x : ℝ) : ℝ := if x ≤ 1 then Real.log (max x ε) + 1 - x else 0
 
 def SmoothPlurisubharmonicWeight (Z : PeriodRepresentation n) (W : ComplexVec n × ℂ → ℝ) : Prop := ∀ U t, Z.IsLocalSection U t →
   ContDiffOn ℝ ∞ (fun ξ => W (ξ, t ξ)) U ∧ ∀ y ∈ U, ∀ v, 0 ≤ leviForm2 (fun ξ => W (ξ, t ξ)) y v
@@ -101,10 +101,10 @@ def CompactLinearPackingBound : Prop := ∀ (n : ℕ) (K : Set (ComplexVec n)) (
   ∃ (k : ℕ) (y : Fin k → ComplexVec n), (∀ i, y i ∈ K) ∧ (Pairwise fun i j => δ ≤ ‖P *ᵥ (y i - y j)‖) ∧
     ‖P.det‖ ^ 2 * (volume K).toReal ≤ k * (Real.pi * δ ^ 2) ^ n
 
-def TruncatedLogPerturbation : Prop := ∀ ε ∈ Ioc (0 : ℝ) (1 / 3), Continuous (exists_chart_valuation_of_not_integral ε) ∧ (∀ x ≥ 0, exists_chart_valuation_of_not_integral ε x ≤ 0) ∧
+def TruncatedLogPerturbation : Prop := ∀ ε ∈ Ioc (0 : ℝ) (1 / 3), Continuous (truncatedLogPerturbation ε) ∧ (∀ x ≥ 0, truncatedLogPerturbation ε x ≤ 0) ∧
   ∀ (n : ℕ) (U : Set (ComplexVec n)) (W : ComplexVec n → ℝ) (P : Matrix (Fin n) (Fin n) ℂ) (y : ComplexVec n) (N : ℝ), IsOpen U →
     0 ≤ N → ContDiffOn ℝ ∞ W U → (∀ ξ ∈ U, ∀ v, N * normSq2 (P *ᵥ v) ≤ leviForm2 W ξ v) →
-      isViscosityPsh U fun ξ => W ξ + N * exists_chart_valuation_of_not_integral ε (normSq2 (P *ᵥ (ξ - y)))
+      isViscosityPsh U fun ξ => W ξ + N * truncatedLogPerturbation ε (normSq2 (P *ᵥ (ξ - y)))
 
 def IsSeparatedLeviChartFamily (Z : PeriodRepresentation n) (W : ComplexVec n × ℂ → ℝ) {k : ℕ} (U : Fin k → Set (ComplexVec n)) (t : Fin k → ComplexVec n → ℂ)
     (y : Fin k → ComplexVec n) (P : Fin k → Matrix (Fin n) (Fin n) ℂ) : Prop :=
@@ -115,7 +115,7 @@ def IsSeparatedLeviChartFamily (Z : PeriodRepresentation n) (W : ComplexVec n ×
 def ChartPerturbationGluing : Prop := ∀ (n k : ℕ) (Z : PeriodRepresentation n) (W : ComplexVec n × ℂ → ℝ) (U : Fin k → Set (ComplexVec n))
   (t : Fin k → ComplexVec n → ℂ) (y : Fin k → ComplexVec n) (P : Fin k → Matrix (Fin n) (Fin n) ℂ), SmoothPlurisubharmonicWeight Z W →
   IsSeparatedLeviChartFamily Z W U t y P → ∀ ε ∈ Ioc (0 : ℝ) (1 / 3), ∃ w, Z.isViscosityPshOnBranches w ∧ (∀ p, w p ≤ W p) ∧
-    ∀ i, ∀ ξ ∈ U i, w (ξ, t i ξ) = W (ξ, t i ξ) + (n + 1) * exists_chart_valuation_of_not_integral ε (normSq2 (P i *ᵥ (ξ - y i)))
+    ∀ i, ∀ ξ ∈ U i, w (ξ, t i ξ) = W (ξ, t i ξ) + (n + 1) * truncatedLogPerturbation ε (normSq2 (P i *ᵥ (ξ - y i)))
 
 def WeightedHolomorphicApproximation : Prop := ∀ (n : ℕ) (Z : PeriodRepresentation n), ∃ a : ℕ, ∀ (U : Set (ComplexVec n)) (t : ComplexVec n → ℂ) (y₀ : ComplexVec n)
   (r : ℝ), Z.IsLocalSection U t → closedBall y₀ r ⊆ U → ∃ C : NNReal, ∀ (w : ComplexVec n × ℂ → ℝ) (g : ComplexVec n → ℂ),

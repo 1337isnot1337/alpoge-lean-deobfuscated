@@ -40,8 +40,8 @@ def BlockMinorExchangeBound : Prop :=
     ∀ (abv : AbsoluteValue F ℝ) (κ : ℝ), (∀ (f : S.σ → F) (m : ℝ), 0 ≤ m → (∀ i, abv (f i) ≤ m) →
       abv (∑ i, f i) ≤ κ * m) → ∀ (I : S.σ → S.σ ⊕ S.ν), (∀ t, S.β (I t) = S.β (.inl t)) →
     ∀ (s : S.σ) (b : S.σ ⊕ S.ν), S.β b = S.β (.inl s) → ∃ t, S.β (.inl t) = S.β (.inl s) ∧
-      abv (x b) * abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v I) ≤
-        κ * abv (x (I t)) * abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v (Function.update I t b))
+      abv (x b) * abv (MaximalMinorSelection.minorDet S v I) ≤
+        κ * abv (x (I t)) * abv (MaximalMinorSelection.minorDet S v (Function.update I t b))
 
 def WeightedBlockMinorSelection : Prop :=
   ∀ (S : System) (Λ : Set (S.σ ⊕ S.ν)) (F : Type) [Field F] (x : S.σ ⊕ S.ν → F) (v : S.σ → S.σ ⊕ S.ν → F),
@@ -52,8 +52,8 @@ def WeightedBlockMinorSelection : Prop :=
       ∃ I : S.σ → S.σ ⊕ S.ν, (∀ t, S.β (I t) = S.β (.inl t)) ∧
         (∀ s, lead (S.β (.inl s)) = s → I s = b (S.β (.inl s))) ∧
         ∀ J : S.σ → S.σ ⊕ S.ν, (∀ t, S.β (J t) = S.β (.inl t)) →
-          abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v J) * ∏ t, lossWeight S Λ abv x b (I t) ≤
-            κ ^ Fintype.card S.σ * abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v I) * ∏ t, lossWeight S Λ abv x b (J t)
+          abv (MaximalMinorSelection.minorDet S v J) * ∏ t, lossWeight S Λ abv x b (I t) ≤
+            κ ^ Fintype.card S.σ * abv (MaximalMinorSelection.minorDet S v I) * ∏ t, lossWeight S Λ abv x b (J t)
 
 def WeightedSelectionFromExchange : Prop := BlockMinorExchangeBound → WeightedBlockMinorSelection
 

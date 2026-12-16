@@ -27,7 +27,7 @@ def PairedSubstitution : Prop := TranslatedAboveMono → ∀ (ι κ : Type) [Fin
     (∀ c, (ρ c).totalDegree ≤ k) →
     ∀ (i : Fin s) (B : WittMultiIndex (fun _ : κ => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ Unit n s)) (bound40 : ℝ),
       3 * errorThreshold2 k s * N < indexWeight p 1 B → A ∈ weightAtMost p _ _ 1 bound40 → k * indexWeight p 1 B + bound40 < N →
-      satisfiesExpression p (coordinateDepth ι κ Unit n s) N (vertexWittFamily (s := s) (k := k) n z ρ pl) (product_le_sections κ n i ⊓ baseConstraint κ n)
+      satisfiesExpression p (coordinateDepth ι κ Unit n s) N (vertexWittFamily (s := s) (k := k) n z ρ pl) (coordinateStageConstraint κ n i ⊓ baseConstraint κ n)
         (copyIndex (κ := κ) (φ := Unit) (s := s) p n
           (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) (substitutedWittFamily p n ρ) (monomial B 1)) * A)
 
@@ -37,7 +37,7 @@ def CopiedFrobeniusPowerEstimate2 : Prop := TranslatedAboveMono → ∀ (ι κ :
     ∀ (i : Fin s) (gg : ℝ) (E : ℕ) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (coordinateDepth ι κ Unit n s)) (bound40 : ℝ),
       0 ≤ gg → (gg + 3 * errorThreshold2 k s) * N < E → A ∈ weightAtMost p _ _ 1 bound40 → k * (E : ℝ) + bound40 < N →
       satisfiesExpression p (coordinateDepth ι κ Unit n s) N (vertexWittFamily (s := s) (k := k) n z ρ pl)
-        (product_le_sections κ n i ⊓ .atom (.t (.inl ()) {.inr (.inr (.inl (i, ())))} (gg + errorThreshold2 k s)))
+        (coordinateStageConstraint κ n i ⊓ .atom (.t (.inl ()) {.inr (.inr (.inl (i, ())))} (gg + errorThreshold2 k s)))
         (copyIndex (κ := κ) (φ := Unit) (s := s) p n (wittFrobeniusSubstitution p _ _ (X (pl i))) ^ E * A)
 
 def CoordDifferenceBounds : Prop := TranslatedAboveMono → ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (n s k : ℕ),
@@ -55,7 +55,7 @@ def CoordDifferenceBounds : Prop := TranslatedAboveMono → ∀ (ι κ : Type) [
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := n) p i)
                 (monomial J 1) ∈
               weightAtMost p _ _ (indicatorWeight2 (stageSlots2 κ i')) (2 * errorThreshold2 k s * N)) ∧
-        satisfiesExpression p (coordinateDepth ι κ Unit n s) N (vertexWittFamily (s := s) (k := k) n z ρ pl) (product_le_sections κ n i)
+        satisfiesExpression p (coordinateDepth ι κ Unit n s) N (vertexWittFamily (s := s) (k := k) n z ρ pl) (coordinateStageConstraint κ n i)
             (copyIndex (κ := κ) (φ := Unit) (s := s) p n C * A -
           ∑ J ∈ S, copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (coordDifferenceWitt (κ := κ) (φ := Unit) (n := n) p i)
@@ -82,7 +82,7 @@ def StageLengthBound : Prop := NormalizedGainProperties → TranslatedAboveMono 
     ∀ (ι κ : Type) [Fintype ι] [Fintype κ] (n s k : ℕ),
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → 0 < n → n ≤ k → ScaleBounds3 ι κ Unit n s k →
   ∀ (p : ℕ) [Fact p.Prime] (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι)
-    (x : RuleParameters2 ι Unit s k) (N : ℝ) (dp : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ℝ)
+    (x : RuleParameters2 ι Unit s k) (N : ℝ) (dp : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ℝ)
     (dq : Fin s → Unit → ℝ),
     (∀ c, (ρ c).totalDegree ≤ k ∧ eval z (ρ c) = 0) →
     Size2.sz k < p → (Size2.sz k : ℝ) ≤ N → N ^ 3 ≤ p →
@@ -97,7 +97,7 @@ def VanishingFromStageBounds : Prop := NormalizedGainProperties → GainLowerBou
   Fintype.card ι ≤ k → Fintype.card κ ≤ k → 0 < n → n ≤ k → ScaleBounds3 ι κ Unit n s k →
   ∀ (p : ℕ) [Fact p.Prime] (z : ι → ResidueClosureWittVectors p) (ρ : κ → MvPolynomial ι (ResidueClosureWittVectors p)) (pl : ℕ → ι)
     (g : ℕ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (x : RuleParameters2 ι Unit s k) (N : ℝ)
-    (dp : VertexInputIndex ι s (b_le_T2 ι n s k) → AuxiliaryBounds ι κ Unit s → ℝ) (dq : Fin s → Unit → ℝ),
+    (dp : VertexInputIndex ι s (vertexInputBound ι n s k) → AuxiliaryBounds ι κ Unit s → ℝ) (dq : Fin s → Unit → ℝ),
     (∀ c, (ρ c).totalDegree ≤ k ∧ eval z (ρ c) = 0) →
     Size2.sz k < p → (Size2.sz k : ℝ) ≤ N → N ^ 3 ≤ p →
     (∀ i : Fin s, dp (.inr (.inl i)) (.inr (.inr (.inl (i, ())))) = dq i ()) → StageWeightedGapBounds x dq →
@@ -178,7 +178,7 @@ theorem substituted_monomial_membership [Size2] : PairedSubstitution := by
     have h3 := mul_mem_weight_gt_of_gt_ge h2 (mem_weightAtLeast_iff.2 fun b _ => indexWeight_nonneg (hω _) b : A ∈ weightAtLeast p _ _ _ 0)
     rw [add_zero] at h3
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
-  have hFilteredSum : ∀ g : ι → Fin (b_le_T2 ι n s k + 1),
+  have hFilteredSum : ∀ g : ι → Fin (vertexInputBound ι n s k + 1),
       ∑ a ∈ G.support.filter (fun a => ¬ errorThreshold2 k s * N < indexWeight p (indicatorWeight2 (falseCopies κ)) a),
         G.coeff a • σ (monomial a 1) * A ∈
         translatedWeightAbove (coordinateDepth ι κ Unit n s) (PrimeCoordinates.PrimeFieldClosure p) (y (.inr (.inr (i, g))))
@@ -200,10 +200,10 @@ theorem substituted_monomial_membership [Size2] : PairedSubstitution := by
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ h3
   unfold satisfiesExpression
   refine ⟨add_mem (hTermMem6 _ (Finset.filter_subset _ _)) (hTermMem6 _ (Finset.filter_subset _ _)), ?_⟩
-  show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (product_le_sections κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
+  show _ ∈ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (coordinateStageConstraint κ n i) ⊔ expressionSubspace p (coordinateDepth ι κ Unit n s) N y (baseConstraint κ n)
   refine Submodule.mem_sup.2 ⟨⟨_, hTermMem6 _ (Finset.filter_subset _ _)⟩, ?_,
       ⟨_, hTermMem6 _ (Finset.filter_subset _ _)⟩, hY, rfl⟩
-  unfold product_le_sections
+  unfold coordinateStageConstraint
   refine mem_join_expressions2 p _ N y _ _ (hFilteredSum _) fun x hx => ?_
   obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx
   exact hFilteredSum _
@@ -281,7 +281,7 @@ theorem copy_expansion_remainder_membership [Size2] : CoordDifferenceBounds := b
         truncatedSpace p (coordinateDepth ι κ Unit (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p) N :=
       Submodule.sum_mem _ fun J _ => mem_weight_lt_iff.2 fun a ha =>
           (mem_weightAtMost_iff.1 (mul_mem_weightAtMost (hIndexWeightEq J) hA) a ha).trans_lt hN
-    have hEvalBound : ∀ g : ι → Fin (b_le_T2 ι (m + 1) s k + 1),
+    have hEvalBound : ∀ g : ι → Fin (vertexInputBound ι (m + 1) s k + 1),
         ∑ J ∈ (wittAdditionPullback p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p) C).support.filter
             (fun J => ¬ indexWeight p 1 J ≤ 2 * errorThreshold2 k s * N),
           copyRename (κ := κ) (φ := Unit) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
@@ -300,7 +300,7 @@ theorem copy_expansion_remainder_membership [Size2] : CoordDifferenceBounds := b
       convert this using 1
       ring
     refine ⟨hTermMem6, ?_⟩
-    unfold product_le_sections
+    unfold coordinateStageConstraint
     refine PrimeSelectionBound.CoordDifferenceBounds.mem_join_expressions2 _ _ (hEvalBound _) fun w hw => ?_
     obtain ⟨g, -, rfl⟩ := List.mem_map.1 hw
     exact hEvalBound _
@@ -396,7 +396,7 @@ theorem copied_coordinate_power_membership [Size2] : CopiedFrobeniusPowerEstimat
     have := SevenSlotEmbedding.exactWeight_implies_upper_bound (hCoordAtM 1 1)
     rw [pow_one] at this
     exact weightAtMost_mono5 (by simpa using hk) this
-  have iU : ∀ g : ι → Fin (b_le_T2 ι (m + 1) s k + 1), translateWitt (coordinateDepth ι κ Unit (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p)
+  have iU : ∀ g : ι → Fin (vertexInputBound ι (m + 1) s k + 1), translateWitt (coordinateDepth ι κ Unit (m + 1) s) (PrimeCoordinates.PrimeFieldClosure p)
       (vertexWittFamily (s := s) (k := k) (m + 1) z ρ pl (.inr (.inr (i, g))))
       (X (zeroCoordIndex10 _ hm0) ^ p ^ m - X (zeroCoordIndex10 _ h0)) ∈ weightAtLeast p _ _ (indicatorWeight2 (stageSlots2 κ i)) 1 := fun g => by
     have hPlCoordEq : vertexWittFamily (s := s) (k := k) (m + 1) z ρ pl (.inr (.inr (i, g))) (.inl (pl i)) =

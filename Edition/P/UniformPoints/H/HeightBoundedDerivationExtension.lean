@@ -56,7 +56,7 @@ theorem minpoly_coeff_mem_of_mem_all_extensions {F : Type} [Field F] [Algebra F 
   rw [minpoly.isIntegrallyClosed_eq_field_fractions' F this, coeff_map]
   exact ((minpoly (O.comap (algebraMap F K)) a).coeff i).2
 
-theorem coordWeight (O : ValuationSubring K) (hbNe22 : b ≠ 0) : a / b ∈ O ↔ O.valuation a ≤ O.valuation b := by
+theorem div_mem_iff_valuation_le_of_ne_zero (O : ValuationSubring K) (hbNe22 : b ≠ 0) : a / b ∈ O ↔ O.valuation a ≤ O.valuation b := by
   rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ (zero_lt_iff.2 ((_root_.map_ne_zero _).2 hbNe22))]
 
 variable [FiniteDimensional (adjoin k (range z)) K]
@@ -74,11 +74,11 @@ theorem scalar_descends (h : H k z c a) (O : ValuationSubring K) (o : Over k O) 
     map_pow, hr, map_pow, e]
   refine mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (minpoly_coeff_mem_of_mem_all_extensions O (fun O' l => ?_) i))
   have t : ∀ x ∈ adjoin k (range z), O.valuation x ≤ ht z O → O'.valuation x ≤ O'.valuation β := fun x m q =>
-    (coordWeight O' hValEq).1 (l ⟨x / β, div_mem m hBetaMemAdjoin⟩ ((coordWeight O hValEq).2 (q.trans e.ge)))
+    (div_mem_iff_valuation_le_of_ne_zero O' hValEq).1 (l ⟨x / β, div_mem m hBetaMemAdjoin⟩ ((div_mem_iff_valuation_le_of_ne_zero O hValEq).2 (q.trans e.ge)))
   have q : ht z O' ≤ O'.valuation β := ht_le_of_forall_valuation_le ((map_one O'.valuation).ge.trans (t 1 (one_mem _) ((map_one _).le.trans (one_le_height7 z O))))
     fun j => t _ (subset_adjoin _ _ ⟨j, rfl⟩) (valuation_le_inv_height z O j)
   have q' := (h O' fun x => l (algebraMap k _ x) (o x)).trans (pow_le_pow_left' q c)
-  rw [← map_pow, ← coordWeight O' (pow_ne_zero c hValEq), Algebra.smul_def, hr, mul_div_cancel_left₀ _ (pow_ne_zero c hValEq)] at q'
+  rw [← map_pow, ← div_mem_iff_valuation_le_of_ne_zero O' (pow_ne_zero c hValEq), Algebra.smul_def, hr, mul_div_cancel_left₀ _ (pow_ne_zero c hValEq)] at q'
   exact q'
 
 theorem ev (h : H k z c a) (q : (adjoin k (range z))[X]) (hq : ∀ i, ∃ n : ℕ, q.coeff i = (minpoly (adjoin k (range z)) a).coeff (i + 1) * n) :

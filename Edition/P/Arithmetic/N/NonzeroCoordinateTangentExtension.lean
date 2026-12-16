@@ -130,11 +130,11 @@ instance : Fintype (NonvanishingIndex a ξ) := Fintype.ofFinite _
 
 abbrev ExtendedVars : Type := ComplementCoord 𝓛 ⊕ (Unit ⊕ NonvanishingIndex a ξ)
 
-abbrev exists_basis_rank_le_card_sq : ℕ := Fintype.card (ExtendedVars 𝓛 a ξ)
+abbrev extendedVarsCard : ℕ := Fintype.card (ExtendedVars 𝓛 a ξ)
 
-def finsetEnum : Fin (exists_basis_rank_le_card_sq 𝓛 a ξ) ≃ ExtendedVars 𝓛 a ξ := (Fintype.equivFin _).symm
+def finsetEnum : Fin (extendedVarsCard 𝓛 a ξ) ≃ ExtendedVars 𝓛 a ξ := (Fintype.equivFin _).symm
 
-abbrev ExtendedIndex : Type := Fin 𝓛.s ⊕ Fin (exists_basis_rank_le_card_sq 𝓛 a ξ)
+abbrev ExtendedIndex : Type := Fin 𝓛.s ⊕ Fin (extendedVarsCard 𝓛 a ξ)
 
 variable {𝓛} in
 def selectedIndex {l : Fin d} (h : l ∈ Finset.univ.map 𝓛.e) : Fin 𝓛.s := (Finset.mem_map.1 h).choose
@@ -184,7 +184,7 @@ def jacobianMatrix : ExtendedVars 𝓛 a ξ → MvPolynomial (𝓛.γ ⊕ Extend
   | .inr (.inr z) => rename .inr (auxiliaryVar 𝓛 a ξ (.inr (.inr z))) - lift 𝓛 a ξ
                        (rename .inr (ξ z.1))
 
-def wittSubstFamily : RationalPolynomialData (Fin 𝓛.s) (exists_basis_rank_le_card_sq 𝓛 a ξ) where
+def wittSubstFamily : RationalPolynomialData (Fin 𝓛.s) (extendedVarsCard 𝓛 a ξ) where
   γ := 𝓛.γ
   c := 𝓛.c
   s := 𝓛.s

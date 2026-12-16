@@ -52,7 +52,7 @@ private theorem exists_balanced_affine_normalization (dyadic_theta_dependence_of
     map_div₀, div_lt_one wr, show s x - s q.1 - (s x' - s q.1) = -(s x' - s x) by ring, map_neg_eq_map] at t'
   exact absurd t' (not_lt.2 k)
 
-theorem exists_balanced_subset : hErrorNonneg2 → one_le_tau_add := by
+theorem exists_balanced_subset : hErrorNonneg2 → ExistsBalancedSubset := by
   intro dyadic_theta_dependence_of_components K L _ _ _ _ S
   obtain ⟨A, hA, hc⟩ := exists_subset_card_eq S.hX
   choose a e he h using fun w => exists_balanced_affine_normalization dyadic_theta_dependence_of_components S.s w A (by have := S.P.m_ge_three; omega)

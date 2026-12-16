@@ -100,9 +100,9 @@ theorem local_growth_of_gram_and_coordinates : LocalGrowthOfGramAndCoordinates :
     exact hM.mono fun s hs => hs.1)
   simp only [hCZero] at hab
   have hDetEq : ∀ s, columnMinor (C' s) (C (s ^ N)) = columnMinor (C' s) (C 0) := by
-    intro s; simp only [columnMinor, scaled_adjoint_product_nonneg, (hC (s ^ N)).2.2.2.1]
-  have hpos : ∀ s, ∑ a, scaled_adjoint_product_nonneg (C (s ^ N)) a = ∑ a, scaled_adjoint_product_nonneg (C 0) a := by
-    intro s; simp only [scaled_adjoint_product_nonneg, (hC (s ^ N)).2.2.2.1]
+    intro s; simp only [columnMinor, nthGap, (hC (s ^ N)).2.2.2.1]
+  have hpos : ∀ s, ∑ a, nthGap (C (s ^ N)) a = ∑ a, nthGap (C 0) a := by
+    intro s; simp only [nthGap, (hC (s ^ N)).2.2.2.1]
   refine ⟨(m : ℝ) / N, by positivity, fun j w => ?_, ?_⟩
   · obtain ⟨-, M, hM⟩ := hBound j w
     refine ⟨M / a ^ w, local_growth_of_gram_and_coordinates.eventually_punctured_zero_of_pow hN ?_⟩
@@ -136,11 +136,11 @@ theorem local_growth_of_gram_and_coordinates : LocalGrowthOfGramAndCoordinates :
     rw [hDetEq, hpos, hNormMu s hs'.1] at heq
     have hc' := hUniform24 H' hHPrime
     have hNormPos : 0 < ‖columnMinor (C' s) (C 0)‖ := norm_pos_iff.mpr hs.1
-    have key := local_growth_of_gram_and_coordinates.rpow_sub_div_mul_sq_cancel hq hN (∑ a, scaled_adjoint_product_nonneg (C 0) a) m e
+    have key := local_growth_of_gram_and_coordinates.rpow_sub_div_mul_sq_cancel hq hN (∑ a, nthGap (C 0) a) m e
     rw [norm_pow]
-    set X := (‖s‖ ^ N) ^ (2 * (((∑ a, scaled_adjoint_product_nonneg (C 0) a : ℕ) : ℝ) * ((e : ℝ) / N) - (m : ℝ) / N))
+    set X := (‖s‖ ^ N) ^ (2 * (((∑ a, nthGap (C 0) a : ℕ) : ℝ) * ((e : ℝ) / N) - (m : ℝ) / N))
     set Y := ‖s‖ ^ m
-    set A2 := (‖s‖ ^ (e : ℝ)) ^ (2 * ∑ a, scaled_adjoint_product_nonneg (C 0) a)
+    set A2 := (‖s‖ ^ (e : ℝ)) ^ (2 * ∑ a, nthGap (C 0) a)
     set minorNorm := ‖columnMinor (C' s) (C 0)‖
     have hA : A2 * c ≤ A2 * H'.det.re := mul_le_mul_of_nonneg_left hc' (by positivity)
     have hSqLe : minorNorm ^ 2 ≤ (b * Y) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hab'.2 2

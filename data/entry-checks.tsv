@@ -1,1 +1,2 @@
 project	entry	sha256	review
+project-11	AbcInequalityRationals	d2e215480f2f9a50287b213d944f96b37f085b2c2110f261a927dcef1d996ed8	The radical, power and tower unfold to the published definitions. ArithmeticCore.rational_abc takes the first projection of PrimeBounds.abc_and_gap and proves the complete rational statement.

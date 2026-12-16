@@ -128,10 +128,10 @@ open Classical in
 def activeTorusProduct (𝔞 : List (ℕ × (ι → PrimeFieldClosure p))) (D : ℕ) (i : ι) : (Compatibility Ω)ˣ :=
   (𝔞.map fun l => if h : l.2 i = 0 then 1 else (X.coordGrading l.1).tor p D (Units.mk0 _ h)).prod
 open Classical in
-def mul_vec_eq_of_cm_fixed_torsion (m : ℕ) (𝔞 : List (ℕ × (ι → PrimeFieldClosure p))) (i : ι) : LevelVector p m :=
+def activeBasisSum (m : ℕ) (𝔞 : List (ℕ × (ι → PrimeFieldClosure p))) (i : ι) : LevelVector p m :=
   (𝔞.map fun l => if l.2 i = 0 then 0 else basisVector l.1).sum
 def rhs (𝔞 : List (ℕ × (ι → PrimeFieldClosure p))) (D : ℕ) (i : ι) : Ω.F :=
-  unitAction2 (activeTorusProduct X 𝔞 D i) • X.ζ (toFamily2 (basisVector 0 + mul_vec_eq_of_cm_fixed_torsion m 𝔞 i))
+  unitAction2 (activeTorusProduct X 𝔞 D i) • X.ζ (toFamily2 (basisVector 0 + activeBasisSum m 𝔞 i))
 
 variable {𝔞 levelList : List (ℕ × (ι → PrimeFieldClosure p))} {l : ℕ × (ι → PrimeFieldClosure p)} {i : ι}
 theorem torus_product_cons_zero (h : l.2 i = 0) (D : ℕ) : activeTorusProduct X (l :: 𝔞) D i = activeTorusProduct X 𝔞 D i := by
@@ -139,23 +139,23 @@ theorem torus_product_cons_zero (h : l.2 i = 0) (D : ℕ) : activeTorusProduct X
 theorem torus_product_cons_ne_zero (h : l.2 i ≠ 0) (D : ℕ) :
     activeTorusProduct X (l :: 𝔞) D i = (X.coordGrading l.1).tor p D (Units.mk0 _ h) * activeTorusProduct X 𝔞 D i := by
   simp [activeTorusProduct, h]
-theorem active_sum_cons_zero (h : l.2 i = 0) : mul_vec_eq_of_cm_fixed_torsion m (l :: 𝔞) i = mul_vec_eq_of_cm_fixed_torsion m 𝔞 i := by
-  simp [mul_vec_eq_of_cm_fixed_torsion, h]
-theorem active_sum_cons_ne_zero (h : l.2 i ≠ 0) : mul_vec_eq_of_cm_fixed_torsion m (l :: 𝔞) i = basisVector l.1 + mul_vec_eq_of_cm_fixed_torsion m 𝔞 i := by
-  simp [mul_vec_eq_of_cm_fixed_torsion, h]
+theorem active_sum_cons_zero (h : l.2 i = 0) : activeBasisSum m (l :: 𝔞) i = activeBasisSum m 𝔞 i := by
+  simp [activeBasisSum, h]
+theorem active_sum_cons_ne_zero (h : l.2 i ≠ 0) : activeBasisSum m (l :: 𝔞) i = basisVector l.1 + activeBasisSum m 𝔞 i := by
+  simp [activeBasisSum, h]
 
-theorem active_sum_finite_range (𝔞 : List (ℕ × (ι → PrimeFieldClosure p))) : (Set.range (mul_vec_eq_of_cm_fixed_torsion m 𝔞)).Finite := by
+theorem active_sum_finite_range (𝔞 : List (ℕ × (ι → PrimeFieldClosure p))) : (Set.range (activeBasisSum m 𝔞)).Finite := by
   induction 𝔞 with
-  | nil => exact (Set.finite_singleton 0).subset (Set.range_subset_iff.2 fun i => by simp [mul_vec_eq_of_cm_fixed_torsion])
+  | nil => exact (Set.finite_singleton 0).subset (Set.range_subset_iff.2 fun i => by simp [activeBasisSum])
   | cons l 𝔞 ih =>
     refine (ih.union (ih.image (basisVector l.1 + ·))).subset (Set.range_subset_iff.2 fun i => ?_)
     by_cases h : l.2 i = 0
     · exact .inl ⟨i, (active_sum_cons_zero h).symm⟩
     · exact .inr ⟨_, ⟨i, rfl⟩, (active_sum_cons_ne_zero h).symm⟩
 
-theorem active_sum_apply_of_absent {a : ℕ} (h : ∀ l ∈ 𝔞, l.1 ≠ a) (i : ι) : mul_vec_eq_of_cm_fixed_torsion m 𝔞 i a = 0 := by
+theorem active_sum_apply_of_absent {a : ℕ} (h : ∀ l ∈ 𝔞, l.1 ≠ a) (i : ι) : activeBasisSum m 𝔞 i a = 0 := by
   induction 𝔞 with
-  | nil => simp [mul_vec_eq_of_cm_fixed_torsion]
+  | nil => simp [activeBasisSum]
   | cons l 𝔞 ih =>
     have ih := ih fun l' hl' => h l' (List.mem_cons_of_mem _ hl')
     by_cases hl : l.2 i = 0
@@ -186,14 +186,14 @@ theorem shear_commutes_torus_product {a : ℕ} (h0 : ∀ l ∈ 𝔞, l.1 ≠ 0) 
       · simp [Finsupp.single_apply, h.symm]) D t) i
 
 theorem rhs_grading_condition (h0 : ∀ l ∈ 𝔞, l.1 ≠ 0) : PrimeEventualFamily (X.coordGrading 0) p (rhs X 𝔞) :=
-  (grading_condition_of_coord_one X (v := fun i => basisVector 0 + mul_vec_eq_of_cm_fixed_torsion m 𝔞 i)
+  (grading_condition_of_coord_one X (v := fun i => basisVector 0 + activeBasisSum m 𝔞 i)
     (((active_sum_finite_range 𝔞).image (basisVector 0 + ·)).subset
       (Set.range_subset_iff.2 fun i => ⟨_, ⟨i, rfl⟩, rfl⟩))
     fun i => by simp [active_sum_apply_of_absent h0]).scaleParameter fun D i => grading_commutes_torus_product X 0 D i
 
 theorem rhs_eq_of_perm (h : 𝔞.Perm levelList) (D : ℕ) (i : ι) : rhs X 𝔞 D i = rhs X levelList D i := by
-  have hWitness : mul_vec_eq_of_cm_fixed_torsion m 𝔞 i = mul_vec_eq_of_cm_fixed_torsion m levelList i := by
-    unfold mul_vec_eq_of_cm_fixed_torsion
+  have hWitness : activeBasisSum m 𝔞 i = activeBasisSum m levelList i := by
+    unfold activeBasisSum
     exact (h.map _).sum_eq
   have ht : activeTorusProduct X 𝔞 D i = activeTorusProduct X levelList D i := by
     unfold activeTorusProduct
@@ -209,7 +209,7 @@ theorem packed_shear_rhs_cons (h0 : ∀ l' ∈ l :: 𝔞, l'.1 ≠ 0) (ha : ∀ 
   refine packed_stages_of_cases (fun i => l.2 i = 0) (UniformGeometricApprox.of_eq2 fun D i => ?_) ?_
   · rw [i.2, X.torusConjugate_zero, one_smul, rhs, rhs, torus_product_cons_zero X i.2, active_sum_cons_zero i.2]
   · have S := uniformGeometricApprox_torusConj_transvection X (h0 l (by simp)) (fun i : {i // ¬ l.2 i = 0} => Units.mk0 _ i.2)
-      (s := fun D i => activeTorusProduct X 𝔞 D i.1) (v := fun i => mul_vec_eq_of_cm_fixed_torsion m 𝔞 i.1)
+      (s := fun D i => activeTorusProduct X 𝔞 D i.1) (v := fun i => activeBasisSum m 𝔞 i.1)
       ((active_sum_finite_range 𝔞).subset (Set.range_subset_iff.2 fun i => ⟨i.1, rfl⟩))
       (fun i => active_sum_apply_of_absent hNonzeroFst i.1) (fun i => active_sum_apply_of_absent ha i.1) (fun D i => grading_commutes_torus_product X 0 D i.1)
       (fun D i => grading_commutes_torus_product X l.1 D i.1) (fun D i => shear_commutes_torus_product X hNonzeroFst ha D i.1)

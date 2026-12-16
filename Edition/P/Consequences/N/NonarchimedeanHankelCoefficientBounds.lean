@@ -193,7 +193,7 @@ private def basisPointGenerators (P : IndependentCurveCopies 𝓑.D (𝓑.Index2
 
 private def taylorRingGenerators (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (L : ℕ) : Set P.L :=
   basisPointGenerators P ∪ {a | ∃ j, ∃ e ≤ Fintype.card 𝓑.Index2, a = ((e : P.L) - P.x (.inl j) 𝓑.t)⁻¹} ∪
-    {((Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det)⁻¹} ∪
+    {((Matrix.of fun j b => coordinateValue P (.inl j) b).det)⁻¹} ∪
       {a | ∃ n ≤ L, a = ((n.factorial : ℕ) : P.L)⁻¹}
 
 private theorem partial_deriv_left_embedding (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (i j : 𝓑.Index2) (f : K) :
@@ -217,7 +217,7 @@ private theorem partial_deriv_mem_base_closure (P : IndependentCurveCopies 𝓑.
     · exact zero_mem _
 
 private theorem eval_det_mem_base_closure (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) :
-    (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det ∈ Subring.closure (basisPointGenerators P) :=
+    (Matrix.of fun j b => coordinateValue P (.inl j) b).det ∈ Subring.closure (basisPointGenerators P) :=
   det_mem_subring _ _ fun j b => Subring.subset_closure (Or.inl ⟨j, b, 0, rfl⟩)
 
 private theorem partial_deriv_mem_taylor_closure (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ Empty)) (L : ℕ) (i : 𝓑.Index2) :
@@ -234,7 +234,7 @@ private theorem partial_deriv_mem_taylor_closure (P : IndependentCurveCopies �
       hsub (partial_deriv_mem_base_closure P i _ (Subring.subset_closure (Or.inr ⟨j, rfl⟩)))
     rw [Derivation.leibniz_inv, map_sub, Derivation.map_natCast, zero_sub, smul_eq_mul]
     exact mul_mem (neg_mem (pow_mem hu 2)) (neg_mem hx)
-  · have hu : ((Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det)⁻¹ ∈ Subring.closure (taylorRingGenerators P L) :=
+  · have hu : ((Matrix.of fun j b => coordinateValue P (.inl j) b).det)⁻¹ ∈ Subring.closure (taylorRingGenerators P L) :=
       Subring.subset_closure (Or.inl (Or.inr rfl))
     rw [Derivation.leibniz_inv, smul_eq_mul]
     exact mul_mem (neg_mem (pow_mem hu 2)) (hsub (partial_deriv_mem_base_closure P i _ (eval_det_mem_base_closure P)))
@@ -263,7 +263,7 @@ private theorem coordinateDerivation_mem_closure (P : IndependentCurveCopies �
     Ring.inverse_eq_inv']
   refine mul_mem (mul_mem (Subring.subset_closure (Or.inl (Or.inr rfl))) (hsub ?_))
     (partial_deriv_mem_taylor_closure P L j r hr)
-  have hWitness : ∀ j b, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) j b ∈ Subring.closure (basisPointGenerators P) :=
+  have hWitness : ∀ j b, (Matrix.of fun j b => coordinateValue P (.inl j) b) j b ∈ Subring.closure (basisPointGenerators P) :=
     fun j b => Subring.subset_closure (show P.x (.inl j) (𝓑.D^[0] (𝓑.s b)) ∈ basisPointGenerators P from
       Or.inl ⟨j, b, 0, rfl⟩)
   exact adjugate_entry_mem_subring _ _ hWitness _ _
@@ -348,16 +348,16 @@ theorem nonarch_hankel_coeff_le_one : LocalHankelCoefficientIntegrality := by
         exact sub_ne_zero.2 (hN.2.1 j c hc).symm
       obtain ⟨h3, h4⟩ := inv_mem_and_val_inv z hE.inv hs h0
       exact mem_specialization_unit_ball z hw h3 (by rw [h4, hWitness]; exact hinv j c hc)
-    · have hEntryMem : ∀ j b, (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) j b ∈ z.A :=
+    · have hEntryMem : ∀ j b, (Matrix.of fun j b => coordinateValue P (.inl j) b) j b ∈ z.A :=
         fun j b => (hmem j _ (hsMem j b)).1
       obtain ⟨hDetMem, hValDet⟩ := det_mem_and_val_det z _ hEntryMem
-      have hMapVal : (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).map z.val =
+      have hMapVal : (Matrix.of fun j b => coordinateValue P (.inl j) b).map z.val =
           Matrix.of fun j b => residueValue (q j) (𝓑.s b) := by
         ext j b
-        simp only [Matrix.map_apply, Matrix.of_apply, mul_vec_eq_of_cm_fixed_torsion]
+        simp only [Matrix.map_apply, Matrix.of_apply, coordinateValue]
         exact (hmem j _ (hsMem j b)).2
       rw [hMapVal] at hValDet
-      have h0 : z.val (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det ≠ 0 := by
+      have h0 : z.val (Matrix.of fun j b => coordinateValue P (.inl j) b).det ≠ 0 := by
         rw [hValDet]; exact hN.2.2
       obtain ⟨h3, h4⟩ := inv_mem_and_val_inv z hE.inv hDetMem h0
       exact mem_specialization_unit_ball z hw h3 (by rw [h4, hValDet]; exact hDetLe)

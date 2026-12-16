@@ -233,7 +233,7 @@ namespace RefinedSetup
 variable {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowProfileFamily2 bound5 upperExponent : ℕ}
   (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily2 bound5 upperExponent)
 
-def compare_of_coordinate_dependence (p : Place2 L) (hp : p ∈ R.supp) : ZeroDensityData2 L :=
+def localZeroDensityData (p : Place2 L) (hp : p ∈ R.supp) : ZeroDensityData2 L :=
   PrimeLocalData.toLocalSequenceCover2 R.hundred_le R.scale_le_S R.hZLeNPrime R.hLoPrimeBound R.degreeBound11 (R.pl p hp)
 
 def agreeOn : ℝ := Support2.η / R.M₀

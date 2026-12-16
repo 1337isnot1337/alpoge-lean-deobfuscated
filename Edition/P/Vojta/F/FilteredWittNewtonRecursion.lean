@@ -30,7 +30,7 @@ variable {F : Type} [Field F] [Algebra (MvPolynomial (Fin s) K) F] [Algebra K F]
 def truncatedCoeffVar (m k : ℕ) (l : Fin s) : ChartPolynomial F s m := if h : k < m then X (l, ⟨k, h⟩) else 0
 
 def wittVectorOfHigherCoeffs (m : ℕ) (e : ℕ → Fin s → ChartPolynomial F s m) (l : Fin s) : WittVector p (ChartPolynomial F s m) :=
-  mul_vec_eq_of_cm_fixed_torsion p (C (algebraMap _ F (X l : MvPolynomial (Fin s) K))) fun k : Fin m => e k l
+  wittVectorOfFiniteTail p (C (algebraMap _ F (X l : MvPolynomial (Fin s) K))) fun k : Fin m => e k l
 
 def frobeniusInverseJacobianEntry (f : Fin s → MvPolynomial (Fin s) (WittVector p K)) (k : ℕ) (i l : Fin s) : F :=
   ((algebraMap _ F (residueJacobian p f).det)⁻¹ * algebraMap _ F ((residueJacobian p f).adjugate i l)) ^ p ^ (k + 1)

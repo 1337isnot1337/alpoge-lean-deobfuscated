@@ -245,11 +245,11 @@ theorem section_lower_bound_reduction : SectionLowerBoundReduction := by
     exact hx.1
   obtain ⟨hNullComplement, -, hCommon3⟩ := common n N X U (fun γ => (T γ).V) (fun γ => (T γ).J) hU hOn
   have hDenseOverlap : U.Ω ⊆ closure {x ∈ U.Ω | ∀ γ, x ∈ (T γ).V.Ω} := hCommon3 X id 1 (is_affine_pair_cover_id_one4 U)
-  have hShift : ∀ m : ℕ, U.trivial_of_quartic_vanish y κ (v.1 + (m : ℤ), v.2.1, v.2.2) =
-      fun x => U.trivial_of_quartic_vanish y κ v x + (m : ℝ) * U.α x := by
+  have hShift : ∀ m : ℕ, U.integerWeightCombination y κ (v.1 + (m : ℤ), v.2.1, v.2.2) =
+      fun x => U.integerWeightCombination y κ v x + (m : ℝ) * U.α x := by
     intro m
     funext x
-    simp only [BranchedDomain.trivial_of_quartic_vanish, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [BranchedDomain.integerWeightCombination, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     push_cast
     ring
   obtain ⟨-, hc₁, hp₁⟩ := comb n d N c X U y κ T σ a hU hy hA (v.1 + ((c * (n + 1) : ℕ) : ℤ), v.2.1, v.2.2)
@@ -294,7 +294,7 @@ theorem section_lower_bound_reduction : SectionLowerBoundReduction := by
   have hSigmaHol : (T γ).V.IsRegularAlong (σ γ) := hHolRestrict _ (hA.hSections9 γ)
   have hGHol : (T γ).V.IsRegularAlong G := fun O τ hτ =>
     ((differentiableOn_const _).mul ((hSigmaHol O τ hτ).pow _)).mul (hF.1 O τ hτ)
-  have hExpBound : ∀ x ∈ (T γ).V.Ω, exists_lattice_matrix_factorization s x ≤ A * Real.exp (k * U.trivial_of_quartic_vanish y κ v x) := by
+  have hExpBound : ∀ x ∈ (T γ).V.Ω, exists_lattice_matrix_factorization s x ≤ A * Real.exp (k * U.integerWeightCombination y κ v x) := by
     intro x hx
     show ∑ i, ‖s i x‖ ^ 2 ≤ _
     rw [hADef, Finset.sum_mul]
@@ -304,12 +304,12 @@ theorem section_lower_bound_reduction : SectionLowerBoundReduction := by
   have hpV : ∀ x ∈ (T γ).V.Ω, ‖σ γ x‖ ^ (2 * c) * (1 + normSq2 ((T γ).V.p x)) ≤ |edgeConst γ| * Real.exp (c * U.α x) :=
     fun x hx => (hEdgeBound γ x hx).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le)
   have hNormBound2 : (T γ).V.mass2 (fun x => ‖G x‖ₑ ^ 2 *
-      ENNReal.ofReal (Real.exp (-(U.trivial_of_quartic_vanish y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x)))) ≤ ENNReal.ofReal M₀ := by
+      ENNReal.ofReal (Real.exp (-(U.integerWeightCombination y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x)))) ≤ ENNReal.ofReal M₀ := by
     have hAPos : 0 < A := lt_of_le_of_ne hANonneg fun h0 => by
       have := hExpBound x₀ hx0In
       rw [← h0, zero_mul] at this
       linarith
-    refine (weighted_mass_le_mul_directional_mass s (σ γ) F (U.trivial_of_quartic_vanish y κ v) _ U.α hk hAPos (abs_nonneg _) ht (fun x => rfl) hExpBound hpV).trans ?_
+    refine (weighted_mass_le_mul_directional_mass s (σ γ) F (U.integerWeightCombination y κ v) _ U.α hk hAPos (abs_nonneg _) ht (fun x => rfl) hExpBound hpV).trans ?_
     refine (mul_le_mul' le_rfl hFSpec).trans ?_
     rw [← ENNReal.ofReal_mul (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
@@ -336,12 +336,12 @@ theorem section_lower_bound_reduction : SectionLowerBoundReduction := by
 
   have hGCont : ContinuousOn G (T γ).V.Ω := (additionLawsExistIff.hAddition3 n X (T γ).V hChartValid).2.2.2.2.2.1 G hGHol
   have hSigmaCont : ContinuousOn (σ γ) (T γ).V.Ω := (additionLawsExistIff.hAddition3 n X (T γ).V hChartValid).2.2.2.2.2.1 _ hSigmaHol
-  have hGMem : G ∈ (T γ).V.bergmanSpaceWithPotential (fun x => U.trivial_of_quartic_vanish y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x) :=
+  have hGMem : G ∈ (T γ).V.bergmanSpaceWithPotential (fun x => U.integerWeightCombination y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x) :=
     ⟨hGHol, fun x hx => by simp [hFDef8, hF.2.1 x hx], lt_of_le_of_lt hNormBound2 ENNReal.ofReal_lt_top⟩
   obtain ⟨hadj, -, -, -⟩ := hCovProp _ hc₁
   obtain ⟨g, hg, hgFactor⟩ := hadj G hGMem
   have hgNorm : U.mass2 (fun x => ‖g x‖ₑ ^ 2 *
-      ENNReal.ofReal (Real.exp (-(U.trivial_of_quartic_vanish y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x)))) ≤
+      ENNReal.ofReal (Real.exp (-(U.integerWeightCombination y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x)))) ≤
       ((Real.toNNReal M₀ : ℝ≥0) : ℝ≥0∞) := by
     refine le_trans (weighted_mass_le_of_jacobian_change additionLawsExistIff hU (hOn γ) ?_ hGCont (hc₁.mono (hVU γ)) hgFactor) hNormBound2
     refine measure_mono_null (image_mono ?_) hNullComplement
@@ -350,7 +350,7 @@ theorem section_lower_bound_reduction : SectionLowerBoundReduction := by
   have hf1Hol : (T γ).V.IsRegularAlong f₁ := fun O τ hτ => ((hSigmaHol O τ hτ).pow _).mul (hGHol O τ hτ)
   have hf1Cont : ContinuousOn f₁ (T γ).V.Ω := (hSigmaCont.pow c).mul hGCont
   have hCommon : ∀ x ∈ {x ∈ U.Ω | ∀ γ, x ∈ (T γ).V.Ω},
-      ‖f₁ x‖ ^ 2 ≤ D * Real.exp (U.trivial_of_quartic_vanish y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) := by
+      ‖f₁ x‖ ^ 2 ≤ D * Real.exp (U.integerWeightCombination y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) := by
     rintro x ⟨hxU, hxAll⟩
     obtain ⟨γ', hxb, hCoverAlt⟩ := hA.covers.2 x hxU hxAll
     have hMassBound6 := hLocalBound38 γ' g (Real.toNNReal M₀) hg.1 hgNorm x (hxAll γ') hxb hCoverAlt
@@ -372,25 +372,25 @@ theorem section_lower_bound_reduction : SectionLowerBoundReduction := by
         (Finset.mem_univ γ))
       exact Finset.single_le_sum (f := fun γ' => localConst γ' * M₀ * |jacFactor γ γ'|)
         (fun γ' _ => mul_nonneg (mul_nonneg (hLocalConstNonneg γ') hM0Nonneg) (abs_nonneg _)) (Finset.mem_univ γ')
-    have hExp : Real.exp (U.trivial_of_quartic_vanish y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x) * Real.exp (c * U.α x) =
-        Real.exp (U.trivial_of_quartic_vanish y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) := by
+    have hExp : Real.exp (U.integerWeightCombination y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x) * Real.exp (c * U.α x) =
+        Real.exp (U.integerWeightCombination y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) := by
       rw [← Real.exp_add]
       congr 1
       push_cast
       ring
     rw [hNormSqEq2]
     refine key.trans ?_
-    calc localConst γ' * M₀ * Real.exp (U.trivial_of_quartic_vanish y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x) *
+    calc localConst γ' * M₀ * Real.exp (U.integerWeightCombination y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x) *
           (jacFactor γ γ' * Real.exp (c * U.α x))
-        = (localConst γ' * M₀ * jacFactor γ γ') * (Real.exp (U.trivial_of_quartic_vanish y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x) *
+        = (localConst γ' * M₀ * jacFactor γ γ') * (Real.exp (U.integerWeightCombination y κ v x + ((c * (n + 1) : ℕ) : ℝ) * U.α x) *
           Real.exp (c * U.α x)) := by ring
-      _ ≤ D * Real.exp (U.trivial_of_quartic_vanish y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) := by
+      _ ≤ D * Real.exp (U.integerWeightCombination y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) := by
           rw [hExp]
           refine mul_le_mul_of_nonneg_right (le_trans ?_ hDBound) (Real.exp_pos _).le
           exact mul_le_mul_of_nonneg_left (le_abs_self _) (mul_nonneg (hLocalConstNonneg γ') hM0Nonneg)
 
   have hExt := norm_sq_le_mul_exp_of_dense hf1Cont (hc₂.mono (hVU γ)) (fun x hx => hx.2 γ) ((hVU γ).trans hDenseOverlap) hCommon
-  have hFOneMem : f₁ ∈ (T γ).V.boundedStepPoints (fun x => U.trivial_of_quartic_vanish y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) :=
+  have hFOneMem : f₁ ∈ (T γ).V.boundedStepPoints (fun x => U.integerWeightCombination y κ v x + ((c * (n + 2) : ℕ) : ℝ) * U.α x) :=
     ⟨hf1Hol, fun x hx => by simp [hGDef7, hFDef8, hF.2.1 x hx], D, hExt⟩
   obtain ⟨-, hbdd, -, -⟩ := hCovProp _ hc₂
   obtain ⟨fU, hfU, hfUBound⟩ := hbdd f₁ hFOneMem

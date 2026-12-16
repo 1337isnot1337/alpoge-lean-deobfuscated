@@ -29,7 +29,7 @@ theorem _root_.ArithmeticCore.Scale3.approximable_of_good_approx
     [ArithmeticCore.Scale3.Control (n : ℝ)] [ArithmeticCore.Scale3.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter,
         ∀ (𝒮 : ArithmeticCore.Scale3.StructuralData A n C₀ s) x (y : A.M.F) (L : SampleDomain → ℤ) (z ς e ε D : ℝ),
     (∀ p, Eqv (x p) ∧ Le (x p) (partitionValue (𝒮 p).W)) → s.logSizeBound n C₀ ≤ z → BoxLaw s.J z L →
-        IsRat d y ((ArithmeticCore.Scale3.encoding_of_combined_input s) + 1) D →
+        IsRat d y ((ArithmeticCore.Scale3.tOfScale s) + 1) D →
     ArithmeticCore.Scale3.GoodApprox 𝒮 ς e y x L → ς ≤ ε → e + s.invLambdaPow 1 ≤ ε → ArithmeticCore.Scale3.HasBoxLawLifts d 𝒮 x z ε D := by
   filter_upwards [ArithmeticCore.Scale3.eventually_approx_of_small_change (A := A) (n := n) h₀ 1
       (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)),

@@ -53,7 +53,7 @@ def ActiveKeysBounded (y : A.M.F) : Prop := A.AdmissibleData S.depth5 S.Db y
 def sizeLogCost : ℝ := 2 * S.c₀ * (S.depth5 : ℝ) ^ 2
 def levelBounds3 : ℝ := 12 * (S.Db + S.sizeLogCost) / S.η
 def translateWitt : ℝ := √(8 * S.depth5 * S.η)
-def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * (S.lam * n) * √(Real.binEntropy p + p * (n * S.logP2))
+def entropyErrorBound (p : ℝ) : ℝ := 4 * (S.lam * n) * √(Real.binEntropy p + p * (n * S.logP2))
 def ForMostGoodPrimes (m : ℝ) (q : A.pairConsistencyIndicator → Prop) : Prop :=
   ∃ B : Finset A.pairConsistencyIndicator, (B.card : ℝ) ≤ m * A.dim ∧ ∀ P ∈ S.W, P ∉ B → q P
 

@@ -50,7 +50,7 @@ theorem weighted_selection_of_exchange : WeightedSelectionFromExchange := by
   intro hex S Λ F _ x v h hΛ lead abv κ hKappaPos hκ b hb hmax hxb
   classical
   set W : (S.σ → S.σ ⊕ S.ν) → ℝ := fun J => ∏ t, lossWeight S Λ abv x b (J t) with hW
-  set Q : (S.σ → S.σ ⊕ S.ν) → ℝ := fun J => abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v J) / W J with hQ
+  set Q : (S.σ → S.σ ⊕ S.ν) → ℝ := fun J => abv (MaximalMinorSelection.minorDet S v J) / W J with hQ
   have hWPos : ∀ J : S.σ → S.σ ⊕ S.ν, (∀ t, S.β (J t) = S.β (.inl t)) → 0 < W J :=
     fun J hIndexJ => Finset.prod_pos fun t _ => loss_weight_pos hΛ hxb (hIndexJ t)
   set good : Finset (S.σ → S.σ ⊕ S.ν) := univ.filter fun I => (∀ t, S.β (I t) = S.β (.inl t)) ∧
@@ -146,14 +146,14 @@ theorem weighted_selection_of_exchange : WeightedSelectionFromExchange := by
         simp only
         rw [div_le_iff₀ hWJPos]
         apply le_of_mul_le_mul_right _ hwb
-        calc abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v J) * abv (x (b (S.β (.inl s))))
-            = abv (x (b (S.β (.inl s)))) * abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v J) := by ring
-          _ ≤ κ * abv (x (J t)) * abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v U) := hle
-          _ ≤ κ * lossWeight S Λ abv x b (J t) * abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v U) := by
+        calc abv (MaximalMinorSelection.minorDet S v J) * abv (x (b (S.β (.inl s))))
+            = abv (x (b (S.β (.inl s)))) * abv (MaximalMinorSelection.minorDet S v J) := by ring
+          _ ≤ κ * abv (x (J t)) * abv (MaximalMinorSelection.minorDet S v U) := hle
+          _ ≤ κ * lossWeight S Λ abv x b (J t) * abv (MaximalMinorSelection.minorDet S v U) := by
             gcongr
-          _ = κ * (abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v U) / W U) * (W U * lossWeight S Λ abv x b (J t)) := by
+          _ = κ * (abv (MaximalMinorSelection.minorDet S v U) / W U) * (W U * lossWeight S Λ abv x b (J t)) := by
             field_simp
-          _ = κ * (abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v U) / W U) * W J * abv (x (b (S.β (.inl s)))) := by
+          _ = κ * (abv (MaximalMinorSelection.minorDet S v U) / W U) * W J * abv (x (b (S.β (.inl s)))) := by
             have hWEq : W J * abv (x (b (S.β (.inl s)))) = W U * lossWeight S Λ abv x b (J t) := hUpdate
             rw [mul_assoc _ (W J), hWEq]
       calc Q J ≤ κ * Q U := hQStep
@@ -164,14 +164,14 @@ theorem weighted_selection_of_exchange : WeightedSelectionFromExchange := by
   have hStep := step _ J hIndexJ (Finset.card_le_univ _)
   have hWJPos := hWPos J hIndexJ
   have hWI := hWPos I hIGood2.1
-  change abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v J) * W I ≤
-    κ ^ Fintype.card S.σ * abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v I) * W J
+  change abv (MaximalMinorSelection.minorDet S v J) * W I ≤
+    κ ^ Fintype.card S.σ * abv (MaximalMinorSelection.minorDet S v I) * W J
   simp only [hQ] at hStep
   rw [div_le_iff₀ hWJPos] at hStep
-  calc abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v J) * W I
-      ≤ κ ^ Fintype.card S.σ * (abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v I) / W I) * W J * W I :=
+  calc abv (MaximalMinorSelection.minorDet S v J) * W I
+      ≤ κ ^ Fintype.card S.σ * (abv (MaximalMinorSelection.minorDet S v I) / W I) * W J * W I :=
         mul_le_mul_of_nonneg_right hStep hWI.le
-    _ = κ ^ Fintype.card S.σ * abv (MaximalMinorSelection.exists_eval_det_ne_zero_of_indep S v I) * W J := by
+    _ = κ ^ Fintype.card S.σ * abv (MaximalMinorSelection.minorDet S v I) * W J := by
       field_simp
 
 end ArithmeticCore.WeightedCopyFamily.parametrizationPoles

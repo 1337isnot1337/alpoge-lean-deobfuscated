@@ -85,16 +85,16 @@ variable {k K : Type} [Field k] [Field K] [Algebra k K] {𝓑 : IntegralBasisDat
 
 theorem pd_inverseEntry_eq_zero {i : M} (hi : i ∉ Set.range j) (a b : 𝓑.Index2) : P.pd (.inr i) (inverseEvaluationEntry P j a b) = 0 :=
   derivation_inv_entry_eq_zero _ _ (fun b' c => by
-    simp only [Matrix.of_apply, mul_vec_eq_of_cm_fixed_torsion, P.pdOnVars]
+    simp only [Matrix.of_apply, coordinateValue, P.pdOnVars]
     exact ite_eq_right_iff.mpr fun h => (hi ⟨c, (Sum.inr_injective h).symm⟩).elim) a b
 
 theorem pd_normalizedEval_self {i : M} (hi : i ∉ Set.range j) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a i) = ∑ b, inverseEvaluationEntry P j a b * P.x (.inr i) (𝓑.D (𝓑.s b)) := by
-  simp [normalizedEvaluation, Derivation.leibniz, pd_inverseEntry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, P.pdOnVars]
+  simp [normalizedEvaluation, Derivation.leibniz, pd_inverseEntry_eq_zero P j hi, coordinateValue, P.pdOnVars]
 
 theorem pd_normalizedEval_of_ne {i o : M} (hi : i ∉ Set.range j) (ho : i ≠ o) (a : 𝓑.Index2) :
     P.pd (.inr i) (normalizedEvaluation P j a o) = 0 := by
-  simp [normalizedEvaluation, Derivation.leibniz, pd_inverseEntry_eq_zero P j hi, mul_vec_eq_of_cm_fixed_torsion, P.pdOnVars, ho]
+  simp [normalizedEvaluation, Derivation.leibniz, pd_inverseEntry_eq_zero P j hi, coordinateValue, P.pdOnVars, ho]
 end Values
 
 section Extension

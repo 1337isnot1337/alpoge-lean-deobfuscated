@@ -54,9 +54,9 @@ theorem logHeight_quartic_family_le (x y : M) (j : Fin 4) :
   simp only [logHeight₁_pow, logHeight₁_one, Nat.cast_ofNat] at a1 a2 a3 hMulLeftLe hHeightMul
   fin_cases j <;> simp [exceptionalTuple, logHeight₁_pow, logHeight₁_neg] <;> linarith
 
-theorem logHeight_pair_bounds (hx : x ≠ 0) (hy : y ≠ 0) (g : product_le_sections x y) : logHeight₁ y ≤ 3 * logHeight₁ x + 8 * finrank ℚ M ∧
+theorem logHeight_pair_bounds (hx : x ≠ 0) (hy : y ≠ 0) (g : ExceptionalCurveEquation x y) : logHeight₁ y ≤ 3 * logHeight₁ x + 8 * finrank ℚ M ∧
     logHeight₁ x + logHeight₁ y ≤ 2 * logHeight₁ (2 * x / (x + 1) ^ 2) + 10 * finrank ℚ M := by
-  unfold product_le_sections at g
+  unfold ExceptionalCurveEquation at g
   have x1 : x + 1 ≠ 0 := fun z => by simp [z, hx, hy] at g
   have a0 := logHeight_ofNat_le (M := M) 2
   have a1 := logHeight_le_of_quadratic (x := y) (a := 2 * x / (x + 1) ^ 2 + -2) (b := 1) (by field_simp; linear_combination g)
@@ -71,7 +71,7 @@ theorem logHeight_pair_bounds (hx : x ≠ 0) (hy : y ≠ 0) (g : product_le_sect
   rw [← div_eq_mul_inv] at hLogMul
   constructor <;> linarith [logHeight₁_mul_le 2 x]
 
-theorem logHeight_sum_bounded_of_degenerate (hx : x ≠ 0) (hy : y ≠ 0) (g : product_le_sections x y) (h : Lw (2 * x / (x + 1) ^ 2) = 0 ∨ x ^ 8 = 1 ∨ y ^ 8 = 1) :
+theorem logHeight_sum_bounded_of_degenerate (hx : x ≠ 0) (hy : y ≠ 0) (g : ExceptionalCurveEquation x y) (h : Lw (2 * x / (x + 1) ^ 2) = 0 ∨ x ^ 8 = 1 ∨ y ^ 8 = 1) :
     logHeight₁ x + logHeight₁ y ≤ 36 * finrank ℚ M := by
   have u : ∀ z : M, z ^ 8 = 1 → logHeight₁ z = 0 := fun z e => by simpa [logHeight₁_pow] using congrArg logHeight₁ e
   have a0 := logHeight_ofNat_le (M := M) 2
@@ -93,7 +93,7 @@ end
 variable {F : Type} [Field F] [NumberField F] {S : Set (HeightOneSpectrum (𝓞 F))} (hS : S.Finite)
 include hS
 
-theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG : product_le_sections x y) (hg : 2 * x ^ 2 + 3 * x + 2 ≠ 0)
+theorem place_count_le_of_aux_bound {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) (hG : ExceptionalCurveEquation x y) (hg : 2 * x ^ 2 + 3 * x + 2 ≠ 0)
     (hAvoidsOrderEight : AvoidsOrderEight S (exceptionalTuple x y)) : (primeLogNormSum fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
       v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) ≤ 7 / 4 * logHeight₁ x + primeLogNormSum (· ∈ S) + 18 * finrank ℚ F := by
   have hI : logHeight₁ (2 * x ^ 2 + 3 * x + 2) ≤ 2 * logHeight₁ x + 32 * finrank ℚ F := by

@@ -19,7 +19,7 @@ theorem hMapEq12 {k K L ι : Type} [Field k] [Field K] [Field L] [Algebra k K] [
   have key : ∀ O : ValuationSubring L, (Over k (O.comap f.toRingHom) ↔ Over k O) ∧
       ((O.comap f.toRingHom).valuation a ≤ ht z (O.comap f.toRingHom) ^ c ↔ O.valuation (f a) ≤ ht (f ∘ z) O ^ c) := fun O => by
     have hValComap : ∀ x b, b ≠ 0 → ((O.comap f.toRingHom).valuation x ≤ (O.comap f.toRingHom).valuation b ↔ O.valuation (f x) ≤ O.valuation (f b)) := fun x b n => by
-      rw [← coordWeight _ n, ← coordWeight _ ((map_ne_zero f).2 n), ← map_div₀]; rfl
+      rw [← div_mem_iff_valuation_le_of_ne_zero _ n, ← div_mem_iff_valuation_le_of_ne_zero _ ((map_ne_zero f).2 n), ← map_div₀]; rfl
     obtain ⟨β, m, n, e⟩ := exists_mem_valuation_eq_height z (O.comap f.toRingHom)
     have : O.valuation (f β) = ht (f ∘ z) O := le_antisymm (by
       rcases m with rfl | ⟨i, rfl⟩

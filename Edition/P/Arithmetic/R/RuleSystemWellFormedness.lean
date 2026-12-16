@@ -227,7 +227,7 @@ theorem rounded_gamma_bounds2 (hk : 1 ≤ k) (x : RuleParameters ι φ s k) (i :
 
 
 theorem atom_count_product_le_sections2 (i : Fin s) :
-    atomCount (product_le_sections κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) = 1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι := by
+    atomCount (product_le_sections κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) = 1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι := by
   classical
   have key : ∀ {β : Type} (L : List β) (f : β → LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))),
       (∀ b, atomCount (f b) = 1) → ((L.map f).map atomCount).sum = L.length := by
@@ -254,8 +254,8 @@ theorem stage_rule_length_le (hφ : Fintype.card φ ≤ k) (x : RuleParameters �
 
 theorem atom_count_stage_rule_k_le2 (hφ : Fintype.card φ ≤ k) (x : RuleParameters ι φ s k) (i : Fin s)
     (P : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) :
-    atomCount ((stageRule2 κ n x i P).K (.inl ())) ≤ 1 + k * (atomCount P + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 2) := by
-  have h := atom_count_rule_k_le2 (Sum.inl ()) (stageRule2 κ n x i P) (atomCount P + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 1)
+    atomCount ((stageRule2 κ n x i P).K (.inl ())) ≤ 1 + k * (atomCount P + (1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι) + 2) := by
+  have h := atom_count_rule_k_le2 (Sum.inl ()) (stageRule2 κ n x i P) (atomCount P + (1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι) + 1)
     (fun f hf => by rw [(stage_rule_piece_spec3 x i P hf).1, atom_count_inf4, atom_count_inf4, atom_count_product_le_sections2]; exact le_rfl)
   have hl := stage_rule_length_le (κ := κ) (n := n) hφ x i P
   calc _ ≤ _ := h
@@ -265,8 +265,8 @@ theorem stageExpression_succ (x : RuleParameters ι φ s k) (j : ℕ) : stageExp
     if h : j < s then stageExpression2 κ n x j ⊓ leftConstraintExpr κ n x ⟨j, h⟩ else stageExpression2 κ n x j := rfl
 
 theorem atom_count_prefix_add_le_pow_mul (hφ : Fintype.card φ ≤ k) (x : RuleParameters ι φ s k) : ∀ j : ℕ,
-    atomCount (stageExpression2 κ n x j) + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 3 ≤
-      (k + 2) ^ j * ((1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 4)
+    atomCount (stageExpression2 κ n x j) + (1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι) + 3 ≤
+      (k + 2) ^ j * ((1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι) + 4)
   | 0 => by
     simp only [pow_zero, one_mul]
     show 1 + _ + 3 ≤ _
@@ -277,12 +277,12 @@ theorem atom_count_prefix_add_le_pow_mul (hφ : Fintype.card φ ≤ k) (x : Rule
     split_ifs with h
     · rw [atom_count_inf4]
       have hK : atomCount (leftConstraintExpr κ n x ⟨j, h⟩) ≤
-          1 + k * (atomCount (stageExpression2 κ n x j) + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 2) :=
+          1 + k * (atomCount (stageExpression2 κ n x j) + (1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι) + 2) :=
         atom_count_stage_rule_k_le2 hφ x ⟨j, h⟩ (stageExpression2 κ n x j)
-      calc atomCount (stageExpression2 κ n x j) + atomCount (leftConstraintExpr κ n x ⟨j, h⟩) + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 3
-          ≤ (k + 2) * (atomCount (stageExpression2 κ n x j) + (1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 3) := add_le_mul_of_le _ _ _ _ hK
-        _ ≤ (k + 2) * ((k + 2) ^ j * ((1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 4)) := Nat.mul_le_mul_left _ ih
-        _ = (k + 2) ^ (j + 1) * ((1 + (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι) + 4) := by ring
+      calc atomCount (stageExpression2 κ n x j) + atomCount (leftConstraintExpr κ n x ⟨j, h⟩) + (1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι) + 3
+          ≤ (k + 2) * (atomCount (stageExpression2 κ n x j) + (1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι) + 3) := add_le_mul_of_le _ _ _ _ hK
+        _ ≤ (k + 2) * ((k + 2) ^ j * ((1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι) + 4)) := Nat.mul_le_mul_left _ ih
+        _ = (k + 2) ^ (j + 1) * ((1 + (gridIndexBound ι n s k + 1) ^ Fintype.card ι) + 4) := by ring
     · exact ih.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) (by omega)))
 
 theorem atom_count_prefix_expression (x : RuleParameters ι φ s k) : ∀ j : ℕ, atomCount (stageExpression2 κ n x j) =

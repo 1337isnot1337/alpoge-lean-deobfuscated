@@ -10,26 +10,26 @@ noncomputable section
 namespace ArithmeticCore.E.HasBoundedFibers.isWindowWeight.Indep
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ArithmeticCore.E.HasBoundedFibers
 
-def exists_congruence_elt_of_activity (I : Finset CoordSlot) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))) (ω : SampleDomain) : SampleDomain :=
+def overwriteOn (I : Finset CoordSlot) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))) (ω : SampleDomain) : SampleDomain :=
   fun n => if h : n ∈ I then t ⟨n, h⟩ else ω n
 
-theorem overwrite_restriction_eq_self (I : Finset CoordSlot) (ω : SampleDomain) : exists_congruence_elt_of_activity I (restrictTo I ω) ω = ω :=
+theorem overwrite_restriction_eq_self (I : Finset CoordSlot) (ω : SampleDomain) : overwriteOn I (restrictTo I ω) ω = ω :=
   funext fun n => by
-    unfold exists_congruence_elt_of_activity
+    unfold overwriteOn
     split_ifs with h
     · rfl
     · rfl
 
 theorem overwrite_eq_self_of_restrict_eq {I : Finset CoordSlot} {t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))} {ω : SampleDomain} (h : restrictTo I ω = t) :
-    exists_congruence_elt_of_activity I t ω = ω := h ▸ overwrite_restriction_eq_self I ω
+    overwriteOn I t ω = ω := h ▸ overwrite_restriction_eq_self I ω
 
 theorem dependsOn_overwrite_of_union {Γ : Type} {E : SampleDomain → Γ} {I K : Finset CoordSlot}
     (hE : DependsOn E ((I ∪ K : Finset CoordSlot) : Set CoordSlot)) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))) :
-    DependsOn (fun ω => E (exists_congruence_elt_of_activity I t ω)) (K : Set CoordSlot) := by
+    DependsOn (fun ω => E (overwriteOn I t ω)) (K : Set CoordSlot) := by
   intro ω ω' e
   apply hE
   intro n hn
-  unfold exists_congruence_elt_of_activity
+  unfold overwriteOn
   split_ifs with h
   · rfl
   · exact e n ((Finset.mem_union.1 (Finset.mem_coe.1 hn)).resolve_left h)
@@ -45,23 +45,23 @@ theorem indep_rename_and_pair_restriction : IndepRename := by
   have hRenameFix : rename2 g (restrictTo I) = restrictTo I :=
     PrimeCoordinates.Renaming.rename_eq_of_disjoint (PrimeCoordinates.isInvolutiveSwap.renaming hex).1 hDisjointUnion.symm (Locality.restrict_dependsOn I)
   have hB : ∀ (b : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
-      DependsOn (fun ω => E (exists_congruence_elt_of_activity I t ω) = b) (K : Set CoordSlot) := fun b t =>
+      DependsOn (fun ω => E (overwriteOn I t ω) = b) (K : Set CoordSlot) := fun b t =>
     Locality.dependsOn_of_determined (dependsOn_overwrite_of_union hDepthPos t) (Locality.determined_comp _ (· = b))
   have hForallA : ∀ (a : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
-      DependsOn (rename2 g fun ω => E (exists_congruence_elt_of_activity I t ω) = a) (K' : Set CoordSlot) := fun a t => by
+      DependsOn (rename2 g fun ω => E (overwriteOn I t ω) = a) (K' : Set CoordSlot) := fun a t => by
     have := PrimeCoordinates.isInvolutiveSwap.depends_on_rename hex (J := ∅) (Finset.disjoint_empty_left _)
-      (Z := fun ω => E (exists_congruence_elt_of_activity I t ω) = a) (by rw [Finset.empty_union]; exact hB a t)
+      (Z := fun ω => E (overwriteOn I t ω) = a) (by rw [Finset.empty_union]; exact hB a t)
     rw [Finset.empty_union] at this
     exact this
   have hForallT : ∀ t : (n : I) → Fin (SizedIndex.size (n : CoordSlot)),
       DependsOn (fun ω => restrictTo I ω = t) (I : Set CoordSlot) := fun t =>
     Locality.dependsOn_of_determined (Locality.restrict_dependsOn I) (Locality.determined_comp _ (· = t))
   have pB : ∀ (b : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
-      prob (fun ω => E (exists_congruence_elt_of_activity I t ω) = b) = prob (fun ω => E ω = b) := fun b t => by
+      prob (fun ω => E (overwriteOn I t ω) = b) = prob (fun ω => E ω = b) := fun b t => by
     have h1 : prob (fun ω => E ω = b ∧ restrictTo I ω = t) = prob (fun ω => E ω = b) * prob (fun ω => restrictTo I ω = t) :=
       hind.2.2 b t
     have h2 : prob (fun ω => E ω = b ∧ restrictTo I ω = t) =
-        prob (fun ω => restrictTo I ω = t) * prob (fun ω => E (exists_congruence_elt_of_activity I t ω) = b) := by
+        prob (fun ω => restrictTo I ω = t) * prob (fun ω => E (overwriteOn I t ω) = b) := by
       rw [← Locality.prob_and_of_disjoint (hForallT t) (hB b t) hIK]
       exact Locality.prob_congr fun ω => ⟨fun ⟨e, x⟩ => ⟨x, by rw [overwrite_eq_self_of_restrict_eq x]; exact e⟩,
         fun ⟨x, e⟩ => ⟨by rw [overwrite_eq_self_of_restrict_eq x] at e; exact e, x⟩⟩
@@ -69,16 +69,16 @@ theorem indep_rename_and_pair_restriction : IndepRename := by
   have triple : ∀ (a b : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
       prob (fun ω => restrictTo I ω = t ∧ (rename2 g E ω = a ∧ E ω = b)) =
         prob (fun ω => restrictTo I ω = t) * (prob (fun ω => E ω = a) * prob (fun ω => E ω = b)) := fun a b t => by
-    have hDepends : DependsOn (fun ω => E (exists_congruence_elt_of_activity I t ω) = b ∧ rename2 g (fun ω => E (exists_congruence_elt_of_activity I t ω) = a) ω)
+    have hDepends : DependsOn (fun ω => E (overwriteOn I t ω) = b ∧ rename2 g (fun ω => E (overwriteOn I t ω) = a) ω)
         ((K ∪ K' : Finset CoordSlot) : Set CoordSlot) := fun ω ω' e =>
       congrArg₂ And (hB b t fun n hn => e n (Finset.mem_coe.2 (Finset.mem_union_left _ hn)))
         (hForallA a t fun n hn => e n (Finset.mem_coe.2 (Finset.mem_union_right _ hn)))
     have e1 : prob (fun ω => restrictTo I ω = t ∧ (rename2 g E ω = a ∧ E ω = b)) =
-        prob (fun ω => restrictTo I ω = t ∧ (E (exists_congruence_elt_of_activity I t ω) = b ∧ rename2 g (fun ω => E (exists_congruence_elt_of_activity I t ω) = a) ω)) := by
+        prob (fun ω => restrictTo I ω = t ∧ (E (overwriteOn I t ω) = b ∧ rename2 g (fun ω => E (overwriteOn I t ω) = a) ω)) := by
       refine Locality.prob_congr fun ω => and_congr_right fun x => ?_
       have x' : restrictTo I (g.1.symm ω) = t := (congrFun hRenameFix ω).trans x
-      have s1 : (rename2 g E ω = a) ↔ rename2 g (fun ω => E (exists_congruence_elt_of_activity I t ω) = a) ω := by
-        show E (g.1.symm ω) = a ↔ E (exists_congruence_elt_of_activity I t (g.1.symm ω)) = a
+      have s1 : (rename2 g E ω = a) ↔ rename2 g (fun ω => E (overwriteOn I t ω) = a) ω := by
+        show E (g.1.symm ω) = a ↔ E (overwriteOn I t (g.1.symm ω)) = a
         rw [overwrite_eq_self_of_restrict_eq x']
       rw [s1, overwrite_eq_self_of_restrict_eq x, and_comm]
     rw [e1, Locality.prob_and_of_disjoint (hForallT t) hDepends hDisjointUnion,

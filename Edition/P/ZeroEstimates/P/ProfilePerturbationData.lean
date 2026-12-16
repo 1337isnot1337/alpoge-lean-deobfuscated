@@ -23,7 +23,7 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 namespace Setup2
 variable (w : Setup2 L)
 
-def shift_invariant_of_le {ν : Type} [Fintype ν] (ω : PrimeWeights2) (n : ℕ) (ε e τ : ℝ) (a : ν × (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0)
+def GaloisConeSumApproximation {ν : Type} [Fintype ν] (ω : PrimeWeights2) (n : ℕ) (ε e τ : ℝ) (a : ν × (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0)
     (V : ν → SampleDomain → 𝓞 L) (x : w.W.M.F) : Prop :=
   ω.ForMostGoodPrimes ε fun P => ∀ E : ν × (L ≃ₐ[ℚ] L) → SampleDomain → ZMod ((P : ℕ) ^ n), w.conjugatesNearResidues P n τ E V →
     dist (w.reduce2 P x) (w.toBase5.coneSum2 P n a E) ≤ e

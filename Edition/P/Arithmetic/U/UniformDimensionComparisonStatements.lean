@@ -25,7 +25,7 @@ def simplexVolumeGrowthBounds : Prop := ∀ (B : Type) [Fintype B], ∀ N s : �
       volume.real (weightedSimplex τ (c + s) (N + s)) ≤ volume.real (weightedSimplex τ c N) + hPairRel (Fintype.card B) * (s / N) * volume.real (simplex B N)
 
 def generalPositionExistence : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ),
-  uniformSystemBound dep (coe_coeff_ne_zero (coordIndexCard dep)) 1 fun S C => ∃ t, S.GoodDegreeBlock t C
+  uniformSystemBound dep (baseErrorConstant (coordIndexCard dep)) 1 fun S C => ∃ t, S.GoodDegreeBlock t C
 
 def periodPointCountBounds : Prop := ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ) (S : AffineWeightedSystem dep),
   S.degreeScale * volume.real (simplex (WittPolynomials.CoordIndex dep) S.P.N) ≤

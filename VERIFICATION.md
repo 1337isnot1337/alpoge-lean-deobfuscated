@@ -2139,7 +2139,7 @@ are compared separately within this suite.
 
 | Source | What to look for in the proof |
 | --- | --- |
-| P.M98521 (replay pending) | [An entire initial column](WorkedExamples/PrimeLifts.lean) is needed because the step from column k to column k + 1 uses two adjacent rows. The diagonal then supplies the approximations for the initial radius. The weighted estimates give a separate doubling step. |
+| P.M98521 | [An entire initial column](WorkedExamples/PrimeLifts.lean) is needed because the step from column k to column k + 1 uses two adjacent rows. The diagonal then supplies the approximations for the initial radius. The weighted estimates give a separate doubling step. |
 
 The example uses the same 59 imports as the renamed source module. The check
 elaborates the example before introducing the edition theorem, compares their

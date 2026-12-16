@@ -68,20 +68,20 @@ private lemma iterate_pd_inv_param (i : ι) (n : ℕ) :
     ring
 
 private lemma basis_evaluation_det_ne_zero [CharZero k] (hF : DifferentialBasisProperties) (hG : IndependentEvaluationDetNonzero) :
-    (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b).det ≠ 0 :=
+    (Matrix.of fun j b => coordinateValue P (.inl j) b).det ≠ 0 :=
   hG k K 𝓑.D (𝓑.Index2 ⊕ ι) 𝓑.Index2 P ⟨Sum.inl, Sum.inl_injective⟩ 𝓑.s (hF k K 𝓑).1
 
 private lemma correction_coeff_eq_vec_mul_inv (l : ι) (j : 𝓑.Index2) :
-    kernelCorrectionCoeff P l j = Matrix.vecMul (mul_vec_eq_of_cm_fixed_torsion P (.inr l)) (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹ j := by
+    kernelCorrectionCoeff P l j = Matrix.vecMul (coordinateValue P (.inr l)) (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹ j := by
   simp only [kernelCorrectionCoeff, Matrix.vecMul, dotProduct]
   refine sum_congr rfl fun a _ => ?_
   congr 1
   simp [coordinateDerivation, P.pdOnVars, 𝓑.hTrans4]
 
 private lemma correction_coeffs_recover_eval [CharZero k] (hF : DifferentialBasisProperties) (hG : IndependentEvaluationDetNonzero) (l : ι) :
-    ∑ j, kernelCorrectionCoeff P l j • mul_vec_eq_of_cm_fixed_torsion P (.inl j) = mul_vec_eq_of_cm_fixed_torsion P (.inr l) := by
-  have h : Matrix.vecMul (Matrix.vecMul (mul_vec_eq_of_cm_fixed_torsion P (.inr l)) (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹)
-      (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = mul_vec_eq_of_cm_fixed_torsion P (.inr l) := by
+    ∑ j, kernelCorrectionCoeff P l j • coordinateValue P (.inl j) = coordinateValue P (.inr l) := by
+  have h : Matrix.vecMul (Matrix.vecMul (coordinateValue P (.inr l)) (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹)
+      (Matrix.of fun j b => coordinateValue P (.inl j) b) = coordinateValue P (.inr l) := by
     rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (basis_evaluation_det_ne_zero hF hG)),
       Matrix.vecMul_one]
   funext b
@@ -286,11 +286,11 @@ private lemma exists_const_add_kernel_expansion [CharZero k] (hF : DifferentialB
   rw [finsupp_sum_eq_linear_combination] at hSumMem
   simp only [map_sum, Finsupp.linearCombination_single] at hSumMem
   have hr0 : r = 0 := by
-    have hM : Matrix.vecMul r (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b) = 0 := by
+    have hM : Matrix.vecMul r (Matrix.of fun j b => coordinateValue P (.inl j) b) = 0 := by
       funext b
       have := congrFun hSumMem b
       simpa [Matrix.vecMul, dotProduct, Finset.sum_apply] using this
-    have h2 := congrArg (fun w => Matrix.vecMul w (Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b)⁻¹) hM
+    have h2 := congrArg (fun w => Matrix.vecMul w (Matrix.of fun j b => coordinateValue P (.inl j) b)⁻¹) hM
     simp only [Matrix.vecMul_vecMul, Matrix.zero_vecMul] at h2
     rwa [Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (basis_evaluation_det_ne_zero hF hG)), Matrix.vecMul_one] at h2
   refine ⟨c, ?_⟩

@@ -60,7 +60,7 @@ theorem finite_mass_of_monomial_integrability : CanonicalMassReduction := by
     have hc := (comb n d N c X U y κ T σ a hU hy hA (0, 0, 1)).2.1
     convert hc using 1
     funext x
-    simp [BranchedDomain.trivial_of_quartic_vanish]
+    simp [BranchedDomain.integerWeightCombination]
   have hNormSqPosAll : ∀ x, 0 < normSq2 (y x) := fun x => by
     have := Finset.single_le_sum (f := fun i => ‖y x i‖ ^ 2) (fun i _ => sq_nonneg _) (Finset.mem_univ 1)
     have h1 : ‖y x 1‖ ^ 2 = 1 := by simp [(hy.2.1 x).2.2]

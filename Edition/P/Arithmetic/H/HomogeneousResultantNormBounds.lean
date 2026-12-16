@@ -15,23 +15,23 @@ namespace normDegreeAndHouseBounds
 
 theorem norm_eq_dehomogenized_resultant {R : Type} [CommRing R] [Nontrivial R] {a N : ℕ} {G H : R[X][X]} (hG : RectangleRepresentation a N G)
     (hH : H.natDegree ≤ N) (hc : ∀ i, (H.coeff i).natDegree ≤ a * (N - i)) :
-    norm2 G H = MvPolynomial.aeval ![(1 : R[X]), (X : R[X])] (D.resultantNorm (LevelPolynomial.of_le_const_level a N G) (LevelPolynomial.of_le_const_level a N H)) := by
+    norm2 G H = MvPolynomial.aeval ![(1 : R[X]), (X : R[X])] (D.resultantNorm (LevelPolynomial.homogenizedFrame a N G) (LevelPolynomial.homogenizedFrame a N H)) := by
   have h := D.map_adjoin_root_norm_mk (MvPolynomial.aeval ![(1 : R[X]), (X : R[X])]).toRingHom (homogenized_is_homogeneous_monic hG).monic
-    (LevelPolynomial.of_le_const_level a N H)
-  have hDehomG : (LevelPolynomial.of_le_const_level a N G).map (MvPolynomial.aeval ![(1 : R[X]), (X : R[X])]).toRingHom = G :=
+    (LevelPolynomial.homogenizedFrame a N H)
+  have hDehomG : (LevelPolynomial.homogenizedFrame a N G).map (MvPolynomial.aeval ![(1 : R[X]), (X : R[X])]).toRingHom = G :=
     dehomogenize_homogenized hG.deg.le hG.wt
-  have hDehomH : (LevelPolynomial.of_le_const_level a N H).map (MvPolynomial.aeval ![(1 : R[X]), (X : R[X])]).toRingHom = H := dehomogenize_homogenized hH hc
+  have hDehomH : (LevelPolynomial.homogenizedFrame a N H).map (MvPolynomial.aeval ![(1 : R[X]), (X : R[X])]).toRingHom = H := dehomogenize_homogenized hH hc
   rw [hDehomG, hDehomH] at h
   exact h.symm
 
 theorem resultant_norm_isHomogeneous {F : Type} [Field F] [NumberField F] {a N : ℕ} {G : (𝓞 F)[X][X]} (hG : RectangleRepresentation a N G)
-    (H : (𝓞 F)[X][X]) : (D.resultantNorm (LevelPolynomial.of_le_const_level a N G) (LevelPolynomial.of_le_const_level a N H)).IsHomogeneous (a * N ^ 2) := by
+    (H : (𝓞 F)[X][X]) : (D.resultantNorm (LevelPolynomial.homogenizedFrame a N G) (LevelPolynomial.homogenizedFrame a N H)).IsHomogeneous (a * N ^ 2) := by
   have hinj : Function.Injective (algebraMap (𝓞 F) F) := FaithfulSMul.algebraMap_injective (𝓞 F) F
-  have hDivisor := D.map_adjoin_root_norm_mk (MvPolynomial.map (algebraMap (𝓞 F) F)) (homogenized_is_homogeneous_monic hG).monic (LevelPolynomial.of_le_const_level a N H)
+  have hDivisor := D.map_adjoin_root_norm_mk (MvPolynomial.map (algebraMap (𝓞 F) F)) (homogenized_is_homogeneous_monic hG).monic (LevelPolynomial.homogenizedFrame a N H)
   rw [map_homogenize_frame, map_homogenize_frame] at hDivisor
   have hMonicMap := homogenized_is_homogeneous_monic (hG.map (algebraMap (𝓞 F) F))
   have hres := D.adjoin_root_norm_is_homogeneous (w := a * N) (⟨hMonicMap.monic, hMonicMap.deg, hMonicMap.hom⟩ : D.WeightedMonicForm a N _)
-    (H := LevelPolynomial.of_le_const_level a N (H.map (mapRingHom (algebraMap (𝓞 F) F))))
+    (H := LevelPolynomial.homogenizedFrame a N (H.map (mapRingHom (algebraMap (𝓞 F) F))))
     (fun i => by rw [← mul_tsub]; exact homogenized_coeff_isHomogeneous a N _ i)
     (fun i hi => by
       rw [coeff_homogenize_frame]
@@ -41,7 +41,7 @@ theorem resultant_norm_isHomogeneous {F : Type} [Field F] [NumberField F] {a N :
   rw [show a * N ^ 2 = N * (a * N) by ring]
   intro m hm
   apply hres
-  have h2 : (MvPolynomial.map (algebraMap (𝓞 F) F) (D.resultantNorm (LevelPolynomial.of_le_const_level a N G) (LevelPolynomial.of_le_const_level a N H))).coeff m ≠ 0 := by
+  have h2 : (MvPolynomial.map (algebraMap (𝓞 F) F) (D.resultantNorm (LevelPolynomial.homogenizedFrame a N G) (LevelPolynomial.homogenizedFrame a N H))).coeff m ≠ 0 := by
     rw [MvPolynomial.coeff_map]
     exact (map_ne_zero_iff _ hinj).mpr hm
   rw [D.resultantNorm, hDivisor] at h2
@@ -72,7 +72,7 @@ theorem norm_bounds_of_resultant_coeff_bound (hres : D.NormCoeffBoundStatement n
   intro a N F _ _ parameterInputIndex H Λ ha hN hGMonic hH hc hGcd hLambda
   have hΛ : 0 ≤ Λ := hGcd.nonneg2
   have hP := resultant_norm_isHomogeneous hGMonic H
-  have hcoeff : ∀ j, (norm2 parameterInputIndex H).coeff j = (D.resultantNorm (LevelPolynomial.of_le_const_level a N parameterInputIndex) (LevelPolynomial.of_le_const_level a N H)).coeff
+  have hcoeff : ∀ j, (norm2 parameterInputIndex H).coeff j = (D.resultantNorm (LevelPolynomial.homogenizedFrame a N parameterInputIndex) (LevelPolynomial.homogenizedFrame a N H)).coeff
       (Finsupp.single 0 (a * N ^ 2 - j) + Finsupp.single 1 j) := fun j => by
     rw [norm_eq_dehomogenized_resultant hGMonic hH hc]
     exact coeff_aeval_one_X_of_homogeneous2 hP j
@@ -86,7 +86,7 @@ theorem norm_bounds_of_resultant_coeff_bound (hres : D.NormCoeffBoundStatement n
     simp at hw
     omega
   · rw [hcoeff]
-    have hs := hres a N (Module.finrank ℚ F) F rfl (LevelPolynomial.of_le_const_level a N parameterInputIndex) (LevelPolynomial.of_le_const_level a N H) Λ hΛ
+    have hs := hres a N (Module.finrank ℚ F) F rfl (LevelPolynomial.homogenizedFrame a N parameterInputIndex) (LevelPolynomial.homogenizedFrame a N H) Λ hΛ
       (homogenized_is_homogeneous_monic hGMonic) (homogenized_natDegree_le a N H)
       (fun i => (homogenized_coeff_isHomogeneous a N H i).totalDegree_le.trans (Nat.mul_le_mul_left a (Nat.sub_le N i)))
       (hGcd.of_le_const_level a N) (hLambda.of_le_const_level a N) (Finsupp.single 0 (a * N ^ 2 - j) + Finsupp.single 1 j)

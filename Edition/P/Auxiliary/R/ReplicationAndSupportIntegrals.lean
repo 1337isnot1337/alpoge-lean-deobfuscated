@@ -27,20 +27,20 @@ theorem replicated_tensor_apply (T : (∀ v, X v) → ℚ) (a₀ : A) (z : ∀ p
   · exact fun x _ hx => if_neg fun h => hx (funext fun v => (h (v, a₀)).symm)
   · simp
 
-def scheme_base_of_smooth_curve_inputs (h : V × A → P) (T : (∀ v, X v) → ℚ) (x : P → ∀ v, X v) : ℚ :=
+def regroupedTensor (h : V × A → P) (T : (∀ v, X v) → ℚ) (x : P → ∀ v, X v) : ℚ :=
   replicate3 T A fun p => x (h p) p.1
 
 theorem regrouped_tensor_ne_zero [Nonempty A] (h : V × A → P) {T : (∀ v, X v) → ℚ} (hT : T ≠ 0) :
-    scheme_base_of_smooth_curve_inputs h T ≠ 0 := by
+    regroupedTensor h T ≠ 0 := by
   obtain ⟨a₀⟩ := ‹Nonempty A›
   obtain ⟨x₀, hx⟩ := Function.ne_iff.1 hT
   refine Function.ne_iff.2 ⟨fun _ => x₀, ?_⟩
-  simpa [scheme_base_of_smooth_curve_inputs, replicated_tensor_apply T a₀] using hx
+  simpa [regroupedTensor, replicated_tensor_apply T a₀] using hx
 
 theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype A] [DecidableEq A] [Nonempty A]
     [Fintype P] [DecidableEq P]
     (h : V × A → P) (T : (∀ v, X v) → ℚ) (y : P → Q) :
-    F.val (mkLabeled (replicate3 T A) (y ∘ h)) ≤ F.val (mkLabeled (scheme_base_of_smooth_curve_inputs h T) y) := by
+    F.val (mkLabeled (replicate3 T A) (y ∘ h)) ≤ F.val (mkLabeled (regroupedTensor h T) y) := by
   classical
   obtain ⟨a₀⟩ := ‹Nonempty A›
   let σ : P → V → A := fun p v => Classical.epsilon fun a => h (v, a) = p
@@ -49,7 +49,7 @@ theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype 
   rw [← F.push']
   refine F.upper_companion (RatRestricts.sub2 (fun p w => if ∀ q, h q = p → w q = w (q.1, σ p q.1) then 1 else 0)
     (fun p w v => w (v, σ p v)) fun z => ?_) y
-  simp only [AuxiliaryTheory.push, scheme_base_of_smooth_curve_inputs, Fintype.prod_boole]
+  simp only [AuxiliaryTheory.push, regroupedTensor, Fintype.prod_boole]
   by_cases hA : ∀ p q, h q = p → z p q = z p (q.1, σ p q.1)
   · rw [if_pos hA, one_mul]
     congr 1

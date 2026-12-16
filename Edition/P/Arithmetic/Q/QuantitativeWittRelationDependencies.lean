@@ -113,7 +113,7 @@ def UniformChartNormWittBound : Prop := ∀ (γ σ ν ζ φ ψ : Type) [Fintype 
       eval (fun l => t (.inl l)) H = 0 → H = 0) →
     ∀ κ : ψ → GaussianRayAgreement X.K L d fun f i => evalCoeffPoly c' t ϑ (𝒜.z f i) / evaluationHom2 c' t 𝒜.D, (∀ j, (κ j).lossWeight β (n * k) ≠ 0) →
       (∀ j i, AlgOfSize2 g y ((κ j).expTower i)) → ∃ k' ≤ G g, ∃ S 𝒢, IsAdmissible8 (G g) y S ∧ IsAdmissible8 (G g) y 𝒢 ∧
-        CommonWittEvaluationWitnesses X S 𝒢 (fun j => (κ j).auxiliary_structure_of_components β (n * k) (n ^ 3 * k)) (fun j => (κ j).expTower) n k'
+        CommonWittEvaluationWitnesses X S 𝒢 (fun j => (κ j).inverseNormProduct β (n * k) (n ^ 3 * k)) (fun j => (κ j).expTower) n k'
 
 def IdealApproximationBound : Prop := ∀ d : ℕ, ∃ C ≤ (G d : ℝ), ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F = d →
   (∀ (x : 𝓞 F) (m : ℕ), m ≠ 0 → ∃ y : 𝓞 F, (m : 𝓞 F) ∣ x - y ∧
@@ -131,7 +131,7 @@ def UniformChartApproximationBound : Prop := ∀ (φ ζ : Type) [Fintype φ] [Fi
     ∃ (κ : Fin 3 → GaussianRayAgreement E F (finrank E F) z) (b' : FinitePlace E → Fin 3),
       (∀ j, (κ j).lossWeight β N ≠ 0 ∧ ht (κ j).θ ≤ C' * J ∧ ∀ f, ht ((κ j).ε f) ≤ C' * J) ∧
       (∀ (v : FinitePlace E) i, v ((κ (b' v)).expTower i) ≤ 1) ∧ (∀ (v : InfinitePlace E) i, v ((κ 0).expTower i) ≤ 1) ∧
-      negativeLocalLogSum β a b - M * Real.log |(discr F : ℝ)| - C' ≤ negativeLocalLogSum (fun j => (κ j).auxiliary_structure_of_components β N M) (fun _ => 0) b'
+      negativeLocalLogSum β a b - M * Real.log |(discr F : ℝ)| - C' ≤ negativeLocalLogSum (fun j => (κ j).inverseNormProduct β N M) (fun _ => 0) b'
 
 def UniformPowerBasisDiscriminantBounds : Prop := ∀ d₀ : ℕ, ∃ C ≤ (G d₀ : ℝ), ∀ (E F : Type) [Field E] [NumberField E] [Field F] [NumberField F]
   [Algebra E F], finrank ℚ F = d₀ →

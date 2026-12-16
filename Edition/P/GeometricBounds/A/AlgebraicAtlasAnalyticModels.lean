@@ -139,13 +139,13 @@ def ComplexPoint.val {R : Subalgebra k K} (s : K) (φ : ComplexPoint R) : ℂ :=
 
 instance (R : Subalgebra k K) : TopologicalSpace (ComplexPoint R) := .induced (fun φ s => φ.val s) Pi.topologicalSpace
 
-def ComplexPoint.mul_vec_eq_of_cm_fixed_torsion {R : Subalgebra k K} {ι : Type} (s : ι → K) (φ : ComplexPoint R) (i : ι) : ℂ := φ.val (s i)
+def ComplexPoint.evalFamily {R : Subalgebra k K} {ι : Type} (s : ι → K) (φ : ComplexPoint R) (i : ι) : ℂ := φ.val (s i)
 
 def primitiveAlgebra (ξ : Fin n → K) (t : K) (Δ : MvPolynomial (Fin n) k) : Subalgebra k K :=
   Algebra.adjoin k (insert t (insert (MvPolynomial.aeval ξ Δ)⁻¹ (range ξ)))
 
 def primitiveCover (ξ : Fin n → K) (t : K) (Δ : MvPolynomial (Fin n) k) (Ω : Set (ComplexPoint (primitiveAlgebra ξ t Δ))) :
-    BranchedDomain (ComplexPoint (primitiveAlgebra ξ t Δ)) n := ⟨Ω, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion ξ, MvPolynomial.map (algebraMap k ℂ) Δ⟩
+    BranchedDomain (ComplexPoint (primitiveAlgebra ξ t Δ)) n := ⟨Ω, ComplexPoint.evalFamily ξ, MvPolynomial.map (algebraMap k ℂ) Δ⟩
 
 section
 variable {R : Subalgebra k K} (U : BranchedDomain (ComplexPoint R) n)
@@ -155,28 +155,28 @@ def DerivationsCompatible (D : Fin n → Derivation k K K) : Prop := ∀ s ∈ R
 
 variable (R) in
 def AdmissibleBounds : Prop := ∀ (ι : Type) [Fintype ι] (g : ι → K) (f : K), (∀ i, g i ∈ R) → f ∈ R → Dominates2 k g f →
-  ∃ B : ℝ, ∀ φ : ComplexPoint R, ‖φ.val f‖ ^ 2 ≤ B * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion g)
+  ∃ B : ℝ, ∀ φ : ComplexPoint R, ‖φ.val f‖ ^ 2 ≤ B * normSq2 (φ.evalFamily g)
 
 def EvalHeightRestricts : Prop := ∀ h, U.IsRegularFunction h → (∃ φ ∈ U.Ω, h φ ≠ 0) → ∃ f ≠ (0 : K), ∀ (ι : Type) [Fintype ι] [Nonempty ι]
-  (g : ι → K) (s : K) (B : ℝ), (∀ i, g i ∈ R) → s ∈ R → (∀ φ ∈ U.Ω, ‖h φ * φ.val s‖ ^ 2 ≤ B * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion g)) →
+  (g : ι → K) (s : K) (B : ℝ), (∀ i, g i ∈ R) → s ∈ R → (∀ φ ∈ U.Ω, ‖h φ * φ.val s‖ ^ 2 ≤ B * normSq2 (φ.evalFamily g)) →
     Dominates2 k g (f * s)
 
 structure IsGoodAnalyticModel (ξ : Fin n → K) (D : Fin n → Derivation k K K) : Prop where
   fg : R.FG
   regular8 : U.IsConnectedFiniteCover
   clopen : IsClopen U.Ω
-  proj : U.p = ComplexPoint.mul_vec_eq_of_cm_fixed_torsion ξ
+  proj : U.p = ComplexPoint.evalFamily ξ
   hData27 : ∀ s ∈ R, U.IsRegularFunction (ComplexPoint.val s)
   setup4 : DerivationsCompatible U D
   bounds2 : AdmissibleBounds R
   three_step_transfer : EvalHeightRestricts U
 
 def MonomialChartModel.lossWeight {y : Fin d → K} (A : MonomialChartModel k y n) (c : ℕ) (φ : ComplexPoint R) : ℝ :=
-  Real.log (normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun b => A.σ b ^ c * A.monomialVolumeRatio b)) - c * U.α φ
+  Real.log (normSq2 (φ.evalFamily fun b => A.σ b ^ c * A.monomialVolumeRatio b)) - c * U.α φ
 
 def MonomialChartModel.IsSmoothFormDisk {y : Fin d → K} (A : MonomialChartModel k y n) (b : Fin A.N) (T : LocalChart3 (ComplexPoint R) n) : Prop :=
-  (∀ φ ∈ T.V.Ω, T.V.p φ = φ.mul_vec_eq_of_cm_fixed_torsion (A.z b) ∧ T.J φ = φ.val (A.volume3 b)) ∧ ∃ Φ : ComplexVec n → ComplexPoint (A.ring b),
-    ContinuousOn Φ (closedBall T.c (2 * T.r)) ∧ (∀ ζ ∈ closedBall T.c (2 * T.r), (Φ ζ).mul_vec_eq_of_cm_fixed_torsion (A.z b) = ζ) ∧
+  (∀ φ ∈ T.V.Ω, T.V.p φ = φ.evalFamily (A.z b) ∧ T.J φ = φ.val (A.volume3 b)) ∧ ∃ Φ : ComplexVec n → ComplexPoint (A.ring b),
+    ContinuousOn Φ (closedBall T.c (2 * T.r)) ∧ (∀ ζ ∈ closedBall T.c (2 * T.r), (Φ ζ).evalFamily (A.z b) = ζ) ∧
       ∀ ζ ∈ T.regularLocus, ∀ s ∈ A.ring b, (T.ι ζ).val s = (Φ ζ).val s
 
 end
@@ -187,10 +187,10 @@ def ForAllPeriodData (P : ∀ {k K : Type} [Field k] [Algebra k ℂ] [Field K] [
     (Δ : MvPolynomial (Fin n) k) (Z : PeriodRepresentation n), IsPrimitiveElementRepresentation ξ t Δ Z → P ξ t Δ Z
 
 def PeriodEmbeddingFacts : Prop := ForAllPeriodData fun {k _} _ _ _ _ {n} ξ t Δ Z =>
-  IsEmbedding (fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t)) ∧
-  range (fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t)) = Z.periodPoints2 ∧ MvPolynomial.aeval ξ Δ ≠ 0 ∧
+  IsEmbedding (fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.evalFamily ξ, φ.val t)) ∧
+  range (fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.evalFamily ξ, φ.val t)) = Z.periodPoints2 ∧ MvPolynomial.aeval ξ Δ ≠ 0 ∧
   (∀ S : Polynomial (MvPolynomial (Fin n) k), evalPolynomialAtParams ξ t S ∈ primitiveAlgebra ξ t Δ ∧
-    ∀ φ : ComplexPoint (primitiveAlgebra ξ t Δ), φ.val (evalPolynomialAtParams ξ t S) = evalAt4 (complexifyPolynomial S) (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t)) ∧
+    ∀ φ : ComplexPoint (primitiveAlgebra ξ t Δ), φ.val (evalPolynomialAtParams ξ t S) = evalAt4 (complexifyPolynomial S) (φ.evalFamily ξ, φ.val t)) ∧
   ∀ s ∈ primitiveAlgebra ξ t Δ, ∀ᶠ e : ℕ in Filter.atTop,
     ∃ S : Polynomial (MvPolynomial (Fin n) k), evalPolynomialAtParams ξ t S = MvPolynomial.aeval ξ Δ ^ e * s
 
@@ -210,12 +210,12 @@ def GoodModelExistence : Prop := ∀ (k K ι : Type) [Field k] [Algebra k ℂ] [
     ∃ (R : Subalgebra k K) (U : BranchedDomain (ComplexPoint R) n), IsGoodAnalyticModel U ξ D ∧ ∀ i, u i ∈ R
 
 def CharacterSpaceClosedEmbedding : Prop := ∀ (k K ι : Type) [Field k] [Algebra k ℂ] [Field K] [Algebra k K] (A : Subalgebra k K) (x : ι → K),
-  Algebra.adjoin k (range x) = A → IsClosedEmbedding (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x : ComplexPoint A → ι → ℂ) ∧
-    range (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion x : ComplexPoint A → ι → ℂ) = {v | ∀ h : MvPolynomial ι k, MvPolynomial.aeval x h = 0 → MvPolynomial.aeval v h = 0}
+  Algebra.adjoin k (range x) = A → IsClosedEmbedding (ComplexPoint.evalFamily x : ComplexPoint A → ι → ℂ) ∧
+    range (ComplexPoint.evalFamily x : ComplexPoint A → ι → ℂ) = {v | ∀ h : MvPolynomial ι k, MvPolynomial.aeval x h = 0 → MvPolynomial.aeval v h = 0}
 
 def ChartLocalHomeomorph : Prop := ∀ (k K : Type) [Field k] [Algebra k ℂ] [Field K] [Algebra k K] (n d : ℕ) (y : Fin d → K)
   (A : Subalgebra k K) [IsFractionRing A K] (z : Fin n → K) (a : Fin n → ℕ), A.FG → SmoothMonomialChart y A z a →
-    IsTranscendenceBasis k z → IsLocalHomeomorph (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion z : ComplexPoint A → ComplexVec n)
+    IsTranscendenceBasis k z → IsLocalHomeomorph (ComplexPoint.evalFamily z : ComplexPoint A → ComplexVec n)
 
 def CompactLocalHomeoCover : Prop := ∀ (n : ℕ) (E : Type) [TopologicalSpace E] (p : E → ComplexVec n) (Q : Set E),
   IsLocalHomeomorph p → IsCompact Q → ∃ (N : ℕ) (c : Fin N → ComplexVec n) (r : Fin N → ℝ) (Φ : Fin N → ComplexVec n → E),
@@ -224,15 +224,15 @@ def CompactLocalHomeoCover : Prop := ∀ (n : ℕ) (E : Type) [TopologicalSpace 
 
 def GenericCharacterExtension : Prop := ∀ (k K : Type) [Field k] [Algebra k ℂ] [Field K] [Algebra k K] (n : ℕ) (A R : Subalgebra k K)
   [IsFractionRing A K] [Nonempty (ComplexPoint R)] (z : Fin n → K), A ≤ R → R.FG → (∀ i, z i ∈ A) → IsTranscendenceBasis k z →
-  ∃ (H : MvPolynomial (Fin n) ℂ) (e : ComplexPoint A → ComplexPoint R), H ≠ 0 ∧ ContinuousOn e {φ | MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion z) H ≠ 0} ∧
-    ∀ φ : ComplexPoint A, MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion z) H ≠ 0 → ∀ ψ : ComplexPoint R, ψ = e φ ↔ ∀ s ∈ A, ψ.val s = φ.val s
+  ∃ (H : MvPolynomial (Fin n) ℂ) (e : ComplexPoint A → ComplexPoint R), H ≠ 0 ∧ ContinuousOn e {φ | MvPolynomial.eval (φ.evalFamily z) H ≠ 0} ∧
+    ∀ φ : ComplexPoint A, MvPolynomial.eval (φ.evalFamily z) H ≠ 0 → ∀ ψ : ComplexPoint R, ψ = e φ ↔ ∀ s ∈ A, ψ.val s = φ.val s
 
 def JacobianChartChange : Prop := ∀ (k K : Type) [Field k] [Algebra k ℂ] [Field K] [Algebra k K] (n : ℕ) (R : Subalgebra k K)
   (U : BranchedDomain (ComplexPoint R) n) (ξ z : Fin n → K) (D : Fin n → Derivation k K K), IsGoodAnalyticModel U ξ D → (∀ i, z i ∈ R) →
   base_scale_input D z ≠ 0 → (base_scale_input D z)⁻¹ ∈ R → U.Indep (fun i => ComplexPoint.val (z i)) 1 ∧ ∀ H : MvPolynomial (Fin n) ℂ, H ≠ 0 →
-    ∃ V J, U.IsLeadingScaledAuto V J ∧ V.Ω = {φ ∈ U.Ω | MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion z) V.Δ ≠ 0} ∧
+    ∃ V J, U.IsLeadingScaledAuto V J ∧ V.Ω = {φ ∈ U.Ω | MvPolynomial.eval (φ.evalFamily z) V.Δ ≠ 0} ∧
       (∀ ζ, MvPolynomial.eval ζ V.Δ ≠ 0 → MvPolynomial.eval ζ H ≠ 0) ∧
-        ∀ φ ∈ V.Ω, V.p φ = φ.mul_vec_eq_of_cm_fixed_torsion z ∧ J φ = φ.val (base_scale_input D z)
+        ∀ φ ∈ V.Ω, V.p φ = φ.evalFamily z ∧ J φ = φ.val (base_scale_input D z)
 
 def ForAllAtlasData (P : ∀ {k K : Type} [Field k] [Algebra k ℂ] [Field K] [Algebra k K] {n d : ℕ} {y : Fin (d + 2) → K}
     {R : Subalgebra k K}, MonomialChartModel k y n → BranchedDomain (ComplexPoint R) n → ℕ → Prop) : Prop :=
@@ -243,12 +243,12 @@ def ForAllAtlasData (P : ∀ {k K : Type} [Field k] [Algebra k ℂ] [Field K] [A
 def AtlasPatchesExist : Prop := ForAllAtlasData fun A U _ => ∃ (N : ℕ) (b : Fin N → Fin A.N) (T : Fin N → LocalChart3 _ _),
   IsAdaptedChartCover U T ∧ ∀ γ, A.IsSmoothFormDisk (b γ) (T γ)
 
-def AtlasEtaleNormalized : Prop := ForAllAtlasData fun {_ _} _ _ _ _ {_ _ y _} A U c => U.IsNormalizedConfiguration (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) ∧
+def AtlasEtaleNormalized : Prop := ForAllAtlasData fun {_ _} _ _ _ _ {_ _ y _} A U c => U.IsNormalizedConfiguration (ComplexPoint.evalFamily y) ∧
   ∀ (N : ℕ) (b : Fin N → Fin A.N) (T : Fin N → LocalChart3 _ _), IsAdaptedChartCover U T → (∀ γ, A.IsSmoothFormDisk (b γ) (T γ)) →
-    WeightedChartCover U (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) (A.lossWeight U c) T (fun γ => ComplexPoint.val (A.σ (b γ))) (A.a ∘ b) c
+    WeightedChartCover U (ComplexPoint.evalFamily y) (A.lossWeight U c) T (fun γ => ComplexPoint.val (A.σ (b γ))) (A.a ∘ b) c
 
 def EventualHomogeneousSpanExpansion : Prop := ForAllAtlasData fun {k K} _ _ _ _ {_ _ y _} A U c => ∀ q : ℕ, 0 < q →
-  U.Vojta (A.lossWeight U c - energy (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) + (q : ℝ)⁻¹ • U.α) → ∃ (e : ℕ) (f : K), 0 < e ∧ f ≠ 0 ∧
+  U.Vojta (A.lossWeight U c - energy (ComplexPoint.evalFamily y) + (q : ℝ)⁻¹ • U.α) → ∃ (e : ℕ) (f : K), 0 < e ∧ f ≠ 0 ∧
     ∀ (O : ValuationSubring K) b, (∀ x ∈ A.ring b, x ∈ O) → ∀ j, ∃ i,
       O.valuation (y j ^ (e * q) * f) ≤ O.valuation (A.monomialVolumeRatio b) ^ (e * q) * O.valuation (A.w (A.o i)) ^ e
 

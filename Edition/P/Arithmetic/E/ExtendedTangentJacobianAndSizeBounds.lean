@@ -196,7 +196,7 @@ theorem auxiliary_jacobian_det_ne_zero (c : 𝓛.γ → k) (hS : isRegularAtPoin
     hTopLeftBlock]
   exact complement_jacobian_det_ne_zero c hS
 
-theorem aeval_pderiv_subst_equation (c : 𝓛.γ → k) (i j : Fin (exists_basis_rank_le_card_sq 𝓛 a ξ)) :
+theorem aeval_pderiv_subst_equation (c : 𝓛.γ → k) (i j : Fin (extendedVarsCard 𝓛 a ξ)) :
     aeval (trivialAbelianVariety 𝓛 a ξ) (pderiv (Sum.inr j : ExtendedIndex 𝓛 a ξ)
         (subst c (jacobianMatrix 𝓛 a ξ (finsetEnum 𝓛 a ξ i)))) =
       evalParamsVars c (trivialAbelianVariety 𝓛 a ξ) (pderiv (.inr (.inr j)) (jacobianMatrix 𝓛 a ξ (finsetEnum 𝓛 a ξ i))) := by

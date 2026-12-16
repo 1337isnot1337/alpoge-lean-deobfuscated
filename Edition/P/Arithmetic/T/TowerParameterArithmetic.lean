@@ -122,15 +122,15 @@ theorem level_eq_tower_two (hX : importedProjectiveLevelBound g + endpointCutWei
   rw [projectiveSizeBound, hX]
   rfl
 
-theorem basisBound_le_tower (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : exists_basis_rank_le_card_sq g ≤ expTower 3 (x + 1) := by
-  rw [exists_basis_rank_le_card_sq, level_eq_tower_two hX]
+theorem basisBound_le_tower (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) : expProjectiveSizeBound g ≤ expTower 3 (x + 1) := by
+  rw [expProjectiveSizeBound, level_eq_tower_two hX]
   exact two_pow_le_tower_succ (succ_le_tower_of_succ_le le_rfl le_rfl)
 
 theorem size_cut_le_tower_five (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) (hk : k ≤ 5) :
-    size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) k) ≤ expTower 5 (x + 7) := by
+    size (expProjectiveSizeBound g + endpointCutWeight (expProjectiveSizeBound g) k) ≤ expTower 5 (x + 7) := by
   have hR := basisBound_le_tower hX
   have h6 := (adjustedLevel_bounds hX).1
-  generalize exists_basis_rank_le_card_sq g = R at hR ⊢
+  generalize expProjectiveSizeBound g = R at hR ⊢
   rw [endpointCutWeight]
   have hR1 : R + 1 ≤ expTower 3 (x + 2) := succ_le_tower_of_succ_le hR le_rfl
   have hThousandLe : 1000 ≤ expTower 3 x := le_tower_of_le (by omega)
@@ -183,9 +183,9 @@ theorem log_cost_le_tower_six (hX : importedProjectiveLevelBound g + endpointCut
     (by omega) (by omega)) e0 (by omega) (by omega)
 
 theorem size_le_tower_six (hX : importedProjectiveLevelBound g + endpointCutWeight (g + 1) 2 = x) :
-    size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3) + 2 * Nat.log 2 (combinedTransferCost g : ℕ) + 4 ≤ expTower 6 (x + 16) := by
+    size (expProjectiveSizeBound g + endpointCutWeight (expProjectiveSizeBound g) 3) + 2 * Nat.log 2 (combinedTransferCost g : ℕ) + 4 ≤ expTower 6 (x + 16) := by
   have h6 := (adjustedLevel_bounds hX).1
-  have h1 : size (exists_basis_rank_le_card_sq g + endpointCutWeight (exists_basis_rank_le_card_sq g) 3) ≤ expTower 6 (x + 7) :=
+  have h1 : size (expProjectiveSizeBound g + endpointCutWeight (expProjectiveSizeBound g) 3) ≤ expTower 6 (x + 7) :=
     le_tower_of_height_and_base_le (size_cut_le_tower_five hX (k := 3) (by norm_num)) (by norm_num) le_rfl
   have h2 : 2 * Nat.log 2 (combinedTransferCost g : ℕ) ≤ expTower 6 (x + 14) :=
     mul_le_tower (le_tower_of_le (y := x) (by omega)) (log_cost_le_tower_six hX) (by omega) (by omega)

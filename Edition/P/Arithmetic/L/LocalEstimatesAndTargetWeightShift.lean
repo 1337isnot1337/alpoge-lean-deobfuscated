@@ -98,7 +98,7 @@ theorem target_continuous_and_step_inclusion (h : ConeInputs) (principal : Princ
   have hContOn : ContinuousOn (weightedLogNorm A U c (monomialVolumeRatio A a)) U.Ω :=
     ((cont hκ).sub ((cont hα).const_smul (c : ℝ))).congr fun x _ => by simp
   have eq : target A P a U c M j 0 r = 0 + ((M : ℤ) : ℝ) • weightedLogNorm A U c (monomialVolumeRatio A a) + ((-j : ℤ) : ℝ) • P.logNormSq 0 +
-      ((j : ℤ) : ℝ) • P.logNormSq 1 + ((r : ℤ) : ℝ) • P.hundred_le_lam := by
+      ((j : ℤ) : ℝ) • P.logNormSq 1 + ((r : ℤ) : ℝ) • P.logOneAddNormSq := by
     funext x
     simp only [target, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
     push_cast

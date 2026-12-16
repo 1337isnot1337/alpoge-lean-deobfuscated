@@ -127,7 +127,7 @@ theorem affine_cover_condition_reduction : AffineCoverConditionReduction := by
   obtain ⟨hEmbedding, hrange, hΔ, hPointsSpec, hEval⟩ := points k K n ξ t Δ Z fibreInterpInt
   obtain ⟨φ₀, hPhiMem8, hφ₀⟩ := hPairingNe
   have : Nonempty (ComplexPoint (primitiveAlgebra ξ t Δ)) := ⟨φ₀⟩
-  set e : ComplexPoint (primitiveAlgebra ξ t Δ) → ComplexVec n × ℂ := fun φ => (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) with heDef2
+  set e : ComplexPoint (primitiveAlgebra ξ t Δ) → ComplexVec n × ℂ := fun φ => (φ.evalFamily ξ, φ.val t) with heDef2
   have hinj : Function.Injective e := hEmbedding.injective
   have hdisc : Z.additional_joint_input_proof = MvPolynomial.map (algebraMap k ℂ) Δ := fibreInterpInt.1
   have hEMem : ∀ φ, e φ ∈ Z.periodPoints2 := fun φ => hrange ▸ mem_range_self φ
@@ -221,10 +221,10 @@ theorem affine_cover_condition_reduction : AffineCoverConditionReduction := by
         fun δ => by ring
       rw [h1, norm_mul, mul_pow]
       calc ‖MvPolynomial.eval (e φ).1 Z.additional_joint_input_proof ^ (e₀ + a + m)‖ ^ 2 * ‖h φ * φ.val s‖ ^ 2
-          ≤ ‖MvPolynomial.eval (e φ).1 Z.additional_joint_input_proof ^ (e₀ + a + m)‖ ^ 2 * (max B 0 * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion g)) :=
+          ≤ ‖MvPolynomial.eval (e φ).1 Z.additional_joint_input_proof ^ (e₀ + a + m)‖ ^ 2 * (max B 0 * normSq2 (φ.evalFamily g)) :=
             mul_le_mul_of_nonneg_left ((hB φ hφ).trans
               (mul_le_mul_of_nonneg_right (le_max_left _ _) (sum_norm_sq_nonneg28 _))) hpos
-        _ = _ := by rw [show normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion g) = normSq2 fun j => φ.val (g j) from rfl]; ring
+        _ = _ := by rw [show normSq2 (φ.evalFamily g) = normSq2 fun j => φ.val (g j) from rfl]; ring
     · rw [Set.indicator_of_notMem hφ, mul_zero, zero_mul, norm_zero, zero_pow two_ne_zero]
       exact mul_nonneg (le_max_right _ _) (mul_nonneg hpos (sum_norm_sq_nonneg28 _))
   have hD := dominating_valuation_eq_local_ring k K ι (Fin N) n ξ t Δ Z c (fun i => F i * hEvalS)

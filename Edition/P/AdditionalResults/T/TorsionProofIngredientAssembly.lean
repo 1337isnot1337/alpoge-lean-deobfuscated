@@ -14,7 +14,7 @@ open Polynomial NumberField Height Module Finset
 open Polynomial.Bivariate (swap)
 open scoped Classical
 
-def one_le_tau_add : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (S : PairedEmbeddingData K L),
+def ExistsBalancedSubset : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (S : PairedEmbeddingData K L),
   ∃ τ A, S.IsBalancedSubset τ A
 
 def BalancedSubsetGivesVanishingRelation : Prop := ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] (S : PairedEmbeddingData K L) (τ : AffineShift K L)
@@ -112,7 +112,7 @@ structure ProofIngredients : Prop where
   dyadic_theta_dependence_of_components : hErrorNonneg2
   localStep : hErrorNonneg2 → embeddingDist_pseudometric_facts
   grid : exists_swapped_interval_data
-  pairStep : hMulBound6 → hErrorNonneg2 → unitB_degree_eq_zero
+  pairStep : hMulBound6 → hErrorNonneg2 → PairDistanceEqZeroOnPairedImage
   weight_quintic : exists_distinct_congruent_embeddings
   decay_rate : hMulBound6 → log_discr_le_sq_mul_sum_log_primes
   discr_bound_no_gain : exists_distinct_congruent_embeddings → log_discr_le_sq_mul_sum_log_primes → hRateLe
@@ -134,10 +134,10 @@ structure ProofIngredients : Prop where
   box_consequence : BoxPolynomialBasics → SupportingConditions
   fiber_root_step : BoxPolynomialBasics → CurveFiberRootFacts → card_common_zeros_le_of_not_dvd → generic_split_fiber_card
   stage_gain_bound : BoxPolynomialBasics → CurveFiberRootFacts → exists_rational_fiber_discrepancy
-  s1 : hErrorNonneg2 → one_le_tau_add
-  s2 : hErrorNonneg2 → embeddingDist_pseudometric_facts → unitB_degree_eq_zero → WeightedDistanceSumBound → BoxPolynomialBasics → ProductGridVanishing → BalancedSubsetGivesVanishingRelation
+  s1 : hErrorNonneg2 → ExistsBalancedSubset
+  s2 : hErrorNonneg2 → embeddingDist_pseudometric_facts → PairDistanceEqZeroOnPairedImage → WeightedDistanceSumBound → BoxPolynomialBasics → ProductGridVanishing → BalancedSubsetGivesVanishingRelation
   conclusion_of_auxiliary_hypotheses : hErrorNonneg2 → embeddingDist_pseudometric_facts → WeightedDistanceSumBound → BoxPolynomialBasics → ProductGridVanishing → BalancedSubsetGivesNormalization
-  hFrame6 : embeddingDist_pseudometric_facts → unitB_degree_eq_zero → WeightedDistanceSumBound → BoxPolynomialBasics → card_common_zeros_le_of_not_dvd → curve_evaluation_finrank → GenericCurveDistanceBound
+  hFrame6 : embeddingDist_pseudometric_facts → PairDistanceEqZeroOnPairedImage → WeightedDistanceSumBound → BoxPolynomialBasics → card_common_zeros_le_of_not_dvd → curve_evaluation_finrank → GenericCurveDistanceBound
   exists_balanced_complex_pair : ExistsBalancedComplexPair
   card_bound_of_small_evaluation_basis : log_det_defect_le_row_heights → exists_common_evaluation_bases → ExistsBalancedComplexPair → SmallEvaluationBasisCardBound
   e1 : BoxPolynomialBasics → CurveFiberRootFacts → card_common_zeros_le_of_not_dvd → generic_curve_height_upper_bound → exists_cleared_rational_substitution → SupportingConditions → LargeComponentHasGenericHeightRatio
@@ -151,10 +151,10 @@ structure ProofIngredients : Prop where
   padic_ratio_count_bound_holds : hMulBound6 → PadicRatioCountBound
   finite_place_log_sum_le_height : FinitePlaceLogSumHeightBound
   rational_map_close_values_holds : hErrorNonneg2 → NonarchPolyPerturbation → RelatedPairsLowerBound → PadicRatioCountBound → RationalMapCloseValuesBound
-  hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_rational_fiber_discrepancy → one_le_tau_add → BalancedSubsetGivesNormalization → GenericFiberClosure → ClosedFiberDiscrepancySumZero → ExistsNonzeroFiberDiscrepancy → FinitePlaceLogSumHeightBound → RationalMapCloseValuesBound → NoOrderedComponentPair
+  hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_rational_fiber_discrepancy → ExistsBalancedSubset → BalancedSubsetGivesNormalization → GenericFiberClosure → ClosedFiberDiscrepancySumZero → ExistsNonzeroFiberDiscrepancy → FinitePlaceLogSumHeightBound → RationalMapCloseValuesBound → NoOrderedComponentPair
   hScaleEstimate2 : exists_swapped_interval_data → BoxPolynomialBasics → SupportingConditions → LargeComponentHasGenericHeightRatio → NoOrderedComponentPair → MobiusRelationOfAdapted
   polynomial_descent_holds : PolynomialDescentToSubfield
-  key : BoxPolynomialBasics → one_le_tau_add → BalancedSubsetGivesVanishingRelation → MobiusRelationOfAdapted → PolynomialDescentToSubfield → SpreadGainImpliesEmbeddingRelation
+  key : BoxPolynomialBasics → ExistsBalancedSubset → BalancedSubsetGivesVanishingRelation → MobiusRelationOfAdapted → PolynomialDescentToSubfield → SpreadGainImpliesEmbeddingRelation
 
 theorem ProofIngredients.main_results_of_ingredients (h : ProofIngredients) : hRateLe ∧ SmallEvaluationBasisCardBound ∧ SpreadGainImpliesEmbeddingRelation := by
   have p2 := h.p2 h.p1

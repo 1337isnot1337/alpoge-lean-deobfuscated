@@ -65,7 +65,7 @@ theorem log_scaled_size_le_power {a k s d n : ℕ} (hk : 1 ≤ k) (hs : s ≤ a)
 theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s a k E : ℕ}
     (hι : Fintype.card ι ≤ a) (hκ : Fintype.card κ ≤ a) (hφ : Fintype.card φ ≤ a) (hnNonneg : 0 < n) (hn : n ≤ a) (hs : s ≤ a)
     (hak : a ≤ k) (hR : Size2.sz k = (2 * k + 2) ^ E) (hE : 20 * (a + 1) ^ 4 ≤ E)
-    (hBound149 : homogeneous_vanish_of_generic ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) : ScaleBounds3 ι κ φ n s k := by
+    (hBound149 : gridIndexBound ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (depthScaleCeiling k s)) : ScaleBounds3 ι κ φ n s k := by
   have ha : 1 ≤ a := le_trans hnNonneg hn
   have hk : 1 ≤ k := ha.trans hak
   have q := quartic_sum_le_two_mul_add_two_pow_four k
@@ -82,7 +82,7 @@ theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Finty
   have four : ∀ e : ℕ, 4 * (2 * k + 2) ^ e ≤ (2 * k + 2) ^ (e + 1) := fun e => by
     rw [pow_succ']
     exact Nat.mul_le_mul_right _ (by omega)
-  have hg1 : homogeneous_vanish_of_generic ι n s k + 1 ≤ (2 * k + 2) ^ (G + 1) := by
+  have hg1 : gridIndexBound ι n s k + 1 ≤ (2 * k + 2) ^ (G + 1) := by
     have := four G
     have := one G
     omega
@@ -128,7 +128,7 @@ theorem scale_bounds_of_size_pow_and_grid_bound [Size2] {ι κ φ : Type} [Finty
     gcongr
   · have h₁ : (k + 2) ^ s ≤ (2 * k + 2) ^ a :=
       (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) hs)
-    have h₂ : (homogeneous_vanish_of_generic ι n s k + 1) ^ Fintype.card ι ≤ (2 * k + 2) ^ ((G + 1) * a) := by
+    have h₂ : (gridIndexBound ι n s k + 1) ^ Fintype.card ι ≤ (2 * k + 2) ^ ((G + 1) * a) := by
       rw [pow_mul]
       exact (Nat.pow_le_pow_left hg1 _).trans (Nat.pow_le_pow_right (one _) hι)
     have h₃ := four ((G + 1) * a)

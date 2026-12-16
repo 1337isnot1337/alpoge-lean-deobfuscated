@@ -78,7 +78,7 @@ theorem jacobian_ratio_bounds_of_local_approximation (hValuationCancellation : U
     exact valuation_mul_le_pow_of_div_mem l un.1 (scaled_power_mem_of_valuation_le_pow hSupplement un.1 hw ((scaled_det_valuation_le O _ h _ i (hAdaptedBasisProps k K hHomog39.fg σ O _ i (hSpec2 π un)).2.1 fun a b => (st a).2 β hLocalSpec.mem.2.1 e
       (fun c q => (hRSpec a _ (hRSpec a c (r1 c q)).2).1) ((hSpec a).1 O hBasis35.2 fun b q => a1 b (s1' q)) _).trans_eq (by rw [Function.update_self])) (pow_one _).le)
 
-theorem exists_graded_membership_tests (hCounting2 : UniformPoints2.W.UniformApproximationBound) (hSq : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (assemble_local_valuation_statement : UniformPoints2.P.LocalActivityOrderCriterion) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hInput69 : UniformBounds2.LocalSeparationAndMonogenicity) (coordBounds : UniformBounds2.localJacobianBoundProperties) (level2 : UniformBounds2.uniformGeneralTypeBound) :
+theorem exists_graded_membership_tests (hCounting2 : UniformPoints2.W.UniformApproximationBound) (hSupportFromAdaptedValuations : UniformPoints2.W.SupportFromAdaptedValuations) (hValuationCancellation : UniformPoints2.W.ValuationCancellation) (supported_log_derivative_bounds : UniformPoints2.W.LocalApproximationEstimates) (assemble_local_valuation_statement : UniformPoints2.P.LocalActivityOrderCriterion) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (hInput69 : UniformBounds2.LocalSeparationAndMonogenicity) (coordBounds : UniformBounds2.localJacobianBoundProperties) (level2 : UniformBounds2.uniformGeneralTypeBound) :
     UniformPoints2.C.SufficientValuationTests := by
   intro k K _ _ _ _ fg σ _ _ z D hHomog39 ι _ b μ w ⟨T₀, h₀⟩ hμ
   classical
@@ -125,22 +125,22 @@ theorem exists_graded_membership_tests (hCounting2 : UniformPoints2.W.UniformApp
   obtain ⟨l1, hL1Spec⟩ := assemble_local_valuation_statement k K fg σ z D hHomog39 μ O h hCover69 m g 1 hBasis35 hTrans18 (fun j => basePoint _ (hA j)) one_ne_zero
   rw [div_one, map_one] at l1 hL1Spec
   generalize g * ((∏ j, h j) / map_log_jacobian_det D h) ^ m = G at loc l1 hL1Spec
-  have hGMem : G ∈ O := hSq k K fg σ z D hHomog39 A (TranscendenceHeights.W.isAlgebraic_adjoin_of_isTranscendenceBasis hTrans18.tb hA) G (fun O' pa => (loc A subset_rfl Finset.subset_union_left O' pa).elim fun π' q => q.2.2.elim (fun e => e.2.2)
+  have hGMem : G ∈ O := hSupportFromAdaptedValuations k K fg σ z D hHomog39 A (TranscendenceHeights.W.isAlgebraic_adjoin_of_isTranscendenceBasis hTrans18.tb hA) G (fun O' pa => (loc A subset_rfl Finset.subset_union_left O' pa).elim fun π' q => q.2.2.elim (fun e => e.2.2)
     fun e => (O'.valuation_le_one_iff G).1 (e.2.trans (pow_le_one₀ zero_le q.1.2.1.le))) O hBasis35.2 basePoint
   refine (Classical.em (HasOrderRatioCoordinates k O h)).elim (fun lp => ?_) fun n => l1 n hGMem π un
   refine (Classical.em (∀ i, b i ∈ O)).elim (fun hAllMem => ?_) fun n => (hL1Spec lp).2.2 ⟨hGMem, fun _ => by rw [hMuZero O n, ceilDiv_zero]; exact Nat.zero_le _⟩ π un
   have hQuotMem : ∀ O', UniformPoints2.W.HasAdaptedValuationBasis k σ (A ∪ B) O' → G ^ (N * w) / β ^ m ∈ O' ∧ ∀ j, β ^ N / h j ∈ O' := fun O' pa => by
     obtain ⟨π', hUniformizer10, hQMem, q⟩ := loc _ Finset.subset_union_left subset_rfl O' pa
     have mm := m1 O' fun i => pa.1 _ (Finset.mem_union_right _ ((hB _).2 ⟨i, rfl⟩))
-    simp only [TranscendenceHeights.W.coordWeight (pow_ne_zero m hBetaSpec), TranscendenceHeights.W.coordWeight (h0 _), map_pow]
+    simp only [TranscendenceHeights.W.div_mem_iff_valuation_le_of_ne_zero (pow_ne_zero m hBetaSpec), TranscendenceHeights.W.div_mem_iff_valuation_le_of_ne_zero (h0 _), map_pow]
     rcases q with ⟨e, e', e''⟩ | ⟨e, e'⟩
     · exact ⟨(pow_le_one₀ zero_le ((O'.valuation_le_one_iff G).2 e'')).trans_eq (by rw [e, one_pow]), fun j => le_of_eq (by rw [e, e', one_pow])⟩
     · exact ⟨((pow_le_pow_left₀ zero_le e' _).trans_eq (pow_mul _ _ _).symm).trans ((pow_le_pow_of_le_one zero_le hUniformizer10.2.1.le (netParams mm.1 mm.2 N)).trans
         ((pow_mul _ _ _).trans_le (pow_le_pow_left₀ zero_le (hQMem β hBetaMem hBetaSpec) m))), fun j => (pow_le_pow_left₀ zero_le (hUniformizer10.2.2 β e) N).trans (hQMem _ (hA j) (h0 j))⟩
-  have I := fun a q => hSq k K fg σ z D hHomog39 (A ∪ B) (TranscendenceHeights.W.isAlgebraic_adjoin_of_isTranscendenceBasis hTrans18.tb fun j => Finset.mem_coe.2 (Finset.mem_union_left _ (hA j))) a q O hBasis35.2 fun c q =>
+  have I := fun a q => hSupportFromAdaptedValuations k K fg σ z D hHomog39 (A ∪ B) (TranscendenceHeights.W.isAlgebraic_adjoin_of_isTranscendenceBasis hTrans18.tb fun j => Finset.mem_coe.2 (Finset.mem_union_left _ (hA j))) a q O hBasis35.2 fun c q =>
     (Finset.mem_union.1 q).elim (basePoint c) fun q => ((hB c).1 q).elim fun i e => e ▸ hAllMem i
-  have hBetaWeight := (TranscendenceHeights.W.coordWeight (pow_ne_zero m hBetaSpec)).1 (I _ fun O' pa => (hQuotMem O' pa).1)
-  have hHWeight := fun j => (TranscendenceHeights.W.coordWeight (h0 j)).1 (I _ fun O' pa => (hQuotMem O' pa).2 j)
+  have hBetaWeight := (TranscendenceHeights.W.div_mem_iff_valuation_le_of_ne_zero (pow_ne_zero m hBetaSpec)).1 (I _ fun O' pa => (hQuotMem O' pa).1)
+  have hHWeight := fun j => (TranscendenceHeights.W.div_mem_iff_valuation_le_of_ne_zero (h0 j)).1 (I _ fun O' pa => (hQuotMem O' pa).2 j)
   simp only [map_pow] at hBetaWeight hHWeight
   rcases le_total (O.valuation β) (O.valuation π ^ (N * w)) with q | q
   · refine (hL1Spec lp).2.2 ⟨hGMem, fun hIdx => (GrowthAndSpan.P.ceil_div_le_self _ _).trans ((order_sup_bounds_of_valuation hBasis35.1 un hGMem hIdx m).1 (le_of_pow_le_pow_left₀

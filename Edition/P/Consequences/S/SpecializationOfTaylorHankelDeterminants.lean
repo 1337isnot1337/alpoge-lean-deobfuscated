@@ -167,7 +167,7 @@ theorem specialize_taylor_hankel_det : TaylorHankelSpecialization := by
   have hψ : ∀ j (f : (q j).1), ψ j f = S ⟨P.x (.inl j) f, (hx j f f.2).1⟩ := fun j f => rfl
   let u : 𝓑.Index2 → PowerSeries (AlgebraicClosure F) := fun j => ψ j ⟨𝓑.t, ht j⟩
   let φ : ℕ → PowerSeries (AlgebraicClosure F) := fun e => S ⟨_, hquot e⟩
-  set V : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun j b => mul_vec_eq_of_cm_fixed_torsion P (.inl j) b with hV
+  set V : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun j b => coordinateValue P (.inl j) b with hV
   have hDetNe : V.det ≠ 0 := by
     let vanishingLocus : Matrix 𝓑.Index2 𝓑.Index2 z.A :=
       Matrix.of fun j b => ⟨P.x (.inl j) (𝓑.s b), (hx j _ (hs j b)).1⟩
@@ -215,7 +215,7 @@ theorem specialize_taylor_hankel_det : TaylorHankelSpecialization := by
       intro a
       apply Subtype.ext
       have : (V⁻¹ * V) a b = ∑ j, V⁻¹ a j * P.x (.inl j) (𝓑.s b) := by
-        simp [Matrix.mul_apply, hV, mul_vec_eq_of_cm_fixed_torsion]
+        simp [Matrix.mul_apply, hV, coordinateValue]
       rw [hInvMul, Matrix.one_apply] at this
       push_cast
       simp only [hInvEntry]

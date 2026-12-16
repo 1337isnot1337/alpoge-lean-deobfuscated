@@ -48,7 +48,7 @@ private lemma asUnivariate_trunc (n : ℕ) (p : SparsePoly) :
     (trunc n p).toMvPolynomial2 (n + 1) = rename Fin.castSucc (p.toMvPolynomial2 n) := laws.2.2.2.2.2.2.2.2.1 n p
 
 private lemma asUnivariate_sumProducts (n : ℕ) (l : List (SparsePoly × SparsePoly)) :
-    (add_sub_identity l).toMvPolynomial2 n = (l.map fun x => x.1.toMvPolynomial2 n * x.2.toMvPolynomial2 n).sum :=
+    (sumProducts l).toMvPolynomial2 n = (l.map fun x => x.1.toMvPolynomial2 n * x.2.toMvPolynomial2 n).sum :=
   laws.2.2.2.2.2.2.2.2.2.1 n l
 
 private lemma polyEq_true_iff (n : ℕ) (p q : SparsePoly) : polyEqCheck n p q = true ↔ p.toMvPolynomial2 n = q.toMvPolynomial2 n :=
@@ -60,7 +60,7 @@ private lemma var_ok_of_varsCheck (n : ℕ) (ok : ℕ → Bool) (p : SparsePoly)
 
 private lemma aeval_sumProducts_eq_zero {K : Type} [CommRing K] {n : ℕ} (x : Fin n → K)
     (l : List (SparsePoly × SparsePoly)) (h : ∀ p ∈ l, aeval x (p.2.toMvPolynomial2 n) = 0) :
-    aeval x ((add_sub_identity l).toMvPolynomial2 n) = 0 := by
+    aeval x ((sumProducts l).toMvPolynomial2 n) = 0 := by
   rw [laws.asUnivariate_sumProducts, map_list_sum, List.map_map]
   refine List.sum_eq_zero fun y hy => ?_
   obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hy
@@ -105,13 +105,13 @@ private structure CertificateValid (n : ℕ) (s : ChartCertificate2) (ρ target8
     (pow s.denominator s.others.length)) s.coeffs16.2.2.2) s.delta = true
   hMembershipLength : s.membership.length = ρ.length
   membership : ∀ x ∈ (ρ.map (trunc n)).zip s.membership, x.2.length = (s.equations n).length ∧
-    polyEqCheck (n + 1) (mul s.delta x.1) (add_sub_identity (x.2.zip (s.equations n))) = true
+    polyEqCheck (n + 1) (mul s.delta x.1) (sumProducts (x.2.zip (s.equations n))) = true
   hCoverLength : s.cover.length = (s.equations n).length
   cover : ∀ x ∈ (s.equations n).zip s.cover, x.2.1.length = ρ.length ∧
     x.2.2.length = target8.length ∧
     polyEqCheck n (mul (pow (substituteLinearForm n s.coefficients4 s.delta) s.coverSize)
       (pow (substituteLinearForm n s.coefficients4 x.1) s.coverSize))
-      (add (add_sub_identity (x.2.1.zip ρ)) (add_sub_identity (x.2.2.zip target8))) = true
+      (add (sumProducts (x.2.1.zip ρ)) (sumProducts (x.2.2.zip target8))) = true
 
 private lemma certificateValid_of_check {n : ℕ} {s : ChartCertificate2} {ρ target8 : List SparsePoly}
     (h : s.check n ρ target8 = true) : s.CertificateValid n ρ target8 := by

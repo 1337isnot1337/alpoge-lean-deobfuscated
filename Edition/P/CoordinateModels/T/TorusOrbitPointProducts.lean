@@ -51,7 +51,7 @@ theorem orbitPoint_packed_formula : UniformGeometricApprox p (X.orbitPoint (ofNa
   induction 𝔞 with
   | nil =>
     refine UniformGeometricApprox.of_eq2 fun D i => ?_
-    simp [orbitPoint, scale2, levelProduct, ofNatLevels, IndexedLevelList.at, IteratedTorusShears.rhs, IteratedTorusShears.activeTorusProduct, IteratedTorusShears.mul_vec_eq_of_cm_fixed_torsion]
+    simp [orbitPoint, scale2, levelProduct, ofNatLevels, IndexedLevelList.at, IteratedTorusShears.rhs, IteratedTorusShears.activeTorusProduct, IteratedTorusShears.activeBasisSum]
   | cons l 𝔞 ih =>
     obtain ⟨n1, hNodupTail⟩ := List.nodup_cons.1 nd
     refine (UniformGeometricApprox.of_eq2 fun D i => ?_).trans

@@ -164,7 +164,7 @@ theorem is_nonarchimedean_of_nat_cast_le_one (v : AbsoluteValue Qbar ℝ) (h : �
     (congrArg v (map_natCast (WithAbs.equiv v) n)).trans_le (h n)
   IsUltrametricDist.norm_add_le_max (WithAbs.toAbs v a) (WithAbs.toAbs v b)
 
-def forall_mem_countable (v : AbsoluteValue Qbar ℝ) (hWitness : IsNonarchimedean v) : ValuationSubring Qbar where
+def valuationSubring (v : AbsoluteValue Qbar ℝ) (hWitness : IsNonarchimedean v) : ValuationSubring Qbar where
   carrier := {a | v a ≤ 1}
   mul_mem' ha hb := (v.map_mul _ _).trans_le (mul_le_one₀ ha (v.nonneg _) hb)
   one_mem' := v.map_one.le
@@ -186,7 +186,7 @@ theorem adapted_integrality_reduction_proof : AdaptedIntegralityReduction := by
   have : FiniteDimensional F L := IntermediateField.finiteDimensional_adjoin fun x _ =>
     ((Algebra.IsAlgebraic.isAlgebraic (R := ℚ) x).tower_top F).isIntegral
   have : NumberField L := .of_module_finite F L
-  let A : ValuationSubring L := (forall_mem_countable v hna).comap (algebraMap L Qbar)
+  let A : ValuationSubring L := (valuationSubring v hna).comap (algebraMap L Qbar)
   have hA : ∀ x : L, x ∈ A ↔ v x ≤ 1 := fun _ => Iff.rfl
   have hIntegralIff : ∀ x : F, algebraMap F L x ∈ A ↔ x ∈ O := hWitness
   have := (ringLemma F O hO).1

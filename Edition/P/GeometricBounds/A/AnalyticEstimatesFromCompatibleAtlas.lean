@@ -102,11 +102,11 @@ end Values
 namespace MonomialChartModel
 variable {y : Fin d → K} (A : MonomialChartModel k y n) {R : Subalgebra k K}
 
-private lemma sum_norm_sq_eq_one_add_affine (φ : ComplexPoint R) : normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o)) = 1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3) := by
-  simp only [normSq2, ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, Function.comp_apply, Fin.sum_univ_succ, A.one, val_one2, norm_one, one_pow, MonomialChartModel.affineCoordinates3]
+private lemma sum_norm_sq_eq_one_add_affine (φ : ComplexPoint R) : normSq2 (φ.evalFamily (A.w ∘ A.o)) = 1 + normSq2 (φ.evalFamily A.affineCoordinates3) := by
+  simp only [normSq2, ComplexPoint.evalFamily, Function.comp_apply, Fin.sum_univ_succ, A.one, val_one2, norm_one, one_pow, MonomialChartModel.affineCoordinates3]
 
 private lemma exists_sigma_norm_sq_bound (hR : A.AdmissibleScale R) (hB : AdmissibleBounds R) (b : Fin A.N) :
-    ∃ B : ℝ, ∀ φ : ComplexPoint R, ‖φ.val (A.σ b)‖ ^ 2 ≤ B * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) := by
+    ∃ B : ℝ, ∀ φ : ComplexPoint R, ‖φ.val (A.σ b)‖ ^ 2 ≤ B * (1 + normSq2 (φ.evalFamily A.affineCoordinates3)) := by
   obtain ⟨B, hB⟩ := hB (Fin (n + 1)) (A.w ∘ A.o) (A.σ b) (fun _ => hR.1 _) (hR.1 _) (A.dom (A.s b)).1
   exact ⟨B, fun φ => (hB φ).trans_eq (by rw [A.sum_norm_sq_eq_one_add_affine φ])⟩
 
@@ -125,7 +125,7 @@ private lemma dominates_scaled_chart_element {c : ℕ} (hc : A.IsAdmissibleAtlas
     (pow_le_pow_left₀ zero_le hj c)
 
 private lemma exists_scaled_coordinate_bound {c : ℕ} (hc : A.IsAdmissibleAtlas c) (hR : A.AdmissibleScale R) (hB : AdmissibleBounds R) (b : Fin A.N) :
-    ∃ C : ℝ, ∀ φ : ComplexPoint R, ‖φ.val (A.σ b)‖ ^ (2 * c) * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (A.z b))) ≤ C * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) ^ c := by
+    ∃ C : ℝ, ∀ φ : ComplexPoint R, ‖φ.val (A.σ b)‖ ^ (2 * c) * (1 + normSq2 (φ.evalFamily (A.z b))) ≤ C * (1 + normSq2 (φ.evalFamily A.affineCoordinates3)) ^ c := by
   have hσ : A.σ b ∈ R := hR.1 _
   have hg : ∀ j, A.w (A.o j) ^ c ∈ R := fun j => pow_mem (hR.1 _) c
   have hz : ∀ i, A.z b i ∈ R := fun i => A.ring_le_of_admissible_scale hR b (A.coordinate_mem_ring b i)
@@ -134,35 +134,35 @@ private lemma exists_scaled_coordinate_bound {c : ℕ} (hc : A.IsAdmissibleAtlas
       rw [mul_one]; exact pow_mem (A.div_sigma_mem_ring b' (A.s b)) c)
   choose B hB' using fun i => hB (Fin (n + 1)) (fun j => A.w (A.o j) ^ c) (A.σ b ^ c * A.z b i) hg
     (mul_mem (pow_mem hσ c) (hz i)) (A.dominates_scaled_chart_element hc b _ fun b' => ((hc.2 b).2.2.2 b').1 i)
-  have hG : ∀ φ : ComplexPoint R, normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun j => A.w (A.o j) ^ c) ≤ (n + 1) * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) ^ c := by
+  have hG : ∀ φ : ComplexPoint R, normSq2 (φ.evalFamily fun j => A.w (A.o j) ^ c) ≤ (n + 1) * (1 + normSq2 (φ.evalFamily A.affineCoordinates3)) ^ c := by
     intro φ
     rw [← A.sum_norm_sq_eq_one_add_affine φ]
-    have h1 : ∀ j, ‖φ.mul_vec_eq_of_cm_fixed_torsion (fun j => A.w (A.o j) ^ c) j‖ ^ 2 ≤ normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o)) ^ c := fun j => by
-      have := Finset.single_le_sum (f := fun i => ‖φ.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o) i‖ ^ 2) (fun i _ => by positivity)
+    have h1 : ∀ j, ‖φ.evalFamily (fun j => A.w (A.o j) ^ c) j‖ ^ 2 ≤ normSq2 (φ.evalFamily (A.w ∘ A.o)) ^ c := fun j => by
+      have := Finset.single_le_sum (f := fun i => ‖φ.evalFamily (A.w ∘ A.o) i‖ ^ 2) (fun i _ => by positivity)
         (Finset.mem_univ j)
-      simp only [ComplexPoint.mul_vec_eq_of_cm_fixed_torsion, Function.comp_apply] at this ⊢
+      simp only [ComplexPoint.evalFamily, Function.comp_apply] at this ⊢
       rw [val_pow2 (hR.1 _), norm_pow, ← pow_mul, mul_comm c 2, pow_mul]
       exact pow_le_pow_left₀ (by positivity) this c
-    calc normSq2 _ ≤ ∑ _j : Fin (n + 1), normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o)) ^ c := Finset.sum_le_sum fun j _ => h1 j
+    calc normSq2 _ ≤ ∑ _j : Fin (n + 1), normSq2 (φ.evalFamily (A.w ∘ A.o)) ^ c := Finset.sum_le_sum fun j _ => h1 j
       _ = _ := by simp
   refine ⟨(|B₀| + ∑ i, |B i|) * (n + 1), fun φ => ?_⟩
-  have hNormSqNonneg : 0 ≤ normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun j => A.w (A.o j) ^ c) := Finset.sum_nonneg fun _ _ => by positivity
+  have hNormSqNonneg : 0 ≤ normSq2 (φ.evalFamily fun j => A.w (A.o j) ^ c) := Finset.sum_nonneg fun _ _ => by positivity
   have e0 : ‖φ.val (A.σ b)‖ ^ (2 * c) = ‖φ.val (A.σ b ^ c)‖ ^ 2 := by
     rw [val_pow2 hσ, norm_pow, ← pow_mul, mul_comm]
-  have e1 : ∀ i, ‖φ.val (A.σ b)‖ ^ (2 * c) * ‖φ.mul_vec_eq_of_cm_fixed_torsion (A.z b) i‖ ^ 2 = ‖φ.val (A.σ b ^ c * A.z b i)‖ ^ 2 := by
+  have e1 : ∀ i, ‖φ.val (A.σ b)‖ ^ (2 * c) * ‖φ.evalFamily (A.z b) i‖ ^ 2 = ‖φ.val (A.σ b ^ c * A.z b i)‖ ^ 2 := by
     intro i
     rw [val_mul44 (pow_mem hσ c) (hz i), val_pow2 hσ, norm_mul, norm_pow, mul_pow, ← pow_mul, mul_comm c 2]
     rfl
-  calc ‖φ.val (A.σ b)‖ ^ (2 * c) * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion (A.z b)))
+  calc ‖φ.val (A.σ b)‖ ^ (2 * c) * (1 + normSq2 (φ.evalFamily (A.z b)))
       = ‖φ.val (A.σ b ^ c)‖ ^ 2 + ∑ i, ‖φ.val (A.σ b ^ c * A.z b i)‖ ^ 2 := by
         rw [mul_add, mul_one, normSq2, Finset.mul_sum]; simp only [e1]; rw [e0]
-    _ ≤ B₀ * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun j => A.w (A.o j) ^ c) + ∑ i, B i * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun j => A.w (A.o j) ^ c) :=
+    _ ≤ B₀ * normSq2 (φ.evalFamily fun j => A.w (A.o j) ^ c) + ∑ i, B i * normSq2 (φ.evalFamily fun j => A.w (A.o j) ^ c) :=
         add_le_add (hB₀ φ) (Finset.sum_le_sum fun i _ => hB' i φ)
-    _ ≤ (|B₀| + ∑ i, |B i|) * normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion fun j => A.w (A.o j) ^ c) := by
+    _ ≤ (|B₀| + ∑ i, |B i|) * normSq2 (φ.evalFamily fun j => A.w (A.o j) ^ c) := by
         rw [add_mul, Finset.sum_mul]
         exact add_le_add (mul_le_mul_of_nonneg_right (le_abs_self _) hNormSqNonneg)
           (Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (le_abs_self _) hNormSqNonneg)
-    _ ≤ (|B₀| + ∑ i, |B i|) * ((n + 1) * (1 + normSq2 (φ.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) ^ c) :=
+    _ ≤ (|B₀| + ∑ i, |B i|) * ((n + 1) * (1 + normSq2 (φ.evalFamily A.affineCoordinates3)) ^ c) :=
         mul_le_mul_of_nonneg_left (hG φ) (by positivity)
     _ = _ := by ring
 
@@ -202,21 +202,21 @@ private lemma bounded_log_difference_sigma (hR : A.AdmissibleScale R) (hU : IsGo
   set x := T.ι ζ
   have hWitness : x.val (A.σ b) ≠ 0 := val_ne_zero_of_inv_mem hSigmaMem (hR.2.2 b).1 hSigmaNe7 x
   have hs : 0 < ‖x.val (A.σ b)‖ ^ 2 := by positivity
-  have ht : 0 < 1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3) := by unfold normSq2; positivity
-  have hLowerBound : 1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3) ≤ (∑ i, C i ^ 2 + 1) * ‖x.val (A.σ b)‖ ^ 2 := by
+  have ht : 0 < 1 + normSq2 (x.evalFamily A.affineCoordinates3) := by unfold normSq2; positivity
+  have hLowerBound : 1 + normSq2 (x.evalFamily A.affineCoordinates3) ≤ (∑ i, C i ^ 2 + 1) * ‖x.val (A.σ b)‖ ^ 2 := by
     rw [← A.sum_norm_sq_eq_one_add_affine x]
-    calc ∑ i, ‖x.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o) i‖ ^ 2 ≤ ∑ i, ‖x.val (A.σ b)‖ ^ 2 * C i ^ 2 := by
+    calc ∑ i, ‖x.evalFamily (A.w ∘ A.o) i‖ ^ 2 ≤ ∑ i, ‖x.val (A.σ b)‖ ^ 2 * C i ^ 2 := by
           refine Finset.sum_le_sum fun i _ => ?_
-          have he : x.mul_vec_eq_of_cm_fixed_torsion (A.w ∘ A.o) i = x.val (A.σ b) * x.val (A.w (A.o i) / A.σ b) := by
+          have he : x.evalFamily (A.w ∘ A.o) i = x.val (A.σ b) * x.val (A.w (A.o i) / A.σ b) := by
             rw [← val_mul44 hSigmaMem (A.ring_le_of_admissible_scale hR b (A.div_sigma_mem_ring b (A.o i))), mul_div_cancel₀ _ hSigmaNe7]; rfl
           rw [he, norm_mul, mul_pow]
           gcongr
           exact hC i ζ hζ
       _ ≤ (∑ i, C i ^ 2 + 1) * ‖x.val (A.σ b)‖ ^ 2 := by
           rw [← Finset.mul_sum, mul_comm]; gcongr; linarith
-  have hNormSqLe : ‖x.val (A.σ b)‖ ^ 2 ≤ max B 1 * (1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) :=
+  have hNormSqLe : ‖x.val (A.σ b)‖ ^ 2 ≤ max B 1 * (1 + normSq2 (x.evalFamily A.affineCoordinates3)) :=
     (hB x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) ht.le)
-  have hα : U.α x = Real.log (1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) := by simp only [BranchedDomain.α, hU.proj]
+  have hα : U.α x = Real.log (1 + normSq2 (x.evalFamily A.affineCoordinates3)) := by simp only [BranchedDomain.α, hU.proj]
   refine ⟨hWitness, ?_⟩
   rw [Function.comp_apply, hα, abs_sub_le_iff]
   constructor
@@ -228,7 +228,7 @@ private lemma bounded_log_difference_sigma (hR : A.AdmissibleScale R) (hU : IsGo
     linarith [le_max_right (Real.log (∑ i, C i ^ 2 + 1)) (Real.log (max B 1))]
 
 private lemma weighted_monomial_of_chart (hy : Function.Injective y) (hR : A.AdmissibleScale R) {b : Fin A.N} {T : LocalChart3 (ComplexPoint R) n} (hT : A.IsSmoothFormDisk b T) :
-    T.HasMonomialComparison (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) (A.a b) := by
+    T.HasMonomialComparison (ComplexPoint.evalFamily y) (A.a b) := by
   obtain ⟨Φ, hΦ, hPhiAux, hPhiSpec15⟩ := hT.2
   obtain ⟨l, hl, hq, hg, hg'⟩ := (A.chart2 b).2.monomial
   set q : Fin d → K := fun j => y j / y l
@@ -244,12 +244,12 @@ private lemma weighted_monomial_of_chart (hy : Function.Injective y) (hR : A.Adm
   have hK := isCompact_closedBall T.c (2 * T.r)
   have hcont : ∀ s : K, ContinuousOn (fun ζ => (Φ ζ).val s) (closedBall T.c (2 * T.r)) :=
     fun s => (continuous_val2 s).comp_continuousOn hΦ
-  have hY : ContinuousOn (fun ζ => (Φ ζ).mul_vec_eq_of_cm_fixed_torsion q) (closedBall T.c (2 * T.r)) :=
+  have hY : ContinuousOn (fun ζ => (Φ ζ).evalFamily q) (closedBall T.c (2 * T.r)) :=
     continuousOn_pi.mpr fun j => hcont (q j)
   obtain ⟨C₁, hC₁⟩ := hK.exists_bound_of_continuousOn hY
   obtain ⟨C₂, hC₂⟩ := hK.exists_bound_of_continuousOn (hcont (pairwiseDiffProduct q / m))
   obtain ⟨C₃, hC3Bound⟩ := hK.exists_bound_of_continuousOn (hcont (m / pairwiseDiffProduct q))
-  refine ⟨l, fun ζ => (Φ ζ).mul_vec_eq_of_cm_fixed_torsion q, max C₁ (max C₂ C₃), hY.mono ball_subset_closedBall, fun ζ hζ => ?_,
+  refine ⟨l, fun ζ => (Φ ζ).evalFamily q, max C₁ (max C₂ C₃), hY.mono ball_subset_closedBall, fun ζ hζ => ?_,
     fun ζ hζ => ?_⟩
   · funext j
     rw [Pi.smul_apply, smul_eq_mul]
@@ -260,7 +260,7 @@ private lemma weighted_monomial_of_chart (hy : Function.Injective y) (hR : A.Adm
     rw [val_prod _ _ fun i _ => pow_mem (A.coordinate_mem_ring b i) _]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [val_pow2 (A.coordinate_mem_ring b i), ← congrFun (hPhiAux ζ hζ') i]; rfl
-  have hGapMap : pairwiseDiffProduct ((Φ ζ).mul_vec_eq_of_cm_fixed_torsion q) = (Φ ζ).val (pairwiseDiffProduct q) := by
+  have hGapMap : pairwiseDiffProduct ((Φ ζ).evalFamily q) = (Φ ζ).val (pairwiseDiffProduct q) := by
     unfold pairwiseDiffProduct
     rw [val_prod _ _ fun i _ => prod_mem fun j _ => sub_mem (hqMem i) (hqMem j)]
     refine Finset.prod_congr rfl fun i _ => ?_
@@ -307,7 +307,7 @@ private lemma loss_weight_compared_to_jacobian {c : ℕ} (hc : A.IsAdmissibleAtl
   rw [hq]
   refine ⟨hRatioNe, ?_⟩
   set t : Fin A.N → ℝ := fun b' => ‖x.val (A.σ b' ^ c * A.monomialVolumeRatio b')‖ ^ 2 with ht
-  have hS : normSq2 (x.mul_vec_eq_of_cm_fixed_torsion fun b' => A.σ b' ^ c * A.monomialVolumeRatio b') = ∑ b', t b' := rfl
+  have hS : normSq2 (x.evalFamily fun b' => A.σ b' ^ c * A.monomialVolumeRatio b') = ∑ b', t b' := rfl
   have htEq : t b = (‖x.val (A.σ b)‖ ^ 2) ^ c * ‖x.val (A.monomialVolumeRatio b)‖ ^ 2 := by
     simp only [ht, val_mul44 (R.pow_mem (hσ b) c) (A.monomial_volume_ratio_mem hR b), val_pow2 (hσ b), norm_mul, norm_pow, mul_pow]
     rw [← pow_mul]; ring
@@ -347,8 +347,8 @@ private lemma sum_norm_sq_nonneg18 {ι : Type} [Fintype ι] (v : ι → ℂ) : 0
   Finset.sum_nonneg fun _ _ => by positivity
 
 private lemma exp_mul_alpha_eq_pow {U : BranchedDomain (ComplexPoint R) n} (hU : IsGoodAnalyticModel U A.affineCoordinates3 A.D) (c : ℕ) (x : ComplexPoint R) :
-    Real.exp (c * U.α x) = (1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) ^ c := by
-  rw [Real.exp_nat_mul, BranchedDomain.α, hU.proj, Real.exp_log (by linarith [sum_norm_sq_nonneg18 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)])]
+    Real.exp (c * U.α x) = (1 + normSq2 (x.evalFamily A.affineCoordinates3)) ^ c := by
+  rw [Real.exp_nat_mul, BranchedDomain.α, hU.proj, Real.exp_log (by linarith [sum_norm_sq_nonneg18 (x.evalFamily A.affineCoordinates3)])]
 
 private lemma scaled_chart_coordinate_bound {c : ℕ} (hc : A.IsAdmissibleAtlas c) (hR : A.AdmissibleScale R) (hU : IsGoodAnalyticModel U A.affineCoordinates3 A.D) {b : Fin A.N}
     {T : LocalChart3 (ComplexPoint R) n} (hT : A.IsSmoothFormDisk b T) : ∃ C : ℝ, ∀ x ∈ T.V.Ω,
@@ -385,22 +385,22 @@ private lemma scaled_jacobian_comparison {c : ℕ} (hc : A.IsAdmissibleAtlas c) 
   have hB' := hB x
   have hB0 : 0 ≤ B := by
     by_contra h
-    have : B * (1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) < 0 := mul_neg_of_neg_of_pos (not_le.mp h) (by linarith [sum_norm_sq_nonneg18 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)])
+    have : B * (1 + normSq2 (x.evalFamily A.affineCoordinates3)) < 0 := mul_neg_of_neg_of_pos (not_le.mp h) (by linarith [sum_norm_sq_nonneg18 (x.evalFamily A.affineCoordinates3)])
     linarith [sq_nonneg ‖x.val (A.σ b')‖]
   calc ‖x.val (A.σ b)‖ ^ (2 * c) * ‖x.val (A.volume3 b')‖ ^ 2
       = ‖x.val g‖ ^ 2 * (‖x.val (A.σ b')‖ ^ 2) ^ c * ‖x.val (A.volume3 b)‖ ^ 2 := by
         have e1 : ‖x.val (A.σ b)‖ ^ (2 * c) = (‖x.val (A.σ b)‖ ^ c) ^ 2 := by rw [← pow_mul, mul_comm]
         have e2 : (‖x.val (A.σ b')‖ ^ 2) ^ c = (‖x.val (A.σ b')‖ ^ c) ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm]
         rw [e1, e2]; exact hn
-    _ ≤ C ^ 2 * (B * (1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3))) ^ c * ‖x.val (A.volume3 b)‖ ^ 2 := by
+    _ ≤ C ^ 2 * (B * (1 + normSq2 (x.evalFamily A.affineCoordinates3))) ^ c * ‖x.val (A.volume3 b)‖ ^ 2 := by
         gcongr
-    _ = C ^ 2 * B ^ c * (1 + normSq2 (x.mul_vec_eq_of_cm_fixed_torsion A.affineCoordinates3)) ^ c * ‖x.val (A.volume3 b)‖ ^ 2 := by rw [mul_pow]; ring
+    _ = C ^ 2 * B ^ c * (1 + normSq2 (x.evalFamily A.affineCoordinates3)) ^ c * ‖x.val (A.volume3 b)‖ ^ 2 := by rw [mul_pow]; ring
 
 end MonomialChartModel
 
 private lemma normalized_configuration_of_atlas {y : Fin (d + 2) → K} (A : MonomialChartModel k y n) {R : Subalgebra k K} {U : BranchedDomain (ComplexPoint R) n}
     (hy : Function.Injective y) (h0 : y 0 = 0) (h1 : y 1 = 1) (hR : A.AdmissibleScale R) (hU : IsGoodAnalyticModel U A.affineCoordinates3 A.D) :
-    U.IsNormalizedConfiguration (ComplexPoint.mul_vec_eq_of_cm_fixed_torsion y) := by
+    U.IsNormalizedConfiguration (ComplexPoint.evalFamily y) := by
   refine ⟨continuous_pi fun i => continuous_val2 (y i), fun φ => ⟨fun i j hij => ?_, ?_, ?_⟩,
     fun i => hU.hData27 _ (hR.2.1 i).1⟩
   · by_contra h

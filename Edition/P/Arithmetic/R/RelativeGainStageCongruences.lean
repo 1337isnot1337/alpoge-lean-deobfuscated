@@ -234,7 +234,7 @@ theorem stage_gain_bound_of_near_integer (h1f : TranslatedWeightCongruenceMonoto
         (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) fun l => eval ω (stageCoordinatePolynomial2 (Fintype.equivFin ι) ρ u i l)) (indicatorWeight2 (stageSlots2 κ i))
         (errorThreshold2 k s * N + errorThreshold2 k s * N) := by
     intro ω hω
-    let g₀ : ι → Fin (homogeneous_vanish_of_generic ι n s k + 1) := fun m =>
+    let g₀ : ι → Fin (gridIndexBound ι n s k + 1) := fun m =>
       ⟨(ω (Fintype.equivFin ι m)).toNat, Nat.lt_succ_of_le (Int.toNat_le.2 (hω _).2)⟩
     let g : ι → Fin (b_le_T2 ι n s k + 1) := extendGridIndex2 g₀
     have hg : ∀ m, (g m : ℤ) = ω (Fintype.equivFin ι m) := fun m => Int.toNat_of_nonneg (hω _).1

@@ -77,8 +77,8 @@ theorem hScaleEstimate2 : exists_swapped_interval_data → BoxPolynomialBasics �
     obtain ⟨hO, hn⟩ := mem_filter.1 hO
     by_contra hc
     push Not at hc
-    have inj : Function.Injective S.degree4 := fun a b h => S.s.injective (congrArg Prod.fst h)
-    refine hn ⟨(hfac SampleDomain hO).2 ((S.on SampleDomain).image S.degree4) ?_ ?_ ?_ ?_, (hfac SampleDomain hO).1, hc⟩
+    have inj : Function.Injective S.pairedImage := fun a b h => S.s.injective (congrArg Prod.fst h)
+    refine hn ⟨(hfac SampleDomain hO).2 ((S.on SampleDomain).image S.pairedImage) ?_ ?_ ?_ ?_, (hfac SampleDomain hO).1, hc⟩
     · intro z hz
       obtain ⟨x, hx, rfl⟩ := mem_image.1 hz
       exact (mem_filter.1 hx).2
@@ -114,7 +114,7 @@ theorem hScaleEstimate2 : exists_swapped_interval_data → BoxPolynomialBasics �
       exact hO.1.1.ne_zero (by simpa using e)
     · have h := (mem_filter.1 hx).2
       rw [e] at h
-      simp only [ev, PairedEmbeddingData.degree4, evalEval_add, evalEval_mul, evalEval_C, evalEval_X, eval_add, eval_mul, eval_C,
+      simp only [ev, PairedEmbeddingData.pairedImage, evalEval_add, evalEval_mul, evalEval_C, evalEval_X, eval_add, eval_mul, eval_C,
         eval_X] at h
       linear_combination h
   · exact ⟨1, 0, 0, 0, fun h => one_ne_zero h.1, ∅, empty_subset _, hCardBound _ fun O h => absurd ⟨O, h⟩ hex,

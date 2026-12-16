@@ -63,8 +63,8 @@ theorem gram_mixRows_zero_approx (hH : Quantitative2.BandApproximantExists L) : 
       have he : F.e 0 = 0 := AdjacentStep.profile_eq_zero_of_r_le F (by omega)
       rw [hAtZeroEqZero, he, E.ℛ.zero]
     · rw [AdjacentStep.hybrid_sum_eq_reindexed_box_sum F (k := 0) (height4 := 0) hr (Or.inl rfl)]
-      set pointFamily : ∀ α : Option (AdjacentStep.Spec 0 F.S.r ⊕ Unit), SampleDomain → ResidueVector E.w.D (F.S.N (AdjacentStep.scaled_adjoint_product_nonneg 0 F.S.r α)) :=
-        fun α => AdjacentStep.hybridCoordinate F 0 (AdjacentStep.scaled_adjoint_product_nonneg 0 F.S.r α) with hParamDef3
+      set pointFamily : ∀ α : Option (AdjacentStep.Spec 0 F.S.r ⊕ Unit), SampleDomain → ResidueVector E.w.D (F.S.N (AdjacentStep.gatherIndex 0 F.S.r α)) :=
+        fun α => AdjacentStep.hybridCoordinate F 0 (AdjacentStep.gatherIndex 0 F.S.r α) with hParamDef3
       have hPointFamilyNondeg : Uniform2 (fun o α => pointFamily α o) := by
         have h3 := AdjacentStep.nondegenerate_step_triple F hr
         have hp := nondegenerate_pair_iff.1 h3
@@ -84,22 +84,22 @@ theorem gram_mixRows_zero_approx (hH : Quantitative2.BandApproximantExists L) : 
             exact h2)
         have hPairNondeg := nondegenerate_pair_iff.2 ⟨hp.1, hN, hind⟩
         have h := Locality.nondegenerate_comp_equiv hPairNondeg
-          (Equiv.piOptionEquivProd (β := fun α => ResidueVector E.w.D (F.S.N (AdjacentStep.scaled_adjoint_product_nonneg 0 F.S.r α)))).symm
+          (Equiv.piOptionEquivProd (β := fun α => ResidueVector E.w.D (F.S.N (AdjacentStep.gatherIndex 0 F.S.r α)))).symm
         convert h using 2 with ω
         funext α
         cases α with
         | none =>
-          simp only [hParamDef3, AdjacentStep.hybridCoordinate, AdjacentStep.scaled_adjoint_product_nonneg]
+          simp only [hParamDef3, AdjacentStep.hybridCoordinate, AdjacentStep.gatherIndex]
           rfl
         | some γ => rfl
       have hU : ∀ α, Uniform2 (pointFamily α) := fun α => ((nondegenerate_family_iff (E := pointFamily)).1 hPointFamilyNondeg).1 α
-      have hadm : ∀ α, IsAdmissibleExtension E.w E.sc F.m' (F.S.N (AdjacentStep.scaled_adjoint_product_nonneg 0 F.S.r α)) := fun α =>
+      have hadm : ∀ α, IsAdmissibleExtension E.w E.sc F.m' (F.S.N (AdjacentStep.gatherIndex 0 F.S.r α)) := fun α =>
         F.adm _ (AdjacentStep.reindex_le_depth F hr α)
       set y : ∀ α : Option (AdjacentStep.Spec 0 F.S.r ⊕ Unit), E.w.W.M.F := fun α =>
-        E.ℛ.evalOrZero (F.e (AdjacentStep.scaled_adjoint_product_nonneg 0 F.S.r α)) (F.S.N (AdjacentStep.scaled_adjoint_product_nonneg 0 F.S.r α)) (pointFamily α) with hy
+        E.ℛ.evalOrZero (F.e (AdjacentStep.gatherIndex 0 F.S.r α)) (F.S.N (AdjacentStep.gatherIndex 0 F.S.r α)) (pointFamily α) with hy
       set y' : ∀ α : Option (AdjacentStep.Spec 0 F.S.r ⊕ Unit), E.w.W.M.F := fun α =>
         if α = none then F.B else 0 with hy'
-      have hNoneEqXZero : pointFamily none = F.X.X 0 := by simp [hParamDef3, AdjacentStep.hybridCoordinate, AdjacentStep.scaled_adjoint_product_nonneg]
+      have hNoneEqXZero : pointFamily none = F.X.X 0 := by simp [hParamDef3, AdjacentStep.hybridCoordinate, AdjacentStep.gatherIndex]
       have hB : F.B = coneSum Finset.univ y' := by
         rw [ZeroEstimates.finset_box_sum_eq_single2 Finset.univ y' (j := none) (Finset.mem_univ _)]
         · simp [hy']
@@ -118,8 +118,8 @@ theorem gram_mixRows_zero_approx (hH : Quantitative2.BandApproximantExists L) : 
         · simp only [hy', h, if_false]; exact fixed_by_stabilizer_zero6 E.w _
       have hsum := ZetaTheory.RealizationSystem.gram_finset_box_sum hPointFamilyNondeg y' y hYInPolar hYInFixedPolar hYPrimeFixed hYFixed
       have hBoxSum2 : (coneSum Finset.univ fun α : Option (AdjacentStep.Spec 0 F.S.r ⊕ Unit) =>
-          E.ℛ.evalOrZero (F.e (AdjacentStep.scaled_adjoint_product_nonneg 0 F.S.r α)) (F.S.N (AdjacentStep.scaled_adjoint_product_nonneg 0 F.S.r α))
-            (AdjacentStep.hybridCoordinate F 0 (AdjacentStep.scaled_adjoint_product_nonneg 0 F.S.r α))) = coneSum Finset.univ y := rfl
+          E.ℛ.evalOrZero (F.e (AdjacentStep.gatherIndex 0 F.S.r α)) (F.S.N (AdjacentStep.gatherIndex 0 F.S.r α))
+            (AdjacentStep.hybridCoordinate F 0 (AdjacentStep.gatherIndex 0 F.S.r α))) = coneSum Finset.univ y := rfl
       rw [hBoxSum2]
       conv_lhs => rw [hB]
       rw [hsum, Fintype.sum_option]

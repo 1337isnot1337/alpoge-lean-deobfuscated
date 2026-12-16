@@ -197,7 +197,7 @@ private theorem indexWeight_one_eq3 (m : WittMultiIndex fun _ : Option α => D.n
       Nat.cast_mul, Nat.cast_pow, D.succ_pow_div_pow_eq_div_pred_pow v.1.2]
     ring
 
-theorem exists_bounded_numerator {b : ℕ} {y : D.Field} (hy : y ∈ D.span_bounded_elements_eq_top b) :
+theorem exists_bounded_numerator {b : ℕ} {y : D.Field} (hy : y ∈ D.localizedEvalSpace b) :
     ∃ Q ∈ weightAtMost p (fun _ : α => D.n) (PrimeFieldClosure p) 1 ((D.n * D.N + 1) * b : ℕ),
       algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ (D.n * b) * y := by
   obtain ⟨F, hF, hFEq⟩ := Submodule.mem_map.1 hy

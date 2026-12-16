@@ -39,7 +39,7 @@ def AdmissibleChartChoices (d : HeightSetup F s r) (g : ℕ) (ch : StageChoices 
 def finiteKindOneLogSum (d : HeightSetup F s r) (S : Finset (FinitePlace F)) : ℝ :=
   -(∑ w ∈ S with (d.κ₁ w).kind = 1, Real.log (w (d.u false)))
 
-def HeightSetup.auxiliary_structure_of_components (d : HeightSetup F s r) [Fintype φ] (ch : StageChoices s r φ) (j : Fin (s + 1)) :
+def HeightSetup.negLogDiagonalSum (d : HeightSetup F s r) [Fintype φ] (ch : StageChoices s r φ) (j : Fin (s + 1)) :
     ℝ :=
   -(∑ w : InfinitePlace F, w.mult * ∑ i : Fin (s + r) with j.val ≤ i.val,
       Real.log (w ((d.stageFactorization ch (d.infinitePlaceClass ch w) j).2 i i)) +
@@ -90,7 +90,7 @@ def DiagonalLogSumLowerBound : Prop := LeadingMinorPivotBounds → TriangularFac
   fun F _ _ s r _ _ d _ _ _ ch S => ∀ j : Fin (s + 1), finiteKindOneLogSum d S +
     finrank ℚ F * (∑ k : Fin s with k.val < j.val, d.L k +
       ∑ i : Fin (s + r) with j.val ≤ i.val, d.size j i * d.logScale5 -
-      (((s + r) ^ 2 : ℕ) * Real.log 2 + 2 * (s + r + 1) ^ 2 * fieldConstant2 F)) ≤ d.auxiliary_structure_of_components ch j
+      (((s + r) ^ 2 : ℕ) * Real.log 2 + 2 * (s + r + 1) ^ 2 * fieldConstant2 F)) ≤ d.negLogDiagonalSum ch j
 
 def SectionMassInequality : Prop := ForAllAdmissibleTorsionData fun F _ _ s r _ _ d _ _ _ _ _ => ∀ j : Fin (s + 1),
   d.first ≤ j.val → ∀ R Γ : ℝ, 0 ≤ R → R ≤ 2 * d.K * d.J →

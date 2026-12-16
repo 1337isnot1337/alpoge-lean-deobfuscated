@@ -18,14 +18,14 @@ namespace AuxiliaryTheory.GrowthScaleModels.CoprimeBlockApproximation
 open BlockLocalApproximation
 variable {R : GrowthScale} {σ : Type} [Fintype σ]
 
-def intermediate_bounds_of_final_bound (R : GrowthScale) (z : σ → ℕ → ℝ) : Set (ℕ → ℝ) :=
+def logShiftRange (R : GrowthScale) (z : σ → ℕ → ℝ) : Set (ℕ → ℝ) :=
   Set.range fun p : σ × ℕ => fun i => z p.1 i + p.2 * Real.log (2 * R.J i ^ 2 * R.P₀ i)
 
 omit [Fintype σ] in
-theorem tower_constants_of_shift_range (z : σ → ℕ → ℝ) (α : σ) : HeightModel.LogShiftClosed R (intermediate_bounds_of_final_bound R z) (z α) := fun k => ⟨(α, k), rfl⟩
+theorem tower_constants_of_shift_range (z : σ → ℕ → ℝ) (α : σ) : HeightModel.LogShiftClosed R (logShiftRange R z) (z α) := fun k => ⟨(α, k), rfl⟩
 
 def BoundedTensorSublattice (W : HeightModel R) (Z : σ → IntegerProcess) (z : σ → ℕ → ℝ) (k : σ → ℕ) (a : σ × Fin R.n → ℝ≥0) (e : ℝ) : Prop :=
-  ∀ (P : ℕ → ℕ) (Z₂ : σ → IntegerProcess), (∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.primeWindow i) → W.Good (intermediate_bounds_of_final_bound R z) P →
+  ∀ (P : ℕ → ℕ) (Z₂ : σ → IntegerProcess), (∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.primeWindow i) → W.Good (logShiftRange R z) P →
     R.JointBoxLaw Z₂ z → (∀ α, R.CongruentWithInverseScaleError (fun i => P i ^ k α) (Z α) (Z₂ α)) →
     dist (W.ν (.fin P) (W.K Z a)) (W.ν (.fin P) (W.K Z₂ a)) ≤ e
 
@@ -47,7 +47,7 @@ theorem exists_congruence_stabilizers {Z : σ → IntegerProcess} {z} (h : R.Joi
 
 theorem exists_fixed_point_approx (W : HeightModel R) {Z : σ → IntegerProcess} {z} (h : R.JointBoxLaw Z z) {k : σ → ℕ} {a : σ × Fin R.n → ℝ≥0}
     {e : ℝ} (st : BoundedTensorSublattice W Z z k a e) {Ps : ℕ → Finset ℕ} (hJoinShiftedUnit : ∀ i, Ps i ⊆ R.primeWindow i)
-    (hGrowth18 : ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ Ps i) → W.Good (intermediate_bounds_of_final_bound R z) P)
+    (hGrowth18 : ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ Ps i) → W.Good (logShiftRange R z) P)
     (ok : (Place2.fin fun i => ∏ P ∈ Ps i, P).IsAdmissiblePlace R) (G : Subgroup FiniteRenamingSequence)
     (hG : ∀ g ∈ G, ∀ α, R.CongruentWithInverseScaleError (fun i => (∏ P ∈ Ps i, P) ^ k α) (Z α) (g • Z α)) :
     ∃ p : W.B (.fin fun i => ∏ P ∈ Ps i, P), (∀ g ∈ G, g • p = p) ∧ dist p (W.ν _ (W.K Z a)) ≤ e := by
@@ -67,7 +67,7 @@ theorem exists_coprime_block_fixed_points {a' b c : ℕ → ℕ} (W : HeightEsti
       (∀ i, Pairwise fun β β' => Nat.Coprime (u β i) (u β' i)) ∧ (∀ β i, Squarefree (u β i)) ∧
       (∃ H : Fin m → Set FiniteRenamingSequence, GrowthScale.DisjointCoordinateStabilizers H ∧ ∀ β, ∀ g ∈ H β, g • pt β = pt β) ∧
       ∀ β, dist (pt β) (W.ν _ (W.K Z a)) ≤ e := by
-  obtain ⟨𝒢, hJoinShiftedUnit, hCountable, hGrowth18⟩ := W.good (intermediate_bounds_of_final_bound R z) (Set.countable_range _)
+  obtain ⟨𝒢, hJoinShiftedUnit, hCountable, hGrowth18⟩ := W.good (logShiftRange R z) (Set.countable_range _)
   obtain ⟨Ps, hPs, hdisj, -, hProdBound⟩ :=
     R.exists_disjoint_prime_products 𝒢 hJoinShiftedUnit hCountable 1 (GrowthScale.exponential_bound_const 1) (fun _ => one_pos) m hw
   have prime : ∀ β i, ∀ P ∈ Ps β i, P.Prime := fun β i P hP => (Finset.mem_filter.1 (hJoinShiftedUnit i (hPs β i hP))).2

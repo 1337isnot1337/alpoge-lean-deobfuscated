@@ -12,7 +12,7 @@ open NumberField IntermediateField ArithmeticAuxiliaries
 variable {p : ℕ} [hp : Fact p.Prime] {e : AlgNumbers →+* PadicAlgCl p}
 
 variable (e) in
-def hundred_le_lam : Ideal (𝓞 AlgNumbers) where
+def padicPrimeIdeal : Ideal (𝓞 AlgNumbers) where
   carrier := {x | ‖e x‖ < 1}
   add_mem' := fun {a b} ha hb => by
     change ‖e ((a + b : 𝓞 AlgNumbers) : AlgNumbers)‖ < 1
@@ -26,7 +26,7 @@ def hundred_le_lam : Ideal (𝓞 AlgNumbers) where
     rw [map_mul, norm_mul]
     exact mul_lt_one_of_nonneg_of_lt_one_right (hStepLe3 e a) (norm_nonneg _) hb
 
-instance : (hundred_le_lam e).IsPrime := by
+instance : (padicPrimeIdeal e).IsPrime := by
   refine ⟨(Ideal.ne_top_iff_one _).2 fun h => ?_, fun {a b} h => ?_⟩
   · have : ‖e ((1 : 𝓞 AlgNumbers) : AlgNumbers)‖ < 1 := h
     simp at this

@@ -43,7 +43,7 @@ structure TaggedSlotIndex (E : Fin 4 → AlgebraicForms 2) (e r : ℕ) (M : Fin 
   hom : ∀ k, (M k).IsHomogeneous e
   sum : ∑ k, M k = 0
   ind : LinearIndependent Qbar fun k : Fin (r + 2) => M k.succ
-def eq_zero_of_zsmul_eq_zero {r : ℕ} (M : Fin (r + 3) → AlgebraicForms 2) : Fin 2 → AlgebraicForms 2 := ![M 1, M 2]
+def formsOneTwo {r : ℕ} (M : Fin (r + 3) → AlgebraicForms 2) : Fin 2 → AlgebraicForms 2 := ![M 1, M 2]
 def residue_partition_sum_mem (A : Fin 2 → AlgebraicForms 2) (G : AlgebraicForms 2) : AlgebraicForms 2 := (of fun i j : Fin 3 => pderiv j (![A 0, A 1, G] i)).det
 def residueCrossProduct (A H : Fin 2 → AlgebraicForms 2) : Fin 2 → AlgebraicForms 2 := ![residue_partition_sum_mem A (H 0) * H 1, residue_partition_sum_mem A (H 1) * H 0]
 def DividesLinearCombination (A : Fin 2 → AlgebraicForms 2) (E : AlgebraicForms 2) : Prop := ∃ c : Fin 2 → Qbar, c ≠ 0 ∧ E ∣ ∑ i, c i • A i
@@ -132,7 +132,7 @@ def HeightNormalizationOfForms : Prop := ∀ (τ : Type) [Fintype τ] (N : ℕ) 
   ∀ t, eval t (G k) = 0 → algebraicTupleLogHeight t ≤ H) → ∃ a : τ → Qbar, (∀ k, a k ≠ 0 ∧ ∀ α, algebraicTupleLogHeight ![1, a k * (G k).coeff α] ≤ N * (H + 1)) ∧
     ∀ t, algebraicTupleLogHeight (fun k => a k * eval t (G k)) ≤ Fintype.card τ * N * (H + algebraicTupleLogHeight t + 1)
 def UnitRelationHeightBound : Prop := ∀ E e r M (Y : Set (ProjCoords 2)) (a : Fin (r + 3) → Qbar) (H : ℝ), TaggedSlotIndex E e r M → SupplementaryConditions.GeneralPosition2 e Y → 1 ≤ H → (∀ k, a k ≠ 0) →
-  (∀ y ∈ Y, algebraicTupleLogHeight (fun k => a k * eval y (M k)) ≤ H) → ∀ y ∈ Y, algebraicTupleLogHeight (fun s => eval y (eq_zero_of_zsmul_eq_zero M s)) ≤ (r + 5) ^ 3 * H
+  (∀ y ∈ Y, algebraicTupleLogHeight (fun k => a k * eval y (M k)) ≤ H) → ∀ y ∈ Y, algebraicTupleLogHeight (fun s => eval y (formsOneTwo M s)) ≤ (r + 5) ^ 3 * H
 def IntersectionCountBound : Prop := ∀ b m ι q, pairConsistencyIndicator m ι q → slotDegree (T 20 b) 1 ≤ m → ∀ A, IsBoundedDualForm b A →
   (∀ B, IsBoundedDualForm b B → IsRelPrime A B → (pulledZeroSet ι A ∩ pulledZeroSet ι B).encard ≤ (8 * m : ℕ)) ∧
     (Squarefree A → {a : hMulBound6 | IsSingularPoint (bind₁ ι A) a.rep}.encard ≤ (8 * m : ℕ))
@@ -170,7 +170,7 @@ def PullbackChain.IncidenceData {f R} (c : PullbackChain f R) (G : AlgebraicForm
 def ParametrizationSurjective : Prop := ∀ m (ι : Fin 3 → AlgebraicForms 1) q (y : ProjCoords 2), pairConsistencyIndicator m ι q → eval y q = 0 → ∃ t, point2 ι t = y
 def TaggedSlotConsequence : Prop := ∀ f n J (c : squareSite f n J) (a : Fin 4 → ℕ) e r M j (S : Finset ℕ), TaggedSlotIndex (c.q ∘ a) e r M → e ≤ n → (∀ i, a i ≤ 2 * J) →
   j ≤ 2 * J → e < S.card → (∀ i ∈ S, i ≤ 2 * J ∧ c.IncidenceData (∏ k, c.q (a k)) i j) →
-    c.IsAdaptedHeightBound (T 5 (e + r)) (eq_zero_of_zsmul_eq_zero M) j ∧ ¬ ∀ i ≤ 3 * J, extendedDegree 0 (c.ι i) (eq_zero_of_zsmul_eq_zero M)
+    c.IsAdaptedHeightBound (T 5 (e + r)) (formsOneTwo M) j ∧ ¬ ∀ i ≤ 3 * J, extendedDegree 0 (c.ι i) (formsOneTwo M)
 def RepeatedDegreeDependentPair : Prop := ∀ f R (c : PullbackChain f R) Q j₀ w G (S : Finset ℕ), f.d ≤ Q → T 40 Q ≤ w → j₀ + w ≤ R → IsBoundedDualForm Q G → w ≤ Q * S.card →
   (∀ j ∈ S, j₀ ≤ j ∧ j < j₀ + w ∧ c.m j ≤ Q ∧ ¬ c.q j ∣ G ∧ {i | i ∈ S ∧ c.IncidenceData G i j}.ncard ≤ Q) →
   ∃ a ∈ S, ∃ a' ∈ S, ∃ l ≤ T 10 Q, 0 < l ∧ a ≠ a' ∧ c.m a = c.m a' ∧

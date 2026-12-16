@@ -228,10 +228,10 @@ theorem finite_cover_and_regular_evaluations : PolynomialCoverReduction := by
   intro hS hP k K _ _ _ _ n ξ t Δ Z fibreInterpInt
   obtain ⟨hEmbedding, hrange, -, signBit, hMvPolyExists⟩ := hP k K n ξ t Δ Z fibreInterpInt
   have hdisc : Z.additional_joint_input_proof = MvPolynomial.map (algebraMap k ℂ) Δ := fibreInterpInt.1
-  have hPairMem : ∀ φ : ComplexPoint (primitiveAlgebra ξ t Δ), (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) ∈ Z.periodPoints2 := fun φ => hrange ▸ ⟨φ, rfl⟩
+  have hPairMem : ∀ φ : ComplexPoint (primitiveAlgebra ξ t Δ), (φ.evalFamily ξ, φ.val t) ∈ Z.periodPoints2 := fun φ => hrange ▸ ⟨φ, rfl⟩
   have hDeltaMem : MvPolynomial.aeval ξ Δ ∈ primitiveAlgebra ξ t Δ := by
     simpa [evalPolynomialAtParams] using (signBit (Polynomial.C Δ)).1
-  have hD : ∀ φ : ComplexPoint (primitiveAlgebra ξ t Δ), φ.val (MvPolynomial.aeval ξ Δ) = MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion ξ) Z.additional_joint_input_proof := by
+  have hD : ∀ φ : ComplexPoint (primitiveAlgebra ξ t Δ), φ.val (MvPolynomial.aeval ξ Δ) = MvPolynomial.eval (φ.evalFamily ξ) Z.additional_joint_input_proof := by
     intro φ
     have := (signBit (Polynomial.C Δ)).2 φ
     simpa [evalPolynomialAtParams, complexifyPolynomial, evalAt4, hdisc] using this
@@ -241,14 +241,14 @@ theorem finite_cover_and_regular_evaluations : PolynomialCoverReduction := by
     rw [← hdisc]
     exact Z.hDisc7
   · intro φ _
-    show MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion ξ) (MvPolynomial.map (algebraMap k ℂ) Δ) ≠ 0
+    show MvPolynomial.eval (φ.evalFamily ξ) (MvPolynomial.map (algebraMap k ℂ) Δ) ≠ 0
     rw [← hdisc]
     exact (hPairMem φ).2
   · have h := (is_covering_map_on_period_projection hS Z).comp_homeomorph ((Homeomorph.Set.univ _).trans H)
     rw [hdisc] at h
     exact h
   · intro basePoint28
-    refine Set.Finite.of_finite_image (f := fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t)) ?_
+    refine Set.Finite.of_finite_image (f := fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => (φ.evalFamily ξ, φ.val t)) ?_
       (hEmbedding.injective.injOn)
     refine (finite_period_equation_fiber Z basePoint28).subset ?_
     rintro _ ⟨φ, ⟨-, hφ⟩, rfl⟩
@@ -260,13 +260,13 @@ theorem finite_cover_and_regular_evaluations : PolynomialCoverReduction := by
   · intro s hs
     obtain ⟨m, S, hS'⟩ := (hMvPolyExists s hs).exists
     have hEvalRelation : ∀ φ : ComplexPoint (primitiveAlgebra ξ t Δ),
-        MvPolynomial.eval (φ.mul_vec_eq_of_cm_fixed_torsion ξ) Z.additional_joint_input_proof ^ m * φ.val s = evalAt4 (complexifyPolynomial S) (φ.mul_vec_eq_of_cm_fixed_torsion ξ, φ.val t) := by
+        MvPolynomial.eval (φ.evalFamily ξ) Z.additional_joint_input_proof ^ m * φ.val s = evalAt4 (complexifyPolynomial S) (φ.evalFamily ξ, φ.val t) := by
       intro φ
       rw [← (signBit S).2 φ, hS', val_mul47 φ (Subalgebra.pow_mem _ hDeltaMem m) hs, val_pow2 φ hDeltaMem, hD]
     refine ⟨?_, ?_⟩
     · intro O σ hσ
       obtain ⟨hO, hSigmaCont2, hSigmaSpec⟩ := hσ
-      have hSigmaValEq : ∀ ζ ∈ O, (σ ζ).mul_vec_eq_of_cm_fixed_torsion ξ = ζ := fun ζ hζ => (hSigmaSpec ζ hζ).2
+      have hSigmaValEq : ∀ ζ ∈ O, (σ ζ).evalFamily ξ = ζ := fun ζ hζ => (hSigmaSpec ζ hζ).2
       have hcont : Continuous fun φ : ComplexPoint (primitiveAlgebra ξ t Δ) => φ.val t :=
         continuous_snd.comp hEmbedding.continuous
       have hτ : DifferentiableOn ℂ (fun ζ => (σ ζ).val t) O := by

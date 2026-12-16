@@ -18,7 +18,7 @@ namespace exceptional_quadruple_finiteness
 def exceptionalTuple {R : Type} [CommRing R] (X Y : R) : Fin 4 → R :=
   ![2 * X ^ 4 * Y ^ 2, 2 * Y ^ 2, -(Y ^ 4 * (X + 1) ^ 4), -((X + 1) ^ 4)]
 
-def product_le_sections {R : Type} [CommRing R] (X Y : R) : Prop := (X + 1) ^ 2 * (Y + 1) ^ 2 = 2 * X * Y
+def ExceptionalCurveEquation {R : Type} [CommRing R] (X Y : R) : Prop := (X + 1) ^ 2 * (Y + 1) ^ 2 = 2 * X * Y
 
 def Lw {R : Type} [CommRing R] (W : R) : R := (W ^ 2 + 2) * (W ^ 2 - 4 * W + 8) * (2 * W ^ 2 - 2 * W + 1)
 
@@ -37,7 +37,7 @@ theorem product_sum_sq_squared {K : Type} [Field K] (α A B C E : K) (hα : α ^
     * ((C ^ 2 + E ^ 2) * h1 + α * C * E * h2) + (A * B * C * E) ^ 2 * hα
 
 theorem exists_exceptional_parametrization (K : Type) [Field K] [CharZero K] (u : Fin 4 → K) (hu : ∀ j, u j ≠ 0) (h : OctavicParametrization u) :
-    ∃ (σ : Equiv.Perm (Fin 4)) (X Y lam : K), X ≠ 0 ∧ Y ≠ 0 ∧ lam ≠ 0 ∧ product_le_sections X Y ∧
+    ∃ (σ : Equiv.Perm (Fin 4)) (X Y lam : K), X ≠ 0 ∧ Y ≠ 0 ∧ lam ≠ 0 ∧ ExceptionalCurveEquation X Y ∧
       ∀ j, u (σ j) = lam * exceptionalTuple X Y j := by
   obtain ⟨σ, α, A, B, C, E, hα, hEighthPower, hRatioPowEight, hEightLeMax, hEBounds, h1, h2⟩ := h
   have hA : A ≠ 0 := by
@@ -53,7 +53,7 @@ theorem exists_exceptional_parametrization (K : Type) [Field K] [CharZero K] (u 
   refine ⟨σ, (A / B) ^ 2, (C / E) ^ 2, B ^ 8 / (2 * ((C / E) ^ 2) ^ 2),
     by positivity, by positivity,
     div_ne_zero (pow_ne_zero _ hB) (mul_ne_zero two_ne_zero (by positivity)), ?_, ?_⟩
-  · unfold product_le_sections
+  · unfold ExceptionalCurveEquation
     field_simp
     linear_combination hg
   · intro j
@@ -77,10 +77,10 @@ theorem exists_exceptional_parametrization (K : Type) [Field K] [CharZero K] (u 
       field_simp
       linear_combination h4
 
-theorem x_add_one_ne_zero {K : Type} [Field K] [CharZero K] (X Y : K) (hY : Y ≠ 0) (hG : product_le_sections X Y) : X + 1 ≠ 0 := by
+theorem x_add_one_ne_zero {K : Type} [Field K] [CharZero K] (X Y : K) (hY : Y ≠ 0) (hG : ExceptionalCurveEquation X Y) : X + 1 ≠ 0 := by
   intro h
   have hX : X = -1 := by linear_combination h
-  unfold product_le_sections at hG
+  unfold ExceptionalCurveEquation at hG
   rw [hX] at hG
   have : (2 : K) * Y = 0 := by linear_combination hG
   rcases mul_eq_zero.1 this with h2 | h2
@@ -119,7 +119,7 @@ theorem recover_parameter_from_powers {K : Type} [Field K] [CharZero K] (W c r :
   ring
 
 theorem parameter_in_range_or_lw_zero {F K : Type} [Field F] [Field K] [CharZero K] (ι : F →+* K) (X Y lam : K) (hX : X ≠ 0)
-    (hY : Y ≠ 0) (hl : lam ≠ 0) (hG : product_le_sections X Y) (hF : ∀ j, lam * exceptionalTuple X Y j ∈ Set.range ι) :
+    (hY : Y ≠ 0) (hl : lam ≠ 0) (hG : ExceptionalCurveEquation X Y) (hF : ∀ j, lam * exceptionalTuple X Y j ∈ Set.range ι) :
     2 * X / (X + 1) ^ 2 ∈ Set.range ι ∨ Lw (2 * X / (X + 1) ^ 2) = 0 := by
   have hX1 := x_add_one_ne_zero X Y hY hG
   obtain ⟨s0, h0⟩ := hF 0
@@ -164,14 +164,14 @@ theorem mem_range_or_pow_eight_eq_one {F K : Type} [Field F] [Field K] (ι : F �
     linear_combination hZFourthPow
 
 theorem parameters_descend_or_eighth_roots {F K : Type} [Field F] [Field K] [CharZero K] (ι : F →+* K) (X Y lam : K) (hX : X ≠ 0)
-    (hY : Y ≠ 0) (hl : lam ≠ 0) (hG : product_le_sections X Y) (hF : ∀ j, lam * exceptionalTuple X Y j ∈ Set.range ι)
+    (hY : Y ≠ 0) (hl : lam ≠ 0) (hG : ExceptionalCurveEquation X Y) (hF : ∀ j, lam * exceptionalTuple X Y j ∈ Set.range ι)
     (hW : 2 * X / (X + 1) ^ 2 ∈ Set.range ι) :
     (X ∈ Set.range ι ∨ X ^ 8 = 1) ∧ (Y ∈ Set.range ι ∨ Y ^ 8 = 1) := by
   have h2 : (2 : K) ≠ 0 := two_ne_zero
   have hX1 : X + 1 ≠ 0 := by
     intro h
     have hg := hG
-    unfold product_le_sections at hg
+    unfold ExceptionalCurveEquation at hg
     rw [h] at hg
     have h0 : 2 * X * Y = 0 := by rw [← hg]; ring
     simp [hX, hY] at h0
@@ -195,7 +195,7 @@ theorem parameters_descend_or_eighth_roots {F K : Type} [Field F] [Field K] [Cha
     · refine ⟨w - 2, ?_⟩
       rw [map_sub, hw, map_ofNat]
       field_simp
-      unfold product_le_sections at hG
+      unfold ExceptionalCurveEquation at hG
       linear_combination -hG
     · refine ⟨a2 / a3, ?_⟩
       rw [map_div₀, h2', h3]
@@ -227,7 +227,7 @@ theorem finite_eighth_roots_of_unity (K : Type) [Field K] : {x : K | x ^ 8 = 1}.
   simp [hx]
 
 theorem finite_exceptional_parameter_pairs (K : Type) [Field K] [CharZero K] :
-    {p : K × K | p.1 ≠ 0 ∧ p.2 ≠ 0 ∧ product_le_sections p.1 p.2 ∧
+    {p : K × K | p.1 ≠ 0 ∧ p.2 ≠ 0 ∧ ExceptionalCurveEquation p.1 p.2 ∧
       (Lw (2 * p.1 / (p.1 + 1) ^ 2) = 0 ∨ p.1 ^ 8 = 1 ∨ p.2 ^ 8 = 1)}.Finite := by
   have hR := finite_lw_roots K
   have hU := finite_eighth_roots_of_unity K
@@ -253,7 +253,7 @@ theorem finite_exceptional_parameter_pairs (K : Type) [Field K] [CharZero K] :
   refine (hA.prod hB).subset ?_
   rintro ⟨x, y⟩ ⟨hx, hy, hG, hc⟩
   simp only at hx hy hG hc
-  unfold product_le_sections at hG
+  unfold ExceptionalCurveEquation at hG
   have hx1 : x + 1 ≠ 0 := by
     intro h
     have h' : 2 * x * y = 0 := by rw [← hG, h]; ring
@@ -296,35 +296,35 @@ theorem tuple_swap_first_pair {F : Type} [Field F] (x y : F) (hx : x ≠ 0) :
   intro j
   fin_cases j <;> simp [exceptionalTuple, Equiv.swap_apply_of_ne_of_ne] <;> field_simp <;> ring
 
-theorem curve_inv_left {F : Type} [Field F] (x y : F) (hx : x ≠ 0) (hG : product_le_sections x y) :
-    product_le_sections x⁻¹ y := by
-  unfold product_le_sections at hG ⊢
+theorem curve_inv_left {F : Type} [Field F] (x y : F) (hx : x ≠ 0) (hG : ExceptionalCurveEquation x y) :
+    ExceptionalCurveEquation x⁻¹ y := by
+  unfold ExceptionalCurveEquation at hG ⊢
   have h : x⁻¹ + 1 = (x + 1) * x⁻¹ := by field_simp; ring
   rw [h, mul_pow, mul_right_comm, hG]
   field_simp
 
 theorem tuple_swap_coordinate_pairs {F : Type} [Field F] (x y : F) (h2 : (2 : F) ≠ 0) (hx : x ≠ 0)
-    (hx1 : x + 1 ≠ 0) (hG : product_le_sections x y) :
+    (hx1 : x + 1 ≠ 0) (hG : ExceptionalCurveEquation x y) :
     ∀ j, exceptionalTuple x y ((Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 : Equiv.Perm (Fin 4)) j) =
       (-(x + 1) ^ 4 / (2 * x ^ 2)) * exceptionalTuple y x j := by
-  unfold product_le_sections at hG
+  unfold ExceptionalCurveEquation at hG
   intro j
   fin_cases j <;> simp [exceptionalTuple, Equiv.swap_apply_of_ne_of_ne, Equiv.Perm.mul_apply] <;> field_simp
   all_goals linear_combination (-((x + 1) ^ 2 * (y + 1) ^ 2 + 2 * x * y)) * hG
 
-theorem curve_swap {F : Type} [Field F] (x y : F) (hG : product_le_sections x y) : product_le_sections y x := by
-  unfold product_le_sections at hG ⊢
+theorem curve_swap {F : Type} [Field F] (x y : F) (hG : ExceptionalCurveEquation x y) : ExceptionalCurveEquation y x := by
+  unfold ExceptionalCurveEquation at hG ⊢
   linear_combination hG
 
 theorem reparametrize_with_first_index {F : Type} [Field F] (h2 : (2 : F) ≠ 0) (s : Fin 4 → F)
-    (σ : Equiv.Perm (Fin 4)) (c x y : F) (hx : x ≠ 0) (hy : y ≠ 0) (hc : c ≠ 0) (hG : product_le_sections x y)
+    (σ : Equiv.Perm (Fin 4)) (c x y : F) (hx : x ≠ 0) (hy : y ≠ 0) (hc : c ≠ 0) (hG : ExceptionalCurveEquation x y)
     (hs : ∀ j, s (σ j) = c * exceptionalTuple x y j) (i : Fin 4) :
-    ∃ (π : Equiv.Perm (Fin 4)) (c x' y' : F), π 0 = i ∧ c ≠ 0 ∧ x' ≠ 0 ∧ y' ≠ 0 ∧ product_le_sections x' y' ∧
+    ∃ (π : Equiv.Perm (Fin 4)) (c x' y' : F), π 0 = i ∧ c ≠ 0 ∧ x' ≠ 0 ∧ y' ≠ 0 ∧ ExceptionalCurveEquation x' y' ∧
       ∀ j, s (π j) = c * exceptionalTuple x' y' j := by
   have hx1 : x + 1 ≠ 0 := by
     intro h
     apply mul_ne_zero (mul_ne_zero h2 hx) hy
-    unfold product_le_sections at hG
+    unfold ExceptionalCurveEquation at hG
     rw [← hG, h]
     ring
   have hk : (-(x + 1) ^ 4 / (2 * x ^ 2)) ≠ 0 :=
@@ -345,8 +345,8 @@ theorem reparametrize_with_first_index {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
 
 theorem descend_and_reindex_tuple {F K : Type} [Field F] [Field K] [CharZero K] (ι : F →+* K) (s : Fin 4 → F)
     (σ : Equiv.Perm (Fin 4)) (x y : F) (lam : K) (hx : x ≠ 0) (hy : y ≠ 0) (hl : lam ≠ 0)
-    (hG : product_le_sections (ι x) (ι y)) (hs : ∀ j, ι (s (σ j)) = lam * exceptionalTuple (ι x) (ι y) j) (i : Fin 4) :
-    ∃ (π : Equiv.Perm (Fin 4)) (c x' y' : F), π 0 = i ∧ c ≠ 0 ∧ x' ≠ 0 ∧ y' ≠ 0 ∧ product_le_sections x' y' ∧
+    (hG : ExceptionalCurveEquation (ι x) (ι y)) (hs : ∀ j, ι (s (σ j)) = lam * exceptionalTuple (ι x) (ι y) j) (i : Fin 4) :
+    ∃ (π : Equiv.Perm (Fin 4)) (c x' y' : F), π 0 = i ∧ c ≠ 0 ∧ x' ≠ 0 ∧ y' ≠ 0 ∧ ExceptionalCurveEquation x' y' ∧
       ∀ j, s (π j) = c * exceptionalTuple x' y' j := by
   have h2 : (2 : F) ≠ 0 := by
     intro h
@@ -354,8 +354,8 @@ theorem descend_and_reindex_tuple {F K : Type} [Field F] [Field K] [CharZero K] 
     rw [map_ofNat, map_zero] at h'
     exact two_ne_zero h'
   have hι : Function.Injective ι := ι.injective
-  have hG' : product_le_sections x y := by
-    unfold product_le_sections at hG ⊢
+  have hG' : ExceptionalCurveEquation x y := by
+    unfold ExceptionalCurveEquation at hG ⊢
     apply hι
     simp only [map_mul, map_pow, map_add, map_one, map_ofNat]
     exact hG
@@ -366,7 +366,7 @@ theorem descend_and_reindex_tuple {F K : Type} [Field F] [Field K] [CharZero K] 
   have hx1 : x + 1 ≠ 0 := by
     intro h
     apply mul_ne_zero (mul_ne_zero h2 hx) hy
-    unfold product_le_sections at hG'
+    unfold ExceptionalCurveEquation at hG'
     rw [← hG', h]
     ring
   have h3 : exceptionalTuple x y 3 ≠ 0 := by
@@ -408,9 +408,9 @@ theorem avoids_order_eight_of_scaled_perm {F : Type} [Field F] [NumberField F] (
   rw [← hπ, hs 0, map_mul, heq, key, mul_left_comm]
 
 theorem neg_cubic_eq_square {F : Type} [Field F] [CharZero F] (x y : F) (hy : y ≠ 0)
-    (hG : product_le_sections x y) :
+    (hG : ExceptionalCurveEquation x y) :
     -x * (2 * x ^ 2 + 3 * x + 2) = ((x + 1) ^ 2 * (y ^ 2 - 1) / (2 * y)) ^ 2 := by
-  unfold product_le_sections at hG
+  unfold ExceptionalCurveEquation at hG
   have hTwoYNe : (2 * y) ≠ 0 := mul_ne_zero two_ne_zero hy
   rw [div_pow, eq_div_iff (pow_ne_zero 2 hTwoYNe)]
   linear_combination (-((x + 1) ^ 2 * (y - 1) ^ 2 + 2 * x * y)) * hG
@@ -420,7 +420,7 @@ theorem valuation_eq_exp_of_ne_zero {F : Type} [Field F] [NumberField F] (v : He
   ⟨WithZero.log (v.valuation F z), (WithZero.exp_log ((Valuation.ne_zero_iff _).2 hz)).symm⟩
 
 theorem curve_valuation_parity_and_order {F : Type} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F)) (x y : F)
-    (hx : x ≠ 0) (hy : y ≠ 0) (hG : product_le_sections x y) (h2 : v.valuation F 2 = 1) (hg : 2 * x ^ 2 + 3 * x + 2 ≠ 0) :
+    (hx : x ≠ 0) (hy : y ≠ 0) (hG : ExceptionalCurveEquation x y) (h2 : v.valuation F 2 = 1) (hg : 2 * x ^ 2 + 3 * x + 2 ≠ 0) :
     (v.valuation F x < 1 → ∃ m : ℕ, 0 < m ∧ v.valuation F x = WithZero.exp (-(2 * m : ℤ)) ∧
       v.valuation F (exceptionalTuple x y 0) =
         WithZero.exp (-(8 * m : ℤ)) * Finset.univ.sup fun j => v.valuation F (exceptionalTuple x y j)) ∧
@@ -676,7 +676,7 @@ theorem finite_nonunit_valuations2 {F : Type} [Field F] [NumberField F] (x : F) 
 
 theorem cubic_count_le_seven_fourths_height (F : Type) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
     (hS : S.Finite) :
-    ∃ C : ℝ, ∀ x y : F, x ≠ 0 → y ≠ 0 → product_le_sections x y → 2 * x ^ 2 + 3 * x + 2 ≠ 0 → AvoidsOrderEight S (exceptionalTuple x y) →
+    ∃ C : ℝ, ∀ x y : F, x ≠ 0 → y ≠ 0 → ExceptionalCurveEquation x y → 2 * x ^ 2 + 3 * x + 2 ≠ 0 → AvoidsOrderEight S (exceptionalTuple x y) →
       primeLogNormSum (fun v : HeightOneSpectrum (𝓞 F) => 1 < v.valuation F x ∨
           v.valuation F (x * (2 * x ^ 2 + 3 * x + 2)) < 1) ≤ 7 / 4 * logHeight₁ x + C := by
   obtain ⟨C1, hC1Bound⟩ := quadratic_log_height_bound F
@@ -793,7 +793,7 @@ theorem curve_cubic_aeval {F : Type} [Field F] [CharZero F] (x : F) :
 
 theorem parameter_height_bounded (A : ℕ → ℕ → ℕ → ℕ → ℕ) (hA : LinearDiscriminantPolynomialBound A) (F : Type) [Field F]
     [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F))) (hS : S.Finite) :
-    ∃ B : ℝ, ∀ x y : F, x ≠ 0 → y ≠ 0 → product_le_sections x y → 2 * x ^ 2 + 3 * x + 2 ≠ 0 →
+    ∃ B : ℝ, ∀ x y : F, x ≠ 0 → y ≠ 0 → ExceptionalCurveEquation x y → 2 * x ^ 2 + 3 * x + 2 ≠ 0 →
       AvoidsOrderEight S (exceptionalTuple x y) → logHeight₁ x ≤ B := by
   obtain ⟨C, hC⟩ := cubic_count_le_seven_fourths_height F S hS
   have hFinrankPos : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
@@ -814,7 +814,7 @@ theorem parameter_height_bounded (A : ℕ → ℕ → ℕ → ℕ → ℕ) (hA :
   linarith
 
 theorem finite_curve_fiber {K : Type} [Field K] [CharZero K] (x : K) :
-    {y : K | product_le_sections x y}.Finite := by
+    {y : K | ExceptionalCurveEquation x y}.Finite := by
   let q : Polynomial K := Polynomial.C ((x + 1) ^ 2) * Polynomial.X ^ 2 +
     Polynomial.C (2 * (x + 1) ^ 2 - 2 * x) * Polynomial.X + Polynomial.C ((x + 1) ^ 2)
   have hQEval13 : ∀ y, q.eval y = (x + 1) ^ 2 * (y + 1) ^ 2 - 2 * x * y := by
@@ -834,7 +834,7 @@ theorem finite_curve_fiber {K : Type} [Field K] [CharZero K] (x : K) :
     norm_num at e1
   refine (q.roots.toFinset.finite_toSet).subset ?_
   intro y hy
-  simp only [Set.mem_ofPred_eq, product_le_sections] at hy
+  simp only [Set.mem_ofPred_eq, ExceptionalCurveEquation] at hy
   simp only [Finset.mem_coe, Multiset.mem_toFinset]
   rw [Polynomial.mem_roots hq, Polynomial.IsRoot.def, hQEval13]
   linear_combination hy
@@ -862,7 +862,7 @@ theorem finite_quadratic_factor_roots {K : Type} [Field K] [CharZero K] :
 
 theorem finite_order_restricted_pairs (A : ℕ → ℕ → ℕ → ℕ → ℕ) (hA : LinearDiscriminantPolynomialBound A) (F : Type) [Field F] [NumberField F]
     (S : Set (HeightOneSpectrum (𝓞 F))) (hS : S.Finite) :
-    {p : F × F | p.1 ≠ 0 ∧ p.2 ≠ 0 ∧ product_le_sections p.1 p.2 ∧ AvoidsOrderEight S (exceptionalTuple p.1 p.2)}.Finite := by
+    {p : F × F | p.1 ≠ 0 ∧ p.2 ≠ 0 ∧ ExceptionalCurveEquation p.1 p.2 ∧ AvoidsOrderEight S (exceptionalTuple p.1 p.2)}.Finite := by
   obtain ⟨B, hB⟩ := parameter_height_bounded A hA F S hS
   have hX : {x : F | logHeight₁ x ≤ B ∨ 2 * x ^ 2 + 3 * x + 2 = 0}.Finite :=
     ((NumberField.finite_setOfPred_logHeight₁_le F B).union finite_quadratic_factor_roots).subset

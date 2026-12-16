@@ -36,7 +36,7 @@ private theorem false_of_incompatible_weight_bounds {n wt m M T D Q U B f : ℝ}
     le_of_mul_le_mul_left (by nlinarith) hn
   nlinarith [mul_le_mul_of_nonneg_left a hn.le]
 
-theorem hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_rational_fiber_discrepancy → one_le_tau_add → BalancedSubsetGivesNormalization → GenericFiberClosure → ClosedFiberDiscrepancySumZero → ExistsNonzeroFiberDiscrepancy → FinitePlaceLogSumHeightBound → RationalMapCloseValuesBound → NoOrderedComponentPair := by
+theorem hProduct4 : hMulBound6 → embeddingDist_pseudometric_facts → exists_rational_fiber_discrepancy → ExistsBalancedSubset → BalancedSubsetGivesNormalization → GenericFiberClosure → ClosedFiberDiscrepancySumZero → ExistsNonzeroFiberDiscrepancy → FinitePlaceLogSumHeightBound → RationalMapCloseValuesBound → NoOrderedComponentPair := by
   intro p1 localStep hStageGain s1 hThreeIterates hAlgProjection hCentralizerBounds hTwistedBlockNe finite_place_log_sum_le_height rational_map_close_values_holds K L _ _ _ _ S thetaChar O₁ O₂ ρ₁ ρ₂ hD
   obtain ⟨τ₁, A, hA⟩ := s1 K L S
   have hC := hThreeIterates K L S τ₁ A hA

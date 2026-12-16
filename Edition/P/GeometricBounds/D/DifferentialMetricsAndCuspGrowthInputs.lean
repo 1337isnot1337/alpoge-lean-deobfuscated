@@ -25,12 +25,12 @@ abbrev laurentDerivative (y : ℂ⸨X⸩) : ℂ⸨X⸩ := LaurentSeries.derivati
 
 def forms2 (A : Subalgebra ℂ ℂ⸨X⸩) : Set ℂ⸨X⸩ := {ω | (∀ n < 0, ω.coeff n = 0) ∧ ∀ y ∈ A, (y * ω).coeff (-1) = 0}
 
-def scaled_adjoint_product_nonneg (C : SaturatedFiltration ℂ g) (a : Fin g) : ℕ := Nat.nth (· ∈ C.order_nonpos_and_gap_encard_eq) a
+def nthGap (C : SaturatedFiltration ℂ g) (a : Fin g) : ℕ := Nat.nth (· ∈ C.order_nonpos_and_gap_encard_eq) a
 
 def gapDifferential (C : SaturatedFiltration ℂ g) (a : Fin g) : ℂ⸨X⸩ := HahnSeries.ofPowerSeries ℤ ℂ
-  (PowerSeries.mk fun n => (if n + 1 = scaled_adjoint_product_nonneg C a then 1 else 0) - (C.f (n + 1)).coeff (-(scaled_adjoint_product_nonneg C a : ℤ)))
+  (PowerSeries.mk fun n => (if n + 1 = nthGap C a then 1 else 0) - (C.f (n + 1)).coeff (-(nthGap C a : ℤ)))
 
-def columnMinor (C C' : SaturatedFiltration ℂ g) : ℂ := (Matrix.of fun a b => (gapDifferential C a).coeff (scaled_adjoint_product_nonneg C' b - 1 : ℤ)).det
+def columnMinor (C C' : SaturatedFiltration ℂ g) : ℂ := (Matrix.of fun a b => (gapDifferential C a).coeff (nthGap C' b - 1 : ℤ)).det
 
 def RepresentsDifferential (φ a : A) (D : ℂ[X]) (ω : ℂ⸨X⸩) : Prop := D ≠ 0 ∧ a.1 * laurentDerivative φ.1 = (aeval φ D).1 * ω
 
@@ -42,9 +42,9 @@ def IsDifferentialGramMatrix (C : SaturatedFiltration ℂ g) (H : Matrix (Fin g)
 end
 
 def FormRepresentationInput : Prop := ∀ (g : ℕ) (C : SaturatedFiltration ℂ g), C.IsStandard →
-  (∀ a b, (gapDifferential C a).coeff (scaled_adjoint_product_nonneg C b - 1 : ℤ) = if a = b then 1 else 0) ∧
-  (∀ ω : ℂ⸨X⸩, ω ∈ forms2 C.ring ↔ ω = ∑ a, ω.coeff (scaled_adjoint_product_nonneg C a - 1 : ℤ) • gapDifferential C a) ∧
-  (∑ a, scaled_adjoint_product_nonneg C a = ∑ i ∈ C.order_nonpos_and_gap_encard_eq, i ∧ StrictMono (scaled_adjoint_product_nonneg C) ∧ range (scaled_adjoint_product_nonneg C) = C.order_nonpos_and_gap_encard_eq) ∧
+  (∀ a b, (gapDifferential C a).coeff (nthGap C b - 1 : ℤ) = if a = b then 1 else 0) ∧
+  (∀ ω : ℂ⸨X⸩, ω ∈ forms2 C.ring ↔ ω = ∑ a, ω.coeff (nthGap C a - 1 : ℤ) • gapDifferential C a) ∧
+  (∑ a, nthGap C a = ∑ i ∈ C.order_nonpos_and_gap_encard_eq, i ∧ StrictMono (nthGap C) ∧ range (nthGap C) = C.order_nonpos_and_gap_encard_eq) ∧
   ∀ (C' : SaturatedFiltration ℂ g) (μ : ℂˣ) Φ, C.EquivariantBasisChanges C' μ Φ → (∀ y, laurentDerivative (Φ y) = Φ (laurentDerivative y) * laurentDerivative (Φ (HahnSeries.single 1 1))) ∧
     ∀ ω ∈ forms2 C.ring, Φ ω * laurentDerivative (Φ (HahnSeries.single 1 1)) ∈ forms2 C'.ring
 
@@ -71,7 +71,7 @@ def DifferentialMassIndependence : Prop := ∀ (A : Subalgebra ℂ ℂ⸨X⸩) (
 
 def GramExistenceAndDeterminantChange : Prop := ∀ (g : ℕ) (C : SaturatedFiltration ℂ g), C.IsStandard → IsIntegrallyClosed C.ring → (∃ H, IsDifferentialGramMatrix C H) ∧
   ∀ (C' : SaturatedFiltration ℂ g) (μ : ℂˣ) Φ H H', C.IsAdmissibleZeta → C'.IsStandard → C.EquivariantBasisChanges C' μ Φ → IsDifferentialGramMatrix C H → IsDifferentialGramMatrix C' H' →
-    H.det.re * ‖columnMinor C' C‖ ^ 2 = ‖(μ : ℂ)‖ ^ (2 * ∑ a, scaled_adjoint_product_nonneg C a) * H'.det.re
+    H.det.re * ‖columnMinor C' C‖ ^ 2 = ‖(μ : ℂ)‖ ^ (2 * ∑ a, nthGap C a) * H'.det.re
 
 def IsAnalyticFixedGapFamily {g : ℕ} (C : ℂ → SaturatedFiltration ℂ g) : Prop := ∃ r > (0 : ℝ),
   (∀ j w, DifferentiableOn ℂ (fun s => (C s).c j w) (ball 0 r)) ∧ ∀ s ∈ ball (0 : ℂ) r, (C s).order_nonpos_and_gap_encard_eq = (C 0).order_nonpos_and_gap_encard_eq ∧ (C s).IsStandard
@@ -88,7 +88,7 @@ def LocalCoordinateAndGramGrowth : Prop := ∀ (g N : ℕ) (e : ℤ) (C C' : ℂ
   (∀ s, (C s).IsStandard ∧ (C s).IsAdmissibleZeta ∧ (C s).MatchedGenerated ∧ (C s).order_nonpos_and_gap_encard_eq = (C 0).order_nonpos_and_gap_encard_eq ∧ IsIntegrallyClosed (C s).ring) →
   ∃ v ≥ (0 : ℝ), (∀ j w : ℕ, ∃ M, ∀ᶠ s in 𝓝[≠] (0 : ℂ), ‖(C s).c j w‖ * ‖s‖ ^ (w * (e / N + v)) ≤ M) ∧
     ∃ c > (0 : ℝ), ∀ᶠ s in 𝓝[≠] (0 : ℂ), ∀ H, IsDifferentialGramMatrix (C s) H →
-      c * ‖s‖ ^ (2 * ((∑ a, scaled_adjoint_product_nonneg (C 0) a : ℕ) * (e / N) - v)) ≤ H.det.re
+      c * ‖s‖ ^ (2 * ((∑ a, nthGap (C 0) a : ℕ) * (e / N) - v)) ≤ H.det.re
 
 section
 variable {B Y : Type}

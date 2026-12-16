@@ -62,7 +62,7 @@ end PolarizedDynamicalSystem
 
 def NearbyFiberEqInertiaOrbit : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] (S : PolarizedDynamicalSystem k) (Ω : Type) [Field Ω] [Algebra k Ω] [IsAlgClosed Ω]
   (y : S.ι → Ω) (O : ValuationSubring Ω) (l : ℕ), S.GeneralPosition2 y → Algebra.IsAlgebraic (S.kerFixedField y) Ω → Over k O → (∀ i, y i ∈ O) →
-  S.controlled_approx_of_same_point O l y = {w | ∃ τ ∈ inertiaSubgroup6 k O (S.map_mem2^[l] y), w = τ ∘ y}
+  S.localIterateFiber O l y = {w | ∃ τ ∈ inertiaSubgroup6 k O (S.map_mem2^[l] y), w = τ ∘ y}
 
 def InertiaFixesIterateFiber : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] (S : PolarizedDynamicalSystem k), S.ShiftChainCondition → ∃ Δ ∉ S.I,
   ∀ (Ω : Type) [Field Ω] [Algebra k Ω] [IsAlgClosed Ω] (y y' : S.ι → Ω) (O : ValuationSubring Ω) (D : Ideal S.R) (l : ℕ),

@@ -211,14 +211,14 @@ theorem height_estimate_of_local_bounds : PeriodCoverReduction := by
           omega : power2 r * 3 ≤ representationSize r)
       exact_mod_cast this
     · have hO := hHeights p r f {w : IndexSet F // IsSelectedPlace hcc hTwoLe a b (primeDivisors a b habc) f w}
-        (fun w => placeOrders θ a b t f w.1) (fun w => auxiliary_structure_of_components hcc hTwoLe θ a b t f w.1) (B f.tripleIndex) (A f.tripleIndex) hp2
+        (fun w => placeOrders θ a b t f w.1) (fun w => adjustedPlaceThreshold hcc hTwoLe θ a b t f w.1) (B f.tripleIndex) (A f.tripleIndex) hp2
         (by have := exponent_lt_cutoff r (by omega) f; omega) (hPMem _) (fun w => order_conditions_at_selected_place hcc hTwoLe θ a b _ t ht f w.1 w.2)
       rw [hP f] at hO
       have hmem := Submodule.mem_inf.1 hO.2
       refine hmono p (Constraint r) (RelationIndex3 r) {w : IndexSet F // IsSelectedPlace hcc hTwoLe a b (primeDivisors a b habc) f w} (lossWeight r)
         (fun f => f.constraintPolynomial) f.tripleForm f.formWeight (fun w => placeOrders θ a b t f w.1) (degreeBound14 r) (power2 r) (representationSize r)
         (250000 * r + 1 + power2 r * f.leadWeight) (f.leadWeight + 5 / 2 + 1 / (2 * p))
-        (fun w => f.leadOrder (placeOrders θ a b t f w.1) + auxiliary_structure_of_components hcc hTwoLe θ a b t f w.1 +
+        (fun w => f.leadOrder (placeOrders θ a b t f w.1) + adjustedPlaceThreshold hcc hTwoLe θ a b t f w.1 +
           (1 / 2 - 1 / (2 * p)) * placeOrders θ a b t f w.1 1) f.lead P (use hcc hTwoLe θ a b (primeDivisors a b habc) t f)
         (fun w s => (order_conditions_at_selected_place hcc hTwoLe θ a b _ t ht f w.1 w.2).nonneg s)
         (fun s => (hBounds r (power2 r) (representationSize r) f hT hk).2.2.2.1 s) hmem.1 hmem.2 ?_ hPower ?_

@@ -19,7 +19,7 @@ def IsAlgebraicallyClosedUnderAction (w : ι → ℝ) (l : Submodule ℝ (RealSq
   ∀ X ∈ l, StrictlyRaisesWeight w X ∧ (∀ t, weightFlow w t * X * weightFlow w (-t) ∈ l) ∧ ∀ X' ∈ l, X * X' - X' * X ∈ l
 def expImage (l : Submodule ℝ (RealSquareMatrix ι)) : Set (RealSquareMatrix ι) := ex '' l
 def conjugateSubspace2 (A : RealSquareMatrix ι) (l : Submodule ℝ (RealSquareMatrix ι)) : Submodule ℝ (RealSquareMatrix ι) := l.map (LinearMap.mulLeftRight ℝ (A, A⁻¹))
-def isFormula_congr (A g : RealSquareMatrix ι) : RealSquareMatrix ι := A * g * A⁻¹
+def conjugateMatrix (A g : RealSquareMatrix ι) : RealSquareMatrix ι := A * g * A⁻¹
 def euclideanToMatrix : EuclideanSpace ℝ (ι × ι) →ₗ[ℝ] RealSquareMatrix ι where
   toFun u := Matrix.of fun i j => u (i, j)
   map_add' _ _ := rfl
@@ -45,7 +45,7 @@ def UnipotentExpLogFacts : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι]
   (∀ X, StrictlyRaisesWeight w X → X ^ Fintype.card ι * X = 0 ∧ StrictlyRaisesWeight w (ex X - 1) ∧ size2 (ex X) = X ∧ (ex X)⁻¹ = ex (-X) ∧ (∀ s t : ℝ, ex ((s + t) • X) = ex (s • X) * ex (t • X)) ∧
     ∀ t : ℝ, HasDerivAt (fun s : ℝ => ex (s • X)) (ex (t • X) * X) t) ∧
   (∀ g, StrictlyRaisesWeight w (g - 1) → IsUnit g ∧ StrictlyRaisesWeight w (size2 g) ∧ ex (size2 g) = g ∧ ∀ g', StrictlyRaisesWeight w (g' - 1) → StrictlyRaisesWeight w (g * g' - 1)) ∧
-  (∀ A X : RealSquareMatrix ι, IsUnit A → isFormula_congr A (ex X) = ex (isFormula_congr A X) ∧ isFormula_congr A (size2 X) = size2 (isFormula_congr A X)) ∧ (∀ i j : ι, IsPolynomialInMatrixEntries (ex · i j) ∧ IsPolynomialInMatrixEntries (size2 · i j)) ∧
+  (∀ A X : RealSquareMatrix ι, IsUnit A → conjugateMatrix A (ex X) = ex (conjugateMatrix A X) ∧ conjugateMatrix A (size2 X) = size2 (conjugateMatrix A X)) ∧ (∀ i j : ι, IsPolynomialInMatrixEntries (ex · i j) ∧ IsPolynomialInMatrixEntries (size2 · i j)) ∧
   (∀ A l, IsWeightPreservingUnit w A → IsWeightPreservingUnit w A⁻¹ ∧ (∀ t, A * weightFlow w t = weightFlow w t * A) ∧ (IsAlgebraicallyClosedUnderAction w l → IsAlgebraicallyClosedUnderAction w (conjugateSubspace2 A l)))
 def WeightFiltrationAndProjectionProperties : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (w : ι → ℝ), ∃ c > (0 : ℝ), (∀ X, StrictlyRaisesWeight w X ↔ RaisesWeightByAtLeast w c X) ∧
   (∀ a X X' Z Z', StrictlyRaisesWeight w X → StrictlyRaisesWeight w X' → StrictlyRaisesWeight w Z → StrictlyRaisesWeight w Z' → RaisesWeightByAtLeast w a (X - X') → RaisesWeightByAtLeast w a (Z - Z') →
@@ -76,7 +76,7 @@ def PolynomialTransverseLogProperties : Prop := ∀ (ι : Type) [Fintype ι] [De
       (∀ t, transverseLog w l (weightFlow w t * g * weightFlow w (-t)) = weightFlow w t * transverseLog w l g * weightFlow w (-t)) ∧ (size2 g ∈ relativeOrthogonalComplement (lo w) l → transverseLog w l g = size2 g) ∧
       ∀ m, IsAlgebraicallyClosedUnderAction w m → l ≤ m → g ∈ expImage m → transverseLog w l g ∈ m
 def existsUnitJacobianMinor : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι], ∃ j : RealSquareMatrix ι → Submodule ℝ (RealSquareMatrix ι) → NNReal,
-  (∀ B l, IsUnit B → 0 < j B l ∧ (subspaceVolume l).map (isFormula_congr B) = j B l • subspaceVolume (conjugateSubspace2 B l)) ∧
+  (∀ B l, IsUnit B → 0 < j B l ∧ (subspaceVolume l).map (conjugateMatrix B) = j B l • subspaceVolume (conjugateSubspace2 B l)) ∧
   ∀ (Y : Type) [MeasurableSpace Y] (B : Y → RealSquareMatrix ι) l, Measurable B → (∀ y, IsUnit (B y)) → IsMeasurableSubspaceFamily l → IsMeasurableSubspaceFamily (fun y => conjugateSubspace2 (B y) (l y)) ∧ Measurable fun y => j (B y) (l y)
 def CosetIntegrationProperties : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (w : ι → ℝ),
   (∀ R : ℝ, ∃ C : NNReal, ∀ l, IsAlgebraicallyClosedUnderAction w l → ∀ g, StrictlyRaisesWeight w (g - 1) → cosetLIntegral l ((ball 0 R).indicator 1) g ≤ C) ∧
@@ -111,6 +111,6 @@ def WeightedDecayIffJetExponents : Prop := ∀ (𝕜 κ : Type) [RCLike 𝕜] [F
 def AnalyticDeterminationAndConjugation : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (w : ι → ℝ) (l : Submodule ℝ (RealSquareMatrix ι)) (m : Measure (RealSquareMatrix ι)), IsAlgebraicallyClosedUnderAction w l → IsAnalyticallyDeterminingOnExpImage l m →
   (∀ O ∈ 𝓝 (1 : RealSquareMatrix ι), m O ≠ 0) ∧ (∀ f, IsPolynomialInMatrixEntries f → (∀ᶠ g in 𝓝[expImage l] 1, f g = 0) → ∀ g ∈ expImage l, f g = 0) ∧
   (∀ O ∈ 𝓝 (1 : RealSquareMatrix ι), ∀ᶠ g in 𝓝[expImage l] 1, ∀ φ : RealSquareMatrix ι → ℝ, AnalyticOnNhd ℝ φ O → (∀ᵐ g ∂m, g ∈ O → φ g = 0) → φ g = 0) ∧
-  ∀ A, IsWeightPreservingUnit w A → IsAnalyticallyDeterminingOnExpImage (conjugateSubspace2 A l) (m.map (isFormula_congr A))
+  ∀ A, IsWeightPreservingUnit w A → IsAnalyticallyDeterminingOnExpImage (conjugateSubspace2 A l) (m.map (conjugateMatrix A))
 
 end Bound2.G

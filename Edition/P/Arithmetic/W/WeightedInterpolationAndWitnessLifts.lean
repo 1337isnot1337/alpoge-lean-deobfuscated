@@ -438,8 +438,8 @@ theorem approximate_weighted_points : levelWitnessLift := by
     (by nlinarith) (by nlinarith)
   set c := lowerScaleNN (ArithmeticCore.Scale3.etaOfScale s) s.lam
   have hz := hw₀.smul hA c
-  set R := ⌈(c : ℝ) * (ArithmeticCore.Scale3.encoding_of_combined_input s + 1 + (ArithmeticCore.Scale3.encoding_of_combined_input s + 1) + 1) + 2⌉₊
-  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scale3.encoding_of_combined_input s) + 2), ∃ u, A.isFiniteBasic u ∧ IsDiscreteBounded u 1 R ∧
+  set R := ⌈(c : ℝ) * (ArithmeticCore.Scale3.tOfScale s + 1 + (ArithmeticCore.Scale3.tOfScale s + 1) + 1) + 2⌉₊
+  have round : ∀ v : Fin (ceilSeventhPower (ArithmeticCore.Scale3.tOfScale s) + 2), ∃ u, A.isFiniteBasic u ∧ IsDiscreteBounded u 1 R ∧
       d.D u ≤ exists_rounded_average v * (c * (D₁ + D₂ + s.lam ^ (3 * 1 + 2))) ∧ dist u (exists_rounded_average v • c • w) ≤
           2 ∧ |u.firstMoment| ≤ 2 := by
     intro v
@@ -447,7 +447,7 @@ theorem approximate_weighted_points : levelWitnessLift := by
     obtain ⟨u, fin, hUBounded, hD, controlled_approx_of_same_point, mean⟩ := (hz.smul hA (exists_rounded_average v)).discretize hA one_pos
       (R' := R) (by
         refine le_trans ?_ (Nat.le_ceil _)
-        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scale3.encoding_of_combined_input s + 1 + (ArithmeticCore.Scale3.encoding_of_combined_input s + 1) + 1) := by positivity
+        have : 0 ≤ (c : ℝ) * (ArithmeticCore.Scale3.tOfScale s + 1 + (ArithmeticCore.Scale3.tOfScale s + 1) + 1) := by positivity
         nlinarith [(exists_rounded_average v).2])
     exact ⟨u, fin, hUBounded, hD, by simpa using controlled_approx_of_same_point, by simpa using mean⟩
   choose u fin hUBounded hD controlled_approx_of_same_point mean using round

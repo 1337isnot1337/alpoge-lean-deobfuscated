@@ -177,7 +177,7 @@ def PairLeafAndDeterminantInvariance : Prop := ∀ (ι : Type) [Fintype ι] [Dec
     ∀ᵐ z ∂Z.Q, ∃ O ∈ 𝓝 (L.s z.2), ∀ᵐ x ∂t z.2, L.s (z.2.1, x) ∈ O →
       let B := Z.b (z.1.1, x) * (Z.b (z.2.1, x))⁻¹ * Z.b z.2 * (Z.b z.1)⁻¹
       conjugateSubspace2 B (K.l z.1.1) = K.l z.1.1 ∧ ∀ e, let ν := (c z.1.1).restrict {ξ | Module.finrank ℝ (K.l ξ) = Module.finrank ℝ (H.l ξ) + e}
-        ν.map (fun ξ (a : Fin e × Bool → ι × ι) => orthogonalComplementPairingDet (H.l ξ) (fun i => isFormula_congr B (projectedMatrixUnit (K.l z.1.1) (a i))) / m (ξ, z.1.2) ^ 2) =
+        ν.map (fun ξ (a : Fin e × Bool → ι × ι) => orthogonalComplementPairingDet (H.l ξ) (fun i => conjugateMatrix B (projectedMatrixUnit (K.l z.1.1) (a i))) / m (ξ, z.1.2) ^ 2) =
           ν.map fun ξ (a : Fin e × Bool → ι × ι) => orthogonalComplementPairingDet (H.l ξ) (fun i => projectedMatrixUnit (K.l z.1.1) (a i)) / m (ξ, z.1.2) ^ 2
 
 end Bound2.G

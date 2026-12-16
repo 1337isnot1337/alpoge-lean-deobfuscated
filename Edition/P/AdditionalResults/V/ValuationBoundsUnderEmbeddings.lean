@@ -13,7 +13,7 @@ namespace ValuationHeights3.IntegralityBounds
 end ValuationHeights3.IntegralityBounds
 namespace DynamicalHeightDescent.IntegralityBounds
 open ValuationHeights3 ValuationHeights3.IntegralityBounds
-export ValuationHeights3.IntegralityBounds (ringHom_aeval4 map_aeval_sum_elim aeval_rename_sum_map ev eval_compose_eq ev_X_inl ev_X_inr ev_rename_inl coordWeight det_map_div_eq2 equalityExponent exists_adapted_valuation_subring height_bound_of_offdiag cleared_form_eq_zero_iff Corresponds place_le_of_integral_equality rel_inf_right_le iSup_place_eq_pow_of_valuation exists_infinite_place_bound exists_place_dominant_term encoding_of_combined_input bounded_relation_mono4 bounded_rep_mono gramBound_of_ratio bounded_cleared_form exists_place_bounds_for_ratios coeff_weight_le exists_jacobian_ratio_unit_valuation)
+export ValuationHeights3.IntegralityBounds (ringHom_aeval4 map_aeval_sum_elim aeval_rename_sum_map ev eval_compose_eq ev_X_inl ev_X_inr ev_rename_inl coordWeight det_map_div_eq2 equalityExponent exists_adapted_valuation_subring clearedForm cleared_form_eq_zero_iff Corresponds place_le_of_integral_equality rel_inf_right_le iSup_place_eq_pow_of_valuation exists_infinite_place_bound exists_place_dominant_term encoding_of_combined_input bounded_relation_mono4 bounded_rep_mono gramBound_of_ratio bounded_cleared_form exists_place_bounds_for_ratios coeff_weight_le exists_jacobian_ratio_unit_valuation)
 open MvPolynomial BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
 open Fintype (card)
 noncomputable section
@@ -68,7 +68,7 @@ theorem valuation_bound_of_quotients {L τ κ Λ : Type} [Field L] [CharZero L] 
           (fun l => ev x (mu ∘ inl) (n c l) / ev x (mu ∘ inl) (m c l)) = 1) := by
     have s : g + (1 + g * (d * g + d * g) + (d + 1) ^ g) + 1 ≤ T 46 g :=
       boostedConfig 7 39 (((a0 _ _).add ((Le.add Le.discriminant_estimates_le_bound ((a0 _ _).mul (d3.add d3))).add d2.mono)).add Le.discriminant_estimates_le_bound)
-    refine ⟨fun c => height_bound_of_offdiag (o c) (fun μ => X (inr (inr ⟨c, μ⟩))) (fun l => r (n c l)) fun l => r (m c l), fun c => bounded_mono184 s
+    refine ⟨fun c => clearedForm (o c) (fun μ => X (inr (inr ⟨c, μ⟩))) (fun l => r (n c l)) fun l => r (m c l), fun c => bounded_mono184 s
       (bounded_cleared_form (υ := κ ⊕ Λ ⊕ Σ c, Z c → Fin (d + 1)) (d := d) (o := o c) (c := fun μ => inr (inr ⟨c, μ⟩))
         (fun l => hr.1 _ (b2 c l).1) (fun l => hr.1 _ (b2 c l).2) (finiteness_branch_of_auxiliary_results c)),
       fun Ω _ x mu c z => ?_⟩

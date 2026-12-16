@@ -11,7 +11,7 @@ namespace ArithmeticCore.DiophantineExamples.ExplicitInequalities2
 open ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 def UnrestrictedRadicalBound (e K G : ℕ → ℕ) (ρ : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ s : Fin 4 → ℤ, NondegenerateZeroSum s → Finset.univ.gcd s = 1 →
-  ∀ i, (s i).natAbs ≤ bound (K 3) ((e 3 + 3) ^ 3) G ρ * deriv_le_of_monomial_bound s ^ (2 * quadraticDegreeBound ((e 3 + 3) ^ 3))
+  ∀ i, (s i).natAbs ≤ bound (K 3) ((e 3 + 3) ^ 3) G ρ * radicalOfValuationsBelowSeven s ^ (2 * quadraticDegreeBound ((e 3 + 3) ^ 3))
 def UnrestrictedCoefficientPowerBound (e K G : ℕ → ℕ) (ρ : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ (c x : Fin 4 → ℤ) (k : Fin 4 → ℕ),
   (∀ i, 7 ≤ k i) → NondegenerateZeroSum (fun i => c i * x i ^ k i) → Finset.univ.gcd x = 1 → ∀ i, (x i ^ k i).natAbs ≤
     bound (K 3) ((e 3 + 3) ^ 3) G ρ * (∏ i, c i).natAbs ^ (2 * quadraticDegreeBound ((e 3 + 3) ^ 3) + 1)

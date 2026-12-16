@@ -224,7 +224,7 @@ theorem exists_presentation_quotient_bound (k H : ℕ) : ∃ C : ℝ, 1 ≤ C �
   have hrep : ∀ p : Fin k × Fin (2 * b), ∃ q : ℕ → 𝓞 L,
       C ((linearFactorProduct2 E).coeff 0) ^ (expansionSize k b - 1) * (shiftOverlap E p.1 ^ (p.2 : ℕ) * secondLinearForm E p.1 ^ (2 * b - 1 - p.2) *
         ∏ v' ∈ Finset.univ.erase p.1, shiftOverlap E v' ^ (2 * b)) =
-        ∑ m ∈ Finset.range (expansionSize k b - 1 + 1), C (q m) * PolynomialSpanBounds.right_independent_of_basis_change (linearFactorProduct2 E) k (expansionSize k b - 1) m ∧
+        ∑ m ∈ Finset.range (expansionSize k b - 1 + 1), C (q m) * PolynomialSpanBounds.spanGenerator (linearFactorProduct2 E) k (expansionSize k b - 1) m ∧
       ∑ m ∈ Finset.range (expansionSize k b - 1 + 1), PolynomialSpanBounds.integerHouse2 (q m) ≤ K ^ (expansionSize k b - 1) := by
     rintro ⟨v, i⟩
     have hi : (i : ℕ) < 2 * b := i.isLt
@@ -259,11 +259,11 @@ theorem exists_presentation_quotient_bound (k H : ℕ) : ∃ C : ℝ, 1 ≤ C �
     rw [Nat.sub_add_cancel he1] at h1
     have h2 : ∑ m : Fin (expansionSize k b), productPowerCoeffMatrix E b r m * ((linearFactorProduct2 E).coeff 0 * q p m) =
         (linearFactorProduct2 E).coeff 0 * ∑ m ∈ Finset.range (expansionSize k b),
-          q p m * (PolynomialSpanBounds.right_independent_of_basis_change (linearFactorProduct2 E) k (expansionSize k b - 1) m).coeff r := by
+          q p m * (PolynomialSpanBounds.spanGenerator (linearFactorProduct2 E) k (expansionSize k b - 1) m).coeff r := by
       rw [Finset.mul_sum, ← Fin.sum_univ_eq_sum_range (fun m => (linearFactorProduct2 E).coeff 0 *
-        (q p m * (PolynomialSpanBounds.right_independent_of_basis_change (linearFactorProduct2 E) k (expansionSize k b - 1) m).coeff r))]
+        (q p m * (PolynomialSpanBounds.spanGenerator (linearFactorProduct2 E) k (expansionSize k b - 1) m).coeff r))]
       refine Finset.sum_congr rfl fun m _ => ?_
-      simp only [productPowerCoeffMatrix, PolynomialSpanBounds.right_independent_of_basis_change]
+      simp only [productPowerCoeffMatrix, PolynomialSpanBounds.spanGenerator]
       ring
     have h3 : (linearFactorProduct2 E).coeff 0 ^ expansionSize k b = (linearFactorProduct2 E).coeff 0 * (linearFactorProduct2 E).coeff 0 ^ (expansionSize k b - 1) := by
       rw [← pow_succ']

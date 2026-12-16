@@ -189,7 +189,7 @@ theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := 
   obtain ⟨⟨T, hT, -⟩, -⟩ := hDerivLemma k K 𝓑 ι P
   have hmul : ∀ x y : P.L, restrictedTaylorSeries P p (x * y) = restrictedTaylorSeries P p x * restrictedTaylorSeries P p y := by
     have hMapEq : ∀ x, restrictedTaylorSeries P p x = PowerSeries.map (MvPolynomial.aeval fun a =>
-        ∑ j, MvPolynomial.C (mul_vec_eq_of_cm_fixed_torsion P (.inr (p j)) a) * MvPolynomial.X j).toRingHom (T x) := by
+        ∑ j, MvPolynomial.C (coordinateValue P (.inr (p j)) a) * MvPolynomial.X j).toRingHom (T x) := by
       intro x
       ext m
       simp [restrictedTaylorSeries, segmentPoint, PowerSeries.coeff_map, hT]
@@ -275,7 +275,7 @@ theorem restricted_hankel_growth_reduction : RestrictedHankelGrowthReduction := 
     ((hS'' _ _ _).1 (mem_of_weight_eq_of_le S'' hP (by simp) (le_of_eq (by simp [hc]))))
     ((hS'' _ _ _).1 (mem_of_weight_eq_of_le S'' hQ (by simp) (by simp [hc])))
   rw [← hS']
-  have hH : segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr (p i))) (taylorHankelDet P e D) =
+  have hH : segmentPoint (fun i => coordinateValue P (.inr (p i))) (taylorHankelDet P e D) =
       shiftedHankelDet (fun m => PowerSeries.coeff m (restrictedTaylorSeries P p (shiftedParameterProduct P e / shiftedParameterProduct P 0))) D := by
     rw [taylorHankelDet, shiftedHankelDet, shiftedHankelDet, segmentPoint, AlgHom.map_det]
     congr 1

@@ -36,7 +36,7 @@ def Cert.GramDeterminantOrder (J : Type) (ϑ : IteratedDerivativeFamily σ J') :
 def Cert.first (J : Type) (ϑ : IteratedDerivativeFamily σ J') : Prop :=
   forAllCovers J J' fun _ U _ G' P => ∀ y ∈ U, iteratedFamilyDerivative ϑ G' P y ![] ≠ 0 → ∀ w,
     HasLogSupport (fun t => ‖iteratedFamilyDerivative ϑ G' P (y + t • w) ![]‖ ^ 2) 0 (-(‖iteratedFamilyDerivative ϑ G' P y ![w]‖ ^ 2 / ‖iteratedFamilyDerivative ϑ G' P y ![]‖ ^ 2))
-def Cert.iteratedDerivative_ne_zero (J : Type) (ϑ : IteratedDerivativeFamily σ J') : Prop :=
+def Cert.LiftVanishesOfZeroDerivative (J : Type) (ϑ : IteratedDerivativeFamily σ J') : Prop :=
   forAllCovers J J' fun _ U _ G' P => ∀ y ∈ U, iteratedFamilyDerivative ϑ G' P y ![] = 0 → ∀ x ∈ vanishingLocus2 (G' y), ∀ β w,
     (∀ a, w a ∈ tangent2 (gen (G' y)) (RingHom.id ℂ) x) → (P y).liftValue (RingHom.id ℂ) β x w = 0
 def Cert.IteratedDerivativeGrowthBound (J : Type) (u u' : ℕ) (ϑ : IteratedDerivativeFamily σ J') : Prop :=
@@ -49,7 +49,7 @@ def Cert.IteratedDerivativeGrowthBound (J : Type) (u u' : ℕ) (ϑ : IteratedDer
       (∀ x ∈ vanishingLocus2 (G₁ y), ‖x‖ = 1 → ∃ (ι : Fin (σ.N - (σ.n + 1)) → J) (κ : Fin (σ.N - (σ.n + 1)) → Fin σ.N),
         ρ ≤ ‖eval x (exists_eval_det_ne_zero_of_indep (G₁ y) ι κ)‖) →
       ‖iteratedFamilyDerivative ϑ G' P y v‖ * ρ ^ (u' * j) ≤ (B * R ^ u) ^ j * ‖iteratedFamilyDerivative ϑ G' P y ![]‖
-def Cert.hasLogSupport_of_eventuallyEq_of_le (J : Type) (ϑ : IteratedDerivativeFamily σ J') (ν : (J' → ComplexPolynomial σ.N') → PatchPolynomials σ ℂ → ℝ) : Prop :=
+def Cert.IteratedDerivativeNormBound (J : Type) (ϑ : IteratedDerivativeFamily σ J') (ν : (J' → ComplexPolynomial σ.N') → PatchPolynomials σ ℂ → ℝ) : Prop :=
   forAllCovers J J' fun _ U G G' P => ∀ y ∈ U, ∀ s : ℝ, (∀ x ∈ vanishingLocus2 (G' y), ∀ β, eval x ((P y).h β) ≠ 0 →
       ∀ w : Fin σ.r → Fin (σ.n + 1) → Fin σ.N → ℂ,
         (∀ i, (∀ a, w i a ∈ tangent2 (gen (G y)) (RingHom.id ℂ) ((P y).point2 (RingHom.id ℂ) β x i)) ∧
@@ -228,8 +228,8 @@ structure ReductionChain : Prop where
   TangentProjectionCompatibility : ProjectiveGeometryInputs → pushedPointsAnalytic → pushedWitnessExists → UniformBoundLaw
   holomorphicProps : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.HighOrderVanishing J D.ϑ ∧ Cert.IteratedDerivativeRecursionBound J D.θ D.ϑ D.ν ∧ Cert.holomorphic J D.ϑ
   secondOrderProps : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.GramDeterminantOrder J D.ϑ ∧ Cert.first J D.ϑ
-  constProps : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.const J D.ν ∧ Cert.iteratedDerivative_ne_zero J D.ϑ
-  nuProps : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.hasLogSupport_of_eventuallyEq_of_le J D.ϑ D.ν
+  constProps : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.const J D.ν ∧ Cert.LiftVanishesOfZeroDerivative J D.ϑ
+  nuProps : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.IteratedDerivativeNormBound J D.ϑ D.ν
   approxValid : AnalyticInputs → forallValidData fun _ J _ _ _ D => Cert.mass2 J D.ϑ
   contractBounds : AnalyticInputs → ∀ N n d : ℕ, ∃ u u' : ℕ, forallValidData fun σ J _ _ _ D => σ.N = N → σ.n = n → σ.d = d → Cert.IteratedDerivativeGrowthBound J u u' D.ϑ
 

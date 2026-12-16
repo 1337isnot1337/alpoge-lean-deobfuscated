@@ -26,7 +26,7 @@ private lemma is_affine_pair_cover_id2 {m : ℕ} (U : BranchedDomain X m) : U.Is
 
 private lemma configuration_weight_mem (hl : BoxEstimates) (hCurvature : ConfigurationWeightAndCoverFacts) {m d : ℕ} {U : BranchedDomain X m} {y : X → ComplexVec (d + 2)}
     {κ : X → ℝ} (hU : U.IsFiniteCover) (hy : U.IsNormalizedConfiguration y) (hκ : U.IsAdmissibleWeight2 y κ) (v : ℤ × ℤ × ℤ) :
-    U.IsAdmissibleFunction (U.trivial_of_quartic_vanish y κ v) := by
+    U.IsAdmissibleFunction (U.integerWeightCombination y κ v) := by
   obtain ⟨-, -, -, -, -, -, hα, -, -⟩ := hl.hData27 m X U hU
   have hψ := (hCurvature m d X U y hU hy).1
   obtain ⟨c, hc⟩ := hκ.free
@@ -232,11 +232,11 @@ theorem scaled_import_step : ScaledImportStep := by
   have hWeightMem := configuration_weight_mem hl hCurvature hUs hy hcan v
   obtain ⟨-, -, -, -, -, -, hCoordNondeg, -, htc⟩ := hl.hData27 (n + 1) X U hUs
   have hSpanSubAll : ∀ {W : BranchedDomain X (n + 1)} {B}, W.IsLogSumOfSquares B → W.IsAdmissibleFunction B := fun hB => Submodule.subset_span hB
-  have hSmulMem8 : U.IsAdmissibleFunction ((l : ℝ) • U.trivial_of_quartic_vanish y κ v) := Submodule.smul_mem _ _ hWeightMem
+  have hSmulMem8 : U.IsAdmissibleFunction ((l : ℝ) • U.integerWeightCombination y κ v) := Submodule.smul_mem _ _ hWeightMem
   obtain ⟨hVQuot, hChangeAux, hChangeSpan, -⟩ := hl.change (n + 1) X U V' J' hUSpec hUV'
   obtain ⟨σ, hσ, hEq84⟩ := exists_sections_sum_norm_sq_eq hl hUSpec hUV' (htc _ hSmulMem8).1 hh'
   obtain ⟨C, hC⟩ := hex v l (n + 2) σ hlPos hσ
-  have hφ₀ : U.IsAdmissibleFunction (U.trivial_of_quartic_vanish y κ v + (c₀ : ℝ) • U.α) :=
+  have hφ₀ : U.IsAdmissibleFunction (U.integerWeightCombination y κ v + (c₀ : ℝ) • U.α) :=
     Submodule.add_mem _ hWeightMem (Submodule.smul_mem _ _ (hSpanSubAll hCoordNondeg))
   obtain ⟨r, W, hW, hWNeZero2⟩ := (hDegEq25 (n + 1) X U _ hUs hφ₀).2
   have hdom : ∀ x ∈ U.Ω, exists_lattice_matrix_factorization σ x ^ (l : ℝ)⁻¹ * Real.exp (c₀ * U.α x) ≤ C * exists_lattice_matrix_factorization W x := by
@@ -262,9 +262,9 @@ theorem scaled_import_step : ScaledImportStep := by
     have := mul_pos (Real.rpow_pos_of_pos hpos (l : ℝ)⁻¹) (Real.exp_pos (c₀ * U.α x₁))
     linarith
   obtain ⟨V, hM, C₂, hMSpec, hMProp, hMb⟩ := hUnfold (n + 1) r X U _ W hUSpec hφ₀ hW hWNeZero
-  have hShiftEq7 : U.trivial_of_quartic_vanish y κ v + (c₀ : ℝ) • U.α + U.α = U.trivial_of_quartic_vanish y κ (v + (((c₀ + 1 : ℕ) : ℤ), 0, 0)) := by
+  have hShiftEq7 : U.integerWeightCombination y κ v + (c₀ : ℝ) • U.α + U.α = U.integerWeightCombination y κ (v + (((c₀ + 1 : ℕ) : ℤ), 0, 0)) := by
     funext x
-    simp only [BranchedDomain.trivial_of_quartic_vanish, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Prod.fst_add, Prod.snd_add, add_zero]
+    simp only [BranchedDomain.integerWeightCombination, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Prod.fst_add, Prod.snd_add, add_zero]
     push_cast
     ring
   rw [hShiftEq7] at hMSpec
@@ -297,7 +297,7 @@ theorem scaled_import_step : ScaledImportStep := by
     funext x
     simp only [BranchedDomain.α, hT2Eq]
   have hRegular : V'.IsRegularFunction h' := by
-    have hDiffMem : V'.IsAdmissibleFunction ((l : ℝ) • U.trivial_of_quartic_vanish y κ v - V'.α) :=
+    have hDiffMem : V'.IsAdmissibleFunction ((l : ℝ) • U.integerWeightCombination y κ v - V'.α) :=
       Submodule.sub_mem _ (hChangeSpan _ hSmulMem8) (hSpanSubAll (by
         obtain ⟨-, -, -, -, -, -, h, -, -⟩ := hl.hData27 (n + 1) X V' hVQuot.1
         exact h))

@@ -49,7 +49,7 @@ def pderiv2 (i : ℕ) (p : SparsePoly) : SparsePoly :=
 
 def trunc (n : ℕ) (p : SparsePoly) : SparsePoly := p.map fun t => (t.1.take n, t.2)
 
-def add_sub_identity (l : List (SparsePoly × SparsePoly)) : SparsePoly :=
+def sumProducts (l : List (SparsePoly × SparsePoly)) : SparsePoly :=
   (l.map fun x => mul x.1 x.2).foldr add []
 
 def linearForm8 (lam : List ℤ) : SparsePoly :=
@@ -141,12 +141,12 @@ def check (ρ : List SparsePoly) (target8 : List SparsePoly) : Bool :=
     polyEqCheck m (mul (mul (pderiv2 n G) (pow s.denominator s.others.length)) s.coeffs16.2.2.2) s.delta &&
     s.membership.length == ρ.length &&
     ((ρ.map (trunc n)).zip s.membership).all (fun x => x.2.length == eqs.length &&
-      polyEqCheck m (mul s.delta x.1) (add_sub_identity (x.2.zip eqs))) &&
+      polyEqCheck m (mul s.delta x.1) (sumProducts (x.2.zip eqs))) &&
     s.cover.length == eqs.length &&
     (eqs.zip s.cover).all (fun x => x.2.1.length == ρ.length && x.2.2.length == target8.length &&
       polyEqCheck n (mul (pow (substituteLinearForm n s.coefficients4 s.delta) s.coverSize)
               (pow (substituteLinearForm n s.coefficients4 x.1) s.coverSize))
-        (add (add_sub_identity (x.2.1.zip ρ)) (add_sub_identity (x.2.2.zip target8))))
+        (add (sumProducts (x.2.1.zip ρ)) (sumProducts (x.2.2.zip target8))))
 
 def substitutedDelta : SparsePoly := substituteLinearForm n s.coefficients4 s.delta
 
@@ -160,8 +160,8 @@ abbrev CoverCertificate := List ChartCertificate2 × List SparsePoly × List Spa
 def checkCover (n : ℕ) (ρ : List SparsePoly) (c : CoverCertificate) : Bool :=
   let validComponent := c.1.map (ChartCertificate2.substitutedDelta n)
   c.2.2.2 != 0 && c.2.1.length == ρ.length && c.2.2.1.length == c.1.length &&
-    SparsePoly.polyEqCheck n (SparsePoly.add (SparsePoly.add_sub_identity (c.2.1.zip ρ))
-      (SparsePoly.add_sub_identity (c.2.2.1.zip validComponent))) (SparsePoly.const c.2.2.2) &&
+    SparsePoly.polyEqCheck n (SparsePoly.add (SparsePoly.sumProducts (c.2.1.zip ρ))
+      (SparsePoly.sumProducts (c.2.2.1.zip validComponent))) (SparsePoly.const c.2.2.2) &&
     (List.range c.1.length).all fun t =>
       ((c.1.getD t default).check n ρ (validComponent.take t))
 
@@ -200,7 +200,7 @@ def interpretationLemmas : Prop :=
       aeval (Fin.lastCases (∑ l : Fin n, C (lam.getD l 0) * X l) X) (p.toMvPolynomial2 (n + 1))) ∧
   (∀ (n : ℕ) (p : SparsePoly), (SparsePoly.trunc n p).toMvPolynomial2 (n + 1) = rename Fin.castSucc (p.toMvPolynomial2 n)) ∧
   (∀ (n : ℕ) (l : List (SparsePoly × SparsePoly)),
-    (SparsePoly.add_sub_identity l).toMvPolynomial2 n = (l.map fun x => x.1.toMvPolynomial2 n * x.2.toMvPolynomial2 n).sum) ∧
+    (SparsePoly.sumProducts l).toMvPolynomial2 n = (l.map fun x => x.1.toMvPolynomial2 n * x.2.toMvPolynomial2 n).sum) ∧
   (∀ (n : ℕ) (p q : SparsePoly), SparsePoly.polyEqCheck n p q = true ↔ p.toMvPolynomial2 n = q.toMvPolynomial2 n) ∧
   (∀ (n : ℕ) (ok : ℕ → Bool) (p : SparsePoly), SparsePoly.usesOnlyAllowed n ok p = true →
     ∀ v ∈ (p.toMvPolynomial2 n).vars, ok v = true) ∧
@@ -214,7 +214,7 @@ def soundFromInterpretation : Prop := interpretationLemmas → checkCover_sound
 def sparsePolyOpsComputable : Prop :=
   Computable₂ SparsePoly.add ∧ Computable SparsePoly.neg2 ∧ Computable₂ SparsePoly.mul ∧
   Computable₂ SparsePoly.pow ∧ Computable SparsePoly.const ∧ Computable SparsePoly.coord3 ∧
-  Computable₂ SparsePoly.pderiv2 ∧ Computable₂ SparsePoly.trunc ∧ Computable SparsePoly.add_sub_identity ∧
+  Computable₂ SparsePoly.pderiv2 ∧ Computable₂ SparsePoly.trunc ∧ Computable SparsePoly.sumProducts ∧
   Computable (fun x : ℕ × List ℤ × SparsePoly => SparsePoly.substituteLinearForm x.1 x.2.1 x.2.2) ∧
   Computable (fun x : ℕ × SparsePoly × SparsePoly => SparsePoly.polyEqCheck x.1 x.2.1 x.2.2) ∧
   Computable (fun x : ℕ × List ℕ × SparsePoly =>

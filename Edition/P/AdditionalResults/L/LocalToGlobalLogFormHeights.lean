@@ -99,13 +99,13 @@ theorem order_bound_of_valuation_product_le (v : IndexSet k E) {F x₀ c j : E} 
 theorem height_bound_of_local_estimates2 [Finite B] [Finite σ] {J : Set ι} {x : ι → E} {j₀ : ι} (hj : j₀ ∈ J) (x0 : x j₀ ≠ 0) (f : β → E) (a : α → E) (j : B → E) (u : B → σ → E) (T : Finset τ) (c : τ → E)
     (A m : ℕ) (b : IndexSet k E → B) (h : ∀ v : IndexSet k E, ((∀ t ∈ T, 0 ≤ v.ord2 (c t)) → IsAdapted J v.val x → ∀ i, v.ord2 (u (b v) i) = 0) ∧
       A * (v.placeOrder3 a + m * v.ord2 (j (b v))) + v.placeOrder3 x ≤ A * v.placeOrder3 f + v.ord2 (x j₀) + ∑ t ∈ T, max (-v.ord2 (c t)) 0) :
-    A * ArithmeticBackground.ht k f ≤ A * ArithmeticBackground.ht k a + A * m * ∑ᶠ v, derivation_mem_valuationSubring (j (b v)) (u (b v)) v + ArithmeticBackground.ht k x + (A * m + 1) * ∑ t ∈ T, (indexWeight k (c t) : ℤ) + A * m * count2 k J x := by
+    A * ArithmeticBackground.ht k f ≤ A * ArithmeticBackground.ht k a + A * m * ∑ᶠ v, adjustedPoleOrder (j (b v)) (u (b v)) v + ArithmeticBackground.ht k x + (A * m + 1) * ∑ t ∈ T, (indexWeight k (c t) : ℤ) + A * m * count2 k J x := by
   classical
-  have f1 : (Function.support fun v => derivation_mem_valuationSubring (j (b v)) (u (b v)) v).Finite :=
+  have f1 : (Function.support fun v => adjustedPoleOrder (j (b v)) (u (b v)) v).Finite :=
     (finite_iUnion fun β => (finite_ord_ne_zero (k := k) (j β)).union (finite_iUnion fun i => finite_ord_ne_zero (k := k) (u β i))).subset fun v m => mem_iUnion.2 ⟨b v, by
       by_contra n
       simp only [mem_union, mem_iUnion, mem_ofPred_eq, not_or, not_not] at n
-      exact m (by simp only [derivation_mem_valuationSubring, n.1, n.2, ↓reduceIte, neg_zero, sub_zero])⟩
+      exact m (by simp only [adjustedPoleOrder, n.1, n.2, ↓reduceIte, neg_zero, sub_zero])⟩
   have f2 : {v : IndexSet k E | ¬ IsAdapted J v.val x}.Finite := Finite.subset (hasFiniteSupport_ord_sub_minOrd (k := k) x (x j₀)) fun v m z =>
     m ⟨j₀, hj, fun i => by rw [v.val_eq_measure x0, sub_eq_zero.1 z]; exact v.ordGe_minOrd x i⟩
   obtain ⟨S, ⟨s1, s2⟩, ⟨hHomF, hHomA⟩, hHomRest⟩ := (((eventually_finsum_eq_sum (hasFiniteSupport_ord_sub_minOrd (k := k) f 1)).and (eventually_finsum_eq_sum (hasFiniteSupport_ord_sub_minOrd (k := k) a 1))).and (((eventually_finsum_eq_sum f1).and (eventually_finsum_eq_sum (hasFiniteSupport_ord_sub_minOrd (k := k) x (x j₀)))).and
@@ -120,9 +120,9 @@ theorem height_bound_of_local_estimates2 [Finite B] [Finite σ] {J : Set ι} {x 
   simp only [Finset.mul_sum S, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun v _ => ?_
   have hStepAux5 : ∀ t ∈ T, 0 ≤ max (-v.ord2 (c t)) 0 := fun _ _ => le_max_right _ _
-  have g : -v.ord2 (j (b v)) ≤ derivation_mem_valuationSubring (j (b v)) (u (b v)) v + ∑ t ∈ T, max (-v.ord2 (c t)) 0 + if ¬ IsAdapted J v.val x then 1 else 0 := by
+  have g : -v.ord2 (j (b v)) ≤ adjustedPoleOrder (j (b v)) (u (b v)) v + ∑ t ∈ T, max (-v.ord2 (c t)) 0 + if ¬ IsAdapted J v.val x then 1 else 0 := by
     have := Finset.sum_nonneg hStepAux5
-    unfold derivation_mem_valuationSubring
+    unfold adjustedPoleOrder
     split_ifs with y y' <;> try omega
     obtain ⟨t, m, w⟩ : ∃ t ∈ T, v.ord2 (c t) < 0 := by
       by_contra! n

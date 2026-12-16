@@ -46,7 +46,7 @@ theorem transvectionElem_zero (a : ℕ) : transvectionElem a (0 : LevelVector p 
   Subtype.ext <| LinearEquiv.ext fun v => by simp [transvectionElem_apply]
 theorem mem_hyp_one_iff {a : ℕ} {v : LevelVector p m} : v ∈ hyp (1 : LinearGroup p m) a ↔ v a = 0 :=
   SupportedCoordinates.mem_hyp_iff
-def consequence_of_common_and_shared (a : ℕ) : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m :=
+def eraseCoordinate (a : ℕ) : LevelVector p m →ₗ[ZMod (p ^ (m + 1))] LevelVector p m :=
   LinearMap.id - (Finsupp.lsingle a).comp (Finsupp.lapply a)
 def twistedBlock (i a b : ℕ) (s : ZMod (p ^ (m + 1))) : Condition p m :=
   toFamily2 (p ^ i • (basisVector a + s • basisVector b)) ⊔ toFamily2 (p ^ (i + 1) • basisVector b)

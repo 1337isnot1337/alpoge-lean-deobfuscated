@@ -287,16 +287,16 @@ lemma card_gap_set_eq_genus (hV : C.IsStandard) : (finite_gap_predicate C).toFin
 lemma gap_index_lt_card (hV : C.IsStandard) (a : Fin g) : a.1 < (finite_gap_predicate C).toFinset.card := by
   rw [card_gap_set_eq_genus hV]; exact a.2
 
-lemma nth_gap_mem (hV : C.IsStandard) (a : Fin g) : scaled_adjoint_product_nonneg C a ∈ C.order_nonpos_and_gap_encard_eq :=
+lemma nth_gap_mem (hV : C.IsStandard) (a : Fin g) : nthGap C a ∈ C.order_nonpos_and_gap_encard_eq :=
   Nat.nth_mem_of_lt_card (finite_gap_predicate C) (gap_index_lt_card hV a)
 
-lemma gap_indices_strict_mono (hV : C.IsStandard) : StrictMono (scaled_adjoint_product_nonneg C) := fun _ b hab =>
+lemma gap_indices_strict_mono (hV : C.IsStandard) : StrictMono (nthGap C) := fun _ b hab =>
   Nat.nth_lt_nth_of_lt_card (finite_gap_predicate C) hab (gap_index_lt_card hV b)
 
-lemma gap_index_injective (hV : C.IsStandard) {a b : Fin g} (h : scaled_adjoint_product_nonneg C a = scaled_adjoint_product_nonneg C b) : a = b :=
+lemma gap_index_injective (hV : C.IsStandard) {a b : Fin g} (h : nthGap C a = nthGap C b) : a = b :=
   (gap_indices_strict_mono hV).injective h
 
-lemma range_gap_indices (hV : C.IsStandard) : Set.range (scaled_adjoint_product_nonneg C) = C.order_nonpos_and_gap_encard_eq := by
+lemma range_gap_indices (hV : C.IsStandard) : Set.range (nthGap C) = C.order_nonpos_and_gap_encard_eq := by
   apply Set.Subset.antisymm
   · rintro _ ⟨a, rfl⟩; exact nth_gap_mem hV a
   · intro i hi
@@ -305,24 +305,24 @@ lemma range_gap_indices (hV : C.IsStandard) : Set.range (scaled_adjoint_product_
     obtain ⟨n, hn, rfl⟩ := this
     exact ⟨⟨n, by rw [← card_gap_set_eq_genus hV]; exact hn⟩, rfl⟩
 
-lemma one_le_gap_index (hV : C.IsStandard) (a : Fin g) : 1 ≤ scaled_adjoint_product_nonneg C a := (hV.range _ (nth_gap_mem hV a)).1
+lemma one_le_gap_index (hV : C.IsStandard) (a : Fin g) : 1 ≤ nthGap C a := (hV.range _ (nth_gap_mem hV a)).1
 
-lemma sum_gap_indices (hV : C.IsStandard) : ∑ a, scaled_adjoint_product_nonneg C a = ∑ i ∈ C.order_nonpos_and_gap_encard_eq, i := by
-  have hImageEq : Finset.univ.image (scaled_adjoint_product_nonneg C) = C.order_nonpos_and_gap_encard_eq := by
+lemma sum_gap_indices (hV : C.IsStandard) : ∑ a, nthGap C a = ∑ i ∈ C.order_nonpos_and_gap_encard_eq, i := by
+  have hImageEq : Finset.univ.image (nthGap C) = C.order_nonpos_and_gap_encard_eq := by
     apply Finset.coe_injective
     rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, range_gap_indices hV]
   rw [← hImageEq, Finset.sum_image (fun a _ b _ h => gap_index_injective hV h)]
 
 lemma eta_coeff_nat (C : SaturatedFiltration ℂ g) (a : Fin g) (n : ℕ) : (gapDifferential C a).coeff (n : ℤ) =
-    (if n + 1 = scaled_adjoint_product_nonneg C a then 1 else 0) - (C.f (n + 1)).coeff (-(scaled_adjoint_product_nonneg C a : ℤ)) := by
+    (if n + 1 = nthGap C a then 1 else 0) - (C.f (n + 1)).coeff (-(nthGap C a : ℤ)) := by
   rw [gapDifferential, LaurentSeries.coeff_coe_powerSeries, PowerSeries.coeff_mk]
 
 lemma eta_vanishes_below_zero (C : SaturatedFiltration ℂ g) (a : Fin g) : VanishesBelow3 0 (gapDifferential C a) := fun m hm => by
   rw [gapDifferential, PowerSeries.coeff_coe, if_pos hm]
 
 lemma eta_coeff_at_gap (hV : C.IsStandard) (a b : Fin g) :
-    (gapDifferential C a).coeff ((scaled_adjoint_product_nonneg C b : ℤ) - 1) = if a = b then 1 else 0 := by
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, scaled_adjoint_product_nonneg C b = n + 1 := ⟨scaled_adjoint_product_nonneg C b - 1, by have := one_le_gap_index hV b; omega⟩
+    (gapDifferential C a).coeff ((nthGap C b : ℤ) - 1) = if a = b then 1 else 0 := by
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, nthGap C b = n + 1 := ⟨nthGap C b - 1, by have := one_le_gap_index hV b; omega⟩
   have hz := hV.zero _ (nth_gap_mem hV b)
   rw [hn, Nat.cast_add, Nat.cast_one, add_sub_cancel_right, eta_coeff_nat, ← hn, hz,
     HahnSeries.coeff_zero, sub_zero]
@@ -332,33 +332,33 @@ lemma eta_coeff_at_gap (hV : C.IsStandard) (a b : Fin g) :
 
 lemma residue_basis_mul_eq_gap_sum (hV : C.IsStandard) {ω : ℂ⸨X⸩} (hω : VanishesBelow3 0 ω) {j : ℕ} (hj : j ∉ C.order_nonpos_and_gap_encard_eq) :
     (C.f j * ω).coeff (-1) = ω.coeff ((j : ℤ) - 1) +
-      ∑ a, ω.coeff ((scaled_adjoint_product_nonneg C a : ℤ) - 1) * (C.f j).coeff (-(scaled_adjoint_product_nonneg C a : ℤ)) := by
+      ∑ a, ω.coeff ((nthGap C a : ℤ) - 1) * (C.f j).coeff (-(nthGap C a : ℤ)) := by
   have ht : VanishesBelow3 1 (C.f j - (HahnSeries.single (-(j : ℤ)) 1 +
-      ∑ a, HahnSeries.single (-(scaled_adjoint_product_nonneg C a : ℤ)) ((C.f j).coeff (-(scaled_adjoint_product_nonneg C a : ℤ))))) := by
+      ∑ a, HahnSeries.single (-(nthGap C a : ℤ)) ((C.f j).coeff (-(nthGap C a : ℤ))))) := by
     intro m hm
     obtain ⟨i, rfl⟩ : ∃ i : ℕ, m = -(i : ℤ) := ⟨(-m).toNat, by omega⟩
     rw [HahnSeries.coeff_sub, HahnSeries.coeff_add, HahnSeries.coeff_sum]
     by_cases hi : i ∈ C.order_nonpos_and_gap_encard_eq
-    · obtain ⟨b, rfl⟩ : ∃ b, scaled_adjoint_product_nonneg C b = i := by
+    · obtain ⟨b, rfl⟩ : ∃ b, nthGap C b = i := by
         rw [← Set.mem_range, range_gap_indices hV]; exact hi
-      have h1 : (HahnSeries.single (-(j : ℤ)) (1 : ℂ)).coeff (-(scaled_adjoint_product_nonneg C b : ℤ)) = 0 :=
+      have h1 : (HahnSeries.single (-(j : ℤ)) (1 : ℂ)).coeff (-(nthGap C b : ℤ)) = 0 :=
         HahnSeries.coeff_single_of_ne (by
-          intro e; apply hj; have : scaled_adjoint_product_nonneg C b = j := by omega
+          intro e; apply hj; have : nthGap C b = j := by omega
           rw [← this]; exact hi)
       rw [h1, Finset.sum_eq_single b (fun a _ hab => HahnSeries.coeff_single_of_ne (by
           intro e; apply hab; apply gap_index_injective hV; omega)) (by simp),
         HahnSeries.coeff_single_same]
       ring
     · rw [hV.coeffSingle j hj i hi, Finset.sum_eq_zero (fun a _ => HahnSeries.coeff_single_of_ne (by
-          intro e; apply hi; have : i = scaled_adjoint_product_nonneg C a := by omega
+          intro e; apply hi; have : i = nthGap C a := by omega
           rw [this]; exact nth_gap_mem hV a))]
       by_cases hij : i = j
       · subst hij; rw [if_pos rfl, HahnSeries.coeff_single_same]; ring
       · rw [if_neg hij, HahnSeries.coeff_single_of_ne (by omega)]; ring
   have hsplit : C.f j * ω = (HahnSeries.single (-(j : ℤ)) 1 +
-      ∑ a, HahnSeries.single (-(scaled_adjoint_product_nonneg C a : ℤ)) ((C.f j).coeff (-(scaled_adjoint_product_nonneg C a : ℤ)))) * ω +
+      ∑ a, HahnSeries.single (-(nthGap C a : ℤ)) ((C.f j).coeff (-(nthGap C a : ℤ)))) * ω +
       (C.f j - (HahnSeries.single (-(j : ℤ)) 1 +
-      ∑ a, HahnSeries.single (-(scaled_adjoint_product_nonneg C a : ℤ)) ((C.f j).coeff (-(scaled_adjoint_product_nonneg C a : ℤ))))) * ω := by ring
+      ∑ a, HahnSeries.single (-(nthGap C a : ℤ)) ((C.f j).coeff (-(nthGap C a : ℤ))))) * ω := by ring
   have hCoeffVanish := vanishes_below_mul ht hω
   rw [hsplit, HahnSeries.coeff_add, hCoeffVanish (-1) (by norm_num), add_zero, add_mul, Finset.sum_mul,
     HahnSeries.coeff_add, HahnSeries.coeff_sum, HahnSeries.coeff_single_mul, one_mul,
@@ -366,7 +366,7 @@ lemma residue_basis_mul_eq_gap_sum (hV : C.IsStandard) {ω : ℂ⸨X⸩} (hω : 
   congr 1
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [HahnSeries.coeff_single_mul, mul_comm,
-    show (-1 : ℤ) - -(scaled_adjoint_product_nonneg C a : ℤ) = (scaled_adjoint_product_nonneg C a : ℤ) - 1 by ring]
+    show (-1 : ℤ) - -(nthGap C a : ℤ) = (nthGap C a : ℤ) - 1 by ring]
 
 lemma mul_mem_filtration_span (hV : C.IsStandard) {x y : ℂ⸨X⸩} (hx : x ∈ Submodule.span ℂ (Set.range C.f))
     (hy : y ∈ Submodule.span ℂ (Set.range C.f)) : x * y ∈ Submodule.span ℂ (Set.range C.f) := by
@@ -397,7 +397,7 @@ lemma mem_span_of_mem_filtration_ring2 (hV : C.IsStandard) {y : ℂ⸨X⸩} (hy 
   | mul x y _ _ hx hy => exact mul_mem_filtration_span hV hx hy
 
 lemma residue_mul_eq_zero_of_gap_relations (hV : C.IsStandard) {ω : ℂ⸨X⸩} (hω : VanishesBelow3 0 ω) (hc : ∀ j ∉ C.order_nonpos_and_gap_encard_eq, ω.coeff ((j : ℤ) - 1) +
-    ∑ a, ω.coeff ((scaled_adjoint_product_nonneg C a : ℤ) - 1) * (C.f j).coeff (-(scaled_adjoint_product_nonneg C a : ℤ)) = 0) {y : ℂ⸨X⸩}
+    ∑ a, ω.coeff ((nthGap C a : ℤ) - 1) * (C.f j).coeff (-(nthGap C a : ℤ)) = 0) {y : ℂ⸨X⸩}
     (hy : y ∈ C.ring) : (y * ω).coeff (-1) = 0 := by
   have hs := mem_span_of_mem_filtration_ring2 hV hy
   clear hy
@@ -412,13 +412,13 @@ lemma residue_mul_eq_zero_of_gap_relations (hV : C.IsStandard) {ω : ℂ⸨X⸩}
   | smul c x _ hx => rw [smul_mul', HahnSeries.coeff_smul, hx, smul_zero]
 
 lemma coeff_gap_form_expansion (hV : C.IsStandard) (ω : ℂ⸨X⸩) (m : ℕ) :
-    (∑ a, ω.coeff ((scaled_adjoint_product_nonneg C a : ℤ) - 1) • gapDifferential C a).coeff (m : ℤ) =
+    (∑ a, ω.coeff ((nthGap C a : ℤ) - 1) • gapDifferential C a).coeff (m : ℤ) =
       if m + 1 ∈ C.order_nonpos_and_gap_encard_eq then ω.coeff (m : ℤ)
-      else -∑ a, ω.coeff ((scaled_adjoint_product_nonneg C a : ℤ) - 1) * (C.f (m + 1)).coeff (-(scaled_adjoint_product_nonneg C a : ℤ)) := by
+      else -∑ a, ω.coeff ((nthGap C a : ℤ) - 1) * (C.f (m + 1)).coeff (-(nthGap C a : ℤ)) := by
   rw [HahnSeries.coeff_sum]
   simp only [HahnSeries.coeff_smul, smul_eq_mul, eta_coeff_nat]
   split_ifs with h
-  · obtain ⟨b, hb⟩ : ∃ b, scaled_adjoint_product_nonneg C b = m + 1 := by
+  · obtain ⟨b, hb⟩ : ∃ b, nthGap C b = m + 1 := by
       rw [← Set.mem_range, range_gap_indices hV]; exact h
     rw [hV.zero _ h, Finset.sum_eq_single b]
     · rw [if_pos hb.symm, hb]; simp
@@ -430,8 +430,8 @@ lemma coeff_gap_form_expansion (hV : C.IsStandard) (ω : ℂ⸨X⸩) (m : ℕ) :
     rw [if_neg (fun h' => h (by rw [h']; exact nth_gap_mem hV a))]; ring
 
 lemma mem_forms_iff_gap_expansion (hV : C.IsStandard) (ω : ℂ⸨X⸩) :
-    ω ∈ forms2 C.ring ↔ ω = ∑ a, ω.coeff ((scaled_adjoint_product_nonneg C a : ℤ) - 1) • gapDifferential C a := by
-  have hvb : VanishesBelow3 0 (∑ a, ω.coeff ((scaled_adjoint_product_nonneg C a : ℤ) - 1) • gapDifferential C a) := fun m hm => by
+    ω ∈ forms2 C.ring ↔ ω = ∑ a, ω.coeff ((nthGap C a : ℤ) - 1) • gapDifferential C a := by
+  have hvb : VanishesBelow3 0 (∑ a, ω.coeff ((nthGap C a : ℤ) - 1) • gapDifferential C a) := fun m hm => by
     rw [HahnSeries.coeff_sum]
     exact Finset.sum_eq_zero fun a _ => by rw [HahnSeries.coeff_smul, eta_vanishes_below_zero C a m hm, smul_zero]
   constructor
@@ -448,13 +448,13 @@ lemma mem_forms_iff_gap_expansion (hV : C.IsStandard) (ω : ℂ⸨X⸩) :
         simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right] at e
         linear_combination -e
   · intro h
-    have hc : ∀ n, ω.coeff n = (∑ a, ω.coeff ((scaled_adjoint_product_nonneg C a : ℤ) - 1) • gapDifferential C a).coeff n :=
+    have hc : ∀ n, ω.coeff n = (∑ a, ω.coeff ((nthGap C a : ℤ) - 1) • gapDifferential C a).coeff n :=
       fun n => congrArg (fun x : ℂ⸨X⸩ => x.coeff n) h
     have h0 : VanishesBelow3 0 ω := fun m hm => (hc m).trans (hvb m hm)
     refine ⟨h0, fun y hy => residue_mul_eq_zero_of_gap_relations hV h0 ?_ hy⟩
     intro j hj
     rcases Nat.eq_zero_or_pos j with rfl | hjNonneg
-    · have e1 : ∀ a, (C.f 0).coeff (-(scaled_adjoint_product_nonneg C a : ℤ)) = 0 := fun a => by
+    · have e1 : ∀ a, (C.f 0).coeff (-(nthGap C a : ℤ)) = 0 := fun a => by
         rw [hV.one, HahnSeries.coeff_one, if_neg]; have := one_le_gap_index hV a; omega
       simp only [e1, mul_zero, Finset.sum_const_zero, add_zero]
       exact h0 _ (by norm_num)

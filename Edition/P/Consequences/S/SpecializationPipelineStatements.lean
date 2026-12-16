@@ -60,8 +60,8 @@ def SpecializedHankelCoeffCompatibility : Prop := ∀ (F K : Type) [Field F] [Nu
     CurveCopiesEmbedding → (∀ j, ∀ f ∈ (q j).1, 𝓑.D f ∈ (q j).1) → IsAdmissiblePointFamily 𝓑 q → (∀ j b, 𝓑.s b ∈ (q j).1) →
       (∀ i a, 𝓑.s a ∈ (x i).1) →
       CompatibleSpecialization P z (Sum.elim q Empty.elim) → CompatibleSpecialization P' z' (Sum.elim q x) → ∀ (e D : ℕ) (β : M →₀ ℕ),
-        (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P' (.inr i)) (taylorHankelDet P' e D)).coeff β ∈ z'.A ∧
-          z'.val ((segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P' (.inr i)) (taylorHankelDet P' e D)).coeff β) =
+        (segmentPoint (fun i => coordinateValue P' (.inr i)) (taylorHankelDet P' e D)).coeff β ∈ z'.A ∧
+          z'.val ((segmentPoint (fun i => coordinateValue P' (.inr i)) (taylorHankelDet P' e D)).coeff β) =
             (segmentPoint (fun i a => residueValue (x i) (𝓑.s a)) (projectiveForm2 z (taylorHankelDet P e D))).coeff β
 
 def AdmissibleSetExistence : Prop := ∀ G : ℕ → ℕ, Good G → ∀ (F K : Type) [Field F] [NumberField F] [Field K]
@@ -115,7 +115,7 @@ def HankelCoeffLocalBound : Prop := ∀ G : ℕ → ℕ, Good G → Simultaneous
       (P.x (.inr i) 𝓑.t)⁻¹ ∈ S.V (Pi.single i 1) 0 0) →
     shiftedParameterProduct P e / shiftedParameterProduct P 0 ∈ S.V 0 2 c → shiftedParameterProduct P 0 /
         shiftedParameterProduct P e ∈ S.V 0 2 c → ∀ β : M →₀ ℕ,
-      (segmentPoint (fun i => mul_vec_eq_of_cm_fixed_torsion P (.inr i)) (taylorHankelDet P e D)).coeff β ∈
+      (segmentPoint (fun i => coordinateValue P (.inr i)) (taylorHankelDet P e D)).coeff β ∈
         S.V (fun i => β i) ((D : ℝ) ^ 2 / (k' + 1)) (G^[3] (c + Fintype.card M + 𝓑.m + D))
 
 def CurveRestrictionBounds : Prop := PlaceResidueProperties → AsymptoticRestrictionPullback →

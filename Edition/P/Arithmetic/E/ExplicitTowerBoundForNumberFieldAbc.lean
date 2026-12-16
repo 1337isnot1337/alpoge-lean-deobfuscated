@@ -226,7 +226,7 @@ theorem elimination_function_tower_bounds : RelativeGrowthBound (fun b => b) 2 5
   rotate_left
   refine step 2 2100 (stageExponentBound.eq_1 explicitTransferCost) ?_ fun _ => ?_
   rotate_left
-  refine step 2 2115 (exponent_le_vanishing_bound.eq_1 explicitTransferCost) ?_ fun _ => ?_
+  refine step 2 2115 (modelTransferBound.eq_1 explicitTransferCost) ?_ fun _ => ?_
   rotate_left
   refine step 2 2115 (stageCountBound.eq_1 explicitTransferCost) ?_ fun _ => ?_
   rotate_left

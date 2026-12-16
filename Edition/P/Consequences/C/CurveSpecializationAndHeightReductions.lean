@@ -55,9 +55,9 @@ def Basic2 {L M : Type} [Field L] [Algebra k L] (D : M → Derivation k L L) (Ξ
 variable {K : Type} [Field K] [Algebra k K] {𝓑 : IntegralBasisData k K} {M : Type} [DecidableEq M]
   (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M)
 
-def inverseEvaluationEntry (a b : 𝓑.Index2) : P.L := (Matrix.of fun b' c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b')⁻¹ a b
+def inverseEvaluationEntry (a b : 𝓑.Index2) : P.L := (Matrix.of fun b' c => coordinateValue P (.inr (j c)) b')⁻¹ a b
 
-def normalizedEvaluation (a : 𝓑.Index2) (i : M) : P.L := ∑ b, inverseEvaluationEntry P j a b * mul_vec_eq_of_cm_fixed_torsion P (.inr i) b
+def normalizedEvaluation (a : 𝓑.Index2) (i : M) : P.L := ∑ b, inverseEvaluationEntry P j a b * coordinateValue P (.inr i) b
 
 def relativeEvalRatio (o : M) (a₀ a : 𝓑.Index2) (i : M) : P.L :=
   normalizedEvaluation P j a i / normalizedEvaluation P j a o / (normalizedEvaluation P j a₀ i / normalizedEvaluation P j a₀ o)
@@ -148,7 +148,7 @@ def LocalEvaluationPowerBounds : Prop := ∀ (k K : Type) [Field k] [CharZero k]
             ((∀ i l, w (z.val (P.x (.inr i) 𝓑.t - P.x (.inr l) 𝓑.t)⁻¹) ≤ μ i) → ∀ a i,
               IsLocallyBounded w N (z.val (c a * normalizedEvaluation P j a i ^ m a))
                 ((∏ b, μ (j b) ^ e a b) * μ i ^ m a * ν ^ (η * m a)))) ∧
-          (IsNonarchimedean w → (∀ g ∈ S, w (z.val g) ≤ 1) → (∀ i a, w (z.val (mul_vec_eq_of_cm_fixed_torsion P (.inr i) a)) ≤ μ i) →
+          (IsNonarchimedean w → (∀ g ∈ S, w (z.val g) ≤ 1) → (∀ i a, w (z.val (coordinateValue P (.inr i) a)) ≤ μ i) →
             (∀ i, w (z.val (h i)) ≤ μ i ^ n) ∧
               ∀ a b, w (z.val (c a * inverseEvaluationEntry P j a b ^ m a)) ≤ ∏ b', μ (j b') ^ e a b')
 

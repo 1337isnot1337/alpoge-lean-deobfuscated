@@ -33,7 +33,7 @@ structure DifferentialFieldModel {D : Datum2} (K : LocalAlgebraicChart D) where
   pull : ∀ g, EntrywiseAnalyticAt.hasFamilySizeWithAdvice D g → ∃ π : M ≃ₐ[ℂ] M, ∀ a, (∀ x, ξ x (π a) = π (ξ (g.map ofReal *ᵥ x) a)) ∧
     ∀ y ∈ D.X, (π a ∈ O y ↔ a ∈ O (g *ᵥ y)) ∧ (π a ∈ O y → val y (π a) = val (g *ᵥ y) a)
   denominator_mul_inv_height_pow_le : ∀ f ∈ D.polynomialGrowthFunctions, ∀ g ∈ D.polynomialGrowthFunctions, ∃ a, ∀ y ∈ D.X, g y ≠ 0 → a ∈ O y ∧ val y a * g y = f y
-  periodBasisMatrix : ∀ N k, 0 < N → 3 ∣ N → 0 < k → ∀ y ∈ D.X, ∀ a ∈ O y,
+  exists_ratio_of_level_invariant : ∀ N k, 0 < N → 3 ∣ N → 0 < k → ∀ y ∈ D.X, ∀ a ∈ O y,
     (∀ γ ∈ D.level2 N, ∀ x ∈ D.X, a ∈ O x → a ∈ O (act2 γ x) → val (act2 γ x) a = val x a) → ∃ j f g, D.IsAutomorphicForm N (k * j) f ∧
       D.IsAutomorphicForm N (k * j) g ∧ g y ≠ 0 ∧ ∀ x ∈ D.X, a ∈ O x → val x a * g x = f x
 attribute [instance] DifferentialFieldModel.kerFixedField DifferentialFieldModel.alg

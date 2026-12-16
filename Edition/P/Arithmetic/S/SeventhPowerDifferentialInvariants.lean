@@ -46,7 +46,7 @@ def localValuationBound : Γ := max (max ((normalizedBracketSup D w a * normaliz
 def pairingGrowth : Γ :=
   if h : ∃ i, normalizedBracketPairMax D w (permutePairing i a) < normalizedBracketSup D w a then localValuationBound D w δ (permutePairing h.choose a)
   else max (normalizedBracketSup D w a) (normalizedDerivativeMinorSup D w δ a) ^ 24
-def rho_p_eq_t : Γ := ((∏ i, normalizedBracketPairMax D w (permutePairing i a)) / normalizedBracketSup D w a) ^ 12
+def normalizedBracketRatio : Γ := ((∏ i, normalizedBracketPairMax D w (permutePairing i a)) / normalizedBracketSup D w a) ^ 12
 
 def base_proof : Set F := {g | (∃ i, g = a i) ∨ ∃ i j, g = a i + a j ∨ g = a i ^ 7 + a j ^ 7 ∨ g = derivativeBracket D a i j}
 def comparisonList : List F := List.ofFn a ++ List.ofFn (deletedRowDerivativeMinor D a (δ ∘ a)) ++

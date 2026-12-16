@@ -110,9 +110,9 @@ section AuxiliaryLemmas6
 variable {F K : Type} [Field F] [Field K] [Algebra F K] {𝓑 : IntegralBasisData F K} {M : Type} [DecidableEq M]
   (P : IndependentCurveCopies 𝓑.D (𝓑.Index2 ⊕ M)) (j : 𝓑.Index2 ↪ M)
 
-private def evaluationMatrix : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => mul_vec_eq_of_cm_fixed_torsion P (.inr (j c)) b
+private def evaluationMatrix : Matrix 𝓑.Index2 𝓑.Index2 P.L := Matrix.of fun b c => coordinateValue P (.inr (j c)) b
 
-private def coordinateNumerator (a : 𝓑.Index2) (i : M) : P.L := ∑ b, (evaluationMatrix P j).adjugate a b * mul_vec_eq_of_cm_fixed_torsion P (.inr i) b
+private def coordinateNumerator (a : 𝓑.Index2) (i : M) : P.L := ∑ b, (evaluationMatrix P j).adjugate a b * coordinateValue P (.inr i) b
 
 private def derivativeNumerator (a : 𝓑.Index2) (i : M) : P.L :=
   ∑ b, (evaluationMatrix P j).adjugate a b * P.x (.inr i) (𝓑.D (𝓑.s b))
@@ -150,12 +150,12 @@ private lemma pd_adjugate_and_det_eq_zero {i : M} (hi : i ∉ Set.range j) (a b 
 
 private lemma pd_coordinate_numerator {i : M} (hi : i ∉ Set.range j) (a : 𝓑.Index2) :
     P.pd (.inr i) (coordinateNumerator P j a i) = derivativeNumerator P j a i := by
-  simp [coordinateNumerator, derivativeNumerator, map_sum, Derivation.leibniz, (pd_adjugate_and_det_eq_zero P j hi a _).1, mul_vec_eq_of_cm_fixed_torsion, P.pdOnVars]
+  simp [coordinateNumerator, derivativeNumerator, map_sum, Derivation.leibniz, (pd_adjugate_and_det_eq_zero P j hi a _).1, coordinateValue, P.pdOnVars]
 
 private lemma pd_other_numerator_eq_zero {i o : M} (hi : i ∉ Set.range j) (hiNeO2 : i ≠ o) (a : 𝓑.Index2) :
     P.pd (.inr i) (coordinateNumerator P j a o) = 0 := by
   have : (Sum.inr i : 𝓑.Index2 ⊕ M) ≠ .inr o := fun h => hiNeO2 (Sum.inr_injective h)
-  simp [coordinateNumerator, map_sum, Derivation.leibniz, (pd_adjugate_and_det_eq_zero P j hi a _).1, mul_vec_eq_of_cm_fixed_torsion, P.pdOnVars, this]
+  simp [coordinateNumerator, map_sum, Derivation.leibniz, (pd_adjugate_and_det_eq_zero P j hi a _).1, coordinateValue, P.pdOnVars, this]
 
 private lemma ratio_eq_numerator_quotient {o : M} {a₀ a : 𝓑.Index2} {i : M} (hd : (evaluationMatrix P j).det ≠ 0)
     (h₁ : coordinateNumerator P j a o ≠ 0) (h₂ : coordinateNumerator P j a₀ i ≠ 0) (h₃ : coordinateNumerator P j a₀ o ≠ 0) :
@@ -237,7 +237,7 @@ private def formalDerivativeNumerator (a : 𝓑.Index2) (i : M) : MvPolynomial (
 
 private lemma aeval_formal_evaluation_matrix : (MvPolynomial.aeval (copyGenerator P)).mapMatrix (formalEvaluationMatrix j) = evaluationMatrix P j := by
   ext b c
-  simp [formalEvaluationMatrix, evaluationMatrix, copyGenerator, mul_vec_eq_of_cm_fixed_torsion]
+  simp [formalEvaluationMatrix, evaluationMatrix, copyGenerator, coordinateValue]
 
 private lemma aeval_formal_det : MvPolynomial.aeval (copyGenerator P) (formalEvaluationMatrix j).det = (evaluationMatrix P j).det := by
   rw [AlgHom.map_det, aeval_formal_evaluation_matrix]
@@ -249,7 +249,7 @@ private lemma aeval_formal_adjugate (a b : 𝓑.Index2) :
 
 private lemma aeval_formal_coordinate_numerator (a : 𝓑.Index2) (i : M) :
     MvPolynomial.aeval (copyGenerator P) (formalCoordinateNumerator j a i) = coordinateNumerator P j a i := by
-  simp [formalCoordinateNumerator, coordinateNumerator, aeval_formal_adjugate, copyGenerator, mul_vec_eq_of_cm_fixed_torsion]
+  simp [formalCoordinateNumerator, coordinateNumerator, aeval_formal_adjugate, copyGenerator, coordinateValue]
 
 private lemma aeval_formal_derivative_numerator (a : 𝓑.Index2) (i : M) :
     MvPolynomial.aeval (copyGenerator P) (formalDerivativeNumerator j a i) = derivativeNumerator P j a i := by
@@ -468,7 +468,7 @@ private theorem exists_ratio_specialization_data (hGrowthClosure2 : GrowthClosur
     · have hEntryVal : ∀ b c, evaluationMatrix P j b c ∈ z.A ∧ z.val (evaluationMatrix P j b c) = residueValue (x (j c)) (𝓑.s b) :=
         fun b c => by
           have hs : 𝓑.s b ∈ (x (j c)).1 := by simpa [Φ] using (hx (j c)).2 (e (Sum.inl b))
-          simpa [evaluationMatrix, mul_vec_eq_of_cm_fixed_torsion] using hz.mem (.inr (j c)) (𝓑.s b) hs
+          simpa [evaluationMatrix, coordinateValue] using hz.mem (.inr (j c)) (𝓑.s b) hs
       have hm : (Matrix.of fun b c => z.val (evaluationMatrix P j b c)) = Matrix.of fun b c => residueValue (x (j c)) (𝓑.s b) := by
         ext b c
         simp [(hEntryVal b c).2]

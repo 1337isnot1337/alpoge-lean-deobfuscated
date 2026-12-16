@@ -59,9 +59,9 @@ private theorem _root_.ArithmeticCore.Scale3.eventually_log_card_prime_pow_le (n
   rw [ZMod.card, Nat.cast_pow, Real.log_pow]
   have := Real.log_le_log (by exact_mod_cast p.1.2.pos) hp
   rw [Real.log_pow] at this
-  calc n * Real.log (p.1 : ℕ) ≤ n * (((C₀ + 1 : ℕ) : ℝ) * (ArithmeticCore.Scale3.encoding_of_combined_input s)) := by
+  calc n * Real.log (p.1 : ℕ) ≤ n * (((C₀ + 1 : ℕ) : ℝ) * (ArithmeticCore.Scale3.tOfScale s)) := by
         gcongr; exact this.trans (mul_le_mul_of_nonneg_left hEventually77 (by positivity))
-    _ = n * (C₀ + 1) * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 1 := by push_cast; ring
+    _ = n * (C₀ + 1) * (ArithmeticCore.Scale3.tOfScale s) ^ 1 := by push_cast; ring
     _ ≤ s.J := hl.trans hIndexJ
 set_option linter.unusedVariables false in
 theorem _root_.ArithmeticCore.Scale3.eventually_approx_of_small_change (h₀ : 10 ≤ C₀) (c : ℕ)
@@ -112,7 +112,7 @@ theorem _root_.ArithmeticCore.Scale3.eventually_approx_bounded_radius (c : ℕ)
     (∀ p E, Uniform2 E → HasGaussianEvenMomentBounds (x p E) ∧ norm2 (x p E) ≤ 1 ∧ (x p E).firstMoment = 0) → HasUniformPrimePowerApproximations s n C₀ V → ς < 1 →
         e ≤ 1 / 2 →
     IsRat d y R B → ArithmeticCore.Scale3.GoodApprox 𝒮 ς e y x V →
-    ∃ y', IsRat d y' ((ArithmeticCore.Scale3.encoding_of_combined_input s) + 1) B ∧ ArithmeticCore.Scale3.GoodApprox 𝒮 ς (e + s.invLambdaPow c) y' x V := by
+    ∃ y', IsRat d y' ((ArithmeticCore.Scale3.tOfScale s) + 1) B ∧ ArithmeticCore.Scale3.GoodApprox 𝒮 ς (e + s.invLambdaPow c) y' x V := by
   filter_upwards [ArithmeticCore.Scale3.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scale3.eventually_exists_prime_power_approx,
     ArithmeticCore.Scale3.eventually_goodPrimeCount_pos h₀,
@@ -122,11 +122,11 @@ theorem _root_.ArithmeticCore.Scale3.eventually_approx_bounded_radius (c : ℕ)
     ArithmeticCore.Scale3.eventually_invPowers_pos_antitone]
     with s clip hat hn ht ⟨_, hTLeL, _⟩ small ⟨_, _, _, anti⟩ 𝒮 ς e R B y x V hx eventually_sizeParams_of_large_radius hSigmaLe he hy h
   clear hBeLe2
-  set a := (ArithmeticCore.Scale3.encoding_of_combined_input s).toNNReal
-  have ha : (a : ℝ) = (ArithmeticCore.Scale3.encoding_of_combined_input s) := Real.coe_toNNReal _ (by linarith)
-  have root : 10 * √(ArithmeticCore.Scale3.encoding_of_combined_input s) ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) := by
-    have : 10 ≤ √(ArithmeticCore.Scale3.encoding_of_combined_input s) := Real.le_sqrt_of_sq_le (by linarith)
-    nlinarith [Real.mul_self_sqrt (show 0 ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) by linarith)]
+  set a := (ArithmeticCore.Scale3.tOfScale s).toNNReal
+  have ha : (a : ℝ) = (ArithmeticCore.Scale3.tOfScale s) := Real.coe_toNNReal _ (by linarith)
+  have root : 10 * √(ArithmeticCore.Scale3.tOfScale s) ≤ (ArithmeticCore.Scale3.tOfScale s) := by
+    have : 10 ≤ √(ArithmeticCore.Scale3.tOfScale s) := Real.le_sqrt_of_sq_le (by linarith)
+    nlinarith [Real.mul_self_sqrt (show 0 ≤ (ArithmeticCore.Scale3.tOfScale s) by linarith)]
   have controlled_approx_of_same_point : ∀ p E, Uniform2 E → dist (A.reduceFiltration p.1 y) ((𝒮 p).pushforward (x p E)) ≤ e →
       dist (A.reduceFiltration p.1 (y.truncate2 a)).centerByFirstMoment ((𝒮 p).pushforward (x p E)) ≤ e + s.invLambdaPow (c + 1) ∧
         |(y.truncate2 a).firstMoment| ≤ e + s.invLambdaPow (c + 1) := fun p E hE H => by

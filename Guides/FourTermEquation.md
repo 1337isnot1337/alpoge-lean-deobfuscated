@@ -72,7 +72,7 @@ The next four subsections trace `P.M02276` together with the helpers it calls in
 
 ### Parametrizing the exceptional eighth-power locus
 
-For any commutative ring $R$ and $X,Y\in R$, `P.M38354` defines the quartic-type tuple (`w582710`, [`exceptionalTuple`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L18-L19), `P.M38354 12–13`), curve relation (`w915440`, [`product_le_sections`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L21), `P.M38354 15` — an equality, despite its current reading-edition name) and exceptional polynomial ([`Lw`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L23), `P.M38354 17`):
+For any commutative ring $R$ and $X,Y\in R$, `P.M38354` defines the quartic-type tuple (`w582710`, [`exceptionalTuple`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L18-L19), `P.M38354 12–13`), curve relation (`w915440`, [`ExceptionalCurveEquation`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L21), `P.M38354 15`) and exceptional polynomial ([`Lw`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L23), `P.M38354 17`):
 
 $$
 \begin{aligned}

@@ -75,14 +75,14 @@ theorem map_injective_of_injective2 {R S : Type} [CommRing R] [IsDomain R] [Comm
 
 variable {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω]
 
-noncomputable abbrev bound_and_nonvanishing_of_many_indices (K : ComplexSubfield) (R : Type) [CommRing R] [Algebra AlgNumbers R] : K →+* R :=
+noncomputable abbrev baseRingHom (K : ComplexSubfield) (R : Type) [CommRing R] [Algebra AlgNumbers R] : K →+* R :=
   (algebraMap AlgNumbers R).comp (algebraMap K AlgNumbers)
 
 theorem alg_hom_comp_base_map {R S : Type} [CommRing R] [CommRing S] [Algebra AlgNumbers R] [Algebra AlgNumbers S]
-    (s : R →ₐ[AlgNumbers] S) : (s : R →+* S).comp (bound_and_nonvanishing_of_many_indices K R) = bound_and_nonvanishing_of_many_indices K S :=
+    (s : R →ₐ[AlgNumbers] S) : (s : R →+* S).comp (baseRingHom K R) = baseRingHom K S :=
   RingHom.ext fun _ => s.commutes _
 
-theorem patchState (Q : CoordinateFamily X (bound_and_nonvanishing_of_many_indices K Ω)) : ∃ (S : Subalgebra AlgNumbers Ω) (_ : S.FG) (Q' : CoordinateFamily X (bound_and_nonvanishing_of_many_indices K S)),
+theorem patchState (Q : CoordinateFamily X (baseRingHom K Ω)) : ∃ (S : Subalgebra AlgNumbers Ω) (_ : S.FG) (Q' : CoordinateFamily X (baseRingHom K S)),
     CoordinateFamily.map X (S.val : S →+* Ω) (alg_hom_comp_base_map _) Q' = Q ∧
     ((Set.range fun s : S →ₐ[AlgNumbers] AlgNumbers => CoordinateFamily.map X (s : S →+* AlgNumbers) (alg_hom_comp_base_map s) Q').Finite →
       ∃ P : GeometricPoint2 X, CoordinateFamily.map X (algebraMap AlgNumbers Ω) rfl P = Q) := by
@@ -99,7 +99,7 @@ theorem patchState (Q : CoordinateFamily X (bound_and_nonvanishing_of_many_indic
   have hft : b.hom.FiniteType := by
     rw [← HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType), hb]
     infer_instance
-  have hab : b ≫ a = CommRingCat.ofHom (bound_and_nonvanishing_of_many_indices K Ω) := by
+  have hab : b ≫ a = CommRingCat.ofHom (baseRingHom K Ω) := by
     apply Spec.map_injective
     rw [Spec.map_comp, hb, ← Category.assoc, e]
     exact PointMorphisms.point_comp_structure_map Q
@@ -122,7 +122,7 @@ theorem patchState (Q : CoordinateFamily X (bound_and_nonvanishing_of_many_indic
     change (specMap2 c ≫ j) ≫ X.X.hom = specMap2 i
     rw [Category.assoc, ← hb, ← hc, ← PointMorphisms.specMap_comp]
     rfl
-  obtain ⟨Q', hQ'⟩ := pt (i := bound_and_nonvanishing_of_many_indices K S) (a.hom.codRestrict S mem)
+  obtain ⟨Q', hQ'⟩ := pt (i := baseRingHom K S) (a.hom.codRestrict S mem)
     (RingHom.ext fun y => Subtype.ext (hab' y))
   refine ⟨S, ⟨_, rfl⟩, Q', CoordinateFamily.ext ?_, fun hf => ?_⟩
   · rw [map_point_morphism, hQ', ← Category.assoc, PointMorphisms.specMap_comp, ← e]
@@ -152,7 +152,7 @@ theorem patchState (Q : CoordinateFamily X (bound_and_nonvanishing_of_many_indic
     rw [← hc, s.commutes]
     exact congrArg Subtype.val hc
 
-theorem exists_factor_of_surjective {n : ℕ} {P : GeometricPoint2 X} {Q : CoordinateFamily X (bound_and_nonvanishing_of_many_indices K Ω)}
+theorem exists_factor_of_surjective {n : ℕ} {P : GeometricPoint2 X} {Q : CoordinateFamily X (baseRingHom K Ω)}
     (h : n • Q = CoordinateFamily.map X (algebraMap AlgNumbers Ω) rfl P) : ∃ Q₀ : GeometricPoint2 X, n • Q₀ = P := by
   obtain ⟨S, hS, Q', e, -⟩ := patchState Q
   obtain ⟨s⟩ := exists_alg_hom_of_fg hS
@@ -167,7 +167,7 @@ theorem exists_factor_of_surjective {n : ℕ} {P : GeometricPoint2 X} {Q : Coord
 
 theorem torsion_card_eq_of_base_change {n : ℕ} (hf : Finite (nsmulAddMonoidHom (α := GeometricPoint2 X) n).ker) :
     Nat.card (nsmulAddMonoidHom (α := GeometricPoint2 X) n).ker =
-      Nat.card (nsmulAddMonoidHom (α := CoordinateFamily X (bound_and_nonvanishing_of_many_indices K Ω)) n).ker := by
+      Nat.card (nsmulAddMonoidHom (α := CoordinateFamily X (baseRingHom K Ω)) n).ker := by
   refine Nat.card_eq_of_bijective (fun P => ⟨CoordinateFamily.map X (algebraMap AlgNumbers Ω) rfl P.1, ?_⟩)
     ⟨fun P Q e => Subtype.ext (map_injective_of_field X _ rfl (congrArg Subtype.val e)), fun Q => ?_⟩
   · show n • CoordinateFamily.map X (algebraMap AlgNumbers Ω) rfl P.1 = 0
@@ -230,16 +230,16 @@ theorem geometric_torsion_of_uniformization (h₁ : HasUniformizationCoordinates
   obtain ⟨e⟩ := nonempty_ringHom_complex
   let _ := e.toAlgebra
   obtain ⟨c⟩ := h₁ K X
-  obtain ⟨u, hu⟩ := c.exp (TorsionDescent.bound_and_nonvanishing_of_many_indices K ℂ)
+  obtain ⟨u, hu⟩ := c.exp (TorsionDescent.baseRingHom K ℂ)
   obtain ⟨hCoordEq26, hSecond⟩ := h₂ K X c.U c.t _ u hu
   obtain ⟨s, k⟩ := TorsionDescent.nsmul_surjective_of_lattice_quotient hu.surj hCoordEq26 hSecond hn
   rw [Fintype.card_fin] at k
-  have : Finite (nsmulAddMonoidHom (α := CoordinateFamily X (TorsionDescent.bound_and_nonvanishing_of_many_indices K ℂ)) n).ker :=
+  have : Finite (nsmulAddMonoidHom (α := CoordinateFamily X (TorsionDescent.baseRingHom K ℂ)) n).ker :=
     Nat.finite_of_card_ne_zero (k ▸ pow_ne_zero _ hn)
   refine ⟨fun P => ?_, (TorsionDescent.torsion_card_eq_of_base_change ?_).trans k⟩
   · obtain ⟨Q, hQ⟩ := s (CoordinateFamily.map X (algebraMap AlgNumbers ℂ) rfl P)
     exact TorsionDescent.exists_factor_of_surjective hQ
-  · refine Finite.of_injective (β := (nsmulAddMonoidHom (α := CoordinateFamily X (TorsionDescent.bound_and_nonvanishing_of_many_indices K ℂ)) n).ker)
+  · refine Finite.of_injective (β := (nsmulAddMonoidHom (α := CoordinateFamily X (TorsionDescent.baseRingHom K ℂ)) n).ker)
       (fun P => ⟨CoordinateFamily.map X (algebraMap AlgNumbers ℂ) rfl P.1, ?_⟩)
       fun P Q e => Subtype.ext (map_injective_of_field X _ rfl (congrArg Subtype.val e))
     show n • CoordinateFamily.map X (algebraMap AlgNumbers ℂ) rfl P.1 = 0

@@ -122,14 +122,14 @@ theorem core_of_lifting_and_scaling : CoreReduction2 := by
     have ⟨P, π, h⟩ := hAux j e k
     ⟨P, π, fun b => (h b).2.1 ▸ (order_ge_one_iff_mem_nonunits hL ..).1 (P.sub_val_upperTail hL.valMul (h b).1), fun b => (h b).2.2⟩
   choose P π hπ hr using fun l => pt (i l) (e l) (he l).1
-  have hFamSub : ∀ p p' : CoordinateFamily K B Q, (∃ j, A j ≤ controlled_approx_of_same_point Q (V p.P) (V p'.P)) → (A p.i : Set K) ⊆ V p'.P ∧
+  have hFamSub : ∀ p p' : CoordinateFamily K B Q, (∃ j, A j ≤ commonResidueSubring Q (V p.P) (V p'.P)) → (A p.i : Set K) ⊆ V p'.P ∧
       ∀ b : B p.i, φ b - c (p.π b) ∈ (V p'.P).nonunits := fun p p' ⟨j, k⟩ =>
     have l := regular_functions_locally_clear_denoms p.i j _ _ (on p) (fun x l => (k l).1) (controlledApprox_isSaturated (hV _).four_point_height_bound (hV _).four_point_height_bound) k
     ⟨fun x k => (l k).2.1, fun b => have ⟨_, _, _, _, u, v⟩ := l (hPhiBMemA _ b b.2)
       move (hV _).four_point_height_bound (hV _).four_point_height_bound (hFamProp p b) u v⟩
   by_contra dep
   obtain ⟨κ, _, p, a, haProp, rel, ⟨q₀, unit⟩, node⟩ := exists_separated_relation_with_unit_coeff (fun (p : CoordinateFamily K B Q) j => p.π (g p.i j))
-    (fun p p' => ∃ j, A j ≤ controlled_approx_of_same_point Q (V p.P) (V p'.P)) (fun p p' k => ⟨k.imp fun j k x l =>
+    (fun p p' => ∃ j, A j ≤ commonResidueSubring Q (V p.P) (V p'.P)) (fun p p' k => ⟨k.imp fun j k x l =>
       have ⟨a, b, c, d, e, f⟩ := k l; ⟨b, a, c, d, f, e⟩, by
       obtain ⟨hMap5, hRatio22⟩ := hFamSub p p' k
       have u0 := ratio _ _ _ (on p') hMap5

@@ -52,8 +52,8 @@ variable (hA : DegreeEstimates d C) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
 include hA
 private theorem _root_.ArithmeticCore.Scale3.eventually_exists_rational_approx (c : ℕ)
     [ArithmeticCore.Scale3.Control (C : ℝ)] (hBeLe2 : 4 * c + 5 ≤ ArithmeticCore.Scale3.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter,
-        ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → norm2 (A.F x) ^ 2 ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 →
-    ∃ w, IsRat d w ((ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
+        ∀ x : PartitionPath CoordSlot, x.IsFinitelyAdapted → norm2 (A.F x) ^ 2 ≤ (ArithmeticCore.Scale3.tOfScale s) ^ 2 →
+    ∃ w, IsRat d w ((ArithmeticCore.Scale3.tOfScale s) ^ 2) (s.lam ^ 1) ∧ dist w (A.F x) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scale3.eventually_dist_truncate_le_rate (c + 1) (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scale3.eventually_invLambdaPow_bounds 2 c (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scale3.eventually_le_log 121 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num)),
@@ -62,16 +62,16 @@ private theorem _root_.ArithmeticCore.Scale3.eventually_exists_rational_approx (
     ArithmeticCore.Scale3.eventually_le_lambda 1 (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))]
     with s clip ⟨δ₀, δ₁, δ₂⟩ ht hl hC hl₁ x hx norm
   clear hBeLe2
-  have hn : norm2 (A.F x) ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) :=
+  have hn : norm2 (A.F x) ≤ (ArithmeticCore.Scale3.tOfScale s) :=
       (pow_le_pow_iff_left₀ (normOf_nonneg _) (by linarith) two_ne_zero).1 norm
-  obtain ⟨a, ha⟩ : ∃ a : ℝ≥0, (a : ℝ) = (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 - 1 := ⟨⟨_, by nlinarith⟩, rfl⟩
-  have hScaleBound : 10 * √(ArithmeticCore.Scale3.encoding_of_combined_input s) * norm2 (A.F x) ≤ a := by
-    have root : 11 ≤ √(ArithmeticCore.Scale3.encoding_of_combined_input s) := Real.le_sqrt_of_sq_le (by linarith)
-    have sq : √(ArithmeticCore.Scale3.encoding_of_combined_input s) * √(ArithmeticCore.Scale3.encoding_of_combined_input s) = (ArithmeticCore.Scale3.encoding_of_combined_input s) :=
+  obtain ⟨a, ha⟩ : ∃ a : ℝ≥0, (a : ℝ) = (ArithmeticCore.Scale3.tOfScale s) ^ 2 - 1 := ⟨⟨_, by nlinarith⟩, rfl⟩
+  have hScaleBound : 10 * √(ArithmeticCore.Scale3.tOfScale s) * norm2 (A.F x) ≤ a := by
+    have root : 11 ≤ √(ArithmeticCore.Scale3.tOfScale s) := Real.le_sqrt_of_sq_le (by linarith)
+    have sq : √(ArithmeticCore.Scale3.tOfScale s) * √(ArithmeticCore.Scale3.tOfScale s) = (ArithmeticCore.Scale3.tOfScale s) :=
         Real.mul_self_sqrt (by linarith)
-    calc 10 * √(ArithmeticCore.Scale3.encoding_of_combined_input s) * norm2 (A.F x) ≤
-          10 * √(ArithmeticCore.Scale3.encoding_of_combined_input s) * (ArithmeticCore.Scale3.encoding_of_combined_input s) := by gcongr
-      _ ≤ ((ArithmeticCore.Scale3.encoding_of_combined_input s) - 1) * (ArithmeticCore.Scale3.encoding_of_combined_input s) := by gcongr; nlinarith
+    calc 10 * √(ArithmeticCore.Scale3.tOfScale s) * norm2 (A.F x) ≤
+          10 * √(ArithmeticCore.Scale3.tOfScale s) * (ArithmeticCore.Scale3.tOfScale s) := by gcongr
+      _ ≤ ((ArithmeticCore.Scale3.tOfScale s) - 1) * (ArithmeticCore.Scale3.tOfScale s) := by gcongr; nlinarith
       _ ≤ a := by nlinarith
   have tail := clip (A.F x) a (gaussian_moments_of_adapted hx)
       (by linarith [le_self_pow₀ hl₁ (c.add_one_ne_zero)]) hScaleBound
@@ -88,19 +88,19 @@ private theorem _root_.ArithmeticCore.Scale3.eventually_exists_rational_approx (
   refine ⟨_, (IsRat.centerByFirstMoment hA fin (isBoundedBy_truncate a _)).mono (by linarith) (height.trans ?_),
       center2.trans controlled_approx_of_same_point⟩
   have := mul_le_mul_of_nonneg_left (show norm2 (A.F x) + s.invLambdaPow (c + 1) ≤
-      2 * (ArithmeticCore.Scale3.encoding_of_combined_input s) by linarith) hA.nonneg
+      2 * (ArithmeticCore.Scale3.tOfScale s) by linarith) hA.nonneg
   rw [pow_one] at hC ⊢
   linarith
 theorem _root_.ArithmeticCore.Scale3.exists_rat_approx_partitionElement (c : ℕ)
     [ArithmeticCore.Scale3.Control (C : ℝ)] (hBeLe2 : 4 * c + 5 ≤ ArithmeticCore.Scale3.logT.be) : ∃ C' : ℕ, C' = 1 ∧ (∀ᶠ s :
-        Sc in ArithmeticCore.Scale3.scaleFilter, ∀ {Γ : Type} (Z : SampleDomain → Γ), Loc Z → H Z ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 →
-    ∃ w, IsRat d w ((ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2) (s.lam ^ C') ∧ dist w (partitionValue A.toEquivariantModel Z) ≤ s.invLambdaPow c) :=
+        Sc in ArithmeticCore.Scale3.scaleFilter, ∀ {Γ : Type} (Z : SampleDomain → Γ), Loc Z → H Z ≤ (ArithmeticCore.Scale3.tOfScale s) ^ 2 →
+    ∃ w, IsRat d w ((ArithmeticCore.Scale3.tOfScale s) ^ 2) (s.lam ^ C') ∧ dist w (partitionValue A.toEquivariantModel Z) ≤ s.invLambdaPow c) :=
   ⟨1, rfl, (ArithmeticCore.Scale3.eventually_exists_rational_approx hA c (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))).mono fun _ h _ _ hScale
       hH => h _ (partitionPath_isAdapted hScale) ((normFromZero_partitionElement_sq hScale).trans_le hH)⟩
 theorem _root_.ArithmeticCore.Scale3.exists_rat_approx_indexElement (c : ℕ)
     [ArithmeticCore.Scale3.Control (C : ℝ)] (hBeLe2 : 4 * c + 5 ≤ ArithmeticCore.Scale3.logT.be) : ∃ C' : ℕ, C' = 1 ∧
-        (∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ I : Finset CoordSlot, H (restrictTo I) ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 →
-    ∃ w, IsRat d w ((ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2) (s.lam ^ C') ∧ dist w (indexElement A.toEquivariantModel I) ≤
+        (∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ I : Finset CoordSlot, H (restrictTo I) ≤ (ArithmeticCore.Scale3.tOfScale s) ^ 2 →
+    ∃ w, IsRat d w ((ArithmeticCore.Scale3.tOfScale s) ^ 2) (s.lam ^ C') ∧ dist w (indexElement A.toEquivariantModel I) ≤
         s.invLambdaPow c) :=
   ⟨1, rfl, (ArithmeticCore.Scale3.eventually_exists_rational_approx hA c (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))).mono fun _ h I hH =>
       h _ (negStep_top_adapted I) ((indexElement_moments_and_norm_sq I).2.trans_le hH)⟩

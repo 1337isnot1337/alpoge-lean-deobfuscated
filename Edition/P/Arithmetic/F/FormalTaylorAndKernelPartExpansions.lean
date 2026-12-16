@@ -41,21 +41,21 @@ end Leibniz
 section Taylor
 variable {k R : Type} [CommRing k] [Field R] [CharZero R] [Algebra k R] (D : Derivation k R R)
 
-def ev_add_taylor (f : R) : PowerSeries R := PowerSeries.mk fun n => ((n.factorial : ℚ)⁻¹) • (⇑D)^[n] f
+def taylorSeries (f : R) : PowerSeries R := PowerSeries.mk fun n => ((n.factorial : ℚ)⁻¹) • (⇑D)^[n] f
 
-theorem coeff_taylor_series2 (f : R) (n : ℕ) : coeff n (ev_add_taylor D f) = ((n.factorial : ℚ)⁻¹) • (⇑D)^[n] f :=
+theorem coeff_taylor_series2 (f : R) (n : ℕ) : coeff n (taylorSeries D f) = ((n.factorial : ℚ)⁻¹) • (⇑D)^[n] f :=
   coeff_mk _ _
 
-theorem taylor_series_of_deriv_eq_zero {c : R} (hc : D c = 0) : ev_add_taylor D c = C c := by
+theorem taylor_series_of_deriv_eq_zero {c : R} (hc : D c = 0) : taylorSeries D c = C c := by
   ext (_ | n)
   · simp [coeff_taylor_series2]
   · simp [coeff_taylor_series2, Function.iterate_succ_apply, hc]
 
-theorem taylor_series_add2 (f g : R) : ev_add_taylor D (f + g) = ev_add_taylor D f + ev_add_taylor D g := by
+theorem taylor_series_add2 (f g : R) : taylorSeries D (f + g) = taylorSeries D f + taylorSeries D g := by
   ext n
   simp [coeff_taylor_series2, iterate_map_add, smul_add]
 
-theorem taylor_series_mul2 (f g : R) : ev_add_taylor D (f * g) = ev_add_taylor D f * ev_add_taylor D g := by
+theorem taylor_series_mul2 (f g : R) : taylorSeries D (f * g) = taylorSeries D f * taylorSeries D g := by
   ext n
   rw [coeff_mul, coeff_taylor_series2, iterate_leibniz, smul_sum]
   refine sum_congr rfl fun ⟨i, j⟩ hij => ?_
@@ -70,7 +70,7 @@ theorem taylor_series_mul2 (f g : R) : ev_add_taylor D (f * g) = ev_add_taylor D
   field_simp
 
 def taylorRingHom : R →+* PowerSeries R where
-  toFun := ev_add_taylor D
+  toFun := taylorSeries D
   map_one' := taylor_series_of_deriv_eq_zero D D.map_one_eq_zero
   map_mul' := taylor_series_mul2 D
   map_zero' := (taylor_series_of_deriv_eq_zero D (map_zero D)).trans (map_zero C)
@@ -91,7 +91,7 @@ theorem iterate_pd_x (p : 𝓑.Index2 ⊕ ι) (f : K) (n : ℕ) :
 theorem pd_x_eq_zero_of_ne {p q : 𝓑.Index2 ⊕ ι} (h : p ≠ q) (f : K) : P.pd p (P.x q f) = 0 := by
   simp [P.pdOnVars, h]
 
-theorem taylor_series_pd_x_eq_mk (p : 𝓑.Index2 ⊕ ι) (f : K) : ev_add_taylor (P.pd p) (P.x p f) = PowerSeries.mk (copyTaylorCoeff P p f) := by
+theorem taylor_series_pd_x_eq_mk (p : 𝓑.Index2 ⊕ ι) (f : K) : taylorSeries (P.pd p) (P.x p f) = PowerSeries.mk (copyTaylorCoeff P p f) := by
   ext n
   rw [coeff_taylor_series2, coeff_mk, copyTaylorCoeff, iterate_pd_x]
 
@@ -318,7 +318,7 @@ theorem pow_inv_linear_series_eq_mk {δ : P.L} {G : PowerSeries P.L} (hG : G * (
     _ = PowerSeries.mk (inversePowerTaylorCoeff P δ (N + 1)) := by rw [hG, one_pow, mul_one]
 
 theorem has_expansion_kernel_inl (𝒪 : KernelLocalData Y) (i : ι) (q : 𝓑.Index2) :
-    HasExpansion 𝒪 (.inr i) (Y.kernel (.inl q)) (ev_add_taylor (P.pd (.inr i)) (dualBasisKernel P i q)) := by
+    HasExpansion 𝒪 (.inr i) (Y.kernel (.inl q)) (taylorSeries (P.pd (.inr i)) (dualBasisKernel P i q)) := by
   have hNonzero : (Sum.inr i : 𝓑.Index2 ⊕ ι) ≠ .inl q := Sum.inr_ne_inl
   obtain ⟨G, hG, hGX⟩ := exists_has_expansion_inv_param 𝒪 (.inr i) hNonzero
   have hδ : P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t ≠ 0 := by
@@ -329,22 +329,22 @@ theorem has_expansion_kernel_inl (𝒪 : KernelLocalData Y) (i : ι) (q : 𝓑.I
     (has_expansion_basis_elem 𝒪 (.inr i) l).smul (P.x (.inl q) (𝓑.dual l))).mul hG
   rw [← div_eq_mul_inv, ← IndependentDifferentialExtension.kernel] at hk
   convert hk using 1
-  have hc : ∀ f, ev_add_taylor (P.pd (.inr i)) (P.x (.inl q) f) = C (P.x (.inl q) f) :=
+  have hc : ∀ f, taylorSeries (P.pd (.inr i)) (P.x (.inl q) f) = C (P.x (.inl q) f) :=
     fun f => taylor_series_of_deriv_eq_zero _ (pd_x_eq_zero_of_ne hNonzero f)
-  have hPdMul : ev_add_taylor (P.pd (.inr i)) (dualBasisKernel P i q) * (X + C (P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t)) =
+  have hPdMul : taylorSeries (P.pd (.inr i)) (dualBasisKernel P i q) * (X + C (P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t)) =
       ∑ l, P.x (.inl q) (𝓑.dual l) • PowerSeries.mk (copyTaylorCoeff P (.inr i) (𝓑.ω l)) := by
     have e1 := map_mul (taylorRingHom (P.pd (.inr i))) (dualBasisKernel P i q) (P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t)
     rw [dualBasisKernel, div_mul_cancel₀ _ hδ, map_sum, map_sub] at e1
     simp only [map_mul] at e1
-    change _ = ev_add_taylor _ _ * (ev_add_taylor _ _ - ev_add_taylor _ _) at e1
+    change _ = taylorSeries _ _ * (taylorSeries _ _ - taylorSeries _ _) at e1
     rw [hc, taylor_series_pd_x_eq_mk, mk_taylor_coeff_t_eq_X_add_C] at e1
     rw [← dualBasisKernel] at e1
     rw [map_sub, ← add_sub_assoc, ← e1]
     refine sum_congr rfl fun l _ => ?_
-    change ev_add_taylor _ _ * ev_add_taylor _ _ = _
+    change taylorSeries _ _ * taylorSeries _ _ = _
     rw [hc, taylor_series_pd_x_eq_mk, smul_eq_C_mul]
-  calc ev_add_taylor (P.pd (.inr i)) (dualBasisKernel P i q)
-      = ev_add_taylor (P.pd (.inr i)) (dualBasisKernel P i q) * ((X + C (P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t)) * G) := by
+  calc taylorSeries (P.pd (.inr i)) (dualBasisKernel P i q)
+      = taylorSeries (P.pd (.inr i)) (dualBasisKernel P i q) * ((X + C (P.x (.inr i) 𝓑.t - P.x (.inl q) 𝓑.t)) * G) := by
         rw [mul_comm _ G, hGX, mul_one]
     _ = _ := by rw [← mul_assoc, hPdMul]
 
@@ -371,7 +371,7 @@ theorem coeff_regular_kernel_part_self [CharZero k] (𝒪 : KernelLocalData Y) (
     𝒪.coeff (.inr i) j (Y.regularKernelPart i n i) = regularKernelCoeff P i n i j := by
   have hπ : Y.chartDisplacement (.inr i) ≠ 0 := 𝒪.paramValue_ne_zero _
   set T := fun f => PowerSeries.mk (copyTaylorCoeff P (.inr i) f) with hT
-  set Q := ∑ q, kernelCorrectionTaylorCoeff P i n q • (X ^ (n + 1) * ev_add_taylor (P.pd (.inr i)) (dualBasisKernel P i q)) with hQ
+  set Q := ∑ q, kernelCorrectionTaylorCoeff P i n q • (X ^ (n + 1) * taylorSeries (P.pd (.inr i)) (dualBasisKernel P i q)) with hQ
   set F := (∑ l', ∑ r ∈ range (n + 1), copyTaylorCoeff P (.inr i) (𝓑.dual l') r • (T (𝓑.ω l') * X ^ r)) - Q - 1
     with hF
   have hs : HasExpansion 𝒪 (.inr i) (Y.chartDisplacement (.inr i) ^ (n + 1) * Y.regularKernelPart i n i) F := by

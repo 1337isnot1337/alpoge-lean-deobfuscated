@@ -66,7 +66,7 @@ structure IsDefiningPolynomialFamily (y : ℤ → S.ι → Ω) (G : Finset (MvPo
   div : GeneratesOverCoefficientSubrings G {P | HasCoeffsIn P (S.associatedRealization y) ∧ eval (y 0) P = 0}
 def HasCenterContainingTheta (y : ℤ → S.ι → Ω) (D : Ideal S.R) : Prop := ∃ O : ValuationSubring Ω, IsValuationCenter O (y 0) D ∧ ∀ a ∈ S.automorphicFunctionSpace y, a ∈ O
 def sameIdealApproxPoints (E : IntermediateField k Ω) (O : ValuationSubring Ω) (x : S.ι → Ω) : Set (S.ι → Ω) :=
-  {x' | defectIdeal E x' = defectIdeal E x ∧ ∃ l, x' ∈ S.controlled_approx_of_same_point O l x}
+  {x' | defectIdeal E x' = defectIdeal E x ∧ ∃ l, x' ∈ S.localIterateFiber O l x}
 end PolarizedDynamicalSystem
 
 end

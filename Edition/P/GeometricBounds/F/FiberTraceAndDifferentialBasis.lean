@@ -509,7 +509,7 @@ lemma importedComplete (hl : BoxEstimates) (he : FieldArithmeticInputs) (hfl : F
     simpa using h2
   have hω : ω ∈ forms2 C.ring := (hfe C.ring g k φ f b (up P) ω hSeparable hk hφ hf hIntClosed2 hrep).1 hOrderLtTop
   have hCoeffSpec7 := ((hfl g C hV).2.1 ω).1 hω
-  let c : Fin g → ℂ := fun i => ω.coeff (scaled_adjoint_product_nonneg C i - 1 : ℤ)
+  let c : Fin g → ℂ := fun i => ω.coeff (nthGap C i - 1 : ℤ)
   have hDerivEq6 : b.1 * laurentDerivative φ.1 = (aeval φ (up P)).1 * ∑ i, c i • gapDifferential C i := by
     rw [hrep.2, ← hCoeffSpec7]
   have hd := deriv_ne_zero_of_isMonicPole hk φ.1 hφ

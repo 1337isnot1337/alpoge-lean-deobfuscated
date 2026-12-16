@@ -91,15 +91,15 @@ def ProjectionPreCommutation : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {
 
 def DiagonalPartitionIdentity : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {j : ℕ}
     {l : ℝ≥0} {η : ℝ}
-  {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (E : SampleDomain → ZMod (p ^ j)), Uniform2 E → model_integral_le_pow L j j E = partitionValue W E
+  {D : WeightedSupportSystem W} (L : OrderedLevels D η l) (E : SampleDomain → ZMod (p ^ j)), Uniform2 E → prependedLevel L j j E = partitionValue W E
 
 def IteratedPreEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
     {n i j : ℕ} {l ρ : ℝ≥0}
   {t J η : ℝ} {D : WeightedSupportSystem W} (L : OrderedLevels D η l), CutParameters p n l (upperLevel η l) (upperScaleNN η l) t J →
       PrimeCoordinates.WindowParams p η l → 1 ≤ ρ →
-  i ≤ j → j < n → ∃ q, ThreePointSplit l (upperLevel η l) (upperScaleNN η l) t (model_integral_le_pow L (i + 1) (j + 1)) (model_integral_le_pow L i j) q ∧
+  i ≤ j → j < n → ∃ q, ThreePointSplit l (upperLevel η l) (upperScaleNN η l) t (prependedLevel L (i + 1) (j + 1)) (prependedLevel L i j) q ∧
     EquivariantPolarFamily (projectedShift W l fun E => ρ • q E) ∧ Le (projectedShift W l fun E => ρ • q E) fun E =>
-            l • model_integral_le_pow L i (j + 1) E
+            l • prependedLevel L i (j + 1) E
 
 def ShiftLevelExistence : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense]
     {j Q : ℕ} [NeZero Q] {Δ : Type}

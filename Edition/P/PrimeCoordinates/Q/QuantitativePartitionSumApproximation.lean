@@ -31,7 +31,7 @@ theorem _root_.ArithmeticCore.Scale3.ScaleBounds3.variance_le_two : windowLogWid
   rw [sub_le_iff_le_add, div_le_iff₀ (by linarith)]
   nlinarith
 end ScaleBounds3
-def _root_.ArithmeticCore.Scale3.Small2 (s : Sc) (q : ℕ) : Prop := 400 * Real.log q ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2
+def _root_.ArithmeticCore.Scale3.Small2 (s : Sc) (q : ℕ) : Prop := 400 * Real.log q ≤ (ArithmeticCore.Scale3.tOfScale s) ^ 2
 theorem _root_.ArithmeticCore.Scale3.eventually_sizeParams_integerLift (n : ℕ) (h₀ : 10 ≤ C₀)
     [ArithmeticCore.Scale3.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ k l, 1 ≤ k →
     HasUniformPrimePowerApproximations s n C₀ (lift2 (coord2 (s.budget n C₀ k) l)) := by
@@ -58,8 +58,8 @@ theorem _root_.ArithmeticCore.Scale3.exists_rat_partition_sum_approx (c : ℕ)
     [ArithmeticCore.Scale3.Control (C : ℝ)] (hBeLe2 : 3 * c + 10 ≤ ArithmeticCore.Scale3.logT.be) : ∃ C' : ℕ, C' = 3 * c + 11 ∧
         (∀ᶠ s : Sc in ArithmeticCore.Scale3.scaleFilter, ∀ {q : ℕ} [NeZero q] (W : SampleDomain → ZMod q) (u : A.M.F) (R D : ℝ),
     Uniform2 W → ArithmeticCore.Scale3.Small2 s q → IsRat d u R D → R ≤ s.lam ^ c → D ≤ s.J →
-    ∃ v, IsRat d v (R + s.lam * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 + 1) (D + s.lam ^ C') ∧ norm2 v ≤
-        norm2 u + s.lam * (ArithmeticCore.Scale3.encoding_of_combined_input s) / 20 + 2 ∧
+    ∃ v, IsRat d v (R + s.lam * (ArithmeticCore.Scale3.tOfScale s) ^ 2 + 1) (D + s.lam ^ C') ∧ norm2 v ≤
+        norm2 u + s.lam * (ArithmeticCore.Scale3.tOfScale s) / 20 + 2 ∧
       ForMostGoodPrimes (s.invLambdaPow 1) fun p : PrimeInDyadicInterval C₀ s.J =>
           dist (A.reduceFiltration p.1 v) (A.reduceFiltration p.1 u ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W) ≤ 2) := by
   obtain ⟨C₁, hApproxSpec, hF⟩ := ArithmeticCore.Scale3.exists_rat_approx_partitionElement hA 1 (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))
@@ -71,7 +71,7 @@ theorem _root_.ArithmeticCore.Scale3.exists_rat_partition_sum_approx (c : ℕ)
     ArithmeticCore.Scale3.eventually_mul_lambda_pow_le_J 1 (C₁ + 1) (ArithmeticCore.Scale3.le_T_of_le_million (by norm_num))
         (ArithmeticCore.Scale3.affineLineGrading (by intro _ _; omega))] with s hs hF hReduction hIndexJ q _ W u R D hW hq hu hR hD
   clear hBeLe2 hApproxSpec hApproxC2
-  have hH : 400 * H W ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 := by rwa [hW.H, ZMod.card]
+  have hH : 400 * H W ≤ (ArithmeticCore.Scale3.tOfScale s) ^ 2 := by rwa [hW.H, ZMod.card]
   obtain ⟨F, hFSpec, hEntropyLe⟩ := hF W hW.1 (by linarith [entropy_nonneg W])
   have hSmul := hFSpec.smul hA s.lambdaNNReal
   rw [hs.lambdaNNReal, ← pow_succ'] at hSmul
@@ -79,13 +79,13 @@ theorem _root_.ArithmeticCore.Scale3.exists_rat_partition_sum_approx (c : ℕ)
   have ht := hs.t_pos
   obtain ⟨v, hv, hNormV, red⟩ := hReduction u _ _ _ _ _ hu hSmul (hR.trans (hs.twice_pow_le (by omega)))
     (by linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le (show 2 ≤ c + 2 by omega),
-          show 0 < s.lam * (ArithmeticCore.Scale3.encoding_of_combined_input s) ^ 2 by positivity])
+          show 0 < s.lam * (ArithmeticCore.Scale3.tOfScale s) ^ 2 by positivity])
     (hD.trans (hs.J_le_cube)) (by linarith [hs.J_le_cube])
   refine ⟨v, hv.mono le_rfl ?_, ?_, red.mono (hs.exceptionRate_antitone (by omega)) fun p hp => ?_⟩
   · linarith [hs.add_lam_pow_le_of_lt (show C₁ + 1 < C₁ + C₂ + 2 by omega) (show C₂ < C₁ + C₂ + 2 by omega)]
-  · have hPartitionLe : norm2 (partitionValue A.toEquivariantModel W) ≤ (ArithmeticCore.Scale3.encoding_of_combined_input s) / 20 :=
+  · have hPartitionLe : norm2 (partitionValue A.toEquivariantModel W) ≤ (ArithmeticCore.Scale3.tOfScale s) / 20 :=
       abs_le_of_sq_le_sq' (by rw [normFromZero_partitionElement_sq hW.1]; linarith) (by positivity) |>.2
-    have hSmulNormLe : norm2 (s.lambdaNNReal • F) ≤ s.lam * ((ArithmeticCore.Scale3.encoding_of_combined_input s) / 20 + s.invLambdaPow 1) := by
+    have hSmulNormLe : norm2 (s.lambdaNNReal • F) ≤ s.lam * ((ArithmeticCore.Scale3.tOfScale s) / 20 + s.invLambdaPow 1) := by
       rw [normOf_smul, hs.lambdaNNReal]
       gcongr
       linarith [norm_le_norm_add_dist F (partitionValue A.toEquivariantModel W)]

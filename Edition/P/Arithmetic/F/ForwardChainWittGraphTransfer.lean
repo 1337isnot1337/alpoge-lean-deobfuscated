@@ -68,19 +68,19 @@ def trivialAbelianVariety : CoordinateFamily p (α ⊕ β) D.Field := Sum.elim D
 
 def graphEval2 : WittCoordinatePolynomial (PrimeFieldClosure p) D.n (α ⊕ β) →ₐ[PrimeFieldClosure p] D.Field := ev (PrimeFieldClosure p) _ D.trivialAbelianVariety
 
-def span_bounded_elements_eq_top (b : ℝ) : Submodule (PrimeFieldClosure p) D.Field :=
+def localizedEvalSpace (b : ℝ) : Submodule (PrimeFieldClosure p) D.Field :=
   evalSpace p (PrimeFieldClosure p) D.n (fun o : Option α => o.elim D.inverseDenominator D.localizedUniversal) b
 
 def differenceChartEquations : Submodule (PrimeFieldClosure p) D.Field :=
   positiveFilteredSpan p (PrimeFieldClosure p) D.n D.k fun i => evalWittPolynomial p (PrimeFieldClosure p) D.localizedUniversal (D.ρ i)
 
 def IsForwardChain (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) : Prop :=
-  𝒞 0 = ⊥ ∧ (∀ a < D.len, 𝒞 (a + 1) ≤ D.span_bounded_elements_eq_top D.k ∧ ∀ q ∈ 𝒞 (a + 1),
+  𝒞 0 = ⊥ ∧ (∀ a < D.len, 𝒞 (a + 1) ≤ D.localizedEvalSpace D.k ∧ ∀ q ∈ 𝒞 (a + 1),
     ∃ P R : WittCoordinatePolynomial (PrimeFieldClosure p) D.n (α ⊕ β), P ∈ weightAtMost p _ _ (D.τ ∘ .inl) (D.γ a) ∧ P ∈ weightAtMost p _ _ 1 D.k ∧
         R ∈ weightAtMost p _ _ 1 D.k ∧
-      q ∈ Submodule.span (PrimeFieldClosure p) {D.graphEval2 P} * D.span_bounded_elements_eq_top D.k ⊔ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k ∧
-      D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ∧
-  (1 : D.Field) ∈ (𝒞 D.len ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k
+      q ∈ Submodule.span (PrimeFieldClosure p) {D.graphEval2 P} * D.localizedEvalSpace D.k ⊔ (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k ∧
+      D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k) ∧
+  (1 : D.Field) ∈ (𝒞 D.len ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k
 
 def auxiliaryPolys : CoordinateFamily p (Option (β ⊕ κ)) (WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool)) := fun i =>
   eval₂ (WittVector.map C) (wittVariables p _ (PrimeFieldClosure p)) (augmentedGraphEquations D.den D.num D.ρ i)
@@ -104,17 +104,17 @@ def pullLeft : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α →ₐ[Prim
 def liftGraphVars : WittCoordinatePolynomial (PrimeFieldClosure p) D.n (α ⊕ β) →ₐ[PrimeFieldClosure p] WittCoordinatePolynomial (PrimeFieldClosure p) D.n ((α ⊕ β) ⊕ Bool) :=
   pull p (PrimeFieldClosure p) D.n .inl
 
-def eq_inner_of_bounded : ℕ := (D.N + 2) * (D.k + 1)
+def baseWeight : ℕ := (D.N + 2) * (D.k + 1)
 
-def spanLevel (a : ℕ) : ℕ := D.eq_inner_of_bounded * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.eq_inner_of_bounded *
+def spanLevel (a : ℕ) : ℕ := D.baseWeight * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.baseWeight *
     (D.H + 2) ^ D.len
 
-def globalWeightBound : ℕ := 2 * D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len)
+def globalWeightBound : ℕ := 2 * D.baseWeight * (D.H + 2) ^ (2 * D.len)
 
 def denominatorExponent3 : ℕ := D.n * D.globalWeightBound
 
 def CoverStage (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) : Prop :=
-  ∀ y ∈ (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.span_bounded_elements_eq_top (D.spanLevel a), ∀ Q : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α,
+  ∀ y ∈ (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.localizedEvalSpace (D.spanLevel a), ∀ Q : WittCoordinatePolynomial (PrimeFieldClosure p) D.n α,
     algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * y →
     D.pullLeft Q ∈ (D.scaledGermValuation (3 * a) ⊔ D.relationSubmodule3) * weightAtMost p _ (PrimeFieldClosure p) 1 (D.c ^ 2 : ℕ)
 
@@ -185,7 +185,7 @@ theorem transfer_bound_le_c :
   exact AdmissibleBounds.totalDegree_le3 D.N D.n D.k D.t D.H D.len
 
 theorem stage_bound_succ_add_cost_le {a : ℕ} (ha : a < D.len) :
-    D.spanLevel (a + 1) + D.eq_inner_of_bounded * ((D.H + 1) * (D.H + 2) ^ (a + 1)) ≤ D.spanLevel a := by
+    D.spanLevel (a + 1) + D.baseWeight * ((D.H + 1) * (D.H + 2) ^ (a + 1)) ≤ D.spanLevel a := by
   have hle : (D.H + 2) ^ (a + 1 + 1) ≤ (D.H + 2) ^ (D.len + 1) :=
     Nat.pow_le_pow_right (by omega) (by omega)
   have hsplit : (D.H + 2) ^ (a + 1 + 1) =
@@ -195,14 +195,14 @@ theorem stage_bound_succ_add_cost_le {a : ℕ} (ha : a < D.len) :
   generalize (D.H + 1) * (D.H + 2) ^ (a + 1) = R at hle ⊢
   generalize (D.H + 2) ^ (a + 1) = Q at hle ⊢
   generalize (D.H + 2) ^ (D.len + 1) = P at hle ⊢
-  generalize D.eq_inner_of_bounded * (D.H + 2) ^ D.len = L
+  generalize D.baseWeight * (D.H + 2) ^ D.len = L
   have hPQ : P - (Q + R) + R = P - Q := by omega
   rw [← hPQ, Nat.mul_add]
   omega
 
 theorem stage_bound_add_power_cost_le_global {a : ℕ} (ha : a ≤ D.len) :
     D.spanLevel a + (D.H + 2) ^ a * ((D.N + 1) * D.k) ≤ D.globalWeightBound := by
-  have hk : (D.N + 1) * D.k ≤ D.eq_inner_of_bounded := by unfold eq_inner_of_bounded; nlinarith
+  have hk : (D.N + 1) * D.k ≤ D.baseWeight := by unfold baseWeight; nlinarith
   unfold spanLevel globalWeightBound
   rcases Nat.eq_zero_or_pos D.len with h0 | hpos
   · obtain rfl : a = 0 := by omega
@@ -214,33 +214,33 @@ theorem stage_bound_add_power_cost_le_global {a : ℕ} (ha : a ≤ D.len) :
         Nat.pow_le_pow_right hX (by omega)
     have hL : (D.H + 2) ^ D.len ≤ (D.H + 2) ^ (2 * D.len) := Nat.pow_le_pow_right hX (by omega)
     have hA : (D.H + 2) ^ a ≤ (D.H + 2) ^ (a + 1) := Nat.pow_le_pow_right hX (by omega)
-    calc D.eq_inner_of_bounded * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.eq_inner_of_bounded * (D.H + 2) ^ D.len +
+    calc D.baseWeight * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.baseWeight * (D.H + 2) ^ D.len +
           (D.H + 2) ^ a * ((D.N + 1) * D.k)
-        ≤ D.eq_inner_of_bounded * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.eq_inner_of_bounded * (D.H + 2) ^ D.len +
-          D.eq_inner_of_bounded * (D.H + 2) ^ (a + 1) := by
-          rw [Nat.mul_comm D.eq_inner_of_bounded ((D.H + 2) ^ (a + 1))]
+        ≤ D.baseWeight * ((D.H + 2) ^ (D.len + 1) - (D.H + 2) ^ (a + 1)) + D.baseWeight * (D.H + 2) ^ D.len +
+          D.baseWeight * (D.H + 2) ^ (a + 1) := by
+          rw [Nat.mul_comm D.baseWeight ((D.H + 2) ^ (a + 1))]
           exact Nat.add_le_add_left (Nat.mul_le_mul hA hk) _
-      _ = D.eq_inner_of_bounded * (D.H + 2) ^ (D.len + 1) + D.eq_inner_of_bounded * (D.H + 2) ^ D.len := by
+      _ = D.baseWeight * (D.H + 2) ^ (D.len + 1) + D.baseWeight * (D.H + 2) ^ D.len := by
           rw [Nat.add_right_comm, ← Nat.mul_add, Nat.sub_add_cancel hQ]
-      _ ≤ D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) + D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) :=
+      _ ≤ D.baseWeight * (D.H + 2) ^ (2 * D.len) + D.baseWeight * (D.H + 2) ^ (2 * D.len) :=
           Nat.add_le_add (Nat.mul_le_mul_left _ hP) (Nat.mul_le_mul_left _ hL)
-      _ = 2 * D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) := by ring
+      _ = 2 * D.baseWeight * (D.H + 2) ^ (2 * D.len) := by ring
 
 theorem terminal_power_mul_k_le_stage_bound : (D.H + 2) ^ D.len * D.k ≤ D.spanLevel D.len := by
-  have hk : D.k ≤ D.eq_inner_of_bounded := by unfold eq_inner_of_bounded; nlinarith
+  have hk : D.k ≤ D.baseWeight := by unfold baseWeight; nlinarith
   unfold spanLevel
-  rw [Nat.sub_self, Nat.mul_zero, Nat.zero_add, Nat.mul_comm D.eq_inner_of_bounded]
+  rw [Nat.sub_self, Nat.mul_zero, Nat.zero_add, Nat.mul_comm D.baseWeight]
   exact Nat.mul_le_mul_left _ hk
 
-theorem succ_power_mul_step_bound_le_global {a : ℕ} (ha : a < D.len) : (D.H + 2) ^ (a + 1) * D.eq_inner_of_bounded ≤
+theorem succ_power_mul_step_bound_le_global {a : ℕ} (ha : a < D.len) : (D.H + 2) ^ (a + 1) * D.baseWeight ≤
     D.globalWeightBound := by
   have hle : (D.H + 2) ^ (a + 1) ≤ (D.H + 2) ^ (2 * D.len) :=
       Nat.pow_le_pow_right (by omega) (by omega)
   unfold globalWeightBound
-  calc (D.H + 2) ^ (a + 1) * D.eq_inner_of_bounded ≤ (D.H + 2) ^ (2 * D.len) * D.eq_inner_of_bounded :=
+  calc (D.H + 2) ^ (a + 1) * D.baseWeight ≤ (D.H + 2) ^ (2 * D.len) * D.baseWeight :=
         Nat.mul_le_mul_right _ hle
-    _ ≤ 2 * ((D.H + 2) ^ (2 * D.len) * D.eq_inner_of_bounded) := Nat.le_mul_of_pos_left _ (by norm_num)
-    _ = 2 * D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) := by ring
+    _ ≤ 2 * ((D.H + 2) ^ (2 * D.len) * D.baseWeight) := Nat.le_mul_of_pos_left _ (by norm_num)
+    _ = 2 * D.baseWeight * (D.H + 2) ^ (2 * D.len) := by ring
 
 end Data2
 end ArithmeticCore.FixedDegree2.ForwardChainVanishingReduction

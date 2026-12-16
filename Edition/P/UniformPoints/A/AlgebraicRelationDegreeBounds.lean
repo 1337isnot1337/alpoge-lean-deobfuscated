@@ -15,11 +15,11 @@ open IntermediateField Set Module MvPolynomial UniformBounds2 UniformPoints2.Der
 open Submodule (span)
 open Fintype (card)
 open scoped Pointwise
-variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (left_supplement_of_base : UniformBounds2.DualDerivationsAndJacobianChange) (coordWeight : UniformBounds2.adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations z D)
-include left_supplement_of_base coordWeight f
-theorem right_base_of_compatible_forms (e : adjoin k (range z)) {c : ℕ} (h : H k z c (algebraMap _ K e)) : ∃ Q : MvPolynomial σ k, Q.totalDegree ≤ card σ * c ∧ aeval z Q = algebraMap _ K e := by
+variable {k K σ : Type} [Field k] [CharZero k] [Field K] [Algebra k K] [Fintype σ] [DecidableEq σ] {z : σ → K} {D : σ → Derivation k K K} (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (hAdaptedBasisProps : UniformBounds2.adaptedBasisProperties) (f : TranscendenceBasisWithDualDerivations z D)
+include hDualDerivations hAdaptedBasisProps f
+theorem exists_polynomial_of_height_bound (e : adjoin k (range z)) {c : ℕ} (h : H k z c (algebraMap _ K e)) : ∃ Q : MvPolynomial σ k, Q.totalDegree ≤ card σ * c ∧ aeval z Q = algebraMap _ K e := by
   have := f.fin
-  have t := AdaptedBasisValuations.trace_mem_span_pow left_supplement_of_base coordWeight f (h := algebraMap _ K e) (N := c) (fun π O _ q => h O fun a => (O.valuation_le_one_iff _).1 (by simpa using q.1 (C a))) fun O d _ => h O d.2
+  have t := AdaptedBasisValuations.trace_mem_span_pow hDualDerivations hAdaptedBasisProps f (h := algebraMap _ K e) (N := c) (fun π O _ q => h O fun a => (O.valuation_le_one_iff _).1 (by simpa using q.1 (C a))) fun O d _ => h O d.2
   have n0 : (finrank (adjoin k (range z)) K : k) ≠ 0 := Nat.cast_ne_zero.2 finrank_pos.ne'
   have u := Submodule.smul_mem _ (finrank (adjoin k (range z)) K : k)⁻¹ t
   rw [Algebra.trace_algebraMap, show ((finrank (adjoin k (range z)) K • e : adjoin k (range z)) : K) = (finrank (adjoin k (range z)) K : k) • algebraMap _ K e from
@@ -35,8 +35,8 @@ theorem rel {s c : ℕ} (hs : finrank (adjoin k (range z)) K ≤ s) {φ θ : K} 
   rw [← mul_assoc, ← e] at ha
   have i := IsIntegral.of_finite (adjoin k (range z)) (algebraMap _ K r * θ)
   have dl := (minpoly.natDegree_le (A := adjoin k (range z)) (algebraMap _ K r * θ)).trans hs
-  obtain ⟨R, d1, e1⟩ := right_base_of_compatible_forms left_supplement_of_base coordWeight f r (h4.mono (Nat.mul_le_mul_left c hs))
-  choose Q d2 e2 using fun n => right_base_of_compatible_forms left_supplement_of_base coordWeight f (c := (c * s + c) * s) _ fun O o => (scalar_descends ha O o n).trans ((pow_mul _ _ _).symm.trans_le
+  obtain ⟨R, d1, e1⟩ := exists_polynomial_of_height_bound hDualDerivations hAdaptedBasisProps f r (h4.mono (Nat.mul_le_mul_left c hs))
+  choose Q d2 e2 using fun n => exists_polynomial_of_height_bound hDualDerivations hAdaptedBasisProps f (c := (c * s + c) * s) _ fun O o => (scalar_descends ha O o n).trans ((pow_mul _ _ _).symm.trans_le
     (pow_le_pow_right₀ (one_le_height7 z O) (Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans dl))))
   have m := minpoly.ne_zero i
   have v := minpoly.aeval (adjoin k (range z)) (algebraMap _ K r * θ)
@@ -51,7 +51,7 @@ theorem rel {s c : ℕ} (hs : finrank (adjoin k (range z)) K ≤ s) {φ θ : K} 
     rwa [q, map_zero, mul_inv_cancel_left₀ ((_root_.map_ne_zero _).2 hPsiSpec), eq_comm, ← Polynomial.eval_map_algebraMap, ← Polynomial.eval_zero (x := t)] at this
   · exact (totalDegree_mul _ _).trans (add_le_add ((totalDegree_rename_le _ _).trans (d2 n)) ((totalDegree_pow _ _).trans (Nat.mul_le_mul ((Nat.le_of_lt_succ (Finset.mem_range.1 l)).trans dl)
       ((totalDegree_mul _ _).trans (add_le_add ((totalDegree_rename_le _ _).trans d1) (totalDegree_X _).le)))))
-omit left_supplement_of_base coordWeight f
+omit hDualDerivations hAdaptedBasisProps f
 def modelInst (s : ℕ) : ℕ := s * (((s + 1) * s + (s + 1)) * s) + s * (s * ((s + 1) * s) + 1)
 def auxiliaryBound2 (N B m a : ℕ) : ℕ := (N * (B * N * a + (N * (B * (B + B)) * B + 1) * m + B * B) + N * (B * (B + B))) * B + (B + 1) * B
 theorem bound_le_ackermann (s : ℕ) : (s + 2) ^ auxiliaryBound2 (s + 1) (modelInst s) s s ≤ ackIterate 6 (100 ^ 1) s := by

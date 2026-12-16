@@ -49,8 +49,8 @@ def PowerSubstitutionPreservesFiltration : Prop := ∀ (s m : ℕ) (R : Type) [C
   (∀ V : Submodule K R, (∀ b, Q.coeff b ∈ V) → ∀ b, (wittPowerSubstitution p R m e i₀ Q).coeff b ∈ V) ∧
   ∀ (A : Type) [CommRing A] (f : R →+* A) (v' : Fin s × Fin m → A),
       eval₂ f v' (wittPowerSubstitution p R m e i₀ Q) =
-    eval₂ f (fun v => ((mul_vec_eq_of_cm_fixed_torsion p 1 (fun j => v' (i₀, j)) ^ (e v.1 % (p : ℤ) ^ m).toNat *
-      (if v.1 = i₀ then 1 else mul_vec_eq_of_cm_fixed_torsion p 1 fun j => v' (v.1, j)) :
+    eval₂ f (fun v => ((wittVectorOfFiniteTail p 1 (fun j => v' (i₀, j)) ^ (e v.1 % (p : ℤ) ^ m).toNat *
+      (if v.1 = i₀ then 1 else wittVectorOfFiniteTail p 1 fun j => v' (v.1, j)) :
           WittVector p A)).coeff ((v.2 : ℕ) + 1)) Q
 
 open Classical in

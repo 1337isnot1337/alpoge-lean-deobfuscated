@@ -25,7 +25,7 @@ def e : ℕ := f.2.elim r (· + 1)
 def lossWeight : Fin 3 → ℕ := f.2.elim ![1, 2, r + 1] fun _ => ![4, 8 * f.e + 9, 12 * f.e + 8]
 def constraintPolynomial : MvPolynomial (Constraint r) ℤ :=
   X (.inr (f, 2)) * joinedRays f.1 (X (.inl 0)) (X (.inl 1)) - X (.inr (f, 0)) ^ f.e * X (.inr (f, 1))
-def auxiliary_structure_of_components (s l m : ℕ) : ℕ := baseMultiplicity m * ((f.e - 1) * l - s * f.e) - (f.e + m + 1)
+def multiplicityExponent (s l m : ℕ) : ℕ := baseMultiplicity m * ((f.e - 1) * l - s * f.e) - (f.e + m + 1)
 end RelationIndex3
 def lossWeight (r : ℕ) : Constraint r → ℕ := Sum.elim (fun _ => 1) fun x => x.1.lossWeight x.2
 structure BoundedIntegralRepresentation {F : Type} [Field F] [NumberField F] (x : F) (Δ : 𝓞 F) (θ : ℝ) (a b : 𝓞 F) : Prop where
@@ -39,7 +39,7 @@ def AdmissibleTriple {F : Type} [Field F] [NumberField F] {r : ℕ} (f : Relatio
 def RootConstraintExpansion : Prop := ∀ (p : ℕ) [Fact p.Prime] (r s l m k : ℕ) (f : RelationIndex3 r) (P : CoordPolynomial (PrimeFieldClosure p) (constantDepth 2 (m + 1))), 1 ≤ r →
   4 * (r ^ 2 + 2) * depthScaledWeightBound s l m + 1 ≤ k → P ∈ rootConstraintSpace p (PrimeFieldClosure p) m (fun j => (periodSlopes j : ResidueClosureWittVectors p)) (r ^ 2) l (baseMultiplicity m) s →
   InWeightedSpanModuloRelations p (m + 1) k RelationIndex3.constraintPolynomial (lossWeight r) (X (.inr (f, 2)) ^ depthScaledWeightBound s l m)
-    (fun _ : Unit => X (.inr (f, 0)) ^ f.auxiliary_structure_of_components s l m) (fun _ => f.auxiliary_structure_of_components s l m * f.lossWeight 0) Finset.univ
+    (fun _ : Unit => X (.inr (f, 0)) ^ f.multiplicityExponent s l m) (fun _ => f.multiplicityExponent s l m * f.lossWeight 0) Finset.univ
     (auxiliaryDegreeAllowance s l m + depthScaledWeightBound s l m * f.lossWeight 2)
     (ev (PrimeFieldClosure p) (constantDepth 2 (m + 1)) (fun i => wittVariables p (fun _ : Constraint r => m + 1) (PrimeFieldClosure p) (.inl i)) P)
 def BasePairExistence : Prop := ∀ (F : Type) [Field F] [NumberField F] (x : F) (Δ : 𝓞 F) (ν : ℝ), x ≠ 0 → x ≠ 1 → Δ ≠ 0 →

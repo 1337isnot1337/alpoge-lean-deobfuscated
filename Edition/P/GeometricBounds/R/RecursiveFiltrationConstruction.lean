@@ -57,18 +57,18 @@ private theorem recursive_filtration_generated (hF : MonicPairRelationBounds) (h
     (hg : 0 < g) (hS : IsGapSet g S) (ht : small g * t = 1) : (constructedFamily hF hP g S t x).IsRecursivelyGenerated := by
   have hf : ∀ j ≤ 4 * g + 1, (constructedFamily hF hP g S t x).f j = base_proof hF hP g S t x j :=
     fun j hj => extend_filtration_eq_base _ hj
-  have hNegOne2 : ∀ j, 2 * g ≤ j → j ≤ 4 * g + 1 → (constructedFamily hF hP g S t x).f j = chain_of_normal hF hP g t x (j - 2 * g) := by
+  have hNegOne2 : ∀ j, 2 * g ≤ j → j ≤ 4 * g + 1 → (constructedFamily hF hP g S t x).f j = laurentRootChain hF hP g t x (j - 2 * g) := by
     intro j h1 h2
     have hJNotMem4 : j ∉ S := fun h => by have := (hS.2 j h).2; omega
     rw [hf j h2]
     simp [base_proof, hJNotMem4, show j ≠ 0 by omega, show ¬ j < 2 * g by omega]
-  have hm0 : IsMonicPole (2 * g) (chain_of_normal hF hP g t x 0) := by simpa using chain_monic_pole hF hP x hg ht (k := 0) (by omega)
-  have hm1 : IsMonicPole (2 * g + 1) (chain_of_normal hF hP g t x 1) := chain_monic_pole hF hP x hg ht (k := 1) (by omega)
+  have hm0 : IsMonicPole (2 * g) (laurentRootChain hF hP g t x 0) := by simpa using chain_monic_pole hF hP x hg ht (k := 0) (by omega)
+  have hm1 : IsMonicPole (2 * g + 1) (laurentRootChain hF hP g t x 1) := chain_monic_pole hF hP x hg ht (k := 1) (by omega)
   have hr0 := chain_successor_pair_relation hF hP x hg ht (k := 0) (by omega)
   simp only [add_zero, zero_add] at hr0
-  have h2g : (constructedFamily hF hP g S t x).f (2 * g) = chain_of_normal hF hP g t x 0 := by
+  have h2g : (constructedFamily hF hP g S t x).f (2 * g) = laurentRootChain hF hP g t x 0 := by
     rw [hNegOne2 _ le_rfl (by omega), Nat.sub_self]
-  have hTopEq : (constructedFamily hF hP g S t x).f (2 * g + 1) = chain_of_normal hF hP g t x 1 := by
+  have hTopEq : (constructedFamily hF hP g S t x).f (2 * g + 1) = laurentRootChain hF hP g t x 1 := by
     rw [hNegOne2 _ (by omega) (by omega)]; congr 1; omega
   refine ⟨⟨?_, fun j hj => ?_, ?_⟩, fun j hj => ?_, fun h hh => ?_, fun j hj => ?_⟩
   · rw [hf 0 (by omega)]; simp [base_proof]
@@ -89,8 +89,8 @@ private theorem recursive_filtration_generated (hF : MonicPairRelationBounds) (h
       simp only [base_proof, ite_true]
       refine ⟨monic_pole_add_one (by omega) hm1, bind₁ ![(X 0 : MvPolynomial (Fin 2) R), X 1 - 1] _, ?_, weighted_leading_terms_translate (by omega) (by omega) hr0.2⟩
       rw [aeval_bind₁]
-      have e : (fun i => aeval ![chain_of_normal hF hP g t x 0, chain_of_normal hF hP g t x 1 + 1]
-          (![(X 0 : MvPolynomial (Fin 2) R), X 1 - 1] i)) = ![chain_of_normal hF hP g t x 0, chain_of_normal hF hP g t x 1] := by
+      have e : (fun i => aeval ![laurentRootChain hF hP g t x 0, laurentRootChain hF hP g t x 1 + 1]
+          (![(X 0 : MvPolynomial (Fin 2) R), X 1 - 1] i)) = ![laurentRootChain hF hP g t x 0, laurentRootChain hF hP g t x 1] := by
         funext i; fin_cases i <;> simp
       rw [e]; exact hr0.1
     by_cases hHMem9 : h ∈ S
@@ -165,7 +165,7 @@ private theorem map_recursive_eq_of_standard (hs : LaurentFiltrations.Filtration
     simp only [coordinateBox, Finset.mem_product, Finset.mem_range, Finset.mem_Icc]
     push_cast at hWBound24 ⊢
     exact ⟨hj, hw1, hWBound24⟩
-  have hchain : ∀ k ≤ 2 * g + 1, (chain_of_normal hF hP g t x k).map ρ = C'.f (2 * g + k) := by
+  have hchain : ∀ k ≤ 2 * g + 1, (laurentRootChain hF hP g t x k).map ρ = C'.f (2 * g + k) := by
     intro k hk
     induction k with
     | zero => rw [Nat.add_zero, hn.1]; exact BaseChange.map_single2 ρ _ 1 |>.trans (by rw [map_one])
@@ -179,7 +179,7 @@ private theorem map_recursive_eq_of_standard (hs : LaurentFiltrations.Filtration
       obtain ⟨F', hF'⟩ := hrel _ _ _ _ hPos (by omega) hcop hm1 hMonicPoleNext (hfMemRing _) (hfMemRing _)
       rw [← ih] at hF'
       rw [show 2 * g + (k + 1) = 2 * g + k + 1 by omega]
-      show (chosenLaurentRoot hF hP (2 * g + k) (2 * g + k + 1) (inverseFromSmall g t (2 * g + k)) (chain_of_normal hF hP g t x k)
+      show (chosenLaurentRoot hF hP (2 * g + k) (2 * g + k + 1) (inverseFromSmall g t (2 * g + k)) (laurentRootChain hF hP g t x k)
         (truncatedMonicSeries (2 * g + k + 1) ((4 * g + 2) ^ 2) fun w => x (2 * g + k + 1, w))).map ρ = _
       refine map_pairRoot_eq hF hP ρ hPos (by omega) hcop (mul_inverse_from_small ht hPos (by omega))
         (chain_monic_pole hF hP x hg ht (by omega)) (truncated_series_monic_pole _ _ _) hMonicPoleNext hF' ?_
@@ -341,7 +341,7 @@ private theorem truncated_series_bound_ex3 (hb : SeminormBoundRules) {ν : RingS
 
 private theorem chain_element_bound (hb : SeminormBoundRules) (hF : MonicPairRelationBounds) (hP : LaurentRootExistenceAndBounds) {g : ℕ} {t : R} {x : ℕ × ℤ → R} (hg : 0 < g)
     (ht : small g * t = 1) {ν : RingSeminorm R} (h1 : ν 1 ≤ 1) (hNormTLe : ν t ≤ 2) (hx : ∀ p, ν (x p) ≤ 2) {k : ℕ}
-    (hk : k ≤ 2 * g + 1) : HasBoundedCoeffs ν (ex^[6 * k + 7] g) (chain_of_normal hF hP g t x k) := by
+    (hk : k ≤ 2 * g + 1) : HasBoundedCoeffs ν (ex^[6 * k + 7] g) (laurentRootChain hF hP g t x k) := by
   induction k with
   | zero =>
     have : 2 * g + 1 ≤ ex^[7] g := (two_mul_add_one_le_ex g).trans (iterate_ex_mono_in_count (by norm_num : 1 ≤ 7) g)
@@ -371,7 +371,7 @@ private theorem chain_element_bound (hb : SeminormBoundRules) (hF : MonicPairRel
 private theorem chain_difference_bound (hb : SeminormBoundRules) (hF : MonicPairRelationBounds) (hP : LaurentRootExistenceAndBounds) {g : ℕ} {t : R} {x : ℕ × ℤ → R}
     (hg : 0 < g) (ht : small g * t = 1) {ν : RingSeminorm R} (h1 : ν 1 ≤ 1) (hNormTLe : ν t ≤ 2)
     (hx : ∀ p, ν (x p) ≤ 2) (h : ℕ) :
-    HasBoundedCoeffs ν (ex^[14] g) (perturbedLaurentRoot hF hP g t x h - chain_of_normal hF hP g t x 1) := by
+    HasBoundedCoeffs ν (ex^[14] g) (perturbedLaurentRoot hF hP g t x h - laurentRootChain hF hP g t x 1) := by
   have hsq := genus_sq_le_second_iterate g
   have h0 := chain_element_bound hb hF hP hg ht h1 hNormTLe hx (k := 0) (by omega)
   have hStep := chain_element_bound hb hF hP hg ht h1 hNormTLe hx (k := 1) (by omega)

@@ -28,10 +28,10 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {ι : �
 theorem twice_last_radius_le_twice_total (p j : ℕ) [Fact p.Prime] : 2 ≤ p ^ (j + 1) :=
   (Fact.out : p.Prime).two_le.trans (Nat.le_self_pow (by omega) p)
 
-abbrev left_supplement_of_base (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) : SampleDomain → ZMod (p ^ (j + 1)) := tripleForm _ ι (survives g l)
+abbrev coordForm (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) : SampleDomain → ZMod (p ^ (j + 1)) := tripleForm _ ι (survives g l)
 
 private theorem coordForm_eq_rename_coord (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) :
-    left_supplement_of_base ι g l = rename2 (rho2 _ ι g) (coord2 _ (ι l)) :=
+    coordForm ι g l = rename2 (rho2 _ ι g) (coord2 _ (ι l)) :=
   (rename_rho_coord (twice_last_radius_le_twice_total p j) ι g l).symm
 
 private theorem coord_eq_iff_digit_index_eq2 (m : ℕ) (ω ω' : SampleDomain) :
@@ -48,26 +48,26 @@ private theorem coord_family_dependsOn_digits (q : ℕ) (ι : ℕ ↪ ℕ) (s : 
     (congrArg _ (h _ (Finset.mem_coe.2 (Finset.mem_image_of_mem _ l.2))))
 
 theorem nondegenerate_coord_forms_of_embedding (ι : ℕ ↪ ℕ) (g : LinearGroup p j) {σ : Type} [Fintype σ] [DecidableEq σ] (i : σ ↪ ℕ) :
-    Uniform2 fun ω α => left_supplement_of_base ι g (i α) ω := by
+    Uniform2 fun ω α => coordForm ι g (i α) ω := by
   have : NeZero (p ^ (j + 1)) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
   have h := Uniform2.rename2 (nondegenerate_coord_family (twice_last_radius_le_twice_total p j) (i.trans ι)) (rho2 _ ι g)
   convert h using 1; funext ω α; exact congrFun (coordForm_eq_rename_coord ι g (i α)) ω
 
-theorem nondegenerate_coord_forms_finset (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (s : Finset ℕ) : Uniform2 fun ω (l : s) => left_supplement_of_base ι g l ω :=
+theorem nondegenerate_coord_forms_finset (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (s : Finset ℕ) : Uniform2 fun ω (l : s) => coordForm ι g l ω :=
   nondegenerate_coord_forms_of_embedding ι g (Function.Embedding.subtype _)
 
-theorem nondegenerate_coord_form (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) : Uniform2 (left_supplement_of_base ι g l) :=
+theorem nondegenerate_coord_form (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) : Uniform2 (coordForm ι g l) :=
   (nondegenerate_family_iff.1 (nondegenerate_coord_forms_of_embedding ι g (Function.Embedding.punit l))).1 ()
 
-theorem coord_expansion_is_form (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) : (coordinateExpansion ι g l).Is (left_supplement_of_base ι g l) := by
+theorem coord_expansion_is_form (ι : ℕ ↪ ℕ) (g : LinearGroup p j) (l : ℕ) : (coordinateExpansion ι g l).Is (coordForm ι g l) := by
   have h := singleton_copySupport_is_coord (twice_last_radius_le_twice_total p j) (ι l)
   unfold SignedDigitExpansion.Is at h ⊢; rw [coordForm_eq_rename_coord, ker_rename, h]; rfl
 
-theorem rename_coord_form_mul (g' : LinearGroup p j) (l : ℕ) : rename2 (rho2 _ ι g') (left_supplement_of_base ι g l) = left_supplement_of_base ι (g' * g) l :=
+theorem rename_coord_form_mul (g' : LinearGroup p j) (l : ℕ) : rename2 (rho2 _ ι g') (coordForm ι g l) = coordForm ι (g' * g) l :=
   rho_apply_linear_form ι (twice_last_radius_le_twice_total p j) g' _
 
 theorem indep_coord_forms_of_disjoint (ι : ℕ ↪ ℕ) (g : LinearGroup p j) {s t : Finset ℕ} (h : Disjoint s t) :
-    Indep (fun ω (l : s) => left_supplement_of_base ι g l ω) fun ω (l : t) => left_supplement_of_base ι g l ω := by
+    Indep (fun ω (l : s) => coordForm ι g l ω) fun ω (l : t) => coordForm ι g l ω := by
   have key := Indep.rename2 (indep_of_disjoint_supports (coord_family_dependsOn_digits (p ^ (j + 1)) ι s)
     (coord_family_dependsOn_digits (p ^ (j + 1)) ι t)
     ((Finset.disjoint_image fun _ _ e => ι.injective (digitIndex_injective_iff.1 e)).2 h))
@@ -168,7 +168,7 @@ theorem mem_polar_of_on_coord_expansion {m : ℕ} {z : W.M.F} (h : (coordinateEx
   refine mem_polar_of_supported_inv_smul (I := {digitIndex (p ^ (j + 1)) (ι m)}) h fun l => ?_
   by_cases hl : digitIndex (p ^ (j + 1)) (ι l) = digitIndex (p ^ (j + 1)) (ι m) <;> simp [hl]
 
-theorem mem_polar_of_fixedByStabilizer {m : ℕ} {z : W.M.F} (h : Invariant2 (left_supplement_of_base ι g m) z) : z ∈ IsFiberStable W ι g := by
+theorem mem_polar_of_fixedByStabilizer {m : ℕ} {z : W.M.F} (h : Invariant2 (coordForm ι g m) z) : z ∈ IsFiberStable W ι g := by
   refine mem_polar_of_on_coord_expansion (m := m) ?_
   have h' := Invariant2.smul h (rho2 _ ι g)⁻¹
   rw [coordForm_eq_rename_coord, ← rename_mul, inv_mul_cancel] at h'
@@ -206,7 +206,7 @@ theorem signedCoordinateSum_single (l : ℕ) (b : ℝ) :
   (represents_signedCoordinateSum ι g _).unique2 (represents_principal_on_polar l b) fun z _ => Finsupp.sum_single_index (zero_mul _)
 
 theorem signedCoordinateSum_single_nonneg (l : ℕ) (c : ℝ≥0) :
-    weightedBoxSum W ι g (Finsupp.single l c) = c • partitionValue W (left_supplement_of_base ι g l) := by
+    weightedBoxSum W ι g (Finsupp.single l c) = c • partitionValue W (coordForm ι g l) := by
   have h0 : (-(c : ℝ)).toNNReal = 0 := Real.toNNReal_of_nonpos (neg_nonpos.2 c.2)
   rw [signedCoordinateSum_single, (coord_expansion_is_form ι g l).top]; simp [level2, h0, MetricCone.zero_smul2]
 
@@ -241,7 +241,7 @@ theorem signedCoordinateSum_range_of_supported (hg : finitaryLinearGroup.Support
   exact ⟨(signedCoordinateSum_indicator_image _).1.trans hr.1, (signedCoordinateSum_indicator_image _).2.trans hr.2⟩
 
 theorem signedCoordinateSum_indicator_eq_partition (s : Finset ℕ) :
-    weightedBoxSum W ι g (∑ l ∈ s, Finsupp.single l 1) = partitionValue W fun ω (l : s) => left_supplement_of_base ι g l ω := by
+    weightedBoxSum W ι g (∑ l ∈ s, Finsupp.single l 1) = partitionValue W fun ω (l : s) => coordForm ι g l ω := by
   rw [(signedCoordinateSum_indicator_image s).1, smul_partitionElement _ ⟨_, Locality.restrict_dependsOn _⟩]
   refine partitionElement_eq_of_refines (fun ω ω' e => funext fun n => ?_) fun ω ω' e => funext fun l => ?_
   · obtain ⟨n, hn⟩ := n; obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hn

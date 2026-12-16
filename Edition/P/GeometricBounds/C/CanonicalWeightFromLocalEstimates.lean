@@ -100,7 +100,7 @@ def ForAllAdaptedAtlases (P : ∀ {n d N : ℕ} {X : Type} [TopologicalSpace X],
       WeightedChartCover U y κ T σ a c → P U y κ T c
 
 def CombinedWeightProperties : Prop := ForAllAdaptedAtlases fun U y κ T _ => ∀ v,
-  U.IsAdmissibleFunction (U.trivial_of_quartic_vanish y κ v) ∧ ContinuousOn (U.trivial_of_quartic_vanish y κ v) U.Ω ∧ ∀ γ, (T γ).ExistsRegularLift (U.trivial_of_quartic_vanish y κ v)
+  U.IsAdmissibleFunction (U.integerWeightCombination y κ v) ∧ ContinuousOn (U.integerWeightCombination y κ v) U.Ω ∧ ∀ γ, (T γ).ExistsRegularLift (U.integerWeightCombination y κ v)
 
 def FiniteMassFromChartIntegrals : Prop := ∀ (n N : ℕ) (X : Type) [TopologicalSpace X] (U : BranchedDomain X n) (T : Fin N → LocalChart3 X n) (G : X → ℝ),
   U.IsConnectedFiniteCover → IsAdaptedChartCover U T → ContinuousOn G U.Ω →
@@ -115,11 +115,11 @@ def PerturbedCanonicalMassFinite : Prop := ForAllAdaptedAtlases fun U y κ _ _ =
 
 def SectionsAbsorbedByShift : Prop := ForAllAdaptedAtlases fun {_ _ _ X} _ U y κ _ _ => ∀ (v : ℤ × ℤ × ℤ) (X' : Type) [TopologicalSpace X']
   (π : X' → X) (e : ℕ), U.IsCoveringOfDegree π e → HasConfigurationCoverLift y π →
-    (U.pull π).bergmanSpaceWithPotential (U.trivial_of_quartic_vanish y κ v ∘ π) ⊆ (U.pull π).boundedStepPoints ((κ + U.trivial_of_quartic_vanish y κ v) ∘ π)
+    (U.pull π).bergmanSpaceWithPotential (U.integerWeightCombination y κ v ∘ π) ⊆ (U.pull π).boundedStepPoints ((κ + U.integerWeightCombination y κ v) ∘ π)
 
 def HolomorphicSectionLowerBound : Prop := ForAllAdaptedAtlases fun {n _ _ X} _ U y κ T c => ∀ (v : ℤ × ℤ × ℤ) (k r : ℕ) (s : Fin r → X → ℂ), 0 < k →
-  (∀ i, s i ∈ U.boundedStepPoints ((k : ℝ) • U.trivial_of_quartic_vanish y κ v)) → ∃ C : ℝ, ∀ x₀ ∈ U.Ω, (∀ γ, x₀ ∈ (T γ).V.Ω) → ∃ f, U.IsRegularAlong f ∧
-    (∀ x ∈ U.Ω, ‖f x‖ ^ 2 ≤ C * Real.exp (U.trivial_of_quartic_vanish y κ v x + (c * (n + 2) : ℕ) * U.α x)) ∧
+  (∀ i, s i ∈ U.boundedStepPoints ((k : ℝ) • U.integerWeightCombination y κ v)) → ∃ C : ℝ, ∀ x₀ ∈ U.Ω, (∀ γ, x₀ ∈ (T γ).V.Ω) → ∃ f, U.IsRegularAlong f ∧
+    (∀ x ∈ U.Ω, ‖f x‖ ^ 2 ≤ C * Real.exp (U.integerWeightCombination y κ v x + (c * (n + 2) : ℕ) * U.α x)) ∧
       exists_lattice_matrix_factorization s x₀ ^ (k : ℝ)⁻¹ * Real.exp ((c * (n + 2) : ℕ) * U.α x₀) ≤ ‖f x₀‖ ^ 2
 
 def SectionBoundClosureExtension : Prop := ∀ (n : ℕ) (X : Type) [TopologicalSpace X] (U : BranchedDomain X n) (φ G : X → ℝ) (A : Set X) (C : ℝ),

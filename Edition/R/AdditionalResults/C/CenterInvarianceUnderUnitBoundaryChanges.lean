@@ -48,7 +48,7 @@ def leftPreimage2 {Y : Scheme.{u}} {L L' : List Y.IdealSheafData} (h : BoundaryM
     (J : Finset (Fin L.length)) : Finset (Fin h.size) :=
   Finset.filter (fun a => h.leftIndex a ∈ J) Finset.univ
 
-def approximable_of_good_approx {Y : Scheme.{u}} {L L' : List Y.IdealSheafData} (h : BoundaryMatching L L')
+def mapIndices {Y : Scheme.{u}} {L L' : List Y.IdealSheafData} (h : BoundaryMatching L L')
     (J : Finset (Fin L.length)) : Finset (Fin L'.length) :=
   Finset.image h.rightIndex (h.leftPreimage2 J)
 
@@ -63,7 +63,7 @@ theorem mem_left_preimage_iff {Y : Scheme.{u}} {L L' : List Y.IdealSheafData} (h
 
 theorem mem_transportedIndices_iff {Y : Scheme.{u}} {L L' : List Y.IdealSheafData} (h : BoundaryMatching L L')
     (J : Finset (Fin L.length)) (i : Fin L'.length) :
-    i ∈ h.approximable_of_good_approx J ↔ ∃ a : Fin h.size, h.rightIndex a = i ∧ h.leftIndex a ∈ J := by
+    i ∈ h.mapIndices J ↔ ∃ a : Fin h.size, h.rightIndex a = i ∧ h.leftIndex a ∈ J := by
   constructor
   · intro hi
     rcases Finset.mem_image.1 hi with ⟨a, ha, hai⟩
@@ -290,17 +290,17 @@ private theorem components_eq_of_selectedSup_eq {Y : Scheme.{u}} {L L' : List Y.
 
 private theorem selectedSup_transport {Y : Scheme.{u}} {L L' : List Y.IdealSheafData}
     (rel : BoundaryMatching L L') (J : Finset (Fin L.length)) (hNotTop2 : ∀ j ∈ J, L.get j ≠ ⊤) :
-    boundaryIntersectionIdeal L J = boundaryIntersectionIdeal L' (rel.approximable_of_good_approx J) := by
+    boundaryIntersectionIdeal L J = boundaryIntersectionIdeal L' (rel.mapIndices J) := by
   rw [boundary_intersection_ideal_eq, boundary_intersection_ideal_eq]
   apply le_antisymm
   · refine iSup₂_le fun j hj => ?_
     obtain ⟨a, ha⟩ := rel.indexCompatibility j (hNotTop2 j hj)
-    have hmem : rel.rightIndex a ∈ rel.approximable_of_good_approx J :=
+    have hmem : rel.rightIndex a ∈ rel.mapIndices J :=
       (rel.mem_transportedIndices_iff J _).2 ⟨a, rfl, by rw [ha]; exact hj⟩
     have h1 : L.get j = L'.get (rel.rightIndex a) := by
       rw [← ha]; exact rel.get_eq a
     rw [h1]
-    exact le_iSup₂ (f := fun (i : Fin L'.length) (_ : i ∈ rel.approximable_of_good_approx J) => L'.get i)
+    exact le_iSup₂ (f := fun (i : Fin L'.length) (_ : i ∈ rel.mapIndices J) => L'.get i)
       (rel.rightIndex a) hmem
   · refine iSup₂_le fun i hi => ?_
     obtain ⟨a, hai, haJ⟩ := (rel.mem_transportedIndices_iff J i).1 hi
@@ -324,8 +324,8 @@ private theorem left_image_matchedIndices {Y : Scheme.{u}} {L L' : List Y.IdealS
 
 private theorem card_transportedIndices {Y : Scheme.{u}} {L L' : List Y.IdealSheafData}
     (rel : BoundaryMatching L L') (J : Finset (Fin L.length)) (hNotTop2 : ∀ j ∈ J, L.get j ≠ ⊤) :
-    (rel.approximable_of_good_approx J).card = J.card := by
-  have h1 : (rel.approximable_of_good_approx J).card = (rel.leftPreimage2 J).card :=
+    (rel.mapIndices J).card = J.card := by
+  have h1 : (rel.mapIndices J).card = (rel.leftPreimage2 J).card :=
     Finset.card_image_of_injective _ rel.rightStrictMono.injective
   have h2 : (Finset.image rel.leftIndex (rel.leftPreimage2 J)).card = (rel.leftPreimage2 J).card :=
     Finset.card_image_of_injective _ rel.leftStrictMono.injective
@@ -334,14 +334,14 @@ private theorem card_transportedIndices {Y : Scheme.{u}} {L L' : List Y.IdealShe
 
 private theorem candidate_transport {Y : Scheme.{u}} {L L' : List Y.IdealSheafData}
     (rel : BoundaryMatching L L') {I : Y.IdealSheafData} {m r : ℕ} {J : Finset (Fin L.length)}
-    {C : Set ↥Y} (hc : IsEligibleBoundaryComponent I m L r J C) : IsEligibleBoundaryComponent I m L' r (rel.approximable_of_good_approx J) C := by
+    {C : Set ↥Y} (hc : IsEligibleBoundaryComponent I m L r J C) : IsEligibleBoundaryComponent I m L' r (rel.mapIndices J) C := by
   unfold IsEligibleBoundaryComponent at hc ⊢
   obtain ⟨hcard, hC, horder⟩ := hc
   have hNotTop2 : ∀ j ∈ J, L.get j ≠ ⊤ := ne_top_of_component_mem hC
   refine ⟨?_, ?_, horder⟩
   · rw [card_transportedIndices rel J hNotTop2]
     exact hcard
-  · rw [← components_eq_of_selectedSup_eq J (rel.approximable_of_good_approx J) (selectedSup_transport rel J hNotTop2)]
+  · rw [← components_eq_of_selectedSup_eq J (rel.mapIndices J) (selectedSup_transport rel J hNotTop2)]
     exact hC
 
 private theorem minCard_eq_of_matching {Y : Scheme.{u}} {L L' : List Y.IdealSheafData}
@@ -355,9 +355,9 @@ private theorem minCard_eq_of_matching {Y : Scheme.{u}} {L L' : List Y.IdealShea
     simp only [Set.mem_ofPred_eq]
     constructor
     · rintro ⟨hr, J, C, hc⟩
-      exact ⟨hr, rel.approximable_of_good_approx J, C, candidate_transport rel hc⟩
+      exact ⟨hr, rel.mapIndices J, C, candidate_transport rel hc⟩
     · rintro ⟨hr, J, C, hc⟩
-      exact ⟨hr, rel.symm.approximable_of_good_approx J, C, candidate_transport rel.symm hc⟩
+      exact ⟨hr, rel.symm.mapIndices J, C, candidate_transport rel.symm hc⟩
   unfold minBoundaryCardinality
   exact congrArg sInf hSetEq2
 
@@ -367,7 +367,7 @@ private theorem genericOrder_sup_le_of_matching {Y : Scheme.{u}} {L L' : List Y.
       ⨆ (J : Finset (Fin L'.length)) (C : Set ↥Y) (_ : IsEligibleBoundaryComponent I m L' r J C),
         genericOrder I C := by
   refine iSup_le fun J => iSup_le fun C => iSup_le fun hc => ?_
-  exact le_iSup_of_le (rel.approximable_of_good_approx J)
+  exact le_iSup_of_le (rel.mapIndices J)
     (le_iSup_of_le C (le_iSup_of_le (candidate_transport rel hc) le_rfl))
 
 private theorem exponentR_eq_of_matching {Y : Scheme.{u}} {L L' : List Y.IdealSheafData}
@@ -396,7 +396,7 @@ private theorem card_of_maximizingPair {Y : Scheme.{u}} (I : Y.IdealSheafData) (
 
 private theorem maximizingPair_transport {Y : Scheme.{u}} {L L' : List Y.IdealSheafData}
     (rel : BoundaryMatching L L') (I : Y.IdealSheafData) (m : ℕ) {J : Finset (Fin L.length)}
-    (hIndexJ : AttainsMaxGenericOrder I m L J) : AttainsMaxGenericOrder I m L' (rel.approximable_of_good_approx J) := by
+    (hIndexJ : AttainsMaxGenericOrder I m L J) : AttainsMaxGenericOrder I m L' (rel.mapIndices J) := by
   unfold AttainsMaxGenericOrder at hIndexJ ⊢
   obtain ⟨C, hc, hSplit23⟩ := hIndexJ
   refine ⟨C, ?_, ?_⟩
@@ -466,15 +466,15 @@ private theorem chosenIndices_ne_top {Y : Scheme.{u}} (I : Y.IdealSheafData) (m 
 private theorem binaryWeight_lt_transport_iff {Y : Scheme.{u}} {L L' : List Y.IdealSheafData}
     (rel : BoundaryMatching L L') (J K : Finset (Fin L.length))
     (hIndexJ : ∀ j ∈ J, L.get j ≠ ⊤) (hK : ∀ j ∈ K, L.get j ≠ ⊤) (hcard : J.card = K.card) :
-    boundaryIndexCode (rel.approximable_of_good_approx K) < boundaryIndexCode (rel.approximable_of_good_approx J) ↔
+    boundaryIndexCode (rel.mapIndices K) < boundaryIndexCode (rel.mapIndices J) ↔
       boundaryIndexCode K < boundaryIndexCode J := by
-  have hCardEq : (rel.approximable_of_good_approx J).card = (rel.approximable_of_good_approx K).card := by
+  have hCardEq : (rel.mapIndices J).card = (rel.mapIndices K).card := by
     rw [card_transportedIndices rel J hIndexJ, card_transportedIndices rel K hK]
     exact hcard
-  have e1 := indexCode_lt_iff_lex (rel.approximable_of_good_approx J) (rel.approximable_of_good_approx K) hCardEq
+  have e1 := indexCode_lt_iff_lex (rel.mapIndices J) (rel.mapIndices K) hCardEq
   have e2 := indexCode_lt_iff_lex J K hcard
-  have htJ : rel.approximable_of_good_approx J = Finset.image rel.rightIndex (rel.leftPreimage2 J) := rfl
-  have hImageEq : rel.approximable_of_good_approx K = Finset.image rel.rightIndex (rel.leftPreimage2 K) := rfl
+  have htJ : rel.mapIndices J = Finset.image rel.rightIndex (rel.leftPreimage2 J) := rfl
+  have hImageEq : rel.mapIndices K = Finset.image rel.rightIndex (rel.leftPreimage2 K) := rfl
   have hA := lex_sortedVals_image_iff rel.rightIndex rel.rightStrictMono
     (rel.leftPreimage2 J) (rel.leftPreimage2 K)
   have hB := lex_sortedVals_image_iff rel.leftIndex rel.leftStrictMono
@@ -484,7 +484,7 @@ private theorem binaryWeight_lt_transport_iff {Y : Scheme.{u}} {L L' : List Y.Id
 
 private theorem transport_symm_transport {Y : Scheme.{u}} {L L' : List Y.IdealSheafData}
     (rel : BoundaryMatching L L') (K : Finset (Fin L'.length)) (hK : ∀ i ∈ K, L'.get i ≠ ⊤) :
-    rel.approximable_of_good_approx (rel.symm.approximable_of_good_approx K) = K := by
+    rel.mapIndices (rel.symm.mapIndices K) = K := by
   ext i
   constructor
   · intro hi
@@ -504,27 +504,27 @@ private theorem transport_symm_transport {Y : Scheme.{u}} {L L' : List Y.IdealSh
 
 private theorem chosenIndices_transport {Y : Scheme.{u}} {L L' : List Y.IdealSheafData}
     (rel : BoundaryMatching L L') (I : Y.IdealSheafData) (m : ℕ) :
-    selectedBoundaryIndices I m L' = rel.approximable_of_good_approx (selectedBoundaryIndices I m L) := by
+    selectedBoundaryIndices I m L' = rel.mapIndices (selectedBoundaryIndices I m L) := by
   by_cases hex : ∃ J : Finset (Fin L.length), AttainsMaxGenericOrder I m L J
   · obtain ⟨hMaxPair, hMaximal17⟩ := chosenIndices_maximal_of_exists I m L hex
     refine chosenIndices_eq_of_maximal I m L' (maximizingPair_transport rel I m hMaxPair) ?_
     intro K hK
-    have hK0 : AttainsMaxGenericOrder I m L (rel.symm.approximable_of_good_approx K) := maximizingPair_transport rel.symm I m hK
-    have hRoundTrip : rel.approximable_of_good_approx (rel.symm.approximable_of_good_approx K) = K :=
+    have hK0 : AttainsMaxGenericOrder I m L (rel.symm.mapIndices K) := maximizingPair_transport rel.symm I m hK
+    have hRoundTrip : rel.mapIndices (rel.symm.mapIndices K) = K :=
       transport_symm_transport rel K (ne_top_of_maximizingPair I m L' hK)
-    have hcard : (rel.symm.approximable_of_good_approx K).card = (selectedBoundaryIndices I m L).card := by
+    have hcard : (rel.symm.mapIndices K).card = (selectedBoundaryIndices I m L).card := by
       rw [card_of_maximizingPair I m L hK0, card_of_maximizingPair I m L hMaxPair]
-    have hlt := binaryWeight_lt_transport_iff rel (rel.symm.approximable_of_good_approx K) (selectedBoundaryIndices I m L)
+    have hlt := binaryWeight_lt_transport_iff rel (rel.symm.mapIndices K) (selectedBoundaryIndices I m L)
       (ne_top_of_maximizingPair I m L hK0) (ne_top_of_maximizingPair I m L hMaxPair) hcard
-    have hnot : ¬ (boundaryIndexCode (selectedBoundaryIndices I m L) < boundaryIndexCode (rel.symm.approximable_of_good_approx K)) :=
+    have hnot : ¬ (boundaryIndexCode (selectedBoundaryIndices I m L) < boundaryIndexCode (rel.symm.mapIndices K)) :=
       not_lt.2 (hMaximal17 _ hK0)
-    have hNotLt : ¬ (boundaryIndexCode (rel.approximable_of_good_approx (selectedBoundaryIndices I m L)) <
-        boundaryIndexCode (rel.approximable_of_good_approx (rel.symm.approximable_of_good_approx K))) := fun hc => hnot (hlt.1 hc)
+    have hNotLt : ¬ (boundaryIndexCode (rel.mapIndices (selectedBoundaryIndices I m L)) <
+        boundaryIndexCode (rel.mapIndices (rel.symm.mapIndices K))) := fun hc => hnot (hlt.1 hc)
     rw [hRoundTrip] at hNotLt
     exact not_lt.1 hNotLt
   · have hex' : ¬ ∃ J : Finset (Fin L'.length), AttainsMaxGenericOrder I m L' J := by
       rintro ⟨J, hIndexJ⟩
-      exact hex ⟨rel.symm.approximable_of_good_approx J, maximizingPair_transport rel.symm I m hIndexJ⟩
+      exact hex ⟨rel.symm.mapIndices J, maximizingPair_transport rel.symm I m hIndexJ⟩
     rw [chosenIndices_empty_of_not_exists I m L' hex', chosenIndices_empty_of_not_exists I m L hex]
     symm
     ext i
@@ -542,7 +542,7 @@ private theorem selectedLocus_eq_of_matching {Y : Scheme.{u}} {L L' : List Y.Ide
   have hmax := exponentR_eq_of_matching rel I m
   have hch := chosenIndices_transport rel I m
   have hNotTop2 := chosenIndices_ne_top I m L
-  have hSymmRoundTrip : rel.symm.approximable_of_good_approx (rel.approximable_of_good_approx (selectedBoundaryIndices I m L)) = selectedBoundaryIndices I m L :=
+  have hSymmRoundTrip : rel.symm.mapIndices (rel.mapIndices (selectedBoundaryIndices I m L)) = selectedBoundaryIndices I m L :=
     transport_symm_transport rel.symm (selectedBoundaryIndices I m L) hNotTop2
   have hSetEq2 : {C : Set ↥Y | IsEligibleBoundaryComponent I m L (minBoundaryCardinality I m L) (selectedBoundaryIndices I m L) C ∧
         genericOrder I C = maxGenericOrder I m L}

@@ -153,8 +153,8 @@ theorem valuation_matrix_bounds2 : ValuationMatrixEstimate := by
   have hPowLeSize : ∀ m' ≤ g, (size (importedProjectiveLevelBound g) + 2) ^ (m' + 3) ≤ projectiveSizeBound g := fun m' hm' => size_pow_le2 hm'
   have hframe := two_pow_level_le_adjusted_level g n
   have hAux2 := projective_size_le_adjusted_level g n
-  have hSumLe : ∀ s' x, s' ≤ g → x ≤ 2 ^ projectiveSizeBound g → s' + x ≤ exists_basis_rank_le_card_sq g := fun _ _ h1 h2 => add_le_family_bound h1 h2
-  have hSumPowLe : ∀ s' m', s' ≤ g → m' ≤ g → s' + s' ^ m' ≤ exists_basis_rank_le_card_sq g := fun _ _ h1 h2 => add_pow_le_family_bound h1 h2
+  have hSumLe : ∀ s' x, s' ≤ g → x ≤ 2 ^ projectiveSizeBound g → s' + x ≤ expProjectiveSizeBound g := fun _ _ h1 h2 => add_le_family_bound h1 h2
+  have hSumPowLe : ∀ s' m', s' ≤ g → m' ≤ g → s' + s' ^ m' ≤ expProjectiveSizeBound g := fun _ _ h1 h2 => add_pow_le_family_bound h1 h2
   have hBound4 := succ_mul_size_le_pow g n
   have hAlgSize := self_le_imported_level_size g
   have hN : transferCost 1 (size (g + 1 + endpointCutWeight (g + 1) 5)) = initialTransferCost g := rfl
@@ -162,7 +162,7 @@ theorem valuation_matrix_bounds2 : ValuationMatrixEstimate := by
   generalize importedProjectiveLevelBound g = L₁ at hCF hLevelBound hEndpoint hPowLeSize hframe hAlgSize
   generalize projectiveSizeBound g = β₁ at hPowLeSize hAux2 hSumLe
   generalize adjustedLevel g n = β₀ at hframe hAux2 hBound4 ⊢
-  generalize exists_basis_rank_le_card_sq g = a₂ at hSizeSpec7 hLevelBound hWeightBound hSumLe hSumPowLe ⊢
+  generalize expProjectiveSizeBound g = a₂ at hSizeSpec7 hLevelBound hWeightBound hSumLe hSumPowLe ⊢
   generalize initialTransferCost g = N₁ at hN ⊢
   by_cases hx : Exceptional2 (e g β₀ (finrank ℚ F) + size (a₂ + endpointCutWeight a₂ 3)) (P.value2 ∘ 𝒜.τ)
   · exact Or.inl hx

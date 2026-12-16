@@ -85,7 +85,7 @@ private theorem null_space_le_next_triple (a : ℕ) : D.scaledGermValuation (3 *
   rw [show 3 * (a + 1) = 3 * a + 1 + 1 + 1 by ring]
   exact (D.null_space_le_succ _).trans ((D.null_space_le_succ _).trans (D.null_space_le_succ _))
 
-private theorem span_pow_le {b : ℝ} (m : ℕ) : D.span_bounded_elements_eq_top b ^ m ≤ D.span_bounded_elements_eq_top (m * b) := by
+private theorem span_pow_le {b : ℝ} (m : ℕ) : D.localizedEvalSpace b ^ m ≤ D.localizedEvalSpace (m * b) := by
   induction m with
   | zero => simpa using Submodule.one_le.2 D.one_mem_filtration_zero2
   | succ m ih =>
@@ -95,22 +95,22 @@ private theorem span_pow_le {b : ℝ} (m : ℕ) : D.span_bounded_elements_eq_top
     linarith
 
 private theorem chain_sup_relations_le_filtration (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) {a : ℕ} (ha : a ≤ D.len) :
-    𝒞 a ⊔ D.differenceChartEquations ≤ D.span_bounded_elements_eq_top ((D.N + 1) * D.k : ℕ) := by
+    𝒞 a ⊔ D.differenceChartEquations ≤ D.localizedEvalSpace ((D.N + 1) * D.k : ℕ) := by
   refine sup_le ?_ (D.relation_space_le_filtration.trans (D.shift_span_mono (Nat.cast_le.2 (by nlinarith))))
   cases a with
   | zero => rw [h𝒞.1]; exact bot_le
   | succ a => exact (h𝒞.2.1 a (by omega)).1.trans (D.shift_span_mono (Nat.cast_le.2 (by nlinarith)))
 
-private theorem relation_cost_add_k_le_step_bound : (D.N + 1) * D.k + D.k ≤ D.eq_inner_of_bounded := by
-  unfold eq_inner_of_bounded
+private theorem relation_cost_add_k_le_step_bound : (D.N + 1) * D.k + D.k ≤ D.baseWeight := by
+  unfold baseWeight
   nlinarith
 
 private theorem chain_sup_mul_le_step_filtration (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) {a : ℕ}
-    (ha : a ≤ D.len) : (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k ≤ D.span_bounded_elements_eq_top D.eq_inner_of_bounded :=
+    (ha : a ≤ D.len) : (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k ≤ D.localizedEvalSpace D.baseWeight :=
   (mul_le_mul' (D.chain_sup_relations_le_filtration 𝒞 h𝒞 ha) le_rfl).trans ((D.filtration_mul_le_add _ _).trans
     (D.shift_span_mono (by exact_mod_cast D.relation_cost_add_k_le_step_bound)))
 
-private theorem exists_lift_of_mem_span {y : D.Field} (hy : y ∈ D.span_bounded_elements_eq_top D.globalWeightBound) :
+private theorem exists_lift_of_mem_span {y : D.Field} (hy : y ∈ D.localizedEvalSpace D.globalWeightBound) :
     ∃ Q ∈ weightAtMost p (fun _ : α => D.n) (PrimeFieldClosure p) 1 ((D.n * D.N + 1) * D.globalWeightBound : ℕ),
       algebraMap _ D.Field Q = algebraMap _ D.Field D.denominatorFrobeniusPower2 ^ D.denominatorExponent3 * y :=
   D.exists_bounded_numerator hy
@@ -119,8 +119,8 @@ private theorem exists_decomposition (𝒞 : ℕ → Submodule (PrimeFieldClosur
     {q : D.Field} (hq : q ∈ 𝒞 (a + 1) ⊔ D.differenceChartEquations) :
     ∃ (P R : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)) (o v : D.Field),
       (P ∈ weightAtMost p _ (PrimeFieldClosure p) (D.τ ∘ .inl) (D.γ a) ∧ P ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧ R ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧
-        D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ∧
-      o ∈ D.span_bounded_elements_eq_top D.k ∧ v ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k ∧ q = D.graphEval2 P * o + v := by
+        D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k) ∧
+      o ∈ D.localizedEvalSpace D.k ∧ v ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k ∧ q = D.graphEval2 P * o + v := by
   obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 hq
   obtain ⟨P, R, h1, h2, h3, h4, h5⟩ := (h𝒞.2.1 a ha).2 y hy
   obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := Submodule.mem_sup.1 h4
@@ -174,13 +174,13 @@ private theorem natCast_le_one5 (m : ℕ) : (m : Submodule (PrimeFieldClosure p)
   | zero => rw [Nat.cast_zero, Submodule.zero_eq_bot]; exact bot_le
   | succ m ih => rw [Nat.cast_succ, Submodule.add_eq_sup]; exact sup_le ih le_rfl
 
-private theorem mul_le_filtration_add {A B : Submodule (PrimeFieldClosure p) D.Field} {x y : ℝ} (hA : A ≤ D.span_bounded_elements_eq_top x) (hB : B ≤ D.span_bounded_elements_eq_top y) :
-    A * B ≤ D.span_bounded_elements_eq_top (x + y) :=
+private theorem mul_le_filtration_add {A B : Submodule (PrimeFieldClosure p) D.Field} {x y : ℝ} (hA : A ≤ D.localizedEvalSpace x) (hB : B ≤ D.localizedEvalSpace y) :
+    A * B ≤ D.localizedEvalSpace (x + y) :=
   (mul_le_mul' hA hB).trans (D.filtration_mul_le_add x y)
 
 private def HasStageLift (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) (P : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β)) : Prop :=
   ∃ R : UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β), P ∈ weightAtMost p _ (PrimeFieldClosure p) (D.τ ∘ .inl) (D.γ a) ∧ P ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧
-    R ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧ D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k
+    R ∈ weightAtMost p _ (PrimeFieldClosure p) 1 D.k ∧ D.graphEval2 (P - leftVariableFrobeniusPower p (PrimeFieldClosure p) D.n (D.u a) * R) ∈ (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k
 
 private def admissibleEvalSpan (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) : Submodule (PrimeFieldClosure p) D.Field :=
   Submodule.span (PrimeFieldClosure p) (D.graphEval2 '' {P | D.HasStageLift 𝒞 a P})
@@ -190,7 +190,7 @@ private def admissibleProductSpan (𝒞 : ℕ → Submodule (PrimeFieldClosure p
     {y | ∃ P : Fin j → UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β), (∀ i, D.HasStageLift 𝒞 a (P i)) ∧ y = D.graphEval2 (∏ i, P i)}
 
 private theorem admissible_span_le_filtration (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a : ℕ) :
-    D.admissibleEvalSpan 𝒞 a ≤ D.span_bounded_elements_eq_top ((D.N + 1) * D.k : ℕ) :=
+    D.admissibleEvalSpan 𝒞 a ≤ D.localizedEvalSpace ((D.N + 1) * D.k : ℕ) :=
   Submodule.span_le.2 (by rintro _ ⟨P, ⟨R, -, hP, -, -⟩, rfl⟩; exact D.graph_eval_mem_filtration hP)
 
 private theorem admissible_span_pow_le_product_span (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (a j : ℕ) :
@@ -213,7 +213,7 @@ private theorem admissible_span_pow_le_product_span (𝒞 : ℕ → Submodule (P
       simp
 
 private theorem chain_power_mul_le_global_filtration (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) {a : ℕ} (ha : a ≤ D.len) :
-    (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.span_bounded_elements_eq_top (D.spanLevel a) ≤ D.span_bounded_elements_eq_top D.globalWeightBound := by
+    (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.localizedEvalSpace (D.spanLevel a) ≤ D.localizedEvalSpace D.globalWeightBound := by
   refine (D.mul_le_filtration_add ((pow_le_pow_left' (D.chain_sup_relations_le_filtration 𝒞 h𝒞 ha) _).trans (D.span_pow_le _))
     le_rfl).trans (D.shift_span_mono ?_)
   have h := D.stage_bound_add_power_cost_le_global ha
@@ -224,7 +224,7 @@ private theorem chain_power_mul_le_global_filtration (𝒞 : ℕ → Submodule (
 
 private theorem chain_power_mul_le_vanishing_space (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) {a : ℕ} (ha : a ≤ D.len)
     (hPrevBound : D.CoverStage 𝒞 a) :
-    (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.span_bounded_elements_eq_top (D.spanLevel a) ≤ D.liftSubmodule (3 * a) := by
+    (𝒞 a ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ a) * D.localizedEvalSpace (D.spanLevel a) ≤ D.liftSubmodule (3 * a) := by
   intro y hy
   obtain ⟨Q, -, hQ⟩ := D.exists_lift_of_mem_span (D.chain_power_mul_le_global_filtration 𝒞 h𝒞 ha hy)
   exact ⟨Q, hQ, hPrevBound y hy Q hQ⟩
@@ -235,7 +235,7 @@ private theorem isGrowthFunction_mono {i j : ℕ} (h : D.scaledGermValuation i �
 
 private theorem admissible_prod_mul_mem_next_space (𝒞 : ℕ → Submodule (PrimeFieldClosure p) D.Field) (h𝒞 : D.IsForwardChain 𝒞) {a : ℕ} (ha : a < D.len)
     (hPrevBound : D.CoverStage 𝒞 a) (P : Fin ((D.H + 1) * (D.H + 2) ^ a) → UniformCoordPolynomial (PrimeFieldClosure p) D.n (α ⊕ β))
-    (hP : ∀ i, D.HasStageLift 𝒞 a (P i)) {z : D.Field} {levelBound9 : ℕ} (hz : z ∈ D.span_bounded_elements_eq_top levelBound9)
+    (hP : ∀ i, D.HasStageLift 𝒞 a (P i)) {z : D.Field} {levelBound9 : ℕ} (hz : z ∈ D.localizedEvalSpace levelBound9)
     (hb : (D.N + 1) * ((D.H + 1) * (D.H + 2) ^ a * D.k) + levelBound9 ≤ D.globalWeightBound) :
     D.graphEval2 (∏ i, P i) * z ∈ D.liftSubmodule (3 * (a + 1)) := by
   choose R hR using hP
@@ -243,19 +243,19 @@ private theorem admissible_prod_mul_mem_next_space (𝒞 : ℕ → Submodule (Pr
     have := D.prod_mem_weightAtMost Finset.univ P fun i _ => (hR i).2.1
     simpa [Finset.card_univ, Fintype.card_fin] using this
   have hgA := D.graph_eval_mem_filtration hProdMem
-  have hy : D.graphEval2 (∏ i, P i) * z ∈ D.span_bounded_elements_eq_top D.globalWeightBound :=
+  have hy : D.graphEval2 (∏ i, P i) * z ∈ D.localizedEvalSpace D.globalWeightBound :=
     D.shift_span_mono (by exact_mod_cast hb) (D.filtration_mul_le_add _ _ (Submodule.mul_mem_mul hgA hz))
-  have hz' : z ∈ D.span_bounded_elements_eq_top D.globalWeightBound := D.shift_span_mono (by exact_mod_cast (show levelBound9 ≤ D.globalWeightBound by omega)) hz
+  have hz' : z ∈ D.localizedEvalSpace D.globalWeightBound := D.shift_span_mono (by exact_mod_cast (show levelBound9 ≤ D.globalWeightBound by omega)) hz
   obtain ⟨Q, hQAdm, hQ⟩ := D.exists_lift_of_mem_span hy
   obtain ⟨O, hOAdm, hO⟩ := D.exists_lift_of_mem_span hz'
   obtain ⟨clearedNum, hQAux2, hQEq⟩ := D.exists_bounded_numerator hgA
   refine ⟨Q, hQ, ?_⟩
   have hTwoLe : 2 ≤ D.globalWeightBound := by
     have hh : 1 ≤ (D.H + 2) ^ (2 * D.len) := Nat.one_le_pow _ _ (by omega)
-    have hw : 1 ≤ D.eq_inner_of_bounded := Nat.mul_pos (by omega) (by omega)
+    have hw : 1 ≤ D.baseWeight := Nat.mul_pos (by omega) (by omega)
     unfold globalWeightBound
     calc 2 = 2 * 1 * 1 := by norm_num
-      _ ≤ 2 * D.eq_inner_of_bounded * (D.H + 2) ^ (2 * D.len) := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hw) hh
+      _ ≤ 2 * D.baseWeight * (D.H + 2) ^ (2 * D.len) := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hw) hh
   obtain ⟨hn1, hn2, hn3, hnLarge, hFifthPowBound, hPowSixLower, hSeventhNonzero⟩ := arith_bounds (t := D.t) hTwoLe
     (show (D.N + 1) * ((D.H + 1) * (D.H + 2) ^ a * D.k) ≤ D.globalWeightBound by omega) D.transfer_bound_le_c
   set baseBound13 := (D.N + 1) * ((D.H + 1) * (D.H + 2) ^ a * D.k) with hBaseLe11
@@ -316,22 +316,22 @@ theorem forward_chain_vanishing_succ (𝒞 : ℕ → Submodule (PrimeFieldClosur
     subst this
     exact hl
   have hM : (D.H + 2) ^ (a + 1) = (D.H + 2) ^ a + (D.H + 1) * (D.H + 2) ^ a := by rw [pow_succ]; ring
-  have hDeflateStep : ((D.H + 2) ^ a + (D.H + 1) * (D.H + 2) ^ a) * D.eq_inner_of_bounded + D.spanLevel (a + 1) ≤ D.spanLevel a := by
+  have hDeflateStep : ((D.H + 2) ^ a + (D.H + 1) * (D.H + 2) ^ a) * D.baseWeight + D.spanLevel (a + 1) ≤ D.spanLevel a := by
     have h := D.stage_bound_succ_add_cost_le ha
-    have : ((D.H + 2) ^ a + (D.H + 1) * (D.H + 2) ^ a) * D.eq_inner_of_bounded ≤ D.eq_inner_of_bounded * ((D.H + 1) * (D.H + 2) ^ (a + 1)) := by
+    have : ((D.H + 2) ^ a + (D.H + 1) * (D.H + 2) ^ a) * D.baseWeight ≤ D.baseWeight * ((D.H + 1) * (D.H + 2) ^ (a + 1)) := by
       rw [← hM, mul_comm]; exact Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
     omega
   have hDeflateLe : D.spanLevel a ≤ D.globalWeightBound := by
     have := D.stage_bound_add_power_cost_le_global ha.le; omega
-  have hKLe : (D.N + 1) * D.k + D.k ≤ D.eq_inner_of_bounded := D.relation_cost_add_k_le_step_bound
-  have hSpanRefl : D.span_bounded_elements_eq_top D.k ≤ D.span_bounded_elements_eq_top D.k := le_rfl
-  have hSpanMul : D.admissibleEvalSpan 𝒞 a * D.span_bounded_elements_eq_top D.k ≤ D.span_bounded_elements_eq_top D.eq_inner_of_bounded :=
+  have hKLe : (D.N + 1) * D.k + D.k ≤ D.baseWeight := D.relation_cost_add_k_le_step_bound
+  have hSpanRefl : D.localizedEvalSpace D.k ≤ D.localizedEvalSpace D.k := le_rfl
+  have hSpanMul : D.admissibleEvalSpan 𝒞 a * D.localizedEvalSpace D.k ≤ D.localizedEvalSpace D.baseWeight :=
     (D.mul_le_filtration_add (D.admissible_span_le_filtration 𝒞 a) hSpanRefl).trans (D.shift_span_mono (by exact_mod_cast hKLe))
-  have hSupMul : (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k ≤ D.span_bounded_elements_eq_top D.eq_inner_of_bounded := D.chain_sup_mul_le_step_filtration 𝒞 h𝒞 ha.le
-  have hPowLe : ∀ {Z : Submodule (PrimeFieldClosure p) D.Field} {x : ℕ}, Z ≤ D.span_bounded_elements_eq_top x → ∀ j : ℕ, Z ^ j ≤ D.span_bounded_elements_eq_top (j * x : ℕ) :=
+  have hSupMul : (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k ≤ D.localizedEvalSpace D.baseWeight := D.chain_sup_mul_le_step_filtration 𝒞 h𝒞 ha.le
+  have hPowLe : ∀ {Z : Submodule (PrimeFieldClosure p) D.Field} {x : ℕ}, Z ≤ D.localizedEvalSpace x → ∀ j : ℕ, Z ^ j ≤ D.localizedEvalSpace (j * x : ℕ) :=
     fun hZLe j => (pow_le_pow_left' hZLe j).trans ((D.span_pow_le j).trans (by push_cast; exact le_rfl))
   have hsup : 𝒞 (a + 1) ⊔ D.differenceChartEquations ≤
-      D.admissibleEvalSpan 𝒞 a * D.span_bounded_elements_eq_top D.k ⊔ (𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k := by
+      D.admissibleEvalSpan 𝒞 a * D.localizedEvalSpace D.k ⊔ (𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k := by
     intro q hq
     obtain ⟨P, R, o, v, hPR, ho, hvSpec, rfl⟩ := D.exists_decomposition 𝒞 h𝒞 ha hq
     exact Submodule.mem_sup.2 ⟨_, Submodule.mul_mem_mul (Submodule.subset_span ⟨P, ⟨R, hPR⟩, rfl⟩) ho, v, hvSpec, rfl⟩
@@ -348,44 +348,44 @@ theorem forward_chain_vanishing_succ (𝒞 : ℕ → Submodule (PrimeFieldClosur
   rcases le_or_gt j L with hjCase | hjCase
   ·
     obtain ⟨r, hr⟩ : ∃ r, m + L - j = m + r := ⟨L - j, by omega⟩
-    have e : (D.admissibleEvalSpan 𝒞 a * D.span_bounded_elements_eq_top D.k) ^ j * ((𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ^ (m + L - j) *
-        D.span_bounded_elements_eq_top (D.spanLevel (a + 1)) = (𝒞 a ⊔ D.differenceChartEquations) ^ m * (D.span_bounded_elements_eq_top D.k ^ m *
-          ((𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ^ r * (D.admissibleEvalSpan 𝒞 a * D.span_bounded_elements_eq_top D.k) ^ j *
-            D.span_bounded_elements_eq_top (D.spanLevel (a + 1))) := by
+    have e : (D.admissibleEvalSpan 𝒞 a * D.localizedEvalSpace D.k) ^ j * ((𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k) ^ (m + L - j) *
+        D.localizedEvalSpace (D.spanLevel (a + 1)) = (𝒞 a ⊔ D.differenceChartEquations) ^ m * (D.localizedEvalSpace D.k ^ m *
+          ((𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k) ^ r * (D.admissibleEvalSpan 𝒞 a * D.localizedEvalSpace D.k) ^ j *
+            D.localizedEvalSpace (D.spanLevel (a + 1))) := by
       rw [hr, pow_add, mul_pow]; ring
     rw [e]
-    refine (mul_le_mul' le_rfl ?_).trans ((show (𝒞 a ⊔ D.differenceChartEquations) ^ m * D.span_bounded_elements_eq_top (D.spanLevel a) ≤ D.liftSubmodule (3 * a) by
+    refine (mul_le_mul' le_rfl ?_).trans ((show (𝒞 a ⊔ D.differenceChartEquations) ^ m * D.localizedEvalSpace (D.spanLevel a) ≤ D.liftSubmodule (3 * a) by
       rw [← hm]; exact D.chain_power_mul_le_vanishing_space 𝒞 h𝒞 ha.le hPrevBound).trans
       (D.isGrowthFunction_mono (D.null_space_le_next_triple a)))
     refine (D.mul_le_filtration_add (D.mul_le_filtration_add (D.mul_le_filtration_add (hPowLe hSpanRefl m) (hPowLe hSupMul r)) (hPowLe hSpanMul j)) le_rfl).trans
       (D.shift_span_mono ?_)
-    have : m * D.k + r * D.eq_inner_of_bounded + j * D.eq_inner_of_bounded + D.spanLevel (a + 1) ≤ D.spanLevel a := by
-      have h1 : m * D.k ≤ m * D.eq_inner_of_bounded := Nat.mul_le_mul_left _ (by omega)
-      have h2 : r * D.eq_inner_of_bounded + j * D.eq_inner_of_bounded = L * D.eq_inner_of_bounded := by rw [← Nat.add_mul]; congr 1; omega
-      have h3 : (m + L) * D.eq_inner_of_bounded = m * D.eq_inner_of_bounded + L * D.eq_inner_of_bounded := Nat.add_mul _ _ _
+    have : m * D.k + r * D.baseWeight + j * D.baseWeight + D.spanLevel (a + 1) ≤ D.spanLevel a := by
+      have h1 : m * D.k ≤ m * D.baseWeight := Nat.mul_le_mul_left _ (by omega)
+      have h2 : r * D.baseWeight + j * D.baseWeight = L * D.baseWeight := by rw [← Nat.add_mul]; congr 1; omega
+      have h3 : (m + L) * D.baseWeight = m * D.baseWeight + L * D.baseWeight := Nat.add_mul _ _ _
       omega
     exact_mod_cast this
   ·
     obtain ⟨s, rfl⟩ : ∃ s, j = L + s := ⟨j - L, by omega⟩
-    have e : (D.admissibleEvalSpan 𝒞 a * D.span_bounded_elements_eq_top D.k) ^ (L + s) * ((𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ^ (m + L - (L + s)) *
-        D.span_bounded_elements_eq_top (D.spanLevel (a + 1)) = D.admissibleEvalSpan 𝒞 a ^ L * (D.span_bounded_elements_eq_top D.k ^ L *
-          (D.admissibleEvalSpan 𝒞 a * D.span_bounded_elements_eq_top D.k) ^ s * ((𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ^ (m - s) *
-            D.span_bounded_elements_eq_top (D.spanLevel (a + 1))) := by
+    have e : (D.admissibleEvalSpan 𝒞 a * D.localizedEvalSpace D.k) ^ (L + s) * ((𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k) ^ (m + L - (L + s)) *
+        D.localizedEvalSpace (D.spanLevel (a + 1)) = D.admissibleEvalSpan 𝒞 a ^ L * (D.localizedEvalSpace D.k ^ L *
+          (D.admissibleEvalSpan 𝒞 a * D.localizedEvalSpace D.k) ^ s * ((𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k) ^ (m - s) *
+            D.localizedEvalSpace (D.spanLevel (a + 1))) := by
       rw [show m + L - (L + s) = m - s by omega, pow_add, mul_pow]; ring
     rw [e]
     have hBoundSum : (D.N + 1) * ((D.H + 1) * (D.H + 2) ^ a * D.k) +
-        (L * D.k + s * D.eq_inner_of_bounded + (m - s) * D.eq_inner_of_bounded + D.spanLevel (a + 1)) ≤ D.globalWeightBound := by
+        (L * D.k + s * D.baseWeight + (m - s) * D.baseWeight + D.spanLevel (a + 1)) ≤ D.globalWeightBound := by
       rw [hL]
-      have h1 : (D.N + 1) * (L * D.k) + L * D.k ≤ L * D.eq_inner_of_bounded := by
+      have h1 : (D.N + 1) * (L * D.k) + L * D.k ≤ L * D.baseWeight := by
         have := Nat.mul_le_mul_left L hKLe
         have e1 : L * ((D.N + 1) * D.k + D.k) = (D.N + 1) * (L * D.k) + L * D.k := by ring
         omega
-      have h2 : s * D.eq_inner_of_bounded + (m - s) * D.eq_inner_of_bounded = m * D.eq_inner_of_bounded := by rw [← Nat.add_mul]; congr 1; omega
-      have h3 : (m + L) * D.eq_inner_of_bounded = m * D.eq_inner_of_bounded + L * D.eq_inner_of_bounded := Nat.add_mul _ _ _
+      have h2 : s * D.baseWeight + (m - s) * D.baseWeight = m * D.baseWeight := by rw [← Nat.add_mul]; congr 1; omega
+      have h3 : (m + L) * D.baseWeight = m * D.baseWeight + L * D.baseWeight := Nat.add_mul _ _ _
       omega
-    have hProdLe : D.span_bounded_elements_eq_top D.k ^ L * (D.admissibleEvalSpan 𝒞 a * D.span_bounded_elements_eq_top D.k) ^ s *
-        ((𝒞 a ⊔ D.differenceChartEquations) * D.span_bounded_elements_eq_top D.k) ^ (m - s) * D.span_bounded_elements_eq_top (D.spanLevel (a + 1)) ≤
-          D.span_bounded_elements_eq_top (L * D.k + s * D.eq_inner_of_bounded + (m - s) * D.eq_inner_of_bounded + D.spanLevel (a + 1) : ℕ) :=
+    have hProdLe : D.localizedEvalSpace D.k ^ L * (D.admissibleEvalSpan 𝒞 a * D.localizedEvalSpace D.k) ^ s *
+        ((𝒞 a ⊔ D.differenceChartEquations) * D.localizedEvalSpace D.k) ^ (m - s) * D.localizedEvalSpace (D.spanLevel (a + 1)) ≤
+          D.localizedEvalSpace (L * D.k + s * D.baseWeight + (m - s) * D.baseWeight + D.spanLevel (a + 1) : ℕ) :=
       (D.mul_le_filtration_add (D.mul_le_filtration_add (D.mul_le_filtration_add (hPowLe hSpanRefl L) (hPowLe hSpanMul s)) (hPowLe hSupMul (m - s))) le_rfl).trans
         (D.shift_span_mono (by push_cast; exact le_rfl))
     refine (mul_le_mul' (D.admissible_span_pow_le_product_span 𝒞 a L) hProdLe).trans ?_

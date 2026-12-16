@@ -57,7 +57,7 @@ theorem cusp_growth_bound_assembly : CuspGrowthOfDeterminantEstimates := by
         ((hNF.fibre (σ i s)).2.2.2.1.trans (hNF.fibre (σ i 0)).2.2.2.1.symm),
         (hNF.fibre (σ i s)).2.2.2.2⟩)
   choose H hH using fun x => ((hInputB g (C x) (hNF.fibre x).1 (hNF.fibre x).2.2.2.2).1)
-  have hwt : ∀ x, ((∑ a, scaled_adjoint_product_nonneg (C x) a : ℕ) : ℝ) = ((∑ i ∈ G, i : ℕ) : ℝ) := by
+  have hwt : ∀ x, ((∑ a, nthGap (C x) a : ℕ) : ℝ) = ((∑ i ∈ G, i : ℕ) : ℝ) := by
     intro x
     rw [(hInputA g (C x) (hNF.fibre x).1).2.2.1.1, (hNF.fibre x).2.2.2.1]
   obtain ⟨T, h, hT, hhBound, hbasis⟩ := exists_bounded_basis g B U C G hNF.pos hU

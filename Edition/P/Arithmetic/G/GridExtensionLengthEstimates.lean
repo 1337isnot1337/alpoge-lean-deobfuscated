@@ -79,7 +79,7 @@ theorem base_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι κ
   obtain ⟨ws, hws, mem⟩ : ∃ ws, (product_le_sections κ n i : LatticeExpression (Constraint (AuxiliaryBounds ι κ φ s) (VertexInputIndex ι s (b_le_T2 ι n s k)))) =
       joinedThresholdExpr (.inr (.inr (i, fun _ => 0))) ws (stageSlots2 κ i) (2 * errorThreshold2 k s) ∧ ∀ g, .inr (.inr (i, extendGridIndex2 g)) ∈ ws := by
     classical
-    refine ⟨(Finset.univ : Finset (ι → Fin (homogeneous_vanish_of_generic ι n s k + 1))).toList.map fun g => .inr (.inr (i, extendGridIndex2 g)), ?_,
+    refine ⟨(Finset.univ : Finset (ι → Fin (gridIndexBound ι n s k + 1))).toList.map fun g => .inr (.inr (i, extendGridIndex2 g)), ?_,
       fun g => List.mem_map.2 ⟨g, by simp, rfl⟩⟩
     unfold product_le_sections joinedThresholdExpr
     rw [List.map_map]
@@ -111,7 +111,7 @@ theorem base_vanishing_of_near_integer (span : hTwoLeC) (hL : ScaleBounds3 ι κ
       q ∈ translatedWeightAbove (coordinateDepth ι κ φ n s) (PrimeFieldClosure p) (integerWittPoint p (PrimeFieldClosure p) fun l => eval ω (stageCoordinatePolynomial2 (Fintype.equivFin ι) ρ u i l))
         (indicatorWeight2 (stageSlots2 κ i)) (0 + x * N) := by
     intro ω hω
-    let g₀ : ι → Fin (homogeneous_vanish_of_generic ι n s k + 1) := fun m =>
+    let g₀ : ι → Fin (gridIndexBound ι n s k + 1) := fun m =>
       ⟨(ω (Fintype.equivFin ι m)).toNat, Nat.lt_succ_of_le (Int.toNat_le.2 (hω _).2)⟩
     let g : ι → Fin (b_le_T2 ι n s k + 1) := extendGridIndex2 g₀
     have hg : ∀ m, (g m : ℤ) = ω (Fintype.equivFin ι m) := fun m => Int.toNat_of_nonneg (hω _).1

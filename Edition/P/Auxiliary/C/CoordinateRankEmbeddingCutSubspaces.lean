@@ -50,7 +50,7 @@ variable {F} {C R : Type} {r : TaggedMatrixRank C R} {colMap : F.C → C} {fr : 
 
 def IsCoordinateSubspace (colMap : F.C → C) (fr : F.R → R) {c₀ : C} {t₀ : R} (W : UnitIntervalModel ρ c₀ t₀)
     (U : W.N.Sub Unit) : Prop :=
-  U = ⊥ ∨ U = ⊤ ∨ ∃ u τ, IsCoordinateColumn F u ∧ IsCoordinateRow F τ ∧ U = commutant_bound_of_pow_sub W (colMap u) ∧ U = nsmul_eq_zero_of_mem_kernel W (fr τ)
+  U = ⊥ ∨ U = ⊤ ∨ ∃ u τ, IsCoordinateColumn F u ∧ IsCoordinateRow F τ ∧ U = columnRead W (colMap u) ∧ U = rowRead W (fr τ)
 
 theorem gaussian_tail_zero_eq_zero_or_one (b : ℝ) : gaussianTail 0 b = 0 ∨ gaussianTail 0 b = 1 := by
   unfold gaussianTail
@@ -66,13 +66,13 @@ theorem one_eq_exp (b : Tag F.R) (a : Tag F.C) : r.one2 (b.map fr) (a.map colMap
   congrArg _ (E.tag_compat (fun _ : Unit => b) (fun _ : Unit => a) 1)
 
 theorem dim_sigma_col_read_eq_rank {a : ι → F.C} (ha : ∀ i, IsCoordinateColumn F (a i)) (q : Matrix μ ι ℚ) :
-    FiniteRankModel.size2 (M := W.N) (span2 q fun i => commutant_bound_of_pow_sub W (colMap (a i))) =
+    FiniteRankModel.size2 (M := W.N) (span2 q fun i => columnRead W (colMap (a i))) =
       F.r.N (level2 0 fun _ => F.pr PartitionPath.zeroPath) (level2 0 a) q := by
   rw [Congruence2.dim_sigma_col_read_eq_rank (W := W) (fun i => E.column_mem _ (ha i)) q]
   exact congrArg _ (E.tag_compat (level2 0 fun _ => F.pr PartitionPath.zeroPath) (level2 0 a) q)
 
 theorem dim_jump_row_read_eq_rank [DecidableEq μ] {b : κ → F.R} (hb : ∀ k, IsCoordinateRow F (b k)) (p : Matrix κ μ ℚ) :
-    FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => nsmul_eq_zero_of_mem_kernel W (fr (b k))) =
+    FiniteRankModel.size2 (M := W.N) (matrixComapInf p fun k => rowRead W (fr (b k))) =
       Fintype.card μ - F.r.N (level2 0 b) (level2 0 fun _ => F.pc PartitionPath.zeroPath) p := by
   rw [Congruence2.dim_jump_row_read_eq_rank (W := W) (fun k => E.row_mem _ (hb k)) p, ← rank_one_top_path_eq_card F μ]
   exact congrArg₂ (fun s t : ℝ≥0 => (s : ℝ) - t)
@@ -123,8 +123,8 @@ variable {W : UnitIntervalModel ρ (colMap (F.pc PartitionPath.zeroPath)) (fr (F
 
 theorem exists_column_sum_representation {U : ι → W.N.Sub Unit} (hU : ∀ i, IsCoordinateSubspace colMap fr W (U i)) (q : Matrix μ ι ℚ) :
     ∃ (a : ι → F.C) (q' : Matrix μ ι ℚ), (∀ i, IsCoordinateColumn F (a i)) ∧
-      span2 q U = span2 q' fun i => commutant_bound_of_pow_sub W (colMap (a i)) := by
-  have : ∀ i, ∃ u v, IsCoordinateColumn F u ∧ mapVector (fun m => q m i) (U i) = mapVector v (commutant_bound_of_pow_sub W (colMap u)) := fun i => by
+      span2 q U = span2 q' fun i => columnRead W (colMap (a i)) := by
+  have : ∀ i, ∃ u v, IsCoordinateColumn F u ∧ mapVector (fun m => q m i) (U i) = mapVector v (columnRead W (colMap u)) := fun i => by
     rcases hU i with h | h | ⟨u, -, hu, -, h, -⟩
     · exact ⟨_, 0, .inl rfl, by rw [h, mapVector, SubmoduleModel.Sub.map_bot2]; exact (SubmoduleModel.Sub.map_zero2 _).symm⟩
     · exact ⟨_, _, .inl rfl, by rw [h, col_read_base_eq_top]⟩
@@ -134,9 +134,9 @@ theorem exists_column_sum_representation {U : ι → W.N.Sub Unit} (hU : ∀ i, 
 
 theorem exists_row_preimage_representation {K : κ → W.N.Sub Unit} (hK : ∀ k, IsCoordinateSubspace colMap fr W (K k)) (p : Matrix κ μ ℚ) :
     ∃ (b : κ → F.R) (p' : Matrix κ μ ℚ), (∀ k, IsCoordinateRow F (b k)) ∧
-      matrixComapInf p K = matrixComapInf p' fun k => nsmul_eq_zero_of_mem_kernel W (fr (b k)) := by
+      matrixComapInf p K = matrixComapInf p' fun k => rowRead W (fr (b k)) := by
   have : ∀ k, ∃ (τ : F.R) (v : μ → ℚ), IsCoordinateRow F τ ∧
-      comap2 (fun _ m => p k m) (K k) = comap2 (fun _ m => v m) (nsmul_eq_zero_of_mem_kernel W (fr τ)) := fun k => by
+      comap2 (fun _ m => p k m) (K k) = comap2 (fun _ m => v m) (rowRead W (fr τ)) := fun k => by
     rcases hK k with h | h | ⟨-, τ, -, hτ, -, h⟩
     · exact ⟨_, _, .inl rfl, by rw [h, row_read_base_eq_bot]⟩
     · exact ⟨_, 0, .inl rfl, by rw [h]; exact (SubmoduleModel.Sub.comap_top2 _).trans (SubmoduleModel.Sub.comap_zero2 _).symm⟩

@@ -63,7 +63,7 @@ private theorem ev_eq_zero_of_mem_relationIdeal (x : (α ⊕ β) ⊕ Bool → Re
     (ev (PrimeFieldClosure p) (fun _ : Option (β ⊕ κ) => D.n) D.auxiliaryPolys)) m = 0
   rw [hcomp, aeval_zero', constantCoeff_eq, h0, map_zero]
 
-private theorem pow_spanBounded_le (b : ℝ) (m : ℕ) : D.span_bounded_elements_eq_top b ^ m ≤ D.span_bounded_elements_eq_top (m * b) := by
+private theorem pow_spanBounded_le (b : ℝ) (m : ℕ) : D.localizedEvalSpace b ^ m ≤ D.localizedEvalSpace (m * b) := by
   induction m with
   | zero =>
     rw [pow_zero, Nat.cast_zero, zero_mul]
@@ -92,7 +92,7 @@ theorem denominator_coeff_zero_eq_zero_of_vanishing (𝒞 : ℕ → Submodule (P
   obtain ⟨-, -, h1⟩ := h𝒞
   have hPowMem := Submodule.pow_mem_pow _ h1 ((D.H + 2) ^ D.len)
   rw [one_pow, mul_pow] at hPowMem
-  have hOneMem : (1 : D.Field) ∈ (𝒞 D.len ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ D.len) * D.span_bounded_elements_eq_top
+  have hOneMem : (1 : D.Field) ∈ (𝒞 D.len ⊔ D.differenceChartEquations) ^ ((D.H + 2) ^ D.len) * D.localizedEvalSpace
       (D.spanLevel D.len) :=
     mul_le_mul' le_rfl ((D.pow_spanBounded_le _ _).trans
         (D.shift_span_mono (by exact_mod_cast D.terminal_power_mul_k_le_stage_bound))) hPowMem

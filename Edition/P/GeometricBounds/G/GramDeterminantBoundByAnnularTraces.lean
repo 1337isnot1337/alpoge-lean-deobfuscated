@@ -569,7 +569,7 @@ theorem frame_bound_of_estimates : GramLowerBoundOfDuality := by
     have hF1Pole : IsMonicPole (2 * g + 1) f1.1 := gram_lower_bound_of_duality.monic_pole_of_two_genus_le hStandardSpan _ hvs _ (by omega)
     have hFProp := hF g (C s) hvs
     set ω := ∑ i, c i • gapDifferential (C s) i with hω
-    have hωc : ∀ a, ω.coeff (scaled_adjoint_product_nonneg (C s) a - 1 : ℤ) = c a := by
+    have hωc : ∀ a, ω.coeff (nthGap (C s) a - 1 : ℤ) = c a := by
       intro a
       rw [hω, HahnSeries.coeff_sum]
       simp only [HahnSeries.coeff_smul, smul_eq_mul, hFProp.1, mul_ite, mul_one, mul_zero,
@@ -583,13 +583,13 @@ theorem frame_bound_of_estimates : GramLowerBoundOfDuality := by
       exact ⟨D, hD⟩
     have hdu := hGram _ g (2 * g) Φ f1 ω hRingProp hPos64 hPhiPole hF1Pole
     obtain ⟨a', hrep⟩ := (hdu.1 hOmegaMem.2).1 D hDiv
-    have hpos : 1 ≤ scaled_adjoint_product_nonneg (C s) b ∧ scaled_adjoint_product_nonneg (C s) b < 2 * g := by
-      have hMemSet : scaled_adjoint_product_nonneg (C s) b ∈ ((C s).order_nonpos_and_gap_encard_eq : Set ℕ) := by rw [← hFProp.2.2.1.2.2]; exact ⟨b, rfl⟩
-      have hmem : scaled_adjoint_product_nonneg (C s) b ∈ (C s).order_nonpos_and_gap_encard_eq := Finset.mem_coe.mp hMemSet
+    have hpos : 1 ≤ nthGap (C s) b ∧ nthGap (C s) b < 2 * g := by
+      have hMemSet : nthGap (C s) b ∈ ((C s).order_nonpos_and_gap_encard_eq : Set ℕ) := by rw [← hFProp.2.2.1.2.2]; exact ⟨b, rfl⟩
+      have hmem : nthGap (C s) b ∈ (C s).order_nonpos_and_gap_encard_eq := Finset.mem_coe.mp hMemSet
       exact hvs.range _ hmem
-    obtain ⟨Q, hQCoeff, hQ⟩ := (hdu.1 hOmegaMem.2).2 a' D (gram_lower_bound_of_duality.lift (C s) (scaled_adjoint_product_nonneg (C s) b)) hrep
-    have hres : ((gram_lower_bound_of_duality.lift (C s) (scaled_adjoint_product_nonneg (C s) b)).1 * ω / Φ.1).coeff (-1) = c b := by
-      rw [gram_lower_bound_of_duality.residue_div_pole_eq_coeff (k := 2 * g) (scaled_adjoint_product_nonneg (C s) b : ℤ) hPhiPole hOmegaMem.1
+    obtain ⟨Q, hQCoeff, hQ⟩ := (hdu.1 hOmegaMem.2).2 a' D (gram_lower_bound_of_duality.lift (C s) (nthGap (C s) b)) hrep
+    have hres : ((gram_lower_bound_of_duality.lift (C s) (nthGap (C s) b)).1 * ω / Φ.1).coeff (-1) = c b := by
+      rw [gram_lower_bound_of_duality.residue_div_pole_eq_coeff (k := 2 * g) (nthGap (C s) b : ℤ) hPhiPole hOmegaMem.1
         (gram_lower_bound_of_duality.lift_sub_shift_coeff_eq_zero hStandardSpan (C s) hvs _), ← hωc b]
     have hCoeffNorm : ‖Q.coeff 0‖ = ‖c b‖ := by rw [hQCoeff, hres, norm_neg]
     have hHBound := hH.2 c Φ a' D (by rw [gram_lower_bound_of_duality.order_of_monic_pole2 hPhiPole]; omega) hrep
@@ -603,7 +603,7 @@ theorem frame_bound_of_estimates : GramLowerBoundOfDuality := by
       rw [(hbij hT).ncard_eq]
       exact (Polynomial.ncard_rootSet_le _ _).trans hMapsTo.le
     have hB' : ∀ T ∈ gram_lower_bound_of_duality.unitWidthAnnulus R, ∀ x ∈ algHomFiber Φ T,
-        ‖x (gram_lower_bound_of_duality.lift (C s) (scaled_adjoint_product_nonneg (C s) b))‖ ≤ B :=
+        ‖x (gram_lower_bound_of_duality.lift (C s) (nthGap (C s) b))‖ ≤ B :=
       fun T hT x hx => hEvalAt p x T hT hx _ hpos.2
     have hNeTop : differentialNormSq Φ a' D ≠ ⊤ := by rw [hHBound]; exact ENNReal.ofReal_ne_top
     have hGramBound := gram_lower_bound_of_duality.trace_const_sq_le_norm_sq Φ a' _ D Q (2 * g) B R (by linarith) hrep.1 hB0 hPos64

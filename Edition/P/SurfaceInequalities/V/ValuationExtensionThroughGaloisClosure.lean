@@ -345,7 +345,7 @@ theorem finite_galois_sup {firstField secondField : IntermediateField ℚ Qbar} 
   obtain ⟨_, _⟩ := h2
   exact ⟨inferInstance, inferInstance⟩
 
-def forall_mem_countable (v : AbsoluteValue Qbar ℝ) (hWitness : IsNonarchimedean v) : ValuationSubring Qbar where
+def valuationSubring (v : AbsoluteValue Qbar ℝ) (hWitness : IsNonarchimedean v) : ValuationSubring Qbar where
   carrier := {a | v a ≤ 1}
   mul_mem' {a b} ha hb := by
     show v (a * b) ≤ 1
@@ -365,7 +365,7 @@ def forall_mem_countable (v : AbsoluteValue Qbar ℝ) (hWitness : IsNonarchimede
       exact inv_le_one_of_one_le₀ (le_of_lt (not_le.mp h))
 
 theorem mem_valuation_ring_iff_le_one (v : AbsoluteValue Qbar ℝ) (hWitness : IsNonarchimedean v) (a : Qbar) :
-    a ∈ forall_mem_countable v hWitness ↔ v a ≤ 1 := Iff.rfl
+    a ∈ valuationSubring v hWitness ↔ v a ≤ 1 := Iff.rfl
 
 theorem exists_aut_matching_valuation_on_subfield (K : Type) [Field K] [CharZero K] [Algebra Qbar K] (K' : Subfield K)
     [IsGalois K' K] (v : AbsoluteValue Qbar ℝ) (hWitness : IsNonarchimedean v) (valSubring8 : ValuationSubring K)
@@ -407,10 +407,10 @@ theorem exists_aut_matching_valuation_on_subfield (K : Type) [Field K] [CharZero
       rw [AlgEquiv.symm_apply_apply]
     rw [h1]; rfl
   let comapSubring : ValuationSubring E := valSubring8.comap (algebraMap E K)
-  let pulledSubring : ValuationSubring E := (forall_mem_countable v hWitness).comap toQBar
+  let pulledSubring : ValuationSubring E := (valuationSubring v hWitness).comap toQBar
   have hconj : ∀ c : fixedFld, algebraMap fixedFld E c ∈ comapSubring ↔ algebraMap fixedFld E c ∈ pulledSubring := by
     intro c
-    show ((c : E) : K) ∈ valSubring8 ↔ toQBar c ∈ forall_mem_countable v hWitness
+    show ((c : E) : K) ∈ valSubring8 ↔ toQBar c ∈ valuationSubring v hWitness
     rw [mem_valuation_ring_iff_le_one, ← hV0 _ (by rw [hAlgMapInv]; exact hMemK c), hAlgMapInv]
   obtain ⟨τ, hτ⟩ := conj comapSubring pulledSubring hconj
   let τ' := (IntermediateField.fixingSubgroupEquiv fixedFld).symm τ
@@ -423,7 +423,7 @@ theorem exists_aut_matching_valuation_on_subfield (K : Type) [Field K] [CharZero
   let y : E := ⟨algebraMap Qbar K a, ⟨a, ha, rfl⟩⟩
   have hy : toQBar y = a := (algebraMap Qbar K).injective (by rw [hAlgMapInv])
   have h2 : y ∈ pulledSubring ↔ v a ≤ 1 := by
-    show toQBar y ∈ forall_mem_countable v hWitness ↔ _
+    show toQBar y ∈ valuationSubring v hWitness ↔ _
     rw [hy, mem_valuation_ring_iff_le_one]
   have h3 : ρ (algebraMap Qbar K a) = ((τ y : E) : K) := by
     rw [← hτ', ← hρ, hres]
@@ -480,7 +480,7 @@ theorem map_mem_iff_of_maps_nonunits {F K : Type*} [Field F] [Field K] (φ : F �
   · exact h3 hf
 
 theorem abv_lt_one_of_mem_nonunits (v : AbsoluteValue Qbar ℝ) (hWitness : IsNonarchimedean v) {a : Qbar}
-    (h : a ∈ (forall_mem_countable v hWitness).nonunits) : v a < 1 := by
+    (h : a ∈ (valuationSubring v hWitness).nonunits) : v a < 1 := by
   rw [mem_nonunits_iff_zero_or_inv, mem_valuation_ring_iff_le_one] at h
   rcases h with rfl | h
   · simp
@@ -575,7 +575,7 @@ theorem valuation_extension_proof : ValuationExtensionStatement := by
     have h2 : 1 < (v a)⁻¹ := (one_lt_inv₀ (v.pos ha0)).mpr ha
     linarith
   refine ⟨V, fun a => ?_, fun f => ?_⟩
-  · exact (valuation_extension_proof.map_mem_iff_of_maps_nonunits (algebraMap Qbar K) (valuation_extension_proof.forall_mem_countable v hWitness) V
+  · exact (valuation_extension_proof.map_mem_iff_of_maps_nonunits (algebraMap Qbar K) (valuation_extension_proof.valuationSubring v hWitness) V
       (fun w hw => hUV (hMapMemU w hw))
       (fun w hw => hVSpec _ (hMapMemN w (valuation_extension_proof.abv_lt_one_of_mem_nonunits v hWitness hw))) a).trans
       (valuation_extension_proof.mem_valuation_ring_iff_le_one v hWitness a)
