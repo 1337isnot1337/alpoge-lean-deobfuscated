@@ -160,6 +160,22 @@ Write $d=[L:\mathbb Q]=|\Gamma|$, also the cardinality of the index set of the i
 4. The interval is $(1,p)$ and the admissibility predicate is equivalent to $7\le p$, $0<\eta<1/4$, $1\le l(1-\eta/4)$ and $l(1+\eta/2)\le p$ (`P.M04735:19-22`, `P.M68397:21-23`, `P.M68397:37-42`).
 5. Base change for every Galois number field, $A$ and integral basis supplies the compatible rational basis, extension and restriction data, density, the norm valuation identity and reduction compatibilities away from the discriminant (`P.M03944:34-51`).
 
+One of the nine is the discretization estimate, the `scaledPartitionFamily` field ([`DiscretizationBound`](../Edition/P/Auxiliary/C/ConeDegreeAndLocalHeightEstimatesPart2.lean#L82-L83)). For an adapted partition path $x$, grid width $\delta>0$, shift $\theta$ and truncation $a$, it says the truncated discretization is finite basic and its degree $D$ is at most $C(\mathrm{norm2}(A.F\,x)+\delta)$.
+
+Its construction is [`discretization_bound_of_step_estimate`](../Edition/P/ZeroEstimates/G/GaussianDiscretizationDegreeBound.lean#L97-L112) (`P.M93616`), assembled at $C=2000$ in [`degree_estimates_with_constant_2000`](../Edition/P/ZeroEstimates/U/UniformAuxiliaryDegreeEstimates.lean#L22-L24).
+
+The truncated discretization is finite basic because its steps are $\top$, $\bot$, or steps of $A.F\,x$ at grid points in a bounded interval ([lines 58-81](../Edition/P/ZeroEstimates/G/GaussianDiscretizationDegreeBound.lean#L58-L81)).
+
+At each height $b$, the negative degree of the step is at most $(3+4\sqrt{m_4})(1+(b/(\lVert x\rVert+\delta))^2)^{-1}$, where $m_4$ is the Gaussian fourth moment.
+
+The top and bottom steps have degree zero. The middle steps use the degree step bound and a Gaussian tail entropy profile bound, and grid rounding moves the height by at most $\delta$ ([lines 83-95](../Edition/P/ZeroEstimates/G/GaussianDiscretizationDegreeBound.lean#L83-L95)).
+
+Integrating that profile over $b$ gives $D\le(3+4\sqrt{m_4})\pi(\lVert x\rVert+\delta)$, since $\int(1+(b/s)^2)^{-1}\,db=\pi s$ for $s>0$.
+
+The fourth moment is $3$ ([lines 21-25](../Edition/P/ZeroEstimates/G/GaussianDiscretizationDegreeBound.lean#L21-L25)), so $\sqrt{m_4}\le2$ and $\pi\le4$ bound the constant by $44$, well under $2000$ ([lines 27-35](../Edition/P/ZeroEstimates/G/GaussianDiscretizationDegreeBound.lean#L27-L35)).
+
+The Gaussian tail entropy profile bound, the profile integral, the degree step bound and the norm identification are cited by statement only.
+
 `P.M66326:24-30` uses fields 1, 2, 3 and 5 to obtain the extension $H$ (`P.M05540:15-38`). For any real $c_0$, `P.M94723:23-64` takes twelve bounds $b_i$ and an integer $m_0$ and sets
 
 $$
@@ -662,7 +678,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The nine remaining extension estimates remain upstream inputs here. The prime supply, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The eight remaining extension estimates remain upstream inputs here. The prime supply, the discretization estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
