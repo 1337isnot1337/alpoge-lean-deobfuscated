@@ -12262,6 +12262,218 @@ Finally w194778 says that the field generated over $k$ by ratios of elements of 
 The applications below assume $U\ne0$ separately or deduce it in positive transcendence degree. If $K=k$, even the empty set of ratios generates $K$ over $k$.
 It is transported through the positive powers and products below.
 
+#### Proof of the weighted lowest-coefficient calculus
+
+The box stability statement w230998 is not a closure property imposed on the definition of a box.
+Its proof is w075181 in [P.M61148 55–103](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61148.lean#L55-L103) ([reading 60–108](../Edition/P/AdditionalResults/C/CoefficientSpacesAndBoxOperations.lean#L60-L108)).
+The proof first establishes a calculus of unique lowest-weight coefficients in P.M09316.
+It then uses the derivative recurrence to lower a box exponent, and the relation between Taylor maps in a field tower to join boxes in disjoint sets of variables.
+The characteristic-zero assumption is used in lowering exponents and comparing Taylor coefficients, not in the product calculation.
+
+##### Induction by adding individual coordinates
+
+The induction lemma v777704 in [P.M09316 8–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L8-L15) ([reading 14–21](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L14-L21)) concerns a predicate $P$ on finitely supported natural-valued exponents.
+Assume $P(\alpha)\Rightarrow P(\alpha+e_i)$ for every $\alpha,i$.
+For each exponent $\delta$, the lemma gives
+$$
+P(\alpha)\Longrightarrow P(\alpha+\delta)
+$$
+for arbitrary $\alpha$.
+The proof uses linear induction on finitely supported functions.
+For $\delta=0$ the implication is unchanged.
+For $\delta=f+g$, apply the implication for $f$ at $\alpha$ and the implication for $g$ at $\alpha+f$.
+Associativity identifies the resulting index with $\alpha+(f+g)$.
+For a single coordinate $ne_i$ the proof inducts on the natural number $n$.
+The zero case is again unchanged, and the successor case uses the original one-coordinate implication at $\alpha+ne_i$.
+This does not require the variable index type to be finite.
+The result is used twice below, with different predicates: backward existence of a lowest term under differentiation, and forward equality of Taylor coefficients.
+
+##### Multiplication of two unique lowest-weight coefficients
+
+For a natural weight function $\omega$ on the variables put
+$$
+W_\omega(\alpha)=\sum_i\alpha_i\omega_i.
+$$
+The sum is finite because $\alpha$ is finitely supported.
+The predicate w449706 in [P.M09316 17–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L17-L21) ([reading 23–27](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L23-L27)) is
+$$
+L_\omega(s,\gamma)\quad\Longleftrightarrow\quad
+[\gamma]s\ne0\ \land\
+\forall\delta\ne\gamma,\ [\delta]s\ne0\Rightarrow
+W_\omega(\gamma)<W_\omega(\delta).
+$$
+In particular if $[\delta]s\ne0$, then $W_\omega(\gamma)\le W_\omega(\delta)$, whether or not $\delta=\gamma$.
+This is w449706.le.
+The constant lemma w897811 gives $L_\omega(C(c),0)$ for $c\ne0$.
+The coefficient at zero is $c$, and every coefficient at a nonzero index vanishes.
+Positivity of the weights is not required for either of these elementary statements.
+
+The multiplication lemma w449706.mul in [P.M09316 22–36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L22-L36) ([reading 28–42](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L28-L42)) assumes $L_\omega(s,\gamma)$ and $L_\omega(t,\eta)$.
+For any pair of exponents $(\alpha,\beta)$ with nonzero product $[\alpha]s[\beta]t$, the weak weight inequalities give
+$$
+W_\omega(\gamma)\le W_\omega(\alpha),\qquad
+W_\omega(\eta)\le W_\omega(\beta).
+$$
+If the pair is not $(\gamma,\eta)$, at least one inequality is strict.
+The source splits into the case $\alpha=\gamma$ and its complement; in the first case $\beta\ne\eta$ and in the second the first inequality is strict.
+Since weight is additive on exponents, in either case
+$$
+W_\omega(\gamma+\eta)<W_\omega(\alpha+\beta).
+$$
+Consider the coefficient convolution at $\gamma+\eta$.
+The pair $(\gamma,\eta)$ belongs to its finite antidiagonal.
+Every other pair on that antidiagonal has zero product of coefficients, since a nonzero product would give the displayed strict inequality with the same exponent on both sides.
+Thus the sum is exactly
+$$
+[\gamma+\eta](st)=[\gamma]s[\eta]t\ne0.
+$$
+Now let $\delta\ne\gamma+\eta$ have a nonzero coefficient in $st$.
+A finite sum of products can be nonzero only if some term is nonzero.
+Choose a pair $(\alpha,\beta)$ in the antidiagonal of $\delta$ with nonzero coefficient product.
+That pair cannot be $(\gamma,\eta)$, by the inequality of the exponents.
+The strict weight comparison gives $W_\omega(\gamma+\eta)<W_\omega(\delta)$.
+This establishes $L_\omega(st,\gamma+\eta)$.
+The argument does not presume that a nonzero coefficient is produced by a unique nonzero term at every exponent; uniqueness of the contributing pair is proved only at the designated minimum.
+
+##### Lowering an exponent by the Taylor derivative recurrence
+
+The shift lemma w449706.w107538 in [P.M09316 37–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L37-L40) ([reading 43–46](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L43-L46)) assumes characteristic zero and a coefficient identity
+$$
+[\alpha]t=(\alpha_i+1)[\alpha+e_i]s
+$$
+for every $\alpha$.
+If $L_\omega(s,\gamma+e_i)$, the coefficient of $t$ at $\gamma$ is nonzero: both $\gamma_i+1$ and the designated coefficient of $s$ are nonzero.
+For an exponent $\delta\ne\gamma$ with $[\delta]t\ne0$, the coefficient of $s$ at $\delta+e_i$ is nonzero.
+Cancellation of the same added exponent shows $\delta+e_i\ne\gamma+e_i$.
+The strict weight inequality for $s$ therefore reads
+$$
+W_\omega(\gamma)+\omega_i<W_\omega(\delta)+\omega_i.
+$$
+Cancel the common weight $\omega_i$ to get the required strict inequality for $t$.
+Thus $L_\omega(t,\gamma)$.
+
+The lowering theorem low in [P.M09316 41–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L41-L44) ([reading 47–50](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L47-L50)) assumes a set $S$ of series with the following closure property:
+for each $s\in S$ and each coordinate $i$, there exists $t\in S$ satisfying the coefficient identity of the shift lemma.
+If $\gamma\le\gamma'$ coordinatewise, write $\gamma'=\gamma+\delta$.
+Use the first induction lemma with the predicate
+$$
+P(\alpha)=
+\left(\exists s\in S,\ L_\omega(s,\alpha)\right)
+\Longrightarrow
+\left(\exists t\in S,\ L_\omega(t,\gamma)\right).
+$$
+The initial implication at $\alpha=\gamma$ is the identity.
+For the successor implication, take a witness at $\alpha+e_i$.
+The closure hypothesis and the shift lemma produce a witness in the same set at $\alpha$.
+Apply the preceding implication $P(\alpha)$.
+Induction by adding $\delta$ yields $P(\gamma')$.
+Hence existence of a lowest-weight witness at $\gamma'$ implies existence at $\gamma$ without changing the weight function.
+This is a statement about a derivative-stable set of series; it does not assert that a single unchanged series has two different unique lowest terms.
+
+##### Copying a lowest term into a larger set of coordinates
+
+The lemma w449706.v602423 in [P.M09316 45–56](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L45-L56) ([reading 51–62](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L51-L62)) transfers $L_\omega(s,\gamma)$ along an injection $e:\sigma\hookrightarrow\sigma'$.
+Write $e_*\alpha$ for the embedded exponent, which is zero outside the image of $e$.
+Let $M>0$ and let the new weight function satisfy $\omega'(e(i))=M\omega(i)$.
+Assume that a new series $t$ satisfies
+$$
+[e_*\alpha]t=[\alpha]s
+$$
+for every old exponent $\alpha$.
+There is also a hypothesis on all new-coordinate terms: whenever $a\notin e(\sigma)$, $\beta_a\ne0$ and $[\beta]t\ne0$,
+$$
+MW_\omega(\gamma)<\omega'(a).
+$$
+The conclusion is $L_{\omega'}(t,e_*\gamma)$.
+The proof first calculates
+$$
+W_{\omega'}(e_*\alpha)=MW_\omega(\alpha)
+$$
+by summing over the embedded support and substituting the weight identity.
+The designated coefficient of $t$ is the nonzero coefficient of $s$.
+Take any different exponent $\beta$ of $t$ with nonzero coefficient.
+If the support of $\beta$ is contained in the image of $e$, it can be written as $e_*\alpha$ for its restriction to the old coordinates.
+Then $\alpha\ne\gamma$, and the equality of coefficients transfers nonzeroness to $s$.
+The old strict weight inequality remains strict after multiplying by positive $M$.
+If the support is not contained in the image, choose a coordinate $a$ outside the image where $\beta_a\ne0$.
+The new-coordinate hypothesis gives strict inequality from the weight of $e_*\gamma$ to $\omega'(a)$.
+Since the exponents and weights are nonnegative integers and $\beta_a\ge1$, we have $\omega'(a)\le W_{\omega'}(\beta)$.
+This proves the required strict inequality in the second case.
+The hypothesis permits terms involving new coordinates; they need not all vanish if their weights are large enough.
+
+##### Comparing Taylor coefficients after extending the coefficient field
+
+The compatibility theorem v387518 in [P.M09316 57–66](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L57-L66) ([reading 63–72](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L63-L72)) compares Taylor maps on fields $K,L$.
+Let $\phi:K\to L$ be a ring map, $e:\sigma\hookrightarrow\sigma'$ the coordinate injection, and $\tau,\tau'$ the two Taylor maps with identity constant coefficients.
+Suppose their derivation families satisfy the coefficient recurrences, and the derivatives agree under $\phi$ in the embedded coordinates:
+$$
+D'_{e(i)}(\phi f)=\phi(D_i f).
+$$
+With characteristic zero of $L$, the theorem proves
+$$
+[e_*\alpha]\tau'(\phi f)=\phi([\alpha]\tau(f))
+$$
+for every $\alpha,f$.
+Apply v777704 to the predicate that this equality holds for all $f$ at exponent $\alpha$.
+At zero, the coefficient identities reduce both sides to $\phi f$.
+For the successor at coordinate $i$, use the recurrence for $\tau'$ at $e_*\alpha$ and input $\phi f$:
+$$
+[e_*\alpha]\tau'(D'_{e(i)}(\phi f))
+=(\alpha_i+1)[e_*\alpha+e_{e(i)}]\tau'(\phi f).
+$$
+The coefficient at $e(i)$ of $e_*\alpha$ is $\alpha_i$.
+By the compatibility of derivatives the left side is $[e_*\alpha]\tau'(\phi(D_i f))$.
+The induction hypothesis for the input $D_i f$ makes this $\phi([\alpha]\tau(D_i f))$.
+Apply the old recurrence, and use preservation of sums, products and natural-number scalars by $\phi$, to rewrite it as
+$$
+(\alpha_i+1)\phi([\alpha+e_i]\tau(f)).
+$$
+The common factor $\alpha_i+1$ is nonzero in $L$ and can be cancelled.
+The embedded exponent of $\alpha+e_i$ is $e_*\alpha+e_{e(i)}$, so this is the desired next equality.
+The coefficient comparison is only for exponents supported on the embedded coordinates.
+No equality of entire series with different variable types is asserted.
+
+The vanishing lemma w684590 in [P.M09316 67–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L67-L70) ([reading 73–76](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L73-L76)) concerns a series with zero derivative in coordinate $i$, expressed by
+$$
+0=(\alpha_i+1)[\alpha+e_i]s.
+$$
+If $\gamma_i\ne0$, write $\gamma=\delta+e_i$ using the coordinatewise order.
+The coefficient identity at $\delta$ and cancellation in characteristic zero give $[\gamma]s=0$.
+It will exclude all new-coordinate terms in the lifted series from the lower field.
+
+##### Agreement of two derivations on a transcendence basis
+
+The theorem w833574 in [P.M09316 71–91](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09316.lean#L71-L91) ([reading 77–97](../Edition/P/AdditionalResults/L/LowestWeightPowerSeriesTerms.lean#L77-L97)) supplies the derivative compatibility required above.
+Let $k\subseteq K\subseteq L$ in characteristic zero and let $t_i$ be a transcendence basis of $K/k$.
+Suppose $D:K\to K$ and $D':L\to L$ are $k$-derivations and agree on the images of all $t_i$.
+Form the difference derivation with values in $L$:
+$$
+\Delta(c)=D'(\operatorname{algebraMap}_{K,L}(c))-
+\operatorname{algebraMap}_{K,L}(D(c)).
+$$
+Both maps have the required Leibniz rule for the $K$-module structure of $L$, so their difference is a derivation.
+First prove $\Delta=0$ on the intermediate field $A=k(t_i)$ by induction on field adjoin.
+The generating coordinates have zero difference by hypothesis, and the base scalars have zero derivative.
+Addition preserves zero by additivity.
+Multiplication preserves zero by the Leibniz rule.
+Inversion preserves zero by the inverse derivative rule, including zero with totalized inversion.
+This proves the vanishing on $A$.
+
+For a polynomial $p\in A[T]$ and $c\in K$, polynomial induction proves
+$$
+\Delta(p(c))=p'(c)\Delta(c).
+$$
+For a monomial the derivative of the coefficient is zero by the vanishing on $A$.
+The derivative of the power is the ordinary natural-power Leibniz formula.
+The polynomial addition case follows from additivity of evaluation and of the derivative.
+Since the tuple $t_i$ is a transcendence basis, $K/A$ is algebraic.
+Take $p$ to be the minimal polynomial of $c$ over $A$.
+The left side is $\Delta(0)=0$.
+Characteristic zero of $A$ implies separability of $c$ over $A$, so $p'(c)\ne0$.
+The nonzero scalar action on $L$ allows cancellation and gives $\Delta(c)=0$.
+This proves agreement on all elements of $K$, not only on the rational function subfield.
+The use of separability is essential to this extension argument.
+
 #### Elementary bounds and stability under products
 
 The integer estimate w914628 is proved in [P.M08380, lines 10–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M08380.lean#L10-L19).
