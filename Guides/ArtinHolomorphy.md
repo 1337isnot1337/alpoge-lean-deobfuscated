@@ -50,6 +50,119 @@ $$
 \prod_v P_v((Nv)^{-s})^{-1}=\exp\mathcal L(\chi_\rho,s).
 $$
 
+### Proof trace: a Frobenius lift becomes the Euler product
+
+This subsection follows four `project-zeros` modules in order: `P.M30947`
+constructs one valid local factor, `P.M43301` shows that the pair average does
+not depend on the construction, `P.M41335` exponentiates the trace series for a
+single finite-order operator, and `P.M81545` assembles those local identities
+into the Euler product on $\Re s>1$. Definitions such as the Euler-factor
+predicate and the pair average are imported from `P.M82919`; the theorems below
+are proved in the modules named.
+
+[Local factor existence](../Edition/P/Zeta/L/LocalFactorExistence.lean#L21-L23)
+(`P.M30947 16–18`, `w499763`) proves that, for $\rho$ a finite-dimensional
+complex representation of $\operatorname{Gal}(L/K)$ with $L/K$ Galois and a
+finite prime $v$ of $K$, some $P$ satisfies the Euler-factor predicate
+`w969198`. The proof first establishes invariance of $\mathcal O_L$ over
+$\mathcal O_K$, then obtains a prime $Q$ of $\mathcal O_L$ lying over $v$ by
+`Ideal.exists_ideal_over_maximal_of_isIntegral`; $Q\ne\bot$ and finiteness of
+$\mathcal O_L/Q$ are recorded before an arithmetic Frobenius lift is chosen
+([the prime above $v$](../Edition/P/Zeta/L/LocalFactorExistence.lean#L41-L53),
+`P.M30947 36–48`). Next, `IsArithFrobAt.exists_of_isInvariant` supplies
+$\sigma\in\operatorname{Gal}(L/K)$ acting modulo $Q$ as the $(Nv)$-power map,
+and `hσ.mem_stabilizer` gives $\sigma\bullet Q=Q$
+([the stabilized lift](../Edition/P/Zeta/L/LocalFactorExistence.lean#L53-L59),
+`P.M30947 48–54`).
+
+Stabilization is what makes the restriction possible. For
+$g\in I_Q$ and $y\in\mathcal O_L$, the proof uses
+$g\bullet(\sigma\bullet y)-\sigma\bullet y\in\sigma\bullet Q=Q$ and rewrites
+membership in the pointwise-smul ideal to obtain
+$\sigma^{-1}g\sigma\in I_Q$
+([conjugation preserves inertia](../Edition/P/Zeta/L/LocalFactorExistence.lean#L60-L66),
+`P.M30947 55–61`). If $x\in V^{I_Q}$ then
+$\rho(\sigma^{-1}g\sigma)x=x$, and the group identity
+$g\sigma=\sigma(\sigma^{-1}g\sigma)$ gives
+$\rho(g)(\rho(\sigma)x)=\rho(\sigma)x$; hence $\rho(\sigma)$ restricts to
+$A$ on $V^{I_Q}$, and $P(z)=\det(1-zA)$ is returned, with the two predicate
+components closed by `rfl`
+([the restricted operator](../Edition/P/Zeta/L/LocalFactorExistence.lean#L67-L77),
+`P.M30947 62–72`).
+
+The independence of the lift is proved in `P.M43301`. For a Frobenius lift
+$\sigma$ at $Q$, [power congruences are inertia cosets](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L58-L77)
+(`P.M43301 52–71`, `w422467`): $g$ acts modulo $Q$ as the $(Nv)^j$ power iff
+$g(\sigma^j)^{-1}\in I_Q$, where the forward direction subtracts the congruence
+for $\sigma^j$ (`w714757`, proved by induction in the same module) from the
+congruence for $g$. The trace is conjugation-invariant
+([`w982732`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L88-L94),
+`P.M43301 82–88`). For one fixed valid $(Q,\sigma,A)$,
+[the congruence-set sum](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L96-L104)
+(`P.M43301 90–98`, `w444526`) is the sum over $h\in I_Q$ of
+$\chi_\rho(h\sigma^j)$. Writing $S=\sum_{h\in I_Q}\rho(h)$, the proof shows
+$S$ maps $V$ into $V^{I_Q}$ and acts as $|I_Q|$ times the identity there
+([the inertia projector](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L129-L142),
+`P.M43301 123–136`); cyclicity of trace then collapses the sum to
+$|I_Q|\operatorname{tr}(A^j)$
+([the trace collapse](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L143-L165),
+`P.M43301 137–159`).
+
+Now let $(Q',g)$ range over all pairs in the average $b_{v,j}(\chi_\rho)$.
+Galois transitivity gives $\tau$ with $\tau\bullet Q=Q'$
+([transitivity at $v$](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L174-L193),
+`P.M43301 168–187`), and conjugation
+$g\mapsto\tau^{-1}g\tau$ identifies the congruence set at $Q'$ with that at
+$Q$ while preserving $\chi_\rho$ and cardinality
+([uniform fibers by conjugation](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L208-L224),
+`P.M43301 202–218`). Thus every nonempty fiber has the same sum
+$n\operatorname{tr}(A^j)$ and the same cardinality $n$, so the uniform-fiber
+lemma (`w908842`, `P.M43301 14–27`) yields
+$b_{v,j}(\chi_\rho)=\operatorname{tr}(A^j)$ for $j\ge1$ and for every valid
+choice: this is `w236791`
+([the average identity](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L167-L172),
+`P.M43301 161–166`). Note the hypothesis is $1\le j$; the $j=0$ term is not
+part of the logarithmic series.
+
+For a single operator of finite order, `P.M41335` proves the power-series
+identity. If $A^n=1$ with $n\ge1$ and $|z|<1$, there is $w$ with
+$\sum_{j\ge0}\operatorname{tr}(A^{j+1})z^{j+1}/(j+1)=w$ (as a `HasSum`) and
+$\exp w=(\det(1-zA))^{-1}$
+([the trace-log identity](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L38-L41),
+`P.M41335 32–35`, `w377328`). The polynomial $X^n-1$ is separable, hence $A$ is
+semisimple
+([semisimplicity](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L44-L48),
+`P.M41335 38–42`); on an eigenbasis every eigenvalue $d_i$ satisfies
+$|d_i|=1$, so $|zd_i|<1$, $1-zd_i\ne0$,
+$\operatorname{tr}(A^k)=\sum_i d_i^k$, and
+$\det(1-zA)=\prod_i(1-zd_i)$
+([eigenvalues, traces, determinant](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L66-L83),
+`P.M41335 60–77`). Mathlib's Taylor series for $-\log(1-\cdot)$ and
+$\exp(-\log t)=t^{-1}$ for $t\ne0$ finish the analytic identity
+([logarithm to determinant](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L84-L93),
+`P.M41335 78–87`).
+
+Finally `P.M81545` applies this at $z=(Nv)^{-s}$, where $\Re s>1$ gives
+$|z|<1$ because $Nv\ge2$
+([norm powers in the disc](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L34-L41),
+`P.M81545 28–35`). Its theorem `w434123` assumes a valid family $P_v$ for all
+$v$ and proves
+$\prod_v P_v((Nv)^{-s})^{-1}=\exp\mathcal L(\chi_\rho,s)$ as a `HasProd`
+([the assembled product](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L47-L53),
+`P.M81545 41–47`). Choosing the data $(Q_v,\sigma_v,A_v)$ for every $v$, the
+proof gets $A_v^{\operatorname{ord}\sigma_v}=1$ from
+$\rho(\sigma_v^k)$ on inertia invariants
+([finite order of $A_v$](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L65-L70),
+`P.M81545 59–64`), applies `w377328` with $n=\operatorname{ord}\sigma_v$, and
+rewrites each logarithmic term by `w236791` at $j+1$ together with
+`Complex.cpow_nat_mul`
+([local term identification](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L71-L79),
+`P.M81545 65–73`). What remains outside this module is the imported
+summability of the log terms and the product-of-exponentials lemma used in
+the last two lines
+([assembly](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L80-L82),
+`P.M81545 74–76`); the local exponentiation itself is proved above.
+
 ### Regrouping the logarithmic weights
 
 A prime $w$ above a rational prime $v$ determines $v$ by contraction.
@@ -140,6 +253,78 @@ The correction at zero comes from $s^{e_i}$. `P.M29129 127–133` establishes $B
 Concretely, $A$ and $B$ are the multiplicities of the $+1$ and $-1$ eigenspaces for $\tau$ on the induced representation, and every globally invariant vector lies in the first.
 `P.M29129 148–177` carries out the sign calculation.
 
+### Proof trace: orders off the critical line
+
+**1. Nonvanishing of $\Xi_i$ (`P.M73415`).** The theorem `w685711`
+([statement](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L30-L37), `P.M73415 18–25`) is conditional in an essential
+way: its hypotheses include the analytic-continuation and realization packages `hH`/`hR`, the Dedekind completion package
+`w512847`, the right-half-plane estimate `w051453`, and the induced-power-sum identity `w572634`. None of these is proved in
+`P.M73415`; what is proved there is the deduction of $\Xi(s)\ne0$ for $\Re s\ne1/2$ from them. Inside the proof,
+$\psi^{\mathrm{card}\,H}=1$, hence $n=\operatorname{ord}\psi>0$ ([finite
+order](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L40-L44), `P.M73415 28–32`). For every $j$, the imported
+`w201118` supplies an entire $F_j$ for $\psi^j$ and the imported `w112399` supplies its completed factor $\Xi_j$ with gamma
+exponents $a_j,b_j$ ([all powers at once](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L45-L48), `P.M73415 33–36`).
+The field $M'$, the Dedekind Euler formula, and the place counts come from the imported realization lemma, the completion
+package at $M'$, and finally the off-line nonvanishing `hnz`, whose input is exactly the ERH-guide right-half-plane estimate
+passed in as `w051453` ([realization and nonvanishing inputs](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L49-L52),
+`P.M73415 37–40`); this is where the completion/nonvanishing hypotheses enter, and they are not discharged in this module.
+
+The grouping over the cycle is then checked explicitly. By the assumed power sum (not a proof in this file),
+$\sum_{j<n}\operatorname{Ind}\psi^j= \operatorname{Ind}_{\ker\psi}1$ ([the character
+sum](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L53-L55), `P.M73415 41–43`). Only $j=0$ is trivial, by
+`pow_ne_one_of_lt_orderOf`, so $\sum_{j<n}e^{(j)}=1$ ([the trivial-index
+sum](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L56-L61), `P.M73415 44–49`). Casting the imported $a_j,b_j$
+identities to $\mathbb C$ and using the character sum gives $\sum a_j=r_1(M')+r_2(M')$ and $\sum b_j=r_2(M')$ ([place-count
+sums](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L62-L72), `P.M73415 50–60`). Hence, for $\Re z>1$,
+logarithmic-series linearity turns $\prod_{j<n}\Xi_j(z)$ into $z(z-1)\Gamma_{\mathbb R}(z)^{r_1}\Gamma_{\mathbb C}(z)^{r_2}
+\zeta_{M'}(z)$, using $\Gamma_{\mathbb R}(z)\Gamma_{\mathbb R}(z+1)$ recombination ([the product
+identity](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L73-L92), `P.M73415 61–80`). Multiplying by the discriminant
+factor $\exp(\log|\operatorname{disc}M'|\cdot z/2)$ — legitimate since the discriminant is nonzero — and extending by
+analyticity from $z=2$ identifies the product with the completed Dedekind zeta function supplied by the completion package
+([discriminant factor and analytic continuation](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L93-L116),
+`P.M73415 81–104`). If the product vanished at $s$ with $\Re s\ne1/2$, the completed zeta would too, contradicting `hnz`; the index
+$r\equiv1\pmod n$ lies in the range, satisfies $\psi^r=\psi$ even when $n=1$, has $a_r=a$, $b_r=b$, and analyticity
+identifies $\Xi$ with that factor, so $\Xi(s)\ne0$ ([extracting the $\psi$
+factor](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L117-L142), `P.M73415 105–130`).
+
+**2. Exact orders of $F_i$ (`P.M02924`).** The theorem `w074658` ([statement and
+formula](../Edition/P/Zeta/R/ReciprocalGammaZeroOrders.lean#L93-L99), `P.M02924 88–94`) is proved in this module: assuming
+$\Xi$ entire, $F$ entire and nonzero for $\Re s>1$, $\Xi(s)=s^e\Gamma_{\mathbb R}(s)^a \Gamma_{\mathbb R}(s+1)^bF(s)$ for
+$\Re s>0$, and $\Xi(z)\ne0$, it concludes $\operatorname{ord}_zF$ is the $a$-indicator of nonpositive even integers plus the
+$b$-indicator of negative odd integers minus the $e$-indicator of $0$. The reciprocal-gamma helpers proved just above give
+order $1$ exactly at the shifted nonpositive even points and order $0$ elsewhere ([reciprocal gamma
+orders](../Edition/P/Zeta/R/ReciprocalGammaZeroOrders.lean#L47-L84), `P.M02924 42–79`). The proof multiplies $\Xi$ by inverse
+gamma powers, identifies the result with $s^eF(s)$ by analyticity at $1$ (the gamma factors are nonzero for positive real
+part), and adds orders ([the order equation](../Edition/P/Zeta/R/ReciprocalGammaZeroOrders.lean#L103-L119),
+`P.M02924 98–114`). The three local orders are then: $\Xi$ has order $0$ at $z$; $(\Gamma_{\mathbb R})^{-1}$ contributes $1$ exactly at
+nonpositive even $z$ and $(\Gamma_{\mathbb R}(\cdot+1))^{-1}$ exactly at negative odd $z$. The factor $s^e$ contributes $e$ exactly at $0$.
+Finiteness of $\operatorname{ord}_zF$ follows because a top order would contradict the `WithTop` order equation, and
+cast/`omega` arithmetic gives the formula ([order additivity](../Edition/P/Zeta/R/ReciprocalGammaZeroOrders.lean#L120-L151),
+`P.M02924 115–146`). In particular, at $z=0$ (the even case $n=0$) the order is $a-e$. At a negative even integer
+the order is $a$, and at a negative odd integer it is $b$. At every other point with $\Xi(z)\ne0$ it is $0$.
+
+**3. The signs $B\ge0$, $A\ge m$, and $N(z)\ge0$ (`P.M29129 123–177`).** This is a calculation inside the proof of `w991658`,
+not a standalone theorem. Averaging $\chi$ against the trivial character gives $\sum_i n_ie_i=m$, where
+$e_i=\mathtt{w684373}(\psi_i)$ ([the average](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L135-L138),
+`P.M29129 123–126`), using `w210161`, proved earlier in the same module
+([`w210161`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L43-L54), `P.M29129 31–42`). The half-sums are converted
+by `w935115` (also proved there) to $(\sum n_ia_i:\mathbb C)=(\chi(1)+\chi(\tau))/2$ and $(\sum n_ib_i:\mathbb
+C)=(\chi(1)-\chi(\tau))/2$ ([the half-sum lemma](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L56-L65),
+`P.M29129 44–53`). The two real inequalities behind the signs are *called*, not proved in `P.M29129`: `w961033` applied to the
+positivity-compatible $\chi$ (`hpos`) and $\tau^2=1$ gives $0\le\Re((\chi(1)-\chi(\tau))/2)$ and
+$0\le\Re((\chi(1)+\chi(\tau))/2-|G|^{-1}\sum_g\chi(g))$; that lemma is proved in its own `project-zeros` module
+([`w961033`](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L86), `P.M14354 78–80`). No eigenspace is constructed in
+`P.M29129`; the $\pm1$-eigenspace reading is the representation-theoretic gloss of these two half-trace quantities. Since
+$m=|G|^{-1}\sum_g\chi(g)$, the cast lemma `w113187` (`P.M29129 24–29`) turns them into the integer inequalities $B:=\sum
+n_ib_i\ge0$ and $A-m:=\sum n_ia_i-m\ge0$ ([the sign bounds](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L139-L145),
+`P.M29129 127–133`). Off the line, applying step 2 to each $F_i$ and collecting by indicators gives
+$N(z)=I_{\mathrm{even}}(z)A+I_{\mathrm{odd}}(z)B-I_0(z)m$ ([indicator
+form](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L160-L169), `P.M29129 148–157`), which is a sum of nonnegative
+terms $I_{\mathrm{even}}(A-m)+I_{\mathrm{odd}}B+(I_{\mathrm{even}}-I_0)m$ because $I_0\le I_{\mathrm{even}}$ (as
+$0=-2\cdot0$) and $m\ge0$; `nlinarith` closes it ([nonnegativity off the
+line](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L171-L189), `P.M29129 159–177`). In particular $A\ge m$ is
+exactly what absorbs the $s^{e_i}$ correction at $0$.
+
 ## On the critical line
 
 Set $z_\gamma=1/2+i\gamma$.
@@ -182,6 +367,74 @@ This is `w959766`. Its proof needs an additional arithmetic estimate beyond the 
    `P.M71019 55–81` chooses the shift and `P.M71019 139–149` compares the resulting lower and upper bounds to reach a contradiction.
 
 Two error terms are controlled by the same sum of squared norms. `P.M35945 16–21` bounds the integral from the pole term below, while `P.M99978 130–133` bounds the damped prime sum above by the sum with small primes omitted plus this kind of error. [Passage 3](#passage-3--how-the-two-errors-depend-on-the-same-quantity) explains the two errors, the approximation bounds and the inputs to `w314569`.
+
+#### Proof trace: the central value and the failed-positivity package
+
+This trace covers only the two inputs named in items 1 and 3 above: how $\sum_\sigma\theta_0(\sigma)=0$ is obtained, and how
+the bounded test package in `P.M90937` is assembled from its called lemmas. The later contradiction argument itself is not
+repeated here.
+
+**The central value (`P.M29129 104–122`).** Inside `w991658`, the record $D$ is obtained first, followed by the entire factor
+$w459039$ for the trivial induced character ($\top$, $1$) from the imported `w201118` ([the trivial
+factor](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L116-L121), `P.M29129 104–109`). The bridge `v490586` for
+$(\top,1)$, with the induced top character simplified to the constant $1$ character, gives $\sum_\sigma\theta_\gamma(\sigma)=
+(\operatorname{ord}_{1/2+i\gamma}w459039:\mathbb C)$ for every $\gamma$ (same link). At $\gamma=0$ the order is zero:
+`w566170` (traced next) gives $w459039(1/2)\ne0$, and a nonzero order would force the value to vanish by
+`apply_eq_zero_of_analyticOrderNatAt_ne_zero` ([vanishing at zero
+height](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L122-L130), `P.M29129 110–118`). Hence
+$\sum_\sigma\theta_0(\sigma)=0$ (`h0`). The same identity shows $\Re\sum_\sigma\theta_\gamma(\sigma)\ge0$ for all $\gamma$,
+since the sum is the cast of a natural-number order ([the real-part
+bound](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L131-L134), `P.M29129 119–122`); `h0` and this bound are the two
+inputs passed to the abstract positivity hypothesis at line 122.
+
+**Why the trivial factor is nonzero at $1/2$ (`P.M88604 54–88`).** The theorem `w566170` states that any entire $F$ agreeing
+for $\Re s>1$ with $(s-1)^{e(\top,1)}\exp\mathcal L(\mathrm{Ind}_{\top}1,s)$ satisfies $F(1/2)\ne0$
+([statement](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L59-L62), `P.M88604 54–57`). What is proved in this module is
+the identification of $F$ on $\Re s>1$: $e(\top,1)=1$, the induced top character is constant $1$, a called lemma (`w298242`)
+identifies the exponential with $\zeta_{\mathbb Q}$, and the private helper proved immediately above identifies
+$\zeta_{\mathbb Q}$ with the Riemann zeta function there ([identification on $\Re
+s>1$](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L63-L68), `P.M88604 58–63`, with [the rational
+case](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L52-L55), `P.M88604 47–50`). The counting behind that helper —
+$\#\{I:|I|=n\}=1$ for ideals of $\mathbb Z$ — is proved privately in the same module ([ideal
+counting](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L33-L55), `P.M88604 28–50`). Both $F$ and $(s-1)\zeta(s)$ are
+analytic on the preconnected set $\mathbb C\setminus\{1\}$, agree near $s=2$, and therefore agree at $1/2$ by
+`eqOn_of_preconnected_of_eventuallyEq`; analyticity of $(s-1)\zeta(s)$ away from $1$ uses Mathlib's
+`differentiableAt_riemannZeta` ([analytic continuation](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L69-L89),
+`P.M88604 64–84`). The final step is *called*, not proved here: $\zeta(1/2)\ne0$ is `w883580.w867986` (reading name
+`riemannZeta_ne_zero_of_mem_Ioo`), with `norm_num` side conditions, and $1/2-1\ne0$ by `norm_num` ([nonvanishing at
+$1/2$](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L90-L93), `P.M88604 85–88`). So the module proves continuation of
+the identification; the central nonvanishing of $\zeta$ is an imported input.
+
+**The failed-positivity package (`P.M90937`).** The theorem `w423961`
+([statement](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L22-L30), `P.M90937 16–24`) assumes the record
+$D$, the central vanishing $\sum_\sigma\theta_0(\sigma)=0$, and $\neg\mathtt{w959766}(\theta_\gamma)$, and produces $\psi$
+with $\|\psi(\tau)\|\le1$ for all $\tau$, a constant $\kappa>0$, and $C,T_1$ such that for $T_1\le T$ and $1\le u_0\le T$ the
+target test family is interval-integrable, for all sufficiently small $\delta>0$,
+$D.\mathtt{w874905}(T,\delta,\mathrm{target})\le -\kappa R^2+C(R+u_0)$ with $R=\mathtt{w089582}(u_0,T)$, and for
+$0<\delta\le1$, $D.\mathtt{w172219}(T,\delta,\mathrm{target}) \le\mathrm{ofReal}(CR^2)$ (same link). The existence of $\psi$
+and of the negative quadratic core is **not** proved in `P.M90937`: both are obtained from called lemmas at lines 25–26,
+([the called packages](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L31-L34), `P.M90937 25–28`). The first
+(`w983485.w393973`, proved in its own `project-zeros` module ([negative quadratic
+bound](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40), `P.M70045 30–35`)) supplies $\psi$, $\kappa_0>0$,
+$C_0$ and the correlation estimate with leading term $-\kappa_0R^2+C_0(R+1)$. The second is
+[`exists_target_spectral_bounds`](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L57-L65) (`w983485.w199773`, `P.M36439 52–60`).
+It gives a single constant $C_1\ge0$. For each $1\le u_0\le T$ there is a threshold $\delta_0>0$ such that, for $0<\delta\le\delta_0$,
+the pairing `explicitFormulaPairing` (`w874905`) is at most $\pi$ times the correlation sum plus $C_1(R+1)$.
+For the same $T,u_0$, the energy `weightedL2Energy` (`w172219`) is at most $\mathrm{ofReal}(C_1R^2)$ for every $0<\delta\le1$.
+
+What `P.M90937` itself proves is the repackaging. It sets $\kappa=\pi\kappa_0>0$, $C=|\pi C_0|+C_1$, and the explicit
+threshold $T_1=1$ (same link, lines 27–28); it obtains $R\ge0$ at the given scales from a called logarithm estimate
+(`w684890`; proved in ([$\log2\le R$](../Edition/P/Zeta/T/TargetSpectralIntegralEstimates.lean#L45-L46), `P.M36439 40–41`));
+and it proves interval integrability directly, since $u_0+u>0$ on $[0,T]$ makes the target continuous there, after unfolding
+the target definition inside $[0,T]$
+([integrability](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L41-L49), `P.M90937 35–43`). For the main
+bound it multiplies the correlation estimate by $\pi\ge0$, enlarges $\pi C_0$ to $|\pi C_0|$, replaces $R+1$ by $R+u_0$ using
+$1\le u_0$ and $C\ge0$, and closes by `ring` identities and `linarith`; the $-\kappa R^2$ coefficient is exactly
+$\pi\kappa_0$, unchanged ([the main bound](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L50-L62),
+`P.M90937 44–56`). The companion bound is the called energy estimate enlarged from $C_1$ to $C=|\pi C_0|+C_1$ by monotonicity of
+`ENNReal.ofReal` ([the energy bound](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L63-L64),
+`P.M90937 57–58`). In short: $\psi$, $\kappa_0$, and both spectral estimates are inputs from the two called lemmas; rescaling,
+integrability, and the final displayed inequalities are proved in `P.M90937` lines 27–58.
 
 ## Filling in the removable singularities
 

@@ -57,6 +57,120 @@ Two ingredients matter. The trivial character over $E$ gives its zeta function (
 Induction to $\mathbb Q$ preserves the series by grouping terms with matching powers of ideal norms (`P.M62316 82–96`).
 All that remains is to construct the right characters.
 
+### Tracing the analytic package (`P.M13345`, `P.M29016`, `P.M81545`)
+
+The three steps below are theorems in the quoted modules, except for one
+explicit hypothesis: `w165825`, the Artin meromorphy statement for **all**
+finite-dimensional representations. [`artinMeromorphyStatement`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L53-L56)
+(`P.M58662 47–50`) says that every such $\rho$ has `hasArtinPoleOrder`:
+valid local Euler factors $P_v$ exist at every $v$, and for every such
+choice there is a differentiable $f$ whose product of inverse Euler
+factors has limit $f(s)/(s-1)^{\dim V^G}$ on $\Re s>1$
+([`hasArtinPoleOrder`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L46-L51),
+`P.M58662 40–45`). Nothing in `P.M13345`, `P.M29016`, or `P.M81545` proves
+`w165825`; `w621281` below takes it as the argument `h`.
+
+**Additivity and subtractivity on $\Re s>1$.**
+[`logL_sub`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L66-L75)
+(`P.M13345 60–69`) proves
+$\mathcal L(\varphi-\psi,s)=\mathcal L(\varphi,s)-\mathcal L(\psi,s)$, and
+[`logL_add`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L77-L84)
+(`P.M13345 71–78`) proves the analogous identity for $+$, both under the
+single hypothesis $1<\Re s$ (the `Log` section variables at
+`P.M13345 58` are only number fields $K\subseteq L$; no Galois hypothesis
+is used). Neither proof works term-by-term directly. Each first rewrites
+the pointwise sum or difference as a finite linear combination over
+`Bool`: coefficients `if b then 1 else -1` for subtraction
+(`P.M13345 62–66`), coefficients identically $1$ for addition
+(`P.M13345 73–76`), closed by `Fintype.sum_bool` (and
+`sub_eq_add_neg` for subtraction). The rewrite then applies the upstream
+proved lemma
+[`artinLogSeries_linear_sum`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L182-L190)
+(`P.M24581 176–184`) with $S=\mathrm{Finset.univ}$ on `Bool`. That lemma
+uses termwise linearity of the local terms
+([`artinLogTerm_linear_sum`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L60-L66),
+`P.M24581 54–60`, itself resting on linearity of the Frobenius average at
+`P.M24581 43–52`) and
+[`summable_artinLogTerm`](../Edition/P/Zeta/A/ArtinLogSeriesAnalyticBounds.lean#L177-L180)
+(`P.M24581 171–174`) to interchange the finite sum with the `tsum` — this
+interchange is exactly where $1<\Re s$ is consumed, via
+`Summable.tsum_finsetSum` and `tsum_mul_left` (`P.M24581 182–184`).
+Simplifying the two-element `Bool` sum recovers the claimed difference or
+sum, with the sign of $\mathcal L(\psi,s)$ negative in the first case
+(`P.M13345 67–69`, `77–78`).
+
+**From the Artin input to an entire exponential when $V^G=0$.**
+The bridge is the proved theorem
+[`hasProd_inv_euler_factors_eq_exp`](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L47-L55)
+(`P.M81545 41–49`): for `[IsGalois K L]`, `[FiniteDimensional ℂ V]`, a representation $\rho$, local
+factors $P$ satisfying $w969198\ \rho\ v\ (P\ v)$ at every $v$, and
+$1<\Re s$, the same inverse Euler factors have product limit
+$\exp\mathcal L(\chi_\rho,s)$. Its proof chooses the data in each Euler
+factor (`P.M81545 47`), establishes the factorwise identity to
+$\exp$ of the local $j$-sum (`key`, `P.M81545 48–49`), and closes with
+the exponential-of-partial-sums product at `P.M81545 74–76`; the
+trace–determinant identity and the inertia-trace identification used
+inside `key` (`P.M81545 63–72`) are upstream inputs at those call sites,
+not hypotheses of the statement.
+[`exp_logL_entire_of_no_invariants`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L103-L114)
+(`w621281`, `P.M13345 97–108`) now combines the two halves of `h`:
+`obtain ⟨hex, hP⟩ := h ℚ M W ρ` (`P.M13345 102`) takes existence of the
+$P_v$ from the first half, `choose P w403388 using hex`
+(`P.M13345 103`) fixes such a choice, and
+`obtain ⟨f, hf, w728137⟩ := hP P w403388` (`P.M13345 104`) takes the
+differentiable $f$ from the second half. For $1<\Re s$, `w728137 s hs`
+(`P.M13345 106`) gives a `HasProd` of the inverse Euler factors with
+limit $f(s)/(s-1)^{\dim V^G}$. The hypothesis
+`h0 : Module.finrank ℂ ρ.invariants = 0` (`P.M13345 99`) is rewritten at
+`P.M13345 107` by `pow_zero` and `div_one`, turning that limit into
+$f(s)$ itself — this is the only place $V^G=0$ is used, and the exponent
+is exactly $\dim V^G$, not an estimate. The same product has limit
+$\exp\mathcal L(\chi_\rho,s)$ by `w434123`, so the final term
+`(v335278.w434123 ρ P w403388 hs).unique h1` (`P.M13345 108`) applies
+`HasProd.unique` to equate the two limits, in the direction
+$\exp\mathcal L(\chi_\rho,s)=f(s)$ stated at `P.M13345 100–101`.
+
+**The trivial character gives $\zeta_E$, and induction writes it over $\mathbb Q$.**
+[`exp_artinLogSeries_trivial_eq_dedekindZeta`](../Edition/P/Zeta/T/TrivialCharacterDedekindZeta.lean#L116-L134)
+(`w298242`, `P.M29016 110–128`) proves, for `[IsGalois K L]` and
+$1<\Re s$, that $\exp\mathcal L(\mathbf 1,s)=\zeta_K(s)$ — note this
+direction, opposite to its later use. The helpers are all proved in the
+same module: the Frobenius pair set is finite (`P.M29016 22–27`); it is
+nonempty because a prime $Q$ over $v$ exists and an arithmetic
+Frobenius $\sigma$ exists there, with $(\,Q,\sigma^j)$ satisfying the
+pair congruence for every $j$ (`P.M29016 46–78`, using invariance of the
+ring of integers at `P.M29016 29–44`); hence the average of the constant
+function $1$ over a nonempty finite set is $1$
+([`averageFrobeniusValue_one`](../Edition/P/Zeta/T/TrivialCharacterDedekindZeta.lean#L86-L94),
+`P.M29016 80–88`). With that value, each local $j$-series is the Taylor
+series of $-\log(1-N^{-s})$ for $N=\mathrm{absNorm}(v)\ge2$
+([`hasSum_neg_log_one_sub_cpow`](../Edition/P/Zeta/T/TrivialCharacterDedekindZeta.lean#L96-L110),
+`P.M29016 90–104`; the bound $\|N^{-s}\|<1$ uses $1<\Re s$ at
+`P.M29016 94–96`), assembled at `P.M29016 113–119`. The theorem then
+splits the $(v,j)$ sum with `tsum_prod'`, applies the product identity for the exponential of the sum of negative logarithms,
+and reindexes `HeightOneSpectrum (𝓞 K)` by the nonzero prime ideals (`P.M29016 120–128`).
+[`dedekindZeta_eq_exp_logL`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L88-L94)
+(`w579001`, `P.M13345 82–88`) rewrites $\zeta_K$ backwards by `w298242`
+(`P.M13345 86`), then `congr 1` reduces the goal to equality of the two
+series, closed by `(series_induction_eq … hs).symm` at `P.M13345 88` —
+using, without repeating it here, the regrouping theorem traced in the
+passage translation below, with the constant function $\varphi\equiv1$
+for which the pullback to the fixing subgroup is definitionally
+constant. Thus $\zeta_E(s)=\exp\mathcal L(\pi_{H_E},s)$ on $\Re s>1$.
+The intermediate-field form
+[`dedekindZeta_intermediate_eq_exp`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L96-L101)
+(`w903744`, `P.M13345 90–95`) adds only `[Algebra M₀ M]` with
+`[IsGalois ℚ M]`: `IsGalois.tower_top_of_isGalois ℚ K M` supplies
+`[IsGalois K M]` (`P.M13345 94`), and `fixing_subgroup_eq_embedded`
+identifies the two fixing subgroups (`P.M29580 51–54`).
+
+In short: `w165825` is a hypothesis; `logL_add`/`logL_sub`, `w434123`
+(modulo its internal trace–determinant inputs), `w298242` (modulo the
+cited $\exp$–product identity), and `w579001`/`w903744` (modulo
+`series_induction_eq`) are the proved theorems that turn it into the
+entire $\exp\mathcal L(\chi_\rho,s)=f(s)$ and into
+$\zeta_E(s)=\exp\mathcal L(\pi_{H_E},s)$.
+
 ## Functions on cosets
 
 `P.M70825 15–29` uses right translation $(R_x f)(g)=f(gx)$ on functions $G\to\mathbb C$.
@@ -66,6 +180,99 @@ These are functions on $H\backslash G$. Right translation preserves the space be
 * `P.M29580 11–28` shows $H\le H'$ implies $U_{H'}\subseteq U_H$ and $U_{H_1}\cap U_{H_2}=U_{\langle H_1,H_2\rangle}$. For the latter identity the left translations fixing a given function form a subgroup.
 * `P.M29580 30–40` proves stability and shows every vector fixed by all $R_x$ lies in every $U_H$.
 * `P.M50705 40–49` identifies the trace of $R_g$ on $U_H$ with $\pi_H(g)$ using the averaging projection over $H$. The definition in `P.M41277 20–21` counts conjugating elements $x$ with $x^{-1}gx\in H$ and divides by the order of $H$.
+
+### Tracing coset subspaces, their traces, and the fixing-subgroup lattice
+
+Recall the definitions: right regular representation $(R_xf)(g)=f(gx)$ and $U_H=\{f\mid \forall h\in H,\forall g,\
+f(hg)=f(g)\}$ at `P.M70825 15–29`
+([`rightRegularRepresentation`](../Edition/P/Zeta/R/RegularActionAndFixedSubspaces.lean#L20-L34),
+[`inducedFunction`](../Edition/P/Zeta/R/RegularActionAndFixedSubspaces.lean#L26-L34) in the same file). The group-action lemmas in
+`P.M29580 11–40` hold for an arbitrary group $G$. Only the later fixing-subgroup lemmas use number fields.
+
+* **Antitonicity and intersection.**
+  [`left_invariant_functions_antitone`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L16-L33)
+  (`P.M29580 11–28`) is, for the inclusion half, the one-line proof `fun f hf x hx g => hf x (h hx) g` (`P.M29580
+  11–12`): if $H\le H'$ then a function invariant under the larger $H'$ is invariant under $H$, i.e. $U_{H'}\subseteq
+  U_H$. For `left_invariant_inf_eq_sup` $U_{H_1}\cap U_{H_2}=U_{H_1\vee H_2}$ (`P.M29580 14–28`), the forward
+  direction introduces the left stabilizer $S=\{h\mid\forall g,\ f(hg)=f(g)\}$ as a subgroup: closure under
+  multiplication is `mul_assoc` applied to the two invariance properties, the identity is `one_mul`, and inverses use
+  `← ha (a⁻¹ * g)` with `mul_inv_cancel_left` (`P.M29580 20–24`). Both $H_1,H_2\le S$, so $H_1\vee H_2\le S$ by
+  `sup_le` (`P.M29580 25–26`); note $\vee$ is the subgroup **join** $\langle H_1,H_2\rangle$. The reverse direction is
+  antitonicity along `le_sup_left`/`le_sup_right` (`P.M29580 27–28`).
+
+* **Stability, and fixed vectors lie everywhere.**
+  [`right_regular_preserves_left_invariant`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L35-L39)
+  (`P.M29580 30–34`) shows $R_g$ preserves $U_H$: after `show`, the goal $f(hxg)=f(xg)$ is `mul_assoc` followed by
+  $H$-invariance (`P.M29580 31–34`).
+  [`left_invariant_of_right_fixed`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L41-L45) (`w300955`,
+  `P.M29580 36–40`) shows that if $R_xf=f$ for **every** $x$ then $f\in U_H$ for every $H$: evaluating
+  $R_{g^{-1}hg}f=f$ at $g$ gives $f(g(g^{-1}hg))=f(g)$ by `congrFun` (`P.M29580 39`), and `simpa [mul_assoc]`
+  simplifies the argument to $hg$ (`P.M29580 40`); the membership hypothesis on $h$ is discarded, which is why the
+  conclusion holds for all $H$ simultaneously. In a tower $K\subseteq L\subseteq M$,
+  [`fixing_subgroup_le_of_tower`](../Edition/P/Zeta/I/InvariantFunctionSubspaceRelations.lean#L47-L54) (`P.M29580
+  42–49`) gives $H_L\le H_K$ via `IsScalarTower.algebraMap_apply`, hence $U_{H_K}\subseteq U_{H_L}$ by antitonicity —
+  the direction used for case C below.
+
+* **The averaging projection identifies the trace with $\pi_H$.**
+  [`invariant_trace_eq_induced_one`](../Edition/P/Zeta/I/InvariantTraceAsInducedCharacter.lean#L45-L90) (`P.M50705
+  40–85`) proves $\operatorname{tr}(R_g|_{U_H})=\pi_H(g)$. Its setup (`P.M50705 40–49`) defines the projection
+  $p=(\#H)^{-1}\sum_{h\in H}\mathrm{funLeft}(h\cdot)$ on $G\to\mathbb C$, with $(\#H:\mathbb C)\ne0$ from
+  `Nat.card_pos` (`P.M50705 43`) and $p(u)(y)=(\#H)^{-1}\sum_h u(hy)$ (`P.M50705 45–49`). The body checks: $R_g$
+  preserves $U_H$ directly (`P.M50705 50–55`); $p$ lands in $U_H$ by reindexing with `Equiv.mulRight` on $H$
+  (`P.M50705 56–62`); $p$ is the identity on $U_H$, each summand being $u(y)$, via `Finset.sum_const` and
+  `inv_mul_cancel_left₀` (`P.M50705 63–68`); and $R_g\circ p=(\#H)^{-1}\sum_h\mathrm{funLeft}(h\cdot g)$ in the sense
+  $x\mapsto hxg$ (`P.M50705 69–73`). The trace computation (`P.M50705 74–85`) unfolds `w800957` with `dif_pos`,
+  replaces the restricted trace by $\operatorname{tr}(R_g\circ p)$ using the proved helper
+  `trace_restrict_eq_trace_comp_project` ([`P.M50705
+  20–28`](../Edition/P/Zeta/I/InvariantTraceAsInducedCharacter.lean#L25-L33)), expands the definition
+  [`inducedFunction2`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L27) (`P.M41277 20–21`), and rewrites
+  $\operatorname{tr}(\mathrm{funLeft}\,\sigma)$ as the fixed-point count `∑ y, if σ y = y then 1 else 0` ([`P.M50705
+  13–18`](../Edition/P/Zeta/I/InvariantTraceAsInducedCharacter.lean#L18-L23)). After `Finset.sum_comm`, reindexing by
+  `Equiv.inv`, converting $h(xg)=x\iff h=x(xg)^{-1}=(xgx^{-1})^{-1}$, and the indicator lemma for a subgroup
+  (`P.M50705 30–37`), the count is exactly the conjugates $x^{-1}gx$ counted by $\pi_H$, with no extra sign or factor.
+
+* **Fixing subgroups of joins and meets.**
+  [`embedded_fixing_eq_map_fixing`](../Edition/P/Zeta/E/EmbeddedFixingSubgroupLattice.lean#L16-L26) (`P.M86696 11–21`)
+  identifies the embedded fixing subgroup of $K\subseteq M_0$ with the fixing subgroup of the mapped field in $M$.
+  [`embedded_fixing_sup`](../Edition/P/Zeta/E/EmbeddedFixingSubgroupLattice.lean#L28-L31) (`P.M86696 23–26`) then
+  gives $\mathrm{Fix}(K_1\vee K_2)=\mathrm{Fix}(K_1)\cap\mathrm{Fix}(K_2)$ with **no** Galois hypothesis, by `map_sup`
+  and `fixingSubgroup_sup`. The meet identity needs $[M/\mathbb Q]$ Galois:
+  [`embedded_fixing_inf`](../Edition/P/Zeta/E/EmbeddedFixingSubgroupLattice.lean#L33-L43) (`P.M86696 28–38`) proves
+  $\mathrm{Fix}(K_1\cap K_2)=\mathrm{Fix}(K_1)\vee\mathrm{Fix}(K_2)$ by first mapping the meet correctly
+  (`Set.image_inter` for the injective algebra map, `P.M86696 30–34`) and then applying `map_inf` of the Galois
+  correspondence `intermediateFieldEquivSubgroup` under `OrderDual` (`P.M86696 35–38`). Writing $I=H_1\cap H_2$ and
+  $J=\langle H_1,H_2\rangle$ matches the next subsection.
+
+* **Trace of a sum of subspaces.**
+  [`subspace_trace_sup_add_inf`](../Edition/P/Zeta/I/InvariantSubspaceTraceModularity.lean#L39-L41) (`P.M81087 34–36`)
+  proves, for finite-dimensional $X$ and $f$ preserving $U$ and $V$ separately, $\operatorname{tr}_{U\vee
+  V}(f)+\operatorname{tr}_{U\cap V}(f) =\operatorname{tr}_U(f)+\operatorname{tr}_V(f)$ in `w800957` form. Stability of
+  the sum and intersection is derived inside (`P.M81087 38–49`); the proof then applies the upstream trace split
+  `w238218` twice (`P.M81087 51–52`, cited there as an input), identifies the pieces by intertwining equivalences
+  including `LinearMap.quotientInfEquivSupQuotient` (`P.M81087 53–65`), and closes by `linear_combination` (`P.M81087
+  66–67`). For $f=R_g$, $U=U_{H_1}$, $V=U_{H_2}$, using $U_{H_1}\cap U_{H_2}=U_J$ and the trace identity above, this
+  rearranges (with this sign) to $\operatorname{tr}(R_g|_{U_{H_1}+U_{H_2}}) =\pi_{H_1}(g)+\pi_{H_2}(g)-\pi_J(g)$.
+
+* **A common Galois overfield, and assembly of the quotients.**
+  [`exists_galois_extension_over_rat_and_base`](../Edition/P/Zeta/C/CommonGaloisOverfieldOfNumberFields.lean#L16-L34)
+  (`P.M19830 11–29`) needs only $L/K$: taking $M$ to be the normal closure of $L$ over $\mathbb Q$ inside $\overline{L}$
+  (`P.M19830 15–19`) makes $M$ Galois over $\mathbb Q$. The composite map gives the $K$-algebra structure on $M$ and the scalar tower
+  (`P.M19830 23–27`), and `IsGalois.tower_top_of_isGalois` shows that $M/K$ is Galois (`P.M19830 29`). In case C,
+  [`exists_rep_induced_difference`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L28-L37) (`w224306`, `P.M13345
+  22–31`) feeds `w807072` with $U=U_{H'}$, $Y=U_H$ in that argument order (`P.M13345 27–29`): the inclusion is
+  antitonicity, stability is `right_regular_preserves_left_invariant` for $H'$ then $H$, and `hinv` is
+  `left_invariant_of_right_fixed` at $H'$ — exactly the statement that fixed vectors lie in the smaller subspace —
+  before rewriting both traces to $\pi_H-\pi_{H'}$ (`P.M13345 30–31`). Applied at `P.M13345 112–114` with $H=H_L$,
+  $H'=H_K$ from the tower lemma, the quotient is $U_{H_L}/U_{H_K}$ with character $\pi_{H_L}-\pi_{H_K}$. In case E,
+  [`exists_rep_inclusion_exclusion`](../Edition/P/Zeta/D/DedekindZetaQuotients.lean#L39-L60) (`w237447`, `P.M13345
+  33–54`) takes $Y=U_{H_1\cap H_2}$ and $U=U_{H_1}+U_{H_2}$: the inclusion uses antitonicity at
+  `inf_le_left`/`inf_le_right` (`P.M13345 39–40`), stability of the sum decomposes along `Submodule.mem_sup`
+  (`P.M13345 41–45`), and `hinv` needs only `left_invariant_of_right_fixed` at $H_1$ plus `Submodule.mem_sup_left`
+  (`P.M13345 48`). Its character computation rewrites the modularity identity by $U_{H_1}\cap U_{H_2}=U_{H_1\vee H_2}$
+  and the three trace identities, then closes by `linear_combination (-1 : ℂ) * hs` (`P.M13345 50–54`), the sign
+  giving $\pi_{H_1\cap H_2}+\pi_{H_1\vee H_2}-\pi_{H_1}-\pi_{H_2}$. The final assemblies are `P.M13345 110–123` (case
+  C, rewriting the two zeta functions by `w579001`) and `P.M13345 125–142` (case E, rewriting the four zeta functions by
+  `w903744` and the lattice identities `embedded_fixing_sup`/`embedded_fixing_inf` above).
 
 ### Why a fixed coset must vanish
 
@@ -436,6 +643,80 @@ sites. Their own proofs were not inspected here:
 - The induced class function algebra: `w376962` is used only at its definition
   (`P.M41277:20–21`). All manipulation of it happens inside `w425004`.
 <!-- passage-translation:end -->
+
+## Unpacking the local Frobenius-average identity (`w425004`, `P.M40476`)
+
+This is the substantive arithmetic input left as a black box above.
+[`averageFrobeniusValue_over_rational_prime`](../Edition/P/Zeta/F/FrobeniusAverageOverRationalPrimes.lean#L21-L27)
+(`P.M40476 16–22`) states, for $[M:\mathbb Q]$ Galois, $[M:K]$ Galois, an arbitrary
+$\varphi:\mathrm{Gal}(M/K)\to\mathbb C$, a rational prime $p$ and $1\le n$: $\mathrm{avg}_{\mathbb
+Q}(\mathrm{Ind}_{H}^{G}\varphi,p,n)/n$ equals the finsum over pairs $(v,j)$ with $v\mid p$ in $K$, $1\le j$ and
+$\mathrm{absNorm}(v)^j=\mathrm{absNorm}(p)^n$ of $\mathrm{avg}_K(\varphi,v,j)/j$. No $s$, summability, or unramified
+hypothesis occurs; $1\le n$ legitimizes the division.
+
+The proof (`P.M40476 23–211`) sets $X=\mathrm{pairs}_{\mathbb Q}(p,n)$ in $M$, $H=\mathrm{Fix}_K$ in
+$\mathrm{Gal}(M/\mathbb Q)$, $g(\sigma)=\varphi(\sigma)$ if $\sigma\in H$ (read in $\mathrm{Gal}(M/K)$) and $0$
+otherwise, and $S$ the index set on the right (`P.M40476 24–30`). Both $X$ and $S$ are finite: $X$ by finiteness of
+Frobenius pairs ([`P.M75049 13–18`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L19-L24)), and $S$ because
+$v$ ranges over the finitely many primes above $p$ and $j\le\mathrm{absNorm}(p)^n$ via
+$j\le2^j\le\mathrm{absNorm}(v)^j=\mathrm{absNorm}(p)^n$, using $2\le\mathrm{absNorm}(v)$ (`P.M40476 31–37`; the norm
+bound is [`P.M75049 89–92`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L95-L98)).
+
+**Conjugation averaging (`hA`, `P.M40476 38–74`).** The induced value sums over all conjugating elements
+$\tau\in\mathrm{Gal}(M/\mathbb Q)$ (the definition at `P.M41277 20–21`). The key point is that $X$ is invariant under
+simultaneous conjugation $(Q,\sigma)\mapsto(Q^{\tau},\tau^{-1}\sigma\tau)$, by
+[`conj_mem2`](../Edition/P/Zeta/R/RelativeRationalGaloisTransfer.lean#L36-L49) (`P.M75049 30–43`), so the inner sum
+$\sum_{X}g(\tau^{-1}x_2\tau)$ is independent of $\tau$ (`key`, `P.M40476 41–65`, via `Finset.sum_nbij'` with the two
+conjugating maps inverse to each other). The calculation at `P.M40476 66–74` — definitional unfolding of the
+induction, then `Finset.sum_comm`, `key`, and `Finset.sum_const` — therefore extracts the factor
+$(\#H)^{-1}\cdot\#\mathrm{Gal}(M/\mathbb Q)$. No double-coset quotient is ever formed: every $\tau$ is counted, and
+invariance of $X$ is what makes the count collapse.
+
+**Comparing the normalizations (`hC`, `P.M40476 75–128`).** For $(v,j)\in S$ the claim is
+$(\#\mathrm{pairs}_M(v,j))^{-1}j^{-1} =(\#H)^{-1}\#\mathrm{Gal}(M/\mathbb Q)(\#X)^{-1}n^{-1}$ in $\mathbb C$. Choose
+any prime $Q$ of $M$ over $v$ (`P.M40476 80–82`); then $Q$ lies over $p$ by contracting twice and using compatibility
+of the ring-of-integers algebra maps (`P.M40476 83–84`). The upstream counting theorem
+[`residue_card_pow_finrank_eq`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L93-L107) (`P.M21485 88–102`), applied
+at $(K,M,v,j,Q)$ and $(\mathbb Q,M,p,n,Q)$, gives $\mathrm{absNorm}(v)^{[M:K]}=c^{A}$ and
+$\mathrm{absNorm}(p)^{[M:\mathbb Q]}=c^{x}$ for $c=\#(\mathcal O_M/Q)$, $A=\#\mathrm{pairs}_M(v,j)$, $x=\#X$ (after
+`card_quot_eq_absNorm`). Eliminating $c$ with $\mathrm{absNorm}(v)^j=\mathrm{absNorm}(p)^n$ by
+`Nat.pow_right_injective` at $\mathrm{absNorm}(p)\ge2$ yields the natural-number identity $n\cdot
+x\cdot[M:K]=[M:\mathbb Q]\cdot A\cdot j$ (`P.M40476 106–112`). Nonvanishing of every cast factor is proved explicitly
+— $x\ne0$ by an omega contradiction from $2\le2^{[M:\mathbb Q]} \le\mathrm{absNorm}(p)^{[M:\mathbb Q]}$ (`P.M40476
+98–105`), $A\ne0$ and $j\ne0$ at `P.M40476 114–116`, $[M:K]>0$ as a finrank — and $\#H=[M:K]$ is
+`card_fixingSubgroup_eq_finrank2` (`P.M75049 66–71`), cast to $\mathbb C$ and finished by `field_simp` and
+`linear_combination` (`P.M40476 117–128`). Ramification enters only inside the cited counting theorem, whose proof
+counts pairs as $(\#\text{primes over }v)\cdot(\text{ramification index})$ via the inertia coset ([`P.M21485
+60–84`](../Edition/P/Zeta/F/FrobeniusPairCounting.lean#L65-L89), `P.M21485 42–58`): a ramified $Q$ contributes its
+whole inertia coset of $\sigma$'s to $\mathrm{pairs}_M(v,j)$, and is never excluded.
+
+**Regrouping $X$ by fibres over $K$ (`hD`, `P.M40476 129–202`).** The claim $\sum_X g=\sum_{(v,j)\in
+S}\sum_{\mathrm{pairs}_M(v,j)}\varphi$ is proved by `Finset.sum_bij` sending
+$((v,j),(Q,h))\mapsto(Q,\mathrm{toRationalGal}\,h)$ (`P.M40476 137`), after discarding summands with $x_2\notin H$
+where $g=0$ (`P.M40476 132–135`). The maps `toRationalGal`/`toRelativeGal` identify $H$ with $\mathrm{Gal}(M/K)$ (`P.M75049
+49–64`). In the forward direction, $Q$ over $v$ with the $K$-congruence maps to a pair over $\mathbb Q$ at $(p,n)$, the congruence
+transported by equal action on $\mathcal O_M$, the quotient-card identity and the norm equation (`P.M40476 138–146`),
+and $\mathrm{toRationalGal}\,h\in H$ keeps it in the filtered sum. For injectivity, $v=v'$ by `HeightOneSpectrum.ext` from
+the contractions, $h=h'$ by `AlgEquiv.ext`, and $j=j'$ by `Nat.pow_right_injective` from the two norm equations
+(`P.M40476 147–158`). For surjectivity, take $(Q,\sigma)\in X$ with $\sigma\in H$. The contraction $v=Q\cap\mathcal O_K$
+is prime because $Q$ is prime, and nonzero because $p$ is nonzero (`P.M40476 162–172`). Thus $v\mid p$.
+Since $\sigma$ fixes $\mathcal O_K$, the $\mathbb Q$-congruence at $(p,n)$ descends to
+$z^{\#(\mathcal O_{\mathbb Q}/p)^n}-z\in v$ for all $z\in\mathcal O_K$ (`P.M40476
+173–181`), and the upstream lemma
+[`exists_residue_power_of_frobenius_fix`](../Edition/P/Zeta/R/ResidueFieldPowerMatching.lean#L21-L52) (`P.M24656
+16–47`) produces $j$ with $\#(\mathcal O_K/v)^j=\#(\mathcal O_{\mathbb Q}/p)^n$ — in its proof the residue-field
+Frobenius raised to $n$ is $1$, its order divides $n$, and $j$ is the quotient; $j\ge 1$ (excluding $j=0$) then follows at `P.M40476
+183–190` since $\mathrm{absNorm}(p)^n\ge2$. For the preimage $((v,j),(Q,\mathrm{toRelativeGal}\,\sigma))$, Lean checks the norm equation,
+the $K$-congruence at $(v,j)$ and the identity `toRationalGal_toRelativeGal` (`P.M40476 191–198`).
+The values agree by `dif_pos` and `toRelativeGal_toRationalGal` (`P.M40476
+199–202`). Again no unramified condition appears: any $Q$ over $p$, ramified or not, contracts to some $v$ and lands
+in exactly one fibre.
+
+**Assembly (`P.M40476 203–211`).** Each term $\mathrm{avg}_K(\varphi,v,j)/j$ is rewritten by `hC` as the common
+coefficient times the unnormalized pair sum (`hR`, `P.M40476 204–209`); factoring the coefficient out of the finsum,
+applying `hD` backwards and `hA`, and unfolding the $\mathbb Q$-average gives the identity by `ring` (`P.M40476
+210–211`). Ledger: `w425004` is proved in `P.M40476` modulo upstream proved helpers cited above — pair finiteness and
+conjugation invariance, residue-card counting with its ramification-index count, and residue-power matching.
 
 ## Follow the sources
 
