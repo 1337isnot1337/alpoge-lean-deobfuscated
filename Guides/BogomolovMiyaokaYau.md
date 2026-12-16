@@ -305,6 +305,123 @@ with step 4, that is the content of `toImportedCharts` above. As noted at the as
 `thirdInput3` but never used there; reducedness and charts in that assembly are
 `geometrically_reduced_of_smooth_or_nodal` and `toImportedCharts` directly.
 
+## Deep dive B. From an explicit lattice to degree and rank
+
+Sections 2–5 above summarise *what* the section, degree, node and rank identities say. This section traces *how* the degree and rank statements are proved from one lattice, and where the section
+identities enter. The node projection is not retraced here; the transfer above treats it.
+
+Everything passes through one structure. `SchemeEstimates` extends the common input $k:\texttt{GaloisBasis}$ by twelve fields: height/matrix descent data (`baseData16`, `periodData`, `scaleData2`),
+the lattice package (`latticeData`, `lattice`, `index`, `wedge`), the gauge package (`gauge`, `pointData5`, `points`), the dimension formula (`sectionData2`), and the section identities themselves
+([fields](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L15-L27)). The constructor `scheme_estimates_of_inputs k` builds it from named proof terms in $k$: integral normalization, chart
+differentials, atlas finiteness, log-derivative integrality, the local section lattice, scaled periods, lattice index, gauge from mass, the pluricanonical lattice, and finally
+`global_sections_input_proof` supplying `section_identities` ([construction](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L33-L45)). Those named terms are the black
+boxes of this chain; everything below is a proved reduction from the twelve fields. The three projections are then literally field projections plus two proved lemmas: `section_identities` is a field,
+`edge_expansion_corollary` is `frame_degree_properties`, and `section_rank_formula` is `frame_degree_base_change`
+([projections](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L47-L53)).
+
+### The lattice is the global sections, in coordinates
+
+Fix a model over $\mathcal O_E$, $m>0$, a transcendental coordinate $t$, and the normalized derivation $d$ with $d(t)=1$ and $D_E(u)=d(u)\cdot D_E(t)$ supplied by
+`transcendental_pluriform_reduction_proof` (an input from $k$). Two fields do the section work:
+
+- `latticeData` (`SectionsEqLattice`) says the derivation has a chart cover, and
+  $\varphi\bullet(D_E t)^{\otimes m}$ lies in the integral differential lattice iff
+  $\varphi$ is an integral log-form — no lattice $M$ and no regular$\leftrightarrow$$E$-span
+  statement ([definition](../Edition/P/SurfaceInequalities/D/DerivationChartsAndLatticeInputs.lean#L85-L87));
+- `lattice` (`SectionLatticeExistence`) says there is an $\mathcal O_E$-module $M$ equal
+  (as a set) to the integral log-forms, finitely generated, with $\varphi$ regular iff
+  $\varphi$ lies in the $E$-span of $M$ — no $E$-basis and no `IsSectionBasis`
+  ([definition](../Edition/P/SurfaceInequalities/D/DerivationChartsAndLatticeInputs.lean#L105-L106)).
+
+Identifying $C.\mathrm{field}\simeq\bigotimes^m\Omega$ by $\varphi\mapsto\varphi\cdot(D_E t)^{\otimes m}$ — bijective by the height input — gives an $\mathcal O_E$-linear equivalence
+$e:M\simeq\texttt{integralDifferentialLattice}$, $\varphi\mapsto\varphi\cdot(D_E t)^{\otimes m}$, with $M$ finitely generated and regular forms exactly $M$ viewed over $E$
+([`exists_lattice_iso_sections`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L134-L147)). This is the proved bridge between “integral pluriform” and “global section in the
+$t$-coordinate”: `exists_lattice_iso_sections` constructs $e$ in-module from
+`latticeData` and `lattice` via
+`height_equivalence_input_holds.bijective_smul_power_differential`; it never uses
+$k.\texttt{section_identities}$.
+
+### A frame is a basis of $M$, and its index is a quotient cardinality
+
+Given a frame $\xi$ in global sections with coefficients $s_j$ at $t$, put $r_j=e^{-1}\xi_j\in M$, so $s_j=(r_j)$ in the field by the frame equation.
+
+- $r$ is $\mathcal O_E$-independent (transport of $\xi$ through $e$) and $E$-independent in the field (the fraction-ring criterion `iff_fractionRing` applied through the subtype of $M$).
+- $M\subseteq E\text{-span}(r_1,\dots,r_n)$: otherwise some $\varphi\in M$ outside the span would make $\mathrm{cons}\langle\varphi\rangle,r$ independent over $E$, hence over $\mathcal O_E$ by the
+  same criterion, giving $n+1$ independent elements in rank $n$, contradicting `fintype_card_le_finrank` with $e.\mathrm{finrank\_eq}$ and the frame rank. Hence $r$ is an $E$-basis of $M$ in the
+  section-basis sense.
+- The `index` field (lattice index ≠ 0 for a spanning independent family) and the `wedge` field (wedge index = lattice index) then give $\texttt{wedgeIndex2}(\mathcal
+  O_E,\xi)=\texttt{index}\,M\,s\ne0$ and $\texttt{index}\,M\,s=\#\bigl(\texttt{GlobalSections}/\mathcal O_E\text{-span}(\xi)\bigr)$, the last equality by the in-module lemma
+  `index_eq_card_quotient_of_linear_equiv` (quotient along a linear equivalence, proved by `Submodule.Quotient.equiv`)
+  ([`exists_derivation_lattice_of_frame`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L160-L184), [quotient
+  lemma](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L149-L158)).
+
+### The wedge norm scales, and the degree is a lattice volume over $[E:F]$
+Two more fields evaluate the analytic side. `points` (`EmbeddingMassScaling`) says the integral at scale $a$ is $a$ times the mass; `pointData5` (`UnimodularMinimumProperties`) says the unimodular
+minimum scales by $a^{nm/2}$. Combined, in $\mathbb R_{\ge0}\cup\{\infty\}$:
+
+$$
+\texttt{wedgeNorm2}\;a\;\sigma\;m\;s\;t
+= a^{nm/2}\cdot\texttt{unimodularMinimum}\;m\;(\texttt{embeddingNormIntegral}\;\sigma\;m\;s\;t),
+$$
+
+([`wedge_norm_eq_rpow_mul_mass_factor`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L186-L190)), and taking logs turns this into $\log\|\cdot\| = \tfrac{nm}{2}\log a +
+\log(\text{minimum})$, using positivity and finiteness from `pointData5` to form `.toReal`. Summing over embeddings $\sigma:E\to\mathbb C$ (there are $[E:\mathbb Q]$ of them) produces the factor
+$[E:\mathbb Q]\tfrac{nm}{2}\log a$ that the scale comparison in `DegreeIdentities` records. That comparison itself is obtained by applying the final identity at $a$ and at $1$ under the identity base
+change and cancelling — not by a separate argument ([`frame_degree_properties`, third component](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L230-L234)).
+
+The remaining identification, $\texttt{degree3}\,C\,m=\texttt{latticeLogVolume}\,M\,m\,s\,t/[E:F]$, is a descent statement. Its proof is an `IsLeast.csInf_eq` with two inclusions:
+
+- *$\ge$:* given a bound over a common extension $N$ of $E$ and $L$ over $F$ (a maximal ideal of $E\otimes_F L$), base-change the curve to $N$, transport the normalized derivation, apply `scaleData2`
+  over $N$, first convert it via `(baseData16 N …).2`, then descend with
+  `descentMultiplicity`, which is
+  `(baseData16 E …).2 (periodData … ((baseData16 L …).1 hV))` — two `baseData16`
+  conversions (height bound $\leftrightarrow$ matrix bound) around `periodData`
+  (matrix bound descends) — and cancel $[F\!:\!E]$ against
+  $[F\!:\!N]=[F\!:\!E][E\!:\!N]$ by tower multiplicativity of `finrank`.
+- *$\le$:* adjoin $\sqrt{-1}$ to $E$ (integral over $E$, hence a number field), use the second component of `scaleData2` at that extension, transport the assumed bound back, and cancel $[F\!:\!E]$ the
+  same way.
+
+([`degree_eq_lattice_degree_div_finrank`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L103-L129),
+[`descentMultiplicity`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L55-L61)). `FrameDegreeComparison` is then assembly: lattice degree divided by $[E:F]$, log wedge norm split by
+the scaling formula, embedding sum converted by `finrank_mul_finrank ℚ F E`, and `field_simp`/`ring`
+([`FrameDegreeComparison`](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L195-L210)).
+`FrameDegreeComparison` is proved from the full `SchemeEstimates k` (which extends
+`GaloisBasis`): besides `baseData16`/`periodData`/`scaleData2` (via
+`degree_eq_lattice_degree_div_finrank` and `descentMultiplicity`) and
+`index`/`wedge`/`gauge`/`points`, it uses `pointData5` (directly at lines 201–204, and
+inside `wedge_norm_eq_rpow_mul_mass_factor` at line 189), `latticeData`/`lattice` via
+`exists_derivation_lattice_of_frame` at line 197, and `curveFieldComparison` /
+`curve_base_change_properties` inherited from the extended `GaloisBasis`.
+
+`frame_degree_properties` packages the consequences in `DegreeIdentities` order ([lines 212–234](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L212-L234)): existence of a frame for
+every transcendental $t$ is a basis $r$ of the finite $M$ (from `lattice`) transported by $e$; positivity and finiteness of every wedge norm and every non-zero coefficient integral are `pointData5`
+plus the scaling formula plus `points`; and the $E$-coefficient integral formula
+(line 230: `rw [k.points …, (hg σ).1, k.basicInput]`) is `points` rewritten by
+`(hg σ).1` — `CoefficientNormProperties`' integral-equals-mass component, not
+homogeneity (homogeneity is `.2.2` under `IsSectionBasis`, used at line 223) — followed
+by the inherited `k.basicInput` field (`CurveMassEqEmbeddingMass` from `SchemeInputs`,
+inherited through `GaloisBasis`) ([`CoefficientNormProperties`](../Edition/P/SurfaceInequalities/D/DerivationChartsAndLatticeInputs.lean#L112-L115)).
+
+### Rank is the $E$-dimension of pluriforms, transported along base change
+
+For rank, no new lattice argument is needed. For every $m>0$, applying the frame existence to one transcendental $t$ and then `exists_derivation_lattice_of_frame` shows the coefficient span of a
+section basis is all pluriforms, so
+
+$$
+\operatorname{rank}_{\mathcal O_E}\texttt{GlobalSections}(m)
+= \dim_E\texttt{pluriforms}\;\varnothing\;m
+$$
+
+via the rewrites at line 243 — `h.rank`, then
+`← (height_equivalence_input_holds.span_eq_pluriforms_iff_coefficients C' k.toGaloisBasis ht d1 m s).2 hs.2`,
+then `finrank_span_eq_card` and `Fintype.card_fin` — together with injectivity of
+$\varphi\mapsto\varphi\cdot(D_E t)^{\otimes m}$ (`hs.1.map'` against
+`LinearMap.ker_eq_bot.2 (height_equivalence_input_holds.bijective_smul_power_differential …).1`,
+lines 244–245) ([`frame_degree_base_change`, first
+half](../Edition/P/SurfaceInequalities/D/DegreeUnderBaseChange.lean#L236-L246)). The `sectionData2` field (`PluricanonicalDimension`, built by `section_rank_proof k` in the constructor above) then
+supplies $g$ at $m=1$ and $(2m-1)(g-1)$ at $m\ge2$, with $g$ transported from $F$ to $E$ along the base change by `curve_base_change_properties`. Stability is never used: this is why `RankEq` in the
+statement needs only a model after base change and $g\ge2$.
+
 Use parts 2 through 4 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
