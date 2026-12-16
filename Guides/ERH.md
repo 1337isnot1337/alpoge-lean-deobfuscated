@@ -748,7 +748,11 @@ All three estimates together give a vanishing weight bound ([lines 32-33](../Edi
 Write $B$ for the larger threshold. It is at least $10$.
 The scale parameter choice at $B$ returns exponents $c$ and $c'$.
 The predicate then uses $c$ and $(c'+1)B$ as its two exponents ([lines 34-39](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L34-L39)).
-That choice is used here by statement only.
+That choice is [`exists_admissible_scale_parameters`](../Edition/P/ZeroEstimates/S/ScaleParameterExistence.lean#L16-L29), which takes $c=40B+2$ and $c'=10^7B^3$ ([lines 30-34](../Edition/P/ZeroEstimates/S/ScaleParameterExistence.lean#L30-L34)).
+Two comparisons drive its proof. The scale conditions give $T^{c'}\le\beta$ and $m\le m^{c'}\le T$, so $m\le\beta T$, and they give $(\beta T)^{c'}\le Y$, so $c'\log(\beta T)\le\ell$ and $\ell\ge200$ ([lines 62-92](../Edition/P/ZeroEstimates/S/ScaleParameterExistence.lean#L62-L92)).
+It then sets $S=m^{40B}$, $G=(\beta T)^{2000B}$ and $k=m^{40B^2+40B+4}$, and takes for $h$ the least exponent with $2^h>m^6$, so that $2^h\le2m^6$ ([lines 110-135](../Edition/P/ZeroEstimates/S/ScaleParameterExistence.lean#L110-L135)).
+Each regime condition is then a comparison between powers of $m$, $T$, $\beta T$ and $e^{L\eta}\ge m^{c'}$, with every exponent at most $c'$ and every numerical constant absorbed by $m\ge c'\ge10^6$ ([lines 136-236](../Edition/P/ZeroEstimates/S/ScaleParameterExistence.lean#L136-L236)).
+The same comparisons give $S^3\le m^{c'}$, $\tau\le S^{-20}$ and $e\le m^{-30}$ ([lines 237-253](../Edition/P/ZeroEstimates/S/ScaleParameterExistence.lean#L237-L253)), and the two admissible modulus conditions ([lines 254-267](../Edition/P/ZeroEstimates/S/ScaleParameterExistence.lean#L254-L267)).
 
 At admissible parameters the scale choice supplies the height, the level count and the scale values ([lines 60-61](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L60-L61)).
 A mollified height bound then gives the layer indices for each profile ([lines 93-96](../Edition/P/ZeroEstimates/I/InductiveDepthStepAssembly.lean#L93-L96)).
