@@ -455,6 +455,12 @@ For $\operatorname{Li}(x)=\int_2^x dt/\log t$, the proof bounds the integrand by
 
 Thus both $c$ and $\delta\operatorname{Li}(x)$ lie in $[0,\delta d_L M]$ (using $d_L\ge1$ for the integral). Their absolute difference is at most that common upper bound, not twice it. Since $C+1/2\ge3/2$ and $\ell_L\ge0$, this is at most the required $(C+1/2)\delta T$ ([`P.M50899 165–197`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L170-L202)).
 
+**Bounding the primes that contain an integer.** To turn the Frobenius count into a bounded prime avoiding $r$, the proof first bounds any finite set $B$ of distinct prime ideals of $K$ containing a common integer $R>0$.
+In [`two_pow_card_le_pow_finrank`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L25-L35) (`P.M45190 20–30`), each ideal divides $(R)$ because it contains $R$. The ideals are distinct and maximal, so they are pairwise coprime and their product also divides $(R)$.
+The absolute ideal norm is multiplicative; each prime ideal's norm is at least $2$ because the ideal is nonzero and proper ([`two_le_absNorm`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L20-L23), `P.M45190 15–18`).
+The norm of $(R)$ is $R^{[K:\mathbb Q]}$ by the norm formula for a rational integer ([`absNorm_span_natCast2`](../Edition/P/SpecialSubvarieties/E/EffectiveChebotarevPrimeCounting.lean#L16-L18), `P.M45190 11–13`).
+Consequently $2^{|B|}\le R^{[K:\mathbb Q]}$.
+
 **Where the zeros lie.** The field `internalBound` supplies the zero-location hypothesis.
 Its type is `internalERH`
 ([`P.M33870`](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L17-L20)),
