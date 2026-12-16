@@ -392,6 +392,84 @@ the many-term half telescopes at $n'=h^2(n+1)-1$ and applies the
 second tower inequality
 ([many-term half](../Edition/P/Consequences/E/ExplicitSumProductReductionChain.lean#L122-L125)).
 
+### 3. The slow step: helpers, induction, and deleting zero
+
+**Set-algebra helpers.** Writing $S_j,P_j$ for `sums2`/`productSet`:
+$A\subseteq S_1,P_1$ via the constant tuple, and
+$A+S_j\subseteq S_{j+1}$, $AP_k\subseteq P_{k+1}$ by prepending with
+`Fin.cons` (entries checked by `Fin.cases`: head from $A$, tail from
+the old tuple)
+([inclusions](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L16-L48)).
+Also $|S_j|,|P_j|\le|A|^j$ (image of the tuple finset), nonemptiness is
+preserved, both operations are monotone in $A$, and — crucially for
+the $C$ slot — $0\notin P_j(A)$ when $0\notin A$, since a product
+equal to $0$ would force a zero factor (`prod_ne_zero_iff`)
+([counts and zero exclusion](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L44-L71)).
+
+**Induction from step growth.** If $f(1)\ge a$ and every step
+$1\le j<h$ satisfies $f(j+1)>a^{1-\delta}f(j)$, then
+$f(j)\ge a^{\,j-\delta(j-1)}$ for $1\le j\le h$
+([`pow_le_of_step_growth`](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L73-L85)).
+The induction step is pure exponent algebra:
+$(j+1)-\delta j=(1-\delta)+(j-\delta(j-1))$ by `ring`, then
+`Real.rpow_add` splits $a$ to that power as a product, the induction
+hypothesis bounds one factor, and the strict step hypothesis (weakened
+to $\le$) bounds the other. The contrapositive is the slow-step lemma:
+if $f(h)<a^{h-\varepsilon}$, some $1\le j<h$ has
+$f(j+1)\le a^{1-\varepsilon/h}f(j)$. Otherwise the previous lemma with
+$\delta=\varepsilon/h$ gives $f(h)\ge a^{h-(\varepsilon/h)(h-1)}$, and
+$(\varepsilon/h)(h-1)=\varepsilon-\varepsilon/h\le\varepsilon$, so
+$f(h)\ge a^{h-\varepsilon}$ — contradiction
+([`exists_slow_growth_step`](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L87-L98)).
+
+**Contradiction at $N=a^h$.** Assume $0\notin A$, $|A|\ge N_0$, and
+both $|S_h|,|P_h|<a^{h-\varepsilon}$ (the negation of
+$a^{h-\varepsilon}\le\max$). Get slow steps $j$ for sums and $k$ for
+products, using $A\subseteq S_1,P_1$ for $f(1)\ge a$
+([slow steps found](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L111-L120)).
+Apply the three-set hypothesis with
+$(A,B,C,N)=(A,S_j,P_k,a^h)$: nonemptiness from the helpers,
+$0\notin A$ by assumption, $0\notin P_k$ by the zero lemma, sizes by
+$|S_j|\le a^j\le a^h$ (and similarly for $P_k$), and the threshold by
+$N_0\le a\le a^h$. The exponent converts as
+$(a^h)^{-\varepsilon/h/h}=a^{-\varepsilon/h}$ via
+`Real.rpow_natCast_mul`, and $a^{1-\varepsilon/h}=a\cdot a^{-\varepsilon/h}$
+via `Real.rpow_add`. If the sum alternative held, then
+$a|S_j|a^{-\varepsilon/h}<|A+S_j|\le|S_{j+1}|$, contradicting the slow
+sum step (the inclusions give the middle cardinality inequality); the
+product alternative contradicts the slow product step identically
+([conversion and contradiction](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L121-L141)).
+Hence $a^{h-\varepsilon}\le\max(|S_h|,|P_h|)$ with constant $1$ — this
+is the proved core lemma, conditional on the three-set hypothesis at
+exponent $\varepsilon/h/h$.
+
+**Deleting zero.** For general $A$, set $\varepsilon=1/(n+1)$,
+$n'=h^2(n+1)-1$, so $n'+1=h^2(n+1)$ and
+$\varepsilon/h/h=1/(n'+1)$ by field simplification; the three-set
+hypothesis at $n'$ is therefore exactly the shape the core lemma
+needs, with $M=N_0(d,n')\ge1$
+([parameter change](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L143-L163)).
+The claim proved is
+$\frac1{2^hM^h}a^{h-\varepsilon}\le\max(|S_h|,|P_h|)$. If
+$|A\setminus\{0\}|<M$, then $|A|\le|A\setminus\{0\}|+1\le M$ (via
+`pred_card_le_card_erase`), so $a^{h-\varepsilon}\le M^h$ and the left
+side is at most $2^{-h}\le1\le\max$, using nonemptiness of $S_h$
+([small case](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L166-L184)).
+If $|A\setminus\{0\}|\ge M$, apply the core lemma to
+$A'=A\setminus\{0\}$ (nonempty since $M\ge1$; $0\notin A'$ by
+`notMem_erase`): its images lie in those of $A$ by monotonicity, and
+$a\le2a'$ because $a\le a'+1\le2a'$. Hence
+$a^{h-\varepsilon}\le(2a')^{h-\varepsilon}
+=2^{h-\varepsilon}a'^{\,h-\varepsilon}\le2^h a'^{\,h-\varepsilon}$,
+the $2^h$ cancels, and $M^{-h}\le1$ is dropped by `div_le_self`
+([large case](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L185-L209)).
+Multiplying through by $2^hM^h=(2M)^h$ gives
+$a^{h-\varepsilon}\le(2M)^h\max(|S_h|,|P_h|)$ — the stated
+`ManyFoldWith2` constant $(2N_0(d,n'))^h$
+([rearrangement](../Edition/P/Consequences/M/ManyTermGrowthFromThreeSets.lean#L210-L214)).
+This is `SumProductTelescoping`: many-term growth *from* any three-set
+bound, the $h^4$ coming from squaring $n'+1=h^2(n+1)$ (§2).
+
 ## Reading the source
 
 References give inclusive lines in the Alpöge–Anonymous–Claude archive
