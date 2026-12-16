@@ -579,7 +579,59 @@ heights and Ackermann arguments in `mixed_statement_iff` are the same
 on both sides. Only the model component needs a record rebuild, through
 `mixed_model_iff`. Its two directions transport `form` by the predicate equality and `cl` by the equality of families. The other four fields pass through unchanged.
 
-The ten `rfl` steps use definitional equality. This passage leaves the underlying definitions folded.
+**The period points.** The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L152-L155))
+builds each point from three pieces. The first is a real vector $J$ in the
+weight-zero graded part. It satisfies the public `Pure` conditions
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L144-L150)).
+The second is a real weight-one vector $v$. The third is a complex
+weight-two vector $s$.
+
+The point itself is a matrix product applied to $-iJ-w/2$, coordinate by
+coordinate. One factor is $1$ plus the adjoint matrix of $s$. The other is
+$1$ plus the adjoint matrix of $v$, plus half its square, then mapped from
+real to complex entries.
+
+The internal definition
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L39-L42))
+has the same three pieces and the same product. Its weight parts come from
+`inducedMap`
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L18-L19)),
+which is the public `gradedPart`
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L131-L132))
+with renamed helpers. Its condition on $J$ is `IsHodgeGenerator`
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L31-L37)),
+which repeats the public `Pure` conditions clause by clause.
+
+The adjoint matrices also match. Both are the same weighted sum of the
+structure-constant matrices, public
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L22-L23))
+and internal
+([`LieDomainZilberPinkFormulation`](../Edition/P/PureShimura/L/LieDomainZilberPinkFormulation.lean#L20-L21)).
+The datum transport `toD` copies the lattice, weight, submodule and the
+three proof fields without change
+([`Statements.ZilberPinkHeightsDefinitions`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L26)).
+That is why the equality of period points closes by `rfl`.
+
+**The Hermitian domain.** Both sides take the connected component of the
+period points that contains the base point $\mu_0$. The public definition is
+one line
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L159)).
+The internal definition is the same line with the internal period points
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L46)).
+Once the period points match, no further choice is made. The base point is
+not moved, and no component is selected by a separate rule.
+
+**The complex dimension.** Both sides subtract a rank from $n$. The matrix
+is the adjoint matrix at $\mu_0$, plus the identity. The public definition
+([`Statements.ZilberPinkHeights`](../Edition/Statements/ZilberPinkHeights.lean#L161))
+and the internal definition
+([`MixedPeriodDomainsAndIndexedForms`](../Edition/P/Shimura/M/MixedPeriodDomainsAndIndexedForms.lean#L48))
+use the same matrix and the same subtraction. So the frame width built from
+this number is the same on both sides.
+
+The other seven `rfl` steps still use definitional equality with the
+underlying definitions folded.
 
 ## Pure callers: the pair construction and the reduction inputs
 
