@@ -153,9 +153,9 @@ private theorem frame_log_error_le_forward_growth {a : ℕ} {G G' : ℕ → ℕ}
     have h5 : (m + 2) ^ 3 ≤ (a + m + 2) ^ 3 := Nat.pow_le_pow_left (by omega) 3
     have hPowLe : (a + m + 2) ^ 3 ≤ (a + m + 2) ^ (a + 10) ^ 2 := Nat.pow_le_pow_right (by omega) he
     exact hn'.trans (h4.trans (h5.trans hPowLe))
-  have hLogLeSelf : Real.log (((n : ℝ) + 1) * 3) ≤ ((n : ℝ) + 1) * 3 := Real.log_le_self (by positivity)
+  have hLogBound : Real.log (((n : ℝ) + 1) * 3) ≤ ((n : ℝ) + 1) * 3 := Real.log_le_self (by positivity)
   calc (n : ℝ) * Real.log (((n : ℝ) + 1) * 3) ≤ n * (((n : ℝ) + 1) * 3) :=
-        mul_le_mul_of_nonneg_left hLogLeSelf (Nat.cast_nonneg _)
+        mul_le_mul_of_nonneg_left hLogBound (Nat.cast_nonneg _)
     _ ≤ G' m := by exact_mod_cast (hMulLe.trans (hS.1.2 m)).trans hG
 
 theorem system_reduction_after_forward_step : holdsAfterForwardStep SystemReduction := by
