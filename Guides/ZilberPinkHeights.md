@@ -544,6 +544,63 @@ $o$, twelve reduction antecedents in fixed order, and the strict
 $R<\mathrm{ack}(20,s+9)$ in the intermediate reduction statement, which the
 supplied-model transfer above uses twice.
 
+## Mixed caller: discharging the seventeen inputs of the final assembly
+
+The mixed proof body traced above is `final_assembly6`/`w791585`
+([`P.M98842 147–155`](../Edition/P/SpecialSubvarieties/O/OptimalTransportAndFinalAssembly.lean#L153-L155)):
+eight plain inputs, then nine inputs parameterized by a growth function
+$F$ (with `GroundRelation F` and $F(R)\le\mathrm{ack}(23,R)$ whenever
+`ContainsSpecialLinear2 R`) and a scheme $S$: seventeen explicit arguments. This
+section traces only where that caller in `P.M96381` gets each one; it does not
+repeat the $P.M98842$ argument.
+
+[`P.M96381 31`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L36-L36)
+reduces the theorem to `statement_of_height_inputs`: the analytic input $h$
+enters only through `core_implication_chain ⟨h⟩` (to choose $S,n$ by source
+elimination) and `three_step_bound_of_parameter_data ⟨h⟩ S n` (to build the
+core hypotheses $x$). Everything after that is $x$-dependent wiring.
+
+Inside `statement_of_height_inputs` ([`P.M96381 20–30`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L25-L35))
+the preparation is completely explicit:
+
+* `hx` is `hJT` at six named inputs, then `up (projectiveNumerator x) 19 930`,
+  then `(frameMatrix_branch_conditions x).1` — note $930$ here, not $940$ below.
+* `hAux` is an `intStep` (tensor/polynomial and rational-image/canonical-height
+  parameters) at `firstRadius.embed2 … F S g p.nm`, applied to `projectiveNumerator x`.
+* `sz` is `sizeBoundSupClosure` at parameters $(6,1)$, proved by
+  `SupClosureSizeProof` at seven named inputs ending in the integral-descent theorem and $g$.
+* `g` is `ground_base_scale` at $m=19$, closed by `decide`. The $19$ here is the
+  same $19$ as in every `up _ 19 940` below: one scale index drives the whole
+  packaging.
+
+The packaging step is the nested call
+`hAnalytic2 (up … 19 940) (hAnalytic2 (up … 19 940) … ) _ g le_rfl`, seven deep,
+with the seven `up`-wrapped inputs in order: `projectiveNumerator x`,
+`six_level_three_step_bound`, `group_compatibility_of_lifts`,
+`(frameMatrix_branch_conditions x).2`, `hx`, `hAux`, `sz`. It destructures to a
+package $p$ plus six further components. The first of the seven,
+`six_level_three_step_bound` ([`P.M96381 15–19`](../Edition/P/SpecialSubvarieties/M/MixedShimuraModelHeightCorollaries.lean#L20-L24)),
+is itself an `intStep` whose function, given the embedding data
+$\langle\gamma,r,\mathcal B,\mathfrak u,e,s_1\rangle$ and level data, upgrades
+$e$ by the congruence-level embedding theorem at level $N$ with divisibility
+transported by `l.trans (lt_growth_self g R).le`, and converts the resulting
+factorial divisibility through $F(F(R))\le\mathrm{hxPolar}\,F\,R$ (two iterates,
+`iterate_mono_count` at $m=2$, $n=99$) via `factorial_dvd_factorial`.
+
+The final application passes, in order: `smul_up_eq_self`,
+`product_coefficient_result ⟨⟩`, `linear_input_of_heights ⟨⟩`,
+`derived_linear_input ⟨⟩`, `ConeDefinabilityProof.matrixCentralizer`, `opt`
+(the descent theorem at sixteen explicit inputs: the geometric/arithmetic inputs,
+two named theorems, and `⟨⟩` applications), `theta_base_compat`, and
+`closedness_statement` — the eight plain inputs — then
+$p.\mathrm{inducedMap.toGroundRelation}$ (`GroundRelation F`), the function
+`fun R r => (fin … R r).trans (ack_mono_left R …)` as the $\mathrm{ack}(23,\cdot)$
+bound (three `by decide` side conditions as written), $p.\mathrm{nm}$, and finally
+the six packaged components in the order obtained above, occupying the six
+remaining $F,S$-parameterized slots in the signature's order.
+
+Not traced here: the proofs of `hJT`, `firstRadius.embed2`, `SupClosureSizeProof`, the packaging machinery, or `opt` — proved inputs wired at the cited positions. Verified is the complete positional discharge (eight plain arguments, $\mathrm{GroundRelation}$, the displayed `fin`-transitivity bound, $p$ and its six components), after which `final_assembly6` needs no further hypothesis, matching the choices-before-$\forall\Gamma,V,b$ structure above.
+
 ## Read the original
 
 [`Statements.ZilberPinkHeightsProvedC 1–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L7-L11) (`w225141.w765667` at lines 4–5) applies the assembly lemma `of` ([`Statements.ZilberPinkHeightsDefinitions 259–260`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L264-L265), after the three statement equivalences and `iff` at [`Statements.ZilberPinkHeightsDefinitions 232–257`](../Edition/Statements/ZilberPinkHeightsDefinitions.lean#L237-L262)).
