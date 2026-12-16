@@ -743,6 +743,16 @@ Proof walk-through of `w184098` (`P.M71019:22`):
     If $r<0$, then $e^{-x}\le1$. Multiplying by the negative $r$ gives $r\le e^{-x}r$, which is stronger than the stated bound (`P.M45707:16–18`).
     At the call site $x=\delta'T$ and $r$ is `w620971`. Step 8 supplies $x|r|\le1$ (`P.M71019:89`).
 11. The two approximation pieces have error lintegrals each at most `w873201/4·R²`, by the tolerance choices of step 4 and the Fourier decay bounds of step 2; together `D.w172219 T δ' (w047994 + w260135) ≤ w873201·R²` (`P.M71019:94–105`).
+
+    The combination uses `D.w454395`, reading name [`energy_add_le`](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L260-L262) in `P.M27915`. For interval-integrable families $P$ and $Q$, it bounds the energy of $P+Q$ by twice the energy of $P$ plus twice the energy of $Q$. The energy here is `D.w172219`.
+
+    Pointwise, the truncated transform of a sum is the sum of the transforms ([additivity](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L42-L50)). The triangle inequality and $(a+b)^2\le 2a^2+2b^2$ then bound the summed squared norms ([pointwise bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L68-L80)).
+
+    Multiplying by the nonnegative weight $|D.\mathtt{v668546}\ k\ \delta\ t|$ preserves the bound. Measurability of the weighted integrand ([measurability](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L129-L132)) lets the proof pull the factors of $2$ out of the lintegrals and add them ([per-index bound](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L263-L280)).
+
+    Summing over $k$ gives the stated energy bound ([summation](../Edition/P/Zeta/P/PairingPerturbationBound.lean#L281-L286)).
+
+    At the call site (`P.M71019:107`), $P$ and $Q$ are the two approximation pieces. Their separate bounds then give the combined bound above.
 12. Transfer the test-function upper bound across the decomposition `F = target + (w047994 + w260135)` using `D.w689551`: `D.w874905 T δ' F ≤ −κR² + C(R+u0) + κ/4·R²` (`P.M71019:114–121`).
 13. The squared-norm bound of step 6 controls both the prime-sum error coefficient and the pole coefficient: `(w686899 + w145145/(2π))·∑∫F² ≤ (|w686899| + |w145145|/(2π))·C0·u0` (`P.M71019:128–135`).
 14. Substitute the identity and the bounds: the prime sum is at least `w620971 − 1` minus the pole term minus `(1/2π)(−κR² + C(R+u0) + κ/4·R²)` (`P.M71019:139–143`), while the upper bound of step 2 gives `(1/2π)(3κ/4)R² ≤ 1 + (1/2π)C(R+u0) + (w417772 − w620971) +` the controlled error (`P.M71019:144–148`).
@@ -765,7 +775,7 @@ The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity a
 This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
 
 - The spectral comparison `w983485.w199773`, called at `P.M90937:26`. The construction of `ψ` and `κ` from failed positivity, `w983485.w393973` (called at `P.M90937:25`), is now traced in [the proof trace above](#proof-trace-the-central-value-and-the-failed-positivity-package); its input `w055356` (`P.M87396:72–73`) is used there as a statement only.
-- The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
+- The record-level approximation and error-transfer lemmas `D.w395792` and `D.w689551`, called at `P.M71019:33` and `P.M71019:119`.
 - The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
 - The assembly inputs `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
