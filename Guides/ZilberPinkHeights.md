@@ -396,6 +396,19 @@ is `both_of_compatible` at the already-established stage hypotheses: a proof
 term with **no arguments**. Every use below passes this one term; no height
 theorem re-opens the analytic input.
 
+**The Frobenius count bound.** `frobenius_count_bound_of_stages`
+([`P.M90265 12–16`](../Edition/P/SpecialSubvarieties/E/ExplicitFrobeniusCountFromStages.lean#L17-L21))
+proves `chebotarevCountingBound 2` from the stage hypotheses $H$.
+For a Galois extension $L/K$ of number fields, a fixed $\sigma\in\operatorname{Gal}(L/K)$ and $x\ge2$, the [count](../Edition/P/Analytic/F/FrobeniusPrimeSetsAndHeckeGRH.lean#L17-L23) includes prime ideals of $K$ of norm at most $x$ with a prime above them in $L$ having trivial inertia and arithmetic Frobenius $\sigma$. If $\delta$ is the conjugacy-class density, the absolute difference between this count and $\delta\operatorname{Li}(x)$ is at most $2\delta\sqrt{x}(\log|\mathrm{disc}\,L|+[L:\mathbb Q]\log x)$
+([`P.M62015 22–26`](../Edition/P/SpecialSubvarieties/E/EffectiveNumberTheoryStatements.lean#L28-L32)).
+The proof applies `abelian_chebotarev_three_halves` to five [fields of $H$](../Edition/P/Analytic/H/HeckeCharactersAndAnalyticHypotheses.lean#L86-L92), namely `base_analytic_result`, `internalBound`, `secondInput2`, `order` and `hCoprime3`.
+For commutative $\operatorname{Gal}(L/K)$ this gives the [abelian counting bound](../Edition/P/SpecialSubvarieties/A/AbelianChebotarevBoundStatements.lean#L16-L20) with constant $3/2$
+([`P.M20001 20–21`](../Edition/P/SpecialSubvarieties/A/AbelianChebotarevThreeHalvesBound.lean#L26-L27)).
+It then applies `chebotarev_bound_of_abelian`, which turns an abelian bound with constant $C\ge3/2$ into the general bound with constant $C+1/2$
+([`P.M50899 199–200`](../Edition/P/SpecialSubvarieties/C/ChebotarevReductionToAbelianCase.lean#L204-L205)).
+The side condition $3/2\le C$ is closed by `le_refl (3/2)`, so $C$ is exactly $3/2$, and `norm_num` rewrites $3/2+1/2$ to the stated $2$.
+The remaining field of $H$, `baseInput9` (the Dirichlet GRH hypothesis), does not enter this proof.
+
 **Specialization.** [`P.M90928 8–12`](../Edition/P/SpecialSubvarieties/C/ClosedEncodingConsequences.lean#L13-L17)
 is five one-line theorems, each the corresponding conditional internal theorem
 applied to `both` (the fifth to `both.to_combined_input`, for the separate
@@ -426,7 +439,7 @@ The third argument `c` passes through **unchanged** (`EffectiveMixedShimuraModel
 [`Statements.ZilberPinkHeightsProvedC 4–5`](../Edition/Statements/ZilberPinkHeightsProvedC.lean#L10-L11)
 is `of` at the three `P.M90928` terms, and the entry point merely renames `of` to `assembleZilberPinkHeights` and opens the three theorems ([`ZilberPinkHeightsC`](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22)).
 
-Not traced here: the stage-hypotheses term, `internalBound`, `frobenius_count_bound_of_stages`, and the `body`/`modularModel`/`mixed_*_eq` equivalence proofs. Verified here is only the closed wiring (one supplied antecedent, mixed conjunct transported not rebuilt).
+This passage follows how the supplied antecedent gives the bound and how the mixed conjunct is transported. It leaves the construction of the stage hypotheses, `internalBound`, and the `body`, `modularModel` and `mixed_*_eq` equivalence proofs for separate treatment.
 
 ## Pure callers: the pair construction and the reduction inputs
 
