@@ -259,6 +259,54 @@ The height lower bound gives $\mathrm{score}(S')-C-CR\log(2R/\delta)^2\le\mathrm
 
 The assembly takes this threshold as one of the twelve bounds ([line 36](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L36)) and fills `localBound6` from it ([line 65](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L65)). The two helper lemmas are cited by statement only.
 
+Another of the twelve is the frame value height bound, the `hPositiveBound` field ([`frameValueHeightBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L65-L73), `P.M90161`).
+
+For adapted $(s,1)$ with $s\in\mathcal O_L$, and for adapted coprime integer pairs $(p_1,p_2)$, the value is finite basic. Its score is at most the sum of the section scores plus $\lambda$ times the squared degree times a logarithm of the height data.
+
+Its threshold is [`exists_frameValueHeightBound`](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L25-L28) (`P.M62568`), with witness $3\max(c_0,0)$.
+
+The base case is an adapted $(0,1)$ value ([lines 29-36](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L29-L36)). A cited generic fiber bound gives the estimate with constant $\max(c_0,0)$ in place of $c_0$.
+
+For $(s,1)$, the shear matrix $\begin{pmatrix}1&s\\0&1\end{pmatrix}$ has determinant $1$ ([lines 42-51](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L42-L51)).
+
+Moving the expansion data by that matrix sends the $(0,1)$ value to the $(s,1)$ value. Entry houses grow by at most the factor recorded in the new height $H'$ ([lines 52-77](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L52-L77)).
+
+A logarithm bound then absorbs the height change. The factor $3$ in the threshold covers that step ([lines 78-86](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L78-L86)).
+
+For a coprime pair, an $SL_2(\mathbb Z)$ completion supplies the moving matrix instead ([lines 88-105](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L88-L105)). The same move and logarithm steps close the bound, with $\log\max(|p_1|,|p_2|)$ as the height term ([lines 106-145](../Edition/P/ZeroEstimates/F/FrameAndTowerBounds.lean#L106-L145)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 31](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L31)) and fills `hPositiveBound` from it ([line 60](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L60)). The generic fiber bound, the move lemmas, the logarithm bounds and the completion lemma are cited by statement only.
+
+Another of the twelve is the width bound, the `nodeBound` field ([`widthBound3`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L88-L93), `P.M90161`).
+
+For $k,R,Q\ge1$, when every section has the same radius $R$, the height parameter equals $k$, and every lift is the unipotent shear by its index, it bounds the score at $(Q,1)$. The bound is the section score sum, a $\log Q$ Gram pairing term, and $\lambda k^3R^2\log(4dk^2R)$, where $d$ is the basis size.
+
+Its threshold is [`exists_widthBound`](../Edition/P/ZeroEstimates/W/WidthBoundConstant.lean#L30-L34) (`P.M00341`), with witness $c_2+8c_1$. Here $c_1$ comes from a step height lower bound and $c_2$ from a score expansion lower bound.
+
+The score at $(Q,1)$ is a sum over $2kR$ steps ([lines 40-50](../Edition/P/ZeroEstimates/W/WidthBoundConstant.lean#L40-L50)). Each step is bounded by a section score difference, a $\log Q$ degree term, and an error term $m$.
+
+The section differences telescope. The empty product score vanishes, so only the final section term remains ([lines 51-60](../Edition/P/ZeroEstimates/W/WidthBoundConstant.lean#L51-L60)).
+
+The generated degree sum is then bounded by the Gram pairing expression in the statement ([lines 61-69](../Edition/P/ZeroEstimates/W/WidthBoundConstant.lean#L61-L69)). Adaptedness at $(Q,1)$ identifies the support filtration value with the expansion value there.
+
+The remaining terms are absorbed into $\lambda k^3R^2\log(4dk^2R)$. The $c_2$ term uses $\log(2H(kR+1))\le\log(4dk^2R)$. The step errors use the doubled logarithm bound and give the $8c_1$ part ([lines 74-115](../Edition/P/ZeroEstimates/W/WidthBoundConstant.lean#L74-L115)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 33](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L33)) and fills `nodeBound` from it ([line 62](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L62)). The step lower bound, the score expansion bound, the height sum formula and the Gram degree bound are cited by statement only.
+
+Another of the twelve is the node reduction bound, the `node` field ([`nodeReductionBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L99-L107), `P.M90161`).
+
+For a nonzero pair $p\in\mathcal O_L^2$ with both houses at most $H_p\ge1$, the support filtration value at $p$ is finite basic. Its score is at most the node height budget ([`nodeHeightBudget`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L95-L97)). At any place where the reduced pair is nonzero, the squared distance between the two values after reduction is at most $4$ times the degree times the local error. The same budget bounds every finite weighted sum of the nonnegative errors.
+
+Its threshold is [`exists_nodeReductionBound`](../Edition/P/ZeroEstimates/N/NodeReductionBoundConstant.lean#L23-L27) (`P.M19496`), with witness $2c_1$. The constant $c_1$ comes from a cited reduction error bound.
+
+That bound supplies one error term for each of the $2\deg E$ steps. Twice the degree times the scaled height bound fits inside the node height budget once $\lambda\ge2c_1$ ([lines 28-51](../Edition/P/ZeroEstimates/N/NodeReductionBoundConstant.lean#L28-L51)).
+
+Finiteness is a cited generic fiber fact. The score is a step sum, and each step is at most the scaled height bound, so the budget comparison gives the score bound ([lines 52-65](../Edition/P/ZeroEstimates/N/NodeReductionBoundConstant.lean#L52-L65)).
+
+The error function is the sum of the step errors. Summing the weighted step bounds gives the same budget bound. A cited distance estimate plus the step error bounds gives each reduction distance bound ([lines 66-81](../Edition/P/ZeroEstimates/N/NodeReductionBoundConstant.lean#L66-L81)).
+
+The assembly takes this threshold as one of the twelve bounds ([line 34](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L34)) and fills `node` from it ([line 63](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L63)). The reduction error bound, the generic fiber facts and the distance estimate are cited by statement only.
+
 #### Where the threshold enters
 
 Fix natural numbers $c,c',b,h$ with $1\le c$. Here $b$ is `w879939` and $h$ is `cH`. Given the preceding existence statement, `w564197` in `P.M14558:102-106` gives $A\in\mathbb N$, $A\ge1$, such that for every $B\in\mathbb N$ there is $D\in\mathbb R$ and, for all sufficiently large natural $m$, **every** prime $q\in\mathcal Q$ with
@@ -715,7 +763,7 @@ $$
 
 ## Scope of the translation
 
-`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The six remaining extension estimates are upstream inputs here. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the auxiliary cell estimate, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The three remaining extension estimates are upstream inputs here. The prime supply, the discretization estimate, the evaluation degree estimate, the Frobenius pair local estimate construction, the layer change bound construction, the combined height estimate construction, the band approximant construction, the inductive depth step construction, the ideal cover estimate, the box defect estimate, the house coordinate comparison, the auxiliary cell estimate, the frame value height bound, the width bound, the node reduction bound, the Lipschitz limit lemma, the kernel convolution bound behind it, the kernel integrability facts, the boundary Fourier identification with its limit, and the damped convolution formula at positive damping are traced above. In that formula the Laplace identity for $F$ is a hypothesis. The integral swap, the substitution, the inverse Fourier transform formula, and the exponential and Schwartz integrability facts are library results cited by name. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
 
 ## Source dictionary
 
