@@ -1,7 +1,9 @@
 /- Reading edition
-Defines chart values as ratios over a discriminant, clears denominators for all large
-exponents, and transfers algebraic relations and domination bounds from generic points to
-all points of a period representation.
+Defines chart values as quotients by the discriminant value, clears denominators in
+polynomial relations (for some exponent, then every larger exponent), and transfers
+vanishing relations and domination bounds to chart values at period points, where the
+discriminant is nonzero under a primitive element representation, including how squared
+norms scale under scalar multiplication.
 -/
 
 import P.Hyperbolicity.P.PeriodPointPolynomialSpecialization
