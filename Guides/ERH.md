@@ -563,13 +563,15 @@ Its threshold is [`exists_widthBound`](../Edition/P/ZeroEstimates/W/WidthBoundCo
 
 The score at $(Q,1)$ is a sum over $2kR$ steps ([lines 40-50](../Edition/P/ZeroEstimates/W/WidthBoundConstant.lean#L40-L50)). Each step is bounded by a section score difference, a $\log Q$ degree term, and an error term $m$.
 
+**From the height integral to a step sum.** In [`height_eq_sum_steps`](../Edition/P/ZeroEstimates/G/GenericFiberHeightFiniteSumFormula.lean#L22-L53) (`P.M48242 17–48`), put $D=\deg E$ and let $y$ be the value at $(Q,1)$. This pair is adapted: its second coordinate is $1$, and the nonvanishing test for the shear by $v$ is $Q+v\ne0$ ([`isAdapted_unipotent_pair`](../Edition/P/ZeroEstimates/S/SupportFiltrationDegreeAndUnipotentBounds.lean#L75-L80)). Thus $y$ is an evaluated support filtration with integer steps and support in $[-D,D]$. The whole space and zero have score zero, so the negative score integral is minus the sum of the scores at the integer levels $-D<i\le D$ ([lines 26-31](../Edition/P/ZeroEstimates/G/GenericFiberHeightFiniteSumFormula.lean#L26-L31)). The bijection $j=D-i$ reindexes these levels by $0\le j<2D$, with the summand evaluated at $D-j$ ([lines 32-53](../Edition/P/ZeroEstimates/G/GenericFiberHeightFiniteSumFormula.lean#L32-L53)).
+
 The section differences telescope. The empty product score vanishes, so only the final section term remains ([lines 51-60](../Edition/P/ZeroEstimates/W/WidthBoundConstant.lean#L51-L60)).
 
 The generated degree sum is then bounded by the Gram pairing expression in the statement ([lines 61-69](../Edition/P/ZeroEstimates/W/WidthBoundConstant.lean#L61-L69)). Adaptedness at $(Q,1)$ identifies the support filtration value with the expansion value there.
 
 The remaining terms are absorbed into $\lambda k^3R^2\log(4dk^2R)$. The $c_2$ term uses $\log(2H(kR+1))\le\log(4dk^2R)$. The step errors use the doubled logarithm bound and give the $8c_1$ part ([lines 74-115](../Edition/P/ZeroEstimates/W/WidthBoundConstant.lean#L74-L115)).
 
-The assembly takes this threshold as one of the twelve bounds ([line 33](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L33)) and fills `nodeBound` from it ([line 62](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L62)). The step lower bound, the score expansion bound, the height sum formula and the Gram degree bound are cited by statement only.
+The assembly takes this threshold as one of the twelve bounds ([line 33](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L33)) and fills `nodeBound` from it ([line 62](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L62)). The step lower bound, the score expansion bound and the Gram degree bound are cited by statement only.
 
 Another of the twelve is the node reduction bound, the `node` field ([`nodeReductionBound`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L99-L107), `P.M90161`).
 
