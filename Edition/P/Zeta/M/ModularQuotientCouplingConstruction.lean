@@ -1,7 +1,10 @@
 /- Reading edition
-Constructs balanced Euclidean-division maps on residue rings, bounds modular carry and
-tail overflow probabilities, and builds coupled nondegenerate modular and quotient
-variables matching integer lifts outside small exceptional sets.
+Builds a balanced coupling map on residue rings from a residue, a quotient digit and a
+fallback residue, bounds the tail and overflow probabilities, and couples nondegenerate
+modular and quotient variables matching integer lifts outside small exceptional sets.
+The private name mk is the coupling map. The names event_measure_mono3 and
+card_zmod_add_overflow_le2 are archive names for probability monotonicity and the
+overflow count.
 -/
 
 module
@@ -230,7 +233,7 @@ private theorem mk_val_cast_zmod_eq {N m : ℕ} [NeZero N] [NeZero m] {p : ZMod 
   simp
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {Q q : σ → ℕ} [∀ α, NeZero (Q α)] [∀ α, NeZero (q α)]
-theorem exists_coupled_mod_quotient_vars (m : ℕ) [NeZero m] (hMLeQ2 : ∀ α, m ≤ q α) (hQLe17 : ∀ α, q α ≤ Q α) :
+theorem exists_coupled_mod_quotient_vars (m : ℕ) [NeZero m] (hmLeq : ∀ α, m ≤ q α) (hqLeQ : ∀ α, q α ≤ Q α) :
     ∃ (A : SampleDomain → ∀ α, ZMod (Q α)) (X : SampleDomain → ∀ α, ZMod (q α)) (leftDigits rightDigits : SampleDomain → σ → ZMod m)
       (T : SampleDomain → ∀ α, Fin (q α / m)),
       Uniform2 (fun o => (A o, X o)) ∧ Uniform2 (fun o => (leftDigits o, rightDigits o)) ∧
@@ -244,8 +247,8 @@ theorem exists_coupled_mod_quotient_vars (m : ℕ) [NeZero m] (hMLeQ2 : ∀ α, 
         (m : ℝ) / q α := by
   classical
   have hm0 : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
-  have : ∀ α, NeZero (Q α / m) := fun α => ⟨(Nat.div_pos ((hMLeQ2 α).trans (hQLe17 α)) hm0).ne'⟩
-  have : ∀ α, NeZero (q α / m) := fun α => ⟨(Nat.div_pos (hMLeQ2 α) hm0).ne'⟩
+  have : ∀ α, NeZero (Q α / m) := fun α => ⟨(Nat.div_pos ((hmLeq α).trans (hqLeQ α)) hm0).ne'⟩
+  have : ∀ α, NeZero (q α / m) := fun α => ⟨(Nat.div_pos (hmLeq α) hm0).ne'⟩
   obtain ⟨W, hW, -⟩ := exists_nondegenerate_indep
     (∀ α, (ZMod m × Fin (Q α / m) × ZMod (Q α)) × (ZMod m × Fin (q α / m) × ZMod (q α)))
     (Z := fun _ : SampleDomain => ()) ⟨∅, fun _ _ _ => rfl⟩
