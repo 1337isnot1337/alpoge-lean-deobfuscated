@@ -246,7 +246,7 @@ The following list records which inputs the proof uses. We trace several steps o
 - The components assembled in `w282740` (`P.M30189:22–29`) include the elimination
   input, the structural components, the bundled package built from
   `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
-  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, and the weighted polynomial estimates used by its `shrink2` field.
+  component `w682013.v992012.w652370`. Below we follow `bound_of_encoding_properties`, the bounded squarefree trace duals used by its `code` field, the approximation count assembly used by its `codeBound2` field, the denominator clearing used by its `denominator` field, the local generators used by its `base17` field, the maximal generators used by its `maximal` field, the local principal generator helper used in that step, the closing lemma that returns the $r$ generators, the monomial coefficient identity used by its `monomial` field, the monomial ranking and counts used by its `order` field, the shear inverse used by its `inverse` field, the cubic scaling used by its `conductor` field, the integer kernel approximation used by its `kernel` field, the replicated shift flag construction, the final assembly used by its `data` field, the Taylor vanishing step used by its `power` field, the exact jet lift used by its `jets` field, the linear relations used by its `integral3` field, the kernel generators used by its `generators` field, the bounded shear data used by its `normal` field, the small coordinate solution used by its `parameter` field, and the weighted polynomial estimates used by its `shrink2` field.
 - The definitions feeding `w561528`: the admissibility predicate `w639301`,
   the certificate type `w182208`, the atom collection `w395860`, and the
   comparison quantities `w756867`, `w919496`. Used at their types only.
@@ -280,6 +280,98 @@ It applies `jacobianMatrix` to `code`, `codeBound2`, `denominator`, `finite`, `i
 It applies `flag` to the conductor field, a jet term built from `shrink2`, the symbol calculation and the germs estimate, and the normal, inverse, shift and order fields. Inside the symbol calculation, `base17` consumes `maximal`, and `power` consumes that result. The shift term combines the small, parameter and monomial fields.
 Finally `data` takes the presentation result, the value field, `conclusion7`, `integral3`, the flag result and the replicated shift flag field, and returns `weightedPresentationStatement`.
 This reduction assembles the field theorems. The argument above uses their statements.
+
+#### Bounded squarefree trace duals
+
+The `code` field is filled at [line 395](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L395) by [`exists_bounded_squarefree_trace_duals`](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L427-L531).
+Its type is [`boundedTraceFrameStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L44-L49).
+Fix a number field $F$ and a natural number $g$ with $8\cdot\mathrm{dual}\cdot[F:\mathbb Q]\cdot\mu\le g$.
+Here $\mathrm{dual}$ is `dual_core_variant F` and $\mu$ is `idealApproximationConstant F`.
+The statement gives integers $s_j$, indexed by $j$ below $\mathrm{dual}+1$, and coefficient families $c_i$.
+Each $s_j$ has house at most $2g$ and value at least $g/2$ at every infinite place.
+The values $\mathrm{value2}\ s\ (c_i)$ form a [bounded trace dual frame](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L18-L22) at $G=(2g)^{\mathrm{dual}}g$.
+Each $c_i$ also has the weighted coefficient bound at $\log(2g)$ with bound $2G$.
+
+The proof first sets $t=\mu/g$.
+The size hypothesis gives $(1+t)^{\mathrm{dual}+1}-1\le 3/(8[F:\mathbb Q])$ ([lines 437–453](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L437-L453)).
+Each $s_j$ approximates a prescribed target at every infinite place, with error at most $\mu$ ([lines 454–462](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L454-L462)).
+The [target](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L305-L308) has norm $g$ at every place.
+Its last coordinate is $g$ at a real place and $gi$ at a complex place.
+The other coordinates are signed copies of $g$, with the sign read from the place.
+The approximation step `exists_integer_approx_embedding` is used at its statement here.
+Since $16\mu\le g$, the error bound gives the house bound $2g$ and the lower bound $g/2$ for each $s_j$ ([lines 478–487](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L478-L487)).
+
+The coefficients are [selector coefficients](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L300-L303).
+For a subset $J$, the coefficient is a product of slopes over $J$ times a product of constants over the complement.
+The error bound `selector_value_error_bound` is used at its statement here.
+It bounds the distance from each value $\mathrm{value2}\ s\ (c_i)$ to $G$ times a place coordinate vector.
+Summing over the $[F:\mathbb Q]$ place coordinates gives total error at most $3G/4$ at each place ([lines 488–508](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L488-L508)).
+The conversion `bounded_trace_duals_of_approximation` is also used at its statement.
+It turns that approximation into the bounded trace dual frame.
+For the coefficient bound, each slope has absolute value at most $1$ and each constant has absolute value at most $g$ ([lines 509–531](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L509-L531)).
+The weight $e^{\log(2g)|J|}=(2g)^{|J|}$ cancels the product over $J$.
+What remains is at most $2G$.
+
+#### The approximation count assembly
+
+The `codeBound2` field is filled at [lines 396–397](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L396-L397).
+The fill applies [`assemble_approximation_count_bound`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L192-L280) to five inputs.
+The inputs are a house ball count, a trace dual cover, an ideal box count, an approximation count bound, and a common approximation statement.
+Those five inputs are used at their statements here.
+The output type is [`traceDualMultiplierStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L50-L55).
+Fix a frame $b$ at bound $G$, a scale $D$, and $\varepsilon\le e^{-9D}$.
+The statement gives an integer $s$ with house at most $e^{7D}$.
+For every $g$ with integral trace pairings against $b$, one more condition applies.
+If $sg$ is [near a trace dual](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L15-L17) within $\varepsilon$, then $g$ has a [bounded denominator approximation](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L23-L26) at $e^{7D}$, $\varepsilon$ and $D$.
+
+The cover input gives a finite set $T$ of representatives for $g$ up to integral trace pairings ([line 195](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L195)).
+Call a representative bad when it has no bounded denominator approximation.
+The proof chooses $s$ by counting ([lines 207–254](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L207-L254)).
+Suppose every integer $s$ with house at most $e^{7D}/2$ were near $st$ for some bad $t$.
+Then the house ball would be covered by the sets of such $s$, one set per bad $t$.
+The count bound `approximation_count_le_of_cover` caps each such set at $|T|(1+8e^{6D})^{[F:\mathbb Q]}$.
+That lemma is used at its statement here.
+The cover size bound and the scale hypothesis on $D$ make the total smaller than the house ball count.
+So some $s$ avoids every bad representative.
+
+Now fix $g$ as in the statement.
+The cover gives a representative $t$ with $g-t$ having integral trace pairings ([lines 255–265](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L255-L265)).
+Nearness of $sg$ to a trace dual then transfers to nearness of $st$.
+So $t$ is not bad, by the choice of $s$.
+It has a bounded denominator approximation with some $y$ and ideal $I$.
+Replacing $y$ by $y+(g-t)$ keeps the same ideal and the same error sum ([lines 266–280](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L266-L280)).
+That gives the bounded denominator approximation for $g$.
+
+#### Denominator clearing
+
+The `denominator` field is filled at [line 398](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L398) by `bounded_denominator_clearing`.
+That name is [`simultaneous_integral_approximation`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L281-L396).
+Its type is [`SimultaneousIntegralApproximation`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L56-L62).
+Fix a set $S$ in $F$, a scale $D$, and $\varepsilon$ with $0<\varepsilon\le1$.
+Assume every finite subset of $S$ of size at most $5[F:\mathbb Q]D+1$ has a bounded denominator approximation for its sum.
+The statement gives a nonzero integer $a$ with house at most $e^{4D}$.
+For every $g$ in $S$, the product $ag$ is near a trace dual within $\varepsilon$, against the identity frame.
+
+Write $R=e^{7D}$.
+The hypothesis first gives an approximant $y_g$ for each single $g$ in $S$ ([lines 288–303](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L288-L303)).
+The step `exists_bounded_approximation` is used at its statement here.
+The sum step `approx_sum_of_approx_parts` is also used at its statement.
+It extends the approximants to sums over finite subsets ([line 304](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L304)).
+If $S$ is empty, the proof takes $a=1$ ([lines 305–307](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L305-L307)).
+
+For each infinite place $w$, let $Z_w$ be the supremum of $w(g-y_g)$ over $g$ in $S$ ([lines 309–328](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L309-L328)).
+One chosen element of $S$ nearly attains each $Z_w$, up to a factor of two.
+A small subset $t_0$ of $S$ controls the denominator ideals of all elements of $S$ ([lines 329–359](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L329-L359)).
+Its size is at most $\lceil3[F:\mathbb Q]D\rceil$.
+The inputs `exists_small_inf_of_absNorm_bound` and `log_norm_inf_add_posLog_le` are used at their statements here.
+Adding the place choices to $t_0$ gives a set $t$ of size at most $5[F:\mathbb Q]D+1$ ([lines 360–376](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L360-L376)).
+The log norm bound for $t$ then feeds the choice of $a$ ([lines 377–388](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L377-L388)).
+The integer $a$ lies in the infimum of the denominator ideals over $t$.
+That infimum sits inside the denominator ideal of every $y_g$, for $g$ in $S$.
+So $ay_g$ has integral trace pairings.
+The choice of $a$ also gives $w(a)Z_w\le\varepsilon$ at every place.
+Hence $w(ag-ay_g)\le\varepsilon$ at every place, which is the required nearness ([lines 389–396](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L389-L396)).
+The step `exists_small_ideal_element2` is used at its statement here.
 
 #### Local generators from a surjective evaluation map
 
