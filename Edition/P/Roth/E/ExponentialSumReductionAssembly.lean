@@ -1,6 +1,5 @@
 /- Reading edition
-Assembles conditional reductions using common finite support for unit products,
-exponential sum closure and auxiliary results with unary or binary bound functions.
+Assembles six imported statement types by applying imported assembly lemmas to imported results. It contains no tactic proofs and defines no new notions. The conclusions cover exponential zeros of a subspace bound, a partition bound, prime power bound reductions, prime power solvability, and matrix product zeros. None of the statement types is unfolded here.
 -/
 
 module
