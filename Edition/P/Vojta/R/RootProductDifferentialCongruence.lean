@@ -1,6 +1,10 @@
 /- Reading edition
 Constructs an ideal controlling elements and their derivatives to compare a normalized
-root product with a sum of nearby root differences.
+root product with a sum of nearby root differences. The difference is the error term
+shown to lie in that ideal.
+Warning: `hDy3` carries two meanings here. It can say a derivative lies in the valuation
+subring, or that the valuation of a derivative is below one. The name stays because one
+archive local carries one reading name.
 -/
 
 module
