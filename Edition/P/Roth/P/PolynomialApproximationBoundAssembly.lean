@@ -1,6 +1,9 @@
 /- Reading edition
-Combines polynomial evaluation identities, Mahler measure estimates, root proximity bounds
-and auxiliary height assumptions to establish a derived polynomial approximation bound.
+Proves the root approximation bound from assumed uniform linear form, power vector
+height, evaluation expansion, Mahler coefficient, near root evaluation, embedding
+height, root separation and form height inputs. The case where the polynomial vanishes
+at the embedded point uses root separation. The other case uses the linear form bound.
+Warning: `formHeight2` is the absolute log projective height.
 -/
 
 module
@@ -13,7 +16,7 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField
 
 theorem polynomial_bound_of_mahler_estimates {A : ℕ → ℕ → ℕ → ℕ} (hL : UniformCountingBounds A) (hP : PowerVectorHeightBound) (hS : PolynomialEvaluationExpansion)
-    (hM : MahlerCoefficientBounds) (hR : EvaluationBoundNearRoot) (hH : EmbeddingHeightBound) (hSep17 : MahlerRootSeparationBound) (hB : FormHeightAndSupNormLowerBounds) :
+    (hM : MahlerCoefficientBounds) (hR : EvaluationBoundNearRoot) (hH : EmbeddingHeightBound) (hSep : MahlerRootSeparationBound) (hB : FormHeightAndSupNormLowerBounds) :
     RootApproximationBounds (rootApproximationConstant A) := by
   intro k d t F _ _ hd σ α P hP0 hPCondition β hβ hPairingNeZero
   obtain ⟨hM1, hCoeffBound⟩ := hM k P hP0 hPCondition
@@ -37,7 +40,7 @@ theorem polynomial_bound_of_mahler_estimates {A : ℕ → ℕ → ℕ → ℕ} (
   have hNegPowMLe : M ^ (-((k : ℝ) + 1 + 1 / ((t : ℝ) + 1))) ≤ M ^ (-(k : ℝ)) :=
     Real.rpow_le_rpow_of_exponent_le hM1 (by linarith)
   by_cases hPa : Polynomial.aeval (σ α) P = 0
-  · have hsep := hSep17 k P hP0 hPCondition (σ α) β hPa hβ (Ne.symm hPairingNeZero)
+  · have hsep := hSep k P hP0 hPCondition (σ α) β hPa hβ (Ne.symm hPairingNeZero)
     refine le_trans ?_ hsep
     apply mul_le_mul _ hNegPowMLe (by positivity) (by positivity)
     apply Real.exp_le_exp.mpr
