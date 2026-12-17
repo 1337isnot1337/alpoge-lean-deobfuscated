@@ -1046,7 +1046,34 @@ Each matrix entry $t_{jk}$ is at most $E^3$ in absolute value ([lines 141–162]
 So each product term has level $3$ bound $E^{14}$ ([lines 163–190](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L163-L190)).
 Summing over the basis costs one more factor of $E$.
 The total is below $E^{40}=e^{40\Lambda}$ at level $4$ ([lines 191–194](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L191-L194)).
-The trace dual basis, the linear jet identity, and the weight bound laws are used at their statements.
+
+**The trace dual basis.**
+It is [`exists_bounded_trace_dual_basis`](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L522-L532).
+The $\omega'_k$ are the dual basis of $\omega$ for the trace form, so $\mathrm{Tr}(\omega'_k\omega_j)$ is $1$ when $j=k$ and $0$ otherwise ([lines 304–316](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L304-L316)).
+Then $\mathrm{Tr}(\omega'_kx)$ is the $k$-th coordinate of $x$ in the basis $\omega$ ([lines 318–330](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L318-L330)).
+Expanding $1$ and $x\omega'_k$ in the dual basis gives $\sum_j\omega_j\omega'_j=1$ and $x\omega'_k=\sum_j(\text{coordinate }k\text{ of }x\omega_j)\,\omega'_j$ ([lines 332–361](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L332-L361)).
+Each $\omega'_k$ has integer trace against every algebraic integer, so it lies in the codifferent, the inverse of the different ([lines 363–371](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L363-L371)).
+So $\delta\omega'_k$ is an algebraic integer for $\delta$ in the different ([lines 373–381](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L373-L381)).
+For the house, every algebraic integer $x$ has $|\mathrm{Tr}(\omega'_kx)|\le\mathrm{integralBasisConstant}\cdot\mathrm{house}(x)$, by the coordinate bound of the basis.
+Any $y$ with $|\mathrm{Tr}(ya)|\le S\cdot\mathrm{house}(a)$ for all algebraic integers $a$ has $\mathrm{house}(y)\le2S$, which gives the factor $2$ ([lines 413–518](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L413-L518)).
+Let $g$ be the largest $|y|_w$, attained at $w_0$, and let $R=3d\mu$ with $d=[F:\mathbb Q]$ and $\mu$ the ideal constant.
+The [fractional ideal approximation](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L424-L457) gives an algebraic integer $a$ within $\mu$ of $(R/g)\,\overline{y}$ at $w_0$ and within $\mu$ of $0$ elsewhere ([lines 433–475](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L433-L475)).
+Then $\mathrm{house}(a)\le R+\mu$, and the real part of $\mathrm{Tr}(ya)$ is at least $Rg-dg\mu=2d\mu g$ ([lines 476–510](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L476-L510)).
+The hypothesis bounds the trace by $S(R+\mu)\le4d\mu S$, so $g\le2S$ ([lines 511–518](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L511-L518)).
+
+**The linear jet identity.**
+It is [`linear_taylor_relation_of_matrix`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L227-L283).
+Each factor $X_i\omega_j-\sum_kt_{jk}\omega_k$ vanishes at $s$ by the first matrix identity, so its Taylor expansion has constant term $0$ ([lines 229–236](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L229-L236)).
+So every product with $L_j$ has constant term $0$, which settles degree $0$ ([lines 237–242](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L237-L242)).
+In degree $1$, a product whose first factor has constant term $0$ has coefficient equal to that factor's coefficient times $L_j(s)$ ([lines 202–218](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L202-L218)).
+The coefficient at $\mu$ of the first factor is $\omega_j(s)$ when $\mu$ is the unit at $i$, plus $s_i$ times the coefficient of $\omega_j$, minus the sum of $t_{jk}$ times the coefficients of $\omega_k$ ([lines 245–255](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L245-L255)).
+The second and third parts cancel after summing against $L_j(s)$, by the transposed identity for $L$ ([lines 262–275](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L262-L275)).
+The first part gives $\sum_j\omega_j(s)L_j(s)=\delta$ at the unit $\mu=e_i$ and $0$ elsewhere, which is the coefficient of $\delta X_i$ ([lines 256–261](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L256-L261), [lines 276–283](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L276-L283)).
+
+**The weight bound laws.**
+They are [`assemble_polynomial_weight_laws`](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L333-L335).
+The zero polynomial has bound $0$ at any level, and $X_i$ has bound $e^\ell$ at level $1$ ([lines 295–309](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L295-L309)).
+Bounds add under sums, an integer multiple $n$ scales the bound by $|n|$, and a bound still holds at a larger level or a larger constant ([lines 311–331](../Edition/P/NumberFields/W/WeightedTaylorRelationsAndGenerators.lean#L311-L331)).
 
 #### Approximate jets from trace interpolation
 
