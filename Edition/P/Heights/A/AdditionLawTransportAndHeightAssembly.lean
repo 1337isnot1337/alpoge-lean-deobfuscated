@@ -92,16 +92,16 @@ theorem CanonicalHeights2.P.addition_law_arithmetic_assembly (hTowerGrowth : Can
     ((ql G (fun a => canonicalHeight3 (ht ∘ x) (ψ a)) ⟨fun _ => hDiv.1 _, fun a a' => by
       simp only [map_add, map_sub]
       exact hDiv.2 _ _⟩).2.2 S n t t0 (fun a u => (h a u).2.2) _ a.2) le_rfl))
-  obtain ⟨A, _, f, F, hCardLeB, f1, hExtend⟩ := exists_bounded_conjugate_representatives k
+  obtain ⟨A, _, f, F, hCardLeFinrank, f1, hExtend⟩ := exists_bounded_conjugate_representatives k
   have z0 : 0 ≤ 2 * (n ^ 2 * t + a₃ * (η + 1)) := by positivity
   have sp := fun σ => height_bound_of_growth_and_placement _ (ι × ι) (F σ) (R * R) _ (fun a => toTensor2 (y a) (f σ ∘ y a)) (f1 σ).1 ((Fintype.card_prod ι ι).trans_le
     (Nat.mul_self_le_mul_self ((Nat.le_add_right _ 5).trans hCardLe))) z0 fun a => ⟨fun p => mul_mem ((f1 σ).2.2 _ (hyCoordsMem a p.1)).1 ((f1 σ).2.2 _ (hyCoordsMem a p.2)).2,
       (hb hk (hyCoordEqOne a) _).trans (mul_le_mul_of_nonneg_left (hy a) zero_le_two)⟩
   generalize slotDegree 1 (R * R) = a₂ at sp hSlotDegreeOneSqLe
-  obtain ⟨N, hNBound, hN1, N2⟩ := exists_common_exceptional_integer g (exists_common_denominator_log_le_sum sp)
-  refine ⟨N, hNBound, hN1.trans ((le_trans (add_le_add le_rfl ?_) (combined_height_le_cube_mul_bound (Nat.one_le_cast.2 finrank_pos) (Nat.ofNat_le_cast.2 s1) H0 t0 h0 b
+  obtain ⟨N, hNPos, hN1, N2⟩ := exists_common_exceptional_integer g (exists_common_denominator_log_le_sum sp)
+  refine ⟨N, hNPos, hN1.trans ((le_trans (add_le_add le_rfl ?_) (combined_height_le_cube_mul_bound (Nat.one_le_cast.2 finrank_pos) (Nat.ofNat_le_cast.2 s1) H0 t0 h0 b
     (Nat.cast_le.2 s2) (Nat.cast_le.2 hSlotDegreeOneSqLe) (Nat.cast_le.2 hSlotDegreeThreeLe) (Nat.cast_nonneg _) (n := n ^ 2) (by exact_mod_cast hThreePowCardSqLe) (by exact_mod_cast hFourthPowLeSlotDegreeFive)))), fun v u e' s r a p r1 hrNeZero2 z => ?_⟩
-  · refine (Finset.sum_le_card_nsmul _ _ _ fun σ _ => ?_).trans ((nsmul_eq_mul _ _).trans_le (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCardLeB) (by positivity)))
+  · refine (Finset.sum_le_card_nsmul _ _ _ fun σ _ => ?_).trans ((nsmul_eq_mul _ _).trans_le (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCardLeFinrank) (by positivity)))
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by exact_mod_cast (f1 σ).2.1) (Nat.cast_nonneg _)) (add_nonneg z0 zero_le_one)
   obtain ⟨σ, hSigma⟩ := hExtend s.toRingEquiv.toRingHom fun c => (congrArg _ (eq_ratCast _ c)).trans ((map_ratCast _ c).trans (eq_ratCast _ c).symm)
   have hN2Spec := (N2 v u e').2 σ
