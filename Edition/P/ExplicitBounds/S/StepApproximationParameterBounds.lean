@@ -1,7 +1,8 @@
 /- Reading edition
 Combines square-root growth bounds, exponential-tail estimates, and positive-integer
 height inequalities to verify the step-approximation specification for the constructed
-scale parameters.
+scale parameters. Warning: `hIndexJ` states `1 ≤ J` and involves no index, and
+`hPowLower5` carries two meanings. Those names are left unchanged.
 -/
 
 import P.ExplicitBounds.C.CanonicalScaleNumericalBounds
@@ -17,13 +18,13 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 private theorem two_add_sqrt_linear_le_div {t lam P R : ℝ} {b : ℕ} (hb : 20 ≤ b) (hP : 1 ≤ P)
     (ht : 8 * P ≤ t) (hLamLowerBound : t ^ b ≤ lam) (hR : R ≤ t ^ (b + 16)) :
     2 + √(12 * R + 8) ≤ lam / P := by
-  have hOneLeT4 : 1 ≤ t := by linarith
+  have hOneLeT : 1 ≤ t := by linarith
   have hP0 : 0 < P := by linarith
   have hPowLower5 : 0 ≤ t ^ b := by positivity
-  have hOneLeTPow : 1 ≤ t ^ (b + 16) := one_le_pow₀ hOneLeT4
+  have hOneLeTPow : 1 ≤ t ^ (b + 16) := one_le_pow₀ hOneLeT
   have hsq : t ^ (b + 16) * t ^ 4 ≤ t ^ b * t ^ b := by
     rw [← pow_add, ← pow_add]
-    exact pow_le_pow_right₀ hOneLeT4 (by omega)
+    exact pow_le_pow_right₀ hOneLeT (by omega)
   have h2 : (8 * P) ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ (by positivity) ht 2
   have h4 : 80 * P ^ 2 ≤ t ^ 4 := by
     nlinarith [mul_le_mul h2 h2 (by positivity) (by positivity),
@@ -36,7 +37,7 @@ private theorem two_add_sqrt_linear_le_div {t lam P R : ℝ} {b : ℕ} (hb : 20 
       by rw [div_pow, le_div_iff₀ (by positivity)]; exact hScaledSqLeLamSq⟩
   have hl : 2 ≤ lam / (2 * P) := by
     rw [le_div_iff₀ (by positivity)]
-    linarith [le_self_pow₀ hOneLeT4 (by omega : b ≠ 0)]
+    linarith [le_self_pow₀ hOneLeT (by omega : b ≠ 0)]
   have e : lam / P = lam / (2 * P) + lam / (2 * P) := by field_simp; ring
   linarith
 
@@ -68,7 +69,7 @@ private theorem two_mul_add_sqrt_quad_le_mul {m X k R τ e : ℝ} (hm : 1 ≤ m)
   nlinarith
 
 private theorem mul_exp_le_rpow_neg_half2 {t J H x : ℝ} (ht : 4000 ≤ t) (hIndexJ : 1 ≤ J)
-    (hExpNegLeInv2 : Real.exp (-t) ≤ J⁻¹) (hH : H ≤ t) (hx : x ≤ -t ^ 2) :
+    (hExpNegLeInv : Real.exp (-t) ≤ J⁻¹) (hH : H ≤ t) (hx : x ≤ -t ^ 2) :
     H * Real.exp x ≤ J ^ (-1 / 2 : ℝ) := by
   have h1 : H * Real.exp x ≤ Real.exp t * Real.exp (-t ^ 2) :=
     mul_le_mul (hH.trans (by linarith [Real.add_one_le_exp t])) (Real.exp_le_exp.2 hx)
@@ -101,14 +102,14 @@ theorem params_step_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
     -⟩ := TowerApproximation2.general_approximation_statements
   obtain ⟨-, -, -, -, -, -, -, hRateBound, -, -, -, -, hSizeBound5, -⟩ := height_prime_laws_hold
   have hN := h.numerical_bounds
-  obtain ⟨hInitialBound, -, -, -, hExpNegLeInv2⟩ := h.bounds2
+  obtain ⟨hInitialBound, -, -, -, hExpNegLeInv⟩ := h.bounds2
   set K := canonicalParameters S b J t Q
   have hHundredLeQ : (100 : ℝ) ≤ Q := hN.hundred_le_q_real
   have hOneLeQ : (1 : ℝ) ≤ Q := by linarith
   have hQPow60 : (0 : ℝ) < (Q : ℝ) ^ 60 := by positivity
   have hQPowLeT : ∀ i, i ≤ 200 → (Q : ℝ) ^ i ≤ t := fun i hi =>
     (pow_le_pow_right₀ hOneLeQ hi).trans h.t_lower_bound
-  have hOneLeT4 : (1 : ℝ) ≤ t := by linarith
+  have hOneLeT : (1 : ℝ) ≤ t := by linarith
   have hKkEqQPow : (K.k : ℝ) = (Q : ℝ) ^ 122 := by simp [K, canonicalParameters]
   have hKkLeT : (K.k : ℝ) ≤ t := hKkEqQPow ▸ hQPowLeT 122 (by norm_num)
   have hTwoLeKk : 2 ≤ K.k := hN.nodes.1
@@ -133,7 +134,7 @@ theorem params_step_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
       rw [hKkEqQPow, show ((Q : ℝ) ^ 60) ^ 2 = (Q : ℝ) ^ 120 by ring,
         show (Q : ℝ) ^ 122 = (Q : ℝ) ^ 120 * (Q * Q) by ring]
       nlinarith [mul_le_mul hn (by linarith : (4 : ℝ) ≤ Q) (by norm_num) (by linarith)]
-    have hPowLower5 : t ≤ t ^ b := le_self_pow₀ hOneLeT4 (by have := h.hundred_le_lam.hbLarge; omega)
+    have hPowLower5 : t ≤ t ^ b := le_self_pow₀ hOneLeT (by have := h.hundred_le_lam.hbLarge; omega)
     have h2 : 2 * (Q : ℝ) ^ 60 ≤ K.lambdaScale := by linarith
     have := one_add_lam_sqrt_div_le hQPow60 (by positivity) hnk h2
     rw [hE]
@@ -146,17 +147,17 @@ theorem params_step_approx_spec (h : CanonicalScaleConditions S b C J t Q) :
   have hPrelimValid : ∀ u : ℕ, F.IsAdmissiblePair ((u : ℤ), 1) := fun u =>
     ⟨isCoprime_one_right, one_ne_zero, fun v => by dsimp only; omega⟩
   have hsum : ∑ x, (a x : ℝ) ≤ t ^ 3 :=
-    hRep.sum_le.trans ((hQPowLeT 28 (by norm_num)).trans (le_self_pow₀ hOneLeT4 (by norm_num)))
+    hRep.sum_le.trans ((hQPowLeT 28 (by norm_num)).trans (le_self_pow₀ hOneLeT (by norm_num)))
   have hnum := fun (u : ℕ) (hu : (u : ℝ) ≤ Real.exp J) =>
     CoordinateTranslation.fiber_transfer F S b C J t a _ _ _ ((u : ℤ), 1) h.num h.hundred_le_lam h.n_pos2 hRep.ne hRep.hCoordFamily.1 hfin
-      hRep.rep.2 hsum hRep.interlacingTails ⟨hKPos, hKkLeT.trans (le_self_pow₀ hOneLeT4 (by norm_num))⟩
-      (hKkLeT.trans (le_self_pow₀ hOneLeT4 (by norm_num))) hρ hRep.hCardBound4.2 (hPrelimValid u) (height_nat_le_rpow hJ1 hu)
+      hRep.rep.2 hsum hRep.interlacingTails ⟨hKPos, hKkLeT.trans (le_self_pow₀ hOneLeT (by norm_num))⟩
+      (hKkLeT.trans (le_self_pow₀ hOneLeT (by norm_num))) hρ hRep.hCardBound4.2 (hPrelimValid u) (height_nat_le_rpow hJ1 hu)
   refine ⟨fun u => F.fiber2 ((u : ℤ), 1), fun u hu => ?_, ?_⟩
   · have hDiffLeNegSq : z γ - z α ≤ -t ^ 2 := by
       have := hRep.importedHeightGapProof
       change z γ + t ^ 2 ≤ z α at this
       linarith
-    have hπ : (K.k : ℝ) * Real.exp (z γ - z α) ≤ K.π := mul_exp_le_rpow_neg_half2 hInitialBound hJ1 hExpNegLeInv2 hKkLeT hDiffLeNegSq
+    have hπ : (K.k : ℝ) * Real.exp (z γ - z α) ≤ K.π := mul_exp_le_rpow_neg_half2 hInitialBound hJ1 hExpNegLeInv hKkLeT hDiffLeNegSq
     obtain ⟨-, hD, -, hrep⟩ := hnum u hu
     have fib := truncatedSupportFiber F S ((u : ℤ), 1) hfin (hPrelimValid u)
     have hScaledRep := hScaleRep S _ _ _ _ _ _ (K.k : ℝ≥0) hrep

@@ -1,7 +1,9 @@
 /- Reading edition
 Combines tangent coordinate bounds with polynomial quotient estimates to control
 representations of normalized box coordinates and nonzero values of regular box
-expressions.
+expressions. Warning: `base_proof` is a value, not a proof, and
+`auxiliary_structure_of_components` is a pair of values. Those shared names are left
+unchanged.
 -/
 
 import P.ExplicitBounds.E.EvaluationTupleBoundStatements
@@ -70,7 +72,7 @@ variable {σ γ' : Type} [Fintype σ] [DecidableEq σ] {s r r' g : ℕ} (𝓛 : 
   (ν : Matrix (Fin r') (σ ⊕ Fin r) ℚ)
 
 theorem quot_of_size_box_coord (hB : PolynomialBoundProperties) (hT : EntriesHaveBoundedQuotSize) (hS : 𝓛.IsBounded3 g)
-    (hHeightConductor2 : 𝓛.FieldInequalityAt x V A)
+    (hFieldInequality : 𝓛.FieldInequalityAt x V A)
     (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (k : TransferVars (σ ⊕ Fin r) s 𝓛.s r') :
     QuotOfSize2 (detQuotSizeBound (card σ + r) g + g + 1) (Sum.elim (Sum.elim 𝓛.c c') x)
       (transferDataCoords (normalizedColumns ε x V A ν) k) := by
@@ -82,18 +84,18 @@ theorem quot_of_size_box_coord (hB : PolynomialBoundProperties) (hT : EntriesHav
   · refine quotOfSize_mono hB (g := 1) (by omega) ?_
     exact ⟨X (Sum.inr l), 1, (hB _ Empty 1 1 0 0).2.2.1 _,
         bounded_one hB 1, by simp, by simp [transferDataCoords, normalizedColumns]⟩
-  · have h := (hT σ r g 𝓛 x V A hS hHeightConductor2 l).1 (ε a)
+  · have h := (hT σ r g 𝓛 x V A hS hFieldInequality l).1 (ε a)
     rw [hc] at h
     exact quotOfSize_mono hB (by omega) (quotOfSize_div hB (quot_of_size_reindex hB _ _ h) (Sum.inr l)
-        (hHeightConductor2.ne_zero l))
-  · have h := (hT σ r g 𝓛 x V A hS hHeightConductor2 l).2 a
+        (hFieldInequality.ne_zero l))
+  · have h := (hT σ r g 𝓛 x V A hS hFieldInequality l).2 a
     rw [hc] at h
     exact quotOfSize_mono hB (by omega) (quotOfSize_div hB (quot_of_size_reindex hB _ _ h) (Sum.inr l)
-        (hHeightConductor2.ne_zero l))
+        (hFieldInequality.ne_zero l))
   · have h := hν a l
     rw [hc'] at h
     exact quotOfSize_mono hB (by omega) (quotOfSize_div hB (quot_of_size_reindex hB _ _ h) (Sum.inr l)
-        (hHeightConductor2.ne_zero l))
+        (hFieldInequality.ne_zero l))
 
 omit [DecidableEq σ] in
 theorem card_transferVars_le (hs : s = card σ) (hs' : 𝓛.s ≤ card σ) (hr' : r' ≤ card σ) :
@@ -113,19 +115,19 @@ theorem card_vars_le (hr' : r' ≤ card σ) :
 
 theorem quot_of_size_box_eval_ratio (hB : PolynomialBoundProperties) (hT : EntriesHaveBoundedQuotSize) (hQ : QuotientSubstitutionBound)
     (hS : 𝓛.IsBounded3 g)
-    (hHeightConductor2 : 𝓛.FieldInequalityAt x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ)
+    (hFieldInequality : 𝓛.FieldInequalityAt x V A) (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l)) (hr' : r' ≤ card σ)
     (W D l' b : ℕ)
     {y : ℚ} (P Q : MvPolynomial (TransferVars (σ ⊕ Fin r) s 𝓛.s r') ℤ) (hP : Bounded2 b P)
     (hQb : Bounded2 b Q)
     (hb : b ≤ auxDegreeBound2 (card σ + r) W D l' + detQuotSizeBound (card σ + r) g)
-    (hyEq4 : y = aeval (transferDataCoords (normalizedColumns ε x V A ν)) P / aeval (transferDataCoords (normalizedColumns ε x V A ν)) Q)
+    (hyEq : y = aeval (transferDataCoords (normalizedColumns ε x V A ν)) P / aeval (transferDataCoords (normalizedColumns ε x V A ν)) Q)
     (hy : y ≠ 0) :
     QuotOfSize2 (pointSizeBound (card σ + r) g W D l') (Sum.elim (Sum.elim 𝓛.c c') x) y := by
-  subst hyEq4
+  subst hyEq
   have h := hQ hB b (detQuotSizeBound (card σ + r) g + g + 1) _ (TransferVars (σ ⊕ Fin r) s 𝓛.s r') ℚ
     (Sum.elim (Sum.elim 𝓛.c c') x) (transferDataCoords (normalizedColumns ε x V A ν)) (rename Sum.inr P)
         (rename Sum.inr Q)
-    (quot_of_size_box_coord 𝓛 ε c' x V A ν hB hT hS hHeightConductor2 hν) (bounded_rename2 hB hP _)
+    (quot_of_size_box_coord 𝓛 ε c' x V A ν hB hT hS hFieldInequality hν) (bounded_rename2 hB hP _)
         (bounded_rename2 hB hQb _)
     (by rw [aeval_rename, Sum.elim_comp_inr]; intro h0; exact hy (by rw [h0, div_zero]))
   rw [aeval_rename, aeval_rename, Sum.elim_comp_inr] at h
@@ -150,7 +152,7 @@ theorem quot_of_size_box_eval_ratio (hB : PolynomialBoundProperties) (hT : Entri
 
 theorem quot_of_size_regular_box_value (hB : PolynomialBoundProperties) (hT : EntriesHaveBoundedQuotSize) (hQ : QuotientSubstitutionBound)
     (hN : BoxExpressionNaturality)
-    (hC : UniversalBoxPolynomialBounds) (hS : 𝓛.IsBounded3 g) (hHeightConductor2 : 𝓛.FieldInequalityAt x V A)
+    (hC : UniversalBoxPolynomialBounds) (hS : 𝓛.IsBounded3 g) (hFieldInequality : 𝓛.FieldInequalityAt x V A)
     (hν : ∀ b l, QuotOfSize2 g (Sum.elim c' x) (ν b l))
     (hr' : r' ≤ card σ) (D W l' : ℕ) (κ : GaussianRayAgreement σ s 𝓛.s r)
     (hκ : κ.Regular2 (normalizedColumns ε x V A ν) W) {y : ℚ}
@@ -167,22 +169,22 @@ theorem quot_of_size_regular_box_value (hB : PolynomialBoundProperties) (hT : En
     rfl
   obtain ⟨h1, h2, h3, h4⟩ := hN σ s 𝓛.s r r' D W l' κ _ ℚ (aeval (transferDataCoords z)).toRingHom gen
   rw [hgen] at h1 h2 h3 h4
-  obtain ⟨hScaledLe, hTagCapacity, hFirstIndexCard, hFirstCost, hFirstSize⟩ :=
+  obtain ⟨hLeadBound, hBaseBound, hChartBound, hAuxNumBound, hAuxDenBound⟩ :=
     hC hB σ s 𝓛.s r r' D W l' κ (by simpa using Fintype.card_le_of_embedding 𝓛.e) hκ.1
-  have key := fun {y : ℚ} P Q hP hQb => quot_of_size_box_eval_ratio 𝓛 ε c' x V A ν hB hT hQ hS hHeightConductor2 hν hr' W D
+  have key := fun {y : ℚ} P Q hP hQb => quot_of_size_box_eval_ratio 𝓛 ε c' x V A ν hB hT hQ hS hFieldInequality hν hr' W D
       l' _ (y := y)
     P Q hP hQb (Nat.le_add_right _ _)
   rcases hy with rfl | ⟨i, rfl⟩ | rfl | ⟨i, rfl⟩
-  · exact key _ 1 hTagCapacity (bounded_one hB _) (by rw [map_one, div_one]; exact h2) hy0
-  · exact key _ 1 (hScaledLe i) (bounded_one hB _) (by rw [map_one, div_one]; exact h1 i) hy0
-  · exact key _ _ hFirstCost hFirstSize (by rw [h4]; rfl) hy0
-  · exact key _ _ (hFirstIndexCard i).1 (hFirstIndexCard i).2 (by rw [h3 i]; rfl) hy0
+  · exact key _ 1 hBaseBound (bounded_one hB _) (by rw [map_one, div_one]; exact h2) hy0
+  · exact key _ 1 (hLeadBound i) (bounded_one hB _) (by rw [map_one, div_one]; exact h1 i) hy0
+  · exact key _ _ hAuxNumBound hAuxDenBound (by rw [h4]; rfl) hy0
+  · exact key _ _ (hChartBound i).1 (hChartBound i).2 (by rw [h3 i]; rfl) hy0
 
 end RegularBoxQuotientBounds
 
 open RegularBoxQuotientBounds in
 theorem regular_box_quotient_bounds : RegularBoxQuotientBounds := by
-  intro hT hQ hN hC hL hB σ γ' _ _ _ s r r' g D W l' 𝓛 ε c' x V A ν span hS hHeightConductor2 hr' hν P
+  intro hT hQ hN hC hL hB σ γ' _ _ _ s r r' g D W l' 𝓛 ε c' x V A ν span hS hFieldInequality hr' hν P
   have hs : s = card σ := by simpa using Fintype.card_congr ε
   have hs' : 𝓛.s ≤ card σ := by simpa using Fintype.card_le_of_embedding 𝓛.e
   obtain ⟨hGData, hGSpec⟩ := basic_sizes_le_box_quotient_bound (card σ + r) g W D l'
@@ -192,10 +194,10 @@ theorem regular_box_quotient_bounds : RegularBoxQuotientBounds := by
     funext k; rcases k with k | l <;> rfl
   have hcR : Sum.elim 𝓛.c (x ∘ Sum.inl) = w ∘ Sum.map Sum.inl Sum.inl := by
     funext k; rcases k with k | l <;> rfl
-  have poly : ∀ {n : ℕ} {y : ℚ} (poly5 : MvPolynomial ((𝓛.γ ⊕ γ') ⊕ (σ ⊕ Fin r)) ℤ), Bounded2 n poly5 →
-      n ≤ pointSizeBound (card σ + r) g W D l' → y = aeval w poly5 →
+  have poly : ∀ {n : ℕ} {y : ℚ} (polyArg : MvPolynomial ((𝓛.γ ⊕ γ') ⊕ (σ ⊕ Fin r)) ℤ), Bounded2 n polyArg →
+      n ≤ pointSizeBound (card σ + r) g W D l' → y = aeval w polyArg →
           QuotOfSize2 (pointSizeBound (card σ + r) g W D l') w y := by
-    rintro n y poly5 hP hn rfl
+    rintro n y polyArg hP hn rfl
     exact quotOfSize_mono hB hn (quotOfSize_aeval hB w hP)
   obtain ⟨hfin, hLSpec⟩ := hL σ s 𝓛.s r W
   let T : GaussianRayAgreement σ s 𝓛.s r → Finset ℚ := fun κ => insert (κ.base_proof z)
@@ -259,7 +261,7 @@ theorem regular_box_quotient_bounds : RegularBoxQuotientBounds := by
       · exact h
     omega
   · rintro y ⟨hy0, ⟨k, rfl⟩ | rfl | rfl | rfl | ⟨κ, hκ, hy⟩⟩
-    · exact quotOfSize_mono hB hGData (quot_of_size_box_coord 𝓛 ε c' x V A ν hB hT hS hHeightConductor2 hν k)
+    · exact quotOfSize_mono hB hGData (quot_of_size_box_coord 𝓛 ε c' x V A ν hB hT hS hFieldInequality hν k)
     · refine poly (Matrix.of fun i j : Fin r =>
         rename (Sum.map Sum.inl id) (pderiv (Sum.inr (Sum.inr j)) (𝓛.ρ i))).det
         (bounded_det hB _ fun i j => bounded_rename2 hB (bounded_pderiv hB (hS.2.2 i) _) _)
@@ -283,7 +285,7 @@ theorem regular_box_quotient_bounds : RegularBoxQuotientBounds := by
         ext i j
         simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply]
         split_ifs <;> simp [aeval_rename, evalSplit_eq_aeval, ← hcR]
-    · refine quot_of_size_box_eval_ratio 𝓛 ε c' x V A ν hB hT hQ hS hHeightConductor2 hν hr' W D l' _
+    · refine quot_of_size_box_eval_ratio 𝓛 ε c' x V A ν hB hT hQ hS hFieldInequality hν hr' W D l' _
         (Matrix.of fun i j : σ => Sum.elim (fun a => X (Sum.inr (Sum.inr (Sum.inl (Sum.inl i, a)))))
           (fun b => X (Sum.inr (Sum.inr (Sum.inr (Sum.inl i, b))))) (span j) :
             Matrix σ σ (MvPolynomial (TransferVars (σ ⊕ Fin r) s 𝓛.s r') ℤ)).det 1
@@ -299,6 +301,6 @@ theorem regular_box_quotient_bounds : RegularBoxQuotientBounds := by
         ext i j
         simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply]
         cases span j <;> simp [transferDataCoords]
-    · exact quot_of_size_regular_box_value 𝓛 ε c' x V A ν hB hT hQ hN hC hS hHeightConductor2 hν hr' D W l' κ hκ hy0 hy
+    · exact quot_of_size_regular_box_value 𝓛 ε c' x V A ν hB hT hQ hN hC hS hFieldInequality hν hr' D W l' κ hκ hy0 hy
 
 end ArithBounds.ProjectiveEstimates.TransferCertificate

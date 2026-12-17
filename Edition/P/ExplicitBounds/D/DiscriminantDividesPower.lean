@@ -1,7 +1,8 @@
 /- Reading edition
 Proves the discriminant divides m^(d²) when every discriminant prime divides m, by
 bounding prime powers dividing the different via traces of idempotents over local rings
-and taking norms.
+and taking norms. Warning: `hTrace5` names a divisibility assumption in one proof and
+the opposite non-divisibility fact in another.
 -/
 
 import P.ExplicitBounds.D.DiscriminantStatementDefinitions
@@ -110,7 +111,7 @@ theorem not_dvd_trace_idempotent {K : Type*} [Field K] [NumberField K] {p : ℕ}
     refine dvd_mul_of_dvd_left ?_ _
     have := (Int.castRingHom (𝓞 K)).map_dvd (hPowDvdRepr i)
     simpa using this
-  obtain ⟨r, hr1, hrd, hrProp⟩ := trace_idempotent_eq_rank E hEIdempotent hENeZero
+  obtain ⟨r, hr1, hrd, hTraceEq⟩ := trace_idempotent_eq_rank E hEIdempotent hENeZero
   have hcard : Fintype.card (Module.Free.ChooseBasisIndex ℤ (𝓞 K)) = finrank ℚ K := by
     rw [← Module.finrank_eq_card_chooseBasisIndex, RingOfIntegers.rank]
   intro hTrace5
@@ -120,7 +121,7 @@ theorem not_dvd_trace_idempotent {K : Type*} [Field K] [NumberField K] {p : ℕ}
     rw [hc, map_mul, hφ, zero_mul]
   have h2 : φ M.trace = E.trace := by
     simp [Matrix.trace, hE, map_sum]
-  rw [h2, hrProp, ZMod.natCast_eq_zero_iff] at h1
+  rw [h2, hTraceEq, ZMod.natCast_eq_zero_iff] at h1
   have := Nat.le_of_dvd (by omega) h1
   have : r ≤ finrank ℚ K := by
     rw [← hcard]
@@ -129,18 +130,18 @@ theorem not_dvd_trace_idempotent {K : Type*} [Field K] [NumberField K] {p : ℕ}
 
 theorem exists_prime_dvd_mem {K : Type*} [Field K] [NumberField K] (P : Ideal (𝓞 K))
     [hP : P.IsPrime]
-    (N : ℕ) (hN : N ≠ 0) (hNMem2 : (N : 𝓞 K) ∈ P) : ∃ p : ℕ, p.Prime ∧ p ∣ N ∧ (p : 𝓞 K) ∈ P := by
+    (N : ℕ) (hN : N ≠ 0) (hNMem : (N : 𝓞 K) ∈ P) : ∃ p : ℕ, p.Prime ∧ p ∣ N ∧ (p : 𝓞 K) ∈ P := by
   induction N using Nat.recOnMul with
   | zero => exact absurd rfl hN
-  | one => exact absurd ((Ideal.eq_top_iff_one P).2 (by simpa using hNMem2)) hP.ne_top
-  | prime q hq => exact ⟨q, hq, dvd_rfl, hNMem2⟩
+  | one => exact absurd ((Ideal.eq_top_iff_one P).2 (by simpa using hNMem)) hP.ne_top
+  | prime q hq => exact ⟨q, hq, dvd_rfl, hNMem⟩
   | mul a c ha hc =>
-    rw [Nat.cast_mul] at hNMem2
-    rcases hP.mem_or_mem hNMem2 with h | h
-    · obtain ⟨q, hq, hqa, hqMem7⟩ := ha (left_ne_zero_of_mul hN) h
-      exact ⟨q, hq, dvd_mul_of_dvd_left hqa c, hqMem7⟩
-    · obtain ⟨q, hq, hqc, hqMem7⟩ := hc (right_ne_zero_of_mul hN) h
-      exact ⟨q, hq, dvd_mul_of_dvd_right hqc a, hqMem7⟩
+    rw [Nat.cast_mul] at hNMem
+    rcases hP.mem_or_mem hNMem with h | h
+    · obtain ⟨q, hq, hqa, hqMem⟩ := ha (left_ne_zero_of_mul hN) h
+      exact ⟨q, hq, dvd_mul_of_dvd_left hqa c, hqMem⟩
+    · obtain ⟨q, hq, hqc, hqMem⟩ := hc (right_ne_zero_of_mul hN) h
+      exact ⟨q, hq, dvd_mul_of_dvd_right hqc a, hqMem⟩
 
 theorem prime_pow_dvd_span_of_dvd_different {K : Type*} [Field K] [NumberField K] {p : ℕ}
     (hp : p.Prime) (P : Ideal (𝓞 K)) [hP : P.IsPrime] (hP0 : P ≠ ⊥) (hpP : (p : 𝓞 K) ∈ P)
@@ -156,14 +157,14 @@ theorem prime_pow_dvd_span_of_dvd_different {K : Type*} [Field K] [NumberField K
   have hex : ∃ a, ¬ P ^ (a + 1) ∣ J := by
     by_contra h
     push Not at h
-    have hNormNeZero2 : Ideal.absNorm J ≠ 0 := by rwa [Ne, Ideal.absNorm_eq_zero_iff]
+    have hNormNeZero : Ideal.absNorm J ≠ 0 := by rwa [Ne, Ideal.absNorm_eq_zero_iff]
     have hP1 : 1 < Ideal.absNorm P := by
       have h0 : Ideal.absNorm P ≠ 0 := by rwa [Ne, Ideal.absNorm_eq_zero_iff]
       have h1 : Ideal.absNorm P ≠ 1 := by rw [Ne, Ideal.absNorm_eq_one_iff]; exact hP.ne_top
       omega
     have hdvd := map_dvd Ideal.absNorm (h (Ideal.absNorm J))
     rw [map_pow] at hdvd
-    have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero hNormNeZero2) hdvd
+    have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero hNormNeZero) hdvd
     have hlt : Ideal.absNorm J < Ideal.absNorm P ^ (Ideal.absNorm J + 1) :=
       (Nat.lt_pow_self hP1).trans (Nat.pow_lt_pow_right hP1 (Nat.lt_succ_self _))
     omega
@@ -237,8 +238,8 @@ theorem different_dvd_span_pow (K : Type*) [Field K] [NumberField K] (m : ℕ)
     exact one_dvd _
   have hP0 : P ≠ ⊥ := hPprime.ne_zero
   have hPi : P.IsPrime := Ideal.isPrime_of_prime hPprime
-  have hNormNeZero2 : Ideal.absNorm P ≠ 0 := by rwa [Ne, Ideal.absNorm_eq_zero_iff]
-  obtain ⟨p, hp, hpDvdNorm, hpP⟩ := exists_prime_dvd_mem P _ hNormNeZero2 (Ideal.absNorm_mem P)
+  have hNormNeZero : Ideal.absNorm P ≠ 0 := by rwa [Ne, Ideal.absNorm_eq_zero_iff]
+  obtain ⟨p, hp, hpDvdNorm, hpP⟩ := exists_prime_dvd_mem P _ hNormNeZero (Ideal.absNorm_mem P)
   have hPDvdDifferent : P ∣ differentIdeal ℤ (𝓞 K) := (dvd_pow_self P hnpos.ne').trans hn
   have hpd : (p : ℤ) ∣ discr K := by
     have h := map_dvd Ideal.absNorm hPDvdDifferent

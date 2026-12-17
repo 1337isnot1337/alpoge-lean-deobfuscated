@@ -1,6 +1,10 @@
 /- Reading edition
 Defines bounded tower data and formulates the model realization, weighted reduction, local
-normalization and number field estimates needed for an auxiliary sum over places.
+normalization and number field estimates needed for an auxiliary sum over places. It also
+formulates selected place height, finite place norm and prime, ramified uniformizer and
+natural cast height bounds. The name auxiliary_structure_of_components is a monomial
+scaling factor, not a structure. Auxiliary11 is the period representation statement.
+TowerConstants2 and Admissible3 carry suffixes with no meaning.
 -/
 
 module

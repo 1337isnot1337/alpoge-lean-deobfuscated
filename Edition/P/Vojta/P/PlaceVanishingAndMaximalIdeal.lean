@@ -1,7 +1,10 @@
 /- Reading edition
 Relates vanishing order at least one at a place of a complex curve function field to
-membership in the maximal ideal, and shows bivariate polynomials in vanishing functions
-keep their constant term.
+membership in the maximal ideal. A bivariate polynomial in two vanishing functions differs
+from its constant term by a function of order at least one. If a coordinate form vanishes
+at those functions, its constant coefficient is zero. The field `dualSpan` gives closure
+under addition, with no dual or span. The field `existence3` gives the order of a product,
+with no existence statement.
 -/
 
 import P.Vojta.P.PlaneCurveRelationDegrees

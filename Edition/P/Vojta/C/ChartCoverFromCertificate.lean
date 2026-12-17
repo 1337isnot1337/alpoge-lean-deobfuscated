@@ -1,7 +1,12 @@
 /- Reading edition
-Combines local model estimates over the certificate components to produce a finite
-covering family of Jacobian charts with bounded size, bounded coordinates, and bounded
-inverse data, then proves the certificate bound reduction.
+Decodes a passing chart certificate into one Jacobian chart with bounded relations
+and bounded inverse Jacobian determinant. It then decodes a factor certificate into
+finitely many charts covering all valuations, with coordinates given by bounded
+quotients, and transfers the bound through the growth lift.
+Warning: bounded_coordinate_chart is a Boolean validity check, coneGenerators lists
+coordinate indices, and JacobianChart.inv is a determinant polynomial. The names
+hDegreeEstimate and hEachNondegenerate state variable checks, not estimates or
+nondegeneracy. SearchProcedure2 is a signed polynomial encoding, not a search.
 -/
 
 module
@@ -18,16 +23,16 @@ open MvPolynomial Encodable ArithmeticCore.V.Vojta ArithmeticCore.V.SchemeSettin
 
 private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectness) {a n E : ℕ} {K : Type} [Field K] [CharZero K]
     (x' : ℕ → K) (y : Fin a → K) (hy : ∀ i : Fin a, x' i = y i) (C : ChartCertificate)
-    (hC : C.bounded_coordinate_chart a (a + n) = true) (hValZero8 : ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0)
+    (hC : C.bounded_coordinate_chart a (a + n) = true) (hValZero : ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0)
     (htop : (gen fun i : Fin (a + n + 1) => x' i) = ⊤) (hE : encode C ≤ E) :
     ∃ A : JacobianChart y n, A.s ≤ E ∧ (∀ i, ∃ t ∈ C.coneGenerators, A.x i = x' t) ∧
       (∀ i, Bounded2 E (A.ρ i)) ∧ Bounded2 (squaredTowerBound E) A.inv := by
   classical
-  obtain ⟨U, V, R, auxList, T⟩ := C
-  have hShiftLift2 := hC
+  obtain ⟨U, V, R, jacobianInverseColumns, T⟩ := C
+  have hCertificateCheck := hC
   simp only [ChartCertificate.bounded_coordinate_chart, ChartCertificate.coneGenerators, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
-    decide_eq_true_eq, List.elem_eq_mem] at hShiftLift2
-  obtain ⟨⟨⟨⟨⟨⟨⟨hU, hR⟩, hKeyIneq⟩, hT⟩, hInvGen⟩, hEachNondegenerate⟩, hFormulaAux2⟩, hDegreeEstimate⟩ := hShiftLift2
+    decide_eq_true_eq, List.elem_eq_mem] at hCertificateCheck
+  obtain ⟨⟨⟨⟨⟨⟨⟨hU, hR⟩, hKeyIneq⟩, hT⟩, hInvGen⟩, hEachNondegenerate⟩, hFormulaAux2⟩, hDegreeEstimate⟩ := hCertificateCheck
   have hLengthU : U.length = n := by omega
   have hnd : (U ++ V).Nodup := List.nodup_iff_count_eq_one.2 fun t ht => (hInvGen t ht).2
   let ind : Fin n ⊕ Fin V.length → ℕ := Sum.elim (fun p => (p : ℕ)) (fun q => n + q)
@@ -86,26 +91,26 @@ private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectn
     · simp [e, hy]
     · rfl
   have hEncodeVLeE : encode V ≤ E :=
-    (encode_fst_le_encode (V, R, auxList, T)).trans ((encode_snd_le_encode (U, V, R, auxList, T)).trans hE)
-  have hRE : encode R ≤ E := (encode_fst_le_encode (R, auxList, T)).trans ((encode_snd_le_encode (V, R, auxList, T)).trans
-    ((encode_snd_le_encode (U, V, R, auxList, T)).trans hE))
-  have hEncodeClosure : encode auxList ≤ E := (encode_fst_le_encode (auxList, T)).trans ((encode_snd_le_encode (R, auxList, T)).trans
-    ((encode_snd_le_encode (V, R, auxList, T)).trans ((encode_snd_le_encode (U, V, R, auxList, T)).trans hE)))
+    (encode_fst_le_encode (V, R, jacobianInverseColumns, T)).trans ((encode_snd_le_encode (U, V, R, jacobianInverseColumns, T)).trans hE)
+  have hRE : encode R ≤ E := (encode_fst_le_encode (R, jacobianInverseColumns, T)).trans ((encode_snd_le_encode (V, R, jacobianInverseColumns, T)).trans
+    ((encode_snd_le_encode (U, V, R, jacobianInverseColumns, T)).trans hE))
+  have hEncodeClosure : encode jacobianInverseColumns ≤ E := (encode_fst_le_encode (jacobianInverseColumns, T)).trans ((encode_snd_le_encode (R, jacobianInverseColumns, T)).trans
+    ((encode_snd_le_encode (V, R, jacobianInverseColumns, T)).trans ((encode_snd_le_encode (U, V, R, jacobianInverseColumns, T)).trans hE)))
   have hGetRMem : ∀ r : Fin V.length, R.getD r [] ∈ R := fun r => by
     rw [List.getD_eq_getElem _ _ (by have := r.isLt; omega)]
     exact List.getElem_mem _
-  have hM : ∀ c l : ℕ, ((auxList.getD c []).getD l []).usesAllowedVariables a (U ++ V) = true ∧
-      encode ((auxList.getD c []).getD l []) ≤ E := by
+  have hM : ∀ c l : ℕ, ((jacobianInverseColumns.getD c []).getD l []).usesAllowedVariables a (U ++ V) = true ∧
+      encode ((jacobianInverseColumns.getD c []).getD l []) ≤ E := by
     intro c l
-    rcases list_get_d_mem_or_eq auxList [] c with hc | hc
-    · rcases list_get_d_mem_or_eq (auxList.getD c []) [] l with hl | hl
+    rcases list_get_d_mem_or_eq jacobianInverseColumns [] c with hc | hc
+    · rcases list_get_d_mem_or_eq (jacobianInverseColumns.getD c []) [] l with hl | hl
       · exact ⟨hFormulaAux2 _ hc _ hl, (encode_le_encode_list_of_mem hl).trans ((encode_le_encode_list_of_mem hc).trans hEncodeClosure)⟩
       · rw [hl]; exact ⟨rfl, by simp⟩
     · rw [hc, List.getD_nil]; exact ⟨rfl, by simp⟩
   let ρ : Fin V.length → MvPolynomial (Fin a ⊕ Fin n ⊕ Fin V.length) ℤ := fun r =>
     SearchProcedure2.val (pullbackVar e) (R.getD r [])
   let polyMatrix : Matrix (Fin V.length) (Fin V.length) (MvPolynomial (Fin a ⊕ Fin n ⊕ Fin V.length) ℤ) :=
-    Matrix.of fun l c => SearchProcedure2.val (pullbackVar e) ((auxList.getD c []).getD l [])
+    Matrix.of fun l c => SearchProcedure2.val (pullbackVar e) ((jacobianInverseColumns.getD c []).getD l [])
   have hIndexedEval : ∀ (k : Fin a ⊕ Fin n ⊕ Fin V.length) (p : SearchProcedure2), p.usesAllowedVariables a (U ++ V) = true →
       aeval (fun t => x' (e t)) (pderiv k (SearchProcedure2.val (pullbackVar e) p)) =
         SearchProcedure2.val x' (p.partialDerivative (e k)) := by
@@ -116,15 +121,15 @@ private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectn
     simp [List.getD_eq_getElem?_getD, hLengthU]
   have hMatrixProduct : (Matrix.of fun r l : Fin V.length =>
         SearchProcedure2.val x' ((R.getD r []).partialDerivative ((U ++ V).getD (n + l) 0))) *
-      (Matrix.of fun l c : Fin V.length => SearchProcedure2.val x' ((auxList.getD c []).getD l [])) = 1 := by
+      (Matrix.of fun l c : Fin V.length => SearchProcedure2.val x' ((jacobianInverseColumns.getD c []).getD l [])) = 1 := by
     ext r c
     have hr : (r : ℕ) < R.length := by have := r.isLt; omega
-    have hc : (c : ℕ) < auxList.length := by have := c.isLt; omega
-    have hm : (SearchProcedure2.dotProduct2 (V.map fun l => R[r].partialDerivative l) auxList[c]).sub2
-        (if (r : ℕ) = c then [(false, [])] else []) ∈ ChartCertificate.constraints (U, V, R, auxList, T) := by
+    have hc : (c : ℕ) < jacobianInverseColumns.length := by have := c.isLt; omega
+    have hm : (SearchProcedure2.dotProduct2 (V.map fun l => R[r].partialDerivative l) jacobianInverseColumns[c]).sub2
+        (if (r : ℕ) = c then [(false, [])] else []) ∈ ChartCertificate.constraints (U, V, R, jacobianInverseColumns, T) := by
       simp only [ChartCertificate.constraints, List.mem_append, List.mem_flatMap, List.mem_map]
-      exact Or.inl (Or.inr ⟨(R[r], r), get_elem_mem_zip_idx hr, (auxList[c], c), get_elem_mem_zip_idx hc, rfl⟩)
-    have h := hValZero8 _ hm
+      exact Or.inl (Or.inr ⟨(R[r], r), get_elem_mem_zip_idx hr, (jacobianInverseColumns[c], c), get_elem_mem_zip_idx hc, rfl⟩)
+    have h := hValZero _ hm
     rw [val_sub10 hL, sub_eq_zero, val_dot_product hL, List.length_map, ← Fin.sum_univ_eq_sum_range] at h
     rw [Matrix.mul_apply, Matrix.one_apply]
     have h' : SearchProcedure2.val x' (if (r : ℕ) = c then [(false, [])] else []) = if r = c then 1 else 0 := by
@@ -144,19 +149,19 @@ private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectn
     (length_le_encode V).trans hEncodeVLeE, fun i => ⟨_, hgen i, rfl⟩,
     fun r => bounded_val_pullback_var_of_encode e ((encode_le_encode_list_of_mem (hGetRMem r)).trans hRE), ?_⟩
   · intro t h0
-    have := coord_mul_next_eq_one_of_cert (U, V, R, auxList, T) hValZero8 (hgen t)
+    have := coord_mul_next_eq_one_of_cert (U, V, R, jacobianInverseColumns, T) hValZero (hgen t)
     simp only [xC] at h0
     rw [h0, zero_mul] at this
     exact zero_ne_one this
   · intro r
     rw [hz]
     exact (aeval_comp_val_pullback_var e _ (hUsedIndexInRange _ (hEachNondegenerate _ (hGetRMem r))) x').trans
-      (hValZero8 _ (by
+      (hValZero _ (by
         simp only [ChartCertificate.constraints, List.mem_append]
         exact Or.inl (Or.inl (Or.inr (hGetRMem r)))))
   · rw [hz, map_mul, AlgHom.map_det, AlgHom.map_det]
     have h1 : (aeval fun t => x' (e t)).mapMatrix polyMatrix =
-        Matrix.of fun l c : Fin V.length => SearchProcedure2.val x' ((auxList.getD c []).getD l []) := by
+        Matrix.of fun l c : Fin V.length => SearchProcedure2.val x' ((jacobianInverseColumns.getD c []).getD l []) := by
       ext l c
       simp only [AlgHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, polyMatrix]
       exact aeval_comp_val_pullback_var e _ (hUsedIndexInRange _ (hM c l).1) x'
@@ -175,17 +180,17 @@ private lemma exists_bounded_chart_of_certificate (hL : SignedPolynomialCorrectn
     obtain ⟨⟨h1, h2⟩, h3⟩ := hDegreeEstimate _ (List.getElem_mem ht)
     have hm : [(false, [T[(t : ℕ)].2.1, (t : ℕ)]), (true, [T[(t : ℕ)].1]),
         (false, [T[(t : ℕ)].2.2])] ∈
-        ChartCertificate.constraints (U, V, R, auxList, T) := by
+        ChartCertificate.constraints (U, V, R, jacobianInverseColumns, T) := by
       simp only [ChartCertificate.constraints, List.mem_append, List.mem_map]
       exact Or.inr ⟨(T[(t : ℕ)], (t : ℕ)), get_elem_mem_zip_idx ht, rfl⟩
     have h : x' T[(t : ℕ)].2.1 * x' t + (-x' T[(t : ℕ)].1 + x' T[(t : ℕ)].2.2) = 0 := by
-      simpa [SearchProcedure2.val] using hValZero8 _ hm
+      simpa [SearchProcedure2.val] using hValZero _ hm
     have hmem : ∀ j ∈ U ++ V, x' j ∈ IntermediateField.adjoin ℚ (Set.range fun t => x' (e t)) :=
       fun j hj => by
         obtain ⟨τ, hτ⟩ := hAllowedIndexInRange j (Or.inr hj)
         exact IntermediateField.subset_adjoin _ _ ⟨τ, congrArg x' hτ⟩
     have hNonzero : x' T[(t : ℕ)].2.1 ≠ 0 := fun h0 => by
-      have := coord_mul_next_eq_one_of_cert (U, V, R, auxList, T) hValZero8 h2
+      have := coord_mul_next_eq_one_of_cert (U, V, R, jacobianInverseColumns, T) hValZero h2
       rw [h0, zero_mul] at this
       exact zero_ne_one this
     have hxt : x' t = (x' T[(t : ℕ)].1 - x' T[(t : ℕ)].2.2) / x' T[(t : ℕ)].2.1 := by
@@ -210,10 +215,10 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
         (∀ i, Bounded2 (squaredTowerBound (encode P)) ((A j).ρ i)) ∧
         Bounded2 (squaredTowerBound (encode P)) (A j).inv := by
   classical
-  have hShiftLift2 := hP
+  have hCertificateCheck := hP
   simp only [FactorCertificate.check, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq,
-    List.any_eq_true] at hShiftLift2
-  obtain ⟨⟨⟨⟨⟨⟨hInitialCondition, hD⟩, hListCondition⟩, hlen⟩, hRestrict⟩, hFormulaStep⟩, hQ⟩ := hShiftLift2
+    List.any_eq_true] at hCertificateCheck
+  obtain ⟨⟨⟨⟨⟨⟨hInitialVarsCheck, hD⟩, hChartCertificateChecks⟩, hlen⟩, hRestrict⟩, hFormulaStep⟩, hQ⟩ := hCertificateCheck
   set N := a + n with hN
   set E := encode P with hE
   let x' : ℕ → K := fun j => if j ≤ N then x j else
@@ -229,7 +234,7 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
     intro q hq
     simp only [FactorCertificate.equations, List.mem_cons, List.mem_map] at hq
     rcases hq with rfl | ⟨⟨d, i⟩, hdi, rfl⟩
-    · rw [hValEqOfIndicesBounded _ (var_lt_of_vars_check_nil hInitialCondition)]
+    · rw [hValEqOfIndicesBounded _ (var_lt_of_vars_check_nil hInitialVarsCheck)]
       exact hW
     · have h1 := List.mem_zipIdx_iff_getElem?.1 hdi
       have hdm : d ∈ P.2.1 := List.mem_of_getElem? h1
@@ -241,7 +246,7 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
       rw [val_sub10 hL, mem_and_val_mul hL, hValSingleton, hxi, hValEqOfIndicesBounded _ (var_lt_of_vars_check_nil (hD d hdm).2),
         hValEqOfIndicesBounded _ (hWeakenIndexBound _ (var_lt_of_vars_check_nil (nonzero_base_check_iff.1 (hD d hdm).1).1)), mul_div_assoc',
         mul_div_cancel_left₀ _ (hFirstValNeZero d hdm), sub_self]
-  have hValZero8 : ∀ q ∈ P.constraints, SearchProcedure2.val x' q = 0 := by
+  have hValZero : ∀ q ∈ P.constraints, SearchProcedure2.val x' q = 0 := by
     intro q hq
     obtain ⟨r, hr⟩ := exists_mem_zip_of_mem_right hFormulaStep hq
     obtain ⟨hs, hz⟩ := hQ _ hr
@@ -252,7 +257,7 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
       exact val_ne_zero_of_algebraicIndependent hL hx (var_lt_of_vars_check_nil (nonzero_base_check_iff.1 hs).1) (nonzero_base_check_iff.1 hs).2
     exact (mul_eq_zero.1 h1).resolve_left hNonzero
   have hConstraintVanish : ∀ C ∈ P.2.2.1, ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0 := fun C hC q hq =>
-    hValZero8 q (by
+    hValZero q (by
       simp only [FactorCertificate.constraints, List.mem_append, List.mem_flatMap]
       exact Or.inl ⟨C, hC, hq⟩)
   have hGenEqTop : (gen fun i : Fin (N + 1) => x' i) = ⊤ := by
@@ -264,7 +269,7 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
     (encode_fst_le_encode _).trans ((encode_snd_le_encode _).trans (encode_snd_le_encode P))
   have hEncodeConstraint : ∀ C ∈ P.2.2.1, encode C ≤ E := fun C hC => (encode_le_encode_list_of_mem hC).trans hEncodeConstraints
   have hgt : ∀ C ∈ P.2.2.1, ∀ t ∈ C.coneGenerators, N < t := fun C hC t ht => by
-    have h := hListCondition C hC
+    have h := hChartCertificateChecks C hC
     simp only [ChartCertificate.bounded_coordinate_chart, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
       beq_iff_eq] at h
     exact (h.1.1.1.2 t ht).1
@@ -297,12 +302,12 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
       (∀ i, ∃ t ∈ (P.2.2.1[j]).coneGenerators, A.x i = x' t) ∧ (∀ i, Bounded2 E (A.ρ i)) ∧
       Bounded2 (squaredTowerBound E) A.inv := fun j =>
     exists_bounded_chart_of_certificate hL x' _ (fun i => hAgreeUpToN i (by have := i.isLt; omega)) _
-      (hListCondition _ (List.getElem_mem _)) (hConstraintVanish _ (List.getElem_mem _)) hGenEqTop
+      (hChartCertificateChecks _ (List.getElem_mem _)) (hConstraintVanish _ (List.getElem_mem _)) hGenEqTop
       (hEncodeConstraint _ (List.getElem_mem _))
-  choose A hAs hAx hInvMem57 hInv13 using hch
+  choose A hAs hAx hRhoBounded hInv13 using hch
   refine ⟨P.2.2.1.length, (length_le_encode _).trans (hEncodeConstraints.trans (self_le_det_size_bound E)), A, ?_,
     fun j => ⟨(hAs j).trans (self_le_det_size_bound E), fun i => ?_,
-      fun i => bounded_mono40 (self_le_det_size_bound E) (hInvMem57 j i), hInv13 j⟩⟩
+      fun i => bounded_mono40 (self_le_det_size_bound E) (hRhoBounded j i), hInv13 j⟩⟩
   · intro O hO
     by_contra hno
     have hExistsCoordOutside : ∀ j, ∃ i, (A j).x i ∉ O := fun j => by
@@ -323,7 +328,7 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
     have hZipLeftMem : procedurePair ∈ P.2.2.2.1 := (List.of_mem_zip hPairMemZip).1
     have hPairValsEq : SearchProcedure2.val x' procedurePair.1 = SearchProcedure2.val x' procedurePair.2 := by
       rw [← sub_eq_zero, ← val_sub10 hL]
-      exact hValZero8 _ (by
+      exact hValZero _ (by
         simp only [FactorCertificate.constraints, List.mem_append, List.mem_map]
         exact Or.inr ⟨procedurePair, hZipLeftMem, rfl⟩)
     have hInitialCoordsMem : ∀ i < a, x' i ∈ O := fun i hi => by
@@ -366,11 +371,11 @@ private lemma exists_chart_cover_of_certificate (hL : SignedPolynomialCorrectnes
 theorem certificate_bound_reduction : CertificateBoundReduction := by
   intro hL G G' hG a n w c hc K _ _ x hx hw htop
   simp only [checkFactorization, Bool.and_eq_true, List.all_eq_true] at hc
-  obtain ⟨hBaseBound, hProgramSpec⟩ := hc
-  have h0 := val_eq_zero_of_is_zero hL x hBaseBound
+  obtain ⟨hBaseZeroCheck, hFactorCertificateChecks⟩ := hc
+  have h0 := val_eq_zero_of_is_zero hL x hBaseZeroCheck
   rw [val_sub10 hL, hw, zero_sub, neg_eq_zero, val_foldr_mul_eq_prod hL] at h0
   obtain ⟨P, hPc, hP0⟩ := List.mem_map.1 (List.prod_eq_zero_iff.1 h0)
-  obtain ⟨J, hJSpec, A, hA, hLiftSpec⟩ := exists_chart_cover_of_certificate hL P (hProgramSpec P hPc) x hx hP0 htop
+  obtain ⟨J, hJSpec, A, hA, hChartBounds⟩ := exists_chart_cover_of_certificate hL P (hFactorCertificateChecks P hPc) x hx hP0 htop
   have hg : squaredTowerBound (encode P) ≤ G' (encode c) := by
     obtain ⟨⟨_, hPowerLeG⟩, hlift⟩ := hG
     have hLeG : ∀ b, b ≤ G b := fun b =>
@@ -394,7 +399,7 @@ theorem certificate_bound_reduction : CertificateBoundReduction := by
         (Nat.pow_le_pow_left (by omega) 2).trans (Nat.pow_le_pow_right (by omega) (by omega))
       _ ≤ G (G (encode c)) := hPowerLeG _
   intro g
-  exact ⟨J, hJSpec.trans hg, A, hA, fun j => ⟨(hLiftSpec j).1.trans hg, fun i => quotOfSize_mono2 hg ((hLiftSpec j).2.1 i),
-    fun i => bounded_mono40 hg ((hLiftSpec j).2.2.1 i), bounded_mono40 hg (hLiftSpec j).2.2.2⟩⟩
+  exact ⟨J, hJSpec.trans hg, A, hA, fun j => ⟨(hChartBounds j).1.trans hg, fun i => quotOfSize_mono2 hg ((hChartBounds j).2.1 i),
+    fun i => bounded_mono40 hg ((hChartBounds j).2.2.1 i), bounded_mono40 hg (hChartBounds j).2.2.2⟩⟩
 
 end ArithmeticCore.V.SchemeSetting2

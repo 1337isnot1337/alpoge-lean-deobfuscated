@@ -2,6 +2,8 @@
 Decomposes disjoint multi-shears into elementary row updates to construct approximating
 finite renaming actions and proves invariance of filtration approximations under dominated
 multi-shears and frame shifts.
+Warning: `hStepBound10` carries two meanings, a row update approximation bound and a
+filtration invariance step. Neither is a step bound alone.
 -/
 
 import P.ExplicitBounds.W.WeightedRepresentationEstimates
@@ -12,7 +14,7 @@ namespace ArithBounds.InfiniteDepthScaling
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
-section FiniteIndices2
+section FiniteIndices
 variable {B σ : Type} [Fintype B] [DecidableEq σ]
 
 private theorem multiShear_of_eq_zero (top bot : B → σ) {c : B → ℤ}
@@ -45,7 +47,7 @@ private theorem multiShear_insert_eq_rowComb [DecidableEq B] {top bot : B → σ
     · simp [hβ, show β ≠ b by rintro rfl; exact hα hβ.symm]
     · simp [hβ]
 
-end FiniteIndices2
+end FiniteIndices
 
 namespace ScaleParameters
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParameters d n}

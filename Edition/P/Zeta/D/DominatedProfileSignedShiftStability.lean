@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds the effect of signed shifts on gathered points and finite box sums when the
-profiles of the shifting coordinates dominate the shifted profiles.
+Bounds the distance between gathered box sums before and after a signed shift.
+The shifting profile dominates the shifted profile, the shift agrees with the
+lifted coordinates except with probability at most τ / 8, and the bound is
+e * T ^ 2. The namespace name hWidth6 is the paired gathered point namespace
+and states no width. The field supportedSet is a real scale bound, not a set.
 -/
 
 module
@@ -32,7 +35,7 @@ theorem dist_shift_box_add_of_profile_le {m q q' q'' : ℕ} [NeZero q] [NeZero q
   classical
   obtain ⟨hm1, hmn, g, hApply, hProp, hon⟩ := ha
   have ha₀ : ShiftChainCondition w sc c B m a := ⟨hm1, hmn, g, hApply, hProp, hon⟩
-  obtain ⟨-, -, g', -, -, hOnAlt⟩ := id ha'
+  obtain ⟨-, -, g', -, -, hAltProfile⟩ := id ha'
   obtain ⟨hX, hY, -⟩ := nondegenerate_pair_iff.1 hXY
   have hDepthN : (InfiniteDepthScaling.depth sc m).n = m := InfiniteDepthScaling.depth_n_of_bounds hm1 hmn
   have hx := hWidth6.is_good_combined_point_gather_pair R ha₀ ha' hq'' hq' hX' hY
@@ -40,10 +43,10 @@ theorem dist_shift_box_add_of_profile_le {m q q' q'' : ℕ} [NeZero q] [NeZero q
   obtain ⟨⟨⟨-, hInvBetaLeTau⟩, -, -, hTPowLeBeta, hBetaLeLo, -⟩, -, hThin, hcLarge⟩ := hApply
   have hSupported : w.Support2 sc.ω := ZeroEstimates.Field.Quantitative2.Setup2.HasVanishingLift.supported4 w hThin
   have hOneLeCardD : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index
-  have hCardLeDim : (Fintype.card w.D : ℝ) ≤ w.supportedSet := w.card_index_le_scale
-  have hOneLeDim : 1 ≤ w.supportedSet := hOneLeCardD.trans hCardLeDim
+  have hCardLeSupportedSet : (Fintype.card w.D : ℝ) ≤ w.supportedSet := w.card_index_le_scale
+  have hOneLeSupportedSet : 1 ≤ w.supportedSet := hOneLeCardD.trans hCardLeSupportedSet
   have hT : 100 ≤ sc.T := sc.hundred_le_T
-  have hDimLeT : w.supportedSet ≤ sc.T := (le_self_pow₀ hOneLeDim (by norm_num : (10 : ℕ) ≠ 0)).trans hcLarge
+  have hSupportedSetLeT : w.supportedSet ≤ sc.T := (le_self_pow₀ hOneLeSupportedSet (by norm_num : (10 : ℕ) ≠ 0)).trans hcLarge
   have h32 : 32 * w.supportedSet ≤ sc.T := by
     rcases le_or_gt w.supportedSet 2 with h2 | h2
     · linarith
@@ -65,14 +68,14 @@ theorem dist_shift_box_add_of_profile_le {m q q' q'' : ℕ} [NeZero q] [NeZero q
     have e1 : sc.τ * (g.β * sc.T) ≤ sc.τ * sc.lo := mul_le_mul_of_nonneg_left hlo hτ.le
     have e2 : sc.τ * g.β * (32 * w.supportedSet) ≤ sc.τ * g.β * sc.T :=
       mul_le_mul_of_nonneg_left h32 (by positivity)
-    have hDimLeScaled : w.supportedSet ≤ sc.τ * g.β * w.supportedSet := le_mul_of_one_le_left (by linarith) hOneLeTauMulBeta
+    have hSupportedSetLeScaled : w.supportedSet ≤ sc.τ * g.β * w.supportedSet := le_mul_of_one_le_left (by linarith) hOneLeTauMulBeta
     linarith
   have hUnitLoc : Loc (fun _ : SampleDomain => ()) := ⟨∅, fun _ _ _ => rfl⟩
   have hEntropyLe : H (fun _ : SampleDomain => ()) ≤ (InfiniteDepthScaling.depth sc m).T ^ 2 := by
     have : H (fun _ : SampleDomain => ()) = 0 := by simp [H, prob]
     rw [this]
     positivity
-  have key := dist_combined_le_of_cone_dist (sd := InfiniteDepthScaling.depth sc m) hDimLeT hSupported hx hx' hUnitLoc hUnitLoc hEntropyLe hEntropyLe
+  have key := dist_combined_le_of_cone_dist (sd := InfiniteDepthScaling.depth sc m) hSupportedSetLeT hSupported hx hx' hUnitLoc hUnitLoc hEntropyLe hEntropyLe
     (s := 0) (s' := 0) zero_le_one zero_le_one (η := 0) ?_
   · simp only [MetricCone.zero_smul2, MetricCone.box_zero] at key
     calc _ ≤ 0 + (InfiniteDepthScaling.depth sc m).e * (InfiniteDepthScaling.depth sc m).T ^ 2 := key
@@ -111,7 +114,7 @@ theorem dist_shift_box_add_of_profile_le {m q q' q'' : ℕ} [NeZero q] [NeZero q
     rw [hDepthN]
     fin_cases i
     · simpa using (hon τ).1
-    · simpa using (hOnAlt τ).1
+    · simpa using (hAltProfile τ).1
   have hle' : ∀ τ k μ, ![a, a'] (0 : Fin 2) τ k μ ≤ ![a, a'] (1 : Fin 2) τ k μ := by
     intro τ k μ
     simpa using hle τ k μ

@@ -1,6 +1,9 @@
 /- Reading edition
-Constructs a bounded regular system by adjoining tangent equations to sum-product data and
-identifies its free coordinates through an explicit equivalence.
+Adjoins tangent equations to sum-product data to build a bounded regular system. It then
+lifts the point, identifies the free coordinates, proves a transcendence basis statement,
+and builds a derivation frame. The name `linear_combination_not_torsion` forms the sum of
+two coordinate families, with no linear combination or torsion condition. The section
+`ForGenericSequence` proves the free coordinate equivalence and states no generic sequence.
 -/
 
 module
@@ -51,13 +54,13 @@ theorem is_algebraic_field_adjoin_of_alg_of_size {K : Type} [Field K] [CharZero 
     IsAlgebraic (IntermediateField.adjoin ℚ (Set.range y)) x := by
   rw [IntermediateField.isAlgebraic_adjoin_iff]
   by_contra hx
-  obtain ⟨H, hH, -, hEval93⟩ := h
+  obtain ⟨H, hH, -, hVanishes⟩ := h
   have hind := (hy.option_iff_transcendental x).mpr hx
   apply hH
   apply map_injective (algebraMap ℤ ℚ) (algebraMap ℤ ℚ).injective_int
   apply hind
   rw [aeval_map_algebraMap, map_zero, map_zero]
-  exact hEval93
+  exact hVanishes
 
 end SelectionBounds
 
@@ -119,7 +122,7 @@ theorem pderiv_substitute_left_constants (c : γ → F) (P : MvPolynomial (γ �
 
 end ProofAssembly
 
-section JointlyUniformIndependent
+section CombinedSystemRegularity
 
 variable {σ : Type} (S : SumProductState σ) (ν : Type)
 
@@ -182,7 +185,7 @@ theorem combined_system_regular3 [Fintype σ] [DecidableEq σ] [Fintype ν] [Dec
   rcases i with j | s | n
   exacts [h1 j, h2 s, h3 n]
 
-end JointlyUniformIndependent
+end CombinedSystemRegularity
 
 section Bounds
 
@@ -278,24 +281,24 @@ end SumProductLiftingStatement
 
 open SumProductLiftingStatement in
 theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
-  intro dual lift etale G G' hGG' hL g σ ν F _ _ _ _ _ _ ρ S x v c hcard hρ hGen htan hat
+  intro dual lift etale G G' hGG' hL g σ ν F _ _ _ _ _ _ ρ S x v c hcard hρ hStateSize htan hat
   classical
-  have hGProp : Size2.Unramified2 G := hL.2.2.2.2.2.2.2.2.2.1
+  have hSizeProperty : Size2.Unramified2 G := hL.2.2.2.2.2.2.2.2.2.1
   have hTangent := combined_system_regular3 htan hat
-  obtain ⟨K, _, _, w, hgen, hspec, hEval93, hind⟩ :=
+  obtain ⟨K, _, _, w, hgen, hspec, hVanishes, hind⟩ :=
     lift (S.γ ⊕ (σ ⊕ ν)) F (combinedFreeIndices S ν) (combinedSystem S ρ) (Sum.elim c x) hTangent
   have hEtale : IsRegularSystemAt (combinedFreeIndices S ν) (combinedSystem S ρ) w :=
-    etale _ K F (combinedFreeIndices S ν) (combinedSystem S ρ) w (Sum.elim c x) hspec hEval93 hTangent
+    etale _ K F (combinedFreeIndices S ν) (combinedSystem S ρ) w (Sum.elim c x) hspec hVanishes hTangent
   have hAlgIndep : AlgebraicIndependent ℚ (S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) := by
     rw [← combined_free_coords_comp_equiv]
     exact hind.comp _ (sumEquivCombinedFreeIndices2 S ν).injective
   have hCardLe : card (S.γ ⊕ (σ ⊕ ν)) ≤ 2 * g := by
     rw [Fintype.card_sum]
-    have := hGen.1
+    have := hStateSize.1
     omega
   have hsize : ∀ l, AlgOfSize2 (G' g) (S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) (w l) := fun l => by
-    have h := hGProp (2 * g) _ K (combinedFreeIndices S ν) (combinedSystem S ρ) w hCardLe
-      (fun i _ => bounded_mono74 (by omega) (combined_system_bounded hρ hGen i)) hEtale l
+    have h := hSizeProperty (2 * g) _ K (combinedFreeIndices S ν) (combinedSystem S ρ) w hCardLe
+      (fun i _ => bounded_mono74 (by omega) (combined_system_bounded hρ hStateSize i)) hEtale l
     have h' := alg_of_size_comp_equiv (sumEquivCombinedFreeIndices2 S ν) h
     rw [combined_free_coords_comp_equiv] at h'
     exact alg_of_size_mono2 (growth_double_le_lift hGG' g) h'
@@ -303,7 +306,7 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
     have := hspec (rename Sum.inl f) (by rwa [aeval_rename])
     rwa [aeval_rename, Sum.elim_comp_inl] at this
   have hVanishOff2 : ∀ j ∉ S.U, aeval (w ∘ Sum.inl) (S.H j) = 0 := fun j hj => by
-    have := hEval93 (.inl j) (by simpa [combinedFreeIndices] using hj)
+    have := hVanishes (.inl j) (by simpa [combinedFreeIndices] using hj)
     rwa [combinedSystem, aeval_rename] at this
   have hRegularAt : IsRegularSystemAt S.U S.H (w ∘ Sum.inl) := etale S.γ K F S.U S.H (w ∘ Sum.inl) c hSpecialises9 hVanishOff2 hat.1
   let eT : Fin (card S.T) ≃ S.T := (Fintype.equivFin S.T).symm
@@ -319,7 +322,7 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
     refine is_transcendence_basis_over_gen a b (w ∘ Sum.inl) w hIndepAB
       (fun j => IntermediateField.subset_adjoin ℚ _ ⟨j.1, rfl⟩) (fun j => ?_) hgen fun l => ?_
     · exact is_algebraic_field_adjoin_of_alg_of_size (hIndepAB.comp Sum.inl Sum.inl_injective)
-        (hGProp g S.γ K S.U S.H (w ∘ Sum.inl) hGen.1 (fun i _ => hGen.2.1 i) hRegularAt j)
+        (hSizeProperty g S.γ K S.U S.H (w ∘ Sum.inl) hStateSize.1 (fun i _ => hStateSize.2.1 i) hRegularAt j)
     · rw [hab] at hIndepAB ⊢
       exact is_algebraic_field_adjoin_of_alg_of_size hIndepAB (alg_of_size_comp_equiv _ (hsize l))
   obtain ⟨D, hDualSpec, hDualBound⟩ := dual K (gen (w ∘ Sum.inl)) _ b hbasis
@@ -345,14 +348,14 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
       rw [Fintype.card_coe]
       exact S.T.card_le_univ
     have h5 := five_mul_le_lift hGG' g
-    have := hGen.1
+    have := hStateSize.1
     simp only [Fintype.card_sum] at hcard ⊢
     show card S.U + card S.T + card S.γ + (card σ + card ν) + card S.T ≤ G' g
     omega
   · exact ⟨fun j => hsize _, fun l => hsize _, fun i => hsize _⟩
   · rw [Sum.elim_comp_inl_inr]
     exact hspec
-  · have := hEval93 (.inr (.inr i)) (by simp [combinedFreeIndices])
+  · have := hVanishes (.inr (.inr i)) (by simp [combinedFreeIndices])
     rwa [combinedSystem, aeval_rename] at this
 
 end ArithmeticCore.V.Vojta.Field

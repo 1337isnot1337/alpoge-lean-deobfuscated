@@ -1,6 +1,10 @@
 /- Reading edition
-Uses Newton identities to construct integer polynomials representing power sums of root
-derivative products and bounds their total degrees and absolute coefficient sums.
+Constructs, for each `N` and `E`, an integer multivariate polynomial in the first `N`
+coefficients of a monic degree-`N` polynomial `P = ∏ i, (X - C (ε i))` representing
+`∑ j, (ε j * P.derivative.eval (ε j)) ^ E`, using Newton identities for the power sums
+`∑ i, ε i ^ k`. Its total degree is at most `(N + E + 2) ^ 5` and its absolute
+coefficient sum is at most `2 ^ (N + E + 2) ^ 5`. The final theorem packages these
+bounds after one forward growth step.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages
@@ -84,7 +88,7 @@ private theorem coeff_norm_prod_le {ι : Type} (s : Finset ι) (f : ι → MvPol
 
 end norm
 
-section GridParams
+section universalPolynomialDefs
 variable (N : ℕ)
 
 private def universalMonicCoeff (j : ℕ) : MvPolynomial (Fin N) ℤ :=
@@ -102,7 +106,7 @@ private def rootDerivativePowerSumPoly (E : ℕ) : MvPolynomial (Fin N) ℤ :=
     (∏ t, (((f t : ℕ) + 1 : ℕ) : MvPolynomial (Fin N) ℤ) * universalMonicCoeff N (f t + 1)) *
       newtonPowerSum N (∑ t, ((f t : ℕ) + 1))
 
-end GridParams
+end universalPolynomialDefs
 
 section evaluation
 variable {S : Type} [CommRing S] {N : ℕ} (ε : Fin N → S)

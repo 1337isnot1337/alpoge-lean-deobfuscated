@@ -1,7 +1,9 @@
 /- Reading edition
-Defines growth functions and intermediate bounds linking prime selection, frame
-specialization, regular system reduction and tangent estimates to a collection of
-effective arithmetic bounds.
+Defines growth functions and statement-level links between prime selection, frame
+specialization, regular system reduction, tangent-frame uniqueness and quotient bounds,
+and imported effective bounds. The links are stated, not proved. The proved results are
+the ordered-level iterate-transfer lemmas at the end.
+Warning: `freeCoordinates` only assembles two coordinate families. No freeness is stated.
 -/
 
 import P.ExplicitBounds.D.DiophantineHeightStatements
@@ -126,14 +128,14 @@ def _root_.ArithmeticCore.V.Vojta.ImportedBoundsHold (G : ℕ → ℕ) : Prop :=
     radicalExceptionBound G G ∧ hypersurfaceHeightBound G (ArithmeticCore.V.Vojta.shiftedGrowth G) ∧
       periodRepresentationBound2 G (ArithmeticCore.V.Vojta.shiftedGrowth G)
 
-def initialGrowthBound (B growthBound2 : ℕ → ℕ) (k : ℕ) : ℕ :=
-  (k + 2) ^ (k + 2) + ∑ j ∈ Finset.range (k + 1), (B (growthBound2 j) + 1) * (growthBound2 j + 1)
+def initialGrowthBound (B growthBound : ℕ → ℕ) (k : ℕ) : ℕ :=
+  (k + 2) ^ (k + 2) + ∑ j ∈ Finset.range (k + 1), (B (growthBound j) + 1) * (growthBound j + 1)
 
-def sevenJumpBound (B growthBound2 : ℕ → ℕ) : ℕ → ℕ := ArithmeticCore.V.Vojta.diagonal3^[7] (initialGrowthBound B growthBound2)
+def sevenJumpBound (B growthBound : ℕ → ℕ) : ℕ → ℕ := ArithmeticCore.V.Vojta.diagonal3^[7] (initialGrowthBound B growthBound)
 
 def initialGrowthAndPrimeSelection : Prop :=
-  ∀ B growthBound2 : ℕ → ℕ, ArithmeticCore.uniformIntegerVanishing B → ArithmeticCore.numberFieldVanishingReduction growthBound2 →
-    ArithmeticCore.V.Vojta.Good (initialGrowthBound B growthBound2) ∧ uniformPrimeSelectionBound2 (initialGrowthBound B growthBound2)
+  ∀ B growthBound : ℕ → ℕ, ArithmeticCore.uniformIntegerVanishing B → ArithmeticCore.numberFieldVanishingReduction growthBound →
+    ArithmeticCore.V.Vojta.Good (initialGrowthBound B growthBound) ∧ uniformPrimeSelectionBound2 (initialGrowthBound B growthBound)
 
 def liftImpliesSystemReduction : Prop := ∀ G G', ArithmeticCore.V.Vojta.Lift G G' → ArithmeticCore.V.Vojta.RankReductionStep2 G'
 
@@ -158,9 +160,9 @@ def boxAndExceptionToArithmeticBounds : Prop :=
     ArithmeticCore.V.Vojta.HoldsAbove G largeJacobianExceptionBound → ArithmeticCore.V.Vojta.ImportedBoundsHold G'
 
 def computableBoundsReduction : Prop :=
-  ArithmeticCore.V.Vojta.GrowthAmplificationComputable → ∀ B growthBound2 : ℕ → ℕ, Computable B → Computable growthBound2 →
-    ArithmeticCore.V.Vojta.ImportedBoundsHold (sevenJumpBound B growthBound2) →
-      Computable (sevenJumpBound B growthBound2) ∧ Arithmetic4.IsEffective
+  ArithmeticCore.V.Vojta.GrowthAmplificationComputable → ∀ B growthBound : ℕ → ℕ, Computable B → Computable growthBound →
+    ArithmeticCore.V.Vojta.ImportedBoundsHold (sevenJumpBound B growthBound) →
+      Computable (sevenJumpBound B growthBound) ∧ Arithmetic4.IsEffective
 
 section OrderedLevels
 

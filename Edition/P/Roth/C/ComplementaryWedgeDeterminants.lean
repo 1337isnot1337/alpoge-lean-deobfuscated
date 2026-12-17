@@ -1,7 +1,13 @@
 /- Reading edition
 Constructs complementary wedges from stacked determinants, identifies their coordinates
-with signed complementary minors, and proves linear independence of wedges formed from
-basis vectors.
+with signed complementary minors, and proves linear independence of wedges formed from a
+linearly independent family. It also proves invariance of the absolute log projective
+height under sign changes and reindexing, and a normal form for the complementary wedge
+of the initial rows. The namespace name ResidueBounds and the constant_family names are
+misleading: no residues appear, and those lemmas concern the enumeration of a
+fixed-cardinality subset, not a constant family. The name affine_height_signed_reindex
+is also misleading: the height is the absolute log projective height, not an affine
+height.
 -/
 
 module
@@ -155,10 +161,10 @@ theorem exists_perm_constant_family_of_injective {b : Fin m → Fin n} (hb : Inj
   have hmem : ∀ c, ∃ d, fixedCardSubsetEnumeration n m (subsetEquivFin n m S) d = b c := fun c => by
     have hc : b c ∈ Set.range (fixedCardSubsetEnumeration n m (subsetEquivFin n m S)) := hr ▸ Set.mem_range_self c
     exact hc
-  choose σ₀ hSection5 using hmem
-  have hinj : Injective σ₀ := fun c c' hcc => hb (by rw [← hSection5 c, ← hSection5 c', hcc])
+  choose σ₀ hSection using hmem
+  have hinj : Injective σ₀ := fun c c' hcc => hb (by rw [← hSection c, ← hSection c', hcc])
   exact ⟨subsetEquivFin n m S, Equiv.ofBijective σ₀ (Finite.injective_iff_bijective.mp hinj),
-    fun c => (hSection5 c).symm⟩
+    fun c => (hSection c).symm⟩
 
 theorem wedge_single_eq_single (I : Fin (n.choose m)) :
     wedge2 (fun c => (Pi.single (fixedCardSubsetEnumeration n m I c) 1 : Fin n → K)) = Pi.single I 1 := by

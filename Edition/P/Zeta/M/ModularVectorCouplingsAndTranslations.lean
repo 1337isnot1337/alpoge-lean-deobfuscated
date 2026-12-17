@@ -1,7 +1,12 @@
 /- Reading edition
-Constructs randomized changes of modulus for modular vectors, proves quotient and
-remainder decomposition, and bounds integer lift errors under translations with bounded
-coordinates.
+Shows uniformity of a modular vector is equivalent to uniformity of its low and high digit
+pair, constructs randomized changes of modulus in both directions with a disagreement
+probability bound, lifts low and high digits to the product modulus, and bounds integer
+lift errors under translations with bounded coordinates. Warning: the
+`exists_nondegenerate` and `translation_nondegenerate` names state uniformity, not
+nondegeneracy, `hIntegrand` is an independence hypothesis, not an integrand, and
+`hNonzero` is a nonempty instance. The larger and smaller coupling names allow equal
+moduli.
 -/
 
 module
@@ -41,9 +46,9 @@ theorem exists_larger_modulus_coupling {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q
         prob (fun o => ∃ j, (f (X o) (W o) j).val ≠ (X o j).val) ≤ Fintype.card D * ((q₂ : ℝ) - q₁) / q₂ := by
   obtain ⟨Θ, hΘ, hNonzero, f, hf⟩ := ModulusChange.exists_modulus_increase_coupling (D := D) h
   obtain ⟨W, hW, hi⟩ := AuxiliaryTheory.PrimeCoordinates.exists_nondegenerate_indep Θ hX.1
-  have hPairNondeg18 : Uniform2 (pair2 X W) := AuxiliaryTheory.PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hX, hW, hi.symm⟩
-  obtain ⟨V, hV, hIntegrand⟩ := AuxiliaryTheory.PrimeCoordinates.exists_nondegenerate_indep Unit hPairNondeg18.1
-  have h3 := hf X W V (AuxiliaryTheory.PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hPairNondeg18, hV, hIntegrand.symm⟩)
+  have hPairUniform : Uniform2 (pair2 X W) := AuxiliaryTheory.PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hX, hW, hi.symm⟩
+  obtain ⟨V, hV, hIntegrand⟩ := AuxiliaryTheory.PrimeCoordinates.exists_nondegenerate_indep Unit hPairUniform.1
+  have h3 := hf X W V (AuxiliaryTheory.PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hPairUniform, hV, hIntegrand.symm⟩)
   exact ⟨Θ, hΘ, W, f, hi.symm, Locality.nondegenerate_fst_of_pair h3.1, h3.2⟩
 
 theorem exists_smaller_modulus_coupling {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] (h : q₁ ≤ q₂) (X : SampleDomain → ResidueVector D q₂)
@@ -52,9 +57,9 @@ theorem exists_smaller_modulus_coupling {q₁ q₂ : ℕ} [NeZero q₁] [NeZero 
         prob (fun o => ∃ j, (f (X o) (W o) j).val ≠ (X o j).val) ≤ Fintype.card D * ((q₂ : ℝ) - q₁) / q₂ := by
   obtain ⟨Θ, hΘ, hNonzero, f, hf⟩ := ModulusChange.exists_modulus_decrease_coupling (D := D) h
   obtain ⟨W, hW, hi⟩ := AuxiliaryTheory.PrimeCoordinates.exists_nondegenerate_indep Θ hX.1
-  have hPairNondeg18 : Uniform2 (pair2 X W) := AuxiliaryTheory.PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hX, hW, hi.symm⟩
-  obtain ⟨V, hV, hIntegrand⟩ := AuxiliaryTheory.PrimeCoordinates.exists_nondegenerate_indep Unit hPairNondeg18.1
-  have h3 := hf X W V (AuxiliaryTheory.PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hPairNondeg18, hV, hIntegrand.symm⟩)
+  have hPairUniform : Uniform2 (pair2 X W) := AuxiliaryTheory.PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hX, hW, hi.symm⟩
+  obtain ⟨V, hV, hIntegrand⟩ := AuxiliaryTheory.PrimeCoordinates.exists_nondegenerate_indep Unit hPairUniform.1
+  have h3 := hf X W V (AuxiliaryTheory.PrimeCoordinates.nondegenerate_pair_iff.2 ⟨hPairUniform, hV, hIntegrand.symm⟩)
   exact ⟨Θ, hΘ, W, f, hi.symm, Locality.nondegenerate_fst_of_pair h3.1, h3.2⟩
 
 theorem exists_larger_modulus_coupling_map {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] (h : q₁ ≤ q₂) :
@@ -71,10 +76,10 @@ theorem exists_smaller_modulus_coupling_map {q₁ q₂ : ℕ} [NeZero q₁] [NeZ
           prob (fun o => ∃ j, (f (X o) (W o) j).val ≠ (X o j).val) ≤ Fintype.card D * ((q₂ : ℝ) - q₁) / q₂ := by
   exact ModulusChange.exists_modulus_decrease_coupling h
 
-theorem liftWithHigh {k M : ℕ} [NeZero k] [NeZero M] (E : SampleDomain → ResidueVector D k) (otherCopy : SampleDomain → ResidueVector D M)
-    (h : Uniform2 (pair2 E otherCopy)) :
-    Uniform2 (fun o j => (((E o j).val + k * (otherCopy o j).val : ℕ) : ZMod (k * M))) ∧
-      ∀ o j, (((((E o j).val + k * (otherCopy o j).val : ℕ) : ZMod (k * M)).val : ℕ) : ZMod k) = E o j := by
+theorem liftWithHigh {k M : ℕ} [NeZero k] [NeZero M] (E : SampleDomain → ResidueVector D k) (highDigits : SampleDomain → ResidueVector D M)
+    (h : Uniform2 (pair2 E highDigits)) :
+    Uniform2 (fun o j => (((E o j).val + k * (highDigits o j).val : ℕ) : ZMod (k * M))) ∧
+      ∀ o j, (((((E o j).val + k * (highDigits o j).val : ℕ) : ZMod (k * M)).val : ℕ) : ZMod k) = E o j := by
   have hk : 0 < k := Nat.pos_of_ne_zero (NeZero.ne k)
   have hlt : ∀ (a : ZMod k) (b : ZMod M), a.val + k * b.val < k * M := by
     intro a b

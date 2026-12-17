@@ -171,7 +171,7 @@ theorem quantitative_torus_approximation : QuantitativeTorusApproximation := by
   intro n ν z hν hz hrel k κ hk hκ hFHyp N₀
   by_contra hcon
   push Not at hcon
-  have hGridPos := torus_kernel_decay_at_cutoff (n := n) hk
+  have hKernelDecayAtCutoff := torus_kernel_decay_at_cutoff (n := n) hk
   obtain ⟨R, hR⟩ : ∃ R, gridScale2 n k = R := ⟨_, rfl⟩
   obtain ⟨W, hW⟩ : ∃ W, pigeonholeBound n k κ = W := ⟨_, rfl⟩
   have hWEq : (W : ℝ) = 4 * κ * (2 * (R : ℝ) + 1) ^ n + 1 := by
@@ -179,7 +179,7 @@ theorem quantitative_torus_approximation : QuantitativeTorusApproximation := by
     unfold pigeonholeBound
     push_cast
     ring
-  rw [hR] at hFHyp hGridPos
+  rw [hR] at hFHyp hKernelDecayAtCutoff
   rw [hW] at hcon
   have hzNeZero : ∀ j, z j ≠ 0 := fun j h => by
     have := hz j
@@ -297,7 +297,7 @@ theorem quantitative_torus_approximation : QuantitativeTorusApproximation := by
     linarith
   have hD : (0 : ℝ) < 1 / (2 * (R : ℝ) + 1) ^ n := by positivity
   have h1 : (W : ℝ) * (1 - 1 / (4 * (k : ℝ) ^ 2)) ^ R ≤ W * (1 / (2 * (2 * (R : ℝ) + 1) ^ n)) :=
-    mul_le_mul_of_nonneg_left hGridPos (Nat.cast_nonneg _)
+    mul_le_mul_of_nonneg_left hKernelDecayAtCutoff (Nat.cast_nonneg _)
   have h2 : (W : ℝ) * (1 / (2 * (R : ℝ) + 1) ^ n) ≤ W * A p₀ :=
     mul_le_mul_of_nonneg_left hA₀ (Nat.cast_nonneg _)
   have h3 : (W : ℝ) * (1 / (2 * (2 * (R : ℝ) + 1) ^ n)) =

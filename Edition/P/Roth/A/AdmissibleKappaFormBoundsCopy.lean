@@ -1,7 +1,8 @@
 /- Reading edition
-Duplicate of the coprime-point lower bounds for squarefree homogeneous forms under
-binomial-tail admissibility of κ, including Roth-type approximation statements and
-verified numerical instances for cubic forms.
+Defines coprime-point lower bound statements for squarefree homogeneous forms under
+binomial-tail and Chernoff admissibility of κ, and Roth-type approximation statements.
+Nothing here proves those bounds. The proved items are two admissibility checks at
+κ = 11/4 and one cubic form value at a coprime point.
 -/
 
 module

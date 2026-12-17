@@ -1,7 +1,8 @@
 /- Reading edition
-Relates perturbation weights to normalized index weights, constructs weighted filtrations
-and homogenization, and defines a truncated derivative operator with denominator factors
-and explicit bounds.
+Relates index weights to their natural number form, constructs a scaled weight
+filtration and homogenization, and defines evaluated exact weight pieces, denominator
+corrections, a truncated Taylor operator, and a transformed derivative span. The bound
+quantities at the end are definitions only. No bound using them is proved here.
 -/
 
 import P.ExplicitBounds.W.WittTeichmullerGeometricFactor

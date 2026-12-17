@@ -1,6 +1,11 @@
 /- Reading edition
-Selects frames with nonzero logarithmic Jacobians at every place and bounds the height of
-restricted tangent minors using place sums, block heights and a growth estimate.
+Under a compatible lead, stage hypotheses, and normalization, selects frames at
+infinite and finite places whose frame Jacobian values are nonzero. It bounds the
+logarithmic height of the restricted tuple by a place sum, block heights, and an
+explicit error term, then absorbs that term through a growth lift.
+Warning: frameLogJacobian is the Jacobian value itself. A logarithm is taken only
+after its absolute value. The name hPosVal is a defining equation, not positivity.
+The name hLogBound28 carries two meanings and stays unchanged.
 -/
 
 module
@@ -26,15 +31,15 @@ private theorem exists_frames_with_log_height_bound (S : System) (lead : S.B →
   have hinf := fun w : InfinitePlace F => exists_frame_bound_infinite_place S h hl hN w
   have hfin := fun w : FinitePlace F => exists_frame_bound_finite_place S h hl hN w
   choose a ha hab using hinf
-  choose b hb hbu hImageEq9 using hfin
+  choose b hb hbu hFiniteFrameBound using hfin
   refine ⟨a, b, fun w => (ha w).1, fun w => (hb w).1, ?_⟩
   obtain ⟨T1, hXUnitsOutside⟩ := exists_finset_unit_places_outside x
-  obtain ⟨minorPlaces, hMinorUnitsOutside⟩ := exists_finset_unit_places_outside (S.restrictedTuple v)
-  obtain ⟨jacobianPlaces, hJacobianUnitsOutside⟩ := exists_finset_unit_places_outside (fun k : S.Frame => S.frameLogJacobian lead x v k)
-  set T := T1 ∪ minorPlaces ∪ jacobianPlaces with hT
+  obtain ⟨exceptionalMinorPlaces, hMinorUnitsOutside⟩ := exists_finset_unit_places_outside (S.restrictedTuple v)
+  obtain ⟨exceptionalJacobianPlaces, hJacobianUnitsOutside⟩ := exists_finset_unit_places_outside (fun k : S.Frame => S.frameLogJacobian lead x v k)
+  set T := T1 ∪ exceptionalMinorPlaces ∪ exceptionalJacobianPlaces with hT
   have hOutsideXPlaces : ∀ w ∉ T, w ∉ T1 := fun w hw h1 => hw (by simp [hT, h1])
-  have hOutsideMinorPlaces : ∀ w ∉ T, w ∉ minorPlaces := fun w hw h2 => hw (by simp [hT, h2])
-  have hOutsideJacobianPlaces : ∀ w ∉ T, w ∉ jacobianPlaces := fun w hw h3 => hw (by simp [hT, h3])
+  have hOutsideMinorPlaces : ∀ w ∉ T, w ∉ exceptionalMinorPlaces := fun w hw h2 => hw (by simp [hT, h2])
+  have hOutsideJacobianPlaces : ∀ w ∉ T, w ∉ exceptionalJacobianPlaces := fun w hw h3 => hw (by simp [hT, h3])
   have auxiliaryBlockCompatibility : S.restrictedTuple v ⟨Sum.inl, rfl⟩ = 1 := by
     have hInlBlock := h.2.2.1
     show (Matrix.of fun s t => v s (Sum.inl t)).det = 1
@@ -63,42 +68,42 @@ private theorem exists_frames_with_log_height_bound (S : System) (lead : S.B →
       simp only [hn, ↓reduceIte, sub_zero, hJAux3]
     apply finsum_eq_sum_of_support_subset
     intro w hw
-    by_contra hPlace8
+    by_contra hwNotMemT
     apply hw
     show Real.log (w (S.frameLogJacobian lead x v (b w))) = 0
-    rw [hJacobianUnitsOutside w (hOutsideJacobianPlaces w hPlace8) (b w) (hb w).1, Real.log_one]
+    rw [hJacobianUnitsOutside w (hOutsideJacobianPlaces w hwNotMemT) (b w) (hb w).1, Real.log_one]
   have hvb : ∀ w : InfinitePlace F, P w ≤ infiniteLogJacobian w + ∑ s, M s w + c0 := by
     intro w
-    have hAbsPos5 : 0 < w (S.frameLogJacobian lead x v (a w)) := w.1.pos (ha w).1
-    have hSupPos3 : ∀ s, 0 < ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := fun s =>
+    have hFrameJacobianAbsPos : 0 < w (S.frameLogJacobian lead x v (a w)) := w.1.pos (ha w).1
+    have hBlockSupPos : ∀ s, 0 < ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := fun s =>
       lt_of_lt_of_le zero_lt_one (le_ciSup_of_le (Finite.bddAbove_range _)
         (⟨.inl (lead (S.β (.inl s))), hl s⟩ : {l // S.β l = S.β (.inl s)}) (by rw [hN.2 s, map_one]))
-    have hSupPos2 : 0 < ⨆ J, w (S.restrictedTuple v J) := lt_of_lt_of_le zero_lt_one
+    have hRestrictedSupPos : 0 < ⨆ J, w (S.restrictedTuple v J) := lt_of_lt_of_le zero_lt_one
       (le_ciSup_of_le (Finite.bddAbove_range _) ⟨Sum.inl, rfl⟩ (by rw [auxiliaryBlockCompatibility, map_one]))
     have hK : 0 < ((Fintype.card S.σ : ℝ) + 1) ^ Fintype.card S.σ * 3 ^ Fintype.card S.σ := by positivity
-    have hProductSqBound : 0 < ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := Finset.prod_pos fun s _ => hSupPos3 s
+    have hBlockSupProdPos : 0 < ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := Finset.prod_pos fun s _ => hBlockSupPos s
     have hle : (⨆ J, w (S.restrictedTuple v J)) ≤ (((Fintype.card S.σ : ℝ) + 1) ^ Fintype.card S.σ * 3 ^ Fintype.card S.σ) *
         ((∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l)) * w (S.frameLogJacobian lead x v (a w))) :=
       Real.iSup_le (hab w) (by positivity)
-    have hLogBound28 := Real.log_le_log hSupPos2 hle
-    rw [Real.log_mul hK.ne' (mul_pos hProductSqBound hAbsPos5).ne', Real.log_mul hProductSqBound.ne' hAbsPos5.ne',
-      Real.log_prod (fun s _ => (hSupPos3 s).ne'), ← mul_pow, Real.log_pow] at hLogBound28
+    have hLogBound28 := Real.log_le_log hRestrictedSupPos hle
+    rw [Real.log_mul hK.ne' (mul_pos hBlockSupProdPos hFrameJacobianAbsPos).ne', Real.log_mul hBlockSupProdPos.ne' hFrameJacobianAbsPos.ne',
+      Real.log_prod (fun s _ => (hBlockSupPos s).ne'), ← mul_pow, Real.log_pow] at hLogBound28
     simp only [hP, hPosVal, hM, hc0]
     linarith
   have hwb : ∀ w : FinitePlace F, P' w ≤ finiteLogJacobian w + ∑ s, M' s w := by
     intro w
-    have hAbsPos5 : 0 < w (S.frameLogJacobian lead x v (b w)) := w.1.pos (hb w).1
-    have hSupPos3 : ∀ s, 0 < ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := fun s =>
+    have hFrameJacobianAbsPos : 0 < w (S.frameLogJacobian lead x v (b w)) := w.1.pos (hb w).1
+    have hBlockSupPos : ∀ s, 0 < ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := fun s =>
       lt_of_lt_of_le zero_lt_one (le_ciSup_of_le (Finite.bddAbove_range _)
         (⟨.inl (lead (S.β (.inl s))), hl s⟩ : {l // S.β l = S.β (.inl s)}) (by rw [hN.2 s, map_one]))
-    have hSupPos2 : 0 < ⨆ J, w (S.restrictedTuple v J) := lt_of_lt_of_le zero_lt_one
+    have hRestrictedSupPos : 0 < ⨆ J, w (S.restrictedTuple v J) := lt_of_lt_of_le zero_lt_one
       (le_ciSup_of_le (Finite.bddAbove_range _) ⟨Sum.inl, rfl⟩ (by rw [auxiliaryBlockCompatibility, map_one]))
-    have hProductSqBound : 0 < ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := Finset.prod_pos fun s _ => hSupPos3 s
+    have hBlockSupProdPos : 0 < ∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l) := Finset.prod_pos fun s _ => hBlockSupPos s
     have hle : (⨆ J, w (S.restrictedTuple v J)) ≤
         (∏ s, ⨆ l : {l // S.β l = S.β (.inl s)}, w (x l)) * w (S.frameLogJacobian lead x v (b w)) :=
-      Real.iSup_le (hImageEq9 w) (by positivity)
-    have hLogBound28 := Real.log_le_log hSupPos2 hle
-    rw [Real.log_mul hProductSqBound.ne' hAbsPos5.ne', Real.log_prod (fun s _ => (hSupPos3 s).ne')] at hLogBound28
+      Real.iSup_le (hFiniteFrameBound w) (by positivity)
+    have hLogBound28 := Real.log_le_log hRestrictedSupPos hle
+    rw [Real.log_mul hBlockSupProdPos.ne' hFrameJacobianAbsPos.ne', Real.log_prod (fun s _ => (hBlockSupPos s).ne')] at hLogBound28
     simp only [hP', hJAux3, hM']
     linarith
   have hSumMultEqFinrank : ∑ w : InfinitePlace F, (w.mult : ℝ) = finrank ℚ F := by

@@ -1,6 +1,12 @@
 /- Reading edition
-Combines a homogeneous Frobenius certificate degree bound with Witt minor identities and
-auxiliary results to obtain a bounded certificate involving two signed minors.
+Proves `frobenius_homogeneous_in_deriv_ideal`, of type
+`BoundedHomogeneousDerivativeIdealLift`, from `iteratedQuadraticStep`,
+`iterated_quadratic_step_add_one_le_pow`, and
+`iterated_quadratic_frobenius_lift_bound`. It then proves
+`signed_minor_elimination`, of type `SignedMinorEliminationSpec`, by applying
+`lifted_relations_of_frobenius_deriv` to that result and to
+`polynomial_combination_weight_bound`, `witt_signed_minor_properties2`,
+`minimal_weight_derivative_coeff`, and `two_slot_coefficient_weight`.
 -/
 
 import P.Roth.C.CoefficientwiseFiltrationAssembly

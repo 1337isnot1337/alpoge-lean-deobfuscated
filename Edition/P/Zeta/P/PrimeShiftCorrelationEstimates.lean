@@ -1,7 +1,8 @@
 /- Reading edition
-Defines prime-weighted shift correlations, damped and plain masses of layered step
-functions, and states a uniform estimate bounding the correlation by mass terms and
-logarithmic errors.
+Defines prime-weighted shift correlations and the damped and plain masses of layered step
+functions. It also defines the layered correlation bound property, which asks for the
+correlation to be bounded by mass terms and logarithmic errors. No estimate is proved in
+this module.
 -/
 
 module

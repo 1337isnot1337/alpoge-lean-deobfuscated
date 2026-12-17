@@ -1,6 +1,9 @@
 /- Reading edition
-Computes multiplication matrix entries using remainders modulo a monic polynomial and
-proves that the resulting algebra norm commutes with coefficient ring maps.
+For monic `G`, proves that the `(i, j)` entry of the left-multiplication matrix of
+`AdjoinRoot.mk G H` in the power basis is the `i`-th coefficient of
+`(H * X ^ (j : ℕ)) %ₘ G`, and that, for `f : R →+* S`,
+`f (Algebra.norm R (AdjoinRoot.mk G H)) =
+  Algebra.norm S (AdjoinRoot.mk (G.map f) (H.map f))`.
 -/
 
 import Mathlib

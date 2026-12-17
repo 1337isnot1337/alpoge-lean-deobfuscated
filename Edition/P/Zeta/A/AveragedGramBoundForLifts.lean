@@ -1,7 +1,8 @@
 /- Reading edition
-Shows that the average over admissible nodes of inner products of normalised scaled
+Shows that the average over the nodes of inner products of normalised scaled
 families with a mean-zero vector is at most the inner product taken with the saturated
-lift.
+lift at an admissible point. The name `ratio_scalar_descends` states no ratio and no
+descent. It is the adaptedness condition at a node.
 -/
 
 module
@@ -23,7 +24,7 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 variable {w : ZeroEstimates.Setup2}
 
 theorem avg_gram_le_gram_lift {Γ : Type} [Fintype Γ] {k : ℕ} {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ}
-    (hCoeffBound15 : TransferCertificate.admissiblePoint ν pt) {t : ℝ≥0} (ht : 0 < t) (R : ℕ) (z : Fin k → StructuralData w Γ) (X : SampleDomain → Γ)
+    (hAdmissiblePt : TransferCertificate.admissiblePoint ν pt) {t : ℝ≥0} (ht : 0 < t) (R : ℕ) (z : Fin k → StructuralData w Γ) (X : SampleDomain → Γ)
     (y : w.A.M.F) (hy : y.mean2 = 0) :
     ((k : ℝ) * t)⁻¹ * ∑ v, pairing2 (LocalModels.normalizeTrunc R (t • (z v).Y X)) y ≤ pairing2 ((TransferCertificate.saturated_of_lift_base hν pt t R z).Y X) y := by
   classical
@@ -55,8 +56,8 @@ theorem avg_gram_le_gram_lift {Γ : Type} [Fintype Γ] {k : ℕ} {ν : Fin k →
     simp)
   rw [LocalModels.ProjectiveFiltration.filtrationScore_constantLift] at h1
   have hoff : D.IsAdapted (intPairToRat pt) := by
-    refine ZeroEstimates.isAdapted_of_coprime_off_rows _ _ (Int.isCoprime_iff_gcd_eq_one.2 hCoeffBound15.1) (fun v => ?_) _ R _
-    have := hCoeffBound15.2 v
+    refine ZeroEstimates.isAdapted_of_coprime_off_rows _ _ (Int.isCoprime_iff_gcd_eq_one.2 hAdmissiblePt.1) (fun v => ?_) _ R _
+    have := hAdmissiblePt.2 v
     simp only [TransferCertificate.chartMatrix]
     simp
     intro h

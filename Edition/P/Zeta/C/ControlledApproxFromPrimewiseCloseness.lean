@@ -1,7 +1,9 @@
 /- Reading edition
 Combines a numeric error budget below one with transfer certificates for two families to
 prove a controlled approximation between them, assuming prime-level evaluations are
-uniformly close for most good primes.
+uniformly close for most good primes. The plain name hTCube carries two meanings here, a
+cube identity in the numeric lemma and a lower bound in the main proof, so it is left
+unchanged.
 -/
 
 module
@@ -29,7 +31,7 @@ variable {σ : Type} [Fintype σ] [DecidableEq σ] {q : σ → ℕ} [∀ α, NeZ
 private theorem error_budget_lt_one {G Λ epsLeft epsRight : ℝ} (hG : 100 ≤ G) (hΛ : G ^ 100 ≤ Λ) (hε : epsLeft + epsRight ≤ 1 / 2) :
     epsLeft + epsRight + 1 / 8 + (G ^ 30 + G ^ 30 + 2000 * (2 * G ^ 4) * (2 * (2 * G ^ 4) / (1 / G))) /
         (1 / (16 * G ^ 6) * Λ) < 1 := by
-  have hGPos9 : 0 < G := by linarith
+  have hGPos : 0 < G := by linarith
   have hLambdaPos : 0 < Λ := lt_of_lt_of_le (by positivity) hΛ
   have hden : 0 < 1 / (16 * G ^ 6) * Λ := by positivity
   have e1 : 2000 * (2 * G ^ 4) * (2 * (2 * G ^ 4) / (1 / G)) = 16000 * G ^ 9 := by field_simp; ring
@@ -55,13 +57,13 @@ private theorem error_budget_lt_one {G Λ epsLeft epsRight : ℝ} (hG : 100 ≤ 
   linarith
 
 private theorem nine_div_G_le_neg_rpow {T G : ℝ} (hT : 1000 ≤ T) (hTLeG : T ≤ G) : 9 / G ≤ T ^ (-((1 / 3 : ℝ) ^ 1)) := by
-  have hTPos4 : 0 < T := by linarith
+  have hTPos : 0 < T := by linarith
   set t := T ^ (1 / 3 : ℝ) with ht
-  have hTPos : 0 < t := Real.rpow_pos_of_pos hTPos4 _
+  have htPos : 0 < t := Real.rpow_pos_of_pos hTPos _
   have hTCube : T = t ^ 3 := by
-    rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hTPos4.le]; norm_num
+    rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hTPos.le]; norm_num
   have hneg : T ^ (-((1 / 3 : ℝ) ^ 1)) = t⁻¹ := by
-    rw [pow_one, Real.rpow_neg hTPos4.le]
+    rw [pow_one, Real.rpow_neg hTPos.le]
   have hTenLeT : (10 : ℝ) ≤ t := by
     have h := Real.rpow_le_rpow (by norm_num) hT (show (0 : ℝ) ≤ 1 / 3 by norm_num)
     have e : (1000 : ℝ) ^ (1 / 3 : ℝ) = 10 := by
@@ -70,32 +72,32 @@ private theorem nine_div_G_le_neg_rpow {T G : ℝ} (hT : 1000 ≤ T) (hTLeG : T 
     rw [e] at h
     exact h
   rw [hneg]
-  have hGPos9 : 0 < G := by linarith
-  calc 9 / G ≤ 9 / T := div_le_div_of_nonneg_left (by norm_num) hTPos4 hTLeG
+  have hGPos : 0 < G := by linarith
+  calc 9 / G ≤ 9 / T := div_le_div_of_nonneg_left (by norm_num) hTPos hTLeG
     _ = 9 / t ^ 3 := by rw [hTCube]
     _ ≤ t⁻¹ := by
-      rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ hTPos]
+      rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ htPos]
       have hNineLeTSq : (9 : ℝ) ≤ t ^ 2 := by nlinarith
-      nlinarith [mul_le_mul_of_nonneg_right hNineLeTSq hTPos.le]
+      nlinarith [mul_le_mul_of_nonneg_right hNineLeTSq htPos.le]
 
-theorem controlled_approx_of_primewise_close {sc : InfiniteDepthScaling} (hScaled8 : PrimePowerApproximation.isAdmissible2 sc) (hΛ : sc.G ^ 100 ≤ sc.ω.Λ) {τ' : ℝ} (hτ : 0 < τ')
-    (hTauPrimeLeTau : τ' ≤ sc.τ) (hCardSigmaLe2 : (Fintype.card σ : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ))
+theorem controlled_approx_of_primewise_close {sc : InfiniteDepthScaling} (hAdmissible : PrimePowerApproximation.isAdmissible2 sc) (hΛ : sc.G ^ 100 ≤ sc.ω.Λ) {τ' : ℝ} (hτ : 0 < τ')
+    (hTauPrimeLeTau : τ' ≤ sc.τ) (hCardSigmaLe : (Fintype.card σ : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ))
     (hq : ∀ α, 10 * sc.Y ^ sc.n ≤ τ' * q α) (hlq : ∀ α, Real.log (q α) ≤ sc.T ^ (1 / 1000 : ℝ))
-    {ξ y : StructuralData w (∀ α, ZMod (q α))} {approxError hGramYZero2 : ℝ} (hXiTransfer : TransferCertificate.HasUniformPathApproximation ξ (sc.G ^ 4) (sc.G ^ 30) approxError)
-    (hyR : TransferCertificate.HasUniformPathApproximation y (sc.G ^ 4) (sc.G ^ 30) hGramYZero2)
+    {ξ y : StructuralData w (∀ α, ZMod (q α))} {approxError yApproxError : ℝ} (hXiTransfer : TransferCertificate.HasUniformPathApproximation ξ (sc.G ^ 4) (sc.G ^ 30) approxError)
+    (hyR : TransferCertificate.HasUniformPathApproximation y (sc.G ^ 4) (sc.G ^ 30) yApproxError)
     {xiApprox yp : ∀ P : Nat.Primes, (SampleDomain → σ → ZMod ((P : ℕ) ^ sc.n)) → (w.core P).W'.M.F} {epsLeft epsRight δ₀ : ℝ}
     (hε : epsLeft + epsRight ≤ 1 / 2) (hξ : Full2.HasPrimewiseApproximation sc τ' ξ xiApprox epsLeft) (hy : Full2.HasPrimewiseApproximation sc τ' y yp epsRight)
     (hD : sc.ω.ForMostGoodPrimes (1 / 8) fun P =>
       ∀ E : SampleDomain → σ → ZMod ((P : ℕ) ^ sc.n), Uniform2 E → dist (xiApprox P E) (yp P E) ≤ δ₀) :
-    ControlledApprox ξ y (δ₀ + epsLeft + epsRight + 2 * approxError + 2 * hGramYZero2 + PrimePowerApproximation.lowDigitSum sc 1) := by
+    ControlledApprox ξ y (δ₀ + epsLeft + epsRight + 2 * approxError + 2 * yApproxError + PrimePowerApproximation.lowDigitSum sc 1) := by
   intro X hX
   have hG : 100 ≤ sc.G := sc.hundred_le_T.trans sc.threshold_le_half
-  have hGPos9 : 0 < sc.G := by linarith
-  have hTPos4 : 0 < sc.T := by linarith [sc.hundred_le_T]
+  have hGPos : 0 < sc.G := by linarith
+  have hTPos : 0 < sc.T := by linarith [sc.hundred_le_T]
   have hτ1 : τ' ≤ 1 := by
-    refine hTauPrimeLeTau.trans (le_trans sc.tauBound2 (pow_le_one₀ (div_nonneg sc.tPowInvPos.le hTPos4.le) ?_))
-    rw [div_le_one hTPos4]
-    exact sc.power_bound.trans (by rw [div_le_iff₀ hTPos4]; nlinarith [sc.hundred_le_T])
+    refine hTauPrimeLeTau.trans (le_trans sc.tauBound2 (pow_le_one₀ (div_nonneg sc.tPowInvPos.le hTPos.le) ?_))
+    rw [div_le_one hTPos]
+    exact sc.power_bound.trans (by rw [div_le_iff₀ hTPos]; nlinarith [sc.hundred_le_T])
   have hCombinedGoodPrimes := PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω (hξ X hX) (hy X hX)) hD
   have hGoodPrimesSumBound : sc.ω.ForMostGoodPrimes (epsLeft + epsRight + 1 / 8) fun P =>
       dist (w.A.restrictValue P (ξ.Y X)) (w.A.restrictValue P (y.Y X)) ≤ δ₀ + epsLeft + epsRight := by
@@ -112,19 +114,19 @@ theorem controlled_approx_of_primewise_close {sc : InfiniteDepthScaling} (hScale
         have hc : (0 : ℝ) ≤ (((P : ℕ) ^ sc.n : ℕ) : ℝ) := Nat.cast_nonneg _
         linarith
       exact_mod_cast this
-    obtain ⟨E, hESpec, hEAux⟩ := exists_reduction_close (X := fun α o => X o α) hX hm
+    obtain ⟨E, hEUniform, hEProbLe⟩ := exists_reduction_close (X := fun α o => X o α) hX hm
     have hpr : ∀ α, prob (fun o => (fun o α => E α o) o α ≠
         project2 _ (fun o' => ((X o' α).val : ℤ)) o) ≤ τ' := fun α => by
-      refine (hEAux α).trans ?_
+      refine (hEProbLe α).trans ?_
       have hQAlphaPos : (0 : ℝ) < q α := by
         have := (NeZero.ne (q α)); positivity
       rw [div_le_iff₀ hQAlphaPos]
       have := hTenPPowNLeTauQ α
       have hc : (0 : ℝ) ≤ (((P : ℕ) ^ sc.n : ℕ) : ℝ) := Nat.cast_nonneg _
       linarith
-    have d1 := h1 (fun o α => E α o) hESpec hpr
-    have d2 := h2 (fun o α => E α o) hESpec hpr
-    have d3 := h3 (fun o α => E α o) hESpec
+    have d1 := h1 (fun o α => E α o) hEUniform hpr
+    have d2 := h2 (fun o α => E α o) hEUniform hpr
+    have d3 := h3 (fun o α => E α o) hEUniform
     have hShiftDistLeDelta : dist ((w.core P).shiftIncrement (xiApprox P fun o α => E α o)) ((w.core P).shiftIncrement (yp P fun o α => E α o)) ≤ δ₀ := by
       rw [(w.core P).isometry_pushforward.dist_eq]; exact d3
     have t := dist_triangle4 (w.A.restrictValue P (ξ.Y X)) ((w.core P).shiftIncrement (xiApprox P fun o α => E α o))
@@ -132,7 +134,7 @@ theorem controlled_approx_of_primewise_close {sc : InfiniteDepthScaling} (hScale
     rw [dist_comm ((w.core P).shiftIncrement (yp P fun o α => E α o))] at t
     linarith
   have hS : sc.G ^ 4 + 2 * (1 / sc.G) ≤ 2 * sc.G ^ 4 := by
-    have h1 : 1 / sc.G ≤ 1 := by rw [div_le_one hGPos9]; linarith
+    have h1 : 1 / sc.G ≤ 1 := by rw [div_le_one hGPos]; linarith
     have h2 : (2 : ℝ) ≤ sc.G ^ 4 := by nlinarith [pow_le_pow_left₀ (by norm_num) hG 4]
     linarith
   have key := w.dist_le_of_reductions_close (δ := 1 / sc.G) (S := 2 * sc.G ^ 4) (K := 1 / (16 * sc.G ^ 6))
@@ -141,7 +143,7 @@ theorem controlled_approx_of_primewise_close {sc : InfiniteDepthScaling} (hScale
     rw [show 8 * (2 * sc.G ^ 4) * (1 / (16 * sc.G ^ 6)) = (1 / sc.G) ^ 2 by field_simp; ring]
     exact Real.sqrt_sq (by positivity)
   have hTCube : (1000 : ℝ) ≤ sc.T := le_trans ((by norm_num : (1000 : ℝ) ≤ 10 ^ 3).trans
-    (pow_le_pow_right₀ (by norm_num) (by norm_num))) hScaled8.1
+    (pow_le_pow_right₀ (by norm_num) (by norm_num))) hAdmissible.1
   have hTCubeComparison := nine_div_G_le_neg_rpow hTCube sc.threshold_le_half
   have e : PrimePowerApproximation.lowDigitSum sc 1 = sc.T ^ (-((1 / 3 : ℝ) ^ 1)) := rfl
   rw [hsq] at key

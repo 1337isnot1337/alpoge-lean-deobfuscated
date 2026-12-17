@@ -1,6 +1,9 @@
 /- Reading edition
-Shows that the box sum of a decreasing profile construction and a nonnegative multiple of
-its partition element belongs to the fixed polar for nondegenerate inputs.
+Shows that the box sum of a decreasing profile construction and a nonnegative multiple
+of its partition element belongs to the fixed polar. The hypotheses are standard window
+conventions, decreasing profiles, and a uniform input. Names to read with care:
+`coneSum2`, `IsSaturated2`, and `Scheme2` carry meaningless suffixes, and `hDataZ` is
+the uniformity hypothesis.
 -/
 
 module

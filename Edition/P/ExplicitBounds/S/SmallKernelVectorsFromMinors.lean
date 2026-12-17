@@ -1,6 +1,8 @@
 /- Reading edition
-Constructs a nonzero kernel vector from determinants of selected minors and uses
-polynomial height estimates to bound its coordinates.
+Constructs a nonzero kernel vector from determinants of selected minors and uses polynomial
+height estimates to bound its coordinates. Warning: `imported_bound_spec` is a proof by
+contradiction that every column lies in the range of the chosen index map. It is neither
+imported nor a bound. `hNonzero` also states index disequalities, not a nonzero fact.
 -/
 
 import P.ExplicitBounds.R.RegularSystemsAndExtensionReductions
@@ -85,8 +87,8 @@ theorem column_injective_of_minor_ne_zero {μ ι K : Type} [Field K] (M : μ →
 theorem exists_column_outside_minor {μ ι K : Type} [Fintype ι] [Field K] (M : μ → ι → K) {r : ℕ}
     {f : Fin r → μ}
     {e : Fin r → ι} (h : (Matrix.of fun i j => M (f i) (e j)).det ≠ 0)
-    (hKernel3 : ∃ a : ι → K, a ≠ 0 ∧ ∀ m, ∑ l, M m l * a l = 0) : ∃ l₀, l₀ ∉ Set.range e := by
-  obtain ⟨a, ha, hm⟩ := hKernel3
+    (hKernel : ∃ a : ι → K, a ≠ 0 ∧ ∀ m, ∑ l, M m l * a l = 0) : ∃ l₀, l₀ ∉ Set.range e := by
+  obtain ⟨a, ha, hm⟩ := hKernel
   by_contra imported_bound_spec
   push Not at imported_bound_spec
   have he := column_injective_of_minor_ne_zero M h
@@ -114,12 +116,12 @@ end KernelBoundOfHeightEstimate
 
 open KernelBoundOfHeightEstimate in
 theorem kernel_bound_of_height_estimate : KernelBoundOfHeightEstimate := by
-  intro G G' hL hQ g F π μ ι _ _ _ _ p A hι hA hKernel3
+  intro G G' hL hQ g F π μ ι _ _ _ _ p A hι hA hKernel
   classical
   set M : μ → ι → F := fun m l => aeval p (A m l)
   obtain ⟨r, f, e, hMinorSpec, hSpan⟩ := PolynomialBounds7.IsBounded3.CramerQuotientBound.exists_nonzero_minor_spanning_rows M
   have he := column_injective_of_minor_ne_zero M hMinorSpec
-  obtain ⟨l₀, hl₀⟩ := exists_column_outside_minor M hMinorSpec hKernel3
+  obtain ⟨l₀, hl₀⟩ := exists_column_outside_minor M hMinorSpec hKernel
   set P : Matrix (Fin r) (Fin r) (MvPolynomial π ℤ) := Matrix.of fun i j => A (f i) (e j)
   set Q : ι → MvPolynomial π ℤ :=
     extendWithSingle e l₀ (fun k => (P.updateCol k fun i => A (f i) l₀).det) (-P.det)

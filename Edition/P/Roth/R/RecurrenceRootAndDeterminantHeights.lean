@@ -1,6 +1,8 @@
 /- Reading edition
 Bounds characteristic roots using recurrence coefficients and derives height estimates for
-tuples and determinants from integrality and uniform bounds at infinite places.
+tuples and determinants from integrality and uniform bounds at infinite places. It
+assembles these into the exponential-sum representation of a simple recurrence, with
+height bounds for the roots and the coefficients.
 -/
 
 module

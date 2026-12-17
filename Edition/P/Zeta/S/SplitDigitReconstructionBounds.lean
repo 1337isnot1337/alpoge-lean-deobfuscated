@@ -1,7 +1,10 @@
 /- Reading edition
 Combines probability bounds, additive frame maps and integer lift coordinates to control
 residue mismatches, shifted reconstruction errors and distances between partition
-elements.
+elements. The names `nondegenerate_pair_iff`, `nondegenerate_family_iff` and the
+`nondegenerate` locality lemmas state uniformity. They state no nondegeneracy. The field
+name `right_independent_of_basis_change` is the chosen basis. The names `Bounds5`,
+`scaledComponent` and `hKBound6` are shared.
 -/
 
 module
@@ -29,7 +32,7 @@ theorem prob_mono10 {A B : SampleDomain → Prop} (h : ∀ o, A o → B o) : pro
 theorem prob_or_le_add2 (A B : SampleDomain → Prop) : prob (fun o => A o ∨ B o) ≤ prob A + prob B :=
   measureReal_union_le {ω | A ω} {ω | B ω}
 
-theorem prob_exists_le_sum8 {ι : Type} [Fintype ι] (A : ι → SampleDomain → Prop) :
+theorem prob_exists_le_sum {ι : Type} [Fintype ι] (A : ι → SampleDomain → Prop) :
     prob (fun o => ∃ i, A i o) ≤ ∑ i, prob (A i) := by
   have e : {o | ∃ i, A i o} = ⋃ i ∈ (Finset.univ : Finset ι), {o | A i o} := by ext; simp
   unfold prob
@@ -64,13 +67,13 @@ def rho2 (w : Setup2 L) (P : Nat.Primes) (hP : P ∈ w.SubFamily) (n : ℕ) :
 
 theorem frame_mismatch_le_decode_error (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.SubFamily) {n : ℕ} {σ : Type} {q : σ → ℕ}
     {Θ : σ → Type} {dec : (α : σ) → ResidueVector w.D ((P : ℕ) ^ n) × Θ α → ResidueVector w.D (q α)}
-    (hDiffAnti : ∀ α e θ j, (((dec α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
+    (hDecReduces : ∀ α e θ j, (((dec α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
     {Z : SampleDomain → (α : σ) → ResidueVector w.D (q α)} {F : SampleDomain → σ → ResidueVector w.D ((P : ℕ) ^ n)} {Q : SampleDomain → (α : σ) → Θ α}
     (α : σ) (τ' : L ≃ₐ[ℚ] L) :
     prob (fun o => evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F o α) τ' ≠ w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (Z o α))) ≤
       prob (fun o => Z o α ≠ dec α (F o α, Q o α)) := by
   refine prob_mono10 fun o ho heq => ho ?_
-  rw [heq, gather_lift_eq_realFrame w hP n _ (F o α) (hDiffAnti α (F o α) (Q o α)) τ']
+  rw [heq, gather_lift_eq_realFrame w hP n _ (F o α) (hDecReduces α (F o α) (Q o α)) τ']
   rfl
 
 open Classical in
@@ -78,8 +81,8 @@ theorem bounds_sum_elim_integer_lift (w : Setup2 L) {P : Nat.Primes} (hP : P ∈
     {q q' : σ → ℕ} [∀ α, NeZero (q α)] [∀ α, NeZero (q' α)] {Θ targetType : σ → Type} [∀ α, Fintype (Θ α)]
     [∀ α, Fintype (targetType α)] {dec : (α : σ) → ResidueVector w.D ((P : ℕ) ^ n) × Θ α → ResidueVector w.D (q α)}
     {decodeAux : (α : σ) → ResidueVector w.D ((P : ℕ) ^ n) × targetType α → ResidueVector w.D (q' α)}
-    (hDiffAnti : ∀ α e θ j, (((dec α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
-    (hDecodeLift : ∀ α e θ j, (((decodeAux α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
+    (hDecReduces : ∀ α e θ j, (((dec α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
+    (hDecodeAuxReduces : ∀ α e θ j, (((decodeAux α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
     {Z : SampleDomain → (α : σ) → ResidueVector w.D (q α)} {X' : SampleDomain → (α : σ) → ResidueVector w.D (q' α)}
     {F F' : SampleDomain → σ → ResidueVector w.D ((P : ℕ) ^ n)} {Q : SampleDomain → (α : σ) → Θ α} {Q' : SampleDomain → (α : σ) → targetType α}
     (hU : Uniform2 (pair2 (pair2 F Q) (pair2 F' Q'))) {t : ℝ}
@@ -89,30 +92,30 @@ theorem bounds_sum_elim_integer_lift (w : Setup2 L) {P : Nat.Primes} (hP : P ∈
         (Sum.elim (fun α => F o α) (fun α => F' o α) i.1) i.2)
       (scaledComponent w fun γ o => Split2.pairFamily Z X' γ o) := by
   haveI : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero n P.2.ne_zero⟩
-  obtain ⟨hPairFQ, hSecondNondeg3, hI⟩ := nondegenerate_pair_iff.1 hU
-  have hP2 : Uniform2 (pair2 F F') := nondegenerate_pair_iff.2 ⟨Locality.nondegenerate_fst_of_pair hPairFQ, Locality.nondegenerate_fst_of_pair hSecondNondeg3,
+  obtain ⟨hPairFQ, hSecondUniform, hI⟩ := nondegenerate_pair_iff.1 hU
+  have hP2 : Uniform2 (pair2 F F') := nondegenerate_pair_iff.2 ⟨Locality.nondegenerate_fst_of_pair hPairFQ, Locality.nondegenerate_fst_of_pair hSecondUniform,
     hI.mono (Locality.fst_factors_through_pair F Q) (Locality.fst_factors_through_pair F' Q')⟩
-  let copySumEquiv2 : ResidueVector w.D ((P : ℕ) ^ n) ≃ ((L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
+  let conjugateReductionEquiv : ResidueVector w.D ((P : ℕ) ^ n) ≃ ((L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
     Equiv.ofBijective _ (w.conjugate_reduction_bijective hP n)
   let e : (σ → ResidueVector w.D ((P : ℕ) ^ n)) × (σ → ResidueVector w.D ((P : ℕ) ^ n)) ≃
       ((σ ⊕ σ) × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
     (Equiv.sumArrowEquivProdArrow σ σ _).symm.trans
-      ((Equiv.arrowCongr (Equiv.refl _) copySumEquiv2).trans (Equiv.curry _ _ _).symm)
+      ((Equiv.arrowCongr (Equiv.refl _) conjugateReductionEquiv).trans (Equiv.curry _ _ _).symm)
   refine ⟨?_, ?_⟩
   · convert Locality.nondegenerate_comp_equiv hP2 e using 1
     funext o i
     rcases i with ⟨γ | γ, τ'⟩ <;> rfl
   · rintro ⟨γ | γ, τ'⟩
-    · exact (frame_mismatch_le_decode_error w hP hDiffAnti (Q := Q) γ τ').trans (hDataZ γ)
-    · exact (frame_mismatch_le_decode_error w hP hDecodeLift (Q := Q') γ τ').trans (hX γ)
+    · exact (frame_mismatch_le_decode_error w hP hDecReduces (Q := Q) γ τ').trans (hDataZ γ)
+    · exact (frame_mismatch_le_decode_error w hP hDecodeAuxReduces (Q := Q') γ τ').trans (hX γ)
 
 open Classical in
 theorem shifted_frame_mismatch_le (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.SubFamily) {n : ℕ} {σ : Type} [Fintype σ]
     {q q' : σ → ℕ} [∀ α, NeZero (q α)] [∀ α, NeZero (q' α)] {Θ targetType : σ → Type} [∀ α, Fintype (Θ α)]
     [∀ α, Fintype (targetType α)] {dec : (α : σ) → ResidueVector w.D ((P : ℕ) ^ n) × Θ α → ResidueVector w.D (q α)}
     {decodeAux : (α : σ) → ResidueVector w.D ((P : ℕ) ^ n) × targetType α → ResidueVector w.D (q' α)}
-    (hDiffAnti : ∀ α e θ j, (((dec α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
-    (hDecodeLift : ∀ α e θ j, (((decodeAux α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
+    (hDecReduces : ∀ α e θ j, (((dec α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
+    (hDecodeAuxReduces : ∀ α e θ j, (((decodeAux α (e, θ) j).val : ℕ) : ZMod ((P : ℕ) ^ n)) = e j)
     {Z : SampleDomain → (α : σ) → ResidueVector w.D (q α)} {X' : SampleDomain → (α : σ) → ResidueVector w.D (q' α)} (hPairZXPrime : Uniform2 (pair2 Z X'))
     {F F' : SampleDomain → σ → ResidueVector w.D ((P : ℕ) ^ n)} {Q : SampleDomain → (α : σ) → Θ α} {Q' : SampleDomain → (α : σ) → targetType α}
     (hU : Uniform2 (pair2 (pair2 F Q) (pair2 F' Q'))) {s s' : σ → ℝ}
@@ -125,34 +128,34 @@ theorem shifted_frame_mismatch_le (w : Setup2 L) {P : Nat.Primes} (hP : P ∈ w.
             w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α))))) ≤
         s α + s' α + (Fintype.card w.D : ℝ) * q' α / q α := by
   haveI : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero n P.2.ne_zero⟩
-  obtain ⟨hPairFQ, hSecondNondeg3, hI⟩ := nondegenerate_pair_iff.1 hU
+  obtain ⟨hPairFQ, hSecondUniform, hI⟩ := nondegenerate_pair_iff.1 hU
   have hIndepF : Indep F' F :=
     (hI.mono (Locality.fst_factors_through_pair F Q) (Locality.fst_factors_through_pair F' Q')).symm
   have hsum : Uniform2 fun o α => F o α + F' o α := by
-    convert (Indep.shearMatrix (Locality.nondegenerate_fst_of_pair hSecondNondeg3) hIndepF fun x => Equiv.addLeft x).1 using 1
+    convert (Indep.shearMatrix (Locality.nondegenerate_fst_of_pair hSecondUniform) hIndepF fun x => Equiv.addLeft x).1 using 1
     funext o
     rfl
   refine ⟨?_, fun α τ' => ?_⟩
-  · let copySumEquiv2 : ResidueVector w.D ((P : ℕ) ^ n) ≃ ((L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
+  · let conjugateReductionEquiv : ResidueVector w.D ((P : ℕ) ^ n) ≃ ((L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
       Equiv.ofBijective _ (w.conjugate_reduction_bijective hP n)
     let e : (σ → ResidueVector w.D ((P : ℕ) ^ n)) ≃ (σ × (L ≃ₐ[ℚ] L) → ZMod ((P : ℕ) ^ n)) :=
-      (Equiv.arrowCongr (Equiv.refl σ) copySumEquiv2).trans (Equiv.curry _ _ _).symm
+      (Equiv.arrowCongr (Equiv.refl σ) conjugateReductionEquiv).trans (Equiv.curry _ _ _).symm
     convert Locality.nondegenerate_comp_equiv hsum e using 1
     funext o i
     exact (congrFun (frame_map_add (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F o i.1) (F' o i.1)) i.2).symm
-  obtain ⟨hZNondeg2, -, hPairIndep⟩ := nondegenerate_pair_iff.1 hPairZXPrime
-  have hZCoordNondeg : Uniform2 fun o => Z o α := ((nondegenerate_family_iff (E := fun α o => Z o α)).1 hZNondeg2).1 α
+  obtain ⟨hZUniform, -, hPairIndep⟩ := nondegenerate_pair_iff.1 hPairZXPrime
+  have hZCoordUniform : Uniform2 fun o => Z o α := ((nondegenerate_family_iff (E := fun α o => Z o α)).1 hZUniform).1 α
   have hZLiftXIndep : Indep (fun o => Z o α) (fun o => ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α)) :=
     hPairIndep.mono (fun o o' e => congrFun e α) fun o o' e => by rw [e]
-  have hw := prob_integerLift_shift_ne_le (w.right_independent_of_basis_change 1) hZCoordNondeg hZLiftXIndep (B := q' α) fun o => max_coord_abs_integer_lift_le (w.right_independent_of_basis_change 1) (X' o α)
+  have hw := prob_integerLift_shift_ne_le (w.right_independent_of_basis_change 1) hZCoordUniform hZLiftXIndep (B := q' α) fun o => max_coord_abs_integer_lift_le (w.right_independent_of_basis_change 1) (X' o α)
   have key : ∀ o, Z o α = dec α (F o α, Q o α) → X' o α = decodeAux α (F' o α, Q' o α) →
       ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α))) =
         ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (Z o α) + ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α) →
       evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F o α) τ' + evalBasisCoords (w.right_independent_of_basis_change 1) (rho2 w P hP n) (F' o α) τ' =
         w.evalOrZero P n (τ' • ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α)))) := by
     intro o h1 h2 h3
-    rw [h3, smul_add, map_add, h1, h2, gather_lift_eq_realFrame w hP n _ (F o α) (hDiffAnti α _ _) τ',
-      gather_lift_eq_realFrame w hP n _ (F' o α) (hDecodeLift α _ _) τ']
+    rw [h3, smul_add, map_add, h1, h2, gather_lift_eq_realFrame w hP n _ (F o α) (hDecReduces α _ _) τ',
+      gather_lift_eq_realFrame w hP n _ (F' o α) (hDecodeAuxReduces α _ _) τ']
     rfl
   calc _ ≤ prob (fun o => (Z o α ≠ dec α (F o α, Q o α) ∨ X' o α ≠ decodeAux α (F' o α, Q' o α)) ∨
           ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (shiftByElement (w.right_independent_of_basis_change 1) (Z o α) (ZeroEstimates.Field.lift2 (w.right_independent_of_basis_change 1) (X' o α))) ≠
@@ -203,7 +206,7 @@ theorem dist_partition_element_pair_le {K : Type} [Field K] (W : EquivariantMode
   have hs0 : 0 ≤ ∑ α, s α := Finset.sum_nonneg fun α _ => (measureReal_nonneg).trans (hDataZ α)
   refine dist_partitionElement_le_of_prob_ne W hZNondeg.1 hGLoc (hr Z) (hr G) hs0 h₁ ?_
   refine le_trans (prob_mono10 (B := fun o => ∃ α, Z o α ≠ dec α (F o α, Q o α)) fun o ho => ?_)
-    ((prob_exists_le_sum8 _).trans (Finset.sum_le_sum fun α _ => hDataZ α))
+    ((prob_exists_le_sum _).trans (Finset.sum_le_sum fun α _ => hDataZ α))
   by_contra hc
   push_neg at hc
   exact ho (funext fun α => hc α)

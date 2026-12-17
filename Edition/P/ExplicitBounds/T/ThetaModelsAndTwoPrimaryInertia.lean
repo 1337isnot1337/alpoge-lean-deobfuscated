@@ -1,7 +1,9 @@
 /- Reading edition
 Builds equivariant torsion models from algebraic theta coordinates and period
-uniformizations, then shows that inertia above a suitable bound fixes all two-power
-torsion.
+uniformizations. It then shows that inertia above a suitable bound, in the absolute
+fixing group, fixes every algebraic two-power torsion point.
+Warning: `oddChar` is a borrowed namespace here, with no odd-characteristic hypothesis.
+`transfer15` only retypes an automorphism along a field inequality. It is no transfer map.
 -/
 
 import Mathlib.Data.Matrix.ColumnRowPartitioned
@@ -54,14 +56,14 @@ theorem exists_theta_conjugation2 (h : ProjectiveLatticeUniformization e Λ f) {
     simp only [Fin.prod_univ_two, map_mul, congrFun a, congrFun b, Pi.smul_apply, smul_eq_mul]
     ring
   refine exists_quotient_conjugation h ex (fun z w z' w' a b => ?_) fun _ _ => id
-  obtain ⟨v, hVSum⟩ := ex (z + z')
+  obtain ⟨v, hThetaConjOfSum⟩ := ex (z + z')
   let T : (Fin 2 → E) →L[ℂ] Fin 2 → E := .pi ![.proj 0 + .proj 1, .proj 1]
   have k := thetaConjugate_map_of_torsion (h.pow 2) (T := T) (fun z m => Fin.forall_fin_two.2
     ⟨fun _ => Λ.add_mem (m 0 trivial) (m 1 trivial), fun _ => m 1 trivial⟩) hσ (fun w n n0 m => by
       obtain ⟨z, z', a, b, c⟩ := h₂ (w 0) (w 1) n n0 (m 0 trivial) (m 1 trivial)
       exact ⟨![z, z'], two a b, two c b⟩) (two (z := ![z, z']) (w := ![w, w']) a b)
-  exact (thetaConjugate_iff_sub_mem_lattice h hVSum).2
-    ((thetaConjugate_iff_sub_mem_lattice (h.pow 2) (two (z := T ![z, z']) (w := ![v, w']) hVSum b)).1 k 0
+  exact (thetaConjugate_iff_sub_mem_lattice h hThetaConjOfSum).2
+    ((thetaConjugate_iff_sub_mem_lattice (h.pow 2) (two (z := T ![z, z']) (w := ![v, w']) hThetaConjOfSum b)).1 k 0
       trivial)
 
 theorem exists_equivariant_theta_model (h : ProjectiveLatticeUniformization e Λ f) {Q : Type} [AddCommGroup Q]
@@ -269,7 +271,7 @@ theorem exists_model_of_period_uniformization {Ω : Matrix (Fin g) (Fin g) ℂ}
         change specMap3 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.toSchemeHom =
           specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 (τ.1 : ℂ →+* ℂ) ≫ P.toSchemeHom
         simp [specMap3]) }
-  have hConj15 (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
+  have hConj (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
       φ σ (io P) = io (ν • P) := Points2.ext (by
     change specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 e ≫ _ =
       specMap3 e ≫ specMap3 (ν.1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure) ≫ _
@@ -283,7 +285,7 @@ theorem exists_model_of_period_uniformization {Ω : Matrix (Fin g) (Fin g) ℂ}
       obtain ⟨S, hS⟩ := exists_finite_fixer_of_point P
       refine ⟨S, fun σ k => ?_⟩
       obtain ⟨ν, hν⟩ := exists_fixing_group_elem_of_complex_aut e (fx σ)
-      rw [hConj15 σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
+      rw [hConj σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
     fun σ => t.local_theta_compatibility (fx σ)⟩
   obtain rfl : E = ε := funext fun r => e.injective ((thetaRelation.ex r).trans (hε r).symm)
   have hCompat74 (γ : absoluteFixingGroup M) (σ : absoluteFixingGroup K) (q : σ.1 = γ.1) (a a' : RationalCoordinatePair (Fin g))
@@ -293,16 +295,16 @@ theorem exists_model_of_period_uniformization {Ω : Matrix (Fin g) (Fin g) ℂ}
     refine hΦ γ ⟨τ, ?_⟩ hτ a a' ?_
     · rintro _ ⟨z, w, rfl⟩
       rw [hτ, γ.2 z (le w)]
-    · rw [← hπ, ← hπ, hConj15 _ σ (fun z => by rw [q]; exact hτ z), k]
+    · rw [← hπ, ← hπ, hConj _ σ (fun z => by rw [q]; exact hτ z), k]
   obtain ⟨m', hm⟩ := Affine.eventual_prime_to_p_torsion_invariance K A
   refine ⟨M, inferInstance, ⟨θ, Φ, Ω, c, Torsion7.theta_action_of_inertia_fixed thetaRelation c0 lc
     ⟨max m' (max m 2), ?_⟩, thetaRelation⟩, π, ⟨le,
     ⟨fun a ha => ?_, m, m0, fun l hl => inj ?_⟩, fun y hy => ?_, hCompat74, j, t, hπ⟩, rfl, hπ⟩
-  · rintro γ ⟨l, _, ι, l1, hEval66⟩ i y hy
+  · rintro γ ⟨l, _, ι, l1, hEval⟩ i y hy
     simp only [max_lt_iff] at l1
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
     refine hCompat74 γ (transfer15 le γ) rfl a a (Points2.ext (hm l ι l1.1 (m * 2 ^ i) (Nat.Coprime.symm
-      ((Fact.out : l.Prime).coprime_iff_not_dvd.2 fun q => ?_)) γ.1 ?_ hEval66 (π a).toOverHom ?_))
+      ((Fact.out : l.Prime).coprime_iff_not_dvd.2 fun q => ?_)) γ.1 ?_ hEval (π a).toOverHom ?_))
     · rcases (Fact.out : l.Prime).dvd_mul.1 q with q | q
       exacts [l1.2.1.not_ge (Nat.le_of_dvd (Nat.pos_of_ne_zero m0) q),
         l1.2.2.not_ge (Nat.le_of_dvd two_pos ((Fact.out : l.Prime).dvd_of_dvd_pow q))]
@@ -473,7 +475,7 @@ theorem exists_compatible_torsion_model [NumberField K] (A : AbelianVariety4 K) 
         change specMap3 ((σ.1 : ℂ →+* ℂ).comp (τ.1 : ℂ →+* ℂ)) ≫ P.toSchemeHom =
           specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 (τ.1 : ℂ →+* ℂ) ≫ P.toSchemeHom
         simp [specMap3]) }
-  have hConj15 (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
+  have hConj (σ : pointwiseFixingSubgroup (e '' K)) (ν : absoluteFixingGroup K) (q : ∀ z, σ.1 (e z) = e (ν.1 z)) (P) :
       φ σ (io P) = io (ν • P) := Points2.ext (by
     change specMap3 (σ.1 : ℂ →+* ℂ) ≫ specMap3 e ≫ _ =
       specMap3 e ≫ specMap3 (ν.1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure) ≫ _
@@ -487,7 +489,7 @@ theorem exists_compatible_torsion_model [NumberField K] (A : AbelianVariety4 K) 
       obtain ⟨S, hS⟩ := exists_finite_fixer_of_point P
       refine ⟨S, fun σ k => ?_⟩
       obtain ⟨ν, hν⟩ := exists_fixing_group_elem_of_complex_aut e (fx σ)
-      rw [hConj15 σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
+      rw [hConj σ ν hν, hS ν fun z w => e.injective ((hν z).symm.trans (k z w))],
     fun σ => t.local_theta_compatibility (fx σ)⟩
   obtain rfl : E = ε := funext fun r => e.injective ((thetaRelation.ex r).trans (hε r).symm)
   have hCompat74 (γ : absoluteFixingGroup M) (σ : absoluteFixingGroup K) (q : σ.1 = γ.1) (a a' : RationalCoordinatePair (Fin g))
@@ -497,16 +499,16 @@ theorem exists_compatible_torsion_model [NumberField K] (A : AbelianVariety4 K) 
     refine hΦ γ ⟨τ, ?_⟩ hτ a a' ?_
     · rintro _ ⟨z, w, rfl⟩
       rw [hτ, γ.2 z (le w)]
-    · rw [← hπ, ← hπ, hConj15 _ σ (fun z => by rw [q]; exact hτ z), k]
+    · rw [← hπ, ← hπ, hConj _ σ (fun z => by rw [q]; exact hτ z), k]
   obtain ⟨m', hm⟩ := Affine.eventual_prime_to_p_torsion_invariance K A
   refine ⟨M, inferInstance, ⟨θ, Φ, Ω, c, Torsion7.theta_action_of_inertia_fixed thetaRelation c0 lc
     ⟨max m' (max m 2), ?_⟩, thetaRelation⟩, π, le,
     ⟨fun a ha => ?_, m, m0, fun l hl => inj ?_⟩, fun y hy => ?_, hCompat74, j, t, hπ⟩
-  · rintro γ ⟨l, _, ι, l1, hEval66⟩ i y hy
+  · rintro γ ⟨l, _, ι, l1, hEval⟩ i y hy
     simp only [max_lt_iff] at l1
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective y
     refine hCompat74 γ (transfer15 le γ) rfl a a (Points2.ext (hm l ι l1.1 (m * 2 ^ i) (Nat.Coprime.symm
-      ((Fact.out : l.Prime).coprime_iff_not_dvd.2 fun q => ?_)) γ.1 ?_ hEval66 (π a).toOverHom ?_))
+      ((Fact.out : l.Prime).coprime_iff_not_dvd.2 fun q => ?_)) γ.1 ?_ hEval (π a).toOverHom ?_))
     · rcases (Fact.out : l.Prime).dvd_mul.1 q with q | q
       exacts [l1.2.1.not_ge (Nat.le_of_dvd (Nat.pos_of_ne_zero m0) q),
         l1.2.2.not_ge (Nat.le_of_dvd two_pos ((Fact.out : l.Prime).dvd_of_dvd_pow q))]

@@ -1,7 +1,12 @@
 /- Reading edition
-Homogenizes integer polynomials into binary forms, relates their values, heights,
-squarefreeness and nonvanishing, and uses Lipschitz estimates to derive root approximation
-bounds from homogeneous form lower bounds.
+Homogenizes integer polynomials into binary forms at a chosen degree, relates their
+values and coefficient norms, and proves squarefreeness and nonvanishing when the degree
+equals the polynomial degree. It uses Lipschitz estimates to derive root approximation
+bounds from homogeneous form lower bounds for irreducible polynomials of degree at
+least three. Warning: `homogenize5`, `homogenize_is_homogeneous6`,
+`padded_tensor_homogenize`, and `one_le_padded_tensor_of_ne_zero2` are shared names.
+The padded tensor names concern the binary coefficient norm, and the numbers carry no
+meaning here.
 -/
 
 module
@@ -21,7 +26,7 @@ def binaryFinSuccEquiv : MvPolynomial (Fin 2) ℚ ≃ₐ[ℚ] Polynomial (MvPoly
 
 theorem homogeneous_form_lower_bound_with_mono {d : ℕ} {β C0 C1 C0' cOneUpper : ℝ} (h0 : C0 ≤ C0') (h1 : C1 ≤ cOneUpper)
     (hF : HomogeneousFormValueBound d β C0 C1) : HomogeneousFormValueBound d β C0' cOneUpper := by
-  intro F hOneLeF hNormSq x y hxy hLogBound28
+  intro F hOneLeF hNormSq x y hxy hLogThreshold
   apply hF F hOneLeF hNormSq x y hxy
   have hF0 : F ≠ 0 := by
     rintro rfl
@@ -57,7 +62,7 @@ theorem homogenize_eq_sum_monomial (d : ℕ) (f : Polynomial ℤ) :
   | rw [X_pow_eq_monomial, X_pow_eq_monomial, C_mul_monomial, monomial_mul, mul_one, mul_one]
   | simp [X_pow_eq_monomial, C_mul_monomial, monomial_mul]
 
-theorem coeff_homogenize2 (d : ℕ) (f : Polynomial ℤ) (k : ℕ) :
+theorem coeff_homogenize (d : ℕ) (f : Polynomial ℤ) (k : ℕ) :
     (homogenize5 d f).coeff (Finsupp.single 0 k + Finsupp.single 1 (d - k)) = f.coeff k := by
   rw [homogenize_eq_sum_monomial, MvPolynomial.coeff_sum]
   simp only [MvPolynomial.coeff_monomial]
@@ -98,7 +103,7 @@ theorem padded_tensor_homogenize (d : ℕ) (f : Polynomial ℤ) : binaryCoeffNor
   rw [Finset.sum_image hinj]
   apply Finset.sum_congr rfl
   intro i _
-  rw [coeff_homogenize2]
+  rw [coeff_homogenize]
 
 theorem homogenize_is_homogeneous6 {d : ℕ} {f : Polynomial ℤ} (hd : f.natDegree ≤ d) :
     (homogenize5 d f).IsHomogeneous d := by
@@ -190,10 +195,10 @@ theorem squarefree_map_homogenize_of_irreducible {d : ℕ} {f : Polynomial ℤ} 
     ⟨(binaryFinSuccEquiv b).map (MvPolynomial.eval fun _ : Fin 1 => (1 : ℚ)), by
       rw [← hPMapOne, hA, Polynomial.map_mul, Polynomial.map_mul]⟩
   have hu := hirr.squarefree _ hm
-  have hIndexWeightEq : (A.map (MvPolynomial.eval fun _ : Fin 1 => (1 : ℚ))).natDegree = A.natDegree :=
+  have hNatDegreeEq : (A.map (MvPolynomial.eval fun _ : Fin 1 => (1 : ℚ))).natDegree = A.natDegree :=
     Polynomial.natDegree_map_of_leadingCoeff_ne_zero _ (hALeadingCoeffUnit.map (MvPolynomial.eval fun _ : Fin 1 => (1 : ℚ))).ne_zero
   have h0 : A.natDegree = 0 := by
-    rw [← hIndexWeightEq]
+    rw [← hNatDegreeEq]
     exact Polynomial.natDegree_eq_zero_of_isUnit hu
   have hAUnit : IsUnit A := by
     rw [Polynomial.eq_C_of_natDegree_eq_zero h0]
@@ -213,10 +218,10 @@ theorem eval_homogenize_ne_zero_of_irreducible {d : ℕ} {f : Polynomial ℤ} (h
   have hQuotientRoot : (f.map (Int.castRingHom ℚ)).IsRoot ((x : ℚ) / y) :=
     (mul_eq_zero.mp h.symm).resolve_left (pow_ne_zero _ hYRatNeZero)
   have h1 := Polynomial.degree_eq_one_of_irreducible_of_root hirr hQuotientRoot
-  have hIndexWeightEq : (f.map (Int.castRingHom ℚ)).natDegree = d := by
+  have hNatDegreeEq : (f.map (Int.castRingHom ℚ)).natDegree = d := by
     rw [Polynomial.natDegree_map_eq_of_injective (Int.cast_injective (α := ℚ))]
     exact hd
-  rw [Polynomial.degree_eq_natDegree hirr.ne_zero, hIndexWeightEq] at h1
+  rw [Polynomial.degree_eq_natDegree hirr.ne_zero, hNatDegreeEq] at h1
   have : d = 1 := by exact_mod_cast h1
   omega
 
@@ -225,7 +230,7 @@ theorem eval_map_real_eq_sum (f : Polynomial ℤ) (z : ℝ) :
   rw [Polynomial.eval_map, Polynomial.eval₂_eq_sum, Polynomial.sum_def]
   simp
 
-theorem abs_root_le_coefficient_norm {f : Polynomial ℤ} {d : ℕ} (hd : f.natDegree = d) (hOneLeDeg3 : 1 ≤ d) (hf : f ≠ 0)
+theorem abs_root_le_coefficient_norm {f : Polynomial ℤ} {d : ℕ} (hd : f.natDegree = d) (hOneLeDeg : 1 ≤ d) (hf : f ≠ 0)
     (hL : 1 ≤ integerPolynomialCoeffL1 f) {α : ℝ} (hα : (f.map (Int.castRingHom ℝ)).eval α = 0) : |α| ≤ integerPolynomialCoeffL1 f := by
   by_cases h1 : |α| ≤ 1
   · linarith
@@ -320,10 +325,10 @@ theorem abs_eval_sub_eval_le_mul_abs_sub {f : Polynomial ℤ} {d : ℕ} (hd : f.
         ring
 
 theorem root_bound_with_of_homogeneous_bound_with {d : ℕ} {β C0 C1 A B : ℝ} (hd : 3 ≤ d) (hβ : 0 < β)
-    (hBetaLe10 : β ≤ d - Real.sqrt (2 * d)) (hCZeroNonneg2 : 0 ≤ C0) (hCOneNonneg3 : 0 ≤ C1)
+    (hBetaLe : β ≤ d - Real.sqrt (2 * d)) (hCZeroNonneg : 0 ≤ C0) (hCOneNonneg : 0 ≤ C1)
     (hA : 4 * (d : ℝ) ≤ A * β) (hB : 4 * ((d : ℝ) + 1) ≤ B * β) (hF : HomogeneousFormValueBound d β C0 C1) :
     DysonApproximationBound d β (C0 + A + 4) (C1 + B) := by
-  intro f hfd hirr α hα x y hy hLogBound28
+  intro f hfd hirr α hα x y hy hLogThreshold
   have hfNeZero2 : f ≠ 0 := by
     rintro rfl
     exact hirr.ne_zero (Polynomial.map_zero _)
@@ -342,7 +347,7 @@ theorem root_bound_with_of_homogeneous_bound_with {d : ℕ} {β C0 C1 A B : ℝ}
   have hANonneg : 0 ≤ A := by nlinarith
   have hB0 : 0 ≤ B := by nlinarith
   have hLogYLower : 4 + A + B * Real.log (integerPolynomialCoeffL1 f) ≤ Real.log y := by
-    nlinarith [mul_nonneg hCOneNonneg3 hLogCoeffNormNonneg]
+    nlinarith [mul_nonneg hCOneNonneg hLogCoeffNormNonneg]
   have hy1 : (1 : ℝ) < y := by
     by_contra hc
     push_neg at hc
@@ -422,11 +427,11 @@ theorem root_bound_with_of_homogeneous_bound_with {d : ℕ} {β C0 C1 A B : ℝ}
   exact lt_of_mul_lt_mul_right hfin hpos.le
 
 theorem homogeneous_implies_root : HomogeneousBoundImpliesDyson := by
-  intro hR d hd β hβ hBetaLe10
-  obtain ⟨C0, C1, hF⟩ := hR d hd β hβ hBetaLe10
+  intro hR d hd β hβ hBetaLe
+  obtain ⟨C0, C1, hF⟩ := hR d hd β hβ hBetaLe
   have hBetaNeZero : β ≠ 0 := hβ.ne'
   refine ⟨max C0 0 + 4 * d / β + 4, max C1 0 + 4 * (d + 1) / β, ?_⟩
-  exact root_bound_with_of_homogeneous_bound_with hd hβ hBetaLe10 (le_max_right _ _) (le_max_right _ _)
+  exact root_bound_with_of_homogeneous_bound_with hd hβ hBetaLe (le_max_right _ _) (le_max_right _ _)
     (le_of_eq (by field_simp)) (le_of_eq (by field_simp))
     (homogeneous_form_lower_bound_with_mono (le_max_left _ _) (le_max_left _ _) hF)
 

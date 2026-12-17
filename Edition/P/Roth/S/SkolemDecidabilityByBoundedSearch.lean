@@ -21,7 +21,7 @@ private theorem natAbs_eq_encode_succ_div_two (z : ℤ) : z.natAbs = (encode z +
   · change m + 1 = (2 * m + 1 + 1) / 2
     omega
 
-private theorem primrec_natAbs2 {α : Type} [Primcodable α] {f : α → ℤ} (hf : Primrec f) :
+private theorem primrec_natAbs {α : Type} [Primcodable α] {f : α → ℤ} (hf : Primrec f) :
     Primrec fun a => (f a).natAbs :=
   ((Primrec.nat_div.comp (Primrec.succ.comp Primrec.id) (Primrec.const 2)).comp
       (Primrec.encode.comp hf)).of_eq fun a => (natAbs_eq_encode_succ_div_two (f a)).symm
@@ -31,7 +31,7 @@ private def recurrenceInputHeight (p : List ℤ × List ℤ) : ℕ :=
 
 private theorem primrec_recurrence_input_height : Primrec recurrenceInputHeight :=
   (Primrec.list_foldr (Primrec.list_map (Primrec.list_append.comp Primrec.fst Primrec.snd)
-    (primrec_natAbs2 Primrec.snd).to₂) (Primrec.const 0)
+    (primrec_natAbs Primrec.snd).to₂) (Primrec.const 0)
     (Primrec.nat_max.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.snd)).to₂).of_eq
     fun _ => rfl
 

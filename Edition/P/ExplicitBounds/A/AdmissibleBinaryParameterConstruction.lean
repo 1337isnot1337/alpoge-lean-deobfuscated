@@ -1,6 +1,8 @@
 /- Reading edition
 Derives a quantitative gap from simple admissibility and constructs binary parameters
 satisfying the required numerical conditions and strict power inequality.
+Warning: `hCubeLt` carries two meanings, a strict cube bound and a cube at most the
+degree correction. `hnPos4` and `hdPos2` also carry two meanings each.
 -/
 
 import P.ExplicitBounds.R.RothMethodComponentStatements
@@ -12,7 +14,7 @@ namespace ArithBounds.RothTheorem2
 open ArithmeticCore ArithmeticCore.WeightedFormValues
 
 private theorem kappa_gap_sq_lower_bound {n : ℕ} {d κ : ℝ} (hd : 3 ≤ d) (hTwoLeKappa : 2 ≤ κ)
-    (hPowLe25 : d * (4 * (κ - 1)) ^ n ≤ κ ^ (2 * n)) : 2 * κ ^ 2 ≤ 3 * n * (κ - 2) ^ 2 := by
+    (hPowLe : d * (4 * (κ - 1)) ^ n ≤ κ ^ (2 * n)) : 2 * κ ^ 2 ≤ 3 * n * (κ - 2) ^ 2 := by
   have hKappaPos : 0 < κ := by linarith
   have hKappaSqPos : 0 < κ ^ 2 := by positivity
   set a : ℝ := (κ - 2) ^ 2 / κ ^ 2 with hA6
@@ -24,11 +26,11 @@ private theorem kappa_gap_sq_lower_bound {n : ℕ} {d κ : ℝ} (hd : 3 ≤ d) (
     rw [hA6, div_le_one hKappaSqPos]
     nlinarith
   have hb := one_add_mul_le_pow (show -2 ≤ -a by linarith) n
-  have hPowEq8 : (1 + -a) ^ n = (4 * (κ - 1)) ^ n / κ ^ (2 * n) := by
+  have hPowEq : (1 + -a) ^ n = (4 * (κ - 1)) ^ n / κ ^ (2 * n) := by
     rw [ha, div_pow, pow_mul]
   have hle : d * (1 + -a) ^ n ≤ 1 := by
-    rw [hPowEq8, mul_div_assoc', div_le_one (by positivity)]
-    exact hPowLe25
+    rw [hPowEq, mul_div_assoc', div_le_one (by positivity)]
+    exact hPowLe
   have hna : 2 ≤ 3 * (n * a) := by
     by_contra hc
     push_neg at hc
@@ -42,13 +44,13 @@ private theorem kappa_gap_sq_lower_bound {n : ℕ} {d κ : ℝ} (hd : 3 ≤ d) (
   nlinarith [mul_le_mul_of_nonneg_right hna hKappaSqPos.le]
 
 private theorem strict_power_bound_of_kappa_gap {n : ℕ} {d κ e ν η : ℝ} (hn : 1 ≤ n) (hd : 3 ≤ d) (hTwoLeKappa : 2 ≤ κ)
-    (hKappaLtD : κ < d) (hPowLe25 : d * (4 * (κ - 1)) ^ n ≤ κ ^ (2 * n)) (he : 0 < e) (hν : 0 ≤ ν)
+    (hKappaLtD : κ < d) (hPowLe : d * (4 * (κ - 1)) ^ n ≤ κ ^ (2 * n)) (he : 0 < e) (hν : 0 ≤ ν)
     (hKappaNu : κ * ν ≤ (1 - η) * e) (hKappaEta : κ * (η * e) = 8 * n * d ^ 2) :
     d * (e + (κ - 2) * ν + 2 * (2 + (κ - 2))) ^ (2 * n) < (1 + (κ - 2)) ^ n * e ^ (2 * n) := by
   have hKappaPos : 0 < κ := by linarith
   have hnPos4 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hsq := kappa_gap_sq_lower_bound hd hTwoLeKappa hPowLe25
-  set lam : ℝ := κ - 2 with hLamLowerBound
+  have hsq := kappa_gap_sq_lower_bound hd hTwoLeKappa hPowLe
+  set lam : ℝ := κ - 2 with hLamDef
   have hLamNonneg : 0 ≤ lam := by linarith
   have hLamPos : 0 < lam := by
     rcases hLamNonneg.lt_or_eq with h | h
@@ -69,21 +71,21 @@ private theorem strict_power_bound_of_kappa_gap {n : ℕ} {d κ e ν η : ℝ} (
       rw [this]
       nlinarith
     have h3 : 2 * κ ^ 2 < lam * (η * e) := lt_of_mul_lt_mul_left h2 hKappaPos.le
-    have h4 : 2 + lam = κ := by rw [hLamLowerBound]; ring
+    have h4 : 2 + lam = κ := by rw [hLamDef]; ring
     rw [h4]
     nlinarith
   have hKappaMulNonneg : 0 ≤ κ * (e + lam * ν + 2 * (2 + lam)) := by positivity
   have hKappaMulSqLt : (κ * (e + lam * ν + 2 * (2 + lam))) ^ 2 < (2 * (1 + lam) * e) ^ 2 :=
     pow_lt_pow_left₀ hKappaMulLt hKappaMulNonneg two_ne_zero
-  have hPowEq8 : ((κ * (e + lam * ν + 2 * (2 + lam))) ^ 2) ^ n < ((2 * (1 + lam) * e) ^ 2) ^ n :=
+  have hPowEq : ((κ * (e + lam * ν + 2 * (2 + lam))) ^ 2) ^ n < ((2 * (1 + lam) * e) ^ 2) ^ n :=
     pow_lt_pow_left₀ hKappaMulSqLt (by positivity) (by omega)
   have hL : ((κ * (e + lam * ν + 2 * (2 + lam))) ^ 2) ^ n =
       κ ^ (2 * n) * (e + lam * ν + 2 * (2 + lam)) ^ (2 * n) := by
     rw [← pow_mul, mul_pow]
   have hR : ((2 * (1 + lam) * e) ^ 2) ^ n = (4 * (κ - 1)) ^ n * ((1 + lam) ^ n * e ^ (2 * n)) := by
-    have : (2 * (1 + lam) * e) ^ 2 = (4 * (κ - 1)) * ((1 + lam) * e ^ 2) := by rw [hLamLowerBound]; ring
+    have : (2 * (1 + lam) * e) ^ 2 = (4 * (κ - 1)) * ((1 + lam) * e ^ 2) := by rw [hLamDef]; ring
     rw [this, mul_pow, mul_pow (1 + lam), ← pow_mul]
-  rw [hL, hR] at hPowEq8
+  rw [hL, hR] at hPowEq
   have hdPos2 : 0 < d := by linarith
   have hKappaEvenPowPos : 0 < κ ^ (2 * n) := by positivity
   have hB : 0 ≤ (1 + lam) ^ n * e ^ (2 * n) := by positivity
@@ -91,14 +93,14 @@ private theorem strict_power_bound_of_kappa_gap {n : ℕ} {d κ e ν η : ℝ} (
       κ ^ (2 * n) * ((1 + lam) ^ n * e ^ (2 * n)) := by
     calc κ ^ (2 * n) * (d * (e + lam * ν + 2 * (2 + lam)) ^ (2 * n))
         = d * (κ ^ (2 * n) * (e + lam * ν + 2 * (2 + lam)) ^ (2 * n)) := by ring
-      _ < d * ((4 * (κ - 1)) ^ n * ((1 + lam) ^ n * e ^ (2 * n))) := mul_lt_mul_of_pos_left hPowEq8 hdPos2
+      _ < d * ((4 * (κ - 1)) ^ n * ((1 + lam) ^ n * e ^ (2 * n))) := mul_lt_mul_of_pos_left hPowEq hdPos2
       _ = (d * (4 * (κ - 1)) ^ n) * ((1 + lam) ^ n * e ^ (2 * n)) := by ring
-      _ ≤ κ ^ (2 * n) * ((1 + lam) ^ n * e ^ (2 * n)) := mul_le_mul_of_nonneg_right hPowLe25 hB
+      _ ≤ κ ^ (2 * n) * ((1 + lam) ^ n * e ^ (2 * n)) := mul_le_mul_of_nonneg_right hPowLe hB
   exact lt_of_mul_lt_mul_left hEvenPowProductLt hKappaEvenPowPos.le
 
 theorem binary_parameters_of_simple_kappa : simpleParameterChoiceStatement := by
   intro n d t hn hd κ hκ hβ
-  obtain ⟨hTwoLeKappa, hPowLe25⟩ := hκ
+  obtain ⟨hTwoLeKappa, hPowLe⟩ := hκ
   set β : ℝ := 1 / ((t : ℝ) + 1) with hBetaDef
   set e : ℕ := rothBaseParameter n d t with he
   set K : ℕ := rothDegreeCorrection n d t with hK
@@ -205,10 +207,10 @@ theorem binary_parameters_of_simple_kappa : simpleParameterChoiceStatement := by
     linarith
   have hKappaEta : κ * (η * e) = 8 * n * d ^ 2 := by
     linear_combination ((e : ℝ) / 4) * hFourKappaEtaEq + (1 / 4 : ℝ) * hBetaMulE
-  have hKappaEstimate := strict_power_bound_of_kappa_gap (n := n) (d :=
-      (d : ℝ)) (by omega) hdPos2 hTwoLeKappa hKappaLtD hPowLe25 heCastPos
+  have hStrictPowerBound := strict_power_bound_of_kappa_gap (n := n) (d :=
+      (d : ℝ)) (by omega) hdPos2 hTwoLeKappa hKappaLtD hPowLe heCastPos
     (Nat.cast_nonneg ν) (by linarith) hKappaEta
-  refine ⟨K, h, e, t₀, ν, κ - 2, ?_, ?_, by omega, by linarith, hKappaEstimate⟩
+  refine ⟨K, h, e, t₀, ν, κ - 2, ?_, ?_, by omega, by linarith, hStrictPowerBound⟩
   · unfold RothParameterConditions
     refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
       by linarith, ?_, ?_⟩

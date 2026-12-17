@@ -1,6 +1,10 @@
 /- Reading edition
-Bounds the height of a normal vector when a matrix row annihilates the given independent
-vectors and establishes the reduction from bounded weights.
+Bounds the absolute log projective height of a normal vector when a matrix row
+annihilates the given independent vectors, the vector is orthogonal to them, and every
+matrix in the family has nonzero determinant. The bounded-weights result is
+conditional. It reduces the normal-height assertion to an assumed reduction
+hypothesis. Warning: `hcJNonpos` carries two meanings. Only the first is
+nonpositivity.
 -/
 
 module
@@ -14,19 +18,19 @@ open NumberField
 
 variable {F : Type} [Field F] [NumberField F]
 
-private theorem relativeLogHeight_eq_mulHeight3 {n : ℕ} (x : Fin n → F) (hx : x ≠ 0) :
+private theorem relativeMultiplicativeHeight_eq_mulHeight {n : ℕ} (x : Fin n → F) (hx : x ≠ 0) :
     relativeMultiplicativeHeight x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
-theorem affineHeight_le_log_matrixFamilyHouse {q N : ℕ} (hN : 2 ≤ N) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F))
+theorem absoluteLogProjectiveHeight_le_log_matrixFamilyHouse {q N : ℕ} (hN : 2 ≤ N) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F))
     (hB : ∀ f, (B f).det ≠ 0) (y : Fin (N - 1) → Fin N → 𝓞 F)
     (hy : LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F))) (f : Fin q) (i : Fin N)
     (hfi : ∀ b, blockMatrixRow B f i (fun j => ((y b j : 𝓞 F) : F)) = 0) (ξ : Fin N → F) (hξ : ξ ≠ 0)
-    (hOrth8 : ∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) : absoluteLogProjectiveHeight ξ ≤ Real.log (matrixFamilyHouse B) := by
+    (hOrth : ∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) : absoluteLogProjectiveHeight ξ ≤ Real.log (matrixFamilyHouse B) := by
   classical
   haveI : Nonempty (Fin N) := ⟨⟨0, by omega⟩⟩
-  have hNormOne3 := one_le_matrixFamilyHouse B
+  have hOneLeHouse := one_le_matrixFamilyHouse B
   let r : Fin N → F := fun j => ((B f i j : 𝓞 F) : F)
   have hr0 : r ≠ 0 := by
     intro h
@@ -56,7 +60,7 @@ theorem affineHeight_le_log_matrixFamilyHouse {q N : ℕ} (hN : 2 ≤ N) (B : Fi
     exact hz b
   have hrmem : r ∈ LinearMap.ker Y.mulVecLin := hmem r fun b => hfi b
   obtain ⟨s, hs⟩ := (finrank_eq_one_iff_of_nonzero' (⟨r, hrmem⟩ : LinearMap.ker Y.mulVecLin)
-    (fun h => hr0 (by simpa using congrArg Subtype.val h))).1 hKerFinrankOne ⟨ξ, hmem ξ hOrth8⟩
+    (fun h => hr0 (by simpa using congrArg Subtype.val h))).1 hKerFinrankOne ⟨ξ, hmem ξ hOrth⟩
   have hXiEqSmul : ξ = s • r := by simpa using (congrArg Subtype.val hs).symm
   have hs0 : s ≠ 0 := by
     rintro rfl
@@ -84,12 +88,12 @@ theorem affineHeight_le_log_matrixFamilyHouse {q N : ℕ} (hN : 2 ≤ N) (B : Fi
             (finprod_nonneg fun v => hFiniteNormNonneg v) (pow_nonneg (by linarith) _)
       _ = matrixFamilyHouse B ^ Module.finrank ℚ F := mul_one _
   have hpos : 0 < relativeMultiplicativeHeight r := by
-    rw [relativeLogHeight_eq_mulHeight3 r hr0]
+    rw [relativeMultiplicativeHeight_eq_mulHeight r hr0]
     exact Height.mulHeight_pos r
   rw [hXiEqSmul]
   unfold absoluteLogProjectiveHeight
-  rw [relativeLogHeight_eq_mulHeight3 _ (smul_ne_zero hs0 hr0), Height.mulHeight_smul_eq_mulHeight _ hs0,
-    ← relativeLogHeight_eq_mulHeight3 r hr0, div_le_iff₀ hFinrankCastPos]
+  rw [relativeMultiplicativeHeight_eq_mulHeight _ (smul_ne_zero hs0 hr0), Height.mulHeight_smul_eq_mulHeight _ hs0,
+    ← relativeMultiplicativeHeight_eq_mulHeight r hr0, div_le_iff₀ hFinrankCastPos]
   calc Real.log (relativeMultiplicativeHeight r) ≤ Real.log (matrixFamilyHouse B ^ Module.finrank ℚ F) := Real.log_le_log hpos hrel
     _ = Real.log (matrixFamilyHouse B) * Module.finrank ℚ F := by rw [Real.log_pow]; ring
 
@@ -118,12 +122,12 @@ theorem sum_update_pred_add_one {κ : Type*} [DecidableEq κ] [Fintype κ] (e : 
 
 theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := by
   classical
-  intro rankBound hR N q d t u hN K _ _ hd B hB T infiniteForms finiteForms y hy c a J hc1 hw hWitness hvol hBound ξ hξ hOrth8
-  have hOneLeD2 : 1 ≤ d := by rw [← hd]; exact Module.finrank_pos
-  have hOneLeDCast : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD2
+  intro rankBound hR N q d t u hN K _ _ hd B hB T infinitePlaceMatrixIndex finitePlaceMatrixIndex y hy c a J hc1 hw hWitness hvol hBound ξ hξ hOrth
+  have hOneLeD : 1 ≤ d := by rw [← hd]; exact Module.finrank_pos
+  have hOneLeDCast : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
   have hTwoLeNCast : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hNormOne3 := one_le_matrixFamilyHouse B
-  have hℓ : 0 ≤ Real.log (matrixFamilyHouse B) := Real.log_nonneg hNormOne3
+  have hOneLeHouse := one_le_matrixFamilyHouse B
+  have hℓ : 0 ≤ Real.log (matrixFamilyHouse B) := Real.log_nonneg hOneLeHouse
   have hdisc : 0 ≤ Real.log |(discr K : ℝ)| :=
     Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero K))
   have hOneAddLogLe : 1 + Real.log (matrixFamilyHouse B) ≤ matrixDiscriminantHeight B := by unfold matrixDiscriminantHeight; linarith
@@ -144,25 +148,25 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
   have hu1 : (1 : ℝ) ≤ (u : ℝ) + 1 := by linarith [(Nat.cast_nonneg u : (0 : ℝ) ≤ u)]
   have hJPos : 0 < J := by
     nlinarith [mul_le_mul hu1 (by linarith : (1 : ℝ) ≤ matrixDiscriminantHeight B) zero_le_one (by linarith)]
-  by_cases hExists9 : ∃ f i, ∀ b, blockMatrixRow B f i (fun j => ((y b j : 𝓞 K) : K)) = 0
-  · obtain ⟨f, i, hfi⟩ := hExists9
-    have key := affineHeight_le_log_matrixFamilyHouse hN B hB y hy f i hfi ξ hξ hOrth8
+  by_cases hExists : ∃ f i, ∀ b, blockMatrixRow B f i (fun j => ((y b j : 𝓞 K) : K)) = 0
+  · obtain ⟨f, i, hfi⟩ := hExists
+    have key := absoluteLogProjectiveHeight_le_log_matrixFamilyHouse hN B hB y hy f i hfi ξ hξ hOrth
     rw [le_div_iff₀ (by positivity)]
     nlinarith [mul_le_mul_of_nonneg_right key (by positivity : (0 : ℝ) ≤ (u : ℝ) + 1),
       mul_le_mul_of_nonneg_right (by linarith : Real.log (matrixFamilyHouse B) ≤ matrixDiscriminantHeight B)
         (by positivity : (0 : ℝ) ≤ (u : ℝ) + 1)]
-  push_neg at hExists9
+  push_neg at hExists
   obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = rowTransferBound N d (matrixFamilyHouse B) := ⟨_, rfl⟩
-  have hOneLeQ : 1 ≤ Q := hQ ▸ one_le_rowTransferBound (by omega) d hNormOne3
+  have hOneLeQ : 1 ≤ Q := hQ ▸ one_le_rowTransferBound (by omega) d hOneLeHouse
   have hQPowLeExp : Q ^ d ≤ Real.exp J := by
     rw [hQ]
-    refine (rowTransferBound_pow_le_exp hN hOneLeD2 hNormOne3).trans (Real.exp_le_exp.2 ?_)
+    refine (rowTransferBound_pow_le_exp hN hOneLeD hOneLeHouse).trans (Real.exp_le_exp.2 ?_)
     linarith [mul_le_mul_of_nonneg_left hOneAddLogLe (by positivity : (0 : ℝ) ≤ 6 * (d : ℝ) ^ 2 * (N : ℝ) ^ 2)]
   have hconj : ∀ (w : InfinitePlace K) (g : Fin q) (i : Fin N) (b : Fin (N - 1)),
       w (blockMatrixRow B g i (fun j => ((y b j : 𝓞 K) : K))) ≤ Q * Real.exp J := by
     intro w g i b
     rw [hQ]
-    exact place_evalMatrixRow_le B (infiniteForms w) (hB (infiniteForms w)) hd w _ (Real.exp_pos J).le
+    exact place_evalMatrixRow_le B (infinitePlaceMatrixIndex w) (hB (infinitePlaceMatrixIndex w)) hd w _ (Real.exp_pos J).le
       (fun i' => (hw w i' b).trans (Real.exp_le_exp.2 (mul_le_of_le_one_left hJPos.le (hc1 w i'))))
       g i
   have hR1 : 1 ≤ Q * Real.exp J := one_le_mul_of_one_le_of_one_le hOneLeQ (Real.one_le_exp hJPos.le)
@@ -175,9 +179,9 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
     intro w i
     by_contra hlt
     push_neg at hlt
-    obtain ⟨b, hb⟩ := hExists9 (infiniteForms w) i
-    obtain ⟨intElem, hxo⟩ := exists_integer_evalMatrixRow B (infiniteForms w) i (y b)
-    have hCoordNe3 : intElem ≠ 0 := by
+    obtain ⟨b, hb⟩ := hExists (infinitePlaceMatrixIndex w) i
+    obtain ⟨intElem, hxo⟩ := exists_integer_evalMatrixRow B (infinitePlaceMatrixIndex w) i (y b)
+    have hIntElemNeZero : intElem ≠ 0 := by
       rintro rfl
       exact hb (by rw [← hxo]; simp)
     have hc0 : c w i ≤ 0 := by
@@ -186,7 +190,7 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
     have hcJNonpos : c w i * J ≤ 0 := by nlinarith
     have hwx : w (intElem : K) ≤ Real.exp (c w i * J) := by rw [hxo]; exact hw w i b
     have hNormLeOne : w (intElem : K) ≤ 1 := hwx.trans (Real.exp_le_one_iff.2 hcJNonpos)
-    have h1 := one_le_place_mul_pow intElem hCoordNe3 hd hR1 (fun w' => by rw [hxo]; exact hconj w' (infiniteForms w) i b)
+    have h1 := one_le_place_mul_pow intElem hIntElemNeZero hd hR1 (fun w' => by rw [hxo]; exact hconj w' (infinitePlaceMatrixIndex w) i b)
       w hNormLeOne
     have h2 : (1 : ℝ) ≤ Real.exp (c w i * J + ((d : ℝ) + 1) * J) := by
       rw [Real.exp_add]
@@ -210,7 +214,7 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
   have hVolumeStrict : ∀ v ∈ T, 2 ≤ ∑ i, a' v i → finiteExponentExcessSum T a' <
       (∑ w : InfinitePlace K, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J + (d : ℝ) * J / ((t : ℝ) + 1) +
         Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) := by
-    intro v hvMem2 h2
+    intro v hvMem h2
     obtain ⟨i, hi⟩ : ∃ i, a' v i ≠ 0 := by
       by_contra h
       push_neg at h
@@ -234,12 +238,12 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
       · rw [Function.update_of_ne hx]
         exact haLe x j
     have hTotalSumAddOne : ∑ x ∈ T, ∑ j, a'' x j + 1 = ∑ x ∈ T, ∑ j, a' x j := by
-      have h := sum_update_add_eq T (fun _ n => n) a' hvMem2 r
+      have h := sum_update_add_eq T (fun _ n => n) a' hvMem r
       rw [← ha''] at h
       omega
     have hExcessEq : finiteExponentExcessSum T a'' + Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) = finiteExponentExcessSum T a' := by
       have h := sum_update_add_eq T
-        (fun x n => (((n - 1 : ℕ) : ℝ)) * Real.log (Ideal.absNorm x.maximalIdeal.asIdeal)) a' hvMem2 r
+        (fun x n => (((n - 1 : ℕ) : ℝ)) * Real.log (Ideal.absNorm x.maximalIdeal.asIdeal)) a' hvMem r
       rw [← ha''] at h
       have hc : (∑ j, a' v j) - 1 = ((∑ j, r j) - 1) + 1 := by omega
       rw [hc] at h
@@ -269,23 +273,23 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
     exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal).le
   have hLogAbsNormLe : ∀ v ∈ T', Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤ ((d : ℝ) + 1) * J := by
     intro v hvm
-    obtain ⟨hvMem2, h2⟩ := (hMemFiltered v).1 hvm
+    obtain ⟨hvMem, h2⟩ := (hMemFiltered v).1 hvm
     obtain ⟨i, hi⟩ : ∃ i, a' v i ≠ 0 := by
       by_contra h
       push_neg at h
       simp [h] at h2
-    obtain ⟨b, hb⟩ := hExists9 (finiteForms v) i
-    obtain ⟨intElem, hxo⟩ := exists_integer_evalMatrixRow B (finiteForms v) i (y b)
-    have hCoordNe3 : intElem ≠ 0 := by
+    obtain ⟨b, hb⟩ := hExists (finitePlaceMatrixIndex v) i
+    obtain ⟨intElem, hxo⟩ := exists_integer_evalMatrixRow B (finitePlaceMatrixIndex v) i (y b)
+    have hIntElemNeZero : intElem ≠ 0 := by
       rintro rfl
       exact hb (by rw [← hxo]; simp)
     have hAbsNormPos : (0 : ℝ) < Ideal.absNorm v.maximalIdeal.asIdeal := by linarith [hOneLeAbsNorm v]
     have hai : a v i ≠ 0 := by have := haLe v i; omega
     have hvx : v (intElem : K) ≤ (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹ := by
       rw [hxo]
-      exact (hWitness v hvMem2 i b).trans (inv_anti₀ hAbsNormPos (le_self_pow₀ (hOneLeAbsNorm v) hai))
-    have h1 := one_le_pow_mul_finitePlace intElem hCoordNe3 hd (by linarith : (0 : ℝ) ≤ Q * Real.exp J)
-      (fun w' => by rw [hxo]; exact hconj w' (finiteForms v) i b) v
+      exact (hWitness v hvMem i b).trans (inv_anti₀ hAbsNormPos (le_self_pow₀ (hOneLeAbsNorm v) hai))
+    have h1 := one_le_pow_mul_finitePlace intElem hIntElemNeZero hd (by linarith : (0 : ℝ) ≤ Q * Real.exp J)
+      (fun w' => by rw [hxo]; exact hconj w' (finitePlaceMatrixIndex v) i b) v
     have h3 : 1 ≤ Real.exp (((d : ℝ) + 1) * J) * (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹ :=
       h1.trans (mul_le_mul hProductPowLeExp hvx (apply_nonneg _ _) (Real.exp_pos _).le)
     have h4 : (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ≤ Real.exp (((d : ℝ) + 1) * J) := by
@@ -318,10 +322,10 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
             ((s : ℝ) - 2) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) := by ring
         _ ≤ 2 * (((s : ℝ) - 1) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal)) :=
           sub_le_self _ (mul_nonneg (by linarith) hL)
-    by_cases hNonempty8 : T'.Nonempty
-    · obtain ⟨v, hWitness⟩ := hNonempty8
-      obtain ⟨hvMem2, h2⟩ := (hMemFiltered v).1 hWitness
-      have hk := hVolumeStrict v hvMem2 h2
+    by_cases hNonempty : T'.Nonempty
+    · obtain ⟨v, hWitness⟩ := hNonempty
+      obtain ⟨hvMem, h2⟩ := (hMemFiltered v).1 hWitness
+      have hk := hVolumeStrict v hvMem h2
       have hPlaceEstimate := hLogAbsNormLe v hWitness
       have hdt : (d : ℝ) * J / ((t : ℝ) + 1) ≤ d * J :=
         div_le_self (mul_nonneg (Nat.cast_nonneg _) hJPos.le)
@@ -337,19 +341,19 @@ theorem normal_height_from_bounded_weights : NormalHeightFromBoundedWeights := b
       have hDNJNonneg : 0 ≤ (d : ℝ) * N * J := mul_nonneg (by positivity) hJPos.le
       rw [hFilteredVolumeEq] at hWeightLeTwiceVolume
       linarith
-    · rw [Finset.not_nonempty_iff_eq_empty] at hNonempty8
-      rw [hNonempty8]
+    · rw [Finset.not_nonempty_iff_eq_empty] at hNonempty
+      rw [hNonempty]
       simp only [finiteExponentSum, Finset.sum_empty]
       exact mul_nonneg (by positivity) hJPos.le
-  have hv' : ∀ v ∈ T', ∀ i b, v (blockMatrixRow B (finiteForms v) i fun j => ((y b j : 𝓞 K) : K)) ≤
+  have hv' : ∀ v ∈ T', ∀ i b, v (blockMatrixRow B (finitePlaceMatrixIndex v) i fun j => ((y b j : 𝓞 K) : K)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a' v i)⁻¹ := by
     intro v hvm i b
-    have hvMem2 := ((hMemFiltered v).1 hvm).1
-    exact (hWitness v hvMem2 i b).trans
+    have hvMem := ((hMemFiltered v).1 hvm).1
+    exact (hWitness v hvMem i b).trans
       (inv_anti₀ (pow_pos (by linarith [hOneLeAbsNorm v]) _) (pow_le_pow_right₀ (hOneLeAbsNorm v) (haLe v i)))
   have hVolumeDifferenceLe : (∑ w : InfinitePlace K, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J - finiteExponentExcessSum T' a' ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) := by rw [hFilteredVolumeEq]; exact hVolumeEq
-  exact hR N q d t u hN K hd B hB T' infiniteForms finiteForms y hy c a' J hc1 hCoeffLowerBound hExists9
-    (fun v hWitness => ((hMemFiltered v).1 hWitness).2) hLogAbsNormLe horder hw hv' hVolumeDifferenceLe hRankFactorLeJ ξ hξ hOrth8
+  exact hR N q d t u hN K hd B hB T' infinitePlaceMatrixIndex finitePlaceMatrixIndex y hy c a' J hc1 hCoeffLowerBound hExists
+    (fun v hWitness => ((hMemFiltered v).1 hWitness).2) hLogAbsNormLe horder hw hv' hVolumeDifferenceLe hRankFactorLeJ ξ hξ hOrth
 
 end ArithmeticCore.Roth2.Subspace2

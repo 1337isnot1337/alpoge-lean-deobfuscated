@@ -1,7 +1,8 @@
 /- Reading edition
-States that a homogeneous integer binary form squarefree modulo p with unit leading
-coefficient splits over Witt vectors of the residue closure into linear factors with
-distinct reductions.
+Proves that a homogeneous integer binary form of degree d ≥ 1, squarefree over the prime
+field closure with coefficient at (1, 0) prime to p, splits over Witt vectors of the closure
+into d linear factors. Each factor has nonzero constant coefficient, and the reduced factors
+are pairwise non-proportional.
 -/
 
 module
@@ -74,11 +75,11 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
     rw [hLiftSpec, Polynomial.map_map, hφc, hReducedDef]
   have hCoeffD : liftPoly.coeff d = Int.castRingHom (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (evalBinary F 1 0) := by
     rw [hLiftSpec, Polynomial.coeff_map, hc]
-  have hCoeffDZero : (liftPoly.coeff d).coeff 0 = Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) (evalBinary F 1 0) := by
+  have hCoeffDConstantCoeff : (liftPoly.coeff d).coeff 0 = Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) (evalBinary F 1 0) := by
     rw [hCoeffD, ← hφ, ← RingHom.comp_apply, hφc]
   have hCoeffDUnit : IsUnit (liftPoly.coeff d) := by
     refine WittVector.isUnit_of_coeff_zero_ne_zero (p := p) (k := PrimeCoordinates.PrimeFieldClosure p) _ ?_
-    rw [hCoeffDZero]
+    rw [hCoeffDConstantCoeff]
     exact hunit
   have hNatDegree : liftPoly.natDegree = d :=
     Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
@@ -114,7 +115,7 @@ theorem exists_witt_linear_factorization (p : ℕ) [Fact p.Prime] (d : ℕ) (F :
     intro i
     by_cases hi : i = ⟨0, hd⟩
     · have e : α i = liftPoly.coeff d := by rw [hα]; exact if_pos hi
-      rw [e, hCoeffDZero]
+      rw [e, hCoeffDConstantCoeff]
       exact hunit
     · have e : α i = 1 := by rw [hα]; exact if_neg hi
       rw [e, ← hφ, map_one]

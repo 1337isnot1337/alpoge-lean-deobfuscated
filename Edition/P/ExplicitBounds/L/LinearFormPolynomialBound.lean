@@ -1,7 +1,8 @@
 /- Reading edition
 Defines the integer polynomial ∑ x_p·T_p in extra variables, bounds its complexity,
 relates its evaluations to constraint coefficients, and combines these to establish the
-linear form bound statement.
+linear form bound statement. The name `additionLawsExistIff` is a bundle of polynomial
+bound properties. No iff about existence of addition laws appears.
 -/
 
 import P.Vojta.R.RootVariationAndRigidityEstimates

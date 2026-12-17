@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds a combination of recursive parameters by half an eighth power and shows that twice
-the resulting integer bound does not exceed κ22.
+Bounds a combination of natural parameters by half an eighth power: under `10 ≤ S`,
+`a ≤ S`, `b + c ≤ S` and `e + g + c + 2 ≤ S`, the combination is at most `S ^ 8 / 2`, and
+twice that bound does not exceed `S ^ 8`. The estimate is then used for the half-κ22
+certificate budget.
 -/
 
 import P.ExplicitBounds.W.WittRelationCertificateFramework
@@ -9,7 +11,7 @@ section
 noncomputable section
 namespace ArithBounds.SubspaceTheorem2
 theorem parameter_sum_le_half_eighth_power (S a b c e g : ℕ) (hS : 10 ≤ S) (ha : a ≤ S) (hbc : b + c ≤ S)
-    (hSumLe19 : e + g + c + 2 ≤ S) :
+    (hSumLeS : e + g + c + 2 ≤ S) :
     a * (b + c) + 4 * (e + g + c + 2) ≤ S ^ 8 / 2 ∧ 2 * (S ^ 8 / 2) ≤ S ^ 8 := by
   refine ⟨?_, Nat.mul_div_le (S ^ 8) 2⟩
   rw [Nat.le_div_iff_mul_le two_pos]

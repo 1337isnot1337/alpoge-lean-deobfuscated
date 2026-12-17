@@ -1,6 +1,7 @@
 /- Reading edition
-Proves the Cauchy–Binet formula by grouping injective index maps by permutation, then
-derives multiplication, identity, and wedge action laws for compound matrices.
+Proves the Cauchy–Binet formula by grouping index maps by their image subset, summing
+over permutations within each subset, and discarding non-injective maps. It then derives
+multiplication, identity, and wedge action laws for compound matrices.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements

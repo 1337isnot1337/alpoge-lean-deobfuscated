@@ -1,7 +1,12 @@
 /- Reading edition
-Derives periodicity and a first-zero bound from recurrence and discriminant estimates.
-Computable versions of those inputs yield a decision procedure and a finite description of
-the entire zero set.
+Assembles imported recurrence, exponential-polynomial, interpolation, height,
+and computability results into six theorems. Five prove the imported
+statements `SkolemPeriodicBoundFromAux`, `SkolemBoundFromAux`,
+`SkolemBoundExistsFromAux`, `SkolemDecidableFromAux`, and
+`SkolemZeroSetFromAux` by applying imported lemmas.
+`skolem_auxiliary_input` proves `ExistsSkolemBound` from
+`exists_uniform_first_zero_bound`. The definitions of these statements and
+every estimate used are imported. This file proves no new estimate.
 -/
 
 module

@@ -1,6 +1,8 @@
 /- Reading edition
-Computes coefficients of the twisted derivative on polynomials over the bivariate ring mod
-p and proves additivity, the Leibniz rule, degree monotonicity and a weight drop by a.
+For prime p, computes coefficients of the twisted derivative and proves additivity, the
+Leibniz rule, that degree does not increase, and weighted homogeneity of weight E - a in
+truncated subtraction. A final theorem packages these as the twisted derivative laws.
+Warning: the MonicPolynomialData namespace assumes and proves no monicity in this file.
 -/
 
 module

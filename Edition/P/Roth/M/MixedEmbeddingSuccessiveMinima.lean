@@ -1,6 +1,6 @@
 /- Reading edition
 Uses scaled matrices in mixed embedding coordinates and a permutation hypothesis to prove
-positivity and bound the product of successive minima over a number field.
+positivity and bound the product of successive minima over a number field. The name hEq21 carries two meanings, both strict bounds and neither an equality, so it stays unchanged.
 -/
 
 module
@@ -45,26 +45,26 @@ private theorem placeCoord_mixedEmbeddingCoords (w : InfinitePlace K) (k : Fin n
       LinearMap.mulRight_apply, ContinuousLinearMap.coe_coe, Complex.ofRealCLM_apply]
     exact Complex.re_add_im _
 
-private def coordLinearMap2 (A : LocalFormMatrices K n) : (index K × Fin n → ℝ) →ₗ[ℝ] (index K × Fin n → ℝ) :=
+private def coordLinearMap (A : LocalFormMatrices K n) : (index K × Fin n → ℝ) →ₗ[ℝ] (index K × Fin n → ℝ) :=
   LinearMap.pi fun p => complexCoordProj p.1 ∘ₗ ∑ k,
     LinearMap.mulLeft ℝ ((indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k)) ∘ₗ
       placeCoord (indexPlace p.1) k
 
-private theorem coordLinearMap_apply2 (A : LocalFormMatrices K n) (y : index K × Fin n → ℝ) (p : index K × Fin n) :
-    coordLinearMap2 A y p = complexCoordProj p.1 (∑ k, (indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k) *
+private theorem coordLinearMap_apply (A : LocalFormMatrices K n) (y : index K × Fin n → ℝ) (p : index K × Fin n) :
+    coordLinearMap A y p = complexCoordProj p.1 (∑ k, (indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k) *
       placeCoord (indexPlace p.1) k y) := by
-  simp [coordLinearMap2, LinearMap.sum_apply]
+  simp [coordLinearMap, LinearMap.sum_apply]
 
 private theorem coordMap_mixedEmbeddingCoords (A : LocalFormMatrices K n) (z : Fin n → K) (p : index K × Fin n) :
-    coordLinearMap2 A (mixedEmbeddingCoords K n z) p =
+    coordLinearMap A (mixedEmbeddingCoords K n z) p =
       complexCoordProj p.1 ((indexPlace p.1).embedding ((A.inf (indexPlace p.1) *ᵥ z) p.2)) := by
-  rw [coordLinearMap_apply2]
+  rw [coordLinearMap_apply]
   congr 1
   simp only [placeCoord_mixedEmbeddingCoords, Matrix.mulVec, dotProduct, map_sum, map_mul]
 
 private theorem coordMap_injective (A : LocalFormMatrices K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
-    Function.Injective (coordLinearMap2 A) := by
-  refine (injective_iff_map_eq_zero (coordLinearMap2 A)).2 fun y hy => ?_
+    Function.Injective (coordLinearMap A) := by
+  refine (injective_iff_map_eq_zero (coordLinearMap A)).2 fun y hy => ?_
   have hζ : ∀ w : InfinitePlace K, ∀ k, placeCoord w k y = 0 := by
     intro w
     set c : Matrix (Fin n) (Fin n) ℂ := (A.inf w).map w.embedding with hc
@@ -75,7 +75,7 @@ private theorem coordMap_injective (A : LocalFormMatrices K n) (hA : ∀ w, (A.i
       funext j
       by_cases hw : w.IsReal
       · have h1 := congrFun hy (Sum.inl ⟨w, hw⟩, j)
-        rw [coordLinearMap_apply2] at h1
+        rw [coordLinearMap_apply] at h1
         apply Complex.ext
         · simpa [c, Matrix.mulVec, dotProduct, indexPlace, complexCoordProj] using h1
         · simp only [c, Matrix.mulVec, dotProduct, Matrix.map_apply, Complex.im_sum,
@@ -89,7 +89,7 @@ private theorem coordMap_injective (A : LocalFormMatrices K n) (hA : ∀ w, (A.i
       · have hc' := not_isReal_iff_isComplex.1 hw
         have h0 := congrFun hy (Sum.inr (⟨w, hc'⟩, 0), j)
         have h1 := congrFun hy (Sum.inr (⟨w, hc'⟩, 1), j)
-        rw [coordLinearMap_apply2] at h0 h1
+        rw [coordLinearMap_apply] at h0 h1
         apply Complex.ext
         · simpa [c, Matrix.mulVec, dotProduct, indexPlace, complexCoordProj] using h0
         · simpa [c, Matrix.mulVec, dotProduct, indexPlace, complexCoordProj] using h1
@@ -109,8 +109,8 @@ private theorem coordMap_injective (A : LocalFormMatrices K n) (hA : ∀ w, (A.i
 
 private theorem abs_coordMatrix_entry_le (A : LocalFormMatrices K n) {h₁ : ℝ}
     (hh : ∀ w i j, house (A.inf w i j) ≤ Real.exp h₁) (p q : index K × Fin n) :
-    |LinearMap.toMatrix' (coordLinearMap2 A) p q| ≤ 2 * n * Real.exp h₁ := by
-  rw [LinearMap.toMatrix'_apply, coordLinearMap_apply2]
+    |LinearMap.toMatrix' (coordLinearMap A) p q| ≤ 2 * n * Real.exp h₁ := by
+  rw [LinearMap.toMatrix'_apply, coordLinearMap_apply]
   set e : index K × Fin n → ℝ := Pi.single q 1 with he
   have hAbsLeNorm : ∀ (τ : index K) (c : ℂ), |complexCoordProj τ c| ≤ ‖c‖ := by
     intro τ c
@@ -149,8 +149,8 @@ private theorem abs_coordMatrix_entry_le (A : LocalFormMatrices K n) {h₁ : ℝ
         ring
 
 private theorem det_coordMatrix_ne_zero (A : LocalFormMatrices K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
-    (LinearMap.toMatrix' (coordLinearMap2 A)).det ≠ 0 := by
-  have hinj : Function.Injective (LinearMap.toMatrix' (coordLinearMap2 A)).mulVec := by
+    (LinearMap.toMatrix' (coordLinearMap A)).det ≠ 0 := by
+  have hinj : Function.Injective (LinearMap.toMatrix' (coordLinearMap A)).mulVec := by
     intro y y' h
     apply coordMap_injective A hA
     simpa [LinearMap.toMatrix'_mulVec] using h
@@ -158,10 +158,10 @@ private theorem det_coordMatrix_ne_zero (A : LocalFormMatrices K n) (hA : ∀ w,
 
 private theorem abs_det_coordMatrix_le (A : LocalFormMatrices K n) {h₁ : ℝ}
     (hh : ∀ w i j, house (A.inf w i j) ≤ Real.exp h₁) :
-    |(LinearMap.toMatrix' (coordLinearMap2 A)).det| ≤
+    |(LinearMap.toMatrix' (coordLinearMap A)).det| ≤
       (Fintype.card (index K × Fin n)).factorial *
         (2 * n * Real.exp h₁) ^ Fintype.card (index K × Fin n) := by
-  have h := det_le (A := LinearMap.toMatrix' (coordLinearMap2 A)) (abv := AbsoluteValue.abs)
+  have h := det_le (A := LinearMap.toMatrix' (coordLinearMap A)) (abv := AbsoluteValue.abs)
     (fun p q => abs_coordMatrix_entry_le A hh p q)
   simpa [nsmul_eq_mul] using h
 
@@ -196,19 +196,19 @@ private def placePermutation (hP : PermutedCoordinateBound2) (A : LocalFormMatri
 
 private theorem no_small_nonzero_lattice_point (hP : PermutedCoordinateBound2) (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
-    (hS : successiveMinima A a b x lam) (z : Fin n → K) (hz : z ∈ locallyAdmissibleVectors A a) (hZNeZero4 : z ≠ 0)
+    (hS : successiveMinima A a b x lam) (z : Fin n → K) (hz : z ∈ locallyAdmissibleVectors A a) (hZNeZero : z ≠ 0)
     (hEq21 : ∀ w i, Real.exp (-b w (placePermutation hP A b x w i)) *
       w ((A.inf w *ᵥ z) (placePermutation hP A b x w i)) < lam i / (n * 2 ^ n)) : False := by
   obtain ⟨hli, hk⟩ := hS
   have hn : 0 < n := Nat.pos_of_ne_zero fun h => by
     subst h
-    exact hZNeZero4 (funext fun i => i.elim0)
+    exact hZNeZero (funext fun i => i.elim0)
   haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   let basisOfIndep : Module.Basis (Fin n) K (Fin n → K) :=
     basisOfLinearIndependentOfCardEqFinrank hli (by simp)
   have hbx : ⇑basisOfIndep = x := coe_basisOfLinearIndependentOfCardEqFinrank _ _
   set t := basisOfIndep.repr z with ht
-  have hTNeZero : t ≠ 0 := fun h => hZNeZero4 (by
+  have hTNeZero : t ≠ 0 := fun h => hZNeZero (by
     have := basisOfIndep.sum_repr z
     rw [← ht, h] at this
     simpa using this.symm)
@@ -301,16 +301,16 @@ private theorem no_small_nonzero_lattice_point (hP : PermutedCoordinateBound2) (
 
 private def scaledCoordMatrix (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) :
     Matrix (index K × Fin n) (index K × Fin n) ℝ :=
-  diagonal (fun p => Real.exp (-b (indexPlace p.1) p.2)) * LinearMap.toMatrix' (coordLinearMap2 A)
+  diagonal (fun p => Real.exp (-b (indexPlace p.1) p.2)) * LinearMap.toMatrix' (coordLinearMap A)
 
 private theorem scaledCoordMatrix_mulVec_apply (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     (y : index K × Fin n → ℝ) (p : index K × Fin n) :
-    (scaledCoordMatrix A b *ᵥ y) p = Real.exp (-b (indexPlace p.1) p.2) * coordLinearMap2 A y p := by
+    (scaledCoordMatrix A b *ᵥ y) p = Real.exp (-b (indexPlace p.1) p.2) * coordLinearMap A y p := by
   rw [scaledCoordMatrix, ← Matrix.mulVec_mulVec, Matrix.mulVec_diagonal, LinearMap.toMatrix'_mulVec]
 
 private theorem abs_det_scaledCoordMatrix (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) :
     |(scaledCoordMatrix A b).det| = Real.exp (-∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ j, b w j) *
-      |(LinearMap.toMatrix' (coordLinearMap2 A)).det| := by
+      |(LinearMap.toMatrix' (coordLinearMap A)).det| := by
   rw [scaledCoordMatrix, det_mul, det_diagonal, abs_mul, ← Real.exp_sum,
     abs_of_pos (Real.exp_pos _), Fintype.sum_prod_type]
   congr 2
@@ -331,7 +331,7 @@ private theorem scaled_place_lt_of_coord_lt (A : LocalFormMatrices K n) (b : Inf
     have hsre : ‖s‖ = |s.re| := by
       rw [hs, ← embedding_of_isReal_apply hw, Complex.norm_real, Real.norm_eq_abs,
         Complex.ofReal_re]
-    have hInl := hc (Sum.inl ⟨w, hw⟩) rfl
+    have hRhoInlLe := hc (Sum.inl ⟨w, hw⟩) rfl
     simp only [indexPlace, complexCoordProj, Complex.reLm_coe] at h
     rw [abs_mul, abs_of_pos he, ← hs] at h
     rw [hsre]
@@ -345,8 +345,8 @@ private theorem scaled_place_lt_of_coord_lt (A : LocalFormMatrices K n) (b : Inf
     simp only [Fin.isValue, if_true, one_ne_zero, if_false, Complex.reLm_coe,
       Complex.imLm_coe] at h0 h1
     rw [abs_mul, abs_of_pos he, ← hs] at h0 h1
-    have hInrZero := hc (Sum.inr (⟨w, hcx⟩, 0)) rfl
-    have hInrOne := hc (Sum.inr (⟨w, hcx⟩, 1)) rfl
+    have hRhoInrZeroLe := hc (Sum.inr (⟨w, hcx⟩, 0)) rfl
+    have hRhoInrOneLe := hc (Sum.inr (⟨w, hcx⟩, 1)) rfl
     have hn := Complex.norm_le_abs_re_add_abs_im s
     have := mul_le_mul_of_nonneg_left hn he.le
     linarith
@@ -380,16 +380,16 @@ theorem successive_minima_product_le (hP : PermutedCoordinateBound2) (A : LocalF
   set c0 : ℝ := 2 * n * 2 ^ n with hc0
   have hC0Pos : 0 < c0 := by positivity
   set ρ : index K × Fin n → ℝ := fun p => lam ((π (indexPlace p.1)).symm p.2) / c0 with hρ
-  have hRhoPos3 : ∀ p, 0 < ρ p := fun p => div_pos (hLamBound _) hC0Pos
+  have hRhoPos : ∀ p, 0 < ρ p := fun p => div_pos (hLamBound _) hC0Pos
   have hG : (scaledCoordMatrix A b).det ≠ 0 := by
     rw [scaledCoordMatrix, det_mul, det_diagonal]
     exact mul_ne_zero (prod_ne_zero_iff.2 fun p _ => (Real.exp_pos _).ne')
       (det_coordMatrix_ne_zero A hA)
-  have hApply := exists_short_lattice_vector2 L (scaledCoordMatrix A b) hG ρ hRhoPos3 (fun y hy hEq21 => by
+  have hShortVectorBound := exists_short_lattice_vector2 L (scaledCoordMatrix A b) hG ρ hRhoPos (fun y hy hEq21 => by
     obtain ⟨z, hZMem, rfl⟩ := hLMem y hy
     by_contra hy0
-    have hZNeZero4 : z ≠ 0 := fun h => hy0 (by rw [h, map_zero])
-    refine no_small_nonzero_lattice_point hP A a b x lam hS z hZMem hZNeZero4 fun w i => ?_
+    have hZNeZero : z ≠ 0 := fun h => hy0 (by rw [h, map_zero])
+    refine no_small_nonzero_lattice_point hP A a b x lam hS z hZMem hZNeZero fun w i => ?_
     have h := scaled_place_lt_of_coord_lt A b z ρ hEq21 w (π w i) (lam i / c0) (fun τ hτ => by
       simp only [hρ, hτ, Equiv.symm_apply_apply, le_refl])
     calc _ < 2 * (lam i / c0) := h
@@ -399,10 +399,10 @@ theorem successive_minima_product_le (hP : PermutedCoordinateBound2) (A : LocalF
     have h1 : ∀ τ : index K, ∏ j, ρ (τ, j) = ∏ i, lam i / c0 := fun τ =>
       Equiv.prod_comp (π (indexPlace τ)).symm (fun i => lam i / c0)
     rw [prod_congr rfl fun τ _ => h1 τ, prod_const, card_univ, card_index_eq_finrank]
-  have hCard := abs_det_coordMatrix_le A hh
-  rw [Fintype.card_prod, card_index_eq_finrank, Fintype.card_fin] at hCard
-  rw [hL, abs_det_scaledCoordMatrix] at hApply
-  refine hApply.trans (mul_le_mul (mul_le_mul_of_nonneg_left hCard (Real.exp_pos _).le) hLSpec
+  have hDetBound := abs_det_coordMatrix_le A hh
+  rw [Fintype.card_prod, card_index_eq_finrank, Fintype.card_fin] at hDetBound
+  rw [hL, abs_det_scaledCoordMatrix] at hShortVectorBound
+  refine hShortVectorBound.trans (mul_le_mul (mul_le_mul_of_nonneg_left hDetBound (Real.exp_pos _).le) hLSpec
     (ZLattice.covolume_pos L _).le (by positivity))
 
 end ArithmeticCore.Roth2.Subspace2
