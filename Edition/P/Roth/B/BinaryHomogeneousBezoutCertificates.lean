@@ -1,7 +1,9 @@
 /- Reading edition
-Uses a support monomial of minimal coordinate exponent to construct degree-bounded
-representations of a product power using a homogeneous binary form and either coordinate
-power.
+Uses a support monomial with minimal k-coordinate exponent to write a monomial X i ^ a * X k
+^ b as u * f + v * X k ^ N with degree bounds on u and v, under s k ≤ b and m + N ≤ a + b +
+1 + s k. The final theorem packages this as the binary homogeneous Bézout statement.
+Warning: HasBoundedBezoutRepresentation.topPath proves the representation for 0. No path
+appears. The name hNLeB states N ≤ b in one branch and b < N in the other.
 -/
 
 module
@@ -61,7 +63,7 @@ theorem HasBoundedBezoutRepresentation.const_mul3 {f : MvPolynomial (Fin 2) K} {
     (totalDegree_mul _ _).trans (by rw [totalDegree_C, zero_add]; exact hWitness)⟩
 
 theorem bounded_bezout_of_min_exponent {i k : Fin 2} (hik : i ≠ k) {f : MvPolynomial (Fin 2) K} {m : ℕ}
-    (hf : f.IsHomogeneous m) {s : Fin 2 →₀ ℕ} (hs : s ∈ f.support) (hBelowFind : ∀ t ∈ f.support, s k ≤ t k)
+    (hf : f.IsHomogeneous m) {s : Fin 2 →₀ ℕ} (hs : s ∈ f.support) (hMinKExponent : ∀ t ∈ f.support, s k ≤ t k)
     (N : ℕ) : ∀ a b : ℕ, s k ≤ b → m + N ≤ a + b + 1 + s k →
       HasBoundedBezoutRepresentation f k m N (a + b) (X i ^ a * X k ^ b) := by
   intro a
@@ -110,7 +112,7 @@ theorem bounded_bezout_of_min_exponent {i k : Fin 2} (hik : i ≠ k) {f : MvPoly
     obtain ⟨htNe, htf⟩ := Finset.mem_erase.mp ht
     have hAux := exponent_sum_eq_of_mem_support hik hf htf
     have hskLtTk : s k < t k := by
-      refine lt_of_le_of_ne (hBelowFind t htf) fun h => htNe (binary_finsupp_ext hik ?_ h.symm)
+      refine lt_of_le_of_ne (hMinKExponent t htf) fun h => htNe (binary_finsupp_ext hik ?_ h.symm)
       omega
     have hab' : a - s i + t i + (b - s k + t k) = a + b := by omega
     have key := ih (a - s i + t i) (by omega) (b - s k + t k) (by omega) (by omega)
@@ -121,18 +123,18 @@ theorem binary_homogeneous_bezout : BinaryHomogeneousBezout := by
   have e1 : (X 1 : MvPolynomial (Fin 2) K) ^ (2 * H) = X 1 ^ (H + δ) * X 1 ^ (H - δ) := by
     rw [← pow_add]; congr 1; omega
   constructor
-  · obtain ⟨s, hs, hBelowFind⟩ := exists_min_exponent_in_support hh 1
+  · obtain ⟨s, hs, hMinKExponent⟩ := exists_min_exponent_in_support hh 1
     have hsum := exponent_sum_eq_of_mem_support (by decide : (0 : Fin 2) ≠ 1) hhom hs
-    obtain ⟨u, v, huv, hu, hWitness⟩ := bounded_bezout_of_min_exponent (by decide : (0 : Fin 2) ≠ 1) hhom hs hBelowFind
+    obtain ⟨u, v, huv, hu, hWitness⟩ := bounded_bezout_of_min_exponent (by decide : (0 : Fin 2) ≠ 1) hhom hs hMinKExponent
       (2 * H + δ) (2 * H) (H + δ) (by omega) (by omega)
     refine ⟨u, v, hu.trans (by omega), hWitness.trans (by omega), ?_⟩
     have e2 : (X 1 : MvPolynomial (Fin 2) K) ^ (3 * H) = X 1 ^ (2 * H + δ) * X 1 ^ (H - δ) := by
       rw [← pow_add]; congr 1; omega
     rw [mul_pow, e1, e2]
     linear_combination (X 1 : MvPolynomial (Fin 2) K) ^ (H - δ) * huv
-  · obtain ⟨s, hs, hBelowFind⟩ := exists_min_exponent_in_support hh 0
+  · obtain ⟨s, hs, hMinKExponent⟩ := exists_min_exponent_in_support hh 0
     have hsum := exponent_sum_eq_of_mem_support (by decide : (1 : Fin 2) ≠ 0) hhom hs
-    obtain ⟨u, v, huv, hu, hWitness⟩ := bounded_bezout_of_min_exponent (by decide : (1 : Fin 2) ≠ 0) hhom hs hBelowFind
+    obtain ⟨u, v, huv, hu, hWitness⟩ := bounded_bezout_of_min_exponent (by decide : (1 : Fin 2) ≠ 0) hhom hs hMinKExponent
       (3 * H) (H + δ) (2 * H) (by omega) (by omega)
     refine ⟨u, X 1 ^ (H - δ) * v, hu.trans (by omega),
       (totalDegree_mul _ _).trans (by rw [totalDegree_X_pow]; omega), ?_⟩
