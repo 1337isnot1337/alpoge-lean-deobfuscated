@@ -89,7 +89,11 @@ After division by $d=[F:\mathbb Q]$, each of the two sums of pole orders and zer
 
 **The exceptional discriminant bound.** [`exceptional_j_discriminant_bound`](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L330-L379) (`P.M37077 325–374`) proves $D\le5T+12\log6$ when $c_4$ or $c_6$ vanishes. The local bound is $m_v\le5f_v+12\operatorname{ord}_v6$ ([lines 269–272](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L269-L272)).
 
-When $m_v>0$ in this case, the conductor exponent is $2$. A model with controlled discriminant order then bounds $m_v$.
+That bound is [`exceptional_minDiscOrd_le`](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L269-L281). If $m_v=0$ there is nothing to prove ([lines 273–276](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L273-L276)). Otherwise the conductor exponent is $2$, and a model whose discriminant has order at most $10+12\operatorname{ord}_v6$ bounds $m_v$, because $m_v$ is the least such order over integral models ([lines 277–281](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L277-L281)).
+
+The conductor exponent is $2$ by [`exceptional_condExp_eq_two`](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L232-L267). Exponent $1$ would need a model whose discriminant has order exactly $m_v$ and whose $c_4$ is a unit ([lines 234–240](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L234-L240)). If $c_4=0$, every model has $c_4=0$, which is not a unit ([lines 243–245](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L243-L245)). If $c_6=0$, the model satisfies $1728\Delta=c_4^3$, so a unit $c_4$ gives $\operatorname{ord}_v\Delta=-\operatorname{ord}_v1728\le0$, while that order is $m_v>0$ ([lines 246–267](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L246-L267)).
+
+The model comes from [`exists_exceptional_model_order_le`](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L113-L224). Put $W$ in short normal form, so that $c_4=-48a_4$, $c_6=-864a_6$ and $\Delta=-16(4a_4^3+27a_6^2)$, and fix a uniformizer $\pi$ ([lines 119–135](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L119-L135)). If $c_4=0$, then $a_4=0$ and $a_6\ne0$ ([lines 147–154](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L147-L154)). Scaling by $\pi^k$ with $k=\lfloor\operatorname{ord}_va_6/6\rfloor$ leaves $\operatorname{ord}_va_6$ between $0$ and $5$, and the discriminant becomes $-432a_6^2$ ([lines 155–171](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L155-L171)). Its order is $\operatorname{ord}_v432+2\operatorname{ord}_va_6\le12\operatorname{ord}_v6+10$, because $432$ divides $6^{12}$ ([lines 172–178](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L172-L178)). The other coefficients are zero, so the scaled model is integral ([lines 179–185](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L179-L185)). If $c_6=0$, the same steps with $a_4$, $k=\lfloor\operatorname{ord}_va_4/4\rfloor$, $\Delta=-64a_4^3$ and $64\mid6^{12}$ give order at most $12\operatorname{ord}_v6+9$ ([lines 186–224](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L186-L224)).
 
 The proof multiplies the local bound by $\log Nv$ and sums. The weighted sum of $\operatorname{ord}_v6$ is $d\log6$ ([line 349](../Edition/P/Consequences/E/ExceptionalJDiscriminantEstimate.lean#L349)). Dividing by $d$ gives the stated bound.
 
@@ -104,7 +108,7 @@ Places with $f_v\ne0$ lie among places with $m_v\ne0$, so the conductor sum is f
 
 This is where the correction $4\operatorname{ord}_v6$ comes from. At places above 2 and 3 the factor $6$ in $u=\rho/6$ costs valuation, so the rescaling cannot rule out $t\le\operatorname{ord}_v6$.
 
-The other helpers below these proofs stay cited by statement. They are the local order bounds, the height sums over places, and the exceptional model construction.
+The other helpers below these proofs stay cited by statement. They are the local order bounds and the height sums over places.
 
 `P.M14037 377–439, 482–538` combines the estimates. In the first case, summing the local inequality gives $G+R(x)\le A+B+T+4\log 6$. Since $G\ge0$, adding $G$ to the abc estimate and inserting the bound on $A+B$ yields
 
