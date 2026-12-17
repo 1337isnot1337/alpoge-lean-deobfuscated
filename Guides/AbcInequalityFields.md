@@ -1137,10 +1137,46 @@ The presentation tuple appends the four blocks: $s^c$, then $s'$, then the resid
 That is $5\ell+3$ generators, at most $7\ell$ since $\ell\ge2$.
 Every generator has house at most $e^{200\ell X}$ ([lines 425–447](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L425-L447)).
 A cited assembly lemma then reduces the presentation clauses to one approximation obligation, with the integer kernel input passed to it ([lines 452–453](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L452-L453)).
-Given approximation data, a cited lemma produces $h$ matching the trace data.
+Given approximation data, a lemma traced below produces $h$ matching the trace data.
 The omitted generator $s'$ puts $h$ in the set that $a$ controls.
 For each $x\in\mathcal O_F$, the residue and decomposition blocks give an integer within $1/4$ of $\mathrm{Tr}(hx)$ by the total error estimate. Since this holds for every $x$, the traces are integral ([lines 454–490](../Edition/P/NumberFields/A/ApproximationParameterEstimates.lean#L454-L490)).
-The scale bounds and the approximation lemmas in this last step are used at their statements.
+The scale bounds and the assembly lemma are used at their statements.
+The four approximation lemmas of this last step are traced next.
+Throughout, $b'_i$ is the trace dual of the frame values $v_i$, the value of the frame coefficients $c_i$, with $\mathrm{house}(b'_i)G\le4$ and $|c_{iJ}|\le2G$.
+Since $\mathrm{Tr}(b'_iv_j)$ is $1$ for $i=j$ and $0$ otherwise, every $z$ is $\sum_i\mathrm{Tr}(b'_iz)\,v_i$ and also $\sum_i\mathrm{Tr}(zv_i)\,b'_i$ ([lines 31–52](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L31-L52)).
+Also $|\mathrm{Tr}(z)|\le d\,\mathrm{house}(z)$ ([lines 19–29](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L19-L29)).
+
+**Matching the trace data.**
+It is [`exists_trace_approx_of_linear`](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L67-L134).
+The data are a rational linear map $Y$ and integers $\xi_J$ within $\eta$ of $Y$ at each squarefree monomial.
+Set $n_i=\sum_Jc_{iJ}\xi_J$ over the frame monomials, and $h=\sum_in_ib'_i$, which pairs integrally with the frame ([lines 77–79](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L77-L79)).
+Then $|Y(v_i)-n_i|\le2^a\cdot2G\eta$, by expanding $v_i$ in monomials ([lines 80–96](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L80-L96)).
+Expanding $x$ in the frame turns $Y(x)-\mathrm{Tr}(hx)$ into $\sum_i\mathrm{Tr}(b'_ix)\,(Y(v_i)-n_i)$ ([lines 97–114](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L97-L114)).
+Each term is at most $d\cdot(4/G)\,\mathrm{house}(x)\cdot2^a2G\eta$, so the error is at most $8d^22^a\eta\,\mathrm{house}(x)$ ([lines 115–134](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L115-L134)).
+
+**The omitted generator.**
+It is [`approx_mul_omitted_generator`](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L231-L310).
+Here $s'$ is a generator outside the frame block, and $h$ satisfies $|Y(x)-\mathrm{Tr}(hx)|\le\eta C\,\mathrm{house}(x)$.
+Set $m_i=\sum_Jc_{iJ}\xi_{J\cup\{s'\}}$ and $g=\sum_im_ib'_i$, which pairs integrally with the frame ([lines 243–245](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L243-L245), [lines 217–220](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L217-L220)).
+A frame monomial times $s'$ is again a squarefree monomial of the presentation, so $|Y(s'v_i)-m_i|\le2^a\cdot2G\eta$ ([lines 246–269](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L246-L269)).
+With the hypothesis on $h$ at $x=s'v_i$, the trace $\mathrm{Tr}(s'hv_i)$ is within $2G\eta(2^a+C\,\mathrm{house}(s'))$ of $m_i$ ([lines 270–286](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L270-L286)).
+Expanding $s'h-g$ in the dual basis and using $\mathrm{house}(b'_i)\le4/G$ puts $s'h$ within $8d\eta(2^a+C\,\mathrm{house}(s'))$ of $g$ ([lines 287–310](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L287-L310)).
+
+**Near-integral traces.**
+It is [`near_integral_trace_of_bounds`](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L332-L501).
+Fix $x\in\mathcal O_F$, set $q_i=\mathrm{Tr}(b'_ix)$, and let $x'=x-\sum_i\lfloor q_i\rfloor v_i$, so $x'=\sum_i\{q_i\}v_i$ has house at most $d\cdot2G$ ([lines 361–387](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L361-L387)).
+Since $h$ pairs integrally with the frame, $\mathrm{Tr}(hx)$ is an integer plus $\mathrm{Tr}(hx')$ ([lines 388–399](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L388-L399)).
+The residue block writes $x'=v+az$ with $v$ a bounded value of residue generators, and the decomposition block writes $az=\sum_iw_iv_i+az_1$ with $z_1$ small ([lines 400–443](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L400-L443)).
+The value $v$ and the products $w_iv_i$ are integer combinations of squarefree monomials, because the decomposition block is disjoint from the frame block.
+So their traces against $h$ are within the coefficient sum times $\eta$ of integers ([lines 197–215](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L197-L215), [lines 446–451](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L446-L451)).
+For the last piece, $ah$ is within $\varepsilon$ of some $\delta$ with integral traces, so $\mathrm{Tr}(ahz_1)$ is within $d\varepsilon\,\mathrm{house}(z_1)$ of the integer $\mathrm{Tr}(\delta z_1)$ ([lines 444–457](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L444-L457)).
+Adding the three errors gives the bound ([lines 458–501](../Edition/P/NumberFields/B/BoundedPresentationDuplicateExcerpt.lean#L458-L501)).
+
+**Integral traces.**
+It is [`dual_of_near_integral_trace`](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L140-L195).
+Write $t(y)=\mathrm{Tr}(hy)$, within $1/4$ of an integer for every $y\in\mathcal O_F$ ([lines 143–146](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L143-L146)).
+Since $t(2y)=2t(y)$, the nearest integer to $2t(y)$ is twice the nearest integer to $t(y)$ ([lines 147–153](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L147-L153)).
+Induction then puts $t(y)$ within $1/(4\cdot2^n)$ of its nearest integer for every $n$, so $t(y)$ is an integer ([lines 154–195](../Edition/P/NumberFields/T/TraceDualApproximation.lean#L154-L195)).
 
 #### Squarefree remainder at infinite places
 
