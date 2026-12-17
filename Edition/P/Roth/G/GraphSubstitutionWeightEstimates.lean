@@ -1,6 +1,7 @@
 /- Reading edition
-Combines weighted homogeneity of the graph relation with substitution estimates to control
-upper weights and retain a lower bound on the value variable’s weight.
+Proves substitution weight bounds for the graph relation. Two upper weight bounds and
+one lower weight bound are retained under substitution, using weighted homogeneity of
+the relation and exact weights for its Witt coefficients.
 -/
 
 module
@@ -16,14 +17,14 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section Degrees
 variable {p : ℕ} [Fact p.Prime] {ι ι' : Type} {dep : ι → ℕ} {depPrime : ι' → ℕ} {K : Type} [CommRing K]
 
-theorem index_weight_eq_sum_support4 (ω : ι → ℝ) (a : WittMultiIndex dep) :
+theorem index_weight_eq_sum_support (ω : ι → ℝ) (a : WittMultiIndex dep) :
     indexWeight p ω a = ∑ v ∈ a.support, (a v : ℝ) * (ω v.1.1 * coordWeight p v) := by
   simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, nsmul_eq_mul]
 
 theorem indexWeight_le_of_zero_weight {ν ω ω' : ι → ℝ} (hν : ∀ l, 0 ≤ ν l) (h : ∀ l, ν l = 0 → ω l ≤ ω' l)
     {a : WittMultiIndex dep} (ha : indexWeight p ν a = 0) : indexWeight p ω a ≤ indexWeight p ω' a := by
-  rw [index_weight_eq_sum_support4] at ha
-  rw [index_weight_eq_sum_support4, index_weight_eq_sum_support4]
+  rw [index_weight_eq_sum_support] at ha
+  rw [index_weight_eq_sum_support, index_weight_eq_sum_support]
   have hz := (Finset.sum_eq_zero_iff_of_nonneg fun v _ =>
     mul_nonneg (Nat.cast_nonneg (a v)) (mul_nonneg (hν v.1.1) (coord_weight_pos (p := p) v).le)).1 ha
   refine Finset.sum_le_sum fun v hWitness => ?_
@@ -37,7 +38,7 @@ theorem indexWeight_le_of_zero_weight {ν ω ω' : ι → ℝ} (hν : ∀ l, 0 �
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (h _ h0) (coord_weight_pos (p := p) v).le) hav.le
 
 theorem indexWeight_scale (c : ℝ) (ω : ι → ℝ) (a : WittMultiIndex dep) : indexWeight p (fun l => c * ω l) a = c * indexWeight p ω a := by
-  rw [index_weight_eq_sum_support4, index_weight_eq_sum_support4, Finset.mul_sum]
+  rw [index_weight_eq_sum_support, index_weight_eq_sum_support, Finset.mul_sum]
   exact Finset.sum_congr rfl fun v _ => by ring
 
 theorem X_mem_weightAtMost2 {ω : ι → ℝ} {v : CoordIndex dep} {γ : ℝ} (h : ω v.1.1 * coordWeight p v ≤ γ) :
@@ -58,11 +59,11 @@ theorem X_mem_weightAtLeast {ω : ι → ℝ} {v : CoordIndex dep} {γ : ℝ} (h
     rw [this, indexWeight, Finsupp.weight_single, one_smul]
     exact h
 
-theorem aeval_mem_weight_at_most3 {ω : ι → ℝ} {ω' : ι' → ℝ} {g : CoordIndex dep → CoordPolynomial K depPrime}
+theorem aeval_mem_weight_at_most {ω : ι → ℝ} {ω' : ι' → ℝ} {g : CoordIndex dep → CoordPolynomial K depPrime}
     (hg : ∀ v, g v ∈ weightAtMost p depPrime K ω' (ω v.1.1 * coordWeight p v)) {Q : CoordPolynomial K dep} {γ : ℝ}
     (hQ : Q ∈ weightAtMost p dep K ω γ) : aeval g Q ∈ weightAtMost p depPrime K ω' γ := by
   classical
-  have hProdMem17 : ∀ (a : WittMultiIndex dep) (s : Finset (CoordIndex dep)),
+  have hProdMem : ∀ (a : WittMultiIndex dep) (s : Finset (CoordIndex dep)),
       ∏ v ∈ s, g v ^ a v ∈ weightAtMost p depPrime K ω' (∑ v ∈ s, (a v : ℝ) * (ω v.1.1 * coordWeight p v)) := by
     intro a s
     induction s using Finset.induction_on with
@@ -75,14 +76,14 @@ theorem aeval_mem_weight_at_most3 {ω : ι → ℝ} {ω' : ι' → ℝ} {g : Coo
   rw [aeval_monomial, ← Algebra.smul_def]
   refine Submodule.smul_mem _ _ (mem_weightAtMost_iff.2 fun b hb => ?_)
   rw [Finsupp.prod] at hb
-  exact (mem_weightAtMost_iff.1 (hProdMem17 a a.support) b hb).trans
-    ((index_weight_eq_sum_support4 ω a).symm.trans_le (mem_weightAtMost_iff.1 hQ a ha))
+  exact (mem_weightAtMost_iff.1 (hProdMem a a.support) b hb).trans
+    ((index_weight_eq_sum_support ω a).symm.trans_le (mem_weightAtMost_iff.1 hQ a ha))
 
 theorem aeval_mem_weightAtLeast {ω : ι → ℝ} {ω' : ι' → ℝ} {g : CoordIndex dep → CoordPolynomial K depPrime}
     (hg : ∀ v, g v ∈ weightAtLeast p depPrime K ω' (ω v.1.1 * coordWeight p v)) {Q : CoordPolynomial K dep} {γ : ℝ}
     (hQ : Q ∈ weightAtLeast p dep K ω γ) : aeval g Q ∈ weightAtLeast p depPrime K ω' γ := by
   classical
-  have hProdMem17 : ∀ (a : WittMultiIndex dep) (s : Finset (CoordIndex dep)),
+  have hProdMem : ∀ (a : WittMultiIndex dep) (s : Finset (CoordIndex dep)),
       ∏ v ∈ s, g v ^ a v ∈ weightAtLeast p depPrime K ω' (∑ v ∈ s, (a v : ℝ) * (ω v.1.1 * coordWeight p v)) := by
     intro a s
     induction s using Finset.induction_on with
@@ -96,7 +97,7 @@ theorem aeval_mem_weightAtLeast {ω : ι → ℝ} {ω' : ι' → ℝ} {g : Coord
   refine Submodule.smul_mem _ _ (mem_weightedDegGeOne.2 fun b hb => ?_)
   rw [Finsupp.prod] at hb
   exact (mem_weightedDegGeOne.1 hQ a ha).trans
-    ((index_weight_eq_sum_support4 ω a).trans_le (mem_weightedDegGeOne.1 (hProdMem17 a a.support) b hb))
+    ((index_weight_eq_sum_support ω a).trans_le (mem_weightedDegGeOne.1 (hProdMem a a.support) b hb))
 
 theorem indexWeight_eq_four_slot_sum {n : ℕ} (ω : Option (Fin 3) → ℝ) (a : WittMultiIndex fun _ : Option (Fin 3) => n) :
     indexWeight p ω a = ω none * ((slotDegree p a none : ℝ) * p / (p : ℝ) ^ n)
@@ -191,9 +192,9 @@ theorem graph_substitution_weight_bounds : SubstitutionWeightBound := by
   have hx0 : baseCoordIndex R 0 = Sum.inl 0 := rfl
   have hx1 : baseCoordIndex R 1 = Sum.inl 1 := rfl
   have hx2 : baseCoordIndex R 2 = Sum.inl 2 := rfl
-  have hMonomialBound : ∀ a ∈ Q.support, ∃ scaleA3 scaleB3 T1 boundT : ℝ, 0 ≤ scaleA3 ∧ 0 ≤ scaleB3 ∧ 0 ≤ T1 ∧ 0 ≤ boundT ∧
-      E = d * scaleA3 + scaleB3 + T1 + d * boundT ∧ (t : ℝ) ≤ scaleA3 + boundT ∧ scaleA3 < 1 ∧
-      ∀ ω : Option (Fin 3) → ℝ, indexWeight p ω a = ω none * scaleA3 + ω (some 0) * scaleB3 + ω (some 1) * T1 + ω (some 2) * boundT := by
+  have hMonomialBound : ∀ a ∈ Q.support, ∃ scaleA scaleB T1 scaleD : ℝ, 0 ≤ scaleA ∧ 0 ≤ scaleB ∧ 0 ≤ T1 ∧ 0 ≤ scaleD ∧
+      E = d * scaleA + scaleB + T1 + d * scaleD ∧ (t : ℝ) ≤ scaleA + scaleD ∧ scaleA < 1 ∧
+      ∀ ω : Option (Fin 3) → ℝ, indexWeight p ω a = ω none * scaleA + ω (some 0) * scaleB + ω (some 1) * T1 + ω (some 2) * scaleD := by
     intro a ha
     have hT : ∀ ω : Option (Fin 3) → ℝ, _ := fun ω => indexWeight_eq_four_slot_sum (p := p) ω a
     have h1 := mem_exactWeight_iff.1 hE a ha
@@ -212,7 +213,7 @@ theorem graph_substitution_weight_bounds : SubstitutionWeightBound := by
   rw [substitutionHom]
   refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
   ·
-    refine aeval_mem_weight_at_most3 (ω := degreeWeights d) ?_ (mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hE a ha).le)
+    refine aeval_mem_weight_at_most (ω := degreeWeights d) ?_ (mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hE a ha).le)
     rintro ⟨⟨_ | i, j⟩, hj⟩
     · refine mem_weightAtMost_iff.2 fun a ha => ?_
       obtain ⟨h1, h2⟩ := hrel j hj a ha
@@ -232,7 +233,7 @@ theorem graph_substitution_weight_bounds : SubstitutionWeightBound := by
       have a2 : (1 : ℝ) ≤ degreeWeights d (some 2) := by rw [hwSomeTwo]; exact hd'
       fin_cases i <;> first | exact hw1.ge | exact hwSomeOne.ge | exact a2
   ·
-    refine aeval_mem_weight_at_most3 (ω := fun l => (1 + s) * lam * degreeWeights d l - lam * ((1 + s) * d - M) * fiberWeights l +
+    refine aeval_mem_weight_at_most (ω := fun l => (1 + s) * lam * degreeWeights d l - lam * ((1 + s) * d - M) * fiberWeights l +
       lam * ((1 + s) * d - M) * auxOnlyWeight l) ?_ (mem_weightAtMost_iff.2 fun a ha => ?_)
     · rintro ⟨⟨_ | i, j⟩, hj⟩
       · refine mem_weightAtMost_iff.2 fun a ha => ?_
@@ -260,12 +261,12 @@ theorem graph_substitution_weight_bounds : SubstitutionWeightBound := by
         have hTauTwo : τ (baseCoordIndex R 2) ≤ (1 + s) * lam * degreeWeights d (some 2) - lam * ((1 + s) * d - M) * fiberWeights (some 2) +
             lam * ((1 + s) * d - M) * auxOnlyWeight (some 2) := by rw [hx2, hwSomeTwo, hmSomeTwo, hg3]; linarith
         fin_cases i <;> first | exact hTauZero | exact hTauOne | exact hTauTwo
-    · obtain ⟨scaleA3, scaleB3, T1, boundT, hScaleANonneg, hSizeNonneg2, hTOneNonneg, hBoundTNonneg, hValEq60, ht, h1, hT⟩ := hMonomialBound a ha
+    · obtain ⟨scaleA, scaleB, T1, scaleD, hScaleANonneg, hScaleBNonneg, hT1Nonneg, hScaleDNonneg, hEEq, ht, h1, hT⟩ := hMonomialBound a ha
       rw [hT]
       simp only [hw0, hw1, hwSomeOne, hwSomeTwo, hm0, hm1, hmSomeOne, hmSomeTwo, hg0, hg1, hg2, hg3]
       have hc : 0 ≤ lam * ((1 + s) * d - M) := mul_nonneg hLamBound (by linarith)
-      have hSlack : 0 ≤ boundT - ((t : ℝ) - 1) := by linarith
-      subst hValEq60
+      have hSlack : 0 ≤ scaleD - ((t : ℝ) - 1) := by linarith
+      subst hEEq
       nlinarith [mul_nonneg hc hSlack]
   ·
     refine aeval_mem_weightAtLeast (ω := fun l => fiberWeights l - auxOnlyWeight l) ?_ (mem_weightedDegGeOne.2 fun a ha => ?_)
@@ -280,7 +281,7 @@ theorem graph_substitution_weight_bounds : SubstitutionWeightBound := by
         have c1 : fiberWeights (some 1) - auxOnlyWeight (some 1) ≤ valueSlotWeight R (baseCoordIndex R 1) := by rw [hx1, hmSomeOne, hg2]; simp [valueSlotWeight]
         have c2 : fiberWeights (some 2) - auxOnlyWeight (some 2) ≤ valueSlotWeight R (baseCoordIndex R 2) := by rw [hx2, hmSomeTwo, hg3]; simp [valueSlotWeight]
         fin_cases i <;> first | exact c0 | exact c1 | exact c2
-    · obtain ⟨scaleA3, scaleB3, T1, boundT, hScaleANonneg, hSizeNonneg2, hTOneNonneg, hBoundTNonneg, hValEq60, ht, h1, hT⟩ := hMonomialBound a ha
+    · obtain ⟨scaleA, scaleB, T1, scaleD, hScaleANonneg, hScaleBNonneg, hT1Nonneg, hScaleDNonneg, hEEq, ht, h1, hT⟩ := hMonomialBound a ha
       rw [hT]
       simp only [hm0, hm1, hmSomeOne, hmSomeTwo, hg0, hg1, hg2, hg3]
       linarith
