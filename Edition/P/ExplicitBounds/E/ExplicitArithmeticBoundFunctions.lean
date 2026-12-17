@@ -41,12 +41,12 @@ open Complex Module
 
 variable {σ : Type} [Fintype σ]
 
-def relationDegreeBound (B : ℕ) : ℕ := (B + 1) * (B * (B ^ 2 * (B + 1) + 1) ^ B + 1)
+def relationDegreeBound2 (B : ℕ) : ℕ := (B + 1) * (B * (B ^ 2 * (B + 1) + 1) ^ B + 1)
 
-def relationMonomialCountBound (B : ℕ) : ℕ := (relationDegreeBound B + 1) ^ (B + 1)
+def relationMonomialCountBound (B : ℕ) : ℕ := (relationDegreeBound2 B + 1) ^ (B + 1)
 
 def relationCoeffBound (B : ℕ) : ℕ :=
-  (2 * (B ^ 2 * relationDegreeBound B + 2) ^ (2 * B * relationDegreeBound B) *
+  (2 * (B ^ 2 * relationDegreeBound2 B + 2) ^ (2 * B * relationDegreeBound2 B) *
     (relationMonomialCountBound B + 1)) ^ 3 ^ relationMonomialCountBound B
 
 def logHeightComparisonConstant (B : ℕ) : ℕ := relationMonomialCountBound B + relationCoeffBound B * B
