@@ -1,7 +1,15 @@
 /- Reading edition
-Expands products of theta constants as q-series in the diagonal direction, relating
-identical vanishing on Siegel space to vanishing of Fourier coefficients and to a
-prescribed vanishing order.
+Expands a single theta constant with bounded rational characteristics, and products
+of such constants, as Fourier series over integer matrices grouped by shifted Gram
+matrices, for period matrices `Ω` and `r ≠ 0`. A linear combination of products of `l`
+theta constants vanishes for every period matrix iff every grouped Fourier coefficient
+vanishes. If the coefficients with trace below `N` vanish, the combination has
+diagonal vanishing order at least `N` along `Ω + t • 1`. Diagonal vanishing orders add
+under products, and order `N` gives an exponential decay bound at imaginary lower
+bound `K ≠ 0` from a bound at `2 * K`.
+Warning: despite the namespace segment `oddChar`, no odd-characteristic hypothesis is
+used; the setting is complex and `r` is an arbitrary nonzero natural. Despite its
+name, `thetaValueVector` returns a scalar theta value, not a vector.
 -/
 
 import Mathlib.Analysis.CStarAlgebra.ContinuousMap
