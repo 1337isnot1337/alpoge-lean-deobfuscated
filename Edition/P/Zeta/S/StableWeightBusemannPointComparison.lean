@@ -1,6 +1,6 @@
 /- Reading edition
-Combines band approximation and weight stability to compare Busemann values of the same
-vector at two centers with an inverse power error.
+Combines band approximation and weight stability to compare Busemann values at two centers.
+The comparison is one-sided, with an inverse power error term.
 -/
 
 module
@@ -35,21 +35,21 @@ theorem busemann_center_change_of_stability (hH : Quantitative2.BandApproximantE
   obtain ⟨k₂, c₂, h₂⟩ := DiscretizationSteps.pairing_sub_error_le_discretized_pairing hH (k + 1)
   obtain ⟨k₃, c₃, h₃⟩ := DiscretizationSteps.b_lower_bound_add_u_partitions hH (k + 1)
   obtain ⟨k₄, c₄, h₄⟩ := DiscretizationSteps.gram_iterated_coord_bound hH (k + 1)
-  obtain ⟨kTwoAux, cFive, h₅⟩ := DiscretizationSteps.busemann_remove_aux_sum_le hH (k + 1)
-  obtain ⟨kLift, c₆, h₆⟩ := DiscretizationSteps.b_lower_bound_remove_gathered_u hH (k + 1)
-  refine ⟨k₁ + k₂ + k₃ + k₄ + kTwoAux + kLift, c₁ + c₂ + c₃ + c₄ + cFive + c₆, ?_⟩
+  obtain ⟨kRemoveAux, cRemoveAux, h₅⟩ := DiscretizationSteps.busemann_remove_aux_sum_le hH (k + 1)
+  obtain ⟨kRemoveGathered, c₆, h₆⟩ := DiscretizationSteps.b_lower_bound_remove_gathered_u hH (k + 1)
+  refine ⟨k₁ + k₂ + k₃ + k₄ + kRemoveAux + kRemoveGathered, c₁ + c₂ + c₃ + c₄ + cRemoveAux + c₆, ?_⟩
   intro E hE F hR
   have hHundredLeZ : (100 : ℝ) ≤ E.Z := E.hundred_le
-  have hInvPowSpec : ∀ k₀ : ℕ, k₀ ≤ k₁ + k₂ + k₃ + k₄ + kTwoAux + kLift → E.liftStable F.m F.r (E.Z ^ k₀)⁻¹ (E.weight3 F.v) := by
+  have hStableOfLe : ∀ k₀ : ℕ, k₀ ≤ k₁ + k₂ + k₃ + k₄ + kRemoveAux + kRemoveGathered → E.liftStable F.m F.r (E.Z ^ k₀)⁻¹ (E.weight3 F.v) := by
     intro k₀ hk₀
     refine DiscretizationSteps.mono_error hR ?_
     exact inv_anti₀ (pow_pos (by linarith) _) (pow_le_pow_right₀ (by linarith) hk₀)
-  have s₁ := h₁ E (hE.mono (by omega)) F (hInvPowSpec k₁ (by omega))
-  have s₂ := h₂ E (hE.mono (by omega)) F (hInvPowSpec k₂ (by omega))
-  have s₃ := h₃ E (hE.mono (by omega)) F (hInvPowSpec k₃ (by omega))
-  have s₄ := h₄ E (hE.mono (by omega)) F (hInvPowSpec k₄ (by omega))
-  have s₅ := h₅ E (hE.mono (by omega)) F (hInvPowSpec kTwoAux (by omega))
-  have s₆ := h₆ E (hE.mono (by omega)) F (hInvPowSpec kLift (by omega))
+  have s₁ := h₁ E (hE.mono (by omega)) F (hStableOfLe k₁ (by omega))
+  have s₂ := h₂ E (hE.mono (by omega)) F (hStableOfLe k₂ (by omega))
+  have s₃ := h₃ E (hE.mono (by omega)) F (hStableOfLe k₃ (by omega))
+  have s₄ := h₄ E (hE.mono (by omega)) F (hStableOfLe k₄ (by omega))
+  have s₅ := h₅ E (hE.mono (by omega)) F (hStableOfLe kRemoveAux (by omega))
+  have s₆ := h₆ E (hE.mono (by omega)) F (hStableOfLe kRemoveGathered (by omega))
   have hb : 0 < E.g.β := E.g.betaPos
   have hi : 0 < (E.Z ^ k)⁻¹ := inv_pos.mpr (pow_pos (by linarith) k)
   have hInvZMulSixLeOne : E.Z⁻¹ * 6 ≤ 1 := by
