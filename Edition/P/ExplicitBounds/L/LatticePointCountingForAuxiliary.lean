@@ -1,7 +1,8 @@
 /- Reading edition
-Splits Witt coordinate indices into a base index and the rest, introduces tilted weights,
-and counts exponent vectors of exact weight to compare set sizes needed for auxiliary
-polynomial existence.
+Splits Witt coordinate indices into a base index and the rest, introduces tilted weights, and
+counts exponent vectors of exact weight to compare set sizes needed for auxiliary polynomial
+existence. Names left unchanged: `firstSlotWeight_one` states that an indicator at `1` equals
+`0`, not a weight equal to one. `hEpos` binds `0 < E`, while the renamed `hePos` binds `0 < e`.
 -/
 
 import P.ExplicitBounds.A.AuxiliaryPolynomialByDimensionCount
@@ -188,9 +189,9 @@ theorem ncard_lowSlot_le (hn : 1 ≤ n) {lam : ℝ} (hLamLowerBound : 0 ≤ lam)
       {b : (Fin n ⊕ Fin (n - 1)) →₀ ℕ | Finsupp.weight (tiltedWeight p n lam) b ≤ (e : ℝ) + lam
       * ν}.ncard := by
     refine Set.ncard_le_ncard_of_injOn restrictNonbase ?_ ?_ (finite_weight_le_of_pos hw _)
-    · rintro a ⟨hFirstWeightBound, hSecondWeightBound⟩
+    · rintro a ⟨hExactWeight, hSecondWeightBound⟩
       change Finsupp.weight (tiltedWeight p n lam) (restrictNonbase a) ≤ (e : ℝ) + lam * ν
-      rw [weight_restrictNonbase hn, hFirstWeightBound]
+      rw [weight_restrictNonbase hn, hExactWeight]
       have h0 : 0 ≤ (a (baseIndex2 hn) : ℝ) * coordWeight p (baseIndex2 hn) :=
         mul_nonneg (Nat.cast_nonneg _) (coord_weight_pos (p := p) _).le
       have h2 : lam * indexWeight p firstSlotIndicator a ≤ lam * ν := mul_le_mul_of_nonneg_left hSecondWeightBound.le hLamLowerBound
@@ -201,7 +202,7 @@ theorem ncard_lowSlot_le (hn : 1 ≤ n) {lam : ℝ} (hLamLowerBound : 0 ≤ lam)
   rw [card_nonbase_index hn, prod_tiltedWeight] at h2
   refine (Nat.cast_le.2 h1).trans (h2.trans ?_)
   have hS : 0 ≤ ∑ s, tiltedWeight p n lam s := Finset.sum_nonneg fun s _ => (hw s).le
-  have hLamPos3 : 0 < 1 + lam := by linarith
+  have hOneAddLamPos : 0 < 1 + lam := by linarith
   have hP : 0 < ∏ s, coordWeight p (nonbaseIndex (n := n) s) := Finset.prod_pos fun s _ => coord_weight_pos (p := p) _
   apply div_le_div_of_nonneg_right _ (by positivity)
   exact pow_le_pow_left₀ (by linarith) (by linarith [sum_tiltedWeight_le (p := p) hn hLamLowerBound]) _
@@ -271,22 +272,22 @@ theorem count_comparison_of_params (hn : 1 ≤ n) {d e ν : ℕ} {lam : ℝ} (he
     (h : (d : ℝ) * ((e : ℝ) + lam * ν + 2 * (2 + lam)) ^ (2 * n) < (1 + lam) ^ n * (e : ℝ) ^
         (2 * n)) :
     d * (exactWeightIndicesFirstSlotLt p n e ν).ncard < (indicesOfExactWeight p n e).ncard := by
-  have hWeightEstimate := ncard_lowSlot_le (p := p) hn hLamLowerBound e ν
-  have hDegreeEstimate := ncard_exactWeight_ge (p := p) hn e he
+  have hLowSlotNcardUpper := ncard_lowSlot_le (p := p) hn hLamLowerBound e ν
+  have hExactWeightNcardLower := ncard_exactWeight_ge (p := p) hn e he
   obtain ⟨E, hE⟩ : ∃ E, E = (e : ℝ) + lam * ν + 2 * (2 + lam) := ⟨_, rfl⟩
-  rw [← hE] at h hWeightEstimate
-  have hEPos : (0 : ℝ) < e := by exact_mod_cast he
+  rw [← hE] at h hLowSlotNcardUpper
+  have hePos : (0 : ℝ) < e := by exact_mod_cast he
   have heE : (e : ℝ) ≤ E := by
     have := mul_nonneg hLamLowerBound (Nat.cast_nonneg (α := ℝ) ν)
     linarith
-  have hEpos : 0 < E := hEPos.trans_le heE
-  have hLamPos3 : 0 < 1 + lam := by linarith
+  have hEpos : 0 < E := hePos.trans_le heE
+  have hOneAddLamPos : 0 < 1 + lam := by linarith
   have hN : 2 * n = (2 * n - 1) + 1 := by omega
   have h' : (d : ℝ) * E ^ (2 * n - 1) < (1 + lam) ^ n * (e : ℝ) ^ (2 * n - 1) := by
     rw [hN, pow_succ, pow_succ] at h
     have h2 : (1 + lam) ^ n * (e : ℝ) ^ (2 * n - 1) * e ≤ (1 + lam) ^ n * (e : ℝ) ^
         (2 * n - 1) * E :=
-      mul_le_mul_of_nonneg_left heE (mul_nonneg (pow_pos hLamPos3 n).le (pow_nonneg hEPos.le _))
+      mul_le_mul_of_nonneg_left heE (mul_nonneg (pow_pos hOneAddLamPos n).le (pow_nonneg hePos.le _))
     have h3 : (d : ℝ) * E ^ (2 * n - 1) * E < (1 + lam) ^ n * (e : ℝ) ^ (2 * n - 1) * E :=
       calc (d : ℝ) * E ^ (2 * n - 1) * E = d * (E ^ (2 * n - 1) * E) := by ring
         _ < (1 + lam) ^ n * ((e : ℝ) ^ (2 * n - 1) * e) := h
@@ -304,7 +305,7 @@ theorem count_comparison_of_params (hn : 1 ≤ n) {d e ν : ℕ} {lam : ℝ} (he
     nlinarith
   have hfin : ((d * (exactWeightIndicesFirstSlotLt p n e ν).ncard : ℕ) : ℝ) < (indicesOfExactWeight p n e).ncard := by
     push_cast
-    exact (mul_le_mul_of_nonneg_left hWeightEstimate (Nat.cast_nonneg d)).trans_lt (hmid.trans_le hDegreeEstimate)
+    exact (mul_le_mul_of_nonneg_left hLowSlotNcardUpper (Nat.cast_nonneg d)).trans_lt (hmid.trans_le hExactWeightNcardLower)
   exact_mod_cast hfin
 
 end Count
