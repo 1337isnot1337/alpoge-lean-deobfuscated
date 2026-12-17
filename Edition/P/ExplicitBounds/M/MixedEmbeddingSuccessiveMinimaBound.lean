@@ -1,6 +1,9 @@
 /- Reading edition
-Represents weighted infinite-place matrices in real coordinates and combines determinant
-bounds with a permutation estimate to bound the product of successive minima.
+Represents infinite place matrices in real coordinates and scales them by place
+weights. Assuming a dominating permutation, a successive minima family, nonzero
+determinants, finite place integrality and a house bound, it bounds the normalized
+product of successive minima using determinant and lattice covolume bounds. It also
+proves each successive minimum is positive.
 -/
 
 import P.ExplicitBounds.L.LocalDeterminantsAndSuccessiveMinima
@@ -196,7 +199,7 @@ private theorem no_nonzero_point_in_permuted_box (hP : ExistsPermDominatingCoord
     n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hS : IsSuccessiveMinimaFamily A a b x lam) (z : Fin n → K) (hz : z ∈ locallyAdmissibleVectors A a) (hZNeZero4 : z ≠ 0)
-    (hEq21 : ∀ w i, Real.exp (-b w (successiveMinimaPermutation hP A b x w i)) *
+    (hBoxStrictBound : ∀ w i, Real.exp (-b w (successiveMinimaPermutation hP A b x w i)) *
       w ((A.inf w *ᵥ z) (successiveMinimaPermutation hP A b x w i)) < lam i / (n * 2 ^ n)) : False := by
   obtain ⟨hli, hk⟩ := hS
   have hn : 0 < n := Nat.pos_of_ne_zero fun h => by
@@ -260,7 +263,7 @@ private theorem no_nonzero_point_in_permuted_box (hP : ExistsPermDominatingCoord
     have hUle : ∀ i : Fin n, i ≤ m → ‖U (π i)‖ < r := by
       intro i hi
       rw [hU, scaledPlaceMatrix_mulVec_norm]
-      calc _ < lam i / (n * 2 ^ n) := hEq21 w i
+      calc _ < lam i / (n * 2 ^ n) := hBoxStrictBound w i
         _ ≤ r := div_le_div_of_nonneg_right (hmono i m hi) hc.le
     have hSumLtNR : (∑ i : Fin n, if i.val < m.val + 1 then ‖U (π i)‖ else 0) < n * r := by
       calc (∑ i : Fin n, if i.val < m.val + 1 then ‖U (π i)‖ else 0) < ∑ _i : Fin n, r := by
@@ -317,7 +320,7 @@ private theorem scaledMixedMatrix_abs_det (A : LocalFormMatrices K n) (b : Infin
   simp only [sum_neg_distrib]
 
 private theorem place_bound_of_mixed_box (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
-    (ρ : index K × Fin n → ℝ) (hEq21 : ∀ p, |(scaledMixedMatrix A b *ᵥ mixedEmbeddingCoords K n z) p| < ρ p)
+    (ρ : index K × Fin n → ℝ) (hBoxStrictBound : ∀ p, |(scaledMixedMatrix A b *ᵥ mixedEmbeddingCoords K n z) p| < ρ p)
     (w : InfinitePlace K) (j : Fin n) (c : ℝ) (hc : ∀ τ, indexPlace τ = w → ρ (τ, j) ≤ c) :
     Real.exp (-b w j) * w ((A.inf w *ᵥ z) j) < 2 * c := by
   set s := w.embedding ((A.inf w *ᵥ z) j) with hs
@@ -325,7 +328,7 @@ private theorem place_bound_of_mixed_box (A : LocalFormMatrices K n) (b : Infini
   have he := Real.exp_pos (-b w j)
   rw [hwn]
   by_cases hw : w.IsReal
-  · have h := hEq21 (Sum.inl ⟨w, hw⟩, j)
+  · have h := hBoxStrictBound (Sum.inl ⟨w, hw⟩, j)
     rw [scaledMixedMatrix_mulVec, mixedMatrixMap_embedding] at h
     have hsre : ‖s‖ = |s.re| := by
       rw [hs, ← embedding_of_isReal_apply hw, Complex.norm_real, Real.norm_eq_abs,
@@ -337,8 +340,8 @@ private theorem place_bound_of_mixed_box (A : LocalFormMatrices K n) (b : Infini
     have h0 : 0 ≤ Real.exp (-b w j) * |s.re| := mul_nonneg he.le (abs_nonneg _)
     linarith
   · have hcx := not_isReal_iff_isComplex.1 hw
-    have h0 := hEq21 (Sum.inr (⟨w, hcx⟩, 0), j)
-    have h1 := hEq21 (Sum.inr (⟨w, hcx⟩, 1), j)
+    have h0 := hBoxStrictBound (Sum.inr (⟨w, hcx⟩, 0), j)
+    have h1 := hBoxStrictBound (Sum.inr (⟨w, hcx⟩, 1), j)
     rw [scaledMixedMatrix_mulVec, mixedMatrixMap_embedding] at h0 h1
     simp only [indexPlace, indexComponent, Complex.reLm_coe, Complex.imLm_coe] at h0 h1
     simp only [Fin.isValue, if_true, one_ne_zero, if_false, Complex.reLm_coe,
@@ -384,12 +387,12 @@ theorem successive_minima_product_bound2 (hP : ExistsPermDominatingCoords) (A : 
     rw [scaledMixedMatrix, det_mul, det_diagonal]
     exact mul_ne_zero (prod_ne_zero_iff.2 fun p _ => (Real.exp_pos _).ne')
       (mixedMatrixMap_det_ne_zero A hA)
-  have hApply := prod_le_det_mul_covolume L (scaledMixedMatrix A b) hG ρ hRhoPos3 (fun y hy hEq21 => by
+  have hApply := prod_le_det_mul_covolume L (scaledMixedMatrix A b) hG ρ hRhoPos3 (fun y hy hBoxStrictBound => by
     obtain ⟨z, hZMem, rfl⟩ := hLMem y hy
     by_contra hy0
     have hZNeZero4 : z ≠ 0 := fun h => hy0 (by rw [h, map_zero])
     refine no_nonzero_point_in_permuted_box hP A a b x lam hS z hZMem hZNeZero4 fun w i => ?_
-    have h := place_bound_of_mixed_box A b z ρ hEq21 w (π w i) (lam i / c0) (fun τ hτ => by
+    have h := place_bound_of_mixed_box A b z ρ hBoxStrictBound w (π w i) (lam i / c0) (fun τ hτ => by
       simp only [hρ, hτ, Equiv.symm_apply_apply, le_refl])
     calc _ < 2 * (lam i / c0) := h
       _ = lam i / (n * 2 ^ n) := by rw [hc0]; field_simp)
@@ -398,10 +401,10 @@ theorem successive_minima_product_bound2 (hP : ExistsPermDominatingCoords) (A : 
     have h1 : ∀ τ : index K, ∏ j, ρ (τ, j) = ∏ i, lam i / c0 := fun τ =>
       Equiv.prod_comp (π (indexPlace τ)).symm (fun i => lam i / c0)
     rw [prod_congr rfl fun τ _ => h1 τ, prod_const, card_univ, card_index_eq_finrank]
-  have hCard := mixedMatrixMap_abs_det_le A hh
-  rw [Fintype.card_prod, card_index_eq_finrank, Fintype.card_fin] at hCard
+  have hDetBound := mixedMatrixMap_abs_det_le A hh
+  rw [Fintype.card_prod, card_index_eq_finrank, Fintype.card_fin] at hDetBound
   rw [hL, scaledMixedMatrix_abs_det] at hApply
-  refine hApply.trans (mul_le_mul (mul_le_mul_of_nonneg_left hCard (Real.exp_pos _).le) hLSpec
+  refine hApply.trans (mul_le_mul (mul_le_mul_of_nonneg_left hDetBound (Real.exp_pos _).le) hLSpec
     (ZLattice.covolume_pos L _).le (by positivity))
 
 end ArithBounds.SubspaceTheorem2
