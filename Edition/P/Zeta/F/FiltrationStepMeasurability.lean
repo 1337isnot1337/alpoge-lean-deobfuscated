@@ -1,7 +1,10 @@
 /- Reading edition
-Proves that a filtration's step function has measurable level sets and is eventually top
-and bottom when its range is finite, giving integrability of heights of Frobenius lifts
-along the steps.
+Proves that a filtration step function has measurable level sets. With finite range it
+is top far enough to the left and bottom far enough to the right, and composing it with
+any real function is measurable. The height of the Frobenius lift along the steps is
+integrable when the stated volume is zero.
+Warning: `hPointValueZero` is the volume being zero, not a point value. Suffixes in
+shared names such as `Filtration2` and `volume3` carry no meaning.
 -/
 
 module
