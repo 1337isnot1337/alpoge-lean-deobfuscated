@@ -119,10 +119,10 @@ theorem reduced_pair_eq_boxAdd_and_gram_zero {Γ Δ : Type} [Fintype Γ] [Fintyp
   have hL : Loc Z := hU.1
   have hL' : Loc Z' := hU'.1
   obtain ⟨hPartitionLeft, hPartitionRight⟩ := partitionElement_pair_of_indep (W := h.W) hI
-  obtain ⟨u', hu', hOpposite, -, hGradingCancels⟩ := OppositePartitionExistence.exists_grading_with_upperTails (h := h) hDataZ 1
-  rw [one_smul] at hOpposite hGradingCancels
+  obtain ⟨u', hu', hOpposite, -, hFixedPolarCancels⟩ := OppositePartitionExistence.exists_grading_with_upperTails (h := h) hDataZ 1
+  rw [one_smul] at hOpposite hFixedPolarCancels
   have hy : Filtration2.CancelsOnSteps (partitionValue h.W Z) u' (partitionValue h.W Z') :=
-    hGradingCancels _ (Quantitative2.InAdaptedPathRange.outputNode (Quantitative2.partition_element_output hL')) (partitionElement_fixedByStabilizer hL')
+    hFixedPolarCancels _ (Quantitative2.InAdaptedPathRange.outputNode (Quantitative2.partition_element_output hL')) (partitionElement_fixedByStabilizer hL')
   obtain ⟨-, hip, hReduceBoxAdd⟩ := OppositeReductionProperties.reduce_preserves_cancel_gram_box S (Quantitative2.partition_element_output hL) hu' hOpposite hy
   refine ⟨?_, ?_⟩
   · show S.reduce2 (partitionValue h.W (pair2 Z Z')) = S.reduce2 (partitionValue h.W Z) ⊞₂ S.reduce2 (partitionValue h.W Z')
@@ -142,9 +142,9 @@ theorem gram_reduced_eq_entropy {Γ Δ : Type} [Fintype Γ] {Z : SampleDomain �
       refine ⟨⟨q.1, Prod.ext rfl rfl⟩, fun x => Subtype.ext (congrArg Prod.fst x.2)⟩
     rw [this, one_mul]
   have hP : Uniform2 (pair2 Z fun _ => ()) := Uniform2.comp hDataZ hUnitPairMap
-  obtain ⟨u', hu', hOpposite, hGradingCancels, -⟩ := OppositePartitionExistence.exists_grading_with_upperTails (h := h) hP 1
-  rw [one_smul] at hOpposite hGradingCancels
-  have hy : Filtration2.CancelsOnSteps (partitionValue h.W Z) u' (partitionValue h.W Z') := hGradingCancels _ ((partitionElement_fixedByStabilizer hL').mono hZ')
+  obtain ⟨u', hu', hOpposite, hInvariantCancels, -⟩ := OppositePartitionExistence.exists_grading_with_upperTails (h := h) hP 1
+  rw [one_smul] at hOpposite hInvariantCancels
+  have hy : Filtration2.CancelsOnSteps (partitionValue h.W Z) u' (partitionValue h.W Z') := hInvariantCancels _ ((partitionElement_fixedByStabilizer hL').mono hZ')
   obtain ⟨-, hip, -⟩ := OppositeReductionProperties.reduce_preserves_cancel_gram_box S (Quantitative2.partition_element_output hL) hu' hOpposite hy
   show pairing2 (S.reduce2 (partitionValue h.W Z)) (S.reduce2 (partitionValue h.W Z')) = H Z'
   rw [inner_comm, hip, inner_comm, gram_partitionElement_of_coarser hL hZ']
