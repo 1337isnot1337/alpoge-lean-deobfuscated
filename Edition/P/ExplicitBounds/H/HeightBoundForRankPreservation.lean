@@ -1,6 +1,9 @@
 /- Reading edition
-Uses a nonvanishing maximal minor and its algebraic norm to bound an exceptional integer
-outside whose prime divisors specialization preserves the matrix rank lower bound.
+Uses a nonvanishing maximal minor and its algebraic norm to bound the height of an
+exceptional integer. When that integer is nonzero in the target field, specialization
+has rank at least the original rank. Warning: the suffix in
+`norm_det_le_factorial_mul_pow3` and `abs_norm_le_house_pow_finrank3` is not a cube;
+the exponents are the matrix size and the field degree.
 -/
 
 import Mathlib
