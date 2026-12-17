@@ -64,9 +64,9 @@ theorem offset_mul_le_rpow {T τ S Λ : ℝ} (hT : 100 ≤ T) (hTauLower : 0 ≤
           Real.sqrt_le_sqrt (by rw [mul_pow, hNegThreeSixteenthsSq]; linarith)
       _ = 2 * T ^ (-(3 / 16 : ℝ)) := Real.sqrt_sq (by positivity [Real.rpow_nonneg hTPos4 (-(3 / 16 : ℝ))])
   have hMaxLambdaLeTPow : max Λ 0 ≤ T ^ (1 / 100 : ℝ) := max_le hΛ (Real.rpow_nonneg hTPos4 _)
-  have hCardNe2 : 0 ≤ hKBound6 τ S := Real.sqrt_nonneg _
+  have hKBoundNonneg : 0 ≤ hKBound6 τ S := Real.sqrt_nonneg _
   calc 4 * max Λ 0 * hKBound6 τ S ≤ 4 * T ^ (1 / 100 : ℝ) * (2 * T ^ (-(3 / 16 : ℝ))) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hMaxLambdaLeTPow (by norm_num)) hk hCardNe2
+        mul_le_mul (mul_le_mul_of_nonneg_left hMaxLambdaLeTPow (by norm_num)) hk hKBoundNonneg
           (mul_nonneg (by norm_num) (Real.rpow_nonneg hTPos4 _))
     _ = 8 * T ^ ((1 / 100 : ℝ) + -(3 / 16 : ℝ)) := by rw [Real.rpow_add hTPos]; ring
     _ ≤ 8 * T ^ (-((1 / 3 : ℝ) ^ 7)) :=
@@ -88,7 +88,7 @@ theorem radius_pos_and_inv_le (sc : InfiniteDepthScaling) (g : ExtendedGridPoint
     calc 2 / ϖ ≤ 2 / (2 / 5 * g.β) := div_le_div_of_nonneg_left (by norm_num) (by positivity) hTwoFifthsBetaLeVarpi
       _ = 5 * g.β⁻¹ := by field_simp
   have he := sc.power_bound
-  have hEntropyDropPos := sc.tPowInvPos
+  have hTPowInvPos := sc.tPowInvPos
   have h2 : sc.e / sc.T ≤ 1 / sc.T / sc.T := div_le_div_of_nonneg_right he hTPos4
   have h3 : (sc.e / sc.T) ^ 4 ≤ (1 / sc.T / sc.T) ^ 4 := pow_le_pow_left₀ (by positivity) h2 4
   have h4 : 5 * (1 / sc.T / sc.T) ^ 4 ≤ (sc.T ^ 7)⁻¹ := by
@@ -101,7 +101,7 @@ theorem radius_pos_and_inv_le (sc : InfiniteDepthScaling) (g : ExtendedGridPoint
     rw [show (sc.T ^ 7)⁻¹ = sc.T ^ (-(7 : ℝ)) by
       rw [Real.rpow_neg hTPos4, show (7 : ℝ) = ((7 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]]
     exact Real.rpow_le_rpow_of_exponent_le hOneLeT5 (by norm_num)
-  have hScaleEstimate := sc.tauBound2
+  have hTauBound := sc.tauBound2
   linarith
 
 end CoreAssembly2
@@ -142,11 +142,11 @@ theorem controlled_approx_core : ∀ c₀ ce : ℕ, ∃ C₀ : ℕ, ∀ (C c : �
   intro c₀ ce
   obtain ⟨C₁, hC₁⟩ := controlled_approx_of_wide_scale c₀ ce
   refine ⟨2 * C₁ + 100, ?_⟩
-  intro C c hC hc w sc g hBalance hValid hGAux hGPowLeLambda he hScaleOk ε Θ m κ hε hEpsLeOne hη hκ hm hmn hmLeTheta hKappaLe2 hInvEpsLe hParamBound hΘ hThetaAux hThetaLeT
+  intro C c hC hc w sc g hBalance hValid hGAux hGPowLeLambda he hScaleOk ε Θ m κ hε hEpsLeOne hη hκ hm hmn hmLeTheta hKappaLeTheta hInvEpsLe hParamBound hΘ hThetaAux hThetaLeT
     ϖ i₀ kl logTwoSteps hkLeLam hKTwoLower hϖ hVarpiLower hVarpiUpper N _ hNotLt2 hDataBound 𝓔 hMatrixDef hinj hBounded3 R hR1 hRLeVarpiT hControlledApprox hLiftComparison hUniformBound13 G _ _ _ q _ x ρ δ' S Λ e
     hG hS hΛ hρ hq hPairEstimate2 Rx o hzApprox hx N₁ _ hN₁ hN₁' ζ hζ
   classical
-  have h1 := hC₁ C c hC (by omega) w sc g hBalance hValid he.ge hGAux hGPowLeLambda hScaleOk ε Θ m κ hε hEpsLeOne hη hκ hm hmn hmLeTheta hKappaLe2
+  have h1 := hC₁ C c hC (by omega) w sc g hBalance hValid he.ge hGAux hGPowLeLambda hScaleOk ε Θ m κ hε hEpsLeOne hη hκ hm hmn hmLeTheta hKappaLeTheta
     hInvEpsLe hParamBound hΘ hThetaAux hThetaLeT ϖ i₀ kl logTwoSteps hkLeLam hKTwoLower hϖ hVarpiLower hVarpiUpper N hNotLt2 hDataBound 𝓔 hMatrixDef hinj hBounded3 R hR1 hRLeVarpiT hControlledApprox hLiftComparison G q x ρ
     δ' S Λ e hG hS hΛ hρ hq hPairEstimate2 Rx o hzApprox hx
   have h2 := le_of_forall_group (w := w) (N₁ := N₁) 𝓔 (truncatedSimplexFamily (w := w) 𝓔 N ϖ R) (fun α => (ζ α).toStructuralData) (5 * m : ℝ≥0)
@@ -253,7 +253,7 @@ theorem controlled_approx_core : ∀ c₀ ce : ℕ, ∃ C₀ : ℕ, ∀ (C c : �
     (by convert hSizeEstimate using 4) hM
   have hKBoundLeEightDigitSeven : 4 * max Λ 0 * hKBound6 tau S ≤ 8 * PrimePowerApproximation.lowDigitSum sc 7 := offset_mul_le_rpow hT hTauNonneg5 hTauLeTwoDivT hS hΛ
   refine TransferCertificate.le_mono_error2 h3 ?_
-  have hCardNe2 : 0 ≤ hKBound6 tau S := Real.sqrt_nonneg _
+  have hKBoundNonneg : 0 ≤ hKBound6 tau S := Real.sqrt_nonneg _
   have f2 : √(Fintype.card G : ℝ) * PrimePowerApproximation.lowDigitSum sc 7 ≤ PrimePowerApproximation.lowDigitSum sc 7 * P :=
     (mul_le_mul_of_nonneg_right hSqrtCardGLeP hDigitSevenNonneg).trans_eq (mul_comm _ _)
   have hELeEMulP : e ≤ e * P := le_mul_of_one_le_right he0 hP1
