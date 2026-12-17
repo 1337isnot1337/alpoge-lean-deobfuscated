@@ -1,7 +1,12 @@
 /- Reading edition
-Bounds the certificate degree and enlarges the Ridout constant. This raises the required
-lower bound on log y and preserves the strict lower bound on real error times the local
-norm product.
+Defines `explicitRidoutConstant` and proves the Ridout bound with that
+constant. Enlarging the constant preserves the bound, by monotonicity.
+Polynomial bounds for the base parameter and the certificate degree show
+the earlier height bound is at most the explicit constant. A coefficient
+norm logarithm is nonnegative along the way.
+
+Name warning: `PolyBounds2` and `ImportedConstants` carry suffixes and a
+shared name. Their contents are imported, not defined here.
 -/
 
 import P.Roth.D.DiophantineConstantChainAssembly
@@ -26,7 +31,7 @@ theorem ridout_with_mono {C C' : ℕ → ℕ → ℕ} (h : ∀ d t, 2 ≤ d → 
     linarith)) hY
 
 theorem ridout_base_succ_poly_bound (d t : ℕ) : D.ImportedConstants.Poly (d + t) 30 (rothBaseParameter (chernoffDimensionParameter (d + 2) t) (d + 2) (chernoffStepParameter t) + 1) := by
-  have hLogBound28 : Nat.log 2 (d + 2) < d + 2 := Nat.lt_two_pow_self.trans_le (Nat.pow_log_le_self 2 (by omega))
+  have hLogTwoLt : Nat.log 2 (d + 2) < d + 2 := Nat.lt_two_pow_self.trans_le (Nat.pow_log_le_self 2 (by omega))
   have hd : D.ImportedConstants.Poly (d + t) 1 d := by rw [D.ImportedConstants.Poly, pow_one]; omega
   have ht : D.ImportedConstants.Poly (d + t) 1 t := by rw [D.ImportedConstants.Poly, pow_one]; omega
   have hl : D.ImportedConstants.Poly (d + t) 1 (Nat.log 2 (d + 2)) := by rw [D.ImportedConstants.Poly, pow_one]; omega
@@ -62,7 +67,7 @@ theorem certificate_degree_poly_bound (d t : ℕ) : D.ImportedConstants.Poly ((d
     (Nat.pow_le_pow_left (by omega) _)
 
 theorem default_ridout_const_le_explicit (d t : ℕ) : ridoutHeightBound (truncatedCountHeightBound PolyBounds2.exponentialBound) d t ≤ explicitRidoutConstant d t := by
-  have hLogBound28 : Nat.log 2 (d + 2) < d + 2 := Nat.lt_two_pow_self.trans_le (Nat.pow_log_le_self 2 (by omega))
+  have hLogTwoLt : Nat.log 2 (d + 2) < d + 2 := Nat.lt_two_pow_self.trans_le (Nat.pow_log_le_self 2 (by omega))
   have hz : d + t + 2 ≤ (d + t + 2) ^ (2 * d + 4) ^ (24 * (t + 1) ^ 2 + 2) :=
     (pow_one (d + t + 2)).symm.le.trans (Nat.pow_le_pow_right (by omega) (Nat.one_le_iff_ne_zero.2 (pow_ne_zero _ (by omega))))
   have hBoundDT := certificate_degree_poly_bound d t
