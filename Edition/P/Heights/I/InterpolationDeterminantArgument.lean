@@ -1,7 +1,12 @@
 /- Reading edition
 Develops spans of degree e monomials in point coordinates, closure under products, and a
 nonzero-product property derived from primality of vanishing. Also proves numerical
-inequalities and a matrix factorization used for interpolation.
+inequalities and a matrix identity used for interpolation, relating evaluation
+matrices through a diagonal matrix of coordinate ratios.
+Warning: `fin` derives a contradiction from a logarithmic bound. It proves no
+finiteness. `pairing5` bounds products above and below by powers. It defines no
+pairing. `hGramZero2` shows a coordinate difference function is nonzero. It
+computes no Gram matrix.
 -/
 
 import Mathlib
@@ -220,7 +225,7 @@ theorem mul_pow_mem_and_ne_zero (d : spanProductsNonzero y) {a : ℕ} {η θ : Z
   rw [Finset.prod_const, Finset.card_range, mul_one] at this
   exact ⟨this.1, fun a b => this.2 a fun _ => b⟩
 
-theorem exists_matrices_for_eval_ratio_pow [Finite ι] (d : spanProductsNonzero y) {k m r : ℕ} (f : Fin r → Z → K) (B : Set Z) {ξ θ : Z → K} (hξ : ξ ∈ homogeneousMonomialSpan 1 y) (hθ : θ ∈ homogeneousMonomialSpan 1 y) (hThetaNe5 : θ ≠ 0)
+theorem exists_matrices_for_eval_ratio_pow [Finite ι] (d : spanProductsNonzero y) {k m r : ℕ} (f : Fin r → Z → K) (B : Set Z) {ξ θ : Z → K} (hξ : ξ ∈ homogeneousMonomialSpan 1 y) (hθ : θ ∈ homogeneousMonomialSpan 1 y) (hThetaNe : θ ≠ 0)
     (sp : ∀ g ∈ homogeneousMonomialSpan (k + m) y, ∃ c : Fin r → K, ∀ w ∈ B, g w = ∑ l, c l * f l w) (gen : ∀ g ∈ homogeneousMonomialSpan (k + m) y, (∀ w ∈ B, g w = 0) → g = 0) :
     ∃ S T : Matrix (Fin r) (Fin (finrank K (homogeneousMonomialSpan k y))) K, Function.Injective T.mulVec ∧ ∀ z : Fin r → Z, (∀ i, z i ∈ B ∧ θ (z i) ≠ 0) →
       (of fun i l => f l (z i)) * S = diagonal (fun i => (ξ (z i) / θ (z i)) ^ m) * (of fun i l => f l (z i)) * T := by
@@ -230,7 +235,7 @@ theorem exists_matrices_for_eval_ratio_pow [Finite ι] (d : spanProductsNonzero 
   choose T hT using fun l => sp _ (mul_pow_mem_and_ne_zero d (η l).2 hθ m).1
   refine ⟨(of S)ᵀ, (of T)ᵀ, (injective_iff_map_eq_zero (of T)ᵀ.mulVecLin).2 fun u hu => ?_, fun z hz => ?_⟩
   · have p := mul_pow_mem_and_ne_zero d (∑ l, u l • η l).2 hθ m
-    refine funext (Fintype.linearIndependent_iff.1 η.linearIndependent u (Subtype.ext (by_contra fun n => p.2 n hThetaNe5 (gen _ p.1 fun w hw => ?_))))
+    refine funext (Fintype.linearIndependent_iff.1 η.linearIndependent u (Subtype.ext (by_contra fun n => p.2 n hThetaNe (gen _ p.1 fun w hw => ?_))))
     have e : ∀ q, ∑ l, T l q * u l = 0 := congrFun hu
     have : ∑ l, u l * ((η l : Z → K) * θ ^ m) w = ∑ q, (∑ l, T l q * u l) * f q w := by
       simp only [hT _ w hw, Finset.mul_sum, Finset.sum_mul]
