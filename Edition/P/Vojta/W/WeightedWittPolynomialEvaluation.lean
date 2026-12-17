@@ -221,7 +221,7 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
   obtain ⟨u₀, hu0Def⟩ : ∃ u₀ : Fin N → Ω, u₀ = fun i => (v i)⁻¹ := ⟨_, rfl⟩
   have hvu : v * u₀ = 1 := funext fun i => by
     simp only [Pi.mul_apply, Pi.one_apply, hu0Def]; exact mul_inv_cancel₀ (hvNe i)
-  have hWittLemma2 : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
+  have hGCoeffBound : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
       (∀ l, WittWeightBound p K n F ((1 : ℕ) : ℝ) (diagonalWittMap (x l))) →
         ∀ m, WittWeightBound p K n F ((1 : ℕ) : ℝ) ((g.map diagonalWittMap).coeff m) := by
     intro ι F hF m
@@ -233,24 +233,24 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
       rw [hm, h1, map_one]
       simpa using weightedSpanBound_intCast2 (K := K)   (n := n) (x := F) hL 1 1
     · rw [coeff_eq_zero_of_natDegree_lt (hDegG ▸ hm), map_zero]; exact weightedSpanBound_zero _
-  have hWittLemma : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
+  have hDerivCoeffBound : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
       (∀ l, WittWeightBound p K n F ((1 : ℕ) : ℝ) (diagonalWittMap (x l))) →
         ∀ m, WittWeightBound p K n F ((1 : ℕ) : ℝ) (((derivative g).map diagonalWittMap).coeff m) := by
     intro ι F hF m
     rw [← derivative_map, coeff_derivative]
     have h1 : WittWeightBound p K n F ((0 : ℕ) : ℝ) ((m : WittVector p (Fin N → Ω)) + 1) := by
       simpa using weightedSpanBound_intCast2 (K := K) (n := n) (x := F) hL 0 (m + 1)
-    simpa using weightedSpanBound_mul hL (hWittLemma2 F hF (m + 1)) h1
+    simpa using weightedSpanBound_mul hL (hGCoeffBound F hF (m + 1)) h1
   have hDegMap : (g.map (diagonalWittMap (N := N))).natDegree ≤ N := natDegree_map_le.trans hDegG.le
   have hDegDerivMap : ((derivative g).map (diagonalWittMap (N := N))).natDegree ≤ N :=
     natDegree_map_le.trans
       ((natDegree_derivative_le g).trans (by rw [hDegG]; exact Nat.sub_le N 1))
-  have hWittLemma3 : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
+  have hDerivEvalBound : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
       WittWeightBound p K n F ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) →
         (∀ l, WittWeightBound p K n F ((1 : ℕ) : ℝ) (diagonalWittMap (x l))) →
           WittWeightBound p K n F ((N + 1) * 1 : ℕ)
             (((derivative g).map diagonalWittMap).eval (WittVector.teichmuller p e)) :=
-    fun F hFBound hF => weightedSpanBound_eval hL _ _ (hWittLemma F hF) hFBound hDegDerivMap
+    fun F hFBound hF => weightedSpanBound_eval hL _ _ (hDerivCoeffBound F hF) hFBound hDegDerivMap
   have hCoeffD : (((derivative g).map diagonalWittMap).eval (WittVector.teichmuller p e)).coeff 0 = d :=
     funext fun i => by
       rw [coeff_apply_eq_coeff_proj2, proj_eval_map_diagonal]
@@ -272,13 +272,13 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
   have hDiag : ∀ l, WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (diagonalWittMap (x l)) :=
     fun l => weightedSpanBound_generator2 hL (some (some l))
   have hv₁ : WittWeightBound p K n F₁ ((N + 2 : ℕ) : ℝ) (WittVector.teichmuller p v) := by
-    have h := weightedSpanBound_teichmuller_coeff_zero (weightedSpanBound_mul hL (hWittLemma3 F₁ hTeichESpan hDiagonalSpan) hTeichESpan)
+    have h := weightedSpanBound_teichmuller_coeff_zero (weightedSpanBound_mul hL (hDerivEvalBound F₁ hTeichESpan hDiagonalSpan) hTeichESpan)
     rw [hΛ] at h
     exact weightedSpanBound_mono2 hL h (by omega)
   set derivEval := ((derivative g).map diagonalWittMap).eval (WittVector.teichmuller p e) *
     WittVector.teichmuller p u₀ with hIndicator
   have hI : WittWeightBound p K n F₂ ((N + 2 : ℕ) : ℝ) derivEval :=
-    weightedSpanBound_mono2 hL (weightedSpanBound_mul hL (hWittLemma3 F₂ hTeich hDiag) hTeichUSpan) (by omega)
+    weightedSpanBound_mono2 hL (weightedSpanBound_mul hL (hDerivEvalBound F₂ hTeich hDiag) hTeichUSpan) (by omega)
   have hI0 : derivEval.coeff 0 = fun i => (e i)⁻¹ := by
     rw [hIndicator, WittVector.mul_coeff_zero, hCoeffD, WittVector.teichmuller_coeff_zero]
     funext i
@@ -290,7 +290,7 @@ theorem witt_evaluation_bound_of_span_laws : powerSumMembershipStep := by
     rw [coeff_apply_eq_coeff_proj2, proj_eval_map_diagonal, hEpsDef2, proj_mk_coeff2, hd]
   have hF2Bound : WittWeightBound p K n F₂ c₂ epsWitt := by
     refine hc₂ p K _ _ F₂ (g.map diagonalWittMap) epsWitt (e * u₀) hDegMap
-      (fun m => weightedSpanBound_mono2 hL (hWittLemma2 F₂ hDiag m) (by norm_num)) ?_ ?_ ?_ ?_
+      (fun m => weightedSpanBound_mono2 hL (hGCoeffBound F₂ hDiag m) (by norm_num)) ?_ ?_ ?_ ?_
     · refine ext_proj fun i => ?_
       rw [proj_eval_map_diagonal, hEpsDef2, proj_mk_coeff2, map_zero, hg, eval_prod]
       exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
