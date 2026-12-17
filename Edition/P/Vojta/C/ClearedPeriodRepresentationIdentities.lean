@@ -2,6 +2,9 @@
 Establishes cancellation identities for unit products and verifies that the explicit
 period representation obtained from Hasse derivatives satisfies the prescribed value
 conditions.
+Warning: `discriminant_estimates_le_bound` defines numerator polynomials. It states no
+estimate and no bound. `genericFiberProjection` renames variables into an option type.
+It is not a fiber projection. `base_proof` is the constructed representation, not a proof.
 -/
 
 import P.Vojta.T.TeichmullerClearingAndRootSummation
@@ -21,30 +24,30 @@ theorem cancel_common_unit_factors {d w b t β cofactor3 : S} {K : ℕ} (hD : Is
     (h : d * w ^ K * b * t * β = w ^ K * b * t * cofactor3) : d * β = cofactor3 :=
   hD.mul_left_cancel (by linear_combination d * h)
 
-theorem cancel_to_scaled_inverse_power {d w b t u Z c P : S} {K j : ℕ} (hjLeK2 : j ≤ K)
+theorem cancel_to_scaled_inverse_power {d w b t u Z c P : S} {K j : ℕ} (hjLeK : j ≤ K)
     (hD : IsUnit (d * w ^ K * b * t))
     (hu : u * w = 1) (h : d * w ^ K * b * t * Z = w ^ (K - j) * b * t * c * P) : d * Z =
         c * P * u ^ j := by
-  have hK : w ^ (K - j) * w ^ j = w ^ K := pow_sub_mul_pow w hjLeK2
+  have hK : w ^ (K - j) * w ^ j = w ^ K := pow_sub_mul_pow w hjLeK
   have hq : (u * w) ^ j = 1 := by rw [hu, one_pow]
   exact hD.mul_left_cancel (by
     linear_combination d * h - (d * b * t * c * P * w ^ (K - j)) * hq +
         (d * b * t * c * P * u ^ j) * hK)
 
-theorem cancel_to_factor_inverse_power {d w b' cofactor3 t u Z c P : S} {K j : ℕ} (hjLeK2 : j ≤ K)
+theorem cancel_to_factor_inverse_power {d w b' cofactor3 t u Z c P : S} {K j : ℕ} (hjLeK : j ≤ K)
     (hD : IsUnit (d * w ^ K * (b' * cofactor3) * t)) (hu : u * w = 1)
     (h : d * w ^ K * (b' * cofactor3) * t * Z = d * w ^ (K - j) * b' * t * c * P) : cofactor3 * Z =
         c * P * u ^ j := by
-  have hK : w ^ (K - j) * w ^ j = w ^ K := pow_sub_mul_pow w hjLeK2
+  have hK : w ^ (K - j) * w ^ j = w ^ K := pow_sub_mul_pow w hjLeK
   have hq : (u * w) ^ j = 1 := by rw [hu, one_pow]
   exact hD.mul_left_cancel (by
     linear_combination cofactor3 * h - (d * b' * cofactor3 * t * c * P * w ^ (K - j)) * hq +
         (d * b' * cofactor3 * t * c * P * u ^ j) * hK)
 
-theorem cancel_to_inverse_power {d w b t u Z g : S} {K e : ℕ} (heLeK2 : e ≤ K)
+theorem cancel_to_inverse_power {d w b t u Z g : S} {K e : ℕ} (heLeK : e ≤ K)
     (hD : IsUnit (d * w ^ K * b * t))
     (hu : u * w = 1) (h : d * w ^ K * b * t * Z = d * w ^ (K - e) * b * t * g) : Z = g * u ^ e := by
-  have hK : w ^ (K - e) * w ^ e = w ^ K := pow_sub_mul_pow w heLeK2
+  have hK : w ^ (K - e) * w ^ e = w ^ K := pow_sub_mul_pow w heLeK
   have hq : (u * w) ^ e = 1 := by rw [hu, one_pow]
   exact hD.mul_left_cancel (by
     linear_combination h - (d * b * t * g * w ^ (K - e)) * hq + (d * b * t * g * u ^ e) * hK)
@@ -220,17 +223,17 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
       simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow] at hj
       exact cancel_to_inverse_power (by unfold to_exp_poly; omega) hD' hu hj
     refine ⟨fun j => ?_, fun i j => ?_, fun j => ?_, ?_⟩
-    · have hjLt8 := j.isLt
+    · have hjLt := j.isLt
       rw [hY j]
       simp only [hasseDeriv_map, hMapEvalEq, signedHasseNumerator, map_mul, map_pow, map_neg, map_one]
       exact factor_positive_power_product (by omega)
-    · have hjLt7 := j.isLt
+    · have hjLt := j.isLt
       have hj := h (.inr (.inl (some i, j)))
       simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow, map_neg] at hj
       simp only [hasseDeriv_map, hMapEvalEq, hχ]
       rw [← neg_mul, mul_pow, ← mul_assoc]
       exact cancel_to_scaled_inverse_power (by unfold to_exp_poly; omega) hD' hu hj
-    · have hjLt7 := j.isLt
+    · have hjLt := j.isLt
       have hsplit : evalParamsVars c x (flattenedBetaProduct 𝒜) =
           evalParamsVars c x (∏ g ∈ @Finset.erase _ (Classical.decEq φ) Finset.univ f, flattenPolynomial (𝒜.β g)) *
             evalParamsVars c x (flattenPolynomial (𝒜.β f)) := by
@@ -240,18 +243,18 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
       have hj := h (.inr (.inl (none, j)))
       simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow, map_neg] at hj
       rw [hsplit] at hj
-      have hDeriv := hD'
-      rw [hsplit] at hDeriv
+      have hDenomUnit := hD'
+      rw [hsplit] at hDenomUnit
       simp only [hasseDeriv_map, hMapEvalEq]
       rw [← neg_mul, mul_pow, ← mul_assoc]
-      exact cancel_to_factor_inverse_power (by unfold to_exp_poly; omega) hDeriv hu hj
+      exact cancel_to_factor_inverse_power (by unfold to_exp_poly; omega) hDenomUnit hu hj
     · have hj := h (.inr (.inr ()))
       simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow] at hj
       have hτ : MvPolynomial.aeval (fun j => Z (.inl j)) τ =
           evalParamsVars c x (clearedSubstitution2 𝒜 τ) * (u ^ 𝒜.W.natDegree) ^ (scaledSubstitutionPolynomial 𝒜 τ).natDegree := by
         rw [eval_clearedSubstitution 𝒜 τ c x hu]
         refine congrArg (MvPolynomial.aeval · τ) (funext fun j => ?_)
-        have hjLt8 := j.isLt
+        have hjLt := j.isLt
         rw [hY j, map_mul, map_pow]
         exact raise_inverse_power hu (by omega)
       rw [hτ]
@@ -273,7 +276,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
         (signedHasseNumerator 𝒜 j * flattenedDerivative 𝒜 ^ (j : ℕ)) * u ^ 𝒜.W.natDegree =
         if (j : ℕ) + 1 = 𝒜.W.natDegree then -1 else 0 := by
       intro j
-      have hjLt8 := j.isLt
+      have hjLt := j.isLt
       split_ifs with hj
       · have h1 : 𝒜.W.natDegree - (j : ℕ) = 1 := by omega
         have hp : u ^ 𝒜.W.natDegree = u ^ (j : ℕ) * u := by
