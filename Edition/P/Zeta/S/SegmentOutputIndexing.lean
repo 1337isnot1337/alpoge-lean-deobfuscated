@@ -1,6 +1,5 @@
 /- Reading edition
-Defines a reduced β parameter min(β0/3, 1/500), an index equivalence between level-dyadic
-products and flat indices, the resulting segment outputs, and a lower shell index.
+Defines a reduced beta parameter min(beta0 / 3, 1 / 500), a segment count (segmentDegree + 1) * 2 ^ h0, an index equivalence between flat indices and level-dyadic products, the resulting segment outputs, and a lower shell index.
 -/
 
 module
