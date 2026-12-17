@@ -1,7 +1,16 @@
 /- Reading edition
-Builds rational approximations of partial sums and averages with control after reduction
-at most primes, showing the projected norm of a centered element is preserved within small
-error for most primes.
+This module proves `proj_norm_reduction_most_primes`. Assume
+`PrimePowerApproximation.isAdmissible2 sc`, `(sc.G * sc.T) ^ 280 ≤ sc.ω.Λ`, `Uniform2 X`,
+`x.mean2 = 0`, `Invariant2 X x`, `o ≤ sc.T ^ (-(1 / 2 : ℝ))`, and
+`w.PathApproximation x sc.G sc.G o`. Then
+`sc.ω.ForMostGoodPrimes (PrimePowerApproximation.lowDigitSum sc 1)` holds for the primes `P`
+at which `norm2 (fixedProj (w.A.restrictValue P x)) ≤ 4 * o + PrimePowerApproximation.lowDigitSum sc 1`.
+This is a one-sided upper bound, not preservation of the projected norm. Supporting private
+results approximate box sums and box averages by rational elements and control their
+reductions at most good primes. Warning: `hShiftLift2` binds threshold inequalities, with
+no shift and no lift. Warning: `PrimePowerApproximation.lowDigitSum` is a reciprocal power
+of `sc.T`, not a sum of digits. Warning: `hCoeffDvd` binds a defining equation, with no
+coefficient and no divisibility.
 -/
 
 module
@@ -36,7 +45,7 @@ private theorem exists_rat_approx_box_add2 (w : ZeroEstimates.Setup2) (ω : Prim
       ω.ForMostGoodPrimes ((B + B' + 2000 * S * (2 * S / δ)) / (δ ^ 2 / (8 * S) * ω.Λ)) fun P =>
         dist (w.A.restrictValue P v) (w.A.restrictValue P p ⊞₂ w.A.restrictValue P u) ≤ 9 * δ := by
   have hm := mass_sub_eq_one w.A
-  have hSizePos2 : 0 ≤ R := hp.range.radius_nonneg2 hm
+  have hSizeNonneg : 0 ≤ R := hp.range.radius_nonneg2 hm
   have hS0 : 0 < S := by linarith
   obtain ⟨y', z', hy', hz', hfin, hrange, hD, hRangeAux⟩ :=
     w.exists_box_sum_approx (x := p) (x' := u) ⟨p, hp, (dist_self p).le⟩ ⟨u, hu, (dist_self u).le⟩ hδ hS hS'
@@ -44,7 +53,7 @@ private theorem exists_rat_approx_box_add2 (w : ZeroEstimates.Setup2) (ω : Prim
   have hDegZ := Filtration2.abs_degree_sub_le_dist hm z' u
   rw [hp.mean, sub_zero] at hDegY
   rw [hu.mean, sub_zero] at hDegZ
-  have hMeanBound2 : |(y' ⊞₂ z').mean2| ≤ 4 * δ := by
+  have hMeanBound : |(y' ⊞₂ z').mean2| ≤ 4 * δ := by
     rw [Filtration2.degree_box]
     have := abs_add_le y'.mean2 z'.mean2
     linarith
@@ -89,7 +98,7 @@ private theorem partial_sum_rational_approx (w : ZeroEstimates.Setup2) (ω : Pri
     intro hj
     obtain ⟨p, hp, hd, hmo⟩ := ih (by omega)
     have hjLtN : j < N := by omega
-    have hSizePos2 : 0 ≤ R := (hu j hjLtN).range.radius_nonneg2 hm
+    have hSizeNonneg : 0 ≤ R := (hu j hjLtN).range.radius_nonneg2 hm
     have hSuccLeN : ((j : ℕ) : ℝ) + 1 ≤ N := by exact_mod_cast hjLtN
     have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
     have hS1 : j * (R + 8 * δ) + 2 * δ ≤ S := by nlinarith
@@ -155,7 +164,7 @@ private theorem exists_rat_box_average_approx_fixed_proj (w : ZeroEstimates.Setu
   set Z : SampleDomain → ℕ := fun _ => 0 with hZProp2
   have emptyLoc : Loc Z := ⟨∅, by intro x y _; rfl⟩
   have hNormLeR : norm2 v ≤ R := (hWitness.range.norm_le_of_boundedBy (mass_sub_eq_one _)).1
-  have hSizePos2 : 0 ≤ R := hWitness.range.radius_nonneg2 (mass_sub_eq_one _)
+  have hSizeNonneg : 0 ≤ R := hWitness.range.radius_nonneg2 (mass_sub_eq_one _)
   have hNPos : (0 : ℝ) < N := by exact_mod_cast hN
   have hε2 : 0 < ε / 2 := by positivity
   obtain ⟨I, hI₀, hIP⟩ := ((Lift.eventually_dist_stabilizerProj_le emptyLoc v hε2).and
@@ -223,7 +232,7 @@ private theorem exists_rat_box_average_approx_fixed_proj (w : ZeroEstimates.Setu
       (Lift.subgroupProj (Lift.finiteStabilizer Z I) (w.A.restrictValue P v)) (fixedProj (w.A.restrictValue P v))]
 
 theorem proj_norm_reduction_most_primes (hT : PrimePowerApproximation.isAdmissible2 sc) (hΛ : (sc.G * sc.T) ^ 280 ≤ sc.ω.Λ) {Γ : Type} [Fintype Γ] {X : SampleDomain → Γ} (hX : Uniform2 X) {x : w.A.M.F}
-    (hx0 : x.mean2 = 0) (hXFixed3 : Invariant2 X x) {o : ℝ} (ho : o ≤ sc.T ^ (-(1 / 2 : ℝ))) (hxR : w.PathApproximation x sc.G sc.G o) :
+    (hx0 : x.mean2 = 0) (hXFixed : Invariant2 X x) {o : ℝ} (ho : o ≤ sc.T ^ (-(1 / 2 : ℝ))) (hxR : w.PathApproximation x sc.G sc.G o) :
     sc.ω.ForMostGoodPrimes (PrimePowerApproximation.lowDigitSum sc 1) fun P => norm2 (fixedProj (w.A.restrictValue P x)) ≤ 4 * o + PrimePowerApproximation.lowDigitSum sc 1 := by
   obtain ⟨y, hy, hyx⟩ := hxR
   obtain ⟨hδ, hN, hShiftLift2, hAuxCond⟩ := ZetaTheory.FiberTransferBounds.scaling_error_budget_holds hT
