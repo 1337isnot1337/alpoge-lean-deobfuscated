@@ -1,7 +1,10 @@
 /- Reading edition
 Builds a greedy chain of subspaces with dimension k at step k and identifies it with spans
-of initial vectors. Also gives a Minkowski-type bound ∏ρ ≤ |det G|·covolume for lattices
-avoiding open boxes.
+of initial vectors. Gives mixed embedding coordinates and a permuted coordinate bound
+for complex matrices. Also gives a Minkowski-type bound ∏ρ ≤ |det G|·covolume for
+lattices avoiding open boxes. Warning: `finrank_chain_ge` proves the dimension equals k.
+`exists_short_lattice_vector2` concludes the product bound. It states no existence
+claim. `gram_det_eq` is a volume formula for a box preimage. No Gram determinant appears.
 -/
 
 import P.Roth.N.NumberFieldProjectiveHeights
@@ -100,7 +103,7 @@ namespace ArithmeticCore.Geometry3.Minkowski
 open NumberField NumberField.mixedEmbedding Matrix Finset MeasureTheory
 open scoped Classical Kronecker
 
-section AuxiliaryLemmas6
+section AuxiliaryLemmas
 
 variable (K : Type) [Field K] [NumberField K] (n : ℕ)
 
@@ -112,13 +115,13 @@ def mixedEmbeddingCoords : (Fin n → K) →+ (index K × Fin n → ℝ) where
 theorem mixed_coordinates_apply (z : Fin n → K) (p : index K × Fin n) :
     mixedEmbeddingCoords K n z p = (mixedEmbedding.stdBasis K).repr (mixedEmbedding K (z p.2)) p.1 := rfl
 
-end AuxiliaryLemmas6
+end AuxiliaryLemmas
 
-section Preliminaries8
+section Preliminaries
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-end Preliminaries8
+end Preliminaries
 
 end ArithmeticCore.Geometry3.Minkowski
 
@@ -284,10 +287,10 @@ theorem le_pow_two_mul_initial_sum {n : ℕ} (A : Fin n → ℝ) (k : ℕ)
     A j ≤ 2 ^ (j.val - k) * ∑ i : Fin n, if i.val < k then A i else 0 := by
   have hB : ∀ m, k ≤ m → m ≤ n → (∑ i : Fin n, if i.val < m then A i else 0) ≤
       2 ^ (m - k) * ∑ i : Fin n, if i.val < k then A i else 0 := by
-    intro m hMLe
-    induction m, hMLe using Nat.le_induction with
+    intro m hkLeM
+    induction m, hkLeM using Nat.le_induction with
     | base => intro _; simp
-    | succ m hMLe ih =>
+    | succ m hkLeM ih =>
       intro hmn
       have hm : m < n := by omega
       have hTruncSuccEq : ∀ i : Fin n, (if i.val < m + 1 then A i else 0) =
@@ -306,7 +309,7 @@ theorem le_pow_two_mul_initial_sum {n : ℕ} (A : Fin n → ℝ) (k : ℕ)
           (∑ i : Fin n, if i.val < m then A i else 0) + A ⟨m, hm⟩ := by
         rw [Finset.sum_congr rfl (fun i _ => hTruncSuccEq i), Finset.sum_add_distrib]
         simp
-      have h1 : A ⟨m, hm⟩ ≤ ∑ i : Fin n, if i.val < m then A i else 0 := hA ⟨m, hm⟩ hMLe
+      have h1 : A ⟨m, hm⟩ ≤ ∑ i : Fin n, if i.val < m then A i else 0 := hA ⟨m, hm⟩ hkLeM
       have h2 := ih (by omega)
       rw [hsplit, show m + 1 - k = m - k + 1 by omega, pow_succ]
       nlinarith [h1, h2]
