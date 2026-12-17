@@ -1,6 +1,12 @@
 /- Reading edition
-Defines auxiliary tower coordinates and their Witt polynomial identities, then proves
-height bounds for selected place values, natural numbers and their inverses.
+Defines frame exponent data, tower coordinate values, a scaling factor, and a Witt evaluation
+identity. It also states finite place norm, integer selection, selected place height, and natural
+number height bounds. The selected place bound and the natural number and inverse bounds are proved
+here. The finite place norm and integer selection statements are not proved here.
+The name `auxiliary_structure_of_components` is a product of three factors, not a structure. The
+name `CoordDual` is an evaluation identity, not a duality statement. The namespace name `Finite2`
+and the name `log_height_nat_cast_le_finrank_mul_log2` keep their suffixes. The second name bounds a
+multiple of `Real.log m`, not a base two logarithm.
 -/
 
 import P.Vojta.P.PeriodRepresentationModelData
