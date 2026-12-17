@@ -1,6 +1,8 @@
 /- Reading edition
 Combines subgroup closure, bounded period projections and rational torsion estimates to
 find a bounded positive multiple whose cyclic orbit has a prime vanishing ideal.
+Warning: the local name `exists_torsion_mul_eval_ne_zero` denotes the prime
+vanishing disjunction for the orbit, not a nonvanishing evaluation.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds
@@ -70,15 +72,15 @@ theorem bounded_multiple_with_prime_vanishing (slot_degree_growth_bounds : Canon
   have hImageEq : remaining_condition s.W '' standardLattice2 (8 * A.dim) = Λ := Set.ext fun z => ⟨by rintro ⟨b, hb, rfl⟩; exact (hFProp.localShiftPoint b).2 hb, fun h => by
     obtain ⟨b, rfl⟩ := ThetaVanishingIdeal.on hFProp.sg z
     exact ⟨b, (hFProp.localShiftPoint b).1 h, rfl⟩⟩
-  obtain ⟨n, C', y, N, n0, nb, ratSymp, hYCoord, radiusBound, adjointPairs, hkAddTwo⟩ := torsion_bound_of_projection_inputs _ s.e s.W s.κ s.ε s.θ s.hFinMod s.k s.fd.1
+  obtain ⟨n, C', y, N, n0, nb, hIsogenyBounded, hYCoord, hRemainingEq, adjointPairs, hkAddTwo⟩ := torsion_bound_of_projection_inputs _ s.e s.W s.κ s.ε s.θ s.hFinMod s.k s.fd.1
     (fun γ M M0 => (s.law γ M M0).imp fun _ h => ⟨h.1, h.2.1, trivial⟩) U (by rw [hImageEq]; exact u1)
   have hNLam : N *ᵥ l ∈ Λ := by
     obtain ⟨b, rfl⟩ := ThetaVanishingIdeal.on hFProp.sg l
     have hb := (hFProp.localShiftPoint b).1 hl
     obtain ⟨a, rfl⟩ := ThetaArithmetic.T.exists_rational_of_nsmul_mem_lattice (x := b) one_ne_zero (by rw [one_smul]; exact hb)
-    rw [← radiusBound]
+    rw [← hRemainingEq]
     exact (hFProp.localShiftPoint _).2 (ThetaArithmetic.T.cast_mem_lattice_iff.2 (hYCoord a (ThetaArithmetic.T.cast_mem_lattice_iff.1 hb)))
-  have e2 : ∀ a, remaining_condition s.W (withTensor ((y ∘ₗ ψ) a)) = (N * N₁) *ᵥ remaining_condition s.X.Ω (withTensor a) := fun a => by rw [← mulVec_mulVec, ← n1]; exact radiusBound _
+  have e2 : ∀ a, remaining_condition s.W (withTensor ((y ∘ₗ ψ) a)) = (N * N₁) *ᵥ remaining_condition s.X.Ω (withTensor a) := fun a => by rw [← mulVec_mulVec, ← n1]; exact hRemainingEq _
   have h2 : y ∘ₗ ψ ∈ s.Hom := ⟨⟨_, e2⟩, fun a h => hYCoord _ (hψ.2 a h)⟩
   obtain ⟨G, hG⟩ := ind K A m c s T x τ ρ periodPoints
   obtain ⟨f', i'⟩ : ∃ f', InducedByPeriodMap s ρ (y ∘ₗ ψ) f' := ⟨_, (hG _ h2).1⟩
@@ -94,7 +96,7 @@ theorem bounded_multiple_with_prime_vanishing (slot_degree_growth_bounds : Canon
   have hB := tor conjReindex _ T _ s.k _ _ x _ _ (model_bound_of_growth_and_coordinates K A m c s T x τ ρ periodPoints regularOfDiff) ((fin _ _ T s.e Λ u H ϑ x F).1 _ (ThetaVanishingIdeal.twice_eight_mul_le_ack_five slot_degree_growth_bounds _ g1))
   have ho := ThetaVanishingIdeal.addOrderOf_le_of_nsmul_mem (S := {a | Corresponds s.k (x a) ∧ IsOfFinAddOrder a}) (a := f' (up A P)) (fun j => ⟨by
     rw [← map_nsmul, ← map_nsmul]
-    exact (rat K A m c s T x τ ρ periodPoints _ h2 f' _ i' (ThetaVanishingIdeal.comp3 hFProp.sg scaleChain ratSymp) _).1, hFinOrder.nsmul⟩) hB
+    exact (rat K A m c s T x τ ρ periodPoints _ h2 f' _ i' (ThetaVanishingIdeal.comp3 hFProp.sg scaleChain hIsogenyBounded) _).1, hFinOrder.nsmul⟩) hB
   have hOrderPos := Nat.mul_pos hFinOrder.addOrderOf_pos n0
   have hNsmul := u.nsmul_mem a' (addOrderOf (f' (up A P)))
   rw [Prod.smul_mk, addOrderOf_nsmul_eq_zero] at hNsmul
