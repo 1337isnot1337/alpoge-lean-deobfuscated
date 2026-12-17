@@ -1,6 +1,7 @@
 /- Reading edition
 Defines the depth function on a base index obtained by summing the depths of all fibre
-indices above it, and the corresponding sum of gathered profiles over base indices.
+indices above it, and the cone sum over base indices of the evaluated weight level sets
+of those summed depths.
 -/
 
 module
