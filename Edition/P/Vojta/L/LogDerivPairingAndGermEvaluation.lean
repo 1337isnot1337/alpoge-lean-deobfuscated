@@ -2,6 +2,8 @@
 Proves coefficient L1-norm bounds, point-evaluation compatibility on germs, K-linearity
 and Lie-bracket expansion for logarithmic-derivative pairings and associated two-forms,
 and germ-bound closure under algebraic operations.
+Warning: `hValFormula2` is the membership hypothesis that each `v (G i)` lies in the
+local ring. It states no formula.
 -/
 
 module
@@ -207,15 +209,15 @@ theorem val_linear_combination {β : Type} [Fintype β] (e : β → ℚ) (v : β
 theorem val_det_of_mem {n : Type} [Fintype n] [DecidableEq n] (M : Matrix n n 𝒢.K)
     (h : ∀ i j, M i j ∈ 𝒢.z.A) :
     𝒢.z.val M.det = (M.map 𝒢.z.val).det := by
-  let intMatrix : Matrix n n 𝒢.z.A := Matrix.of fun i j => ⟨M i j, h i j⟩
-  have hM : M = 𝒢.z.A.subtype.mapMatrix intMatrix := by ext i j; rfl
-  have hDetEq : M.det = 𝒢.z.A.subtype intMatrix.det := by rw [hM, RingHom.map_det]
-  have hmem : 𝒢.z.A.subtype intMatrix.det ∈ 𝒢.z.A := intMatrix.det.2
-  rw [hDetEq, val_eq_phi_of_mem8 hmem, show (⟨𝒢.z.A.subtype intMatrix.det, hmem⟩ : 𝒢.z.A) = intMatrix.det from rfl,
+  let localRingMatrix : Matrix n n 𝒢.z.A := Matrix.of fun i j => ⟨M i j, h i j⟩
+  have hM : M = 𝒢.z.A.subtype.mapMatrix localRingMatrix := by ext i j; rfl
+  have hDetEq : M.det = 𝒢.z.A.subtype localRingMatrix.det := by rw [hM, RingHom.map_det]
+  have hmem : 𝒢.z.A.subtype localRingMatrix.det ∈ 𝒢.z.A := localRingMatrix.det.2
+  rw [hDetEq, val_eq_phi_of_mem8 hmem, show (⟨𝒢.z.A.subtype localRingMatrix.det, hmem⟩ : 𝒢.z.A) = localRingMatrix.det from rfl,
     RingHom.map_det]
   congr 1
   ext i j
-  simp [intMatrix, val_eq_phi_of_mem8 (h i j)]
+  simp [localRingMatrix, val_eq_phi_of_mem8 (h i j)]
 
 end Values
 
