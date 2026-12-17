@@ -1,6 +1,9 @@
 /- Reading edition
-Derives the full positivity classification from four effective inputs covering sign
-thresholds, stable thresholds, oscillating windows and critical negative searches.
+Assembles the positivity classification from four assumed effective inputs. The inputs
+cover sign thresholds, stable thresholds, oscillating windows and critical negative
+searches. The conclusion joins the class form, multiplicity bound, sign threshold, stable
+or oscillating alternative, dominant degree zero decisions, tameness and nonnegativity up
+to order five. The name `hCubeStep2` holds the critical negative input, not a cube step.
 -/
 
 import P.Roth.P.PositivityClassificationAssembly
