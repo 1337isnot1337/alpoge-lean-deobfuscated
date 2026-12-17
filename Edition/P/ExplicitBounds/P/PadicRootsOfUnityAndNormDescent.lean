@@ -1,7 +1,8 @@
 /- Reading edition
 Studies prime-to-p roots of unity in the p-adic algebraic closure, showing they have norm
 one and are mutually far apart, and uses this to show adjoined elements have norms
-realized by base field elements.
+realized by base field elements. Warning: `hGrowth` states that a root satisfies
+`ζ ^ N = 1`; it is not a growth estimate.
 -/
 
 import Mathlib.Tactic
