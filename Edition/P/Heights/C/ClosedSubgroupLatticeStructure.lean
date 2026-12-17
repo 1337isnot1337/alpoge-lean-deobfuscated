@@ -2,6 +2,9 @@
 Shows that a spanning lattice has bounded covering radius and that projections vanishing
 on the line part of a closed subgroup isolate it. Deduces structure of a closed subgroup
 containing a full lattice.
+Warning: `hInfBot` proves an isolation statement for fixed points of the projection.
+It states no infimum. `routing_lower_bound` is an upper bound on the distance from a
+point to its lattice representative, not a lower bound.
 -/
 
 import Mathlib
@@ -67,10 +70,10 @@ theorem fin (S : AddSubgroup E) (π : E →L[ℝ] E) {ε : ℝ} (hε : 0 < ε) (
     {w | w ∈ S ∧ π w = w ∧ ‖w‖ ≤ R}.Finite := by
   obtain ⟨t, -, ht, hc⟩ := finite_cover_balls_of_compact (isCompact_closedBall (0 : E) R) (half_pos hε)
   refine (ht.biUnion fun x _ => Set.Subsingleton.finite (s := {w | w ∈ S ∧ π w = w ∧ w ∈ ball x (ε / 2)}) ?_).subset ?_
-  · rintro a ⟨a1, a2, a3⟩ b ⟨hScaledLe, hTagCapacity, hFirstCardLe⟩
-    refine sub_eq_zero.1 (h _ (S.sub_mem a1 hScaledLe) (by rw [map_sub, a2, hTagCapacity]) ?_)
+  · rintro a ⟨a1, a2, a3⟩ b ⟨hBMem, hPiFix, hBBall⟩
+    refine sub_eq_zero.1 (h _ (S.sub_mem a1 hBMem) (by rw [map_sub, a2, hPiFix]) ?_)
     rw [← dist_eq_norm]
-    linarith [dist_triangle_right a b x, mem_ball.1 a3, mem_ball.1 hFirstCardLe]
+    linarith [dist_triangle_right a b x, mem_ball.1 a3, mem_ball.1 hBBall]
   · rintro w ⟨a1, a2, a3⟩
     obtain ⟨x, hx, hw⟩ := mem_iUnion₂.1 (hc (mem_closedBall_zero_iff.2 a3))
     exact mem_iUnion₂.2 ⟨x, hx, a1, a2, hw⟩
