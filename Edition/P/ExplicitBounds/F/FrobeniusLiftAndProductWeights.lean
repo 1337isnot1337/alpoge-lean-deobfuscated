@@ -77,7 +77,7 @@ theorem prod_mem_weight_at_most_sum {ι' : Type} {ω : ι → ℝ} (S : Finset �
     exact mul_mem_weightAtMost (h j (Finset.mem_insert_self j S))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-theorem pow_sub_pow_mem_mul_weight_at_most {M : Submodule K (CoordPolynomial K dep)} {x y : CoordPolynomial K dep} {c : ℝ} (hc : 0 ≤ c)
+theorem pow_sub_pow_mem_mul_weight_at_most2 {M : Submodule K (CoordPolynomial K dep)} {x y : CoordPolynomial K dep} {c : ℝ} (hc : 0 ≤ c)
     (hx : x ∈ weightAtMost p dep K 1 c) (hy : y ∈ weightAtMost p dep K 1 c) (hxy : x - y ∈ M) (E : ℕ) :
     x ^ E - y ^ E ∈ M * weightAtMost p dep K 1 (2 * E * c) := by
   have hs : ∑ i ∈ Finset.range E, x ^ i * y ^ (E - 1 - i) ∈ weightAtMost p dep K 1 (2 * E * c) := by
