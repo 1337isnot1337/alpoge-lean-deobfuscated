@@ -1,7 +1,9 @@
 /- Reading edition
-Shows that the binary coordinate-sum linear forms have unit infinite and finite place
-norms and hence zero form height, simplifying their combined height-discriminant quantity
-to one plus the log discriminant.
+The coordinate-sum coefficient tuples over a number field have entries 0 or 1. The
+homogenized vectors, with a leading 1, have unit infinite and finite place norms. Hence
+each form height and the list height are zero, and the combined height-discriminant
+identity reduces by that vanishing. The name hhNonneg2 misleads: it is the imported
+combined-quantity definition being unfolded, not a nonnegativity proof.
 -/
 
 module
