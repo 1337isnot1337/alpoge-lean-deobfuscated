@@ -65,9 +65,9 @@ theorem le_comap_of_equiv {Γ Δ Γ' Δ' : Type} [Fintype Γ] [Fintype Δ] [Fint
     simp only [hc]
     exact h2
 
-theorem le_congr_left {Γ Δ : Type} [Fintype Γ] [Fintype Δ] {act : Γ → Δ → Γ} {ξ ξAlt : StructuralData w Γ}
-    {y : StructuralData w Δ} {δ : ℝ} (hξ : ∀ A : SampleDomain → Γ, Uniform2 A → ξ.Y A = ξAlt.Y A) (h : Le act ξ y δ) :
-    Le act ξAlt y δ := by
+theorem le_congr_left {Γ Δ : Type} [Fintype Γ] [Fintype Δ] {act : Γ → Δ → Γ} {ξ xiAlt : StructuralData w Γ}
+    {y : StructuralData w Δ} {δ : ℝ} (hξ : ∀ A : SampleDomain → Γ, Uniform2 A → ξ.Y A = xiAlt.Y A) (h : Le act ξ y δ) :
+    Le act xiAlt y δ := by
   refine ⟨h.1, fun A X hPairUniform => ?_⟩
   have hA : Uniform2 A := nondegenerate_comp_balanced fst_isBalanced _ hPairUniform
   have hA' : Uniform2 (fun o => act (A o) (X o)) := nondegenerate_comp_balanced (GradedFlag.OffsetEmbeddingComparison.is_balanced_map_of_bijective_left h.1) _ hPairUniform
@@ -151,24 +151,24 @@ theorem profileComparisonData_reindex {sc : InfiniteDepthScaling} {h η : ℝ} {
       (fun o => Equiv.piCongrLeft' (fun α => ZMod (Q' α)) d (A o)) = _
     rw [hReindexEq2]
     exact StackReindexing.stack_eval_reindex d (fun i => (J' i).toRationalApproximantFamily.toStructuralData) A hA
-  · intro ζSource hG'
+  · intro zetaSource hG'
     let ζ₁ : ∀ k : σ, CellStableFamily w sc q₁ ((b k).toBoundedStep h η) := fun k =>
-      cast (congrArg (fun u => CellStableFamily w sc q₁ ((b u).toBoundedStep h η)) (d.apply_symm_apply k)) (ζSource (d.symm k))
+      cast (congrArg (fun u => CellStableFamily w sc q₁ ((b u).toBoundedStep h η)) (d.apply_symm_apply k)) (zetaSource (d.symm k))
     have hG : ∀ k, PrimePowerApproximation.CellApproximationBounds (ζ₁ k) := fun k =>
-      isGood_cast (a := b) (d.apply_symm_apply k) (ζSource (d.symm k)) (hG' (d.symm k))
+      isGood_cast (a := b) (d.apply_symm_apply k) (zetaSource (d.symm k)) (hG' (d.symm k))
     have hU := s.upper ζ₁ hG
     have hLeReindexed := le_comap_of_equiv (boxCongrLeft d q) (boxCongrLeft d q₁) (act' := liftAdd) (fun _ _ => rfl) hU
     rw [hcard]
     refine le_congr_right_of_nondegenerate (fun X hX => ?_) hLeReindexed
-    have hReindexEq2 : (fun k : σ => (ζ₁ k).toStructuralData) = fun k => (ζSource (d.symm k)).toStructuralData := by
+    have hReindexEq2 : (fun k : σ => (ζ₁ k).toStructuralData) = fun k => (zetaSource (d.symm k)).toStructuralData := by
       funext k
-      exact cast_toGraded_eq (a := b) (d.apply_symm_apply k) (ζSource (d.symm k))
-    have h2 : (StructuralData.stack fun k : σ => (ζSource (d.symm k)).toStructuralData).Y (fun o => boxCongrLeft d q₁ (X o)) =
-        (StructuralData.stack fun i : σ' => (ζSource i).toStructuralData).Y X :=
-      StackReindexing.stack_eval_reindex d (fun i => (ζSource i).toStructuralData) X hX
+      exact cast_toGraded_eq (a := b) (d.apply_symm_apply k) (zetaSource (d.symm k))
+    have h2 : (StructuralData.stack fun k : σ => (zetaSource (d.symm k)).toStructuralData).Y (fun o => boxCongrLeft d q₁ (X o)) =
+        (StructuralData.stack fun i : σ' => (zetaSource i).toStructuralData).Y X :=
+      StackReindexing.stack_eval_reindex d (fun i => (zetaSource i).toStructuralData) X hX
     show θ • partitionValue w.A.toEquivariantModel (fun o => boxCongrLeft d q₁ (X o)) ⊞₂
         c • (StructuralData.stack fun k : σ => (ζ₁ k).toStructuralData).Y (fun o => boxCongrLeft d q₁ (X o)) =
-      θ • partitionValue w.A.toEquivariantModel X ⊞₂ c • (StructuralData.stack fun α : σ' => (ζSource α).toStructuralData).Y X
+      θ • partitionValue w.A.toEquivariantModel X ⊞₂ c • (StructuralData.stack fun α : σ' => (zetaSource α).toStructuralData).Y X
     rw [hReindexEq2, h2, partitionElement_comp_equiv]
 
 end ZetaTheory.DefectVanishesOn.EquivalenceReindexing
