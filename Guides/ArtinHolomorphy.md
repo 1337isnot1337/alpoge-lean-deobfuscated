@@ -600,11 +600,11 @@ This is `w959766`. Its proof needs an additional arithmetic estimate beyond the 
 
 ### Where the positivity comes from
 
-1. **The central value.** `P.M29129 104–122` uses the trivial character of $G$ to identify $\sum_\sigma\theta_\gamma(\sigma)$ with the order of an entire function agreeing with $(s-1)\zeta_{\mathbb Q}(s)$.
-   `P.M88604 54–88` uses the nonvanishing of the Riemann zeta function at $1/2$, giving $\sum_\sigma\theta_0(\sigma)=0$.
+1. **The central value.** [`P.M29129 104–122`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L116-L134) uses the trivial character of $G$ to identify $\sum_\sigma\theta_\gamma(\sigma)$ with the order of an entire function agreeing with $(s-1)\zeta_{\mathbb Q}(s)$.
+   [`P.M88604 54–88`](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L59-L93) uses the nonvanishing of the Riemann zeta function at $1/2$, giving $\sum_\sigma\theta_0(\sigma)=0$.
    This does not say that every $F_i(1/2)$ is nonzero.
-2. **A bound involving prime powers.** `P.M86128 7–13` combines the arithmetic record `w257672` (`P.M26845 13–15`) and the additional estimate `w314569` (`P.M42831 18–23`) through `P.M92361 17–20`.
-   The result `w285283` in `P.M45704 23–53` bounds a weighted sum of correlations between $f_\tau(u-j\log p)$ and $f_{c^j\tau}(u)$.
+2. **A bound involving prime powers.** [`P.M86128 7–13`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L12-L18) combines the arithmetic record `w257672` ([`P.M26845 13–15`](../Edition/P/ZeroEstimates/F/FieldHypothesesAssembly.lean#L18-L20)) and the additional estimate `w314569` ([`P.M42831 18–23`](../Edition/P/Zeta/A/AuxiliaryStatementProof.lean#L23-L28)) through [`P.M92361 17–20`](../Edition/P/Zeta/F/FrobeniusShareLayeredCorrelation.lean#L23-L26).
+   The result `w285283` in [`P.M45704 23–53`](../Edition/P/Zeta/P/PrimeShiftCorrelationEstimates.lean#L29-L59) bounds a weighted sum of correlations between $f_\tau(u-j\log p)$ and $f_{c^j\tau}(u)$.
    Its quantifiers produce special test functions at arbitrarily large $T$. An arbitrary test function need not satisfy that bound.
    The estimate is supplied for the Frobenius share by [`frobeniusShare_layered_bound`](../Edition/P/Zeta/F/FrobeniusShareLayeredCorrelation.lean#L23-L26) (`P.M92361 17–20`).
    It takes three inputs: unbounded limit data for the field, the profile family statement `hq`, and a logarithmic-derivative decomposition record.
@@ -613,15 +613,15 @@ This is `w959766`. Its proof needs an additional arithmetic estimate beyond the 
    The equidistribution input is [`chebotarev_of_logDerivData`](../Edition/P/Zeta/C/ChebotarevFromLogDerivative.lean#L22-L25) (`P.M44509`), applied to the share-system proof traced above and to the decomposition record.
    In the final assembly the limit data comes from the main field hypotheses ([`galois_condition_of_hypotheses`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L12-L14), `P.M86128 7–13`).
    The main hypotheses, the profile statement, and the decomposition record stay hypotheses here. The layered assembly proof behind `layeredCorrelation_of_unbounded` is cited by statement, not traced.
-3. **Contradiction.** `P.M20676 46–49` invokes `w184098` (`P.M71019 22–33`).
-   If positivity fails, `P.M90937 16–24` produces a bounded $\psi$ and $\kappa>0$.
+3. **Contradiction.** [`P.M20676 46–49`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L52-L55) invokes `w184098` ([`P.M71019 22–33`](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L28-L39)).
+   If positivity fails, [`P.M90937 16–24`](../Edition/P/Zeta/N/NegativeFunctionalFromNonPositiveType.lean#L22-L30) produces a bounded $\psi$ and $\kappa>0$.
    With $R=u_0\log(1+T/u_0)$ the logarithmic-derivative integral is bounded above by $-\kappa R^2+C(R+u_0)$ for sufficiently small positive shifts.
-   The test on $[0,T]$ is $u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ (`P.M04716 32–47`).
-4. **Why the sign matters.** The explicit identity `P.M50667 102–109` **subtracts** this integral divided by $2\pi$ when expressing a damped prime-power sum.
-   `P.M32764 21–37` supplies admissible approximations with error bounds.
-   `P.M71019 55–81` chooses the shift and `P.M71019 139–149` compares the resulting lower and upper bounds to reach a contradiction.
+   The test on $[0,T]$ is $u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ ([`P.M04716 32–47`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L38-L53)).
+4. **Why the sign matters.** The explicit identity [`P.M50667 102–109`](../Edition/P/Zeta/T/TruncatedLaplaceExplicitFormula.lean#L108-L115) **subtracts** this integral divided by $2\pi$ when expressing a damped prime-power sum.
+   [`P.M32764 21–37`](../Edition/P/Zeta/T/TestFunctionPrimeCorrelationBound.lean#L27-L43) supplies admissible approximations with error bounds.
+   [`P.M71019 55–81`](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L61-L87) chooses the shift and [`P.M71019 139–149`](../Edition/P/Zeta/C/CriticalLineOrderPositivity.lean#L145-L155) compares the resulting lower and upper bounds to reach a contradiction.
 
-Two error terms are controlled by the same sum of squared norms. `P.M35945 16–21` bounds the integral from the pole term below, while `P.M99978 130–133` bounds the damped prime sum above by the sum with small primes omitted plus this kind of error. [Passage 3](#passage-3--how-the-two-errors-depend-on-the-same-quantity) explains the two errors, the approximation bounds and the inputs to `w314569`.
+Two error terms are controlled by the same sum of squared norms. [`P.M35945 16–21`](../Edition/P/Zeta/K/KernelIntegralLowerBound.lean#L21-L26) bounds the integral from the pole term below, while [`P.M99978 130–133`](../Edition/P/Zeta/S/ShiftedTwistCorrelationBounds.lean#L136-L139) bounds the damped prime sum above by the sum with small primes omitted plus this kind of error. [Passage 3](#passage-3--how-the-two-errors-depend-on-the-same-quantity) explains the two errors, the approximation bounds and the inputs to `w314569`.
 
 #### Proof trace: the central value and the failed-positivity package
 
