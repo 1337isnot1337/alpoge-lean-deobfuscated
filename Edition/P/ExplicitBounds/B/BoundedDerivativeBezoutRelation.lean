@@ -1,6 +1,11 @@
 /- Reading edition
-Uses determinant degree and house estimates to construct bounded polynomials B and nonzero
-Δ satisfying B times the derivative of g congruent to Δ modulo g.
+For a monic bivariate polynomial g of degree between 1 and δ, with coefficient degrees and
+logarithmic house sizes bounded as stated and with a separable image under an injective map,
+constructs B and a nonzero Δ in the coefficient ring such that g divides
+B * derivative g - C Δ. Both B and C Δ have bivariate size bound 2 * δ ^ 3 at logarithmic
+height (δ + 2) ^ 3 * (Λ + 1). The proof uses Sylvester matrix determinant degree and house
+estimates. Warning: `hWitness` names the degree-truncated constant polynomial 1, and
+`hFormAux` is the house norm bound for Δ, not a form.
 -/
 
 import P.ExplicitBounds.M.MonicShiftedReciprocalTransform
@@ -20,7 +25,7 @@ private theorem bivariate_house_norm_zero2 : bivariateHouseNorm (0 : (𝓞 K)[X]
 private theorem bivariate_house_norm_one_le : bivariateHouseNorm (1 : (𝓞 K)[X][X]) ≤ 1 := by
   simpa using bivariate_house_norm_pow_le (1 : (𝓞 K)[X][X]) 0
 
-private theorem bivariate_coeff_norm_neg (P : (𝓞 K)[X][X]) : bivariateHouseNorm (-P) = bivariateHouseNorm P := by
+private theorem bivariate_house_norm_neg (P : (𝓞 K)[X][X]) : bivariateHouseNorm (-P) = bivariateHouseNorm P := by
   simp [bivariateHouseNorm, house]
 
 private theorem house_norm_C_coeff_le (P : (𝓞 K)[X][X]) (i : ℕ) : bivariateHouseNorm (C (P.coeff i)) ≤
@@ -63,7 +68,7 @@ private theorem det_degree_and_coeff_norm_le {n : ℕ} (M : Matrix (Fin n) (Fin 
               fun i _ => hh (σ i) i).trans (by simp))
           rcases hUnitSmul (Equiv.Perm.sign σ) (∏ i, M (σ i) i) with h | h <;> rw [h]
           · exact hp
-          · rwa [map_neg, bivariate_coeff_norm_neg]
+          · rwa [map_neg, bivariate_house_norm_neg]
       _ = (Nat.factorial n : ℝ) * H ^ n := by simp [Fintype.card_perm]
 
 private theorem factorial_power_le_cubic_exp (δ n : ℕ) (Λ : ℝ) (hδ : 1 ≤ δ) (hΛ : 0 ≤ Λ) (hn : n ≤ 2 * δ) :
@@ -113,9 +118,9 @@ private theorem factorial_power_le_cubic_exp (δ n : ℕ) (Λ : ℝ) (hδ : 1 �
       nlinarith [mul_le_mul_of_nonneg_left hTwoDeltaLe hΛ]
 
 private theorem sized_of_coeff_house_norm_le {P : (𝓞 K)[X][X]} {n : ℕ} {Λ : ℝ} (hΛ : 0 ≤ Λ)
-    (hNatDegreeLe2 : P.natDegree ≤ n)
+    (hNatDegreeLeN : P.natDegree ≤ n)
     (h : ∀ i, (P.coeff i).natDegree ≤ n ∧ bivariateHouseNorm (C (P.coeff i)) ≤ Real.exp Λ) : HasBivariateSizeBound P n Λ := by
-  refine ⟨hNatDegreeLe2, fun i => ⟨(h i).1, fun j => ?_⟩⟩
+  refine ⟨hNatDegreeLeN, fun i => ⟨(h i).1, fun j => ?_⟩⟩
   rw [Real.log_le_iff_le_exp (lt_of_lt_of_le zero_lt_one (le_max_left _ _))]
   refine max_le (Real.one_le_exp hΛ) ?_
   have := house_coeff_le_bivariate_house_norm (C (P.coeff i)) 0 j
