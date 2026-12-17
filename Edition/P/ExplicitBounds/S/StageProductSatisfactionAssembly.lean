@@ -16,7 +16,7 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 
 variable [Size2]
 
-section ModularReduction
+section StageSatisfaction
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]
 
 private theorem rename_mem_unit_weight_iff {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n} {x : ℝ} :
@@ -68,7 +68,7 @@ private theorem stage_submodule_le_later_prefix {N : ℝ} {y : PrimeDefectBounds
     · rw [PrimeDefectBounds.satisfyingPolynomials_inf]
       exact le_sup_of_le_left ih
     · exact ih
-end ModularReduction
+end StageSatisfaction
 
 
 theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction := by
@@ -157,9 +157,9 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
   obtain ⟨pl, hPlMem, rfl⟩ := List.mem_map.1 hw
   obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hPlMem
   obtain ⟨hgEq, hgPos⟩ := hA.1 i f (List.mem_filter.1 hf).2
-  have hgLeK2 : g i f ≤ k := hgEq ▸ Nat.lt_succ_iff.1 (x.2.2.1 i f).2
+  have hgLeK : g i f ≤ k := hgEq ▸ Nat.lt_succ_iff.1 (x.2.2.1 i f).2
   have hgOne : (1 : ℝ) ≤ g i f := Nat.one_le_cast.2 hgPos
-  have hgLeKReal : (g i f : ℝ) ≤ k := Nat.cast_le.2 hgLeK2
+  have hgLeKReal : (g i f : ℝ) ≤ k := Nat.cast_le.2 hgLeK
   show _ ∈ PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y' (((prefixExpression κ n x i ⊓
       gridConstraint κ n i) ⊓ PrimeDefectBounds.relationConstraint κ n) ⊓
     .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (PrimeDefectBounds.weightGain k s (i + 1) (x.2.2.1 i
@@ -174,16 +174,16 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (PrimeDefectBounds.weightGain k s (i + 1) (g i f) +
           PrimeDefectBounds.baseMargin k s))) := ⟨_,
           rfl⟩
-  have hLeZ0 : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y' (prefixExpression κ n x i) ≤ Z₀ :=
+  have hPrefixLeZ0 : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y' (prefixExpression κ n x i) ≤ Z₀ :=
     hZ0 ▸ le_sup_of_le_left (le_sup_of_le_left le_sup_left)
-  have hLeZ0Aux : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
+  have hGridLeZ0 : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
       (gridConstraint κ n i) ≤ Z₀ := hZ0 ▸
       le_sup_of_le_left
       (le_sup_of_le_left le_sup_right)
-  have hBaseLe : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
+  have hRelationLeZ0 : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
       (PrimeDefectBounds.relationConstraint κ n) ≤
       Z₀ := hZ0 ▸ le_sup_of_le_left le_sup_right
-  have hLe : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
+  have hAtomLeZ0 : PrimeDefectBounds.satisfyingPolynomials p (PrimeDefectBounds.defectDepth ι κ φ n s) N y'
       (.atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (PrimeDefectBounds.weightGain k s (i + 1)
           (g i f) + PrimeDefectBounds.baseMargin k s))) ≤ Z₀ := hZ0 ▸ le_sup_right
   rw [← hZ0]
@@ -209,8 +209,8 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
       Nat.lt_floor_add_one _
   have s1 := PrimeDefectBounds.twelve_mul_stageScale_le_succ hk i.2
   have s2 := PrimeDefectBounds.baseMargin_mul_240_le_stageScale hk i.2
-  have hMulOne := mul_le_mul_of_nonneg_right s1 hNPos.le
-  have hMulTwo := mul_le_mul_of_nonneg_right s2 hNPos.le
+  have hTwelveScaleMul := mul_le_mul_of_nonneg_right s1 hNPos.le
+  have hMargin240Mul := mul_le_mul_of_nonneg_right s2 hNPos.le
   obtain ⟨E, hE⟩ : ∃ E, PrimeDefectBounds.stageExponent2 k s (i + 1) N = E + b + c := by
     have : b + c ≤ PrimeDefectBounds.stageExponent2 k s (i + 1) N := by
       have : ((b + c : ℕ) : ℝ) ≤ PrimeDefectBounds.stageExponent2 k s (i + 1) N := by push_cast; linarith
@@ -254,7 +254,7 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
         push_cast; linarith))
       rw [PrimeDefectBounds.satisfyingPolynomials_inf] at this
       rw [hU, map_mul, ← pow_mul, map_pow, mul_assoc]
-      exact sup_le hLeZ0Aux hLe this
+      exact sup_le hGridLeZ0 hAtomLeZ0 this
     · rw [relationSpace, ← Submodule.map_pow, Submodule.mul_le]
       rintro _ ⟨B, hB, rfl⟩ C hC
       refine alg_hom_mem_of_monomial_mem (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n) r) (Z := Z.comap
@@ -268,7 +268,7 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
           (by linarith) (mul_mem_weightAtMost (rename_mem_unit_weight_iff.2 hC) hR2) (by push_cast; linarith))
       rw [PrimeDefectBounds.satisfyingPolynomials_inf] at this
       rw [LinearMap.mulRight_apply, map_mul, mul_assoc]
-      exact sup_le hLeZ0Aux hBaseLe this
+      exact sup_le hGridLeZ0 hRelationLeZ0 this
     · rw [hc]
       refine PrimeDefectBounds.null_pow_mul_le_of_stage_bounds
           (fun a => PrimeDefectBounds.stageExponent2 k s (a + 1) N) i _ fun j hj => ?_
@@ -285,10 +285,10 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
       rw [LinearMap.mulRight_apply, map_mul, map_prod, mul_comm _ (PrimeDefectBounds.embedBase p n C),
           mul_assoc]
       refine (Submodule.sub_mem_iff_left _ (Z₀.sum_mem
-          fun J hJMem => ?_)).1 (hLeZ0Aux (PrimeDefectBounds.mem_satisfyingPolynomials_iff.2 hΓ))
+          fun J hJMem => ?_)).1 (hGridLeZ0 (PrimeDefectBounds.mem_satisfyingPolynomials_iff.2 hΓ))
       have hjs : j < s := hj.trans i.2
       rw [mul_left_comm]
-      refine hLeZ0 (stage_submodule_le_later_prefix x ⟨j, hjs⟩ hj (ih j hj ⟨j, hjs⟩ rfl P' hP' _ ?_ ?_))
+      refine hPrefixLeZ0 (stage_submodule_le_later_prefix x ⟨j, hjs⟩ hj (ih j hj ⟨j, hjs⟩ rfl P' hP' _ ?_ ?_))
       · have h1 : R ∈ weightAtMost p _ _ (indicatorWeight2 (PrimeDefectBounds.stageSlots κ (⟨j,
           hjs⟩ : Fin s))) (PrimeDefectBounds.stageMargin
           k s (i + 1) * N) :=
