@@ -660,10 +660,34 @@ and induction on $n\ge 1$ gives $S_{s^n}(a)=\pm S_s(s^{n-1}\circ a)\cdots S_s(a)
    ([`P.M03164 57–69`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L62-L74)).
    For $s\in H$ the matrices $S_s(b)Y$ and $YS_s(a)$ are proportional
    ([`P.M78313 42–134`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L47-L139)).
+
+   The lemma behind this holds for every $s$. If an integral $X$ sends $\tau_a$ to $\tau_b$ and
+   every matrix sending $\tau_{s\circ a}$ to $\tau_{s\circ b}$ is an integer multiple of $X'$,
+   then $S_s(b)X\equiv k\,X'S_s(a)$ modulo $p$ for some integer $k$
+   ([`P.M78313 42–47`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L47-L52)). The proof extends $s$ along $\iota$ to an automorphism $\sigma$ of $\mathbb C$,
+   which carries the curve at $c$ to the curve at $s\circ c$ ([`P.M78313 49–57`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L54-L62)). It scales the
+   period lattices at $a$, $b$, $s\circ a$ and $s\circ b$ and parametrizes their $p$-torsion
+   ([`P.M78313 58–65`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L63-L70)); on these parametrizations $\sigma$ acts through $\pm S_s(a)$ and $\pm S_s(b)$
+   ([`P.M78313 66–69`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L71-L74)). The automorphy factor of $X$ maps the lattice at $a$ into the one at $b$, which gives
+   an isogeny $\Psi$ ([`P.M78313 70–79`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L75-L84)). Its conjugate by $\sigma$ is an isogeny between the curves at
+   $s\circ a$ and $s\circ b$, whose multiplier maps one period lattice into the other
+   ([`P.M78313 80–93`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L85-L98)). So it comes from a matrix, which is $kX'$ by hypothesis ([`P.M78313 94–95`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L99-L100)). On
+   $p$-torsion, $\Psi$ acts as $X$ and its conjugate as $kX'$ ([`P.M78313 96–101`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L101-L106)). Following each
+   torsion point both ways gives $(\pm S_s(b))X=kX'(\pm S_s(a))$ ([`P.M78313 102–118`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L107-L123)), and the two
+   signs go into $k$ ([`P.M78313 119–134`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L124-L139)). For $s\in H$ the pair $(s\circ a,s\circ b)$ is $(a,b)$ again,
+   so $X=X'=X_0$.
+
    Hence $S_s(a)$ commutes or anticommutes with $J_a$ and also with $J'=Y^{-1}J_bY$. Since
    $s\mapsto S_s(a)$ is multiplicative up to sign on $H$, commuting with one of them defines a
    subgroup of index at most 2
    ([`P.M03164 123–218`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L128-L223)).
+   Fix $J=J_a$ or $J=J'$; both are invertible. Commuting and anticommuting with $J$ multiply like the signs $+1$ and $-1$, scalars change
+   neither ([`P.M03164 129–153`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L134-L158)), and since $p\ne2$ no invertible matrix does both ([`P.M03164 154–155`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L159-L160)).
+   So $S_{st}(a)$ commutes with $J$ exactly when $S_s(a)$ and $S_t(a)$ both commute or both
+   anticommute ([`P.M03164 156–176`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L161-L181)); the identity commutes, and $S_{s^{-1}}(a)$ commutes exactly when
+   $S_s(a)$ does ([`P.M03164 177–194`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L182-L199)). The $s$ that commute therefore form a subgroup $K$
+   ([`P.M03164 195–200`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L200-L205)). Either it is everything, or some $x$ anticommutes and every coset is $K$ or
+   $xK$, so the index is at most 2 ([`P.M03164 201–218`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L206-L223)).
    So $S_s(a)$ commutes with both for all $s$ in a subgroup of index at most $4d^2$ in the Galois
    group. If all these $S_s(a)$ were scalar, then $p\le B(60d^2)$ would follow
    ([`P.M91751 45–78`](../Edition/P/Consequences/S/ScalarFrameSubgroupPrimeBound.lean#L50-L83)),
