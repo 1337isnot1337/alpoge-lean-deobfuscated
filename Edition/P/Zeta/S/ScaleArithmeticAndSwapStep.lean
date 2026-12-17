@@ -3,7 +3,7 @@ An explicit power arithmetic inequality together with an exchange step bounding 
 transport quantity by its updated version plus an inverse power error. Warnings: `hIndexJ` binds
 `E.jointlyNondegenerate X`, not an index statement. `hIndex8` states a profile update equation.
 `hMoment` binds `(m : ℝ) ≤ E.Z`, not a moment. The field `coords4` is assigned the scale `E.Z ^
-M`, not coordinates. The field `firstPoint` is assigned a bound, not a point.
+M`, not coordinates. `hXBound` and the field `hSymm` bind points of `E.w.W.M.F`, not bounds.
 -/
 
 module
@@ -138,20 +138,20 @@ theorem transport_le_update_add_err (hH : Quantitative2.BandApproximantExists L)
   obtain ⟨b, b', growthLabelNode, hScaleAux, hSeparation, hPb, hPowBPrimeLeZCube, hBAux10, hHiLeTTwo, hβ, hEta, hInvEtaLe, hEtaLe⟩ :=
     hL E (hWithin cL (by omega)) m r₁ r₂ F F' t x y i j Q q X τ τ' j₁ j₂ hcard hm1 hMoment hmn hr hF hF' hDisjointSupports hxy htx hTy
       hle hQ hS1 hS2 hFourthPower2 hCoordCondition5 hqz hLevelAux7 hIndexJ hj₁ hj₂ hFi hIndex8 hKernelEq
-  obtain ⟨hGramEqWitness, hGramEqSpec⟩ :=
+  obtain ⟨hZeroShiftEq, hGramEqSpec⟩ :=
     hM E (hWithin cM (by omega)) m r₁ r₂ F F' t x y i j Q q X τ τ' j₁ j₂ hcard hm1 hMoment hmn hr hF hF' hDisjointSupports hxy htx hTy
       hle hQ hS1 hS2 hFourthPower2 hCoordCondition5 hqz hLevelAux7 hIndexJ hj₁ hj₂ hFi hIndex8 hKernelEq
   have hst :=
     hS E (hWithin cS (by omega)) m r₁ r₂ F F' t x y i j Q q X τ τ' j₁ j₂ hcard hm1 hMoment hmn hr hF hF' hDisjointSupports hxy htx hTy
       hle hQ hS1 hS2 hFourthPower2 hCoordCondition5 hqz hLevelAux7 hIndexJ hj₁ hj₂ hFi hIndex8 hKernelEq
-  obtain ⟨hXBound, hSymmBound, hQuantDFirstBound, hQuantX, hQuantDSecondBound, hQuantY, hSubsetX, hSubsetY, hCancelX, hCancelXU, hCancelY, hCancelYU, hGramX, hGramY, hGramUX, hGramUY⟩ :=
+  obtain ⟨hXBound, secondPoint, hQuantDFirstBound, hQuantX, hQuantDSecondBound, hQuantY, hSubsetX, hSubsetY, hCancelX, hCancelXU, hCancelY, hCancelYU, hGramX, hGramY, hGramUX, hGramUY⟩ :=
     hP E (hWithin cP (by omega)) m r₁ r₂ F F' t x y i j Q q X τ τ' j₁ j₂ hcard hm1 hMoment hmn hr hF hF' hDisjointSupports hxy htx hTy
       hle hQ hS1 hS2 hFourthPower2 hCoordCondition5 hqz hLevelAux7 hIndexJ hj₁ hj₂ hFi hIndex8 hKernelEq
   obtain ⟨hNormBound, hny, hUnit, hNonzero4, hIntegral14, hDegreeLe4, hSizeBound16, hSpanEq5, hOneLeM, hMAux, hSumAux, hSumAbsBound⟩ :=
     hN E (hWithin cN (by omega)) m r₁ r₂ F F' t x y i j Q q X τ τ' j₁ j₂ hcard hm1 hMoment hmn hr hF hF' hDisjointSupports hxy htx hTy
       hle hQ hS1 hS2 hFourthPower2 hCoordCondition5 hqz hLevelAux7 hIndexJ hj₁ hj₂ hFi hIndex8 hKernelEq
   have hx0 : (Function.update X x (E.w.shiftByIntegralVector 1 (X x) fun o => ul c₀ * E.w.galoisIntegerLift 1 (X y) o)) = X := by
-    rw [hUl, hGramEqWitness, Function.update_eq_self]
+    rw [hUl, hZeroShiftEq, Function.update_eq_self]
   have hOneLeZPowM : (1 : ℝ) ≤ E.Z ^ M := one_le_pow₀ hOneLeZ
   have hZPowFiveLePowM : E.Z ^ 5 ≤ E.Z ^ M := pow_le_pow_right₀ hOneLeZ (by omega)
   have hZCubeLePowM : E.Z ^ 3 ≤ E.Z ^ M := pow_le_pow_right₀ hOneLeZ (by omega)
@@ -193,7 +193,7 @@ theorem transport_le_update_add_err (hH : Quantitative2.BandApproximantExists L)
         show pairing2 (E.S.reduce2 (E.combinedOutput _ q _)) (E.S.stepFiber G.transfer16.X) ≤ _
         rw [hGX, hGXEq, hUnitLaSubOne]; exact hst
       firstPoint := hXBound
-      hSymm := hSymmBound
+      hSymm := secondPoint
       hQuantDX := by rw [hDX]; exact hQuantDFirstBound
       hQuantXB := hQuantX
       hQuantDY := by rw [hDRelation]; exact hQuantDSecondBound
