@@ -1,7 +1,9 @@
 /- Reading edition
-Shows admissible profiles have support below a natural level count, that every coordinate
-fiber has the prescribed size, and that averaged profiles are nonnegative, vanish beyond
-the depth and have controlled sums.
+Defines `levelCountNat` as the natural-number form of `levelCount2`. A nonzero coordinate of an
+admissible profile lies in `0 ≤ k < levelCountNat β₁ η`, and `(levelCountNat β₁ η : ℝ) * η < β₁ +
+η`. Each fiber of `D.ρ n` over `some t` has cardinality `D.Q n`. The `averagedProfile` lies between
+`0` and `n`, vanishes when `depth2 ≤ j`, and its `η`-weighted sum over `Finset.range (J + 1)` is
+given exactly in terms of `averageProfileMass`.
 -/
 
 module
