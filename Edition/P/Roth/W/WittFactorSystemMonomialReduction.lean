@@ -1,6 +1,10 @@
 /- Reading edition
-Splits monomials by Witt coordinate family and uses product coefficient divisibility to
-reduce sufficiently weighted terms modulo factor system relations.
+Splits monomials by Witt coordinate family. Under the product coefficient divisibility
+hypothesis, a sufficiently weighted monomial lies in the product of a weight space
+with the join of a Frobenius power span and the factor system relation space. The
+local name `leftExponent` is a monomial, not an exponent. In names such as
+`X_mem_exact_weight_one`, the word one is a parameter of the exact weight space. The
+weight itself is the coordinate weight.
 -/
 
 module
@@ -133,8 +137,8 @@ private theorem pow_succ_div_pow_eq {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : 1 �
   field_simp
 
 private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisibility) {p : ℕ} [Fact p.Prime] {n k R : ℕ}
-    (F : MvPolynomial (Fin 2) ℤ) (g : ℕ) (e : Fin R) (E : ℝ) (hn : 1 ≤ n) (hEBound21 : ((e : ℕ) + 1 : ℝ) * E ≤ k)
-    (a : WittMultiIndex fun _ : FactorSystemVar R => n) (hWeightLe18 : indexWeight p 1 a ≤ E) (hgWeight : (g : ℝ) + 1 ≤ indexWeight p (valueSlotWeight R) a) :
+    (F : MvPolynomial (Fin 2) ℤ) (g : ℕ) (e : Fin R) (E : ℝ) (hn : 1 ≤ n) (hEBound : ((e : ℕ) + 1 : ℝ) * E ≤ k)
+    (a : WittMultiIndex fun _ : FactorSystemVar R => n) (hWeightLe : indexWeight p 1 a ≤ E) (hgWeight : (g : ℝ) + 1 ≤ indexWeight p (valueSlotWeight R) a) :
     (monomial a (1 : PrimeCoordinates.PrimeFieldClosure p) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : FactorSystemVar R => n) ∈
       (Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
           {wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (X (Sum.inr (e, 0)) : MvPolynomial (FactorSystemVar R) ℤ)) ^
@@ -159,7 +163,7 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [coord_weight_uniform_depth hn]; ring
-  have hIndexOne : indexWeight p 1 a = (N : ℝ) / (p : ℝ) ^ (n - 1) + restWeight := by
+  have hUnitIndexWeightEq : indexWeight p 1 a = (N : ℝ) / (p : ℝ) ^ (n - 1) + restWeight := by
     rw [index_weight_eq_sum_univ, sum_split_coord_fiber n (Sum.inl 2), ← hSumWeight, hIndexEq14]
     simp
   have hIndexWeight : indexWeight p (valueSlotWeight R) a = (N : ℝ) / (p : ℝ) ^ (n - 1) := by
@@ -170,13 +174,13 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
     rw [h2, add_zero]
     simp [valueSlotWeight]
   have hdR : 0 ≤ restWeight := Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) (coord_weight_pos (p := p) v.1).le
-  have hDE : (N : ℝ) / (p : ℝ) ^ (n - 1) + restWeight ≤ E := hIndexOne ▸ hWeightLe18
+  have hDE : (N : ℝ) / (p : ℝ) ^ (n - 1) + restWeight ≤ E := hUnitIndexWeightEq ▸ hWeightLe
   have hGLe : (g : ℝ) + 1 ≤ (N : ℝ) / (p : ℝ) ^ (n - 1) := hIndexWeight ▸ hgWeight
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have he0 : (0 : ℝ) ≤ (e : ℕ) := Nat.cast_nonneg _
   have hENonneg : 0 ≤ E := by linarith
   have hScaledLeK : ((e : ℕ) + 1 : ℝ) * ((N : ℝ) / (p : ℝ) ^ (n - 1) + restWeight) ≤ k :=
-    (mul_le_mul_of_nonneg_left hDE (by linarith)).trans hEBound21
+    (mul_le_mul_of_nonneg_left hDE (by linarith)).trans hEBound
   have hELeK : E ≤ k := by nlinarith
   have hGMulPowLe : (g + 1) * p ^ (n - 1) ≤ N := by
     have h1 := (le_div_iff₀ hs0).1 hGLe
@@ -211,7 +215,7 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
       (∏ j : Fin n, (W + ρ).coeff j ^ a ⟨(Sum.inl 2, (j : ℕ)), j.2⟩) * restProd := by
     rw [hWAddRho, hSumEq25]
     exact monomial_split_witt_coeffs n (Sum.inl 2) a
-  have hApply := witt_add_monomial_mem_weight_span (K := PrimeCoordinates.PrimeFieldClosure p) n W ρ
+  have hAddMonomialSpan := witt_add_monomial_mem_weight_span (K := PrimeCoordinates.PrimeFieldClosure p) n W ρ
     (fun j : Fin n => a ⟨(Sum.inl 2, (j : ℕ)), j.2⟩)
   have hnPos : 0 < n := by omega
   have hFrob : wittFrobeniusSubstitution p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p)
@@ -220,7 +224,7 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
     simp only [wittFrobeniusSubstitution, map_X, aeval_X]
     rw [witt_variables_coeff_of_lt2 (Sum.inr (e, 0)) hnPos] <;> exact rfl
   rw [hFrob, hmono]
-  revert hApply
+  revert hAddMonomialSpan
   generalize (∏ j : Fin n, (W + ρ).coeff j ^ a ⟨(Sum.inl 2, (j : ℕ)), j.2⟩) = z
   intro hz
   induction hz using Submodule.span_induction with
@@ -235,7 +239,7 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
     have hsplit : (∏ i : Fin n, W.coeff i ^ b i * ρ.coeff i ^ c i) * restProd =
         (∏ i : Fin n, ρ.coeff i ^ c i) * ((∏ i : Fin n, W.coeff i ^ b i) * restProd) := by
       rw [Finset.prod_mul_distrib]; ring
-    have hProdMem2 : (∏ i : Fin n, W.coeff i ^ b i * ρ.coeff i ^ c i) * restProd ∈
+    have hProdRestMem : (∏ i : Fin n, W.coeff i ^ b i * ρ.coeff i ^ c i) * restProd ∈
         weightAtMost p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
       rw [hsplit]
       refine mem_weight_at_most_one_of_le (mul_mem_weightAtMost (hProdWeight3 c) (mul_mem_weightAtMost (hProdMem b) hSectionsMem)) ?_
@@ -322,10 +326,10 @@ private theorem weighted_monomial_factor_reduction (hW : wittProductCoeffDivisib
       refine weightAtMost_of_monomial_mul (a := Finsupp.single v0 (p ^ (n - 1) * (((e : ℕ) - (n - 1)) * g)))
         (fun _ => zero_le_one) ?_
       rw [← X_pow_eq_monomial, pow_mul, ← hfac]
-      exact hProdMem2
+      exact hProdRestMem
 
 theorem factor_system_weight_reduction (hW : wittProductCoeffDivisibility) : frobeniusGroupPowerReduction := by
-  intro p _ n k R F g e E P hn hEBound21 hP
+  intro p _ n k R F g e E P hn hEBound hP
   classical
   obtain ⟨hPMemLeft, hPMemRight⟩ := Submodule.mem_inf.1 hP
   rw [P.as_sum]
@@ -334,6 +338,6 @@ theorem factor_system_weight_reduction (hW : wittProductCoeffDivisibility) : fro
     rw [smul_monomial, smul_eq_mul, mul_one]
   rw [hm]
   exact Submodule.smul_mem _ _
-    (weighted_monomial_factor_reduction hW F g e E hn hEBound21 a (mem_weightAtMost_iff.1 hPMemLeft a ha) (mem_weightedDegGeOne.1 hPMemRight a ha))
+    (weighted_monomial_factor_reduction hW F g e E hn hEBound a (mem_weightAtMost_iff.1 hPMemLeft a ha) (mem_weightedDegGeOne.1 hPMemRight a ha))
 
 end ArithmeticCore.Roth2
