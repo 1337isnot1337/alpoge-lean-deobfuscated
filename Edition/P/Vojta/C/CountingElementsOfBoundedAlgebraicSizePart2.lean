@@ -1,6 +1,8 @@
 /- Reading edition
-Counts bounded integer polynomials and bounds the degrees of their nonzero specializations
-to prove finiteness and an explicit growth bound for elements of bounded algebraic size.
+Counts bounded integer polynomials and bounds the degrees of their nonzero
+specializations. Elements of bounded algebraic size are finite in number, at most
+(2 * 2 ^ g + 1) ^ (g + 1) ^ (g + 1) * g of them, and that count is at most the sixth
+iterate of the growth function at g.
 -/
 
 module
@@ -17,11 +19,11 @@ open Fintype (card)
 
 variable {σ : Type}
 
-private def specializePolynomial2 {K : Type} [Field K] (y : σ → K) (H : MvPolynomial (Option σ) ℤ) : Polynomial K :=
+private def specializePolynomial {K : Type} [Field K] (y : σ → K) (H : MvPolynomial (Option σ) ℤ) : Polynomial K :=
   (optionEquivLeft ℤ σ H).map (aeval y : MvPolynomial σ ℤ →ₐ[ℤ] K).toRingHom
 
-private theorem eval_specialize3 {K : Type} [Field K] (y : σ → K) (H : MvPolynomial (Option σ) ℤ) (x : K) :
-    (specializePolynomial2 y H).eval x = aeval (fun o : Option σ => o.elim x y) H := by
+private theorem eval_specialize {K : Type} [Field K] (y : σ → K) (H : MvPolynomial (Option σ) ℤ) (x : K) :
+    (specializePolynomial y H).eval x = aeval (fun o : Option σ => o.elim x y) H := by
   have key : (Polynomial.evalRingHom x).comp ((Polynomial.mapRingHom (aeval y : MvPolynomial σ ℤ →ₐ[ℤ] K).toRingHom).comp
       (optionEquivLeft ℤ σ).toRingEquiv.toRingHom) = (aeval fun o : Option σ => o.elim x y).toRingHom := by
     apply MvPolynomial.ringHom_ext
@@ -32,7 +34,7 @@ private theorem eval_specialize3 {K : Type} [Field K] (y : σ → K) (H : MvPoly
   exact RingHom.congr_fun key H
 
 private theorem specialize_ne_zero {K : Type} [Field K] [CharZero K] {y : σ → K} (hy : AlgebraicIndependent ℚ y)
-    {H : MvPolynomial (Option σ) ℤ} (hH : H ≠ 0) : specializePolynomial2 y H ≠ 0 := by
+    {H : MvPolynomial (Option σ) ℤ} (hH : H ≠ 0) : specializePolynomial y H ≠ 0 := by
   have hinj : Function.Injective (aeval y : MvPolynomial σ ℤ →ₐ[ℤ] K) :=
     hy.restrictScalars (R := ℤ) (Int.cast_injective (α := ℚ))
   intro h
@@ -44,13 +46,13 @@ private theorem specialize_ne_zero {K : Type} [Field K] [CharZero K] {y : σ →
   exact h
 
 private theorem specialise_nat_degree_le {K : Type} [Field K] (y : σ → K) {g : ℕ} {H : MvPolynomial (Option σ) ℤ}
-    (hH : Bounded2 g H) : (specializePolynomial2 y H).natDegree ≤ g :=
+    (hH : Bounded2 g H) : (specializePolynomial y H).natDegree ≤ g :=
   (Polynomial.natDegree_map_le).trans (PolynomialBoundProperties.univariate_bound_option_equiv_left hH).1
 
 private def finsuppOfFinFunction (g : ℕ) (m : σ → Fin (g + 1)) [Finite σ] : σ →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i => (m i : ℕ)
 
-private theorem natAbs_coeff_le_of_bounded3 {g : ℕ} {H : MvPolynomial σ ℤ} (hH : Bounded2 g H) (d : σ →₀ ℕ) :
+private theorem natAbs_coeff_le_of_bounded {g : ℕ} {H : MvPolynomial σ ℤ} (hH : Bounded2 g H) (d : σ →₀ ℕ) :
     (H.coeff d).natAbs ≤ 2 ^ g := by
   by_cases hd : d ∈ H.support
   · exact (Finset.single_le_sum (f := fun a => (H.coeff a).natAbs) (fun _ _ => Nat.zero_le _) hd).trans hH.2
@@ -68,10 +70,10 @@ private theorem bounded_polynomials_finite_card_le (g : ℕ) [Fintype σ] [Decid
     intro m
     have h : |H.coeff (finsuppOfFinFunction g m)| ≤ 2 ^ g := by
       rw [Int.abs_eq_natAbs]
-      exact_mod_cast natAbs_coeff_le_of_bounded3 hH (finsuppOfFinFunction g m)
+      exact_mod_cast natAbs_coeff_le_of_bounded hH (finsuppOfFinFunction g m)
     exact abs_le.mp h
   have inj : Set.InjOn ψ {H : MvPolynomial σ ℤ | Bounded2 g H} := by
-    intro H hH H' hHEq h
+    intro H hH H' hHBoundPrime h
     ext d
     by_cases hd : ∀ i, d i ≤ g
     · have hm : finsuppOfFinFunction g (fun i => ⟨d i, Nat.lt_succ_of_le (hd i)⟩) = d := by
@@ -87,7 +89,7 @@ private theorem bounded_polynomials_finite_card_le (g : ℕ) [Fintype σ] [Decid
         intro hmem
         have := (PolynomialBoundProperties.exponent_le_total_degree_of_mem_support4 P hmem i).trans hP.1
         omega
-      rw [zero H hH, zero H' hHEq]
+      rw [zero H hH, zero H' hHBoundPrime]
   have hT : (T : Set ((σ → Fin (g + 1)) → ℤ)).Finite := T.finite_toSet
   refine ⟨Set.Finite.of_finite_image (hT.subset (Set.image_subset_iff.mpr maps)) inj, ?_⟩
   refine (Set.ncard_le_ncard_of_injOn ψ maps inj hT).trans (le_of_eq ?_)
@@ -102,19 +104,19 @@ private theorem alg_of_size_finite_card_le (E : IndependentParameterField) (g : 
     {f | AlgOfSize2 g E.y f}.Finite ∧ {f | AlgOfSize2 g E.y f}.ncard ≤ (2 * 2 ^ g + 1) ^ (g + 1) ^ (g + 1) * g := by
   classical
   obtain ⟨hB, hcard⟩ := bounded_polynomials_finite_card_le (σ := Option E.τ) g
-  set R : Finset E.K := hB.toFinset.biUnion fun H => (specializePolynomial2 E.y H).roots.toFinset
+  set R : Finset E.K := hB.toFinset.biUnion fun H => (specializePolynomial E.y H).roots.toFinset
   have sub : {f | AlgOfSize2 g E.y f} ⊆ R := by
-    rintro f ⟨H, hHMem, hH, hf⟩
+    rintro f ⟨H, hHNeZero, hH, hf⟩
     simp only [R, Finset.coe_biUnion, Set.Finite.coe_toFinset, Set.mem_iUnion, Finset.mem_coe,
       Multiset.mem_toFinset, exists_prop]
-    refine ⟨H, hH, (Polynomial.mem_roots (specialize_ne_zero E.indep hHMem)).mpr ?_⟩
-    rw [Polynomial.IsRoot.def, eval_specialize3]
+    refine ⟨H, hH, (Polynomial.mem_roots (specialize_ne_zero E.indep hHNeZero)).mpr ?_⟩
+    rw [Polynomial.IsRoot.def, eval_specialize]
     exact hf
   refine ⟨R.finite_toSet.subset sub, ?_⟩
   calc {f | AlgOfSize2 g E.y f}.ncard ≤ R.card := by
         rw [← Set.ncard_coe_finset]
         exact Set.ncard_le_ncard sub R.finite_toSet
-    _ ≤ ∑ H ∈ hB.toFinset, (specializePolynomial2 E.y H).roots.toFinset.card := Finset.card_biUnion_le
+    _ ≤ ∑ H ∈ hB.toFinset, (specializePolynomial E.y H).roots.toFinset.card := Finset.card_biUnion_le
     _ ≤ hB.toFinset.card * g := by
         rw [← smul_eq_mul]
         apply Finset.sum_le_card_nsmul
