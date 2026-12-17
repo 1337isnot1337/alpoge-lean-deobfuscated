@@ -1,6 +1,7 @@
 /- Reading edition
 Combines determinant estimates with uniqueness from initial vanishing to derive bounded
 interpolation data for exponential polynomials with distinct nonzero bases.
+Warning: `integral_embedding_bound_nat_cast` and `integral_embedding_bound_det` prove integrality with a house bound. Neither bounds an embedding.
 -/
 
 module
