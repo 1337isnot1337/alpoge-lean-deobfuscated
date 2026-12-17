@@ -1,7 +1,10 @@
 /- Reading edition
-Combines valuation symmetry lemmas, support counting, relation-to-small-polynomial
-conversion and an explicit identity change of basis to assemble the main height inequality
-by contradiction.
+Valuation symmetry lemmas, support counting, and conversion of a small-height relation
+to a small relation feed a dichotomy between a small relation and a small-height relation
+from frame specialization. With a logarithmic rescaling and induction on the split from
+the identity initial state, this assembles the main height bound by contradiction.
+Warning: `valuation_pow_eq_one_iff` needs its nonzero exponent hypothesis. At exponent
+zero the stated equivalence fails.
 -/
 
 import P.ExplicitBounds.H.HeightBoundAssemblyFramework
@@ -87,13 +90,13 @@ private theorem div_le_mul_sub_quadratic {s b n c : ℕ} {J Y : ℝ} (hs : 0 < s
 
 variable {d : ℕ} {G : ℕ → ℕ} {countBound3 : ℕ → ℕ → ℕ} {F : Type} [Field F] [NumberField F] {x₀ : F}
 
-private theorem small_relation_or_height_estimate (hH : LeftCoordinateHeightBound G) (hS :
+private theorem small_relation_or_small_height_relation (hH : LeftCoordinateHeightBound G) (hS :
     SmallRelationOrFrameSpecialization G) (hW : FrameSpecializationEstimate d G countBound3)
     (hP : FrameProductFormulaBound) (hF : OrbitValueFixedByAutomorphism) (hd : Module.finrank ℚ F = d) (h0 : x₀ ≠ 0) (h1 : x₀ ≠ 1)
     {X b s r m n : ℕ} (S₀ : SumProductState X b s r (charpolyCoefficients d x₀)) (hsr : s + r = d) (hs : 0 < s)
     (hX : 2 ≤ X) (hb : d ≤ b) (hG : b ≤ G b) (hn : 2 * (n + 2) ≤ b)
     (hY : StatementData.ht x₀ / (n + 2) ≤ StatementData.ht x₀ - StatementData.logarithmicRadical2 x₀ - Real.log |(discr F : ℝ)| / d)
-    (hIndexJ : 100 * ((G b : ℝ) + 1) ^ 5 ≤ StatementData.ht x₀) (hLogLe20 : Real.log X ≤ StatementData.ht x₀)
+    (hIndexJ : 100 * ((G b : ℝ) + 1) ^ 5 ≤ StatementData.ht x₀) (hLogXLeHt : Real.log X ≤ StatementData.ht x₀)
     (ht : countBound3 (G b) m * Real.log X ≤ StatementData.ht x₀) :
     HasSmallRelation2 X (G b) S₀.leftCoordinates ∨ Construction6.hasSmallHeightRelation (G (G b)) m (StatementData.ht x₀)
         S₀.leftCoordinates := by
@@ -103,7 +106,7 @@ private theorem small_relation_or_height_estimate (hH : LeftCoordinateHeightBoun
   choose β π hβ hph using fun q => hfr (H q) (hq q).2.1
   obtain ⟨βi, -, -, hBetaSpec⟩ := hfr hwSpec hi
   refine hW s S 𝓜 X (G b) m _ _ L ϑ w β τ βi hs (by omega) (hb.trans hG) hX hModel ht hat
-    (hH X b s r d F x₀ S₀ hd hX hb hLogLe20) (fun q => ⟨(hq q).1, fun hlt i h hh => ?_⟩) ?_
+    (hH X b s r d F x₀ S₀ hd hX hb hLogXLeHt) (fun q => ⟨(hq q).1, fun hlt i h hh => ?_⟩) ?_
   · obtain ⟨γ, ρ, hγ, hact, hRhoSpec⟩ := (hq q).2.2.2.2 (hat.card.trans_lt hlt)
     rw [hβ]
     have fix : γ ∈ MulAction.stabilizer (L ≃ₐ[ℚ] L) ((H q (π q i)).value2 ζ fun i => σ i x₀) :=
@@ -216,7 +219,7 @@ theorem main_height_bound : MainHeightBound := by
       have t2 : Real.log X ≤ Q * Real.log X := le_mul_of_one_le_left hLogPos4 (Nat.one_le_cast.2 hQZero2)
       have hHalfGGLeLogMul : (G (G b) : ℝ) * (1 / 2) ≤ G (G b) * Real.log X :=
         mul_le_mul_of_nonneg_left routing_lower_bound (Nat.cast_nonneg _)
-      have hGGGrowth : 100 * ((G b : ℝ) + 1) ^ 5 ≤ G (G b) := by exact_mod_cast hG (G b)
+      have hQuinticGrowthAtGb : 100 * ((G b : ℝ) + 1) ^ 5 ≤ G (G b) := by exact_mod_cast hG (G b)
       have hGGNonneg : (0 : ℝ) ≤ G (G b) := Nat.cast_nonneg _
       obtain ⟨X', hXBound9, hX1, hX2⟩ := exists_nat_log_interval (J := StatementData.ht x₀) hQZero2 hX (by linarith)
       have u1 := up b
@@ -224,7 +227,7 @@ theorem main_height_bound : MainHeightBound := by
       have hGrowthAtGGb := up (G (G b))
       have u4 := up (G (G (G b)))
       have hrel : HasSmallRelation2 X' (G (G (G b))) S.leftCoordinates := by
-        rcases small_relation_or_height_estimate (m := 2 * Q) hH hS hW hP hF hd h0 h1 S hr s.succ_pos hX (by omega) u1.le
+        rcases small_relation_or_small_height_relation (m := 2 * Q) hH hS hW hP hF hd h0 h1 S hr s.succ_pos hX (by omega) u1.le
           (by omega) hY (by linarith) (by linarith) (by linarith) with h | h
         · exact hM.2 _ _ _ _ _ _ hX hXBound9 (by omega) h
         · refine hM.2 _ _ _ _ _ _ (hX.trans hXBound9) le_rfl ?_
