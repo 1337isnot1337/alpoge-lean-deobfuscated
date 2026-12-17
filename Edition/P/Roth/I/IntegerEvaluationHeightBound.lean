@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds the height of a polynomial evaluated at an integer using its coefficient height,
-degree bound and the absolute value of the integer.
+Bounds `formHeight2 ![P.eval (k : K)]` by the coefficient form height plus
+`e * Real.log (|(k : ℝ)| + 1) + Real.log ((e : ℝ) + 1)`, where `e` bounds the degree.
+Warning: `formHeight2` is a shared name for the absolute log projective height.
 -/
 
 module
