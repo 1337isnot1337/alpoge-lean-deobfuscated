@@ -1,6 +1,11 @@
 /- Reading edition
-Assembles previously established component results to show that a frame combination
-admitting coordinate transport satisfies the full pullback, additivity and base laws.
+`combination_laws_of_frame_transport` proves `CombinationLawsOfFrameTransport` by
+applying `frame_combination_laws_of_shear_base_data` to eleven imported component
+results. This file defines no frame, transport, pullback law, additivity law, or base
+law, and it proves none of the component results. Their statements belong to the
+imported modules. The imported names ending in `_of_transport` or containing `_base_`
+label results proved elsewhere. The assembly theorem itself has no transport
+hypothesis binder.
 -/
 
 module
