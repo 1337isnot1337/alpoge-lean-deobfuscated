@@ -1,6 +1,6 @@
 /- Reading edition
-Proves fibre interpolation on the projective line is invariant under GL2 action and
-relabels the nodes −1, −2, ∞ at 0 to the nodes 0, 1, 2 at ∞.
+Proves fibre interpolation on the projective line is invariant under GL2 action. The
+relabeling sends nodes −1, −2, ∞ to 2, 1, 0 and the evaluation point 0 to ∞.
 -/
 
 module
