@@ -1,7 +1,9 @@
 /- Reading edition
 Defines a mass inequality condition on weighted index sets and shows it holds for explicit
 parameters whenever suitable power-of-two inequalities relating the multiplicity,
-dimension and offsets are satisfied.
+dimension and offsets are satisfied. The imported name
+`field_point_ext_of_base_change` is used below only to cancel a power of two from both
+sides of an inequality. It states no field point extension here.
 -/
 
 module
@@ -36,9 +38,9 @@ theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q 
   have hFourPowEq : (4 : ℕ) ^ h = 2 ^ (2 * h) := by rw [pow_mul]; norm_num
   have hTPos : 0 < T := lt_of_lt_of_le
     (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (pow_pos hp _)) hT
-  set z : ℝ≥0∞ := (2⁻¹ : ℝ≥0∞) ^ ((1 : ℝ) / ((2 * T : ℕ) : ℝ)) with hDef9
+  set z : ℝ≥0∞ := (2⁻¹ : ℝ≥0∞) ^ ((1 : ℝ) / ((2 * T : ℕ) : ℝ)) with hzDef
   have hz : z ^ (2 * T) = 2⁻¹ := by
-    rw [hDef9, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+    rw [hzDef, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
     have : (1 : ℝ) / ((2 * T : ℕ) : ℝ) * ((2 * T : ℕ) : ℝ) = 1 := by
       rw [div_mul_cancel₀]; exact_mod_cast (by omega : 2 * T ≠ 0)
     rw [this, ENNReal.rpow_one]
@@ -49,7 +51,7 @@ theorem exceptional_mass_bound_of_pow_two_bounds (n q b c' l : ℕ) (hb : 8 * q 
   have hx1 : z ^ 2 < 1 := pow_lt_one₀ (by positivity) hzLtOne two_ne_zero
   have hSqPowEqHalf : (z ^ 2) ^ T = 2⁻¹ := by rw [← pow_mul]; exact hz
   obtain ⟨hF0, hFNeTop⟩ := mass_ne_zero_ne_top (n := n) (m := m) hp hx1
-  set F := mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) with hFEq5
+  set F := mass2 (n := n) (m := m) (z ^ 2) (linearSlotWeight p) (fun _ => True) with hFEq
   refine ⟨z ^ 2, hx0, hx1, ?_⟩
   have t1 : ∀ i : Fin n, 2 ^ b * mass2 (m := m) (z ^ 2) (linearSlotWeight p)
       (fun a => a.wt (copyWeight p i) < l * T) ≤ 2 * F := by
