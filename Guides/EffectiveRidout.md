@@ -1007,6 +1007,40 @@ conditions and the uniform nonvanishing bound together.
 existence theorem used in the binomial and square-root alternatives
 above.
 
+### From prime selection to the balanced truncated count
+
+#### Setting the height scale for a putative counterexample
+
+The [balanced counting proof](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L72-L119)
+(`w803237`, `P.M64804 67–114`) works with coprime positive integers
+$x,y$ whose ratio lies between $1/(d+2)$ and $d+2$, with $d$ the degree
+of the binary form $F$. Write $m=F(x,y)\ne0$, $a_0=F(1,0)\ne0$,
+$H=\min(x,y)$, $L=\operatorname{binaryCoeffNorm} F$ and $T=\log H$.
+For the capped sum $N_{n-1}(m)=\operatorname{truncatedLogCounting}(n-1,m)$,
+negating the strict lower bound gives
+$N_{n-1}(m)\le(d-\kappa-2\beta)T$. The balance hypotheses give
+$H\le x,y\le(d+2)H$ by splitting on which coordinate is the minimum.
+
+The [height cutoff calculation](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L120-L168)
+(`P.M64804 115–163`) unfolds the hypothesis as
+
+$$
+T\ge (J_0+Q+1)(k+1)^2(1+\log L).
+$$
+
+Since $L\ge1$ and $J_0,Q\ge0$, this gives $T\ge1$,
+$J_0\le T$, $Q\log L\le T$, and $k^2+2k\log L\le T$.
+The balance inequalities also place both $\log x$ and $\log y$
+between $T$ and $T+\log(d+2)$.
+
+The [scale definitions](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L169-L193)
+(`P.M64804 164–188`) now set
+$J=4(d+2)T$, $\lambda=T/J$, $s=1/(K+e)$ and $w=sT$.
+The budget $4\le K+e\le k$ gives $(K+e)w=T$ and
+$kw\ge(k+1)^2(1+\log L)$. Expanding $(k+1)^2$ and dividing by
+$k>0$ yields the bound $w\ge(k+2)(1+\log L)$ used to absorb
+the coefficient and balance terms below.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
