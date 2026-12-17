@@ -1,7 +1,11 @@
 /- Reading edition
-Counts charts with bounded weight vectors by encoding each chart injectively into a finite
-product of choices and bounding that product using factorials and the size of an integer
-box.
+Proves the imported bounded agreement count statement. Admissible agreement records, whose
+weight component is bounded by the given bound, are finite in number and at most the stated
+counting bound. The proof encodes each record injectively into a finite product. The integer
+box factor and a factorial bound for the equivalence factor bound that product. Despite their
+names, the chart code definitions encode agreement records, not geometric charts, and the
+final theorem gives an upper bound, not an exact count. The bounded agreement count name is
+both the local namespace and the imported statement.
 -/
 
 import P.ExplicitBounds.T.TransferCertificateBoundStatements
