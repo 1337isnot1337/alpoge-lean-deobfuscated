@@ -1,7 +1,7 @@
 /- Reading edition
 Proves elementary inequalities, ninefold iterate domination, and stability of exact weight
 spaces and derivative ideals under injective renaming, then assembles the elimination
-bound from clearing and elimination hypotheses.
+bound from clearing and elimination hypotheses. Warning: `hEdgeExpansion` carries two meanings here, an exponent bound and a derivative expansion equation.
 -/
 
 import P.ExplicitBounds.P.ProjectiveEstimateLevelAssembly
