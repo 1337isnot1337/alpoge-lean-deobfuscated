@@ -1,6 +1,8 @@
 /- Reading edition
 Bounds heights of vectors with entries zero or ±1 and of permutation products of matrix
-entries, then assembles the supplementary linear algebra input.
+entries. The final theorem, `ratio_scalar_descends`, proves the Galois annihilator
+height bound from a normalized annihilator matrix. No ratio or scalar descent appears
+in its statement.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
