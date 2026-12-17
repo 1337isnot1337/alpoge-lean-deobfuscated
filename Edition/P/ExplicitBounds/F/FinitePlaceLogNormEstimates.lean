@@ -1,6 +1,7 @@
 /- Reading edition
-Expands the logarithm of a product of finite place norms and bounds the weighted
-logarithmic sum after subtracting this correction term.
+Expands the logarithm of a product of finite place norms, bounds the weighted
+logarithmic sum after subtracting that logarithm, and feeds the resulting bound
+into the integral normal height transfer statement.
 -/
 
 import P.Roth.N.NormalHeightAndExponentRescalingPart2
