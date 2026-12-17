@@ -59,12 +59,12 @@ open Module NumberField CanonicalHeights2.P.FieldPredicate in
 theorem CanonicalHeights2.P.rel (torsion_field_descent_of_inputs : CanonicalHeights2.PeriodSetupWithInertiaControl) (normalized_log_discr_diff_bound : CanonicalHeights2.DiscriminantBoundOfInertia) (realization_of_degree_and_period_data : CanonicalHeights2.BoundedIntegralThetaChartData) (cast_val_of_dvd : CanonicalHeights2.PeriodRepresentationOfChartBounds) (small_point_threshold_and_theta_bound : CanonicalHeights2.ThetaHeightBoundByFieldDegree) (badLocus : CanonicalHeights2.BadReductionLogNormBound) (height_consequence_of_dual_frobenius : CanonicalHeights2.RegularFormBoundOfThetaHeight) (can : CanonicalHeights2.EmbeddingCanonicalHeightAgreement)
     (reg : CanonicalHeights2.GramDeterminantAndGenerationBounds) (transfer_of_smul_mem_closure : CanonicalHeights2.GeneratesOfMultipleInClosure) (slot_degree_growth_bounds : CanonicalHeights2.TowerGrowthBounds) (ack_discriminant_bounds_of_growth : CanonicalHeights2.SmallPointNumericalBounds) (he : CanonicalHeights2.HeightNormalization) (hk : CanonicalHeights2.ProjectiveHeightLaws) (periodPoints2 : CanonicalHeights2.MainStatement2) (model_bound_of_growth_and_coordinates : CanonicalHeights2.PeriodCoordinatesSatisfyDomain)
     (fd : PeriodLatticeRealization.UniformExplicitBoundsForm.independentCharsStatement) : CanonicalHeights2.BoundedSeminormKernelGenerators := by
-  intro hHyp2 hFieldDesc K _ A m c hMNeZero
+  intro hHyp2 hFieldDesc K _ A m c hDimNeZero
   obtain ⟨s, z, hTraceBounds, topGram, hRatioBound⟩ := torsion_field_descent_of_inputs K A m c
   have := s.fd.1
   have : NumberField s.k := ⟨⟩
   have d0 : 0 < finrank ℚ K := finrank_pos
-  have gp := Nat.pos_of_ne_zero hMNeZero
+  have gp := Nat.pos_of_ne_zero hDimNeZero
   have M0 : 0 < levelBound2 (8 * A.dim) := Nat.mul_pos four_pos (Nat.factorial_pos _)
   obtain ⟨⟨f, free⟩, dep⟩ := @fd s.e.toAlgebra _ _ s.k _ z topGram M0.ne' dvd_rfl
   obtain ⟨n, n0, ln, law, hLawSpec⟩ := @realization_of_degree_and_period_data s.e.toAlgebra _ _ s.k _ z topGram M0.ne' dvd_rfl f free
@@ -73,13 +73,13 @@ theorem CanonicalHeights2.P.rel (torsion_field_descent_of_inputs : CanonicalHeig
   obtain ⟨hWitness⟩ := cast_val_of_dvd K A m c s f n n0 free dep law hLawSpec
   obtain ⟨-, T, _, x, τ, ρ, pt⟩ := periodPoints2 _ s.e s.W s.κ s.ε s.θ s.hFinMod
   obtain ⟨Z, hOneLeY, y2, hCubeAux, hDeltaFourth, hAuxiliary, hAddBound, hRouting, hStep, hDimEq⟩ := exists_aux_bound_of_ack_estimates slot_degree_growth_bounds.1 slot_degree_growth_bounds.2.1 slot_degree_growth_bounds.2.2.1 slot_degree_growth_bounds.2.2.2.2.1 gp d0 s.fd.2
-    (model_bound_of_growth_and_coordinates K A m c s T x τ ρ pt hMNeZero).le.1 (errorSubspace.ack_five_ack_five_le_ack_eight A.dim) ((ack_discriminant_bounds_of_growth A.dim).1 gp).2.1 ((ack_discriminant_bounds_of_growth A.dim).2 _ d0)
+    (model_bound_of_growth_and_coordinates K A m c s T x τ ρ pt hDimNeZero).le.1 (errorSubspace.ack_five_ack_five_le_ack_eight A.dim) ((ack_discriminant_bounds_of_growth A.dim).1 gp).2.1 ((ack_discriminant_bounds_of_growth A.dim).2 _ d0)
   have last : ∀ t : ℝ, IsContentGenerator {P | c.canonicalHeight8 P ≤ t} → Poly.Over A (((2 * finrank ℚ K) ^ ack 32 A.dim : ℕ) * t) := fun t G => by
-    obtain ⟨a1, J⟩ := small_point_threshold_and_theta_bound K A m c s hMNeZero t G
+    obtain ⟨a1, J⟩ := small_point_threshold_and_theta_bound K A m c s hDimNeZero t G
     rw [show (2 * finrank ℚ K : ℝ) ^ ack 11 A.dim = ((2 * finrank ℚ K) ^ ack 11 A.dim : ℕ) by push_cast; rfl] at a1 J
     have t0 : 0 ≤ t := le_of_not_gt fun h =>
       absurd (a1.trans (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) h.le)) (not_le.2 one_pos)
-    obtain ⟨S, g1, g2⟩ := badLocus K A m c s hMNeZero t _ t0 G J
+    obtain ⟨S, g1, g2⟩ := badLocus K A m c s hDimNeZero t _ t0 G J
     have hNormPos : ∀ w : IsDedekindDomain.HeightOneSpectrum (𝓞 K), 0 < Ideal.absNorm w.asIdeal := fun w =>
       Nat.pos_of_ne_zero fun e => w.ne_bot (Ideal.absNorm_eq_zero_iff.1 e)
     have hBoundSpec2 := normalized_log_discr_diff_bound K s.k (levelBound2 (8 * A.dim) * ∏ w ∈ S, Ideal.absNorm w.asIdeal) s.le (Nat.mul_pos M0 (Finset.prod_pos fun w _ => hNormPos w))
@@ -100,7 +100,7 @@ theorem CanonicalHeights2.P.rel (torsion_field_descent_of_inputs : CanonicalHeig
               exact h2 ζ q
     refine ⟨a1.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (Nat.pow_le_pow_right (Nat.mul_pos two_pos d0)
       (ack_mono_left A.dim (by norm_num : 11 ≤ 32)))) t0), fun ω r => mono ?_
-        (@hHyp2 s.e.toAlgebra K s.k _ _ A _ _ _ _ _ _ n hWitness hMNeZero ω _ r (height_consequence_of_dual_frobenius K A m c s hMNeZero _ J ω r))⟩
+        (@hHyp2 s.e.toAlgebra K s.k _ _ A _ _ _ _ _ _ n hWitness hDimNeZero ω _ r (height_consequence_of_dual_frobenius K A m c s hDimNeZero _ J ω r))⟩
     exact fin hOneLeY y2 hCubeAux hDeltaFourth hAuxiliary hAddBound hRouting hStep hDimEq t0 a1 g2 (log_mul_prod_le_add_sum_log S (fun w => Ideal.absNorm w.asIdeal) hNormPos M0) hBoundSpec2
       (bound_of_combined_polynomial_families he hk _ s.e s.W s.κ s.ε s.θ s.hFinMod _ _ J s.k z.i z.y rep) ln
   refine ⟨fun P G => last _ (transfer_of_smul_mem_closure K A _ _ 1 one_ne_zero (fun P' h => ?_) G), last, fun r P l G => ?_⟩
