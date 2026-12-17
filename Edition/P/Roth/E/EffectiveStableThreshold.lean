@@ -1,6 +1,7 @@
 /- Reading edition
 Combines uniqueness, canonical class forms, algebraic data bounds and an effective sign
 threshold to produce a computable threshold after which stable classes stay nonnegative.
+Warning: hs0 binds s = 0 in one case and 0 < s in the other.
 -/
 
 import P.Roth.E.EffectiveCutoffComputability
@@ -18,7 +19,7 @@ namespace ArithmeticCore.Roth2.Positivity2
 
 open ArithmeticCore.Roth2.Subspace2 Polynomial
 
-theorem stable_threshold_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (hCanonical3 : ClassFormCanonical)
+theorem stable_threshold_with_bounds (hRecurrence : ExpPolyVanishingUnique) (hCanonical : ClassFormCanonical)
     {B N : ℕ → ℕ → ℕ} (hF : AlgebraicDataBoundWith B) (hS : StrictDominantSignAgreement N) :
     NonnegCaseThreshold (effectiveCutoffBound B N) := by
   intro k H a u hu r hr s β Q hQSpec hstab m hm
@@ -31,9 +32,9 @@ theorem stable_threshold_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (hC
     omega
   obtain ⟨K, _, _, σ, τ, hSigma, hτ, hCriterion⟩ := hF k H a u hu
   obtain ⟨t, betaImage, polyImage, leadScalar, hD0, hDBound, hBetaBound, hQb, hFormEq⟩ := hCriterion r hr
-  obtain ⟨hAux, -, -⟩ := hCanonical3 k H a u hu r hr s β Q hQSpec
+  obtain ⟨hAux, -, -⟩ := hCanonical k H a u hu r hr s β Q hQSpec
   have hPreimage : ∀ i, ∃ j, σ (betaImage j) = β i ∧ C (σ leadScalar)⁻¹ * (polyImage j).map σ = Q i := fun i =>
-    expPoly_terms_match_of_eq hRecurrence5 hQSpec.1 hQSpec.2.1 hQSpec.2.2.1 hFormEq.1 hFormEq.2.1
+    expPoly_terms_match_of_eq hRecurrence hQSpec.1 hQSpec.2.1 hQSpec.2.2.1 hFormEq.1 hFormEq.2.1
       (fun m => (hQSpec.2.2.2 m).symm.trans (hFormEq.2.2.2 m)) i
   choose f hBetaEq2 hQAux5 using hPreimage
   have hHeightLe : ∀ x : K, IsIntegralWithHouseBound (B k H) x → scalarHeight x ≤ B k H := by
@@ -97,7 +98,7 @@ theorem stable_threshold_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (hC
   set d := Module.finrank ℚ K with hd
   set D₀ := factorialPowBound s (boxSizeBound s d (2 * (2 * B k H) * torsionBound2 d)) with hDAux
   set hc := 2 * (2 * B k H) + 2 * (2 * B k H) * torsionBound2 d + 2 with hFunAux
-  set X₀ := eliminationRootBound d s (2 * s) D₀ k hc with hXNonneg13
+  set X₀ := eliminationRootBound d s (2 * s) D₀ k hc with hX0Def
   have hg : ∀ r' ε, r' < L → ε < 2 → ∀ x : ℝ, (X₀ : ℝ) < x → ∀ z, IsOnUnitTorus z →
       0 ≤ (laurentPolyEval (fun i => (c r' ε i).eval₂ σ (x : ℂ)) E z).re := by
     intro r' ε hr' hε x hx z hz
@@ -132,10 +133,10 @@ theorem stable_threshold_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (hC
   linarith
 
 theorem stable_threshold_effective : StableThresholdEffective := by
-  have hCanonical3 : ClassFormCanonical := transfer_class_form_bounds exp_poly_coefficients_unique class_form_decomposition_exists
+  have hCanonical : ClassFormCanonical := transfer_class_form_bounds exp_poly_coefficients_unique class_form_decomposition_exists
   obtain ⟨B, hBc, hB⟩ := algebraic_data_bound_effective
-  obtain ⟨N, hNBound, hN⟩ := sign_threshold_effective hCanonical3 algebraic_data_bound_effective
+  obtain ⟨N, hNBound, hN⟩ := sign_threshold_effective hCanonical algebraic_data_bound_effective
   exact ⟨effectiveCutoffBound B N, computable_effective_cutoff_bound hBc hNBound,
-    stable_threshold_with_bounds exp_poly_coefficients_unique hCanonical3 hB hN⟩
+    stable_threshold_with_bounds exp_poly_coefficients_unique hCanonical hB hN⟩
 
 end ArithmeticCore.Roth2.Positivity2
