@@ -27,7 +27,7 @@ private theorem exists_minimal_vanishing_subsum {R ι : Type} [AddCommGroup R] [
   have hCNonempty : C.Nonempty := ⟨S, by simp [hC, hSNonempty, hSumZero]⟩
   obtain ⟨I, hIMem, hIMin⟩ := C.exists_min_image Finset.card hCNonempty
   simp only [hC, Finset.mem_filter, Finset.mem_powerset] at hIMem
-  obtain ⟨hIS, hINonzero, hISum⟩ := hIMem
+  obtain ⟨hIS, hINonempty, hISum⟩ := hIMem
   have hnz : ∀ i ∈ I, y i ≠ 0 := fun i hi => by
     have := hIS hi
     simpa [hS] using this
@@ -35,13 +35,13 @@ private theorem exists_minimal_vanishing_subsum {R ι : Type} [AddCommGroup R] [
   · by_contra hlt
     push Not at hlt
     obtain ⟨i, rfl⟩ : ∃ i, I = {i} := Finset.card_eq_one.mp (by
-      have := hINonzero.card_pos
+      have := hINonempty.card_pos
       omega)
     exact hnz i (Finset.mem_singleton_self i) (by simpa using hISum)
-  · intro J hJI hJNotMem5 hJSum
+  · intro J hJI hJNonempty hJSum
     have hJC : J ∈ C := by
       simp only [hC, Finset.mem_filter, Finset.mem_powerset]
-      exact ⟨hJI.subset.trans hIS, hJNotMem5, hJSum⟩
+      exact ⟨hJI.subset.trans hIS, hJNonempty, hJSum⟩
     have h1 := hIMin J hJC
     have h2 := Finset.card_lt_card hJI
     omega
@@ -50,13 +50,13 @@ private theorem minimal_vanishing_subsum_congr {R ι : Type} [AddCommGroup R] {y
     {I : Finset ι} (h : ∀ i ∈ I, y i = z i) (hy : IsMinimalVanishingSubsum y I) :
     IsMinimalVanishingSubsum z I := by
   obtain ⟨hcard, hnz, hsum, hMinimal⟩ := hy
-  refine ⟨hcard, fun i hi => ?_, ?_, fun J hIndexJ hJNotMem5 => ?_⟩
+  refine ⟨hcard, fun i hi => ?_, ?_, fun J hIndexJ hJNonempty => ?_⟩
   · rw [← h i hi]
     exact hnz i hi
   · rw [← Finset.sum_congr rfl h]
     exact hsum
   · rw [← Finset.sum_congr rfl fun i hi => h i (hIndexJ.subset hi)]
-    exact hMinimal J hIndexJ hJNotMem5
+    exact hMinimal J hIndexJ hJNonempty
 
 private theorem exists_minimal_subsum_partition_aux {R ι : Type} [AddCommGroup R] [DecidableEq R] [Fintype ι]
     [DecidableEq ι] (n : ℕ) :
@@ -71,8 +71,8 @@ private theorem exists_minimal_subsum_partition_aux {R ι : Type} [AddCommGroup 
   · push Not at hNonzero
     exact ⟨∅, by simp, by simp, fun i hi => absurd (hNonzero i) hi⟩
   obtain ⟨I, hI⟩ := exists_minimal_vanishing_subsum y hsum hNonzero
-  have hISub := hI.1
-  have hICard2 := hI.2.1
+  have hICardGeTwo := hI.1
+  have hINonzeroTerms := hI.2.1
   have hISum := hI.2.2.1
   set y' : ι → R := fun i => if i ∈ I then 0 else y i with hy'
   have hsplit : ∀ i, y i = y' i + if i ∈ I then y i else 0 := by
@@ -89,7 +89,7 @@ private theorem exists_minimal_subsum_partition_aux {R ι : Type} [AddCommGroup 
     apply Finset.card_lt_card
     rw [Finset.ssubset_iff_of_subset]
     · obtain ⟨j, hj⟩ : I.Nonempty := Finset.card_pos.mp (by omega)
-      exact ⟨j, by simp [hICard2 j hj], by simp [hy', hj]⟩
+      exact ⟨j, by simp [hINonzeroTerms j hj], by simp [hy', hj]⟩
     · intro i hi
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
       by_cases h : i ∈ I
