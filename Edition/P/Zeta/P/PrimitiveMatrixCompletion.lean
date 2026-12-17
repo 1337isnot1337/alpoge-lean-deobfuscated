@@ -1,7 +1,9 @@
 /- Reading edition
-Shows every primitive Witt matrix embeds into a determinant-one matrix on an augmented
-index set, by extending its residue rows to an independent family and inverting a unit
-determinant.
+Extends residue rows with independent constant coefficients to an independent family,
+shows a Witt matrix with those constant coefficients has unit determinant, borders it by
+the inverse determinant to get determinant one on `Option A`, and embeds every matrix with
+independent residue rows into such a determinant-one matrix. Warning: `hWitness` binds
+linear independence of the constant-coefficient family.
 -/
 
 module
