@@ -54,13 +54,13 @@ theorem is_algebraic_field_adjoin_of_alg_of_size {K : Type} [Field K] [CharZero 
     IsAlgebraic (IntermediateField.adjoin ℚ (Set.range y)) x := by
   rw [IntermediateField.isAlgebraic_adjoin_iff]
   by_contra hx
-  obtain ⟨H, hH, -, hCombinedVanishes⟩ := h
+  obtain ⟨H, hH, -, hVanishes⟩ := h
   have hind := (hy.option_iff_transcendental x).mpr hx
   apply hH
   apply map_injective (algebraMap ℤ ℚ) (algebraMap ℤ ℚ).injective_int
   apply hind
   rw [aeval_map_algebraMap, map_zero, map_zero]
-  exact hCombinedVanishes
+  exact hVanishes
 
 end SelectionBounds
 
@@ -285,10 +285,10 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
   classical
   have hSizeProperty : Size2.Unramified2 G := hL.2.2.2.2.2.2.2.2.2.1
   have hTangent := combined_system_regular3 htan hat
-  obtain ⟨K, _, _, w, hgen, hspec, hCombinedVanishes, hind⟩ :=
+  obtain ⟨K, _, _, w, hgen, hspec, hVanishes, hind⟩ :=
     lift (S.γ ⊕ (σ ⊕ ν)) F (combinedFreeIndices S ν) (combinedSystem S ρ) (Sum.elim c x) hTangent
   have hEtale : IsRegularSystemAt (combinedFreeIndices S ν) (combinedSystem S ρ) w :=
-    etale _ K F (combinedFreeIndices S ν) (combinedSystem S ρ) w (Sum.elim c x) hspec hCombinedVanishes hTangent
+    etale _ K F (combinedFreeIndices S ν) (combinedSystem S ρ) w (Sum.elim c x) hspec hVanishes hTangent
   have hAlgIndep : AlgebraicIndependent ℚ (S.linear_combination_not_torsion (w ∘ Sum.inl) ((w ∘ Sum.inr) ∘ Sum.inl)) := by
     rw [← combined_free_coords_comp_equiv]
     exact hind.comp _ (sumEquivCombinedFreeIndices2 S ν).injective
@@ -306,7 +306,7 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
     have := hspec (rename Sum.inl f) (by rwa [aeval_rename])
     rwa [aeval_rename, Sum.elim_comp_inl] at this
   have hVanishOff2 : ∀ j ∉ S.U, aeval (w ∘ Sum.inl) (S.H j) = 0 := fun j hj => by
-    have := hCombinedVanishes (.inl j) (by simpa [combinedFreeIndices] using hj)
+    have := hVanishes (.inl j) (by simpa [combinedFreeIndices] using hj)
     rwa [combinedSystem, aeval_rename] at this
   have hRegularAt : IsRegularSystemAt S.U S.H (w ∘ Sum.inl) := etale S.γ K F S.U S.H (w ∘ Sum.inl) c hSpecialises9 hVanishOff2 hat.1
   let eT : Fin (card S.T) ≃ S.T := (Fintype.equivFin S.T).symm
@@ -355,7 +355,7 @@ theorem sum_product_lift_of_regular_system : SumProductLiftingStatement := by
   · exact ⟨fun j => hsize _, fun l => hsize _, fun i => hsize _⟩
   · rw [Sum.elim_comp_inl_inr]
     exact hspec
-  · have := hCombinedVanishes (.inr (.inr i)) (by simp [combinedFreeIndices])
+  · have := hVanishes (.inr (.inr i)) (by simp [combinedFreeIndices])
     rwa [combinedSystem, aeval_rename] at this
 
 end ArithmeticCore.V.Vojta.Field
