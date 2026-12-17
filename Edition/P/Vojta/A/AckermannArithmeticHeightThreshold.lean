@@ -25,15 +25,15 @@ theorem imported_variation_le_ack (b : ℕ) : diagonalIteratedJump (jump2^[4] (j
   rw [diagonalIteratedJump, ← Function.iterate_add_apply, ← Function.iterate_add_apply]
   refine ((iterate_amplify_le_ack_iterate imported_base_le_ack_four_iterate _ b).trans (iterate_ack_le_ack_succ _ 5 b)).trans (ack_le_ack ?_ ?_) <;> omega
 
-theorem combined_bounds_at_height_threshold2 (k : CountingPrerequisites) (s : LocalEstimatePrerequisites) (t : GlobalReductionPrerequisites) (base : PrimeSelectionGrowthOfVanishing) (height_bounds_of_growth_lift : InputsOfFourfoldLift)
-    (hBase47 : uniformIntegerVanishing importedConstantZero) (pass : numberFieldVanishingReduction importedBlockSize) : CombinedArithmeticBounds heightThreshold5 := by
-  obtain ⟨h₀, hc⟩ := base importedConstantZero importedBlockSize hBase47 pass
+theorem combined_bounds_at_height_threshold2 (k : CountingPrerequisites) (s : LocalEstimatePrerequisites) (t : GlobalReductionPrerequisites) (base : PrimeSelectionGrowthOfVanishing) (liftInputs : InputsOfFourfoldLift)
+    (hBaseVanishing : uniformIntegerVanishing importedConstantZero) (pass : numberFieldVanishingReduction importedBlockSize) : CombinedArithmeticBounds heightThreshold5 := by
+  obtain ⟨h₀, hc⟩ := base importedConstantZero importedBlockSize hBaseVanishing pass
   have nine : ∀ {α : Type} (f : α → α) x, f^[9] x = f (f^[3 + 1] (f^[3 + 1] x)) := fun _ _ => rfl
   have hA := imported_variation_le_ack
   have mono : Monotone fun b => ack (4 * b + 21) (b + 5) := fun _ _ h => ack_le_ack (by omega) (by omega)
   rw [heightThreshold5, nine]
   generalize importedBaseBound importedConstantZero importedBlockSize = G at h₀ hc hA
-  have hIterBound : HoldsAbove (jump2^[4] G) Inputs := fun _ h => height_bounds_of_growth_lift _ _ ⟨h₀, h⟩ hc
+  have hIterBound : HoldsAbove (jump2^[4] G) Inputs := fun _ h => liftInputs _ _ ⟨h₀, h⟩ hc
   have loc := local_of_inputs_four_jumps k s (h₀.jump_iterate_step_bounded 4) (holds_above_iterate_one hIterBound)
   have h₈ := (h₀.jump_iterate_step_bounded 4).jump_iterate_step_bounded 4
   obtain ⟨hC, hle, -⟩ := t.diagonalIteratedJump s.mono _ h₈
