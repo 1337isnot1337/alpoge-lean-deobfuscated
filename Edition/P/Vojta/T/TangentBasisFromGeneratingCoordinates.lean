@@ -1,6 +1,7 @@
 /- Reading edition
 Uses the nonsingular dependent Jacobian to show that independent coordinates form a
-transcendence basis and constructs a tangent basis of derivations.
+transcendence basis and constructs a tangent basis of derivations. Warning: the section
+name `ProjectiveChartBounds` holds no projective chart and no bound.
 -/
 
 module
@@ -40,35 +41,35 @@ section ProjectiveChartBounds
 variable {σ ν : Type} [Finite σ] [Fintype ν] [DecidableEq ν]
   {ρ : ν → MvPolynomial (σ ⊕ ν) ℤ} {x : σ ⊕ ν → K}
 
-private theorem derivation_eq_zero_of_jacobian_ne_zero (hgen : gen x = ⊤) (hRhoRoot2 : ∀ i, aeval x (ρ i) = 0)
-    (hDetNeZero30 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
+private theorem derivation_eq_zero_of_jacobian_ne_zero (hgen : gen x = ⊤) (hRhoVanishes : ∀ i, aeval x (ρ i) = 0)
+    (hDetNeZero : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
     (D : Derivation ℚ K K) (hD : ∀ s, D (x (.inl s)) = 0) : D = 0 := by
   have hJacMul : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).mulVec
       (fun j => D (x (.inr j))) = 0 := by
     have := Fintype.ofFinite σ
     ext i
-    have h := congrArg D (hRhoRoot2 i)
+    have h := congrArg D (hRhoVanishes i)
     rw [map_zero, derivation_aeval, Fintype.sum_sum_type] at h
     simpa [hD, Matrix.mulVec, dotProduct] using h
   refine deriv_eq_zero_of_zero_on_generators hgen D ?_
   rintro (s | j)
   · exact hD s
-  · exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hDetNeZero30 hJacMul) j
+  · exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hDetNeZero hJacMul) j
 
-private theorem exists_dual_derivations (hDualDerivs3 : DualDerivationsExist) {ι : Type} [Finite ι] [DecidableEq ι]
+private theorem exists_dual_derivations (hDualDerivs : DualDerivationsExist) {ι : Type} [Finite ι] [DecidableEq ι]
     {T : ι → K} (hT : IsTranscendenceBasis ℚ T) :
     ∃ D : ι → Derivation ℚ K K, ∀ i j, D i (T j) = if i = j then 1 else 0 := by
   have := Fintype.ofFinite ι
   let e := Fintype.equivFin ι
   have hT' : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) (T ∘ e.symm) :=
     (Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ _).1 ((isTranscendenceBasis_equiv e.symm).2 hT)
-  obtain ⟨D, -, hD⟩ := hDualDerivs3 K ⊥ _ (T ∘ e.symm) hT'
+  obtain ⟨D, -, hD⟩ := hDualDerivs K ⊥ _ (T ∘ e.symm) hT'
   refine ⟨fun i => D (e i), fun i j => ?_⟩
   simpa [e.injective.eq_iff] using hD (e i) (e j)
 
-private theorem transcendence_basis_of_regular_coords (hDualDerivs3 : DualDerivationsExist) (hgen : gen x = ⊤)
-    (hRhoRoot2 : ∀ i, aeval x (ρ i) = 0)
-    (hDetNeZero30 : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
+private theorem transcendence_basis_of_regular_coords (hDualDerivs : DualDerivationsExist) (hgen : gen x = ⊤)
+    (hRhoVanishes : ∀ i, aeval x (ρ i) = 0)
+    (hDetNeZero : (Matrix.of fun i j => aeval x (pderiv (.inr j) (ρ i))).det ≠ 0)
     (hind : AlgebraicIndependent ℚ (x ∘ .inl)) : IsTranscendenceBasis ℚ (x ∘ .inl) := by
   classical
   have : Algebra.IsAlgebraic (Algebra.adjoin ℚ (Set.range x)) K := by
@@ -78,11 +79,11 @@ private theorem transcendence_basis_of_regular_coords (hDualDerivs3 : DualDeriva
   obtain ⟨u, hLowerSub, hUpperSub, hu⟩ := exists_isTranscendenceBasis_between (R := ℚ)
     (Set.range (x ∘ .inl)) (Set.range x) (Set.range_comp_subset_range _ _) hind.to_subtype_range
   have : Finite u := (Set.finite_range x).subset hUpperSub
-  obtain ⟨D, hD⟩ := exists_dual_derivations hDualDerivs3 hu
+  obtain ⟨D, hD⟩ := exists_dual_derivations hDualDerivs hu
   have hRangeEq : u = Set.range (x ∘ .inl) := by
     refine Set.Subset.antisymm (fun a ha => ?_) hLowerSub
     by_contra hna
-    have h0 := derivation_eq_zero_of_jacobian_ne_zero hgen hRhoRoot2 hDetNeZero30 (D ⟨a, ha⟩) fun s => ?_
+    have h0 := derivation_eq_zero_of_jacobian_ne_zero hgen hRhoVanishes hDetNeZero (D ⟨a, ha⟩) fun s => ?_
     · simpa [h0] using hD ⟨a, ha⟩ ⟨a, ha⟩
     · refine (hD ⟨a, ha⟩ ⟨x (.inl s), hLowerSub ⟨s, rfl⟩⟩).trans (ite_eq_right_iff.2 fun h => ?_)
       exact absurd ⟨s, (congrArg Subtype.val h).symm⟩ hna
@@ -92,8 +93,8 @@ private theorem transcendence_basis_of_regular_coords (hDualDerivs3 : DualDeriva
 end ProjectiveChartBounds
 
 theorem tangent_basis_of_dual_derivations : TangentBasisOfDualDerivations := by
-  intro hDualDerivs3 _ σ ν K _ _ _ _ _ _ ρ x hgen hRhoRoot2 hDetNeZero30 hind
-  obtain ⟨D, hD⟩ := exists_dual_derivations hDualDerivs3 (transcendence_basis_of_regular_coords hDualDerivs3 hgen hRhoRoot2 hDetNeZero30 hind)
+  intro hDualDerivs _ σ ν K _ _ _ _ _ _ ρ x hgen hRhoVanishes hDetNeZero hind
+  obtain ⟨D, hD⟩ := exists_dual_derivations hDualDerivs (transcendence_basis_of_regular_coords hDualDerivs hgen hRhoVanishes hDetNeZero hind)
   let ev : Derivation ℚ K K →ₗ[K] σ → K :=
     { toFun := fun E t => E (x (.inl t)), map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
   have hEvalDual (s : σ) : ev (D s) = fun t => if s = t then 1 else 0 := funext (hD s)
@@ -106,7 +107,7 @@ theorem tangent_basis_of_dual_derivations : TangentBasisOfDualDerivations := by
     intro E _
     have hE : E = ∑ s, ev E s • D s := by
       rw [← sub_eq_zero]
-      refine derivation_eq_zero_of_jacobian_ne_zero hgen hRhoRoot2 hDetNeZero30 _ fun s => ?_
+      refine derivation_eq_zero_of_jacobian_ne_zero hgen hRhoVanishes hDetNeZero _ fun s => ?_
       have h : ev (E - ∑ s, ev E s • D s) = 0 := by
         rw [map_sub, map_sum, sub_eq_zero]
         simp only [map_smul, hEvalDual]
@@ -116,8 +117,8 @@ theorem tangent_basis_of_dual_derivations : TangentBasisOfDualDerivations := by
     exact Submodule.sum_mem _ fun s _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
   refine ⟨Module.Basis.mk hli hSpanTop, ?_⟩
   simp only [Module.Basis.mk_apply]
-  refine ⟨hRhoRoot2, hDetNeZero30, hD, fun s i => ?_⟩
-  have h := congrArg (D s) (hRhoRoot2 i)
+  refine ⟨hRhoVanishes, hDetNeZero, hD, fun s i => ?_⟩
+  have h := congrArg (D s) (hRhoVanishes i)
   rw [map_zero, derivation_aeval] at h
   simpa [mul_comm] using h
 
