@@ -45,7 +45,7 @@ theorem rec_estimate_mono {n e d A A' : ℕ} (h : exponentialPolynomialZeroBound
 
 def explicitRecBound (n e d : ℕ) : ℕ := 2 ^ 2 ^ StatementData.expTower 4 (n + e + d + 440)
 
-namespace TowerBoundEstimates
+namespace ExponentialSums
 open TowerArith
 
 variable {y n N q d t s u : ℕ}
@@ -369,9 +369,9 @@ theorem rec_bound_le_explicit (n e d : ℕ) :
   rw [show n + e + d + 440 = n + e + d + 20 + 420 by omega]
   exact key
 
-end TowerBoundEstimates
+end ExponentialSums
 
 theorem explicit_rec_bound_valid : ExponentialPolynomialZeroBounds explicitRecBound := fun n e d =>
-  rec_estimate_mono (default_rec_bound_valid n e d) (TowerBoundEstimates.rec_bound_le_explicit n e d)
+  rec_estimate_mono (default_rec_bound_valid n e d) (ExponentialSums.rec_bound_le_explicit n e d)
 
 end ArithmeticCore.Roth2.Subspace2
