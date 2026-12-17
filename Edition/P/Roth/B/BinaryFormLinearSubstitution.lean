@@ -1,6 +1,7 @@
 /- Reading edition
 Proves that unimodular substitutions preserve homogeneous squarefree binary forms and
 bounds coefficient norm growth under arbitrary integral linear substitutions.
+The public bound is named `padded_tensor_linear_change_le`. It bounds `binaryCoeffNorm`. No padded tensor appears.
 -/
 
 module
@@ -25,7 +26,7 @@ private def detScaledAdjugateForms (a b c e : ℤ) : Fin 2 → MvPolynomial (Fin
 private theorem linear_change_eq_aeval (a b c e : ℤ) (F : MvPolynomial (Fin 2) ℤ) :
     linearChange a b c e F = aeval (integerLinearForms a b c e) F := rfl
 
-private theorem eval_aeval_eq_eval_comp2 (g : Fin 2 → ℤ) (h : Fin 2 → MvPolynomial (Fin 2) ℤ)
+private theorem eval_aeval_eq_eval_comp (g : Fin 2 → ℤ) (h : Fin 2 → MvPolynomial (Fin 2) ℤ)
     (P : MvPolynomial (Fin 2) ℤ) : eval g (aeval h P) = eval (fun l => eval g (h l)) P := by
   induction P using MvPolynomial.induction_on <;> simp_all
 
@@ -35,7 +36,7 @@ theorem eval_linear_change (a b c e : ℤ) (F : MvPolynomial (Fin 2) ℤ) (x y :
   have hWitness : (fun l => eval ![x, y] (integerLinearForms a b c e l)) = ![a * x + b * y, c * x + e * y] := by
     funext i
     fin_cases i <;> simp [integerLinearForms]
-  rw [linear_change_eq_aeval, eval_aeval_eq_eval_comp2, hWitness]
+  rw [linear_change_eq_aeval, eval_aeval_eq_eval_comp, hWitness]
 
 private theorem squarefree_map_of_mutual_inverse {R G : Type*} [CommRing R] [FunLike G R R] [RingHomClass G R R]
     (f g : G) (hfg : ∀ p, f (g p) = p) (hgf : ∀ p, g (f p) = p) {P : R} (hP : Squarefree P) :
@@ -60,7 +61,7 @@ private theorem map_linear_change_eq_aeval (a b c e : ℤ) (F : MvPolynomial (Fi
   | mul_X p i hp => simp only [map_mul, aeval_X, map_X, hp, hvw]
 
 theorem squarefree_form_linear_change_of_det_unit {d : ℕ} {a b c e : ℤ} {F : MvPolynomial (Fin 2) ℤ}
-    (hDetUnit19 : a * e - b * c = 1 ∨ a * e - b * c = -1) (hF : SquarefreeHomogeneousForm d F) : SquarefreeHomogeneousForm d (linearChange a b c e F) := by
+    (hDetUnit : a * e - b * c = 1 ∨ a * e - b * c = -1) (hF : SquarefreeHomogeneousForm d F) : SquarefreeHomogeneousForm d (linearChange a b c e F) := by
   refine ⟨?_, ?_⟩
   · have hWitness : ∀ i, (integerLinearForms a b c e i).IsHomogeneous 1 := by
       intro i
@@ -73,7 +74,7 @@ theorem squarefree_form_linear_change_of_det_unit {d : ℕ} {a b c e : ℤ} {F :
     rw [linear_change_eq_aeval, aeval_def]
     exact h
   · have hz : (a * e - b * c) ^ 2 = 1 := by
-      rcases hDetUnit19 with h | h <;> rw [h] <;> norm_num
+      rcases hDetUnit with h | h <;> rw [h] <;> norm_num
     have hq : ((a : ℚ) * e - b * c) ^ 2 = 1 := by exact_mod_cast hz
     have hD : (C (a : ℚ) * C (e : ℚ) - C (b : ℚ) * C (c : ℚ) : MvPolynomial (Fin 2) ℚ) ^ 2 = 1 := by
       rw [← map_mul, ← map_mul, ← map_sub, ← map_pow, hq, map_one]
@@ -111,39 +112,39 @@ theorem squarefree_form_linear_change_of_det_unit {d : ℕ} {a b c e : ℤ} {F :
     exact squarefree_map_of_mutual_inverse (aeval (rationalLinearForms a b c e)) (aeval (detScaledAdjugateForms a b c e))
       e1 e2 hF.2
 
-private theorem padded_tensor_nonneg3 (p : MvPolynomial (Fin 2) ℤ) : 0 ≤ binaryCoeffNorm p :=
+private theorem coeff_norm_nonneg (p : MvPolynomial (Fin 2) ℤ) : 0 ≤ binaryCoeffNorm p :=
   Finset.sum_nonneg fun _ _ => abs_nonneg _
 
-private theorem padded_tensor_eq_sum_of_support_subset {p : MvPolynomial (Fin 2) ℤ} {S : Finset (Fin 2 →₀ ℕ)}
+private theorem coeff_norm_eq_sum_of_support_subset {p : MvPolynomial (Fin 2) ℤ} {S : Finset (Fin 2 →₀ ℕ)}
     (h : p.support ⊆ S) : binaryCoeffNorm p = ∑ m ∈ S, |(p.coeff m : ℝ)| := by
   unfold binaryCoeffNorm
   refine Finset.sum_subset h fun m _ hm => ?_
   rw [MvPolynomial.notMem_support_iff] at hm
   simp [hm]
 
-private theorem padded_tensor_add_le (p q : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (p + q) ≤ binaryCoeffNorm p + binaryCoeffNorm q := by
-  rw [padded_tensor_eq_sum_of_support_subset (MvPolynomial.support_add : (p + q).support ⊆ p.support ∪ q.support),
-    padded_tensor_eq_sum_of_support_subset (Finset.subset_union_left : p.support ⊆ p.support ∪ q.support),
-    padded_tensor_eq_sum_of_support_subset (Finset.subset_union_right : q.support ⊆ p.support ∪ q.support),
+private theorem coeff_norm_add_le (p q : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (p + q) ≤ binaryCoeffNorm p + binaryCoeffNorm q := by
+  rw [coeff_norm_eq_sum_of_support_subset (MvPolynomial.support_add : (p + q).support ⊆ p.support ∪ q.support),
+    coeff_norm_eq_sum_of_support_subset (Finset.subset_union_left : p.support ⊆ p.support ∪ q.support),
+    coeff_norm_eq_sum_of_support_subset (Finset.subset_union_right : q.support ⊆ p.support ∪ q.support),
     ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun m _ => ?_
   rw [MvPolynomial.coeff_add, Int.cast_add]
   exact abs_add_le _ _
 
-private theorem padded_tensor_sum_le {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial (Fin 2) ℤ) :
+private theorem coeff_norm_sum_le {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial (Fin 2) ℤ) :
     binaryCoeffNorm (∑ i ∈ s, f i) ≤ ∑ i ∈ s, binaryCoeffNorm (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp [binaryCoeffNorm]
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (padded_tensor_add_le _ _).trans (add_le_add le_rfl ih)
+    exact (coeff_norm_add_le _ _).trans (add_le_add le_rfl ih)
 
-private theorem padded_tensor_monomial_le (s : Fin 2 →₀ ℕ) (c : ℤ) : binaryCoeffNorm (monomial s c) ≤ |(c : ℝ)| := by
-  rw [padded_tensor_eq_sum_of_support_subset MvPolynomial.support_monomial_subset]
+private theorem coeff_norm_monomial_le (s : Fin 2 →₀ ℕ) (c : ℤ) : binaryCoeffNorm (monomial s c) ≤ |(c : ℝ)| := by
+  rw [coeff_norm_eq_sum_of_support_subset MvPolynomial.support_monomial_subset]
   simp
 
-private theorem padded_tensor_mul_le (p q : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (p * q) ≤ binaryCoeffNorm p * binaryCoeffNorm q := by
+private theorem coeff_norm_mul_le (p q : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (p * q) ≤ binaryCoeffNorm p * binaryCoeffNorm q := by
   have hpq : p * q = ∑ i ∈ p.support, ∑ j ∈ q.support, monomial (i + j) (p.coeff i * q.coeff j) := by
     conv_lhs => rw [p.as_sum, q.as_sum]
     rw [Finset.sum_mul_sum]
@@ -151,42 +152,42 @@ private theorem padded_tensor_mul_le (p q : MvPolynomial (Fin 2) ℤ) : binaryCo
   rw [hpq]
   calc binaryCoeffNorm (∑ i ∈ p.support, ∑ j ∈ q.support, monomial (i + j) (p.coeff i * q.coeff j))
       ≤ ∑ i ∈ p.support, ∑ j ∈ q.support, binaryCoeffNorm (monomial (i + j) (p.coeff i * q.coeff j)) :=
-        (padded_tensor_sum_le _ _).trans (Finset.sum_le_sum fun i _ => padded_tensor_sum_le _ _)
+        (coeff_norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => coeff_norm_sum_le _ _)
     _ ≤ ∑ i ∈ p.support, ∑ j ∈ q.support, |(p.coeff i : ℝ)| * |(q.coeff j : ℝ)| := by
         refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-        refine (padded_tensor_monomial_le _ _).trans (le_of_eq ?_)
+        refine (coeff_norm_monomial_le _ _).trans (le_of_eq ?_)
         rw [Int.cast_mul, abs_mul]
     _ = binaryCoeffNorm p * binaryCoeffNorm q := by simp only [binaryCoeffNorm, Finset.sum_mul_sum]
 
-private theorem padded_tensor_one_le : binaryCoeffNorm (1 : MvPolynomial (Fin 2) ℤ) ≤ 1 := by
+private theorem coeff_norm_one_le : binaryCoeffNorm (1 : MvPolynomial (Fin 2) ℤ) ≤ 1 := by
   have h : (1 : MvPolynomial (Fin 2) ℤ) = monomial 0 1 := by rw [← C_1, C_apply]
   rw [h]
-  exact (padded_tensor_monomial_le _ _).trans (by simp)
+  exact (coeff_norm_monomial_le _ _).trans (by simp)
 
-private theorem padded_tensor_pow_le (p : MvPolynomial (Fin 2) ℤ) (k : ℕ) : binaryCoeffNorm (p ^ k) ≤ binaryCoeffNorm p ^ k := by
+private theorem coeff_norm_pow_le (p : MvPolynomial (Fin 2) ℤ) (k : ℕ) : binaryCoeffNorm (p ^ k) ≤ binaryCoeffNorm p ^ k := by
   induction k with
-  | zero => simpa using padded_tensor_one_le
+  | zero => simpa using coeff_norm_one_le
   | succ k ih =>
     rw [pow_succ, pow_succ]
-    exact (padded_tensor_mul_le _ _).trans (mul_le_mul_of_nonneg_right ih (padded_tensor_nonneg3 _))
+    exact (coeff_norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right ih (coeff_norm_nonneg _))
 
-private theorem padded_tensor_prod_le {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial (Fin 2) ℤ) :
+private theorem coeff_norm_prod_le {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial (Fin 2) ℤ) :
     binaryCoeffNorm (∏ i ∈ s, f i) ≤ ∏ i ∈ s, binaryCoeffNorm (f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using padded_tensor_one_le
+  | empty => simpa using coeff_norm_one_le
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    exact (padded_tensor_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (padded_tensor_nonneg3 _))
+    exact (coeff_norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (coeff_norm_nonneg _))
 
-private theorem padded_tensor_C_mul_le (c : ℤ) (p : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (C c * p) ≤ |(c : ℝ)| * binaryCoeffNorm p :=
-  (padded_tensor_mul_le _ _).trans (mul_le_mul_of_nonneg_right (by rw [C_apply]; exact padded_tensor_monomial_le _ _) (padded_tensor_nonneg3 _))
+private theorem coeff_norm_C_mul_le (c : ℤ) (p : MvPolynomial (Fin 2) ℤ) : binaryCoeffNorm (C c * p) ≤ |(c : ℝ)| * binaryCoeffNorm p :=
+  (coeff_norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (by rw [C_apply]; exact coeff_norm_monomial_le _ _) (coeff_norm_nonneg _))
 
-private theorem padded_tensor_linear_form_le (a b : ℤ) :
+private theorem coeff_norm_linear_form_le (a b : ℤ) :
     binaryCoeffNorm (C a * X 0 + C b * X 1 : MvPolynomial (Fin 2) ℤ) ≤ |(a : ℝ)| + |(b : ℝ)| := by
-  refine (padded_tensor_add_le _ _).trans (add_le_add ?_ ?_) <;>
+  refine (coeff_norm_add_le _ _).trans (add_le_add ?_ ?_) <;>
   · rw [C_mul_X_eq_monomial]
-    exact padded_tensor_monomial_le _ _
+    exact coeff_norm_monomial_le _ _
 
 theorem padded_tensor_linear_change_le {d : ℕ} (a b c e : ℤ) {F : MvPolynomial (Fin 2) ℤ} (hF : F.IsHomogeneous d) :
     binaryCoeffNorm (linearChange a b c e F) ≤ ((max (|a| + |b|) (|c| + |e|) : ℤ) : ℝ) ^ d * binaryCoeffNorm F := by
@@ -194,11 +195,11 @@ theorem padded_tensor_linear_change_le {d : ℕ} (a b c e : ℤ) {F : MvPolynomi
   have hWitness : ∀ i, binaryCoeffNorm (integerLinearForms a b c e i) ≤ M := by
     intro i
     fin_cases i
-    · refine (padded_tensor_linear_form_le a b).trans ?_
+    · refine (coeff_norm_linear_form_le a b).trans ?_
       rw [hM]
       push_cast
       exact le_max_left _ _
-    · refine (padded_tensor_linear_form_le c e).trans ?_
+    · refine (coeff_norm_linear_form_le c e).trans ?_
       rw [hM]
       push_cast
       exact le_max_right _ _
@@ -208,7 +209,7 @@ theorem padded_tensor_linear_change_le {d : ℕ} (a b c e : ℤ) {F : MvPolynomi
     conv_lhs => rw [F.as_sum]
     rw [map_sum]
   rw [hsum]
-  refine (padded_tensor_sum_le _ _).trans ?_
+  refine (coeff_norm_sum_le _ _).trans ?_
   rw [binaryCoeffNorm, Finset.mul_sum]
   refine Finset.sum_le_sum fun m hm => ?_
   have hDegSum : ∑ i ∈ m.support, m i = d := by
@@ -219,12 +220,12 @@ theorem padded_tensor_linear_change_le {d : ℕ} (a b c e : ℤ) {F : MvPolynomi
     exact h2
   have hProdLe : binaryCoeffNorm (m.prod fun i k => integerLinearForms a b c e i ^ k) ≤ M ^ d := by
     rw [Finsupp.prod]
-    refine (padded_tensor_prod_le _ _).trans ?_
-    refine (Finset.prod_le_prod₀ (fun i _ => padded_tensor_nonneg3 _)
-      (fun i _ => (padded_tensor_pow_le _ _).trans (pow_le_pow_left₀ (padded_tensor_nonneg3 _) (hWitness i) _))).trans (le_of_eq ?_)
+    refine (coeff_norm_prod_le _ _).trans ?_
+    refine (Finset.prod_le_prod₀ (fun i _ => coeff_norm_nonneg _)
+      (fun i _ => (coeff_norm_pow_le _ _).trans (pow_le_pow_left₀ (coeff_norm_nonneg _) (hWitness i) _))).trans (le_of_eq ?_)
     rw [Finset.prod_pow_eq_pow_sum, hDegSum]
   rw [aeval_monomial, MvPolynomial.algebraMap_eq]
-  refine (padded_tensor_C_mul_le _ _).trans ?_
+  refine (coeff_norm_C_mul_le _ _).trans ?_
   rw [mul_comm (M ^ d)]
   exact mul_le_mul_of_nonneg_left hProdLe (abs_nonneg _)
 
