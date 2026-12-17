@@ -1,6 +1,10 @@
 /- Reading edition
-Combines filtration norm and grid cardinality estimates with measurability and band
-constancy of indicator profiles to bound their self energy by m divided by ε.
+Proves norm bounds for cut-outs, box sums, three-node families and node table
+families, a cardinality bound for a bounded grid lift, and measurability and band
+constancy of indicator profiles. The last result bounds their self cross energy by
+`m * ε⁻¹`. Warning: `weightedSimplex` states no simplex. `schemeTensor` is a shell
+set, not a tensor. `topPath` is the zero family.
+`log_inner_indicator_self_le_mul_inv` states a cross energy bound with no logarithm.
 -/
 
 module
@@ -145,12 +149,12 @@ theorem node_table_family_norm_le {Γ Φ : Type} [Fintype Γ] {m : ℕ} (v : Int
     _ = m * √(Real.log (Fintype.card Γ)) := by simp
 
 theorem grid_card_le_of_bounded_lift {κ m N : ℕ} [NeZero N] (𝓔 : Finset (CoordIndex2 κ m → ℤ)) (hinj : Function.Injective (gridLiftInt 𝓔 N))
-    {radius9 : ℝ} (hAbsLe6 : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) (h0 : 0 ≤ radius9) :
-    (Fintype.card (weightedSimplex 𝓔 N) : ℝ) ≤ (2 * radius9 + 1) ^ (κ * (m + 1)) := by
-  set M : ℤ := ⌊radius9⌋ with hM
+    {radius : ℝ} (hAbsLe : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius) (h0 : 0 ≤ radius) :
+    (Fintype.card (weightedSimplex 𝓔 N) : ℝ) ≤ (2 * radius + 1) ^ (κ * (m + 1)) := by
+  set M : ℤ := ⌊radius⌋ with hM
   have hmem : ∀ x α, gridLiftInt 𝓔 N x α ∈ Finset.Icc (-M) M := by
     intro x α
-    have h := abs_le.mp (hAbsLe6 x α)
+    have h := abs_le.mp (hAbsLe x α)
     rw [Finset.mem_Icc]
     constructor
     · have : -(gridLiftInt 𝓔 N x α) ≤ M := Int.le_floor.mpr (by push_cast; linarith)
@@ -166,7 +170,7 @@ theorem grid_card_le_of_bounded_lift {κ m N : ℕ} [NeZero N] (𝓔 : Finset (C
   have hc := Fintype.card_le_of_injective f hf
   rw [Fintype.card_fun, Fintype.card_coe, Int.card_Icc] at hc
   have hMNonneg : 0 ≤ M := Int.floor_nonneg.mpr h0
-  have hMLe : (M : ℝ) ≤ radius9 := Int.floor_le radius9
+  have hMLe : (M : ℝ) ≤ radius := Int.floor_le radius
   have hcard : Fintype.card (CoordIndex2 κ m) = κ * (m + 1) := by simp [CoordIndex2]
   rw [hcard] at hc
   calc (Fintype.card (weightedSimplex 𝓔 N) : ℝ) ≤ (((M + 1 - -M).toNat ^ (κ * (m + 1)) : ℕ) : ℝ) := by exact_mod_cast hc
@@ -180,7 +184,7 @@ theorem grid_card_le_of_bounded_lift {κ m N : ℕ} [NeZero N] (𝓔 : Finset (C
           Int.toNat_of_nonneg h2]
         push_cast
         ring
-    _ ≤ (2 * radius9 + 1) ^ (κ * (m + 1)) := by
+    _ ≤ (2 * radius + 1) ^ (κ * (m + 1)) := by
         have hMRealNonneg : (0 : ℝ) ≤ M := by exact_mod_cast hMNonneg
         apply pow_le_pow_left₀ (by push_cast; linarith)
         push_cast; linarith
@@ -209,7 +213,7 @@ theorem mem_band_union_of_mem_band {g : ExtendedGridPoint} {i₀ kl logTwoSteps 
     (hμ : μ ∈ g.schemeTensor i) : μ ∈ scaleWindow g i₀ kl logTwoSteps :=
   Set.mem_iUnion₂.2 ⟨i, hi, hμ⟩
 
-theorem isBandConstant_prefix_indicator {g : ExtendedGridPoint} {i₀ kl logTwoSteps : ℕ} (hkLeLam : kl ≤ i₀) (m : ℕ) :
+theorem isBandConstant_prefix_indicator {g : ExtendedGridPoint} {i₀ kl logTwoSteps : ℕ} (hKlLe : kl ≤ i₀) (m : ℕ) :
     (WindowIndicatorFamilies.shiftedGrid2 g i₀ kl logTwoSteps).IsBandConstant (Cone.prefixProfile m ((scaleWindow g i₀ kl logTwoSteps).indicator 1)) := by
   refine ⟨fun j i hi μ hμ μ' hμ' => ?_, fun j μ hμ => ?_⟩
   · have hi' : i < kl + logTwoSteps := hi
@@ -234,8 +238,8 @@ theorem isBandConstant_prefix_indicator {g : ExtendedGridPoint} {i₀ kl logTwoS
     · exact Set.indicator_of_notMem hn _
     · rfl
 
-theorem log_inner_indicator_self_le_mul_inv {g : ExtendedGridPoint} {m n i₀ kl logTwoSteps : ℕ} {ε : ℝ} (hmn : m ≤ n) (hkLeLam : kl ≤ i₀)
-    (hε : 0 < ε) (hEpsUpper2 : ε ≤ 1 / 10) (hKTwoEq2 : logTwoSteps = ⌈Real.log 2 / g.η⌉₊) (hKlEq2 : kl = ⌈Real.log ε⁻¹ / g.η⌉₊) :
+theorem log_inner_indicator_self_le_mul_inv {g : ExtendedGridPoint} {m n i₀ kl logTwoSteps : ℕ} {ε : ℝ} (hmn : m ≤ n) (hKlLe : kl ≤ i₀)
+    (hε : 0 < ε) (hEpsUpper : ε ≤ 1 / 10) (hLogTwoStepsEq : logTwoSteps = ⌈Real.log 2 / g.η⌉₊) (hKlEq : kl = ⌈Real.log ε⁻¹ / g.η⌉₊) :
     crossEnergy n (Cone.prefixProfile m ((scaleWindow g i₀ kl logTwoSteps).indicator 1))
       (Cone.prefixProfile m ((scaleWindow g i₀ kl logTwoSteps).indicator 1)) ≤ m * ε⁻¹ := by
   have hConeIndicator : crossEnergy n (Cone.prefixProfile m ((scaleWindow g i₀ kl logTwoSteps).indicator 1))
@@ -248,7 +252,7 @@ theorem log_inner_indicator_self_le_mul_inv {g : ExtendedGridPoint} {m n i₀ kl
     have hj' : ¬ j < m := by simpa using hj
     simp [Cone.prefixProfile, hj']
   rw [hConeIndicator]
-  refine (selfPairing_le (isBandConstant_prefix_indicator hkLeLam m) (band_prefix_indicator_le_one g i₀ kl logTwoSteps m)
+  refine (selfPairing_le (isBandConstant_prefix_indicator hKlLe m) (band_prefix_indicator_le_one g i₀ kl logTwoSteps m)
     (measurable_band_prefix_indicator g i₀ kl logTwoSteps m)).trans ?_
   have hη := g.etaPos
   have hLogInvEpsNonneg : 0 ≤ Real.log ε⁻¹ := Real.log_nonneg (by
@@ -260,10 +264,10 @@ theorem log_inner_indicator_self_le_mul_inv {g : ExtendedGridPoint} {m n i₀ kl
   have hLogTwoUpper : Real.log 2 < 0.6931471808 := Real.log_two_lt_d9
   have hLogTwoNonneg : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have hc1 : (kl : ℝ) < Real.log ε⁻¹ / g.η + 1 := by
-    rw [hKlEq2]
+    rw [hKlEq]
     exact Nat.ceil_lt_add_one (div_nonneg hLogInvEpsNonneg hη.le)
   have hCountLt : (logTwoSteps : ℝ) < Real.log 2 / g.η + 1 := by
-    rw [hKTwoEq2]
+    rw [hLogTwoStepsEq]
     exact Nat.ceil_lt_add_one (div_nonneg hLogTwoNonneg hη.le)
   have hGridBound := g.etaLe
   have hK : ((WindowIndicatorFamilies.shiftedGrid2 g i₀ kl logTwoSteps).K : ℝ) * (WindowIndicatorFamilies.shiftedGrid2 g i₀ kl logTwoSteps).η ≤ ε⁻¹ := by
