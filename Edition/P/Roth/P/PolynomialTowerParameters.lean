@@ -1,6 +1,7 @@
 /- Reading edition
-Defines a polynomial-exponent variant of the Roth parameter chain replacing (N+1)^(2^S)
-with (N+S+4)^(2S+2), and generalizes parameter existence to an arbitrary index function k.
+Defines a polynomial-exponent variant of the Roth parameter chain, with degree bound
+`(N + S + 4) ^ (2 * S + 2)`, and a parameter existence statement for an arbitrary index
+function `k` and admissibility predicate. Nothing is proved here.
 -/
 
 import P.Roth.R.RothParameterStatements
