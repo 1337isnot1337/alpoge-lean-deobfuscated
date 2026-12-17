@@ -1,7 +1,9 @@
 /- Reading edition
 Shows evaluating integer polynomials commutes with valuation reduction, compares numerator
 and denominator sizes of a rational scaled to an integer, and bounds heights of bounded
-polynomial evaluations.
+polynomial evaluations. The name `hDataZ` carries two meanings. It is a
+nonvanishing hypothesis in one proof and the defining equation for the scaled
+integer in another.
 -/
 
 module
@@ -13,7 +15,7 @@ noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly.FirstIntegralVolumeAssembly
 open MvPolynomial Height ArithmeticCore.V ArithmeticCore.V.Vojta
 
-theorem aeval_mem_and_val_aeval14 {K F γ : Type} [Field K] [Field F] (z : RationalPoint2 K F) (y : γ → K) (hy : ∀ k, y k ∈ z.A)
+theorem aeval_mem_and_val_aeval {K F γ : Type} [Field K] [Field F] (z : RationalPoint2 K F) (y : γ → K) (hy : ∀ k, y k ∈ z.A)
     (P : MvPolynomial γ ℤ) : MvPolynomial.aeval y P ∈ z.A ∧ z.val (MvPolynomial.aeval y P) = MvPolynomial.aeval (z.val ∘ y) P := by
   set w : γ → z.A := fun k => ⟨y k, hy k⟩
   have hsub : (MvPolynomial.aeval w P : K) = MvPolynomial.aeval y P := by
@@ -46,7 +48,7 @@ private theorem num_den_le_of_int_eq_mul {q : ℚ} {Z : ℤ} {D : ℕ} (hD : 0 <
     have := Rat.den_dvd Z D
     exact Nat.le_of_dvd hD (by exact_mod_cast this)
 
-theorem log_height_aeval_le_of_bounded3 {γ : Type} [Fintype γ] {g : ℕ} {P : MvPolynomial γ ℤ} (hP : Bounded2 g P) (y : γ → ℚ) :
+theorem log_height_aeval_le_of_bounded {γ : Type} [Fintype γ] {g : ℕ} {P : MvPolynomial γ ℤ} (hP : Bounded2 g P) (y : γ → ℚ) :
     logHeight₁ (MvPolynomial.aeval y P) ≤ g * Real.log 2 + 2 * g * ∑ k, logHeight₁ (y k) := by
   set H : γ → ℕ := fun k => max (y k).num.natAbs (y k).den
   have hOneLeH : ∀ k, 1 ≤ H k := fun k => le_max_of_le_right (y k).den_pos
