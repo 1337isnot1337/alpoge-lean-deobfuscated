@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds integer polynomial evaluations on unit balls at finite and infinite places and
-selects a nonvanishing tuple maximizing a product of values.
+Bounds integer polynomial evaluations on unit balls at finite and infinite places,
+including a uniform natural bound over a finite family, and selects a nonvanishing tuple
+maximizing a product of values. It also proves homogeneous scaling of evaluations and a
+finite place sum bound. The namespace name `importedCharts` imports no charts.
 -/
 
 module
@@ -25,7 +27,7 @@ theorem aeval_mul_of_homogeneous10 {σ L : Type} [CommRing L] {g : MvPolynomial 
   simp only [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hd]
   ring
 
-section NumberFields2
+section NumberFields
 variable {F : Type} [Field F] [NumberField F]
 
 theorem finite_place_int_cast_le_one4 (w : FinitePlace F) (n : ℤ) : w (n : F) ≤ 1 := by
@@ -61,7 +63,7 @@ theorem infinite_place_int_cast (w : InfinitePlace F) (n : ℤ) : w (n : F) = |(
 theorem infinite_place_nat_cast3 (w : InfinitePlace F) (n : ℕ) : w (n : F) = n := by
   rw [← InfinitePlace.norm_embedding_eq, map_natCast, Complex.norm_natCast]
 
-end NumberFields2
+end NumberFields
 
 theorem exists_infinite_place_aeval_bound {σ : Type} (p : MvPolynomial σ ℤ) :
     ∃ L : ℝ, 0 ≤ L ∧ ∀ (F : Type) [Field F] [NumberField F] (w : InfinitePlace F) (ξ : σ → F),
@@ -90,11 +92,11 @@ theorem exists_infinite_place_aeval_bound {σ : Type} (p : MvPolynomial σ ℤ) 
 theorem exists_uniform_nat_aeval_bound {σ ι : Type} [Fintype ι] (p : ι → MvPolynomial σ ℤ) :
     ∃ L : ℕ, ∀ i (F : Type) [Field F] [NumberField F] (w : InfinitePlace F) (ξ : σ → F),
       (∀ j, w (ξ j) ≤ 1) → w (aeval ξ (p i)) ≤ L := by
-  choose L hLNonneg15 hL using fun i => exists_infinite_place_aeval_bound (p i)
+  choose L hLNonneg hL using fun i => exists_infinite_place_aeval_bound (p i)
   refine ⟨⌈∑ i, L i⌉₊, ?_⟩
   intro i F _ _ w ξ hξ
   exact (hL i F w ξ hξ).trans
-    ((Finset.single_le_sum (fun j _ => hLNonneg15 j) (Finset.mem_univ i)).trans (Nat.le_ceil _))
+    ((Finset.single_le_sum (fun j _ => hLNonneg j) (Finset.mem_univ i)).trans (Nat.le_ceil _))
 
 theorem exists_nonzero_row_maximizing_prod {F T L : Type} [Field F] [Fintype T] [Fintype L] (v : F → ℝ) (hv₀ : v 0 = 0)
     (hWitness : ∀ x, x ≠ 0 → 0 < v x) (J : T → L → F) (h : ∃ a, ∏ l, J a l ≠ 0) :
