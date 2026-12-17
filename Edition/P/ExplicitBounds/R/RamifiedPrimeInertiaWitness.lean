@@ -46,12 +46,12 @@ theorem inertial_of_mem_inertia (w : HeightOneSpectrum (𝓞 L)) (σ : L ≃ₐ[
 
 omit [NumberField L] in
 theorem under_eq_span_prime (w : HeightOneSpectrum (𝓞 L)) (p : ℕ) (hp : p.Prime)
-    (hpMem6 : (p : 𝓞 L) ∈ w.asIdeal) : w.asIdeal.under ℤ = Ideal.span {(p : ℤ)} := by
+    (hpMem : (p : 𝓞 L) ∈ w.asIdeal) : w.asIdeal.under ℤ = Ideal.span {(p : ℤ)} := by
   have := Fact.mk hp
   refine ((Int.ideal_span_isMaximal_of_prime p).eq_of_le (Ideal.IsPrime.ne_top inferInstance)
     ?_).symm
   rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, Ideal.mem_comap, map_natCast]
-  exact hpMem6
+  exact hpMem
 
 variable [IsGalois ℚ L]
 
@@ -107,7 +107,7 @@ namespace ArithBounds.FieldCounting.DiscriminantTools
 open CountingFields2 NumberField IsDedekindDomain Ideal ramifiedHasInertia
 
 theorem ramified_has_inertia_holds : ramifiedHasInertia := by
-  intro K L _ _ _ _ _ w p hK hp hpMem6 hdvd
+  intro K L _ _ _ _ _ w p hK hp hpMem hdvd
   obtain ⟨τ₀⟩ := hK
   by_contra H
   push Not at H
@@ -123,7 +123,7 @@ theorem ramified_has_inertia_holds : ramifiedHasInertia := by
   have : P.IsMaximal := Ideal.IsPrime.isMaximal inferInstance
     (Ideal.ne_bot_of_liesOver_of_ne_bot hSpanPNeBot P)
   have hUnderEq : P.under ℤ = w.asIdeal.under ℤ := by
-    rw [under_eq_span_prime w p hp hpMem6, ← hPLiesOver.over]
+    rw [under_eq_span_prime w p hp hpMem, ← hPLiesOver.over]
   obtain ⟨τ, hτ⟩ := exists_embedding_comap_eq w τ₀ P hUnderEq
   let _ : Algebra K L := τ.toRingHom.toAlgebra
   have h1 := ramificationIdx_eq_one_of_fix w (fun σ hσ x => hfix σ hσ τ x)
