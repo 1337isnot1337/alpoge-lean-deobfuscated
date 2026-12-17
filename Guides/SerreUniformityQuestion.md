@@ -720,6 +720,26 @@ and induction on $n\ge 1$ gives $S_{s^n}(a)=\pm S_s(s^{n-1}\circ a)\cdots S_s(a)
    three functions at every nonzero $p$-torsion vector. Together with $w\nmid 6pM$,
    integrality of $a(j(W))$ at $w$ and $24(u^2N+v^2)<p^2$, this forces the two lattices to agree
    ([`P.M02975 142–316`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L148-L322)).
+
+   The rigidity proof first normalizes. It picks $c$ with $c^{12}=\Delta(\tau)^{-1}$ and scales the
+   period lattice of $\tau$ and both larger lattices by $c^{-1}$, so the scaled period lattice $\Lambda_0$
+   has discriminant 1 ([`P.M02975 154–176`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L160-L182)). Then $1728\,g_2(\Lambda_0)^3=j$ and $27\cdot1728\,g_3(\Lambda_0)^2=j-1728$
+   ([`P.M02975 177–187`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L183-L193)), so $g_2(\Lambda_0)$ and $g_3(\Lambda_0)$ are algebraic ([`P.M02975 188–203`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L194-L209)). With
+   $n_0=pu^2Nv^2$, the product of $p$ and the two indices, a number field $K$ inside $\mathbb C$ contains both, with a valuation
+   $\nu$ extending the one at $w$ ([`P.M02975 204–208`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L210-L214)). As $w\nmid 6n_0$, the numbers 2, 3, $n_0$, 27 and 1728
+   are $\nu$-units ([`P.M02975 209–230`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L215-L236)), and integrality of $j$ at $w$ gives $\nu(g_2)\le1$ and $\nu(g_3)\le1$
+   ([`P.M02975 231–244`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L237-L250)).
+
+   The test points are the scaled nonzero $p$-torsion points $Z$ ([`P.M02975 245–254`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L251-L260)). They are $p^2-1$
+   points, distinct modulo $\Lambda_0$ ([`P.M02975 255–264`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L261-L270) and [`P.M02975 276–280`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L282-L286)), each killed by $n_0$ in
+   $\mathbb C/\Lambda_0$ ([`P.M02975 265–275`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L271-L281)), and outside both scaled lattices because $p$ is prime to their
+   indices ([`P.M02975 281–290`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L287-L296)). The size condition gives $12(u^2N+v^2-1)<p^2-1=|Z|$
+   ([`P.M02975 291–295`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L297-L301)). The three functions are unchanged by the scaling, so the congruence
+   hypothesis becomes $\nu(f_k^{(1)}(z)-f_k^{(2)}(z))<1$ at every $z\in Z$ ([`P.M02975 296–305`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L302-L311)).
+   Good reduction of the Vélu isogenies then forces the scaled lattices to agree
+   ([`P.M02975 306–310`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L312-L316)), and scaling back by $c$ gives the equality of the original lattices
+   ([`P.M02975 311–316`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L317-L322)).
+
    So the period lattices of $\tau_a$ and $\tau_b$ differ by a complex factor and $a(j(W))=b(j(W))$.
    As $j(W)$ generates $F$, this forces $a=b$, a contradiction
    ([`P.M82410 56–116`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L61-L121)).
