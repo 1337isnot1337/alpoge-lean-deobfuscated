@@ -35,10 +35,10 @@ theorem prod_pow_mem_weight_ideal_of_pairwise_mul {d : ℕ} (f : WittVector p S)
     have hki : k ≠ i := Finset.ne_of_mem_erase hk
     have hOneLeEk : 1 ≤ e k := Nat.one_le_iff_ne_zero.mpr hEkNe
     have hOneLeEi : 1 ≤ e i := le_trans hOneLeEk (hi k (Finset.mem_univ k))
-    set e' : Fin d → ℕ := fun m => e m - (if m = i then 1 else 0) - (if m = k then 1 else 0) with hOneLeE4
+    set e' : Fin d → ℕ := fun m => e m - (if m = i then 1 else 0) - (if m = k then 1 else 0) with heDef
     have hsplit : ∀ m, e m = e' m + (if m = i then 1 else 0) + (if m = k then 1 else 0) := by
       intro m
-      simp only [hOneLeE4]
+      simp only [heDef]
       by_cases h1 : m = i
       · have h2 : m ≠ k := fun h => hki (h ▸ h1)
         have : 1 ≤ e m := h1 ▸ hOneLeEi
