@@ -1,7 +1,8 @@
 /- Reading edition
-Defines a chain by repeatedly intersecting with comaps of zero, shows it stays closed and
-monotone, and telescopes the relation between two nested subspaces into a sum over chain
-steps.
+Defines a chain by repeatedly intersecting with comaps of zero. Each chain term stays in
+the closed family, and the chain is monotone in its starting subspace. The relation
+between two nested starting subspaces telescopes into a sum over chain steps, and the
+sum alone is at most that relation. Warning: `chain_of_normal` assumes no normality.
 -/
 
 module
