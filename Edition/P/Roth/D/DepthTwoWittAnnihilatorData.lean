@@ -1,7 +1,10 @@
 /- Reading edition
-Defines polynomial reductions, a differential operator, auxiliary linear polynomials and
-weighted divisibility conditions for constructing annihilating polynomials in two Witt
-coordinates.
+Defines only: reductions to ResidueFieldClosure, twistedDerivative,
+firstAuxiliaryLinear, secondAuxiliaryLinear, and the conditions
+HasDivisibleExpansion and IsAdmissibleLinearPolynomial. No theorem, monicity
+condition, or annihilating-polynomial construction is proved or defined, despite
+the MonicPolynomialData namespace. Warning: copyIndex substitutes
+weightedWittMinor; it does not copy an index.
 -/
 
 module
