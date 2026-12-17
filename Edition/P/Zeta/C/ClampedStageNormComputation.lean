@@ -1,7 +1,15 @@
 /- Reading edition
-Expresses the square of clamped rounding as a weighted sum of indicator functions. Deduces
-that the squared norm of the clamped stage is q times the weighted growth sum, and bounds
-the combined stage distance.
+Proves `clampedRound_sq_eq_sum`: if `0 < κ`, `1 ≤ b`, and `b ∣ 2 * radius8`, then `clampedRound
+κ b radius8 θ x ^ 2` equals a sum over `sampledJetOrders radius8 b` of weighted indicators of
+sets `Set.Ici (κ * ((i : ℝ) - radius8 - θ))`. Proves `normFromZero_clampedStage_sq`: under the
+same conditions on `κ`, `b`, and `radius8`, and with `g.det ≠ 0`, `norm2 (clampedJetFiltration c
+g hg hκ b radius8 θ q) ^ 2 = q * weightedGrowthSum radius8 b (scaledStepFamily c κ radius8 θ)`.
+Proves `dist_stage_zero_le_sqrt_mul`: with the further stated hypotheses `M.mass2 = 1`, `0 ≤ θ`,
+and `θ < b`, there is a sequence `ε` tending to `0` such that `dist (clampedCombinedStage c g hg
+hκ b radius8 θ q) (shiftedJetFiltration (0 : M.F) q) ≤ √(q : ℝ) * (√(weightedGrowthSum radius8 b
+(scaledStepFamily c κ radius8 θ)) + ε q)` for `1 ≤ q`. The proof takes `ε` to be constantly `0`
+and does not use the mass or `θ`-range hypotheses. Warning: `CoordinatePair` is a natural-number
+quotient, `hNormEstimate` states only `θ < b`, and `hUpper13` is a defining equation.
 -/
 
 module
