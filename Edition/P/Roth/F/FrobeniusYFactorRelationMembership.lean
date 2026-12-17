@@ -1,7 +1,9 @@
 /- Reading edition
 Shows renaming to the factor system commutes with multiplying by a Frobenius power of the
-second variable, and combines several reductions to place an auxiliary difference inside
-the relation ideal times a weight-bounded space.
+second variable. The main result assumes bounded graph, Frobenius factor, group power,
+ideal product transfer, and derivative bound inputs. It produces an element of the null
+space whose difference from the renamed Frobenius multiple lies in the relation space
+times a weight-bounded space.
 -/
 
 module
@@ -37,13 +39,13 @@ theorem frobenius_power_aux_mem_relation_ideal (hS : boundedGraphApproximation) 
     {p : ℕ} [Fact p.Prime] {n d k R K g e t₀ ν : ℕ} {lam s M γ₁ : ℝ} {F : MvPolynomial (Fin 2) ℤ}
     {α β : Fin d → WittVector p (PrimeCoordinates.PrimeFieldClosure p)} {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)} {τ : FactorSystemVar R → ℝ}
     (hn : 1 ≤ n) (hd : 1 ≤ d) (hF : F.IsHomogeneous d)
-    (hCoeffEq54 : ∀ j < n, (binaryFormWittEval p n F).coeff j = (∏ i, wittLinearForm p n (α i) (β i)).coeff j)
+    (hCoeffEq : ∀ j < n, (binaryFormWittEval p n F).coeff j = (∏ i, wittLinearForm p n (α i) (β i)).coeff j)
     (hprim : ∀ i, (α i).coeff 0 ≠ 0 ∨ (β i).coeff 0 ≠ 0)
     (hind : ∀ i j, i ≠ j → (α i * β j - α j * β i).coeff 0 ≠ 0)
     (hQ : Q ∈ exactWeight p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 e)
-    (hQMem8 : ∀ i, Q ∈ weightIdeal2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n (α i) (β i)) ν)
-    (hK : (d - 1) * (n + 2) * (t₀ + 1) ≤ K) (hk : K + e ≤ k) (hRKBound : R * (K + e) ≤ k) (ht₀ : 3 ≤ t₀) (hLamLowerBound : 0 ≤ lam) (hs : 0 ≤ s)
-    (hM : 0 ≤ M) (hMLe24 : M ≤ d * (1 + s)) (hτ : ∀ l, 0 ≤ τ l) (hTauLe21 : τ (Sum.inl 0) ≤ (1 + s) * lam)
+    (hQMem : ∀ i, Q ∈ weightIdeal2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n (α i) (β i)) ν)
+    (hK : (d - 1) * (n + 2) * (t₀ + 1) ≤ K) (hk : K + e ≤ k) (hRKBound : R * (K + e) ≤ k) (ht₀ : 3 ≤ t₀) (hLamNonneg : 0 ≤ lam) (hs : 0 ≤ s)
+    (hM : 0 ≤ M) (hMLe : M ≤ d * (1 + s)) (hτ : ∀ l, 0 ≤ τ l) (hTauZeroLe : τ (Sum.inl 0) ≤ (1 + s) * lam)
     (hτ1 : τ (Sum.inl 1) ≤ (1 + s) * lam) (hτ2 : τ (Sum.inl 2) ≤ M * lam)
     (I : WittMultiIndex (binaryDepth n)) (hI : (t₀ : ℝ) + indexWeight p 1 I ≤ ν) :
     ∃ P ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (wittFactorRelations p n R F) τ
@@ -60,22 +62,22 @@ theorem frobenius_power_aux_mem_relation_ideal (hS : boundedGraphApproximation) 
   have hDMemAtPoints : ∀ i, D p (PrimeCoordinates.PrimeFieldClosure p) I Q ∈
       weightIdeal2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n (α i) (β i)) (t₀ : ℝ) := by
     intro i
-    have := h5 p n (α i) (β i) Q ν ((ν : ℝ) - t₀) I (hQMem8 i) (by linarith)
+    have := h5 p n (α i) (β i) Q ν ((ν : ℝ) - t₀) I (hQMem i) (by linarith)
     rwa [sub_sub_cancel] at this
   have hDWeight : D p (PrimeCoordinates.PrimeFieldClosure p) I Q ∈ exactWeight p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 ((e : ℝ) - indexWeight p 1 I) :=
     diff_mem_weight_eq I hQ
   have hA : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q ∈
       weightIdeal2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (binaryFormWittEval p n F) (t₀ : ℝ) := by
-    rw [truncIdeal_congr_of_coeff_eq hCoeffEq54]
-    have hDerivativeEstimate := hRedStep p n d t₀ α β (D p (PrimeCoordinates.PrimeFieldClosure p) I Q) ((e : ℝ) - indexWeight p 1 I) hn hd hprim hind hDWeight hDMemAtPoints
+    rw [truncIdeal_congr_of_coeff_eq hCoeffEq]
+    have hIdealProductMem := hRedStep p n d t₀ α β (D p (PrimeCoordinates.PrimeFieldClosure p) I Q) ((e : ℝ) - indexWeight p 1 I) hn hd hprim hind hDWeight hDMemAtPoints
     rw [← Nat.sub_add_cancel hK, pow_add, mul_assoc]
-    exact Ideal.mul_mem_left _ _ hDerivativeEstimate
+    exact Ideal.mul_mem_left _ _ hIdealProductMem
   have hXPowMem : wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K ∈ exactWeight p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 (K : ℝ) := by
     rw [← map_pow]
     exact homogeneous_lift_exactWeight h0 (isHomogeneous_X_pow _ _)
   have hBoundAux := weightedHomog_mul_mem hXPowMem hDWeight
-  obtain ⟨P, hP, hR⟩ := hS p n d (K + e) t₀ R F _ _ lam s M τ hn hd hF hBoundAux (by push_cast; linarith) hA hLamLowerBound hs hM
-    hMLe24 hτ hTauLe21 hτ1 hτ2
+  obtain ⟨P, hP, hR⟩ := hS p n d (K + e) t₀ R F _ _ lam s M τ hn hd hF hBoundAux (by push_cast; linarith) hA hLamNonneg hs hM
+    hMLe hτ hTauZeroLe hτ1 hτ2
   rw [Nat.cast_add] at hP hR
   obtain ⟨hP', hPSecond⟩ := Submodule.mem_inf.1 hP
   obtain ⟨hP1, hPInner⟩ := Submodule.mem_inf.1 hP'
@@ -86,7 +88,7 @@ theorem frobenius_power_aux_mem_relation_ideal (hS : boundedGraphApproximation) 
   have hPWeightTau : P ∈ weightAtMost p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) τ
       (lam * ((1 + s) * ((K : ℝ) + e) - ((t₀ : ℝ) - 1) * ((1 + s) * d - M))) :=
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hPInner a ha).trans (mul_le_mul_of_nonneg_left
-      (sub_le_sub_right (mul_le_mul_of_nonneg_left hAddSubWeightLe (by linarith)) _) hLamLowerBound)
+      (sub_le_sub_right (mul_le_mul_of_nonneg_left hAddSubWeightLe (by linarith)) _) hLamNonneg)
   have hDiffMem : renameBinaryToFactorSystem p n R (wittFrobeniusSubstitution p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q) - P ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (wittFactorRelations p n R F) * weightAtMost p (fun _ : FactorSystemVar R => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k :=
     witt_submodule_mul_le_mul (relation_space_mono2 _ hk) (fun x hx => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hx a ha).trans hk') hR
