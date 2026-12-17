@@ -460,18 +460,18 @@ So $ay_g$ has integral trace pairings.
 The choice of $a$ also gives $w(a)Z_w\le\varepsilon$ at every infinite place.
 Hence $w(ag-ay_g)\le\varepsilon$ at every infinite place, which is the required nearness ([lines 389–395](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L389-L395)).
 The choice of $a$ is [`exists_small_ideal_element2`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L35-L134).
-Its input is a nonzero ideal $J$, nonnegative place targets $Z_w$, and a budget.
+Its input is a nonzero ideal $J$, nonnegative place targets $Z_w$, and a budget ([lines 35–40](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L35-L40)).
 The budget bounds the log norm of $J$ plus the weighted terms $\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$ by $2[F:\mathbb Q]D$.
-Set $p_w=\mathrm{posLog}(e^{4D}Z_w/\varepsilon)$ and $N_w=e^{4D-p_w-\log(3\mu)}$, where $\mu$ is the ideal approximation constant.
-The scale hypothesis gives $D\ge5$, hence $4e^{4D}\le e^{7D}$ and $p_w\le\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$.
-The budget then bounds the norm of $J$ by the product of the $N_w$ raised to the place multiplicities.
-The $\log(3\mu)$ term is absorbed by the scale hypothesis, through the discriminant constant bounds used at their statement.
+Set $p_w=\mathrm{posLog}(e^{4D}Z_w/\varepsilon)$ and $N_w=e^{4D-p_w-\log(3\mu)}$, where $\mu$ is the ideal approximation constant ([lines 46–49](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L46-L49)).
+The scale hypothesis gives $D\ge5$, hence $4e^{4D}\le e^{7D}$ and $p_w\le\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$ ([lines 62–79](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L62-L79)).
+The budget then bounds the norm of $J$ by the product of the $N_w$ raised to the place multiplicities ([lines 80–106](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L80-L106)).
+The $\log(3\mu)$ term is absorbed by the scale hypothesis, through the discriminant constant bounds used at their statement ([line 41](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L41) and [lines 103–104](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L103-L104)).
 The lattice step `small_ideal_element_of_approximation` is also used at its statement.
-Applied to $J$ as a fractional ideal with radii $N_w$, it returns an element $a$ of $J$ with $\mu N_w\le w(a)\le3\mu N_w$ at every infinite place.
-The upper bound equals $e^{4D-p_w}$ by the choice of $N_w$.
-The lower bound at any one place makes $a$ nonzero.
-Since $p_w\ge0$, the upper bound gives $w(a)\le e^{4D}$.
-It also gives $w(a)Z_w\le e^{4D-p_w}Z_w=(e^{4D}Z_w/\varepsilon)\varepsilon e^{-p_w}\le\varepsilon$, because $e^{p_w}$ is at least $e^{4D}Z_w/\varepsilon$.
+Applied to $J$ as a fractional ideal with radii $N_w$, it returns an element $a$ of $J$ with $\mu N_w\le w(a)\le3\mu N_w$ at every infinite place ([lines 107–109](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L107-L109)).
+The upper bound equals $e^{4D-p_w}$ by the choice of $N_w$ ([lines 51–56](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L51-L56) and [lines 110–111](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L110-L111)).
+The lower bound at any one place makes $a$ nonzero ([lines 113–119](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L113-L119)).
+Since $p_w\ge0$, the upper bound gives $w(a)\le e^{4D}$ ([line 57](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L57) and [line 120](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L120)).
+It also gives $w(a)Z_w\le e^{4D-p_w}Z_w=(e^{4D}Z_w/\varepsilon)\varepsilon e^{-p_w}\le\varepsilon$, because $e^{p_w}$ is at least $e^{4D}Z_w/\varepsilon$ ([lines 121–134](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L121-L134)).
 
 #### Local generators from a surjective evaluation map
 
