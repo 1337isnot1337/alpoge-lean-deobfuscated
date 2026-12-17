@@ -1,7 +1,16 @@
 /- Reading edition
-Introduces analytic families of vectors whose scalar cones form closed sets, proving
-primality of their vanishing polynomials, local filling of zero sets, Taylor vanishing
-criteria, and existence of algebraic relations among many functions.
+Defines analytic cone families, assumed as hypotheses with a compact
+scalar-multiple covering condition and a derivative-vanishing condition, and
+proves that their scalar cone is closed and that a product vanishing on the
+cone has a factor vanishing on the cone. Under finite-dimension and analytic
+chart hypotheses it proves a local filling result for the image of the cone,
+gives Taylor vanishing conditions, and, when the number of polynomials exceeds
+the dimension plus one, constructs a nonzero algebraic relation among them on
+the cone. Auxiliary root bounds for monic polynomials are also proved.
+Warning: `hODE` has two meanings, a linear derivative equation and the
+compact-covering property; neither is an ordinary differential equation.
+`cone_locally_fills_zero_set` concludes that the image of the cone under the
+chart map fills the local zero set, not that the cone itself does.
 -/
 
 import Mathlib.Algebra.MvPolynomial.Funext
@@ -182,10 +191,10 @@ theorem cone_locally_fills_zero_set [FiniteDimensional ℂ E] (h : AnalyticConeF
   obtain ⟨pa, a, pb, b, lo⟩ := lo
   have W := image_mem_map (m := fun w : ℂ × E => (Ψ (w.1 • f w.2)).1)
     (hEventuallyU.and (hCompAnalytic.continuousAt.eventually b))
-  filter_upwards [a, continuousAt_fst.eventually (op.ge W)] with p p1 ⟨w, ⟨hWSpec19, hNotMemRange⟩, e⟩ p0
-  refine ⟨_, ⟨_, hWSpec19, w.1, rfl⟩, ?_⟩
-  have k := lo p1 hNotMemRange
-  have z := h₁ _ ⟨_, hWSpec19, w.1, rfl⟩
+  filter_upwards [a, continuousAt_fst.eventually (op.ge W)] with p p1 ⟨w, ⟨hW2MemU, hPsiMemPb⟩, e⟩ p0
+  refine ⟨_, ⟨_, hW2MemU, w.1, rfl⟩, ?_⟩
+  have k := lo p1 hPsiMemPb
+  have z := h₁ _ ⟨_, hW2MemU, w.1, rfl⟩
   generalize Ψ (w.1 • f w.2) = p' at k e z
   have hEval65 : p - p' = (0, p.2 - p'.2) := Prod.ext (sub_eq_zero.2 e.symm) rfl
   simp only [p0, z, hEval65] at k
@@ -194,9 +203,9 @@ theorem cone_locally_fills_zero_set [FiniteDimensional ℂ E] (h : AnalyticConeF
   refine Prod.ext e (sub_eq_zero.1 (norm_le_zero_iff.1 ?_)).symm
   nlinarith [norm_pos_iff.2 hq', norm_nonneg (p.2 - p'.2)]
 
-theorem exists_root_bound_monic_near {Q : Polynomial (MvPolynomial κ ℂ)} (hm : Q.Monic) (basePoint31 : κ → ℂ) :
-    ∃ C : ℝ, ∀ η ∈ Metric.closedBall basePoint31 1, ∀ t, Q.eval₂ (eval η) t = 0 → ‖t‖ ≤ C := by
-  obtain ⟨B, hB⟩ := (isCompact_closedBall basePoint31 1).exists_bound_of_continuousOn
+theorem exists_root_bound_monic_near {Q : Polynomial (MvPolynomial κ ℂ)} (hm : Q.Monic) (basePoint : κ → ℂ) :
+    ∃ C : ℝ, ∀ η ∈ Metric.closedBall basePoint 1, ∀ t, Q.eval₂ (eval η) t = 0 → ‖t‖ ≤ C := by
+  obtain ⟨B, hB⟩ := (isCompact_closedBall basePoint 1).exists_bound_of_continuousOn
     (f := fun η (k : Fin Q.natDegree) => eval η (Q.coeff k))
     (continuous_pi fun k => MvPolynomial.continuous_eval _).continuousOn
   refine ⟨B + 1, fun η hη t ht => ?_⟩
@@ -227,10 +236,10 @@ theorem exists_root_near_of_small_value {p : Polynomial ℂ} (hm : p.Monic) {t :
     (IsAlgClosed.splits p).natDegree_eq_card_roots] at h
   exact h.not_ge (k _ fun r hr => c r (Polynomial.isRoot_of_mem_roots hr))
 
-theorem frequently_eval_ne_zero2 {D : MvPolynomial κ ℂ} (h : D ≠ 0) (basePoint31 : κ → ℂ) :
-    ∃ᶠ η in 𝓝 basePoint31, eval η D ≠ 0 := fun c => h (MvPolynomial.funext fun _ =>
+theorem frequently_eval_ne_zero2 {D : MvPolynomial κ ℂ} (h : D ≠ 0) (basePoint : κ → ℂ) :
+    ∃ᶠ η in 𝓝 basePoint, eval η D ≠ 0 := fun c => h (MvPolynomial.funext fun _ =>
   (AnalyticOnNhd.eval_mvPolynomial D).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    isPreconnected_univ (z₀ := basePoint31) trivial (c.mono fun _ e => not_not.1 e) trivial)
+    isPreconnected_univ (z₀ := basePoint) trivial (c.mono fun _ e => not_not.1 e) trivial)
 
 end ArithBounds.IsDecidableDiophantine
 
