@@ -2,6 +2,9 @@
 Studies the set of points on which every degree e form vanishing on a given set also
 vanishes. Proves monotonicity and translation stability, then derives a stated realization
 property by building a subgroup.
+Warning: `translateWitt` is translation stability for the degree closure; no Witt
+vectors occur. `degree_le_of_bounded_shear` is the vector of degree e monomials, not
+a shear bound.
 -/
 
 import P.Heights.P.ProjectiveClosureAndHeightDescent
