@@ -1,7 +1,5 @@
 /- Reading edition
-Proves existence of a nonempty bounded finite set of integer arrays whose place-weighted
-sum of finite entropies under modular grid lifts satisfies a uniform bound for all
-positive N.
+Proves that some constant C at least 1 works for every r and every positive kappa. There is a nonempty finite set of integer arrays with entries bounded by ((r + 1) * kappa) ^ 2 * C ^ r. For every positive N, the complement-weighted sum over places and levels of the finite entropies of the transformed modular grid lifts is at most r times the entropy of the identity, plus kappa times the tetrahedral number of r times `indicatorWeight`, plus r * (log (4 * (r + 1) * kappa) + 4). Warning: the `Variance` namespace holds the quadratic form and entropy estimates used here. Warning: `hKappaCast3` binds both kappa nonzero and kappa nonnegative in different places.
 -/
 
 module
@@ -71,8 +69,8 @@ theorem exists_bounded_set_with_entropy_bound : ∃ C : ℝ, 1 ≤ C ∧ ∀ (r 
     have h5 : 15 * d * P * (1 / 3) ^ r = 15 * d * C0 ^ r := by rw [mul_assoc, key]
     rw [hR]
     nlinarith only [h3, h4, h5, hSqrtTwoPi, hOneLeC0Pow, hOneLeCard]
-  obtain ⟨E, hENonempty, hEProperty, hE6⟩ := Variance.exists_lattice_set_energy_bound hκ hRPos (fun l => hσ 2 l)
-  rw [← hd] at hEProperty hE6
+  obtain ⟨E, hENonempty, hQuadFormLt, hE6⟩ := Variance.exists_lattice_set_energy_bound hκ hRPos (fun l => hσ 2 l)
+  rw [← hd] at hQuadFormLt hE6
   have hRFactorNonneg : 0 ≤ R * (8 * d * C0 ^ r) := mul_nonneg hRPos.le (by nlinarith only [hOneLeCard, hC0PowNonneg])
   refine ⟨E, R * (8 * d * C0 ^ r), hENonempty, ?_, ?_, ?_⟩
   · have e1 : R * (8 * d * C0 ^ r) = 120 * d ^ 2 * (3 * C0 ^ 2) ^ r := by
@@ -85,7 +83,7 @@ theorem exists_bounded_set_with_entropy_bound : ∃ C : ℝ, 1 ≤ C ∧ ∀ (r 
     rw [e1, e2]
     nlinarith only [mul_le_mul_of_nonneg_right h120 hX]
   · intro y hy k l
-    have hq := hEProperty y hy
+    have hq := hQuadFormLt y hy
     have hFormNonneg : ∀ x : Fin (r + 1) → ℝ, 0 ≤ IsQuadraticBound r x := fun x => by
       rw [← sum_sq_inv_mulVec_eq_quadForm r 0 x]; positivity
     have hk : IsQuadraticBound r (fun l => (y k l : ℝ)) ≤ Variance.sumRowQuadraticForms r κ (fun k l => (y k l : ℝ)) := by
@@ -130,13 +128,13 @@ theorem exists_bounded_set_with_entropy_bound : ∃ C : ℝ, 1 ≤ C ∧ ∀ (r 
       simp only [liftResidueArray, hy, hu, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
       push_cast
       rw [mul_add, e]
-    have hDescentDataEq : Variance.sumRowQuadraticForms r κ (fun k l => (liftResidueArray (N := N) ω.1.1 ω.2 k l : ℝ)) =
+    have hQuadFormScaleEq : Variance.sumRowQuadraticForms r κ (fun k l => (liftResidueArray (N := N) ω.1.1 ω.2 k l : ℝ)) =
         (N : ℝ) ^ 2 * Variance.sumRowQuadraticForms r κ (y + u) := by
       rw [hT, Variance.totalQuadForm_smul]
     obtain ⟨X, hX2, hXe⟩ := Variance.exists_cross_term r κ y u
     have hy0 := Variance.totalQuadForm_nonneg r κ y
     have hu0 := Variance.totalQuadForm_nonneg r κ u
-    have hyb : Variance.sumRowQuadraticForms r κ y < 8 * d * R ^ 2 := hEProperty _ ω.1.2
+    have hyb : Variance.sumRowQuadraticForms r κ y < 8 * d * R ^ 2 := hQuadFormLt _ ω.1.2
     have hu1 : ∀ k l, (u k l) ^ 2 ≤ 1 := by
       intro k l
       have hCastNPos : (0 : ℝ) < N := by linarith
@@ -154,7 +152,7 @@ theorem exists_bounded_set_with_entropy_bound : ∃ C : ℝ, 1 ≤ C ∧ ∀ (r 
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at hs
       push_cast at hs
       linarith only [h, mul_le_mul_of_nonneg_left hs hC0PowNonneg]
-    have hUDescentLePd : Variance.sumRowQuadraticForms r κ u ≤ P * d := by
+    have hUQuadFormLePd : Variance.sumRowQuadraticForms r κ u ≤ P * d := by
       calc Variance.sumRowQuadraticForms r κ u = ∑ k, IsQuadraticBound r (u k) := rfl
         _ ≤ ∑ _k : Fin κ, C0 ^ r * (r + 1) := Finset.sum_le_sum fun k _ => hUFormLe k
         _ = C0 ^ r * d := by
@@ -168,19 +166,19 @@ theorem exists_bounded_set_with_entropy_bound : ∃ C : ℝ, 1 ≤ C ∧ ∀ (r 
     have hXSqLe : X ^ 2 ≤ 8 * d ^ 2 * R ^ 2 * P := by
       calc X ^ 2 ≤ Variance.sumRowQuadraticForms r κ y * Variance.sumRowQuadraticForms r κ u := hX2
         _ ≤ (8 * d * R ^ 2) * (P * d) :=
-          mul_le_mul hyb.le hUDescentLePd hu0 (mul_nonneg (mul_nonneg (by norm_num) (by linarith only [hOneLeCard])) (sq_nonneg R))
+          mul_le_mul hyb.le hUQuadFormLePd hu0 (mul_nonneg (mul_nonneg (by norm_num) (by linarith only [hOneLeCard])) (sq_nonneg R))
         _ = 8 * d ^ 2 * R ^ 2 * P := by ring
     have hXLeRSqDivFive : X ≤ R ^ 2 / 5 := by
       nlinarith only [hXSqLe, mul_le_mul_of_nonneg_left hDSqPLeRSq (sq_nonneg R), sq_nonneg R, sq_nonneg X]
-    have hUDescentLeRSqDivTwenty : Variance.sumRowQuadraticForms r κ u ≤ R ^ 2 / 20 := by
+    have hUQuadFormLeRSqDivTwenty : Variance.sumRowQuadraticForms r κ u ≤ R ^ 2 / 20 := by
       have h0 : 0 ≤ P * d := mul_nonneg (by linarith only [hOneLeP2]) (by linarith only [hOneLeCard])
-      nlinarith only [hUDescentLePd, hDSqPLeRSq, mul_le_mul_of_nonneg_left hOneLeCard h0, sq_nonneg R]
+      nlinarith only [hUQuadFormLePd, hDSqPLeRSq, mul_le_mul_of_nonneg_left hOneLeCard h0, sq_nonneg R]
     have hTwoRSqPos : 0 < 2 * R ^ 2 := by positivity
-    rw [hDescentDataEq, hXe]
+    rw [hQuadFormScaleEq, hXe]
     rw [show (N : ℝ) ^ 2 * (Variance.sumRowQuadraticForms r κ y + 2 * X + Variance.sumRowQuadraticForms r κ u) / (2 * ((N : ℝ) * R) ^ 2) =
         (Variance.sumRowQuadraticForms r κ y + 2 * X + Variance.sumRowQuadraticForms r κ u) / (2 * R ^ 2) by field_simp]
     rw [div_add' _ _ _ hTwoRSqPos.ne', div_le_div_iff_of_pos_right hTwoRSqPos]
-    linarith only [hXLeRSqDivFive, hUDescentLeRSqDivTwenty, sq_nonneg R]
+    linarith only [hXLeRSqDivFive, hUQuadFormLeRSqDivTwenty, sq_nonneg R]
   have hECardPos : (0 : ℝ) < E.card := by exact_mod_cast hENonempty.card_pos
   have hZModArrayCardPos : (0 : ℝ) < Fintype.card (Fin κ → Fin (r + 1) → ZMod N) := by
     exact_mod_cast Fintype.card_pos
