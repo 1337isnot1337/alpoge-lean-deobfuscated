@@ -1,7 +1,12 @@
 /- Reading edition
-Defines half-open intervals cut from a geometric grid, characterises membership by shell
-index, shows measurability and containment in unions of shells, and proves band constancy
-of their profiles.
+Defines `bandWindow g lo hi` as a half-open geometric interval and proves it
+is measurable. For a point already in a shell `g.schemeTensor i`, membership
+in the band window is equivalent to `lo ≤ i ∧ i < hi`. A band window of length
+`L` is contained in the union of the corresponding shells. The prefix profile
+of the indicator of an arbitrary measurable set is a decreasing profile
+bounded by `1`. The prefix profile of a band-window indicator is band-constant
+when `lo ≤ hi ≤ g.K`. Warning: `g.schemeTensor i` is a shell set of reals in
+this file. It is not a tensor.
 -/
 
 module
@@ -66,14 +71,14 @@ theorem bandWindow_subset_shells (g : ExtendedGridPoint) (lo L : ℕ) :
     unfold bandWindow at hμ
     obtain ⟨h1, h2⟩ := hμ
     simp only [Set.mem_iUnion, exists_prop, Finset.mem_Ico]
-    by_cases hMuLe6 : μ ≤ g.β * Real.exp (((lo + L : ℕ) : ℝ) * g.η)
-    · have := ih ⟨h1, hMuLe6⟩
+    by_cases hMuLeBandEnd : μ ≤ g.β * Real.exp (((lo + L : ℕ) : ℝ) * g.η)
+    · have := ih ⟨h1, hMuLeBandEnd⟩
       simp only [Set.mem_iUnion, exists_prop, Finset.mem_Ico] at this
       obtain ⟨k, hk, hk'⟩ := this
       exact ⟨k, ⟨hk.1, by omega⟩, hk'⟩
     · refine ⟨lo + L, ⟨by omega, by omega⟩, ?_⟩
       unfold ExtendedGridPoint.schemeTensor
-      refine ⟨lt_of_not_ge hMuLe6, ?_⟩
+      refine ⟨lt_of_not_ge hMuLeBandEnd, ?_⟩
       have : ((lo + (L + 1) : ℕ) : ℝ) = ((lo + L : ℕ) : ℝ) + 1 := by push_cast; ring
       rw [this] at h2
       exact h2
@@ -120,9 +125,9 @@ theorem isBandConstant_bandWindow (g : ExtendedGridPoint) (m lo hi : ℕ) (hlh :
   · unfold Cone.prefixProfile
     split_ifs
     · apply Set.indicator_of_notMem
-      intro hLen
+      intro hMuMemBandWindow
       obtain ⟨L, rfl⟩ := Nat.exists_eq_add_of_le hlh
-      have := bandWindow_subset_shells g lo L hLen
+      have := bandWindow_subset_shells g lo L hMuMemBandWindow
       simp only [Set.mem_iUnion, exists_prop, Finset.mem_Ico] at this
       obtain ⟨k, hk, hk'⟩ := this
       exact hμ k (by omega) hk'
