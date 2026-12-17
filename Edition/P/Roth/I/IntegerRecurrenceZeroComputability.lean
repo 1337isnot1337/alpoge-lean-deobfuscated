@@ -1,7 +1,5 @@
 /- Reading edition
-Defines Skolem’s recurrence using reversed state indices. List inputs use the coefficient
-count as the order and supply zero for missing initial values. A first-zero bound need
-only capture one zero.
+Defines statements about zeros of an integer linear recurrence. It proves none of them. reverseStateRecurrenceStep shifts a state forward and sets its last component to a sum pairing coefficients with reversed state indices. paddedSkolemSequence takes the order from the coefficient list length, pads missing initial values with 0, and ignores extra initial values. FirstZeroWithinBound, ComputableRecurrenceZeroBound, SkolemZeroExistenceDecidable and ComputableSkolemZeroDescription are defined propositions, not proved results. Warning: the decidability and computability names state propositions. Nothing here establishes them.
 -/
 
 module
@@ -30,6 +28,6 @@ def SkolemZeroExistenceDecidable : Prop := ComputablePred fun p : List ℤ × Li
 
 def ComputableSkolemZeroDescription : Prop :=
   ∃ Z : List ℤ × List ℤ → List ℕ × List (ℕ × ℕ), Computable Z ∧ ∀ (p : List ℤ × List ℤ) (k : ℕ),
-    paddedSkolemSequence p.1 p.2 k = 0 ↔ k ∈ (Z p).1 ∨ ∃ entry4 ∈ (Z p).2, entry4.1 ≤ k ∧ k % entry4.2 = entry4.1 % entry4.2
+    paddedSkolemSequence p.1 p.2 k = 0 ↔ k ∈ (Z p).1 ∨ ∃ entry ∈ (Z p).2, entry.1 ≤ k ∧ k % entry.2 = entry.1 % entry.2
 
 end ArithmeticCore.Roth2.Subspace2
