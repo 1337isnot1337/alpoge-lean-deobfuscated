@@ -43,19 +43,19 @@ This bounds the degree directly. The bound on the sum of absolute coefficients i
 
 ## How the two height estimates meet
 
-`P.M97902 77–103` invokes `w805179` for the first route. On $x_b\ne0$ the selected ratios either satisfy a nonzero `Bounded E` relation or the height **divided by** $[F:\mathbb Q]$ is at most $G(g+[F:\mathbb Q])(1+\log|\operatorname{disc}F|)$. Undoing the division explains the extra $d$ in $B$. `P.M97902 51–75` bounds the height of $x_i/x_b$ by `logHeight x` and uses $1+\log|\operatorname{disc}F|\le L$.
+[`P.M97902 77–103`](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L84-L110) invokes `w805179` for the first route. On $x_b\ne0$ the selected ratios either satisfy a nonzero `Bounded E` relation or the height **divided by** $[F:\mathbb Q]$ is at most $G(g+[F:\mathbb Q])(1+\log|\operatorname{disc}F|)$. Undoing the division explains the extra $d$ in $B$. [`P.M97902 51–75`](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L58-L82) bounds the height of $x_i/x_b$ by `logHeight x` and uses $1+\log|\operatorname{disc}F|\le L$.
 
-For the second route, `P.M53116 33–95` changes the base for differentials from $k$ to $\mathbb Q$. Separability gives a linear equivalence taking $dz$ to $dz$. A valuation ring divisorial over $\mathbb Q$ satisfies the required conditions over $k$ as well. Transport through exterior and tensor powers therefore preserves the regularity needed for general type.
+For the second route, [`P.M53116 33–95`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L39-L101) changes the base for differentials from $k$ to $\mathbb Q$. Separability gives a linear equivalence taking $dz$ to $dz$. A valuation ring divisorial over $\mathbb Q$ satisfies the required conditions over $k$ as well. Transport through exterior and tensor powers therefore preserves the regularity needed for general type.
 
 Lines 128–195 transfer integer relations to a point and construct the data for the [height theorem](BombieriLangHeights.md). At `P.M53116 196–216`, the proof returns the first alternative immediately if $x_b=0$. Otherwise it adjoins the extra coordinate $\theta$ and puts the normalized coordinate $x_b/x_b=1$ first. The projective bound now runs at $g+1$, which turns the shift $+5$ into $+6$. Dropping the extra coordinate and undoing the scaling bounds `logHeight x` directly. Lines 218–243 use this unnormalized estimate to obtain the second choice of $B$.
 
 ## Building the polynomial
 
-Read `P.M52178 249–308` first. For $y_l=x_{T(l)}/x_b$ the lemma needs either a bounded relation on $y$ or `logHeight₁` of $y_0$ at most $B$. Positive dimension provides the index 0. The two finite products in lines 258–265 correspond exactly to those alternatives.
+Read [`P.M52178 249–308`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L314) first. For $y_l=x_{T(l)}/x_b$ the lemma needs either a bounded relation on $y$ or `logHeight₁` of $y_0$ at most $B$. Positive dimension provides the index 0. The two finite products in lines 258–265 correspond exactly to those alternatives.
 
 **Exceptional ratios.** Take $S_1$ to be the nonzero `Bounded E` integer polynomials in $n$ variables. `P.M52178 82–94` records coefficients by exponent vectors in $\{0,\ldots,E\}^n$. Even allowing each coefficient to vary independently between $-2^E$ and $2^E$ gives at most $2^{(E+2)(E+1)^n}$ possibilities.
 
-**Small height.** Set $c=5Bd+d$. Take $S_2$ to be the nonzero univariate integer polynomials of degree at most $d$ with individual coefficients of absolute value at most $2^c$. `P.M52178 143–182` obtains a relation for a multiple $a y_0$, with $1\le a\le3^B$, and substitutes $aX$. The coefficient bound uses $2^d9^{Bd}(3^B)^d\le2^{5Bd+d}$. Lines 184–203 convert the univariate polynomial to one in the first selected variable.
+**Small height.** Set $c=5Bd+d$. Take $S_2$ to be the nonzero univariate integer polynomials of degree at most $d$ with individual coefficients of absolute value at most $2^c$. [`P.M52178 143–182`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L149-L188) obtains a relation for a multiple $a y_0$, with $1\le a\le3^B$, and substitutes $aX$. The coefficient bound uses $2^d9^{Bd}(3^B)^d\le2^{5Bd+d}$. Lines 184–203 convert the univariate polynomial to one in the first selected variable.
 
 Thus the nonzero polynomial
 
@@ -63,7 +63,7 @@ $$
 H(Y)=\prod_{P\in S_1}P(Y)\prod_{q\in S_2}q(Y_0)
 $$
 
-vanishes in either case. The coefficient sum is submultiplicative, so the size parameters add (`P.M52178 41–80`). Before homogenization the budget is $E|S_1|+(c+d)|S_2|$. Lines 266–284 bound both contributions with room for one extra degree. Algebraic independence makes $T$ injective, whence $n+1\le M+2\le g+2$.
+vanishes in either case. The coefficient sum is submultiplicative, so the size parameters add ([`P.M52178 41–80`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L47-L86)). Before homogenization the budget is $E|S_1|+(c+d)|S_2|$. Lines 266–284 bound both contributions with room for one extra degree. Algebraic independence makes $T$ injective, whence $n+1\le M+2\le g+2$.
 
 **The missing chart.** At `P.M52178 205–240, 285–308` homogenize $H$ to $Q$ using $X_b$, replacing each monomial of degree $j$ by its substitution in $X_{T(l)}$ times $X_b^{\deg H-j}$. This does not increase the coefficient sum. Take $\Psi=X_bQ$. On the chart it evaluates to
 
@@ -75,38 +75,38 @@ For example, if $H(Y)=Y_0^2-2$, this gives $X_b(X_{T(0)}^2-2X_b^2)$. On $x_b=0$ 
 
 ## Where the presentation comes from
 
-`SizedDataExist` is a separate conjunct. `P.M79390 241–281` chooses a chart, a primitive element and a coordinate transcendence basis, expresses the original forms using a common tensor of wedges, and sums the finitely many size witnesses together with $M+m$. The same choices work at every $g$ above this threshold. The conclusion is existential and supplies no numerical threshold in terms of the original ideal alone.
+`SizedDataExist` is a separate conjunct. [`P.M79390 241–281`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L247-L287) chooses a chart, a primitive element and a coordinate transcendence basis, expresses the original forms using a common tensor of wedges, and sums the finitely many size witnesses together with $M+m$. The same choices work at every $g$ above this threshold. The conclusion is existential and supplies no numerical threshold in terms of the original ideal alone.
 
 `Statements.BombieriLangHypersurfaceProved 36–62` converts the variety records both ways and combines `w800559`, `w457810`, `w521295` and `w853209` into `w702949.w765667`. Compare the [fixed-field argument](BombieriLangConjecture.md), which can multiply minimal polynomials of elements of one field.
 
 ### How `P.M79390` builds `SizedDataExist`
 
-`importedSizedDataExist` (`P.M79390 8–15`) asks for $\theta,b,hb,m,T,f,g_0$ such that
+`importedSizedDataExist` ([`P.M79390 8–15`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L14-L21)) asks for $\theta,b,hb,m,T,f,g_0$ such that
 for every $g\ge g_0$, with $w=\mathtt{indeterminateValues2}\ V\ \theta\ hb$ and
 $t_l=w(\mathtt{some}\,(T\,l))$: `IntermediateField.adjoin ℚ {θ} = ⊤`,
 `AlgebraicIndependent ℚ t`, `AlgOfSize2 g t (w o)` for all `o`,
 `QuotOfSize2 g w (f i)` for all `i`, `V.M+m≤g`, and `BigDivisorial2 k m t f`.
-The proof is `importedSizedDataExistenceTheorem` (`P.M79390 261–281`).
+The proof is `importedSizedDataExistenceTheorem` ([`P.M79390 261–281`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L267-L287)).
 
 **Chart.** The [proof](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L267-L278)
 starts with a dimension `n`. The `level` it obtains from `IsGeneralType2` is the proof of
 `HasTrdeg2 k V.functionField2 n`. It also obtains `m, ω, hω, hreg` (`P.M79390 263`).
 `V.relevant` gives `⟨b,hb⟩` with `X b ∉ V.ideal` (`P.M79390 264`). In the fraction field of $k[X]/I$,
-`generic_coord_ne_zero` (`P.M79390 35–38`) gives `V.coord2 j≠0` whenever `X j∉I`, so the
+`generic_coord_ne_zero` ([`P.M79390 35–38`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L41-L44)) gives `V.coord2 j≠0` whenever `X j∉I`, so the
 chart coordinate at $b$ is a usable denominator. `chart_ratios_generate` (`P.M79390 40–59`)
 then gets every generator `V.coord2 i/V.coord2 j` as a quotient of chart ratios, since
 $(x_i/x_b)/(x_j/x_b)=x_i/x_j$ (`P.M79390 56`); hence chart ratios generate over $k$.
 
-**$\theta$ and $T$.** `Field.exists_primitive_element ℚ k` gives `θ` (`P.M79390 265`).
+**$\theta$ and $T$.** `Field.exists_primitive_element ℚ k` gives `θ` ([`P.M79390 265`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L271)).
 As `w none` is $\theta$ in the function field, `chart_generators_adjoin_eq_top`
 (`P.M79390 101–117`), via `base_mem_of_primitive_element_mem` (`P.M79390 89–99`), puts all
 of $k$ in the $\mathbb Q$-adjoin of $\mathrm{range}(w)$. From `HasTrdeg2 k _ n`,
-`exists_chart_transcendence_basis` (`P.M79390 61–87`) extracts a basis inside the chart
+`exists_chart_transcendence_basis` ([`P.M79390 61–87`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L67-L93)) extracts a basis inside the chart
 ratios and, by cardinal equality with `Fin n`, chooses `T` with each $t_l$ a ratio
 $X_{T(l)}/X_b$. Over $\mathbb Q$, `Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k`
 (`P.M79390 269–270`) converts it to `IsTranscendenceBasis ℚ t`.
 
-**Bounds.** For each `o`, `exists_relation_bound_over_basis` (`P.M79390 162–176`) gives
+**Bounds.** For each `o`, `exists_relation_bound_over_basis` ([`P.M79390 162–176`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L168-L182)) gives
 `ga o` with `AlgOfSize2 (ga o) t (w o)`: a transcendence basis over $\mathbb Q$ leaves a
 nonzero relation $H$ for $w(o)$, sized by `exists_polynomial_size` (`P.M79390 31–33`).
 For each `i`, `exists_rational_expression_bound` (`P.M79390 119–160`), applied with
@@ -118,7 +118,7 @@ uses these identities and regularity of the forms to obtain `BigDivisorial2 k m 
 
 **Threshold.** Take $g_0=V.M+m+\sum_o ga(o)+\sum_i size3(i)$ (`P.M79390 275–281`).
 For $g\ge g_0$, each summand is at most the sum (`Finset.single_le_sum`), so
-`bounded_relation_mono` (`P.M79390 21–24`) and `rational_expression_mono` (`P.M79390 26–29`)
+`bounded_relation_mono` ([`P.M79390 21–24`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L27-L30)) and `rational_expression_mono` ([`P.M79390 26–29`](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L32-L35))
 lift both bounds to $g$, and `omega` gives $V.M+m\le g$.
 
 `Statements.BombieriLangHypersurfaceProved 57–67` converts `SizedDataExist` to the imported
@@ -127,7 +127,7 @@ final conjunct of `iff`, and supplies it in `published_result`.
 
 ### Inside `P.M52178`: coefficient budget, counting, and homogenization
 
-The engine is `exists_uniform_vanishing_form` (`P.M52178 249–256`,
+The engine is `exists_uniform_vanishing_form` ([`P.M52178 249–256`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L262),
 [reading edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L262)).
 For $0<n$, chart index $b$, selection $T:\mathrm{Fin}\,n\to\mathrm{Fin}(M+1)$ and bounds
 $E,d,B$, it produces $H\ne0$ in $n$ variables and a homogeneous
@@ -139,7 +139,7 @@ or $\log\mathrm{Height}_1(y_0)\le B$. The vanishing argument here calls `Explici
 the coefficient ceiling and the bounded-polynomial count are traced after the
 univariate relations.
 
-**The norm is submultiplicative** (`P.M52178 41–80`,
+**The norm is submultiplicative** ([`P.M52178 41–80`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L47-L86),
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L47-L86)).
 Write $c(P)=\sum_a|(P_a)|$ for `coeffAbsSum3` (`P.M52178 11`). Expanding
 $P,Q$ as sums of monomials gives
@@ -156,7 +156,7 @@ degree by `totalDegree_finsetProd` and `Finset.sum_le_card_nsmul`, coefficients 
 the product bound, `Finset.prod_le_pow_card` and $\mathrm{pow\_mul}$. Also
 $c(X_i^m)=1$ (`51–52`), used for $X_b$ below.
 
-**Counting $S_1$** (`P.M52178 82–129`,
+**Counting $S_1$** ([`P.M52178 82–129`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L88-L135),
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L88-L135)).
 `exists_finset_bounded_polynomials` enumerates all `Size2 E` polynomials in $n$
 variables. The coefficient map $\psi(H)(m)=H_{e(m)}$ (`85–88`) sends each such $H$
@@ -171,7 +171,7 @@ the set is finite, and counting the box,
 $|T|=(2\cdot2^E+1)^{(E+1)^n}\le(2^{E+2})^{(E+1)^n}=2^{(E+2)(E+1)^n}$
 (`119–129`; the per-coordinate estimate is `pow_add` plus `1\le2^E` and `linarith`).
 
-**Univariate relations $S_2$** (`P.M52178 143–182`,
+**Univariate relations $S_2$** ([`P.M52178 143–182`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L149-L188),
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L149-L188)).
 The scaled root input `exists_scaled_root_of_log_height_le`
 ([its statement](../Edition/P/Arithmetic/E/ExplicitBoundedHeightElementCount.lean#L55-L60))
@@ -258,7 +258,7 @@ is at most the number of tuples. There are $2M+1$ choices per degree
 when $M\ge0$, hence at most $(2M+1)^{d+1}$ polynomials. The bound used
 in the assembly is this count at $M=2^c$.
 
-**Homogenization** (`P.M52178 205–240`,
+**Homogenization** ([`P.M52178 205–240`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L211-L246),
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L211-L246)).
 For any $H$ in $n$ variables, set
 
@@ -279,7 +279,7 @@ $$
 (`225–240`): expand $H$, split $x_b^{\deg H}=x_b^{\deg H-\sum a_l}x_b^{\sum a_l}$,
 and clear denominators.
 
-**Assembly and budget** (`P.M52178 249–308`,
+**Assembly and budget** ([`P.M52178 249–308`](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L314),
 [edition](../Edition/P/Arithmetic/B/BoundedPolynomialVanishingForms.lean#L255-L314)).
 With $S_1$ the nonzero bounded polynomials and $S_2$ the nonzero univariate ones
 at $c=5Bd+d$,
@@ -318,7 +318,7 @@ appears yet; this is pure polynomial combinatorics plus the one height input.
 ### Excluding $\Psi$ from $I$ (`P.M97902 22–49, 77–103`)
 
 Membership is tested at the generic point. `mem_ideal_iff_aeval_genericCoord`
-(`P.M97902 22–32`,
+([`P.M97902 22–32`](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L29-L39),
 [edition](../Edition/P/Arithmetic/E/EffectiveHypersurfaceTheorem.lean#L29-L39))
 identifies $\mathrm{aeval}$ at the generic coordinates with
 $\mathrm{algebraMap}$ of the quotient class in the fraction field, via
@@ -363,7 +363,7 @@ valuation ring. The first is nonzero, and the others are its scalar multiples
 by elements of $K$ algebraically independent over $k$
 ([definitions](../Edition/P/Vojta/P/ProjectiveModelsAndGeneralType.lean#L95-L119)).
 
-**Differentials.** `exists_differential_equiv_rat` (`P.M53116 33–43`,
+**Differentials.** `exists_differential_equiv_rat` ([`P.M53116 33–43`](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L39-L49),
 [edition](../Edition/P/Arithmetic/P/ProjectiveHeightAndVanishingBounds.lean#L39-L49))
 gives a $K$-linear equivalence $e:\Omega[K/k]\simeq\Omega[K/\mathbb Q]$ with
 $e(d_kz)=d_{\mathbb Q}z$. Separability of the number field $k/\mathbb Q$ makes
