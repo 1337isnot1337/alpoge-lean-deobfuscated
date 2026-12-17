@@ -1,6 +1,22 @@
 /- Reading edition
-Shows that adding an integer to the low part commutes with gluing when no carry occurs,
-identifies the resulting shift with the global one, and bounds the carrying set.
+This file proves six statements about shifting low digits modulo 2 ^ n.
+val_add_intCast_of_in_range says that if 0 ≤ (a.val : ℤ) + t and (a.val : ℤ) + t < 2 ^ n, then
+((a + (t : ZMod (2 ^ n))).val : ℤ) = a.val + t. join_add_intCast says that under the same two
+inequalities, adding t to the low part before applying join2 equals applying join2 first and then
+adding t in ZMod (2 ^ j), with the high part unchanged. shiftLow_eq_shiftModVector says that if
+n ≤ k i for every i and the two inequalities hold at every coordinate α for gridLiftInt 𝓔 N x α,
+then shiftLow 𝓔 N p x equals (splitEquiv2 hk).symm (shiftModVector 1 (splitEquiv2 hk p) x).
+card_dyadic_shift_out_of_range_le bounds the number of a : ZMod (2 ^ n) failing the two
+inequalities by |t|. card_filter_eval_mul_modulus is a counting identity: for Q on ZMod M, the
+number of pairs whose first component at i satisfies Q, multiplied by M, equals the number of
+residues satisfying Q multiplied by the cardinality of the whole product type.
+card_shift_disagreement_le bounds the number of pairs where shiftLow disagrees with the
+splitEquiv2 and shiftModVector description above: assuming NeZero N, n ≤ k i for every i, and
+|(gridLiftInt 𝓔 N x α : ℝ)| ≤ gridLiftBound for every x and α, the count is at most
+Fintype.card (CoordIndex2 κ m) * max gridLiftBound 0 / 2 ^ n times
+Fintype.card (LowDigits κ m n × Top κ m k n) times Fintype.card (weightedSimplex 𝓔 N). Warning:
+weightedSimplex is a shared name; no simplex condition is stated or used in this file, and its
+elements enter only through gridLiftInt and through their cardinality.
 -/
 
 module
@@ -30,10 +46,10 @@ theorem val_add_intCast_of_in_range {n : ℕ} (a : ZMod (2 ^ n)) (t : ℤ) (h0 :
 theorem join_add_intCast {n j : ℕ} (a : ZMod (2 ^ n)) (h : ZMod (2 ^ (j - n))) (t : ℤ)
     (h0 : 0 ≤ (a.val : ℤ) + t) (h1 : (a.val : ℤ) + t < 2 ^ n) :
     join2 n j (a + (t : ZMod (2 ^ n)), h) = join2 n j (a, h) + ((1 * t : ℤ) : ZMod (2 ^ j)) := by
-  have hModAux := val_add_intCast_of_in_range a t h0 h1
+  have hValAddIntCast := val_add_intCast_of_in_range a t h0 h1
   have e : ((((a + (t : ZMod (2 ^ n))).val + 2 ^ n * h.val : ℕ) : ℤ)) =
       (a.val : ℤ) + t + 2 ^ n * h.val := by
-    rw [Nat.cast_add, Nat.cast_mul, hModAux]
+    rw [Nat.cast_add, Nat.cast_mul, hValAddIntCast]
     push_cast
     ring
   unfold join2
@@ -106,10 +122,10 @@ end CarryEstimates
 
 open Classical in
 theorem card_shift_disagreement_le {κ m N n : ℕ} [NeZero N] {k : Fin (m + 1) → ℕ} (hk : ∀ i, n ≤ k i)
-    {𝓔 : Finset (CoordIndex2 κ m → ℤ)} {radius9 : ℝ} (hR : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) :
+    {𝓔 : Finset (CoordIndex2 κ m → ℤ)} {gridLiftBound : ℝ} (hR : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ gridLiftBound) :
     ((Finset.univ.filter fun p : (LowDigits κ m n × Top κ m k n) × weightedSimplex 𝓔 N =>
         shiftLow 𝓔 N p.1 p.2 ≠ (splitEquiv2 hk).symm (shiftModVector 1 (splitEquiv2 hk p.1) p.2)).card : ℝ) ≤
-      Fintype.card (CoordIndex2 κ m) * max radius9 0 / 2 ^ n *
+      Fintype.card (CoordIndex2 κ m) * max gridLiftBound 0 / 2 ^ n *
         (Fintype.card (LowDigits κ m n × Top κ m k n) * Fintype.card (weightedSimplex 𝓔 N)) := by
   let S : weightedSimplex 𝓔 N × CoordIndex2 κ m → Finset ((LowDigits κ m n × Top κ m k n) × weightedSimplex 𝓔 N) := fun xa =>
     (Finset.univ.filter fun p : LowDigits κ m n × Top κ m k n =>
@@ -131,7 +147,7 @@ theorem card_shift_disagreement_le {κ m N n : ℕ} [NeZero N] {k : Fin (m + 1) 
     exact ⟨(q.2, α), Finset.mem_univ _, Finset.mem_product.mpr
       ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hα⟩, Finset.mem_singleton_self _⟩⟩
   have hCardBound : ∀ xa : weightedSimplex 𝓔 N × CoordIndex2 κ m, ((S xa).card : ℝ) ≤
-      max radius9 0 / 2 ^ n * (Fintype.card (LowDigits κ m n × Top κ m k n) : ℝ) := by
+      max gridLiftBound 0 / 2 ^ n * (Fintype.card (LowDigits κ m n × Top κ m k n) : ℝ) := by
     intro xa
     have hc : (S xa).card = (Finset.univ.filter fun p : LowDigits κ m n × Top κ m k n =>
         ¬ (0 ≤ ((p.1 xa.2).val : ℤ) + gridLiftInt 𝓔 N xa.1 xa.2 ∧
@@ -143,7 +159,7 @@ theorem card_shift_disagreement_le {κ m N n : ℕ} [NeZero N] {k : Fin (m + 1) 
     beta_reduce at hf
     have hb := CarryEstimates.card_dyadic_shift_out_of_range_le (n := n) (gridLiftInt 𝓔 N xa.1 xa.2)
     have hA : ((Finset.univ.filter fun a : ZMod (2 ^ n) => ¬ (0 ≤ (a.val : ℤ) + gridLiftInt 𝓔 N xa.1 xa.2 ∧
-        (a.val : ℤ) + gridLiftInt 𝓔 N xa.1 xa.2 < 2 ^ n)).card : ℝ) ≤ max radius9 0 := by
+        (a.val : ℤ) + gridLiftInt 𝓔 N xa.1 xa.2 < 2 ^ n)).card : ℝ) ≤ max gridLiftBound 0 := by
       have h1 : ((Finset.univ.filter fun a : ZMod (2 ^ n) => ¬ (0 ≤ (a.val : ℤ) + gridLiftInt 𝓔 N xa.1 xa.2 ∧
           (a.val : ℤ) + gridLiftInt 𝓔 N xa.1 xa.2 < 2 ^ n)).card : ℝ) ≤
           ((|gridLiftInt 𝓔 N xa.1 xa.2| : ℤ) : ℝ) := by exact_mod_cast hb
@@ -155,7 +171,7 @@ theorem card_shift_disagreement_le {κ m N n : ℕ} [NeZero N] {k : Fin (m + 1) 
     exact mul_le_mul_of_nonneg_right hA (Nat.cast_nonneg _)
   calc _ ≤ ((Finset.univ.biUnion S).card : ℝ) := by exact_mod_cast Finset.card_le_card hsub
     _ ≤ ∑ xa, ((S xa).card : ℝ) := by exact_mod_cast Finset.card_biUnion_le
-    _ ≤ ∑ simplexPlane : weightedSimplex 𝓔 N × CoordIndex2 κ m, max radius9 0 / 2 ^ n * (Fintype.card (LowDigits κ m n × Top κ m k n) : ℝ) :=
+    _ ≤ ∑ simplexPlane : weightedSimplex 𝓔 N × CoordIndex2 κ m, max gridLiftBound 0 / 2 ^ n * (Fintype.card (LowDigits κ m n × Top κ m k n) : ℝ) :=
         Finset.sum_le_sum fun xa _ => hCardBound xa
     _ = _ := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod (weightedSimplex 𝓔 N) (CoordIndex2 κ m), nsmul_eq_mul]
