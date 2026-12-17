@@ -1,7 +1,18 @@
 /- Reading edition
-Defines the span of monomials whose exponents are bounded by d in each variable. Proves
-closure under multiplication and products and a dimension bound (d+1)^n(d′+1)^m for
-products of two such spans.
+Defines `boundedMonomialSpan K X d`, the `K`-span of monomials in the family
+`X : ι → A` whose exponents are at most `d` in each variable, for a field `K` and
+a commutative `K`-algebra `A`. Products land in the span of added degree
+(`mul_mem_boundedMonomials_add`) and an `e`-fold product in degree `d * e`
+(`prod_mem_boundedMonomials_mul`); each variable lies in degree one
+(`var_mem_boundedMonomials_one`). The theorem `box` bounds an ambient submodule
+containing all products of two spans: some finite-dimensional `U` with
+`finrank K U ≤ (d+1) ^ card ι * (d'+1) ^ card κ` contains every such product. It
+does not define or bound a product span. Warning: `val` is a scalar-factoring
+identity for double-indexed sums, not a valuation, and
+`quadratic_contraction_mem_monomial_span` contracts nothing: it places a
+quadratic monomial sum in the coordinate functions inside the degree-two span.
+The weighted-sum lemma `sum_mul_prod_mul_prod_mem` lands in an arbitrary
+submodule, not necessarily a monomial span.
 -/
 
 import Mathlib
