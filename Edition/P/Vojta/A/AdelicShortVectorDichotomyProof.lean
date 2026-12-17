@@ -1,7 +1,8 @@
 /- Reading edition
 Proves the adelic short vector dichotomy by normalizing the prime matrices to locally
 integral form and applying the integer lattice basis bound, using that p-adic norms of
-sums and integer multiples stay at most one.
+sums and integer multiples stay at most one. The case hypothesis named
+`imported_bound_spec` is not imported. It is the alternative split on in the proof.
 -/
 
 module
@@ -28,8 +29,8 @@ private lemma padicNorm_int_mul_le_one (p : Nat.Primes) (z : ℤ) {x : ℚ} (hx 
     _ = 1 := one_mul 1
 
 theorem short_vector_dichotomy_holds : PadicImplication := by
-  intro transfer lattice κ _ _ M M' ε hfin hdet2 hdet' hε
-  obtain ⟨B, hB, hBSpec⟩ := lattice κ M hfin hdet2
+  intro transfer lattice κ _ _ M M' ε hfin hdet hdet' hε
+  obtain ⟨B, hB, hBSpec⟩ := lattice κ M hfin hdet
   set r := Fintype.card κ
   let σ : κ ≃ Fin r := Fintype.equivFin κ
   let C : Matrix κ κ ℝ := (M' * B).map (Rat.cast : ℚ → ℝ)
@@ -41,7 +42,7 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
   let L : (Fin r → ℝ) →ₗ[ℝ] (κ → ℝ) := C.mulVecLin ∘ₗ LinearMap.funLeft ℝ ℝ σ
   let N : Seminorm ℝ (Fin r → ℝ) := (normSeminorm ℝ (κ → ℝ)).comp L
   have hN : ∀ x, N x = ‖C *ᵥ (x ∘ σ)‖ := fun x => rfl
-  have hNInj : ∀ x, N x = 0 → x = 0 := by
+  have hNZero : ∀ x, N x = 0 → x = 0 := by
     intro x hx
     rw [hN, norm_eq_zero] at hx
     have h1 : x ∘ σ = 0 := by
@@ -51,7 +52,7 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
     simpa using congrFun h1 (σ.symm i)
   by_cases imported_bound_spec : ∀ θ : Fin r → ℤ, θ ≠ 0 → ∃ x, N x ≤ 1 ∧ ε ≤ |∑ a, θ a * x a|
   · right
-    obtain ⟨e, he, heN⟩ := transfer r N ε hε hNInj imported_bound_spec
+    obtain ⟨e, he, heN⟩ := transfer r N ε hε hNZero imported_bound_spec
     let E : Matrix κ κ ℚ := fun a b => (e (σ b) (σ a) : ℚ)
     refine ⟨B * E, ?_, ?_, ?_⟩
     · have hE : E.det ≠ 0 := by
@@ -79,12 +80,12 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
         _ ≤ 3 ^ r / ε := heN (σ b)
   · left
     push Not at imported_bound_spec
-    obtain ⟨boundVal, hBoundSpec, hBoundProp⟩ := imported_bound_spec
-    let t : κ → ℚ := fun c => (boundVal (σ c) : ℚ)
+    obtain ⟨thetaWitness, hThetaNe, hThetaSmall⟩ := imported_bound_spec
+    let t : κ → ℚ := fun c => (thetaWitness (σ c) : ℚ)
     have hBUnit : IsUnit B.det := isUnit_iff_ne_zero.mpr hB
     refine ⟨vecMul t B⁻¹, ?_, ?_, ?_⟩
     · intro h0
-      apply hBoundSpec
+      apply hThetaNe
       have ht : t = 0 := by
         have h1 := congrArg (fun v => vecMul v B) h0
         simpa [vecMul_vecMul, nonsing_inv_mul _ hBUnit] using h1
@@ -111,10 +112,10 @@ theorem short_vector_dichotomy_holds : PadicImplication := by
         refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun c => ?_
         rw [Real.norm_eq_abs, one_apply]
         split_ifs <;> simp
-      have hsum : ∑ i, (boundVal i : ℝ) * x i = ((vecMul t D a : ℚ) : ℝ) := by
-        rw [← Equiv.sum_comp σ (fun i => (boundVal i : ℝ) * x i)]
+      have hsum : ∑ i, (thetaWitness i : ℝ) * x i = ((vecMul t D a : ℚ) : ℝ) := by
+        rw [← Equiv.sum_comp σ (fun i => (thetaWitness i : ℝ) * x i)]
         simp [t, x, vecMul, dotProduct]
       rw [← hsum]
-      exact (hBoundProp x hx).le
+      exact (hThetaSmall x hx).le
 
 end ArithmeticCore.V.AbcCriteria.stages2
