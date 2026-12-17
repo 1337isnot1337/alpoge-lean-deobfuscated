@@ -391,15 +391,21 @@ stay cited by statement.
 [normalized_log_discr_diff_bound](../Edition/P/AdditionalResults/R/RelativeLogDiscriminantBound.lean#L12-L22)
 supplies it with no imported input
 ([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L144-L144)).
-Inertia fixing $L$ away from $N$ gives ramification index one at those primes. The
+Inertia fixing $L$ away from $N$ gives ramification index one at those primes
+([lines 15–22](../Edition/P/AdditionalResults/R/RelativeLogDiscriminantBound.lean#L15-L22)). The
 relative bound
 ([reduction_main](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L14-L51))
 then applies. Its proof writes the discriminant of $L$ through the norm $n$ of the
-different ideal. A prime dividing $n$ ramifies, so it divides $N$. Each prime
-exponent in the discriminant is at most $[L:\mathbb Q]^2$, as traced next, so
-$n$ divides $N^{[L:\mathbb Q]^2}$ and $\log n\le[L:\mathbb Q]^2\log N$. The tower
-formula for discriminants identifies $[L:\mathbb Q]$ times the normalized difference with $\log n$, which
-gives the stated bound with room to spare.
+different ideal ([line 18](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L18), named $n$ at [line 28](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L28)). A prime dividing $n$ lies below a prime
+dividing the different, which ramifies, so it divides $N$ ([lines 21–27](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L21-L27)). Each prime
+exponent in the discriminant is at most $[L:\mathbb Q]^2$, as traced next
+(the hypothesis at [line 15](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L15)), so
+$n$ divides $N^{[L:\mathbb Q]^2}$ prime by prime ([lines 30–35](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L30-L35)) and
+$\log n\le[L:\mathbb Q]^2\log N$ ([lines 36–39](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L36-L39)). The tower
+formula for discriminants gives $\log|d_L|=\log n+[L:K]\log|d_K|$ ([lines 40–41](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L40-L41)), and with
+$[L:\mathbb Q]=[K:\mathbb Q][L:K]$ ([line 42](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L42)) it identifies $[L:\mathbb Q]$ times the
+normalized difference with $\log n$ ([lines 45–48](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L45-L48)). Since $\log N\ge0$, the factor $2$ in the
+stated bound is room to spare ([lines 49–51](../Edition/P/Heights/R/RelativeDiscriminantBound.lean#L49-L51)).
 
 *Why each prime exponent is at most the degree squared.*
 [discr_factorization_le_degree_sq](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L225-L246)
