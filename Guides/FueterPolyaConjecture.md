@@ -634,34 +634,34 @@ has type `RegularFormsFromBombieriLang`
 ([definition](../Edition/P/Arithmetic/R/RationalValueReductionStatements.lean#L16-L17)):
 for every bound function $G$, the imported Bombieri-Lang hypothesis for $G$
 implies the finiteness input `w902384`. The proof fixes the field, the record
-$P$, and $s$, $m$, $\varphi$ from that input. It packages the four elements
-$a = ![1, P.x, P.y, s]$ into a cone $V$ and identifies the function field of
+$P$, and $s$, $m$, $\varphi$ from that input ([line 29](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L29)). It packages the four elements
+$a = ![1, P.x, P.y, s]$ into a cone $V$ ([lines 31–34](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L31-L34)) and identifies the function field of
 $V$ with $K$ by an equivalence $e$ sending the indeterminate values to
-$1, P.x, P.y, s$. Generation of $K$ by $P.x$, $P.y$, $s$ makes $e$ bijective
-and the images of the indeterminate values generate $K$ over $\mathbb{Q}$. The two
-coordinates $t$ map under $e$ to $P.x$ and $P.y$, which form a transcendence
-basis. Next the proof chooses one large natural $g$ meeting three eventual
-conditions at once: $g$ is at least $V.M + m$, every indeterminate value is
+$1, P.x, P.y, s$ ([lines 39–40](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L39-L40)). Generation of $K$ by $P.x$, $P.y$, $s$ makes $e$ bijective
+and the images of the indeterminate values generate $K$ over $\mathbb{Q}$ ([lines 45–48](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L45-L48)). The two
+coordinates $t$ map under $e$ to $P.x$ and $P.y$ ([lines 41–43](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L41-L43)), which form a transcendence
+basis ([line 44](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L44)). Next the proof chooses one large natural $g$ meeting three eventual
+conditions at once ([lines 50–53](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L50-L53)): $g$ is at least $V.M + m$, every indeterminate value is
 algebraic over $\mathbb{Q}(P.x, P.y)$ with the required size control, and
 every $\varphi_i$ satisfies the quotient size condition. The exceptional
 polynomial is the product, over all nonzero integer bivariate polynomials of
 bounded size at bound $G\,g$, of their conversions to rational bivariate
-polynomials. It is nonzero: a zero product would give one factor vanishing
+polynomials ([lines 54–57](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L54-L57)). It is nonzero ([lines 58–62](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L58-L62)): a zero product would give one factor vanishing
 at $(P.x, P.y)$, the conversion lemma
 ([`aeval_integer_to_binary_polynomial`](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L18-L26))
 turns that into the integer polynomial itself vanishing there, and algebraic
 independence of $P.x$, $P.y$ then forces that polynomial to be zero. For a
 number field $F$, finiteness comes from a height bound. Northcott finiteness
 bounds the set of triples whose coordinates have logarithmic height at most
-$H_0 = G(g + [F:\mathbb{Q}])(1 + \log|\mathrm{discr}\,F|)[F:\mathbb{Q}]$.
+$H_0 = G(g + [F:\mathbb{Q}])(1 + \log|\mathrm{discr}\,F|)[F:\mathbb{Q}]$ ([lines 65–67](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L65-L67)).
 A triple $p$ satisfying the relations and avoiding the exceptional
 polynomial gives a point $x = (1, p)$ of $V$: the relations transfer through
-dehomogenization at the first coordinate. Applying the Bombieri-Lang
+dehomogenization at the first coordinate ([lines 71–76](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L71-L76)). Applying the Bombieri-Lang
 hypothesis at $g$, the cone $V$, the coordinate choice picking out $P.x$ and
-$P.y$, and the pulled-back $\varphi_i$ gives two outcomes. In the first, some
+$P.y$, and the pulled-back $\varphi_i$ gives two outcomes ([lines 77–79](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L77-L79)). In the first ([lines 80–85](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L80-L85)), some
 nonzero bounded integer polynomial vanishes at $(p_0, p_1)$. That polynomial
 is one factor of the exceptional product, so the product would vanish at
-$(p_0, p_1)$, against the assumption on $p$. In the second, a height
+$(p_0, p_1)$, against the assumption on $p$. In the second ([lines 86–88](../Edition/P/Arithmetic/R/RegularFormFinitenessViaBombieriLang.lean#L86-L88)), a height
 inequality holds. Multiplying by the positive degree $[F:\mathbb{Q}]$ clears the denominator in the height estimate. The coordinate bound then gives a logarithmic height
 of at most $H_0$ for each coordinate of $p$. Every admissible triple therefore lies
 in the finite Northcott set, which is `w902384` for this $F$.
