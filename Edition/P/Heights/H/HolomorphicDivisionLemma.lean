@@ -1,7 +1,9 @@
 /- Reading edition
-Shows that if one entire function is locally bounded by a continuous multiple of another,
-not identically zero, then the quotient extends to an entire function. Used to prove a
-holomorphic division statement.
+Shows that if one entire function is bounded at every point by a continuous multiple of
+another entire function that is nonzero at zero, then the first is a differentiable multiple
+of the second. The same division is then proved on finite-dimensional complex spaces.
+Names to read with care: `first_joint_of_inputs` is eventual nonvanishing near a point.
+`exists_torsion_shift_prod_norm_le` involves no torsion. It is the division statement.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
@@ -57,10 +59,10 @@ theorem CanonicalHeights2.P.exists_torsion_shift_prod_norm_le : CanonicalHeights
   have a0 : ∀ z, (q ∘ A z) 0 ≠ 0 := fun z => by
     rw [Function.comp_apply, hA, zero_smul, add_zero]
     exact h1
-  choose ρ hRhoDiff2 hRhoEq11 using fun z => exists_differentiable_factor_of_norm_le (hp.comp (dA z)) (hq.comp (dA z)) (a0 z) (hb.comp (dA z).continuous) fun t => h _
+  choose ρ hRhoDiff hRhoEq using fun z => exists_differentiable_factor_of_norm_le (hp.comp (dA z)) (hq.comp (dA z)) (a0 z) (hb.comp (dA z).continuous) fun t => h _
   refine ⟨fun z => ρ z 1, fun z₀ => ?_, funext fun z => ?_⟩
   swap
-  · have := hRhoEq11 z 1
+  · have := hRhoEq z 1
     simp only [Function.comp_apply, hA, one_smul, add_sub_cancel] at this
     exact this
   obtain ⟨R, hRPos, hR⟩ := nhds_basis_closedBall.eventually_iff.1 (first_joint_of_inputs (hq.comp (dA z₀)) (a0 z₀) 1)
@@ -93,6 +95,6 @@ theorem CanonicalHeights2.P.exists_torsion_shift_prod_norm_le : CanonicalHeights
     (integrable_const _) (.of_forall fun θ => hCircleFDeriv θ z₀ s0)).2
   refine (D.differentiableAt.const_smul (2 * Real.pi)⁻¹).congr_of_eventuallyEq (mem_of_superset (ball_mem_nhds z₀ e0) fun z m => ?_)
   show ρ z 1 = (2 * Real.pi)⁻¹ • ∫ θ in Ioc (0 : ℝ) (2 * Real.pi), u (A z (circleMap 1 R θ))
-  have mv : Real.circleAverage (ρ z) 1 R = ρ z 1 := DiffContOnCl.circleAverage (hRhoDiff2 z).diffContOnCl
+  have mv : Real.circleAverage (ρ z) 1 R = ρ z 1 := DiffContOnCl.circleAverage (hRhoDiff z).diffContOnCl
   rw [← mv, Real.circleAverage_def, intervalIntegral.integral_of_le Real.two_pi_pos.le, hu]
-  exact congrArg _ (integral_congr_ae (.of_forall fun θ => (eq_mul_inv_iff_mul_eq₀ (hε m _ (cm θ))).2 (hRhoEq11 z _).symm))
+  exact congrArg _ (integral_congr_ae (.of_forall fun θ => (eq_mul_inv_iff_mul_eq₀ (hε m _ (cm θ))).2 (hRhoEq z _).symm))
