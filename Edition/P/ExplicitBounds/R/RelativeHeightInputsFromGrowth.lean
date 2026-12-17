@@ -1,6 +1,7 @@
 /- Reading edition
 Combines growth properties with quotient height, root height, kernel, inverse, parameter,
 and factor estimates to assemble the relative height inputs.
+Warning: `additionLawsExistIff` is the growth-properties input itself, not an if-and-only-if statement.
 -/
 
 import P.ExplicitBounds.E.EffectivePointModelLevelAssembly
