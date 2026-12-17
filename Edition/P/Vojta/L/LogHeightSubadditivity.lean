@@ -1,7 +1,10 @@
 /- Reading edition
-Proves that the logarithmic height of a tuple is at most the sum of the single-element
-heights of its coordinates, by writing it as a product of pairs, and deduces the
-normalized tuple bound.
+For a field K with AdmissibleAbsValues K, proves that logHeight y is at most the sum of
+logHeight₁ (y i) over the coordinates of y. The proof writes each coordinate using the pair ![y
+a, 1] and applies the imported composition and product formulas for logHeight. The final theorem
+supplies this bound as a proof of the imported NormalizedPointStatement; that statement is not
+defined in this file. Warning: affine_height_subadditive states NormalizedPointStatement. No
+affine height occurs in this file.
 -/
 
 module
