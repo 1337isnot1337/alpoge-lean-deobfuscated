@@ -143,19 +143,19 @@ theorem mem_null_succ_of_forall_mem {j : ℕ} {x : CoordPolynomial K fun _ : ι 
   exact Submodule.mem_sup_right
     (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩, (Submodule.mem_iInf _).2 h3⟩)
 
-theorem mem_null_of_iterated_steps {d weightFactorBound : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι => n) (hd : 1 ≤ d) (hk : 2 * weightFactorBound ≤ k)
+theorem mem_null_of_iterated_steps {d halfK : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι => n) (hd : 1 ≤ d) (hk : 2 * halfK ≤ k)
     (h0 : F 0 ∈
-      (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ))
+      (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ))
     (hs : ∀ j < d, ∀ f, F (j + 1) ∈ (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔
-      Submodule.span K {F j}) * weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ))
+      Submodule.span K {F j}) * weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ))
     (hFWeightBounds : ∀ j, 1 ≤ j → j ≤ d →
       F j ∈ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) ∧ F j ∈ weightAtMost p (fun _ : ι => n) K τ (γ j)) :
     F d ∈ ArithmeticCore.null p K n k rr τ γ U (d + 1) := by
-  have hWeightFactorBoundLeK : (weightFactorBound : ℝ) ≤ k := by exact_mod_cast (by omega : weightFactorBound ≤ k)
-  have h2 : (weightFactorBound : ℝ) + weightFactorBound ≤ k := by exact_mod_cast (by omega : weightFactorBound + weightFactorBound ≤ k)
-  have hD : weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ) ≤ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) :=
-    fun _ hx => mem_weight_at_most_of_le3 hx hWeightFactorBoundLeK
-  have hWeightProductLe : weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ) * weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ) ≤
+  have hStepCountLeK : (halfK : ℝ) ≤ k := by exact_mod_cast (by omega : halfK ≤ k)
+  have h2 : (halfK : ℝ) + halfK ≤ k := by exact_mod_cast (by omega : halfK + halfK ≤ k)
+  have hD : weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ) ≤ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) :=
+    fun _ hx => mem_weight_at_most_of_le3 hx hStepCountLeK
+  have hWeightProductLe : weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ) * weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ) ≤
       weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) :=
     Submodule.mul_le.2 fun _ hQ _ hR => mem_weight_at_most_of_le3 (mul_mem_weightAtMost hQ hR) h2
   have key : ∀ j, 1 ≤ j → j ≤ d → F j ∈ ArithmeticCore.null p K n k rr τ γ U (j + 1) := by
@@ -175,20 +175,20 @@ theorem mem_null_of_iterated_steps {d weightFactorBound : ℕ} (F : ℕ → Coor
       have hC : ArithmeticCore.null p K n k rr τ γ U (j + 1) ≤
           Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U (j + 1) :=
         le_sup_right
-      have hF : Submodule.span K {F j} * weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ) ≤
+      have hF : Submodule.span K {F j} * weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ) ≤
           (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U (j + 1)) *
             weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) := by
         rcases Nat.eq_zero_or_pos j with rfl | hj
         · have hs0 : Submodule.span K {F 0} ≤
               (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) *
-                weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ) :=
+                weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ) :=
             (Submodule.span_singleton_le_iff_mem _ _).2 h0
-          calc Submodule.span K {F 0} * weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ)
+          calc Submodule.span K {F 0} * weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ)
               ≤ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) *
-                  weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ) * weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ) :=
+                  weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ) * weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ) :=
                 submodule_mul_mono hs0 le_rfl
             _ = (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) *
-                  (weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ) * weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ)) :=
+                  (weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ) * weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ)) :=
                 mul_assoc _ _ _
             _ ≤ _ := submodule_mul_mono (sup_le hC hB) hWeightProductLe
         · have hs1 : Submodule.span K {F j} ≤
@@ -197,7 +197,7 @@ theorem mem_null_of_iterated_steps {d weightFactorBound : ℕ} (F : ℕ → Coor
             ((Submodule.span_singleton_le_iff_mem _ _).2 (ih hj (by omega))).trans hC
           exact submodule_mul_mono hs1 hD
       have hSubmoduleProduct : (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ Submodule.span K {F j}) *
-          weightAtMost p (fun _ : ι => n) K 1 (weightFactorBound : ℝ) ≤
+          weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ) ≤
           (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U (j + 1)) *
             weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) := by
         rw [Submodule.sup_mul, Submodule.sup_mul]
