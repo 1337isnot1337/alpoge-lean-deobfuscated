@@ -1,6 +1,16 @@
 /- Reading edition
-Embeds a regular polynomial system into nonzero rational coordinates using shifts and
-auxiliary variables, preserving tangent directions and controlling equation sizes.
+Proves `regular_system_torus_embedding`, the
+`RegularSystemFrameConstruction` statement. Assuming the embedded coordinates
+of `y` are nonzero, `ρ` is regular at `y` off the embedded indices, the `ρ`
+equations are small, and the auxiliary `ξ` polynomials are bounded, it
+constructs shifted auxiliary equations and an extended rational point with all
+coordinates nonzero. The equations vanish at that point, their Jacobian
+determinant there is nonzero, their tangent-kernel matrix is
+`augmentedIdentityMatrix`, equation sizes are controlled, and each extended
+coordinate is the value at `y` of a bounded polynomial.
+Warning: `trivialAbelianVariety` is the extended rational point, a coordinate
+tuple, not an abelian variety. `IsAdapted` is the subtype of complement
+indices, not a predicate.
 -/
 
 import P.ExplicitBounds.P.ProjectiveFrameCountingReductions
@@ -399,14 +409,14 @@ open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity
 
 theorem regular_system_torus_embedding : RegularSystemFrameConstruction := by
   intro N b c s ι Φ _ _ e ρ y ξ hN hρ hT hξ hy
-  obtain ⟨v, hVSpec, hvRho⟩ := exists_dual_tangent_vectors e y hT
+  obtain ⟨v, hVIdentityMinor, hvRho⟩ := exists_dual_tangent_vectors e y hT
   let E := (Fintype.equivFin (Variants2 e y ξ)).symm
   refine ⟨v, Fintype.card (Variants2 e y ξ), fun k => equation2 e y ξ E ρ (E k), trivialAbelianVariety e y ξ E,
-    augmentedIdentityMatrix e y ξ E v, fun i => .inr (E.symm (.inr (.inr i))), linear_independent_of_identity_minor e hVSpec,
+    augmentedIdentityMatrix e y ξ E v, fun i => .inr (E.symm (.inr (.inr i))), linear_independent_of_identity_minor e hVIdentityMinor,
     Fintype.card_pos_iff.mpr ⟨.inr (.inl ())⟩, ?_,
     fun k => ⟨small_auxiliary_equation e y ξ E ρ hN hρ hξ (E k), aeval_auxiliary_equation_eq_zero e y ξ E ρ hy hT (E k)⟩,
     aeval_jacobian_det_ne_zero e y ξ E ρ hy hT, extended_coord_ne_zero e y ξ E hy,
-        tangent_satisfies_auxiliary_system e y ξ E ρ hy hVSpec hvRho,
+        tangent_satisfies_auxiliary_system e y ξ E ρ hy hVIdentityMinor hvRho,
     fun a => rfl, fun i => ⟨by simp [trivialAbelianVariety, value2], fun a => by simp [augmentedIdentityMatrix, auxiliaryTangent2]⟩,
     exists_bounded_polynomial_eval_eq_coordinate e y ξ E hξ⟩
   have h1 := card_eq_add_card_complement e
