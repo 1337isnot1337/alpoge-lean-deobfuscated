@@ -223,7 +223,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
       simp only [discriminant_estimates_le_bound, reductionDenominator, map_mul, map_pow] at hj
       exact cancel_to_inverse_power (by unfold to_exp_poly; omega) hD' hu hj
     refine ⟨fun j => ?_, fun i j => ?_, fun j => ?_, ?_⟩
-    · have hjLt := j.isLt
+    · have hjLtBound := j.isLt
       rw [hY j]
       simp only [hasseDeriv_map, hMapEvalEq, signedHasseNumerator, map_mul, map_pow, map_neg, map_one]
       exact factor_positive_power_product (by omega)
@@ -254,7 +254,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
           evalParamsVars c x (clearedSubstitution2 𝒜 τ) * (u ^ 𝒜.W.natDegree) ^ (scaledSubstitutionPolynomial 𝒜 τ).natDegree := by
         rw [eval_clearedSubstitution 𝒜 τ c x hu]
         refine congrArg (MvPolynomial.aeval · τ) (funext fun j => ?_)
-        have hjLt := j.isLt
+        have hjLtBound := j.isLt
         rw [hY j, map_mul, map_pow]
         exact raise_inverse_power hu (by omega)
       rw [hτ]
@@ -276,7 +276,7 @@ theorem cleared_representation_spec : IsTrivialReduction 𝒜 M τ (base_proof �
         (signedHasseNumerator 𝒜 j * flattenedDerivative 𝒜 ^ (j : ℕ)) * u ^ 𝒜.W.natDegree =
         if (j : ℕ) + 1 = 𝒜.W.natDegree then -1 else 0 := by
       intro j
-      have hjLt := j.isLt
+      have hjLtBound := j.isLt
       split_ifs with hj
       · have h1 : 𝒜.W.natDegree - (j : ℕ) = 1 := by omega
         have hp : u ^ 𝒜.W.natDegree = u ^ (j : ℕ) * u := by
