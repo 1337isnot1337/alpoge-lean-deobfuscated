@@ -1,6 +1,10 @@
 /- Reading edition
 Shows that normalization, centering, and generic chart fibres preserve stabilizer
 invariance and derives norm and Gram estimates for approximating graded data.
+Warnings: `hExpEqPow2` and `hCentered` each carry two meanings here. Neither
+`hExpEqPow2` binder involves an exponential or a square. `hGCast` says a chart map
+equals a shear. No cast occurs. `normFromZero_boxAdd_le` is box norm
+subadditivity. Zero appears only in its proof.
 -/
 
 module
@@ -204,11 +208,11 @@ theorem genericFiber_norm_le_sum {A : ArithmeticModel} {k : ℕ} (D : LocalModel
   let D' : LocalModels.Data2 A.M k :=
     { g := D.g, det := D.det, pairwise_first_rows_independent := D.pairwise_first_rows_independent, z := fun _ => 0, R := fun _ => 0,
       int := fun _ => PrimeCoordinates.GenericFiberSampling.isIntegerStep_zero }
-  have hRadiusZero : D'.degree2 = 0 := by simp [LocalModels.Data2.degree2, D']
+  have hDPrimeDegreeEqZero : D'.degree2 = 0 := by simp [LocalModels.Data2.degree2, D']
   have hm : mass2 (A.M.Sub Unit) = 1 := PrimeCoordinates.mass_sub_eq_one A
   have hCentered : norm2 (D'.supportFiltration.eval2 p).center2 ≤ 0 := by
     have h := IntegralEvaluation.norm_truncation_le (D'.supportFiltration_eval_boundedBy hp)
-    rwa [hRadiusZero, Nat.cast_zero] at h
+    rwa [hDPrimeDegreeEqZero, Nat.cast_zero] at h
   have hFiberMeanZero : (D'.supportFiltration.eval2 p).mean2 = 0 := by
     rw [D'.supportFiltration_degree_eq_sum hp]
     simp [D', Filtration2.first_moment_eq_zero2]
