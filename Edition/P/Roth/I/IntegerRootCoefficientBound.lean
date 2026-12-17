@@ -1,7 +1,8 @@
 /- Reading edition
-Shows a nonzero algebraic integer has some complex embedding of norm at least one, then
-bounds any rational integer root of a polynomial with house-bounded coefficients by the
-bound plus one.
+Shows that a nonzero algebraic integer in a number field has a complex embedding with
+norm at least one. It then bounds an integer root of a nonzero polynomial over the
+field. The leading coefficient is an algebraic integer. Every coefficient embedding
+has norm at most `R`. The root then has absolute value at most `R + 1`.
 -/
 
 module
@@ -30,22 +31,22 @@ theorem integer_root_abs_le_of_coeff_bound : IntRootHouseBoundSpec := by
   have hlead : Q.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hQ
   obtain ⟨σ, hσ⟩ :=
     exists_embedding_norm_ge_one (x := Q.leadingCoeff) (hcoeff Q.natDegree).1 hlead
-  set P : ℂ[X] := Q.map σ with hPDef16
+  set P : ℂ[X] := Q.map σ with hPDef
   have hP : P ≠ 0 := (Polynomial.map_ne_zero_iff σ.injective).mpr hQ
   have hRoot : P.IsRoot (k : ℂ) := by
-    rw [IsRoot.def, show (k : ℂ) = σ (k : K) by simp, hPDef16, eval_map_apply, hk, map_zero]
+    rw [IsRoot.def, show (k : ℂ) = σ (k : K) by simp, hPDef, eval_map_apply, hk, map_zero]
   have hlt := hRoot.norm_lt_cauchyBound hP
   have hbound : (cauchyBound P : ℝ) ≤ R + 1 := by
     have hRNonneg : (0 : ℝ) ≤ R := by linarith
     have hsup : (((Finset.range P.natDegree).sup (‖P.coeff ·‖₊) : NNReal) : ℝ) ≤ R := by
       have hle : (Finset.range P.natDegree).sup (‖P.coeff ·‖₊) ≤ R.toNNReal := by
         refine Finset.sup_le fun i _ => ?_
-        rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ hRNonneg, coe_nnnorm, hPDef16, coeff_map]
+        rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ hRNonneg, coe_nnnorm, hPDef, coeff_map]
         exact (hcoeff i).2 σ
       calc _ ≤ (R.toNNReal : ℝ) := by exact_mod_cast hle
         _ = R := Real.coe_toNNReal _ hRNonneg
     have hl : (1 : ℝ) ≤ (‖P.leadingCoeff‖₊ : ℝ) := by
-      rw [coe_nnnorm, hPDef16, leadingCoeff_map]; exact hσ
+      rw [coe_nnnorm, hPDef, leadingCoeff_map]; exact hσ
     rw [cauchyBound, NNReal.coe_add, NNReal.coe_div, NNReal.coe_one]
     gcongr
     exact (div_le_self (NNReal.coe_nonneg _) hl).trans hsup
