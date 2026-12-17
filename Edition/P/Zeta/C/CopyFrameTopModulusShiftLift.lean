@@ -1,6 +1,8 @@
 /- Reading edition
 Evaluates the companion linear combination for the additive shift matrix on option indices
 and constructs a jointly nondegenerate top-modulus lift approximating a copy frame.
+Warning: `upper_companion` and `ZeroDensityData2` are shared names left unchanged. The
+first is the companion evaluation used below, and no zero-density statement is proved here.
 -/
 
 module

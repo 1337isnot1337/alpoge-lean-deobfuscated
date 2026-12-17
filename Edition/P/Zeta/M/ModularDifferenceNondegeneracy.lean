@@ -1,7 +1,7 @@
 /- Reading edition
-Expresses modular subtraction as a transvection, bounds the coordinates of the negative
-integer lift and proves that subtraction preserves joint nondegeneracy with the second
-family.
+Bounds a cardinality divided by Υ by τ / 8. Expresses modular subtraction as a
+transvection, bounds the coordinates of the negative integer lift and proves that
+subtraction preserves joint nondegeneracy with the second family.
 -/
 
 module

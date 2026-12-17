@@ -55,36 +55,36 @@ theorem Nondegenerate2.nondegenerate_pair_of_bijective_action3 {act : Γ → Δ 
 
 theorem le_mono_error2 {act : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y : StructuralData w Δ} {δ δ' : ℝ} (h : Le act ξ y δ) (hδ : δ ≤ δ') :
     Le act ξ y δ' := by
-  exact ⟨h.1, fun A X hAIdentity => (h.2 A X hAIdentity).trans hδ⟩
+  exact ⟨h.1, fun A X hUniformPair => (h.2 A X hUniformPair).trans hδ⟩
 
-theorem le_of_close_left {act : Γ → Δ → Γ} {ξ compositeMap : StructuralData w Γ} {y : StructuralData w Δ} {δ e : ℝ} (h : Le act ξ y δ)
-    (hn : ControlledApprox ξ compositeMap e) : Le act compositeMap y (δ + 2 * e) := by
-  refine ⟨h.1, fun A X hAIdentity => ?_⟩
-  have hA := Nondegenerate2.nondegenerate_fst_of_pair hAIdentity
-  have hA' := Nondegenerate2.nondegenerate_fst_of_pair (Nondegenerate2.nondegenerate_pair_of_bijective_action3 h.1 hAIdentity)
-  have h1 := dist_box_eq_of_compatible (compositeMap.Y A) (y.Y X) (ξ.Y A) (y.Y X)
-  have h2 := dist_box_eq_of_compatible (ξ.Y fun o => act (A o) (X o)) (y.Y X) (compositeMap.Y fun o => act (A o) (X o)) (y.Y X)
+theorem le_of_close_left {act : Γ → Δ → Γ} {ξ nearbyData : StructuralData w Γ} {y : StructuralData w Δ} {δ e : ℝ} (h : Le act ξ y δ)
+    (hn : ControlledApprox ξ nearbyData e) : Le act nearbyData y (δ + 2 * e) := by
+  refine ⟨h.1, fun A X hUniformPair => ?_⟩
+  have hA := Nondegenerate2.nondegenerate_fst_of_pair hUniformPair
+  have hA' := Nondegenerate2.nondegenerate_fst_of_pair (Nondegenerate2.nondegenerate_pair_of_bijective_action3 h.1 hUniformPair)
+  have h1 := dist_box_eq_of_compatible (nearbyData.Y A) (y.Y X) (ξ.Y A) (y.Y X)
+  have h2 := dist_box_eq_of_compatible (ξ.Y fun o => act (A o) (X o)) (y.Y X) (nearbyData.Y fun o => act (A o) (X o)) (y.Y X)
   have e1 := hn A hA
   have e2 := hn _ hA'
   rw [dist_self, add_zero] at h1 h2
   rw [dist_comm] at e1
-  have h3 := h.2 A X hAIdentity
-  calc _ ≤ dist (compositeMap.Y A ⊞₂ y.Y X) (ξ.Y A ⊞₂ y.Y X) +
-        dist (ξ.Y A ⊞₂ y.Y X) (compositeMap.Y (fun o => act (A o) (X o)) ⊞₂ y.Y X) := dist_triangle _ _ _
-    _ ≤ dist (compositeMap.Y A ⊞₂ y.Y X) (ξ.Y A ⊞₂ y.Y X) + (dist (ξ.Y A ⊞₂ y.Y X)
+  have h3 := h.2 A X hUniformPair
+  calc _ ≤ dist (nearbyData.Y A ⊞₂ y.Y X) (ξ.Y A ⊞₂ y.Y X) +
+        dist (ξ.Y A ⊞₂ y.Y X) (nearbyData.Y (fun o => act (A o) (X o)) ⊞₂ y.Y X) := dist_triangle _ _ _
+    _ ≤ dist (nearbyData.Y A ⊞₂ y.Y X) (ξ.Y A ⊞₂ y.Y X) + (dist (ξ.Y A ⊞₂ y.Y X)
         (ξ.Y (fun o => act (A o) (X o)) ⊞₂ y.Y X) + dist (ξ.Y (fun o => act (A o) (X o)) ⊞₂ y.Y X)
-        (compositeMap.Y (fun o => act (A o) (X o)) ⊞₂ y.Y X)) := by gcongr; exact dist_triangle _ _ _
+        (nearbyData.Y (fun o => act (A o) (X o)) ⊞₂ y.Y X)) := by gcongr; exact dist_triangle _ _ _
     _ ≤ δ + 2 * e := by linarith
 
 theorem le_of_close_right {act : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y y' : StructuralData w Δ} {δ e : ℝ} (h : Le act ξ y δ)
     (hn : ControlledApprox y y' e) : Le act ξ y' (δ + 2 * e) := by
-  refine ⟨h.1, fun A X hAIdentity => ?_⟩
-  have hX := Nondegenerate2.nondegenerate_snd_of_pair hAIdentity
+  refine ⟨h.1, fun A X hUniformPair => ?_⟩
+  have hX := Nondegenerate2.nondegenerate_snd_of_pair hUniformPair
   have e1 := hn X hX
   have h1 := dist_box_eq_of_compatible (ξ.Y A) (y'.Y X) (ξ.Y A) (y.Y X)
   have h2 := dist_box_eq_of_compatible (ξ.Y fun o => act (A o) (X o)) (y.Y X) (ξ.Y fun o => act (A o) (X o)) (y'.Y X)
   rw [dist_self, zero_add] at h1 h2
-  have h3 := h.2 A X hAIdentity
+  have h3 := h.2 A X hUniformPair
   rw [dist_comm (y'.Y X)] at h1
   calc _ ≤ dist (ξ.Y A ⊞₂ y'.Y X) (ξ.Y A ⊞₂ y.Y X) +
         dist (ξ.Y A ⊞₂ y.Y X) (ξ.Y (fun o => act (A o) (X o)) ⊞₂ y'.Y X) := dist_triangle _ _ _
@@ -95,8 +95,8 @@ theorem le_of_close_right {act : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y
 
 theorem le_comap_right {Δ' : Type} [Fintype Δ'] {act : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y : StructuralData w Δ} {δ : ℝ}
     (h : Le act ξ y δ) {f : Δ' → Δ} (hf : isBalancedMap f) : Le (fun a d => act a (f d)) ξ (comap2 f hf y) δ := by
-  refine ⟨fun d => h.1 (f d), fun A X hAIdentity => ?_⟩
-  obtain ⟨hA, hX, hi⟩ := nondegenerate_pair_iff.1 hAIdentity
+  refine ⟨fun d => h.1 (f d), fun A X hUniformPair => ?_⟩
+  obtain ⟨hA, hX, hi⟩ := nondegenerate_pair_iff.1 hUniformPair
   have hX' : Uniform2 fun o => f (X o) := Uniform2.comp hX hf
   have hi' : Indep A fun o => f (X o) := hi.mono (fun _ _ h => h) (fun _ _ h => by simp only [h])
   have hU : Uniform2 fun o => (A o, f (X o)) := nondegenerate_pair_iff.2 ⟨hA, hX', hi'⟩
@@ -105,19 +105,19 @@ theorem le_comap_right {Δ' : Type} [Fintype Δ'] {act : Γ → Δ → Γ} {ξ :
 theorem le_comap_equiv_left {Γ' : Type} [Fintype Γ'] {act : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y : StructuralData w Δ} {δ : ℝ}
     (h : Le act ξ y δ) (e : Γ' ≃ Γ) :
     Le (fun a d => e.symm (act (e a) d)) (comap2 e (uniform_fibers_equiv e) ξ) y δ := by
-  refine ⟨fun d => (e.symm.bijective.comp (h.1 d)).comp e.bijective, fun A X hAIdentity => ?_⟩
+  refine ⟨fun d => (e.symm.bijective.comp (h.1 d)).comp e.bijective, fun A X hUniformPair => ?_⟩
   have hU : Uniform2 fun o => (e (A o), X o) := by
     have hg : Function.Bijective fun p : Γ' × Δ => (e p.1, p.2) :=
       (Equiv.prodCongr e (Equiv.refl Δ)).bijective
-    exact Uniform2.comp hAIdentity (uniform_fibers_equiv (Equiv.ofBijective _ hg))
+    exact Uniform2.comp hUniformPair (uniform_fibers_equiv (Equiv.ofBijective _ hg))
   have h3 := h.2 (fun o => e (A o)) X hU
   show dist (ξ.Y (fun o => e (A o)) ⊞₂ y.Y X)
     (ξ.Y (fun o => e (e.symm (act (e (A o)) (X o)))) ⊞₂ y.Y X) ≤ δ
   simp only [Equiv.apply_symm_apply]
   exact h3
 
-theorem add_le_two_pow {act : Γ → Δ → Γ} {ξ compositeMap : StructuralData w Γ} {y y' : StructuralData w Δ} {δ δ' : ℝ} (h : Le act ξ y δ)
-    (h' : Le act compositeMap y' δ') : Le act (add ξ compositeMap) (add y y') (δ + δ') := by
+theorem add_le_two_pow {act : Γ → Δ → Γ} {ξ nearbyData : StructuralData w Γ} {y y' : StructuralData w Δ} {δ δ' : ℝ} (h : Le act ξ y δ)
+    (h' : Le act nearbyData y' δ') : Le act (add ξ nearbyData) (add y y') (δ + δ') := by
   exact ActionBoundAddition.add_le_two_pow h h'
 
 theorem le_add_right2 {act : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y : StructuralData w Δ} {δ : ℝ} (h : Le act ξ y δ)
@@ -126,10 +126,10 @@ theorem le_add_right2 {act : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y : S
 
 theorem le_smul {act : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y : StructuralData w Δ} {δ : ℝ} (h : Le act ξ y δ) (c : ℝ≥0) :
     Le act (ξ.smul c) (y.smul c) (c * δ) := by
-  refine ⟨h.1, fun A X hAIdentity => ?_⟩
+  refine ⟨h.1, fun A X hUniformPair => ?_⟩
   show dist (c • ξ.Y A ⊞₂ c • y.Y X) (c • ξ.Y (fun o => act (A o) (X o)) ⊞₂ c • y.Y X) ≤ c * δ
   rw [← smul_box, ← smul_box, MetricCone.dist_smul_smul]
-  exact mul_le_mul_of_nonneg_left (h.2 A X hAIdentity) c.2
+  exact mul_le_mul_of_nonneg_left (h.2 A X hUniformPair) c.2
 
 theorem le_reweight_zero {Θ targetType : Type} [Fintype Θ] [Fintype targetType] {act : Γ → Δ → Γ}
     (hact : ∀ d, Function.Bijective fun a => act a d) (ρ : ℝ≥0) (φ : Γ → Θ) (ψ : Δ → targetType)
@@ -139,9 +139,9 @@ theorem le_reweight_zero {Θ targetType : Type} [Fintype Θ] [Fintype targetType
 
 theorem le_comp {act act' : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y : StructuralData w Δ} {δ δ' : ℝ} (h : Le act ξ y δ)
     (h' : Le act' ξ y δ') : Le (fun a d => act' (act a d) d) ξ y (δ + δ') := by
-  refine ⟨fun d => ((h'.1 d).comp (h.1 d)), fun A X hAIdentity => ?_⟩
-  have h1 := h.2 A X hAIdentity
-  have h2 := h'.2 (fun o => act (A o) (X o)) X (Nondegenerate2.nondegenerate_pair_of_bijective_action3 h.1 hAIdentity)
+  refine ⟨fun d => ((h'.1 d).comp (h.1 d)), fun A X hUniformPair => ?_⟩
+  have h1 := h.2 A X hUniformPair
+  have h2 := h'.2 (fun o => act (A o) (X o)) X (Nondegenerate2.nondegenerate_pair_of_bijective_action3 h.1 hUniformPair)
   exact (dist_triangle _ _ _).trans (by linarith)
 
 theorem le_inverse_action {act act' : Γ → Δ → Γ} {ξ : StructuralData w Γ} {y : StructuralData w Δ} {δ : ℝ} (h : Le act ξ y δ)
@@ -151,8 +151,8 @@ theorem le_inverse_action {act act' : Γ → Δ → Γ} {ξ : StructuralData w �
       have := congrArg (fun x => act x d) hab
       simpa only [h₂] using this,
      fun a => ⟨act a d, h₁ a d⟩⟩
-  refine ⟨hb', fun A X hAIdentity => ?_⟩
-  have h3 := h.2 (fun o => act' (A o) (X o)) X (Nondegenerate2.nondegenerate_pair_of_bijective_action3 hb' hAIdentity)
+  refine ⟨hb', fun A X hUniformPair => ?_⟩
+  have h3 := h.2 (fun o => act' (A o) (X o)) X (Nondegenerate2.nondegenerate_pair_of_bijective_action3 hb' hUniformPair)
   have e : (fun o => act (act' (A o) (X o)) (X o)) = A := funext fun o => h₂ (A o) (X o)
   rw [e, dist_comm] at h3
   exact h3

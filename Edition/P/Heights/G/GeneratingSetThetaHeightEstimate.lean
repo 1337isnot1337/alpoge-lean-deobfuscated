@@ -35,7 +35,7 @@ theorem den (slot_degree_growth_bounds : CanonicalHeights2.TowerGrowthBounds) (h
   have fin := PowerBoundArithmetic.real_power_bound B _ _ _ _ _ _ _ finrank_pos s.fd.2 (slot_degree_growth_bounds.1 4 5 _ _ (Nat.le_succ 4) le_rfl)
     (le_trans (le_add_left (Nat.succ_pos 65535)) (slot_degree_growth_bounds.2.1 5 _)) (hPeriodBounds2 _ (Nat.pos_of_ne_zero hA)).1 t
   generalize (2 * finrank ℚ s.k) ^ ack 7 (8 * A.dim) = C at sp fin
-  obtain ⟨⟨hTraceBounds, hTopGram⟩, hDiffBound, ad, hScaleChain⟩ := PowerBoundArithmetic.additive_of_sub_closed s.Hom F ⟨_, (e1 4).1⟩ fun a ha b hb =>
+  obtain ⟨⟨hZeroMem, hFZero⟩, hNegMem, ad, hScaleChain⟩ := PowerBoundArithmetic.additive_of_sub_closed s.Hom F ⟨_, (e1 4).1⟩ fun a ha b hb =>
     ⟨PowerBoundArithmetic.sub2 s ha hb, (hF a ha).2.2.2.2.1 b hb⟩
   have hY : ∀ y : RationalPeriodMap (8 * A.dim) (8 * A.dim), (IsIsogenyBounded s.W s.W C y ∧ ∀ l ∈ intLattice _, y l ∈ intLattice _) → y ∘ₗ ψ 4 ∈ s.Hom := fun y hy =>
     ⟨(hPsiSpec C y hy.1).imp fun N h => h.1, fun a ha => hy.2 _ ((e1 4).1.2 a ha)⟩
@@ -46,18 +46,18 @@ theorem den (slot_degree_growth_bounds : CanonicalHeights2.TowerGrowthBounds) (h
       y ∘ₗ ψ 4 ∈ s.Hom ∧ F (y ∘ₗ ψ 4) (up A P) ∈ AddSubgroup.closure S := fun P hP y hy => by
     induction hy using AddSubgroup.closure_induction with
     | mem y hy => exact ⟨hY y hy, AddSubgroup.subset_closure ((hS _).2 ⟨y, P, hy, hP, rfl⟩)⟩
-    | zero => rw [LinearMap.zero_comp, hTopGram]; exact ⟨hTraceBounds, zero_mem _⟩
+    | zero => rw [LinearMap.zero_comp, hFZero]; exact ⟨hZeroMem, zero_mem _⟩
     | add a b _ _ ha hb => rw [LinearMap.add_comp, (ad _ ha.1 _ hb.1).2]; exact ⟨(ad _ ha.1 _ hb.1).1, add_mem ha.2 hb.2⟩
-    | neg a _ ha => rw [LinearMap.neg_comp, (hDiffBound _ ha.1).2]; exact ⟨(hDiffBound _ ha.1).1, neg_mem ha.2⟩
+    | neg a _ ha => rw [LinearMap.neg_comp, (hNegMem _ ha.1).2]; exact ⟨(hNegMem _ ha.1).1, neg_mem ha.2⟩
   have hImageMem : ∀ i, ∀ R ∈ CanonicalHeights2.module {P | c.canonicalHeight8 P ≤ t}, F (s.l • ψ i) (up A R) ∈ AddSubgroup.closure S := fun i R hR => by
     refine (AddSubgroup.closure_le (AddSubgroup.comap ((F (s.l • ψ i)).comp (up A)) (AddSubgroup.closure S))).2 ?_ hR
     rintro _ ⟨P, hP, f, hf, rfl⟩
     obtain ⟨a, y, -, a2, hy1, y2, hY2Spec⟩ := hPsiExtra f i hf
-    obtain ⟨hAdjLeft, hAdjRight⟩ := hClosureMem P hP y (sp y hy1 y2)
+    obtain ⟨hHomMemOfComp, hClosureMemOfComp⟩ := hClosureMem P hP y (sp y hy1 y2)
     have hCompEq : y ∘ₗ ψ 4 = (s.l • ψ i) ∘ₗ a := hY2Spec
-    rw [hCompEq] at hAdjLeft hAdjRight
-    rw [(hF _ (hScaleChain _ (e1 i).1 _).1).2.2.2.2.2 f a hf hAdjLeft a2, ← (endomorphism_push_properties K A m c s f hf).2.2.1] at hAdjRight
-    exact hAdjRight
+    rw [hCompEq] at hHomMemOfComp hClosureMemOfComp
+    rw [(hF _ (hScaleChain _ (e1 i).1 _).1).2.2.2.2.2 f a hf hHomMemOfComp a2, ← (endomorphism_push_properties K A m c s f hf).2.2.1] at hClosureMemOfComp
+    exact hClosureMemOfComp
   have hTauMem : ∀ b, τ b ∈ Γ := fun b => by
     rw [e2 b, map_sum]
     refine sum_mem fun i _ => ?_

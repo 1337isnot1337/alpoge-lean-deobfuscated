@@ -1,6 +1,8 @@
 /- Reading edition
 Constructs a reduction compatible with group actions using lower lifts, preservation of
 relative dimension, and scalar extension to an algebraic closure of the residue field.
+Warning: `above_pulledSignature` and `pulledSignature_monotone` state facts about the
+image of the reduced submodule under `above`. No signature is involved.
 -/
 
 module
@@ -119,10 +121,10 @@ end LiftedReduction
 theorem exists_equivariant_reduction (B : IntegralModelData 𝔽 O M P 𝔓) (ι : O →+* algClosureZMod P) (hKer : RingHom.ker ι = 𝔓) [𝔓.IsMaximal]
     (a : B.T.GroupAction2 Γ) (actionM : FiniteRankModel.GroupAction2 Γ M)
     (hLiftEquivariant : ∀ (g : Γ) {κ : Type} [Fintype κ] (S : M.Sub κ), a.app g (B.placeImage S) = B.placeImage ((actionM.hom g).app κ S))
-    (hEquivariant7 : ∀ (g : Γ) {κ κ' : Type} [Fintype κ] [Fintype κ'] (t : Matrix κ' κ O),
+    (hMapEquivariant : ∀ (g : Γ) {κ κ' : Type} [Fintype κ] [Fintype κ'] (t : Matrix κ' κ O),
       ∀ S ∈ B.T.C κ, a.app g (B.map25 t S) = B.map25 t (a.app g S)) :
-    ∃ (R : FiniteRankModel.{0} (algClosureZMod P)) (Z : ReductionData6 B ι R) (groupAction2 : FiniteRankModel.GroupAction2 Γ R),
-      ∀ (g : Γ) {κ : Type} [Fintype κ] (S : M.Sub κ), Z.red ((actionM.hom g).app κ S) = (groupAction2.hom g).app κ (Z.red S) := by
+    ∃ (R : FiniteRankModel.{0} (algClosureZMod P)) (Z : ReductionData6 B ι R) (reducedAction : FiniteRankModel.GroupAction2 Γ R),
+      ∀ (g : Γ) {κ : Type} [Fintype κ] (S : M.Sub κ), Z.red ((actionM.hom g).app κ S) = (reducedAction.hom g).app κ (Z.red S) := by
   classical
   obtain ⟨l⟩ := nonempty_intervalDimensionTheory B
   obtain ⟨N', ⟨e⟩⟩ := exists_scalar_extension_equiv_quotient (𝔓 := 𝔓) l.N l.map_top_eq_bot_of_mem_ideal
@@ -133,9 +135,9 @@ theorem exists_equivariant_reduction (B : IntegralModelData 𝔽 O M P 𝔓) (ι
   have hP : ((P : ℕ) : O) ∈ 𝔓 := hKer ▸ ZeroEstimates.Field.natCast_mem_ker ι
   haveI : Algebra.IsAlgebraic (O ⧸ 𝔓) (algClosureZMod P) := LiftedReduction.isAlgebraic_over_residue_field hP ι'
   obtain ⟨R, ⟨scalarEquiv⟩⟩ := FiniteRankModel.exists_algebraic_base_change (K := O ⧸ 𝔓) (K' := algClosureZMod P) N'
-  obtain ⟨liftedAction, haN⟩ := l.exists_lifted_group_action a hEquivariant7
+  obtain ⟨liftedAction, haN⟩ := l.exists_lifted_group_action a hMapEquivariant
   obtain ⟨groupAction, hActionCompat⟩ := exists_scalar_extension_action e liftedAction
-  obtain ⟨groupAction2, hLiftedActionCompat⟩ := scalarEquiv.exists_lifted_group_action groupAction
+  obtain ⟨reducedAction, hLiftedActionCompat⟩ := scalarEquiv.exists_lifted_group_action groupAction
   have hcomp : ∀ {κ κ' : Type} (t : Matrix κ' κ O),
       (t.map (algebraMap O (O ⧸ 𝔓))).map (algebraMap (O ⧸ 𝔓) (algClosureZMod P)) = t.map ι := by
     intro κ κ' t
@@ -191,7 +193,7 @@ theorem exists_equivariant_reduction (B : IntegralModelData 𝔽 O M P 𝔓) (ι
       red_add := ?_
       red_shift_bounds := ?_
       mapImage := ?_
-      mapPreimage := ?_ }, groupAction2, ?_⟩
+      mapPreimage := ?_ }, reducedAction, ?_⟩
   · by_contra h
     have hlt := FiniteRankModel.dim_strictMono (M := R) (lt_of_le_of_ne le_top h)
     rw [hRedDim] at hlt
@@ -226,7 +228,7 @@ theorem exists_equivariant_reduction (B : IntegralModelData 𝔽 O M P 𝔓) (ι
     exact LiftedReduction.growthRate_join_shifted_unit _
   · intro g κ _ S
     change scalarEquiv.app κ (e.app κ (LiftedReduction.reduceSubmodule l ((actionM.hom g).app κ S))) =
-      (groupAction2.hom g).app κ (scalarEquiv.app κ (e.app κ (LiftedReduction.reduceSubmodule l S)))
+      (reducedAction.hom g).app κ (scalarEquiv.app κ (e.app κ (LiftedReduction.reduceSubmodule l S)))
     have hx : LiftedReduction.reduceSubmodule l ((actionM.hom g).app κ S) = (liftedAction.hom g).app κ (LiftedReduction.reduceSubmodule l S) := by
       apply LiftedReduction.reduce_submodule_eq_of_above_eq
       rw [haN, LiftedReduction.above_pulledSignature]

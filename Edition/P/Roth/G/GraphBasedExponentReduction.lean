@@ -1,6 +1,8 @@
 /- Reading edition
-Uses connected components of equal bases to reduce exponents by common multiples of a
-period while preserving blockwise differences and bounding the reduced exponents.
+Uses connected components of the graph joining indices that share a block and have
+equal bases to subtract a block-common multiple of a period from the exponents,
+preserving differences within each block and bounding the reduced exponents at
+indices whose base is not 1.
 -/
 
 module
@@ -102,9 +104,9 @@ private theorem component_data_eq_of_reachable {i j : ι} (h : (equalBaseGraph p
 
 private theorem shift_eq_of_reachable {m₀ P : ℕ} {i j : ι} (h : (equalBaseGraph p 𝓑).Reachable i j) :
     componentExponentShift p e 𝓑 m₀ P i = componentExponentShift p e 𝓑 m₀ P j := by
-  obtain ⟨hMinSpec4, hMinEq⟩ := component_data_eq_of_reachable (e := e) h
+  obtain ⟨hMinSpec4, hReachesMixedBlockIff⟩ := component_data_eq_of_reachable (e := e) h
   have hl : isReducibleComponent p 𝓑 i ↔ isReducibleComponent p 𝓑 j := by
-    rw [isReducibleComponent, isReducibleComponent, base_eq_of_reachable h, hMinEq]
+    rw [isReducibleComponent, isReducibleComponent, base_eq_of_reachable h, hReachesMixedBlockIff]
   by_cases hi : isReducibleComponent p 𝓑 i
   · simp only [componentExponentShift, hi, hl.1 hi, ↓reduceIte, hMinSpec4]
   · simp only [componentExponentShift, hi, mt hl.2 hi, ↓reduceIte]

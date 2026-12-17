@@ -1,6 +1,8 @@
 /- Reading edition
 Uses iterated partial derivatives of a vanishing polynomial to eliminate a free variable
-outside a protected set while preserving regularity at the given point.
+outside a protected set while preserving regularity at the given point. Warning: `hProbEq`
+is the map freezing protected variables at the point, and `hLogT` is membership in the
+variable set, with no logarithm.
 -/
 
 module
@@ -105,20 +107,20 @@ private lemma exists_iterated_pderiv_simple_zero {ι F : Type} [DecidableEq ι] 
   | succ n ih =>
     intro p hn hp hy
     have hp0 : p ≠ 0 := fun h => hp (by rw [h, map_zero])
-    have hPartialSpec := degree_ne_zero_of_nonzero_with_root y p hp0 hy
+    have hDegreeNeZero := degree_ne_zero_of_nonzero_with_root y p hp0 hy
     by_cases hj : ∃ j : T, (j : ι) ∉ T₀ ∧ eval y (pderiv j p) ≠ 0
-    · obtain ⟨j, hMem124, hj⟩ := hj
-      exact ⟨[], j, hMem124, by simpa using Nat.one_le_iff_ne_zero.2 hPartialSpec, hy, hj⟩
+    · obtain ⟨j, hjNotMem, hj⟩ := hj
+      exact ⟨[], j, hjNotMem, by simpa using Nat.one_le_iff_ne_zero.2 hDegreeNeZero, hy, hj⟩
     · push Not at hj
       have hEvalReduced : eval y (hProbEq T₀ y p) = 0 := by rw [eval_freeze_variables_of_agree T₀ y y (fun _ _ => rfl)]; exact hy
       obtain ⟨i, hi⟩ := exists_pderiv_ne_zero_of_degree_ne_zero _ (degree_ne_zero_of_nonzero_with_root y _ hp hEvalReduced)
       rw [pderiv_freeze_variables] at hi
-      split_ifs at hi with hNe44
+      split_ifs at hi with hiNotMem
       · exact absurd rfl hi
       have hPderivNeZero : pderiv i p ≠ 0 := fun h => hi (by rw [h, map_zero])
       have hlt := totalDegree_pderiv_add_one_le p i hPderivNeZero
-      obtain ⟨ℓ, j, hMem124, hl, h1, h2⟩ := ih (pderiv i p) (by omega) hi (hj i hNe44)
-      refine ⟨ℓ ++ [i], j, hMem124, ?_, ?_, ?_⟩
+      obtain ⟨ℓ, j, hjNotMem, hl, h1, h2⟩ := ih (pderiv i p) (by omega) hi (hj i hiNotMem)
+      refine ⟨ℓ ++ [i], j, hjNotMem, ?_, ?_, ?_⟩
       · simp only [List.length_append, List.length_singleton]; omega
       · simpa [List.foldr_append] using h1
       · simpa [List.foldr_append] using h2
@@ -155,9 +157,9 @@ theorem regular_system_variable_elimination : RegularSystemDerivativeElimination
     apply hx'
     have := congrArg (eval x') h
     rwa [eval_freeze_variables_of_agree T₀ _ x' hxMem, map_zero, eval_map, ← aeval_def] at this
-  obtain ⟨ℓ, j, hMem124, hl, h1, h2⟩ :=
+  obtain ⟨ℓ, j, hjNotMem, hl, h1, h2⟩ :=
     exists_iterated_pderiv_simple_zero T₀ (fun t : T => x t) _ (map (algebraMap R F) μ) le_rfl hfz hy
-  refine ⟨ℓ, j, hMem124, ?_, ?_⟩
+  refine ⟨ℓ, j, hjNotMem, ?_, ?_⟩
   · have : (map (algebraMap R F) μ).totalDegree ≤ μ.totalDegree := Finset.sup_mono (support_map_subset _ μ)
     omega
   have hP : aeval (fun t : T => x t) (ℓ.foldr (fun i P => pderiv i P) μ) = 0 := by

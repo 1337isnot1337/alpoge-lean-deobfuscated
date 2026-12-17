@@ -15,7 +15,7 @@ namespace ArithBounds.RothTheorem2
 open ArithmeticCore ArithmeticCore.WeightedFormValues
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-private theorem mem_weight_at_most_of_exact_weight_of_le2 {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
+private theorem mem_weight_at_most_of_exact_weight_of_le {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
     {dep : ι → ℕ} {ω : ι → ℝ}
     {γ γ' : ℝ} {P : CoordPolynomial K dep} (hP : P ∈ exactWeight p dep K ω γ) (h : γ ≤ γ') : P ∈ weightAtMost p dep K ω γ' :=
   mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hP a ha).le.trans h
@@ -55,7 +55,7 @@ private theorem embed_mem_weightAtMost {p : ℕ} [Fact p.Prime] {n : ℕ} {γ : 
   rw [hWeightEq]
   exact mem_weightAtMost_iff.1 hP b hb
 
-private theorem frobenius_lift_X2 {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ}
+private theorem frobenius_lift_X {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ}
     (l : ι)
     (hl : 0 < dep l) : wittFrobeniusSubstitution p dep K (X l) = X (⟨(l, 0), hl⟩ : CoordIndex dep) ^ p ^ (dep l - 1) := by
   rw [wittFrobeniusSubstitution, aeval_X]
@@ -66,12 +66,12 @@ private theorem embed_frobeniusLift {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : 1 �
     (g : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) :
     embedTwoIntoThree p n (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) g) =
       wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (rename Fin.castSucc g) := by
-  have hnPos5 : 0 < n := hn
+  have hnPos : 0 < n := hn
   have h : (embedTwoIntoThree p n).comp (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) =
       (wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)).comp (rename Fin.castSucc) := by
     refine algHom_ext fun i => ?_
-    rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, frobenius_lift_X2 i hnPos5, frobenius_lift_X2
-        (Fin.castSucc i) hnPos5]
+    rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, frobenius_lift_X i hnPos, frobenius_lift_X
+        (Fin.castSucc i) hnPos]
     exact (map_pow (embedTwoIntoThree p n) _ _).trans
         (congrArg (· ^ p ^ (n - 1)) (rename_X (embedIndexTwoThree n) _))
   exact DFunLike.congr_fun h g
@@ -86,10 +86,10 @@ private theorem frobeniusLift_X_mem_exactWeight {p : ℕ} [Fact p.Prime] {n : �
     (l : Fin 3) :
     wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ exactWeight p (fun _ : Fin 3 => n)
             (PrimeCoordinates.PrimeFieldClosure p) ω (ω l) := by
-  have hnPos5 : 0 < n := hn
+  have hnPos : 0 < n := hn
   have hb : wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) =
-      monomial (Finsupp.single (⟨(l, 0), hnPos5⟩ : CoordIndex (fun _ : Fin 3 => n)) (p ^ (n - 1))) 1 := by
-    rw [frobenius_lift_X2 l hnPos5]
+      monomial (Finsupp.single (⟨(l, 0), hnPos⟩ : CoordIndex (fun _ : Fin 3 => n)) (p ^ (n - 1))) 1 := by
+    rw [frobenius_lift_X l hnPos]
     exact X_pow_eq_monomial
   refine mem_exactWeight_iff.2 fun a ha => ?_
   rw [hb] at ha
@@ -110,7 +110,7 @@ private theorem frobeniusLift_mem_weightAtMost4 {p : ℕ} [Fact p.Prime] {n : �
         (PrimeCoordinates.PrimeFieldClosure p) g ∈ weightAtMost p (constDepth n)
         (PrimeCoordinates.PrimeFieldClosure p) 1 m := by
   rw [← sum_homogeneousComponent g, map_sum]
-  refine Submodule.sum_mem _ fun i hi => mem_weight_at_most_of_exact_weight_of_le2
+  refine Submodule.sum_mem _ fun i hi => mem_weight_at_most_of_exact_weight_of_le
     (homogeneous_lift_exactWeight (fun _ => hn) (homogeneousComponent_isHomogeneous i g)) ?_
   have := Finset.mem_range.1 hi
   exact_mod_cast (by omega : i ≤ m)
@@ -130,7 +130,7 @@ private theorem mul_mem_relation_weight {p : ℕ} [Fact p.Prime] {K : Type} [Fie
     exact submodule_mul_mono le_rfl (Submodule.mul_le.2 fun x hx y hy => mul_mem_weightAtMost hx hy)
   exact h (Submodule.mul_mem_mul hN hc)
 
-private theorem relation_space_mono3 {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n k k' : ℕ}
+private theorem relation_space_mono {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {n k k' : ℕ}
     (r : CoordinateFamily p Unit (CoordPolynomial K fun _ : Fin 3 => n)) (h : k ≤ k') : relationSpace p K n k r ≤
         relationSpace p K n k' r := by
   refine Submodule.map_mono (inf_le_inf_left _ fun x hx => weight_at_most_mem_mono hx ?_)
@@ -143,7 +143,7 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
     {τ : Fin 3 → ℝ} (hn : 1 ≤ n) (hfNeZero2 : f ≠ 0) (hf : f.IsHomogeneous δ) (hδ : δ + K ≤ H)
         (hk : 5 * H + e ≤ k)
     (hQ : Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 e)
-        (hFrobeniusMem2 : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈ derivativeIdeal p c Q)
+        (hFrobeniusMem : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈ derivativeIdeal p c Q)
     (h0 : ∀ I : WittMultiIndex (constDepth n), indexWeight p 1 I ≤ c →
       ∃ P ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (graphWittFamily p n F) τ (rothVanishingThresholds γ₀ (lam *
           (4 * H * (1 + s))))
@@ -155,7 +155,7 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
                 D p (PrimeCoordinates.PrimeFieldClosure p) I Q) - P ∈
           relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (K + e) (graphWittFamily p n F) * weightAtMost p (fun _ : Fin 3 => n)
               (PrimeCoordinates.PrimeFieldClosure p) 1 (K + e))
-    (hTauZeroLe2 : τ 0 ≤ (1 + s) * lam) (hτ1 : τ 1 ≤ (1 + s) * lam) :
+    (hTauZeroLe : τ 0 ≤ (1 + s) * lam) (hτ1 : τ 1 ≤ (1 + s) * lam) :
     wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) ∈
       null p (PrimeCoordinates.PrimeFieldClosure p) n k (graphWittFamily p n F) τ (rothVanishingThresholds γ₀ (lam * (4 * H * (1 + s))))
           (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _)
@@ -184,7 +184,7 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
     have hfe : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈
         exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 δ :=
       homogeneous_lift_exactWeight (fun _ => hn) hf
-    have hMain := mem_span_derivative_products hQ hfe hFrobeniusMem2
+    have hMain := mem_span_derivative_products hQ hfe hFrobeniusMem
     set c₀ := wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1 ^ (H - δ) * a) with hc₀
     have heq : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (a * (X 1 ^ (H -
         δ) * f)) = c₀ * wittFrobeniusSubstitution p (constDepth n)
@@ -238,7 +238,7 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
             ((K : ℝ) + e + ((5 * H - K : ℕ) : ℝ)) ≤
             relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (graphWittFamily p n F) * weightAtMost p (fun _ : Fin 3 => n)
                 (PrimeCoordinates.PrimeFieldClosure p) 1 k :=
-          submodule_mul_mono (relation_space_mono3 _ (by omega)) fun x hx => weight_at_most_mem_mono hx (by
+          submodule_mul_mono (relation_space_mono _ (by omega)) fun x hx => weight_at_most_mem_mono hx (by
             have : K + e + (5 * H - K) ≤ k := by omega
             exact_mod_cast this)
         exact submodule_mul_mono le_sup_left le_rfl (h2 h1)
@@ -288,14 +288,14 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
     have : 4 * H ≤ k := by omega
     exact_mod_cast this
   refine Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩)
-  · refine mem_weight_at_most_of_exact_weight_of_le2 (hFrobPowMem 1) ?_
+  · refine mem_weight_at_most_of_exact_weight_of_le (hFrobPowMem 1) ?_
     simp only [Pi.one_apply]
     push_cast
     nlinarith
-  · refine mem_weight_at_most_of_exact_weight_of_le2 (hFrobPowMem τ) ?_
+  · refine mem_weight_at_most_of_exact_weight_of_le (hFrobPowMem τ) ?_
     show ((2 * H : ℕ) : ℝ) * (τ 0 + τ 1) ≤ lam * (4 * H * (1 + s))
     push_cast
-    nlinarith [mul_le_mul_of_nonneg_left (add_le_add hTauZeroLe2 hτ1) (by positivity : (0 : ℝ) ≤ 2 * H)]
+    nlinarith [mul_le_mul_of_nonneg_left (add_le_add hTauZeroLe hτ1) (by positivity : (0 : ℝ) ≤ 2 * H)]
   · refine (Submodule.mem_iInf _).2 (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
     · have h := place 0 a' b' ha' hb' hab'
       have hU : wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)

@@ -1,6 +1,8 @@
 /- Reading edition
 Establishes monotonicity and domination estimates for growth function iterates and jumps,
-then combines the supplied algebraic size bounds under a three-step growth hypothesis.
+then assembles the supplied size estimates into box estimates under three iterated lifts.
+Warning: `hIndexJ` is the pair of growth and top bound hypotheses, with no index, and
+`liftDigit2` is a lift, with no digit.
 -/
 
 module
@@ -20,11 +22,11 @@ private lemma twice_succ_le_growth (hG : Good G) (b : ℕ) : 2 * (b + 1) ≤ G b
   have h2 := hG.2 b
   nlinarith
 
-private lemma iterate_le_iterate_of_le21 (hG : Good G) {m n : ℕ} (h : m ≤ n) (b : ℕ) : G^[m] b ≤ G^[n] b :=
+private lemma iterate_le_iterate_of_le (hG : Good G) {m n : ℕ} (h : m ≤ n) (b : ℕ) : G^[m] b ≤ G^[n] b :=
   Function.monotone_iterate_of_id_le (fun x => by have := twice_succ_le_growth hG x; simp only [id]; omega) h b
 
 private lemma growth_le_iterate_of_pos (hG : Good G) {n : ℕ} (hn : 1 ≤ n) (b : ℕ) : G b ≤ G^[n] b := by
-  simpa using iterate_le_iterate_of_le21 hG hn b
+  simpa using iterate_le_iterate_of_le hG hn b
 
 private lemma two_pow_le_iterate_add_one (hG : Good G) (k b : ℕ) : 2 ^ k ≤ G^[k] b + 1 := by
   induction k with
@@ -43,13 +45,13 @@ private lemma is_growth_function_iterate_of_pos (hG : Good G) {n : ℕ} (hn : 1 
   ⟨hG.1.iterate n, fun b => (hG.2 b).trans (growth_le_iterate_of_pos hG hn b)⟩
 
 private lemma iterate_pow_ninety_nine_le_jump (hG : Good G) {i : ℕ} (hi : i ≤ 9) (b : ℕ) : G^[99 ^ i] b ≤ jump2 G b :=
-  iterate_le_iterate_of_le21 hG (ninety_nine_pow_le_iterate_ninety_nine hG hi b) b
+  iterate_le_iterate_of_le hG (ninety_nine_pow_le_iterate_ninety_nine hG hi b) b
 
 private lemma growth_le_jump (hG : Good G) (b : ℕ) : G b ≤ jump2 G b := by
   simpa using iterate_pow_ninety_nine_le_jump hG (i := 0) (Nat.zero_le 9) b
 
 private lemma is_growth_function_jump (hG : Good G) : Good (jump2 G) :=
-  ⟨fun a _ hab => (iterate_le_iterate_of_le21 hG (hG.1.iterate 99 hab) a).trans (hG.1.iterate _ hab),
+  ⟨fun a _ hab => (iterate_le_iterate_of_le hG (hG.1.iterate 99 hab) a).trans (hG.1.iterate _ hab),
     fun b => (hG.2 b).trans (growth_le_jump hG b)⟩
 
 private lemma iterate_le_of_pointwise_le (hK : Monotone K) (h : ∀ b, H b ≤ K b) (n b : ℕ) : H^[n] b ≤ K^[n] b := by
@@ -60,7 +62,7 @@ private lemma iterate_le_of_pointwise_le (hK : Monotone K) (h : ∀ b, H b ≤ K
     exact (h _).trans (hK ih)
 
 private lemma jump_le_of_pointwise_le (hK : Good K) (h : ∀ b, H b ≤ K b) (b : ℕ) : jump2 H b ≤ jump2 K b :=
-  (iterate_le_of_pointwise_le hK.1 h _ b).trans (iterate_le_iterate_of_le21 hK (iterate_le_of_pointwise_le hK.1 h 99 b) b)
+  (iterate_le_of_pointwise_le hK.1 h _ b).trans (iterate_le_iterate_of_le hK (iterate_le_of_pointwise_le hK.1 h 99 b) b)
 
 private lemma lift_iterate_pow_ninety_nine_succ (hG : Good G) (i : ℕ) : Lift G^[99 ^ i] G^[99 ^ (i + 1)] :=
   ⟨is_growth_function_iterate_of_pos hG (Nat.one_le_pow _ _ (by norm_num)), fun b => by rw [← Function.iterate_mul, pow_succ]⟩

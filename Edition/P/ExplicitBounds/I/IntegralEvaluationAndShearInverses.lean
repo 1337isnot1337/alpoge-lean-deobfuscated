@@ -26,7 +26,7 @@ theorem nat_abs_le_of_small_const {X a : ℕ} {σ : Type} {c : ℤ}
 
 end Constants
 
-section AuxiliaryResults8
+section EvaluationBoundSum
 
 variable (hPolynomialBounds : IntegralSizeClosure) {X s : ℕ} (hX : 2 ≤ X)
 include hPolynomialBounds hX
@@ -39,7 +39,7 @@ private theorem evaluation_bound_sum_range {a : ℕ} (f : ℕ → IntegralClosur
     simpa using evaluation_bound_add hPolynomialBounds hX
       (evaluation_bound_sum_range f n fun k hk => h k (Nat.lt_succ_of_lt hk)) (h n n.lt_succ_self)
 
-end AuxiliaryResults8
+end EvaluationBoundSum
 
 theorem coe_polynomial_eq_algebra_map {s : ℕ} (P : IntPoly s) :
     ((intPolyEmbed P : IntegralClosureRing s) : FracClosure s) =
@@ -97,7 +97,7 @@ theorem exists_extension_finrank_le_of_monic_root {F Ω : Type} [Field F] [Field
       rw [adjoin.finrank hint]
       exact Nat.mul_le_mul_left _ hMinpolyDegreeLe
 
-section AuxiliaryResults4
+section ShearMatrices
 
 variable {s r : ℕ} (e : Fin s → ℕ)
 
@@ -151,6 +151,6 @@ theorem mul_inverse_reduction_matrix_apply_inr_succ {n : Type} [Fintype n] (M : 
     (l : n) (j : Fin r) : (M * inverseReductionMatrix (r := r) e) l (Sum.inr j.succ) = M l (Sum.inr j) := by
   simp [inverseReductionMatrix, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_succ, Pi.single_apply]
 
-end AuxiliaryResults4
+end ShearMatrices
 
 end ArithBounds.Construction6.SumProductStateReduction2

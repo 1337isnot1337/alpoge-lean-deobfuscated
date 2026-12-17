@@ -21,7 +21,7 @@ theorem map_dot_product_monomials (γ : Q ≃+* Q) (p : hFLe3 e ι) (z : ι → 
 
 theorem sub2 (of : ∀ e (P : MvPolynomial ι Q), P.IsHomogeneous e → ∃ p : hFLe3 e ι, ∀ y, P.eval y = p ⬝ᵥ degree_le_of_bounded_shear e y) {k : GroundField} {β : ℕ}
     (cut : CutOutByHomogeneousRelations β x) (is_galois_of_algebraic_alg_closed : ∀ γ : Q ≃+* Q, (∀ z ∈ k, γ z = z) → ∃ ρ : T ≃+ T, ∀ a, Orthogonal2 (x (ρ a)) (γ ∘ x a)) {a : T}
-    (hAlgebraic32 : ∀ m : ℤ, Corresponds k (x (m • a))) (ir : ∀ p q, VanishesToOrder (fun m : ℤ => x (m • a)) (p * q) →
+    (hCorrespondsMultiples : ∀ m : ℤ, Corresponds k (x (m • a))) (ir : ∀ p q, VanishesToOrder (fun m : ℤ => x (m • a)) (p * q) →
       VanishesToOrder (fun m : ℤ => x (m • a)) p ∨ VanishesToOrder (fun m : ℤ => x (m • a)) q) {Γ : AddSubgroup T}
     (h : (Γ : Set T) = valClosure x (AddSubgroup.zmultiples a)) : a ∈ Γ ∧
     (∀ y ≠ 0, (∀ P, VanishesToOrder (fun b : Γ => x b) P → P.eval y = 0) → ∃ b : Γ, Orthogonal2 y (x b)) ∧
@@ -52,7 +52,7 @@ theorem sub2 (of : ∀ e (P : MvPolynomial ι Q), P.IsHomogeneous e → ∃ p : 
     obtain ⟨c, -, hCEq⟩ := hρ b
     rw [hCEq, dot_product_monomials_smul, ← map_dot_product_monomials, h.le b.2 e _ ?_, map_zero, zero_mul]
     rintro _ ⟨m, rfl⟩
-    obtain ⟨y, hYMem, d, d0, hGammaEq⟩ := hAlgebraic32 m
+    obtain ⟨y, hYMem, d, d0, hGammaEq⟩ := hCorrespondsMultiples m
     have q : γ.toRingEquiv ∘ x (m • a) = (γ d / d) • x (m • a) := by
       rw [hGammaEq, smul_smul, div_mul_cancel₀ _ d0]
       exact funext fun i => (map_mul γ d (y i)).trans (congrArg (γ d * ·) (γ.commutes ⟨_, hYMem i⟩))
@@ -77,7 +77,7 @@ theorem scale2 {d r w : ℕ} (d0 : 0 < d) (h : r ≤ w * d) (n : ℕ) : (2 * r) 
 theorem two_mul_pow_le_of_exponent_bound {d r w a a' b c c' : ℕ} (d0 : 0 < d) (h : r ≤ w * d) (l : a ≤ a') (m : 9 * (1 + w) * (a' + b) ≤ c) (l' : c ≤ c') :
     (2 * r) ^ a ≤ (2 * d) ^ c' :=
   (scale2 d0 h a).trans (Nat.pow_le_pow_right (by omega) (by nlinarith [Nat.mul_le_mul_left (1 + w) l]))
-theorem false_of_incompatible_height_bounds {d r w a a' b c n : ℕ} {t q : ℝ} (d0 : 0 < d) (h : r ≤ w * d) (l : a ≤ a') (hBPos8 : 0 < b) (m : 9 * (1 + w) * (a' + b) ≤ c)
+theorem false_of_incompatible_height_bounds {d r w a a' b c n : ℕ} {t q : ℝ} (d0 : 0 < d) (h : r ≤ w * d) (l : a ≤ a') (hBPos : 0 < b) (m : 9 * (1 + w) * (a' + b) ≤ c)
     (hn : n ≤ (2 * d) ^ b) (h1 : 1 ≤ (2 * r : ℝ) ^ a * t) (h2 : t ≤ (16 * (1 : ℕ) + 1) * (((n : ℤ) : ℝ) ^ 2 * q))
     (h3 : ((2 * d) ^ c : ℕ) * q ≤ 1) (q0 : 0 ≤ q) : False := by
   have k : (2 * r) ^ a * n ^ 2 * 2 ^ 5 ≤ (2 * d) ^ c := by

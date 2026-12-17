@@ -1,6 +1,12 @@
 /- Reading edition
-Specifies auxiliary data for infinite places, finite places and signed minors, together
-with norm estimates and constants for assembling an arithmetic solution.
+Defines, but does not prove, the auxiliary data requirements for infinite places,
+finite places and signed minors: lift and minor relation existence propositions, two
+weight gap propositions, and the reduction implication, with logHouse height upper
+bounds, log norm lower bounds, and the constants used in assembling an arithmetic
+solution. Warning: `upperUnit` and `hUnitNe3` assert only nonvanishing, not unit
+status. `bezoutIdentity` is only a linear combination equation, with no gcd claim.
+`auxiliary_structure_of_components` is a log norm lower bound inequality, not a
+structure.
 -/
 
 module
@@ -113,11 +119,11 @@ def MinorRelationExistence (cTail : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ)
       MinorRelationBounds N q d t u y ((cTail N q d t u : ℝ) * matrixDiscriminantHeight B) J j₁ j₂ shiftCoeff2 M₀ a cc g s₀ t₀ h'
 
 def InitialStageWeightGap : Prop :=
-  ∀ (N q d t u : ℕ) (S E psiCoeff radius6 x J : ℝ), 2 ≤ N → 1 ≤ d → 0 < J →
+  ∀ (N q d t u : ℕ) (S E infinitePlaceBound finitePlaceBound x J : ℝ), 2 ≤ N → 1 ≤ d → 0 < J →
     S * J - E ≤ -((d : ℝ) * J / ((t : ℝ) + 1)) →
-    ((d : ℝ) * (2 * heightParam2 N q d t * approxDenominator N q d t + heightParam2 N q d t) - exponentScale N q t * S - d * N * logOffset2 N q - d) * J ≤ psiCoeff →
-    exponentScale N q t * E - exponentScale N q t * d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * logOffset2 N q * J ≤ radius6 →
-    psiCoeff + radius6 ≤ x →
+    ((d : ℝ) * (2 * heightParam2 N q d t * approxDenominator N q d t + heightParam2 N q d t) - exponentScale N q t * S - d * N * logOffset2 N q - d) * J ≤ infinitePlaceBound →
+    exponentScale N q t * E - exponentScale N q t * d * J / (4 * ((t : ℝ) + 1)) - 6 * d * N * logOffset2 N q * J ≤ finitePlaceBound →
+    infinitePlaceBound + finitePlaceBound ≤ x →
     0 ≤ slotHeightSeq N q d t u 0 0 ∧ slotHeightSeq N q d t u 0 0 + 1 / (totalSize N q d t u : ℝ) ≤ shiftedSlotDegree N q d t u 0 * (x / J)
 
 def PositiveStageWeightGap : Prop :=

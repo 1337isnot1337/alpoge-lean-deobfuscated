@@ -39,12 +39,12 @@ theorem scaled_embedding_foundations : ScaledEmbeddingConstruction := by
   intro hBase exists_kappa generated expansion 𝒮
   refine ⟨fun y => ?_, fun X => ScaledEmbedding.coordinate_derivations_involutive expansion X⟩
   obtain ⟨κ, hκ⟩ := exists_kappa 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸 𝒮.tendsto
-  obtain ⟨K, hFinite, hFG, ι, κ', s, T, hmem, hfg, hbasis, hrange⟩ := generated 𝒮.𝔸.L κ y
+  obtain ⟨K, hField, hCharZero, ι, κ', s, T, hmem, hfg, hbasis, hrange⟩ := generated 𝒮.𝔸.L κ y
   obtain ⟨D, hDSpec, hDual⟩ := hBase K κ' s T hbasis
   have hUnionEq : ((κ : Set 𝒮.𝔸.L) ∪ (y : Set 𝒮.𝔸.L)) = {x | 𝒮.𝔸.SmallHeight x} ∪ (y : Set 𝒮.𝔸.L) := by
     ext x
     simp only [Set.mem_union, SetLike.mem_coe, Set.mem_ofPred_eq, hκ]
-  refine ⟨{ K := K, field := hFinite, charZero := hFG, ι := ι, κ := κ'
+  refine ⟨{ K := K, field := hField, charZero := hCharZero, ι := ι, κ := κ'
             mem_iff := fun x => (hmem x).trans (hκ _)
             jet_block_map_eq_top := fun z hz => ?_
             fg := hfg, s := s, T := T, basis := hbasis, D := D, vertical := hDSpec, dual := hDual }, ?_⟩

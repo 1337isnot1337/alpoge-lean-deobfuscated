@@ -1,6 +1,10 @@
 /- Reading edition
 Bounds rational polynomial evaluations after clearing denominators using coefficient sums
-and coordinate heights, then combines these estimates with degree and derivation bounds.
+and coordinate heights, then feeds those estimates into a Siegel vanishing step: a small
+nonzero integer vector annihilates the derivation values. Warning: `hIndexJ` has no index
+pair and carries two meanings here, `0 ≤ J` in one lemma and `G' g ≤ J` in the main proof.
+The name `boundC2` also carries two meanings, an iterate bound and the quantity
+`g + 1 + G g * g` itself.
 -/
 
 module
@@ -17,19 +21,19 @@ open StatementData Module ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field Ar
 open ArithmeticCore.V.AbcCriteria.Main9 (generated_app power2)
 open ArithmeticCore.V.AbcCriteria.Main9.sourceSiegel
 
-private theorem bounded_mono58 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 g P)
+private theorem bounded_mono {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 g P)
     (hg : g ≤ g') : Bounded2 g' P :=
   ⟨h.1.trans hg, h.2.trans (Nat.pow_le_pow_right two_pos hg)⟩
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ}
     (h : AlgOfSize2 g y x) (hg : g ≤ g') : AlgOfSize2 g' y x := by
   obtain ⟨H, hH, hb, he⟩ := h
-  exact ⟨H, hH, bounded_mono58 hb hg, he⟩
+  exact ⟨H, hH, bounded_mono hb hg, he⟩
 
-private theorem ht_rat_nonneg4 (q : ℚ) : 0 ≤ ht q := by
+private theorem ht_rat_nonneg (q : ℚ) : 0 ≤ ht q := by
   rw [rat_ht_eq_log_max_num_den2]; exact Real.log_natCast_nonneg _
 
-private theorem admissible_mono5 {X : GaussianRayAgreement} {g g' e e' : ℕ} {J : ℝ} (h : X.Admissible4 g e J) (hg : g ≤ g')
+private theorem admissible_mono {X : GaussianRayAgreement} {g g' e e' : ℕ} {J : ℝ} (h : X.Admissible4 g e J) (hg : g ≤ g')
     (he : e' ≤ e) : X.Admissible4 g' e' J := by
   unfold GaussianRayAgreement.Admissible4 GaussianRayAgreement.Size2 GaussianRayAgreement.CoordinateHeightBound GaussianRayAgreement.SmallHeight at h ⊢
   obtain ⟨hs, hT, hBounds, hgen⟩ := h
@@ -40,10 +44,10 @@ private theorem admissible_mono5 {X : GaussianRayAgreement} {g g' e e' : ℕ} {J
     fun l => alg_of_size_mono2 (hs.size.2.1 l) hg, fun i => alg_of_size_mono2 (hs.size.2.2 i) hg⟩,
     ⟨fun l => (hT.1 l).trans (mul_le_mul_of_nonneg_right hgLe hIndexJ),
       fun i => (hT.2 i).trans (mul_le_mul_of_nonneg_right hgLe hIndexJ)⟩,
-    ⟨heR.trans hBounds.1, fun k => (mul_le_mul_of_nonneg_right heR (ht_rat_nonneg4 _)).trans (hBounds.2 k)⟩,
+    ⟨heR.trans hBounds.1, fun k => (mul_le_mul_of_nonneg_right heR (ht_rat_nonneg _)).trans (hBounds.2 k)⟩,
     fun f hf => hgen f (alg_of_size_mono2 hf he)⟩
 
-private theorem aeval_mem_and_val_aeval19 {K : Type} [Field K] (z : RationalPoint2 K ℚ) {N : ℕ} (u : Fin N → K)
+private theorem aeval_mem_and_val_aeval {K : Type} [Field K] (z : RationalPoint2 K ℚ) {N : ℕ} (u : Fin N → K)
     (hu : ∀ l, u l ∈ z.A) (P : MvPolynomial (Fin N) ℤ) :
     MvPolynomial.aeval u P ∈ z.A ∧
       z.val (MvPolynomial.aeval u P) = MvPolynomial.aeval (fun l => z.val (u l)) P := by
@@ -90,7 +94,7 @@ private theorem cleared_aeval_bound_of_height {N : ℕ} (P : MvPolynomial (Fin N
   exact (((IsBoundedInteger.natCast _).mono ((den_le_exp_height _).trans (Real.exp_le_exp.2 (hq n)))).pow _).mul
     (((bounded_integer_den_mul _).mono (Real.exp_le_exp.2 (hq n))).pow _)
 
-private theorem lift_growth_bounds3 {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ) :
+private theorem lift_growth_bounds {G G' : ℕ → ℕ} (hL : Lift G G') (g : ℕ) :
     (G g * (g + 1 + G g * g) * G (G g) + 2) * (g + 1) ^ g ≤ G' g ∧
     g + 1 + G (g + (g + 1) + (G g * (g + 1 + G g * g) * G (G g) + 2) * (g + 1) ^ g +
       g * ((G g * (g + 1 + G g * g) * G (G g) + 2) * (g + 1) ^ g)) ≤ G' g ∧
@@ -116,14 +120,14 @@ private theorem lift_growth_bounds3 {G G' : ℕ → ℕ} (hL : Lift G G') (g : �
   have hIterEight : g + (g + 1) + (G g * (g + 1 + G g * g) * G (G g) + 2) * (g + 1) ^ g ≤ G^[8] g :=
     h.val_add_le (h.up (j := 7) s2 (by norm_num)) hIterSeven
   have hAddLe := h.val_add_le hIterEight hProductLeIterate
-  have hIterAux := h.growth_le_step hAddLe
-  have hKernelProd := h.val_add_le (h.up (j := 10) e1 (by norm_num)) hIterAux
-  exact ⟨hL.le hIterSeven (by norm_num), hL.le hKernelProd (by norm_num), hL.le c1 (by norm_num)⟩
+  have hStepBound := h.growth_le_step hAddLe
+  have hSumBoundLe := h.val_add_le (h.up (j := 10) e1 (by norm_num)) hStepBound
+  exact ⟨hL.le hIterSeven (by norm_num), hL.le hSumBoundLe (by norm_num), hL.le c1 (by norm_num)⟩
 
 theorem evaluation_bound_of_degree_estimates : SiegelVanishingStep := by
   intro G G' hL values heights degree g
   classical
-  obtain ⟨hkLeG, hbG, hBoundAux⟩ := lift_growth_bounds3 hL g
+  obtain ⟨hkLeG, hbG, hGGLe⟩ := lift_growth_bounds hL g
   have hmono : Monotone G := hL.1.1
   set c1 : ℕ := G (G g) with hc1
   set boundC2 : ℕ := g + 1 + G g * g with hc3
@@ -133,19 +137,19 @@ theorem evaluation_bound_of_degree_estimates : SiegelVanishingStep := by
   have hkPos : 0 < k := by positivity
   refine ⟨k, hkLeG, hkPos, fun X r v i J hJ hIndep hcomm => ?_⟩
   have hr : X.Size2 g ∧ X.CoordinateHeightBound g J ∧ X.SmallHeight (G' g) J ∧ ContainsAlgebraicElementsOfSize (G' g) X.y X.z := hJ
-  have hParamProp : Sized2 g X.toDerivationFrame X.y X.c X.w := hr.1
+  have hSized : Sized2 g X.toDerivationFrame X.y X.c X.w := hr.1
   have hIndexJ : ((G' g : ℕ) : ℝ) ≤ J := hr.2.2.1.1
   have hJNonneg : 0 ≤ J := (Nat.cast_nonneg _).trans hIndexJ
   have hrLe : r ≤ g := by
     have h1 := (heights X g (Fin r) v hr.1 hIndep).1
-    have h2 := hParamProp.card_le
+    have h2 := hSized.card_le
     simp only [Fintype.card_fin] at h1
     omega
   obtain ⟨N, u, hN, hu, hP⟩ := degree X r g v hr.1 hIndep
-  have hLocalRealizable : X.Admissible4 (G g) (G (G g)) J := admissible_mono5 hJ (hL.1.lowerTail g).le hBoundAux
-  have hzProp : ContainsAlgebraicElementsOfSize (G (G g)) X.y X.z := hLocalRealizable.2.2.2
+  have hLocalRealizable : X.Admissible4 (G g) (G (G g)) J := admissible_mono hJ (hL.1.lowerTail g).le hGGLe
+  have hContainsAlg : ContainsAlgebraicElementsOfSize (G (G g)) X.y X.z := hLocalRealizable.2.2.2
   have huMemHt : ∀ l, u l ∈ X.z.A ∧ ht (X.z.val (u l)) ≤ (c1 : ℝ) * J := fun l =>
-    ⟨hzProp (u l) (alg_of_size_mono2 (hu l) (hL.1.lowerTail _).le),
+    ⟨hContainsAlg (u l) (alg_of_size_mono2 (hu l) (hL.1.lowerTail _).le),
       ((values X (G g) J).2 hLocalRealizable (u l) (hu l)).2.1⟩
   let x : (Fin r → Fin (g * k)) → (Fin (r + 1) → Fin k) → X.K := fun e b =>
     if h : ∃ p : Σ m : Fin (g * k), (Fin m → Fin r), ∀ j, count2 p.2 j = e j then
@@ -178,7 +182,7 @@ theorem evaluation_bound_of_degree_estimates : SiegelVanishingStep := by
   have hDeltaNe : Δ ≠ 0 :=
     Finset.prod_ne_zero_iff.2 fun l _ => pow_ne_zero _ (Nat.cast_ne_zero.2 (Rat.den_nz _))
   have hvx : ∀ e b, X.z.val (x e b) = MvPolynomial.aeval (fun l => X.z.val (u l)) (P e b) :=
-    fun e b => by rw [← hPe e b]; exact (aeval_mem_and_val_aeval19 X.z u (fun l => (huMemHt l).1) (P e b)).2
+    fun e b => by rw [← hPe e b]; exact (aeval_mem_and_val_aeval X.z u (fun l => (huMemHt l).1) (P e b)).2
   set B : ℝ := bigG + baseSize * k * J with hB
   have hB0 : 0 ≤ B := by positivity
   have hentry : ∀ e b, IsBoundedInteger (Δ * X.z.val (x e b)) (Real.exp B) := by
@@ -237,10 +241,10 @@ theorem evaluation_bound_of_degree_estimates : SiegelVanishingStep := by
       push_cast at this
       linarith
     have hkJNonneg : 0 ≤ (k : ℝ) * J := by positivity
-    have hGapNonneg : (0 : ℝ) ≤ bigG := Nat.cast_nonneg _
+    have hBigGNonneg : (0 : ℝ) ≤ bigG := Nat.cast_nonneg _
     have hSumLe : ((g : ℝ) + 1) * k + bigG ≤ k * J := by
       nlinarith [mul_le_mul_of_nonneg_left hSumLeJ (by positivity : (0 : ℝ) ≤ k),
-        mul_le_mul_of_nonneg_right hkOne hGapNonneg]
+        mul_le_mul_of_nonneg_right hkOne hBigGNonneg]
     have hL' : Real.log ((k ^ (r + 1) : ℕ) : ℝ) + B ≤ ((baseSize : ℝ) + 1) * (k * J) := by
       rw [hB]; nlinarith
     calc (((g * k) ^ r : ℕ) : ℝ) * (Real.log ((k ^ (r + 1) : ℕ) : ℝ) + B)
@@ -248,9 +252,9 @@ theorem evaluation_bound_of_degree_estimates : SiegelVanishingStep := by
       _ = ((baseSize : ℝ) + 1) * (((g * k) ^ r : ℕ) : ℝ) * (k * J) := by ring_nf
       _ ≤ (((k ^ (r + 1) : ℕ) : ℝ) - ((g * k) ^ r : ℕ)) * (k * J) :=
           mul_le_mul_of_nonneg_right (by linarith) hkJNonneg
-  obtain ⟨t, htProp, hMulVecZero, hTBound⟩ := exists_small_integer_kernel_vector M B (k * J) hB0 hMb
+  obtain ⟨t, htNe, hMulVecZero, hTBound⟩ := exists_small_integer_kernel_vector M B (k * J) hB0 hMb
     (by rw [hCard, hCardKPow]; exact hlt) (by rw [hCard, hCardKPow]; exact hsize)
-  refine ⟨fun b => (t b : ℚ), fun h => htProp (funext fun b => by have := congrFun h b; simpa using this), ?_, ?_⟩
+  refine ⟨fun b => (t b : ℚ), fun h => htNe (funext fun b => by have := congrFun h b; simpa using this), ?_, ?_⟩
   · intro w b
     cases w with
     | none => simpa [placeNorm, bound] using hTBound b

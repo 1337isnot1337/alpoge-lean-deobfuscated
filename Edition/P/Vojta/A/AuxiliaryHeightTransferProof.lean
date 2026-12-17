@@ -1,7 +1,6 @@
 /- Reading edition
-Proves the auxiliary height transfer statement, showing that height algebraicity bounds
-for an extended auxiliary structure descend to the original structure under unramified and
-power-sum hypotheses.
+Transfers the small auxiliary polynomial bound from a trivial reduction back to the
+original period representation, under unramified and power-sum hypotheses.
 -/
 
 module
@@ -15,7 +14,7 @@ namespace ArithmeticCore.V.Vojta.TransferCertificate
 open AuxiliaryTheory ArithmeticCore.V ArithmeticCore.V.PeriodRepresentation Polynomial NumberField
 
 theorem auxiliary_height_transfer : PeriodTransferOfLevelDownwardClosure := by
-  intro γ σ ν ζ φ 𝒜 I M E τ ℬ d e δ C r ρ hE hProjection hτ hℬ hB F _ _ hd J c t ϑ a b hD hc hCoeffBound htJ hComparisonStep
+  intro γ σ ν ζ φ 𝒜 I M E τ ℬ d e δ C r ρ hE hDerivNe hτ hℬ hB F _ _ hd J c t ϑ a b hD hc hCoeffBound htJ hComparisonStep
     hDNe2 hW hβ hzf hzi hδ
   let t' : σ ⊕ Option ν → F := Sum.elim (fun l => t (.inl l)) fun o => o.elim ϑ fun l => t (.inr l)
   have ht't : t' ∘ Sum.map id some = t := by
@@ -26,7 +25,7 @@ theorem auxiliary_height_transfer : PeriodTransferOfLevelDownwardClosure := by
     exact hW
   have hW' : (derivative (𝒜.W.map (evaluationHom2 c t))).eval ϑ ≠ 0 := by
     rw [derivative_map, eval_map]
-    exact hProjection F c t ϑ hc hDNe2 hW
+    exact hDerivNe F c t ϑ hc hDNe2 hW
   have hN : 0 < 𝒜.W.natDegree := by
     rcases Nat.eq_zero_or_pos 𝒜.W.natDegree with h | h
     · have h1 := (Polynomial.Monic.natDegree_eq_zero 𝒜.monic).1 h

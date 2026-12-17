@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds the combined transfer costs by a power of the prime weight and selects a positive
-parameter controlling both exceptional weight and distance error.
+Bounds the combined transfer cost by t²Λ under power bounds on the parameters, and
+selects a positive parameter K with ε + A/(KΛ) < 1 and √(8SK) ≤ τ. Warning: degree2
+is a bounded parameter in these statements. No degree or radius is defined here.
 -/
 
 module
@@ -15,7 +16,7 @@ noncomputable section
 namespace ZetaTheory.IsAdmissibleZeta.PrimeWeightTransferBounds
 
 theorem exists_pos_div_add_lt_and_sqrt_le {ε A S Λ τ : ℝ} (hε : ε ≤ 1 / 2) (hΛ : 0 < Λ) (hτ : 0 ≤ τ)
-    (hEventually17 : 8 * S * (4 * |A| + 4) ≤ τ ^ 2 * Λ) :
+    (hCostBoundHyp : 8 * S * (4 * |A| + 4) ≤ τ ^ 2 * Λ) :
     ∃ K : ℝ, 0 < K ∧ ε + A / (K * Λ) < 1 ∧ √(8 * S * K) ≤ τ := by
   have hM : 0 < 4 * |A| + 4 := by positivity
   refine ⟨(4 * |A| + 4) / Λ, div_pos hM hΛ, ?_, ?_⟩
@@ -26,12 +27,12 @@ theorem exists_pos_div_add_lt_and_sqrt_le {ε A S Λ τ : ℝ} (hε : ε ≤ 1 /
       rw [div_lt_iff₀ hM]; nlinarith [abs_nonneg A]
     linarith
   · have h3 : 8 * S * ((4 * |A| + 4) / Λ) ≤ τ ^ 2 := by
-      rw [← mul_div_assoc, div_le_iff₀ hΛ]; exact hEventually17
+      rw [← mul_div_assoc, div_le_iff₀ hΛ]; exact hCostBoundHyp
     calc √(8 * S * ((4 * |A| + 4) / Λ)) ≤ √(τ ^ 2) := Real.sqrt_le_sqrt h3
       _ = τ := Real.sqrt_sq hτ
 
 theorem transfer_cost_le_sq_mul_weight {T G σ' degree2 totalDegree3 Λ t S : ℝ} {c c₂ : ℕ} (hT : 100 ≤ T) (hTLeG : T ≤ G) (hσ : 1 ≤ σ')
-    (hOneLeRadius : 1 ≤ degree2) (hRadiusLe7 : degree2 ≤ 2 * (σ' * G * T) ^ 8) (hSumNonneg13 : 0 ≤ totalDegree3) (hDegreeLe10 : totalDegree3 ≤ 4 * (σ' * G * T) ^ 23)
+    (hOneLeRadius : 1 ≤ degree2) (hDegreeLePow : degree2 ≤ 2 * (σ' * G * T) ^ 8) (hSumNonneg13 : 0 ≤ totalDegree3) (hTotalDegreeLePow : totalDegree3 ≤ 4 * (σ' * G * T) ^ 23)
     (hΛ : (σ' * G * T) ^ c ≤ Λ) (hc : 46 + 3 * c₂ ≤ c) (ht : t = (T ^ c₂)⁻¹) (hS : S = 2 * degree2 + G ^ 4 + 2) :
     8 * S * (4 * |2 * degree2 * (totalDegree3 + 2000 * degree2 ^ 2 * (T ^ 2 + Real.log (2 * degree2))) +
       (totalDegree3 + degree2 ^ 2 * T ^ 2 + 2000 * degree2 ^ 2 * (T ^ 2 + Real.log (2 * degree2)) + G ^ 20 + 2000 * S * (2 * S / t))| + 4)
@@ -54,7 +55,7 @@ theorem transfer_cost_le_sq_mul_weight {T G σ' degree2 totalDegree3 Λ t S : �
   have hXPowMono : ∀ a b : ℕ, a ≤ b → X ^ a ≤ X ^ b := fun a b h => pow_le_pow_right₀ hX1 h
   have hLogNonneg : 0 ≤ Real.log (2 * degree2) := Real.log_nonneg (by linarith)
   have hLogLeSelf : Real.log (2 * degree2) ≤ 2 * degree2 := Real.log_le_self (by linarith)
-  have hLeTwoXPow8 : degree2 ≤ 2 * X ^ 8 := hRadiusLe7
+  have hLeTwoXPow8 : degree2 ≤ 2 * X ^ 8 := hDegreeLePow
   have hTSqLeXPow8 : T ^ 2 ≤ X ^ 8 := (pow_le_pow_left₀ (by linarith) hTLeX 2).trans (hXPowMono 2 8 (by norm_num))
   have hGPow4LeXPow8 : G ^ 4 ≤ X ^ 8 := (pow_le_pow_left₀ (by linarith) hGX 4).trans (hXPowMono 4 8 (by norm_num))
   have hGPow20LeXPow20 : G ^ 20 ≤ X ^ 20 := pow_le_pow_left₀ (by linarith) hGX 20
@@ -69,7 +70,7 @@ theorem transfer_cost_le_sq_mul_weight {T G σ' degree2 totalDegree3 Λ t S : �
     calc 2000 * degree2 ^ 2 * (T ^ 2 + Real.log (2 * degree2)) ≤ 2000 * (4 * X ^ 16) * (5 * X ^ 8) := by
           gcongr
       _ = 40000 * X ^ 24 := by ring
-  have hLeFourXPow24 : totalDegree3 ≤ 4 * X ^ 24 := hDegreeLe10.trans (by linarith [hXPowMono 23 24 (by norm_num)])
+  have hLeFourXPow24 : totalDegree3 ≤ 4 * X ^ 24 := hTotalDegreeLePow.trans (by linarith [hXPowMono 23 24 (by norm_num)])
   have hRT : degree2 ^ 2 * T ^ 2 ≤ 4 * X ^ 24 := by
     calc degree2 ^ 2 * T ^ 2 ≤ (4 * X ^ 16) * X ^ 8 := by gcongr
       _ = 4 * X ^ 24 := by ring

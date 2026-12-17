@@ -1,7 +1,9 @@
 /- Reading edition
-Establishes an asymptotic filter estimate under environment and parameter bundle
-hypotheses from a place-weighted finite-entropy hypothesis on a finite set of integer
-arrays.
+Bounds the negative pairing of a simplex family with a negated signed digit expansion
+by entropy terms, under scale, parameter bundle, finite-entropy, entry bound and radius
+hypotheses. Three names mislead: mass_le_one states no mass bound, tetrahedralNumber is
+the imported cubic polynomial in m, and hLowerEst2 is the defining equation for the
+Gram value, not a lower estimate.
 -/
 
 module
@@ -42,7 +44,7 @@ theorem mass_le_one : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : Infini
           15 * m * (Real.log (4 * (((m + 1) * κ : ℕ) : ℝ)) + 4) + PrimePowerApproximation.lowDigitSum sc 5 := by
   obtain ⟨C, c, hConstants⟩ := TruncatedGramBound.exists_truncated_gram_bound
   refine ⟨C, c, ?_⟩
-  intro w sc g scaleParam ε Θ r κ m N _ ϖ i₀ kl logTwoSteps hS E hreg hE R hR₁ hR₂ X hX B hB
+  intro w sc g hScaleBounds ε Θ r κ m N _ ϖ i₀ kl logTwoSteps hS E hreg hE R hR₁ hR₂ X hX B hB
   set negB := SignedDigitExpansion.neg2 w.A.toEquivariantModel B with hnB
   have hNegBFirstMomentZero : negB.mean2 = 0 := FilterFamilyGram.neg_firstMoment_eq_zero (w := w) B
   have hϖ : (0 : ℝ) < ϖ := by
@@ -65,7 +67,7 @@ theorem mass_le_one : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : Infini
   have hWeightedGram : ∀ i : Fin 3, (ϖ : ℝ) * ((nodeWeight (nodeChoices i) : ℝ) * pairing2 ((filterFamily (w := w) m (nodeChoices i)
       (gridLiftInt (uncurryFinset E) N)).Y X) negB) - ϖ * (m + PrimePowerApproximation.lowDigitSum sc 5 / 3) ≤ pairing2 (LocalModels.normalizeTrunc R (ϖ • (gradedFamilies i).Y X)) negB := by
     intro i
-    have h := hConstants w sc g scaleParam ε Θ r κ m N ϖ i₀ kl logTwoSteps hS E hE R hR₁ hR₂ X hX B hB i
+    have h := hConstants w sc g hScaleBounds ε Θ r κ m N ϖ i₀ kl logTwoSteps hS E hE R hR₁ hR₂ X hX B hB i
     have e : pairing2 ((StructuralData.smul (nodeWeight (nodeChoices i)) (filterFamily (w := w) m (nodeChoices i) (gridLiftInt (uncurryFinset E) N))).Y X) negB =
         (nodeWeight (nodeChoices i) : ℝ) * pairing2 ((filterFamily (w := w) m (nodeChoices i) (gridLiftInt (uncurryFinset E) N)).Y X) negB :=
       inner_smul_left2 _ _ _
@@ -96,10 +98,10 @@ theorem mass_le_one : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : Infini
   rw [hc1, hf1] at hPointEqOne
   rw [hLastCoeffEqThree, hf2] at hLastWeightedGram
   rw [Fin.sum_univ_three] at hA
-  have hUnitAZero : complementWeight 0 = 3 / 5 := by simp [complementWeight, A]; norm_num
-  have hUnitAOne : complementWeight 1 = 3 / 5 := by simp [complementWeight, A]; norm_num
+  have hComplementWeightZero : complementWeight 0 = 3 / 5 := by simp [complementWeight, A]; norm_num
+  have hComplementWeightOne : complementWeight 1 = 3 / 5 := by simp [complementWeight, A]; norm_num
   have hSecondCoeff : complementWeight 2 = 4 / 5 := by simp [complementWeight, A]; norm_num
-  rw [Fin.sum_univ_three, hUnitAZero, hUnitAOne, hSecondCoeff, ← GridEntropyIdentities.entropy_grid_eq E X hX] at hreg
+  rw [Fin.sum_univ_three, hComplementWeightZero, hComplementWeightOne, hSecondCoeff, ← GridEntropyIdentities.entropy_grid_eq E X hX] at hreg
   set Q : ℝ := 4 * S 2 + 3 * S 1 + 3 * S 0 with hQ
   have hsum : (ϖ : ℝ) * (-Q - (3 * m + PrimePowerApproximation.lowDigitSum sc 5)) ≤
       pairing2 (LocalModels.normalizeTrunc R (ϖ • (gradedFamilies 0).Y X)) negB + pairing2 (LocalModels.normalizeTrunc R (ϖ • (gradedFamilies 1).Y X)) negB +

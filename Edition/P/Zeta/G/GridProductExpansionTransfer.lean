@@ -27,7 +27,7 @@ namespace ZetaTheory.DefectVanishesOn.GridAssembly.AuxiliaryEstimates7
 
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.TransferCertificate ZetaTheory.WeightedStepFiberCompatibility ZetaTheory.MatrixExpBound ZetaTheory.DefectVanishesOn
 
-theorem transfer_product_expansion (hH : BandApproximantExists) : ∃ threshold3 : ℕ, ∀ ce : ℕ, threshold3 ≤ ce → ∃ c₁ : ℕ, ∀ c : ℕ, c₁ ≤ c →
+theorem transfer_product_expansion (hH : BandApproximantExists) : ∃ ceThreshold : ℕ, ∀ ce : ℕ, ceThreshold ≤ ce → ∃ c₁ : ℕ, ∀ c : ℕ, c₁ ≤ c →
     ∀ (Θ B x : ℝ) (w : Setup2) (sc : InfiniteDepthScaling) (h η : ℝ) (n m : ℕ) (τ : Type) [Fintype τ] [DecidableEq τ]
       [Nonempty τ] (M N e : ℕ) (P : τ → WeightSystem) (U : ℝ),
     StageAssembly.StageSetup ce c Θ B x sc h η n m τ M N e P (fun _ => e) U →

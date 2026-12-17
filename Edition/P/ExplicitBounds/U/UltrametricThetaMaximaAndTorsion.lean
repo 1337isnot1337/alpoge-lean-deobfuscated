@@ -120,15 +120,15 @@ theorem exists_common_translate_maximum {q : ℕ} {f : RationalCoordinatePair n 
     exact hMemSupIff.2 ⟨i + 1, by
       simpa only [W, pow_succ, mul_assoc] using inv_smul_mem_division_lattice hRNe hi⟩
   have hValueZeroOrPow : ∀ a ∈ V, f a = 0 ∨ ∃ z : ℤ, f a = ρ ^ z := fun a h => (hMemSupIff.1 h).elim fun i => hWitness i a
-  choose B hInW2 hPhiBound16 using fun i a => periodic_max_on_division_lattice (p0 i) (g := fun b =>
+  choose B hInW hPhiMax using fun i a => periodic_max_on_division_lattice (p0 i) (g := fun b =>
     f (a + b))
     fun b l hl => by rw [← add_assoc, f2 _ l hl]
   let φ : ℕ → RationalCoordinatePair n → ℝ := fun i a => f (a + B i a)
   have hPeriodicF : ∀ a b, ∀ l ∈ integerLattice2 n, f (a + l + b) = f (a + b) := fun a b l hl => by
     rw [add_right_comm, f2 _ l hl]
   have hPeriodicPhi : ∀ i a, ∀ l ∈ integerLattice2 n, φ i (a + l) = φ i a := fun i a l hl => le_antisymm
-    ((hPeriodicF a _ l hl).trans_le (hPhiBound16 i a _ (hInW2 i _)))
-    ((hPeriodicF a _ l hl).symm.trans_le (hPhiBound16 i (a + l) _ (hInW2 i a)))
+    ((hPeriodicF a _ l hl).trans_le (hPhiMax i a _ (hInW i _)))
+    ((hPeriodicF a _ l hl).symm.trans_le (hPhiMax i (a + l) _ (hInW i a)))
   obtain ⟨c₀, c1, c2, -⟩ := hl 0 0 (zero_mem _)
   rw [zero_add] at c2
   have up : ∃ K, ∀ a ∈ V, f a ≤ K := by
@@ -142,12 +142,12 @@ theorem exists_common_translate_maximum {q : ℕ} {f : RationalCoordinatePair n 
     have t1 := hInvSmulMem2 (nsmul_mem c1 q)
     generalize (r : ℚ)⁻¹ • q • c₀ = t at t1 hNormSub3
     have t2 : t ∈ W (i + j + 1) := hLatticeLeW (by omega) t1
-    have hBetaMem14 : β ∈ W (i + j + 1) := hLatticeLeW (by omega) (L1 j hBase75)
+    have hBetaMem : β ∈ W (i + j + 1) := hLatticeLeW (by omega) (L1 j hBase75)
     have e1 : f (a - (a + t) + β) ≤ φ (j + 1) 0 := by
-      convert hPhiBound16 (j + 1) 0 _ (sub_mem (L1 j hBase75) t1) using 2
+      convert hPhiMax (j + 1) 0 _ (sub_mem (L1 j hBase75) t1) using 2
       abel
-    have e2 := a2 _ (add_mem (sub_mem (neg_mem a1) (add_mem a1 t2)) hBetaMem14)
-    have hApplied9 := a2 _ (add_mem (sub_mem (hLatticeLeW (by omega) c1) (add_mem a1 t2)) hBetaMem14)
+    have e2 := a2 _ (add_mem (sub_mem (neg_mem a1) (add_mem a1 t2)) hBetaMem)
+    have hApplied9 := a2 _ (add_mem (sub_mem (hLatticeLeW (by omega) c1) (add_mem a1 t2)) hBetaMem)
     have hPowMulLe5 : f a ^ (q + 1) * (f a ^ 3 * f c₀ ^ q) ≤ f a ^ (q + 1) * φ (j + 1) 0 ^ (q + 3) := by
       calc _ = f a * (f a * (f a ^ r * f c₀ ^ q)) := by rw [hr]; ring
         _ ≤ φ (j + 1) 0 * (f a * (φ (j + 1) 0 ^ r * f a ^ q)) := hNormSub3.trans (mul_le_mul e1
@@ -170,7 +170,7 @@ theorem exists_common_translate_maximum {q : ℕ} {f : RationalCoordinatePair n 
       f c * φ (i + 1) a ^ (2 * q + 3) := fun i a ha y hy => by
     have hCombMem : r • (y - a) - (2 * q + 3) • y ∈ V :=
       sub_mem (nsmul_mem (sub_mem hy ha) _) (nsmul_mem hy _)
-    have x1 := hInW2 i (r • (y - a) - (2 * q + 3) • y)
+    have x1 := hInW i (r • (y - a) - (2 * q + 3) • y)
     obtain ⟨β, hBase75, hNormSub3⟩ := hLatticeApprox (r • (y - a) - (2 * q + 3) • y + B i (r • (y - a) - (2 * q + 3) • y)) y
       (y - a + (r : ℚ)⁻¹ • B i (r • (y - a) - (2 * q + 3) • y)) (by
         rw [add_right_comm, sub_add_cancel, smul_add, ← Nat.cast_smul_eq_nsmul ℚ r,
@@ -178,13 +178,13 @@ theorem exists_common_translate_maximum {q : ℕ} {f : RationalCoordinatePair n 
     refine hNormSub3.trans (mul_le_mul (hM _ (add_mem (sub_mem (add_mem hCombMem (hLatticeLeV x1))
       (add_mem (sub_mem hy ha) (hLatticeLeV (hInvSmulMem2 x1)))) (hBaseLeV hBase75))) (pow_le_pow_left₀ (hfNe _) ?_ _)
       (pow_nonneg (hfNe _) _) M0.le)
-    exact (congrArg f (by abel)).trans_le (hPhiBound16 (i + 1) a _ (sub_mem (L1 i hBase75) (hInvSmulMem2 x1)))
+    exact (congrArg f (by abel)).trans_le (hPhiMax (i + 1) a _ (sub_mem (L1 i hBase75) (hInvSmulMem2 x1)))
   have hPhiPos : ∀ a, 0 < φ j a := fun a => by
     obtain ⟨b, hEval65, hApplied8, -⟩ := hl a 0 (zero_mem _)
-    exact hApplied8.trans_le (hPhiBound16 j a b hEval65)
+    exact hApplied8.trans_le (hPhiMax j a b hEval65)
   have hPhiSuccLe : ∀ a, φ (j + 1) a ≤ max C 1 * φ j a := fun a => by
-    obtain ⟨b, hEval65, hApplied8, hODE⟩ := hl a _ (hInW2 (j + 1) a)
-    exact hODE.trans (mul_le_mul (le_max_left _ _) (hPhiBound16 j a b hEval65) hApplied8.le (by positivity))
+    obtain ⟨b, hEval65, hApplied8, hODE⟩ := hl a _ (hInW (j + 1) a)
+    exact hODE.trans (mul_le_mul (le_max_left _ _) (hPhiMax j a b hEval65) hApplied8.le (by positivity))
   have lo : ∃ m, 0 < m ∧ ∀ a ∈ V, m ≤ φ j a := by
     refine ⟨min 1 (f c₀ ^ (2 * q + 3) / (f c * max C 1 ^ (2 * q + 3))), by positivity,
       fun a' h => ?_⟩
@@ -213,15 +213,15 @@ theorem exists_common_translate_maximum {q : ℕ} {f : RationalCoordinatePair n 
   obtain ⟨m, m0, hm⟩ := lo
   have val : ∀ i, ∀ a ∈ V, m ≤ φ (j + i) a ∧ φ (j + i) a ≤ f c ∧
       (φ (j + i) a = 0 ∨ ∃ z : ℤ, φ (j + i) a = ρ ^ z) := fun i a h =>
-    ⟨(hm a h).trans (hPhiBound16 _ a _ (division_lattice_mono_of_dvd (pow_dvd_pow r (by omega)) (hInW2 j a))),
-      hM _ (add_mem h (hLatticeLeV (hInW2 _ _))), hValueZeroOrPow _ (add_mem h (hLatticeLeV (hInW2 _ _)))⟩
+    ⟨(hm a h).trans (hPhiMax _ a _ (division_lattice_mono_of_dvd (pow_dvd_pow r (by omega)) (hInW j a))),
+      hM _ (add_mem h (hLatticeLeV (hInW _ _))), hValueZeroOrPow _ (add_mem h (hLatticeLeV (hInW _ _)))⟩
   choose u u1 hDecomp53 using fun i =>
     (exists_extrema_of_bounded_zpow hρ m0 (S := (V : Set (RationalCoordinatePair n))) ⟨0,
       V.zero_mem⟩ (val i)).2
   obtain ⟨⟨i, -, hi⟩, -⟩ := exists_extrema_of_bounded_zpow hρ m0 (S := Set.univ) ⟨0, trivial⟩
     (g := fun i => φ (j + i) (u i)) fun i _ => val i _ (u1 i)
   have top : ∀ a ∈ V, ∃ x ∈ divisionLattice2 n (r ^ (j + (i + 1))), f (a + x) = f c := fun a h => by
-    refine ⟨_, hInW2 _ a, le_antisymm (val (i + 1) a h).2.1 (le_trans ?_ (hDecomp53 (i + 1) a h))⟩
+    refine ⟨_, hInW _ a, le_antisymm (val (i + 1) a h).2.1 (le_trans ?_ (hDecomp53 (i + 1) a h))⟩
     have e1 := I (j + i) _ (u1 (i + 1)) c hcMemV
     have e2 := (hi (i + 1) trivial).trans (hDecomp53 i _ (sub_mem (nsmul_mem (sub_mem hcMemV (u1 (i + 1))) r)
       (nsmul_mem hcMemV (2 * q + 3))))
@@ -249,9 +249,9 @@ theorem exists_common_translate_maximum {q : ℕ} {f : RationalCoordinatePair n 
   generalize (r : ℚ)⁻¹ • q • c = t at tV step
   let H : RationalCoordinatePair n → Prop := fun a => a ∈ V ∧ ∃ β ∈ divisionLattice2 n r, f (a + t + β) = f c
   have Ha : ∀ a b, H a → H b → H (a + b) := by
-    rintro a b ⟨a1, α, a2, a3⟩ ⟨hBase75, β, hNormSub3, hBetaMem14⟩
+    rintro a b ⟨a1, α, a2, a3⟩ ⟨hBase75, β, hNormSub3, hBetaMem⟩
     obtain ⟨γ, g1, g2⟩ := step _ (add_mem (add_mem a1 tV) (hBaseLeV a2)) _
-      (neg_mem (add_mem (add_mem hBase75 tV) (hBaseLeV hNormSub3))) a3 ((f1 _).trans hBetaMem14)
+      (neg_mem (add_mem (add_mem hBase75 tV) (hBaseLeV hNormSub3))) a3 ((f1 _).trans hBetaMem)
     refine ⟨add_mem a1 hBase75, α + β + γ, add_mem (add_mem a2 hNormSub3) g1, ?_⟩
     convert g2 using 2
     abel
@@ -374,9 +374,9 @@ theorem RationalThetaLaws.exists_global_theta_norm_maximum {k : Type} [NormedFie
       ((Finset.dvd_prod_of_mem _ (Finset.mem_univ i)).mul_right _), fun i _ => this _ _
       ((Finset.dvd_prod_of_mem _ (Finset.mem_univ i)).mul_left _)⟩
   obtain ⟨M', -, hM'⟩ := key N hN
-  obtain ⟨hZeroProp, b, hbMem, hbLe⟩ := hM' 0 (zero_mem _)
-  simp only [zero_add] at hZeroProp hbLe
-  obtain rfl : M' = ‖θ a₀‖ := le_antisymm (hbLe ▸ hODE ▸ hEval65 b hbMem) (hZeroProp _ hApplied8)
+  obtain ⟨hNormLeMax, b, hbMem, hNormEqMax⟩ := hM' 0 (zero_mem _)
+  simp only [zero_add] at hNormLeMax hNormEqMax
+  obtain rfl : M' = ‖θ a₀‖ := le_antisymm (hNormEqMax ▸ hODE ▸ hEval65 b hbMem) (hNormLeMax _ hApplied8)
   exact ⟨by simpa using (hM' a ha).1 0 (zero_mem _), (hM' a ha).2⟩
 
 end ArithBounds.CoordinateBoundParameters
@@ -461,10 +461,10 @@ theorem exists_padic_theta_max_at_two_torsion (h : ArithmeticThetaData E θ Φ)
         theta_fixed_of_fixes_twice_square h (g := transfer15 le g) (m := N * 2 ^ j) (by positivity) (by
           rw [show 2 * (N * 2 ^ j) ^ 2 = 2 * N ^ 2 * 2 ^ (2 * j) by ring]
           exact fixes_torsion_mul_two_pow2 (by positivity) (hK g) (u _ hg) _) ha
-      by_cases hWNeZero9 : w = 0
+      by_cases hWZero : w = 0
       · left
-        simpa [hWNeZero9] using hw
-      · exact Or.inr (hw ▸ hρ w hWNeZero9)
+        simpa [hWZero] using hw
+      · exact Or.inr (hw ▸ hρ w hWZero)
   obtain ⟨b, hBase75, hNormSub3⟩ := (ha0Prop 0).2
   rw [zero_add] at hNormSub3
   refine ⟨b, hBase75, fun d => z0 (norm_eq_zero.1 (by rw [← hNormSub3, d, map_zero, norm_zero])), ?_⟩

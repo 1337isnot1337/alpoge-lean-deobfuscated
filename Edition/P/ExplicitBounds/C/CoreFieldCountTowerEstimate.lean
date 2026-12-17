@@ -1,6 +1,7 @@
 /- Reading edition
 Combines discriminant, generation and counting estimates with elementary exponential
 inequalities to obtain a six-level tower bound for the core field count.
+Warning: `hIndexJ` is the defining equation for `J`, not a statement about an index.
 -/
 
 import P.ExplicitBounds.T.TowerCountingReductionFramework
@@ -96,7 +97,7 @@ open _root_.NumberField Module CountingFields2 _root_.StatementData
   CountingFieldsBounds2.TowerConstants2.CoreTowerCountReduction
 
 theorem core_tower_bound_of_components : CoreTowerCountReduction := by
-  intro discriminant generated count g d degreeParam m M hm hmM
+  intro discriminant generated count g d hnSuccLeG m M hm hmM
   classical
   cases d with
   | zero =>
@@ -118,7 +119,7 @@ theorem core_tower_bound_of_components : CoreTowerCountReduction := by
       have hN' : N = (n + 1) ^ (n + 1) := by
         simp only [hN, Fintype.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
       rw [hN']
-      exact (Nat.pow_le_pow_left degreeParam _).trans (Nat.pow_le_pow_right hg0 degreeParam)
+      exact (Nat.pow_le_pow_left hnSuccLeG _).trans (Nat.pow_le_pow_right hg0 hnSuccLeG)
     have hcs : CountingFieldsBounds2.GeneratorHeightConstants.generatorHeightFactor g < 2 ^ (g + 4) ^ 2 :=
         CoreTowerCountReduction.generator_factor_lt_two_pow_sq g
     have hNMulSuccLtPow : N * (g + 1) < 2 ^ (g + 4) ^ 2 := by
@@ -127,11 +128,11 @@ theorem core_tower_bound_of_components : CoreTowerCountReduction := by
         exact (Nat.mul_le_mul_right _ hNLeGPowG).trans
             ((Nat.le_add_right _ (2 * g)).trans (Nat.le_add_right _ _))
       omega
-    have hCodingMono : IntegralCoordinateTransfer.coordinateHeightFactor (n + 1) ≤
+    have hCoordFactorMono : IntegralCoordinateTransfer.coordinateHeightFactor (n + 1) ≤
         IntegralCoordinateTransfer.coordinateHeightFactor g := by
       unfold IntegralCoordinateTransfer.coordinateHeightFactor
       exact Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left (by omega) 3)
-    have hCodingSumLtPow : 2 * (n + 1) + IntegralCoordinateTransfer.coordinateHeightFactor (n + 1) < 2 ^ (g + 4) ^ 2 :=
+    have hCoordSumLtPow : 2 * (n + 1) + IntegralCoordinateTransfer.coordinateHeightFactor (n + 1) < 2 ^ (g + 4) ^ 2 :=
         by
       have : 2 * (n + 1) + IntegralCoordinateTransfer.coordinateHeightFactor (n + 1) ≤
           CountingFieldsBounds2.GeneratorHeightConstants.generatorHeightFactor g := by
@@ -168,24 +169,24 @@ theorem core_tower_bound_of_components : CoreTowerCountReduction := by
       obtain ⟨α, hα, hGeneratorBound⟩ := generated n K.1 (FieldCounting.FieldEmbeddings.restrict2 K) m hd
         (fun x => discriminant K.1 (FieldCounting.FieldEmbeddings.restrict2 K) m x hp)
       refine ⟨α, hα, fun π => ?_⟩
-      rcases hGeneratorBound π with h0 | ⟨z, hz, hzNe2, hZNonneg3⟩
+      rcases hGeneratorBound π with h0 | ⟨z, hz, hzNormLe, hzZeroEq⟩
       · exact Or.inl h0
-      · refine Or.inr ⟨z, hz, le_trans hzNe2 (Real.exp_le_exp.mpr ?_), hZNonneg3⟩
+      · refine Or.inr ⟨z, hz, le_trans hzNormLe (Real.exp_le_exp.mpr ?_), hzZeroEq⟩
         have hD1 := FieldCounting.FieldEmbeddings.one_le_abs_discr K.1
         have hAbsDiscrLeM : |(discr K.1 : ℝ)| ≤ M := by
           rw [← Int.cast_abs, Int.abs_eq_natAbs]
           exact_mod_cast hD
         have hLogDiscrLeLogM : Real.log |(discr K.1 : ℝ)| ≤ Real.log M := Real.log_le_log (by linarith) hAbsDiscrLeM
         have hLogAbsDiscrNonneg : 0 ≤ Real.log |(discr K.1 : ℝ)| := Real.log_nonneg hD1
-        have hCastCodingSumLe : ((2 * (n + 1) + IntegralCoordinateTransfer.coordinateHeightFactor (n + 1) : ℕ) : ℝ) ≤ (2
+        have hCastCoordSumLe : ((2 * (n + 1) + IntegralCoordinateTransfer.coordinateHeightFactor (n + 1) : ℕ) : ℝ) ≤ (2
             : ℝ) ^ (g + 4) ^ 2 := by
-          rw [← hCastTwoPow]; exact_mod_cast hCodingSumLtPow.le
+          rw [← hCastTwoPow]; exact_mod_cast hCoordSumLtPow.le
         calc ((2 * (n + 1) + IntegralCoordinateTransfer.coordinateHeightFactor (n + 1) : ℕ) : ℝ) * (1 +
             Real.log |(discr K.1 : ℝ)|)
             ≤ (2 : ℝ) ^ (g + 4) ^ 2 * (1 + Real.log |(discr K.1 : ℝ)|) :=
-              mul_le_mul_of_nonneg_right hCastCodingSumLe (by linarith)
+              mul_le_mul_of_nonneg_right hCastCoordSumLe (by linarith)
           _ ≤ (2 : ℝ) ^ (g + 4) ^ 2 * J := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-    choose α hAdjoinTop3 hGeneratorSpec3 using hgen
+    choose α hAdjoinTop3 hGeneratorSpec using hgen
     let γ : EmbeddedNumberField → (Fin (n + 1) → Fin (n + 1)) → ℂ := fun K π =>
       if h : P K then FieldCounting.FieldEmbeddings.restrict2 K (α K h π) else 0
     have hinj : Set.InjOn γ {K | P K} := by
@@ -214,10 +215,10 @@ theorem core_tower_bound_of_components : CoreTowerCountReduction := by
         obtain ⟨hy0, K, hK, rfl⟩ := hy
         have hPK : P K := ht hK
         simp only [γ, dite_eq_left hPK] at hy0 ⊢
-        rcases hGeneratorSpec3 K hPK π with h0 | ⟨z, hz, hzNe2, hZNonneg3⟩
+        rcases hGeneratorSpec K hPK π with h0 | ⟨z, hz, hzNormLe, hzZeroEq⟩
         · exact absurd (by rw [h0, map_zero] :
                              FieldCounting.FieldEmbeddings.restrict2 K (α K hPK π) = 0) hy0
-        · exact ⟨z, hz, hzNe2, hZNonneg3⟩
+        · exact ⟨z, hz, hzNormLe, hzZeroEq⟩
       have hsub : t.image γ ⊆ Fintype.piFinset fun π => insert 0 (T π) := by
         intro y hy
         obtain ⟨K, hK, rfl⟩ := Finset.mem_image.mp hy
@@ -232,7 +233,7 @@ theorem core_tower_bound_of_components : CoreTowerCountReduction := by
         have := Finset.card_le_card hsub
         rw [Fintype.card_piFinset] at this
         exact_mod_cast this
-      have h2 : ∏ π, ((insert 0 (T π)).card : ℝ) ≤ ∏ indexMap8 : Fin (n + 1) → Fin (n + 1), (E + 1) := by
+      have h2 : ∏ π, ((insert 0 (T π)).card : ℝ) ≤ ∏ piIdx : Fin (n + 1) → Fin (n + 1), (E + 1) := by
         refine Finset.prod_le_prod₀ (fun π _ => Nat.cast_nonneg _) fun π _ => ?_
         have := Finset.card_insert_le (0 : ℂ) (T π)
         have h3 : ((insert 0 (T π)).card : ℝ) ≤ (T π).card + 1 := by exact_mod_cast this

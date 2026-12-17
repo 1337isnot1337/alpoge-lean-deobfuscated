@@ -1,6 +1,7 @@
 /- Reading edition
-Proves an elementary square-root error bound and uses it to show opposite-cell families at
-two scales control each other within half of T^{−c1}.
+Proves an elementary square-root error bound. Then bounds the controlled approximation
+error between graded families at two scales by half of T^{−c1}, under the stated scale,
+modulus, and gap conditions.
 -/
 
 module
@@ -22,7 +23,7 @@ namespace ZetaTheory.IsAdmissibleZeta
 
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.WeightedStepFiberCompatibility
 
-theorem sqrt_error_combine_le {t h e o : ℝ} (c₁ : ℕ) (ht : 100 ≤ t) (hhPos2 : 0 ≤ h) (hh : h ≤ t ^ 2)
+theorem sqrt_error_combine_le {t h e o : ℝ} (c₁ : ℕ) (ht : 100 ≤ t) (hhNonneg : 0 ≤ h) (hh : h ≤ t ^ 2)
     (he : e ≤ (t ^ (2 * c₁ + 3))⁻¹) (ho : o ≤ (t ^ (2 * c₁ + 3))⁻¹) :
     e + √(2 * o + 2 * e * √h) ≤ (t ^ c₁)⁻¹ / 2 := by
   have htPos : 0 < t := by linarith
@@ -83,8 +84,8 @@ theorem oppositeCell_scale_change_controlled (hS : BandApproximantExists) (c₁ 
   obtain ⟨exponentBound, hcu⟩ := ShearedOrthogonality.shifted_family_dist_le_inv_pow hS (2 * c₁ + 3)
   obtain ⟨cf, hcf⟩ := ShearedOrthogonality.sheared_family_partition_gram_le hS (2 * c₁ + 3)
   refine ⟨max exponentBound cf, ?_⟩
-  intro c hc w sc g hR hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hH J u hu sc₂ Q₂ _ J₂ hω hn hlo hY hT he
-    hG₂ hτ hR₂ hQ₂ hLogQTwoLe2 hEval13 Z hDataZ
+  intro c hc w sc g hR hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hLevelData J u hu sc₂ Q₂ _ J₂ hω hn hlo hY hT he
+    hG₂ hτ hR₂ hQ₂ hLogQTwoLe2 hScaleGap Z hDataZ
   have hLeftExponentLe : exponentBound ≤ c := le_trans (le_max_left _ _) hc
   have hCfLe : cf ≤ c := le_trans (le_max_right _ _) hc
   obtain ⟨B', hB', hBPrimeIndepZ⟩ := exists_nondegenerate_indep (Box Q) hDataZ.1
@@ -122,19 +123,19 @@ theorem oppositeCell_scale_change_controlled (hS : BandApproximantExists) (c₁ 
   have hFixedByStabilizerTwo := Invariant2.mono ((shearedFamily e (fun α => (J₂ α).toRationalApproximantFamily.toStructuralData) u).fix _ hX₂)
     (Z' := pair2 (fun o => D o + ι (B' o)) Z) (fun _ _ h => by
       rw [show D _ + ι (B' _) = D _ + ι (B' _) from congrArg Prod.fst h, show Z _ = Z _ from congrArg Prod.snd h])
-  have hd := hcu c hLeftExponentLe w sc g hR hG e st m l L q₀ N Q H hH J u hu sc₂ Q₂ J₂ hω hn hlo hY hT he hG₂ hτ
-    (max exponentBound cf) (le_max_left _ _) hR₂ hQ₂ hLogQTwoLe2 hEval13 B' Z D hU
-  have hip := hcf c hCfLe w sc g hR hG e st m l L q₀ N Q H hH J u hu B' Z hPairNondeg
+  have hd := hcu c hLeftExponentLe w sc g hR hG e st m l L q₀ N Q H hLevelData J u hu sc₂ Q₂ J₂ hω hn hlo hY hT he hG₂ hτ
+    (max exponentBound cf) (le_max_left _ _) hR₂ hQ₂ hLogQTwoLe2 hScaleGap B' Z D hU
+  have hip := hcf c hCfLe w sc g hR hG e st m l L q₀ N Q H hLevelData J u hu B' Z hPairNondeg
   have hs := ZetaTheory.SelectedCoordinatePairs.dist_projected_partition_sum_le w.A hU ι ((shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) u).mean _ hX₁) hFixedByStabilizer
     ((shearedFamily e (fun α => (J₂ α).toRationalApproximantFamily.toStructuralData) u).mean _ hX₂) hFixedByStabilizerTwo hd hip
-  have hZEstimate := GramLowerAssembly.entropy_box_eq_sum_log hDataZ
-  have hBPrimeEstimate := GramLowerAssembly.entropy_box_eq_sum_log hB'
-  have hPairEstimate := GramLowerAssembly.entropy_add_le_T_sq hH hDataZ hB'
+  have hZEntropyEq := GramLowerAssembly.entropy_box_eq_sum_log hDataZ
+  have hBPrimeEntropyEq := GramLowerAssembly.entropy_box_eq_sum_log hB'
+  have hPairEstimate := GramLowerAssembly.entropy_add_le_T_sq hLevelData hDataZ hB'
   have hSumLogNNonneg : 0 ≤ ∑ α, Real.log (N α) := Finset.sum_nonneg fun α _ => Real.log_natCast_nonneg _
   have hSumLogQNonneg : 0 ≤ ∑ α, Real.log (Q α) := Finset.sum_nonneg fun α _ => Real.log_natCast_nonneg _
   rw [hFamilyYEq, hSecondFamilyYEq]
   refine hs.2.1.trans (sqrt_error_combine_le c₁ sc.hundred_le_T ?_ ?_ le_rfl le_rfl)
-  · rw [hBPrimeEstimate]; exact hSumLogQNonneg
-  · rw [hZEstimate] at hPairEstimate; linarith
+  · rw [hBPrimeEntropyEq]; exact hSumLogQNonneg
+  · rw [hZEntropyEq] at hPairEstimate; linarith
 
 end ZetaTheory.IsAdmissibleZeta

@@ -1,6 +1,8 @@
 /- Reading edition
-Under a band approximant hypothesis, for large x constructs admissible scale data so that
-local pairings at large primes are bounded below by an integral mass minus a small error.
+Under a band approximant hypothesis, for large x combines the two chain lower bounds:
+admissible weights exist, pairings at large attached primes are bounded below, and
+pairings at attached primes above the level are bounded below by an integral mass
+minus a small error.
 -/
 
 module
@@ -41,7 +43,7 @@ theorem RefinedSetup.hLocalSum (hH : ZeroEstimates.Field.Quantitative2.BandAppro
   obtain ⟨x₁, hx₁⟩ := h₁ bound5 (le_of_max_le_left hc) windowProfileFamily2 upperExponent c B
   obtain ⟨x₂, hx₂⟩ := h₂ bound5 (le_of_max_le_right hc) windowProfileFamily2 upperExponent c B
   refine ⟨max x₁ x₂, fun Support2 R hx => ?_⟩
-  obtain ⟨v, hv, hg⟩ := hx₁ Support2 R (le_of_max_le_left hx)
-  exact ⟨v, hv, fun X blockPoints hX => ⟨hg X blockPoints hX, hx₂ Support2 R (le_of_max_le_right hx) X blockPoints hX⟩⟩
+  obtain ⟨v, hAdmissible, hg⟩ := hx₁ Support2 R (le_of_max_le_left hx)
+  exact ⟨v, hAdmissible, fun X blockPoints hX => ⟨hg X blockPoints hX, hx₂ Support2 R (le_of_max_le_right hx) X blockPoints hX⟩⟩
 
 end ZetaTheory

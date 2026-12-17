@@ -1,6 +1,9 @@
 /- Reading edition
-Defines the base regime linking T, h, Y, Θ, η, s, c, K and n by explicit inequalities,
-then derives positivity, logarithmic comparisons, power bounds and estimates against √η.
+Defines the base regime linking T, h, Y, the scale bound, Θ, η, s, c, K and n by
+explicit inequalities, then derives positivity, logarithmic comparisons, power bounds
+and estimates against √η. Two names mislead: log_square_le_of_size compares log T with
+log (h * T) and involves no square, and the field hSymm bounds n * log Y by the scale
+bound and states no symmetry.
 -/
 
 module
@@ -14,26 +17,26 @@ noncomputable section
 
 namespace ZetaTheory.SieveParams.Sieve.ParameterRegime3
 
-structure Base (T h Y bound12 Θ η s c K : ℝ) (n : ℕ) : Prop where
+structure Base (T h Y scaleBound Θ η s c K : ℝ) (n : ℕ) : Prop where
   hundred_le_T : 100 ≤ T
   hSDef2 : s = T ^ (1 / 100000 : ℝ)
   hPowLeH : T ^ 100 ≤ h
   hScaledLe9 : h * T ≤ Y
-  hScaleLower5 : 100 ≤ bound12
-  hScaleBoundLeTheta : bound12 ≤ Θ
+  hScaleLower5 : 100 ≤ scaleBound
+  hScaleBoundLeTheta : scaleBound ≤ Θ
   hThetaPowLeS : Θ ^ 100 ≤ s
   cn : c * Real.log (h * T) ≤ n
-  hSymm : n * Real.log Y ≤ bound12
+  hSymm : n * Real.log Y ≤ scaleBound
   hCLarge4 : 4 * K ^ 2 + 100 ≤ c
   hOneLeK9 : 1 ≤ K
   hNBound5 : 2 ≤ n
   etaPos : 0 < η
-  hEtaScaleBound : η * bound12 ^ 100 ≤ 1
+  hEtaScaleBound : η * scaleBound ^ 100 ≤ 1
   hInvSqrtTLeEta : T ^ (-(1 / 2 : ℝ)) ≤ η
 
 namespace Base
 
-variable {T h Y bound12 Θ η s c K : ℝ} {n : ℕ} (b : Base T h Y bound12 Θ η s c K n)
+variable {T h Y scaleBound Θ η s c K : ℝ} {n : ℕ} (b : Base T h Y scaleBound Θ η s c K n)
 include b
 
 theorem T_pos : 0 < T := by linarith [b.hundred_le_T]
@@ -66,7 +69,7 @@ theorem hundred_le_c : 100 ≤ c := by nlinarith [b.hCLarge4]
 theorem c_mul_log_le_n : c * Real.log T ≤ n :=
   le_trans (mul_le_mul_of_nonneg_left b.log_square_le_of_size (by linarith [b.hundred_le_c])) b.cn
 
-theorem n_le_scale_bound : (n : ℝ) ≤ bound12 := by
+theorem n_le_scale_bound : (n : ℝ) ≤ scaleBound := by
   have h1 : 1 ≤ Real.log Y := le_trans b.one_le_log_T (b.log_square_le_of_size.trans b.log_mul_le_log_Y)
   nlinarith [b.hSymm, mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) n)]
 
@@ -74,7 +77,7 @@ theorem log_mul_le_n : Real.log (h * T) ≤ n := by
   have h1 : 1 ≤ Real.log (h * T) := b.one_le_log_T.trans b.log_square_le_of_size
   nlinarith [b.cn, b.hundred_le_c, mul_le_mul_of_nonneg_right b.hundred_le_c (by linarith : (0 : ℝ) ≤ Real.log (h * T))]
 
-theorem c_le_scale_bound : c ≤ bound12 := by
+theorem c_le_scale_bound : c ≤ scaleBound := by
   have h1 : 1 ≤ Real.log (h * T) := b.one_le_log_T.trans b.log_square_le_of_size
   nlinarith [b.cn, b.n_le_scale_bound, mul_le_mul_of_nonneg_left h1 (by linarith [b.hundred_le_c] : (0 : ℝ) ≤ c)]
 
@@ -84,9 +87,9 @@ theorem hundred_mul_log_le_n : 100 * Real.log T ≤ n := by
 theorem K_mul_log_le_n : K * Real.log T ≤ n :=
   le_trans (mul_le_mul_of_nonneg_right b.K_le_c (by linarith [b.one_le_log_T])) b.c_mul_log_le_n
 
-theorem log_T_le_scaleBound : Real.log T ≤ bound12 := by nlinarith [b.hundred_mul_log_le_n, b.n_le_scale_bound, b.one_le_log_T]
+theorem log_T_le_scaleBound : Real.log T ≤ scaleBound := by nlinarith [b.hundred_mul_log_le_n, b.n_le_scale_bound, b.one_le_log_T]
 
-theorem log_mul_le_scaleBound : Real.log (h * T) ≤ bound12 := b.log_mul_le_n.trans b.n_le_scale_bound
+theorem log_mul_le_scaleBound : Real.log (h * T) ≤ scaleBound := b.log_mul_le_n.trans b.n_le_scale_bound
 
 theorem hundred_le_Theta : 100 ≤ Θ := le_trans b.hScaleLower5 b.hScaleBoundLeTheta
 
@@ -127,7 +130,7 @@ end Base
 
 namespace Base
 
-variable {T h Y bound12 Θ η s c K : ℝ} {n : ℕ} (b : Base T h Y bound12 Θ η s c K n)
+variable {T h Y scaleBound Θ η s c K : ℝ} {n : ℕ} (b : Base T h Y scaleBound Θ η s c K n)
 include b
 
 theorem K_le_Theta : K ≤ Θ := b.K_le_c.trans (b.c_le_scale_bound.trans b.hScaleBoundLeTheta)
@@ -146,7 +149,7 @@ theorem inv_s_pow_le_sqrt_eta : (s ^ 25000)⁻¹ ≤ Real.sqrt η := by
     _ ≤ Real.sqrt η := Real.sqrt_le_sqrt h1
 
 theorem eta_le_one2 : η ≤ 1 := by
-  have h1 : (1 : ℝ) ≤ bound12 ^ 100 := one_le_pow₀ (by linarith [b.hScaleLower5])
+  have h1 : (1 : ℝ) ≤ scaleBound ^ 100 := one_le_pow₀ (by linarith [b.hScaleLower5])
   nlinarith [b.hEtaScaleBound, b.etaPos]
 
 theorem eta_le_sqrt_eta : η ≤ Real.sqrt η := by
@@ -188,28 +191,28 @@ theorem mul_rpow_neg_half_le {x : ℝ} (hx : x ≤ K * Θ ^ 2) : x * T ^ (-(1 / 
     _ ≤ (1 / 100) * Real.sqrt η := by gcongr
     _ = Real.sqrt η / 100 := by ring
 
-theorem K_eta_scale_le : K * η * bound12 ≤ Real.sqrt η / 100 := by
+theorem K_eta_scale_le : K * η * scaleBound ≤ Real.sqrt η / 100 := by
   have h0 := b.etaPos
-  have hBaseCond := b.hScaleLower5
-  have hK : K ≤ bound12 := b.K_le_c.trans b.c_le_scale_bound
-  have hq : Real.sqrt η * bound12 ^ 50 ≤ 1 := by
-    have h1 : (Real.sqrt η * bound12 ^ 50) ^ 2 ≤ 1 := by
+  have hHundredLeScaleBound := b.hScaleLower5
+  have hK : K ≤ scaleBound := b.K_le_c.trans b.c_le_scale_bound
+  have hq : Real.sqrt η * scaleBound ^ 50 ≤ 1 := by
+    have h1 : (Real.sqrt η * scaleBound ^ 50) ^ 2 ≤ 1 := by
       rw [mul_pow, Real.sq_sqrt h0.le, ← pow_mul]; exact b.hEtaScaleBound
-    nlinarith [sq_nonneg (Real.sqrt η * bound12 ^ 50 - 1), Real.sqrt_nonneg η, pow_pos (by linarith : (0:ℝ) < bound12) 50]
-  have h3 : 100 * K * bound12 ≤ bound12 ^ 50 := by
-    calc 100 * K * bound12 ≤ bound12 * bound12 * bound12 := by
+    nlinarith [sq_nonneg (Real.sqrt η * scaleBound ^ 50 - 1), Real.sqrt_nonneg η, pow_pos (by linarith : (0:ℝ) < scaleBound) 50]
+  have h3 : 100 * K * scaleBound ≤ scaleBound ^ 50 := by
+    calc 100 * K * scaleBound ≤ scaleBound * scaleBound * scaleBound := by
           have hK0 : 0 ≤ K := by linarith [b.hOneLeK9]
-          nlinarith [mul_le_mul hBaseCond hK (by linarith) (by linarith)]
-      _ = bound12 ^ 3 := by ring
-      _ ≤ bound12 ^ 50 := pow_le_pow_right₀ (by linarith) (by norm_num)
+          nlinarith [mul_le_mul hHundredLeScaleBound hK (by linarith) (by linarith)]
+      _ = scaleBound ^ 3 := by ring
+      _ ≤ scaleBound ^ 50 := pow_le_pow_right₀ (by linarith) (by norm_num)
   have hsq : 0 ≤ Real.sqrt η := Real.sqrt_nonneg _
   have e : η = Real.sqrt η * Real.sqrt η := (Real.mul_self_sqrt h0.le).symm
-  have h4 : 100 * K * bound12 * Real.sqrt η ≤ 1 := by nlinarith
-  calc K * η * bound12 = (100 * K * bound12 * Real.sqrt η) * Real.sqrt η / 100 := by linear_combination (K * bound12) * e
+  have h4 : 100 * K * scaleBound * Real.sqrt η ≤ 1 := by nlinarith
+  calc K * η * scaleBound = (100 * K * scaleBound * Real.sqrt η) * Real.sqrt η / 100 := by linear_combination (K * scaleBound) * e
     _ ≤ 1 * Real.sqrt η / 100 := by gcongr
     _ = Real.sqrt η / 100 := by ring
 
-theorem K_mul_le_sqrt_eta {errScale e : ℝ} (hThetaPowLe3 : Θ ^ 100 * errScale ≤ η) (he : e ≤ errScale) (he0 : 0 ≤ e) : K * e ≤ Real.sqrt η / 100 := by
+theorem K_mul_le_sqrt_eta {errScale e : ℝ} (hThetaPowMulLeEta : Θ ^ 100 * errScale ≤ η) (he : e ≤ errScale) (he0 : 0 ≤ e) : K * e ≤ Real.sqrt η / 100 := by
   have hK := b.K_le_Theta
   have hΘ := b.hundred_le_Theta
   have h1 : 100 * K ≤ Θ ^ 100 := by
@@ -218,7 +221,7 @@ theorem K_mul_le_sqrt_eta {errScale e : ℝ} (hThetaPowLe3 : Θ ^ 100 * errScale
       _ ≤ Θ ^ 100 := pow_le_pow_right₀ (by linarith) (by norm_num)
   have h2 : 100 * K * e ≤ η := by
     calc 100 * K * e ≤ Θ ^ 100 * errScale := mul_le_mul h1 he he0 (by positivity)
-      _ ≤ η := hThetaPowLe3
+      _ ≤ η := hThetaPowMulLeEta
   linarith [b.eta_le_sqrt_eta]
 
 theorem inv_T_le_rpow_neg_half : T⁻¹ ≤ T ^ (-(1 / 2 : ℝ)) := by

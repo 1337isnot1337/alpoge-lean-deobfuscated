@@ -1,6 +1,7 @@
 /- Reading edition
-Applies a prior reduction to obtain a finite dimensional complex representation whose
-fixed subspace dimensions recover the specified analytic orders at points other than one.
+Applies a prior reduction to prove the realization statement: at each point other than
+one, a finite dimensional complex representation exists whose invariant dimensions give
+both the Artin L-function orders and the Dedekind zeta orders.
 -/
 
 import P.Zeta.C.ClosedArtinHolomorphy

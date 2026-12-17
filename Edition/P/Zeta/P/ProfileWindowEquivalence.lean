@@ -1,7 +1,10 @@
 /- Reading edition
-Shows that window cutouts agree almost everywhere with bounded profiles below a prime,
-identifies block Gram products with cross-energies and masses with total weights, and
-applies these to marked model fiber pairings.
+Shows that window cutouts agree with bounded profiles below a prime away from weight
+one, identifies block Gram products with cross-energies and masses with total weights,
+and proves a lower bound for a marked model fiber pairing. Warning:
+`layered_digit_sum_decomposition` is a shared name left unchanged. It states that lower
+bound, not a decomposition equality. The field name `uniform_zilber_pink_of_reduction`
+supplies the standard window conventions here, with no Zilber–Pink statement.
 -/
 
 module
@@ -108,9 +111,9 @@ theorem layered_digit_sum_decomposition (w : ZeroEstimates.Setup2) (sc : Infinit
         (fun π => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (prefixProfile sc.n fun _ => 1) (E (e.lo π)))
         (fun i => layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (prefixProfile sc.n fun _ => 1) (E (e (Sum.inr i))))) ⊞₂ fixedTerm))
     (s : OnePoint (ZMod (P : ℕ))) (hs : s ∉ insert OnePoint.infty N)
-    {coords4 : ℝ} (hNormDzLe : ∀ v ∈ insert OnePoint.infty N, norm2 (zc v) ≤ coords4)
+    {normBound : ℝ} (hNormZcLe : ∀ v ∈ insert OnePoint.infty N, norm2 (zc v) ≤ normBound)
     (hp : 16 * (sc.n : ℝ) ^ 2 * (N.card + 2) * hi ≤ (P : ℕ))
-    (hPLowerBound : 8 * √(sc.n : ℝ) * ((N.card + 1) * coords4) ≤ (P : ℕ)) :
+    (hPLowerBound : 8 * √(sc.n : ℝ) * ((N.card + 1) * normBound) ≤ (P : ℕ)) :
     N.card * σ' * totalSelfEnergy sc.n st + hi * lowerTotalWeight e sc.n st - 2 * Fintype.card Pl ≤
       pairing2 (fibreInterp (P : ℕ) (insert OnePoint.infty N) zc s)
         (coneSum Finset.univ (Sum.elim
@@ -195,8 +198,8 @@ theorem layered_digit_sum_decomposition (w : ZeroEstimates.Setup2) (sc : Infinit
       rw [← layeredDigitSum_smul (w.sys P hPrimeGeSeven) (isDecreasingProfile_constProfile sc.n 1) _ (hNondegE _), smul_constProfile_one]
   have hNormLeP : 8 * √(sc.n : ℝ) * norm2 (fibreInterp (P : ℕ) (insert OnePoint.infty N) zc s) ≤ (P : ℕ) := by
     have h1 := EvaluationPoints.norm_fibreInterp_le_sum (insert OnePoint.infty N) zc s
-    have h2 : ∑ v ∈ insert OnePoint.infty N, norm2 (zc v) ≤ (N.card + 1) * coords4 := by
-      have h := Finset.sum_le_card_nsmul (insert OnePoint.infty N) (fun v => norm2 (zc v)) coords4 hNormDzLe
+    have h2 : ∑ v ∈ insert OnePoint.infty N, norm2 (zc v) ≤ (N.card + 1) * normBound := by
+      have h := Finset.sum_le_card_nsmul (insert OnePoint.infty N) (fun v => norm2 (zc v)) normBound hNormZcLe
       rw [Finset.card_insert_of_notMem hNotInfty, nsmul_eq_mul] at h
       exact_mod_cast h
     have h3 : 0 ≤ 8 * √(sc.n : ℝ) := by positivity

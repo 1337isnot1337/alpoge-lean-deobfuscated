@@ -28,6 +28,8 @@ Proof outline:
    to `e.toIntertwiningMap.comp f`, which is nonzero because composing on the left with `e.symm`
    and rewriting by `Representation.Equiv.symm_apply_apply` turns `e.toIntertwiningMap.comp f = 0`
    into `f = 0` (29–37).
+Note: the namespace name `ArtinHolomorphy3` is shared and left unchanged. No holomorphy
+statement appears in this module.
 -/
 
 module

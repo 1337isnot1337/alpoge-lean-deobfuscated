@@ -24,7 +24,7 @@ private theorem finite_place_pow_eq_apply_pow (v : HeightOneSpectrum (𝓞 F)) (
     FinitePlace.mk v c ^ d = FinitePlace.mk v (c ^ d) := by
   rw [FinitePlace.mk_apply, FinitePlace.mk_apply, map_pow, norm_pow]
 
-private theorem finite_place_lt_iff_valuation_lt4 (v : HeightOneSpectrum (𝓞 F)) (a c : F) :
+private theorem finite_place_lt_iff_valuation_lt (v : HeightOneSpectrum (𝓞 F)) (a c : F) :
     FinitePlace.mk v a < FinitePlace.mk v c ↔ v.valuation F a < v.valuation F c := by
   have hN : (1 : NNReal) < Ideal.absNorm v.asIdeal := by
     have h0 : Ideal.absNorm v.asIdeal ≠ 0 := fun h => v.ne_bot (Ideal.absNorm_eq_zero_iff.mp h)
@@ -39,7 +39,7 @@ theorem finite_place_condition_iff_valuation (P : Pair) (y : Fin (P.M + 1) → F
       ∀ j, ∃ b, v.valuation F (aeval y (P.g j)) < v.valuation F (y b) ^ P.deg j := by
   unfold IsBadFinitePlace
   refine forall_congr' fun j => exists_congr fun b => ?_
-  rw [finite_place_pow_eq_apply_pow, finite_place_lt_iff_valuation_lt4, map_pow]
+  rw [finite_place_pow_eq_apply_pow, finite_place_lt_iff_valuation_lt, map_pow]
 
 theorem trunc_count_eq_finsum_log_norm (P : Pair) (y : Fin (P.M + 1) → F) :
     P.truncCount2 y = (∑ᶠ (w) (_ : IsBadFinitePlace P y w), logNorm2 w) / finrank ℚ F := by
@@ -67,11 +67,11 @@ theorem finite_places_of_nonzero_eval (P : Pair) (y : Fin (P.M + 1) → F) (h : 
       exact absurd hlt (by norm_num)
     · exact (FinitePlace.hasFiniteMulSupport hb).subset fun w hw => ne_of_gt hw
   refine ((FinitePlace.hasFiniteMulSupport hj).union (Set.finite_iUnion hy)).subset fun w hw => ?_
-  have hwProp : IsBadFinitePlace P y w := hw
+  have hwBad : IsBadFinitePlace P y w := hw
   by_contra hn
   simp only [Set.mem_union, Function.mem_mulSupport, Set.mem_iUnion, Set.mem_ofPred_eq, not_or, not_exists,
     not_lt, not_not] at hn
-  obtain ⟨b, hb⟩ := hwProp j
+  obtain ⟨b, hb⟩ := hwBad j
   rw [hn.1] at hb
   exact hb.not_ge (pow_le_one₀ (finite_place_nonneg w (y b)) (hn.2 b))
 

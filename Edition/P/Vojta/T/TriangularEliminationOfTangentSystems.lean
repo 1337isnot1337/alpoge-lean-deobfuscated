@@ -1,7 +1,9 @@
 /- Reading edition
 Uses the chain rule for derivations of polynomial relations and a triangular matrix
 factorization to eliminate dependent variables in a tangent system, producing
-algebraically independent coordinates with bounded defining polynomials.
+algebraically independent coordinates with bounded defining polynomials. Warning:
+`third_joint_of_generation_and_bounds` is only the hypothesis that each derivative value
+lies in the local ring, and `weightedSimplex` states a weighted bound, not a simplex.
 -/
 
 import P.Vojta.L.LogJacobianPlaceSumBoundStatements
@@ -134,19 +136,19 @@ theorem exists_triangular_factorization {m σ ν F : Type} [Fintype m] [Fintype 
 end TriangularEliminationAssembly
 open TriangularEliminationAssembly in
 theorem triangular_elimination_exists : TriangularEliminationAssembly := by
-  intro hWeight hHoms hSize F σ ν _ _ _ _ _ _ 𝒢 a X L ρ ξ V hRInput hσ hξ hρ hT
+  intro hWeight hHoms hIndepAndPoly F σ ν _ _ _ _ _ _ 𝒢 a X L ρ ξ V hRInput hσ hξ hρ hT
   classical
   obtain ⟨-, hCoord, hsum, -, -, hCoordAux, -⟩ := hWeight F 𝒢 a X L
   have hX : 2 ≤ X := hRInput.2.2.1
-  have hLocalReal : 𝒢.Admissible4 a X L 2 := 𝒢.locallyRealizable_mono_k (by norm_num) hRInput
-  have hLocalExt : 𝒢.Admissible4 a X (L + endpointCutWeight a 2) 2 := by
+  have hAdmissible : 𝒢.Admissible4 a X L 2 := 𝒢.locallyRealizable_mono_k (by norm_num) hRInput
+  have hAdmissibleExt : 𝒢.Admissible4 a X (L + endpointCutWeight a 2) 2 := by
     refine ⟨hRInput.1, hRInput.2.1.trans (Nat.le_add_right _ _), hX, fun H hH hs => hRInput.2.2.2 H hH ?_⟩
     refine small_mono10 (by omega) le_rfl (size_mono10 ?_) hs
     have : 2 * endpointCutWeight a 2 ≤ endpointCutWeight a 3 := two_mul_endpointCutWeight_le_succ a 2
     omega
   have hSimplexT : ∀ k i, 𝒢.weightedSimplex X L (𝒢.D k (𝒢.T i)) := (hCoord hX).1.2
   have hSimplexXi : ∀ k l, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (𝒢.D k (ξ l)) := fun k l =>
-    hCoordAux (ξ l) (𝒢.D k) hLocalReal (hξ l) (hSimplexT k)
+    hCoordAux (ξ l) (𝒢.D k) hAdmissible (hξ l) (hSimplexT k)
   let col : σ → Fin 𝒢.s → 𝒢.K := fun b k => 𝒢.D k (ξ (.inl b))
   obtain ⟨S, hSSub, hSMax⟩ := exists_maximal_linearIndepOn 𝒢.K col
   let eqv : Fin (card S) ≃ S := (Fintype.equivFin S).symm
@@ -168,7 +170,7 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
     · exact Submodule.subset_span ⟨b, hb, rfl⟩
     · obtain ⟨c, hc, hmem⟩ := hSMax b hb
       exact (Submodule.smul_mem_iff _ hc).mp hmem
-  have hy : AlgebraicIndependent ℚ (ξ ∘ .inl ∘ e) := ((hSize F 𝒢 _ (ξ ∘ .inl ∘ e)).1).mpr hind
+  have hy : AlgebraicIndependent ℚ (ξ ∘ .inl ∘ e) := ((hIndepAndPoly F 𝒢 _ (ξ ∘ .inl ∘ e)).1).mpr hind
   let M : Matrix (Fin 𝒢.s) σ 𝒢.K := Matrix.of fun k b => col b k
   have hRankM : M.rank = card S := by
     rw [Matrix.rank_eq_finrank_span_cols]
@@ -179,7 +181,7 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
   have hRankMSub : (M.submatrix id e).rank = card S := by
     rw [Matrix.rank_eq_finrank_span_cols]
     exact (finrank_span_eq_card hind).trans (Fintype.card_fin _)
-  obtain ⟨hrk, -, -⟩ := hHoms F 𝒢 a X (L + endpointCutWeight a 2) hLocalExt
+  obtain ⟨hrk, -, -⟩ := hHoms F 𝒢 a X (L + endpointCutWeight a 2) hAdmissibleExt
   have hcard : card (Fin (card S)) ≤ a := by
     rw [Fintype.card_fin]
     exact (Fintype.card_subtype_le _).trans hσ
@@ -196,7 +198,7 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
     rw [Matrix.mul_apply]
     exact tangent_vector_eq_sum hT (R k) (fun i => sum_val_deriv_pderiv_eq_zero 𝒢.z (𝒢.D k) ξ
       (fun l => (hξ l).1) (fun l => (hSimplexXi k l).1) (ρ i) (hρ i)) l
-  obtain ⟨A, hfac, hTri, hFacSpec⟩ := exists_triangular_factorization (R.submatrix id .inl) V e hT.2.2.1 hRankRLeft hLinIndep
+  obtain ⟨A, hfac, hAFactor, hAIdentity⟩ := exists_triangular_factorization (R.submatrix id .inl) V e hT.2.2.1 hRankRLeft hLinIndep
   have hP : ∀ i, ∃ Q : MvPolynomial (Option (Fin (card S))) ℤ, i ∉ Set.range e →
       Small2 X (size (L + endpointCutWeight a 2)) Q ∧
       aeval (fun o : Option (Fin (card S)) => o.elim (ξ (.inl i)) (ξ ∘ .inl ∘ e)) Q = 0 ∧
@@ -226,25 +228,25 @@ theorem triangular_elimination_exists : TriangularEliminationAssembly := by
       rw [show ∑ k, d (𝒢.T k) * (c j * 𝒢.D k (ξ (.inl (e j)))) =
           c j * ∑ k, d (𝒢.T k) * 𝒢.D k (ξ (.inl (e j))) by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring, h, mul_zero]
-    obtain ⟨Q, hQs, hQDeg9, hQVal⟩ := (hSize F 𝒢 _ (ξ ∘ .inl ∘ e)).2 a X L (ξ (.inl i)) hLocalReal hy
+    obtain ⟨Q, hQs, hQEvalZero, hQPderivNe⟩ := (hIndepAndPoly F 𝒢 _ (ξ ∘ .inl ∘ e)).2 a X L (ξ (.inl i)) hAdmissible hy
       (fun j => hξ (.inl (e j))) (hξ _) hd
-    exact ⟨Q, fun _ => ⟨hQs, hQDeg9, hQVal⟩⟩
+    exact ⟨Q, fun _ => ⟨hQs, hQEvalZero, hQPderivNe⟩⟩
   choose P hP using hP
-  refine ⟨card S, e, P, A, (R.submatrix id .inl).submatrix id e, hy, hRFactor.trans hfac, hRankEq, hTri,
-    hFacSpec, ?_⟩
+  refine ⟨card S, e, P, A, (R.submatrix id .inl).submatrix id e, hy, hRFactor.trans hfac, hRankEq, hAFactor,
+    hAIdentity, ?_⟩
   intro i hi c x
-  obtain ⟨hQs, hQDeg9, hQVal⟩ := hP i hi
+  obtain ⟨hQs, hQEvalZero, hQPderivNe⟩ := hP i hi
   let g : Option (Fin (card S)) → 𝒢.K := fun o => ξ (c o)
   have hg : g = fun o => o.elim (ξ (.inl i)) (ξ ∘ .inl ∘ e) := by
     funext o
     cases o <;> rfl
   have hgA : ∀ o, g o ∈ 𝒢.z.A := fun o => (hξ (c o)).1
-  have hg0 : aeval g (P i) = 0 := by rw [hg]; exact hQDeg9
+  have hg0 : aeval g (P i) = 0 := by rw [hg]; exact hQEvalZero
   have hxc : x ∘ c = 𝒢.z.val ∘ g := rfl
   refine ⟨hQs, ?_, ?_, ?_⟩
   · rw [hxc, ← (aeval_mem_and_val_aeval12 𝒢.z g hgA (P i)).2, hg0, val_zero2]
   · rw [hxc, hg]
-    exact hQVal
+    exact hQPderivNe
   · intro k
     have hw : (R.submatrix id .inl).submatrix id e *ᵥ
         (fun k => ∑ o, aeval (x ∘ c) (pderiv o (P i)) * A k (c o)) = 0 := by

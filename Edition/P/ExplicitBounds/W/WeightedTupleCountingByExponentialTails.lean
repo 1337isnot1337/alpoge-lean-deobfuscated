@@ -1,6 +1,6 @@
 /- Reading edition
 Groups tuples by total weight and combines exponential estimates for low individual
-weights and high total weights to derive a counting result.
+weights and high total weights to derive a counting result. Warning: `TranslationFactorFamily` is one exponential factor, not a family. `hExpBound19` and `hPowLower6` each carry two meanings.
 -/
 
 import P.ExplicitBounds.W.WittWeightCountingAndFactorization
@@ -361,9 +361,9 @@ theorem tuple_counting_of_exp_sum_bound : CountingFromPartitionEstimate := by
     by_contra h
     push_neg at h
     interval_cases b <;> norm_num at hPowLower6
-  obtain ⟨hMBound, hMAux, -⟩ := hM p m θ 1 hp hTheta one_pos
-  have hUpperM := (hM p m θ (1 + 1 / (X : ℝ)) hp hTheta (by linarith)).2.2
-  have hLowerM := (hM p m θ (1 - 1 / (X : ℝ)) hp hTheta (by linarith)).2.2
+  obtain ⟨hMBound, hMNeTop, -⟩ := hM p m θ 1 hp hTheta one_pos
+  have hUpperRatio := (hM p m θ (1 + 1 / (X : ℝ)) hp hTheta (by linarith)).2.2
+  have hLowerRatio := (hM p m θ (1 - 1 / (X : ℝ)) hp hTheta (by linarith)).2.2
   by_contra hcon
   push_neg at hcon
   set U : ℝ := (N : ℝ) * ((m : ℝ) + 1) * (1 + 2 / (X : ℝ)) * θ * (p : ℝ) ^ m with hU
@@ -381,13 +381,13 @@ theorem tuple_counting_of_exp_sum_bound : CountingFromPartitionEstimate := by
   obtain ⟨TranslationFactorFamily, hRT⟩ : ∃ R : ℝ≥0∞,
       R = ENNReal.ofReal (Real.exp (2 * (1 - 1 / (X : ℝ)) / θ) / (1 - 1 / (X : ℝ)) ^ (m + 1)) :=
           ⟨_, rfl⟩
-  rw [← hRA] at hUpperM
-  rw [← hRT] at hLowerM
+  rw [← hRA] at hUpperRatio
+  rw [← hRT] at hLowerRatio
   have hLowWeightSum : ∀ i : Fin N, ∑' a : Fin N → Fin (m + 1) → ℕ,
       (if (pWeightedSum p (a i) : ℝ) < L then ∏ k, tupleExpWeight p m θ 1 (a k) else 0) ≤
         kConst * rConst * weightPartitionSum p m θ 1 ^ N := by
     intro i
-    refine low_coordinate_weight_tsum_le p m N θ (1 + 1 / (X : ℝ)) L kConst rConst i (fun α h => ?_) hUpperM
+    refine low_coordinate_weight_tsum_le p m N θ (1 + 1 / (X : ℝ)) L kConst rConst i (fun α h => ?_) hUpperRatio
     rw [hKDef]
     unfold tupleExpWeight
     rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
@@ -401,7 +401,7 @@ theorem tuple_counting_of_exp_sum_bound : CountingFromPartitionEstimate := by
         rw [← hV] at h1
         linarith
       rw [prod_tuple_exp_weight, prod_tuple_exp_weight, hKU, ← ENNReal.ofReal_mul (Real.exp_pos _).le]
-      exact ENNReal.ofReal_le_ofReal (exp_upper_tail_comparison hx0.le hThetaPowPos hULe)) hLowerM
+      exact ENNReal.ofReal_le_ofReal (exp_upper_tail_comparison hx0.le hThetaPowPos hULe)) hLowerRatio
   have hTailBound := weighted_total_sum_le_of_cover p m N q V θ L (kConst * rConst * weightPartitionSum p m θ 1 ^ N) hp0
     (fun S hS => hcon S (by rw [hV] at hS; exact (Nat.le_floor_iff hUNonneg).mp hS)) hLowWeightSum
   have hsplit : weightPartitionSum p m θ 1 ^ N ≤ q * (N * (kConst * rConst * weightPartitionSum p m θ 1 ^ N)) +
@@ -460,7 +460,7 @@ theorem tuple_counting_of_exp_sum_bound : CountingFromPartitionEstimate := by
         rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
       _ < 1 := ENNReal.ofReal_lt_one.mpr (by norm_num)
   have hPowNeZero : weightPartitionSum p m θ 1 ^ N ≠ 0 := pow_ne_zero _ hMBound
-  have hPowNeTop : weightPartitionSum p m θ 1 ^ N ≠ ⊤ := ENNReal.pow_ne_top_iff.2 (.inl hMAux)
+  have hPowNeTop : weightPartitionSum p m θ 1 ^ N ≠ ⊤ := ENNReal.pow_ne_top_iff.2 (.inl hMNeTop)
   have hlt := ENNReal.mul_lt_mul_right hPowNeZero hPowNeTop hTotalLt
   have heq : (q : ℝ≥0∞) * (N * (kConst * rConst * weightPartitionSum p m θ 1 ^ N)) + KU * TranslationFactorFamily ^ N * weightPartitionSum p m
       θ 1 ^ N =

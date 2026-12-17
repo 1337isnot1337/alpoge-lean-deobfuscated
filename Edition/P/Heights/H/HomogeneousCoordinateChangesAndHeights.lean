@@ -1,6 +1,11 @@
 /- Reading edition
 Transports homogeneous polynomial conditions through linear coordinate changes and
 characterizes canonical height bounds by the growth of iterated quartic duplication maps.
+
+Warning: `withTensor` is height invariance under reindexing, with no tensor product.
+`ratio_scalar_descends` bounds the height after a linear map, with no ratio and no
+descent. `certificateBoxes` contains no boxes. `right_base_of_compatible_forms`
+transports the prime vanishing property along a linear equivalence.
 -/
 
 import P.Heights.P.ProjectiveClosureAndHeightDescent
@@ -40,15 +45,15 @@ theorem right_base_of_compatible_forms (h : PrimeVanishingIdeal x) : PrimeVanish
   obtain ⟨S, s1, s2⟩ := sub2 A.toLinearMap
   obtain ⟨S', t1, t2⟩ := sub2 A.symm.toLinearMap
   have v : ∀ P, VanishesToOrder (A ∘ x) P ↔ VanishesToOrder x (S P) := fun P => forall₂_congr fun a c => by rw [s1, map_smul]; rfl
-  refine ⟨fun P P' o => ?_, fun P o o' => MvPolynomial.funext fun z => ?_, fun P P' n c hOneLeIOne hThreeLePow hOneLeCo => ?_⟩
+  refine ⟨fun P P' o => ?_, fun P o o' => MvPolynomial.funext fun z => ?_, fun P P' n c hNotVanishes hHomogDegrees hComboVanishes => ?_⟩
   · simp only [v, map_mul] at o ⊢
     exact h.exists_torsion_mul_eval_ne_zero _ _ o
   · have := s1 P (A.symm z)
     rw [h.lin _ ((v P).1 o) (s2 _ _ o'), map_zero] at this
     rw [map_zero, this]
     exact congrArg (eval · P) (A.apply_symm_apply z).symm
-  · simp only [v, map_add, map_pow, map_sum, map_mul] at hOneLeIOne hOneLeCo
-    obtain ⟨L, a, b⟩ := h.homogDescent _ _ n (fun i => S (c i)) hOneLeIOne (fun i => s2 _ _ (hThreeLePow i)) hOneLeCo
+  · simp only [v, map_add, map_pow, map_sum, map_mul] at hNotVanishes hComboVanishes
+    obtain ⟨L, a, b⟩ := h.homogDescent _ _ n (fun i => S (c i)) hNotVanishes (fun i => s2 _ _ (hHomogDegrees i)) hComboVanishes
     refine ⟨S' L, t2 _ _ a, (v _).2 fun z c => ?_⟩
     have e : eval (c • x z) (S (S' L)) = eval (c • x z) L := (s1 _ _).trans ((t1 _ _).trans (congrArg (eval · L) (A.symm_apply_apply _)))
     have := b z c

@@ -1,6 +1,11 @@
 /- Reading edition
-Uses support monomials missing each variable and coprimality of the weights to show that
-their product divides the weighted degree of the form.
+Proves a * b ∣ δ for Data2 a b δ Φ. If a = 1 and b = 1 this is trivial; otherwise
+support monomials missing X 0 and X 1, weighted homogeneity of Φ of weighted
+degree δ, and coprimality of a and b give b ∣ δ, a ∣ δ, hence a * b ∣ δ.
+Warnings: archive field names are misleading and unchanged — wittAdditionPullback
+is Nat.Coprime a b (no Witt addition or pullback), iso is
+IsWeightedHomogeneous (wt a b) Φ δ (not an isomorphism), and hTrivialOrCoprime's
+second disjunct is ¬ X 0 ∣ Φ ∧ ¬ X 1 ∣ Φ, not coprimality.
 -/
 
 module

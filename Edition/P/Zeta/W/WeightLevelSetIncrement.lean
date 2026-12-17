@@ -30,11 +30,11 @@ theorem weightLevel_update_eq {F F' : DepthProfile L} {τ : L ≃ₐ[ℚ] L} {j�
   rw [← hsum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Function.update_self]
-  by_cases hjLe2 : j = j₁
-  · subst hjLe2
+  by_cases hjEq : j = j₁
+  · subst hjEq
     rw [Function.update_self, if_pos rfl]
     split_ifs <;> first | (exfalso; omega) | ring
-  · rw [Function.update_of_ne hjLe2, if_neg hjLe2, add_zero]
+  · rw [Function.update_of_ne hjEq, if_neg hjEq, add_zero]
 
 theorem weightLevel_update_other {F F' : DepthProfile L} {τ τ' : L ≃ₐ[ℚ] L} {j₁ : ℕ}
     (hF : F' = Function.update F τ (Function.update (F τ) j₁ (F τ j₁ + 1))) (h : τ' ≠ τ) :
@@ -54,11 +54,11 @@ theorem weightLevel_update_interlace {F F' : DepthProfile L} {τ : L ≃ₐ[ℚ]
     unfold ZeroDensityData2.weightLevelSet
     refine Finset.sum_le_sum fun j _ => ?_
     rw [Function.update_self]
-    by_cases hjLe2 : j = j₁
-    · subst hjLe2
+    by_cases hjEq : j = j₁
+    · subst hjEq
       rw [Function.update_self]
       split_ifs <;> first | (exfalso; omega) | exact le_rfl | positivity
-    · rw [Function.update_of_ne hjLe2]
+    · rw [Function.update_of_ne hjEq]
       split_ifs <;> first | (exfalso; omega) | exact le_rfl | positivity
 
 theorem weightLevel_update_diff_eq_one {F F' : DepthProfile L} {τ : L ≃ₐ[ℚ] L} {j₁ : ℕ} (hj : j₁ < E.index7)

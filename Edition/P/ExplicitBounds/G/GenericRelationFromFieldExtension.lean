@@ -1,6 +1,6 @@
 /- Reading edition
 Transfers a trivial restricted kernel across field extensions and commutes parameter
-substitution with renaming to derive bounded generic relations from elimination.
+substitution with renaming to derive bounded generic relations from elimination. Warning: the `WittBounds` namespace holds no Witt vector statement here.
 -/
 
 import P.ExplicitBounds.G.GenericRelationAndFactorStatements
@@ -30,9 +30,9 @@ theorem restricted_kernel_trivial_map {ι K L : Type} [Fintype ι] [Field K] [Fi
     obtain ⟨u, hu0, hu⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
     apply hu0
     let v : ι → K := fun l => if h : l ∈ T then 0 else u ⟨l, h⟩
-    have hVanishOff : ∀ l ∈ T, v l = 0 := fun l hl => by simp [v, hl]
-    have hWitness := hA v hVanishOff fun i hi => by
-      rw [hsum v _ hVanishOff]
+    have hVanishOn : ∀ l ∈ T, v l = 0 := fun l hl => by simp [v, hl]
+    have hWitness := hA v hVanishOn fun i hi => by
+      rw [hsum v _ hVanishOn]
       have := congrFun hu ⟨i, hi⟩
       simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at this
       rw [← this]
@@ -127,14 +127,14 @@ theorem generic_relation_from_elimination : GenericRelationFromElimination := by
         rw [subst_rename_right, aeval_rename]
         change aeval (fun l => x' (Sum.inr l)) _ = 0
         rw [hxr, hx.1 i (fun hm => hi ((hinr i).2 hm)), map_zero]
-    · intro v hVanishOff hWitness
+    · intro v hVanishOn hWitness
       have hw := restricted_kernel_trivial_map ψ.toRingHom (Finset.univ.map e)
         (fun i l => aeval x (pderiv l (DifferentialSpecialization.RationalExtensions.subst c (ρ i)))) hx.2
             (fun l => v (Sum.inr l))
-        (fun l hl => hVanishOff _ ((hinr l).2 hl)) fun i hi => by
+        (fun l hl => hVanishOn _ ((hinr l).2 hl)) fun i hi => by
           have := hWitness (Sum.inr i) fun hm => hi ((hinr i).1 hm)
           rw [Fintype.sum_sum_type, Finset.sum_eq_zero
-              (fun l _ => by rw [hVanishOff _ (hinl l), zero_mul]),
+              (fun l _ => by rw [hVanishOn _ (hinl l), zero_mul]),
             zero_add] at this
           rw [← this]
           refine Finset.sum_congr rfl fun l _ => ?_
@@ -145,7 +145,7 @@ theorem generic_relation_from_elimination : GenericRelationFromElimination := by
           rfl
       funext y
       rcases y with l | l
-      · exact hVanishOff _ (hinl l)
+      · exact hVanishOn _ (hinl l)
       · exact congrFun hw l
   obtain ⟨P₀, hP₀, hNonzero, hPolySpec⟩ := hE (G g) F L γ (ι ⊕ ι) c T ρ' h x' (by simp; omega) hRhoBound hh hx'
   let σ : T → ι ⊕ Fin s := fun t => (Finset.mem_map.1 t.2).choose
@@ -155,8 +155,8 @@ theorem generic_relation_from_elimination : GenericRelationFromElimination := by
   have hφ : Function.Injective φ := by
     rintro (_ | t) (_ | t') hφ
     · rfl
-    · rcases hSigma12 : σ t' with l | j <;> simp [φ, hSigma12] at hφ
-    · rcases hSigma12 : σ t with l | j <;> simp [φ, hSigma12] at hφ
+    · rcases hSigmaCase : σ t' with l | j <;> simp [φ, hSigmaCase] at hφ
+    · rcases hSigmaCase : σ t with l | j <;> simp [φ, hSigmaCase] at hφ
     · have : σ t = σ t' := (Sum.map_injective.2 ⟨Function.injective_id, Option.some_injective _⟩) hφ
       have := congrArg E this
       rw [hσ, hσ] at this

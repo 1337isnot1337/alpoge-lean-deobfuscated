@@ -1,6 +1,7 @@
 /- Reading edition
-Combines determinant, adjugate and exponential estimates with an auxiliary hypothesis to
-establish existence of the required algebraic integers at infinite places.
+Combines determinant, adjugate and exponential estimates with a magnitude approximation
+hypothesis to construct the algebraic integers at infinite places required by the lift
+existence statement.
 -/
 
 module
@@ -15,7 +16,7 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField ArithmeticCore
 
 
-private theorem exp_add_exp_le_exp_add_one2 {a b : ℝ} (h : b ≤ a) : Real.exp a + Real.exp b ≤ Real.exp (a + 1) := by
+private theorem exp_add_exp_le_exp_add_one {a b : ℝ} (h : b ≤ a) : Real.exp a + Real.exp b ≤ Real.exp (a + 1) := by
   have h1 : Real.exp b ≤ Real.exp a := Real.exp_le_exp.mpr h
   have h2 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
   rw [Real.exp_add]
@@ -28,7 +29,7 @@ private theorem exp_sub_one_le_exp_sub_exp {a b : ℝ} (h : b ≤ a - 1) :
   have h3 : Real.exp a = Real.exp (a - 1) * Real.exp 1 := by rw [← Real.exp_add]; ring_nf
   nlinarith [Real.exp_pos (a - 1)]
 
-section NumberFields2
+section NumberFields
 variable {F : Type} [Field F] [NumberField F]
 
 private theorem log_house_le_of_forall_infinite_place_le_exp {x : 𝓞 F} {R : ℝ} (hR : 0 ≤ R)
@@ -93,22 +94,22 @@ private theorem infinite_place_eval_matrix_row_le {q N : ℕ} (B : Fin q → Mat
 
 private theorem infinite_place_coord_le_of_mul_vec_le_exp {d N : ℕ} (hd : Module.finrank ℚ F = d) (w : InfinitePlace F)
     (M : Matrix (Fin N) (Fin N) (𝓞 F)) (hM : M.det ≠ 0) {H : ℝ} (hH : 1 ≤ H)
-    (hEntryBound6 : ∀ (v : InfinitePlace F) i j, v (M i j : F) ≤ H) (x : Fin N → 𝓞 F) {R : ℝ}
+    (hEntryBound : ∀ (v : InfinitePlace F) i j, v (M i j : F) ≤ H) (x : Fin N → 𝓞 F) {R : ℝ}
     (hx : ∀ i, w ((∑ k, M i k * x k : 𝓞 F) : F) ≤ Real.exp R) (j : Fin N) :
     w (x j : F) ≤
       Real.exp (R + Real.log N + ((d : ℝ) + 1) * Real.log ((N.factorial : ℝ) * H ^ N)) := by
-  obtain ⟨P, hPDef2⟩ : ∃ P : ℝ, P = (N.factorial : ℝ) * H ^ N := ⟨_, rfl⟩
-  rw [← hPDef2]
-  have hOneLeD5 : 1 ≤ d := hd ▸ Module.finrank_pos
-  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD5
+  obtain ⟨P, hPDef⟩ : ∃ P : ℝ, P = (N.factorial : ℝ) * H ^ N := ⟨_, rfl⟩
+  rw [← hPDef]
+  have hOneLeD : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
   have hN : 0 < N := Fin.pos j
   have hNRealLowerBound : (0 : ℝ) < N := by exact_mod_cast hN
-  have hP1 : 1 ≤ P := hPDef2 ▸ one_le_mul_of_one_le_of_one_le
+  have hP1 : 1 ≤ P := hPDef ▸ one_le_mul_of_one_le_of_one_le
     (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero N)) (one_le_pow₀ hH)
   have hP0 : 0 < P := lt_of_lt_of_le one_pos hP1
   have hPlaceLe : ∀ v : InfinitePlace F, v (M.det : F) ≤ Real.exp (Real.log P) := fun v => by
-    rw [Real.exp_log hP0, hPDef2]
-    exact infinite_place_det_le_factorial_mul_pow v M (hEntryBound6 v)
+    rw [Real.exp_log hP0, hPDef]
+    exact infinite_place_det_le_factorial_mul_pow v M (hEntryBound v)
   have hlh : HeightElimination.logHouse M.det ≤ Real.log P := log_house_le_of_forall_infinite_place_le_exp (Real.log_nonneg hP1) hPlaceLe
   have hLowerBound2 := (norm_and_place_logHouse_bounds d F hd M.det).2 hM w
   have hDetPos : 0 < w (M.det : F) := by
@@ -132,9 +133,9 @@ private theorem infinite_place_coord_le_of_mul_vec_le_exp {d N : ℕ} (hd : Modu
           simp only [RingOfIntegers.coe_eq_algebraMap, map_sum]
       _ ≤ ∑ i, w ((M.adjugate j i * ∑ k, M i k * x k : 𝓞 F) : F) := w.1.sum_le _ _
       _ ≤ ∑ _i : Fin N, P * Real.exp R := Finset.sum_le_sum fun i _ => by
-          rw [infinite_place_coe_mul, hPDef2]
-          exact mul_le_mul (infinite_place_adjugate_entry_le w M hH (hEntryBound6 w) j i) (hx i) (apply_nonneg _ _)
-            (by rw [← hPDef2]; exact hP0.le)
+          rw [infinite_place_coe_mul, hPDef]
+          exact mul_le_mul (infinite_place_adjugate_entry_le w M hH (hEntryBound w) j i) (hx i) (apply_nonneg _ _)
+            (by rw [← hPDef]; exact hP0.le)
       _ = (N : ℝ) * (P * Real.exp R) := by simp
   have h1 : Real.exp (-((d : ℝ) * Real.log P)) * w (x j : F) ≤ (N : ℝ) * (P * Real.exp R) :=
     (mul_le_mul_of_nonneg_right hDetLower (apply_nonneg _ _)).trans hProdBound
@@ -152,14 +153,14 @@ private theorem infinite_place_coe_pow_mul (v : InfinitePlace F) (S θ : 𝓞 F)
 private theorem coe_sum_ring_of_integers {d : ℕ} (s : Fin d → 𝓞 F) : ((∑ ρ, s ρ : 𝓞 F) : F) = ∑ ρ, (s ρ : F) := by
   simp only [RingOfIntegers.coe_eq_algebraMap, map_sum]
 
-end NumberFields2
+end NumberFields
 
 set_option maxHeartbeats 1000000 in
 theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximation) : InfinitePlaceLiftExistence kappa25_2 := by
   intro N q d t u hN F _ _ hd B hB fI y _hy c J hc1 hc2 hL hBound
   classical
-  have hOneLeD5 : 1 ≤ d := hd ▸ Module.finrank_pos
-  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD5
+  have hOneLeD : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
   have hNRealLowerBound : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hNPos : (0 : ℝ) < N := by linarith
   have hOneLeH : 1 ≤ matrixFamilyHouse B := le_max_left _ _
@@ -177,8 +178,8 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
     rw [hDiscTermEq]
     exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   have hDiscTermNonneg : 0 ≤ discriminantHeightBound F d := by rw [hDiscTermEq]; positivity
-  obtain ⟨P, hPDef2⟩ : ∃ P : ℝ, P = (N.factorial : ℝ) * matrixFamilyHouse B ^ N := ⟨_, rfl⟩
-  have hP1 : 1 ≤ P := hPDef2 ▸ one_le_mul_of_one_le_of_one_le
+  obtain ⟨P, hPDef⟩ : ∃ P : ℝ, P = (N.factorial : ℝ) * matrixFamilyHouse B ^ N := ⟨_, rfl⟩
+  have hP1 : 1 ≤ P := hPDef ▸ one_le_mul_of_one_le_of_one_le
     (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero N)) (one_le_pow₀ hOneLeH)
   have hP0 : 0 < P := lt_of_lt_of_le one_pos hP1
   have hNLeMul : (N : ℝ) ≤ N * matrixDiscriminantHeight B := le_mul_of_one_le_right hNPos.le hOneLeB
@@ -192,7 +193,7 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
     linarith
   have hLogPLe : Real.log P ≤ ((N : ℝ) ^ 2 + N) * matrixDiscriminantHeight B := by
     have hPLePow : P ≤ ((N : ℝ) * matrixFamilyHouse B) ^ N := by
-      rw [hPDef2, mul_pow]
+      rw [hPDef, mul_pow]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.factorial_le_pow N) (pow_nonneg hHPos.le N)
     have h1 : Real.log P ≤ N * (Real.log N + Real.log (matrixFamilyHouse B)) := by
       calc Real.log P ≤ Real.log (((N : ℝ) * matrixFamilyHouse B) ^ N) := Real.log_le_log hP0 hPLePow
@@ -340,7 +341,7 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
   have hEpsDiagLe : ∀ v : InfinitePlace F, v (ε (num v) : F) ≤ Real.exp (2 * A * J + 1) := fun v => by
     have h := (abs_sub_le_iff.mp (hEpsApprox v)).1
     exact (by linarith : v (ε (num v) : F) ≤ Real.exp (2 * A * J) + Real.exp (discriminantHeightBound F d)).trans
-      (exp_add_exp_le_exp_add_one2 (by linarith))
+      (exp_add_exp_le_exp_add_one (by linarith))
   have hExpLeEpsDiag : ∀ v : InfinitePlace F, Real.exp (2 * A * J - 1) ≤ v (ε (num v) : F) := fun v => by
     have h := (abs_sub_le_iff.mp (hEpsApprox v)).2
     exact (exp_sub_one_le_exp_sub_exp (b := discriminantHeightBound F d) (by linarith)).trans (by linarith)
@@ -351,7 +352,7 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
   have hThetaUpper : ∀ v : InfinitePlace F, v (θ : F) ≤ Real.exp ((A - localWeightAllowance q t (c v)) * J + 1) := fun v => by
     have h := (abs_sub_le_iff.mp (hθ v)).1
     exact (by linarith : v (θ : F) ≤ Real.exp ((A - localWeightAllowance q t (c v)) * J) + Real.exp (discriminantHeightBound F d)).trans
-      (exp_add_exp_le_exp_add_one2 (by linarith [hJLeASubMulJ v]))
+      (exp_add_exp_le_exp_add_one (by linarith [hJLeASubMulJ v]))
   have hThetaLower : ∀ v : InfinitePlace F, Real.exp ((A - localWeightAllowance q t (c v)) * J - 1) ≤ v (θ : F) := fun v => by
     have h := (abs_sub_le_iff.mp (hθ v)).2
     exact (exp_sub_one_le_exp_sub_exp (b := discriminantHeightBound F d) (by linarith [hJLeASubMulJ v])).trans (by linarith)
@@ -366,12 +367,12 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
         rw [hSumCast]
         have := mul_le_mul_of_nonneg_right (hc1 v i) hJNonneg
         exact (hL v i b).trans (Real.exp_le_exp.mpr (by linarith))) j
-    rw [← hPDef2] at h
+    rw [← hPDef] at h
     exact h.trans (Real.exp_le_exp.mpr (by rw [hYDef]; linarith))
   have hSumUpper : ∀ v : InfinitePlace F, v ((∑ ρ, ε ρ : 𝓞 F) : F) ≤ Real.exp (2 * A * J + 1 + Real.log d) := fun v => by
     rw [coe_sum_ring_of_integers]
     calc v (∑ ρ, (ε ρ : F)) ≤ ∑ ρ, v (ε ρ : F) := v.1.sum_le _ _
-      _ ≤ ∑ placeIndex : Fin d, Real.exp (2 * A * J + 1) := Finset.sum_le_sum fun ρ _ => hEpsLe ρ v
+      _ ≤ ∑ rhoIndex : Fin d, Real.exp (2 * A * J + 1) := Finset.sum_le_sum fun ρ _ => hEpsLe ρ v
       _ = Real.exp (2 * A * J + 1 + Real.log d) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Real.exp_add (2 * A * J + 1),
           Real.exp_log (by linarith)]
@@ -381,7 +382,7 @@ theorem infinite_auxiliary_exists_of_hC (hC : InfinitePlaceMagnitudeApproximatio
     have hRestBound : v (∑ ρ ∈ Finset.univ.erase (num v), (ε ρ : F)) ≤ Real.exp (discriminantHeightBound F d + Real.log d) := by
       calc v (∑ ρ ∈ Finset.univ.erase (num v), (ε ρ : F))
           ≤ ∑ ρ ∈ Finset.univ.erase (num v), v (ε ρ : F) := v.1.sum_le _ _
-        _ ≤ ∑ placeIndex ∈ Finset.univ.erase (num v), Real.exp (discriminantHeightBound F d) :=
+        _ ≤ ∑ rhoIndex ∈ Finset.univ.erase (num v), Real.exp (discriminantHeightBound F d) :=
             Finset.sum_le_sum fun ρ hρ => hε0 ρ v (Finset.ne_of_mem_erase hρ).symm
         _ ≤ d * Real.exp (discriminantHeightBound F d) := by
             rw [Finset.sum_const, nsmul_eq_mul]

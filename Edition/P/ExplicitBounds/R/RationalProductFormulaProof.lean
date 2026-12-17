@@ -53,7 +53,7 @@ theorem rational_places_facts_holds : rationalPlacesFacts := by
     set S := (n * d).primeFactors with hSDef
     set T : Finset Nat.Primes := S.subtype Nat.Prime with hTDef2
     have hnS : n.primeFactors ⊆ S := Nat.primeFactors_mono (dvd_mul_right n d) hnd
-    have hPrimeSub : d.primeFactors ⊆ S := Nat.primeFactors_mono (dvd_mul_left d n) hnd
+    have hDenPrimeSub : d.primeFactors ⊆ S := Nat.primeFactors_mono (dvd_mul_left d n) hnd
     set g : ℕ → ℝ := fun p => ((d.factorization p : ℝ) - (n.factorization p : ℝ)) * Real.log
         p with hgDef2
     have hsome : ∀ q : Nat.Primes, Real.log (ratPlaceAbs (some q) x) = g q := fun q => log_padic_norm_eq q hx
@@ -70,7 +70,7 @@ theorem rational_places_facts_holds : rationalPlacesFacts := by
       exact Finset.sum_subtype_of_mem h fun p hp => Nat.prime_of_mem_primeFactors hp
     have hGZero : ∀ p ∉ S, g p = 0 := fun p hp => by
       simp [hgDef2, factorization_eq_zero_of_not_mem (fun h => hp (hnS h)),
-        factorization_eq_zero_of_not_mem (fun h => hp (hPrimeSub h))]
+        factorization_eq_zero_of_not_mem (fun h => hp (hDenPrimeSub h))]
     have hsupp : (Function.support fun w => Real.log (ratPlaceAbs w x)) ⊆ ↑(Finset.insertNone T) := by
       intro w hw
       cases w with
@@ -86,13 +86,13 @@ theorem rational_places_facts_holds : rationalPlacesFacts := by
       simp_rw [hsome]
       rw [hSumReindex g, hgDef2]
       simp only [sub_mul, Finset.sum_sub_distrib, sum_factorization_mul_log_eq_log hnS,
-          sum_factorization_mul_log_eq_log hPrimeSub]
+          sum_factorization_mul_log_eq_log hDenPrimeSub]
       ring
     · rw [finsum_eq_sum_of_support_subset _ hSupport, Finset.sum_insertNone, hLogEq]
       simp_rw [hsome]
       rw [hSumReindex fun p => |g p|]
       have hbound : ∑ p ∈ S, |g p| ≤ Real.log d + Real.log n := by
-        rw [← sum_factorization_mul_log_eq_log hPrimeSub, ← sum_factorization_mul_log_eq_log hnS,
+        rw [← sum_factorization_mul_log_eq_log hDenPrimeSub, ← sum_factorization_mul_log_eq_log hnS,
             ← Finset.sum_add_distrib]
         refine Finset.sum_le_sum fun p _ => ?_
         have hL : 0 ≤ Real.log (p : ℝ) := Real.log_natCast_nonneg p

@@ -104,11 +104,11 @@ theorem scaled_single_column_volume_bound {ι κ τ : Type} [Fintype ι] [Fintyp
     (A : ι → κ ⊕ Unit → ℚ) (γ : τ → ℚ) (l : τ → ι) (ρ : ℚ) (B : ℝ) (hA : 0 < determinantValue w A) (hρ : ρ ≠ 0)
     (hγ : ∀ k, w (γ k) ≤ w ρ) (hRhoAux8 : w ρ ≤ B) (hKernelEq : ∀ a, ∑ k, γ k * A (l k) (.inl a) = 0) :
     w (∑ k, γ k * A (l k) (.inr ())) * determinantValue w (fun α => A α ∘ .inl) ≤ archimedeanFactor2 w N * B * determinantValue w A := by
-  have hWeightPos12 : 0 < w ρ := w.pos_iff.2 hρ
+  have hRhoPos : 0 < w ρ := w.pos_iff.2 hρ
   have hsum : ∀ x, ∑ k, γ k / ρ * A (l k) x = (∑ k, γ k * A (l k) x) / ρ := fun x => by
     rw [Finset.sum_div]; exact Finset.sum_congr rfl fun k _ => by ring
   have h := hN A (fun _ k => γ k / ρ) l hA
-    (fun _ k => by rw [map_div₀, div_le_one hWeightPos12]; exact hγ k)
+    (fun _ k => by rw [map_div₀, div_le_one hRhoPos]; exact hγ k)
     (fun _ a => by rw [hsum, hKernelEq a, zero_div])
   rw [Matrix.det_unique, Matrix.of_apply, hsum, map_div₀] at h
   set S := w (∑ k, γ k * A (l k) (.inr ()))
@@ -120,7 +120,7 @@ theorem scaled_single_column_volume_bound {ι κ τ : Type} [Fintype ι] [Fintyp
     have h0 : 0 ≤ S / w ρ * V₁ := by positivity
     nlinarith [mul_neg_of_neg_of_pos (not_le.1 hneg) hA]
   calc S * V₁ = w ρ * (S / w ρ * V₁) := by field_simp
-    _ ≤ w ρ * (archimedeanFactor2 w N * determinantValue w A) := mul_le_mul_of_nonneg_left h hWeightPos12.le
+    _ ≤ w ρ * (archimedeanFactor2 w N * determinantValue w A) := mul_le_mul_of_nonneg_left h hRhoPos.le
     _ ≤ B * (archimedeanFactor2 w N * determinantValue w A) := mul_le_mul_of_nonneg_right hRhoAux8 (mul_nonneg hs hA.le)
     _ = archimedeanFactor2 w N * B * determinantValue w A := by ring
 
@@ -131,30 +131,30 @@ theorem scaled_alternating_det_volume_bound {ι κ μ : Type} [Fintype ι] [Fint
       (∀ a x, ∑ t, c t * A (l t) (.inl a) * A (r t) x = 0 ∧ ∑ t, c t * A (l t) x * A (r t) (.inl a) = 0) →
       w (Matrix.of fun a b => ∑ t, c t * A (l t) (.inr a) * A (r t) (.inr b)).det *
         determinantValue w (fun α => A α ∘ .inl) ^ 2 ≤ archimedeanFactor2 w N * determinantValue w A ^ 2)
-    (A : ι → κ ⊕ μ → ℚ) (C : Fin n → ℚ) (leftIndex5 hStructure7 : Fin n → ι) (ρ : ℚ) (B : ℝ) (hA : 0 < determinantValue w A) (hρ : ρ ≠ 0)
+    (A : ι → κ ⊕ μ → ℚ) (C : Fin n → ℚ) (leftIndex hStructure7 : Fin n → ι) (ρ : ℚ) (B : ℝ) (hA : 0 < determinantValue w A) (hρ : ρ ≠ 0)
     (hC : ∀ k, w (C k) ≤ w ρ) (hRhoAux8 : w ρ ≤ B)
-    (hCommute38 : ∀ a x, ∑ k, (C k * A (leftIndex5 k) (.inl a) * A (hStructure7 k) x - C k * A (hStructure7 k) (.inl a) * A (leftIndex5 k) x) = 0 ∧
-      ∑ k, (C k * A (leftIndex5 k) x * A (hStructure7 k) (.inl a) - C k * A (hStructure7 k) x * A (leftIndex5 k) (.inl a)) = 0) :
-    w (Matrix.of fun a b => ∑ k, (C k * A (leftIndex5 k) (.inr a) * A (hStructure7 k) (.inr b) -
-        C k * A (hStructure7 k) (.inr a) * A (leftIndex5 k) (.inr b))).det * determinantValue w (fun α => A α ∘ .inl) ^ 2 ≤
+    (hAlternatingVanish : ∀ a x, ∑ k, (C k * A (leftIndex k) (.inl a) * A (hStructure7 k) x - C k * A (hStructure7 k) (.inl a) * A (leftIndex k) x) = 0 ∧
+      ∑ k, (C k * A (leftIndex k) x * A (hStructure7 k) (.inl a) - C k * A (hStructure7 k) x * A (leftIndex k) (.inl a)) = 0) :
+    w (Matrix.of fun a b => ∑ k, (C k * A (leftIndex k) (.inr a) * A (hStructure7 k) (.inr b) -
+        C k * A (hStructure7 k) (.inr a) * A (leftIndex k) (.inr b))).det * determinantValue w (fun α => A α ∘ .inl) ^ 2 ≤
       archimedeanFactor2 w N * B ^ Fintype.card μ * determinantValue w A ^ 2 := by
-  have hWeightPos12 : 0 < w ρ := w.pos_iff.2 hρ
+  have hRhoPos : 0 < w ρ := w.pos_iff.2 hρ
   set c : Fin n ⊕ Fin n → ℚ := Sum.elim (fun k => C k / ρ) fun k => -(C k / ρ)
-  set l : Fin n ⊕ Fin n → ι := Sum.elim leftIndex5 hStructure7
-  set r : Fin n ⊕ Fin n → ι := Sum.elim hStructure7 leftIndex5
+  set l : Fin n ⊕ Fin n → ι := Sum.elim leftIndex hStructure7
+  set r : Fin n ⊕ Fin n → ι := Sum.elim hStructure7 leftIndex
   have key : ∀ x y, ∑ t, c t * A (l t) x * A (r t) y =
-      (∑ k, (C k * A (leftIndex5 k) x * A (hStructure7 k) y - C k * A (hStructure7 k) x * A (leftIndex5 k) y)) / ρ := fun x y => by
+      (∑ k, (C k * A (leftIndex k) x * A (hStructure7 k) y - C k * A (hStructure7 k) x * A (leftIndex k) y)) / ρ := fun x y => by
     simp only [c, l, r, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
     rw [Finset.sum_div, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun k _ => by ring
   have h := hN A c l r hA
     (fun t => by
       rcases t with k | k
-      · simp only [c, Sum.elim_inl]; rw [map_div₀, div_le_one hWeightPos12]; exact hC k
-      · simp only [c, Sum.elim_inr]; rw [map_neg_eq_map, map_div₀, div_le_one hWeightPos12]; exact hC k)
-    (fun a x => ⟨by rw [key, (hCommute38 a x).1, zero_div], by rw [key, (hCommute38 a x).2, zero_div]⟩)
-  set M := Matrix.of fun a b => ∑ k, (C k * A (leftIndex5 k) (.inr a) * A (hStructure7 k) (.inr b) -
-    C k * A (hStructure7 k) (.inr a) * A (leftIndex5 k) (.inr b))
+      · simp only [c, Sum.elim_inl]; rw [map_div₀, div_le_one hRhoPos]; exact hC k
+      · simp only [c, Sum.elim_inr]; rw [map_neg_eq_map, map_div₀, div_le_one hRhoPos]; exact hC k)
+    (fun a x => ⟨by rw [key, (hAlternatingVanish a x).1, zero_div], by rw [key, (hAlternatingVanish a x).2, zero_div]⟩)
+  set M := Matrix.of fun a b => ∑ k, (C k * A (leftIndex k) (.inr a) * A (hStructure7 k) (.inr b) -
+    C k * A (hStructure7 k) (.inr a) * A (leftIndex k) (.inr b))
   have hM : (Matrix.of fun a b => ∑ t, c t * A (l t) (.inr a) * A (r t) (.inr b)) = ρ⁻¹ • M := by
     ext a b; simp only [Matrix.of_apply, key, Matrix.smul_apply, smul_eq_mul, M]; ring
   rw [hM, Matrix.det_smul, map_mul, map_pow, map_inv₀] at h
@@ -162,7 +162,7 @@ theorem scaled_alternating_det_volume_bound {ι κ μ : Type} [Fintype ι] [Fint
   set V₁ := determinantValue w (fun α => A α ∘ .inl)
   have hV₁ : 0 ≤ V₁ ^ 2 := sq_nonneg _
   have hS : 0 ≤ S := w.nonneg _
-  have hp : 0 < w ρ ^ Fintype.card μ := pow_pos hWeightPos12 _
+  have hp : 0 < w ρ ^ Fintype.card μ := pow_pos hRhoPos _
   have hs : 0 ≤ archimedeanFactor2 w N := by
     by_contra hneg
     have h0 : 0 ≤ (w ρ)⁻¹ ^ Fintype.card μ * S * V₁ ^ 2 := by positivity
@@ -171,7 +171,7 @@ theorem scaled_alternating_det_volume_bound {ι κ μ : Type} [Fintype ι] [Fint
         rw [inv_pow]; field_simp
     _ ≤ w ρ ^ Fintype.card μ * (archimedeanFactor2 w N * determinantValue w A ^ 2) := mul_le_mul_of_nonneg_left h hp.le
     _ ≤ B ^ Fintype.card μ * (archimedeanFactor2 w N * determinantValue w A ^ 2) :=
-        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hWeightPos12.le hRhoAux8 _) (mul_nonneg hs (pow_pos hA 2).le)
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hRhoPos.le hRhoAux8 _) (mul_nonneg hs (pow_pos hA 2).le)
     _ = archimedeanFactor2 w N * B ^ Fintype.card μ * determinantValue w A ^ 2 := by ring
 
 end Preliminaries
@@ -215,7 +215,7 @@ open Module StatementData Filter ArithmeticCore.V.AbcCriteria.Assumptions2 Compu
 
 theorem contact_approximation_reduction_holds : ContactApproximationReduction := by
   intro values hSlotCard hLimitData hProductFormula hForms hStageBound bracket 𝒮 X Φ n r c r' f₀ g₀ b v t μ 𝒯 hΦ hb hWitness ht hSpan
-    hinv hKernelEq hlast hCommute38 hDetAlg2 hVanish69 hUpper
+    hinv hKernelEq hlast hAlternatingVanish hDetNe hVanish69 hUpper
   classical
   obtain ⟨hq, -, -, hPairingNe, -, -, -, hValuesAux⟩ := values 𝒮.U 𝒮.J (fun _ => ℚ) 𝒮.𝔸
   obtain ⟨hCard, hnon, -⟩ := hSlotCard
@@ -416,8 +416,8 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
         (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w)
         (fun k => 𝒮.𝔸.val i (C p l χ k)) (fun k => ⟨p.1 k, (hWitness2 k).1⟩) (fun k => ⟨φ p l χ k, (hφ' k).1⟩)
         _ _ (hStageData3.1 w) hρ hStageLe hRhoAux8
-        (fun a x => ⟨(hB (.inl a) x).trans (by rw [hCommute38 a x, map_zero, mul_zero, e0]),
-          (hB x (.inl a)).trans (by rw [← lie_skew, log_deriv_pairing_neg, hCommute38 a x, neg_zero, map_zero, mul_zero, e0])⟩)
+        (fun a x => ⟨(hB (.inl a) x).trans (by rw [hAlternatingVanish a x, map_zero, mul_zero, e0]),
+          (hB x (.inl a)).trans (by rw [← lie_skew, log_deriv_pairing_neg, hAlternatingVanish a x, neg_zero, map_zero, mul_zero, e0])⟩)
       have hMatrixEq : (Matrix.of fun a a' : Fin c => ∑ k, (𝒮.𝔸.val i (C p l χ k) *
             importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨p.1 k, (hWitness2 k).1⟩ (.inr a) *
             importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w ⟨φ p l χ k, (hφ' k).1⟩ (.inr a') -
@@ -441,7 +441,7 @@ theorem contact_approximation_reduction_holds : ContactApproximationReduction :=
     (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun a : Fin r => b (.inl (.inl a))) i w) ^ 2)
     (fun i w => determinantValue (stageFactor w) (importedIteratedJumpAckermannBound X Φ (logDerivFamily X fun x : Fin r ⊕ Fin c => b (.inl x)) i w) ^ 2) _ _ μ N₂ c
     (t ^ c * X.ι (Matrix.of fun a a' => logDerivPairing f₀ g₀ ⁅b (.inl (.inr a)), b (.inl (.inr a'))⁆).det)
-    (mul_ne_zero (pow_ne_zero _ ht) ((map_ne_zero _).2 hDetAlg2))
+    (mul_ne_zero (pow_ne_zero _ ht) ((map_ne_zero _).2 hDetNe))
     (by
       filter_upwards [hValBound, hV₁, hVLeft] with i hL hv₁ hv₀
       refine ⟨hv₀.2.subset fun w hw => ?_, hv₁.2.subset fun w hw => ?_,

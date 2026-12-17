@@ -1,6 +1,7 @@
 /- Reading edition
 Constructs a generic solution specialising to a regular point by using Jacobian
-derivations to establish algebraic independence modulo a minimal prime.
+derivations to establish algebraic independence modulo a minimal prime. Warning:
+`hBnd` is the negation of a membership statement, not a bound.
 -/
 
 module
@@ -46,11 +47,11 @@ theorem deriv_mem_prime_of_mul_pow_mem {A : Type*} [CommRing A] [Algebra ℚ A] 
     exact absurd (hIq (by simpa using h)) hs
   | succ n ih =>
     intro s hs h
-    by_contra hMemI5
+    by_contra hDaNotMemQ
     have hs' : s ^ 2 * D a ∉ q := fun h' =>
       (Ideal.IsPrime.mem_or_mem inferInstance h').elim (fun h'' => hs (Ideal.IsPrime.mem_of_pow_mem
-        inferInstance 2 h'')) hMemI5
-    refine hMemI5 (ih _ hs' ?_)
+        inferInstance 2 h'')) hDaNotMemQ
+    refine hDaNotMemQ (ih _ hs' ?_)
     have key : ((n + 1 : ℕ) : A) * (s ^ 2 * D a * a ^ n) ∈ I := by
       have h1 : s * D (s * a ^ (n + 1)) - D s * (s * a ^ (n + 1)) ∈ I :=
         sub_mem (I.mul_mem_left _ (hD _ h)) (I.mul_mem_left _ h)
@@ -203,14 +204,14 @@ theorem eq_zero_of_rename_mem_minimal_prime {q : Ideal (MvPolynomial ι ℚ)} (h
 theorem aeval_dependent_jacobian_det_ne_zero3 {F : Type} [Field F] [CharZero F] {x : ι → F} (hx : IsRegularSystemAt T ρ x) : aeval x (dependentJacobian T ρ).det ≠ 0 := by
   rw [AlgHom.map_det]
   intro h0
-  obtain ⟨v, hvNe, hVNeZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
+  obtain ⟨v, hvNe, hMulVecEqZero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
   let v' : ι → F := fun l => if h : l ∈ T then 0 else v ⟨l, h⟩
   have hv' := hx.2 v' (fun l hl => by simp [v', hl]) fun i hi => by
     rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ T)]
     have h1 : ∑ l : {l // l ∈ T}, v' l * aeval x (pderiv l.1 (ρ i)) = 0 :=
       Finset.sum_eq_zero fun l _ => by simp [v', l.2]
     have h2 : ∑ l : {l // l ∉ T}, v' l * aeval x (pderiv l.1 (ρ i)) = 0 := by
-      have := congrFun hVNeZero ⟨i, hi⟩
+      have := congrFun hMulVecEqZero ⟨i, hi⟩
       simp only [Matrix.mulVec, dotProduct, AlgHom.mapMatrix_apply, Matrix.map_apply, dependentJacobian, Matrix.of_apply,
         pderiv_map, aeval_map_int_cast2, Pi.zero_apply] at this
       rw [← this]

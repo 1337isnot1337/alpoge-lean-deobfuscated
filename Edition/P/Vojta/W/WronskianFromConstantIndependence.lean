@@ -1,6 +1,8 @@
 /- Reading edition
 Proves that independence over common derivation constants forces iterated derivative rows
 to span the full coordinate space, yielding a nonzero Wronskian determinant.
+Warning: `VanishesOnBaseField` says coefficients annihilate every derivative row. It
+states no vanishing on a base field.
 -/
 
 module
