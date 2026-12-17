@@ -1,6 +1,8 @@
 /- Reading edition
-Defines explicit parameters for the multi-index presentation, including exponent bounds,
-recursive degree estimates, variable weights, and an aggregate eighth-power bound.
+Defines explicit natural-number parameters for the multi-index presentation, including
+exponent parameters, a recursive parameter sequence, variable and stage weights, and an
+aggregate eighth-power parameter. Every declaration is a definition. No bound is proved
+here, including for multiIndexStageWeightBound, which is a defined real number.
 -/
 
 import P.ExplicitBounds.M.MultiIndexPolynomialPresentation
