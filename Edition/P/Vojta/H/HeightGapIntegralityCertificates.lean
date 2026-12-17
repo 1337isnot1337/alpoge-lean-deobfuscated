@@ -1,7 +1,11 @@
 /- Reading edition
-Defines bounded integrality certificates, valued points and algebraic ratio closure rules,
-and states search, dichotomy and uniform bound propositions relating mean logarithmic
-height gaps between even and odd coordinates to certificates.
+Defines bounded integrality certificates, valued points, and algebraic, ratio and
+log-ratio closure rules. It states search, dichotomy, definability and uniform bound
+propositions relating mean logarithmic height gaps between even and odd coordinates to
+certificates. Nothing is proved here. The name `logSupFirstMoment` is a mean of log
+suprema, not a first moment. The name `forallDownwardClosedFields` states no downward
+closure, and `HasUniformBoxBound` states countability of fibers, not a bound. The
+`recursive` field states a definability relation for nonzero coordinates.
 -/
 
 import P.Vojta.C.ComplexDefinabilityInterfaceStatements

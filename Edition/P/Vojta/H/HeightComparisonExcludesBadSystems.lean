@@ -1,7 +1,11 @@
 /- Reading edition
-Shows Cantor pairing is monotone, slot conditions persist for larger bounds, and averaged
-height comparisons between odd and even coordinates rule out bad systems, giving the
-height comparison theorem.
+Proves that Cantor pairing is monotone in `nat_pair_mono` and that `HasBoundedScaledRatios`
+persists when its final bound increases in `bounded_scaled_ratios_mono`. In
+`not_bad_of_height_le`, an odd-coordinate `logSupFirstMoment` value bounded by the
+corresponding even-coordinate value excludes `searchCertificateExists`. The main theorem
+`height_comparison_main` proves `uniformSearchBoundStatement` by encoding the possible cases
+in `S`, showing that `S` is Diophantine, obtaining a `selector`, and bounding the selector
+by the computable function `W`.
 -/
 
 import P.Vojta.H.HeightGapIntegralityCertificates

@@ -1,6 +1,10 @@
 /- Reading edition
-Identifies weighted coordinate bounds with Witt degree bounds for a rescaled filtration
-and establishes closure under arithmetic operations and bounded substitution.
+Identifies weighted coordinate bounds with Witt degree bounds for a rescaled
+filtration. The evaluated filtration is monotone and closed under products, powers
+and bounded substitution. The assembled laws cover generators, integer casts,
+addition, negation and multiplication. The section name `additionLawsExistIff`
+states no equivalence, and the `weightedSpanBound` names state a Witt weight bound,
+not a span.
 -/
 
 module

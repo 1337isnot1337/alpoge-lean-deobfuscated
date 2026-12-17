@@ -1,6 +1,10 @@
 /- Reading edition
-Combines an iterated growth domination bound with a mean comparison estimate to construct
-a certificate that separates heights at points supported in a given region.
+Assumes function field inputs, norm mean degree axioms, and integrality bound axioms. When the mean
+log supremum for even coordinates is below that for odd coordinates, the proof builds an odd
+integrality certificate. It compares divisor weights from maximum pole orders and chooses a Riemann-
+Roch section.
+The name `logSupFirstMoment` is a mean of log suprema, not a first moment. The name `hOddNeZero`
+also binds the opposite equality in case splits.
 -/
 
 import P.Vojta.H.HeightGapIntegralityCertificates
@@ -13,7 +17,7 @@ open ValuedFunctionFields ValuationHeights2
 open scoped NNReal Classical IntermediateField
 
 theorem height_gap_certificate_holds : heightGapCertificateStatement := by
-  intro hTheta hMeanInput hComparison L Ω _ _ _ τ hB r x hSupp hlt
+  intro hFunctionFieldInputs hMeanInput hIntegralityAxioms L Ω _ _ _ τ hB r x hNonzeroCoords hlt
   have hMean := hMeanInput.mean L Ω τ hB
   haveI := hB.char
   haveI : CharZero Ω := (RingHom.charZero_iff (algebraMap L Ω).injective).1 hB.char
@@ -31,23 +35,23 @@ theorem height_gap_certificate_holds : heightGapCertificateStatement := by
   have hTauNeZero : τ ≠ 0 := fun h => hB.trans (by rw [h]; exact isAlgebraic_zero)
   have hTauNNe : tauN ≠ 0 := fun h => hTauNeZero (by rw [← hTauCoe, h]; rfl)
   have hs : ∃ i, evenCoords i ≠ 0 := by
-    obtain ⟨i, hi, hx⟩ := hSupp.1
+    obtain ⟨i, hi, hx⟩ := hNonzeroCoords.1
     refine ⟨⟨i, hi⟩, fun h0 => hx ?_⟩
     have := hsN ⟨i, hi⟩
     rw [h0] at this
     exact this.symm
   have ht : ∃ i, oddCoords i ≠ 0 := by
-    obtain ⟨i, hi, hx⟩ := hSupp.2
+    obtain ⟨i, hi, hx⟩ := hNonzeroCoords.2
     refine ⟨⟨i, hi⟩, fun h0 => hx ?_⟩
     have := hOddCoords ⟨i, hi⟩
     rw [h0] at this
     exact this.symm
   obtain ⟨evenDivisor, hDs⟩ : ∃ D : Divisor2 L N.1, ∀ P, D P = maxPoleOrder evenCoords hs P :=
-    ⟨Finsupp.ofSupportFinite _ (finite_support_max_pole_order (k := L) hTheta evenCoords hs), fun P => rfl⟩
+    ⟨Finsupp.ofSupportFinite _ (finite_support_max_pole_order (k := L) hFunctionFieldInputs evenCoords hs), fun P => rfl⟩
   obtain ⟨oddDivisor, hOddDivisor⟩ : ∃ D : Divisor2 L N.1, ∀ P, D P = maxPoleOrder oddCoords ht P :=
-    ⟨Finsupp.ofSupportFinite _ (finite_support_max_pole_order (k := L) hTheta oddCoords ht), fun P => rfl⟩
+    ⟨Finsupp.ofSupportFinite _ (finite_support_max_pole_order (k := L) hFunctionFieldInputs oddCoords ht), fun P => rfl⟩
   have hpτ : (Function.support fun P : Place5 L N.1 => max 0 (-P.order3 tauN)).Finite :=
-    (hTheta.finiteSupport2 L N.1 tauN hTauNNe).subset fun P hP h0 => hP (by simp [h0])
+    (hFunctionFieldInputs.finiteSupport2 L N.1 tauN hTauNNe).subset fun P hP h0 => hP (by simp [h0])
   obtain ⟨auxDivisor, hTauDivisor⟩ : ∃ D : Divisor2 L N.1, ∀ P, D P = max 0 (-P.order3 tauN) :=
     ⟨Finsupp.ofSupportFinite _ hpτ, fun P => rfl⟩
   have hfr : (0 : ℝ) < Module.finrank L⟮τ⟯ N.1 := by
@@ -86,14 +90,14 @@ theorem height_gap_certificate_holds : heightGapCertificateStatement := by
     rw [hWeightE]
     have h1 : evenDivisor.indexWeight + 1 ≤ oddDivisor.indexWeight := hEvenWeightLtOdd
     nlinarith [mul_nonneg (Nat.cast_nonneg n : (0 : ℤ) ≤ n) (sub_nonneg.2 h1)]
-  have hSectionBound := hTheta.weightData L N.1 E (by linarith)
+  have hSectionBound := hFunctionFieldInputs.weightData L N.1 E (by linarith)
   have hSectionNeBot : riemannRochSpace2 L E ≠ ⊥ := by
     intro h0
     rw [h0, finrank_bot] at hSectionBound
     push_cast at hSectionBound
     linarith
   obtain ⟨f, hFMem, hFNeZero⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hSectionNeBot
-  have hfo := (hTheta.spaceMono L N.1 E f).1 hFMem
+  have hfo := (hFunctionFieldInputs.spaceMono L N.1 E f).1 hFMem
   have hint : ∀ (l i : Fin r) (e : ℕ), e ≤ 1 → x (2 * (l : ℕ) + 1) ≠ 0 →
       IsIntegral (Subring.closure (Set.range (algebraMap L Ω) ∪
         Set.range fun j : Fin r => x (2 * (j : ℕ) + 1) / x (2 * (l : ℕ) + 1)))
@@ -121,7 +125,7 @@ theorem height_gap_certificate_holds : heightGapCertificateStatement := by
       exact hV (Or.inl ⟨c, rfl⟩)
     let P : Place5 L N.1 := ⟨V.comap (algebraMap N.1 Ω), hk, hW⟩
     show f * evenCoords i ^ n * tauN ^ e / oddCoords l ^ n ∈ P.R
-    rw [hTheta.hMemIff L N.1 P]
+    rw [hFunctionFieldInputs.hMemIff L N.1 P]
     unfold Place5.OrderAtLeast3
     by_cases hsi : evenCoords i = 0
     · left
@@ -137,16 +141,16 @@ theorem height_gap_certificate_holds : heightGapCertificateStatement := by
         show (oddCoords j : Ω) / (oddCoords l : Ω) ∈ V
         rw [hOddCoords j, hOddCoords l]
         exact this
-      have hValBound := (hTheta.hMemIff L N.1 P _).1 hRatioMem
+      have hValBound := (hFunctionFieldInputs.hMemIff L N.1 P _).1 hRatioMem
       unfold Place5.OrderAtLeast3 at hValBound
       rcases hValBound with h0 | h0
       · exact absurd h0 (div_ne_zero hj htl')
-      · rw [ord_div3 hTheta P hj htl'] at h0
+      · rw [ord_div3 hFunctionFieldInputs P hj htl'] at h0
         linarith
     have hMulPowNeZero : f * evenCoords i ^ n ≠ 0 := mul_ne_zero hFNeZero (pow_ne_zero _ hsi)
     have hnum : f * evenCoords i ^ n * tauN ^ e ≠ 0 := mul_ne_zero hMulPowNeZero (pow_ne_zero _ hTauNNe)
-    rw [ord_div3 hTheta P hnum (pow_ne_zero _ htl'), ord_mul6 hTheta P hMulPowNeZero (pow_ne_zero _ hTauNNe),
-      ord_mul6 hTheta P hFNeZero (pow_ne_zero _ hsi), ord_pow4 hTheta P hsi, ord_pow4 hTheta P hTauNNe, ord_pow4 hTheta P htl']
+    rw [ord_div3 hFunctionFieldInputs P hnum (pow_ne_zero _ htl'), ord_mul6 hFunctionFieldInputs P hMulPowNeZero (pow_ne_zero _ hTauNNe),
+      ord_mul6 hFunctionFieldInputs P hFNeZero (pow_ne_zero _ hsi), ord_pow4 hFunctionFieldInputs P hsi, ord_pow4 hFunctionFieldInputs P hTauNNe, ord_pow4 hFunctionFieldInputs P htl']
     have h1 := hfo P
     unfold Place5.OrderAtLeast3 at h1
     rcases h1 with h1 | h1
@@ -176,7 +180,7 @@ theorem height_gap_certificate_holds : heightGapCertificateStatement := by
     · exact ⟨[], fun h => absurd hOddNeZero h⟩
     · obtain ⟨G, hG⟩ := exists_scalar_list_of_integral _ (hint T.1 T.2.1 T.2.2 (by have := T.2.2.2; omega) hOddNeZero)
       exact ⟨G, fun _ => hG⟩
-  choose G hGSpec26 using hG
+  choose G hGSpec using hG
   obtain ⟨generators, hGeneratorsContain⟩ : ∃ generators : List L, ∀ T, ∀ a ∈ G T, a ∈ generators :=
     ⟨(Finset.univ : Finset (Fin r × Fin r × Fin 2)).toList.flatMap G, fun T a ha =>
       List.mem_flatMap.2 ⟨T, Finset.mem_toList.2 (Finset.mem_univ _), ha⟩⟩
@@ -205,8 +209,8 @@ theorem height_gap_certificate_holds : heightGapCertificateStatement := by
     · exact ⟨0, fun h => absurd hOddNeZero h⟩
     have h2 := is_integral_of_base_image_inclusion (R₂ := Algebra.adjoin ℚ (Set.range fun u => if u % 2 = 0 then
         (fun i => algebraMap L Ω (generators.getD i 0)) (u / 2) else truncateCoordinates r x u / x (2 * (T.1 : ℕ) + 1)))
-      Subtype.val_injective (fun a => ⟨⟨a.1, hClosure _ (closure_scalar_list_mono _ (hGeneratorsContain T) a.2)⟩, rfl⟩) (hGSpec26 T hOddNeZero)
-    obtain ⟨M, hM⟩ := (hComparison.ex _ _).1 h2
+      Subtype.val_injective (fun a => ⟨⟨a.1, hClosure _ (closure_scalar_list_mono _ (hGeneratorsContain T) a.2)⟩, rfl⟩) (hGSpec T hOddNeZero)
+    obtain ⟨M, hM⟩ := (hIntegralityAxioms.ex _ _).1 h2
     exact ⟨M, fun _ => hM⟩
   choose M hM using hExistsBound
   refine ⟨n, Finset.univ.sup M, fun i => generators.getD i 0, ?_⟩
@@ -214,7 +218,7 @@ theorem height_gap_certificate_holds : heightGapCertificateStatement := by
   refine ⟨(f : Ω), fun h0 => hFNeZero (Subtype.ext h0), fun l hl i hi e he => ?_⟩
   by_cases hOddNeZero : x (2 * l + 1) = 0
   · exact Or.inl hOddNeZero
-  · exact Or.inr (hComparison.mono (Finset.le_sup (Finset.mem_univ ((⟨l, hl⟩, ⟨i, hi⟩, ⟨e, by omega⟩) :
+  · exact Or.inr (hIntegralityAxioms.mono (Finset.le_sup (Finset.mem_univ ((⟨l, hl⟩, ⟨i, hi⟩, ⟨e, by omega⟩) :
       Fin r × Fin r × Fin 2))) (hM (⟨l, hl⟩, ⟨i, hi⟩, ⟨e, by omega⟩) hOddNeZero))
 
 end ArithmeticCore.Vojta

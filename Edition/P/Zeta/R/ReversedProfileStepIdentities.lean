@@ -1,7 +1,11 @@
 /- Reading edition
-Relates the first-variable coefficient at reflected points to reversed integer profiles,
-identifies bounded steps of reweighted reversed profiles with level indicators, and shows
-box sums are invariant under casting weights.
+`shiftedStepFunction` at a reflected point equals a `reversedProfile` value, and
+`WeightSystem.toBoundedStep` of the truncated reversed profile equals a `levelIndicator2`. Box sums
+are invariant under casting weights in `box_sum_cast_eq`. A coordinate family of a jointly uniform
+family is uniform. Under `BandApproximantExists`, `reflected_profile_assembly` bounds the distance
+between `sumVanishingWeights` and `evalOrZero` applied to `indicatorProfile2`, past thresholds on
+the bound and on `Support2.x`. Warning: `nondegenerate_coord_family` proves `Uniform2`, not
+nondegeneracy.
 -/
 
 module
@@ -144,7 +148,7 @@ theorem reflected_profile_assembly (hH : ZeroEstimates.Field.Quantitative2.BandA
     rw [R.hLoPrimeEq]
     have hD := Support2.w.card_index_le_scale
     have hD1 : (1 : ℝ) ≤ Fintype.card Support2.w.D := by exact_mod_cast Support2.w.card_slotIndex
-    have hDLeDPowTen : Support2.w.supportedSet ≤ Support2.w.supportedSet ^ 10 := le_self_pow₀ (by linarith) (by norm_num)
+    have hSupportedSetLePowTen : Support2.w.supportedSet ≤ Support2.w.supportedSet ^ 10 := le_self_pow₀ (by linarith) (by norm_num)
     have hLogXLeSubOne := Real.log_le_sub_one_of_pos hx0
     have hxLeT : Support2.x ≤ Support2.sc.T :=
       le_trans (le_self_pow₀ (by linarith) (by omega)) Support2.hSieve2.hundred_le_T

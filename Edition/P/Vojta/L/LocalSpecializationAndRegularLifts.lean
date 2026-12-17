@@ -1,7 +1,12 @@
 /- Reading edition
-Defines local specialization points, derivation frames with rational specialization data,
-logarithmic derivative rows, and a lifting condition preserving algebraic independence of
-free coordinates.
+Defines `InvMemOfValNeZero`, the `GaussianRayAgreement` data extending a derivation
+frame with local specialization data, its combined coordinates `y`, the bounded setup
+predicate `Size2`, and logarithmic derivative values `row`. It also defines `subst`
+and states `RegularSystemExtension` without proving it. That statement asks for an
+extension field, a lift of the point, the equations outside the chosen set,
+algebraic independence of the chosen coordinates, and generation of the whole field.
+The name `GaussianRayAgreement` states no Gaussian, ray, or agreement. The namespace
+name `HeightBounds3` states no height bound here.
 -/
 
 import P.Vojta.S.SizedDerivationFrame

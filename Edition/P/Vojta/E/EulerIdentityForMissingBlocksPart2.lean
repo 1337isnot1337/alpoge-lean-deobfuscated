@@ -1,6 +1,9 @@
 /- Reading edition
-Applies the weighted Euler identity separately in each block to show that coordinates
-vanish in blocks containing no independent variable under the system hypotheses.
+Proves a weighted homogeneous identity in each block. The block Euler sum vanishes at a zero of the
+polynomial. A coordinate then vanishes when its block differs from every independent variable block,
+under the stage hypotheses.
+The namespace name `CenteredGaussianCombinations` and the statement name `IsCenteredGaussian` state
+no Gaussian, centering, or combination.
 -/
 
 module
@@ -30,13 +33,13 @@ theorem block_euler_sum_eq_zero {ι B F : Type} [Fintype ι] [DecidableEq B] [Fi
 
 theorem coordinate_zero_of_missing_block : IsCenteredGaussian := by
   intro S F _ x v hyp l hl
-  obtain ⟨hBetaSpec, hDetAux, -, -⟩ := hyp
+  obtain ⟨hRhoEvalZero, hDetNeZero, -, -⟩ := hyp
   set b := S.β l
   set y : S.ν → F := fun j => (Pi.single (S.β (.inr j)) 1 : S.B → ℕ) b • x (.inr j) with hy
   have hmul : (Matrix.of fun i j => aeval x (pderiv (.inr j) (S.ρ i))).mulVec y = 0 := by
     funext i
     obtain ⟨k, hk⟩ := S.homogeneous i
-    have e := block_euler_sum_eq_zero hk b (hBetaSpec i)
+    have e := block_euler_sum_eq_zero hk b (hRhoEvalZero i)
     rw [Fintype.sum_sum_type] at e
     have h0 : ∀ s, (Pi.single (S.β (.inl s)) 1 : S.B → ℕ) b = 0 := fun s =>
       Pi.single_eq_of_ne (Ne.symm (hl s)) _
@@ -45,7 +48,7 @@ theorem coordinate_zero_of_missing_block : IsCenteredGaussian := by
     rw [← e]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [mul_smul_comm, mul_comm]
-  have hy0 := Matrix.eq_zero_of_mulVec_eq_zero hDetAux hmul
+  have hy0 := Matrix.eq_zero_of_mulVec_eq_zero hDetNeZero hmul
   cases l with
   | inl s => exact absurd rfl (hl s)
   | inr j =>

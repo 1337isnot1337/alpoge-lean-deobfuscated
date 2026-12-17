@@ -1,6 +1,14 @@
 /- Reading edition
-Uses a relation modulo a submodule to combine separate divisibility conditions into
-divisibility by a product, with an explicit increase in the weight bound.
+Combines per-index weighted membership conditions into membership for the
+full product power. Assuming `v g` and `A g` have weight at most `1`, `c` is
+nonzero, the relation sum minus `C c` lies in `J`, `P` has weight at most `D`,
+and each per-index membership in the span and `J` supremum holds, proves the
+corresponding membership for the full product power with weight bound
+`D + Fintype.card τ * T * (1 + ∑ g, G g)`. Also proves private monotonicity,
+constant, product and multiplication lemmas for `weightAtMost`. Warning:
+despite its name, `pow_mem_weightAtMost_sup_of_relation` concludes membership
+of `P` in the displayed supremum, not membership of a power in
+`weightAtMost`.
 -/
 
 module
@@ -24,7 +32,7 @@ private theorem C_mem_weightAtMost {γ : ℝ} (hγ : 0 ≤ γ) (k : K) : (C k : 
   rw [Finset.mem_singleton.1 (support_monomial_subset ha)]
   simpa [indexWeight] using hγ
 
-private theorem prod_mem_weightAtMost6 {α : Type} (s : Finset α) (f : α → CoordPolynomial K dep) (γ : α → ℝ)
+private theorem prod_mem_weightAtMost {α : Type} (s : Finset α) (f : α → CoordPolynomial K dep) (γ : α → ℝ)
     (h : ∀ i ∈ s, f i ∈ weightAtMost p dep K 1 (γ i)) : ∏ i ∈ s, f i ∈ weightAtMost p dep K 1 (∑ i ∈ s, γ i) := by
   classical
   revert h
@@ -71,15 +79,15 @@ theorem pow_mem_weightAtMost_sup_of_relation {τ : Type} [Fintype τ] [Decidable
     refine Submodule.mem_sup_right ?_
     rw [← hPc]
     exact Submodule.mul_mem_mul   hCcMemJ (weightAtMost_mono8 p hDLeE (Submodule.smul_mem _ _ hP0))
-  obtain ⟨W, weightProduct⟩ : ∃ W : τ → CoordPolynomial K dep, W = fun g => ∏ g' ∈ Finset.univ.erase g, v g' ^ G g' := ⟨_, rfl⟩
+  obtain ⟨W, hWDef⟩ : ∃ W : τ → CoordPolynomial K dep, W = fun g => ∏ g' ∈ Finset.univ.erase g, v g' ^ G g' := ⟨_, rfl⟩
   obtain ⟨S, hSDef⟩ : ∃ S : CoordPolynomial K dep, S = ∑ g, A g * W g := ⟨_, rfl⟩
-  have hSubMemJ : S - C c ∈ J := by rw [hSDef, weightProduct]; exact hrel
+  have hSubMemJ : S - C c ∈ J := by rw [hSDef, hWDef]; exact hrel
   have hWMulEqProd : ∀ g, W g * v g ^ G g = ∏ g', v g' ^ G g' := by
-    intro g; rw [weightProduct]; exact Finset.prod_erase_mul _ _ (Finset.mem_univ g)
+    intro g; rw [hWDef]; exact Finset.prod_erase_mul _ _ (Finset.mem_univ g)
   have hW : ∀ g, W g ∈ weightAtMost p dep K 1 (L - 1) := by
     intro g
-    rw [weightProduct]
-    refine weightAtMost_mono8 p ?_ (prod_mem_weightAtMost6 p (Finset.univ.erase g) (fun g' => v g' ^ G g')
+    rw [hWDef]
+    refine weightAtMost_mono8 p ?_ (prod_mem_weightAtMost p (Finset.univ.erase g) (fun g' => v g' ^ G g')
       (fun g' => (G g' : ℝ) * 1) fun g' _ => pow_mem_weight_le (hWitness g') (G g'))
     simp only [mul_one]
     rw [hL, add_sub_cancel_left]
@@ -117,7 +125,7 @@ theorem pow_mem_weightAtMost_sup_of_relation {τ : Type} [Fintype τ] [Decidable
       exact_mod_cast h
     have hnLSplit : (n : ℝ) * L = T * L + Fᶜ.card * L := by rw [← hcard]; ring
     have hTMulOneLe : (T : ℝ) * 1 ≤ T * L := mul_le_mul_of_nonneg_left hOneLeL (Nat.cast_nonneg T)
-    have hQ := prod_mem_weightAtMost6 p Fᶜ (fun i => A (φ i) * W (φ i)) (fun _ => L) fun i _ => hAWWeight (φ i)
+    have hQ := prod_mem_weightAtMost p Fᶜ (fun i => A (φ i) * W (φ i)) (fun _ => L) fun i _ => hAWWeight (φ i)
     rw [Finset.sum_const, nsmul_eq_mul] at hQ
     rw [← Finset.prod_mul_prod_compl F, hProdFEqPow]
     obtain ⟨x, hx, y, hy, hxy⟩ := Submodule.mem_sup.1 (hP g)

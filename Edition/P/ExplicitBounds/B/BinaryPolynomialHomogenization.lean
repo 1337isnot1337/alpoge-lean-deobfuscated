@@ -1,6 +1,7 @@
 /- Reading edition
-Defines homogenization of a univariate polynomial in two variables and proves its
-homogeneity, evaluation formula, support correspondence, and coefficient height identity.
+Defines homogenization of a univariate polynomial to a stated degree in two variables.
+It proves homogeneity when the polynomial degree is at most that degree, evaluation
+at (1, t), the support correspondence, and the coefficient height sum identity.
 -/
 
 import P.ExplicitBounds.F.FunctionFieldModelReductionStatements

@@ -1,7 +1,6 @@
 /- Reading edition
-Bounds the number of basis coordinates by the scale parameter and proves that the
-cardinality of the spectator tuple space is at most the exponential of the threshold
-parameter.
+Proves `card_d_le_z`: `(Fintype.card E.w.D : ℝ) ≤ E.Z`. Proves `card_specTuple_le_exp_T`: if `k <
+F.r` and `E.Z ^ 10 ≤ E.sc.T`, then `Fintype.card (SpecTuple F k) ≤ Real.exp E.sc.T`.
 -/
 
 module

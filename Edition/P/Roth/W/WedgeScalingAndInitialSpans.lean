@@ -1,7 +1,9 @@
 /- Reading edition
 Proves how wedge vectors scale under coordinate multiples and matrix changes, develops
 spans of initial basis vectors with rigidity criteria, and bounds a logarithm sum from
-successive ratio estimates.
+successive ratio estimates. Also proves size estimates for an auxiliary constant
+expression. Warning: the `transformedFamily` theorem names concern spans of initial
+vectors. No transformed family appears.
 -/
 
 module
@@ -40,17 +42,17 @@ theorem wedgeVanishingSubspace_smul_forms {R k : ℕ} (L : Fin R → Fin n → K
     wedgeConstraintSpace (fun r => m r • L r) om = wedgeConstraintSpace L om := by
   have hc : ∀ J : Fin k → Fin R, (∏ a, m (J a)) ≠ 0 := fun J =>
     Finset.prod_ne_zero_iff.mpr fun a _ => hm (J a)
-  ext omega2
+  ext omegaVec
   show (∀ J : Fin k → Fin R, selectedRowMinors (fun r => m r • L r) J ⬝ᵥ om = 0 →
-      selectedRowMinors (fun r => m r • L r) J ⬝ᵥ omega2 = 0) ↔
-    ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ om = 0 → selectedRowMinors L J ⬝ᵥ omega2 = 0
+      selectedRowMinors (fun r => m r • L r) J ⬝ᵥ omegaVec = 0) ↔
+    ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ om = 0 → selectedRowMinors L J ⬝ᵥ omegaVec = 0
   simp only [selectedFormsWedge_smul, smul_dotProduct, smul_eq_mul, mul_eq_zero, hc, false_or]
 
 theorem wedgeVanishingSubspace_smul {R k : ℕ} (L : Fin R → Fin n → K) {c : K} (hc : c ≠ 0)
     (om : Fin (n.choose k) → K) : wedgeConstraintSpace L (c • om) = wedgeConstraintSpace L om := by
-  ext omega2
-  show (∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ (c • om) = 0 → selectedRowMinors L J ⬝ᵥ omega2 = 0) ↔
-    ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ om = 0 → selectedRowMinors L J ⬝ᵥ omega2 = 0
+  ext omegaVec
+  show (∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ (c • om) = 0 → selectedRowMinors L J ⬝ᵥ omegaVec = 0) ↔
+    ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ om = 0 → selectedRowMinors L J ⬝ᵥ omegaVec = 0
   simp only [dotProduct_smul, smul_eq_mul, mul_eq_zero, hc, false_or]
 
 theorem isRigid_of_wedgeVanishing {R s : ℕ} (L : Fin R → Fin n → K) {T : Submodule K (Fin n → K)}
@@ -116,7 +118,7 @@ theorem initialVectors_mem_transformedFamily (x : Fin n → Fin n → K) {k : �
   exact Submodule.subset_span (Set.mem_range_self a)
 
 theorem isRigid_transformedFamily {R : ℕ} (L : Fin R → Fin n → K) {x : Fin n → Fin n → K}
-    (hli : LinearIndependent K x) {k : ℕ} (hk : k < n) (hkPos4 : 1 ≤ k)
+    (hli : LinearIndependent K x) {k : ℕ} (hk : k < n) (hkPos : 1 ≤ k)
     (hE : wedgeConstraintSpace L (wedge2 (initialRows x k hk.le)) =
       Submodule.span K {wedge2 (initialRows x k hk.le)}) : ImportedIsRigid L (spanFirstVectors x k) := by
   have hfr := finrank_transformedFamily hli hk.le
@@ -129,30 +131,30 @@ theorem isRigid_transformedFamily {R : ℕ} (L : Fin R → Fin n → K) {x : Fin
     rw [h0, finrank_top, Module.finrank_fin_fun] at hfr
     omega
 
-theorem sum_log_le_of_gap_bound {n cutoff2 : ℕ} (lam : Fin n → ℝ) (hLamPos18 : ∀ j, 0 < lam j)
-    (hlm : Monotone lam) (hOneLeM14 : 1 ≤ cutoff2) (hMLeN2 : cutoff2 ≤ n) (hLastLe2 : ∀ h : cutoff2 - 1 < n, lam ⟨cutoff2 - 1, h⟩ ≤ 1)
+theorem sum_log_le_of_gap_bound {n cutoff : ℕ} (lam : Fin n → ℝ) (hLamPos : ∀ j, 0 < lam j)
+    (hlm : Monotone lam) (hOneLeCutoff : 1 ≤ cutoff) (hCutoffLeN : cutoff ≤ n) (hLastLe : ∀ h : cutoff - 1 < n, lam ⟨cutoff - 1, h⟩ ≤ 1)
     {q : ℝ} (hqNonneg : 0 ≤ q)
-    (hE : ∀ k (hk : k < n), cutoff2 ≤ k → Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) < q) :
+    (hE : ∀ k (hk : k < n), cutoff ≤ k → Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) < q) :
     ∑ j : Fin n, Real.log (lam j) ≤ q * ((n : ℝ) * ((n : ℝ) - 1) / 2) := by
   have hLogLamLe : ∀ j (hj : j < n), Real.log (lam ⟨j, hj⟩) ≤ (j : ℝ) * q := by
     intro j
     induction j with
     | zero =>
       intro hj
-      have h1 : lam ⟨0, hj⟩ ≤ 1 := (hlm (Fin.mk_le_mk.mpr (Nat.zero_le _))).trans (hLastLe2 (by omega))
-      simpa using Real.log_nonpos (hLamPos18 _).le h1
+      have h1 : lam ⟨0, hj⟩ ≤ 1 := (hlm (Fin.mk_le_mk.mpr (Nat.zero_le _))).trans (hLastLe (by omega))
+      simpa using Real.log_nonpos (hLamPos _).le h1
     | succ j ih =>
       intro hj
-      by_cases hjk : j + 1 < cutoff2
+      by_cases hjk : j + 1 < cutoff
       · have h1 : lam ⟨j + 1, hj⟩ ≤ 1 :=
-          (hlm (Fin.mk_le_mk.mpr (by omega))).trans (hLastLe2 (by omega))
-        have h2 := Real.log_nonpos (hLamPos18 _).le h1
+          (hlm (Fin.mk_le_mk.mpr (by omega))).trans (hLastLe (by omega))
+        have h2 := Real.log_nonpos (hLamPos _).le h1
         have h3 : 0 ≤ ((j + 1 : ℕ) : ℝ) * q := mul_nonneg (Nat.cast_nonneg _) hqNonneg
         linarith
       · push_neg at hjk
         have h1 := hE (j + 1) hj hjk
         have h2 := ih (by omega)
-        rw [Real.log_div (hLamPos18 _).ne' (hLamPos18 _).ne'] at h1
+        rw [Real.log_div (hLamPos _).ne' (hLamPos _).ne'] at h1
         have e : lam ⟨j + 1 - 1, by omega⟩ = lam ⟨j, by omega⟩ := rfl
         rw [e] at h1
         push_cast
@@ -173,52 +175,52 @@ theorem sum_log_le_of_gap_bound {n cutoff2 : ℕ} (lam : Fin n → ℝ) (hLamPos
   rw [h2] at h1
   linarith
 
-theorem auxiliary_constant_bounds (c₃ c7 cs3 exponent11 n R d t g : ℕ) (hn : 1 ≤ n) (hR : 1 ≤ R) {M : ℝ}
-    (hM : M = ((c₃ : ℝ) + c7 + exponent11 + 1) * ((cs3 : ℝ) + 1) * ((n : ℝ) + R + 1) * ((d : ℝ) + 1) *
+theorem auxiliary_constant_bounds (c₃ c7 cs exponent n R d t g : ℕ) (hn : 1 ≤ n) (hR : 1 ≤ R) {M : ℝ}
+    (hM : M = ((c₃ : ℝ) + c7 + exponent + 1) * ((cs : ℝ) + 1) * ((n : ℝ) + R + 1) * ((d : ℝ) + 1) *
       ((R : ℝ) ^ n + 1)) :
-    0 ≤ M ∧ (cs3 : ℝ) + 1 + R * (n + cs3 + exponent11) ≤ M ∧
+    0 ≤ M ∧ (cs : ℝ) + 1 + R * (n + cs + exponent) ≤ M ∧
       (g : ℝ) * M ≤ 8 * n ^ 2 * (t + 1) * M * (g + 1) ∧
-      2 * (n : ℝ) ^ 2 * ((t : ℝ) + 1) * ((c7 : ℝ) * ((cs3 : ℝ) + 1)) ≤
+      2 * (n : ℝ) ^ 2 * ((t : ℝ) + 1) * ((c7 : ℝ) * ((cs : ℝ) + 1)) ≤
         8 * n ^ 2 * (t + 1) * M * (g + 1) ∧
-      2 * ((t : ℝ) + 1) * ((n : ℝ) * (exponent11 + cs3 + 1) + (c₃ : ℝ) * ((cs3 : ℝ) + 1)) ≤
+      2 * ((t : ℝ) + 1) * ((n : ℝ) * (exponent + cs + 1) + (c₃ : ℝ) * ((cs : ℝ) + 1)) ≤
         8 * n ^ 2 * (t + 1) * M * (g + 1) := by
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hOneLeR : (1 : ℝ) ≤ R := by exact_mod_cast hR
   have hRLePow : (R : ℝ) ≤ (R : ℝ) ^ n := le_self_pow₀ hOneLeR (by omega)
   have h3 : (0 : ℝ) ≤ c₃ := Nat.cast_nonneg _
   have h7 : (0 : ℝ) ≤ c7 := Nat.cast_nonneg _
-  have hs : (0 : ℝ) ≤ cs3 := Nat.cast_nonneg _
-  have hp : (0 : ℝ) ≤ exponent11 := Nat.cast_nonneg _
+  have hs : (0 : ℝ) ≤ cs := Nat.cast_nonneg _
+  have hp : (0 : ℝ) ≤ exponent := Nat.cast_nonneg _
   have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg _
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have hOneLeProd : (1 : ℝ) ≤ ((n : ℝ) + R + 1) * ((d : ℝ) + 1) * ((R : ℝ) ^ n + 1) :=
     one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by linarith) (by linarith))
       (by linarith [pow_nonneg (Nat.cast_nonneg R : (0 : ℝ) ≤ R) n])
-  have hMEq : M = ((c₃ : ℝ) + c7 + exponent11 + 1) * ((cs3 : ℝ) + 1) *
+  have hMEq : M = ((c₃ : ℝ) + c7 + exponent + 1) * ((cs : ℝ) + 1) *
       (((n : ℝ) + R + 1) * ((d : ℝ) + 1) * ((R : ℝ) ^ n + 1)) := by
     rw [hM]
     ring
-  have f : ∀ a : ℝ, 0 ≤ a → a ≤ (c₃ : ℝ) + c7 + exponent11 + 1 → a * ((cs3 : ℝ) + 1) ≤ M := by
+  have f : ∀ a : ℝ, 0 ≤ a → a ≤ (c₃ : ℝ) + c7 + exponent + 1 → a * ((cs : ℝ) + 1) ≤ M := by
     intro a ha hab
-    have e2 : a * ((cs3 : ℝ) + 1) ≤ ((c₃ : ℝ) + c7 + exponent11 + 1) * ((cs3 : ℝ) + 1) :=
+    have e2 : a * ((cs : ℝ) + 1) ≤ ((c₃ : ℝ) + c7 + exponent + 1) * ((cs : ℝ) + 1) :=
       mul_le_mul_of_nonneg_right hab (by linarith)
-    have hProdLeM : ((c₃ : ℝ) + c7 + exponent11 + 1) * ((cs3 : ℝ) + 1) ≤ M := by
+    have hProdLeM : ((c₃ : ℝ) + c7 + exponent + 1) * ((cs : ℝ) + 1) ≤ M := by
       rw [hMEq]
       exact le_mul_of_one_le_right (by positivity) hOneLeProd
     linarith
-  have hC3LeM : ((c₃ : ℝ) + exponent11 + 1) * ((cs3 : ℝ) + 1) ≤ M := f _ (by positivity) (by linarith)
-  have hC7LeM : (c7 : ℝ) * ((cs3 : ℝ) + 1) ≤ M := f _ h7 (by linarith)
+  have hC3LeM : ((c₃ : ℝ) + exponent + 1) * ((cs : ℝ) + 1) ≤ M := f _ (by positivity) (by linarith)
+  have hC7LeM : (c7 : ℝ) * ((cs : ℝ) + 1) ≤ M := f _ h7 (by linarith)
   have hMNonneg : 0 ≤ M := le_trans (by positivity) hC3LeM
-  have hSizeLeM : (cs3 : ℝ) + 1 + R * (n + cs3 + exponent11) ≤ M := by
-    have e1 : 0 ≤ ((cs3 : ℝ) + 1) * ((exponent11 : ℝ) + 1) * ((n : ℝ) + R + 1) * ((R : ℝ) + 1) -
-        ((cs3 : ℝ) + 1 + R * (n + cs3 + exponent11)) := by
+  have hSizeLeM : (cs : ℝ) + 1 + R * (n + cs + exponent) ≤ M := by
+    have e1 : 0 ≤ ((cs : ℝ) + 1) * ((exponent : ℝ) + 1) * ((n : ℝ) + R + 1) * ((R : ℝ) + 1) -
+        ((cs : ℝ) + 1 + R * (n + cs + exponent)) := by
       ring_nf
       positivity
-    have g1 : ((exponent11 : ℝ) + 1) * ((cs3 : ℝ) + 1) * ((n : ℝ) + R + 1) ≤
-        ((c₃ : ℝ) + c7 + exponent11 + 1) * ((cs3 : ℝ) + 1) * ((n : ℝ) + R + 1) := by
-      have h1 : (0 : ℝ) ≤ ((cs3 : ℝ) + 1) * ((n : ℝ) + R + 1) := by positivity
-      have := mul_le_mul_of_nonneg_right (by linarith : (exponent11 : ℝ) + 1 ≤ (c₃ : ℝ) + c7 + exponent11 + 1) h1
+    have g1 : ((exponent : ℝ) + 1) * ((cs : ℝ) + 1) * ((n : ℝ) + R + 1) ≤
+        ((c₃ : ℝ) + c7 + exponent + 1) * ((cs : ℝ) + 1) * ((n : ℝ) + R + 1) := by
+      have h1 : (0 : ℝ) ≤ ((cs : ℝ) + 1) * ((n : ℝ) + R + 1) := by positivity
+      have := mul_le_mul_of_nonneg_right (by linarith : (exponent : ℝ) + 1 ≤ (c₃ : ℝ) + c7 + exponent + 1) h1
       linarith
     have g2 : ((R : ℝ) + 1) ≤ ((d : ℝ) + 1) * ((R : ℝ) ^ n + 1) := by
       have : (0 : ℝ) ≤ (d : ℝ) * ((R : ℝ) ^ n + 1) := by positivity
@@ -240,10 +242,10 @@ theorem auxiliary_constant_bounds (c₃ c7 cs3 exponent11 n R d t g : ℕ) (hn :
   · have e1 := mul_le_mul_of_nonneg_left hC7LeM
       (by positivity : (0 : ℝ) ≤ 2 * (n : ℝ) ^ 2 * ((t : ℝ) + 1))
     linarith
-  · have hLinearLe : (n : ℝ) * (exponent11 + cs3 + 1) + (c₃ : ℝ) * ((cs3 : ℝ) + 1) ≤
-        ((n : ℝ) + 1) * (((c₃ : ℝ) + exponent11 + 1) * ((cs3 : ℝ) + 1)) := by
-      have : 0 ≤ ((n : ℝ) + 1) * (((c₃ : ℝ) + exponent11 + 1) * ((cs3 : ℝ) + 1)) -
-          ((n : ℝ) * (exponent11 + cs3 + 1) + (c₃ : ℝ) * ((cs3 : ℝ) + 1)) := by
+  · have hLinearLe : (n : ℝ) * (exponent + cs + 1) + (c₃ : ℝ) * ((cs : ℝ) + 1) ≤
+        ((n : ℝ) + 1) * (((c₃ : ℝ) + exponent + 1) * ((cs : ℝ) + 1)) := by
+      have : 0 ≤ ((n : ℝ) + 1) * (((c₃ : ℝ) + exponent + 1) * ((cs : ℝ) + 1)) -
+          ((n : ℝ) * (exponent + cs + 1) + (c₃ : ℝ) * ((cs : ℝ) + 1)) := by
         ring_nf
         positivity
       linarith

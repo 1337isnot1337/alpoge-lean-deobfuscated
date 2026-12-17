@@ -1,7 +1,10 @@
 /- Reading edition
-Transports approximants across equal profiles while preserving their graded families and
-admissibility, and combines component approximation errors by summing their squares and
-taking the square root.
+Proves weight system bounds are preserved under monotone maps, bounds for an
+auxiliary band profile, and transport of cell families across equal profiles with
+structural data and approximation bounds preserved. It also combines component
+approximation errors by the square root of summed squares and gives the constant
+error and zero family cases. Warning: `within_bounds_map_of_monotone2` and `Setup2`
+carry archive suffixes.
 -/
 
 module

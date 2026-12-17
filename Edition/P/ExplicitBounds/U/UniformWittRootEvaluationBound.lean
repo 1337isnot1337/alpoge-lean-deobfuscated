@@ -1,7 +1,9 @@
 /- Reading edition
-Bounds the filtration degree of a common polynomial evaluation across roots after
-multiplication by a Frobenius power of the constant coefficient of a sum of root
-derivative product powers.
+Chooses an exponent and a filtration degree depending only on the numbers of roots and
+coordinates and on the weight bound. For every prime and field setup satisfying the stated
+root and evaluation hypotheses, a Frobenius power of the constant coefficient of a sum of
+root derivative product powers, times the common evaluation value, lies in the evaluated
+filtration at the chosen degree.
 -/
 
 import P.ExplicitBounds.W.WittWeightArithmeticAndEvaluation
@@ -108,7 +110,7 @@ theorem exists_uniform_root_filtration_bound (N M n k : ℕ) (hn : 0 < n) :
   obtain ⟨u₀, hu0Def⟩ : ∃ u₀ : Fin N → Ω, u₀ = fun i => (v i)⁻¹ := ⟨_, rfl⟩
   have hvu : v * u₀ = 1 := funext fun i => by
     simp only [Pi.mul_apply, Pi.one_apply, hu0Def]; exact mul_inv_cancel₀ (hvNe i)
-  have hWittLemma2 : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
+  have hGCoeffWeight : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
       (∀ l, wittWeightAtMost p K n F ((1 : ℕ) : ℝ) (wittDiagonal (x l))) →
         ∀ m, wittWeightAtMost p K n F ((1 : ℕ) : ℝ) ((g.map wittDiagonal).coeff m) := by
     intro ι F hF m
@@ -119,23 +121,23 @@ theorem exists_uniform_root_filtration_bound (N M n k : ℕ) (hn : 0 < n) :
     · rw [hm, show g.coeff N = 1 from hDegG ▸ hgm.coeff_natDegree, map_one]
       simpa using (witt_weight_at_most_zero_int_cast K n F 1).mono (Nat.cast_nonneg 1)
     · rw [coeff_eq_zero_of_natDegree_lt (hDegG ▸ hm), map_zero]; exact witt_weight_at_most_zero K n F _
-  have hWittLemma : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
+  have hDerivCoeffWeight : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
       (∀ l, wittWeightAtMost p K n F ((1 : ℕ) : ℝ) (wittDiagonal (x l))) →
         ∀ m, wittWeightAtMost p K n F ((1 : ℕ) : ℝ) (((derivative g).map wittDiagonal).coeff m) := by
     intro ι F hF m
     rw [← derivative_map, coeff_derivative]
     have h1 : wittWeightAtMost p K n F ((0 : ℕ) : ℝ) ((m : WittVector p (Fin N → Ω)) + 1) := by
       simpa using witt_weight_at_most_zero_int_cast K n F (m + 1)
-    simpa using (hWittLemma2 F hF (m + 1)).mul h1
+    simpa using (hGCoeffWeight F hF (m + 1)).mul h1
   have hMapDegreeLe : (g.map (wittDiagonal (N := N))).natDegree ≤ N := natDegree_map_le.trans hDegG.le
   have hMapDerivativeDegreeLe : ((derivative g).map (wittDiagonal (N := N))).natDegree ≤ N :=
     natDegree_map_le.trans ((natDegree_derivative_le g).trans (by rw [hDegG]; exact Nat.sub_le N 1))
-  have hWittLemma3 : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
+  have hDerivEvalWeight : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
       wittWeightAtMost p K n F ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) →
         (∀ l, wittWeightAtMost p K n F ((1 : ℕ) : ℝ) (wittDiagonal (x l))) →
         wittWeightAtMost p K n F ((N + 1) * 1 : ℕ)
           (((derivative g).map wittDiagonal).eval (WittVector.teichmuller p e)) :=
-    fun F hDegreeBound hF => wittWeightAtMost.eval _ (hWittLemma F hF) hDegreeBound hMapDerivativeDegreeLe
+    fun F hTeichEWeight hF => wittWeightAtMost.eval _ (hDerivCoeffWeight F hF) hTeichEWeight hMapDerivativeDegreeLe
   have hDerivEvalCoeffZero : (((derivative g).map wittDiagonal).eval (WittVector.teichmuller p e)).coeff 0 = d :=
     funext fun i => by
       rw [coeff_apply_eq_coeff_proj, witt_projection_eval_diagonal]
@@ -156,27 +158,27 @@ theorem exists_uniform_root_filtration_bound (N M n k : ℕ) (hn : 0 < n) :
   have hFTwoMapX : ∀ l, wittWeightAtMost p K n F₂ ((1 : ℕ) : ℝ) (wittDiagonal (x l)) :=
     fun l => gen F₂ (some (some l))
   have hv₁ : wittWeightAtMost p K n F₁ ((N + 2 : ℕ) : ℝ) (WittVector.teichmuller p v) := by
-    have h := ((hWittLemma3 F₁ hFOneTeichE hFOneMapX).mul hFOneTeichE).teichmuller_coeff_zero2
+    have h := ((hDerivEvalWeight F₁ hFOneTeichE hFOneMapX).mul hFOneTeichE).teichmuller_coeff_zero2
     rw [hΛ] at h
     exact h.mono (Nat.cast_le.2 (by omega))
   set derivEvalProd := ((derivative g).map wittDiagonal).eval (WittVector.teichmuller p e) *
     WittVector.teichmuller p u₀ with hIndicator
   have hI : wittWeightAtMost p K n F₂ ((N + 2 : ℕ) : ℝ) derivEvalProd :=
-    ((hWittLemma3 F₂ hFTwoTeichE hFTwoMapX).mul hFTwoTeichU).mono (Nat.cast_le.2 (by omega))
+    ((hDerivEvalWeight F₂ hFTwoTeichE hFTwoMapX).mul hFTwoTeichU).mono (Nat.cast_le.2 (by omega))
   have hI0 : derivEvalProd.coeff 0 = fun i => (e i)⁻¹ := by
     rw [hIndicator, WittVector.mul_coeff_zero, hDerivEvalCoeffZero, WittVector.teichmuller_coeff_zero]
     funext i
     simp only [Pi.mul_apply, hu0Def]
     rw [hvMul i, mul_inv, ← mul_assoc, mul_inv_cancel₀ (hdNeZero i), one_mul]
-  set epsWitt : WittVector p (Fin N → Ω) := WittVector.mk p fun j i => (ε i).coeff j with hEpsEq4
-  have hε0 : epsWitt.coeff 0 = e := by rw [hEpsEq4, WittVector.coeff_mk, he]
+  set epsWitt : WittVector p (Fin N → Ω) := WittVector.mk p fun j i => (ε i).coeff j with hEpsEq
+  have hε0 : epsWitt.coeff 0 = e := by rw [hEpsEq, WittVector.coeff_mk, he]
   have hDerivEpsCoeffZero : (((derivative g).map wittDiagonal).eval epsWitt).coeff 0 = d := funext fun i => by
-    rw [coeff_apply_eq_coeff_proj, witt_projection_eval_diagonal, hEpsEq4, witt_projection_mk_family, hd]
+    rw [coeff_apply_eq_coeff_proj, witt_projection_eval_diagonal, hEpsEq, witt_projection_mk_family, hd]
   have hFTwoEpsWitt : wittWeightAtMost p K n F₂ c₂ epsWitt := by
     refine hc₂ p K _ _ F₂ (g.map wittDiagonal) epsWitt (e * u₀) hMapDegreeLe
-      (fun m => (hWittLemma2 F₂ hFTwoMapX m).mono (by norm_num)) ?_ ?_ ?_ ?_
+      (fun m => (hGCoeffWeight F₂ hFTwoMapX m).mono (by norm_num)) ?_ ?_ ?_ ?_
     · refine witt_ext_of_projection_eq fun i => ?_
-      rw [witt_projection_eval_diagonal, hEpsEq4, witt_projection_mk_family, map_zero, hg, eval_prod]
+      rw [witt_projection_eval_diagonal, hEpsEq, witt_projection_mk_family, map_zero, hg, eval_prod]
       exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
     · rw [derivative_map, hDerivEpsCoeffZero]
       funext i
@@ -219,7 +221,7 @@ theorem exists_uniform_root_filtration_bound (N M n k : ℕ) (hn : 0 < n) :
         · exact witt_weight_at_most_zero K n F₂ _
     · refine witt_ext_of_projection_eq fun i => ?_
       rw [eval_add, eval_mul, eval_C, eval_X, eval_C]
-      simp only [map_add, map_mul, map_pow, map_neg, map_sum, map_zero, hEpsEq4, hZAux4, witt_projection_mk_family,
+      simp only [map_add, map_mul, map_pow, map_neg, map_sum, map_zero, hEpsEq, hZAux4, witt_projection_mk_family,
         witt_projection_diagonal]
       rw [hZ i w, add_neg_cancel]
     · simp only [derivative_add, derivative_C_mul_X, derivative_C, add_zero, eval_C]

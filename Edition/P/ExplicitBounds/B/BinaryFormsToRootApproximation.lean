@@ -1,7 +1,8 @@
 /- Reading edition
 Combines homogenization, squarefreeness, root bounds and polynomial difference estimates
 to derive rational approximation bounds for real algebraic roots from binary form
-estimates.
+estimates. Note: `hIndexWeightEq` is not an index-weight equality; it names two
+natDegree equalities, one for a mapped polynomial and one for the mapped `f`.
 -/
 
 import P.Roth.C.CoeffNormLowerBound
@@ -235,7 +236,7 @@ theorem eval_map_real_eq_support_sum (f : Polynomial ℤ) (z : ℝ) :
   rw [Polynomial.eval_map, Polynomial.eval₂_eq_sum, Polynomial.sum_def]
   simp
 
-theorem abs_root_le_coeff_norm {f : Polynomial ℤ} {d : ℕ} (hd : f.natDegree = d) (hdOne2 : 1 ≤ d) (hf : f ≠ 0)
+theorem abs_root_le_coeff_norm {f : Polynomial ℤ} {d : ℕ} (hd : f.natDegree = d) (hOneLeD : 1 ≤ d) (hf : f ≠ 0)
     (hL : 1 ≤ univariateCoeffL1Norm f) {α : ℝ} (hα : (f.map (Int.castRingHom ℝ)).eval α = 0) : |α| ≤ univariateCoeffL1Norm f := by
   by_cases h1 : |α| ≤ 1
   · linarith
@@ -332,7 +333,7 @@ theorem abs_eval_sub_eval_le {f : Polynomial ℤ} {d : ℕ} (hd : f.natDegree = 
         ring
 
 theorem root_bound_of_binary_form_bound {d : ℕ} {β C0 C1 A B : ℝ} (hd : 3 ≤ d) (hβ : 0 < β)
-    (hBetaLe10 : β ≤ d - Real.sqrt (2 * d)) (hCZeroNonneg2 : 0 ≤ C0) (hCOneNonneg3 : 0 ≤ C1)
+    (hBetaLeDSubSqrtTwoD : β ≤ d - Real.sqrt (2 * d)) (hCZeroNonneg : 0 ≤ C0) (hCOneNonneg : 0 ≤ C1)
     (hA : 4 * (d : ℝ) ≤ A * β) (hB : 4 * ((d : ℝ) + 1) ≤ B * β) (hF : HomogeneousFormValueBound d β C0 C1) :
     DysonApproximationBound d β (C0 + A + 4) (C1 + B) := by
   intro f hfd hirr α hα x y hy hLogBound28
@@ -355,7 +356,7 @@ theorem root_bound_of_binary_form_bound {d : ℕ} {β C0 C1 A B : ℝ} (hd : 3 �
   have hANonneg : 0 ≤ A := by nlinarith
   have hB0 : 0 ≤ B := by nlinarith
   have hLogYLower : 4 + A + B * Real.log (univariateCoeffL1Norm f) ≤ Real.log y := by
-    nlinarith [mul_nonneg hCOneNonneg3 hLogCoeffNormNonneg]
+    nlinarith [mul_nonneg hCOneNonneg hLogCoeffNormNonneg]
   have hy1 : (1 : ℝ) < y := by
     by_contra hc
     push_neg at hc
@@ -441,11 +442,11 @@ theorem root_bound_of_binary_form_bound {d : ℕ} {β C0 C1 A B : ℝ} (hd : 3 �
   exact lt_of_mul_lt_mul_right hfin hpos.le
 
 theorem binary_form_bounds_imply_root_bounds : HomogeneousBoundImpliesDyson := by
-  intro hR d hd β hβ hBetaLe10
-  obtain ⟨C0, C1, hF⟩ := hR d hd β hβ hBetaLe10
+  intro hR d hd β hβ hBetaLeDSubSqrtTwoD
+  obtain ⟨C0, C1, hF⟩ := hR d hd β hβ hBetaLeDSubSqrtTwoD
   have hBetaNeZero : β ≠ 0 := hβ.ne'
   refine ⟨max C0 0 + 4 * d / β + 4, max C1 0 + 4 * (d + 1) / β, ?_⟩
-  exact root_bound_of_binary_form_bound hd hβ hBetaLe10 (le_max_right _ _) (le_max_right _ _)
+  exact root_bound_of_binary_form_bound hd hβ hBetaLeDSubSqrtTwoD (le_max_right _ _) (le_max_right _ _)
     (le_of_eq (by field_simp)) (le_of_eq (by field_simp))
     (binary_form_bound_mono (le_max_left _ _) (le_max_left _ _) hF)
 

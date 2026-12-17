@@ -1,7 +1,9 @@
 /- Reading edition
-Uses lexicographic weights to show that upper triangular Witt substitutions scale a
-maximal coefficient by the product of diagonal entries raised to their respective slot
-degrees.
+Proves weighted leading monomial lemmas and uses lexicographic slot weights to compute the
+coefficient at a maximal slot degree monomial after an upper triangular Witt substitution: it scales
+by the product of diagonal entries raised to their slot degrees. The theorem name
+triangular_derivative_family_holds involves no derivative, and ratio_scalar_descends is the linear
+substitution. The namespace name FourPointHypotheses involves no four points.
 -/
 
 module
@@ -39,7 +41,7 @@ private lemma eq_single_of_mem_support_C_mul_X {c : R} {s : σ} {e : σ →₀ �
   rw [C_mul_X_eq_monomial] at he
   exact Finset.mem_singleton.1 (support_monomial_subset he)
 
-private lemma HasLeadingMonomial.weight_le_of_mem_support2 {γ : R} {e d : σ →₀ ℕ} {P : MvPolynomial σ R}
+private lemma HasLeadingMonomial.weight_le_of_mem_support {γ : R} {e d : σ →₀ ℕ} {P : MvPolynomial σ R}
     (hP : HasLeadingMonomial ω γ e P) (hd : d ∈ P.support) : Finsupp.weight ω d ≤ Finsupp.weight ω e := by
   classical
   have hsum : P = (P - monomial e γ) + monomial e γ := by ring
@@ -78,7 +80,7 @@ private lemma HasLeadingMonomial.mul [IsOrderedCancelAddMonoid M]
   rw [key, map_add]
   intro d hd
   rcases Finset.mem_union.1 (support_add hd) with h | h
-  · exact has_weight_below_mul_of_left ω hP (fun _ h' => hQ.weight_le_of_mem_support2 ω h') d h
+  · exact has_weight_below_mul_of_left ω hP (fun _ h' => hQ.weight_le_of_mem_support ω h') d h
   · exact has_weight_below_mul_of_right ω (fun _ h' => weight_le_of_mem_support_monomial ω h') hQ d h
 
 private lemma has_leading_monomial_one : HasLeadingMonomial ω (1 : R) 0 (1 : MvPolynomial σ R) := by
@@ -132,17 +134,17 @@ private lemma HasLeadingMonomial.coeff_of_weight_ge [DecidableEq σ] {γ : R} {d
 
 end Weighted
 
-private def lexSlotWeight2 (p n m : ℕ) (v : CoordIndex fun _ : Fin n => m + 1) : Lex (Fin n → ℕ) :=
+private def lexSlotWeight (p n m : ℕ) (v : CoordIndex fun _ : Fin n => m + 1) : Lex (Fin n → ℕ) :=
   toLex fun l => if v.1.1 = l then p ^ v.1.2 else 0
 
 private lemma lex_weight_eq_slot_degree (p n m : ℕ) (I : WittMultiIndex fun _ : Fin n => m + 1) :
-    Finsupp.weight (lexSlotWeight2 p n m) I = toLex (slotDegree p I) := by
-  rw [← toLex_ofLex (Finsupp.weight (lexSlotWeight2 p n m) I)]
+    Finsupp.weight (lexSlotWeight p n m) I = toLex (slotDegree p I) := by
+  rw [← toLex_ofLex (Finsupp.weight (lexSlotWeight p n m) I)]
   congr 1
   funext l
   simp only [slotDegree, Finsupp.weight_apply, Finsupp.sum]
-  change (∑ x ∈ I.support, I x • (ofLex (lexSlotWeight2 p n m x) : Fin n → ℕ)) l = _
-  simp [Finset.sum_apply, lexSlotWeight2]
+  change (∑ x ∈ I.support, I x • (ofLex (lexSlotWeight p n m x) : Fin n → ℕ)) l = _
+  simp [Finset.sum_apply, lexSlotWeight]
 
 private lemma prod_diagonal_pow_eq_prod_slot_degree (p m : ℕ) {n : ℕ} {S : Type} [CommRing S]
     (I : WittMultiIndex fun _ : Fin n => m + 1) (a : Fin n → Fin n → S) :
@@ -161,9 +163,9 @@ theorem triangular_derivative_family_holds : Basic2 := by
   intro p _ m n S _ P I a hI ha
   classical
   have hp : 0 < p := (Fact.out : p.Prime).pos
-  have hw : ∀ w, Finsupp.weight (lexSlotWeight2 p n m) (Finsupp.single w 1) = lexSlotWeight2 p n m w := by
+  have hw : ∀ w, Finsupp.weight (lexSlotWeight p n m) (Finsupp.single w 1) = lexSlotWeight p n m w := by
     intro w; simp [Finsupp.weight_apply]
-  have hX : ∀ v, HasLeadingMonomial (lexSlotWeight2 p n m) (a v.1.1 v.1.1 ^ p ^ v.1.2) (Finsupp.single v 1)
+  have hX : ∀ v, HasLeadingMonomial (lexSlotWeight p n m) (a v.1.1 v.1.1 ^ p ^ v.1.2) (Finsupp.single v 1)
       (ratio_scalar_descends p m a (X v)) := by
     intro v
     have hsplit : ratio_scalar_descends p m a (X v) - monomial (Finsupp.single v 1) (a v.1.1 v.1.1 ^ p ^ v.1.2) =
@@ -181,10 +183,10 @@ theorem triangular_derivative_family_holds : Basic2 := by
     · intro e he
       rw [eq_single_of_mem_support_C_mul_X he]
       refine lt_of_eq_of_lt (hw _) ?_
-      exact ⟨v.1.1, fun i hi => by simp [lexSlotWeight2, hi.ne', (hi.trans hgt).ne'],
-        by simp [lexSlotWeight2, hgt.ne', hp]⟩
+      exact ⟨v.1.1, fun i hi => by simp [lexSlotWeight, hi.ne', (hi.trans hgt).ne'],
+        by simp [lexSlotWeight, hgt.ne', hp]⟩
   have hle : ∀ d ∈ P.support,
-      Finsupp.weight (lexSlotWeight2 p n m) d ≤ Finsupp.weight (lexSlotWeight2 p n m) I := by
+      Finsupp.weight (lexSlotWeight p n m) d ≤ Finsupp.weight (lexSlotWeight p n m) I := by
     intro d hd
     rw [lex_weight_eq_slot_degree, lex_weight_eq_slot_degree]
     exact hI d hd

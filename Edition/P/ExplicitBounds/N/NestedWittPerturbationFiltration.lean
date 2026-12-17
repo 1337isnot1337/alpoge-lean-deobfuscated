@@ -1,7 +1,13 @@
 /- Reading edition
-Relates integer perturbation weights to normalized Witt index weights and constructs a
-monotone filtration controlling perturbation support and coefficient weights in nested
-polynomial rings.
+Defines a weight on Witt multi-indices, proves it is additive and vanishes at
+zero, and relates it to the index weight by an exact scaling formula and an
+inequality criterion. For triply nested coordinate polynomial rings, defines
+level subgroups by a coefficient weight bound together with vanishing of
+coefficients above the level. Proves membership for doubly constant
+polynomials, polynomials mapped in by the constant map, and constant multiples
+of variables, and packages the subgroups as a monotone filtration containing
+the algebra map image at level zero. Powers of a level zero element of any
+such filtration stay at level zero.
 -/
 
 import P.CoordinateModels.W.WittTaylorOperatorsAndTranslation

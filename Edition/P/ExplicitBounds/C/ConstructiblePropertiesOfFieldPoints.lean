@@ -1,7 +1,11 @@
 /- Reading edition
-Defines properties of field-valued points that are cut out by constructible sets of a
-prime spectrum, proving closure under logical connectives, substitution and finite
-quantifiers, and an elimination result via valuation rings.
+Defines properties of field valued points and when such a property is cut out by
+a constructible set of a prime spectrum. The definition tests the equivalence
+only on algebraically closed fields. Proves closure under equality, negation,
+conjunction, substitution, and finite quantification over variables. Then
+develops scaling vanishing, transfer along ring homomorphisms, and valuation
+ring specialization, ending with finitely many equations for projection
+vanishing with nonzero extension blocks.
 -/
 
 import Mathlib.RingTheory.Henselian

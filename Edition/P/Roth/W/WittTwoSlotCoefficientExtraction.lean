@@ -1,7 +1,11 @@
 /- Reading edition
-Defines coefficient extraction retaining two Witt slots and specifies weight bounds,
-signed minor identities, and evaluation formulas for coefficients of minimal complementary
-weight.
+Defines signed Witt cofactors, a split of two chosen coordinates into the coefficient
+ring, and extraction of a coefficient after that split. It states specifications only
+for polynomial combination weights, minor cofactor degree bounds and Frobenius
+substitution, derivative coefficients at minimal off pair weight, exact weight after
+extraction, and a minimal weight nonzero extracted coefficient. The name
+`wittSolutionFamily` holds a linear combination family. It is not proved to solve a
+system in this module.
 -/
 
 module

@@ -1,6 +1,7 @@
 /- Reading edition
-Proves upper and remainder estimates for grouping an integer prime-power exponent into
-blocks bounded by r² with parameter n ≤ r.
+Bounds the grouped exponent and a remainder term for integers n, r and v. If v ≤ r², the block count
+is one and the grouped exponent is v. Otherwise the block count is v / r and the grouped exponent is
+r. No prime occurs in the file. The shared name `groupedExponent2` is the block count.
 -/
 
 module

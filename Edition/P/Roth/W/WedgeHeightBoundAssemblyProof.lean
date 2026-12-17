@@ -1,6 +1,8 @@
 /- Reading edition
-Combines exponent, height, and auxiliary parameter estimates to establish the assembled
-wedge height bound specification for linear forms over a number field.
+Proves the initial wedge height bound from assumed height, matrix, exponent and auxiliary
+parameter inputs. The name `hSumEq16` also binds inequalities, not only a sum equality.
+The name `hIndexJ` binds both a subset cardinality fact and the defining equation for the
+scale `J`. The name `hWitness` states membership in the finite place set.
 -/
 
 module
@@ -18,7 +20,7 @@ open NumberField Matrix
 set_option maxHeartbeats 1600000 in
 theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
   intro cInd C₃ cExp hH hM hE hCB hDAux hUProp hWLe n R d s u hn K _ _ hd L h₁ hL hh₁ T fI fF hFApplied a b x lam
-    hBelowFind h S₀ hSZero hb hV k hk hOneLeK8 hGapLe hG
+    hMinimaData h S₀ hSZero hb hV k hk hOneLeK hGapLe hG
   classical
   set X := discriminantHeight K h₁ + S₀ with hX
   set gBound : ℝ := (wedgeHeightBoundConstant cInd C₃ cExp n R d s u : ℝ) with hGBound3
@@ -53,7 +55,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero n)
   have hRNonneg : (0 : ℝ) ≤ R := Nat.cast_nonneg _
   have hs0 : (0 : ℝ) ≤ s := Nat.cast_nonneg _
-  have hConstLeG2 : ((C₃ n R d : ℝ) + cExp n R d + 1) * ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) *
+  have hFullConstLeG : ((C₃ n R d : ℝ) + cExp n R d + 1) * ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) *
       ((n.factorial : ℝ) + 1) * ((s : ℝ) + 1) * (1 + auxConst) ≤ gBound := by
     have hsum : (auxConst : ℝ) ≤ ∑ j ∈ Finset.range n,
         (cInd (n.choose j) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u : ℝ) :=
@@ -81,7 +83,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
   have hP2 : 1 ≤ ((C₃ n R d : ℝ) + cExp n R d + 1) * ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) *
       ((n.factorial : ℝ) + 1) := one_le_mul_of_one_le_of_one_le hP1 (by linarith)
   have hFactAuxLeG : ((n.factorial : ℝ) + 1) * auxConst ≤ gBound := by
-    refine le_trans ?_ hConstLeG2
+    refine le_trans ?_ hFullConstLeG
     have e2 : 1 ≤ ((C₃ n R d : ℝ) + cExp n R d + 1) * ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) *
         ((s : ℝ) + 1) := one_le_mul_of_one_le_of_one_le hP1 hs1
     calc ((n.factorial : ℝ) + 1) * auxConst ≤ ((n.factorial : ℝ) + 1) * (1 + auxConst) :=
@@ -91,7 +93,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
       _ = _ := by ring
   have hConstLeG : ((C₃ n R d : ℝ) + cExp n R d + 1) * ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) *
       ((n.factorial : ℝ) + 1) ≤ gBound := by
-    refine le_trans ?_ hConstLeG2
+    refine le_trans ?_ hFullConstLeG
     have e2 : 1 ≤ ((s : ℝ) + 1) * (1 + auxConst) := one_le_mul_of_one_le_of_one_le hs1 (by linarith)
     calc ((C₃ n R d : ℝ) + cExp n R d + 1) * ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) *
           ((n.factorial : ℝ) + 1)
@@ -100,7 +102,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
           le_mul_of_one_le_right (by linarith) e2
       _ = _ := by ring
   have hFactorLeG : 2 * ((s : ℝ) + 1) * n.factorial * ((C₃ n R d : ℝ) + cExp n R d + 1) ≤ gBound := by
-    refine le_trans ?_ hConstLeG2
+    refine le_trans ?_ hFullConstLeG
     have t1 : 2 * (n.factorial : ℝ) ≤ ((n : ℝ) + 2) ^ 2 * ((d : ℝ) + 1) * ((n.factorial : ℝ) + 1) *
         (1 + auxConst) := by
       have a1 : (2 : ℝ) ≤ (d : ℝ) + 1 := by linarith
@@ -119,11 +121,11 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
   have hXLeH : X ≤ h := le_trans (le_mul_of_one_le_left (by linarith) hOneLeG) hGX
   have hhPos : 0 < h := by linarith
   have hnPos : 0 < n := by omega
-  have hmono : Monotone lam := hBelowFind.monotone3
-  have hx0 := (hBelowFind.2 ⟨0, hnPos⟩).1
+  have hmono : Monotone lam := hMinimaData.monotone3
+  have hx0 := (hMinimaData.2 ⟨0, hnPos⟩).1
   have hLamZeroLower := weighted_archimedean_sup_lower_bound hDAux hL hh₁ T fI fF hFApplied.1 b (h + S₀) hb (x ⟨0, hnPos⟩) hx0.1
-    (hBelowFind.1.ne_zero _)
-  rw [← (hBelowFind.2 ⟨0, hnPos⟩).2.1, hd] at hLamZeroLower
+    (hMinimaData.1.ne_zero _)
+  rw [← (hMinimaData.2 ⟨0, hnPos⟩).2.1, hd] at hLamZeroLower
   have hLowerPos : 0 < Real.exp (-(h + S₀)) *
       (((n.factorial : ℝ) * Real.exp (n * h₁)) ^ (d + 1))⁻¹ := by positivity
   have hLamZeroPos : 0 < lam ⟨0, hnPos⟩ := lt_of_lt_of_le hLowerPos hLamZeroLower
@@ -140,7 +142,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
   have hLogLamGeFirst : ∀ i, Real.log (lam ⟨0, hnPos⟩) ≤ Real.log (lam i) := fun i =>
     Real.log_le_log hLamZeroPos (hmono (Fin.le_iff_val_le_val.mpr (Nat.zero_le _)))
   set sumLogLam := ∑ i, Real.log (lam i) with hSumIdentity2
-  have hMk := hM n R d K hd L h₁ hL hh₁ T fI fF hFApplied a b x lam hBelowFind
+  have hMk := hM n R d K hd L h₁ hL hh₁ T fI fF hFApplied a b x lam hMinimaData
   rw [Real.log_prod (s := Finset.univ) (f := lam) (fun i _ => (hLamPos i).ne')] at hMk
   have hSumLogBound : (d : ℝ) * sumLogLam + placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI fF) a b ≤ C₃ n R d * discriminantHeight K h₁ :=
     (abs_le.mp hMk).2
@@ -154,14 +156,14 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
   have hGapLower : Real.log (placesNormProduct T) / d + h / ((s : ℝ) + 1) ≤ logGap := hGapLe
   have hDivLeGap : h / ((s : ℝ) + 1) ≤ logGap := by linarith [div_nonneg hLogPlacesNonneg hdNonneg]
   have hGapNonneg : 0 ≤ logGap := le_trans (div_nonneg hhPos.le (by positivity)) hDivLeGap
-  obtain ⟨g, π, hgMem, hgTriang, hMatrixNormBound⟩ := hE n R d K hd L h₁ hL hh₁ T fI fF hFApplied a b x lam hBelowFind
+  obtain ⟨g, π, hgMem, hgTriang, hMatrixNormBound⟩ := hE n R d K hd L h₁ hL hh₁ T fI fF hFApplied a b x lam hMinimaData
   have hgExpand : ∀ j, ∃ t : Fin n → K, (∀ i, j ≤ i → t i = 0) ∧ g j = x j + ∑ i, t i • x i :=
     fun j => by
       obtain ⟨t, -, htZero, hgEq⟩ := hgTriang j
       exact ⟨t, htZero, hgEq⟩
   have hStepK := wedge_initial_vectors_unitriangular hgExpand k hk.le
   obtain ⟨ξ, y, hXiNeZero, hXiYProp, hYCond, hXiYRel, hJAux⟩ :=
-    hWLe K n k hk g (linear_independent_of_unitriangular_change hBelowFind.1 hgExpand)
+    hWLe K n k hk g (linear_independent_of_unitriangular_change hMinimaData.1 hgExpand)
   have hp1 : 1 ≤ n - k := by omega
   have hkp : k + (n - k) = n := by omega
   have hgint : ∀ j i, IsIntegral ℤ (g j i) := fun j i => (hgMem j).1 i
@@ -204,7 +206,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
     intro w I c
     obtain ⟨J, hIndexJ, hJProp, hyc⟩ := hJAux c
     rw [hyc, ← (hCB K n (n - k) (selectedFormsMatrix L (fI w)) (selectedFormsMatrix L (fI w))).2.2]
-    have hDetBound10 := hDAux K w.1 (n - k)
+    have hDetBound := hDAux K w.1 (n - k)
       (Matrix.of fun a b' => (selectedFormsMatrix L (fI w) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (fixedCardSubsetEnumeration n (n - k) I a))
       (fun a => Real.exp (b w (fixedCardSubsetEnumeration n (n - k) I a)))
       (fun a => lam ((π w).symm (fixedCardSubsetEnumeration n (n - k) I a))) (fun b' => lam (J.orderEmbOfFin hIndexJ b'))
@@ -226,7 +228,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
         have e2 : ∏ i ∈ tailSet, lam i = ∏ a : Fin (n - k), lam ⟨k + a.val, by have := a.isLt; omega⟩ :=
           Finset.prod_image fun a _ b' _ hab => Fin.ext (by simpa using hab)
         have hc' : Finset.univ.image (fun a => (π w).symm (fixedCardSubsetEnumeration n (n - k) I a)) = tailSet := hc
-        have key := prod_mul_le_of_mem_before_tail hkp hOneLeK8 hp1 lam (fun i => (hLamPos i).le) hmono J hIndexJ
+        have key := prod_mul_le_of_mem_before_tail hkp hOneLeK hp1 lam (fun i => (hLamPos i).le) hmono J hIndexJ
           hJProp
         refine (min_le_right _ _).trans ?_
         rw [← e1, hc', e2, mul_div_assoc', le_div_iff₀ (hLamPos _)]
@@ -236,7 +238,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
     calc w (wedge2 (fun b' => selectedFormsMatrix L (fI w) *ᵥ g (J.orderEmbOfFin hIndexJ b')) I)
         = w.1 (Matrix.of fun a b' =>
             (selectedFormsMatrix L (fI w) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (fixedCardSubsetEnumeration n (n - k) I a)).det := rfl
-      _ ≤ _ := hDetBound10
+      _ ≤ _ := hDetBound
       _ ≤ extBound w I := by
         simp only [extBound]
         gcongr
@@ -326,7 +328,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
   have hAuxSumLe : ((n : ℝ) + 1) * S₀ + Real.log n.factorial + n * (cExp n R d * discriminantHeight K h₁) +
       C₃ n R d * discriminantHeight K h₁ + k * ((d : ℝ) + 1) * (Real.log n.factorial + n * h₁) ≤ h := by
     have r1 : (n : ℝ) * h₁ ≤ n * X := mul_le_mul_of_nonneg_left hh1LeX (Nat.cast_nonneg _)
-    have hFactLe2 : (n.factorial : ℝ) ≤ n.factorial * X := le_mul_of_one_le_right (by positivity) hX1
+    have hFactLe : (n.factorial : ℝ) ≤ n.factorial * X := le_mul_of_one_le_right (by positivity) hX1
     have hFactTermLeX : Real.log n.factorial + n * h₁ ≤ (n.factorial + n) * X := by linarith
     have hA : 0 ≤ Real.log n.factorial + n * h₁ := by
       have := mul_nonneg (Nat.cast_nonneg n : (0 : ℝ) ≤ n) hh₁
@@ -340,7 +342,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
     have hExpScaleLeX : (n : ℝ) * (cExp n R d * discriminantHeight K h₁) ≤ n * (cExp n R d * X) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hScaleLeX hcExpNonneg) (Nat.cast_nonneg _)
     have hC3ScaleLeX : (C₃ n R d : ℝ) * discriminantHeight K h₁ ≤ C₃ n R d * X := mul_le_mul_of_nonneg_left hScaleLeX hC3Nonneg
-    have hScaledLe2 : ((n : ℝ) + 1) * S₀ ≤ ((n : ℝ) + 1) * X := mul_le_mul_of_nonneg_left hS0LeX (by positivity)
+    have hScaledLe : ((n : ℝ) + 1) * S₀ ≤ ((n : ℝ) + 1) * X := mul_le_mul_of_nonneg_left hS0LeX (by positivity)
     have hCoeffSumLe : (((n : ℝ) + 1) + n.factorial + n * cExp n R d + C₃ n R d +
         n * ((d : ℝ) + 1) * (n.factorial + n)) * X ≤ gBound * X :=
       mul_le_mul_of_nonneg_right (hConstIneq.trans hConstLeG) (by linarith)
@@ -350,7 +352,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
     rw [hLogExtBoundEq]
     have e2 : ((n - k : ℕ) : ℝ) * (cExp n R d * discriminantHeight K h₁) ≤ n * (cExp n R d * discriminantHeight K h₁) :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.sub_le n k) hCs
-    have hMulLe34 : (k : ℝ) * (-(Real.log (lam ⟨0, hnPos⟩))) ≤
+    have hMulLe : (k : ℝ) * (-(Real.log (lam ⟨0, hnPos⟩))) ≤
         k * ((h + S₀) + ((d : ℝ) + 1) * (Real.log n.factorial + n * h₁)) :=
       mul_le_mul_of_nonneg_left (by linarith) hkNonneg
     linarith [hSumBLe w I, hSumLogLamSubLe w I, hLogFNonpos w I]
@@ -429,7 +431,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
       le_trans (mul_le_mul_of_nonneg_left e2 hChooseNonneg) e1
     have hChooseSubLe : (n.choose (n - k) : ℝ) * ((n - k : ℕ) : ℝ) ≤ n.factorial :=
       le_trans (mul_le_mul_of_nonneg_left hSumEq16 hChooseNonneg) e1
-    have hMulLe34 : (n.choose (n - k) : ℝ) * ((n - k : ℕ) : ℝ) * (cExp n R d * discriminantHeight K h₁) ≤
+    have hMulLe : (n.choose (n - k) : ℝ) * ((n - k : ℕ) : ℝ) * (cExp n R d * discriminantHeight K h₁) ≤
         n.factorial * (cExp n R d * discriminantHeight K h₁) := mul_le_mul_of_nonneg_right hChooseSubLe hCs
     linarith
   have hPredChooseLe : ((n - 1).choose (n - k - 1) : ℝ) ≤ n.factorial := by
@@ -514,14 +516,14 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
     obtain ⟨J, hIndexJ, -, hyc⟩ := hJAux c'
     change v ((exteriorPowerMatrix (n - k) (selectedFormsMatrix L (fF v)) *ᵥ y c') I) ≤ _
     rw [hyc, ← (hCB K n (n - k) (selectedFormsMatrix L (fF v)) (selectedFormsMatrix L (fF v))).2.2]
-    have hDetBound10 := hUProp K v.1 (fun p q => FinitePlace.add_le v p q) (n - k)
+    have hDetBound := hUProp K v.1 (fun p q => FinitePlace.add_le v p q) (n - k)
       (Matrix.of fun i b' => (selectedFormsMatrix L (fF v) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (fixedCardSubsetEnumeration n (n - k) I i))
       (fun i => placeNorm2 v ^ (-(a v (fixedCardSubsetEnumeration n (n - k) I i) : ℤ)))
       (fun i b' => (hgMem (J.orderEmbOfFin hIndexJ b')).2 v hWitness _)
     calc v (wedge2 (fun b' => selectedFormsMatrix L (fF v) *ᵥ g (J.orderEmbOfFin hIndexJ b')) I)
         = v.1 (Matrix.of fun i b' =>
             (selectedFormsMatrix L (fF v) *ᵥ g (J.orderEmbOfFin hIndexJ b')) (fixedCardSubsetEnumeration n (n - k) I i)).det := rfl
-      _ ≤ _ := hDetBound10
+      _ ≤ _ := hDetBound
       _ = ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a' v I)⁻¹ := by
         simp only [placeNorm2, _root_.zpow_neg, _root_.zpow_natCast, a']
         rw [Finset.prod_inv_distrib, Finset.prod_pow_eq_pow_sum]
@@ -543,7 +545,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
     have hnLeFact : (n : ℝ) ≤ n.factorial := by exact_mod_cast Nat.self_le_factorial n
     have hExtScaleLe : matrixDiscriminantHeight (integralCompoundMatrixFamily L hLIntegral (n - k)) ≤ 2 * ((n.factorial : ℝ) + 1) * X := by
       unfold matrixDiscriminantHeight
-      have hFactLe2 : (n.factorial : ℝ) ≤ n.factorial * X := le_mul_of_one_le_right (by positivity) hX1
+      have hFactLe : (n.factorial : ℝ) ≤ n.factorial * X := le_mul_of_one_le_right (by positivity) hX1
       have hnXLeFactX : (n : ℝ) * X ≤ n.factorial * X := mul_le_mul_of_nonneg_right hnLeFact (by linarith)
       have hDiscrLeX : 1 + Real.log |(discr K : ℝ)| ≤ X := by
         simp only [hX, discriminantHeight]
@@ -562,7 +564,7 @@ theorem wedge_height_bound_assembly2 : InitialWedgeHeightFromHypotheses := by
             have : (2 : ℝ) ≤ n := by exact_mod_cast hn
             linarith
           exact mul_le_mul_of_nonneg_right this hhPos.le
-  have hres := hH (n.choose (n - k)) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u (two_le_choose_sub hk hOneLeK8)
+  have hres := hH (n.choose (n - k)) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u (two_le_choose_sub hk hOneLeK)
     K hd (integralCompoundMatrixFamily L hLIntegral (n - k)) (compound_matrix_family_det_ne_zero L hLIntegral (n - k)) T
     (fun w => finFunctionFinEquiv (fI w)) (fun v => finFunctionFinEquiv (fF v)) y' hYCond c a' J hc1
     (fun w I c' => by

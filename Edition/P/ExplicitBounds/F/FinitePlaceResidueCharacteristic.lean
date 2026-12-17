@@ -1,7 +1,9 @@
 /- Reading edition
-Defines the residue characteristic of a finite place, proves it is a prime dividing the
-absolute norm, and computes place values of natural numbers through norms and ramification
-indices.
+Defines the residue characteristic of a finite place and proves it is a prime dividing the
+absolute norm. Place values of natural numbers are computed through norms and ramification
+indices. The final package also bounds the place value at the residue prime, gives value one
+at other primes, and bounds a sum of logarithms of place values. In that package `hNonzero`
+states that another prime differs from the residue prime, not that a quantity is nonzero.
 -/
 
 import Mathlib.NumberTheory.Height.NumberField

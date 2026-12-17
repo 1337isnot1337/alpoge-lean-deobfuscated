@@ -1,6 +1,9 @@
 /- Reading edition
-Uses universal Witt variables, compatibility with algebra maps and truncation to obtain a
-bounded weight evaluation identity when the monic equation is X.
+For the trivial chart, where the monic equation is the variable, constructs a bounded
+weight coordinate polynomial. Its evaluation identity carries the beta coefficient to a
+prime power. The construction localizes away from the constant coefficient polynomial of
+the denominator, with a separate zero case. Universal Witt variables, algebra map
+compatibility, and truncation carry the identity to each specialization.
 -/
 
 import P.ExplicitBounds.W.WittFiltrationAndChartReductionStatements
@@ -123,7 +126,7 @@ private theorem truncate_mv_eval_eq_map_universal_eval {γ ι : Type} (n : ℕ)
 theorem witt_coordinate_polynomial_construction : trivialChartDescentStatement := by
   intro γ σ ν ζ φ 𝒜 p _ n c f Q₀ k hn hW H
   classical
-  obtain ⟨witnessD, hdU⟩ : ∃ d : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n),
+  obtain ⟨denomPoly, hdU⟩ : ∃ d : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n),
       (evalParamsAndVars (fun g => WittVector.map
           (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
               σ ⊕ ν => n)) (c g))
@@ -131,54 +134,54 @@ theorem witt_coordinate_polynomial_construction : trivialChartDescentStatement :
   have hD0 (S : Type) [CommRing S] [Algebra (PrimeCoordinates.PrimeFieldClosure p) S] (x : CoordinateFamily p (σ ⊕ ν) S) :
       (evalParamsAndVars
           (fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S) (c g)) x 𝒜.D).coeff 0 =
-        ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) x witnessD := by
+        ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) x denomPoly := by
     rw [truncate_eq_iff_coeff_eq.1 (truncate_mv_eval_eq_map_universal_eval n c x 𝒜.D) 0 hn, WittVector.map_coeff, hdU]
     rfl
-  by_cases h0 : witnessD = 0
+  by_cases h0 : denomPoly = 0
   · refine ⟨0, Submodule.zero_mem _, fun S _ _ _ x Θ β Z hD => absurd ?_ hD⟩
     rw [hD0 S x, h0, map_zero]
   have hPowersLe := powers_le_nonZeroDivisors_of_noZeroDivisors h0
-  have : IsDomain (Localization.Away witnessD) := IsLocalization.isDomain_localization hPowersLe
-  have : CharP (Localization.Away witnessD) p :=
-    charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away witnessD)).injective p
+  have : IsDomain (Localization.Away denomPoly) := IsLocalization.isDomain_localization hPowersLe
+  have : CharP (Localization.Away denomPoly) p :=
+    charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away denomPoly)).injective p
   let i₀ := IsScalarTower.toAlgHom (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial
       (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ ⊕ ν => n)
-    (Localization.Away witnessD)
+    (Localization.Away denomPoly)
   have hi₀ : Function.Injective i₀ := by
     simpa [i₀, IsScalarTower.coe_toAlgHom'] using
-      IsLocalization.injective (Localization.Away witnessD) hPowersLe
-  let x₀ : CoordinateFamily p (σ ⊕ ν) (Localization.Away witnessD) :=
+      IsLocalization.injective (Localization.Away denomPoly) hPowersLe
+  let x₀ : CoordinateFamily p (σ ⊕ ν) (Localization.Away denomPoly) :=
     CoordinateFamily.map (i₀ : _ →+* _) (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p))
-  let c₀ := fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away witnessD)) (c g)
-  have hCoeffZero2 : (evalParamsAndVars c₀ x₀ 𝒜.D).coeff 0 = i₀ witnessD := by
+  let c₀ := fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away denomPoly)) (c g)
+  have hCoeffZero : (evalParamsAndVars c₀ x₀ 𝒜.D).coeff 0 = i₀ denomPoly := by
     have e := congrArg (WittVector.coeff · 0)
       (witt_map_mv_eval_algebra_map i₀ c (wittVariables p (fun _ : σ ⊕ ν => n) (PrimeCoordinates.PrimeFieldClosure p)) 𝒜.D)
     simp only [WittVector.map_coeff, hdU] at e
     exact e.symm
-  have hu : IsUnit (i₀ witnessD) := IsLocalization.Away.algebraMap_isUnit (S := Localization.Away witnessD) witnessD
+  have hu : IsUnit (i₀ denomPoly) := IsLocalization.Away.algebraMap_isUnit (S := Localization.Away denomPoly) denomPoly
   let u := WittVector.mkUnit (a := hu.unit) (A := evalParamsAndVars c₀ x₀ 𝒜.D)
-    (by rw [hCoeffZero2, IsUnit.unit_spec])
-  have hu' : (u : WittVector p (Localization.Away witnessD)) = evalParamsAndVars c₀ x₀ 𝒜.D :=
+    (by rw [hCoeffZero, IsUnit.unit_spec])
+  have hu' : (u : WittVector p (Localization.Away denomPoly)) = evalParamsAndVars c₀ x₀ 𝒜.D :=
     WittVector.coe_mkUnit _
-  let Z₀ : CoordinateFamily p ζ (Localization.Away witnessD) := fun i =>
+  let Z₀ : CoordinateFamily p ζ (Localization.Away denomPoly) := fun i =>
     ↑u⁻¹ * evalParamsAndVars c₀ x₀ ((𝒜.z f i).coeff 0)
-  let β₀ : WittVector p (Localization.Away witnessD) :=
+  let β₀ : WittVector p (Localization.Away denomPoly) :=
     ↑u⁻¹ * evalParamsAndVars c₀ x₀ ((𝒜.β f).coeff 0)
   have hMulZ (i : ζ) : evalParamsAndVars c₀ x₀ 𝒜.D * Z₀ i = evalParamsAndVars c₀ x₀ ((𝒜.z f i).coeff 0) :=
       by
     rw [← hu', Units.mul_inv_cancel_left]
   have hβ₀ : evalParamsAndVars c₀ x₀ 𝒜.D * β₀ = evalParamsAndVars c₀ x₀ ((𝒜.β f).coeff 0) := by
     rw [← hu', Units.mul_inv_cancel_left]
-  let Ω₀ := AlgebraicClosure (FractionRing (Localization.Away witnessD))
-  let ι₀ : Localization.Away witnessD →+* Ω₀ :=
-    (algebraMap (FractionRing (Localization.Away witnessD)) Ω₀).comp
-      (algebraMap (Localization.Away witnessD) (FractionRing (Localization.Away witnessD)))
+  let Ω₀ := AlgebraicClosure (FractionRing (Localization.Away denomPoly))
+  let ι₀ : Localization.Away denomPoly →+* Ω₀ :=
+    (algebraMap (FractionRing (Localization.Away denomPoly)) Ω₀).comp
+      (algebraMap (Localization.Away denomPoly) (FractionRing (Localization.Away denomPoly)))
   have hInjective : Function.Injective ι₀ :=
-    (algebraMap (FractionRing (Localization.Away witnessD)) Ω₀).injective.comp
-      (IsFractionRing.injective (Localization.Away witnessD) (FractionRing (Localization.Away witnessD)))
+    (algebraMap (FractionRing (Localization.Away denomPoly)) Ω₀).injective.comp
+      (IsFractionRing.injective (Localization.Away denomPoly) (FractionRing (Localization.Away denomPoly)))
   let alg : Algebra (PrimeCoordinates.PrimeFieldClosure p) Ω₀ :=
-    (ι₀.comp (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away witnessD))).toAlgebra
-  let j₀ : Localization.Away witnessD →ₐ[PrimeCoordinates.PrimeFieldClosure p] Ω₀ :=
+    (ι₀.comp (algebraMap (PrimeCoordinates.PrimeFieldClosure p) (Localization.Away denomPoly))).toAlgebra
+  let j₀ : Localization.Away denomPoly →ₐ[PrimeCoordinates.PrimeFieldClosure p] Ω₀ :=
     { ι₀ with commutes' := fun _ => rfl }
   have hEvalMap (P) : evalParamsAndVars (fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) Ω₀) (c g))
       (CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀) P =
@@ -196,7 +199,7 @@ theorem witt_coordinate_polynomial_construction : trivialChartDescentStatement :
     fun a b hab => hi₀ (hInjective ((hEvalEq a).symm.trans (hab.trans (hEvalEq b))))
   have hEvalD : (evalParamsAndVars (fun g => WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) Ω₀) (c g))
       (CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀) 𝒜.D).coeff 0 ≠ 0 := by
-    rw [hEvalMap, WittVector.map_coeff, hCoeffZero2]
+    rw [hEvalMap, WittVector.map_coeff, hCoeffZero]
     exact fun h => hu.ne_zero (hInjective (h.trans (map_zero ι₀).symm))
   obtain ⟨y, hy, hQ⟩ := @H Ω₀ _ _ alg (CoordinateFamily.map (j₀ : _ →+* Ω₀) x₀)
     (WittVector.map (j₀ : _ →+* Ω₀) β₀) (CoordinateFamily.map (j₀ : _ →+* Ω₀) Z₀) hinj hEvalD
@@ -215,14 +218,14 @@ theorem witt_coordinate_polynomial_construction : trivialChartDescentStatement :
   subst hFirstCond
   have : CharP S p := charP_of_injective_algebraMap (algebraMap (PrimeCoordinates.PrimeFieldClosure p) S).injective p
   let evalX := ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : σ ⊕ ν => n) x
-  have hφ : evalX witnessD ≠ 0 := fun h => hD ((hD0 S x).trans h)
-  let ψ : Localization.Away witnessD →+* S :=
-    IsLocalization.lift (M := Submonoid.powers witnessD) (g := (evalX : _ →+* S)) fun t => by
+  have hφ : evalX denomPoly ≠ 0 := fun h => hD ((hD0 S x).trans h)
+  let ψ : Localization.Away denomPoly →+* S :=
+    IsLocalization.lift (M := Submonoid.powers denomPoly) (g := (evalX : _ →+* S)) fun t => by
       obtain ⟨m, hm⟩ := (Submonoid.mem_powers_iff _ _).1 t.2
       rw [← hm, map_pow]
       exact (Ne.isUnit hφ).pow m
-  have hψ (a) : ψ (algebraMap _ (Localization.Away witnessD) a) = evalX a := IsLocalization.lift_eq _ a
-  let liftHom : Localization.Away witnessD →ₐ[PrimeCoordinates.PrimeFieldClosure p] S :=
+  have hψ (a) : ψ (algebraMap _ (Localization.Away denomPoly) a) = evalX a := IsLocalization.lift_eq _ a
+  let liftHom : Localization.Away denomPoly →ₐ[PrimeCoordinates.PrimeFieldClosure p] S :=
     { ψ with
       commutes' := fun r => by
         change ψ (algebraMap _ _ r) = _

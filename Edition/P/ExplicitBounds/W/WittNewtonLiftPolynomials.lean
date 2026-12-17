@@ -1,7 +1,17 @@
 /- Reading edition
-Constructs polynomials expressing higher Witt coordinates of solutions to square
-polynomial systems over Witt vectors, using the reduced Jacobian determinant, its
-adjugate, preimage choices and degree bounds on Newton iterates.
+Proves `newton_lift_polynomials_exist`, of type
+`boundedWittJacobianInversion`: it constructs lift polynomials `η` with
+support and total-degree bounds such that, for an arbitrary coordinate family,
+the `(reducedJacobian p f).det ^ (2 * Construction6.chartLevelWeight p v)`
+multiple of a higher Witt coordinate equals `η` evaluated at the corresponding
+higher coefficients of the substituted system.
+`newtonSolution_cleared_degree_le` gives three weighted-filtration memberships
+for Newton solutions, and `cleared_newton_solution_spec` is the resulting
+cleared identity. The construction clears denominators using powers of the
+reduced Jacobian determinant, uses its adjugate in inverse-Jacobian bounds,
+and chooses coefficient preimages with `pre`.
+Warning: despite its name, `newtonSolution_cleared_degree_le` states
+filtration memberships, not a direct total-degree inequality.
 -/
 
 import P.ExplicitBounds.P.PolynomialFiltrationConstructions
@@ -17,7 +27,7 @@ open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials
   ProjectiveEstimates.WittDegree.DegreeBounds2
 open ProjectiveEstimates.OrderedLevels.FiltrationTools
 
-section Preliminaries9
+section Preliminaries
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {s : ℕ}
 
@@ -51,7 +61,7 @@ private theorem pre_zero {R F : Type} [CommRing R] [CommRing F] [Algebra R F]
     (hinj : Function.Injective (algebraMap R F)) : pre (0 : F) = (0 : R) :=
   hinj (by rw [algebraMap_pre ⟨0, map_zero _⟩, map_zero])
 
-end Preliminaries9
+end Preliminaries
 
 section Bounds
 
@@ -82,13 +92,13 @@ private theorem newtonSolution_cleared_degree_le {t g : ℕ}
   set Δ := (reducedJacobian p f).det with hDeltaDef2
   set d : F := algebraMap R F Δ with hd
   have hinj : Function.Injective (algebraMap R F) := IsFractionRing.injective R F
-  have hDNeZero : d ≠ 0 := fun h => hΔ (hinj (by rw [← hd, h, map_zero]))
+  have hdNeZero : d ≠ 0 := fun h => hΔ (hinj (by rw [← hd, h, map_zero]))
   have : CharP (Construction6.WittChartPoly F (t + 1) m) p :=
     charP_of_injective_algebraMap (algebraMap K (Construction6.WittChartPoly F (t + 1) m)).injective p
   set S := Construction6.WittChartPoly F (t + 1) m with hS
   have hAlgebraMapEqC : ∀ r : K, algebraMap K S r = C (algebraMap K F r) := fun r => by
     rw [MvPolynomial.algebraMap_apply]
-  have hMemOfNonneg : ∀ {x : ℤ} (r : F), 0 ≤ x → r ∈ (trivialFiltration F).F x := fun r hx h => absurd h (by omega)
+  have hMemOfLevelNonneg : ∀ {x : ℤ} (r : F), 0 ≤ x → r ∈ (trivialFiltration F).F x := fun r hx h => absurd h (by omega)
   have hadj : ∀ i l, ((reducedJacobian p f).adjugate i l).totalDegree ≤ t * g := fun i l => by
     simpa using adjugate_totalDegree_le (reducedJacobian p f) (jacobian_entry_totalDegree_le f hf) i l
   have hinv : ∀ k i l, inverseJacobianPower p f k i l * d ^ p ^ (k + 1) =
@@ -96,7 +106,7 @@ private theorem newtonSolution_cleared_degree_le {t g : ℕ}
     rw [inverseJacobianPower, map_pow, ← mul_pow]
     congr 1
     change (d⁻¹ * _) * d = _
-    rw [mul_comm, ← mul_assoc, mul_inv_cancel₀ hDNeZero, one_mul]
+    rw [mul_comm, ← mul_assoc, mul_inv_cancel₀ hdNeZero, one_mul]
   have hYX : ∀ k (l : Fin (t + 1)) (hk : k < m), coordinateVariable (F := F) m k l = X (l, ⟨k, hk⟩) :=
     fun k l hk => by simp only [coordinateVariable, hk, dite_true]
   have hIntPowPos : ∀ k : ℕ, (0 : ℤ) < (p : ℤ) ^ (k + 1) := fun k => by
@@ -112,9 +122,9 @@ private theorem newtonSolution_cleared_degree_le {t g : ℕ}
   have hOneMulPowCast : ∀ k : ℕ, ((1 : ℕ) : ℤ) * (p : ℤ) ^ (k + 1) = ((p ^ (k + 1) : ℕ) : ℤ) := fun k => by
     push_cast; ring
   refine ⟨newtonSolution_mem_filtration (F := F) p f g hf m _ (weighted_polynomial_filtration_mono (trivialFiltration_monotone F) _ _)
-    (fun r => by rw [hAlgebraMapEqC]; exact C_mem_coeffwiseFiltration _ _ (hMemOfNonneg _ le_rfl)) 0 1 0 0
-    (fun l => C_mem_coeffwiseFiltration _ _ (hMemOfNonneg _ le_rfl))
-    (fun k i l => C_mem_coeffwiseFiltration _ _ (hMemOfNonneg _ (by simp)))
+    (fun r => by rw [hAlgebraMapEqC]; exact C_mem_coeffwiseFiltration _ _ (hMemOfLevelNonneg _ le_rfl)) 0 1 0 0
+    (fun l => C_mem_coeffwiseFiltration _ _ (hMemOfLevelNonneg _ le_rfl))
+    (fun k i l => C_mem_coeffwiseFiltration _ _ (hMemOfLevelNonneg _ (by simp)))
     (fun k l hk => by
       rw [hYX k l hk]
       convert X_mem_coeffwiseFiltration (trivialFiltration F) (Construction6.chartLevelWeight p) 1 (l, ⟨k, hk⟩) using 2
@@ -170,7 +180,7 @@ private theorem newtonSolution_cleared_degree_le {t g : ℕ}
 
 end Bounds
 
-section AuxiliaryLemmas7
+section AuxiliaryLemmas
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p]
 
@@ -208,14 +218,14 @@ private theorem cleared_newton_solution_spec {t : ℕ}
     erw [hgen]
     rw [map_mul, map_pow, map_pow, IsFractionRing.lift_algebraMap]
     rfl
-  let ψ : U →ₐ[K] A := aeval fun coordIndex2 : Fin (t + 1) × ℕ => (x coordIndex2.1).coeff coordIndex2.2
+  let ψ : U →ₐ[K] A := aeval fun coordIndex : Fin (t + 1) × ℕ => (x coordIndex.1).coeff coordIndex.2
   have hPsiX : ∀ l n, ψ (X (l, n)) = (x l).coeff n := fun l n => aeval_X (R := K) _ _
   have hPsiCompRho : (ψ : U →+* A).comp ρ = (aeval fun l => (x l).coeff 0).toRingHom := by
     apply MvPolynomial.ringHom_ext
     · intro r
       change ψ (rename _ (C r)) = aeval _ (C r)
       rw [rename_C]
-      change aeval (R := K) (fun coordIndex2 : Fin (t + 1) × ℕ => (x coordIndex2.1).coeff coordIndex2.2) (C r) = _
+      change aeval (R := K) (fun coordIndex : Fin (t + 1) × ℕ => (x coordIndex.1).coeff coordIndex.2) (C r) = _
       rw [aeval_C, aeval_C]
     · intro l
       change ψ (rename _ (X l)) = aeval _ (X l)
@@ -232,14 +242,14 @@ private theorem cleared_newton_solution_spec {t : ℕ}
     rw [← hMapWittEval, WittVector.map_coeff]
     rfl
   have e1 : ψ (rename (fun l : Fin (t + 1) => (l, 0)) Δ) = aeval (fun l => (x l).coeff 0) Δ := by
-    rw [show ψ = aeval (fun coordIndex2 : Fin (t + 1) × ℕ => (x coordIndex2.1).coeff coordIndex2.2) from rfl, aeval_rename]
+    rw [show ψ = aeval (fun coordIndex : Fin (t + 1) × ℕ => (x coordIndex.1).coeff coordIndex.2) from rfl, aeval_rename]
     rfl
   rw [← e1, ← hPsiX, ← map_pow, ← map_mul, hRenamedDeltaMulX, ← AlgHom.coe_toRingHom, eval₂_comp_left, hPsiCompRho]
   congr 1
   funext v'
   exact hPsiCoeff v'
 
-end AuxiliaryLemmas7
+end AuxiliaryLemmas
 
 theorem newton_lift_polynomials_exist : boundedWittJacobianInversion := by
   intro p _ K _ _ s m g f hf

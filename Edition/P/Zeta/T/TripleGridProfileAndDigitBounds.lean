@@ -1,7 +1,11 @@
 /- Reading edition
-Constructs three-coordinate grid profiles from prefix and suffix profiles, verifies their
-decreasing-profile and disjoint-cell indicator identities, relates them to scaled flag
-evaluations, and proves power and low-digit-sum inequalities.
+Defines `tripleGridProfile` with `prefixGridProfile` at coordinate `0` and `suffixGridProfile` at
+coordinates `1` and `2`, and identifies its scaled flag evaluation in
+`grid_eval_eq_scaled_three_point`. The cells `g.schemeTensor i` are pairwise disjoint,
+`gridWeightSum` has indicator and bound forms, and `bandIndicatorProfile2 g f` is a decreasing
+profile. It also proves power and low-digit-sum inequalities, scalar closure of decreasing profiles,
+and that each `tripleGridProfile` coordinate is zero or a prefix or suffix profile. Warnings:
+`g.schemeTensor` is a shell set, not a tensor, and `hZNondeg` states `Uniform2 Z`.
 -/
 
 module
@@ -57,7 +61,7 @@ theorem grid_eval_eq_scaled_three_point {w : ZeroEstimates.Setup2} {g : Extended
               (GradedFlag.nodeInterpValues (w := w) P n ![0, 1, 2] nodeChoices ϖ (fun i => nodeWeight (nodeChoices i)) 0 (tripleGridProfile g f r m k) E)
               (GradedFlag.projectivePoint2 (P : ℕ) (1, 0))) := by
   haveI : Fact (P : ℕ).Prime := ⟨P.2⟩
-  set Z : SampleDomain → Fin (r + 1) → ZMod ((P : ℕ) ^ n) := fun o l => E o ((), l) with blockMatrix
+  set Z : SampleDomain → Fin (r + 1) → ZMod ((P : ℕ) ^ n) := fun o l => E o ((), l) with hZEq
   have hZNondeg : Uniform2 Z :=
     AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_comp_equiv hE (Equiv.arrowCongr (Equiv.punitProd (Fin (r + 1))) (Equiv.refl _))
   have hc : (3 : ℝ≥0) * (((3 : ℕ) : ℝ≥0) * ϖ)⁻¹ = ϖ⁻¹ := by
@@ -134,14 +138,14 @@ theorem grid_eval_eq_scaled_three_point {w : ZeroEstimates.Setup2} {g : Extended
       ϖ • IsSaturated2.weightedIndicatorTable (m := r) (fun i => if (i : ℕ) ≤ m then 4 * (r - i) else 0) (gridWeightSum g f) := by
     funext i j μ
     simp only [tripleGridProfile_zero]
-    by_cases hIndexEq10 : (i : ℕ) ≤ m
-    · simp only [GradedFlag.weightedRowProfile, Pi.smul_apply, smul_eq_mul, prefixGridProfile, if_neg (not_lt.mpr hIndexEq10), if_pos hIndexEq10,
+    by_cases hIndexLeM : (i : ℕ) ≤ m
+    · simp only [GradedFlag.weightedRowProfile, Pi.smul_apply, smul_eq_mul, prefixGridProfile, if_neg (not_lt.mpr hIndexLeM), if_pos hIndexLeM,
         IsSaturated2.weightedIndicatorTable, nsmul_eq_mul, hIndicatorEq3, add_zero, nodeWeight, nodeChoices]
       simp
       push_cast
       ring
     · have hmi : m < (i : ℕ) := by omega
-      simp only [GradedFlag.weightedRowProfile, Pi.smul_apply, smul_eq_mul, prefixGridProfile, if_pos hmi, if_neg hIndexEq10,
+      simp only [GradedFlag.weightedRowProfile, Pi.smul_apply, smul_eq_mul, prefixGridProfile, if_pos hmi, if_neg hIndexLeM,
         IsSaturated2.weightedIndicatorTable, Pi.zero_apply, mul_zero, zero_smul]
   have hT : ∀ u : Fin 3, IsDecreasingTable n (GradedFlag.weightedRowProfile (r := r) 0 (tripleGridProfile g f r m k u) ()) :=
     fun u i => isDecreasingProfile_smul9 (hst u ((), i)) _

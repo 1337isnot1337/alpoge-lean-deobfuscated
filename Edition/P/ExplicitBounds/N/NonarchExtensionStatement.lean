@@ -1,7 +1,9 @@
 /- Reading edition
-Defines the statement that any nonarchimedean absolute value on a number field extends to
-an algebraically closed characteristic zero field, and derives the local log factor bound
-from it.
+Defines the statement that any nonarchimedean absolute value on a number field
+extends to an algebraically closed characteristic zero field. It also defines an
+implication from four assumed statements and that extension statement to a local
+tangent bound, and applies that assumed implication. The name
+`ResidueRatioPlaceStatement` is that implication, with no residue ratio stated here.
 -/
 
 import P.ExplicitBounds.C.ConjugateTangentStatements

@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds the reduction error for filtration sums, distance loss, and Gram increase outside
-an exceptional set of primes controlled by the degree budget.
+Outside the primes where the local map value exceeds the threshold, bounds the box sum
+distance, the distance loss, and the pairing increase by the step error. The exceptional
+primes fit the degree error budget. Warning: `hLastLe` names the second component of the
+bounded step data for the second point. It is not a less-or-equal proof.
 -/
 
 import P.ExplicitBounds.P.PrimeBlockTowerApproximation

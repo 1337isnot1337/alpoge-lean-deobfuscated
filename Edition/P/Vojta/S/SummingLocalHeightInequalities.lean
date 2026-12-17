@@ -1,6 +1,12 @@
 /- Reading edition
-Combines finitely supported inequalities over rational places with specialization, local
-volume, and quotient estimates to obtain a global height inequality.
+Proves monotonicity lemmas for algebraic size, coordinate height, opposite representation, and
+independent derivations. Under assumed specialization transfer, product formula, lift, place
+residue, local volume, derivation determinant, Jacobian defect sum, and local volume comparison
+inputs, it sums finitely supported local log inequalities over rational places. The result is the
+first integral height bound.
+The input names `val`, `gate`, and `quot` are place residue, Jacobian defect sum, and local volume
+comparison inputs. The name `GaussianRayAgreement` states no Gaussian, ray, or agreement. The name
+`hIndexJ` binds both a nonnegativity fact and a growth bound for `J`, with no index pair.
 -/
 
 module
@@ -56,7 +62,7 @@ private theorem alg_of_size_one {τ K : Type} [CommRing K] (y : τ → K) {g : �
           simp [hZeroNeSingle]
       _ ≤ 2 ^ g := Nat.le_self_pow (by omega) 2
 
-private theorem size_mono21 {X : GaussianRayAgreement} {g g' : ℕ} (h : X.Size2 g) (hg : g ≤ g') : X.Size2 g' := by
+private theorem size_mono {X : GaussianRayAgreement} {g g' : ℕ} (h : X.Size2 g) (hg : g ≤ g') : X.Size2 g' := by
   unfold GaussianRayAgreement.Size2 at h ⊢
   exact ⟨h.indep, h.base, h.top, h.card_le.trans hg, fun j => alg_of_size_mono2 (h.size.1 j) hg,
     fun l => alg_of_size_mono2 (h.size.2.1 l) hg, fun i => alg_of_size_mono2 (h.size.2.2 i) hg⟩
@@ -67,7 +73,7 @@ private theorem coordinate_height_bound_mono {X : GaussianRayAgreement} {g g' : 
   unfold GaussianRayAgreement.CoordinateHeightBound at h ⊢
   exact ⟨fun l => (h.1 l).trans hm, fun i => (h.2 i).trans hm⟩
 
-private theorem represents_with_opposite_mono2 {X : GaussianRayAgreement} {g g' : ℕ} {Φ : Finset X.K} (h : X.RepresentsWithOpposite g Φ)
+private theorem represents_with_opposite_mono {X : GaussianRayAgreement} {g g' : ℕ} {Φ : Finset X.K} (h : X.RepresentsWithOpposite g Φ)
     (hg : g ≤ g') : X.RepresentsWithOpposite g' Φ := by
   unfold GaussianRayAgreement.RepresentsWithOpposite IsAdmissible8 at h ⊢
   exact ⟨⟨h.1.1.trans hg, fun x hx => alg_of_size_mono2 (h.1.2 x hx) hg⟩, h.2⟩
@@ -123,32 +129,32 @@ private theorem finsum_add_le_of_pointwise {A B c g e p : Option Nat.Primes → 
   exact finsum_le_finsum hSuppAddFinite hSuppBgepFinite h
 
 theorem global_height_bound_of_local_estimates : GlobalHeightBoundReduction := by
-  intro specialization_growth_transfer place G G' hL val volume hVol gate quot X E Φ r g v J hJ hΦ hv
+  intro specialization_growth_transfer place G G' hL val volume hDerivationDetCriterion gate quot X E Φ r g v J hStronglyAdmissible hΦ hIndependentDerivations
     ⟨b, t, hbValid, ht, htSpec, hvt⟩
   have hG := hL.1
   have hIndexJ : ((G^[99] g : ℕ) : ℝ) ≤ J := by
-    obtain ⟨g', hg', hgPrimeBound, -⟩ := hJ.2.2
+    obtain ⟨g', hg', hgPrimeBound, -⟩ := hStronglyAdmissible.2.2
     exact le_trans (by exact_mod_cast (hG.iterate_growth_le_tower le_rfl hg').trans (hL.2 g')) hgPrimeBound.1
   have hJNonneg : 0 ≤ J := le_trans (Nat.cast_nonneg _) hIndexJ
   have hgLeGg : g ≤ G g := (hG.lowerTail g).le
   have hGgLeGGg : G g ≤ G (G g) := (hG.lowerTail _).le
   have hAdmissible : X.StronglyAdmissible G (G (G g)) J :=
     specialization_growth_transfer G G' X g (G (G g)) 2 J hG (hgLeGg.trans hGgLeGGg) le_rfl
-      (fun b _ => (hG.iterate_growth_le_tower (by norm_num) le_rfl).trans (hL.2 b)) hJ
+      (fun b _ => (hG.iterate_growth_le_tower (by norm_num) le_rfl).trans (hL.2 b)) hStronglyAdmissible
   have hRealizableAux := (val X (G (G g)) J).1 hAdmissible
-  have hLocallyRealizable : X.Admissible4 (G g) (G (G g)) J := by
+  have hAdmissibleFour : X.Admissible4 (G g) (G (G g)) J := by
     unfold GaussianRayAgreement.Admissible4 at hRealizableAux ⊢
-    exact ⟨size_mono21 hJ.1 hgLeGg, coordinate_height_bound_mono hJ.2.1 hgLeGg hJNonneg, hRealizableAux.2.2.1, hRealizableAux.2.2.2⟩
+    exact ⟨size_mono hStronglyAdmissible.1 hgLeGg, coordinate_height_bound_mono hStronglyAdmissible.2.1 hgLeGg hJNonneg, hRealizableAux.2.2.1, hRealizableAux.2.2.2⟩
   have hOneLeGg : 1 ≤ G g := le_trans (by omega) (hG.add_two_le_growth g)
-  obtain ⟨D, hDFirst, hDSecond⟩ := (hVol X g hJ.1).2 b t htSpec ht
-  obtain ⟨Δ, hΔ, hloc⟩ := quot X E Φ b r (G g) t D v J hLocallyRealizable (represents_with_opposite_mono2 hΦ hgLeGg) hbValid ht
-    (fun k => alg_of_size_mono2 (htSpec k) hgLeGg) hDFirst hDSecond (bounded_independent_derivations_mono hv hgLeGg) hvt
-  choose τ hTauSize3 hτ heSmall using hloc
+  obtain ⟨D, hDFirst, hDSecond⟩ := (hDerivationDetCriterion X g hStronglyAdmissible.1).2 b t htSpec ht
+  obtain ⟨Δ, hΔ, hloc⟩ := quot X E Φ b r (G g) t D v J hAdmissibleFour (represents_with_opposite_mono hΦ hgLeGg) hbValid ht
+    (fun k => alg_of_size_mono2 (htSpec k) hgLeGg) hDFirst hDSecond (bounded_independent_derivations_mono hIndependentDerivations hgLeGg) hvt
+  choose τ hTauSize hτ heSmall using hloc
   obtain ⟨hGateFirst, hGateSecond⟩ := gate X b (G (G g)) t D J τ hAdmissible ht
-    (fun k => alg_of_size_mono2 (htSpec k) (hgLeGg.trans hGgLeGGg)) hDFirst fun w => ⟨hTauSize3 w, hτ w⟩
-  have hPhiMap := represents_with_opposite_mono2 hΦ hgLeGg
-  have hVolumeD := volume X E Φ (G g) (Fin X.s) X.D J hLocallyRealizable hPhiMap (bounded_independent_coord_derivations X hOneLeGg)
-  have hVolumeV := volume X E Φ (G g) (Fin r) v J hLocallyRealizable hPhiMap (bounded_independent_derivations_mono hv hgLeGg)
+    (fun k => alg_of_size_mono2 (htSpec k) (hgLeGg.trans hGgLeGGg)) hDFirst fun w => ⟨hTauSize w, hτ w⟩
+  have hRepresentsWithOpposite := represents_with_opposite_mono hΦ hgLeGg
+  have hVolumeD := volume X E Φ (G g) (Fin X.s) X.D J hAdmissibleFour hRepresentsWithOpposite (bounded_independent_coord_derivations X hOneLeGg)
+  have hVolumeV := volume X E Φ (G g) (Fin r) v J hAdmissibleFour hRepresentsWithOpposite (bounded_independent_derivations_mono hIndependentDerivations hgLeGg)
   obtain ⟨hPlaceBound5, hPlaceSpec, -⟩ := place.2.2 Δ hΔ
   obtain ⟨P, hP, hcard⟩ : ∃ P : Finset Nat.Primes,
       (∀ q : Nat.Primes, q ∈ P ↔ (q : ℕ) ≤ G (G g)) ∧ P.card ≤ G (G g) + 1 := by

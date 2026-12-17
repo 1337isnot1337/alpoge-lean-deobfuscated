@@ -1,7 +1,16 @@
 /- Reading edition
-States that for a primitive integral generator with distinct conjugates, a positive
-constant gives uniform approximation of tilted profile cone points across compatible base
-data and parameters.
+Proves one conditional approximation theorem. Fix base data and an integral
+primitive element with distinct conjugates. Some positive constant then works
+for every compatible base and all parameters meeting the stated growth, size,
+profile, prime and modulus bounds. A controlled approximation of the tilted
+profile cone point at modulus q2 = q1 * m gives a uniform approximation at
+modulus q1, with error growing from e to e + 1 / S and bound growing from B to
+B + S ^ 40. Away from the chosen conjugate the profile index is reversed.
+Name warnings: the nondegeneracy names hNondegF3 and hPairNondegenerate5 state
+Uniform2 uniformity. hQNonneg2 states strict positivity of q1. hANonneg3 states
+upper bounds, not nonnegativity. standardEnv is a specific binomial residue
+family. In exists_uniform_primitive_element_bound the constant is a threshold
+for primes and moduli, not a bound on the primitive element.
 -/
 
 module
@@ -61,8 +70,8 @@ theorem exists_uniform_primitive_element_bound (w₀ : Setup2 L) {ϖ : 𝓞 L} (
   obtain ⟨C₁, hC₁, hfr⟩ := DigitLifting.exists_uniform_realization w₀ ϖ
   obtain ⟨C₂, hC₂, hCTwoSpec⟩ := DigitLifting.conj_diff_isUnit_of_large_prime ϖ hconj
   refine ⟨max (max C₁ C₂) 8, by positivity, ?_⟩
-  intro w hw ω S G hreg hTrans n N k M r f h η c₀ hc₀ hCZeroLeOne hcard hRAux β₀ hJoin q₁ q₂ m _ _ hq hm hPowLe hSystem hSizeBounds2
-    hst R B e δ hR hGLarge2 he0 he1 hδ τ hControlledApprox
+  intro w hw ω S G hreg hTrans n N k M r f h η c₀ hc₀ hCZeroLeOne hcard hRLtPrime β₀ hJoin q₁ q₂ m _ _ hq hm hPowLe hSystem hSizeBounds2
+    hst R B e δ hR hGLarge he0 he1 hδ τ hControlledApprox
   subst hq
   have hS : (100 : ℝ) ≤ S := hreg.1.1
   have hS0 : (0 : ℝ) < S := by linarith

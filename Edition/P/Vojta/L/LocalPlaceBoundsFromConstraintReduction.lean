@@ -1,6 +1,7 @@
 /- Reading edition
-Combines constraint reduction with divisibility of transfer factors and monotonicity of
-place bounds to obtain local estimates under a valuation covering hypothesis.
+From reduction and transfer inputs and a valuation covering hypothesis, finds an index whose local
+norm bound holds for every second index, using divisibility of transfer costs and monotonicity of
+place bounds. Admissible4 is the admissibility predicate; the suffix is part of the shared name.
 -/
 
 import P.Vojta.A.AtlasValuationAndHeightTransfer
@@ -12,7 +13,7 @@ open NumberField ArithmeticCore.Complete2
 
 namespace ValuationCoverTransferAssembly
 
-private theorem locally_realizable_of_level_increase {F : Type} [Field F] (𝒢 : Germ F) {a X L k L' k' : ℕ}
+private theorem admissible_of_level_increase {F : Type} [Field F] (𝒢 : Germ F) {a X L k L' k' : ℕ}
     (h : 𝒢.Admissible4 a X L k) (hL : L ≤ L') (hc : L' + endpointCutWeight a k' ≤ L + endpointCutWeight a k) :
     𝒢.Admissible4 a X L' k' :=
   ⟨h.1, h.2.1.trans hL, h.2.2.1, fun H hH hs =>
@@ -53,15 +54,15 @@ end ValuationCoverTransferAssembly
 
 open ValuationCoverTransferAssembly in
 theorem local_place_bounds_of_reduction : ValuationCoverTransferAssembly := by
-  intro hL hR hT F _ _ 𝒢 a L q s t hst hq ht hO w
+  intro hL hR hT F _ _ 𝒢 a L q s t hAdmissible hq ht hO w
   obtain ⟨i₁, -⟩ := hO ⊤ fun c => ValuationSubring.mem_top _
   rcases isEmpty_or_nonempty (Fin s) with hs | hs
   · exact ⟨i₁, fun j => isEmptyElim j⟩
   choose φ hφ using fun i => Finite.exists_max fun j => w.norm (𝒢.z.val (t i j))
   have h₀ : 𝒢.Admissible4 a 2 L 0 :=
-    locally_realizable_of_level_increase 𝒢 hst le_rfl (by simp only [endpointCutWeight, pow_zero, pow_one]; omega)
+    admissible_of_level_increase 𝒢 hAdmissible le_rfl (by simp only [endpointCutWeight, pow_zero, pow_one]; omega)
   have h₁ : 𝒢.Admissible4 a 2 (L + 1) 0 :=
-    locally_realizable_of_level_increase 𝒢 hst (by omega) (by simp only [endpointCutWeight, pow_zero, pow_one]; omega)
+    admissible_of_level_increase 𝒢 hAdmissible (by omega) (by simp only [endpointCutWeight, pow_zero, pow_one]; omega)
   have hRVal := fun i => (hR F 𝒢 a 2 L).2.2.2.2.1 (t i (φ i)) h₀ (ht i (φ i)).2
   obtain ⟨i₀, -, hi₀⟩ := hT F Empty (Fin q) 𝒢 a (L + 1) Empty.elim (fun i => (t i (φ i))⁻¹) h₁
     (by simpa using hq) (fun l => l.elim) (fun i => (hRVal i).2)

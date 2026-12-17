@@ -92,12 +92,12 @@ def restrictedTangentRhs (k : Fin 𝓛.s) : σ ⊕ Fin r → MvPolynomial (𝓛.
 
 theorem tangent_eq_zero_of_base_eq_zero {x : σ ⊕ Fin r → ℚ} {V : Matrix σ (σ ⊕ Fin r) ℚ}
     {A : Matrix (Fin 𝓛.s) (σ ⊕ Fin r) ℚ}
-    (hHeightConductor2 : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ) (hσ : ∀ j, u (.inl j) = 0)
+    (hFieldInequality : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ) (hσ : ∀ j, u (.inl j) = 0)
     (htan : ∀ i, ∑ l, aeval (Sum.elim 𝓛.c x) (pderiv (.inr l) (𝓛.ρ i)) * u l = 0) : u = 0 := by
   set J : Matrix (Fin r) (Fin r) ℚ :=
     Matrix.of fun i m => aeval (Sum.elim 𝓛.c x) (pderiv (.inr (.inr m)) (𝓛.ρ i)) with hIndexJ
   have hDetJNeZero : J.det ≠ 0 := by
-    have h := hHeightConductor2.evalNeZero
+    have h := hFieldInequality.evalNeZero
     rw [dependentJacobianDet, ← AlgHom.coe_toRingHom, RingHom.map_det] at h
     convert h using 2
     ext i m
@@ -151,37 +151,37 @@ theorem bounded_restricted_tangent_rhs (hB : PolynomialBoundProperties) (g : ℕ
   · exact bounded_ite_one_zero hB _ _
   · exact bounded_zero hB _
 
-theorem ambient_tangent_system_eq (hHeightConductor2 : 𝓛.FieldInequalityAt x V A) (i : σ) (a : σ ⊕ Fin r) :
+theorem ambient_tangent_system_eq (hFieldInequality : 𝓛.FieldInequalityAt x V A) (i : σ) (a : σ ⊕ Fin r) :
     ∑ l, aeval (Sum.elim 𝓛.c x) (ambientTangentMatrix 𝓛 a l) * V i l =
         aeval (Sum.elim 𝓛.c x) (ambientTangentRhs 𝓛 i a) := by
   rcases a with j | i'
-  · simp [ambientTangentMatrix, ambientTangentRhs, apply_ite, hHeightConductor2.dual i j]
-  · simpa [ambientTangentMatrix, ambientTangentRhs, evalSplit_eq_aeval] using hHeightConductor2.tangent i i'
+  · simp [ambientTangentMatrix, ambientTangentRhs, apply_ite, hFieldInequality.dual i j]
+  · simpa [ambientTangentMatrix, ambientTangentRhs, evalSplit_eq_aeval] using hFieldInequality.tangent i i'
 
-theorem ambient_tangent_kernel_trivial (hHeightConductor2 : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ)
+theorem ambient_tangent_kernel_trivial (hFieldInequality : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ)
     (hu : ∀ a, ∑ l, aeval (Sum.elim 𝓛.c x) (ambientTangentMatrix 𝓛 a l) * u l = 0) : u = 0 := by
-  refine tangent_eq_zero_of_base_eq_zero 𝓛 hHeightConductor2 u (fun j => ?_) (fun i => ?_)
+  refine tangent_eq_zero_of_base_eq_zero 𝓛 hFieldInequality u (fun j => ?_) (fun i => ?_)
   · simpa [ambientTangentMatrix, apply_ite] using hu (.inl j)
   · simpa only [ambientTangentMatrix, Matrix.of_apply, Sum.elim_inr] using hu (.inr i)
 
-theorem restricted_tangent_system_eq (hHeightConductor2 : 𝓛.FieldInequalityAt x V A) (k : Fin 𝓛.s) (a : σ ⊕ Fin r) :
+theorem restricted_tangent_system_eq (hFieldInequality : 𝓛.FieldInequalityAt x V A) (k : Fin 𝓛.s) (a : σ ⊕ Fin r) :
     ∑ l, aeval (Sum.elim 𝓛.c x) (restrictedTangentMatrix 𝓛 a l) * A k l =
         aeval (Sum.elim 𝓛.c x) (restrictedTangentRhs 𝓛 k a) := by
   rcases a with j | i'
   · by_cases hj : j ∈ Finset.univ.map 𝓛.e
     · obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 hj
-      simp [restrictedTangentMatrix, restrictedTangentRhs, apply_ite, hHeightConductor2.entryDelta k i, 𝓛.e.injective.eq_iff, eq_comm]
-    · have hJNeImage : j ≠ 𝓛.e k := fun h => hj (h ▸ Finset.mem_map_of_mem _ (Finset.mem_univ k))
-      have h := (hHeightConductor2.tangentRelations k).2 j hj
+      simp [restrictedTangentMatrix, restrictedTangentRhs, apply_ite, hFieldInequality.entryDelta k i, 𝓛.e.injective.eq_iff, eq_comm]
+    · have hjNeEk : j ≠ 𝓛.e k := fun h => hj (h ▸ Finset.mem_map_of_mem _ (Finset.mem_univ k))
+      have h := (hFieldInequality.tangentRelations k).2 j hj
       simp only [evalSplit_eq_aeval] at h
       simp only [restrictedTangentMatrix, Matrix.of_apply, Sum.elim_inl, hj, ↓reduceIte]
-      simp [restrictedTangentRhs, hJNeImage, Fintype.sum_sum_type, aeval_rename, Sum.elim_comp_map, h]
-  · simpa [restrictedTangentMatrix, restrictedTangentRhs, evalSplit_eq_aeval] using (hHeightConductor2.tangentRelations k).1 i'
+      simp [restrictedTangentRhs, hjNeEk, Fintype.sum_sum_type, aeval_rename, Sum.elim_comp_map, h]
+  · simpa [restrictedTangentMatrix, restrictedTangentRhs, evalSplit_eq_aeval] using (hFieldInequality.tangentRelations k).1 i'
 
-theorem restricted_tangent_kernel_trivial (hHeightConductor2 : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ)
+theorem restricted_tangent_kernel_trivial (hFieldInequality : 𝓛.FieldInequalityAt x V A) (u : σ ⊕ Fin r → ℚ)
     (hu : ∀ a, ∑ l, aeval (Sum.elim 𝓛.c x) (restrictedTangentMatrix 𝓛 a l) * u l = 0) : u = 0 := by
   have hσ : u ∘ Sum.inl = 0 := by
-    refine hHeightConductor2.etale.2 _ (fun l hl => ?_) (fun i hi => ?_)
+    refine hFieldInequality.etale.2 _ (fun l hl => ?_) (fun i hi => ?_)
     · have h := hu (.inl l)
       simp only [restrictedTangentMatrix, Matrix.of_apply, Sum.elim_inl, hl, ↓reduceIte] at h
       simpa [apply_ite] using h
@@ -194,14 +194,14 @@ theorem restricted_tangent_kernel_trivial (hHeightConductor2 : 𝓛.FieldInequal
       refine Finset.sum_congr rfl fun l _ => ?_
       rw [mul_comm]
       rfl
-  exact tangent_eq_zero_of_base_eq_zero 𝓛 hHeightConductor2 u (fun j => congrFun hσ j)
+  exact tangent_eq_zero_of_base_eq_zero 𝓛 hFieldInequality u (fun j => congrFun hσ j)
     (fun i => by simpa only [restrictedTangentMatrix, Matrix.of_apply, Sum.elim_inr] using hu (.inr i))
 
 end TangentBoundFromCramer
 
 open TangentBoundFromCramer in
 theorem tangent_bound_of_cramer : TangentBoundFromCramer := by
-  intro hB hC σ _ _ r g 𝓛 x V A hS hHeightConductor2 l
+  intro hB hC σ _ _ r g 𝓛 x V A hS hFieldInequality l
   have hsize : (card (σ ⊕ Fin r) + 1) * (2 * g + card (σ ⊕ Fin r) + 1) ≤
       detQuotSizeBound (card σ + r) g := by
     rw [Fintype.card_sum, Fintype.card_fin, detQuotSizeBound]
@@ -209,11 +209,11 @@ theorem tangent_bound_of_cramer : TangentBoundFromCramer := by
   refine ⟨fun i => ?_, fun k => ?_⟩
   · exact quotOfSize_mono hB hsize (hC hB (2 * g) (σ ⊕ Fin r) _ ℚ (Sum.elim 𝓛.c x) (ambientTangentMatrix 𝓛)
       (ambientTangentRhs 𝓛 i) (V i) (bounded_ambient_tangent_matrix hB hS) (bounded_ambient_tangent_rhs hB g i)
-          (ambient_tangent_kernel_trivial hHeightConductor2)
-          (ambient_tangent_system_eq hHeightConductor2 i) l)
+          (ambient_tangent_kernel_trivial hFieldInequality)
+          (ambient_tangent_system_eq hFieldInequality i) l)
   · exact quotOfSize_mono hB hsize (hC hB (2 * g) (σ ⊕ Fin r) _ ℚ (Sum.elim 𝓛.c x) (restrictedTangentMatrix 𝓛)
       (restrictedTangentRhs 𝓛 k) (A k) (bounded_restricted_tangent_matrix hB hS) (bounded_restricted_tangent_rhs hB g k)
-          (restricted_tangent_kernel_trivial hHeightConductor2)
-          (restricted_tangent_system_eq hHeightConductor2 k) l)
+          (restricted_tangent_kernel_trivial hFieldInequality)
+          (restricted_tangent_system_eq hFieldInequality k) l)
 
 end ArithBounds.ProjectiveEstimates.TransferCertificate

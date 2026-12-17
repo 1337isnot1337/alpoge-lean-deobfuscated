@@ -1,7 +1,12 @@
 /- Reading edition
-Provides monotonicity and perturbation lemmas for approximation relations, then assembles
-an existence statement transferring matrix-block approximations between two moduli under
-scale and window hypotheses.
+Proves a perturbation lemma for ApproxLe, monotonicity of primewise
+approximation in the error, and removal of a scalar factor 1. Then proves that
+some constants exist for which, under the stated parameter, scale and modulus
+hypotheses and explicit inequalities relating Q, Q2 and modulus7, a matrix
+block at Q is bounded by a stack of approximants at Q2, with an explicit error
+term. Three moduli appear in the statement, not two.
+Name warnings: dist_prod_place_map_le states no distance bound and no place
+map. modulus7 is an arbitrary natural parameter.
 -/
 
 module
@@ -77,7 +82,7 @@ theorem dist_prod_place_map_le : ∃ c : ℕ, ∃ C : ℝ, ∀ {w : ZeroEstimate
   obtain ⟨cCard, hCardSpec⟩ := BumpPerturbation.frame_dist_le_digitSum
   obtain ⟨cBound, hB⟩ := matrixBlock_full_and_witt
   refine ⟨max 1000 (max cS (max cF (max cCard cBound))), 100, ?_⟩
-  intro w sc h η β r Φ _ _ k₀ Θ z lo U radius3 US zc modulus7 Q Q₂ _ _ _ hN hR hSd hQ₂ hQTwoSpec hQTwoBound3 hLogQTwoLe hY weightFamily J₂ α
+  intro w sc h η β r Φ _ _ k₀ Θ z lo U radius3 US zc modulus7 Q Q₂ _ _ _ hN hR hSd hQ₂ hZcLeLogQTwo hQTwoBound3 hLogQTwoLe hY weightFamily J₂ α
   have hRS := hR.mono ((le_max_left cS _).trans (le_max_right 1000 _))
   have hRF := hR.mono (((le_max_left cF _).trans (le_max_right cS _)).trans (le_max_right 1000 _))
   have hRT := hR.mono ((((le_max_left cCard cBound).trans (le_max_right cF _)).trans (le_max_right cS _)).trans
@@ -101,7 +106,7 @@ theorem dist_prod_place_map_le : ∃ c : ℕ, ∃ C : ℝ, ∀ {w : ZeroEstimate
   have hQCastPos : (0 : ℝ) < Q := Nat.cast_pos.mpr (NeZero.pos Q)
   have hQTwoPos : (0 : ℝ) < Q₂ := Nat.cast_pos.mpr (NeZero.pos Q₂)
   have hr1 : (1 : ℝ) ≤ (segmentDegree β r : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) (segmentDegree β r)]
-  have hQLeAuxQ : (Q : ℝ) ≤ modulus7 := by
+  have hQLeModulus : (Q : ℝ) ≤ modulus7 := by
     refine le_trans ?_ hQLeAux
     have h4 : (1 : ℝ) ≤ 4 ^ segmentDegree β r := one_le_pow₀ (by norm_num)
     have hOneLeTPowTen : (1 : ℝ) ≤ sc.T ^ 10 := one_le_pow₀ hOneLeT
@@ -111,11 +116,11 @@ theorem dist_prod_place_map_le : ∃ c : ℕ, ∃ C : ℝ, ∀ {w : ZeroEstimate
       linarith
     calc (Q : ℝ) = 1 * Q := (one_mul _).symm
       _ ≤ 4 ^ segmentDegree β r * ((segmentDegree β r : ℝ) + 1) * sc.T ^ 10 * Q := mul_le_mul_of_nonneg_right h1 hQCastPos.le
-  have hLogAuxQNonneg : 0 ≤ Real.log modulus7 := Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne modulus7))
+  have hLogModulusNonneg : 0 ≤ Real.log modulus7 := Real.log_nonneg (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne modulus7))
   have hLogQLe : Real.log Q ≤ sc.T ^ (1 / 1000 : ℝ) := by
-    have := Real.log_le_log hQCastPos hQLeAuxQ
+    have := Real.log_le_log hQCastPos hQLeModulus
     linarith
-  have hLogQTwoLe3 : Real.log Q₂ ≤ sc.T ^ (1 / 1000 : ℝ) := hLogQTwoLe.trans hR.hUSLe
+  have hLogQTwoLeTRpow : Real.log Q₂ ≤ sc.T ^ (1 / 1000 : ℝ) := hLogQTwoLe.trans hR.hUSLe
   have hTLeTSq : sc.T ≤ sc.T ^ 2 := by
     calc sc.T = sc.T * 1 := (mul_one _).symm
       _ ≤ sc.T * sc.T := mul_le_mul_of_nonneg_left hOneLeT hTPos.le
@@ -136,7 +141,7 @@ theorem dist_prod_place_map_le : ∃ c : ℕ, ∃ C : ℝ, ∀ {w : ZeroEstimate
   obtain ⟨hyS, hyR⟩ := scaled_stack_full_regime_cert hFourK Q₂ 1 (by rw [NNReal.coe_one]; exact hOneLeTRpow)
     (a' := fun b : Unit × Fin (segmentDegree β r + 1) => (excessWeightFamily (β := β) h η k₀ (α, b.2)).toBoundedStep h η)
     (fun b => (J₂ (α, b.2)).toBoundedStep) (fun b => (J₂ (α, b.2)).le_one) (fun b => J₂ (α, b.2)) hnm hTenYNTLeTauQTwo
-    (fun _ => hLogQTwoLe3)
+    (fun _ => hLogQTwoLeTRpow)
   have hε : 11 * PrimePowerApproximation.lowDigitSum sc 6 ≤ 1 / 10 := by linarith
   have hFourDigitNonneg : 0 ≤ 4 * PrimePowerApproximation.lowDigitSum sc 5 := by linarith
   have hFourDigitLeOne : 4 * PrimePowerApproximation.lowDigitSum sc 5 ≤ 1 := by linarith
@@ -176,7 +181,7 @@ theorem dist_prod_place_map_le : ∃ c : ℕ, ∃ C : ℝ, ∀ {w : ZeroEstimate
     refine TwoModulusTransfer.approxLe_of_dist_le (hF hN hRF P hP (α.2 : ℕ)).1 fun E hE => ?_
     rw [one_smul]
     exact hCardSpec hN hRT P hP (α.2 : ℕ) E hE
-  have hMain := Full2.le_of_compatible_prime_models hFourK hτ hTauDivLe hnm hq (fun _ => hLogQTwoLe3) hQ' (fun _ => hLogQLe) hΛ hε hFourDigitNonneg hFourDigitLeOne
+  have hMain := Full2.le_of_compatible_prime_models hFourK hτ hTauDivLe hnm hq (fun _ => hLogQTwoLeTRpow) hQ' (fun _ => hLogQLe) hΛ hε hFourDigitNonneg hFourDigitLeOne
     hBSecond hDigitSumAux hPrimeEquiv hPrimeLocal hBFirst hDigitBound hD
   refine TransferCertificate.le_mono_error2 (TwoModulusTransfer.le_of_smul_one hMain) ?_
   have hS0 : 0 ≤ η * Real.sqrt (r * Θ * (segmentDegree β r + 1)) := mul_nonneg hN.etaPos.le (Real.sqrt_nonneg _)

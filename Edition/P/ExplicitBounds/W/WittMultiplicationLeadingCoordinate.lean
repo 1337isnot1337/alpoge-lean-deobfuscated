@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithBounds.RothTheorem2.WittProductIdeals
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-section PrimeParameters2
+section PrimeParameters
 variable (p : ℕ) [Fact p.Prime]
 
 def slotWeight (b : Fin 2) : Fin 2 × ℕ → ℕ := fun x => if x.1 = b then p ^ x.2 else 0
@@ -108,7 +108,7 @@ theorem le_of_prime_pow_le_pow {i j : ℕ} (h : p ^ i ≤ p ^ j) : i ≤ j := by
   have h5 : p ^ j < p ^ (j + 1) := by rw [pow_succ]; nlinarith
   omega
 
-end PrimeParameters2
+end PrimeParameters
 
 section Product
 variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S]

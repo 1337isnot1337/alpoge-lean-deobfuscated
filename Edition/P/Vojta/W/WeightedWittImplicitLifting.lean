@@ -1,6 +1,12 @@
 /- Reading edition
-Uses the weighted perturbation chain rule and a restricted Jacobian right inverse to
-improve approximate Witt solutions by one weight at each step.
+Proves algebra lemmas for the weight-at-least predicate on coordinate polynomials and Witt
+coefficient truncation facts. Assuming perturbation stability, it builds an initial controlled
+approximation and improves the error weight by one at each step. Iteration gives the Witt
+approximation statement at the requested level, using a right inverse for the Jacobian matrix
+outside the fixed index set.
+The name `RationalPairAbove` is a weight-at-least condition, with no rational or pair. The name
+`ratio_scalar_descends` is a linear substitution, with no ratio or descent. The namespace name
+`FourPointHypotheses` names no points.
 -/
 
 module
@@ -119,8 +125,8 @@ private lemma rational_pair_above_eval_two_of_pos {κ₁ ι S A : Type} [CommRin
   refine rational_pair_above_sum _ _ fun d hd => ?_
   rw [eval₂_monomial]
   refine rational_pair_above_mul_left _ ?_
-  have hDegreeSpec := hP d hd
-  have hDNeZero : d ≠ 0 := by rintro rfl; simp at hDegreeSpec; omega
+  have hWeightLe := hP d hd
+  have hDNeZero : d ≠ 0 := by rintro rfl; simp at hWeightLe; omega
   obtain ⟨v0, hMemSupport⟩ := Finsupp.support_nonempty_iff.mpr hDNeZero
   rw [Finsupp.prod]
   refine rational_pair_above_of_le ?_ (rational_pair_above_prod d.support (fun v => d v * (wittLevelWeight p m v.1.2 + s))
@@ -128,7 +134,7 @@ private lemma rational_pair_above_eval_two_of_pos {κ₁ ι S A : Type} [CommRin
   have h1 : s ≤ ∑ v ∈ d.support, d v * s :=
     le_trans (Nat.le_mul_of_pos_left s (Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hMemSupport)))
       (Finset.single_le_sum (f := fun v => d v * s) (fun _ _ => Nat.zero_le _) hMemSupport)
-  rw [perturbation_weight_eq_sum_support] at hDegreeSpec
+  rw [perturbation_weight_eq_sum_support] at hWeightLe
   simp only [mul_add, Finset.sum_add_distrib]
   omega
 
@@ -156,7 +162,7 @@ private lemma sub_coeff_eq_of_coeff_eq_zero {R : Type} [CommRing R] (a b : WittV
   rw [map_sub, hb, map_zero, sub_zero]
 
 omit [Fact p.Prime] in
-private lemma witt_variables_coeff_eq_X2 {ι S : Type} [CommRing S] (k : ι) {j : ℕ} (hj : j < m + 1) :
+private lemma witt_variables_coeff_eq_X {ι S : Type} [CommRing S] (k : ι) {j : ℕ} (hj : j < m + 1) :
     (wittVariables p (fun _ : ι => m + 1) S k).coeff j = X ⟨(k, j), hj⟩ := by
   simp [wittVariables, WittVector.coeff_mk, show j ≤ m by omega]
 
@@ -180,14 +186,14 @@ private lemma constant_coeff_eq_zero_of_pos_weight {ι S : Type} [CommRing S] {w
   simp at this
   omega
 
-private lemma rational_pair_above_add_coeff_error (hPrime11 : PerturbationStabilityStatement) {κ : Type} (s : ℕ)
+private lemma rational_pair_above_add_coeff_error (hPerturbationStability : PerturbationStabilityStatement) {κ : Type} (s : ℕ)
     (a b : WittVector p (CoordPolynomial Ω fun _ : κ => m + 1))
     (ha : ∀ j ≤ m, RationalPairAbove p m (wittLevelWeight p m j + s) (a.coeff j))
     (hb : ∀ j ≤ m, RationalPairAbove p m (wittLevelWeight p m j + s) (b.coeff j)) (j : ℕ) (hj : j ≤ m) :
     RationalPairAbove p m (wittLevelWeight p m j + 1 + s) ((a + b).coeff j - a.coeff j - b.coeff j) := by
   classical
   have hj1 : j < m + 1 := by omega
-  obtain ⟨h1, h2⟩ := hPrime11 p m Ω (Fin 2) (Fin 2) 0 fun l k => if l = k then 1 else 0
+  obtain ⟨h1, h2⟩ := hPerturbationStability p m Ω (Fin 2) (Fin 2) 0 fun l k => if l = k then 1 else 0
   have hz : (fun l => WittVector.map (C : Ω →+* CoordPolynomial Ω fun _ : Fin 2 => m + 1)
       ((0 : CoordinateFamily p (Fin 2) Ω) l) + ∑ k, WittVector.teichmuller p
         (C (if l = k then (1 : Ω) else 0)) * wittVariables p (fun _ : Fin 2 => m + 1) Ω k) =
@@ -232,7 +238,7 @@ private lemma rational_pair_above_add_coeff_error (hPrime11 : PerturbationStabil
     intro k c hc
     apply truncate_succ_eq_of_coeff_eq
     intro i hi
-    rw [WittVector.map_coeff, witt_variables_coeff_eq_X2 k (by omega), coe_eval₂Hom]
+    rw [WittVector.map_coeff, witt_variables_coeff_eq_X k (by omega), coe_eval₂Hom]
     exact (eval₂_X _ _ _).trans (hc i (by omega))
   have hsum : eval₂ C g ((wittVariables p (fun _ : Fin 2 => m + 1) Ω 0 +
       wittVariables p (fun _ : Fin 2 => m + 1) Ω 1).coeff j) = (a + b).coeff j := by
@@ -299,14 +305,14 @@ end Newton
 section Step
 variable [Fact p.Prime] {Ω : Type} [Field Ω] [CharP Ω p]
 
-private lemma exists_initial_weighted_perturbation (hPrime11 : PerturbationStabilityStatement) {ι κ : Type}
+private lemma exists_initial_weighted_perturbation (hPerturbationStability : PerturbationStabilityStatement) {ι κ : Type}
     [Fintype ι] [Fintype κ] (T : Finset ι)
     (ρ : ι → MvPolynomial ι (WittVector p Ω)) (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω)
     (hz : ∀ i ∉ T, WittCoeffAgreement (m + 1) (eval x (ρ i)) 0)
     (hIndexJ : ∀ i ∉ T, ∀ k, ∑ l, (eval x (pderiv l (ρ i))).coeff 0 * J l k = 0) :
     ∃ x' : CoordinateFamily p ι (CoordPolynomial Ω fun _ : κ => m + 1), ControlledApproximation p m x J x' ∧ ∀ i ∉ T, ∀ j ≤ m,
       RationalPairAbove p m (wittLevelWeight p m j + 1) ((eval₂ (WittVector.map C) x' (ρ i)).coeff j) := by
-  obtain ⟨h1, h2⟩ := hPrime11 p m Ω ι κ x J
+  obtain ⟨h1, h2⟩ := hPerturbationStability p m Ω ι κ x J
   refine ⟨_, h1, fun i hi j hj => ?_⟩
   have hj1 : j < m + 1 := by omega
   have h : RationalPairAbove p m (wittLevelWeight p m j + 1)
@@ -314,17 +320,17 @@ private lemma exists_initial_weighted_perturbation (hPrime11 : PerturbationStabi
         ratio_scalar_descends p m (fun i k => ∑ l, (eval x (pderiv l (ρ i))).coeff 0 * J l k)
           (X ⟨(i, j), hj1⟩)) := h2 _ h1 ι ρ ⟨(i, j), hj1⟩
   have hp0 : p ^ j ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
-  have hJacobianSpec : ratio_scalar_descends p m (fun i k => ∑ l, (eval x (pderiv l (ρ i))).coeff 0 * J l k)
+  have hLinearSubstEqZero : ratio_scalar_descends p m (fun i k => ∑ l, (eval x (pderiv l (ρ i))).coeff 0 * J l k)
       (X ⟨(i, j), hj1⟩) = 0 := by
     rw [ratio_scalar_descends]
     refine (aeval_X _ _).trans ?_
     simp [hIndexJ i hi, zero_pow hp0]
-  rw [hJacobianSpec, sub_zero, sub_coeff_eq_of_coeff_eq_zero] at h
+  rw [hLinearSubstEqZero, sub_zero, sub_coeff_eq_of_coeff_eq_zero] at h
   · exact h
   · intro i' hi'
     rw [WittVector.map_coeff, hz i hi i' (by omega), WittVector.zero_coeff, map_zero]
 
-private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilityStatement) {ι κ : Type}
+private lemma exists_weighted_perturbation_succ (hPerturbationStability : PerturbationStabilityStatement) {ι κ : Type}
     [Fintype ι] [DecidableEq ι] [Fintype κ]
     (T : Finset ι) (ρ : ι → MvPolynomial ι (WittVector p Ω)) (x : CoordinateFamily p ι Ω) (J : ι → κ → Ω)
     (M : ι → ι → Ω) (hZeroCols : ∀ l k, k ∈ T → M l k = 0)
@@ -337,7 +343,7 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
       RationalPairAbove p m (wittLevelWeight p m j + (s + 1))
         ((eval₂ (WittVector.map C) x'' (ρ i)).coeff j) := by
   set E : ι → WittVector p (CoordPolynomial Ω fun _ : κ => m + 1) :=
-    fun i => eval₂ (WittVector.map C) x' (ρ i) with hEDef7
+    fun i => eval₂ (WittVector.map C) x' (ρ i) with hEDef
   have hECoeffBound : ∀ i ∉ T, ∀ j ≤ m, RationalPairAbove p m (wittLevelWeight p m j + s) ((E i).coeff j) := hE
   set c : CoordIndex (fun _ : ι => m + 1) → CoordPolynomial Ω fun _ : κ => m + 1 :=
     fun v => if v.1.1 ∈ T then 0 else -(E v.1.1).coeff v.1.2 with hc
@@ -367,8 +373,8 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
     exact Finset.sum_congr rfl fun k _ => congrArg _ (eval₂_X _ _ _)
   set J' : ι → ι → CoordPolynomial Ω fun _ : κ => m + 1 := fun l k => C (M l k) with hJ'
   set mappedPolynomials : ι → MvPolynomial ι (WittVector p (CoordPolynomial Ω fun _ : κ => m + 1)) :=
-    fun i => (ρ i).map (WittVector.map C) with hPolyDef3
-  obtain ⟨h3, hY⟩ := hPrime11 p m (CoordPolynomial Ω fun _ : κ => m + 1) ι ι x' J'
+    fun i => (ρ i).map (WittVector.map C) with hPolyDef
+  obtain ⟨h3, hY⟩ := hPerturbationStability p m (CoordPolynomial Ω fun _ : κ => m + 1) ι ι x' J'
   set nestedWittFamily : CoordinateFamily p ι (CoordPolynomial (CoordPolynomial Ω fun _ : κ => m + 1) fun _ : ι => m + 1) :=
     fun l => WittVector.map C (x' l) + ∑ k, WittVector.teichmuller p (C (J' l k)) *
       wittVariables p (fun _ : ι => m + 1) (CoordPolynomial Ω fun _ : κ => m + 1) k with hx3
@@ -395,7 +401,7 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
       exact rational_pair_above_sum _ _ fun k _ => rational_pair_above_mul_left _ (hIndexedCoeffBound _ _ _)
     intro v
     obtain ⟨⟨l, j⟩, hj1⟩ := v
-    have hJLtSucc : j < m + 1 := hj1
+    have hjLtSucc : j < m + 1 := hj1
     have hj : j ≤ m := by omega
     change RationalPairAbove p m (wittLevelWeight p m j + 1)
       ((WittVector.map σ (nestedWittFamily l) - WittVector.map C (x l)).coeff j -
@@ -409,7 +415,7 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
       have h' : RationalPairAbove p m (wittLevelWeight p m j) (ratio_scalar_descends p m J (X ⟨(l, j), hj2⟩)) :=
           rational_pair_above_linear_subst_X J _
       simpa using rational_pair_above_add (rational_pair_above_of_le (by omega) h) h'
-    have hsum := rational_pair_above_add_coeff_error hPrime11 0 (x' l - WittVector.map C (x l))
+    have hsum := rational_pair_above_add_coeff_error hPerturbationStability 0 (x' l - WittVector.map C (x l))
       (WittVector.map σ (nestedWittFamily l) - x' l) ha (fun j hj => rational_pair_above_of_le (by omega) (hδ l j hj)) j hj
     have e2 : WittVector.map σ (nestedWittFamily l) - WittVector.map C (x l) =
         (x' l - WittVector.map C (x l)) + (WittVector.map σ (nestedWittFamily l) - x' l) := by ring
@@ -417,13 +423,13 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
         ((x' l - WittVector.map C (x l)).coeff j - ratio_scalar_descends p m J (X ⟨(l, j), hj1⟩)) :=
       hx' ⟨(l, j), hj1⟩
     rw [e2]
-    have hCoeffEq21 : ((x' l - WittVector.map C (x l)) + (WittVector.map σ (nestedWittFamily l) - x' l)).coeff j -
+    have hCoeffEq : ((x' l - WittVector.map C (x l)) + (WittVector.map σ (nestedWittFamily l) - x' l)).coeff j -
         ratio_scalar_descends p m J (X ⟨(l, j), hj1⟩) =
         ((((x' l - WittVector.map C (x l)) + (WittVector.map σ (nestedWittFamily l) - x' l)).coeff j -
           (x' l - WittVector.map C (x l)).coeff j - (WittVector.map σ (nestedWittFamily l) - x' l).coeff j) +
           ((x' l - WittVector.map C (x l)).coeff j - ratio_scalar_descends p m J (X ⟨(l, j), hj1⟩))) +
           (WittVector.map σ (nestedWittFamily l) - x' l).coeff j := by ring
-    rw [hCoeffEq21]
+    rw [hCoeffEq]
     exact rational_pair_above_add (rational_pair_above_add (by simpa using hsum) h) (rational_pair_above_of_le (by omega) (hδ l j hj))
   ·
     intro i hi
@@ -433,18 +439,18 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
         simp [WittVector.map_coeff, hσ]
     have hEvalMappedEq : eval₂ (WittVector.map C) (fun l => WittVector.map σ (nestedWittFamily l)) (ρ i) =
         WittVector.map σ (eval₂ (WittVector.map C) nestedWittFamily (mappedPolynomials i)) := by
-      rw [eval₂_comp_left, hPolyDef3]
+      rw [eval₂_comp_left, hPolyDef]
       simp only
       rw [eval₂_map, hMapCompEq]
       rfl
     set Y := eval₂ (WittVector.map C) nestedWittFamily (mappedPolynomials i) with hYDef
-    have hEvalEqE : eval x' (mappedPolynomials i) = E i := by simp only [hPolyDef3, hEDef7]; rw [eval_map]
+    have hEvalEqE : eval x' (mappedPolynomials i) = E i := by simp only [hPolyDef, hEDef]; rw [eval_map]
     have hcc : ∀ k, constantCoeff (G i k) = if k ∈ T then 0 else if i = k then 1 else 0 := by
       intro k
       have hD : ∀ l, constantCoeff ((eval x' (pderiv l (mappedPolynomials i))).coeff 0) =
           (eval x (pderiv l (ρ i))).coeff 0 := by
         intro l
-        simp only [hPolyDef3]
+        simp only [hPolyDef]
         rw [pderiv_map]
         exact constant_coeff_eval_map_coeff_zero x x' hx0 _
       simp only [hG, hJ', map_sum, map_mul, constantCoeff_C, hD]
@@ -472,9 +478,9 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
         · rw [hcc]; simp [hi, hc]
         · intro k _ hk
           rw [hcc]
-          by_cases hkMem5 : k ∈ T
-          · simp [hkMem5, hc]
-          · simp [hkMem5, Ne.symm hk, zero_pow hp0]
+          by_cases hkMem : k ∈ T
+          · simp [hkMem, hc]
+          · simp [hkMem, Ne.symm hk, zero_pow hp0]
         · intro h'; exact absurd (Finset.mem_univ i) h'
       have hRemainderSumBound : RationalPairAbove p m (wittLevelWeight p m j + (s + 1))
           (∑ k, (G i k - C (constantCoeff (G i k))) ^ p ^ j * c ⟨(k, j), hj1⟩) := by
@@ -485,11 +491,11 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
         have hRemainderPowBound : RationalPairAbove p m 1 ((G i k - C (constantCoeff (G i k))) ^ p ^ j) := by
           rw [he, pow_succ]; exact rational_pair_above_mul_left _ hn
         exact rational_pair_above_of_le (by omega) (rational_pair_above_mul hRemainderPowBound (hIndexedCoeffBound k j hj1))
-      have hCoeffEq21 : ∑ k, G i k ^ p ^ j * c ⟨(k, j), hj1⟩ = -(E i).coeff j +
+      have hCoeffEq : ∑ k, G i k ^ p ^ j * c ⟨(k, j), hj1⟩ = -(E i).coeff j +
           ∑ k, (G i k - C (constantCoeff (G i k))) ^ p ^ j * c ⟨(k, j), hj1⟩ := by
         rw [← hConstantSumEq, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun k _ => by rw [hFrobeniusSplit, add_mul]
-      rw [e1, hMatrixCoeffSpec, hCoeffEq21]
+      rw [e1, hMatrixCoeffSpec, hCoeffEq]
       have hQ := rational_pair_above_of_le
         (show wittLevelWeight p m j + (s + 1) ≤ wittLevelWeight p m j + 1 + s by omega) (hNestedPolyBound (by omega) h)
       convert rational_pair_above_add hQ hRemainderSumBound using 1
@@ -500,7 +506,7 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
         ((WittVector.map σ Y - E i).coeff j) := fun j hj => by
       have := rational_pair_above_sub (rational_pair_above_of_le (by omega) (hd j (by omega))) (hECoeffBound i hi j hj)
       simpa using this
-    have hAddCoeffEstimate := rational_pair_above_add_coeff_error hPrime11 s (E i) (WittVector.map σ Y - E i)
+    have hAddCoeffEstimate := rational_pair_above_add_coeff_error hPerturbationStability s (E i) (WittVector.map σ Y - E i)
         (hECoeffBound i hi) hDiffCoeffBound j hj
     rw [hEvalMappedEq]
     have hMapYDecomp : WittVector.map σ Y = E i + (WittVector.map σ Y - E i) := by ring
@@ -511,7 +517,7 @@ private lemma exists_weighted_perturbation_succ (hPrime11 : PerturbationStabilit
 end Step
 
 theorem regular_lifting_from_chain_rule : WittApproximationFromChainRule := by
-  intro hPrime11 p _ m t Ω ι κ _ _ _ _ T ρ x J hz hJacobian hIndexJ
+  intro hPerturbationStability p _ m t Ω ι κ _ _ _ _ T ρ x J hz hJacobian hIndexJ
   classical
   have hD : ∀ i l, aeval (fun l => (x l).coeff 0)
       (pderiv l ((ρ i).map WittVector.constantCoeff)) = (eval x (pderiv l (ρ i))).coeff 0 := by
@@ -525,10 +531,10 @@ theorem regular_lifting_from_chain_rule : WittApproximationFromChainRule := by
         ((eval₂ (WittVector.map C) x' (ρ i)).coeff j) := by
     intro s hs
     induction s, hs using Nat.le_induction with
-    | base => exact exists_initial_weighted_perturbation hPrime11 T ρ x J hz hIndexJ
+    | base => exact exists_initial_weighted_perturbation hPerturbationStability T ρ x J hz hIndexJ
     | succ s hs ih =>
       obtain ⟨x', h1, h2⟩ := ih
-      exact exists_weighted_perturbation_succ hPrime11 T ρ x J M hZeroCols hM s hs x' h1 h2
+      exact exists_weighted_perturbation_succ hPerturbationStability T ρ x J M hZeroCols hM s hs x' h1 h2
   obtain ⟨x', h1, h2⟩ := key (t + 1) (by omega)
   exact ⟨x', h1, fun i hi j hj => rational_pair_above_of_le (by omega) (h2 i hi j hj)⟩
 

@@ -1,7 +1,8 @@
 /- Reading edition
-Relates shifted coefficient arrays to partial derivatives of bivariate polynomials and
-shows the second partial of an irreducible defining polynomial does not vanish at a
-transcendental point.
+Gives the chain rule for a derivation at a bivariate evaluation, relates shifted
+coefficient arrays to the two partial derivatives, and shows the second partial of
+an irreducible defining polynomial does not vanish at a point whose first coordinate
+is transcendental and whose relation ideal is principal.
 -/
 
 import P.Vojta.P.PlaneCurveRelationDegrees
@@ -12,8 +13,8 @@ open scoped Classical
 
 variable {K : Type} [Field K] [Algebra ℂ K]
 
-theorem derivation_aeval_fin_two (derivation8 : Derivation ℂ K K) (x : Fin 2 → K) (p : MvPolynomial (Fin 2) ℂ) :
-    derivation8 (aeval x p) = aeval x (pderiv 0 p) * derivation8 (x 0) + aeval x (pderiv 1 p) * derivation8 (x 1) := by
+theorem derivation_aeval_fin_two (derivation : Derivation ℂ K K) (x : Fin 2 → K) (p : MvPolynomial (Fin 2) ℂ) :
+    derivation (aeval x p) = aeval x (pderiv 0 p) * derivation (x 0) + aeval x (pderiv 1 p) * derivation (x 1) := by
   induction p using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, hp, hq]; ring

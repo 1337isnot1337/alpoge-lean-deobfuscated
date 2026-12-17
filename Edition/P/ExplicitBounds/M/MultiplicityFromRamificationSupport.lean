@@ -1,6 +1,10 @@
 /- Reading edition
-Uses the prime divisors of a fixed absolute discriminant to deduce a multiplicity bound
-from a restricted ramification count.
+Fields with fixed degree and fixed absolute discriminant form a subset of the fields of
+that degree whose discriminant prime divisors divide the fixed value. An assumed counting
+bound for the larger set then bounds the smaller fiber. Warning:
+`discr_fiber_subset_unramified_outside` and `multiplicity_of_unramified_outside` do not
+state unramifiedness. A prime may divide the discriminant. The conclusion only forces it
+to divide the fixed value.
 -/
 
 import P.ExplicitBounds.F.FieldCountingReductionStatements

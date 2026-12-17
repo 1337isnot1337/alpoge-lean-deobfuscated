@@ -1,7 +1,10 @@
 /- Reading edition
 Shows logarithms in an exponential range lie in the window between T^{1/2000} and
 T^{1/1000}, produces two nested scales, and bounds the distance after cutting out the
-doubled partition terms.
+doubled partition terms. The names hQLower10, hQLe7, hQTwoLower3 and hQTwoUpper each
+hold a scale bound in one place and a logarithmic window bound in another. The name
+width_params_exist states existence. It holds the width inequality between the two
+powers of T.
 -/
 
 module
@@ -38,18 +41,18 @@ theorem log_mem_window_of_bounds {T x : ℝ} (hT : 1 ≤ T)
 
 theorem exists_two_nested_scales {T : ℝ} (hT : 4 ≤ T)
     (width_params_exist : T ^ (1 / 2000 : ℝ) + 21 * Real.log T ≤ T ^ (1 / 1000 : ℝ)) {q : ℕ} (hq : 0 < q)
-    (hqLeExp : Real.log q ≤ T ^ (1 / 2000 : ℝ)) :
+    (hLogQLeTPowInv2000 : Real.log q ≤ T ^ (1 / 2000 : ℝ)) :
     ∃ Q Q₂ : ℕ, 0 < Q ∧ 0 < Q₂ ∧ (q : ℝ) * T ^ 10 ≤ Q ∧ (Q : ℝ) * T ^ 10 ≤ Q₂ ∧
       (T ^ (1 / 2000 : ℝ) ≤ Real.log Q ∧ Real.log Q ≤ T ^ (1 / 1000 : ℝ)) ∧
       (T ^ (1 / 2000 : ℝ) ≤ Real.log Q₂ ∧ Real.log Q₂ ≤ T ^ (1 / 1000 : ℝ)) := by
-  have hOneLeT5 : (1 : ℝ) ≤ T := by linarith
+  have hOneLeT : (1 : ℝ) ≤ T := by linarith
   have hOneLeExp : 1 ≤ Real.exp (T ^ (1 / 2000 : ℝ)) := Real.one_le_exp (by positivity)
-  have hOneLeTPowTen : (1 : ℝ) ≤ T ^ 10 := one_le_pow₀ hOneLeT5
+  have hOneLeTPowTen : (1 : ℝ) ≤ T ^ 10 := one_le_pow₀ hOneLeT
   have hOneLeExpMulTPowTen : 1 ≤ Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 10 := one_le_mul_of_one_le_of_one_le hOneLeExp hOneLeTPowTen
-  have hqLeExp2 : (q : ℝ) ≤ Real.exp (T ^ (1 / 2000 : ℝ)) := by
+  have hqCastLeExp : (q : ℝ) ≤ Real.exp (T ^ (1 / 2000 : ℝ)) := by
     have hqCastPos : (0 : ℝ) < q := by exact_mod_cast hq
     calc (q : ℝ) = Real.exp (Real.log q) := (Real.exp_log hqCastPos).symm
-      _ ≤ _ := Real.exp_le_exp.mpr hqLeExp
+      _ ≤ _ := Real.exp_le_exp.mpr hLogQLeTPowInv2000
   have h2 : Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 10 + 1 ≤ Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 11 / 2 := by
     have h4 : Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 10 * 4 ≤ Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 10 * T :=
       mul_le_mul_of_nonneg_left hT (by positivity)
@@ -74,47 +77,47 @@ theorem exists_two_nested_scales {T : ℝ} (hT : 4 ≤ T)
       _ = Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 21 / 2 := by ring
   have hExpLeQ : Real.exp (T ^ (1 / 2000 : ℝ)) ≤ Q := (le_mul_of_one_le_right (by positivity) hOneLeTPowTen).trans hQLower10
   have hQLeQMulTPowTen : (Q : ℝ) ≤ Q * T ^ 10 := le_mul_of_one_le_right (by positivity) hOneLeTPowTen
-  have hQPos9 : (0 : ℝ) < Q := lt_of_lt_of_le (by positivity) hExpLeQ
-  have hTPowElevenLeTwentyOne : T ^ 11 ≤ T ^ 21 := pow_le_pow_right₀ hOneLeT5 (by norm_num)
+  have hQPos : (0 : ℝ) < Q := lt_of_lt_of_le (by positivity) hExpLeQ
+  have hTPowElevenLeTwentyOne : T ^ 11 ≤ T ^ 21 := pow_le_pow_right₀ hOneLeT (by norm_num)
   have hEpos : 0 < Real.exp (T ^ (1 / 2000 : ℝ)) := Real.exp_pos _
   have hQLeExpMulTPowTwentyOne : (Q : ℝ) ≤ Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 21 := by
     have : Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 11 ≤ Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 21 :=
       mul_le_mul_of_nonneg_left hTPowElevenLeTwentyOne hEpos.le
     have : 0 ≤ Real.exp (T ^ (1 / 2000 : ℝ)) * T ^ 11 := by positivity
     linarith
-  refine ⟨Q, Q₂, by exact_mod_cast hQPos9, by exact_mod_cast (lt_of_lt_of_le hQPos9 (hQLeQMulTPowTen.trans hQTwoLower3)), ?_, hQTwoLower3,
-    log_mem_window_of_bounds hOneLeT5 width_params_exist hExpLeQ hQLeExpMulTPowTwentyOne, log_mem_window_of_bounds hOneLeT5 width_params_exist (hExpLeQ.trans (hQLeQMulTPowTen.trans hQTwoLower3)) (by linarith)⟩
-  exact (mul_le_mul_of_nonneg_right hqLeExp2 (by positivity)).trans hQLower10
+  refine ⟨Q, Q₂, by exact_mod_cast hQPos, by exact_mod_cast (lt_of_lt_of_le hQPos (hQLeQMulTPowTen.trans hQTwoLower3)), ?_, hQTwoLower3,
+    log_mem_window_of_bounds hOneLeT width_params_exist hExpLeQ hQLeExpMulTPowTwentyOne, log_mem_window_of_bounds hOneLeT width_params_exist (hExpLeQ.trans (hQLeQMulTPowTen.trans hQTwoLower3)) (by linarith)⟩
+  exact (mul_le_mul_of_nonneg_right hqCastLeExp (by positivity)).trans hQLower10
 
 variable {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {inducedMap : ExtendedGridPoint} {q q' : ℕ} [NeZero q] [NeZero q']
   {p g g' top : ℕ → ℝ → ℝ≥0} {lam : ℝ≥0}
 
 theorem cut_out_two_dist_le (H : ProfileTransferHypotheses w sc inducedMap q q' p g g' top lam)
-    {approx5 : CellStableFamily w sc q p} (hTerm7 : PrimePowerApproximation.CellApproximationBounds approx5)
+    {approx : CellStableFamily w sc q p} (hTerm : PrimePowerApproximation.CellApproximationBounds approx)
     {Z : SampleDomain → ZMod q} {X' : SampleDomain → ZMod q'} (hIndep : Uniform2 fun o => (Z o, X' o)) :
-    dist (cut2 w.A.toEquivariantModel 2 (approx5.Y (fun o => Z o - ((X' o).val : ZMod q)) ⊞₂ lam • partitionValue w.A.toEquivariantModel X' ⊞₂
+    dist (cut2 w.A.toEquivariantModel 2 (approx.Y (fun o => Z o - ((X' o).val : ZMod q)) ⊞₂ lam • partitionValue w.A.toEquivariantModel X' ⊞₂
         (2 : ℝ≥0) • partitionValue w.A.toEquivariantModel Z ⊞₂ (2 : ℝ≥0) • partitionValue w.A.toEquivariantModel X'))
-      (approx5.Y Z ⊞₂ lam • partitionValue w.A.toEquivariantModel X') ≤ PrimePowerApproximation.lowDigitSum sc 2 := by
+      (approx.Y Z ⊞₂ lam • partitionValue w.A.toEquivariantModel X') ≤ PrimePowerApproximation.lowDigitSum sc 2 := by
   classical
   have hTenLeT : (10 : ℝ) ≤ sc.T := le_trans (le_self_pow₀ (by norm_num) (by norm_num)) H.prime_power_scale_of_bounds.1
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := by linarith
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
   have hFourLeT : (4 : ℝ) ≤ sc.T := by linarith
   have hqPos : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
-  obtain ⟨Q, Q₂, hQPos9, hQTwoNonneg, hqLeQ, hQLeQTwo, ⟨hQLower10, hQLe7⟩, ⟨hQTwoLower3, hQTwoUpper⟩⟩ :=
+  obtain ⟨Q, Q₂, hQPos, hQTwoPos, hqLeQ, hQLeQTwo, ⟨hQLower10, hQLe7⟩, ⟨hQTwoLower3, hQTwoUpper⟩⟩ :=
     exists_two_nested_scales hFourLeT H.width_params_exist hqPos H.log_q_le
-  haveI : NeZero Q := ⟨hQPos9.ne'⟩
-  haveI : NeZero Q₂ := ⟨hQTwoNonneg.ne'⟩
+  haveI : NeZero Q := ⟨hQPos.ne'⟩
+  haveI : NeZero Q₂ := ⟨hQTwoPos.ne'⟩
   have hpLeTop : ∀ j μ, p j μ ≤ top j μ := fun j μ => le_self_add.trans (H.le_top j μ)
   have hsup := H.exists_good_modulus p H.toBoundedStep.1 H.tiles.1 hpLeTop
   have J : w.VanishingWeights sc Q p := (hsup.1 Q hQLower10 hQLe7).some
   have J₂ : w.VanishingWeights sc Q₂ p := (hsup.1 Q₂ hQTwoLower3 hQTwoUpper).some
-  have hZNondegenerate : Uniform2 Z := Uniform2.toPaired (E' := X') hIndep
+  have hZUniform : Uniform2 Z := Uniform2.toPaired (E' := X') hIndep
   have hX' : Uniform2 X' := Uniform2.snd (E := Z) hIndep
   have hI : Indep Z X' := Uniform2.linear_independent_of_cover hIndep
   have hq : (q' : ℝ) * sc.T ^ 4 ≤ q :=
-    (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT5 (by norm_num)) (by positivity)).trans H.qq
-  have hqPrimeLeQ : (q' : ℝ) ≤ q := (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hOneLeT5)).trans hq
-  have hqCastLeQ : (q : ℝ) ≤ Q := (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hOneLeT5)).trans hqLeQ
+    (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT (by norm_num)) (by positivity)).trans H.qq
+  have hqPrimeLeQ : (q' : ℝ) ≤ q := (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hOneLeT)).trans hq
+  have hqCastLeQ : (q : ℝ) ≤ Q := (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hOneLeT)).trans hqLeQ
   have hqPrimePos : (0 : ℝ) < q' := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q')
   have hf1 : ∀ V : SampleDomain → ZMod q × ZMod q', Uniform2 V →
       Uniform2 fun o => (fun v : ZMod q × ZMod q' => v.1 - ((v.2.val : ℕ) : ZMod q)) (V o) := by
@@ -125,18 +128,18 @@ theorem cut_out_two_dist_le (H : ProfileTransferHypotheses w sc inducedMap q q' 
   have hf2 : ∀ V : SampleDomain → ZMod q × ZMod q', Uniform2 V → Uniform2 fun o => (fun v : ZMod q × ZMod q' => v.1) (V o) :=
     fun V hV => Uniform2.toPaired (E' := fun o => (V o).2) hV
   let shiftedFamily : StructuralData w (ZMod q × ZMod q') :=
-    reweight lam Prod.snd (approx5.toStructuralData.comap2 (fun v : ZMod q × ZMod q' => v.1 - ((v.2.val : ℕ) : ZMod q)) hf1)
-  let firstCoordFamily : StructuralData w (ZMod q × ZMod q') := reweight lam Prod.snd (approx5.toStructuralData.comap2 (fun v : ZMod q × ZMod q' => v.1) hf2)
+    reweight lam Prod.snd (approx.toStructuralData.comap2 (fun v : ZMod q × ZMod q' => v.1 - ((v.2.val : ℕ) : ZMod q)) hf1)
+  let firstCoordFamily : StructuralData w (ZMod q × ZMod q') := reweight lam Prod.snd (approx.toStructuralData.comap2 (fun v : ZMod q × ZMod q' => v.1) hf2)
   have hFamilyComparison : ControlledApprox shiftedFamily firstCoordFamily (PrimePowerApproximation.lowDigitSum sc 2) := by
     intro V hV
-    have hFstNondegenerate : Uniform2 fun o => (V o).1 := hf2 V hV
-    have hSndNondegenerate : Uniform2 fun o => (V o).2 := Uniform2.snd (E := fun o => (V o).1) hV
-    have key := PrimePowerApproximation.dist_shift_box_le_level_two (a := p) (θ := lam) H.hPLeLam H.lam_le_one hqLeQ hQLe7 H.prime_power_scale_of_bounds J hQLeQTwo hQTwoUpper J₂ hTerm7
-      (β := fun o => (V o).2) hSndNondegenerate.1 hSndNondegenerate
+    have hFstUniform : Uniform2 fun o => (V o).1 := hf2 V hV
+    have hSndUniform : Uniform2 fun o => (V o).2 := Uniform2.snd (E := fun o => (V o).1) hV
+    have key := PrimePowerApproximation.dist_shift_box_le_level_two (a := p) (θ := lam) H.hPLeLam H.lam_le_one hqLeQ hQLe7 H.prime_power_scale_of_bounds J hQLeQTwo hQTwoUpper J₂ hTerm
+      (β := fun o => (V o).2) hSndUniform.1 hSndUniform
       (by
-        rw [hSndNondegenerate.H, ZMod.card]
+        rw [hSndUniform.H, ZMod.card]
         exact (Real.log_le_log hqPrimePos (hqPrimeLeQ.trans hqCastLeQ)).trans hQLe7)
-      hFstNondegenerate (Uniform2.linear_independent_of_cover (E := fun o => (V o).1) (E' := fun o => (V o).2) hV)
+      hFstUniform (Uniform2.linear_independent_of_cover (E := fun o => (V o).1) (E' := fun o => (V o).2) hV)
       (fun d : ZMod q' => -((d.val : ℕ) : ℤ)) (fun d => by
         have hValLeQPrime : ((d.val : ℕ) : ℝ) ≤ q' := by exact_mod_cast (ZMod.val_lt d).le
         have habs : |((-((d.val : ℕ) : ℤ) : ℤ) : ℝ)| = ((d.val : ℕ) : ℝ) := by
@@ -151,14 +154,14 @@ theorem cut_out_two_dist_le (H : ProfileTransferHypotheses w sc inducedMap q q' 
     rw [hShiftFstEq] at key
     exact key
   have h1 := ControlledApprox.doubleReweightAndCut 2 Prod.fst Prod.snd hFamilyComparison (pair2 Z X') hIndep
-  have hx : Invariant2 Z (approx5.Y Z) := approx5.fix Z hZNondegenerate
+  have hx : Invariant2 Z (approx.Y Z) := approx.fix Z hZUniform
   have hx' : Invariant2 X' (lam • partitionValue w.A.toEquivariantModel X') := StructuralData.scaledPartition_fixed (w := w) lam X' hX'
   have h2 := regularize_Y_eq_of_split (w := w) 2 (φ := Prod.fst) (ψ := Prod.snd) (fun a b h => by simpa using h) firstCoordFamily (pair2 Z X')
-    hIndep hI hx hx' (approx5.mean Z hZNondegenerate) (StructuralData.scaledPartition_mean_zero (w := w) lam X' hX') rfl
+    hIndep hI hx hx' (approx.mean Z hZUniform) (StructuralData.scaledPartition_mean_zero (w := w) lam X' hX') rfl
   have e1 : (doubleReweightAndCut 2 Prod.fst Prod.snd shiftedFamily).Y (pair2 Z X') =
-      cut2 w.A.toEquivariantModel 2 (approx5.Y (fun o => Z o - ((X' o).val : ZMod q)) ⊞₂ lam • partitionValue w.A.toEquivariantModel X' ⊞₂
+      cut2 w.A.toEquivariantModel 2 (approx.Y (fun o => Z o - ((X' o).val : ZMod q)) ⊞₂ lam • partitionValue w.A.toEquivariantModel X' ⊞₂
         (2 : ℝ≥0) • partitionValue w.A.toEquivariantModel Z ⊞₂ (2 : ℝ≥0) • partitionValue w.A.toEquivariantModel X') := rfl
-  have e2 : firstCoordFamily.Y (pair2 Z X') = approx5.Y Z ⊞₂ lam • partitionValue w.A.toEquivariantModel X' := rfl
+  have e2 : firstCoordFamily.Y (pair2 Z X') = approx.Y Z ⊞₂ lam • partitionValue w.A.toEquivariantModel X' := rfl
   rw [← e1, ← e2, ← h2]
   exact h1
 

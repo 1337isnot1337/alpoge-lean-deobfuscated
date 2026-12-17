@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that a submodule of ℤ^d containing D times every standard basis vector is spanned by
-d vectors whose entries all have absolute value at most D.
+`exists_small_spanning_set_of_scaled_basis`: for nonzero `D`, a submodule of
+`ℤ^d` containing `D` times every standard basis vector is spanned by `d`
+vectors whose entries all have absolute value at most `D`.
 -/
 
 import Mathlib.Algebra.EuclideanDomain.Int

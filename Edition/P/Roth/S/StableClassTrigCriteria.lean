@@ -1,7 +1,10 @@
 /- Reading edition
-Gives criteria for eventual nonnegativity of trigonometric linear forms, proving a
-coefficient bound from nonnegativity along an irrational rotation and conversely eventual
-nonnegativity under strict conditions.
+Nonnegativity of a + 2 Re(b l^m) for every m, with l on the unit circle and no positive
+power equal to one, gives 2‖b‖ ≤ a. Under the strict bound 2‖b‖ < a, scaling the first
+form by a large enough real number makes the sum with a second such form nonnegative for
+every m. A trigonometric form (A x + C)(1 - cos θ) + B sin θ + g₀ is nonnegative for
+large enough x and every θ when A is positive and either g₀ is positive or g₀ and B are
+both zero.
 -/
 
 import P.Roth.C.CriticalClassNegativeSearch

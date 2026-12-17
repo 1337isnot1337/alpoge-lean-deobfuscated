@@ -1,6 +1,13 @@
 /- Reading edition
-Introduces generic coefficient variables and controls polynomial degrees and coefficient
-norms under specialization to derive an étale size bound from regular system elimination.
+Develops bounds for the coefficient norm `coeffNatAbsSum5` under addition, multiplication,
+and integer specialization in `degree_and_norm_le_of_int_subst`. Introduces generic
+coefficient variables through `ConstraintCoeffIndex`, `generic2`, and `constraintCoeffs`,
+bounds their degrees and norms in `bounded_generic_of_total_degree_le`, and combines these
+with double-exponential growth estimates to prove `etale_size_bound_of_elimination`, the
+statement `RegularSystemValueReduction`.
+Warning: `hIndexWeightEq` does not state an equality. Its two uses are different degree
+inequalities. `card_weightLevel_sqrt_growth` involves no cardinality, weight level, or
+square root; it bounds an iterated growth value by a later size.
 -/
 
 module
@@ -295,7 +302,7 @@ theorem etale_size_bound_of_elimination : RegularSystemValueReduction := by
     (fun k => (constraintCoeffs φ k : ℚ)) T (fun i => generic2 φ (some i)) (generic2 φ none) x hcard (fun i => hb (some i))
     (hb none) hSubstRel
   set N := (FourPointHypotheses.baseGrowth (2 ^ (a + 1)))^[81] ((size L + 1) * 2 ^ (a + 2)) with hN
-  have hSubstDeg := map_aeval_int_eq_subst_rat (constraintCoeffs φ) P
+  have hSubstEq := map_aeval_int_eq_subst_rat (constraintCoeffs φ) P
   have hB : ∀ k, (constraintCoeffs φ k).natAbs ≤ X ^ size L := fun k =>
     (Finset.single_le_sum (f := fun m => ((φ k.1).coeff m).natAbs) (fun _ _ => Nat.zero_le _) k.2.2).trans
       (hnorm k.1)
@@ -306,7 +313,7 @@ theorem etale_size_bound_of_elimination : RegularSystemValueReduction := by
   refine ⟨aeval (Sum.elim (fun k => C (constraintCoeffs φ k)) MvPolynomial.X) P, ?_, ⟨?_, ?_⟩, ?_⟩
   · intro hZero
     apply hP0
-    rw [← hSubstDeg, hZero, map_zero]
+    rw [← hSubstEq, hZero, map_zero]
   · exact hDegLe.trans ((Nat.le_mul_of_pos_left _ (Nat.succ_pos _)).trans hBase)
   · calc _ ≤ coeffNatAbsSum5 P * (X ^ size L) ^ N := hNormLe
       _ ≤ 2 ^ N * (X ^ size L) ^ N := Nat.mul_le_mul_right _ hPb.2
@@ -316,7 +323,7 @@ theorem etale_size_bound_of_elimination : RegularSystemValueReduction := by
   · have hh' : aeval x (subst (fun k => (constraintCoeffs φ k : ℚ)) (generic2 φ none)) = aeval x h := by
       rw [subst_constraint_coeffs_generic]
       exact hcast _ _
-    rw [hh', ← hSubstDeg, hcast] at hPz
+    rw [hh', ← hSubstEq, hcast] at hPz
     exact hPz
 
 end ArithmeticCore.V.AtlasAssembly

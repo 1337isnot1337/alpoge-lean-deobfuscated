@@ -1,7 +1,9 @@
 /- Reading edition
-Shows integer recurrences with bounded coefficients and initial values form a finite
-family, so the index of the first zero admits a uniform bound depending only on length and
-size.
+Integer recurrences with bounded coefficients and initial values form a finite family.
+When a term is zero, some zero index is at most a bound depending only on the length and
+the coefficient and initial value bound. The name `firstZeroIndex` returns zero when no
+term is zero. The name `maxFirstZeroIndex` holds a chosen upper bound for first zero
+indices, not a proved maximum.
 -/
 
 module

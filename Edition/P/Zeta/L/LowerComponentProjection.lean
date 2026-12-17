@@ -1,6 +1,7 @@
 /- Reading edition
-Proves that projecting the box sum of the lower family, the θ-scaled partition term, and
-the upper family onto vectors fixed by Z recovers exactly the lower family at Z.
+Under joint uniformity of the lower and upper sample maps, projecting the box sum of the
+lower family, the θ-scaled partition term, and the upper family onto the
+stabilizer-fixed vectors for Z recovers exactly the lower family at Z.
 -/
 
 module
@@ -27,11 +28,11 @@ variable {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {q q' Q Q₂ : �
 theorem proj_lower_box_sum_eq_lower (hLower7 : CellStableFamily w sc q (fun m μ => min (a m μ) θ)) (upperFamily : CellStableFamily w sc q' (fun m μ => a m μ - θ))
     {Z : SampleDomain → ZMod q} {X' : SampleDomain → ZMod q'} (hIndep : Uniform2 fun o => (Z o, X' o)) :
     stabilizerProj Z (hLower7.Y Z ⊞₂ θ • partitionValue w.A.toEquivariantModel X' ⊞₂ upperFamily.Y X') = hLower7.Y Z := by
-  have hZNondeg : Uniform2 Z := Uniform2.toPaired hIndep
+  have hZUniform : Uniform2 Z := Uniform2.toPaired hIndep
   have hX' : Uniform2 X' := Uniform2.snd hIndep
   have hI : Indep Z X' := Uniform2.linear_independent_of_cover hIndep
-  have hx : Invariant2 Z (hLower7.Y Z) := hLower7.fix Z hZNondeg
-  have hYZInPolar : InFixedPolar (hLower7.Y Z) := polar_of_firstMoment_eq_zero (hLower7.mean Z hZNondeg)
+  have hx : Invariant2 Z (hLower7.Y Z) := hLower7.fix Z hZUniform
+  have hYZInPolar : InFixedPolar (hLower7.Y Z) := polar_of_firstMoment_eq_zero (hLower7.mean Z hZUniform)
   have hy : Invariant2 X' (θ • partitionValue w.A.toEquivariantModel X') := (stabilizer_fixed_closed_subcone X').1.smul θ _ (partitionElement_fixedByStabilizer hX'.1)
   have hz : Invariant2 X' (upperFamily.Y X') := upperFamily.fix X' hX'
   have hSumInPolar : InFixedPolar (θ • partitionValue w.A.toEquivariantModel X' ⊞₂ upperFamily.Y X') :=

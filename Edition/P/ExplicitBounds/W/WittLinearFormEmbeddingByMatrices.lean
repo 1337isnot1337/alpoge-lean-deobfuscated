@@ -1,6 +1,9 @@
 /- Reading edition
-Constructs an injective substitution from an invertible Witt matrix that preserves exact
-weights and carries first-variable ideals into the corresponding linear form ideals.
+Defines a weighted homogeneous filtration and a substitution from a Witt matrix. The
+substitution preserves exact weights for every matrix and is injective when the determinant
+is a unit. It carries first-variable approximation ideals into the corresponding linear form
+ideals, which gives an injective coordinate change from two Witt vectors when one has
+nonzero constant coefficient.
 -/
 
 import P.ExplicitBounds.W.WittIndexCountingAndEmbeddingCriteria
@@ -17,7 +20,7 @@ variable (p : ℕ) [Fact p.Prime] (n : ℕ)
 omit [Fact p.Prime] in
 def wittCoordWeight2 (v : CoordIndex (constDepth n)) : ℤ := (p : ℤ) ^ v.1.2
 
-def weightedHomogeneousFiltration3 : WittAuxiliary.Filtration2 (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
+def weightedHomogeneousFiltration : WittAuxiliary.Filtration2 (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
     (constDepth n)) where
   F N := (weightedHomogeneousSubmodule (PrimeCoordinates.PrimeFieldClosure p) (wittCoordWeight2 p n) N).toAddSubgroup
   one := show IsWeightedHomogeneous (wittCoordWeight2 p n) (1 : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
@@ -26,8 +29,8 @@ def weightedHomogeneousFiltration3 : WittAuxiliary.Filtration2 (CoordPolynomial 
   mul := fun {_ _ _ _} ha hb => show IsWeightedHomogeneous _ _ _ from
       IsWeightedHomogeneous.mul ha hb
 
-theorem mem_filtration_iff_weighted_homogeneous2 {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} {N : ℤ} :
-    P ∈ (weightedHomogeneousFiltration3 p n).F N ↔ IsWeightedHomogeneous (wittCoordWeight2 p n) P N := Iff.rfl
+theorem mem_filtration_iff_weighted_homogeneous {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} {N : ℤ} :
+    P ∈ (weightedHomogeneousFiltration p n).F N ↔ IsWeightedHomogeneous (wittCoordWeight2 p n) P N := Iff.rfl
 
 omit [Fact p.Prime] in
 theorem index_weight_eq_scaled_weight (a : WittMultiIndex (constDepth n)) :
@@ -42,28 +45,28 @@ theorem index_weight_eq_scaled_weight (a : WittMultiIndex (constDepth n)) :
   ring
 
 theorem mem_exact_weight_of_mem_filtration {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} {N : ℤ}
-    (hP : P ∈ (weightedHomogeneousFiltration3 p n).F N) :
+    (hP : P ∈ (weightedHomogeneousFiltration p n).F N) :
     P ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 ((N : ℝ) * ((p : ℝ) / (p : ℝ) ^ n)) := by
   show P ∈ restrictSupport (PrimeCoordinates.PrimeFieldClosure p) {a | indexWeight p 1 a = _}
   rw [mem_restrictSupport_iff]
   intro a ha
   show indexWeight p 1 a = _
-  rw [index_weight_eq_scaled_weight, (mem_filtration_iff_weighted_homogeneous2 p n).1 hP (mem_support_iff.1 ha)]
+  rw [index_weight_eq_scaled_weight, (mem_filtration_iff_weighted_homogeneous p n).1 hP (mem_support_iff.1 ha)]
 
 theorem algebra_map_mem_filtration_zero (c : PrimeCoordinates.PrimeFieldClosure p) :
     algebraMap (PrimeCoordinates.PrimeFieldClosure p) (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
-        (constDepth n)) c ∈ (weightedHomogeneousFiltration3 p n).F 0 := by
-  rw [mem_filtration_iff_weighted_homogeneous2, MvPolynomial.algebraMap_eq]
+        (constDepth n)) c ∈ (weightedHomogeneousFiltration p n).F 0 := by
+  rw [mem_filtration_iff_weighted_homogeneous, MvPolynomial.algebraMap_eq]
   exact isWeightedHomogeneous_C _ _
 
 theorem witt_variables_degree_bound4 (l : Fin 2) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration3 p n) 1 m (wittVariables p (constDepth n)
+    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration p n) 1 m (wittVariables p (constDepth n)
         (PrimeCoordinates.PrimeFieldClosure p) l) := fun j _ => by
   by_cases h : j < n
   · have e : (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff j = X ⟨(l, j), h⟩ := by
       simp only [wittVariables, WittVector.coeff_mk]; exact dif_pos h
     rw [e, one_mul]
-    exact (mem_filtration_iff_weighted_homogeneous2 p n).2 (isWeightedHomogeneous_X _ _ _)
+    exact (mem_filtration_iff_weighted_homogeneous p n).2 (isWeightedHomogeneous_X _ _ _)
   · have e : (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) l).coeff j = 0 := by
       simp only [wittVariables, WittVector.coeff_mk]; exact dif_neg h
     rw [e]; exact zero_mem _
@@ -135,7 +138,7 @@ theorem matrix_pullback_injective_of_is_unit_det {B : Matrix (Fin 2) (Fin 2) (Wi
 theorem arithmetic_action_coeff_mem_filtration (B : Matrix (Fin 2) (Fin 2) (WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (v : CoordIndex (constDepth n)) :
     (WittAuxiliary.act2 B (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) v.1.1).coeff v.1.2 ∈
-      (weightedHomogeneousFiltration3 p n).F (wittCoordWeight2 p n v) := by
+      (weightedHomogeneousFiltration p n).F (wittCoordWeight2 p n v) := by
   have h := WittAuxiliary.HasWittDegreeBound.act2 (algebra_map_mem_filtration_zero p n) B
     (fun i => witt_variables_degree_bound4 p n i v.1.2) v.1.1 v.1.2 le_rfl
   rw [one_mul] at h
@@ -149,7 +152,7 @@ theorem is_weighted_homogeneous_pullback_monomial
   have hProdWeightedHomogeneous := IsWeightedHomogeneous.prod a.support
     (fun v => (WittAuxiliary.act2 B (wittVariables p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) v.1.1).coeff v.1.2 ^ a v)
     (fun v => a v • wittCoordWeight2 p n v)
-    fun v _ => ((mem_filtration_iff_weighted_homogeneous2 p n).1 (arithmetic_action_coeff_mem_filtration B v)).pow (a v)
+    fun v _ => ((mem_filtration_iff_weighted_homogeneous p n).1 (arithmetic_action_coeff_mem_filtration B v)).pow (a v)
   have h := (isWeightedHomogeneous_C (wittCoordWeight2 p n) c).mul hProdWeightedHomogeneous
   rw [zero_add] at h
   rw [matrixPullback, aeval_monomial, MvPolynomial.algebraMap_eq, Finsupp.weight_apply]
@@ -163,7 +166,7 @@ theorem matrix_pullback_mem_exact_weight (B : Matrix (Fin 2) (Fin 2) (WittVector
   refine Submodule.sum_mem _ fun a ha => ?_
   have hIndexWeightEq : indexWeight p 1 a = γ := ((mem_restrictSupport_iff _).1 hQ) ha
   have h := mem_exact_weight_of_mem_filtration p n
-    ((mem_filtration_iff_weighted_homogeneous2 p n).2 (is_weighted_homogeneous_pullback_monomial B a (Q.coeff a)))
+    ((mem_filtration_iff_weighted_homogeneous p n).2 (is_weighted_homogeneous_pullback_monomial B a (Q.coeff a)))
   rwa [← index_weight_eq_scaled_weight, hIndexWeightEq] at h
 
 theorem matrix_pullback_comp_ev_first (B : Matrix (Fin 2) (Fin 2) (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) :
