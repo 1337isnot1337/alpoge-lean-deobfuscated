@@ -2,6 +2,9 @@
 Proves explicit budget inequalities and scaling, nonnegativity and parameter bounds for
 torus conjugate quantities, combining them to bound such a quantity by a level term times
 a norm height.
+Warning: the `torus_conjugate` names concern the indicator weight, its scaling,
+nonnegativity and an additive bound. No torus conjugate appears. `hIndexJ` says
+0 < J. It binds no index. Those plain archive names stay unchanged.
 -/
 
 import P.ExplicitBounds.A.ArithmeticEncodingAndHeightEstimates
