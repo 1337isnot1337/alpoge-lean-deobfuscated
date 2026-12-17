@@ -1,7 +1,9 @@
 /- Reading edition
 Bounds determinants and coefficients of homogeneous polynomials at absolute values and
 constructs an invertible coefficient matrix when the generated ideal contains every form
-of a specified degree.
+of a specified degree. Warning: `wt_mono2` is monotonicity of the weight, the
+suffix carries no meaning; `degree_le_of_bounded_shear` is the vector of monomial
+values of a point, not a degree bound.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
@@ -33,13 +35,13 @@ theorem one_le_wt (v : AlgebraicAbsoluteValue) {a : ℕ} (h : 0 < a) : 1 ≤ wt 
   split_ifs
   exacts [le_rfl, Nat.one_le_cast.2 h]
 
-theorem abs_sum_le_wt_mul (v : AlgebraicAbsoluteValue) {α : Type} [Fintype α] (f : α → Q) (B : ℝ) (hBNonneg25 : 0 ≤ B) (h : ∀ i, v (f i) ≤ B) :
+theorem abs_sum_le_wt_mul (v : AlgebraicAbsoluteValue) {α : Type} [Fintype α] (f : α → Q) (B : ℝ) (hBNonneg : 0 ≤ B) (h : ∀ i, v (f i) ≤ B) :
     v (∑ i, f i) ≤ wt v (card α) * B := by
   unfold wt
-  split_ifs with hLe45
+  split_ifs with hNonarchimedean
   · rw [one_mul]
-    exact Finset.sum_induction f (fun a => v a ≤ B) (fun a b p q => (hLe45 a b).trans (max_le p q))
-      ((map_zero v).trans_le hBNonneg25) fun i _ => h i
+    exact Finset.sum_induction f (fun a => v a ≤ B) (fun a b p q => (hNonarchimedean a b).trans (max_le p q))
+      ((map_zero v).trans_le hBNonneg) fun i _ => h i
   · refine (v.sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ B fun i _ => h i).trans_eq ?_)
     rw [nsmul_eq_mul, Finset.card_univ]
 
@@ -122,13 +124,13 @@ theorem coeff_monomial_mul_mem_ground (k : GroundField) (a : (Fin e → ι) → 
   split_ifs
   exacts [h w, zero_mem k]
 
-theorem val_coeff_monomial_mul_le (v : AlgebraicAbsoluteValue) (a : (Fin e → ι) → Q) (B : ℝ) (hBNonneg25 : 0 ≤ B) (h : ∀ w, v (a w) ≤ B) (γ α : ι →₀ ℕ) :
+theorem val_coeff_monomial_mul_le (v : AlgebraicAbsoluteValue) (a : (Fin e → ι) → Q) (B : ℝ) (hBNonneg : 0 ≤ B) (h : ∀ w, v (a w) ≤ B) (γ α : ι →₀ ℕ) :
     v ((monomial γ 1 * polynomialOfWordCoefficients a).coeff α) ≤ wt v (card ι ^ e) * B := by
   have c : card (Fin e → ι) = card ι ^ e := by rw [Fintype.card_fun, Fintype.card_fin]
   rw [coeff_monomial_mul_word_polynomial, ← c]
-  refine abs_sum_le_wt_mul v _ B hBNonneg25 fun w => ?_
+  refine abs_sum_le_wt_mul v _ B hBNonneg fun w => ?_
   split_ifs
-  exacts [h w, (map_zero v).trans_le hBNonneg25]
+  exacts [h w, (map_zero v).trans_le hBNonneg]
 
 theorem exists_invertible_coefficient_matrix {J : Type} (t : ℕ) (s : J → MvPolynomial ι Q) (h : ∀ P : MvPolynomial ι Q, P.IsHomogeneous t → P ∈ Ideal.span (Set.range s)) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (c γ : W → ι →₀ ℕ) (j : W → J) (M : Matrix W W Q), card W ≤ (t + 1) ^ card ι ∧
