@@ -510,7 +510,7 @@ weight $a=2\delta m=28\delta^9$. B.4 uses this equation and $\ell$ (lines 150–
 
 [`all_degrees_mordell_of_witt`](../Edition/P/Arithmetic/R/RationalPointHeightBoundAssembly.lean#L104-L109) assumes `uniformWittVanishing` and imports, in one application, `auxiliary_bound_of_extension_data` fed by six top-level provider arguments (`exists_plane_model_with_height_bounds`, `ramified_place_uniformizer_representation`, `adapted_generator_reduction` [which itself takes five nested inputs: `finite_place_bounds_and_integrality`, `local_derivative_estimate`, `pole_clearing_from_local_derivative`, `ramified_place_uniformizer_representation`, and `iterated_derivative_numerator_bound`], `bounded_integral_generator_equation`, `exists_shift_large_norm_denominator`, and `planeModelNormBound_holds`). The proof uses the weighted curve data with $a=28\delta^9$, $2\le N\le\delta$ (line 110), a transformed height cost $D$, and the dichotomy `hPeriod`: either the original coordinate already satisfies the transformed estimate, or there is a transformed solution $(s,t)$ with a return estimate costing $(\delta+2)^6$. The uniform vanishing rule supplies $B\le k^{2^{406}}$ at $k=\mathrm{hCompat8}(a,N)$ (line 109), as unpacked above.
 
-Three of these providers are assembled in their own files, and their proofs show where the bounds come from.
+Four of these providers are assembled in their own files, and their proofs show where the bounds come from.
 
 **The adapted generator.** [`adapted_generator_reduction`](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L32-L171) takes the five nested inputs named above. At each ramified place, the local estimates give a proper subspace of coefficient vectors.
 
@@ -550,7 +550,32 @@ Finally, a common divisor $h$ of the two norms is cancelled from the norm identi
 
 Subtracting gives the required degree inequality ([lines 380–407](../Edition/P/Arithmetic/D/DerivativeNormAndPolynomialData.lean#L380-L407)).
 
-The remaining providers in the list above, and the helper results inside these three proofs, stay cited by statement.
+**The plane model height bounds.** [`exists_plane_model_with_height_bounds`](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L46-L109) turns a plane equation $G$ of total degree at most $\delta$, with coefficient heights at most $H$, into a model whose size parameter is $(\delta+2)^{16}(H+c_K)$. Here $c_K=1+\log[K:\mathbb Q]+\log\mathrm{rd}(K)$ is the field constant, and $c_K\ge1$ ([lines 15–21](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L15-L21)).
+
+1. A common denominator $m$ makes every coefficient of $mG$ integral, with the logarithmic house of each at most $L=\sum\mathrm{ht}(G_\mu)+2c_K$ ([lines 48–49](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L48-L49)). That denominator lemma is cited by statement.
+2. Total degree at most $\delta$ leaves at most $(\delta+1)^2$ monomials, so the height sum is at most $(\delta+1)^2H$ ([lines 52–57](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L52-L57), using [lines 23–36](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L23-L36)).
+3. The integral polynomial $G_0$ with these coefficients maps to $mG$, and each of its coefficients has logarithmic house at most $L$ ([lines 60–74](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L60-L74)).
+4. The model construction from an integral scaling gives a model of size $5(\delta+2)^9(L+1)$ ([lines 76–77](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L76-L77)), cited by statement.
+5. Since $L+1\le3(\delta+1)^2(H+c_K)$ and $15(\delta+1)^2\le(\delta+2)^7$, that size is at most $(\delta+2)^{16}(H+c_K)$ ([lines 78–106](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L78-L106)). Enlarging the size parameter keeps every other property of the model ([lines 38–44](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L38-L44) and [lines 107–109](../Edition/P/NumberFields/P/PlaneModelCoefficientHeightBounds.lean#L107-L109)).
+
+Two of the five nested inputs to the adapted generator are also proved in short files of their own.
+
+**The finite place bounds.** [`finite_place_bounds_and_integrality`](../Edition/P/Arithmetic/F/FinitePlaceBoundsAndIntegrality.lean#L47-L81) proves four facts about the places where $t$ has no pole.
+
+1. Each such place lies over some point $b$: take $b$ to be the value of $t$ there, so $t-b$ has positive order $e$ at the place ([lines 55–60](../Edition/P/Arithmetic/F/FinitePlaceBoundsAndIntegrality.lean#L55-L60)).
+2. The ramification index $e$ is at most the covering degree. It is the coefficient at the place of the zero divisor of $t-b$, and that divisor has degree $[\Omega:\overline{\mathbb Q}(t-b)]=[\Omega:\overline{\mathbb Q}(t)]$ ([lines 61–63](../Edition/P/Arithmetic/F/FinitePlaceBoundsAndIntegrality.lean#L61-L63), using [lines 17–39](../Edition/P/Arithmetic/F/FinitePlaceBoundsAndIntegrality.lean#L17-L39)).
+3. At most covering-degree many places lie over each $b$. Each of them carries a coefficient $e\ge1$ in the same zero divisor, so their count is at most its degree ([lines 64–79](../Edition/P/Arithmetic/F/FinitePlaceBoundsAndIntegrality.lean#L64-L79)).
+4. An element with no pole at any of these places is integral over $\overline{\mathbb Q}[t]$. This last step is the function field library's integrality criterion, cited by statement ([lines 80–81](../Edition/P/Arithmetic/F/FinitePlaceBoundsAndIntegrality.lean#L80-L81)).
+
+**The local derivative estimate.** [`local_derivative_estimate`](../Edition/P/Arithmetic/L/LocalDerivativeLeadingTermCancellation.lean#L29-L94) says that at a place $v$ over $b$ with index $e$, any $w$ with $v(w)=\exp(-j)$ satisfies $v\bigl(e(t-b)\,dw-jw\bigr)<v(w)$. Subtracting the predicted leading term $jw$ from the scaled derivative raises the order by at least one.
+
+1. Take a uniformizer $z$ at $v$ and the derivative $D$ with $Dz=1$. Then $d=c\,D$ with $c=dz$, and $dt=1$ gives $c\,Dx=1$ for $x=t-b$ ([lines 34–49](../Edition/P/Arithmetic/L/LocalDerivativeLeadingTermCancellation.lean#L34-L49)).
+2. Since $x$ has order $e$, its derivative has $v(Dx)=\exp(1-e)$ ([lines 50–60](../Edition/P/Arithmetic/L/LocalDerivativeLeadingTermCancellation.lean#L50-L60)).
+3. Write $w=w_1z^j$ and $x=x_1z^e$ with units $w_1,x_1$ ([lines 61–68](../Edition/P/Arithmetic/L/LocalDerivativeLeadingTermCancellation.lean#L61-L68)). The power rule gives $e\,x\,Dw-j\,w\,Dx=z^{e+j}\bigl(e\,x_1Dw_1-j\,w_1Dx_1\bigr)$ ([lines 71–75](../Edition/P/Arithmetic/L/LocalDerivativeLeadingTermCancellation.lean#L71-L75), using [lines 13–27](../Edition/P/Arithmetic/L/LocalDerivativeLeadingTermCancellation.lean#L13-L27)).
+4. Derivatives of units have valuation at most $1$, so the left side has valuation at most $\exp(-e-j)$ ([lines 77–83](../Edition/P/Arithmetic/L/LocalDerivativeLeadingTermCancellation.lean#L77-L83)).
+5. The left side equals $\bigl(e\,x\,dw-jw\bigr)Dx$ ([lines 84–86](../Edition/P/Arithmetic/L/LocalDerivativeLeadingTermCancellation.lean#L84-L86)). Dividing by $v(Dx)=\exp(1-e)$ leaves at most $\exp(-j-1)$, which is below $v(w)$ ([lines 87–94](../Edition/P/Arithmetic/L/LocalDerivativeLeadingTermCancellation.lean#L87-L94)).
+
+The remaining providers in the list above, and the helper results inside these six proofs, stay cited by statement.
 
 #### C.2 Bound the size at $s=a+N+2$
 
