@@ -1,6 +1,9 @@
 /- Reading edition
-Combines a quartic discriminant estimate for reduced residue representatives with an
-explicit power comparison to obtain the unit adjustment bound at the next growth level.
+Proves a reduced residue representative bound with a quartic factor in the degree, not in
+the discriminant. It shows the chosen constant fits under the next growth level by an
+explicit power comparison. It then feeds the residue bound, an imported ideal element
+approximation, and imported common denominator bounds into the imported unit adjustment
+argument to prove the bound at the next growth level.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages
