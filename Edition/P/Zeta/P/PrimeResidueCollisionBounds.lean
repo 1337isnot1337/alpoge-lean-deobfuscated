@@ -1,6 +1,13 @@
 /- Reading edition
-Bounds the logarithmic weight of prime divisors to show that most good primes preserve
-distinct integer residues and separate them from a specified integer.
+The sum of `Real.log P` over prime divisors in a finite set is at most `Real.log |(d : ℝ)|`
+for nonzero `d`. For most good primes, distinct integers `ν u` stay distinct modulo `P` and
+stay different from `s`. This assumes `100 ≤ T`, `(k : ℝ) ≤ T ^ ((1 : ℝ) / 100)`, `1 ≤ H`,
+`Real.log H ≤ T ^ ((1 : ℝ) / 100)`, every `|ν u|` and `|s|` at most `H`, and
+`T ^ (c₁ + 2) ≤ ω.Λ`. The exceptional bound is `(T ^ c₁)⁻¹`.
+
+Warnings: `hBlockEstimate2` is the defining equation for `distinctPairs`, not a block
+estimate. The namespace `IsAdmissibleZeta` states no admissibility or zeta result in this
+module.
 -/
 
 module
@@ -49,7 +56,7 @@ theorem sum_log_prime_divisors_le_log_abs (A : Finset Nat.Primes) {d : ℤ} (hd 
 
 theorem most_primes_injective_and_avoid (ω : PrimeWeights2) (c₁ : ℕ) {T H : ℝ} {k : ℕ} (ν : Fin k → ℤ) (hinj : Function.Injective ν)
     (s : ℤ) (hs : ∀ u, s ≠ ν u) (hT : 100 ≤ T) (hk : (k : ℝ) ≤ T ^ ((1 : ℝ) / 100)) (hH : 1 ≤ H)
-    (hLogHLe : Real.log H ≤ T ^ ((1 : ℝ) / 100)) (hν : ∀ u, (|ν u| : ℝ) ≤ H) (hSLe5 : (|s| : ℝ) ≤ H)
+    (hLogHLe : Real.log H ≤ T ^ ((1 : ℝ) / 100)) (hν : ∀ u, (|ν u| : ℝ) ≤ H) (hAbsSLeH : (|s| : ℝ) ≤ H)
     (hΛ : T ^ (c₁ + 2) ≤ ω.Λ) :
     ω.ForMostGoodPrimes (T ^ c₁)⁻¹ fun P => Function.Injective (fun v => (ν v : ZMod P)) ∧
       ∀ v, (ν v : ZMod P) ≠ (s : ZMod P) := by
