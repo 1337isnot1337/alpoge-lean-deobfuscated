@@ -52,34 +52,34 @@ noncomputable section
 namespace ArithmeticCore.V.FrameSpecialization
 open MvPolynomial
 
-theorem int_mv_polynomial_ring_hom_ext3 {σ A : Type} [CommRing A] {f g : MvPolynomial σ ℤ →+* A}
+theorem int_mv_polynomial_ring_hom_ext {σ A : Type} [CommRing A] {f g : MvPolynomial σ ℤ →+* A}
     (h : ∀ i, f (X i) = g (X i)) :
     f = g :=
   MvPolynomial.ringHom_ext (fun r => RingHom.congr_fun (RingHom.ext_int (f.comp C) (g.comp C)) r) h
 
-def splitVariables3 (γ ι : Type) : MvPolynomial (γ ⊕ ι) ℤ →ₐ[ℤ] MvPolynomial ι
+def splitVariables (γ ι : Type) : MvPolynomial (γ ⊕ ι) ℤ →ₐ[ℤ] MvPolynomial ι
     (MvPolynomial γ ℤ) :=
   aeval (Sum.elim (fun g => C (X g)) X)
 
 theorem eval_pair_eq_eval_two_split_variables {γ ι S : Type} [CommRing S] (c : γ → S) (x : ι → S)
     (f : MvPolynomial (γ ⊕ ι) ℤ) :
-    evalParamsVars c x f = (splitVariables3 γ ι f).eval₂
+    evalParamsVars c x f = (splitVariables γ ι f).eval₂
         (aeval c : MvPolynomial γ ℤ →ₐ[ℤ] S).toRingHom x := by
   have h : evalParamsVars c x = (eval₂Hom (aeval c : MvPolynomial γ ℤ →ₐ[ℤ] S).toRingHom x).comp
-      (splitVariables3 γ ι).toRingHom := by
-    apply int_mv_polynomial_ring_hom_ext3
+      (splitVariables γ ι).toRingHom := by
+    apply int_mv_polynomial_ring_hom_ext
     intro i
-    cases i <;> simp [evalParamsVars, splitVariables3]
+    cases i <;> simp [evalParamsVars, splitVariables]
   exact RingHom.congr_fun h f
 
 theorem independent_relations_specialize : IndependentRelationsSpecialize := by
   unfold IndependentRelationsSpecialize
   intro K _ _ κ γ ι c x hc hx S _ c' x' hSpecialization f hf
-  set F := splitVariables3 γ ι f with hF
+  set F := splitVariables γ ι f with hF
   let φ : MvPolynomial γ ℤ →ₐ[ℤ] κ := aeval fun g => ⟨c g, hc g⟩
   have hcomp : (algebraMap κ K).comp φ.toRingHom =
       (aeval c : MvPolynomial γ ℤ →ₐ[ℤ] K).toRingHom := by
-    apply int_mv_polynomial_ring_hom_ext3
+    apply int_mv_polynomial_ring_hom_ext
     intro g
     simp [φ]
   have h0 : aeval x (map φ.toRingHom F) = 0 := by
@@ -175,15 +175,15 @@ theorem eval_coeff_poly_eq_zero_of_coeff_eq_zero {S : Type} [CommRing S] (c : γ
 
 theorem frame_relations_specialize : FrameRelationsSpecialize := by
   unfold FrameRelationsSpecialize VanishesOnIdeal
-  intro K S γ ι Φ _ _ dl W el c x ϑ v c' x' Θ v' hW hSmallDeg hX hWitness hrel hunit hΘ hv' g hg
+  intro K S γ ι Φ _ _ dl W el c x ϑ v c' x' Θ v' hW hMinimal hWEvalZero hWitness hrel hunit hΘ hv' g hg
   rw [differenceChartEquations, RingHom.mem_ker] at hg
   obtain ⟨N, a, ha⟩ := has_denominator_clearing dl el g
   have hK := ha K c x ϑ v hWitness
   have hS := ha S c' x' Θ v' hv'
   rw [hg, mul_zero] at hK
-  have hr : evalCoeffPoly c x ϑ (a %ₘ W) = 0 := (eval_coeff_poly_mod_by_monic c x ϑ a W hX).trans hK.symm
-  have hModAux := hSmallDeg (a %ₘ W) (Polynomial.degree_modByMonic_lt a hW) hr
-  have hr' : evalCoeffPoly c' x' Θ (a %ₘ W) = 0 := eval_coeff_poly_eq_zero_of_coeff_eq_zero c' x' Θ _ fun k => hrel _ (hModAux k)
+  have hr : evalCoeffPoly c x ϑ (a %ₘ W) = 0 := (eval_coeff_poly_mod_by_monic c x ϑ a W hWEvalZero).trans hK.symm
+  have hCoeffVanish := hMinimal (a %ₘ W) (Polynomial.degree_modByMonic_lt a hW) hr
+  have hr' : evalCoeffPoly c' x' Θ (a %ₘ W) = 0 := eval_coeff_poly_eq_zero_of_coeff_eq_zero c' x' Θ _ fun k => hrel _ (hCoeffVanish k)
   rw [eval_coeff_poly_mod_by_monic c' x' Θ a W hΘ, ← hS] at hr'
   exact ((hunit.pow N).mul_right_eq_zero).mp hr'
 
