@@ -5,7 +5,8 @@ uniform path approximation. The name integratedScore states no score. The plain 
 hWitnessSpec5, hParamBound6, hSquareSiteLeTheta, hDzDef and hCoreSidesDef state a witness
 specification, a parameter bound, a square site, and two definition tags. They hold a
 lower bound on the second constant, its ceiling bound, a bound on the first constant, and
-the definitions of powerLogTerm and invTTerm.
+the definitions of powerLogTerm and invTTerm. The field name hNLeTwoTheta states a
+bound on N. Its type bounds Real.log N by Θ.
 -/
 
 module
