@@ -1,6 +1,10 @@
 /- Reading edition
-Constructs a universal Witt frame over a localized root algebra and uses field
-specializations to extend generic polynomial vanishing to arbitrary frame solutions.
+For fixed frame data, constructs a frame solution over a root algebra built over a
+localized coefficient ring. A separating field map then extends generic polynomial
+vanishing, under its injectivity hypothesis, to frame solutions over an arbitrary ring.
+Warning: `adjoinRootToFractionField` lands in the root algebra of the mapped polynomial
+over the fraction ring, not in a fraction ring of the root algebra. `parameterConstants`
+keeps only constant Witt coefficients. Names with `universal` state no universal property.
 -/
 
 import P.ExplicitBounds.L.LaurentFramesAndWittEliminationConditions
@@ -117,7 +121,7 @@ private theorem char_p_of_residue_closure_map {A : Type} [CommRing A] [Nontrivia
 
 end Witt
 
-section WittBounds
+section AdjoinRootAux
 variable {C : Type} [CommRing C] (g : Polynomial C)
 
 private def adjoinRootToFractionField : AdjoinRoot g →+* AdjoinRoot (g.map (algebraMap C (FractionRing C))) :=
@@ -157,33 +161,33 @@ private theorem adjoin_root_reduced_of_separable {K : Type} [Field K] {h : Polyn
     exact hm.trans (one_dvd b)
   · exact (hs.squarefree.dvd_pow_iff_dvd hm0.ne').mp hm
 
-end WittBounds
+end AdjoinRootAux
 
 section Universal
 variable {p : ℕ} [Fact p.Prime] {γ Φ B : Type} (η : Type) [Fintype η] {s : ℕ}
   (𝓜 : Construction6.FrameSpecialization γ s Φ B) (c : γ → WittVector p (PrimeFieldClosure p))
 
-private abbrev WittPolyRing (p s : ℕ) [Fact p.Prime] (η : Type) : Type :=
+private abbrev WittCoeffPolyRing (p s : ℕ) [Fact p.Prime] (η : Type) : Type :=
   MvPolynomial ((Fin s ⊕ η) × ℕ) (PrimeFieldClosure p)
 
-private def parameterConstants : γ → WittPolyRing p s η := fun g => C ((c g).coeff 0)
+private def parameterConstants : γ → WittCoeffPolyRing p s η := fun g => C ((c g).coeff 0)
 
-private def baseZeroVariables (p s : ℕ) [Fact p.Prime] : Fin s → WittPolyRing p s η :=
+private def baseZeroVariables (p s : ℕ) [Fact p.Prime] : Fin s → WittCoeffPolyRing p s η :=
   fun i => X (Sum.inl i, 0)
 
-private def localizingProduct : WittPolyRing p s η :=
+private def localizingProduct : WittCoeffPolyRing p s η :=
   evalParamsAndVars (parameterConstants η (s := s) c) (baseZeroVariables η p s) 𝓜.dl * ∏ j : η, X (Sum.inr j, 0)
 
 private abbrev LocalizedParameterRing : Type := Localization.Away (localizingProduct η 𝓜 c)
 
 private def localizedFramePolynomial : Polynomial (LocalizedParameterRing η 𝓜 c) :=
-  𝓜.W.map ((algebraMap (WittPolyRing p s η) (LocalizedParameterRing η 𝓜 c)).comp
+  𝓜.W.map ((algebraMap (WittCoeffPolyRing p s η) (LocalizedParameterRing η 𝓜 c)).comp
     (evalParamsAndVars (parameterConstants η c) (baseZeroVariables η p s)))
 
 private abbrev UniversalRootAlgebra : Type := AdjoinRoot (localizedFramePolynomial η 𝓜 c)
 
-private def parameterToRootAlgebra : WittPolyRing p s η →+* UniversalRootAlgebra η 𝓜 c :=
-  (AdjoinRoot.of (localizedFramePolynomial η 𝓜 c)).comp (algebraMap (WittPolyRing p s η) (LocalizedParameterRing η 𝓜 c))
+private def parameterToRootAlgebra : WittCoeffPolyRing p s η →+* UniversalRootAlgebra η 𝓜 c :=
+  (AdjoinRoot.of (localizedFramePolynomial η 𝓜 c)).comp (algebraMap (WittCoeffPolyRing p s η) (LocalizedParameterRing η 𝓜 c))
 
 private def universalParameters : γ → WittVector p (UniversalRootAlgebra η 𝓜 c) :=
   fun g => WittVector.map ((parameterToRootAlgebra η 𝓜 c).comp C) (c g)
@@ -193,8 +197,8 @@ private def universalBaseVectors : Fin s → WittVector p (UniversalRootAlgebra 
 
 private theorem eval_localized_frame_polynomial {S : Type} [CommRing S] (μ : LocalizedParameterRing η 𝓜 c →+* S) (x : S) :
     (localizedFramePolynomial η 𝓜 c).eval₂ μ x =
-      evalAtRoot ((μ.comp (algebraMap (WittPolyRing p s η) (LocalizedParameterRing η 𝓜 c))) ∘ parameterConstants η c)
-        ((μ.comp (algebraMap (WittPolyRing p s η) (LocalizedParameterRing η 𝓜 c))) ∘ baseZeroVariables η p s) x 𝓜.W := by
+      evalAtRoot ((μ.comp (algebraMap (WittCoeffPolyRing p s η) (LocalizedParameterRing η 𝓜 c))) ∘ parameterConstants η c)
+        ((μ.comp (algebraMap (WittCoeffPolyRing p s η) (LocalizedParameterRing η 𝓜 c))) ∘ baseZeroVariables η p s) x 𝓜.W := by
   unfold localizedFramePolynomial evalAtRoot
   rw [Polynomial.eval₂_map, ← RingHom.comp_assoc, comp_evalSplit]
 
@@ -247,7 +251,7 @@ private theorem localized_frame_polynomial_separable {I : Ideal (MvPolynomial γ
       (AdjoinRoot.root (localizedFramePolynomial η 𝓜 c)) (Polynomial.derivative 𝓜.W) =
         AdjoinRoot.mk _ (Polynomial.derivative (localizedFramePolynomial η 𝓜 c)) := by
     have hd : Polynomial.derivative (localizedFramePolynomial η 𝓜 c) = (Polynomial.derivative 𝓜.W).map
-        ((algebraMap (WittPolyRing p s η) (LocalizedParameterRing η 𝓜 c)).comp
+        ((algebraMap (WittCoeffPolyRing p s η) (LocalizedParameterRing η 𝓜 c)).comp
           (evalParamsAndVars (parameterConstants η c) (baseZeroVariables η p s))) :=
       Polynomial.derivative_map _ _
     rw [← AdjoinRoot.aeval_eq, Polynomial.aeval_def, AdjoinRoot.algebraMap_eq, hd,
@@ -333,7 +337,7 @@ end Universal
 section Point
 variable {p : ℕ} [Fact p.Prime] {Φ η : Type}
 
-private theorem ev_map_eq_eval2 {ι S S' : Type} [CommRing S] [CommRing S'] [Algebra (PrimeFieldClosure p) S'] {dep : ι → ℕ}
+private theorem ev_map_eq_eval {ι S S' : Type} [CommRing S] [CommRing S'] [Algebra (PrimeFieldClosure p) S'] {dep : ι → ℕ}
     (f : PrimeFieldClosure p →+* S) (φ : S →+* S') (hf : algebraMap (PrimeFieldClosure p) S' = φ.comp f) (z : CoordinateFamily p ι S)
     (Q : CoordPolynomial (PrimeFieldClosure p) dep) :
     ev (PrimeFieldClosure p) dep (fun l => WittVector.map φ (z l)) Q =
@@ -373,12 +377,12 @@ private theorem exists_separating_field_map {I : Ideal (MvPolynomial γ ℤ)} (h
   have : IsDomain (LocalizedParameterRing η 𝓜 c) :=
     IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hd)
   have hρ := adjoin_root_fraction_map_injective (localizedFramePolynomial η 𝓜 c) (𝓜.monic.1.map _)
-  have hMappedPolySpec := adjoin_root_reduced_of_separable
+  have hReducedMappedAdjoinRoot := adjoin_root_reduced_of_separable
     (h := (localizedFramePolynomial η 𝓜 c).map (algebraMap _ (FractionRing (LocalizedParameterRing η 𝓜 c))))
     (localized_frame_polynomial_separable η 𝓜 c hM hc).map
   have hz' : adjoinRootToFractionField (localizedFramePolynomial η 𝓜 c) z ≠ 0 := fun h =>
     hz (hρ (h.trans (map_zero _).symm))
-  obtain ⟨Q, hQ, hQSpec⟩ : ∃ Q : Ideal (AdjoinRoot ((localizedFramePolynomial η 𝓜 c).map
+  obtain ⟨Q, hQ, hMappedZNotMemQ⟩ : ∃ Q : Ideal (AdjoinRoot ((localizedFramePolynomial η 𝓜 c).map
       (algebraMap _ (FractionRing (LocalizedParameterRing η 𝓜 c))))), Q.IsPrime ∧
         adjoinRootToFractionField (localizedFramePolynomial η 𝓜 c) z ∉ Q := by
     by_contra h
@@ -386,14 +390,14 @@ private theorem exists_separating_field_map {I : Ideal (MvPolynomial γ ℤ)} (h
     have hn : adjoinRootToFractionField (localizedFramePolynomial η 𝓜 c) z ∈ nilradical _ := by
       rw [nilradical_eq_sInf, Ideal.mem_sInf]
       exact fun Q hQ => h Q hQ
-    exact hz' (hMappedPolySpec.eq_zero _ (mem_nilradical.mp hn))
+    exact hz' (hReducedMappedAdjoinRoot.eq_zero _ (mem_nilradical.mp hn))
   let L := AdjoinRoot ((localizedFramePolynomial η 𝓜 c).map (algebraMap _ (FractionRing (LocalizedParameterRing η 𝓜 c))))
   let κ : L →+* FractionRing (L ⧸ Q) :=
     (algebraMap (L ⧸ Q) (FractionRing (L ⧸ Q))).comp (Ideal.Quotient.mk Q)
   refine ⟨FractionRing (L ⧸ Q), inferInstance, κ.comp (adjoinRootToFractionField (localizedFramePolynomial η 𝓜 c)), ?_, ?_⟩
   · have e : ∀ a, (κ.comp (adjoinRootToFractionField (localizedFramePolynomial η 𝓜 c))).comp (parameterToRootAlgebra η 𝓜 c) a =
         (κ.comp (AdjoinRoot.of _)) (algebraMap (LocalizedParameterRing η 𝓜 c) (FractionRing (LocalizedParameterRing η 𝓜 c))
-          (algebraMap (WittPolyRing p s η) (LocalizedParameterRing η 𝓜 c) a)) := fun a => by
+          (algebraMap (WittCoeffPolyRing p s η) (LocalizedParameterRing η 𝓜 c) a)) := fun a => by
       simp only [parameterToRootAlgebra, RingHom.comp_apply]
       exact congrArg κ (adjoin_root_to_fraction_field_of _ _)
     intro a b h
@@ -403,7 +407,7 @@ private theorem exists_separating_field_map {I : Ideal (MvPolynomial γ ℤ)} (h
       (IsFractionRing.injective (LocalizedParameterRing η 𝓜 c) (FractionRing (LocalizedParameterRing η 𝓜 c))
         ((κ.comp (AdjoinRoot.of _)).injective h))
   · intro h
-    apply hQSpec
+    apply hMappedZNotMemQ
     rw [← Ideal.Quotient.eq_zero_iff_mem]
     exact IsFractionRing.injective (L ⧸ Q) (FractionRing (L ⧸ Q)) (h.trans (map_zero _).symm)
 
@@ -426,11 +430,11 @@ private theorem generic_vanishing_under_field_map {n : ℕ} (P : Construction6.T
     intro a b h
     simp only [emb, Prod.mk.injEq, Sum.inl.injEq] at h
     exact Subtype.ext (Prod.ext h.1 h.2)
-  have hPolyFamilySpec : ∀ Q' : Construction6.TruncWittPoly (PrimeFieldClosure p) n (Fin s),
+  have hEvBaseEqPsiRename : ∀ Q' : Construction6.TruncWittPoly (PrimeFieldClosure p) n (Fin s),
       ev (PrimeFieldClosure p) (fun _ : Fin s => n) (fun i => WittVector.map ψ (universalBaseVectors η 𝓜 c i)) Q' =
         ψ (parameterToRootAlgebra η 𝓜 c (rename emb Q')) := by
     intro Q'
-    rw [ev_map_eq_eval2 ((parameterToRootAlgebra η 𝓜 c).comp C) ψ rfl]
+    rw [ev_map_eq_eval ((parameterToRootAlgebra η 𝓜 c).comp C) ψ rfl]
     congr 1
     calc eval₂ ((parameterToRootAlgebra η 𝓜 c).comp C) (fun w => (universalBaseVectors η 𝓜 c w.1.1).coeff w.1.2) Q'
         = eval₂ ((parameterToRootAlgebra η 𝓜 c).comp C) ((parameterToRootAlgebra η 𝓜 c ∘ X) ∘ emb) Q' := rfl
@@ -441,29 +445,29 @@ private theorem generic_vanishing_under_field_map {n : ℕ} (P : Construction6.T
   have hinj : Function.Injective
       (ev (PrimeFieldClosure p) (fun _ : Fin s => n) (fun i => WittVector.map ψ (universalBaseVectors η 𝓜 c i))) := by
     intro a b h
-    rw [hPolyFamilySpec, hPolyFamilySpec] at h
+    rw [hEvBaseEqPsiRename, hEvBaseEqPsiRename] at h
     exact rename_injective emb hEmbInjective (hψ h)
-  have hInj19 := frame_solution_map2 𝓜 (WittVector.map ψ) hU
+  have hFrameSolution := frame_solution_map2 𝓜 (WittVector.map ψ) hU
   have e1 : WittVector.map ψ ∘ universalParameters η 𝓜 c =
       fun g => WittVector.map (algebraMap (PrimeFieldClosure p) F) (c g) := by
     funext g; ext j; simp [universalParameters, WittVector.map_coeff, RingHom.algebraMap_toAlgebra]
-  rw [e1] at hInj19
+  rw [e1] at hFrameSolution
   have h0 := hgen F (fun i => WittVector.map ψ (universalBaseVectors η 𝓜 c i)) (WittVector.map ψ wittTheta)
     (fun f => WittVector.map ψ (wittValues f))
-    (fun j => Units.map (WittVector.map ψ).toMonoidHom (unitFamily j)) hInj19 hinj
-  rw [← map_frame_units_and_inverses, ev_map_eq_eval2 ((parameterToRootAlgebra η 𝓜 c).comp C) ψ rfl] at h0
+    (fun j => Units.map (WittVector.map ψ).toMonoidHom (unitFamily j)) hFrameSolution hinj
+  rw [← map_frame_units_and_inverses, ev_map_eq_eval ((parameterToRootAlgebra η 𝓜 c).comp C) ψ rfl] at h0
   exact h0
 
 end ForGenericSequence
 
 theorem frame_vanishing_of_generic_vanishing : genericVanishingTransfer := by
-  intro γ Φ η _ s 𝓜 I hM p _ n c P hc _ hgen S _ _ T Θ v u hInj19
+  intro γ Φ η _ s 𝓜 I hM p _ n c P hc _ hgen S _ _ T Θ v u hFrameSolution
   rcases subsingleton_or_nontrivial S with hS | hS
   · exact Subsingleton.elim _ _
   have : CharP S p := char_p_of_residue_closure_map (algebraMap (PrimeFieldClosure p) S)
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)
-  have hPoints : WittPerturbations.IsFrameSolution 𝓜 cS T Θ v := hInj19
-  let β₀ : WittPolyRing p s η →+* S := eval₂Hom (algebraMap (PrimeFieldClosure p) S) fun varIndex =>
+  have hFrameSolutionS : WittPerturbations.IsFrameSolution 𝓜 cS T Θ v := hFrameSolution
+  let β₀ : WittCoeffPolyRing p s η →+* S := eval₂Hom (algebraMap (PrimeFieldClosure p) S) fun varIndex =>
     (Sum.elim T (fun j => (u j : WittVector p S)) varIndex.1).coeff varIndex.2
   have hBetaCoeffEq : β₀ ∘ parameterConstants η (s := s) c = WittVector.constantCoeff ∘ cS := by
     funext g; simp [β₀, parameterConstants, cS, WittVector.map_coeff]
@@ -473,16 +477,16 @@ theorem frame_vanishing_of_generic_vanishing : genericVanishingTransfer := by
     change IsUnit (β₀ (evalParamsAndVars (parameterConstants η (s := s) c) (baseZeroVariables η p s) 𝓜.dl *
       ∏ j : η, X (Sum.inr j, 0)))
     rw [map_mul, map_evalSplit, hBetaCoeffEq, hBetaTEq, ← map_evalSplit, map_prod]
-    refine (hPoints.1.map _).mul (IsUnit.prod_univ_iff.mpr fun j => ?_)
+    refine (hFrameSolutionS.1.map _).mul (IsUnit.prod_univ_iff.mpr fun j => ?_)
     have := (u j).isUnit.map (WittVector.constantCoeff (p := p) (R := S))
     simpa [β₀] using this
   let μ : LocalizedParameterRing η 𝓜 c →+* S := IsLocalization.Away.lift (localizingProduct η 𝓜 c) hBetaIsUnit
-  have hμ : μ.comp (algebraMap (WittPolyRing p s η) (LocalizedParameterRing η 𝓜 c)) = β₀ :=
+  have hμ : μ.comp (algebraMap (WittCoeffPolyRing p s η) (LocalizedParameterRing η 𝓜 c)) = β₀ :=
     IsLocalization.Away.lift_comp _ hBetaIsUnit
   have hEval10 : (localizedFramePolynomial η 𝓜 c).eval₂ μ (Θ.coeff 0) = 0 := by
     rw [eval_localized_frame_polynomial, hμ, hBetaCoeffEq, hBetaTEq]
     have := map_eval_at_root WittVector.constantCoeff cS T Θ 𝓜.W
-    rw [hPoints.2.1, map_zero] at this
+    rw [hFrameSolutionS.2.1, map_zero] at this
     exact this.symm
   let φ : UniversalRootAlgebra η 𝓜 c →+* S := AdjoinRoot.lift μ (Θ.coeff 0) hEval10
   have hφ : ∀ a, φ (parameterToRootAlgebra η 𝓜 c a) = β₀ a := fun a => by
@@ -490,7 +494,7 @@ theorem frame_vanishing_of_generic_vanishing : genericVanishingTransfer := by
     exact RingHom.congr_fun hμ a
   have : Nontrivial (UniversalRootAlgebra η 𝓜 c) := φ.domain_nontrivial
   obtain ⟨wittTheta, wittValues, hConstructionSpec2, hU⟩ := exists_universal_witt_frame η 𝓜 c hM hc
-  obtain ⟨unitFamily, hConstructionSpec⟩ := exists_universal_witt_units η 𝓜 c
+  obtain ⟨unitFamily, hUnitCoeffEq⟩ := exists_universal_witt_units η 𝓜 c
   have hP : WittVector.map φ ∘ universalParameters η 𝓜 c = cS := by
     funext g; ext j; simp [universalParameters, cS, WittVector.map_coeff, hφ, β₀]
   have hC : WittVector.map φ ∘ universalBaseVectors η 𝓜 c = T := by
@@ -499,23 +503,23 @@ theorem frame_vanishing_of_generic_vanishing : genericVanishingTransfer := by
   rw [hP, hC] at hS'
   have hΘ : WittVector.map φ wittTheta = Θ := by
     refine witt_simple_root_unique (𝓜.W.map (evalParamsAndVars cS T)) ?_ ?_ ?_ ?_
-    · rw [Polynomial.eval_map]; exact hPoints.2.1
+    · rw [Polynomial.eval_map]; exact hFrameSolutionS.2.1
     · rw [Polynomial.eval_map]; exact hS'.2.1
     · simp only [WittVector.map_coeff, hConstructionSpec2, φ, AdjoinRoot.lift_root]
     · rw [Polynomial.derivative_map, Polynomial.eval_map]
-      have hCoeffCondition : vanishesOnIdeal I cS := vanishes_comp (WittVector.map (algebraMap (PrimeFieldClosure p) S)) hc
-      exact ((hM (WittVector p S) cS T Θ v hCoeffCondition hPoints.1 hPoints.2.1 hPoints.2.2).1).map
+      have hVanishesOnIdealCS : vanishesOnIdeal I cS := vanishes_comp (WittVector.map (algebraMap (PrimeFieldClosure p) S)) hc
+      exact ((hM (WittVector p S) cS T Θ v hVanishesOnIdealCS hFrameSolutionS.1 hFrameSolutionS.2.1 hFrameSolutionS.2.2).1).map
         WittVector.constantCoeff
   have hMapEqV : (fun f => WittVector.map φ (wittValues f)) = v := by
     funext f
-    apply hPoints.1.mul_left_cancel
-    rw [hPoints.2.2 f]
+    apply hFrameSolutionS.1.mul_left_cancel
+    rw [hFrameSolutionS.2.2 f]
     have := hS'.2.2 f
     rw [hΘ] at this
     exact this
   have hu : ∀ j, Units.map (WittVector.map φ).toMonoidHom (unitFamily j) = u j := fun j => by
     ext k
-    simp [WittVector.map_coeff, hConstructionSpec, hφ, β₀]
+    simp [WittVector.map_coeff, hUnitCoeffEq, hφ, β₀]
   have hf : algebraMap (PrimeFieldClosure p) S = φ.comp ((parameterToRootAlgebra η 𝓜 c).comp C) := by
     ext k; simp [hφ, β₀]
   have e : (Sum.elim v (Sum.elim (fun j => (u j : WittVector p S))
@@ -524,10 +528,10 @@ theorem frame_vanishing_of_generic_vanishing : genericVanishingTransfer := by
         fun j => ((unitFamily j)⁻¹ : (WittVector p (UniversalRootAlgebra η 𝓜 c))ˣ)) l) := by
     rw [map_frame_units_and_inverses, hMapEqV]
     simp only [hu]
-  rw [e, ev_map_eq_eval2 ((parameterToRootAlgebra η 𝓜 c).comp C) φ hf _ P]
+  rw [e, ev_map_eq_eval ((parameterToRootAlgebra η 𝓜 c).comp C) φ hf _ P]
   refine (congrArg φ ?_).trans (map_zero φ)
   by_contra hz
-  obtain ⟨F, _, ψ, hψ, hPsiSpec⟩ := exists_separating_field_map η 𝓜 c hM hc hz
-  exact hPsiSpec (generic_vanishing_under_field_map η 𝓜 c P hgen hU unitFamily ψ hψ)
+  obtain ⟨F, _, ψ, hψ, hPsiZNeZero⟩ := exists_separating_field_map η 𝓜 c hM hc hz
+  exact hPsiZNeZero (generic_vanishing_under_field_map η 𝓜 c P hgen hU unitFamily ψ hψ)
 
 end ArithBounds.ProjectiveEstimates.OrderedLevels
