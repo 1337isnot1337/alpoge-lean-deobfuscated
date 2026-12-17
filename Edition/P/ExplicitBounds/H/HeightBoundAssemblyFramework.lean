@@ -1,7 +1,7 @@
 /- Reading edition
 Defines size and height conditions, orbit data built from coordinate transforms, and the
 chain of hypotheses that together yield an explicit sharp height inequality with a
-recursively defined constant.
+recursively defined constant. Warning: `OrbitIndex.base_proof` is not a proof. It is the orbit sum value, and `OrbitIndex.value2` is its factorial power.
 -/
 
 import P.ExplicitBounds.I.IntegerPolynomialCoefficientNorm
@@ -82,18 +82,18 @@ def FrameProductFormulaBound : Prop :=
     (σ : Fin d ≃ (F →ₐ[ℚ] L)) (x₀ : F) (ζ : L) (g : Fin d → Fin s → L) (A : Fin s → Fin d),
     Module.finrank ℚ F = d → ForGenericSequence ζ (fun i => σ i x₀) g → (Matrix.of fun a => g (A a)).det ≠ 0 →
     ∃ (w : Nat.Primes → FinitePlace3 L) (H : Nat.Primes → Fin s → OrbitIndex d) (τ : L →+* ℂ)
-      (chosenIndex2 : Fin s → OrbitIndex d),
+      (chosenIndex : Fin s → OrbitIndex d),
       (∀ q : Nat.Primes, LiesAbovePrime (w q) q ∧ dependentJacobianDet ζ (fun i => σ i x₀) g (H q) ≠ 0 ∧
         (∀ a, (H q a).isAdmissibleKind) ∧
         ((q : ℕ) ≤ Nat.card (L ≃ₐ[ℚ] L) → ∀ a, (H q a).perm = 1) ∧
         (Nat.card (L ≃ₐ[ℚ] L) < q → ∃ γ π, GeneratesLocalSubgroup (w q) γ ∧ FixesRootAndPermutesCoordinates ζ (fun i => σ i x₀) γ π ∧
           ∀ a, (H q a).perm = π)) ∧
-      dependentJacobianDet ζ (fun i => σ i x₀) g chosenIndex2 ≠ 0 ∧ (∀ a, (chosenIndex2 a).perm = 1 ∧ (chosenIndex2 a).isAdmissibleKind) ∧
+      dependentJacobianDet ζ (fun i => σ i x₀) g chosenIndex ≠ 0 ∧ (∀ a, (chosenIndex a).perm = 1 ∧ (chosenIndex a).isAdmissibleKind) ∧
       s * (StatementData.ht x₀ - StatementData.logarithmicRadical2 x₀ - Real.log |(discr F : ℝ)| / d) -
           4 * (s + 1) * (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 2 ≤
         (∑ᶠ q : Nat.Primes, (-normalizedOrder (w q) q (dependentJacobianDet ζ (fun i => σ i x₀) g (H q)) -
           nonunitIndicator ζ (fun i => σ i x₀) (w q) (H q)) * Real.log (q : ℕ)) +
-          Real.log ‖τ (dependentJacobianDet ζ (fun i => σ i x₀) g chosenIndex2)‖
+          Real.log ‖τ (dependentJacobianDet ζ (fun i => σ i x₀) g chosenIndex)‖
 
 def OrbitValueFixedByAutomorphism : Prop :=
   ∀ (L : Type) [Field L] [NumberField L] {d : ℕ} (ζ : L) (x : Fin d → L) (γ : L ≃ₐ[ℚ] L)
