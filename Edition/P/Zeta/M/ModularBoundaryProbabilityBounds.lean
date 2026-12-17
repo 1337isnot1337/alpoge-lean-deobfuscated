@@ -74,7 +74,7 @@ theorem prob_modular_overflow_le {U : ℕ} [NeZero U] {Γ : Type} [Fintype Γ] (
   exact prob_le_of_fiber_card_le A B h (fun a b => U ≤ a.val + g b) fun b => by
     convert (card_overflow_residues_le U (g b)).trans (hg b)
 
-theorem nondegenerate_pair_of_ne {σ : Type} [Fintype σ] [DecidableEq σ] {q : σ → ℕ} [∀ α, NeZero (q α)]
+theorem nondegenerate_pair_of_ne5 {σ : Type} [Fintype σ] [DecidableEq σ] {q : σ → ℕ} [∀ α, NeZero (q α)]
     (X : SampleDomain → Box q) (hX : Uniform2 X) {α β : σ} (hαβ : α ≠ β) : Uniform2 fun o => (X o α, X o β) := by
   let f : Box q →+ ZMod (q α) × ZMod (q β) := (Pi.evalAddMonoidHom _ α).prod (Pi.evalAddMonoidHom _ β)
   have hf : Function.Surjective f := fun c => ⟨Pi.single α c.1 + Pi.single β c.2, by

@@ -48,10 +48,10 @@ theorem uniform_band_approximation_construction (hH : BandApproximantExists) : �
       cr * n ≤ r → r ≤ n → (Fintype.card Φ : ℝ) ≤ x ^ a → (G' : ℝ) ≤ C' * Real.log x →
       (n : ℝ) * Real.log x ^ 3 / 2 ≤ eq → (eq : ℝ) ≤ 2 * n * Real.log x ^ 3 → eq₁ ≤ eq →
       (eq : ℝ) - eq₁ ≤ delta2 * n →
-    ∃ (h₀ M' baseOffset : ℕ), 1 ≤ M' ∧ ((segmentCount (reducedBeta β₀) r h₀ * M' : ℕ) : ℝ) ≤ x ^ a' ∧
-      10 ^ 6 / β₀ ≤ (2 : ℝ) ^ h₀ ∧ ((baseOffset + (G' + 1) * r : ℕ) : ℝ) ≤ 2 * n * Real.log x ^ 3 ∧
+    ∃ (h₀ M' baseOffset2 : ℕ), 1 ≤ M' ∧ ((segmentCount (reducedBeta β₀) r h₀ * M' : ℕ) : ℝ) ≤ x ^ a' ∧
+      10 ^ 6 / β₀ ≤ (2 : ℝ) ^ h₀ ∧ ((baseOffset2 + (G' + 1) * r : ℕ) : ℝ) ≤ 2 * n * Real.log x ^ 3 ∧
     ∀ (w : Setup2) (sc : InfiniteDepthScaling) (h : ℝ), ProfileFamilyConstruction.ProfileScaleHypotheses ce c B x sc h → sc.n = n →
-      (r + 1) * Real.log 5 + cg * Real.log sc.T ≤ ((baseOffset : ℝ) - 1) * Real.log 2 ∧
+      (r + 1) * Real.log 5 + cg * Real.log sc.T ≤ ((baseOffset2 : ℝ) - 1) * Real.log 2 ∧
       ∀ (E D R o ν U δ δ₁ errorTerm5 : ℝ)
         (S : BlockApproximationData w sc h η (reducedBeta β₀) r Φ (2 ^ eq) (2 ^ eq₁) stepFamily ⌊Real.log (x ^ (-A₁)) / η⌋
           D R o ν (3 * n * Real.log sc.Y) U δ δ₁
@@ -67,7 +67,7 @@ theorem uniform_band_approximation_construction (hH : BandApproximantExists) : �
         (∀ α, PrimePowerApproximation.CellApproximationBounds (ζ α)) → errorTerm5 ≤ (n : ℝ) ^ (-C₃) + x ^ (-(A₁ / 3)) →
         ControlledApprox S.y (StructuralData.stack fun α => (ζ α).toStructuralData) (errorTerm5 * Real.sqrt (Fintype.card (Φ × Fin (r + 1)))) →
         Nonempty (StageExpansion w sc h η r (Λ := Fin (segmentCount (reducedBeta β₀) r h₀) × Fin M')
-          (fun α => segmentOutput η (reducedBeta β₀) r h₀ α.1) (fun s => baseOffset + (G' + 1) * s)
+          (fun α => segmentOutput η (reducedBeta β₀) r h₀ α.1) (fun s => baseOffset2 + (G' + 1) * s)
           (C * (E + n ^ 2 * Real.log n)) n (sc.T ^ (-(3 / 5 : ℝ))) (x ^ (-A''))) := by
   obtain ⟨cFirst, kLeft, hP⟩ := Sieve.exists_replicated_wide_expansion hH
   obtain ⟨cMiddle, kRight, hMiddleAux, hRightAux, hL⟩ := Sieve.wide_profile_replication_estimate hH
@@ -354,7 +354,7 @@ theorem uniform_band_approximation_construction (hH : BandApproximantExists) : �
       (eA * Real.log 2) + h * Fintype.card (GridParameters Φ β r × Fin N₂) * (CP * (E + sc.n ^ 2)) :=
     le_of_eq (by ring)
   obtain ⟨hLift5⟩ := hL' (bound12 := x ^ (A₁ + 2)) (Θ := Θ ^ 2100) (k₀ := k₀) (h₀ := h₀) (N₃ := N₃) (N₄ := N₄)
-    (baseOffset := 6 * sc.n) (G' := G') (E₁ := CP * (E + sc.n ^ 2)) hx1 hDefectBound hParameterSet hrn hNTwoPos hPartialSum hPartialBound hLogLeN
+    (baseOffset2 := 6 * sc.n) (G' := G') (E₁ := CP * (E + sc.n ^ 2)) hx1 hDefectBound hParameterSet hrn hNTwoPos hPartialSum hPartialBound hLogLeN
     hNThreeLower hNThreeUpper2 hNFourLower hFirstBound5 hLogSqLeN hEqEstimateMid hEqEstimateLast heALogLe (by omega) (pow_nonneg hThetaNonneg2 _) le_rfl hWeightedNonneg hScaledWeightSumBound
     hErrNonnegPrime hSecondBound5 hCPNonneg2 hScaledWeightSumBound2 (Real.sqrt_nonneg _) hPowerEstimateMid hPowerEstimateNext hParams2
   have hReduction8 := SegmentGrowthBounds.reductionDefect_le_sum_localDefect (by linarith only [hRightAux]) (by linarith only [hCPBound]) hENonneg
