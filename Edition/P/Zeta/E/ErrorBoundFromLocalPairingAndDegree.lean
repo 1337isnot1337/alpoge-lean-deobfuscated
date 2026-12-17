@@ -1,6 +1,9 @@
 /- Reading edition
 Combines a local pairing lower bound at zero, a fiber Gram upper bound and a degree
-inequality to bound an error term.
+inequality to bound an error term. The name `exists_divisible_bounded_polynomial` is a
+real variable, not an existence statement or a polynomial. The name
+`third_joint_of_generation_and_bounds` is the degree inequality. The name `errorBound4`
+carries a suffix with no meaning here.
 -/
 
 module
