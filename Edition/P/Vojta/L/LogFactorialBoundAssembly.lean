@@ -1,6 +1,8 @@
 /- Reading edition
-Uses computability of n ↦ log n! together with a smallness constant to assemble the stated
-logarithmic bound.
+Proves the evaluation volume reduction from the stated inputs. It uses computability of
+the log factorial function and a positive smallness constant, then bounds determinant
+values at infinite and finite places and sums the resulting estimates. The name
+`total_layout_size_le` is a sum, not an inequality.
 -/
 
 import P.SurfaceInequalities.B.BmyEffectiveInputStatements
@@ -29,7 +31,7 @@ theorem log_factorial_bound_holds : EvaluationVolumeReduction := by
   obtain ⟨D⟩ := P.below E E' T hE
   obtain ⟨p1, -, -, -, p2⟩ := P.plain E'
   obtain ⟨factorialWitness, hWitnessSpec⟩ := p2 _ N₀.factorial_ne_zero
-  obtain ⟨l, l1, hLowerBound⟩ := p1 T (fun v => Real.log (D.inf v (γ (D.inf v)).det) - (Real.log N.factorial + N * A))
+  obtain ⟨l, l1, hlEq⟩ := p1 T (fun v => Real.log (D.inf v (γ (D.inf v)).det) - (Real.log N.factorial + N * A))
     fun v => D.t v * Real.log (D.fin v (γ' (D.fin v)).det) + N * k * Real.log (v N₀.factorial)
   have hSupportFinite : (Function.support fun v : FinitePlace E => Real.log (v (γ' v).det)).Finite :=
     hN.unit.subset fun v hWitness h => hWitness (by simp [h])
@@ -46,7 +48,7 @@ theorem log_factorial_bound_holds : EvaluationVolumeReduction := by
     ((algebraMap E Qbar).mapMatrix M) B hm hB fun j => (hy1 _).1 (hf j)
   simp only [eq, ← RingHom.map_det] at det
   refine ⟨l, ?_, ?_, ?_⟩
-  · simp only [hLowerBound]
+  · simp only [hlEq]
     exact (f1.union f2).subset (Function.support_add _ _)
   · rintro _ (⟨v, rfl⟩ | ⟨v, rfl⟩) Q hQ
     · obtain ⟨σ, hσ⟩ := hT.inf v
@@ -66,7 +68,7 @@ theorem log_factorial_bound_holds : EvaluationVolumeReduction := by
         rw [le_div_iff₀' (by positivity), ← c, hk]
         exact L.fin K Y s b hP.branch _ N₀ m (hT.fin v) (le_of_add_le_left hP.le) _ ((hy1 _).1 (mem _))
           (fun V hV => y2 _ _ (hApproxE i v' V r1 fun a => (hV a).trans (r2 a).symm)) Q hQ ρ hρ h) Q hQ).2 (hT.fin v)
-      rw [hLowerBound, Real.exp_add, mul_comm (D.t v), Real.exp_mul, Real.exp_log (FinitePlace.pos_iff.2 n1), mul_assoc (N : ℝ),
+      rw [hlEq, Real.exp_add, mul_comm (D.t v), Real.exp_mul, Real.exp_log (FinitePlace.pos_iff.2 n1), mul_assoc (N : ℝ),
         Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log c0, ← D.finPow, mul_right_comm, ← le_div_iff₀ (by positivity),
         ← one_div_pow]
       exact this
@@ -74,7 +76,7 @@ theorem log_factorial_bound_holds : EvaluationVolumeReduction := by
     have s0 : ∑ v : InfinitePlace E', (v.mult : ℝ) = finrank ℚ E' := by exact_mod_cast InfinitePlace.sum_mult_eq
     have s1 := D.sumMultFormula fun v => Real.log (v (γ v).det)
     have s2 := D.finsum_fibre_eq_finrank_mul _ hSupportFinite
-    simp only [Ext.total_layout_size_le, l1, hLowerBound, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, s0]
+    simp only [Ext.total_layout_size_le, l1, hlEq, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, s0]
     rw [finsum_add_distrib f1 f2, ← mul_finsum, hWitnessSpec, TangentFrame.determinantNorm, ← mul_div_assoc, mul_add, ← s1, ← s2, ← mul_add,
       mul_div_cancel_left₀ _ d0.ne']
     exact le_of_eq (by ring)
