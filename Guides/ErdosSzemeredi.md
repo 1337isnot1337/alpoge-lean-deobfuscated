@@ -403,9 +403,29 @@ given its local ball. Refined product entropy then bounds the entropy
 of the refined product residue. If $C$ is `constC7` and $H$ is `entropyBudget3`,
 the probability estimate gives near-pair mass at least
 $((\kappa/8)\exp(-8(2C+2H)/\kappa))^2$. A separate comparison bounds
-this square from below by $2^{-2^{200t^3}}$, using $1/t\le\kappa$
-and absorbing polynomial factors into $2^{200t^3}$
+this square from below by $2^{-2^{200t^3}}$
 ([comparison](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L200-L318)).
+Put $E=e^{84t^3}$. Two cited estimates give the prediction fraction
+$s_F\ge e^{-84t^3}/(4t)$ and the valuation entropy bound $0\le L\le7t$
+([fraction](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L167-L168),
+[entropy term](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L160-L161),
+[applied](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L222-L229)).
+Here $C=2\log2/(\varepsilon s_F)$ and $H=L+(L+C)/\varepsilon$.
+With $1/t\le\varepsilon$ the two estimates give $C\le8t^2E$ and
+$(L+C)/\varepsilon\le(7t+8t^2E)t$, so $X=2C+2H$ is at most $60t^3E$
+([constants](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L234-L249),
+[exponent](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L256-L261)).
+Since $84<122\log2$, $E\le2^{122t^3}$; and $2048t^4\le2^{11+4t}$ gives
+$2048t^4\,2^{122t^3}\le2^{200t^3}$. Together these give
+$16t+16tX\le2^{200t^3}\log2$
+([key inequality](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L262-L287)).
+Half of that exponent therefore bounds $8t+8tX$. With $e^{-8t}\le1/(8t)\le\kappa/8$
+and $8X/\kappa\le8tX$, both using $1/t\le\kappa$, one factor satisfies
+$\exp(-2^{200t^3}\log2/2)\le(\kappa/8)e^{-8X/\kappa}$
+([one factor](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L288-L307)).
+Squaring both sides gives the bound, because $2^{-2^{200t^3}}$ is
+the square of the left side
+([squaring](../Edition/P/Consequences/R/ResidueRecoveryAndProbabilityBounds.lean#L308-L318)).
 **Quotient entropy.** The supplier is
 [`archimedean_fiber_estimate`](../Edition/P/Consequences/A/ArchimedeanFiberAndThresholdBounds.lean#L308-L386).
 Under the uniform law on $A\times B\times C$ it bounds the entropy of the
