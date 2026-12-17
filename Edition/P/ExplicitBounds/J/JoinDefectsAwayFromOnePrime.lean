@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds weighted join defects away from a fixed prime and derives adjusted degree
-inequalities and shifted relation estimates for pairwise coprime moduli.
+Bounds weighted join defects over prime sets avoiding a fixed prime, proves the
+adjusted-degree join/meet bound, and proves shifted-relation estimates, including
+join/meet bounds when the fixed prime does not divide the modulus and a summed gap
+bound for pairwise coprime moduli.
 -/
 
 import P.ExplicitBounds.L.LocalDegreeEstimateStatements
