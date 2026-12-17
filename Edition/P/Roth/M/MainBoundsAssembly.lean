@@ -1,7 +1,19 @@
 /- Reading edition
-Assembles the component lemmas into ineffective, explicit and computable bounds for
-truncated radicals, S-unit splittings and values, S-adic root approximation and abc
-exponents.
+Assembly only. Each theorem applies an imported reduction to components
+proved in earlier modules. It builds the root approximation certificate,
+the depth-two and `SimpleOrSqrtKappa` factor auxiliary existences, and the
+prime selection to truncated count step. It then derives ineffective
+bounds, explicit bounds under a uniform integer vanishing hypothesis, and
+kappa two bounds with Chernoff parameters. The explicit bounds include a
+Ridout bound and an abc exponent sequence bound. Computable bounds are
+proved only for the truncated radical and the S-adic root approximation.
+No computable S-unit or abc bound is proved here.
+
+Name warnings: `MonicPolynomialData` is a shared namespace. Nothing here
+concerns monic polynomials. In `E.importedConstantZero`, the final word is
+part of the imported constant name. It does not mean the bound function
+is zero. `modelInst` is an explicit computability hypothesis, not a
+typeclass instance.
 -/
 
 import P.Roth.R.ReductionChainToMainBounds
