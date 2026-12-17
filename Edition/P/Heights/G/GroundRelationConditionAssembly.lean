@@ -110,7 +110,7 @@ structure ImportedInputs : Prop where
   dualInput : ArithmeticCore.AbelianHeights2.Dual.TermModelAlgebraic
   dualPointsConsequence : ArithmeticCore.AbelianHeights2.Dual.CompositumDescent
   dualPointsInput : ArithmeticCore.AbelianHeights2.Dual.ModelNormCompat
-  dualHeightComparisonInput : ArithmeticCore.AbelianHeights2.Dual.HeightComparison3
+  dual_foundation2 : ArithmeticCore.AbelianHeights2.Dual.HeightComparison3
   dualFoundationTriple : ArithmeticCore.AbelianHeights2.Dual.EverywhereRegularClosure
   dualPointsReductionBound : ArithmeticCore.AbelianHeights2.Dual.RegularBaseChange
   dualStepConsequence : ArithmeticCore.AbelianHeights2.Dual.NormScalingInvariance
@@ -125,12 +125,12 @@ structure ImportedInputs : Prop where
   sharedConsequence : TorsionPoints2.kernelBoundTransfer
   hJoint7 : TorsionPoints2.ReducedFormGeneratorBound
   relationConsequence : TorsionPoints2.MinimalSubspaceSpanBound
-  numericalBoundsInput : TorsionPoints2.NumericalBounds
+  base_input3 : TorsionPoints2.NumericalBounds
   commonSharedConsequence : TorsionPoints2.SiegelProjectionStatement
   heightCondition : CoordinateHeightImprovement
   rescaledSupportFiber : CanonicalHeights2.P.TopFormTransfer.FrobeniusData
   hPeriodBalance : PeriodLatticeRealization.UniformExplicitBoundsForm.additionCertificateStatement
-  denominatorClearingInput : PeriodLatticeRealization.UniformExplicitBoundsForm.DenominatorClearingStatement
+  clear_denominators : PeriodLatticeRealization.UniformExplicitBoundsForm.DenominatorClearingStatement
   hPeriodBound3 : PeriodLatticeRealization.UniformExplicitBoundsForm.independentCharsStatement
   hPeriodApprox : PeriodLatticeRealization.UniformExplicitBoundsForm.separableRelationStatement
   hPeriodClear : PeriodLatticeRealization.UniformExplicitBoundsForm.integralSpecializationStatement
@@ -144,7 +144,7 @@ theorem consequence_of_integral_period_reduction : CoordinateRankEmbeddingExists
 theorem period_setup_auxiliary_condition : ArithmeticPeriodModelExists := CanonicalHeights2.P.exists_model_with_given_periods
 theorem ground_base_witness (i : ImportedInputs) : PeriodSetupWithInertiaControl := CanonicalHeights2.P.torsion_field_descent_of_inputs tower_growth_bounds consequence_of_integral_period_reduction period_setup_auxiliary_condition i.dualShear
 theorem ground_auxiliary_input : DiscriminantBoundOfInertia := CanonicalHeights2.P.normalized_log_discr_diff_bound
-theorem period_lattice_condition (i : ImportedInputs) : BoundedIntegralThetaChartData := CanonicalHeights2.P.realization_of_degree_and_period_data tower_growth_bounds i.hPeriodRealization i.hPeriodBalance i.denominatorClearingInput i.hPeriodApprox i.hPeriodClear
+theorem period_lattice_condition (i : ImportedInputs) : BoundedIntegralThetaChartData := CanonicalHeights2.P.realization_of_degree_and_period_data tower_growth_bounds i.hPeriodRealization i.hPeriodBalance i.clear_denominators i.hPeriodApprox i.hPeriodClear
 theorem reduction_auxiliary_condition : MainStatement2 := CanonicalHeights2.P.periodPoints2
 theorem consequence_of_reduction_condition : ThetaGaloisLawOnTorsion := CanonicalHeights2.P.level_four_theta_of_hermitian_lifts reduction_auxiliary_condition
 theorem torsion_generation_auxiliary_condition : EndomorphismPushProperties := CanonicalHeights2.P.endomorphism_push_properties
@@ -206,7 +206,7 @@ theorem descent_of_theta_height_additivity : FormEqualityOfHeightsOnDenseSubgrou
 theorem finite_rational_zero_height_set : FiniteRationalZeroHeightSet := CanonicalHeights2.P.consequence_of_height_comparison absolute_height_foundation projective_height_laws bound_of_galois_annihilator_height canonical_height_comparison_of_addition_law
 theorem linear_descent_of_trivial_torsion_fiber : LinearDescentOfTrivialTorsionFiber := CanonicalHeights2.P.first_joint_of_inputs projective_height_laws bound_of_galois_annihilator_height descent_bound_of_period_reduction torsion_descent_of_period_density theta_pullback_and_height_additivity descent_of_theta_height_additivity finite_rational_zero_height_set
 theorem bad_reduction_auxiliary_estimate : ClosureAndGaloisTransferFromTorsion := CanonicalHeights2.P.projective_equivariance_of_torsion
-theorem joint_consequence_of_imported_inputs (i : ImportedInputs) : BoundedPeriodEndomorphismGeneration := CanonicalHeights2.P.consequence_of_torsion_point_inputs consequence_of_reduction_condition i.sharedConsequence i.relationConsequence i.commonSharedConsequence i.hJoint7 i.hThird4 i.numericalBoundsInput
+theorem joint_consequence_of_imported_inputs (i : ImportedInputs) : BoundedPeriodEndomorphismGeneration := CanonicalHeights2.P.consequence_of_torsion_point_inputs consequence_of_reduction_condition i.sharedConsequence i.relationConsequence i.commonSharedConsequence i.hJoint7 i.hThird4 i.base_input3
 theorem period_map_auxiliary_condition : LevelFourThetaPullback := CanonicalHeights2.P.theta_data_of_period_lattice_map
 theorem period_reduction_auxiliary_condition : PairedCoordinatesCutOutByTorsion := CanonicalHeights2.P.theta_pair_coordinates_result
 theorem reduction_bound_of_period_maps : InducedHomFamilyExists := CanonicalHeights2.P.indicator2 period_map_auxiliary_condition theta_pullback_auxiliary_condition period_reduction_auxiliary_condition torsion_generation_auxiliary_condition
@@ -226,7 +226,7 @@ theorem reduction_bound_of_torsion_rigidity : InertiaFixesTorsionInClosure := Ca
 theorem prime_to_p_torsion_generation_of_inputs : PrimeToPTorsionGeneration := CanonicalHeights2.P.gen torsion_estimate_of_absolute_height period_density_auxiliary_bound dense_period_subspace_is_top torsion_generation_auxiliary_condition
 theorem bad_reduction_log_norm_bound : BadReductionLogNormBound := CanonicalHeights2.P.badLocus tower_growth_bounds projective_height_laws reduction_bound_of_torsion_rigidity bad_reduction_auxiliary_estimate reduction_auxiliary_condition torsion_estimate_of_absolute_height reduction_bound_of_torsion_generation_input reduction_bound_of_period_maps torsion_generation_auxiliary_condition prime_to_p_torsion_generation_of_inputs bound_of_torsion_shift_estimates reduction_bound_of_degree_estimate
 theorem height_estimate_of_absolute_height_laws : DualBoundOfThetaHeight := CanonicalHeights2.P.dual_height_bound_of_even_parameter absolute_height_foundation projective_height_laws
-theorem height_consequence_of_imported_inputs (i : ImportedInputs) : RegularFormBoundOfThetaHeight := CanonicalHeights2.P.height_consequence_of_dual_frobenius height_estimate_of_absolute_height_laws i.dualInput i.dualHeightInput i.shearForward2 i.dualStepConsequence i.dualPointsInput i.dualPointsConsequence i.dualAuxiliaryReduction i.dualFoundationTriple i.dualHeightComparisonInput i.dualPointsReductionBound i.dualHeightJump i.hDual5 i.rescaledSupportFiber
+theorem height_consequence_of_imported_inputs (i : ImportedInputs) : RegularFormBoundOfThetaHeight := CanonicalHeights2.P.height_consequence_of_dual_frobenius height_estimate_of_absolute_height_laws i.dualInput i.dualHeightInput i.shearForward2 i.dualStepConsequence i.dualPointsInput i.dualPointsConsequence i.dualAuxiliaryReduction i.dualFoundationTriple i.dual_foundation2 i.dualPointsReductionBound i.dualHeightJump i.hDual5 i.rescaledSupportFiber
 theorem minimum_bound : IndependentLatticeVectorBound := CanonicalHeights2.P.min
 theorem consequence_of_minimum_bound : GramDeterminantAndGenerationBounds := CanonicalHeights2.P.reg2 minimum_bound
 theorem ground_relation_auxiliary_condition : GeneratesOfMultipleInClosure := CanonicalHeights2.P.transfer_of_smul_mem_closure
