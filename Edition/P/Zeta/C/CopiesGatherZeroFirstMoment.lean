@@ -1,7 +1,8 @@
 /- Reading edition
-Proves that finite box sums distribute over first moments, that admissible gathered
-elements have vanishing first moment, and hence that gathered copy sums always have zero
-first moment.
+Proves that the first moment of a finite box sum is the sum of the first moments.
+Gathered elements then have vanishing first moment under admissibility, scale,
+weight family, and uniformity hypotheses. Gathered copy sums have zero first
+moment after a further reduced modulus admissibility argument.
 -/
 
 module
