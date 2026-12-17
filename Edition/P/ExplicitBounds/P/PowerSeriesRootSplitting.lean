@@ -110,11 +110,11 @@ theorem nonempty_lift_int (hS : powerSeriesHensel) (hC : companionCharpolyEval) 
     (hα : (g.map PowerSeries.constantCoeff).IsRoot α) :
     ∃ β, PowerSeries.constantCoeff β = α ∧
       (X - C β) ^ rootMultiplicity α (g.map PowerSeries.constantCoeff) ∣ g := by
-  obtain ⟨-, hDegEq, hCoeffLt⟩ := invariants_descend n g hs
+  obtain ⟨-, hDerivInvariants, hCharpolyInvariants⟩ := invariants_descend n g hs
   have hNonzero : g.map PowerSeries.constantCoeff ≠ 0 := (hg.map _).ne_zero
   by_cases hDerivativeRoot : (derivative (g.map PowerSeries.constantCoeff)).IsRoot α
-  · obtain ⟨hm, hDvd⟩ := normalizedDerivative_monic hg hd
-    obtain ⟨b, hb, -, -⟩ := ih _ hm hDvd hDegEq
+  · obtain ⟨hm, hDerivDegree⟩ := normalizedDerivative_monic hg hd
+    obtain ⟨b, hb, -, -⟩ := ih _ hm hDerivDegree hDerivInvariants
     obtain ⟨j, hj⟩ := exists_derivRoot_lift hb hDerivativeRoot
     refine ⟨b j, hj, (le_rootMultiplicity_iff hg.ne_zero).mp ?_⟩
     have hμ : rootMultiplicity α (g.map PowerSeries.constantCoeff) ≤ n + 1 := by
@@ -128,8 +128,8 @@ theorem nonempty_lift_int (hS : powerSeriesHensel) (hC : companionCharpolyEval) 
         (fun i hi => ?_)
       (mem_nonZeroDivisors_of_ne_zero ?_)
     · have hc : (hasseDeriv i g).eval (b j) = 0 := by
-        obtain ⟨hDeg, hcd⟩ := hasseCharpoly_monic n i g
-        refine eq_zero_of_root_constantCoeff_zero (ih _ hDeg hcd (hCoeffLt i (by omega)))
+        obtain ⟨hDerivMonic, hcd⟩ := hasseCharpoly_monic n i g
+        refine eq_zero_of_root_constantCoeff_zero (ih _ hDerivMonic hcd (hCharpolyInvariants i (by omega)))
             (hasseCharpoly_eval_root hC i hb j) ?_
         rw [← eval₂_hom, ← eval_map, ← hasseDeriv_map, hj]
         exact hasseDeriv_eval_eq_zero_of_lt_mult (by omega)
@@ -138,8 +138,8 @@ theorem nonempty_lift_int (hS : powerSeriesHensel) (hC : companionCharpolyEval) 
       have h' := congrArg PowerSeries.constantCoeff h
       rw [map_natCast, map_zero] at h'
       exact m.factorial_ne_zero (by exact_mod_cast h')
-  · obtain ⟨η, hη, hRootDvd⟩ := hS L g α hα hDerivativeRoot
-    refine ⟨η, hRootDvd, (pow_dvd_pow _ ?_).trans (by rw [pow_one]; exact dvd_iff_isRoot.mpr hη)⟩
+  · obtain ⟨η, hη, hRootConstCoeff⟩ := hS L g α hα hDerivativeRoot
+    refine ⟨η, hRootConstCoeff, (pow_dvd_pow _ ?_).trans (by rw [pow_one]; exact dvd_iff_isRoot.mpr hη)⟩
     exact not_lt.mp fun h => hDerivativeRoot ((one_lt_rootMultiplicity_iff_isRoot hNonzero).mp h).2
 
 omit [CharZero L] in
