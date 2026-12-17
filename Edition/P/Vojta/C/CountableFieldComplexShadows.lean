@@ -2,7 +2,7 @@
 For a field `L` with `#L ≤ ℵ₀`, `card_closure_eq_complex` shows
 `#(AlgebraicClosureOfRationalFunctions L) = #ℂ`, where `AlgebraicClosureOfRationalFunctions
 L` is the algebraic closure of the fraction field of `MvPolynomial ℂ L`, the polynomial ring
-over ℂ in variables indexed by the countable type `L`. A helper lemma shows evaluation of an
+over `L` in variables indexed by `ℂ`. A helper lemma shows evaluation of an
 integer polynomial commutes with applying a ring homomorphism to the values.
 `exists_complex_shadow` then shows that for a countable index type and a characteristic-zero
 field, every tuple admits a complex tuple with `MutuallyComparable` integer polynomial
