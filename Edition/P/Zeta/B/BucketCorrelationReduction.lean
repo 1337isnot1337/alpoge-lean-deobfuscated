@@ -1,7 +1,9 @@
 /- Reading edition
 Proves list reindexing lemmas for finite types, invariance of conjugate box sums under
 such reindexing, defines bucketed profile sums, and derives a quantitative bucket
-correlation bound from the prime correlation statement.
+correlation bound from the prime correlation statement. Warning: `matrixBlock` only
+groups indices into buckets and is not a matrix, and `hIndexJ` is the conjugate box sum
+approximation hypothesis. It binds no index.
 -/
 
 module
@@ -89,7 +91,7 @@ theorem primeCorrelation_bucket_bound (hl : primeCorrelationStatement L) (w₀ :
   refine ⟨c, fun B => ?_⟩
   obtain ⟨x₀, hx₀⟩ := hc B
   refine ⟨x₀, ?_⟩
-  intro x hx η hη₁ hη₂ K hK w hw sc h hS q _ hq₁ hq₂ ν β _ _ _ _ matrixBlock hν hβ hBlockAux start num ψ hψ hnum hRangeAux
+  intro x hx η hη₁ hη₂ K hK w hw sc h hS q _ hq₁ hq₂ ν β _ _ _ _ matrixBlock hν hβ hFiberCardLe start num ψ hψ hnum hPsiVanishesBeyond
     hstart hdisj D J hIndexJ
   obtain ⟨f, hf⟩ := BucketCorrelation.exists_fin_equiv_univ_toList ν
   obtain ⟨eB⟩ : Nonempty (β ≃ Fin (Fintype.card β)) := ⟨Fintype.equivFin β⟩
@@ -109,9 +111,9 @@ theorem primeCorrelation_bucket_bound (hl : primeCorrelationStatement L) (w₀ :
     (fun b => by
       rw [Finset.card_equiv f (t := Finset.univ.filter fun n => matrixBlock n = eB.symm b)
         (fun α => by simp [Equiv.apply_eq_iff_eq_symm_apply])]
-      exact hBlockAux _)
+      exact hFiberCardLe _)
     (fun α => start (f α)) (fun α => num (f α)) (fun α => ψ (f α))
-    (fun α τ j => hψ _ τ j) (fun α => hnum _) (fun α τ j => hRangeAux _ τ j) (fun α => hstart _)
+    (fun α τ j => hψ _ τ j) (fun α => hnum _) (fun α τ j => hPsiVanishesBeyond _ τ j) (fun α => hstart _)
     (fun α α' hAlphaNe hb τ h₁ h₂ => hdisj _ _ (fun e => hAlphaNe (f.injective e)) (eB.injective hb) τ h₁ h₂)
     D (fun α => J (f α))
     (by
