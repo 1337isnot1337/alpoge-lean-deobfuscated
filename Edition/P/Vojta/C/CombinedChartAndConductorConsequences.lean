@@ -1,6 +1,8 @@
 /- Reading edition
-Assembles results on genus, poles and polynomial roots at marked points, and combines
-hypersurface and logarithmic form inputs to derive a conductor consequence.
+Proves `combined_consequences` and `conductor_consequence` by composing imported theorems.
+`combined_consequences` applies `radical_reduction_of_pair` to `exists_radical_height_reduction` and `combined_of_radical_height_reduction`.
+`conductor_consequence` applies `non_density_of_hypersurface_inputs` to `extension_of_homogeneous_points`, `prime_of_smooth_homogeneous`, `exists_prime_hypersurface_model`, `coordinate_div_last_partial_is_log_form`, and `non_density_from_hypersurface_model`.
+No new definitions are given. The imported results are assumed, not proved here.
 -/
 
 module
