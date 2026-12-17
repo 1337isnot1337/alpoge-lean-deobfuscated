@@ -3,7 +3,8 @@ Shows casting a vanishing weights family along a profile equality keeps its stru
 data, and assembles hypotheses so the 5r cut-out of the single node family is approximated
 by an r-scaled stack of linear decay profile approximants, with error a negative power of
 Theta. Warning: `BlockIndex3`, `ScaleConditions2`, `SaturationEstimates` and
-`bandIndicatorProfile2` are shared names, and `threshold_le_half` states a lower bound.
+`bandIndicatorProfile2` are shared names, `threshold_le_half` states a lower bound, and
+plain names `hUSub3` and `hThetaLeT` state the wrong bound.
 -/
 
 module
