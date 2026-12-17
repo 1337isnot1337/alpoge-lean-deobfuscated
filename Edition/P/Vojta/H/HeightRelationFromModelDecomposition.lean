@@ -174,7 +174,7 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
     trivial hn (by rw [Fintype.card_fin]; omega) (hLimit I hvalid.1) hReduction hSumLe hcov'
     (by rw [mul_one]; exact_mod_cast (by omega : 1 ≤ g')) hC
     (le_of_eq (mul_inv_cancel₀ hQAddOnePos.ne').symm)
-  obtain ⟨-, hinv, hHeightVEqT, -, -⟩ := hvalid.1 F c t ϑ v hI hInputConditions.1 hInputConditions.2.1 hInputConditions.2.2
+  obtain ⟨-, hinv, hFrameValEq, -, -⟩ := hvalid.1 F c t ϑ v hI hInputConditions.1 hInputConditions.2.1 hInputConditions.2.2
   obtain ⟨a₁, a₂, _b₁, _e₁, hcomp⟩ := hvalid.2.1
   have hDiffEq : v a₁ - v a₂ = ϑ := (hcomp F c t ϑ v hI hInputConditions.1 hInputConditions.2.1 hInputConditions.2.2).1
   have hVNeZero : ∀ f, v f ≠ 0 := fun f h0 => by
@@ -249,7 +249,7 @@ public theorem height_relation_from_decomposition : LaurentFrameAuxiliaryReducti
   have hxC : ∀ l, StatementData.ht (x l) ≤ C * J := by
     rintro (i | j)
     · change StatementData.ht (t i) ≤ C * J
-      rw [← hHeightVEqT i]
+      rw [← hFrameValEq i]
       exact (hWitness _).trans hGJLe
     · exact (hu j).trans hGJLe
   have hThetaHtLe : StatementData.ht ϑ ≤ C * J := by
