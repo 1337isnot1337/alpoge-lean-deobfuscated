@@ -1,7 +1,11 @@
 /- Reading edition
-Combines finite and archimedean determinant estimates through weighted sums over field
-automorphisms, controlling the small prime correction and relating finite sums to averaged
-place sums.
+Defines weighted finite and archimedean place sums over field automorphisms and the matching
+determinant contributions. It bounds local sums by those contributions, controls unit-
+ramification and small-prime corrections, relates averaged place sums to finite weighted
+sums, and assembles the determinant input statement. Warning: `total_layout_size_le` is that
+weighted place sum, a real number. It states no layout, size, or inequality.
+`hLocalLogBound` also carries two meanings. One is a finite-place order bound with no
+logarithm. The other is an archimedean logarithm bound.
 -/
 
 import P.ExplicitBounds.L.LocalPlacesAndOrbitDeterminants
@@ -73,8 +77,8 @@ theorem averaged_place_sum_mul_card (w : Nat.Primes → Construction6.FinitePlac
   rw [div_mul_cancel₀ _ hG]
   simp only [finsum_eq_sum_of_fintype]
   rw [finsum_eq_sum_of_support_subset _ (s := S) fun q hq => ?_]
-  by_contra hqMem5
-  exact hq (by simp [hS q hqMem5])
+  by_contra hqNotMemS
+  exact hq (by simp [hS q hqNotMemS])
 
 end NumberFieldEstimates
 
@@ -171,15 +175,15 @@ end Local
 theorem small_prime_correction_sum_le (S : Finset Nat.Primes) (G s : ℕ) (o : Nat.Primes → ℝ) (ho : ∀ q, 0 ≤ o q) :
     ∑ q ∈ S, (if (q : ℕ) ≤ G then s * (Real.log 2 + o q) + 1 else 0) * Real.log (q : ℕ) ≤
       s * ∑ q ∈ S, o q * Real.log (q : ℕ) + (s + 1) * (G * (G + 1)) := by
-  have hLogTwoLeOne4 : Real.log 2 ≤ 1 := by
+  have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_two_lt_d9
     linarith
-  have hTermLe2 : ∀ q ∈ S, (if (q : ℕ) ≤ G then s * (Real.log 2 + o q) + 1 else 0) * Real.log (q : ℕ) ≤
+  have hSmallPrimeTermLe : ∀ q ∈ S, (if (q : ℕ) ≤ G then s * (Real.log 2 + o q) + 1 else 0) * Real.log (q : ℕ) ≤
       s * (o q * Real.log (q : ℕ)) + (s + 1) * (if (q : ℕ) ≤ G then (G : ℝ) else 0) := by
     intro q _
-    have hLogBound28 := Real.log_natCast_nonneg (q : ℕ)
+    have hLogNatCastNonneg := Real.log_natCast_nonneg (q : ℕ)
     have hsn : (0 : ℝ) ≤ s := Nat.cast_nonneg s
-    have hOrderLogNonneg : 0 ≤ o q * Real.log (q : ℕ) := mul_nonneg (ho q) hLogBound28
+    have hOrderLogNonneg : 0 ≤ o q * Real.log (q : ℕ) := mul_nonneg (ho q) hLogNatCastNonneg
     split_ifs with hq
     · have hlq : Real.log (q : ℕ) ≤ G := by
         have := Real.log_le_sub_one_of_pos (by exact_mod_cast q.2.pos : (0 : ℝ) < (q : ℕ))
@@ -210,7 +214,7 @@ theorem small_prime_correction_sum_le (S : Finset Nat.Primes) (G s : ℕ) (o : N
     nlinarith [(Nat.cast_nonneg G : (0 : ℝ) ≤ G)]
   calc _ ≤ ∑ q ∈ S, (s * (o q * Real.log (q : ℕ)) + (s + 1) *
         (if (q : ℕ) ≤ G then (G : ℝ) else 0)) :=
-        Finset.sum_le_sum hTermLe2
+        Finset.sum_le_sum hSmallPrimeTermLe
     _ = s * ∑ q ∈ S, o q * Real.log (q : ℕ) + (s + 1) * ∑ q ∈ S,
         (if (q : ℕ) ≤ G then (G : ℝ) else 0) := by
         rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
@@ -220,7 +224,7 @@ end DeterminantPlaceSums
 
 open DeterminantPlaceSums in
 theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
-  intro hRestriction hFI hIP hRpowLe hL hAAux hTrans hLogNonneg hA L F _ _ _ _ _ d s σ x₀ ζ inducedMap A hd hgen hAux
+  intro hRestriction hFI hIP hRpowLe hL hAAux hTrans hHeightLeAveragedPlaceSum hA L F _ _ _ _ _ d s σ x₀ ζ inducedMap A hd hgen hAux
   classical
   have hDPos : 0 < d := hd ▸ Module.finrank_pos
   have hDLeAutCard : d ≤ Nat.card (L ≃ₐ[ℚ] L) := hd ▸ finrank_le_card_aut_of_embedding (σ ⟨0, hDPos⟩)
@@ -244,9 +248,9 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
     exists_finite_orbit_det_bound hRestriction hFI hIP hRpowLe hL σ x₀ ζ inducedMap A hgen hAux hDLeAutCard
         (lies_over_comap_place h (hw₀ q)) (P q h)
         (hPc q h)
-  choose hWeightRelation2 _ hCoprimeBound using fun q : Nat.Primes => Finset.exists_max_image Finset.univ
+  choose finiteDetMaximizer _ hFiniteDetMaximizerBound using fun q : Nat.Primes => Finset.exists_max_image Finset.univ
     (fun h => finiteDeterminantContribution σ x₀ inducedMap A (comapPlace h (w₀ q)) q (P q h)) Finset.univ_nonempty
-  choose chosenIndex2 hChosenSpec hTermLe using fun h : L ≃ₐ[ℚ] L =>
+  choose chosenIndex hChosenSpec hTermLe using fun h : L ≃ₐ[ℚ] L =>
     exists_arch_orbit_det_bound hL ζ (fun i => σ i x₀) inducedMap A hgen.ne hAux (τ₀.comp (h : L →+* L))
   obtain ⟨maxIndex, -, hMaxImage⟩ := Finset.exists_max_image Finset.univ
     (fun h : L ≃ₐ[ℚ] L => archDeterminantContribution (fun i => σ i x₀) inducedMap A (τ₀.comp (h : L →+* L)))
@@ -287,68 +291,68 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
     intro y hy q hq h
     rw [← normalized_order_comap_place]
     exact normalized_order_zero_off_exceptional (lies_over_comap_place h (hw₀ q)) (hy q hq)
-  refine ⟨fun q => comapPlace (hWeightRelation2 q) (w₀ q), fun q => H q (hWeightRelation2 q), τ₀.comp (maxIndex : L →+* L),
-    chosenIndex2 maxIndex, fun q => ⟨lies_over_comap_place _ (hw₀ q), hWeightedBounds q (hWeightRelation2 q)⟩, (hChosenSpec maxIndex).1,
+  refine ⟨fun q => comapPlace (finiteDetMaximizer q) (w₀ q), fun q => H q (finiteDetMaximizer q), τ₀.comp (maxIndex : L →+* L),
+    chosenIndex maxIndex, fun q => ⟨lies_over_comap_place _ (hw₀ q), hWeightedBounds q (finiteDetMaximizer q)⟩, (hChosenSpec maxIndex).1,
     (hChosenSpec maxIndex).2, ?_⟩
   dsimp only
   have hsupp : Function.support (fun q : Nat.Primes =>
-      (-Construction6.normalizedOrder (comapPlace (hWeightRelation2 q) (w₀ q)) q (Construction6.dependentJacobianDet ζ
-          (fun i => σ i x₀) inducedMap (H q (hWeightRelation2 q))) -
+      (-Construction6.normalizedOrder (comapPlace (finiteDetMaximizer q) (w₀ q)) q (Construction6.dependentJacobianDet ζ
+          (fun i => σ i x₀) inducedMap (H q (finiteDetMaximizer q))) -
         Construction6.nonunitIndicator ζ
-            (fun i => σ i x₀) (comapPlace (hWeightRelation2 q) (w₀ q)) (H q (hWeightRelation2 q))) * Real.log
+            (fun i => σ i x₀) (comapPlace (finiteDetMaximizer q) (w₀ q)) (H q (finiteDetMaximizer q))) * Real.log
             (q : ℕ)) ⊆ ↑S := by
     intro q hq
-    by_contra hqMem5
+    by_contra hqNotMemS
     apply hq
-    have hIndexJ := (hWeightedBounds q (hWeightRelation2 q)).1
-    have hO := lies_over_comap_place (hWeightRelation2 q) (hw₀ q)
-    have h1 := normalized_order_zero_off_exceptional hO (hNonzeroJOutside q hqMem5 _ hIndexJ)
+    have hIndexJ := (hWeightedBounds q (finiteDetMaximizer q)).1
+    have hO := lies_over_comap_place (finiteDetMaximizer q) (hw₀ q)
+    have h1 := normalized_order_zero_off_exceptional hO (hNonzeroJOutside q hqNotMemS _ hIndexJ)
     have h2 : Construction6.nonunitIndicator ζ
-        (fun i => σ i x₀) (comapPlace (hWeightRelation2 q) (w₀ q)) (H q (hWeightRelation2 q)) = 0 := by
+        (fun i => σ i x₀) (comapPlace (finiteDetMaximizer q) (w₀ q)) (H q (finiteDetMaximizer q)) = 0 := by
       unfold Construction6.nonunitIndicator
-      have hValuation : ∀ a, (comapPlace (hWeightRelation2 q) (w₀ q)).valuation L
-          ((H q (hWeightRelation2 q) a).base_proof ζ (fun i => σ i x₀)) = 1 :=
+      have hValuation : ∀ a, (comapPlace (finiteDetMaximizer q) (w₀ q)).valuation L
+          ((H q (finiteDetMaximizer q) a).base_proof ζ (fun i => σ i x₀)) = 1 :=
         fun a => by
           by_contra hWitness
-          exact hNonzeroBOutside q hqMem5 _ (base_ne_zero_of_det_ne_zero hIndexJ a) ⟨_, hO, hWitness⟩
+          exact hNonzeroBOutside q hqNotMemS _ (base_ne_zero_of_det_ne_zero hIndexJ a) ⟨_, hO, hWitness⟩
       simp only [hValuation, implies_true, ↓reduceIte]
     simp [h1, h2]
   rw [finsum_eq_sum_of_support_subset _ hsupp]
   have hAutCardEq : ((Fintype.card (L ≃ₐ[ℚ] L) : ℕ) : ℝ) = Nat.card (L ≃ₐ[ℚ] L) := by
     rw [Nat.card_eq_fintype_card]
-  have hLayoutBound : total_layout_size_le S (fun q h => finiteDeterminantContribution σ x₀ inducedMap A (comapPlace h (w₀ q)) q (P q h))
+  have hWeightedPlaceSumBound : total_layout_size_le S (fun q h => finiteDeterminantContribution σ x₀ inducedMap A (comapPlace h (w₀ q)) q (P q h))
       (fun h => archDeterminantContribution (fun i => σ i x₀) inducedMap A (τ₀.comp (h : L →+* L))) ≤
-      Nat.card (L ≃ₐ[ℚ] L) * (∑ q ∈ S, (-Construction6.normalizedOrder (comapPlace (hWeightRelation2 q) (w₀ q)) q
-        (Construction6.dependentJacobianDet ζ (fun i => σ i x₀) inducedMap (H q (hWeightRelation2 q))) -
+      Nat.card (L ≃ₐ[ℚ] L) * (∑ q ∈ S, (-Construction6.normalizedOrder (comapPlace (finiteDetMaximizer q) (w₀ q)) q
+        (Construction6.dependentJacobianDet ζ (fun i => σ i x₀) inducedMap (H q (finiteDetMaximizer q))) -
         Construction6.nonunitIndicator ζ
-            (fun i => σ i x₀) (comapPlace (hWeightRelation2 q) (w₀ q)) (H q (hWeightRelation2 q))) * Real.log
+            (fun i => σ i x₀) (comapPlace (finiteDetMaximizer q) (w₀ q)) (H q (finiteDetMaximizer q))) * Real.log
         (q : ℕ) + Real.log ‖(τ₀.comp (maxIndex : L →+* L))
-            (Construction6.dependentJacobianDet ζ (fun i => σ i x₀) inducedMap (chosenIndex2 maxIndex))‖) := by
+            (Construction6.dependentJacobianDet ζ (fun i => σ i x₀) inducedMap (chosenIndex maxIndex))‖) := by
     unfold total_layout_size_le
     rw [mul_add, Finset.mul_sum]
     refine add_le_add (Finset.sum_le_sum fun q _ => ?_) ?_
     · rw [← Finset.sum_mul]
       have h1 : ∑ h, finiteDeterminantContribution σ x₀ inducedMap A (comapPlace h (w₀ q)) q (P q h) ≤
-          Nat.card (L ≃ₐ[ℚ] L) * finiteDeterminantContribution σ x₀ inducedMap A (comapPlace (hWeightRelation2 q) (w₀ q)) q
-              (P q (hWeightRelation2 q)) := by
-        calc _ ≤ ∑ _h : L ≃ₐ[ℚ] L, finiteDeterminantContribution σ x₀ inducedMap A (comapPlace (hWeightRelation2 q) (w₀ q)) q
-              (P q (hWeightRelation2 q)) :=
-              Finset.sum_le_sum fun h _ => hCoprimeBound q h (Finset.mem_univ _)
+          Nat.card (L ≃ₐ[ℚ] L) * finiteDeterminantContribution σ x₀ inducedMap A (comapPlace (finiteDetMaximizer q) (w₀ q)) q
+              (P q (finiteDetMaximizer q)) := by
+        calc _ ≤ ∑ _h : L ≃ₐ[ℚ] L, finiteDeterminantContribution σ x₀ inducedMap A (comapPlace (finiteDetMaximizer q) (w₀ q)) q
+              (P q (finiteDetMaximizer q)) :=
+              Finset.sum_le_sum fun h _ => hFiniteDetMaximizerBound q h (Finset.mem_univ _)
           _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, hcard]
-      have hLogBound28 := Real.log_natCast_nonneg (q : ℕ)
-      calc _ ≤ (Nat.card (L ≃ₐ[ℚ] L) * finiteDeterminantContribution σ x₀ inducedMap A (comapPlace (hWeightRelation2 q) (w₀ q)) q
-            (P q (hWeightRelation2 q))) *
-            Real.log (q : ℕ) := mul_le_mul_of_nonneg_right h1 hLogBound28
+      have hLogNatCastNonneg := Real.log_natCast_nonneg (q : ℕ)
+      calc _ ≤ (Nat.card (L ≃ₐ[ℚ] L) * finiteDeterminantContribution σ x₀ inducedMap A (comapPlace (finiteDetMaximizer q) (w₀ q)) q
+            (P q (finiteDetMaximizer q))) *
+            Real.log (q : ℕ) := mul_le_mul_of_nonneg_right h1 hLogNatCastNonneg
         _ ≤ _ := by
           rw [mul_assoc]
-          exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hErrorBound q (hWeightRelation2 q)) hLogBound28) hAutCardPos.le
+          exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hErrorBound q (finiteDetMaximizer q)) hLogNatCastNonneg) hAutCardPos.le
     · calc _ ≤ ∑ _h : L ≃ₐ[ℚ] L, archDeterminantContribution (fun i => σ i x₀) inducedMap A (τ₀.comp (maxIndex : L →+* L)) :=
             Finset.sum_le_sum fun h _ => hMaxImage h (Finset.mem_univ _)
         _ = Nat.card (L ≃ₐ[ℚ] L) * archDeterminantContribution (fun i => σ i x₀) inducedMap A
             (τ₀.comp (maxIndex : L →+* L)) := by
             rw [Finset.sum_const, nsmul_eq_mul, hcard]
         _ ≤ _ := mul_le_mul_of_nonneg_left (hTermLe maxIndex) hAutCardPos.le
-  have hLayoutDiffBound : total_layout_size_le S ((∑ a, (positiveConjugateOrder w₀ (σ (A a) x₀) +
+  have hWeightedPlaceSumDiffBound : total_layout_size_le S ((∑ a, (positiveConjugateOrder w₀ (σ (A a) x₀) +
       conjugateNormalizedOrder w₀ (1 - σ (A a) x₀))) -
       (∑ a, fun (q : Nat.Primes) (h : L ≃ₐ[ℚ] L) =>
         unitRamificationCorrection (comapPlace h (w₀ q)) (σ (A a) x₀) (Construction6.negLogValuation (P q h (A a)) ((q : ℕ) :
@@ -369,15 +373,15 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
         Finset.sum_const_zero, sub_zero]
       exact arch_sum_le_det_contribution (fun i => σ i x₀) inducedMap A τ₀ h
   rw [weighted_place_sum_sub, weighted_place_sum_sub, weighted_place_sum_sub, weighted_place_sum_sum,
-      weighted_place_sum_sum] at hLayoutDiffBound
-  simp only [weighted_place_sum_add] at hLayoutDiffBound
+      weighted_place_sum_sum] at hWeightedPlaceSumDiffBound
+  simp only [weighted_place_sum_add] at hWeightedPlaceSumDiffBound
   have hHeightLe : ∀ a, Nat.card (L ≃ₐ[ℚ] L) * StatementData.ht x₀ ≤
       total_layout_size_le S (positiveConjugateOrder w₀ (σ (A a) x₀)) (positiveConjugateNegLogNorm τ₀ (σ (A a) x₀)) := by
     intro a
     have e := averaged_place_sum_mul_card w₀ τ₀ (fun v => max v 0) (σ (A a) x₀) S
       (fun q hq h => by simp [hAutOutside _ (fun q hq => hConjugatesOutside q hq (A a)) q hq h])
     calc _ ≤ Nat.card (L ≃ₐ[ℚ] L) * Construction6.averagedPlaceSum w₀ τ₀ (fun v => max v 0) (σ (A a) x₀) :=
-          mul_le_mul_of_nonneg_left (hLogNonneg hTrans L F (σ (A a)) w₀ τ₀ x₀ hw₀ hx0) hAutCardPos.le
+          mul_le_mul_of_nonneg_left (hHeightLeAveragedPlaceSum hTrans L F (σ (A a)) w₀ τ₀ x₀ hw₀ hx0) hAutCardPos.le
       _ = _ := by
           rw [mul_comm]
           exact e
@@ -387,7 +391,7 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
     have e := averaged_place_sum_mul_card w₀ τ₀ id y S (fun q hq h => by simp [hAutOutside _ hyS q hq h])
     rw [hAAux L w₀ τ₀ y hw₀ hy, zero_mul] at e
     exact e.symm
-  have hLayoutBoundEach : ∀ a, total_layout_size_le S (fun (q : Nat.Primes) (h : L ≃ₐ[ℚ] L) =>
+  have hUnitCorrectionWeightedSumBoundEach : ∀ a, total_layout_size_le S (fun (q : Nat.Primes) (h : L ≃ₐ[ℚ] L) =>
       unitRamificationCorrection (comapPlace h (w₀ q)) (σ (A a) x₀) (Construction6.negLogValuation (P q h (A a)) ((q : ℕ) :
           F)).toNat)
       (fun _ => 0) ≤ Nat.card (L ≃ₐ[ℚ] L) * (StatementData.logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / d) := by
@@ -421,7 +425,7 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
       rw [mul_sub]
       linarith
     linarith [(mul_eq_zero.1 e').resolve_left hAutCardPos.ne']
-  have hSmallPrimeLayout : total_layout_size_le S (fun (q : Nat.Primes) (_ : L ≃ₐ[ℚ] L) => if (q : ℕ) ≤ Nat.card (L ≃ₐ[ℚ] L) then
+  have hSmallPrimeWeightedSumBound : total_layout_size_le S (fun (q : Nat.Primes) (_ : L ≃ₐ[ℚ] L) => if (q : ℕ) ≤ Nat.card (L ≃ₐ[ℚ] L) then
         s * (Real.log 2 + Construction6.normalizedOrder (w₀ q) q (d.factorial : L)) + 1 else 0)
       (fun _ => s * (2 * Real.log 2 - Real.log (d.factorial : ℝ))) ≤
       Nat.card (L ≃ₐ[ℚ] L) * ((s + 1) * (Nat.card (L ≃ₐ[ℚ] L) * (Nat.card (L ≃ₐ[ℚ] L) + 1)) + 2 *
@@ -442,36 +446,36 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
       (hHeightLe a).trans_eq (add_zero _).symm |>.trans_eq
           (congrArg _ (hOutsideEstimate _ (hsub (A a)) fun q hq => hOneSubOutside q hq (A a))).symm
     simpa [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using this
-  have hSumLayoutBound : ∑ a : Fin s, total_layout_size_le S (fun (q : Nat.Primes) (h : L ≃ₐ[ℚ] L) =>
+  have hSumUnitCorrectionWeightedSumBound : ∑ a : Fin s, total_layout_size_le S (fun (q : Nat.Primes) (h : L ≃ₐ[ℚ] L) =>
       unitRamificationCorrection (comapPlace h (w₀ q)) (σ (A a) x₀) (Construction6.negLogValuation (P q h (A a)) ((q : ℕ) :
           F)).toNat)
       (fun _ => 0) ≤ s * (Nat.card (L ≃ₐ[ℚ] L) *
           (StatementData.logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / d)) := by
-    have := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => hLayoutBoundEach a
+    have := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => hUnitCorrectionWeightedSumBoundEach a
     simpa [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using this
   have hAuxEstimate := hOutsideEstimate _ hAux hDetOutside
   have hMainBound : (Nat.card (L ≃ₐ[ℚ] L) : ℝ) *
       (s * (StatementData.ht x₀ - (StatementData.logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / d)) - ((s + 1) *
           (Nat.card (L ≃ₐ[ℚ] L) * (Nat.card (L ≃ₐ[ℚ] L) + 1)) + 2 * s * Real.log 2)) ≤
-      Nat.card (L ≃ₐ[ℚ] L) * (∑ q ∈ S, (-Construction6.normalizedOrder (comapPlace (hWeightRelation2 q) (w₀ q)) q
-        (Construction6.dependentJacobianDet ζ (fun i => σ i x₀) inducedMap (H q (hWeightRelation2 q))) -
+      Nat.card (L ≃ₐ[ℚ] L) * (∑ q ∈ S, (-Construction6.normalizedOrder (comapPlace (finiteDetMaximizer q) (w₀ q)) q
+        (Construction6.dependentJacobianDet ζ (fun i => σ i x₀) inducedMap (H q (finiteDetMaximizer q))) -
         Construction6.nonunitIndicator ζ
-            (fun i => σ i x₀) (comapPlace (hWeightRelation2 q) (w₀ q)) (H q (hWeightRelation2 q))) * Real.log
+            (fun i => σ i x₀) (comapPlace (finiteDetMaximizer q) (w₀ q)) (H q (finiteDetMaximizer q))) * Real.log
         (q : ℕ) + Real.log ‖(τ₀.comp (maxIndex : L →+* L))
-            (Construction6.dependentJacobianDet ζ (fun i => σ i x₀) inducedMap (chosenIndex2 maxIndex))‖) := by
-    have hMainBound2 : (Nat.card (L ≃ₐ[ℚ] L) : ℝ) *
+            (Construction6.dependentJacobianDet ζ (fun i => σ i x₀) inducedMap (chosenIndex maxIndex))‖) := by
+    have hMainBoundEq : (Nat.card (L ≃ₐ[ℚ] L) : ℝ) *
         (s * (StatementData.ht x₀ - (StatementData.logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / d)) - ((s + 1) *
             (Nat.card (L ≃ₐ[ℚ] L) * (Nat.card (L ≃ₐ[ℚ] L) + 1)) + 2 * s * Real.log 2)) =
         s * (Nat.card (L ≃ₐ[ℚ] L) * StatementData.ht x₀) -
           s * (Nat.card (L ≃ₐ[ℚ] L) * (StatementData.logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / d)) -
           Nat.card (L ≃ₐ[ℚ] L) * ((s + 1) * (Nat.card (L ≃ₐ[ℚ] L) * (Nat.card (L ≃ₐ[ℚ] L) + 1)) +
             2 * s * Real.log 2) := by ring
-    rw [hMainBound2]
-    refine le_trans ?_ (hLayoutDiffBound.trans hLayoutBound)
+    rw [hMainBoundEq]
+    refine le_trans ?_ (hWeightedPlaceSumDiffBound.trans hWeightedPlaceSumBound)
     rw [hAuxEstimate, sub_zero]
-    exact sub_le_sub (sub_le_sub hScaledHeightLeSum hSumLayoutBound) hSmallPrimeLayout
+    exact sub_le_sub (sub_le_sub hScaledHeightLeSum hSumUnitCorrectionWeightedSumBound) hSmallPrimeWeightedSumBound
   have hCancelledBound := le_of_mul_le_mul_left hMainBound hAutCardPos
-  have hLogTwoLeOne4 : Real.log 2 ≤ 1 := by
+  have hLogTwoLeOne : Real.log 2 ≤ 1 := by
     have := Real.log_two_lt_d9
     linarith
   have hsn : (0 : ℝ) ≤ s := Nat.cast_nonneg s
@@ -484,7 +488,7 @@ theorem determinant_inputs_imply : Construction6.DeterminantInputsImply := by
     have g2 : (1 : ℝ) ≤ (Nat.card (L ≃ₐ[ℚ] L) + 1) ^ 2 := by nlinarith
     have hScaledFirstBound := mul_le_mul_of_nonneg_left g1 (by linarith : (0 : ℝ) ≤ s + 1)
     have hScaledSecondBound := mul_le_mul_of_nonneg_left g2 (by linarith : (0 : ℝ) ≤ s + 1)
-    have hScaledLogTwoLe := mul_le_mul_of_nonneg_left hLogTwoLeOne4 hsn
+    have hScaledLogTwoLe := mul_le_mul_of_nonneg_left hLogTwoLeOne hsn
     nlinarith
   have hHeightDiffEq : (s : ℝ) * (StatementData.ht x₀ - StatementData.logarithmicRadical2 x₀ - Real.log |(discr F : ℝ)| / d) =
       s * (StatementData.ht x₀ - (StatementData.logarithmicRadical2 x₀ + Real.log |(discr F : ℝ)| / d)) := by ring
