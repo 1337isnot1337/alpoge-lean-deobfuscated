@@ -11,7 +11,7 @@ open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 open Finset
 open scoped ENNReal
 
-private theorem tsum_prod_eq_prod_tsum2 (n : ℕ) (f : Fin n → ℕ → ℝ≥0∞) :
+private theorem tsum_prod_eq_prod_tsum (n : ℕ) (f : Fin n → ℕ → ℝ≥0∞) :
     ∑' a : Fin n → ℕ, ∏ v, f v (a v) = ∏ v, ∑' k, f v k := by
   induction n with
   | zero => simp
@@ -74,7 +74,7 @@ theorem tuple_exp_sum_comparison : PartitionSumEstimate := by
     intro d hd
     simp only [weightPartitionSum]
     simp_rw [hExpEq d]
-    rw [tsum_prod_eq_prod_tsum2 (m + 1) (fun j k => ENNReal.ofReal (Real.exp (-(d * y j))) ^ k),
+    rw [tsum_prod_eq_prod_tsum (m + 1) (fun j k => ENNReal.ofReal (Real.exp (-(d * y j))) ^ k),
       ENNReal.ofReal_prod_of_nonneg (fun j _ => (inv_pos.2 (hA d hd j)).le)]
     refine prod_congr rfl (fun j _ => ?_)
     rw [ENNReal.tsum_geometric, ENNReal.ofReal_inv_of_pos (hA d hd j),

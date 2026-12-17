@@ -1,7 +1,13 @@
 /- Reading edition
-Relates chart Jacobians and Witt coordinates, evaluates chart transforms explicitly, and
-shows that high chart weight monomials evaluate into the span of exact weight filtration
-pieces, concluding the membership statement.
+Identifies the determinant of the reindexed Jacobian matrix with a renamed Jacobian and
+computes Witt-variable coefficients. Evaluates `reducedCoeffs` as a weighted sum, and
+shows that monomials, and chart polynomials supported on such monomials, whose row
+prime-power weights are large in every row evaluate into the ideal spanned by evaluations
+of polynomials of weight at least `card ν * L`. It concludes with
+`witt_specialization_statement_holds`, proving `WittSpecializationStatement` by exhibiting
+exponent `2 * w` in `MemJacobianSaturatedWittIdeal`. Warning: `mem_weightedDegGeOne` is
+used here as the general threshold characterization of `weightAtLeast … γ`, not only for
+threshold `1`.
 -/
 
 module

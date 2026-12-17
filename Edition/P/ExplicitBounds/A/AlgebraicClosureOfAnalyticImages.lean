@@ -1,6 +1,25 @@
 /- Reading edition
-Derives polynomial relations from dimension bounds and gives conditions ensuring that the
-topological closure of an analytic immersion’s image equals its Zariski closure.
+`homogeneous_eval_iff_sum_products` writes a homogeneous polynomial evaluation as a sum
+of products, `eval_component_zero_of_smul_zero2` extracts one homogeneous component from
+vanishing on a complex line, and `exists_relation_of_dimension_bound` builds a nonzero
+polynomial relation, with a degree bound, from a bound on linearly independent evaluations.
+For an analytic map `f` with injective derivative, `locally_surjective_onto_zero_set` lifts
+nearby points of a zero set back to the image of `U`, and
+`exists_principal_open_in_image` gives a nonzero `D` whose nonvanishing, together with
+vanishing on the ideal `I`, forces a point into that image. Under the stated openness,
+preconnectedness, analyticity, injective-derivative, dimension-relation, and closure
+hypotheses, `mem_closure_of_vanishing_ideal` puts every point annihilated by all
+polynomials vanishing on the image into the topological closure of the image.
+Warning: `vanishing4` is injectivity of the derivative of `f`, not vanishing.
+Warning: `hInCone4` binds, in different places, vanishing on `I`, membership in the
+image, or membership in its closure; no cone membership is stated.
+Warning: `hMulVec8` binds coordinate or evaluation equalities and a nonvanishing
+statement, not a matrix-vector product.
+Warning: `hNotMemRange` is membership of the second coordinate in a neighbourhood set,
+not nonmembership in a range.
+Warning: `hBounded36` is monicity of `Q`, or of each `Q g` in its second binding, not a
+boundedness statement.
+Warning: `hLimit10` is a root-lifting existence statement, not a limit statement.
 -/
 
 import P.ExplicitBounds.T.TranscendenceDegreeAndSpecialization
@@ -120,7 +139,7 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensiona
   [Fintype ι] [Fintype κ] {U : Set E} {f : E → ι → ℂ}
 
 theorem locally_surjective_onto_zero_set (hκ : Fintype.card κ ≤ Module.finrank ℂ E) {u : E}
-    (hEventually66 : ∀ᶠ w in 𝓝 u, w ∈ U) (hAnalytic61 : AnalyticAt ℂ f u)
+    (hEventuallyMemU : ∀ᶠ w in 𝓝 u, w ∈ U) (hfAnalyticAt : AnalyticAt ℂ f u)
     (vanishing4 : Function.Injective (fderiv ℂ f u))
     {Ψ : (ι → ℂ) → (κ → ℂ) × ℂ} (hΨ : AnalyticAt ℂ Ψ (f u)) {q : (κ → ℂ) × ℂ → ℂ}
     (hq : AnalyticAt ℂ q (Ψ (f u))) (hq' : fderiv ℂ q (Ψ (f u)) (0, 1) ≠ 0)
@@ -128,7 +147,7 @@ theorem locally_surjective_onto_zero_set (hκ : Fintype.card κ ≤ Module.finra
     (h₁ : ∀ z ∈ f '' U, q (Ψ z) = 0) (h₂ : ∀ᶠ z in 𝓝 (f u), z ∈ f '' U → Φ (Ψ z) = z) :
     ∀ᶠ p in 𝓝 (Ψ (f u)), q p = 0 → ∃ z ∈ f '' U, Ψ z = p := by
   have := FiniteDimensional.complete ℂ E
-  have hAnalytic : AnalyticAt ℂ (fun w => Ψ (f w)) u := hΨ.comp hAnalytic61
+  have hAnalytic : AnalyticAt ℂ (fun w => Ψ (f w)) u := hΨ.comp hfAnalyticAt
   have hStrictDeriv := hAnalytic.hasStrictFDerivAt
   generalize fderiv ℂ (fun w => Ψ (f w)) u = Γ' at hStrictDeriv
   have sq := hq.hasStrictFDerivAt
@@ -137,10 +156,10 @@ theorem locally_surjective_onto_zero_set (hκ : Fintype.card κ ≤ Module.finra
     rw [← smul_eq_mul, ← map_smul]
     simp
   have e1 : q'.comp Γ' = 0 := (sq.hasFDerivAt.comp u hStrictDeriv.hasFDerivAt).unique
-    ((hasFDerivAt_const (0 : ℂ) u).congr_of_eventuallyEq (hEventually66.mono fun w hw => h₁ _ ⟨_, hw, rfl⟩))
+    ((hasFDerivAt_const (0 : ℂ) u).congr_of_eventuallyEq (hEventuallyMemU.mono fun w hw => h₁ _ ⟨_, hw, rfl⟩))
   have e2 := (hΦ.hasFDerivAt.comp u hStrictDeriv.hasFDerivAt).unique
-    (hAnalytic61.differentiableAt.hasFDerivAt.congr_of_eventuallyEq (by
-    filter_upwards [hEventually66, hAnalytic61.continuousAt.eventually h₂] with w a b
+    (hfAnalyticAt.differentiableAt.hasFDerivAt.congr_of_eventuallyEq (by
+    filter_upwards [hEventuallyMemU, hfAnalyticAt.continuousAt.eventually h₂] with w a b
     exact b ⟨_, a, rfl⟩))
   have inj : Function.Injective ((ContinuousLinearMap.fst ℂ _ _).comp Γ').toLinearMap := by
     rw [injective_iff_map_eq_zero]
@@ -159,7 +178,7 @@ theorem locally_surjective_onto_zero_set (hκ : Fintype.card κ ≤ Module.finra
   have lo := sq.isLittleO.def (half_pos (norm_pos_iff.2 hq'))
   rw [nhds_prod_eq, eventually_prod_iff] at lo
   obtain ⟨pa, a, pb, b, lo⟩ := lo
-  have W := image_mem_map (m := fun w => (Ψ (f w)).1) (hEventually66.and (hAnalytic.continuousAt.eventually b))
+  have W := image_mem_map (m := fun w => (Ψ (f w)).1) (hEventuallyMemU.and (hAnalytic.continuousAt.eventually b))
   filter_upwards [a, continuousAt_fst.eventually (op.ge W)] with p p1 ⟨w, ⟨hWSpec19, hNotMemRange⟩, e⟩ p0
   refine ⟨_, ⟨_, hWSpec19, rfl⟩, ?_⟩
   have k := lo p1 hNotMemRange
@@ -196,7 +215,7 @@ theorem exists_principal_open_in_image (o : IsOpen U) (hAnalytic2 : AnalyticOnNh
       exact ⟨e.1.1, e.1.2, fun i => e.2 i (Finset.mem_univ i)⟩
   let Ψ : (ι → ℂ) → (Fin s → ℂ) × ℂ := fun z => (fun j => eval z (y j), eval z g)
   let Φ : (Fin s → ℂ) × ℂ → ι → ℂ := fun p i => (G i).eval₂ (eval p.1) p.2 / eval p.1 (D₃ i)
-  have hPsiAnalytic2 : ∀ z, AnalyticAt ℂ Ψ z := fun z =>
+  have hPsiAnalytic : ∀ z, AnalyticAt ℂ Ψ z := fun z =>
     (analyticAt_pi_iff.2 fun j => analyticAt_eval_mvPolynomial (y j) z).prod
       (analyticAt_eval_mvPolynomial g z)
   have hEvalAnalytic : ∀ (D : MvPolynomial (Fin s) ℂ) (p : (Fin s → ℂ) × ℂ),
@@ -226,13 +245,13 @@ theorem exists_principal_open_in_image (o : IsOpen U) (hAnalytic2 : AnalyticOnNh
     obtain ⟨z, hInCone4, hMulVec8, hSecondEq4⟩ := hLimit10 _ _ p2
     obtain rfl : Ψ z = p := Prod.ext hMulVec8 hSecondEq4
     obtain ⟨u, hu, rfl⟩ : z ∈ f '' U := inv z hInCone4 p1 ▸ hp
-    have := locally_surjective_onto_zero_set hs (o.mem_nhds hu) (hAnalytic2 u hu) (vanishing4 u hu) (hPsiAnalytic2 _)
+    have := locally_surjective_onto_zero_set hs (o.mem_nhds hu) (hAnalytic2 u hu) (vanishing4 u hu) (hPsiAnalytic _)
       (analyticAt_eval_polynomial_pair Q _) (by
       rw [fderiv_eval_vertical_eq_derivative]
       exact (sp _ (fac _ p1).1).eval₂_derivative_ne_zero (RingHom.id ℂ)
         ((Polynomial.eval_map _ _).trans p2)) (hPhiAnalytic _ p1).differentiableAt
       (fun z hz => hRootOf z (hVanish52 z hz)) (by
-        filter_upwards [((hEvalAnalytic D _).comp (hPsiAnalytic2 _)).continuousAt.eventually_ne p1] with z a b
+        filter_upwards [((hEvalAnalytic D _).comp (hPsiAnalytic _)).continuousAt.eventually_ne p1] with z a b
         exact inv z (hVanish52 z b) a)
     filter_upwards [continuousAt_subtype_val.eventually this] with p hp
     obtain ⟨z, hInCone4, hMulVec8⟩ := hp p.2.2

@@ -1,7 +1,11 @@
 /- Reading edition
-Studies weight vectors taking one value at a chosen index and another elsewhere, computes
-their sums of products and squares, and derives Gram and distance bounds for the
-corresponding column combinations.
+Defines two-value weight vectors and computes their products and squares. It proves three
+general real estimates. Assuming band approximants exist, for every `κ` and `k` there is a
+threshold `c` such that, within bounds and with frame size at most `E.Z ^ κ`, the reduced
+Gram pairing is at most a squared norm term plus `(E.Z ^ k)⁻¹`, and the scaled combination
+distance is at most `(E.Z ^ k)⁻¹`. Warnings: `F.dist_sq_le_of_segment` is a real number
+equal to a norm, not a squared distance or a segment, and `hOneLeCardD2` and `hPowDvd`
+bind distance bounds, with two meanings each.
 -/
 
 module
@@ -138,9 +142,9 @@ theorem gram_total_column_le (hH : Quantitative2.BandApproximantExists L) : ∀ 
   have hOneLeCardD2 : dist F.C (F.gatheredCopy j ⊞₂ F.weightedCopySum (TwoValueWeights.wt j 0 1)) ≤ 3 * r := by
     apply TwoValueWeights.le_of_sq_bound (by linarith)
     have hsq := dist_sq_eq_norm_sq_sub_inner F.C (F.gatheredCopy j ⊞₂ F.weightedCopySum (TwoValueWeights.wt j 0 1))
-    have hMeasurable2 := normOf_box_sq (F.gatheredCopy j) (F.weightedCopySum (TwoValueWeights.wt j 0 1))
+    have hNormBoxSq := normOf_box_sq (F.gatheredCopy j) (F.weightedCopySum (TwoValueWeights.wt j 0 1))
     have hInnerBox := inner_box_left_of_compatible F.C (F.gatheredCopy j) (F.weightedCopySum (TwoValueWeights.wt j 0 1))
-    rw [hsq, hMeasurable2, hnx]
+    rw [hsq, hNormBoxSq, hnx]
     linarith
   have hPowDvd : dist (E.S.reduce2 (F.gatheredCopy j ⊞₂ F.weightedCopySum (TwoValueWeights.wt j 0 1)))
       (E.S.reduce2 (F.gatheredCopy j) ⊞₂ E.S.reduce2 (F.weightedCopySum (TwoValueWeights.wt j 0 1))) ≤ 2 * r := by
@@ -244,12 +248,12 @@ theorem dist_scaled_combination_le (hH : Quantitative2.BandApproximantExists L) 
   have hPowDvd : dist (F.C ⊞₂ t • F.gatheredCopy j) ((1 + t) • Y) ≤ 2 * (1 + t) * r := by
     apply TwoValueWeights.le_of_sq_bound (mul_nonneg (by positivity) hr0)
     have hsq := dist_sq_eq_norm_sq_sub_inner (F.C ⊞₂ t • F.gatheredCopy j) ((1 + t) • Y)
-    have hMeasurable2 := normOf_box_sq F.C (t • F.gatheredCopy j)
+    have hNormBoxSq := normOf_box_sq F.C (t • F.gatheredCopy j)
     rw [normOf_smul, inner_smul_right2, inner_comm (F.C ⊞₂ t • F.gatheredCopy j) Y] at hsq
-    rw [normOf_smul, inner_smul_right2, hnx] at hMeasurable2
+    rw [normOf_smul, inner_smul_right2, hnx] at hNormBoxSq
     have hInnerBox := inner_box_left_of_compatible Y F.C (t • F.gatheredCopy j)
     rw [inner_smul_right2] at hInnerBox
-    rw [hsq, hMeasurable2]
+    rw [hsq, hNormBoxSq]
     push_cast at hInnerBox ⊢
     have hA : (1 + (t : ℝ)) ^ 2 * norm2 Y ^ 2 ≤
         (1 + (t : ℝ)) ^ 2 * ((F.M * s ^ 2 + (1 - s ^ 2)) * F.dist_sq_le_of_segment ^ 2 + r ^ 2) :=

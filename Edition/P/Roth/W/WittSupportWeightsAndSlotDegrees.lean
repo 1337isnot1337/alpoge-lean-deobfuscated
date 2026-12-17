@@ -178,7 +178,7 @@ private theorem witt_degree_bound_relation [Fact p.Prime] {n N : ℕ} (c : Fin N
     (hasWittDegreeBound_sum_C_mul_wittVariables (n := n) c y f (γ := f u - f e) (fun k => by linarith [hf k]) m)).of_eq2 (by ring)))
 
 theorem relation_slot_degree_spec : WittLinearRelationSupportDegrees := by
-  intro p _ K _ ι _ n N c u e y hCoeff hy hinj j hj a ha
+  intro p _ K _ ι _ n N c u e y huNeE hy hinj j hj a ha
   have key : ∀ T : Finset ι, (∀ k, (if u ∈ T then (1 : ℤ) else 0) =
       (if e ∈ T then 1 else 0) + (if y k ∈ T then 1 else 0)) →
       ∑ l ∈ T, (slotDegree p a l : ℤ) = (if u ∈ T then 1 else 0) * (p : ℤ) ^ j := by
@@ -212,11 +212,11 @@ theorem relation_slot_degree_spec : WittLinearRelationSupportDegrees := by
       rw [if_pos (Finset.mem_insert_self _ _), if_pos (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)),
         if_neg (by simp [(hy k).1, (hy k).2])]
       ring)
-    rw [Finset.sum_pair hCoeff, if_pos (Finset.mem_insert_self _ _), one_mul] at h
+    rw [Finset.sum_pair huNeE, if_pos (Finset.mem_insert_self _ _), one_mul] at h
     exact_mod_cast h
   · have he : e ∉ insert u (Finset.univ.image y) := by
       simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_univ, true_and, not_or, not_exists]
-      exact ⟨hCoeff.symm, fun k => (hy k).2⟩
+      exact ⟨huNeE.symm, fun k => (hy k).2⟩
     have h := key (insert u (Finset.univ.image y)) (fun k => by
       rw [if_pos (Finset.mem_insert_self _ _), if_neg he,
         if_pos (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ _)))]

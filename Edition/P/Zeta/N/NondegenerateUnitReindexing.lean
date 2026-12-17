@@ -1,7 +1,5 @@
 /- Reading edition
-Shows nondegeneracy of random coordinate tuples is preserved when adding or removing a
-Unit index, and assembles cone-evaluation approximations under bounded-shift hypotheses at
-a prime exceeding r.
+Shows uniformity of random coordinate tuples is preserved when adding or removing a Unit index, for one family and for a pair. It then assembles a cone evaluation approximation. The prime is at least 7 and exceeds r, the band profile is admissible, delta lies between 0 and 1, shifted monomial rows approximate the saturated evaluation, and a norm bound holds for every uniform family. The distance bound carries the factor 100 * (r + 1). Warning: the `nondegenerate` theorem names conclude `Uniform2` uniformity. Warning: `hkLe4` is the saturated evaluation function, not an inequality.
 -/
 
 module
@@ -43,8 +41,8 @@ theorem nondegenerate_pair_unit_lift {m N : ℕ} [NeZero N] {E E' : SampleDomain
   refine Prod.ext ?_ ?_ <;> funext α <;> simp [Equiv.arrowCongr_apply, Equiv.uniqueProd]
 
 theorem cone_eval_approx_family_assembly {w : ZeroEstimates.Setup2} {n r : ℕ} (hr : 1 ≤ r) (hn : 1 ≤ n) {ϖ : ℝ≥0} (hϖ : 0 < ϖ) (g : ExtendedGridPoint)
-    (f : ℕ → ℕ) (P : Nat.Primes) (h7 : 7 ≤ (P : ℕ)) (hRLtP2 : r < (P : ℕ)) (hSaturated5 : IsSaturated2.AdmissibleBandProfile (P : ℕ) n ϖ (gridWeightSum g f))
-    {δ : ℝ} (hDeltaLower3 : 0 ≤ δ) (hδ1 : δ ≤ 1)
+    (f : ℕ → ℕ) (P : Nat.Primes) (h7 : 7 ≤ (P : ℕ)) (hRLtP : r < (P : ℕ)) (hSaturated : IsSaturated2.AdmissibleBandProfile (P : ℕ) n ϖ (gridWeightSum g f))
+    {δ : ℝ} (hDeltaNonneg : 0 ≤ δ) (hδ1 : δ ≤ 1)
     (hApproxLeAll : ∀ k ≤ r, ApproxLe δ (conePrimeEval (w := w) n (IsSaturated2.shiftMonomialRows r k (IsSaturated2.totalDegreeCutoffMonomialTable r (r - k) k (gridWeightSum g f))) P)
       (hkLe4 n ϖ r 0 g f P))
     (h0 : ∀ E : SampleDomain → Unit × Fin (r + 1) → ZMod ((P : ℕ) ^ n), Uniform2 E → norm2 (fixedProj (hkLe4 (w := w) n ϖ r 0 g f P E)) ≤ δ)
@@ -54,22 +52,22 @@ theorem cone_eval_approx_family_assembly {w : ZeroEstimates.Setup2} {n r : ℕ} 
         r * √((r + 1) * n * Real.log (P : ℕ)) + r + 1))) := by
   haveI : Fact (P : ℕ).Prime := ⟨P.2⟩
   set E' : SampleDomain → Fin (r + 1) → ZMod ((P : ℕ) ^ n) := fun o i => E o ((), i) with hEMap
-  have hNondeg : Uniform2 E' := nondegenerate_unit_drop2 hE
+  have hUniform : Uniform2 E' := nondegenerate_unit_drop2 hE
   have hConeBound : ∀ k ≤ r, ApproxLe δ (ZeroEstimates.Cone.coneSum2 (w.sys P h7) n (IsSaturated2.shiftMonomialRows r k (IsSaturated2.totalDegreeCutoffMonomialTable r (r - k) k (gridWeightSum g f))))
       (IsSaturated2.normalizedThreePointFibreInterp (w.sys P h7) n ϖ r 0 (gridWeightSum g f)) := by
     intro k hk E₁ E₂ h12
     have h := hApproxLeAll k hk (fun o α => E₁ o α.2) (fun o α => E₂ o α.2) (nondegenerate_pair_unit_lift h12)
     simp only [conePrimeEval, hkLe4, dif_pos h7] at h
     exact h
-  have hNondegAll : ∀ F : SampleDomain → Fin (r + 1) → ZMod ((P : ℕ) ^ n), Uniform2 F →
+  have hUniformAll : ∀ F : SampleDomain → Fin (r + 1) → ZMod ((P : ℕ) ^ n), Uniform2 F →
       norm2 (fixedProj (IsSaturated2.normalizedThreePointFibreInterp (w.sys P h7) n ϖ r 0 (gridWeightSum g f) F)) ≤ δ := by
     intro F hF
     have h := h0 (fun o α => F o α.2) (nondegenerate_unit_lift hF)
     simp only [hkLe4, dif_pos h7] at h
     exact h
-  have hres := ZetaTheory.Full2.SaturationEstimates.dist_tangentCone_le_sqrt (w.sys P h7) w.uniform_zilber_pink_of_reduction h7 hr hRLtP2 hn hϖ hSaturated5 hDeltaLower3 hδ1 hConeBound hNondegAll hNondeg
+  have hres := ZetaTheory.Full2.SaturationEstimates.dist_tangentCone_le_sqrt (w.sys P h7) w.uniform_zilber_pink_of_reduction h7 hr hRLtP hn hϖ hSaturated hDeltaNonneg hδ1 hConeBound hUniformAll hUniform
   have hF : norm2 (partitionValue (w.core P).W' E') ^ 2 = (r + 1) * n * Real.log (P : ℕ) := by
-    rw [normFromZero_partitionElement_sq hNondeg.1, hNondeg.H, Fintype.card_fun, ZMod.card, Fintype.card_fin]
+    rw [normFromZero_partitionElement_sq hUniform.1, hUniform.H, Fintype.card_fun, ZMod.card, Fintype.card_fin]
     push_cast
     rw [Real.log_pow, Real.log_pow]
     push_cast

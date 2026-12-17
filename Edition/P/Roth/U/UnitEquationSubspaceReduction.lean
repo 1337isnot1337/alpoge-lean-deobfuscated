@@ -1,7 +1,8 @@
 /- Reading edition
-Shows the T-unit property is monotone in the set of places and minimal vanishing subsums
-survive nonzero scaling. Assembles these into a finiteness consequence for unit equations
-from subspace-type hypotheses.
+Shows being a unit outside a finite set of places is monotone in that set, and minimal
+vanishing subsums survive nonzero scaling. From assumed place-set existence and
+finiteness hypotheses, it assembles the finiteness consequence for unit equation
+ratios. Warning: `unitMonomial2` is a shared name with a numeric suffix.
 -/
 
 module
@@ -32,7 +33,7 @@ private lemma minimal_vanishing_subsum_smul {ι K : Type} [Field K] {y z : ι �
   · rw [hSubsetSumEq J hJI.subset]
     exact mul_ne_zero hc (hsub J hJI hSubsetSumZero)
 
-private lemma finToFinsupp_div {K : Type} [Field K] {k : ℕ} (γ δ : Fin k → Kˣ) (n : Fin k → ℤ) :
+private lemma unitMonomial_div {K : Type} [Field K] {k : ℕ} (γ δ : Fin k → Kˣ) (n : Fin k → ℤ) :
     unitMonomial2 γ n / unitMonomial2 δ n = ∏ i, (γ i / δ i) ^ n i := by
   unfold unitMonomial2
   rw [← Finset.prod_div_distrib]
@@ -43,14 +44,14 @@ theorem unit_equation_finite_of_subspace : RatioFinitenessOfUnitSums := by
   intro hExistsT hfinite K _ _ r k a β I j₀ hIndexSpec
   choose T hT using fun j : Fin r => hExistsT K (Fin k) fun i => β j i / β j₀ i
   refine (hfinite K (Finset.univ.biUnion T) r a I j₀ hIndexSpec).subset ?_
-  rintro ρ ⟨n, hNMem, rfl⟩
+  rintro ρ ⟨n, hMinimalVanishing, rfl⟩
   refine ⟨?_, fun j hj => ?_, fun j hj => ?_, ?_⟩
   · simp [normalizedCharacterRatios, hIndexSpec]
   · simp [normalizedCharacterRatios, hj]
-  · simp only [normalizedCharacterRatios, hj, ↓reduceIte, finToFinsupp_div]
+  · simp only [normalizedCharacterRatios, hj, ↓reduceIte, unitMonomial_div]
     exact is_t_unit_mono (Finset.subset_biUnion_of_mem T (Finset.mem_univ j)) (hT j n)
   · refine minimal_vanishing_subsum_smul (c := ((unitMonomial2 (β j₀) n)⁻¹ : Kˣ)) (Units.ne_zero _)
-      (fun j hj => ?_) hNMem
+      (fun j hj => ?_) hMinimalVanishing
     simp only [normalizedCharacterRatios, hj, ↓reduceIte, Units.val_div_eq_div_val, Units.val_inv_eq_inv_val]
     ring
 

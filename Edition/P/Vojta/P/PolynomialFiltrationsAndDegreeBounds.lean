@@ -1,6 +1,11 @@
 /- Reading edition
-Constructs monotone coefficientwise, denominator, and degree filtrations and bounds the
-total degrees of polynomial matrix determinants and adjugate entries.
+Defines the coefficientwise subgroup `weightedCoeffSubgroup`, the associated
+`weightedPolynomialFiltration2`, `trivialFiltration`, `denominatorFiltration`, and the degree-
+based `weightFiltration`. It proves monotonicity of these filtrations, with monotonicity of
+`weightedPolynomialFiltration2` assuming `Monotone G.F`, and proves membership of constants and
+variables in the weighted polynomial filtration. It also proves `numerator_degree_le_or_eq_zero`
+and bounds the total degrees of polynomial matrix determinants and adjugate entries in
+`total_degree_det_le_sum_row_bounds2` and `total_degree_adjugate_le`.
 -/
 
 module
@@ -19,7 +24,7 @@ namespace ArithmeticCore.V.FourPointHypotheses.FiltrationTools
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar ArithmeticCore.UniformSelection.AuxVar.WittRootCoefficientRepresentation
 open ArithmeticCore.UniformSelection.SplitGadget (evalWittPolynomial)
 
-section WeightedDegree2
+section WeightedDegree
 
 variable {σ F : Type} [CommRing F]
 
@@ -130,7 +135,7 @@ theorem denominator_filtration_monotone (d : R) : Monotone (denominatorFiltratio
     congr 2
     omega
 
-end WeightedDegree2
+end WeightedDegree
 
 section Degree
 

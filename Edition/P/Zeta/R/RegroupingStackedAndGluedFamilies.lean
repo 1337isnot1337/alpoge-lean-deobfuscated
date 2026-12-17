@@ -1,6 +1,11 @@
 /- Reading edition
-Regroups graded families into paired and remaining coordinates and proves that evaluating
-stacked or glued families agrees with evaluating the corresponding regrouped stacks.
+Regroups graded families into paired and remaining coordinates and proves that
+evaluating stacked or glued families agrees with evaluating the corresponding
+regrouped stacks. It also defines the first scaled coordinate projection, transport
+of residues along a modulus equality, and balancedness of the scaled upper
+projection. Warnings: `hScale10` is a coordinate type, not a scale hypothesis;
+`hVanishing` is structural data, not a vanishing proof; `firstCoord2` and
+`complexify_add_inj` are shared names and stay.
 -/
 
 module

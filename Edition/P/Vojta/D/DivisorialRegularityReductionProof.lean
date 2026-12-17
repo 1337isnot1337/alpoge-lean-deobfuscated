@@ -1,7 +1,10 @@
 /- Reading edition
-Proves the divisorial regularity reduction by unpacking local generators of a form at each
-prime and using the provided chart hypotheses to express the form with integral
-coefficients.
+Proves `divisorial_regularity_reduction : DivisorialRegularityReduction` from the assumed inputs
+`hInputEstimate`, `hDiv`, `hCriterion` and `hRepresentation11`. If a prime below `q` has height one,
+`hDiv` and `hCriterion` express the form as a scalar multiple of the wedge product built from
+`wedgeD2`, with the scalar in `localizationSet` at that prime, and `hInputEstimate` moves the scalar
+to `localizationSet` at `q`. The zero wedge case is separate. If no such prime exists,
+`hInputEstimate` and `hRepresentation11` supply the representation.
 -/
 
 module

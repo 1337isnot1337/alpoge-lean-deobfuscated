@@ -1,6 +1,7 @@
 /- Reading edition
 Splits a gathered sum at one index and bounds its transferred Gram pairing with a
-transferred flat stabilizer-fixed element by Z⁻ᵏ.
+transferred flat stabilizer-fixed element by Z⁻ᵏ. Note `hIndexJ` states
+`E.jointlyNondegenerate`, not an index condition.
 -/
 
 module
@@ -25,17 +26,17 @@ private theorem gather_sum_eq_term_box_complement (E : ZeroDensityData2 L) {ι :
     (ha : ∀ z, E.SizeParams m (a z) (q z)) (x : ι) :
     E.combinedOutput a q X = E.ℛ.evalOrZero (a x) (q x) (X x) ⊞₂
       E.combinedOutput (fun z : {z // z ≠ x} => a z.1) (fun z => q z.1) (fun z => X z.1) := by
-  have hXNondeg : ∀ z, Uniform2 (X z) := fun z => ((nondegenerate_family_iff (E := X)).1 hIndexJ).1 z
+  have hXUniform : ∀ z, Uniform2 (X z) := fun z => ((nondegenerate_family_iff (E := X)).1 hIndexJ).1 z
   have hT : ∀ z, ShiftChainCondition E.w E.sc E.depth6 E.B m (a z) :=
     fun z => ⟨(ha z).1, (ha z).2.1, E.g, E.width_params_exist, E.hAdmit, (ha z).2.2.2.1⟩
   set y : ι → E.w.W.M.F := fun z => E.ℛ.evalOrZero (a z) (q z) (X z) with hy
-  have hN : ∀ z, InFixedPolar (y z) := fun z => E.ℛ.outputNode (X z) (hT z) (ha z).2.2.2.2 (hXNondeg z)
-  have hF : ∀ z, Invariant2 (X z) (y z) := fun z => E.ℛ.fix (X z) (hT z) (ha z).2.2.2.2 (hXNondeg z)
+  have hN : ∀ z, InFixedPolar (y z) := fun z => E.ℛ.outputNode (X z) (hT z) (ha z).2.2.2.2 (hXUniform z)
+  have hF : ∀ z, Invariant2 (X z) (y z) := fun z => E.ℛ.fix (X z) (hT z) (ha z).2.2.2.2 (hXUniform z)
   let e : Option {z // z ≠ x} ≃ ι := Equiv.optionSubtypeNe x
-  have hReindexedXNondeg : Uniform2 (fun o (i : Option {z // z ≠ x}) => X (e i) o) :=
+  have hReindexedXUniform : Uniform2 (fun o (i : Option {z // z ≠ x}) => X (e i) o) :=
     Locality.nondegenerate_comp_equiv hIndexJ (Equiv.piCongrLeft (fun z => ResidueVector E.w.D (q z)) e).symm
   have h1 := ZetaTheory.RealizationSystem.finset_box_sum_reindex_of_flat hIndexJ y hN hF e
-  have h2 := ZetaTheory.RealizationSystem.finset_box_sum_option_of_flat hReindexedXNondeg (y ∘ e) (fun i => hN (e i)) (fun i => hF (e i))
+  have h2 := ZetaTheory.RealizationSystem.finset_box_sum_option_of_flat hReindexedXUniform (y ∘ e) (fun i => hN (e i)) (fun i => hF (e i))
   unfold ZeroDensityData2.combinedOutput
   rw [← h1, h2]
   rfl

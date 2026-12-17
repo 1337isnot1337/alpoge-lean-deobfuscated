@@ -54,11 +54,11 @@ theorem superelliptic_coord_dual (f : F[X]) {a N : ℕ} (hN : 1 ≤ N) : Weighte
     · have h0 : (0 : ℕ) ≠ N := by omega
       simp only [h0, ite_false, ite_true, zero_sub, Nat.sub_zero]
       exact (homogenize_swap_is_homogeneous               f _).neg
-    · by_cases hiEq2 : i = N
-      · subst hiEq2
+    · by_cases hiEq : i = N
+      · subst hiEq
         simp only [ite_true, hiBound3.ne', ite_false, sub_zero, Nat.sub_self, mul_zero]
         exact MvPolynomial.isHomogeneous_one _ _
-      · simp only [hiEq2, hiBound3.ne', ite_false, sub_zero]
+      · simp only [hiEq, hiBound3.ne', ite_false, sub_zero]
         exact MvPolynomial.isHomogeneous_zero _ _ _
 
 theorem superelliptic_eval_chart {f : F[X]} {n : ℕ} (hn : f.natDegree ≤ n) (N : ℕ) (s t : F) :
@@ -129,11 +129,11 @@ theorem nested_height_superelliptic_le {f : F[X]} {n N : ℕ} (hn : f.natDegree 
     unfold multivariateCoeffHeightSum
     rw [MvPolynomial.support_neg]
     simp only [MvPolynomial.coeff_neg, ht_neg2]
-  have hSourceOne : multivariateCoeffHeightSum (1 : BinaryPolynomial F) = 0 := by
+  have hHeightOneEqZero : multivariateCoeffHeightSum (1 : BinaryPolynomial F) = 0 := by
     unfold multivariateCoeffHeightSum
     rw [MvPolynomial.support_one]
     simp [StatementData.ht, Height.logHeight₁_one]
-  rw [hc0, hCoeffOne, hneg, hSourceOne, source_height_homogenize_swap hn, add_zero]
+  rw [hc0, hCoeffOne, hneg, hHeightOneEqZero, source_height_homogenize_swap hn, add_zero]
 
 end EffectiveMixedShimuraModelForm
 

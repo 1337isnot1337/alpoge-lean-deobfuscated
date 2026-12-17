@@ -1,7 +1,10 @@
 /- Reading edition
-Proves an algebraic inequality splitting a total error into three thirds and finds
-computable small parameters, combining several core estimates into a single explicit error
-bound.
+Proves the private inequality `error_budget_inequality`, the private existence result `small`, and
+`combined_error_bound_holds : PluricanonicalVolumeReduction`. The result `small` chooses parameters
+satisfying `ShiftChainCondition` after applying `ofReal2`, with a product bound by one third of a
+positive value. The main proof applies `small` twice, combines the assumed `weightedMonomial`,
+`core` and `hTail` inputs, and finishes with `error_budget_inequality`. Nothing here is computable
+as stated.
 -/
 
 import P.SurfaceInequalities.B.BmyEffectiveInputStatements
@@ -15,18 +18,18 @@ open BogomolovMiyaokaYauTheory BogomolovMiyaokaYauTheory.TangentFrame
 open Module ValuedFunctionFields NumberField Coordinates4
 open scoped Classical
 
-private theorem error_budget_inequality {V M baseTerm4 χ L f d coreConst η A' W V₀ heightConst6 errTerm9 ε ε₁ ε₂ a H hb : ℝ} (hM : 1 ≤ M) (hf : 0 < f) (hfd : f ≤ d)
-    (hL : 0 ≤ L) (hConstNonneg9 : 0 ≤ coreConst) (hH : 0 ≤ H) (hε : 0 < ε) (h1 : 0 < ε₁) (h2 : 0 < ε₂)
-    (hη : η = ε₁ * (hb + 1)) (hW : hb ≤ W) (hWLe20 : W ≤ a * (H + 1)) (hLeSum3 : heightConst6 ≤ errTerm9)
-    (e1 : coreConst * ε₁ * a ≤ ε / 3) (e2 : ε₂ ≤ ε / 3) (hProdBound13 : ε₂ * (ε₁ + coreConst) * a ≤ ε / 3) (hEpsBound20 : ε₂ * coreConst * d ≤ ε)
-    (h : V ≤ M * ((baseTerm4 + χ * L) / f + coreConst * η) + A' + (V₀ + ε₂ * (H + 1) + heightConst6) + ε₂ * (η + coreConst * (W + L + 1))) :
-    V ≤ V₀ + M * ((baseTerm4 + (χ + ε) * L) / f + ε * H) +
-      (M * (coreConst * ε₁ * (a + 1)) + A' + ε₂ + errTerm9 + ε₂ * (ε₁ + coreConst) * (a + 1)) := by
+private theorem error_budget_inequality {V M baseTerm χ L f d coreConst η A' W V₀ heightConst errTerm ε ε₁ ε₂ a H hb : ℝ} (hM : 1 ≤ M) (hf : 0 < f) (hfd : f ≤ d)
+    (hL : 0 ≤ L) (hConstNonneg : 0 ≤ coreConst) (hH : 0 ≤ H) (hε : 0 < ε) (h1 : 0 < ε₁) (h2 : 0 < ε₂)
+    (hη : η = ε₁ * (hb + 1)) (hW : hb ≤ W) (hWLe : W ≤ a * (H + 1)) (hHeightConstLeErrTerm : heightConst ≤ errTerm)
+    (e1 : coreConst * ε₁ * a ≤ ε / 3) (e2 : ε₂ ≤ ε / 3) (hProdBound : ε₂ * (ε₁ + coreConst) * a ≤ ε / 3) (hEpsBound : ε₂ * coreConst * d ≤ ε)
+    (h : V ≤ M * ((baseTerm + χ * L) / f + coreConst * η) + A' + (V₀ + ε₂ * (H + 1) + heightConst) + ε₂ * (η + coreConst * (W + L + 1))) :
+    V ≤ V₀ + M * ((baseTerm + (χ + ε) * L) / f + ε * H) +
+      (M * (coreConst * ε₁ * (a + 1)) + A' + ε₂ + errTerm + ε₂ * (ε₁ + coreConst) * (a + 1)) := by
   have hMNonneg : 0 ≤ M := by linarith
   have hEtaLe : η ≤ ε₁ * (a * (H + 1) + 1) := by
     rw [hη]; exact mul_le_mul_of_nonneg_left (by linarith) h1.le
   have hScaledEta : coreConst * η ≤ ε / 3 * H + coreConst * ε₁ * (a + 1) := by
-    have := mul_le_mul_of_nonneg_left hEtaLe hConstNonneg9
+    have := mul_le_mul_of_nonneg_left hEtaLe hConstNonneg
     have := mul_le_mul_of_nonneg_right e1 hH
     nlinarith
   have hMulScaled : M * (coreConst * η) ≤ M * (ε / 3 * H + coreConst * ε₁ * (a + 1)) := mul_le_mul_of_nonneg_left hScaledEta hMNonneg
@@ -35,10 +38,10 @@ private theorem error_budget_inequality {V M baseTerm4 χ L f d coreConst η A' 
     have : 0 ≤ (M - 1) * (ε / 3 * H) := mul_nonneg (by linarith) (by positivity)
     linarith
   have hEpsTwoMix : ε₂ * (η + coreConst * (W + 1)) ≤ M * (ε / 3) * H + ε₂ * (ε₁ + coreConst) * (a + 1) := by
-    have c1 : coreConst * (W + 1) ≤ coreConst * (a * (H + 1) + 1) := mul_le_mul_of_nonneg_left (by linarith) hConstNonneg9
+    have c1 : coreConst * (W + 1) ≤ coreConst * (a * (H + 1) + 1) := mul_le_mul_of_nonneg_left (by linarith) hConstNonneg
     have c2 : ε₂ * (η + coreConst * (W + 1)) ≤ ε₂ * ((ε₁ + coreConst) * (a * (H + 1) + 1)) :=
       mul_le_mul_of_nonneg_left (by linarith) h2.le
-    have hMulH := mul_le_mul_of_nonneg_right hProdBound13 hH
+    have hMulH := mul_le_mul_of_nonneg_right hProdBound hH
     have hThirdLeM : ε / 3 * H ≤ M * (ε / 3) * H := by
       have : 0 ≤ (M - 1) * (ε / 3 * H) := mul_nonneg (by linarith) (by positivity)
       linarith
@@ -46,13 +49,13 @@ private theorem error_budget_inequality {V M baseTerm4 χ L f d coreConst η A' 
   have hEpsTwoL : ε₂ * coreConst * L ≤ M * (ε * L / f) := by
     have c1 : ε₂ * coreConst ≤ ε / f := by
       rw [le_div_iff₀ hf]
-      exact (mul_le_mul_of_nonneg_left hfd (by positivity)).trans hEpsBound20
+      exact (mul_le_mul_of_nonneg_left hfd (by positivity)).trans hEpsBound
     have c2 : ε₂ * coreConst * L ≤ ε * L / f := by
       have := mul_le_mul_of_nonneg_right c1 hL
       rwa [div_mul_eq_mul_div] at this
     have : 0 ≤ (M - 1) * (ε * L / f) := mul_nonneg (by linarith) (by positivity)
     linarith
-  have hSplitDiv : (baseTerm4 + (χ + ε) * L) / f = (baseTerm4 + χ * L) / f + ε * L / f := by ring
+  have hSplitDiv : (baseTerm + (χ + ε) * L) / f = (baseTerm + χ * L) / f + ε * L / f := by ring
   rw [hSplitDiv]
   nlinarith
 
@@ -85,19 +88,19 @@ theorem combined_error_bound_holds : PluricanonicalVolumeReduction := by
     .real_add (.real_add (by fun_prop) w₃) (by fun_prop), fun g n hg => ?_⟩
   obtain ⟨n₀, n₁, N₀, A₀, hArith, eA, h₀, h₁, hodd, hTail⟩ := ar g n hg
   refine ⟨N₀, A₀, hArith, eA, fun J d m ε hm hε => ⟨_, rfl, ?_⟩⟩
-  obtain ⟨coreConst, hConstPos, hConstNonneg9, hKey⟩ := core g d N₀ J hg
+  obtain ⟨coreConst, hCoreConstEq, hConstNonneg, hKey⟩ := core g d N₀ J hg
   obtain ⟨A', hAPrime, hc⟩ := hKey m hm
   obtain ⟨p1, e1⟩ := v₁ (g, n, J, d, m, ofReal2 ε) hε
   obtain ⟨p2, e2⟩ := v₂ (g, n, J, d, m, ofReal2 ε) hε
   dsimp only at e1 e2 ⊢
-  rw [← hArith, ← eA, ← hConstPos] at e1 e2 ⊢
+  rw [← hArith, ← eA, ← hCoreConstEq] at e1 e2 ⊢
   rw [← hAPrime]
   generalize f₁ (g, n, J, d, m, ofReal2 ε) = ε₁ at p1 e1 e2 ⊢
   generalize f₂ (g, n, J, d, m, ofReal2 ε) = ε₂ at p2 e2 ⊢
   obtain ⟨a, haDef⟩ : ∃ a, a = ∑ s ∈ Finset.range (N₀ + 1), c₁ (d, s, ofReal2 ε₁) := ⟨_, rfl⟩
   rw [← haDef]
   choose P hDataZ hP using fun s => weightedMonomial d s ε₁ p1
-  clear hArith eA hConstPos hAPrime v₁ v₂ w₃ core ar
+  clear hArith eA hCoreConstEq hAPrime v₁ v₂ w₃ core ar
   intro F K _ _ _ _ _ _ C hd hgen
   obtain ⟨Y, s, b, e, V, hSpecY, hV, hRest⟩ := hTail F K C hgen
   refine ⟨Y, s, b, V, ⟨hSpecY.branch, ⟨hSpecY.branch.inj, hSpecY.ne, hSpecY.stability_of_bounds⟩, hSpecY.rat.1, hSpecY.card⟩, hSpecY.height, hV, ?_⟩
@@ -120,7 +123,7 @@ theorem combined_error_bound_holds : PluricanonicalVolumeReduction := by
   have x1 : 0 ≤ ε₂ * (coreConst * d) := by positivity
   have hProdNonneg : 0 ≤ ε₂ * ((ε₁ + coreConst) * |A₀|) := by positivity
   have fin := error_budget_inequality (M := m * (m - 1) / 2) (d := d) (a := |A₀|) (H := C.H) (ε := ε) (by nlinarith) hF
-    (by exact_mod_cast hd) (pl.plain F).2.2.2.1 hConstNonneg9 hH hε p1 p2 rfl hSpecY.height
+    (by exact_mod_cast hd) (pl.plain F).2.2.2.1 hConstNonneg hH hε p1 p2 rfl hSpecY.height
     (mul_le_mul_of_nonneg_right (le_abs_self _) (by linarith)) le_rfl (by linarith) (by linarith)
     (by linarith) (by linarith) key
   rw [div_le_iff₀' hE] at fin

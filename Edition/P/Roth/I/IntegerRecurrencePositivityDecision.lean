@@ -1,7 +1,13 @@
 /- Reading edition
 Updates a list by shifting and appending its dot product with the coefficient list in
 forward order. The simple input condition requires equal lengths and a separable
-characteristic polynomial with nonzero constant term.
+characteristic polynomial with nonzero constant term. The recurrence term is the head
+of the list after m steps, and the input height is the maximum absolute entry. Two
+propositions then state, without proof, that a computable decision procedure for all
+terms being nonnegative follows from computable infinite place and discriminant
+bounds, or from a computable finite nonnegativity test bound. Warning:
+positivityDecisionFromConstant and positivityDecisionFromFiniteBound decide
+nonnegativity (0 ≤ each term), not strict positivity.
 -/
 
 module

@@ -1,7 +1,13 @@
 /- Reading edition
-Establishes closure properties of centered elements and the norm triangle inequality, then
-combines stability and admissibility hypotheses to bound relative Busemann values of box
-sums along two-step forward closures.
+Proves centered elements are closed under box addition and include zero, distance from
+zero is the norm, the norm triangle inequality, a Lipschitz bound for centered elements,
+and forward-closure membership. Assuming the base submodule, bounded tensor, bounded test
+family, and admissible step hypotheses, it proves a square-root commutation distance bound,
+a superadditive lower bound, a perturbation bound, and a subadditive upper bound with an
+explicit error term. Warnings: `BoundedTensorSublattice.sup2` bounds no supremum and
+`BoundedTensorSublattice.sub2` is the subadditive bound, `hUpper4` binds admissibility,
+`uVec2` binds centeredness, and `hStableProperty`, `hStableAux`, and `hStableConclusion` bind centeredness, a norm bound, and a
+pairing estimate.
 -/
 
 module
@@ -56,12 +62,12 @@ theorem R_R_mem_forwardClosure_two {w z : Filtration2 𝔏} (hw : w ∈ IsAdmiss
   Or.inr ⟨S.R Λ w, Or.inr ⟨Λ, Set.mem_singleton Λ, w, hw, rfl⟩, z, hz, rfl⟩
 
 theorem BoundedTensorSublattice.dist_R_add_le_sqrt (hΛ : Λ ∈ S.baseSubmodule) (hst : S.BoundedTensorSublattice IsAdmissibleExtension Y P e ε Λ) (hL : IsBoundedTestFamily Y P r)
-    (hRadiusCondition : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {y u w : Filtration2 𝔏} (hp : (y, A • u) ∈ P)
+    (hAdmissibleSteps : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {y u w : Filtration2 𝔏} (hp : (y, A • u) ∈ P)
     (hUpper4 : A • w ∈ IsAdmissibleExtension) :
     dist (S.R Λ (A • (u ⊞₂ w))) (S.R (S.R Λ (A • w)) (A • u)) ≤ √(2 * (e + κ)) := by
   have hScaledMemY : A • u ∈ Y := (hL.2 _ hp).2.1
   have hScaledProperty : HasZeroFirstMoment (A • u) := (hL.1 _ hScaledMemY).1
-  obtain ⟨uVec2, hScaledWitness, -, hip⟩ := hRadiusCondition _ hUpper4
+  obtain ⟨uVec2, hScaledWitness, -, hip⟩ := hAdmissibleSteps _ hUpper4
   have h1 : S.auxiliary_structure_of_components Λ (A • u) (S.R Λ (A • w)) ≤ e := hst.extensionBound _ (S.R_mem_forwardClosure_two hUpper4) _ hScaledMemY
   have h2 := hip _ hScaledMemY
   have h3 := neg_abs_le (pairing2 (A • u) (A • w))
@@ -73,11 +79,11 @@ theorem BoundedTensorSublattice.dist_R_add_le_sqrt (hΛ : Λ ∈ S.baseSubmodule
   exact (le_abs_self _).trans (Real.abs_le_sqrt (by linarith))
 
 theorem BoundedTensorSublattice.sup2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.BoundedTensorSublattice IsAdmissibleExtension Y P e ε Λ) (hL : IsBoundedTestFamily Y P r)
-    (hRadiusCondition : AdmissibleSteps Y r' κ IsAdmissibleExtension) {y z : Filtration2 𝔏} (hy : y ∈ Y) (hz : HasZeroFirstMoment z) (hzb : IsBoundedStep2 z)
+    (hAdmissibleSteps : AdmissibleSteps Y r' κ IsAdmissibleExtension) {y z : Filtration2 𝔏} (hy : y ∈ Y) (hz : HasZeroFirstMoment z) (hzb : IsBoundedStep2 z)
     {t : ℝ≥0} (ht : 0 < t) (hTZAdmissible : t • z ∈ IsAdmissibleExtension) {m : X} (hm : m ∈ S.Z) :
     S.auxiliary_structure_of_components Λ y m + S.auxiliary_structure_of_components Λ z m - dist Λ m ^ 2 / (2 * t) - (e + κ) ≤ S.auxiliary_structure_of_components Λ (y ⊞₂ z) m := by
   have hyc : HasZeroFirstMoment y := (hL.1 y hy).1
-  obtain ⟨-, -, -, hip⟩ := hRadiusCondition _ hTZAdmissible
+  obtain ⟨-, -, -, hip⟩ := hAdmissibleSteps _ hTZAdmissible
   have h := S.increment_box_ge_sub_defect hΛ hyc hz hzb hm ht
   have hg : S.auxiliary_structure_of_components Λ y (S.R Λ (t • z)) ≤ e := hst.extensionBound _ (S.R_mem_forwardClosure_two hTZAdmissible) y hy
   have hi := neg_abs_le (pairing2 y (t • z))
@@ -88,7 +94,7 @@ theorem BoundedTensorSublattice.sup2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
   linarith
 
 theorem BoundedTensorSublattice.abs_sub_le_of_box_perturbation (hΛ : Λ ∈ S.baseSubmodule) (hst : S.BoundedTensorSublattice IsAdmissibleExtension Y P e ε Λ) (hL : IsBoundedTestFamily Y P r)
-    (hRadiusCondition : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {y u w : Filtration2 𝔏} (hp : (y, A • u) ∈ P) (hu : HasZeroFirstMoment u)
+    (hAdmissibleSteps : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {y u w : Filtration2 𝔏} (hp : (y, A • u) ∈ P) (hu : HasZeroFirstMoment u)
     (hw : HasZeroFirstMoment w) (hUpper4 : A • w ∈ IsAdmissibleExtension) (hκ : 0 ≤ κ) :
     |S.auxiliary_structure_of_components Λ y (S.R Λ (A • (u ⊞₂ w))) - S.auxiliary_structure_of_components Λ y (S.R Λ (A • u))| ≤
       r * √(2 * (e + κ)) + ε := by
@@ -96,11 +102,11 @@ theorem BoundedTensorSublattice.abs_sub_le_of_box_perturbation (hΛ : Λ ∈ S.b
   have hScaledMemY : A • u ∈ Y := (hL.2 _ hp).2.1
   obtain ⟨hyc, hyr⟩ := hL.1 _ hYMem12
   have hScaledProperty : HasZeroFirstMoment (A • u) := (hL.1 _ hScaledMemY).1
-  obtain ⟨uVec2, ⟨a, ha⟩, -, -⟩ := hRadiusCondition _ hUpper4
+  obtain ⟨uVec2, ⟨a, ha⟩, -, -⟩ := hAdmissibleSteps _ hUpper4
   have hμ : S.R Λ (A • w) ∈ S.baseSubmodule := S.hRMemIndex Λ hΛ _ uVec2 a ha
   have hn : S.R Λ (A • (u ⊞₂ w)) ∈ S.Z := S.hRMemZ Λ hΛ _ (isCentered_smul (isCentered_boxAdd hu hw) A)
   have hDoubleRMemZ2 : S.R (S.R Λ (A • w)) (A • u) ∈ S.Z := S.hRMemZ _ hμ _ hScaledProperty
-  have hd := hst.dist_R_add_le_sqrt S hΛ hL hRadiusCondition hp hUpper4
+  have hd := hst.dist_R_add_le_sqrt S hΛ hL hAdmissibleSteps hp hUpper4
   have hlip := S.abs_sub_b_le_norm_mul_dist2 hn hDoubleRMemZ2 hyc
   have hr : 0 ≤ r := (MetricCone.normOf_nonneg _).trans hyr
   have hm : norm2 y * dist (S.R Λ (A • (u ⊞₂ w))) (S.R (S.R Λ (A • w)) (A • u)) ≤
@@ -114,7 +120,7 @@ theorem BoundedTensorSublattice.abs_sub_le_of_box_perturbation (hΛ : Λ ∈ S.b
   constructor <;> linarith
 
 theorem BoundedTensorSublattice.sub2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.BoundedTensorSublattice IsAdmissibleExtension Y P e ε Λ) (hL : IsBoundedTestFamily Y P r)
-    (hRadiusCondition : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {ρ : ℝ} {y u z w : Filtration2 𝔏} (hp : (y, A • u) ∈ P)
+    (hAdmissibleSteps : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {ρ : ℝ} {y u z w : Filtration2 𝔏} (hp : (y, A • u) ∈ P)
     (hu : HasZeroFirstMoment u) (hz : HasZeroFirstMoment z) (hzb : IsBoundedStep2 z) (hzρ : norm2 z ≤ ρ) (hw : HasZeroFirstMoment w)
     (hNormLeRho : norm2 w ≤ ρ) (hUpper4 : A • w ∈ IsAdmissibleExtension) {t : ℝ≥0} (ht : 0 < t) (hTZAdmissible : t • z ∈ IsAdmissibleExtension)
     (he : e + 2 * κ ≤ 1) (hκ : 0 ≤ κ) :
@@ -127,21 +133,21 @@ theorem BoundedTensorSublattice.sub2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
   obtain ⟨a', ha'⟩ : IsBoundedStep2 (A • u) := (hL.2 _ hp).2.2
   obtain ⟨hyc, hyr⟩ := hL.1 _ hYMem12
   obtain ⟨hScaledProperty, hScaledAux2⟩ := hL.1 _ hScaledMemY
-  obtain ⟨uVec2, ⟨a, ha⟩, -, hInnerEstimate⟩ := hRadiusCondition _ hUpper4
-  obtain ⟨hStableProperty, ⟨c, hc⟩, hStableAux, hStableConclusion⟩ := hRadiusCondition _ hTZAdmissible
+  obtain ⟨uVec2, ⟨a, ha⟩, -, hInnerEstimate⟩ := hAdmissibleSteps _ hUpper4
+  obtain ⟨hStableProperty, ⟨c, hc⟩, hStableAux, hStableConclusion⟩ := hAdmissibleSteps _ hTZAdmissible
   have hμ : S.R Λ (A • w) ∈ S.baseSubmodule := S.hRMemIndex Λ hΛ _ uVec2 a ha
-  have hDoubleRMemSubset : S.R (S.R Λ (A • w)) (A • u) ∈ S.baseSubmodule := S.hRMemIndex _ hμ _ hScaledProperty a' ha'
+  have hDoubleRMemBaseSubmodule : S.R (S.R Λ (A • w)) (A • u) ∈ S.baseSubmodule := S.hRMemIndex _ hμ _ hScaledProperty a' ha'
   have hμ₂ : S.R (S.R Λ (A • w)) (t • z) ∈ S.baseSubmodule := S.hRMemIndex _ hμ _ hStableProperty c hc
   have hLambdaMemZ : Λ ∈ S.Z := S.hIndexSubset hΛ
-  have hDoubleRMemZ : S.R (S.R Λ (A • w)) (A • u) ∈ S.Z := S.hIndexSubset hDoubleRMemSubset
+  have hDoubleRMemZ : S.R (S.R Λ (A • w)) (A • u) ∈ S.Z := S.hIndexSubset hDoubleRMemBaseSubmodule
   have hn : S.R Λ (A • (u ⊞₂ w)) ∈ S.Z := S.hRMemZ Λ hΛ _ (isCentered_smul (isCentered_boxAdd hu hw) A)
   have hq₁ : S.R (S.R (S.R Λ (A • w)) (t • z)) (A • u) ∈ S.Z := S.hRMemZ _ hμ₂ _ hScaledProperty
-  have hq₂ : S.R (S.R (S.R Λ (A • w)) (A • u)) (t • z) ∈ S.Z := S.hRMemZ _ hDoubleRMemSubset _ hStableProperty
+  have hq₂ : S.R (S.R (S.R Λ (A • w)) (A • u)) (t • z) ∈ S.Z := S.hRMemZ _ hDoubleRMemBaseSubmodule _ hStableProperty
   have hε : 0 ≤ ε := (abs_nonneg _).trans (hst.hVariationBound _ (S.R_mem_forwardClosure_two hUpper4) _ hp)
   have hr : 0 ≤ r := (MetricCone.normOf_nonneg _).trans hyr
   have hr' : 0 ≤ r' := (MetricCone.normOf_nonneg _).trans hStableAux
   have hρ : 0 ≤ ρ := (MetricCone.normOf_nonneg _).trans hzρ
-  have h1 := S.increment_box_ge_sub_defect hDoubleRMemSubset hyc hz hzb hLambdaMemZ ht
+  have h1 := S.increment_box_ge_sub_defect hDoubleRMemBaseSubmodule hyc hz hzb hLambdaMemZ ht
   have h2 : dist (S.R (S.R Λ (A • w)) (A • u)) Λ ≤ A * ρ + r := by
     calc dist (S.R (S.R Λ (A • w)) (A • u)) Λ
         ≤ dist (S.R (S.R Λ (A • w)) (A • u)) (S.R Λ (A • w)) + dist (S.R Λ (A • w)) Λ :=
@@ -179,12 +185,12 @@ theorem BoundedTensorSublattice.sub2 (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
     have hDiffLeEps : |S.b y (S.R (S.R Λ (A • w)) (A • u)) - S.b y (S.R Λ (A • u))| ≤ ε :=
       hst.hVariationBound _ (S.R_mem_forwardClosure_two hUpper4) _ hp
     have hNegAbsLeGramYZ := neg_abs_le (pairing2 y (t • z))
-    have hStableAtFilter := hStableConclusion _ hYMem12
+    have hInnerEstimateAtY := hStableConclusion _ hYMem12
     have hBDiffBounds := abs_le.mp hAbsBDiffLeEpsilon
     have hCostBounds := abs_le.mp hDiffLeEps
     unfold sectionMassDefect auxiliary_structure_of_components
     linarith
-  have hd := hst.dist_R_add_le_sqrt S hΛ hL hRadiusCondition hp hUpper4
+  have hd := hst.dist_R_add_le_sqrt S hΛ hL hAdmissibleSteps hp hUpper4
   have m1 := abs_le.mp (S.abs_sub_b_le_norm_mul_dist2 hn hDoubleRMemZ (isCentered_boxAdd hyc hz))
   have hDoubleRBounds := abs_le.mp (S.abs_sub_b_le_norm_mul_dist2 hn hDoubleRMemZ hz)
   have hNormSumDistBound : norm2 (y ⊞₂ z) * dist (S.R Λ (A • (u ⊞₂ w))) (S.R (S.R Λ (A • w)) (A • u)) ≤

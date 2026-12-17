@@ -1,6 +1,14 @@
 /- Reading edition
-Factors evaluated monomials involving an added Teichmüller inverse and bounds the
-filtration weight after clearing denominators by a power of the original element.
+`indexWeight_single_unit` computes the weight of a single-coordinate multi-index, and
+`ev_monomial_single_add` factors one coordinate power out of an evaluated monomial.
+`clear_inverse_monomial_mem_filtration` assumes `v * u = 1`, puts the Teichmüller lift
+of `u` in the added `none` coordinate, and shows that multiplying the evaluated monomial
+by `v ^ N` lands in `evaluatedFiltration` at the stated weight, provided the multi-index
+weight is at most `N * (p / p ^ n)`. `ev_teichmuller_monomial_cases` shows such an
+evaluated monomial is either zero or `u ^ m` times a monomial evaluated only on the
+original coordinates, with the corresponding weight equality.
+`clear_teichmuller_inverse_weight` proves the imported `clearInverseWeightStatement` by
+summing this clearing step over the monomials of a weight-bounded polynomial.
 -/
 
 import P.ExplicitBounds.E.EvaluatedWittFiltrationLaws

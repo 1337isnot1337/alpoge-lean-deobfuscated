@@ -1,6 +1,12 @@
 /- Reading edition
-Passes to the normal closure and compares cycle types. For each ramified prime p, it finds
-a nonzero permutation index i such that p^i divides the discriminant.
+Assembles `index_power_divisibility_of_inertia` (`IndexPowerDivisibilityFromInertia`) from
+assumed inputs, rather than proving inertia or divisibility from scratch: `hInertiaWitness`
+supplies, in the normal closure, an automorphism with nonzero `embeddingIndex`, and `le`
+(not a less-or-equal proof, despite the name) supplies the resulting power-divisibility conclusion.
+This file proves the supporting identification of `index` with that embedding index
+(`index_eq_embedding_index`, via `cycleType_permCongr`) and existence of a height-one prime
+containing `p` (`exists_height_one_prime_over_prime`), then lifts the normal-closure
+automorphism to the algebraic closure.
 -/
 
 import P.ExplicitBounds.D.DiscriminantStatementDefinitions

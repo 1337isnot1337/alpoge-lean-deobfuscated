@@ -1,7 +1,8 @@
 /- Reading edition
 Defines multivariate exponential sums, finite unions of subgroup cosets, minimal vanishing
 subsums, mixed exponential and linear systems, explicit bounds, and ordered matrix
-products.
+products. Nothing is proved here. The name `unitMonomial2` is shared with other modules
+and stays unchanged.
 -/
 
 module
@@ -59,7 +60,7 @@ def mixedSystemSolutionBound (A : ℕ → ℕ) (s L D H : ℕ) : ℕ :=
   eliminationHeightBound A s L H + minorDeterminantBound L H +
     L * minorDeterminantBound L H * (linearResidualBound A s L H + D * (H + 1) * minorDeterminantBound L H)
 
-section Auxiliary66
+section Auxiliary
 
 variable {K : Type} [Field K] {N k : ℕ}
 
@@ -73,6 +74,6 @@ def interleavedMatrixPowerProduct (B : Fin (k + 1) → Matrix (Fin N) (Fin N) K)
   B 0 * (List.ofFn fun i : Fin k =>
     ((A i ^ n i : (Matrix (Fin N) (Fin N) K)ˣ) : Matrix (Fin N) (Fin N) K) * B i.succ).prod
 
-end Auxiliary66
+end Auxiliary
 
 end ArithmeticCore.Roth2.Subspace2

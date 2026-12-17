@@ -1,7 +1,18 @@
 /- Reading edition
-Constructs finitely many generators supporting polynomial representations of iterated
-monomial derivatives with total degree bounded linearly in the exponent bound and
-derivative order.
+Assume the top intermediate field of K over κ is finitely generated,
+(⊤ : IntermediateField κ K).FG. Let v be finitely many derivations of K
+that vanish on algebraMap κ K, and let t be finitely many elements of K.
+Then monomial_derivative_model_of_fg gives finitely many generators
+G : Fin N → K and a constant C such that every iterated derivative
+generated_app (v ∘ a) of a monomial power2 t b, with exponent bound k
+and derivative order m, is represented by a polynomial in G of total
+degree at most C * (k + m).
+The proof goes through exists_finite_derivation_stable_generators and
+exists_iterated_derivative_polynomial. The final theorem
+derivative_monomial_polynomial_model packages the result as
+DerivativeMonomialPolynomialModel.
+Warning: power2 t b is the monomial product of t l ^ (b l : ℕ) over l.
+It is not a square.
 -/
 
 module
@@ -68,8 +79,8 @@ theorem exists_denominator_mem_adjoin {S : Set K} (hS : IntermediateField.adjoin
 theorem exists_common_denominator_mem_adjoin {S : Set K} (hS : IntermediateField.adjoin κ S = ⊤) {ι : Type} [Fintype ι]
     (y : ι → K) : ∃ Q ∈ Algebra.adjoin κ S, Q ≠ 0 ∧ ∀ i, y i * Q ∈ Algebra.adjoin κ S := by
   classical
-  choose q hq hqNe22 hBnd using fun i => exists_denominator_mem_adjoin hS (y i)
-  refine ⟨∏ i, q i, Subalgebra.prod_mem _ fun i _ => hq i, Finset.prod_ne_zero_iff.2 fun i _ => hqNe22 i,
+  choose q hq hqNe hBnd using fun i => exists_denominator_mem_adjoin hS (y i)
+  refine ⟨∏ i, q i, Subalgebra.prod_mem _ fun i _ => hq i, Finset.prod_ne_zero_iff.2 fun i _ => hqNe i,
     fun i => ?_⟩
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), ← mul_assoc]
   exact Subalgebra.mul_mem _ (hBnd i) (Subalgebra.prod_mem _ fun j _ => hq j)
@@ -80,7 +91,7 @@ theorem exists_finite_derivation_stable_generators (hfg : (⊤ : IntermediateFie
       ∀ a i, ∃ P : MvPolynomial σ κ, aeval G P = v a (G i) := by
   classical
   obtain ⟨S, hS⟩ := hfg
-  obtain ⟨Q, hQ, hQRep, hQAux⟩ :=
+  obtain ⟨Q, hQ, hQNonzero, hQAux⟩ :=
     exists_common_denominator_mem_adjoin (κ := κ) hS (Sum.elim (fun p : Fin r × S => v p.1 p.2) t)
   let G : Option (S ⊕ Fin n) → K := fun o => o.elim Q⁻¹ (Sum.elim (fun g => (g : K)) t)
   let B := Algebra.adjoin κ (insert Q⁻¹ (S : Set K))
@@ -93,7 +104,7 @@ theorem exists_finite_derivation_stable_generators (hfg : (⊤ : IntermediateFie
   have hQInvMem : Q⁻¹ ∈ B := Algebra.subset_adjoin (Set.mem_insert _ _)
   have hMulMem : ∀ y, y * Q ∈ Algebra.adjoin κ (S : Set K) → y ∈ B := fun y hy => by
     have := B.mul_mem (hSB hy) hQInvMem
-    rwa [mul_inv_cancel_right₀ hQRep] at this
+    rwa [mul_inv_cancel_right₀ hQNonzero] at this
   have hDerivGen : ∀ a, ∀ g ∈ (S : Set K), v a g ∈ B := fun a g hg => hMulMem _ (hQAux (Sum.inl (a, ⟨g, hg⟩)))
   have hDerivAdjoin : ∀ a, ∀ x ∈ Algebra.adjoin κ (S : Set K), v a x ∈ B := fun a x hx =>
     derivation_mem_of_mem_adjoin2 B hSB (v a) (hWitness a) (hDerivGen a) hx
@@ -130,7 +141,7 @@ theorem exists_iterated_derivative_polynomial {σ : Type} (G : σ → K) {r : �
   | zero => intro a P; exact ⟨P, by simp, by simp [generated_app]⟩
   | succ m ih =>
     intro a P
-    obtain ⟨P', hIndexWeightEq, heq⟩ := ih (a ∘ Fin.succ) P
+    obtain ⟨P', hTotalDegreeLe, heq⟩ := ih (a ∘ Fin.succ) P
     refine ⟨mkDerivation κ (Q (a 0)) P', ?_, ?_⟩
     · have := total_degree_mk_derivation_le (Q (a 0)) d (hd (a 0)) P'
       rw [add_mul, one_mul, ← add_assoc]
@@ -159,7 +170,7 @@ theorem monomial_derivative_model_of_fg (hfg : (⊤ : IntermediateField κ K).FG
         ≤ ∑ _l : Fin n, k := Finset.sum_le_sum fun l _ => by
           rw [totalDegree_X_pow]; exact (b l).2.le
       _ = n * k := by simp
-  obtain ⟨P', hIndexWeightEq, heq⟩ := exists_iterated_derivative_polynomial G v hWitness Q hQ d hd m a P₀
+  obtain ⟨P', hTotalDegreeLe, heq⟩ := exists_iterated_derivative_polynomial G v hWitness Q hQ d hd m a P₀
   refine ⟨rename e P', ?_, ?_⟩
   · have h1 := totalDegree_rename_le e P'
     have h2 : (n + d) * (k + m) = n * k + m * d + (n * m + d * k) := by ring

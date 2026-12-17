@@ -1,6 +1,11 @@
 /- Reading edition
-Shows that for any admissible profile dominated by a row window, vanishing weights exist
-at suitable moduli and well-behaved supply families exist at both given moduli.
+`supply_exists_of_le_rowWindow` assumes `IsGoodModulus` at both `Q` and `q'`, plus
+bounds on `m` and `i₀ + logTwoSteps`. For a decreasing, band-constant profile `a`
+dominated by `rowWindow`, it gives vanishing weights at every modulus in the stated
+logarithmic window. It also gives a `CellStableFamily` at `Q` and at `q'`, each with
+`CellApproximationBounds`. The proof derives the support and bound conditions on `a`
+and then applies the two `IsGoodModulus` hypotheses. It does not construct the supply
+families from scratch.
 -/
 
 module
@@ -20,7 +25,7 @@ namespace ZetaTheory.BlockIndex3.Supply.SupplyStepAssembly
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.ProjectiveLineShells ZetaTheory.Filter
 
 theorem supply_exists_of_le_rowWindow {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {i₀ kl logTwoSteps m Q q' : ℕ} [NeZero Q] [NeZero q']
-    (hmn : m ≤ sc.n) (hK : i₀ + logTwoSteps ≤ g.K) (hQCondition2 : IsGoodModulus w sc g i₀ kl logTwoSteps m Q) (hsq : IsGoodModulus w sc g i₀ kl logTwoSteps m q')
+    (hmn : m ≤ sc.n) (hK : i₀ + logTwoSteps ≤ g.K) (hGoodModulusQ : IsGoodModulus w sc g i₀ kl logTwoSteps m Q) (hsq : IsGoodModulus w sc g i₀ kl logTwoSteps m q')
     (row : ℕ) : ∀ (a : ℕ → ℝ → ℝ≥0), ZeroEstimates.IsDecreasingProfile sc.n a → g.IsBandConstant a →
       (∀ j μ, a j μ ≤ rowWindow g i₀ kl logTwoSteps m row j μ) →
       (∀ (Q'' : ℕ) [NeZero Q''], sc.T ^ (1 / 2000 : ℝ) ≤ Real.log Q'' → Real.log Q'' ≤ sc.T ^ (1 / 1000 : ℝ) →
@@ -58,7 +63,7 @@ theorem supply_exists_of_le_rowWindow {w : ZeroEstimates.Setup2} {sc : InfiniteD
     split_ifs
     · exact Set.indicator_of_notMem hμ _
     · rfl
-  obtain ⟨quadWitness, hQ⟩ := hQCondition2 a hst hon h1 hsupp
-  exact ⟨quadWitness, hQ, (hsq a hst hon h1 hsupp).2⟩
+  obtain ⟨vanishingWeightsWitness, hQ⟩ := hGoodModulusQ a hst hon h1 hsupp
+  exact ⟨vanishingWeightsWitness, hQ, (hsq a hst hon h1 hsupp).2⟩
 
 end ZetaTheory.BlockIndex3.Supply.SupplyStepAssembly

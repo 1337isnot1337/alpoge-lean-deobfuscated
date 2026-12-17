@@ -1,7 +1,10 @@
 /- Reading edition
-Uses that the span of monomials with restricted support has dimension equal to its
-cardinality to show a nonzero exact-weight polynomial vanishes to order ν along several
-transported linear forms when the counts compare favorably.
+Proves the restricted-support span has dimension equal to the number of monomial
+indices. First-slot monomials of weight at least t lie in the corresponding weight
+ideal. When d times the restricted index count is below the exact-weight index count, a
+nonzero exact-weight polynomial lies in all d transported weight ideals at level ν,
+assuming exact-weight preservation and weight-ideal transport for each map. Warning:
+`weightIdeal2` is a shared name with a numeric suffix.
 -/
 
 module
@@ -96,8 +99,8 @@ theorem mem_weight_ideal_of_first_slot_weight_ge {p : ℕ} [Fact p.Prime] {n : �
 theorem exists_ne_zero_exact_weight_mem_ideals {p : ℕ} [Fact p.Prime] {n d e ν : ℕ} {K : Type} [Field K]
     (σ : Fin d → CoordPolynomial K (binaryDepth n) →ₐ[K] CoordPolynomial K (binaryDepth n)) (l : Fin d → WittVector p (CoordPolynomial K (binaryDepth n)))
     (hinj : ∀ i, Function.Injective (σ i))
-    (hIndexWeightEq : ∀ i (Q : CoordPolynomial K (binaryDepth n)), Q ∈ exactWeight p (binaryDepth n) K 1 e → σ i Q ∈ exactWeight p (binaryDepth n) K 1 e)
-    (hWittPolyCondition : ∀ i (Q : CoordPolynomial K (binaryDepth n)), Q ∈ weightIdeal2 p K (binaryDepth n) n (wittVariables p (binaryDepth n) K 0) ν →
+    (hExactWeightPreserved : ∀ i (Q : CoordPolynomial K (binaryDepth n)), Q ∈ exactWeight p (binaryDepth n) K 1 e → σ i Q ∈ exactWeight p (binaryDepth n) K 1 e)
+    (hWeightIdealTransport : ∀ i (Q : CoordPolynomial K (binaryDepth n)), Q ∈ weightIdeal2 p K (binaryDepth n) n (wittVariables p (binaryDepth n) K 0) ν →
       σ i Q ∈ weightIdeal2 p K (binaryDepth n) n (l i) ν)
     (h : d * (restrictedWeightIndices p n e ν).ncard < (exactWeightIndices p n e).ncard) :
     ∃ Q : CoordPolynomial K (binaryDepth n), Q ≠ 0 ∧ Q ∈ exactWeight p (binaryDepth n) K 1 e ∧ ∀ i, Q ∈ weightIdeal2 p K (binaryDepth n) n (l i) ν := by
@@ -118,12 +121,12 @@ theorem exists_ne_zero_exact_weight_mem_ideals {p : ℕ} [Fact p.Prime] {n d e �
     (restrictSupport K (exactWeightIndices p n e \ restrictedWeightIndices p n e ν)).map (σ i).toLinearMap
   have hUW : ∀ i, U i ≤ exactWeight p (binaryDepth n) K 1 e := by
     rintro i _ ⟨Q, hQ, rfl⟩
-    exact hIndexWeightEq i Q (hSupportLe hQ)
+    exact hExactWeightPreserved i Q (hSupportLe hQ)
   have hFinrankEq : ∀ i, Module.finrank K ↥(U i) = (exactWeightIndices p n e \ restrictedWeightIndices p n e ν).ncard := fun i =>
     (Submodule.equivMapOfInjective _ (hinj i) _).finrank_eq.symm.trans (finrank_restrict_support_eq_ncard _)
   have hUMem : ∀ i, ∀ Q ∈ U i, Q ∈ weightIdeal2 p K (binaryDepth n) n (l i) ν := by
     rintro i _ ⟨Q, hQ, rfl⟩
-    refine hWittPolyCondition i Q (mem_weight_ideal_of_first_slot_weight_ge Q fun a ha => ?_)
+    refine hWeightIdealTransport i Q (mem_weight_ideal_of_first_slot_weight_ge Q fun a ha => ?_)
     have hs : (↑Q.support : Set (WittMultiIndex (binaryDepth n))) ⊆ exactWeightIndices p n e \ restrictedWeightIndices p n e ν := hQ
     have ha' := hs (Finset.mem_coe.mpr ha)
     exact not_lt.mp fun hlt => ha'.2 ⟨ha'.1, hlt⟩
@@ -162,8 +165,8 @@ theorem exists_ne_zero_exact_weight_mem_ideals {p : ℕ} [Fact p.Prime] {n d e �
 theorem aux_exists_of_index_count (n d e ν : ℕ)
     (h : ∀ (p : ℕ) [Fact p.Prime], d * (restrictedWeightIndices p n e ν).ncard < (exactWeightIndices p n e).ncard) : CommonWeightedAuxiliaryExists n d e ν := by
   intro p _ α β hprim
-  choose σ hinj hIndexWeightEq hWittPolyCondition using fun i => primitive_lift_exists p n (α i) (β i) (hprim i)
-  exact exists_ne_zero_exact_weight_mem_ideals σ (fun i => wittLinearForm p n (α i) (β i)) hinj (fun i Q hQ => hIndexWeightEq i e Q hQ)
-    (fun i Q hQ => hWittPolyCondition i ν Q hQ) (h p)
+  choose σ hinj hExactWeightPreserved hWeightIdealTransport using fun i => primitive_lift_exists p n (α i) (β i) (hprim i)
+  exact exists_ne_zero_exact_weight_mem_ideals σ (fun i => wittLinearForm p n (α i) (β i)) hinj (fun i Q hQ => hExactWeightPreserved i e Q hQ)
+    (fun i Q hQ => hWeightIdealTransport i ν Q hQ) (h p)
 
 end ArithmeticCore.Roth2

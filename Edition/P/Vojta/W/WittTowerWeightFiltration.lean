@@ -1,7 +1,12 @@
 /- Reading edition
-Proves multiplicativity, naturality and truncation stability of Witt tower evaluations,
-defines perturbation weights and a weighted triple filtration, and shows perturbed
-transfer polynomials and cleared tower representatives respect weight bounds.
+Proves that the tower evaluations `expTower` and `auxiliary_structure_of_components` are
+multiplicative in the family argument, with unit argument on the second factor, natural under ring
+homomorphisms by `tower_map` and `auxiliary_map`, and stable under truncation by
+`truncate_tower_congr`. It computes the zeroth coefficient by `coeff_zero_auxiliary`, defines
+`pPowerWeight`, relates it to `indexWeight`, and builds `shiftedWeightSubgroup` and
+`tripleFiltration`. It shows `auxiliaryTowerEval` of `shiftedFamily2` lies in the filtration under
+coefficient bounds, that `optionVarsToTower` preserves `weightAtMost`, and, assuming
+`HomogeneousClearing`, the clearing representative in `exists_tower_clearing`.
 -/
 
 module
@@ -297,8 +302,8 @@ theorem exists_tower_clearing (clear : HomogeneousClearing) {n : ℕ} (hn : 0 < 
           aevalTower (ev K _ v) (fun x => (κ.expTower 𝓜 v u x.1.1).coeff x.1.2) H := by
   classical
   have hc := fun (h : CoordPolynomial K fun _ : Φ => n) (hh : h ∈ weightAtMost p _ K 1 c) => clear p K Φ n c h hn hh
-  choose liftCoeff3 hLiftSpec21 hCF4 using hc
-  refine ⟨∑ a ∈ H.support, monomial a 1 * optionVarsToTower p n (liftCoeff3 (H.coeff a) (hH a).1), sum_mem fun a ha => ?_, ?_⟩
+  choose liftCoeff hLiftExactWeight hCF4 using hc
+  refine ⟨∑ a ∈ H.support, monomial a 1 * optionVarsToTower p n (liftCoeff (H.coeff a) (hH a).1), sum_mem fun a ha => ?_, ?_⟩
   · have hk : indexWeight p 1 a ≤ k := by
       rw [index_weight_le_iff p hn]
       by_contra h'
@@ -310,7 +315,7 @@ theorem exists_tower_clearing (clear : HomogeneousClearing) {n : ℕ} (hn : 0 < 
       rw [hb]
       exact hk
     have h2 := optionVarsToTower_mem_weightAtMost (s := s) hn (c := ((n * c : ℕ) : ℝ))
-      (mem_weightAtMost_iff.2 fun b hb => le_of_eq (mem_exactWeight_iff.1 (hLiftSpec21 (H.coeff a) (hH a).1) b hb))
+      (mem_weightAtMost_iff.2 fun b hb => le_of_eq (mem_exactWeight_iff.1 (hLiftExactWeight (H.coeff a) (hH a).1) b hb))
     simpa using mul_mem_weightAtMost h1 h2
   · intro S _ _ v u
     have hm : ∀ (a : WittMultiIndex fun _ : TowerConstants2 Φ s => n) (r : CoordPolynomial K fun _ : Φ => n),

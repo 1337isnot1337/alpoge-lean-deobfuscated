@@ -44,10 +44,10 @@ private lemma minpoly_coeff_bound {K : Type} [Field K] [NumberField K] {y : K}
   classical
   set q := minpoly ℤ y
   set p : ℂ[X] := q.map (algebraMap ℤ ℂ) with hp
-  have hMinpolyEq4 : minpoly ℚ y = q.map (algebraMap ℤ ℚ) :=
+  have hMinpolyEq : minpoly ℚ y = q.map (algebraMap ℤ ℚ) :=
     minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hi
   have hpQ : p = (minpoly ℚ y).map (algebraMap ℚ ℂ) := by
-    rw [hMinpolyEq4, Polynomial.map_map]
+    rw [hMinpolyEq, Polynomial.map_map]
     congr 1
   have hpMonic : p.Monic := (minpoly.monic hi).map _
   have hpDegLe : p.natDegree ≤ Module.finrank ℚ K := by
@@ -126,10 +126,10 @@ private lemma finite_set_small_height (K : Type) [Field K] [NumberField K] :
   · intro y hy
     have hi := is_integral_of_mul_height_lt_two hy
     set q := minpoly ℤ y
-    have hMinpolyEq4 : minpoly ℚ y = q.map (algebraMap ℤ ℚ) :=
+    have hMinpolyEq : minpoly ℚ y = q.map (algebraMap ℤ ℚ) :=
       minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hi
     have hlt : q.natDegree < d + 1 := by
-      rw [Nat.lt_succ_iff, ← (minpoly.monic hi).natDegree_map (algebraMap ℤ ℚ), ← hMinpolyEq4]
+      rw [Nat.lt_succ_iff, ← (minpoly.monic hi).natDegree_map (algebraMap ℤ ℚ), ← hMinpolyEq]
       exact minpoly.natDegree_le y
     let c : Fin (d + 1) → ℤ := fun i => q.coeff i
     have hcMem : c ∈ S := by
@@ -162,7 +162,7 @@ theorem small_height_root_of_unity : SmallHeightImpliesTorsion := by
   have hdR : (0 : ℝ) < d := by exact_mod_cast hdPos
   set L := logHeight₁ x
   have hLNonneg : 0 ≤ L := zero_le_logHeight₁ x
-  have hLBound2 : L * (4 * d * N) < 1 := by
+  have hLBound : L * (4 * d * N) < 1 := by
     rw [normalized_log_height_identities.1 K x, degreeConstant] at hh
     rw [div_lt_div_iff₀ hdR (by positivity)] at hh
     have hh' : L * (4 * (d : ℝ) ^ 2 * N) < d := by

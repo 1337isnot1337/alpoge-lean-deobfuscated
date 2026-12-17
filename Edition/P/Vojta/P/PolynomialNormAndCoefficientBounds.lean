@@ -2,6 +2,9 @@
 Defines the coefficient ℓ¹ norm of integer multivariate polynomials and bounds arithmetic
 operations, derivatives, substitutions, determinants and conversions to and from
 univariate polynomials.
+Warning: `val_sum_le_log_card` is a retained archive name; it states total-degree
+and coefficient-sum bounds for a finite sum, with coefficient bound `s.card * L`,
+not a valuation or logarithm bound.
 -/
 
 module

@@ -1,6 +1,11 @@
 /- Reading edition
-Defines weighted exponential sums, counting and polynomial existence conditions, and
-implications connecting truncated Witt power identities to substitution factorization.
+Defines, but does not prove, the following. `pWeightedSum` is the sum of `p ^ j * α j` over
+`j`, and `weightPartitionSum` is the `ENNReal` sum over `α` of the exponential of
+`-(c * pWeightedSum p α / (θ * p ^ m))`. The `Prop` conditions are `PartitionSumEstimate`,
+`WeightSliceCounting`, `ExactWeightPolynomialExistence`, `WittSubstitutionFactorization`, and
+`TruncatedWittPowerIdentity`, together with the implication `Prop`s
+`CountingFromPartitionEstimate`, `PolynomialExistenceFromCounting`, and
+`FactorizationFromPowerIdentity`. No theorem is proved in this module.
 -/
 
 import P.ExplicitBounds.W.WittInverseAndMinorReductionDefs
@@ -31,13 +36,13 @@ def WeightSliceCounting : Prop := ∀ (p N q b X m : ℕ) (θ : ℝ), 2 ≤ p �
 
 def ExactWeightPolynomialExistence : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (N q b X m : ℕ) (θ : ℝ)
-    (matrix2 : Fin q → Matrix (Fin N) (Fin N) (WittVector p K)), 1 ≤ N → 8 * (q + 1) * N ≤ 2 ^ b →
+    (matrixFamily : Fin q → Matrix (Fin N) (Fin N) (WittVector p K)), 1 ≤ N → 8 * (q + 1) * N ≤ 2 ^ b →
              16 ≤ X →
     m + 1 = X ^ 2 * (2 * b) → 8 * (N : ℝ) ≤ θ →
     ∃ (P₀ : CoordPolynomial K fun _ : Fin N => m + 1) (γ : ℝ), P₀ ≠ 0 ∧
         P₀ ∈ exactWeight p (fun _ : Fin N => m + 1) K 1 γ ∧
       γ ≤ N * (m + 1) * (1 + 2 / X) * θ ∧ ∀ f i,
-          ev K (fun _ : Fin N => m + 1) (matrixActionFamily p K m N (matrix2 f)) P₀ ∈
+          ev K (fun _ : Fin N => m + 1) (matrixActionFamily p K m N (matrixFamily f)) P₀ ∈
         weightAtLeast p (fun _ : Fin N => m + 1) K (indicatorWeight2 {i}) ((m + 1) * (1 - 1 / X) * θ)
 
 def WittSubstitutionFactorization : Prop :=

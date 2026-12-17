@@ -1,6 +1,10 @@
 /- Reading edition
 Combines archimedean and p-adic absolute value estimates for transferred matrix rows with
 factorial and power bounds to produce a common denominator of controlled logarithmic size.
+Warning: importedIteratedJumpAckermannBound is a matrix, not a
+numerical bound.
+Warning: hNonzero means p differs from Q. It does not state that p is
+nonzero.
 -/
 
 import P.Vojta.L.LogJacobianPlaceSumBoundStatements
@@ -51,8 +55,8 @@ theorem transfer_row_bounds (h : 𝒢.canTransfer n M ξ f (Fin.elim0 : Fin 0 �
   · obtain ⟨C', hC'⟩ := (h2 q hq hnq hw hwq).1 (fun l => (ha l).symm ▸ ha' l)
     simpa [hb] using hC' l
   · obtain ⟨C', hC'⟩ := (h2 q hq hnq hw hwq).2 ρ hρ (fun l => by
-      obtain ⟨e, he1, heEq⟩ := he l
-      exact ⟨e, by rw [hy]; exact he1, by rw [ha]; exact heEq⟩)
+      obtain ⟨e, he1, heBound⟩ := he l
+      exact ⟨e, by rw [hy]; exact he1, by rw [ha]; exact heBound⟩)
     simpa [hb] using hC' l
 end
 
@@ -102,7 +106,7 @@ end RowDenominatorAssembly
 
 open RowDenominatorAssembly in
 theorem row_denominator_bound : RowDenominatorAssembly := by
-  intro hP hL hB F _ _ 𝒢 ι μ β _ _ n M s Λ ξ f u y U C hM hCMem hy hrows hball
+  intro hP hL hB F _ _ 𝒢 ι μ β _ _ n M s Λ ξ f u y U C hM hCanTransfer hy hrows hball
   classical
   obtain ⟨hPBase, hPNorm, hPSpec, -⟩ := hP F
   have hy' : ∀ l, 𝒢.z.val (f l) = y l := fun l => (hy l).2
@@ -128,7 +132,7 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
     have hr0 : (0 : ℝ) < r := (Real.exp_pos _).trans hr1
     have hwr : ∀ t : ℚ, w (t : F) = |(t : ℝ)| := fun t => by
       rw [InfinitePlace.map_ratCast, ← Rat.norm_cast_real, Real.norm_eq_abs]
-    obtain ⟨h1, -⟩ := transfer_row_bounds hCMem hy' hrows w.1 (r • C a)
+    obtain ⟨h1, -⟩ := transfer_row_bounds hCanTransfer hy' hrows w.1 (r • C a)
     have key := h1 0 (fun j hj => by
         change 1 ≤ w (j : F) * (j : ℝ) ^ 0
         rw [InfinitePlace.map_natCast, pow_zero, mul_one]
@@ -191,7 +195,7 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
         have := ((hB' (some Q) (Real.exp Λ) ((C * U) a)).1 (hball (some Q) a) l').2
         change (((padicNorm Q ((C * U) a l' / y l') : ℚ)) : ℝ) ≤ ((Q : ℕ) : ℝ) at this
         exact_mod_cast this
-      obtain ⟨h1, -⟩ := transfer_row_bounds hCMem hy' hrows w.1 (((Q : ℕ) : ℚ) • C a)
+      obtain ⟨h1, -⟩ := transfer_row_bounds hCanTransfer hy' hrows w.1 (((Q : ℕ) : ℚ) • C a)
       have key := h1 m (fun j hj => by
           change 1 ≤ w (j : F) * (j : ℝ) ^ m
           rw [hWNat, ← mul_pow]
@@ -239,9 +243,9 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
       cases s with
       | zero => exact ⟨1, none, by simp, fun a => a.elim0⟩
       | succ s =>
-        obtain ⟨C', a₀, hCInt, hExistsRho, hint⟩ :=
+        obtain ⟨C', a₀, hCDetEqOne, hExistsRho, hint⟩ :=
           hL μ s Q y (C * U) 1 Q.2 (fun a => by rw [Matrix.one_mul]; exact hball (some Q) a)
-        rw [Matrix.det_one] at hCInt
+        rw [Matrix.det_one] at hCDetEqOne
         have hcU : ∀ a, (C' * C) a ᵥ* U = (C' * (C * U)) a := fun a => by
           rw [← mul_apply_eq_vecMul, Matrix.mul_assoc]
         have hRowEq : ∀ a, ((Rat.cast ∘ C' a) ᵥ* (Matrix.of fun j l => ((Rat.cast ∘ C j) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l) : ι → F) =
@@ -256,7 +260,7 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
             (w (𝒢.z.val (ξ l)) = 1 →
               w ((Q : ℕ) * (((Rat.cast ∘ (C' * C) a) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l / 𝒢.z.val (ξ l))) < 1) := by
           intro a l
-          obtain ⟨hNormBound, h2b⟩ := (transfer_row_bounds hCMem hy' hrows w.1 ((C' * C) a)).2 Q Q.2 hNLtQ hNonarchimedean hWQLtOne
+          obtain ⟨hNormBound, h2b⟩ := (transfer_row_bounds hCanTransfer hy' hrows w.1 ((C' * C) a)).2 Q Q.2 hNLtQ hNonarchimedean hWQLtOne
           by_cases ha : a = a₀
           · subst ha
             obtain ⟨ρ, hρ, hRhoSpec⟩ := hExistsRho
@@ -284,7 +288,7 @@ theorem row_denominator_bound : RowDenominatorAssembly := by
                 _ < 1 := by rw [mul_one]; exact hWQLtOne
             exact ⟨fun _ => hb1, hb2.le, fun _ => hb2⟩
         refine ⟨C'.map (Rat.cast : ℚ → F), some a₀, ?_, fun a l => ?_⟩
-        · rw [show C'.map (Rat.cast : ℚ → F) = (Rat.castHom F).mapMatrix C' from rfl, ← RingHom.map_det, hCInt,
+        · rw [show C'.map (Rat.cast : ℚ → F) = (Rat.castHom F).mapMatrix C' from rfl, ← RingHom.map_det, hCDetEqOne,
             map_one, map_one]
         · change (some a ≠ some a₀ →
               w (((Rat.cast ∘ C' a) ᵥ* (Matrix.of fun j l => ((Rat.cast ∘ C j) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) l) : ι → F) l / 𝒢.z.val (ξ l)) ≤ 1) ∧

@@ -1,7 +1,12 @@
 /- Reading edition
-Formulates successive minima estimates, exterior power identities and height bounds needed
-to derive wedge height estimates, subspace inequalities and their rational
-specializations.
+Defines successive minima, wedge height, subspace and rational reduction statements
+and proves nothing. The definitions cover minima existence and product bounds,
+triangular minima bases, compound matrix identities, determinant bounds, complementary
+wedge normals, wedge rigidity, rigid subspace height, integral scaling and Galois
+discriminant bounds. Warnings: `AffineHeightEmbeddingInvariant` and
+`AffineHeightAutomorphismInvariant` state invariance of
+`absoluteLogProjectiveHeight`, not an affine height. `hIndexJ` states
+`J.card = n - k`, a cardinality equation.
 -/
 
 module
@@ -17,9 +22,9 @@ open NumberField Matrix
 def SuccessiveMinimaExist : Prop :=
   ∀ (n R : ℕ) (K : Type) [Field K] [NumberField K] (L : Fin R → Fin n → K)
     (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
-    (finiteIndex3 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex3 →
+    (finiteIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ),
-      ∃ (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a b x lam
+      ∃ (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) a b x lam
 
 def PermutedCoordinateBound2 : Prop :=
   ∀ (n : ℕ) (M : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → Fin n → ℂ), ∃ π : Equiv.Perm (Fin n),
@@ -31,10 +36,10 @@ def SuccessiveMinimaProductBound (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (n R d : ℕ) (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (h₁ : ℝ), IntegralEntryBound L h₁ → 0 ≤ h₁ →
     ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
-      (finiteIndex3 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex3 →
+      (finiteIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a b x lam →
-      |(d : ℝ) * Real.log (∏ j, lam j) + placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a b| ≤ C n R d * discriminantHeight K h₁
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) a b x lam →
+      |(d : ℝ) * Real.log (∏ j, lam j) + placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) a b| ≤ C n R d * discriminantHeight K h₁
 
 def ArchimedeanIntegerApproximation (C : ℕ → ℕ) : Prop :=
   ∀ (d : ℕ) (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
@@ -46,14 +51,14 @@ def TriangularMinimaBasisBound (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (n R d : ℕ) (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (h₁ : ℝ), IntegralEntryBound L h₁ → 0 ≤ h₁ →
     ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
-      (finiteIndex3 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex3 →
+      (finiteIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a b x lam →
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) a b x lam →
       ∃ (g : Fin n → Fin n → K) (π : InfinitePlace K → Equiv.Perm (Fin n)),
-        (∀ j, g j ∈ locallyAdmissibleVectors (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a) ∧
+        (∀ j, g j ∈ locallyAdmissibleVectors (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) a) ∧
         (∀ j, ∃ t : Fin n → K, (∀ i, IsIntegral ℤ (t i)) ∧ (∀ i, j ≤ i → t i = 0) ∧
           g j = x j + ∑ i, t i • x i) ∧
-        ∀ w i j, Real.exp (-b w (π w i)) * w (((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w *ᵥ g j) (π w i)) ≤
+        ∀ w i j, Real.exp (-b w (π w i)) * w (((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w *ᵥ g j) (π w i)) ≤
           Real.exp (C n R d * discriminantHeight K h₁) * min (lam i) (lam j)
 
 def CompoundMatrixIdentities : Prop :=
@@ -85,31 +90,31 @@ def WedgeHeightBound2 (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :
   ∀ (n R d s u : ℕ), 2 ≤ n → ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (h₁ : ℝ), IntegralEntryBound L h₁ → 0 ≤ h₁ →
     ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
-      (finiteIndex3 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex3 →
+      (finiteIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a b x lam →
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) a b x lam →
     ∀ (h S₀ : ℝ), 0 ≤ S₀ → (∀ w i, b w i ≤ h + S₀) →
-      -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a b ≤ (d : ℝ) * ((R : ℝ) * h + S₀) →
+      -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) a b ≤ (d : ℝ) * ((R : ℝ) * h + S₀) →
     ∀ (k : ℕ) (hk : k < n), 1 ≤ k →
       h / ((s : ℝ) + 1) ≤ Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) →
       (G n R d s u : ℝ) * (discriminantHeight K h₁ + Real.log (placesNormProduct T) + S₀) ≤ h →
       absoluteLogProjectiveHeight (wedge2 (initialRows x k hk.le)) ≤ ((n : ℝ) + R + 1) * h / ((u : ℝ) + 1)
 
-def wedgeHeightBoundConstant (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 : ℕ → ℕ → ℕ → ℕ) (n R d s u : ℕ) : ℕ :=
-  (C₃ n R d + degreeBound9 n R d + 1) * (n + R + 2) ^ 2 * (d + 1) * (n.factorial + 1) * (s + 1) *
+def wedgeHeightBoundConstant (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ triangularMinimaBound : ℕ → ℕ → ℕ → ℕ) (n R d s u : ℕ) : ℕ :=
+  (C₃ n R d + triangularMinimaBound n R d + 1) * (n + R + 2) ^ 2 * (d + 1) * (n.factorial + 1) * (s + 1) *
     (1 + ∑ k ∈ Finset.range n, boundFun (n.choose k) (R ^ n) d (2 * (n + R + 1) * (s + 1) - 1) u)
 
 def WedgeHeightBoundReduction : Prop :=
-  ∀ (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 : ℕ → ℕ → ℕ → ℕ), OrthogonalHeightBoundWith boundFun → SuccessiveMinimaProductBound C₃ →
-    TriangularMinimaBasisBound degreeBound9 → CompoundMatrixIdentities → DeterminantMinProductBound → UltrametricDeterminantBound → ComplementaryWedgeNormal → WedgeHeightBound2 (wedgeHeightBoundConstant boundFun C₃ degreeBound9)
+  ∀ (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ triangularMinimaBound : ℕ → ℕ → ℕ → ℕ), OrthogonalHeightBoundWith boundFun → SuccessiveMinimaProductBound C₃ →
+    TriangularMinimaBasisBound triangularMinimaBound → CompoundMatrixIdentities → DeterminantMinProductBound → UltrametricDeterminantBound → ComplementaryWedgeNormal → WedgeHeightBound2 (wedgeHeightBoundConstant boundFun C₃ triangularMinimaBound)
 
 def MinimaGapImpliesWedgeRigidity (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (n R d : ℕ) (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (h₁ : ℝ), IntegralEntryBound L h₁ → 0 ≤ h₁ →
     ∀ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
-      (finiteIndex3 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex3 →
+      (finiteIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T archIndex finiteIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) a b x lam →
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), successiveMinima (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) a b x lam →
     ∀ (k : ℕ) (hk : k < n), 1 ≤ k →
       (R : ℝ) ^ n * absoluteLogProjectiveHeight (wedge2 (initialRows x k hk.le)) + C n R d * discriminantHeight K h₁ <
         Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) →

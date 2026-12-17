@@ -1,7 +1,21 @@
 /- Reading edition
-Proves bilinearity of the logarithmic inner product, step-function homogeneity, and a
-distance bound between proportionally scaled realizations, deriving a rescaling bound for
-wide-scale vanishing-weight families.
+Proves `profile_pairing_smul_smul`,
+`crossEnergy n (c • a) (d • b) = (c : ℝ) * d * crossEnergy n a b`; `to_bounded_step_smul`,
+`(c • P).toBoundedStep h η = c • P.toBoundedStep h η`; `dist_smul_le_of_smul_profiles_eq`,
+that `J : w.VanishingWeights sc q a`, `J' : w.VanishingWeights sc q b`, `hcd : c • a = d • b`,
+and `hX : Uniform2 X` imply `dist (c • J.Y X) (d • J'.Y X) ≤ ((c : ℝ) + d) * Real.sqrt (100 * sc.e * sc.T)`;
+and `exists_weight_rescaling_bound`, that there is `c : ℕ` such that
+`ParameterSet h η β r k₀`,
+`ScaleConditions2 c Θ w sc h η β r Φ k₀ z lo U radius3 US zc 0 0 0 0 0`, `radius3 ≤ Real.log Q`,
+and `Real.log Q ≤ US` imply every `J` of
+`w.VanishingWeights sc Q ((averagedExcessFamily (β := β) h η k₀ x).toBoundedStep h η)` admits
+a `vanishingFamily` of `w.VanishingWeights sc Q ((normalizedWeight h η β r k₀ x).toBoundedStep h η)`
+with `ControlledApprox` between
+`StructuralData.smul (shiftedLevelCount β r : ℝ≥0) (StructuralData.stack fun x => (J x).toRationalApproximantFamily.toStructuralData)`
+and `GradedFlag.weightedStackFamily (2 * r : ℝ≥0) vanishingFamily` at bound
+`(shiftedLevelCount β r : ℝ) * PrimePowerApproximation.lowDigitSum sc 1 * Real.sqrt (Fintype.card (GridParameters Φ β r))`.
+Warning: `nondegenerate_family_iff` is applied to a `Uniform2` hypothesis and split into
+uniformity and independence, not nondegeneracy.
 -/
 
 module
@@ -92,9 +106,9 @@ theorem exists_weight_rescaling_bound : ∃ c : ℕ, ∀ {w : ZeroEstimates.Setu
           (GradedFlag.weightedStackFamily (2 * r : ℝ≥0) vanishingFamily)
           ((shiftedLevelCount β r : ℝ) * PrimePowerApproximation.lowDigitSum sc 1 * Real.sqrt (Fintype.card (GridParameters Φ β r))) := by
   refine ⟨3, ?_⟩
-  intro w sc h η β r Φ _ _ k₀ Θ z lo U radius3 US zc Q _ hN hR hlo hScaleBound J
+  intro w sc h η β r Φ _ _ k₀ Θ z lo U radius3 US zc Q _ hN hR hlo hLogQLeUS J
   have vanishingFamily : ∀ x : GridParameters Φ β r, w.VanishingWeights sc Q ((normalizedWeight h η β r k₀ x).toBoundedStep h η) := fun x =>
-    Classical.choice ((hR.exists_good_modulus _ (normalized_weight_within_bounds hN x)).1 Q hlo hScaleBound)
+    Classical.choice ((hR.exists_good_modulus _ (normalized_weight_within_bounds hN x)).1 Q hlo hLogQLeUS)
   refine ⟨vanishingFamily, fun X hX => ?_⟩
   set ρ : ℝ≥0 := (shiftedLevelCount β r : ℝ≥0) with hRhoDef
   set branchWeight : GridParameters Φ β r → ℝ≥0 := fun x => ((segmentDegree β r - (x.2 : ℕ) : ℕ) : ℝ≥0) + (2 * r : ℝ≥0) with hcx

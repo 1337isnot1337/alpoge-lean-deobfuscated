@@ -1,6 +1,9 @@
 /- Reading edition
-Combines universal model bounds with the supplied homomorphism and local hypotheses,
-controlling intermediate weight and degree estimates by fourteen growth iterations.
+This module proves `witt_weight_transfer_of_universal`, the statement named `labelFamilyEffectiveStep`.
+The proof assumes the frame-construction input, the prime-by-prime local input, a growth lift from `G` to `G'`, and the chart-realization bound at `G`. It proves the resulting tower bound at `G'`.
+Private estimates bound explicit products and sums by the seventh, tenth, and fourteenth iterates of a `Good` growth function.
+`mem_weight_at_most_mono` enlarges a `weightAtMost` bound, and `not_dvd_of_natAbs_lt` excludes divisibility by a natural number larger than the absolute value of a nonzero integer.
+Warning: read `witt_weight_transfer_of_universal` through `labelFamilyEffectiveStep`, not through its shorter name. The fourteenth iterate is an intermediate estimate. The final bound is at `G'` through the lift assumption.
 -/
 
 module
@@ -14,7 +17,7 @@ namespace ArithmeticCore.V.Vojta.TransferCertificate
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithmeticCore.V.AuxiliaryTower
 open Fintype (card)
 
-private theorem mem_weight_at_most_mono6 {p : ℕ} {ι K : Type} [CommRing K] {dep : ι → ℕ} {ω : ι → ℝ} {x y : ℝ}
+private theorem mem_weight_at_most_mono {p : ℕ} {ι K : Type} [CommRing K] {dep : ι → ℕ} {ω : ι → ℝ} {x y : ℝ}
     {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K ω x) (h : x ≤ y) : Q ∈ weightAtMost p dep K ω y := by
   rw [weightAtMost, mem_restrictSupport_iff] at hQ ⊢
   exact fun a ha => le_trans (hQ ha) h
@@ -94,24 +97,24 @@ theorem witt_weight_transfer_of_universal : labelFamilyEffectiveStep := by
   have hk := lt_of_le_of_lt (le_max_left _ _) hp
   have hpGt := lt_of_le_of_lt (le_max_right _ _) hp
   have hp2 : 2 * 2 ^ l ≤ p := ((le_max_right _ _).trans (le_max_right _ _)).trans hk.le
-  obtain ⟨𝒜, hAlgebra, hSecond, M, hM⟩ := hU I hI (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) c hc
+  obtain ⟨𝒜, hCommRing, hAlgebraInstance, M, hM⟩ := hU I hI (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) c hc
   obtain ⟨Q, hQDegree, hQHeight, hQ⟩ :=
     loc p (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) 𝒜 Φ B s g ρ l c' M (RingHom.id _) hs hp2 hCountLt
   have hR : ((27 * g * s ^ 2 * (4 * c') + 4 * (2 ^ l * s * (l + 4 * c') + 4 * c') : ℕ) : ℝ) ≤
       ((max (s * (l + 4 * c' + 1))
         (max (27 * g * s ^ 2 * (4 * c') + 4 * (2 ^ l * s * (l + 4 * c') + 4 * c')) (2 * 2 ^ l)) : ℕ) : ℝ) :=
     Nat.cast_le.2 ((le_max_left _ _).trans (le_max_right _ _))
-  refine ⟨Q, hQDegree, mem_weight_at_most_mono6 hQHeight (Nat.cast_le.2 (le_max_left _ _)), fun κ hκ => ?_⟩
+  refine ⟨Q, hQDegree, mem_weight_at_most_mono hQHeight (Nat.cast_le.2 (le_max_left _ _)), fun κ hκ => ?_⟩
   have form := hom γ Φ B s 𝓜 I hI p c hc 𝒜 g ρ M hM l (2 ^ l) (27 * g * s ^ 2 * (4 * c'))
     (4 * (2 ^ l * s * (l + 4 * c') + 4 * c')) Q κ
   obtain ⟨hA, ⟨he, hε, hN⟩ | ⟨he, hε, hN⟩ | ⟨hε, hN⟩⟩ := hκ
-  · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [he, hε, hN, zero_mul]; exact (hQ κ.frame).1)
-    exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
+  · obtain ⟨R, hRSpec, hF⟩ := form (by rw [he, hε, hN, zero_mul]; exact (hQ κ.frame).1)
+    exact ⟨R, mem_weight_at_most_mono hRSpec hR, hF⟩
   · obtain ⟨i, hi⟩ := Function.ne_iff.1 he
     have hpi : ¬ (p : ℤ) ∣ κ.e i := not_dvd_of_natAbs_lt hi (lt_of_le_of_lt (hA i) hpGt)
-    obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.1 κ.e ⟨i, hpi⟩)
-    exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
-  · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.2 κ.e)
-    exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
+    obtain ⟨R, hRSpec, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.1 κ.e ⟨i, hpi⟩)
+    exact ⟨R, mem_weight_at_most_mono hRSpec hR, hF⟩
+  · obtain ⟨R, hRSpec, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.2 κ.e)
+    exact ⟨R, mem_weight_at_most_mono hRSpec hR, hF⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

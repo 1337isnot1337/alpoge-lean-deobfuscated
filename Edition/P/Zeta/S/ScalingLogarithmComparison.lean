@@ -1,5 +1,7 @@
 /- Reading edition
-Derives the bound c log(hT) ≤ B log x from the scaling hypotheses when x is positive.
+Proves `mul_log_hT_le_mul_log_x`: from
+`hs : ProfileFamilyConstruction.ProfileScaleHypotheses ce c B x sc h` and `hx : 0 < x`, the
+bound `c * Real.log (h * sc.T) ≤ B * Real.log x` holds.
 -/
 
 module

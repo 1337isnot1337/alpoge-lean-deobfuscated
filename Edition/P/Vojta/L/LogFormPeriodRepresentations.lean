@@ -1,6 +1,15 @@
 /- Reading edition
-Combines local expansions of logarithmic forms with common denominator clearing to
-construct a period representation for every finite family of such forms.
+For a finite family of elements satisfying `IsLogForm2`, `nonempty_local_of_prime` constructs, at
+each chart prime, a local expansion of each `f i / P.x b ^ k` as a sum of chart-evaluated integer
+polynomials times products of `P.logJacobian2` terms. Common chart and regular denominators are
+cleared using `exists_common_chart_denominator` and `exists_common_regular_denominator`. These
+local data are then assembled over all charts and primes to prove `exists_period_representation :
+LogFormChartCover`.
+Warning: `IsUniformizer2` is a local function, not a proposition. The file proves nonvanishing and
+denominator-clearing properties for its values, with value `1` in the tail. It does not establish
+that the values are uniformizers.
+Warning: `hPair6` is assigned `Fintype.card ι`, a natural-number count, despite the hypothesis-
+style name. It is a field of the imported target type.
 -/
 
 module

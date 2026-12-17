@@ -1,7 +1,10 @@
 /- Reading edition
-Defines an algebraically independent field-tuple structure and twelve effective size-bound
-predicates covering arithmetic, determinants, algebraic dependence, linear systems,
-derivations, elimination, regular systems, integrality, and primitive elements.
+Definitions only. No predicate here is proved.
+`IndependentParameterField` packages a characteristic-zero field `K`, a finite index type `τ`, and `y : τ → K` algebraically independent over `ℚ`. `IndependentParameterField.StructuralData` and `gen` are also defined.
+`Size2` defines thirteen predicates parameterized by `G`: `ArithmeticSizeBounds`, `QuotientAndDeterminantSizeBounds`, `ExceptionalFamily`, `RelativeSimpleRelationBound`, `BoundedLinearSolution`, `Quot`, `Span`, `HasFiniteDegreeSteps`, `DerivationSizeBound`, `SpecialisationVanishingBound`, `Unramified2`, `Integral`, and `isNormalizedIntegral`.
+`BoxEstimates` is the conjunction of twelve of these predicates. It does not include `BoundedLinearSolution`.
+Warning: `isNormalizedIntegral` does not state integrality or normalization. It states a primitive-element existence claim with a bounded minimal polynomial degree.
+Warning: `Unramified2` does not state unramifiedness. It assumes `IsRegularSystemAt T ρ x` and bounds `AlgOfSize2` for each `x l`.
 -/
 
 import P.Vojta.E.EffectivePolynomialSizePredicates

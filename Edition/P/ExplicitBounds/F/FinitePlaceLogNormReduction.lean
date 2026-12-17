@@ -1,6 +1,7 @@
 /- Reading edition
 Expresses the logarithm of a product of prime ideal norms as a sum and bounds the loss
-from reducing local exponent totals by one.
+from reducing local exponent totals by one. It combines these with the discriminant and
+matrix log bounds to prove the orthogonal height threshold reduction.
 -/
 
 import P.ExplicitBounds.O.OrthogonalVectorHeightReductions

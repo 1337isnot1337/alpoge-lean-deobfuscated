@@ -1,7 +1,12 @@
 /- Reading edition
-Gathers weight, degree and divisibility behaviour of iterated twisted derivatives and
-evaluation of reductions, then combines many component statements to construct the
-auxiliary polynomial with prescribed vanishing.
+Proves weight and degree lemmas for reductions, weighted binomials, and iterated twisted
+derivatives. It also proves an evaluation formula for reduced polynomials. The main
+theorem, auxiliary_polynomial_of_components, assumes fourteen component statements.
+From them it proves NonvanishingAuxiliaryExistence. The constructed polynomial has the
+required degree, weight, and divisible-expansion order. Its evaluation at the integer
+Witt point is nonzero. Two names state false mathematics and stay unchanged.
+upper_scale_le_nine_eighths binds i ≤ p - 1, with no nine-eighths bound. hVanishing8
+is ExactExpansionOrderNonvanishing, which proves the evaluation is nonzero.
 -/
 
 module
@@ -87,8 +92,8 @@ theorem twisted_derivative_eq_zero_of_weight_lt {a b E : ℕ} (ha : 0 < a) {f : 
         omega
     simp [h0]
   have key : ∀ q : BivariatePolynomial p, pderiv 0 q = 0 → twistedDerivative p b (Polynomial.C q) = 0 := by
-    intro q hQ2
-    rw [twistedDerivative, Polynomial.sum_C_index (by simp), hQ2, Polynomial.derivative_C, mul_zero, sub_zero,
+    intro q hPderivZero
+    rw [twistedDerivative, Polynomial.sum_C_index (by simp), hPderivZero, Polynomial.derivative_C, mul_zero, sub_zero,
       Polynomial.monomial_zero_right]
   rw [hfC]
   exact key _ hd
@@ -127,13 +132,13 @@ theorem eval_reduce_polynomial_intCast (Φ : MvPolynomial (Fin 2) ℤ) (x : Fin 
 
 end
 
-theorem auxiliary_polynomial_of_components (hDivides9 : WeightProductDividesDegree) (hGenerator3 : AuxiliaryParameterSelection) (hAuxPolynomial3 : DivisibleAuxiliaryExistence) (hConclusionInput : WeightedExpansionOrderBound)
-    (hInitialInput3 : DivisibleExpansionOrderZero) (hLinearAux9 : DivisibleExpansionDerivativeStep) (hCoeffRelation2 : DivisibleExpansionPowerShift) (hVanishing8 : ExactExpansionOrderNonvanishing) (hTupleProp : TwistedDerivativeLaws)
+theorem auxiliary_polynomial_of_components (hWeightProductDividesDegree : WeightProductDividesDegree) (hGenerator3 : AuxiliaryParameterSelection) (hAuxPolynomial3 : DivisibleAuxiliaryExistence) (hConclusionInput : WeightedExpansionOrderBound)
+    (hInitialInput3 : DivisibleExpansionOrderZero) (hDivisibleExpansionDerivativeStep : DivisibleExpansionDerivativeStep) (hCoeffRelation2 : DivisibleExpansionPowerShift) (hVanishing8 : ExactExpansionOrderNonvanishing) (hTwistedDerivativeLaws : TwistedDerivativeLaws)
     (hDirectional : DirectionalLinearAdmissibility) (hProductCriterion : PointBinomialLinearAdmissibility) (hPointCriterion : PointBinomialCoprimality) (hCertEval : CertificateEvaluationOnConstants) (hWittCoord : FirstWittCoordinateFormula) : NonvanishingAuxiliaryExistence := by
   intro p _ a b δ ν l m Φ x hΦ hGood hν hFifth hrel hdir hx
   have ha : 0 < a := hΦ.pos
   have hb : 0 < b := lt_of_lt_of_le hΦ.pos hΦ.le
-  have hdvd : a * b ∣ δ := hDivides9 a b δ Φ hΦ
+  have hdvd : a * b ∣ δ := hWeightProductDividesDegree a b δ Φ hΦ
   have hDeltaLtP : δ < p := by
     have h1 : δ + ν + 2 ≤ (δ + ν + 2) ^ 5 := Nat.le_self_pow (by norm_num) _
     omega
@@ -142,7 +147,7 @@ theorem auxiliary_polynomial_of_components (hDivides9 : WeightProductDividesDegr
   have hPNotDvdProduct : ¬ (p : ℤ) ∣ x 0 * x 1 := fun h => hx (h.mul_right _)
   have hReducePhiNe : reducePolynomial p Φ ≠ 0 := hGood.1.ne_zero
   obtain ⟨T, E, hDeltaAux, hCount, hAuxLeC⟩ := hGenerator3 a b δ ν p ha hΦ.le hΦ.wittAdditionPullback hΦ.hundred_le_lam hdvd hν hFifth
-  obtain ⟨Q₁, hQ₁, hAuxSpec, hAuxDegree, hAuxIndependent⟩ :=
+  obtain ⟨Q₁, hQ₁, hAuxSpec, hAuxDegree, hPhiDivisibleExpansion⟩ :=
     hAuxPolynomial3 p a b δ E T ν l m Φ ha hb hΦ.wittAdditionPullback hdvd hDeltaLtP hΦ.iso hReducePhiNe hrel hdir hCount
   have hDirection := hDirectional p a b δ Φ l m hΦ.iso hrel hdir
   have hProductSpec3 := hProductCriterion p a b x ha hb hΦ.wittAdditionPullback hMulLtP hPNotDvdProduct
@@ -154,7 +159,7 @@ theorem auxiliary_polynomial_of_components (hDivides9 : WeightProductDividesDegr
     let P : ℕ → Prop := fun k => HasDivisibleExpansion p a b (reducePolynomial p (weightedBinomial a b x)) (firstAuxiliaryLinear p b (weightedBinomial a b x)) k Q₁
     exact ⟨Nat.findGreatest P (p - 1), Nat.findGreatest_le _,
       Nat.findGreatest_spec (P := P) (Nat.zero_le _) (hInitialInput3 p a b _ _ Q₁ hProductSpec3),
-      fun k hk hPk => Nat.findGreatest_is_greatest (P := P) hk hPk⟩
+      fun k hk hKLePSubOne => Nat.findGreatest_is_greatest (P := P) hk hKLePSubOne⟩
   have hTLeCube : T ≤ (δ + ν + 2) ^ 3 := by
     have : T ≤ 2 * δ * T := Nat.le_mul_of_pos_left T (by have := hΦ.hundred_le_lam; omega)
     omega
@@ -163,7 +168,7 @@ theorem auxiliary_polynomial_of_components (hDivides9 : WeightProductDividesDegr
     omega
   have hReducedPair := hConclusionInput p a b E Q₁.natDegree 2 ![reducePolynomial p Φ, reducePolynomial p (weightedBinomial a b x)]
     ![directionalAuxiliaryLinear p a b l m Φ, firstAuxiliaryLinear p b (weightedBinomial a b x)] ![δ, a * b] ![p * ν, i] Q₁ ha hb hBLtP hQ₁ rfl hQDegreeLtP hAuxSpec
-    (Fin.forall_fin_two.mpr ⟨⟨reduce_polynomial_isWeightedHomogeneous hΦ.iso, hDirection, hAuxIndependent⟩,
+    (Fin.forall_fin_two.mpr ⟨⟨reduce_polynomial_isWeightedHomogeneous hΦ.iso, hDirection, hPhiDivisibleExpansion⟩,
       ⟨reduce_polynomial_isWeightedHomogeneous (weighted_binomial_is_weighted_homogeneous a b x), hProductSpec3, hPi⟩⟩)
     (by
       intro s t hst
@@ -193,9 +198,9 @@ theorem auxiliary_polynomial_of_components (hDivides9 : WeightProductDividesDegr
       omega
     have h0 : (twistedDerivative p b)^[E / a + 1] Q₁ = 0 := by
       rw [Function.iterate_succ_apply']
-      exact twisted_derivative_eq_zero_of_weight_lt ha (iterate_twisted_derivative_weight hTupleProp hAuxSpec (E / a)) hRemainderLtA
+      exact twisted_derivative_eq_zero_of_weight_lt ha (iterate_twisted_derivative_weight hTwistedDerivativeLaws hAuxSpec (E / a)) hRemainderLtA
     have hValueZero2 : twistedDerivative p b 0 = 0 := by
-      have h := (hTupleProp p a b 0 0 0).2.2.2
+      have h := (hTwistedDerivativeLaws p a b 0 0 0).2.2.2
       simpa using h
     have : (twistedDerivative p b)^[i] Q₁ = 0 := by
       have e : i = (i - (E / a + 1)) + (E / a + 1) := by omega
@@ -204,17 +209,17 @@ theorem auxiliary_polynomial_of_components (hDivides9 : WeightProductDividesDegr
     exact hz (hZeroImage _ this)
   refine ⟨Polynomial.C (reducePolynomial p Φ ^ i) * (twistedDerivative p b)^[i] Q₁, E - i * a + i * δ, T, ?_, hDeltaAux, ?_, ?_, ?_, ?_⟩
   · exact le_trans (Polynomial.natDegree_C_mul_le _ _)
-      (le_trans (iterate_twisted_derivative_natDegree_le hTupleProp b Q₁ i) hAuxDegree)
+      (le_trans (iterate_twisted_derivative_natDegree_le hTwistedDerivativeLaws b Q₁ i) hAuxDegree)
   · have hw := (reduce_polynomial_isWeightedHomogeneous (p := p) hΦ.iso).pow i
     rw [smul_eq_mul] at hw
-    exact weighted_coeffs_C_mul hw (iterate_twisted_derivative_weight hTupleProp hAuxSpec i)
+    exact weighted_coeffs_C_mul hw (iterate_twisted_derivative_weight hTwistedDerivativeLaws hAuxSpec i)
   · have e1 : i * (δ - a) + i * a = i * δ := by
       rw [← Nat.mul_add, Nat.sub_add_cancel (by have := hΦ.hundred_le_lam; omega)]
     have e : E - i * a + i * δ = E + i * (δ - a) := by omega
     rw [e]
     exact hDegreeIndexBound
   · have hip : i ≤ p * ν := le_trans (by omega) (Nat.le_mul_of_pos_right p hν)
-    have h1 := iterate_divisible_expansion hLinearAux9 hDirection hAuxIndependent i
+    have h1 := iterate_divisible_expansion hDivisibleExpansionDerivativeStep hDirection hPhiDivisibleExpansion i
     have h2 := hCoeffRelation2 p a b (p * ν - i) i (reducePolynomial p Φ) 1 _ _ h1
     rwa [mul_one, Nat.sub_add_cancel hip] at h2
   · have hC : evalAuxiliaryAtIntegerWittPoint p a b x (Polynomial.C (reducePolynomial p Φ ^ i)) ≠ 0 := by

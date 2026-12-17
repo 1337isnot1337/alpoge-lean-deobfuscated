@@ -1,7 +1,8 @@
 /- Reading edition
-Proves that there exists a universal positive constant and a doubling-step count whose
-exponential covers the squared scale while keeping the accumulated logarithmic error
-bounded by a quadratic logarithm.
+Proves that one universal constant works for every `R ≥ 1`, `Θ ≥ 0`, and scale
+parameter at least `100`: some doubling count `ν` has `(3 * R * (1 + Θ)) ^ 2 ≤ 2 ^ ν`,
+and the accumulated term `8 + ν * scale * (3 * R) * log (2 ^ (ν + 1) * (3 * R) * (1 + Θ))`
+is at most a constant times `scale * R * log (2 * R * (1 + Θ)) ^ 2`.
 -/
 
 module
@@ -14,12 +15,12 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 noncomputable section
 namespace ZetaTheory.ImportedHeightTransferSite.EqualizerDoubling
 
-theorem exists_doubling_steps_log_sq_bound : ∃ C : ℝ, 0 < C ∧ ∀ R Θ supportedSet : ℝ, 1 ≤ R → 0 ≤ Θ → 100 ≤ supportedSet →
+theorem exists_doubling_steps_log_sq_bound : ∃ C : ℝ, 0 < C ∧ ∀ R Θ scaleParameter : ℝ, 1 ≤ R → 0 ≤ Θ → 100 ≤ scaleParameter →
     ∃ ν : ℕ, (3 * R * (1 + Θ)) ^ 2 ≤ 2 ^ ν ∧
-      8 + ν * supportedSet * (3 * R) * Real.log (2 ^ (ν + 1) * (3 * R) * (1 + Θ)) ≤
-        C * supportedSet * R * Real.log (2 * R * (1 + Θ)) ^ 2 := by
+      8 + ν * scaleParameter * (3 * R) * Real.log (2 ^ (ν + 1) * (3 * R) * (1 + Θ)) ≤
+        C * scaleParameter * R * Real.log (2 * R * (1 + Θ)) ^ 2 := by
   refine ⟨200, by norm_num, ?_⟩
-  intro R Θ supportedSet hR hΘ hc
+  intro R Θ scaleParameter hR hΘ hc
   have hRNonneg : (0 : ℝ) ≤ R := by linarith
   have hRThetaNonneg : 0 ≤ R * Θ := mul_nonneg hRNonneg hΘ
   set Y := 3 * R * (1 + Θ) with hY
@@ -68,14 +69,14 @@ theorem exists_doubling_steps_log_sq_bound : ∃ C : ℝ, 0 < C ∧ ∀ R Θ sup
       mul_le_mul_of_nonneg_left ha.le (by positivity)
     have h3 : Real.log 2 * Real.log X ≤ Real.log X * Real.log X := mul_le_mul_of_nonneg_right hLogTwoLeLogX hLogXNonneg
     nlinarith
-  have hP : (100 : ℝ) ≤ supportedSet * R := by nlinarith
+  have hP : (100 : ℝ) ≤ scaleParameter * R := by nlinarith
   have hLogXSqLower : (0.48 : ℝ) ≤ Real.log X ^ 2 := by nlinarith
-  have hPl : (100 : ℝ) * 0.48 ≤ supportedSet * R * Real.log X ^ 2 :=
+  have hPl : (100 : ℝ) * 0.48 ≤ scaleParameter * R * Real.log X ^ 2 :=
     mul_le_mul hP hLogXSqLower (by norm_num) (by linarith)
-  have hA : (ν : ℝ) * supportedSet * (3 * R) * Real.log (2 ^ (ν + 1) * (3 * R) * (1 + Θ)) ≤
-      (ν : ℝ) * supportedSet * (3 * R) * (8 * Real.log X) :=
+  have hA : (ν : ℝ) * scaleParameter * (3 * R) * Real.log (2 ^ (ν + 1) * (3 * R) * (1 + Θ)) ≤
+      (ν : ℝ) * scaleParameter * (3 * R) * (8 * Real.log X) :=
     mul_le_mul_of_nonneg_left hK (by positivity)
-  have hB : supportedSet * R * ((ν : ℝ) * Real.log X) ≤ supportedSet * R * (7.25 * Real.log X ^ 2) :=
+  have hB : scaleParameter * R * ((ν : ℝ) * Real.log X) ≤ scaleParameter * R * (7.25 * Real.log X ^ 2) :=
     mul_le_mul_of_nonneg_left hNuMulLogXBound (by linarith)
   nlinarith
 

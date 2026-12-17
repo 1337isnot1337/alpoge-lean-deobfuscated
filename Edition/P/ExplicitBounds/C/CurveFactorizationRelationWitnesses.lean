@@ -99,7 +99,7 @@ theorem factorization_has_bounded_witness :
         SatisfiesDifferentialEquation G u w ∧ (w ≠ 0 ∨ ∀ c : K, u ≠ C (C c) * derivative G)) ∨
         (∃ x y : K[X][X], HasBidegreeBound (N - 1) (a * N) x ∧ HasBidegreeBound (N - 1) (a * N) y ∧
           x * G + y * derivative G = 0 ∧ (x ≠ 0 ∨ y ≠ 0))) := by
-  intro K _ p _ a N G G₁ G₂ hG h1 h2 hOneLeK hKBound hN hpBound hwt
+  intro K _ p _ a N G G₁ G₂ hG h1 h2 hOneLeNatDegreeG1 hOneLeNatDegreeG2 hN hpBound hwt
   have hDegreeSum : G₁.natDegree + G₂.natDegree = N := by rw [← hN, hG, h1.natDegree_mul h2]
   have hcast : ∀ k : ℕ, 1 ≤ k → k < p → (k : K) ≠ 0 := fun k hk hkp h => by
     have := Nat.eq_zero_of_dvd_of_lt ((CharP.cast_eq_zero_iff K p k).mp h) hkp
@@ -120,7 +120,7 @@ theorem factorization_has_bounded_witness :
     right
     refine ⟨-derivative G₂, C (C (1 - c)) * G₂, hRightDerivative.neg2.mono (by omega) (by omega),
       (hRightWeight.const_mul3 _).mono (by omega) (by omega), ?_,
-      Or.inl (neg_ne_zero.mpr (derivative_ne_zero_of_monic h2 hKBound (hcast _ hKBound (by omega))))⟩
+      Or.inl (neg_ne_zero.mpr (derivative_ne_zero_of_monic h2 hOneLeNatDegreeG2 (hcast _ hOneLeNatDegreeG2 (by omega))))⟩
     rw [hG, derivative_mul] at hc ⊢
     simp only [map_sub, map_one]
     linear_combination G₂ * hc

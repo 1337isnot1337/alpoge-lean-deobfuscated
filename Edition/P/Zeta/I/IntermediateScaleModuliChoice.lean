@@ -1,7 +1,14 @@
 /- Reading edition
-Constructs intermediate positive integer moduli and a radius parameter satisfying
-prescribed multiplicative spacing and scaling-power bounds between given separated moduli
-under the harmonic balance regime.
+Proves `exists_intermediate_scale_moduli`. For each `c₀`, it chooses `c` with
+`c₀ ≤ c` such that, under `ParameterSet` and `ScaleConditions2` hypotheses and stated
+separation bounds between `q₂`, `q₁`, and `q'`, there are natural numbers `modulusOf`,
+`q₁'`, and `R'` satisfying the stated positivity, spacing, and upper-bound
+inequalities. In particular, `q₂` times `sc.T ^ 10` is at most `modulusOf`, and
+`modulusOf` times `sc.T ^ 4` is at most `q'`. Note `modulusOf` is only a name for the
+intermediate natural number, and `R'` is only a natural number satisfying the
+displayed bounds. The plain names `hCeilGe2`, `hCeilLe4`, and `hTPowLe2` contain
+numerals that do not state their bounds. The imported `threshold_le_half` supplies a
+power bound with no half in it.
 -/
 
 module
@@ -45,7 +52,7 @@ theorem exists_intermediate_scale_moduli (c₀ : ℕ) : ∃ c : ℕ, c₀ ≤ c 
   have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast hN.one_le_r
   have hN1 : (1 : ℝ) ≤ segmentDegree β r := hr1.trans hrN
   have hOneLeTheta : 1 ≤ Θ := hN1.trans hR.hSizeLeTheta
-  have hSizeLeT : (segmentDegree β r : ℝ) ≤ sc.T :=
+  have hSegmentDegreeLeT : (segmentDegree β r : ℝ) ≤ sc.T :=
     hR.hSizeLeTheta.trans ((le_self_pow₀ hOneLeTheta (by omega)).trans hR.env.powerBound2)
   have hOneLeQTwo : (1 : ℝ) ≤ q₂ := by exact_mod_cast hq₂
   have hOneLeTPowTen : (1 : ℝ) ≤ sc.T ^ 10 := one_le_pow₀ hOneLeT
