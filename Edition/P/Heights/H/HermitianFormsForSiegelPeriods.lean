@@ -1,6 +1,8 @@
 /- Reading edition
 Constructs a Hermitian form whose imaginary part on period coordinates equals sixteen
 times the symplectic pairing and establishes pullback and exponential identities.
+Warning: `pull` is the congruence identity for the Hermitian pairing under a matrix.
+`e2` is an exponential identity using that the imaginary part is sixteen times a real.
 -/
 
 import Mathlib
