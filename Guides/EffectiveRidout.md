@@ -603,16 +603,25 @@ is $p^{-(n-1)}$
 the omitted exponent must be
 
 $$
-e p^{n-1}-\sum_j p^{\ell_j}m_j.
+e p^{n-1}-\sum_j p^{\ell_j}m_j
 $$
 
-It is a nonnegative integer by the bound on the free weight. The
+([lines 150–153](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L150-L153), `P.M35427 145–148`). It is a nonnegative integer by the bound on the free weight:
+the free weight is the omitted weight $p^{-(n-1)}$ times the integer
+$\sum_j p^{\ell_j}m_j$ ([lines 164–171](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L164-L171), `P.M35427 159–166`), so
+$\sum_j w_jm_j\le e$ becomes $\sum_j p^{\ell_j}m_j\le ep^{n-1}$
+([lines 222–228](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L222-L228), `P.M35427 217–223`). The
 [completion and projection](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L150-L248)
 (`P.M35427 145–243`) give $C(e)\le |A|$ by completing each free
-vector, and $|R|\le C_X(e,\nu)$ by forgetting the omitted coordinate.
-Projection is injective because $e$ determines the omitted exponent,
+vector, and $|R|\le C_X(e,\nu)$ by forgetting the omitted coordinate
+([lines 237–239](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L237-L239), `P.M35427 232–234`). A completed vector has exact weight $e$
+([lines 216–232](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L216-L232), `P.M35427 211–227`), and completion keeps the free coordinates, so it is
+injective ([lines 240–243](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L240-L243), `P.M35427 235–238`). Every exact-weight vector has free weight at most $e$,
+because the omitted term is nonnegative ([lines 190–196](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L190-L196), `P.M35427 185–191`).
+Projection is injective because $e$ determines the omitted exponent
+([lines 197–215](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L197-L215), `P.M35427 192–210`),
 and it preserves the first-slot weight because no first-slot coordinate
-was dropped.
+was dropped ([lines 244–248](../Edition/P/Roth/B/BinomialTailWittIndexComparison.lean#L244-L248), `P.M35427 239–243`).
 
 In each slot the free weights are distinct powers of $1/p$, whose
 finite sum is at most $2$ since $p\ge2$
