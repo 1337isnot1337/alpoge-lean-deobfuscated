@@ -3,7 +3,8 @@ States one large conjunction of real-parameter inequalities. The hypotheses are
 polynomial growth bounds relating Theta, T, h and Lambda, with bounds on the auxiliary
 parameters. The conclusions bound the defined error terms and scaled combinations.
 Warning: `hSquareLower` carries two meanings, a nonnegativity fact and an inverse bound,
-and `hLogThetaBound` states L at most Theta, with no logarithm.
+and `hLogThetaBound` states L at most Theta, with no logarithm. Plain names `hCaseZero`,
+`hCardSigma2`, `hOneLePow7` and `hLogBoundDef` also state the wrong object.
 -/
 
 module
@@ -66,7 +67,7 @@ theorem scale_parameter_estimates (C₀ T h Θ Λ r M L R D o modulusParam baseP
   have hSBoundDef : sBound = 10 * extendedError + C₀ * (ϖ * (ν + errorTerm + 1) ^ 2 + modulusParam * Real.log (6 * modulusParam) / ϖ +
       T ^ 6 * Real.log S) := rfl
   clear_value S σ baseError logError logBound extendedError errorTerm ν ϖ tBound sBound
-  obtain ⟨Q, u, X, Y, hA, hRLeQ, hRTwoLeQ, hSqLe, hLogLeQY, hLogNonneg, hLogAux, hSumLeS, hSumAux, hTermNonneg, hLeCubeQ, hLeTwoQCube, hCubeAux, hLeQFourth,
+  obtain ⟨Q, u, X, Y, hA, hRLeQ, hRTwoLeQ, hSqLe, hLogLeQY, hLogNonneg, hRSqMulLeT, hSumLeS, hSumAux, hTermNonneg, hLeCubeQ, hLeTwoQCube, hLogBoundNonneg, hLeQFourth,
       hCaseZero, hLeQFourY, hLeS2, hOffsetNonneg, hOffsetLe2, hOffsetLeOne, hVarpiLe2, hLeT3, hNuNonneg2, hLeTwoQ, hNuLe5, hChartValueEq, hBoundC2, hAux6, hW,
       hWNeZero, hFinal3⟩ :=
     TowerSandwichBounds.normalized_model_identities C₀ T h Θ Λ r M L R modulusParam o S σ ϖ K D ch basePoint baseError logError logBound extendedError errorTerm ν hKEq hC₀ hT hΘ hThetaPowLeT12 hTPowLeH3 hΛ hLogHTLe2 hr hrM hMLeTheta2 hOneLeL4 hLogThetaBound hModulusLower hModulusUpper hR hOBound4 hSd hSigmaEq hVarpiDef hD0 hD1 hChNonneg hChLe hONonneg hBasePointNonneg hBasePointLe hRBoundDef hLogBoundDef
@@ -228,9 +229,9 @@ theorem scale_parameter_estimates (C₀ T h Θ Λ r M L R D o modulusParam baseP
     have hSquareLower : T⁻¹ ≤ C₀ * T⁻¹ := le_mul_of_one_le_left hInvTNonneg.le hC₀
     rw [a1, a2]
     linarith
-  refine ⟨⟨hhNonneg2, by linarith, hT9, hTS, hTEightLeS, (one_div T).le, htLower, hSPowLeLambda⟩, ⟨hLogAux, hSumLeS⟩,
+  refine ⟨⟨hhNonneg2, by linarith, hT9, hTS, hTEightLeS, (one_div T).le, htLower, hSPowLeLambda⟩, ⟨hRSqMulLeT, hSumLeS⟩,
     ⟨by linarith, hσ1, hCardSigma2, by rw [hSigmaEq]; linarith [hSqrtAux2, hs0], hLeQFourth.trans (hQp 4 (by norm_num)), hLeS2⟩,
-    ⟨hOneLeVarpi, hCubeAux, hOffsetNonneg, hCaseZero, hVarpiLe2, hLeT3, hFinal3⟩, ⟨by linarith, hTBoundLe, hSBoundLe⟩, ⟨hScaledTBound, hScaledSBound, hScaledCorrection⟩,
+    ⟨hOneLeVarpi, hLogBoundNonneg, hOffsetNonneg, hCaseZero, hVarpiLe2, hLeT3, hFinal3⟩, ⟨by linarith, hTBoundLe, hSBoundLe⟩, ⟨hScaledTBound, hScaledSBound, hScaledCorrection⟩,
     ⟨hScaledNuBound, hMLBound, hScaledRBound, hScaledInvVarpi⟩⟩
 
 end ZetaTheory.DefectVanishesOn.ChartParameterBounds
