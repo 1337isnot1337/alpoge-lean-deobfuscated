@@ -128,8 +128,8 @@ theorem nonempty_lift_int (hS : powerSeriesHensel) (hC : companionCharpolyEval) 
         (fun i hi => ?_)
       (mem_nonZeroDivisors_of_ne_zero ?_)
     · have hc : (hasseDeriv i g).eval (b j) = 0 := by
-        obtain ⟨hDerivMonic, hcd⟩ := hasseCharpoly_monic n i g
-        refine eq_zero_of_root_constantCoeff_zero (ih _ hDerivMonic hcd (hCharpolyInvariants i (by omega)))
+        obtain ⟨hCharpolyMonic, hcd⟩ := hasseCharpoly_monic n i g
+        refine eq_zero_of_root_constantCoeff_zero (ih _ hCharpolyMonic hcd (hCharpolyInvariants i (by omega)))
             (hasseCharpoly_eval_root hC i hb j) ?_
         rw [← eval₂_hom, ← eval_map, ← hasseDeriv_map, hj]
         exact hasseDeriv_eval_eq_zero_of_lt_mult (by omega)
