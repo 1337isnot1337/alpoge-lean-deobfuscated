@@ -1,7 +1,17 @@
 /- Reading edition
-Defines the p-power weight filtration on two-variable Witt coordinate polynomials and the
-algebra map induced by a 2×2 Witt matrix, showing it preserves exact weights and
-transports vanishing ideals to linear forms.
+Defines the exact-weight grading on truncated two-variable Witt coordinate
+polynomials, where coordinate (l, j) has weight p ^ j, and the algebra map induced
+by a 2 by 2 Witt matrix. The map preserves exact weights, composes by matrix
+multiplication, and is injective for unit determinant. Membership in a weight
+ideal at the first Witt variable transports to the corresponding Witt linear
+combination at the same threshold. primitive_lift_exists builds a determinant-unit
+matrix with a prescribed first row whose action is injective, preserves exact
+weights, and transports the weight ideals. degreeFiltration is an exact-weight
+grading, not a degree filtration. totalDegree_le_of_mem_filtration states neither
+a total degree nor an inequality. matrix_action_monomial_bound and
+matrix_action_bound are exact homogeneity and ideal transport, not bounds.
+binaryDepth n is the truncation depth n for two Witt variables, and wittLinearForm
+is a Witt-vector linear combination, not a linear functional.
 -/
 
 module
