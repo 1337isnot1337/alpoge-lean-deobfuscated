@@ -241,22 +241,22 @@ The sign is positive because the factors in $E$ are $1-a_iN_i^{-s}$. The [ramifi
 
 ## From a representation to an integer product
 
-`P.M20676 26–52` passes to a Galois overfield $M/\mathbb Q$ (`P.M19830 11–29`).
+[`P.M20676 26–52`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L32-L58) passes to a Galois overfield $M/\mathbb Q$ ([`P.M19830 11–29`](../Edition/P/Zeta/C/CommonGaloisOverfieldOfNumberFields.lean#L16-L34)).
 It pulls the representation back to $\operatorname{Gal}(M/K)$ and induces it to $G=\operatorname{Gal}(M/\mathbb Q)$.
-`P.M52468 18–19` defines the resulting character $\chi$.
-`P.M53769 46–65` preserves the invariant dimension and `P.M05175 23–33` preserves $\mathcal L$ for $\Re s>1$.
+[`P.M52468 18–19`](../Edition/P/Zeta/I/InducedRestrictedCharacter.lean#L23-L24) defines the resulting character $\chi$.
+[`P.M53769 46–65`](../Edition/P/Zeta/I/InductionFromGaloisFixingSubgroups.lean#L51-L70) preserves the invariant dimension and [`P.M05175 23–33`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L28-L38) preserves $\mathcal L$ for $\Re s>1$.
 
-The finite-group input `w246187` (`P.M58902 21–22`) packages the results in `P.M41277 20–74`.
+The finite-group input `w246187` ([`P.M58902 21–22`](../Edition/P/Zeta/G/GroupInputBundle.lean#L26-L27)) packages the results in [`P.M41277 20–74`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L26-L80).
 Brauer induction supplies subgroups $H_i$, one-dimensional characters $\psi_i$ and integers $n_i$ such that
 
 $$
 \chi=\sum_i n_i\chi_i,\qquad \chi_i=\operatorname{Ind}_{H_i}^G\psi_i.
 $$
 
-Let $e_i=1$ for the trivial $\psi_i$ and $0$ otherwise (`P.M51632 19–20`).
-Averaging characters gives $\sum_i n_i e_i=m$ (`P.M29129 123–126`).
-`w201118` (`P.M28332 130–134`) gives entire $F_i$ agreeing with $(s-1)^{e_i}\exp\mathcal L(\chi_i,s)$ on $\Re s>1$.
-Its inputs include continuation of ideal-character series and a correspondence matching local and real-place data (`P.M79029 46–53`, `P.M84816 14–22`, `P.M73338 36–44`).
+Let $e_i=1$ for the trivial $\psi_i$ and $0$ otherwise ([`P.M51632 19–20`](../Edition/P/Zeta/T/TrivialCharacterPositivity.lean#L24-L25)).
+Averaging characters gives $\sum_i n_i e_i=m$ ([`P.M29129 123–126`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L135-L138)).
+`w201118` ([`P.M28332 130–134`](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L135-L139)) gives entire $F_i$ agreeing with $(s-1)^{e_i}\exp\mathcal L(\chi_i,s)$ on $\Re s>1$.
+Its inputs include continuation of ideal-character series and a correspondence matching local and real-place data ([`P.M79029 46–53`](../Edition/P/Zeta/H/HeckeCharacterLFunctions.lean#L52-L59), [`P.M84816 14–22`](../Edition/P/Zeta/G/GaloisCharacterHeckeRealization.lean#L19-L27), [`P.M73338 36–44`](../Edition/P/Analytic/Z/ZetaCharacterCompatibility.lean#L41-L49)).
 
 The proof of `w201118` is [`exists_entire_induced_euler`](../Edition/P/Zeta/I/InducedEulerContinuation.lean#L135-L139) (`P.M28332 130–134`).
 It takes two packages as hypotheses.
