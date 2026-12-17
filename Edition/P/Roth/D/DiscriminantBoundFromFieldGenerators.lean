@@ -1,6 +1,16 @@
 /- Reading edition
-Clears denominators of field generators and bounds determinants of embedded integral bases
-built from short products to control the field discriminant.
+Bounds the field discriminant from field generators. For a tuple generating
+the field over the rationals, with d the field degree, it proves the logarithm
+of the absolute discriminant is at most 2 d^3 (1 + formHeight2 of the tuple).
+A common denominator is built place by place from prime-ideal norms. Products
+of the generators of length at most d - 1 span the field. A basis extracted
+from them, scaled by the (d - 1)-st power of the common denominator, is
+integral. Its embedding norms are bounded by the (d - 1)-st power of the
+relative height of the tuple with 1 adjoined. The field discriminant is then
+bounded by this basis discriminant, hence by the squared determinant bound for
+its embeddings matrix. The factorial factor is absorbed into the cubic bound.
+Warning: denominatorNorm is a common denominator, not the norm of a field
+element, and primeNorm is the norm of a prime ideal, not a prime number.
 -/
 
 module
