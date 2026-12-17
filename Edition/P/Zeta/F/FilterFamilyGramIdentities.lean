@@ -1,7 +1,12 @@
 /- Reading edition
-Collects identities for filter families: local functions stay fixed by the partition
-stabilizer, negated signed digit expansions have zero first moment, and Gram values of
-filtered families are computed from nondegenerate data.
+Proves two identities. The negated signed-digit expansion has mean2 equal to
+zero. For uniform X and a signed-digit expansion B with B.Is X, the pairing of
+the filter-family value at X with the negated expansion equals minus the sum
+over i < m of H of the prefix rows. Private lemmas show locality is preserved
+under composition, partition values are invariant, and cancels-on-steps is
+preserved under box foldr with pairing adding over the list.
+Name warnings: gram in gram_filterFamily_eq means pairing2. firstMoment in
+neg_firstMoment_eq_zero means mean2. The data are uniform, not nondegenerate.
 -/
 
 module
@@ -55,18 +60,18 @@ theorem gram_filterFamily_eq {Γ Φ : Type} [Fintype Γ] {m : ℕ} (v : Integral
     pairing2 ((filterFamily (w := w) m v T).Y X) (SignedDigitExpansion.neg2 w.A.toEquivariantModel B) =
       -∑ i ∈ Finset.range m, H (fun o => prefixRows v i (T (X o))) := by
   have hLocX : Loc X := hX.1
-  have signedDigit := SignedDigitExpansion.of_equiv2 (W := w.A.toEquivariantModel) B
-  have hTopNegRel : Filtration2.CancelsOnSteps (SignedDigitExpansion.top w.A.toEquivariantModel B) (SignedDigitExpansion.neg2 w.A.toEquivariantModel B)
+  have hIsOppositeTopNeg := SignedDigitExpansion.of_equiv2 (W := w.A.toEquivariantModel) B
+  have hTopNegCancelsOnSteps : Filtration2.CancelsOnSteps (SignedDigitExpansion.top w.A.toEquivariantModel B) (SignedDigitExpansion.neg2 w.A.toEquivariantModel B)
       ((filterFamily (w := w) m v T).Y X) :=
     SignedDigitExpansion.cancelsOnSteps_of_on (DigitPartitions.on_of_fixed hB (filterSum_fixed v T X hX))
-  rw [signedDigit.inner_opposite_eq_neg hTopNegRel, inner_comm]
+  rw [hIsOppositeTopNeg.inner_opposite_eq_neg hTopNegCancelsOnSteps, inner_comm]
   congr 1
   have hk : ∀ i ∈ (Finset.range m).toList, Filtration2.CancelsOnSteps (SignedDigitExpansion.top w.A.toEquivariantModel B)
       (SignedDigitExpansion.neg2 w.A.toEquivariantModel B) (partitionValue w.A.toEquivariantModel fun o => prefixRows v i (T (X o))) :=
     fun i _ => SignedDigitExpansion.cancelsOnSteps_of_on (DigitPartitions.on_of_fixed hB (partitionElement_comp_fixed hLocX (fun x => prefixRows v i (T x))))
   change pairing2 _ (coneSum (Finset.range m) fun i => partitionValue w.A.toEquivariantModel fun o => prefixRows v i (T (X o))) = _
   unfold coneSum
-  rw [(cancels_on_steps_foldr_box_and_gram_eq_sum signedDigit _ _ hk).2, Finset.sum_map_toList]
+  rw [(cancels_on_steps_foldr_box_and_gram_eq_sum hIsOppositeTopNeg _ _ hk).2, Finset.sum_map_toList]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [hB.top]
   exact gram_partitionElement_of_coarser hLocX (DigitPartitions.determined_comp X (fun x => prefixRows v i (T x)))
