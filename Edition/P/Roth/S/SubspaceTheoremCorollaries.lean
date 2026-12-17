@@ -1,7 +1,13 @@
 /- Reading edition
-Combines quantitative subspace-type hypotheses with component lemmas to derive explicit
-and computable bounds for recursions, rounding, polynomials, unit equations, abc-type
-sums, recurrences and binary forms.
+This module assembles assumed bounds into corollary bounds. It does not prove the
+subspace input. From an integer subspace gap it derives counting bounds with a
+recursive constant, simultaneous approximation product bounds, and root approximation
+bounds. From a uniform zero-sum proximity bound it derives a radical bound with
+constant `kappa40_2`. With the stated extra reductions it also derives unit-equation
+and abc-type bounds. It also derives recurrence zero bounds and weighted zero-sum
+height bounds. Existence versions hide the constant. Computable versions assume
+effective or computable input. A separate imported result gives the four-term exponent
+lower bound.
 -/
 
 module
