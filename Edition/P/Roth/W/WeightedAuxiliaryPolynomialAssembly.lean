@@ -1,7 +1,7 @@
 /- Reading edition
 Combines a bad prime bound, a parameter choice, the auxiliary construction, direction
 independence and a congruence expansion to deduce existence of the weighted auxiliary
-polynomial.
+polynomial. The namespace name `MonicPolynomialData` states no monicity here.
 -/
 
 module
