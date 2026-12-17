@@ -1,7 +1,8 @@
 /- Reading edition
-Derives the tame-class dichotomy from four auxiliary assumptions. For any class predicate
-admitting an effective dichotomy, it then constructs tests for global and eventual
-nonnegativity.
+Derives the tame-class dichotomy from four auxiliary assumptions, separating stable,
+oscillating, and remaining classes. For a class predicate with an effective dichotomy,
+it then gives computable interval checks for global and eventual nonnegativity of a
+list recurrence. The name `hCount` is the counting input for the remaining classes.
 -/
 
 import P.Roth.C.ClassFormDecompositionProof
@@ -12,8 +13,8 @@ namespace ArithmeticCore.Roth2.Positivity2
 open ArithmeticCore.Roth2.Subspace2 Polynomial
 
 theorem tame_dichotomy_assembly_holds : TameDichotomyAssembly := by
-  rintro hCount ⟨hIntVanish, hNBound, hThreshold⟩ ⟨hEventDiv, W, hNPos, hW, hSignAux⟩ ⟨N', hN', hCubeStep2⟩
-  have hN : Computable₂ fun k H => max (hIntVanish k H) (hEventDiv k H) := Primrec.nat_max.to_comp.comp₂ hNBound hNPos
+  rintro hCount ⟨hIntVanish, hIntVanishComp, hThreshold⟩ ⟨hEventDiv, W, hEventDivComp, hW, hSignAux⟩ ⟨N', hN', hCubeStep2⟩
+  have hN : Computable₂ fun k H => max (hIntVanish k H) (hEventDiv k H) := Primrec.nat_max.to_comp.comp₂ hIntVanishComp hEventDivComp
   refine ⟨fun k H => max (hIntVanish k H) (hEventDiv k H),
     fun k H => max (max (hIntVanish k H) (hEventDiv k H) + W k H) (N' (max (hIntVanish k H) (hEventDiv k H), k, H)), hN, ?_, ?_⟩
   · have hComputable7 : Computable₂ fun k H => N' (max (hIntVanish k H) (hEventDiv k H), k, H) :=
@@ -22,28 +23,28 @@ theorem tame_dichotomy_assembly_holds : TameDichotomyAssembly := by
   intro k H a u hu r hr s β Q hf hs hT
   by_cases hSt : IsStableClass2 β Q
   · exact Or.inl fun m hm => hThreshold k H a u hu r hr s β Q hf hSt m (le_trans (le_max_left _ _) hm)
-  by_cases hTame : IsOscillatingClass2 β Q
+  by_cases hOscillating : IsOscillatingClass2 β Q
   · refine Or.inr ⟨?_, fun M => ?_⟩
-    · obtain ⟨m, hm1, hBoundM2, hDivisible12⟩ :=
-        hSignAux k H a u hu r hr s β Q hf hTame (max (hIntVanish k H) (hEventDiv k H)) (le_max_right _ _)
-      exact ⟨m, hm1, le_trans hBoundM2.le (le_max_left _ _), hDivisible12⟩
-    · obtain ⟨m, hm1, -, hDivisible12⟩ := hSignAux k H a u hu r hr s β Q hf hTame (max M (hEventDiv k H))
+    · obtain ⟨m, hm1, hMBound, hNeg⟩ :=
+        hSignAux k H a u hu r hr s β Q hf hOscillating (max (hIntVanish k H) (hEventDiv k H)) (le_max_right _ _)
+      exact ⟨m, hm1, le_trans hMBound.le (le_max_left _ _), hNeg⟩
+    · obtain ⟨m, hm1, -, hNeg⟩ := hSignAux k H a u hu r hr s β Q hf hOscillating (max M (hEventDiv k H))
         (le_max_right _ _)
-      exact ⟨m, le_trans (le_max_left _ _) hm1, hDivisible12⟩
-  obtain ⟨hCountFst, h7⟩ := hCount k H a u hu r hr s β Q hf hs hSt hTame
+      exact ⟨m, le_trans (le_max_left _ _) hm1, hNeg⟩
+  obtain ⟨hCountFst, h7⟩ := hCount k H a u hu r hr s β Q hf hs hSt hOscillating
   have hD : dominantMultiplicitySum β Q = 6 ∧ ¬IsCriticalClass2 7 β Q := by
     rcases hT with h | h | h | h | h
     · exact absurd h hSt
-    · exact absurd h hTame
+    · exact absurd h hOscillating
     · omega
     · exact absurd h h7
     · exact h
   refine Or.inr ⟨?_, fun M => ?_⟩
-  · obtain ⟨m, hm1, hBoundM2, hDivisible12⟩ :=
+  · obtain ⟨m, hm1, hMBound, hNeg⟩ :=
       hCubeStep2 (max (hIntVanish k H) (hEventDiv k H)) k H a u hu r hr s β Q hf hD.1 hD.2 hSt
-    exact ⟨m, hm1, le_trans hBoundM2 (le_max_right _ _), hDivisible12⟩
-  · obtain ⟨m, hm1, -, hDivisible12⟩ := hCubeStep2 M k H a u hu r hr s β Q hf hD.1 hD.2 hSt
-    exact ⟨m, hm1, hDivisible12⟩
+    exact ⟨m, hm1, le_trans hMBound (le_max_right _ _), hNeg⟩
+  · obtain ⟨m, hm1, -, hNeg⟩ := hCubeStep2 M k H a u hu r hr s β Q hf hD.1 hD.2 hSt
+    exact ⟨m, hm1, hNeg⟩
 
 theorem list_recurrence_sign_dichotomy {P : (s : ℕ) → (Fin s → ℂ) → (Fin s → ℂ[X]) → Prop}
     {N N' : ℕ → ℕ → ℕ} (hD : ClassDichotomyWith2 P N N') {a init : List ℤ} (hl : ValidRecurrenceListInput a init)
@@ -95,18 +96,18 @@ theorem dichotomy_implies_decision_holds : DichotomyImpliesDecision := by
     dsimp only [id]
     rw [check_nonnegative_interval_iff]
     refine ⟨fun h m => ?_, fun h m _ _ => h m⟩
-    have hCases18 := fun r (hr : r < skolemResiduePeriod a.length) =>
+    have hCases := fun r (hr : r < skolemResiduePeriod a.length) =>
       list_recurrence_sign_dichotomy hD hl hP hr
     set L := skolemResiduePeriod a.length
     set K := N a.length (recurrenceInputMaxAbs a init)
     set K' := N' a.length (recurrenceInputMaxAbs a init)
-    have hLPos23 : 0 < L := Nat.factorial_pos _
+    have hLPos : 0 < L := Nat.factorial_pos _
     have hm : L * (m / L) + m % L = m := Nat.div_add_mod m L
-    have hr : m % L < L := Nat.mod_lt m hLPos23
+    have hr : m % L < L := Nat.mod_lt m hLPos
     have hLKLe : L * K ≤ L * max K (K' + 1) := Nat.mul_le_mul_left L (le_max_left _ _)
     have hLK1Le : L * (K' + 1) ≤ L * max K (K' + 1) := Nat.mul_le_mul_left L (le_max_right _ _)
     refine le_of_not_gt fun hneg => ?_
-    rcases hCases18 _ hr with h1 | ⟨⟨q, -, hq, hq'⟩, -⟩
+    rcases hCases _ hr with h1 | ⟨⟨q, -, hq, hq'⟩, -⟩
     · by_cases hq : K ≤ m / L
       · have := h1 (m / L) hq
         rw [hm] at this
@@ -122,34 +123,34 @@ theorem dichotomy_implies_decision_holds : DichotomyImpliesDecision := by
     intro a init hl hP
     dsimp only [id]
     rw [check_nonnegative_interval_iff, Filter.eventually_atTop]
-    have hCases18 := fun r (hr : r < skolemResiduePeriod a.length) =>
+    have hCases := fun r (hr : r < skolemResiduePeriod a.length) =>
       list_recurrence_sign_dichotomy hD hl hP hr
     set L := skolemResiduePeriod a.length
     set K := N a.length (recurrenceInputMaxAbs a init)
     set K' := N' a.length (recurrenceInputMaxAbs a init)
-    have hLPos23 : 0 < L := Nat.factorial_pos _
+    have hLPos : 0 < L := Nat.factorial_pos _
     constructor
     · intro h
       refine ⟨L * K, fun m hmGe => ?_⟩
       have hm : L * (m / L) + m % L = m := Nat.div_add_mod m L
-      have hr : m % L < L := Nat.mod_lt m hLPos23
-      have hq : K ≤ m / L := (Nat.le_div_iff_mul_le hLPos23).2 (by rw [Nat.mul_comm]; exact hmGe)
-      rcases hCases18 _ hr with h1 | ⟨⟨q, hKLeq, hq, hq'⟩, -⟩
+      have hr : m % L < L := Nat.mod_lt m hLPos
+      have hq : K ≤ m / L := (Nat.le_div_iff_mul_le hLPos).2 (by rw [Nat.mul_comm]; exact hmGe)
+      rcases hCases _ hr with h1 | ⟨⟨q, hKLeq, hq, hq'⟩, -⟩
       · have := h1 (m / L) hq
         rwa [hm] at this
       · have h3 : L * (q + 1) ≤ L * (K' + 1) := Nat.mul_le_mul_left L (by omega)
         have h4 : L * K ≤ L * q := Nat.mul_le_mul_left L hKLeq
         rw [mul_add_one] at h3
         exact absurd hq' (not_lt.2 (h _ (by omega) (by omega)))
-    · rintro ⟨M0, hM0Spec⟩ m hm1 _
+    · rintro ⟨M0, hEventuallyNonneg⟩ m hm1 _
       have hm : L * (m / L) + m % L = m := Nat.div_add_mod m L
-      have hr : m % L < L := Nat.mod_lt m hLPos23
-      have hq : K ≤ m / L := (Nat.le_div_iff_mul_le hLPos23).2 (by rw [Nat.mul_comm]; exact hm1)
-      rcases hCases18 _ hr with h1 | ⟨-, h2⟩
+      have hr : m % L < L := Nat.mod_lt m hLPos
+      have hq : K ≤ m / L := (Nat.le_div_iff_mul_le hLPos).2 (by rw [Nat.mul_comm]; exact hm1)
+      rcases hCases _ hr with h1 | ⟨-, h2⟩
       · have := h1 (m / L) hq
         rwa [hm] at this
       · obtain ⟨q, hqLower, hqUpper⟩ := h2 M0
-        have h4 : q ≤ L * q := Nat.le_mul_of_pos_left q hLPos23
-        exact absurd hqUpper (not_lt.2 (hM0Spec _ (by omega)))
+        have h4 : q ≤ L * q := Nat.le_mul_of_pos_left q hLPos
+        exact absurd hqUpper (not_lt.2 (hEventuallyNonneg _ (by omega)))
 
 end ArithmeticCore.Roth2.Positivity2
