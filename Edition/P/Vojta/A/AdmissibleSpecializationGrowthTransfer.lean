@@ -1,6 +1,10 @@
 /- Reading edition
-Proves that admissibility transfers to a larger size parameter when the original growth
-function dominates sufficiently many iterates of the target function.
+Proves AdmissibleSpecializationTransfer. It transfers the admissibility tuple from G' at size g
+to G at a size g₁ with g ≤ g₁ and g₁ ≤ G^[k] g, assuming G t ≤ G' t for t ≥ g. The polynomial
+witness shifts from g' to g' + g₁. Private lemmas give monotonicity of Bounded2, Exceptional2,
+AlgOfSize2, HasBoundedRelation, Size2, CoordinateHeightBound for 0 ≤ J, and
+ExceptionalOrSmallAuxPolynomial. They also give antitonicity of SmallHeight in its first
+argument. Warning: hIndexJ is the proof that 0 ≤ J. It is not an index.
 -/
 
 module
@@ -16,20 +20,20 @@ open StatementData NumberField MvPolynomial Module ArithmeticCore.V.Vojta Arithm
 private theorem ht_rat_nonneg (x : ℚ) : 0 ≤ ht x := by
   unfold ht; positivity
 
-private theorem bounded_mono46 {σ : Type} {e e' : ℕ} {P : MvPolynomial σ ℤ} (h : e ≤ e') (hP : Bounded2 e P) :
+private theorem bounded_mono {σ : Type} {e e' : ℕ} {P : MvPolynomial σ ℤ} (h : e ≤ e') (hP : Bounded2 e P) :
     Bounded2 e' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by norm_num) h)⟩
 
 private theorem exceptional_mono {σ F : Type} [CommRing F] {e e' : ℕ} {t : σ → F} (h : e ≤ e')
     (ht : Exceptional2 e t) : Exceptional2 e' t := by
   obtain ⟨H, hH, hb, hz⟩ := ht
-  exact ⟨H, hH, bounded_mono46 h hb, hz⟩
+  exact ⟨H, hH, bounded_mono h hb, hz⟩
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {g g' : ℕ} {y : τ → K} {x : K} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x :=
   exceptional_mono h hx
 
-private theorem has_small_aux_polynomial_mono2 {σ F : Type} [Field F] [NumberField F] {e e' : ℕ} {r r' : ℝ} {t : σ → F}
+private theorem has_bounded_relation_mono {σ F : Type} [Field F] [NumberField F] {e e' : ℕ} {r r' : ℝ} {t : σ → F}
     (he : e ≤ e') (hr : r ≤ r') (h : ArithmeticCore.V.HasBoundedRelation e r t) : ArithmeticCore.V.HasBoundedRelation e' r' t := by
   obtain ⟨H, hH, hd, hc, hz⟩ := h
   exact ⟨H, hH, hd.trans he, fun α => (hc α).trans hr, hz⟩
@@ -37,7 +41,7 @@ private theorem has_small_aux_polynomial_mono2 {σ F : Type} [Field F] [NumberFi
 namespace GaussianRayAgreement
 variable (X : GaussianRayAgreement)
 
-private theorem size_mono17 {g g₁ : ℕ} (h : g ≤ g₁) (hX : X.Size2 g) : X.Size2 g₁ := by
+private theorem size_mono {g g₁ : ℕ} (h : g ≤ g₁) (hX : X.Size2 g) : X.Size2 g₁ := by
   obtain ⟨hi, hb, ht, hc, ⟨h1, h2, h3⟩⟩ := hX
   exact ⟨hi, hb, ht, hc.trans h, fun j => alg_of_size_mono2 h (h1 j), fun l => alg_of_size_mono2 h (h2 l),
     fun i => alg_of_size_mono2 h (h3 i)⟩
@@ -51,12 +55,12 @@ private theorem polynomial_bound_antitone {N N₁ : ℕ} {J : ℝ} (h : N₁ ≤
   exact (mul_le_mul_of_nonneg_right (by exact_mod_cast h) (ht_rat_nonneg _)).trans (hX.2 k)
 
 private theorem exceptional_or_low_relation_mono {e e' : ℕ} {r r' : ℝ} (he : e ≤ e') (hr : r ≤ r') (hX : X.ExceptionalOrSmallAuxPolynomial e r) : X.ExceptionalOrSmallAuxPolynomial e' r' :=
-  hX.imp (exceptional_mono he) (has_small_aux_polynomial_mono2 he hr)
+  hX.imp (exceptional_mono he) (has_bounded_relation_mono he hr)
 
 end GaussianRayAgreement
 
 theorem specialization_growth_transfer : AdmissibleSpecializationTransfer := by
-  intro G G' X g g₁ k J hG hg hg₁ hG' ⟨hsize, hLowerBound, g', hg', hPolyBound, hExit⟩
+  intro G G' X g g₁ k J hG hg hg₁ hG' ⟨hsize, hCoordinateHeightBound, g', hg', hPolyBound, hExit⟩
   have hIndexJ : 0 ≤ J := (Nat.cast_nonneg _).trans hPolyBound.1
   have h₁ : g₁ ≤ G^[k] g' := hg₁.trans (hG.iterate_growth_le_tower le_rfl hg')
   have h₂ : G (g' + g₁) ≤ G' g' := by
@@ -66,5 +70,5 @@ theorem specialization_growth_transfer : AdmissibleSpecializationTransfer := by
     ((hG.growth_le_step hg₁).trans (hG.iterate_growth_le_tower (by omega) le_rfl)).trans (hG' g le_rfl)
   have h₄ : J / ((g' + g₁ : ℕ) + 1 : ℝ) ≤ J / (g' + 1 : ℝ) :=
     div_le_div_of_nonneg_left hIndexJ (by positivity) (by push_cast; linarith [(Nat.cast_nonneg g₁ : (0 : ℝ) ≤ g₁)])
-  refine ⟨X.size_mono17 hg hsize, X.coordinate_height_bound_mono hg hIndexJ hLowerBound, g' + g₁, by omega, X.polynomial_bound_antitone h₂ hPolyBound,
+  refine ⟨X.size_mono hg hsize, X.coordinate_height_bound_mono hg hIndexJ hCoordinateHeightBound, g' + g₁, by omega, X.polynomial_bound_antitone h₂ hPolyBound,
     fun hx => hExit (X.exceptional_or_low_relation_mono h₃ h₄ hx)⟩
