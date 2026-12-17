@@ -1,7 +1,12 @@
 /- Reading edition
-Shows the algebraic closure of a rational function field over ℂ with countable
-coefficients has continuum cardinality, and that countable characteristic-zero tuples
-admit complex tuples with identical integer polynomial relations.
+For a field `L` with `#L ≤ ℵ₀`, `card_closure_eq_complex` shows
+`#(AlgebraicClosureOfRationalFunctions L) = #ℂ`, where `AlgebraicClosureOfRationalFunctions
+L` is the algebraic closure of the fraction field of `MvPolynomial ℂ L`, the polynomial ring
+over ℂ in variables indexed by the countable type `L`. A helper lemma shows evaluation of an
+integer polynomial commutes with applying a ring homomorphism to the values.
+`exists_complex_shadow` then shows that for a countable index type and a characteristic-zero
+field, every tuple admits a complex tuple with `MutuallyComparable` integer polynomial
+relations.
 -/
 
 import P.Vojta.A.AlgebraicTransferOfInterleavedSolutions
@@ -36,7 +41,7 @@ theorem card_closure_eq_complex (L : Type) [Field L] (hL : #L ≤ ℵ₀) : #(Al
       ((algebraMap _ (AlgebraicClosureOfRationalFunctions L)).injective h))
   exact le_antisymm hle hComplexCardLe
 
-theorem map_aeval_int16 {ι R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (a : ι → R) (p : MvPolynomial ι ℤ) :
+theorem map_aeval_int {ι R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (a : ι → R) (p : MvPolynomial ι ℤ) :
     f (aeval a p) = aeval (fun i => f (a i)) p := by
   induction p using MvPolynomial.induction_on with
   | C n => simp
@@ -62,8 +67,8 @@ theorem exists_complex_shadow (ι k : Type) [Countable ι] [Field k] [CharZero k
   let σ : L →+* ℂ := e.toRingHom.comp j
   let a : ι → L := fun i => ⟨x i, IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩⟩
   refine ⟨fun i => σ (a i), fun p => ?_⟩
-  have e1 : ((aeval a p : L) : k) = aeval x p := map_aeval_int16 (IntermediateField.val L).toRingHom a p
-  rw [← e1, ← map_aeval_int16 σ, map_eq_zero_iff σ σ.injective, ZeroMemClass.coe_eq_zero]
+  have e1 : ((aeval a p : L) : k) = aeval x p := map_aeval_int (IntermediateField.val L).toRingHom a p
+  rw [← e1, ← map_aeval_int σ, map_eq_zero_iff σ σ.injective, ZeroMemClass.coe_eq_zero]
 
 end ComplexShadow
 end ArithmeticCore.Vojta
