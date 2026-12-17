@@ -1238,7 +1238,10 @@ Both hold by the choice of $g$ and the length bound.
 The result is a bounded presentation for $s'$ at $10\Lambda_1+5$, then weakened to the stated scale ([lines 307–335](../Edition/P/NumberFields/B/BoundedIntegralPresentationAssembly.lean#L307-L335)).
 The frame coefficients extend by zero from the $t$ block to all of $s'$.
 Extension preserves the value and the weighted coefficient bound ([lines 31–53](../Edition/P/NumberFields/B/BoundedIntegralPresentationAssembly.lean#L31-L53)).
-The three inputs are used at their statements.
+The three inputs are proved in their own sections, and the reduction `weighted_presentation_of_inputs` passes them in at [lines 48–49](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L48-L49).
+The bounded presentation statement is the `jacobianMatrix` reduction of [Assembling the bounded presentation](#assembling-the-bounded-presentation), applied to the `code`, `codeBound2`, `denominator`, `finite`, `infinite` and `kernel` fields.
+The bounded trace frame statement is the `code` field, proved in [Bounded squarefree trace duals](#bounded-squarefree-trace-duals).
+The translated presentation extension is the `extend` field, proved in [Shifting and extending a bounded presentation](#shifting-and-extending-a-bounded-presentation).
 
 #### Leading jet lift by elimination
 
@@ -1344,7 +1347,14 @@ For the total weight, the order term sums to zero over all exponents ([lines 377
 That cancellation is part of the `order` field.
 The remaining terms are counted by the two bounds from the same field.
 There are at most $(r+1)^m$ exponents, and at most $m$ pure $i_1$ powers ([lines 383–415](../Edition/P/NumberFields/T/TruncatedTaylorShiftEstimates.lean#L383-L415)).
-The six field inputs are used at their statements.
+
+The six inputs are proved in their own sections, and `weighted_presentation_of_inputs` passes them in at [lines 51–54](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L51-L54).
+Four are fields used as they stand.
+The `conductor` field is [The cubic conductor scaling](#the-cubic-conductor-scaling), the `normal` field is [Bounded shear data](#bounded-shear-data), the `inverse` field is [The shear inverse](#the-shear-inverse), and the `order` field is [The monomial ranking and counts](#the-monomial-ranking-and-counts).
+The other two inputs are themselves outputs of reductions.
+The exact jet lift is the `jets` reduction of [The exact jet lift from approximate lifts](#the-exact-jet-lift-from-approximate-lifts), applied to `shrink2`, to the [leading jet lift](#leading-jet-lift-by-elimination) and to the [approximate jets](#approximate-jets-from-trace-interpolation) ([lines 52–53](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L52-L53)).
+The bounded Taylor shift is the `shift` reduction of the [Dyadic jet shift](#dyadic-jet-shift) section ([line 54](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L54)).
+It is applied to the [bounded representatives](#bounded-representatives-from-the-small-solution), built from the [small coordinate solution](#small-coordinate-solutions-by-iteration), and to the [monomial coefficient identity](#the-monomial-coefficient-identity).
 
 <!-- passage-translation:end -->
 
