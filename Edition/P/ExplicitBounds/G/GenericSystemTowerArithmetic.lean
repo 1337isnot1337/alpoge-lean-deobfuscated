@@ -1,7 +1,12 @@
 /- Reading edition
-Combines a generic coefficient-parametrized system with double-exponential tower
-arithmetic to verify size, height and tangent hypotheses and derive the final height bound
-from an arithmetic model gate.
+Replaces the coefficients of the given polynomials by generic variables. It verifies the
+resulting system size, height, field inequality, and bounded tangent hypotheses. Assuming
+the growth properties, the tangent system height gate, and the imported height relation
+hypothesis, it uses double exponential tower arithmetic to bound the parameters and obtain
+the final height relation. The generic coefficient equations are not linearizations. Their
+monomial degrees are unchanged. The height conductor name proves a field inequality
+statement. No conductor is involved. The final height reduction name is both the local
+namespace and the imported statement.
 -/
 
 import P.ExplicitBounds.P.PivotedMinorLocalModels
@@ -45,7 +50,7 @@ lemma evalParams_pderiv_eq (c : γ → S) (x : ι → S) (l : ι) (P : MvPolynom
       · subst h; simp [evalParamsAndVars]
       · simp [evalParamsAndVars, h]
 
-lemma support_card_le_pow2 {ι : Type} [Fintype ι] {D : ℕ} (P : MvPolynomial ι ℤ)
+lemma support_card_le_pow {ι : Type} [Fintype ι] {D : ℕ} (P : MvPolynomial ι ℤ)
     (h : P.totalDegree ≤ D) :
     P.support.card ≤ (D + 1) ^ Fintype.card ι := by
   classical
@@ -96,47 +101,47 @@ variable {s r : ℕ} (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) ℤ)
 
 abbrev SupportIndex := Σ i : Fin r, (ρ i).support
 
-def linearizedEquation (i : Fin r) : MvPolynomial (SupportIndex ρ ⊕ Fin s ⊕ Fin r) ℤ :=
+def genericCoeffEquation (i : Fin r) : MvPolynomial (SupportIndex ρ ⊕ Fin s ⊕ Fin r) ℤ :=
   ∑ m ∈ (ρ i).support.attach, X (Sum.inl ⟨i, m⟩) * rename Sum.inr
       (monomial (m : Fin s ⊕ Fin r →₀ ℕ) 1)
 
 def constraintCoeffs (k : SupportIndex ρ) : ℚ := (ρ k.1).coeff k.2
 
-def linearizedSystem : RationalTangentSystem (Fin s) r where
+def genericCoeffSystem : RationalTangentSystem (Fin s) r where
   γ := SupportIndex ρ
   c := constraintCoeffs ρ
   s := s
   e := Function.Embedding.refl _
   R _ := 0
-  ρ := linearizedEquation ρ
+  ρ := genericCoeffEquation ρ
 
 lemma subst_generic_eq_map (i : Fin r) :
-    DifferentialSpecialization.RationalExtensions.subst (constraintCoeffs ρ) (linearizedEquation ρ i) =
+    DifferentialSpecialization.RationalExtensions.subst (constraintCoeffs ρ) (genericCoeffEquation ρ i) =
         map (Int.castRingHom ℚ) (ρ i) := by
   conv_rhs => rw [as_sum (ρ i), map_sum, ← Finset.sum_attach (ρ i).support]
-  rw [linearizedEquation, DifferentialSpecialization.RationalExtensions.subst, map_sum]
+  rw [genericCoeffEquation, DifferentialSpecialization.RationalExtensions.subst, map_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [map_mul, aeval_X, aeval_rename, Sum.elim_comp_inr, Sum.elim_inl, aeval_monomial, map_monomial,
     monomial_eq (s := (m : Fin s ⊕ Fin r →₀ ℕ))]
   simp [constraintCoeffs, Finsupp.prod]
 
 lemma evalParams_generic_eq_aeval (x : Fin s ⊕ Fin r → ℚ) (i : Fin r) :
-    evalParamsAndVars (linearizedSystem ρ).c x ((linearizedSystem ρ).ρ i) = aeval x (ρ i) := by
-  show evalParamsAndVars (constraintCoeffs ρ) x (linearizedEquation ρ i) = _
+    evalParamsAndVars (genericCoeffSystem ρ).c x ((genericCoeffSystem ρ).ρ i) = aeval x (ρ i) := by
+  show evalParamsAndVars (constraintCoeffs ρ) x (genericCoeffEquation ρ i) = _
   rw [evalParams_eq_eval_subst, subst_generic_eq_map, eval_map, aeval_def, algebraMap_int_eq]
 
 lemma evalParams_pderiv_generic (x : Fin s ⊕ Fin r → ℚ) (i : Fin r) (l : Fin s ⊕ Fin r) :
-    evalParamsAndVars (linearizedSystem ρ).c x (pderiv (Sum.inr l) ((linearizedSystem ρ).ρ i)) = aeval x (pderiv l (ρ i)) :=
+    evalParamsAndVars (genericCoeffSystem ρ).c x (pderiv (Sum.inr l) ((genericCoeffSystem ρ).ρ i)) = aeval x (pderiv l (ρ i)) :=
         by
-  show evalParamsAndVars (constraintCoeffs ρ) x (pderiv (Sum.inr l) (linearizedEquation ρ i)) = _
+  show evalParamsAndVars (constraintCoeffs ρ) x (pderiv (Sum.inr l) (genericCoeffEquation ρ i)) = _
   rw [evalParams_pderiv_eq, subst_generic_eq_map, pderiv_map, eval_map, aeval_def, algebraMap_int_eq]
 
 lemma aeval_jacobian_subst_generic (x : Fin s ⊕ Fin r → ℚ) :
     aeval x (dependentJacobianDet
-        fun i => DifferentialSpecialization.RationalExtensions.subst (linearizedSystem ρ).c ((linearizedSystem ρ).ρ i)) =
+        fun i => DifferentialSpecialization.RationalExtensions.subst (genericCoeffSystem ρ).c ((genericCoeffSystem ρ).ρ i)) =
             aeval x (dependentJacobianDet ρ) := by
   show aeval x (dependentJacobianDet fun i => DifferentialSpecialization.RationalExtensions.subst (constraintCoeffs ρ)
-      (linearizedEquation ρ i)) = _
+      (genericCoeffEquation ρ i)) = _
   simp_rw [subst_generic_eq_map]
   have h : dependentJacobianDet (fun i => map (Int.castRingHom ℚ) (ρ i)) =
       map (Int.castRingHom ℚ) (dependentJacobianDet ρ) := by
@@ -152,9 +157,9 @@ lemma X_mul_rename_monomial (k : SupportIndex ρ) (m : Fin s ⊕ Fin r →₀ �
       monomial (Finsupp.single (Sum.inl k) 1 + m.mapDomain Sum.inr) 1 := by
   rw [rename_monomial, X, monomial_mul_monomial, one_mul]
 
-lemma linearizedEquation_degree_and_coeff_le (i : Fin r) {D : ℕ} (hD : (ρ i).totalDegree ≤ D) :
-    (linearizedEquation ρ i).totalDegree ≤ D + 1 ∧
-      ∑ a ∈ (linearizedEquation ρ i).support, ((linearizedEquation ρ i).coeff a).natAbs ≤ (ρ i).support.card := by
+lemma genericCoeffEquation_degree_and_coeff_le (i : Fin r) {D : ℕ} (hD : (ρ i).totalDegree ≤ D) :
+    (genericCoeffEquation ρ i).totalDegree ≤ D + 1 ∧
+      ∑ a ∈ (genericCoeffEquation ρ i).support, ((genericCoeffEquation ρ i).coeff a).natAbs ≤ (ρ i).support.card := by
   constructor
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun m _ => ?_)
     refine (totalDegree_mul _ _).trans ?_
@@ -162,7 +167,7 @@ lemma linearizedEquation_degree_and_coeff_le (i : Fin r) {D : ℕ} (hD : (ρ i).
     refine Nat.add_le_add_right ((totalDegree_rename_le _ _).trans ?_) 1
     rw [totalDegree_monomial _ one_ne_zero]
     exact (le_totalDegree m.2).trans hD
-  · have h : linearizedEquation ρ i = ∑ m ∈ (ρ i).support.attach,
+  · have h : genericCoeffEquation ρ i = ∑ m ∈ (ρ i).support.attach,
         monomial (Finsupp.single (Sum.inl ⟨i, m⟩) 1 + (m : Fin s ⊕ Fin r →₀ ℕ).mapDomain Sum.inr)
             (1 : ℤ) :=
       Finset.sum_congr rfl fun m _ => X_mul_rename_monomial ρ _ _
@@ -216,9 +221,9 @@ lemma tower_sum_le (L K l : ℕ) :
   have htwo : 2 ≤ 2 ^ 2 ^ (L + K + l + 3 + 1) := (le_two_pow_two_pow 2).trans (two_pow_two_pow_mono (by omega))
   exact add_le_two_pow_two_pow_succ hGrowthEstimate htwo
 
-lemma iterate_growth_le_tower (hImported3 : GrowthProperties) (l g Z : ℕ) (hDataZ : 2 ^ (l + 1) + g + 2 ≤ 2 ^ 2 ^ Z) :
+lemma iterate_growth_le_tower (hGrowthProperties : GrowthProperties) (l g Z : ℕ) (hDataZ : 2 ^ (l + 1) + g + 2 ≤ 2 ^ 2 ^ Z) :
     (baseGrowth (2 ^ (l + 1)))^[9 ^ 8] g ≤ 2 ^ 2 ^ (Z + (l + 5) * (2 * 9 ^ 8)) := by
-  refine ((hImported3 _).2.1 _ g).trans (tower_pow hDataZ ?_)
+  refine ((hGrowthProperties _).2.1 _ g).trans (tower_pow hDataZ ?_)
   rw [pow_mul (2 : ℕ) (l + 5)]
   refine Nat.pow_le_pow_left ?_ _
   have : 1 ≤ 2 ^ (l + 1) := Nat.one_le_two_pow
@@ -304,7 +309,7 @@ lemma level_arith_bound (K k L : ℕ) (hKLe4 : k ≤ 2 ^ L) :
 
 end Growth
 
-section TangentSpaces
+section SizeHeightTangent
 variable {s r : ℕ} (ρ : Fin r → MvPolynomial (Fin s ⊕ Fin r) ℤ)
 
 lemma totalDegree_map_le {σ : Type} (f : ℤ →+* ℚ) (P : MvPolynomial σ ℤ) :
@@ -323,13 +328,13 @@ lemma supportIndex_card_le {D K : ℕ} (hD : ∀ i, (ρ i).totalDegree ≤ D) (h
   rw [Fintype.card_sigma]
   simp only [Fintype.card_coe]
   calc ∑ i, (ρ i).support.card ≤ ∑ _i : Fin r, (D + 1) ^ K := Finset.sum_le_sum fun i _ =>
-        (support_card_le_pow2 _ (hD i)).trans (Nat.pow_le_pow_right (Nat.succ_pos _)
+        (support_card_le_pow _ (hD i)).trans (Nat.pow_le_pow_right (Nat.succ_pos _)
           (by rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]; exact hK))
     _ = r * (D + 1) ^ K := by simp
     _ ≤ K * (D + 1) ^ K := Nat.mul_le_mul_right _ (by omega)
 
-lemma height_linearized_le {X D : ℕ} (hX : 2 ≤ X) (hρ : ∀ i, Construction6.Small2 X D (ρ i)) :
-    (linearizedSystem ρ).oneAddSumHeights ≤ 1 + Fintype.card (SupportIndex ρ) * (D * Real.log X) := by
+lemma height_genericCoeff_le {X D : ℕ} (hX : 2 ≤ X) (hρ : ∀ i, Construction6.Small2 X D (ρ i)) :
+    (genericCoeffSystem ρ).oneAddSumHeights ≤ 1 + Fintype.card (SupportIndex ρ) * (D * Real.log X) := by
   show 1 + ∑ k : SupportIndex ρ, StatementData.ht (constraintCoeffs ρ k) ≤ _
   have h : ∀ k : SupportIndex ρ, StatementData.ht (constraintCoeffs ρ k) ≤ D * Real.log X := by
     intro k
@@ -344,25 +349,25 @@ lemma height_linearized_le {X D : ℕ} (hX : 2 ≤ X) (hρ : ∀ i, Construction
   linarith
 
 lemma generic_size_bound {D K : ℕ} (hr : 0 < r) (hD : ∀ i, (ρ i).totalDegree ≤ D) (hK : s + r ≤ K) :
-    (linearizedSystem ρ).IsBounded3 (K * (D + 1) ^ K + (D + 1)) := by
+    (genericCoeffSystem ρ).IsBounded3 (K * (D + 1) ^ K + (D + 1)) := by
   refine ⟨(supportIndex_card_le ρ hD hK).trans (Nat.le_add_right _ _), fun _ => ?_, fun i => ?_⟩
   · show Bounded2 _ (0 : MvPolynomial (SupportIndex ρ ⊕ Fin s) ℤ)
     exact ⟨by simp, by simp⟩
-  · show Bounded2 _ (linearizedEquation ρ i)
-    obtain ⟨h1, h2⟩ := linearizedEquation_degree_and_coeff_le ρ i (hD i)
+  · show Bounded2 _ (genericCoeffEquation ρ i)
+    obtain ⟨h1, h2⟩ := genericCoeffEquation_degree_and_coeff_le ρ i (hD i)
     refine ⟨h1.trans (Nat.le_add_left _ _), h2.trans ?_⟩
-    have hc : (ρ i).support.card ≤ (D + 1) ^ K := (support_card_le_pow2 _ (hD i)).trans
+    have hc : (ρ i).support.card ≤ (D + 1) ^ K := (support_card_le_pow _ (hD i)).trans
       (Nat.pow_le_pow_right (Nat.succ_pos _)
           (by rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]; exact hK))
     have hK1 : (D + 1) ^ K ≤ K * (D + 1) ^ K := Nat.le_mul_of_pos_left _ (by omega)
     exact hc.trans (hK1.trans ((Nat.le_add_right _ _).trans (Nat.lt_two_pow_self).le))
 
 lemma generic_height_conductor (x : Fin s ⊕ Fin r → ℚ) (V : Matrix (Fin s) (Fin s ⊕ Fin r) ℚ) (hx : ∀ l, x l ≠ 0)
-    (hVanish25 : ∀ i, aeval x (ρ i) = 0) (hNotVanish2 : aeval x (dependentJacobianDet ρ) ≠ 0) (htan : TangentKernelBasis ρ x V) :
-    (linearizedSystem ρ).FieldInequalityAt x V V where
+    (hVanish : ∀ i, aeval x (ρ i) = 0) (hJacobianNeZero : aeval x (dependentJacobianDet ρ) ≠ 0) (htan : TangentKernelBasis ρ x V) :
+    (genericCoeffSystem ρ).FieldInequalityAt x V V where
   ne_zero := hx
-  zero i := by rw [evalParams_generic_eq_aeval]; exact hVanish25 i
-  evalNeZero := by rw [aeval_jacobian_subst_generic]; exact hNotVanish2
+  zero i := by rw [evalParams_generic_eq_aeval]; exact hVanish i
+  evalNeZero := by rw [aeval_jacobian_subst_generic]; exact hJacobianNeZero
   etale := ⟨fun i hi => (hi (Finset.mem_map.mpr ⟨i, Finset.mem_univ _, rfl⟩)).elim,
     fun v hWitness _ => funext fun l => hWitness l (Finset.mem_map.mpr ⟨l, Finset.mem_univ _, rfl⟩)⟩
   dual := htan.1
@@ -381,7 +386,7 @@ lemma generic_height_conductor (x : Fin s ⊕ Fin r → ℚ) (V : Matrix (Fin s)
 
 lemma generic_bounded_tangent (x : Fin s ⊕ Fin r → ℚ) (V : Matrix (Fin s) (Fin s ⊕ Fin r) ℚ)
     (htan : TangentKernelBasis ρ x V)
-    (g : ℕ) : (linearizedSystem ρ).hasBoundedTangentGenerators x V g 0 := by
+    (g : ℕ) : (genericCoeffSystem ρ).hasBoundedTangentGenerators x V g 0 := by
   refine ⟨Empty, inferInstance, Empty.elim, 0, 0, by simp, fun k => k.elim, Nat.zero_le _, fun b =>
       b.elim0, ?_⟩
   refine ⟨fun b => b.elim0, fun z => ⟨z, 0, fun i => ?_⟩, 1, 1, one_pos, one_pos, by simp, fun _ =>
@@ -398,13 +403,13 @@ lemma generic_bounded_tangent (x : Fin s ⊕ Fin r → ℚ) (V : Matrix (Fin s) 
     rw [h, Matrix.det_one]
     exact one_ne_zero
 
-end TangentSpaces
+end SizeHeightTangent
 
 end finalHeightReduction
 
 open finalHeightReduction in
 theorem tangentHeightBound_holds : finalHeightReduction := by
-  intro hImported3 hint hgate K k L m hk hKLe4 s r X ρ x V J hs hr hK hX hρ hNotVanish2 hx htan hJLower hsum hFinalBound
+  intro hGrowthProperties hint hgate K k L m hk hKLe4 s r X ρ x V J hs hr hK hX hρ hJacobianNeZero hx htan hJLower hsum hFinalBound
   have hD : ∀ i, (ρ i).totalDegree ≤ 2 ^ 2 ^ L := fun i => (hρ i).1.1
   obtain ⟨l, hl⟩ : ∃ l, l = 100 * k * (K + 1) ^ 2 * (2 * L + 4 * K + 40 + K + 1) := ⟨_, rfl⟩
   obtain ⟨g, hg⟩ : ∃ g, g = K * (2 ^ 2 ^ L + 1) ^ K + (2 ^ 2 ^ L + 1) := ⟨_, rfl⟩
@@ -421,7 +426,7 @@ theorem tangentHeightBound_holds : finalHeightReduction := by
     exact Function.id_le_iterate_of_id_le hIdLe _ g
   have hGLeTower : G g ≤ 2 ^ 2 ^ W := by
     rw [hG, hW]
-    exact iterate_growth_le_tower hImported3 l g _ (hg ▸ tower_sum_le L K l)
+    exact iterate_growth_le_tower hGrowthProperties l g _ (hg ▸ tower_sum_le L K l)
   have hWAddTwoLe : W + 2 ≤ levelExponent3 K k L := by
     subst hl hW
     exact level_parameters_le K k L hk
@@ -446,16 +451,16 @@ theorem tangentHeightBound_holds : finalHeightReduction := by
   have hPowMulLogXNonneg : (0 : ℝ) ≤ ((m + 2) ^ 2 ^ 2 ^ levelExponent3 K k L : ℕ) * Real.log X :=
     mul_nonneg (Nat.cast_nonneg _) hLogXNonneg
   have hJNonneg : 0 ≤ J := hPowMulLogXNonneg.trans hJLower
-  have hWittHeightBound : (linearizedSystem ρ).oneAddSumHeights + 0 ≤ ((2 + g * 2 ^ 2 ^ L : ℕ) : ℝ) * Real.log X := by
-    have hh := height_linearized_le ρ hX fun i => hρ i |>.1
+  have hHeightBound : (genericCoeffSystem ρ).oneAddSumHeights + 0 ≤ ((2 + g * 2 ^ 2 ^ L : ℕ) : ℝ) * Real.log X := by
+    have hh := height_genericCoeff_le ρ hX fun i => hρ i |>.1
     have hcard : (Fintype.card (SupportIndex ρ) : ℝ) ≤ g := by
       exact_mod_cast (supportIndex_card_le ρ hD hK).trans (by rw [hg]; exact Nat.le_add_right _ _)
     have hDX : (0 : ℝ) ≤ ((2 ^ 2 ^ L : ℕ) : ℝ) * Real.log X := mul_nonneg (Nat.cast_nonneg _) hLogXNonneg
     have := mul_le_mul_of_nonneg_right hcard hDX
     push_cast at hh this ⊢
     nlinarith
-  have hScaledHeightLeJ : ((((m * (E + 1) ^ s : ℕ) : ℝ) + 2) ^ E * ((linearizedSystem ρ).oneAddSumHeights + 0)) ≤ J := by
-    calc ((((m * (E + 1) ^ s : ℕ) : ℝ) + 2) ^ E * ((linearizedSystem ρ).oneAddSumHeights + 0))
+  have hScaledHeightLeJ : ((((m * (E + 1) ^ s : ℕ) : ℝ) + 2) ^ E * ((genericCoeffSystem ρ).oneAddSumHeights + 0)) ≤ J := by
+    calc ((((m * (E + 1) ^ s : ℕ) : ℝ) + 2) ^ E * ((genericCoeffSystem ρ).oneAddSumHeights + 0))
         ≤ ((((m * (E + 1) ^ s : ℕ) : ℝ) + 2) ^ E *
             (((2 + g * 2 ^ 2 ^ L : ℕ) : ℝ) * Real.log X)) := by
           gcongr
@@ -465,16 +470,16 @@ theorem tangentHeightBound_holds : finalHeightReduction := by
           mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hPowerEstimate) hLogXNonneg
       _ ≤ J := hJLower
   have hrel : hasSmallHeightRelation E (J / (((m * (E + 1) ^ s : ℕ) : ℝ) + 1)) fun i => x (.inl i) := by
-    have h := hgate'  (Fin s) r (linearizedSystem ρ) K k (2 ^ L) l (2 * L + 4 * K + 40) g
+    have h := hgate'  (Fin s) r (genericCoeffSystem ρ) K k (2 ^ L) l (2 * L + 4 * K + 40) g
         (m * (E + 1) ^ s) x V V
       J 0 hr hs hk (by rw [Fintype.card_fin]; exact hK)
       (fun i => by
         show (DifferentialSpecialization.RationalExtensions.subst (finalHeightReduction.constraintCoeffs ρ)
-            (linearizedEquation ρ i)).totalDegree ≤ _
+            (genericCoeffEquation ρ i)).totalDegree ≤ _
         rw [subst_generic_eq_map]
         exact (totalDegree_map_le _ _).trans (hD i))
       (by rw [hl]; exact level_arith_bound K k L hKLe4) hl.symm.le le_rfl (hg ▸ generic_size_bound ρ hr hD hK)
-      (generic_height_conductor ρ x V hx (fun i => (hρ i).2) hNotVanish2 htan) (generic_bounded_tangent ρ x V htan g)
+      (generic_height_conductor ρ x V hx (fun i => (hρ i).2) hJacobianNeZero htan) (generic_bounded_tangent ρ x V htan g)
       (by rw [← hE]; exact hScaledHeightLeJ) hsum hFinalBound
     rw [← hE] at h
     exact h
