@@ -1,7 +1,9 @@
 /- Reading edition
-Combines a closed form for simple recurrences with auxiliary estimates to derive
-positivity bounds from supplied functions and establish the corresponding computability
-reduction.
+Assembly only. Packages imported estimates into `DominantSumNegativityWindowSpec`,
+`RecurrenceThresholdReduction A C`, `ComputableNonnegativityBounds`, and
+`positivityDecisionFromConstant`. No closed form recurrence estimate is proved here.
+Warning: `positivity_auxiliary_input` is a negativity window statement, and
+`computable_positivity_of_inputs` gives nonnegativity bounds, not strict positivity.
 -/
 
 module
