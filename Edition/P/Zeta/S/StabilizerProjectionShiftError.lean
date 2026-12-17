@@ -1,7 +1,13 @@
 /- Reading edition
-Bounds the core shift distance between a prime-level node sum and its projection onto the
-stabilizer-fixed set, using bounded digit profiles and nondegenerate inputs, by the third
-error level T^(-1/27).
+`stabilizer_proj_shift_dist_le` bounds the distance after `(w.core P).shiftIncrement`
+between `stabilizerProj X (framedNodeSum P sc.n (scaledTable ρ₀ g) E v ⊞₂
+prefixLiftSum P ρ₀ A)` and `framedNodeSum P sc.n (scaledTable ρ₀ g) E v`. The bound is
+`PrimePowerApproximation.lowDigitSum sc 3`. The hypotheses include
+`IsDecreasingProfile`, pointwise bounds on `g`, `Uniform2 (pair2 X A)`, `Uniform2 E`,
+and a mismatch probability bound.
+Warnings: `hWitness` binds a bound on representatives of `v`, not a witness.
+`Locality.nondegenerate_snd_of_pair` concludes `Uniform2 A`, not nondegeneracy.
+`PrimePowerApproximation.lowDigitSum` is a power of `sc.T`, not a digit sum.
 -/
 
 module
@@ -26,24 +32,24 @@ variable {w : ZeroEstimates.Setup2}
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] {r : ℕ} {Q Q' : Φ × Fin (r + 1) → ℕ}
   [∀ α, NeZero (Q α)] [∀ α, NeZero (Q' α)]
 
-theorem stabilizer_proj_shift_dist_le {sc : InfiniteDepthScaling} (hScaled8 : PrimePowerApproximation.isAdmissible2 sc) (v : IntegralProjectivePoint) (hWitness : ∀ u : ℤ, v = some u → |u| ≤ 2)
+theorem stabilizer_proj_shift_dist_le {sc : InfiniteDepthScaling} (hScAdmissible : PrimePowerApproximation.isAdmissible2 sc) (v : IntegralProjectivePoint) (hWitness : ∀ u : ℤ, v = some u → |u| ≤ 2)
     (ρ₀ : ℝ≥0) (hρ : (r : ℝ) + ρ₀ ≤ sc.T ^ (1 / 1000 : ℝ)) {g : Φ × Fin (r + 1) → ℕ → ℝ → ℝ≥0}
     (hst : ∀ α, IsDecreasingProfile sc.n (g α)) (hg : ∀ α m μ, g α m μ ≤ 1)
     (hQ' : ∀ α, 10 * sc.Y ^ sc.n * sc.T ≤ sc.τ * Q' α)
     (hnm : (Fintype.card (Φ × Fin (r + 1)) : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ))
-    (X : SampleDomain → ∀ α, ZMod (Q' α)) (A : SampleDomain → ∀ α, ZMod (Q α)) (hNondegPair10 : Uniform2 (pair2 X A))
-    (P : Nat.Primes) (hPMem5 : P ∈ sc.ω.S)
+    (X : SampleDomain → ∀ α, ZMod (Q' α)) (A : SampleDomain → ∀ α, ZMod (Q α)) (hUniformPair : Uniform2 (pair2 X A))
+    (P : Nat.Primes) (hPMem : P ∈ sc.ω.S)
     (E : SampleDomain → Φ × Fin (r + 1) → ZMod ((P : ℕ) ^ sc.n)) (hE : Uniform2 E)
-    (hMismatchLe3 : ∀ α, prob (fun o => E o α ≠ project2 _ (fun o' => ((X o' α).val : ℤ)) o) ≤ sc.τ / sc.T) :
+    (hMismatchLe : ∀ α, prob (fun o => E o α ≠ project2 _ (fun o' => ((X o' α).val : ℤ)) o) ≤ sc.τ / sc.T) :
     dist ((w.core P).shiftIncrement (stabilizerProj X (framedNodeSum P sc.n (scaledTable ρ₀ g) E v ⊞₂ prefixLiftSum P ρ₀ A)))
       ((w.core P).shiftIncrement (framedNodeSum P sc.n (scaledTable ρ₀ g) E v)) ≤ PrimePowerApproximation.lowDigitSum sc 3 := by
-  have h7 : 7 ≤ (P : ℕ) := sc.ω.primeGe P hPMem5
+  have h7 : 7 ≤ (P : ℕ) := sc.ω.primeGe P hPMem
   set t := framedNodeSum (w := w) P sc.n (scaledTable ρ₀ g) E v with ht
   set p := prefixLiftSum (w := w) P ρ₀ A with hp
-  set ϱ : ℝ≥0 := (r : ℝ≥0) + ρ₀ with hRhoDef6
-  have hA : Uniform2 A := Locality.nondegenerate_snd_of_pair hNondegPair10
-  have hX : Loc X := hNondegPair10.1.comp Prod.fst
-  have hIndepAX : Indep A X := (Uniform2.linear_independent_of_cover hNondegPair10).symm
+  set ϱ : ℝ≥0 := (r : ℝ≥0) + ρ₀ with hRhoDef
+  have hA : Uniform2 A := Locality.nondegenerate_snd_of_pair hUniformPair
+  have hX : Loc X := hUniformPair.1.comp Prod.fst
+  have hIndepAX : Indep A X := (Uniform2.linear_independent_of_cover hUniformPair).symm
   have ha : ∀ φ, IsDecreasingTable sc.n (scaledTable ρ₀ g φ) := fun φ i => (hst (φ, i)).smul _
   have hAtZeroLeRho : ∀ φ i, ∀ μ ∈ admissibleWindow (P : ℕ), scaledTable ρ₀ g φ i 0 μ ≤ ϱ := by
     intro φ i μ _
@@ -57,7 +63,7 @@ theorem stabilizer_proj_shift_dist_le {sc : InfiniteDepthScaling} (hScaled8 : Pr
     intro g' hg'
     rw [ht, smul_framedNodeSum P sc.n h7 _ ha v hE g', dist_comm]
     refine (dist_framedNodeSum_le P sc.n h7 _ ha hAtZeroLeRho v hE (hE.rename2 g')).trans ?_
-    have hs := sqrt_entropy_sub_rename_le hScaled8 P hPMem5 hnm X hX E hE hMismatchLe3 g' hg'
+    have hs := sqrt_entropy_sub_rename_le hScAdmissible P hPMem hnm X hX E hE hMismatchLe g' hg'
     rw [hη]
     gcongr
   obtain ⟨q, hqX, hqt⟩ := exists_fixed_by_stabilizer_dist_le X hStabilizerDistLe
@@ -88,8 +94,8 @@ theorem stabilizer_proj_shift_dist_le {sc : InfiniteDepthScaling} (hScaled8 : Pr
       rw [Fintype.card_prod, Fintype.card_fin]
       exact Nat.le_mul_of_pos_right _ (Nat.succ_pos r)
     exact_mod_cast this
-  have hRhoLeU : (ϱ : ℝ) ≤ u := by rw [hRhoDef6]; push_cast; exact hρ
-  have h1 := ZetaTheory.PrimePowerApproximation.ScaleConstantBounds.thousand_T_e_le_level_one hScaled8
+  have hRhoLeU : (ϱ : ℝ) ≤ u := by rw [hRhoDef]; push_cast; exact hρ
+  have h1 := ZetaTheory.PrimePowerApproximation.ScaleConstantBounds.thousand_T_e_le_level_one hScAdmissible
   have h13 : PrimePowerApproximation.lowDigitSum sc 1 ≤ PrimePowerApproximation.lowDigitSum sc 3 := by
     unfold PrimePowerApproximation.lowDigitSum
     exact Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
