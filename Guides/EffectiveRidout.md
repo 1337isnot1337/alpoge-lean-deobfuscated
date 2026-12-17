@@ -1137,7 +1137,7 @@ to all of $z$. Every constraint evaluates to a coordinate of $z$
 or to $1$, so it also meets that bound.
 
 In the [constraint definitions](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L45-L51)
-(`w326793`, `P.M77217 39–45`), layer $0$ evaluates to the
+(`w326793`, `w068731`, `P.M77217 39–45`), layer $0$ evaluates to the
 leading cofactor, $1$, and the groups $g_i$, with exponents $K$,
 $0$, and $(i-(n-1))_+(t_0-2)$, respectively. Layer $1$ uses
 $x,y$ with exponent $3h$ each, and $1$ with exponent $0$ in the
@@ -1185,8 +1185,8 @@ coordinates than $\tau(l)\le1/4$. Since $\log(d+2)\le w=sT$,
 division by $J$ gives $\tau_x,\tau_y\le(1+s)\lambda$.
 For the value coordinate, $\tau_m=M/J=(M/T)\lambda$ with
 $0\le M/T\le d(1+s)$. At the selected $p$, the
-[`uniformFactorAuxBound` specification](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L76-L92)
-(`w921077`, `P.M77217 70–86`) then produces $P$ in the
+[`uniformFactorAuxBound` specification](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L84-L92)
+(`w099654`, `P.M77217 78–86`) then produces $P$ in the
 same `null` space with nonzero evaluation. In the last line,
 `hpSpec P hP` gives zero evaluation and `hPSpec` rejects it,
 discharging the assumed counterexample to the strict truncated
