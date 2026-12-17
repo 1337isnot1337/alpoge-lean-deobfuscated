@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds level indices by a logarithmic ratio derived from the height, bounds log(2q0³)
-linearly in log x, and combines several parameter inequalities into product estimates.
+Bounds inverse square roots of the level quantities, bounds a level index by a
+logarithmic ratio, bounds log(2q₀³) linearly in log x, and combines several parameter
+inequalities into product estimates. Warning: in the first product estimate,
+upperScaleNN states 0 ≤ iN, not an upper bound. In the second, hDerivNe4 states
+0 ≤ fiberCard. It involves no derivative and no disequality.
 -/
 
 module
@@ -20,7 +23,7 @@ open ZeroEstimates ZeroEstimates.Field AuxiliaryTheory AuxiliaryTheory.PrimeCoor
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 theorem inv_sqrt_product_bounds {x a η ℓ : ℝ} {N₁ m₁ : ℕ} (hx : 1 ≤ x) (ha : 0 ≤ a) (hN : x ^ (2 * (a + 30)) ≤ N₁)
-    (hm : (m₁ : ℝ) ≤ ℓ * x ^ (a + 30) + 1) (hℓ : 1 ≤ ℓ) (hProductEqLogP : (N₁ : ℝ) * m₁ * η = ℓ) :
+    (hm : (m₁ : ℝ) ≤ ℓ * x ^ (a + 30) + 1) (hℓ : 1 ≤ ℓ) (hProductEqEll : (N₁ : ℝ) * m₁ * η = ℓ) :
     (Real.sqrt N₁)⁻¹ * (Real.sqrt (N₁ * η))⁻¹ ≤ Real.sqrt 2 * x ^ (-(a + 30) / 2) ∧ (Real.sqrt N₁)⁻¹ ≤ 1 := by
   have hx0 : 0 ≤ x := by linarith
   set u := x ^ (a + 30) with hu
@@ -33,14 +36,14 @@ theorem inv_sqrt_product_bounds {x a η ℓ : ℝ} {N₁ m₁ : ℕ} (hx : 1 ≤
   have hN1 : (1 : ℝ) ≤ N₁ := le_trans (by nlinarith) hN'
   have hm0 : (0 : ℝ) < m₁ := by
     rcases Nat.eq_zero_or_pos m₁ with h | h
-    · rw [h] at hProductEqLogP
-      simp at hProductEqLogP
+    · rw [h] at hProductEqEll
+      simp at hProductEqEll
       linarith
     · exact_mod_cast h
   have hInvLe : 1 / (2 * u) ≤ N₁ * η := by
     have h1 : (N₁ : ℝ) * η = ℓ / m₁ := by
       rw [eq_div_iff hm0.ne']
-      linarith [hProductEqLogP]
+      linarith [hProductEqEll]
     rw [h1, div_le_div_iff₀ (by positivity) hm0]
     nlinarith
   have hHalfULe : u / 2 ≤ N₁ * (N₁ * η) := by
@@ -79,7 +82,7 @@ theorem index_succ_le_log_ratio (E : ZeroDensityData2 L) {a₀ q₀ : ℝ} (hβ 
   push_cast at this
   linarith
 
-theorem log_two_mul_cube_le {x e q₀ : ℝ} (hx : 1 ≤ x) (hOneLeQ4 : 1 ≤ q₀) (hq : q₀ ≤ 2 * x ^ e) :
+theorem log_two_mul_cube_le {x e q₀ : ℝ} (hx : 1 ≤ x) (hOneLeQZero : 1 ≤ q₀) (hq : q₀ ≤ 2 * x ^ e) :
     Real.log (2 * q₀ ^ 3) ≤ 3 + 3 * e * Real.log x := by
   have hx0 : 0 < x := by linarith
   have h1 : Real.log q₀ ≤ Real.log 2 + e * Real.log x := by
@@ -97,9 +100,9 @@ theorem scaled_product_le_of_factor_bounds {iN cN Sf Pm d J sF L₀ Λ F X s aux
     iN * (Sf * (cN * Pm)) ≤ scaledWeightPerPrime * B := by
   have hF0 : 0 ≤ F := hNonzeroAux2.trans hsF
   have hXNonneg : 0 ≤ X := hF0.trans hF
-  have hWidthLower3 : 0 ≤ scaledWeightPerPrime := hs0.trans hs
+  have hScaledWeightNonneg : 0 ≤ scaledWeightPerPrime := hs0.trans hs
   have hConstNonneg2 : 0 ≤ auxBound4 := hAuxNonneg.trans hAuxLe
-  have hWeightNonneg : 0 ≤ ratioBound2 := le_trans (mul_nonneg upperScaleNN (inv_nonneg.2 hCNPos.le)) hQ
+  have hRatioBoundNonneg : 0 ≤ ratioBound2 := le_trans (mul_nonneg upperScaleNN (inv_nonneg.2 hCNPos.le)) hQ
   have hP0 : 0 ≤ Pm := by rw [hPmFactor]; exact mul_nonneg (mul_nonneg hF0 hs0) hAuxNonneg
   have h1 : iN * (Sf * (cN * Pm)) ≤ iN * (d * J * sF * (cN * Pm)) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hSfLe (mul_nonneg hCNPos.le hP0)) upperScaleNN
@@ -109,41 +112,41 @@ theorem scaled_product_le_of_factor_bounds {iN cN Sf Pm d J sF L₀ Λ F X s aux
   have h3 : sF * Pm ≤ X ^ 2 * scaledWeightPerPrime * auxBound4 := by
     rw [hPmFactor]
     have h4 : F * s * auxFactor ≤ F * scaledWeightPerPrime * auxBound4 :=
-      mul_le_mul (mul_le_mul_of_nonneg_left hs hF0) hAuxLe hAuxNonneg (mul_nonneg hF0 hWidthLower3)
+      mul_le_mul (mul_le_mul_of_nonneg_left hs hF0) hAuxLe hAuxNonneg (mul_nonneg hF0 hScaledWeightNonneg)
     have h5 : sF * (F * s * auxFactor) ≤ F * (F * scaledWeightPerPrime * auxBound4) :=
       mul_le_mul hsF h4 (mul_nonneg (mul_nonneg hF0 hs0) hAuxNonneg) hF0
     have hFMulLe : F * (F * scaledWeightPerPrime * auxBound4) ≤ X * (X * scaledWeightPerPrime * auxBound4) :=
-      mul_le_mul hF (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hF hWidthLower3) hConstNonneg2)
-        (mul_nonneg (mul_nonneg hF0 hWidthLower3) hConstNonneg2) hXNonneg
+      mul_le_mul hF (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hF hScaledWeightNonneg) hConstNonneg2)
+        (mul_nonneg (mul_nonneg hF0 hScaledWeightNonneg) hConstNonneg2) hXNonneg
     nlinarith
   have h7 : (iN * cN⁻¹) * (d * L₀ * (sF * Pm)) ≤ ratioBound2 * (d * Λ * (X ^ 2 * scaledWeightPerPrime * auxBound4)) :=
     mul_le_mul hQ (mul_le_mul (mul_le_mul_of_nonneg_left hLZeroLeLambda hd) h3 (mul_nonneg hNonzeroAux2 hP0)
-      (mul_nonneg hd (hLZeroAux.trans hLZeroLeLambda))) (mul_nonneg (mul_nonneg hd hLZeroAux) (mul_nonneg hNonzeroAux2 hP0)) hWeightNonneg
+      (mul_nonneg hd (hLZeroAux.trans hLZeroLeLambda))) (mul_nonneg (mul_nonneg hd hLZeroAux) (mul_nonneg hNonzeroAux2 hP0)) hRatioBoundNonneg
   have hReassoc : ratioBound2 * (d * Λ * (X ^ 2 * scaledWeightPerPrime * auxBound4)) = scaledWeightPerPrime * (X ^ 2 * auxBound4 * d * Λ * ratioBound2) := by ring
   calc iN * (Sf * (cN * Pm)) ≤ (iN * cN⁻¹) * (d * L₀ * (sF * Pm)) := h1.trans h2.le
     _ ≤ scaledWeightPerPrime * (X ^ 2 * auxBound4 * d * Λ * ratioBound2) := h7.trans hReassoc.le
-    _ ≤ scaledWeightPerPrime * B := mul_le_mul_of_nonneg_left hfin hWidthLower3
+    _ ≤ scaledWeightPerPrime * B := mul_le_mul_of_nonneg_left hfin hScaledWeightNonneg
 
-theorem scaled_product_le {iN fiberCard d index7 T Z y Pm F X s auxFactor auxBound4 scaledWeightPerPrime B : ℝ} (hInvSqrtNonneg : 0 ≤ iN) (upperScaleNN : iN ≤ 1) (hDerivNe4 : 0 ≤ fiberCard)
-    (hFiberCardLeZ : fiberCard ≤ Z) (hd : 0 ≤ d) (hENonneg2 : 0 ≤ index7) (hClosureLeZ : index7 ≤ Z) (hOneLeZ : 1 ≤ Z) (hT : Z ^ 3 ≤ T) (hy : Z⁻¹ ≤ y)
+theorem scaled_product_le {iN fiberCard d indexFactor T Z y Pm F X s auxFactor auxBound4 scaledWeightPerPrime B : ℝ} (hInvSqrtNonneg : 0 ≤ iN) (upperScaleNN : iN ≤ 1) (hDerivNe4 : 0 ≤ fiberCard)
+    (hFiberCardLeZ : fiberCard ≤ Z) (hd : 0 ≤ d) (hENonneg2 : 0 ≤ indexFactor) (hIndexLeZ : indexFactor ≤ Z) (hOneLeZ : 1 ≤ Z) (hT : Z ^ 3 ≤ T) (hy : Z⁻¹ ≤ y)
     (hPmFactor : Pm = F * s * auxFactor) (hF0 : 0 ≤ F) (hF : F ≤ X) (hs0 : 0 ≤ s) (hs : s ≤ scaledWeightPerPrime) (hAuxNonneg : 0 ≤ auxFactor)
     (hAuxLe : auxFactor ≤ auxBound4) (hfin : X * auxBound4 * d * y ≤ B) :
-    iN * (fiberCard * (d * (index7 * (T⁻¹ * Pm)))) ≤ scaledWeightPerPrime * B := by
+    iN * (fiberCard * (d * (indexFactor * (T⁻¹ * Pm)))) ≤ scaledWeightPerPrime * B := by
   have hZPos : 0 < Z := by linarith
   have hTPos : 0 < T := lt_of_lt_of_le (by positivity) hT
-  have hWidthLower3 : 0 ≤ scaledWeightPerPrime := hs0.trans hs
+  have hScaledWeightNonneg : 0 ≤ scaledWeightPerPrime := hs0.trans hs
   have hConstNonneg2 : 0 ≤ auxBound4 := hAuxNonneg.trans hAuxLe
   have hP0 : 0 ≤ Pm := by rw [hPmFactor]; exact mul_nonneg (mul_nonneg hF0 hs0) hAuxNonneg
   have hPmFactor : Pm ≤ X * scaledWeightPerPrime * auxBound4 := by
     rw [hPmFactor]
-    exact mul_le_mul (mul_le_mul hF hs hs0 (hF0.trans hF)) hAuxLe hAuxNonneg (mul_nonneg (hF0.trans hF) hWidthLower3)
+    exact mul_le_mul (mul_le_mul hF hs hs0 (hF0.trans hF)) hAuxLe hAuxNonneg (mul_nonneg (hF0.trans hF) hScaledWeightNonneg)
   have hZT : Z * Z * T⁻¹ ≤ Z⁻¹ := by
     rw [← div_eq_mul_inv, div_le_iff₀ hTPos, inv_mul_eq_div, le_div_iff₀ hZPos]
     nlinarith
   have hy0 : 0 ≤ y := le_trans (inv_nonneg.2 hZPos.le) hy
   have hTInvNonneg : 0 ≤ T⁻¹ := inv_nonneg.2 hTPos.le
-  have h1 : iN * (fiberCard * (d * (index7 * (T⁻¹ * Pm)))) ≤ 1 * (Z * (d * (Z * (T⁻¹ * Pm)))) :=
-    mul_le_mul upperScaleNN (mul_le_mul hFiberCardLeZ (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hClosureLeZ
+  have h1 : iN * (fiberCard * (d * (indexFactor * (T⁻¹ * Pm)))) ≤ 1 * (Z * (d * (Z * (T⁻¹ * Pm)))) :=
+    mul_le_mul upperScaleNN (mul_le_mul hFiberCardLeZ (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hIndexLeZ
       (mul_nonneg hTInvNonneg hP0)) hd) (mul_nonneg hd (mul_nonneg hENonneg2 (mul_nonneg hTInvNonneg hP0))) hZPos.le)
       (mul_nonneg hDerivNe4 (mul_nonneg hd (mul_nonneg hENonneg2 (mul_nonneg hTInvNonneg hP0)))) zero_le_one
   have h2 : 1 * (Z * (d * (Z * (T⁻¹ * Pm)))) = (Z * Z * T⁻¹) * (d * Pm) := by ring
@@ -154,7 +157,7 @@ theorem scaled_product_le {iN fiberCard d index7 T Z y Pm F X s auxFactor auxBou
     _ = _ := h2
     _ ≤ _ := h3
     _ = _ := h4
-    _ ≤ scaledWeightPerPrime * B := mul_le_mul_of_nonneg_left hfin hWidthLower3
+    _ ≤ scaledWeightPerPrime * B := mul_le_mul_of_nonneg_left hfin hScaledWeightNonneg
 
 end ZetaTheory.LocalCoverAssembly.HeightLogEstimates
 
