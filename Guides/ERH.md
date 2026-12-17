@@ -132,7 +132,7 @@ Write $\Phi(\varepsilon)=\sum_{q\in\mathcal Q}q^{-(1+\varepsilon)}$ and $n=[L:\m
 
 The [first](../Edition/P/ZeroEstimates/S/SplitPrimeDirichletAsymptotics.lean#L112-L114) gives $|n\Phi(\varepsilon)-\log(1/\varepsilon)|\le K$ for small $\varepsilon>0$. The [second](../Edition/P/ZeroEstimates/L/LogWeightedPrimeSeriesNearOne.lean#L58-L59) bounds $\sum_p(\log p)p^{-(1+\varepsilon)}\le C/\varepsilon$.
 
-Set $M=e^{3n+2\max(K,0)}$, $a=1/(MeCA)$ and $B=C/a+1$. At $\varepsilon=a/\log x$, the first input applied at $\varepsilon$ and $M\varepsilon$ gives $\Phi(\varepsilon)-\Phi(M\varepsilon)\ge3$, because $\log M-2K\ge 3n$.
+Set $M=e^{3n+2\max(K,0)}$, $a=1/(MeCA)$ and $B=C/a+1$ ([lines 38-45](../Edition/P/ZeroEstimates/S/SplitPrimesLogDensityAndDyadicBound.lean#L38-L45)). At $\varepsilon=a/\log x$, the first input applied at $\varepsilon$ and $M\varepsilon$ gives $\Phi(\varepsilon)-\Phi(M\varepsilon)\ge3$, because $\log M-2K\ge 3n$ ([lines 53-70](../Edition/P/ZeroEstimates/S/SplitPrimesLogDensityAndDyadicBound.lean#L53-L70)).
 
 A [pointwise bound](../Edition/P/ZeroEstimates/S/SplitPrimeReciprocalWindow.lean#L27-L31) bounds that difference from above by the window sum over $x^A\le q\le x^B$ and two tails. Write $S(t)=\sum_p (\log p)p^{-(1+t)}$. The first tail is bounded by $M\varepsilon e S(1/(A\log x))\le M a e C A=1$. The second is bounded by $S(\varepsilon)/(B\log x)\le C/(aB)\le1$. The window sum is therefore at least $1$.
 
@@ -244,15 +244,22 @@ For integral support data $E$ with [matrix height bound $H$](../Edition/P/Auxili
 
 Its construction is [`evaluationDegreeBound_of_le`](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L51-L74) (`P.M64505`), assembled at $C=2000$ in [`degree_estimates_with_constant_2000`](../Edition/P/ZeroEstimates/U/UniformAuxiliaryDegreeEstimates.lean#L22-L27). It needs only $C\ge920$.
 
-The proof takes the first component of the disjoint prime evaluation bound at constant $200$, with trivial local point data and empty prime families. The adjusted degrees then reduce to plain degrees.
+The proof takes the first component of the disjoint prime evaluation bound at constant $200$, with trivial local point data and empty prime families. The adjusted degrees then reduce to plain degrees ([lines 53-56](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L53-L56)).
 
 It also takes the [product section lower bound](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L38-L49). The adjusted degree of the product of sections at twice $\mathrm{degree2}$ is at least the sum of the negative adjusted section degrees minus $360\,\mathrm{degree2}^2(2\log(2H\,\mathrm{degree2}))$.
 
-That bound comes from a section degree lower bound cited by statement. A [logarithm comparison](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L26-L32) absorbs the doubled radius. The case $\mathrm{degree2}=0$ is separate.
+That bound comes from the section degree lower bound traced below, at level $e=2\,\mathrm{degree2}$. A [logarithm comparison](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L26-L32) absorbs the doubled radius. The case $\mathrm{degree2}=0$ is separate ([lines 42-44](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L42-L44)).
 
-The height $\mathrm{ht}\,p$ is nonnegative, so the term $\mathrm{ht}\,p$ times the squared norm can be dropped in the direction needed. Also $\log(2\,\mathrm{degree2})\le\log(2H\,\mathrm{degree2})$ once $\mathrm{degree2}$ and $H$ are at least $1$.
+The height $\mathrm{ht}\,p$ is nonnegative, so the term $\mathrm{ht}\,p$ times the squared norm can be dropped in the direction needed ([lines 59-60](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L59-L60)). Also $\log(2\,\mathrm{degree2})\le\log(2H\,\mathrm{degree2})$ once $\mathrm{degree2}$ and $H$ are at least $1$ ([lines 34-36](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L34-L36), [lines 64-66](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L64-L66)).
 
-The two error allowances then sum to $720+200=920$ times $\mathrm{degree2}^2\log(2H\,\mathrm{degree2})$, and $C\ge920$ closes the goal. The disjoint prime bound and the section degree lower bound are cited by statement only.
+The two error allowances then sum to $720+200=920$ times $\mathrm{degree2}^2\log(2H\,\mathrm{degree2})$, and $C\ge920$ closes the goal ([lines 67-74](../Edition/P/ZeroEstimates/P/ProductSectionEvaluationBounds.lean#L67-L74)). The disjoint prime bound is cited by statement only.
+
+The section degree lower bound is [`adjustedDegree_sections_large_degree`](../Edition/P/Auxiliary/J/JointJetDegreeLowerBounds.lean#L88-L109) (`P.M40518 82–103`). For $e\ge2\,\mathrm{degree2}$ it bounds the adjusted degree of the product sections at level $e$ below by $\sum_v-\deg_\nu(z_v)-90e^2\log(2He)$, where $\deg_\nu$ is the adjusted degree of a section filtration.
+
+1. **Sections as a preimage.** The product sections at level $e$ are the preimage of the jet lattice $\Lambda$ under the jet matrix ([lines 53-54](../Edition/P/Auxiliary/J/JointJetDegreeLowerBounds.lean#L53-L54)). That matrix has $e$ columns and $2\,\mathrm{degree2}$ rows, and its entries are at most $(2H)^{e-1}$. The adjusted degree of $\Lambda$ is $\sum_v-\deg_\nu(z_v)$.
+2. **The preimage inequality.** The [adjusted degree inequality for a matrix preimage](../Edition/P/Auxiliary/M/MatrixGraphSubobjectDegree.lean#L104-L107) bounds the degree of the preimage below by the degree of $\Lambda$, minus the degree of the image of the block sum of the whole space and $\Lambda$ under the binomial row factor, minus a size cost for those dimensions and that entry bound ([lines 75-86](../Edition/P/Auxiliary/J/JointJetDegreeLowerBounds.lean#L75-L86)). No prime defects are used here.
+3. **The size cost.** [`tower_error_le`](../Edition/P/Auxiliary/J/JointJetDegreeLowerBounds.lean#L19-L46) (`P.M40518 13–40`) bounds that cost by $90m^2\log(2Hm)$ whenever $e\le3m$, $\mathrm{degree2}\le m$ and $m,H\ge1$. With $L=\log(2Hm)$, the entry term is $2\,\mathrm{degree2}(e-1)\log(2H)\le6m^2L$ ([lines 40-41](../Edition/P/Auxiliary/J/JointJetDegreeLowerBounds.lean#L40-L41)). The dimension $n=e+4\,\mathrm{degree2}$ is at most $7m$, and $\log(2n)\le4L$, so three times $n\log(2n)$ is at most $84mL\le84m^2L$ ([lines 27-44](../Edition/P/Auxiliary/J/JointJetDegreeLowerBounds.lean#L27-L44)).
+4. **Large degree.** For $e\ge2\,\mathrm{degree2}$ the jet matrix maps onto the whole space, so the image term is everything and has adjusted degree $0$ ([lines 102-105](../Edition/P/Auxiliary/J/JointJetDegreeLowerBounds.lean#L102-L105)). The previous two steps at $m=e$ then give the bound ([lines 106-109](../Edition/P/Auxiliary/J/JointJetDegreeLowerBounds.lean#L106-L109)). If $\mathrm{degree2}=0$ there are no jet rows, so $\Lambda$ and the sections are the whole space, both degrees are $0$ and the error term is nonnegative ([lines 90-101](../Edition/P/Auxiliary/J/JointJetDegreeLowerBounds.lean#L90-L101)).
 
 `P.M66326:24-30` uses fields 1, 2, 3 and 5 to obtain the extension $H$ (`P.M05540:15-38`). For any real $c_0$, `P.M94723:23-64` takes twelve bounds $b_i$ and an integer $m_0$ and sets
 
@@ -314,7 +321,7 @@ Write $V$ for that volume times $2$ raised to the real dimension of the mixed em
 
 For a nonzero ideal $\mathfrak a$ of norm $N$, a library Minkowski result is applied to $\mathfrak a$ as a fractional ideal. The radius at every infinite place is $t=(\lambda N)^{1/d}$ ([lines 34-44](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L34-L44)).
 
-The volume condition is checked by rewriting with the volume formula for the convex body. The rewrites also use the Minkowski bound and the volume of the fundamental domain of the fractional ideal.
+The volume condition is checked by rewriting with the volume formula for the convex body. The rewrites also use the Minkowski bound and the volume of the fundamental domain of the fractional ideal ([lines 45-51](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L45-L51)).
 
 After the rewrites, the remaining inequality follows from two facts. The convex body factor is at least $1$, and $t^d=\lambda N$ ([lines 39-60](../Edition/P/ZeroEstimates/S/SmallIdealGeneratorsAndRepresentatives.lean#L39-L60)).
 
@@ -390,11 +397,11 @@ Another of the twelve is the house comparison, the `house` field ([`houseCoordCo
 
 The house of $a$ is at most $\lambda$ times the sum of those absolute coordinates.
 
-Its threshold is [`exists_houseCoordComparable`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L36-L61) (`P.M72526:30-55`). For each $\tau$, [`exists_basis_coord_le_mul_house`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L22-L23) gives a constant $c_\tau\ge0$ bounding the absolute value of every coordinate by $c_\tau$ times the house. Set $K_\tau$ to $c_\tau$ plus the sum of the houses of the twisted basis elements.
+Its threshold is [`exists_houseCoordComparable`](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L36-L61) (`P.M72526:30-55`). For each $\tau$, [`exists_basis_coord_le_mul_house`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L22-L23) gives a constant $c_\tau\ge0$ bounding the absolute value of every coordinate by $c_\tau$ times the house. Set $K_\tau$ to $c_\tau$ plus the sum of the houses of the twisted basis elements ([lines 38-39](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L38-L39)).
 
-The threshold is $\sum_\tau K_\tau$. Every $\lambda$ at or above it is at least each $K_\tau$, since all terms are nonnegative. So $\lambda$ is at least each $c_\tau$, which gives the coordinate bound. It is also at least the house of each twisted basis element.
+The threshold is $\sum_\tau K_\tau$. Every $\lambda$ at or above it is at least each $K_\tau$, since all terms are nonnegative ([lines 40-44](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L40-L44)). So $\lambda$ is at least each $c_\tau$, which gives the coordinate bound ([lines 45-46](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L45-L46)). It is also at least the house of each twisted basis element ([lines 47-49](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L47-L49)).
 
-For the reverse bound, [`house_basis_equivFun_symm_le`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L81-L82) applied to the coordinate vector of $a$ bounds the house of $a$ by $\sum_j |a_j|\,\mathrm{house}(b_j)$, where $a=\sum_j a_j b_j$ in the twisted basis. Replacing each basis house by $\lambda$ gives the stated bound.
+For the reverse bound, [`house_basis_equivFun_symm_le`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L81-L82) applied to the coordinate vector of $a$ bounds the house of $a$ by $\sum_j |a_j|\,\mathrm{house}(b_j)$, where $a=\sum_j a_j b_j$ in the twisted basis. Replacing each basis house by $\lambda$ gives the stated bound ([lines 50-61](../Edition/P/ZeroEstimates/G/GaloisConjugateBounds.lean#L50-L61)).
 
 The first basis lemma is [`exists_basis_coord_le_mul_house`](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L22-L60) (`P.M43925`). A library bound controls the coordinates of an algebraic integer in the integral basis reindexed by the complex embeddings by a constant $c_0$ times its house ([lines 27-30](../Edition/P/ZeroEstimates/I/IntegralBasisHouseBounds.lean#L27-L30)).
 
@@ -429,13 +436,13 @@ $\mathrm{score}(S')-\lambda-\lambda R\log(2R/\delta)^2\le\mathrm{score}(S'\boxpl
 
 Its threshold is [`exists_auxCellBound`](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L24-L51) (`P.M92904`). The constant $C$ comes from [`exists_height_lower_bound`](../Edition/P/ZeroEstimates/I/IteratedTruncationHeightBound.lean#L251-L256), and $C$ itself is the threshold. Every $\lambda\ge C$ then works.
 
-Set $s=(B+3)/\kappa$. Since $\kappa\le1$, $s\ge3$, and $\kappa/(B+3)=1/s$. Grid boundedness of $S_0$ at scale $R$ also gives grid boundedness at scale $R+1$ ([lines 34-37](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L34-L37)).
+Set $s=(B+3)/\kappa$. Since $\kappa\le1$, $s\ge3$, and $\kappa/(B+3)=1/s$ ([lines 28-33](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L28-L33)). Grid boundedness of $S_0$ at scale $R$ also gives grid boundedness at scale $R+1$ ([lines 34-37](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L34-L37)).
 
 Apply [`exists_penalized_approx_minimizer`](../Edition/P/ZeroEstimates/P/PenalizedApproximateMinimizer.lean#L17-L19) to the finite basic points that are grid bounded at scales $\delta$ and $R+1$ and supported on a set disjoint from $I'$. The integrated score is nonnegative there, and $S_0$ is a member with score at most $B$.
 
 The minimizer is the required $S'$. It has score at most $B+1$ and satisfies $s\,\mathrm{dist}(S',S_0)\le B+1$. Since $B+1<B+3=\kappa s$ and $s>0$, cancelling $s$ gives $\mathrm{dist}(S',S_0)\le\kappa$ ([lines 43-46](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L43-L46)).
 
-It also satisfies $\mathrm{score}(S')-1-s\,\mathrm{dist}(u,S')\le\mathrm{score}(u)$ for every $u$ in that set. That is the minimality hypothesis of the height lower bound at this $s$, where $\delta\le1/s$ and the fixed projection bound is also $1/s$.
+It also satisfies $\mathrm{score}(S')-1-s\,\mathrm{dist}(u,S')\le\mathrm{score}(u)$ for every $u$ in that set. That is the minimality hypothesis of the height lower bound at this $s$, where $\delta\le1/s$ and the fixed projection bound is also $1/s$ ([lines 47-48](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L47-L48)).
 
 The height lower bound gives $\mathrm{score}(S')-C-CR\log(2R/\delta)^2\le\mathrm{score}(S'\boxplus_2 x)$. Replacing $C$ by $\lambda\ge C$ only lowers the left side, since $R\log(2R/\delta)^2\ge0$ ([lines 47-51](../Edition/P/ZeroEstimates/A/AuxCellBoundConstant.lean#L47-L51)).
 
@@ -458,9 +465,9 @@ The bound gives a point $y'$ and a finite set $J$ disjoint from $I_0$. The point
 
 For every local point data $\nu$, the adjusted degree of $y'$ is at most that of $y$, plus $\lambda R\log(2R/\delta)$, plus the distance from $y'$ to $y$ times the support weight of $\nu$ ([`supportWeight`](../Edition/P/ZeroEstimates/B/BoxEstimateHypotheses.lean#L115)).
 
-Its threshold is [`exists_thresholdProjectionBound`](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L101-L120) (`P.M08187`). Write $a=8d^2$, where $d$ is the basis size. The witness is $2a+3+K$.
+Its threshold is [`exists_thresholdProjectionBound`](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L101-L120) (`P.M08187`). Write $a=8d^2$, where $d$ is the basis size ([line 109](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L109)). The witness is $2a+3+K$ ([line 120](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L120)).
 
-Here $K$ combines the maximum of zero and the box defect threshold, scaled by $(a+1)M$, with $|c_0|/\log 2$. The factor $M$ is $1+\log(8(a+1))/\log 2$, and $c_0$ comes from the polar correction below.
+Here $K$ combines the maximum of zero and the box defect threshold, scaled by $(a+1)M$, with $|c_0|/\log 2$. The factor $M$ is $1+\log(8(a+1))/\log 2$, and $c_0$ comes from the polar correction below ([lines 111-119](../Edition/P/ZeroEstimates/A/AdjustedHeightSupportLemmas.lean#L111-L119)).
 
 The correction is a finite basic point $\varphi$ supported on $J$, with mean zero. It is bounded by $a$ times the fixed projection norm of $y$. The sum $y\boxplus_2\varphi$ lies in the fixed polar, so its fixed projection is zero. The score of $\varphi$ is at most $c_0$ times that projection norm ([`exists_polar_correction`](../Edition/P/ZeroEstimates/D/DisjointSupportPolarCompensation.lean#L152-L155), `P.M49982`).
 
@@ -599,7 +606,7 @@ Its threshold is [`exists_discretizeHeightBound`](../Edition/P/ZeroEstimates/L/L
 
 The extension filtration identifies the two truncated discretizations. Finiteness on the extended side matches finiteness on the rational side, and the integrated score equals the rational degree $D$ ([lines 80-87](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L80-L87)). The norms also match ([lines 90-91](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L90-L91)).
 
-The degree discretization estimate traced above then gives finiteness and $D\le2000(\mathrm{norm2}(A.F\,x)+\delta)$. Rewriting the score and the norm, and using $\lambda\ge2000$ with $\mathrm{norm2}(A.F\,x)+\delta\ge0$, gives the bound.
+The degree discretization estimate traced above then gives finiteness and $D\le2000(\mathrm{norm2}(A.F\,x)+\delta)$. Rewriting the score and the norm, and using $\lambda\ge2000$ with $\mathrm{norm2}(A.F\,x)+\delta\ge0$, gives the bound ([lines 96-100](../Edition/P/ZeroEstimates/L/LocalExpansionTransferLemmas.lean#L96-L100)).
 
 The assembly takes this threshold as one of the twelve bounds ([line 29](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L29)) and fills `scaledPartitionFamily` from it ([line 58](../Edition/P/ZeroEstimates/B/BoxEstimatesAssembly.lean#L58)).
 
@@ -698,9 +705,9 @@ Its construction is [`cap_estimates_of_band_approximant`](../Edition/P/ZeroEstim
 
 The proof first takes a threshold $c_2\ge10$ from [`exists_cap_threshold_bound`](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L53-L61) (`P.M25603:47-55`). Component data from the band approximants then gives $c_F\ge c_2$ ([`exists_component_data_of_band`](../Edition/P/ZeroEstimates/C/ComponentDataFromBandApproximants.lean#L23)).
 
-The cap threshold at $(c_2,c_F)$ gives $c_1$. The component data at $c_F$ gives $c_3$. The exponent in the predicate is $\max(c_1,c_3)$, so both inputs apply at once.
+The cap threshold at $(c_2,c_F)$ gives $c_1$. The component data at $c_F$ gives $c_3$. The exponent in the predicate is $\max(c_1,c_3)$, so both inputs apply at once ([lines 126-128](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L126-L128)).
 
-For data satisfying the cap input conditions at that exponent, the component data gives a prime stage context $U$. The cap threshold gives the local bound at every selected prime for that same $U$.
+For data satisfying the cap input conditions at that exponent, the component data gives a prime stage context $U$. The cap threshold gives the local bound at every selected prime for that same $U$ ([lines 131-134](../Edition/P/ZeroEstimates/S/SphereCapEstimates.lean#L131-L134)).
 
 The conclusion packages the fields of $U$. These are the auxiliary variable $Z$ and its joint uniformity with the entire family of pairs $(X_\alpha,V_\alpha)$, the base point in the fixed polar with its invariance, norm and path approximation bounds, and the local bound at each prime. The component data lemma is used here by statement. The cap threshold is derived as follows.
 
@@ -1033,9 +1040,9 @@ The inner integral is therefore $\text{bump}(\xi)e^{2\pi iT\xi}\int_0^\infty G(t
 
 The convolution side uses dominated convergence ([`tendsto_conv_dampedIndicator_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L46-L67)). Its dominator is $(|G(0)|+L|T|+L|u|)\lVert\text{kernel}(u)\rVert$. That dominator is integrable from the kernel facts. Pointwise convergence is continuity of the damped extension in $\sigma$.
 
-The Fourier side also uses dominated convergence ([`tendsto_bump_fourier_laplace_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L69-L114)). The bump has compact support. So $F$ only needs a bound on the compact set of points $\sigma+2\pi i\xi$ with $0\le\sigma\le1$ and $\xi$ in the closure of the nonzero set of the bump (`tsupport`). Continuity of $F$ on the closed half-plane gives the bound.
+The Fourier side also uses dominated convergence ([`tendsto_bump_fourier_laplace_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L69-L114)). The bump has compact support. So $F$ only needs a bound on the compact set of points $\sigma+2\pi i\xi$ with $0\le\sigma\le1$ and $\xi$ in the closure of the nonzero set of the bump (`tsupport`). Continuity of $F$ on the closed half-plane gives the bound ([lines 74-80](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L74-L80)).
 
-The dominator is a constant multiple of $\lVert\text{bump}\rVert$, integrable since the bump is Schwartz. Pointwise convergence is continuity of $F$ at $2\pi i\xi$ from inside the half-plane.
+The dominator is a constant multiple of $\lVert\text{bump}\rVert$, integrable since the bump is Schwartz ([lines 83-84](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L83-L84), [lines 90-101](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L90-L101)). Pointwise convergence is continuity of $F$ at $2\pi i\xi$ from inside the half-plane ([lines 102-114](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L102-L114)).
 
 The limit in $T$ is [`tendsto_bump_fourier_atTop_zero`](../Edition/P/ZeroEstimates/B/BoundaryLaplaceFourierConvolutionLimit.lean#L128-L140). It is the Riemann-Lebesgue lemma in the form `Real.tendsto_integral_exp_smul_cocompact`, applied to $\xi\mapsto\text{bump}(\xi)F(2\pi i\xi)$. Composing with $T\mapsto -T$ sends $T\to\infty$ into the cocompact filter, the filter of complements of compact sets. A short rewriting step matches the Fourier character with the factor $e^{2\pi iT\xi}$.
 
