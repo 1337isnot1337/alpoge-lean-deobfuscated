@@ -78,8 +78,8 @@ theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (hEmbedding
       refine List.prod_ne_zero fun h0 => ?_
       obtain ⟨p, hp, hp0⟩ := List.mem_map.1 h0
       exact val_ne_zero_of_transcendental hEmbeddings ht₀ (hPs p hp) hp0⟩
-    obtain ⟨t, hSolution, hProdValZero⟩ := hno _ hnz
-    rw [val_prod C] at hProdValZero
+    obtain ⟨t, hSolution, hProdValNeZero⟩ := hno _ hnz
+    rw [val_prod C] at hProdValNeZero
     refine ⟨prepend t x, fun i hi => ?_⟩
     cases hd : decode (α := SearchProcedure2 ⊕ SearchProcedure2 ⊕ Unit) i with
     | none =>
@@ -106,7 +106,7 @@ theorem exists_nontrivial_polynomial_vanishing (T : AuxiliaryInputs) (hEmbedding
       · by_cases hp : nz p
         · show HasAuxiliarySolution (if nz p then hCodeList p else []) _
           rw [ite_eq_left hp]
-          refine (hEvalEq p _).1 fun h0 => hProdValZero (List.prod_eq_zero (List.mem_map.2 ⟨p, ?_, h0⟩))
+          refine (hEvalEq p _).1 fun h0 => hProdValNeZero (List.prod_eq_zero (List.mem_map.2 ⟨p, ?_, h0⟩))
           exact List.mem_filter.2 ⟨List.mem_filterMap.2 ⟨i, List.mem_range.2 (Nat.lt_succ_of_le hi),
             by rw [hd]; rfl⟩, decide_eq_true hp⟩
         · show HasAuxiliarySolution (if nz p then hCodeList p else []) _
