@@ -1,7 +1,10 @@
 /- Reading edition
-Defines height and logarithmic inequalities for bounding exponents of vanishing
-exponential sums and specifies a constant depending on dimension, degree, and field
-degree.
+States, without proving, height-bound propositions for vanishing exponential sums and
+auxiliary estimates. These cover a ratio-height bound for a vanishing sum, a
+non-torsion height lower bound, integer-evaluation and coordinate height bounds, and a
+logarithmic inequality. It also defines a natural-number constant formula from two
+parameter functions together with `n`, `e`, and `d`. No theorem here shows that the
+constant bounds an exponent.
 -/
 
 module
@@ -22,9 +25,9 @@ def VanishingSumRatioHeightBound (A : ℕ → ℕ → ℕ → ℕ) : Prop :=
           2 * ((m : ℝ) ^ 2 + 2) * ∑ l, (formHeight2 ![c l] + formHeight2 ![β l]) +
             maxConstantUpTo A m d * (1 + Real.log |(discr K : ℝ)|)
 
-def NonTorsionHeightLowerBound (discBound2 : ℕ → ℕ) : Prop :=
+def NonTorsionHeightLowerBound (discBound : ℕ → ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (d : ℕ), Module.finrank ℚ K = d → ∀ γ : K, γ ≠ 0 →
-    (∀ m : ℕ, 0 < m → γ ^ m ≠ 1) → 1 ≤ (discBound2 d : ℝ) * formHeight2 ![γ]
+    (∀ m : ℕ, 0 < m → γ ^ m ≠ 1) → 1 ≤ (discBound d : ℝ) * formHeight2 ![γ]
 
 def IntegerEvalHeightBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (e : ℕ) (P : Polynomial K), P.natDegree ≤ e → ∀ k : ℤ,
@@ -37,7 +40,7 @@ def CoordinateFormHeightBound : Prop :=
 def LogarithmicInequalityBound : Prop :=
   ∀ u a b : ℝ, 0 ≤ u → 0 ≤ b → u ≤ a + b * Real.log (u + 1) → u ≤ 2 * a + b ^ 2
 
-def exponentialZeroBoundConstant (A : ℕ → ℕ → ℕ → ℕ) (discBound2 : ℕ → ℕ) (n e d : ℕ) : ℕ :=
-  2 * discBound2 d * (2 * (n ^ 2 + 2) * (n + 1 + n * e) + maxConstantUpTo A n d) + (discBound2 d * (2 * (n ^ 2 + 2) * n * e)) ^ 2
+def exponentialZeroBoundConstant (A : ℕ → ℕ → ℕ → ℕ) (discBound : ℕ → ℕ) (n e d : ℕ) : ℕ :=
+  2 * discBound d * (2 * (n ^ 2 + 2) * (n + 1 + n * e) + maxConstantUpTo A n d) + (discBound d * (2 * (n ^ 2 + 2) * n * e)) ^ 2
 
 end ArithmeticCore.Roth2.Subspace2
