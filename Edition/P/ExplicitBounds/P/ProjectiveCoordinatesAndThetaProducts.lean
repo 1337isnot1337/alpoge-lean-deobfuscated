@@ -1,7 +1,12 @@
 /- Reading edition
-Defines projective coordinate charts, multihomogeneous laws and theta parametrizations,
-proves coordinate uniqueness and descent, and shows that finite products preserve the
-theta conditions.
+Defines projective coordinate covers, multihomogeneous and subtraction laws, irreducible
+and Galois projective images, theta parametrizations, and theta uniformizations. Proves
+section value formulas, existence and uniqueness of projective coordinates up to a unit
+scalar, descent along a field map, and that geometric points meet every nonempty locally
+closed set. The product result repeats one projective lattice uniformization over a finite
+index set. Warning: the structure fields `vanishing4` and `prime4` state a derivative
+condition and a product splitting condition. Neither is a vanishing or primality
+statement.
 -/
 
 import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -397,8 +402,8 @@ theorem theta_finite_product (h : ProjectiveLatticeUniformization e Λ f) :
     linear_combination -hEval65
   · obtain ⟨C, c1, c2⟩ := h.exists_compact
     refine ⟨Set.pi Set.univ fun _ => C, isCompact_univ_pi fun _ => c1, fun z => ?_⟩
-    choose w hWSpec19 hNotMemRange using fun j => c2 (z j)
-    exact ⟨w, fun j _ => hWSpec19 j, fun j _ => hNotMemRange j⟩
+    choose w hWMemC hDiffMemLambda using fun j => c2 (z j)
+    exact ⟨w, fun j _ => hWMemC j, fun j _ => hDiffMemLambda j⟩
   · choose c y hy using fun j => h.alg (z j) n hn (hz j trivial)
     exact ⟨∏ j, c j, fun x => ∏ j, y j (x j), funext fun x => by
       simp [hy, Finset.prod_mul_distrib]⟩
