@@ -1,6 +1,10 @@
 /- Reading edition
-Constructs lifts of homogeneous Witt polynomials through a difference of Witt variables
-while preserving exact weight and a prescribed lower weight bound.
+Constructs lifts of homogeneous Witt polynomials through a difference of Witt
+variables while preserving exact weight and a prescribed lower weight bound.
+The name `mem_weightedDegGeOne` characterizes the weight lower bound for a
+general bound, including zero. The names `hQEstimate2` and `hQReal` are the
+defining equations for `normalForm` and `remainder`, not an estimate or a
+reality statement.
 -/
 
 module
