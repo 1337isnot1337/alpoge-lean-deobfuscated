@@ -1,7 +1,16 @@
 /- Reading edition
-Bounds sums of centred weights and their squares, compares scaled normalized weights with
-the germ correction, and integrates the pointwise square bound to control layer energy by
-the high-table gram plus an error budget.
+Proves sum, absolute-value, square, and affine-square identities and bounds for
+`ProjectiveLineShells.rho2`. Bounds `scaledTentWeight` and shows
+`ZeroEstimates.Cone.scaledNormalizedWeight` is at most `max 1 (scaledTentWeight …)`
+under the stated window and size hypotheses. Integrates
+`pointwise_square_sum_le_high` in `integrated_energy_le_high_gram` to bound the sum of
+`nodeEnergyBound` terms by `tableGram` of `highWeightTable` with itself plus
+`logPrimeErrorBound`. No germ object is defined in this module.
+Warnings: `toGerm_nonneg`, `toGerm_le_three_mul`, and `scaledWeight_le_max_one_germ`
+concern `scaledTentWeight`, not a germ. `abs_rho_le_half2` proves `|rho2 r i| ≤ r / 2`,
+not a bound by one half. `pointwise_square_sum_le_high` adds a sum of `rho2` squares
+to the high-table square sum. `integrated_energy_le_high_gram` adds the
+`logPrimeErrorBound` error term.
 -/
 
 module
@@ -159,7 +168,7 @@ theorem pointwise_square_sum_le_high (hp : 7 ≤ p) (L : LayerData p n) {N : Fin
   by_cases hh : μ ∈ highRange (L.a : ℝ)
   · have hScaledALeMu : 0.76 * (L.a : ℝ) ≤ μ := hh
     have hb1 : (L.b j μ : ℝ) ≤ 1 := by exact_mod_cast L.bLeOne j μ
-    have hEval13 := scaledWeight_le_max_one_germ hp hN L.a L.b j hμ (by nlinarith [mul_le_mul_of_nonneg_left hb1 ha])
+    have hEval := scaledWeight_le_max_one_germ hp hN L.a L.b j hμ (by nlinarith [mul_le_mul_of_nonneg_left hb1 ha])
     have hk : ∀ i : Fin (r + 1), (highWeightTable r L.a L.b L.c i j μ : ℝ) =
         scaledTentWeight L.a L.b j μ * ProjectiveLineShells.rho2 r i + 3 * L.a * ((L.c j μ : ℝ) + r * (L.b j μ : ℝ) / 2) := by
       intro i
@@ -173,16 +182,16 @@ theorem pointwise_square_sum_le_high (hp : 7 ≤ p) (L : LayerData p n) {N : Fin
     simp only [hk]
     rw [sum_affine_rho_sq_eq]
     have hg2 : (ZeroEstimates.Cone.scaledNormalizedWeight N (fun _ => L.a • L.b) j μ : ℝ) ^ 2 ≤ scaledTentWeight L.a L.b j μ ^ 2 + 1 := by
-      rcases le_max_iff.1 hEval13 with h1 | h1
+      rcases le_max_iff.1 hEval with h1 | h1
       · nlinarith
       · nlinarith [mul_le_mul h1 h1 hg0 (hg0.trans h1)]
     nlinarith [mul_le_mul_of_nonneg_right hg2 hS0]
   · obtain ⟨hb, hc⟩ := hhi j μ hh
-    have hEval13 := scaledWeight_le_max_one_germ hp hN L.a L.b j hμ (by rw [hb]; simp; linarith)
+    have hEval := scaledWeight_le_max_one_germ hp hN L.a L.b j hμ (by rw [hb]; simp; linarith)
     have hWeightZero : scaledTentWeight L.a L.b j μ = 0 := le_antisymm (by rw [hb] at hWeightUpper; simpa using hWeightUpper) hWeightNonneg
-    rw [hWeightZero] at hEval13
+    rw [hWeightZero] at hEval
     have hg1 : (ZeroEstimates.Cone.scaledNormalizedWeight N (fun _ => L.a • L.b) j μ : ℝ) ≤ 1 := by
-      simpa using hEval13
+      simpa using hEval
     have hG : 0 ≤ ∑ i : Fin (r + 1), (highWeightTable r L.a L.b L.c i j μ : ℝ) ^ 2 :=
       Finset.sum_nonneg fun i _ => sq_nonneg _
     rw [hb, hc]
