@@ -1,6 +1,8 @@
 /- Reading edition
-Defines weighted prime relations and accumulated lattice expression defects, then states
-degree, exceptional prime, reduction distance and Gaussian filtration estimates.
+Defines a prime weighted shifted relation, a total join defect summed over primes, atom
+counting and summing for lattice expressions, and a recursive expression defect. It then
+defines, but does not prove, shifted relation, degree, exceptional prime, reduction
+distance, and Gaussian filtration estimate statements, together with their conjunction.
 -/
 
 import P.Auxiliary.P.PrimeReductionFiltrationLimits
@@ -51,8 +53,8 @@ def ShiftedRelationRange : Prop := ∀ (A : ArithmeticModel) (m : ℕ) (φ : ℝ
   0 ≤ shiftedRelation A m φ U U' ∧ shiftedRelation A m φ U U' ≤ Real.log m * φ * rel U U'
 
 def ShiftedRelationTriangle : Prop :=
-  ∀ (A : ArithmeticModel) (m : ℕ) (φ : ℝ) (U U' targetSteps : A.M.Sub Unit), 0 ≤ φ →
-    shiftedRelation A m φ U targetSteps ≤ shiftedRelation A m φ U U' + shiftedRelation A m φ U' targetSteps
+  ∀ (A : ArithmeticModel) (m : ℕ) (φ : ℝ) (U U' U3 : A.M.Sub Unit), 0 ≤ φ →
+    shiftedRelation A m φ U U3 ≤ shiftedRelation A m φ U U' + shiftedRelation A m φ U' U3
 
 def JoinDefectDegreeBounds : Prop :=
   ∀ (A : ArithmeticModel) (d : DegreeTheory A) (U U' : A.M.Sub Unit), A.Generated U → A.Generated U' →
