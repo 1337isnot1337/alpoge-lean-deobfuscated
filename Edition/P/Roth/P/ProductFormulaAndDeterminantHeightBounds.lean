@@ -1,6 +1,13 @@
 /- Reading edition
-Combines the product formula and local sum estimates to bound logarithmic norms of
-families of forms and reciprocal determinants of selected rows.
+Local place estimates and product-formula identities over a number field `K`:
+archimedean and non-archimedean sum bounds; the place-log sum equals zero off a finite
+support set, with the corresponding `posLog` of inverse identity; log relative height as
+a sum of log sup-norms, and nonnegativity of that sum; a family bound with a `q` times
+field degree factor against `listHeight`; and, for selected rows, a bound on the sum over
+places of `posLog` of the reciprocal absolute value of the selected-row determinant.
+Warnings: `infiniteNorm2` and `finiteNorm2` are sup norms, not square norms;
+`sum_pos_log_det_le_of_selected_forms` bounds `posLog` of the reciprocal determinant,
+not of the determinant itself; `formHeight2` and `listHeight2` are shared names.
 -/
 
 module
