@@ -348,8 +348,31 @@ The mixed point has the real parts of $\tau$ at real places and $\tau$ itself at
 Membership in the unit fractional ideal makes the approximant an algebraic integer.
 At a real place the place norm is the absolute real difference, and the target is real, so it equals the complex distance.
 At a complex place the place norm is the complex distance directly.
-The fractional ideal approximation theorem is used at its statement here.
+The fractional ideal approximation theorem is traced in the next paragraph.
 Since $16\mu\le g$, the error bound gives the house bound $2g$ and the lower bound $g/2$ for each $s_j$ ([lines 478–487](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L478-L487)).
+
+**The fractional ideal approximation theorem.**
+The [statement](../Edition/P/NumberFields/L/LatticeReductionAndIdealApproximation.lean#L76-L82) takes a nonzero fractional ideal $I$, positive weights $N_w$ at the infinite places with $\mathrm N(I)\le\prod_w N_w^{\mathrm{mult}(w)}$, and a mixed point $x$.
+It returns $u\in I$ whose place norm of $x-u$ at each $w$ is at most $\mu N_w$, where $\mu=2d^2e^{\ell}$ with $d=[F:\mathbb Q]$ and $\ell$ the log root discriminant ([line 67](../Edition/P/NumberFields/L/LatticeReductionAndIdealApproximation.lean#L67)).
+The proof is [`unit_ideal_weighted_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L360-L422).
+Let $b$ be the [weighted mixed embedding](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L15-L18) of a basis of $I$, which divides the coordinate at $w$ by $N_w$ ([line 367](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L367)).
+It is linearly independent, and the image of $I$ lies in its integer span ([lines 371–381](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L371-L381)).
+Set $\rho=e^{\ell}/\sqrt d$ ([line 387](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L387)).
+Every nonzero $y$ with integer pairings against that span then has $\rho\|y\|\ge1$ ([lines 388–399](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L388-L399)).
+The dual bound below gives $\|y\|\ge\sqrt d\,\bigl(\prod_w N_w^{\mathrm{mult}(w)}/(\mathrm N(I)|D_F|)\bigr)^{1/d}$, and the norm hypothesis makes that root at least $e^{-\ell}$ ([lines 348–358](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L348-L358)).
+The [lattice approximation step](#integer-kernel-approximation) then gives an integer combination of $b$ within $d\sqrt d\rho/2=de^{\ell}/2\le\mu$ of the weighted image of $x$ ([line 403](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L403) and [lines 409–418](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L409-L418)).
+That combination is the image of some $u\in I$ ([lines 404–407](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L404-L407)).
+Removing the weight at one place multiplies the error by at most $N_w$ ([lines 419–422](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L419-L422), using [lines 323–339](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L323-L339)).
+
+The dual bound is [`dual_ideal_lattice_norm_lower_bound`](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L85-L286), which reads $y$ as a trace functional.
+The pairings of $y$ with the basis of $I$ are integers $m_i$, and $\beta=\sum_i m_ib_i^\vee$ in the trace dual basis has $\mathrm{Tr}(\beta b_j)=m_j$ ([lines 100–108](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L100-L108)).
+A linear form $T$ built from the embeddings of $\beta$ has $T(s\alpha)=\mathrm{Tr}(\beta\alpha)$ for the weighted embedding $s$, so pairing with $y$ agrees with $T$ on a basis and hence everywhere ([lines 109–152](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L109-L152)).
+So $\beta$ lies in the trace dual of $I$, and it is nonzero because $y$ is ([lines 153–164](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L153-L164)).
+Let $z$ have coordinates $N_w$ times the embeddings of $\beta$, conjugated at complex places, and let $Q=\sum_w\mathrm{mult}(w)(N_ww(\beta))^2$.
+Then pairing $y$ with $z$ gives $Q$, and $\|z\|^2\le Q$, so Cauchy–Schwarz gives $Q\le\|y\|^2$ ([lines 165–208](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L165-L208)).
+The weighted AM–GM inequality gives $d\,P^{2/d}\le Q$ for $P=\prod_w(N_ww(\beta))^{\mathrm{mult}(w)}$ ([lines 209–230](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L209-L230)).
+The ideal $\beta I$ times the different is integral, so $|\mathrm N\beta|\,\mathrm N(I)\,|D_F|\ge1$ ([lines 231–257](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L231-L257)).
+Since $P=\prod_wN_w^{\mathrm{mult}(w)}\,|\mathrm N\beta|$, the ratio in the bound is at most $P$, and the bound follows ([lines 258–286](../Edition/P/NumberFields/W/WeightedIdealLatticeGeometry.lean#L258-L286)).
 
 The coefficients are [selector coefficients](../Edition/P/NumberFields/B/BinaryPlaceTraceDualConstruction.lean#L300-L303).
 For a subset $J$, the coefficient is a product of slopes over $J$ times a product of constants over the complement.
