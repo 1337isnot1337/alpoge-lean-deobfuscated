@@ -111,21 +111,23 @@ The [weight bound on $I$](Edition/P/Abc/A/AuxiliaryPolynomialDerivativeCertifica
 
 #### The $p$-th power of a Witt derivative is the next level
 
-The derivative $D_I$ is an operator on polynomials, the coefficient of $\eta^I$ in $Q(x+\eta)$, so $D_I^p$ means composing the operator $p$ times. It does not mean raising the output polynomial $D_I Q$ to the $p$-th power. At $p$ compositions, the operator at level $i$ becomes the operator one level up:
+The derivative $D_I$ is an operator on polynomials, taking the coefficient of $\eta^I$ under [Witt addition](Edition/P/CoordinateModels/W/WeightedWittCoordinatePolynomials.lean#L78-L85) $Q(x+_W\eta)$, so $D_I^p$ means composing the operator $p$ times rather than raising the output polynomial $D_I Q$ to the $p$-th power. Over an infinite field of characteristic $p$ with $p$ prime and $i+1<\operatorname{dep}(l)$, $p$ compositions shift the single-coordinate operator one level up:
 
 $$
 D^{p}_{\mathrm{single}((l,i),s)} = D_{\mathrm{single}((l,i+1),s)}.
 $$
 
-The source theorem is [`deriv_single_pow_p_eq_next`](Edition/P/CoordinateModels/W/WittExponentialCoefficientIdentities.lean#L110-L118). Its proof reduces the statement at one polynomial $Q$ to a finite truncated space, then to the universal realization of the derivative algebra by an exponential Witt polynomial $T$ over a ring $A$ in which $p=0$. For such $T$ the coefficient identity [`coeff_single_pow_p_eq_next`](Edition/P/CoordinateModels/W/WittExponentialCoefficientIdentities.lean#L46-L54) is the statement that $T.\mathrm{coeff}(I)^p = T.\mathrm{coeff}(J)$ when $J$ is $I$ shifted one level up, and it follows from the multiplicative law of $T$ together with the $p$-th power identity in characteristic $p$.
+The source theorem is [`deriv_single_pow_p_eq_next`](Edition/P/CoordinateModels/W/WittExponentialCoefficientIdentities.lean#L110-L119). Its proof reduces the statement at one polynomial $Q$ to a finite truncated space, then to the universal realization of the derivative algebra by an exponential Witt polynomial $T$ over a ring $A$ in which $p=0$. For such $T$, the coefficient identity [`coeff_single_pow_p_eq_next`](Edition/P/CoordinateModels/W/WittExponentialCoefficientIdentities.lean#L46-L54) asserts $T.\mathrm{coeff}(\mathrm{single}((l,i),s))^p = T.\mathrm{coeff}(\mathrm{single}((l,i+1),s))$ for the same $s$, following from the multiplicative law of $T$ together with the $p$-th power identity in characteristic $p$.
 
-This is why elimination has to descend to level zero. Once one iteration from level zero is fixed, every level is a power of it, as in [`first_derivative_level_power`](RationalAbc/Elimination/LevelZeroStrict.lean#L27-L33):
+This is why elimination has to descend to level zero. Once one iteration from level zero is fixed, every higher level $i<\operatorname{dep}(l)$ is a $p^i$-th power of it by [the iterated identity in the released proof](Edition/P/CoordinateModels/W/WittTerminalCoordinateElimination.lean#L79-L83):
 
 $$
 \left(D_{\mathrm{single}((l,0),1)}\right)^{p^i} = D_{\mathrm{single}((l,i),1)}.
 $$
 
-[`eliminate_slot_partials`](RationalAbc/Elimination/LevelZeroStrict.lean#L39-L77) then uses the shift twice. If a polynomial omits the top coordinate $y$ of a slot, its $p^{y}$-fold iterate at level zero vanishes, because the first derivative at the top coordinate is zero. The last nonzero iterate therefore has vanishing next step, and shifting that iterate down from level $j$ to level zero by the identity above turns every first derivative in the slot into zero. Vanishing ordinary partials then follow, and a perfect field would make the polynomial a $p$-th power, contradicting irreducibility. That is the argument of [`nonzero_level_zero_derivative`](RationalAbc/Elimination/LevelZeroStrict.lean#L90-L107), the level-zero input 17 of the elimination.
+When a nonzero polynomial $Q$ omits the top coordinate $y$ of a slot (at level $j_0=\operatorname{dep}(l)-1$), its $p^{j_0}$-fold iterate at level zero vanishes because the first derivative at $y$ is zero. Taking the [last nonzero iterate](Edition/P/CoordinateModels/W/WittTerminalCoordinateElimination.lean#L95-L127) produces a new polynomial $R$ whose next level-zero step vanishes; by the iterated identity above, every first Witt derivative and hence every ordinary partial derivative of $R$ vanishes in that **one slot** (this step alone gives no contradiction to irreducibility).
+
+Separately, [the irreducibility argument](Edition/P/Elimination/N/NonzeroLowestWittDerivative.lean#L27-L41) applies the same power identity across all slots to the original irreducible polynomial $F$: if **every** level-zero first derivative of $F$ vanished, every higher first derivative and all ordinary partials of $F$ would vanish as well, making $F$ a $p$-th power over the algebraically closed field and contradicting irreducibility. This is [the input used in elimination](Edition/P/Elimination/W/WittGridExtensionAndElimination.lean#L37-L44).
 
 ### Why the value must vanish
 
