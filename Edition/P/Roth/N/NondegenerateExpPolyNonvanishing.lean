@@ -1,7 +1,9 @@
 /- Reading edition
-Proves monotonicity of form and exponential-polynomial heights under injective reindexing
-and applies an auxiliary bound to show that nondegenerate exponential-polynomial sums do
-not vanish on active subfamilies at sufficiently large indices.
+Proves form-height monotonicity under arbitrary reindexing and exponential-polynomial height
+monotonicity under injective reindexing. Under an assumed zero bound, nondegenerate bases,
+degree bounds, and a lower bound on the index, it selects the active terms and proves
+termwise, total, and proper-subsum nonvanishing for the augmented family. Warning: hJProp
+names nonemptiness in one scope and a defining equation in another.
 -/
 
 module
@@ -51,14 +53,14 @@ private theorem expPolyHeight_comp_le {n r : ℕ} (e : ℕ) (α : Fin n → K) (
 
 private theorem subfamily_expPolySum_ne_zero {R : ℕ → ℕ → ℕ → ℕ} (hR : ExponentialPolynomialZeroBounds R) {n e d : ℕ}
     (hd : Module.finrank ℚ K = d) (α : Fin n → K) (P : Fin n → Polynomial K) (hα : hasNondegenerateBases α)
-    (hDegLe105 : ∀ i, (P i).natDegree ≤ e) {k : ℕ}
+    (hDegLe : ∀ i, (P i).natDegree ≤ e) {k : ℕ}
     (hk : ((maxSubsumBound R n e d : ℝ) + 1) * (1 + exponentialPolynomialHeight e α P + Real.log |(discr K : ℝ)|) ≤ k)
     {r : ℕ} (g : Fin r → Fin n) (hg : Function.Injective g) (hNonzero : ∀ j, (P (g j)).eval (k : K) ≠ 0)
     (hr : 0 < r) : ∑ j, (P (g j)).eval (k : K) * α (g j) ^ k ≠ 0 := by
   intro h0
   have hα' : hasNondegenerateBases (α ∘ g) :=
     ⟨fun j => hα.1 _, fun i j hij q hq => hα.2 _ _ (hg.ne hij) q hq⟩
-  have hb := hR r e d K hd (α ∘ g) (P ∘ g) hα' (fun j => hDegLe105 _) (k : ℤ)
+  have hb := hR r e d K hd (α ∘ g) (P ∘ g) hα' (fun j => hDegLe _) (k : ℤ)
     (by simpa [Function.comp_apply, zpow_natCast] using h0) ⟨⟨0, hr⟩, by simpa using hNonzero _⟩
   have hb' : (k : ℝ) ≤ R r e d * (1 + exponentialPolynomialHeight e (α ∘ g) (P ∘ g) + Real.log |(discr K : ℝ)|) :=
     le_trans (le_of_eq (by simp)) hb
@@ -66,7 +68,7 @@ private theorem subfamily_expPolySum_ne_zero {R : ℕ → ℕ → ℕ → ℕ} (
   have hRLeSup : (R r e d : ℝ) ≤ maxSubsumBound R n e d := by
     exact_mod_cast Finset.le_sup (f := fun n' => R n' e d) (Finset.mem_range.2 (by omega))
   have hH := expPolyHeight_comp_le e α P hg
-  have hApproxApp := exponentialPolynomialHeight_nonneg e (α ∘ g) (P ∘ g)
+  have hExpPolyHeightNonneg := exponentialPolynomialHeight_nonneg e (α ∘ g) (P ∘ g)
   have hD := log_abs_discr_nonneg30 (K := K)
   have h1 : (R r e d : ℝ) * (1 + exponentialPolynomialHeight e (α ∘ g) (P ∘ g) + Real.log |(discr K : ℝ)|) ≤
       maxSubsumBound R n e d * (1 + exponentialPolynomialHeight e α P + Real.log |(discr K : ℝ)|) :=
@@ -75,14 +77,14 @@ private theorem subfamily_expPolySum_ne_zero {R : ℕ → ℕ → ℕ → ℕ} (
 
 theorem expPolySum_large_index_nonvanishing : nonvanishingTermSelection := by
   classical
-  intro R hR K _ _ n e d hd α P hα hDegLe105 k hk hex
+  intro R hR K _ _ n e d hd α P hα hDegLe k hk hex
   set S := Finset.univ.filter fun i => (P i).eval (k : K) ≠ 0 with hS
   let ι : Fin S.card → Fin n := fun l => (S.equivFin.symm l : Fin n)
   have hι : Function.Injective ι := Subtype.val_injective.comp S.equivFin.symm.injective
   have hNonzero : ∀ l, (P (ι l)).eval (k : K) ≠ 0 := fun l => (Finset.mem_filter.1 (S.equivFin.symm l).2).2
   have hsub : ∀ J : Finset (Fin S.card), J.Nonempty → ∑ l ∈ J, selectedExponentialTerms α P ι k l ≠ 0 := by
     intro J hJProp
-    have h := subfamily_expPolySum_ne_zero hR hd α P hα hDegLe105 hk (fun j => ι (J.equivFin.symm j))
+    have h := subfamily_expPolySum_ne_zero hR hd α P hα hDegLe hk (fun j => ι (J.equivFin.symm j))
       (hι.comp (Subtype.val_injective.comp J.equivFin.symm.injective)) (fun j => hNonzero _)
       (Finset.card_pos.2 hJProp)
     have heq : ∑ j, (P (ι (J.equivFin.symm j))).eval (k : K) * α (ι (J.equivFin.symm j)) ^ k =
