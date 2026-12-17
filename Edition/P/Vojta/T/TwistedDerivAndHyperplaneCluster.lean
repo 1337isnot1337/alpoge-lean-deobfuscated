@@ -1,7 +1,17 @@
 /- Reading edition
-Develops twisted derivations on multivariate polynomials, residue-field character
-additivity, logarithmic-derivative identities, and a hyperplane-substitution lemma showing
-that matching linear-form cluster coefficients sum to zero.
+Defines a twisted derivation on multivariate polynomials over a characteristic-zero field.
+Warning: frobeniusRootMatrix is not a Frobenius map, a root, or a matrix; it is the additive
+operator sending monomial α x to monomial α (D x + exponentWeight2 ρ α * x) for a ℚ-derivation
+D, and twisted_deriv_mul proves its Leibniz rule. For a ValuationCharData 𝒲, chResidue turns
+products of elements of 𝒲.H into sums in the residue field, with inverse and power versions. The
+log_deriv_mul8 family gives logarithmic-derivative identities for a ℚ-derivation in
+characteristic zero at nonzero inputs. cluster_coeff_sum_eq_zero shows: if κ j₀ ≠ 0, every L l
+for l ∈ S equals affineLinearForm2 1 κ, every L l outside S is an affine form whose coefficients
+are not all b₀ * κ j, and ∑ l, affineLinearForm2 0 (a l) * ∏ k ∈ Finset.univ.erase l, L k = 0,
+then ∑ l ∈ S, a l j₀ = 0; only the j₀ coefficient sum is concluded. Warning: the namespace
+ResidueSumStatement contains all of the above, not only a residue-sum statement. Warning:
+section PolynomialEvaluation2 contains the logarithmic-derivative lemmas, not polynomial
+evaluation.
 -/
 
 module
@@ -264,7 +274,7 @@ lemma aeval_rowForm_eq_mul (y : Fin c → K) (b₀ : K) (b : Fin c → K) :
     aeval y (affineLinearForm2 b₀ b) = b₀ + ∑ j, b j * y j := by
   simp [affineLinearForm2]
 
-lemma sum_affine_linear_form_zero {ι : Type} (s : Finset ι) (a : ι → Fin c → K) :
+lemma sum_zero_const_affine_linear_form {ι : Type} (s : Finset ι) (a : ι → Fin c → K) :
     ∑ l ∈ s, affineLinearForm2 0 (a l) = affineLinearForm2 0 (fun j => ∑ l ∈ s, a l j) := by
   simp only [affineLinearForm2, map_zero, zero_add, map_sum, Finset.sum_mul]
   exact Finset.sum_comm
@@ -372,7 +382,7 @@ lemma cluster_coeff_sum_eq_zero {n : ℕ} (L : Fin n → MvPolynomial (Fin c) K)
     have e2 : ∑ l ∈ Sᶜ, affineLinearForm2 0 (a l) * ∏ k ∈ Finset.univ.erase l, L k =
         ∑ l ∈ Sᶜ, affineLinearForm2 0 (a l) * (affineLinearForm2 1 κ ^ m * ∏ k ∈ Sᶜ.erase l, L k) :=
       Finset.sum_congr rfl fun l hl => by rw [hProdEraseCompl l hl]
-    rw [← Finset.sum_add_sum_compl S, e1, e2, ← sum_affine_linear_form_zero, mul_add, Finset.sum_mul,
+    rw [← Finset.sum_add_sum_compl S, e1, e2, ← sum_zero_const_affine_linear_form, mul_add, Finset.sum_mul,
       Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
     congr 1
     · exact Finset.sum_congr rfl fun l _ => by ring
