@@ -1,6 +1,9 @@
 /- Reading edition
-Relates Frobenius lifts to evaluation on universal Witt variables and controls weighted
-degrees of products, differences of powers and products modulo submodules.
+Bounds Frobenius substitutions and products in Witt weight submodules. The first
+Frobenius weight bound is a wrapper around an imported theorem with the same name.
+It defines the Frobenius constant coefficient and rewrites its value on Witt
+variables. It also bounds products and power differences modulo submodule sums.
+Warning: the namespace name states quotient and determinant bounds not proved here.
 -/
 
 import P.ExplicitBounds.F.FrobeniusLiftConstructionBounds
@@ -74,7 +77,7 @@ theorem prod_mem_weight_at_most_sum {ι' : Type} {ω : ι → ℝ} (S : Finset �
     exact mul_mem_weightAtMost (h j (Finset.mem_insert_self j S))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-theorem pow_sub_pow_mem_mul_weight_at_most2 {M : Submodule K (CoordPolynomial K dep)} {x y : CoordPolynomial K dep} {c : ℝ} (hc : 0 ≤ c)
+theorem pow_sub_pow_mem_mul_weight_at_most {M : Submodule K (CoordPolynomial K dep)} {x y : CoordPolynomial K dep} {c : ℝ} (hc : 0 ≤ c)
     (hx : x ∈ weightAtMost p dep K 1 c) (hy : y ∈ weightAtMost p dep K 1 c) (hxy : x - y ∈ M) (E : ℕ) :
     x ^ E - y ^ E ∈ M * weightAtMost p dep K 1 (2 * E * c) := by
   have hs : ∑ i ∈ Finset.range E, x ^ i * y ^ (E - 1 - i) ∈ weightAtMost p dep K 1 (2 * E * c) := by
