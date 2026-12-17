@@ -1,7 +1,11 @@
 /- Reading edition
-Bounds multiplicative height under two-term bounded integer combinations and proves that a
-nonzero integer relation orthogonal to a vector reduces a linear form's dimension with
-controlled logarithmic height growth.
+Proves mulHeight_binary_int_comb_le: two-term integer combinations of
+coordinates of u with coefficients bounded by B, where 1 ≤ B, have
+multiplicative height at most (2 * B) ^ totalWeight K times mulHeight u.
+It also proves reduce_linear_form_of_int_relation: a nonzero integer relation
+y orthogonal to x removes one coordinate, preserves the linear-form value,
+does not increase the sup norm of x, and raises the logarithmic height of the
+augmented coefficient vector by at most Real.log (2 * intSupNorm y).
 -/
 
 module
@@ -13,7 +17,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField Height AdmissibleAbsValues
 
-theorem abs_int_cast_le_abs2 {K : Type*} [Field K] (v : AbsoluteValue K ℝ) (n : ℤ) :
+theorem abs_int_cast_le_abs {K : Type*} [Field K] (v : AbsoluteValue K ℝ) (n : ℤ) :
     v (n : K) ≤ |(n : ℝ)| := by
   have h : v (n : K) = v ((n.natAbs : ℕ) : K) := by
     rcases Int.natAbs_eq n with h | h
@@ -61,12 +65,12 @@ theorem mulHeight_binary_int_comb_le {K : Type*} [Field K] [AdmissibleAbsValues 
     simp [ha k, hu]
   have : Nonempty ι' := (Function.ne_iff.mp h).nonempty
   have : Nonempty ι := (Function.ne_iff.mp hu).nonempty
-  have hSupLe8 (v : AbsoluteValue K ℝ) : ⨆ k, v (a k) ≤ 2 * B * ⨆ i, v (u i) := by
+  have hSupLe (v : AbsoluteValue K ℝ) : ⨆ k, v (a k) ≤ 2 * B * ⨆ i, v (u i) := by
     refine ciSup_le fun k ↦ ?_
     have h1 : v (u (f k)) ≤ ⨆ i, v (u i) := Finite.le_ciSup_of_le (f k) le_rfl
     have h2 : v (u (g k)) ≤ ⨆ i, v (u i) := Finite.le_ciSup_of_le (g k) le_rfl
-    have hp' : v (p k : K) ≤ B := (abs_int_cast_le_abs2 v _).trans (hp k)
-    have hq' : v (q k : K) ≤ B := (abs_int_cast_le_abs2 v _).trans (hq k)
+    have hp' : v (p k : K) ≤ B := (abs_int_cast_le_abs v _).trans (hp k)
+    have hq' : v (q k : K) ≤ B := (abs_int_cast_le_abs v _).trans (hq k)
     rw [ha k]
     calc v ((p k : K) * u (f k) + (q k : K) * u (g k))
         ≤ v ((p k : K) * u (f k)) + v ((q k : K) * u (g k)) := v.add_le _ _
@@ -104,7 +108,7 @@ theorem mulHeight_binary_int_comb_le {K : Type*} [Field K] [AdmissibleAbsValues 
     (Multiset.prod_map_nonneg fun v _ ↦
       mul_nonneg (by linarith) (Real.iSup_nonneg_of_nonnegHomClass v _))
   · exact Multiset.prod_map_le_prod_map₀ _ _ (fun v _ ↦ Real.iSup_nonneg_of_nonnegHomClass v _)
-      fun v _ ↦ hSupLe8 v
+      fun v _ ↦ hSupLe v
   · exact finprod_le_finprod₀ (nonarch_iSup_hasFiniteMulSupport h)
       (fun v ↦ Real.iSup_nonneg_of_nonnegHomClass v.val _)
       (nonarch_iSup_hasFiniteMulSupport hu) hnon
@@ -136,19 +140,19 @@ theorem reduce_linear_form_of_int_relation : LinearFormDimensionReduction := by
       (Real.iSup_nonneg fun i ↦ abs_nonneg _)
   · set α' : Fin m → F := fun i ↦ α (j₀.succAbove i) - (y (j₀.succAbove i) : F) / (y j₀ : F) * α j₀
       with hα'
-    have hAbsLe17 : ∀ j, |(y j : ℝ)| ≤ intSupNorm y := fun j ↦ Finite.le_ciSup_of_le j le_rfl
+    have hAbsLe : ∀ j, |(y j : ℝ)| ≤ intSupNorm y := fun j ↦ Finite.le_ciSup_of_le j le_rfl
     have hB : 1 ≤ intSupNorm y := by
       have : (1 : ℝ) ≤ |(y j₀ : ℝ)| := by exact_mod_cast Int.one_le_abs hyj0Ne
-      exact this.trans (hAbsLe17 j₀)
+      exact this.trans (hAbsLe j₀)
     set u : Fin (m + 2) → F := Fin.cons 1 α with hu
     set w : Fin (m + 1) → F := (y j₀ : F) • (Fin.cons 1 α' : Fin (m + 1) → F) with hw
     have hle : mulHeight w ≤ (2 * intSupNorm y) ^ totalWeight F * mulHeight u := by
       refine mulHeight_binary_int_comb_le u w (fun _ ↦ y j₀) (Fin.cons 0 fun i ↦ -y (j₀.succAbove i))
         (Fin.cons 0 fun i ↦ (j₀.succAbove i).succ) (fun _ ↦ j₀.succ) (intSupNorm y) hB
-        (fun _ ↦ hAbsLe17 j₀) (fun k ↦ ?_) (fun k ↦ ?_)
+        (fun _ ↦ hAbsLe j₀) (fun k ↦ ?_) (fun k ↦ ?_)
       · refine Fin.cases ?_ (fun i ↦ ?_) k
         · simpa using zero_le_one.trans hB
-        · simpa using hAbsLe17 _
+        · simpa using hAbsLe _
       · refine Fin.cases ?_ (fun i ↦ ?_) k
         · simp [hw, hu]
         · simp only [hw, hu, hα', Pi.smul_apply, smul_eq_mul, Fin.cons_succ, Int.cast_neg]
