@@ -33,18 +33,18 @@ theorem exists_uniform_shifted_image_bound {Λ : B.T.Sub Unit} (h : IsBoundedLat
     have h0 : B.T.o.pow Unit ∈ B.T.C Unit := AuxiliaryTheory.Closed2.base_pow_mem_closed
     simpa [AuxiliaryTheory.Closed2.pow_unit] using h0
   have hLubBounds := v.lubMapSpec z hfin
-  have hFrobeniusLiftMem : ∀ S, v.placeImage S ∈ B.T.C Unit := fun S => (v.pure S).1
-  have hFrobeniusLiftLeOrigin : ∀ S, v.placeImage S ≤ v.T.o := fun S => by
+  have hPlaceImageMem : ∀ S, v.placeImage S ∈ B.T.C Unit := fun S => (v.pure S).1
+  have hPlaceImageLeOrigin : ∀ S, v.placeImage S ≤ v.T.o := fun S => by
     simpa [AuxiliaryTheory.Closed2.pow_unit] using (v.pure S).2.1
   have hLubPointMem : (v.lubMap z).pt.1 ∈ B.T.L Unit := (v.lubMap z).pt.2
   have hXC : (v.lubMap z).pt.1 ∈ B.T.C Unit := B.T.closure3 _ hLubPointMem
-  have hTensorPowLeLub : B.T.scale2 a Λ ≤ (v.lubMap z).pt.1 := by
+  have hScaleALeLub : B.T.scale2 a Λ ≤ (v.lubMap z).pt.1 := by
     apply hLubBounds.1
     refine ⟨-a, ?_⟩
     dsimp only
     rw [hz.1, v.lift_top2, neg_neg]
     rfl
-  have hLubLeNegTensorPow : (v.lubMap z).pt.1 ≤ B.T.scale2 (-a) Λ := by
+  have hLubLeScaleNegA : (v.lubMap z).pt.1 ≤ B.T.scale2 (-a) Λ := by
     apply hLubBounds.2
     rintro _ ⟨β, rfl⟩
     dsimp only
@@ -55,7 +55,7 @@ theorem exists_uniform_shifted_image_bound {Λ : B.T.Sub Unit} (h : IsBoundedLat
       exact bot_le
     · push_neg at hβ
       change B.T.scale2 (-β) (v.placeImage (z.step β)) ≤ B.T.scale2 (-a) Λ
-      exact ((AuxiliaryTheory.Closed2.shift_le_shift_iff (-β) (hFrobeniusLiftMem _) hLambdaMem).2 (hFrobeniusLiftLeOrigin _)).trans
+      exact ((AuxiliaryTheory.Closed2.shift_le_shift_iff (-β) (hPlaceImageMem _) hLambdaMem).2 (hPlaceImageLeOrigin _)).trans
         (AuxiliaryTheory.Closed2.shift_antitone (by linarith) hLambdaMem)
   have hY : (v.nu2 z).pt.1 = B.T.scale2 z.mean2 (v.lubMap z).pt.1 := v.center_pt z
   have hm := abs_le.1 (AuxiliaryTheory.PrimeCoordinates.IsBoundedBy.norm_le_of_boundedBy hz v.mass_eq_one).2
@@ -70,9 +70,9 @@ theorem exists_uniform_shifted_image_bound {Λ : B.T.Sub Unit} (h : IsBoundedLat
           (AuxiliaryTheory.Closed2.shift_le_shift_iff _ (B.T.tensorPow_mem _ _ (B.T.tensorPow_mem _ _ hOriginMem)) (B.T.tensorPow_mem _ _ hLambdaMem)).2
             ((AuxiliaryTheory.Closed2.shift_le_shift_iff _ (B.T.tensorPow_mem _ _ hOriginMem) hLambdaMem).2 hΛ.1)
       _ ≤ B.T.scale2 z.mean2 (v.lubMap z).pt.1 :=
-          (AuxiliaryTheory.Closed2.shift_le_shift_iff _ (B.T.tensorPow_mem _ _ hLambdaMem) hXC).2 hTensorPowLeLub
+          (AuxiliaryTheory.Closed2.shift_le_shift_iff _ (B.T.tensorPow_mem _ _ hLambdaMem) hXC).2 hScaleALeLub
   · calc B.T.scale2 z.mean2 (v.lubMap z).pt.1 ≤ B.T.scale2 z.mean2 (B.T.scale2 (-a) Λ) :=
-          (AuxiliaryTheory.Closed2.shift_le_shift_iff _ hXC (B.T.tensorPow_mem _ _ hLambdaMem)).2 hLubLeNegTensorPow
+          (AuxiliaryTheory.Closed2.shift_le_shift_iff _ hXC (B.T.tensorPow_mem _ _ hLambdaMem)).2 hLubLeScaleNegA
       _ ≤ B.T.scale2 z.mean2 (B.T.scale2 (-a) (B.T.scale2 (-rowSchedule h) B.T.o)) :=
           (AuxiliaryTheory.Closed2.shift_le_shift_iff _ (B.T.tensorPow_mem _ _ hLambdaMem) (B.T.tensorPow_mem _ _ (B.T.tensorPow_mem _ _ hOriginMem))).2
             ((AuxiliaryTheory.Closed2.shift_le_shift_iff _ hLambdaMem (B.T.tensorPow_mem _ _ hOriginMem)).2 hΛ.2)
