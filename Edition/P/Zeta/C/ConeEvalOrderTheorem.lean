@@ -50,15 +50,15 @@ theorem order (hTS : BlockIndex3.MainApproximation) (hBandApprox : ZeroEstimates
       sc.ω.ForMostGoodPrimes (Θ ^ (-(A : ℝ))) fun P =>
         ApproxLe (Θ ^ (-(A : ℝ))) (conePrimeEval (w := w) sc.n (IsSaturated2.shiftMonomialRows r k (IsSaturated2.totalDegreeCutoffMonomialTable r (r - k) k (gridWeightSum g f))) P)
           (hkLe4 sc.n ϖ r 0 g f P) := by
-  obtain ⟨cS, hSmall⟩ := split_node_family_compat
+  obtain ⟨cS, hSplitNodeCompat⟩ := split_node_family_compat
   obtain ⟨relationDegreeBound, hSB⟩ := exists_split_node_approx
-  obtain ⟨cH, hHigh⟩ := single_weight_family_compat
+  obtain ⟨cH, hSingleWeightCompat⟩ := single_weight_family_compat
   refine ⟨cS + relationDegreeBound + cH, fun ce _ A => ?_⟩
-  obtain ⟨auxIndex, K, -, hCompatSpec⟩ := ModulusExistence.exists_parameters_with_log_bounds hBandApprox ce
-  obtain ⟨c, hc⟩ : ∃ c : ℕ, c = cS + relationDegreeBound + cH + auxIndex + 729 * (A + 5) + 1000000 * (K + 2) + 20 * ce + 10000 :=
+  obtain ⟨modulusExponent, K, -, hModulusParameters⟩ := ModulusExistence.exists_parameters_with_log_bounds hBandApprox ce
+  obtain ⟨c, hc⟩ : ∃ c : ℕ, c = cS + relationDegreeBound + cH + modulusExponent + 729 * (A + 5) + 1000000 * (K + 2) + 20 * ce + 10000 :=
     ⟨_, rfl⟩
   refine ⟨A + 5, c, ?_⟩
-  intro w sc g hR hW hG hT hΛ he Θ r k h1 hk hrn hrAux hHundredLeTheta hThetaPow hNormY hβ hη ϖ i₀ hK hϖ f hf ht hRestrictedApprox
+  intro w sc g hR hW hG hT hΛ he Θ r k h1 hk hrn hrLeTheta hHundredLeTheta hThetaPow hNormY hβ hη ϖ i₀ hK hϖ f hf ht hRestrictedApprox
   have hOneLeT : (1 : ℝ) ≤ sc.T := le_trans (by norm_num) sc.hundred_le_T
   have hTPos : (0 : ℝ) < sc.T := by linarith
   have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith
@@ -66,7 +66,7 @@ theorem order (hTS : BlockIndex3.MainApproximation) (hBandApprox : ZeroEstimates
   have hOneLeBeta : (1 : ℝ) ≤ g.β := (one_le_pow₀ hOneLeT).trans hW.2.2.1
   have hOneLeBetaMulT : (1 : ℝ) ≤ g.β * sc.T := one_le_mul_of_one_le_of_one_le hOneLeBeta hOneLeT
   have hOneLeG : (1 : ℝ) ≤ sc.G := (one_le_pow₀ hOneLeBetaMulT).trans hG
-  have hWideScaleMono : ∀ c' : ℕ, c' ≤ c → GridParameters c' sc g sc.T := fun c' h => GridParameters.antitone_exponent2 hW hOneLeT h
+  have hGridParametersOfLe : ∀ c' : ℕ, c' ≤ c → GridParameters c' sc g sc.T := fun c' h => GridParameters.antitone_exponent2 hW hOneLeT h
   have mG : ∀ c' : ℕ, c' ≤ c → (g.β * sc.T) ^ c' ≤ sc.G := fun c' h => (pow_le_pow_right₀ hOneLeBetaMulT h).trans hG
   have hGPowLeLambdaMono : ∀ c' : ℕ, c' ≤ c → sc.G ^ c' ≤ sc.ω.Λ := fun c' h => (pow_le_pow_right₀ hOneLeG h).trans hΛ
   have mΘ : ∀ c' : ℕ, c' ≤ c → Θ ^ c' ≤ sc.T := fun c' h => (pow_le_pow_right₀ hOneLeTheta h).trans hThetaPow
@@ -76,8 +76,8 @@ theorem order (hTS : BlockIndex3.MainApproximation) (hBandApprox : ZeroEstimates
   have hSubAddCancel : r - k + k = r := Nat.sub_add_cancel hk
   have hThetaLeT : Θ ≤ sc.T := by simpa using mΘ 1 (by omega)
   obtain ⟨q', q, Q', Q, q₀, _, _, _, _, _, hTauQPrimeLower, hqAux, hqScaleBound, hQq, hQQ', hq₀, hqZeroAux, lq, hScaleLower3, hScaleIntermediate, hScaleUpper2, ⟨J⟩, ⟨J₁⟩,
-      ⟨family⟩, ⟨J'⟩⟩ := hCompatSpec w sc g hR.1.2 (hWideScaleMono auxIndex (by omega)) (mG auxIndex (by omega)) hT he Θ r k h1 hk hrn hrAux hHundredLeTheta
-    (mΘ auxIndex (by omega)) hNormY hβ f hf
+      ⟨splitNodeFamily⟩, ⟨J'⟩⟩ := hModulusParameters w sc g hR.1.2 (hGridParametersOfLe modulusExponent (by omega)) (mG modulusExponent (by omega)) hT he Θ r k h1 hk hrn hrLeTheta hHundredLeTheta
+    (mΘ modulusExponent (by omega)) hNormY hβ f hf
   have hKLeThetaPow : (K : ℝ) ≤ Θ ^ K := by
     calc (K : ℝ) ≤ 2 ^ K := by exact_mod_cast Nat.lt_two_pow_self.le
       _ ≤ Θ ^ K := pow_le_pow_left₀ (by norm_num) (by linarith) K
@@ -108,13 +108,13 @@ theorem order (hTS : BlockIndex3.MainApproximation) (hBandApprox : ZeroEstimates
   have hGPowLeLambda : sc.G ^ (10000 + 20 * ce) ≤ sc.ω.Λ := hGPowLeLambdaMono _ (by omega)
   have hGHundredLeLambda : sc.G ^ 100 ≤ sc.ω.Λ := hGPowLeLambdaMono _ (by omega)
   obtain ⟨hTLeVarpi, hVarpiLe, R, hR1, hSqBound⟩ := ScaleParameterBounds2.window_scale_bounds_exist_R hW (by omega) hG hK hϖ
-  have hrScaleBound := ScaleParameterBounds2.good_primes_exceed_r hW (by omega) (hrAux.trans hThetaLeT)
+  have hGoodPrimeExceedsR := ScaleParameterBounds2.good_primes_exceed_r hW (by omega) (hrLeTheta.trans hThetaLeT)
   let saturatedEval : ∀ P : Nat.Primes, (SampleDomain → Unit × Fin (r + 1) → ZMod ((P : ℕ) ^ sc.n)) → (w.core P).W'.M.F :=
     fun P E => if r < (P : ℕ) then hkLe4 sc.n ϖ (r - k) k g f P (restrictCoordSlice k (r - k) E) else 0
   have hyS : ∀ P ∈ sc.ω.S, saturatedEval P = fun E => hkLe4 sc.n ϖ (r - k) k g f P (restrictCoordSlice k (r - k) E) := by
     intro P hP
     funext E
-    simp only [saturatedEval, if_pos (hrScaleBound P hP)]
+    simp only [saturatedEval, if_pos (hGoodPrimeExceedsR P hP)]
   have hSpanLinesEqv : ∀ P, Eqv (saturatedEval P) := by
     intro P
     by_cases hP : r < (P : ℕ)
@@ -156,15 +156,15 @@ theorem order (hTS : BlockIndex3.MainApproximation) (hBandApprox : ZeroEstimates
       (conePrimeEval (w := w) sc.n (IsSaturated2.shiftMonomialRows r k (IsSaturated2.totalDegreeCutoffMonomialTable r (r - k) k (gridWeightSum g f)))) (20 * PrimePowerApproximation.lowDigitSum sc 6) :=
     ScaleParameterBounds2.finite_place_valuation_ring_mono (ScaleParameterBounds2.approx_congr_on_nondegenerate hFlagBound fun P E hE =>
       ShiftedGridProfiles.scaled_nodeFrameSum_normalizedShifted h1 hk g hf P hE) (by linarith)
-  have sY := hSmall w sc g hRS (mG cS (by omega)) hT (hGPowLeLambdaMono cS (by omega)) Θ r (r - k) k h1 hSubAddCancel hrn hrAux hHundredLeTheta
-    (mΘ cS (by omega)) hNormY hβ hη ϖ i₀ hK hϖ f hf ht R hR1 hSqBound Q Q' hQQ' hLogLargeQSum hTauQPrimeBound J₁ family
+  have sY := hSplitNodeCompat w sc g hRS (mG cS (by omega)) hT (hGPowLeLambdaMono cS (by omega)) Θ r (r - k) k h1 hSubAddCancel hrn hrLeTheta hHundredLeTheta
+    (mΘ cS (by omega)) hNormY hβ hη ϖ i₀ hK hϖ f hf ht R hR1 hSqBound Q Q' hQQ' hLogLargeQSum hTauQPrimeBound J₁ splitNodeFamily
   have hYSpec4 := ScaleParameterBounds2.approx_congr_on_good_primes sY hyS
-  have hHighSpecialized := hHigh w sc g hScaleHigh (mG cH (by omega)) hT (hGPowLeLambdaMono cH (by omega)) Θ r r 0 h1 (by omega) hrn hrAux hHundredLeTheta
+  have hSingleWeightSpecialized := hSingleWeightCompat w sc g hScaleHigh (mG cH (by omega)) hT (hGPowLeLambdaMono cH (by omega)) Θ r r 0 h1 (by omega) hrn hrLeTheta hHundredLeTheta
     (mΘ cH (by omega)) hNormY hβ hη ϖ i₀ hK hϖ f hf ht R hR1 hSqBound q q' hqAux hLogSmallQSum hTauQPrimeLower J
   obtain ⟨hScaleLower, hScaleUpper, hScaleAux4⟩ := ScaleParameterBounds2.errLevel_five_bounds hT
   have hGrowthMono := TransferCertificate.pathApprox_mono hConstructionSpec (pow_le_pow_right₀ hOneLeG (by norm_num : 4 ≤ 5))
     (pow_le_pow_right₀ hOneLeG (by norm_num : 30 ≤ 31)) hScaleAux4
-  have hFirstEstimate := (split_node_family_regularity hT hf hrAddFourLeTRoot J₁ family (by linarith [hQQ']) hLogLargeQSum hTauQPrimeBound hGHundredLeLambda hTLeVarpi hVarpiLe hR1 hSqBound).1
+  have hSplitNodeRegularityEstimate := (split_node_family_regularity hT hf hrAddFourLeTRoot J₁ splitNodeFamily (by linarith [hQQ']) hLogLargeQSum hTauQPrimeBound hGHundredLeLambda hTLeVarpi hVarpiLe hR1 hSqBound).1
   have hZeroIndexEstimate := (single_node_family_regularity hT (m := r) (k := 0) (by rw [Nat.cast_zero, add_zero]; exact hrAddFourLeTRoot)
     (ShiftedGridProfiles.isDecreasingProfile_bandIndicator g hf) (ShiftedGridProfiles.grid_indicator_le_one g f) J (by linarith [hqAux]) hLogSmallQSum
     hTauQPrimeLower hGHundredLeLambda hTLeVarpi hVarpiLe hR1 hSqBound).1
@@ -178,11 +178,11 @@ theorem order (hTS : BlockIndex3.MainApproximation) (hBandApprox : ZeroEstimates
       exact h
   have hUp := GradedTransfer.up (σ := Unit × Fin (r + 1)) (Q := fun _ => q₀) (q := fun _ => Q') hT he hGPowLeLambda hHundredLeZ hZPowLeT hnLogYLeZ
     hTauDivTPos hTauDivTLeTau hCardLeZ (fun _ => hLeTauDivTMul _ _ (by linarith)) (fun _ => hLeZOfLeKTheta _ hScaleLower3) (fun _ => hLeTauDivTMul _ _ hq₀)
-    (fun _ => hLeZOfLeKTheta _ hScaleUpper2) (by linarith) hScaleLower hGrowthMono hFirstEstimate
+    (fun _ => hLeZOfLeKTheta _ hScaleUpper2) (by linarith) hScaleLower hGrowthMono hSplitNodeRegularityEstimate
     (fun P => ShiftedGridProfiles.conePrimeEval_equivariant g hf P) hSpanLinesEqv hScaledFamily hYSpec4 hD
-  have hSub := hSB w sc g hScaleRelation (mG relationDegreeBound (by omega)) hT (hGPowLeLambdaMono relationDegreeBound (by omega)) Θ r (r - k) k h1 hSubAddCancel hrn hrAux hHundredLeTheta
+  have hSub := hSB w sc g hScaleRelation (mG relationDegreeBound (by omega)) hT (hGPowLeLambdaMono relationDegreeBound (by omega)) Θ r (r - k) k h1 hSubAddCancel hrn hrLeTheta hHundredLeTheta
     (mΘ relationDegreeBound (by omega)) hNormY hβ hη ϖ i₀ hK hϖ f hf ht R hR1 hSqBound Q Q' q q' hqScaleBound hQq hQQ' hqAux hLogLargeQSum hLogSmallQSum hTauQPrimeLower
-    J₁ family J
+    J₁ splitNodeFamily J
   have hFamilyEstimate := CarryAssociativity.le_triangle_scaled_stack hT hnm hqScaleBound hLogQZero J' (10 * r) hUp hSub
   have hsq : √((Fintype.card (Unit × Fin (r + 1)) : ℝ)) ≤ Z := by
     rw [hσ]
@@ -196,11 +196,11 @@ theorem order (hTS : BlockIndex3.MainApproximation) (hBandApprox : ZeroEstimates
     linarith
   have hchain := ScaleParameterBounds2.scaled_errLevel_one_le_six hT hZLeTRoot hrLeZ (Real.sqrt_nonneg _) hsq
   have hTransferEstimate := TransferCertificate.le_mono_error2 hFamilyEstimate (show _ ≤ 2 * Θ ^ (-((A + 5 : ℕ) : ℝ)) + 300 * PrimePowerApproximation.lowDigitSum sc 6 by linarith)
-  have hSpecialLinearResult := GradedTransfer.dropUnit (σ := Unit × Fin (r + 1)) (Q := fun _ => q₀) (q := fun _ => q') hT he hGPowLeLambda hHundredLeZ hZPowLeT
+  have hDropUnitResult := GradedTransfer.dropUnit (σ := Unit × Fin (r + 1)) (Q := fun _ => q₀) (q := fun _ => q') hT he hGPowLeLambda hHundredLeZ hZPowLeT
     hnLogYLeZ hTauDivTPos hTauDivTLeTau hCardLeZ (fun _ => hLeTauDivTMul _ _ (by linarith)) (fun _ => hLeZOfLeKTheta _ hqZeroAux)
     (fun _ => hLeTauDivTMul _ _ ((mul_le_mul_of_nonneg_right hqPrimeLeQPrime hTPos.le).trans hq₀)) (fun _ => hLeZOfLeKTheta _ hScaleUpper2) hTransferEstimate hScaleLower hGrowthMono hZeroIndexEstimate
-    (fun P => ShiftedGridProfiles.conePrimeEval_equivariant g hf P) (fun P => ConeApproximationAssembly.eqv_saturatedPrimeEval sc.n ϖ r 0 g hf P) hScaledFamily hHighSpecialized
-  refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω hSpecialLinearResult (by linarith) fun P _ hP => ?_
+    (fun P => ShiftedGridProfiles.conePrimeEval_equivariant g hf P) (fun P => ConeApproximationAssembly.eqv_saturatedPrimeEval sc.n ϖ r 0 g hf P) hScaledFamily hSingleWeightSpecialized
+  refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω hDropUnitResult (by linarith) fun P _ hP => ?_
   intro E E' hE
   exact (hP E E' hE).trans (by linarith)
 
