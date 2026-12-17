@@ -1,7 +1,9 @@
 /- Reading edition
-Defines the product of a place transform matrix with an activity matrix, proves it lower
-triangular with unit determinant, and computes the vanishing and diagonal entries of its
-inverse blocks.
+Defines the product of a place transform matrix with a weighted power coefficient matrix
+and its leading inverse blocks. It proves the product is lower triangular with unit
+determinant, computes the vanishing and diagonal entries of the inverse blocks,
+identifies the block action on transformed vectors, and checks compatibility with
+integer casts. The namespace name `Variance` states no variance result.
 -/
 
 module
@@ -30,12 +32,12 @@ theorem det_transformScaleMatrix_isUnit (r : ℕ) (v : Fin 3) : IsUnit (transfor
   rw [show transformScaleMatrix r v l l = sd r v l from placeTransform_mul_diag_eq_sd r v l]
   exact (lt_of_lt_of_le (by positivity) (third_pow_le_sd r v l)).ne'
 
-theorem inverseBlock_eq_zero_of_lt (r : ℕ) (v : Fin 3) {i : ℕ} (h : i + 1 ≤ r + 1) {k l : Fin (i + 1)} (hkLeLam : k < l) :
+theorem inverseBlock_eq_zero_of_lt (r : ℕ) (v : Fin 3) {i : ℕ} (h : i + 1 ≤ r + 1) {k l : Fin (i + 1)} (hkLtL : k < l) :
     leadingInverseBlock r v h k l = 0 := by
   have hBlockTri := transformScaleMatrix_blockTriangular r v
   haveI := (transformScaleMatrix r v).invertibleOfIsUnitDet (det_transformScaleMatrix_isUnit r v)
   have hinv := Matrix.blockTriangular_inv_of_blockTriangular hBlockTri
-  exact hinv (OrderDual.toDual_lt_toDual.2 ((Fin.castLE_lt_castLE_iff h).2 hkLeLam))
+  exact hinv (OrderDual.toDual_lt_toDual.2 ((Fin.castLE_lt_castLE_iff h).2 hkLtL))
 
 theorem inverseBlock_diag (r : ℕ) (v : Fin 3) {i : ℕ} (h : i + 1 ≤ r + 1) (l : Fin (i + 1)) :
     leadingInverseBlock r v h l l = 1 / sd r v (Fin.castLE h l) := by
