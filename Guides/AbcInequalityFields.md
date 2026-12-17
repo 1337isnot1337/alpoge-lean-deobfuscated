@@ -1068,12 +1068,42 @@ Then $Q$ takes the trace of each coefficient of $\Psi$, and $P$ rounds each trac
 
 Every exponent in $\Psi$ has each coordinate at most $3m$ ([lines 420–425](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L420-L425)).
 So $P$ has the stated level $3m$ degree bound.
-A cited trace identity says the low-degree coefficients of the Taylor expansion of $Q$ match $\eta$ ([lines 462–470](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L462-L470)).
+A trace identity says the low-degree coefficients of the Taylor expansion of $Q$ match $\eta$ ([lines 462–470](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L462-L470)).
 The difference $R$ between $Q$ and $P$ has coefficient house at most $1/2$, by rounding.
-A cited shifted bound turns that into the residual bound $e^{10m\Lambda}$ ([lines 438–461](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L438-L461)).
+A shifted bound turns that into the residual bound $e^{10m\Lambda}$ ([lines 438–461](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L438-L461)).
 For the size of $P$, each rounded trace is at most rank times the coefficient house, plus $1/2$.
-The weighted house bound for $\Psi$ and a cited size estimate give the stated constant ([lines 430–437](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L430-L437), [lines 478–515](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L478-L515)).
-The frame data, the cutoff and trace identities, and the size estimates are used at their statements.
+The weighted house bound for $\Psi$ and a size estimate give the stated constant ([lines 430–437](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L430-L437), [lines 478–515](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L478-L515)).
+
+**The frame data.**
+The presentation's `frame` field gives integer coefficient tuples $c_i$, one for each basis index, and a scale $G>0$ ([lines 39–41](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L39-L41)).
+The values of the $c_i$ at $s$ have trace duals $b'_i$ with $\mathrm{house}(b'_i)\,G\le4$, and each $c_i$ has weighted bound $2G$.
+
+**The cutoff.**
+The cutoff is $\mathrm{cut}_m(x)=\sum_{k=m}^{2m-1}\binom{2m-1}{k}x^k(1-x)^{2m-1-k}$ ([lines 192–193](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L192-L193)).
+Ring maps commute with it ([lines 201–203](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L201-L203)).
+A polynomial with constant term $0$ has its $m$-th power vanishing below degree $m$ ([lines 205–239](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L205-L239)).
+So if $x$ has constant term $0$, every term carries $x^m$, and $\mathrm{cut}_m(x)\,g$ vanishes below degree $m$ ([lines 241–255](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L241-L255)).
+If $x$ has constant term $1$, the binomial theorem gives $1=\sum_{k<m}(\cdots)+\mathrm{cut}_m(x)$.
+Each term with $k<m$ carries $(1-x)^m$, and $1-x$ has constant term $0$, so $\mathrm{cut}_m(x)\,g$ agrees with $g$ below degree $m$ ([lines 257–293](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L257-L293)).
+
+**The trace identity.**
+It is [`coeff_trace_poly_eq_low_degree`](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L94-L145).
+Fix an embedding $\sigma$ of $F$ into $\mathbb C$; it is injective, so it suffices to compare after applying $\sigma$ ([lines 109–112](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L109-L112)).
+The coefficients of $Q$ are traces of those of $\Psi$, so $\sigma$ applied to $Q$ is the sum of $\tau(\Psi)$ over all embeddings $\tau$ ([lines 43–51](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L43-L51), [lines 113–116](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L113-L116)).
+After the shift by $\sigma(s)$, the $\tau$-term is the cutoff of the shifted $\tau(\sum_ib'_i\Pi_i)$ times the shifted $\tau$-image of the Taylor sum ([lines 117–123](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L117-L123)).
+The constant term of that shifted cutoff argument is $\sum_i\tau(b'_i)\,\sigma(\text{value of }c_i)$ ([lines 65–81](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L65-L81)).
+The trace-dual relation makes the matrices $(\tau(b'_i))$ and $(\sigma(\text{value of }c_j))$ inverse to each other, so that sum is $1$ for $\tau=\sigma$ and $0$ otherwise ([lines 364–387](../Edition/P/NumberFields/W/WeightedHouseBoundsAndBinomialCutoffs.lean#L364-L387)).
+By the cutoff, only $\tau=\sigma$ survives below degree $m$, where the product agrees with the shifted Taylor sum ([lines 124–145](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L124-L145)).
+That shifted sum is $\sum_{\deg\mu<m}\sigma(\eta_\mu)X^\mu$, so its coefficient at $\mu$ is $\sigma(\eta_\mu)$ ([lines 83–92](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L83-L92)).
+
+**The degree and size estimates.**
+The cutoff argument has degree at most $1$ in each variable, and the Taylor sum at most $m-1$, so every exponent of $\Psi$ is at most $3m$ in each coordinate ([lines 151–187](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L151-L187)).
+The cutoff argument has weighted house at most $8\,[F:\mathbb Q]\,2^r$, from $\mathrm{house}(b'_i)\le4/G$ and the bound $2G$ on the $\Pi_i$ ([lines 189–203](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L189-L203)).
+The cutoff raises this to at most $(1+2W)^{2m-1}$ for an argument of weighted house $W$ ([lines 205–235](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L205-L235)).
+The Taylor sum has weighted house at most $m^r2^mB$ ([lines 237–284](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L237-L284)).
+For the residual, each shift $X_i\mapsto s_i+X_i$ costs at most $2e^\ell$, the support has at most $(3m+1)^r$ exponents, and each coefficient is at most $1/2$ ([lines 290–340](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L290-L340)).
+That gives $e^{6mr+3m\Lambda}\le e^{10m\Lambda}$, using $r\le\Lambda$.
+For the size, $[F:\mathbb Q](1+16[F:\mathbb Q]2^r)^{2m-1}m^r2^m$ is at most $e^{30m^3(r+\mathrm{dual})}$, using $[F:\mathbb Q]\le e^{\mathrm{dual}}$ ([lines 342–382](../Edition/P/NumberFields/T/TracePolynomialTaylorInterpolation.lean#L342-L382)).
 
 #### Shifting and extending a bounded presentation
 
