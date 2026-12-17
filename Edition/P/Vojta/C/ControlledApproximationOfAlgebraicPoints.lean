@@ -1,7 +1,9 @@
 /- Reading edition
-Combines a degree-bounded polynomial search hypothesis with a smooth-witness hypothesis to
-produce Galois-compatible controlled approximations of algebraic points, with error
-proportional to height, using power series corrections.
+Combines a polynomial search hypothesis with a smooth witness hypothesis. Induction on
+the number of missing equations produces controlled approximations of algebraic points,
+with tolerance proportional to height plus one. Names `polynomialSize3`, `IsAdmissible9`
+and `evalPartialDeriv2` are shared archive names. `hLast16` carries two meanings here:
+the last component of admissible coordinates, and a linear independence fact.
 -/
 
 import P.SurfaceInequalities.B.BmyEffectiveInputStatements
@@ -24,7 +26,7 @@ theorem comp {F : Type} [Field F] [Algebra F Qbar] {s r r' : ℕ} {b : Fin s →
     obtain ⟨⟨ρ, c, h1, h2, h3⟩, h4, h5, hLast16⟩ := h.fin v hWitness p hp hl
     exact ⟨⟨fun a => ρ (σ a), c, fun a => h1 _, h2, fun a => h3 _⟩, fun a => h4 _, fun a => h5 _, fun a => hLast16 _⟩
 
-theorem exists_point_expansion_with_height_bound (hC : TangentFrame.CoordinateConditions) (d s : ℕ) (ε : ℝ) (x y : ℕ → ℕ) (hMono31 : Monotone x)
+theorem exists_point_expansion_with_height_bound (hC : TangentFrame.CoordinateConditions) (d s : ℕ) (ε : ℝ) (x y : ℕ → ℕ) (hMonoX : Monotone x)
     (hD : ∀ (n : ℕ) (A : Finset (MvPolynomial (Fin s) ℤ)), (∀ p ∈ A, polynomialSize3 p ≤ x n) →
       ∃ Z : ∀ n, Finset (MvPolynomial (Fin n) ℤ), (∀ n, 0 ∉ Z n) ∧ (∀ k, ∀ p ∈ Z k, polynomialSize3 p ≤ y n) ∧
         ForallNumberField fun F _ _ _ => finrank ℚ F ≤ d → ∀ b : Fin s → Qbar, PointBounds2 F b →
@@ -41,7 +43,7 @@ theorem exists_point_expansion_with_height_bound (hC : TangentFrame.CoordinateCo
       ∀ p ∈ (Q.image fun p => ⟨n, p⟩ : Finset (Σ n, Fin n → MvPolynomial (Fin s) ℤ)), ∀ j, polynomialSize3 (p.2 j) ≤ x s := by
     intro n hn Q hQ p hp
     obtain ⟨p', hp', rfl⟩ := Finset.mem_image.1 hp
-    exact fun j => (hQ p' hp' j).trans (hMono31 hn)
+    exact fun j => (hQ p' hp' j).trans (hMonoX hn)
   induction k with
   | zero =>
     intro n hn Q hQ
@@ -52,7 +54,7 @@ theorem exists_point_expansion_with_height_bound (hC : TangentFrame.CoordinateCo
         fun a => a.elim0, fun a => a.elim0, fun a => a.elim0⟩⟩⟩
   | succ k ih =>
     intro n hn Q hQ
-    obtain ⟨Z, hZ, hZc, H⟩ := hD n (Q.biUnion fun p => Finset.univ.image p) fun q hq => by
+    obtain ⟨Z, hZNoZero, hZc, H⟩ := hD n (Q.biUnion fun p => Finset.univ.image p) fun q hq => by
       obtain ⟨p, hp, hq⟩ := Finset.mem_biUnion.1 hq
       obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 hq
       exact hQ p hp j
@@ -63,15 +65,15 @@ theorem exists_point_expansion_with_height_bound (hC : TangentFrame.CoordinateCo
         obtain ⟨T, -, hp'⟩ := Finset.mem_biUnion.1 hp'
         obtain ⟨q, hq, hp'⟩ := Finset.mem_biUnion.1 hp'
         obtain ⟨q', hq', rfl⟩ := Finset.mem_image.1 hp'
-        exact Fin.cases ((IntPolyComplexity.complexity_rename_le T q').trans (hYProperty q (fun h => hZ _ (h ▸ hq)) n (hZc _ q hq) q' hq'))
-          fun j => (hQ p hp j).trans (hMono31 (Nat.le_succ n))
+        exact Fin.cases ((IntPolyComplexity.complexity_rename_le T q').trans (hYProperty q (fun h => hZNoZero _ (h ▸ hq)) n (hZc _ q hq) q' hq'))
+          fun j => (hQ p hp j).trans (hMonoX (Nat.le_succ n))
     refine ⟨P ∪ Q.image fun p => ⟨n, p⟩, fun p hp => (Finset.mem_union.1 hp).elim (hPc p) (im n (by omega) Q hQ p),
       fun F _ _ _ hd b hb p hp h0 hi => ?_⟩
     obtain ⟨r', u, ⟨h1, h2⟩, hm⟩ := H F hd b hb
     obtain ⟨r, T, hT, hr, hy⟩ := (hC Qbar s).1 n _ hi
     obtain rfl : r = k + 1 := by omega
-    rcases h2 (k + 1) (by omega) T with ⟨q, hq, hqEval3⟩ | h3
-    · obtain ⟨q', hq', h4, h5⟩ := hY q (fun h => hZ _ (h ▸ hq)) _ hqEval3
+    rcases h2 (k + 1) (by omega) T with ⟨q, hq, hqEvalZero⟩ | h3
+    · obtain ⟨q', hq', h4, h5⟩ := hY q (fun h => hZNoZero _ (h ▸ hq)) _ hqEvalZero
       have hLast16 := hy (evalPartialDeriv2 b (rename T q')) (fun h => h5 (funext fun i => by
         have := congrFun h (T i)
         rwa [evalPartialDeriv2, pderiv_rename hT, aeval_rename] at this)) fun i hi => by
