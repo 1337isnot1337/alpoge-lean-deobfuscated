@@ -1,7 +1,17 @@
 /- Reading edition
-Uses Dirichlet simultaneous approximation and logarithmic embeddings to show that
-multiplicative torsion relations among nonzero algebraic numbers are rationally spanned by
-relations with coefficients bounded by an explicit height-dependent constant.
+Conditional on `SmallHeightImpliesTorsion` and
+`HeightAbsoluteLogFormula`, and the remaining inputs of
+`MultiplicativeRelationBasisReduction`: for nonzero `μ` in a number field with
+each `scalarHeight (μ j)` at most `h`, every torsion relation has a nonzero
+integer multiple in the integer span of the finitely many torsion relations
+with coefficients bounded by `boxSizeBound n (Module.finrank ℚ K) h`. Hence it
+lies in their rational span. No integer generation or linear independence is
+proved. The proof uses Dirichlet simultaneous approximation and logarithmic
+embeddings at infinite and finite places. Warnings: `hSumZero17` also binds a
+function vanishing, not a sum. `hqNe26` also binds a nonnegativity statement.
+`hProjection10` is the assumed small height input, not a projection.
+`hMinBound` is an upper box bound. `hNonzero` states a value differs from
+one. `hVZero` states a place lies outside a set.
 -/
 
 module
@@ -171,7 +181,7 @@ private theorem eq_zero_of_torsion_pairing (hProjection10 : SmallHeightImpliesTo
     (hMuHeightLe : ∀ j, scalarHeight (μ j) ≤ h) {w : Fin n → ℝ}
     (hww : ∀ p : InfinitePlace K, ∑ j, w j * Real.log (p (μ j)) = 0)
     (hwv : ∀ p : FinitePlace K, ∑ j, w j * Real.log (p (μ j)) = 0)
-    (hRelation55 : ∀ b : Fin n → ℤ, (∀ j, |b j| ≤ boxSizeBound n (Module.finrank ℚ K) h) →
+    (hRelation : ∀ b : Fin n → ℤ, (∀ j, |b j| ≤ boxSizeBound n (Module.finrank ℚ K) h) →
       (∃ m : ℕ, 0 < m ∧ (∏ j, μ j ^ b j) ^ m = 1) → ∑ j, (b j : ℝ) * w j = 0) :
     w = 0 := by
   by_contra hw
@@ -221,7 +231,7 @@ private theorem eq_zero_of_torsion_pairing (hProjection10 : SmallHeightImpliesTo
     exact_mod_cast hbAbs
   have hSumZero17 : ∑ j, (b j : ℝ) * x j = 0 := by
     rw [Finset.sum_congr rfl fun j _ => mul_comm (b j : ℝ) (x j), hsum,
-      Finset.sum_congr rfl fun j _ => mul_comm (w j) (b j : ℝ), hRelation55 b hMinBound hrel, zero_div]
+      Finset.sum_congr rfl fun j _ => mul_comm (w j) (b j : ℝ), hRelation b hMinBound hrel, zero_div]
   have hTermLe : ∀ j, (q : ℝ) * x j ^ 2 - 1 / Q ≤ (b j : ℝ) * x j := by
     intro j
     have h1 : ((q : ℝ) * x j - b j) * x j ≤ 1 / Q := by
@@ -301,7 +311,7 @@ private theorem torsion_relation_mem_rat_span (hProjection10 : SmallHeightImplie
       (∀ p : FinitePlace K, ∑ j, y j * Real.log (p (μ j)) = 0) := by
     intro y
     simp [W, Submodule.mem_iInf, PiLp.inner_apply]
-  have hTorsion : ∀ b : Fin n → ℤ, (∃ m : ℕ, 0 < m ∧ (∏ j, μ j ^ b j) ^ m = 1) →
+  have hMemW_of_torsion : ∀ b : Fin n → ℤ, (∃ m : ℕ, 0 < m ∧ (∏ j, μ j ^ b j) ^ m = 1) →
       (WithLp.toLp 2 fun j => (b j : ℝ) : EuclideanSpace ℝ (Fin n)) ∈ W := fun b hb =>
     (hmem _).2 ⟨fun p => by simpa using log_combination_zero_of_torsion p hμ hb,
       fun p => by simpa using log_combination_zero_of_torsion p hμ hb⟩
@@ -318,11 +328,11 @@ private theorem torsion_relation_mem_rat_span (hProjection10 : SmallHeightImplie
     simpa [PiLp.inner_apply, hA, mul_comm] using h1
   have hSumZero17 := eq_zero_of_torsion_pairing hProjection10 hHeightFormula hμ hMuHeightLe (w := fun j => projA j)
     ((hmem projA).1 hwv).1 ((hmem projA).1 hwv).2 fun b hMinBound hb => by
-      rw [hinner b (hTorsion b hb)]
+      rw [hinner b (hMemW_of_torsion b hb)]
       exact_mod_cast hRel b (hS b hMinBound hb)
   have h0 : ((∑ j, (c j : ℚ) * α j : ℚ) : ℝ) = 0 := by
     push_cast
-    rw [← hinner c (hTorsion c hc)]
+    rw [← hinner c (hMemW_of_torsion c hc)]
     simp [fun j => congrFun hSumZero17 j]
   exact hfc (by rw [hf]; exact_mod_cast h0)
 
