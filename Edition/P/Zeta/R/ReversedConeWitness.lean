@@ -91,10 +91,10 @@ theorem exists_reversed_cone_witness (hU : IsOpen U) (hUI : U ⊆ admissibleWind
         pairing2 w (combinedCoordPoint (U := U) (m := m) S ι c) := by
   classical
   set Z : SampleDomain → Fin (r + 1) → ZMod (p ^ (m + 1)) := fun ω α => basisCoordForms (p := p) (m := m) ι r α ω with hZEq
-  obtain ⟨hsplit, hSplitAux⟩ := SplittingResults.reversed_cone_cancels S ι hφ hU hUI ok hX hy hfy
+  obtain ⟨hsplit, hCancelsOnSteps⟩ := SplittingResults.reversed_cone_cancels S ι hφ hU hUI ok hX hy hfy
   have hfr := SplittingResults.reversed_cone_dominated_property S ι hU hUI hy hfy hgy
-  rw [hfr] at hsplit hSplitAux
-  refine ⟨_, hsplit, hSplitAux, ?_⟩
+  rw [hfr] at hsplit hCancelsOnSteps
+  refine ⟨_, hsplit, hCancelsOnSteps, ?_⟩
   have hZUniform : Uniform2 Z := Witness2.nondegenerate_appended ι
   have hUMeasurable : MeasurableSet U := hU.measurableSet
   have ha : IsDecreasingTable (m + 1) (windowProfileFamily2 c U) := RenamingEquivariance.isDecreasingTable_restrict hc hUMeasurable hUI
