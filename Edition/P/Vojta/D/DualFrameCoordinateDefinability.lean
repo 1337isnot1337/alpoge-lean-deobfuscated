@@ -5,7 +5,9 @@ definable with countable fibers. The record name `Orthogonal2` states no orthogo
 The name `Dual.positiveOrderInf` states an evaluation submatrix equal to one, with no
 positive order or infimum. The name `vanishing_weights` states an evaluation bound.
 The name `tower_submodules_holds_above` states definability of the holds above predicate,
-with no tower of submodules.
+with no tower of submodules. The name
+`exists_dualising_nodal_derivation2` states a derivation map equality, with no existence
+or nodal condition.
 -/
 
 import P.Vojta.D.DefinablePlaneModelsWithCountableFibers
@@ -68,14 +70,14 @@ theorem Dual.lift (sp : HasBoundedFibers.BoxEstimates) {k' K' : Type} [Field k']
     (hg : 2 ≤ genus2 k K) (h : Dual X Q w σ A f) :
     Dual X' (fun i => pl (Q i)) w σ (fun t => φ (A t)) fun i => j (f i) := by
   have val (P) (u : K) : (pl P).val (j u) = φ (P.val u) := (hσ.val P u).exists.choose_spec
-  have deriv_map_eq (u : K) : X'.D (j u) = j (X.D u) := by
+  have exists_dualising_nodal_derivation2 (u : K) : X'.D (j u) = j (X.D u) := by
     have : X'.D (j u) = j (X.D u) * X'.D (j X.x) :=
       (sp.deriv _ _ _ _ _ _ _ _ hl X (fun _ => X'.D) u).exists.choose_spec
     rwa [← hx, X'.hD, mul_one] at this
   exact ⟨((sp.forms2 _ _ _ _ _ _ _ _ hl X (fun _ => X') _ (.of_forall fun _ => hx) hσ w).2 hg hw r f
     h.1).exists.choose_spec,
       fun t => by simp only [h.2.1 t, map_natCast], fun t => by simp only [h.2.2.1 t, val],
-      fun t => by simp only [h.2.2.2 t, deriv_map_eq, val]⟩
+      fun t => by simp only [h.2.2.2 t, exists_dualising_nodal_derivation2, val]⟩
 
 end
 
