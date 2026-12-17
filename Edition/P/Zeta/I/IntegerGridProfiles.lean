@@ -1,7 +1,13 @@
 /- Reading edition
-Defines profiles indexed by depth and integer height, their conversion to step functions
-on positive reals, bounded support conditions, exponential weights, indicator profiles and
-counting of levels above a threshold.
+Defines `WeightSystem` profiles indexed by depth and integer height, their conversion
+to step functions on positive reals, `withinBounds` conditions (antitone in depth,
+values at most 1, and bounded depth and height support), the exponential weight `wt`,
+an indicator profile from a height-dependent cutoff, `countAboveThreshold`, and
+`HasPositiveStepGap`, a lower bound on successive-depth drops where the next value is
+positive. The last name overstates the definition. It assumes no `0 < ν`, so a positive
+gap is not guaranteed. Note `toBoundedStep` converts an arbitrary profile with no
+boundedness hypothesis, and `exists_weights_halve_of_truncate` is the indicator
+profile itself, with no existence claim, halving, or truncation.
 -/
 
 module
