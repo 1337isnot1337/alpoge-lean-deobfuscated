@@ -1,7 +1,9 @@
 /- Reading edition
 Establishes modular division identities showing that dividing a coupled cascade variable
 by the base recovers the quotient variable without wraparound, and uses a coordinatewise
-boundary bound and union bound to control mismatch probability.
+boundary bound and union bound to control mismatch probability. The name
+nondegenerate_coord_family states uniformity of one coordinate family, not a
+separate nondegeneracy condition.
 -/
 
 module
@@ -19,7 +21,7 @@ namespace ZetaTheory.Local2.ModularCascade.Quot
 
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates ZeroEstimates.Field ZetaTheory.Local2.ModularCascade
 
-namespace AuxiliaryResults11
+namespace AuxiliaryResults
 
 theorem zmod_val_div_cast_eq_of_ediv {P M N : ℕ} [NeZero N] (hP : 0 < P) (hN : N = P * M) {Y q : ℤ} (hY : Y / P = q) :
     ((((Y : ZMod N).val / P : ℕ)) : ZMod M) = (q : ZMod M) := by
@@ -41,7 +43,7 @@ theorem zmod_val_intCast_eq_of_lt {n : ℕ} [NeZero n] {z : ℤ} (h0 : 0 ≤ z) 
     (((z : ZMod n).val : ℕ) : ℤ) = z := by
   rw [ZMod.val_intCast, Int.emod_eq_of_lt h0 h1]
 
-theorem measure_exists_mem_le_sum {ι : Type} (s : Finset ι) (B : ι → SampleDomain → Prop) :
+theorem prob_exists_mem_le_sum {ι : Type} (s : Finset ι) (B : ι → SampleDomain → Prop) :
     prob (fun ω => ∃ i ∈ s, B i ω) ≤ ∑ i ∈ s, prob (B i) := by
   have h : {ω | ∃ i ∈ s, B i ω} = ⋃ i ∈ s, {ω | B i ω} := by
     ext ω
@@ -138,9 +140,9 @@ theorem prob_A_near_boundary_le (j : ℕ) (hj : j < S.r) (c : D) :
       2 * S.Ω := by exact_mod_cast hcard
   convert hFilterCardLe
 
-end AuxiliaryResults11
+end AuxiliaryResults
 
-open AuxiliaryResults11
+open AuxiliaryResults
 
 variable {S : ScaleConditions} {D : Type} [Fintype D] [DecidableEq D] (L : Construction3 S D)
 
@@ -149,10 +151,10 @@ theorem prob_castDiv_XPrime_ne_H_le (j : ℕ) (hj : j < S.r) :
       2 * (Fintype.card D : ℝ) * S.Ω / S.N (j + 1) := by
   have hsub : ∀ ω, divValMap S.P (S.carryModulus j) (L.X' j ω) ≠ L.H j ω → ∃ c ∈ (Finset.univ : Finset D),
       (L.A ω ⟨j, hj⟩ c).val < S.Ω ∨ S.N (j + 1) ≤ (L.A ω ⟨j, hj⟩ c).val + S.Ω := by
-    intro ω hOmega
+    intro ω hMismatch
     by_contra hno
     simp only [Finset.mem_univ, true_and, not_exists, not_or, not_lt, not_le] at hno
-    apply hOmega
+    apply hMismatch
     funext c
     obtain ⟨hA1, hA2⟩ := hno c
     have hOmegaLeAVal : (S.Ω : ℤ) ≤ ((L.A ω ⟨j, hj⟩ c).val : ℤ) := by exact_mod_cast hA1
@@ -166,7 +168,7 @@ theorem prob_castDiv_XPrime_ne_H_le (j : ℕ) (hj : j < S.r) :
       ≤ prob (fun ω => ∃ c ∈ (Finset.univ : Finset D),
           (L.A ω ⟨j, hj⟩ c).val < S.Ω ∨ S.N (j + 1) ≤ (L.A ω ⟨j, hj⟩ c).val + S.Ω) := FiniteProbability.prob_mono hsub
     _ ≤ ∑ c : D, prob (fun ω => (L.A ω ⟨j, hj⟩ c).val < S.Ω ∨ S.N (j + 1) ≤ (L.A ω ⟨j, hj⟩ c).val + S.Ω) :=
-        measure_exists_mem_le_sum _ (fun c ω => (L.A ω ⟨j, hj⟩ c).val < S.Ω ∨ S.N (j + 1) ≤ (L.A ω ⟨j, hj⟩ c).val + S.Ω)
+        prob_exists_mem_le_sum _ (fun c ω => (L.A ω ⟨j, hj⟩ c).val < S.Ω ∨ S.N (j + 1) ≤ (L.A ω ⟨j, hj⟩ c).val + S.Ω)
     _ ≤ ∑ _c : D, 2 * (S.Ω : ℝ) / S.N (j + 1) := Finset.sum_le_sum fun c _ => prob_A_near_boundary_le L j hj c
     _ = 2 * (Fintype.card D : ℝ) * S.Ω / S.N (j + 1) := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
