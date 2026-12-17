@@ -24,31 +24,31 @@ Both conditions require $G$ to be irreducible after mapping its coefficients int
 
 ## Obtaining a smooth model
 
-Start with the divisor condition. If $y$ were transcendental over $k(x)$, then $x,y$ would be algebraically independent, contradicting the nonzero relation $G(x,y)=0$. Thus $L/k(x)$ is finite. Also every element algebraic over $k$ lies in $k$ because $k$ is algebraically closed. These are exactly the two requirements in `P.M78056 12–14`. See `P.M59770 16–32` and `P.M59770 34–40`.
+Start with the divisor condition. If $y$ were transcendental over $k(x)$, then $x,y$ would be algebraically independent, contradicting the nonzero relation $G(x,y)=0$. Thus $L/k(x)$ is finite. Also every element algebraic over $k$ lies in $k$ because $k$ is algebraically closed. These are exactly the two requirements in [`P.M78056 12–14`](../Edition/P/Curves/C/CurveFunctionFieldDictionary.lean#L18-L20). See [`P.M59770 16–32`](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L22-L38) and [`P.M59770 34–40`](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L40-L46).
 
-The model existence theorem `w101694`, exported at `P.M38697 181–189`, returns a curve $C$ and a $k$-isomorphism $e:k(C)\simeq L$ (`P.M78056 38–39`). To see how the curve arises, read `P.M65584 9–17` with its two inputs.
+The model existence theorem `w101694`, exported at [`P.M38697 181–189`](../Edition/P/Curves/S/ShafarevichBaseInputProjections.lean#L187-L195), returns a curve $C$ and a $k$-isomorphism $e:k(C)\simeq L$ (`P.M78056 38–39`). To see how the curve arises, read [`P.M65584 9–17`](../Edition/P/Curves/H/HeightAndModelInputReduction.lean#L14-L22) with its two inputs.
 
-1. For a transcendental parameter $\varphi$, take the integral closures of $k[\varphi]$ and $k[\varphi^{-1}]$ inside $L$ (`P.M12134 14`). Their spectra are the two open charts in `P.M89778 10–21`. The pullback condition describes their intersection.
-2. The second input identifies the resulting scheme with a smooth curve and recovers its function field (`P.M89778 87–89`). The assembly of these inputs is visible at `P.M65371 265–282`, where `s.w238089` is the theorem assigned in `P.M38697 176`.
+1. For a transcendental parameter $\varphi$, take the integral closures of $k[\varphi]$ and $k[\varphi^{-1}]$ inside $L$ ([`P.M12134 14`](../Edition/P/Curves/F/FunctionFieldValuationsAndGenusCriteria.lean#L20)). Their spectra are the two open charts in [`P.M89778 10–21`](../Edition/P/Curves/I/IntegralClosureModelsAndCurveGeometry.lean#L15-L26). The pullback condition describes their intersection.
+2. The second input identifies the resulting scheme with a smooth curve and recovers its function field (`P.M89778 87–89`). The assembly of these inputs is visible at [`P.M65371 265–282`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L270-L287), where `s.w238089` is the theorem assigned in `P.M38697 176`.
 
-The new coordinates are $e^{-1}(x),e^{-1}(y)$. Mapping the generated subfield proves that they still generate. Composing evaluation with $e$ proves that they satisfy the same polynomial (`P.M59770 40–51`).
+The new coordinates are $e^{-1}(x),e^{-1}(y)$. Mapping the generated subfield proves that they still generate. Composing evaluation with $e$ proves that they satisfy the same polynomial ([`P.M59770 40–51`](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L46-L57)).
 
 ## Why the genus agrees
 
-The intermediate statement about a curve in `P.M78056 26–28` includes `w782387`, defined in `P.M37681 13–18`. For a nonconstant $\varphi$ put $r=[L:k(\varphi)]$. Let $V_m$ be the span of $f$ such that
+The intermediate statement about a curve in [`P.M78056 26–28`](../Edition/P/Curves/C/CurveFunctionFieldDictionary.lean#L32-L34) includes `w782387`, defined in [`P.M37681 13–18`](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L19-L24). For a nonconstant $\varphi$ put $r=[L:k(\varphi)]$. Let $V_m$ be the span of $f$ such that
 
 * $f$ is integral over $k[\varphi]$, and
 * $f/\varphi^m$ is integral over $k[\varphi^{-1}]$.
 
 The statement gives $\dim_k V_m+g_C=mr+1$ for all sufficiently large $m$, with $g_C$ the dimension of the space of regular differentials. This dimension formula is an input to the comparison.
 
-The calculation in `P.M07611 14–46` explains why it suffices.
+The calculation in [`P.M07611 14–46`](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L20-L52) explains why it suffices.
 
 1. Take $D_m=m(\varphi)_\infty$, with $(\varphi)_\infty$ the pole divisor counted with multiplicity. Then $\deg D_m=mr$. Choose $m$ large enough for both formulas (`P.M07611 17–22`).
 2. In multiplicative notation the bound at a place is $v(f)\le\max(1,v(\varphi))^m$. Where $\varphi$ is regular this requires $f$ to be regular. At a pole it requires $f/\varphi^m$ to be regular. Lines `P.M07611 23–33` translate the inequality, and `P.M07611 34–42` use the valuation criterion for the two integrality conditions to identify $V_m=\mathcal L(D_m)$.
-3. The two dimensions are now identical, and the right sides both equal $mr+1$. Subtraction gives equality of the genera. The uniqueness lemma `P.M09545 154–164` also shows that two divisor definitions agree by testing one divisor above both thresholds.
+3. The two dimensions are now identical, and the right sides both equal $mr+1$. Subtraction gives equality of the genera. The uniqueness lemma [`P.M09545 154–164`](../Edition/P/AdditionalResults/F/FunctionFieldGenusAndDivisorSpaces.lean#L159-L169) also shows that two divisor definitions agree by testing one divisor above both thresholds.
 
-In the forward direction the proof transports the dimension formula along $e$ and identifies the given $g$ with $g_C$. In reverse it takes the function field of $C$ itself and uses the divisor formula at its identified genus (`P.M59770 40–55`). The change from the public span definition to the internal submodule is in `P.M59770 10–14`. The final application of this equivalence is `P.M01366 11`.
+In the forward direction the proof transports the dimension formula along $e$ and identifies the given $g$ with $g_C$. In reverse it takes the function field of $C$ itself and uses the divisor formula at its identified genus ([`P.M59770 40–55`](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L46-L61)). The change from the public span definition to the internal submodule is in [`P.M59770 10–14`](../Edition/P/Curves/P/PlaneGenusViaSmoothModels.lean#L16-L20). The final application of this equivalence is [`P.M01366 11`](../Edition/P/Curves/S/ShafarevichFinalCorollaries.lean#L16).
 
 ### Why the proof uses the inverse map
 
@@ -130,9 +130,9 @@ nonconstant parameter, but the comparison needs only one.
 
 ## How the arithmetic bound uses the genus
 
-The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 argument. In project 03, `P.M12426 8–11` assembles the change of model. Its precise output is `P.M24014 118–123`. The key condition on a covering parameter $t$ of degree $N$ and a generator $s$ appears at `P.M24014 18–22` and `P.M24014 76–79`. The poles of $t$ are simple. At a finite ramification point of index $e$, $ds/dt$ has pole order $e-1$.
+The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 argument. In project 03, `P.M12426 8–11` assembles the change of model. Its precise output is [`P.M24014 118–123`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L124-L129). The key condition on a covering parameter $t$ of degree $N$ and a generator $s$ appears at [`P.M24014 18–22`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L24-L28) and [`P.M24014 76–79`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L82-L85). The poles of $t$ are simple. At a finite ramification point of index $e$, $ds/dt$ has pole order $e-1$.
 
-The divisor $\operatorname{div}(dt)+2(t)_\infty$ has degree $2g-2+2N>2N$ and is supported over finite branch values (`P.M02308 60–87`). Adding a suitable integer to $ds/dt$ prevents zeroes on other sheets from cancelling these poles in the norm (`P.M02308 128–146`). Summing the resulting divisibility bounds forces every denominator of the norm to have degree greater than $2N$ (`P.M02308 248–255`). This is the strict margin that enters the common-divisor condition of `P.M40876 26–32`.
+The divisor $\operatorname{div}(dt)+2(t)_\infty$ has degree $2g-2+2N>2N$ and is supported over finite branch values ([`P.M02308 60–87`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L66-L93)). Adding a suitable integer to $ds/dt$ prevents zeroes on other sheets from cancelling these poles in the norm ([`P.M02308 128–146`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L134-L152)). Summing the resulting divisibility bounds forces every denominator of the norm to have degree greater than $2N$ ([`P.M02308 248–255`](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L254-L261)). This is the strict margin that enters the common-divisor condition of `P.M40876 26–32`.
 
 ### Why the added integer cannot cancel a ramified pole
 
@@ -160,7 +160,7 @@ each ramified place contributes $-(e-1)$. At an unramified place over
 $S$ the chosen $l$ guarantees an order at most zero. This is all the
 degree bound needs, since no positive term can offset a ramified pole.
 
-The transformed polynomial $F(U,V,Z)$ has degree $2\le N\le\delta$ in $Z$ and weight $a=28\delta^9$. Write $\Sigma$ for the sum of its coefficient heights and the heights of the auxiliary data in `P.M24014 121`. Set $C_0=(\delta d+2)^{200}(H+1)$. Then $\Sigma\le C_0$. For each original coordinate, either $h(P_j)\le C_0$ already or there are $s_0,t_0\in K$ with $F(1,t_0,s_0)=0$ and
+The transformed polynomial $F(U,V,Z)$ has degree $2\le N\le\delta$ in $Z$ and weight $a=28\delta^9$. Write $\Sigma$ for the sum of its coefficient heights and the heights of the auxiliary data in [`P.M24014 121`](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L127). Set $C_0=(\delta d+2)^{200}(H+1)$. Then $\Sigma\le C_0$. For each original coordinate, either $h(P_j)\le C_0$ already or there are $s_0,t_0\in K$ with $F(1,t_0,s_0)=0$ and
 
 $$
 h(P_j)\le(\delta+2)^6(H+1+h(t_0)).
