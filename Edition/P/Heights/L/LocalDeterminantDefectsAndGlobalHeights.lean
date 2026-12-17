@@ -117,7 +117,7 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
     have := (mem _).1 (Ideal.absNorm_mem I)
     rw [map_natCast] at this
     exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.2 hINeBot)) (prime_dvd_of_abs_values_lt_one hI n hp vp this)
-  have hpLeNorm := p1.trans_le N
+  have hOneLtNorm := p1.trans_le N
   have val : ∀ x (k : ℤ), P.valuation F x = WithZero.exp k → w.1 x = (Ideal.absNorm I : ℝ) ^ k := fun x k e => by
     rw [hw, FinitePlace.norm_embedding, NumberField.HeightOneSpectrum.adicAbv_def, e]
     show ((WithZeroMulInt.toNNReal _ ((Multiplicative.ofAdd k : Multiplicative ℤ) : WithZero _) : NNReal) : ℝ) = _
@@ -129,8 +129,8 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
     · rw [z, map_zero]
       positivity
     · obtain ⟨k, e⟩ := hPlaceIntPow x z
-      rw [e, zpow_lt_one_iff_right₀ hpLeNorm] at h
-      refine (e.trans_le (zpow_le_zpow_right₀ hpLeNorm.le (show k ≤ -1 by omega))).trans ?_
+      rw [e, zpow_lt_one_iff_right₀ hOneLtNorm] at h
+      refine (e.trans_le (zpow_le_zpow_right₀ hOneLtNorm.le (show k ≤ -1 by omega))).trans ?_
       rw [zpow_neg_one]
       exact inv_anti₀ (one_pos.trans p1) N
   have hNormOneIff : ∀ x : 𝓞 F, w.1 (algebraMap _ F x) = 1 ↔ x ∉ I := fun x => by rw [hw, FinitePlace.norm_eq_one_iff_notMem]
@@ -157,8 +157,8 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
     rw [rpow_one, e, hWitness] at this
     exact this.not_ge (hValGap _ wp)
   · rw [z, map_zero] at hVarpiVal2
-    exact (zpow_pos (one_pos.trans hpLeNorm) _).ne hVarpiVal2
-  · rw [hVarpiVal2, zpow_lt_one_iff_right₀ hpLeNorm]
+    exact (zpow_pos (one_pos.trans hOneLtNorm) _).ne hVarpiVal2
+  · rw [hVarpiVal2, zpow_lt_one_iff_right₀ hOneLtNorm]
     omega
   · obtain ⟨k, e⟩ := hPlaceIntPow z h
     exact ⟨-k, by rw [e, hVarpiVal2, ← zpow_mul, neg_mul_neg, one_mul]⟩
