@@ -54,13 +54,13 @@ theorem local_derivative_cancellation : localDerivativeEstimate := by
   have hx0 : x ≠ 0 := fun h => by
     rw [h, map_zero] at hvx
     exact exp_ne_zero hvx.symm
-  have hSecondJoint : P.ord2 x = e := by
+  have hOrdX : P.ord2 x = e := by
     rw [coordinateData.V.Place2.ord2, hPv, hvx, log_exp, neg_neg]
   have hn : ((P.ord2 x : ℤ) : AlgNumbers) ≠ 0 := by
-    rw [hSecondJoint]; exact_mod_cast hwSpec.1.ne'
+    rw [hOrdX]; exact_mod_cast hwSpec.1.ne'
   obtain ⟨hxVanish, hPlace⟩ := ArithBounds.FunctionFields2.deriv_order_eq_order_sub_one P hx0 hn
   have hValDx : v.1 (D x) = exp (1 - e : ℤ) := by
-    rw [← hPv, P.v_eq_sum_V hxVanish, hPlace, hSecondJoint, neg_sub]
+    rw [← hPv, P.v_eq_sum_V hxVanish, hPlace, hOrdX, neg_sub]
   obtain ⟨w₁, hw1Val, hww⟩ : ∃ w₁, v.1 w₁ = 1 ∧ w = w₁ * z ^ j := by
     refine ⟨w * z ^ (-j), ?_, ?_⟩
     · rw [map_mul, hw, hValZPow, neg_neg, ← exp_add, neg_add_cancel, exp_zero]
