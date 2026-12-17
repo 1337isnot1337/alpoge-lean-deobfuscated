@@ -1,7 +1,15 @@
 /- Reading edition
-Proves that polynomials factor over their roots, that products of elements near one stay
-near one in a valuation, and closure of controlled approximations under powers and
-cancellation, assembling a root separation statement.
+Proves root factorisation over an algebraically closed field. Finite products of
+elements near one stay near one in a valuation. Controlled approximations close
+under positive powers and cancellation, assuming closure under multiplication and
+inverse. A separating Hasse-derivative evaluation exists. The file assembles the
+conditional Hasse-resultant approximation statement, including its finite
+coefficient set and the cardinality and boundedness estimates for that set.
+
+Name warnings. The plain name `hEMem5` bounds a cardinality. It is not a membership
+statement. The plain name `hECard` bounds a sum of exponents. It is not a
+cardinality. `Bounded2` is a shared boundedness predicate with a meaningless
+suffix.
 -/
 
 module
@@ -13,7 +21,7 @@ noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly
 open ArithmeticCore.V.Vojta
 
-private theorem bounded_mono41 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
+private theorem bounded_mono {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
     (hP : Bounded2 g P) : Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by norm_num) h)⟩
 
@@ -33,7 +41,7 @@ private theorem valuation_le_one_of_near_one {Ω : Type} [Field Ω] (O : Valuati
   rw [← sub_add_cancel z 1]
   exact (O.valuation.map_add _ _).trans (max_le h.le (by simp))
 
-private theorem valuation_mul_lt_one5 {Ω : Type} [Field Ω] (O : ValuationSubring Ω) {y z : Ω}
+private theorem valuation_mul_lt_one {Ω : Type} [Field Ω] (O : ValuationSubring Ω) {y z : Ω}
     (hy : O.valuation y ≤ 1) (hz : O.valuation z < 1) : O.valuation (y * z) < 1 := by
   rw [map_mul]
   exact lt_of_le_of_lt (mul_le_of_le_one_left' hy) hz
@@ -51,7 +59,7 @@ private theorem prod_near_one {Ω ι : Type} [Field Ω] (O : ValuationSubring Ω
     have h3 : f k * ∏ k ∈ s, f k - 1 = f k * (∏ k ∈ s, f k - 1) + (f k - 1) := by ring
     rw [h3]
     exact lt_of_le_of_lt (O.valuation.map_add _ _)
-      (max_lt (valuation_mul_lt_one5 O (valuation_le_one_of_near_one O h1) h2) h1)
+      (max_lt (valuation_mul_lt_one O (valuation_le_one_of_near_one O h1) h2) h1)
 
 private theorem controlledApprox_pow {Ω : Type} [Field Ω] [CharZero Ω] {O : ValuationSubring Ω} {N : ℕ}
     {𝒲 : ValuationCharData O N} {D : Derivation ℚ Ω Ω}
@@ -66,9 +74,9 @@ private theorem controlledApprox_pow {Ω : Type} [Field Ω] [CharZero Ω] {O : V
 private theorem controlledApprox_of_pow_mul {Ω : Type} [Field Ω] [CharZero Ω] {O : ValuationSubring Ω}
     {N : ℕ} {𝒲 : ValuationCharData O N} {D : Derivation ℚ Ω Ω}
     (hmul : ∀ y y', 𝒲.ControlledApprox D y → 𝒲.ControlledApprox D y' → 𝒲.ControlledApprox D (y * y'))
-    (hinv : ∀ y, 𝒲.ControlledApprox D y → 𝒲.ControlledApprox D y⁻¹) {a c : Ω} (ha : a ≠ 0) (hApproxA2 : 𝒲.ControlledApprox D a)
+    (hinv : ∀ y, 𝒲.ControlledApprox D y → 𝒲.ControlledApprox D y⁻¹) {a c : Ω} (ha : a ≠ 0) (hApproxA : 𝒲.ControlledApprox D a)
     (k : ℕ) (h : 𝒲.ControlledApprox D (a ^ (k + 1) * c)) : 𝒲.ControlledApprox D c := by
-  have := hmul _ _ (hinv _ (controlledApprox_pow hmul hApproxA2 k)) h
+  have := hmul _ _ (hinv _ (controlledApprox_pow hmul hApproxA k)) h
   rwa [inv_mul_cancel_left₀ (pow_ne_zero _ ha)] at this
 
 private theorem exists_hasseDeriv_separating (hD : RootProductDifferentialCongruence) {Ω : Type} [Field Ω] [CharZero Ω]
@@ -122,7 +130,7 @@ private theorem exists_hasseDeriv_separating (hD : RootProductDifferentialCongru
     have := (hU l hl j).not.mp (Finset.mem_compl.mp hj)
     rw [h0, map_zero] at this
     exact this zero_le
-  have hValImp2 : ∀ l, O.valuation (x i - x l) ≤ O.valuation ρ →
+  have hValRatioSubOneLt : ∀ l, O.valuation (x i - x l) ≤ O.valuation ρ →
       O.valuation (P l / P i - 1) < 1 := by
     intro l hl
     rw [hPDef, hPDef, ← Finset.prod_div_distrib]
@@ -153,7 +161,7 @@ private theorem exists_hasseDeriv_separating (hD : RootProductDifferentialCongru
     fun l hl => (O.valuation.map_add _ _).trans (max_le (hσ l hl) (hE l hl).le)
   obtain ⟨t, ht⟩ : ∃ t, t = a * ρ * P i := ⟨_, rfl⟩
   have hTNe : t ≠ 0 := by rw [ht]; exact mul_ne_zero (mul_ne_zero ha hRhoNe) (hP i hii)
-  have hValImp : ∀ l, O.valuation (x i - x l) ≤ O.valuation ρ →
+  have hWFactorEq : ∀ l, O.valuation (x i - x l) ≤ O.valuation ρ →
       w l = t * (P l / P i * (σ l + E l)) := by
     intro l hl
     have h1 : σ l + E l = w l / (a * ρ * P l) := by rw [hEDef]; ring
@@ -162,14 +170,14 @@ private theorem exists_hasseDeriv_separating (hD : RootProductDifferentialCongru
     rw [h1, ht]
     field_simp
   have hValWLe : O.valuation (w i) ≤ O.valuation t := by
-    rw [hValImp i hii, map_mul]
+    rw [hWFactorEq i hii, map_mul]
     refine mul_le_of_le_one_right' ?_
     rw [map_mul]
-    exact mul_le_one' (valuation_le_one_of_near_one O (hValImp2 i hii)) (hValSumLe i hii)
+    exact mul_le_one' (valuation_le_one_of_near_one O (hValRatioSubOneLt i hii)) (hValSumLe i hii)
   have hdiff : O.valuation (w i - w k) = O.valuation t := by
     have hWDiffEq : w i - w k =
         t * ((m : Ω) + 1 + (E i - E k - (P k / P i - 1) * (σ k + E k))) := by
-      rw [hValImp i hii, hValImp k hki, div_self (hP i hii)]
+      rw [hWFactorEq i hii, hWFactorEq k hki, div_self (hP i hii)]
       linear_combination t * hSigmaDiff
     have hValLt : O.valuation (E i - E k - (P k / P i - 1) * (σ k + E k)) <
         O.valuation ((m : Ω) + 1) := by
@@ -177,7 +185,7 @@ private theorem exists_hasseDeriv_separating (hD : RootProductDifferentialCongru
       refine lt_of_le_of_lt (O.valuation.map_sub _ _) (max_lt ?_ ?_)
       · exact lt_of_le_of_lt (O.valuation.map_sub _ _) (max_lt (hE i hii) (hE k hki))
       · rw [mul_comm]
-        exact valuation_mul_lt_one5 O (hValSumLe k hki) (hValImp2 k hki)
+        exact valuation_mul_lt_one O (hValSumLe k hki) (hValRatioSubOneLt k hki)
     rw [hWDiffEq, map_mul, add_comm, O.valuation.map_add_eq_of_lt_right hValLt, hu, mul_one]
   have hvt : O.valuation t ≠ 0 := (Valuation.ne_zero_iff _).mpr hTNe
   refine ⟨⟨m, hmn⟩, ?_⟩
@@ -187,7 +195,7 @@ private theorem exists_hasseDeriv_separating (hD : RootProductDifferentialCongru
   rw [← hdiff, h, sub_self, map_zero]
 
 theorem root_separation_statement : HasseResultantApproximationAssembly := by
-  intro hDegBound hD hML hSep hPos Ω γ _ _ _ y b g hb hg
+  intro hApproxMulInv hD hML hSep hApproxRootDiff Ω γ _ _ _ y b g hb hg
   classical
   set φ : MvPolynomial γ ℤ →+* Ω := (MvPolynomial.aeval y).toRingHom
   have hPhiEval : ∀ s, φ s = MvPolynomial.aeval y s := fun _ => rfl
@@ -206,7 +214,7 @@ theorem root_separation_statement : HasseResultantApproximationAssembly := by
     have := Nat.le_self_pow (by norm_num : 3 ≠ 0) b
     omega
   obtain ⟨ℰ, hEMem5, hECard, hECover⟩ := hSep Ω n (fun i m => splitPolyHasseDerivEval a x m i)
-  have hgB : UnivariateCoefficientBound B g := ⟨hg.1.trans hBLeB, fun k => bounded_mono41 hBLeB (hg.2 k)⟩
+  have hgB : UnivariateCoefficientBound B g := ⟨hg.1.trans hBLeB, fun k => bounded_mono hBLeB (hg.2 k)⟩
   have hSumLeB : ∀ e ∈ ℰ, ∑ m, e m ≤ B := by
     intro e he
     have h1 := hECard e he
@@ -242,20 +250,20 @@ theorem root_separation_statement : HasseResultantApproximationAssembly := by
     rw [Finset.mem_insert, Finset.mem_biUnion] at hs
     rcases hs with rfl | ⟨e, he, hs⟩
     · have := Nat.le_self_pow (by norm_num : 9 ≠ 0) b
-      exact bounded_mono41 (by omega) (hg.2 n)
+      exact bounded_mono (by omega) (hg.2 n)
     · obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hs
       have h1 := (hBoundAll e he).2 k
       rwa [show 9 * B ^ 3 = 576 * b ^ 9 by rw [hB]; ring] at h1
   · intro O N 𝒲 D hN hS g'
     change 𝒲.ControlledApprox D a ∧ ∀ z ∈ p.roots, ∀ z' ∈ p.roots, 𝒲.ControlledApprox D (z - z')
-    have hApproxA2 : 𝒲.ControlledApprox D a := by
+    have hApproxA : 𝒲.ControlledApprox D a := by
       have h1 : a = φ (g.coeff n) := by
         change p.coeff p.natDegree = _
         rw [← hlen]
         exact Polynomial.coeff_map _ _
       rw [h1, hPhiEval]
       exact hS _ (Finset.mem_insert_self _ _)
-    refine ⟨hApproxA2, ?_⟩
+    refine ⟨hApproxA, ?_⟩
     by_cases hp0 : p = 0
     · intro z hz
       rw [hp0] at hz
@@ -266,9 +274,9 @@ theorem root_separation_statement : HasseResultantApproximationAssembly := by
     have hunit : ∀ j : ℕ, 0 < j → j ≤ n → O.valuation (j : Ω) = 1 :=
       fun j h0 hj => 𝒲.nat j h0 (hj.trans hnN)
     have hmul : ∀ z z', 𝒲.ControlledApprox D z → 𝒲.ControlledApprox D z' → 𝒲.ControlledApprox D (z * z') :=
-      fun z z' hz hz' => ((hDegBound Ω O N 𝒲 D).1 z z' hz hz').1
+      fun z z' hz hz' => ((hApproxMulInv Ω O N 𝒲 D).1 z z' hz hz').1
     have hinv : ∀ z, 𝒲.ControlledApprox D z → 𝒲.ControlledApprox D z⁻¹ :=
-      fun z hz => ((hDegBound Ω O N 𝒲 D).1 z z hz hz).2.1
+      fun z hz => ((hApproxMulInv Ω O N 𝒲 D).1 z z hz hz).2.1
     have hsep : ∀ i k : Fin n, (fun m : Fin n => splitPolyHasseDerivEval a x m i) =
         (fun m : Fin n => splitPolyHasseDerivEval a x m k) ∨ ∃ m : Fin n, splitPolyHasseDerivEval a x m i ≠
           splitPolyHasseDerivEval a x m k ∧
@@ -280,7 +288,7 @@ theorem root_separation_statement : HasseResultantApproximationAssembly := by
         funext m
         simp only [splitPolyHasseDerivEval, hik]
       · exact Or.inr (exists_hasseDeriv_separating hD O x ha hunit i k hik)
-    have hDivisible : ∀ e ∈ ℰ, ∀ j, 𝒲.ControlledApprox D ((∏ i, (1 - Polynomial.X *
+    have hCoeffApprox : ∀ e ∈ ℰ, ∀ j, 𝒲.ControlledApprox D ((∏ i, (1 - Polynomial.X *
         Polynomial.C (∏ m : Fin n, splitPolyHasseDerivEval a x m i ^ e m))).coeff j) := by
       intro e he j
       have hMapEq : (hasseResultant B g e).map φ = Polynomial.C (a ^ B) * ∏ i, (1 - Polynomial.X *
@@ -289,7 +297,7 @@ theorem root_separation_statement : HasseResultantApproximationAssembly := by
         exact hML.1 Ω n B a x e ha (hNSumLeB e he)
       have hc := congrArg (fun q => q.coeff j) hMapEq
       simp only [Polynomial.coeff_map, Polynomial.coeff_C_mul] at hc
-      refine controlledApprox_of_pow_mul hmul hinv ha hApproxA2 (B - 1) ?_
+      refine controlledApprox_of_pow_mul hmul hinv ha hApproxA (B - 1) ?_
       rw [Nat.sub_add_cancel (by omega : 1 ≤ B), ← hc]
       by_cases hj : j ≤ n
       · rw [hPhiEval]
@@ -298,10 +306,10 @@ theorem root_separation_statement : HasseResultantApproximationAssembly := by
       · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hBoundAll e he).1 (by omega)),
           map_zero]
         exact Or.inl rfl
-    have hCoeffBound2 := hECover O N 𝒲 D hnN hsep hDivisible
+    have hHasseEvalApprox := hECover O N 𝒲 D hnN hsep hCoeffApprox
     intro z hz z' hz'
     obtain ⟨i, rfl⟩ := hroots z hz
     obtain ⟨k, rfl⟩ := hroots z' hz'
-    exact hPos Ω O N n 𝒲 D a x hnN ha hApproxA2 (fun m i => hCoeffBound2 i m) i k
+    exact hApproxRootDiff Ω O N n 𝒲 D a x hnN ha hApproxA (fun m i => hHasseEvalApprox i m) i k
 
 end ArithmeticCore.V.AtlasAssembly
