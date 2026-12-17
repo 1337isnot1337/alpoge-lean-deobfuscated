@@ -1,6 +1,10 @@
 /- Reading edition
 Defines a logarithmic determinant defect and combines local estimates with a number field
 height decomposition to bound prime sums and archimedean contributions.
+Warning: `pairing5` is the product formula for one nonzero element; no pairing
+occurs. `matrix_construction_of_height_formula` bounds determinant defects; it
+constructs no matrix. `val` bounds a normalized absolute value and produces a
+uniformizer.
 -/
 
 import Mathlib
@@ -113,7 +117,7 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
     have := (mem _).1 (Ideal.absNorm_mem I)
     rw [map_natCast] at this
     exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.2 hINeBot)) (prime_dvd_of_abs_values_lt_one hI n hp vp this)
-  have hTransLe := p1.trans_le N
+  have hpLeNorm := p1.trans_le N
   have val : ∀ x (k : ℤ), P.valuation F x = WithZero.exp k → w.1 x = (Ideal.absNorm I : ℝ) ^ k := fun x k e => by
     rw [hw, FinitePlace.norm_embedding, NumberField.HeightOneSpectrum.adicAbv_def, e]
     show ((WithZeroMulInt.toNNReal _ ((Multiplicative.ofAdd k : Multiplicative ℤ) : WithZero _) : NNReal) : ℝ) = _
@@ -125,8 +129,8 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
     · rw [z, map_zero]
       positivity
     · obtain ⟨k, e⟩ := hPlaceIntPow x z
-      rw [e, zpow_lt_one_iff_right₀ hTransLe] at h
-      refine (e.trans_le (zpow_le_zpow_right₀ hTransLe.le (show k ≤ -1 by omega))).trans ?_
+      rw [e, zpow_lt_one_iff_right₀ hpLeNorm] at h
+      refine (e.trans_le (zpow_le_zpow_right₀ hpLeNorm.le (show k ≤ -1 by omega))).trans ?_
       rw [zpow_neg_one]
       exact inv_anti₀ (one_pos.trans p1) N
   have hNormOneIff : ∀ x : 𝓞 F, w.1 (algebraMap _ F x) = 1 ↔ x ∉ I := fun x => by rw [hw, FinitePlace.norm_eq_one_iff_notMem]
@@ -153,8 +157,8 @@ theorem exists_finite_place_of_normalized_abs (hI : IntegralNonarchimedeanBound 
     rw [rpow_one, e, hWitness] at this
     exact this.not_ge (hValGap _ wp)
   · rw [z, map_zero] at hVarpiVal2
-    exact (zpow_pos (one_pos.trans hTransLe) _).ne hVarpiVal2
-  · rw [hVarpiVal2, zpow_lt_one_iff_right₀ hTransLe]
+    exact (zpow_pos (one_pos.trans hpLeNorm) _).ne hVarpiVal2
+  · rw [hVarpiVal2, zpow_lt_one_iff_right₀ hpLeNorm]
     omega
   · obtain ⟨k, e⟩ := hPlaceIntPow z h
     exact ⟨-k, by rw [e, hVarpiVal2, ← zpow_mul, neg_mul_neg, one_mul]⟩
@@ -222,11 +226,11 @@ theorem matrix_construction_of_height_formula (hI : IntegralNonarchimedeanBound 
   exact k.2 _
 theorem val (hI : IntegralNonarchimedeanBound F) (hL : LogHeightPlaceSum F) {D : ℕ} (hD : finrank ℚ F ≤ D) {p : ℕ} {v : AbsoluteValue L ℝ} (h : p.Prime ∧ IsNonarchimedean v ∧ v p = (p : ℝ)⁻¹) :
     (∀ z, v (f z) < 1 → v (f z) ^ D ≤ (p : ℝ)⁻¹) ∧ ∃ ϖ ≠ 0, v (f ϖ) < 1 ∧ ∀ z ≠ 0, ∃ k : ℤ, v (f z) = v (f ϖ) ^ k := by
-  obtain ⟨w, θ, t0, -, e, -, hValGap, ϖ, hVarpiMem, hVarpiNorm, hϖ⟩ := exists_finite_place_of_normalized_abs hI h.1 (normalized_nonarchimedean_comp f h).2.1 (normalized_nonarchimedean_comp f h).2.2
+  obtain ⟨w, θ, t0, -, e, -, hValGap, ϖ, hVarpiNe, hVarpiNorm, hϖ⟩ := exists_finite_place_of_normalized_abs hI h.1 (normalized_nonarchimedean_comp f h).2.1 (normalized_nonarchimedean_comp f h).2.2
   replace e : ∀ x, v (f x) = w.1 x ^ θ := fun x => (e x).symm
   have p0 : (p : F) ≠ 0 := Nat.cast_ne_zero.2 h.1.ne_zero
   have pp : (0 : ℝ) < p := by exact_mod_cast h.1.pos
-  refine ⟨fun z g => (pow_le_pow_of_le_one (v.nonneg _) g.le hD).trans ?_, ϖ, hVarpiMem, ?_, fun z z0 => ?_⟩
+  refine ⟨fun z g => (pow_le_pow_of_le_one (v.nonneg _) g.le hD).trans ?_, ϖ, hVarpiNe, ?_, fun z z0 => ?_⟩
   · have k := ((HasPlaceSum.zero10.sub2 (pairing5 hL p0)).finite_sum_and_infinite_value_le (log_natCast_nonneg p) (fun w => ?_) fun u => ?_).1 {w}
     · rw [Finset.sum_singleton, sub_zero, zero_add, zero_sub, neg_le, ← mul_neg, ← log_inv, ← log_pow,
         log_le_log_iff (by positivity) (w.1.pos p0)] at k
