@@ -1,6 +1,11 @@
 /- Reading edition
-Controls weights of products, differences, binary form substitutions and Witt polynomial
-evaluations, including estimates for products modulo a submodule.
+Controls weights of products, differences and evaluations, as membership in
+product submodules. Sheared binary forms keep nonvanishing and homogeneity.
+Frobenius lifts of variables, their powers and signed maximal minors have weight
+bounds. Witt substitutions and a product over a relation family have weight
+bounds. Good binary forms are chosen factor by factor. The level space name has
+two meanings, an arbitrary submodule and a coefficient preimage intersection.
+Section names saying replicate, pair and forms do not describe their contents.
 -/
 
 module
@@ -16,60 +21,60 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section degrees
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω : ι → ℝ}
 
-theorem mem_weightAtMost_of_le5 {x y : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K ω x) (h : x ≤ y) : Q ∈ weightAtMost p dep K ω y :=
+theorem mem_weightAtMost_of_le {x y : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K ω x) (h : x ≤ y) : Q ∈ weightAtMost p dep K ω y :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
-theorem weightAtMost_mono13 {x y : ℝ} (h : x ≤ y) : weightAtMost p dep K ω x ≤ weightAtMost p dep K ω y := fun _ hQ => mem_weightAtMost_of_le5 hQ h
+theorem weightAtMost_mono {x y : ℝ} (h : x ≤ y) : weightAtMost p dep K ω x ≤ weightAtMost p dep K ω y := fun _ hQ => mem_weightAtMost_of_le hQ h
 
-theorem one_mem_weightAtMost_zero4 : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K ω 0 := by
+theorem one_mem_weightAtMost_zero : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K ω 0 := by
   simpa using pow_mem_weight_le (Submodule.zero_mem (weightAtMost p dep K ω 0)) 0
 
-theorem C_mem_weightAtMost4 {x : ℝ} (hx : 0 ≤ x) (c : K) : (C c : CoordPolynomial K dep) ∈ weightAtMost p dep K ω x := by
+theorem C_mem_weightAtMost {x : ℝ} (hx : 0 ≤ x) (c : K) : (C c : CoordPolynomial K dep) ∈ weightAtMost p dep K ω x := by
   rw [← mul_one (C c : CoordPolynomial K dep), ← smul_eq_C_mul]
-  exact Submodule.smul_mem _ _ (mem_weightAtMost_of_le5 one_mem_weightAtMost_zero4 hx)
+  exact Submodule.smul_mem _ _ (mem_weightAtMost_of_le one_mem_weightAtMost_zero hx)
 
 theorem weightAtMost_mul_le2 (x y : ℝ) : weightAtMost p dep K ω x * weightAtMost p dep K ω y ≤ weightAtMost p dep K ω (x + y) :=
   Submodule.mul_le.2 fun _ ha _ hb => mul_mem_weightAtMost ha hb
 
-theorem mem_submodule_mul_of_le4 {M M' N N' : Submodule K (CoordPolynomial K dep)} (hM : M ≤ M') (hN : N ≤ N') {x : CoordPolynomial K dep}
+theorem mem_submodule_mul_of_le {M M' N N' : Submodule K (CoordPolynomial K dep)} (hM : M ≤ M') (hN : N ≤ N') {x : CoordPolynomial K dep}
     (hx : x ∈ M * N) : x ∈ M' * N' :=
   Submodule.mul_le.2 (fun _ ha _ hb => Submodule.mul_mem_mul (hM ha) (hN hb)) hx
 
-theorem mul_mem_mul_weightAtMost_right2 (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P Q : CoordPolynomial K dep}
+theorem mul_mem_mul_weightAtMost_right (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P Q : CoordPolynomial K dep}
     (hP : P ∈ M * weightAtMost p dep K ω x) (hQ : Q ∈ weightAtMost p dep K ω y) : P * Q ∈ M * weightAtMost p dep K ω (x + y) := by
   have h1 : P * Q ∈ M * weightAtMost p dep K ω x * weightAtMost p dep K ω y := Submodule.mul_mem_mul hP hQ
   rw [mul_assoc] at h1
-  exact mem_submodule_mul_of_le4 le_rfl (weightAtMost_mul_le2 x y) h1
+  exact mem_submodule_mul_of_le le_rfl (weightAtMost_mul_le2 x y) h1
 
-theorem mul_mem_mul_weightAtMost_left2 (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P Q : CoordPolynomial K dep}
+theorem mul_mem_mul_weightAtMost_left (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P Q : CoordPolynomial K dep}
     (hP : P ∈ weightAtMost p dep K ω x) (hQ : Q ∈ M * weightAtMost p dep K ω y) : P * Q ∈ M * weightAtMost p dep K ω (y + x) := by
-  rw [mul_comm P Q]; exact mul_mem_mul_weightAtMost_right2 M hQ hP
+  rw [mul_comm P Q]; exact mul_mem_mul_weightAtMost_right M hQ hP
 
 theorem mul_mem_mul_submodules_mul_weightAtMost (A B : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P Q : CoordPolynomial K dep}
     (hP : P ∈ A * weightAtMost p dep K ω x) (hQ : Q ∈ B * weightAtMost p dep K ω y) : P * Q ∈ (A * B) * weightAtMost p dep K ω (x + y) := by
   have h1 : P * Q ∈ A * weightAtMost p dep K ω x * (B * weightAtMost p dep K ω y) := Submodule.mul_mem_mul hP hQ
   rw [mul_mul_mul_comm] at h1
-  exact mem_submodule_mul_of_le4 le_rfl (weightAtMost_mul_le2 x y) h1
+  exact mem_submodule_mul_of_le le_rfl (weightAtMost_mul_le2 x y) h1
 
-theorem mem_mul_weightAtMost_of_le2 (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P : CoordPolynomial K dep} (hP : P ∈ M * weightAtMost p dep K ω x)
+theorem mem_mul_weightAtMost_of_le (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P : CoordPolynomial K dep} (hP : P ∈ M * weightAtMost p dep K ω x)
     (h : x ≤ y) : P ∈ M * weightAtMost p dep K ω y :=
-  mem_submodule_mul_of_le4 le_rfl (weightAtMost_mono13 h) hP
+  mem_submodule_mul_of_le le_rfl (weightAtMost_mono h) hP
 
-theorem mem_mul_weightAtMost_of_mem2 (M : Submodule K (CoordPolynomial K dep)) {x : ℝ} (hx : 0 ≤ x) {P : CoordPolynomial K dep} (hP : P ∈ M) :
+theorem mem_mul_weightAtMost_of_mem (M : Submodule K (CoordPolynomial K dep)) {x : ℝ} (hx : 0 ≤ x) {P : CoordPolynomial K dep} (hP : P ∈ M) :
     P ∈ M * weightAtMost p dep K ω x := by
-  simpa using Submodule.mul_mem_mul hP (mem_weightAtMost_of_le5 (one_mem_weightAtMost_zero4 (p := p) (ω := ω)) hx)
+  simpa using Submodule.mul_mem_mul hP (mem_weightAtMost_of_le (one_mem_weightAtMost_zero (p := p) (ω := ω)) hx)
 
-theorem prod_mem_weightAtMost_sum4 {α : Type} (S : Finset α) (f : α → CoordPolynomial K dep) (c : α → ℝ)
+theorem prod_mem_weightAtMost_sum {α : Type} (S : Finset α) (f : α → CoordPolynomial K dep) (c : α → ℝ)
     (h : ∀ i ∈ S, f i ∈ weightAtMost p dep K ω (c i)) : ∏ i ∈ S, f i ∈ weightAtMost p dep K ω (∑ i ∈ S, c i) := by
   classical
   induction S using Finset.induction_on with
-  | empty => simpa using one_mem_weightAtMost_zero4
+  | empty => simpa using one_mem_weightAtMost_zero
   | insert j S hj ih =>
     rw [Finset.prod_insert hj, Finset.sum_insert hj]
     exact mul_mem_weightAtMost (h j (Finset.mem_insert_self _ _)) (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
 theorem prod_le_weight_and_prod_mem_sup {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (A : α → Submodule K (CoordPolynomial K dep))
-    (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hSumLe18 : e + a ≤ β) (hbLe : b ≤ β) (hcLe4 : c ≤ β)
+    (y : α → CoordPolynomial K dep) {a b c e β : ℝ} (hSumLe : e + a ≤ β) (hbLe : b ≤ β) (hcLe : c ≤ β)
     (hA : ∀ i, A i ≤ weightAtMost p dep K ω e)
     (hy : ∀ i, y i ∈ A i * weightAtMost p dep K ω a ⊔ M * weightAtMost p dep K ω b) (hc : ∀ i, y i ∈ weightAtMost p dep K ω c)
     (S : Finset α) :
@@ -80,26 +85,26 @@ theorem prod_le_weight_and_prod_mem_sup {α : Type} [DecidableEq α] (M : Submod
     simp only [Finset.prod_empty, Finset.card_empty, Nat.cast_zero, zero_mul]
     refine ⟨?_, Submodule.mem_sup_left ?_⟩
     · rw [Submodule.one_eq_span, Submodule.span_le, Set.singleton_subset_iff]
-      exact one_mem_weightAtMost_zero4
+      exact one_mem_weightAtMost_zero
     · have h1 : (1 : CoordPolynomial K dep) ∈ (1 : Submodule K (CoordPolynomial K dep)) := Submodule.one_le.mp le_rfl
-      simpa using Submodule.mul_mem_mul h1 (one_mem_weightAtMost_zero4 (p := p) (ω := ω))
+      simpa using Submodule.mul_mem_mul h1 (one_mem_weightAtMost_zero (p := p) (ω := ω))
   | insert j S hj ih =>
-    obtain ⟨ihx, ihy⟩ := ih
+    obtain ⟨ihProdA_le_weightAtMost, ihy⟩ := ih
     rw [Finset.prod_insert hj, Finset.prod_insert hj, Finset.card_insert_of_notMem hj]
     have hn : (0 : ℝ) ≤ S.card := Nat.cast_nonneg _
-    refine ⟨Submodule.mul_le.2 fun x hx z hz => mem_weightAtMost_of_le5 (mul_mem_weightAtMost (hA j hx) (ihx hz)) (by push_cast; linarith), ?_⟩
+    refine ⟨Submodule.mul_le.2 fun x hx z hz => mem_weightAtMost_of_le (mul_mem_weightAtMost (hA j hx) (ihProdA_le_weightAtMost hz)) (by push_cast; linarith), ?_⟩
     obtain ⟨x1, hx1, x2, hx2, hxx⟩ := Submodule.mem_sup.1 ihy
     rw [← hxx]
     obtain ⟨y1, hy1, y2, hy2, hySum⟩ := Submodule.mem_sup.1 (hy j)
     have hx1Weight : x1 ∈ weightAtMost p dep K ω (S.card * e + S.card * a) :=
-      Submodule.mul_le.2 (fun u hu v hWitness => mul_mem_weightAtMost (ihx hu) hWitness) hx1
+      Submodule.mul_le.2 (fun u hu v hWitness => mul_mem_weightAtMost (ihProdA_le_weightAtMost hu) hWitness) hx1
     have e1 : y j * (x1 + x2) = y1 * x1 + y2 * x1 + y j * x2 := by rw [← hySum]; ring
     rw [e1]
     refine add_mem (add_mem (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)) (Submodule.mem_sup_right ?_)
-    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_submodules_mul_weightAtMost _ _ hy1 hx1) (by push_cast; linarith)
-    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_right2 M hy2 hx1Weight)
-        (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hSumLe18 hn])
-    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_left2 M (hc j) hx2) (by push_cast; nlinarith)
+    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_submodules_mul_weightAtMost _ _ hy1 hx1) (by push_cast; linarith)
+    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_right M hy2 hx1Weight)
+        (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hSumLe hn])
+    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_left M (hc j) hx2) (by push_cast; nlinarith)
 
 theorem prod_sub_prod_mem_mul_weightAtMost {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (x y : α → CoordPolynomial K dep)
     (b : ℝ) (c : α → ℝ) (S : Finset α) (hc : ∀ i ∈ S, 0 ≤ c i)
@@ -110,7 +115,7 @@ theorem prod_sub_prod_mem_mul_weightAtMost {α : Type} [DecidableEq α] (M : Sub
   | empty => simp
   | insert j S hj ih =>
     have hS : ∀ i ∈ S, i ∈ insert j S := fun i hi => Finset.mem_insert_of_mem hi
-    have hTZeroNeZero : j ∈ insert j S := Finset.mem_insert_self _ _
+    have hj_mem_insert : j ∈ insert j S := Finset.mem_insert_self _ _
     have ih' := ih (fun i hi => hc i (hS i hi)) (fun i hi => hxy i (hS i hi)) (fun i hi => hx i (hS i hi))
       (fun i hi => hy i (hS i hi))
     rw [Finset.prod_insert hj, Finset.prod_insert hj, Finset.sum_insert hj]
@@ -118,15 +123,15 @@ theorem prod_sub_prod_mem_mul_weightAtMost {α : Type} [DecidableEq α] (M : Sub
         x j * (∏ i ∈ S, x i - ∏ i ∈ S, y i) + (x j - y j) * ∏ i ∈ S, y i := by ring
     rw [e1]
     refine add_mem ?_ ?_
-    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_left2 M (hx j hTZeroNeZero) ih') (by linarith)
-    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_right2 M (hxy j hTZeroNeZero)
-        (prod_mem_weightAtMost_sum4 S y c fun i hi => hy i (hS i hi))) (by linarith)
+    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_left M (hx j hj_mem_insert) ih') (by linarith)
+    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_right M (hxy j hj_mem_insert)
+        (prod_mem_weightAtMost_sum S y c fun i hi => hy i (hS i hi))) (by linarith)
 
-theorem pow_sub_pow_mem_mul_weightAtMost2 (M : Submodule K (CoordPolynomial K dep)) {x y : CoordPolynomial K dep} {b c : ℝ} (hc0 : 0 ≤ c)
+theorem pow_sub_pow_mem_mul_weightAtMost (M : Submodule K (CoordPolynomial K dep)) {x y : CoordPolynomial K dep} {b c : ℝ} (hc0 : 0 ≤ c)
     (hxy : x - y ∈ M * weightAtMost p dep K ω b) (hx : x ∈ weightAtMost p dep K ω c) (hy : y ∈ weightAtMost p dep K ω c) (n : ℕ) :
     x ^ n - y ^ n ∈ M * weightAtMost p dep K ω (b + n * c) := by
   have key := prod_sub_prod_mem_mul_weightAtMost M (fun _ : ℕ => x) (fun _ => y) b (fun _ => c) (Finset.range n)
-    (fun _ _ => hc0) (fun _ _ => mem_mul_weightAtMost_of_le2 M hxy (by linarith)) (fun _ _ => hx) (fun _ _ => hy)
+    (fun _ _ => hc0) (fun _ _ => mem_mul_weightAtMost_of_le M hxy (by linarith)) (fun _ _ => hx) (fun _ _ => hy)
   simpa [Finset.prod_const, Finset.card_range, Finset.sum_const, nsmul_eq_mul] using key
 
 end degrees
@@ -146,9 +151,9 @@ theorem aeval_sub_aeval_mem_mul_weightAtMost (M : Submodule K (CoordPolynomial K
   refine Submodule.smul_mem _ _ ?_
   have key := prod_sub_prod_mem_mul_weightAtMost M (fun j => x j ^ s j) (fun j => y j ^ s j) b (fun j => (s j : ℝ) * c)
     Finset.univ (fun j _ => mul_nonneg (Nat.cast_nonneg _) hc)
-    (fun j _ => pow_sub_pow_mem_mul_weightAtMost2 M hc (hxy j) (hx j) (hy j) (s j)) (fun j _ => pow_mem_weight_le (hx j) (s j))
+    (fun j _ => pow_sub_pow_mem_mul_weightAtMost M hc (hxy j) (hx j) (hy j) (s j)) (fun j _ => pow_mem_weight_le (hx j) (s j))
     (fun j _ => pow_mem_weight_le (hy j) (s j))
-  refine mem_mul_weightAtMost_of_le2 M key ?_
+  refine mem_mul_weightAtMost_of_le M key ?_
   have hs' : (∑ j, s j : ℕ) ≤ δ := by
     have := le_totalDegree hs
     rw [Finsupp.sum_fintype _ _ (fun _ => rfl)] at this
@@ -258,25 +263,25 @@ end replicate2
 section product
 variable {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
 
-theorem wittRelationFamily_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
-    (c : Fin d → Fin N → ℝ) (h' : ℝ) {degBound13 : ℝ} (hDs : 0 ≤ degBound13)
-    (hKappaLower : (d : ℝ) * relationMultiplierWeightBound N q d t ≤ totalSize N q d t u)
-    (hWeightSumLe5 : (d : ℝ) * (relationDegree N q d t + relationMultiplierWeightBound N q d t) ≤ totalSize N q d t u)
+theorem prod_x_mem_sup_mul_weightAtMost (hd : 1 ≤ d) (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N)
+    (c : Fin d → Fin N → ℝ) (h' : ℝ) {degBound : ℝ} (hDs : 0 ≤ degBound)
+    (hD_mul_multiplierWeight_le_totalSize : (d : ℝ) * relationMultiplierWeightBound N q d t ≤ totalSize N q d t u)
+    (hWeightSumLe : (d : ℝ) * (relationDegree N q d t + relationMultiplierWeightBound N q d t) ≤ totalSize N q d t u)
     (x r : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1)
     (hr1 : ∀ i, r i ∈ weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
-    (hMem209 : ∀ i, r i ∈ weightAtMost p _ _ (fun x => variableWeightBound N q d t c h' x.1) (slotHeightSeq N q d t u h' 0 / d))
+    (hr_mem_weightAtMost_slotHeight : ∀ i, r i ∈ weightAtMost p _ _ (fun x => variableWeightBound N q d t c h' x.1) (slotHeightSeq N q d t u h' 0 / d))
     (hxr : ∀ i, x i - r i ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
-          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1)) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
+          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1)) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
     (hxd : ∀ i, x i ∈ (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.squareInterp, i)) ^ relationDegree N q d t} ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
-          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
-    (hxg : ∀ i, x i ∈ weightAtMost p _ _ 1 (relationDegree N q d t + degBound13)) :
-    ∏ i, x i ∈ (multiIndexNullFiltration p N q d (rankBound2 N t) σ (wittLength N q t + 1) (totalSize N q d t u) (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂)
+          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t))
+    (hxg : ∀ i, x i ∈ weightAtMost p _ _ 1 (relationDegree N q d t + degBound)) :
+    ∏ i, x i ∈ (multiIndexNullFiltration p N q d (rankBound2 N t) σ (wittLength N q t + 1) (totalSize N q d t u) (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff j₁ j₂)
           (variableWeightBound N q d t c h') (slotHeightSeq N q d t u h') (shiftedSlotDegree N q d t u) 1 ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u)
-          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) *
-        weightAtMost p _ _ 1 (d * (relationDegree N q d t + degBound13 + relationMultiplierWeightBound N q d t)) := by
+          (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))) *
+        weightAtMost p _ _ 1 (d * (relationDegree N q d t + degBound + relationMultiplierWeightBound N q d t)) := by
   classical
   have hNonneg : (0 : ℝ) ≤ relationDegree N q d t := Nat.cast_nonneg _
   have hc0 : (0 : ℝ) ≤ relationMultiplierWeightBound N q d t := Nat.cast_nonneg _
@@ -289,73 +294,73 @@ theorem wittRelationFamily_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* 
     exact frobeniusLift_X_pow_mem_weightAtMost (wittLength N q t) _ (relationDegree N q d t)
   have hy : ∀ i, r i ∈ Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
       {wittFrobeniusSubstitution p (fun _ : VariableIndex2 N q d (rankBound2 N t) × Fin d => wittLength N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (VariableIndex2.squareInterp, i)) ^ relationDegree N q d t} *
-        weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t : ℝ) ⊔ (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t : ℝ) := by
+        weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t : ℝ) ⊔ (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))) * weightAtMost p _ _ 1 (relationMultiplierWeightBound N q d t : ℝ) := by
     intro i
     have h1 := hxd i
     rw [Submodule.sup_mul] at h1
     have e : r i = x i - (x i - r i) := by ring
     rw [e]
     exact sub_mem h1 (Submodule.mem_sup_right (hxr i))
-  have key := (prod_le_weight_and_prod_mem_sup (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) _ r (a := (relationMultiplierWeightBound N q d t : ℝ)) (b := (relationMultiplierWeightBound N q d t : ℝ)) (c := (relationMultiplierWeightBound N q d t : ℝ)) (e := (relationDegree N q d t : ℝ)) (β := (relationDegree N q d t : ℝ) + (relationMultiplierWeightBound N q d t : ℝ)) le_rfl
+  have key := (prod_le_weight_and_prod_mem_sup (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))) _ r (a := (relationMultiplierWeightBound N q d t : ℝ)) (b := (relationMultiplierWeightBound N q d t : ℝ)) (c := (relationMultiplierWeightBound N q d t : ℝ)) (e := (relationDegree N q d t : ℝ)) (β := (relationDegree N q d t : ℝ) + (relationMultiplierWeightBound N q d t : ℝ)) le_rfl
     (by linarith) (by linarith) hA hy hr1 Finset.univ).2
   rw [Finset.card_univ, Fintype.card_fin, Submodule.prod_span_singleton, Finset.prod_pow] at key
-  have hValTZero : ∏ i, r i ∈ multiIndexNullFiltration p N q d (rankBound2 N t) σ (wittLength N q t + 1) (totalSize N q d t u) (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂)
+  have hProd_r_mem_multiIndexNullFiltration : ∏ i, r i ∈ multiIndexNullFiltration p N q d (rankBound2 N t) σ (wittLength N q t + 1) (totalSize N q d t u) (presentationRelations N q d t R B matrixIndex M M₀ shiftCoeff j₁ j₂)
                (variableWeightBound N q d t c h') (slotHeightSeq N q d t u h') (shiftedSlotDegree N q d t u) 1 := by
     simp only [multiIndexNullFiltration, null, bot_sup_eq, sup_bot_eq]
     refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨?_, ?_⟩, Submodule.mem_iInf _ |>.2 fun _ => ?_⟩
-    · exact mem_weightAtMost_of_le5 (prod_mem_weightAtMost_sum4 _ _ (fun _ => (relationMultiplierWeightBound N q d t : ℝ)) fun i _ => hr1 i) (by simpa using hKappaLower)
-    · refine mem_weightAtMost_of_le5 (prod_mem_weightAtMost_sum4 _ _ (fun _ => slotHeightSeq N q d t u h' 0 / d) fun i _ => hMem209 i) ?_
+    · exact mem_weightAtMost_of_le (prod_mem_weightAtMost_sum _ _ (fun _ => (relationMultiplierWeightBound N q d t : ℝ)) fun i _ => hr1 i) (by simpa using hD_mul_multiplierWeight_le_totalSize)
+    · refine mem_weightAtMost_of_le (prod_mem_weightAtMost_sum _ _ (fun _ => slotHeightSeq N q d t u h' 0 / d) fun i _ => hr_mem_weightAtMost_slotHeight i) ?_
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact le_of_eq (by field_simp)
     · exact SetLike.le_def.1 (sup_le
         (Submodule.mul_le.2 fun u hu v hWitness =>
-          Submodule.mul_mem_mul (Submodule.mem_sup_left hu) (weightAtMost_mono13 hKappaLower hWitness))
+          Submodule.mul_mem_mul (Submodule.mem_sup_left hu) (weightAtMost_mono hD_mul_multiplierWeight_le_totalSize hWitness))
         (Submodule.mul_le.2 fun u hu v hWitness =>
-          Submodule.mul_mem_mul (Submodule.mem_sup_right hu) (weightAtMost_mono13 hWeightSumLe5 hWitness))) key
-  have hdiff := prod_sub_prod_mem_mul_weightAtMost (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittLength N q t + 1))) x r 0 (fun _ => (relationDegree N q d t : ℝ) + degBound13 + (relationMultiplierWeightBound N q d t : ℝ)) Finset.univ (fun _ _ => by linarith)
-    (fun i _ => mem_mul_weightAtMost_of_le2 _ (hxr i) (by linarith)) (fun i _ => mem_weightAtMost_of_le5 (hxg i) (by linarith))
-    (fun i _ => mem_weightAtMost_of_le5 (hr1 i) (by linarith))
+          Submodule.mul_mem_mul (Submodule.mem_sup_right hu) (weightAtMost_mono hWeightSumLe hWitness))) key
+  have hdiff := prod_sub_prod_mem_mul_weightAtMost (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))) x r 0 (fun _ => (relationDegree N q d t : ℝ) + degBound + (relationMultiplierWeightBound N q d t : ℝ)) Finset.univ (fun _ _ => by linarith)
+    (fun i _ => mem_mul_weightAtMost_of_le _ (hxr i) (by linarith)) (fun i _ => mem_weightAtMost_of_le (hxg i) (by linarith))
+    (fun i _ => mem_weightAtMost_of_le (hr1 i) (by linarith))
   have e : ∏ i, x i = (∏ i, x i - ∏ i, r i) + ∏ i, r i := by ring
   rw [e]
   refine add_mem ?_ ?_
-  · exact mem_submodule_mul_of_le4 le_sup_right (weightAtMost_mono13 (le_of_eq (by
+  · exact mem_submodule_mul_of_le le_sup_right (weightAtMost_mono (le_of_eq (by
       rw [zero_add, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]))) hdiff
-  · exact mem_mul_weightAtMost_of_mem2 _ (mul_nonneg (Nat.cast_nonneg _) (by linarith)) (Submodule.mem_sup_left hValTZero)
+  · exact mem_mul_weightAtMost_of_mem _ (mul_nonneg (Nat.cast_nonneg _) (by linarith)) (Submodule.mem_sup_left hProd_r_mem_multiIndexNullFiltration)
 
 end product
 
 section binary
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {d : ℕ}
 
-theorem exists_forms_prod_mem_mul_weightAtMost {Choice3 : Type} (V : Submodule K (CoordPolynomial K dep)) (adm : Choice3 → Prop) (ψ : Fin d → CoordPolynomial K dep)
-    (x : Fin d → Choice3 → CoordPolynomial K dep) (Good : Fin d → Set (MvPolynomial (Fin 2) K))
+theorem exists_forms_prod_mem_mul_weightAtMost {ChoiceType : Type} (V : Submodule K (CoordPolynomial K dep)) (adm : ChoiceType → Prop) (ψ : Fin d → CoordPolynomial K dep)
+    (x : Fin d → ChoiceType → CoordPolynomial K dep) (Good : Fin d → Set (MvPolynomial (Fin 2) K))
     (form : Fin d → MvPolynomial (Fin 2) K → CoordPolynomial K dep) {δ₀ b : ℝ}
-    (h0 : ∀ ch : Fin d → Choice3, (∀ i, adm (ch i)) → ∏ i, ψ i * x i (ch i) ∈ V * weightAtMost p dep K 1 δ₀)
-    (hNonzero : ∃ c, adm c) (hAvoid6 : ∀ i (levelSpace : Submodule K (CoordPolynomial K dep)), (∀ c, adm c → x i c ∈ levelSpace) →
+    (h0 : ∀ ch : Fin d → ChoiceType, (∀ i, adm (ch i)) → ∏ i, ψ i * x i (ch i) ∈ V * weightAtMost p dep K 1 δ₀)
+    (hNonzero : ∃ c, adm c) (hSelectGoodForm : ∀ i (levelSpace : Submodule K (CoordPolynomial K dep)), (∀ c, adm c → x i c ∈ levelSpace) →
       ∃ h ∈ Good i, form i h ∈ levelSpace * weightAtMost p dep K 1 b) :
     ∃ h : Fin d → MvPolynomial (Fin 2) K, (∀ i, h i ∈ Good i) ∧
       ∏ i, ψ i * form i (h i) ∈ V * weightAtMost p dep K 1 (δ₀ + d * b) := by
   classical
   have key : ∀ s : Finset (Fin d), ∃ h : Fin d → MvPolynomial (Fin 2) K, (∀ i ∈ s, h i ∈ Good i) ∧
-      ∀ ch : Fin d → Choice3, (∀ i, adm (ch i)) →
+      ∀ ch : Fin d → ChoiceType, (∀ i, adm (ch i)) →
         ∏ i, ψ i * (if i ∈ s then form i (h i) else x i (ch i)) ∈ V * weightAtMost p dep K 1 (δ₀ + s.card * b) := by
     intro s
     induction s using Finset.induction_on with
     | empty => exact ⟨fun _ => 0, by simp, fun ch hch => by simpa using h0 ch hch⟩
     | insert j s hj ih =>
       obtain ⟨h, hg, hh⟩ := ih
-      let f : (Fin d → Choice3) → Fin d → CoordPolynomial K dep := fun ch i => if i ∈ s then form i (h i) else x i (ch i)
-      let coef : (Fin d → Choice3) → CoordPolynomial K dep := fun ch => ψ j * ∏ i ∈ Finset.univ.erase j, ψ i * f ch i
-      have hsplit : ∀ (ch : Fin d → Choice3) (z : CoordPolynomial K dep) (g : Fin d → CoordPolynomial K dep),
+      let f : (Fin d → ChoiceType) → Fin d → CoordPolynomial K dep := fun ch i => if i ∈ s then form i (h i) else x i (ch i)
+      let coef : (Fin d → ChoiceType) → CoordPolynomial K dep := fun ch => ψ j * ∏ i ∈ Finset.univ.erase j, ψ i * f ch i
+      have hsplit : ∀ (ch : Fin d → ChoiceType) (z : CoordPolynomial K dep) (g : Fin d → CoordPolynomial K dep),
           (∀ i, i ≠ j → g i = f ch i) → g j = z → ∏ i, ψ i * g i = coef ch * z := by
-        intro ch z g hgi hProdEq
-        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j), hProdEq]
+        intro ch z g hgi hg_j_eq
+        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j), hg_j_eq]
         have e : ∏ i ∈ Finset.univ.erase j, ψ i * g i = ∏ i ∈ Finset.univ.erase j, ψ i * f ch i :=
           Finset.prod_congr rfl fun i hi => by rw [hgi i (Finset.ne_of_mem_erase hi)]
         rw [e]
         simp only [coef]
         ring
-      let levelSpace : Submodule K (CoordPolynomial K dep) := ⨅ (ch : Fin d → Choice3) (_ : ∀ i, adm (ch i)),
+      let levelSpace : Submodule K (CoordPolynomial K dep) := ⨅ (ch : Fin d → ChoiceType) (_ : ∀ i, adm (ch i)),
         (V * weightAtMost p dep K 1 (δ₀ + s.card * b)).comap (LinearMap.mulLeft K (coef ch))
       have hNN : ∀ c, adm c → x j c ∈ levelSpace := by
         intro c hc
@@ -367,13 +372,13 @@ theorem exists_forms_prod_mem_mul_weightAtMost {Choice3 : Type} (V : Submodule K
           · rw [Function.update_of_ne hi]; exact hch i
         rwa [hsplit ch (x j c) (fun i => if i ∈ s then form i (h i) else x i (Function.update ch j c i))
           (fun i hi => by simp only [f, Function.update_of_ne hi]) (by simp [hj])] at h1
-      obtain ⟨newValue, hNewVal, hjm⟩ := hAvoid6 j levelSpace hNN
-      refine ⟨Function.update h j newValue, fun i hi => ?_, fun ch hch => ?_⟩
+      obtain ⟨newForm, hNewForm_mem_Good, hjm⟩ := hSelectGoodForm j levelSpace hNN
+      refine ⟨Function.update h j newForm, fun i hi => ?_, fun ch hch => ?_⟩
       · rcases Finset.mem_insert.1 hi with rfl | hi
-        · simpa using hNewVal
+        · simpa using hNewForm_mem_Good
         · have hij : i ≠ j := fun e => hj (e ▸ hi)
           rw [Function.update_of_ne hij]; exact hg i hi
-      · rw [hsplit ch (form j newValue) _ (fun i hi => by
+      · rw [hsplit ch (form j newForm) _ (fun i hi => by
             by_cases his : i ∈ s
             · simp [f, his, Function.update_of_ne hi]
             · simp [f, his, hi]) (by simp)]
@@ -383,7 +388,7 @@ theorem exists_forms_prod_mem_mul_weightAtMost {Choice3 : Type} (V : Submodule K
           rw [Submodule.mem_comap, LinearMap.mulLeft_apply, ← mul_assoc]
           have hn' := (Submodule.mem_iInf _).1 ((Submodule.mem_iInf _).1 hn ch) hch
           rw [Submodule.mem_comap, LinearMap.mulLeft_apply] at hn'
-          refine mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_right2 V hn' hw) ?_
+          refine mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_right V hn' hw) ?_
           rw [Finset.card_insert_of_notMem hj]
           push_cast
           linarith
@@ -403,7 +408,7 @@ theorem aeval_mem_weightAtMost_of_totalDegree_le (x : Fin 2 → CoordPolynomial 
   rw [h.as_sum, map_sum]
   refine Submodule.sum_mem _ fun s hs => ?_
   rw [aeval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), ← Algebra.smul_def]
-  refine Submodule.smul_mem _ _ (mem_weightAtMost_of_le5 (prod_mem_weightAtMost_sum4 _ _ (fun j => (s j : ℝ) * c)
+  refine Submodule.smul_mem _ _ (mem_weightAtMost_of_le (prod_mem_weightAtMost_sum _ _ (fun j => (s j : ℝ) * c)
     fun j _ => pow_mem_weight_le (hx j) (s j)) ?_)
   have hs' : (∑ j, s j : ℕ) ≤ δ := by
     have := le_totalDegree hs
@@ -421,7 +426,7 @@ theorem frobeniusLift_signedMinorPoly_mem_weight [Fintype ι] [DecidableEq ι] (
     congr 2
   rw [e]
   have h1 : ((-1) ^ (j : ℕ) : CoordPolynomial K fun _ : ι => m + 1) ∈ weightAtMost p _ K 1 0 := by
-    simpa using pow_mem_weight_le (neg_mem (one_mem_weightAtMost_zero4 (p := p) (ω := (1 : ι → ℝ)) (dep := fun _ : ι => m + 1)
+    simpa using pow_mem_weight_le (neg_mem (one_mem_weightAtMost_zero (p := p) (ω := (1 : ι → ℝ)) (dep := fun _ : ι => m + 1)
       (K := K))) (j : ℕ)
   have h2 : (Matrix.of fun b i : Fin (N - 1) => wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X (y b (skipIndex j i)))).det ∈
       weightAtMost p _ K 1 ((N - 1 : ℕ) : ℝ) := by
@@ -429,7 +434,7 @@ theorem frobeniusLift_signedMinorPoly_mem_weight [Fintype ι] [DecidableEq ι] (
     refine Submodule.sum_mem _ fun s _ => ?_
     rw [Units.smul_def]
     refine Submodule.smul_of_tower_mem _ _ ?_
-    have := prod_mem_weightAtMost_sum4 (p := p) (ω := 1) Finset.univ
+    have := prod_mem_weightAtMost_sum (p := p) (ω := 1) Finset.univ
       (fun i : Fin (N - 1) => (Matrix.of fun b i : Fin (N - 1) =>
         wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X (y b (skipIndex j i)))) (s i) i) (fun _ => 1)
       (fun i _ => frobeniusLift_X_mem_weightAtMost_one (p := p) (K := K) m _)
