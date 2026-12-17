@@ -32,7 +32,7 @@ theorem hasUniformApprox_binomial_split {w : Setup2 L} {ω : PrimeWeights2} {S G
     {Q₀ Q₁ Q₂ : σ → ℕ} [∀ α, NeZero (Q₀ α)] [∀ α, NeZero (Q₁ α)] [∀ α, NeZero (Q₂ α)]
     (hQZeroSize : w.SizeParams ω S n Q₀) (hQ₁ : w.SizeParams ω S n Q₁) (hQ₂ : w.SizeParams ω S n Q₂)
     (hPairZeroOne : ∀ α, (Q₁ α : ℝ) * S ^ 20 ≤ Q₀ α) (h12 : ∀ α, (Q₂ α : ℝ) * S ^ 20 ≤ Q₁ α)
-    (hEventually17 : ∀ α, ∀ P ∈ ω.S, (Fintype.card w.D : ℝ) * (P : ℝ) ^ n * S ^ 20 ≤ Q₂ α) {B e : ℝ} (hB : B + S ^ 30 ≤ G) (he : e + 1 / S ≤ 1)
+    (hCardPowLeQTwo : ∀ α, ∀ P ∈ ω.S, (Fintype.card w.D : ℝ) * (P : ℝ) ^ n * S ^ 20 ≤ Q₂ α) {B e : ℝ} (hB : B + S ^ 30 ≤ G) (he : e + 1 / S ≤ 1)
     (h : HasUniformApprox w ω S n (fun P (i : (σ × Fin (2 ^ r)) × (L ≃ₐ[ℚ] L)) m μ =>
       tensorPowBinomTerm (2 * s) i.1.2 (A P (i.1.1, i.2) m μ)) (fun i => Q₀ i.1) B e) :
     HasUniformApprox w ω S n (fun P (i : (σ × Fin (2 ^ (r + 1))) × (L ≃ₐ[ℚ] L)) m μ =>
@@ -65,10 +65,10 @@ theorem hasUniformApprox_binomial_split {w : Setup2 L} {ω : PrimeWeights2} {S G
     linarith
   have hCardDPowScaleLeQOne : ∀ α : σ × Fin (2 ^ r), ∀ P ∈ ω.S, (Fintype.card w.D : ℝ) * (P : ℝ) ^ n * S ^ 20 ≤ Q₁ α.1 := by
     intro α P hP
-    have hOneLeSPow2 : (1 : ℝ) ≤ S ^ 20 := one_le_pow₀ (by linarith)
+    have hOneLeSPowTwenty : (1 : ℝ) ≤ S ^ 20 := one_le_pow₀ (by linarith)
     have := h12 α.1
-    have := hEventually17 α.1 P hP
-    have : (Q₂ α.1 : ℝ) ≤ Q₂ α.1 * S ^ 20 := le_mul_of_one_le_right (Nat.cast_nonneg _) hOneLeSPow2
+    have := hCardPowLeQTwo α.1 P hP
+    have : (Q₂ α.1 : ℝ) ≤ Q₂ α.1 * S ^ 20 := le_mul_of_one_le_right (Nat.cast_nonneg _) hOneLeSPowTwenty
     linarith
   have hSmallSLeS : (s : ℝ) ≤ S := by linarith
   have hBLeThreeG : B ≤ 3 * G := by linarith
@@ -95,15 +95,15 @@ theorem hasUniformApprox_binomial_split {w : Setup2 L} {ω : PrimeWeights2} {S G
     intro x
     rw [hfst x]
     rcases x with x | x
-    · have hOneLeSPow2 : (1 : ℝ) ≤ S ^ 20 := one_le_pow₀ (by linarith)
+    · have hOneLeSPowTwenty : (1 : ℝ) ≤ S ^ 20 := one_le_pow₀ (by linarith)
       have := h12 x.1
       have := hPairZeroOne x.1
-      have : (Q₁ x.1 : ℝ) ≤ Q₁ x.1 * S ^ 20 := le_mul_of_one_le_right (Nat.cast_nonneg _) hOneLeSPow2
+      have : (Q₁ x.1 : ℝ) ≤ Q₁ x.1 * S ^ 20 := le_mul_of_one_le_right (Nat.cast_nonneg _) hOneLeSPowTwenty
       simp only [Sum.elim_inl]
       linarith
     · exact h12 x.1
   have h2 := HasUniformApprox.of_smaller_moduli hreg hF₁ hDoubleCardLeS hSumModuli (q' := fun x : (σ × Fin (2 ^ r)) ⊕ (σ × Fin (2 ^ r)) => Q₂ (sumProdFinTwoPowEquiv σ r x).1) (fun x => hQ₂ _) hQTwoScaledLe
-    (fun x => hEventually17 _) (by linarith) (by linarith) h1
+    (fun x => hCardPowLeQTwo _) (by linarith) (by linarith) h1
   have h3 := hasUniformApprox_reindex hF₁ (sumProdFinTwoPowEquiv σ r) (q' := fun i => Q₂ i.1) h2
   have key : ∀ P (x : (σ × Fin (2 ^ r)) ⊕ (σ × Fin (2 ^ r))) (τ : L ≃ₐ[ℚ] L) m μ,
       Sum.elim (fun α (j : ℕ) μ => min (tensorPowBinomTerm (2 * s) α.2 (A P (α.1, τ) j μ)) s)
