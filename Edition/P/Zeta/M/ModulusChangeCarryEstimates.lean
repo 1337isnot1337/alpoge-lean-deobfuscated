@@ -1,6 +1,14 @@
 /- Reading edition
-Counts carry failures when adding residues across moduli separated by a factor T⁴, proves
-balanced maps compose, and combines these to control approximation after changing moduli.
+Proves that `isBalancedMap` is preserved by composition, products, and coordinate
+evaluation. Bounds the number of tuples where two `liftAdd` regroupings differ,
+assuming `q'` is smaller than `q` and `Q` by a factor of at least `T ^ 4`, in
+`card_carry_failures_le`. Combines this with transfer and reweighting lemmas in
+`changeModulus_combined_bound` to bound `Le liftAdd` between two `changeModulus` terms
+by the initial error plus explicit error terms.
+Warnings: `card_carry_failures_le` counts regrouping disagreements, not all carry
+failures. `hIndexJ` binds the initial `Le liftAdd` hypothesis and states no index
+fact. `shiftAdd_comm_of_no_carry` proves a regrouping identity under no-carry
+hypotheses, not commutativity of an addition.
 -/
 
 module
@@ -69,7 +77,7 @@ private theorem isBalanced_comp {Γ Δ Θ : Type} [Fintype Γ] [Fintype Δ] [Fin
           rw [a1]; ring
       _ = Fintype.card Γ * Fintype.card Δ := by rw [a2]; ring
 
-private theorem is_balanced_map_prod_map2 {Γ Δ Γ' Δ' : Type} [Fintype Γ] [Fintype Δ] [Fintype Γ'] [Fintype Δ']
+private theorem is_balanced_map_prod_map {Γ Δ Γ' Δ' : Type} [Fintype Γ] [Fintype Δ] [Fintype Γ'] [Fintype Δ']
     {f : Γ → Γ'} {g : Δ → Δ'} (hf : isBalancedMap f) (hg : isBalancedMap g) : isBalancedMap (Prod.map f g) := by
   intro c
   have e : {x : Γ × Δ // Prod.map f g x = c} ≃ {a // f a = c.1} × {b // g b = c.2} :=
@@ -159,18 +167,18 @@ theorem card_carry_failures_le {Q₀ Q q q' : σ → ℕ} [∀ α, NeZero (Q₀ 
     Fintype.card ((∀ α, ZMod (q α)) × (∀ α, ZMod (q' α)))
   have hN : (Fintype.card Ω : ℝ) = N := by
     simp only [Ω, N, Fintype.card_prod]; push_cast; ring
-  let badSetSmall : σ → Finset Ω := fun α => Finset.univ.filter fun p => q α ≤ (p.2.2.1 α).val + (p.2.2.2 α).val
-  let badSetLarge : σ → Finset Ω := fun α => Finset.univ.filter fun p => Q α ≤ (p.2.1.2 α).val + (p.2.2.2 α).val
+  let badSetQ : σ → Finset Ω := fun α => Finset.univ.filter fun p => q α ≤ (p.2.2.1 α).val + (p.2.2.2 α).val
+  let badSetBigQ : σ → Finset Ω := fun α => Finset.univ.filter fun p => Q α ≤ (p.2.1.2 α).val + (p.2.2.2 α).val
   have hsub : (Finset.univ.filter fun p : Ω =>
         liftAdd (liftAdd p.2.1.1 p.2.1.2) (liftAdd p.2.2.1 p.2.2.2) ≠
           liftAdd (liftAdd p.2.1.1 p.2.2.1) (liftAdd p.2.1.2 p.2.2.2)) ⊆
-      Finset.univ.biUnion fun α => badSetSmall α ∪ badSetLarge α := by
+      Finset.univ.biUnion fun α => badSetQ α ∪ badSetBigQ α := by
     intro p hp
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
     by_contra hn
     apply hp
     funext α
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_union, badSetSmall, badSetLarge,
+    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_union, badSetQ, badSetBigQ,
       Finset.mem_filter, not_exists, not_or, not_le] at hn
     exact shiftAdd_comm_of_no_carry p.2.1.1 p.2.1.2 p.2.2.1 p.2.2.2 α (hn α).1 (hn α).2
   have hNNonneg : 0 ≤ N := by positivity
@@ -182,43 +190,43 @@ theorem card_carry_failures_le {Q₀ Q q q' : σ → ℕ} [∀ α, NeZero (Q₀ 
     have h := hQ α
     have : (q' α : ℝ) ≤ Q α := le_trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hT)) h
     exact_mod_cast this
-  have hw1 : ∀ α, ((badSetSmall α).card : ℝ) ≤ (q' α / q α) * N := by
+  have hw1 : ∀ α, ((badSetQ α).card : ℝ) ≤ (q' α / q α) * N := by
     intro α
     let f : Ω → ZMod (q' α) × ZMod (q α) := fun p => (p.2.2.2 α, p.2.2.1 α)
     have hb : isBalancedMap f :=
       isBalanced_comp (isBalanced_comp (isBalanced_comp (snd_isBalanced (Φ := Unit)) snd_isBalanced)
         (TransferCertificate.uniform_fibers_equiv (Equiv.prodComm (∀ β, ZMod (q β)) (∀ β, ZMod (q' β)))))
-        (is_balanced_map_prod_map2 (isBalanced_eval (Γ := fun β => ZMod (q' β)) α)
+        (is_balanced_map_prod_map (isBalanced_eval (Γ := fun β => ZMod (q' β)) α)
           (isBalanced_eval (Γ := fun β => ZMod (q β)) α))
     have hc := balanced_filter_card_mul hb (fun z : ZMod (q' α) × ZMod (q α) => q α ≤ z.2.val + z.1.val)
     have hw := card_carry_pairs_le_sq (q' α) (q α) (hQPrimeLeQ α)
-    have hCarryCardEq : ((badSetSmall α).card : ℝ) * ((q' α : ℝ) * q α) =
+    have hCarryCardEq : ((badSetQ α).card : ℝ) * ((q' α : ℝ) * q α) =
         ((Finset.univ.filter fun z : ZMod (q' α) × ZMod (q α) => q α ≤ z.2.val + z.1.val).card : ℝ) * N := by
       rw [← hN]
       have := congrArg (Nat.cast : ℕ → ℝ) hc
       rw [Fintype.card_prod, ZMod.card, ZMod.card] at this
       push_cast at this
-      convert this using 4 <;> first | rfl | (ext p; simp [badSetSmall, f])
+      convert this using 4 <;> first | rfl | (ext p; simp [badSetQ, f])
     exact le_div_mul_of_mul_eq_and_le_sq (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _))
       (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)) hCarryCardEq (by exact_mod_cast hw) hNNonneg
-  have hCardLeRatioN : ∀ α, ((badSetLarge α).card : ℝ) ≤ (q' α / Q α) * N := by
+  have hCardLeRatioN : ∀ α, ((badSetBigQ α).card : ℝ) ≤ (q' α / Q α) * N := by
     intro α
     let f : Ω → ZMod (q' α) × ZMod (Q α) := fun p => (p.2.2.2 α, p.2.1.2 α)
     have hb : isBalancedMap f :=
       isBalanced_comp (isBalanced_comp (isBalanced_comp (snd_isBalanced (Φ := Unit))
-          (is_balanced_map_prod_map2 (snd_isBalanced (Φ := ∀ β, ZMod (Q₀ β))) (snd_isBalanced (Φ := ∀ β, ZMod (q β)))))
+          (is_balanced_map_prod_map (snd_isBalanced (Φ := ∀ β, ZMod (Q₀ β))) (snd_isBalanced (Φ := ∀ β, ZMod (q β)))))
         (TransferCertificate.uniform_fibers_equiv (Equiv.prodComm (∀ β, ZMod (Q β)) (∀ β, ZMod (q' β)))))
-        (is_balanced_map_prod_map2 (isBalanced_eval (Γ := fun β => ZMod (q' β)) α)
+        (is_balanced_map_prod_map (isBalanced_eval (Γ := fun β => ZMod (q' β)) α)
           (isBalanced_eval (Γ := fun β => ZMod (Q β)) α))
     have hc := balanced_filter_card_mul hb (fun z : ZMod (q' α) × ZMod (Q α) => Q α ≤ z.2.val + z.1.val)
     have hw := card_carry_pairs_le_sq (q' α) (Q α) (hQPrimeLeBigQ α)
-    have hCarryCardEq : ((badSetLarge α).card : ℝ) * ((q' α : ℝ) * Q α) =
+    have hCarryCardEq : ((badSetBigQ α).card : ℝ) * ((q' α : ℝ) * Q α) =
         ((Finset.univ.filter fun z : ZMod (q' α) × ZMod (Q α) => Q α ≤ z.2.val + z.1.val).card : ℝ) * N := by
       rw [← hN]
       have := congrArg (Nat.cast : ℕ → ℝ) hc
       rw [Fintype.card_prod, ZMod.card, ZMod.card] at this
       push_cast at this
-      convert this using 4 <;> first | rfl | (ext p; simp [badSetLarge, f])
+      convert this using 4 <;> first | rfl | (ext p; simp [badSetBigQ, f])
     exact le_div_mul_of_mul_eq_and_le_sq (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _))
       (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)) hCarryCardEq (by exact_mod_cast hw) hNNonneg
   have hTPowFourPos : (0 : ℝ) < T ^ 4 := by positivity
@@ -233,9 +241,9 @@ theorem card_carry_failures_le {Q₀ Q q q' : σ → ℕ} [∀ α, NeZero (Q₀ 
         le_div_iff₀ hTPowFourPos]
       exact hQ α
     linarith
-  calc _ ≤ ((Finset.univ.biUnion fun α => badSetSmall α ∪ badSetLarge α).card : ℝ) := by
+  calc _ ≤ ((Finset.univ.biUnion fun α => badSetQ α ∪ badSetBigQ α).card : ℝ) := by
         exact_mod_cast Finset.card_le_card hsub
-    _ ≤ ∑ α, ((badSetSmall α).card + (badSetLarge α).card : ℝ) := by
+    _ ≤ ∑ α, ((badSetQ α).card + (badSetBigQ α).card : ℝ) := by
         exact_mod_cast (Finset.card_biUnion_le).trans
           (Finset.sum_le_sum fun α _ => Finset.card_union_le _ _)
     _ ≤ ∑ α : σ, (2 * (T ^ 4)⁻¹ * N) := by
@@ -247,8 +255,8 @@ theorem card_carry_failures_le {Q₀ Q q q' : σ → ℕ} [∀ α, NeZero (Q₀ 
         ring
 
 private theorem le_congr_of_pointwise_eq {Γ Δ : Type} [Fintype Γ] [Fintype Δ] {act : Γ → Δ → Γ}
-    {ξ compositeMap : StructuralData w Γ} {y y' : StructuralData w Δ} {δ : ℝ} (h : Le act ξ y δ)
-    (hξ : ∀ A, ξ.Y A = compositeMap.Y A) (hy : ∀ X, y.Y X = y'.Y X) : Le act compositeMap y' δ := by
+    {ξ altData : StructuralData w Γ} {y y' : StructuralData w Δ} {δ : ℝ} (h : Le act ξ y δ)
+    (hξ : ∀ A, ξ.Y A = altData.Y A) (hy : ∀ X, y.Y X = y'.Y X) : Le act altData y' δ := by
   refine ⟨h.1, fun A X hAX => ?_⟩
   rw [← hξ, ← hξ, ← hy]
   exact h.2 A X hAX
@@ -294,7 +302,7 @@ private theorem bijective_prod_coordinate_shift {Q₀ Q q q' : σ → ℕ} [∀ 
 
 theorem changeModulus_combined_bound (hT : isAdmissible2 sc) (hσ : (Fintype.card σ : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ))
     {q Q₀ Q' q' : σ → ℕ} [∀ α, NeZero (q α)] [∀ α, NeZero (Q₀ α)] [∀ α, NeZero (Q' α)]
-    [∀ α, NeZero (q' α)] {a : σ → ℕ → ℝ → ℝ≥0} (hLogQBound4 : ∀ α, Real.log (Q₀ α) ≤ sc.T ^ (1 / 1000 : ℝ))
+    [∀ α, NeZero (q' α)] {a : σ → ℕ → ℝ → ℝ≥0} (hLogQBound : ∀ α, Real.log (Q₀ α) ≤ sc.T ^ (1 / 1000 : ℝ))
     (J₀ : ∀ α, w.VanishingWeights sc (Q₀ α) (a α)) (y : StructuralData w (∀ α, ZMod (q α))) {δ₁ S : ℝ}
     (hS : ∑ α, Real.log (Q₀ α) ≤ S) (hτ1 : 2 * Fintype.card σ * (sc.T ^ 4)⁻¹ ≤ 1)
     (hq : ∀ α, (q' α : ℝ) * sc.T ^ 4 ≤ q α) (hQ : ∀ α, (q' α : ℝ) * sc.T ^ 4 ≤ Q' α) (θ : ℝ≥0)
@@ -314,7 +322,7 @@ theorem changeModulus_combined_bound (hT : isAdmissible2 sc) (hσ : (Fintype.car
   have hc := card_carry_failures_le (Q₀ := Q₀) (Q := Q') (q := q) (q' := q') hOneLeT hq hQ
   have h2 := TransferCertificate.transfer_le (act' := fun (p : (∀ α, ZMod (Q₀ α)) × (∀ α, ZMod (Q' α)))
       (d : (∀ α, ZMod (q α)) × (∀ α, ZMod (q' α))) => (liftAdd p.1 d.1, liftAdd p.2 d.2))
-    bijective_prod_coordinate_shift hj 1 hn (stack_asympMonotone_bound hT hσ hLogQBound4 J₀ hS) (by positivity) hτ1
+    bijective_prod_coordinate_shift hj 1 hn (stack_asympMonotone_bound hT hσ hLogQBound J₀ hS) (by positivity) hτ1
     (by convert hc using 4) h1
   have h3 := le_reweight h2 θ Prod.snd Prod.snd (fun e x => liftAdd x e) (fun e => injective_coordinate_shift e)
     (fun _ _ => rfl)
