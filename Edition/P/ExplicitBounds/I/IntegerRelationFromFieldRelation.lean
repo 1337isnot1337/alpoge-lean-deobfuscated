@@ -1,7 +1,8 @@
 /- Reading edition
-Clears denominators of a field vector and expresses its height through the denominator and
-infinite places, proving an integer vector satisfying a field relation admits a small
-integer relation.
+Normalizes a field vector at a nonzero coordinate. Clears denominators with an ideal norm
+factor and writes the relative height through that factor and the infinite places. Traces
+then give a nonzero integer relation vector. Its log sup norm is at most the field degree
+times the absolute log projective height, plus the log of the field degree.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements
