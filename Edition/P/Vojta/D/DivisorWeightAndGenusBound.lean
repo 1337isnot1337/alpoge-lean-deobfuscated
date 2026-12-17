@@ -1,7 +1,10 @@
 /- Reading edition
-Shows that divisor index weight is additive under integer combinations, that pole order
-bounds scale under powers, and that a plane model with degree bound n forces genus at most
-n².
+Proves that divisor index weight is additive under integer combinations and that a nonnegative
+divisor has nonnegative index weight. Assuming `FunctionFieldInputs L`, proves `OrderAtLeast3 a f`
+implies `OrderAtLeast3 (m * a) (f ^ m)` for `m : ℕ`. Also, assuming `L`, `degreeAxiomsHold`, `x`
+not in `k`, `adjoin k {x, y} = ⊤`, the finrank of `K` over `k⟮x⟯` at most `n`, and `functionDegree
+k y` at most `n`, proves `genus2 k K ≤ n ^ 2`. Warning: `genus_le_sq_of_plane_model` states no
+plane model; the bound comes from the two separate degree assumptions above.
 -/
 
 import P.Vojta.B.BivariateMonomialIndependence
@@ -43,13 +46,13 @@ theorem genus_le_sq_of_plane_model {x y : K} (hP : degreeAxiomsHold) (hxc : ∀ 
     (hy : functionDegree k y ≤ n) : genus2 k K ≤ n ^ 2 := by
   have hPl := hP k K
   obtain ⟨hrk, hpos⟩ := hPl.rank x hxc
-  obtain ⟨divX, hDivXProp, hDivXDeg, hxE⟩ := (hPl.le x (functionDegree k x)).mp le_rfl
-  obtain ⟨divY, hDivYProp, hDivYDeg, hyE⟩ := (hPl.le y (functionDegree k y)).mp le_rfl
+  obtain ⟨divX, hDivXNonneg, hDivXDeg, hxE⟩ := (hPl.le x (functionDegree k x)).mp le_rfl
+  obtain ⟨divY, hDivYNonneg, hDivYDeg, hyE⟩ := (hPl.le y (functionDegree k y)).mp le_rfl
   have hIndexLeWeight : functionDegree k x ≤ divX.indexWeight.toNat :=
-    (hPl.le x _).mpr ⟨divX, hDivXProp, Int.self_le_toNat _, hxE⟩
+    (hPl.le x _).mpr ⟨divX, hDivXNonneg, Int.self_le_toNat _, hxE⟩
   set N := Module.finrank k⟮x⟯ K with hNSpec
   set g := genus2 k K with hg
-  have hYWeightNonneg : 0 ≤ divY.indexWeight := index_weight_nonneg2 divY hDivYProp
+  have hYWeightNonneg : 0 ≤ divY.indexWeight := index_weight_nonneg2 divY hDivYNonneg
   let E : Divisor2 k K := ((2 * g : ℕ) : ℤ) • divX + ((N : ℤ) - 1) • divY
   have hEDegEq : E.indexWeight = ((2 * g : ℕ) : ℤ) * divX.indexWeight + ((N : ℤ) - 1) * divY.indexWeight := index_weight_add_smul _ _ _ _
   have hEApply : ∀ P, E P = ((2 * g : ℕ) : ℤ) * divX P + ((N : ℤ) - 1) * divY P := by
@@ -62,8 +65,8 @@ theorem genus_le_sq_of_plane_model {x y : K} (hP : degreeAxiomsHold) (hxc : ∀ 
     have hy' := (L.spaceMono k K divY y).mp hyE P
     have h1 := bounded_mul67 L (upper_tail_pow L hx p.1) (upper_tail_pow L hy' p.2)
     apply upper_tail_of_le3 L h1
-    have a1 : 0 ≤ divX P := by simpa using Finsupp.le_def.mp hDivXProp P
-    have a2 : 0 ≤ divY P := by simpa using Finsupp.le_def.mp hDivYProp P
+    have a1 : 0 ≤ divX P := by simpa using Finsupp.le_def.mp hDivXNonneg P
+    have a2 : 0 ≤ divY P := by simpa using Finsupp.le_def.mp hDivYNonneg P
     have hFstLe : ((p.1 : ℕ) : ℤ) ≤ ((2 * g : ℕ) : ℤ) := by have := p.1.2; omega
     have hSndLe : ((p.2 : ℕ) : ℤ) ≤ (N : ℤ) - 1 := by have := p.2.2; omega
     rw [hEApply]
@@ -82,14 +85,14 @@ theorem genus_le_sq_of_plane_model {x y : K} (hP : degreeAxiomsHold) (hxc : ∀ 
     rw [hEDegEq]; push_cast
     nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℤ) g) (by linarith : (0 : ℤ) ≤ divX.indexWeight - 1),
       mul_nonneg (by linarith : (0 : ℤ) ≤ (N : ℤ) - 1) hYWeightNonneg]
-  have hLSpec := L.weightData k K E hEDegGt
-  rw [hEDegEq] at hLSpec
+  have hWeightData := L.weightData k K E hEDegGt
+  rw [hEDegEq] at hWeightData
   have c1 : (divX.indexWeight : ℤ) ≤ N := by omega
   have c2 : (N : ℤ) ≤ n := by exact_mod_cast hN
   have hDivYDegLe : (divY.indexWeight : ℤ) ≤ n := by omega
   have hCardLeFinrank : ((2 * g + 1) * N : ℕ) ≤ Module.finrank k (riemannRochSpace2 k E) := hcard
   zify at hCardLeFinrank
-  push_cast at hLSpec hCardLeFinrank ⊢
+  push_cast at hWeightData hCardLeFinrank ⊢
   nlinarith
 
 end ArithmeticCore.Vojta.DivisorWeightGenus

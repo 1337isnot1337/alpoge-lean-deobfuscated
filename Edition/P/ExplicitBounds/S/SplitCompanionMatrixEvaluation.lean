@@ -1,6 +1,7 @@
 /- Reading edition
-Triangularizes the companion matrix of a split monic polynomial using partial products and
-computes the characteristic polynomial after polynomial evaluation at that matrix.
+Intertwines the companion matrix of a split polynomial with a lower bidiagonal root matrix
+through the Newton basis matrix built from partial root products. It then computes the
+characteristic polynomial of a polynomial evaluated at the companion matrix.
 -/
 
 import P.ExplicitBounds.R.RootInvariantListStatements

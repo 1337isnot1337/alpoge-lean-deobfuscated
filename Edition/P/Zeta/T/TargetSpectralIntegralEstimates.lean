@@ -1,6 +1,9 @@
 /- Reading edition
-Combines estimates at the distinct frequencies 0 and ±γ to bound the signed spectral
-integral for small δ and the absolute weighted transform energy uniformly.
+Combines estimates at the centers 0, γ, and -γ, which may coincide when γ = 0, to bound
+the signed spectral pairing for sufficiently small δ and the weighted L2 energy uniformly
+for δ ≤ 1.
+Warning: `log_two_le_weight_mass` does not bound a weight mass; it proves
+`Real.log 2 ≤ logScaleBound u0 T`.
 -/
 
 module

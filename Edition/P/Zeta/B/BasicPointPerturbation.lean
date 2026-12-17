@@ -1,6 +1,11 @@
 /- Reading edition
-Perturbs a rational point to a nearby basic point with controlled height, mean, projection
-norm and theta conjugation, and shows projection norm is subadditive under box addition.
+For `S : ∀ p : Place2 L, ImportedHeightTransferSite h c p`, `h.IsRat y R B`, and `0 < δ`,
+`exists_basic_perturbation` gives `y'` with `h.isFiniteBasic y'`, `GridBounded y' δ (R + 2 * δ)`,
+`h.integratedScore y' ≤ h.integratedScore y`, `dist y' y ≤ 2 * δ`, `|y'.mean2| ≤ 2 * δ`, and
+`norm2 (fixedProj y') ≤ norm2 (fixedProj y) + 2 * δ`. It also bounds `ν.weightedLocalRemainder y'`
+for every `ν : ZeroMassChoice S`. `norm_proj_add_le` proves `norm2 (fixedProj (y ⊞₂ z)) ≤ norm2
+(fixedProj y) + norm2 (fixedProj z)`. Warning: `hVariance` states the distance bound `dist y' y ≤
+2 * δ`, not a variance bound.
 -/
 
 module
@@ -32,7 +37,7 @@ theorem ImportedHeightTransferSite.exists_basic_perturbation {h : LocalExpansion
       ∀ ν : ZeroMassChoice S, ν.weightedLocalRemainder y' ≤ ν.weightedLocalRemainder y +
         4 * δ * (doubleLowerThreshold S ν.supp + ∑ p ∈ ν.supp, h.logPrimeWeight p * dist (ν.n p) ImportedChain.o) := by
   have hy' : h.IsRat y R (h.integratedScore y) := ⟨hy.fin, hy.mean, hy.range, le_rfl⟩
-  obtain ⟨w, hStruct, hMAux, hHtBound, hVariance, hWeight⟩ := ZeroEstimates.Field.Discretization.discretize hy' hδ le_rfl
+  obtain ⟨w, hStruct, hMAux, hHtBound, hVariance, hAbsMeanLe⟩ := ZeroEstimates.Field.Discretization.discretize hy' hδ le_rfl
   have hm := ZeroEstimates.Field.Discretization.mass_eq_one h.toExt
   have hy0 : y.mean2 = 0 := hy.mean
   have hyc : y.center2 = y := ZeroEstimates.centered_of_first_moment_zero hy0
@@ -40,7 +45,7 @@ theorem ImportedHeightTransferSite.exists_basic_perturbation {h : LocalExpansion
     have e := Filtration2.dist_truncation_le hm w y
     rw [hyc] at e
     linarith
-  refine ⟨w, hStruct, ⟨hMAux.1, hMAux.2.1, hMAux.2.2⟩, hHtBound, hVariance, hWeight, ?_, ?_⟩
+  refine ⟨w, hStruct, ⟨hMAux.1, hMAux.2.1, hMAux.2.2⟩, hHtBound, hVariance, hAbsMeanLe, ?_, ?_⟩
   · have e := EquivariantPartitions.norm_global_proj_le_add_dist w y
     linarith
   · intro ν

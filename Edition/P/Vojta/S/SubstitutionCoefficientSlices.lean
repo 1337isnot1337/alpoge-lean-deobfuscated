@@ -1,7 +1,12 @@
 /- Reading edition
-Defines the integer polynomial obtained by fixing the exponent of the auxiliary variables
-in a two-sorted polynomial, proves its additivity and degree bounds, and derives a nonzero
-rational relation when substitution vanishes.
+Defines the integer polynomial obtained by fixing the exponent of the
+auxiliary variables in a two-sorted polynomial, proves its additivity,
+monomial and coefficient formulas and total-degree bound, and derives a
+nonzero integer relation vanishing at the substituted rational point when
+substitution vanishes. Despite its name, coordinateSubmodule is that
+exponent-slice polynomial, not a submodule.
+BaseRelationFromZeroSubstitution is used both as the local namespace for the
+slice lemmas and as the proposition proved by relation_of_subst_eq_zero.
 -/
 
 module
@@ -35,7 +40,7 @@ theorem coeff_exponentSlice (β : υ →₀ ℕ) (H : MvPolynomial (σ ⊕ υ) �
     (coordinateSubmodule β H).coeff a = H.coeff (a.sumElim β) := by
   rfl
 
-theorem coordinateSubmodule_add (β : υ →₀ ℕ) (H₁ H₂ : MvPolynomial (σ ⊕ υ) ℤ) : coordinateSubmodule β (H₁ + H₂) = coordinateSubmodule β H₁ + coordinateSubmodule β H₂ := by
+theorem exponentSlice_add (β : υ →₀ ℕ) (H₁ H₂ : MvPolynomial (σ ⊕ υ) ℤ) : coordinateSubmodule β (H₁ + H₂) = coordinateSubmodule β H₁ + coordinateSubmodule β H₂ := by
   ext a
   simp [coeff_exponentSlice]
 
@@ -61,7 +66,7 @@ theorem coeff_subst_eq_aeval_coordinateSubmodule (p : σ → ℚ) (β : υ →�
     rw [eq_intCast, ← map_intCast (C : ℚ →+* MvPolynomial υ ℚ), C_mul_monomial, coeff_monomial]
     by_cases hb : b = β <;> simp [hb, aeval_monomial]
   | add H₁ H₂ h₁ h₂ =>
-    rw [subst, map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ← subst, ← subst, h₁, h₂, coordinateSubmodule_add, map_add]
+    rw [subst, map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ← subst, ← subst, h₁, h₂, exponentSlice_add, map_add]
 
 theorem totalDegree_exponentSlice_le (β : υ →₀ ℕ) (H : MvPolynomial (σ ⊕ υ) ℤ) :
     (coordinateSubmodule β H).totalDegree ≤ H.totalDegree := by

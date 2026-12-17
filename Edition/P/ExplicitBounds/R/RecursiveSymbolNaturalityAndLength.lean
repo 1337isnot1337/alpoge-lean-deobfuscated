@@ -1,6 +1,11 @@
 /- Reading edition
-Shows that recursive polynomial symbols commute with rational algebra maps and bounds the
-combined symbol list length by twice the factorial of the degree plus one.
+Shows that normalized derivatives, companion matrices, Hasse characteristic polynomials,
+recursive symbol lists, generic monic polynomials, and the combined root invariant list
+commute with maps of rational algebras. The matrix evaluation lemma holds for arbitrary
+ring homomorphisms. A recursive symbol list at parameter n has length one less than the
+factorial of n plus one. The combined list for a coefficient vector of length d has length
+at most twice the factorial of d plus one. Despite its name, `local_arithmetic_main` is the recursive symbol list construction,
+not a main theorem.
 -/
 
 import P.ExplicitBounds.R.RootInvariantListStatements

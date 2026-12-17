@@ -1,7 +1,9 @@
 /- Reading edition
-Bounds homogeneous polynomial evaluations and embedded coefficients, then constructs
-bounded integral representations of ideal elements and integral scaled roots of curve
-equations.
+Bounds homogeneous binary form evaluations and embedded coefficients. Under house
+bounds, a norm lower bound and ideal membership, it constructs bounded integral
+coordinates. Under a root equation, a coefficient log bound and house bounds, it
+constructs an integral scaled root with a house bound. Warning: `hWitness` names
+an evaluation bound in one proof and a span equation in another, not a witness.
 -/
 
 import P.ExplicitBounds.C.CurveScalingAndNumberFieldEstimates
@@ -138,9 +140,9 @@ private theorem degree_mul_discriminant_power_le_exp {d : ℕ} {D Y : ℝ} (hD :
     _ = Real.exp (d + d * (d + 2 + Real.log |D|)) := by rw [← Real.exp_nat_mul, ← Real.exp_add]
     _ ≤ Real.exp (((d : ℝ) + 2) ^ 2 * Y) := by
         gcongr
-        have hDNonneg : (0 : ℝ) ≤ d := d.cast_nonneg
+        have hdNonneg : (0 : ℝ) ≤ d := d.cast_nonneg
         nlinarith [mul_le_mul_of_nonneg_left hY (sq_nonneg ((d : ℝ) + 2)),
-          mul_nonneg hl (add_nonneg (mul_nonneg hDNonneg hDNonneg) (by positivity : (0 : ℝ) ≤ 3 * d + 4))]
+          mul_nonneg hl (add_nonneg (mul_nonneg hdNonneg hdNonneg) (by positivity : (0 : ℝ) ≤ 3 * d + 4))]
 
 theorem exists_bounded_integral_coordinates2 (x z m : 𝓞 F) (hx : x ≠ 0) {h Y : ℝ} (hh : 0 ≤ h)
     (hY : 1 + Real.log |(discr F : ℝ)| ≤ Y) (hxh : house (x : F) ≤ Real.exp (h + Y))
@@ -151,7 +153,7 @@ theorem exists_bounded_integral_coordinates2 (x z m : 𝓞 F) (hx : x ≠ 0) {h 
       house (remainder3 : F) ≤ Real.exp (h + (((finrank ℚ F : ℝ) + 2) ^ 2 + 1) * Y) ∧
       house (u₁ : F) ≤ Real.exp (h + (((finrank ℚ F : ℝ) + 2) ^ 2 + 2 * finrank ℚ F + 4) * Y) := by
   set d := finrank ℚ F
-  have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
+  have hdOneLe : (1 : ℝ) ≤ d := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := F)
   have hD : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have hl : 0 ≤ Real.log |(discr F : ℝ)| := Real.log_nonneg hD
   have hOneLeY : 1 ≤ Y := by linarith
@@ -217,15 +219,15 @@ private theorem algebra_map_comp_eval_pair {F : Type} [Field F] [NumberField F] 
 theorem exists_integral_scaled_root_house_le {F : Type} [Field F] [NumberField F] {a N : ℕ}
     {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : WeightedMonicFormOverRing a N poly4) (hN : 1 ≤ N) {Λ : ℝ}
     (hc : ∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) {s t : F}
-    (hCoeffBound15 : (mapToField poly4).eval₂ (MvPolynomial.eval ![1, t]) s = 0) (x z : 𝓞 F)
+    (hRootEquation : (mapToField poly4).eval₂ (MvPolynomial.eval ![1, t]) s = 0) (x z : 𝓞 F)
     (hzx : (z : F) = t * x) {M : ℝ} (hM : 1 ≤ M) (hHouseXLe : house (x : F) ≤ M)
     (hHouseZLe : house (z : F) ≤ M) :
     ∃ y : 𝓞 F, (y : F) = s * (x : F) ^ a ∧ poly4.eval₂ (MvPolynomial.eval ![x, z]) y = 0 ∧
       house (y : F) ≤ N * ((a * N + 1) * Real.exp Λ * M ^ a) := by
   have hF := of_integral3 hG
-  have hHeightBound := eval_scaled_root hF (x : F) hCoeffBound15
+  have hScaledRootEquation := eval_scaled_root hF (x : F) hRootEquation
   rw [show (![(x : F), (x : F) * t] : Fin 2 → F) = ![(x : F), (z : F)] by rw [hzx, mul_comm]]
-    at hHeightBound
+    at hScaledRootEquation
   have hcomm := algebra_map_comp_eval_pair x z
   have hint : IsIntegral (𝓞 F) (s * (x : F) ^ a) := by
     refine ⟨poly4.map (MvPolynomial.eval ![x, z]), hG.monic.map _, ?_⟩
@@ -246,8 +248,8 @@ theorem exists_integral_scaled_root_house_le {F : Type} [Field F] [NumberField F
   refine house_le_of_embedding_norm_le _ (by positivity) fun φ => ?_
   rw [show ((y : 𝓞 F) : F) = s * (x : F) ^ a from hy, map_mul, map_pow]
   rw [eval₂_eq_sum_range, hF.deg, Finset.sum_range_succ, hF.monic.coeff_natDegree.symm.trans
-    (congrArg _ hF.deg) |>.symm, map_one, one_mul] at hHeightBound
-  have hφ := congrArg φ hHeightBound
+    (congrArg _ hF.deg) |>.symm, map_one, one_mul] at hScaledRootEquation
+  have hφ := congrArg φ hScaledRootEquation
   simp only [map_add, map_sum, map_zero, map_mul, map_pow] at hφ
   refine norm_root_le hN (by positivity)
     (fun i => φ (MvPolynomial.eval ![(x : F), (z : F)] ((mapToField poly4).coeff i))) _

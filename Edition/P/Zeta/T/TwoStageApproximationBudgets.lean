@@ -1,6 +1,11 @@
 /- Reading edition
-Bounds two successive logarithmic size expressions by Λ, controls the final size and
-budget by G²S²⁰ and bounds accumulated errors by S⁻¹.
+Proves two stage budget bounds and accumulated error bounds. With `100 ≤ S`,
+`100 ≤ G`, `n₁ * n₂ ≤ S`, `1 ≤ d ≤ c ≤ S`, `0 < e ≤ S⁻¹ ^ 14`, and
+`(G / e) ^ 20 ≤ Λ`, both stage expressions are at most `Λ`. The same hypotheses
+give `0 ≤ B₁`, `1 ≤ 2 * S₁`, `0 < e₂ ≤ 1`, `2 * S₂ ≤ G ^ 2 * S ^ 20`, and
+`B₂ ≤ G ^ 2 * S ^ 20`, where the stage sizes and budgets are defined by the
+stated equations with logarithmic terms. The error theorem bounds three
+accumulated error expressions by `S⁻¹`.
 -/
 
 module
@@ -20,8 +25,8 @@ theorem log_le_of_pos_of_le {x y : ℝ} (hx : 0 < x) (h : x ≤ y) : Real.log x 
   (Real.log_le_sub_one_of_pos hx).trans (by linarith)
 
 theorem auxiliary_parameter_bounds {S G c d n₁ n₂ e Λ S₁ B₁ S₂ e₂ B₂ : ℝ} (hS : 100 ≤ S) (hG : 100 ≤ G) (hn₁ : 1 ≤ n₁)
-    (hn₂ : 1 ≤ n₂) (hn : n₁ * n₂ ≤ S) (hHeightLe32 : c ≤ S) (hOneLeD14 : 1 ≤ d) (hdc : d ≤ c) (he : 0 < e)
-    (hELeInvPow2 : e ≤ S⁻¹ ^ 14) (hΛ : (G / e) ^ 20 ≤ Λ) (h₁ : S₁ = n₁ * (G + 2))
+    (hn₂ : 1 ≤ n₂) (hn : n₁ * n₂ ≤ S) (hCLeS : c ≤ S) (hOneLeD : 1 ≤ d) (hdc : d ≤ c) (he : 0 < e)
+    (hELeInvPowFourteen : e ≤ S⁻¹ ^ 14) (hΛ : (G / e) ^ 20 ≤ Λ) (h₁ : S₁ = n₁ * (G + 2))
     (hB₁ : B₁ = n₁ * G + c * n₁ * S₁ * Real.log (2 * S₁ / S⁻¹ ^ 4)) (h₂ : S₂ = n₂ * (2 * S₁ + 2))
     (he₂ : e₂ = 20 * n₁ * S⁻¹ ^ 4) (hB₂ : B₂ = n₂ * B₁ + c * n₂ * S₂ * Real.log (2 * S₂ / e₂)) :
     d * (8 * S₁ * n₁ ^ 3 * (n₁ * G + c * n₁ * S₁ * Real.log (2 * S₁ / S⁻¹ ^ 4))) / (S⁻¹ ^ 3) ^ 3 ≤ Λ ∧
@@ -39,7 +44,7 @@ theorem auxiliary_parameter_bounds {S G c d n₁ n₂ e Λ S₁ B₁ S₂ e₂ B
   have hN2LeS : n₂ ≤ S := le_trans (le_mul_of_one_le_left hN2Pos.le hn₁) hn
   have hc0 : 0 < c := by linarith
   have hdPos : 0 < d := by linarith
-  have hdLeS : d ≤ S := hdc.trans hHeightLe32
+  have hdLeS : d ≤ S := hdc.trans hCLeS
   have hS1Pos : 0 < S₁ := by rw [h₁]; positivity
   have hOneLeS1 : 1 ≤ S₁ := by
     rw [h₁]
@@ -156,7 +161,7 @@ theorem auxiliary_parameter_bounds {S G c d n₁ n₂ e Λ S₁ B₁ S₂ e₂ B
     have e' : (144 : ℝ) * S ^ 22 * G ^ 3 ≤ 144 * S ^ 23 * G ^ 3 := by
       have := pow_le_pow_right₀ hS1 (show 22 ≤ 23 by norm_num)
       gcongr
-    have hProductBound35 : d * (8 * S₁ * n₁ ^ 3 * B₁) * S ^ 9 ≤ S * (8 * (2 * S * G) * S ^ 3 * (9 * S ^ 8 * G ^ 2)) * S ^ 9 := by
+    have hProductBound : d * (8 * S₁ * n₁ ^ 3 * B₁) * S ^ 9 ≤ S * (8 * (2 * S * G) * S ^ 3 * (9 * S ^ 8 * G ^ 2)) * S ^ 9 := by
       exact mul_le_mul_of_nonneg_right this (by positivity)
     have := hScaledLe 144 (by norm_num) (by norm_num)
     linarith
@@ -170,7 +175,7 @@ theorem auxiliary_parameter_bounds {S G c d n₁ n₂ e Λ S₁ B₁ S₂ e₂ B
     have : d * (8 * S₂ * n₂ ^ 3 * B₂) ≤ S * (8 * (6 * S * G) * S ^ 3 * (81 * S ^ 9 * G ^ 2)) :=
       mul_le_mul hdLeS p2 (mul_nonneg (by positivity) (by assumption)) hS0.le
     have e : S * (8 * (6 * S * G) * S ^ 3 * (81 * S ^ 9 * G ^ 2)) * S ^ 9 = 3888 * S ^ 23 * G ^ 3 := by ring
-    have hProductBound35 : d * (8 * S₂ * n₂ ^ 3 * B₂) * S ^ 9 ≤ S * (8 * (6 * S * G) * S ^ 3 * (81 * S ^ 9 * G ^ 2)) * S ^ 9 := by
+    have hProductBound : d * (8 * S₂ * n₂ ^ 3 * B₂) * S ^ 9 ≤ S * (8 * (6 * S * G) * S ^ 3 * (81 * S ^ 9 * G ^ 2)) * S ^ 9 := by
       exact mul_le_mul_of_nonneg_right this (by positivity)
     have := hScaledLe 3888 (by norm_num) le_rfl
     linarith

@@ -1,7 +1,18 @@
 /- Reading edition
-Combines translation invariance, lower bounds on support weights, triangular coefficient
-identities and Witt evaluation formulas to obtain a representation for selected leading
-coefficients.
+Assembles imported results by alias and proves no new estimate in this file. The named
+theorems have the imported proposition types GrowthProperties,
+chartWeightDoubleExponentialLowerTail, chartWeightCountingInequality,
+boundedWittJacobianInversion, weightedAuxiliaryPolynomialExistence,
+perturbationInitialFormFormula, weightedPerturbationChainRule,
+regularSystemPerturbationLifting, genericRelationPerturbationLifting,
+ShiftedCoordinateSubmoduleDescent, normalSlotDegreeLowerBound, Basic2, and
+rescaledCoefficientRepresentation, ending with adaptedBasisAuxiliaryFormula. Warnings:
+`degreeBounds` states shifted coordinate submodule descent, not degree bounds;
+`leading_form_of_base_supplement` and `base_supplement_chain_rule` name the perturbation
+initial form formula and the weighted perturbation chain rule, with no base supplement;
+`tangent_condition_of_approximation` states generic relation perturbation lifting;
+`triangular_leading_coeff_formula` has type Basic2; and the `exists_` names label imported
+proposition types rather than existence statements proved here.
 -/
 
 import P.ExplicitBounds.P.PolynomialGrowthIterationBounds

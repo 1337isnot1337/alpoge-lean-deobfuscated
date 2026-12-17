@@ -1,6 +1,11 @@
 /- Reading edition
-Assembles logarithmic house estimates and establishes the existence of a nonzero ideal
-element satisfying prescribed upper bounds at infinite places.
+Assumes the imported `log_house_properties2`, `minkowski_small_ideal_element`, and the statement
+types `HouseBoundsStatement` and `idealElementPlaceUpperBounds`. It proves `height_le_log_house`
+and `logHeight_norm_eq`, assembles them with the imported logarithmic-house properties into
+`period_height_bounds`, and re-exports `minkowski_small_ideal_element` as
+`exists_ideal_element_place_upper_bound`. The existence of the ideal element is imported, not
+proved in this module. Warning: the `QuotientClosure` namespace contains no quotient or closure
+construction in this module.
 -/
 
 import P.Vojta.I.IndependentSectionsFromPeriodBounds

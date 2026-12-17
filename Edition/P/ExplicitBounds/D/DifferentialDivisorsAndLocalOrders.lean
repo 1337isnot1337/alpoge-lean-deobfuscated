@@ -1,6 +1,7 @@
 /- Reading edition
-Proves the change of variable formula for differential divisors and determines the local
-derivative order when the original order is nonzero in the constant field.
+Proves the change of variable formula for differential divisors. It bounds the valuation of
+a derivative with respect to a uniformizer. It also determines the local derivative order
+when the original order is nonzero in the constant field.
 -/
 
 import P.ExplicitBounds.S.SeparatingElementsAndDerivations

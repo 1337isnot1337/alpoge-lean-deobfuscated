@@ -1,6 +1,5 @@
 /- Reading edition
-Uses permutation symmetry to express each power sum of the values εᵢP′(εᵢ) as an integer
-polynomial in the coefficients of the monic split polynomial P.
+For each `N` and exponent `E`, constructs an integer polynomial `τ` such that, for every tuple `ε` in a commutative ring, evaluating `τ` at the coefficients below degree `N` of `∏ i, (X - C (ε i))` gives `∑ i, lossWeight ε i ^ E`. The proof uses permutation symmetry and the fundamental theorem for symmetric polynomials. Warning: `lossWeight` is the imported root derivative weight; no loss quantity occurs in this file.
 -/
 
 module

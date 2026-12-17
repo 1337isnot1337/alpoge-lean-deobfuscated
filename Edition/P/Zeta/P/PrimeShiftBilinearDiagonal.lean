@@ -1,7 +1,10 @@
 /- Reading edition
-Proves that the diagonal value of the prime-shift bilinear form on a bounded step function
-supported in [0, l) agrees with the truncated prime-shift correlation when l ≤ U and
-exp(l) ≤ Z.
+Proves `primeShiftBilinear_diag_eq_corr`: `primeCorrelation sh K₀ Z U F F = primeShiftCorrelation
+sh K₀ l F`. No bilinear form or diagonal appears in the statement. The hypotheses are `0 < η'`, `0
+≤ l`, `l ≤ U`, and `Real.exp l ≤ Z`. The function `F` satisfies `0 ≤ F τ u`, `F τ u ≤ n`, `F τ u =
+0` when `u < 0` or `l ≤ u`, and `IsStepConstant η' (F τ)` for each `τ`. The proof uses only `0 ≤
+l`, `l ≤ U`, `Real.exp l ≤ Z`, and the vanishing hypothesis. Warning: `hlLtLog` states `l <
+Real.log p` in one place and `0 < Real.log p` in two others.
 -/
 
 module
@@ -76,7 +79,7 @@ theorem primeShiftBilinear_diag_eq_corr (sh : G → ℕ → ℝ) (K₀ : ℕ) {�
     intro p hp
     simp only [Finset.mem_filter, Finset.mem_Iic] at hp ⊢
     exact ⟨hp.1.trans (Nat.floor_mono hDataZ), hp.2⟩
-  have hPrimeRange : ∀ p ∈ (Finset.Iic ⌊Z⌋₊).filter (fun p => p.Prime ∧ K₀ < p),
+  have hSumZeroOutsidePrimeRange : ∀ p ∈ (Finset.Iic ⌊Z⌋₊).filter (fun p => p.Prime ∧ K₀ < p),
       p ∉ (Finset.Iic ⌊Real.exp l⌋₊).filter (fun p => p.Prime ∧ K₀ < p) →
       ∑ j ∈ Finset.Icc 1 ⌊l / Real.log p⌋₊, T p j = 0 := by
     intro p hp hp'
@@ -89,7 +92,7 @@ theorem primeShiftBilinear_diag_eq_corr (sh : G → ℕ → ℝ) (K₀ : ℕ) {�
     refine Finset.sum_eq_zero fun j hj => hTZeroOfLeMulLog p j ?_
     have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast (Finset.mem_Icc.mp hj).1
     nlinarith [hPrimeLogPos p hp.2.1]
-  have hPrimeRange2 : ∀ p ∈ (Finset.Iic ⌊Z⌋₊).filter (fun p => p.Prime ∧ K₀ < p),
+  have hExponentRangeSubset : ∀ p ∈ (Finset.Iic ⌊Z⌋₊).filter (fun p => p.Prime ∧ K₀ < p),
       Finset.Icc 1 ⌊l / Real.log p⌋₊ ⊆ (Finset.Icc 1 ⌊Z⌋₊).filter (fun j => (p : ℝ) ^ j ≤ Z) := by
     intro p hp j hj
     simp only [Finset.mem_filter, Finset.mem_Iic] at hp
@@ -111,7 +114,7 @@ theorem primeShiftBilinear_diag_eq_corr (sh : G → ℕ → ℝ) (K₀ : ℕ) {�
       linarith
     simp only [Finset.mem_filter, Finset.mem_Icc]
     exact ⟨⟨hj.1, Nat.le_floor hJLeZ⟩, hPPowLeZ⟩
-  have hPrimeRange3 : ∀ p ∈ (Finset.Iic ⌊Z⌋₊).filter (fun p => p.Prime ∧ K₀ < p),
+  have hTermZeroOutsideExponentRange : ∀ p ∈ (Finset.Iic ⌊Z⌋₊).filter (fun p => p.Prime ∧ K₀ < p),
       ∀ j ∈ (Finset.Icc 1 ⌊Z⌋₊).filter (fun j => (p : ℝ) ^ j ≤ Z),
       j ∉ Finset.Icc 1 ⌊l / Real.log p⌋₊ → T p j = 0 := by
     intro p hp j hj hj'
@@ -125,7 +128,7 @@ theorem primeShiftBilinear_diag_eq_corr (sh : G → ℕ → ℝ) (K₀ : ℕ) {�
     exact hTZeroOfLeMulLog p j ((div_lt_iff₀ hlLtLog).mp h1).le
   calc _ = ∑ p ∈ (Finset.Iic ⌊Z⌋₊).filter (fun p => p.Prime ∧ K₀ < p),
         ∑ j ∈ Finset.Icc 1 ⌊l / Real.log p⌋₊, T p j :=
-        Finset.sum_congr rfl fun p hp => (Finset.sum_subset (hPrimeRange2 p hp) (hPrimeRange3 p hp)).symm
-    _ = _ := (Finset.sum_subset hExpPrimesSubset hPrimeRange).symm
+        Finset.sum_congr rfl fun p hp => (Finset.sum_subset (hExponentRangeSubset p hp) (hTermZeroOutsideExponentRange p hp)).symm
+    _ = _ := (Finset.sum_subset hExpPrimesSubset hSumZeroOutsidePrimeRange).symm
 
 end ZetaTheory.PrimeShiftBilinear

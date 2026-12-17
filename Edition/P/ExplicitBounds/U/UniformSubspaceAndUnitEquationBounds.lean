@@ -1,6 +1,14 @@
 /- Reading edition
-Combines wedge height and rigidity estimates to derive uniform subspace bounds and
-specializes the constants for a unit equation reduction.
+Assembles assumed inputs only. From integral normal height, wedge height, successive minima,
+second Minkowski, almost orthogonal basis, determinant, rigidity, orthogonal vector, and
+rescaling statements, it derives a uniform split subspace bound, then a uniform subspace
+bound with the maximum of the assembled threshold and the rigid exponent constant. A reduced
+threshold gives the uniform zero sum proximity bound used for the unit equation reduction,
+assuming the unit equation reduction and rigid no vanishing subsum statements. Warnings:
+`bound_pair_holds` and `max_holds` are shared names for the split bound and the maximum
+bound assemblies, `hhNonneg2 L` is used as an upper bound for 1 + listHeight2 L, not as a
+nonnegativity proof, and `growthFn` is an arbitrary parameter function with no growth property assumed in
+this file.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremAssemblyStatements
@@ -9,22 +17,22 @@ section
 noncomputable section
 namespace ArithBounds.SubspaceTheorem2
 open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
-def reducedBound (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ :=
-  fun n d t => exceptionalSubspaceThreshold (importedKappa37 growthFn C₃ degreeBound9) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n + 1) d t
+def reducedBound (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ basisBound C₇ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ :=
+  fun n d t => exceptionalSubspaceThreshold (importedKappa37 growthFn C₃ basisBound) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n + 1) d t
 
-theorem bound_pair_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ
+theorem bound_pair_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ basisBound C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ
     → ℕ}
     (hH : IntegralNormalHeightBound growthFn) (hG : WedgeHeightBoundAssembly) (hE : SubspaceExponentStatement)
-    (h1 : SuccessiveMinimaExist2) (h3 : SecondMinkowskiBound C₃) (he : AlmostOrthogonalBasisExists degreeBound9) (hcb :
+    (h1 : SuccessiveMinimaExist2) (h3 : SecondMinkowskiBound C₃) (he : AlmostOrthogonalBasisExists basisBound) (hcb :
         CompoundMatrixFunctorial) (hdm : ArchimedeanDetBound)
-    (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hBounds6 :
+    (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hRigidHeight :
         RigidSubspaceHeightStatement) (hn : OrthogonalVectorSmallHeight)
     (hs : IntegralRowScalingExists Cₛ) (hp : IntegralRescalingWithNormBounds
-        exponentFn) : UniformSplitSubspaceBound (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ
+        exponentFn) : UniformSplitSubspaceBound (assembledSubspaceThreshold growthFn C₃ basisBound C₇ Cₛ
             exponentFn) rigidExponentConstant :=
-  hE _ C₃ C₇ Cₛ exponentFn h1 h3 h7 hBounds6 hn hs hp (hG growthFn C₃ degreeBound9 hH h3 he hcb hdm hdu hw)
+  hE _ C₃ C₇ Cₛ exponentFn h1 h3 h7 hRigidHeight hn hs hp (hG growthFn C₃ basisBound hH h3 he hcb hdm hdu hw)
 
-theorem holds_max {A : ℕ → ℕ → ℕ → ℕ → ℕ} {B : ℕ → ℕ} (h : UniformSplitSubspaceBound A B)
+theorem uniform_subspace_bound_max {A : ℕ → ℕ → ℕ → ℕ → ℕ} {B : ℕ → ℕ} (h : UniformSplitSubspaceBound A B)
     (hF : HeightBasicFacts) : UniformSubspaceBound fun n R d t => max (A n R d t) (B n) := by
   intro n R d t hn K _ _ hd L x hx hy hA T fI fF hFApplied
   beta_reduce at hy hA
@@ -43,25 +51,25 @@ theorem holds_max {A : ℕ → ℕ → ℕ → ℕ → ℕ} {B : ℕ → ℕ} (h
         mul_le_mul hBLeMax hh (by linarith) (hB0.trans hBLeMax)
   · exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hALeMax hLBoundNonneg) hA
 
-theorem max_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
+theorem max_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ basisBound C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
     (hH : IntegralNormalHeightBound growthFn) (hG : WedgeHeightBoundAssembly) (hE : SubspaceExponentStatement)
-    (h1 : SuccessiveMinimaExist2) (h3 : SecondMinkowskiBound C₃) (he : AlmostOrthogonalBasisExists degreeBound9) (hcb :
+    (h1 : SuccessiveMinimaExist2) (h3 : SecondMinkowskiBound C₃) (he : AlmostOrthogonalBasisExists basisBound) (hcb :
         CompoundMatrixFunctorial) (hdm : ArchimedeanDetBound)
-    (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hBounds6 :
+    (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hRigidHeight :
         RigidSubspaceHeightStatement) (hn : OrthogonalVectorSmallHeight)
     (hs : IntegralRowScalingExists Cₛ) (hp : IntegralRescalingWithNormBounds exponentFn) (hF : HeightBasicFacts) :
-    UniformSubspaceBound fun n R d t => max (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn n R d t)
+    UniformSubspaceBound fun n R d t => max (assembledSubspaceThreshold growthFn C₃ basisBound C₇ Cₛ exponentFn n R d t)
         (rigidExponentConstant n) :=
-  holds_max
-    (bound_pair_holds hH hG hE h1 h3 he hcb hdm hdu hw h7 hBounds6 hn hs hp) hF
+  uniform_subspace_bound_max
+    (bound_pair_holds hH hG hE h1 h3 he hcb hdm hdu hw h7 hRigidHeight hn hs hp) hF
 
-theorem reducedBound_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
+theorem reducedBound_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ basisBound C₇ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
     (hH : IntegralNormalHeightBound growthFn) (hG : WedgeHeightBoundAssembly) (hE : UnitEquationReduction)
-    (h1 : SuccessiveMinimaExist2) (h3 : SecondMinkowskiBound C₃) (he : AlmostOrthogonalBasisExists degreeBound9) (hcb :
+    (h1 : SuccessiveMinimaExist2) (h3 : SecondMinkowskiBound C₃) (he : AlmostOrthogonalBasisExists basisBound) (hcb :
         CompoundMatrixFunctorial) (hdm : ArchimedeanDetBound)
     (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hp :
         IntegralRescalingWithNormBounds exponentFn)
-    (hsub : RigidNoVanishingSubsum) : UniformZeroSumProximityBound (reducedBound growthFn C₃ degreeBound9 C₇ exponentFn) :=
-  hE _ C₃ C₇ exponentFn h1 h3 h7 hp (hG growthFn C₃ degreeBound9 hH h3 he hcb hdm hdu hw) hsub
+    (hsub : RigidNoVanishingSubsum) : UniformZeroSumProximityBound (reducedBound growthFn C₃ basisBound C₇ exponentFn) :=
+  hE _ C₃ C₇ exponentFn h1 h3 h7 hp (hG growthFn C₃ basisBound hH h3 he hcb hdm hdu hw) hsub
 
 end ArithBounds.SubspaceTheorem2

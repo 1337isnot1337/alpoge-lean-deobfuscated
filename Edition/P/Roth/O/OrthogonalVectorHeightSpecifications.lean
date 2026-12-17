@@ -1,6 +1,5 @@
 /- Reading edition
-Defines matrix size parameters and formulates height bounds for vectors orthogonal to
-independent integral vectors satisfying prescribed local inequalities.
+Defines matrixFamilyHouse, blockMatrixRow, matrixLogBound and matrixLogSize, then formulates two unproved propositions. OrthogonalHeightBoundWith bounds absoluteLogProjectiveHeight for nonzero vectors orthogonal to independent integral vectors, under local inequalities on transformed coordinates. WidthBoundStatement asserts a small nonzero integral vector orthogonal to integer vectors, under one complex embedding. Warning: blockMatrixRow returns a scalar, the selected matrix row applied to a vector. matrixLogBound also includes discriminant and finite-place terms. No width quantity occurs. The threshold factor is arbitrary, with no growth property assumed.
 -/
 
 import P.Roth.S.SubspaceTheoremEffectiveStatements
@@ -22,7 +21,7 @@ def blockMatrixRow {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (
 def matrixLogBound {q N : ℕ} (T : Finset (FinitePlace F)) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) : ℝ :=
   1 + Real.log |(discr F : ℝ)| + Real.log (placesNormProduct T) + Real.log (matrixFamilyHouse B)
 
-def OrthogonalHeightBoundWith (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
+def OrthogonalHeightBoundWith (thresholdFactor : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
@@ -36,7 +35,7 @@ def OrthogonalHeightBoundWith (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ �
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J -
         ∑ v ∈ T, ∑ i : Fin N, (a v i : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
-    (growthFn N q d t u : ℝ) * matrixLogBound T B ≤ J →
+    (thresholdFactor N q d t u : ℝ) * matrixLogBound T B ≤ J →
     ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → absoluteLogProjectiveHeight ξ ≤ J / ((u : ℝ) + 1)
 
 def matrixLogSize {N : ℕ} (B : Matrix (Fin N) (Fin N) (𝓞 F)) : ℝ :=

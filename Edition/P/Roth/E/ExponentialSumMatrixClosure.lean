@@ -1,7 +1,5 @@
 /- Reading edition
-Shows exponential sums are closed under finite sums, matrix product entries, powers of
-diagonalizable units and list products, so entries of interleaved matrix power products
-are exponential sums.
+Derives closure properties of exponential sums from assumed ExponentialSumClosureLaws. Entries of finite sums, matrix products and list products are exponential sums. Entries of integer powers of diagonalizable units are exponential sums. Polynomial expressions in entries of interleavedMatrixPowerProduct are exponential sums, as stated by MatrixPolynomialExponentialExpansion. The basic closure laws are hypotheses, not proved here.
 -/
 
 module

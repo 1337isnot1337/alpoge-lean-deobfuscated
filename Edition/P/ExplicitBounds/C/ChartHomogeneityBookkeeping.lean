@@ -1,7 +1,9 @@
 /- Reading edition
-Introduces a graded homogeneity property for polynomials over bivariate polynomials,
-proves closure under sums, products, powers and scalars, and shows the masked chart
-pushforward of a homogeneous ternary form satisfies a coordinate condition.
+Introduces a private graded homogeneity property for polynomials over bivariate
+polynomials. It proves closure under sums, products, powers and multiplication by
+degree zero coefficients. For a homogeneous ternary form whose value at the chart
+point is nonzero, the masked chart pushforward is a weighted monic form of the
+stated weight and degree.
 -/
 
 import P.ExplicitBounds.P.PlaneCurveChartDefinitions

@@ -1,7 +1,9 @@
 /- Reading edition
-Uses Jacobian dual derivations and coefficient splitting to eliminate regular system
-coordinates from polynomial relations, combining explicit complexity and growth bounds to
-establish the effective elimination step.
+Proves Jacobian dual derivations and nonvanishing of the restricted Jacobian
+determinant at a regular point. It defines coefficient splitting with boundedness
+estimates. The elimination step proves the parameter relation from the kernel,
+assuming a forward step growth input, bounded data, and a regular system. Warning:
+`systemMonomial` and `gradedPiece` need not be monomials or graded pieces.
 -/
 
 import P.ExplicitBounds.E.EffectivePointModelRequirements
@@ -193,10 +195,10 @@ theorem exists_coeff_ne_zero_and_aeval_zero {ι κ K O : Type} [Fintype ι] [Dec
   set W' := sumAlgEquiv κ {i // i ∉ T} O W with hW'
   have hWPrimeNeZero : W' ≠ 0 := fun h => hSubstNeZero ((sumAlgEquiv κ _ _).injective (h.trans (map_zero _).symm))
   obtain ⟨β, hβ, hBetaMinDegree⟩ := W'.support.exists_min_image Finsupp.degree (support_nonempty.2 hWPrimeNeZero)
-  obtain ⟨hTSpec, hQSpec⟩ := exists_jacobian_dual_derivations T q
+  obtain ⟨dualDerivations, hQSpec⟩ := exists_jacobian_dual_derivations T q
   have key := DifferentialSpecialization.PolynomialBounds7.IsBounded3.minimal_degree_coefficient_vanishing
       (MvPolynomial ι κ) K {i // i ∉ T}
-    (aeval x).toRingHom (fun j => q j) (restrictedJacobian T q).det hTSpec (map (aeval s).toRingHom W') β
+    (aeval x).toRingHom (fun j => q j) (restrictedJacobian T q).det dualDerivations (map (aeval s).toRingHom W') β
     (fun j => hx.1 j j.2) (aeval_restrictedJacobian_det_ne_zero T q x hx) hQSpec
     (by rw [hW', eval_map_rename_sumAlgEquiv]; exact hW)
         (fun β' hβ' => hBetaMinDegree β' (support_map_subset _ _ hβ'))

@@ -1,6 +1,13 @@
 /- Reading edition
-Defines hypotheses for lower bounds on linear forms, dimension reduction using integer
-relations, and a recursive bound built from subspace estimates.
+Defines, but does not prove, Prop statements for a lower bound on the norm of σ β
+for nonzero β, an upper bound on the height of an integer linear form, dimension
+reduction from m + 1 to m coordinates preserving the linear form value under
+y dot x = 0, a pivot form system with linear independence, a complexity equality, and a
+product norm upper bound, and lower bounds for formHeight2, formHeightWithDiscriminant,
+and intSupNorm. It also defines augmentedCoordinateForms, pivotFormIndex, and
+linearFormRecursiveBound, a recursive natural number function of an arbitrary parameter A.
+Warning: linearFormRecursiveBound is not shown here to bound any linear form quantity,
+and its definition uses no subspace estimate.
 -/
 
 module

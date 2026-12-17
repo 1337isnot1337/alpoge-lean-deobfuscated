@@ -1,7 +1,18 @@
 /- Reading edition
-Proves the presentation matrix is triangular with nonzero diagonal, hence invertible,
-preserves cell closures, and factors the flagged matrix with bounded quotient entries,
-identifying the rounded subspace as an image.
+Proves that the cast presentation matrix toF (productPowerCoeffMatrix E b) is lower
+triangular. Its entries above the diagonal are zero, and under E.IsAdapted (0, 1)
+its diagonal entries are nonzero, so presentation_det_ne_zero and
+presentation_mulVec_injective hold. A lower triangular matrix with nonzero diagonal
+does not change cell closures under comap2 (cellClosure_comap_triangular), which
+gives cellClosure_rounded_eq_torus. For E.H ≤ H and E.IsAdapted (0, 1),
+exists_presentation_quotient_bound gives a quotient matrix Q with
+NumberField.house entries at most C ^ expansionSize k b, where C depends on k and
+H, such that the presentation matrix times toF Q is a scalar power of
+(linearFactorProduct2 E).coeff 0 times toF (expansionCoeffMatrix E b). Given such
+a factorization with a nonzero scalar, map_quotient_eq_roundedGamma identifies
+expansionComap h E z b as the image of stepTensor2 h z b under toF Q.
+Warning: PrimePowerDegreeLevelOne is not a prime power or a degree. It is the real
+number max 1 (H : ℝ), used as a height bound.
 -/
 
 module
@@ -75,7 +86,7 @@ theorem action_triangular_eq_diag {r : ℕ} {B : Matrix (Fin r) (Fin r) L} (hB :
   · intro hj
     exact absurd (Finset.mem_univ j) hj
 
-theorem map_smul_of_ne_zero2 {ι κ : Type} [Fintype ι] [Fintype κ] {c : L} (hc : c ≠ 0) (t : Matrix κ ι L)
+theorem map_smul_of_ne_zero {ι κ : Type} [Fintype ι] [Fintype κ] {c : L} (hc : c ≠ 0) (t : Matrix κ ι L)
     (A : h.W.M.Sub ι) : SubmoduleModel.Sub.map (c • t) A = SubmoduleModel.Sub.map t A := by
   apply Subtype.ext
   ext y
@@ -307,7 +318,7 @@ theorem map_quotient_eq_roundedGamma {k : ℕ} (E : h.ExpansionData k) (h₀ : E
     have := congrArg (fun M => c⁻¹ • M) hQ
     simp only [_root_.smul_smul, inv_mul_cancel₀ hc, _root_.one_smul] at this
     exact this.symm
-  rw [hPb, Matrix.mul_smul, TriangularPresentation.map_smul_of_ne_zero2 (inv_ne_zero hc)]
+  rw [hPb, Matrix.mul_smul, TriangularPresentation.map_smul_of_ne_zero (inv_ne_zero hc)]
   congr 1
   exact (Matrix.nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.mpr hMatrixAux)).symm
 

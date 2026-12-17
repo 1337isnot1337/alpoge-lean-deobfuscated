@@ -1,7 +1,9 @@
 /- Reading edition
-Adjoins roots of irreducible factors of a specialized polynomial and constructs finitely
-many generic Witt families covering compatible evaluations through the prescribed
-truncation.
+Adjoins roots of the lifted irreducible factors of a specialized equation. It constructs
+finitely many generic Witt families. Every compatible frame realization is covered by one
+family through the prescribed truncation, with a separating polynomial for the families.
+The imported name `exists_glb_finite_approx` states a truncation approximation. It states no
+greatest lower bound.
 -/
 
 import P.ExplicitBounds.L.LaurentFramesAndWittEliminationConditions
@@ -88,7 +90,7 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
   by_cases hd : ResidueLifting.specializedDenominator2 𝓜 c = 0
   · refine ⟨0, fun _ => PrimeFieldClosure p, fun _ => inferInstance, fun _ => inferInstance, fun i => i.elim0,
       fun i => i.elim0, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0,
-      fun Ω' _ _ T' theta3 v' h _ => ?_⟩
+      fun Ω' _ _ T' theta v' h _ => ?_⟩
     exfalso
     have h0 : (evalParamsAndVars (ResidueLifting.liftedConstants c Ω') T' 𝓜.dl).coeff 0 = 0 := by
       rw [ResidueLifting.constantCoeff_eval_specialization]
@@ -120,7 +122,7 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
                 MvPolynomial (Fin s) (PrimeFieldClosure p) →+* FactorRootField 𝓜 c n hn i)
                     by rw [ResidueLifting.normalizedFactor_mul_cofactor hq i],
           Polynomial.map_mul, Polynomial.eval_mul, mapped_factor_eval_root_eq_zero, zero_mul])
-  choose Θ v hConstructionSpec2 hParamsAt using hex
+  choose Θ v hThetaCoeffEqRoot hRealization using hex
   let G : Option (Fin s) → MvPolynomial Φ (PrimeFieldClosure p) :=
     fun o => o.elim (X a - X a') fun l => X (𝓜.fr 𝓜.root l)
   have hG : ∀ o, (G o).totalDegree ≤ 1 := by
@@ -128,7 +130,7 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
     cases o with
     | none => exact (totalDegree_sub _ _).trans (by simp [totalDegree_X])
     | some l => simp [G, totalDegree_X]
-  have hMemI : ∀ i, vanishesOnIdeal I (ResidueLifting.liftedConstants c (FactorRootField 𝓜 c n hn i)) :=
+  have hVanishesI : ∀ i, vanishesOnIdeal I (ResidueLifting.liftedConstants c (FactorRootField 𝓜 c n hn i)) :=
       fun i =>
     ResidueLifting.ideal_vanishing_map (WittVector.map (algebraMap (PrimeFieldClosure p) (FactorRootField 𝓜 c n hn i))) hc
   have hAevalEq : ∀ i j, aeval (fun f => (v j f).coeff 0)
@@ -136,8 +138,8 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
         ((ResidueLifting.productExceptFactor q i).map (ResidueLifting.residueEval (genericRootWittFamily 𝓜 c n hn j) :
           MvPolynomial (Fin s) (PrimeFieldClosure p) →+* _)).eval ((Θ j).coeff 0) := by
     intro i j
-    obtain ⟨-, -, hfr, -, -⟩ := hM _ _ _ _ _ (hMemI j) (hParamsAt j).1 (hParamsAt j).2.1 (hParamsAt j).2.2
-    have hCeFirst := (hCe _ _ _ _ _ (hMemI j) (hParamsAt j).1 (hParamsAt j).2.1 (hParamsAt j).2.2).1
+    obtain ⟨-, -, hfr, -, -⟩ := hM _ _ _ _ _ (hVanishesI j) (hRealization j).1 (hRealization j).2.1 (hRealization j).2.2
+    have hCeFirst := (hCe _ _ _ _ _ (hVanishesI j) (hRealization j).1 (hRealization j).2.1 (hRealization j).2.2).1
     rw [aeval_bind₁]
     have hy : (fun o => aeval (fun f => (v j f).coeff 0) (G o)) =
         fun o => o.elim ((Θ j).coeff 0) fun l => (genericRootWittFamily 𝓜 c n hn j l).coeff 0 := by
@@ -153,7 +155,7 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
   refine ⟨(ResidueLifting.factorList q).length, FactorRootField 𝓜 c n hn, fun i => inferInstance,
     fun i => inferInstance, genericRootWittFamily 𝓜 c n hn, Θ, v,
     fun i => bind₁ G ((optionEquivLeft (PrimeFieldClosure p) (Fin s)).symm (ResidueLifting.productExceptFactor q i)),
-    fun i => ⟨hParamsAt i, ?_, ?_, fun j => ?_⟩, ?_⟩
+    fun i => ⟨hRealization i, ?_, ?_, fun j => ?_⟩, ?_⟩
   · rw [ev_generic_root_witt_family]; exact coordinate_to_root_field_injective 𝓜 c n hn i
   · refine (ResidueLifting.total_degree_aeval_le_of_degree_le_one2 G hG _).trans ?_
     have hsym := ResidueLifting.totalDegree_optionEquiv_le q g (Polynomial.natDegree_map_le.trans hB.2.2.1.1)
@@ -173,7 +175,7 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
     · subst hij
       simp only [iff_true]
       intro h0
-      have hu := ((hM _ _ _ _ _ (hMemI i) (hParamsAt i).1 (hParamsAt i).2.1 (hParamsAt i).2.2).1).map
+      have hu := ((hM _ _ _ _ _ (hVanishesI i) (hRealization i).1 (hRealization i).2.1 (hRealization i).2.2).1).map
         WittVector.constantCoeff
       rw [WittVector.constantCoeff_apply, ResidueLifting.constantCoeff_evalAtRoot, ←
           Polynomial.derivative_map,
@@ -181,17 +183,17 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
       change IsUnit (Polynomial.eval _ (Polynomial.derivative (q.map _))) at hu
       rw [← ResidueLifting.normalizedFactor_mul_cofactor hq i, Polynomial.map_mul, Polynomial.derivative_mul,
           Polynomial.eval_add,
-        Polynomial.eval_mul, Polynomial.eval_mul, h0, hConstructionSpec2 i, mapped_factor_eval_root_eq_zero] at hu
+        Polynomial.eval_mul, Polynomial.eval_mul, h0, hThetaCoeffEqRoot i, mapped_factor_eval_root_eq_zero] at hu
       simp at hu
     · simp only [hij, iff_false, not_not]
       rw [ResidueLifting.productExceptFactor, Polynomial.map_prod, Polynomial.eval_prod]
       refine Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨Ne.symm hij, Finset.mem_univ j⟩) ?_
-      rw [hConstructionSpec2 j]
+      rw [hThetaCoeffEqRoot j]
       exact mapped_factor_eval_root_eq_zero 𝓜 c n hn j
-  · intro Ω' _ _ T' theta3 v' h hinj
-    have hMemOmega : vanishesOnIdeal I (ResidueLifting.liftedConstants c Ω') :=
+  · intro Ω' _ _ T' theta v' h hinj
+    have hVanishesOmega : vanishesOnIdeal I (ResidueLifting.liftedConstants c Ω') :=
       ResidueLifting.ideal_vanishing_map (WittVector.map (algebraMap (PrimeFieldClosure p) Ω')) hc
-    obtain ⟨thetaTwist, v'', h'', hTwistProp, hv''⟩ := ResidueLifting.exists_glb_finite_approx 𝓜 hM hc hn h
+    obtain ⟨thetaTwist, v'', h'', hTwistCoeffEq, hv''⟩ := ResidueLifting.exists_glb_finite_approx 𝓜 hM hc hn h
     let μ : ResidueLifting.LevelField (PrimeFieldClosure p) s n →ₐ[PrimeFieldClosure p] Ω' := IsFractionRing.liftAlgHom hinj
     have hμ : ∀ x, μ (algebraMap (ResidueLifting.LevelRing (PrimeFieldClosure p) s n) (ResidueLifting.LevelField (PrimeFieldClosure p) s
         n) x) =
@@ -204,12 +206,12 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
         rw [AlgHom.comp_apply, ResidueLifting.renameZeroCoords, rename_X, ResidueLifting.residueEval, aeval_X, ev]
         exact aeval_X _ _
     have hEvalMap : (q.map (ResidueLifting.residueEval T' : MvPolynomial (Fin s) (PrimeFieldClosure p) →+* Ω')).eval
-        (theta3.coeff 0) =
+        (theta.coeff 0) =
         0 := by
       have := congrArg (fun x : WittVector p Ω' => x.coeff 0) h.2.1
       simp only [WittVector.zero_coeff] at this
       rw [← this]
-      exact (ResidueLifting.constantCoeff_evalAtRoot c T' theta3 𝓜.W).symm
+      exact (ResidueLifting.constantCoeff_evalAtRoot c T' theta 𝓜.W).symm
     rw [← ResidueLifting.prod_normalizedFactor hq, Polynomial.map_prod, Polynomial.eval_prod,
       Finset.prod_eq_zero_iff] at hEvalMap
     obtain ⟨i, -, hi⟩ := hEvalMap
@@ -218,15 +220,15 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
         (ResidueLifting.residueEval T' : MvPolynomial (Fin s) (PrimeFieldClosure p) →+* Ω') := by
       rw [← hβ]
       exact RingHom.ext fun x => hμ _
-    have hEvalTwo : Polynomial.eval₂ (μ : ResidueLifting.LevelField (PrimeFieldClosure p) s n →+* Ω') (theta3.coeff 0)
+    have hEvalEqZero : Polynomial.eval₂ (μ : ResidueLifting.LevelField (PrimeFieldClosure p) s n →+* Ω') (theta.coeff 0)
         (ResidueLifting.liftedFactor (PrimeFieldClosure p) s n q hn i) = 0 := by
       rw [ResidueLifting.liftedFactor, Polynomial.eval₂_map, hcomp, ← Polynomial.eval_map]
       exact hi
-    let χ := AdjoinRoot.liftAlgHom (ResidueLifting.liftedFactor (PrimeFieldClosure p) s n q hn i) μ (theta3.coeff 0) hEvalTwo
+    let χ := AdjoinRoot.liftAlgHom (ResidueLifting.liftedFactor (PrimeFieldClosure p) s n q hn i) μ (theta.coeff 0) hEvalEqZero
     have hChiEv : ∀ x, χ (coordinateToRootField 𝓜 c n hn i x) = ev (PrimeFieldClosure p) (fun _ : Fin s => n) T' x := fun x => by
       rw [← hμ]
-      exact AdjoinRoot.lift_of hEvalTwo
-    have hChiRoot : χ (AdjoinRoot.root _) = theta3.coeff 0 := AdjoinRoot.lift_root hEvalTwo
+      exact AdjoinRoot.lift_of hEvalEqZero
+    have hChiRoot : χ (AdjoinRoot.root _) = theta.coeff 0 := AdjoinRoot.lift_root hEvalEqZero
     refine ⟨i, χ, fun f j hj => ?_⟩
     have hP : WittVector.map (χ : FactorRootField 𝓜 c n hn i →+* Ω') ∘
         ResidueLifting.liftedConstants c (FactorRootField 𝓜 c n hn i) = ResidueLifting.liftedConstants c Ω' := by
@@ -243,23 +245,23 @@ theorem exists_finite_generic_witt_cover : finiteGenericRealizations := by
         rw [RingHom.coe_coe, hChiEv, ev]
         exact aeval_X _ _
       · simp [hk]
-    have hMapW := ResidueLifting.map_point2 𝓜 (WittVector.map (χ : FactorRootField 𝓜 c n hn i →+* Ω'))
-        (hParamsAt i)
-    rw [hP, hT] at hMapW
+    have hMapRealization := ResidueLifting.map_point2 𝓜 (WittVector.map (χ : FactorRootField 𝓜 c n hn i →+* Ω'))
+        (hRealization i)
+    rw [hP, hT] at hMapRealization
     have : CharP Ω' p := charP_of_injective_ringHom (algebraMap (PrimeFieldClosure p) Ω').injective p
     have hMapTheta : WittVector.map (χ : FactorRootField 𝓜 c n hn i →+* Ω') (Θ i) = thetaTwist := by
       refine ResidueLifting.eq_of_simple_root_of_coeff_zero_eq (𝓜.W.map (evalParamsAndVars (ResidueLifting.liftedConstants c Ω')
           (ResidueLifting.truncateCoords n T'))) ?_ ?_ ?_ ?_
       · rw [Polynomial.eval_map]; exact h''.2.1
-      · rw [Polynomial.eval_map]; exact hMapW.2.1
-      · rw [WittVector.map_coeff, hConstructionSpec2 i, hTwistProp]
+      · rw [Polynomial.eval_map]; exact hMapRealization.2.1
+      · rw [WittVector.map_coeff, hThetaCoeffEqRoot i, hTwistCoeffEq]
         exact hChiRoot.symm
       · rw [Polynomial.derivative_map, Polynomial.eval_map]
-        exact ((hM _ _ _ _ _ hMemOmega h''.1 h''.2.1 h''.2.2).1).map WittVector.constantCoeff
+        exact ((hM _ _ _ _ _ hVanishesOmega h''.1 h''.2.1 h''.2.2).1).map WittVector.constantCoeff
     have hMapV : WittVector.map (χ : FactorRootField 𝓜 c n hn i →+* Ω') (v i f) = v'' f := by
       apply h''.1.mul_left_cancel
       rw [h''.2.2 f, ← hMapTheta]
-      exact hMapW.2.2 f
+      exact hMapRealization.2.2 f
     rw [← hv'' f j hj, ← hMapV, WittVector.map_coeff]
     rfl
 

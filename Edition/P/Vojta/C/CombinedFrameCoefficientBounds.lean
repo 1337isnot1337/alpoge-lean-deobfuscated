@@ -1,6 +1,12 @@
 /- Reading edition
-Defines coefficients obtained by substituting a combined frame into a weighted component
-of a shifted Witt polynomial, bounds their weights, and proves conditional nonvanishing.
+Defines `adaptedMatrix`, base and direction Witt variables, and `adaptedCoeff`, the coefficient
+obtained by substituting that matrix into a weighted component of a shifted Witt polynomial;
+evaluation at `(x, ν)` gives the same formula with `x, ν`. Proves weight bounds for such
+coefficients under a slot-degree bound on the support of `Q`, and proves the substituted component
+is nonzero assuming translation invariance, `RationalPairAbove`, `HasWeightedApproximation`, a
+spanning hypothesis, nonzero constant coefficients of `x`, and nonvanishing of the original
+component. Also proves generic weight closure lemmas and that substitution by the identity matrix
+is the identity.
 -/
 
 import P.Vojta.W.WittSubstitutionAndLeadingCoefficients
@@ -210,10 +216,10 @@ lemma D_mem_weightAtMost_of_slotDegree_le {ι K : Type} [Fintype ι] [DecidableE
       weightAtMost p _ K 1 (((card ι * (d + 1) : ℕ) : ℝ) - indexWeight p 1 a) := by
   rw [mem_weightAtMost_iff]
   intro c hc
-  obtain ⟨b, hb, hbAux⟩ := slot_degree_of_mem_diff_support hc
+  obtain ⟨b, hb, hbDecomp⟩ := slot_degree_of_mem_diff_support hc
   rw [indexWeight_eq_sum, indexWeight_eq_sum]
   have hsum : ∑ i, slotDegree p b i = ∑ i, slotDegree p c i + ∑ i, slotDegree p a i := by
-    rw [hbAux]; simp [Finset.sum_add_distrib]
+    rw [hbDecomp]; simp [Finset.sum_add_distrib]
   have hb' : ∑ i, slotDegree p b i ≤ card ι * ((d + 1) * p ^ m) := by
     have := Finset.sum_le_card_nsmul (Finset.univ : Finset ι) (slotDegree p b) ((d + 1) * p ^ m)
       (fun i _ => hQ b hb i)
@@ -278,7 +284,7 @@ lemma coeff_adapted_linear_form_mem_weightAtMost {K σ : Type} [Field K] [Decida
 
 lemma coeff_adapted_substitution_mem_weightAtMost {K σ : Type} [Field K] [DecidableEq σ] {r' r : ℕ} {θ : ℝ}
     (F : CoordPolynomial (CoordPolynomial K fun _ : (σ ⊕ Fin r) ⊕ (σ ⊕ Fin r) × Fin r' => m + 1) fun _ : σ ⊕ Fin r => m + 1)
-    (hF : ∀ a, F.coeff a ∈ weightAtMost p _ K 1 (θ - indexWeight p 1 a)) (hIndexWeightEq : ∀ a ∈ F.support, indexWeight p 1 a ≤ θ)
+    (hF : ∀ a, F.coeff a ∈ weightAtMost p _ K 1 (θ - indexWeight p 1 a)) (hIndexWeightLe : ∀ a ∈ F.support, indexWeight p 1 a ≤ θ)
     (I : WittMultiIndex fun _ : Fin r' ⊕ Fin r => m + 1) :
     (ratio_scalar_descends p m (adaptedMatrix (baseVariables2 (p := p) (m := m) K σ r' r) (directionVariables K σ r' r))
       F).coeff I ∈
@@ -287,7 +293,7 @@ lemma coeff_adapted_substitution_mem_weightAtMost {K σ : Type} [Field K] [Decid
   rw [F.as_sum, map_sum, coeff_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
   rw [ratio_scalar_descends, aeval_monomial, MvPolynomial.algebraMap_eq, Finsupp.prod]
-  have hSupportSum := coeff_prod_mem_weightAtMost (p := p) (m := m) (K := K) a.support _ (fun v => a v * (2 * coordWeight p v))
+  have hCoeffProdMem := coeff_prod_mem_weightAtMost (p := p) (m := m) (K := K) a.support _ (fun v => a v * (2 * coordWeight p v))
     (fun v _ => coeff_pow_mem_weightAtMost (coeff_adapted_linear_form_mem_weightAtMost (K := K) (σ := σ) (r' := r') (r := r) v) (a v))
   have hC : ∀ b, (C (F.coeff a) : CoordPolynomial _ fun _ : Fin r' ⊕ Fin r => m + 1).coeff b ∈
       weightAtMost p _ K 1 (θ - indexWeight p 1 a) := by
@@ -296,14 +302,14 @@ lemma coeff_adapted_substitution_mem_weightAtMost {K σ : Type} [Field K] [Decid
     split_ifs
     · exact hF a
     · exact Submodule.zero_mem _
-  have := coeff_mul_mem_weightAtMost hC hSupportSum I
+  have := coeff_mul_mem_weightAtMost hC hCoeffProdMem I
   refine mem_weightAtMost_mono4 ?_ this
   have hsum : ∑ v ∈ a.support, (a v : ℝ) * (2 * coordWeight p v) = 2 * indexWeight p 1 a := by
     simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, Pi.one_apply, one_mul, nsmul_eq_mul]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun v _ => by ring
   rw [hsum]
-  have := hIndexWeightEq a ha
+  have := hIndexWeightLe a ha
   linarith
 
 lemma adaptedCoeff_mem_weightAtMost {K σ : Type} [Field K] [Fintype σ] [DecidableEq σ] {r' r : ℕ}
@@ -322,7 +328,7 @@ lemma adaptedCoeff_mem_weightAtMost {K σ : Type} [Field K] [Fintype σ] [Decida
     · rw [coeff_shift_eq_ev_D]
       exact ev_baseVariables_mem_weightAtMost (D_mem_weightAtMost_of_slotDegree_le D Q hQ a)
     · exact Submodule.zero_mem _
-  have hIndexWeightEq : ∀ a ∈ (coordinateSubmodule p m w (shift p m (baseVariables2 (p := p) (m := m) K σ r' r) Q)).support,
+  have hIndexWeightLe : ∀ a ∈ (coordinateSubmodule p m w (shift p m (baseVariables2 (p := p) (m := m) K σ r' r) Q)).support,
       indexWeight p 1 a ≤ ((card (σ ⊕ Fin r) * (D + 1) : ℕ) : ℝ) := by
     intro a ha
     have hCoeffNeZero := mem_support_iff.mp ha
@@ -334,7 +340,7 @@ lemma adaptedCoeff_mem_weightAtMost {K σ : Type} [Field K] [Fintype σ] [Decida
     have := h c hc
     have := unit_index_weight_nonneg (p := p) c
     linarith
-  refine mem_weightAtMost_mono4 ?_ (coeff_adapted_substitution_mem_weightAtMost _ hF hIndexWeightEq I)
+  refine mem_weightAtMost_mono4 ?_ (coeff_adapted_substitution_mem_weightAtMost _ hF hIndexWeightLe I)
   push_cast
   push_cast at hCardMulNonneg
   linarith
@@ -361,7 +367,7 @@ lemma adapted_substitution_ne_zero_of_ne_zero (hInv : CoordinateSubmoduleTransla
     [Algebra K Ω] [Finite σ] [DecidableEq σ] [Fintype κ] {r' r : ℕ}
     (Q : JetCoeffIndex K (m + 1) (σ ⊕ Fin r)) (x : CoordinateFamily p (σ ⊕ Fin r) Ω) (A : σ ⊕ Fin r → κ → Ω)
     (ν : (σ ⊕ Fin r) × Fin r' → WittVector p Ω) (w : ℕ) (hx : ∀ l, (x l).coeff 0 ≠ 0)
-    (hw : RationalPairAbove p m w (shift p m x Q)) (hSmall16 : HasWeightedApproximation p m K x fun l k => (x l).coeff 0 * A l k)
+    (hw : RationalPairAbove p m w (shift p m x Q)) (hWeightedApprox : HasWeightedApproximation p m K x fun l k => (x l).coeff 0 * A l k)
     (hSpanning : ∀ z : σ → Ω, ∃ (b : κ → Ω) (b' : Fin r' → Ω),
       ∀ s, z s = ∑ k, A (.inl s) k * b k + ∑ a, (ν (.inl s, a)).coeff 0 * b' a)
     (hP : coordinateSubmodule p m w (shift p m x Q) ≠ 0) :
@@ -371,24 +377,24 @@ lemma adapted_substitution_ne_zero_of_ne_zero (hInv : CoordinateSubmoduleTransla
   have : CharP Ω p := charP_of_injective_algebraMap (algebraMap K Ω).injective p
   intro hT
   apply hP
-  choose basisCoeff auxCoeff2 hCoeffSpec5 using fun l' : σ ⊕ Fin r => hSpanning fun s =>
+  choose aCoeff auxCoeff hSpanningEq using fun l' : σ ⊕ Fin r => hSpanning fun s =>
     (if (Sum.inl s : σ ⊕ Fin r) = l' then (1 : Ω) else 0) / (x (.inl s)).coeff 0
-  let blockMap : Fin r' ⊕ Fin r → σ ⊕ Fin r → Ω := fun a l' => Sum.elim (fun a => auxCoeff2 l' a)
+  let blockMap : Fin r' ⊕ Fin r → σ ⊕ Fin r → Ω := fun a l' => Sum.elim (fun a => auxCoeff l' a)
     (fun k => (if (Sum.inr k : σ ⊕ Fin r) = l' then (1 : Ω) else 0) / (x (.inr k)).coeff 0 -
-      ∑ a, (ν (.inr k, a)).coeff 0 * auxCoeff2 l' a - ∑ k', A (.inr k) k' * basisCoeff l' k') a
-  let b : κ → σ ⊕ Fin r → Ω := fun k l' => basisCoeff l' k
+      ∑ a, (ν (.inr k, a)).coeff 0 * auxCoeff l' a - ∑ k', A (.inr k) k' * aCoeff l' k') a
+  let b : κ → σ ⊕ Fin r → Ω := fun k l' => aCoeff l' k
   have hDeltaEqSum : ∀ l l', (if l = l' then (1 : Ω) else 0) = ∑ a, adaptedMatrix x ν l a * blockMap a l' +
       ∑ k, algebraMap Ω Ω ((x l).coeff 0 * A l k) * b k l' := by
     intro l l'
     rcases l with s | k
-    · have h := hCoeffSpec5 l' s
+    · have h := hSpanningEq l' s
       have hx0 := hx (.inl s)
       simp only [adaptedMatrix, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, blockMap, b,
         reduceCtorEq, ite_false, zero_mul, Finset.sum_const_zero, add_zero,
         Algebra.algebraMap_self, RingHom.id_apply]
-      have e1 : ∑ a, (x (.inl s)).coeff 0 * (ν (.inl s, a)).coeff 0 * auxCoeff2 l' a +
-          ∑ k, (x (.inl s)).coeff 0 * A (.inl s) k * basisCoeff l' k = (x (.inl s)).coeff 0 *
-          (∑ k, A (.inl s) k * basisCoeff l' k + ∑ a, (ν (.inl s, a)).coeff 0 * auxCoeff2 l' a) := by
+      have e1 : ∑ a, (x (.inl s)).coeff 0 * (ν (.inl s, a)).coeff 0 * auxCoeff l' a +
+          ∑ k, (x (.inl s)).coeff 0 * A (.inl s) k * aCoeff l' k = (x (.inl s)).coeff 0 *
+          (∑ k, A (.inl s) k * aCoeff l' k + ∑ a, (ν (.inl s, a)).coeff 0 * auxCoeff l' a) := by
         simp only [mul_add, Finset.mul_sum, mul_assoc]
         ring
       rw [e1, ← h]
@@ -401,7 +407,7 @@ lemma adapted_substitution_ne_zero_of_ne_zero (hInv : CoordinateSubmoduleTransla
       simp only [Finset.mul_sum, mul_assoc]
       ring
   have key := hInv p m K Ω (σ ⊕ Fin r) κ (σ ⊕ Fin r) Q x (fun l k => (x l).coeff 0 * A l k) w hw
-    hSmall16 Ω (fun l l' => ∑ a, adaptedMatrix x ν l a * blockMap a l') b
+    hWeightedApprox Ω (fun l l' => ∑ a, adaptedMatrix x ν l a * blockMap a l') b
   have hBlockProductEq : (fun l a => ∑ a', adaptedMatrix x ν l a' * blockMap a' a +
       ∑ k, algebraMap Ω Ω ((fun l k => (x l).coeff 0 * A l k) l k) * b k a) =
       fun l k => if l = k then (1 : Ω) else 0 := by

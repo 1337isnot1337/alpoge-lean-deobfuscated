@@ -1,7 +1,17 @@
 /- Reading edition
-Develops basic arithmetic of the order function at a place, including order of zero,
-products, inverses, quotients, powers, negation, constants, and closure of the
-order-at-least-n condition under sums.
+Develops arithmetic of P.order3 at a place P : Place5 ℂ K: order_zero7 and
+ideal_order_zero for the zero element, order_one9 and order_algebra_map2 for nonzero
+constants, and order_mul18, order_inv8, order_div8, order_pow14, order_zpow2 and
+order_neg7 for nonzero elements. It also develops P.OrderAtLeast3: upper_tail_zero,
+closure under negation, addition and subtraction in bounded_neg7, bounded_add8 and
+upper_tail_sub, weakening of the threshold in upper_tail_of_le, and exclusion of
+nonzero constants from P.OrderAtLeast3 1 in not_ge_one_algebraMap.
+Warning: P.order3 0 = 0 in order_zero7 is a convention of this definition, not a
+vanishing order: upper_tail_zero gives P.OrderAtLeast3 n 0 for every n. bounded_neg7
+and bounded_add8 concern this lower bound n on order, not an upper bound. The
+FunctionFieldInputs fields existence3 and dualSpan are used respectively for
+multiplicativity of P.order3 and closure of P.OrderAtLeast3 under addition, despite
+their names. The namespace name ZeroDivisorSums is narrower than the contents.
 -/
 
 import P.Vojta.C.CurveFunctionFieldDefinabilityInterface

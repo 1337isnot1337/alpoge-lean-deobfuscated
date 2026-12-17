@@ -1,7 +1,7 @@
 /- Reading edition
-Establishes upper and lower bounds for rescaling a finite tuple of natural numbers by a
-positive scale factor so that each rescaled entry stays below r² while controlling the
-total sum.
+Establishes upper and lower bounds for rescaling a finite tuple of natural numbers.
+For a scale parameter `r` with `2 ≤ r`, each rescaled entry is at most `r ^ 2`, not
+strictly below it. The bounds also control the total sum of the rescaled entries.
 -/
 
 module

@@ -1,6 +1,13 @@
 /- Reading edition
-Shows that group actions preserve lattice powers and boundedness, constructs actions at
-fixed shifted bases, and proves ray equivariance under Frobenius-compatible actions.
+Proves `act_pow_of_fixed`: if `IsBoundedLattice T Λ` and `a.app g Λ = Λ`, then `a.app g (Λ.pow
+ι) = Λ.pow ι` for a finite type `ι`. Defines `shiftedBaseAction`: from `a : T.GroupAction2 Γ'`,
+a homomorphism `f : Γ →* Γ'`, and `∀ g, a.app (f g) Λ = Λ`, it constructs an action of `Γ` on
+`T.absorb_shift Λ h`. Proves `bounded_lattice_act` and `bounded_lattice_of_act`, transferring
+`IsBoundedLattice` along `a.app g` and back under the stated membership hypothesis in `T.C
+Unit`. Proves `actOnChains_upperRay`: under the `placeImage` equivariance hypothesis
+`hEquivariant8`, `a.actOnChains g (upperRay B n z) = upperRay B (a.actOnChains g n)
+(act4.toFiltration3 g z)`. The file assumes the imported definitions of `upperRay`,
+`absorb_shift`, `GroupAction2`, and `IsBoundedLattice`; it contains no Frobenius hypothesis.
 -/
 
 module

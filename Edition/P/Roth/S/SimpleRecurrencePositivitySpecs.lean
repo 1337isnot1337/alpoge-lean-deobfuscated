@@ -1,8 +1,13 @@
 /- Reading edition
 Defines specification predicates and reduction interfaces for simple linear recurrence
-positivity, covering torsion bounds, nondegenerate subsequences, dominant-circle sign
-agreement, multiplicative relation bases, torus Laurent negativity gaps, and
-computability.
+positivity, and proves none of them. The specifications cover an exponential sum
+representation, torsion bounds, nondegenerate subsequences, form height comparison,
+dominant sum sign agreement and negativity windows, multiplicative relation bases, a
+critical value eigenmatrix equation, characteristic polynomial bounds, torus Laurent
+negativity gaps, and computability of the zero bounds. Warning:
+`CriticalValueEigenmatrixSpec` states a matrix equation for a scalar parameter. No
+critical value is defined or bounded in the statement. `formHeight2` is the absolute
+logarithmic projective height, not a general form height.
 -/
 
 module

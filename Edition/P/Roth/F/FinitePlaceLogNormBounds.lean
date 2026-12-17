@@ -1,7 +1,11 @@
 /- Reading edition
-Establishes positivity and additivity for logarithms of finite-place ideal norm products,
-bounds weighted logarithmic sums over finite places, and reduces a finite-place estimate
-to an initial height bound.
+Proves the real cast of each finite place maximal ideal absolute norm is nonzero, the
+logarithm of placesNormProduct T equals the sum of the logarithms of those absolute norms
+and is nonnegative, and the weighted logarithmic sum over T minus
+Real.log (placesNormProduct T) is at most finiteExponentExcessSum T a. It also proves
+IntegralNormalHeightTransfer by applying its first assumed hypothesis at 2 * t + 1 after
+verifying the two remaining rescaled hypotheses.
+Warning: hOneLeH is that assumed hypothesis, not a proof of a 1 at most inequality.
 -/
 
 module
@@ -24,7 +28,7 @@ theorem log_placesNormProduct_eq_sum (T : Finset (FinitePlace F)) :
   unfold placesNormProduct
   exact Real.log_prod fun v _ => absNorm_maximalIdeal_ne_zero v
 
-theorem log_placesNormProduct_nonneg2 (T : Finset (FinitePlace F)) : 0 ≤ Real.log (placesNormProduct T) := by
+theorem log_placesNormProduct_nonneg (T : Finset (FinitePlace F)) : 0 ≤ Real.log (placesNormProduct T) := by
   rw [log_placesNormProduct_eq_sum]
   exact Finset.sum_nonneg fun v _ => Real.log_natCast_nonneg _
 
@@ -50,7 +54,7 @@ theorem integral_normal_height_transfer : IntegralNormalHeightTransfer := by
   have hD : 0 ≤ Real.log |(discr F : ℝ)| := by
     rw [Real.log_abs]
     exact Real.log_intCast_nonneg _
-  have hT := log_placesNormProduct_nonneg2 T
+  have hT := log_placesNormProduct_nonneg T
   have hB1 : 0 ≤ Real.log (matrixFamilyHouse B) := Real.log_nonneg (le_max_left _ _)
   have hCombinedBoundNonneg : 0 ≤ matrixLogBound T B := by unfold matrixLogBound; linarith
   have hFactorLeCombinedBound : matrixDiscriminantHeight B ≤ matrixLogBound T B := by unfold matrixDiscriminantHeight matrixLogBound; linarith

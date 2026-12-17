@@ -1,6 +1,9 @@
 /- Reading edition
-Defines the restricted Jacobian determinant and formulates nonvanishing, prime selection,
-and local point lifting conditions sufficient to lift regular systems.
+Defines statements only and proves nothing. It defines the restricted Jacobian
+determinant over indices outside a finset. Three propositions assume Jacobian
+nonvanishing, a smaller prime preserving the free variables, and a point lift at a
+prime ideal. A fourth proposition assumes those three imply the regular system
+lift. Warning: that implication is assumed, not proved.
 -/
 
 import P.ExplicitBounds.R.RegularSystemsAndExtensionReductions

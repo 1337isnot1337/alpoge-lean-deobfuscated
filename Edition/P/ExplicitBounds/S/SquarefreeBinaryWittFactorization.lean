@@ -1,6 +1,9 @@
 /- Reading edition
-Factors a homogeneous binary form over Witt vectors when its reduction is squarefree and
-its leading coefficient is nonzero modulo p, with pairwise distinct reduced factors.
+For a prime, a positive degree, and a homogeneous binary form over the integers whose top
+coefficient is not divisible by the prime and whose reduction is squarefree, the base change
+to Witt vectors splits into linear factors. The reduced top coefficients are nonzero. The
+reductions are pairwise non-proportional. The namespace name is organizational. This file
+states no Roth theorem.
 -/
 
 import P.ExplicitBounds.W.WittAdicCompletenessAndRootLifting
@@ -33,57 +36,57 @@ theorem exists_separated_witt_linear_factors (p : ℕ) [Fact p.Prime] (d : ℕ) 
   have hunit : Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) (evalBinaryPoly F 1 0) ≠ 0 := by
     rw [eq_intCast, Ne, CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p]
     exact hp
-  obtain ⟨reducedPoly, hGMap⟩ : ∃ g : Polynomial (PrimeCoordinates.PrimeFieldClosure p), g = (dehomogenizeBinary ℤ F).map
+  obtain ⟨reducedPoly, hReducedPolyEq⟩ : ∃ g : Polynomial (PrimeCoordinates.PrimeFieldClosure p), g = (dehomogenizeBinary ℤ F).map
       (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) :=
     ⟨_, rfl⟩
   have hMapFHomog : (MvPolynomial.map (Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p)) F).IsHomogeneous d := hF.map _
-  have hReductionEqG : dehomogenizeBinary (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom
+  have hDehomogenizedReductionEq : dehomogenizeBinary (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom
       (PrimeCoordinates.PrimeFieldClosure p)) F) =
       reducedPoly := by
-    rw [dehomogenize_binary_map, hGMap]
-  have hGSquarefree : Squarefree reducedPoly := by rw [← hReductionEqG]; exact squarefree_dehomogenize_binary hMapFHomog hsq
-  have hGCoeffNe : reducedPoly.coeff d ≠ 0 := by rw [hGMap, Polynomial.coeff_map, hc]; exact hunit
-  have hGDegreeEq : reducedPoly.natDegree = d :=
+    rw [dehomogenize_binary_map, hReducedPolyEq]
+  have hReducedPolySquarefree : Squarefree reducedPoly := by rw [← hDehomogenizedReductionEq]; exact squarefree_dehomogenize_binary hMapFHomog hsq
+  have hReducedPolyCoeffNe : reducedPoly.coeff d ≠ 0 := by rw [hReducedPolyEq, Polynomial.coeff_map, hc]; exact hunit
+  have hReducedPolyDegreeEq : reducedPoly.natDegree = d :=
     Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-        (by rw [← hReductionEqG]; exact dehomogenize_binary_nat_degree_le hMapFHomog) hGCoeffNe
+        (by rw [← hDehomogenizedReductionEq]; exact dehomogenize_binary_nat_degree_le hMapFHomog) hReducedPolyCoeffNe
   have hsep : reducedPoly.Separable := by
     first
-    | exact PerfectField.separable_iff_squarefree.mpr hGSquarefree
-    | exact (PerfectField.separable_iff_squarefree (f := reducedPoly)).2 hGSquarefree
+    | exact PerfectField.separable_iff_squarefree.mpr hReducedPolySquarefree
+    | exact (PerfectField.separable_iff_squarefree (f := reducedPoly)).2 hReducedPolySquarefree
   have hnd : reducedPoly.roots.Nodup := Polynomial.nodup_roots hsep
-  have hGNe : reducedPoly ≠ 0 := fun h => hGCoeffNe (by rw [h, Polynomial.coeff_zero])
+  have hReducedPolyNe : reducedPoly ≠ 0 := fun h => hReducedPolyCoeffNe (by rw [h, Polynomial.coeff_zero])
   have hcard : Multiset.card reducedPoly.roots = d := by
-    rw [← hGDegreeEq]
+    rw [← hReducedPolyDegreeEq]
     first
     | exact IsAlgClosed.card_roots_eq_natDegree
     | exact Polynomial.splits_iff_card_roots.mp (IsAlgClosed.splits reducedPoly)
     | exact (Polynomial.natDegree_eq_card_roots2 (IsAlgClosed.splits reducedPoly)).symm
-  have hGRootsCard : reducedPoly.roots.toFinset.card = d := by rw [Multiset.toFinset_card_of_nodup hnd, hcard]
-  obtain ⟨r, hRSpec⟩ : ∃ r : Fin d → PrimeCoordinates.PrimeFieldClosure p,
-      r = fun i => ((reducedPoly.roots.toFinset.equivFinOfCardEq hGRootsCard).symm i : PrimeCoordinates.PrimeFieldClosure p) := ⟨_, rfl⟩
+  have hReducedPolyRootsCard : reducedPoly.roots.toFinset.card = d := by rw [Multiset.toFinset_card_of_nodup hnd, hcard]
+  obtain ⟨r, hRootEnumerationEq⟩ : ∃ r : Fin d → PrimeCoordinates.PrimeFieldClosure p,
+      r = fun i => ((reducedPoly.roots.toFinset.equivFinOfCardEq hReducedPolyRootsCard).symm i : PrimeCoordinates.PrimeFieldClosure p) := ⟨_, rfl⟩
   have hRInjective : Function.Injective r := by
     intro i j h
-    rw [hRSpec] at h
-    exact (reducedPoly.roots.toFinset.equivFinOfCardEq hGRootsCard).symm.injective (Subtype.ext h)
+    rw [hRootEnumerationEq] at h
+    exact (reducedPoly.roots.toFinset.equivFinOfCardEq hReducedPolyRootsCard).symm.injective (Subtype.ext h)
   have hRoots : ∀ i, reducedPoly.IsRoot (r i) := by
     intro i
-    have hm := ((reducedPoly.roots.toFinset.equivFinOfCardEq hGRootsCard).symm i).2
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hGNe] at hm
-    rw [hRSpec]
+    have hm := ((reducedPoly.roots.toFinset.equivFinOfCardEq hReducedPolyRootsCard).symm i).2
+    rw [Multiset.mem_toFinset, Polynomial.mem_roots hReducedPolyNe] at hm
+    rw [hRootEnumerationEq]
     exact hm
   have hDerivativeNeZero : ∀ i, reducedPoly.derivative.eval (r i) ≠ 0 := fun i =>
     Polynomial.Separable.eval₂_derivative_ne_zero (RingHom.id _) hsep (hRoots i)
   obtain ⟨liftPoly, hLiftSpec⟩ : ∃ g : Polynomial (WittVector p (PrimeCoordinates.PrimeFieldClosure p)),
       g = (dehomogenizeBinary ℤ F).map (Int.castRingHom (WittVector p (PrimeCoordinates.PrimeFieldClosure p))) := ⟨_, rfl⟩
   have hMapConstantCoeff : liftPoly.map WittVector.constantCoeff = reducedPoly := by
-    rw [hLiftSpec, Polynomial.map_map, hφc, hGMap]
+    rw [hLiftSpec, Polynomial.map_map, hφc, hReducedPolyEq]
   have hCoeffD : liftPoly.coeff d = Int.castRingHom (WittVector p (PrimeCoordinates.PrimeFieldClosure p)) (evalBinaryPoly F 1 0) := by
     rw [hLiftSpec, Polynomial.coeff_map, hc]
-  have hCoeffDZero : (liftPoly.coeff d).coeff 0 = Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) (evalBinaryPoly F 1 0) := by
+  have hCoeffDCoeffZeroEq : (liftPoly.coeff d).coeff 0 = Int.castRingHom (PrimeCoordinates.PrimeFieldClosure p) (evalBinaryPoly F 1 0) := by
     rw [hCoeffD, ← hφ, ← RingHom.comp_apply, hφc]
   have hCoeffDUnit : IsUnit (liftPoly.coeff d) := by
     refine WittVector.isUnit_of_coeff_zero_ne_zero (p := p) (k := PrimeCoordinates.PrimeFieldClosure p) _ ?_
-    rw [hCoeffDZero]
+    rw [hCoeffDCoeffZeroEq]
     exact hunit
   have hNatDegree : liftPoly.natDegree = d :=
     Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
@@ -122,7 +125,7 @@ theorem exists_separated_witt_linear_factors (p : ℕ) [Fact p.Prime] (d : ℕ) 
     intro i
     by_cases hi : i = ⟨0, hd⟩
     · have e : α i = liftPoly.coeff d := by rw [hα]; exact if_pos hi
-      rw [e, hCoeffDZero]
+      rw [e, hCoeffDCoeffZeroEq]
       exact hunit
     · have e : α i = 1 := by rw [hα]; exact if_neg hi
       rw [e, ← hφ, map_one]

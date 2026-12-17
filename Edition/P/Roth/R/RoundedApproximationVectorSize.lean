@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds the maximum absolute coordinate of a rounded approximation vector using the
-denominator, field degree and exponential of the original tuple height.
+Proves RoundedVectorSupNormBound for roundedApproximationVector, using the identity
+exp (finrank * formHeight2 α) = relativeMultiplicativeHeight (Fin.cons 1 α), the
+embedding bound on each coordinate, and |round r| at most |r| + 1 / 2.
+Warning: one_le_relativeLogHeight_cons_one states 1 at most
+relativeMultiplicativeHeight (Fin.cons 1 α), not a bound on a logarithmic height.
 -/
 
 module

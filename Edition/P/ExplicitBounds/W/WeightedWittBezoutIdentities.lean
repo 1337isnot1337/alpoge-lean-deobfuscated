@@ -1,6 +1,9 @@
 /- Reading edition
-Uses bounded binomial expansions and Frobenius powers of zeroth Witt coordinates to
-express one as a combination of two powers and an auxiliary relation.
+Proves weighted Bezout style identities by induction, with no binomial expansion
+and no gcd hypothesis. From four polynomials of weight bound one, it builds three
+coefficients with stated weight bounds whose combination equals one. It identifies
+a zeroth coefficient Frobenius power with the Witt Frobenius substitution and
+bounds it in the relation space. Warning: Bezout here means only that identity.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData

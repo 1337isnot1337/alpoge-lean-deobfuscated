@@ -1,6 +1,10 @@
 /- Reading edition
-Embeds integer polynomials into a rational function field and transfers bounded algebraic
-dependence back to polynomial relations using injectivity.
+Embeds integer polynomials into the fraction field of rational polynomials, proves the variable
+images algebraically independent, and, assuming a bounded-dependence statement for
+independent-parameter fields together with growth comparisons between `G` and `G'`, transfers it
+back: from polynomials bounded by `g` it produces an integer relation bounded by `G' g`, using
+injectivity of the embedding to pull the vanishing back. Warning: `hErrorBound` is the boundedness
+bound on the relation polynomial; no error term appears.
 -/
 
 module
@@ -15,7 +19,7 @@ open MvPolynomial
 
 variable {σ : Type}
 
-private theorem bounded_of_le3 {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
+private theorem bounded_of_le {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
     Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right two_pos h)⟩
 
@@ -104,7 +108,7 @@ private theorem self_le_growth {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤
     _ ≤ G b := hG.2 b
 
 theorem polynomial_bound_of_lift : PolynomialDependenceOfCount := by
-  intro G G' hGG' hGLe g ι _ f hcard hf
+  intro G G' hGG' hAssumedDependence g ι _ f hcard hf
   have hz : (rationalFunctionFieldModel ι).StructuralData (g + 1) fun o => intPolynomialToFractionField ι (f o) := by
     refine ⟨hcard.trans (Nat.le_succ g), by simpa using hcard, fun o => ?_⟩
     have h : aeval (rationalFunctionFieldModel ι).y (f o) = intPolynomialToFractionField ι (f o) :=
@@ -112,10 +116,10 @@ theorem polynomial_bound_of_lift : PolynomialDependenceOfCount := by
         (congrArg _ (aeval_X_left_apply _))
     change AlgOfSize2 (g + 1) _ (intPolynomialToFractionField ι (f o))
     exact h ▸ alg_of_size_aeval_of_bounded2 (rationalFunctionFieldModel ι).y (hf o)
-  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := hGLe _ (g + 1) _ _ hz
+  obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := hAssumedDependence _ (g + 1) _ _ hz
     ((Fintype.card_congr' rfl : Fintype.card (rationalFunctionFieldModel ι).τ = Fintype.card ι).trans_lt
       (by simp))
-  refine ⟨H, hHNonneg, bounded_of_le3 ?_ hErrorBound, int_polynomial_to_fraction_injective ?_⟩
+  refine ⟨H, hHNonneg, bounded_of_le ?_ hErrorBound, int_polynomial_to_fraction_injective ?_⟩
   · have hG := hGG'.1
     calc G (g + 1) ≤ G^[2] g := hG.1 ((Nat.lt_succ_self _).trans_le
         ((Nat.le_self_pow (by omega) _).trans (hG.2 g))).le

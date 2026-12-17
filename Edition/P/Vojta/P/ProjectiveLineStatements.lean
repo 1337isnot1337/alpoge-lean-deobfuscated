@@ -1,7 +1,13 @@
 /- Reading edition
-Defines the rational projective line as Proj of a two-variable polynomial ring with charts
-and affine coordinate, and packages integrality, properness, smoothness, chart and
-regularity facts into one implication.
+Defines the rational projective line as Proj of the graded two-variable polynomial
+ring over ℚ, with its two standard charts, structure morphism to Spec ℚ, and affine
+coordinate X₁/X₀ on the first chart. It then states, without proving them,
+integrality, properness, smoothness of relative dimension 1, chart nonemptiness and
+covering, nonvanishing and chartwise regularity of the coordinate and its inverse,
+generation of chart-regular functions by the coordinate or its inverse, nonvanishing
+of the coordinate's Kähler differential, and existence of a compatible rational
+point. These statements are packaged as antecedents of an implication concluding
+LogFormCurveExample.
 -/
 
 module

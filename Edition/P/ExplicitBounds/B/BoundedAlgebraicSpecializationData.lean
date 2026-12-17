@@ -1,6 +1,10 @@
 /- Reading edition
-Defines bounded algebraic lifts of conjugates and common denominator representations, and
-states reductions for restricted coordinate heights and sum-product state transformations.
+Defines `BoundedSpecializationData`, `SmallElementPresentation`, and
+`partialSpecialization`. States `factorizationStatement`,
+`CharpolyEqProdEmbeddings`, `ConditionalHeightBound`, and
+`HeightBoundFromAuxiliaryStatements` as propositions. It proves none of them.
+`factorizationStatement` states existence of `BoundedSpecializationData`
+under finrank, size, and coordinate hypotheses. It contains no factorization.
 -/
 
 import P.ExplicitBounds.I.IntegralClosureSizeFramework
@@ -31,7 +35,7 @@ def factorizationStatement (G : ℕ → ℕ) : Prop :=
     (σ : Fin d ≃ (F →ₐ[ℚ] ℂ)), Module.finrank ℚ F = d → s + r = d → 0 < d → 2 ≤ X → d ≤ b →
     Nonempty (BoundedSpecializationData X (G b) s d S.leftCoordinates fun i => σ i x₀)
 
-structure SmallPrimitiveElementPresentation (X b : ℕ) {s : ℕ} {Φ : Type} (Θ : IntegralClosureRing s)
+structure SmallElementPresentation (X b : ℕ) {s : ℕ} {Φ : Type} (Θ : IntegralClosureRing s)
     (f : Φ → (IntPolyFrac s)⟮(Θ : FracClosure s)⟯) where
   dl : IntPoly s
   δ : IntPoly s
@@ -60,7 +64,7 @@ structure SmallPrimitiveElementPresentation (X b : ℕ) {s : ℕ} {Φ : Type} (�
     ∀ c, ((minpoly (IntPoly s) (Polynomial.aeval Θ (el φ))).map (χ.comp intPolyEmbed)).IsRoot c →
       ∃ ϑ, ((minpoly (IntPoly s) Θ).map (χ.comp intPolyEmbed)).IsRoot ϑ ∧ c = (el φ).eval₂ (χ.comp intPolyEmbed) ϑ
 
-def partialSpecialization2 {s : ℕ} {K : FiniteSubfield s} {Idx3 : Type} (v : Idx3 → K) (β : Fin s → Option Idx3)
+def partialSpecialization {s : ℕ} {K : FiniteSubfield s} {Idx : Type} (v : Idx → K) (β : Fin s → Option Idx)
     (i : Fin s) : K :=
   (β i).elim (coordVar2 K i) v
 

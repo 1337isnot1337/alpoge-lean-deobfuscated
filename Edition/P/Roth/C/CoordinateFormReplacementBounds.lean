@@ -1,6 +1,5 @@
 /- Reading edition
-Shows that replacing one coordinate form by a form with nonzero corresponding coefficient
-preserves independence and gives explicit height and evaluation product bounds.
+Proves lower bounds and equalities for heights of augmented coordinate forms. The multiplicative height of Fin.cons 1 l is at least 1, and formHeight2 (Pi.single j 1) = 0. The list height and formsComplexity of augmentedCoordinateForms α equal formHeight2 α and formHeightWithDiscriminant α. The selected family equals α at the pivot index and Pi.single i 1 elsewhere. It is linearly independent when the pivot coefficient is nonzero. The product of the selected form evaluations is bounded without that hypothesis. Warning: one_le_relativeLogHeight_cons_one states a multiplicative height bound. No logarithm occurs.
 -/
 
 module
@@ -111,9 +110,9 @@ theorem selected_forms_linear_independent {n : ℕ} (α : Fin n → F) (i₀ : F
       rw [Finset.sum_eq_single i, selected_form_away_from_pivot α hi, Pi.single_apply, if_pos rfl,
         mul_one]
       · intro k _ hk
-        by_cases hkNonneg8 : k = i₀
-        · rw [hkNonneg8, hc0, zero_mul]
-        · rw [selected_form_away_from_pivot α hkNonneg8, Pi.single_apply, if_neg (Ne.symm hk), mul_zero]
+        by_cases hkEqPivot : k = i₀
+        · rw [hkEqPivot, hc0, zero_mul]
+        · rw [selected_form_away_from_pivot α hkEqPivot, Pi.single_apply, if_neg (Ne.symm hk), mul_zero]
       · intro hn; exact absurd (Finset.mem_univ i) hn
     rw [hs] at h1
     exact h1

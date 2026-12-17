@@ -1,6 +1,13 @@
 /- Reading edition
-Combines auxiliary family and product hypotheses with additivity of selected logarithmic
-sums to obtain a nonzero polynomial relation of bounded degree and coefficient height.
+Assumes an auxiliary family hypothesis, a height criterion from Witt relations, and frame
+identity and representative hypotheses. Under the stated height, vanishing, and selected
+logarithmic sum lower bound hypotheses, it obtains a small height relation for the parameter
+tuple t, with relation bound e chosen before the finite chart set and the remaining
+parameters. The proof uses additivity of selected logarithmic sums under products and powers.
+Warnings: `auxiliary_structure_of_components` is a scaling value built from the frame data,
+not a structure; `hComparisonStep` is the height bound ht ϑ ≤ C * J; `heAux` states the
+coordinate equations for the frame elements; and `horder` is the lower bound
+d * J ≤ negativeLocalLogSum of the auxiliary values.
 -/
 
 import P.ExplicitBounds.S.StageMonicEquationConstruction
@@ -79,28 +86,28 @@ theorem bounded_relation_of_auxiliary_product (family : WittPerturbations.Coordi
   have := Fintype.ofFinite Φ
   have := Fintype.ofFinite B
   obtain ⟨D', hD'⟩ := family γ Φ B s 𝓜 I hI hI' n hn
-  set tensorPow : ℕ := ⌈(D' : ℝ) * Fintype.card Φ * max C 0⌉₊ + 1 with hTensorPowEq
-  obtain ⟨e, he⟩ := hD' k tensorPow
+  set powerExponent : ℕ := ⌈(D' : ℝ) * Fintype.card Φ * max C 0⌉₊ + 1 with hPowerExponentEq
+  obtain ⟨e, he⟩ := hD' k powerExponent
   refine ⟨e, fun 𝒞 l D p₀ d C' h𝒞 hC r hr ↦ ?_⟩
   have : Fintype 𝒞 := h𝒞.fintype
   obtain ⟨𝒜, hLimit, formHeight, hPAux⟩ :=
-    exists_stage_monic_equation_data γ Φ B s 𝓜 𝒞 (fun f ↦ { f.1 with N := tensorPow * f.1.N }) (tensorPow * l) (tensorPow * D + D')
-  have hForms2 : 𝒜.hasBoundedWittRelations I n (max e p₀) e := by
+    exists_stage_monic_equation_data γ Φ B s 𝓜 𝒞 (fun f ↦ { f.1 with N := powerExponent * f.1.N }) (powerExponent * l) (powerExponent * D + D')
+  have hForms : 𝒜.hasBoundedWittRelations I n (max e p₀) e := by
     intro p _ hp c hc
     obtain ⟨Q₀, hQ, hQZeroSpec, hR₀⟩ := hC p (lt_of_le_of_lt (le_max_right _ _) hp) c hc
     obtain ⟨m, Q, A, h, hh, hWeight, hQSpec, hA⟩ :=
       he p (lt_of_le_of_lt (le_max_left _ _) hp) c hc Q₀ hQ hQZeroSpec
     have hR (i : Fin m) (f : 𝒞) : ∃ R, R ∈ weightAtMost p _ _ 1 e ∧
-        TowerIndex.CoordDual 𝓜 { f.1 with N := tensorPow * f.1.N } (tensorPow * l) (tensorPow * D + D') p n c (Q i) R := by
+        TowerIndex.CoordDual 𝓜 { f.1 with N := powerExponent * f.1.N } (powerExponent * l) (powerExponent * D + D') p n c (Q i) R := by
       obtain ⟨R₀, hR0Mem, hRZeroRefines⟩ := hR₀ f.1 f.2
       exact (hA i).2 f.1 l D R₀ hR0Mem hRZeroRefines
-    choose R hRWeight2 hTenBound using hR
+    choose R hRWeight hTenBound using hR
     refine ⟨m, Q, A, R, h, hh, hWeight, hQSpec, fun i ↦ ⟨WittPolynomials.mem_weight_at_most_of_le (hA i).1 ?_,
-      fun f ↦ ⟨WittPolynomials.mem_weight_at_most_of_le (hRWeight2 i f) ?_,
+      fun f ↦ ⟨WittPolynomials.mem_weight_at_most_of_le (hRWeight i f) ?_,
         formHeight p n c f (Q i) (R i f) (hTenBound i f)⟩⟩⟩ <;>
       exact Nat.cast_le.2 (le_max_left _ _)
   obtain ⟨ρ, hρ, hProduct⟩ := product γ (Fin s) Bool (TowerConstants2 Φ s) 𝒞 𝒜 I n (max e p₀) e d trivial hn
-    (hLimit I hI) hForms2 1 one_pos (max (max C C') 0) r hr
+    (hLimit I hI) hForms 1 one_pos (max (max C C') 0) r hr
   refine ⟨ρ, hρ, ?_⟩
   intro F _ _ hd J c t ϑ v u a b hdisc hc hcg hComparisonStep hv hu hdl hW heAux ha hb horder
   have hJNonneg : 0 ≤ J := by
@@ -111,12 +118,12 @@ theorem bounded_relation_of_auxiliary_product (family : WittPerturbations.Coordi
     exact (pos_of_mul_pos_right h3 hρ.le).le
   have hDPos : (0 : ℝ) < d := by rw [← hd]; exact_mod_cast (Module.finrank_pos : 0 < finrank ℚ F)
   obtain ⟨-, hinv, hDet, -, -⟩ := hI F c t ϑ v hc (isUnit_iff_ne_zero.2 hdl) hW heAux
-  have hvNeZero3 (g : Φ) : v g ≠ 0 := fun h0 ↦ by
+  have hvNeZero (g : Φ) : v g ≠ 0 := fun h0 ↦ by
     have h1 := hinv g
     rw [h0, zero_mul] at h1
     exact zero_ne_one h1
   have hKappaNe (κ : TowerIndex Φ B s) (l₀ D₀ : ℕ) : κ.auxiliary_structure_of_components 𝓜 l₀ D₀ v u ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (pow_ne_zero _ (hvNeZero3 _)) (pow_ne_zero _ (hvNeZero3 _))) (Units.ne_zero _)
+    mul_ne_zero (mul_ne_zero (pow_ne_zero _ (hvNeZero _)) (pow_ne_zero _ (hvNeZero _))) (Units.ne_zero _)
   obtain ⟨hD0, hHt, hz, hβ⟩ := hPAux F c t ϑ v u hdl hW heAux
   have hle (x : ℝ) (hx : x ≤ max (max C C') 0) : x * J ≤ max (max C C') 0 * J :=
     mul_le_mul_of_nonneg_right hx hJNonneg
@@ -124,17 +131,17 @@ theorem bounded_relation_of_auxiliary_product (family : WittPerturbations.Coordi
   let b' : FinitePlace F → 𝒞 := fun w ↦ ⟨b w, (hb w).1⟩
   have hRatioEq : (fun f : 𝒞 ↦ evalAtRoot c (Sum.elim t fun j ↦ (u j : F)) ϑ (𝒜.β f) /
       evalParamsAndVars c (Sum.elim t fun j ↦ (u j : F)) 𝒜.D) =
-      fun f : 𝒞 ↦ f.1.auxiliary_structure_of_components 𝓜 l D v u ^ tensorPow * v f.1.top ^ D' := by
+      fun f : 𝒞 ↦ f.1.auxiliary_structure_of_components 𝓜 l D v u ^ powerExponent * v f.1.top ^ D' := by
     funext f
     rw [hβ f]
     simp only [TowerIndex.auxiliary_structure_of_components, Units.val_pow_eq_pow_val]
     ring
   have hsum := selected_log_sum_mul_pow (fun f : 𝒞 ↦ f.1.auxiliary_structure_of_components 𝓜 l D v u) (fun f : 𝒞 ↦ v f.1.top)
-    (fun f ↦ hKappaNe _ _ _) (fun f ↦ hvNeZero3 _) tensorPow D' a' b'
+    (fun f ↦ hKappaNe _ _ _) (fun f ↦ hvNeZero _) powerExponent D' a' b'
   have hS : negativeLocalLogSum (fun f : 𝒞 ↦ f.1.auxiliary_structure_of_components 𝓜 l D v u) a' b' =
       negativeLocalLogSum (fun κ : TowerIndex Φ B s ↦ κ.auxiliary_structure_of_components 𝓜 l D v u) a b := rfl
   have hT : -(∑ g, logHeight₁ (v g)) ≤ negativeLocalLogSum (fun f : 𝒞 ↦ v f.1.top) a' b' := by
-    have := IdealPrimes.log_place_sum_le_logHeight v hvNeZero3 (fun w ↦ (a w).top) (fun w ↦ (b w).top)
+    have := IdealPrimes.log_place_sum_le_logHeight v hvNeZero (fun w ↦ (a w).top) (fun w ↦ (b w).top)
     change -(∑ g, logHeight₁ (v g)) ≤ -(∑ w : InfinitePlace F, (w.mult : ℝ) *
       Real.log (w (v (a w).top)) + ∑ᶠ w : FinitePlace F, Real.log (w (v (b w).top)))
     linarith
@@ -150,21 +157,21 @@ theorem bounded_relation_of_auxiliary_product (family : WittPerturbations.Coordi
           Finset.sum_le_sum fun g _ ↦ hg g
       _ = Fintype.card Φ * (d * (max C 0 * J)) := by
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  have hTensorPowGe : (D' : ℝ) * Fintype.card Φ * max C 0 + 1 ≤ tensorPow := by
-    rw [hTensorPowEq]; push_cast; linarith [Nat.le_ceil ((D' : ℝ) * Fintype.card Φ * max C 0)]
+  have hPowerExponentGe : (D' : ℝ) * Fintype.card Φ * max C 0 + 1 ≤ powerExponent := by
+    rw [hPowerExponentEq]; push_cast; linarith [Nat.le_ceil ((D' : ℝ) * Fintype.card Φ * max C 0)]
   have hJLe : 1 * J ≤ negativeLocalLogSum (fun f : 𝒞 ↦ evalAtRoot c (Sum.elim t fun j ↦ (u j : F)) ϑ
       (𝒜.β f) / evalParamsAndVars c (Sum.elim t fun j ↦ (u j : F)) 𝒜.D) a' b' := by
     rw [hRatioEq, hsum, hS]
     have hDJNonneg : 0 ≤ (d : ℝ) * J := mul_nonneg hDPos.le hJNonneg
-    have h1 : (tensorPow : ℝ) * (d * J) ≤
-        tensorPow * negativeLocalLogSum (fun κ : TowerIndex Φ B s ↦ κ.auxiliary_structure_of_components 𝓜 l D v u) a b :=
+    have h1 : (powerExponent : ℝ) * (d * J) ≤
+        powerExponent * negativeLocalLogSum (fun κ : TowerIndex Φ B s ↦ κ.auxiliary_structure_of_components 𝓜 l D v u) a b :=
       mul_le_mul_of_nonneg_left horder (Nat.cast_nonneg _)
     have h2 : (D' : ℝ) * -(∑ g, logHeight₁ (v g)) ≤ D' * negativeLocalLogSum (fun f : 𝒞 ↦ v f.1.top) a' b' :=
       mul_le_mul_of_nonneg_left hT (Nat.cast_nonneg _)
     have h3 : (D' : ℝ) * ∑ g, logHeight₁ (v g) ≤ D' * (Fintype.card Φ * (d * (max C 0 * J))) :=
       mul_le_mul_of_nonneg_left hH (Nat.cast_nonneg _)
-    have h4 : ((D' : ℝ) * Fintype.card Φ * max C 0 + 1) * (d * J) ≤ tensorPow * (d * J) :=
-      mul_le_mul_of_nonneg_right hTensorPowGe hDJNonneg
+    have h4 : ((D' : ℝ) * Fintype.card Φ * max C 0 + 1) * (d * J) ≤ powerExponent * (d * J) :=
+      mul_le_mul_of_nonneg_right hPowerExponentGe hDJNonneg
     have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast (show 0 < d by exact_mod_cast hDPos)
     have h5 : J ≤ d * J := le_mul_of_one_le_left hJNonneg hOneLeD
     linarith

@@ -1,7 +1,9 @@
 /- Reading edition
-Defines a homogenized polynomial multiplied by both coordinate variables and formulates
-the approximation, squarefreeness, coefficient norm and p-adic estimates needed for
-reduction.
+Defines a homogenized polynomial multiplied by both coordinate variables. It then
+states, without proof, squarefreeness and coefficient norm properties of that
+polynomial and two p-adic product log bounds. Warning: `RidoutExponentBound` states
+extended admissibility at one specific exponent value. It proves no Ridout bound and
+no approximation estimate is defined here.
 -/
 
 module

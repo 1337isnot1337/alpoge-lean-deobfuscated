@@ -1,6 +1,24 @@
 /- Reading edition
-Proves an elementary energy increment inequality and combines it with earlier estimates to
-produce a refined local product expansion with larger radius and an error √(30n(δ+δ1+η)).
+Proves energy_increment_le, an elementary inequality bounding ((Real.sqrt G + ((δ₁ + ce) *
+Real.sqrt M + e₀ + L)) ^ 2 - G + 20 * (δ + ce) * M * scaledRoot) / M by 30 * n * (δ + δ₁ + η)
+under 0 ≤ G ≤ M * n, 1 ≤ M, 1 ≤ n, scaledRoot = Real.sqrt n, 0 ≤ δ, 0 ≤ δ₁ ≤ 1, 0 ≤ ce ≤ η ≤ 1,
+0 ≤ e₀, 0 ≤ L, and e₀ + L ≤ η. It then proves exists_expansion_refined. Assuming
+BandApproximantExists, that theorem produces threshold, C₀, and C with 1 ≤ C such that for every
+ce ≥ threshold there is c with the following property. For all B, x, bound, Θ, w, sc, h, η, σ, P,
+m, e, e₃, e'', U, R, D, o, δ, δ₁, Λ, e₀, and v : StructuralData w (Box fun _ : σ => 2 ^ e)
+satisfying 1 ≤ x, admissibleDefect ce c C₀ B x bound Θ sc h η (Fintype.card σ),
+sc.T ^ (1 / 1000 : ℝ) / 32 ≤ U ≤ sc.T ^ (1 / 1000 : ℝ) / 2, 0 ≤ R ≤ Θ, 0 ≤ D ≤ h * Θ,
+0 ≤ o ≤ sc.T ^ (-(1 / 2 : ℝ)), m ≤ sc.n, (e : ℝ) * Real.log 2 ≤ bound, 0 ≤ δ ≤ 1, 0 ≤ δ₁ ≤ 1,
+(P α).withinBounds m 0 (MatrixExpBound.topScaleIndex η) for all α, HasUniformPathApproximation
+v R D o, PrimePowerApproximation.UniformStackApproximation sc (boundedStepFamily h η P) v
+(3 * sc.n * Real.log sc.Y) U δ, the cell-stack bound Le liftAdd v (StructuralData.stack
+fun α => (ζ α).toStructuralData) (δ₁ * Real.sqrt (Fintype.card σ)) for every ζ with
+PrimePowerApproximation.CellApproximationBounds (ζ α) for all α, 0 ≤ Λ ≤ Θ,
+0 ≤ e₀ ≤ sc.T ^ (-(1 / 2 : ℝ)), AsympMonotone v (sc.T ^ (1 / 1000 : ℝ)) Λ e₀, e₃ + sc.n ≤ e,
+e'' + sc.n ≤ e₃, and 5 * sc.n ≤ e'', the conclusion is Nonempty (HasLocalProductExpansion w sc h
+η P (fun _ : σ => 2 ^ e'') (D + h) (Θ ^ 3) (o + sc.T ^ (-(9 / 10 : ℝ)))
+(Real.sqrt (30 * sc.n * (δ + δ₁ + η)))). Warning: the field names step.names and step.hSymm do
+not describe the bounds they supply in this proof.
 -/
 
 module
@@ -24,11 +42,11 @@ namespace ZetaTheory.SieveParams.Sieve
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.TransferCertificate ZetaTheory.WeightedStepFiberCompatibility
 
 theorem energy_increment_le {G M n δ δ₁ ce η e₀ L scaledRoot : ℝ} (hGNonneg : 0 ≤ G) (hGUpper2 : G ≤ M * n) (hM : 1 ≤ M) (hn : 1 ≤ n)
-    (hOneLeLevel : scaledRoot = Real.sqrt n) (hδ : 0 ≤ δ) (hDeltaOneNonneg : 0 ≤ δ₁) (hδ₁ : δ₁ ≤ 1) (hProductSign : 0 ≤ ce) (hce : ce ≤ η)
+    (hScaledRootEqSqrtN : scaledRoot = Real.sqrt n) (hδ : 0 ≤ δ) (hDeltaOneNonneg : 0 ≤ δ₁) (hδ₁ : δ₁ ≤ 1) (hProductSign : 0 ≤ ce) (hce : ce ≤ η)
     (hη : η ≤ 1) (he0 : 0 ≤ e₀) (hL : 0 ≤ L) (hb : e₀ + L ≤ η) :
     ((Real.sqrt G + ((δ₁ + ce) * Real.sqrt M + e₀ + L)) ^ 2 - G + 20 * (δ + ce) * M * scaledRoot) / M ≤
       30 * n * (δ + δ₁ + η) := by
-  subst hOneLeLevel
+  subst hScaledRootEqSqrtN
   have hr : 1 ≤ Real.sqrt M := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hM
   have hp : 1 ≤ Real.sqrt n := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hn
   have hM' : M = Real.sqrt M ^ 2 := (Real.sq_sqrt (by linarith)).symm
@@ -69,12 +87,12 @@ theorem energy_increment_le {G M n δ δ₁ ce η e₀ L scaledRoot : ℝ} (hGNo
   nlinarith [h1, h2, h4, h5, hDeltaOneCeRSqPLe, hEZeroLRPLe, hDeltaOneCeRSqLe, hEZeroLOneLe, hDeltaCeRSqPLe, hScaledErrorSumLe]
 
 set_option maxHeartbeats 800000 in
-theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold3 C₀ : ℕ, ∃ C : ℝ, 1 ≤ C ∧ ∀ ce : ℕ, threshold3 ≤ ce → ∃ c : ℕ, ∀ {B x bound12 Θ : ℝ} {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {h η : ℝ}
+theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold C₀ : ℕ, ∃ C : ℝ, 1 ≤ C ∧ ∀ ce : ℕ, threshold ≤ ce → ∃ c : ℕ, ∀ {B x bound Θ : ℝ} {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {h η : ℝ}
     {σ : Type} [Fintype σ] [DecidableEq σ] [Nonempty σ]
     {P : σ → WeightSystem} {m e e₃ e'' : ℕ} {U R D o δ δ₁ Λ e₀ : ℝ} (v : StructuralData w (Box fun _ : σ => 2 ^ e)),
-    1 ≤ x → admissibleDefect ce c C₀ B x bound12 Θ sc h η (Fintype.card σ) →
+    1 ≤ x → admissibleDefect ce c C₀ B x bound Θ sc h η (Fintype.card σ) →
     sc.T ^ (1 / 1000 : ℝ) / 32 ≤ U → U ≤ sc.T ^ (1 / 1000 : ℝ) / 2 → 0 ≤ R → R ≤ Θ → 0 ≤ D → D ≤ h * Θ →
-    0 ≤ o → o ≤ sc.T ^ (-(1 / 2 : ℝ)) → m ≤ sc.n → (e : ℝ) * Real.log 2 ≤ bound12 →
+    0 ≤ o → o ≤ sc.T ^ (-(1 / 2 : ℝ)) → m ≤ sc.n → (e : ℝ) * Real.log 2 ≤ bound →
     0 ≤ δ → δ ≤ 1 → 0 ≤ δ₁ → δ₁ ≤ 1 → (∀ α, (P α).withinBounds m 0 (MatrixExpBound.topScaleIndex η)) →
     HasUniformPathApproximation v R D o → PrimePowerApproximation.UniformStackApproximation sc (boundedStepFamily h η P) v (3 * sc.n * Real.log sc.Y) U δ →
     (∀ ζ : ∀ α, CellStableFamily w sc (2 ^ e₃) (boundedStepFamily h η P α), (∀ α, PrimePowerApproximation.CellApproximationBounds (ζ α)) →
@@ -83,27 +101,27 @@ theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold3 C
     e₃ + sc.n ≤ e → e'' + sc.n ≤ e₃ → 5 * sc.n ≤ e'' →
     Nonempty (HasLocalProductExpansion w sc h η P (fun _ : σ => 2 ^ e'') (D + h) (Θ ^ 3) (o + sc.T ^ (-(9 / 10 : ℝ)))
       (Real.sqrt (30 * sc.n * (δ + δ₁ + η)))) := by
-  obtain ⟨ceSup, C₁, hsup⟩ := exists_good_modulus_top_window hH
-  obtain ⟨ceTwo, C₂, -, -, hAuxBound⟩ := crossEnergy_le hH
-  obtain ⟨weightThreshold, hWeightSpec⟩ := SieveParams.exists_restricted_dominating_state
-  obtain ⟨ceThree, hSpec⟩ := admissibleDefect_scale_consequences (max weightThreshold 8)
-  refine ⟨max ceSup (max ceTwo ceThree), max (max weightThreshold 8) (max C₁ C₂), 1, le_rfl, fun ce hce => ?_⟩
+  obtain ⟨ceTopWindowThreshold, C₁, hsup⟩ := exists_good_modulus_top_window hH
+  obtain ⟨ceTwo, C₂, -, -, hCrossEnergyBoundSpec⟩ := crossEnergy_le hH
+  obtain ⟨weightThreshold, hRestrictedDominatingStateSpec⟩ := SieveParams.exists_restricted_dominating_state
+  obtain ⟨ceThree, hAdmissibleDefectScaleSpec⟩ := admissibleDefect_scale_consequences (max weightThreshold 8)
+  refine ⟨max ceTopWindowThreshold (max ceTwo ceThree), max (max weightThreshold 8) (max C₁ C₂), 1, le_rfl, fun ce hce => ?_⟩
   obtain ⟨c₁, hs1⟩ := hsup ce (le_trans (le_max_left _ _) hce)
-  obtain ⟨c₂, hSqrtAux2⟩ := hAuxBound ce (le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hce)
-  obtain ⟨c₃, hCThreeSpec⟩ := hSpec ce (le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hce)
+  obtain ⟨c₂, hSqrtAux2⟩ := hCrossEnergyBoundSpec ce (le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hce)
+  obtain ⟨c₃, hAdmissibleDefectConsequences⟩ := hAdmissibleDefectScaleSpec ce (le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hce)
   refine ⟨max (max c₁ c₂) (max c₃ 10), ?_⟩
-  intro B x bound12 Θ w sc h η σ _ _ _ P m e e₃ e'' U R D o δ δ₁ Λ e₀ v hx hS hStepLe hStepAux hRBound hRAux hD0 hDEstimate hONonneg hOAux
-    hmn hELogTwo hDeltaLower3 hδ1 hDeltaOneNonneg hDeltaLeOne2 hP hwAux7 hValSub4 affine_height_linear_forms_le_add_const hLambdaLower3 hLeTheta2 he0Prop hEZeroLeQuarterPow hLiftComparison hSmallE he'' hInvFive
-  have hS1 : admissibleDefect ce c₁ C₁ B x bound12 Θ sc h η (Fintype.card σ) := hS.mono hx (by simp) (by simp) le_rfl
-  have hS2 : admissibleDefect ce c₂ C₂ B x bound12 Θ sc h η (Fintype.card σ) := hS.mono hx (by simp) (by simp) le_rfl
-  have hSBound : admissibleDefect ce c₃ (max weightThreshold 8) B x bound12 Θ sc h η (Fintype.card σ) := hS.mono hx (by simp) (le_max_left _ _) le_rfl
-  obtain ⟨hScaleOk, hELeInvPow, hTLeSq, hTLo, hLoLeY, -, hApply, hSumLe, hThetaLeT, hTLeH⟩ := hCThreeSpec hx hSBound
+  intro B x bound Θ w sc h η σ _ _ _ P m e e₃ e'' U R D o δ δ₁ Λ e₀ v hx hS hTPowDivThirtyTwoLeU hULeTPowDivTwo hRBound hRLeTheta hD0 hDEstimate hONonneg hOLeTNegHalfPow
+    hmn hELogTwo hDeltaNonneg hδ1 hDeltaOneNonneg hDeltaLeOne2 hP hwAux7 hValSub4 hCellStackLe hLambdaNonneg hLeTheta2 he0Prop hEZeroLeQuarterPow hAsympMonotone hSmallE he'' hInvFive
+  have hS1 : admissibleDefect ce c₁ C₁ B x bound Θ sc h η (Fintype.card σ) := hS.mono hx (by simp) (by simp) le_rfl
+  have hS2 : admissibleDefect ce c₂ C₂ B x bound Θ sc h η (Fintype.card σ) := hS.mono hx (by simp) (by simp) le_rfl
+  have hSBound : admissibleDefect ce c₃ (max weightThreshold 8) B x bound Θ sc h η (Fintype.card σ) := hS.mono hx (by simp) (le_max_left _ _) le_rfl
+  obtain ⟨hScaleOk, hELeInvPow, hTLeSq, hTLo, hLoLeY, -, hApply, hSumLe, hThetaLeT, hTLeH⟩ := hAdmissibleDefectConsequences hx hSBound
   have hHundredLeT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTPos : 0 < sc.T := by linarith
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
   have hHundredLeTheta : (100 : ℝ) ≤ Θ := hS.step.ge
   have hThetaPos : 0 < Θ := by linarith
-  have hScaleBoundLeTheta2 : bound12 ≤ Θ := hS.hScaleBoundLeTheta
+  have hBoundLeTheta : bound ≤ Θ := hS.hScaleBoundLeTheta
   have hEtaPos : 0 < η := hS.etaPos
   have hEtaLeInvTenThousand : η ≤ 1 / 10000 := hS.step.scaleEta_pos_le_one
   have hInvThetaLeEta : Θ⁻¹ ≤ η := (inv_le_comm₀ hEtaPos hThetaPos).mp hS.step.eta
@@ -137,17 +155,17 @@ theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold3 C
   have hA : sc.T ^ (1 / 1000 : ℝ) = t ^ 100 := by rw [← hrp]; norm_num
   have hTHalfEqSmallTPow : sc.T ^ (1 / 2 : ℝ) = t ^ 50000 := by rw [← hrp]; norm_num
   have hTEqSmallTPow : sc.T = t ^ 100000 := by rw [← hrp]; norm_num
-  have hHundredMulTLeSq : 100 * t ≤ t ^ 2 := by rw [sq]; exact mul_le_mul_of_nonneg_right hHundredLeSmallT hSmallTPos.le
-  have hTenThousandMulTLeCube : 10000 * t ≤ t ^ 3 := by
-    rw [pow_succ]; linarith [mul_le_mul_of_nonneg_right hHundredMulTLeSq hSmallTPos.le, mul_le_mul_of_nonneg_left hHundredLeSmallT hSmallTPos.le]
-  have hHundredMulTPowLeNext : 100 * t ^ 100 ≤ t ^ 101 := by rw [pow_succ]; linarith [mul_le_mul_of_nonneg_left hHundredLeSmallT (pow_nonneg hSmallTPos.le 100)]
+  have hHundredMulSmallTLeSq : 100 * t ≤ t ^ 2 := by rw [sq]; exact mul_le_mul_of_nonneg_right hHundredLeSmallT hSmallTPos.le
+  have hTenThousandMulSmallTLeCube : 10000 * t ≤ t ^ 3 := by
+    rw [pow_succ]; linarith [mul_le_mul_of_nonneg_right hHundredMulSmallTLeSq hSmallTPos.le, mul_le_mul_of_nonneg_left hHundredLeSmallT hSmallTPos.le]
+  have hHundredMulSmallTPowHundredLeNext : 100 * t ^ 100 ≤ t ^ 101 := by rw [pow_succ]; linarith [mul_le_mul_of_nonneg_left hHundredLeSmallT (pow_nonneg hSmallTPos.le 100)]
   have hPowMonoLarge := hmono 101 100000 (by norm_num)
-  have hTSqLeTPowHundred := hmono 2 100 (by norm_num)
-  have hTCubeLeTPowHundred := hmono 3 100 (by norm_num)
+  have hSmallTSqLeSmallTPowHundred := hmono 2 100 (by norm_num)
+  have hSmallTCubeLeSmallTPowHundred := hmono 3 100 (by norm_num)
   have hTLePowHundred : t ≤ t ^ 100 := by simpa using hmono 1 100 (by norm_num)
   have htT : t ^ 100 ≤ sc.T := by rw [hTEqSmallTPow]; exact hmono 100 100000 (by norm_num)
   have hThetaLeScaleT : Θ ≤ sc.T := by linarith
-  rw [hA] at hStepLe hStepAux
+  rw [hA] at hTPowDivThirtyTwoLeU hULeTPowDivTwo
   have hTFourLeTwoPowN : sc.T ^ 4 ≤ (2 : ℝ) ^ sc.n := by
     rw [← Real.log_le_log_iff (by positivity) (by positivity), Real.log_pow, Real.log_pow]
     have := Real.log_two_gt_d9
@@ -161,7 +179,7 @@ theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold3 C
     hELeInvPow.trans (inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT (le_max_left _ _)))
   have hUT : U + 30 * Real.log sc.T ≤ sc.T / 4 := by linarith
   have hUAddLogTLeTPow : U + 30 * Real.log sc.T ≤ sc.T ^ (1 / 1000 : ℝ) := by rw [hA]; linarith
-  have hScaleCondition : HasUniformWeightApproximations w sc h η m 0 (MatrixExpBound.topScaleIndex η) (3 * sc.n * Real.log sc.Y) (U + 30 * Real.log sc.T)
+  have hUniformWeightApproximations : HasUniformWeightApproximations w sc h η m 0 (MatrixExpBound.topScaleIndex η) (3 * sc.n * Real.log sc.Y) (U + 30 * Real.log sc.T)
       (5 * sc.n * Real.log 2) := (hs1 (w := w) hx hS1 hmn hUT).1
   have hCardSigmaLeTPow : (Fintype.card σ : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ) := by rw [hA]; linarith
   have hOneLeSqrtN : 1 ≤ Real.sqrt sc.n := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hn1
@@ -210,7 +228,7 @@ theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold3 C
     rw [Finset.prod_const, Finset.card_univ, Real.log_pow]; push_cast; rw [Real.log_pow]
   have hCardLogNonneg : 0 ≤ (Fintype.card σ : ℝ) * ((e : ℝ) * Real.log 2) := by positivity
   have hCardLogLeThetaSq : (Fintype.card σ : ℝ) * ((e : ℝ) * Real.log 2) ≤ Θ * Θ :=
-    mul_le_mul hCardSigmaLeTheta (hELogTwo.trans hScaleBoundLeTheta2) (by positivity) hThetaPos.le
+    mul_le_mul hCardSigmaLeTheta (hELogTwo.trans hBoundLeTheta) (by positivity) hThetaPos.le
   obtain ⟨s, hSEqSqrt⟩ : ∃ s : ℝ, s = Real.sqrt (1 + Real.log (∏ _α : σ, ((2 ^ e : ℕ) : ℝ))) := ⟨_, rfl⟩
   have hs0 : 0 ≤ s := by rw [hSEqSqrt]; exact Real.sqrt_nonneg _
   have hSqrtAux2 : s ^ 2 = 1 + Real.log (∏ _α : σ, ((2 ^ e : ℕ) : ℝ)) := by
@@ -236,12 +254,12 @@ theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold3 C
     have hSLogTermBound : s * (1 + Real.log (s / sc.T⁻¹)) ≤ (2 * Θ) * (1 + 2 * Θ) :=
       mul_le_mul hSLeTwoTheta (by linarith) (by linarith) (by positivity)
     linarith [mul_le_mul_of_nonneg_left hHundredLeTheta (sq_nonneg Θ), mul_le_mul_of_nonneg_left hHundredLeTheta hThetaPos.le]
-  have hThetaCubeLeT : Θ ^ 3 ≤ sc.T := (pow_le_pow_left₀ hThetaPos.le hThetaLeSmallT 3).trans (hTCubeLeTPowHundred.trans htT)
+  have hThetaCubeLeT : Θ ^ 3 ≤ sc.T := (pow_le_pow_left₀ hThetaPos.le hThetaLeSmallT 3).trans (hSmallTCubeLeSmallTPowHundred.trans htT)
   have hX : R + 20 * s * (1 + Real.log (s / sc.T⁻¹)) + 2 ≤ sc.T := hRAddErrorLeThetaCube.trans hThetaCubeLeT
   have h0 : 0 < h := lt_of_lt_of_le (by positivity) hTLeH
   have hDLeScaledHTSq : D ≤ h * sc.T ^ 2 / 10 ^ 9 := by
     have h5 : (100 : ℝ) ^ 5 ≤ t ^ 5 := pow_le_pow_left₀ (by norm_num) hHundredLeSmallT 5
-    have hBillionMulTLeSixthPow : 10 ^ 9 * t ≤ t ^ 6 := by rw [pow_succ]; linarith [mul_le_mul_of_nonneg_right h5 hSmallTPos.le]
+    have hBillionMulSmallTLeSixthPow : 10 ^ 9 * t ≤ t ^ 6 := by rw [pow_succ]; linarith [mul_le_mul_of_nonneg_right h5 hSmallTPos.le]
     have h7 := hmono 6 100 (by norm_num)
     have hScaledThetaLeTSq : 10 ^ 9 * Θ ≤ sc.T ^ 2 := by rw [sq]; linarith [mul_le_mul_of_nonneg_left hOneLeT hTPos.le]
     rw [le_div_iff₀ (by norm_num)]
@@ -282,7 +300,7 @@ theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold3 C
     rw [hsq]
     linarith [mul_le_mul_of_nonneg_left hULeOneHundredth hu0.le]
   have hLambdaTermNonneg : 0 ≤ Λ * hKBound6 ((Fintype.card σ : ℝ) * (sc.T ^ 4)⁻¹) (sc.T ^ (1 / 1000 : ℝ)) :=
-    mul_nonneg hLambdaLower3 (by unfold hKBound6; exact Real.sqrt_nonneg _)
+    mul_nonneg hLambdaNonneg (by unfold hKBound6; exact Real.sqrt_nonneg _)
   have hL : Λ * hKBound6 ((Fintype.card σ : ℝ) * (sc.T ^ 4)⁻¹) (sc.T ^ (1 / 1000 : ℝ)) ≤ (2 * Θ)⁻¹ := by
     calc _ ≤ Θ * (2 * Θ ^ 2)⁻¹ :=
           mul_le_mul hLeTheta2 hκ (by unfold hKBound6; exact Real.sqrt_nonneg _) hThetaPos.le
@@ -307,10 +325,10 @@ theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold3 C
   have hGUpper2 : ∑ α, crossEnergy sc.n (boundedStepFamily h η P α) (boundedStepFamily h η P α) ≤ (Fintype.card σ : ℝ) * sc.n := by
     calc _ ≤ ∑ _α : σ, (sc.n : ℝ) := Finset.sum_le_sum (fun α _ => hGramBound5 α)
       _ = _ := by simp
-  obtain ⟨st, -, -⟩ := hWeightSpec (q := fun _ : σ => 2 ^ e) (q₂ := fun _ : σ => 2 ^ e₃) (q'' := fun _ : σ => 2 ^ e'')
+  obtain ⟨st, -, -⟩ := hRestrictedDominatingStateSpec (q := fun _ : σ => 2 ^ e) (q₂ := fun _ : σ => 2 ^ e₃) (q'' := fun _ : σ => 2 ^ e'')
     (Q := fun _ : σ => 2 ^ ⌈12 * Θ / Real.log 2⌉₊) (S := sc.T ^ (1 / 1000 : ℝ)) (auxScale := h * sc.T ^ 2)
     (S₁ := sc.T) (deltaR := sc.T⁻¹) (scaledRoot := Real.sqrt sc.n) (s := s) (δ' := δ₁) (Λ := Λ) (e₀ := e₀)
-    v hScaleOk hELeInvTPowWeight hScaleCondition hP hCardSigmaLeTPow hOneLeSqrtN hSqrtNLeTPow hSelfPairingLe hUAddLogTLeTPow hLogTwoPowAddLogTLeU hPowScaleLe hTwoPowEThreeScaledLe hFiveNLogTwoLeLogTwoPow hTwoPowEScaledLeCeilPow hQ hwAux7 hValSub4 hnorm affine_height_linear_forms_le_add_const hLiftComparison hApply
+    v hScaleOk hELeInvTPowWeight hUniformWeightApproximations hP hCardSigmaLeTPow hOneLeSqrtN hSqrtNLeTPow hSelfPairingLe hUAddLogTLeTPow hLogTwoPowAddLogTLeU hPowScaleLe hTwoPowEThreeScaledLe hFiveNLogTwoLeLogTwoPow hTwoPowEScaledLeCeilPow hQ hwAux7 hValSub4 hnorm hCellStackLe hAsympMonotone hApply
     hs1 hSLeT hLogProdLeSSq hX hDLeScaledHTSq
   have hLogHTSqLeTwoT : Real.log (h * sc.T ^ 2) ≤ 2 * sc.T := by
     rw [show h * sc.T ^ 2 = (h * sc.T) * sc.T by ring, Real.log_mul (mul_pos h0 hTPos).ne' hTPos.ne']
@@ -333,7 +351,7 @@ theorem exists_expansion_refined (hH : BandApproximantExists) : ∃ threshold3 C
         Real.sqrt (30 * sc.n * (δ + δ₁ + η)) := by
     apply Real.sqrt_le_sqrt
     unfold transferErrorBound
-    exact energy_increment_le hGNonneg hGUpper2 hσ1 hn1 rfl hDeltaLower3 hDeltaOneNonneg hDeltaLeOne2 hProductSign hce (by linarith) he0Prop hLambdaTermNonneg hEZeroAddLambdaTermLeEta
+    exact energy_increment_le hGNonneg hGUpper2 hσ1 hn1 rfl hDeltaNonneg hDeltaOneNonneg hDeltaLeOne2 hProductSign hce (by linarith) he0Prop hLambdaTermNonneg hEZeroAddLambdaTermLeEta
   obtain ⟨s', -⟩ := HasLocalProductExpansion.mono hDAddLogTermLeDAddH hRAddErrorLeThetaCube hoAddFiveInvTBound hSqrtSumBound st
   exact ⟨s'⟩
 

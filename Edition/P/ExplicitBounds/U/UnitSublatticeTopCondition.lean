@@ -1,6 +1,10 @@
 /- Reading edition
-Combines dyadic logarithm-power bounds on the scale parameter to prove the top-level
-specification for the unit sublattice and eventual frame of a chain realization.
+Proves `unitSublattice_top_spec`. From `K.NumericalBounds3`,
+`DepthWeightBounds K dep τ`, and `PrimeStepConditions R q m`, it derives
+`hasUpperDefectBound K q (R.scaledBasePoint q m) R.eventual_base_mem`.
+Two private lemmas bound powers of `K.Q` using `Nat.log 2 K.Q`. The proof
+applies a symmetrization level estimate to a transferred point and then
+bounds the resulting distance and volume terms.
 -/
 
 import P.ExplicitBounds.P.PrimeChainTransferBounds
