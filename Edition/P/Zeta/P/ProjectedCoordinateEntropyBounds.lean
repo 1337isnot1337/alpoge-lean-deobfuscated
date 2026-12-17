@@ -1,7 +1,11 @@
 /- Reading edition
 Defines a scaled block energy and bounds the entropy of place-transformed truncated
-coordinates by average energy plus logarithms of Gaussian widths, then sums these over all
-three places.
+coordinates by average energy plus logarithms of Gaussian widths. The final theorem
+sums these bounds over all three places and all truncation levels, with place weights,
+a factor of the number of levels on the energy term, and level-dependent coefficients
+on the logarithms. A standalone logarithm bound is also proved. The name
+`entropy_truncated_le_energy` omits the positive logarithm term from the bound, and
+the `Variance` namespace contains no variance identity.
 -/
 
 module
