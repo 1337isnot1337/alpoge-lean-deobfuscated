@@ -1,7 +1,8 @@
 /- Reading edition
 Defines admissible step-index sets, exponentially weighted block sums, profile sums,
 weighted expansions of localized step atoms, and piecewise-constant bin averages of the
-target function on uniform Δ-intervals.
+target function on uniform Δ-intervals. Name to read with care: `component2` is the
+component group element map, with a meaningless suffix.
 -/
 
 module
@@ -33,9 +34,9 @@ noncomputable def stepExpansion {κ : Type*} [Fintype κ] (η : ℝ) (φ : G →
     w i s * shiftedStepFunction η (φ τ ⌊(s : ℝ) * η⌋₊ (num i)) s u
 
 open scoped Classical in
-noncomputable def stepAtom (η : ℝ) (φ : G → ℕ → ℕ → ℕ → ℝ) (baseShift : G) (n s : ℕ) :
+noncomputable def stepAtom (η : ℝ) (φ : G → ℕ → ℕ → ℕ → ℝ) (atomGroup : G) (n s : ℕ) :
     G → ℝ → ℝ :=
-  fun τ u => if baseShift = τ then shiftedStepFunction η (φ τ ⌊(s : ℝ) * η⌋₊ n) s u else 0
+  fun τ u => if atomGroup = τ then shiftedStepFunction η (φ τ ⌊(s : ℝ) * η⌋₊ n) s u else 0
 
 noncomputable def targetBinAvg (γ : ℝ) (ψ : G → ℂ) (u0 T Δ : ℝ) (R : ℕ) (τ : G) (u : ℝ) : ℝ :=
   ∑ r ∈ Finset.range R, if (r : ℝ) * Δ ≤ u ∧ u < ((r : ℝ) + 1) * Δ then
