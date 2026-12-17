@@ -1,6 +1,8 @@
 /- Reading edition
 Evaluates the companion linear combination for the additive shift matrix on option indices
 and constructs a jointly nondegenerate top-modulus lift approximating a copy frame.
+Warning: `upper_companion` and `ZeroDensityData2` are shared names left unchanged. The
+first is the companion evaluation used below, and no zero-density statement is proved here.
 -/
 
 module
@@ -68,12 +70,12 @@ theorem top : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ 
     push_cast
     linarith
   obtain ⟨-, -, -, hFamilyAdmissible⟩ := nondegenerate_digit_families F
-  obtain ⟨coords3, hXs, hCover4⟩ := h₁ E hEFirst F.m (2 * F.r) F.modulusOf F.digitsOf hr hWellFormed hFamilyAdmissible
-  obtain ⟨hW, hWr⟩ := SliceDecomposition.linear_comb_nondegenerate_and_reduce E (augmentedMatrix6 (Fin F.M)) coords3 (Or.inr rfl) hXs
-  have key : ∀ i ω, E.upper_companion (2 * F.r) (fun ω => ∑ j, augmentedMatrix6 (Fin F.M) i j • coords3 j ω) ω =
-      E.matrixCombine (augmentedMatrix6 (Fin F.M)) (2 * F.r) coords3 i ω := fun i ω => congrFun (hWr (2 * F.r) hr i) ω
+  obtain ⟨liftCoords, hXs, hCover4⟩ := h₁ E hEFirst F.m (2 * F.r) F.modulusOf F.digitsOf hr hWellFormed hFamilyAdmissible
+  obtain ⟨hW, hWr⟩ := SliceDecomposition.linear_comb_nondegenerate_and_reduce E (augmentedMatrix6 (Fin F.M)) liftCoords (Or.inr rfl) hXs
+  have key : ∀ i ω, E.upper_companion (2 * F.r) (fun ω => ∑ j, augmentedMatrix6 (Fin F.M) i j • liftCoords j ω) ω =
+      E.matrixCombine (augmentedMatrix6 (Fin F.M)) (2 * F.r) liftCoords i ω := fun i ω => congrFun (hWr (2 * F.r) hr i) ω
   have hτ : 0 ≤ E.sc.τ / 32 := (FiniteProbability.prob_nonneg _).trans (hCover4 none)
-  refine ⟨fun i ω => ∑ j, augmentedMatrix6 (Fin F.M) i j • coords3 j ω, hW, fun i => ?_, fun j => ?_⟩
+  refine ⟨fun i ω => ∑ j, augmentedMatrix6 (Fin F.M) i j • liftCoords j ω, hW, fun i => ?_, fun j => ?_⟩
   · beta_reduce
     simp only [key]
     cases i with
@@ -82,8 +84,8 @@ theorem top : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ 
       linarith [hCover4 none]
     | some k =>
       simp only [companion_shift_matrix_some]
-      refine (FiniteProbability.event_measure_le_add_of_imp_or (B := fun ω => E.upper_companion (2 * F.r) (coords3 none) ω ≠ E.upper_companion (2 * F.r) (F.digitsOf none) ω)
-        (C := fun ω => E.upper_companion (2 * F.r) (coords3 (some k)) ω ≠ E.upper_companion (2 * F.r) (F.digitsOf (some k)) ω) ?_).trans ?_
+      refine (FiniteProbability.event_measure_le_add_of_imp_or (B := fun ω => E.upper_companion (2 * F.r) (liftCoords none) ω ≠ E.upper_companion (2 * F.r) (F.digitsOf none) ω)
+        (C := fun ω => E.upper_companion (2 * F.r) (liftCoords (some k)) ω ≠ E.upper_companion (2 * F.r) (F.digitsOf (some k)) ω) ?_).trans ?_
       · intro ω h1 h2 h3
         push_neg at h1 h2
         exact h3 (by rw [h1, h2])
@@ -99,13 +101,13 @@ theorem top : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ 
       have hs : Function.Surjective f := fun x => ⟨(x.1, fun _ => x.2), rfl⟩
       exact Uniform2.comp F.exists_uniform_multiplier_of_lifts (uniform_fibers_surjective_add_hom f hs)
     have hComparisonBound := (h₃ E hEThird (2 * F.r) F.q F.q₁ F.X (F.coords3 j) hU hq₁).2
-    have hNoneMismatchBound : prob (fun ω => E.upper_companion (2 * F.r) (coords3 none) ω ≠ E.upper_companion (2 * F.r) F.X ω) ≤ E.sc.τ / 32 := hCover4 none
-    have hSomeMismatchBound : prob (fun ω => E.upper_companion (2 * F.r) (coords3 (some j)) ω ≠ E.upper_companion (2 * F.r) (F.coords3 j) ω) ≤ E.sc.τ / 32 :=
+    have hNoneMismatchBound : prob (fun ω => E.upper_companion (2 * F.r) (liftCoords none) ω ≠ E.upper_companion (2 * F.r) F.X ω) ≤ E.sc.τ / 32 := hCover4 none
+    have hSomeMismatchBound : prob (fun ω => E.upper_companion (2 * F.r) (liftCoords (some j)) ω ≠ E.upper_companion (2 * F.r) (F.coords3 j) ω) ≤ E.sc.τ / 32 :=
       hCover4 (some j)
-    have hC : prob (fun ω => E.upper_companion (2 * F.r) (coords3 none) ω ≠ E.upper_companion (2 * F.r) F.X ω ∨
-        E.upper_companion (2 * F.r) (coords3 (some j)) ω ≠ E.upper_companion (2 * F.r) (F.coords3 j) ω) ≤ E.sc.τ / 32 + E.sc.τ / 32 := by
-      refine (FiniteProbability.event_measure_le_add_of_imp_or (B := fun ω => E.upper_companion (2 * F.r) (coords3 none) ω ≠ E.upper_companion (2 * F.r) F.X ω)
-        (C := fun ω => E.upper_companion (2 * F.r) (coords3 (some j)) ω ≠ E.upper_companion (2 * F.r) (F.coords3 j) ω) ?_).trans ?_
+    have hC : prob (fun ω => E.upper_companion (2 * F.r) (liftCoords none) ω ≠ E.upper_companion (2 * F.r) F.X ω ∨
+        E.upper_companion (2 * F.r) (liftCoords (some j)) ω ≠ E.upper_companion (2 * F.r) (F.coords3 j) ω) ≤ E.sc.τ / 32 + E.sc.τ / 32 := by
+      refine (FiniteProbability.event_measure_le_add_of_imp_or (B := fun ω => E.upper_companion (2 * F.r) (liftCoords none) ω ≠ E.upper_companion (2 * F.r) F.X ω)
+        (C := fun ω => E.upper_companion (2 * F.r) (liftCoords (some j)) ω ≠ E.upper_companion (2 * F.r) (F.coords3 j) ω) ?_).trans ?_
       · intro ω h1 h2 h3
         rcases h3 with h3 | h3
         · exact h1 h3
@@ -113,8 +115,8 @@ theorem top : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.withinBounds c → ∀ 
       · linarith
     refine (FiniteProbability.event_measure_le_add_of_imp_or (B := fun ω => E.upper_companion (2 * F.r) (E.addLiftedResidues F.X (F.coords3 j)) ω ≠
         E.upper_companion (2 * F.r) F.X ω + E.upper_companion (2 * F.r) (F.coords3 j) ω)
-        (C := fun ω => E.upper_companion (2 * F.r) (coords3 none) ω ≠ E.upper_companion (2 * F.r) F.X ω ∨
-          E.upper_companion (2 * F.r) (coords3 (some j)) ω ≠ E.upper_companion (2 * F.r) (F.coords3 j) ω) ?_).trans ?_
+        (C := fun ω => E.upper_companion (2 * F.r) (liftCoords none) ω ≠ E.upper_companion (2 * F.r) F.X ω ∨
+          E.upper_companion (2 * F.r) (liftCoords (some j)) ω ≠ E.upper_companion (2 * F.r) (F.coords3 j) ω) ?_).trans ?_
     · intro ω h1 h2 h3
       push_neg at h1 h2
       apply h3
