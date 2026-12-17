@@ -1,7 +1,9 @@
 /- Reading edition
-Combines compactness, negation closure and uniform bound inputs to prove that zero sets of
-satisfiable code systems along a line are controlled by a bounded polynomial vanishing on
-one side.
+Proves `combinedConsequences_holds`, of type `ParameterWitnessOfInputs`, by assembling the
+imported inputs. It encodes `HasAuxiliarySolution` through `encoding`, obtains a separating
+polynomial from `exists_nontrivial_polynomial_vanishing` in both cases, applies the uniform bound
+to get `N`, and returns a growth function `G` bounding `encode p` in terms of `encode E` for a
+polynomial `p` with `separatesValues (E, p) x`.
 -/
 
 import P.Vojta.T.TranscendentalNonvanishingTransfer
