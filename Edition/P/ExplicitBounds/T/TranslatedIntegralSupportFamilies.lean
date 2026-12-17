@@ -1,6 +1,8 @@
 /- Reading edition
 Constructs integral support families from bounded distinct integer translations and shows
-that coprime parameter pairs avoiding the translation nodes give adapted inputs.
+that parameter pairs avoiding the translation nodes give adapted inputs. Coprimality in
+the admissible pair definition is not used for adaptedness; only a nonzero second
+coordinate and avoidance of the nodes are.
 -/
 
 import P.ExplicitBounds.P.PrimeBlockTowerApproximation
