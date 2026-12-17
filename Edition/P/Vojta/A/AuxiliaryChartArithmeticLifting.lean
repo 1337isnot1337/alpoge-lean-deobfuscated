@@ -1,6 +1,7 @@
 /- Reading edition
-Uses a special evaluation of the root derivative power sum and bounds at finite and
-infinite places to transfer the arithmetic conclusion from an auxiliary chart.
+Evaluates the loss weight power sum at the last coordinate to get one, classifies
+the transferred coordinates as zero, one, minus one, or a chart ratio, and bounds
+them at finite and infinite places to transfer the arithmetic conclusion.
 -/
 
 module
