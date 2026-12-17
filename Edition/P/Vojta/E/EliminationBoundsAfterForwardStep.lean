@@ -146,7 +146,7 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
     convert h1 using 2
     push_cast
     ring
-  have hHomFamilyBound := mem_span_derivative_products hQsBound (homogeneous_lift_exactWeight (fun _ => hn) hhom) hTransformedHMem
+  have hHomFamilyMem := mem_span_derivative_products hQsBound (homogeneous_lift_exactWeight (fun _ => hn) hhom) hTransformedHMem
   obtain ⟨gridSet, hG⟩ : ∃ gridSet : Set (JetCoeffIndex K (m + 1) (Fin s)), gridSet = {x | ∃ J : WittMultiIndex fun _ : Fin s => m + 1,
       indexWeight p 1 J ≤ ((2 * (s + 1) * (m + 1) : ℕ) : ℝ) ∧
       ∃ A ∈ weightAtMost p (fun _ : Fin s => m + 1) K 1 ((κ + 2 * (s + 1) * (m + 1) : ℕ) : ℝ),
@@ -181,7 +181,7 @@ theorem elimination_reduction : FrobeniusRepresentationFromElimination := by
   have hσ : ev K _ (affineChart p K s (m + 1)) (wittFrobeniusSubstitution p (fun _ : Option (Fin s) => m + 1) K h) ∈
       Submodule.span K gridSet := by
     refine (Submodule.span_le
-      (p := (Submodule.span K gridSet).comap (ev K _ (affineChart p K s (m + 1))).toLinearMap)).2 ?_ hHomFamilyBound
+      (p := (Submodule.span K gridSet).comap (ev K _ (affineChart p K s (m + 1))).toLinearMap)).2 ?_ hHomFamilyMem
     rintro _ ⟨I, hI, A, hA, rfl⟩
     exact key I hI A hA
   rw [ev_affineChart_frobeniusLift hn] at hσ
