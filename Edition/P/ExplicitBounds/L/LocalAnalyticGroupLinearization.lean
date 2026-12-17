@@ -1,7 +1,10 @@
 /- Reading edition
-Derives quantitative estimates for an analytic local operation, constructs a local
-logarithm under a doubling identity, and extends locally additive maps to global
-homomorphisms.
+Derives quantitative estimates for a map analytic at zero with eventual identity slices.
+No group law is assumed. Under an eventual doubling identity it constructs an additive
+linearization near zero with real derivative the identity. It also extends a locally
+additive germ to a global additive homomorphism agreeing near zero.
+Warning: `analytic_law_remainder_bound` assumes no operation law, and
+`exists_local_logarithm2` states no exponential map or inverse.
 -/
 
 import Mathlib.Algebra.Order.Ring.Star
@@ -111,7 +114,7 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
     (h3 : ∀ᶠ z : V × V in 𝓝 0, m (m z, m z) = m (m (z.1, z.1), m (z.2, z.2))) :
     ∃ l : V → V, l 0 = 0 ∧ HasStrictFDerivAt l (ContinuousLinearMap.id ℝ V) 0 ∧
       ∀ᶠ z : V × V in 𝓝 0, l (m z) = l z.1 + l z.2 := by
-  obtain ⟨C, r, hC, hr, hmBound, hb⟩ := analytic_law_remainder_bound hm h1 h2
+  obtain ⟨C, r, hC, hr, hCrLeHalf, hb⟩ := analytic_law_remainder_bound hm h1 h2
   have m0 : m 0 = 0 := h1.self_of_nhds
   have hs : ∀ ρ < r, ∀ p q, ‖p‖ ≤ ρ → ‖q‖ ≤ ρ →
       ‖m (p, p) - m (q, q) - (p - q + (p - q))‖ ≤ C * ρ * ‖p - q‖ := fun ρ hρ p q hp hq => by
@@ -125,7 +128,7 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
       rw [norm_sub_rev (p - q + _), ← two_smul ℝ (p - q), norm_smul, Real.norm_two, two_smul] at e2
       have hApplied9 : C * max ‖p‖ ‖q‖ * ‖p - q‖ ≤ 1 / 2 * ‖p - q‖ := by
         gcongr
-        exact (mul_le_mul_of_nonneg_left (max_lt hp hq).le hC.le).trans hmBound
+        exact (mul_le_mul_of_nonneg_left (max_lt hp hq).le hC.le).trans hCrLeHalf
       linarith
   have h4 := (strict_deriv_of_remainder_bound (f := fun p => m (p, p))
     (φ := ContinuousLinearMap.id ℝ V + ContinuousLinearMap.id ℝ V) hr hC hs).map_nhds_eq_of_surj
@@ -134,7 +137,7 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
     have := image_mem_map (m := fun p => m (p, p)) (ball_mem_nhds (0 : V) hr)
     rw [h4, show m (0, 0) = 0 from m0] at this
     filter_upwards [this] with y ⟨p, e1, e2⟩ using ⟨p, mem_ball_zero_iff.1 e1, e2⟩
-  obtain ⟨r₁, hr₁, hr₂, hr1Prop, h3⟩ : ∃ r₁, 0 < r₁ ∧ r₁ ≤ r ∧
+  obtain ⟨r₁, hr₁, hr₂, hExistsDoublePreimage, h3⟩ : ∃ r₁, 0 < r₁ ∧ r₁ ≤ r ∧
       (∀ y : V, ‖y‖ < r₁ → ∃ p, ‖p‖ < r ∧ m (p, p) = y) ∧
       ∀ z : V × V, ‖z‖ < r₁ → m (m z, m z) = m (m (z.1, z.1), m (z.2, z.2)) := by
     obtain ⟨a, a1, a2⟩ := Metric.eventually_nhds_iff.1 h5
@@ -143,11 +146,11 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
     exact ⟨min (min a b) r, by positivity, min_le_right _ _,
       fun y hy => a2 (lt_min_iff.1 (lt_min_iff.1 hy).1).1,
       fun y hy => hNormSub3 (lt_min_iff.1 (lt_min_iff.1 hy).1).2⟩
-  choose! h h7 hBound104 using hr1Prop
+  choose! h h7 hmDoubleH using hExistsDoublePreimage
   have hContraction : ∀ x y, ‖x‖ < r₁ → ‖y‖ < r₁ → ‖h x - h y‖ ≤ 2 / 3 * ‖x - y‖ := fun x y hx hy => by
-    simpa only [hBound104 x hx, hBound104 y hy] using hi _ _ (h7 x hx) (h7 y hy)
+    simpa only [hmDoubleH x hx, hmDoubleH y hy] using hi _ _ (h7 x hx) (h7 y hy)
   have hNormHLe : ∀ x, ‖x‖ < r₁ → ‖h x‖ ≤ 2 / 3 * ‖x‖ := fun x hx => by
-    simpa [hBound104 x hx, show m (0, 0) = 0 from m0] using hi _ 0 (h7 x hx) (by simpa)
+    simpa [hmDoubleH x hx, show m (0, 0) = 0 from m0] using hi _ 0 (h7 x hx) (by simpa)
   have hPowLeOne : ∀ k : ℕ, (2 / 3 : ℝ) ^ k ≤ 1 := fun k => pow_le_one₀ (by norm_num) (by norm_num)
   have hIterNormLe : ∀ k x, ‖x‖ < r₁ → ‖h^[k] x‖ ≤ (2 / 3) ^ k * ‖x‖ := fun k x hx => by
     induction k with
@@ -182,7 +185,7 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
       (e1 x hx) (e1 y hy)
     have hApplied9 : ∀ x, ‖x‖ ≤ ρ → m (h^[k + 1] x, h^[k + 1] x) = h^[k] x := fun x hx => by
       rw [Function.iterate_succ_apply']
-      exact hBound104 _ ((h12 k x (hx.trans_lt hρ)).trans_lt (hx.trans_lt hρ))
+      exact hmDoubleH _ ((h12 k x (hx.trans_lt hρ)).trans_lt (hx.trans_lt hρ))
     have hPowMulLe5 : ‖h^[k + 1] x - h^[k + 1] y‖ ≤ (2 / 3) ^ k * ‖x - y‖ :=
       (h13 _ x y (hx.trans_lt hρ) (hy.trans_lt hρ)).trans (mul_le_mul_of_nonneg_right
         (pow_le_pow_of_le_one (by norm_num) (by norm_num) k.le_succ) (norm_nonneg _))
@@ -224,7 +227,7 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
       have hNormSndLe := norm_snd_le w
       have hQuadLeHalf : C * ‖w‖ * ‖w‖ ≤ 1 / 2 * ‖w‖ := by
         gcongr
-        exact (mul_le_mul_of_nonneg_left (by linarith) hC.le).trans hmBound
+        exact (mul_le_mul_of_nonneg_left (by linarith) hC.le).trans hCrLeHalf
       linarith
     have hz1Lt : ‖z.1‖ < r₁ := (norm_fst_le z).trans_lt (by linarith)
     have hz2Lt : ‖z.2‖ < r₁ := (norm_snd_le z).trans_lt (by linarith)
@@ -238,9 +241,9 @@ theorem exists_local_logarithm2 (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝
       | zero => rfl
       | succ k ih =>
         have hBase75 := hi _ _ (h7 _ (e2 _ (hPowMulLe5 k))) ((e2 _ (hPowMulLe5 (k + 1))).trans_le hr₂)
-        rw [hBound104 _ (e2 _ (hPowMulLe5 k)), h3 _ ((hPowMulLe5 (k + 1)).trans_lt (by linarith))] at hBase75
-        simp only [Function.iterate_succ_apply', hBound104 _ ((h12 k _ hz1Lt).trans_lt hz1Lt),
-          hBound104 _ ((h12 k _ hz2Lt).trans_lt hz2Lt), sub_self, norm_zero, mul_zero, norm_le_zero_iff,
+        rw [hmDoubleH _ (e2 _ (hPowMulLe5 k)), h3 _ ((hPowMulLe5 (k + 1)).trans_lt (by linarith))] at hBase75
+        simp only [Function.iterate_succ_apply', hmDoubleH _ ((h12 k _ hz1Lt).trans_lt hz1Lt),
+          hmDoubleH _ ((h12 k _ hz2Lt).trans_lt hz2Lt), sub_self, norm_zero, mul_zero, norm_le_zero_iff,
           sub_eq_zero] at hBase75 ⊢
         rw [ih, hBase75]
     refine sub_eq_zero.1 (tendsto_nhds_unique ((hTendsto _ (e2 z le_rfl)).sub
