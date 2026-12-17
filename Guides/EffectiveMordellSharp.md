@@ -522,6 +522,11 @@ The resulting combination $w$ is integral over $\overline{\mathbb Q}[t]$, and th
 
 One more scalar $c\le\delta^2+2\delta^4$ is chosen outside two finite bad sets: scalars where $w+cy$ fails to generate, at most $\delta^2$ of them, and at most one scalar per ramified place where the derivative valuation drops ([lines 87–124](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L87-L124)).
 
+1. The scalars $c$ for which $w+cy$ does not generate over $\overline{\mathbb Q}(t)$ are finite, at most the square of the field degree, hence at most $\delta^2$ ([lines 87–88](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L87-L88)).
+2. At a ramified place $v$, the derivative of $w$ already has valuation exactly $\exp(e-1)$, so at most one $c$ makes $v(dw+c\,dy)$ drop below it ([lines 89–92](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L89-L92)). Each place's bad set has at most one element ([lines 93–101](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L93-L101)).
+3. The union of these sets has at most $\delta^2+2\delta^4$ elements, using the bound of $2\delta^4$ ramified places ([lines 102–109](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L102-L109)).
+4. The naturals $0,\dots,\delta^2+2\delta^4$ are one more than that, so one of them, $c$, lies outside the union ([lines 110–115](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L110-L115)). Then $w+cy$ generates ([lines 116–119](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L116-L119)) and no derivative valuation drops ([lines 120–124](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L120-L124)).
+
 Then $w+cy$ is integral, generates the function field over $\overline{\mathbb Q}(t)$, and its derivative has valuation exactly $\exp(e-1)$ at every ramified place: the choice of $c$ gives the lower bound, and integrality gives the matching upper bound ([lines 151–171](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L151-L171)).
 
 The height cost of the final polynomial is absorbed into a twelfth power ([lines 145–148](../Edition/P/Arithmetic/A/AdaptedGeneratorFromLocalEstimates.lean#L145-L148)).
