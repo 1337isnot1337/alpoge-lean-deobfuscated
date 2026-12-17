@@ -1,7 +1,7 @@
 /- Reading edition
 Attaches to each p-adic embedding of a number field the height-one prime of integers with
 norm below one, relating its valuation to the norm and deriving separation results for
-distinct embeddings.
+distinct embeddings. It also bounds the discriminant norm from separation of embeddings and defines the open unit ideal for the rational algebraic closure. Warning: `torsionInput` holds p-adic norm facts, not torsion input. `Embedding6` and `IndexSet` name no embedding count or index set. `hNeZero82` and `hBound104` each carry several meanings, none of them a nonzero statement or a bound.
 -/
 
 import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
