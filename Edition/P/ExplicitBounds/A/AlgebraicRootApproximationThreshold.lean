@@ -1,6 +1,10 @@
 /- Reading edition
-Defines an explicit denominator threshold and proves a lower bound on rational
-approximation errors for real roots of irreducible polynomials of degree at least two.
+Defines a log denominator multiplier and proves a conditional strict lower bound on
+rational approximation errors. For an integer polynomial of degree at least two that
+is irreducible over the rationals, a real root, and a positive denominator whose
+logarithm clears the multiplier times one plus the log coefficient sum, the error
+exceeds the denominator to the power negative two minus one over the precision
+parameter plus one. The bound is delegated to an imported threshold theorem.
 -/
 
 import P.ExplicitBounds.E.ExplicitRationalApproximationBounds
