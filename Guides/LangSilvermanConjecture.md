@@ -375,13 +375,13 @@ arithmetic period model, and a dual torsion uniformization level
 ([assembly](../Edition/P/Heights/G/GroundRelationConditionAssembly.lean#L143-L143)).
 It lifts the algebraic closure into $\mathbb C$, takes a rational exponential and the
 period and coordinate data, then the model with those periods and the level structure
-from the dual input. Write $v=\texttt{levelBound2}(8g)$. The construction of $k$ adjoins a $(16v^2)$-th root of unity
+from the dual input ([lines 103–108](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L103-L108)). Write $v=\texttt{levelBound2}(8g)$ ([lines 110–113](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L110-L113)). The construction of $k$ adjoins a $(16v^2)$-th root of unity
 and $8$-torsion, with factorial degree bound
-([exists_bounded_degree_torsion_field](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L24-L48)).
-A second enlargement $k'$ records the level structure. For a prime $p\nmid 32v^2$, an automorphism fixing $k$ and all
+([exists_bounded_degree_torsion_field](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L24-L48), applied at [line 115](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L115)).
+A second enlargement $k'$ records the level structure ([lines 116–119](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L116-L119)). Its degree is bounded through the slot degree ([line 109](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L109) and [lines 133–134](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L133-L134)), and the law field of the result reuses the level structure at $32N$ ([lines 135–137](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L135-L137)). For a prime $p\nmid 32v^2$, an automorphism fixing $k$ and all
 prime-to-$p$ torsion fixes $k'$ pointwise, by the Witt addition pullback
 ([level2](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L50-L76)).
-Theta values at level-$v$ characteristics lie in $k'$ because every automorphism
+Theta values at level-$v$ characteristics lie in $k'$ ([lines 120–127](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L120-L127); the theta field of the result matches them with $\kappa$ times their images at [lines 138–140](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L138-L140)) because every automorphism
 fixing $k'$ fixes them, by theta shift invariance
 ([bound_of_combined_polynomial_families](../Edition/P/Heights/T/TorsionFieldOfDefinition.lean#L78-L99)).
 Tower growth absorbs the degree of $k'$ into the slot degree. The four inputs above
