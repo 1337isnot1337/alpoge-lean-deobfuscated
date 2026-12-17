@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that three times a combination of fifth-level error terms plus 100/ϖ is bounded by
-the sixth-level error term, assuming ϖ is at least the main scale T.
+Shows `3 * (4 * lowDigitSum sc 5 + 20 * lowDigitSum sc 5 + 100 / ϖ) ≤
+lowDigitSum sc 6` under admissibility of `sc` and `sc.T ≤ ϖ`. Warning:
+`isAdmissible2` carries an archive suffix.
 -/
 
 module
@@ -14,9 +15,9 @@ namespace ZetaTheory.Base.LiftedBox
 
 open ZeroEstimates ZetaTheory.PrimePowerApproximation
 
-theorem error_budget_five_to_six (sc : InfiniteDepthScaling) (hScaled8 : isAdmissible2 sc) (ϖ : ℝ) (hϖ : sc.T ≤ ϖ) :
+theorem error_budget_five_to_six (sc : InfiniteDepthScaling) (hAdmissible : isAdmissible2 sc) (ϖ : ℝ) (hϖ : sc.T ≤ ϖ) :
     3 * (4 * lowDigitSum sc 5 + 20 * lowDigitSum sc 5 + 100 / ϖ) ≤ lowDigitSum sc 6 := by
-  have hTLarge : (10 : ℝ) ^ 5000 ≤ sc.T := hScaled8.1
+  have hTLarge : (10 : ℝ) ^ 5000 ≤ sc.T := hAdmissible.1
   have hTPos : 0 < sc.T := lt_of_lt_of_le (by positivity) hTLarge
   set u : ℝ := sc.T ^ (1 / 729 : ℝ) with hu
   have hu0 : 0 < u := Real.rpow_pos_of_pos hTPos _
