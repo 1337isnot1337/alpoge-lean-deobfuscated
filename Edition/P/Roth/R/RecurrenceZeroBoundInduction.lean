@@ -1,6 +1,8 @@
 /- Reading edition
-Proves monotonicity of the torsion bound and establishes the recurrence zero bound by
-induction on the recurrence length, reducing via a vanishing last coefficient.
+Proves monotonicity of torsionBound2 and establishes
+SkolemPeriodicZeroBoundReduction by induction on the recurrence length: a
+vanishing last coefficient is reduced to the shorter recurrence via the assumed
+shift identity, and the nonvanishing case is the assumed input.
 -/
 
 module
