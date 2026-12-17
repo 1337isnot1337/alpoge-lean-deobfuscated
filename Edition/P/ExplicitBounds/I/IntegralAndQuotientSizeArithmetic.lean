@@ -1,6 +1,10 @@
 /- Reading edition
-Derives explicit size bounds for integral elements and their quotients under arithmetic
-operations, powers, finite sums, finite products and multiplication by integer units.
+Proves HasEvaluationBound bounds in IntegralClosureRing s (zero, one, natural and
+integer casts, and intPolyEmbed; and, under IntegralSizeClosure, monotonicity,
+negation, addition, multiplication, powers and finite sums) and HasSmallQuotient
+bounds in a FiniteSubfield s (zero, one and integer casts; and, mostly under
+IntegralSizeClosure, monotonicity, negation, multiplication, addition, inverse,
+finite sums, finite products, powers and integer-unit scaling).
 -/
 
 import P.ExplicitBounds.I.IntegralClosureSizeFramework
@@ -110,48 +114,48 @@ variable (hH : IntegralSizeClosure) (hX : 2 ≤ X)
 include hH hX
 
 theorem fraction_bound_mono {a b : ℕ} {f : K} (h : HasSmallQuotient X a f) (hab : a ≤ b) : HasSmallQuotient X b f :=
-  let ⟨y, z, hy, hz, hYBound20, hZBound6, hZNonneg3, he⟩ := h
-  ⟨y, z, hy, hz, evaluation_bound_mono hH hX hYBound20 hab, evaluation_bound_mono hH hX hZBound6 hab, hZNonneg3, he⟩
+  let ⟨y, z, hy, hz, hYBound, hZBound, hZNeZero, he⟩ := h
+  ⟨y, z, hy, hz, evaluation_bound_mono hH hX hYBound hab, evaluation_bound_mono hH hX hZBound hab, hZNeZero, he⟩
 
 theorem fraction_bound_neg {b : ℕ} {f : K} (h : HasSmallQuotient X b f) : HasSmallQuotient X b (-f) := by
-  obtain ⟨y, z, hy, hz, hYBound20, hZBound6, hZNonneg3, he⟩ := h
-  refine ⟨-y, z, by simpa using K.neg_mem hy, hz, evaluation_bound_neg hH hX hYBound20, hZBound6, hZNonneg3, ?_⟩
+  obtain ⟨y, z, hy, hz, hYBound, hZBound, hZNeZero, he⟩ := h
+  refine ⟨-y, z, by simpa using K.neg_mem hy, hz, evaluation_bound_neg hH hX hYBound, hZBound, hZNeZero, ?_⟩
   push_cast
   linear_combination -he
 
 theorem fraction_bound_mul {a c : ℕ} {f g : K} (h : HasSmallQuotient X a f) (h' : HasSmallQuotient X c g) :
     HasSmallQuotient X (a + c) (f * g) := by
-  obtain ⟨y, z, hy, hz, hYBound20, hZBound6, hZNonneg3, he⟩ := h
-  obtain ⟨y', z', hy', hz', hYPrimeBound2, hZPrimeBound2, hZPrimeNeZero, hOneLeE4⟩ := h'
+  obtain ⟨y, z, hy, hz, hYBound, hZBound, hZNeZero, he⟩ := h
+  obtain ⟨y', z', hy', hz', hYPrimeBound, hZPrimeBound, hZPrimeNeZero, hePrime⟩ := h'
   refine ⟨y * y', z * z', by simpa using K.mul_mem hy hy', by simpa using K.mul_mem hz hz',
-    evaluation_bound_mul hH hX hYBound20 hYPrimeBound2, evaluation_bound_mul hH hX hZBound6 hZPrimeBound2,
-        mul_ne_zero hZNonneg3 hZPrimeNeZero, ?_⟩
+    evaluation_bound_mul hH hX hYBound hYPrimeBound, evaluation_bound_mul hH hX hZBound hZPrimeBound,
+        mul_ne_zero hZNeZero hZPrimeNeZero, ?_⟩
   push_cast
-  linear_combination ((g : FracClosure s) * z') * he + (y : FracClosure s) * hOneLeE4
+  linear_combination ((g : FracClosure s) * z') * he + (y : FracClosure s) * hePrime
 
 theorem has_small_quotient_add {a c : ℕ} {f g : K} (h : HasSmallQuotient X a f) (h' : HasSmallQuotient X c g) :
     HasSmallQuotient X (a + c + 1) (f + g) := by
-  obtain ⟨y, z, hy, hz, hYBound20, hZBound6, hZNonneg3, he⟩ := h
-  obtain ⟨y', z', hy', hz', hYPrimeBound2, hZPrimeBound2, hZPrimeNeZero, hOneLeE4⟩ := h'
-  have hnum := evaluation_bound_add hH hX (evaluation_bound_mul hH hX hYBound20 hZPrimeBound2)
-      (evaluation_bound_mul hH hX hZBound6 hYPrimeBound2)
+  obtain ⟨y, z, hy, hz, hYBound, hZBound, hZNeZero, he⟩ := h
+  obtain ⟨y', z', hy', hz', hYPrimeBound, hZPrimeBound, hZPrimeNeZero, hePrime⟩ := h'
+  have hnum := evaluation_bound_add hH hX (evaluation_bound_mul hH hX hYBound hZPrimeBound)
+      (evaluation_bound_mul hH hX hZBound hYPrimeBound)
   rw [max_self] at hnum
   refine ⟨y * z' + z * y', z * z', by simpa using K.add_mem (K.mul_mem hy hz') (K.mul_mem hz hy'),
-    by simpa using K.mul_mem hz hz', hnum, evaluation_bound_mono hH hX (evaluation_bound_mul hH hX hZBound6 hZPrimeBound2) (by omega),
-    mul_ne_zero hZNonneg3 hZPrimeNeZero, ?_⟩
+    by simpa using K.mul_mem hz hz', hnum, evaluation_bound_mono hH hX (evaluation_bound_mul hH hX hZBound hZPrimeBound) (by omega),
+    mul_ne_zero hZNeZero hZPrimeNeZero, ?_⟩
   push_cast
-  linear_combination (z' : FracClosure s) * he + (z : FracClosure s) * hOneLeE4
+  linear_combination (z' : FracClosure s) * he + (z : FracClosure s) * hePrime
 
 omit hH in
 theorem has_small_quotient_inv {b : ℕ} {f : K} (h : HasSmallQuotient X b f) : HasSmallQuotient X b f⁻¹ := by
   obtain rfl | hf := eq_or_ne f 0
   · simpa using has_small_quotient_zero hX b
-  obtain ⟨y, z, hy, hz, hYBound20, hZBound6, hZNonneg3, he⟩ := h
+  obtain ⟨y, z, hy, hz, hYBound, hZBound, hZNeZero, he⟩ := h
   have hf' : (f : FracClosure s) ≠ 0 := by simpa using hf
   have hy0 : y ≠ 0 := by
     rintro rfl
-    simp [hf, hZNonneg3] at he
-  refine ⟨z, y, hz, hy, hZBound6, hYBound20, hy0, ?_⟩
+    simp [hf, hZNeZero] at he
+  refine ⟨z, y, hz, hy, hZBound, hYBound, hy0, ?_⟩
   rw [← he, IntermediateField.coe_inv, inv_mul_cancel_left₀ hf']
 
 theorem has_small_quotient_sum {ι : Type*} (t : Finset ι) (g : ι → K) {a : ℕ} (h : ∀ i ∈ t, HasSmallQuotient X a (g i)) :
