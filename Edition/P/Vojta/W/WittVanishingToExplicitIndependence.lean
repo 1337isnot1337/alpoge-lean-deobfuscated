@@ -1,6 +1,8 @@
 /- Reading edition
-Combines Witt vanishing, algebraic estimates and a small determinant basis to establish
-explicit independence, bounding the accumulated parameters by a single power.
+From assumed wide, algebra, short basis and bound inputs, chooses an explicit radius and bounds the
+accumulated parameters by a single power, then applies the imported explicit independence statement.
+The local names hShortLe2 and hGammaSumLe each carry two meanings: a defining equation and an
+inequality. The namespace name FourPointHypotheses involves no four points.
 -/
 
 import P.Vojta.N.NumberFieldVanishingAssembly
@@ -35,14 +37,14 @@ private theorem mul_le_pow_add2 {y i j x z : ℕ} (hx : x ≤ y ^ i) (hz : z ≤
   rw [pow_add]
   exact Nat.mul_le_mul hx hz
 
-private theorem pow_le_pow_mul_of_le_pow4 {y i x : ℕ} (hx : x ≤ y ^ i) (c : ℕ) : x ^ c ≤ y ^ (i * c) := by
+private theorem pow_le_pow_mul_of_le_pow {y i x : ℕ} (hx : x ≤ y ^ i) (c : ℕ) : x ^ c ≤ y ^ (i * c) := by
   rw [pow_mul]
   exact Nat.pow_le_pow_left hx c
 
 private theorem le_pow_self_of_two_le {y : ℕ} (hy : 2 ≤ y) (x : ℕ) : x ≤ y ^ x :=
   (Nat.lt_pow_self (by omega)).le
 
-private theorem le_pow_of_le_pow_of_exponent_le2 {y i j x : ℕ} (hy : 1 ≤ y) (hx : x ≤ y ^ i) (h : i ≤ j) :
+private theorem le_pow_of_le_pow_of_exponent_le {y i j x : ℕ} (hy : 1 ≤ y) (hx : x ≤ y ^ i) (h : i ≤ j) :
     x ≤ y ^ j :=
   hx.trans (Nat.pow_le_pow_right hy h)
 
@@ -55,24 +57,24 @@ private theorem le_growth_of_le_pow {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFu
   hx.trans ((Nat.pow_le_pow_left (by omega) c).trans
     ((Nat.pow_le_pow_right (by omega) hc).trans (hG.2 Z)))
 
-private theorem lt_growth3 {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (x : ℕ) : x < G x :=
+private theorem lt_growth {a : ℕ} {G : ℕ → ℕ} (hG : IsGrowthFunction a G) (x : ℕ) : x < G x :=
   le_growth_of_le_pow hG (x := x + 1) (c := 1) (by rw [pow_one]; omega) (Nat.one_le_pow _ _ (by omega))
 
-private theorem independence_complexity_le_pow {a z d k b a' κ E m widthBound4 c₀ N₂ Gg growthSum growthX W₀ degreeBound10 T A S₀ M : ℕ}
+private theorem independence_complexity_le_pow {a z d k b a' κ E m widthBound c₀ N₂ Gg growthSum growthX W₀ degreeBound T A S₀ M : ℕ}
     (hz : 100 ≤ z) (hd : d ≤ z) (hk : k ≤ z) (hb : b ≤ z) (ha' : a' ≤ z) (hκ : κ ≤ z) (hE : E ≤ z)
-    (hm : m ≤ z) (hShortLe2 : widthBound4 ≤ z) (hc₀ : c₀ ≤ z) (hN₂ : N₂ ≤ z) (hGgLe : Gg ≤ z) (hGrowthSumLe : growthSum ≤ z)
-    (hGX : growthX ≤ z) (hMonic10 : W₀ = κ * k + widthBound4 + 2) (hStepEq12 : degreeBound10 = Gg * (k + 1) + 2 * d)
-    (hT : T = k + b * k + (d + 1 + E) * degreeBound10 + 2 * W₀) (hA : A = c₀ * T + 1 + a' * W₀ + d * a' * W₀)
+    (hm : m ≤ z) (hShortLe2 : widthBound ≤ z) (hc₀ : c₀ ≤ z) (hN₂ : N₂ ≤ z) (hGgLe : Gg ≤ z) (hGrowthSumLe : growthSum ≤ z)
+    (hGX : growthX ≤ z) (hWZeroEq : W₀ = κ * k + widthBound + 2) (hDegreeBoundEq : degreeBound = Gg * (k + 1) + 2 * d)
+    (hT : T = k + b * k + (d + 1 + E) * degreeBound + 2 * W₀) (hA : A = c₀ * T + 1 + a' * W₀ + d * a' * W₀)
     (hSZeroEq : S₀ = 4 * d * A * (4 * W₀ * d + 1) ^ a)
     (hM : M = (S₀ + d + 2) * growthSum + (k + 2 + T) + (S₀ + d + 2) + N₂ +
-      (k + d * (2 * degreeBound10 + W₀ + m * W₀ + 1) + m * m)) :
-    4 + 1 + (widthBound4 + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1 + (M + 3) * growthX) + 3 ≤
+      (k + d * (2 * degreeBound + W₀ + m * W₀ + 1) + m * m)) :
+    4 + 1 + (widthBound + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1 + (M + 3) * growthX) + 3 ≤
       (z + 2) ^ (32 + 10 * a) := by
   have hy : 2 ≤ z + 2 := by omega
   have hy1 : 1 ≤ z + 2 := by omega
   have hLePowOne : ∀ x, x ≤ z + 2 → x ≤ (z + 2) ^ 1 := fun x h => by rw [pow_one]; exact h
   have up : ∀ {x i : ℕ}, x ≤ (z + 2) ^ i → ∀ j, i ≤ j → x ≤ (z + 2) ^ j :=
-    fun h j hij => le_pow_of_le_pow_of_exponent_le2 hy1 h hij
+    fun h j hij => le_pow_of_le_pow_of_exponent_le hy1 h hij
   have hGrowthD := hLePowOne d (by omega)
   have hGrowthK := hLePowOne k (by omega)
   have hGrowthKSucc := hLePowOne (k + 1) (by omega)
@@ -81,7 +83,7 @@ private theorem independence_complexity_le_pow {a z d k b a' κ E m widthBound4 
   have hGrowthKappa := hLePowOne κ (by omega)
   have hGrowthE := hLePowOne E (by omega)
   have hGrowthM := hLePowOne m (by omega)
-  have hGrowthSmul := hLePowOne widthBound4 (by omega)
+  have hGrowthWidth := hLePowOne widthBound (by omega)
   have hGrowthCZero := hLePowOne c₀ (by omega)
   have hGrowthNTwo := hLePowOne N₂ (by omega)
   have hGrowthGg := hLePowOne Gg (by omega)
@@ -93,13 +95,13 @@ private theorem independence_complexity_le_pow {a z d k b a' κ E m widthBound4 
   have hGrowthOne := hLePowOne 1 (by omega)
   have hW : W₀ ≤ (z + 2) ^ 5 := by
     have h1 := up (mul_le_pow_add2 hGrowthKappa hGrowthK) 2 (by norm_num)
-    have h2 := up hGrowthSmul 2 (by norm_num)
+    have h2 := up hGrowthWidth 2 (by norm_num)
     have h3 := up hGrowthTwo 2 (by norm_num)
-    exact le_pow_of_le_eight_mul_pow hy 2 (by omega) (by rw [hMonic10]; linarith)
-  have hP : degreeBound10 ≤ (z + 2) ^ 5 := by
+    exact le_pow_of_le_eight_mul_pow hy 2 (by omega) (by rw [hWZeroEq]; linarith)
+  have hP : degreeBound ≤ (z + 2) ^ 5 := by
     have h1 := up (mul_le_pow_add2 hGrowthGg hGrowthKSucc) 2 (by norm_num)
     have h2 := up (mul_le_pow_add2 hGrowthTwo hGrowthD) 2 (by norm_num)
-    exact le_pow_of_le_eight_mul_pow hy 2 (by omega) (by rw [hStepEq12]; linarith)
+    exact le_pow_of_le_eight_mul_pow hy 2 (by omega) (by rw [hDegreeBoundEq]; linarith)
   have hD1 : d + 1 + E ≤ (z + 2) ^ 4 := le_pow_of_le_eight_mul_pow hy 1 (by omega) (by linarith)
   have hTLePow : T ≤ (z + 2) ^ 12 := by
     have h1 := up hGrowthK 9 (by norm_num)
@@ -119,7 +121,7 @@ private theorem independence_complexity_le_pow {a z d k b a' κ E m widthBound4 
     exact le_pow_of_le_eight_mul_pow hy 7 (by omega) (by linarith)
   have hSZeroLePow : S₀ ≤ (z + 2) ^ (18 + 10 * a) := by
     rw [hSZeroEq]
-    exact up (mul_le_pow_add2 (mul_le_pow_add2 (mul_le_pow_add2 hGrowthFour hGrowthD) hALePow) (pow_le_pow_mul_of_le_pow4 hV a))
+    exact up (mul_le_pow_add2 (mul_le_pow_add2 (mul_le_pow_add2 hGrowthFour hGrowthD) hALePow) (pow_le_pow_mul_of_le_pow hV a))
       _ (by omega)
   have hSZeroAddDLePow : S₀ + d + 2 ≤ (z + 2) ^ (21 + 10 * a) := by
     have h2 := up hGrowthD (18 + 10 * a) (by omega)
@@ -129,8 +131,8 @@ private theorem independence_complexity_le_pow {a z d k b a' κ E m widthBound4 
     have h1 := up hGrowthK 12 (by norm_num)
     have h2 := up hGrowthTwo 12 (by norm_num)
     exact le_pow_of_le_eight_mul_pow hy 12 (by omega) (by linarith)
-  have hKSumLePow : k + d * (2 * degreeBound10 + W₀ + m * W₀ + 1) + m * m ≤ (z + 2) ^ 16 := by
-    have hWSumLePow : 2 * degreeBound10 + W₀ + m * W₀ + 1 ≤ (z + 2) ^ 9 := by
+  have hKSumLePow : k + d * (2 * degreeBound + W₀ + m * W₀ + 1) + m * m ≤ (z + 2) ^ 16 := by
+    have hWSumLePow : 2 * degreeBound + W₀ + m * W₀ + 1 ≤ (z + 2) ^ 9 := by
       have h1 := up (mul_le_pow_add2 hGrowthTwo hP) 6 (by norm_num)
       have h2 := up hW 6 (by norm_num)
       have h3 := up (mul_le_pow_add2 hGrowthM hW) 6 (by norm_num)
@@ -153,8 +155,8 @@ private theorem independence_complexity_le_pow {a z d k b a' κ E m widthBound4 
   have h1 := up (mul_le_pow_add2 hM3 hGrowthOther) (29 + 10 * a) (by omega)
   have h2 := up hGrowthFour (29 + 10 * a) (by omega)
   have h3 := up hGrowthOne (29 + 10 * a) (by omega)
-  have h4 := up (hLePowOne (widthBound4 + 1) (by omega)) (29 + 10 * a) (by omega)
-  have h5 := up (mul_le_pow_add2 (mul_le_pow_add2 hGrowthEight hGrowthE) (pow_le_pow_mul_of_le_pow4 hGrowthD 2))
+  have h4 := up (hLePowOne (widthBound + 1) (by omega)) (29 + 10 * a) (by omega)
+  have h5 := up (mul_le_pow_add2 (mul_le_pow_add2 hGrowthEight hGrowthE) (pow_le_pow_mul_of_le_pow hGrowthD 2))
     (29 + 10 * a) (by omega)
   have h6 := up (hLePowOne (N₂ + 1) (by omega)) (29 + 10 * a) (by omega)
   have h7 := up (hLePowOne 3 (by omega)) (29 + 10 * a) (by omega)
@@ -167,14 +169,14 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
     r₁ hSigmaEq hn hsize hden hnum hr₁
   classical
   have hF : IsGrowthFunction a G := hMono.1
-  have hlt : ∀ x, x < G x := lt_growth3 hF
+  have hlt : ∀ x, x < G x := lt_growth hF
   have hmono : Monotone G := hF.1
   have hg1 : 1 ≤ g := by omega
-  set r : ℝ := min r₁ 1 with hrEq2
+  set r : ℝ := min r₁ 1 with hrEq
   have hQNonneg : (0 : ℝ) ≤ Q := Nat.cast_nonneg Q
   have hr : 1 ≤ ((Q + 1 : ℕ) : ℝ) * r := by
     push_cast
-    rcases min_cases r₁ 1 with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [hrEq2, h] <;> linarith
+    rcases min_cases r₁ 1 with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [hrEq, h] <;> linarith
   have hr1 : r ≤ 1 := min_le_right _ _
   have hr0 : 0 < r := lt_of_not_ge fun h => by
     have := mul_le_mul_of_nonneg_left h (Nat.cast_nonneg (Q + 1) : (0 : ℝ) ≤ ((Q + 1 : ℕ) : ℝ))
@@ -186,19 +188,19 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
   set c₀ := (algebra d g n k b a' κ E hn).choose with hc₀
   have hCZeroLeG : c₀ ≤ G (d + g + n + k + b + a' + κ + E) :=
     (algebra d g n k b a' κ E hn).choose_spec.1
-  set widthBound4 : ℕ := G (d + m) with hShortLe2
-  have hChooseLe : (short d (HomogeneousIndex σ κ)).choose ≤ widthBound4 :=
+  set widthBound : ℕ := G (d + m) with hShortLe2
+  have hChooseLe : (short d (HomogeneousIndex σ κ)).choose ≤ widthBound :=
     (short d (HomogeneousIndex σ κ)).choose_spec.1
   set N₂ : ℕ := G (g + 1) with hN₂
-  set W₀ : ℕ := κ * k + widthBound4 + 2 with hMonic10
-  set degreeBound10 : ℕ := G g * (k + 1) + 2 * d with hStepEq12
-  set T : ℕ := k + b * k + (d + 1 + E) * degreeBound10 + 2 * W₀ with hT
+  set W₀ : ℕ := κ * k + widthBound + 2 with hWZeroEq
+  set degreeBound : ℕ := G g * (k + 1) + 2 * d with hDegreeBoundEq
+  set T : ℕ := k + b * k + (d + 1 + E) * degreeBound + 2 * W₀ with hT
   set A : ℕ := c₀ * T + 1 + a' * W₀ + d * a' * W₀ with hA
   set Γ : ℕ → ℕ := fun j => 4 * A * (Q + 1) * (4 * W₀ * d * (Q + 1) + 1) ^ j with hΓ
   have hGammaGrowth : ∀ j, (A : ℝ) + W₀ * d * ∑ i ∈ Finset.range j, (Γ i : ℝ) ≤ r / 4 * Γ j :=
     geometric_sum_growth_bound A W₀ d (Q + 1) hr
   set gammaSum : ℕ := ∑ j ∈ Finset.range d, Γ j with hGammaSumLe
-  set K₁ : ℕ := k + d * (2 * degreeBound10 + W₀ + m * W₀ + m.factorial) with hK₁
+  set K₁ : ℕ := k + d * (2 * degreeBound + W₀ + m * W₀ + m.factorial) with hK₁
   set k₀ : ℕ := G (d + g + n + k + b + a' + κ + E + gammaSum) with hk₀
   set k' : ℕ := k₀ + k + 2 + T + gammaSum + N₂ + K₁ with hk'
   have hkPos : 0 < k' := by omega
@@ -209,7 +211,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
   set X : ℕ := d + Fintype.card (AuxiliaryRelationVar α β (HomogeneousIndex σ κ)) +
     Fintype.card (β ⊕ Bool ⊕ (HomogeneousIndex σ κ) × (HomogeneousIndex σ κ)) + n +
     (d + 1) with hX
-  set R : ℕ := 4 * (Q + 1) * (widthBound4 + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1) * (k' + 2) ^ G X with hR
+  set R : ℕ := 4 * (Q + 1) * (widthBound + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1) * (k' + 2) ^ G X with hR
   have hRLeGPow : R ≤ (Q + 2) ^ G' g := by
     have hsq : 20 * a + 100 ≤ (a + 10) ^ 2 := by nlinarith only [Nat.zero_le (a * a)]
     have hLeASq : ∀ c, c ≤ 20 * a + 100 → c ≤ (a + 10) ^ 2 := fun c hc => hc.trans hsq
@@ -226,7 +228,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
         (hLeASq _ (by omega))
     have hy0 : d + g + n + k + b + a' + κ + E ≤ G g :=
       le_growth_of_le_pow hF (c := 2) (by nlinarith only [hsize, Nat.zero_le (g * g)]) (hLeASq _ (by omega))
-    have hSmulLeGG : widthBound4 ≤ G (G g) := hmono hdm
+    have hWidthLeGG : widthBound ≤ G (G g) := hmono hdm
     have hCZeroLeGG : c₀ ≤ G (G g) := hCZeroLeG.trans (hmono hy0)
     have hGrowthSumLe : G (d + g + n + k + b + a' + κ + E) ≤ G (G g) := hmono hy0
     have hNTwoLeGG : N₂ ≤ G (G g) :=
@@ -248,13 +250,13 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
       (hLeASq _ (by omega))
     obtain ⟨S₀, hSZeroEq⟩ : ∃ S, S = 4 * d * A * (4 * W₀ * d + 1) ^ a := ⟨_, rfl⟩
     obtain ⟨M, hM⟩ : ∃ M, M = (S₀ + d + 2) * G (d + g + n + k + b + a' + κ + E) + (k + 2 + T) +
-        (S₀ + d + 2) + N₂ + (k + d * (2 * degreeBound10 + W₀ + m * W₀ + 1) + m * m) := ⟨_, rfl⟩
-    obtain ⟨e₃, hEThreeEq⟩ : ∃ e, e = 4 + 1 + (widthBound4 + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1 + (M + 3) * G X) :=
+        (S₀ + d + 2) + N₂ + (k + d * (2 * degreeBound + W₀ + m * W₀ + 1) + m * m) := ⟨_, rfl⟩
+    obtain ⟨e₃, hEThreeEq⟩ : ∃ e, e = 4 + 1 + (widthBound + 1) + (8 * E * d ^ 2 + 1) + (N₂ + 1 + (M + 3) * G X) :=
       ⟨_, rfl⟩
     have hEThreeAddLePow : e₃ + 3 ≤ (z + 2) ^ (32 + 10 * a) := by
       rw [hEThreeEq]
       exact independence_complexity_le_pow hHundredLeZ (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hGX hMonic10 hStepEq12 hT hA hSZeroEq hM
+        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hGX hWZeroEq hDegreeBoundEq hT hA hSZeroEq hM
     have hGZLeGPrime : G z ≤ G' g :=
       (Function.monotone_iterate_of_id_le (fun x => (hlt x).le) (by norm_num : 4 ≤ 9) g).trans
         (hMono.2 g)
@@ -283,42 +285,42 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
             rw [Finset.sum_const, Finset.card_range, smul_eq_mul, hSZeroEq]
             ring
     have he₁ : gammaSum + 2 ≤ (Q + 2) ^ (S₀ + d + 2) := by
-      have h1 := hGammaSumLe.trans (mul_le_pow_add2 (le_pow_self_of_two_le hB S₀) (pow_le_pow_mul_of_le_pow4 hQSuccLePowOne (d + 1)))
+      have h1 := hGammaSumLe.trans (mul_le_pow_add2 (le_pow_self_of_two_le hB S₀) (pow_le_pow_mul_of_le_pow hQSuccLePowOne (d + 1)))
       have h2 : 2 ≤ (Q + 2) ^ 1 := by rw [pow_one]; omega
-      exact le_pow_of_le_pow_of_exponent_le2 hB1 (add_le_pow_max_add_one hB h1 h2) (by omega)
+      exact le_pow_of_le_pow_of_exponent_le hB1 (add_le_pow_max_add_one hB h1 h2) (by omega)
     have hk₀ : k₀ ≤ (Q + 2) ^ ((S₀ + d + 2) * G (d + g + n + k + b + a' + κ + E)) := by
       rw [pow_mul]
       exact (hLt (d + g + n + k + b + a' + κ + E) gammaSum).trans (Nat.pow_le_pow_left he₁ _)
-    have hK : K₁ ≤ (Q + 2) ^ (k + d * (2 * degreeBound10 + W₀ + m * W₀ + 1) + m * m) := by
+    have hK : K₁ ≤ (Q + 2) ^ (k + d * (2 * degreeBound + W₀ + m * W₀ + 1) + m * m) := by
       have hf : 1 ≤ m.factorial := Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero m)
-      have h1 : K₁ ≤ (k + d * (2 * degreeBound10 + W₀ + m * W₀ + 1)) * m.factorial := by
+      have h1 : K₁ ≤ (k + d * (2 * degreeBound + W₀ + m * W₀ + 1)) * m.factorial := by
         have h2 := Nat.mul_le_mul_left k hf
-        have h3 := Nat.mul_le_mul_left (d * (2 * degreeBound10 + W₀ + m * W₀)) hf
+        have h3 := Nat.mul_le_mul_left (d * (2 * degreeBound + W₀ + m * W₀)) hf
         rw [hK₁]
         nlinarith only [h2, h3]
       exact h1.trans (mul_le_pow_add2 (le_pow_self_of_two_le hB _) (factorial_le_pow_sq hB m))
     have hKPrimeAddLePow : k' + 2 ≤ (Q + 2) ^ (M + 3) := by
       have hM2 : S₀ + d + 2 ≤ M := by rw [hM]; omega
-      have h1 := le_pow_of_le_pow_of_exponent_le2 (j := M) hB1 hk₀ (by rw [hM]; omega)
-      have h2 := le_pow_of_le_pow_of_exponent_le2 (j := M) hB1 (le_pow_self_of_two_le hB (k + 2 + T)) (by rw [hM]; omega)
-      have h3 := le_pow_of_le_pow_of_exponent_le2 hB1 he₁ hM2
-      have h4 := le_pow_of_le_pow_of_exponent_le2 (j := M) hB1 (le_pow_self_of_two_le hB N₂) (by rw [hM]; omega)
-      have h5 := le_pow_of_le_pow_of_exponent_le2 (j := M) hB1 hK (by rw [hM]; omega)
-      have h6 := le_pow_of_le_pow_of_exponent_le2 (j := M) hB1 (show 2 ≤ (Q + 2) ^ 1 by rw [pow_one]; omega) (by omega)
+      have h1 := le_pow_of_le_pow_of_exponent_le (j := M) hB1 hk₀ (by rw [hM]; omega)
+      have h2 := le_pow_of_le_pow_of_exponent_le (j := M) hB1 (le_pow_self_of_two_le hB (k + 2 + T)) (by rw [hM]; omega)
+      have h3 := le_pow_of_le_pow_of_exponent_le hB1 he₁ hM2
+      have h4 := le_pow_of_le_pow_of_exponent_le (j := M) hB1 (le_pow_self_of_two_le hB N₂) (by rw [hM]; omega)
+      have h5 := le_pow_of_le_pow_of_exponent_le (j := M) hB1 hK (by rw [hM]; omega)
+      have h6 := le_pow_of_le_pow_of_exponent_le (j := M) hB1 (show 2 ≤ (Q + 2) ^ 1 by rw [pow_one]; omega) (by omega)
       exact le_pow_of_le_eight_mul_pow hB M le_rfl (by rw [hk']; linarith only [h1, h2, h3, h4, h5, h6])
     have hRLeEThreePow : R ≤ (Q + 2) ^ (e₃ + 3) := by
-      have h1 := le_pow_of_le_pow_of_exponent_le2 (j := e₃) hB1 (mul_le_pow_add2 (mul_le_pow_add2 (le_pow_self_of_two_le hB 4) hQSuccLePowOne)
-        (le_pow_self_of_two_le hB (widthBound4 + 1))) (by rw [hEThreeEq]; omega)
-      have h2 := le_pow_of_le_pow_of_exponent_le2 (j := e₃) hB1 (le_pow_self_of_two_le hB (8 * E * d ^ 2 + 1))
+      have h1 := le_pow_of_le_pow_of_exponent_le (j := e₃) hB1 (mul_le_pow_add2 (mul_le_pow_add2 (le_pow_self_of_two_le hB 4) hQSuccLePowOne)
+        (le_pow_self_of_two_le hB (widthBound + 1))) (by rw [hEThreeEq]; omega)
+      have h2 := le_pow_of_le_pow_of_exponent_le (j := e₃) hB1 (le_pow_self_of_two_le hB (8 * E * d ^ 2 + 1))
         (by rw [hEThreeEq]; omega)
-      have h3 := le_pow_of_le_pow_of_exponent_le2 (j := e₃) hB1 (mul_le_pow_add2 (le_pow_self_of_two_le hB (N₂ + 1))
-        (pow_le_pow_mul_of_le_pow4 hKPrimeAddLePow (G X))) (by rw [hEThreeEq]; omega)
+      have h3 := le_pow_of_le_pow_of_exponent_le (j := e₃) hB1 (mul_le_pow_add2 (le_pow_self_of_two_le hB (N₂ + 1))
+        (pow_le_pow_mul_of_le_pow hKPrimeAddLePow (G X))) (by rw [hEThreeEq]; omega)
       exact le_pow_of_le_eight_mul_pow hB e₃ le_rfl ((Nat.add_le_add (Nat.add_le_add h1 h2) h3).trans
         (by linarith only [Nat.zero_le ((Q + 2) ^ e₃)]))
     exact hRLeEThreePow.trans (Nat.pow_le_pow_right hB1 hfin)
   have hRNatPos : 0 < R := by rw [hR]; positivity
   have hRRealPos : (0 : ℝ) < R := Nat.cast_pos.mpr hRNatPos
-  have hRRealEq : (R : ℝ) = 4 * (Q + 1) * (widthBound4 + 1) + (8 * E * d ^ 2 + 1) +
+  have hRRealEq : (R : ℝ) = 4 * (Q + 1) * (widthBound + 1) + (8 * E * d ^ 2 + 1) +
       (N₂ + 1) * ((k' : ℝ) + 2) ^ G X := by
     rw [hR]
     push_cast
@@ -327,19 +329,19 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
   have hRhoPrimePos : 0 < ρ' := pos_of_mul_pos_right (one_pos.trans_le hWideSpec) (pow_nonneg hKPrimeAddNonneg _)
   set ρ : ℝ := 1 / R with hρ
   have hRhoPos : 0 < ρ := by rw [hρ]; exact one_div_pos.mpr hRRealPos
-  have hR₁ : (0 : ℝ) ≤ 4 * (Q + 1) * (widthBound4 + 1) := by positivity
+  have hR₁ : (0 : ℝ) ≤ 4 * (Q + 1) * (widthBound + 1) := by positivity
   have hR₂ : (0 : ℝ) ≤ 8 * E * d ^ 2 := by positivity
   have hNTwoMulPowNonneg : (0 : ℝ) ≤ (N₂ + 1) * ((k' : ℝ) + 2) ^ G X :=
     mul_nonneg (by have := Nat.cast_nonneg (α := ℝ) N₂; linarith) (pow_nonneg hKPrimeAddNonneg _)
   have hRhoLeOne : ρ ≤ 1 := by
     rw [hρ, div_le_one hRRealPos, hRRealEq]
     linarith
-  have hRhoLeRDiv : ρ ≤ r / (4 * (widthBound4 + 1)) := by
+  have hRhoLeRDiv : ρ ≤ r / (4 * (widthBound + 1)) := by
     rw [hρ, div_le_div_iff₀ hRRealPos (by positivity), one_mul]
-    have hQMulLeR : (4 * (Q + 1) * (widthBound4 + 1) : ℝ) ≤ R := by rw [hRRealEq]; linarith
-    have h1 : r * (4 * (Q + 1) * (widthBound4 + 1)) ≤ r * R := mul_le_mul_of_nonneg_left hQMulLeR hr0.le
+    have hQMulLeR : (4 * (Q + 1) * (widthBound + 1) : ℝ) ≤ R := by rw [hRRealEq]; linarith
+    have h1 : r * (4 * (Q + 1) * (widthBound + 1)) ≤ r * R := mul_le_mul_of_nonneg_left hQMulLeR hr0.le
     have h2 : (1 : ℝ) ≤ (Q + 1) * r := by exact_mod_cast hr
-    have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 4 * (widthBound4 + 1))
+    have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 4 * (widthBound + 1))
     linarith
   have hRhoLeInv : ρ ≤ 1 / (8 * E * d ^ 2 + 1) := by
     rw [hρ]
@@ -354,7 +356,7 @@ theorem vanishing_to_explicit_independence : WeightedHomogeneousRelationReductio
     linarith
   refine ⟨ρ, ?_, explicit_independence_of_witt_bounds (hIndependent2 period_height_bounds exists_ideal_element_place_upper_bound) hlt wide algebra
     short bound den num e u hn hg1 (by omega) (by omega) hden hnum hr0 hr1 (min_le_left _ _) hChooseLe
-    hMonic10 hStepEq12 hT hA hGammaGrowth hK₁ le_rfl hkPos hRhoPos hRhoLeOne hRhoLeRDiv hRhoLeInv hRhoLeRhoPrimeDiv⟩
+    hWZeroEq hDegreeBoundEq hT hA hGammaGrowth hK₁ le_rfl hkPos hRhoPos hRhoLeOne hRhoLeRDiv hRhoLeInv hRhoLeRhoPrimeDiv⟩
   rw [hρ, mul_one_div, le_div_iff₀ hRRealPos, one_mul]
   exact_mod_cast hRLeGPow
 
