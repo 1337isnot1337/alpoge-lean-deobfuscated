@@ -1,6 +1,15 @@
 /- Reading edition
-States the filter lift property with constants C ≥ 8 and c ≥ 2 and derives it from the
-filter and band hypotheses.
+`FilterLift` states that there is `c₀` such that for every `ce` with `c₀ ≤ ce`, there are `C` and
+`c` with `8 ≤ C` and `2 ≤ c` for which the stated `ScaleConditions2`, `GridParameters`, scale, and
+parameter bounds yield a nonempty `𝓔`, injectivity of `gridLiftInt 𝓔 N`, and an entry bound. For
+`R` in the stated range, it also gives `TransferCertificate.ControlledApprox`,
+`TransferCertificate.AsympMonotone`, and the `Le (residualShiftAct (𝓔 := 𝓔) (N₁ := N₁))` bound.
+`filterLift_of_hypotheses` derives `FilterLift` from `FilterStatement` and
+`ZeroEstimates.BandApproximantExists`. Warnings: `hKappaLe2` states `(κ : ℝ) ≤ Θ`, not `κ ≤ 2`.
+`hLogNLe3` states `Real.log N ≤ Θ`. `hOneLe29` states `1 ≤ k`. `threshold_le_half` states `sc.T ≤
+sc.G`, not a bound by one half. `hAtomCount` bounds entries, not a count. `hCongr` produces the
+`TransferCertificate.AsympMonotone` component, not a congruence. `hMatrixDef` states nonemptiness
+of `𝓔`, not a matrix definition.
 -/
 
 module
@@ -47,15 +56,15 @@ def FilterLift : Prop :=
 set_option maxHeartbeats 800000 in
 theorem filterLift_of_hypotheses (hF : FilterStatement) (hH : ZeroEstimates.BandApproximantExists) : FilterLift := by
   obtain ⟨fData, cF, hFs⟩ := hF
-  obtain ⟨specialPoint, hProdEq, hCongr⟩ := Supply.asympMonotone_of_large
+  obtain ⟨asympMonotoneFirstConst, asympMonotoneSecondConst, hCongr⟩ := Supply.asympMonotone_of_large
   obtain ⟨keyConst, rankConst, hrank⟩ := Supply.exists_consts_truncated_span_asymp
   obtain ⟨ConeClosureDefinability, hBoxCompat, stage_bound⟩ := Supply.asympMonotone_with_aux_modulus
   obtain ⟨cN, hmono⟩ := Supply.digitShift_le_two_moduli
   obtain ⟨supportConst, hHSpec4⟩ := Supply.isGoodModulus_of_bounds hH
   obtain ⟨A, hA⟩ : ∃ A : ℕ, A = fData + (keyConst + ConeClosureDefinability) * (fData + 2) + 211 := ⟨_, rfl⟩
-  obtain ⟨C, hC⟩ : ∃ C : ℕ, C = 2 * A + 210 + specialPoint + keyConst + ConeClosureDefinability + fData + 10 := ⟨_, rfl⟩
+  obtain ⟨C, hC⟩ : ∃ C : ℕ, C = 2 * A + 210 + asympMonotoneFirstConst + keyConst + ConeClosureDefinability + fData + 10 := ⟨_, rfl⟩
   obtain ⟨cr, hCrDef⟩ : ∃ cr : ℕ, cr = rankConst + 10 := ⟨_, rfl⟩
-  obtain ⟨K₀, hK₀⟩ : ∃ K₀ : ℕ, K₀ = 1000 * C + cr + cF + hProdEq + hBoxCompat + cN + 20100 := ⟨_, rfl⟩
+  obtain ⟨K₀, hK₀⟩ : ∃ K₀ : ℕ, K₀ = 1000 * C + cr + cF + asympMonotoneSecondConst + hBoxCompat + cN + 20100 := ⟨_, rfl⟩
   obtain ⟨K, hK⟩ : ∃ K : ℕ, K = 2 * K₀ + 2 * cN + 40 + supportConst := ⟨_, rfl⟩
   refine ⟨K, fun ce hce => ?_⟩
   obtain ⟨c₂, hsup⟩ := hHSpec4 ce (by omega)
@@ -141,11 +150,11 @@ theorem filterLift_of_hypotheses (hF : FilterStatement) (hH : ZeroEstimates.Band
   refine ⟨𝓔, hMatrixDef, hinj, hsz', fun R hR1 hRAux => ?_⟩
   have hVarpiMulThetaPowLeR : (ϖ : ℝ) * Θ ^ fData ≤ R :=
     le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeTheta (by omega)) ϖ.2) hR1
-  obtain ⟨boundWitness, hsupp⟩ := hImportedBound R hVarpiMulThetaPowLeR hRAux
+  obtain ⟨hControlledApprox, hsupp⟩ := hImportedBound R hVarpiMulThetaPowLeR hRAux
   have hTPowLeN : ∀ j, j ≤ c → sc.T ^ j ≤ N := fun j hj => (pow_le_pow_right₀ hOneLeT hj).trans hTPowCLeN
   have hMain9 := hCongr C K₀ (by omega) (by omega) (w := w) (𝓔 := 𝓔) (hBalance K₀ (by omega)) hT hε hκ hMLeTheta hKappaLe2 hΘ hThetaLowerAux
     (hThetaPowLeT K₀ (by omega)) hϖ hR1 hRAux hinj hsz' hLogNLe3 (hTPowLeN K₀ (by omega))
-  refine ⟨boundWitness, hMain9, ?_⟩
+  refine ⟨hControlledApprox, hMain9, ?_⟩
   intro N₁ _ hN₁ hN₁' ζ hζ
   obtain ⟨t, ht⟩ : ∃ t : ℕ, t = ⌈sc.T⌉₊ := ⟨_, rfl⟩
   have hTLeCeil : sc.T ≤ t := ht ▸ Nat.le_ceil _
@@ -219,11 +228,11 @@ theorem filterLift_of_hypotheses (hF : FilterStatement) (hH : ZeroEstimates.Band
   have hsq : Supply.IsGoodModulus w sc g i₀ kl logTwoSteps m N₁ :=
     hsup c (by omega) w sc g (hBalance supportConst (by omega)) hDense hG he hT Θ ε i₀ kl logTwoSteps m hΘ hThetaLeT hY hε hEpsLeOne hInvEpsLe hη hCeil hKH hKTwoEqCeil
       hKlEqCeil hmn N₁ hTenDivEpsPowMulTPowLeNOne hLogNOneLeQuarterT
-  have h0 : ∀ cells2 : ∀ α : CoordIndex2 κ m, CellStableFamily w sc Q (windowIndicatorSum g i₀ kl logTwoSteps α), (∀ α, PrimePowerApproximation.CellApproximationBounds (cells2 α)) →
+  have h0 : ∀ cells : ∀ α : CoordIndex2 κ m, CellStableFamily w sc Q (windowIndicatorSum g i₀ kl logTwoSteps α), (∀ α, PrimePowerApproximation.CellApproximationBounds (cells α)) →
       Le (residualShiftAct (𝓔 := 𝓔) (N₁ := Q)) (truncatedSimplexFamily (w := w) 𝓔 N ϖ R)
-        (StructuralData.smul (5 * m : ℝ≥0) (StructuralData.stack fun α => (cells2 α).toStructuralData)) ((fData : ℝ) * (m : ℝ) ^ 2 * √(ε * κ)) :=
-    fun cells2 hSuppArg => hsupp Q hQMulTTenLeN ((hNOneBound fData (by omega) cF m (by omega) le_rfl).trans hNOneLeQ)
-      (fun α Q₀ _ h₁ h₂ => Supply.box_approx_nonempty hKH le_rfl hSupAtQ α Q₀ h₁ h₂) cells2 hSuppArg
+        (StructuralData.smul (5 * m : ℝ≥0) (StructuralData.stack fun α => (cells α).toStructuralData)) ((fData : ℝ) * (m : ℝ) ^ 2 * √(ε * κ)) :=
+    fun cells hCellBounds => hsupp Q hQMulTTenLeN ((hNOneBound fData (by omega) cF m (by omega) le_rfl).trans hNOneLeQ)
+      (fun α Q₀ _ h₁ h₂ => Supply.box_approx_nonempty hKH le_rfl hSupAtQ α Q₀ h₁ h₂) cells hCellBounds
   have hLowDigitSevenBounds := Supply.lowDigitSum_pos_le_one sc 7
   have hbase : 0 ≤ (fData : ℝ) * (m : ℝ) ^ 2 * √(ε * κ) := by positivity
   have hk : ∀ k, k < m → ∀ ζ₂ : ∀ β : CoordIndex2 κ k, CellStableFamily w sc N₁ (windowIndicatorSum g i₀ kl logTwoSteps β), (∀ β, PrimePowerApproximation.CellApproximationBounds (ζ₂ β)) →
