@@ -16,7 +16,7 @@ is discarded immediately with _ (source line 22), so the proof works verbatim at
    ρ.invariants) (w064071, w682963), f equals the chosen witness by entireModel_unique (w685783,
    P.M59052) and analyticOrderAt f s₀ ≠ ⊤ by analyticOrder_ne_top_of_ne_zero (v796581, P.M59052),
    so analyticOrderAt f s₀ = (N V ρ : ℕ∞).
-2. Verify additivity (hProp : isAdditiveRepInvariant N, w081924, w588024, source lines 34–56).
+2. Verify additivity (hAdditive : isAdditiveRepInvariant N, w081924, w588024, source lines 34–56).
    - Equivalence invariance (lines 36–44): for e : ρ.Equiv ρ', trace_and_finrank_of_equiv
      (w020089, P.M71743) equates traces and invariant dimensions, so the chosen entire model for
      ρ is also an entire model for ρ', giving N V ρ = N V' ρ' via hN.
@@ -25,7 +25,7 @@ is discarded immediately with _ (source line 22), so the proof works verbatim at
      entire model for ρ.prod σ; hN and analyticOrderAt_mul give
      N (V × W) (ρ.prod σ) = N V ρ + N W σ (dropping from ℕ∞ to ℕ by exact_mod_cast).
 3. Represent N as a Hom-invariant dimension (source line 57). Apply exists_representing_rep
-   (w159497, from P.M09766) to hProp to obtain a finite-dimensional complex representation (W, τ)
+   (w159497, from P.M09766) to hAdditive to obtain a finite-dimensional complex representation (W, τ)
    of L ≃ₐ[K] L (depending on K, L, and s₀) with N V ρ = Module.finrank ℂ (ρ.linHom τ).invariants
    for every finite-dimensional ρ on V : Type.
 4. Discharge both clauses of dedekindZeroOrderRealization (source lines 58–62).
@@ -86,7 +86,7 @@ theorem holomorphy_of_artinStatement (h : artinMeromorphyStatement) : dedekindZe
     have h1 := Classical.choose_spec (exists_entireModel_of_statement h ρ)
     rw [entireModel_unique hf h1]
     exact (ENat.coe_toNat (analyticOrder_ne_top_of_ne_zero h1 s₀)).symm
-  have hProp : isAdditiveRepInvariant N := by
+  have hAdditive : isAdditiveRepInvariant N := by
     refine ⟨?_, ?_⟩
     · intro V V' _ _ _ _ _ _ ρ ρ' ⟨e⟩
       obtain ⟨hc, hm⟩ := trace_and_finrank_of_equiv ρ ρ' e
@@ -109,7 +109,7 @@ theorem holomorphy_of_artinStatement (h : artinMeromorphyStatement) : dedekindZe
       rw [analyticOrderAt_mul (h1.1.analyticAt s₀) (h2.1.analyticAt s₀), hN V ρ _ h1,
         hN W σ _ h2] at h4
       exact_mod_cast h4.symm
-  obtain ⟨W, _, _, _, τ, hτ⟩ := exists_representing_rep hProp
+  obtain ⟨W, _, _, _, τ, hτ⟩ := exists_representing_rep hAdditive
   refine ⟨W, inferInstance, inferInstance, inferInstance, τ, ?_, ?_⟩
   · intro V _ _ _ ρ P hP f hf hfEulerProd
     rw [hN V ρ f (entireModel_of_euler_product ρ P hP f hf hfEulerProd), hτ]
