@@ -404,23 +404,31 @@ gives the stated bound with room to spare.
 *Why each prime exponent is at most the degree squared.*
 [discr_factorization_le_degree_sq](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L225-L246)
 (`P.M45138 220–241`) proves it for any number field $K$ of degree $n$ and any
-prime $p$, without any restriction on ramification. Put $q=p^n$, so $n<q$. The absolute value of the discriminant
-is the norm of the different ideal, and the norm of $(q)$ has $p$-exponent
-exactly $n\cdot n$. So it suffices to compare the different with $(q)$ prime by
-prime.
+prime $p$, without any restriction on ramification. Put $q=p^n$, so $n<q$
+([lines 228–229](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L228-L229)). The absolute value of the discriminant
+is the norm of the different ideal ([line 239](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L239)), and the norm of $(q)$ has $p$-exponent
+exactly $n\cdot n$ ([lines 233–238](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L233-L238)). So it suffices to compare the different with $(q)$ prime by
+prime ([line 240](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L240) and [line 246](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L246)).
 
 1. **Reduction to primes above $p$.** If every prime $P$ above $p$ occurs in the
    different at most as often as in $(q)$, then the $p$-exponents of the norms
    compare the same way
    ([absNorm_factorization_le_of_counts](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L173-L223), `P.M45138 168–218`).
-   The factors above $p$ multiply to a divisor of $(q)$, and the other factors
-   have norm prime to $p$.
-2. **A nonzero idempotent modulo $q$.** Write $(q)=P^jQ$ with $Q$ prime to $P$,
-   and suppose $P^j$ divides the different. The Chinese remainder theorem gives
-   $x\in Q$ with $1-x\in P^j$. Then $x^2-x\in(q)$ but $x\notin(q)$, so
-   $1\otimes x$ is a nonzero idempotent of $\mathbb Z/q\otimes\mathcal O_K$
-   ([lines 116–159](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L116-L159)). That ring is free of rank $n$ over
-   $\mathbb Z/q$, and $\mathbb Z/q$ is local because every element is a unit or
+   Split the different into its factors above $p$ and the rest
+   ([lines 178–183](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L178-L183)). The factors above $p$ multiply to a divisor of $(q)$
+   ([lines 184–194](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L184-L194)), and the other factors have norm prime to $p$, since a
+   prime dividing such a norm lies below one of them ([lines 195–213](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L195-L213)). The norm
+   is multiplicative, so only the first part contributes to the $p$-exponent
+   ([lines 214–223](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L214-L223)).
+2. **A nonzero idempotent modulo $q$.** Write $(q)=P^jQ$ with $Q$ prime to $P$
+   and $j\ge1$, since $q\in P$ ([lines 116–125](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L116-L125)),
+   and suppose $P^j$ divides the different ([lines 126–132](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L126-L132)). The Chinese remainder theorem gives
+   $x\in Q$ with $1-x\in P^j$ ([lines 133–136](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L133-L136)). Then $x^2-x\in(q)$ ([lines 137–142](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L137-L142))
+   but $x\notin(q)$, because otherwise $1\in P$ ([lines 143–148](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L143-L148)), so
+   $1\otimes x$ is an idempotent of $\mathbb Z/q\otimes\mathcal O_K$
+   ([lines 150–158](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L150-L158)), nonzero because an integer basis detects divisibility by $q$
+   ([line 159](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L159), with [mem_span_of_zmod_tensor_eq_zero](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L86-L99)). That ring is free of rank $n$ over
+   $\mathbb Z/q$, and $\mathbb Z/q$ is local ([line 149](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L149)) because every element is a unit or
    reduces to $0$ modulo $p$
    ([isLocalRing_zmod_prime_pow](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L16-L33), `P.M45138 11–28`).
 3. **Its trace is a small positive integer.** Over a local ring, multiplication
@@ -429,11 +437,11 @@ prime.
    ([trace_idempotent_eq_bounded_rank](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L35-L73), `P.M45138 30–68`). The
    trace commutes with base change to $\mathbb Z/q$
    ([trace_baseChange_zmod](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L77-L84), `P.M45138 72–79`), so
-   $\operatorname{Tr}(x)\equiv r\pmod q$. Since $0<r\le n<q$, $q$ does not
-   divide $\operatorname{Tr}(x)$.
+   $\operatorname{Tr}(x)\equiv r\pmod q$ ([lines 160–162](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L160-L162)). Since $0<r\le n<q$, $q$ does not
+   divide $\operatorname{Tr}(x)$ ([lines 163–168](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L163-L168)).
 4. **Contradiction.** For $x\in Q$ with trace outside $(q)$, the library lemma
-   `not_dvd_differentIdeal_of_intTrace_not_mem` says $P^j$ does not divide the
-   different. So $P$ occurs in the different fewer than $j$ times
+   `not_dvd_differentIdeal_of_intTrace_not_mem`, applied with $P^jQ=(q)$, says $P^j$ does not divide the
+   different ([lines 169–171](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L169-L171)). So $P$ occurs in the different fewer than $j$ times
    ([different_count_lt_prime_pow_count](../Edition/P/AdditionalResults/D/DiscriminantPrimeExponentBound.lean#L101-L171), `P.M45138 96–166`),
    and step 1 gives the exponent bound $n^2$.
 
