@@ -1,7 +1,7 @@
 /- Reading edition
 Shows Diophantine relations are closed under existentially quantifying a prepended scalar,
-and uses this with an assumed trichotomy to prove a value-separation property of search
-procedures is Diophantine.
+and uses this with assumed closure under negation to prove a value-separation property of
+search procedures is Diophantine.
 -/
 
 import P.Vojta.C.ComplexDefinabilityInterfaceStatements
@@ -38,10 +38,10 @@ theorem prepend_head_tail (z : ℕ → ℂ) : prepend (z 0) (fun i => z (i + 1))
 
 theorem diophantine_exists_prepend (T : AuxiliaryInputs) {B : α → (ℕ → ℂ) → Prop} (h : IsDiophantineRel B) :
     IsDiophantineRel fun a x => ∃ t, B a (prepend t x) := by
-  have hComputableAux : Computable fun q : α × ℕ => if q.2 = 0 then 1 else 2 * (q.2 - 1) :=
+  have hReindexComputable : Computable fun q : α × ℕ => if q.2 = 0 then 1 else 2 * (q.2 - 1) :=
     (Primrec.ite (PrimrecRel.comp Primrec.eq Primrec.snd (Primrec.const 0)) (Primrec.const 1)
       (Primrec.nat_mul.comp (Primrec.const 2) (Primrec.nat_sub.comp Primrec.snd (Primrec.const 1)))).to_comp
-  have h1 := T.exElim.comp h Computable.id hComputableAux
+  have h1 := T.exElim.comp h Computable.id hReindexComputable
   have h2 : IsDiophantineRel fun a (z : ℕ → ℂ) => B a (prepend (z (2 * 0 + 1)) fun i => z (2 * i)) := by
     refine definability_congr2 h1 fun a z => ?_
     have e : (prepend (z (2 * 0 + 1)) fun i => z (2 * i)) = fun i => z (if i = 0 then 1 else 2 * (i - 1)) := by
