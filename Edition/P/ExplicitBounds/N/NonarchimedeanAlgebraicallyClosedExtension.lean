@@ -1,6 +1,7 @@
 /- Reading edition
-Extends a nonarchimedean absolute value on a number field to an algebraically closed field
-of characteristic zero, treating trivial and nontrivial absolute values separately.
+Extends a nonarchimedean absolute value on a field of characteristic zero to an
+algebraically closed field of characteristic zero, treating trivial and nontrivial
+absolute values separately.
 -/
 
 import P.ExplicitBounds.N.NonarchExtensionStatement
