@@ -1,6 +1,9 @@
 /- Reading edition
-Combines house bounds for integral determinants, invariance of height under scaling, and
-logarithmic factorial estimates to bound the height of rigid subspaces.
+Proves house bounds for integral determinants, scaling invariance and a log
+bound for absoluteLogProjectiveHeight, and a logarithmic factorial estimate,
+then proves the imported RigidSubspaceHeightBound specification. Warning:
+relative_log_height_eq_mul_height4 has no logarithm, and the affine_height
+names concern absoluteLogProjectiveHeight, not an affine height.
 -/
 
 module
@@ -109,14 +112,14 @@ theorem affine_height_le_log_of_integral_house_le {N : ℕ} {x : Fin N → K} {B
   calc Real.log (relativeMultiplicativeHeight x) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hpos hle
     _ = Real.log B * Module.finrank ℚ K := by rw [Real.log_pow]; ring
 
-theorem log_factorial_mul_power_le {n k N : ℕ} (hk : 1 ≤ k) (hkLeN : k ≤ n) (hN : 1 ≤ N)
+theorem log_factorial_mul_power_le {n k N : ℕ} (hk : 1 ≤ k) (hk_le_n : k ≤ n) (hN : 1 ≤ N)
     (hN2 : N ≤ 2 ^ n) {h₁ : ℝ} (hh : 0 ≤ h₁) :
     Real.log ((N.factorial : ℝ) * ((k.factorial : ℝ) * Real.exp h₁ ^ k) ^ N) ≤
       (4 : ℝ) ^ n * n * (h₁ + n) := by
   have hNRealPos : (0 : ℝ) < N := by exact_mod_cast hN
   have hKRealPos : (0 : ℝ) < k := by exact_mod_cast hk
-  have hKRealLeN : (k : ℝ) ≤ n := by exact_mod_cast hkLeN
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hk.trans hkLeN
+  have hKReal_le_n : (k : ℝ) ≤ n := by exact_mod_cast hk_le_n
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hk.trans hk_le_n
   have hNRealLePow : (N : ℝ) ≤ 2 ^ n := by exact_mod_cast hN2
   have hfN : Real.log (N.factorial : ℝ) ≤ N * Real.log N := by
     rw [← Real.log_pow]
@@ -130,10 +133,10 @@ theorem log_factorial_mul_power_le {n k N : ℕ} (hk : 1 ≤ k) (hkLeN : k ≤ n
     have := Real.log_two_lt_d9
     nlinarith
   have hLogKLe : Real.log k ≤ n := (Real.log_le_sub_one_of_pos hKRealPos).trans (by linarith)
-  have hLogKNonneg2 : 0 ≤ Real.log k := Real.log_nonneg (by exact_mod_cast hk)
+  have hLogKNonneg : 0 ≤ Real.log k := Real.log_nonneg (by exact_mod_cast hk)
   have h2n : (2 : ℝ) ≤ 2 ^ n := by
     calc (2 : ℝ) = 2 ^ 1 := (pow_one 2).symm
-      _ ≤ 2 ^ n := pow_le_pow_right₀ (by norm_num) (by exact_mod_cast hk.trans hkLeN)
+      _ ≤ 2 ^ n := pow_le_pow_right₀ (by norm_num) (by exact_mod_cast hk.trans hk_le_n)
   have h4 : (4 : ℝ) ^ n = 2 ^ n * 2 ^ n := by rw [← mul_pow]; norm_num
   rw [Real.log_mul (by positivity) (by positivity), Real.log_pow,
     Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_exp]
@@ -158,10 +161,10 @@ theorem rigid_subspace_height_bound_of_integral : RigidSubspaceHeightBound := by
   obtain ⟨hbot, -, hR⟩ := hT
   set k := Module.finrank K T with hk
   set ω := wedge2 (submoduleBasisVectors T) with hExpDef
-  have hkLeN : k ≤ n := (Submodule.finrank_le T).trans (Module.finrank_fin_fun K).le
+  have hk_le_n : k ≤ n := (Submodule.finrank_le T).trans (Module.finrank_fin_fun K).le
   have hOneLeK : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr fun h0 => hbot (Submodule.finrank_eq_zero.mp h0)
   let N := n.choose k
-  have hN1 : 1 ≤ N := Nat.choose_pos hkLeN
+  have hN1 : 1 ≤ N := Nat.choose_pos hk_le_n
   have hN2 : N ≤ 2 ^ n := Nat.choose_le_two_pow n k
   have hHouseZero : house (0 : K) = 0 := by simpa using house_intCast (K := K) 0
   have hHouseOne : house (1 : K) = 1 := by simpa using house_intCast (K := K) 1
@@ -206,11 +209,11 @@ theorem rigid_subspace_height_bound_of_integral : RigidSubspaceHeightBound := by
       F.rank_eq_finrank_span_row
     unfold Matrix.rank at h2
     omega
-  obtain ⟨s, hsF, hLinearIndependent, hSpanEq⟩ := exists_linearIndependent K (Set.range F)
+  obtain ⟨s, hsF, hSpanRangeEq, hLinearIndependentS⟩ := exists_linearIndependent K (Set.range F)
   haveI : Fintype s := ((Set.finite_range F).subset hsF).fintype
   have hcard : Fintype.card s + 1 = N := by
-    have h3 := finrank_span_eq_card hSpanEq
-    rw [Subtype.range_coe, hLinearIndependent] at h3
+    have h3 := finrank_span_eq_card hLinearIndependentS
+    rw [Subtype.range_coe, hSpanRangeEq] at h3
     have h4 : Fintype.card s = Fintype.card {x // x ∈ s} := rfl
     omega
   obtain ⟨j₀, hSingleNotMemSpan⟩ : ∃ j₀ : Fin N, Pi.single j₀ (1 : K) ∉ Submodule.span K (Set.range F) := by
@@ -224,7 +227,7 @@ theorem rigid_subspace_height_bound_of_integral : RigidSubspaceHeightBound := by
     omega
   let g : Option s → Fin N → K := fun o => Option.casesOn' o (Pi.single j₀ 1) Subtype.val
   have hg : LinearIndependent K g :=
-    linearIndependent_option'.mpr ⟨hSpanEq, by rw [Subtype.range_coe, hLinearIndependent]; exact hSingleNotMemSpan⟩
+    linearIndependent_option'.mpr ⟨hLinearIndependentS, by rw [Subtype.range_coe, hSpanRangeEq]; exact hSingleNotMemSpan⟩
   let e : Fin N ≃ Option s :=
     Fintype.equivOfCardEq (by rw [Fintype.card_fin, Fintype.card_option, hcard])
   let A : Matrix (Fin N) (Fin N) K := Matrix.of fun i => g (e i)
@@ -258,7 +261,7 @@ theorem rigid_subspace_height_bound_of_integral : RigidSubspaceHeightBound := by
     rw [hmem]
     intro J hIndexJ
     apply hSpanDotZero
-    rw [hLinearIndependent]
+    rw [hSpanRangeEq]
     exact Submodule.subset_span ⟨⟨J, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hIndexJ⟩⟩, rfl⟩
   rw [hR] at hVMem
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hVMem
@@ -295,6 +298,6 @@ theorem rigid_subspace_height_bound_of_integral : RigidSubspaceHeightBound := by
   have hOneLeFactorialMul : 1 ≤ (N.factorial : ℝ) * B₁ ^ N := one_le_mul_of_one_le_of_one_le
     (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero N)) (one_le_pow₀ hOneLeB)
   exact (affine_height_le_log_of_integral_house_le hOneLeFactorialMul hVIntegralBound).trans
-      (log_factorial_mul_power_le hOneLeK hkLeN hN1 hN2 hh)
+      (log_factorial_mul_power_le hOneLeK hk_le_n hN1 hN2 hh)
 
 end ArithmeticCore.Roth2.Subspace2
