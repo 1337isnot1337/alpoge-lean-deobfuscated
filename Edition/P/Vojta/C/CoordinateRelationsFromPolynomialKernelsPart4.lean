@@ -1,6 +1,8 @@
 /- Reading edition
 Uses bounded polynomial coefficients, Jacobian dual derivations, and a kernel bound to
 obtain a polynomial relation between a selected coordinate and the free coordinates.
+exists_nonzero_solution_of_mass_lt uses a cardinality comparison, with no mass.
+hCast2 defines the box polynomial and hCoeffBound3 defines the index count.
 -/
 
 module
@@ -260,10 +262,10 @@ theorem hasSmallAuxPolynomial_of_vanishing_sum {π ι F : Type} [Fintype ι] [De
   set W' := sumAlgEquiv F {i // i ∉ T} (Option T) W with hW'
   have hWNeZero : W' ≠ 0 := fun h => boxPolynomial_ne_zero2 ha ((sumAlgEquiv F _ _).injective (h.trans (map_zero _).symm))
   obtain ⟨β, hβ, hBetaMinDegree⟩ := W'.support.exists_min_image Finsupp.degree (support_nonempty.2 hWNeZero)
-  obtain ⟨witness, hWitnessSpec⟩ := exists_derivations_dual_jacobian T q
+  obtain ⟨dualDerivations, hDualSpec⟩ := exists_derivations_dual_jacobian T q
   have key := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2.differential_specialization_bound (MvPolynomial ι F) F {i // i ∉ T}
-    (aeval x).toRingHom (fun j => q j) (complementJacobian3 T q).det witness (map (rename e).toRingHom W') β
-    (fun j => hx.1 j j.2) (aeval_jacobian_det_ne_zero2 T q x hx) hWitnessSpec
+    (aeval x).toRingHom (fun j => q j) (complementJacobian3 T q).det dualDerivations (map (rename e).toRingHom W') β
+    (fun j => hx.1 j j.2) (aeval_jacobian_det_ne_zero2 T q x hx) hDualSpec
     (by rw [hW', eval_map_sumAlgEquiv_eq_aeval_sumElim]; exact hW) (fun β' hβ' => hBetaMinDegree β' (support_map_subset _ _ hβ'))
   refine ⟨W'.coeff β, mem_support_iff.1 hβ, ?_, fun α => ?_, ?_⟩
   · exact (totalDegree_coeff_sumAlgEquiv_le2 W β).trans (totalDegree_boxPolynomial_le2 a)
@@ -294,7 +296,7 @@ theorem coordinate_relation_of_kernel_bound : RegularPointHeightFromSmallSolutio
   set indexCard := card ({i // i ∉ T} ⊕ Option T) with hCoeffBound3
   set D := (indexCard * g + 1) ^ card ι with hD
   set n := indexCard * (D * g) with hn
-  have hBetaDegreeBound : ∀ β : {i // i ∉ T} ⊕ Option T → Fin (D + 1), Bounded2 n (auxMonomial T ρ l β) :=
+  have hAuxMonomialBounded : ∀ β : {i // i ∉ T} ⊕ Option T → Fin (D + 1), Bounded2 n (auxMonomial T ρ l β) :=
     fun β => bounded_auxMonomial T ρ l hg1 hρ β
   set A : (ι →₀ ℕ) → ({i // i ∉ T} ⊕ Option T → Fin (D + 1)) → MvPolynomial π ℤ :=
     fun m β => (splitVariables2 (auxMonomial T ρ l β)).coeff m with hA
@@ -310,7 +312,7 @@ theorem coordinate_relation_of_kernel_bound : RegularPointHeightFromSmallSolutio
       _ < (D + 1) * (D + 1) ^ card ι := Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self D) (by positivity)
       _ = (D + 1) ^ indexCard := by rw [hSumCard, pow_succ']
   obtain ⟨a₀, ha₀, hLinearRelation⟩ := exists_nonzero_solution_of_mass_lt (fun β => subst p (auxMonomial T ρ l β)) n
-    (fun β m i hi => by rw [coeff_subst_eq_aeval_coeff, coeff_splitVariables_eq_zero_of_degree_lt _ m i ((hBetaDegreeBound β).1.trans_lt hi), map_zero])
+    (fun β m i hi => by rw [coeff_subst_eq_aeval_coeff, coeff_splitVariables_eq_zero_of_degree_lt _ m i ((hAuxMonomialBounded β).1.trans_lt hi), map_zero])
     hFunctionCardLt
   have hex : ∃ a : ({i // i ∉ T} ⊕ Option T → Fin (D + 1)) → F, a ≠ 0 ∧
       ∀ m, ∑ β, aeval p (A m β) * a β = 0 := by
@@ -324,7 +326,7 @@ theorem coordinate_relation_of_kernel_bound : RegularPointHeightFromSmallSolutio
   set g₁ := (D + 1) ^ indexCard + n with hg₁
   obtain ⟨a, ha, haHeight, haRelation⟩ := hK g₁ F π (ι →₀ ℕ) _ p A
     (by simp only [Fintype.card_fun, Fintype.card_fin, hg₁]; convert Nat.le_add_right _ n using 2)
-    (fun m β => PolynomialBoundProperties.polynomial_bound_mono (by omega) (bounded_coeff_splitVariables (hBetaDegreeBound β) m)) hex
+    (fun m β => PolynomialBoundProperties.polynomial_bound_mono (by omega) (bounded_coeff_splitVariables (hAuxMonomialBounded β) m)) hex
   have hsum : ∑ β, a β • subst p (auxMonomial T ρ l β) = 0 := by
     ext m
     rw [coeff_sum]
@@ -333,7 +335,7 @@ theorem coordinate_relation_of_kernel_bound : RegularPointHeightFromSmallSolutio
     exact Finset.sum_congr rfl fun β _ => by rw [coeff_smul, smul_eq_mul, hEvalCoeff, mul_comm]
   have hr0 : (0 : ℝ) ≤ 1 + ∑ k, ht (p k) :=
     add_nonneg zero_le_one (Finset.sum_nonneg fun k _ => ht_nonneg (p k))
-  obtain ⟨H, hHNonneg, hHDegree, hHRel, hHSpec⟩ :=
+  obtain ⟨H, hHNonneg, hHDegree, hHRel, hHEvalZero⟩ :=
     hasSmallAuxPolynomial_of_vanishing_sum p T ρ x l a _ hx ha haHeight (mul_nonneg (Nat.cast_nonneg _) hr0) hsum
   have hLeIterateG : indexCard ≤ G^[1] g := by
     rw [hSumCard]
@@ -348,6 +350,6 @@ theorem coordinate_relation_of_kernel_bound : RegularPointHeightFromSmallSolutio
   have hGLeGPrime : G g₁ ≤ G' g := hL.le (hG.growth_le_step h7) (by norm_num)
   have hMulDLeGPrime : indexCard * D ≤ G' g := hL.le (hG.val_prod_le_add (hG.up hLeIterateG (by norm_num)) h4) (by norm_num)
   exact ⟨H, hHNonneg, hHDegree.trans hMulDLeGPrime,
-    fun α => (hHRel α).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hGLeGPrime) hr0), hHSpec⟩
+    fun α => (hHRel α).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hGLeGPrime) hr0), hHEvalZero⟩
 
 end ArithmeticCore.V.Main7.SubstMap
