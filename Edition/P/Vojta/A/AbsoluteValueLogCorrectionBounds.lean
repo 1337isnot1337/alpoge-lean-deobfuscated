@@ -32,11 +32,11 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
   have hrLe : r ≤ a' := by omega
   have hCardBetaLe : card β ≤ a' := by omega
   have hCardLe : card ι ≤ a' := by have := hMemPreimage.1; omega
-  have hBoundary : 𝒢.GridBoundary X L v :=
+  have hvBoundary : 𝒢.GridBoundary X L v :=
     ⟨hbasis.1.1.comp Sum.inl Sum.inl_injective, fun b i => hbasis.1.2 (Sum.inl b) i⟩
   have huF : 𝒢.GridBoundary X L u :=
     ⟨hbasis.1.1.comp Sum.inr Sum.inr_injective, fun b i => hbasis.1.2 (Sum.inr b) i⟩
-  have hEndpoint := cut_weight_sum_le a' L r hrLe
+  have hCutWeightBound := cut_weight_sum_le a' L r hrLe
   obtain ⟨c1, hc1⟩ : ∃ c, c = endpointCutWeight a' 1 := ⟨_, rfl⟩
   obtain ⟨c2, hc2⟩ : ∃ c, c = endpointCutWeight a' 2 := ⟨_, rfl⟩
   obtain ⟨c3, hc3⟩ : ∃ c, c = endpointCutWeight a' 3 := ⟨_, rfl⟩
@@ -44,12 +44,12 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
   obtain ⟨c6, hc6⟩ : ∃ c, c = endpointCutWeight a' 6 := ⟨_, rfl⟩
   obtain ⟨R1, hR1⟩ : ∃ R, R = (r + 1) * endpointCutWeight a' 1 := ⟨_, rfl⟩
   have hR6 : (r + 6) * endpointCutWeight a' 1 = R1 + 5 * c1 := by rw [hR1, hc1]; ring
-  rw [hR6] at hEndpoint
+  rw [hR6] at hCutWeightBound
   have h21 : c1 ≤ c2 := by rw [hc1, hc2]; exact endpointCutWeight_mono_right a' (by norm_num)
   have h32 : c2 ≤ c3 := by rw [hc2, hc3]; exact endpointCutWeight_mono_right a' (by norm_num)
   have hBranchLe : c3 ≤ c4 := by rw [hc3, hc4]; exact endpointCutWeight_mono_right a' (by norm_num)
   have hOneLeC1 : 1 ≤ c1 := by rw [hc1]; exact endpointCutWeight_pos a' 1
-  rw [← hc1, ← hc2, ← hc3, ← hc4, ← hc6] at hEndpoint
+  rw [← hc1, ← hc2, ← hc3, ← hc4, ← hc6] at hCutWeightBound
   obtain ⟨L0, hL0⟩ : ∃ L', L' = L + c1 + c3 := ⟨_, rfl⟩
   obtain ⟨L1, hL1⟩ : ∃ L', L' = L0 + c2 := ⟨_, rfl⟩
   obtain ⟨L2, hL2⟩ : ∃ L', L' = L1 + c1 := ⟨_, rfl⟩
@@ -82,7 +82,7 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
   have hUfSimplex : ∀ b m, 𝒢.weightedSimplex X L1 (u b (f m)) := fun b m =>
     hL1 ▸ hD L0 _ _ (by omega) (by omega) (hfR m) fun i => hSimplexMono (by omega) (huF.2 b i)
   have hVXiSimplex : ∀ i l, 𝒢.weightedSimplex X L1 (v i (ξ l)) := fun i l =>
-    hL1 ▸ hD L0 _ _ (by omega) (by omega) (hXiSimplex l) fun k => hSimplexMono (by omega) (hBoundary.2 i k)
+    hL1 ▸ hD L0 _ _ (by omega) (by omega) (hXiSimplex l) fun k => hSimplexMono (by omega) (hvBoundary.2 i k)
   obtain ⟨If, hIf, hIfSpec⟩ := hEquivExt F (Fin N) β w (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound u f) (fun m => (hfA m).2)
     hfind
   have hSimplexBound2 := linear_independent_rows_of_log_det_ne_zero 𝒢 hHoms (hAdmissible L1 2 (by omega) (by rw [← hc2]; omega))
@@ -96,14 +96,14 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
     (𝒢.boundary_mono hX1 le_rfl (by omega) huF) hWronskU
   obtain ⟨rowInvLift, hRowInvMap, -, hDualSpec, -, -⟩ := hDualU
   obtain ⟨dualMatXi, hDualXi⟩ := hDual F 𝒢 a' X L (Fin r) (ξ ∘ xiIndices) v (hAdmissible L 3 le_rfl (by rw [← hc3]; omega))
-    ⟨by simpa using hrLe, fun k => hMemPreimage.2 (xiIndices k)⟩ hBoundary hWronskXi
+    ⟨by simpa using hrLe, fun k => hMemPreimage.2 (xiIndices k)⟩ hvBoundary hWronskXi
   obtain ⟨xiInvLift, hXiInvMap, -, hXiFixed, hXiInvSpec, -⟩ := hDualXi
   rw [← hc1, ← hc3] at rowInvLift hDualSpec
   rw [← hc3] at xiInvLift hXiFixed
-  set logDerivU := ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound u f) If with hMAux3
-  set logDerivXi := ratioMinorMatrix (𝒢.z.val ∘ ξ) (𝒢.importedIteratedJumpAckermannBound v ξ) xiIndices with hMove
-  have hMapRowInv : dualMatU.map 𝒢.z.val = logDerivU⁻¹ := hRowInvMap
-  have hMapXiInv : dualMatXi.map 𝒢.z.val = logDerivXi⁻¹ := hXiInvMap
+  set ratioMinorU := ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound u f) If with hMAux3
+  set ratioMinorXi := ratioMinorMatrix (𝒢.z.val ∘ ξ) (𝒢.importedIteratedJumpAckermannBound v ξ) xiIndices with hMove
+  have hMapRowInv : dualMatU.map 𝒢.z.val = ratioMinorU⁻¹ := hRowInvMap
+  have hMapXiInv : dualMatXi.map 𝒢.z.val = ratioMinorXi⁻¹ := hXiInvMap
   set u' : β → Derivation ℚ 𝒢.K 𝒢.K := fun b => ∑ b', dualMatU b b' • u b' with hu'
   set dualDerivs : Fin r → Derivation ℚ 𝒢.K 𝒢.K := fun k => ∑ i, dualMatXi k i • v i with hVecMulZero
   set W : Fin r → ι → 𝒢.K := fun k l => dualDerivs k (ξ l) / ξ l with hCast2
@@ -140,24 +140,24 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
   have huXiMem : ∀ b l, u b (ξ l) ∈ 𝒢.z.A := fun b l =>
     (hL1 ▸ hD L0 _ _ (by omega) (by omega) (hXiSimplex l) fun i => hSimplexMono (by omega) (huF.2 b i)).1
   have hvXiMem : ∀ i l, v i (ξ l) ∈ 𝒢.z.A := fun i l => (hVXiSimplex i l).1
-  have hrf : 𝒢.importedIteratedJumpAckermannBound u' f = logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u f := by
+  have hrf : 𝒢.importedIteratedJumpAckermannBound u' f = ratioMinorU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u f := by
     rw [← hMapRowInv]; exact 𝒢.derivMatrix_smul_sum dualMatU u f (fun b b' => (rowInvLift b b').1) huMem
-  have hUPrimeXiEq : 𝒢.importedIteratedJumpAckermannBound u' ξ = logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ := by
+  have hUPrimeXiEq : 𝒢.importedIteratedJumpAckermannBound u' ξ = ratioMinorU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ := by
     rw [← hMapRowInv]; exact 𝒢.derivMatrix_smul_sum dualMatU u ξ (fun b b' => (rowInvLift b b').1) huXiMem
-  have hrv : 𝒢.importedIteratedJumpAckermannBound dualDerivs ξ = logDerivXi⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ := by
+  have hrv : 𝒢.importedIteratedJumpAckermannBound dualDerivs ξ = ratioMinorXi⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ := by
     rw [← hMapXiInv]; exact 𝒢.derivMatrix_smul_sum dualMatXi v ξ (fun k i => (xiInvLift k i).1) hvXiMem
-  have hValQuotU : ∀ b m, 𝒢.z.val (u' b (f m) / f m) = (logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u f) b m / (𝒢.z.val ∘ f) m :=
+  have hValQuotU : ∀ b m, 𝒢.z.val (u' b (f m) / f m) = (ratioMinorU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u f) b m / (𝒢.z.val ∘ f) m :=
     fun b m => by
       rw [(div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hUPrimeFSimplex b m).1 (hfA m).1 (hfA m).2).2, ← hrf]; rfl
-  have hqv : ∀ b l, 𝒢.z.val (u' b (ξ l) / ξ l) = (logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ) b l / 𝒢.z.val (ξ l) :=
+  have hqv : ∀ b l, 𝒢.z.val (u' b (ξ l) / ξ l) = (ratioMinorU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ) b l / 𝒢.z.val (ξ l) :=
     fun b l => by
       rw [(div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hUPrimeXiSimplex b l).1 (hXiMem l).1 (hXiMem l).2).2, ← hUPrimeXiEq]; rfl
-  have hValW : ∀ k l, 𝒢.z.val (W k l) = (logDerivXi⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ) k l / (𝒢.z.val ∘ ξ) l := fun k l => by
+  have hValW : ∀ k l, 𝒢.z.val (W k l) = (ratioMinorXi⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ) k l / (𝒢.z.val ∘ ξ) l := fun k l => by
     simp only [hCast2]
     rw [(div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hWXiSimplex k l).1 (hXiMem l).1 (hXiMem l).2).2, ← hrv]; rfl
-  have hValH : ∀ b l, 𝒢.z.val (h b l) = (logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ) b l / 𝒢.z.val (ξ l) -
-      ∑ k, (logDerivU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ) b (xiIndices k) / 𝒢.z.val (ξ (xiIndices k)) *
-        ((logDerivXi⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ) k l / 𝒢.z.val (ξ l)) := fun b l => by
+  have hValH : ∀ b l, 𝒢.z.val (h b l) = (ratioMinorU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ) b l / 𝒢.z.val (ξ l) -
+      ∑ k, (ratioMinorU⁻¹ * 𝒢.importedIteratedJumpAckermannBound u ξ) b (xiIndices k) / 𝒢.z.val (ξ (xiIndices k)) *
+        ((ratioMinorXi⁻¹ * 𝒢.importedIteratedJumpAckermannBound v ξ) k l / 𝒢.z.val (ξ l)) := fun b l => by
     have hm : ∀ k, u' b (ξ (xiIndices k)) / ξ (xiIndices k) * W k l ∈ 𝒢.z.A := fun k =>
       𝒢.z.A.mul_mem (hQuotXi b (xiIndices k)).1 (hWSimplex k l).1
     simp only [hDef2]
@@ -168,7 +168,7 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
     rw [mem_and_val_mul 𝒢.z (hQuotXi b (xiIndices k)).1 (hWSimplex k l).1, hqv, hValW]
     rfl
   set C' : Fin r → F := -((fun k => ((Rat.cast ∘ C) ᵥ* 𝒢.importedIteratedJumpAckermannBound u ξ) (xiIndices k) / 𝒢.z.val (ξ (xiIndices k))) ᵥ*
-    logDerivXi⁻¹) with hC'
+    ratioMinorXi⁻¹) with hC'
   have hBSum : ∀ l, B C' l = ∑ b, A (If b) * 𝒢.z.val (h b l) := fun l => by
     have e := logDeriv_elimination_identity (𝒢.z.val ∘ f) (𝒢.z.val ∘ ξ) (𝒢.importedIteratedJumpAckermannBound u f) (𝒢.importedIteratedJumpAckermannBound u ξ) (𝒢.importedIteratedJumpAckermannBound v ξ) If
       xiIndices hIf (Rat.cast ∘ C) l
