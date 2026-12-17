@@ -1,6 +1,7 @@
 /- Reading edition
 Bounds the sum of exponential weights exp(sη/2) over the admissible window shift indices
-by (Δ/η) exp((a + Δ)/2).
+by (Δ/η) exp((a + Δ)/2). Warning: `hBetaLe6` states 4 * β ≤ Δ. The suffix carries no
+value.
 -/
 
 module
