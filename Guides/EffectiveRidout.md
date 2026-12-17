@@ -1041,6 +1041,27 @@ $kw\ge(k+1)^2(1+\log L)$. Expanding $(k+1)^2$ and dividing by
 $k>0$ yields the bound $w\ge(k+2)(1+\log L)$ used to absorb
 the coefficient and balance terms below.
 
+#### Bounding the height of the value
+
+In the [value-height calculation](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L194-L230)
+(`P.M64804 189–225`), let $M=\log|m|$. The bound
+`abs_eval_homogeneous_le_norm_mul_pow` applied at $(x,y)$ with
+$|x|,|y|\le(d+2)H$ gives
+$M\le\log L+d\log(d+2)+dT$. To get the coarse bound $M\le(d+1)T$,
+Lean uses $\log(d+2)\le d+1$, $d(d+1)\le k^2$ and
+$\log L\le k\log L$, then absorbs the extra terms using the height
+cutoff. In particular $M\le J/4$.
+
+The same error $\log L+d\log(d+2)$ is at most
+$d(k+2)(1+\log L)\le dw$, since $d+1\le k+2$ and $d\ge1$.
+This gives the separate scaled bound $M\le d(1+s)T$.
+For the [grouping loss](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L231-L257)
+(`P.M64804 226–252`), nonnegativity of the capped sum and the
+counterexample bound first give $d-\kappa-2\beta\ge0$. With
+$\kappa,\beta\ge0$ and $2n(d+1)\le\beta r$, Lean gets $2n<r$,
+in particular $n\le r$. The same parameter inequality and the coarse
+bound give $(n/r)M\le(\beta/2)T$.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
