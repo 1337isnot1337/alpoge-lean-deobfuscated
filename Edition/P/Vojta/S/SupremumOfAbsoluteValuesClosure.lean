@@ -1,7 +1,11 @@
 /- Reading edition
-Develops closure properties for real functions expressed as finite suprema of absolute
-values on definable families, covering nonnegativity, pullback, products, maxima, finite
-suprema and products, and case splits.
+Develops closure properties for real functions expressed as suprema of absolute values
+on admissible families, covering nonnegativity, pullback, products, maxima, suprema over
+admissible index families and finite products, and case splits. It also gives
+admissibility closure for dependent sums and products. fewOptimal names state that
+admissibility closure, with no optimality. abelianProd is a finite product, with no
+abelian structure. of_bounded_annihilating_polynomial uses a regular family element,
+with no annihilating polynomial. SupRatioClosure involves no ratio.
 -/
 
 import P.Vojta.F.FiniteSupremumIdentities
