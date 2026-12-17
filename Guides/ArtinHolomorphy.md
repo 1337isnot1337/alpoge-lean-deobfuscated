@@ -1625,6 +1625,10 @@ arguments built by `v468098.w784141.w942170`, `w771498.w293010` and
 `v468098.v426013.w659873`. The middle one uses `w502244.w986831`.
 Those lines assemble the three inputs to the profile statement. Their
 individual proofs lie in the imported modules.
+
+#### Building the arithmetic profile
+
+**Extend the filter lift to controlled approximation.** [`mainApproximation_of_hypotheses`](../Edition/P/Zeta/M/MainApproximationStatement.lean#L56-L76) (`w864162`, `P.M86618 51–71`) gets an indexed filter family from the filter and band hypotheses. The lift supplies the matrix description, injectivity, and atom count before any truncation radius $R$ is chosen. For each allowed $R$, Lean passes the same family and the lift's three conclusions at $R$ into `controlled_approx_core`; it does not choose new filters for the grouped estimate. The core needs $\log Y\le\Theta$ rather than $n\log Y\le\Theta$: Lean splits on the sign of $\log Y$, using $n\ge1$ in the positive case. The [added conclusion](../Edition/P/Zeta/M/MainApproximationStatement.lean#L42-L54) (`P.M86618 37–49`) controls the combination of projective nodes after addition on a common modulus, with the per-node errors measured against the stack of reweighted filters.
 <!-- passage-translation:end -->
 
 ## Read the original
