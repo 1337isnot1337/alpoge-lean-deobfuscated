@@ -49,10 +49,10 @@ theorem gradedMatrixAction : ∃ c : ℕ, ∃ C : ℝ, ∀ {w : ZeroEstimates.Se
   obtain ⟨c₁, h₁⟩ := RampTable.exists_step_family_weight_datum
   obtain ⟨c₆, h₆⟩ := RampTable.exists_rampTable_properties
   refine ⟨max c₄ (max c₁ c₆), 10, ?_⟩
-  intro w sc h η β r Φ _ _ k₀ Θ z lo U radius3 US zc stepFamily hN hR hst hle hoff
-  have hMonoMax := hR.mono (le_max_left c₄ (max c₁ c₆))
-  have hR₁ := hR.mono ((le_max_left c₁ c₆).trans (le_max_right c₄ (max c₁ c₆)))
-  have hRForSix := hR.mono ((le_max_right c₁ c₆).trans (le_max_right c₄ (max c₁ c₆)))
+  intro w sc h η β r Φ _ _ k₀ Θ z lo U radius3 US zc stepFamily hN hScaleConditionsHyp hst hle hoff
+  have hMonoMax := hScaleConditionsHyp.mono (le_max_left c₄ (max c₁ c₆))
+  have hR₁ := hScaleConditionsHyp.mono ((le_max_left c₁ c₆).trans (le_max_right c₄ (max c₁ c₆)))
+  have hRForSix := hScaleConditionsHyp.mono ((le_max_right c₁ c₆).trans (le_max_right c₄ (max c₁ c₆)))
   obtain ⟨hScaleSpec, hScaleAux, hScaleBound⟩ := h₆ hN hRForSix hst hle hoff
   refine PrimeWeights2.ForMostGoodPrimes.mono (ω := sc.ω) (PrimeWeights2.for_most_good_primes_of_forall_mem (ω := sc.ω) fun P hP => ?_) (by norm_num)
     fun P _ h => h
@@ -61,12 +61,12 @@ theorem gradedMatrixAction : ∃ c : ℕ, ∃ C : ℝ, ∀ {w : ZeroEstimates.Se
   have hSevenLeP : 7 ≤ (P : ℕ) := sc.ω.primeGe P hP
   obtain ⟨hrAux, -, -, -, -, hnLog, hSumLe⟩ := h₄ hN hMonoMax P hP
   obtain ⟨hcard, hCardAux, ℓ, hEllSpec3, hℓ⟩ := RampTable.exists_three_point_node_section P hSevenLeP
-  choose L hGenerated hLUpper hLc hMuSpec using h₁ hN hR₁ hst hle hoff P hP
+  choose L hGeneratedDatum hLUpper hLc hMuSpec using h₁ hN hR₁ hst hle hoff P hP
   have hr : 1 ≤ r := hN.one_le_r
   have hη : 0 < η := hN.etaPos
   have hh : 0 < h := hN.h_pos
   have hScaleNonneg : 0 ≤ scaledHeight2 h := by unfold scaledHeight2; positivity
-  have hAEqScale : ∀ α, (L α).a = Real.toNNReal (scaledHeight2 h) := fun α => by rw [← hGenerated α, Real.toNNReal_coe]
+  have hAEqScale : ∀ α, (L α).a = Real.toNNReal (scaledHeight2 h) := fun α => by rw [← hGeneratedDatum α, Real.toNNReal_coe]
   have hX : fibreInterp (P : ℕ) (Finset.univ.image fun i : Fin 3 => IntegralProjectivePoint.weightLevelSet (P : ℕ) (some (threePoints i)))
         (GradedFlag.nodeInterpValues P sc.n threePoints (fun i => some (threePoints i)) (Real.toNNReal (scaledHeight2 h * shiftedLevelCount β r))
           (fun _ => (shiftedLevelCount β r : ℝ≥0)⁻¹) (fun _ => (2 * r : ℝ≥0)) (fun _ => StepFamilyLift.scaledStepFamily2 h η β r stepFamily) E)
