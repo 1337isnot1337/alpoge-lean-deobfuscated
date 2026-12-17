@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds a sum below at an infinite place using a dominant summand and derives an ideal norm
-inequality involving local logarithms.
+Bounds a sum below at an infinite place using a dominant summand and derives an ideal-norm
+inequality involving local logarithms. Warning: `upperUnit` is only an ideal satisfying
+the norm-factor equation in `hNormEq11`; nothing in this statement assumes it is the unit
+ideal.
 -/
 
 import P.Vojta.L.LocalHeightsAndIdealProductFormula
