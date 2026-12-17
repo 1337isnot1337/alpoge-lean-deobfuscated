@@ -1,6 +1,7 @@
 /- Reading edition
-Combines the tower Witt polynomial reduction, finiteness of bounded tower data, and
-auxiliary estimates to derive the frame height criterion for the unrestricted set.
+Derives the frame height criterion for the unrestricted set from assumed rational-case,
+model-estimate, support, and transfer inputs. The tower reduction and bounded-data
+finiteness enter through those hypotheses, not as results proved here.
 -/
 
 module
