@@ -1,6 +1,9 @@
 /- Reading edition
-Defines a balanced digit split from ℤ/Q to ℤ/m, counts its fibres and wraparound events,
-and bounds the probability that reductions of carried sums disagree with reduced digits.
+Defines a balanced digit reduction on pairs from ZMod Q and ZMod m to ZMod m. The high
+range of the first coordinate takes the second coordinate. Below it, the value is reduced
+modulo m. Counts its fibres and wraparound events, and bounds the probability that
+reductions of carried sums disagree with reduced digits. Plain name `hZAux13` is the
+independence of the auxiliary digits. It has no index pair, so it cannot be renamed.
 -/
 
 module
