@@ -1,6 +1,8 @@
 /- Reading edition
-Defines exceptional set and error bounds for logarithmic tangent minors, together with
-explicit tower functions for tangent place sums and tuple height radical estimates.
+Defines the tangent minor estimate: an exceptional alternative, or a place sum bound for
+logarithmic tangent minors with an error term. It also defines uniform and explicit tower
+versions, an arithmetic tower bound, and the conjunction of the degree and effective height
+bounds at that tower. Warning: `off_lines_criterion` is a renamed polynomial, not a criterion.
 -/
 
 module
