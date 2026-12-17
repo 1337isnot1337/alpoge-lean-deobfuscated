@@ -1,7 +1,11 @@
 /- Reading edition
-Combines translation identities with a minimal outside weight argument to express a Witt
-derivative coefficient through a derivative of the corresponding two-variable coefficient
-polynomial.
+Proves minimal_weight_derivative_coeff, the MinimalWeightDerivativeCoeffSpec
+formula. Here binary means the pair of slots j₁ and j₂, with j₁ != j₂. The index
+b is supported outside the pair and has minimal offPairWeight among the support
+of P. The b coefficient of the derivative evaluation equals
+t ^ ((m + 1) * offPairWeight m j₁ j₂ p b) times the evaluation of the derivative
+of pairSplitCoeff m j₁ j₂ K b P, under the stated constant-coefficient and scaling
+conditions on the pair and outside-pair coordinates.
 -/
 
 module
@@ -34,7 +38,7 @@ private theorem map_witt_variables_of_map_X {A B : Type} [CommRing A] [CommRing 
   · rw [AdditionPullback.wittVariables_coeff hj, AdditionPullback.wittVariables_coeff hj, hf]
   · simp [wittVariables, hj]
 
-private theorem coeff_ev_add_witt_variables_eq_ev_D2 (x : CoordinateFamily p ι S) (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) :
+private theorem coeff_ev_add_witt_variables_eq_ev_D (x : CoordinateFamily p ι S) (I : WittMultiIndex dep) (Q : CoordPolynomial K dep) :
     (ev K dep (CoordinateFamily.map (C : S →+* CoordPolynomial S dep) x + wittVariables p dep S) Q).coeff I = ev K dep x (D p K I Q) := by
   have h : mapAlgHom (ev K dep x) (wittAdditionPullback p dep K Q) =
       ev K dep (CoordinateFamily.map (C : S →+* CoordPolynomial S dep) x + wittVariables p dep S) Q := by
@@ -54,7 +58,7 @@ section Shift
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (S : Type) [CommRing S] [Algebra K S] {N : ℕ} (m : ℕ)
   (j₁ j₂ : Fin N)
 
-private def binaryWittVariables2 : CoordinateFamily p (Fin N) (CoordPolynomial S fun _ : Fin N => m + 1) :=
+private def binaryWittVariables : CoordinateFamily p (Fin N) (CoordPolynomial S fun _ : Fin N => m + 1) :=
   fun l => if l = j₁ ∨ l = j₂ then wittVariables p (fun _ : Fin N => m + 1) S l else 0
 
 private def translateByBinaryWittVariables (z : CoordinateFamily p (Fin N) (MvPolynomial (CoordIndex fun _ : Fin N => m + 1) S)) :
@@ -65,16 +69,16 @@ private def translateByBinaryWittVariables (z : CoordinateFamily p (Fin N) (MvPo
     CoordinateFamily.map ((IsScalarTower.toAlgHom K (CoordPolynomial S fun _ : Fin N => m + 1)
       (MvPolynomial (CoordIndex fun _ : Fin N => m + 1) (CoordPolynomial S fun _ : Fin N => m + 1)) :
       (CoordPolynomial S fun _ : Fin N => m + 1) →ₐ[K] MvPolynomial (CoordIndex fun _ : Fin N => m + 1) (CoordPolynomial S fun _ : Fin N => m + 1)) :
-        _ →+* _) (binaryWittVariables2 p S m j₁ j₂)
+        _ →+* _) (binaryWittVariables p S m j₁ j₂)
 
 private def binaryWittTranslation (u : Fin 2 → WittVector p S) : Fin 2 → WittVector p (CoordPolynomial S fun _ : Fin N => m + 1) :=
-  fun i => WittVector.map (C : S →+* CoordPolynomial S fun _ : Fin N => m + 1) (u i) + binaryWittVariables2 p S m j₁ j₂ (![j₁, j₂] i)
+  fun i => WittVector.map (C : S →+* CoordPolynomial S fun _ : Fin N => m + 1) (u i) + binaryWittVariables p S m j₁ j₂ (![j₁, j₂] i)
 end Shift
 
 section Extract
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {N m : ℕ} {j₁ j₂ : Fin N}
 
-private theorem coefficient_place_weight_filter (a : WittMultiIndex fun _ : Fin N => m + 1) :
+private theorem offPairWeight_filter_outside_pair (a : WittMultiIndex fun _ : Fin N => m + 1) :
     offPairWeight m j₁ j₂ p (a.filter fun v => v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂) = offPairWeight m j₁ j₂ p a := by
   have h0 : offPairWeight m j₁ j₂ p (a.filter fun v => ¬(v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂)) = 0 := by
     rw [offPairWeight, Finsupp.weight_apply, Finsupp.sum]
@@ -85,7 +89,7 @@ private theorem coefficient_place_weight_filter (a : WittMultiIndex fun _ : Fin 
   unfold offPairWeight at h0 ⊢
   rw [map_add, h0, add_zero]
 
-private theorem eq_zero_of_coefficient_place_weight_zero {f : WittMultiIndex fun _ : Fin N => m + 1}
+private theorem eq_zero_of_offPairWeight_zero_of_support_outside_pair {f : WittMultiIndex fun _ : Fin N => m + 1}
     (hf : ∀ v ∈ f.support, v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂) (h0 : offPairWeight m j₁ j₂ p f = 0) : f = 0 := by
   rw [offPairWeight, Finsupp.weight_apply, Finsupp.sum, Finset.sum_eq_zero_iff] at h0
   by_contra hNonzero
@@ -155,7 +159,7 @@ private theorem exists_binary_monomial_constant_eval {S : Type} [CommRing S] [Al
 private theorem minimal_weight_coeff_ev_eq_binary_eval {S : Type} [CommRing S] [Algebra K S] (hNonzero : j₁ ≠ j₂)
     (P : CoordPolynomial K fun _ : Fin N => m + 1) (b : WittMultiIndex fun _ : Fin N => m + 1)
     (hb : ∀ v ∈ b.support, v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂)
-    (hBelowFind : ∀ a ∈ P.support, offPairWeight m j₁ j₂ p b ≤ offPairWeight m j₁ j₂ p a)
+    (hMinimalOffPairWeight : ∀ a ∈ P.support, offPairWeight m j₁ j₂ p b ≤ offPairWeight m j₁ j₂ p a)
     (u : Fin 2 → WittVector p S) (t : S) (z : CoordinateFamily p (Fin N) (MvPolynomial (CoordIndex fun _ : Fin N => m + 1) S))
     (h1 : WittVector.map constantCoeff (z j₁) = u 0) (h2 : WittVector.map constantCoeff (z j₂) = u 1)
     (hz : ∀ v : CoordIndex (fun _ : Fin N => m + 1), v.1.1 ≠ j₁ → v.1.1 ≠ j₂ →
@@ -184,14 +188,14 @@ private theorem minimal_weight_coeff_ev_eq_binary_eval {S : Type} [CommRing S] [
     exact hWitness.2
   obtain ⟨q, hQAux, hQSpec⟩ := exists_binary_monomial_constant_eval (K := K) hNonzero u z h1 h2 _ hFilteredSupport
   have hw : offPairWeight m j₁ j₂ p b ≤ offPairWeight m j₁ j₂ p (α.filter fun v => v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂) := by
-    rw [coefficient_place_weight_filter]
-    exact hBelowFind α hα
+    rw [offPairWeight_filter_outside_pair]
+    exact hMinimalOffPairWeight α hα
   rw [hsplit, map_mul, map_mul, ev_monomial_of_scaled_coordinates t z hz _ hout, split_off_binary_coordinates_monomial _ hout, hQAux,
     coeff_monomial_mul', coeff_monomial_mul', coeff_C]
   by_cases hle : (α.filter fun v => v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂) ≤ b
   · have heq : (α.filter fun v => v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂) = b := by
       refine le_antisymm hle (tsub_eq_zero_iff_le.1 ?_)
-      refine eq_zero_of_coefficient_place_weight_zero (p := p) (j₁ := j₁) (j₂ := j₂)
+      refine eq_zero_of_offPairWeight_zero_of_support_outside_pair (p := p) (j₁ := j₁) (j₂ := j₂)
         (fun v hWitness => hb v (Finsupp.support_tsub hWitness)) ?_
       have h4 : offPairWeight m j₁ j₂ p b = offPairWeight m j₁ j₂ p (α.filter fun v => v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂) +
           offPairWeight m j₁ j₂ p (b - α.filter fun v => v.1.1 ≠ j₁ ∧ v.1.1 ≠ j₂) := by
@@ -203,15 +207,15 @@ private theorem minimal_weight_coeff_ev_eq_binary_eval {S : Type} [CommRing S] [
   · rw [if_neg hle, if_neg hle, map_zero, mul_zero]
 
 private theorem binary_witt_variables_coeff {S : Type} [CommRing S] (v : CoordIndex fun _ : Fin N => m + 1) :
-    (binaryWittVariables2 p S m j₁ j₂ v.1.1).coeff v.1.2 = if v.1.1 = j₁ ∨ v.1.1 = j₂ then X v else 0 := by
-  simp only [binaryWittVariables2]
+    (binaryWittVariables p S m j₁ j₂ v.1.1).coeff v.1.2 = if v.1.1 = j₁ ∨ v.1.1 = j₂ then X v else 0 := by
+  simp only [binaryWittVariables]
   split_ifs
   · exact AdditionPullback.witt_variable_coeff_of_lt v
   · exact WittVector.zero_coeff _ _ _
 
 private theorem coeff_ev_binary_witt_variables_monomial {S : Type} [CommRing S] [Algebra K S]
     (J : WittMultiIndex fun _ : Fin N => m + 1) (I : WittMultiIndex fun _ : Fin 2 => m + 1) :
-    (ev K (fun _ : Fin N => m + 1) (binaryWittVariables2 p S m j₁ j₂) (monomial J 1)).coeff
+    (ev K (fun _ : Fin N => m + 1) (binaryWittVariables p S m j₁ j₂) (monomial J 1)).coeff
         (Finsupp.mapDomain (pairVariableEmbedding m j₁ j₂) I) =
       if J = Finsupp.mapDomain (pairVariableEmbedding m j₁ j₂) I then 1 else 0 := by
   rw [ev, aeval_monomial, map_one, one_mul, Finsupp.prod]
@@ -277,7 +281,7 @@ private theorem coeff_ev_binary_translation_eq_ev_D {S : Type} [CommRing S] [Alg
     (ev K (fun _ : Fin 2 => m + 1) (binaryWittTranslation p S m j₁ j₂ u) Q).coeff
         (Finsupp.mapDomain (pairVariableEmbedding m j₁ j₂) I) =
       ev K (fun _ : Fin 2 => m + 1) u (D p K I Q) := by
-  rw [← coeff_ev_add_witt_variables_eq_ev_D2 u I Q, ← coeff_rename_mapDomain _ (binary_witt_index_map_injective hNonzero)]
+  rw [← coeff_ev_add_witt_variables_eq_ev_D u I Q, ← coeff_rename_mapDomain _ (binary_witt_index_map_injective hNonzero)]
   refine congrArg (fun F : CoordPolynomial S (fun _ : Fin N => m + 1) => F.coeff (Finsupp.mapDomain (pairVariableEmbedding m j₁ j₂) I)) ?_
   have h := ev_map_eq ((rename (pairVariableEmbedding m j₁ j₂)).restrictScalars K :
     (CoordPolynomial S fun _ : Fin 2 => m + 1) →ₐ[K] CoordPolynomial S fun _ : Fin N => m + 1)
@@ -292,8 +296,8 @@ private theorem coeff_ev_binary_translation_eq_ev_D {S : Type} [CommRing S] [Alg
   · refine AdditionPullback.truncate_eq_iff_coeff.2 fun k _ => ?_
     simp [WittVector.map_coeff]
   · refine AdditionPullback.truncate_eq_iff_coeff.2 fun k hk => ?_
-    have hσ : binaryWittVariables2 p S m j₁ j₂ (![j₁, j₂] i) = wittVariables p (fun _ : Fin N => m + 1) S (![j₁, j₂] i) := by
-      simp only [binaryWittVariables2]
+    have hσ : binaryWittVariables p S m j₁ j₂ (![j₁, j₂] i) = wittVariables p (fun _ : Fin N => m + 1) S (![j₁, j₂] i) := by
+      simp only [binaryWittVariables]
       rw [if_pos]
       fin_cases i <;> simp
     rw [hσ, WittVector.map_coeff, AdditionPullback.wittVariables_coeff (dep := fun _ : Fin N => m + 1) (l := ![j₁, j₂] i) hk,
@@ -305,7 +309,7 @@ private theorem constant_coeff_binary_translation {S : Type} [CommRing S] [Algeb
     (z : CoordinateFamily p (Fin N) (MvPolynomial (CoordIndex fun _ : Fin N => m + 1) S)) (l : Fin N) :
     WittVector.map constantCoeff (translateByBinaryWittVariables p K S m j₁ j₂ z l) =
       WittVector.map (C : S →+* CoordPolynomial S fun _ : Fin N => m + 1) (WittVector.map constantCoeff (z l)) +
-        binaryWittVariables2 p S m j₁ j₂ l := by
+        binaryWittVariables p S m j₁ j₂ l := by
   simp only [translateByBinaryWittVariables, Pi.add_apply, CoordinateFamily.map]
   rw [map_add]
   congr 1
@@ -319,8 +323,8 @@ private theorem binary_translation_coeff_outside_pair {S : Type} [CommRing S] [A
     (v : CoordIndex fun _ : Fin N => m + 1) (h1 : v.1.1 ≠ j₁) (h2 : v.1.1 ≠ j₂) :
     (translateByBinaryWittVariables p K S m j₁ j₂ z v.1.1).coeff v.1.2 =
       C ((C t : CoordPolynomial S fun _ : Fin N => m + 1) ^ ((m + 1) * p ^ v.1.2)) * X v := by
-  have h0 : binaryWittVariables2 p S m j₁ j₂ v.1.1 = 0 := by
-    simp only [binaryWittVariables2]
+  have h0 : binaryWittVariables p S m j₁ j₂ v.1.1 = 0 := by
+    simp only [binaryWittVariables]
     exact if_neg (not_or.2 ⟨h1, h2⟩)
   simp only [translateByBinaryWittVariables, Pi.add_apply, CoordinateFamily.map]
   rw [h0, map_zero, add_zero, WittVector.map_coeff, hz v h1 h2]
@@ -328,12 +332,12 @@ private theorem binary_translation_coeff_outside_pair {S : Type} [CommRing S] [A
 end Extract
 
 theorem minimal_weight_derivative_coeff : MinimalWeightDerivativeCoeffSpec := by
-  intro p _ K _ S _ _ N m j₁ j₂ hNonzero P b hb hBelowFind u t z hZFirst hz2 hz I
+  intro p _ K _ S _ _ N m j₁ j₂ hNonzero P b hb hMinimalOffPairWeight u t z hZFirst hz2 hz I
   have hZSecondConstant : WittVector.map constantCoeff (z j₂) = u 1 := by
     rw [hz2]
     ext k
     simp [WittVector.map_coeff]
-  have hE := minimal_weight_coeff_ev_eq_binary_eval (S := CoordPolynomial S fun _ : Fin N => m + 1) hNonzero P b hb hBelowFind
+  have hE := minimal_weight_coeff_ev_eq_binary_eval (S := CoordPolynomial S fun _ : Fin N => m + 1) hNonzero P b hb hMinimalOffPairWeight
     (binaryWittTranslation p S m j₁ j₂ u) (C t) (translateByBinaryWittVariables p K S m j₁ j₂ z)
     (by rw [constant_coeff_binary_translation, hZFirst]; simp [binaryWittTranslation])
     (by rw [constant_coeff_binary_translation, hZSecondConstant]; simp [binaryWittTranslation])
