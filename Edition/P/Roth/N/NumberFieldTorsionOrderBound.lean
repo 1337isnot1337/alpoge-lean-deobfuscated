@@ -1,7 +1,9 @@
 /- Reading edition
-Bounds any positive integer by its Euler totient, relates the totient of a number field's
-torsion order to its rational degree, and proves that every root of unity has bounded
-order.
+Bounds a positive integer `w` by `torsionBound2 d` when its Euler totient is at most
+`d`. The totient of a number field's torsion order is at most its rational degree, and
+every root of unity raised to the torsion order is one. These assemble the bounded
+torsion exponent specification. Warnings: `torsionBound2` and
+`pow_torsionOrder_eq_one2` carry numeric suffixes.
 -/
 
 module
