@@ -130,9 +130,9 @@ theorem exists_nondegenerate_injective_pair {Θ Γ : Type} [Fintype Θ] [Decidab
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L] {w : ZeroEstimates.Field.Quantitative2.Setup2 L}
 
 theorem translation_nondegenerate_lift_bound {q : ℕ} [NeZero q] (X : SampleDomain → ResidueVector w.D q) {Δ : Type} [Fintype Δ] (Z : SampleDomain → Δ)
-    (hXZ : Uniform2 (pair2 X Z)) (integerShift : Δ → 𝓞 L) {coordBound : ℕ} (hB : ∀ δ, maxCoordAbs (w.right_independent_of_basis_change 1) (integerShift δ) ≤ coordBound) :
+    (hXZ : Uniform2 (pair2 X Z)) (integerShift : Δ → 𝓞 L) {degreeBound19 : ℕ} (hB : ∀ δ, maxCoordAbs (w.right_independent_of_basis_change 1) (integerShift δ) ≤ degreeBound19) :
     Uniform2 (pair2 (w.shiftByIntegralVector 1 X (integerShift ∘ Z)) Z) ∧
-      prob (fun o => w.galoisIntegerLift 1 (w.shiftByIntegralVector 1 X (integerShift ∘ Z)) o ≠ w.galoisIntegerLift 1 X o + integerShift (Z o)) ≤ Fintype.card w.D * coordBound / q := by
+      prob (fun o => w.galoisIntegerLift 1 (w.shiftByIntegralVector 1 X (integerShift ∘ Z)) o ≠ w.galoisIntegerLift 1 X o + integerShift (Z o)) ≤ Fintype.card w.D * degreeBound19 / q := by
   exact TransvectionCoupling.translation_nondegenerate_lift_bound X Z hXZ integerShift hB
 
 end ZetaTheory.RealizationSystem

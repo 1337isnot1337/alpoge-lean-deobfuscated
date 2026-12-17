@@ -75,28 +75,28 @@ theorem splitPowerCoordinates {indexTypeA indexTypeB : Type} {Z₁ : SampleDomai
 
 end TransferStep
 
-variable {carrier Γ Γ' Δ : Type} [Fintype carrier] [Fintype Γ] [Fintype Γ'] [Fintype Δ] [Nonempty carrier]
+variable {carrier2 Γ Γ' Δ : Type} [Fintype carrier2] [Fintype Γ] [Fintype Γ'] [Fintype Δ] [Nonempty carrier2]
 
 open Classical in
 theorem transfer_le {act : Γ → Δ → Γ} {act' : Γ' → Δ → Γ'} (hActPrimeBijective : ∀ d, Function.Bijective fun b => act' b d)
-    {j : carrier × Γ' → Γ} (hj : isBalancedMap j) (ρ : ℝ≥0) {ξ : StructuralData w Γ} {xiPrime : StructuralData w Γ'} {y : StructuralData w Δ}
+    {j : carrier2 × Γ' → Γ} (hj : isBalancedMap j) (ρ : ℝ≥0) {ξ : StructuralData w Γ} {compositeMap : StructuralData w Γ'} {y : StructuralData w Δ}
     {δ e e' S Λ τ : ℝ}
-    (hn : ControlledApprox (reweight ρ Prod.fst (comap2 j hj ξ)) (reweight ρ Prod.fst (comap2 Prod.snd snd_isBalanced xiPrime)) e)
+    (hn : ControlledApprox (reweight ρ Prod.fst (comap2 j hj ξ)) (reweight ρ Prod.fst (comap2 Prod.snd snd_isBalanced compositeMap)) e)
     (hM : AsympMonotone ξ S Λ e') (hTauNonneg : 0 ≤ τ) (hτ₁ : τ ≤ 1)
-    (hτ : ((Finset.univ.filter fun p : carrier × Γ' × Δ =>
+    (hτ : ((Finset.univ.filter fun p : carrier2 × Γ' × Δ =>
         act (j (p.1, p.2.1)) p.2.2 ≠ j (p.1, act' p.2.1 p.2.2)).card : ℝ) ≤
-      τ * (Fintype.card carrier * Fintype.card Γ' * Fintype.card Δ))
-    (h : Le act ξ y δ) : Le act' xiPrime y (δ + 2 * e + e' + Λ * hKBound6 τ S) := by
+      τ * (Fintype.card carrier2 * Fintype.card Γ' * Fintype.card Δ))
+    (h : Le act ξ y δ) : Le act' compositeMap y (δ + 2 * e + e' + Λ * hKBound6 τ S) := by
   refine ⟨hActPrimeBijective, fun B X hBX => ?_⟩
-  obtain ⟨U, hT⟩ := ZetaTheory.ZeroDensityData2.ProfileTranslationEstimates.exists_nondegenerate_pair_extension (Θ := carrier) (fun o => (B o, X o)) hBX
+  obtain ⟨U, hT⟩ := ZetaTheory.ZeroDensityData2.ProfileTranslationEstimates.exists_nondegenerate_pair_extension (Θ := carrier2) (fun o => (B o, X o)) hBX
   have hT₂ : Uniform2 fun o => ((U o, B o), X o) := by
-    let eq : (Γ' × Δ) × carrier ≃ (carrier × Γ') × Δ :=
+    let eq : (Γ' × Δ) × carrier2 ≃ (carrier2 × Γ') × Δ :=
       { toFun := fun p => ((p.2, p.1.1), p.1.2), invFun := fun q => ((q.1.2, q.2), q.1.1),
         left_inv := fun _ => rfl, right_inv := fun _ => rfl }
     exact Uniform2.comp hT (uniform_fibers_equiv eq)
   have hT₃ : Uniform2 fun o => (U o, B o, X o) := Uniform2.comp hT₂ (uniform_fibers_equiv (Equiv.prodAssoc _ _ _))
   have hT₄ : Uniform2 fun o => ((U o, act' (B o) (X o)), X o) := by
-    have hg : Function.Bijective fun p : (carrier × Γ') × Δ => ((p.1.1, act' p.1.2 p.2), p.2) := by
+    have hg : Function.Bijective fun p : (carrier2 × Γ') × Δ => ((p.1.1, act' p.1.2 p.2), p.2) := by
       constructor
       · rintro ⟨⟨a, b⟩, d⟩ ⟨⟨a', b'⟩, d'⟩ he
         simp only [Prod.mk.injEq] at he
@@ -121,43 +121,43 @@ theorem transfer_le {act : Γ → Δ → Γ} {act' : Γ' → Δ → Γ'} (hActPr
       (ξ.Y (fun o => act (j (U o, B o)) (X o)) ⊞₂ y.Y X) ≤ δ := h.2 _ X hJPairUniform
   have hpr : prob (fun o => act (j (U o, B o)) (X o) ≠ j (U o, act' (B o) (X o))) ≤ τ :=
     TransferStep.prob_le_of_card_filter_le2 hT₃
-      (fun p : carrier × Γ' × Δ => act (j (p.1, p.2.1)) p.2.2 ≠ j (p.1, act' p.2.1 p.2.2)) hTauNonneg
+      (fun p : carrier2 × Γ' × Δ => act (j (p.1, p.2.1)) p.2.2 ≠ j (p.1, act' p.2.1 p.2.2)) hTauNonneg
       (by rw [Fintype.card_prod, Fintype.card_prod]; push_cast; convert hτ using 1; ring)
   have hActionDistBound : dist (ξ.Y fun o => act (j (U o, B o)) (X o)) (ξ.Y fun o => j (U o, act' (B o) (X o))) ≤
       e' + Λ * hKBound6 τ S := hM _ _ hA₁ hA₂ τ hTauNonneg hτ₁ hpr
   have hn₁ : dist (ξ.Y (fun o => j (U o, B o)) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U)
-      (xiPrime.Y B ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) ≤ e := hn _ hUBUniform
+      (compositeMap.Y B ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) ≤ e := hn _ hUBUniform
   have hn₂ : dist (ξ.Y (fun o => j (U o, act' (B o) (X o))) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U)
-      (xiPrime.Y (fun o => act' (B o) (X o)) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) ≤ e := hn _ hFirstNondeg
+      (compositeMap.Y (fun o => act' (B o) (X o)) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) ≤ e := hn _ hFirstNondeg
   have hF₁ : PrimeCoordinates.Invariant2 (fun o => (U o, B o)) (ρ • partitionValue w.A.toEquivariantModel U) ∧
       (ρ • partitionValue w.A.toEquivariantModel U).mean2 = 0 := by
-    have hf := reweight_fix ρ Prod.fst (topPath : StructuralData w (carrier × Γ')) _ hUBUniform
-    have hm := reweight_mean ρ Prod.fst (topPath : StructuralData w (carrier × Γ')) _ hUBUniform
+    have hf := reweight_fix ρ Prod.fst (topPath : StructuralData w (carrier2 × Γ')) _ hUBUniform
+    have hm := reweight_mean ρ Prod.fst (topPath : StructuralData w (carrier2 × Γ')) _ hUBUniform
     simp only [topPath, zero_box] at hf hm
     exact ⟨hf, hm⟩
   have hF₂ : PrimeCoordinates.Invariant2 (fun o => (U o, act' (B o) (X o))) (ρ • partitionValue w.A.toEquivariantModel U) := by
-    have hf := reweight_fix ρ Prod.fst (topPath : StructuralData w (carrier × Γ')) _ hFirstNondeg
+    have hf := reweight_fix ρ Prod.fst (topPath : StructuralData w (carrier2 × Γ')) _ hFirstNondeg
     simp only [topPath, zero_box] at hf
     exact hf
   have hScaledPartitionFixed : PrimeCoordinates.Invariant2 U (ρ • partitionValue w.A.toEquivariantModel U) := fun g hg => by
     rw [smul_comm, partitionElement_fixedByStabilizer (W := w.A.toEquivariantModel) (nondegenerate_pair_iff.1 hUBUniform).1.1 g hg]
   have hWitness := y.fix X hX
-  have r₀ := TransferStep.splitPowerCoordinates hSplitFirst (TransferStep.fixed_of_coarser (fun _ _ h => congrArg Prod.snd h) (xiPrime.fix B hB))
-    hF₁.1 hWitness (xiPrime.mean B hB) hF₁.2
+  have r₀ := TransferStep.splitPowerCoordinates hSplitFirst (TransferStep.fixed_of_coarser (fun _ _ h => congrArg Prod.snd h) (compositeMap.fix B hB))
+    hF₁.1 hWitness (compositeMap.mean B hB) hF₁.2
   have r₁ := TransferStep.splitPowerCoordinates hSplitFirst (TransferStep.fixed_of_coarser (fun _ _ h => congrArg j h) (ξ.fix _ hA))
     hF₁.1 hWitness (ξ.mean _ hA) hF₁.2
   have r₂ := TransferStep.splitPowerCoordinates hSplitSecond (TransferStep.fixed_of_coarser (fun _ _ h => congrArg j h) (ξ.fix _ hA₂))
     hF₂ hWitness (ξ.mean _ hA₂) hF₁.2
   have r₃ := TransferStep.splitPowerCoordinates hSplitSecond
-    (TransferStep.fixed_of_coarser (fun _ _ h => congrArg Prod.snd h) (xiPrime.fix _ hB₂)) hF₂ hWitness (xiPrime.mean _ hB₂) hF₁.2
-  have hBoxFixed := (StructuralData.box xiPrime y).fix _ hBX
+    (TransferStep.fixed_of_coarser (fun _ _ h => congrArg Prod.snd h) (compositeMap.fix _ hB₂)) hF₂ hWitness (compositeMap.mean _ hB₂) hF₁.2
+  have hBoxFixed := (StructuralData.box compositeMap y).fix _ hBX
   have hActPairFixed := TransferStep.fixed_of_coarser (Z := fun o => (act' (B o) (X o), X o)) (Z' := fun o => (B o, X o))
-    (fun _ _ h => by simp only [Prod.mk.injEq] at h ⊢; rw [h.1, h.2]; exact ⟨rfl, rfl⟩) ((StructuralData.box xiPrime y).fix _ hV₂)
-  have iso := dist_add_independent_cancel hBX.1 hU.1 hiV hBoxFixed hActPairFixed hScaledPartitionFixed ((StructuralData.box xiPrime y).mean _ hBX)
-    ((StructuralData.box xiPrime y).mean _ hV₂) hF₁.2
+    (fun _ _ h => by simp only [Prod.mk.injEq] at h ⊢; rw [h.1, h.2]; exact ⟨rfl, rfl⟩) ((StructuralData.box compositeMap y).fix _ hV₂)
+  have iso := dist_add_independent_cancel hBX.1 hU.1 hiV hBoxFixed hActPairFixed hScaledPartitionFixed ((StructuralData.box compositeMap y).mean _ hBX)
+    ((StructuralData.box compositeMap y).mean _ hV₂) hF₁.2
   simp only [StructuralData.box, StructuralData.pairValue3] at iso
   rw [← iso]
-  have t₁ := dist_box_eq_of_compatible (xiPrime.Y B ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) (y.Y X)
+  have t₁ := dist_box_eq_of_compatible (compositeMap.Y B ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) (y.Y X)
     (ξ.Y (fun o => j (U o, B o)) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) (y.Y X)
   have t₂ := dist_box_eq_of_compatible (ξ.Y (fun o => j (U o, B o)) ⊞₂ y.Y X) (ρ • partitionValue w.A.toEquivariantModel U)
     (ξ.Y (fun o => act (j (U o, B o)) (X o)) ⊞₂ y.Y X) (ρ • partitionValue w.A.toEquivariantModel U)
@@ -166,17 +166,17 @@ theorem transfer_le {act : Γ → Δ → Γ} {act' : Γ' → Δ → Γ'} (hActPr
   have hActionDistEq := dist_box_eq_of_compatible (ξ.Y (fun o => act (j (U o, B o)) (X o))) (y.Y X)
     (ξ.Y (fun o => j (U o, act' (B o) (X o)))) (y.Y X)
   have t₄ := dist_box_eq_of_compatible (ξ.Y (fun o => j (U o, act' (B o) (X o))) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) (y.Y X)
-    (xiPrime.Y (fun o => act' (B o) (X o)) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) (y.Y X)
+    (compositeMap.Y (fun o => act' (B o) (X o)) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) (y.Y X)
   rw [dist_self, add_zero] at t₁ t₂ t₃ hActionDistEq t₄
   rw [dist_comm] at hn₁
-  calc _ ≤ dist ((xiPrime.Y B ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U)
+  calc _ ≤ dist ((compositeMap.Y B ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U)
           ((ξ.Y (fun o => j (U o, B o)) ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) +
         dist ((ξ.Y (fun o => j (U o, B o)) ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U)
           ((ξ.Y (fun o => act (j (U o, B o)) (X o)) ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) +
         dist ((ξ.Y (fun o => act (j (U o, B o)) (X o)) ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U)
           ((ξ.Y (fun o => j (U o, act' (B o) (X o))) ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) +
         dist ((ξ.Y (fun o => j (U o, act' (B o) (X o))) ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U)
-          ((xiPrime.Y (fun o => act' (B o) (X o)) ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) :=
+          ((compositeMap.Y (fun o => act' (B o) (X o)) ⊞₂ y.Y X) ⊞₂ ρ • partitionValue w.A.toEquivariantModel U) :=
         (dist_triangle _ _ _).trans (add_le_add (dist_triangle4 _ _ _ _) le_rfl)
     _ ≤ e + δ + (e' + Λ * hKBound6 τ S) + e := by
         rw [← r₀, ← r₁] at t₁
