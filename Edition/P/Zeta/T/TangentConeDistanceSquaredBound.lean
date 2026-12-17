@@ -1,7 +1,9 @@
 /- Reading edition
 Bounds shifted level profiles by multiples of r and identifies the Gram pairing of a cone
-evaluation with total mass. It then bounds the squared distance between the base
-evaluation and the tangent cone evaluation.
+evaluation with total mass. It then bounds the squared distance between the normalized
+three point interpolation and the tangent cone evaluation. Warning: the
+`definedAtLevel` lemma names bound entries of the total degree cutoff monomial table,
+possibly after shifting rows, and `coneSum2` and `Scheme2` are shared names.
 -/
 
 module
@@ -31,15 +33,15 @@ private theorem gram_coneEval_partition_eq_mass_sum {σ : Type} [Fintype σ] [De
     {A : σ → ℕ → ℝ → ℝ≥0} (hA : ∀ α, ZeroEstimates.IsDecreasingProfile n (A α)) {E : SampleDomain → σ → ZMod (p ^ n)} (hE : Uniform2 E) :
     pairing2 (ZeroEstimates.Cone.coneSum2 S n A E) (partitionValue W E) = ∑ α, ZeroEstimates.Cone.mass2 p n (A α) := by
   classical
-  have hCoordNondegenerate : ∀ α, Uniform2 fun ω => E ω α := fun α => ((nondegenerate_family_iff (E := fun α ω => E ω α)).1 hE).1 α
+  have hCoordUniform : ∀ α, Uniform2 fun ω => E ω α := fun α => ((nondegenerate_family_iff (E := fun α ω => E ω α)).1 hE).1 α
   have hCoordFactorsThroughE : ∀ α, determinedBy (fun ω => E ω α) E := fun α ω ω' h => congrFun h α
   have hGramEqMass : ∀ α, pairing2 (partitionValue W E) (ZeroEstimates.layeredDigitSum S n (A α) fun ω => E ω α) = ZeroEstimates.Cone.mass2 p n (A α) := by
     intro α
-    obtain ⟨m, Y, hind, h₁, h₂⟩ := ZeroEstimates.Cone.exists_independent_refinement hE (hCoordNondegenerate α) (hCoordFactorsThroughE α)
+    obtain ⟨m, Y, hind, h₁, h₂⟩ := ZeroEstimates.Cone.exists_independent_refinement hE (hCoordUniform α) (hCoordFactorsThroughE α)
     rw [partitionElement_eq_of_refines h₂ h₁]
-    exact ZeroEstimates.Cone.gram_indep_pair_layered_sum_eq_mass S (hA α) (hCoordNondegenerate α) hind
+    exact ZeroEstimates.Cone.gram_indep_pair_layered_sum_eq_mass S (hA α) (hCoordUniform α) hind
   have hfix : ∀ α ∈ (Finset.univ : Finset σ).toList, Invariant2 E (ZeroEstimates.layeredDigitSum S n (A α) fun ω => E ω α) :=
-    fun α _ => ((ZeroEstimates.Cone.equivariant_polar_layered_digit_sum S (hA α)).eqv.perm_apply_eq_of_fixes_torsion (hCoordNondegenerate α)).mono (hCoordFactorsThroughE α)
+    fun α _ => ((ZeroEstimates.Cone.equivariant_polar_layered_digit_sum S (hA α)).eqv.perm_apply_eq_of_fixes_torsion (hCoordUniform α)).mono (hCoordFactorsThroughE α)
   have h := (ZeroEstimates.Cone.foldr_add_fixed_and_gram_sum hE (fun α => ZeroEstimates.layeredDigitSum S n (A α) fun ω => E ω α) _ hfix).2
   rw [inner_comm]
   show pairing2 _ (coneSum Finset.univ fun α => ZeroEstimates.layeredDigitSum S n (A α) fun ω => E ω α) = _
