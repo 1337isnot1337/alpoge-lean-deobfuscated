@@ -1,7 +1,5 @@
 /- Reading edition
-Develops degree and coefficient bounds for iterated partial derivatives, proves
-compatibility with substitution, and gives criteria for updating and extending regular
-polynomial systems.
+Develops iterated partial derivatives: degree drop, maximal and constant derivatives in characteristic zero, coefficient norm bounds for integer polynomials, renaming and evaluation compatibility, and regular system updates that erase one variable or extend by free variables. Warnings: `directional_derivative` names state iterated partial derivatives, not a directional derivative; `exists_glb_finite_approx` finds a derivative list and index with vanishing and nonvanishing evaluations, with no greatest lower bound or finite approximation; shared names `iteratedPderiv3` and `Bounded2` keep their suffixes.
 -/
 
 module
@@ -163,7 +161,7 @@ theorem exists_nonzero_constant_derivative {P : MvPolynomial σ R} (hP : P ≠ 0
 
 end CharZero
 
-section VariableIndex
+section BoundedCoeffNorm
 variable {σ : Type}
 
 def coeffNorm (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.support, (P.coeff a).natAbs
@@ -266,7 +264,7 @@ theorem coeff_norm_monomial_one (m : σ →₀ ℕ) : coeffNorm (monomial m (1 :
   classical
   simp [coeffNorm, support_monomial, coeff_monomial]
 
-end VariableIndex
+end BoundedCoeffNorm
 
 section Evaluation
 variable {γ σ F : Type} [Field F]
@@ -304,8 +302,8 @@ end Evaluation
 theorem exists_glb_finite_approx {ι R F : Type} [CommRing R] [Field F] [Algebra R F] {T : Finset ι}
     {P : MvPolynomial ι R} {x : ι → F} (hT : ∀ l ∉ T, pderiv l P = 0) (h0 : aeval x P = 0)
     {ℓ : List ι} (hℓ : aeval x (iteratedPderiv3 ℓ P) ≠ 0) :
-    ∃ (pointPairs : List ι) (j : ι), j ∈ T ∧ (∀ l ∉ T, pderiv l (iteratedPderiv3 pointPairs P) = 0) ∧
-      aeval x (iteratedPderiv3 pointPairs P) = 0 ∧ aeval x (pderiv j (iteratedPderiv3 pointPairs P)) ≠ 0 := by
+    ∃ (derivativeIndices : List ι) (j : ι), j ∈ T ∧ (∀ l ∉ T, pderiv l (iteratedPderiv3 derivativeIndices P) = 0) ∧
+      aeval x (iteratedPderiv3 derivativeIndices P) = 0 ∧ aeval x (pderiv j (iteratedPderiv3 derivativeIndices P)) ≠ 0 := by
   induction ℓ with
   | nil => exact absurd h0 hℓ
   | cons a ℓ ih =>
