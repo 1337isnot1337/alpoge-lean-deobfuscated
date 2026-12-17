@@ -1,6 +1,9 @@
 /- Reading edition
-Provides profile and pairing lemmas and produces a witness element for the reversed cone
-sum of a dominated, gap bounded profile on an admissible window.
+Proves profile and pairing lemmas, including uniformity of the appended basis coordinate
+forms, and produces a witness splitting the infinity shell point as a down part plus the
+witness, with cancellation on steps and a pairing inequality, for dominated profiles on
+an open admissible window. The names `nondegenerate_appended` and
+`coord_forms_nondegenerate` state uniformity, not nondegeneracy.
 -/
 
 module
@@ -87,18 +90,18 @@ theorem exists_reversed_cone_witness (hU : IsOpen U) (hUI : U ⊆ admissibleWind
       tableGram p (m + 1) (windowProfileFamily2 y U) (windowProfileFamily2 c U) + pairing2 (indexTwistedGrading hφ (X := X) r).up (combinedCoordPoint (U := U) (m := m) S ι c) ≤
         pairing2 w (combinedCoordPoint (U := U) (m := m) S ι c) := by
   classical
-  set Z : SampleDomain → Fin (r + 1) → ZMod (p ^ (m + 1)) := fun ω α => basisCoordForms (p := p) (m := m) ι r α ω with blockMatrix
+  set Z : SampleDomain → Fin (r + 1) → ZMod (p ^ (m + 1)) := fun ω α => basisCoordForms (p := p) (m := m) ι r α ω with hZEq
   obtain ⟨hsplit, hSplitAux⟩ := SplittingResults.reversed_cone_cancels S ι hφ hU hUI ok hX hy hfy
   have hfr := SplittingResults.reversed_cone_dominated_property S ι hU hUI hy hfy hgy
   rw [hfr] at hsplit hSplitAux
   refine ⟨_, hsplit, hSplitAux, ?_⟩
-  have hZNondegenerate : Uniform2 Z := Witness2.nondegenerate_appended ι
+  have hZUniform : Uniform2 Z := Witness2.nondegenerate_appended ι
   have hUMeasurable : MeasurableSet U := hU.measurableSet
   have ha : IsDecreasingTable (m + 1) (windowProfileFamily2 c U) := RenamingEquivariance.isDecreasingTable_restrict hc hUMeasurable hUI
   have hYFamily : IsDecreasingTable (m + 1) (windowProfileFamily2 y U) := RenamingEquivariance.isDecreasingTable_restrict hy hUMeasurable hUI
   have hUT : IsDecreasingTable (m + 1) (descendingProfileFamily r (m + 1) (indicatorWeight U)) :=
     Witness2.scaled_profile_decreasing (fun i : Fin (r + 1) => r - (i : ℕ)) (m + 1) hUMeasurable hUI
-  have hTransformedCondition : IsDecreasingTable (m + 1) (constantProfileFamily r (m + 1) (indicatorWeight U)) :=
+  have hConstantDecreasing : IsDecreasingTable (m + 1) (constantProfileFamily r (m + 1) (indicatorWeight U)) :=
     Witness2.scaled_profile_decreasing (fun _ : Fin (r + 1) => r) (m + 1) hUMeasurable hUI
   have hfU : isModuliDominated p (descendingProfileFamily r (m + 1) (indicatorWeight U)) := by
     intro i j μ _
@@ -107,31 +110,31 @@ theorem exists_reversed_cone_witness (hU : IsOpen U) (hUI : U ⊆ admissibleWind
   have hBase := RepGram.relative_tangent_opposite_rep S ι hφ (r := r) hU hUI ok hX
   have hk := shells_cancel_on_steps S ι hφ hU hUI ok hX hc
   have hOppositeLeft := (hBase.compatible_iff_inner_add_eq_zero (combinedCoordPoint (U := U) (m := m) S ι c)).1 hk.1
-  have hGramAdd := inner_box_left_of_compatible (combinedCoordPoint (U := U) (m := m) S ι c)
+  have hInnerBoxAdd := inner_box_left_of_compatible (combinedCoordPoint (U := U) (m := m) S ι c)
     (finiteShellPoint S (m + 1) (windowProfileFamily2 y U) Z 1 ⊞₂ finiteShellPoint S (m + 1) (descendingProfileFamily r (m + 1) (indicatorWeight U)) Z 0)
     (FiniteRankModel.mapFiltration φ (hφ Unit) (X.leftComponent (-((r : ℤ) • onesWeightVector r))).up)
-  have hGramFirst := inner_box_left_of_compatible (combinedCoordPoint (U := U) (m := m) S ι c) (finiteShellPoint S (m + 1) (windowProfileFamily2 y U) Z 1)
+  have hInnerBoxFirst := inner_box_left_of_compatible (combinedCoordPoint (U := U) (m := m) S ι c) (finiteShellPoint S (m + 1) (windowProfileFamily2 y U) Z 1)
     (finiteShellPoint S (m + 1) (descendingProfileFamily r (m + 1) (indicatorWeight U)) Z 0)
-  have hGramFirstEq2 : pairing2 (finiteShellPoint S (m + 1) (windowProfileFamily2 y U) Z 1) (combinedCoordPoint (U := U) (m := m) S ι c) =
+  have hGramYEq : pairing2 (finiteShellPoint S (m + 1) (windowProfileFamily2 y U) Z 1) (combinedCoordPoint (U := U) (m := m) S ι c) =
       tableGram p (m + 1) (windowProfileFamily2 y U) (windowProfileFamily2 c U) := by
-    have h := gram_nodeShellPoint_same S hYFamily ha hZNondegenerate (some 1)
+    have h := gram_nodeShellPoint_same S hYFamily ha hZUniform (some 1)
     simpa [nodeShellPoint, combinedCoordPoint] using h
-  have hGramFirstEq : pairing2 (finiteShellPoint S (m + 1) (descendingProfileFamily r (m + 1) (indicatorWeight U)) Z 0) (combinedCoordPoint (U := U) (m := m) S ι c) =
+  have hGramDescendingEq : pairing2 (finiteShellPoint S (m + 1) (descendingProfileFamily r (m + 1) (indicatorWeight U)) Z 0) (combinedCoordPoint (U := U) (m := m) S ι c) =
       tableGramRev p (m + 1) (descendingProfileFamily r (m + 1) (indicatorWeight U)) (windowProfileFamily2 c U) := by
-    have h := gram_nodeShellPoint_distinct S hUT ha hfU hfc hZNondegenerate (u := some 1) (v := some 0)
+    have h := gram_nodeShellPoint_distinct S hUT ha hfU hfc hZUniform (u := some 1) (v := some 0)
       (by simp [IntegralProjectivePoint.weightLevelSet])
     simpa [nodeShellPoint, combinedCoordPoint] using h
-  have hGramSecondEq : pairing2 (finiteShellPoint S (m + 1) (constantProfileFamily r (m + 1) (indicatorWeight U)) Z 0) (combinedCoordPoint (U := U) (m := m) S ι c) =
+  have hGramConstantEq : pairing2 (finiteShellPoint S (m + 1) (constantProfileFamily r (m + 1) (indicatorWeight U)) Z 0) (combinedCoordPoint (U := U) (m := m) S ι c) =
       tableGram p (m + 1) (constantProfileFamily r (m + 1) (indicatorWeight U)) (windowProfileFamily2 c U) := by
-    have h0 := nodeShellPoint_of_constant_rows S hTransformedCondition (fun _ => rfl) hZNondegenerate (some 0)
-    have h1 := nodeShellPoint_of_constant_rows S hTransformedCondition (fun _ => rfl) hZNondegenerate (some 1)
-    have h := gram_nodeShellPoint_same S hTransformedCondition ha hZNondegenerate (some 1)
+    have h0 := nodeShellPoint_of_constant_rows S hConstantDecreasing (fun _ => rfl) hZUniform (some 0)
+    have h1 := nodeShellPoint_of_constant_rows S hConstantDecreasing (fun _ => rfl) hZUniform (some 1)
+    have h := gram_nodeShellPoint_same S hConstantDecreasing ha hZUniform (some 1)
     simp only [nodeShellPoint] at h0 h1 h
     rw [h0, ← h1]
     simpa [combinedCoordPoint] using h
   have hgr := Witness2.relative_tangent_pairing_split2 (p := p) (m + 1) (indicatorWeight U) (windowProfileFamily2 c U)
   have hAtC := gram_rep_translated S ι hφ hU hUI ok hX hc hfc
-  rw [inner_comm] at hGramFirstEq2 hGramFirstEq hGramSecondEq
+  rw [inner_comm] at hGramYEq hGramDescendingEq hGramConstantEq
   rw [hAtC, inner_comm]
   linarith
 
