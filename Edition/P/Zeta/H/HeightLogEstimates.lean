@@ -127,11 +127,11 @@ theorem scaled_product_le_of_factor_bounds {iN cN Sf Pm d J sF L₀ Λ F X s aux
     _ ≤ scaledWeightPerPrime * (X ^ 2 * auxBound4 * d * Λ * ratioBound2) := h7.trans hReassoc.le
     _ ≤ scaledWeightPerPrime * B := mul_le_mul_of_nonneg_left hfin hScaledWeightNonneg
 
-theorem scaled_product_le {iN fiberCard d indexFactor T Z y Pm F X s auxFactor auxBound4 scaledWeightPerPrime B : ℝ} (hInvSqrtNonneg : 0 ≤ iN) (upperScaleNN : iN ≤ 1) (hDerivNe4 : 0 ≤ fiberCard)
-    (hFiberCardLeZ : fiberCard ≤ Z) (hd : 0 ≤ d) (hENonneg2 : 0 ≤ indexFactor) (hIndexLeZ : indexFactor ≤ Z) (hOneLeZ : 1 ≤ Z) (hT : Z ^ 3 ≤ T) (hy : Z⁻¹ ≤ y)
+theorem scaled_product_le {iN fiberCard d index7 T Z y Pm F X s auxFactor auxBound4 scaledWeightPerPrime B : ℝ} (hInvSqrtNonneg : 0 ≤ iN) (upperScaleNN : iN ≤ 1) (hDerivNe4 : 0 ≤ fiberCard)
+    (hFiberCardLeZ : fiberCard ≤ Z) (hd : 0 ≤ d) (hENonneg2 : 0 ≤ index7) (hIndexLeZ : index7 ≤ Z) (hOneLeZ : 1 ≤ Z) (hT : Z ^ 3 ≤ T) (hy : Z⁻¹ ≤ y)
     (hPmFactor : Pm = F * s * auxFactor) (hF0 : 0 ≤ F) (hF : F ≤ X) (hs0 : 0 ≤ s) (hs : s ≤ scaledWeightPerPrime) (hAuxNonneg : 0 ≤ auxFactor)
     (hAuxLe : auxFactor ≤ auxBound4) (hfin : X * auxBound4 * d * y ≤ B) :
-    iN * (fiberCard * (d * (indexFactor * (T⁻¹ * Pm)))) ≤ scaledWeightPerPrime * B := by
+    iN * (fiberCard * (d * (index7 * (T⁻¹ * Pm)))) ≤ scaledWeightPerPrime * B := by
   have hZPos : 0 < Z := by linarith
   have hTPos : 0 < T := lt_of_lt_of_le (by positivity) hT
   have hScaledWeightNonneg : 0 ≤ scaledWeightPerPrime := hs0.trans hs
@@ -145,7 +145,7 @@ theorem scaled_product_le {iN fiberCard d indexFactor T Z y Pm F X s auxFactor a
     nlinarith
   have hy0 : 0 ≤ y := le_trans (inv_nonneg.2 hZPos.le) hy
   have hTInvNonneg : 0 ≤ T⁻¹ := inv_nonneg.2 hTPos.le
-  have h1 : iN * (fiberCard * (d * (indexFactor * (T⁻¹ * Pm)))) ≤ 1 * (Z * (d * (Z * (T⁻¹ * Pm)))) :=
+  have h1 : iN * (fiberCard * (d * (index7 * (T⁻¹ * Pm)))) ≤ 1 * (Z * (d * (Z * (T⁻¹ * Pm)))) :=
     mul_le_mul upperScaleNN (mul_le_mul hFiberCardLeZ (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hIndexLeZ
       (mul_nonneg hTInvNonneg hP0)) hd) (mul_nonneg hd (mul_nonneg hENonneg2 (mul_nonneg hTInvNonneg hP0))) hZPos.le)
       (mul_nonneg hDerivNe4 (mul_nonneg hd (mul_nonneg hENonneg2 (mul_nonneg hTInvNonneg hP0)))) zero_le_one
