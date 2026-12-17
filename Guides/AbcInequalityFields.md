@@ -1057,7 +1057,7 @@ So $\delta\omega'_k$ is an algebraic integer for $\delta$ in the different ([lin
 For the house, every algebraic integer $x$ has $|\mathrm{Tr}(\omega'_kx)|\le\mathrm{integralBasisConstant}\cdot\mathrm{house}(x)$, by the coordinate bound of the basis.
 Any $y$ with $|\mathrm{Tr}(ya)|\le S\cdot\mathrm{house}(a)$ for all algebraic integers $a$ has $\mathrm{house}(y)\le2S$, which gives the factor $2$ ([lines 413–518](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L413-L518)).
 Let $g$ be the largest $|y|_w$, attained at $w_0$, and let $R=3d\mu$ with $d=[F:\mathbb Q]$ and $\mu$ the ideal constant.
-The [fractional ideal approximation](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L424-L457) gives an algebraic integer $a$ within $\mu$ of $(R/g)\,\overline{y}$ at $w_0$ and within $\mu$ of $0$ elsewhere ([lines 433–475](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L433-L475)).
+The [fractional ideal approximation](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L424-L426) gives an algebraic integer $a$ within $\mu$ of $(R/g)\,\overline{y}$ at $w_0$ and within $\mu$ of $0$ elsewhere ([lines 433–475](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L433-L475)).
 Then $\mathrm{house}(a)\le R+\mu$, and the real part of $\mathrm{Tr}(ya)$ is at least $Rg-dg\mu=2d\mu g$ ([lines 476–510](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L476-L510)).
 The hypothesis bounds the trace by $S(R+\mu)\le4d\mu S$, so $g\le2S$ ([lines 511–518](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L511-L518)).
 
