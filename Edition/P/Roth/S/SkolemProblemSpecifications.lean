@@ -1,7 +1,8 @@
 /- Reading edition
-Defines specification predicates and modular reduction interfaces for the Skolem zero
-problem on integer linear recurrences, covering exponential-polynomial representations,
-house bounds, residue-class zero periodicity, trailing-zero reductions, and computability.
+Defines specification predicates and reduction interfaces for the Skolem zero problem on
+integer linear recurrences. Nothing is proved here. The predicates cover first-zero bounds,
+decidability, computable zero descriptions, exponential-polynomial representations, house
+bounds, residue-class zero periodicity, and trailing-zero reductions.
 -/
 
 module
