@@ -1,7 +1,8 @@
 /- Reading edition
-Establishes monotonicity, positivity and explicit doubly exponential upper bounds for the
-recursive growth functions, then packages them as the required growth properties via
-logarithm and power estimates.
+Establishes monotonicity and positivity for the recursive growth functions and an
+explicit upper bound for `convolveMatrix` by a power of two. It packages these facts as
+the required growth properties through logarithm and power estimates. The name
+`convolveMatrix` is a natural number growth function, not a matrix or a convolution.
 -/
 
 module
@@ -158,7 +159,7 @@ private theorem convolveMatrix_mono_right (r : ℕ) {a a' : ℕ} (ha : a ≤ a')
       gcongr
     exact Nat.pow_le_pow_left (Nat.mul_le_mul hc (ih hb)) _
 
-private theorem le_up2 (r a : ℕ) : a ≤ up r a := by
+private theorem le_up (r a : ℕ) : a ≤ up r a := by
   unfold up
   calc a ≤ a + 3 := by omega
     _ ≤ (a + 3) ^ (40 * (r + 1) ^ 2) := Nat.le_self_pow (by positivity) _
@@ -167,13 +168,13 @@ private theorem convolveMatrix_le_succ (r a : ℕ) : convolveMatrix r a ≤ conv
   show convolveMatrix r a ≤ (endpointCutWeight (elimSizeBound r (up r (up r a)) ^ 4) 13 * convolveMatrix r (up r (up r a))) ^ (2 * r + 6)
   have hc : 0 < endpointCutWeight (elimSizeBound r (up r (up r a)) ^ 4) 13 := by unfold endpointCutWeight; positivity
   calc convolveMatrix r a ≤ convolveMatrix r (up r (up r a)) :=
-        convolveMatrix_mono_right r ((le_up2 r a).trans (le_up2 r _))
+        convolveMatrix_mono_right r ((le_up r a).trans (le_up r _))
     _ ≤ endpointCutWeight (elimSizeBound r (up r (up r a)) ^ 4) 13 * convolveMatrix r (up r (up r a)) := Nat.le_mul_of_pos_left _ hc
     _ ≤ _ := Nat.le_self_pow (by omega) _
 
 theorem growth_properties_hold2 : RankDescentGrowthBounds := by
   unfold RankDescentGrowthBounds
-  refine ⟨fun r r' a a' hr ha => ⟨le_up2 r a, up_mono hr ha, le_towerBound r a, towerBound_mono2 hr ha,
+  refine ⟨fun r r' a a' hr ha => ⟨le_up r a, up_mono hr ha, le_towerBound r a, towerBound_mono2 hr ha,
     convolveMatrix_pos r a, (convolveMatrix_mono_right r ha).trans ?_⟩, convolveMatrix_le_two_pow⟩
   exact Nat.le_induction le_rfl (fun n _ h => h.trans (convolveMatrix_le_succ n a')) r' hr
 
