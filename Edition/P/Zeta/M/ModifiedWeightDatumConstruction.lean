@@ -1,7 +1,11 @@
 /- Reading edition
-Verifies decreasing-profile, support, upper-bound, and step-recurrence properties for
-modified rounding-excess weights and their companion profile, assembling a prime-level
-weight datum supported in the admissible window.
+Verifies measurability, decreasing profile, support, upper bound, and step recurrence
+properties for modified rounding excess weights and their companion profile. It assembles
+a prime level weight datum whose indicator is supported on the shell interval in the
+admissible window, with companion values at most twice the depth. Names to read with
+care: `extendedProfile3` and `scaledHeight2` carry meaningless suffixes,
+`block_vector_step_le` is the ramp weight recurrence with no block vector, and the
+`SieveParams` namespace states no sieve.
 -/
 
 module
@@ -47,7 +51,7 @@ private theorem ceil_log_grid_interval_bounds {h η μ : ℝ} (hh : 0 < h) (hη 
       _ ≤ h * Real.exp ((((⌈Real.log (μ / h) / η⌉ - 1 : ℤ) : ℝ) + 1) * η) :=
           mul_le_mul_of_nonneg_left this hh.le
 
-private theorem measurable_to_bounded_step3 (P : WeightSystem) (h η : ℝ) (j : ℕ) : Measurable (P.toBoundedStep h η j) := by
+private theorem measurable_to_bounded_step (P : WeightSystem) (h η : ℝ) (j : ℕ) : Measurable (P.toBoundedStep h η j) := by
   unfold WeightSystem.toBoundedStep
   refine Measurable.ite (measurableSet_Ioi : MeasurableSet (Set.Ioi (0 : ℝ))) ?_ measurable_const
   exact (measurable_of_countable fun z : ℤ => P j (z - 1)).comp
@@ -69,7 +73,7 @@ private theorem to_bounded_step_le_of_forall_le (P : WeightSystem) (B : ℝ≥0)
 private theorem is_decreasing_profile_to_bounded_step (P : WeightSystem) (m : ℕ) (B : ℝ≥0) (hB : ∀ j k, P j k ≤ B)
     (hanti : ∀ j k, P (j + 1) k ≤ P j k) (hz : ∀ j k, m ≤ j → P j k = 0) :
     ZeroEstimates.IsDecreasingProfile m (P.toBoundedStep h η) := by
-  refine ⟨measurable_to_bounded_step3 P h η, ⟨B, to_bounded_step_le_of_forall_le P B hB⟩, fun j μ => ?_, fun j hj => ?_⟩
+  refine ⟨measurable_to_bounded_step P h η, ⟨B, to_bounded_step_le_of_forall_le P B hB⟩, fun j μ => ?_, fun j hj => ?_⟩
   · unfold WeightSystem.toBoundedStep; split_ifs
     · exact hanti _ _
     · exact le_refl _
@@ -101,7 +105,7 @@ private theorem mem_exp_window_iff_prefix_bounded (hh : 0 < h) (hη : 0 < η) {�
     · have : (k : ℝ) + 1 ≤ logTwoIndex η := by exact_mod_cast (by omega : k + 1 ≤ logTwoIndex η)
       linarith [mul_exp_mono hh hη this]
 
-private theorem rounding_excess_le_one2 (i j : ℕ) (k : ℤ) : DefectVanishesOn.extendedProfile3 r η k₀ i j k ≤ 1 := by
+private theorem rounding_excess_le_one (i j : ℕ) (k : ℤ) : DefectVanishesOn.extendedProfile3 r η k₀ i j k ≤ 1 := by
   unfold DefectVanishesOn.extendedProfile3 DefectVanishesOn.shiftedRampWeight
   have : (0 : ℝ) ≤ ((i : ℝ) + j) / r := by positivity
   split_ifs <;> first
@@ -195,7 +199,7 @@ private theorem block_vector_step_le (hr : 1 ≤ r) (i j : ℕ) (k : ℤ) :
 private theorem modified_weights_le_one (i j : ℕ) (k : ℤ) : modifiedWeights h η β r k₀ (DefectVanishesOn.extendedProfile3 r η k₀ i) j k ≤ 1 := by
   unfold modifiedWeights
   split_ifs <;> first
-      | exact rounding_excess_le_one2 i j k
+      | exact rounding_excess_le_one i j k
       | exact le_refl _
       | exact zero_le
 
@@ -204,7 +208,7 @@ private theorem c_profile_le_two_mul_r (i j : ℕ) (k : ℤ) :
   unfold extendedScaledWeights
   split_ifs
   · calc (r : ℝ≥0) * DefectVanishesOn.extendedProfile3 r η k₀ i j k ≤ r * 1 :=
-        mul_le_mul_of_nonneg_left (rounding_excess_le_one2 i j k) zero_le
+        mul_le_mul_of_nonneg_left (rounding_excess_le_one i j k) zero_le
       _ ≤ 2 * r := by rw [mul_one]; exact le_mul_of_one_le_left (zero_le) one_le_two
   · exact_mod_cast Nat.sub_le (2 * r) j
   · exact zero_le
@@ -267,9 +271,9 @@ private theorem modified_add_c_profile_step_le (hN : ParameterSet h η β r k₀
   unfold modifiedWeights extendedScaledWeights
   by_cases hI : isPeakWindow h η β k
   · simp only [ite_eq_left hI]
-    obtain ⟨hNConsequence, hIConsequence⟩ := central_band_index_strict_bounds hN hI
+    obtain ⟨hKPos, hKLtLogTwoIndex⟩ := central_band_index_strict_bounds hN hI
     have e : ∀ m, DefectVanishesOn.extendedProfile3 r η k₀ i m k = DefectVanishesOn.shiftedRampWeight r i m k := fun m => by
-      unfold DefectVanishesOn.extendedProfile3; rw [ite_eq_left ⟨hNConsequence.le, hIConsequence⟩]
+      unfold DefectVanishesOn.extendedProfile3; rw [ite_eq_left ⟨hKPos.le, hKLtLogTwoIndex⟩]
     simp only [e]
     exact block_vector_step_le hN.one_le_r i j k
   · simp only [ite_eq_right hI]
@@ -281,8 +285,8 @@ private theorem modified_add_c_profile_step_le (hN : ParameterSet h η β r k₀
       | simp
 
 private theorem support_to_bounded_step_admissible (hN : ParameterSet h η β r k₀) {lo : ℝ} {p : ℕ}
-    (hLoLe5 : lo ≤ h * Real.exp (k₀ * η))
-    (hWindowMeas2 : ∀ μ ∈ shellInterval h η k₀, μ ∈ AuxiliaryTheory.CoordinateModels.admissibleWindow p) (P : WeightSystem)
+    (hLoLe : lo ≤ h * Real.exp (k₀ * η))
+    (hShellAdmissible : ∀ μ ∈ shellInterval h η k₀, μ ∈ AuxiliaryTheory.CoordinateModels.admissibleWindow p) (P : WeightSystem)
     (hP : ∀ j k, P j k ≠ 0 → InLowerRange η k₀ k)
     (j : ℕ) (μ : ℝ) (hNonzero : P.toBoundedStep h η j μ ≠ 0) : lo < μ ∧ μ ∈ AuxiliaryTheory.CoordinateModels.admissibleWindow p := by
   have hμ : 0 < μ := by
@@ -292,11 +296,11 @@ private theorem support_to_bounded_step_admissible (hN : ParameterSet h η β r 
   obtain ⟨t1, t2⟩ := ceil_log_grid_interval_bounds hN.h_pos hN.etaPos hμ
   have hw : μ ∈ shellInterval h η k₀ := (mem_exp_window_iff_prefix_bounded hN.h_pos hN.etaPos t1 t2).mpr (hP _ _ hNonzero)
   have hw1 : h * Real.exp (k₀ * η) < μ := hw.1
-  exact ⟨lt_of_le_of_lt hLoLe5 hw1, hWindowMeas2 μ hw⟩
+  exact ⟨lt_of_le_of_lt hLoLe hw1, hShellAdmissible μ hw⟩
 
 theorem exists_modified_weight_datum (hN : ParameterSet h η β r k₀) {p n : ℕ} [Fact p.Prime] {lo : ℝ} (hlo : 2 ≤ lo)
-    (hp : 3 * scaledHeight2 h ≤ p * lo) (hrn : r ≤ n) (hLoLe5 : lo ≤ h * Real.exp (k₀ * η))
-    (hWindowMeas2 : ∀ μ ∈ shellInterval h η k₀, μ ∈ AuxiliaryTheory.CoordinateModels.admissibleWindow p) (i : ℕ) :
+    (hp : 3 * scaledHeight2 h ≤ p * lo) (hrn : r ≤ n) (hLoLe : lo ≤ h * Real.exp (k₀ * η))
+    (hShellAdmissible : ∀ μ ∈ shellInterval h η k₀, μ ∈ AuxiliaryTheory.CoordinateModels.admissibleWindow p) (i : ℕ) :
     ∃ L : LayerData p n, (L.a : ℝ) = scaledHeight2 h ∧ L.lo = lo ∧ L.weightDepth = r ∧
       L.b = (modifiedWeights h η β r k₀ (DefectVanishesOn.extendedProfile3 r η k₀ i)).toBoundedStep h η ∧
       L.c = (extendedScaledWeights h η β r k₀ (DefectVanishesOn.extendedProfile3 r η k₀ i)).toBoundedStep h η ∧
@@ -320,8 +324,8 @@ theorem exists_modified_weight_datum (hN : ParameterSet h η β r k₀) {p n : �
       cBounded := is_decreasing_profile_to_bounded_step _ r (2 * (r : ℝ≥0)) (c_profile_le_two_mul_r i) (c_profile_antitone_step i)
         (fun j k hj => c_profile_eq_zero_of_ge hr i hj k)
       bLeOne := to_bounded_step_le_of_forall_le _ 1 (modified_weights_le_one i)
-      bSupport := support_to_bounded_step_admissible hN hLoLe5 hWindowMeas2 _ (prefix_bounded_of_modified_ne_zero hN i)
-      cSupport := support_to_bounded_step_admissible hN hLoLe5 hWindowMeas2 _ (prefix_bounded_of_c_profile_ne_zero hN i)
+      bSupport := support_to_bounded_step_admissible hN hLoLe hShellAdmissible _ (prefix_bounded_of_modified_ne_zero hN i)
+      cSupport := support_to_bounded_step_admissible hN hLoLe hShellAdmissible _ (prefix_bounded_of_c_profile_ne_zero hN i)
       bAddNextCLe := fun j μ => by
         unfold WeightSystem.toBoundedStep
         split_ifs
