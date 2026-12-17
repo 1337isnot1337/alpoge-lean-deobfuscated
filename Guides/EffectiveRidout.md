@@ -824,6 +824,189 @@ For the matrix with first row $(\alpha,\beta)$ and unit determinant,
 `primitive_lift_exists` packages this transport together with
 injectivity and preservation of exact total weight.
 
+### The auxiliary construction at depth two
+
+#### Choosing the parameters without a lattice count
+
+In this section $d$ is the degree of the binary form $F$, rather than
+the degree of the univariate polynomial in the Ridout statement. Put
+$\beta=1/(t+1)$, $k=\operatorname{truncatedAuxDegreeBound}(2,d,t)$ and
+$r=\operatorname{factorGroupingRadius}(2,d,t)$.
+[`depth_two_parameter_choice`](../Edition/P/Roth/D/DepthTwoParameterChoice.lean#L13-L41)
+(`P.M91274 8–36`) chooses
+
+$$
+t_0=\nu=2(3d+4)(t+1),\qquad
+a=d+\nu+2,\qquad K=a^3,\qquad h=1,\qquad
+e=\left\lceil\sqrt{2d}\,(\nu+\tfrac12)+1\right\rceil.
+$$
+
+The ceiling makes $e$ large enough for the root approximation certificate.
+Its upper bound $e<\sqrt{2d}(\nu+1/2)+2$, together with
+$\sqrt{2d}\le 2d$, gives $e\le2d(\nu+1)+2$. Lean bounds this by $2a^2$
+and then shows $K+e\le a^8$.
+The [depth-two degree budget](../Edition/P/Roth/D/DepthTwoParameterChoice.lean#L42-L67)
+(`P.M91274 37–62`) has the summand
+$(r^2+1)(\operatorname{rothIndexBound}(2,d,t)+a^8+1)$.
+This covers $(r^2+1)(K+e)$ and gives $a^5\le k$.
+The same estimate also pays for $8d(d+1)\le k$ and
+$4(d+2)/k\le1$ via bounds by $a^3$.
+
+The [last parameter inequality](../Edition/P/Roth/D/DepthTwoParameterChoice.lean#L68-L98)
+(`P.M91274 63–93`) converts the ceiling's upper bound into
+$e+3+4(d+2)/k\le(\kappa+\beta)(\nu-2)$. Replacing
+$\sqrt{2d}(\nu+1/2)$ by $\sqrt{2d}(\nu-2)$ costs
+$\tfrac52\sqrt{2d}\le5d$, and the other terms cost at most $6$.
+The term $\beta(\nu-2)=2(3d+4)-2/(t+1)\ge6d+6$ covers this loss,
+while $\sqrt{2d}\le\kappa$ covers the main term. Finally
+$r=4(d+1)(t+1)$ gives $\beta r=4(d+1)$, the radius inequality
+for $n=2$.
+
+#### Getting a nonvanishing binary certificate at a good prime
+
+Before choosing the point or the prime, the
+[depth-two construction](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L71-L90)
+(`P.M78530 65–84`) takes a nonzero bad-prime integer $\Delta$
+from the good-reduction bound at weights $(1,1)$. To fit its height into
+$k(1+\log\operatorname{binaryCoeffNorm} F)$, Lean first removes the
+maximum with $1$ in the norm bound: $F(1,0)\ne0$ implies that $F$
+has a nonzero integer coefficient, hence its norm is at least $1$.
+It then uses the numerical budget $8d(d+1)\le k$.
+
+At a prime $p>k$ with $p\nmid xyF(x,y)\Delta$, the
+[certificate call](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L91-L106)
+(`P.M78530 85–100`) uses $a^5\le k$ to obtain $a^5<p$
+and $d<p$. Since $p\nmid\Delta$, the latter inequality gives good
+reduction. The resulting
+[`RootApproxCertificate`](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryComponents.lean#L17-L27)
+(`P.M25128 11–21`) has the form
+$\mathcal A=\operatorname{Frob}(Y)^K B$, where $\operatorname{Frob}(Y)$
+is the Witt Frobenius substitution of the second variable. It has
+exact weight $E\le K+e$, with $B$ of weight at most $E-K$.
+
+In the [certificate proof](../Edition/P/Roth/R/RootApproxCertificateComponents.lean#L98-L142)
+(`P.M02504 92–136`), the auxiliary polynomial gives $B$ by reindexing,
+and its degree bound divided by $p$ pays for the weight beyond $K$.
+The expansion for a Frobenius power $K'\le K$ expresses
+$\operatorname{Frob}(Y)^{K'}B$ using products of the zeroth and first
+coefficients of the Witt evaluation of $F$. Every such product has
+one-slot weight $\nu$: the exponents are $p(\nu-j)$ and $j$, and
+the two weights are $1/p$ and $1$. This puts $\mathcal A$ in the
+weight ideal of $F$ at $\nu$. Finally the evaluation of the Frobenius
+factor is nonzero because $p\nmid y$, and $B$ has nonzero evaluation
+by the auxiliary polynomial's pairing condition.
+
+#### Replacing the certificate by a weighted graph representative
+
+Put $R=r^2+1$ and let $J_b$ denote the product of the relation space
+at degree bound $b$ with the weight-at-most-$b$ submodule of the
+factor-system ring. The [graph approximation](../Edition/P/Roth/B/BoundedGraphApproximation.lean#L18-L64)
+(`P.M04727 12–58`) starts with a homogeneous lift $Q$ of
+$\mathcal A$ and splits its support according to whether the weight
+in the auxiliary graph slot is at least $1$. The substitution sends
+that slot to the coefficients of the graph relation, so the part
+with weight at least $1$ lands in $J_b$. The image of the part
+with auxiliary weight less than $1$ is the representative $P$.
+The lift has combined weight at least $\nu$ in the auxiliary and
+value slots, so in the latter part the value slot already has
+weight at least $\nu-1$. The substitution preserves this lower bound
+by leaving that slot in place.
+
+The [application at depth two](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L107-L119)
+(`P.M78530 101–113`) takes $b=K+e$, not the full budget $k$.
+By the [graph approximation specification](../Edition/P/Roth/F/FactorAuxiliaryAndCountingReductions.lean#L65-L77)
+(`P.M04309 60–72`), $P$ then has total weight at most $K+e$,
+value-slot weight at least $\nu-1$ and $\tau$-weight at most
+
+$$
+\lambda\big((1+s)E-(\nu-1)((1+s)d-M)\big).
+$$
+
+Both upper bounds are weakened for the final witness: $K+e\le k$
+for total weight, and $E\le K+e$ for the $\tau$-bound since
+$\lambda(1+s)\ge0$. The difference $\operatorname{rename}(\mathcal A)-P$
+lies in $J_{K+e}\subseteq J_k$. Lean gets this inclusion by enlarging
+the weight bound in each factor of the submodule product. It retains
+the original total bound $K+e$ on $P$ as well, for the group-power
+constraints.
+
+#### Imposing the factor powers on the graph representative
+
+The [factor constraints](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L45-L51)
+(`P.M77217 39–45`) at level zero ask for powers of the cofactor
+slot $Y_c$ and of the group slots $U_j$, where $0\le j<R$. The
+prescribed exponents are $K$ for $\operatorname{Frob}(Y_c)$ and
+$(j-1)(\nu-2)$ for $\operatorname{Frob}(U_j)$, with subtraction
+in $\mathbb N$. The other base constraint at this level has exponent
+zero. The proof establishes the power conditions up to the relation
+space, not literal divisibility of $P$.
+
+For the cofactor constraint, the
+[Frobenius power reduction](../Edition/P/Roth/F/FrobeniusPowerFactorReduction.lean#L66-L102)
+(`P.M49727 61–97`) uses the relation
+$\rho=\operatorname{Frob}(Y)-\operatorname{Frob}(Y_c)\operatorname{Frob}(Y_d)$,
+where $Y_d$ is the divisor slot. In the expansion of
+$(\operatorname{Frob}(Y)-\rho)^K$, the term with no $\rho$ is
+$\operatorname{Frob}(Y)^K$. After multiplication by the renamed
+$B$, every term with a positive power $\rho^i$ belongs to $J_k$:
+the relation factor has weight $i$, and the remaining factor has
+weight at most $(K-i)+(k-K)$. This gives the desired cofactor
+power modulo $J_k$. The
+[depth-two application](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L120-L135)
+(`P.M78530 114–129`) obtains the required weight bound $k-K$ on
+$B$ from $E-K\le k-K$, then transfers the result from
+$\operatorname{rename}(\mathcal A)$ to $P$ by subtracting their
+difference in $J_k$.
+
+For the group powers, the
+[depth-two weight checks](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L136-L148)
+(`P.M78530 130–142`) use $(j+1)(K+e)\le R(K+e)\le k$
+and rewrite the value-slot minimum $\nu-1$ as
+$(\nu-2)+1$. These are the side inequalities for the group-power
+reduction with $g=\nu-2$, in addition to depth positivity and
+the total bound $K+e$ on $P$. In the
+[final constraint check](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L153-L164)
+(`P.M78530 147–158`), Lean combines the cofactor and group cases
+with the base exponent-zero case, where the Frobenius power is $1$
+and the total bound $k$ on $P$ suffices.
+
+#### Evaluating the representative and closing the depth-two branch
+
+At the integer factor-system point, the
+[relation check](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L34-L61)
+(`P.M78530 28–55`) proves all relations vanish before passing to
+Witt coordinates. The value slot is $F(x,y)$ by evaluation after
+renaming, and the divisor and cofactor slots multiply to $y$
+by the splitting theorem and $y>0$. In the group indexed by $j$,
+the grouping theorem gives $U_j^j\mid F(x,y)$; the other slot is
+the exact quotient, so their product recovers the value slot.
+
+[`relation_ideal_vanishes`](../Edition/P/Roth/W/WittRelationIdealVanishing.lean#L50-L67)
+(`P.M13869 44–60`) sends each Witt coefficient of an evaluated
+relation to zero. The relation-space weight is measured in the
+relation coordinates before substitution. Its lower bound of $1$
+rules out a constant term, so the polynomial vanishes when those
+coefficients are set to zero. Multiplying by the other weight-bounded
+factor still evaluates to zero, placing $J_k$ in the kernel. The
+[evaluation compatibility lemma](../Edition/P/Roth/F/FactorSystemEvalCompat.lean#L14-L24)
+(`P.M32421 9–19`) checks that the two renamed binary variables still
+evaluate to the Witt coordinates of $x,y$. Hence
+[`depth_two_factor_aux_of_estimates` at the point](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryConstruction.lean#L149-L152)
+(`P.M78530 143–146`) uses $\operatorname{rename}(\mathcal A)-P\in J_k$
+to conclude that $P$ has the same nonzero evaluation as $\mathcal A$.
+This is why replacing the certificate by $P$ does not lose the
+nonvanishing witness.
+
+The [component assembly](../Edition/P/Roth/D/DepthTwoFactorAuxiliaryComponents.lean#L53-L59)
+(`P.M25128 47–53`) takes $h,e,\nu$ from the parameter theorem
+and passes its bounds, including $R(K+e)\le k$ and $2\le r$, to the
+uniform auxiliary construction. It returns the factor parameter
+conditions and the uniform nonvanishing bound together.
+[`depth_two_factor_aux_exists`](../Edition/P/Roth/M/MainBoundsAssembly.lean#L56-L58)
+(`P.M24323 50–52`) supplies those components to produce the depth-two
+existence theorem used in the binomial and square-root alternatives
+above.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
