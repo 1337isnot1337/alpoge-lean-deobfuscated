@@ -1,6 +1,8 @@
 /- Reading edition
-Combines entropy estimates for sums and determinants with block pivots to derive linear,
-bilinear, and quotient volume bounds.
+Combines archimedean factor estimates for sums and determinants with block pivots to
+derive linear, bilinear, and quotient volume bounds. The component_entropy names state
+facts about archimedeanFactor2. No entropy appears. Construction12 and stages2 carry
+archive suffixes.
 -/
 
 module
@@ -202,7 +204,7 @@ theorem bilinear_block_bound_of_pivot (pivot : PivotNormalization) : BilinearCom
 theorem quotient_volume_bound_of_pivot (pivot : PivotNormalization) : ColumnChangeVolumeComparison := by
   intro ι ι' κ κ' μ _ _ _ _ _ _ _ _
   obtain ⟨N₀, hN₀⟩ := pivot ι κ μ
-  obtain ⟨N₁, -, hN1⟩ := linear_block_det_bound_of_coeff_le pivot ι' κ' μ ι
+  obtain ⟨N₁, -, hLinearBound⟩ := linear_block_det_bound_of_coeff_le pivot ι' κ' μ ι
   refine ⟨N₁ * max N₀ 0 ^ Fintype.card μ * (Fintype.card (κ ⊕ μ)).factorial,
     fun F _ w A A' j m hA hA' hl hr => ?_⟩
   obtain ⟨P, Q, R, c, hU, hc, hcU, hP, hPR⟩ := hN₀ F w A hA
@@ -244,7 +246,7 @@ theorem quotient_volume_bound_of_pivot (pivot : PivotNormalization) : ColumnChan
       _ = 0 := by rw [h0, zero_mul]
   have hC : 0 ≤ archimedeanFactor2 w (max N₀ 0) := component_entropy_nonneg w (le_max_right _ _)
   have hc' : ∀ b α, w (c b α) ≤ archimedeanFactor2 w (max N₀ 0) := fun b α => (hc b α).trans (archimedean_factor_mono w (le_max_left _ _))
-  have hf := hN1 F w A' c j (archimedeanFactor2 w (max N₀ 0)) hA' hC hc' hcOrth
+  have hf := hLinearBound F w A' c j (archimedeanFactor2 w (max N₀ 0)) hA' hC hc' hcOrth
   have hΘ : (Matrix.of fun b a => ∑ α, c b α * A' (j α) (.inr a)) = rightBlock := by
     ext b a; simp [hTμ, hr]
   rw [hΘ] at hf
