@@ -56,10 +56,10 @@ theorem generic_map_eq_prod {d : ℕ} {τ A : Type} [CommRing A] [Nontrivial A] 
   set P : Polynomial A := ∏ a, (Polynomial.X - Polynomial.C (z a)) with hP
   have hMonic : P.Monic := Polynomial.monic_prod_of_monic _ _ fun a _
       => Polynomial.monic_X_sub_C (z a)
-  have hIndexWeightEq : P.natDegree = d := by
+  have hNatDegreeEq : P.natDegree = d := by
     rw [hP, Polynomial.natDegree_prod_of_monic _ _ fun a _ => Polynomial.monic_X_sub_C (z a)]
     simp
-  conv_rhs => rw [hMonic.as_sum, hIndexWeightEq, ← Fin.sum_univ_eq_sum_range
+  conv_rhs => rw [hMonic.as_sum, hNatDegreeEq, ← Fin.sum_univ_eq_sum_range
       (fun i => Polynomial.C (P.coeff i) * Polynomial.X ^ i) d]
   rw [genericMonicPolynomial, Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_sum]
   congr 1
@@ -104,9 +104,9 @@ theorem generic_root_bound_holds : Interpolation.genericRootBound := by
         split_ifs
         · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (by omega) (bounded_generic_coeff u _)
         · exact DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_zero _
-    have hCardBound := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_det _ hM
-    rw [Fintype.card_fin] at hCardBound
-    refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_ hCardBound
+    have hDetBound := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_det _ hM
+    rw [Fintype.card_fin] at hDetBound
+    refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_ hDetBound
     nlinarith
   · intro A _ z y hy
     rcases subsingleton_or_nontrivial A with hA | hA
@@ -114,13 +114,13 @@ theorem generic_root_bound_holds : Interpolation.genericRootBound := by
     set φ : MvPolynomial τ ℤ →+* A := (aeval y : MvPolynomial τ ℤ →ₐ[ℤ] A).toRingHom with hφ
     have hle : ((optionEquivLeft ℤ τ H).map φ).natDegree ≤ g :=
         Polynomial.natDegree_map_le.trans hh.1
-    have hIndexWeightEq : (∏ a, (Polynomial.X - Polynomial.C (z a))).natDegree = d := by
+    have hNatDegreeEq : (∏ a, (Polynomial.X - Polynomial.C (z a))).natDegree = d := by
       rw [Polynomial.natDegree_prod_of_monic _ _ fun a _ => Polynomial.monic_X_sub_C (z a)]
       simp
     have hResultantProd := Polynomial.resultant_prod_left Finset.univ
         (fun a => Polynomial.X - Polynomial.C (z a))
       ((optionEquivLeft ℤ τ H).map φ) g (by simp) hle
-    rw [hIndexWeightEq] at hResultantProd
+    rw [hNatDegreeEq] at hResultantProd
     calc aeval y (Polynomial.resultant (genericMonicPolynomial u) (optionEquivLeft ℤ τ H) d g)
         = φ (Polynomial.resultant (genericMonicPolynomial u) (optionEquivLeft ℤ τ H) d g) := rfl
       _ = Polynomial.resultant ((genericMonicPolynomial u).map φ) ((optionEquivLeft ℤ τ H).map φ) d g :=
