@@ -186,7 +186,7 @@ theorem exists_split_action_controlled (hH : BandApproximantExists) : ∃ (thres
       _ = 2 ^ (e₂ + 2 * sc.n) := by rw [pow_add]
       _ ≤ 2 ^ e' := pow_le_pow_right₀ (by norm_num) (by omega)
   obtain ⟨hP1, hP2⟩ := b.mul_le_rpow_thousandth (Nat.cast_nonneg (Fintype.card (GridParameters Φ β r))) hCardNamesLeTheta hEqMulLogTwoNonneg heq
-  have hLogProdLe2 : Real.log (∏ _x : GridParameters Φ β r, (((2 ^ eq : ℕ) : ℕ) : ℝ)) ≤ sc.T ^ (1 / 1000 : ℝ) := by
+  have hLogProdLeThousandth : Real.log (∏ _x : GridParameters Φ β r, (((2 ^ eq : ℕ) : ℕ) : ℝ)) ≤ sc.T ^ (1 / 1000 : ℝ) := by
     rw [Finset.prod_const, Finset.card_univ, Real.log_pow, hLogTwoPow]; exact hP1
   have hLogProdLe : Real.log (∏ _x : GridParameters Φ β r, (((2 ^ eq : ℕ) : ℕ) : ℝ)) ≤ sc.T ^ (1 / 2000 : ℝ) := by
     rw [Finset.prod_const, Finset.card_univ, Real.log_pow, hLogTwoPow]; exact hP2
@@ -202,7 +202,7 @@ theorem exists_split_action_controlled (hH : BandApproximantExists) : ∃ (thres
   have H := fun ε : ℝ => hM (q' := 2 ^ e') (Θ := bound12) (q₂ := 2 ^ e₂) (ε := ε) (scaleR := h * sc.T ^ 2) (S₁ := sc.T)
     (deltaR := sc.T⁻¹) (z := eq * Real.log 2) (R₀ := ⌈A⌉₊)
     hN hScaleOk s hq hTPowLeTwoPow hRadius hz hOneLeEqLogTwo (Nat.le_ceil _) hCeilMulLambdaLe hS₁ hIntermediateBound hRBound hOneLeT hScaleParams (by linarith)
-    hLogExpLeLogTwoPow hq₂ hTwoPowMulTPowLe hLogProdLe2 hLogProdLe
+    hLogExpLeLogTwoPow hq₂ hTwoPowMulTPowLe hLogProdLeThousandth hLogProdLe
   obtain ⟨hWAux, hCongr, hBaseSpec, -, hInd⟩ := H 0
   have hDigitSevenLeNine : PrimePowerApproximation.lowDigitSum sc 7 ≤ PrimePowerApproximation.lowDigitSum sc 9 := by
     unfold PrimePowerApproximation.lowDigitSum; exact Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
