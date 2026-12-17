@@ -2,6 +2,8 @@
 Reindexes finite analytic coordinate families and constructs theta coordinates compatible
 with local charts, a period lattice and the standard symplectic pairing under the stated
 hypotheses.
+Warning: `remaining_condition` is the coordinate map from the cell assignment, not a
+condition.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements
@@ -67,11 +69,11 @@ theorem tor (period_matrices_of_integral_pairing : CanonicalHeights2.IntegralPol
   obtain ⟨P, hP⟩ := sg.exists_differential_equiv_rat
   obtain ⟨j, Λ, hj, hΛ⟩ := hom u N P
   rw [hP] at hj
-  obtain ⟨Λ', l1, hLattice⟩ := ThetaArithmetic.T.exists_level_four_parametrization sg
-  obtain ⟨n', f, hFactor⟩ := exists_fin_reindex_analytic_coords hLattice
+  obtain ⟨Λ', l1, hLevelFourParam⟩ := ThetaArithmetic.T.exists_level_four_parametrization sg
+  obtain ⟨n', f, hParam⟩ := exists_fin_reindex_analytic_coords hLevelFourParam
   have e : ∀ z y, hermitianForm (Nᴴ * H * N) z y = hermitianForm H (N *ᵥ z) (N *ᵥ y) := star_dotProduct_conjTranspose_mul_mul H N
   refine ⟨Ω, N, n, j, Λ, Nᴴ * H * N, fun z => ϑ (N *ᵥ z), sg, dt, n0, hj, fun a ha => f1 a ((hj a).symm.trans ha), fun l hl => (hj _).trans (f2 l hl), hΛ,
-    localShiftPoint dt u.ker Λ hΛ k, ⟨n', Λ', f, fun z hz => ?_, hFactor⟩, ⟨isHermitian_conjTranspose_mul_mul N hComparison.hHerm2, differentiable_comp_mulVec2 N hComparison.diff, fun l hl => ?_⟩,
+    localShiftPoint dt u.ker Λ hΛ k, ⟨n', Λ', f, fun z hz => ?_, hParam⟩, ⟨isHermitian_conjTranspose_mul_mul N hComparison.hHerm2, differentiable_comp_mulVec2 N hComparison.diff, fun l hl => ?_⟩,
     fun a b => by rw [e, hPeriodData], fun z => t2 _, fun z w κ q => (hΛ _).2 ?_, fun z i => t1 _ i⟩
   · obtain ⟨a, rfl⟩ := P.surjective z
     rw [hP] at hz ⊢
