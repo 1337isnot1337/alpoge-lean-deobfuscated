@@ -1,6 +1,11 @@
 /- Reading edition
-Proves that a size-dependent iteration of the growth jump dominates the original function
-and converts dimension-dependent row transform bounds into a uniform bound.
+For a Good growth function G, proves that diagonalIteratedJump G, whose value at
+b is the (4b + 8)-fold jump iterate applied at b, is Good and dominates G
+pointwise. It also bounds the triple iterate of the (4s + 4)-fold jump iterate
+at b by diagonalIteratedJump G b when s ≤ b, and uses these bounds to prove the
+CoordinateRowTransformBoundOfIteratedJump statement from its potential and
+growth hypotheses, absorbing the frame-size-dependent iteration count into the
+diagonal jump.
 -/
 
 module
@@ -27,7 +32,7 @@ private theorem variation_potential_monotone {G : ℕ → ℕ} (hG : Good G) : M
 private theorem variation_potential_is_growth {G : ℕ → ℕ} (hG : Good G) : Good (diagonalIteratedJump G) :=
   ⟨variation_potential_monotone hG, fun b => (hG.2 b).trans (le_variation_potential hG b)⟩
 
-private theorem triple_iterate_le_variation_potential {G : ℕ → ℕ} (hG : Good G) {s b : ℕ} (hsLeB2 : s ≤ b) :
+private theorem triple_iterate_le_variation_potential {G : ℕ → ℕ} (hG : Good G) {s b : ℕ} (hs_le_b : s ≤ b) :
     (jump2^[4 * s + 4] G)^[3] b ≤ diagonalIteratedJump G b := by
   have hH := hG.jump_iterate_step_bounded (4 * s + 4)
   calc (jump2^[4 * s + 4] G)^[3] b ≤ jump2 (jump2^[4 * s + 4] G) b :=
