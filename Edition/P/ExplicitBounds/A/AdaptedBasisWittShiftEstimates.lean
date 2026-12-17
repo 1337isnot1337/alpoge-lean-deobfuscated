@@ -1,7 +1,12 @@
 /- Reading edition
-Relates Witt shift coefficients to evaluated derivatives, bounds slot degrees under linear
-substitutions, and derives a leading coefficient formula assuming the triangular
-derivative property.
+Relates Witt shift coefficients to evaluated derivatives and bounds slot degrees under
+linear substitutions. Assuming the imported basic case, it transports the lex-maximal
+coefficient formula for an upper-triangular linear substitution to an arbitrary finite
+index type. The index in that formula need not lie in the support.
+Warning: `ratio_scalar_descends` is linear substitution, with no ratio or descent.
+`coordinateSubmodule` is a weighted homogeneous component, not a submodule.
+`RationalPairAbove` is a lower bound on perturbation weights, and `interval_lift_map`
+states its preservation under a coefficient map.
 -/
 
 import P.ExplicitBounds.W.WeightedWittPerturbationAndAuxiliaryBounds
@@ -208,10 +213,10 @@ lemma exists_nonzero_initial_component_shift {ι K Ω : Type} [Field K] [Field �
       intro a' ha'
       obtain ⟨b, hb, hbt⟩ := slot_degree_of_mem_diff_support ha'
       have hle : slotDegree p I ≤ slotDegree p b := fun l => by rw [hbt, Pi.add_apply]; exact Nat.le_add_left _ _
-      have hImageBound := ht.2 (Finset.mem_image_of_mem _ hb) hle
+      have hSlotDegreeBLeI := ht.2 (Finset.mem_image_of_mem _ hb) hle
       have hz : ∀ l, slotDegree p a' l = 0 := by
         intro l
-        have h1 := hImageBound l
+        have h1 := hSlotDegreeBLeI l
         rw [hbt, Pi.add_apply] at h1
         exact Nat.le_zero.mp (add_le_iff_nonpos_left.mp h1)
       ext v
@@ -237,10 +242,10 @@ lemma exists_nonzero_initial_component_shift {ι K Ω : Type} [Field K] [Field �
     exact (mem_support_iff.mp hI) ((map_eq_zero_iff _ (algebraMap K Ω).injective).mp h1)
   have hs : (shift p m x Q).support.Nonempty :=
     Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hShiftNeZero)
-  obtain ⟨a₀, ha₀, hMinSupport⟩ := (shift p m x Q).support.exists_min_image
+  obtain ⟨a₀, ha₀, hMinWeightInSupport⟩ := (shift p m x Q).support.exists_min_image
     (Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) => perturbationWeight p m v.1.2)) hs
   refine ⟨Finsupp.weight (fun v : CoordIndex (fun _ : ι => m + 1) => perturbationWeight p m v.1.2) a₀,
-    fun a ha => hMinSupport a ha, fun h => ?_⟩
+    fun a ha => hMinWeightInSupport a ha, fun h => ?_⟩
   have h1 := congrArg (fun F : CoordPolynomial Ω (fun _ : ι => m + 1) => F.coeff a₀) h
   simp only [coeff_zero_poly] at h1
   rw [coordinateSubmodule, coeff_weightedHomogeneousComponent] at h1
@@ -309,10 +314,10 @@ lemma sum_slot_degree_linear_subst_le {ι κ S : Type} [Fintype κ] [DecidableEq
     (hUV : ∀ l k, k ∈ U → J l k ≠ 0 → l ∈ V) :
     ∀ a ∈ (ratio_scalar_descends p m J P).support, ∃ b ∈ P.support, ∑ k ∈ U, slotDegree p a k ≤ ∑ l ∈ V, slotDegree p b l := by
   classical
-  set uWeight : CoordIndex (fun _ : κ => m + 1) → ℕ := fun v => if v.1.1 ∈ U then p ^ v.1.2 else 0
-  set vWeight : CoordIndex (fun _ : ι => m + 1) → ℕ := fun v => if v.1.1 ∈ V then p ^ v.1.2 else 0
+  set weightOnU : CoordIndex (fun _ : κ => m + 1) → ℕ := fun v => if v.1.1 ∈ U then p ^ v.1.2 else 0
+  set weightOnV : CoordIndex (fun _ : ι => m + 1) → ℕ := fun v => if v.1.1 ∈ V then p ^ v.1.2 else 0
   have hX : ∀ v : CoordIndex (fun _ : ι => m + 1), ∀ a ∈ (ratio_scalar_descends p m J (X v)).support,
-      Finsupp.weight uWeight a ≤ vWeight v := by
+      Finsupp.weight weightOnU a ≤ weightOnV v := by
     intro v a ha
     simp only [ratio_scalar_descends, aeval_X] at ha
     obtain ⟨k, -, hk⟩ := Finset.mem_biUnion.mp (support_sum ha)
@@ -325,7 +330,7 @@ lemma sum_slot_degree_linear_subst_le {ι κ S : Type} [Fintype κ] [DecidableEq
     subst hy0; subst hExponentEq
     rw [zero_add]
     erw [weight_single_one]
-    simp only [uWeight, vWeight]
+    simp only [weightOnU, weightOnV]
     split_ifs with h1 h2
     · exact le_rfl
     · exfalso
@@ -334,18 +339,18 @@ lemma sum_slot_degree_linear_subst_le {ι κ S : Type} [Fintype κ] [DecidableEq
       simp at hk
     · exact Nat.zero_le _
     · exact le_rfl
-  have hMonomialSupport : ∀ (b : WittMultiIndex fun _ : ι => m + 1) (c : S), ∀ a ∈ (ratio_scalar_descends p m J (monomial b c)).support,
-      Finsupp.weight uWeight a ≤ Finsupp.weight vWeight b := by
+  have hSubstMonomialWeightLe : ∀ (b : WittMultiIndex fun _ : ι => m + 1) (c : S), ∀ a ∈ (ratio_scalar_descends p m J (monomial b c)).support,
+      Finsupp.weight weightOnU a ≤ Finsupp.weight weightOnV b := by
     intro b c a ha
     simp only [ratio_scalar_descends, aeval_monomial] at ha
-    have h1 : ∀ a ∈ (algebraMap S (CoordPolynomial S fun _ : κ => m + 1) c).support, Finsupp.weight uWeight a ≤ 0 := by
+    have h1 : ∀ a ∈ (algebraMap S (CoordPolynomial S fun _ : κ => m + 1) c).support, Finsupp.weight weightOnU a ≤ 0 := by
       intro a ha
       rw [MvPolynomial.algebraMap_eq, C_apply] at ha
       rw [Finset.mem_singleton.mp (support_monomial_subset ha)]; simp
-    have h2 := weight_le_of_mem_prod_support uWeight b.support (fun v => (ratio_scalar_descends p m J (X v)) ^ b v)
-        (fun v => b v * vWeight v)
-      (fun v _ => weight_le_of_mem_pow_support uWeight (hX v) (b v))
-    have := weight_le_of_mem_mul_support uWeight h1 (by simpa [Finsupp.prod, ratio_scalar_descends] using h2) a ha
+    have h2 := weight_le_of_mem_prod_support weightOnU b.support (fun v => (ratio_scalar_descends p m J (X v)) ^ b v)
+        (fun v => b v * weightOnV v)
+      (fun v _ => weight_le_of_mem_pow_support weightOnU (hX v) (b v))
+    have := weight_le_of_mem_mul_support weightOnU h1 (by simpa [Finsupp.prod, ratio_scalar_descends] using h2) a ha
     rw [zero_add] at this
     refine this.trans (le_of_eq ?_)
     rw [Finsupp.weight_apply, Finsupp.sum]
@@ -355,7 +360,7 @@ lemma sum_slot_degree_linear_subst_le {ι κ S : Type} [Fintype κ] [DecidableEq
   obtain ⟨b, hb, hab⟩ := Finset.mem_biUnion.mp (support_sum ha)
   refine ⟨b, hb, ?_⟩
   rw [sum_slot_degree_eq_weight, sum_slot_degree_eq_weight]
-  exact hMonomialSupport b _ a hab
+  exact hSubstMonomialWeightLe b _ a hab
 
 lemma indexWeight_eq_sum {ι : Type} [Fintype ι] [DecidableEq ι] (I : WittMultiIndex fun _ : ι => m + 1) :
     indexWeight p (1 : ι → ℝ) I = ((∑ i, slotDegree p I i : ℕ) : ℝ) / (p : ℝ) ^ m := by
