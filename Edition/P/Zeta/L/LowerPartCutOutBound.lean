@@ -27,15 +27,15 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 variable {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {q q' Q Q₂ : ℕ} [NeZero q] [NeZero q'] [NeZero Q] [NeZero Q₂]
   {a : ℕ → ℝ → ℝ≥0} {θ : ℝ≥0}
 
-theorem lower_cutOut_dist_le_lowDigitSum (hThetaLeOne : θ ≤ 1) (hT : isAdmissible2 sc) (hQ : (q : ℝ) * sc.T ^ 10 ≤ Q) (hLogQBound4 : Real.log Q ≤ sc.T ^ (1 / 1000 : ℝ)) (hq : (q' : ℝ) * sc.T ^ 4 ≤ q)
+theorem lower_cutOut_dist_le_lowDigitSum (hThetaLeOne : θ ≤ 1) (hT : isAdmissible2 sc) (hQ : (q : ℝ) * sc.T ^ 10 ≤ Q) (hLogQBound : Real.log Q ≤ sc.T ^ (1 / 1000 : ℝ)) (hq : (q' : ℝ) * sc.T ^ 4 ≤ q)
     (hVanishMin : w.VanishingWeights sc Q (fun m μ => min (a m μ) θ)) (hQ₂ : (Q : ℝ) * sc.T ^ 10 ≤ Q₂) (hLogQTwoLe : Real.log Q₂ ≤ sc.T ^ (1 / 1000 : ℝ))
-    (hVanishMinLarge : w.VanishingWeights sc Q₂ (fun m μ => min (a m μ) θ)) {hLower7 : CellStableFamily w sc q (fun m μ => min (a m μ) θ)} (hLowerApprox2 : CellApproximationBounds hLower7)
+    (hVanishMinLarge : w.VanishingWeights sc Q₂ (fun m μ => min (a m μ) θ)) {hLower7 : CellStableFamily w sc q (fun m μ => min (a m μ) θ)} (hLowerApprox : CellApproximationBounds hLower7)
     {Z : SampleDomain → ZMod q} {X' : SampleDomain → ZMod q'} (hIndep : Uniform2 fun o => (Z o, X' o)) :
     dist (cut2 w.A.toEquivariantModel 1 (hLower7.Y (fun o => Z o + ((X' o).val : ZMod q)) ⊞₂ θ • partitionValue w.A.toEquivariantModel X' ⊞₂
         (1 : ℝ≥0) • partitionValue w.A.toEquivariantModel Z ⊞₂ (1 : ℝ≥0) • partitionValue w.A.toEquivariantModel X'))
       (hLower7.Y Z ⊞₂ θ • partitionValue w.A.toEquivariantModel X') ≤ lowDigitSum sc 2 := by
   classical
-  have hZNondegenerate : Uniform2 Z := Uniform2.toPaired (E' := X') hIndep
+  have hZUniform : Uniform2 Z := Uniform2.toPaired (E' := X') hIndep
   have hX' : Uniform2 X' := Uniform2.snd (E := Z) hIndep
   have hI : Indep Z X' := Uniform2.linear_independent_of_cover hIndep
   have hOneLeT : (1 : ℝ) ≤ sc.T := by
@@ -55,14 +55,14 @@ theorem lower_cutOut_dist_le_lowDigitSum (hThetaLeOne : θ ≤ 1) (hT : isAdmiss
   let fstFamily : StructuralData w (ZMod q × ZMod q') := reweight θ Prod.snd (hLower7.toStructuralData.comap2 (fun v : ZMod q × ZMod q' => v.1) hf2)
   have hControlledApprox : ControlledApprox sumFamily fstFamily (lowDigitSum sc 2) := by
     intro V hV
-    have hFstNondegenerate : Uniform2 fun o => (V o).1 := hf2 V hV
-    have hSndNondegenerate : Uniform2 fun o => (V o).2 := Uniform2.snd (E := fun o => (V o).1) hV
+    have hFstUniform : Uniform2 fun o => (V o).1 := hf2 V hV
+    have hSndUniform : Uniform2 fun o => (V o).2 := Uniform2.snd (E := fun o => (V o).1) hV
     have hSecondEntropyBound : H (fun o => (V o).2) ≤ sc.T ^ (1 / 1000 : ℝ) := by
-      rw [hSndNondegenerate.H, ZMod.card]
+      rw [hSndUniform.H, ZMod.card]
       calc Real.log (q' : ℝ) ≤ Real.log Q := Real.log_le_log hqPrimePos (hQPrimeLeQ.trans hQLeBigQ)
-        _ ≤ _ := hLogQBound4
-    have key := dist_shift_box_le_level_two (a := fun m μ => min (a m μ) θ) (θ := θ) (fun m μ => min_le_right _ _) hThetaLeOne hQ hLogQBound4 hT hVanishMin
-      hQ₂ hLogQTwoLe hVanishMinLarge hLowerApprox2 (β := fun o => (V o).2) hSndNondegenerate.1 hSndNondegenerate hSecondEntropyBound hFstNondegenerate (Uniform2.linear_independent_of_cover (E := fun o => (V o).1) (E' := fun o => (V o).2) hV)
+        _ ≤ _ := hLogQBound
+    have key := dist_shift_box_le_level_two (a := fun m μ => min (a m μ) θ) (θ := θ) (fun m μ => min_le_right _ _) hThetaLeOne hQ hLogQBound hT hVanishMin
+      hQ₂ hLogQTwoLe hVanishMinLarge hLowerApprox (β := fun o => (V o).2) hSndUniform.1 hSndUniform hSecondEntropyBound hFstUniform (Uniform2.linear_independent_of_cover (E := fun o => (V o).1) (E' := fun o => (V o).2) hV)
       (fun d : ZMod q' => ((d.val : ℕ) : ℤ)) (fun d => by
         have hValLeQPrime : ((d.val : ℕ) : ℝ) ≤ q' := by exact_mod_cast (ZMod.val_lt d).le
         have : |(((d.val : ℕ) : ℤ) : ℝ)| = ((d.val : ℕ) : ℝ) := by push_cast; exact abs_of_nonneg (by positivity)
@@ -76,10 +76,10 @@ theorem lower_cutOut_dist_le_lowDigitSum (hThetaLeOne : θ ≤ 1) (hT : isAdmiss
     rw [hLiftedSndEq] at key
     exact key
   have h1 := ControlledApprox.doubleReweightAndCut 1 Prod.fst Prod.snd hControlledApprox (pair2 Z X') hIndep
-  have hx : Invariant2 Z (hLower7.Y Z) := hLower7.fix Z hZNondegenerate
+  have hx : Invariant2 Z (hLower7.Y Z) := hLower7.fix Z hZUniform
   have hx' : Invariant2 X' (θ • partitionValue w.A.toEquivariantModel X') := StructuralData.scaledPartition_fixed (w := w) θ X' hX'
   have h2 := regularize_Y_eq_of_split (w := w) 1 (φ := Prod.fst) (ψ := Prod.snd) (fun a b h => by simpa using h) fstFamily (pair2 Z X') hIndep hI
-    hx hx' (hLower7.mean Z hZNondegenerate) (StructuralData.scaledPartition_mean_zero (w := w) θ X' hX') rfl
+    hx hx' (hLower7.mean Z hZUniform) (StructuralData.scaledPartition_mean_zero (w := w) θ X' hX') rfl
   have e1 : (doubleReweightAndCut 1 Prod.fst Prod.snd sumFamily).Y (pair2 Z X') =
       cut2 w.A.toEquivariantModel 1 (hLower7.Y (fun o => Z o + ((X' o).val : ZMod q)) ⊞₂ θ • partitionValue w.A.toEquivariantModel X' ⊞₂
         (1 : ℝ≥0) • partitionValue w.A.toEquivariantModel Z ⊞₂ (1 : ℝ≥0) • partitionValue w.A.toEquivariantModel X') := rfl
