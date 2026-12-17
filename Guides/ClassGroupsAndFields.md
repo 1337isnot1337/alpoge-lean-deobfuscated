@@ -324,10 +324,18 @@ as computed in the [final summation](../Edition/P/ExplicitBounds/M/MalleUpperBou
 ### Counting power classes by adjoining roots
 
 For a class $c$ with $c^\ell=1$, choose an integral ideal $I_c$ representing
-$c$ and a nonzero $z_c$ with $I_c^\ell=(z_c)$.
-[The generator calculation](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L24-L66)
-shows that the multiplicative valuations of $z_c$ are $\ell$th powers.
-If $z_c/z_{c'}$ is an $\ell$th power in $K$, then $c=c'$.
+$c$ ([lines 20–23](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L20-L23)). Its $\ell$th power has trivial class, so it is principal
+([lines 25–30](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L25-L30)), and a generator gives $z_c$ with $I_c^\ell=(z_c)$ ([lines 32–37](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L32-L37)).
+It is nonzero because $I_c^\ell$ is ([lines 39–43](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L39-L43)).
+[The generator calculation](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L45-L86)
+shows two facts. First, the multiplicative valuations of $z_c$ are $\ell$th powers:
+at a prime $w$ with uniformizer $\pi$, if $w$ occurs $k$ times in $I_c$ then $w$
+occurs $\ell k$ times in $(z_c)$, so $z_c$ has the valuation of $(\pi^{k})^\ell$ ([lines 45–59](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L45-L59)).
+Second, if $z_c/z_{c'}$ is an $\ell$th power in $K$, then $c=c'$. Write the root as
+$b/s$ with $b,s$ integral, so $z_cs^\ell=z_{c'}b^\ell$ and $b\ne0$ ([lines 63–74](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L63-L74)). Then
+$(I_c\,(s))^\ell=(I_{c'}\,(b))^\ell$ ([lines 75–79](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L75-L79)). Unique factorization of ideals
+takes $\ell$th roots, so $I_c\,(s)=I_{c'}\,(b)$ ([lines 80–82](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L80-L82)). The two representatives
+differ by principal ideals, so their classes agree ([lines 83–86](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L83-L86)).
 
 For a positive integer $\ell$, the [general power-class argument](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L135-L154)
 starts with nonzero $z_i$ in distinct classes modulo $(K^\times)^\ell$.
