@@ -1,7 +1,14 @@
 /- Reading edition
-Shows an algebraic integer dominated at every finite place by some generator lies in their
-ideal, with place bounds via logarithmic house, combined into a local to global membership
-result.
+Proves `mem_span_of_finite_place_bounds`: if `x : 𝓞 F` and at every `FinitePlace F` some
+`W g` satisfies `v (x : F) ≤ v (W g : F)`, then `x ∈ Ideal.span (Set.range W)`. Then
+`local_to_global_membership_bound` assumes `IntegerRoundingBound` and
+`NormAndPlaceLowerBounds` and proves `BezoutWithHeightBounds`: from finite-place bounds
+against the complementary products `∏ g' ∈ Finset.univ.erase g, V g'` it constructs
+coefficients `A` with `∑ g, A g * ∏ g' ∈ Finset.univ.erase g, V g' = x` and bounds
+`HeightElimination.logHouse (A g)` in terms of `discLogBound` and
+`ArithmeticCore.integerLogHeight x`.
+Warning: `hNonzero` is the negation of `Nonempty ι`, not a nonzero statement.
+Warning: `hIndexJ` is a colon ideal being proper, with no index or `J` involved.
 -/
 
 import P.ExplicitBounds.N.NumberFieldExplicitArithmeticBounds
