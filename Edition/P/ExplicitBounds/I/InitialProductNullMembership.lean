@@ -1,7 +1,7 @@
 /- Reading edition
 Transports span and relation membership through copy embeddings and combines per-copy
 bounds to show the initial interpolated product lies in the first null stage plus
-relations.
+relations, times the weight space at half the required degree.
 -/
 
 import P.ExplicitBounds.S.SubstitutedFormAuxiliaryMembership
@@ -151,7 +151,7 @@ theorem interpolatedProduct_zero_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
     (aeval (![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c -
         X ArithmeticCore.HeightElimination.AuxVar2.a] : Fin 2 → MvPolynomial
         (ArithmeticCore.HeightElimination.AuxVar2 r) (PrimeFieldClosure p)) h)
-  have hTauEstimate := frobenius_substForm_mem_aux_sup p r s l m k hr hl (by omega) (by omega) τ hτ h δ htd
+  have hTauMem := frobenius_substForm_mem_aux_sup p r s l m k hr hl (by omega) (by omega) τ hτ h δ htd
     hFrobeniusLiftMem
   have hStageZeroEq : wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ 0) =
       ∏ i, embedCopy p _ d r m i y := by
@@ -169,7 +169,7 @@ theorem interpolatedProduct_zero_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
     (fun i => Submodule.span _ ((embedCopy p _ d r m i).toLinearMap '' auxiliaryGenerators p r s l m k τ))
     (fun i => embedCopy p _ d r m i y)
     (β := auxDegreeBound r s l m + (2 * gapExponent r s l m + ((r : ℝ) + 1) * δ)) le_rfl
-    (by nlinarith) (by nlinarith) hA (fun i => embedCopy_mem_span_sup d r m k i _ _ _ hTauEstimate)
+    (by nlinarith) (by nlinarith) hA (fun i => embedCopy_mem_span_sup d r m k i _ _ _ hTauMem)
     (fun i => embedCopy_mem_weightAtMost p d r m i 1 _ _ (frobenius_substForm_mem_weightAtMost p _ r m h δ htd))
     Finset.univ).2
   rw [Finset.card_univ, Fintype.card_fin] at hP
