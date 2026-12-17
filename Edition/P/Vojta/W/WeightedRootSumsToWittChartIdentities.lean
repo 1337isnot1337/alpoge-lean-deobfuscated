@@ -1,7 +1,12 @@
 /- Reading edition
-Combines weighted root sum estimates with coordinate inclusions and homogeneous evaluation
-formulas to transfer Witt identities between period representations with controlled weight
-growth.
+`chart_transfer_evaluation` transfers an identity from `𝒜` to `ℬ` under its stated hypotheses,
+including `intervalProjection2`, `hτ`, `hℬ`, and `tr`. `transfer_homogeneous_witt_identity` proves
+`HasWeightedPeriodRepresentation ℬ p n kt e c` from `HasWeightedPeriodRepresentation 𝒜 p n k e c`,
+assuming `k ≤ kt` and `k' + 1 ≤ kt`. `weighted_root_sum_to_chart_transfer` proves
+`LevelDescentFromWeightedSum` and obtains `tr` from its weighted-sum hypothesis. Warning:
+`homogeneousWittPoly` assumes no homogeneity of `R`. `intervalProjection2` is an unramifiedness
+hypothesis. `hJZero` is a scaled-evaluation equation. `hLower30` and `hUpper34` are coefficient
+and expansion formulas or hypotheses, not lower and upper bounds.
 -/
 
 import P.Vojta.W.WittIdentityAndHeightTransferHypotheses
@@ -90,7 +95,7 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
   set cc : WittVector p Ω →+* Ω := WittVector.constantCoeff with hcc
   set x' : CoordinateFamily p (σ ⊕ ν) Ω := x ∘ Sum.map id some with hx'
   set χ := evaluationHom2 c' x' with hχ
-  set ϑ := x (.inr none) with hTheta13
+  set ϑ := x (.inr none) with hTheta
   have hCompEval : cc.comp χ = evaluationHom2 (cc ∘ c') (cc ∘ x') := comp_evalParamsVars cc c' x'
   have hc0 : VanishesOnIdeal I (cc ∘ c') :=
     vanishesOnIdeal_comp (cc.comp (WittVector.map (algebraMap (PrimeCoordinates.PrimeFieldClosure p) Ω))) hc
@@ -127,7 +132,7 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
   obtain ⟨hε, hLower30, hUpper34⟩ := periodRepresentation_holds (WittVector p Ω) 𝒜.W.natDegree Θ ϑ u hu'
     fun h0 => hCcProductEvalNeZero (by rw [h0, map_zero])
   set ε : Fin 𝒜.W.natDegree → WittVector p Ω :=
-    fun i => (∏ j ∈ Finset.univ.erase i, (ϑ - Θ j)) * u with hEpsEq3
+    fun i => (∏ j ∈ Finset.univ.erase i, (ϑ - Θ j)) * u with hEpsEq
   have hε0 : ∀ i, cc (ε i) ≠ 0 := fun i h0 => hCcProductEvalNeZero (by rw [← hε i, map_mul, h0, zero_mul])
   have hCcEpsilonInj : Function.Injective fun i => cc (ε i) := by
     intro i j hij
@@ -139,9 +144,9 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
     exact hCcThetaInj (sub_right_inj.1 this)
   have hwt : ∀ i, (lossWeight ε i).coeff 0 ≠ 0 := lossWeight_coeff_zero_ne_zero p ε hε0 hCcEpsilonInj
   have hCoeffNe : (evaluationHom2 c' x' 𝒜.D).coeff 0 ≠ 0 := hD0
-  set dUnit := hUSpec.unit with hDStandard
+  set dUnit := hUSpec.unit with hdUnitDef
   have hDUnitEq : (dUnit : WittVector p Ω) = χ 𝒜.D := hUSpec.unit_spec
-  have hEvalW2 : ∀ i, evalCoeffPoly c' x' (Θ i) 𝒜.W = 0 := fun i => by
+  have hEvalW : ∀ i, evalCoeffPoly c' x' (Θ i) 𝒜.W = 0 := fun i => by
     rw [evalCoeffPoly, ← Polynomial.eval_map, hW, Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
   have hEvalZ : ∀ j f w,
@@ -150,23 +155,23 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
   have hEvalBeta : ∀ j f, χ 𝒜.D * (↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ j)) = evalCoeffPoly c' x' (Θ j) (𝒜.β f) :=
     fun j f => by rw [← hDUnitEq, Units.mul_inv_cancel_left, Polynomial.eval_map]; rfl
   have H1 := fun j => H Ω x' (Θ j) (fun f => ↑dUnit⁻¹ * ((𝒜.β f).map χ).eval (Θ j))
-    (fun f w => ↑dUnit⁻¹ * ((𝒜.z f w).map χ).eval (Θ j)) hCoeffNe (hEvalW2 j)
+    (fun f w => ↑dUnit⁻¹ * ((𝒜.z f w).map χ).eval (Θ j)) hCoeffNe (hEvalW j)
   have H2 : ∀ j, _ := fun j => H1 j (fun f w => hEvalZ j f w) (fun f => hEvalBeta j f)
   choose coeffVals hJZero hSumIdentity using H2
-  have hScaleEq : ∀ (wittFam : CoordinateFamily p (Base 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evaluationHom2 c' x ℬ.D * wittFam w =
+  have hCoeffEqWittFam : ∀ (wittFam : CoordinateFamily p (Base 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evaluationHom2 c' x ℬ.D * wittFam w =
       evalCoeffPoly c' x 0 (ℬ.z f w)) →
       ∀ j : Fin 𝒜.W.natDegree, (∏ i, (X - C (ε i))).coeff j = wittFam (.inl j) := by
-    intro wittFam f hFamilyCondition3 j
-    obtain ⟨-, -, hFamilySpec10⟩ := hf f
-    obtain ⟨hWEval3, -, -, -⟩ := hFamilySpec10 wittFam hFamilyCondition3
-    rw [hW] at hWEval3
-    exact (hLower30 j j.2).trans (hWEval3 j).symm
+    intro wittFam f hFamilyCondition j
+    obtain ⟨-, -, hFamilySpec⟩ := hf f
+    obtain ⟨hWEval, -, -, -⟩ := hFamilySpec wittFam hFamilyCondition
+    rw [hW] at hWEval
+    exact (hLower30 j j.2).trans (hWEval j).symm
   have hTU : ∀ (wittFam : CoordinateFamily p (Base 𝒜.W.natDegree M ζ) Ω) f, (∀ w, evaluationHom2 c' x ℬ.D * wittFam w =
       evalCoeffPoly c' x 0 (ℬ.z f w)) → cc (∑ i, lossWeight ε i ^ E) * cc (wittFam (.inr (.inr ()))) = 1 := by
-    intro wittFam f hFamilyCondition3
-    obtain ⟨-, -, hFamilySpec10⟩ := hf f
-    obtain ⟨-, -, -, hEqOne⟩ := hFamilySpec10 wittFam hFamilyCondition3
-    rw [← map_mul, ← hτ (WittVector p Ω) ε, funext (hScaleEq wittFam f hFamilyCondition3), hEqOne, map_one]
+    intro wittFam f hFamilyCondition
+    obtain ⟨-, -, hFamilySpec⟩ := hf f
+    obtain ⟨-, -, -, hEqOne⟩ := hFamilySpec wittFam hFamilyCondition
+    rw [← map_mul, ← hτ (WittVector p Ω) ε, funext (hCoeffEqWittFam wittFam f hFamilyCondition), hEqOne, map_one]
   obtain ⟨f₀⟩ := ‹Nonempty φ›
   obtain ⟨unitD, hUnitEq⟩ := hunit
   have hWittMulEq : ∀ w, evaluationHom2 c' x ℬ.D * ((↑unitD⁻¹ : WittVector p Ω) * evalCoeffPoly c' x 0 (ℬ.z f₀ w)) =
@@ -183,10 +188,10 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
     rfl
   refine ⟨fun i => (cc (∑ i, lossWeight ε i ^ E) ^ p ^ (n - 1))⁻¹ *
     ∑ j, (lossWeight ε j).coeff 0 ^ (E * p ^ (n - 1)) * coeffVals j i, ?_, ?_⟩
-  · intro i f wittFam β hFamilyCondition3 hβ
-    obtain ⟨hBetaUnit, hBetaSpec, hFamilySpec10⟩ := hf f
-    obtain ⟨hWEval3, hDeg, hCoeffMem, -⟩ := hFamilySpec10 wittFam hFamilyCondition3
-    rw [hW] at hWEval3 hDeg hCoeffMem
+  · intro i f wittFam β hFamilyCondition hβ
+    obtain ⟨hBetaUnit, hBetaSpec, hFamilySpec⟩ := hf f
+    obtain ⟨hWEval, hDeg, hCoeffMem, -⟩ := hFamilySpec wittFam hFamilyCondition
+    rw [hW] at hWEval hDeg hCoeffMem
     set betaUnit := hBetaUnit.unit with hValBeta
     have hEvalUnitEq : (betaUnit : WittVector p Ω) = ((𝒜.β f).map χ).eval ϑ := hBetaUnit.unit_spec
     set Z' : Fin 𝒜.W.natDegree → Option ζ → WittVector p Ω := fun j o => o.elim
@@ -231,7 +236,7 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
           (hUpper34 M ((𝒜.z f w).map χ) j (Polynomial.natDegree_map_le.trans ((hM f).2 w))) (hDeg w)
     have key := tr p (PrimeFieldClosure p) (Base 𝒜.W.natDegree M ζ) (Option ζ) Ω wittFam ε Z'
       (fun w j => .inr (.inl (w, j)))
-      R' hwt (fun j hj => ⟨.inl ⟨j, hj⟩, hScaleEq wittFam f hFamilyCondition3 ⟨j, hj⟩⟩) hEpsilonMulZ hRWeight
+      R' hwt (fun j hj => ⟨.inl ⟨j, hj⟩, hCoeffEqWittFam wittFam f hFamilyCondition ⟨j, hj⟩⟩) hEpsilonMulZ hRWeight
     obtain ⟨P₁, hP₁, hMapEq⟩ := Submodule.mem_map.1 key
     refine ⟨MvPolynomial.X ⟨(.inr (.inr ()), 0), hn⟩ ^ p ^ (n - 1) * P₁, ?_, ?_⟩
     · have := mul_mem_weightAtMost (X_pow_mem_weightAtMost_one2 p (PrimeFieldClosure p) hn (.inr (.inr ()) : Base 𝒜.W.natDegree M ζ)) hP₁
@@ -243,7 +248,7 @@ private theorem chart_transfer_evaluation {γ σ ν ζ φ : Type} [Nonempty φ] 
         MvPolynomial.aeval_X _ _
       have ht : (wittFam (.inr (.inr ()))).coeff 0 ^ p ^ (n - 1) =
           (cc (∑ i, lossWeight ε i ^ E) ^ p ^ (n - 1))⁻¹ := by
-        rw [← inv_pow, ← eq_inv_of_mul_eq_one_right (hTU wittFam f hFamilyCondition3)]
+        rw [← inv_pow, ← eq_inv_of_mul_eq_one_right (hTU wittFam f hFamilyCondition)]
         rfl
       rw [scaledWittEval, map_mul, map_pow, hX, ht]
       erw [hMapEq]
@@ -295,7 +300,7 @@ private theorem transfer_homogeneous_witt_identity {γ σ ν ζ φ : Type} [None
     exact absurd (hZeroTerm S x) hD
   obtain ⟨q₀, hq₀, hQSpec⟩ :=
     chart_transfer_evaluation hn hM intervalProjection2 hτ hℬ tr hc A R (fun i f => (hASpec i).2 f) hh H Ω x₀ hinj hDAux
-  choose P hP hPowLe23 using fun i f => hq₀ i f (Z₀ f) (β₀ f) (hZZeroSpec f) (hβ₀ f)
+  choose P hP hScaledEvalEq using fun i f => hq₀ i f (Z₀ f) (β₀ f) (hZZeroSpec f) (hβ₀ f)
   obtain ⟨f₀⟩ := ‹Nonempty φ›
   refine ⟨m, A, P, hh, h0, he, fun i => ⟨hA i, fun f =>
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 (hP i f) a ha).trans (Nat.cast_le.2 hk')⟩, ?_⟩
@@ -303,11 +308,11 @@ private theorem transfer_homogeneous_witt_identity {γ σ ν ζ φ : Type} [None
   have key := fun G hG₀ => hG G hG₀ S x Θ Z β hD hΘ hZ hβ
   refine ⟨fun i => scaledWittEval (β f₀) (P i f₀) (Z f₀), fun i f => ?_, ?_⟩
   · have := key (homogeneousWittPoly p hn f₀ (P i f₀) - homogeneousWittPoly p hn f (P i f))
-      (by rw [map_sub, ev_homogeneous_witt_poly, ev_homogeneous_witt_poly, ← hPowLe23, ← hPowLe23, sub_self])
+      (by rw [map_sub, ev_homogeneous_witt_poly, ev_homogeneous_witt_poly, ← hScaledEvalEq, ← hScaledEvalEq, sub_self])
     rwa [map_sub, ev_homogeneous_witt_poly, ev_homogeneous_witt_poly, sub_eq_zero] at this
   · have := key (MvPolynomial.rename (inlInlWittCoordIdx n) (wittFrobeniusSubstitution p _ _ hh) -
         ∑ i, MvPolynomial.rename (inlInlWittCoordIdx n) (A i) * homogeneousWittPoly p hn f₀ (P i f₀))
-      (by simp only [map_sub, map_sum, map_mul, ev_rename_inl_inl_combined_witt_point, ev_homogeneous_witt_poly, ← hPowLe23]; rw [hQSpec, sub_self])
+      (by simp only [map_sub, map_sum, map_mul, ev_rename_inl_inl_combined_witt_point, ev_homogeneous_witt_poly, ← hScaledEvalEq]; rw [hQSpec, sub_self])
     simpa only [map_sub, map_sum, map_mul, ev_rename_inl_inl_combined_witt_point, ev_homogeneous_witt_poly, sub_eq_zero] using this
 
 private theorem pow_coeff_zero {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] (w : WittVector p S)
@@ -351,10 +356,10 @@ private theorem ForwardStep.apply_succ_add_succ_le {a : ℕ} {G G' : ℕ → ℕ
   omega
 
 theorem weighted_root_sum_to_chart_transfer : LevelDescentFromWeightedSum := by
-  intro a G G' hG2 hTranscendental N M n k hna hn
-  obtain ⟨E, k₀, hExpPow, hE, tr⟩ := hTranscendental N M n (k + 1) hna hn
+  intro a G G' hForwardStep hWeightedSumData N M n k hna hn
+  obtain ⟨E, k₀, hExpPow, hE, tr⟩ := hWeightedSumData N M n (k + 1) hna hn
   refine ⟨E, k + k₀ + 1, ?_, hE, by omega, ?_⟩
-  · have := hG2.apply_succ_add_succ_le (N + M + k)
+  · have := hForwardStep.apply_succ_add_succ_le (N + M + k)
     have e : N + M + (k + 1) = N + M + k + 1 := by omega
     rw [e] at hExpPow
     omega
