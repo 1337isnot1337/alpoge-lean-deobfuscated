@@ -1062,6 +1062,37 @@ $\kappa,\beta\ge0$ and $2n(d+1)\le\beta r$, Lean gets $2n<r$,
 in particular $n\le r$. The same parameter inequality and the coarse
 bound give $(n/r)M\le(\beta/2)T$.
 
+#### Passing from prime powers to grouped heights
+
+The assembly [splits the two factorizations](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L258-L290)
+(`P.M64804 253–285`). Write $A=\log|a_0|$ and $U$ for the integer
+log height of `leadingCofactorOfY a₀ y m`. Evaluating the norm bound
+at $(1,0)$ gives $0\le A\le\log L$, so $2kA\le T$.
+In [`log_y_sub_log_leading_le_height`](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L17-L48)
+(`w823559`, `P.M64804 12–43`), the leading divisor of $y$ divides
+$|a_0|$, so taking logs in the factorization of $y$ gives
+$U\ge\log y-A\ge T-A$.
+Similarly, in [`log_val_sub_log_leading_le_coprime`](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L50-L69)
+(`w853024`, `P.M64804 45–64`), the quotient of $|m|$ by
+$V=\operatorname{coprimePartOfValue}(a_0,y,m)$ divides $|a_0|$,
+giving $\log V\ge M-A$.
+
+Write $g_i=\operatorname{primePowerGroup}(r,i,a_0,y,m)$ and
+$G=\sum_{i=0}^{r^2}(i-(n-1))_+\log g_i$, with subtraction
+truncated at zero. [`prime_power_group_log_bound`](../Edition/P/Roth/P/PrimePowerGroupLogBound.lean#L44-L113)
+(`w517731`, `P.M64656 39–108`) expands the group logs into prime
+sums and uses `Finset.sum_fiberwise_of_maps_to` to combine the fibers
+of `groupedExponent`. For each prime $\ell$ in $V$, its contribution
+to $\log V-G$ is bounded by the capped contribution
+$\min(n-1,v_\ell(m))\log\ell$ plus $(n/r)v_\ell(m)\log\ell$.
+Extending these nonnegative terms to all prime divisors of $m$ gives
+$\log V-G\le N_{n-1}(m)+(n/r)M$. Inserting the counterexample
+bound and the grouping loss leaves
+
+$$
+G\ge M-A-(d-\kappa)T+\frac32\beta T.
+$$
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
