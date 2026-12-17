@@ -1,7 +1,9 @@
 /- Reading edition
-Assuming the band approximant hypothesis, produces constants and, for admissible grid data
-on a finite index family, an approximant whose radius, error and valuation bounds are
-explicit powers of the scale.
+Assuming the band approximant hypothesis, produces a threshold, a constant and an offset
+such that admissible grid data on a finite index family give nonempty band expansion data
+with the stated parameters. Warning: `UnitIntervalModel` states no unit interval,
+`hAdmissible` is that hypothesis, `hDirLatticeFormula` is the stage dominance hypothesis,
+and `Setup3`, `shiftedHeight2`, `stageDegreeBound2` and `hPSpec5` are shared names.
 -/
 
 module
@@ -28,7 +30,7 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 
 open Classical
 
-theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ threshold3 : ℕ, ∀ cp : ℝ, 0 < cp → ∃ C : ℝ, 1 ≤ C ∧ ∀ ce : ℕ, threshold3 ≤ ce → ∃ c : ℕ,
+theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ threshold : ℕ, ∀ cp : ℝ, 0 < cp → ∃ C : ℝ, 1 ≤ C ∧ ∀ ce : ℕ, threshold ≤ ce → ∃ c : ℕ,
     ∀ (Θ B x : ℝ) (w : Setup2) (sc : InfiniteDepthScaling) (h η : ℝ) (n m r : ℕ) (Λ : Type) [Fintype Λ] [DecidableEq Λ]
       [Nonempty Λ] (f : Λ → ℤ → ℕ) (e₀ side N : ℕ) (E ρ o ε U δ : ℝ),
     ProfileFamilyConstruction.ProfileScaleHypotheses ce c B x sc h → sc.n = n → BandScaleBounds c Θ sc h η (Fintype.card (Λ × Fin (m + 1))) →
@@ -50,10 +52,10 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
   obtain ⟨ceThreshold, hCB, hB1⟩ := hB (3 / cp) (by positivity)
   refine ⟨ceThreshold + 2, by linarith, fun ce hce => ?_⟩
   obtain ⟨combinedOffset, hA1⟩ := hA ce (le_trans (le_max_left _ _) hce)
-  obtain ⟨relationDegreeBound, hRelationBound⟩ := hB1 ce (le_trans (le_max_right _ _) hce)
-  refine ⟨max (max combinedOffset relationDegreeBound) 1, ?_⟩
-  intro Θ B x w sc h η n m r Λ _ _ _ f e₀ side N E ρ o ε U δ hProdCompat hn hSBasic hWeightedExtensionBounds hCpLt hrm hmn hAdmissible hfm hN1 hN2
-    he0 hNValid hY hη hE hNDLeHalfHT hρ hε0 hkAux4 hONonneg hOBound4 hδ hUnitNondegenerate hParamSix hDirLatticeFormula
+  obtain ⟨relationOffset, hRelationBound⟩ := hB1 ce (le_trans (le_max_right _ _) hce)
+  refine ⟨max (max combinedOffset relationOffset) 1, ?_⟩
+  intro Θ B x w sc h η n m r Λ _ _ _ f e₀ side N E ρ o ε U δ hProdCompat hn hSBasic hCLogLeN hCpLt hrm hmn hAdmissible hfm hN1 hN2
+    he0 hSideLogLeTheta hY hη hE hNDLeHalfHT hρ hε0 hEpsLeQuarter hONonneg hOBound4 hδ hULower hUUpper hDirLatticeFormula
   have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith [hSBasic.ge]
   have hOneLeT : (1 : ℝ) ≤ sc.T := le_trans (one_le_pow₀ hOneLeTheta) hSBasic.pow_le
   have hh : 0 ≤ h := le_trans (pow_nonneg (by linarith) _) hProdCompat.hPowLeH
@@ -63,7 +65,7 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
   have hM1 : (1 : ℝ) ≤ Fintype.card (Λ × Fin (m + 1)) := by exact_mod_cast Fintype.card_pos
   haveI : Nonempty (Setup3 m r Λ) :=
     ⟨⟨(Classical.arbitrary Λ, Fin.last m), by simp only [Fin.val_last]; omega⟩⟩
-  have hCombinedParameters : BandScaleBounds (max (max combinedOffset relationDegreeBound) 1) Θ sc h η (Fintype.card (Setup3 m r Λ ⊕ GridAssembly.InteriorBandIndex m r Λ)) :=
+  have hCombinedParameters : BandScaleBounds (max (max combinedOffset relationOffset) 1) Θ sc h η (Fintype.card (Setup3 m r Λ ⊕ GridAssembly.InteriorBandIndex m r Λ)) :=
     { hSBasic with names := le_trans (by exact_mod_cast GridAssembly.card_sum_le_card_prod m r Λ) hSBasic.names }
   have hUnitIntervalModel : UnitIntervalModel η (GridAssembly.hPSpec5 (m := m) (r := r) f) := by
     intro α k hk
@@ -87,8 +89,8 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
       have := hfm i.1.1 k
       have := i.1.2.is_le
       omega
-  obtain ⟨s, hs⟩ := hA1 (max (max combinedOffset relationDegreeBound) 1) (le_trans (le_max_left _ _) (le_max_left _ _)) Θ B x w sc h η n m r Λ f e₀ side N E ρ o ε U δ
-    hProdCompat hn hSBasic hWeightedExtensionBounds hrm hmn hAdmissible hfm hN1 hN2 he0 hNValid hY hη hE hNDLeHalfHT hρ hε0 hkAux4 hONonneg hOBound4 hδ hUnitNondegenerate hParamSix hDirLatticeFormula
+  obtain ⟨s, hs⟩ := hA1 (max (max combinedOffset relationOffset) 1) (le_trans (le_max_left _ _) (le_max_left _ _)) Θ B x w sc h η n m r Λ f e₀ side N E ρ o ε U δ
+    hProdCompat hn hSBasic hCLogLeN hrm hmn hAdmissible hfm hN1 hN2 he0 hSideLogLeTheta hY hη hE hNDLeHalfHT hρ hε0 hEpsLeQuarter hONonneg hOBound4 hδ hULower hUUpper hDirLatticeFormula
   have hNMulHDivN : (N : ℝ) * (h / N) = h := by field_simp
   have hD0 : 0 ≤ stageDegreeBound2 h η m f (fun s => if s = 0 then e₀ else side) E + h / N :=
     add_nonneg (GridAssembly.stage_degree_bound_nonneg f _ hh hSBasic.hEtaPos7 hE) (div_nonneg hh hNNonneg)
@@ -97,10 +99,10 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
     have : h * 4 ≤ h * sc.T := mul_le_mul_of_nonneg_left (by linarith [hSBasic.ge]) hh
     rw [mul_add, hNMulHDivN]
     linarith
-  obtain ⟨K⟩ := hRelationBound (max (max combinedOffset relationDegreeBound) 1) (le_trans (le_max_right _ _) (le_max_left _ _)) Θ B x w sc h η n m (Setup3 m r Λ) (GridAssembly.InteriorBandIndex m r Λ)
+  obtain ⟨K⟩ := hRelationBound (max (max combinedOffset relationOffset) 1) (le_trans (le_max_right _ _) (le_max_left _ _)) Θ B x w sc h η n m (Setup3 m r Λ) (GridAssembly.InteriorBandIndex m r Λ)
     (GridAssembly.hPSpec5 (m := m) (r := r) f) side N (stageDegreeBound2 h η m f (fun s => if s = 0 then e₀ else side) E + h / N) o ε U δ
-    hProdCompat hn hCombinedParameters hWeightedExtensionBounds hmn hUnitIntervalModel hIndexLeM (GridAssembly.card_sum_le_mul_card_special hcp Λ hCpLt hrm) hN1 hN2 hNValid hY hη hD0 hScaledSumLe
-    hε0 hkAux4 hONonneg hOBound4 hδ hUnitNondegenerate hParamSix s hs
+    hProdCompat hn hCombinedParameters hCLogLeN hmn hUnitIntervalModel hIndexLeM (GridAssembly.card_sum_le_mul_card_special hcp Λ hCpLt hrm) hN1 hN2 hSideLogLeTheta hY hη hD0 hScaledSumLe
+    hε0 hEpsLeQuarter hONonneg hOBound4 hδ hULower hUUpper s hs
   have hWeightSumEq : (∑ α : Setup3 m r Λ × Fin N, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α.1)) η m 0 (topScaleIndex η)) =
       N * ∑ α : Setup3 m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α)) η m 0 (topScaleIndex η) := by
     rw [Fintype.sum_prod_type]
@@ -142,9 +144,9 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
   have hR : Θ ^ ceThreshold * N ≤ Θ ^ (ceThreshold + 2) * N :=
     mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hOneLeTheta (by linarith)) hNNonneg
   have hLogTNonneg : 0 ≤ Real.log sc.T := Real.log_nonneg hOneLeT
-  have hDegreeLeMax : (relationDegreeBound : ℝ) ≤ ((max (max combinedOffset relationDegreeBound) 1 : ℕ) : ℝ) := by exact_mod_cast le_trans (le_max_right combinedOffset relationDegreeBound) (le_max_left _ 1)
-  have hU' : U - side * Real.log 2 - ((max (max combinedOffset relationDegreeBound) 1 : ℕ) : ℝ) * Real.log sc.T ≤
-      U - side * Real.log 2 - relationDegreeBound * Real.log sc.T := by
+  have hDegreeLeMax : (relationOffset : ℝ) ≤ ((max (max combinedOffset relationOffset) 1 : ℕ) : ℝ) := by exact_mod_cast le_trans (le_max_right combinedOffset relationOffset) (le_max_left _ 1)
+  have hU' : U - side * Real.log 2 - ((max (max combinedOffset relationOffset) 1 : ℕ) : ℝ) * Real.log sc.T ≤
+      U - side * Real.log 2 - relationOffset * Real.log sc.T := by
     have := mul_le_mul_of_nonneg_right hDegreeLeMax hLogTNonneg
     linarith
   obtain ⟨st', hy⟩ := HasLocalProductExpansion.mono hD hR le_rfl (by linarith : ceThreshold * ε + PrimePowerApproximation.lowDigitSum sc 9 ≤ (ceThreshold + 2) * ε + PrimePowerApproximation.lowDigitSum sc 9) K.st
