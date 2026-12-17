@@ -1,6 +1,9 @@
 /- Reading edition
 Combines power estimates for weighted submodules to control powers of successive null
 spaces and describes how lattice operations act on satisfying polynomial submodules.
+Warning: the section names `Degree`, `InitialColumn2` and `CMFieldProperties2` do
+not describe their contents. `satisfyingPolynomials_inf` states that an infimum of
+expressions maps to a supremum of submodules.
 -/
 
 import P.ExplicitBounds.S.StageScaleGrowthAndMarginBounds
