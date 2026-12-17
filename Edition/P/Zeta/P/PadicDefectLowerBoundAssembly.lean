@@ -1,7 +1,8 @@
 /- Reading edition
 Expresses log|f_v(node v)| as a sum of p-adic valuations over prime divisors and combines
 per-prime local defect lower bounds into a global lower bound for the torsion of the base
-space.
+space. The namespace name Probabilistic states no probability result in this
+module.
 -/
 
 module
@@ -62,7 +63,7 @@ theorem padic_local_defect_lower_bound (d : DegreeTheory A) (ℓ : Nat.Primes) {
         ∑ v, F.localValuationWeight ℓ v * ∑ i ∈ sampledJetOrders F.radius8 b, ZeroEstimates.localDefect2 ℓ (B i) (F.node v : ZMod ℓ) b := by
   have h1 := F.local_defect_lower_bound3 ℓ hb hBDvd hB hfin
   have h2 := F.localMapDefect_sampledJets_le ℓ hb hBDvd hB hfin
-  have hSumNeTop : A.localMapDefect ℓ F.nodeInterpolationMatrix F.S ≠ ⊤ := ArithmeticModel.extendedLocalDefect_ne_top (ℓ := ℓ) (d.summable F.nodeInterpolationMatrix F.S F.base_space_generated)
+  have hLocalMapDefectNeTop : A.localMapDefect ℓ F.nodeInterpolationMatrix F.S ≠ ⊤ := ArithmeticModel.extendedLocalDefect_ne_top (ℓ := ℓ) (d.summable F.nodeInterpolationMatrix F.S F.base_space_generated)
   have he : ∀ v, 0 ≤ F.localValuationWeight ℓ v := fun v => by unfold localValuationWeight; positivity
   have hWeightedDeltaNonneg : 0 ≤ ∑ v, F.localValuationWeight ℓ v * F.delta b B v :=
     Finset.sum_nonneg fun v _ => mul_nonneg (he v) (F.delta_nonneg b B v)
@@ -70,7 +71,7 @@ theorem padic_local_defect_lower_bound (d : DegreeTheory A) (ℓ : Nat.Primes) {
     Finset.sum_nonneg fun v _ =>
       mul_nonneg (he v) (Finset.sum_nonneg fun i _ => ZeroEstimates.local_defect_nonneg ℓ (hfin i) _ _)
   have h3 := h1.trans (add_le_add h2 le_rfl)
-  rw [← ENNReal.ofReal_toReal hSumNeTop, ← ENNReal.ofReal_add ENNReal.toReal_nonneg hWeightedDeltaNonneg,
+  rw [← ENNReal.ofReal_toReal hLocalMapDefectNeTop, ← ENNReal.ofReal_add ENNReal.toReal_nonneg hWeightedDeltaNonneg,
     ← ENNReal.ofReal_add (add_nonneg ENNReal.toReal_nonneg hWeightedDeltaNonneg) hc0,
     ENNReal.ofReal_le_ofReal_iff (add_nonneg (add_nonneg ENNReal.toReal_nonneg hWeightedDeltaNonneg) hc0)] at h3
   rw [ArithmeticModel.localDefect_eq_toReal (ℓ := ℓ)]
@@ -91,7 +92,7 @@ theorem torsion_lower_bound_assembly (d : DegreeTheory A) {b : ℕ} (hb : 1 ≤ 
   let G : Fin k → Nat.Primes → ℝ := fun v ℓ => Real.log ℓ * (1 / 2 * weightedGrowthSum F.radius8 b B -
       2 * ((2 * F.radius8 : ℕ) : ℝ) * F.delta b B v -
       2 * ((2 * F.radius8 : ℕ) : ℝ) * ∑ i ∈ sampledJetOrders F.radius8 b, ZeroEstimates.localDefect2 ℓ (B i) (F.node v : ZMod ℓ) b)
-  have hLogValuationEstimate : ∀ ℓ : Nat.Primes, Real.log ℓ * (1 / 2 * weightedGrowthSum F.radius8 b B * ∑ v, (padicValInt ℓ (F.nodePolyExceptEval v) : ℝ) -
+  have hLogValuationEq : ∀ ℓ : Nat.Primes, Real.log ℓ * (1 / 2 * weightedGrowthSum F.radius8 b B * ∑ v, (padicValInt ℓ (F.nodePolyExceptEval v) : ℝ) -
       ∑ v, F.localValuationWeight ℓ v * F.delta b B v -
       ∑ v, F.localValuationWeight ℓ v * ∑ i ∈ sampledJetOrders F.radius8 b, ZeroEstimates.localDefect2 ℓ (B i) (F.node v : ZMod ℓ) b) =
       ∑ v, (padicValInt ℓ (F.nodePolyExceptEval v) : ℝ) * G v ℓ := by
@@ -138,7 +139,7 @@ theorem torsion_lower_bound_assembly (d : DegreeTheory A) {b : ℕ} (hb : 1 ≤ 
     _ = ∑ ℓ ∈ T, Real.log ℓ * (1 / 2 * weightedGrowthSum F.radius8 b B * ∑ v, (padicValInt ℓ (F.nodePolyExceptEval v) : ℝ) -
           ∑ v, F.localValuationWeight ℓ v * F.delta b B v -
           ∑ v, F.localValuationWeight ℓ v * ∑ i ∈ sampledJetOrders F.radius8 b, ZeroEstimates.localDefect2 ℓ (B i) (F.node v : ZMod ℓ) b) := by
-        rw [Finset.sum_congr rfl fun ℓ _ => hLogValuationEstimate ℓ, hcomm]
+        rw [Finset.sum_congr rfl fun ℓ _ => hLogValuationEq ℓ, hcomm]
         exact Finset.sum_congr rfl fun v _ => (hValuationSumEq v).symm
     _ ≤ ∑ ℓ ∈ T, Real.log ℓ * A.localDefect ℓ F.nodeInterpolationMatrix F.S :=
         Finset.sum_le_sum fun ℓ _ => mul_le_mul_of_nonneg_left
