@@ -23,7 +23,7 @@ theorem two_mul_sum_arith_progression (c E T : ℕ) (h : c * T ≤ E) :
 theorem wronskian_degree_inequality (hInput23 : TwistedDeterminantNonvanishing) (hLift24 : TwistedDeterminantDivisibility) (hBound25 : TwistedDeterminantWeightBound) (hWeight12 : CoprimeFactorWeightBound) : WeightedExpansionOrderBound := by
   intro p _ a b E T r h om δ i Q ha hb hDistSwap hQ hHomogRel hTPow hiso hs hNondeg
   have hD := hInput23 p b T Q hb hDistSwap hQ hHomogRel hTPow
-  obtain ⟨w, hDetNe19, hWProp⟩ := hBound25 p a b E T Q hiso
+  obtain ⟨w, hDetNe19, hWLeSum⟩ := hBound25 p a b E T Q hiso
   let S : Fin r → ℕ := fun s => ∑ j ∈ Finset.range (T + 1), (i s - p * j)
   let m : Fin r → ℕ := fun s => S s - T * (T + 1) / 2
   have hdvd : ∀ s, h s ^ m s ∣ (twistedDerivativeCoeffMatrix p b T Q).det := by
@@ -58,7 +58,7 @@ theorem wronskian_degree_inequality (hInput23 : TwistedDeterminantNonvanishing) 
     _ = 2 * ((∑ s, δ s * m s : ℕ) : ℤ) := by rw [Nat.cast_sum, Finset.mul_sum]
     _ ≤ 2 * (w : ℤ) := by exact_mod_cast Nat.mul_le_mul_left 2 hwt
     _ ≤ 2 * ((∑ j ∈ Finset.range (T + 1), (E - p * (a + b) * j) : ℕ) : ℤ) := by
-      exact_mod_cast Nat.mul_le_mul_left 2 hWProp
+      exact_mod_cast Nat.mul_le_mul_left 2 hWLeSum
     _ = (T + 1) * (2 * E - p * (a + b) * T) := by
       rw [two_mul_sum_arith_progression _ _ _ hE]
       push_cast
