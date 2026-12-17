@@ -1,6 +1,10 @@
 /- Reading edition
-Establishes monotonicity of successive minima and uses determinant and house estimates to
-bound the weighted size of nonzero integral vectors under independent linear forms.
+Proves Monotone lam from successiveMinima, determinant integrality and house
+bounds, and a lower bound for weightedArchimedeanSup for nonzero integral z.
+Warning: the lower bound assumes DeterminantMinProductBound and independent
+archimedean rows, det_compound_matrix_ne_zero assumes
+CompoundMatrixIdentities, and quarterMin is a piecewise column bound, not a
+quarter or a minimum.
 -/
 
 module
@@ -25,7 +29,7 @@ theorem successiveMinima.monotone3 {A : LocalFormMatrices K n} {a : FinitePlace 
     absurd hl (not_lt.mpr (Fin.le_iff_val_le_val.mp hij))
   exact hli.notMem_span_image hj hmem
 
-theorem weighted_coordinate_le_archimedean_sup2 (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+theorem weighted_coordinate_le_archimedean_sup (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) : Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) ≤ weightedArchimedeanSup A b z := by
   unfold weightedArchimedeanSup
   refine le_trans ?_ (le_ciSup (Set.finite_range _).bddAbove w)
@@ -52,11 +56,11 @@ theorem house_det_le3 {m : ℕ} (M : Matrix (Fin m) (Fin m) K) (E : ℝ) (hE : �
   rw [NumberField.place_apply] at h
   simpa [Fintype.card_fin, nsmul_eq_mul] using h
 
-theorem inv_house_bound_pow_le_infinite_place {δ : K} (hδ : IsIntegral ℤ δ) (hDeltaNeZero5 : δ ≠ 0) {H : ℝ} (hOneLeH : 1 ≤ H)
+theorem inv_house_bound_pow_le_infinite_place {δ : K} (hδ : IsIntegral ℤ δ) (hDeltaNeZero : δ ≠ 0) {H : ℝ} (hOneLeH : 1 ≤ H)
     (hH : house δ ≤ H) (w : InfinitePlace K) : (H ^ Module.finrank ℚ K)⁻¹ ≤ w δ := by
   classical
   let α : 𝓞 K := ⟨δ, hδ⟩
-  have hα : α ≠ 0 := fun h => hDeltaNeZero5 (congrArg (fun y : 𝓞 K => (y : K)) h)
+  have hα : α ≠ 0 := fun h => hDeltaNeZero (congrArg (fun y : 𝓞 K => (y : K)) h)
   have hN : (1 : ℝ) ≤ ∏ w' : InfinitePlace K, w' δ ^ w'.mult := by
     have h1 : (1 : ℝ) ≤ |Algebra.norm ℚ ((α : 𝓞 K) : K)| := by
       rw [← Algebra.coe_norm_int, ← Int.cast_one, ← Int.cast_abs, Rat.cast_intCast, Int.cast_le]
@@ -97,15 +101,15 @@ theorem det_ne_zero_of_linear_independent_rows {M : Matrix (Fin n) (Fin n) K} (h
     M.det ≠ 0 :=
   ((Matrix.isUnit_iff_isUnit_det M).mp (Matrix.linearIndependent_rows_iff_isUnit.mp h)).ne_zero
 
-theorem weighted_archimedean_sup_lower_bound (hDetBound9 : DeterminantMinProductBound) {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ}
+theorem weighted_archimedean_sup_lower_bound (hDetBound : DeterminantMinProductBound) {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ}
     (hL : IntegralEntryBound L h₁) (hh₁ : 0 ≤ h₁) (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
-    (finiteIndex3 : FinitePlace K → Fin n → Fin R) (hInfiniteRowsIndependent : ∀ w, LinearIndependent K fun i => L (archIndex w i))
+    (finiteIndex : FinitePlace K → Fin n → Fin R) (hInfiniteRowsIndependent : ∀ w, LinearIndependent K fun i => L (archIndex w i))
     (b : InfinitePlace K → Fin n → ℝ) (β : ℝ) (hb : ∀ w i, b w i ≤ β) (z : Fin n → K)
     (hz : ∀ j, IsIntegral ℤ (z j)) (hzNeZero : z ≠ 0) :
     Real.exp (-β) * (((n.factorial : ℝ) * Real.exp (n * h₁)) ^ (Module.finrank ℚ K + 1))⁻¹ ≤
-      weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) b z := by
+      weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) b z := by
   classical
-  set A := LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3
+  set A := LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex
   set m := weightedArchimedeanSup A b z
   set H : ℝ := (n.factorial : ℝ) * Real.exp (n * h₁)
   have hOneLeExp : 1 ≤ Real.exp h₁ := Real.one_le_exp hh₁
@@ -137,9 +141,9 @@ theorem weighted_archimedean_sup_lower_bound (hDetBound9 : DeterminantMinProduct
       _ = H := by simp only [H, Real.exp_nat_mul]
   have hAux := inv_house_bound_pow_le_infinite_place (is_integral_det M hIntegral) hDetNe hOneLeH hDetHouse w
   have hm0 : 0 ≤ m :=
-    le_trans (mul_nonneg (Real.exp_pos _).le (apply_nonneg _ _)) (weighted_coordinate_le_archimedean_sup2 A b z w j)
+    le_trans (mul_nonneg (Real.exp_pos _).le (apply_nonneg _ _)) (weighted_coordinate_le_archimedean_sup A b z w j)
   have hRowBound : ∀ r, w ((M *ᵥ z) r) ≤ Real.exp β * m := fun r => by
-    have h1 := weighted_coordinate_le_archimedean_sup2 A b z w r
+    have h1 := weighted_coordinate_le_archimedean_sup A b z w r
     have h2 : w ((M *ᵥ z) r) ≤ Real.exp (b w r) * m := by
       rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)] at h1
       exact h1
@@ -149,22 +153,22 @@ theorem weighted_archimedean_sup_lower_bound (hDetBound9 : DeterminantMinProduct
       one_mulVec, Pi.smul_apply, smul_eq_mul]
   set C := max (Real.exp h₁) (Real.exp β * m)
   set quarterMin : Fin n → ℝ := fun c => if c = j then Real.exp β * m else Real.exp h₁
-  have hQuarterNonneg : ∀ c, 0 ≤ quarterMin c := fun c => by
+  have hColumnBoundNonneg : ∀ c, 0 ≤ quarterMin c := fun c => by
     simp only [quarterMin]
     split_ifs <;> positivity
-  have hQuarterLe : ∀ c, quarterMin c ≤ C := fun c => by
+  have hColumnBoundLe : ∀ c, quarterMin c ≤ C := fun c => by
     simp only [quarterMin]
     split_ifs
     · exact le_max_right _ _
     · exact le_max_left _ _
-  have hD := hDetBound9 K w.1 n (M.updateCol j (M *ᵥ z)) (fun _ => 1) (fun _ => C) quarterMin 1 zero_le_one
-    (fun _ => zero_le_one) (fun _ => le_trans (hQuarterNonneg j) (hQuarterLe j)) hQuarterNonneg (fun r c => by
-      rw [one_mul, one_mul, min_eq_right (hQuarterLe c), updateCol_apply]
+  have hD := hDetBound K w.1 n (M.updateCol j (M *ᵥ z)) (fun _ => 1) (fun _ => C) quarterMin 1 zero_le_one
+    (fun _ => zero_le_one) (fun _ => le_trans (hColumnBoundNonneg j) (hColumnBoundLe j)) hColumnBoundNonneg (fun r c => by
+      rw [one_mul, one_mul, min_eq_right (hColumnBoundLe c), updateCol_apply]
       simp only [quarterMin]
       split_ifs with hc
       · exact hRowBound r
       · exact (hLeHouse _).trans (hEntryBound r c))
-  have hProdQuarter : ∏ c, quarterMin c ≤ Real.exp β * m * Real.exp h₁ ^ n := by
+  have hProdColumnBound : ∏ c, quarterMin c ≤ Real.exp β * m * Real.exp h₁ ^ n := by
     rw [Fintype.prod_eq_mul_prod_compl j quarterMin]
     have : ∏ c ∈ ({j}ᶜ : Finset (Fin n)), quarterMin c ≤ Real.exp h₁ ^ n := by
       calc ∏ c ∈ ({j}ᶜ : Finset (Fin n)), quarterMin c
@@ -184,7 +188,7 @@ theorem weighted_archimedean_sup_lower_bound (hDetBound9 : DeterminantMinProduct
             min (∏ _i : Fin n, C) (∏ c, quarterMin c) := hD
       _ ≤ (n.factorial : ℝ) * (Real.exp β * m * Real.exp h₁ ^ n) := by
           simp only [one_pow, mul_one, Finset.prod_const_one]
-          exact mul_le_mul_of_nonneg_left ((min_le_right _ _).trans hProdQuarter) (by positivity)
+          exact mul_le_mul_of_nonneg_left ((min_le_right _ _).trans hProdColumnBound) (by positivity)
       _ = H * Real.exp β * m := by
           simp only [H, Real.exp_nat_mul]
           ring
