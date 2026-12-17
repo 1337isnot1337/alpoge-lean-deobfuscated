@@ -1,7 +1,12 @@
 /- Reading edition
-Defines a supremum cutoff bound over bounded dimensions and degrees and proves
-computability of the resulting threshold using evaluation, interpolation, and torsion
-helper bounds.
+Defines a supremum cutoff bound over dimensions below `k + 1` and degrees below
+`k.factorial + 1`, and an effective bound that takes the maximum with `N k H` and adds
+one. The uniform bound is computable outright. The effective bound is computable when
+`B` and `N` are. Several private helper names state the wrong bound: `computable_rel_bound`
+proves computability of `boxSizeBound`, `computable_partition_bound` of
+`factorialPowBound`, `computable_side_bound` of `exponentRange`, `computable_total_bound`
+of `monomialCountBound`, `computable_box_bound` of `coeffHeightBound`, and
+`computable_cutoff_bound` of `eliminationRootBound`.
 -/
 
 import P.Roth.T.TorusEliminationNonvanishing
@@ -51,7 +56,7 @@ private theorem computable_nat_pow2 {f g : α → ℕ} (hf : Computable f) (hg :
     Computable fun a => f a ^ g a :=
   primrec_nat_pow.to_comp.comp hf hg
 
-private theorem computable_nat_factorial5 {f : α → ℕ} (hf : Computable f) :
+private theorem computable_nat_factorial {f : α → ℕ} (hf : Computable f) :
     Computable fun a => (f a).factorial :=
   primrec_nat_factorial.to_comp.comp hf
 
@@ -87,7 +92,7 @@ private theorem computable_partition_bound {n b : α → ℕ} (hn : Computable n
     (hb : Computable b) :
     Computable fun a => factorialPowBound (n a) (b a) := by
   unfold factorialPowBound
-  exact computable_nat_mul2 (computable_nat_factorial5 hn) (computable_nat_pow2 (computable_nat_add2 hb (.const 1)) hn)
+  exact computable_nat_mul2 (computable_nat_factorial hn) (computable_nat_pow2 (computable_nat_add2 hb (.const 1)) hn)
 
 private theorem computable_side_bound {s D : α → ℕ} (hs : Computable s) (hD : Computable D) :
     Computable fun a => exponentRange (s a) (D a) := by
@@ -115,7 +120,7 @@ private theorem computable_box_bound {s m D h : α → ℕ} (hs : Computable s) 
 private theorem computable_det_aux {N T h : α → ℕ} (hN : Computable N) (hT : Computable T)
     (hh : Computable h) : Computable fun a => determinantHeightBound (N a) (T a) (h a) := by
   unfold determinantHeightBound
-  exact computable_nat_mul2 (computable_nat_mul2 (computable_nat_factorial5 hN)
+  exact computable_nat_mul2 (computable_nat_mul2 (computable_nat_factorial hN)
     (computable_nat_pow2 (computable_nat_add2 hT (.const 2)) hN))
     (computable_nat_add2 (computable_nat_mul2 hN hh) (.const 1))
 
@@ -173,19 +178,19 @@ private theorem computable_cutoff_term : Computable fun q : ((ℕ × ℕ) × ℕ
   have hn : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => q.1.2 := Computable.snd.comp .fst
   have hd : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => q.2 := .snd
   have hT : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => torsionBound2 q.2 := computable_torsion_bound hd
-  have hComputableSup : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => 2 * (2 * q.1.1.2) * torsionBound2 q.2 :=
+  have hTorsionProductComputable : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => 2 * (2 * q.1.1.2) * torsionBound2 q.2 :=
     computable_nat_mul2 hb hT
   have h2n : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ => 2 * q.1.2 := computable_nat_mul2 (.const 2) hn
   have hD : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ =>
       factorialPowBound q.1.2 (boxSizeBound q.1.2 q.2 (2 * (2 * q.1.1.2) * torsionBound2 q.2)) :=
-    computable_partition_bound hn (computable_rel_bound hn hd hComputableSup)
+    computable_partition_bound hn (computable_rel_bound hn hd hTorsionProductComputable)
   have hh : Computable fun q : ((ℕ × ℕ) × ℕ) × ℕ =>
       2 * (2 * q.1.1.2) + 2 * (2 * q.1.1.2) * torsionBound2 q.2 + 2 :=
-    computable_nat_add2 (computable_nat_add2 hb hComputableSup) (.const 2)
+    computable_nat_add2 (computable_nat_add2 hb hTorsionProductComputable) (.const 2)
   exact computable_cutoff_bound hd hn h2n hD hk hh
 
 private theorem computable_uniform_cutoff_bound : Computable₂ uniformCutoffBound := by
-  have hLogXLe : Computable fun q : (ℕ × ℕ) × ℕ => (Finset.range (q.1.1.factorial + 1)).sup fun d =>
+  have hInnerSupComputable : Computable fun q : (ℕ × ℕ) × ℕ => (Finset.range (q.1.1.factorial + 1)).sup fun d =>
       eliminationRootBound d q.2 (2 * q.2)
         (factorialPowBound q.2 (boxSizeBound q.2 d (2 * (2 * q.1.2) * torsionBound2 d))) q.1.1
         (2 * (2 * q.1.2) + 2 * (2 * q.1.2) * torsionBound2 d + 2) :=
@@ -193,14 +198,14 @@ private theorem computable_uniform_cutoff_bound : Computable₂ uniformCutoffBou
       (F := fun q d => eliminationRootBound d q.2 (2 * q.2)
         (factorialPowBound q.2 (boxSizeBound q.2 d (2 * (2 * q.1.2) * torsionBound2 d))) q.1.1
         (2 * (2 * q.1.2) + 2 * (2 * q.1.2) * torsionBound2 d + 2))
-      (computable_nat_add2 (computable_nat_factorial5 (Computable.fst.comp .fst)) (.const 1))
+      (computable_nat_add2 (computable_nat_factorial (Computable.fst.comp .fst)) (.const 1))
       computable_cutoff_term
   exact computable_finset_range_sup (N := fun p : ℕ × ℕ => p.1 + 1)
     (F := fun p n => (Finset.range (p.1.factorial + 1)).sup fun d =>
       eliminationRootBound d n (2 * n)
         (factorialPowBound n (boxSizeBound n d (2 * (2 * p.2) * torsionBound2 d))) p.1
         (2 * (2 * p.2) + 2 * (2 * p.2) * torsionBound2 d + 2))
-    (computable_nat_add2 .fst (.const 1)) hLogXLe
+    (computable_nat_add2 .fst (.const 1)) hInnerSupComputable
 
 theorem computable_effective_cutoff_bound {B N : ℕ → ℕ → ℕ} (hB : Computable₂ B) (hN : Computable₂ N) :
     Computable₂ (effectiveCutoffBound B N) :=
