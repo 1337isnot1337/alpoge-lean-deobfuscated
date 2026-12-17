@@ -22,7 +22,7 @@ open NumberField ArithmeticCore
 section Field
 variable {F : Type} [Field F] [NumberField F]
 
-theorem house_prod_le {ι : Type*} (s : Finset ι) (f : ι → F) :
+theorem house_prod_le4 {ι : Type*} (s : Finset ι) (f : ι → F) :
     house (∏ i ∈ s, f i) ≤ ∏ i ∈ s, house (f i) := by
   classical
   induction s using Finset.induction_on with
@@ -44,7 +44,7 @@ theorem house_det_le {m : ℕ} (M : Matrix (Fin m) (Fin m) F) (E : ℝ) (hE : �
           rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
         calc house (((Equiv.Perm.sign σ : ℤ) : F) * ∏ i, M (σ i) i)
             ≤ house ((Equiv.Perm.sign σ : ℤ) : F) * house (∏ i, M (σ i) i) := house_mul_le _ _
-          _ ≤ ∏ i, house (M (σ i) i) := by rw [hε, one_mul]; exact house_prod_le _ _
+          _ ≤ ∏ i, house (M (σ i) i) := by rw [hε, one_mul]; exact house_prod_le4 _ _
           _ ≤ ∏ _i : Fin m, E := Finset.prod_le_prod₀ (fun i _ => house_nonneg _) fun i _ => hE _ _
           _ = E ^ m := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     _ = m.factorial * E ^ m := by
