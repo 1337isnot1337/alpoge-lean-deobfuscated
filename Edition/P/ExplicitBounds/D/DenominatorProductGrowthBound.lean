@@ -1,6 +1,12 @@
 /- Reading edition
-Combines monotonicity of relation spaces and arithmetic hypotheses with specialization and
-discriminant estimates to establish the denominator product bound.
+Proves `denominator_product_bound2 : LevelPropagation` using monotonicity in the
+weight bound `k` for `weightAtMost`, `relationSpace`,
+`BoundedFrobeniusLiftReduction`, and `IntegralPresentationBounds`; growth-iterate
+bounds `gShift ≤ G^[6] g` and `G gShift ≤ G' g`; the bound
+`1 ≤ onePlusLogAbsDiscriminant F`; an upgrade of the supplied `ρ` bound from
+`(Q + 2) ^ G gShift` to `(Q + 2) ^ G' g`; and supplied lift data applied to
+`specialize (s ∘ c) den` and `specialize (s ∘ c) (num l)`. No explicit
+denominator-product inequality appears in this file.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages
@@ -61,7 +67,7 @@ private theorem arithmetic_section_data_mono {γ α β F : Type} [Field F] [Numb
   rel := h.rel
   modulus := ⟨h.modulus.1, h.modulus.2.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hk) hIndexJ)⟩
 
-private theorem one_le_log_discriminant (F : Type) [Field F] [NumberField F] : 1 ≤ onePlusLogAbsDiscriminant F := by
+private theorem one_le_one_plus_log_abs_discriminant (F : Type) [Field F] [NumberField F] : 1 ≤ onePlusLogAbsDiscriminant F := by
   have h : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have := Real.log_nonneg h
   simp only [ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant]
@@ -127,7 +133,7 @@ theorem denominator_product_bound2 : LevelPropagation := by
     (pow_le_pow_right₀ (by linarith [(Nat.cast_nonneg Q : (0 : ℝ) ≤ Q)]) hGShiftLe) hRhoPos.le), ?_⟩
   intro F _ _ hd J γ' c z τ M hP hγ hnorm hM
   have hIndexJ : 0 < J :=
-    pos_of_mul_pos_right (lt_of_lt_of_le one_pos ((one_le_log_discriminant F).trans hP.discr)) hRhoPos.le
+    pos_of_mul_pos_right (lt_of_lt_of_le one_pos ((one_le_one_plus_log_abs_discriminant F).trans hP.discr)) hRhoPos.le
   have hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ (k : ℝ) := fun l => by
     refine ⟨?_, (hP.size l).2⟩
     have h0 : 0 ≤ τ l * J := (Real.log_nonneg (le_max_left _ _)).trans (hP.size l).1
