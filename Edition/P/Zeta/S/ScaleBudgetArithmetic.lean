@@ -99,7 +99,7 @@ theorem scale_parameter_bounds2 {ρ r' N z R D δ S S₁ W K : ℝ} (hK : 10 ^ 4
   have hInvS1LeDelta := hr.lo_le2
   have hδ1 := hr.hInvLeOne
   have hS1PowLeS := hr.hPowMulLe2
-  have hHundredLeS1 := hr.hHundredLe7
+  have hHundredLeS := hr.hHundredLe7
   have hS1Pos : 0 < S₁ := by linarith
   have hDeltaPos : 0 < δ := lt_of_lt_of_le (one_div_pos.mpr hS1Pos) hInvS1LeDelta
   have hLogGeOne : 1 ≤ Real.log S₁ := by
@@ -199,15 +199,15 @@ theorem radius_budget_le {t K r' X B R δ o R₀ slack : ℝ} (ht : 1 ≤ t) (hK
   have hMulLeAbs2 := mul_le_mul_of_nonneg_left hI (by linarith : (0 : ℝ) ≤ t)
   linarith
 
-theorem boxScale_div_le_bound {t K coeff B r' ν o δ R₀ weightSum logFactor boxScale mainTerm sumSq M ratio logTerm hLower8 : ℝ} (hThreeEq : hLower8 = 3)
+theorem boxScale_div_le_bound {t K coeff B r' ν o δ R₀ weightSum7 logFactor3 boxScale mainTerm sumSq M ratio logTerm hLower8 : ℝ} (hThreeEq : hLower8 = 3)
     (ht : 1 ≤ t) (hK : 10 ^ 40 * (|coeff| + 1) ≤ K) (hB : 1 ≤ B) (hBSqEq : B ^ 2 = r' + 1) (hν : 0 ≤ ν)
-    (ho : 0 ≤ o) (hδ : δ ≤ 1) (hR₀ : 2 ≤ R₀) (hLogFactorNonneg : 0 ≤ logFactor) (hAux14 : 0 ≤ ratio) (hRatioLeSevenFifths : ratio ≤ 7 / 5)
+    (ho : 0 ≤ o) (hδ : δ ≤ 1) (hR₀ : 2 ≤ R₀) (hLogFactorNonneg : 0 ≤ logFactor3) (hAux14 : 0 ≤ ratio) (hRatioLeSevenFifths : ratio ≤ 7 / 5)
     (hLogNonnegR : 0 ≤ logTerm) (hLogTermLe : logTerm ≤ 2 * Real.log (2 * R₀)) (hSumSqNonneg2 : 0 ≤ sumSq) (hMNonneg : 0 ≤ M)
     (hM : M ≤ t * (B * ν + (B * o + δ + 6 * δ)) + 4) (hSumSqLe : sumSq ≤ 3 * M ^ 2)
-    (hMainTermLe : mainTerm ≤ 3 * (t * (weightSum + (r' + 1) * logFactor + 3 * logFactor)))
+    (hMainTermLe : mainTerm ≤ 3 * (t * (weightSum7 + (r' + 1) * logFactor3 + 3 * logFactor3)))
     (hF : boxScale ≤ mainTerm + coeff * hLower8 ^ 2 * ratio * sumSq + coeff * hLower8 * R₀ * logTerm) :
-    boxScale / (hLower8 * t) ≤ weightSum + K * t * (r' + 1) * (ν + o + 1) ^ 2 + K * R₀ * Real.log (2 * R₀) / t +
-      K * (r' + 1) ^ 2 * logFactor := by
+    boxScale / (hLower8 * t) ≤ weightSum7 + K * t * (r' + 1) * (ν + o + 1) ^ 2 + K * R₀ * Real.log (2 * R₀) / t +
+      K * (r' + 1) ^ 2 * logFactor3 := by
   subst hThreeEq
   have hTPos : 0 < t := by linarith
   have hK1 : 10 ^ 40 ≤ K := by linarith [abs_nonneg coeff]
@@ -230,7 +230,7 @@ theorem boxScale_div_le_bound {t K coeff B r' ν o δ R₀ weightSum logFactor b
     field_simp <;> ring
   have hsq : r' + 1 ≤ (r' + 1) ^ 2 := by nlinarith
   have hFourLe : 4 * (r' + 1) ^ 2 ≤ K * (r' + 1) ^ 2 := mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
-  have f1 : t * logFactor * ((r' + 1) + 3) ≤ t * logFactor * (K * (r' + 1) ^ 2) :=
+  have f1 : t * logFactor3 * ((r' + 1) + 3) ≤ t * logFactor3 * (K * (r' + 1) ^ 2) :=
     mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg (by linarith) hLogFactorNonneg)
   have f2 : coeff * (9 * ratio * sumSq) ≤ |coeff| * (9 * ratio * sumSq) :=
     mul_le_mul_of_nonneg_right (le_abs_self coeff) (mul_nonneg (mul_nonneg (by norm_num) hAux14) hSumSqNonneg2)
