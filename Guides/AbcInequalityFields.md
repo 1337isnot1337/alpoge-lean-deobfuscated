@@ -1096,7 +1096,16 @@ At each embedding, the rounding errors are at most $1/2$, each squarefree monomi
 The helper lifts the rounded value to coefficients $c'$.
 The answer $n-c'$ represents zero.
 Its distance from $x$ is at most $1/2+e^{4\Lambda}(1+e^{2\Lambda})$, which the scale bounds absorb into $e^{10\Lambda+5}$ ([lines 219–239](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L219-L239)).
-The shifted coefficient estimate inside the helper is used at its statement.
+The shifted coefficient estimate inside the helper is traced next.
+
+Write $s_i=s'_{e(i)}-v_i$.
+Expanding $\prod_{i\in J}s_i$ gives $\sum_{K\subseteq J}\prod_{i\in K}s'_{e(i)}\prod_{i\in J\setminus K}(-v_i)$ ([lines 80–87](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L80-L87)).
+So the shifted coefficient at a set $L$ of new indices is $\sum_J\sum_{K\subseteq J,\,e(K)=L}c_J\prod_{i\in J\setminus K}(-v_i)$ ([lines 72–74](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L72-L74)).
+These coefficients represent the same value as $c$ ([lines 76–96](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L76-L96)).
+If every $|c_J|$ is at most $M$, each term is at most $Me^{\ell r}$, since $|v_i|\le e^\ell$ and $|J\setminus K|\le r$ ([lines 103–118](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L103-L118)).
+There are at most $2^r$ sets $K$ for each $J$, and $2^r$ sets $J$, so each shifted coefficient is at most $4^rMe^{\ell r}$ ([lines 119–139](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L119-L139)).
+The lift clause for $s$ gives $M=e^\Lambda(1+\mathrm{house}(x))$.
+With $2^r\le e^r$ and $r\le\ell r\le\ell r'\le\Lambda$, the bound is at most $e^{4\Lambda}(1+\mathrm{house}(x))$ ([lines 145–163](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L145-L163)).
 
 #### Weighted value lifts from the frame
 
