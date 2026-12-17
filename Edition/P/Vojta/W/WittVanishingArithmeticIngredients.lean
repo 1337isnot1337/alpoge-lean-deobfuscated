@@ -1,6 +1,9 @@
 /- Reading edition
-Combines Witt determinant vanishing with auxiliary arithmetic bounds to establish the
-ingredients needed for the polynomial ratio estimate.
+Assembles the imported homogeneous-relation, Witt constant-coefficient and
+norm-divisibility, auxiliary-polynomial naturality, norm-balancing,
+specialization-naturality, denominator-nonvanishing, and auxiliary-estimate
+results through `auxiliary_parameter_reduction` to prove
+`auxiliaryParameterReduction`.
 -/
 
 module
