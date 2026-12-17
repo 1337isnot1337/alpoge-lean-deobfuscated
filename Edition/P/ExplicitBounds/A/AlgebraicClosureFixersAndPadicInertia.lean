@@ -1,7 +1,11 @@
 /- Reading edition
-Defines pointwise fixing groups and residue congruences, establishes finite restriction
-and fixed field results, and formulates a p-adic norm descent statement for inertia
-invariants.
+Defines pointwise fixing subgroups and a norm residue power condition. The
+condition bounds the norm of e (g z - z ^ q). The inertia case is q = 1. No residue
+field appears. The file proves large prime p-adic integrality, finite stable field
+restriction, a conditional fixed field identification, and a normal closure degree
+bound. It states, without proving, that an element fixed by all residue trivial
+absolute fixers has p-adic norm equal to that of a base field element. The Jacobian
+section label is only a label. No Jacobian variety or matrix appears.
 -/
 
 import Mathlib.FieldTheory.Galois.Infinite
@@ -51,13 +55,13 @@ end ArithBounds.Embedding6
 
 namespace ArithBounds.Embedding6
 
-section WittSetup
+section PadicNormExponentIntegrality
 variable (k : Type) [Field k] (p : ℕ) [Fact p.Prime]
 
 def HasIntegralPadicNormExponents : Prop :=
   ∀ (ι : k →+* PadicAlgCl p) (z : k), z ≠ 0 → ∃ m : ℤ, ‖ι z‖ = (p : ℝ) ^ m
 
-end WittSetup
+end PadicNormExponentIntegrality
 
 end ArithBounds.Embedding6
 
