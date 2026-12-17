@@ -1,6 +1,11 @@
 /- Reading edition
-For a unit equation Σ aᵢxᵢ = 1 without vanishing subsums, forms the vector with a leading
-−1 and bounds its height. Also bounds the height of x by that vector and the coefficients.
+For `Σ aᵢxᵢ = 1` with no vanishing subsum of the `aᵢxᵢ` and each `xᵢ` a unit outside
+a finite set `T` of places, proves the augmented vector `(-1, a₁x₁, …, aₙxₙ)` has sum
+zero and no vanishing subsum, bounds its log radical by the place norm product term plus
+`2 * n * formHeight2 a`, and bounds `formHeight2 x` by the projective height of the
+augmented vector plus `n * formHeight2 a`, assembling
+`UnitEquationHeightRadicalReduction`. Warning: `imported_bound_spec` is the negation of
+some place value differing from one; nothing is imported and it is not a bound.
 -/
 
 module
