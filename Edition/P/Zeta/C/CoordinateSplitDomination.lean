@@ -1,7 +1,16 @@
 /- Reading edition
-Splits product residue coordinates along a sum decomposition, proves projections are
-balanced and box sums decompose orthogonally, then transfers domination through pullback
-and pushforward with explicit error changes.
+Splits residue coordinates along a sum decomposition. The left projection of
+the split equivalence is balanced. Cone sums split as a box sum of left and
+right parts. Under invariance and mean-zero hypotheses, the distance from a
+cone sum to zero is the square root of the sum of squared coordinate norms.
+Uniform stack approximation transfers to the left pullback when right weights
+vanish, and to the left pushforward when right moduli are large with
+logarithms in the stated window and right vanishing weights exist. The error
+changes in each transfer.
+Name warnings: dominates_pullbackLeft and dominates_pushLeft conclude
+UniformStackApproximation, not a domination order. hComm8 states coordinatewise
+Uniform2 uniformity, not commutativity. hAIdentity states uniformity in one
+proof and an identity equation in the other.
 -/
 
 module
@@ -51,7 +60,7 @@ private theorem balanced_equiv_snd {Γ Δ Φ : Type} [Fintype Γ] [Fintype Δ] [
     isBalancedMap fun a => (E a).2 :=
   balanced_equiv_fst (E.trans (Equiv.prodComm Δ Φ))
 
-private theorem bijective_coordinate_translation3 {τ : Type} {Q q : τ → ℕ} (d : ∀ i, ZMod (q i)) :
+private theorem bijective_coordinate_translation {τ : Type} {Q q : τ → ℕ} (d : ∀ i, ZMod (q i)) :
     Function.Bijective fun a : (∀ i, ZMod (Q i)) => liftAdd a d := by
   refine ⟨fun a b hab => funext fun i => ?_, fun b => ⟨fun i => b i - ((d i).val : ZMod (Q i)), ?_⟩⟩
   · have := congrFun hab i
@@ -148,7 +157,7 @@ theorem dominates_pullbackLeft (e : σ ≃ σ₁ ⊕ σ₀) (y : StructuralData 
   intro Q _ hQ hQl J
   have h1 := h (fun i => Q (e.symm (Sum.inl i))) (fun i => hQ _) (fun i => hQl _)
     (fun i => J (e.symm (Sum.inl i)))
-  refine ⟨fun d => bijective_coordinate_translation3 d, fun A X hAIdentity => ?_⟩
+  refine ⟨fun d => bijective_coordinate_translation d, fun A X hAIdentity => ?_⟩
   let E : (∀ α, ZMod (Q α)) × (∀ α, ZMod (q α)) ≃ (∀ α, ZMod (Q α)) × (∀ α, ZMod (q α)) :=
     { toFun := fun pr => (liftAdd pr.1 pr.2, pr.2)
       invFun := fun pr => (fun α => pr.1 α - ((pr.2 α).val : ZMod (Q α)), pr.2)
@@ -157,17 +166,17 @@ theorem dominates_pullbackLeft (e : σ ≃ σ₁ ⊕ σ₀) (y : StructuralData 
   let A' : SampleDomain → ∀ α, ZMod (Q α) := fun o => liftAdd (A o) (X o)
   have hA : Uniform2 A := Uniform2.comp hAIdentity (balanced_equiv_fst (Equiv.refl _))
   have hA' : Uniform2 A' := Uniform2.comp hAIdentity (balanced_equiv_fst E)
-  have hFirstCoordsNondeg : Uniform2 fun o => ((splitResidueEquiv e Q (A o)).1, (splitResidueEquiv e q (X o)).1) :=
+  have hFirstCoordsUniform : Uniform2 fun o => ((splitResidueEquiv e Q (A o)).1, (splitResidueEquiv e q (X o)).1) :=
     Uniform2.comp hAIdentity (balanced_equiv_fst
       (((splitResidueEquiv e Q).prodCongr (splitResidueEquiv e q)).trans (Equiv.prodProdProdComm _ _ _ _)))
-  have hFirstCoordsEstimate := h1.2 (fun o => (splitResidueEquiv e Q (A o)).1) (fun o => (splitResidueEquiv e q (X o)).1) hFirstCoordsNondeg
+  have hFirstCoordsEstimate := h1.2 (fun o => (splitResidueEquiv e Q (A o)).1) (fun o => (splitResidueEquiv e q (X o)).1) hFirstCoordsUniform
   have hComm8 := ((nondegenerate_family_iff (E := fun α o => A o α)).1 hA).1
-  have hACoordNondeg := ((nondegenerate_family_iff (E := fun α o => A' o α)).1 hA').1
+  have hACoordUniform := ((nondegenerate_family_iff (E := fun α o => A' o α)).1 hA').1
   have hsA := boxSum_split_of_sum_equiv e A hA (fun α => (J α).Y (fun o => A o α))
     (fun α => ⟨(J α).fix _ (hComm8 α), (J α).mean _ (hComm8 α)⟩)
-  have hReindexY := boxSum_split_of_sum_equiv e A' hA' (fun α => (J α).Y (fun o => A' o α))
-    (fun α => ⟨(J α).fix _ (hACoordNondeg α), (J α).mean _ (hACoordNondeg α)⟩)
-  have hForAllNondegB : ∀ B : SampleDomain → ∀ α, ZMod (Q α), Uniform2 B →
+  have hConeSumSplitAPrime := boxSum_split_of_sum_equiv e A' hA' (fun α => (J α).Y (fun o => A' o α))
+    (fun α => ⟨(J α).fix _ (hACoordUniform α), (J α).mean _ (hACoordUniform α)⟩)
+  have hForAllUniformB : ∀ B : SampleDomain → ∀ α, ZMod (Q α), Uniform2 B →
       dist (coneSum Finset.univ fun j => (J (e.symm (Sum.inr j))).Y (fun o => B o (e.symm (Sum.inr j)))) 0 ≤
         sc.e * √(Fintype.card σ₀) := by
     intro B hB
@@ -184,11 +193,11 @@ theorem dominates_pullbackLeft (e : σ ≃ σ₁ ⊕ σ₀) (y : StructuralData 
             pow_le_pow_left₀ (normOf_nonneg _) (norm_le_of_zero_weights (J _) (hp0 j) (hBComponent j)) 2
         _ = sc.e ^ 2 * Fintype.card σ₀ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
     exact (Real.sqrt_le_sqrt hle).trans (Real.sqrt_sq (mul_nonneg sc.tPowInvPos.le (Real.sqrt_nonneg _))).le
-  have hz := hForAllNondegB A hA
-  have hz' := hForAllNondegB A' hA'
+  have hz := hForAllUniformB A hA
+  have hz' := hForAllUniformB A' hA'
   show dist (coneSum Finset.univ (fun α => (J α).Y (fun o => A o α)) ⊞₂ y.Y _)
     (coneSum Finset.univ (fun α => (J α).Y (fun o => A' o α)) ⊞₂ y.Y _) ≤ _
-  rw [hsA, hReindexY]
+  rw [hsA, hConeSumSplitAPrime]
   set Y := y.Y fun o => (splitResidueEquiv e q (X o)).1
   set P₁ := coneSum Finset.univ fun i => (J (e.symm (Sum.inl i))).Y (fun o => A o (e.symm (Sum.inl i)))
   set P₁' := coneSum Finset.univ fun i => (J (e.symm (Sum.inl i))).Y (fun o => A' o (e.symm (Sum.inl i)))
@@ -227,7 +236,7 @@ theorem dominates_pushLeft (e : σ ≃ σ₁ ⊕ σ₀) (y : StructuralData w (�
   intro Q₁ _ hQ₁ hLogQOne J₁
   by_cases hc : Fintype.card σ₁ = 0
   · have : IsEmpty σ₁ := Fintype.card_eq_zero_iff.1 hc
-    refine ⟨fun d => bijective_coordinate_translation3 d, fun A X _ => ?_⟩
+    refine ⟨fun d => bijective_coordinate_translation d, fun A X _ => ?_⟩
     have hAIdentity : (fun o => liftAdd (A o) (X o)) = A := funext fun o => funext fun i => isEmptyElim i
     rw [hAIdentity, dist_self, hc]
     simp
@@ -240,7 +249,7 @@ theorem dominates_pushLeft (e : σ ≃ σ₁ ⊕ σ₀) (y : StructuralData w (�
   let J : ∀ α, w.VanishingWeights sc (Q α) (p α) := fun α =>
     cast (congrArg (fun b => w.VanishingWeights sc (Q α) b) (congrArg p (e.symm_apply_apply α))) (K (e α))
   have hJK : ∀ α, HEq (J α) (K (e α)) := fun α => cast_heq _ _
-  have hScaledQLeSum : ∀ s, (q (e.symm s) : ℝ) * sc.T ^ 10 ≤ ((Sum.elim Q₁ Q₀ s : ℕ) : ℝ) := by
+  have hScaledQLeElim : ∀ s, (q (e.symm s) : ℝ) * sc.T ^ 10 ≤ ((Sum.elim Q₁ Q₀ s : ℕ) : ℝ) := by
     intro s; cases s with
     | inl i => exact hQ₁ i
     | inr j => exact hqMulTPowLe j
@@ -249,7 +258,7 @@ theorem dominates_pushLeft (e : σ ≃ σ₁ ⊕ σ₀) (y : StructuralData w (�
     | inl i => exact hLogQOne i
     | inr j => exact hLogQZeroRange j
   have hQ : ∀ α, (q α : ℝ) * sc.T ^ 10 ≤ Q α := fun α => by
-    have := hScaledQLeSum (e α); rwa [e.symm_apply_apply] at this
+    have := hScaledQLeElim (e α); rwa [e.symm_apply_apply] at this
   have hQl : ∀ α, lo ≤ Real.log (Q α) ∧ Real.log (Q α) ≤ U := fun α => hsL (e α)
   have hQFamily := h Q hQ hQl J
   have h2 := le_comap_right hQFamily (PrimeCoordinates.uniform_fibers_equiv (splitResidueEquiv e q).symm)
@@ -270,7 +279,7 @@ theorem dominates_pushLeft (e : σ ≃ σ₁ ⊕ σ₀) (y : StructuralData w (�
     rfl
   have h4 := le_push_left (actPair := fun (a : ∀ i, ZMod (Q (e.symm (Sum.inl i))))
     (d : (∀ i, ZMod (q (e.symm (Sum.inl i)))) × (∀ j, ZMod (q (e.symm (Sum.inr j))))) => liftAdd a d.1)
-    (fun d => bijective_coordinate_translation3 d.1) hfst h3
+    (fun d => bijective_coordinate_translation d.1) hfst h3
   have h5 := le_push_right (actPair := liftAdd) (fun _ _ => rfl) h4
   have hn : ControlledApprox (push (comap2 (splitResidueEquiv e Q).symm (TransferCertificate.uniform_fibers_equiv (splitResidueEquiv e Q).symm)
       (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData)))
