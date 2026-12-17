@@ -1,6 +1,12 @@
 /- Reading edition
-Defines regularity and tangent derivative conditions for rational tangent systems and a
-bounded alternative for transferring spanning to a rational point.
+Defines three statement propositions: RationalTangentRegularity,
+ScaledEmbeddingTangentIdentity, and SpanningSpecializationAlternative2, the
+last giving either a bounded relation or spanning at the rational parameters.
+Despite their names, jacobianMatrix is only the indexed family formed from
+the renamed 𝓛.R entries and the 𝓛.ρ entries, with no derivatives or matrix
+structure, and linear_combination_not_torsion is only the embedding of
+Fin 𝓛.s into σ ⊕ Fin r through 𝓛.e and the left injection, with no linear
+combination or torsion condition.
 -/
 
 module
@@ -42,9 +48,9 @@ def SpanningSpecializationAlternative2 : Prop := ∀ (a : ℕ) (G G' : ℕ → �
     (t : Fin s → ℚ) (ϑ : ℚ) (H : ℝ), card σ + r ≤ a → 𝒮.Size2 ρ (G g) → 1 ≤ H → (∀ k, ht (c k) ≤ G g * H) →
     AlgebraicIndependent ℚ T → evalCoeffPoly (algebraMap ℚ K ∘ c) T outerShift 𝒮.W = 0 →
     ArithmeticCore.V.Derivations2.IsMinimalForEvaluation (algebraMap ℚ K ∘ c) T outerShift 𝒮.W → 𝒮.Regular2 c t ϑ →
-    ∀ (E : Type) [Field E] [CharZero E] (z : Fin (card σ) → γ → ℤ) (t₀ : Fin s → E) (hRatePos : E) (h : ℝ),
-      (∀ b k, ht (z b k : ℚ) ≤ h) → 𝒮.Regular2 (algebraMap ℚ E ∘ c) t₀ hRatePos →
-      𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ hRatePos (fun b k => (z b k : E)) →
+    ∀ (E : Type) [Field E] [CharZero E] (z : Fin (card σ) → γ → ℤ) (t₀ : Fin s → E) (ϑE : E) (h : ℝ),
+      (∀ b k, ht (z b k : ℚ) ≤ h) → 𝒮.Regular2 (algebraMap ℚ E ∘ c) t₀ ϑE →
+      𝒮.TangentDirectionsSpan (algebraMap ℚ E ∘ c) t₀ ϑE (fun b k => (z b k : E)) →
         HasBoundedRelation (G' g) (G' g * (H + |h|)) t ∨ 𝒮.TangentDirectionsSpan c t ϑ fun b k => (z b k : ℚ)
 
 end RationalTangentConditions
