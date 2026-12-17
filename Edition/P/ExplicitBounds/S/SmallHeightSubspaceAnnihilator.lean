@@ -1,6 +1,9 @@
 /- Reading edition
-Constructs a nonzero vector annihilating a proper subspace from signed minors of a basis
-and bounds its height by the subspace height.
+Constructs a nonzero vector annihilating a proper subspace from signed minors of a
+basis. Its absolute log projective height is at most the subspace height, which is
+the same height of the wedge of the basis. The names
+`affine_height_eq_log_mul_height_div` and `subspaceAffineHeight` state projective
+height facts, not affine height.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements
@@ -71,13 +74,13 @@ theorem exists_nonzero_minor_of_linear_independent {K : Type} [Field K] {n k : �
       subst hM
       rfl
     rw [hT, finrank_span_eq_card hu, Fintype.card_fin]
-  obtain ⟨κ, a, ha, hSpanCols, hli⟩ : ∃ (κ : Type) (a : κ → Fin n), Function.Injective a ∧
+  obtain ⟨κ, a, ha, hSpanRows, hli⟩ : ∃ (κ : Type) (a : κ → Fin n), Function.Injective a ∧
       Submodule.span K (Set.range (M.row ∘ a)) = Submodule.span K (Set.range M.row) ∧
       LinearIndependent K (M.row ∘ a) := exists_linearIndependent' K M.row
   have : Finite κ := Finite.of_injective a ha
   letI : Fintype κ := Fintype.ofFinite κ
   have hcard : Fintype.card κ = k := by
-    rw [← finrank_span_eq_card hli, hSpanCols, ← Matrix.rank_eq_finrank_span_row, hrk]
+    rw [← finrank_span_eq_card hli, hSpanRows, ← Matrix.rank_eq_finrank_span_row, hrk]
   have hI : (Finset.univ.image a).card = k := by
     rw [Finset.card_image_of_injective _ ha, Finset.card_univ, hcard]
   refine ⟨Finset.univ.image a, hI, ?_⟩
@@ -103,7 +106,7 @@ theorem exists_annihilator_signed_minors {K : Type} [Field K] {n k : ℕ}
     ∃ y : Fin n → K, y ≠ 0 ∧ (∀ b, y ⬝ᵥ u b = 0) ∧ wedge2 u ≠ 0 ∧
       ∀ m, y m = 0 ∨ ∃ J, y m = wedge2 u J ∨ y m = -wedge2 u J := by
   classical
-  obtain ⟨I, hI, hISpec⟩ := exists_nonzero_minor_of_linear_independent hu
+  obtain ⟨I, hI, hMinorDetNeZero⟩ := exists_nonzero_minor_of_linear_independent hu
   obtain ⟨j, hj⟩ : ∃ j, j ∉ I := by
     by_contra! h
     have h' := congrArg Finset.card (Finset.eq_univ_of_forall h)
@@ -114,7 +117,7 @@ theorem exists_annihilator_signed_minors {K : Type} [Field K] {n k : ℕ}
   have hEMemInsert : ∀ i, e i ∈ insert j I := fun i => by
     rw [he]
     exact Finset.orderEmbOfFin_mem _ _ _
-  have hSubsetAux : ∀ (i : Fin (k + 1)) (S : Finset (Fin n)) (hS : S.card = k),
+  have hMinorMatrixEq : ∀ (i : Fin (k + 1)) (S : Finset (Fin n)) (hS : S.card = k),
       (∀ a, e (i.succAbove a) ∈ S) →
       (Matrix.of fun a b => u b (e (i.succAbove a))) =
         Matrix.of fun a b => u b (S.orderEmbOfFin hS a) := by
@@ -151,8 +154,8 @@ theorem exists_annihilator_signed_minors {K : Type} [Field K] {n k : ℕ}
       · exact absurd h h2
       · exact h
     have hNonzero : y (e i₀) ≠ 0 := by
-      rw [hYE, hc, hSubsetAux i₀ I hI hmem]
-      exact mul_ne_zero (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)) hISpec
+      rw [hYE, hc, hMinorMatrixEq i₀ I hI hmem]
+      exact mul_ne_zero (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)) hMinorDetNeZero
     exact fun h => hNonzero (by rw [h]; rfl)
   · intro b₀
     rw [hDotProductEq]
@@ -172,7 +175,7 @@ theorem exists_annihilator_signed_minors {K : Type} [Field K] {n k : ℕ}
     simp only [hB, Matrix.of_apply, Fin.cons_zero]
     ring
   · intro h
-    apply hISpec
+    apply hMinorDetNeZero
     rw [← wedge_apply_eq_minor_det u I hI, h]
     rfl
   · intro m
@@ -184,7 +187,7 @@ theorem exists_annihilator_signed_minors {K : Type} [Field K] {n k : ℕ}
       refine ⟨fixedCardSubsetEquivFin n k ⟨_, hS⟩, ?_⟩
       have hmem : ∀ a, e (i.succAbove a) ∈ (insert j I).erase (e i) := fun a =>
         Finset.mem_erase.mpr ⟨fun h => Fin.succAbove_ne i a (e.injective h), hEMemInsert _⟩
-      rw [hYE, hc, hSubsetAux i _ hS hmem, ← wedge_apply_eq_minor_det]
+      rw [hYE, hc, hMinorMatrixEq i _ hS hmem, ← wedge_apply_eq_minor_det]
       rcases neg_one_pow_eq_or K (i : ℕ) with h | h <;> simp [h]
     · exact Or.inl (hy0 m hm)
 
@@ -195,20 +198,20 @@ theorem exists_annihilator_height_le : OrthogonalVectorSmallHeight := by
     rwa [Module.finrank_fin_fun] at h
   have hu : LinearIndependent K (subspaceBasis T) :=
     (Module.finBasisOfFinrankEq K T rfl).linearIndependent.map' T.subtype T.ker_subtype
-  obtain ⟨y, hy, hYSpec, hω, hOmegaSpec⟩ := exists_annihilator_signed_minors (subspaceBasis T) hu hk
+  obtain ⟨y, hy, hYOrthogonal, hω, hCoordSignedMinor⟩ := exists_annihilator_signed_minors (subspaceBasis T) hu hk
   refine ⟨y, hy, fun z hz => ?_, ?_⟩
   · have hz' : z = ∑ i, ((Module.finBasisOfFinrankEq K T rfl).repr ⟨z, hz⟩ i) • subspaceBasis T i := by
       have h := congrArg Subtype.val ((Module.finBasisOfFinrankEq K T rfl).sum_repr ⟨z, hz⟩)
       simp only [Submodule.coe_sum, Submodule.coe_smul] at h
       exact h.symm
     rw [hz', dotProduct_sum]
-    simp [dotProduct_smul, hYSpec]
+    simp [dotProduct_smul, hYOrthogonal]
   · unfold subspaceAffineHeight
     have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
     rw [affine_height_eq_log_mul_height_div hy, affine_height_eq_log_mul_height_div hω]
     refine div_le_div_of_nonneg_right (Real.log_le_log (mulHeight_pos _) ?_) (Nat.cast_nonneg _)
     refine mul_height_le_of_local_sup_le hy hω fun v => ciSup_le fun m => ?_
-    rcases hOmegaSpec m with h | ⟨J, h | h⟩
+    rcases hCoordSignedMinor m with h | ⟨J, h | h⟩
     · rw [h, map_zero]
       exact Real.iSup_nonneg_of_nonnegHomClass v _
     · rw [h]
