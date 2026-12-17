@@ -1,6 +1,6 @@
 /- Reading edition
 Defines local determinant bounds for rational tangent matrices and formulates explicit
-small relation criteria and number field estimates involving formal arcs.
+small relation criteria and number field estimates involving formal arcs. Warning: `Small2` and `logarithmicRadical2` are shared names. The numeral is not part of the mathematics.
 -/
 
 import P.ExplicitBounds.W.WeightedWittPerturbationAndAuxiliaryBounds
@@ -37,10 +37,10 @@ def TangentHeightBoundAtLevel (K k g κ m T : ℕ) : Prop :=
     ∑ l, Height.logHeight₁ (x l) ≤ K * J → DeterminantValuationBound x V (J / k) → Construction6.hasSmallHeightRelation κ m
         J fun i => x (.inl i)
 
-def levelExponent3 (K k L : ℕ) : ℕ := 10 ^ 12 * (K + 1) ^ 3 * k * (L + 1)
+def levelExponent (K k L : ℕ) : ℕ := 10 ^ 12 * (K + 1) ^ 3 * k * (L + 1)
 
 def LevelBoundsAllLevels : Prop := ∀ K k L m : ℕ, 0 < k → k ≤ 2 ^ L →
-  TangentHeightBoundAtLevel K k (2 ^ 2 ^ L) (2 ^ 2 ^ levelExponent3 K k L) m ((m + 2) ^ 2 ^ 2 ^ levelExponent3 K k L)
+  TangentHeightBoundAtLevel K k (2 ^ 2 ^ L) (2 ^ 2 ^ levelExponent K k L) m ((m + 2) ^ 2 ^ 2 ^ levelExponent K k L)
 
 def FormalArcsThroughPoint {σ ι : Type} [Fintype σ] {d : ℕ} (ξ : ι → MvPolynomial (Fin d) ℤ) (a : Fin d → ℚ)
     (v : Matrix σ (Fin d) ℚ) :
