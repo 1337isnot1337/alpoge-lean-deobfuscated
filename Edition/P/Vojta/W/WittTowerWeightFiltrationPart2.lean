@@ -1,7 +1,11 @@
 /- Reading edition
-Proves multiplicativity, naturality and truncation stability of Witt tower evaluations,
-defines perturbation weights and a weighted triple filtration, and shows perturbed
-transfer polynomials and cleared tower representatives respect weight bounds.
+Proves multiplicativity formulas for `expTower` and `auxiliary_structure_of_components` in the
+coordinate argument, with the second factor at unit argument `1`, naturality under ring
+homomorphisms, and truncation congruence for `expTower`. It defines `pPowerWeight`,
+`shiftedWeightSubgroup` and `tripleFiltration`, proves that `auxiliaryTowerEval` for the shifted
+family `shiftedFamily2` lies in the stated filtration level, and, assuming `HomogeneousClearing`,
+constructs a cleared tower representative in `exists_tower_clearing` with the stated weight bound
+and evaluation identity.
 -/
 
 module
