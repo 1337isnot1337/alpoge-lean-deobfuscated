@@ -1,7 +1,10 @@
 /- Reading edition
-Defines uniform height comparison, algebraic map height, common denominator and height
-transfer statements over algebraic numbers, together with the implication chains
-assembling them from earlier axioms.
+Defines height comparison, algebraic map height, common denominator, root bound, and
+first moment statements over algebraic numbers. It also defines implication statements
+between named hypotheses and these conclusions. The field `total_layout_size_le` is used
+as a real value, not as a size bound proof. The name `SourceHeightImplication` states no
+source condition. The name `RootBoundsOfRationalPlacesAndData` states no rational place
+or data condition.
 -/
 
 import P.Vojta.H.HeightGapIntegralityCertificates
