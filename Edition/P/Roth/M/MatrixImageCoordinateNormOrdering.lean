@@ -1,6 +1,8 @@
 /- Reading edition
-Constructs a row permutation for any complex square matrix and vector family so that tail
-coordinate norms of prefix-supported images grow at most exponentially in the index gap.
+Constructs a row permutation for a complex square matrix and vector family. For
+coefficients supported before an index, the permuted coordinate norm at any later index is
+at most a power of two in the gap times the sum of the earlier permuted coordinate norms.
+The name `hNonzero` states that a finset is nonempty, not that a value is nonzero.
 -/
 
 module
@@ -84,10 +86,10 @@ theorem le_pow_two_mul_initial_sum {n : ℕ} (A : Fin n → ℝ) (k : ℕ)
     A j ≤ 2 ^ (j.val - k) * ∑ i : Fin n, if i.val < k then A i else 0 := by
   have hB : ∀ m, k ≤ m → m ≤ n → (∑ i : Fin n, if i.val < m then A i else 0) ≤
       2 ^ (m - k) * ∑ i : Fin n, if i.val < k then A i else 0 := by
-    intro m hMLe
-    induction m, hMLe using Nat.le_induction with
+    intro m hkLeM
+    induction m, hkLeM using Nat.le_induction with
     | base => intro _; simp
-    | succ m hMLe ih =>
+    | succ m hkLeM ih =>
       intro hmn
       have hm : m < n := by omega
       have hTruncSuccEq : ∀ i : Fin n, (if i.val < m + 1 then A i else 0) =
@@ -106,7 +108,7 @@ theorem le_pow_two_mul_initial_sum {n : ℕ} (A : Fin n → ℝ) (k : ℕ)
           (∑ i : Fin n, if i.val < m then A i else 0) + A ⟨m, hm⟩ := by
         rw [Finset.sum_congr rfl (fun i _ => hTruncSuccEq i), Finset.sum_add_distrib]
         simp
-      have h1 : A ⟨m, hm⟩ ≤ ∑ i : Fin n, if i.val < m then A i else 0 := hA ⟨m, hm⟩ hMLe
+      have h1 : A ⟨m, hm⟩ ≤ ∑ i : Fin n, if i.val < m then A i else 0 := hA ⟨m, hm⟩ hkLeM
       have h2 := ih (by omega)
       rw [hsplit, show m + 1 - k = m - k + 1 by omega, pow_succ]
       nlinarith [h1, h2]
