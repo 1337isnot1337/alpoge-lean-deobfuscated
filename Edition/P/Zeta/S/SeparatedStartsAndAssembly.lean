@@ -72,9 +72,9 @@ theorem card_le_of_separated_starts {G ι : Type} [Fintype G] [Fintype ι] (comp
 
 open Classical in
 theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (q : ℕ) [NeZero q] (D : ProfileCodeData F)
-    {depth2 K₀ c : ℕ} {B x h η β ε δ a' cardExponent A slack logCoeff M : ℝ} (hx : 1 < x) (hg : g.β = h) (hEtaEq : g.η = η)
+    {depth2 K₀ c : ℕ} {B x h η β ε δ a' cardExponent A slack logCoeff3 M : ℝ} (hx : 1 < x) (hg : g.β = h) (hEtaEq : g.η = η)
     (hK : (g.K : ℝ) * η = Real.log x) (hDepthParams : AdmissibleProfileHyp D depth2 K₀ η β) (hh : 0 < h)
-    (hε : 0 < ε) (hδ : 0 < δ) (hSlackNonneg : 0 ≤ slack) (hLogCoeffNonneg : 0 ≤ logCoeff)
+    (hε : 0 < ε) (hδ : 0 < δ) (hSlackNonneg : 0 ≤ slack) (hLogCoeffNonneg : 0 ≤ logCoeff3)
     (hInduct3 : ∀ h' : ℝ, h ≤ h' → h' ≤ h * x → FieldScaleHypotheses w c B x sc h')
     (hWeightExists : ∀ a : (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0, (∀ τ, IsDecreasingProfile sc.n (a τ)) → (∀ τ, g.IsBandConstant (a τ)) →
       (∀ τ m μ, a τ m μ ≤ 1) → Nonempty (w.VanishingWeightsFamily sc q a))
@@ -103,7 +103,7 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
             ∑ b, (dampedMass (Real.log x) (bucketProfileSum L η matrixBlock start ψ b) *
                 mass2 (Real.log x) (bucketProfileSum L η matrixBlock start ψ b) / Fintype.card (L ≃ₐ[ℚ] L) +
               Real.log x ^ 2 * dampedMass (Real.log x) (bucketProfileSum L η matrixBlock start ψ b)) +
-            logCoeff * ∑ n, (num n : ℝ) ^ 2 * Real.exp (-((start n : ℝ) * η)) +
+            logCoeff3 * ∑ n, (num n : ℝ) ^ 2 * Real.exp (-((start n : ℝ) * η)) +
             Fintype.card β' / Real.sqrt x)
     (hKc : ∀ n : ℕ, 1 ≤ D.rowCount n ∧ 2 * D.rowCount n ≤ Fintype.card F)
     (hQ : ∀ n : ℕ, D.Q n = Fintype.card F / D.rowCount n)
@@ -116,7 +116,7 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
     (hxa : 1 ≤ x ^ a')
     (hSupportedPowLeT : w.supportedSet ^ 10 ≤ sc.T) (hScaleLeLog : w.supportedSet ≤ Real.log x) (hΛ : sc.T ^ 40 ≤ sc.ω.Λ)
     (hLogDecay : 4 * Real.log x * (x ^ (-(A + 2)) + 1 / sc.T) ≤ x ^ (-A))
-    (hValBound7 : ∀ n : ℕ, x ^ ε ≤ n → (1 + slack) * (logCoeff + Fintype.card (L ≃ₐ[ℚ] L) ^ 2) ≤ Real.log n)
+    (hValBound7 : ∀ n : ℕ, x ^ ε ≤ n → (1 + slack) * (logCoeff3 + Fintype.card (L ≃ₐ[ℚ] L) ^ 2) ≤ Real.log n)
     (hNumBound : ∀ n : ℕ, x ^ ε ≤ n →
       Fintype.card (L ≃ₐ[ℚ] L) * slack * Real.log x ^ 2 ≤ δ / 2 * Real.log x * n)
     (hFactorLe3 : Real.log x ^ 2 ≤ x ^ ε)
@@ -192,7 +192,7 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
     have e1 := mul_le_mul_of_nonneg_left hB (mul_nonneg hF0 hQNonneg)
     have e2 := mul_le_mul_of_nonneg_left hq hF0
     have hExpEqPow2 := mul_le_mul_of_nonneg_left hq (mul_nonneg hF0 hSlackNonneg)
-    have hCardMulRowLe := mul_le_mul_of_nonneg_left hK1 (mul_nonneg hF0 hQNonneg)
+    have hMulLe := mul_le_mul_of_nonneg_left hK1 (mul_nonneg hF0 hQNonneg)
     refine ⟨?_, ?_, ?_⟩ <;> linarith
   have hInputCardBound : (Fintype.card (LabelIndex D num) : ℝ) ≤ M * ((Fintype.card F : ℝ) ^ 2 * (1 + slack)) := by
     rw [card_labelIndex]; push_cast
@@ -219,7 +219,7 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
     have := le_mul_of_one_le_right hP0 hxa
     linarith
   have hRT : (Fintype.card (Σ k : ι, F × Fin (D.Q (num k))) : ℝ) * x ^ a' ≤ sc.T := by
-    have hProdNonneg := mul_le_mul_of_nonneg_right hSigmaCardBound hXPowNonneg
+    have hProdBound := mul_le_mul_of_nonneg_right hSigmaCardBound hXPowNonneg
     have hScaledProductNonneg := mul_nonneg (mul_nonneg (mul_nonneg hMNonneg (sq_nonneg (Fintype.card F : ℝ))) hXPowNonneg) hSlackNonneg
     linarith
   have hStartBounds : ∀ k, h ≤ shiftedHeight3 h η g.K (start k) depth2 ∧
@@ -292,8 +292,8 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
       (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hLogXPos.le)
     have hExpEqPow2 := mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hLogXPos.le hMNonneg)
       (sq_nonneg (Fintype.card F : ℝ))) hXPowNonneg) hSlackNonneg
-    have hCardMulRowLe := mul_le_mul_of_nonneg_right hM1 (sq_nonneg (Fintype.card F : ℝ))
-    have hProdNonneg := mul_nonneg (mul_nonneg hMNonneg (sq_nonneg (Fintype.card F : ℝ))) hSlackNonneg
+    have hMulLe := mul_le_mul_of_nonneg_right hM1 (sq_nonneg (Fintype.card F : ℝ))
+    have hProdBound := mul_nonneg (mul_nonneg hMNonneg (sq_nonneg (Fintype.card F : ℝ))) hSlackNonneg
     linarith
   have hErrorLeNegPow : 4 * w.supportedSet * (x ^ (-(A + 2)) + 1 / sc.T) ≤ x ^ (-A) := by
     have hnn : 0 ≤ x ^ (-(A + 2)) + 1 / sc.T :=
@@ -320,7 +320,7 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
       exact hdisj n.1 n'.1 hk (hIndexSpec.trans hPairSpec.symm))
     _ J hEstimateBound
   have hInjectiveStepEstimate := correlation_bound_of_profile_data L D (⇑e) e.injective component2 num start (K := g.K) (h := h) (lq := Real.log q)
-    (logCoeff := slack) (CC := logCoeff) (growthCoeff := slack) (δ := δ / 2) (supportedSet := w.supportedSet * sc.T ^ 3)
+    (logCoeff3 := slack) (CC := logCoeff3) (growthCoeff := slack) (δ := δ / 2) (supportedSet := w.supportedSet * sc.T ^ 3)
     hDepthParams hx hK hs hh hSlackNonneg hLogCoeffNonneg hSlackNonneg (by linarith) hNumGeOne hQMulAuxLeCardF (fun k => hBc (num k)) hMapCardEstimate
   have hE : 0 ≤ dampedMass (Real.log x) (averagedWeightedSum L D depth2 η component2 num start) := by
     unfold dampedMass
@@ -328,7 +328,7 @@ theorem bucket_correlation_bound_assembly (w : Setup2 L) (sc : InfiniteDepthScal
       mul_nonneg (shifted_count_function_nonneg L D depth2 η component2 num start τ u) (Real.exp_pos _).le
   have hWeightedNumSqBound : ∀ k, (num k : ℝ) ^ 2 * Real.exp (-((start k : ℝ) * η)) *
         (slack * Real.log (num k) + δ / 2 * Real.log x +
-          (1 + slack) * (logCoeff + Fintype.card (L ≃ₐ[ℚ] L) ^ 2)) +
+          (1 + slack) * (logCoeff3 + Fintype.card (L ≃ₐ[ℚ] L) ^ 2)) +
       Fintype.card (L ≃ₐ[ℚ] L) * slack * Real.log x ^ 2 * num k *
         Real.exp (-((start k : ℝ) * η)) ≤
       (num k : ℝ) ^ 2 * Real.exp (-((start k : ℝ) * η)) *

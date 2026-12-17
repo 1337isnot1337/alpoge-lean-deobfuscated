@@ -83,7 +83,7 @@ lemma is_bounded_by_zero_of_nonneg (R : ℝ) (hR : 0 ≤ R) : IsBoundedBy (0 : w
   · intro a ha
     simp [Filtration2.zero_step, show ¬ a ≤ 0 by intro h; linarith]
 
-lemma admissible_zero_one_two_at_infinity : TransferCertificate.admissiblePoint (![0, 1, 2] : Fin 3 → ℤ) (1, 0) :=
+lemma admissible_zero_one_two_at_infinity2 : TransferCertificate.admissiblePoint (![0, 1, 2] : Fin 3 → ℤ) (1, 0) :=
   ⟨by decide, fun v => by simp⟩
 
 lemma finset_box_sum_zero {σ : Type} (s : Finset σ) : coneSum s (fun _ => (0 : w.A.M.F)) = 0 := by
@@ -104,7 +104,7 @@ lemma norm_combined_family_eval_le {Γ : Type} [Fintype Γ] {ϖ : ℝ≥0} (hϖ 
     norm2 ((combineNodes ϖ R z).Y X) ≤ 3 * ((4 * F + 2 / ϖ) + 22 / ϖ) := by
   have h1 : TransferCertificate.ControlledApprox (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i)) (z (nodeChoices i)))
       (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun _ => TransferCertificate.topPath) (4 * F + 2 / ϖ) := by
-    refine TransferCertificate.ControlledApprox.saturated_of_lift_base three_injective admissible_zero_one_two_at_infinity (by norm_num) hϖ R (fun i Y hY => ?_)
+    refine TransferCertificate.ControlledApprox.saturated_of_lift_base three_injective admissible_zero_one_two_at_infinity2 (by norm_num) hϖ R (fun i Y hY => ?_)
     show dist (nodeWeight (nodeChoices i) • (z (nodeChoices i)).Y Y) 0 ≤ 4 * F
     rw [← norm_from_zero_eq_dist_zero, normOf_smul]
     have hc : (nodeWeight (nodeChoices i) : ℝ) ≤ 4 := by
@@ -114,7 +114,7 @@ lemma norm_combined_family_eval_le {Γ : Type} [Fintype Γ] {ϖ : ℝ≥0} (hϖ 
     nlinarith [NNReal.coe_nonneg (nodeWeight (nodeChoices i))]
   have h2 : TransferCertificate.ControlledApprox (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun _ => (TransferCertificate.topPath : StructuralData w Γ)) TransferCertificate.topPath
       (2 * 0 + 22 / ϖ) := by
-    refine TransferCertificate.averaged_const_close three_injective admissible_zero_one_two_at_infinity (by norm_num) hϖ TransferCertificate.topPath (fun Y hY => ?_)
+    refine TransferCertificate.averaged_const_close three_injective admissible_zero_one_two_at_infinity2 (by norm_num) hϖ TransferCertificate.topPath (fun Y hY => ?_)
     exact ⟨0, is_bounded_by_zero_of_nonneg _ (by positivity), by simp [TransferCertificate.topPath]⟩
   have e1 := h1 X hX
   have e2 := h2 X hX
@@ -148,9 +148,9 @@ lemma norm_node_table_eval_bound {Γ Φ : Type} [Fintype Γ] {m : ℕ} (v : Inte
     _ = m * √(Real.log (Fintype.card Γ)) := by simp
 
 lemma card_le_of_injective_bounded_coordinates {κ m N : ℕ} [NeZero N] (𝓔 : Finset (CoordIndex2 κ m → ℤ)) (hinj : Function.Injective (gridLiftInt 𝓔 N))
-    {radius : ℝ} (hEntryBound : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius) (h0 : 0 ≤ radius) :
-    (Fintype.card (weightedSimplex 𝓔 N) : ℝ) ≤ (2 * radius + 1) ^ (κ * (m + 1)) := by
-  set M : ℤ := ⌊radius⌋ with hM
+    {radius9 : ℝ} (hEntryBound : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) (h0 : 0 ≤ radius9) :
+    (Fintype.card (weightedSimplex 𝓔 N) : ℝ) ≤ (2 * radius9 + 1) ^ (κ * (m + 1)) := by
+  set M : ℤ := ⌊radius9⌋ with hM
   have hmem : ∀ x α, gridLiftInt 𝓔 N x α ∈ Finset.Icc (-M) M := by
     intro x α
     have h := abs_le.mp (hEntryBound x α)
@@ -169,7 +169,7 @@ lemma card_le_of_injective_bounded_coordinates {κ m N : ℕ} [NeZero N] (𝓔 :
   have hc := Fintype.card_le_of_injective f hf
   rw [Fintype.card_fun, Fintype.card_coe, Int.card_Icc] at hc
   have hMNonneg : 0 ≤ M := Int.floor_nonneg.mpr h0
-  have hMLe : (M : ℝ) ≤ radius := Int.floor_le radius
+  have hMLe : (M : ℝ) ≤ radius9 := Int.floor_le radius9
   have hcard : Fintype.card (CoordIndex2 κ m) = κ * (m + 1) := by simp [CoordIndex2]
   rw [hcard] at hc
   calc (Fintype.card (weightedSimplex 𝓔 N) : ℝ) ≤ (((M + 1 - -M).toNat ^ (κ * (m + 1)) : ℕ) : ℝ) := by exact_mod_cast hc
@@ -183,7 +183,7 @@ lemma card_le_of_injective_bounded_coordinates {κ m N : ℕ} [NeZero N] (𝓔 :
           Int.toNat_of_nonneg h2]
         push_cast
         ring
-    _ ≤ (2 * radius + 1) ^ (κ * (m + 1)) := by
+    _ ≤ (2 * radius9 + 1) ^ (κ * (m + 1)) := by
         have hMRealNonneg : (0 : ℝ) ≤ M := by exact_mod_cast hMNonneg
         apply pow_le_pow_left₀ (by push_cast; linarith)
         push_cast; linarith
