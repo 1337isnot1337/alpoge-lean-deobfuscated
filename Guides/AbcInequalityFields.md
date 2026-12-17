@@ -389,7 +389,7 @@ There are $\mathrm{dual}+1$ factors in all, so the product is at most $(2g)^{\ma
 The `codeBound2` field is filled at [lines 396–397](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L396-L397).
 The fill applies [`assemble_approximation_count_bound`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L192-L280) to five inputs.
 The inputs are a house ball count, a trace dual cover, an ideal box count, an approximation count bound, and a common approximation statement.
-Those five inputs are used at their statements here.
+The fill supplies them at [lines 396–397](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L396-L397), and the end of this section traces each proof.
 The output type is [`traceDualMultiplierStatement`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L50-L55).
 Write $d=[F:\mathbb Q]$ and let $L$ denote `logApproximationScale F`. Fix a bounded trace dual frame $b$ with bound $G\ge1$. Assume $2\log(2dG)+2L+5\le D$ and $0<\varepsilon\le e^{-9D}$.
 The statement gives an algebraic integer $s\in\mathcal O_F$ with house at most $e^{7D}$.
@@ -401,9 +401,11 @@ Call a representative bad when it has no bounded denominator approximation.
 The proof chooses $s$ by counting ([lines 207–254](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L207-L254)).
 Suppose that for every $s\in\mathcal O_F$ with house at most $e^{7D}/2$, there were a bad $t$ for which $st$ is within $\varepsilon$ of a trace dual for $b$.
 Then the house ball would be covered by the sets of such $s$, one set per bad $t$.
-The count bound `approximation_count_le_of_cover` caps each such set at $|T|(1+8e^{6D})^{[F:\mathbb Q]}$.
-That lemma is used at its statement here.
-The cover size bound and the scale hypothesis on $D$ make the total smaller than the house ball count.
+The count bound [`approximation_count_le_of_cover`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L122-L190) caps each such set at $|T|(1+8e^{6D})^{[F:\mathbb Q]}$, as traced below.
+There are at most $|T|$ bad representatives, and the cover input gives $|T|\le(2[F:\mathbb Q]G)^{[F:\mathbb Q]}$.
+So the covered ball has at most $((2[F:\mathbb Q]G)^2(1+8e^{6D}))^{[F:\mathbb Q]}$ elements ([lines 229–252](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L229-L252)).
+The scale hypothesis makes $(2[F:\mathbb Q]G)^2(1+8e^{6D})<e^{7D}/(8\mu)$, where $\mu$ is the ideal approximation constant ([lines 73–98](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L73-L98)).
+The house ball count gives at least $(e^{7D}/(8\mu))^{[F:\mathbb Q]}$ integers of house at most $e^{7D}/2$, so the cover is impossible ([lines 227–228](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L227-L228) and [lines 253–254](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L253-L254)).
 So some $s$ avoids every bad representative.
 
 Now fix $g$ as in the statement.
@@ -413,6 +415,75 @@ So $t$ is not bad, by the choice of $s$.
 It has a bounded denominator approximation with some $y$ and ideal $I$.
 Replacing $y$ by $y+(g-t)$ keeps the same ideal and the same error sum ([lines 266–280](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L266-L280)).
 That gives the bounded denominator approximation for $g$.
+
+**Counting multipliers for one bad representative.**
+[`approximation_count_le_of_cover`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L122-L190) fixes a representative $t$ with no bounded denominator approximation at $e^{7D}$, $\varepsilon$ and $D$.
+The count bound input trades nearness to a trace dual for nearness to an element with integral trace pairings.
+The multipliers $s$ of house at most $e^{7D}/2$ with $st$ within $\varepsilon$ of a trace dual number at most $|T|$ times the $s$ of house at most $e^{7D}$ with $st$ within $2\varepsilon$ of such an element ([lines 132–134](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L132-L134)).
+The common approximation input at $e^{7D}$ and $2\varepsilon$ gives $y$ and a nonzero ideal $I$ ([lines 135–136](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L135-L136)).
+Every such $s$ lies in $I$ and has $\mathrm{house}(s(t-y))\le2\varepsilon$.
+That input needs $4e^{7D}\cdot2\varepsilon<e^{-\delta}$ for the log root discriminant $\delta$, which follows from $\varepsilon\le e^{-9D}$ ([lines 62–71](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L62-L71) and [lines 204–205](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L204-L205)).
+
+Set $\rho_w=2e^{7D}\exp(-\mathrm{posLog}(e^{7D}w(t-y)/\varepsilon))$ at each infinite place ([lines 137–142](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L137-L142)).
+Each such $s$ has $w(s)\le e^{7D}$ and $w(s)\,w(t-y)\le2\varepsilon$, and these give $w(s)\le\rho_w$ ([lines 50–60](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L50-L60) and [lines 143–151](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L143-L151)).
+Since $t$ has no bounded denominator approximation, $y$ and $I$ miss its bound.
+So $[F:\mathbb Q]D<\log N(I)+\sum_wm_w\,\mathrm{posLog}(e^{7D}w(t-y)/\varepsilon)$ ([lines 157–160](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L157-L160)).
+Then $\prod_w\rho_w^{m_w}/N(I)\le(2e^{6D})^{[F:\mathbb Q]}$, and its $[F:\mathbb Q]$th root is at most $2e^{6D}$ ([lines 161–187](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L161-L187)).
+The ideal box count bounds the elements of $I$ with $w(s)\le\rho_w$ at every place by $(1+4\cdot2e^{6D})^{[F:\mathbb Q]}$ ([lines 188–190](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L188-L190)).
+That set is finite: its elements have house at most $2e^{7D}$, and an infinite house ball would have count $0$, against the house ball count ([lines 41–48](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L41-L48) and [lines 152–154](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L152-L154)).
+
+**The five inputs.**
+The fill passes `house_count_lower_bound`, `exists_bounded_trace_integral_cover`, `ideal_box_count_upper_bound` and `trace_approx_count_le_cover_mul`.
+The fifth input is `trace_multiplier_ideal_of_house_bound` applied to `trace_integral_house_lower_bound` ([lines 396–397](../Edition/P/NumberFields/L/LocalIdealGeneratorsAndMonomialOrder.lean#L396-L397)).
+
+**House ball count.**
+[`house_count_lower_bound`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L183) is [`house_count_lower_bound_by_volume`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L159-L182).
+It shows that at least $(R/(4\mu))^{[F:\mathbb Q]}$ algebraic integers have house at most $R$.
+For $R\ge2\mu$, the fractional ideal approximation theorem for the unit ideal puts every point of the mixed space within $\mu$ of an algebraic integer at every place.
+So translates of the body of radius $2\mu$, centred at the integers of house at most $R$, cover the body of radius $R-\mu$ ([lines 115–145](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L115-L145)).
+Comparing volumes gives $(R-\mu)^{[F:\mathbb Q]}$ at most the count times $(2\mu)^{[F:\mathbb Q]}$ ([lines 146–157](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L146-L157)), and $R/(4\mu)\le(R-\mu)/(2\mu)$ finishes ([lines 162–172](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L162-L172)).
+For $R<2\mu$ the bound is below $1$, and $0$ is counted ([lines 173–181](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L173-L181)).
+
+**Trace dual cover.**
+[`exists_bounded_trace_integral_cover`](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L367-L488) takes a bounded trace dual frame $b$ with bound $G$ and dual basis $b'$.
+The elements with integral trace pairings against $b$ form the integer span $L_2$ of $b'$ ([lines 325–333](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L325-L333) and [lines 406–412](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L406-L412)).
+The integer span $L_1$ of the trace dual of an integral basis consists of elements with integral trace pairings against all of $\mathcal O_F$ ([lines 391–414](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L391-L414)).
+Since each $b_i$ is an algebraic integer, $L_1\subseteq L_2$ ([lines 415–417](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L415-L417)).
+The index of $L_1$ in $L_2$ is the absolute determinant of the change of basis ([line 418](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L418)).
+The discriminant of $b$ is that determinant squared times the field discriminant, and it is nonzero ([lines 419–437](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L419-L437)).
+Each trace pairing of two frame elements is at most $[F:\mathbb Q](2G)^2$, so the discriminant of $b$ is at most $[F:\mathbb Q]!\,([F:\mathbb Q](2G)^2)^{[F:\mathbb Q]}$ ([lines 335–365](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L335-L365)).
+With $|\mathrm{disc}\,F|\ge1$ and $n!\le n^n$, the index is at most $(2[F:\mathbb Q]G)^{[F:\mathbb Q]}$ ([lines 438–458](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L438-L458)).
+One representative of each coset of $L_1$ in $L_2$ gives the set $T$ ([lines 459–488](../Edition/P/NumberFields/T/TraceDualCoversAndApproximationCounts.lean#L459-L488)).
+
+**Ideal box count.**
+[`ideal_box_count_upper_bound`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L346) is [`ideal_box_count_by_coordinates`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L247-L345).
+It counts the elements $s$ of a nonzero ideal $I$ with $w(s)\le\rho_w$ at every place.
+If some $\rho_w$ is $0$, only $s=0$ qualifies ([lines 254–269](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L254-L269)).
+Otherwise set $\nu=(N(I)/\prod_w\rho_w^{m_w})^{1/[F:\mathbb Q]}$ and $t=\nu/2$ ([lines 275–279](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L275-L279)).
+Each element gets a grid index.
+Every real coordinate of its embedding at $w$, shifted by $\rho_w$, is cut into steps of $t\rho_w$, which gives $K+1$ values with $K=\lfloor2/t\rfloor$ ([lines 280–296](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L280-L296)).
+Two elements with the same index differ by an element of $I$ with every place value below $\nu\rho_w$ ([lines 297–314](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L297-L314)).
+A nonzero element $x$ of $I$ has $\prod_ww(x)^{m_w}\ge N(I)$ ([lines 224–235](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L224-L235)), but this difference has product below $N(I)$, so it is zero ([lines 315–325](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L315-L325)).
+So the count is at most $(K+1)^{[F:\mathbb Q]}\le(1+4(\prod_w\rho_w^{m_w}/N(I))^{1/[F:\mathbb Q]})^{[F:\mathbb Q]}$ ([lines 326–344](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L326-L344)).
+
+**Approximation count bound.**
+[`trace_approx_count_le_cover_mul`](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L374-L421) bounds the multipliers $s$ of house at most $R$ for which $sg$ is within $\varepsilon$ of some $l$ with integral trace pairings against $b$.
+Each such $s$ comes with such an $l$ and a representative $t\in T$ for which $l-t$ pairs integrally with $\mathcal O_F$ ([lines 380–388](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L380-L388)).
+For each representative, the proof fixes one such multiplier $s_t$ with its $l_t$ ([lines 389–391](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L389-L391)).
+The difference $s-s_t$ has house at most $2R$, and $(s-s_t)g$ is within $2\varepsilon$ of $l-l_t$, which pairs integrally with $\mathcal O_F$ ([lines 392–410](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L392-L410)).
+The map $s\mapsto(t,s-s_t)$ is injective ([lines 411–416](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L411-L416)), so the count is at most $|T|$ times the count of such differences ([lines 417–421](../Edition/P/NumberFields/W/WeightedPresentationAndCountingInputs.lean#L417-L421)).
+
+**Common approximation.**
+[`trace_integral_house_lower_bound`](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L179-L198) shows that a nonzero $x$ with integral trace pairings against $\mathcal O_F$ has house at least $e^{-\delta}$, for the log root discriminant $\delta$.
+Its proof puts $x$ times the different inside $\mathcal O_F$, so $|N(x)|\,|\mathrm{disc}\,F|\ge1$ ([lines 140–163](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L140-L163)).
+It also uses $|N(x)|\le\mathrm{house}(x)^{[F:\mathbb Q]}$ ([lines 165–177](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L165-L177)).
+[`trace_multiplier_ideal_of_house_bound`](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L71-L121) turns that bound into the common approximation statement, under $4R\varepsilon<e^{-\delta}$.
+Suppose some nonzero $s_0$ of house at most $R$ has $s_0g$ within $\varepsilon$ of an integrally pairing $\eta_0$.
+Set $y=\eta_0/s_0$, and let $I$ be the multipliers $s$ with $sy$ integrally pairing, which contains $s_0$ ([lines 51–69](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L51-L69) and [lines 75–83](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L75-L83)).
+Take any $s$ of house at most $R$ with $sg$ within $\varepsilon$ of an integrally pairing $\eta$.
+The element $s\eta_0-s_0\eta$ pairs integrally and has house at most $2R\varepsilon<e^{-\delta}$, so it is zero ([lines 84–103](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L84-L103)).
+Then $sy=\eta$, so $s\in I$ and $\mathrm{house}(s(g-y))\le\varepsilon$ ([lines 104–111](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L104-L111)).
+If no such $s_0$ exists, $y=0$ and $I=\mathcal O_F$ work, because only $s=0$ qualifies ([lines 112–121](../Edition/P/NumberFields/C/CodifferentBoundsAndKernelLattices.lean#L112-L121)).
 
 #### Denominator clearing
 
