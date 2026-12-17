@@ -1,6 +1,10 @@
 /- Reading edition
-Bounds nonzero complex roots of embedded number field polynomials away from zero using the
-polynomial degree, field degree, and coefficient heights.
+Proves root_norm_lower_bound_of_height, the NonzeroPolynomialRootLowerBound
+statement, for a nonzero polynomial p over K, a nonzero complex root y of the
+polynomial obtained by applying σ to the coefficients of p, and
+scalarHeight (p.coeff i) ≤ h for every i. The lower bound for ‖y‖ depends on
+p.natDegree, Module.finrank ℚ K, and h. The proof isolates the trailing
+coefficient p.coeff p.natTrailingDegree and bounds the remaining terms.
 -/
 
 module
@@ -135,15 +139,15 @@ theorem root_norm_lower_bound_of_height : NonzeroPolynomialRootLowerBound := by
             exact mul_le_mul (hCoeffBound i) (pow_le_pow_of_le_one hNormPos.le hy1.le hLt29) (by positivity)
               hB.le
       _ = N * (B * ‖y‖ ^ (l + 1)) := by rw [Finset.sum_const, hcard, nsmul_eq_mul]
-  have hLeadMulLe : ‖σ (p.coeff l)‖ * ‖y‖ ^ l ≤ (N * B * ‖y‖) * ‖y‖ ^ l := by
+  have hTrailMulLe : ‖σ (p.coeff l)‖ * ‖y‖ ^ l ≤ (N * B * ‖y‖) * ‖y‖ ^ l := by
     have hq : σ (p.coeff l) * y ^ l =
         -∑ i ∈ (Finset.range (N + 1)).erase l, σ (p.coeff i) * y ^ i :=
       eq_neg_of_add_eq_zero_left hsum
     calc ‖σ (p.coeff l)‖ * ‖y‖ ^ l = ‖σ (p.coeff l) * y ^ l‖ := by rw [norm_mul, norm_pow]
       _ ≤ N * (B * ‖y‖ ^ (l + 1)) := by rw [hq, norm_neg]; exact hTailBound
       _ = (N * B * ‖y‖) * ‖y‖ ^ l := by ring
-  have hLeadLe : ‖σ (p.coeff l)‖ ≤ N * B * ‖y‖ := le_of_mul_le_mul_right hLeadMulLe (pow_pos hNormPos l)
-  have hOneLe : 1 ≤ N * B * ‖y‖ * B := (div_le_iff₀ hB).mp (hTrailLower.trans hLeadLe)
+  have hTrailLe : ‖σ (p.coeff l)‖ ≤ N * B * ‖y‖ := le_of_mul_le_mul_right hTrailMulLe (pow_pos hNormPos l)
+  have hOneLe : 1 ≤ N * B * ‖y‖ * B := (div_le_iff₀ hB).mp (hTrailLower.trans hTrailLe)
   rw [div_le_iff₀ (by positivity)]
   nlinarith [mul_nonneg (mul_nonneg hB.le hB.le) hNormPos.le]
 
