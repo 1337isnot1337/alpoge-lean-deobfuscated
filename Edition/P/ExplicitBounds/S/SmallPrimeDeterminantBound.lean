@@ -96,7 +96,7 @@ end SmallPrimeAssembly
 
 open SmallPrimeAssembly in
 theorem small_prime_det_bound : SmallPrimeAssembly := by
-  intro _ hMSq hPIn hStandard F L ι _ _ _ _ d s e x₀ v x V ψ w q C hG hw hMBound hC hM
+  intro _ hMSq hPIn hStandard F L ι _ _ _ _ d s e x₀ v x V ψ w q C hG hw hMBound hC hPadicIntegralRows
   have : Fact q.Prime := ⟨hw.1⟩
   set K : ℝ := d * (padicValNat q d.factorial + Real.logb q (4 * d * 4 ^ d))
   set C' : Matrix (Fin s) (Fin s) ℚ := (q : ℚ) • C with hC'
@@ -121,7 +121,7 @@ theorem small_prime_det_bound : SmallPrimeAssembly := by
     obtain ⟨γ, hγ⟩ := hPowNeZero (C' a)
     rw [← hMulApply] at hγ
     have hb := (hPIn F L (ψ a') w q d x₀ ((C' * v) a) γ hd hw hx0 hx1 hγ hCoordNeZero
-      (padicNorm_scaled_logDeriv_le_one hG a (hM a))).1
+      (padicNorm_scaled_logDeriv_le_one hG a (hPadicIntegralRows a))).1
     simpa [hN, ratioMatrix] using hb
   have hApply := hStandard L w q s N
       (fun a' => Construction6.localValuationContribution (Construction6.normalizedOrder w q) (ψ a' x₀) - K)
