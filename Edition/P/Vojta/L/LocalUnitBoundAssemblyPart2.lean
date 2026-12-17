@@ -1,6 +1,6 @@
 /- Reading edition
 Supplies monotonicity of polynomial and representation bounds plus simple real and growth
-inequalities, then assembles them into a local unit bound statement.
+inequalities, then extends the degree-one period transfer to all degrees under a lift.
 -/
 
 module
