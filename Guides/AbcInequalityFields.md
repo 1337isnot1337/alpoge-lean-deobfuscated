@@ -1116,7 +1116,18 @@ For the bound, $2G|q_i|\le 8d\,\mathrm{house}(x)$ ([lines 323–333](../Edition/
 The trace bound gives a factor $d$, and the frame gives $\mathrm{house}(b'_i)G\le4$.
 Summing over the $d$ frame families, with each weighted frame coefficient at most $2G$, gives $|X_J|e^{\ell|J|}\le 8d^2\mathrm{house}(x)$ ([lines 334–351](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L334-L351)).
 The answer differs from $X_J$ by at most $e^\Lambda$, and $e^\Lambda e^{\ell|J|}\le e^{2\Lambda}$ since $\ell r\le\Lambda$ ([lines 352–372](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L352-L372)).
-The trace dual expansion and trace bound lemmas are used at their statements.
+
+**The trace dual expansion.**
+It is [`eq_sum_trace_dual_mul_basis`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L261-L283).
+Suppose $\mathrm{Tr}(b'_ib_j)$ is $1$ for $i=j$ and $0$ otherwise.
+Applying $\mathrm{Tr}(b'_i\,\cdot)$ to a rational combination of the $b_j$ that vanishes shows each coefficient is $0$, so the $b_j$ are independent over $\mathbb Q$ ([lines 265–271](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L265-L271)).
+There are $d$ of them, so they form a basis ([lines 272–275](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L272-L275)).
+Applying $\mathrm{Tr}(b'_k\,\cdot)$ to the basis expansion of $x$ picks out the $k$-th coordinate, so $x=\sum_i\mathrm{Tr}(b'_ix)\,b_i$ ([lines 276–283](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L276-L283)).
+An embedding applied to the value of coefficients $c$ is $\sum_Jc_J$ times the embedded squarefree monomials, which turns this expansion into the relation for $X-c_0$ ([lines 285–293](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L285-L293)).
+
+**The trace bound.**
+It is [`abs_trace_le_degree_mul_house2`](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L251-L259).
+The trace of $\beta$ is the sum of $\sigma(\beta)$ over the $d$ embeddings, and each $|\sigma(\beta)|$ is at most $\mathrm{house}(\beta)$, so $|\mathrm{Tr}(\beta)|\le d\,\mathrm{house}(\beta)$ ([lines 253–259](../Edition/P/NumberFields/K/KernelApproximationAndIntegralLifts.lean#L253-L259)).
 
 #### Assembling the bounded presentation
 
