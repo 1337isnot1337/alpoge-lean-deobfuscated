@@ -1,6 +1,20 @@
 /- Reading edition
-Defines local logarithmic tangent bounds, relative determinant heights, dual vectors and
-short bases, and formulates height comparisons and exceptional prime estimates.
+Formulates unproved statements only. No theorem is proved. The statements cover a
+placewise ratio bound at the none place or a p-adic correction predicate at prime
+places, conditional determinant place bounds, bounded tangent functionals, invertible
+row-transform matrices, ratio-scaled selected-column matrices, and implication
+packages for transfer, additivity with loss, bilinear pairing, tangent-functional
+height bounds, and exceptional primes.
+
+Name warnings. `WittCoeffFiltrationBound2` involves no Witt coefficients and no
+filtration. Its epsilon bound applies only at the none place. `DeterminantDecayBound`
+bounds a determinant place norm only under a row hypothesis, and the exponent need
+not be positive. `ratioMinorMatrix` is a ratio-scaled selected-column matrix, not a
+minor determinant. `SmallCombinationOrRowTransform` states a short tangent
+functional or a short row transform, with no small combination. The names
+`RationalLogTangentMatrixBounds` and `ValuationAdaptedLogJacobian` involve no
+logarithm, and the second involves no Jacobian. `HasShortTangentBasis` requires an
+invertible matrix with bounded rows. It does not prove a basis of a tangent space.
 -/
 
 module
