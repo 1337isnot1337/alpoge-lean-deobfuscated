@@ -1,7 +1,9 @@
 /- Reading edition
 Shows that a uniform multiple of every generator in a subgroup forces the same multiple
 for the whole closure, including after applying an additive map. Also turns monoid
-homomorphisms of group objects into additive maps.
+homomorphisms of group objects into additive maps. The names `mul` and `hom` are
+generic. Despite its name, `commutant_bound_of_pow_sub` involves no commutant, power,
+or subtraction: it pushes a closure membership through an additive map.
 -/
 
 import Mathlib
