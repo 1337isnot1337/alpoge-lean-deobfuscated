@@ -1,7 +1,7 @@
 /- Reading edition
 Proves a reduction distance bound, a tail weight identity, and lower bounds
 for local pairings minus degree at infinity and at zero, for scales between
-the lower endpoint and β * T ^ 2. The name coord_eq_chainIndex states an
+the upper endpoint and β * T ^ 2. The name coord_eq_chainIndex states an
 equality of projective filtrations and involves no chain index.
 -/
 
