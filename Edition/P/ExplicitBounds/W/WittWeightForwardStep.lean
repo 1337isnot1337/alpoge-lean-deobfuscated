@@ -1,7 +1,9 @@
 /- Reading edition
 Bounds the Witt weight of parameter-and-variable evaluations of integer polynomials and
 combines elementary growth-function inequalities to prove an effective forward-step
-implication for models over residue-closure Witt coordinates.
+implication for models over residue-closure Witt coordinates. The root algebra case split
+includes the trivial algebra, where the conclusion is empty. Warning: `hTSq` binds the
+defining equation for the inverse element. It states no square.
 -/
 
 import P.ExplicitBounds.A.AdjoinedRootChartRing
@@ -109,10 +111,10 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
   obtain ⟨a₀, hAZeroSpec, b₀, e₀, hLocal⟩ := hC2
   by_cases hU : Nontrivial (rootExpansionFromForwardStep.RootAlgebra 𝓜 c)
   swap
-  · refine ⟨0, fun _ => Submodule.zero_mem _, fun S _ _ T Θ v hModelCondition3 => ?_⟩
+  · refine ⟨0, fun _ => Submodule.zero_mem _, fun S _ _ T Θ v hModelCondition => ?_⟩
     rcases subsingleton_or_nontrivial S with hS' | hS'
     · exact Subsingleton.elim _ _
-    obtain ⟨φ, -, -⟩ := rootExpansionFromForwardStep.exists_root_algebra_hom_of_witt_point 𝓜 c hModelCondition3
+    obtain ⟨φ, -, -⟩ := rootExpansionFromForwardStep.exists_root_algebra_hom_of_witt_point 𝓜 c hModelCondition
     exact absurd φ.domain_nontrivial hU
   obtain ⟨thetaLift, elementLift, hThetaPos, hTheta⟩ := rootExpansionFromForwardStep.exists_witt_point_lifting_adjoined_root 𝓜 c hM hc
   set tU := rootExpansionFromForwardStep.universalWittVariables 𝓜 c with hTU
@@ -155,23 +157,23 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
   have hIntCastBound : ∀ m : ℤ, WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y g (m : WittVector p
       (rootExpansionFromForwardStep.RootAlgebra 𝓜 c)) := fun m =>
     rootExpansionFromForwardStep.witt_bound_mono (c := 0) (by simpa using hint m) (Nat.zero_le g)
-  set mappedW := 𝓜.W.map (evalParamsAndVars cLift tU) with hPolyMap5
+  set mappedW := 𝓜.W.map (evalParamsAndVars cLift tU) with hMappedWDef
   have hMappedWDeg : mappedW.natDegree ≤ g := Polynomial.natDegree_map_le.trans hWMem.1
   have hMappedWCoeffBound : ∀ k, WittChartReduction.wittWeightAtMost p (PrimeFieldClosure p) n y ((2 * g + 1 :
       ℕ) : ℝ) (mappedW.coeff k) :=
       fun k => by
-    rw [hPolyMap5, Polynomial.coeff_map]
+    rw [hMappedWDef, Polynomial.coeff_map]
     exact rootExpansionFromForwardStep.witt_bound_mono (rootExpansionFromForwardStep.witt_bound_eval_of_total_degree_le
         y cLift tU hCLiftBound hTy' _ (hWMem.2
         k).1) (by omega)
-  have hMappedWEval : mappedW.eval thetaLift = 0 := by rw [hPolyMap5, Polynomial.eval_map]; exact hTheta.2.1
+  have hMappedWEval : mappedW.eval thetaLift = 0 := by rw [hMappedWDef, Polynomial.eval_map]; exact hTheta.2.1
   have hCLiftSpec : vanishesOnIdeal I cLift := rootExpansionFromForwardStep.ideal_vanishing_map (WittVector.map (algebraMap
       (PrimeFieldClosure p) (rootExpansionFromForwardStep.RootAlgebra 𝓜 c))) hc
   obtain ⟨-, -, hLocalEval⟩ := hLocal (WittVector p (rootExpansionFromForwardStep.RootAlgebra 𝓜 c)) cLift tU
       thetaLift elementLift hCLiftSpec hTheta.1
       hTheta.2.1 hTheta.2.2
   have hDerivativeCoeffInv : (elementLift e₀).coeff 0 * ((Polynomial.derivative mappedW).eval thetaLift).coeff 0 = 1 := by
-    rw [hPolyMap5, Polynomial.derivative_map, Polynomial.eval_map, ← WittVector.mul_coeff_zero]
+    rw [hMappedWDef, Polynomial.derivative_map, Polynomial.eval_map, ← WittVector.mul_coeff_zero]
     change (elementLift e₀ * evalAtRoot cLift tU thetaLift (Polynomial.derivative 𝓜.W)).coeff 0 = 1
     rw [hLocalEval, WittVector.one_coeff_zero]
   have hPolyEvalCoeff : ∀ a' : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ),
@@ -295,7 +297,7 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
     linear_combination h0
   obtain ⟨A, hA, hASpec⟩ := rootExpansionFromForwardStep.mem_bounded_power_span_of_teichmuller_eval ω hOmegaWeight hθ hXClosure
   refine ⟨A, fun j => mem_weightAtMost_iff.2 fun d hd => (mem_weightAtMost_iff.1 (hA j) d hd).trans ?_,
-      fun S _ _ T Θ v hModelCondition3 => ?_⟩
+      fun S _ _ T Θ v hModelCondition => ?_⟩
   · have h := hbound
     have h' : ((g : ℝ) + 1) * (((g + 1) * ((c₂ + (g + g * c₁)) * g) : ℕ) : ℝ) ≤ (G' g : ℝ) := by
       exact_mod_cast h
@@ -303,7 +305,7 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
   rcases subsingleton_or_nontrivial S with hS' | hS'
   · exact Subsingleton.elim _ _
   have : CharP S p := rootExpansionFromForwardStep.char_p_of_residue_closure_hom (algebraMap (PrimeFieldClosure p) S)
-  obtain ⟨φ, hφ, hPhiSpec⟩ := rootExpansionFromForwardStep.exists_root_algebra_hom_of_witt_point 𝓜 c hModelCondition3
+  obtain ⟨φ, hφ, hPhiSpec⟩ := rootExpansionFromForwardStep.exists_root_algebra_hom_of_witt_point 𝓜 c hModelCondition
   set cS : γ → WittVector p S := fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g) with hSRel
   have hf : ∀ k, φ (algebraMap (PrimeFieldClosure p) (rootExpansionFromForwardStep.RootAlgebra 𝓜 c) k) =
       algebraMap (PrimeFieldClosure p) S k :=
@@ -317,18 +319,18 @@ theorem witt_weight_forward_step : rootExpansionFromForwardStep := by
   rw [hP', hC] at hS2
   have hΘ : WittVector.map φ thetaLift = Θ := by
     refine rootExpansionFromForwardStep.witt_root_unique_of_unit_derivative (𝓜.W.map (evalParamsAndVars cS T)) ?_ ?_ ?_ ?_
-    · rw [Polynomial.eval_map]; exact hModelCondition3.2.1
+    · rw [Polynomial.eval_map]; exact hModelCondition.2.1
     · rw [Polynomial.eval_map]; exact hS2.2.1
     · rw [WittVector.map_coeff, hThetaPos, hPhiSpec]
     · rw [Polynomial.derivative_map, Polynomial.eval_map]
       have hCSSpec : vanishesOnIdeal I cS := rootExpansionFromForwardStep.ideal_vanishing_map (WittVector.map
           (algebraMap (PrimeFieldClosure p) S)) hc
-      exact ((hM (WittVector p S) cS T Θ v hCSSpec hModelCondition3.1 hModelCondition3.2.1 hModelCondition3.2.2).1).map
+      exact ((hM (WittVector p S) cS T Θ v hCSSpec hModelCondition.1 hModelCondition.2.1 hModelCondition.2.2).1).map
         WittVector.constantCoeff
   have hMapEqV : (fun f => WittVector.map φ (elementLift f)) = v := by
     funext f
-    apply hModelCondition3.1.mul_left_cancel
-    rw [hModelCondition3.2.2 f]
+    apply hModelCondition.1.mul_left_cancel
+    rw [hModelCondition.2.2 f]
     have := hS2.2.2 f
     rw [hΘ] at this
     exact this
