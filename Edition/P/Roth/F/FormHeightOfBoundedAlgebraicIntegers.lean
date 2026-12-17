@@ -1,6 +1,9 @@
 /- Reading edition
-Combines finite place bounds for algebraic integers with uniform bounds on complex
-embeddings to show that the form height is at most log R.
+Proves form_height_le_log_of_house_bound, the FormHeightLeLogHouseSpec
+statement: if each x i is an algebraic integer, every complex embedding of
+each x i has norm at most R, and 1 ≤ R, then formHeight2 x ≤ Real.log R.
+The proof bounds the finite places of Fin.cons 1 x by 1 and its infinite
+places by R.
 -/
 
 module
