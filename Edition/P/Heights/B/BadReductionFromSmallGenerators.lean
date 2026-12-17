@@ -1,6 +1,8 @@
 /- Reading edition
 Combines Galois invariance of rational points, torsion generation and coordinate height
 estimates to bound the sum of logarithmic norms of exceptional primes.
+Warning: `perm_apply_eq_of_fixes_torsion` fixes every rational point under the Galois
+action, not only torsion points.
 -/
 
 import P.Heights.C.CanonicalHeightReductionStatements
@@ -42,8 +44,8 @@ theorem badLocus (slot_degree_growth_bounds : CanonicalHeights2.TowerGrowthBound
         ¬ p ∣ n' ∧ n' • b = 0 ∧ P' = push f b}, is_galois_of_algebraic_alg_closed le_rfl σ • P' = P' := fun P' h => by
       induction h using AddSubgroup.closure_induction with
       | mem _ h =>
-        obtain ⟨f, b, n', f1, hFixed, hTagCapacity, hIndexCardLe, rfl⟩ := h
-        have hFixB : is_galois_of_algebraic_alg_closed le_rfl σ • b = b := hN v v1 ((v3 N).2 (nd N (s1 w hw))) σ n' b (fun z a => by rw [v2] at a ⊢; rw [hσ]; exact h2 z a) ((v3 n').2 hTagCapacity) hIndexCardLe
+        obtain ⟨f, b, n', f1, hFixed, hNotDvd, hTorsion, rfl⟩ := h
+        have hFixB : is_galois_of_algebraic_alg_closed le_rfl σ • b = b := hN v v1 ((v3 N).2 (nd N (s1 w hw))) σ n' b (fun z a => by rw [v2] at a ⊢; rw [hσ]; exact h2 z a) ((v3 n').2 hNotDvd) hTorsion
           (((projective_equivariance_of_torsion (GeometricPoint2 A) _ _ s.y (x ∘ F (ψ 4)) σ.toRingEquiv (DistribMulAction.toAddEquiv (GeometricPoint2 A) (is_galois_of_algebraic_alg_closed le_rfl σ)) (fun a => ⟨c1 a, (hFinMod.ext L hL).ne _⟩) c2 hAlphaAddLe
             (hEmbedChart (is_galois_of_algebraic_alg_closed le_rfl σ))).1 _).2 hFixed)
         rw [← (endomorphism_push_properties K A m c s f f1).2.1, hFixB]
