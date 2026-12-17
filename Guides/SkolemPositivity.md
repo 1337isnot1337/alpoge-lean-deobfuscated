@@ -736,6 +736,11 @@ A negative $u_{Lm+r}$ would make this product at most $0$, so $u_{Lm+r}\ge0$ ([L
 It gets `ClassFormCanonical` from [`transfer_class_form_bounds`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L81), a computable $B$ from [`algebraic_data_bound_effective`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286) and a computable $N$ from [`sign_threshold_effective`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L115-L116) ([L135–L137](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L135-L137)).
 The cutoff is then computable by [`computable_effective_cutoff_bound`](../Edition/P/Roth/E/EffectiveCutoffComputability.lean#L205-L208) ([L138–L139](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L138-L139)).
 
+### Why the torus form controls a stable class
+
+**The period removes torsion from the phases.** In [`exists_torus_param_conj_ratios`](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L168-L177) (`w934369`, `P.M34456 162–290`), write $h=2B$ for the input height bound and $p$ for Lean's period `L`. The [`exists_bounded_torsion_exponent`](../Edition/P/Roth/N/NumberFieldTorsionOrderBound.lean#L68-L73) theorem supplies $0<p\le t_d$ such that $\zeta^p=1$ for every root of unity $\zeta$ in $K$ ([L178-L187](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L178-L187)).
+Set $\mu_i=\alpha_i/\tau(\alpha_i)$ and $\nu_i=\mu_i^p$. At the chosen embedding $\sigma$, $\mu_i$ is the ratio of a nonzero number to its conjugate, so $|\sigma(\mu_i)|=|\sigma(\nu_i)|=1$. The product and inverse height inequalities and invariance under $\tau$ give $\mathrm{scalarHeight}(\mu_i)\le2h$, hence $\mathrm{scalarHeight}(\nu_i)\le H_0:=2h\,t_d$ ([L188-L217](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L188-L217)).
+
 ## Removing the class promise
 
 For $k\le5$, the dominant count is at most the full count, hence at most five. `P.M44675 55–66` applies the tame procedures directly.
