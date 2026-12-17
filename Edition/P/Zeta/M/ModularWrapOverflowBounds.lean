@@ -1,7 +1,8 @@
 /- Reading edition
-Bounds the number of modular addition wrap-arounds in ZMod and in product spaces, and
-shows that casting sums of residues to another modulus distributes when no overflow
-occurs.
+Bounds overflow residues in `ZMod n` by `v`, bounds the overflow count in a product
+space in proportion to the second modulus, and shows the cast of a residue sum value
+to another modulus splits when no overflow occurs. Warning:
+`card_carry_mul_modulus_le` is the product proportion bound.
 -/
 
 module
