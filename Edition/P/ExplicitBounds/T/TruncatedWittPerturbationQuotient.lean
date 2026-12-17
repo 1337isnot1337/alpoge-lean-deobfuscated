@@ -1,6 +1,9 @@
 /- Reading edition
-Constructs a quotient killing monomials of weight at least t + 1 and proves that equality
-there preserves coefficients of weight at most t.
+Proves that frame solutions and vanishing transport along ring maps. Constructs a
+quotient by the ideal spanned by monomials of weight at least t + 1. Equality there
+preserves coefficients of weight at most t. No claim is made about weights strictly
+between t and t + 1. Also defines the truncated Witt variables and map, and a perturbed
+family from its own three inputs, with no frame or tower index input.
 -/
 
 import P.ExplicitBounds.N.NestedWittPerturbationFiltration
@@ -10,13 +13,13 @@ noncomputable section
 namespace ArithBounds.ProjectiveEstimates.WittConstructions
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-namespace WittExtension
+namespace WittTransportTruncationPerturbation
 open WittSubstitution
 
 section Main
 variable {γ Φ B : Type} {s : ℕ} (𝓜 : Construction6.FrameSpecialization γ s Φ B)
 
-theorem relation_map {S S' : Type} [CommRing S] [CommRing S'] (f : S →+* S') {c : γ → S}
+theorem isFrameSolution_map {S S' : Type} [CommRing S] [CommRing S'] (f : S →+* S') {c : γ → S}
     {T : Fin s → S} {Θ : S}
     {v : Φ → S} (h : WittPerturbations.IsFrameSolution 𝓜 c T Θ v) :
     WittPerturbations.IsFrameSolution 𝓜
@@ -120,6 +123,6 @@ def perturbedFamily {A : Type} [CommRing A] [Algebra K A]
 
 end Main
 
-end WittExtension
+end WittTransportTruncationPerturbation
 
 end ArithBounds.ProjectiveEstimates.WittConstructions
