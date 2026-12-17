@@ -1,6 +1,9 @@
 /- Reading edition
-Constructs a coordinate permutation controlling later entries of matrix images of initial
-linear combinations by exponentially weighted sums of earlier coordinate norms.
+For a complex matrix and vectors, proves that a coordinate permutation exists with the
+following bound. For a linear combination supported on the first coefficients, every later
+permuted coordinate norm is at most a power of two times the sum of the first permuted
+coordinate norms. The proof first selects a coordinate dominated by the sum of the remaining
+selected coordinates. It then iterates that selection. The `hNonzero` name in the proof states that a finset is nonempty.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements
@@ -82,10 +85,10 @@ theorem le_pow_two_mul_initial_sum {n : ℕ} (A : Fin n → ℝ) (k : ℕ)
     A j ≤ 2 ^ (j.val - k) * ∑ i : Fin n, if i.val < k then A i else 0 := by
   have hB : ∀ m, k ≤ m → m ≤ n → (∑ i : Fin n, if i.val < m then A i else 0) ≤
       2 ^ (m - k) * ∑ i : Fin n, if i.val < k then A i else 0 := by
-    intro m hMLe
-    induction m, hMLe using Nat.le_induction with
+    intro m hkLeM
+    induction m, hkLeM using Nat.le_induction with
     | base => intro _; simp
-    | succ m hMLe ih =>
+    | succ m hkLeM ih =>
       intro hmn
       have hm : m < n := by omega
       have hTruncSuccEq : ∀ i : Fin n, (if i.val < m + 1 then A i else 0) =
@@ -104,7 +107,7 @@ theorem le_pow_two_mul_initial_sum {n : ℕ} (A : Fin n → ℝ) (k : ℕ)
           (∑ i : Fin n, if i.val < m then A i else 0) + A ⟨m, hm⟩ := by
         rw [Finset.sum_congr rfl (fun i _ => hTruncSuccEq i), Finset.sum_add_distrib]
         simp
-      have h1 : A ⟨m, hm⟩ ≤ ∑ i : Fin n, if i.val < m then A i else 0 := hA ⟨m, hm⟩ hMLe
+      have h1 : A ⟨m, hm⟩ ≤ ∑ i : Fin n, if i.val < m then A i else 0 := hA ⟨m, hm⟩ hkLeM
       have h2 := ih (by omega)
       rw [hsplit, show m + 1 - k = m - k + 1 by omega, pow_succ]
       nlinarith [h1, h2]
@@ -116,14 +119,14 @@ theorem exists_perm_mulVec_norm_bound : ExistsPermDominatingCoords := by
   · exact ⟨Equiv.refl _, fun _ _ _ j => j.elim0⟩
   haveI : NeZero n := ⟨hn.ne'⟩
   classical
-  have hExistsIndex := fun S hS => exists_coordinate_le_sum_erase M x S hS
-  let f : Finset (Fin n) → Fin n := fun S => if hS : S.Nonempty then (hExistsIndex S hS).choose else 0
+  have hCoordExists := fun S hS => exists_coordinate_le_sum_erase M x S hS
+  let f : Finset (Fin n) → Fin n := fun S => if hS : S.Nonempty then (hCoordExists S hS).choose else 0
   have hf : ∀ S : Finset (Fin n), S.Nonempty → f S ∈ S ∧ ∀ t : Fin n → ℂ,
       (∀ i : Fin n, S.card - 1 ≤ i.val → t i = 0) →
       ‖(M *ᵥ ∑ i, t i • x i) (f S)‖ ≤ ∑ r ∈ S.erase (f S), ‖(M *ᵥ ∑ i, t i • x i) r‖ := by
     intro S hS
     simp only [f, dif_pos hS]
-    exact (hExistsIndex S hS).choose_spec
+    exact (hCoordExists S hS).choose_spec
   let g : ℕ → Finset (Fin n) := fun m =>
     Nat.rec (motive := fun _ => Finset (Fin n)) Finset.univ (fun _ T => T.erase (f T)) m
   have hgs : ∀ m, g (m + 1) = (g m).erase (f (g m)) := fun _ => rfl
@@ -173,7 +176,7 @@ theorem exists_perm_mulVec_norm_bound : ExistsPermDominatingCoords := by
       ∑ r ∈ g (n - j.val), a r = ∑ i : Fin n, if i.val < j.val then a (π₀ i) else 0 := by
     intro a j
     rw [← himage j, Finset.sum_image hinj.injOn, Finset.sum_filter]
-  have hVanishingTail : ∀ (j : Fin n) (t : Fin n → ℂ), (∀ i : Fin n, j.val ≤ i.val → t i = 0) →
+  have hNormLeSumOfTailEqZero : ∀ (j : Fin n) (t : Fin n → ℂ), (∀ i : Fin n, j.val ≤ i.val → t i = 0) →
       ‖(M *ᵥ ∑ i, t i • x i) (π₀ j)‖ ≤
         ∑ i : Fin n, if i.val < j.val then ‖(M *ᵥ ∑ l, t l • x l) (π₀ i)‖ else 0 := by
     intro j t ht
@@ -186,6 +189,6 @@ theorem exists_perm_mulVec_norm_bound : ExistsPermDominatingCoords := by
   refine ⟨Equiv.ofBijective π₀ (Finite.injective_iff_bijective.mp hinj), ?_⟩
   intro k t ht j hkj
   exact le_pow_two_mul_initial_sum (fun i => ‖(M *ᵥ ∑ l, t l • x l) (π₀ i)‖) k
-    (fun j' hj' => hVanishingTail j' t (fun i hi => ht i (by omega))) j hkj
+    (fun j' hj' => hNormLeSumOfTailEqZero j' t (fun i hi => ht i (by omega))) j hkj
 
 end ArithBounds.SubspaceTheorem2
