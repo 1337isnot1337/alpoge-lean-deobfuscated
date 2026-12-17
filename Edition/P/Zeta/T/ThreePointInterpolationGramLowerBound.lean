@@ -195,7 +195,7 @@ private theorem split_node_evals_eq_three_point_fun (hf : AdmissibleBandProfile 
     unfold infinityShellPoint
     exact (ZeroEstimates.Cone.cone_add_eq_join S (fun α => decreasing_rows_linear_infinity hf _) (fun α => decreasing_rows_complement hf _) hDataZ).symm
 
-private theorem pointwise_pairing_difference_eq_zero (hf : AdmissibleBandProfile p n ϖ f) (hMKLe : m + k = r) (μ : ℝ) :
+private theorem pointwise_pairing_difference_eq_zero (hf : AdmissibleBandProfile p n ϖ f) (hMkEqR : m + k = r) (μ : ℝ) :
     (∑ i, ∑ j ∈ Finset.range n, (ZeroEstimates.cut2 p (finitePointProfile m ϖ f i j) μ : ℝ) * (ZeroEstimates.cut2 p (totalDegreeCutoffMonomialTable r m k f i j) μ : ℝ))
     + (∑ i, ∑ j ∈ Finset.range n, (ZeroEstimates.cut2 p (finitePointProfile m ϖ f i j) μ : ℝ) * (ZeroEstimates.cut2 p (totalDegreeCutoffMonomialTable r m k f i j) μ : ℝ))
     + (∑ i, ∑ j ∈ Finset.range n, (ZeroEstimates.cut2 p (linearInfinityProfile m k f i j) μ : ℝ) * (ZeroEstimates.cut2 p (totalDegreeCutoffMonomialTable r m k f i j) μ : ℝ))
@@ -234,22 +234,22 @@ private theorem pointwise_pairing_difference_eq_zero (hf : AdmissibleBandProfile
     · simp [h]
   · simp [ZeroEstimates.cut2, Set.indicator_of_notMem hμ]
 
-private theorem combined_pairing_eq_scaled_self_pairing (hW : ZeroEstimates.StandardWindowConventions) (hf : AdmissibleBandProfile p n ϖ f) (hMKLe : m + k = r) :
+private theorem combined_pairing_eq_scaled_self_pairing (hW : ZeroEstimates.StandardWindowConventions) (hf : AdmissibleBandProfile p n ϖ f) (hMkEqR : m + k = r) :
     tableGram p n (finitePointProfile m ϖ f) (totalDegreeCutoffMonomialTable r m k f) + tableGram p n (finitePointProfile m ϖ f) (totalDegreeCutoffMonomialTable r m k f) +
       tableGram p n (linearInfinityProfile m k f) (totalDegreeCutoffMonomialTable r m k f) + tableGramRev p n (shiftedPositivePartProfile m k ϖ f) (totalDegreeCutoffMonomialTable r m k f) - rhoWeightedEnergy p n (totalDegreeCutoffMonomialTable r m k f) =
       ϖ * tableGram p n (totalDegreeCutoffMonomialTable r m k f) (totalDegreeCutoffMonomialTable r m k f) := by
   have hP : IsDecreasingTable n (totalDegreeCutoffMonomialTable r m k f) := decreasingTable_levelTable hf
-  have hReversedFamilyCondition : IsDecreasingTable n (shiftedPositivePartProfile m k ϖ f ∘ Fin.rev) := fun i => decreasing_rows_complement hf _
-  rw [reversed_pairing_eq_rev, pairing_eq_integral (decreasing_rows_finite_profile hf) hP, pairing_eq_integral (decreasing_rows_linear_infinity hf) hP, pairing_eq_integral hReversedFamilyCondition hP,
+  have hRevTableDecreasing : IsDecreasingTable n (shiftedPositivePartProfile m k ϖ f ∘ Fin.rev) := fun i => decreasing_rows_complement hf _
+  rw [reversed_pairing_eq_rev, pairing_eq_integral (decreasing_rows_finite_profile hf) hP, pairing_eq_integral (decreasing_rows_linear_infinity hf) hP, pairing_eq_integral hRevTableDecreasing hP,
     linear_term_eq_integral hW hP, pairing_eq_integral hP hP]
-  exact integral_linear_combination_eq (integrable_pairing_sum (decreasing_rows_finite_profile hf) hP) (integrable_pairing_sum (decreasing_rows_linear_infinity hf) hP) (integrable_pairing_sum hReversedFamilyCondition hP)
-    (integrable_linear_term hW hP) (integrable_pairing_sum hP hP) _ (pointwise_pairing_difference_eq_zero hf hMKLe)
+  exact integral_linear_combination_eq (integrable_pairing_sum (decreasing_rows_finite_profile hf) hP) (integrable_pairing_sum (decreasing_rows_linear_infinity hf) hP) (integrable_pairing_sum hRevTableDecreasing hP)
+    (integrable_linear_term hW hP) (integrable_pairing_sum hP hP) _ (pointwise_pairing_difference_eq_zero hf hMkEqR)
 
 theorem table_gram_le_interp_gram (hW : ZeroEstimates.StandardWindowConventions) (hp : 7 ≤ p) (hn : 1 ≤ n) (hϖ : 0 < ϖ) (hf : AdmissibleBandProfile p n ϖ f)
-    (hMKLe : m + k = r) {Z : SampleDomain → Fin (m + 1) → ZMod (p ^ n)} (hDataZ : Uniform2 Z) :
+    (hMkEqR : m + k = r) {Z : SampleDomain → Fin (m + 1) → ZMod (p ^ n)} (hDataZ : Uniform2 Z) :
     tableGram p n (totalDegreeCutoffMonomialTable r m k f) (totalDegreeCutoffMonomialTable r m k f) ≤ pairing2 (normalizedThreePointFibreInterp S n ϖ m k f Z) (finiteShellPoint S n (totalDegreeCutoffMonomialTable r m k f) Z 0) := by
   classical
-  have hBaseFamilyCondition : IsDecreasingTable n (totalDegreeCutoffMonomialTable r m k f) := decreasingTable_levelTable hf
+  have hTableDecreasing : IsDecreasingTable n (totalDegreeCutoffMonomialTable r m k f) := decreasingTable_levelTable hf
   have hy : ∀ v : OnePoint (ZMod p), IsDecreasingTable n (projectivePointProfile m k ϖ f v) := by
     intro v
     by_cases hWitness : v = OnePoint.infty
@@ -265,19 +265,19 @@ theorem table_gram_le_interp_gram (hW : ZeroEstimates.StandardWindowConventions)
     by_cases hWitness : v = OnePoint.infty
     · rw [infinityRemainder, if_pos hWitness]; exact complement_antitone_rows
     · rw [infinityRemainder, if_neg hWitness]; exact fun _ _ _ _ => le_rfl
-  have hNonzeroSupportAux : ∀ (v : OnePoint (ZMod p)) (i : Fin m) (l : ℕ), ∀ μ ∈ admissibleWindow p, (∃ i' l', totalDegreeCutoffMonomialTable r m k f i' l' μ ≠ 0) →
+  have hProfileStepLe : ∀ (v : OnePoint (ZMod p)) (i : Fin m) (l : ℕ), ∀ μ ∈ admissibleWindow p, (∃ i' l', totalDegreeCutoffMonomialTable r m k f i' l' μ ≠ 0) →
       projectivePointProfile m k ϖ f v i.castSucc l μ ≤ projectivePointProfile m k ϖ f v i.succ l μ + μ.toNNReal := by
     intro v i l μ _ _
     by_cases hWitness : v = OnePoint.infty
     · rw [projectivePointProfile, if_pos hWitness]; exact linear_infinity_step_le i l μ
     · rw [projectivePointProfile, if_neg hWitness]; exact finite_profile_step_le hf i l μ
-  have hConditionOfLiftNone : ∀ v : OnePoint (ZMod p), lift p v = none → isModuliDominated p (projectivePointProfile m k ϖ f v) := fun v hWitness => by
+  have hDominatedOfLiftNone : ∀ v : OnePoint (ZMod p), lift p v = none → isModuliDominated p (projectivePointProfile m k ϖ f v) := fun v hWitness => by
     have : v = OnePoint.infty := by rw [← level_set_lift_eq v, hWitness]; rfl
     subst this
     rw [projectivePointProfile, if_pos rfl]
     exact linear_infinity_antitone_rows
-  have key := gram_fibreInterp_lower_bound S hW hn hDataZ hBaseFamilyCondition triangular_profile_interlacing (threePoints p) (projectivePointProfile m k ϖ f) (infinityRemainder m k ϖ f) hy hy₀
-    hAllValid hNonzeroSupportAux (lift p) (lift p) level_set_lift_eq level_set_lift_eq hConditionOfLiftNone (fun _ => (0 : W.M.F)) (fun _ => zero_fixed_by_finite_coord_stabilizer) (some 0)
+  have key := gram_fibreInterp_lower_bound S hW hn hDataZ hTableDecreasing triangular_profile_interlacing (threePoints p) (projectivePointProfile m k ϖ f) (infinityRemainder m k ϖ f) hy hy₀
+    hAllValid hProfileStepLe (lift p) (lift p) level_set_lift_eq level_set_lift_eq hDominatedOfLiftNone (fun _ => (0 : W.M.F)) (fun _ => zero_fixed_by_finite_coord_stabilizer) (some 0)
   have hZeroNodeAux := AuxiliaryTheory.PrimeCoordinates.projective_op_congr (C := threePoints p) (split_node_evals_eq_three_point_fun S (k := k) hf hDataZ) (IntegralProjectivePoint.weightLevelSet p (some 0))
   have hsum : ∑ v ∈ threePoints p, (tableGram p n (projectivePointProfile m k ϖ f v) (totalDegreeCutoffMonomialTable r m k f) + tableGramRev p n (infinityRemainder m k ϖ f v) (totalDegreeCutoffMonomialTable r m k f))
       - rhoWeightedEnergy p n (totalDegreeCutoffMonomialTable r m k f) = ϖ * tableGram p n (totalDegreeCutoffMonomialTable r m k f) (totalDegreeCutoffMonomialTable r m k f) := by
@@ -300,7 +300,7 @@ theorem table_gram_le_interp_gram (hW : ZeroEstimates.StandardWindowConventions)
       show infinityRemainder m k ϖ f (IntegralProjectivePoint.weightLevelSet p (some (-2))) = 0 from if_neg hne2,
       show projectivePointProfile m k ϖ f (IntegralProjectivePoint.weightLevelSet p none) = linearInfinityProfile m k f from if_pos rfl,
       show infinityRemainder m k ϖ f (IntegralProjectivePoint.weightLevelSet p none) = shiftedPositivePartProfile m k ϖ f from if_pos rfl, weighted_pairing_zero_left]
-    have := combined_pairing_eq_scaled_self_pairing hW hf hMKLe
+    have := combined_pairing_eq_scaled_self_pairing hW hf hMkEqR
     linarith
   rw [hsum] at key
   have hVarpiCastPos : (0 : ℝ) < (ϖ : ℝ) := by exact_mod_cast hϖ
