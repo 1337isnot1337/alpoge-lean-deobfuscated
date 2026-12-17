@@ -1,7 +1,9 @@
 /- Reading edition
-Defines ideals of Witt coordinate polynomials whose monomials have large variable degree
-or large truncation weight, proves closure under products, powers and weighted evaluation,
-and shows low Witt coefficients depend only on low coordinates.
+Defines ideals of Witt coordinate polynomials whose monomials have large right-coordinate
+weight or large truncation weight, proves closure under products, powers and weighted
+evaluation, and shows low Witt coefficients depend only on low coordinates. Name left
+unchanged: ratio_scalar_descends is the linear substitution, with no ratio or descent
+in its statement.
 -/
 
 module
@@ -17,16 +19,16 @@ open ArithmeticCore.UniformSelection.Core (WittCoeffAgreement)
 
 variable {p : ℕ} [Fact p.Prime] {m : ℕ}
 
-def perturbationIndexWeight2 (p m : ℕ) {κ : Type} (a : WittMultiIndex fun _ : κ => m + 1) : ℕ :=
+def perturbationIndexWeight (p m : ℕ) {κ : Type} (a : WittMultiIndex fun _ : κ => m + 1) : ℕ :=
   Finsupp.weight (fun v : CoordIndex fun _ : κ => m + 1 => wittLevelWeight p m v.1.2) a
 
-def rightWeight4 (p m : ℕ) {μ ν : Type} (a : WittMultiIndex fun _ : μ ⊕ ν => m + 1) : ℕ :=
+def rightWeight (p m : ℕ) {μ ν : Type} (a : WittMultiIndex fun _ : μ ⊕ ν => m + 1) : ℕ :=
   Finsupp.weight
     (fun v : CoordIndex fun _ : μ ⊕ ν => m + 1 => Sum.elim (fun _ => 0) (fun _ => p ^ v.1.2) v.1.1) a
 
 def mixedWeightIdeal (p m : ℕ) (μ ν Ω : Type) [Field Ω] (t d : ℕ) :
     Ideal (CoordPolynomial Ω fun _ : μ ⊕ ν => m + 1) where
-  carrier := {P | ∀ a ∈ P.support, d ≤ rightWeight4 p m a ∨ t ≤ perturbationIndexWeight2 p m a}
+  carrier := {P | ∀ a ∈ P.support, d ≤ rightWeight p m a ∨ t ≤ perturbationIndexWeight p m a}
   zero_mem' := by simp
   add_mem' := by
     classical
@@ -41,9 +43,9 @@ def mixedWeightIdeal (p m : ℕ) (μ ν Ω : Type) [Field Ω] (t d : ℕ) :
     obtain ⟨b, -, a', ha', rfl⟩ := Finset.mem_add.1 (support_mul c P ha)
     rcases hP a' ha' with h | h
     · left
-      exact h.trans (by unfold rightWeight4; rw [map_add]; exact Nat.le_add_left _ _)
+      exact h.trans (by unfold rightWeight; rw [map_add]; exact Nat.le_add_left _ _)
     · right
-      exact h.trans (by unfold perturbationIndexWeight2; rw [map_add]; exact Nat.le_add_left _ _)
+      exact h.trans (by unfold perturbationIndexWeight; rw [map_add]; exact Nat.le_add_left _ _)
 
 def perturbationWeightIdeal (p m : ℕ) (κ S : Type) [CommRing S] (t : ℕ) : Ideal (CoordPolynomial S fun _ : κ => m + 1) where
   carrier := {P | RationalPairAbove p m t P}
@@ -69,7 +71,7 @@ def rightWeightGrading (p m : ℕ) (μ ν Ω : Type) [Field Ω] :
   aeval fun v =>
     Polynomial.X ^ Sum.elim (fun _ => 0) (fun _ => p ^ v.1.2) v.1.1 * Polynomial.C (X v)
 
-def extendedRelations3 {K Ω σ ν : Type} [Field K] [Field Ω] [Algebra K Ω]
+def extendedRelations {K Ω σ ν : Type} [Field K] [Field Ω] [Algebra K Ω]
     (ρ : ν → MvPolynomial (σ ⊕ ν) (WittVector p K)) :
     σ ⊕ ν → MvPolynomial (σ ⊕ ν) (WittVector p Ω) :=
   Sum.elim 0 fun i => (ρ i).map (WittVector.map (algebraMap K Ω))
@@ -78,7 +80,7 @@ def extendedRelations3 {K Ω σ ν : Type} [Field K] [Field Ω] [Algebra K Ω]
 omit [Fact p.Prime] in
 theorem mem_mixedWeightIdeal_iff {μ ν Ω : Type} [Field Ω] {t d : ℕ}
     {P : CoordPolynomial Ω fun _ : μ ⊕ ν => m + 1} :
-    P ∈ mixedWeightIdeal p m μ ν Ω t d ↔ ∀ a ∈ P.support, d ≤ rightWeight4 p m a ∨ t ≤ perturbationIndexWeight2 p m a :=
+    P ∈ mixedWeightIdeal p m μ ν Ω t d ↔ ∀ a ∈ P.support, d ≤ rightWeight p m a ∨ t ≤ perturbationIndexWeight p m a :=
   Iff.rfl
 
 omit [Fact p.Prime] in
@@ -89,10 +91,10 @@ theorem mul_mem_mixedWeightIdeal {μ ν Ω : Type} [Field Ω] {t d e : ℕ} {P P
   rw [mem_mixedWeightIdeal_iff] at hP hP' ⊢
   intro a ha
   obtain ⟨b, hb, c, hc, rfl⟩ := Finset.mem_add.mp (support_mul P P' ha)
-  have hr : rightWeight4 p m (b + c) = rightWeight4 p m b + rightWeight4 p m c := by
-    simp only [rightWeight4, map_add]
-  have hl : perturbationIndexWeight2 p m (b + c) = perturbationIndexWeight2 p m b + perturbationIndexWeight2 p m c := by
-    simp only [perturbationIndexWeight2, map_add]
+  have hr : rightWeight p m (b + c) = rightWeight p m b + rightWeight p m c := by
+    simp only [rightWeight, map_add]
+  have hl : perturbationIndexWeight p m (b + c) = perturbationIndexWeight p m b + perturbationIndexWeight p m c := by
+    simp only [perturbationIndexWeight, map_add]
   rcases hP b hb with h1 | h1 <;> rcases hP' c hc with h2 | h2 <;>
     first | (left; omega) | (right; omega)
 
@@ -113,8 +115,8 @@ theorem mixedWeightIdeal_antitone_right {μ ν Ω : Type} [Field Ω] {t d d' : �
 
 omit [Fact p.Prime] in
 theorem rightWeight_eq_sum_slotDegree {μ ν : Type} [Fintype ν] [DecidableEq μ] [DecidableEq ν]
-    (a : WittMultiIndex fun _ : μ ⊕ ν => m + 1) : rightWeight4 p m a = ∑ k, slotDegree p a (.inr k) := by
-  simp only [rightWeight4, slotDegree, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]
+    (a : WittMultiIndex fun _ : μ ⊕ ν => m + 1) : rightWeight p m a = ∑ k, slotDegree p a (.inr k) := by
+  simp only [rightWeight, slotDegree, Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [← Finset.mul_sum]
@@ -155,7 +157,7 @@ theorem aeval_mem_mixedWeightIdeal_of_weightAtLeast {K μ ν ν' Ω : Type} [Fie
   refine Ideal.sum_mem _ fun a ha => ?_
   rw [aeval_monomial]
   refine Ideal.mul_mem_left _ _ (mixedWeightIdeal_antitone_right ?_ (prod_pow_mem_mixedWeightIdeal g hg a))
-  have hThetaLeValue : (θ : ℝ) ≤ indexWeight p (1 : ν' → ℝ) a := hP (Finset.mem_coe.2 ha)
+  have hThetaLe : (θ : ℝ) ≤ indexWeight p (1 : ν' → ℝ) a := hP (Finset.mem_coe.2 ha)
   have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
   have key : indexWeight p (1 : ν' → ℝ) a * (p : ℝ) ^ m = ((a.sum fun u e => e * p ^ u.1.2 : ℕ) : ℝ) := by
     simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, Finset.sum_mul, Nat.cast_sum, Nat.cast_mul,
@@ -164,7 +166,7 @@ theorem aeval_mem_mixedWeightIdeal_of_weightAtLeast {K μ ν ν' Ω : Type} [Fie
     field_simp
     ring
   have h2 : (θ : ℝ) * (p : ℝ) ^ m ≤ ((a.sum fun u e => e * p ^ u.1.2 : ℕ) : ℝ) := by
-    rw [← key]; exact mul_le_mul_of_nonneg_right hThetaLeValue (by positivity)
+    rw [← key]; exact mul_le_mul_of_nonneg_right hThetaLe (by positivity)
   exact_mod_cast h2
 
 
@@ -213,7 +215,7 @@ theorem coeff_eval_congr_of_coeff_eq_le {A S ι : Type} [CommRing A] [CommRing S
   have := congrArg (TruncatedWittVector.coeff (⟨j, Nat.lt_succ_self j⟩ : Fin (j + 1))) key
   simpa only [WittVector.coeff_truncate] using this
 
-theorem ev_coeff_evalWittPolynomial_wittVariables2 {K ι S : Type} [Field K] [CommRing S] [Algebra K S]
+theorem ev_coeff_evalWittPolynomial_wittVariables {K ι S : Type} [Field K] [CommRing S] [Algebra K S]
     (x : CoordinateFamily p ι S) (f : MvPolynomial ι (WittVector p K)) {j : ℕ} (hj : j ≤ m) :
     ev K (fun _ : ι => m + 1) x ((evalWittPolynomial p K (wittVariables p (fun _ : ι => m + 1) K) f).coeff j) =
       (evalWittPolynomial p K x f).coeff j := by
@@ -258,18 +260,18 @@ theorem perturbationWeight_ge_rename_inl {μ ν S : Type} [CommRing S] {t : ℕ}
   rw [Finsupp.weight_apply, Finsupp.sum_mapDomain_index (by simp) (by intros; simp [add_mul])]
   simpa [Finsupp.weight_apply, inlWittCoord] using this
 
-theorem isWeightedPerturbation_rename_inl {ι μ ν S : Type} [CommRing S] [Fintype μ] [Fintype ν] (x : CoordinateFamily p ι S)
+theorem controlledApproximation_rename_inl {ι μ ν S : Type} [CommRing S] [Fintype μ] [Fintype ν] (x : CoordinateFamily p ι S)
     (J : ι → μ → S) (x₀ : CoordinateFamily p ι (CoordPolynomial S fun _ : μ => m + 1)) (h : ControlledApproximation p m x J x₀) :
     ControlledApproximation p m x (fun l => Sum.elim (J l) (0 : ν → S))
       fun l => WittVector.map (rename (inlWittCoord (m := m) (ν := ν))).toRingHom (x₀ l) := by
   intro v
-  have hWittAux := perturbationWeight_ge_rename_inl (ν := ν) (h v)
+  have hPerturbationWeight := perturbationWeight_ge_rename_inl (ν := ν) (h v)
   have hC : WittVector.map (C : S →+* CoordPolynomial S fun _ : μ ⊕ ν => m + 1) (x v.1.1) =
       WittVector.map (rename (inlWittCoord (m := m) (ν := ν))).toRingHom
         (WittVector.map C (x v.1.1)) := by
     ext n; simp [WittVector.map_coeff]
   rw [hC, ← map_sub, WittVector.map_coeff]
-  convert hWittAux using 1
+  convert hPerturbationWeight using 1
   rw [map_sub]
   congr 1
   simp only [ratio_scalar_descends, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply, C_0,
@@ -281,12 +283,12 @@ theorem isWeightedPerturbation_rename_inl {ι μ ν S : Type} [CommRing S] [Fint
     (⟨(k, v.1.2), v.2⟩ : CoordIndex fun _ : μ => m + 1)).symm
 
 omit [Fact p.Prime] in
-theorem linearSubstitution_X2 {ι κ S : Type} [Fintype κ] [CommRing S] (J : ι → κ → S) (v : CoordIndex fun _ : ι => m + 1) :
+theorem linearSubstitution_X {ι κ S : Type} [Fintype κ] [CommRing S] (J : ι → κ → S) (v : CoordIndex fun _ : ι => m + 1) :
     ratio_scalar_descends p m J (X v) = ∑ k, C (J v.1.1 k ^ p ^ v.1.2) * X ⟨(k, v.1.2), v.2⟩ := by
   unfold ratio_scalar_descends
   exact aeval_X _ _
 
-theorem isWeightedPerturbation_add_zero_base (hSupport21 : PerturbationStabilityStatement) {ι κ S : Type} [CommRing S] [CharP S p] [Finite ι]
+theorem controlledApproximation_add_zero_base (hStability : PerturbationStabilityStatement) {ι κ S : Type} [CommRing S] [CharP S p] [Finite ι]
     [Fintype κ] (x : CoordinateFamily p ι S) (J₀ J₁ : ι → κ → S) (x₁ y : CoordinateFamily p ι (CoordPolynomial S fun _ : κ => m + 1))
     (h₁ : ControlledApproximation p m x J₀ x₁) (h₂ : ControlledApproximation p m 0 J₁ y) : ControlledApproximation p m x (J₀ + J₁) (x₁ + y) := by
   classical
@@ -294,12 +296,12 @@ theorem isWeightedPerturbation_add_zero_base (hSupport21 : PerturbationStability
   have hz : ControlledApproximation p m (Sum.elim x 0) (Sum.elim J₀ J₁) (Sum.elim x₁ y) := by
     rintro ⟨⟨l | l, j⟩, hj⟩
     · have := h₁ ⟨(l, j), hj⟩
-      erw [linearSubstitution_X2] at this ⊢
+      erw [linearSubstitution_X] at this ⊢
       simpa using this
     · have := h₂ ⟨(l, j), hj⟩
-      erw [linearSubstitution_X2] at this ⊢
+      erw [linearSubstitution_X] at this ⊢
       simpa using this
-  have h := (hSupport21 p m S (ι ⊕ ι) κ (Sum.elim x 0) (Sum.elim J₀ J₁)).2 _ hz ι
+  have h := (hStability p m S (ι ⊕ ι) κ (Sum.elim x 0) (Sum.elim J₀ J₁)).2 _ hz ι
     (fun l => X (.inl l) + X (.inr l))
   have e1 : (fun i => eval (Sum.elim x 0)
       (X (.inl i) + X (.inr i) : MvPolynomial (ι ⊕ ι) (WittVector p S))) = x := by
@@ -333,7 +335,7 @@ theorem constantCoeff_evalWittPolynomial_coeff_zero {K ι κ Ω : Type} [Field K
     have hs : ∀ a b : WittVector p (CoordPolynomial Ω fun _ : κ => m + 1),
         (a - b).coeff 0 = a.coeff 0 - b.coeff 0 := fun a b => by
       simpa [WittVector.constantCoeff_apply] using map_sub WittVector.constantCoeff a b
-    erw [linearSubstitution_X2] at hc
+    erw [linearSubstitution_X] at hc
     rw [hs] at hc
     simp only [WittVector.map_coeff, pow_zero, pow_one, map_sub, constantCoeff_C, map_sum,
       map_mul] at hc
