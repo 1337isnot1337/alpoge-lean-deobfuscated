@@ -1,6 +1,9 @@
 /- Reading edition
-Combines auxiliary data from infinite places, finite places and signed minors to construct
-a solution of the specialized polynomial relations with explicit height and norm bounds.
+Assembles assumed infinite-place, finite-place and signed-minor inputs into a solution of the
+specialized relations. It also bounds variable weights, relation degrees and log houses. The name
+`upperUnit` is a family of ring elements, not units. The name `hIndexJ` bounds a height scale or
+relates it to a discriminant height. Several local names mentioning kappa bound `heightParam2`,
+`heightCap` or `totalSize` instead.
 -/
 
 module
@@ -39,11 +42,11 @@ private theorem pulledBackWeights_eq_zero_of_not_mem_range {d N : ℕ} {num : In
   rw [if_neg hρ]
 
 private theorem pulledBackWeights_mem_bounds {d N : ℕ} (num : InfinitePlace F → Fin d) {c : InfinitePlace F → Fin N → ℝ}
-    (hc1 : ∀ w i, c w i ≤ 1) (hcLower6 : ∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) (ρ : Fin d) (i : Fin N) :
+    (hc1 : ∀ w i, c w i ≤ 1) (hcLower : ∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) (ρ : Fin d) (i : Fin N) :
     -(2 * d * N : ℝ) ≤ pulledBackWeights num c ρ i ∧ pulledBackWeights num c ρ i ≤ 1 := by
   unfold pulledBackWeights
   split_ifs
-  · exact ⟨hcLower6 _ _, hc1 _ _⟩
+  · exact ⟨hcLower _ _, hc1 _ _⟩
   · exact ⟨neg_nonpos.2 (by positivity), zero_le_one⟩
 
 private def specializationPoint {N q d t : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (matrixIndex : Fin d → Fin q)
@@ -72,12 +75,12 @@ private theorem eval_signedMinor {N q d r₁ : ℕ} (z : VariableIndex2 N q d r�
 private theorem eval_specializedRelations_eq_zero {N q d t : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (matrixIndex : Fin d → Fin q)
     (y : Fin (N - 1) → Fin N → 𝓞 F) (ε : Fin d → 𝓞 F) (θ : 𝓞 F) (upperUnit : ControlIndex N q (rankBound2 N t) → 𝓞 F)
     (y' : ControlIndex N q (rankBound2 N t) × Fin N × Fin (N - 1) → 𝓞 F) (A : ControlIndex N q (rankBound2 N t) → 𝓞 F)
-    (a cc gg s₀ t₀ : 𝓞 F) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
+    (a cc gg s₀ t₀ : 𝓞 F) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N)
     (hy' : ∀ g i b, (M : 𝓞 F) ^ rankBound2 N t * ∑ j, B g.1 i j * y b j = upperUnit g ^ (g.2 i : ℕ) * y' (g, i, b))
     (hA : ∑ g, A g * ∏ g' ∈ Finset.univ.erase g, upperUnit g' ^ controlExponent N q t g' = (M : 𝓞 F) ^ maxExponent2 N q t)
-    (h₁ : (M₀ : 𝓞 F) * signedMinor y j₁ = gg * a) (h₂ : (M₀ : 𝓞 F) * (signedMinor y j₂ + (shiftCoeff2 : 𝓞 F) * signedMinor y j₁) = gg * cc)
+    (h₁ : (M₀ : 𝓞 F) * signedMinor y j₁ = gg * a) (h₂ : (M₀ : 𝓞 F) * (signedMinor y j₂ + (shiftCoeff : 𝓞 F) * signedMinor y j₁) = gg * cc)
     (hb : s₀ * a + t₀ * cc = (M₀ : 𝓞 F)) (x : RelationIndex2 N q d (rankBound2 N t)) :
-    eval (specializationPoint B matrixIndex y ε θ upperUnit y' A a cc gg s₀ t₀) (presentationRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x) = 0 := by
+    eval (specializationPoint B matrixIndex y ε θ upperUnit y' A a cc gg s₀ t₀) (presentationRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff j₁ j₂ x) = 0 := by
   rcases x with ⟨ρ, i, b⟩ | ρ | k | ⟨g, i, b⟩ | k
   · simp [presentationRelations, relationFamily2, linearForm5, specializationPoint]
   · simp [presentationRelations, relationFamily2, specializationPoint]
@@ -153,7 +156,7 @@ private theorem variableCount_le_maxExponent {N q t : ℕ} (hN : 1 ≤ N) : N * 
   have e2 : logSizeBound3 N q ≤ N * N * (logOffset2 N q * rankBound2 N t) :=
     le_trans (by omega : logSizeBound3 N q ≤ logOffset2 N q) (le_trans (Nat.le_mul_of_pos_right _ hr)
       (Nat.le_mul_of_pos_left _ hNN))
-  have hNKappaFiveBound : N * rankBound2 N t ≤ N * N * (logOffset2 N q * rankBound2 N t) :=
+  have hNRankBoundLe : N * rankBound2 N t ≤ N * N * (logOffset2 N q * rankBound2 N t) :=
     calc N * rankBound2 N t ≤ N * rankBound2 N t * (N * logOffset2 N q) := Nat.le_mul_of_pos_right _ (Nat.mul_pos hN hs1)
       _ = N * N * (logOffset2 N q * rankBound2 N t) := by ring
   unfold maxExponent2 exponentScale
@@ -178,7 +181,7 @@ private theorem linear_height_sum_le (cLead cN cTail : ℕ → ℕ → ℕ → �
   push_cast at hGroupedKappaBound ⊢
   have hC : (0 : ℝ) ≤ (N : ℝ) * N + ((approxDenominator N q d t : ℝ) + 1) * d + logSizeBound3 N q + N * rankBound2 N t := by positivity
   have hMulBound21 := le_mul_of_one_le_right hC hOneLeHeight2
-  have hKappaSumMulBound := mul_le_mul_of_nonneg_left h₀ (by positivity : (0 : ℝ) ≤ (rankBound2 N t : ℝ) + maxExponent2 N q t)
+  have hScaledCoeffBound := mul_le_mul_of_nonneg_left h₀ (by positivity : (0 : ℝ) ≤ (rankBound2 N t : ℝ) + maxExponent2 N q t)
   have hMulHeightBound := mul_le_mul_of_nonneg_right hGroupedKappaBound (by linarith : (0 : ℝ) ≤ hh)
   nlinarith
 
@@ -188,19 +191,19 @@ private theorem factorial_le_exp_sq (N : ℕ) : (N.factorial : ℝ) ≤ Real.exp
     _ ≤ Real.exp N ^ N := pow_le_pow_left₀ (Nat.cast_nonneg _) hNe N
     _ = Real.exp ((N : ℝ) * N) := (Real.exp_nat_mul _ N).symm
 
-private theorem variableWeightBound_le_five_mul_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD6 : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
+private theorem variableWeightBound_le_five_mul_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
     (hc : ∀ ρ i, -(2 * d * N : ℝ) ≤ c' ρ i ∧ c' ρ i ≤ 1) {h' : ℝ} (h0 : 0 ≤ h') (hle : h' ≤ N)
-    {commonBound : ℝ} (hNLeBound : (N : ℝ) ≤ commonBound) (hKappaElevenLe : (heightParam2 N q d t : ℝ) ≤ commonBound) (heR : (approxDenominator N q d t : ℝ) ≤ commonBound)
-    (hKappaTwentyOneLe : (heightCap N q d t : ℝ) ≤ commonBound) (hTenLeBound : 10 ≤ commonBound) (l : VariableIndex2 N q d (rankBound2 N t)) :
+    {commonBound : ℝ} (hNLeBound : (N : ℝ) ≤ commonBound) (hHeightParamLeBound : (heightParam2 N q d t : ℝ) ≤ commonBound) (heR : (approxDenominator N q d t : ℝ) ≤ commonBound)
+    (hHeightCapLeBound : (heightCap N q d t : ℝ) ≤ commonBound) (hTenLeBound : 10 ≤ commonBound) (l : VariableIndex2 N q d (rankBound2 N t)) :
     variableWeightBound N q d t c' h' l ≤ 5 * commonBound ^ 2 := by
-  have hKappaElevenNonneg : (0 : ℝ) ≤ heightParam2 N q d t := Nat.cast_nonneg _
+  have hHeightParamNonneg : (0 : ℝ) ≤ heightParam2 N q d t := Nat.cast_nonneg _
   have he0 : (0 : ℝ) ≤ approxDenominator N q d t := Nat.cast_nonneg _
   obtain ⟨t0, t1, t2⟩ := inv_two_mul_mem_unit_interval N q d t
-  have hOneLeDCast : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD6
+  have hOneLeDCast : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
   have hq4 : 1 / (4 * (d : ℝ)) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
   have hNonneg19 : 0 ≤ 1 / (4 * (d : ℝ)) := by positivity
   have hKappaProductBound2 : (heightParam2 N q d t : ℝ) * approxDenominator N q d t ≤ commonBound ^ 2 := by
-    rw [sq]; exact mul_le_mul hKappaElevenLe heR he0 (by linarith)
+    rw [sq]; exact mul_le_mul hHeightParamLeBound heR he0 (by linarith)
   have hLeSq : commonBound ≤ commonBound ^ 2 := by nlinarith
   have hcc : (1 + 1 / (4 * (d : ℝ))) * h' ≤ 2 * N := by nlinarith
   rcases l with ⟨b, i⟩ | ρ | ⟨ρ, i, b⟩ | ρ | g | x | g | k
@@ -219,7 +222,7 @@ private theorem variableWeightBound_le_five_mul_sq {N q d t : ℕ} (hN : 2 ≤ N
     have hQuadraticTermBound : ((2 * d * N ^ 2 * exponentScale N q t : ℕ) : ℝ) ≤ heightParam2 N q d t := by exact_mod_cast two_mul_sq_mul_le_heightParam N q d t
     push_cast at hQuadraticTermBound
     have hMulBound21 := mul_le_mul_of_nonneg_left hs hl
-    have hNKappaEightNonneg : (0 : ℝ) ≤ (N : ℝ) * logOffset2 N q := by positivity
+    have hNLogOffsetNonneg : (0 : ℝ) ≤ (N : ℝ) * logOffset2 N q := by positivity
     nlinarith
   · show (heightCap N q d t : ℝ) ≤ _
     nlinarith
@@ -245,7 +248,7 @@ private theorem variableWeightBound_le_five_mul_sq {N q d t : ℕ} (hN : 2 ≤ N
     · show (heightCap N q d t : ℝ) ≤ _
       nlinarith
 
-private theorem variableWeightBound_le_totalSize {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD6 : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
+private theorem variableWeightBound_le_totalSize {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
     (hc : ∀ ρ i, -(2 * d * N : ℝ) ≤ c' ρ i ∧ c' ρ i ≤ 1) {h' : ℝ} (h0 : 0 ≤ h') (hle : h' ≤ N)
     (l : VariableIndex2 N q d (rankBound2 N t)) : variableWeightBound N q d t c' h' l ≤ totalSize N q d t u := by
   obtain ⟨hNB, -, -, hAB, heB, hwB, hPowerLowerBound⟩ := parameters_le_common_bound N q d t u
@@ -254,7 +257,7 @@ private theorem variableWeightBound_le_totalSize {N q d t u : ℕ} (hN : 2 ≤ N
     omega
   have hKappaUpperBound : 5 * (masterConst N q d t u : ℝ) ^ 2 ≤ totalSize N q d t u := by
     exact_mod_cast hScaledSqLeFourth.trans (twenty_mul_pow_le_kappa N q d t u)
-  exact (variableWeightBound_le_five_mul_sq hN hOneLeD6 hc h0 hle (by exact_mod_cast hNB) (by exact_mod_cast hAB) (by exact_mod_cast heB)
+  exact (variableWeightBound_le_five_mul_sq hN hOneLeD hc h0 hle (by exact_mod_cast hNB) (by exact_mod_cast hAB) (by exact_mod_cast heB)
     (by exact_mod_cast hwB) (by exact_mod_cast hPowerLowerBound) l).trans hKappaUpperBound
 
 private theorem polynomial_le_twenty_mul_pow_four {N q d A e B : ℕ} (hN : N ≤ B) (hq : q ≤ B) (hd : d ≤ B) (hA : A ≤ B) (he : e ≤ B)
@@ -297,9 +300,9 @@ private theorem logHouse_mul_prod_pow_le {N q d t : ℕ} (hN : 1 ≤ N) {J : ℝ
       (controlCount N q t : ℝ) * maxExponent2 N q t * (8 * d * N + 8) ≤ heightCap N q d t := by
     unfold heightCap
     push_cast
-    have hKappaElevenNonneg : (0 : ℝ) ≤ heightParam2 N q d t := Nat.cast_nonneg _
+    have hHeightParamNonneg : (0 : ℝ) ≤ heightParam2 N q d t := Nat.cast_nonneg _
     have he0 : (0 : ℝ) ≤ approxDenominator N q d t := Nat.cast_nonneg _
-    have hKappaProductBound2 : (0 : ℝ) ≤ heightParam2 N q d t * approxDenominator N q d t := mul_nonneg hKappaElevenNonneg he0
+    have hKappaProductBound2 : (0 : ℝ) ≤ heightParam2 N q d t * approxDenominator N q d t := mul_nonneg hHeightParamNonneg he0
     have hNCastNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg _
     nlinarith
   calc HeightElimination.logHouse (ψ * ∏ g, upperUnit g ^ controlExponent N q t g)
@@ -309,15 +312,15 @@ private theorem logHouse_mul_prod_pow_le {N q d t : ℕ} (hN : 1 ≤ N) {J : ℝ
         (controlCount N q t : ℝ) * maxExponent2 N q t * (8 * d * N + 8)) * J := by ring
     _ ≤ (heightCap N q d t : ℝ) * J := mul_le_mul_of_nonneg_right hw hIndexJ
 
-private theorem logHouse_specializationPoint_le {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD6 : 1 ≤ d)
+private theorem logHouse_specializationPoint_le {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD : 1 ≤ d)
     {B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)} {archIndex : InfinitePlace F → Fin q} {y : Fin (N - 1) → Fin N → 𝓞 F}
     {c : InfinitePlace F → Fin N → ℝ} {J : ℝ} {num : InfinitePlace F → Fin d} {ε : Fin d → 𝓞 F} {θ : 𝓞 F}
     (hIndexJ : 0 ≤ J) (hI : InfinitePlaceLiftBounds N q d t B archIndex y c J num ε θ)
     {T : Finset (FinitePlace F)} {a : FinitePlace F → Fin N → ℕ} {o : ℝ} {upperUnit : ControlIndex N q (rankBound2 N t) → 𝓞 F}
     {y' : ControlIndex N q (rankBound2 N t) × Fin N × Fin (N - 1) → 𝓞 F} {A : ControlIndex N q (rankBound2 N t) → 𝓞 F} {M : ℤ}
     (hF : FinitePlaceLiftBounds N q d t B T a y o J upperUnit y' A M)
-    {o' : ℝ} {j₁ j₂ : Fin N} {shiftCoeff2 : ℕ} {M₀ : ℤ} {a' cc gg s₀ t₀ : 𝓞 F} {h' : ℝ}
-    (hP : MinorRelationBounds N q d t u y o' J j₁ j₂ shiftCoeff2 M₀ a' cc gg s₀ t₀ h') (l : VariableIndex2 N q d (rankBound2 N t)) :
+    {o' : ℝ} {j₁ j₂ : Fin N} {shiftCoeff : ℕ} {M₀ : ℤ} {a' cc gg s₀ t₀ : 𝓞 F} {h' : ℝ}
+    (hP : MinorRelationBounds N q d t u y o' J j₁ j₂ shiftCoeff M₀ a' cc gg s₀ t₀ h') (l : VariableIndex2 N q d (rankBound2 N t)) :
     HeightElimination.logHouse (specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ l) ≤
       variableWeightBound N q d t (pulledBackWeights num c) h' l * J := by
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -344,10 +347,10 @@ private theorem logHouse_specializationPoint_le {N q d t u : ℕ} (hN : 2 ≤ N)
       exact hI.hHouseNumLe w
     · rw [hI.zero ρ hρ, zero_mul, log_house_zero]
       simp only [pulledBackWeights_eq_zero_of_not_mem_range c hρ, Finset.sum_const_zero, mul_zero, zero_add]
-      have hA : ((N * logOffset2 N q : ℕ) : ℝ) ≤ heightParam2 N q d t := by exact_mod_cast mul_logOffset_le_heightParam (t := t) hOneLeD6
+      have hA : ((N * logOffset2 N q : ℕ) : ℝ) ≤ heightParam2 N q d t := by exact_mod_cast mul_logOffset_le_heightParam (t := t) hOneLeD
       push_cast at hA
       have t0 := (inv_two_mul_mem_unit_interval N q d t).1
-      have hKappaElevenNonneg : (0 : ℝ) ≤ heightParam2 N q d t := Nat.cast_nonneg _
+      have hHeightParamNonneg : (0 : ℝ) ≤ heightParam2 N q d t := Nat.cast_nonneg _
       exact mul_nonneg (by nlinarith) hIndexJ
   · show HeightElimination.logHouse (upperUnit g) ≤ (heightCap N q d t : ℝ) * J
     exact (hF.hUHeight3 g).trans (mul_le_mul_of_nonneg_right hLinearTermBound hIndexJ)
@@ -377,9 +380,9 @@ private theorem logHouse_det_le {q N : ℕ} (B : Fin q → Matrix (Fin N) (Fin N
 end Field
 
 theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
-  intro cLead cN cTail supportFiberLimit truncatedSupportFiber hPairing hPairingBound hPairingAux hIndexBound N q d t u hN F _ _ hd B hDetIntegralSizeLe T archIndex fF y hli c a J hc1 hcLower6
+  intro cLead cN cTail supportFiberLimit truncatedSupportFiber hPairing hPairingBound hPairingAux hIndexBound N q d t u hN F _ _ hd B hDetIntegralSizeLe T archIndex fF y hli c a J hc1 hcLower
     hAction4 hUpperBound hLogTBound hValEq hinf hfin hvol hIndexJ ξ hξ hXiYRel hXiYProp
-  have hOneLeD6 : 1 ≤ d := hd ▸ Module.finrank_pos
+  have hOneLeD : 1 ≤ d := hd ▸ Module.finrank_pos
   have hdisc : 0 ≤ Real.log |(discr F : ℝ)| :=
     Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F))
   have hlH : 0 ≤ Real.log (matrixFamilyHouse B) := Real.log_nonneg (one_le_matrixFamilyHouse2 B)
@@ -396,10 +399,10 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
     have hFourLeKappaCast : (4 : ℝ) ≤ kappa23_2 cLead cN cTail N q d t u := by exact_mod_cast hFourLeKappaTwentyThree
     nlinarith
   have hJNonneg : 0 ≤ J := by linarith
-  obtain ⟨num, ε, θ, hI⟩ := supportFiberLimit N q d t u hN F hd B hDetIntegralSizeLe archIndex y hli c J hc1 hcLower6 hinf (hcF _ (by omega))
+  obtain ⟨num, ε, θ, hI⟩ := supportFiberLimit N q d t u hN F hd B hDetIntegralSizeLe archIndex y hli c J hc1 hcLower hinf (hcF _ (by omega))
   obtain ⟨upperUnit, y', A, M, hF⟩ :=
     truncatedSupportFiber N q d t u hN F hd B hDetIntegralSizeLe T fF y hli a J hAction4 hUpperBound hLogTBound hValEq hfin hI.hHouseYLe (hcF _ (by omega))
-  obtain ⟨j₁, j₂, shiftCoeff2, M₀, a', cc, gg, s₀, t₀, h', hP⟩ :=
+  obtain ⟨j₁, j₂, shiftCoeff, M₀, a', cc, gg, s₀, t₀, h', hP⟩ :=
     hPairing N q d t u hN F hd B y hli J hI.hHouseYLe (hcF _ (by omega)) ξ hξ hXiYRel hXiYProp
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hDenomPos : 0 < ((u : ℝ) + 1) * ((N : ℝ) - 1) := mul_pos (by positivity) (by linarith)
@@ -410,39 +413,39 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
     linarith [hP.h_pos]
   have hLogHeightMLe : integerLogHeight M ≤ J := hF.hMHeight3.trans (hcF _ (by omega))
   have hLogHeightBaseLe : integerLogHeight M₀ ≤ J := hP.hMHeight.trans (hcF _ (by omega))
-  have hsize := logHouse_specializationPoint_le hN hOneLeD6 hJNonneg hI hF hP
-  refine ⟨specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀, slotMatrixIndex num archIndex, M, M₀, shiftCoeff2, j₁, j₂,
+  have hsize := logHouse_specializationPoint_le hN hOneLeD hJNonneg hI hF hP
+  refine ⟨specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀, slotMatrixIndex num archIndex, M, M₀, shiftCoeff, j₁, j₂,
     pulledBackWeights num c, h', ?_⟩
   refine
     { rel := ?_
       coeff := ?_
       size := hsize
       weight := ?_
-      hcRange := pulledBackWeights_mem_bounds num hc1 hcLower6
+      hcRange := pulledBackWeights_mem_bounds num hc1 hcLower
       hb := hhNonneg
       hCountLe5 := hP.hCountLe5
       hjNe6 := hP.hjNe6
       sum_product_of_injective_placement := ?_
       ne := ?_
       small := ?_ }
-  · exact eval_specializedRelations_eq_zero B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ M M₀ shiftCoeff2 j₁ j₂ hF.hRelation53 hF.hSumEq61
+  · exact eval_specializedRelations_eq_zero B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ M M₀ shiftCoeff j₁ j₂ hF.hRelation53 hF.hSumEq61
       hP.hFirstEq3 hP.hCombEq hP.bezoutIdentity
   · intro x m
     refine log_house_le_of_house_le_exp5 _ (mul_nonneg (Nat.cast_nonneg _) (by linarith)) ?_
-    exact (house_coeff_le_coeff_house_sum2 _ m).trans ((matrix_product_height_bound hN B (slotMatrixIndex num archIndex) M M₀ shiftCoeff2 hP.hCountLe5 j₁ j₂ x).trans
+    exact (house_coeff_le_coeff_house_sum2 _ m).trans ((matrix_product_height_bound hN B (slotMatrixIndex num archIndex) M M₀ shiftCoeff hP.hCountLe5 j₁ j₂ x).trans
       ((matrix_expression_exp_bound (by omega) B M M₀).trans (Real.exp_le_exp.2
         (linear_height_sum_le cLead cN cTail (by omega) hOneLeHeight2 hLogBLeSubOne hF.hMHeight3 hP.hMHeight))))
-  · exact variableWeightBound_le_totalSize hN hOneLeD6 (pulledBackWeights_mem_bounds num hc1 hcLower6) hhNonneg hP.h_le
+  · exact variableWeightBound_le_totalSize hN hOneLeD (pulledBackWeights_mem_bounds num hc1 hcLower) hhNonneg hP.h_le
   · have hKappaUpperBound : ∀ n : ℕ, n ≤ totalSize N q d t u → (n : ℝ) * J ≤ totalSize N q d t u * J := fun n hn =>
       mul_le_mul_of_nonneg_right (by exact_mod_cast hn) hJNonneg
     obtain ⟨hNB, -, hParameterBound, -, -, hwB, hPowerLowerBound⟩ := parameters_le_common_bound N q d t u
-    have hDKappaLeKappaTwentyTwo : d * heightCap N q d t ≤ totalSize N q d t u := by
+    have hDHeightCapLeTotalSize : d * heightCap N q d t ≤ totalSize N q d t u := by
       have := twenty_mul_pow_le_kappa N q d t u
       have h2 : d * heightCap N q d t ≤ masterConst N q d t u * masterConst N q d t u := Nat.mul_le_mul hParameterBound hwB
       have h3 : masterConst N q d t u * masterConst N q d t u ≤ masterConst N q d t u ^ 4 := by
         rw [← sq]; exact Nat.pow_le_pow_right (by omega) (by norm_num)
       omega
-    have hTwoDNLeKappaTwentyTwo : 2 * d * N ≤ totalSize N q d t u := by
+    have hTwoDNLeTotalSize : 2 * d * N ≤ totalSize N q d t u := by
       have := twenty_mul_pow_le_kappa N q d t u
       have h2 : d * N ≤ masterConst N q d t u * masterConst N q d t u := Nat.mul_le_mul hParameterBound hNB
       have h3 : masterConst N q d t u * masterConst N q d t u ≤ masterConst N q d t u ^ 4 := by
@@ -475,26 +478,26 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
           (Finset.prod_ne_zero_iff.2 fun g _ => pow_ne_zero _ (by exact_mod_cast hu0 g)),
           Real.log_prod (fun g _ => pow_ne_zero _ (by exact_mod_cast hu0 g))]
         simp only [Real.log_pow]
-      refine ⟨?_, hPairingBound N q d t u _ _ _ _ _ J hN hOneLeD6 (by linarith) hvol hI.hDimBound11 hF.auxiliary_structure_of_components hsum⟩
+      refine ⟨?_, hPairingBound N q d t u _ _ _ _ _ J hN hOneLeD (by linarith) hvol hI.hDimBound11 hF.auxiliary_structure_of_components hsum⟩
       calc integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ * ∏ g, upperUnit g ^ controlExponent N q t g))
           ≤ d * HeightElimination.logHouse ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ * ∏ g, upperUnit g ^ controlExponent N q t g) := (hIndexBound d F hd _).1
         _ ≤ d * ((heightCap N q d t : ℝ) * J) := mul_le_mul_of_nonneg_left hφ (Nat.cast_nonneg _)
         _ = ((d * heightCap N q d t : ℕ) : ℝ) * J := by push_cast; ring
-        _ ≤ _ := hKappaUpperBound _ hDKappaLeKappaTwentyTwo
+        _ ≤ _ := hKappaUpperBound _ hDHeightCapLeTotalSize
     | succ j =>
       have hz : specializationPoint B (slotMatrixIndex num archIndex) y ε θ upperUnit y' A a' cc gg s₀ t₀ (alternatingVariable2 (j + 1)) = cc := rfl
       rw [hz]
       have hNormCcNeZero : Algebra.norm ℤ cc ≠ 0 := Algebra.norm_ne_zero_iff.2 hP.ccNeZero
-      refine ⟨?_, hPairingAux N q d t u h' _ J hN hOneLeD6 (by linarith) hP.h_pos hP.h_le
+      refine ⟨?_, hPairingAux N q d t u h' _ J hN hOneLeD (by linarith) hP.h_pos hP.h_le
         (hP.norm.trans (log_abs_le_integerLogHeight _)) (j + 1) (by omega) hj⟩
-      have hOneLeDCast : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD6
+      have hOneLeDCast : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
       have hq4 : 1 / (4 * (d : ℝ)) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
       have hcc : (1 + 1 / (4 * (d : ℝ))) * h' * J ≤ 2 * N * J :=
         mul_le_mul_of_nonneg_right (by nlinarith [hP.h_le]) hJNonneg
       calc integerLogHeight (Algebra.norm ℤ cc) ≤ d * HeightElimination.logHouse cc := (hIndexBound d F hd _).1
         _ ≤ d * (2 * N * J) := mul_le_mul_of_nonneg_left (hP.ccHeightLe.trans hcc) (Nat.cast_nonneg _)
         _ = ((2 * d * N : ℕ) : ℝ) * J := by push_cast; ring
-        _ ≤ _ := hKappaUpperBound _ hTwoDNLeKappaTwentyTwo
+        _ ≤ _ := hKappaUpperBound _ hTwoDNLeTotalSize
   · show Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ) * Algebra.norm ℤ gg * Algebra.norm ℤ cc * M * M₀ *
       ∏ f, Algebra.norm ℤ (B f).det ≠ 0
     refine mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) hF.hMNe7) hP.hMNe) ?_
@@ -514,7 +517,7 @@ theorem arithmetic_solution_assembly : ArithmeticSolutionReduction := by
     have h5 := integer_log_height_mul_le5 (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ)) (Algebra.norm ℤ gg)
     have hDetNormFamily := integerLogHeight_prod_le_sum Finset.univ (fun f => Algebra.norm ℤ (B f).det)
     have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-    have hOneLeDCast : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD6
+    have hOneLeDCast : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
     obtain ⟨-, -, t2⟩ := inv_two_mul_mem_unit_interval N q d t
     have hNormProductHeightLe : integerLogHeight (Algebra.norm ℤ ((∑ ρ, ε ρ) ^ approxDenominator N q d t * θ)) ≤
         d * ((2 * heightParam2 N q d t * approxDenominator N q d t + 1 + 2 * heightParam2 N q d t) * J) := by
