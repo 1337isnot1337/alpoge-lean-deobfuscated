@@ -1,7 +1,14 @@
 /- Reading edition
-Defines the preliminary hypotheses on derivations, monomials and volumes, including a
-Wronskian criterion, an auxiliary vanishing lemma, volume bounds and Jacobian comparisons,
-together with implications that lift each from growth G to G'.
+Defines Prop-valued hypothesis statements; it proves none of them. The statements cover
+commuting derivation frames, a generalized Wronskian criterion, iterated-derivation size bounds,
+first integrals or monomial independence, a monomial polynomial model, Siegel auxiliary
+vanishing, volume bounds, a Leibniz identity, Jacobian determinant comparisons, a Jacobian
+defect sum bound, and a local volume comparison. It also defines placeJacobianDefect. The later
+Step definitions and GlobalHeightBoundReduction are implication statements, not proved
+implications. Most assume a Lift G G' together with further hypotheses at G and conclude a
+statement at G'. WronskianCriterionStep is an exception: it only assumes WronskianCriterion2 and
+concludes GeneralizedWronskianCriterion. Warning: LeadingTermLeibnizIdentity contains no leading
+term; it is a Leibniz-type identity for generated_app applied to h * x l.
 -/
 
 module
