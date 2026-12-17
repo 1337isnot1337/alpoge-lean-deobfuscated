@@ -13,13 +13,13 @@ noncomputable section
 namespace ArithBounds.ProjectiveEstimates.WittConstructions
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 
-namespace WittTransportTruncationPerturbation
+namespace WittExtension
 open WittSubstitution
 
 section Main
 variable {γ Φ B : Type} {s : ℕ} (𝓜 : Construction6.FrameSpecialization γ s Φ B)
 
-theorem isFrameSolution_map {S S' : Type} [CommRing S] [CommRing S'] (f : S →+* S') {c : γ → S}
+theorem relation_map {S S' : Type} [CommRing S] [CommRing S'] (f : S →+* S') {c : γ → S}
     {T : Fin s → S} {Θ : S}
     {v : Φ → S} (h : WittPerturbations.IsFrameSolution 𝓜 c T Θ v) :
     WittPerturbations.IsFrameSolution 𝓜
@@ -123,6 +123,6 @@ def perturbedFamily {A : Type} [CommRing A] [Algebra K A]
 
 end Main
 
-end WittTransportTruncationPerturbation
+end WittExtension
 
 end ArithBounds.ProjectiveEstimates.WittConstructions
