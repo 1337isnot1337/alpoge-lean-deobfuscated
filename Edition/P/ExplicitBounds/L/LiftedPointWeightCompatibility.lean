@@ -50,8 +50,8 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
   have hOmegaEstimate := gramDist_targetWeight_scaledWt_le h hs ω hω
   have hwt := (gramNorm_and_sum_scaledWt_le h hs 1 0 _ hWeightLeOne).1
   simp only [Nat.cast_one, one_smul, one_mul] at hwt
-  have hParamBound := h.j_pos
-  have hParamAux := h.one_le_lambda
+  have hJPos := h.j_pos
+  have hOneLeLambda := h.one_le_lambda
   have hL := h.chain_spacing_pos
   have hQl {i : ℕ} (hi : 0 < i) : 100 * K.lambdaScale ≤ (K.Q : ℝ) ^ i * K.lambdaScale := by
     have := h.hundred_mul_q_pow_le_real hi
@@ -64,7 +64,7 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
   have hScaleProductEq : K.chainSpacing * ((K.Q : ℝ) ^ 2 * K.lambdaScale) = K.levelLambdaDivPow 11 * K.J := by
     simp only [ScaleParameters.chainSpacing, ScaleParameters.scaled_lambda_eq_div_pow]; field_simp
   have hHundredScaleLeTen : 100 * K.levelLambdaDivPow 11 ≤ K.levelLambdaDivPow 10 := h.hundred_mul_scaled_lambda_le (by norm_num)
-  have hHeightErrorEleven := h.scaled_lambda_pos 11
+  have hScaledLambdaElevenPos := h.scaled_lambda_pos 11
   have ha : norm2 x.center2 ≤ K.Q * K.lambdaScale := by
     linarith [(abs_le.1 hxx).2, hHeightErrorLe 50, pow_one (K.Q : ℝ) ▸ hQl one_pos]
   have hδ : dist (R.Θ ω).center2 (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.center2) ≤ (K.Q : ℝ) ^ 2 * K.lambdaScale := by
@@ -84,7 +84,7 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
     hg.hi.trans (sub_le_self _ h.scaleWidthBound.1)
   have hQPowMulEqJ : (K.Q : ℝ) ^ 13 * K.chainSpacing = K.J := h.q_pow_mul_chain_spacing
   have hErrorMulJLe : K.levelLambdaDivPow 11 * K.J ≤ K.levelLambdaDivPow 10 * K.J :=
-    mul_le_mul_of_nonneg_right (by linarith) hParamBound.le
+    mul_le_mul_of_nonneg_right (by linarith) hJPos.le
   constructor
   ·
     have hd : dist (R.weightedPoint q m ω) (R.scaledBasePoint q m) ≤ m * norm2 (R.Θ ω).center2 := by
@@ -159,7 +159,7 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
       rw [abs_le]; constructor <;> linarith
     have hε : K.J / (K.Q : ℝ) ^ 47 * (K.Q * K.lambdaScale) ≤ K.levelLambdaDivPow 11 * K.J := by
       calc _ = K.levelLambdaDivPow 46 * K.J := by rw [ScaleParameters.scaled_lambda_eq_div_pow]; field_simp
-        _ ≤ _ := mul_le_mul_of_nonneg_right (h.scaled_lambda_antitone (by norm_num)) hParamBound.le
+        _ ≤ _ := mul_le_mul_of_nonneg_right (h.scaled_lambda_antitone (by norm_num)) hJPos.le
     have hNegNormMulErrorLe : -(norm2 v.center2 * (K.levelLambdaDivPow 11 * K.J)) ≤
         ((m : ℝ) * Real.log (q : ℕ) * (K.Q : ℝ) ^ 13 - K.J) * pairing2 v.center2 x.center2 := by
       refine neg_le_of_abs_le ((abs_mul _ _).trans_le ?_)
@@ -168,9 +168,9 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
               (abs_nonneg _) (by positivity)
         _ = norm2 v.center2 * (K.J / (K.Q : ℝ) ^ 47 * (K.Q * K.lambdaScale)) := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_left hε hCenteredVNonneg
-    have hNormJMulLe := mul_le_mul_of_nonneg_left hHundredScaleLeTen (mul_nonneg hCenteredVNonneg hParamBound.le)
+    have hNormJMulLe := mul_le_mul_of_nonneg_left hHundredScaleLeTen (mul_nonneg hCenteredVNonneg hJPos.le)
     have hLogMulLe := mul_le_mul_of_nonneg_left g1 hLogQPos.le
-    have hNormMulErrorJNonneg := mul_nonneg hCenteredVNonneg (mul_pos hHeightErrorEleven hParamBound).le
+    have hNormMulErrorJNonneg := mul_nonneg hCenteredVNonneg (mul_pos hScaledLambdaElevenPos hJPos).le
     push_cast at hMulIp hdist
     linarith
 
