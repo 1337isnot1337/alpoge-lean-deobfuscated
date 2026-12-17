@@ -698,9 +698,14 @@ The Taylor expansion of $P$ at $s$ has, for every cutoff $m$, the [jet bound](..
 The proof assembles one lemma for each estimate ([lines 330–333](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L330-L333)).
 
 For the Taylor estimate ([lines 192–216](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L192-L216)), each jet coefficient is bounded by a weighted norm sum over the support of $P$.
-That sum bound is used at its statement here.
-Each support term contributes at most $B2^{kr}$, since the coefficient bound gives $B$ and a support exponent has degree at most $kr$.
-The support has at most $(k+1)^r$ exponents, and both $(k+1)^r$ and $2^{kr}$ are at most $e^{kr}$.
+The weighted norm of a polynomial over $\mathcal O_F$ is $\sum_\mu\mathrm{house}(c_\mu)e^{\ell\deg\mu}$ ([lines 21–22](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L21-L22)).
+It bounds each weighted coefficient ([lines 35–43](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L35-L43)).
+It is subadditive, and it is submultiplicative because $e^{\ell\deg\mu}$ is multiplicative in $\mu$ ([lines 48–64](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L48-L64) and [lines 72–115](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L72-L115)).
+The Taylor expansion at $s$ is $\sum_\mu c_\mu\prod_i(s_i+X_i)^{\mu_i}$ ([line 171](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L171)).
+Each factor $s_i+X_i$ has weighted norm at most $\mathrm{house}(s_i)+e^\ell\le2e^\ell$ ([lines 117–126](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L117-L126) and [lines 166–170](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L166-L170)).
+So the term for $\mu$ has weighted norm at most $|c_\mu|(2e^\ell)^{\deg\mu}=|c_\mu|e^{\ell\deg\mu}2^{\deg\mu}$, and the sum of these terms over the support bounds the whole expansion ([lines 162–190](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L162-L190)).
+Each support term contributes at most $B2^{kr}$, since the coefficient bound gives $B$ and a support exponent has degree at most $kr$ ([lines 132–136](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L132-L136)).
+The support has at most $(k+1)^r$ exponents ([lines 138–152](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L138-L152)), and both $(k+1)^r$ and $2^{kr}$ are at most $e^{kr}$ ([lines 154–160](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L154-L160)).
 Multiplying the two losses gives $e^{2kr}B$.
 
 For the product estimate ([lines 219–268](../Edition/P/NumberFields/W/WeightedPolynomialCoefficientBounds.lean#L219-L268)), the degree in each variable is bounded by the sum of the two degree bounds.
