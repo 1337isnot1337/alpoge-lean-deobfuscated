@@ -1,7 +1,7 @@
 /- Reading edition
 Produces a positive scale C so that, for an eventually prime-filtered bounded step
-function, rescaling by C⁻¹ yields uniform controlled approximation along torus orbits with
-error i/pʲ.
+function, the rescaled function C⁻¹ • y satisfies the stated eigen bound with error
+i/pʲ for every j and i.
 -/
 
 module
@@ -81,10 +81,10 @@ theorem exists_scale_controlled {y : M.F} {A : ℝ} (htop : ∀ a, a < -A → y.
       have h := FiltrationSteps.cast_choose_add_prime_pow (PrimeFieldClosure p) p (-1 * (scaledFloor p j b + ((p ^ k : ℕ) : ℤ)) + -1) hik
       rw [show -1 * (scaledFloor p j b + ((p ^ k : ℕ) : ℤ)) + -1 + ((p ^ k : ℕ) : ℤ) = -1 * scaledFloor p j b + -1 by ring] at h
       exact h.symm
-    have hPer : CountablyValued fun a => binomialSequence (PrimeFieldClosure p) (-1) (-1) i (scaledFloor p j a) :=
+    have hCountablyValued : CountablyValued fun a => binomialSequence (PrimeFieldClosure p) (-1) (-1) i (scaledFloor p j a) :=
       (ScaledFloor.simple_scaledFloor p j).map _
-    have hFp := hfp D (by omega) _ hPer hper (constC * a)
-    refine hFp.trans (y.anti ?_)
+    have hFiltrationBound := hfp D (by omega) _ hCountablyValued hper (constC * a)
+    refine hFiltrationBound.trans (y.anti ?_)
     have hPrimePower : (p : ℝ) ^ j = (p : ℝ) ^ D * (p : ℝ) ^ k := by rw [hJEq, pow_add]
     have hPPowPos : (0 : ℝ) < (p : ℝ) ^ D := pow_pos hp0 D
     have h1 : c / (p : ℝ) ^ D = c * (p : ℝ) ^ k / (p : ℝ) ^ j := by
@@ -123,8 +123,8 @@ theorem exists_scale_controlled {y : M.F} {A : ℝ} (htop : ∀ a, a < -A → y.
         have hCPNonneg : 0 ≤ |c| * (p : ℝ) := by positivity
         nlinarith
       linarith
-    by_cases affine_height_le_projection_add_const : constC * (a - i / (p : ℝ) ^ j) < -A
-    · rw [htop _ affine_height_le_projection_add_const]
+    by_cases hBelowTop : constC * (a - i / (p : ℝ) ^ j) < -A
+    · rw [htop _ hBelowTop]
       exact le_top
     · have hALt : A < constC * a := by nlinarith
       rw [hbot _ hALt, SubmoduleModel.Sub.endoMap_bot]
