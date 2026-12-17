@@ -1,6 +1,8 @@
 /- Reading edition
-Derives an S-adic Ridout type root approximation bound from truncated count bounds by
-attaching factors x and y to a form and comparing logarithmic exponents.
+Derives an S-adic Ridout type root approximation bound from an assumed truncated count
+bound, assumed augmented homogenization properties and assumed p-adic product log bounds,
+by attaching factors x and y to a form and comparing logarithmic exponents. The name
+`hLogLe70` binds two different logarithmic bounds and stays unchanged.
 -/
 
 module
@@ -22,7 +24,7 @@ theorem rpow_lt_of_log_mul_lt2 {y e B : ℝ} (hy : 0 < y) (hB : 0 < B) (h : Real
   rw [Real.rpow_def_of_pos hy, ← Real.exp_log hB]
   exact Real.exp_lt_exp.mpr h
 
-theorem exponent_inequality_assembly {d ε a h lx lF logTermA logTermB off σ K N : ℝ} (hd : 2 ≤ d) (hEpsLe16 : ε ≤ 1) (hLogLe70 : a ≤ h)
+theorem exponent_inequality_assembly {d ε a h lx lF logTermA logTermB off σ K N : ℝ} (hd : 2 ≤ d) (hEpsLeOne : ε ≤ 1) (hLogLe70 : a ≤ h)
     (hxh : lx ≤ h) (hSB : (d + 2 - (2 + 2 / 3 * ε) - 2 * (ε / 12)) * h < off + N * σ)
     (hoff : off ≤ lF + lx + a + logTermB) (hF : lF ≤ d * a + K + logTermA) (hK : K + N * σ ≤ ε * a / 6) :
     a * (-2 - ε) < logTermA + logTermB := by
@@ -133,7 +135,7 @@ theorem truncated_bound_to_ridout_of (hF : AugmentedHomogenizationProperties) (h
   have hLogTwoLtOne : Real.log 2 < 1 := by have := Real.log_two_lt_d9; linarith
   set ε : ℝ := 1 / ((t : ℝ) + 1) with hε
   have hε0 : 0 < ε := by rw [hε]; positivity
-  have hEpsLe16 : ε ≤ 1 := by rw [hε, div_le_one (by positivity)]; linarith
+  have hEpsLeOne : ε ≤ 1 := by rw [hε, div_le_one (by positivity)]; linarith
   have hEpsMul : ε * ((t : ℝ) + 1) = 1 := by rw [hε]; field_simp
   have hκ : (2 : ℝ) / (3 * ((t : ℝ) + 1)) = 2 / 3 * ε := by rw [hε]; field_simp
   have hβ : 1 / (((chernoffStepParameter t : ℕ) : ℝ) + 1) = ε / 12 := by
@@ -248,7 +250,7 @@ theorem truncated_bound_to_ridout_of (hF : AugmentedHomogenizationProperties) (h
       have hMulLe := mul_le_mul_of_nonneg_right hN hσ
       linarith
     rw [abs_of_pos hY] at hoff
-    exact exponent_inequality_assembly hTwoLeD hEpsLe16 hLogLe70 hxh hSB hoff hLogFormUpper hLogTermsBound
+    exact exponent_inequality_assembly hTwoLeD hEpsLeOne hLogLe70 hxh hSB hoff hLogFormUpper hLogTermsBound
   ·
     push_neg at h1
     have hLogDistPos : 0 < Real.log |α - x / y| := Real.log_pos h1
