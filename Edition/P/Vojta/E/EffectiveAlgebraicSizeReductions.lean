@@ -1,7 +1,13 @@
 /- Reading edition
-Defines quantitative algebraic estimates over independent parameters and specifies how
-successive growth lifts combine arithmetic, dependence, linear algebra and integrality
-bounds.
+Defines statements only and proves none of them. It defines `IndependentParameterField`,
+`IndependentParameterField.StructuralData` and `gen`, then, inside `IsBounded3`, defines
+`Prop`-valued size-bound statements such as `ArithmeticSizeBounds`,
+`QuotientAndDeterminantSizeBounds` and `BoundedAlgebraicDependence`, reduction statements relating
+them under `Lift` and `IteratedLift`, and `SizeEstimatesOfThreeJumps`, which states that those
+reductions yield `BoxEstimates` after an `IteratedLift 3`.
+Warning: `isNormalizedIntegral` states neither normalization nor integrality. It states existence
+of an algebraic primitive element with bounded minimal polynomial degree, with each given element
+in the field obtained by adjoining it.
 -/
 
 import P.Vojta.E.EffectiveGrowthAndPolynomialBounds
