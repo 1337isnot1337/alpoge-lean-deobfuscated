@@ -43,8 +43,8 @@ private theorem cutOut_smul_of_fixed {Γ : Type} [Fintype Γ] {X : SampleDomain 
     (hWitness : Invariant2 X v) (K : ℝ≥0) :
     cut2 w.A.toEquivariantModel K (K • v) = K • cut2 w.A.toEquivariantModel 1 v := by
   obtain ⟨B, hB⟩ := DigitPartitionGeometry.exists_signed_digit_expansion2 hX
-  have hSmulFixed6 : Invariant2 X (K • v) := (stabilizer_fixed_closed_subcone X).1.smul K _ hWitness
-  rw [signedStep_eq hB hSmulFixed6 K, signedStep_eq hB hWitness 1, one_smul, ← smul_box, stabilizerProj_smul]
+  have hSmulFixed : Invariant2 X (K • v) := (stabilizer_fixed_closed_subcone X).1.smul K _ hWitness
+  rw [signedStep_eq hB hSmulFixed K, signedStep_eq hB hWitness 1, one_smul, ← smul_box, stabilizerProj_smul]
 
 private theorem gram_neg_expansion_eq {Γ : Type} [Fintype Γ] {X : SampleDomain → Γ} {B : SignedDigitExpansion} (hB : B.Is X) {u : w.A.M.F}
     (hu : Invariant2 X u) : pairing2 u (B.neg2 w.A.toEquivariantModel) = -pairing2 u (partitionValue w.A.toEquivariantModel X) := by
@@ -53,24 +53,24 @@ private theorem gram_neg_expansion_eq {Γ : Type} [Fintype Γ] {X : SampleDomain
   rw [SignedDigitExpansion.Is.top hB] at h
   linarith
 
-theorem controlledApprox_cutOut_add {Γ : Type} [Fintype Γ] (u v : StructuralData w Γ) (K : ℝ≥0) {δ₃ errorTerm9 : ℝ}
+theorem controlledApprox_cutOut_add {Γ : Type} [Fintype Γ] (u v : StructuralData w Γ) (K : ℝ≥0) {δ₃ errorTerm : ℝ}
     (h₃ : TransferCertificate.familyNorm (TransferCertificate.cutOutInWeight 1 v) ≤ δ₃)
-    (h₄ : ∀ X : SampleDomain → Γ, Uniform2 X → pairing2 (u.Y X) (partitionValue w.A.toEquivariantModel X) - errorTerm9 ≤ pairing2 (u.Y X) (v.Y X)) :
+    (h₄ : ∀ X : SampleDomain → Γ, Uniform2 X → pairing2 (u.Y X) (partitionValue w.A.toEquivariantModel X) - errorTerm ≤ pairing2 (u.Y X) (v.Y X)) :
     TransferCertificate.ControlledApprox (TransferCertificate.cutOutInWeight K (TransferCertificate.add (v.smul K) u)) u
-      (√(2 * K * errorTerm9 + 2 * K * δ₃ * TransferCertificate.familyNorm u + (K : ℝ) ^ 2 * δ₃ ^ 2)) := by
+      (√(2 * K * errorTerm + 2 * K * δ₃ * TransferCertificate.familyNorm u + (K : ℝ) ^ 2 * δ₃ ^ 2)) := by
   intro X hX
   obtain ⟨B, hB⟩ := DigitPartitionGeometry.exists_signed_digit_expansion2 hX
   have hu : Invariant2 X (u.Y X) := u.fix X hX
   have hWitness : Invariant2 X (v.Y X) := v.fix X hX
-  have hSmulFixed6 : Invariant2 X (K • v.Y X) := (stabilizer_fixed_closed_subcone X).1.smul K _ hWitness
-  have hy : Invariant2 X (K • v.Y X ⊞₂ u.Y X) := (stabilizer_fixed_closed_subcone X).1.box _ hSmulFixed6 _ hu
+  have hSmulFixed : Invariant2 X (K • v.Y X) := (stabilizer_fixed_closed_subcone X).1.smul K _ hWitness
+  have hy : Invariant2 X (K • v.Y X ⊞₂ u.Y X) := (stabilizer_fixed_closed_subcone X).1.box _ hSmulFixed _ hu
   show dist (cut2 w.A.toEquivariantModel K (K • v.Y X ⊞₂ u.Y X)) (u.Y X) ≤ _
   set c := cut2 w.A.toEquivariantModel K (K • v.Y X ⊞₂ u.Y X)
   have hUnselected : TransferCertificate.familyNorm u = norm2 (u.Y X) := TransferCertificate.unselectedFactor_eq_normFromZero u X hX
   have hn1 : TransferCertificate.familyNorm (TransferCertificate.cutOutInWeight 1 v) = norm2 (cut2 w.A.toEquivariantModel 1 (v.Y X)) :=
     TransferCertificate.unselectedFactor_eq_normFromZero (TransferCertificate.cutOutInWeight 1 v) X hX
   have hd : dist c (cut2 w.A.toEquivariantModel K (K • v.Y X)) ≤ norm2 (u.Y X) := by
-    refine (dist_weight_cut_le (hy.fixed_by_finite_coord_stabilizer hX.1) (hSmulFixed6.fixed_by_finite_coord_stabilizer hX.1) K).trans (le_of_eq ?_)
+    refine (dist_weight_cut_le (hy.fixed_by_finite_coord_stabilizer hX.1) (hSmulFixed.fixed_by_finite_coord_stabilizer hX.1) K).trans (le_of_eq ?_)
     rw [dist_comm, dist_self_box]
   have hK0 : (0 : ℝ) ≤ K := K.2
   have hCutNorm : norm2 (cut2 w.A.toEquivariantModel K (K • v.Y X)) ≤ K * δ₃ := by
@@ -83,7 +83,7 @@ theorem controlledApprox_cutOut_add {Γ : Type} [Fintype Γ] (u v : StructuralDa
     have := dist_triangle (0 : w.A.M.F) (cut2 w.A.toEquivariantModel K (K • v.Y X)) c
     rw [dist_comm (cut2 w.A.toEquivariantModel K (K • v.Y X)) c] at this
     linarith
-  have hip : norm2 (u.Y X) ^ 2 - K * errorTerm9 ≤ pairing2 c (u.Y X) := by
+  have hip : norm2 (u.Y X) ^ 2 - K * errorTerm ≤ pairing2 c (u.Y X) := by
     have h1 := (subcone_projection_estimates (stabilizer_fixed_closed_subcone (X := w.A.M.F) X).1 (stabilizer_fixed_closed_subcone X).2
       (K • v.Y X ⊞₂ u.Y X ⊞₂ K • B.neg2 w.A.toEquivariantModel)).2.2.1 _ hu
     have hce : c = stabilizerProj X (K • v.Y X ⊞₂ u.Y X ⊞₂ K • B.neg2 w.A.toEquivariantModel) := signedStep_eq hB hy K
@@ -101,7 +101,7 @@ theorem controlledApprox_cutOut_add {Γ : Type} [Fintype Γ] (u v : StructuralDa
   have hsq : norm2 c ^ 2 ≤ (norm2 (u.Y X) + K * δ₃) ^ 2 := pow_le_pow_left₀ hCNonneg hnc 2
   have hds := dist_sq_eq_norm_sq_sub_inner c (u.Y X)
   have hDistSq : dist c (u.Y X) ^ 2 ≤
-      2 * K * errorTerm9 + 2 * K * δ₃ * TransferCertificate.familyNorm u + (K : ℝ) ^ 2 * δ₃ ^ 2 := by
+      2 * K * errorTerm + 2 * K * δ₃ * TransferCertificate.familyNorm u + (K : ℝ) ^ 2 * δ₃ ^ 2 := by
     rw [hds, hUnselected]
     nlinarith
   exact Real.le_sqrt_of_sq_le hDistSq
