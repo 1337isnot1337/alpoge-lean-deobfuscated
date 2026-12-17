@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds sums of absolute integer coefficients under addition, multiplication, finite
-products, and powers, and controls partial derivatives using total degree.
+Bounds sums of absolute integer coefficients under addition, finite sums, multiplication,
+finite products, and powers, with exact formulas for monomials and support subsets. It
+also bounds the coefficient sum of a partial derivative using total degree.
+Warning: the `coeff_norm` names concern the natural-number coefficient sum
+`coeffL1Norm`, not a real-valued norm.
 -/
 
 import P.ExplicitBounds.I.IntegerPolynomialCoefficientNorm
