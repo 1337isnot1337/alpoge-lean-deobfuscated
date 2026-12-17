@@ -1,6 +1,5 @@
 /- Reading edition
-Derives a consequence of effective Shafarevich bounds, proves computability of a shifted
-Ackermann function and assembles three effective results including a mixed Shimura bound.
+Derives a plane model height bound from an assumed small model input, proves computability of `fun b => ack 28 (b + 5)`, and assembles imported ingredients into a conjunction of explicit bounds, degree difference bounds, and a local log norm bound. Warning: plain binders `top`, `zero`, `le`, and `two` are components of the assumed data and do not state their own types; `upper_bound2` is an imported name with a suffix.
 -/
 
 import P.SurfaceInequalities.B.BmyMainConsequences
