@@ -1,6 +1,10 @@
 /- Reading edition
-Defines stage polynomials on enlarged coordinate sets and relates their evaluations to
-integer point data, with inclusion, congruence and coefficient estimates.
+Defines `stagePolynomial` and `primeDefectEvaluation` on prime defect slots. Proves stage slot
+inclusion and monotonicity, evaluation, congruence, and point data stability identities, and
+`errorScale` and `stageScale` estimates. Also includes list filter sum lemmas. Names left
+unchanged: `coordinateDepth_le_n` bounds `defectDepth`, with no coordinate depth.
+`first_stageCoefficient_le` compares `stageScale` values, with no coefficient. `defectIndex`
+binds a composite slot component, not a single index.
 -/
 
 import P.ExplicitBounds.D.DiscreteRuleProofObligations
@@ -38,7 +42,7 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} 
 
 private theorem coordinateDepth_le_n (hn : 0 < n) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) : PrimeDefectBounds.defectDepth ι κ φ n s l
     ≤ n := by
-  rcases l with m | c | defectIndex | indexPair2 | u <;> simp [PrimeDefectBounds.defectDepth] <;> omega
+  rcases l with m | c | defectIndex | indexPair | u <;> simp [PrimeDefectBounds.defectDepth] <;> omega
 
 theorem pieceIndex_mem_stageSet (i j : Fin s) (f : φ) :
     (.inr (.inr (.inl (j, f))) : PrimeDefectBounds.PrimeDefects ι κ φ s) ∈ (PrimeDefectBounds.stageSlots κ i : Finset
@@ -132,7 +136,7 @@ theorem pointData_congruence_of_modEq (hn : 0 < n) {z : ι → ℤ} {ρ : κ →
 
 end spec
 
-section AuxiliaryResults6
+section AuxiliaryResults
 
 private theorem error_scale_pos {k : ℕ} (hk : 1 ≤ k) : 0 < PrimeDefectBounds.errorScale k := by
   have hkRealPos : (0 : ℝ) < k := by exact_mod_cast hk
@@ -155,6 +159,6 @@ theorem first_stageCoefficient_le {k s j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) : 
   apply mul_le_mul_of_nonneg_left _ (by unfold PrimeDefectBounds.degreeFactor; positivity)
   exact pow_le_pow_of_le_one (div_nonneg (error_scale_pos hk).le (sq_nonneg _)) (epsilon_div_sq_le_one hk) (by omega)
 
-end AuxiliaryResults6
+end AuxiliaryResults
 
 end ArithBounds.DiscreteRules
