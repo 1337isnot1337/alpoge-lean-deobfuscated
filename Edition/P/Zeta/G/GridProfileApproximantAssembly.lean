@@ -4,6 +4,7 @@ such that admissible grid data on a finite index family give nonempty band expan
 with the stated parameters. Warning: `UnitIntervalModel` states no unit interval,
 `hAdmissible` is that hypothesis, `hDirLatticeFormula` is the stage dominance hypothesis,
 and `Setup3`, `shiftedHeight2`, `stageDegreeBound2` and `hPSpec5` are shared names.
+Plain names `hCpLt`, `combinedOffset` and `hProdCompat` also state the wrong object.
 -/
 
 module
@@ -49,13 +50,13 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
   obtain ⟨thresholdA, hA⟩ := GridAssembly.approximation_of_band_approximant_exists hH
   obtain ⟨thresholdB, hB⟩ := GridAssembly.exists_grid_transfer_for_exponent hH
   refine ⟨max thresholdA thresholdB, fun cp hcp => ?_⟩
-  obtain ⟨ceThreshold, hCB, hB1⟩ := hB (3 / cp) (by positivity)
-  refine ⟨ceThreshold + 2, by linarith, fun ce hce => ?_⟩
+  obtain ⟨transferConstant, hCB, hB1⟩ := hB (3 / cp) (by positivity)
+  refine ⟨transferConstant + 2, by linarith, fun ce hce => ?_⟩
   obtain ⟨combinedOffset, hA1⟩ := hA ce (le_trans (le_max_left _ _) hce)
   obtain ⟨relationOffset, hRelationBound⟩ := hB1 ce (le_trans (le_max_right _ _) hce)
   refine ⟨max (max combinedOffset relationOffset) 1, ?_⟩
   intro Θ B x w sc h η n m r Λ _ _ _ f e₀ side N E ρ o ε U δ hProdCompat hn hSBasic hCLogLeN hCpLt hrm hmn hAdmissible hfm hN1 hN2
-    he0 hSideLogLeTheta hY hη hE hNDLeHalfHT hρ hε0 hEpsLeQuarter hONonneg hOBound4 hδ hULower hUUpper hDirLatticeFormula
+    he0 hSideLogLeTheta hY hη hE hNDLeQuarterHT hρ hε0 hEpsLeQuarter hONonneg hOBound4 hδ hULower hUUpper hDirLatticeFormula
   have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith [hSBasic.ge]
   have hOneLeT : (1 : ℝ) ≤ sc.T := le_trans (one_le_pow₀ hOneLeTheta) hSBasic.pow_le
   have hh : 0 ≤ h := le_trans (pow_nonneg (by linarith) _) hProdCompat.hPowLeH
@@ -90,7 +91,7 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
       have := i.1.2.is_le
       omega
   obtain ⟨s, hs⟩ := hA1 (max (max combinedOffset relationOffset) 1) (le_trans (le_max_left _ _) (le_max_left _ _)) Θ B x w sc h η n m r Λ f e₀ side N E ρ o ε U δ
-    hProdCompat hn hSBasic hCLogLeN hrm hmn hAdmissible hfm hN1 hN2 he0 hSideLogLeTheta hY hη hE hNDLeHalfHT hρ hε0 hEpsLeQuarter hONonneg hOBound4 hδ hULower hUUpper hDirLatticeFormula
+    hProdCompat hn hSBasic hCLogLeN hrm hmn hAdmissible hfm hN1 hN2 he0 hSideLogLeTheta hY hη hE hNDLeQuarterHT hρ hε0 hEpsLeQuarter hONonneg hOBound4 hδ hULower hUUpper hDirLatticeFormula
   have hNMulHDivN : (N : ℝ) * (h / N) = h := by field_simp
   have hD0 : 0 ≤ stageDegreeBound2 h η m f (fun s => if s = 0 then e₀ else side) E + h / N :=
     add_nonneg (GridAssembly.stage_degree_bound_nonneg f _ hh hSBasic.hEtaPos7 hE) (div_nonneg hh hNNonneg)
@@ -120,28 +121,28 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
     one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hM1 hOneLeN) hX1
   have f1 : h ≤ h * (Fintype.card (Λ × Fin (m + 1)) * N *
       ((n : ℝ) ^ 2 + ε * n * ((side : ℝ) * Real.log 2) ^ 2 + 1)) := le_mul_of_one_le_right hh hOneLeProduct
-  have f2 : (ceThreshold * h) * (Fintype.card (Setup3 m r Λ ⊕ GridAssembly.InteriorBandIndex m r Λ) : ℝ) *
+  have f2 : (transferConstant * h) * (Fintype.card (Setup3 m r Λ ⊕ GridAssembly.InteriorBandIndex m r Λ) : ℝ) *
         (N * ((n : ℝ) ^ 2 + ε * n * ((side : ℝ) * Real.log 2) ^ 2 + 1)) ≤
-      (ceThreshold * h) * (Fintype.card (Λ × Fin (m + 1)) : ℝ) *
+      (transferConstant * h) * (Fintype.card (Λ × Fin (m + 1)) : ℝ) *
         (N * ((n : ℝ) ^ 2 + ε * n * ((side : ℝ) * Real.log 2) ^ 2 + 1)) := by
     apply mul_le_mul_of_nonneg_right _ (mul_nonneg hNNonneg (by linarith))
     exact mul_le_mul_of_nonneg_left hSumCardLe (mul_nonneg (by linarith) hh)
   have hCardProductNonneg : 0 ≤ h * Fintype.card (Λ × Fin (m + 1)) * N * E :=
     mul_nonneg (mul_nonneg (mul_nonneg hh (by linarith)) hNNonneg) hE
-  have hScaledProductNonneg : 0 ≤ ceThreshold * (h * Fintype.card (Λ × Fin (m + 1)) * N * E) := mul_nonneg (by linarith) hCardProductNonneg
+  have hScaledProductNonneg : 0 ≤ transferConstant * (h * Fintype.card (Λ × Fin (m + 1)) * N * E) := mul_nonneg (by linarith) hCardProductNonneg
   have hHProductNonneg : 0 ≤ h * (Fintype.card (Λ × Fin (m + 1)) * N *
       ((n : ℝ) ^ 2 + ε * n * ((side : ℝ) * Real.log 2) ^ 2 + 1)) := by linarith
   have hD : (N : ℝ) * (stageDegreeBound2 h η m f (fun s => if s = 0 then e₀ else side) E + h / N) -
         N * h * (∑ i : GridAssembly.InteriorBandIndex m r Λ, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (GridAssembly.hPSpec5 (m := m) (r := r) f (Sum.inr i))) η m 0 (topScaleIndex η)) *
           (side * Real.log 2) +
-        ceThreshold * h * Fintype.card (Setup3 m r Λ ⊕ GridAssembly.InteriorBandIndex m r Λ) * N *
+        transferConstant * h * Fintype.card (Setup3 m r Λ ⊕ GridAssembly.InteriorBandIndex m r Λ) * N *
           (n ^ 2 + ε * n * (side * Real.log 2) ^ 2 + 1) ≤
       h * (∑ α : Setup3 m r Λ × Fin N, WeightSystem.wt (WeightSystem.exists_weights_halve_of_truncate (shiftedHeight2 f α.1)) η m 0 (topScaleIndex η)) *
           (side * Real.log 2) +
-        (ceThreshold + 2) * h * Fintype.card (Λ × Fin (m + 1)) * N * (E + n ^ 2 + ε * n * (side * Real.log 2) ^ 2 + 1) := by
+        (transferConstant + 2) * h * Fintype.card (Λ × Fin (m + 1)) * N * (E + n ^ 2 + ε * n * (side * Real.log 2) ^ 2 + 1) := by
     rw [hWeightSumEq, hsplit]
     linarith [f1, f2, hCardProductNonneg, hScaledProductNonneg, hHProductNonneg, hNMulHDivN]
-  have hR : Θ ^ ceThreshold * N ≤ Θ ^ (ceThreshold + 2) * N :=
+  have hR : Θ ^ transferConstant * N ≤ Θ ^ (transferConstant + 2) * N :=
     mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hOneLeTheta (by linarith)) hNNonneg
   have hLogTNonneg : 0 ≤ Real.log sc.T := Real.log_nonneg hOneLeT
   have hDegreeLeMax : (relationOffset : ℝ) ≤ ((max (max combinedOffset relationOffset) 1 : ℕ) : ℝ) := by exact_mod_cast le_trans (le_max_right combinedOffset relationOffset) (le_max_left _ 1)
@@ -149,9 +150,9 @@ theorem exists_grid_family_approximant (hH : BandApproximantExists) : ∃ thresh
       U - side * Real.log 2 - relationOffset * Real.log sc.T := by
     have := mul_le_mul_of_nonneg_right hDegreeLeMax hLogTNonneg
     linarith
-  obtain ⟨st', hy⟩ := HasLocalProductExpansion.mono hD hR le_rfl (by linarith : ceThreshold * ε + PrimePowerApproximation.lowDigitSum sc 9 ≤ (ceThreshold + 2) * ε + PrimePowerApproximation.lowDigitSum sc 9) K.st
+  obtain ⟨st', hy⟩ := HasLocalProductExpansion.mono hD hR le_rfl (by linarith : transferConstant * ε + PrimePowerApproximation.lowDigitSum sc 9 ≤ (transferConstant + 2) * ε + PrimePowerApproximation.lowDigitSum sc 9) K.st
   refine ⟨⟨st', ?_⟩⟩
   rw [hy]
-  exact ZetaTheory.WeightedStepFiberCompatibility.dominance_mono_upper_error hU' (by linarith : ceThreshold * δ + PrimePowerApproximation.lowDigitSum sc 9 ≤ (ceThreshold + 2) * δ + PrimePowerApproximation.lowDigitSum sc 9) K.abv
+  exact ZetaTheory.WeightedStepFiberCompatibility.dominance_mono_upper_error hU' (by linarith : transferConstant * δ + PrimePowerApproximation.lowDigitSum sc 9 ≤ (transferConstant + 2) * δ + PrimePowerApproximation.lowDigitSum sc 9) K.abv
 
 end ZetaTheory.DefectVanishesOn
