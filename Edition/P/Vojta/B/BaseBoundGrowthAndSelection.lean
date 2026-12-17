@@ -1,6 +1,9 @@
 /- Reading edition
-Proves that the base bound built from two sequences is monotone and grows at least like
-(k+2)^(k+2), bounds its terms, and derives the full prime selection package.
+Shows the prime selection bound is monotone in its two bound parameters, that the base
+bound built from two sequences is a growth function bounding each term, and derives the
+prime selection package from the corresponding statement at the block size. The names
+`importedBaseBound` and `importedBlockSize` do not state an import: the second is a
+parameter sequence, and `hIndexJ` bounds different quantities in its two uses.
 -/
 
 module
@@ -46,7 +49,7 @@ theorem baseBound_properties : PrimeSelectionGrowthOfVanishing := by
   refine ⟨is_growth_function_imported_base_bound B importedBlockSize, ?_⟩
   intro d ι κ _ _ n s k h1 h2 h3 h4 h5 h6
   have hk : k * k ≤ importedBlockSize k := by simpa [sq] using hO.1 k
-  have hKLeSq : k ≤ k * k := Nat.le_mul_self k
+  have hkLeKSq : k ≤ k * k := Nat.le_mul_self k
   have hC := hB (ι × Fin d) (κ × Fin d) Unit n s (importedBlockSize k)
     (by simp only [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul h1 h3).trans hk)
     (by simp only [Fintype.card_prod, Fintype.card_fin]; exact (Nat.mul_le_mul h2 h3).trans hk)
