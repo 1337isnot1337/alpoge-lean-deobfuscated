@@ -1,6 +1,7 @@
 /- Reading edition
 Uses weighted Euler identities, squarefreeness and degree bounds to find two lower-weight
 directional derivatives relatively prime to each other and to the reduced form.
+Warning: `natDegree_coeff_le` is the weighted Euler identity, not a degree or coefficient bound. `imported_bound_spec` is the hypothesis that a prime divides both partial derivatives. `hIndexWeightEq` and `hdZero5` each carry two meanings.
 -/
 
 module
@@ -215,7 +216,7 @@ private theorem exists_nonzero_dehomogenization {f : BivariatePolynomial p} {δ 
 
 end
 
-theorem exists_coprime_directional_pair (hAssumption2 : WeightProductDividesDegree) : CoprimeDirectionalPairExistence := by
+theorem exists_coprime_directional_pair (hWeightProduct : WeightProductDividesDegree) : CoprimeDirectionalPairExistence := by
   intro p _ a b δ Φ hD hG hp
   have ha : 0 < a := hD.pos
   have hb : 0 < b := lt_of_lt_of_le hD.pos hD.le
