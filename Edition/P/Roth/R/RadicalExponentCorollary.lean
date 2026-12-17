@@ -1,6 +1,7 @@
 /- Reading edition
-Defines the exclusion of four-term estimates with exponent below three and derives an
-estimate with exponent n choose two plus 1/(t + 1).
+Defines the exclusion of four-term estimates with exponent below three. The definition is
+not proved here. Under the stated radical bounds and 2 ≤ n, it derives an n + 1 term
+estimate with exponent n choose two plus 1 / (t + 1) and constant exp (A n 1 t).
 -/
 
 module
