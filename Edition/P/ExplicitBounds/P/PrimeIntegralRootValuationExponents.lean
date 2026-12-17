@@ -1,6 +1,9 @@
 /- Reading edition
-Uses equal absolute values of two nonzero terms in a vanishing sum to derive a root
-valuation exponent with denominator prime to q when the degree is below q.
+For a nonarchimedean absolute value `w`, a nonzero `y` with
+`∑ k ∈ range (N + 1), c k * y ^ k = 0` and `c N ≠ 0`, where `N < q` for a prime `q`
+and each nonzero coefficient satisfies `w (c k) = q ^ (-(e k))` with
+`q ∤ (e k).den`, two terms of the sum have equal `w`-value. Comparing them gives
+`w y = q ^ (-u)` for a rational `u` whose denominator is not divisible by `q`.
 -/
 
 import P.ExplicitBounds.P.PowerSeriesRootBoundFramework
@@ -70,15 +73,15 @@ private theorem prime_not_dvd_den_sub_div_succ {q : ℕ} (hq : q.Prime) (u v : �
   · exact hn h
 
 theorem root_norm_has_prime_integral_exponent : NewtonRootValuation := by
-  intro L _ w q N c e y hq hqBound hna hy hLeading hsum hSubseq
+  intro L _ w q N c e y hq hqBound hna hy hLeading hsum hCoeffDenAndWeight
   have hQ : (0 : ℝ) < q := by exact_mod_cast hq.pos
   obtain ⟨a, b, hab, hbLeN, ha0, hbNeZero, heq⟩ :=
     exists_equal_norm_terms_of_sum_zero hna N (fun k => c k * y ^ k) (mul_ne_zero hLeading (pow_ne_zero _ hy)) hsum
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_lt hab
   have hca : c a ≠ 0 := left_ne_zero_of_mul ha0
   have hcb : c (a + n + 1) ≠ 0 := left_ne_zero_of_mul hbNeZero
-  obtain ⟨hda, hwa⟩ := hSubseq a (by omega) hca
-  obtain ⟨hdb, hwb⟩ := hSubseq (a + n + 1) hbLeN hcb
+  obtain ⟨hda, hwa⟩ := hCoeffDenAndWeight a (by omega) hca
+  obtain ⟨hdb, hwb⟩ := hCoeffDenAndWeight (a + n + 1) hbLeN hcb
   have hn : ¬ q ∣ n + 1 := fun h => by
     have := Nat.le_of_dvd (Nat.succ_pos n) h
     omega
