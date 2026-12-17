@@ -1206,7 +1206,41 @@ The coefficient at $\mu$ and the vanishing off the order read off the same ident
 For the bound, substitute the inverse $G'$ to obtain $T=W+E(G')$ below degree $m$ ([lines 414–426](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L414-L426)).
 The unscaled $\Gamma$ product has weighted house sum at most $8^{\deg\mu}e^{\ell\deg\mu-(\mu_{i_1}-\mu_{i_2})A}$ ([lines 189–224](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L189-L224)). The proof multiplies by the bound on $Mb$ and uses $8^{\deg\mu}\le8^m$ ([lines 486–501](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L486-L501)).
 Substituting the Taylor relations into $E$ costs at most $e^{6m^2A}$ ([lines 137–187](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L137-L187), [lines 226–278](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L226-L278)).
-The cited inverse, congruence, and house lemmas are used at their statements.
+The inverse, congruence, and house lemmas are traced next.
+All of them live in [`PolynomialCongruencesAndWeightedEvaluation`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean), which this file imports.
+Write $f\equiv g$ below degree $m$ when $f$ and $g$ have the same coefficients at every exponent of degree less than $m$ ([`congrBelowDegree`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L29-L30)).
+
+[`aeval_congr_of_constant_coeff_eq_zero`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L120-L123) says that substituting polynomials $\Phi_i$ with zero constant terms preserves $f\equiv g$ below degree $m$.
+It is used at [line 341](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L341), [line 383](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L383) and [line 428](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L428).
+By linearity it is enough to show that $f\equiv0$ implies $f(\Phi)\equiv0$ ([lines 74–78](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L74-L78), [lines 120–123](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L120-L123)).
+The coefficients of a product at degree below $a+b$ only use coefficients of the factors at degree below $a$ or below $b$ ([lines 63–72](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L63-L72)).
+Each $\Phi_i$ is $\equiv0$ below degree $1$, so $\Phi_i^k\equiv0$ below degree $k$, and $\prod_i\Phi_i^{\kappa_i}\equiv0$ below degree $|\kappa|$ ([lines 84–98](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L84-L98)).
+Write $f$ as a sum of monomials. A sum of terms that are $\equiv0$ is $\equiv0$, so it is enough to treat one monomial of the support ([lines 100–111](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L100-L111)).
+Since $f\equiv0$ below degree $m$, its exponent $\kappa$ has degree at least $m$ ([lines 112–114](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L112-L114)), so its image under $\Phi$ is $\equiv0$ below degree $m$ ([lines 115–118](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L115-L118)).
+
+[`inverse_mod_degree_map`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L134-L154) says that truncated inverses stay truncated inverses after a coefficient map $\varphi$, here the inclusion of $\mathcal O_F$ in $F$ at [line 295](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L295).
+Truncated inverses $\Phi,G$ have zero constant terms, and $\Phi(G(\eta))\equiv\eta$ and $G(\Phi(\eta))\equiv\eta$ below degree $m$ for every $\eta$ ([`areTruncatedInverses`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L175-L178)).
+The constant terms stay zero under $\varphi$ ([lines 137–138](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L137-L138)).
+Coefficient maps preserve $\equiv$ and commute with substitution ([lines 125–132](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L125-L132)), so the mapped $\Phi$ applied to the mapped $G_i$ is still $\equiv X_i$ below degree $m$.
+The identity for a general mapped $\eta$ follows by induction on $\eta$, because $\equiv$ is preserved by sums and products ([lines 34–46](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L34-L46), [lines 139–154](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L139-L154)).
+The other composite is handled the same way.
+
+[`exists_integral_multiple_house_bound`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L189-L208) gives, for nonzero $\gamma$ and any $x$ in $F$, an integer $c$ with $\mathrm{house}(x-\gamma c)\le\mu\,\mathrm{house}(\gamma)$.
+It applies the fractional ideal approximation theorem ([lines 424–426](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L424-L426)) to the ideal $(\gamma)$ with weights $w(\gamma)$, which is allowed because the norm of $(\gamma)$ is $\prod_w w(\gamma)^{m_w}$ ([lines 192–198](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L192-L198)).
+The approximant lies in $(\gamma)$, so it is $\gamma c$, and $w(x-\gamma c)\le\mu\,w(\gamma)\le\mu\,\mathrm{house}(\gamma)$ at every place ([lines 199–208](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L199-L208), using [lines 168–177](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L168-L177)).
+The proof picks each $c_\nu$ this way at [lines 354–355](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L354-L355).
+The covering hypothesis turns $\mu\,\mathrm{house}(\gamma)$ into $e^\beta$ ([lines 392–395](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L392-L395)).
+
+The remaining house lemmas bound the weighted house sum $\sum_\kappa\mathrm{house}(f_\kappa)\,e^{\ell|\kappa|}$ ([`weightedHouseSum`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L166-L167)).
+A single term is at most the sum ([lines 239–245](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L239-L245)), and a constant $c$ has weighted sum at most $\mathrm{house}(c)$ ([lines 277–286](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L277-L286)).
+For a product, expand $fg$ as the sum of the monomials at $p+q$ with coefficient $f_pg_q$.
+Each one is bounded by the $p$ term of $f$ times the $q$ term of $g$, because the house is submultiplicative and $e^{\ell|p+q|}=e^{\ell|p|}e^{\ell|q|}$, and the double sum factors ([lines 288–312](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L288-L312)).
+Powers and finite products follow by induction ([lines 317–332](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L317-L332)).
+[`weighted_norm_aeval_le_of_degree_lt`](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L334-L361) bounds a substitution $p(y)$.
+Suppose $p$ has support below degree $m$ and coefficients of house at most $c$, and each $y_i$ has weighted sum at most $K\ge1$.
+Each monomial then contributes at most $cK^{|\kappa|}\le cK^m$ ([lines 340–350](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L340-L350)).
+The support lies in the box $[0,m)^{r'}$, so it has at most $m^{r'}$ elements ([lines 218–227](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L218-L227), [lines 351–361](../Edition/P/NumberFields/P/PolynomialCongruencesAndWeightedEvaluation.lean#L351-L361)).
+The proof uses these bounds for the Taylor relations at [lines 250–265](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L250-L265), for $E(G')$ at [lines 474–477](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L474-L477), and for $W$ and the final sum at [lines 495–520](../Edition/P/NumberFields/T/TranslatedMonomialsAndDyadicJets.lean#L495-L520).
 
 #### Shifted presentation assembly
 
