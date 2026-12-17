@@ -1,7 +1,9 @@
 /- Reading edition
-Proves integrability of step coefficient profiles against e^(−u), computes log-prime
-weight sums over a fibre as log Q, matches damped masses, and constructs nondegenerate
-inputs.
+Proves integrability of step coefficient profiles against e^(−u), computes the log
+prime weight sum over the support at Q as log Q, matches damped masses between the
+uniformization and step fibres, and constructs inputs from a disjoint uniform copy.
+Names to read with care: `exists_nondegenerate_inputs` is proved from that uniform copy
+construction, and `Support2` and `bound5` carry meaningless suffixes.
 -/
 
 module
@@ -37,12 +39,12 @@ theorem intervalIntegrable_firstVariableCoeff_mul_exp (η : ℝ) (ψ : ℕ → �
     · simp
   exact hc.mul_continuousOn (Real.continuous_exp.comp continuous_neg).continuousOn
 
-theorem RefinedSetup.sum_logPrimeWeight_suppAtQ_eq_log {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowProfileFamily2 bound5 upperExponent : ℕ}
-    (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily2 bound5 upperExponent) : ∑ p ∈ R.suppAtQ, Support2.w.logPrimeWeight p = Real.log Q := by
+theorem RefinedSetup.sum_logPrimeWeight_suppAtQ_eq_log {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowParameter bound5 upperExponent : ℕ}
+    (R : RefinedSetup Support2 K₀ Q cH windowParameter bound5 upperExponent) : ∑ p ∈ R.suppAtQ, Support2.w.logPrimeWeight p = Real.log Q := by
   obtain ⟨primeQ, hQp⟩ : ∃ primeQ : Nat.Primes, (primeQ : ℕ) = Q := ⟨⟨Q, R.hQPrime⟩, rfl⟩
   subst hQp
   have : Fact (primeQ : ℕ).Prime := ⟨primeQ.2⟩
-  have hBigQp : Good L primeQ := R.hNotDvd5
+  have hGoodPrime : Good L primeQ := R.hNotDvd5
   have hfin : Finite (𝓞 L →+* algClosureZMod primeQ) := by
     apply Nat.finite_of_card_ne_zero
     rw [card_hom_algClosure_eq_finrank (L := L) (primeQ : ℕ) R.hNotDvd5]
@@ -55,7 +57,7 @@ theorem RefinedSetup.sum_logPrimeWeight_suppAtQ_eq_log {β₀ A a : ℝ} {c : �
     rw [← Module.finrank_eq_card_basis Support2.w.b, ← card_hom_algClosure_eq_finrank (L := L) (primeQ : ℕ) R.hNotDvd5,
       Nat.card_eq_fintype_card, ← Finset.card_univ]
     symm
-    refine Finset.card_bij (fun ι _ => (⟨⟨primeQ, ι⟩, hBigQp⟩ : Place2 L)) ?_ ?_ ?_
+    refine Finset.card_bij (fun ι _ => (⟨⟨primeQ, ι⟩, hGoodPrime⟩ : Place2 L)) ?_ ?_ ?_
     · intro ι _
       exact Finset.mem_filter.2 ⟨(R.mem_supp _).2 (Or.inr rfl), rfl⟩
     · intro ι _ ι' _ h
@@ -72,7 +74,7 @@ theorem RefinedSetup.sum_logPrimeWeight_suppAtQ_eq_log {β₀ A a : ℝ} {c : �
   field_simp
 
 theorem RefinedSetup.sum_dampedMass_inl_eq_uniformization {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B}
-    {K₀ Q cH windowProfileFamily2 bound5 upperExponent : ℕ} (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily2 bound5 upperExponent) :
+    {K₀ Q cH windowParameter bound5 upperExponent : ℕ} (R : RefinedSetup Support2 K₀ Q cH windowParameter bound5 upperExponent) :
     ∑ ν : Fin Support2.N, dampedMass (Real.log Support2.x) (R.S (.inl ν)) = ∑ b, dampedMass (Real.log Support2.x) (Support2.stepFiber b) := by
   have hI : ∀ ν τ, IntervalIntegrable
       (fun u => shiftedStepFunction Support2.η (fun j => (Support2.ψ ν τ j : ℝ)) (Support2.start ν) u * Real.exp (-u))
@@ -99,8 +101,8 @@ theorem RefinedSetup.sum_dampedMass_inl_eq_uniformization {β₀ A a : ℝ} {c :
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun b _ => (hb b).symm
 
-theorem RefinedSetup.exists_nondegenerate_inputs {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowProfileFamily2 bound5 upperExponent : ℕ}
-    (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily2 bound5 upperExponent) :
+theorem RefinedSetup.exists_nondegenerate_inputs {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowParameter bound5 upperExponent : ℕ}
+    (R : RefinedSetup Support2 K₀ Q cH windowParameter bound5 upperExponent) :
     ∃ (X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q) (blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q'), R.inputsNondegenerate X blockPoints := by
   have := Support2.qNeZero
   obtain ⟨E, J, -, hE, -⟩ := exists_disjoint_uniform_copy ((R.ComponentIndex2 → ResidueVector Support2.w.D Support2.q) × (Fin Support2.I → ResidueVector Support2.w.D R.q')) ∅
