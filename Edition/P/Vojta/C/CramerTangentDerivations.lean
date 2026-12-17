@@ -1,7 +1,15 @@
 /- Reading edition
-Defines the rational relation ideal with normalized lead coordinates and its Jacobian,
-builds Cramer-rule vector fields killing every relation, and shows these derivations
-preserve the ideal for free coordinates.
+Defines ratRelation, the rational form of each relation, and normalizedRelationIdeal,
+the span of the rational relations together with X - 1 at the lead coordinates.
+jacobianMatrix3 is the Jacobian block of the relations with respect to the inr
+variables only. cramerVectorField and tangentDerivation build, for each inl
+coordinate t, the Cramer-rule derivation with jacobianMatrix3.det in coordinate t
+and the negative adjugate correction in the inr coordinates;
+tangent_derivation_relation_eq_zero shows it kills every ratRelation.
+Under S.IsCompatibleLead lead, for t : S.GridBoundary lead,
+tangent_derivation_preserves_ideal shows the derivation preserves
+normalizedRelationIdeal. aeval_jacobian_det and aeval_rat_relation record that
+evaluation commutes with the Jacobian determinant and with ratRelation.
 -/
 
 module

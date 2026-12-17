@@ -1,6 +1,14 @@
 /- Reading edition
-Combines path approximations of elements with zero first moment and a partition entropy
-bound to approximate their sum with a partition element after stabilizer projection.
+Path approximation for a stabilizer projection of a cone sum plus a partition element. Each
+`x i` has mean zero and a path approximation with parameters `G`, `G`, and `e`. The hypotheses
+include `100 ≤ T`, `1 ≤ P`, `P ^ 3 * T ^ 30 ≤ G`, `(Fintype.card ι : ℝ) ≤ T`, `H B' ≤ T ^ 2`,
+and `e ≤ (P * T ^ 2)⁻¹`, with `Loc B'` and `Loc Z`. The conclusion is a path approximation of
+`stabilizerProj Z (coneSum Finset.univ x ⊞₂ (1 : ℝ≥0) • partitionValue w.A.toEquivariantModel B')`
+with parameters `G ^ 5`, `G ^ 5`, and `P⁻¹`.
+
+Warnings: `hDataZ` binds `Loc Z`. `hBadLe` bounds `sumErrorBound` by `2 * G ^ 3`. `hLogBound17` bounds `commonBound` by `4 * G ^ 3`. It is
+not a logarithmic bound by itself. `additionLawsExistIff` is used as an input. No equivalence
+is proved in this module.
 -/
 
 module
@@ -89,10 +97,10 @@ theorem stabilizer_proj_box_sum_path_approx (w : ZeroEstimates.Setup2) {ι : Typ
     rw [hδ]; refine inv_le_one_of_one_le₀ ?_
     nlinarith
   have hInvEZero : e₀⁻¹ = P * T ^ 2 := by rw [he₀, inv_inv]
-  obtain ⟨K, hK3⟩ : ∃ K : ℕ, K = Fintype.card ι + 1 := ⟨_, rfl⟩
+  obtain ⟨K, hKEqCardAddOne⟩ : ∃ K : ℕ, K = Fintype.card ι + 1 := ⟨_, rfl⟩
   have hK1 : (1 : ℝ) ≤ K := by
-    rw [hK3]; push_cast; linarith [(Nat.cast_nonneg (Fintype.card ι) : (0 : ℝ) ≤ _)]
-  have hK2 : (K : ℝ) ≤ 2 * T := by rw [hK3]; push_cast; linarith
+    rw [hKEqCardAddOne]; push_cast; linarith [(Nat.cast_nonneg (Fintype.card ι) : (0 : ℝ) ≤ _)]
+  have hK2 : (K : ℝ) ≤ 2 * T := by rw [hKEqCardAddOne]; push_cast; linarith
   obtain ⟨S₁, hS₁⟩ : ∃ S₁ : ℝ, S₁ = K * (G + 2) := ⟨_, rfl⟩
   have hS1Pos : 0 < S₁ := by rw [hS₁]; positivity
   have hS1Le : S₁ ≤ 4 * T * G := by
@@ -105,16 +113,16 @@ theorem stabilizer_proj_box_sum_path_approx (w : ZeroEstimates.Setup2) {ι : Typ
     apply Real.log_nonneg
     rw [le_div_iff₀ he0Pos]
     linarith
-  obtain ⟨bad, hBad⟩ : ∃ bad : ℝ, bad = K * G + 2000 * K * S₁ * Real.log (2 * S₁ / e₀) := ⟨_, rfl⟩
+  obtain ⟨sumErrorBound, hSumErrorBoundEq⟩ : ∃ sumErrorBound : ℝ, sumErrorBound = K * G + 2000 * K * S₁ * Real.log (2 * S₁ / e₀) := ⟨_, rfl⟩
   have hLogLe : Real.log (2 * S₁ / e₀) ≤ 2 * S₁ * (P * T ^ 2) := by
     have hq : 2 * S₁ / e₀ = 2 * S₁ * (P * T ^ 2) := by rw [div_eq_mul_inv, hInvEZero]
     rw [hq]
     have := Real.log_le_sub_one_of_pos (show 0 < 2 * S₁ * (P * T ^ 2) by positivity)
     linarith
-  have hBadNonneg : 0 ≤ bad := by
-    rw [hBad]
+  have hSumErrorBoundNonneg : 0 ≤ sumErrorBound := by
+    rw [hSumErrorBoundEq]
     positivity
-  have hBadLe : bad ≤ 2 * G ^ 3 := by
+  have hBadLe : sumErrorBound ≤ 2 * G ^ 3 := by
     have h1 : (K : ℝ) * G ≤ G ^ 3 := by
       have hKG : (K : ℝ) ≤ G := by linarith
       calc (K : ℝ) * G ≤ G * G := by gcongr
@@ -128,19 +136,19 @@ theorem stabilizer_proj_box_sum_path_approx (w : ZeroEstimates.Setup2) {ι : Typ
         _ = (128000 * P * T ^ 5) * G ^ 2 := by ring
         _ ≤ G * G ^ 2 := by gcongr; exact hCPTLeG 128000 (by norm_num) (by norm_num)
         _ = G ^ 3 := by ring
-    rw [hBad]; linarith
+    rw [hSumErrorBoundEq]; linarith
   obtain ⟨ω, -, -, hΛ, -⟩ := exists_log_weighting_of_window (x := max (10 ^ 6) (max
       (8 * S₁ * (K : ℝ) ^ 3 * ((K : ℝ) * G + 2000 * K * S₁ * Real.log (2 * S₁ / e₀)) / (1 / 2 : ℝ) ^ 3)
       (max ((G ^ 4) ^ 10) ((G ^ 5) ^ 140)))) (le_max_left _ _)
   have hLeMaxA := (le_max_left _ _).trans ((le_max_right _ _).trans hΛ)
   have hLeMaxB := (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hΛ))
   have hLeMaxC := (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hΛ))
-  have hsum := (w.weighted_box_sum_path_approx Finset.univ (N := K) (by rw [hK3]; simp) (by rw [hK3]; omega) x
+  have hsum := (w.weighted_box_sum_path_approx Finset.univ (N := K) (by rw [hKEqCardAddOne]; simp) (by rw [hKEqCardAddOne]; omega) x
     (fun _ => 1) ω (R₀ := G) (B₀ := G) (e₀ := e₀) (e₁ := 1 / 2) (S := S₁) (fun i _ => hx0 i)
     (fun i _ => Setup2.PathApproximation.mono w (hx i) le_rfl le_rfl (he.trans he₀.symm.le)) (fun _ _ => le_rfl) hGOne hGPos.le he0Pos he0LeOne
     (by norm_num) hS₁ hLeMaxA).1
   simp only [one_smul] at hsum
-  rw [← hBad] at hsum
+  rw [← hSumErrorBoundEq] at hsum
   obtain ⟨y, hy, hyDist⟩ := hsum
   have hF := pathApprox_partitionElement w hB (N := T) (e := e₀) hOneLeT he0Pos he0LeOne hH
   obtain ⟨z, hz, hzDist⟩ := hF
@@ -151,7 +159,7 @@ theorem stabilizer_proj_box_sum_path_approx (w : ZeroEstimates.Setup2) {ι : Typ
           mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT (by norm_num)) (by positivity)
       _ ≤ G := hCPTLeG 10 (by norm_num) (by norm_num)
   have hGBound : 2000 * (T + 1) ≤ G := by linarith
-  have hGLePow2 : G ≤ G ^ 4 := le_self_pow₀ hGOne (by norm_num)
+  have hGLeGPowFour : G ≤ G ^ 4 := le_self_pow₀ hGOne (by norm_num)
   have hGCubeLeFourth : G ^ 3 ≤ G ^ 4 := pow_le_pow_right₀ hGOne (by norm_num)
   have hGCubeLeFourth2 : G ^ 3 ≤ G ^ 4 := hGMono 3
   have hGSqLeCube : G ^ 2 ≤ G ^ 3 := hGMono 2
@@ -163,22 +171,22 @@ theorem stabilizer_proj_box_sum_path_approx (w : ZeroEstimates.Setup2) {ι : Typ
       rw [hδ, one_div]
       refine inv_anti₀ (by positivity) ?_
       linarith)
-    hδ1 (R := 2 * S₁) (R' := 10 * T ^ 2 / e₀) (B := bad) (B' := 2000 * (T + 1)) hS1LeGPow
+    hδ1 (R := 2 * S₁) (R' := 10 * T ^ 2 / e₀) (B := sumErrorBound) (B' := 2000 * (T + 1)) hS1LeGPow
     (by linarith)
     (by linarith) (by linarith) hLeMaxB hy hz
-  obtain ⟨scaleFactor, hR⟩ : ∃ scaleFactor : ℝ, scaleFactor = 2 * S₁ + 10 * T ^ 2 / e₀ + δ := ⟨_, rfl⟩
-  obtain ⟨commonBound, hCommon⟩ : ∃ commonBound : ℝ, commonBound = bad + 2000 * (T + 1) + 10 ^ 4 * (2 * S₁ + 10 * T ^ 2 / e₀ + 1) * Real.log (G ^ 4) :=
+  obtain ⟨scaleFactor, hScaleFactorEq⟩ : ∃ scaleFactor : ℝ, scaleFactor = 2 * S₁ + 10 * T ^ 2 / e₀ + δ := ⟨_, rfl⟩
+  obtain ⟨commonBound, hCommonBoundEq⟩ : ∃ commonBound : ℝ, commonBound = sumErrorBound + 2000 * (T + 1) + 10 ^ 4 * (2 * S₁ + 10 * T ^ 2 / e₀ + 1) * Real.log (G ^ 4) :=
     ⟨_, rfl⟩
-  rw [← hR, ← hCommon] at hv
-  have hNonneg : 0 ≤ 10 * T ^ 2 / e₀ := by positivity
-  have hRPos3 : 0 < scaleFactor := by rw [hR]; linarith
+  rw [← hScaleFactorEq, ← hCommonBoundEq] at hv
+  have hDivTermNonneg : 0 ≤ 10 * T ^ 2 / e₀ := by positivity
+  have hRPos3 : 0 < scaleFactor := by rw [hScaleFactorEq]; linarith
   have hOneLeTG : 1 ≤ T * G := by nlinarith
-  have hRLeTenTG : scaleFactor ≤ 10 * T * G := by rw [hR]; linarith
+  have hRLeTenTG : scaleFactor ≤ 10 * T * G := by rw [hScaleFactorEq]; linarith
   have hRAddOneLe : scaleFactor + 1 ≤ 11 * T * G := by linarith
   have hLogGLe : Real.log G ≤ G := (Real.log_le_sub_one_of_pos hGPos).trans (by linarith)
   have hLogGNonneg : 0 ≤ Real.log G := Real.log_nonneg hGOne
   have hLogBound17 : commonBound ≤ 4 * G ^ 3 := by
-    rw [hCommon, Real.log_pow]
+    rw [hCommonBoundEq, Real.log_pow]
     have h1 : 10 ^ 4 * (2 * S₁ + 10 * T ^ 2 / e₀ + 1) * ((4 : ℕ) * Real.log G) ≤ G ^ 3 := by
       calc 10 ^ 4 * (2 * S₁ + 10 * T ^ 2 / e₀ + 1) * ((4 : ℕ) * Real.log G)
           ≤ 10 ^ 4 * (10 * T * G) * (4 * G) := by
@@ -191,14 +199,14 @@ theorem stabilizer_proj_box_sum_path_approx (w : ZeroEstimates.Setup2) {ι : Typ
             linarith
         _ = G ^ 3 := by ring
     linarith
-  obtain ⟨NE, hNE⟩ : ∃ NE : ℕ, NE = ⌈(4 * scaleFactor / δ) ^ 2⌉₊ := ⟨_, rfl⟩
-  have hSqLeNE : (4 * scaleFactor / δ) ^ 2 ≤ NE := by rw [hNE]; exact Nat.le_ceil _
+  obtain ⟨NE, hNEEq⟩ : ∃ NE : ℕ, NE = ⌈(4 * scaleFactor / δ) ^ 2⌉₊ := ⟨_, rfl⟩
+  have hSqLeNE : (4 * scaleFactor / δ) ^ 2 ≤ NE := by rw [hNEEq]; exact Nat.le_ceil _
   have hNEPos : 0 < NE := by
     have : (0 : ℝ) < NE := lt_of_lt_of_le (by positivity) hSqLeNE
     exact_mod_cast this
   have hq : 4 * scaleFactor / δ = 16 * P * T * scaleFactor := by rw [div_eq_mul_inv, hδ, inv_inv]; ring
   have hNEUpper : (NE : ℝ) ≤ 25601 * P ^ 2 * T ^ 4 * G ^ 2 := by
-    have h1 : (NE : ℝ) < (4 * scaleFactor / δ) ^ 2 + 1 := by rw [hNE]; exact Nat.ceil_lt_add_one (by positivity)
+    have h1 : (NE : ℝ) < (4 * scaleFactor / δ) ^ 2 + 1 := by rw [hNEEq]; exact Nat.ceil_lt_add_one (by positivity)
     have h2 : (4 * scaleFactor / δ) ^ 2 ≤ 25600 * P ^ 2 * T ^ 4 * G ^ 2 := by
       rw [hq]
       calc (16 * P * T * scaleFactor) ^ 2 ≤ (16 * P * T * (10 * T * G)) ^ 2 := by gcongr

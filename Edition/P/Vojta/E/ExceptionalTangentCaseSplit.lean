@@ -1,7 +1,16 @@
 /- Reading edition
-Assembles the main statement by splitting into the exceptional case and its complement,
-using monotonicity of boundedness under renaming and enlarged bounds and of the
-exceptional predicate.
+Preliminary monotonicity lemmas: bounded_rename_of_injective7 preserves Bounded2
+under injective renaming, bounded_mono44 enlarges a Bounded2 bound, and
+exceptional_mono enlarges the bound in Exceptional2.
+exceptional_case_split_assembly then proves ExceptionalSplitStatement from its
+intro'd assumed inputs (hreg, hHomExt, hLiesOver, hDepthPos, hdiag, hMonicRel,
+htan, and the cardinality and boundedness hypotheses), splitting on whether
+Exceptional2 (arithmeticTowerBound g) holds for the inl coordinates. In the
+exceptional case the conclusion is immediate. In the complement, the assumed
+inputs are used to build a model, relations with nonzero derivative, and tangent
+data, and hdiag is applied: its exceptional alternative at a smaller bound
+contradicts the complement assumption via exceptional_mono, and its remaining
+alternative gives a height estimate that is converted to the final bound.
 -/
 
 import P.Vojta.A.AtlasValuationAndHeightTransfer
@@ -73,21 +82,21 @@ theorem exceptional_case_split_assembly : ExceptionalSplitStatement := by
   have hx : x = 𝒢.z.val ∘ c := funext fun l => (hc l).2.symm
   have hxq : ∀ q, aeval x q = 𝒢.z.val (aeval c q) := fun q => by
     rw [hx, (aeval_mem_and_val_aeval12 𝒢.z c hCMem q).2]
-  have hWeight : 𝒢.Admissible4 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1) 2 := by
-    refine ⟨hs, by omega, le_rfl, fun H hH hHDegree hHCoeff => hex ⟨rename φ H, fun h0 => hH ?_, ?_, ?_⟩⟩
+  have hAdmissibleCutWeight : 𝒢.Admissible4 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1) 2 := by
+    refine ⟨hs, by omega, le_rfl, fun H hH hHBounded hHAevalZero => hex ⟨rename φ H, fun h0 => hH ?_, ?_, ?_⟩⟩
     · exact rename_injective φ hφ (h0.trans (map_zero _).symm)
-    · exact bounded_mono44 (size_scaled_parameter_le_tower g) (bounded_rename_of_injective7 hφ (b := size (scaledGrowthParameter g)) hHDegree)
+    · exact bounded_mono44 (size_scaled_parameter_le_tower g) (bounded_rename_of_injective7 hφ (b := size (scaledGrowthParameter g)) hHBounded)
     · have hXComp : (x ∘ Sum.inl) ∘ φ = 𝒢.z.val ∘ 𝒢.T := funext fun b => by simp [hTEq, hx]
       rw [aeval_rename, hXComp]
-      exact hHCoeff
+      exact hHAevalZero
   have hR := hreg F 𝒢 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1)
   have hRAux := hR.2.1 le_rfl
   have hDMem : ∀ b l, 𝒢.D b (c l) ∈ 𝒢.z.A := fun b l =>
-    (hR.2.2.2.2.2.1 (c l) (𝒢.D b) hWeight (hc l).1 fun i => hRAux.1.2 b i).1
+    (hR.2.2.2.2.2.1 (c l) (𝒢.D b) hAdmissibleCutWeight (hc l).1 fun i => hRAux.1.2 b i).1
   have hrel : ∀ l : ν, ∃ P : MvPolynomial (Option (Fin 𝒢.s)) ℤ, Small2 2 (size (scaledGrowthParameter g)) P ∧
       aeval (fun o => o.elim (c (.inr l)) 𝒢.T) P = 0 ∧
       aeval (fun o => 𝒢.z.val (o.elim (c (.inr l)) 𝒢.T)) (pderiv none P) ≠ 0 := fun l =>
-    (hDepthPos F 𝒢 (Fin 𝒢.s) 𝒢.T).2 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1) (c (.inr l)) hWeight 𝒢.basis.1
+    (hDepthPos F 𝒢 (Fin 𝒢.s) 𝒢.T).2 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1) (c (.inr l)) hAdmissibleCutWeight 𝒢.basis.1
       hRAux.2 (hc _).1 fun d hd => by rw [hR.2.2.1 d]; simp [hd]
   choose P hPBound16 hPRel hEach3 using hrel
   let R : ν → MvPolynomial (Option σ) ℤ := fun l => rename (Option.map φ) (P l)
@@ -115,20 +124,20 @@ theorem exceptional_case_split_assembly : ExceptionalSplitStatement := by
     exact hEach3 l
   have hSumZero : ∀ s l, ∑ k, v s k * aeval x (pderiv k (off_lines_criterion R l)) = 0 := by
     intro s l
-    have hAevalZero : ∀ q : MvPolynomial (σ ⊕ ν) ℤ, aeval c q = 0 →
+    have hDerivationAevalSumZeroOfAevalZero : ∀ q : MvPolynomial (σ ⊕ ν) ℤ, aeval c q = 0 →
         ∑ k, 𝒢.z.val (𝒢.D (ψ s) (c k)) * aeval x (pderiv k q) = 0 := fun q hq => by
       have h := val_derivation_aeval_sum 𝒢.z (𝒢.D (ψ s)) c hCMem (fun k => hDMem _ k) q
       rw [hq, map_zero, val_zero2, ← hx] at h
       exact h.symm
     have hw : (fun k => 𝒢.z.val (𝒢.D (ψ s) (c k))) = v s := by
-      refine eq_tangent_of_normalized_solution htan s _ (fun t => ?_) (fun j => hAevalZero _ ?_)
+      refine eq_tangent_of_normalized_solution htan s _ (fun t => ?_) (fun j => hDerivationAevalSumZeroOfAevalZero _ ?_)
       · have h1 : c (.inl t) = 𝒢.T (ψ t) :=
           (hT ⟨.inl t, Finset.mem_image_of_mem _ (Finset.mem_univ t)⟩).symm
         simp only [h1, 𝒢.dual, hψ.1.eq_iff]
         split_ifs <;> simp [val_one2, val_zero2]
       · have h := hTSpec (.inr j) (by simp)
         simpa [equations, aeval_rename] using h
-    have h := hAevalZero _ (hcR l)
+    have h := hDerivationAevalSumZeroOfAevalZero _ (hcR l)
     simpa only [congrFun hw] using h
   have hTangentAux2 : IsTangentData (off_lines_criterion R) x v := tangent_of_simple_coordinate_roots R x v hz hPderivNe htan.2.2.1 hSumZero
   have hRb : ∀ l, Bounded2 (2 ^ 2 ^ scaledGrowthParameter g) (R l) := fun l => bounded_rename_of_injective7 hMapInj (hPBound16 l)

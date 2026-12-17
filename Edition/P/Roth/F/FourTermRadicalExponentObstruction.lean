@@ -1,6 +1,7 @@
 /- Reading edition
-Constructs primitive four-term zero sums from consecutive cubes and bounds their radicals
-to rule out the stated inequality for every exponent below three.
+Uses the four-term zero sum 1 + m ^ 3 + 3 * m * (m + 1) - (m + 1) ^ 3 = 0 with m = 4 ^ k - 1.
+The tuple is primitive and has no vanishing subsum. Its product radical is at most 6 * m. This
+rules out the stated bound for every exponent below three.
 -/
 
 module

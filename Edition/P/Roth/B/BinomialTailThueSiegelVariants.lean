@@ -1,8 +1,12 @@
 /- Reading edition
-Formulates Thue–Siegel admissibility via the binomial upper tail P[Bin(2n−1, 1/κ) ≥ n]
-and gives a sufficient Chernoff criterion. States logarithmic form-value and Roth-type
-approximation bounds in effective and computable forms. Checks three numerical examples,
-including x³ − 2y³.
+Defines Thue–Siegel admissibility for `n ≥ 1` using the binomial upper tail
+`P[Bin(2n−1, 1/κ) ≥ n]`, with `κ ≥ 2` and `d` times the tail at most `1`. Defines a
+separate Chernoff condition, but proves no implication from it to admissibility.
+States, without proving, logarithmic coprime form-value bounds and Roth-type
+approximation bounds, in existential-constant and computable-constant forms. Proves
+three numerical examples: admissibility at `n = 2`, `d = 3`, `κ = 11/4`; the Chernoff
+condition at `n = 15`, `d = 3`, `κ = 11/4`; and homogeneity, coprimality of `(5, 4)`,
+and value `-3` for `x³ − 2y³`.
 -/
 
 import P.Roth.W.WeightedHomogeneousValueBounds

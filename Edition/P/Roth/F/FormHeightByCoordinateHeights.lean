@@ -1,6 +1,13 @@
 /- Reading edition
-Bounds the height of a form by the sum of its coordinate heights and shows that it
-dominates the affine height, including for the zero vector.
+Compares the form height of a coordinate vector over a number field with its
+coordinate heights and its projective height. The form height, the normalised
+log height of the vector with 1 adjoined, is at most the sum of the normalised
+single-coordinate log heights. It also dominates the absolute log projective
+height of the vector. For a nonzero vector this is because its log height is
+at most that of the vector with 1 adjoined. For the zero vector the projective
+height is 0 while the form height is nonnegative. Warning: affine_height_zero
+and form_and_affine_height_bounds name projective-height facts, not affine
+height.
 -/
 
 module

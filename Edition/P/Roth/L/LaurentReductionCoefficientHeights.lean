@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds the heights of coefficients of Laurent reduction matrix entries over number fields
-by estimating each recursive reduction step.
+Bounds the heights of coefficients of Laurent reduction matrix entries over
+number fields by estimating each recursive reduction step. Warning:
+hCoeffHeight10 and hMainIneq6 each bind two different facts in this module.
 -/
 
 import P.Roth.L.LaurentMonomialReductionMatrix

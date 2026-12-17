@@ -1,6 +1,15 @@
 /- Reading edition
-Relates logarithmic houses to infinite places and norms, constructs common denominator
-ideals, and obtains integral linear combinations with controlled norm factors.
+Relates HeightElimination.logHouse to infinite places and norms. The first house and
+norm results restate imported theorems; exp_bounds_of_log_approx and
+log_abs_norm_span_eq_integer_log_height_norm are proved here.
+exists_denominator_ideal_with_norm_bound assumes a BoundedDenominatorClearingStatement
+hypothesis and constructs from it a denominator ideal with a logarithmic norm bound and
+the stated norm factorization for each of its elements. The final theorem constructs a
+factor ideal and integral linear combinations with controlled norm factors.
+Warning: exists_coprime_ideal asserts no coprimality, and upperUnit is an ideal, not a
+unit; the theorem produces a nonzero ideal whose absolute norm, multiplied by the
+absolute norm of the span of the given elements, equals the absolute norm of the span
+of L₀, together with the stated linear-combination identity.
 -/
 
 import P.ExplicitBounds.L.LogHouseAndIdealBounds
@@ -69,13 +78,13 @@ theorem exists_denominator_ideal_with_norm_bound (hCD :
         Ideal.absNorm (Ideal.span (Set.range m)) * Ideal.absNorm I =
           Ideal.absNorm (Ideal.span {n}) := by
   classical
-  obtain ⟨D, y, hD0, hDProp, hy⟩ := hCD F ζ z
+  obtain ⟨D, y, hD0, hLogDLe, hy⟩ := hCD F ζ z
   set Do : 𝓞 F := ((D : ℤ) : 𝓞 F) with hDEq5
   have hDF : ((Do : 𝓞 F) : F) = (D : F) := by simp [hDEq5]
   have hDNeZero : (D : F) ≠ 0 := by exact_mod_cast hD0.ne'
   have hDoNeZero : Do ≠ 0 := fun h => hDNeZero (by rw [← hDF, h]; simp)
   let c : Option ζ → 𝓞 F := fun o => Option.elim o Do y
-  set 𝔠 := Ideal.span (Set.range c) with hMem32
+  set 𝔠 := Ideal.span (Set.range c) with hSpanRangeCEq
   have hle : Ideal.span {Do} ≤ 𝔠 :=
     (Ideal.span_singleton_le_iff_mem _).mpr (Ideal.subset_span ⟨none, rfl⟩)
   obtain ⟨I, hI⟩ := Ideal.dvd_iff_le.mpr hle
@@ -99,7 +108,7 @@ theorem exists_denominator_ideal_with_norm_bound (hCD :
     rw [hDEq5, logHouse_intCast, hLogHeightD] at h2
     have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
     calc Real.log (Ideal.absNorm I) ≤ finrank ℚ F * Real.log D := h1.trans h2
-      _ ≤ finrank ℚ F * (finrank ℚ F * ∑ i, ht (z i)) := mul_le_mul_of_nonneg_left hDProp hFinrankNonneg
+      _ ≤ finrank ℚ F * (finrank ℚ F * ∑ i, ht (z i)) := mul_le_mul_of_nonneg_left hLogDLe hFinrankNonneg
       _ = (finrank ℚ F : ℝ) ^ 2 * ∑ i, ht (z i) := by ring
   · intro n hn
     have hmem : ∀ i, Do ∣ n * y i := fun i => by
@@ -129,7 +138,7 @@ theorem exists_denominator_ideal_with_norm_bound (hCD :
         · rintro ⟨_, rfl, _, ⟨j, rfl⟩, rfl⟩; exact ⟨Do, rfl, m j, ⟨j, rfl⟩, hc j⟩
       have h2 := congrArg Ideal.absNorm hSpanMul
       rw [map_mul, map_mul, hI, map_mul] at h2
-      rw [← hMem32] at h2
+      rw [← hSpanRangeCEq] at h2
       have h3 : Ideal.absNorm 𝔠 * (Ideal.absNorm (Ideal.span (Set.range m)) * Ideal.absNorm I) =
           Ideal.absNorm 𝔠 * Ideal.absNorm (Ideal.span {n}) := by
         rw [mul_comm (Ideal.absNorm 𝔠) (Ideal.absNorm (Ideal.span {n})), ← h2]; ring
@@ -148,19 +157,19 @@ theorem exists_coprime_ideal {φ : Type} [Fintype φ] (L₀ : 𝓞 F) (L : φ �
   set gg := Ideal.span (Set.range x) with hgg
   have hle : Ideal.span {L₀} ≤ gg :=
     (Ideal.span_singleton_le_iff_mem _).mpr (Ideal.subset_span ⟨none, rfl⟩)
-  obtain ⟨upperUnit, hFactor⟩ := Ideal.dvd_iff_le.mpr hle
+  obtain ⟨upperUnit, hSpanL0FactorEq⟩ := Ideal.dvd_iff_le.mpr hle
   have hs0 : Ideal.span {L₀} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
-  refine ⟨upperUnit, fun h => hs0 (by rw [hFactor, h, Ideal.mul_bot]), by rw [hFactor, map_mul],
+  refine ⟨upperUnit, fun h => hs0 (by rw [hSpanL0FactorEq, h, Ideal.mul_bot]), by rw [hSpanL0FactorEq, map_mul],
     fun U hU hUNeZero => ?_⟩
   obtain ⟨mm, hmm⟩ := Ideal.dvd_iff_le.mpr ((Ideal.span_singleton_le_iff_mem _).mpr hU)
   have hSpanNeBot : Ideal.span {U} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
   have hmmNeBot : mm ≠ ⊥ := fun h => hSpanNeBot (by rw [hmm, h, Ideal.mul_bot])
   have hNormMem : ((Ideal.absNorm mm : ℕ) : 𝓞 F) ∈ mm := Ideal.absNorm_mem mm
   have hmem : ((Ideal.absNorm mm : ℕ) : 𝓞 F) * L₀ ∈ Ideal.span {U} * gg := by
-    have : Ideal.span {U} * gg = mm * Ideal.span {L₀} := by rw [hmm, hFactor]; ring
+    have : Ideal.span {U} * gg = mm * Ideal.span {L₀} := by rw [hmm, hSpanL0FactorEq]; ring
     rw [this]; exact Ideal.mul_mem_mul hNormMem (Ideal.mem_span_singleton_self L₀)
-  obtain ⟨traceCenter, hzMem, hMemEq⟩ := Ideal.mem_span_singleton_mul.mp hmem
-  obtain ⟨cc, hcc⟩ := (Submodule.mem_span_range_iff_exists_fun (𝓞 F)).mp hzMem
+  obtain ⟨spanRangeElement, hSpanRangeElementMem, hMemEq⟩ := Ideal.mem_span_singleton_mul.mp hmem
+  obtain ⟨cc, hcc⟩ := (Submodule.mem_span_range_iff_exists_fun (𝓞 F)).mp hSpanRangeElementMem
   refine ⟨Ideal.absNorm mm, fun f => cc (some f), cc none,
     Nat.pos_of_ne_zero (by rwa [Ne, Ideal.absNorm_eq_zero_iff]), by rw [hmm, map_mul, mul_comm], ?_⟩
   rw [← hMemEq, ← hcc, Fintype.sum_option]

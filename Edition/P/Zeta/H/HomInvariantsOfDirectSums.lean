@@ -37,6 +37,9 @@ spaces (for `G = 1`, `V = ℕ →₀ ℂ`, `W = U = ℂ`, `0 ≠ 0 + 1`). Note `
 
 Imported only by P.M09766 (AdditiveInvariantsAreHomDimensions), which combines both `finrank`
 theorems to prove `isAdditive_finrank_hom`.
+
+Warning: the namespace `ArtinHolomorphy3` states no Artin or holomorphy result. The contents
+are the representation Hom dimension results above.
 -/
 
 module

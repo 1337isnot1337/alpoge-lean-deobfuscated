@@ -1,6 +1,10 @@
 /- Reading edition
-Shows that a nonzero bivariate relation of total degree at most n between generators x and
-y bounds the degree of the function field over k(x) by n.
+`coeff_eq_zero_of_sum_monomials_eq_zero` shows that a vanishing monomial sum has zero coefficients
+when each `y`-exponent is below `Module.finrank k⟮x⟯ K`. It assumes `x` is not a constant from
+`k`, that `x` and `y` generate `K`, and it uses the imported `linearIndependent_monomial_basis`.
+`finrank_le_of_bivariate_relation` then shows that a nonzero `G` with total degree at most `n` and
+`MvPolynomial.aeval ![x, y] G = 0` forces `Module.finrank k⟮x⟯ K ≤ n`. Both results use `L` and
+the curve function field assumption on `K` over `k`.
 -/
 
 import P.Vojta.T.TranscendentalPowerBasisIndependence

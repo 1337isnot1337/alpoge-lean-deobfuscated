@@ -1,7 +1,10 @@
 /- Reading edition
-Shows that self cross energy, and the squared norms of lifted families and approximants,
-are at most a small power of T. Also records the elementary bounds T^(1/1000) ≥ 1 and
-100eT ≤ 1.
+Under admissibility and vanishing-weights hypotheses, `crossEnergy sc.n a a` is at most
+`sc.T ^ (1 / 1000 : ℝ)`. The squared norms in `norm_sq_lift_le` and
+`norm_sq_approximant_le` are at most twice that power, under `Uniform2` and, for the
+approximant, `CellApproximationBounds`. The module also proves
+`1 ≤ sc.T ^ (1 / 1000 : ℝ)` and `100 * sc.e * sc.T ≤ 1`, where `sc.e` is a scale field.
+Warning: `hOneLeT5` binds `1 ≤ sc.T` in one proof and `1 / sc.T ≤ 1` in another.
 -/
 
 module
@@ -22,7 +25,7 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 variable {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {q Q : ℕ} [NeZero q] [NeZero Q] {a : ℕ → ℝ → ℝ≥0}
 
-theorem log_inner_self_le_of_vanishing_weights (hT : isAdmissible2 sc) (J : w.VanishingWeights sc Q a) :
+theorem crossEnergy_le_pow_thousandth_of_vanishing_weights (hT : isAdmissible2 sc) (J : w.VanishingWeights sc Q a) :
     crossEnergy sc.n a a ≤ sc.T ^ (1 / 1000 : ℝ) := by
   have hOneLeY : 1 ≤ sc.Y := by linarith [sc.seven_le_Y]
   have hs : ∀ m μ, a m μ ≠ 0 → 1 < μ ∧ μ < sc.Y := fun m μ h =>
@@ -52,7 +55,7 @@ theorem hundred_e_T_le_one (hT : isAdmissible2 sc) : 100 * sc.e * sc.T ≤ 1 := 
 theorem norm_sq_lift_le (hT : isAdmissible2 sc) (J : w.VanishingWeights sc Q a) {X : SampleDomain → ZMod Q} (hX : Uniform2 X) :
     norm2 (J.Y X) ^ 2 ≤ 2 * sc.T ^ (1 / 1000 : ℝ) := by
   have h := (abs_le.mp (Setup2.VanishingWeights.normSq_sub_crossEnergy_le w J hX)).2
-  have hg := log_inner_self_le_of_vanishing_weights hT J
+  have hg := crossEnergy_le_pow_thousandth_of_vanishing_weights hT J
   have h1 := one_le_pow_thousandth hT
   have hTConsequence := hundred_e_T_le_one hT
   linarith
@@ -60,7 +63,7 @@ theorem norm_sq_lift_le (hT : isAdmissible2 sc) (J : w.VanishingWeights sc Q a) 
 theorem norm_sq_approximant_le (hT : isAdmissible2 sc) (J : w.VanishingWeights sc Q a) {ζ : CellStableFamily w sc q a} (hζ : CellApproximationBounds ζ)
     {X : SampleDomain → ZMod q} (hX : Uniform2 X) : norm2 (ζ.Y X) ^ 2 ≤ 2 * sc.T ^ (1 / 1000 : ℝ) := by
   have h := (abs_le.mp (hζ.norm_sq_eq_weighted_step_sum X hX)).2
-  have hg := log_inner_self_le_of_vanishing_weights hT J
+  have hg := crossEnergy_le_pow_thousandth_of_vanishing_weights hT J
   have h1 := one_le_pow_thousandth hT
   have hOneLeT5 : 1 / sc.T ≤ 1 := by
     rw [div_le_one (by linarith [sc.hundred_le_T])]

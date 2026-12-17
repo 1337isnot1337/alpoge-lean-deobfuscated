@@ -1,6 +1,8 @@
 /- Reading edition
-Proves that the pth iterate of the twisted derivative equals the ordinary auxiliary
-derivative multiplied by bX1ᵖ by checking the derivation law and polynomial generators.
+Proves that the p-th iterate of the twisted derivative is the ordinary derivative multiplied
+by the constant b * X 1 ^ p, for prime p and natural b. The proof checks additivity and the
+Leibniz rule, then polynomial generators. The name twisted_derivative_mul2 is a plain archive
+name and stays unchanged.
 -/
 
 module
@@ -20,19 +22,19 @@ theorem iterate_succ_apply_outer {α : Type*} (f : α → α) (n : ℕ) (x : α)
 theorem iterate_succ_apply_inner {α : Type*} (f : α → α) (n : ℕ) (x : α) : f^[n + 1] x = f^[n] (f x) :=
   Function.iterate_succ_apply f n x
 
-theorem iterate_add2 {R : Type*} [CommRing R] (d : R → R) (hAddRelation : ∀ x y, d (x + y) = d x + d y) (n : ℕ)
+theorem iterate_add {R : Type*} [CommRing R] (d : R → R) (hAdd : ∀ x y, d (x + y) = d x + d y) (n : ℕ)
     (x y : R) : d^[n] (x + y) = d^[n] x + d^[n] y := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [iterate_succ_apply_outer, ih, hAddRelation, iterate_succ_apply_outer, iterate_succ_apply_outer]
+    rw [iterate_succ_apply_outer, ih, hAdd, iterate_succ_apply_outer, iterate_succ_apply_outer]
 
-theorem iterate_mul_leibniz {R : Type*} [CommRing R] (d : R → R) (hAddRelation : ∀ x y, d (x + y) = d x + d y)
+theorem iterate_mul_leibniz {R : Type*} [CommRing R] (d : R → R) (hAdd : ∀ x y, d (x + y) = d x + d y)
     (hmul : ∀ x y, d (x * y) = d x * y + x * d y) (n : ℕ) (x y : R) :
     d^[n] (x * y) = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, n.choose ij.1 • (d^[ij.1] x * d^[ij.2] y) := by
   have hsum : ∀ (s : Finset (ℕ × ℕ)) (F : ℕ × ℕ → R), d (∑ i ∈ s, F i) = ∑ i ∈ s, d (F i) :=
-    fun s F => map_sum (AddMonoidHom.mk' d hAddRelation) F s
-  have hMapNsmul : ∀ (k : ℕ) (z : R), d (k • z) = k • d z := fun k z => map_nsmul (AddMonoidHom.mk' d hAddRelation) k z
+    fun s F => map_sum (AddMonoidHom.mk' d hAdd) F s
+  have hMapNsmul : ∀ (k : ℕ) (z : R), d (k • z) = k • d z := fun k z => map_nsmul (AddMonoidHom.mk' d hAdd) k z
   have hs : ∀ (k : ℕ) (z : R), d (d^[k] z) = d^[k + 1] z := fun k z => (iterate_succ_apply_outer d k z).symm
   induction n with
   | zero => simp
@@ -45,16 +47,16 @@ theorem iterate_mul_leibniz {R : Type*} [CommRing R] (d : R → R) (hAddRelation
     exact Finset.sum_congr rfl fun ij hij => by
       rw [Nat.choose_symm_of_eq_add (Finset.HasAntidiagonal.mem_antidiagonal.mp hij).symm]
 
-theorem prime_iterate_leibniz {R : Type*} [CommRing R] (d : R → R) (hAddRelation : ∀ x y, d (x + y) = d x + d y)
+theorem prime_iterate_leibniz {R : Type*} [CommRing R] (d : R → R) (hAdd : ∀ x y, d (x + y) = d x + d y)
     (hmul : ∀ x y, d (x * y) = d x * y + x * d y) (p : ℕ) (hp : p.Prime)
     (hc : ∀ k, 0 < k → k < p → ∀ z : R, p.choose k • z = 0) (x y : R) :
     d^[p] (x * y) = d^[p] x * y + x * d^[p] y := by
-  rw [iterate_mul_leibniz d hAddRelation hmul, Finset.sum_eq_add_of_mem (p, 0) (0, p) (by simp) (by simp)
+  rw [iterate_mul_leibniz d hAdd hmul, Finset.sum_eq_add_of_mem (p, 0) (0, p) (by simp) (by simp)
     (by simp [hp.ne_zero])]
   · simp
-  · rintro ⟨i, j⟩ hij hPairCondition
+  · rintro ⟨i, j⟩ hij hPairNe
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
-    simp only [ne_eq, Prod.mk.injEq] at hPairCondition
+    simp only [ne_eq, Prod.mk.injEq] at hPairNe
     exact hc i (by omega) (by omega) _
 
 section
@@ -166,7 +168,7 @@ theorem prime_choose_smul_eq_zero (k : ℕ) (hk : 0 < k) (hkp : k < p) (z : Auxi
 
 theorem prime_iterate_twisted_add (x y : AuxiliaryPolynomial2 p) :
     (twistedDerivative p b)^[p] (x + y) = (twistedDerivative p b)^[p] x + (twistedDerivative p b)^[p] y :=
-  iterate_add2 (twistedDerivative p b) (twisted_derivative_add p b) p x y
+  iterate_add (twistedDerivative p b) (twisted_derivative_add p b) p x y
 
 theorem prime_iterate_twisted_mul (x y : AuxiliaryPolynomial2 p) :
     (twistedDerivative p b)^[p] (x * y) = (twistedDerivative p b)^[p] x * y + x * (twistedDerivative p b)^[p] y :=

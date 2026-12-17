@@ -1,7 +1,12 @@
 /- Reading edition
-Bounds a T-power logarithmic quantity by β/z and shows that projecting onto a
-stabilizer-fixed set keeps a path approximation with radius, distance and error increased
-only by controlled amounts.
+A numeric tower error bound, then a projection statement. For `100 ≤ T`, `T ^ 35 ≤ β`,
+and `0 < z ≤ T`, the logarithmic error term is at most `β / z`. Above a threshold
+constant, projecting a path approximation onto the stabilizer of a uniform family `Z`
+keeps a path approximation, with radius increased by `1 / (2 * sc.T)`, distance
+increased by `M * g.β / z`, and error increased by `1 / sc.T`, under the stated bounds
+on the original radius and distance.
+Warning: `ScaleConditions2` is an assumed hypothesis package. The namespace
+`StabilizerProjection2` is this projection statement, not a second projection.
 -/
 
 module
@@ -20,18 +25,18 @@ namespace ZetaTheory.ResidueAssembly.StabilizerProjection2
 
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory
 
-theorem tower_error_le {T β z : ℝ} (hT : 100 ≤ T) (hβ : T ^ 35 ≤ β) (hz : 0 < z) (hZLeT6 : z ≤ T) :
+theorem tower_error_le {T β z : ℝ} (hT : 100 ≤ T) (hβ : T ^ 35 ≤ β) (hz : 0 < z) (hZLeT : z ≤ T) :
     2 * 10 ^ 8 * (4 * T ^ 2) ^ 5 * Real.log ((β * T) ^ 2) ≤ β / z := by
-  have hOneLeT5 : (1 : ℝ) ≤ T := by linarith
-  have hTPos4 : (0 : ℝ) < T := by linarith
+  have hOneLeT : (1 : ℝ) ≤ T := by linarith
+  have hTPos : (0 : ℝ) < T := by linarith
   have hTLePow35 : T ≤ T ^ 35 := by
     calc T = T ^ 1 := (pow_one T).symm
-      _ ≤ T ^ 35 := pow_le_pow_right₀ hOneLeT5 (by norm_num)
-  have hTLeBeta2 : T ≤ β := hTLePow35.trans hβ
-  have hBetaPos7 : 0 < β := by linarith
+      _ ≤ T ^ 35 := pow_le_pow_right₀ hOneLeT (by norm_num)
+  have hTLeBeta : T ≤ β := hTLePow35.trans hβ
+  have hBetaPos : 0 < β := by linarith
   set s := Real.sqrt β with hs
-  have hs0 : 0 < s := Real.sqrt_pos.mpr hBetaPos7
-  have hss : s ^ 2 = β := Real.sq_sqrt hBetaPos7.le
+  have hs0 : 0 < s := Real.sqrt_pos.mpr hBetaPos
+  have hss : s ^ 2 = β := Real.sq_sqrt hBetaPos.le
   have hLogBeta : Real.log β = 2 * Real.log s := by
     rw [← hss, Real.log_pow]; push_cast; ring
   have hLogSLe : Real.log s ≤ s := by
@@ -39,8 +44,8 @@ theorem tower_error_le {T β z : ℝ} (hT : 100 ≤ T) (hβ : T ^ 35 ≤ β) (hz
     linarith
   have hLogBetaT : Real.log (β * T) ≤ 2 * Real.log β := by
     have h1 : Real.log (β * T) ≤ Real.log (β * β) :=
-      Real.log_le_log (by positivity) (mul_le_mul_of_nonneg_left hTLeBeta2 hBetaPos7.le)
-    rw [Real.log_mul hBetaPos7.ne' hBetaPos7.ne'] at h1
+      Real.log_le_log (by positivity) (mul_le_mul_of_nonneg_left hTLeBeta hBetaPos.le)
+    rw [Real.log_mul hBetaPos.ne' hBetaPos.ne'] at h1
     linarith
   have hLogSqLe : Real.log ((β * T) ^ 2) ≤ 8 * s := by
     rw [Real.log_pow]
@@ -64,7 +69,7 @@ theorem tower_error_le {T β z : ℝ} (hT : 100 ≤ T) (hβ : T ^ 35 ≤ β) (hz
   have hTTenNonneg : 0 ≤ T ^ 10 := by positivity
   calc 2 * 10 ^ 8 * (1024 * T ^ 10) * Real.log ((β * T) ^ 2) * z
       ≤ 2 * 10 ^ 8 * (1024 * T ^ 10) * (8 * s) * T := by
-        apply mul_le_mul (mul_le_mul_of_nonneg_left hLogSqLe (by positivity)) hZLeT6 hz.le (by positivity)
+        apply mul_le_mul (mul_le_mul_of_nonneg_left hLogSqLe (by positivity)) hZLeT hz.le (by positivity)
     _ = (16384 * 10 ^ 8 * T ^ 11) * s := by ring
     _ ≤ s * s := mul_le_mul_of_nonneg_right hK hs0.le
     _ = β := by rw [← hss]; ring
@@ -74,22 +79,22 @@ theorem projection_preserves_path_approx : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤
     ∀ (x : w.A.M.F) (R D o : ℝ), w.PathApproximation x R D o → R ≤ 4 * sc.T ^ 2 → D ≤ 2 * g.β * sc.T →
       w.PathApproximation (stabilizerProj Z x) (R + 1 / (2 * sc.T)) (D + M * g.β / z) (o + 1 / sc.T) := by
   refine ⟨280, fun c hc w sc g S z hm M hM Γ _ Z hZ x R D o hx hR hD => ?_⟩
-  obtain ⟨⟨-, -⟩, -, -, hTLeBeta2, -, hΛ, -⟩ := hm.width_params_exist
+  obtain ⟨⟨-, -⟩, -, -, hTLeBeta, -, hΛ, -⟩ := hm.width_params_exist
   have hT := sc.hundred_le_T
   have hz := hm.logBound2
-  have hmProp := hm.valLeOne
+  have hValLeOne := hm.valLeOne
   have hSc := hm.hSPowLeT3
-  have hBetaPos7 := g.betaPos
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := by linarith
-  have hTPos4 : (0 : ℝ) < sc.T := by linarith
+  have hBetaPos := g.betaPos
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
+  have hTPos : (0 : ℝ) < sc.T := by linarith
   have hTenPowLeT : (10 : ℝ) ^ 10 ≤ sc.T := by
     calc (10 : ℝ) ^ 10 = 100 ^ 5 := by norm_num
       _ ≤ 100 ^ c := pow_le_pow_right₀ (by norm_num) (by omega)
       _ ≤ S ^ c := pow_le_pow_left₀ (by norm_num) (by linarith) c
       _ ≤ sc.T := hSc
-  have hT35LeBeta : sc.T ^ 35 ≤ g.β := le_trans (pow_le_pow_right₀ hOneLeT5 (by omega)) hTLeBeta2
-  have hTPowLeBeta2 : sc.T ^ 15 ≤ g.β := le_trans (pow_le_pow_right₀ hOneLeT5 (by omega)) hTLeBeta2
-  have hOneLeBeta : 1 ≤ g.β := le_trans (one_le_pow₀ hOneLeT5) hTPowLeBeta2
+  have hT35LeBeta : sc.T ^ 35 ≤ g.β := le_trans (pow_le_pow_right₀ hOneLeT (by omega)) hTLeBeta
+  have hTPowLeBeta : sc.T ^ 15 ≤ g.β := le_trans (pow_le_pow_right₀ hOneLeT (by omega)) hTLeBeta
+  have hOneLeBeta : 1 ≤ g.β := le_trans (one_le_pow₀ hOneLeT) hTPowLeBeta
   have hTwoLe : 2 ≤ g.β * sc.T := by nlinarith
   have hr : ZetaTheory.TransferCertificate.ModulusTransfer.ScaleConditions2 ((g.β * sc.T) ^ 2) (4 * sc.T ^ 2) 1 := by
     refine ⟨by nlinarith, ?_, ?_, le_refl _, ⟨sc.ω, ?_⟩⟩
@@ -98,7 +103,7 @@ theorem projection_preserves_path_approx : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤
         calc 65536 * sc.T ^ 14 ≤ sc.T     * sc.T ^ 14 := by
               apply mul_le_mul_of_nonneg_right _ hTPowNonneg2; linarith
           _ = sc.T ^ 15 := by ring
-          _ ≤ g.β := hTPowLeBeta2
+          _ ≤ g.β := hTPowLeBeta
       have e1 : (4 * sc.T ^ 2) ^ 8 = (65536 * sc.T ^ 14) * sc.T ^ 2 := by ring
       have e2 : (g.β * sc.T) ^ 2 = (g.β   * g.β) * sc.T ^ 2 := by ring
       rw [e1, e2]

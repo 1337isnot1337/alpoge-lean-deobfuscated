@@ -1,7 +1,12 @@
 /- Reading edition
-Combines place volume limits, limit inequalities, field extension monotonicity and rank
-reduction to prove that the volume excess of coordinate derivations is bounded, giving the
-coordinate row transform bound from the listed hypotheses.
+This file defines statement-level `Prop`s. `VolumeLimitIdentification`, `LimitInequalityTransfer`,
+`VolumeExcessExtensionMonotone`, and `RankReductionOfSmallCombination` are definitions, not proved
+here. The step definitions state implications between these `Prop`s and imported `Prop`s.
+`row_transform_of_local` assumes twenty-four such `Prop`s and steps and composes them to prove
+`CoordinateRowTransformBound`. It does not prove the volume, limit, extension, or rank inputs.
+Warning: `importedIteratedJumpAckermannBound` is defined here and states no bound. `GridBoundary`
+means vanishing on `X.κ` plus linear independence. Several binders in `row_transform_of_local`
+name objects different from their stated `Prop` types.
 -/
 
 module
@@ -109,15 +114,15 @@ def CoordinateRowBoundStep : Prop :=
   ScaledEmbeddingsExist → SmallCombinationOrRowTransform → TowerExcessComparison → RankReductionOfSmallCombination → FirstIntegralCriterion → FirstIntegralHeightBound → CoordinateRowTransformBound
 
 theorem row_transform_of_local (values : PlaceResidueProperties) (importedMixedShimuraHeightsProof : DegreeEstimates) (expansion : DerivationBasisExpansion) (dual : DualDerivationsExist)
-    (reduction9 : ScaledEmbeddingsExist) (preliminary_hypotheses : FirstIntegralCriterion) (space : FirstIntegralHeightBound) (slot_optional_label_card_le : ProductFormulaProperties) (pivot : PivotNormalization)
+    (scaledEmbeddingsExist : ScaledEmbeddingsExist) (preliminary_hypotheses : FirstIntegralCriterion) (space : FirstIntegralHeightBound) (slot_optional_label_card_le : ProductFormulaProperties) (pivot : PivotNormalization)
     (bounds2 : VolumeLemmasFromPivot) (transfer : seminormTransference) (lattice : PrimeMatrixEstimate) (short : PadicImplication)
     (bracket : DerivationIndependence) (jacobianMatrix : DerivationImplication) (limit : VolumeLimitStep) (sum : LimitInequalityStep)
-    (adjoin : RationalExtensionReduction) (places : DerivationFrameExtensionReduction) (symmetricTowerExcess : ExtensionMonotoneStep) (auxiliary_structure_of_components : ContactApproximationReduction)
+    (adjoin : RationalExtensionReduction) (derivationFrameExtensionReduction : DerivationFrameExtensionReduction) (symmetricTowerExcess : ExtensionMonotoneStep) (auxiliary_structure_of_components : ContactApproximationReduction)
     (mono : SubsetBoundFromExtension) (dichotomy : SmallCombinationOrRowTransformReduction) (step : RankReductionStep) (free : CoordinateRowBoundStep) : CoordinateRowTransformBound :=
-  let limitValue := limit values slot_optional_label_card_le expansion
-  let expansionSum := symmetricTowerExcess values reduction9 expansion (places dual expansion) limitValue (sum values slot_optional_label_card_le) (bounds2 pivot).2.2
-  free reduction9 (dichotomy values importedMixedShimuraHeightsProof slot_optional_label_card_le limitValue (short transfer lattice)) (mono expansionSum)
-    (step values (adjoin reduction9) (places dual expansion) (jacobianMatrix bracket) expansionSum
-      (auxiliary_structure_of_components values slot_optional_label_card_le limitValue (sum values slot_optional_label_card_le) (bounds2 pivot).1 (bounds2 pivot).2.1 bracket)) preliminary_hypotheses space
+  let hVolumeLimitIdentification := limit values slot_optional_label_card_le expansion
+  let hVolumeExcessExtensionMonotone := symmetricTowerExcess values scaledEmbeddingsExist expansion (derivationFrameExtensionReduction dual expansion) hVolumeLimitIdentification (sum values slot_optional_label_card_le) (bounds2 pivot).2.2
+  free scaledEmbeddingsExist (dichotomy values importedMixedShimuraHeightsProof slot_optional_label_card_le hVolumeLimitIdentification (short transfer lattice)) (mono hVolumeExcessExtensionMonotone)
+    (step values (adjoin scaledEmbeddingsExist) (derivationFrameExtensionReduction dual expansion) (jacobianMatrix bracket) hVolumeExcessExtensionMonotone
+      (auxiliary_structure_of_components values slot_optional_label_card_le hVolumeLimitIdentification (sum values slot_optional_label_card_le) (bounds2 pivot).1 (bounds2 pivot).2.1 bracket)) preliminary_hypotheses space
 
 end ArithmeticCore.V.AbcCriteria.stages2

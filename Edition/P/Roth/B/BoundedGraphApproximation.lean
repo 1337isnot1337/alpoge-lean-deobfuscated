@@ -1,7 +1,15 @@
 /- Reading edition
-Proves the bounded graph approximation statement, placing a suitable auxiliary polynomial
-difference into the relation ideal times weight-bounded polynomials under the stated
-parameter hypotheses.
+Proves the bounded graph approximation statement from its packaged hypotheses,
+using the imported homogeneous Witt lift and graph-substitution lemmas. The lift
+Q is split into its parts of auxiliary weight at least 1 and below 1. The graph
+substitution of the below-1 part is the approximant. It satisfies the required
+weight and membership bounds, with the first weight bound upgraded via the
+exponential-power hypothesis. The difference between the renamed binary form and
+this approximant equals the graph substitution of the at-least-1 part. It lies
+in the relation ideal times the weight-bounded polynomials. Warning:
+QuadraticGroupFunctions is the below-1 part, neither quadratic nor a group
+function; hHerm names its defining equation with no Hermitian object, and hlt
+states a weight-at-least bound.
 -/
 
 module
@@ -38,7 +46,7 @@ theorem bounded_graph_approximation : boundedGraphApproximation := by
   have hQhWeight : Qh ∈ weightAtLeast p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) auxOnlyWeight 1 := by
     rw [hHerm]
     exact Submodule.sum_mem _ fun a ha => mem_weightedDegGeOne.2 (hWeightFilter _ (1 ≤ ·) a _ (Finset.mem_filter.1 ha).2)
-  have hGroupExact : QuadraticGroupFunctions ∈ exactWeight p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) (degreeWeights d) E := by
+  have hLowExact : QuadraticGroupFunctions ∈ exactWeight p (fun _ : Option (Fin 3) => n) (PrimeCoordinates.PrimeFieldClosure p) (degreeWeights d) E := by
     rw [hQl]
     exact Submodule.sum_mem _ fun a ha =>
       mem_exactWeight_iff.2 (hWeightFilter _ (· = E) a _ (mem_exactWeight_iff.1 hQLeft a (Finset.mem_filter.1 ha).1))
@@ -51,7 +59,7 @@ theorem bounded_graph_approximation : boundedGraphApproximation := by
     exact Submodule.sum_mem _ fun a ha =>
       mem_weight_lt_iff.2 (hWeightFilter _ (· < 1) a _ (not_le.1 (Finset.mem_filter.1 ha).2))
   have hMain := graph_substitution_weight_bounds p n d t R F QuadraticGroupFunctions E lam s M τ hd hF hLamBound hMAux h0 h1 h2
-    (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨hGroupExact, hlt⟩, hlg⟩)
+    (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨hLowExact, hlt⟩, hlg⟩)
   have hQhApply := graph_substitution_mem_relation_mul p n d k R F Qh E hd hF hExpPow (Submodule.mem_inf.2 ⟨hQhExact, hQhWeight⟩)
   obtain ⟨hTorusLeft, hTorusRight⟩ := Submodule.mem_inf.1 hMain
   obtain ⟨hLamMem, hTowerMem⟩ := Submodule.mem_inf.1 hTorusLeft

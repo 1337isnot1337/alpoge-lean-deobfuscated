@@ -1,7 +1,10 @@
 /- Reading edition
-Assembles the main statement by splitting into the exceptional case and its complement,
-using monotonicity of boundedness under renaming and enlarged bounds and of the
-exceptional predicate.
+`bounded_rename_of_injective7` preserves `Bounded2` under injective renaming at the same bound.
+`bounded_mono44` and `exceptional_mono` preserve `Bounded2` and `Exceptional2` when the bound
+grows. `exceptional_case_split_assembly` proves `ExceptionalSplitStatement` from its introduced
+hypotheses. It splits on `Exceptional2 (arithmeticTowerBound g) (x ∘ .inl)`. In the other case it
+builds renamed relations `R`, tangent data, and a height bound. It then lifts exceptionality from
+the diagonal case through `exceptional_mono` and contradicts `hex`.
 -/
 
 import P.Vojta.A.AtlasValuationAndHeightTransfer
@@ -73,23 +76,23 @@ theorem exceptional_case_split_assembly : ExceptionalSplitStatement := by
   have hx : x = 𝒢.z.val ∘ c := funext fun l => (hc l).2.symm
   have hxq : ∀ q, aeval x q = 𝒢.z.val (aeval c q) := fun q => by
     rw [hx, (aeval_mem_and_val_aeval12 𝒢.z c hCMem q).2]
-  have hWeight : 𝒢.Admissible4 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1) 2 := by
-    refine ⟨hs, by omega, le_rfl, fun H hH hHDegree hHCoeff => hex ⟨rename φ H, fun h0 => hH ?_, ?_, ?_⟩⟩
+  have hAdmissible : 𝒢.Admissible4 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1) 2 := by
+    refine ⟨hs, by omega, le_rfl, fun H hH hHBounded hHEvalZero => hex ⟨rename φ H, fun h0 => hH ?_, ?_, ?_⟩⟩
     · exact rename_injective φ hφ (h0.trans (map_zero _).symm)
-    · exact bounded_mono44 (size_scaled_parameter_le_tower g) (bounded_rename_of_injective7 hφ (b := size (scaledGrowthParameter g)) hHDegree)
+    · exact bounded_mono44 (size_scaled_parameter_le_tower g) (bounded_rename_of_injective7 hφ (b := size (scaledGrowthParameter g)) hHBounded)
     · have hXComp : (x ∘ Sum.inl) ∘ φ = 𝒢.z.val ∘ 𝒢.T := funext fun b => by simp [hTEq, hx]
       rw [aeval_rename, hXComp]
-      exact hHCoeff
+      exact hHEvalZero
   have hR := hreg F 𝒢 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1)
   have hRAux := hR.2.1 le_rfl
   have hDMem : ∀ b l, 𝒢.D b (c l) ∈ 𝒢.z.A := fun b l =>
-    (hR.2.2.2.2.2.1 (c l) (𝒢.D b) hWeight (hc l).1 fun i => hRAux.1.2 b i).1
+    (hR.2.2.2.2.2.1 (c l) (𝒢.D b) hAdmissible (hc l).1 fun i => hRAux.1.2 b i).1
   have hrel : ∀ l : ν, ∃ P : MvPolynomial (Option (Fin 𝒢.s)) ℤ, Small2 2 (size (scaledGrowthParameter g)) P ∧
       aeval (fun o => o.elim (c (.inr l)) 𝒢.T) P = 0 ∧
       aeval (fun o => 𝒢.z.val (o.elim (c (.inr l)) 𝒢.T)) (pderiv none P) ≠ 0 := fun l =>
-    (hDepthPos F 𝒢 (Fin 𝒢.s) 𝒢.T).2 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1) (c (.inr l)) hWeight 𝒢.basis.1
+    (hDepthPos F 𝒢 (Fin 𝒢.s) 𝒢.T).2 (g + 1) 2 (g + 1 + endpointCutWeight (g + 1) 1) (c (.inr l)) hAdmissible 𝒢.basis.1
       hRAux.2 (hc _).1 fun d hd => by rw [hR.2.2.1 d]; simp [hd]
-  choose P hPBound16 hPRel hEach3 using hrel
+  choose P hPBound hPRel hEach3 using hrel
   let R : ν → MvPolynomial (Option σ) ℤ := fun l => rename (Option.map φ) (P l)
   have hMapInj : Function.Injective (Option.map φ) := Option.map_injective hφ
   have hcR : ∀ l, aeval c (off_lines_criterion R l) = 0 := fun l => by
@@ -131,10 +134,10 @@ theorem exceptional_case_split_assembly : ExceptionalSplitStatement := by
     have h := hAevalZero _ (hcR l)
     simpa only [congrFun hw] using h
   have hTangentAux2 : IsTangentData (off_lines_criterion R) x v := tangent_of_simple_coordinate_roots R x v hz hPderivNe htan.2.2.1 hSumZero
-  have hRb : ∀ l, Bounded2 (2 ^ 2 ^ scaledGrowthParameter g) (R l) := fun l => bounded_rename_of_injective7 hMapInj (hPBound16 l)
+  have hRb : ∀ l, Bounded2 (2 ^ 2 ^ scaledGrowthParameter g) (R l) := fun l => bounded_rename_of_injective7 hMapInj (hPBound l)
   have hν' : card ν ≤ 2 ^ 2 ^ scaledGrowthParameter g := hν.trans (lt_size_scaled_growth_parameter g).le
-  rcases hdiag g (2 ^ scaledGrowthParameter g) σ ν R hσ hν' hRb F x v hTangentAux2 with hDiag7 | hbound
-  · exact absurd (exceptional_mono (scaled_growth_le_five_level_tower hMonicRel) hDiag7) hex
+  rcases hdiag g (2 ^ scaledGrowthParameter g) σ ν R hσ hν' hRb F x v hTangentAux2 with hDiag | hbound
+  · exact absurd (exceptional_mono (scaled_growth_le_five_level_tower hMonicRel) hDiag) hex
   intro a b ha hb
   have h := hbound a b ha hb
   dsimp only at h

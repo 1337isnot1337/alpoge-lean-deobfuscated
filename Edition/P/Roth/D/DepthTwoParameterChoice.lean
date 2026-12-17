@@ -1,6 +1,7 @@
 /- Reading edition
-Constructs explicit depth-two factor system parameters from the auxiliary degree scale
-whenever the exponent satisfies √(2d) ≤ κ and the margin condition holds.
+Constructs explicit depth-two factor system parameters from the auxiliary degree scale. It
+assumes 3 ≤ d, √(2d) ≤ κ, and the margin condition in DepthTwoParameterChoice. The chosen
+parameters are 1, a ceiling term E, and ν = 2 * auxiliaryDegreeParameter d t.
 -/
 
 module
@@ -79,7 +80,7 @@ theorem depth_two_parameter_choice : DepthTwoParameterChoice := by
   have hEPlusThreeBound : (E : ℝ) + 3 + 4 * ((d : ℝ) + 2) / (truncatedAuxDegreeBound 2 d t : ℝ) ≤
       (κ + 1 / ((t : ℝ) + 1)) * ((ν : ℝ) - 2) := by
     linarith
-  have hFourDPlusOneLe : 2 * (2 : ℝ) * ((d : ℝ) + 1) ≤ 1 / ((t : ℝ) + 1) * (factorGroupingRadius 2 d t : ℝ) := by
+  have hFourDPlusFourLe : 2 * (2 : ℝ) * ((d : ℝ) + 1) ≤ 1 / ((t : ℝ) + 1) * (factorGroupingRadius 2 d t : ℝ) := by
     have key : ∀ X : ℝ, X ≤ 1 / ((t : ℝ) + 1) * (X * ((t : ℝ) + 1)) := fun X => by
       rw [mul_comm X, ← mul_assoc, one_div_mul_cancel hT.ne', one_mul]
     have h4 := key (4 * ((d : ℝ) + 1))
@@ -92,7 +93,7 @@ theorem depth_two_parameter_choice : DepthTwoParameterChoice := by
   refine ⟨le_rfl, by omega, by omega, by norm_num, by omega, by omega, by omega, by omega, hParamLe3, hRadiusTimesSumLe,
     le_trans hDNuSubOneLe (by omega),
     hTwoLeRadius, by positivity, ?_, ?_, ?_⟩
-  · exact_mod_cast hFourDPlusOneLe
+  · exact_mod_cast hFourDPlusFourLe
   · have : (0 : ℝ) < 1 / ((t : ℝ) + 1) := by positivity
     linarith
   · exact_mod_cast hEPlusThreeBound

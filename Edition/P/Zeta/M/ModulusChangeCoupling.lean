@@ -1,6 +1,13 @@
 /- Reading edition
-Builds an explicit swap equivalence between ZMod q1 × ZMod q2 and ZMod q2 × ZMod q1, using
-it to couple vectors across moduli with mismatch probability at most |D|(q2 − q1)/q2.
+An explicit equivalence swaps `ZMod q₁ × ZMod q₂` with `ZMod q₂ × ZMod q₁` when `q₁ ≤ q₂`. It
+is the identity on representatives below `q₁` and swaps the coordinates otherwise. Coupling
+constructions in both directions use auxiliary randomness. Each preserves `Uniform2` jointly
+with an arbitrary side variable. The probability that some coordinate value changes is at most
+`Fintype.card D * ((q₂ : ℝ) - q₁) / q₂`.
+
+Warnings: `nondegenerate_fst_equiv_map` preserves `Uniform2` uniformity of the first
+component. It states no nondegeneracy hypothesis. `hXGNondeg` binds the joint `Uniform2`
+hypothesis in both coupling constructions.
 -/
 
 module
@@ -123,11 +130,11 @@ theorem exists_modulus_increase_coupling {q₁ q₂ : ℕ} [NeZero q₁] [NeZero
   intro X W Γ _ V hXGNondeg
   refine ⟨nondegenerate_fst_equiv_map (zmodSwapEquiv h) X W V hXGNondeg, ?_⟩
   have hW : Uniform2 W := Locality.nondegenerate_snd_of_pair (Locality.nondegenerate_fst_of_pair hXGNondeg)
-  have hWNondeg : ∀ j, Uniform2 fun o => W o j := fun j => ((nondegenerate_family_iff (E := fun j o => W o j)).mp hW).1 j
+  have hWUniform : ∀ j, Uniform2 fun o => W o j := fun j => ((nondegenerate_family_iff (E := fun j o => W o j)).mp hW).1 j
   calc _ ≤ prob (fun o => ∃ j, ¬ (W o j).val < q₁) :=
         prob_mono9 fun o ⟨j, hj⟩ => ⟨j, fun hlt => hj (zmodSwapEquiv_fst_val h _ _ hlt)⟩
     _ ≤ ∑ j, prob (fun o => ¬ (W o j).val < q₁) := prob_exists_finset_le_sum _
-    _ ≤ ∑ _j : D, ((q₂ : ℝ) - q₁) / q₂ := Finset.sum_le_sum fun j _ => prob_val_not_lt_le h (hWNondeg j)
+    _ ≤ ∑ _j : D, ((q₂ : ℝ) - q₁) / q₂ := Finset.sum_le_sum fun j _ => prob_val_not_lt_le h (hWUniform j)
     _ = _ := scaled_sum_estimate
 
 theorem exists_modulus_decrease_coupling {q₁ q₂ : ℕ} [NeZero q₁] [NeZero q₂] (h : q₁ ≤ q₂) :
@@ -139,11 +146,11 @@ theorem exists_modulus_decrease_coupling {q₁ q₂ : ℕ} [NeZero q₁] [NeZero
   intro X W Γ _ V hXGNondeg
   refine ⟨nondegenerate_fst_equiv_map (zmodSwapEquiv h).symm X W V hXGNondeg, ?_⟩
   have hX : Uniform2 X := Locality.nondegenerate_fst_of_pair (Locality.nondegenerate_fst_of_pair hXGNondeg)
-  have hXNondeg : ∀ j, Uniform2 fun o => X o j := fun j => ((nondegenerate_family_iff (E := fun j o => X o j)).mp hX).1 j
+  have hXUniform : ∀ j, Uniform2 fun o => X o j := fun j => ((nondegenerate_family_iff (E := fun j o => X o j)).mp hX).1 j
   calc _ ≤ prob (fun o => ∃ j, ¬ (X o j).val < q₁) :=
         prob_mono9 fun o ⟨j, hj⟩ => ⟨j, fun hlt => hj (zmodSwapEquiv_symm_fst_val h _ _ hlt)⟩
     _ ≤ ∑ j, prob (fun o => ¬ (X o j).val < q₁) := prob_exists_finset_le_sum _
-    _ ≤ ∑ _j : D, ((q₂ : ℝ) - q₁) / q₂ := Finset.sum_le_sum fun j _ => prob_val_not_lt_le h (hXNondeg j)
+    _ ≤ ∑ _j : D, ((q₂ : ℝ) - q₁) / q₂ := Finset.sum_le_sum fun j _ => prob_val_not_lt_le h (hXUniform j)
     _ = _ := scaled_sum_estimate
 
 end ZetaTheory.RealizationSystem.ModulusChange

@@ -148,7 +148,7 @@ theorem mem_null_of_iterated_steps {d halfK : ℕ} (F : ℕ → CoordPolynomial 
       (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ))
     (hs : ∀ j < d, ∀ f, F (j + 1) ∈ (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔
       Submodule.span K {F j}) * weightAtMost p (fun _ : ι => n) K 1 (halfK : ℝ))
-    (hIndexWeightEq : ∀ j, 1 ≤ j → j ≤ d →
+    (hFWeightBounds : ∀ j, 1 ≤ j → j ≤ d →
       F j ∈ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) ∧ F j ∈ weightAtMost p (fun _ : ι => n) K τ (γ j)) :
     F d ∈ ArithmeticCore.null p K n k rr τ γ U (d + 1) := by
   have hStepCountLeK : (halfK : ℝ) ≤ k := by exact_mod_cast (by omega : halfK ≤ k)
@@ -164,8 +164,8 @@ theorem mem_null_of_iterated_steps {d halfK : ℕ} (F : ℕ → CoordPolynomial 
     | zero => intro h; omega
     | succ j ih =>
       intro _ hjBound
-      obtain ⟨hdPos, hdBound⟩ := hIndexWeightEq (j + 1) (by omega) hjBound
-      refine mem_null_succ_of_forall_mem hdPos hdBound fun f => ?_
+      obtain ⟨hFWeightOne, hFWeightTau⟩ := hFWeightBounds (j + 1) (by omega) hjBound
+      refine mem_null_succ_of_forall_mem hFWeightOne hFWeightTau fun f => ?_
       have hA : Submodule.span K {U (j + 1) f} ≤
           Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U (j + 1) :=
         le_sup_left.trans le_sup_left

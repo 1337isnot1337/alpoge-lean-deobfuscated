@@ -1,7 +1,15 @@
 /- Reading edition
-Defines tangent system reduction, zero parameter height bounds, nonzero coordinate
-extensions and growth estimates, together with implications linking them to rational
-height gaps.
+Defines only: no theorem is proved here. TangentParameterReduction,
+ZeroParameterHeightBound, TangentRelationFromHeightGap, TangentMinorHeightBound2,
+NonzeroTangentExtension and IteratedGrowthTripleTowerBound are Prop-valued
+statements (assumed inputs elsewhere, not established bounds), and
+TangentReductionFromWeightCutout, ZeroParameterBoundFromRelations,
+HeightGapRelationFromReduction, TangentBoundFromDetBound, rationalHeightGapBound
+and ConsequenceOfRationalHeightGap are Prop-valued implications between such
+statements, ending in explicitLogMinorBound and explicitTowerBoundPair.
+Warning: in TangentParameterReduction the real parameter h occurs in
+HasBoundedRelation and is not a hypothesis; a in TangentMinorHeightBound2 and l in
+TangentRelationFromHeightGap shadow the outer natural-number parameters.
 -/
 
 module
@@ -20,8 +28,8 @@ variable (a : ℕ) (G : ℕ → ℕ)
 
 def TangentParameterReduction : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ) (𝓛 : RationalPolynomialData σ r) (x : σ ⊕ Fin r → ℚ) V A
   (h : ℝ), card σ ≤ a → 𝓛.Size2 g → 𝓛.FieldInequalityAt x V A → (HasBoundedRelation g h fun i => x (.inl (𝓛.e i))) →
-    ∃ (extendedLattice : RationalPolynomialData σ r) (A' : _), extendedLattice.Size2 (G g) ∧ extendedLattice.FieldInequalityAt x V A' ∧ extendedLattice.s < 𝓛.s ∧ extendedLattice.height2 ≤ 𝓛.height2 + G g * h ∧
-      ∀ i f, 𝓛.ρ i = rename .inr f → extendedLattice.ρ i = rename .inr f
+    ∃ (replacementData : RationalPolynomialData σ r) (A' : _), replacementData.Size2 (G g) ∧ replacementData.FieldInequalityAt x V A' ∧ replacementData.s < 𝓛.s ∧ replacementData.height2 ≤ 𝓛.height2 + G g * h ∧
+      ∀ i f, 𝓛.ρ i = rename .inr f → replacementData.ρ i = rename .inr f
 
 def ZeroParameterHeightBound : Prop := ∀ (σ : Type) [Fintype σ] [DecidableEq σ] (r g : ℕ) (𝓛 : RationalPolynomialData σ r) (x : σ ⊕ Fin r → ℚ) V A,
   card σ + r ≤ a → 𝓛.Size2 g → 𝓛.FieldInequalityAt x V A → 𝓛.s = 0 → ∑ l, logHeight₁ (x l) ≤ G g * 𝓛.height2

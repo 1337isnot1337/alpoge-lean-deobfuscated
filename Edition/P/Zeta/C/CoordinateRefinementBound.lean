@@ -1,6 +1,17 @@
 /- Reading edition
-Assuming band approximants exist, proves an estimate for refined coordinates with an
-auxiliary modulus N1 satisfying N1T¹⁰ ≤ N and lower bounds in terms of C/ε.
+Assuming `BandApproximantExists`, `exists_refined_coordinate_bound` gives constants `C`
+and `c`. Under `ScaleBounds7`, `TranscendenceBasisAlgSize`, injectivity and size bounds
+on the grid data, and `Uniform2` of the input triple, every `N₁` with
+`(N₁ : ℝ) * sc.T ^ 10 ≤ N` and `((C : ℝ) / ε) ^ r * sc.T ^ c ≤ N₁` satisfies three
+`pairing2` conclusions. One is a bound by `PrimePowerApproximation.lowDigitSum sc 1`.
+One is an equality to `0`. One is an equality between two pairings. No refined
+coordinate object is constructed.
+Warnings: `weightedSimplex` states no simplex condition. `nondegenerate_pair_iff` and
+`TransferCertificate.nondegenerate_comp_balanced` concern `Uniform2` uniformity, not
+nondegeneracy. `hNOneDvd` binds the inequality `(N₁ : ℝ) * sc.T ^ 10 ≤ N`, not a
+divisibility. `PrimePowerApproximation.lowDigitSum` is a power of `sc.T`, not a digit
+sum. `TranscendenceBasisAlgSize` is a bundle of size bounds. No transcendence basis
+appears in this module.
 -/
 
 module
@@ -30,13 +41,13 @@ namespace ZetaTheory.Filter.CoordinateRefinementBound
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.ProjectiveLineShells ZetaTheory.Filter
 
 theorem exists_refined_coordinate_bound (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleBounds7 c sc g →
-    ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl logTwoSteps : ℕ),
-      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl logTwoSteps →
+    ∀ (ε Θ : ℝ) (r κ m N : ℕ) [NeZero N] (ϖ : ℝ≥0) (i₀ kl extraSteps : ℕ),
+      TranscendenceBasisAlgSize C c sc g ε Θ r κ m N ϖ i₀ kl extraSteps →
     ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), Function.Injective (gridLiftInt 𝓔 N) →
-    ∀ radius9 : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius9) → Real.log radius9 ≤ Θ ^ 2 →
-    ∀ (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)], (∀ i, radius9 * sc.T ^ c ≤ Q i) →
+    ∀ radius : ℝ, (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ radius) → Real.log radius ≤ Θ ^ 2 →
+    ∀ (Q : Fin (m + 1) → ℕ) [∀ i, NeZero (Q i)], (∀ i, radius * sc.T ^ c ≤ Q i) →
       (∀ i, Real.log (Q i) ≤ sc.T ^ (1 / 1000 : ℝ) / 2) →
-    ∀ J : ∀ α : CoordIndex2 κ m, w.VanishingWeights sc (Q α.2) (windowIndicatorSum g i₀ kl logTwoSteps α),
+    ∀ J : ∀ α : CoordIndex2 κ m, w.VanishingWeights sc (Q α.2) (windowIndicatorSum g i₀ kl extraSteps α),
     ∀ (N₁ : ℕ) [NeZero N₁], (N₁ : ℝ) * sc.T ^ 10 ≤ N → ((C : ℝ) / ε) ^ r * sc.T ^ c ≤ N₁ →
     ∀ (X₀ : SampleDomain → weightedSimplex 𝓔 N) (D : SampleDomain → (CoordIndex2 κ m → ZMod N₁)) (B' : SampleDomain → ResidueBox (κ := κ) Q),
       Uniform2 (fun o => (X₀ o, D o, B' o)) →
@@ -55,7 +66,7 @@ theorem exists_refined_coordinate_bound (hH : BandApproximantExists) : ∃ C c :
   classical
   obtain ⟨cF, hcF⟩ := ZetaTheory.SelectedCoordinatePairs.gram_shifted_cell_partition_small hH 100
   refine ⟨10, cF + 100, ?_⟩
-  intro w sc g hE ε Θ r κ m N _ ϖ i₀ kl logTwoSteps hS 𝓔 hinj radius9 hAbsBound hLogBound Q _ hQ hLogQ J N₁ _ hNOneDvd hN₁ X₀ D B' hU
+  intro w sc g hE ε Θ r κ m N _ ϖ i₀ kl extraSteps hS 𝓔 hinj radius hAbsBound hLogBound Q _ hQ hLogQ J N₁ _ hNOneDvd hN₁ X₀ D B' hU
   have hε := hS.ε_pos
   obtain ⟨q₀, hQ0Prime, hQ0Lower, hQ0Upper⟩ : ∃ q₀ : ℕ, q₀.Prime ∧ 4 / ε ≤ q₀ ∧ (q₀ : ℝ) ≤ 10 / ε := by
     have hn : ⌈4 / ε⌉₊ ≠ 0 := by
@@ -72,7 +83,7 @@ theorem exists_refined_coordinate_bound (hH : BandApproximantExists) : ∃ C c :
         rw [le_div_iff₀ hε]; nlinarith [hS.epsBound]
       have h4 : (10 : ℝ) / ε = 2 * (4 / ε) + 2 / ε := by ring
       linarith
-  have hZetaAux : ∀ α : CoordIndex2 κ m, ZetaTheory.ProductCompatibleRescaling.ProductCompatibility cF sc g q₀ (i₀ - kl) (kl + logTwoSteps) m (windowIndicatorSum g i₀ kl logTwoSteps α) N :=
+  have hZetaAux : ∀ α : CoordIndex2 κ m, ZetaTheory.ProductCompatibleRescaling.ProductCompatibility cF sc g q₀ (i₀ - kl) (kl + extraSteps) m (windowIndicatorSum g i₀ kl extraSteps α) N :=
     fun α => ZetaTheory.MultiLevelApprox.productCompatibility_windowIndicator hE hS (by norm_num) (by omega) hQ0Prime hQ0Lower hQ0Upper α
   have hTBig : (10 : ℝ) ^ 12 ≤ sc.T :=
     le_trans (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 10) (by norm_num : 12 ≤ 5000)) hE.prime_power_scale_of_bounds.1
@@ -90,7 +101,7 @@ theorem exists_refined_coordinate_bound (hH : BandApproximantExists) : ∃ C c :
     have h6 : sc.T ^ (cF + 100) ≤ (((10 : ℕ) : ℝ) / ε) ^ r * sc.T ^ (cF + 100) :=
       le_mul_of_one_le_left (by positivity) h2
     linarith
-  have hNHalfLe : (N : ℝ) / 2 ≤ radius9 := by
+  have hNHalfLe : (N : ℝ) / 2 ≤ radius := by
     obtain ⟨basePoint⟩ : Nonempty SampleDomain := inferInstance
     have hκ' : 0 < κ := by
       rw [hS.hKeyEq]
@@ -123,7 +134,7 @@ theorem exists_refined_coordinate_bound (hH : BandApproximantExists) : ∃ C c :
       le_trans (le_trans (by norm_num) hTBig) (le_self_pow₀ hTGeOne (by omega))
     have hNNonneg : (0 : ℝ) ≤ N := by linarith
     calc (N : ℝ) = (N / 2) * 2 := by ring
-      _ ≤ radius9 * sc.T ^ (cF + 100) := mul_le_mul hNHalfLe h2 (by norm_num) (by linarith)
+      _ ≤ radius * sc.T ^ (cF + 100) := mul_le_mul hNHalfLe h2 (by norm_num) (by linarith)
   have hLogQLe : ∀ i, Real.log (Q i) ≤ sc.T / 2 := by
     intro i
     refine (hLogQ i).trans ?_
@@ -165,27 +176,27 @@ theorem exists_refined_coordinate_bound (hH : BandApproximantExists) : ∃ C c :
     have h := Uniform2.pair_add_function_of_snd hU' (fun p : weightedSimplex 𝓔 N × (CoordIndex2 κ m → ZMod N₁) =>
       (fun α => (((1 : ℤ) * gridLiftInt 𝓔 N p.1 α : ℤ) : ZMod (Q α.2)) : ResidueBox (κ := κ) Q))
     exact h
-  obtain ⟨hNondegV, hXD, hIndepBD2⟩ := (nondegenerate_pair_iff).1 hV
-  obtain ⟨hNondegX, hNondegD, hXDIndep⟩ := (nondegenerate_pair_iff).1 hXD
-  have hIndepBD : Indep B'' D := hIndepBD2.mono (fun _ _ h => h) (fun ω ω' h => by
+  obtain ⟨hUniformB, hXD, hIndepBPairXD⟩ := (nondegenerate_pair_iff).1 hV
+  obtain ⟨hUniformX, hUniformD, hXDIndep⟩ := (nondegenerate_pair_iff).1 hXD
+  have hIndepBD : Indep B'' D := hIndepBPairXD.mono (fun _ _ h => h) (fun ω ω' h => by
     simp only [pair2, Prod.mk.injEq] at h; exact h.2)
-  have hIndepBX : Indep B'' X₀ := hIndepBD2.mono (fun _ _ h => h) (fun ω ω' h => by
+  have hIndepBX : Indep B'' X₀ := hIndepBPairXD.mono (fun _ _ h => h) (fun ω ω' h => by
     simp only [pair2, Prod.mk.injEq] at h; exact h.1)
-  have hIndepPair13 : Indep X₀ (pair2 B'' D) := (Indep.box_assoc2 hIndepBD2 hXDIndep).2
-  have hPairBDNondeg : Uniform2 (pair2 B'' D) := (nondegenerate_pair_iff).2 ⟨hNondegV, hNondegD, hIndepBD⟩
+  have hIndepPair13 : Indep X₀ (pair2 B'' D) := (Indep.box_assoc2 hIndepBPairXD hXDIndep).2
+  have hUniformPairBD : Uniform2 (pair2 B'' D) := (nondegenerate_pair_iff).2 ⟨hUniformB, hUniformD, hIndepBD⟩
   let F : ∀ α : CoordIndex2 κ m, StructuralData w (ZMod (Q α.2)) := fun α => (J α).toRationalApproximantFamily.toStructuralData
   let combinedMap : SampleDomain → ResidueBox (κ := κ) Q := fun o => liftAdd (Q := fun α : CoordIndex2 κ m => Q α.2) (q := fun _ => N₁) (B'' o) (D o)
-  have hCombinedMapNondeg : Uniform2 combinedMap := by
-    have h := Uniform2.pair_add_function_of_snd hPairBDNondeg (fun d : CoordIndex2 κ m → ZMod N₁ =>
+  have hUniformCombinedMap : Uniform2 combinedMap := by
+    have h := Uniform2.pair_add_function_of_snd hUniformPairBD (fun d : CoordIndex2 κ m → ZMod N₁ =>
       (fun α => (((d α).val : ℕ) : ZMod (Q α.2)) : ResidueBox (κ := κ) Q))
     exact ((nondegenerate_pair_iff).1 h).1
   set f := (StructuralData.stack F).Y combinedMap with hfDef
-  have hfN : InFixedPolar f := polar_of_firstMoment_eq_zero ((StructuralData.stack F).mean combinedMap hCombinedMapNondeg)
-  have hFixed18 : Invariant2 (pair2 B'' D) f := Invariant2.mono ((StructuralData.stack F).fix combinedMap hCombinedMapNondeg) (fun ω ω' h => by
+  have hfN : InFixedPolar f := polar_of_firstMoment_eq_zero ((StructuralData.stack F).mean combinedMap hUniformCombinedMap)
+  have hFixed18 : Invariant2 (pair2 B'' D) f := Invariant2.mono ((StructuralData.stack F).fix combinedMap hUniformCombinedMap) (fun ω ω' h => by
     simp only [pair2, Prod.mk.injEq] at h
     simp only [combinedMap, h.1, h.2])
-  have hLocX : Loc X₀ := hNondegX.1
-  have hLocB : Loc B'' := hNondegV.1
+  have hLocX : Loc X₀ := hUniformX.1
+  have hLocB : Loc B'' := hUniformB.1
   have hGramZero : pairing2 f (partitionValue w.A.toEquivariantModel X₀) = 0 :=
     ZetaTheory.PrimePowerApproximation.ProductInterpolation.gram_eq_zero_of_indep_of_in_fixed_polar hIndepPair13.symm hfN hFixed18 (partitionElement_fixedByStabilizer (W := w.A.toEquivariantModel) hLocX)
   have hFixedPair : Invariant2 (pair2 B'' D) (partitionValue w.A.toEquivariantModel B'') := Invariant2.mono (partitionElement_fixedByStabilizer (W := w.A.toEquivariantModel) hLocB)
@@ -194,14 +205,14 @@ theorem exists_refined_coordinate_bound (hH : BandApproximantExists) : ∃ C c :
     rw [(partitionElement_pair_of_indep (W := w.A.toEquivariantModel) hIndepBX).1, box_comm, inner_comm,
       DigitPartitionGeometry.gram_box_of_indep hIndepPair13 (polar_partitionElement (W := w.A.toEquivariantModel) hLocX) (partitionElement_fixedByStabilizer (W := w.A.toEquivariantModel) hLocX)
         hFixedPair hFixed18, inner_comm]
-  have hNondegTransfer : ∀ α (B₀ : SampleDomain → ZMod (Q α.2)) (Y₀ : SampleDomain → ZMod N₁), Uniform2 (pair2 B₀ Y₀) →
+  have hCoordPairingBound : ∀ α (B₀ : SampleDomain → ZMod (Q α.2)) (Y₀ : SampleDomain → ZMod N₁), Uniform2 (pair2 B₀ Y₀) →
       pairing2 ((F α).Y (shift2 B₀ (lift2 Y₀))) (partitionValue w.A.toEquivariantModel B₀) ≤ (sc.T ^ 100)⁻¹ := by
     intro α B₀ Y₀ hu
     obtain ⟨hR, hGAux, hp, hQ0LeT, hlLeL, hExp, hmn, hst, hLeOne, hon, hsupp, -, -⟩ := hZetaAux α
-    exact hcF w sc g hR hGAux q₀ hp hQ0LeT (i₀ - kl) (kl + logTwoSteps) hlLeL hExp (windowIndicatorSum g i₀ kl logTwoSteps α) m hmn hst hLeOne hon
+    exact hcF w sc g hR hGAux q₀ hp hQ0LeT (i₀ - kl) (kl + extraSteps) hlLeL hExp (windowIndicatorSum g i₀ kl extraSteps α) m hmn hst hLeOne hon
       hsupp N₁ hQ0PowLe (Q α.2) (hQBound α.2) (hLogQLe α.2) (J α) B₀ Y₀ hu
   have hCount := ZetaTheory.MultiLevelApprox.gram_stacked_shifted_le_card_mul w F (N := N₁) (B := B'') (E := X₀) (Ξ := D) hV
-    (fun _ _ => (0 : ℤ)) hNondegTransfer
+    (fun _ _ => (0 : ℤ)) hCoordPairingBound
   have hFunEq : (fun ω α => B'' ω α + ((((0 : ℤ) + (((D ω α).val : ℤ) : ℤ)) : ℤ) : ZMod (Q α.2))) = combinedMap := by
     funext ω α
     simp [combinedMap, liftAdd]

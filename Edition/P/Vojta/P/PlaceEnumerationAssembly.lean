@@ -1,6 +1,9 @@
 /- Reading edition
-Proves the place enumeration statement for admissible frames by combining degree axioms,
-the saturated lift of the base, and finiteness of the relevant place set.
+Proves `placeEnumerationStatement`. It takes degree data from `hSpec.functionDegree`, the
+saturated lift from `o.point_bound_inputs.saturated_of_lift_base`, and finiteness from
+`bounded_coeffs_det_ne_zero_finite`. It covers the finite set by zero sets indexed by `Fin s × Fin
+s × Fin (L + 1)`. Each zero set has card at most `indexWeight X`. It enumerates the finite set
+with `fin.toFinset.equivFin.symm`.
 -/
 
 import P.Vojta.C.CurveFrameRulesAndAssemblyStatements
