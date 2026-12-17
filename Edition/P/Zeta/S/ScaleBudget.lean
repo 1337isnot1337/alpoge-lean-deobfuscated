@@ -13,11 +13,11 @@ public import Mathlib
 noncomputable section
 namespace ZetaTheory.RealizationSystem.ScaleBudget2
 
-theorem budget_bounds_of_scale {d supportBound firstScale secondScale e₁ e G Λ M S₀ auxBound S : ℝ} (hOneLeD : 1 ≤ d) (hdc : d ≤ supportBound) (hcM : supportBound ≤ M)
-    (hR1 : 1 ≤ firstScale) (hRLeM : firstScale ≤ M) (hB0 : 0 ≤ secondScale) (hCardLeM : secondScale ≤ M) (he₁ : 0 < e₁) (hEOneLeOne : e₁ ≤ 1)
+theorem budget_bounds_of_scale {d supportBound firstScale3 secondScale3 e₁ e G Λ M S₀ auxBound S : ℝ} (hOneLeD : 1 ≤ d) (hdc : d ≤ supportBound) (hcM : supportBound ≤ M)
+    (hR1 : 1 ≤ firstScale3) (hRLeM : firstScale3 ≤ M) (hB0 : 0 ≤ secondScale3) (hCardLeM : secondScale3 ≤ M) (he₁ : 0 < e₁) (hEOneLeOne : e₁ ≤ 1)
     (hOneLeEMCube : 1 ≤ e₁ * M ^ 3) (he : 0 < e) (he1 : e ≤ 1) (hSmallBound3 : 1 ≤ e * M) (hGNonneg : 0 ≤ G) (hGLeM : G ≤ M) (hM : 100 ≤ M)
-    (hΛ : M ^ 20 ≤ Λ) (hSZeroDef : S₀ = d * (firstScale + 2))
-    (hAuxDef : auxBound = d * secondScale + supportBound * d * S₀ * Real.log (2 * S₀ / e₁)) (hS : S = 2 * S₀ + G + 2 * e) :
+    (hΛ : M ^ 20 ≤ Λ) (hSZeroDef : S₀ = d * (firstScale3 + 2))
+    (hAuxDef : auxBound = d * secondScale3 + supportBound * d * S₀ * Real.log (2 * S₀ / e₁)) (hS : S = 2 * S₀ + G + 2 * e) :
     d * (8 * S₀ * d ^ 3 * auxBound) / e ^ 3 ≤ Λ ∧
       d * (auxBound + G + supportBound * S * (2 * S / e)) / (e ^ 2 / (8 * S) * Λ) ≤ 1 / 2 := by
   have hM1 : 1 ≤ M := by linarith
@@ -44,7 +44,7 @@ theorem budget_bounds_of_scale {d supportBound firstScale secondScale e₁ e G �
   have hAuxNonneg : 0 ≤ auxBound := by rw [hAuxDef]; positivity
   have hHeightLe9 : auxBound ≤ 19 * M ^ 9 := by
     rw [hAuxDef]
-    have h1 : d * secondScale ≤ M * M := mul_le_mul hDLeM hCardLeM hB0 hMPos.le
+    have h1 : d * secondScale3 ≤ M * M := mul_le_mul hDLeM hCardLeM hB0 hMPos.le
     have h2 : supportBound * d * S₀ * Real.log (2 * S₀ / e₁) ≤ M * M * (3 * M ^ 2) * (6 * M ^ 5) :=
       mul_le_mul (mul_le_mul (mul_le_mul hcM hDLeM hDNonneg hMPos.le) hS0Le2 hSZeroPos.le (by positivity)) hLogRatioBound hLogRatioNonneg
         (by positivity)
