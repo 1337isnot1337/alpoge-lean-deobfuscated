@@ -1,6 +1,8 @@
 /- Reading edition
 Specializes a linear form estimate to coordinates and their differences, then combines
-local bounds with radical and pair model hypotheses.
+local bounds with radical and pair model hypotheses to prove the scaled integrality
+reduction. Warning: `hNonzero` is the negation of an equality of place primes, not a
+nonzero hypothesis.
 -/
 
 import P.ExplicitBounds.T.TowerCountingReductionFramework
