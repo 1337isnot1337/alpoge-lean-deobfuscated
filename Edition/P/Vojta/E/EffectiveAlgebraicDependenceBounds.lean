@@ -1,7 +1,10 @@
 /- Reading edition
-Defines explicit size bounds and the intermediate claims needed to derive bounded
-algebraic dependence from monic relations, polynomial remainders and integer linear
-dependence.
+Defines monomialDegreeBound and exceptionalRelationBound. It states
+BoundedMonicRescaling, MonicRemainderBound, BoundedIntegerKernel,
+ExceptionalOfMonicRelations, RelationBoundBelowLift, and
+DependenceBoundAssembly. It proves none of these claims.
+DependenceBoundAssembly only states that the five preceding claims imply
+CountOfLift.
 -/
 
 module
