@@ -1014,10 +1014,42 @@ For the coefficients, each coefficient of these polynomials is reduced modulo $M
 Reduction modulo $M$ does not change the class modulo $a$, since $a$ divides $M$.
 The reduced coefficient is written in base $H$.
 Its digits are placed by an inclusion-exclusion sum over subsets ([lines 209–212](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L209-L212)).
-A cited three-block identity turns those digits back into the coefficient polynomials in $\theta$ ([lines 243–262](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L243-L262)).
+A three-block identity turns those digits back into the coefficient polynomials in $\theta$ ([lines 243–262](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L243-L262)).
 Each digit is below $H$, so each digit is at most $e^A$.
 At most $2^{\mathrm{dual}}$ signed digits are added, which gives the coefficient bound ([lines 263–289](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L263-L289)).
-The selector representation, the multiple $M$, the entry reduction, and the three-block identity are used at their statements.
+
+**The selector representation.**
+It is [`exists_selector_power_representation`](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L396-L452).
+The ideal $(a)$ contains a finite intersection of prime powers $P^{n_P}$ ([lines 328–342](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L328-L342)).
+Each prime $P$ gets a label $\ell(P)$, a subset of the $\mathrm{dual}$ indices, and two primes with the same label have different residue characteristics ([lines 283–309](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L283-L309)).
+By the Chinese remainder theorem, $u_i$ is $1$ modulo $P^{n_P}$ when $i\in\ell(P)$ and $0$ otherwise ([lines 404–411](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L404-L411)).
+Each $P^{n_P}$ has a local generator: every element is an integer polynomial in it modulo $P^{n_P}$ ([lines 160–228](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L160-L228)).
+The Chinese remainder theorem glues these into one $\theta$ ([lines 412–419](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L412-L419)).
+For each label $g$, $\theta$ then generates modulo the intersection of the $P^{n_P}$ with $\ell(P)=g$, because those primes have distinct residue characteristics ([lines 420–425](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L420-L425), [lines 91–128](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L91-L128)).
+The characteristic polynomial of $\theta$ cuts each polynomial down to degree below $[F:\mathbb Q]$ ([lines 28–52](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L28-L52)).
+Modulo $P^{n_P}$, the factor `leadingCoefficientSpace u g` is $1$ for $g=\ell(P)$ and $0$ for every other $g$ ([lines 435–445](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L435-L445), [lines 372–394](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L372-L394)).
+So modulo each $P^{n_P}$ the sum keeps only the polynomial for $g=\ell(P)$, which agrees with $x$ there ([lines 446–452](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L446-L452)).
+
+**The multiple $M$.**
+It is [`exists_pos_nat_multiple_le_house_pow`](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L354-L366), and $M$ is the absolute norm of the ideal $(a)$.
+It is positive because $a\neq0$, and $a$ divides it because an ideal contains its norm.
+As a product over infinite places, $M=|N(a)|=\prod_w|a|_w^{m_w}$ with $\sum_w m_w=[F:\mathbb Q]$, and each $|a|_w$ is at most $\mathrm{house}(a)$.
+So $M\le\mathrm{house}(a)^{[F:\mathbb Q]}<H^{[F:\mathbb Q]}\le H^{2^{\mathrm{dual}}}$, using $\mathrm{house}(a)\le e^A<H$ and $[F:\mathbb Q]\le2^{\mathrm{dual}}$ ([lines 180–189](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L180-L189)).
+
+**The entry reduction.**
+It is [`exists_curve_representation`](../Edition/P/NumberFields/B/BooleanSelectorsForResidueClasses.lean#L344-L352).
+[`principal_ideal_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L464-L480) gives $c$ with $|y-ca|_w\le\mathrm{idealConstant}\cdot|a|_w$ at every infinite place $w$.
+The entry is $z=y-ca$, so $a$ divides $y-z$, and each $|a|_w$ is at most $\mathrm{house}(a)$.
+
+**The three-block identity.**
+It is [`three_block_digits_eq_polynomial_sum`](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L148-L165).
+A subset $B$ of the $\mathrm{dual}$ indices is numbered by $e(B)=\sum_{j\in B}2^j$, which runs once through $0,\dots,2^{\mathrm{dual}}-1$ ([lines 20–41](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L20-L41)).
+So $\prod_{j\in B}\theta^{2^j}=\theta^{e(B)}$, and the same holds for $H$.
+The selector factor expands as $\prod_{i\in g}u_i\prod_{i\notin g}(1-u_i)=\sum_{L\supseteq g}(-1)^{|L\setminus g|}\prod_{i\in L}u_i$ ([lines 82–106](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L82-L106)).
+Regrouping the sum over triples $(L,B,C)$ by the subsets $g\subseteq L$ gives $\sum_g$ `leadingCoefficientSpace u g` $\cdot\sum_{k,l}N_g(k,l)\,\theta^kH^l$ ([lines 108–140](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L108-L140)).
+Here $N_g(k,l)$ is the $l$-th base-$H$ digit of the reduced coefficient $P'_g(k)$.
+That coefficient is below $H^{2^{\mathrm{dual}}}$, so its digits times the powers $H^l$ add back up to it ([lines 142–146](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L142-L146)).
+Finally the sum over triples of subsets is the squarefree-monomial value of the flattened tuple with $3\cdot\mathrm{dual}$ entries ([lines 43–74](../Edition/P/NumberFields/R/ResidueEncodingAndTraceDualBounds.lean#L43-L74)).
 
 #### Linear Taylor relations from trace duals
 
