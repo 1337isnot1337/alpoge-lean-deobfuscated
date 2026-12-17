@@ -1,6 +1,9 @@
 /- Reading edition
-Shows that the scaled filter family of an injective grid encoding with logarithmically
-bounded entries satisfies a Witt filtration condition under the stated parameter bounds.
+Shows that the scaled filter family of an injective grid encoding with bounded entries
+has a uniform bounded approximation under the stated parameter bounds. The name
+filterFamily_witt_filtered states a Witt filtration. The conclusion is
+HasUniformBoundedApproximation. The name hExpEqPow2 holds a logarithm expansion in one
+place and an inequality in another.
 -/
 
 module
@@ -20,10 +23,10 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 
 theorem filterFamily_witt_filtered {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {κ m N C : ℕ} [NeZero N] {𝓔 : Finset (CoordIndex2 κ m → ℤ)}
     {ϖ : ℝ≥0} {R : ℕ} {Θ : ℝ} (hΘ : 100 ≤ Θ) (hκ : (κ : ℝ) ≤ Θ) (hm : (m : ℝ) ≤ Θ) (hm1 : 1 ≤ m)
-    (hC : 8 ≤ C) (hCLeTheta4 : (C : ℝ) ≤ Θ) (hϖ : 0 < (ϖ : ℝ)) (hR : (ϖ : ℝ) * Θ ^ C ≤ R)
+    (hC : 8 ≤ C) (hCLeTheta : (C : ℝ) ≤ Θ) (hϖ : 0 < (ϖ : ℝ)) (hR : (ϖ : ℝ) * Θ ^ C ≤ R)
     (hinj : Function.Injective (gridLiftInt 𝓔 N))
-    (hCoeffAbsBound : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ N * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C) (hLogNLe3 : Real.log N ≤ Θ)
-    (hLogTNonneg5 : Real.log sc.T ≤ Θ) (v : IntegralProjectivePoint) :
+    (hCoeffAbsBound : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ N * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C) (hLogNLeTheta : Real.log N ≤ Θ)
+    (hLogTLeTheta : Real.log sc.T ≤ Θ) (v : IntegralProjectivePoint) :
     TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) m v (gridLiftInt 𝓔 N))) ((R : ℝ) / ϖ) (sc.T)⁻¹ := by
   have hOneLeM : (1 : ℝ) ≤ m := by exact_mod_cast hm1
   have hHundredLeT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
@@ -41,7 +44,7 @@ theorem filterFamily_witt_filtered {w : ZeroEstimates.Setup2} {sc : InfiniteDept
   have hR' : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ A + 1 := by
     intro x α
     refine (hCoeffAbsBound x α).trans ?_
-    have hCPowLeThetaPow : (C : ℝ) ^ m ≤ Θ ^ m := pow_le_pow_left₀ (Nat.cast_nonneg _) hCLeTheta4 m
+    have hCPowLeThetaPow : (C : ℝ) ^ m ≤ Θ ^ m := pow_le_pow_left₀ (Nat.cast_nonneg _) hCLeTheta m
     have hKappaMLeThetaSq : (κ : ℝ) * m ≤ Θ ^ 2 := by rw [sq]; exact mul_le_mul hκ hm (Nat.cast_nonneg _) (by linarith)
     have hKappaMPowLeThetaPow : ((κ : ℝ) * m) ^ C ≤ Θ ^ (2 * C) := by
       rw [pow_mul]; exact pow_le_pow_left₀ (by positivity) hKappaMLeThetaSq C
@@ -100,7 +103,7 @@ theorem filterFamily_witt_filtered {w : ZeroEstimates.Setup2} {sc : InfiniteDept
       mul_le_mul hm hSigmaLogRatioBound (by rw [hL]; positivity) (by positivity)
     have hScaledLogRatioBound : ((nodeWeight v : ℝ≥0) : ℝ) * (m * (20 * σ * (1 + Real.log (σ / δ)))) ≤ 4 * (Θ * (20 * σ * (8 * Θ))) :=
       mul_le_mul hFactorLeFour hMSigmaLogRatioBound (by rw [hL]; positivity) (by norm_num)
-    have hProductEqThetaFourth : 4 * (Θ * (20 * σ * (8 * Θ))) = 1920 * Θ ^ 4 := by rw [hSigmaDef]; ring
+    have hProductEq : 4 * (Θ * (20 * σ * (8 * Θ))) = 1920 * Θ ^ 4 := by rw [hSigmaDef]; ring
     have hScaledFourthLeEighth : 1920 * Θ ^ 4 ≤ Θ ^ 8 := by
       have : (1920 : ℝ) ≤ Θ ^ 4 := (by norm_num : (1920 : ℝ) ≤ 100 ^ 4).trans (pow_le_pow_left₀ (by norm_num) hΘ 4)
       have h4 : (0 : ℝ) ≤ Θ ^ 4 := by positivity
