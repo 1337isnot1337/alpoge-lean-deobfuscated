@@ -1007,6 +1007,191 @@ conditions and the uniform nonvanishing bound together.
 existence theorem used in the binomial and square-root alternatives
 above.
 
+### From prime selection to the balanced truncated count
+
+#### Setting the height scale for a putative counterexample
+
+The [balanced counting proof](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L72-L119)
+(`w803237`, `P.M64804 67–114`) works with coprime positive integers
+$x,y$ whose ratio lies between $1/(d+2)$ and $d+2$, with $d$ the degree
+of the binary form $F$. Write $m=F(x,y)\ne0$, $a_0=F(1,0)\ne0$,
+$H=\min(x,y)$, $L=\operatorname{binaryCoeffNorm} F$ and $T=\log H$.
+For the capped sum $N_{n-1}(m)=\operatorname{truncatedLogCounting}(n-1,m)$,
+negating the strict lower bound gives
+$N_{n-1}(m)\le(d-\kappa-2\beta)T$. The balance hypotheses give
+$H\le x,y\le(d+2)H$ by splitting on which coordinate is the minimum.
+
+The [height cutoff calculation](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L120-L168)
+(`P.M64804 115–163`) unfolds the hypothesis as
+
+$$
+T\ge (J_0+Q+1)(k+1)^2(1+\log L).
+$$
+
+Since $L\ge1$ and $J_0,Q\ge0$, this gives $T\ge1$,
+$J_0\le T$, $Q\log L\le T$, and $k^2+2k\log L\le T$.
+The balance inequalities also place both $\log x$ and $\log y$
+between $T$ and $T+\log(d+2)$.
+
+The [scale definitions](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L169-L193)
+(`P.M64804 164–188`) now set
+$J=4(d+2)T$, $\lambda=T/J$, $s=1/(K+e)$ and $w=sT$.
+The budget $4\le K+e\le k$ gives $(K+e)w=T$ and
+$kw\ge(k+1)^2(1+\log L)$. Expanding $(k+1)^2$ and dividing by
+$k>0$ yields the bound $w\ge(k+2)(1+\log L)$ used to absorb
+the coefficient and balance terms below.
+
+#### Bounding the height of the value
+
+In the [value-height calculation](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L194-L230)
+(`P.M64804 189–225`), let $M=\log|m|$. The bound
+`abs_eval_homogeneous_le_norm_mul_pow` applied at $(x,y)$ with
+$|x|,|y|\le(d+2)H$ gives
+$M\le\log L+d\log(d+2)+dT$. To get the coarse bound $M\le(d+1)T$,
+Lean uses $\log(d+2)\le d+1$, $d(d+1)\le k^2$ and
+$\log L\le k\log L$, then absorbs the extra terms using the height
+cutoff. In particular $M\le J/4$.
+
+The same error $\log L+d\log(d+2)$ is at most
+$d(k+2)(1+\log L)\le dw$, since $d+1\le k+2$ and $d\ge1$.
+This gives the separate scaled bound $M\le d(1+s)T$.
+For the [grouping loss](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L231-L257)
+(`P.M64804 226–252`), nonnegativity of the capped sum and the
+counterexample bound first give $d-\kappa-2\beta\ge0$. With
+$\kappa,\beta\ge0$ and $2n(d+1)\le\beta r$, Lean gets $2n<r$,
+in particular $n\le r$. The same parameter inequality and the coarse
+bound give $(n/r)M\le(\beta/2)T$.
+
+#### Passing from prime powers to grouped heights
+
+The assembly [splits the two factorizations](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L258-L290)
+(`P.M64804 253–285`). Write $A=\log|a_0|$ and $U$ for the integer
+log height of `leadingCofactorOfY a₀ y m`. Evaluating the norm bound
+at $(1,0)$ gives $0\le A\le\log L$, so $2kA\le T$.
+In [`log_y_sub_log_leading_le_height`](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L17-L48)
+(`w823559`, `P.M64804 12–43`), the leading divisor of $y$ divides
+$|a_0|$, so taking logs in the factorization of $y$ gives
+$U\ge\log y-A\ge T-A$.
+Similarly, in [`log_val_sub_log_leading_le_coprime`](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L50-L69)
+(`w853024`, `P.M64804 45–64`), the quotient of $|m|$ by
+$V=\operatorname{coprimePartOfValue}(a_0,y,m)$ divides $|a_0|$,
+giving $\log V\ge M-A$.
+
+Write $g_i=\operatorname{primePowerGroup}(r,i,a_0,y,m)$ and
+$G=\sum_{i=0}^{r^2}(i-(n-1))_+\log g_i$, with subtraction
+truncated at zero. [`prime_power_group_log_bound`](../Edition/P/Roth/P/PrimePowerGroupLogBound.lean#L44-L113)
+(`w517731`, `P.M64656 39–108`) expands the group logs into prime
+sums and uses `Finset.sum_fiberwise_of_maps_to` to combine the fibers
+of `groupedExponent`. For each prime $\ell$ in $V$, its contribution
+to $\log V-G$ is bounded by the capped contribution
+$\min(n-1,v_\ell(m))\log\ell$ plus $(n/r)v_\ell(m)\log\ell$.
+Extending these nonnegative terms to all prime divisors of $m$ gives
+$\log V-G\le N_{n-1}(m)+(n/r)M$. Inserting the counterexample
+bound and the grouping loss leaves
+
+$$
+G\ge M-A-(d-\kappa)T+\frac32\beta T.
+$$
+
+#### Making room for the two vanishing thresholds
+
+The [two corollary calls](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L291-L292)
+(`P.M64804 286–287`) supply the nonnegative thresholds $\gamma_0,\gamma_1$
+and the extra $1/k$ margin needed for prime selection.
+[`factor_threshold_energy_bound`](../Edition/P/Roth/F/FactorThresholdInequalityCorollaries.lean#L15-L97)
+(`w855726`, `P.M03987 10–92`) passes $A/T$ and $M/T$ to the
+underlying `factorThresholdInequality`. The estimate $2kA\le T$
+gives $A/T\le1/(2k)\le\min(\beta,s)/2$. The lower bound on $G$
+becomes $(M/T-A/T-(d-(\kappa+\beta))+\beta/2)T\le G$,
+which explains why the parameter tuple uses $\kappa+\beta$.
+Nonnegativity follows from $M/T\ge0$ and $d(t_0-1)\le K+e$.
+For the margin, the corollary multiplies by $J$ and uses
+$\lambda J=T$ and $J/k=4(d+2)T/k$ to match the underlying
+inequality. Its result is
+
+$$
+\gamma_0=\lambda\big((1+s)(K+e)-(t_0-1)((1+s)d-M/T)\big),
+\qquad
+\gamma_0+1/k\le\frac{KU+(t_0-2)G}{J}.
+$$
+
+[`factor_height_term_bound`](../Edition/P/Roth/F/FactorThresholdInequalityCorollaries.lean#L99-L130)
+(`w310246`, `P.M03987 94–125`) sets $\gamma_1=4h(1+s)\lambda$.
+Here $s\le1/4$ bounds $\gamma_1$ by $5h\lambda$, and
+$k\ge4(d+2)$ and $h\ge1$ give $1/k\le h\lambda$.
+Since $\log x/J$ and $\log y/J$ are both at least $\lambda$,
+the margin is covered by the two coordinate heights:
+
+$$
+\gamma_1+1/k\le 3h\,\frac{\log x}{J}+3h\,\frac{\log y}{J}.
+$$
+
+#### Turning the height margins into constraint sums
+
+Write $z=\operatorname{factorSystemPoint}(r,F,x,y)$ and let
+$\operatorname{ht}$ denote `integerLogHeight`. The [quarter-height bounds](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L293-L311)
+(`P.M64804 288–306`) start with $x,y,m$: the balance estimates,
+$T\ge1$ and $M\le J/4$ give $\operatorname{ht}\le J/4$ on these
+three coordinates. `factorSystemPoint_height_le` extends the bound
+to all of $z$. Every constraint evaluates to a coordinate of $z$
+or to $1$, so it also meets that bound.
+
+In the [constraint definitions](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L45-L51)
+(`w326793`, `w068731`, `P.M77217 39–45`), layer $0$ evaluates to the
+leading cofactor, $1$, and the groups $g_i$, with exponents $K$,
+$0$, and $(i-(n-1))_+(t_0-2)$, respectively. Layer $1$ uses
+$x,y$ with exponent $3h$ each, and $1$ with exponent $0$ in the
+remaining slots. The [two sum calculations](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L326-L357)
+(`P.M64804 321–352`) split the index type into the two basic slots
+and the group slots. Positivity of $g_i$ lets Lean rewrite its
+height as $\log g_i$ and collect the group sum into $G$.
+Thus the two sums of exponent times normalized evaluation height
+are exactly $(KU+(t_0-2)G)/J$ and $3h(\log x+\log y)/J$:
+the right sides of the preceding margin inequalities.
+
+The [normalization and exponent bound](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L358-L371)
+(`P.M64804 353–366`) set $\tau(l)=\operatorname{ht}(z_l)/J$.
+Then $0\le\tau(l)\le1/4$, and $\tau(l)J=\operatorname{ht}(z_l)$.
+For group slots, $i\le r^2$ and $t_0-2\le K+e$ bound the
+exponent by $r^2(K+e)\le k$, using the parameter budget
+$(r^2+1)(K+e)\le k$.
+
+#### Selecting a prime and contradicting nonvanishing
+
+The [excluded-product bound](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L312-L325)
+(`P.M64804 307–320`) takes $D\ne0$ from the uniform auxiliary
+hypothesis. Its height is at most $k(1+\log L)\le T$, by the
+original cutoff. The three factors $x,y,m$ each have height at
+most $J/4$. Subadditivity under multiplication gives
+$\operatorname{ht}(xymD)\le 3J/4+T\le kJ$, since $T\le J$ and
+$k\ge2$.
+
+In the [prime-selection call](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L372-L402)
+(`P.M64804 367–397`), Lean uses `polynomial_bound_factor_relations`
+with $Q\log L\le J$ and `eval_factor_relation_eq_zero` at $z$.
+For each of the two layers, the constraints are variables or $1$,
+so `polynomial_bound_factor_constraints` supplies their degree
+and coefficient bounds. The exponents are bounded by $k$; the
+evaluations are positive and pairwise coprime by
+`factor_constraint_eval_pos` and `factor_constraint_evals_coprime`.
+Together with the quarter-height and margin estimates, these
+are the hypotheses for `hC`. It returns a prime $p>k$ not dividing
+$xymD$, and `hpSpec` says that every member of the specified
+`null` space evaluates to zero at the integer Witt point of $z$.
+
+The [auxiliary specialization](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L403-L431)
+(`P.M64804 398–426`) needs stronger estimates on the first three
+coordinates than $\tau(l)\le1/4$. Since $\log(d+2)\le w=sT$,
+division by $J$ gives $\tau_x,\tau_y\le(1+s)\lambda$.
+For the value coordinate, $\tau_m=M/J=(M/T)\lambda$ with
+$0\le M/T\le d(1+s)$. At the selected $p$, the
+[`uniformFactorAuxBound` specification](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L84-L92)
+(`w099654`, `P.M77217 78–86`) then produces $P$ in the
+same `null` space with nonzero evaluation. In the last line,
+`hpSpec P hP` gives zero evaluation and `hPSpec` rejects it,
+discharging the assumed counterexample to the strict truncated
+count bound.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
