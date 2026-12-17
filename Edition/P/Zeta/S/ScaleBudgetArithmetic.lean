@@ -201,7 +201,7 @@ theorem radius_budget_le {t K r' X B R δ o R₀ slack : ℝ} (ht : 1 ≤ t) (hK
 
 theorem boxScale_div_le_bound {t K coeff B r' ν o δ R₀ weightSum logFactor boxScale mainTerm sumSq M ratio logTerm hLower8 : ℝ} (hThreeEq : hLower8 = 3)
     (ht : 1 ≤ t) (hK : 10 ^ 40 * (|coeff| + 1) ≤ K) (hB : 1 ≤ B) (hBSqEq : B ^ 2 = r' + 1) (hν : 0 ≤ ν)
-    (ho : 0 ≤ o) (hδ : δ ≤ 1) (hR₀ : 2 ≤ R₀) (hLogFactorNonneg : 0 ≤ logFactor) (hAux14 : 0 ≤ ratio) (hRatioLe : ratio ≤ 7 / 5)
+    (ho : 0 ≤ o) (hδ : δ ≤ 1) (hR₀ : 2 ≤ R₀) (hLogFactorNonneg : 0 ≤ logFactor) (hAux14 : 0 ≤ ratio) (hRatioLeSevenFifths : ratio ≤ 7 / 5)
     (hLogNonnegR : 0 ≤ logTerm) (hLogTermLe : logTerm ≤ 2 * Real.log (2 * R₀)) (hSumSqNonneg2 : 0 ≤ sumSq) (hMNonneg : 0 ≤ M)
     (hM : M ≤ t * (B * ν + (B * o + δ + 6 * δ)) + 4) (hSumSqLe : sumSq ≤ 3 * M ^ 2)
     (hMainTermLe : mainTerm ≤ 3 * (t * (weightSum + (r' + 1) * logFactor + 3 * logFactor)))
@@ -234,7 +234,7 @@ theorem boxScale_div_le_bound {t K coeff B r' ν o δ R₀ weightSum logFactor b
     mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg (by linarith) hLogFactorNonneg)
   have f2 : coeff * (9 * ratio * sumSq) ≤ |coeff| * (9 * ratio * sumSq) :=
     mul_le_mul_of_nonneg_right (le_abs_self coeff) (mul_nonneg (mul_nonneg (by norm_num) hAux14) hSumSqNonneg2)
-  have hMulLe54 : ratio * sumSq ≤ 7 / 5 * sumSq := mul_le_mul_of_nonneg_right hRatioLe hSumSqNonneg2
+  have hMulLe54 : ratio * sumSq ≤ 7 / 5 * sumSq := mul_le_mul_of_nonneg_right hRatioLeSevenFifths hSumSqNonneg2
   have hMulLe56 : |coeff| * (9 * ratio * sumSq) ≤ |coeff| * (4574 * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2))) :=
     mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
   have hProdLe19 : 4574 * |coeff| * (t ^ 2 * ((r' + 1) * (ν + o + 1) ^ 2)) ≤
