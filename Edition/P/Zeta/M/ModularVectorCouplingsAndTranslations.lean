@@ -4,7 +4,9 @@ pair, constructs randomized changes of modulus in both directions with a disagre
 probability bound, lifts low and high digits to the product modulus, and bounds integer
 lift errors under translations with bounded coordinates. Warning: the
 `exists_nondegenerate` and `translation_nondegenerate` names state uniformity, not
-nondegeneracy, and `hIntegrand` is an independence hypothesis, not an integrand.
+nondegeneracy, `hIntegrand` is an independence hypothesis, not an integrand, and
+`hNonzero` is a nonempty instance. The larger and smaller coupling names allow equal
+moduli.
 -/
 
 module
