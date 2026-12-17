@@ -303,16 +303,18 @@ It takes coordinates `x`, one row `V`, height data for a gap `G`, a
 correction at every finite place, and
 `w (V 0 l / x l) ≤ Real.exp X` at every infinite place, with
 `0 ≤ X`. It returns `G ≤ X + 1`. The proof unpacks the height data
-into local weights `o` and `o'`. At a finite place in the support,
+into local weights `o` and `o'` ([line 117](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L117)). At a finite place in the support,
 the correction hypothesis is the case of the determinant bound with
-the identity matrix, so `o w ≤ 0`. At an infinite place, the same
+the identity matrix, so `o w ≤ 0` ([lines 123–126](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L123-L126)). At an infinite place, the same
 bound is applied to the one-by-one matrix with entry `(N : F)⁻¹`,
-where `N = ⌈Real.exp X⌉₊`. The row ratios scale by `N⁻¹`, so each
-one is at most `1`, and the bound gives `o' w ≤ Real.log N`. The
+where `N = ⌈Real.exp X⌉₊`, so `1 ≤ Real.exp X ≤ N < Real.exp X + 1`
+([lines 118–122](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L118-L122)). The row ratios scale by `N⁻¹`, so each
+one is at most `1`, and the bound gives `o' w ≤ Real.log N` ([lines 129–141](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L129-L141)). The
 weights then sum to `finrank ℚ F * G ≤ finrank ℚ F * Real.log N`,
-using that the infinite-place multiplicities sum to the degree.
-Cancelling the degree gives `G ≤ Real.log N`. The last step is
-`Real.log N ≤ X + 1`, from `N < Real.exp X + 1` and `2 ≤ Real.exp 1`.
+using that the infinite-place multiplicities sum to the degree ([lines 142–150](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L142-L150)).
+Cancelling the degree gives `G ≤ Real.log N` ([line 151](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L151)). The last step is
+`Real.log N ≤ X + 1`, from `N < Real.exp X + 1` and `2 ≤ Real.exp 1`
+([lines 152–156](../Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean#L152-L156)).
 <!-- passage-translation:end -->
 
 ## Project 02 · two routes from small radical to contradiction
@@ -518,32 +520,33 @@ The successor case
 ([original lines 48–89](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L54-L95))
 is where the factorization is spent. Put
 $A=2^{2^{\theta(d,n,L)}}$, $B=(g(d,L)+1)^{d+1}$, $F_s=D_{s,L+\iota(d)}$ and
-$X=H(c)+Y_{E_{s+1,L}}(k)$. Rewriting $D_{s+1,L}$ in the hypothesis gives
+$X=H(c)+Y_{E_{s+1,L}}(k)$ ([original lines 63–67](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L69-L73)). Rewriting $D_{s+1,L}$ in the hypothesis gives
 $A\cdot B\cdot F_s\cdot X\le h$ in $\mathbb R$. Two monotonicity facts for
 $Y_\bullet(k)$ (`hS`) give $Y_{2^{\theta}}(k)\le Y_{E_{s+1,L}}(k)$ and
 $Y_{E_{s,L+\iota(d)}}(k)\le Y_{E_{s+1,L}}(k)$, both from the definition of
-$E_{s+1,L}$ as a maximum (`le_max_left`/`le_max_right`). Since $B\ge1$ and
-$F_s\ge1$ (`one_le_towerBound`), `nlinarith` gives $1\le B F_s$, and therefore
+$E_{s+1,L}$ as a maximum (`le_max_left`/`le_max_right`, [original lines 50–55](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L56-L61)). Since $A\ge1$, $B\ge1$ and
+$F_s\ge1$ (`one_le_towerBound`, [original lines 57–62](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L63-L68)), `nlinarith` gives $1\le B F_s$ ([original line 69](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L75)), and therefore
 
 $$
 A\big(H(c)+Y_{2^{\theta}}(k)\big)\le A X\le A X(BF_s)=ABF_sX\le h.
 $$
 
-The full comparison from the first term to $h$ is `step` in the proof. It supplies the
+The full comparison from the first term to $h$ is `step` in the proof ([original lines 70–75](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L76-L81)). It supplies the
 last hypothesis of `ExtensionReductionStatement`. Applying that hypothesis
-`hO` yields a system with $s$ free coordinates, size $2^{2^{L+\iota(d)}}$, the
+`hO` ([original line 76](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L82)) yields a system with $s$ free coordinates, size $2^{2^{L+\iota(d)}}$, the
 same point $a$, and $H(c')\le B\cdot H(c)$ as a real inequality. The size bound
 $(g+2)^{d+3}$ from step 2 above (where $d=r$) comes from `w634614` in `P.M04379:333–338`. The construction of `hO` uses it
 in [`height_iteration_component`](../Edition/P/Arithmetic/P/PolynomialSizeAndWittSpanEstimates.lean#L472-L481). `P.M12149` receives the enlarged size $2^{2^{L+\iota(d)}}$ as
 the conclusion of `hO` and does not prove it.
 
-It remains to feed the induction hypothesis at $s$, $L+\iota(d)$. The proof
-shows $H(c')+Y_{E_{s,L+\iota(d)}}(k)\le B X$: indeed
+It remains to feed the induction hypothesis at $s$, $L+\iota(d)$ ([original line 77](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L83)). The proof
+shows $H(c')+Y_{E_{s,L+\iota(d)}}(k)\le B X$ ([original lines 78–82](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L84-L88)): indeed
 $H(c')\le B H(c)$ and $Y_{E_{s,L+\iota(d)}}(k)\le Y_{E_{s+1,L}}(k)\le
 B\,Y_{E_{s+1,L}}(k)$ since $B\ge1$, so
 $BX=BH(c)+BY_{E_{s+1,L}}(k)$ dominates the sum. Multiplying by $F_s\ge0$ and
 using $1\le A$ gives
-$F_s\big(H(c')+Y_{E_{s,L+\iota(d)}}(k)\big)\le F_s(BX)=BF_sX\le ABF_sX\le h$,
+$F_s\big(H(c')+Y_{E_{s,L+\iota(d)}}(k)\big)\le F_s(BX)=BF_sX\le ABF_sX\le h$
+([original lines 83–89](../Edition/P/Arithmetic/I/IteratedTowerHeightAssembly.lean#L89-L95)),
 which is the `ih` hypothesis; the level condition
 $d+n+2\le L+\iota(d)$ is discharged by `omega` from $d+n+2\le L$.
 
