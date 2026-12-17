@@ -1093,6 +1093,39 @@ $$
 G\ge M-A-(d-\kappa)T+\frac32\beta T.
 $$
 
+#### Making room for the two vanishing thresholds
+
+The [two corollary calls](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L291-L292)
+(`P.M64804 286–287`) supply the nonnegative thresholds $\gamma_0,\gamma_1$
+and the extra $1/k$ margin needed for prime selection.
+[`factor_threshold_energy_bound`](../Edition/P/Roth/F/FactorThresholdInequalityCorollaries.lean#L15-L97)
+(`w855726`, `P.M03987 10–92`) passes $A/T$ and $M/T$ to the
+underlying `factorThresholdInequality`. The estimate $2kA\le T$
+gives $A/T\le1/(2k)\le\min(\beta,s)/2$. The lower bound on $G$
+becomes $(M/T-A/T-(d-(\kappa+\beta))+\beta/2)T\le G$,
+which explains why the parameter tuple uses $\kappa+\beta$.
+Nonnegativity follows from $M/T\ge0$ and $d(t_0-1)\le K+e$.
+For the margin, the corollary multiplies by $J$ and uses
+$\lambda J=T$ and $J/k=4(d+2)T/k$ to match the underlying
+inequality. Its result is
+
+$$
+\gamma_0=\lambda\big((1+s)(K+e)-(t_0-1)((1+s)d-M/T)\big),
+\qquad
+\gamma_0+1/k\le\frac{KU+(t_0-2)G}{J}.
+$$
+
+[`factor_height_term_bound`](../Edition/P/Roth/F/FactorThresholdInequalityCorollaries.lean#L99-L130)
+(`w310246`, `P.M03987 94–125`) sets $\gamma_1=4h(1+s)\lambda$.
+Here $s\le1/4$ bounds $\gamma_1$ by $5h\lambda$, and
+$k\ge4(d+2)$ and $h\ge1$ give $1/k\le h\lambda$.
+Since $\log x/J$ and $\log y/J$ are both at least $\lambda$,
+the margin is covered by the two coordinate heights:
+
+$$
+\gamma_1+1/k\le 3h\,\frac{\log x}{J}+3h\,\frac{\log y}{J}.
+$$
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
