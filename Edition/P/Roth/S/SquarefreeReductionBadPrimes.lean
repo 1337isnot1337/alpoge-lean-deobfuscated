@@ -1,7 +1,9 @@
 /- Reading edition
 Collects weighted homogeneity facts for determinants and resultants, then bounds a nonzero
 integer whose prime divisors detect where a squarefree weighted binary form can lose
-squarefreeness modulo p.
+squarefreeness modulo p. Warning: `hqNe28`, `hDerivNeZero4`, `hCoeffNe23` and
+`hDenomMem4` each carry several meanings in this file, so their names do not describe
+every use.
 -/
 
 module
@@ -102,15 +104,15 @@ theorem nat_degree_derivative_eq_sub_one {B : Type*} [CommRing B] [IsDomain B] [
 
 
 theorem resultant_isWeightedHomogeneous {R : Type*} [CommRing R] (f g : Polynomial (MvPolynomial (Fin 1) R))
-    (β a baseWeight5 dg : ℤ) (m n : ℕ)
-    (hf : ∀ k : ℕ, (f.coeff k).IsWeightedHomogeneous (fun _ => β) (baseWeight5 - a * k))
+    (β a baseWeight dg : ℤ) (m n : ℕ)
+    (hf : ∀ k : ℕ, (f.coeff k).IsWeightedHomogeneous (fun _ => β) (baseWeight - a * k))
     (hg : ∀ k : ℕ, (g.coeff k).IsWeightedHomogeneous (fun _ => β) (dg - a * k)) :
     ∃ D, (resultant f g m n).IsWeightedHomogeneous (fun _ => β) D := by
   refine ⟨∑ j, (Fin.addCases (fun j : Fin m => dg + a * ((j : ℕ) : ℤ))
-      (fun j : Fin n => baseWeight5 + a * ((j : ℕ) : ℤ)) j : ℤ) - a * ∑ i : Fin (m + n), ((i : ℕ) : ℤ), ?_⟩
+      (fun j : Fin n => baseWeight + a * ((j : ℕ) : ℤ)) j : ℤ) - a * ∑ i : Fin (m + n), ((i : ℕ) : ℤ), ?_⟩
   rw [resultant]
   refine is_weighted_homogeneous_det_of_row_shift (sylvester f g m n) (fun _ => β)
-    (Fin.addCases (fun j : Fin m => dg + a * ((j : ℕ) : ℤ)) (fun j : Fin n => baseWeight5 + a * ((j : ℕ) : ℤ))) a ?_
+    (Fin.addCases (fun j : Fin m => dg + a * ((j : ℕ) : ℤ)) (fun j : Fin n => baseWeight + a * ((j : ℕ) : ℤ))) a ?_
   intro i j
   induction j using Fin.addCases with
   | left j =>
@@ -401,7 +403,7 @@ theorem prime_dvd_of_cast_eq_zero (p : ℕ) [Fact p.Prime] (z : ℤ) (h : Int.ca
   rw [map_eq_zero_iff _ (algebraMap (ZMod p) (ResidueFieldClosure p)).injective] at h2
   exact (ZMod.intCast_zmod_eq_zero_iff_dvd z p).mp h2
 
-theorem exists_bad_prime_discriminant_bound (hReduction64 : WeightProductDividesDegree) : BadPrimeHeightBound := by
+theorem exists_bad_prime_discriminant_bound (hReduction : WeightProductDividesDegree) : BadPrimeHeightBound := by
   intro a b δ Φ hD
   classical
   have hPhiNeZero : Φ ≠ 0 := by rintro rfl; exact hD.hSquarefree2.ne_zero (map_zero _)
@@ -415,7 +417,7 @@ theorem exists_bad_prime_discriminant_bound (hReduction64 : WeightProductDivides
   have hLintOneLe : 1 ≤ Lint := by
     obtain ⟨d, hd⟩ := MvPolynomial.ne_zero_iff.mp hPhiNeZero; exact le_trans (Int.one_le_abs hd) (hH d)
   have hLc : binaryCoeffNorm Φ = (Lint : ℝ) := by simp [ArithmeticCore.Roth2.binaryCoeffNorm, hIntegral7, Int.cast_sum, Int.cast_abs]
-  have hBPos2 : 0 < b := lt_of_lt_of_le hD.pos hD.le
+  have hBPos : 0 < b := lt_of_lt_of_le hD.pos hD.le
   set swapLabel : Fin 2 ≃ Fin 2 := Equiv.swap 0 1 with hSwapDef
   set Ψ := MvPolynomial.rename swapLabel Φ with hΨ
   have hSwapInvolutive : ∀ d : Fin 2 →₀ ℕ, Finsupp.mapDomain swapLabel (Finsupp.mapDomain swapLabel d) = d := by
@@ -448,9 +450,9 @@ theorem exists_bad_prime_discriminant_bound (hReduction64 : WeightProductDivides
   have hPsiSquarefree : Squarefree (MvPolynomial.map (Int.castRingHom ℚ) Ψ) := by
     rw [hΨ, MvPolynomial.map_rename]
     exact squarefree_ring_equiv (MvPolynomial.renameEquiv ℚ swapLabel).toRingEquiv hD.hSquarefree2
-  obtain ⟨c1, hc1, hFirstCoeffBound, hFirstMapNe⟩ := exists_squarefree_reduction_constant a b δ Lint Φ hD.pos hBPos2 (by have := hD.hundred_le_lam; omega)
+  obtain ⟨c1, hc1, hFirstConstantBound, hFirstReduction⟩ := exists_squarefree_reduction_constant a b δ Lint Φ hD.pos hBPos (by have := hD.hundred_le_lam; omega)
     hD.iso hD.hSquarefree2 hH
-  obtain ⟨c2, hDenomMem4, hSecondCoeffBound, hSecondMapNe⟩ := exists_squarefree_reduction_constant b a δ Lint Ψ hBPos2 hD.pos (by have := hD.hundred_le_lam; omega)
+  obtain ⟨c2, hDenomMem4, hSecondConstantBound, hSecondReduction⟩ := exists_squarefree_reduction_constant b a δ Lint Ψ hBPos hD.pos (by have := hD.hundred_le_lam; omega)
     hPsiHomogeneous2 hPsiSquarefree hPsiCoeffBound
   obtain ⟨e, he0, hEBound, hEPrimeProp⟩ : ∃ e : ℤ, e ≠ 0 ∧ |e| ≤ Lint ^ 2 ∧ ∀ (p : ℕ) [Fact p.Prime], ¬ (p : ℤ) ∣ e →
       ((a = 1 ∧ b = 1) ∨ (¬ (MvPolynomial.X 0 : BivariatePolynomial p) ∣ reducePolynomial p Φ ∧ ¬ (MvPolynomial.X 1 : BivariatePolynomial p) ∣ reducePolynomial p Φ)) := by
@@ -489,7 +491,7 @@ theorem exists_bad_prime_discriminant_bound (hReduction64 : WeightProductDivides
     have hProdAbsBound : |c1 * c2 *   e| ≤ (2 * (δ : ℤ) ^ 2 * Lint) ^ (2 * δ) * (2 * (δ : ℤ) ^ 2 * Lint) ^ (2 * δ) *
         Lint ^ 2 := by
       rw [abs_mul, abs_mul]
-      exact mul_le_mul (mul_le_mul hFirstCoeffBound hSecondCoeffBound (abs_nonneg _) (pow_nonneg hB0 _)) hEBound (abs_nonneg _)
+      exact mul_le_mul (mul_le_mul hFirstConstantBound hSecondConstantBound (abs_nonneg _) (pow_nonneg hB0 _)) hEBound (abs_nonneg _)
         (mul_nonneg (pow_nonneg hB0 _) (pow_nonneg hB0 _))
     have hD1 : (1 : ℝ) ≤ |((c1  * c2 * e : ℤ) : ℝ)| := by
       rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs hProdNeZero
@@ -525,8 +527,8 @@ theorem exists_bad_prime_discriminant_bound (hReduction64 : WeightProductDivides
     have hp1 : ¬ (p : ℤ) ∣ c1 := fun h => hpNotDvd (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h _) _)
     have hp2 : ¬ (p : ℤ) ∣ c2 := fun h => hpNotDvd (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right h _) _)
     have hpe : ¬ (p : ℤ) ∣ e := fun h => hpNotDvd (dvd_mul_of_dvd_right h _)
-    obtain ⟨hNonzero, hFirstNe⟩ := hFirstMapNe (ResidueFieldClosure p) (Int.castRingHom (ResidueFieldClosure p)) fun h => hp1 (prime_dvd_of_cast_eq_zero p _ h)
-    obtain ⟨-, hSecondNe⟩ := hSecondMapNe (ResidueFieldClosure p) (Int.castRingHom (ResidueFieldClosure p)) fun h => hp2 (prime_dvd_of_cast_eq_zero p _ h)
+    obtain ⟨hNonzero, hFirstNe⟩ := hFirstReduction (ResidueFieldClosure p) (Int.castRingHom (ResidueFieldClosure p)) fun h => hp1 (prime_dvd_of_cast_eq_zero p _ h)
+    obtain ⟨-, hSecondNe⟩ := hSecondReduction (ResidueFieldClosure p) (Int.castRingHom (ResidueFieldClosure p)) fun h => hp2 (prime_dvd_of_cast_eq_zero p _ h)
     refine ⟨?_, hEPrimeProp p hpe⟩
     intro x hx
     have hx0 : x * x ∣ MvPolynomial.map (Int.castRingHom (ResidueFieldClosure p)) Φ := hx
