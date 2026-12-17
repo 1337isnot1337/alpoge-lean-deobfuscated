@@ -1,7 +1,10 @@
 /- Reading edition
-Proves that solutions of a square linear system with bounded integer polynomial entries
-have bounded height, via the Cramer identity det A · yⱼ = det of A with column j replaced
-by the right side.
+Proves the Cramer quotient bound for a square linear system, assuming the polynomial
+bound properties. The numerator and denominator are determinants of bounded integer
+polynomial matrices, the denominator does not vanish at the evaluation point, and
+det A · yⱼ equals the determinant with column j replaced by the right side. No height
+bound is proved here. The name `chartMatrix_det_ne_zero` states a determinant fact
+for an arbitrary matrix, with no chart hypothesis.
 -/
 
 import P.ExplicitBounds.T.TransferCertificateBoundStatements
