@@ -59,6 +59,11 @@ At the infinite place the tangent minor is the Jacobian determinant divided by $
 
 At each finite place, each coordinate is replaced by its shift by one when needed, so both chosen coordinates are units and the finite contributions vanish ([lines 259–300](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L259-L300)).
 
+At a finite place $w$, the frame keeps the coordinate $z_t$ when $|z_t|_w=1$ and otherwise takes the shifted coordinate in its place ([lines 259–260](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L259-L260)).
+Either choice has partial derivatives $\delta_{st}$ ([lines 261–272](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L261-L272)), so the tangent minor is $1/(x_{c_0}x_{c_1})$ ([lines 280–281](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L280-L281)).
+An integer $n$ with $|n|_w<1$ has $|n+1|_w=1$ ([`finitePlace_eq_one_or_succ`](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L115)), so both chosen coordinates have $|\cdot|_w=1$ ([lines 273–279](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L273-L279)) and are nonzero ([lines 282–285](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L282-L285)).
+After the imported bound is applied to these frames ([lines 286–288](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L286-L288)), each finite term is $\log|1/(1\cdot1)|_w=0$, and the place sum is the infinite term alone ([lines 289–299](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L289-L299)).
+
 The coordinate heights sum to at most a coefficient term plus the degree sum times $\log$ of the budget ([lines 305–311](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L305-L311)).
 
 Dividing by $g+1$ turns the degree choice into the $\varepsilon\log$ budget term, and exponentiating gives the estimate ([lines 313–330](../Edition/P/Arithmetic/J/JacobianHeightEstimate.lean#L313-L330)).
