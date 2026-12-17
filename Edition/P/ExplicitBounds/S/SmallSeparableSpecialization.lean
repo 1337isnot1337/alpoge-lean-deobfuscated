@@ -1,6 +1,7 @@
 /- Reading edition
-Uses resultant degree bounds to find a natural shift at most 2δ² + δ preserving the
-leading coefficient's nonvanishing and giving a separable specialization.
+Uses resultant degree bounds to find a natural specialization point at most 2δ² + δ at
+which the leading coefficient does not vanish and the specialized polynomial over K is
+separable.
 -/
 
 import P.ExplicitBounds.M.MonicShiftedReciprocalTransform
@@ -132,7 +133,7 @@ theorem exists_small_separable_specialization (G₀ : MvPolynomial (Fin 2) (𝓞
         (card_roots' (B.leadingCoeff * resultant B (derivative B)))
     linarith
   rw [eval_mul, mul_ne_zero_iff] at hEval
-  obtain ⟨hEvalNe, hEvalAux⟩ := hEval
+  obtain ⟨hEvalNe, hResultantEvalNe⟩ := hEval
   refine ⟨e, Nat.lt_succ_iff.mp (Finset.mem_range.mp he), fun h0 => hEvalNe ?_, ?_⟩
   · rw [hLeadingCoeffMap, eval_map, ← map_natCast φ e, eval₂_at_apply, h0, map_zero]
   ·
@@ -152,7 +153,7 @@ theorem exists_small_separable_specialization (G₀ : MvPolynomial (Fin 2) (𝓞
     have hc : C ((resultant B (derivative B)).eval (e : AlgNumbers))⁻¹ * C
         ((resultant B (derivative B)).eval (e : AlgNumbers)) =
         (1 : AlgNumbers[X]) := by
-      rw [← C_mul, inv_mul_cancel₀ hEvalAux, C_1]
+      rw [← C_mul, inv_mul_cancel₀ hResultantEvalNe, C_1]
     linear_combination C ((resultant B (derivative B)).eval (e : AlgNumbers))⁻¹ * hMapEvalEq + hc
 
 end ArithBounds.FunctionFieldReduction
