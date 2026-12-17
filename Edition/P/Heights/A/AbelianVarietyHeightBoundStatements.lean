@@ -1,7 +1,8 @@
 /- Reading edition
-Defines projective chart data, naive and canonical heights, regulators, and propositions
-asserting explicit Ackermann-sized height bounds for abelian varieties with generating
-points, plus Northcott finiteness.
+Defines projective chart data, naive and canonical heights, and regulators. States
+propositions giving Ackermann-sized bounds from generating points, a lower bound and
+count for points of bounded canonical height, and finiteness of isomorphism classes
+of abelian varieties below a height bound.
 -/
 
 import P.AbelianHeights.M.ModelMultiplierDegreeCriteria
