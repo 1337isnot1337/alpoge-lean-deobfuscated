@@ -73,7 +73,7 @@ theorem encoding_bound_reduction : EncodingBoundReduction := by
     rw [hsucc]
     exact pow_le_growth_of_le_add_two hG (by omega) (by omega)
   have hTowerStep : ∀ P L k, 1 ≤ k → P ≤ N k → L ≤ N k → P ^ 3 ^ L ≤ N (k + 2) := by
-    intro P L k hk hP hL2
+    intro P L k hk hP hLLe
     have h3 : 3 ^ L ≤ N (k + 1) := by
       rw [hsucc]
       exact pow_le_growth_of_le_add_two hG (by have := hNLower k hk; omega) (by omega)
