@@ -1,7 +1,9 @@
 /- Reading edition
-Proves that injective coordinate restriction preserves nondegeneracy and that extending
-profiles by zero preserves uniform bounds and the approximation property under compatible
-moduli.
+Proves injective coordinate restriction preserves uniformity and that extending
+profiles by zero preserves uniform profile bounds and the weighted approximation
+property under compatible moduli. Warning: `nondegenerate_of_injective_reindex`
+proves uniformity. `PrimeWeights2`, `Has2`, `lift2` and `reindex3` carry archive
+suffixes.
 -/
 
 module
