@@ -1,7 +1,7 @@
 /- Reading edition
-Overwrites coordinates on a finite set to show swapped renamings keep independence from
-fixed coordinates, and that independent renamed copies displace a fixed point by equal
-distances.
+Overwrites coordinates on a finite set to show a renamed copy is independent of the
+original and of the fixed coordinates. Independent renamed copies then displace a point
+by equal distances, through a conjugating element that fixes the comparison law.
 -/
 
 import P.ExplicitBounds.S.SymmetrizationLawStatements
@@ -39,14 +39,14 @@ private theorem prob_restrict_eq_pos (I : Finset CoordSlot) (t : (n : I) → Fin
     (Locality.restrict_extend I t)
 
 theorem swap_indep_law : SwapIndepLaw := by
-  intro Γ E I K K' g hDisjointUnion hKAux hDepthPos hex hind
+  intro Γ E I K K' g hDisjointUnion hDisjointKPrimeK hEDependsOnUnion hex hind
   classical
   have hIK : Disjoint I K := hDisjointUnion.mono_right Finset.subset_union_left
   have hRenameRestrict : rename2 g (restrictTo I) = restrictTo I :=
     Renaming.rename_eq_of_disjoint (isInvolutiveSwap.renaming hex).1 hDisjointUnion.symm (Locality.restrict_dependsOn I)
   have hB : ∀ (b : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
       DependsOn (fun ω => E (overwriteOn I t ω) = b) (K : Set CoordSlot) := fun b t =>
-    Locality.dependsOn_of_determined (dependsOn_overwrite hDepthPos t)
+    Locality.dependsOn_of_determined (dependsOn_overwrite hEDependsOnUnion t)
       (Locality.determined_comp _ (· = b))
   have hgB : ∀ (a : Γ) (t : (n : I) → Fin (SizedIndex.size (n : CoordSlot))),
       DependsOn (rename2 g fun ω => E (overwriteOn I t ω) = a) (K' : Set CoordSlot) := fun a t => by
@@ -85,7 +85,7 @@ theorem swap_indep_law : SwapIndepLaw := by
         rw [overwriteOn_eq_self x']
       rw [hg, overwriteOn_eq_self x, and_comm]
     rw [hProbEq, Locality.prob_and_of_disjoint (hT t) hKK' hDisjointUnion,
-      Locality.prob_and_of_disjoint (hB b t) (hgB a t) hKAux.symm,
+      Locality.prob_and_of_disjoint (hB b t) (hgB a t) hDisjointKPrimeK.symm,
       prob_rename g ⟨K, hB a t⟩, pB a t, pB b t, mul_comm (prob fun ω => E ω = b)]
   have hJointValue : ∀ a b : Γ, prob (fun ω => rename2 g E ω = a ∧ E ω = b) =
       prob (fun ω => E ω = a) * prob (fun ω => E ω = b) := fun a b => by
