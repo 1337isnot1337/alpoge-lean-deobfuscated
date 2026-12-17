@@ -80,32 +80,32 @@ theorem small_polynomial_calculus : SmallPolyClosure := by
         _ = coeffL1Norm P * X ^ (a * b) := (Finset.sum_mul ..).symm
         _ ≤ X ^ (a + a * b) := (Nat.mul_le_mul_right _ hn).trans_eq (pow_add _ _ _).symm
 
-theorem pow_le_pow_of_le_of_le {X X' b b' : ℕ} (hX : 1 ≤ X) (hXBound9 : X ≤ X') (hb : b ≤ b') :
+theorem pow_le_pow_of_le_of_le {X X' b b' : ℕ} (hX : 1 ≤ X) (hXLe : X ≤ X') (hb : b ≤ b') :
     X ^ b ≤ X' ^ b' :=
-  pow_le_pow hXBound9 (hX.trans hXBound9) hb
+  pow_le_pow hXLe (hX.trans hXLe) hb
 
 theorem Small2.mono {X X' b b' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ} (h : Small2 X b P) (hX : 1 ≤ X)
-    (hXBound9 : X ≤ X') (hb : b ≤ b') : Small2 X' b' P :=
-  ⟨h.1.trans hb, h.2.trans (pow_le_pow_of_le_of_le hX hXBound9 hb)⟩
+    (hXLe : X ≤ X') (hb : b ≤ b') : Small2 X' b' P :=
+  ⟨h.1.trans hb, h.2.trans (pow_le_pow_of_le_of_le hX hXLe hb)⟩
 
 theorem HasSmallCoefficientsAndDegree.mono {X X' b b' : ℕ} {σ : Type} {q : Polynomial (MvPolynomial σ ℤ)}
-    (h : HasSmallCoefficientsAndDegree X b q) (hX : 1 ≤ X) (hXBound9 : X ≤ X') (hb : b ≤ b') : HasSmallCoefficientsAndDegree X' b' q :=
-  ⟨h.1.trans hb, fun k => (h.2 k).mono hX hXBound9 hb⟩
+    (h : HasSmallCoefficientsAndDegree X b q) (hX : 1 ≤ X) (hXLe : X ≤ X') (hb : b ≤ b') : HasSmallCoefficientsAndDegree X' b' q :=
+  ⟨h.1.trans hb, fun k => (h.2 k).mono hX hXLe hb⟩
 
 def SumProductState.mono {X X' b b' s r d : ℕ} {a : Fin d → ℚ} (S : SumProductState X b s r a) (hX : 1 ≤ X)
-    (hXBound9 : X ≤ X')
+    (hXLe : X ≤ X')
     (hb : b ≤ b') : SumProductState X' b' s r a where
   left := S.left
   right := S.right
-  inv := ⟨S.inv.1, S.inv.2.1, fun i j => (S.inv.2.2.1 i j).trans (pow_le_pow_of_le_of_le hX hXBound9 hb),
-    fun i j => (S.inv.2.2.2 i j).trans (pow_le_pow_of_le_of_le hX hXBound9 hb)⟩
+  inv := ⟨S.inv.1, S.inv.2.1, fun i j => (S.inv.2.2.1 i j).trans (pow_le_pow_of_le_of_le hX hXLe hb),
+    fun i j => (S.inv.2.2.2 i j).trans (pow_le_pow_of_le_of_le hX hXLe hb)⟩
   scale := S.scale
-  hDenom3 := ⟨S.hDenom3.1, S.hDenom3.2.trans (pow_le_pow_of_le_of_le hX hXBound9 hb)⟩
+  hDenom3 := ⟨S.hDenom3.1, S.hDenom3.2.trans (pow_le_pow_of_le_of_le hX hXLe hb)⟩
   eqn := S.eqn
-  hEntries2 := fun i => ⟨(S.hEntries2 i).1, (S.hEntries2 i).2.1.mono hX hXBound9 hb, (S.hEntries2 i).2.2⟩
+  hEntries2 := fun i => ⟨(S.hEntries2 i).1, (S.hEntries2 i).2.1.mono hX hXLe hb, (S.hEntries2 i).2.2⟩
 
 theorem sum_product_state_and_relation_mono : SumProductStateAndRelationMonotonicity :=
-  ⟨fun _ _ _ _ _ _ _ _ S hX hXBound9 hb => ⟨S.mono (by omega) hXBound9 hb, rfl⟩,
-    fun _ _ _ _ _ _ hX hXBound9 hκ ⟨H, h0, hs, he⟩ => ⟨H, h0, hs.mono (by omega) hXBound9 hκ, he⟩⟩
+  ⟨fun _ _ _ _ _ _ _ _ S hX hXLe hb => ⟨S.mono (by omega) hXLe hb, rfl⟩,
+    fun _ _ _ _ _ _ hX hXLe hκ ⟨H, h0, hs, he⟩ => ⟨H, h0, hs.mono (by omega) hXLe hκ, he⟩⟩
 
 end ArithBounds.Construction6
