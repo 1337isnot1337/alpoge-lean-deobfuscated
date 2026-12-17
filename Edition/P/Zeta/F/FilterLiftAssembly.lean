@@ -1,6 +1,11 @@
 /- Reading edition
-Collects real-power and low-digit estimates and approximant existence results, defines
-filter and rank-step bounds, and combines them with a constant absorption inequality.
+Proves real-power and low-digit estimates, band and approximant existence from a good
+modulus, and a digit-shift induction combining two moduli. `FilterBound` and
+`RankStepBound` are defined hypothesis bundles, assumed in `filterLift_assembly` and not
+proved here; the assembly conclusion has error `rankConstant` times a square-root term plus
+a low-digit term. It ends with a constant absorption inequality. Warnings:
+`g.schemeTensor` is a shell set, not a tensor, `weightedSimplex` states no simplex
+condition, and `hKBound6` is an imported offset quantity.
 -/
 
 module
@@ -32,45 +37,45 @@ theorem pow_le_rpow_inv {Θ T : ℝ} {K j r : ℕ} (hΘ : 1 ≤ Θ) (hT : Θ ^ K
 
 theorem rpow_add_log_le_rpow {Θ T : ℝ} {K : ℕ} (hΘ : 100 ≤ Θ) (hT : Θ ^ K ≤ T) (hK : 20000 ≤ K) :
     T ^ (1 / 2000 : ℝ) + 21 * Real.log T ≤ T ^ (1 / 1000 : ℝ) := by
-  have hOneLeTheta4 : (1 : ℝ) ≤ Θ := by linarith
-  have hThetaTenthLe : Θ ^ 10 ≤ T ^ (1 / 2000 : ℝ) := by
-    have h := pow_le_rpow_inv (j := 10) (r := 2000) hOneLeTheta4 hT (by norm_num) (by omega)
+  have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith
+  have hThetaPowTenLe : Θ ^ 10 ≤ T ^ (1 / 2000 : ℝ) := by
+    have h := pow_le_rpow_inv (j := 10) (r := 2000) hOneLeTheta hT (by norm_num) (by omega)
     norm_num at h ⊢
     exact h
-  have hTPos4 : 0 < T := lt_of_lt_of_le (by positivity) hT
+  have hTPos : 0 < T := lt_of_lt_of_le (by positivity) hT
   set x := T ^ (1 / 2000 : ℝ) with hx
   have hxpos : 0 < x := by positivity
   have hsq : T ^ (1 / 1000 : ℝ) = x ^ 2 := by
-    rw [hx, ← Real.rpow_natCast, ← Real.rpow_mul hTPos4.le]; norm_num
-  have hLogXEq : Real.log x = 1 / 2000 * Real.log T := Real.log_rpow hTPos4 _
+    rw [hx, ← Real.rpow_natCast, ← Real.rpow_mul hTPos.le]; norm_num
+  have hLogXEq : Real.log x = 1 / 2000 * Real.log T := Real.log_rpow hTPos _
   have hLogXLeX : Real.log x ≤ x := (Real.log_le_sub_one_of_pos hxpos).trans (by linarith)
   have hXLower : (42001 : ℝ) ≤ x :=
-    le_trans (le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hΘ 10)) hThetaTenthLe
+    le_trans (le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) hΘ 10)) hThetaPowTenLe
   rw [hsq]
   nlinarith
 
-theorem offset_le_two {τ h : ℝ} (hSmallTermBound : 0 ≤ τ) (hτ₁ : τ ≤ 1) (hh : τ * h ≤ 1) : hKBound6 τ h ≤ 2 := by
+theorem offset_le_two {τ h : ℝ} (hTauNonneg : 0 ≤ τ) (hτ₁ : τ ≤ 1) (hh : τ * h ≤ 1) : hKBound6 τ h ≤ 2 := by
   unfold hKBound6
-  have hTauRpowLeOne : τ ^ ((3 : ℝ) / 4) ≤ 1 := Real.rpow_le_one hSmallTermBound hτ₁ (by norm_num)
+  have hTauRpowLeOne : τ ^ ((3 : ℝ) / 4) ≤ 1 := Real.rpow_le_one hTauNonneg hτ₁ (by norm_num)
   have h4 : Real.sqrt 4 = 2 := by
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   rw [← h4]
   exact Real.sqrt_le_sqrt (by linarith)
 
 theorem lowDigitSum_mul_rpow_le_one {sc : InfiniteDepthScaling} {k : ℕ} (hk : k ≤ 6) : PrimePowerApproximation.lowDigitSum sc k * sc.T ^ (1 / 2000 : ℝ) ≤ 1 := by
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := le_trans (by norm_num) sc.hundred_le_T
-  have hTPos4 : (0 : ℝ) < sc.T := by linarith
+  have hOneLeT : (1 : ℝ) ≤ sc.T := le_trans (by norm_num) sc.hundred_le_T
+  have hTPos : (0 : ℝ) < sc.T := by linarith
   unfold PrimePowerApproximation.lowDigitSum
-  rw [← Real.rpow_add hTPos4]
-  apply Real.rpow_le_one_of_one_le_of_nonpos hOneLeT5
+  rw [← Real.rpow_add hTPos]
+  apply Real.rpow_le_one_of_one_le_of_nonpos hOneLeT
   have : (1 / 3 : ℝ) ^ 6 ≤ (1 / 3 : ℝ) ^ k := pow_le_pow_of_le_one (by norm_num) (by norm_num) hk
   norm_num at this ⊢
   linarith
 
 theorem lowDigitSum_pos_le_one (sc : InfiniteDepthScaling) (k : ℕ) : 0 < PrimePowerApproximation.lowDigitSum sc k ∧ PrimePowerApproximation.lowDigitSum sc k ≤ 1 := by
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := le_trans (by norm_num) sc.hundred_le_T
-  have hTPos4 : (0 : ℝ) < sc.T := by linarith
-  refine ⟨Real.rpow_pos_of_pos hTPos4 _, Real.rpow_le_one_of_one_le_of_nonpos hOneLeT5 ?_⟩
+  have hOneLeT : (1 : ℝ) ≤ sc.T := le_trans (by norm_num) sc.hundred_le_T
+  have hTPos : (0 : ℝ) < sc.T := by linarith
+  refine ⟨Real.rpow_pos_of_pos hTPos _, Real.rpow_le_one_of_one_le_of_nonpos hOneLeT ?_⟩
   have : (0 : ℝ) ≤ (1 / 3 : ℝ) ^ k := by positivity
   linarith
 
@@ -120,11 +125,11 @@ theorem natCast_pos2 (n : ℕ) [NeZero n] : (0 : ℝ) < n := Nat.cast_pos.mpr (N
 theorem digitShift_le_combine_moduli {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {κ m N Q q' i₀ kl logTwoSteps : ℕ} [NeZero N] [NeZero Q]
     [NeZero q'] {𝓔 : Finset (CoordIndex2 κ m → ℤ)} {ξ : StructuralData w (weightedSimplex 𝓔 N)} {δ₀ δ₁ S Λ e τ : ℝ}
     (hmn : m ≤ sc.n) (hK : i₀ + logTwoSteps ≤ g.K) (hT : PrimePowerApproximation.isAdmissible2 sc)
-    (hBalance6 : sc.T ^ (1 / 2000 : ℝ) + 21 * Real.log sc.T ≤ sc.T ^ (1 / 1000 : ℝ))
+    (hRpowLogBound : sc.T ^ (1 / 2000 : ℝ) + 21 * Real.log sc.T ≤ sc.T ^ (1 / 1000 : ℝ))
     (hcard : ((κ * (m + 1) : ℕ) : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ))
-    (hQCondition2 : IsGoodModulus w sc g i₀ kl logTwoSteps m Q) (hsq : IsGoodModulus w sc g i₀ kl logTwoSteps m q')
+    (hGoodModulusQ : IsGoodModulus w sc g i₀ kl logTwoSteps m Q) (hsq : IsGoodModulus w sc g i₀ kl logTwoSteps m q')
     (hq : (q' : ℝ) * sc.T ^ 10 ≤ Q) (hQ : Real.log Q ≤ sc.T ^ (1 / 2000 : ℝ))
-    (hM : TransferCertificate.AsympMonotone ξ S Λ e) (hSmallTermBound : 0 ≤ τ) (hτ₁ : τ ≤ 1) (hτ : ((κ * (m + 1) * q' : ℕ) : ℝ) ≤ τ * Q)
+    (hM : TransferCertificate.AsympMonotone ξ S Λ e) (hTauNonneg : 0 ≤ τ) (hτ₁ : τ ≤ 1) (hτ : ((κ * (m + 1) * q' : ℕ) : ℝ) ≤ τ * Q)
     (h0 : ∀ ζ : ∀ α : CoordIndex2 κ m, CellStableFamily w sc Q (windowIndicatorSum g i₀ kl logTwoSteps α), (∀ α, PrimePowerApproximation.CellApproximationBounds (ζ α)) →
       Le (residualShiftAct (𝓔 := 𝓔) (N₁ := Q)) ξ (StructuralData.smul (5 * m : ℝ≥0) (StructuralData.stack fun α => (ζ α).toStructuralData)) δ₀)
     (hk : ∀ k, k < m → ∀ ζ : ∀ β : CoordIndex2 κ k, CellStableFamily w sc q' (windowIndicatorSum g i₀ kl logTwoSteps β), (∀ β, PrimePowerApproximation.CellApproximationBounds (ζ β)) →
@@ -141,17 +146,17 @@ theorem digitShift_le_combine_moduli {w : ZeroEstimates.Setup2} {sc : InfiniteDe
     exact TransferCertificate.le_mono_error2 (h0 ζ hζ) (by simp)
   | succ d ih =>
     intro hd ζ hζ
-    set k := m - (d + 1) with hKEqCard
+    set k := m - (d + 1) with hKEq
     have hKAddSuccEqM : k + (d + 1) = m := by omega
     have hkm2 : k < m := by omega
-    choose ζ₁ hζ₁ using fun α : CoordIndex2 κ m => exists_row_approximant (kl := kl) hK hQCondition2 d α.2
+    choose ζ₁ hζ₁ using fun α : CoordIndex2 κ m => exists_row_approximant (kl := kl) hK hGoodModulusQ d α.2
     choose ζ₂ hζ₂ using fun β : CoordIndex2 κ k => exists_tier_approximant (kl := kl) hK hkm2.le hsq β
     have hProductLeTauQ : ((κ * (k + 1) * q' : ℕ) : ℝ) ≤ τ * Q := by
       refine le_trans ?_ hτ
       exact_mod_cast Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
-    have h1 := le_sheared_product_of_le (ih (by omega) ζ₁ hζ₁) (hk k hkm2 ζ₂ hζ₂) hM hSmallTermBound hτ₁ hProductLeTauQ
+    have h1 := le_sheared_product_of_le (ih (by omega) ζ₁ hζ₁) (hk k hkm2 ζ₂ hζ₂) hM hTauNonneg hτ₁ hProductLeTauQ
     have h2 := TransferCertificate.le_of_close_right h1
-      (supply_refinement_step hKAddSuccEqM hmn hK hT hBalance6 hcard hQCondition2 hsq hq hQ ζ₁ ζ₂ ζ hζ₁ hζ₂ hζ)
+      (supply_refinement_step hKAddSuccEqM hmn hK hT hRpowLogBound hcard hGoodModulusQ hsq hq hQ ζ₁ ζ₂ ζ hζ₁ hζ₂ hζ)
     refine TransferCertificate.le_mono_error2 h2 (le_of_eq ?_)
     push_cast
     ring
@@ -186,104 +191,104 @@ def FilterBound (C c : ℕ) : Prop :=
 
 def RankStepBound (C₁ c₁ : ℕ) : Prop :=
   ∀ C c : ℕ, C₁ ≤ C → c₁ ≤ c →
-    ∀ {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {ε Θ : ℝ} {κ m k N modulus_eq_step_mul_succ2 q' : ℕ} [NeZero N] [NeZero modulus_eq_step_mul_succ2] [NeZero q']
+    ∀ {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {ε Θ : ℝ} {κ m k N intermediateModulus q' : ℕ} [NeZero N] [NeZero intermediateModulus] [NeZero q']
       {𝓔 : Finset (CoordIndex2 κ m → ℤ)} {targetEquations : Finset (CoordIndex2 κ k → ℤ)} {ϖ : ℝ≥0} {R i₀ kl logTwoSteps : ℕ} {δ : ℝ},
     ScaleConditions2 c sc g → PrimePowerApproximation.isAdmissible2 sc → 0 < ε → κ = ⌈ε⁻¹ ^ 2⌉₊ → (m : ℝ) ≤ Θ → (κ : ℝ) ≤ Θ → 100 ≤ Θ →
     (C : ℝ) ≤ Θ → Θ ^ c ≤ sc.T → (ϖ : ℝ) = 2 / 5 * (g.β * Real.exp (i₀ * g.η)) → (ϖ : ℝ) * Θ ^ C ≤ R →
     (R : ℝ) ≤ ϖ * sc.T → Function.Injective (gridLiftInt 𝓔 N) →
     (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ N * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C) → Real.log N ≤ Θ → sc.T ^ c ≤ N →
-    Θ ^ (1000 * C) ≤ sc.T → 1 ≤ k → k < m → Function.Injective (gridLiftInt targetEquations modulus_eq_step_mul_succ2) → targetEquations.Nonempty →
-    (∀ x α, |(gridLiftInt targetEquations modulus_eq_step_mul_succ2 x α : ℝ)| ≤ modulus_eq_step_mul_succ2 * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C) →
-    (modulus_eq_step_mul_succ2 : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 ≤ N → (q' : ℝ) * sc.T ^ c ≤ modulus_eq_step_mul_succ2 →
+    Θ ^ (1000 * C) ≤ sc.T → 1 ≤ k → k < m → Function.Injective (gridLiftInt targetEquations intermediateModulus) → targetEquations.Nonempty →
+    (∀ x α, |(gridLiftInt targetEquations intermediateModulus x α : ℝ)| ≤ intermediateModulus * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C) →
+    (intermediateModulus : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 ≤ N → (q' : ℝ) * sc.T ^ c ≤ intermediateModulus →
     TransferCertificate.AsympMonotone (truncatedSimplexFamily (w := w) 𝓔 N ϖ R) (Θ ^ C) (100 * m) (PrimePowerApproximation.lowDigitSum sc 7) →
-    TransferCertificate.ControlledApprox (simplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R) (TransferCertificate.reweight (5 * k : ℝ≥0) id (truncatedSimplexFamily targetEquations modulus_eq_step_mul_succ2 ϖ R)) (PrimePowerApproximation.lowDigitSum sc 6) → 0 ≤ δ →
+    TransferCertificate.ControlledApprox (simplexFamily (w := w) targetEquations intermediateModulus ϖ R) (TransferCertificate.reweight (5 * k : ℝ≥0) id (truncatedSimplexFamily targetEquations intermediateModulus ϖ R)) (PrimePowerApproximation.lowDigitSum sc 6) → 0 ≤ δ →
     ∀ ζ : ∀ β : CoordIndex2 κ k, CellStableFamily w sc q' (windowIndicatorSum g i₀ kl logTwoSteps β), (∀ β, PrimePowerApproximation.CellApproximationBounds (ζ β)) →
-    Le (residualShiftAct (𝓔 := targetEquations) (N₁ := q')) (truncatedSimplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R)
+    Le (residualShiftAct (𝓔 := targetEquations) (N₁ := q')) (truncatedSimplexFamily (w := w) targetEquations intermediateModulus ϖ R)
       (StructuralData.smul (5 * k : ℝ≥0) (StructuralData.stack fun β => (ζ β).toStructuralData)) δ →
     Le (translate5 (k := k) 𝓔 N (N₁ := q')) (truncatedSimplexFamily (w := w) 𝓔 N ϖ R)
       (TransferCertificate.add (StructuralData.scaledPartitionFamily ((m - k : ℕ) : ℝ≥0)) (StructuralData.smul ((4 * m + k : ℕ) : ℝ≥0) (StructuralData.stack fun β => (ζ β).toStructuralData)))
       (C₁ * (δ + (m + 1) * PrimePowerApproximation.lowDigitSum sc 7))
 
 theorem filterLift_assembly {fieldConstant cF rankConstant rankExponent C K₀ c : ℕ} (hFs : FilterBound fieldConstant cF) (hrank : RankStepBound rankConstant rankExponent)
-    (hCF : fieldConstant ≤ C) (hEval6 : rankConstant ≤ C) (hcF : cF ≤ K₀) (hcR : rankExponent ≤ K₀) (hPowerLowerBound : 10 ≤ K₀) (hKc : 2 * K₀ + 4 ≤ c)
-    (hOneLeC9 : (1 : ℝ) ≤ C) {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} (hR : ScaleConditions2 K₀ sc g)
-    (hBetaTPowLeG6 : (g.β * sc.T) ^ cF ≤ sc.G) (hGData : sc.G ^ cF ≤ sc.ω.Λ) (hT : PrimePowerApproximation.isAdmissible2 sc)
-    {ε Θ : ℝ} {κ m k : ℕ} (hε : 0 < ε) (hkAux4 : ε ≤ 1 / 10) (hη : g.η ≤ 1 / 10) (hκ : κ = ⌈ε⁻¹ ^ 2⌉₊)
-    (hOneLeKappa5 : (1 : ℝ) ≤ κ) (hmn : m ≤ sc.n) (hmLeTheta : (m : ℝ) ≤ Θ) (hKappaLeTheta3 : (κ : ℝ) ≤ Θ) (hInvEpsLe : ε⁻¹ ≤ Θ)
-    (hY : Real.log sc.Y ≤ Θ) (hΘ : 100 ≤ Θ) (hCLeTheta3 : (C : ℝ) ≤ Θ) (hThetaPowLeT11 : Θ ^ K₀ ≤ sc.T)
-    (hThetaThousand : Θ ^ (1000 * C) ≤ sc.T) {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ} (hkLeLam : kl ≤ i₀) (hKTwoLower : i₀ + logTwoSteps ≤ g.K)
+    (hCF : fieldConstant ≤ C) (hEval6 : rankConstant ≤ C) (hcF : cF ≤ K₀) (hcR : rankExponent ≤ K₀) (hTenLeK0 : 10 ≤ K₀) (hKc : 2 * K₀ + 4 ≤ c)
+    (hOneLeC : (1 : ℝ) ≤ C) {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} (hR : ScaleConditions2 K₀ sc g)
+    (hBetaTPowLeG : (g.β * sc.T) ^ cF ≤ sc.G) (hGData : sc.G ^ cF ≤ sc.ω.Λ) (hT : PrimePowerApproximation.isAdmissible2 sc)
+    {ε Θ : ℝ} {κ m k : ℕ} (hε : 0 < ε) (hEpsLeTenth : ε ≤ 1 / 10) (hη : g.η ≤ 1 / 10) (hκ : κ = ⌈ε⁻¹ ^ 2⌉₊)
+    (hOneLeKappa : (1 : ℝ) ≤ κ) (hmn : m ≤ sc.n) (hmLeTheta : (m : ℝ) ≤ Θ) (hKappaLeTheta : (κ : ℝ) ≤ Θ) (hInvEpsLe : ε⁻¹ ≤ Θ)
+    (hY : Real.log sc.Y ≤ Θ) (hΘ : 100 ≤ Θ) (hCLeTheta : (C : ℝ) ≤ Θ) (hThetaPowLeT : Θ ^ K₀ ≤ sc.T)
+    (hThetaThousand : Θ ^ (1000 * C) ≤ sc.T) {ϖ : ℝ≥0} {i₀ kl logTwoSteps : ℕ} (hKlLeI0 : kl ≤ i₀) (hIndexWindowLeK : i₀ + logTwoSteps ≤ g.K)
     (hϖ : (ϖ : ℝ) = 2 / 5 * (g.β * Real.exp (i₀ * g.η))) (hKTwoEqCeil : logTwoSteps = ⌈Real.log 2 / g.η⌉₊)
     (hKlEqCeil : kl = ⌈Real.log ε⁻¹ / g.η⌉₊) {N : ℕ} [NeZero N] {𝓔 : Finset (CoordIndex2 κ m → ℤ)}
     (hinj : Function.Injective (gridLiftInt 𝓔 N)) (hCoordAbsLe : ∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ N * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C)
-    (hLogNLe3 : Real.log N ≤ Θ) (hTPowLeN : sc.T ^ K₀ ≤ N) {R : ℕ} (hR1 : (ϖ : ℝ) * Θ ^ C ≤ R) (hRLeVarpiT : (R : ℝ) ≤ ϖ * sc.T)
+    (hLogNLe : Real.log N ≤ Θ) (hTPowLeN : sc.T ^ K₀ ≤ N) {R : ℕ} (hR1 : (ϖ : ℝ) * Θ ^ C ≤ R) (hRLeVarpiT : (R : ℝ) ≤ ϖ * sc.T)
     (hM : TransferCertificate.AsympMonotone (truncatedSimplexFamily (w := w) 𝓔 N ϖ R) (Θ ^ C) (100 * m) (PrimePowerApproximation.lowDigitSum sc 7))
     {N₁ : ℕ} [NeZero N₁] (hN₁ : (N₁ : ℝ) * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C * sc.T ^ c ≤ N)
     (hNOneBound : ((fieldConstant : ℝ) / ε) ^ k * sc.T ^ cF ≤ N₁) (hs : IsGoodModulus w sc g i₀ kl logTwoSteps m N₁)
-    (hOneLe29 : 1 ≤ k) (hkm2 : k < m)
+    (hOneLeK : 1 ≤ k) (hkm2 : k < m)
     (ζ : ∀ β : CoordIndex2 κ k, CellStableFamily w sc N₁ (windowIndicatorSum g i₀ kl logTwoSteps β)) (hζ : ∀ β, PrimePowerApproximation.CellApproximationBounds (ζ β)) :
     Le (translate5 (k := k) 𝓔 N (N₁ := N₁)) (truncatedSimplexFamily (w := w) 𝓔 N ϖ R)
       (TransferCertificate.add (StructuralData.scaledPartitionFamily ((m - k : ℕ) : ℝ≥0)) (StructuralData.smul ((4 * m + k : ℕ) : ℝ≥0) (StructuralData.stack fun β => (ζ β).toStructuralData)))
       (rankConstant * ((fieldConstant : ℝ) * (k : ℝ) ^ 2 * √(ε * κ) + (m + 1) * PrimePowerApproximation.lowDigitSum sc 7)) := by
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := le_trans (by norm_num) sc.hundred_le_T
-  have hTPos4 : (0 : ℝ) < sc.T := by linarith
-  have hOneLeTheta4 : (1 : ℝ) ≤ Θ := by linarith
+  have hOneLeT : (1 : ℝ) ≤ sc.T := le_trans (by norm_num) sc.hundred_le_T
+  have hTPos : (0 : ℝ) < sc.T := by linarith
+  have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith
   obtain ⟨t, ht⟩ : ∃ t : ℕ, t = ⌈sc.T⌉₊ := ⟨_, rfl⟩
   have hTLeCeil : sc.T ≤ t := ht ▸ Nat.le_ceil _
-  have hCeilNeZero : t ≠ 0 := by rw [ht]; exact (Nat.ceil_pos.mpr hTPos4).ne'
+  have hCeilNeZero : t ≠ 0 := by rw [ht]; exact (Nat.ceil_pos.mpr hTPos).ne'
   have hCeilLeTSq : (t : ℝ) ≤ sc.T ^ 2 := by
-    have h := Nat.ceil_lt_add_one hTPos4.le
+    have h := Nat.ceil_lt_add_one hTPos.le
     rw [← ht] at h
     nlinarith only [h, sc.hundred_le_T]
   have htp : ∀ a : ℕ, sc.T ^ a ≤ (t : ℝ) ^ a ∧ (t : ℝ) ^ a ≤ sc.T ^ (2 * a) := fun a =>
-    ⟨pow_le_pow_left₀ hTPos4.le hTLeCeil a, by rw [pow_mul]; exact pow_le_pow_left₀ (by positivity) hCeilLeTSq a⟩
-  obtain ⟨modulus_eq_step_mul_succ2, hIteratedBoundEq⟩ : ∃ modulus_eq_step_mul_succ2 : ℕ, modulus_eq_step_mul_succ2 = N₁ * t ^ K₀ := ⟨_, rfl⟩
-  haveI : NeZero modulus_eq_step_mul_succ2 := ⟨by rw [hIteratedBoundEq]; exact Nat.mul_ne_zero (NeZero.ne N₁) (pow_ne_zero _ hCeilNeZero)⟩
-  have hNPrimeLower : (N₁ : ℝ) * sc.T ^ K₀ ≤ modulus_eq_step_mul_succ2 := by
+    ⟨pow_le_pow_left₀ hTPos.le hTLeCeil a, by rw [pow_mul]; exact pow_le_pow_left₀ (by positivity) hCeilLeTSq a⟩
+  obtain ⟨intermediateModulus, hIteratedBoundEq⟩ : ∃ intermediateModulus : ℕ, intermediateModulus = N₁ * t ^ K₀ := ⟨_, rfl⟩
+  haveI : NeZero intermediateModulus := ⟨by rw [hIteratedBoundEq]; exact Nat.mul_ne_zero (NeZero.ne N₁) (pow_ne_zero _ hCeilNeZero)⟩
+  have hNPrimeLower : (N₁ : ℝ) * sc.T ^ K₀ ≤ intermediateModulus := by
     rw [hIteratedBoundEq]; push_cast
     exact mul_le_mul_of_nonneg_left (htp _).1 (by positivity)
-  have hNPrimeUpper : (modulus_eq_step_mul_succ2 : ℝ) ≤ N₁ * sc.T ^ (2 * K₀) := by
+  have hNPrimeUpper : (intermediateModulus : ℝ) ≤ N₁ * sc.T ^ (2 * K₀) := by
     rw [hIteratedBoundEq]; push_cast
     exact mul_le_mul_of_nonneg_left (htp _).2 (by positivity)
   have hKLeMReal : (k : ℝ) ≤ m := by exact_mod_cast hkm2.le
-  have hOneLeKReal : (1 : ℝ) ≤ k := by exact_mod_cast hOneLe29
-  have hOneLeKappaK : (1 : ℝ) ≤ (κ : ℝ) * k := one_le_mul_of_one_le_of_one_le hOneLeKappa5 hOneLeKReal
-  have hScaledIteratedBoundLeN : (modulus_eq_step_mul_succ2 : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 ≤ N := by
-    calc (modulus_eq_step_mul_succ2 : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4
+  have hOneLeKReal : (1 : ℝ) ≤ k := by exact_mod_cast hOneLeK
+  have hOneLeKappaK : (1 : ℝ) ≤ (κ : ℝ) * k := one_le_mul_of_one_le_of_one_le hOneLeKappa hOneLeKReal
+  have hScaledIteratedBoundLeN : (intermediateModulus : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 ≤ N := by
+    calc (intermediateModulus : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4
         ≤ (N₁ * sc.T ^ (2 * K₀)) * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C * sc.T ^ 4 := by
-          gcongr <;> first | exact hOneLeC9 | exact hkm2.le | omega
+          gcongr <;> first | exact hOneLeC | exact hkm2.le | omega
       _ = (N₁ : ℝ) * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C * sc.T ^ (2 * K₀ + 4) := by ring
       _ ≤ (N₁ : ℝ) * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C * sc.T ^ c := by
-          gcongr <;> first | exact hOneLeT5 | omega
+          gcongr <;> first | exact hOneLeT | omega
       _ ≤ N := hN₁
-  have hNPrimeLeN : (modulus_eq_step_mul_succ2 : ℝ) ≤ N := by
+  have hNPrimeLeN : (intermediateModulus : ℝ) ≤ N := by
     refine le_trans ?_ hScaledIteratedBoundLeN
     have h1 : (1 : ℝ) ≤ (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 :=
-      one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hOneLeC9) (one_le_pow₀ hOneLeKappaK))
-        (one_le_pow₀ hOneLeT5)
-    calc (modulus_eq_step_mul_succ2 : ℝ) ≤ (modulus_eq_step_mul_succ2 : ℝ) * ((C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4) :=
+      one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hOneLeC) (one_le_pow₀ hOneLeKappaK))
+        (one_le_pow₀ hOneLeT)
+    calc (intermediateModulus : ℝ) ≤ (intermediateModulus : ℝ) * ((C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4) :=
           le_mul_of_one_le_right (by positivity) h1
-      _ = (modulus_eq_step_mul_succ2 : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 := by ring
-  have hLogIteratedBoundLeTheta : Real.log modulus_eq_step_mul_succ2 ≤ Θ := (Real.log_le_log (natCast_pos2 modulus_eq_step_mul_succ2) hNPrimeLeN).trans hLogNLe3
-  have hNPrimeLarge : ((fieldConstant : ℝ) / ε) ^ k * sc.T ^ cF ≤ modulus_eq_step_mul_succ2 :=
-    hNOneBound.trans (le_trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hOneLeT5)) hNPrimeLower)
-  have hCFLeTheta : (fieldConstant : ℝ) ≤ Θ := le_trans (by exact_mod_cast hCF) hCLeTheta3
-  have hThetaPowCFLeT : Θ ^ cF ≤ sc.T := (pow_le_pow_right₀ hOneLeTheta4 hcF).trans hThetaPowLeT11
-  obtain ⟨targetEquations, hTargetSpec, hFsMiddle, hFsPenultimate, hTargetBound⟩ := hFs w sc g (ZeroEstimates.ScaleConditions2.mono hcF hR) hBetaTPowLeG6 hGData hT ε Θ k κ hε hkAux4 hη hκ
-    (hkm2.le.trans hmn) (hKLeMReal.trans hmLeTheta) hKappaLeTheta3 hInvEpsLe hY hΘ hCFLeTheta hThetaPowCFLeT ϖ i₀ kl logTwoSteps hkLeLam hKTwoLower hϖ hKTwoEqCeil hKlEqCeil modulus_eq_step_mul_succ2 hNPrimeLarge hLogIteratedBoundLeTheta k hOneLe29
+      _ = (intermediateModulus : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 := by ring
+  have hLogIteratedBoundLeTheta : Real.log intermediateModulus ≤ Θ := (Real.log_le_log (natCast_pos2 intermediateModulus) hNPrimeLeN).trans hLogNLe
+  have hNPrimeLarge : ((fieldConstant : ℝ) / ε) ^ k * sc.T ^ cF ≤ intermediateModulus :=
+    hNOneBound.trans (le_trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hOneLeT)) hNPrimeLower)
+  have hCFLeTheta : (fieldConstant : ℝ) ≤ Θ := le_trans (by exact_mod_cast hCF) hCLeTheta
+  have hThetaPowCFLeT : Θ ^ cF ≤ sc.T := (pow_le_pow_right₀ hOneLeTheta hcF).trans hThetaPowLeT
+  obtain ⟨targetEquations, hTargetSpec, hTargetInjective, hTargetCoordBound, hTargetBound⟩ := hFs w sc g (ZeroEstimates.ScaleConditions2.mono hcF hR) hBetaTPowLeG hGData hT ε Θ k κ hε hEpsLeTenth hη hκ
+    (hkm2.le.trans hmn) (hKLeMReal.trans hmLeTheta) hKappaLeTheta hInvEpsLe hY hΘ hCFLeTheta hThetaPowCFLeT ϖ i₀ kl logTwoSteps hKlLeI0 hIndexWindowLeK hϖ hKTwoEqCeil hKlEqCeil intermediateModulus hNPrimeLarge hLogIteratedBoundLeTheta k hOneLeK
     le_rfl
   have hScaledThetaPowLeR : (ϖ : ℝ) * Θ ^ fieldConstant ≤ R :=
-    le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeTheta4 hCF) ϖ.2) hR1
+    le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeTheta hCF) ϖ.2) hR1
   obtain ⟨hRepr4, hReprBound⟩ := hTargetBound R hScaledThetaPowLeR hRLeVarpiT
-  have hNTLe : (N₁ : ℝ) * sc.T ^ 10 ≤ modulus_eq_step_mul_succ2 :=
-    le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT5 hPowerLowerBound) (by positivity)) hNPrimeLower
-  have hZetaAux := hReprBound N₁ hNTLe hNOneBound (fun β Q₀ _ h₁ h₂ => box_approx_nonempty hKTwoLower hkm2.le hs β Q₀ h₁ h₂) ζ hζ
-  have hEntryBound3 : ∀ x α, |(gridLiftInt targetEquations modulus_eq_step_mul_succ2 x α : ℝ)| ≤ modulus_eq_step_mul_succ2 * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C := by
+  have hNTLe : (N₁ : ℝ) * sc.T ^ 10 ≤ intermediateModulus :=
+    le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT hTenLeK0) (by positivity)) hNPrimeLower
+  have hResidualLe := hReprBound N₁ hNTLe hNOneBound (fun β Q₀ _ h₁ h₂ => box_approx_nonempty hIndexWindowLeK hkm2.le hs β Q₀ h₁ h₂) ζ hζ
+  have hEntryBound3 : ∀ x α, |(gridLiftInt targetEquations intermediateModulus x α : ℝ)| ≤ intermediateModulus * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C := by
     intro x α
-    refine (hFsPenultimate x α).trans ?_
+    refine (hTargetCoordBound x α).trans ?_
     exact mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by exact_mod_cast hCF) k)
       (by positivity)) (pow_le_pow_right₀ hOneLeKappaK hCF) (by positivity) (by positivity)
-  exact hrank C K₀ hEval6 hcR (w := w) (𝓔 := 𝓔) (targetEquations := targetEquations) hR hT hε hκ hmLeTheta hKappaLeTheta3 hΘ hCLeTheta3 hThetaPowLeT11 hϖ hR1 hRLeVarpiT hinj hCoordAbsLe hLogNLe3
-    hTPowLeN hThetaThousand hOneLe29 hkm2 hFsMiddle hTargetSpec hEntryBound3 hScaledIteratedBoundLeN hNPrimeLower hM hRepr4 (by positivity) ζ hζ hZetaAux
+  exact hrank C K₀ hEval6 hcR (w := w) (𝓔 := 𝓔) (targetEquations := targetEquations) hR hT hε hκ hmLeTheta hKappaLeTheta hΘ hCLeTheta hThetaPowLeT hϖ hR1 hRLeVarpiT hinj hCoordAbsLe hLogNLe
+    hTPowLeN hThetaThousand hOneLeK hkm2 hTargetInjective hTargetSpec hEntryBound3 hScaledIteratedBoundLeN hNPrimeLower hM hRepr4 (by positivity) ζ hζ hResidualLe
 
 end ZetaTheory.BlockIndex3.Supply
 
