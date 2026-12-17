@@ -2,6 +2,7 @@
 Constructs rational triples of arbitrarily large height illustrating small orthogonal
 relations, absence of bounded orthogonal relations, and zero sums without vanishing proper
 subsums.
+Warning: `rat_affine_height_of_coord_one` computes the absolute log projective height, not an affine height. `rat_coordinate_log_height_one` computes `subspaceHeightParameter`. `hhNonneg2` is a complexity quantity, not a nonnegativity statement.
 -/
 
 module
@@ -291,7 +292,7 @@ theorem exists_primitive_integer_rescaling {n : ℕ} (y : Fin n → ℚ) (hy : y
   rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hD]
   linear_combination -h1
 
-private theorem relativeLogHeight_eq_mulHeight4 {K : Type} [Field K] [NumberField K] {n : ℕ} (x : Fin n → K)
+private theorem relativeMultiplicativeHeight_eq_mulHeight {K : Type} [Field K] [NumberField K] {n : ℕ} (x : Fin n → K)
     (hx : x ≠ 0) : relativeMultiplicativeHeight x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
@@ -307,7 +308,7 @@ theorem height_primitive_integer_rescaling {n : ℕ} [Nonempty (Fin n)] (c : ℚ
     have := congrFun h i
     simpa using this
   unfold absoluteLogProjectiveHeight
-  rw [relativeLogHeight_eq_mulHeight4 _ (smul_ne_zero hc hzNe), Height.mulHeight_smul_eq_mulHeight _ hc,
+  rw [relativeMultiplicativeHeight_eq_mulHeight _ (smul_ne_zero hc hzNe), Height.mulHeight_smul_eq_mulHeight _ hc,
     Module.finrank_self, Nat.cast_one, div_one,
     show (fun i => (z i : ℚ)) = Int.cast ∘ z from rfl, Rat.mulHeight_eq_max_abs_of_gcd_eq_one hz]
 
