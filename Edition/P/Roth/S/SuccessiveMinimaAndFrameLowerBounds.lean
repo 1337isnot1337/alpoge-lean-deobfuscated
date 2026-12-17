@@ -29,7 +29,7 @@ theorem successiveMinima.monotone3 {A : LocalFormMatrices K n} {a : FinitePlace 
     absurd hl (not_lt.mpr (Fin.le_iff_val_le_val.mp hij))
   exact hli.notMem_span_image hj hmem
 
-theorem weighted_coordinate_le_archimedean_sup (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+theorem weighted_coordinate_le_archimedean_sup2 (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) : Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) ≤ weightedArchimedeanSup A b z := by
   unfold weightedArchimedeanSup
   refine le_trans ?_ (le_ciSup (Set.finite_range _).bddAbove w)
@@ -141,9 +141,9 @@ theorem weighted_archimedean_sup_lower_bound (hDetBound : DeterminantMinProductB
       _ = H := by simp only [H, Real.exp_nat_mul]
   have hAux := inv_house_bound_pow_le_infinite_place (is_integral_det M hIntegral) hDetNe hOneLeH hDetHouse w
   have hm0 : 0 ≤ m :=
-    le_trans (mul_nonneg (Real.exp_pos _).le (apply_nonneg _ _)) (weighted_coordinate_le_archimedean_sup A b z w j)
+    le_trans (mul_nonneg (Real.exp_pos _).le (apply_nonneg _ _)) (weighted_coordinate_le_archimedean_sup2 A b z w j)
   have hRowBound : ∀ r, w ((M *ᵥ z) r) ≤ Real.exp β * m := fun r => by
-    have h1 := weighted_coordinate_le_archimedean_sup A b z w r
+    have h1 := weighted_coordinate_le_archimedean_sup2 A b z w r
     have h2 : w ((M *ᵥ z) r) ≤ Real.exp (b w r) * m := by
       rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)] at h1
       exact h1
