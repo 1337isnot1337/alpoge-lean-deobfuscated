@@ -1,6 +1,10 @@
 /- Reading edition
-Formulates number field inequalities for linear forms, nondegenerate zero sums, truncated
-local contributions and radicals, including explicit and computable constant variants.
+Formulates number field inequalities for linear forms, nondegenerate zero sums,
+truncated local contributions and radicals. The constant variants are existential,
+uniform-function, and computable-function statements. No explicit constant is
+exhibited and no inequality is proved here. Warning: `CubicBoundsWithThresholds`
+states no cubic condition. `hhNonneg2` is a real-valued height-scale quantity, not a
+nonnegativity statement.
 -/
 
 import P.Roth.S.SubspaceTheoremEffectiveStatements
@@ -16,18 +20,18 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 def hhNonneg2 {R : ℕ} (L : Fin R → Fin n → K) : ℝ := 1 + listHeight2 L + Real.log |(discr K : ℝ)|
 
 def frameProximitySum {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (matrixIndex2 : InfinitePlace K → Fin n → Fin R) (hSmulFixed5 : FinitePlace K → Fin n → Fin R) (x : Fin n → K) : ℝ :=
-  ((∑ w : InfinitePlace K, ∑ i : Fin n, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (matrixIndex2 w i) ⬝ᵥ x))) +
-    ∑ v ∈ T, ∑ i : Fin n, Real.log (finiteNorm2 v x / v (L (hSmulFixed5 v i) ⬝ᵥ x))) / (Module.finrank ℚ K : ℝ)
+    (infinitePlaceFormIndex : InfinitePlace K → Fin n → Fin R) (finitePlaceFormIndex : FinitePlace K → Fin n → Fin R) (x : Fin n → K) : ℝ :=
+  ((∑ w : InfinitePlace K, ∑ i : Fin n, (w.mult : ℝ) * Real.log (infiniteNorm2 w x / w (L (infinitePlaceFormIndex w i) ⬝ᵥ x))) +
+    ∑ v ∈ T, ∑ i : Fin n, Real.log (finiteNorm2 v x / v (L (finitePlaceFormIndex v i) ⬝ᵥ x))) / (Module.finrank ℚ K : ℝ)
 
 def SubspaceBound (n R d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (x : Fin n → K), x ≠ 0 →
       (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) →
           (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
-      ∀ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin R) (hSmulFixed5 : FinitePlace K → Fin n → Fin R),
-        PlacewiseLinearIndependent L T matrixIndex2 hSmulFixed5 →
-        frameProximitySum L T matrixIndex2 hSmulFixed5 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
+      ∀ (T : Finset (FinitePlace K)) (infinitePlaceFormIndex : InfinitePlace K → Fin n → Fin R) (finitePlaceFormIndex : FinitePlace K → Fin n → Fin R),
+        PlacewiseLinearIndependent L T infinitePlaceFormIndex finitePlaceFormIndex →
+        frameProximitySum L T infinitePlaceFormIndex finitePlaceFormIndex x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
           (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
 
 def SubspaceBoundExists : Prop := ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SubspaceBound n R d t A
@@ -40,9 +44,9 @@ def SplitSubspaceBound (n R d t A B : ℕ) : Prop :=
     ∀ (L : Fin R → Fin n → K) (x : Fin n → K), x ≠ 0 →
       (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ B * (1 + listHeight2 L) → y ⬝ᵥ x ≠ 0) →
           (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
-      ∀ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin R) (hSmulFixed5 : FinitePlace K → Fin n → Fin R),
-        PlacewiseLinearIndependent L T matrixIndex2 hSmulFixed5 →
-        frameProximitySum L T matrixIndex2 hSmulFixed5 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
+      ∀ (T : Finset (FinitePlace K)) (infinitePlaceFormIndex : InfinitePlace K → Fin n → Fin R) (finitePlaceFormIndex : FinitePlace K → Fin n → Fin R),
+        PlacewiseLinearIndependent L T infinitePlaceFormIndex finitePlaceFormIndex →
+        frameProximitySum L T infinitePlaceFormIndex finitePlaceFormIndex x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
           (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
 
 def SplitSubspaceBoundExists : Prop := ∃ B : ℕ → ℕ, ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SplitSubspaceBound n R d t A (B n)
@@ -66,10 +70,10 @@ def ZeroSumProximityBound (n d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 → NoVanishingSubsum x →
       (A : ℝ) * hhNonneg2 (sumAndCoordinateForms (K := K) n) < absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) →
-      ∀ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin (n + 1))
-        (hSmulFixed5 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent
-            (sumAndCoordinateForms n) T matrixIndex2 hSmulFixed5 →
-        frameProximitySum (sumAndCoordinateForms n) T matrixIndex2 hSmulFixed5 (fun j : Fin n => x j.succ) ≤
+      ∀ (T : Finset (FinitePlace K)) (infinitePlaceFormIndex : InfinitePlace K → Fin n → Fin (n + 1))
+        (finitePlaceFormIndex : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent
+            (sumAndCoordinateForms n) T infinitePlaceFormIndex finitePlaceFormIndex →
+        frameProximitySum (sumAndCoordinateForms n) T infinitePlaceFormIndex finitePlaceFormIndex (fun j : Fin n => x j.succ) ≤
           ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) +
             (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
 
