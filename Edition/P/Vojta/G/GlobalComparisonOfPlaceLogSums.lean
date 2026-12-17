@@ -1,6 +1,8 @@
 /- Reading edition
-Combines local absolute value comparisons with the product formula and a finite sum
-expression for height to bound the difference between two place sums.
+From an assumed local comparison at each place, bounds one place log sum by another plus a degree
+multiple of N and the normalized heights, using the product formula and a finite expression for log
+height. The local name hDataZ is the defining equation for the finite set Z, and hGenerated10 states
+that a finite place lies outside the support finset S.
 -/
 
 module
@@ -66,10 +68,10 @@ theorem log_product_formula_finset (ψ : F) (hψ : ψ ≠ 0) (S : Finset (Finite
 theorem place_log_sum_comparison : numberFieldTransferStatement := by
   intro F B B' τ τ' η _ _ _ _ _ _ j u j' u' y ψ N hψ hj hu H a b
   classical
-  have hLogSizeNonneg : ∀ w : AbsoluteValue F ℝ, 0 ≤ localLogHeight y w :=
+  have hLocalLogHeightNonneg : ∀ w : AbsoluteValue F ℝ, 0 ≤ localLogHeight y w :=
     fun w => Finset.sum_nonneg fun k _ => Real.log_nonneg (le_max_right _ _)
-  have hμ1 : ∀ w : AbsoluteValue F ℝ, 1 ≤ Real.exp (localLogHeight y w) := fun w => Real.one_le_exp (hLogSizeNonneg w)
-  have hYLeExpLogSize : ∀ (w : AbsoluteValue F ℝ) k, w (y k) ≤ Real.exp (localLogHeight y w) := by
+  have hμ1 : ∀ w : AbsoluteValue F ℝ, 1 ≤ Real.exp (localLogHeight y w) := fun w => Real.one_le_exp (hLocalLogHeightNonneg w)
+  have hYLeExpLocalLogHeight : ∀ (w : AbsoluteValue F ℝ) k, w (y k) ≤ Real.exp (localLogHeight y w) := by
     intro w k
     have hpos : 0 < max (w (y k)) 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
     calc w (y k) ≤ max (w (y k)) 1 := le_max_left _ _
@@ -77,7 +79,7 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
       _ ≤ Real.exp (localLogHeight y w) := Real.exp_le_exp.mpr
           (Finset.single_le_sum (f := fun k => Real.log (max (w (y k)) 1))
             (fun k _ => Real.log_nonneg (le_max_right _ _)) (Finset.mem_univ k))
-  have H' := fun w : AbsoluteValue F ℝ => H w (Real.exp (localLogHeight y w)) (hμ1 w) (hYLeExpLogSize w)
+  have H' := fun w : AbsoluteValue F ℝ => H w (Real.exp (localLogHeight y w)) (hμ1 w) (hYLeExpLocalLogHeight w)
   choose c hc using H'
   have hPsiJPos : ∀ (w : AbsoluteValue F ℝ) β, 0 < w (ψ * j β) := fun w β => w.pos (mul_ne_zero hψ (hj β))
   have hbound : ∀ (w : AbsoluteValue F ℝ) β, 0 < (N : ℝ) * Real.exp (localLogHeight y w) * w (j' (c w β)) :=
@@ -142,7 +144,7 @@ theorem place_log_sum_comparison : numberFieldTransferStatement := by
       exact max_eq_right zero_le_one
     · rw [hout w hw _ ⟨Or.inr ⟨k, rfl⟩, hk⟩]
       exact max_self 1
-  have hLogSizeZeroOutside : ∀ w : FinitePlace F, w ∉ S → localLogHeight y w.1 = 0 := by
+  have hLocalLogHeightZeroOutside : ∀ w : FinitePlace F, w ∉ S → localLogHeight y w.1 = 0 := by
     intro w hw
     refine Finset.sum_eq_zero fun k _ => ?_
     have := hMaxEqOneOutside k w hw
