@@ -1,7 +1,9 @@
 /- Reading edition
-Shows that the explicit parameter choice and final degree bound are computable whenever
-the input bound function is, yielding computability of the resulting height bound
-functions.
+Proves that two Roth constants are computable when the input bound function is.
+The conclusions concern `polynomialRothConstantFromSelection` and
+`rothConstantFromChernoff`, using imported arithmetic formulas for the parameters.
+It also proves primitive recursiveness of the natural logarithm base two. No height
+bound is named or proved here.
 -/
 
 import P.Roth.R.RothParameterStatements
