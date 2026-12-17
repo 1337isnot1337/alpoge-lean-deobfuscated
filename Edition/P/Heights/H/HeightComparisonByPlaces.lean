@@ -142,9 +142,9 @@ theorem normalized_logHeight_le_of_local_bounds {F L ι κ μ : Type} [Field F] 
       (Real.iSup_nonneg fun _ => w.nonneg _))
     split_ifs
     exacts [C1, le_rfl]) fun w hw => by
-    obtain ⟨v, hvExtends, hWitness⟩ := exists_nonarch_absval_extension (L := L) w (isNonarchimedean w hw)
+    obtain ⟨v, hvNonarch, hWitness⟩ := exists_nonarch_absval_extension (L := L) w (isNonarchimedean w hw)
     have := h v
-    simp only [hWitness, if_pos hvExtends] at this
+    simp only [hWitness, if_pos hvNonarch] at this
     exact this
   rw [totalWeight_eq_finrank] at this
   rw [← mul_div_assoc, ← mul_div_assoc, add_assoc, ← add_div, div_le_iff₀ d0, add_mul, div_mul_cancel₀ _ d0.ne']
