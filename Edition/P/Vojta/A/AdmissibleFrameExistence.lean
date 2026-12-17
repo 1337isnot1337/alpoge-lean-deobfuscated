@@ -2,7 +2,8 @@
 Shows that a finite subset of a characteristic zero field misses some small natural
 number, chooses an admissible frame with bounded shifts and nonzero coefficients,
 selects moment indices with nonzero determinant, and assembles the frame existence
-statement.
+statement. The local name `ramificationIndex` holds a support card bound and
+shares its spelling with a field name, so it stays unchanged.
 -/
 
 import P.Vojta.F.FiniteMomentVanishingCriterion
@@ -33,7 +34,7 @@ theorem choose (cl : FunctionFieldInputs) (hFrameDifferentOrder : GluingAndGenus
       l ≤ 2 * genus2 k K + 4 * n ∧ l' ≤ 2 * genus2 k K + 4 * n ∧ s ≤ 2 * genus2 k K + 4 * n + 2 ∧ functionDegree k X.x ≤ n ∧
       X.x = l' + (u - l)⁻¹ ∧ GoodReductionData X b ∧ IsSmallOrPlaceValue 2 X b ∧ ∀ i, b i ≠ 0 := by
   have := IsCurveFunctionField.charZero3 (k := k) K
-  have hSupportCardLe (X : Frame k K) (h : functionDegree k X.x ≤ n) : X.K.support.card ≤ 2 * genus2 k K + 4 * n := by
+  have ramificationIndex (X : Frame k K) (h : functionDegree k X.x ≤ n) : X.K.support.card ≤ 2 * genus2 k K + 4 * n := by
     have := fd.ramificationIndex X
     rw [show {P | X.K P ≠ 0} = ↑X.K.support by ext; simp, Set.ncard_coe_finset] at this
     omega
@@ -54,13 +55,13 @@ theorem choose (cl : FunctionFieldInputs) (hFrameDifferentOrder : GluingAndGenus
   have hB (c) : c ∈ B ↔ c = 1 ∨ c = 2 ∨ ∃ y : Place5 k K, y.OrderAtLeast3 0 X.x ∧ X.K y ≠ 0 ∧ y.val X.x = c := by
     simp only [B, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_image, Finset.mem_filter,
       Finsupp.mem_support_iff, or_assoc, and_assoc, and_left_comm]
-  refine ⟨l, l', X, B.card, fun i => B.equivFin.symm i, hlBound.trans (Finset.card_image_le.trans (hSupportCardLe Z hn)),
-    bl'.trans (Finset.card_image_le.trans (hSupportCardLe Y hInvLe)), ?_, dX, rfl,
+  refine ⟨l, l', X, B.card, fun i => B.equivFin.symm i, hlBound.trans (Finset.card_image_le.trans (ramificationIndex Z hn)),
+    bl'.trans (Finset.card_image_le.trans (ramificationIndex Y hInvLe)), ?_, dX, rfl,
     ⟨Subtype.val_injective.comp B.equivFin.symm.injective,
     ?_, fun y h h' => ⟨B.equivFin ⟨_, (hB _).mpr (.inr (.inr ⟨y, h, h', rfl⟩))⟩, by simp⟩, fun y => ?_⟩,
     fun i => ?_, fun i h => ?_⟩
   · exact (Finset.card_union_le _ _).trans ((add_le_add Finset.card_le_two (Finset.card_image_le.trans
-      ((Finset.card_filter_le _ _).trans (hSupportCardLe X dX)))).trans_eq (add_comm _ _))
+      ((Finset.card_filter_le _ _).trans (ramificationIndex X dX)))).trans_eq (add_comm _ _))
   · exact (Finset.card_pair (by norm_num : (1 : k) ≠ 2)).ge.trans (Finset.card_le_card Finset.subset_union_left)
   · refine cl.dualSpan k K y _ _ _ (y.bounded_mono232 (m := 0) (by omega) (by simpa using y.ordGe_zero_algebraMap cl.valZero l')) (.inr ?_)
     rw [y.valuation_order_inv cl.existence3 h1]
