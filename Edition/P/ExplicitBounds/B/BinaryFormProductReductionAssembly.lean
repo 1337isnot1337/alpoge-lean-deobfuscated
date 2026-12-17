@@ -79,7 +79,7 @@ private theorem exists_auxiliary_polynomial_exact_weight (hAux24 : ExactWeightPo
 
 theorem binary_form_reduction_assembly : BinaryFormReductionAssembly := by
   intro hAux24 chart hRefinement hBridgeExists hBridgeData hBridgeBound hDiv
-  intro N q d t u hN hd p _ hp R _ σ B rho M M₀ m0FieldElem j₁ j₂ hJ hj hM hMBound hMLower c h' hc hh'
+  intro N q d t u hN hd p _ hp R _ σ B rho M M₀ shiftCoeff j₁ j₂ hJ hj hM hMBound hMLower c h' hc hh'
   classical
   obtain ⟨n1, hTotalBudgetMulLe, sampleDegrees, hSampleBound, hNKappaNonneg, hKLower, hKUpper⟩ :=
       auxiliary_degree_and_weight_bounds (N := N) (q := q) (d := d) (t := t)
@@ -118,13 +118,13 @@ theorem binary_form_reduction_assembly : BinaryFormReductionAssembly := by
         energyWeightedEvaluation p N q d t (wittOrder N q t + 1) i a (D p (PrimeCoordinates.PrimeFieldClosure p) I
             (P0 i)) - R' ∈ relationSpace p
             (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
-          (wittRelationFamily2 p N q d t σ B rho M M₀ m0FieldElem j₁ j₂ (wittOrder N q t + 1)) *
+          (wittRelationFamily2 p N q d t σ B rho M M₀ shiftCoeff j₁ j₂ (wittOrder N q t + 1)) *
               weightAtMost p _ _ 1 (localWeightBudget N q d t)) ∧
       energyWeightedEvaluation p N q d t (wittOrder N q t + 1) i a (D p (PrimeCoordinates.PrimeFieldClosure p) I (P0 i)) ∈
         (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _
             (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ⊔
             relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
-          (wittRelationFamily2 p N q d t σ B rho M M₀ m0FieldElem j₁ j₂ (wittOrder N q t + 1))) *
+          (wittRelationFamily2 p N q d t σ B rho M M₀ shiftCoeff j₁ j₂ (wittOrder N q t + 1))) *
               weightAtMost p _ _ 1 (localWeightBudget N q d t) ∧
       energyWeightedEvaluation p N q d t (wittOrder N q t + 1) i a (D p (PrimeCoordinates.PrimeFieldClosure p) I (P0 i)) ∈
         weightAtMost p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1
@@ -132,9 +132,9 @@ theorem binary_form_reduction_assembly : BinaryFormReductionAssembly := by
     intro i I a hI
     have hWeightLe := diff_mem_weight_eq I (hP0ExactWeight i)
     have hγ' : γ i - indexWeight p 1 I ≤ baseWeightBound N q d t := by linarith [hds i, hWeightNonneg I]
-    exact ⟨hBridgeBound N q d t u hN hd p hp R σ B rho M M₀ m0FieldElem j₁ j₂ hMLower c h' hc hh' i a _ _ hWeightLe hγ'
+    exact ⟨hBridgeBound N q d t u hN hd p hp R σ B rho M M₀ shiftCoeff j₁ j₂ hMLower c h' hc hh' i a _ _ hWeightLe hγ'
         (fun f j => mem_weight_at_least_of_le (hframe i f I hI j) (le_add_of_nonneg_right zero_le_one)),
-      hDiv chart hRefinement N q d t u hN hd p hp R σ B rho M M₀ m0FieldElem j₁ j₂ hM hMLower i a _ _ hWeightLe hγ'
+      hDiv chart hRefinement N q d t u hN hd p hp R σ B rho M M₀ shiftCoeff j₁ j₂ hM hMLower i a _ _ hWeightLe hγ'
         (fun f j => hframe i f I hI j),
       mem_weight_at_most_of_le2 (auxiliary_eval_weight_bound i a hWeightLe) (by linarith [hWeightNonneg I])⟩
   choose R' hR1 hRHeight hRSpec8 using fun i I a hI => (hWeightBound i I a hI).1
@@ -147,15 +147,15 @@ theorem binary_form_reduction_assembly : BinaryFormReductionAssembly := by
       ∏ i, energyWeightedEvaluation p N q d t (wittOrder N q t + 1) i (ch i).2 (D p (PrimeCoordinates.PrimeFieldClosure p)
           (ch i).1 (P0 i)) ∈
         (auxiliaryNullSpace p N q d σ (wittOrder N q t + 1) (complexityBound N q d t u)
-            (auxiliaryRelations N q d t R B rho M M₀ m0FieldElem j₁ j₂)
+            (auxiliaryRelations N q d t R B rho M M₀ shiftCoeff j₁ j₂)
           (variableWeight N q d t c h') (nullWeightThreshold N q d t u h') (nullExponent N q d t u) 1 ⊔
               relationSpace p (PrimeCoordinates.PrimeFieldClosure p)
               (wittOrder N q t + 1) (complexityBound N q d t u)
-          (wittRelationFamily2 p N q d t σ B rho M M₀ m0FieldElem j₁ j₂ (wittOrder N q t + 1))) * weightAtMost p
+          (wittRelationFamily2 p N q d t σ B rho M M₀ shiftCoeff j₁ j₂ (wittOrder N q t + 1))) * weightAtMost p
           (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1
               (d * (initialExponent N q d t + (baseWeightBound N q d t : ℝ) + localWeightBudget N q d t)) := by
     intro ch hch
-    exact product_relation_weight_bound hd σ B rho M M₀ m0FieldElem j₁ j₂ c h' (Nat.cast_nonneg _) hLocalWeightBudgetMulLe hInitialPlusLocalWeightBudgetMulLe _
+    exact product_relation_weight_bound hd σ B rho M M₀ shiftCoeff j₁ j₂ c h' (Nat.cast_nonneg _) hLocalWeightBudgetMulLe hInitialPlusLocalWeightBudgetMulLe _
       (fun i => R' i (ch i).1 (ch i).2 (hch i)) (fun i => hR1 _ _ _ _) (fun i => hRHeight _ _ _ _)
       (fun i => hRSpec8 _ _ _ _) (fun i => (hWeightBound i _ _ (hch i)).2.1)
           (fun i => (hWeightBound i _ _ (hch i)).2.2)
@@ -168,11 +168,11 @@ theorem binary_form_reduction_assembly : BinaryFormReductionAssembly := by
   obtain ⟨h, hG, hHSpec⟩ := exists_forms_with_prod_weight_bound (p := p)
       (dep := (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)) (K := (PrimeCoordinates.PrimeFieldClosure p))
           (auxiliaryNullSpace p N q d σ (wittOrder N q t + 1) (complexityBound N q d t u)
-              (auxiliaryRelations N q d t R B rho M M₀ m0FieldElem j₁ j₂)
+              (auxiliaryRelations N q d t R B rho M M₀ shiftCoeff j₁ j₂)
           (variableWeight N q d t c h') (nullWeightThreshold N q d t u h') (nullExponent N q d t u) 1 ⊔
               relationSpace p (PrimeCoordinates.PrimeFieldClosure p)
               (wittOrder N q t + 1) (complexityBound N q d t u)
-          (wittRelationFamily2 p N q d t σ B rho M M₀ m0FieldElem j₁ j₂ (wittOrder N q t + 1)))
+          (wittRelationFamily2 p N q d t σ B rho M M₀ shiftCoeff j₁ j₂ (wittOrder N q t + 1)))
     (fun ch : WittMultiIndex (fun _ : Fin N => wittOrder N q t + 1) × (Fin (N - 1) →
         WittVector p (PrimeCoordinates.PrimeFieldClosure p)) =>
       indexWeight p 1 ch.1 ≤ 4 * (wittOrder N q t : ℝ) + 3)
@@ -203,9 +203,9 @@ theorem binary_form_reduction_assembly : BinaryFormReductionAssembly := by
         (fun a I hI => hNN (I, a) hI) j₁ j₂ hj
       exact ⟨hb, ⟨hbNeZero, hBridgeAux, hBridge, hbUpper⟩, hbSpec⟩)
   choose δ hDegree9 hDeltaLeStageIncrement using fun i => (hG i).2
-  refine ⟨fun i => shearBinaryForm (m0FieldElem : (PrimeCoordinates.PrimeFieldClosure p)) (h i), δ,
+  refine ⟨fun i => shearBinaryForm (shiftCoeff : (PrimeCoordinates.PrimeFieldClosure p)) (h i), δ,
     fun i => ⟨shear_binary_form_ne_zero _ (hG i).1, shear_binary_form_homogeneous _ (hDegree9 i), hDeltaLeStageIncrement i⟩, ?_⟩
-  have key := product_weight_at_most_max hN σ B rho M M₀ m0FieldElem j₁ j₂ c h' hBridgeData hKUpper h δ hDegree9 hDeltaLeStageIncrement hHSpec
+  have key := product_weight_at_most_max hN σ B rho M M₀ shiftCoeff j₁ j₂ c h' hBridgeData hKUpper h δ hDegree9 hDeltaLeStageIncrement hHSpec
   refine relax_mul_weight_bound _ key ?_
   have hn3 : ((d * (initialExponent N q d t + baseWeightBound N q d t + localWeightBudget N q d t) + d *
       finalWeightBound N (wittOrder N q t)
