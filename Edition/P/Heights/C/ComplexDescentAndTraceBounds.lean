@@ -1,6 +1,15 @@
 /- Reading edition
-Bounds a transformed positive definite quadratic form by a trace and realizes commuting
-real matrices as complex linear maps through compatible coordinates.
+Bounds a transformed positive definite quadratic form by a trace times the
+original form: under `Q.PosDef` and `bᵀ * Q * b = Q * M`, the theorem
+`normalize_to_quadric` proves `(b *ᵥ x) ⬝ᵥ Q *ᵥ (b *ᵥ x) ≤ M.trace * (x ⬝ᵥ Q *ᵥ x)`.
+Nothing is normalized and no quadric appears. Realizes one real matrix `b`
+commuting with a complex structure `j` as a complex matrix `N`, but only through
+the coordinate map `P` and only on real vectors: `P *ᵥ ((b *ᵥ x) cast) =
+N *ᵥ P *ᵥ (x cast)`, given the intertwining, injectivity and section hypotheses
+on `P`, `j` and `S`. No uniqueness is claimed. Warning:
+`discriminant_estimates_le_bound` is an Ackermann-type power inequality with no
+discriminant in it, and `splitting_map` only says casting commutes with
+matrix-vector multiplication; it splits nothing.
 -/
 
 import Mathlib

@@ -1,7 +1,10 @@
 /- Reading edition
-Parametrizes theta values holomorphically up to nonzero scalars and shows that generic
-lattice points land in every nonempty open set. Combines these with stated hypotheses to
-prove a final statement.
+Parametrizes level four theta values holomorphically up to nonzero scalars. Also builds
+a surjective linear map and a residual set of parameters whose points map into every
+nonempty open set in the stated sense. These combine with the stated hypotheses to prove
+the period representation statement. The theorem names dense_torsion and cast_val_of_dvd
+are archive names. The first is the generic parameter construction, not a density claim
+about torsion. The second is the final assembly.
 -/
 
 import P.Heights.P.PeriodRepresentationsAndHeightTransfer

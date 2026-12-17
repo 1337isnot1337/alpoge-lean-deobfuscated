@@ -1,7 +1,16 @@
 /- Reading edition
-Constructs a compatible group action from field automorphisms preserving coordinate laws
-and produces weighted homogeneous polynomials representing subtraction near each chosen
-pair.
+Constructs a group action from field automorphisms fixing the entries of the
+biquadratic law matrix `L` pointwise, given nonzero coordinates, the
+biquadratic addition law, projective injectivity of the coordinates, and
+existence of translates. The conclusion gives a `DistribMulAction Γ G` with
+each translate proportional to the moved point; the scalar is not asserted
+nonzero. The theorem `additionLawsExistIff` is pure existence despite its name:
+for a chosen pair `a₀` it produces weighted homogeneous polynomials, nonzero at
+`a₀`, representing subtraction for every pair up to a scalar. It is not an
+equivalence and nothing is local to `a₀`. Warning: `act2` is the action
+construction, `tripleForm` homogenizes a polynomial to a monomial form and
+nothing in it is triple, and the variable `add` is the addition-law hypothesis,
+not the addition operation.
 -/
 
 import Mathlib

@@ -1,7 +1,10 @@
 /- Reading edition
 Establishes cross-energy algebra and integrability, compares Gram pairings of stacked
 approximants with cross energies, controls sums, scalings and thresholds of stacks, and
-constructs auxiliary moduli with logarithmic size bounds.
+constructs auxiliary moduli with logarithmic size bounds. The name
+log_inner_smul_self2 is an archive name. It states cross-energy scaling, with no
+logarithm and no inner product. The name hPowerBound15 carries two different power
+facts, so it stays.
 -/
 
 module

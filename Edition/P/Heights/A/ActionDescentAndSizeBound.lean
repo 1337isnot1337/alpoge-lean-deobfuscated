@@ -1,6 +1,7 @@
 /- Reading edition
-Shows a group action on a quotient image descends to an action on D modulo a subgroup, and
-gives a crude factorial tower size bound.
+Constructs an action on D modulo a subgroup from lifts of a group action along a map
+out of D, and gives a crude factorial tower size bound. The theorem names act2 and size
+are archive names. The first is the action construction and the second is the bound.
 -/
 
 import Mathlib

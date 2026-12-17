@@ -1,7 +1,7 @@
 /- Reading edition
 Shows finitely many invertible rational matrices indexed by primes admit one invertible
-change of basis making each product and its inverse p-adically integral, via a common
-denominator and an integral lattice.
+change of basis making each matrix times the basis change, and the inverse of that
+product, p-adically integral, via a common denominator and an integral lattice.
 -/
 
 module

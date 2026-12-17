@@ -2,6 +2,11 @@
 Develops scaling and differentiation identities for homogeneous complex polynomials along
 holomorphic parametrizations. Also shows that linear relations over a field transfer
 through a complex embedding to evaluated sums.
+Plain archive names stay. Read embeddingPrime as primality of the vanishing
+condition along the parametrization, ratio_scalar_descends as writing a linear
+form as a degree one polynomial, left_independent_input_proof as the counting
+inequality, evalRight as transfer of a linear relation through the embedding and
+toTensor2 as evaluation of a tensor monomial sum.
 -/
 
 import Mathlib
@@ -32,17 +37,17 @@ theorem embeddingPrime {p : A → ι → ℂ} (h : ∀ H : Bool → MvPolynomial
   have k : ∀ R : MvPolynomial ι ℂ, (¬ ∀ a (c : ℂ), eval (c • p a) R = 0) → ∃ n a, eval (p a) (homogeneousComponent n R) ≠ 0 := fun R n => by
     by_contra m
     refine n fun a c => ?_
-    obtain ⟨B, hEval58, hCoeff20⟩ := exists_scaling_polynomial_coeff R (p a)
-    rw [← hEval58, show B = 0 from Polynomial.ext fun i => (hCoeff20 i).trans (by_contra fun q => m ⟨i, a, q⟩), Polynomial.eval_zero]
+    obtain ⟨B, hScalingEval, hScalingCoeff⟩ := exists_scaling_polynomial_coeff R (p a)
+    rw [← hScalingEval, show B = 0 from Polynomial.ext fun i => (hScalingCoeff i).trans (by_contra fun q => m ⟨i, a, q⟩), Polynomial.eval_zero]
   by_contra n
   obtain ⟨i, hi⟩ := k Q fun q => n (.inl q)
   obtain ⟨j, hj⟩ := k Q' fun q => n (.inr q)
   obtain ⟨a, ha⟩ := h (fun t => cond t (homogeneousComponent i Q) (homogeneousComponent j Q'))
     (Bool.forall_bool.2 ⟨⟨⟨j, homogeneousComponent_isHomogeneous j Q'⟩, hj⟩, ⟨i, homogeneousComponent_isHomogeneous i Q⟩, hi⟩)
-  obtain ⟨B, hEval58, hCoeff20⟩ := exists_scaling_polynomial_coeff Q (p a)
+  obtain ⟨B, hScalingEval, hScalingCoeff⟩ := exists_scaling_polynomial_coeff Q (p a)
   obtain ⟨B', c1, c2⟩ := exists_scaling_polynomial_coeff Q' (p a)
-  rcases mul_eq_zero.1 (Polynomial.funext fun c => by rw [Polynomial.eval_mul, hEval58, c1, ← map_mul, z, Polynomial.eval_zero] : B * B' = 0) with e | e
-  · exact ha true ((hCoeff20 i).symm.trans (by rw [e, Polynomial.coeff_zero]))
+  rcases mul_eq_zero.1 (Polynomial.funext fun c => by rw [Polynomial.eval_mul, hScalingEval, c1, ← map_mul, z, Polynomial.eval_zero] : B * B' = 0) with e | e
+  · exact ha true ((hScalingCoeff i).symm.trans (by rw [e, Polynomial.coeff_zero]))
   · exact ha false ((c2 j).symm.trans (by rw [e, Polynomial.coeff_zero]))
 variable [Fintype ι]
 theorem hasDerivAt_eval_mvPolynomial {x : ℂ → ι → ℂ} {x' : ι → ℂ} {t : ℂ} (h : HasDerivAt x x' t) (Q : MvPolynomial ι ℂ) :
@@ -65,7 +70,7 @@ theorem exists_injective_tangent_matrices {g : ℕ} {Y : (Fin g → ℂ) → ι 
   choose z s s0 e using r2
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : A → (Option (Fin g) → ℂ) →ₗ[ℂ] ι → ℂ, ∀ a v, Φ a v = s a • (fderiv ℂ Y (z a) (v ∘ some) + v none • Y (z a)) :=
     ⟨fun a => s a • ((fderiv ℂ Y (z a)).toLinearMap ∘ₗ LinearMap.funLeft ℂ ℂ some + (LinearMap.proj none).smulRight (Y (z a))), fun _ _ => rfl⟩
-  refine ⟨fun a => LinearMap.toMatrix' (Φ a), fun n Q hQ hQSpec a j => ?_, fun a v h => ?_⟩
+  refine ⟨fun a => LinearMap.toMatrix' (Φ a), fun n Q hQ hVanishing a j => ?_, fun a v h => ?_⟩
   · have k : ∀ v, ∑ b, eval (p a) (pderiv b Q) * Φ a v b = 0 := fun v => by
       have h0 : HasDerivAt (fun u : ℂ => z a + u • v ∘ some) (v ∘ some) 0 := by simpa using ((hasDerivAt_id (0 : ℂ)).smul_const (v ∘ some)).const_add (z a)
       have h1 := (d (z a)).hasFDerivAt.comp_hasDerivAt_of_eq (0 : ℂ) h0 (by simp)
@@ -73,7 +78,7 @@ theorem exists_injective_tangent_matrices {g : ℕ} {Y : (Fin g → ℂ) → ι 
       have h3 := hasDerivAt_eval_mvPolynomial ((h2.fun_smul h1).fun_const_smul (s a)) Q
       have h4 : (fun u : ℂ => eval (s a • (1 + u * v none) • (Y ∘ fun u : ℂ => z a + u • v ∘ some) u) Q) = fun _ => 0 := _root_.funext fun u => by
         obtain ⟨a', t, t0, q⟩ := r1 (z a + u • v ∘ some)
-        have w := hQSpec a'
+        have w := hVanishing a'
         rw [q, eval_smul_of_homogeneous hQ] at w
         rw [eval_smul_of_homogeneous hQ, eval_smul_of_homogeneous hQ, Function.comp_apply, (mul_eq_zero.1 w).resolve_left (pow_ne_zero _ t0), mul_zero, mul_zero]
       rw [h4] at h3

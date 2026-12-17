@@ -1,7 +1,8 @@
 /- Reading edition
 Shows that a homogeneous ideal containing 1 − a(Xᵢ − 1) contains a bounded power of Xᵢ.
 Consequently it contains every homogeneous polynomial of large degree, with a factorial
-tower bound on that degree.
+tower bound on that degree. The theorem names scale2 and all are archive names. The
+first is the power containment and the second is the large degree consequence.
 -/
 
 import Mathlib

@@ -1,6 +1,12 @@
 /- Reading edition
-Bounds the transformed counting and torsion constants by a common six-level tower and
-transfers the core estimate to all counting statements.
+Bounds two transformed constants by a common six-level exponential tower.
+Given those two domination bounds and a core discriminant support count bound,
+it derives the five-component uniform field and torsion bounds. Warning:
+`shiftedCubicConstant F g` is F evaluated at (g + 1) ^ 3, and
+`scaledQuadraticConstant F g` is (g + 1) ^ (g + 3) * F (g ^ 2). The
+ramification and torsion readings live in the theorem names, not in the
+displayed inequalities. `tower_mono5` is a shared name left unchanged. It is
+monotonicity in the top argument at fixed level.
 -/
 
 import P.ExplicitBounds.T.TowerCountingReductionFramework

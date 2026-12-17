@@ -31,36 +31,36 @@ private theorem log_le_div_five {Θ : ℝ} (hΘ : 100 ≤ Θ) : Real.log Θ ≤ 
   nlinarith
 
 private theorem log_mul_powers_le_theta_sq {Θ : ℝ} {C κ m N : ℕ} (hN : 1 ≤ N) (hC : 1 ≤ C) (hκ : 1 ≤ κ) (hm : 1 ≤ m)
-    (hΘ : 100 ≤ Θ) (hCLe15 : (C : ℝ) ≤ Θ) (hKappaLe3 : (κ : ℝ) ≤ Θ) (hMLe10 : (m : ℝ) ≤ Θ)
-    (hLogNLe4 : Real.log N ≤ Θ) :
+    (hΘ : 100 ≤ Θ) (hCLeTheta : (C : ℝ) ≤ Θ) (hKappaLe3 : (κ : ℝ) ≤ Θ) (hMLeTheta : (m : ℝ) ≤ Θ)
+    (hLogNLeTheta : Real.log N ≤ Θ) :
     Real.log ((N : ℝ) * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C) ≤ Θ ^ 2 := by
   have hNPos7 : (0 : ℝ) < N := by exact_mod_cast hN
-  have hOneLeC13 : (1 : ℝ) ≤ C := by exact_mod_cast hC
+  have hOneLeC : (1 : ℝ) ≤ C := by exact_mod_cast hC
   have hOneLeKappa6 : (1 : ℝ) ≤ κ := by exact_mod_cast hκ
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hOneLeProd8 : (1 : ℝ) ≤ (κ : ℝ) * m := one_le_mul_of_one_le_of_one_le hOneLeKappa6 hm1
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
     Real.log_pow, Real.log_pow]
-  have hLogCLeLogTheta : Real.log C ≤ Real.log Θ := Real.log_le_log (by linarith) hCLe15
+  have hLogCLeLogTheta : Real.log C ≤ Real.log Θ := Real.log_le_log (by linarith) hCLeTheta
   have hLogKappaM : Real.log ((κ : ℝ) * m) ≤ 2 * Real.log Θ := by
     have h2 : Real.log ((κ : ℝ) * m) ≤ Real.log (Θ ^ 2) :=
       Real.log_le_log (by linarith) (by nlinarith)
     rwa [Real.log_pow, Nat.cast_ofNat] at h2
   have h1 : (m : ℝ) * Real.log C ≤ Θ * Real.log Θ :=
-    mul_le_mul hMLe10 hLogCLeLogTheta (Real.log_nonneg hOneLeC13) (by linarith)
+    mul_le_mul hMLeTheta hLogCLeLogTheta (Real.log_nonneg hOneLeC) (by linarith)
   have h2 : (C : ℝ) * Real.log ((κ : ℝ) * m) ≤ Θ * (2 * Real.log Θ) :=
-    mul_le_mul hCLe15 hLogKappaM (Real.log_nonneg hOneLeProd8) (by linarith)
+    mul_le_mul hCLeTheta hLogKappaM (Real.log_nonneg hOneLeProd8) (by linarith)
   have h5 := log_le_div_five hΘ
   have hThetaLogBound : Θ * Real.log Θ ≤ Θ * (Θ / 5) := mul_le_mul_of_nonneg_left h5 (by linarith)
   nlinarith
 
 private theorem uncurryFinset_abs_le {κ m : ℕ} {E : Finset (Fin κ → Fin (m + 1) → ℤ)} {entryBound : ℝ}
-    (hEntryBound15 : ∀ y ∈ E, ∀ k l, |((y k l : ℤ) : ℝ)| ≤ entryBound) :
+    (hEntryBound : ∀ y ∈ E, ∀ k l, |((y k l : ℤ) : ℝ)| ≤ entryBound) :
     ∀ z ∈ uncurryFinset E, ∀ α, |((z α : ℤ) : ℝ)| ≤ entryBound := by
   intro z hz α
   simp only [uncurryFinset, Finset.mem_map] at hz
   obtain ⟨a, ha, rfl⟩ := hz
-  exact hEntryBound15 a ha α.1 α.2
+  exact hEntryBound a ha α.1 α.2
 
 private theorem gridLiftInt_injective {κ m N : ℕ} [NeZero N] (𝓔 : Finset (CoordIndex2 κ m → ℤ)) :
     Function.Injective (gridLiftInt 𝓔 N) := by
@@ -95,18 +95,18 @@ theorem exists_bounded_entropy_family : ∃ C₀ : ℕ, ∀ C : ℕ, C₀ ≤ C 
           κ * (tetrahedralNumber m : ℝ) * indicatorWeight + m * (Real.log (4 * (((m + 1) * κ : ℕ) : ℝ)) + 4)) := by
   obtain ⟨regConst, hHullConst, hreg⟩ := exists_bounded_set_with_entropy_bound
   refine ⟨⌈8 * regConst⌉₊, ?_⟩
-  intro C hC Θ κ m N _ hκ hm hΘ hCLe15 hKappaLe3 hMLe10 hLogNLe4
-  obtain ⟨E, entryBound, hRadiusSpec, hRb, hEntryBound15, hH⟩ := hreg m κ hκ
+  intro C hC Θ κ m N _ hκ hm hΘ hCLeTheta hKappaLe3 hMLeTheta hLogNLeTheta
+  obtain ⟨E, entryBound, hENonempty, hRb, hEntryBound, hH⟩ := hreg m κ hκ
   have hEightMulLeC : 8 * regConst ≤ (C : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast hC)
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
-  have hOneLeC13 : 1 ≤ C := by exact_mod_cast (show (1 : ℝ) ≤ C by linarith)
+  have hOneLeC : 1 ≤ C := by exact_mod_cast (show (1 : ℝ) ≤ C by linarith)
   have hOneLeKappa6 : (1 : ℝ) ≤ κ := by exact_mod_cast hκ
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hOneLeProd8 : (1 : ℝ) ≤ (κ : ℝ) * m := one_le_mul_of_one_le_of_one_le hOneLeKappa6 hm1
-  have hParameterBound := log_mul_powers_le_theta_sq (N := N) (by exact_mod_cast hN1) hOneLeC13 hκ hm hΘ hCLe15 hKappaLe3 hMLe10 hLogNLe4
+  have hParameterBound := log_mul_powers_le_theta_sq (N := N) (by exact_mod_cast hN1) hOneLeC hκ hm hΘ hCLeTheta hKappaLe3 hMLeTheta hLogNLeTheta
   have hRadiusNonneg : 0 ≤ entryBound := by
-    obtain ⟨y, hy⟩ := hRadiusSpec
-    exact (abs_nonneg _).trans (hEntryBound15 y hy ⟨0, hκ⟩ 0)
+    obtain ⟨y, hy⟩ := hENonempty
+    exact (abs_nonneg _).trans (hEntryBound y hy ⟨0, hκ⟩ 0)
   have hsq : (((m + 1) * κ : ℕ) : ℝ) ^ 2 ≤ 4 * ((κ : ℝ) * m) ^ 2 := by
     push_cast
     have h1 : ((m : ℝ) + 1) * κ ≤ 2 * ((κ : ℝ) * m) := by nlinarith
@@ -140,15 +140,15 @@ theorem exists_bounded_entropy_family : ∃ C₀ : ℕ, ∀ C : ℕ, C₀ ≤ C 
       le_mul_of_one_le_left (by positivity) hN1
     rw [← mul_assoc] at h1
     linarith
-  refine ⟨E, hRadiusSpec.map, gridLiftInt_injective _, ?_, ?_, hOneLeProduct, hParameterBound, hH N⟩
+  refine ⟨E, hENonempty.map, gridLiftInt_injective _, ?_, ?_, hOneLeProduct, hParameterBound, hH N⟩
   · intro y hy k l
-    calc |((y k l : ℤ) : ℝ)| ≤ entryBound := hEntryBound15 y hy k l
+    calc |((y k l : ℤ) : ℝ)| ≤ entryBound := hEntryBound y hy k l
       _ ≤ (N : ℝ) * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C := hRadiusScaled
       _ = Real.exp (Real.log ((N : ℝ) * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C)) :=
           (Real.exp_log (by linarith)).symm
       _ ≤ Real.exp (Θ ^ 2) := Real.exp_le_exp.mpr hParameterBound
   · intro x α
-    have hz := uncurryFinset_abs_le hEntryBound15 x.1.1 x.1.2 α
+    have hz := uncurryFinset_abs_le hEntryBound x.1.1 x.1.2 α
     have hValNonneg : (0 : ℝ) ≤ ((x.2 α).val : ℝ) := by positivity
     have hValLtN : ((x.2 α).val : ℝ) < N := by exact_mod_cast ZMod.val_lt (x.2 α)
     have hT : (gridLiftInt (uncurryFinset E) N x α : ℝ) = (N : ℝ) * (x.1.1 α : ℝ) + ((x.2 α).val : ℝ) := by

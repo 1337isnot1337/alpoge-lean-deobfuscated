@@ -1,7 +1,9 @@
 /- Reading edition
 Shows that approximation statements survive reindexing coordinates by Unit × Fin (m+1)
 instead of Fin (m+1), and uses this to transfer approximations between saturated and
-budget cone evaluations at a prime.
+budget cone evaluations at a prime. The transferred error is the square root of 4 δ times
+the square root of a Gram value. The archive name hkLe4 is the saturated evaluation, not
+an inequality.
 -/
 
 module
@@ -44,7 +46,7 @@ namespace ZetaTheory.Full2.GridWeightSumFacts
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone CompleteCATZeroSpace ZetaTheory.ProjectiveLineShells ZetaTheory.Filter ZetaTheory.Full2
 
 theorem saturated_approx_budget_transfer {w : ZeroEstimates.Setup2} {n : ℕ} {ϖ : ℝ≥0} {g : ExtendedGridPoint} {f : ℕ → ℕ} {r m k i₀ kl logTwoSteps : ℕ}
-    (hMKLe : m + k = r) (hrn : r ≤ n) {P : Nat.Primes} [Fact (P : ℕ).Prime] (h7 : 7 ≤ (P : ℕ)) (hrLtP : r < (P : ℕ)) (hn : 1 ≤ n)
+    (hMKSumEq : m + k = r) (hrn : r ≤ n) {P : Nat.Primes} [Fact (P : ℕ).Prime] (h7 : 7 ≤ (P : ℕ)) (hrLtP : r < (P : ℕ)) (hn : 1 ≤ n)
     (hϖ : 0 < ϖ) (hB : IsSaturated2.AdmissibleBandProfile P n ϖ (gridWeightSum g f)) (hSupportWindow : ∀ i, f i ≠ 0 → i₀ ≤ i ∧ i < i₀ + logTwoSteps)
     {δ : ℝ} (hδ : 0 ≤ δ) (h : ApproxLe δ (hkLe4 n ϖ m k g f P) (budgetConePrimeEval (w := w) r m k n g i₀ kl logTwoSteps P)) :
     ApproxLe (√(4 * δ * √(tableGram P n (IsSaturated2.totalDegreeCutoffMonomialTable r m k (gridWeightSum g f)) (IsSaturated2.totalDegreeCutoffMonomialTable r m k (gridWeightSum g f)))))
@@ -57,8 +59,8 @@ theorem saturated_approx_budget_transfer {w : ZeroEstimates.Setup2} {n : ℕ} {�
     have key := h E E' hU
     simp only [hkLe4, budgetConePrimeEval, dif_pos h7] at key
     exact key
-  have hD := BudgetGramSwap.approx_swap_via_gram (w := w) hMKLe hrn h7 hn hϖ hB hSupportWindow hδ (UnitReindex.approxLe_of_unit_reindex h')
-  have hC := BinomialShift.approx_transfer_conePrimeEval (w := w) hMKLe h7 hrLtP (IsSaturated2.decreasingTable_levelTable hB) hD
+  have hD := BudgetGramSwap.approx_swap_via_gram (w := w) hMKSumEq hrn h7 hn hϖ hB hSupportWindow hδ (UnitReindex.approxLe_of_unit_reindex h')
+  have hC := BinomialShift.approx_transfer_conePrimeEval (w := w) hMKSumEq h7 hrLtP (IsSaturated2.decreasingTable_levelTable hB) hD
   simp only [hkLe4, dif_pos h7]
   exact hC
 

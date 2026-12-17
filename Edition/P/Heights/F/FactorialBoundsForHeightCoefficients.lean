@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds a combined polynomial and exponential coefficient by a factorial tower and controls
-the corresponding height expression by that coefficient times H + 1.
+Bounds a combined polynomial and exponential coefficient by a factorial tower. The
+second bound controls the same coefficient expression with a real parameter H,
+by that coefficient times H + 1.
 -/
 
 import Mathlib
@@ -8,7 +9,7 @@ set_option autoImplicit false
 
 namespace CanonicalHeights2.P.AsympMonotone
 
-theorem degree_expression_le_tower_factorial {N β x : ℕ} (hXLarge6 : 65536 ≤ x) (h : N + β ≤ x) : N * N * ((N ^ 4 + 1) * (N ^ 4 + 5)) + N ^ β * (N ^ β * (N ^ β + β)) ≤ (x ^ x ^ x ^ x ^ x).factorial := by
+theorem degree_expression_le_tower_factorial {N β x : ℕ} (hx_large : 65536 ≤ x) (h : N + β ≤ x) : N * N * ((N ^ 4 + 1) * (N ^ 4 + 5)) + N ^ β * (N ^ β * (N ^ β + β)) ≤ (x ^ x ^ x ^ x ^ x).factorial := by
   have p : ∀ {a b : ℕ}, a ≤ b → x ^ a ≤ x ^ b := Nat.pow_le_pow_right (by omega)
   have q : ∀ {a : ℕ}, 0 < a → x ≤ x ^ a := fun h => Nat.le_self_pow h.ne' x
   have hPowLe : N ^ 4 ≤ x ^ x := (Nat.pow_le_pow_left (by omega) _).trans (p (by omega))

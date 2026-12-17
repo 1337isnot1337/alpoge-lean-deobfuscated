@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that deleting the first coordinate of a zero-sum vector without vanishing subsums
-decreases its height by at most the logarithm of the remaining length.
+Shows that the tail of a zero-sum vector without vanishing subsums has height at most
+the full height, and the full height exceeds the tail height by at most the logarithm
+of the remaining length.
 -/
 
 import P.Roth.Z.ZeroSumFrameAndHeightSpecifications
@@ -132,7 +133,7 @@ theorem zero_sum_tail_height_bounds : zeroSumTailHeightBounds := by
   have hTailHeightEq : relativeMultiplicativeHeight (fun j : Fin n => x j.succ) =
       (∏ w : InfinitePlace K, infiniteNorm2 w (fun j : Fin n => x j.succ) ^ w.mult) *
         ∏ᶠ v : FinitePlace K, finiteNorm2 v (fun j : Fin n => x j.succ) := rfl
-  have hTailHeightAux := relative_height_pos2 hy0
+  have hTailHeightPos := relative_height_pos2 hy0
   have hTailHeightLe : relativeMultiplicativeHeight (fun j : Fin n => x j.succ) ≤ relativeMultiplicativeHeight x := by
     rw [hR, hTailHeightEq]
     exact mul_le_mul_of_nonneg_right hP1 hTailFiniteProdPos.le
@@ -142,14 +143,14 @@ theorem zero_sum_tail_height_bounds : zeroSumTailHeightBounds := by
     exact mul_le_mul_of_nonneg_right hP2 hTailFiniteProdPos.le
   constructor
   · unfold absoluteLogProjectiveHeight
-    exact div_le_div_of_nonneg_right (Real.log_le_log hTailHeightAux hTailHeightLe) hd.le
+    exact div_le_div_of_nonneg_right (Real.log_le_log hTailHeightPos hTailHeightLe) hd.le
   · unfold absoluteLogProjectiveHeight
     have hLogHeightBound : Real.log (relativeMultiplicativeHeight x) ≤
         (Module.finrank ℚ K : ℝ) * Real.log n + Real.log (relativeMultiplicativeHeight (fun j : Fin n => x j.succ)) := by
       calc Real.log (relativeMultiplicativeHeight x)
           ≤ Real.log ((n : ℝ) ^ Module.finrank ℚ K * relativeMultiplicativeHeight (fun j : Fin n => x j.succ)) :=
-            Real.log_le_log (hTailHeightAux.trans_le hTailHeightLe) hHeightLeScaledTail
-        _ = _ := by rw [Real.log_mul (pow_pos hn' _).ne' hTailHeightAux.ne', Real.log_pow]
+            Real.log_le_log (hTailHeightPos.trans_le hTailHeightLe) hHeightLeScaledTail
+        _ = _ := by rw [Real.log_mul (pow_pos hn' _).ne' hTailHeightPos.ne', Real.log_pow]
     rw [div_le_iff₀ hd, add_mul, div_mul_cancel₀ _ hd.ne']
     linarith
 

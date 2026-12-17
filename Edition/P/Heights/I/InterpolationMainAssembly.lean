@@ -53,7 +53,7 @@ theorem den (vanishing_on_generated_subgroup : BihomogeneousVanishingPropagation
 end CanonicalHeights2.P.InterpolationDeterminantArgument
 open CanonicalHeights2 CanonicalHeights2.P.InterpolationDeterminantArgument
 
-theorem CanonicalHeights2.P.conclusion_of_combined_inputs (slot_degree_growth_bounds : TowerGrowthBounds) (hk : ProjectiveHeightLaws) (ql : QuadraticHeightLaws) (mod : DefiningMatrixHeightBound) (height_comparison_of_addition_law : CanonicalHeightComparison) (vanishing_on_generated_subgroup : BihomogeneousVanishingPropagation) (extended_group_law_consequences : SubgroupClosureAndRationality) (hCover54 : DoublingEvaluationSpanFormula) (exists_bounded_related_representative : CommonEvaluationBasisExists) (coordinate_growth_and_slow_step : HilbertFunctionGrowthBounds) (reductionDefect : DiagonalProductLogRatioBound) (matrix_construction_of_height_formula : SectionDefectHeightBounds) : CanonicalHeights2.GeneratingHeightLowerBound := by
+theorem CanonicalHeights2.P.conclusion_of_combined_inputs (slot_degree_growth_bounds : TowerGrowthBounds) (hk : ProjectiveHeightLaws) (ql : QuadraticHeightLaws) (mod : DefiningMatrixHeightBound) (height_comparison_of_addition_law : CanonicalHeightComparison) (vanishing_on_generated_subgroup : BihomogeneousVanishingPropagation) (extended_group_law_consequences : SubgroupClosureAndRationality) (hDoublingSpan : DoublingEvaluationSpanFormula) (exists_bounded_related_representative : CommonEvaluationBasisExists) (coordinate_growth_and_slow_step : HilbertFunctionGrowthBounds) (reductionDefect : DiagonalProductLogRatioBound) (matrix_construction_of_height_formula : SectionDefectHeightBounds) : CanonicalHeights2.GeneratingHeightLowerBound := by
   intro ι T D _ _ _ k R β x ξ τ M Z S t U ⟨t0, ht0, hS, hU⟩ hTSpec dense
   obtain ⟨L, G, eq, hGProp, -⟩ := mod ι T D k R β x ξ τ M
   have hQl := ql T _ (height_comparison_of_addition_law ι T D k R β x ξ τ M L G eq).1.2
@@ -61,11 +61,11 @@ theorem CanonicalHeights2.P.conclusion_of_combined_inputs (slot_degree_growth_bo
   have hAssign : ProjectiveAdditionLaw x (c₀ • L) := M.ext _ ex
   have hSupported6 : ∀ i, Support2 k ((c₀ • L) i) := fun i j => mul_mem hCZeroNe (eq.hSupported6 i j)
   generalize c₀ • L = L' at hAssign hSupported6
-  have expand_local_factors : HasRowSpanning x (slotDegree 2 R) := hCover54 ι T D k R β x ξ τ M
+  have expand_local_factors : HasRowSpanning x (slotDegree 2 R) := hDoublingSpan ι T D k R β x ξ τ M
   have c1 := slot_degree_growth_bounds.2.1 2 R
   have hTrans := (slot_degree_growth_bounds.2.2.1 2 R _ le_rfl).trans (slot_degree_growth_bounds.1 (2 + 1) 4 R R (by omega) le_rfl)
   generalize slotDegree 2 R = C at expand_local_factors c1 hTrans
-  generalize slotDegree 4 R = exponent26 at hTrans ⊢
+  generalize slotDegree 4 R = slotDegreeExponent at hTrans ⊢
   have hBoundTrans := (pow_four_le_tower_factorial (by omega)).trans hTrans
   clear hTrans
   have fd := M.fd
@@ -76,7 +76,7 @@ theorem CanonicalHeights2.P.conclusion_of_combined_inputs (slot_degree_growth_bo
   by_contra h
   obtain ⟨ν, J, A, hA, hJBound, hN, hK⟩ := exists_interpolation_parameters R C Z (by omega) c1 hZGe
   have hCardLe : card ι ≤ R := by omega
-  obtain ⟨hUpdates, finrank_le_add_of_kernel_injection⟩ := coordinate_growth_and_slow_step ι T x univ (C * 4 ^ ν) (A * 4 ^ ν) 1 J hAssign.ne ⟨0, trivial⟩
+  obtain ⟨hGrowthPair, finrank_le_add_of_kernel_injection⟩ := coordinate_growth_and_slow_step ι T x univ (C * 4 ^ ν) (A * 4 ^ ν) 1 J hAssign.ne ⟨0, trivial⟩
   obtain ⟨i, hi, hr⟩ := finrank_le_add_of_kernel_injection one_pos ((Nat.pow_le_pow_right (Nat.succ_pos _) hCardLe).trans_lt hN)
   obtain ⟨c, c0, hc⟩ := expand_local_factors ν ((i + 1) * A) (C * 4 ^ ν) le_rfl
   rw [show (i + 1) * A * 4 ^ ν + C * 4 ^ ν = C * 4 ^ ν + i * (A * 4 ^ ν) + A * 4 ^ ν by ring] at hc
@@ -90,12 +90,12 @@ theorem CanonicalHeights2.P.conclusion_of_combined_inputs (slot_degree_growth_bo
   generalize C * s + i * (A * s) = k' at hr hc hSumLe
   obtain ⟨K0, hK0⟩ : ∃ K0, 1 + K0 = k' + A * s := ⟨k' + A * s - 1, by have := Nat.mul_pos (show 0 < A by omega) s0; omega⟩
   obtain ⟨W, hWidthBound, hWFinite, hWSpec⟩ := den vanishing_on_generated_subgroup exists_bounded_related_representative hAssign dense (1 + 65 * (k' + A * s))
-  have n1 : (2 ^ ν * (2 * (1 + 65 * (k' + A * s)) + 1) ^ card ι) ^ 2 ≤ Z ^ exponent26 :=
+  have n1 : (2 ^ ν * (2 * (1 + 65 * (k' + A * s)) + 1) ^ card ι) ^ 2 ≤ Z ^ slotDegreeExponent :=
     (Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (Nat.succ_pos _) hCardLe)) 2).trans ((hK _ hSumLe).trans (Nat.pow_le_pow_right (by omega) hBoundTrans))
   have n0 : 1 ≤ 2 ^ ν := Nat.one_le_two_pow
-  generalize (2 * (1 + 65 * (k' + A * s)) + 1) ^ card ι = scale30 at hWidthBound n1
+  generalize (2 * (1 + 65 * (k' + A * s)) + 1) ^ card ι = determiningSetScale at hWidthBound n1
   generalize 2 ^ ν = n at hc n1 n0
-  have hNSqLe : ((n : ℝ) * scale30) ^ 2 * t ≤ 1 := (mul_le_mul_of_nonneg_right (by exact_mod_cast n1) t0).trans (not_le.1 h).le
+  have hNSqLe : ((n : ℝ) * determiningSetScale) ^ 2 * t ≤ 1 := (mul_le_mul_of_nonneg_right (by exact_mod_cast n1) t0).trans (not_le.1 h).le
   obtain ⟨Γ, hΓ⟩ : ∃ Γ : AddSubgroup T, ∀ a, a ∈ Γ ↔ Corresponds k (x a) :=
     ⟨{ carrier := {a | Corresponds k (x a)}
        add_mem' := fun a b => ((extended_group_law_consequences ι T x L' hAssign).2 k hSupported6 _ _ a b).1
@@ -104,7 +104,7 @@ theorem CanonicalHeights2.P.conclusion_of_combined_inputs (slot_degree_growth_bo
          have := ((extended_group_law_consequences ι T x L' hAssign).2 k hSupported6 _ _ hGProp a).2
          rwa [zero_sub] at this }, fun _ => Iff.rfl⟩
   have good : ∀ a ∈ W, ∀ n' ≤ n, Corresponds k (x (n' • a)) ∧ ht (x (n' • a)) ≤ 2 * Z := fun a ha n' hn => by
-    have hSmallBound := hQl.2.2 S scale30 t t0 (fun b hb => (hS b hb).2) a (hWidthBound ha)
+    have hSmallBound := hQl.2.2 S determiningSetScale t t0 (fun b hb => (hS b hb).2) a (hWidthBound ha)
     have hNatBound := hQl.1 n' a
     rw [natCast_zsmul, Int.cast_natCast] at hNatBound
     obtain ⟨l, -, hl, rfl⟩ := hWidthBound ha
@@ -174,8 +174,8 @@ theorem CanonicalHeights2.P.conclusion_of_combined_inputs (slot_degree_growth_bo
   have r2 : spanRank2 k' x univ ≤ finrank Q (homogeneousMonomialSpan k' x) := by
     have a := finrank_span_comp_le (fun w z => degree_le_of_bounded_shear k' (x z) w) (Subtype.val : ↥(univ : Set T) → T)
     exact a
-  have hUpdateFst := (hUpdates k').1
-  refine fin hForget (hUpdateFst.trans_le r2) (by omega) ((r1.trans ((hUpdates _).2.2.trans ((Nat.pow_le_pow_right (Nat.succ_pos _) hCardLe).trans
+  have hGrowthFst := (hGrowthPair k').1
+  refine fin hForget (hGrowthFst.trans_le r2) (by omega) ((r1.trans ((hGrowthPair _).2.2.trans ((Nat.pow_le_pow_right (Nat.succ_pos _) hCardLe).trans
     (Nat.pow_le_pow_left (Nat.succ_le_succ hSumLe) R)))).trans_lt hN) hJBound s0 hZGe hA le_rfl (hDetNe z (fun q => (hZPrimeMem q).1.1.1) d1) (hDetNe z' (fun q => (hZPrimeMem q).2.1.1) d2) ?_ E
   unfold wt
   split_ifs

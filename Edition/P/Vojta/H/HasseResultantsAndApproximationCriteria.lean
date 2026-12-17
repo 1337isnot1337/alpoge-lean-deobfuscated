@@ -1,6 +1,8 @@
 /- Reading edition
-Defines a Hasse derivative resultant and formulates subset product separation, dual number
-interpolation, valuation reduction, and coefficient criteria for controlled approximation.
+Defines a Hasse derivative resultant and formulates subset product separation, a half
+density hitting set, bounded exponent families, dual number point separation, valuation
+residue representation, and coefficient criteria for controlled approximation, with the
+assembly statements that combine them.
 -/
 
 module

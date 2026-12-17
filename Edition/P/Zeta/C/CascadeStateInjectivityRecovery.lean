@@ -1,7 +1,9 @@
 /- Reading edition
 Proves that two bounded integer sequences representing cascade levels agree at every index
-whenever all modular quotient sums coincide and their top-level quotients by the auxiliary
-factor are equal.
+up to the top level whenever their initial terms are bounded multiples of the total scale,
+all modular quotient sums coincide, and their top-level quotients by the auxiliary factor
+are equal. Warning: `hXSecond` is the nonnegativity of the initial multiplier, `hSubOneUnit`
+and `hYAux` are its upper bounds; none is a second term, a unit, or an auxiliary fact.
 -/
 
 module
@@ -48,7 +50,7 @@ theorem eq_of_carry_digits_and_last_quotient_eq (S : ScaleConditions) (x y : ℕ
   have hDvdStepDiff : ∀ j < S.r, (S.carryModulus j : ℤ) ∣ (y j / S.P + y (j + 1)) - (x j / S.P + x (j + 1)) := fun j hj =>
     (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 (hH j hj)
   obtain ⟨xMultiplier, hXSecond, hSubOneUnit, hvx⟩ := hx0
-  obtain ⟨yMultiplier, hYMultiplier, hYAux, hvy⟩ := hy0
+  obtain ⟨yMultiplier, hYNonneg, hYAux, hvy⟩ := hy0
   have hInitialQuotients : x 0 / S.P = M * xMultiplier ∧ y 0 / S.P = M * yMultiplier :=
     ⟨by rw [hvx, hOmegaEqPM, mul_assoc]; exact Int.mul_ediv_cancel_left _ hP.ne',
       by rw [hvy, hOmegaEqPM, mul_assoc]; exact Int.mul_ediv_cancel_left _ hP.ne'⟩

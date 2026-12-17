@@ -1,6 +1,9 @@
 /- Reading edition
-Reduces smooth plane curves to auxiliary polynomial data with controlled heights and
-bounds projective coordinate ratios through an affine solution.
+Constructs plane curve packaging data with constant 100 * (N + 1) ^ 6. The
+second goal is a disjunction. Either the projective coordinate ratio height
+bound holds directly, or an affine solution case holds. Warning: the section
+name `EffectiveMixedShimuraModelForm` contains only height lemmas over a
+number field. No Shimura or model form content appears.
 -/
 
 import P.ExplicitBounds.P.PackagingStatementDefinitions

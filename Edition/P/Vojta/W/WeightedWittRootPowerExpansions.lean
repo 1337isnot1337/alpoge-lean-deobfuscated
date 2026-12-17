@@ -1,6 +1,9 @@
 /- Reading edition
-Establishes weighted span bounds for polynomial evaluations and uses a monic relation to
-express powers of a root through lower powers with controlled coefficients.
+Transports evaluation and point data along ring maps, establishes weighted span bounds
+for polynomial evaluations, and uses a monic relation to express powers of a root through
+lower powers with controlled coefficients. The declaration names smul_mem_ballSpace and
+pow_mem_ballSpace are archive spellings. Both are about the weighted evaluation space
+defined in this module, not about a ball.
 -/
 
 import P.Vojta.L.LaurentFrameAuxiliaryAndHeightHypotheses
@@ -56,7 +59,7 @@ theorem mem_of_closure_induction {R σ : Type} [CommRing R] (V : ℕ → Set R)
     eval₂ (Int.castRingHom R) z f ∈ V f.totalDegree := by
   classical
   have hOneMemZero : (1 : R) ∈ V 0 := by simpa using hint 1
-  have hPowMem21 : ∀ (x : R) (e : ℕ), x ∈ V 1 → x ^ e ∈ V e := by
+  have hPowMem : ∀ (x : R) (e : ℕ), x ∈ V 1 → x ^ e ∈ V e := by
     intro x e hx
     induction e with
     | zero => simpa using hOneMemZero
@@ -67,7 +70,7 @@ theorem mem_of_closure_induction {R σ : Type} [CommRing R] (V : ℕ → Set R)
     | empty => simpa using hOneMemZero
     | insert i t hi ih =>
       rw [Finset.prod_insert hi, Finset.sum_insert hi]
-      exact hmul _ _ _ _ (hPowMem21 _ _ (hz i)) ih
+      exact hmul _ _ _ _ (hPowMem _ _ (hz i)) ih
   rw [eval₂_eq]
   have hsum : ∀ t : Finset (σ →₀ ℕ), t ⊆ f.support →
       ∑ d ∈ t, (Int.castRingHom R) (f.coeff d) * ∏ i ∈ d.support, z i ^ d i ∈ V f.totalDegree := by
@@ -101,10 +104,10 @@ theorem weight_eval_bounded (y : η → WittVector p S) {γ ι : Type} (c : γ �
     (x : ι → WittVector p S) (hc : ∀ i, PeriodRepresentation.WittWeightBound p K n y 1 (c i))
     (hx : ∀ i, PeriodRepresentation.WittWeightBound p K n y 1 (x i)) (f : MvPolynomial (γ ⊕ ι) ℤ) {d : ℕ}
     (hf : f.totalDegree ≤ d) : PeriodRepresentation.WittWeightBound p K n y d (evalParamsVars c x f) := by
-  obtain ⟨-, -, -, -, hint, hSpanMul, hSpanOne, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
+  obtain ⟨-, -, -, -, hint, hSpanAdd, hSpanMul, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
   have h := mem_of_closure_induction (fun e : ℕ => {w | PeriodRepresentation.WittWeightBound p K n y e w})
     (fun a b hab w hw => weighted_span_bound_mono2 hw hab) (fun m => by simpa using hint m)
-    (fun e a b ha hb => (hSpanMul e a b ha hb).1) (fun e e' a b ha hb => hSpanOne e e' a b ha hb)
+    (fun e a b ha hb => (hSpanAdd e a b ha hb).1) (fun e e' a b ha hb => hSpanMul e e' a b ha hb)
     (Sum.elim c x) (fun i => by cases i <;> simp [hc, hx]) f
   exact weighted_span_bound_mono2 h hf
 
@@ -112,12 +115,12 @@ theorem weight_sum_le (y : η → WittVector p S) {ι : Type} (t : Finset ι)
     (f : ι → WittVector p S) {c : ℕ}
     (h : ∀ i ∈ t, PeriodRepresentation.WittWeightBound p K n y c (f i)) : PeriodRepresentation.WittWeightBound p K n y c (∑ i ∈ t, f i) := by
   classical
-  obtain ⟨-, -, -, -, hint, hSpanMul, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
+  obtain ⟨-, -, -, -, hint, hSpanAdd, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
   induction t using Finset.induction_on with
   | empty => simpa using weighted_span_bound_mono2 (c' := c) (by simpa using hint 0) (Nat.zero_le c)
   | insert i t hi ih =>
     rw [Finset.sum_insert hi]
-    exact (hSpanMul c _ _ (h i (Finset.mem_insert_self i t))
+    exact (hSpanAdd c _ _ (h i (Finset.mem_insert_self i t))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))).1
 
 theorem weight_eval_of_bounded (y : η → WittVector p S) {γ ι : Type} (c : γ → WittVector p S)
@@ -125,8 +128,8 @@ theorem weight_eval_of_bounded (y : η → WittVector p S) {γ ι : Type} (c : �
     (hx : ∀ i, PeriodRepresentation.WittWeightBound p K n y 1 (x i)) (a : Polynomial (MvPolynomial (γ ⊕ ι) ℤ)) {g : ℕ}
     (ha : UnivariateCoefficientBound g a) {Θ : WittVector p S} {e : ℕ} (hΘ : PeriodRepresentation.WittWeightBound p K n y e Θ) :
     PeriodRepresentation.WittWeightBound p K n y ((g + g * e : ℕ) : ℝ) (evalCoeffPoly c x Θ a) := by
-  obtain ⟨-, -, -, -, hint, -, hSpanOne, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
-  have hPowMem21 : ∀ k : ℕ, PeriodRepresentation.WittWeightBound p K n y ((e * k : ℕ) : ℝ) (Θ ^ k) := by
+  obtain ⟨-, -, -, -, hint, -, hSpanMul, -⟩ := PeriodRepresentation.weighted_span_laws p K n η S y
+  have hPowMem : ∀ k : ℕ, PeriodRepresentation.WittWeightBound p K n y ((e * k : ℕ) : ℝ) (Θ ^ k) := by
     intro k
     induction k with
     | zero =>
@@ -135,7 +138,7 @@ theorem weight_eval_of_bounded (y : η → WittVector p S) {γ ι : Type} (c : �
       rw [pow_zero, Nat.mul_zero, Nat.cast_zero]
       exact h
     | succ k ih =>
-      have h := hSpanOne _ _ _ _ ih hΘ
+      have h := hSpanMul _ _ _ _ ih hΘ
       rw [← Nat.mul_succ, ← pow_succ] at h
       exact h
   have h2 : evalCoeffPoly c x Θ a = ∑ k ∈ Finset.range (a.natDegree + 1),
@@ -144,7 +147,7 @@ theorem weight_eval_of_bounded (y : η → WittVector p S) {γ ι : Type} (c : �
   rw [h2]
   refine weight_sum_le y _ _ fun k hk => ?_
   have hk' : k ≤ g := (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)).trans ha.1
-  have h3 := hSpanOne _ _ _ _ (weight_eval_bounded y c x hc hx _ (ha.2 k).1) (hPowMem21 k)
+  have h3 := hSpanMul _ _ _ _ (weight_eval_bounded y c x hc hx _ (ha.2 k).1) (hPowMem k)
   refine weighted_span_bound_mono2 h3 ?_
   exact Nat.add_le_add_left (by rw [Nat.mul_comm g e]; exact Nat.mul_le_mul_left e hk') g
 

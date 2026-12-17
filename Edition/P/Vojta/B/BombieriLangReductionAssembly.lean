@@ -1,6 +1,8 @@
 /- Reading edition
 Combines specialization obstructions, divisorial regularity, valuation covers and model
 refinement to derive the stated Bombieri–Lang conclusion from the supplied hypotheses.
+Warning: `hGroupAux` is the height-one reduction, with no group involved. `hCombinedBounds`
+carries two meanings here, the divisorial regularity reduction and divisorial regularity itself.
 -/
 
 module

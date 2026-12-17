@@ -1,6 +1,8 @@
 /- Reading edition
-Shows that a ℚ-derivation vanishing on a set vanishes on its subfield closure and uses
-this to extend a scaled embedding by finitely many ambient elements.
+Shows that a ℚ-derivation vanishing on a set vanishes on its subfield closure. It then
+extends an embedding to a larger field containing the small height elements and
+finitely many given ambient elements, where a derivation vanishing on the old field
+and on those elements vanishes everywhere.
 -/
 
 module
@@ -48,7 +50,7 @@ theorem rational_extension_reduction_holds : RationalExtensionReduction := by
     hY _ (Or.inr (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ t))))
   let g : τ → X'.K := fun t => e.symm ⟨y t, hyr t⟩
   have hg : ∀ t, X'.ι (g t) = y t := fun t => RingHom.rangeRestrictFieldEquiv_apply_symm_apply _ _
-  refine ⟨X', j, g, hj, hg, fun u hu hDeriv => Derivation.ext fun z => ?_⟩
+  refine ⟨X', j, g, hj, hg, fun u hu hDerivVanishesOnY => Derivation.ext fun z => ?_⟩
   rw [Derivation.zero_apply]
   have hT : ∀ w ∈ X'.ι ⁻¹' ({x | 𝒮.𝔸.SmallHeight x} ∪ (Y : Set 𝒮.𝔸.L)), u w = 0 := by
     intro w hw
@@ -64,7 +66,7 @@ theorem rational_extension_reduction_holds : RationalExtensionReduction := by
     · rw [← X'.ι.injective ((hj x).trans hx)]
       exact hu x
     · rw [← X'.ι.injective ((hg t).trans ht)]
-      exact hDeriv t
+      exact hDerivVanishesOnY t
   have hle : Subfield.closure ({x | 𝒮.𝔸.SmallHeight x} ∪ (Y : Set 𝒮.𝔸.L)) ≤
       (Subfield.closure (X'.ι ⁻¹' ({x | 𝒮.𝔸.SmallHeight x} ∪ (Y : Set 𝒮.𝔸.L)))).map X'.ι := by
     rw [Subfield.closure_le]

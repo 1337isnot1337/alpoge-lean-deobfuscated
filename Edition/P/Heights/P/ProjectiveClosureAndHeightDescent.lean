@@ -1,7 +1,7 @@
 /- Reading edition
-Defines homogeneous evaluation spaces and twisted coordinates, then formulates determinant
+Defines homogeneous evaluation spaces and twisted coordinates, then states determinant
 estimates, torsion criteria and descent bounds for projective coordinates of small
-generators.
+generators. These are statement definitions only. The proofs live in later modules.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds

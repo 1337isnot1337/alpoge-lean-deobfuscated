@@ -89,49 +89,49 @@ theorem bounded_factorization_of_root_bound : GeneratorFactorizationReduction :=
       rw [Polynomial.aeval_def, ← Polynomial.eval_map]
       exact (Polynomial.mem_roots hp0).1 hb
   have hANe : aeval c A ≠ 0 := by rw [← hAB]; exact mul_ne_zero hBNe hPNe
-  obtain ⟨hBoundedIter, evalAlg, hPAux8, dA, lA, hLevelA, levelA⟩ := key A hA hANe
-  obtain ⟨pB, branchEvalMap, uniformization_input, hMAux, hBoundAux, hLevelB, stageGrowth⟩ := key B hB hBNe
+  obtain ⟨pA, hEvalA, hPAux8, dA, hLeadA, hLevelA, levelA⟩ := key A hA hANe
+  obtain ⟨pB, hEvalB, uniformization_input, hMAux, hLeadB, hLevelB, hRootsB⟩ := key B hB hBNe
   set x := c none
-  set R := hBoundedIter.roots.toFinset ∪ pB.roots.toFinset
+  set R := pA.roots.toFinset ∪ pB.roots.toFinset
   have hSubNe : ∀ b ∈ R, x - b ≠ 0 := by
     intro b hb h
     rw [sub_eq_zero] at h
     rcases Finset.mem_union.1 hb with hb | hb
     · have hRoot5 := (Polynomial.mem_roots hPAux8).1 (Multiset.mem_toFinset.1 hb)
-      rw [Polynomial.IsRoot.def, ← h, evalAlg] at hRoot5
+      rw [Polynomial.IsRoot.def, ← h, hEvalA] at hRoot5
       exact hANe hRoot5
     · have hRoot5 := (Polynomial.mem_roots uniformization_input).1 (Multiset.mem_toFinset.1 hb)
-      rw [Polynomial.IsRoot.def, ← h, branchEvalMap] at hRoot5
+      rw [Polynomial.IsRoot.def, ← h, hEvalB] at hRoot5
       exact hBNe hRoot5
   have hRootCount : ∀ p : Polynomial E.K, p.natDegree ≤ G g → ∀ b, p.roots.count b ≤ G g := fun p hp b =>
     (Multiset.count_le_card _ _).trans ((Polynomial.card_roots' _).trans hp)
   have hcard : ∀ p : Polynomial E.K, p.natDegree ≤ G g → p.roots.toFinset.card ≤ G g := fun p hp =>
     (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans hp)
-  refine ⟨hBoundedIter.leadingCoeff * pB.leadingCoeff⁻¹, R, fun b => (hBoundedIter.roots.count b : ℤ) - pB.roots.count b, ?_,
+  refine ⟨pA.leadingCoeff * pB.leadingCoeff⁻¹, R, fun b => (pA.roots.count b : ℤ) - pB.roots.count b, ?_,
     ⟨?_, fun b hb => ?_⟩, ?_, ?_, fun b hb => ⟨?_, ?_⟩⟩
   · have hf' : f = aeval c A / aeval c B := eq_div_of_mul_eq hBNe (by rw [mul_comm]; exact hAB)
-    rw [hf', ← evalAlg, ← branchEvalMap, eval_eq_prod_over_root_superset hBoundedIter x R Finset.subset_union_left,
-      eval_eq_prod_over_root_superset pB x R Finset.subset_union_right, mul_div_mul_comm, div_eq_mul_inv hBoundedIter.leadingCoeff,
+    rw [hf', ← hEvalA, ← hEvalB, eval_eq_prod_over_root_superset pA x R Finset.subset_union_left,
+      eval_eq_prod_over_root_superset pB x R Finset.subset_union_right, mul_div_mul_comm, div_eq_mul_inv pA.leadingCoeff,
       ← Finset.prod_div_distrib]
     congr 1
     refine Finset.prod_congr rfl fun b hb => ?_
     rw [zpow_sub₀ (hSubNe b hb), zpow_natCast, zpow_natCast]
-  · calc R.card ≤ hBoundedIter.roots.toFinset.card + pB.roots.toFinset.card := Finset.card_union_le _ _
-      _ ≤ G g + G g := add_le_add (hcard hBoundedIter dA) (hcard pB hMAux)
+  · calc R.card ≤ pA.roots.toFinset.card + pB.roots.toFinset.card := Finset.card_union_le _ _
+      _ ≤ G g + G g := add_le_add (hcard pA dA) (hcard pB hMAux)
       _ ≤ G' g := hL.le (hG.val_add_le (i := 1) le_rfl le_rfl) (by norm_num)
   · have hBound : AlgOfSize2 (G (G (G g))) E.y b := by
       rcases Finset.mem_union.1 hb with hb | hb
       · exact (levelA b (Multiset.mem_toFinset.1 hb)).1
-      · exact (stageGrowth b (Multiset.mem_toFinset.1 hb)).1
+      · exact (hRootsB b (Multiset.mem_toFinset.1 hb)).1
     exact algOfSize_mono10 (hL.le (i := 3) le_rfl (by norm_num)) hBound
-  · have hinv := (hLevel E _ _ _ hBoundAux hBoundAux).2.2.2.1
-    have hlead := algOfSize_mono10 (hG.lowerTail _).le lA
+  · have hinv := (hLevel E _ _ _ hLeadB hLeadB).2.2.2.1
+    have hlead := algOfSize_mono10 (hG.lowerTail _).le hLeadA
     exact algOfSize_mono10 (hL.le (i := 4) le_rfl (by norm_num)) (hLevel E _ _ _ hlead hinv).2.1
   · exact isAlgebraic_algebraMap (⟨_, mul_mem hLevelA (inv_mem hLevelB)⟩ : L)
   · rcases Finset.mem_union.1 hb with hb | hb
     · exact (levelA b (Multiset.mem_toFinset.1 hb)).2
-    · exact (stageGrowth b (Multiset.mem_toFinset.1 hb)).2
-  · have h1 := hRootCount hBoundedIter dA b
+    · exact (hRootsB b (Multiset.mem_toFinset.1 hb)).2
+  · have h1 := hRootCount pA dA b
     have h2 := hRootCount pB hMAux b
     have h3 : G g ≤ G' g := hL.le (i := 1) le_rfl (by norm_num)
     simp only

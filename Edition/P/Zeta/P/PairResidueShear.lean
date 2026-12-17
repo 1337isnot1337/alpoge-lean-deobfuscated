@@ -1,7 +1,7 @@
 /- Reading edition
 Constructs joint residues approximating two conjugated lifts simultaneously, and shows
-that shearing the first by ±1 times the second preserves the approximation with error δ +
-2ε.
+that shearing the first by ±1 times the second preserves the approximation. The new
+error is δ + 2ε, where δ bounds how often the sheared lift differs from the exact shear.
 -/
 
 module
@@ -92,9 +92,9 @@ theorem nearResidues_shear {P : Nat.Primes} (hP : P ∈ w.SubFamily) {n : ℕ} {
         by_contra hn
         simp only [Set.mem_union, Set.mem_setOf_eq, not_or, not_not] at hn
         apply ho
-        obtain ⟨⟨e0, e1⟩, hPairCondition⟩ := hn
+        obtain ⟨⟨e0, e1⟩, hShearEq⟩ := hn
         simp only [shearResidues, if_true]
-        rw [e0, e1, hPairCondition, smul_add, smul_mul', hTauFixesS, map_add, w.primePowerReduction_mul hP]
+        rw [e0, e1, hShearEq, smul_add, smul_mul', hTauFixesS, map_add, w.primePowerReduction_mul hP]
       calc prob (fun o => shearResidues (w.evalOrZero P n s) E (0, τ') o ≠ w.evalOrZero P n (τ' • V' o))
           ≤ pairConsistencyIndicator.real (({o | E (0, τ') o ≠ w.evalOrZero P n (τ' • V o)} ∪
               {o | E (1, τ') o ≠ w.evalOrZero P n (τ' • W o)}) ∪ {o | V' o ≠ V o + s * W o}) :=
@@ -105,9 +105,9 @@ theorem nearResidues_shear {P : Nat.Primes} (hP : P ∈ w.SubFamily) {n : ℕ} {
         _ = δ + 2 * ε := by ring
     · have h1 := hpr 1 τ'
       simp only [Matrix.cons_val_one, Matrix.head_cons] at h1 ⊢
-      have hActionFixesE : ∀ o, shearResidues (w.evalOrZero P n s) E (1, τ') o = E (1, τ') o := fun o => by
+      have hShearFixesSecond : ∀ o, shearResidues (w.evalOrZero P n s) E (1, τ') o = E (1, τ') o := fun o => by
         simp only [shearResidues, if_neg (one_ne_zero : (1 : Fin 2) ≠ 0)]
-      simp only [hActionFixesE]
+      simp only [hShearFixesSecond]
       linarith
 
 end ZetaTheory.RealizationSystem.PairResidueShear

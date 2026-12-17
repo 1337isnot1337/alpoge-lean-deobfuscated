@@ -70,7 +70,7 @@ theorem box_approx_of_reduction_le (hT : PrimePowerApproximation.isAdmissible2 s
     (hQ : ∀ α, (q α : ℝ) ≤ τ' * Q α) (hLogQBound7 : ∀ α, Real.log (Q α) ≤ sc.T ^ (1 / 1000 : ℝ))
     {ξ : StructuralData w (∀ α, ZMod (Q α))} {y : StructuralData w (∀ α, ZMod (q α))} (θ : ℝ≥0) (hθ : (θ : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ))
     {δ ε : ℝ} (hle : Le liftAdd ξ (StructuralData.addFamily (StructuralData.stack fun _ : σ => StructuralData.scaledPartitionFamily θ) y) δ)
-    {o : ℝ} (ho : o ≤ sc.T ^ (-(1 / 2 : ℝ))) (hAdmissible23 : TransferCertificate.HasUniformPathApproximation ξ sc.G sc.G o) (hyR : TransferCertificate.HasUniformPathApproximation y sc.G sc.G o)
+    {o : ℝ} (ho : o ≤ sc.T ^ (-(1 / 2 : ℝ))) (hUniformPathXi : TransferCertificate.HasUniformPathApproximation ξ sc.G sc.G o) (hyR : TransferCertificate.HasUniformPathApproximation y sc.G sc.G o)
     {xiPrime2 yp : ∀ P : Nat.Primes, (SampleDomain → σ → ZMod ((P : ℕ) ^ sc.n)) → (w.core P).W'.M.F}
     (hXiPrimeEqv : ∀ P, Eqv (xiPrime2 P)) (hYPrimeEqv : ∀ P, Eqv (yp P)) (hξ : HasPrimewiseApproximation sc τ' ξ xiPrime2 ε) (hy : HasPrimewiseApproximation sc τ' y yp ε) :
     sc.ω.ForMostGoodPrimes (2 * ε + PrimePowerApproximation.lowDigitSum sc 1) fun P => ApproxLe (δ + 4 * ε + 4 * o + PrimePowerApproximation.lowDigitSum sc 1) (xiPrime2 P)
@@ -79,13 +79,13 @@ theorem box_approx_of_reduction_le (hT : PrimePowerApproximation.isAdmissible2 s
   have he : PrimePowerApproximation.lowDigitSum sc 1 = sc.T ^ (-((1 / 3 : ℝ) ^ 1)) := rfl
   obtain ⟨Z₀, hZeroSpec, -⟩ := exists_nondegenerate_indep (∀ α, ZMod (Q α)) (Z := fun _ : SampleDomain => (0 : ℕ)) ⟨∅, by intro x y _; rfl⟩
   have hONonneg : 0 ≤ o := by
-    obtain ⟨z, -, hz⟩ := hAdmissible23 Z₀ hZeroSpec
+    obtain ⟨z, -, hz⟩ := hUniformPathXi Z₀ hZeroSpec
     exact dist_nonneg.trans hz
   have hBound := error_le_neg_third_rpow hT.1 ho
   have hHundredLeT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hM := PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω
     (CompatSwap.compat_uniform_in_inputs hXiPrimeEqv hξ) (CompatSwap.compat_uniform_in_inputs hYPrimeEqv hy))
-    (PartitionPath.reduce_filtration_mix_rows_error_bound hT hCardSigmaBound hlq θ hθ ho hAdmissible23 hyR)
+    (PartitionPath.reduce_filtration_mix_rows_error_bound hT hCardSigmaBound hlq θ hθ ho hUniformPathXi hyR)
   refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω hM ?_ ?_
   · rw [he]
     have : (0 : ℝ) ≤ 124 / sc.T := by positivity
@@ -120,7 +120,7 @@ theorem box_approx_of_reduction_le (hT : PrimePowerApproximation.isAdmissible2 s
     exact_mod_cast h1
   have hqLeQNat : ∀ α, q α ≤ Q α := fun α => by exact_mod_cast hSmallQLeLargeQ α
   have : NeZero m := ⟨by rw [hmDef]; exact pow_ne_zero _ P.2.ne_zero⟩
-  obtain ⟨A, X, iteratedExpBound, auxVars, T, hAX, hE, hEA, hDetermined, hES, hMulTZeroEqHalf, hNondegYT, hProb, hJoint6⟩ :=
+  obtain ⟨A, X, leftDigits, rightDigits, T, hAX, hE, hEA, hDetermined, hES, hMulTZeroEqHalf, hNondegYT, hProb, hJoint6⟩ :=
     PartitionPath.exists_coupled_mod_quotient_vars (Q := Q) m hmLeq hqLeQNat
   have hA : Uniform2 A := nondegenerate_fst_of_pair hAX
   have hX : Uniform2 X := nondegenerate_snd_of_pair hAX
@@ -131,8 +131,8 @@ theorem box_approx_of_reduction_le (hT : PrimePowerApproximation.isAdmissible2 s
   refine NondegeneratePair.approxLe_of_equivariant_witness (hXiPrimeEqv P) (PartitionPath.eqv_scaled_partition_box_add θ (hYPrimeEqv P)) hE ?_
   rw [PartitionPath.dist_core_shift_mixRows_eq hKP (w.core P) hE hMulTZeroEqHalf hNondegYT (hXiPrimeEqv P) (hYPrimeEqv P) θ]
   have d1 := g1 _ hA' _ (NondegeneratePair.nondegenerate_pair_add_left hE) fun α => (hES α).trans (by linarith [hRatioSmallQ α, hRatioSmall α, hwr α])
-  have d2 := g1 A hA iteratedExpBound (nondegenerate_fst_of_pair hE) fun α => (hEA α).trans (by linarith [hRatioSmallQ α, hRatioSmall α])
-  have d3 := g2 X hX auxVars (nondegenerate_snd_of_pair hE) fun α => (hDetermined α).trans (by linarith [hRatioSmall α])
+  have d2 := g1 A hA leftDigits (nondegenerate_fst_of_pair hE) fun α => (hEA α).trans (by linarith [hRatioSmallQ α, hRatioSmall α])
+  have d3 := g2 X hX rightDigits (nondegenerate_snd_of_pair hE) fun α => (hDetermined α).trans (by linarith [hRatioSmall α])
   have hDistChain := (PartitionPath.dist_mixRows_coupled_quotient_le (w.A.res P) hKP hX hNondegYT hProb hJoint6 hmLeq θ).trans
     (PartitionPath.scaled_sum_approxError_le_inv_T hT hCardSigmaBound hlq (fun α => (hRatioSmall α).trans (by linarith)) θ hθ)
   obtain ⟨r1, r2⟩ := rr A X hAX
@@ -141,14 +141,14 @@ theorem box_approx_of_reduction_le (hT : PrimePowerApproximation.isAdmissible2 s
       (StructuralData.addFamily (StructuralData.stack fun _ : σ => StructuralData.scaledPartitionFamily θ) y).Y X))
       (w.A.restrictValue P (ξ.Y A ⊞₂ (StructuralData.addFamily (StructuralData.stack fun _ : σ => StructuralData.scaledPartitionFamily θ) y).Y X)) ≤ δ :=
     (w.reduceFiltration_dist_le P _ _).trans (by rw [dist_comm]; exact hLeApply)
-  set pairedSum := mixRows (w.A.res P) (fun α => pair2 (fun o => auxVars o α) (fun o => T o α)) (fun _ => θ)
+  set pairedSum := mixRows (w.A.res P) (fun α => pair2 (fun o => rightDigits o α) (fun o => T o α)) (fun _ => θ)
   set baseSum := mixRows (w.A.res P) (fun α o => X o α) (fun _ => θ)
   set a' := w.A.restrictValue P (ξ.Y fun o => liftAdd (A o) (X o))
   set a := w.A.restrictValue P (ξ.Y A)
   set b := w.A.restrictValue P (y.Y X)
-  set i' := (w.core P).shiftIncrement (xiPrime2 P fun o => iteratedExpBound o + auxVars o)
-  set i := (w.core P).shiftIncrement (xiPrime2 P iteratedExpBound)
-  set j := (w.core P).shiftIncrement (yp P auxVars)
+  set i' := (w.core P).shiftIncrement (xiPrime2 P fun o => leftDigits o + rightDigits o)
+  set i := (w.core P).shiftIncrement (xiPrime2 P leftDigits)
+  set j := (w.core P).shiftIncrement (yp P rightDigits)
   have u1 := MetricCone.dist_box_eq_of_compatible i' (pairedSum ⊞₂ j) a' (baseSum ⊞₂ b)
   have hDistBox := MetricCone.dist_box_eq_of_compatible a (baseSum ⊞₂ b) i (pairedSum ⊞₂ j)
   have hDistBoxAlt := MetricCone.dist_box_eq_of_compatible pairedSum j baseSum b

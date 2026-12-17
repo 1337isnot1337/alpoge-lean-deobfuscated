@@ -50,16 +50,16 @@ def AbelianVarietyOfProjectiveGroup : Prop := ∀ (k : GroundField) [NumberField
         (∀ b, b ∈ valClosure x (θ '' (up A '' S))) → ∀ O : A.toOver.left.Opens, Nonempty O → ∃ P ∈ S, IsDefinedOn P O
 def DomainThetaEmbeddingExists : Prop := ForAllProjectiveHeightData fun _ _ _ x _ => ∀ e, ∃ (g : ℕ) (Λ : AddSubgroup (Fin g → ℂ)) (u H ϑ : _), FaithfulThetaEmbedding e Λ u H ϑ x
 def TensorProductThetaEmbedding : Prop := ForAllFaithfulThetaEmbeddings fun {g _ G} _ _ e Λ u _ _ y => ForAllFaithfulThetaEmbeddings fun {g' _ G'} _ _ e' Λ' u' _ _ y' => e' = e →
-  ∃ (Λ₂ : AddSubgroup (Fin (g + g') → ℂ)) (hMaxAtTriple : AddSubgroup (_ × (G × G'))) (H₂ : _), Base Λ₂ hMaxAtTriple ∧
-    (Scheme2 e Λ₂ hMaxAtTriple H₂ fun p => toTensor2 (y p.1) (y' p.2)) ∧ ∀ z z', (Fin.append z z' ∈ Λ₂ ↔ z ∈ Λ ∧ z' ∈ Λ') ∧
-      ∀ p, (Fin.append z z', p) ∈ hMaxAtTriple ↔ (z, p.1) ∈ u ∧ (z', p.2) ∈ u'
+  ∃ (Λ₂ : AddSubgroup (Fin (g + g') → ℂ)) (tensorSubgroup : AddSubgroup (_ × (G × G'))) (H₂ : _), Base Λ₂ tensorSubgroup ∧
+    (Scheme2 e Λ₂ tensorSubgroup H₂ fun p => toTensor2 (y p.1) (y' p.2)) ∧ ∀ z z', (Fin.append z z' ∈ Λ₂ ↔ z ∈ Λ ∧ z' ∈ Λ') ∧
+      ∀ p, (Fin.append z z', p) ∈ tensorSubgroup ↔ (z, p.1) ∈ u ∧ (z', p.2) ∈ u'
 def ThetaPullbackAndHeightAdditivity : Prop := (ForAllFaithfulThetaEmbeddings fun {_ _ G} _ _ e Λ u _ _ _ => ForAllFaithfulThetaEmbeddings fun {_ _ G'} _ _ e' Λ' u' H' _ y' => e' = e → ∀ N : Matrix _ _ ℂ,
     (∀ l ∈ Λ, N *ᵥ l ∈ Λ') → ∃ f : G →+ G', (∀ z a, (z, a) ∈ u → (N *ᵥ z, f a) ∈ u') ∧ Scheme2 e Λ u (Nᴴ * H' * N) (y' ∘ f)) ∧
   ForAllLatticeBases fun {_ G} _ e Λ u => ∀ (I I' : Type) [Fintype I] [Fintype I'] H H' (y : G → I → Q) (y' : G → I' → Q), Scheme2 e Λ u H y →
     Scheme2 e Λ u H' y' → (Scheme2 e Λ u (H + H') fun a => toTensor2 (y a) (y' a)) ∧ (H = H' → canonicalHeight3 (ht ∘ y) = canonicalHeight3 (ht ∘ y')) ∧
       ∀ a, canonicalHeight3 (ht ∘ fun a => toTensor2 (y a) (y' a)) a = canonicalHeight3 (ht ∘ y) a + canonicalHeight3 (ht ∘ y') a
-def TwistedTorsionPeriodLift : Prop := ForAllFaithfulThetaEmbeddings fun {g _ G} _ _ e Λ u _ _ x => ∀ L (s : Q ≃+* Q) g' (Λ' : AddSubgroup (Fin g' → ℂ)) u' H' thetaPrime4 (Γ : AddSubgroup G),
-  ProjectiveAdditionLaw x L → (FaithfulThetaEmbedding e Λ' u' H' thetaPrime4 fun a => s ∘ x a) → (∀ b, b ∈ valClosure x Γ) → TrivialTwistedTorsionFiber x s Γ → ∃ N : Matrix (Fin g') (Fin g) ℂ,
+def TwistedTorsionPeriodLift : Prop := ForAllFaithfulThetaEmbeddings fun {g _ G} _ _ e Λ u _ _ x => ∀ L (s : Q ≃+* Q) g' (Λ' : AddSubgroup (Fin g' → ℂ)) u' H' thetaPrime (Γ : AddSubgroup G),
+  ProjectiveAdditionLaw x L → (FaithfulThetaEmbedding e Λ' u' H' thetaPrime fun a => s ∘ x a) → (∀ b, b ∈ valClosure x Γ) → TrivialTwistedTorsionFiber x s Γ → ∃ N : Matrix (Fin g') (Fin g) ℂ,
     (∀ l ∈ Λ, N *ᵥ l ∈ Λ') ∧ ∀ z, ∀ a ∈ Γ, (z, a) ∈ u → (N *ᵥ z, a) ∈ u'
 def FormEqualityOfHeightsOnDenseSubgroup : Prop := ForAllFaithfulThetaEmbeddings fun {_ _ G} _ _ e Λ u H _ x => ∀ W ρ (I' : Type) [Fintype I'] H' (z : G → I' → Q) (Γ : AddSubgroup G),
   CompatiblePeriodCoordinates Λ u H W ρ → Scheme2 e Λ u H' z → (∀ b, b ∈ valClosure x Γ) → CompatibleSystem Λ u Γ → {a ∈ Γ | canonicalHeight3 (ht ∘ x) a = 0}.Finite →

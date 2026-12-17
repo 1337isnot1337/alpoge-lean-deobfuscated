@@ -1,7 +1,8 @@
 /- Reading edition
 Constructs a compatible chart by specializing parameters, inverting the denominator and
 adjoining a polynomial root, with uniform degree bounds for the resulting multiplication
-table.
+table. The name doubleLowerThreshold is the archive spelling for the adjoined root
+itself, not for a threshold.
 -/
 
 module
@@ -182,10 +183,10 @@ variable [Fintype Φ] [Fintype B] {I : Ideal (MvPolynomial γ ℤ)} (hModelRel :
 include hModelRel hc
 
 theorem hJacRoot : gen c 𝓜 (𝓜.twistedBlock 𝓜.root) * ∏ i, gen c 𝓜 (𝓜.inv (𝓜.fr 𝓜.root i)) = 1 := by
-  obtain ⟨-, hinv, hMemSpec, hph, -⟩ := published_result c 𝓜 hModelRel hc
+  obtain ⟨-, hinv, hGenFrRootEq, hph, -⟩ := published_result c 𝓜 hModelRel hc
   rw [hph, ← Finset.prod_mul_distrib]
   refine Finset.prod_eq_one fun i _ => ?_
-  rw [← hMemSpec i, hinv]
+  rw [← hGenFrRootEq i, hinv]
 
 theorem jacStep (β : B) (hβ : β ≠ 𝓜.root) :
     gen c 𝓜 (𝓜.twistedBlock β) * (∏ i, gen c 𝓜 (𝓜.inv (𝓜.fr β i))) * gen c 𝓜 (𝓜.u' β) =

@@ -1,6 +1,8 @@
 /- Reading edition
 Combines kernel, height and factor bounds to obtain parameter relations from level two,
-monic generators at level three and point models above level four.
+monic generators at level three and point models above level four. The structure field
+name additionLawsExistIff is the archive spelling. The field holds the growth iteration
+properties, not addition laws and not an equivalence.
 -/
 
 import P.Vojta.P.ProjectiveLevelBoundAssembly

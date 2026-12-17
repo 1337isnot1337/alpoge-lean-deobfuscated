@@ -1,6 +1,8 @@
 /- Reading edition
 Packages the many previously proved component statements into the single ingredient bundle
 used by the main argument, by listing each proved result as a field.
+Warning: `slope_one_ingredients` states no slope. It is the assembled
+`AuxiliaryParameterEstimates` bundle.
 -/
 
 import P.Vojta.I.IngredientBundleAndMainExplicitBounds
