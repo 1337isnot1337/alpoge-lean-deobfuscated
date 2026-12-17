@@ -15,7 +15,7 @@ namespace ArithBounds.Symmetrization
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 
 theorem exists_indep_mod_approx (hV : CouplingLaws) : ExistsIndepModApprox := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hVAux2, -⟩ := hV
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hVAuxLaw, -⟩ := hV
   intro σ _ _ q _ V I I' E₀ p hVAux hSeparation hEZero
   obtain ⟨⟨J, hBound⟩, -⟩ := hEZero.1
   obtain ⟨g, K, hK, hex⟩ := PrimeCoordinates.exists_involutive_swap_disjoint (J \ I') (I ∪ I')
@@ -24,7 +24,7 @@ theorem exists_indep_mod_approx (hV : CouplingLaws) : ExistsIndepModApprox := by
   have hfix : renameFamily g V = V := funext fun α =>
     PrimeCoordinates.Renaming.rename_eq_of_disjoint (PrimeCoordinates.isInvolutiveSwap.renaming hex).1
       (Finset.disjoint_union_left.2 ⟨Finset.sdiff_disjoint, hKDisjointOther⟩) (hVAux α)
-  have hRenamedEvent := hVAux2 q V E₀ p hEZero (fun α => ⟨I', hVAux α⟩) g
+  have hRenamedEvent := hVAuxLaw q V E₀ p hEZero (fun α => ⟨I', hVAux α⟩) g
   rw [hfix] at hRenamedEvent
   refine ⟨fun α => rename2 g (E₀ α), hRenamedEvent, ?_⟩
   have hJ' : DependsOn (fun ω α => E₀ α ω) ((J ∩ I' ∪ J \ I' : Finset CoordSlot) : Set CoordSlot) := by
@@ -38,9 +38,9 @@ theorem exists_indep_mod_approx (hV : CouplingLaws) : ExistsIndepModApprox := by
     ⟨hSeparation.symm.mono_left Finset.inter_subset_right, hKI⟩
 
 theorem near_indep_of_approx (hW : HeightPrimeLaws) : NearIndepOfApprox := by
-  obtain ⟨-, -, -, -, -, -, -, hClosure14, hAnd, -⟩ := hW
+  obtain ⟨-, -, -, -, -, -, -, hClosure, hAnd, -⟩ := hW
   intro A d n S σ _ _ I F g y e p m m' hS hF
-  refine hClosure14 S (m + m') (m + m') _ _ (hAnd S m m' _ _ hS hF) le_rfl ?_
+  refine hClosure S (m + m') (m + m') _ _ (hAnd S m m' _ _ hS hF) le_rfl ?_
   rintro P - ⟨hSP, E, hE, hind⟩
   obtain ⟨w, hw, hd⟩ := hSP E hE
   refine ⟨σ → ZMod ((P : ℕ) ^ n), fun ω α => rename2 g⁻¹ (E α) ω, g⁻¹ • w, hind, fun h hh => ?_, ?_⟩
@@ -56,9 +56,9 @@ theorem near_indep_of_approx (hW : HeightPrimeLaws) : NearIndepOfApprox := by
     exact hd
 
 theorem near_fixed_mono (hW : HeightPrimeLaws) : NearFixedMono := by
-  obtain ⟨-, -, -, -, -, -, -, hClosure14, -⟩ := hW
+  obtain ⟨-, -, -, -, -, -, -, hClosure, -⟩ := hW
   intro A d n S σ _ _ F y e p m e' p' m' hS he hp hm
-  refine hClosure14 S m m' _ _ hS hm fun P _ hq E hE => ?_
+  refine hClosure S m m' _ _ hS hm fun P _ hq E hE => ?_
   obtain ⟨w, hw, hd⟩ := hq E ⟨hE.1, hE.2.trans hp⟩
   exact ⟨w, hw, hd.trans he⟩
 

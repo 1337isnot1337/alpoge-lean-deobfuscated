@@ -1,7 +1,11 @@
 /- Reading edition
 Formulates a quantitative descent step for polynomial systems over number fields. Either
-the solution is exceptional or a smaller system with bounded constant heights exists, and
-this step is derived from iterated growth lifts.
+a small polynomial relation holds or a smaller system with bounded constant heights
+exists. A separate statement formulates how the step would follow from an iterated
+growth lift, rank reduction, and a reduction trichotomy, and the final theorem combines
+that with a single-lift descent to reach the exception bound. The binder
+`additionLawsExistIff` is a growth closure properties bundle, not an iff about
+addition laws.
 -/
 
 import P.ExplicitBounds.E.EffectiveGrowthAndHeightReductionChain

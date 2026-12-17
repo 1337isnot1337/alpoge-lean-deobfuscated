@@ -1,6 +1,9 @@
 /- Reading edition
-Shows that the core map commutes with individual signed digit corrections and their
-reverse iteration when the associated coordinate maps are local.
+For `c : Core W`, shows that `c.shiftIncrement` transports scaled signed-digit
+addition from the `c.W'` model to `W`, provided `B.Is G` and `Loc G`. The same
+transport holds for `contractChain` over a family of expansions indexed by
+`Fin (r + 1)` when each expansion satisfies the corresponding `Is` and `Loc`
+hypotheses.
 -/
 
 module

@@ -1,7 +1,14 @@
 /- Reading edition
-Relates affine height to logarithmic height divided by the field degree and bounds heights
-of products. Concludes that x has height at most that of the coordinatewise product a·x
-plus n times that of a.
+Warning: despite the names affine_height_eq_log_height_div,
+affine_height_coordwise_mul_bound, and AffineHeightScalingStatement, the height
+proved about here is absoluteLogProjectiveHeight. For nonzero x,
+absoluteLogProjectiveHeight x = Height.logHeight x / (Module.finrank ℚ K : ℝ).
+The module also bounds Height.logHeight of a finite product by the sum of the
+factors' Height.logHeight values. When every coordinate of a is nonzero, it
+proves 0 ≤ absoluteLogProjectiveHeight a and
+absoluteLogProjectiveHeight x ≤
+  absoluteLogProjectiveHeight (fun i => a i * x i) +
+    n * absoluteLogProjectiveHeight a.
 -/
 
 module

@@ -1,6 +1,8 @@
 /- Reading edition
-Combines derivation basis expansion with a lifted algebraic size bound for determinants of
-matrices with bounded entries and dimension.
+Expands derivations in a dual basis to build a determinant that is nonzero, has
+algebraic size bounded by the lifted growth function, and relates the two log Jacobian
+determinants. GaussianRayAgreement and Size2.BoxEstimates are shared input packages.
+Main7 and Main9 carry archive suffixes.
 -/
 
 module
@@ -30,7 +32,7 @@ private theorem alg_of_size_det_of_lift {G G' : ℕ → ℕ} (hG : Lift G G') (h
   exact alg_of_size_mono2 hle h
 
 theorem determinant_bound_of_basis_expansion : JacobianComparisonStep := by
-  intro hInput G G' hG hL X b r g t D v hX hXb hD hDf hvProp hvt
+  intro hInput G G' hG hL X b r g t D v hX hXb hD hDf hvInputs hvt
   classical
   have hXD : LogJacobianBounds.IsDualDerivationFamily X.κ X.D X.T := ⟨fun i x hx => X.vertical i x hx, X.dual⟩
   have hDerivKill : ∀ d : Derivation ℚ X.K X.K, (∀ x ∈ X.κ, d x = 0) →
@@ -42,7 +44,7 @@ theorem determinant_bound_of_basis_expansion : JacobianComparisonStep := by
   let w : Fin b ⊕ Fin r → Derivation ℚ X.K X.K := Sum.elim D v
   have hwVanish : ∀ c, ∀ x ∈ X.κ, w c x = 0 := by
     rintro (a | m) x hx
-    exacts [hD.1 a x hx, hvProp.1 m x hx]
+    exacts [hD.1 a x hx, hvInputs.1 m x hx]
   have hw : ∀ c y, w c y = ∑ j, w c (X.T j) * X.D j y := fun c y => hDerivKill (w c) (hwVanish c) y
   let e : Fin b ⊕ Fin r ≃ Fin X.s := finSumFinEquiv.trans (finCongr hXb)
   let N : Matrix (Fin b ⊕ Fin r) (Fin b ⊕ Fin r) X.K := of fun c c' => w c (X.T (e c'))
@@ -68,7 +70,7 @@ theorem determinant_bound_of_basis_expansion : JacobianComparisonStep := by
       have h := hsum (t a)
       simpa [Fintype.sum_sum_type, w, hD.2, hvt] using h
     have hr : ∀ m, y (Sum.inr m) = 0 := by
-      refine Fintype.linearIndependent_iff.mp hvProp.2.1 (fun m => y (Sum.inr m)) ?_
+      refine Fintype.linearIndependent_iff.mp hvInputs.2.1 (fun m => y (Sum.inr m)) ?_
       ext x
       have h := hsum x
       rw [sum_derivations_apply3]
@@ -79,7 +81,7 @@ theorem determinant_bound_of_basis_expansion : JacobianComparisonStep := by
     refine alg_of_size_det_of_lift hG hL X g hX N (by simp; omega) ?_
     rintro (a | m) c'
     · exact hDf.2.2 a _
-    · exact hvProp.2.2 m _
+    · exact hvInputs.2.2 m _
   · intro ξ E hE B hB
     have hcard : Nat.card ↥(Set.range B)ᶜ = r := by
       have h1 := Nat.card_congr (Equiv.Set.sumCompl (Set.range B))
@@ -95,7 +97,7 @@ theorem determinant_bound_of_basis_expansion : JacobianComparisonStep := by
     refine ⟨B', fun τ hτ => ?_⟩
     let u : Fin b ⊕ Fin r → X.K := Sum.elim τ (ξ ∘ B')
     have hvTau : ∀ m a, v m (τ a) = 0 := fun m a =>
-      derivation_zero_on_adjoin_parameters X.κ t (v m) (hvProp.1 m) (hvt m) (hτ a)
+      derivation_zero_on_adjoin_parameters X.κ t (v m) (hvInputs.1 m) (hvt m) (hτ a)
     have h1 : logJacobianDet D τ * logJacobianDet v (ξ ∘ B') = (of fun c i => w c (u i) / u i).det := by
       have h : (of fun c i => w c (u i) / u i) = fromBlocks (of fun a a' => D a (τ a') / τ a')
           (of fun a m => D a (ξ (B' m)) / ξ (B' m)) 0
@@ -132,26 +134,26 @@ theorem determinant_bound_of_basis_expansion : JacobianComparisonStep := by
           refine Finset.sum_congr rfl fun l _ => ?_
           simp only [P, of_apply]
           ring
-    let logDerivMat : Matrix (Fin b ⊕ Fin r) (Fin b ⊕ Fin r) X.K := of fun c i => E (σ c) (u i) / u i
-    have h3 : (of fun c i => X.D (e c) (u i) / u i) = Q.submatrix e σ * logDerivMat := by
+    let ratioMinorMat : Matrix (Fin b ⊕ Fin r) (Fin b ⊕ Fin r) X.K := of fun c i => E (σ c) (u i) / u i
+    have h3 : (of fun c i => X.D (e c) (u i) / u i) = Q.submatrix e σ * ratioMinorMat := by
       ext c i
       rw [mul_apply]
-      simp only [of_apply, submatrix_apply, logDerivMat]
+      simp only [of_apply, submatrix_apply, ratioMinorMat]
       rw [hDE (e c) (u i), Finset.sum_div, ← σ.sum_comp]
       refine Finset.sum_congr rfl fun c' _ => ?_
       simp only [Q, of_apply]
       ring
-    have h4 : logDerivMat.det = logJacobianDet (E ∘ B) τ := by
-      have h : logDerivMat = fromBlocks (of fun a a' => E (B a) (τ a') / τ a') 0
+    have h4 : ratioMinorMat.det = logJacobianDet (E ∘ B) τ := by
+      have h : ratioMinorMat = fromBlocks (of fun a a' => E (B a) (τ a') / τ a') 0
           (of fun m a' => E (B' m) (τ a') / τ a') 1 := by
         ext (a | m) (a' | m')
-        · simp [logDerivMat, u, hσ]
-        · simp only [logDerivMat, u, of_apply, Sum.elim_inr, Function.comp_apply, B', fromBlocks_apply₁₂,
+        · simp [ratioMinorMat, u, hσ]
+        · simp only [ratioMinorMat, u, of_apply, Sum.elim_inr, Function.comp_apply, B', fromBlocks_apply₁₂,
             Matrix.zero_apply]
           rw [hE.2]
           simp [σ.injective.eq_iff]
-        · simp [logDerivMat, u, B']
-        · simp only [logDerivMat, u, of_apply, Sum.elim_inr, Function.comp_apply, B', fromBlocks_apply₂₂]
+        · simp [ratioMinorMat, u, B']
+        · simp only [ratioMinorMat, u, of_apply, Sum.elim_inr, Function.comp_apply, B', fromBlocks_apply₂₂]
           rw [hE.2]
           simp [σ.injective.eq_iff, Matrix.one_apply]
       rw [h, det_fromBlocks_zero₁₂, det_one, mul_one]

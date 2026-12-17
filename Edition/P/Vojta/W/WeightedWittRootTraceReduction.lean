@@ -1,6 +1,8 @@
 /- Reading edition
 Combines weighted span laws, simple root estimates, Teichmüller inverse clearing, and
 filtered root sums to derive the weighted root trace reduction.
+Warning: hIndicator is the defining equation for a derivative and Teichmüller product.
+No indicator occurs. hZAux4 is the defining equation for the packed root values.
 -/
 
 module
@@ -80,7 +82,7 @@ variable {p : ℕ} [Fact p.Prime] {Ω : Type} [CommRing Ω] {N : ℕ}
 private theorem constantCoeff_eq_coeff_zero {R : Type} [CommRing R] (a : WittVector p R) :
     WittVector.constantCoeff a = a.coeff 0 := rfl
 
-private theorem coeff_zero_pow5 {R : Type} [CommRing R] (a : WittVector p R) (m : ℕ) :
+private theorem coeff_zero_pow {R : Type} [CommRing R] (a : WittVector p R) (m : ℕ) :
     (a ^ m).coeff 0 = a.coeff 0 ^ m := by
   rw [← constantCoeff_eq_coeff_zero, map_pow, constantCoeff_eq_coeff_zero]
 
@@ -161,7 +163,7 @@ theorem weighted_root_trace_reduction : weightedRootTraceReduction := by
   obtain ⟨u₀, hu0Def⟩ : ∃ u₀ : Fin N → Ω, u₀ = fun i => (v i)⁻¹ := ⟨_, rfl⟩
   have hvu : v * u₀ = 1 := funext fun i => by
     simp only [Pi.mul_apply, Pi.one_apply, hu0Def]; exact mul_inv_cancel₀ (hvNe i)
-  have hWittLemma2 : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
+  have hCoeffBound : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
       (∀ l, WittWeightBound p K n F ((1 : ℕ) : ℝ) (diagonalMap (x l))) → ∀ m, WittWeightBound p K n F ((1 : ℕ) : ℝ) ((g.map diagonalMap).coeff m) := by
     intro ι F hF m
     rw [coeff_map]
@@ -172,21 +174,21 @@ theorem weighted_root_trace_reduction : weightedRootTraceReduction := by
       rw [hm, h1, map_one]
       simpa using witt_weight_bound_int_cast (K := K)   (n := n) (x := F) hL 1 1
     · rw [coeff_eq_zero_of_natDegree_lt (hDegG ▸ hm), map_zero]; exact witt_weight_bound_zero _
-  have hWittLemma : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
+  have hDerivCoeffBound : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
       (∀ l, WittWeightBound p K n F ((1 : ℕ) : ℝ) (diagonalMap (x l))) →
         ∀ m, WittWeightBound p K n F ((1 : ℕ) : ℝ) (((derivative g).map diagonalMap).coeff m) := by
     intro ι F hF m
     rw [← derivative_map, coeff_derivative]
     have h1 : WittWeightBound p K n F ((0 : ℕ) : ℝ) ((m : WittVector p (Fin N → Ω)) + 1) := by
       simpa using witt_weight_bound_int_cast (K := K) (n := n) (x := F) hL 0 (m + 1)
-    simpa using witt_weight_bound_mul hL (hWittLemma2 F hF (m + 1)) h1
+    simpa using witt_weight_bound_mul hL (hCoeffBound F hF (m + 1)) h1
   have hDegMap : (g.map (diagonalMap (N := N))).natDegree ≤ N := natDegree_map_le.trans hDegG.le
   have hDegDerivMap : ((derivative g).map (diagonalMap (N := N))).natDegree ≤ N :=
     natDegree_map_le.trans ((natDegree_derivative_le g).trans (by rw [hDegG]; exact Nat.sub_le N 1))
-  have hWittLemma3 : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
+  have hDerivEvalBound : ∀ {ι : Type} (F : ι → WittVector p (Fin N → Ω)),
       WittWeightBound p K n F ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) → (∀ l, WittWeightBound p K n F ((1 : ℕ) : ℝ) (diagonalMap (x l))) →
         WittWeightBound p K n F ((N + 1) * 1 : ℕ) (((derivative g).map diagonalMap).eval (WittVector.teichmuller p e)) :=
-    fun F hFBound hF => witt_weight_bound_eval hL _ _ (hWittLemma F hF) hFBound hDegDerivMap
+    fun F hTeichEBound hF => witt_weight_bound_eval hL _ _ (hDerivCoeffBound F hF) hTeichEBound hDegDerivMap
   have hDerivCoeff : (((derivative g).map diagonalMap).eval (WittVector.teichmuller p e)).coeff 0 = d := funext fun i => by
     rw [coeff_apply_eq_proj, proj_eval_map_diagonal]
     simp only [proj, WittVector.map_teichmuller, hd]
@@ -201,37 +203,37 @@ theorem weighted_root_trace_reduction : weightedRootTraceReduction := by
   have hTeichESpan : WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := witt_weight_bound_generator hL none
   have hDiagonalSpan : ∀ l, WittWeightBound p K n F₁ ((1 : ℕ) : ℝ) (diagonalMap (x l)) := fun l => witt_weight_bound_generator hL (some l)
   have hTeichUSpan : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p u₀) := witt_weight_bound_generator hL none
-  have hTeichESpan2 : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := witt_weight_bound_generator hL (some none)
-  have hDiagonalSpan2 : ∀ l, WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (diagonalMap (x l)) := fun l => witt_weight_bound_generator hL (some (some l))
+  have hTeichESpanInF2 : WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (WittVector.teichmuller p e) := witt_weight_bound_generator hL (some none)
+  have hDiagonalSpanInF2 : ∀ l, WittWeightBound p K n F₂ ((1 : ℕ) : ℝ) (diagonalMap (x l)) := fun l => witt_weight_bound_generator hL (some (some l))
   have hv₁ : WittWeightBound p K n F₁ ((N + 2 : ℕ) : ℝ) (WittVector.teichmuller p v) := by
-    have h := witt_weight_bound_teichmuller_coeff_zero (witt_weight_bound_mul hL (hWittLemma3 F₁ hTeichESpan hDiagonalSpan) hTeichESpan)
+    have h := witt_weight_bound_teichmuller_coeff_zero (witt_weight_bound_mul hL (hDerivEvalBound F₁ hTeichESpan hDiagonalSpan) hTeichESpan)
     rw [hΛ] at h
     exact weightedSpanBound_mono hL h (by omega)
   set prodDu := ((derivative g).map diagonalMap).eval (WittVector.teichmuller p e) * WittVector.teichmuller p u₀ with hIndicator
   have hI : WittWeightBound p K n F₂ ((N + 2 : ℕ) : ℝ) prodDu :=
-    weightedSpanBound_mono hL (witt_weight_bound_mul hL (hWittLemma3 F₂ hTeichESpan2 hDiagonalSpan2) hTeichUSpan) (by omega)
+    weightedSpanBound_mono hL (witt_weight_bound_mul hL (hDerivEvalBound F₂ hTeichESpanInF2 hDiagonalSpanInF2) hTeichUSpan) (by omega)
   have hI0 : prodDu.coeff 0 = fun i => (e i)⁻¹ := by
     rw [hIndicator, WittVector.mul_coeff_zero, hDerivCoeff, WittVector.teichmuller_coeff_zero]
     funext i
     simp only [Pi.mul_apply, hu0Def]
     rw [hVMul i, mul_inv, ← mul_assoc, mul_inv_cancel₀ (hdNe i), one_mul]
-  set epsWitt : WittVector p (Fin N → Ω) := WittVector.mk p fun j i => (ε i).coeff j with hEpsDef2
-  have hε0 : epsWitt.coeff 0 = e := by rw [hEpsDef2, WittVector.coeff_mk, he]
+  set epsWitt : WittVector p (Fin N → Ω) := WittVector.mk p fun j i => (ε i).coeff j with hEpsDef
+  have hε0 : epsWitt.coeff 0 = e := by rw [hEpsDef, WittVector.coeff_mk, he]
   have hCoeffEps : (((derivative g).map diagonalMap).eval epsWitt).coeff 0 = d := funext fun i => by
-    rw [coeff_apply_eq_proj, proj_eval_map_diagonal, hEpsDef2, proj_mk, hd]
-  have hF2Bound : WittWeightBound p K n F₂ c₂ epsWitt := by
+    rw [coeff_apply_eq_proj, proj_eval_map_diagonal, hEpsDef, proj_mk, hd]
+  have hEpsBound : WittWeightBound p K n F₂ c₂ epsWitt := by
     refine hc₂ p K _ _ F₂ (g.map diagonalMap) epsWitt (e * u₀) hDegMap
-      (fun m => weightedSpanBound_mono hL (hWittLemma2 F₂ hDiagonalSpan2 m) (by norm_num)) ?_ ?_ ?_ ?_
+      (fun m => weightedSpanBound_mono hL (hCoeffBound F₂ hDiagonalSpanInF2 m) (by norm_num)) ?_ ?_ ?_ ?_
     · refine eq_of_proj_eq fun i => ?_
-      rw [proj_eval_map_diagonal, hEpsDef2, proj_mk, map_zero, hg, eval_prod]
+      rw [proj_eval_map_diagonal, hEpsDef, proj_mk, map_zero, hg, eval_prod]
       exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
     · rw [derivative_map, hCoeffEps]
       funext i
       simp only [Pi.mul_apply, Pi.one_apply, hu0Def]
       rw [hVMul i, mul_inv, mul_comm (d i)⁻¹, ← mul_assoc, mul_inv_cancel₀ (he0 i), one_mul,
         inv_mul_cancel₀ (hdNe i)]
-    · rw [hε0]; exact weightedSpanBound_mono hL hTeichESpan2 (by norm_num)
-    · rw [map_mul]; exact weightedSpanBound_mono hL (witt_weight_bound_mul hL hTeichESpan2 hTeichUSpan) (by norm_num)
+    · rw [hε0]; exact weightedSpanBound_mono hL hTeichESpanInF2 (by norm_num)
+    · rw [map_mul]; exact weightedSpanBound_mono hL (witt_weight_bound_mul hL hTeichESpanInF2 hTeichUSpan) (by norm_num)
   set zWitt : ζ → WittVector p (Fin N → Ω) := fun w => WittVector.mk p fun j i => (Z i w).coeff j with hZAux4
   have hCoeffZeroEq : ∀ w, (∑ j : Fin (M + 1), diagonalMap (x (a w j)) * prodDu ^ (j : ℕ)).coeff 0 = (zWitt w).coeff 0 := fun w => by
     funext i
@@ -241,13 +243,13 @@ theorem weighted_root_trace_reduction : weightedRootTraceReduction := by
     simp only [map_mul, map_pow, map_sum, constantCoeff_eq_coeff_zero] at hz
     exact sum_mul_inv_pow_eq_of_mul_pow_eq _ (by simpa [he] using he0 i) hz
   have hZc : ∀ w, WittWeightBound p K n F₂ c₄ (zWitt w) := fun w => by
-    have hA : WittWeightBound p K n F₂ (M * c₂ : ℕ) (epsWitt ^ M) := witt_weight_bound_pow hL hF2Bound M
+    have hA : WittWeightBound p K n F₂ (M * c₂ : ℕ) (epsWitt ^ M) := witt_weight_bound_pow hL hEpsBound M
     have hB : WittWeightBound p K n F₂ (1 + M * c₂ : ℕ) (-(∑ j : Fin (M + 1), diagonalMap (x (a w j)) * epsWitt ^ (M - j))) :=
       weightedSpanBound_neg hL (witt_weight_bound_sum hL _ _ fun j _ => weightedSpanBound_mono hL
-        (witt_weight_bound_mul hL (hDiagonalSpan2 _) (witt_weight_bound_pow hL hF2Bound (M - j)))
+        (witt_weight_bound_mul hL (hDiagonalSpanInF2 _) (witt_weight_bound_pow hL hEpsBound (M - j)))
         (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.sub_le _ _)) _))
     have hΨ : WittWeightBound p K n F₂ (1 + M * (N + 2) : ℕ) (∑ j : Fin (M + 1), diagonalMap (x (a w j)) * prodDu ^ (j : ℕ)) :=
-      witt_weight_bound_sum hL _ _ fun j _ => weightedSpanBound_mono hL (witt_weight_bound_mul hL (hDiagonalSpan2 _) (witt_weight_bound_pow hL hI j))
+      witt_weight_bound_sum hL _ _ fun j _ => weightedSpanBound_mono hL (witt_weight_bound_mul hL (hDiagonalSpanInF2 _) (witt_weight_bound_pow hL hI j))
         (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.lt_succ_iff.1 j.2)) _)
     refine hc₄ p K _ _ F₂ (C (epsWitt ^ M) * X + C (-(∑ j : Fin (M + 1), diagonalMap (x (a w j)) * epsWitt ^ (M - j))))
       (zWitt w) ((prodDu ^ M).coeff 0) natDegree_linear_le ?_ ?_ ?_ ?_ ?_
@@ -262,10 +264,10 @@ theorem weighted_root_trace_reduction : weightedRootTraceReduction := by
         · exact witt_weight_bound_zero _
     · refine eq_of_proj_eq fun i => ?_
       rw [eval_add, eval_mul, eval_C, eval_X, eval_C]
-      simp only [map_add, map_mul, map_pow, map_neg, map_sum, map_zero, hEpsDef2, hZAux4, proj_mk, proj_diagonalMap]
+      simp only [map_add, map_mul, map_pow, map_neg, map_sum, map_zero, hEpsDef, hZAux4, proj_mk, proj_diagonalMap]
       rw [hFibreInterp i w, add_neg_cancel]
     · simp only [derivative_add, derivative_C_mul_X, derivative_C, add_zero, eval_C]
-      rw [coeff_zero_pow5, coeff_zero_pow5, hI0, hε0, ← mul_pow]
+      rw [coeff_zero_pow, coeff_zero_pow, hI0, hε0, ← mul_pow]
       have h1 : (fun i => (e i)⁻¹) * e = 1 := funext fun i => inv_mul_cancel₀ (he0 i)
       rw [h1, one_pow]
     · rw [← hCoeffZeroEq w]

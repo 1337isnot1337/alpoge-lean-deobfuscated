@@ -1,6 +1,8 @@
 /- Reading edition
 Combines a lower bound for dominant terms with a modulus gap estimate for the remaining
-terms to compare real signs of power sums.
+terms to compare real signs of power sums. The name `hPositive3` carries two meanings.
+In the nondominant bound it states nonnegativity only. In the sign comparison it states
+strict positivity.
 -/
 
 module
@@ -47,7 +49,7 @@ private theorem two_le_gap_bound (d h : ℕ) : 2 ≤ expHeightBound d h := by
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem nondominant_sum_norm_le (hNormSeparation : EmbeddingNormSeparation) (hHeightBounds3 : BasicScalarHeightBounds)
+private theorem nondominant_sum_norm_le (hNormSeparation : EmbeddingNormSeparation) (hHeightBounds : BasicScalarHeightBounds)
     (σ : K →+* ℂ) (τ : K →+* K) (hστ : ∀ x, σ (τ x) = starRingEnd ℂ (σ x)) {n h : ℕ}
     (α e : Fin n → K) (hα0 : ∀ s, α s ≠ 0) (hAlphaHeightLe : ∀ s, scalarHeight (α s) ≤ h)
     (hEHeightLe : ∀ s, scalarHeight (e s) ≤ h) {R : ℝ} (s₀ : Fin n) (hs₀ : ‖σ (α s₀)‖ = R)
@@ -72,7 +74,7 @@ private theorem nondominant_sum_norm_le (hNormSeparation : EmbeddingNormSeparati
     rw [norm_mul, norm_pow]
     refine mul_le_mul ?_ (pow_le_pow_left₀ (norm_nonneg _) hLAuxApplied m) (by positivity)
       (Real.exp_pos _).le
-    exact ((hHeightBounds3 K).2.2.2.2.2 σ (e s)).trans
+    exact ((hHeightBounds K).2.2.2.2.2 σ (e s)).trans
       (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (hEHeightLe s) (Nat.cast_nonneg _)))
   have hcard : ((Finset.univ.filter (fun s => ¬ ‖σ (α s)‖ = R)).card : ℝ) ≤ n := by
     exact_mod_cast (Finset.card_filter_le _ _).trans (by simp)
@@ -86,7 +88,7 @@ private theorem nondominant_sum_norm_le (hNormSeparation : EmbeddingNormSeparati
         rw [nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right hcard (by positivity)
 
-private theorem dominant_sum_norm_lower_bound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (hRestrictBound3 : FormHeightComparisonSpec)
+private theorem dominant_sum_norm_lower_bound (A : ℕ → ℕ → ℕ → ℕ → ℕ) (hRestrictBound : FormHeightComparisonSpec)
     (hExpSumBounds : InfinitePlaceExponentialSumBounds A) (σ : K →+* ℂ) {n h D : ℕ} (α e : Fin n → K)
     (hα : hasNondegenerateBases α) (he0 : ∀ s, e s ≠ 0) (hAlphaHeightLe : ∀ s, scalarHeight (α s) ≤ h)
     (hEHeightLe : ∀ s, scalarHeight (e s) ≤ h) (hD : Real.log |(discr K : ℝ)| ≤ D) {R : ℝ}
@@ -132,7 +134,7 @@ private theorem dominant_sum_norm_lower_bound (A : ℕ → ℕ → ℕ → ℕ �
             (fun s => ‖σ (α s)‖ = R)).card, (h : ℝ) := Finset.sum_le_sum fun j _ => hx j
         _ = (Finset.univ.filter (fun s => ‖σ (α s)‖ = R)).card * h := by simp
         _ ≤ n * h := mul_le_mul_of_nonneg_right (by exact_mod_cast hCardLe) (Nat.cast_nonneg _)
-    obtain ⟨hF, hg⟩ := hRestrictBound3 K _ (fun j => α (ι j))
+    obtain ⟨hF, hg⟩ := hRestrictBound K _ (fun j => α (ι j))
     have hFTrans := hF.trans (hUniformBound19 _ fun j => hAlphaHeightLe _)
     have hrec : exponentialPolynomialHeight 0 (fun j => α (ι j)) (fun j => Polynomial.C (e (ι j))) =
         formHeight2 (fun j => α (ι j)) + ∑ j, scalarHeight (e (ι j)) := by
@@ -187,7 +189,7 @@ private theorem dominant_sum_norm_lower_bound (A : ℕ → ℕ → ℕ → ℕ �
     linarith
 
 theorem power_sum_sign_comparison : DominantSignAgreementReduction := by
-  intro A hNormSeparation hAux2 hHeightBounds3 hRestrictBound3 hExpSumBounds K _ _ σ τ hστ n h D α e hα he0 hAlphaHeightLe hEHeightLe hD hE R hR7 hRBound2
+  intro A hNormSeparation hAux hHeightBounds hRestrictBound hExpSumBounds K _ _ σ τ hστ n h D α e hα he0 hAlphaHeightLe hEHeightLe hD hE R hR7 hRBound
     m hm
   obtain ⟨s₀, hs₀⟩ := hR7
   have hz : Function.Injective fun s => σ (α s) := by
@@ -196,7 +198,7 @@ theorem power_sum_sign_comparison : DominantSignAgreementReduction := by
     have hij' : α i = α j := σ.injective hij
     apply hα.2 i j hNonzero 1 one_pos
     rw [hij', div_self (hα.1 j), one_pow]
-  have hRealized := hAux2 n _ _ hz hE R m
+  have hRealized := hAux n _ _ hz hE R m
   refine ⟨hRealized, ?_⟩
   apply same_sign_of_norm_sub_lt hRealized
   rw [power_sum_eq_radius_sum_add_rest _ _ R m, add_sub_cancel_left]
@@ -214,7 +216,7 @@ theorem power_sum_sign_comparison : DominantSignAgreementReduction := by
   have hm1 : (Finset.range (n + 1)).sup (fun n' => A n' 0 (Module.finrank ℚ K)
       (2 * expHeightBound (Module.finrank ℚ K) h * n * h)) * (1 + 2 * n * h + D) ≤ m :=
     le_trans ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _)) hm
-  have hBoundLt : 2 * expHeightBound (Module.finrank ℚ K) h * (n + 2 * Module.finrank ℚ K * h) + 1
+  have hBoundLe : 2 * expHeightBound (Module.finrank ℚ K) h * (n + 2 * Module.finrank ℚ K * h) + 1
       ≤ m := le_trans (Nat.add_le_add_right (Nat.le_add_left _ _) 1) hm
   set S := (Finset.range (n + 1)).sup (fun n' => A n' 0 (Module.finrank ℚ K)
       (2 * expHeightBound (Module.finrank ℚ K) h * n * h)) with hS
@@ -223,9 +225,9 @@ theorem power_sum_sign_comparison : DominantSignAgreementReduction := by
     exact_mod_cast hm1
   have hGrowthLeM : 2 * G * (n + 2 * (Module.finrank ℚ K : ℝ) * h) + 1 ≤ m := by
     rw [hGEq]
-    exact_mod_cast hBoundLt
-  have hLowerEst := dominant_sum_norm_lower_bound A hRestrictBound3 hExpSumBounds σ α e hα he0 hAlphaHeightLe hEHeightLe hD s₀ hs₀ _ _ hA' m hScaledLeM
-  have hUpperEst := nondominant_sum_norm_le hNormSeparation hHeightBounds3 σ τ hστ α e hα.1 hAlphaHeightLe hEHeightLe s₀ hs₀ hRBound2 m
+    exact_mod_cast hBoundLe
+  have hLowerEst := dominant_sum_norm_lower_bound A hRestrictBound hExpSumBounds σ α e hα he0 hAlphaHeightLe hEHeightLe hD s₀ hs₀ _ _ hA' m hScaledLeM
+  have hUpperEst := nondominant_sum_norm_le hNormSeparation hHeightBounds σ τ hστ α e hα.1 hAlphaHeightLe hEHeightLe s₀ hs₀ hRBound m
   rw [← hGEq] at hUpperEst
   have ht : (((2 * expHeightBound (Module.finrank ℚ K) h * n * h : ℕ) : ℝ)) = 2 * G * n * h := by
     rw [hGEq]

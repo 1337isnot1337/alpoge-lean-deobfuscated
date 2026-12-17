@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that the analytic order of an induced Euler product at 1/2 + iγ equals a
-decomposition-weighted sum of the induced character values.
+Shows that, for a differentiable function of the stated induced-character form, its
+analytic order at 1/2 + iγ equals a decomposition-weighted sum of the induced character
+values.
 -/
 
 module
@@ -95,7 +96,7 @@ theorem analytic_order_eq_sum_mul_induced_character (hR : galoisCharacterRealiza
     rw [hsplit, hLogDerivF]
     linear_combination hsum
   have hz : (0 : ℝ) < (1 / 2 + γ * Complex.I : ℂ).re := by simp
-  have hProductAux := analyticOrder_eq_sum_of_log_deriv (F * E) D.fn b (fun _ => 0) (hF.mul hEDifferentiable) D.hDifferentiable
+  have hOrderSumEq := analyticOrder_eq_sum_of_log_deriv (F * E) D.fn b (fun _ => 0) (hF.mul hEDifferentiable) D.hDifferentiable
     (differentiableOn_const 0)
     (fun s hs => mul_ne_zero (hFNeZeroAndLogDeriv s hs).1 (hENeZero s (by linarith)))
     (fun k s hs => D.hNonvanish k s (by linarith)) hFE _ hz
@@ -105,7 +106,7 @@ theorem analytic_order_eq_sum_mul_induced_character (hR : galoisCharacterRealiza
       analyticOrderNatAt F (1 / 2 + γ * Complex.I) := by
     simp only [analyticOrderNatAt, analyticOrderAt_mul hFa hEAnalyticAt,
       hEAnalyticAt.analyticOrderAt_eq_zero.mpr (hENeZero _ hz), add_zero]
-  rw [← hmul, hProductAux]
+  rw [← hmul, hOrderSumEq]
   simp only [hb, LogDerivDecomposition.weightedZeroMultiplicity, Finset.sum_mul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun k _ => by ring

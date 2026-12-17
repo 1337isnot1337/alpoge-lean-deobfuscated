@@ -1,7 +1,11 @@
 /- Reading edition
-Combines Galois descent, homogeneous vanishing ideals and subtraction laws to construct a
-variety whose geometric points recover the given group equivariantly with its projective
-coordinates.
+Assuming the Galois projective image data and the multihomogeneous subtraction law,
+constructs an abelian variety through a proper geometrically integral projective model.
+Its algebraic points are additively equivalent to the given group, Galois equivariantly
+and with the prescribed projective coordinates. Warning: `galoisConeIdeal` imposes no
+Galois condition by itself. It is the kernel of evaluations at scaled points. Warning:
+`exists_algebraic_vanishing_generators` does not say its set generates a vanishing ideal.
+It gives span membership and vanishing of its members where the given polynomial vanishes.
 -/
 
 import P.ExplicitBounds.A.AlgebraicClosureOfRationalsGaloisFacts
@@ -256,8 +260,8 @@ private theorem isDomain_baseChange_galois_cone_ring (h : GaloisProjectiveImage 
     obtain ⟨f, rfl⟩ := t2 z
     obtain ⟨g, rfl⟩ := t2 w
     obtain ⟨T, a1, a2⟩ := exists_algebraic_vanishing_generators ε.toRingHom f
-    obtain ⟨T', hTOrth, hTVanish⟩ := exists_algebraic_vanishing_generators ε.toRingHom g
-    refine or_iff_not_imp_left.2 fun c => hSpanMap hTOrth fun q' hq' => by_contra fun c' =>
+    obtain ⟨T', hGMemSpanMapImage, hTVanish⟩ := exists_algebraic_vanishing_generators ε.toRingHom g
+    refine or_iff_not_imp_left.2 fun c => hSpanMap hGMemSpanMapImage fun q' hq' => by_contra fun c' =>
       c (hSpanMap a1 fun q hq => (h.prime4 q q' fun a c => ?_).resolve_right c')
     have := hVanish a c _ ((map_mul τ f g).trans e)
     rw [map_mul, mul_eq_zero] at this ⊢
@@ -393,25 +397,25 @@ theorem GaloisProjectiveImage.exists_abelianVariety {k : AlgebraicIntermediateFi
   have : IsIntegral X.left := GeometricallyIntegral.isIntegral_of_subsingleton X.hom
   obtain ⟨_, _⟩ := integral_finite_type_tensor X X
   obtain ⟨_, _⟩ := integral_finite_type_tensor (X ⊗ X) X
-  have hFiniteType : ∀ (T : Over (Spec (.of k))) [LocallyOfFiniteType T.hom],
+  have hGeometricPointsMeetLocallyClosed : ∀ (T : Over (Spec (.of k))) [LocallyOfFiniteType T.hom],
       meetsEveryLocallyClosed ((·.left) '' (Set.univ : Set (specOver3 (algebraMap k RationalAlgebraicClosure) ⟶ T))) :=
         fun T _ => by
     rw [Set.image_univ]
     exact geometric_points_meet_locally_closed _ T
-  have hAction := law.descend4 k fun g a => ⟨(g⁻¹ • a.1, g⁻¹ • a.2), fun j => by
+  have hDescendedSubtractionLaw := law.descend4 k fun g a => ⟨(g⁻¹ • a.1, g⁻¹ • a.2), fun j => by
     fin_cases j
     · simpa using hGaloisScalar g (g⁻¹ • a.1)
     · simpa using hGaloisScalar g (g⁻¹ • a.2), by
     simpa [← smul_sub] using h.smul g (g⁻¹ • (a.1 - a.2))⟩
-  obtain ⟨s, hs⟩ := exists_morphism_of_local_coordinates c (hFiniteType (X ⊗ X))
+  obtain ⟨s, hs⟩ := exists_morphism_of_local_coordinates c (hGeometricPointsMeetLocallyClosed (X ⊗ X))
     (fun P => θ.symm (θ (P.1 ≫ fst X X) - θ (P.1 ≫ snd X X))) fun P =>
-      (exists_local_subtraction_sections2 h₁ ![fst X X, snd X X] hAction P.1).imp fun _ a => a.imp fun _ b =>
+      (exists_local_subtraction_sections2 h₁ ![fst X X, snd X X] hDescendedSubtractionLaw P.1).imp fun _ a => a.imp fun _ b =>
         ⟨b.1, fun Q => b.2 Q.1⟩
   obtain ⟨z, hz⟩ := exists_rational_point_over_zero h₁ (h.ne 0) fun g => by simpa using hGaloisScalar g 0
   obtain ⟨grp, hg⟩ := exists_group_object_of_subtraction2 θ s z (fun P Q => by
       rw [hs ⟨lift P Q, trivial⟩, Equiv.apply_symm_apply, lift_fst, lift_snd]) hz
-    (fun f g e => over_hom_ext_of_points (hFiniteType X) fun P _ => e P) fun f g e =>
-      over_hom_ext_of_points (hFiniteType _) fun P _ => e P
+    (fun f g e => over_hom_ext_of_points (hGeometricPointsMeetLocallyClosed X) fun P _ => e P) fun f g e =>
+      over_hom_ext_of_points (hGeometricPointsMeetLocallyClosed _) fun P _ => e P
   refine ⟨⟨X, grp, inferInstance, inferInstance⟩, c, ⟨θ, hg⟩, fun g P => key _ _ ?_, h₁, h₂⟩
   obtain ⟨u, u0, hu⟩ := hGaloisScalar g (θ P)
   refine ((h₁ P).map c (g.1 : RationalAlgebraicClosure →+* RationalAlgebraicClosure)).coordinates_iff_unit_smul.2 ⟨(Units.mk0 u u0)⁻¹, ?_⟩

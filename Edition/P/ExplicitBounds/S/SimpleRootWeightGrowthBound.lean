@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds the recursive simple root weight by 2c(N+2)ⁿ, compares this with the tower function
-(a+b+2)^((a+10)²), and concludes the root growth statement for every forward step.
+Bounds the simple root weight bound function by 2c(N+2)ⁿ. For n ≤ a, it compares this
+with the single power (a+b+2)^((a+10)²) and concludes the root growth statement for
+every forward step.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages

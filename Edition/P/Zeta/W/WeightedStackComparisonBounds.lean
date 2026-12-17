@@ -1,6 +1,12 @@
 /- Reading edition
-Combines elementary inequalities with weights at most four to show scaled graded pieces of
-descending weighted stacks satisfy cut estimates with error C0r²o + T^(−9/10).
+Combines two elementary inequalities with weights at most four with imported scale,
+descending stack, and graded flag inputs. It shows a pushed node family of a descending
+weighted stack, scaled by the node weight, has a uniform bounded approximation. The scale
+is the modulus divided by 2h/5 and the error is C0r²o + T^(-9/10), for all large enough
+thresholds under profile scale and band scale hypotheses. The name graded_piece_map_le
+asserts a graded piece map that its statement does not contain. The statement is a real
+inequality. The name hNonzero asserts a nonzero element that its statement does not
+contain. It states the index type is nonempty.
 -/
 
 module
@@ -32,21 +38,21 @@ open Classical
 
 namespace WeightedStackBounds
 
-theorem scale_upper_bound {nodeWeight logBound8 errorTerm10 ϖ modulus5 t : ℝ} (hFactorLeFour : nodeWeight ≤ 4) (hLogBoundNonneg4 : 0 ≤ logBound8) (hErrorNonneg21 : 0 ≤ errorTerm10) (hϖ : 1 ≤ ϖ) (ht : t ≤ 1)
-    (hc : ϖ * (4 * logBound8 + 4 * errorTerm10 + 2) + 4 ≤ modulus5) : nodeWeight * logBound8 + t ≤ modulus5 / ϖ := by
+theorem scale_upper_bound {nodeWeight mainTerm slackTerm ϖ scaleBound t : ℝ} (hFactorLeFour : nodeWeight ≤ 4) (hMainTermNonneg : 0 ≤ mainTerm) (hSlackTermNonneg : 0 ≤ slackTerm) (hϖ : 1 ≤ ϖ) (ht : t ≤ 1)
+    (hc : ϖ * (4 * mainTerm + 4 * slackTerm + 2) + 4 ≤ scaleBound) : nodeWeight * mainTerm + t ≤ scaleBound / ϖ := by
   rw [le_div_iff₀ (by linarith)]
-  have h1 : nodeWeight * logBound8 ≤ 4 * logBound8 := mul_le_mul_of_nonneg_right hFactorLeFour hLogBoundNonneg4
-  have h2 : nodeWeight * logBound8 + t ≤ 4 * logBound8 + 4 * errorTerm10 + 2 := by linarith
-  have h3 : (nodeWeight * logBound8 + t) * ϖ ≤ (4 * logBound8 + 4 * errorTerm10 + 2) * ϖ := mul_le_mul_of_nonneg_right h2 (by linarith)
+  have h1 : nodeWeight * mainTerm ≤ 4 * mainTerm := mul_le_mul_of_nonneg_right hFactorLeFour hMainTermNonneg
+  have h2 : nodeWeight * mainTerm + t ≤ 4 * mainTerm + 4 * slackTerm + 2 := by linarith
+  have h3 : (nodeWeight * mainTerm + t) * ϖ ≤ (4 * mainTerm + 4 * slackTerm + 2) * ϖ := mul_le_mul_of_nonneg_right h2 (by linarith)
   nlinarith
 
 theorem graded_piece_map_le {nodeWeight o r T : ℝ} (hFactorLeFour : nodeWeight ≤ 4) (ho : 0 ≤ o) (hr : 1 ≤ r) (hT : 1 ≤ T)
     (hScaledRSqLe : 17 * (r + 1) ^ 2 ≤ T ^ (1 / 10 : ℝ)) :
     nodeWeight * ((r + 1) ^ 2 * (o + T⁻¹) + (2 * r + r + 3) * T⁻¹) + T⁻¹ ≤ 1000 * r ^ 2 * o + T ^ (-(9 / 10 : ℝ)) := by
-  have hTPos4 : 0 < T := by linarith
-  have ha : 0 < T⁻¹ := inv_pos.2 hTPos4
+  have hTPos : 0 < T := by linarith
+  have ha : 0 < T⁻¹ := inv_pos.2 hTPos
   have e : T ^ (-(9 / 10 : ℝ)) = T ^ (1 / 10 : ℝ) * T⁻¹ := by
-    rw [← Real.rpow_neg_one, ← Real.rpow_add hTPos4]
+    rw [← Real.rpow_neg_one, ← Real.rpow_add hTPos]
     norm_num
   have hX : 0 ≤ (r + 1) ^ 2 * (o + T⁻¹) + (2 * r + r + 3) * T⁻¹ := by positivity
   have h1 : nodeWeight * ((r + 1) ^ 2 * (o + T⁻¹) + (2 * r + r + 3) * T⁻¹) ≤
@@ -63,18 +69,18 @@ end WeightedStackBounds
 
 theorem exists_uniform_graded_flag_bound : ∃ C₀ : ℝ, 1 ≤ C₀ ∧ ∀ C : ℝ, C₀ ≤ C → ∀ ce : ℕ, ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c →
     ∀ (Θ B x : ℝ) (w : Setup2) (sc : InfiniteDepthScaling) (h η : ℝ) (m r : ℕ) (σ₀ : Type) [Fintype σ₀] [DecidableEq σ₀]
-      (g : σ₀ → ℤ → ℕ) (q q' : ℕ) [NeZero q] [NeZero q'] (modulus5 : ℕ) (D R o ε U δ : ℝ),
+      (g : σ₀ → ℤ → ℕ) (q q' : ℕ) [NeZero q] [NeZero q'] (scaleBound : ℕ) (D R o ε U δ : ℝ),
     ProfileFamilyConstruction.ProfileScaleHypotheses ce c B x sc h → BandScaleBounds c Θ sc h η (Fintype.card (σ₀ × Fin (r + 1))) → 1 ≤ r → r ≤ m →
     (m : ℝ) ≤ sc.n → HasBandSupport η m g → (q' : ℝ) * 3 ^ r * (r + 1) * sc.T ^ 10 ≤ q → Real.log q ≤ Θ →
-    C * r ^ 2 * (R + Real.sqrt (Fintype.card (σ₀ × Fin (r + 1)) * Real.log q) * Real.log sc.T) * (2 / 5 * h) ≤ modulus5 →
-    (modulus5 : ℝ) ≤ 2 / 5 * h * Θ ^ C → 0 ≤ D → D ≤ h * sc.T → 1 ≤ R → Nonempty σ₀ → 0 ≤ o →
+    C * r ^ 2 * (R + Real.sqrt (Fintype.card (σ₀ × Fin (r + 1)) * Real.log q) * Real.log sc.T) * (2 / 5 * h) ≤ scaleBound →
+    (scaleBound : ℝ) ≤ 2 / 5 * h * Θ ^ C → 0 ≤ D → D ≤ h * sc.T → 1 ≤ R → Nonempty σ₀ → 0 ≤ o →
     o ≤ sc.T ^ (-(6 / 10 : ℝ)) → 0 ≤ δ → U ≤ sc.T ^ (1 / 1000 : ℝ) →
     ∀ S : BandExpansionData w sc h η σ₀ g q D R o ε (3 * sc.n * Real.log sc.Y) U δ, ∀ v : IntegralProjectivePoint,
       HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (GradedFlag.pushNodeFamily (fun _ : σ₀ × Fin (r + 1) => q') v 0 (descendingWeightedStack r S.st.y)))
-        (modulus5 / (2 / 5 * h)) (C₀ * r ^ 2 * o + sc.T ^ (-(9 / 10 : ℝ))) := by
+        (scaleBound / (2 / 5 * h)) (C₀ * r ^ 2 * o + sc.T ^ (-(9 / 10 : ℝ))) := by
   refine ⟨1000, by norm_num, fun C hC ce => ⟨10000 * (⌈1000 * (C / 1000)⌉₊ + 1), fun c hc => ?_⟩⟩
-  intro Θ B x w sc h η m r σ₀ _ _ g q q' _ _ modulus5 D R o ε U δ hProdCompat hEnergy hr1 hrm hmn hSize hq hlq hRadiusEstimate hRadiusUpper
-    hD0 hD1 hR1 hNonzero hONonneg hOBound4 hδ hU S v
+  intro Θ B x w sc h η m r σ₀ _ _ g q q' _ _ scaleBound D R o ε U δ hProdCompat hEnergy hr1 hrm hmn hSize hq hlq hRadiusEstimate hRadiusUpper
+    hD0 hD1 hR1 hNonzero hONonneg hOBound hδ hU S v
   have hOneLeC : 1 ≤ C / 1000 := by rw [le_div_iff₀ (by norm_num)]; linarith
   have hCMulEq : 1000 * (C / 1000) = C := by ring
   have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith [hEnergy.ge]
@@ -114,13 +120,13 @@ theorem exists_uniform_graded_flag_bound : ∃ C₀ : ℝ, 1 ≤ C₀ ∧ ∀ C 
       div_le_self (by positivity) (by norm_num [Nat.factorial])
     push_cast at h1 h2
     linarith
-  have N := ChartParameterBounds.scale_parameter_estimates (C / 1000) sc.T h Θ sc.ω.Λ r (Fintype.card (σ₀ × Fin (r + 1))) (Real.log q) R D o modulus5
+  have N := ChartParameterBounds.scale_parameter_estimates (C / 1000) sc.T h Θ sc.ω.Λ r (Fintype.card (σ₀ × Fin (r + 1))) (Real.log q) R D o scaleBound
     (familyNorm S.st.y) (((r + 1).choose 2 : ℕ) : ℝ) hOneLeC sc.hundred_le_T hEnergy.ge hThetaPowLe hTPowLeH hΛ hEnergy.hT
     (by exact_mod_cast hr1) hrM hEnergy.names hOneLeLogQ hlq (by rw [hCMulEq]; exact hRadiusEstimate) (by rw [hCMulEq]; exact hRadiusUpper)
-    hD0 hD1 hR1 hONonneg hOBound4 hYNonneg hRat (by positivity) hch
+    hD0 hD1 hR1 hONonneg hOBound hYNonneg hRat (by positivity) hch
   dsimp only at N
   obtain ⟨⟨hhNonneg, hHundredLeS, hT9, hTS, hTNegEight, hδ1, hδ2, hwit⟩, ⟨hW, hwMem⟩, ⟨hSigmaPos, hσ1, hCardSigma, hSigmaAux, heR, hERest⟩,
-      ⟨hOneLeVarpi, hRadiusPowNonneg, hOffsetNonneg, hCaseZero, hc1, -, -⟩, -, -, ⟨-, hMLeS2, -, -⟩⟩ := N
+      ⟨hOneLeVarpi, hRadiusPowNonneg, hOffsetNonneg, hCaseZero, hc1, -, -⟩, -, -, ⟨-, hCardLogQLeTPow, -, -⟩⟩ := N
   have hParams : ApproxRegime ((h * sc.T) ^ 3) sc.T sc.T⁻¹ := ⟨hHundredLeS, hT9, hTS, hTNegEight, hδ1, hδ2, ⟨sc.ω, hwit⟩⟩
   have hrows := DescendingStackBounds.descendingStack_wittInputs hParams hr1 (y := S.st.y) (by linarith) hD0 hONonneg hW hwMem S.st.rat
   have hLogProdLe : Real.log (∏ _α : σ₀ × Fin (r + 1), (q : ℝ)) ≤
@@ -147,10 +153,10 @@ theorem exists_uniform_graded_flag_bound : ∃ C₀ : ℝ, 1 ≤ C₀ ∧ ∀ C 
       _ ≤ sc.T ^ (1 / 1000 : ℝ) := Real.rpow_le_rpow (by positivity) hSeventeenPow (by norm_num)
   have hCardNonneg : (0 : ℝ) ≤ Fintype.card (σ₀ × Fin (r + 1)) := Nat.cast_nonneg _
   have hr' : (r : ℝ) + 1 ≤ sc.T ^ (1 / 1000 : ℝ) :=
-    hrM.trans ((le_mul_of_one_le_right hCardNonneg hOneLeLogQ).trans hMLeS2)
+    hrM.trans ((le_mul_of_one_le_right hCardNonneg hOneLeLogQ).trans hCardLogQLeTPow)
   have hp : sc.T ^ (1 / 1000 : ℝ) * (sc.T ^ (1 / 1000 : ℝ) * sc.T ^ (1 / 1000 : ℝ)) ≤ sc.T ^ (1 / 10 : ℝ) := by
-    have hTPos4 : 0 < sc.T := lt_of_lt_of_le one_pos hOneLeT
-    rw [← Real.rpow_add hTPos4, ← Real.rpow_add hTPos4]
+    have hTPos : 0 < sc.T := lt_of_lt_of_le one_pos hOneLeT
+    rw [← Real.rpow_add hTPos, ← Real.rpow_add hTPos]
     exact Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
   have hScaledRSqLe : 17 * ((r : ℝ) + 1) ^ 2 ≤ sc.T ^ (1 / 10 : ℝ) := by
     have hr0 : (0 : ℝ) ≤ (r : ℝ) + 1 := by positivity

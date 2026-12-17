@@ -1,7 +1,8 @@
 /- Reading edition
-Defines truncated radical and S-part logarithms and statements bounding them below for
-values of squarefree binary forms, plus S-adic root approximation and abc-exponent
-statements with numeric cubic instances.
+Defines a truncated radical logarithm and the logarithm of the part of an integer outside a
+finite prime set. It defines lower bound statements for values of squarefree binary forms,
+S-adic root approximation statements, and abc exponent statements. The bound statements are
+defined here, not proved. Two numeric cubic instances are proved.
 -/
 
 module

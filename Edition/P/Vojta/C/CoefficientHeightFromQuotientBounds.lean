@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds polynomial coefficient height by the sum of normalized coefficient heights and uses
-a lifted growth bound to combine quotient estimates.
+Bounds the logarithmic height of polynomial coefficients by the sum of normalized
+coefficient heights. A lifted growth bound then combines quotient estimates with a
+root height bound to bound the height of a root. The namespace name
+`ImplicitDerivativeHeightFromQuotient` states an implicit derivative that no
+statement here mentions.
 -/
 
 module

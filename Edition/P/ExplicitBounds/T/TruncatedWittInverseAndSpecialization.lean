@@ -1,7 +1,9 @@
 /- Reading edition
-Verifies truncated inverse powers using a signed binomial recurrence and relates
-transformed Witt relation coefficients to evaluations of homogenized polynomials after
-specialization.
+Verifies truncated inverse powers using a signed binomial recurrence. For j < n, a
+transformed Witt relation coefficient equals a truncated inverse power times the
+coefficient of a specialized homogenized polynomial evaluation. The dehomogenized
+extended relation coefficient equals the specialized evaluation coefficient, with no
+inverse factor.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData

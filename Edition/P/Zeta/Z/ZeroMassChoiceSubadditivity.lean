@@ -1,7 +1,10 @@
 /- Reading edition
-Proves that finite support, grid boundedness, and basic finiteness are preserved by box
-addition or finite renamings, and deduces an almost-subadditive upper bound for zero-mass
-choice functionals on box sums.
+Proves that finite support is preserved by box addition, and that grid boundedness
+and basic finiteness are preserved by finite renamings. Deduces an almost-subadditive
+upper bound for the weighted local remainder of a zero-mass choice functional on box
+sums. The `ZeroMassSubadditivity` namespace contains only the preservation lemmas,
+not the subadditivity theorem. The name `isFiniteBasic_smul_translate` describes a
+finite renaming, not a translation.
 -/
 
 module
@@ -43,9 +46,9 @@ theorem isFiniteBasic_smul_translate (g : finiteRenamingGroup CoordSlot) {y : h.
 
 end ZeroMassSubadditivity
 
-theorem zeroMassChoice_boxAdd_le {S : ∀ p : Place2 L, ImportedHeightTransferSite h c p} (ν : ZeroMassChoice S) {supportedSet : ℝ} (hB : h.BoxDefectLowerBound supportedSet) {y z : h.W.M.F}
+theorem zeroMassChoice_boxAdd_le {S : ∀ p : Place2 L, ImportedHeightTransferSite h c p} (ν : ZeroMassChoice S) {boxDefectCoeff : ℝ} (hB : h.BoxDefectLowerBound boxDefectCoeff) {y z : h.W.M.F}
     {δ R : ℝ} (hδ : 0 < δ) (hDeltaLeR2 : δ ≤ R) (hy : h.isFiniteBasic y) (hz : h.isFiniteBasic z) (hGridY : GridBounded y δ R)
-    (hGridZ : GridBounded z δ R) : ν.weightedLocalRemainder (y ⊞₂ z) ≤ ν.weightedLocalRemainder y + ν.weightedLocalRemainder z + supportedSet * R * Real.log (2 * R / δ) := by
+    (hGridZ : GridBounded z δ R) : ν.weightedLocalRemainder (y ⊞₂ z) ≤ ν.weightedLocalRemainder y + ν.weightedLocalRemainder z + boxDefectCoeff * R * Real.log (2 * R / δ) := by
   obtain ⟨I, hI⟩ := Ext.isFiniteBasic.finitely_supported hy
   obtain ⟨J, hJSpec⟩ := Ext.isFiniteBasic.finitely_supported hz
   obtain ⟨g, hg⟩ := c.spec (I ∪ J)
@@ -68,9 +71,9 @@ theorem zeroMassChoice_boxAdd_le {S : ∀ p : Place2 L, ImportedHeightTransferSi
   have hB' := hB (g • y) (g • z) δ R hδ hDeltaLeR2 (ZeroMassSubadditivity.isFiniteBasic_smul_translate g hy) (ZeroMassSubadditivity.isFiniteBasic_smul_translate g hz)
     (ZeroMassSubadditivity.grid_bounded_smul_renaming g hGridY) (ZeroMassSubadditivity.grid_bounded_smul_renaming g hGridZ) τ ∅ (by simp)
   rw [Finset.sum_empty, add_zero] at hB'
-  have hSmulAdd : g • y ⊞₂ g • z = g • (y ⊞₂ z) := by
+  have hSmulBoxAdd : g • y ⊞₂ g • z = g • (y ⊞₂ z) := by
     simp only [EquivariantModel.smul_eq_actOn, EquivariantModel.actOn_add]
-  rw [hSmulAdd, key _ (Ext.is_finite_basic_box h.toExt hy hz) (ZeroMassSubadditivity.supported_on_box_add hyI hzI), key y hy hyI,
+  rw [hSmulBoxAdd, key _ (Ext.is_finite_basic_box h.toExt hy hz) (ZeroMassSubadditivity.supported_on_box_add hyI hzI), key y hy hyI,
     key z hz hzI] at hB'
   exact hB'
 

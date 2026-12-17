@@ -1,7 +1,9 @@
 /- Reading edition
-Proves computability of the auxiliary degree bound and the binary form height bound built
-from a computable function, using primitive recursiveness of the base two logarithm and
-natural subtraction.
+Proves the base two logarithm is primitive recursive and natural subtraction is
+computable. The index bound and the selected constant built from a computable
+function are computable. These assemble the step bounds computability statement,
+whose dimension parameter is where the logarithm is used. Names saying auxiliary
+degree bound and binary form height bound state those two bounds.
 -/
 
 module

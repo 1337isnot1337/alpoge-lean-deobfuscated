@@ -9,7 +9,7 @@ noncomputable section
 namespace ArithmeticCore.V.AtlasAssembly.GermBounds.MatrixTransfer
 theorem derivation_basis_of_surjective : SurjectiveLiftExpansion := by
   intro hCriterion F₀ F _ _ _ _ 𝒢 𝒢' ε X L hsurj hX
-  have hGDerivs : 𝒢'.GridBoundary X L 𝒢'.D := ((hCriterion F 𝒢' 0 X L).2.1 hX).1
+  have hGridBoundary : 𝒢'.GridBoundary X L 𝒢'.D := ((hCriterion F 𝒢' 0 X L).2.1 hX).1
   have hinj : Function.Injective (Sum.elim (Fin.elim0 : Fin 0 → Fin 𝒢'.s) ε.e) := by
     rintro (a | a) (b | b) h
     · exact a.elim0
@@ -24,10 +24,10 @@ theorem derivation_basis_of_surjective : SurjectiveLiftExpansion := by
     · rfl
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [hElimEq]
-    exact hGDerivs.1.comp _ hinj
+    exact hGridBoundary.1.comp _ hinj
   · rintro (a | a) i
     · exact a.elim0
-    · exact hGDerivs.2 (ε.e a) i
+    · exact hGridBoundary.2 (ε.e a) i
   · have h := Fintype.card_of_bijective (⟨ε.e.injective, hsurj⟩ : Function.Bijective ε.e)
     simpa using h
 

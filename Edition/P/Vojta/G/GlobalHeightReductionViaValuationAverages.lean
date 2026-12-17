@@ -1,7 +1,8 @@
 /- Reading edition
-Proves that almost all sampled valuations are trivial on a finite set, that logarithms of
-maxima have finite steps, and that nonnegative mean of a log difference orders averaged
-heights, yielding a global height reduction.
+Proves that at almost all normalized places every nonzero element of a finite set
+has value one, that logarithms of finite maxima give admissible place functions,
+and that nonnegative mean of a scaled log difference orders the averaged heights.
+A ceiling estimate then yields the global height reduction.
 -/
 
 import P.Vojta.D.DefinableRelationsAndCoordinateImages
@@ -76,7 +77,7 @@ end GlobalHeightReductionProof
 
 open GlobalHeightReductionProof in
 theorem global_height_reduction : FirstMomentLowerBoundReduction := by
-  intro pairSumCorrectedForm hP hSumAux D hShiftInvariant A hMain hA P _ V κ _ a R hFunProp partialX thin f ε ⟨I, J, S, T, n, ofFunction, hS, hT, hf⟩ hWitness
+  intro meanAxioms hP hSumAux D hShiftInvariant A hMain hA P _ V κ _ a R hFunProp partialX thin f ε ⟨I, J, S, T, n, ofFunction, hS, hT, hf⟩ hWitness
   have := hS.1.1
   have := hT.1.1
   have hQ : IsAlgebraicFamily V (fun π => I π ⊕ J π) fun π τ => Sum.elim (S π τ) (T π τ) := ⟨hS.1.sum2 hT.1,
@@ -100,14 +101,14 @@ theorem global_height_reduction : FirstMomentLowerBoundReduction := by
     rintro L τ hτ s - t - ⟨x, hx, e⟩
     obtain rfl : s = S π ⟨ℂ, x, .trivial⟩ := funext fun i => e (.inl i)
     obtain rfl : t = T π ⟨ℂ, x, .trivial⟩ := funext fun i => e (.inr i)
-    exact averageHeight_le_of_mean_nonneg (pairSumCorrectedForm.mean L ℂ τ hτ) _ _ hn _ (fun b => hScaleEq x (valuationToAbsoluteValue b.1) .trivial) (hm L τ hτ x hx))
+    exact averageHeight_le_of_mean_nonneg (meanAxioms.mean L ℂ τ hτ) _ _ hn _ (fun b => hScaleEq x (valuationToAbsoluteValue b.1) .trivial) (hm L τ hτ x hx))
     σ s s0 t t0 ⟨σ ∘ y, hy, fun i => (DefinableRelations.map hQ π σ y .trivial _ i).symm⟩
   have h0 : 0 ≤ ht (y ∘ a π) := (hP.part.1 _ _ (y ∘ a π) _ fun j => .inr (.inr ⟨j, rfl⟩)).1
   have h2 := div_mul_ceil_inv_add_one_le (u := ht (Sum.elim s t)) hε h0 (hc π σ y .trivial hy).1
   choose y₀ hy₀ using hE
   obtain rfl : y = algebraMap E Qbar ∘ y₀ := funext fun v => (hy₀ v).symm
-  obtain ⟨fs, hfs⟩ := (hP.sum E X _ s fun i => ⟨_, (DefinableRelations.map hS π _ y₀ .trivial _ i).symm⟩).1 s0
-  obtain ⟨ft, hft⟩ := (hP.sum E X _ t fun i => ⟨_, (DefinableRelations.map hT π _ y₀ .trivial _ i).symm⟩).1 t0
+  obtain ⟨fs, hsRepr⟩ := (hP.sum E X _ s fun i => ⟨_, (DefinableRelations.map hS π _ y₀ .trivial _ i).symm⟩).1 s0
+  obtain ⟨ft, htRepr⟩ := (hP.sum E X _ t fun i => ⟨_, (DefinableRelations.map hT π _ y₀ .trivial _ i).symm⟩).1 t0
   obtain ⟨-, add, smul, -⟩ := hSumAux E X
   obtain ⟨f1, e1⟩ := smul (fun v => Real.log (⨆ i, v (t i))) (-1) ft
   obtain ⟨f2, e2, -⟩ := add (fun v => Real.log (⨆ i, v (s i))) _ fs f1
@@ -117,7 +118,7 @@ theorem global_height_reduction : FirstMomentLowerBoundReduction := by
     rw [eq_inv_mul_iff_mul_eq₀ hn.ne', hScaleEq _ v .trivial, neg_one_mul, ← sub_eq_add_neg]
   rw [e]
   refine ⟨fScaled, ?_⟩
-  rw [hfScaled, e2, e1, hfs, hft, le_inv_mul_iff₀ hn]
+  rw [hfScaled, e2, e1, hsRepr, htRepr, le_inv_mul_iff₀ hn]
   have hd : (0 : ℝ) ≤ finrank ℚ E := Nat.cast_nonneg _
   generalize ht ((algebraMap E Qbar ∘ y₀) ∘ a π) = h at *
   have h3 : absoluteLogHeight2 t - absoluteLogHeight2 s ≤ ε π * h + (c π + |C π|) := by linarith [le_abs_self (C π)]

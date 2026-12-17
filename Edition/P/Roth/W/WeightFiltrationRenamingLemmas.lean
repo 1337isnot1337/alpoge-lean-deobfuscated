@@ -1,7 +1,11 @@
 /- Reading edition
-Proves that truncation ideals depend only on low Witt coordinates, that renaming commutes
-with Frobenius lifts and preserves weight bounds, and monotonicity and multiplicativity
-facts for weight submodules.
+Shows the weight ideal of a Witt vector depends only on low coefficients and is
+antitone in its threshold. The binary to ternary coordinate embedding commutes
+with the Witt Frobenius substitution and preserves weight bounds. Frobenius lifts
+of variables and bounded degree polynomials have the expected weights. Relation
+spaces are monotone in their degree parameter. A product estimate holds for a
+submodule times a weight submodule. The truncation ideal name states the weight
+ideal.
 -/
 
 module
@@ -24,7 +28,7 @@ theorem truncIdeal_congr_of_coeff_eq {ι : Type} {p : ℕ} [Fact p.Prime] {K : T
   unfold weightIdeal2
   rw [he]
 
-private theorem weight_ideal_le_of_le {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ} {n : ℕ}
+private theorem weightIdeal_antitone {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ} {n : ℕ}
     (f : WittVector p (CoordPolynomial K dep)) {t t' : ℝ} (h : t ≤ t') : weightIdeal2 p K dep n f t' ≤ weightIdeal2 p K dep n f t := by
   unfold weightIdeal2
   exact Ideal.span_mono (SetLike.coe_subset_coe.2 (Submodule.map_mono fun Q hQ =>

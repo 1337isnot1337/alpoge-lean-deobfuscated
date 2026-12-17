@@ -1,6 +1,12 @@
 /- Reading edition
-Compares sums of an antitone nonnegative integrable function at integer shifts with its
-tail integral, then applies this to obtain Gaussian theta sums within one of the width.
+For a function nonnegative everywhere, antitone on `Ici a`, and integrable on
+`Ioi a`, proves summability of the values at integer shifts and the comparison
+between the tail integral and the shifted sum. Applying this on both sides of
+`⌊c⌋` shows that, for `σ > 0`, the Gaussian sum over the integers is summable
+and differs from `σ * Real.sqrt (2 * Real.pi)` by at most `1`. Warning:
+`FrameSolutionRing` is the right tail sum, a real number. It is not a frame, a
+solution, or a ring. `summable_exp_sq_approx` bounds the difference from
+`σ * Real.sqrt (2 * Real.pi)`. No variance is computed in this file.
 -/
 
 module
@@ -108,7 +114,7 @@ theorem summable_exp_sq_approx (σ c : ℝ) (hσ : 0 < σ) :
   refine ⟨hsum.summable, ?_⟩
   show |∑' n : ℤ, f n - σ * Real.sqrt (2 * Real.pi)| ≤ 1
   rw [hsum.tsum_eq, ← hG]
-  have hIntegralSplit2 := intervalIntegral.integral_interval_add_Ioi hint.integrableOn hint.integrableOn
+  have hIntegralMToMSuccAddIoiMSuccEqIoiM := intervalIntegral.integral_interval_add_Ioi hint.integrableOn hint.integrableOn
     (a := m) (b := m + 1)
   have hT := intervalIntegral.integral_Iic_add_Ioi hint.integrableOn hint.integrableOn (b := m)
   set J := ∫ x in m..m + 1, f x
@@ -130,8 +136,8 @@ theorem summable_exp_sq_approx (σ c : ℝ) (hσ : 0 < σ) :
   have hp1 : (1 - (c - m)) * f m ≤ 1 - (c - m) :=
     mul_le_of_le_one_right (by linarith) (hFLeOne m)
   have hp2 : (c - m) * f (m + 1) ≤ c - m := mul_le_of_le_one_right (by linarith) (hFLeOne (m + 1))
-  obtain ⟨-, hR1, hRightSecondBound⟩ := hR
-  obtain ⟨-, hLeftFirstBound, hL2⟩ := hL
+  obtain ⟨-, hR1, hRightSumLeFirstTermAddIntegral⟩ := hR
+  obtain ⟨-, hLeftIntegralLeSum, hL2⟩ := hL
   rw [abs_sub_le_iff]
   constructor <;> nlinarith
 

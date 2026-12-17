@@ -1,6 +1,8 @@
 /- Reading edition
-Establishes closure properties of integral spans and local shift points, then uses complex
-prefix spans and permuted coordinate bounds to eliminate initial coordinates.
+Establishes closure properties of integral spans and locally admissible vectors, then uses
+complex prefix spans and permuted coordinate bounds to eliminate initial coordinates.
+The closure lemmas named for `localShiftPoint` concern `locallyAdmissibleVectors`. No
+shift operation appears in their statements.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements
@@ -227,8 +229,8 @@ theorem exists_bounded_triangular_correction {M : Matrix (Fin n) (Fin n) ℂ} {X
     set u := ∑ l, c l • X (e l)
     have h0 : ∀ i : Fin n, i.val < J.val → (M *ᵥ u) (π i) = 0 := by
       intro i hi
-      have hIndexEq11 : e ⟨i.val, hi⟩ = i := Fin.ext rfl
-      rw [← hIndexEq11, ← hQ, hc, Pi.zero_apply]
+      have hIndexEq : e ⟨i.val, hi⟩ = i := Fin.ext rfl
+      rw [← hIndexEq, ← hQ, hc, Pi.zero_apply]
     have h1 : ∀ i : Fin n, (M *ᵥ u) (π i) = 0 := by
       intro i
       by_cases hi : i.val < J.val
@@ -252,9 +254,9 @@ theorem exists_bounded_triangular_correction {M : Matrix (Fin n) (Fin n) ℂ} {X
   set u := ∑ l, c l • X (e l)
   have hEntryZero : ∀ i : Fin n, i.val < J.val → (M *ᵥ (X J + u)) (π i) = 0 := by
     intro i hi
-    have hIndexEq11 : e ⟨i.val, hi⟩ = i := Fin.ext rfl
+    have hIndexEq : e ⟨i.val, hi⟩ = i := Fin.ext rfl
     have h := congr_fun hc ⟨i.val, hi⟩
-    rw [hQ, hIndexEq11] at h
+    rw [hQ, hIndexEq] at h
     rw [mulVec_add, Pi.add_apply, h, add_neg_cancel]
   refine ⟨u, hmem c, hEntryZero, fun i => ?_⟩
   have hC : 0 ≤ (1 + 2 ^ n * n : ℝ) * μ := by positivity

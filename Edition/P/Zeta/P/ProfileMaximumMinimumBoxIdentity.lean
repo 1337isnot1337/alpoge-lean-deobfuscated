@@ -1,6 +1,12 @@
 /- Reading edition
-Uses a measurable cutoff and nondegenerate paired coordinates to rewrite a box sum
-involving a coordinate difference in terms of pointwise profile maxima and minima.
+Uses a measurable cutoff and uniform paired coordinates to rewrite a box sum involving a
+coordinate difference in terms of pointwise profile maxima and minima. The cutoff
+hypotheses compare the two profiles after subtracting the cutoff and after taking minima
+with it. Names left unchanged assert false mathematics. The private names
+`nondegenerate_surjective_add_map3`, `nondegenerate_pair_coord3` and
+`nondegenerate_sum_elim_of_pair` state uniformity. The name `hProductBound7` states
+uniformity of a pair, not a product bound. The names `one_le_I_two` and
+`alpha_add_three_le_two_pow_I_two` state pairing equalities.
 -/
 
 module
@@ -35,14 +41,14 @@ private theorem lipschitz_box_right (g : X) : LipschitzWith 1 fun x : X => x ⊞
   simp only [dist_self, add_zero] at this
   simpa using this
 
-private theorem box_assoc_of_flat_replacement {𝒦 : Set X} (hCone5 : FlatSubcone 𝒦) {e f f' g : X} (he : e ∈ 𝒦) (hf' : f' ∈ 𝒦)
+private theorem box_assoc_of_flat_replacement {𝒦 : Set X} (hCone : FlatSubcone 𝒦) {e f f' g : X} (he : e ∈ 𝒦) (hf' : f' ∈ 𝒦)
     (hg : g ∈ 𝒦) (hfg : f ⊞₂ g = f' ⊞₂ g) (hn : norm2 f = norm2 f') (hef : pairing2 e f = pairing2 e f') :
     e ⊞₂ f ⊞₂ g = e ⊞₂ (f' ⊞₂ g) := by
   have a1 : pairing2 (e ⊞₂ g) (f' ⊞₂ g) = pairing2 e f' + pairing2 e g + pairing2 f' g + pairing2 g g := by
-    rw [hCone5.add _ hf' _ hg _ (hCone5.box _ he _ hg), inner_comm _ f', inner_comm _ g, hCone5.add _ he _ hg _ hf',
-      hCone5.add _ he _ hg _ hg, inner_comm f' e, inner_comm f' g, inner_comm g e]
+    rw [hCone.add _ hf' _ hg _ (hCone.box _ he _ hg), inner_comm _ f', inner_comm _ g, hCone.add _ he _ hg _ hf',
+      hCone.add _ he _ hg _ hg, inner_comm f' e, inner_comm f' g, inner_comm g e]
     ring
-  have a2 : pairing2 e (f' ⊞₂ g) = pairing2 e f' + pairing2 e g := hCone5.add _ hf' _ hg _ he
+  have a2 : pairing2 e (f' ⊞₂ g) = pairing2 e f' + pairing2 e g := hCone.add _ hf' _ hg _ he
   have hGramEq7 : pairing2 f g = pairing2 f' g := by
     have h1 := normOf_box_sq f g
     rw [hfg, normOf_box_sq, hn] at h1
@@ -96,7 +102,7 @@ end Geometry
 
 section BasicLemmas
 
-private theorem is_decreasing_profile_tsub2 {n : ℕ} {a : ℕ → ℝ → ℝ≥0} (ha : ZeroEstimates.IsDecreasingProfile n a) {c : ℝ → ℝ≥0}
+private theorem is_decreasing_profile_tsub {n : ℕ} {a : ℕ → ℝ → ℝ≥0} (ha : ZeroEstimates.IsDecreasingProfile n a) {c : ℝ → ℝ≥0}
     (hc : Measurable c) : ZeroEstimates.IsDecreasingProfile n fun i μ => a i μ - c μ := by
   obtain ⟨m, ⟨B, hB⟩, d, z⟩ := ha
   refine ⟨fun i => (m i).sub hc, ⟨B, fun i μ => tsub_le_self.trans (hB i μ)⟩,
@@ -114,16 +120,16 @@ private theorem decreasing_profile_min_cutoff {n : ℕ} {a : ℕ → ℝ → ℝ
 
 variable {a b c : ℝ≥0}
 
-private theorem max_min_cutoff_identities (affine_height_linear_forms_le_add_const : b - c ≤ a - c) (hMinLe5 : min a c ≤ min b c) :
+private theorem max_min_cutoff_identities (hTsubLe : b - c ≤ a - c) (hMinLe : min a c ≤ min b c) :
     max a b = a - c + min b c ∧ min a b = b - c + min a c ∧ (a - c) * min a c = (a - c) * min b c ∧
       (b - c) * min b c = (b - c) * min a c := by
   rcases le_total c a with h | h
-  · have hcb : c ≤ b := by rw [min_eq_right h] at hMinLe5; exact (le_min_iff.1 hMinLe5).1
-    have hba : b ≤ a := (tsub_le_tsub_iff_right h).1 affine_height_linear_forms_le_add_const
+  · have hcb : c ≤ b := by rw [min_eq_right h] at hMinLe; exact (le_min_iff.1 hMinLe).1
+    have hba : b ≤ a := (tsub_le_tsub_iff_right h).1 hTsubLe
     refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [max_eq_left hba, min_eq_right hba, min_eq_right hcb, min_eq_right h,
       tsub_add_cancel_of_le h, tsub_add_cancel_of_le hcb]
-  · have hbc : b ≤ c := by rw [tsub_eq_zero_of_le h] at affine_height_linear_forms_le_add_const; exact tsub_eq_zero_iff_le.1 (le_zero_iff.1 affine_height_linear_forms_le_add_const)
-    have hab : a ≤ b := by rw [min_eq_left h, min_eq_left hbc] at hMinLe5; exact hMinLe5
+  · have hbc : b ≤ c := by rw [tsub_eq_zero_of_le h] at hTsubLe; exact tsub_eq_zero_iff_le.1 (le_zero_iff.1 hTsubLe)
+    have hab : a ≤ b := by rw [min_eq_left h, min_eq_left hbc] at hMinLe; exact hMinLe
     refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [max_eq_right hab, min_eq_left hab, min_eq_left hbc, min_eq_left h,
       tsub_eq_zero_of_le h, tsub_eq_zero_of_le hbc]
 
@@ -149,17 +155,17 @@ private theorem nondegenerate_sum_elim_of_pair {X Y : SampleDomain → σ → ZM
     Uniform2 fun ω (x : σ ⊕ σ) => Sum.elim (X ω) (Y ω) x :=
   h.comp (uniform_fibers_equiv (Equiv.sumArrowEquivProdArrow σ σ (ZMod (p ^ n))).symm)
 
-private theorem nondegenerate_left_of_pair {X Y : SampleDomain → σ → ZMod (p ^ n)} (h : Uniform2 (pair2 X Y)) : Uniform2 X :=
+private theorem uniform_left_of_pair {X Y : SampleDomain → σ → ZMod (p ^ n)} (h : Uniform2 (pair2 X Y)) : Uniform2 X :=
   nondegenerate_surjective_add_map3 h (AddMonoidHom.fst (σ → ZMod (p ^ n)) (σ → ZMod (p ^ n))) (fun x => ⟨(x, 0), rfl⟩)
     fun _ => rfl
 
-private theorem exists_flat_subcone_of_nondegenerate_pair {X Y : SampleDomain → σ → ZMod (p ^ n)} (h : Uniform2 (pair2 X Y)) :
+private theorem exists_flat_subcone_of_uniform_pair {X Y : SampleDomain → σ → ZMod (p ^ n)} (h : Uniform2 (pair2 X Y)) :
     ∃ ℒ : Set W.M.F, FlatSubcone ℒ ∧
       (∀ α (a : ℕ → ℝ → ℝ≥0), ZeroEstimates.IsDecreasingProfile n a → ZeroEstimates.layeredDigitSum S n a (fun ω => X ω α) ∈ ℒ) ∧
       (∀ α (a : ℕ → ℝ → ℝ≥0), ZeroEstimates.IsDecreasingProfile n a → ZeroEstimates.layeredDigitSum S n a (fun ω => Y ω α) ∈ ℒ) ∧
       partitionValue W X ∈ ℒ ∧ partitionValue W Y ∈ ℒ := by
   obtain ⟨ℒ, hFlatSubcone, hmem, -, -⟩ := S.exists_common_flat_orthogonal_cone (E := fun x ω => Sum.elim (X ω) (Y ω) x) (nondegenerate_sum_elim_of_pair h)
-  have hX : Uniform2 X := nondegenerate_left_of_pair h
+  have hX : Uniform2 X := uniform_left_of_pair h
   have hY : Uniform2 Y := nondegenerate_surjective_add_map3 h (AddMonoidHom.snd (σ → ZMod (p ^ n)) (σ → ZMod (p ^ n)))
     (fun x => ⟨(0, x), rfl⟩) fun _ => rfl
   refine ⟨ℒ, hFlatSubcone, fun α a ha => hmem (Sum.inl α) _ (ZeroEstimates.Cone.layered_digit_sum_mem_cone S ha),
@@ -178,10 +184,10 @@ private theorem profile_sum_mem_flat_subcone {ℒ : Set W.M.F} (hFlatSubcone : F
 private theorem profile_box_invariant_unit_shear {a b : σ → ℕ → ℝ → ℝ≥0} (ha : ∀ α, ZeroEstimates.IsDecreasingProfile n (a α))
     (hb : ∀ α, ZeroEstimates.IsDecreasingProfile n (b α)) (hab : ∀ α m, ∀ μ ∈ admissibleWindow p, a α m μ ≤ b α m μ)
     {X Y Z : SampleDomain → σ → ZMod (p ^ n)} (β : (ZMod (p ^ n))ˣ) (χ : ZMod (p ^ n))
-    (hDataZ : ∀ ω α, Z ω α = β * X ω α + χ * Y ω α) (hXY : Uniform2 (pair2 X Y)) (hNondegZY : Uniform2 (pair2 Z Y)) :
+    (hDataZ : ∀ ω α, Z ω α = β * X ω α + χ * Y ω α) (hXY : Uniform2 (pair2 X Y)) (hUniformZY : Uniform2 (pair2 Z Y)) :
     ZeroEstimates.Cone.coneSum2 S n a Z ⊞₂ ZeroEstimates.Cone.coneSum2 S n b Y = ZeroEstimates.Cone.coneSum2 S n a X ⊞₂ ZeroEstimates.Cone.coneSum2 S n b Y := by
-  obtain ⟨ℒ, hFlatSubcone, hX, hY, -⟩ := exists_flat_subcone_of_nondegenerate_pair S hXY
-  obtain ⟨ℒ', hConePrimeSpec, hZ', hY', -⟩ := exists_flat_subcone_of_nondegenerate_pair S hNondegZY
+  obtain ⟨ℒ, hFlatSubcone, hX, hY, -⟩ := exists_flat_subcone_of_uniform_pair S hXY
+  obtain ⟨ℒ', hConePrimeSpec, hZ', hY', -⟩ := exists_flat_subcone_of_uniform_pair S hUniformZY
   simp only [ZeroEstimates.Cone.coneSum2]
   rw [← hConePrimeSpec.finsetBoxSum_box (fun α _ => hZ' α _ (ha α)) (fun α _ => hY' α _ (hb α)),
     ← hFlatSubcone.finsetBoxSum_box (fun α _ => hX α _ (ha α)) (fun α _ => hY α _ (hb α))]
@@ -245,8 +251,8 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : W
 theorem profile_box_max_min_identity (hW : ZeroEstimates.StandardWindowConventions) {ξ₁ ξ₂ : σ → ℕ → ℝ → ℝ≥0} (h₁ : ∀ α, ZeroEstimates.IsDecreasingProfile n (ξ₁ α))
     (h₂ : ∀ α, ZeroEstimates.IsDecreasingProfile n (ξ₂ α)) {K : ℝ≥0} (hK₁ : ∀ α i, ∀ μ ∈ admissibleWindow p, ξ₁ α i μ ≤ K)
     (hK₂ : ∀ α i, ∀ μ ∈ admissibleWindow p, ξ₂ α i μ ≤ K) {c : σ → ℝ → ℝ≥0} (hc : ∀ α, Measurable (c α))
-    (affine_height_linear_forms_le_add_const : ∀ α i, ∀ μ ∈ admissibleWindow p, ξ₂ α i μ - c α μ ≤ ξ₁ α i μ - c α μ)
-    (hMinLe5 : ∀ α i, ∀ μ ∈ admissibleWindow p, min (ξ₁ α i μ) (c α μ) ≤ min (ξ₂ α i μ) (c α μ))
+    (hTsubLe : ∀ α i, ∀ μ ∈ admissibleWindow p, ξ₂ α i μ - c α μ ≤ ξ₁ α i μ - c α μ)
+    (hMinLe : ∀ α i, ∀ μ ∈ admissibleWindow p, min (ξ₁ α i μ) (c α μ) ≤ min (ξ₂ α i μ) (c α μ))
     {A Δ : SampleDomain → σ → ZMod (p ^ n)} (hProductBound7 : Uniform2 (pair2 A Δ)) :
     (ZeroEstimates.Cone.coneSum2 S n ξ₁ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n ξ₂ (fun ω => A ω - Δ ω)) ⊞₂ K • partitionValue W Δ =
       ZeroEstimates.Cone.coneSum2 S n (fun α i μ => max (ξ₁ α i μ) (ξ₂ α i μ)) A ⊞₂
@@ -256,14 +262,14 @@ theorem profile_box_max_min_identity (hW : ZeroEstimates.StandardWindowConventio
   obtain ⟨f₁, hf₁⟩ : ∃ f : σ → ℕ → ℝ → ℝ≥0, f = fun α i μ => min (ξ₁ α i μ) (c α μ) := ⟨_, rfl⟩
   obtain ⟨e₂, he₂⟩ : ∃ e : σ → ℕ → ℝ → ℝ≥0, e = fun α i μ => ξ₂ α i μ - c α μ := ⟨_, rfl⟩
   obtain ⟨f₂, hf₂⟩ : ∃ f : σ → ℕ → ℝ → ℝ≥0, f = fun α i μ => min (ξ₂ α i μ) (c α μ) := ⟨_, rfl⟩
-  have hEOne : ∀ α, ZeroEstimates.IsDecreasingProfile n (e₁ α) := by rw [he₁]; exact fun α => is_decreasing_profile_tsub2 (h₁ α) (hc α)
+  have hEOne : ∀ α, ZeroEstimates.IsDecreasingProfile n (e₁ α) := by rw [he₁]; exact fun α => is_decreasing_profile_tsub (h₁ α) (hc α)
   have hFOne : ∀ α, ZeroEstimates.IsDecreasingProfile n (f₁ α) := by rw [hf₁]; exact fun α => decreasing_profile_min_cutoff (h₁ α) (hc α)
-  have hETwo : ∀ α, ZeroEstimates.IsDecreasingProfile n (e₂ α) := by rw [he₂]; exact fun α => is_decreasing_profile_tsub2 (h₂ α) (hc α)
+  have hETwo : ∀ α, ZeroEstimates.IsDecreasingProfile n (e₂ α) := by rw [he₂]; exact fun α => is_decreasing_profile_tsub (h₂ α) (hc α)
   have hFTwo : ∀ α, ZeroEstimates.IsDecreasingProfile n (f₂ α) := by rw [hf₂]; exact fun α => decreasing_profile_min_cutoff (h₂ α) (hc α)
   set B : SampleDomain → σ → ZMod (p ^ n) := fun ω => A ω - Δ ω with hB
   let fstHom2 := AddMonoidHom.fst (σ → ZMod (p ^ n)) (σ → ZMod (p ^ n))
   let sndHom2 := AddMonoidHom.snd (σ → ZMod (p ^ n)) (σ → ZMod (p ^ n))
-  have hABNondeg : Uniform2 (pair2 A B) := nondegenerate_surjective_add_map3 hProductBound7 (fstHom2.prod (fstHom2 - sndHom2))
+  have hABUniform : Uniform2 (pair2 A B) := nondegenerate_surjective_add_map3 hProductBound7 (fstHom2.prod (fstHom2 - sndHom2))
     (by rintro ⟨u, v⟩; exact ⟨(u, u - v), by simp [fstHom2, sndHom2]⟩) fun ω => by simp [pair2, fstHom2, sndHom2, hB]
   have hIndepBA : Uniform2 (pair2 B A) := nondegenerate_surjective_add_map3 hProductBound7 ((fstHom2 - sndHom2).prod fstHom2)
     (by rintro ⟨u, v⟩; exact ⟨(v, v - u), by simp [fstHom2, sndHom2]⟩) fun ω => by simp [pair2, fstHom2, sndHom2, hB]
@@ -273,21 +279,21 @@ theorem profile_box_max_min_identity (hW : ZeroEstimates.StandardWindowConventio
     (by rintro ⟨u, v⟩; exact ⟨(u + v, u), by simp [fstHom2, sndHom2]⟩) fun ω => by simp [pair2, fstHom2, sndHom2, hB]
   have hNondegBDelta : Uniform2 (pair2 B Δ) := nondegenerate_surjective_add_map3 hProductBound7 ((fstHom2 - sndHom2).prod sndHom2)
     (by rintro ⟨u, v⟩; exact ⟨(u + v, v), by simp [fstHom2, sndHom2]⟩) fun ω => by simp [pair2, fstHom2, sndHom2, hB]
-  have hANondeg : Uniform2 A := nondegenerate_left_of_pair hProductBound7
-  have hBNondeg : Uniform2 B := nondegenerate_left_of_pair hIndepBA
-  have uD : Uniform2 Δ := nondegenerate_left_of_pair hNondegDeltaA
-  obtain ⟨coneAB, hConeAB, hConeABLeft, hConeABRight, -, -⟩ := exists_flat_subcone_of_nondegenerate_pair S hABNondeg
-  obtain ⟨coneADelta, hConeADelta, hConeADeltaLeft, hConeADeltaRight, -, hDeltaMem3⟩ := exists_flat_subcone_of_nondegenerate_pair S hProductBound7
-  obtain ⟨coneDeltaB, hConeDeltaB, hConeDeltaBLeft, hConeDeltaBRight, hDeltaMemCone, -⟩ := exists_flat_subcone_of_nondegenerate_pair S hNondegDeltaB
+  have hAUniform : Uniform2 A := uniform_left_of_pair hProductBound7
+  have hBUniform : Uniform2 B := uniform_left_of_pair hIndepBA
+  have uD : Uniform2 Δ := uniform_left_of_pair hNondegDeltaA
+  obtain ⟨coneAB, hConeAB, hConeABLeft, hConeABRight, -, -⟩ := exists_flat_subcone_of_uniform_pair S hABUniform
+  obtain ⟨coneADelta, hConeADelta, hConeADeltaLeft, hConeADeltaRight, -, hDeltaMem3⟩ := exists_flat_subcone_of_uniform_pair S hProductBound7
+  obtain ⟨coneDeltaB, hConeDeltaB, hConeDeltaBLeft, hConeDeltaBRight, hDeltaMemCone, -⟩ := exists_flat_subcone_of_uniform_pair S hNondegDeltaB
   have hG₂ : K • partitionValue W Δ ∈ coneADelta := hConeADelta.smul K _ hDeltaMem3
   have hScaledDeltaMem : K • partitionValue W Δ ∈ coneDeltaB := hConeDeltaB.smul K _ hDeltaMemCone
   have hXiOneSplit : ZeroEstimates.Cone.coneSum2 S n ξ₁ A = ZeroEstimates.Cone.coneSum2 S n e₁ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₁ A := by
-    rw [← ZeroEstimates.Cone.cone_add_eq_join S hEOne hFOne hANondeg]
+    rw [← ZeroEstimates.Cone.cone_add_eq_join S hEOne hFOne hAUniform]
     congr 1
     funext α i μ
     simp [he₁, hf₁, tsub_add_min]
   have hXiTwoSplit : ZeroEstimates.Cone.coneSum2 S n ξ₂ B = ZeroEstimates.Cone.coneSum2 S n e₂ B ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₂ B := by
-    rw [← ZeroEstimates.Cone.cone_add_eq_join S hETwo hFTwo hBNondeg]
+    rw [← ZeroEstimates.Cone.cone_add_eq_join S hETwo hFTwo hBUniform]
     congr 1
     funext α i μ
     simp [he₂, hf₂, tsub_add_min]
@@ -299,14 +305,14 @@ theorem profile_box_max_min_identity (hW : ZeroEstimates.StandardWindowConventio
       (profile_sum_mem_flat_subcone S hConeAB hConeABRight hFTwo)
   have hEPairEq : ZeroEstimates.Cone.coneSum2 S n e₁ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n e₂ B =
       ZeroEstimates.Cone.coneSum2 S n e₁ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n e₂ Δ := by
-    have h := profile_box_invariant_unit_shear S hETwo hEOne (fun α m μ hμ => by simp only [he₁, he₂]; exact affine_height_linear_forms_le_add_const α m μ hμ)
+    have h := profile_box_invariant_unit_shear S hETwo hEOne (fun α m μ hμ => by simp only [he₁, he₂]; exact hTsubLe α m μ hμ)
       (X := B) (Y := A) (Z := Δ) (-1) 1 (fun ω α => by simp only [hB, Pi.sub_apply, Units.val_neg, Units.val_one]; ring)
       hIndepBA hNondegDeltaA
     rw [box_comm, ← h, box_comm]
   have hFPairEq : ZeroEstimates.Cone.coneSum2 S n f₁ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₂ B =
       ZeroEstimates.Cone.coneSum2 S n f₁ Δ ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₂ B :=
-    (profile_box_invariant_unit_shear S hFOne hFTwo (fun α m μ hμ => by simp only [hf₁, hf₂]; exact hMinLe5 α m μ hμ)
-      (X := A) (Y := B) (Z := Δ) 1 (-1) (fun ω α => by simp only [hB, Pi.sub_apply, Units.val_one]; ring) hABNondeg hNondegDeltaB).symm
+    (profile_box_invariant_unit_shear S hFOne hFTwo (fun α m μ hμ => by simp only [hf₁, hf₂]; exact hMinLe α m μ hμ)
+      (X := A) (Y := B) (Z := Δ) 1 (-1) (fun ω α => by simp only [hB, Pi.sub_apply, Units.val_one]; ring) hABUniform hNondegDeltaB).symm
   have hff : (ZeroEstimates.Cone.coneSum2 S n f₁ Δ ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₂ B) ⊞₂ K • partitionValue W Δ =
       (ZeroEstimates.Cone.coneSum2 S n f₂ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₁ Δ) ⊞₂ K • partitionValue W Δ := by
     have hle := ZeroEstimates.Cone.cone_sum_le_scaled_partition S hFTwo (ϱ := K)
@@ -328,12 +334,12 @@ theorem profile_box_max_min_identity (hW : ZeroEstimates.StandardWindowConventio
       pairing2 (ZeroEstimates.Cone.coneSum2 S n e₁ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n e₂ Δ)
         (ZeroEstimates.Cone.coneSum2 S n f₂ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₁ Δ) := by
     conv_lhs => rw [← hEPairEq, ← hFPairEq]
-    rw [gram_paired_profile_boxes S hEOne hETwo hFOne hFTwo hABNondeg, gram_paired_profile_boxes S hEOne hETwo hFTwo hFOne hProductBound7]
+    rw [gram_paired_profile_boxes S hEOne hETwo hFOne hFTwo hABUniform, gram_paired_profile_boxes S hEOne hETwo hFTwo hFOne hProductBound7]
     congr 1 <;> refine Finset.sum_congr rfl fun α _ => block_gram_eq_of_product_eq fun i μ hμ => ?_
     · simp only [he₁, hf₁, hf₂]
-      exact (max_min_cutoff_identities (affine_height_linear_forms_le_add_const α i μ hμ) (hMinLe5 α i μ hμ)).2.2.1
+      exact (max_min_cutoff_identities (hTsubLe α i μ hμ) (hMinLe α i μ hμ)).2.2.1
     · simp only [he₂, hf₁, hf₂]
-      exact (max_min_cutoff_identities (affine_height_linear_forms_le_add_const α i μ hμ) (hMinLe5 α i μ hμ)).2.2.2
+      exact (max_min_cutoff_identities (hTsubLe α i μ hμ) (hMinLe α i μ hμ)).2.2.2
   have he : ZeroEstimates.Cone.coneSum2 S n e₁ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n e₂ Δ ∈ coneADelta :=
     hConeADelta.box _ (profile_sum_mem_flat_subcone S hConeADelta hConeADeltaLeft hEOne) _ (profile_sum_mem_flat_subcone S hConeADelta hConeADeltaRight hETwo)
   have hf' : ZeroEstimates.Cone.coneSum2 S n f₂ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₁ Δ ∈ coneADelta :=
@@ -341,16 +347,16 @@ theorem profile_box_max_min_identity (hW : ZeroEstimates.StandardWindowConventio
   have hMaxMinAux := box_assoc_of_flat_replacement hConeADelta he hf' hG₂ hff hn hef
   have hmax : ZeroEstimates.Cone.coneSum2 S n (fun α i μ => max (ξ₁ α i μ) (ξ₂ α i μ)) A =
       ZeroEstimates.Cone.coneSum2 S n e₁ A ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₂ A := by
-    rw [← ZeroEstimates.Cone.cone_add_eq_join S hEOne hFTwo hANondeg]
+    rw [← ZeroEstimates.Cone.cone_add_eq_join S hEOne hFTwo hAUniform]
     refine profile_sum_congr_on_window S (fun α m μ hμ => ?_) A
     simp only [he₁, hf₂, Pi.add_apply]
-    exact (max_min_cutoff_identities (affine_height_linear_forms_le_add_const α m μ hμ) (hMinLe5 α m μ hμ)).1
+    exact (max_min_cutoff_identities (hTsubLe α m μ hμ) (hMinLe α m μ hμ)).1
   have hMinEq : ZeroEstimates.Cone.coneSum2 S n (fun α i μ => min (ξ₁ α i μ) (ξ₂ α i μ)) Δ =
       ZeroEstimates.Cone.coneSum2 S n e₂ Δ ⊞₂ ZeroEstimates.Cone.coneSum2 S n f₁ Δ := by
     rw [← ZeroEstimates.Cone.cone_add_eq_join S hETwo hFOne uD]
     refine profile_sum_congr_on_window S (fun α m μ hμ => ?_) Δ
     simp only [he₂, hf₁, Pi.add_apply]
-    exact (max_min_cutoff_identities (affine_height_linear_forms_le_add_const α m μ hμ) (hMinLe5 α m μ hμ)).2.1
+    exact (max_min_cutoff_identities (hTsubLe α m μ hμ) (hMinLe α m μ hμ)).2.1
   rw [hq, hEPairEq, hFPairEq, hMaxMinAux, hmax, hMinEq, ← hConeADelta.box_assoc2 he hf' hG₂,
     ← hConeADelta.box_assoc2 (hConeADelta.box _ (profile_sum_mem_flat_subcone S hConeADelta hConeADeltaLeft hEOne) _ (profile_sum_mem_flat_subcone S hConeADelta hConeADeltaLeft hFTwo))
       (hConeADelta.box _ (profile_sum_mem_flat_subcone S hConeADelta hConeADeltaRight hETwo) _ (profile_sum_mem_flat_subcone S hConeADelta hConeADeltaRight hFOne)) hG₂,

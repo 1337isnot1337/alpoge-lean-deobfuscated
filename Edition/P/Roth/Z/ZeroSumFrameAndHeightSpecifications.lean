@@ -1,7 +1,15 @@
 /- Reading edition
-Defines logarithmic proximity identities, height bounds and frame requirements for
-zero-sum tuples without vanishing proper subsums, together with two transformations of
-numerical bounds.
+Defines general height and proximity specifications: lhsLogProximityIdentity
+(positivity of lhs and its logarithm as a multiple of frameProximitySum),
+relativeHeightPositive, and listHeightAndLogBounds. It also defines zero-sum
+specifications for tuples with NoVanishingSubsum: zeroSumFrameProximityBound,
+giving a PlacewiseLinearIndependent frame, a logRadical2 identity and a
+frameProximitySum lower bound for the tail, and zeroSumTailHeightBounds
+comparing tail and full heights. It also defines
+sumCoordinateFormsDiscriminantIdentity, the identity
+hhNonneg2 (sumAndCoordinateForms n) = 1 + log |discr K| (hhNonneg2 is a
+quantity, not a nonnegativity statement), and the numerical bound
+transformations pairCountMaxBound and importedKappa40.
 -/
 
 import P.Roth.Q.QuantitativeSubspaceAndRadicalStatements
@@ -14,10 +22,10 @@ open NumberField
 
 def lhsLogProximityIdentity : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n R : ℕ) (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (matrixIndex2 : InfinitePlace K → Fin n → Fin R) (hSmulFixed5 : FinitePlace K → Fin n → Fin R) (x : Fin n → K), x ≠ 0 →
-    (∀ w i, L (matrixIndex2 w i) ⬝ᵥ x ≠ 0) → (∀ v ∈ T, ∀ i, L (hSmulFixed5 v i) ⬝ᵥ x ≠ 0) →
-      0 < lhs L T matrixIndex2 hSmulFixed5 x ∧
-        Real.log (lhs L T matrixIndex2 hSmulFixed5 x) = -((Module.finrank ℚ K : ℝ) * frameProximitySum L T matrixIndex2 hSmulFixed5 x)
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R) (x : Fin n → K), x ≠ 0 →
+    (∀ w i, L (archIndex w i) ⬝ᵥ x ≠ 0) → (∀ v ∈ T, ∀ i, L (finiteIndex3 v i) ⬝ᵥ x ≠ 0) →
+      0 < lhs L T archIndex finiteIndex3 x ∧
+        Real.log (lhs L T archIndex finiteIndex3 x) = -((Module.finrank ℚ K : ℝ) * frameProximitySum L T archIndex finiteIndex3 x)
 
 def relativeHeightPositive : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ) (x : Fin n → K), x ≠ 0 → 0 < relativeMultiplicativeHeight x
@@ -29,12 +37,12 @@ def listHeightAndLogBounds : Prop :=
 
 def zeroSumFrameProximityBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ), 2 ≤ n → ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 →
-    NoVanishingSubsum x → ∃ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin (n + 1))
-      (hSmulFixed5 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms
-          n) T matrixIndex2 hSmulFixed5 ∧
+    NoVanishingSubsum x → ∃ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin (n + 1))
+      (finiteIndex3 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms
+          n) T archIndex finiteIndex3 ∧
       Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ) = logRadical2 x ∧
       ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ frameProximitySum
-          (sumAndCoordinateForms n) T matrixIndex2 hSmulFixed5 (fun j : Fin n => x j.succ)
+          (sumAndCoordinateForms n) T archIndex finiteIndex3 (fun j : Fin n => x j.succ)
 
 def zeroSumTailHeightBounds : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ), 1 ≤ n → ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 →

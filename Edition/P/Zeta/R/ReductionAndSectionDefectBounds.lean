@@ -1,7 +1,11 @@
 /- Reading edition
-Proves squared-distance bounds for reduced box additions, lower bounds on place pairings
-at box sums, a symmetry bound for section mass defects under scaling, and a Gram
-comparison inequality.
+Proves squared-distance bounds for a reduced box addition and for restricted values under
+a scaled distance hypothesis, lower bounds on b-values at box sums with defect error
+terms, a swap and descaling bound for section mass defects, and a Gram comparison
+inequality. The name gram_cone_eq_block_min_gram2 asserts an equality and a block minimum
+that its statement does not contain. The statement is an inequality. The names hDataZ,
+hX1, and hX2 assert data and an X that their statements do not contain. They are defining
+equations for scaledZ, distSqTerm, and defectTerm.
 -/
 
 module
@@ -30,9 +34,9 @@ theorem dist_reduce_boxAdd_sq_le (Z : ReductionData6 B ι R) (y z : M.F) :
   have hM : AuxiliaryTheory.mass2 (M.Sub Unit) = 1 := FiniteRankModel.lattice_unitDim_eq.trans B.mass_eq_one
   have hR : AuxiliaryTheory.mass2 (R.Sub Unit) = 1 := FiniteRankModel.lattice_unitDim_eq.trans Z.residueMass
   obtain ⟨m1, n1⟩ := Z.degree_reduce y
-  obtain ⟨hMeasureEq2, hHouseNonneg⟩ := Z.degree_reduce z
+  obtain ⟨hMeanRestrictEq, hNormRestrictEq⟩ := Z.degree_reduce z
   obtain ⟨-, hBoxTruncation⟩ := Z.degree_reduce (y ⊞₂ z)
-  rw [Filtration2.inner_truncation hR, Filtration2.inner_truncation hM, m1, hMeasureEq2]
+  rw [Filtration2.inner_truncation hR, Filtration2.inner_truncation hM, m1, hMeanRestrictEq]
   have hInnerReduceY := Z.inner_le_inner_reduce (y ⊞₂ z) y
   have hInnerReduceZ := Z.inner_le_inner_reduce (y ⊞₂ z) z
   have hReducedInnerBox := inner_box_left_of_compatible (Z.restrictValue (y ⊞₂ z)) (Z.restrictValue y) (Z.restrictValue z)
@@ -41,7 +45,7 @@ theorem dist_reduce_boxAdd_sq_le (Z : ReductionData6 B ι R) (y z : M.F) :
   rw [box_comm z y] at e2
   have hNormBoxSq := normOf_box_sq y z
   have hReducedNormBoxSq := normOf_box_sq (Z.restrictValue y) (Z.restrictValue z)
-  rw [n1, hHouseNonneg] at hReducedNormBoxSq
+  rw [n1, hNormRestrictEq] at hReducedNormBoxSq
   have d := dist_sq_eq_norm_sq_sub_inner (Z.restrictValue (y ⊞₂ z)) (Z.restrictValue y ⊞₂ Z.restrictValue z)
   rw [hBoxTruncation] at d
   have c1 := inner_comm (y ⊞₂ z) y
@@ -77,10 +81,10 @@ theorem dist_reduce_filtration_sq_le (Z : ReductionData6 B ι R) {y y' : M.F} (h
   have h2' := (abs_le.mp h2).2
   have h3 := IntegralModelData.b_smul_le_gram_add_norm Z y y' t₀
   obtain ⟨m1, n1⟩ := Z.degree_reduce y
-  obtain ⟨hMeasureEq2, hHouseNonneg⟩ := Z.degree_reduce y'
-  rw [ZeroEstimates.centered_of_first_moment_zero hy, ZeroEstimates.centered_of_first_moment_zero (m1.trans hy), ZeroEstimates.centered_of_first_moment_zero (hMeasureEq2.trans hy')] at h3
+  obtain ⟨hMeanRestrictEq, hNormRestrictEq⟩ := Z.degree_reduce y'
+  rw [ZeroEstimates.centered_of_first_moment_zero hy, ZeroEstimates.centered_of_first_moment_zero (m1.trans hy), ZeroEstimates.centered_of_first_moment_zero (hMeanRestrictEq.trans hy')] at h3
   have d := dist_sq_eq_norm_sq_sub_inner (Z.restrictValue y) (Z.restrictValue y')
-  rw [n1, hHouseNonneg] at d
+  rw [n1, hNormRestrictEq] at d
   have hw' := mul_le_mul_of_nonneg_left hw (normOf_nonneg y)
   have key : (t₀ : ℝ) * norm2 y ^ 2 ≤ t₀ * pairing2 (Z.restrictValue y) (Z.restrictValue y') + norm2 y * w + 2 * norm2 y := by linarith
   set X := 2 * norm2 y * (w + 2) / t₀ with hX
@@ -183,7 +187,7 @@ theorem b_box_add_lower_bound_of_section_defect {𝔏 : Type} [CompleteValuedLat
     have h2 := dist_sq_eq_norm_sq_sub_inner y z
     rw [hsDef2]
     linarith
-  set A := dist n (interp (v.nu2 Y) (v.nu2 scaledZ) (1 / 2)) with hAEq5
+  set A := dist n (interp (v.nu2 Y) (v.nu2 scaledZ) (1 / 2)) with hAEq
   have A2 : A ^ 2 ≤ dist n ImportedChain.o ^ 2 + t ^ 2 * norm2 s ^ 2 - 2 * t * (v.b y n + v.b z n) + Δ / 2 := by
     have hScaledNormSSqEq : (t : ℝ) ^ 2 * norm2 s ^ 2 = 2 * t ^ 2 * norm2 y ^ 2 + 2 * t ^ 2 * norm2 z ^ 2 - t ^ 2 * dist y z ^ 2 := by
       rw [hNormSSqEq]; ring

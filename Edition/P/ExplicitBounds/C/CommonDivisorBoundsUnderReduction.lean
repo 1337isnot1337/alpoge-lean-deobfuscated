@@ -1,6 +1,8 @@
 /- Reading edition
 Combines coefficient height estimates and compatibility of norms with reduction to control
 the degrees of common divisors of two reduced curve norms outside exceptional primes.
+Names to read with care: `hFBound` states a weighted monic form, `hFormBound` states
+homogeneity, and `hEAuxBound` states non-divisibility. None of the three is a bound.
 -/
 
 import P.ExplicitBounds.E.ExplicitAdjoinRootNormHouseBound
@@ -140,7 +142,7 @@ theorem exists_common_divisor_exception :
                 β₁)) (cofactor.map
               (wittReduction.comp σ))) →
             h.totalDegree + 2 * N < a * N * (N - 1) := by
-  intro a N d F _ _ hd poly4 α₁ β₁ cofactor Λ hΛ hFBound hData hDataAux hCoeffHeight6 hAlphaAux hBetaStep hLamStep
+  intro a N d F _ _ hd poly4 α₁ β₁ cofactor Λ hΛ hFBound hData hEvalNormNeZero hCoeffHeight6 hAlphaHouseLogLe hBetaHouseLogLe hCofactorCoeffHouseLogLe
   classical
   set cr := heightConstant3 a N d
   have hinj : Function.Injective (algebraMap (𝓞 F) F) := IsFractionRing.injective (𝓞 F) F
@@ -183,7 +185,7 @@ theorem exists_common_divisor_exception :
     (fun i => (directional_derivative_coeff_hom hFBound hData.a1 lambdaHomogeneous α₁ β₁ i).totalDegree_le.trans
       ((Nat.sub_le _ _).trans (Nat.sub_le _ _)))
     hCoeffLogLeL (fun i m => log_house_directional_coeff_le hFBound hData.a1 lambdaHomogeneous hΛ hCoeffHeight6
-        hAlphaAux hBetaStep hLamStep i m)
+        hAlphaHouseLogLe hBetaHouseLogLe hCofactorCoeffHouseLogLe i m)
   set l : ℝ := (cr : ℝ) * (1 + L)
   have hEllNonneg : 0 ≤ l := by positivity
   have hentry : ∀ P : MvPolynomial (Fin 2) (𝓞 F), ∀ n, P.IsHomogeneous n →
@@ -210,12 +212,12 @@ theorem exists_common_divisor_exception :
       · exact hentry _ _ hPhiHomog hCompanionBound _
       · rw [logHouse_zero2]
         exact hEllNonneg
-  obtain ⟨E₁, hFirstWithin, hFirstSize, hRankReduction⟩ := exists_rank_preserver_height_bound d F hd (e + D)
+  obtain ⟨E₁, hFirstNeZero, hFirstSize, hRankReduction⟩ := exists_rank_preserver_height_bound d F hd (e + D)
       (e + D) A l hEllNonneg hEntryLogLe
   set A₀ : Matrix (Fin 1) (Fin 1) (𝓞 F) := Matrix.of fun _ _ => (ArithBounds.dehomogenize Δ).coeff D
-  obtain ⟨E₂, hSecondWithin, hSecondSize, hSecondReduction⟩ :=
+  obtain ⟨E₂, hSecondNeZero, hSecondSize, hSecondReduction⟩ :=
     exists_rank_preserver_height_bound d F hd 1 1 A₀ l hEllNonneg (fun _ _ => hentry _ _ hDeltaHomog hDerivativeBound D)
-  refine ⟨E₁ * E₂, mul_ne_zero hFirstWithin hSecondWithin, ?_, ?_⟩
+  refine ⟨E₁ * E₂, mul_ne_zero hFirstNeZero hSecondNeZero, ?_, ?_⟩
   ·
     have hS : resultantDegreeBound a N = e + D := by rw [resultantDegreeBound, he, hD]
     set C : ℝ := (cr : ℝ) * (((a * N + N + a + 4 : ℕ) : ℝ) + 2)
@@ -255,7 +257,7 @@ theorem exists_common_divisor_exception :
         push_cast
         ring
   ·
-    intro p _ σ hEAuxBound _ h hLower hAux
+    intro p _ σ hEAuxBound _ h hLower hDividesDirectionalNormResidue
     set φp : 𝓞 F →+* PrimeFieldClosure p := wittReduction.comp σ
     have hDivisorCastNe : ∀ E : ℤ, E ∣ E₁ * E₂ → (E : PrimeFieldClosure p) ≠ 0 := fun E hE h0 =>
       hEAuxBound (((CharP.intCast_eq_zero_iff (PrimeFieldClosure p) p E).1 h0).trans hE)
@@ -268,7 +270,7 @@ theorem exists_common_divisor_exception :
       rw [reduce_eq_map_comp]
       exact hMapPhi (PrimeFieldClosure p) φp
     rw [← hMapDeltaResidue] at hLower
-    rw [← hMapPhiResidue] at hAux
+    rw [← hMapPhiResidue] at hDividesDirectionalNormResidue
     have hMapDeltaHomog := hDeltaHomog.map φp
     have hMapPhiHomog := hPhiHomog.map φp
     have hcF : (ArithBounds.dehomogenize (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4)))).coeff D ≠
@@ -295,7 +297,7 @@ theorem exists_common_divisor_exception :
     have hD1 := natDegree_common_divisor_add_rank_le (e := e)
       ((nat_degree_dehomogenize_le_total_degree _).trans hMapDeltaHomog.totalDegree_le) hMappedDeltaPolyNe
       ((nat_degree_dehomogenize_le_total_degree _).trans hMapPhiHomog.totalDegree_le) (map_dvd ArithBounds.dehomogenize hLower)
-      (map_dvd ArithBounds.dehomogenize hAux)
+      (map_dvd ArithBounds.dehomogenize hDividesDirectionalNormResidue)
     have hMapAEq : A.map φp = sylvesterMatrix e D (ArithBounds.dehomogenize (MvPolynomial.map φp Δ))
         (ArithBounds.dehomogenize (MvPolynomial.map φp Φ)) := by
       rw [sylvesterMatrix_map, map_dehomogenize, map_dehomogenize]
@@ -304,13 +306,13 @@ theorem exists_common_divisor_exception :
         (ArithBounds.dehomogenize (normInAdjoinRoot (mapToField poly4) (weightedDirectionalDerivative (mapToField poly4) (α₁ : F) (β₁ : F)
           (cofactor.map (algebraMap (𝓞 F) F))))) := by
       rw [sylvesterMatrix_map, map_dehomogenize, map_dehomogenize, hMapDeltaF, hMapPhiF]
-    have hCompanionPolyNe : ArithBounds.dehomogenize (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 :=
+    have hDerivativeNormDehomogNe : ArithBounds.dehomogenize (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 :=
       fun h0 => hcF (by rw [h0, Polynomial.coeff_zero])
-    have hDegreeAux := le_natDegree_gcd_add_sylvester_rank (e := e)
+    have hLeNatDegreeGcdAddSylvesterRank := le_natDegree_gcd_add_sylvester_rank (e := e)
       (Polynomial.natDegree_eq_of_le_of_coeff_ne_zero
-        ((nat_degree_dehomogenize_le_total_degree _).trans hFormDeg.totalDegree_le) hcF) hCompanionPolyNe
+        ((nat_degree_dehomogenize_le_total_degree _).trans hFormDeg.totalDegree_le) hcF) hDerivativeNormDehomogNe
       ((nat_degree_dehomogenize_le_total_degree _).trans hFormBound.totalDegree_le)
-    have hC := nat_degree_gcd_dehomogenize_add_lt hFormDeg hFormBound hData.R hCompanionPolyNe
+    have hC := nat_degree_gcd_dehomogenize_add_lt hFormDeg hFormBound hData.R hDerivativeNormDehomogNe
     have hrank := hRankReduction (PrimeFieldClosure p) φp (hDivisorCastNe E₁ (dvd_mul_right _ _))
     rw [hMapAEq, hAF] at hrank
     omega

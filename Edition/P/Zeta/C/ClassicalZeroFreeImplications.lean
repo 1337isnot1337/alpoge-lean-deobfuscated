@@ -1,7 +1,14 @@
 /- Reading edition
-Combines deduction compatibility lemmas with a half-plane zero-free hypothesis for
-Dedekind zeta functions and layered Frobenius correlation bounds to derive internal ERH,
-extended Riemann, and Artin holomorphy variants.
+Assuming the Dedekind zero-free hypothesis
+`ZeroEstimates.dedekindZeroFreeRightOfHalf`, derives `internalERH` from the
+base analytic compatibility result. It also derives
+`artinRiemannFactoredStatement` from the bundled inputs and the character
+compatibility results. With an additional conditional layered Frobenius
+correlation bound, it derives `artinMeromorphyStatement`,
+`artinRiemannHypothesis`, and `artinHolomorphyStatement`. Warning:
+`artin_holomorphy_dedekind_of_bound` concludes meromorphy, not holomorphy.
+`artin_holomorphy_variant_of_bound` concludes the Riemann hypothesis statement,
+not holomorphy.
 -/
 
 import P.Zeta.A.ArtinConjecturesFromInputs
@@ -10,28 +17,28 @@ import P.Analytic.Z.ZetaCharacterCompatibility
 
 namespace ZetaTheory.Classical
 
-theorem internal_erh_of_zero_free (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : internalERH :=
-  internal_erh_of_inputs Deduction2.Compatibility.base_analytic_result hERHInput
+theorem internal_erh_of_zero_free (hDedekindZeroFreeRightOfHalf : ZeroEstimates.dedekindZeroFreeRightOfHalf) : internalERH :=
+  internal_erh_of_inputs Deduction2.Compatibility.base_analytic_result hDedekindZeroFreeRightOfHalf
 
-theorem extended_riemann_of_zero_free (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf) : artinRiemannFactoredStatement :=
-  extended_riemann_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hERHInput
+theorem extended_riemann_of_zero_free (hDedekindZeroFreeRightOfHalf : ZeroEstimates.dedekindZeroFreeRightOfHalf) : artinRiemannFactoredStatement :=
+  extended_riemann_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hDedekindZeroFreeRightOfHalf
 
-theorem artin_holomorphy_dedekind_of_bound (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
+theorem artin_holomorphy_dedekind_of_bound (hDedekindZeroFreeRightOfHalf : ZeroEstimates.dedekindZeroFreeRightOfHalf)
     (hQ : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
       Nonempty (LogDerivDecomposition (ZeroEstimates.frobeniusShare L)) → layeredCorrelationBound (ZeroEstimates.frobeniusShare L)) :
     artinMeromorphyStatement :=
-  artinMeromorphy_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hERHInput hQ
+  artinMeromorphy_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hDedekindZeroFreeRightOfHalf hQ
 
-theorem artin_holomorphy_variant_of_bound (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
+theorem artin_holomorphy_variant_of_bound (hDedekindZeroFreeRightOfHalf : ZeroEstimates.dedekindZeroFreeRightOfHalf)
     (hQ : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
       Nonempty (LogDerivDecomposition (ZeroEstimates.frobeniusShare L)) → layeredCorrelationBound (ZeroEstimates.frobeniusShare L)) :
     artinRiemannHypothesis :=
-  artinRH_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hERHInput hQ
+  artinRH_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hDedekindZeroFreeRightOfHalf hQ
 
-theorem artin_holomorphy_of_bound (hERHInput : ZeroEstimates.dedekindZeroFreeRightOfHalf)
+theorem artin_holomorphy_of_bound (hDedekindZeroFreeRightOfHalf : ZeroEstimates.dedekindZeroFreeRightOfHalf)
     (hQ : ∀ (L : Type) [Field L] [NumberField L] [IsGalois ℚ L],
       Nonempty (LogDerivDecomposition (ZeroEstimates.frobeniusShare L)) → layeredCorrelationBound (ZeroEstimates.frobeniusShare L)) :
     artinHolomorphyStatement :=
-  artinHolomorphy_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hERHInput hQ
+  artinHolomorphy_of_inputs bundled_inputs_hold Deduction2.Compatibility.character_result Deduction2.Compatibility.base_analytic_result Deduction2.Compatibility.exists_character_of_extension hDedekindZeroFreeRightOfHalf hQ
 
 end ZetaTheory.Classical

@@ -1,6 +1,7 @@
 /- Reading edition
 Bounds a sum from below at an infinite place using a dominant term and bounds a corrected
-sum of local logarithms by a logarithmic ideal norm.
+sum of local logarithms by a logarithmic ideal norm. The binder `upperUnit` is an
+ideal, not a unit. The local name `hn_ge` bounds a sum of logarithms above.
 -/
 
 module
@@ -48,7 +49,7 @@ theorem finite_place_sum_bound {ζ φ : Type} [Fintype ζ] [Fintype φ] (A : ℕ
     (hm0 : ∀ f, m f none = n' f) (hm : ∀ f i, (m f (some i) : F) = n' f * z f i)
     (L₀ : 𝓞 F) (L : φ → 𝓞 F) (hL0Eq : (L₀ : F) = E * Θ) (hL : ∀ f, (L f : F) = E * n' f ^ A / β f)
     (upperUnit : Ideal (𝓞 F))
-    (hNormEq11 : Ideal.absNorm (Ideal.span (Set.range fun o : Option φ => Option.elim o L₀ L)) *
+    (hNormEq : Ideal.absNorm (Ideal.span (Set.range fun o : Option φ => Option.elim o L₀ L)) *
       Ideal.absNorm upperUnit = Ideal.absNorm (Ideal.span {L₀})) :
     ∑ v : InfinitePlace F, v.mult * (Real.log (v Θ) + Real.log (v (β (a v)))) + negativeLocalLogSum β a b
       - A * ∑ f, Real.log (Ideal.absNorm (Ideal.span (Set.range (m f)))) ≤
@@ -72,23 +73,23 @@ theorem finite_place_sum_bound {ζ φ : Type} [Fintype ζ] [Fintype φ] (A : ℕ
   have hNPlacePos : ∀ (w : FinitePlace F) f, 0 < w (n' f : F) := fun w f => FinitePlace.pos_iff.mpr (hCastNNeZero f)
   set x : Option φ → 𝓞 F := fun o => Option.elim o L₀ L with hx
   have hgg := log_abs_norm_span_eq_neg_sum_log_sup x none hLZeroNeZero S hLZeroOutsideS
-  have hLZeroPlaceEstimate := log_abs_norm_span_eq_neg_sum_log_sup (fun _ : Unit => L₀) () hLZeroNeZero S hLZeroOutsideS
-  rw [Set.range_const] at hLZeroPlaceEstimate
-  simp only [ciSup_const] at hLZeroPlaceEstimate
+  have hLZeroPlaceEq := log_abs_norm_span_eq_neg_sum_log_sup (fun _ : Unit => L₀) () hLZeroNeZero S hLZeroOutsideS
+  rw [Set.range_const] at hLZeroPlaceEq
+  simp only [ciSup_const] at hLZeroPlaceEq
   have hmn : ∀ f, Real.log (Ideal.absNorm (Ideal.span (Set.range (m f)))) =
       - ∑ w ∈ S, Real.log (⨆ j, w (m f j : F)) := fun f =>
     log_abs_norm_span_eq_neg_sum_log_sup (m f) none (by rw [hm0]; exact hn' f) S (fun w hw => by rw [hm0]; exact hSn w hw f)
   have hSpanXNormNeZero : Ideal.absNorm (Ideal.span (Set.range x)) ≠ 0 := by
-    intro h; rw [h, zero_mul] at hNormEq11
+    intro h; rw [h, zero_mul] at hNormEq
     have : Ideal.span {L₀} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
-    exact this (Ideal.absNorm_eq_zero_iff.mp hNormEq11.symm)
+    exact this (Ideal.absNorm_eq_zero_iff.mp hNormEq.symm)
   have hUpperUnitNormNeZero : Ideal.absNorm upperUnit ≠ 0 := by
-    intro h; rw [h, mul_zero] at hNormEq11
+    intro h; rw [h, mul_zero] at hNormEq
     have : Ideal.span {L₀} ≠ ⊥ := by rwa [Ne, Ideal.span_singleton_eq_bot]
-    exact this (Ideal.absNorm_eq_zero_iff.mp hNormEq11.symm)
+    exact this (Ideal.absNorm_eq_zero_iff.mp hNormEq.symm)
   have hLogUpperUnitNormEq : Real.log (Ideal.absNorm upperUnit) =
       Real.log (Ideal.absNorm (Ideal.span {L₀})) - Real.log (Ideal.absNorm (Ideal.span (Set.range x))) := by
-    rw [← hNormEq11]; push_cast
+    rw [← hNormEq]; push_cast
     rw [Real.log_mul (by exact_mod_cast hSpanXNormNeZero) (by exact_mod_cast hUpperUnitNormNeZero)]; ring
   have hLPlacePos : ∀ (w : FinitePlace F) f, 0 < w (L f : F) := fun w f => by
     rw [hL]
@@ -122,7 +123,7 @@ theorem finite_place_sum_bound {ζ φ : Type} [Fintype ζ] [Fintype φ] (A : ℕ
         (fun f _ => neg_nonneg.mpr (hLogSupMNonpos w f)) (Finset.mem_univ (b w))
       simp only [Finset.sum_neg_distrib] at h
       linarith
-  have hApplied := product_formula_of_finite_support hΘ S hThetaOutsideS
+  have hProductFormula := product_formula_of_finite_support hΘ S hThetaOutsideS
   have horder : negativeLocalLogSum β a b =
       -(∑ v : InfinitePlace F, v.mult * Real.log (v (β (a v))) + ∑ w ∈ S, Real.log (w (β (b w)))) := by
     unfold negativeLocalLogSum
@@ -134,7 +135,7 @@ theorem finite_place_sum_bound {ζ φ : Type} [Fintype ζ] [Fintype φ] (A : ℕ
     exact (Function.mem_support.mp hw) (by rw [hBetaOutsideS w h (b w), Real.log_one])
   have hPlaceLogSumBound : ∑ w ∈ S, (A * Real.log (w (n' (b w) : F)) - Real.log (w (β (b w))) - Real.log (w Θ)) ≤
       Real.log (Ideal.absNorm upperUnit) := by
-    rw [hLogUpperUnitNormEq, hgg, hLZeroPlaceEstimate]
+    rw [hLogUpperUnitNormEq, hgg, hLZeroPlaceEq]
     have h1 : ∀ w ∈ S, A * Real.log (w (n' (b w) : F)) - Real.log (w (β (b w))) - Real.log (w Θ) ≤
         Real.log (⨆ o, w (x o : F)) - Real.log (w (L₀ : F)) := fun w _ => by
       rw [← hLogPlaceDiffEq w]
@@ -156,6 +157,6 @@ theorem finite_place_sum_bound {ζ φ : Type} [Fintype ζ] [Fintype φ] (A : ℕ
         ∑ w ∈ S, Real.log (w Θ) := by
     rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
   rw [horder]
-  nlinarith [hPlaceLogSumBound, e1, e2, hApplied, mul_le_mul_of_nonneg_left hnS hA]
+  nlinarith [hPlaceLogSumBound, e1, e2, hProductFormula, mul_le_mul_of_nonneg_left hnS hA]
 
 end ArithmeticCore.V.QuotientClosure.SectionBounds

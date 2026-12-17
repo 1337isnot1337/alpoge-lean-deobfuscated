@@ -1,6 +1,8 @@
 /- Reading edition
-Defines normal height estimates for independent integral vectors, reductions between
-variants and bounds on the loss from rescaling finite-place exponents.
+Defines normal height bound statements for independent integral vectors, a bounded weight
+variant, exponent rescaling bound statements, and transfer statements between variants.
+Nothing is proved here. The name kappa30_2 is an archive numbered bound function with added
+terms. The name size2 is a nonnegative weight function.
 -/
 
 module
@@ -27,12 +29,12 @@ def IntegralNormalHeightBound (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ �
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
-  ∀ (T : Finset (FinitePlace F)) (archIndex : InfinitePlace F → Fin q) (finiteIndex3 : FinitePlace F → Fin q)
+  ∀ (T : Finset (FinitePlace F)) (archIndex : InfinitePlace F → Fin q) (finiteIndex : FinitePlace F → Fin q)
     (y : Fin (N - 1) → Fin N → 𝓞 F), LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (c : InfinitePlace F → Fin N → ℝ) (a : FinitePlace F → Fin N → ℕ) (J : ℝ),
     (∀ w i, c w i ≤ 1) →
     (∀ w i b, w (blockMatrixRow B (archIndex w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
-    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finiteIndex3 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
+    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finiteIndex v) i fun j => ((y b j : 𝓞 F) : F)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a v i)⁻¹) →
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J - finiteExponentExcessSum T a ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
@@ -43,7 +45,7 @@ def BoundedWeightNormalHeightBound (boundFun : ℕ → ℕ → ℕ → ℕ → �
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
-  ∀ (T : Finset (FinitePlace F)) (archIndex : InfinitePlace F → Fin q) (finiteIndex3 : FinitePlace F → Fin q)
+  ∀ (T : Finset (FinitePlace F)) (archIndex : InfinitePlace F → Fin q) (finiteIndex : FinitePlace F → Fin q)
     (y : Fin (N - 1) → Fin N → 𝓞 F), LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (c : InfinitePlace F → Fin N → ℝ) (a : FinitePlace F → Fin N → ℕ) (J : ℝ),
     (∀ w i, c w i ≤ 1) → (∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) →
@@ -52,7 +54,7 @@ def BoundedWeightNormalHeightBound (boundFun : ℕ → ℕ → ℕ → ℕ → �
     (∀ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤ ((d : ℝ) + 1) * J) →
     finiteExponentSum T a ≤ 6 * (d : ℝ) * N * J →
     (∀ w i b, w (blockMatrixRow B (archIndex w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
-    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finiteIndex3 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
+    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finiteIndex v) i fun j => ((y b j : 𝓞 F) : F)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a v i)⁻¹) →
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J - finiteExponentExcessSum T a ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →

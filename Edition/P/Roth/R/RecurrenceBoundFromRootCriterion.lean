@@ -1,6 +1,7 @@
 /- Reading edition
 Shows the recurrence characteristic polynomial is monic of the expected degree, then
-derives the recurrence bound statement from a root criterion and a zero index bound.
+derives the periodic zeros reduction from an exponential polynomial representation hypothesis
+and a residue zero collapse hypothesis.
 -/
 
 module

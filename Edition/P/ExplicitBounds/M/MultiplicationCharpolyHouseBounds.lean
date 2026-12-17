@@ -20,7 +20,7 @@ private theorem house_one : house (1 : K) = 1 := by
 private theorem bivariate_house_norm_zero : bivariateHouseNorm (0 : (𝓞 K)[X][X]) = 0 := by
   simp [bivariateHouseNorm]
 
-private theorem bivariate_coeff_norm_neg (P : (𝓞 K)[X][X]) : bivariateHouseNorm (-P) = bivariateHouseNorm P := by
+private theorem bivariate_house_norm_neg (P : (𝓞 K)[X][X]) : bivariateHouseNorm (-P) = bivariateHouseNorm P := by
   simp [bivariateHouseNorm, house]
 
 private theorem bivariate_house_norm_one_le : bivariateHouseNorm (1 : (𝓞 K)[X][X]) ≤ 1 := by
@@ -44,9 +44,9 @@ private theorem house_norm_C_coeff_le (P : (𝓞 K)[X][X]) (i : ℕ) : bivariate
   · rw [notMem_support_iff.mp hi]
     simpa using bivariate_house_norm_nonneg P
 
-private theorem bivariate_coeff_norm_sub_le (P Q : (𝓞 K)[X][X]) : bivariateHouseNorm (P - Q) ≤
+private theorem bivariate_house_norm_sub_le (P Q : (𝓞 K)[X][X]) : bivariateHouseNorm (P - Q) ≤
     bivariateHouseNorm P + bivariateHouseNorm Q := by
-  rw [sub_eq_add_neg, ← bivariate_coeff_norm_neg Q]
+  rw [sub_eq_add_neg, ← bivariate_house_norm_neg Q]
   exact bivariate_house_norm_add_le P (-Q)
 
 private theorem bivariate_house_norm_prod_le {ι : Type*} (s : Finset ι) (F : ι → (𝓞 K)[X][X]) :
@@ -82,11 +82,11 @@ private theorem house_norm_modByMonic_le {g : (𝓞 K)[X][X]} (hg : g.Monic) (P 
             ≤ bivariateHouseNorm P * 1 := mul_le_mul (house_norm_C_coeff_le P _) (bivariate_house_norm_X_pow_le _)
               (bivariate_house_norm_nonneg _) (bivariate_house_norm_nonneg _)
           _ = bivariateHouseNorm P := mul_one _
-      calc bivariateHouseNorm Q ≤ bivariateHouseNorm P + bivariateHouseNorm T := bivariate_coeff_norm_sub_le P T
+      calc bivariateHouseNorm Q ≤ bivariateHouseNorm P + bivariateHouseNorm T := bivariate_house_norm_sub_le P T
         _ ≤ bivariateHouseNorm P + bivariateHouseNorm P * bivariateHouseNorm g := by linarith
         _ = bivariateHouseNorm P * (1 + bivariateHouseNorm g) := by ring
-    by_cases hQZero4 : Q = 0
-    · rw [hModByMonicEq, hQZero4, zero_modByMonic, bivariate_house_norm_zero]
+    by_cases hQZero : Q = 0
+    · rw [hModByMonicEq, hQZero, zero_modByMonic, bivariate_house_norm_zero]
       exact mul_nonneg (bivariate_house_norm_nonneg P) (pow_nonneg (zero_le_one.trans h1) _)
     have hLeadingCoeffPNeZero : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hP0
     have hTNeZero : T ≠ 0 := mul_ne_zero (by simpa using hLeadingCoeffPNeZero) hg.ne_zero
@@ -97,7 +97,7 @@ private theorem house_norm_modByMonic_le {g : (𝓞 K)[X][X]} (hg : g.Monic) (P 
       simp [hT, hg.leadingCoeff]
     have hDegQLtN : Q.natDegree < n := by
       rw [← h]
-      refine natDegree_lt_natDegree hQZero4 (degree_sub_lt_left ?_ hP0 hLeadingCoeffTEqP.symm)
+      refine natDegree_lt_natDegree hQZero (degree_sub_lt_left ?_ hP0 hLeadingCoeffTEqP.symm)
       rw [degree_eq_natDegree hP0, degree_eq_natDegree hTNeZero, hDegTEqDegP]
     rw [hModByMonicEq]
     calc bivariateHouseNorm (Q %ₘ g) ≤ bivariateHouseNorm Q * (1 + bivariateHouseNorm g) ^ Q.natDegree := ih _ hDegQLtN Q rfl
@@ -157,7 +157,7 @@ theorem mul_charpoly_log_house_le {δ m : ℕ} {Λ L : ℝ} (M : BoundedMonicMod
   have hchar : ∀ i l, bivariateHouseNorm (Mat.charmatrix i l) ≤ 1 + E := by
     intro i l
     rw [Matrix.charmatrix_apply]
-    refine (bivariate_coeff_norm_sub_le _ _).trans (add_le_add ?_ (hentry i l))
+    refine (bivariate_house_norm_sub_le _ _).trans (add_le_add ?_ (hentry i l))
     by_cases hiEqL : i = l
     · simpa [hiEqL] using bivariate_house_norm_X_pow_le (K := K) 1
     · simp [Matrix.diagonal_apply_ne _ hiEqL, bivariate_house_norm_zero]
@@ -174,7 +174,7 @@ theorem mul_charpoly_log_house_le {δ m : ℕ} {Λ L : ℝ} (M : BoundedMonicMod
                 _ = (1 + E) ^ N := by simp [hN]
             rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs
             · simpa [hs] using hCharmatrixProdSizeBound
-            · simpa [hs, Units.smul_def, bivariate_coeff_norm_neg] using hCharmatrixProdSizeBound
+            · simpa [hs, Units.smul_def, bivariate_house_norm_neg] using hCharmatrixProdSizeBound
       _ = N.factorial * (1 + E) ^ N := by simp [hN, Fintype.card_perm, Fintype.card_fin]
   have hδ : (N : ℝ) ≤ δ := by exact_mod_cast M.degree
   have hAddOneLeExp : ∀ x : ℝ, 0 ≤ x → x + 1 ≤ Real.exp x := fun x _ => by

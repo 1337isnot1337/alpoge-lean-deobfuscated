@@ -1,7 +1,10 @@
 /- Reading edition
-Shows that cancellation on steps is preserved by finite box sums and computes renamed line
-filtrations, then combines these to prove that transported gradings cancel the quartic
-combinations.
+Shows that cancellation on steps is preserved by finite box sums, computes renamed
+line filtrations, and proves positive homogeneity for a single basis linear
+combination. These combine to prove the transported grading step cancellation
+specification. The namespace name `WittCoordinates2` describes no Witt coordinates
+in this file, and `TransportedGradingStepCancellation` names both the local namespace
+and the imported specification.
 -/
 
 module
@@ -40,7 +43,7 @@ theorem cancels_on_steps_finset_box_sum {K : Type} [Field K] {M : FiniteRankMode
       exact N.of_equiv2.compatible_box (hl a (List.mem_cons_self ..)) (ih fun b hb => hl b (List.mem_cons_of_mem _ hb))
   exact key _ fun α hα => hu α (Finset.mem_toList.1 hα)
 
-theorem single_basis_linear_combo_compatible {p m : ℕ} (a c : ℕ) (i : ℕ) :
+theorem positivelyHomogeneous_single_basisLinearCombo {p m : ℕ} (a c : ℕ) (i : ℕ) :
     PositivelyHomogeneous (Finsupp.single a 1) (linearCombo (basisVector c : LevelVector p m) i) := by
   refine le_antisymm (le_trans (le_inf le_rfl ?_) (le_iSup (fun d => linearCombo (basisVector c : LevelVector p m) i ⊓ levelSet p m _ d)
     ((Finsupp.single a 1 : ℕ →₀ ℤ) c))) (iSup_le fun _ => inf_le_left)
@@ -69,6 +72,6 @@ theorem transported_grading_cancels_on_steps : TransportedGradingStepCancellatio
     rfl
   rw [e]
   refine (PrimeCoordinates.mapFiltration_cancelsOnSteps_iff _ _).2 ((PrimeCoordinates.mapFiltration_cancelsOnSteps_iff _ _).2 ?_)
-  exact R.X.gradingOf_cancels_zeta (.inl (linePoint_fg _ _)) (single_basis_linear_combo_compatible _ _ _)
+  exact R.X.gradingOf_cancels_zeta (.inl (linePoint_fg _ _)) (positivelyHomogeneous_single_basisLinearCombo _ _ _)
 
 end ZetaTheory.WittFrameConstruction.WittCoordinates2

@@ -1,6 +1,12 @@
 /- Reading edition
-Combines constant square sum identities with approximation hypotheses to bound the
-distance between a repeated local expansion and stacked vanishing weights.
+Proves two square-root-of-constant-sum identities for `0 ≤ a` over finite
+index types. Under an admissible scaling and a local product expansion at
+constant modulus `2 ^ e`, with `0 ≤ ε` and
+`Real.log (2 ^ e) ≤ sc.T ^ (1 / 1000)`, it bounds the distance between the
+reindexed repeated expansion evaluated at a uniform sample `X` and the stacked
+vanishing-weight output. The bound is
+`(ε + 2 / sc.T) * Real.sqrt (Fintype.card τ * N)`. The hypotheses include
+large moduli with vanishing weights and vanishing weights `J` at `2 ^ e`.
 -/
 
 module
@@ -41,7 +47,7 @@ theorem repeated_expansion_dist_le {w : Setup2} {sc : InfiniteDepthScaling} (hT 
     dist ((ProductReindex.reindexedStack N s.y).Y X) (w.stackedOutput N J fun k ω => X ω k) ≤
       (ε + 2 / sc.T) * Real.sqrt ((Fintype.card τ * N : ℕ) : ℝ) := by
   have hTwoDivTNonneg : 0 ≤ 2 / sc.T := div_nonneg (by norm_num) (by linarith [sc.hundred_le_T])
-  have hGradedRelation : ControlledApprox (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData) (StructuralData.stack fun α => (s.ζ α).toStructuralData)
+  have hControlledApproxStack : ControlledApprox (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData) (StructuralData.stack fun α => (s.ζ α).toStructuralData)
       (2 / sc.T * Real.sqrt (Fintype.card τ)) := by
     have := ControlledApprox.stack fun α => (StageAssembly.approx_two_sided_of_weights hT hq (hQ α) (s.ζ α) (J α)).2
     rwa [sqrt_sum_const_sq6 τ hTwoDivTNonneg] at this
@@ -56,7 +62,7 @@ theorem repeated_expansion_dist_le {w : Setup2} {sc : InfiniteDepthScaling} (hT 
   have h2 : dist ((StructuralData.stack fun _ : Fin N => StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData).Y V)
       ((StructuralData.stack fun _ : Fin N => StructuralData.stack fun α => (s.ζ α).toStructuralData).Y V) ≤
         Real.sqrt (∑ _i : Fin N, (2 / sc.T * Real.sqrt (Fintype.card τ)) ^ 2) :=
-    ControlledApprox.stack (fun _ : Fin N => hGradedRelation) V hV
+    ControlledApprox.stack (fun _ : Fin N => hControlledApproxStack) V hV
   have h3 := SieveParams.Sieve.StackedWeights.stack_stack_eval_eq_pairing (q := fun _ : τ => 2 ^ e) N J X hX
   rw [sqrt_sum_const_mul_sqrt_sq N _ hε0] at h1
   rw [sqrt_sum_const_mul_sqrt_sq N _ hTwoDivTNonneg] at h2

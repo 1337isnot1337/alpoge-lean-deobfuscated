@@ -1,7 +1,8 @@
 /- Reading edition
 Constructs a relation family over d copies of Witt variables and proves that Frobenius
 lifts of the block relations lie in the relation space, with renaming and evaluation
-compatibility lemmas.
+compatibility lemmas. It also proves injectivity of the block embedding and expands a
+homogeneous polynomial as a sum of monomials.
 -/
 
 import P.ExplicitBounds.F.FrobeniusLiftConstructionBounds
@@ -123,27 +124,27 @@ theorem map_block_relation_eq (n : ℕ) (i : Fin d) (l : β) :
 variable [Finite α] [Finite β] [Finite μ]
 
 omit [CharP K p] in
-theorem relationSpace_map_block_le (n k : ℕ) (hSpanData : Construction6.renameCompatibility p K n) (i : Fin d) :
+theorem relationSpace_map_block_le (n k : ℕ) (hRenameCompatibility : Construction6.renameCompatibility p K n) (i : Fin d) :
     (ArithmeticCore.relationSpace p K n k (Construction6.clearedFractionVector p K n (den i) (num i))).map
         (Construction6.renameWittVariables p K n (blockEmbedding (μ := μ) i)).toLinearMap ≤
       ArithmeticCore.relationSpace p K n k (liftedRelationFamily p K n den num e u a E mon) := by
   have := Fintype.ofFinite α
   have := Fintype.ofFinite β
   have := Fintype.ofFinite μ
-  exact (hSpanData (blockEmbedding i) (blockEmbedding_injective i)).2.2.2.2
+  exact (hRenameCompatibility (blockEmbedding i) (blockEmbedding_injective i)).2.2.2.2
     (fun l => ((Sum.inl l : β ⊕ Bool ⊕ μ × μ), i)) _ _ k
     (fun _ _ h => Sum.inl_injective (Prod.mk.inj h).1) fun l _ _ => by
       rw [map_block_relation_eq den num e u a E mon n i l]
 
 omit [CharP K p] in
-theorem rename_block_frobeniusLift (n : ℕ) (hSpanData : Construction6.renameCompatibility p K n) (i : Fin d) {γ : Type}
+theorem rename_block_frobeniusLift (n : ℕ) (hRenameCompatibility : Construction6.renameCompatibility p K n) (i : Fin d) {γ : Type}
     (g : γ → α ⊕ β) (P : MvPolynomial γ K) :
     Construction6.renameWittVariables p K n (blockEmbedding (μ := μ) i) (wittFrobeniusSubstitution p _ K (rename g P)) =
       wittFrobeniusSubstitution p _ K (rename (fun x => blockEmbedding (μ := μ) i (g x)) P) := by
   have := Fintype.ofFinite α
   have := Fintype.ofFinite β
   have := Fintype.ofFinite μ
-  rw [(hSpanData (blockEmbedding i) (blockEmbedding_injective i)).2.2.2.1, rename_rename]
+  rw [(hRenameCompatibility (blockEmbedding i) (blockEmbedding_injective i)).2.2.2.1, rename_rename]
   rfl
 
 end relations
@@ -175,14 +176,14 @@ theorem coeff_zero_pow_eval (m : ℕ) {γ : Type} (z : γ → WittVector p K)
 
 theorem homogeneous_eq_sum_monomials {σ μ : Type} [Fintype μ] {h : MvPolynomial σ K} {κ : ℕ}
     (mon : μ → σ →₀ ℕ)
-    (hInj20 : Function.Injective mon) (hsurj : ∀ b, Finsupp.degree b = κ → b ∈ Set.range mon)
+    (hInj : Function.Injective mon) (hsurj : ∀ b, Finsupp.degree b = κ → b ∈ Set.range mon)
     (hh : h.IsHomogeneous κ) : h = ∑ j, h.coeff (mon j) • monomial (mon j) (1 : K) := by
   classical
   ext s
   simp only [coeff_sum, coeff_smul, coeff_monomial, smul_eq_mul, mul_ite, mul_one, mul_zero]
   by_cases hs : s ∈ Set.range mon
   · obtain ⟨j₀, rfl⟩ := hs
-    rw [Finset.sum_eq_single j₀ (fun j _ hj => ite_eq_right fun h' => hj (hInj20 h'))
+    rw [Finset.sum_eq_single j₀ (fun j _ hj => ite_eq_right fun h' => hj (hInj h'))
       (fun h' => absurd (Finset.mem_univ j₀) h'), ite_eq_left rfl]
   · rw [Finset.sum_eq_zero fun j _ => ite_eq_right fun h' => hs ⟨j, h'⟩]
     by_contra h0

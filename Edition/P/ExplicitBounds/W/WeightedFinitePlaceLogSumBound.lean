@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds a sum of logarithmic prime ideal norms with natural number weights by the
-prescribed quantity plus the logarithm of the product of place norms.
+Bounds a weighted sum of logarithms of absolute norms of maximal ideals. The
+weights are natural numbers, summed over each place. The bound is an excess term
+plus the logarithm of the product of the place norms. Per place, the excess uses
+the total weight minus one, with truncated natural subtraction. No hypotheses
+are needed.
 -/
 
 import P.Roth.N.NormalHeightAndExponentRescalingPart2

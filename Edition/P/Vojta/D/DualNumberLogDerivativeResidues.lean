@@ -1,7 +1,20 @@
 /- Reading edition
-Builds a dual-number lift recording residue and reduced logarithmic derivative, proves it
-is multiplicative on regular elements, and deduces that residue log-derivative
-contributions of polynomial roots sum to zero.
+Defines a dual-number lift. Its first component is `χ y`. Its second component is
+`χ y` times the extension by zero of `ρ` applied to `D y / y - 𝒲.ch y`. The extension
+agrees with `ρ` on the valuation subring and is zero outside it. Multiplicativity,
+and the product, power, and monomial formulas from it, hold on elements that are
+zero or lie in `𝒲.H` with integral logarithmic derivative. That step assumes the
+kernel of `ρ` is given by valuation below one. A cluster-sum statement, a separation
+property for `χ`, and controlled coefficients then give that the second components
+at the factors `F l` sum to zero. Weighted-exponent and evaluation bookkeeping for
+second components closes the file.
+
+Name warnings. `extendByZero11` is a shared name with a meaningless suffix.
+`sectionMassDefect` is the difference `D y / y - 𝒲.ch y`. No mass and no section
+appear. `residue_eq_zero_iff2` concerns an arbitrary ring hom with a kernel
+hypothesis. `ne_zero_of_mem_units` assumes membership in `𝒲.H`, not unit membership.
+The plain names `rightIndex2` and `hMemO12` state membership in `𝒲.H` and an
+integral logarithmic derivative. Neither is an index.
 -/
 
 module
@@ -94,13 +107,13 @@ theorem regular_one : HasIntegralLogDerivOrZero 𝒲 D 1 :=
 
 theorem regular_mul {y y' : Ω} (hy : HasIntegralLogDerivOrZero 𝒲 D y)
     (hy' : HasIntegralLogDerivOrZero 𝒲 D y') : HasIntegralLogDerivOrZero 𝒲 D (y * y') := by
-  rcases hy with rfl | ⟨hyNeZero3, hyProp4⟩
+  rcases hy with rfl | ⟨hyMemH, hyLogDerivMemO⟩
   · exact Or.inl (zero_mul _)
   rcases hy' with rfl | ⟨rightIndex2, hMemO12⟩
   · exact Or.inl (mul_zero _)
-  refine Or.inr ⟨(𝒲.mul y hyNeZero3 y' rightIndex2).1, ?_⟩
-  rw [log_deriv_mul D (ne_zero_of_mem_units 𝒲 hyNeZero3) (ne_zero_of_mem_units 𝒲 rightIndex2)]
-  exact add_mem hyProp4 hMemO12
+  refine Or.inr ⟨(𝒲.mul y hyMemH y' rightIndex2).1, ?_⟩
+  rw [log_deriv_mul D (ne_zero_of_mem_units 𝒲 hyMemH) (ne_zero_of_mem_units 𝒲 rightIndex2)]
+  exact add_mem hyLogDerivMemO hMemO12
 
 @[simp] theorem dualLift_fst (y : Ω) : (dualNumberLift ρ χ 𝒲 D y).fst = χ y := by simp [dualNumberLift]
 
@@ -122,20 +135,20 @@ theorem dualLift_one (hρ : ∀ y : O, ρ y = 0 ↔ O.valuation (y : Ω) < 1) :
 theorem dualLift_mul (hρ : ∀ y : O, ρ y = 0 ↔ O.valuation (y : Ω) < 1) {y y' : Ω}
     (hy : HasIntegralLogDerivOrZero 𝒲 D y) (hy' : HasIntegralLogDerivOrZero 𝒲 D y') :
     dualNumberLift ρ χ 𝒲 D (y * y') = dualNumberLift ρ χ 𝒲 D y * dualNumberLift ρ χ 𝒲 D y' := by
-  rcases hy with rfl | ⟨hyNeZero3, hyProp4⟩
+  rcases hy with rfl | ⟨hyMemH, hyLogDerivMemO⟩
   · rw [zero_mul, dualLift_zero, zero_mul]
   rcases hy' with rfl | ⟨rightIndex2, hMemO12⟩
   · rw [mul_zero, dualLift_zero, mul_zero]
-  obtain ⟨hH, hκ⟩ := 𝒲.mul y hyNeZero3 y' rightIndex2
-  have hl := log_deriv_mul D (ne_zero_of_mem_units 𝒲 hyNeZero3) (ne_zero_of_mem_units 𝒲 rightIndex2)
-  have hChAddMem : 𝒲.ch (y * y') - 𝒲.ch y - 𝒲.ch y' ∈ O := (O.valuation_le_one_iff _).1 hκ.le
+  obtain ⟨hH, hκ⟩ := 𝒲.mul y hyMemH y' rightIndex2
+  have hl := log_deriv_mul D (ne_zero_of_mem_units 𝒲 hyMemH) (ne_zero_of_mem_units 𝒲 rightIndex2)
+  have hChAddDefectMemO : 𝒲.ch (y * y') - 𝒲.ch y - 𝒲.ch y' ∈ O := (O.valuation_le_one_iff _).1 hκ.le
   have hd : sectionMassDefect 𝒲 D (y * y') + (𝒲.ch (y * y') - 𝒲.ch y - 𝒲.ch y') =
       sectionMassDefect 𝒲 D y + sectionMassDefect 𝒲 D y' := by
     simp only [sectionMassDefect, hl]; ring
-  have h1 : sectionMassDefect 𝒲 D (y * y') ∈ O := sectionMassDefect_mem 𝒲 D hH (by rw [hl]; exact add_mem hyProp4 hMemO12)
+  have h1 : sectionMassDefect 𝒲 D (y * y') ∈ O := sectionMassDefect_mem 𝒲 D hH (by rw [hl]; exact add_mem hyLogDerivMemO hMemO12)
   have hres := congrArg (extendByZero11 ρ) hd
-  rw [extend_by_zero_add ρ h1 hChAddMem, (residue_eq_zero_iff2 ρ hρ hChAddMem).2 hκ, add_zero,
-    extend_by_zero_add ρ (sectionMassDefect_mem 𝒲 D hyNeZero3 hyProp4) (sectionMassDefect_mem 𝒲 D rightIndex2 hMemO12)] at hres
+  rw [extend_by_zero_add ρ h1 hChAddDefectMemO, (residue_eq_zero_iff2 ρ hρ hChAddDefectMemO).2 hκ, add_zero,
+    extend_by_zero_add ρ (sectionMassDefect_mem 𝒲 D hyMemH hyLogDerivMemO) (sectionMassDefect_mem 𝒲 D rightIndex2 hMemO12)] at hres
   refine TrivSqZeroExt.ext (by simp) ?_
   rw [DualNumber.snd_mul, dualLift_snd, dualLift_snd, dualLift_snd, dualLift_fst, dualLift_fst, hres,
     map_mul]

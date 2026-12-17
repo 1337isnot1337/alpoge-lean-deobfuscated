@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds the distance between the base evaluation and the tangent cone evaluation by a
-multiple of δ plus a square-root term involving the partition norm, n and log p.
+Bounds the distance between the normalized three-point fibre interpolation evaluation
+and the column-cutoff cone sum evaluation by `100 * (r + 1)` times δ plus a square-root
+term involving δ, the partition norm, n and log p. Name warnings: `Scheme2`, `coneSum2`,
+and `IsSaturated2` are shared names whose suffixes carry no meaning here, and
+`hSqrtBEstimate` first states a square root is nonnegative, then bounds a square root.
 -/
 
 module

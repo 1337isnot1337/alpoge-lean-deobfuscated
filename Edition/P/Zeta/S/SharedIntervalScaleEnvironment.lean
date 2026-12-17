@@ -1,6 +1,11 @@
 /- Reading edition
-Packages the scale, logarithmic, grid spacing, and uniform box bounds required for
-approximation over a shared interval.
+Bundles the scale, logarithmic, and prime-power admissibility hypotheses on a single
+scaling environment, including integrality of the lower scale and a dyadic-range
+thinness condition. Nothing is proved here. The namespace name
+`WeightedStepFiberCompatibility` describes no weighted step, fiber, or compatibility
+relation in this file. The field `log_square_le_of_size` states a plain logarithm
+bound with no square, and `lowerBound4` states an integrality equality, not a lower
+bound.
 -/
 
 module

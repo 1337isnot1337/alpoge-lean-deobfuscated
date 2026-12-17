@@ -1,6 +1,10 @@
 /- Reading edition
-Establishes scaling invariance and bounds for number field heights, positivity of weighted
-frame norms and basic properties of successive minima.
+Proves height_basic_facts, the HeightAndSuccessiveMinimaProperties package.
+It covers positivity and scaling invariance of relativeMultiplicativeHeight,
+nonnegativity, embedding monotonicity, and the integral-coordinate house bound
+for absoluteLogProjectiveHeight, scaling invariance of lhs, and positivity of
+weightedArchimedeanSup under PlacewiseLinearIndependent for a nonzero system,
+with the accompanying independence statement.
 -/
 
 module
@@ -17,7 +21,7 @@ variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 private theorem infiniteNorm_nonneg (w : InfinitePlace K) (x : Fin n → K) : 0 ≤ infiniteNorm2 w x :=
   Real.iSup_nonneg fun i => apply_nonneg w (x i)
 
-private theorem finiteNorm_nonneg3 (v : FinitePlace K) (x : Fin n → K) : 0 ≤ finiteNorm2 v x :=
+private theorem finiteNorm_nonneg (v : FinitePlace K) (x : Fin n → K) : 0 ≤ finiteNorm2 v x :=
   Real.iSup_nonneg fun i => apply_nonneg v (x i)
 
 private theorem place_le_infiniteNorm (w : InfinitePlace K) (x : Fin n → K) (i : Fin n) : w (x i) ≤ infiniteNorm2 w x :=
@@ -64,13 +68,13 @@ private theorem finiteNorm_hasFiniteMulSupport {x : Fin n → K} (hx : x ≠ 0) 
   · simp [hi]
   · exact (h i hi).le
 
-private theorem relativeLogHeight_pos {x : Fin n → K} (hx : x ≠ 0) : 0 < relativeMultiplicativeHeight x := by
+private theorem relativeMultiplicativeHeight_pos {x : Fin n → K} (hx : x ≠ 0) : 0 < relativeMultiplicativeHeight x := by
   unfold relativeMultiplicativeHeight
   refine mul_pos (Finset.prod_pos fun w _ => pow_pos (infiniteNorm_pos w hx) _) ?_
   exact finprod_induction (fun t : ℝ => 0 < t) zero_lt_one (fun _ _ => mul_pos)
     fun v => finiteNorm_pos v hx
 
-private theorem relativeLogHeight_smul {x : Fin n → K} {μ : K} (hμ : μ ≠ 0) (hx : x ≠ 0) :
+private theorem relativeMultiplicativeHeight_smul {x : Fin n → K} {μ : K} (hμ : μ ≠ 0) (hx : x ≠ 0) :
     relativeMultiplicativeHeight (μ • x) = relativeMultiplicativeHeight x := by
   have hI : ∀ w : InfinitePlace K, infiniteNorm2 w (μ • x) = w μ * infiniteNorm2 w x := fun w => infiniteNorm_smul w x μ
   have hF : ∀ v : FinitePlace K, finiteNorm2 v (μ • x) = v μ * finiteNorm2 v x := fun v => finiteNorm_smul v x μ
@@ -82,13 +86,13 @@ private theorem relativeLogHeight_smul {x : Fin n → K} {μ : K} (hμ : μ ≠ 
         ((∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult) * ∏ᶠ v : FinitePlace K, finiteNorm2 v x) := by ring
     _ = _ := by rw [hP, one_mul]
 
-private theorem affineHeight_smul2 (x : Fin n → K) {μ : K} (hμ : μ ≠ 0) : absoluteLogProjectiveHeight (μ • x) = absoluteLogProjectiveHeight x := by
+private theorem absoluteLogProjectiveHeight_smul (x : Fin n → K) {μ : K} (hμ : μ ≠ 0) : absoluteLogProjectiveHeight (μ • x) = absoluteLogProjectiveHeight x := by
   by_cases hx : x = 0
   · rw [hx, smul_zero]
   · unfold absoluteLogProjectiveHeight
-    rw [relativeLogHeight_smul hμ hx]
+    rw [relativeMultiplicativeHeight_smul hμ hx]
 
-private theorem one_le_relativeLogHeight_of_eq_one (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ = 1) : 1 ≤ relativeMultiplicativeHeight x := by
+private theorem one_le_relativeMultiplicativeHeight_of_eq_one (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ = 1) : 1 ≤ relativeMultiplicativeHeight x := by
   unfold relativeMultiplicativeHeight
   have hI : ∀ w : InfinitePlace K, 1 ≤ infiniteNorm2 w x := fun w => by
     simpa [h1] using place_le_infiniteNorm w x i₀
@@ -97,14 +101,14 @@ private theorem one_le_relativeLogHeight_of_eq_one (x : Fin n → K) (i₀ : Fin
   exact one_le_mul_of_one_le_of_one_le
     (Finset.one_le_prod₀ fun w _ => one_le_pow₀ (hI w)) (one_le_finprod hF)
 
-private theorem affineHeight_nonneg2 {x : Fin n → K} (hx : x ≠ 0) : 0 ≤ absoluteLogProjectiveHeight x := by
+private theorem absoluteLogProjectiveHeight_nonneg {x : Fin n → K} (hx : x ≠ 0) : 0 ≤ absoluteLogProjectiveHeight x := by
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hx
-  rw [← affineHeight_smul2 x (inv_ne_zero hi₀)]
+  rw [← absoluteLogProjectiveHeight_smul x (inv_ne_zero hi₀)]
   unfold absoluteLogProjectiveHeight
-  refine div_nonneg (Real.log_nonneg (one_le_relativeLogHeight_of_eq_one _ i₀ ?_)) (Nat.cast_nonneg _)
+  refine div_nonneg (Real.log_nonneg (one_le_relativeMultiplicativeHeight_of_eq_one _ i₀ ?_)) (Nat.cast_nonneg _)
   exact inv_mul_cancel₀ hi₀
 
-private theorem affineHeight_comp_embedding_le {m : ℕ} (x : Fin n → K) (e : Fin m ↪ Fin n)
+private theorem absoluteLogProjectiveHeight_comp_embedding_le {m : ℕ} (x : Fin n → K) (e : Fin m ↪ Fin n)
     (hy : (fun i => x (e i)) ≠ 0) : absoluteLogProjectiveHeight (fun i => x (e i)) ≤ absoluteLogProjectiveHeight x := by
   have hx : x ≠ 0 := by
     rintro rfl
@@ -112,19 +116,19 @@ private theorem affineHeight_comp_embedding_le {m : ℕ} (x : Fin n → K) (e : 
   have hI : ∀ w : InfinitePlace K, infiniteNorm2 w (fun i => x (e i)) ≤ infiniteNorm2 w x := fun w =>
     Real.iSup_le (fun i => place_le_infiniteNorm w x (e i)) (infiniteNorm_nonneg w x)
   have hF : ∀ v : FinitePlace K, finiteNorm2 v (fun i => x (e i)) ≤ finiteNorm2 v x := fun v =>
-    Real.iSup_le (fun i => place_le_finiteNorm v x (e i)) (finiteNorm_nonneg3 v x)
+    Real.iSup_le (fun i => place_le_finiteNorm v x (e i)) (finiteNorm_nonneg v x)
   have hR : relativeMultiplicativeHeight (fun i => x (e i)) ≤ relativeMultiplicativeHeight x := by
     unfold relativeMultiplicativeHeight
     refine mul_le_mul (Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infiniteNorm_nonneg w _) _)
       fun w _ => pow_le_pow_left₀ (infiniteNorm_nonneg w _) (hI w) _) ?_
-      (finprod_nonneg fun v => finiteNorm_nonneg3 v _)
+      (finprod_nonneg fun v => finiteNorm_nonneg v _)
       (Finset.prod_nonneg fun w _ => pow_nonneg (infiniteNorm_nonneg w x) _)
-    exact finprod_le_finprod₀ (finiteNorm_hasFiniteMulSupport hy) (fun v => finiteNorm_nonneg3 v _)
+    exact finprod_le_finprod₀ (finiteNorm_hasFiniteMulSupport hy) (fun v => finiteNorm_nonneg v _)
       (finiteNorm_hasFiniteMulSupport hx) hF
   unfold absoluteLogProjectiveHeight
-  exact div_le_div_of_nonneg_right (Real.log_le_log (relativeLogHeight_pos hy) hR) (Nat.cast_nonneg _)
+  exact div_le_div_of_nonneg_right (Real.log_le_log (relativeMultiplicativeHeight_pos hy) hR) (Nat.cast_nonneg _)
 
-private theorem affineHeight_le_of_house_le {x : Fin n → K} {h : ℝ} (hx : x ≠ 0)
+private theorem absoluteLogProjectiveHeight_le_of_house_le {x : Fin n → K} {h : ℝ} (hx : x ≠ 0)
     (hint : ∀ j, IsIntegral ℤ (x j)) (hh : ∀ j, house (x j) ≤ Real.exp h) : absoluteLogProjectiveHeight x ≤ h := by
   have hI : ∀ w : InfinitePlace K, infiniteNorm2 w x ≤ Real.exp h := fun w =>
     Real.iSup_le (fun i => ((InfinitePlace.norm_embedding_eq w (x i)).symm.le.trans
@@ -142,7 +146,7 @@ private theorem affineHeight_le_of_house_le {x : Fin n → K} {h : ℝ} (hx : x 
     have h1 : ∏ᶠ v : FinitePlace K, finiteNorm2 v x ≤ 1 :=
       (finprod_induction (fun t : ℝ => 0 ≤ t ∧ t ≤ 1) ⟨zero_le_one, le_rfl⟩
         (fun _ _ ha hb => ⟨mul_nonneg ha.1 hb.1, mul_le_one₀ ha.2 hb.1 hb.2⟩)
-        fun v => ⟨finiteNorm_nonneg3 v x, hF v⟩).2
+        fun v => ⟨finiteNorm_nonneg v x, hF v⟩).2
     have h2 : ∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult ≤
         ∏ w : InfinitePlace K, Real.exp h ^ w.mult :=
       Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infiniteNorm_nonneg w x) _)
@@ -151,12 +155,12 @@ private theorem affineHeight_le_of_house_le {x : Fin n → K} {h : ℝ} (hx : x 
         Real.exp ((Module.finrank ℚ K : ℝ) * h) := by
       rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, Real.exp_nat_mul]
     calc _ ≤ (∏ w : InfinitePlace K, Real.exp h ^ w.mult) * 1 :=
-          mul_le_mul h2 h1 (finprod_nonneg fun v => finiteNorm_nonneg3 v x)
+          mul_le_mul h2 h1 (finprod_nonneg fun v => finiteNorm_nonneg v x)
             (Finset.prod_nonneg fun w _ => pow_nonneg (Real.exp_pos h).le _)
       _ = _ := by rw [mul_one, h3]
   unfold absoluteLogProjectiveHeight
   rw [div_le_iff₀ hd]
-  have := (Real.log_le_iff_le_exp (relativeLogHeight_pos hx)).mpr hR
+  have := (Real.log_le_iff_le_exp (relativeMultiplicativeHeight_pos hx)).mpr hR
   linarith
 
 private theorem log_abs_discr_nonneg : 0 ≤ Real.log |(discr K : ℝ)| := by
@@ -175,16 +179,16 @@ private theorem one_le_placesNormProduct (T : Finset (FinitePlace K)) : 1 ≤ pl
     exact v.maximalIdeal.ne_bot
   exact_mod_cast Nat.one_le_iff_ne_zero.mpr h
 
-private theorem formHeight_nonneg2 (l : Fin n → K) : 0 ≤ formHeight2 l := by
+private theorem formHeight_nonneg (l : Fin n → K) : 0 ≤ formHeight2 l := by
   unfold formHeight2
-  refine affineHeight_nonneg2 fun h => ?_
+  refine absoluteLogProjectiveHeight_nonneg fun h => ?_
   have h0 := congr_fun h 0
   simp at h0
 
 private theorem weightedArchimedeanSup_pos {R : ℕ} {L : Fin R → Fin n → K} {T : Finset (FinitePlace K)}
-    {archIndex : InfinitePlace K → Fin n → Fin R} {finiteIndex3 : FinitePlace K → Fin n → Fin R}
-    (hF : PlacewiseLinearIndependent L T archIndex finiteIndex3) (b : InfinitePlace K → Fin n → ℝ) {z : Fin n → K} (hz : z ≠ 0) :
-    0 < weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3) b z := by
+    {archIndex : InfinitePlace K → Fin n → Fin R} {finiteIndex : FinitePlace K → Fin n → Fin R}
+    (hF : PlacewiseLinearIndependent L T archIndex finiteIndex) (b : InfinitePlace K → Fin n → ℝ) {z : Fin n → K} (hz : z ≠ 0) :
+    0 < weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex) b z := by
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
   have hu : IsUnit (Matrix.of fun i j => L (archIndex w i) j) :=
     Matrix.linearIndependent_rows_iff_isUnit.mp (hF.1 w)
@@ -197,48 +201,48 @@ private theorem weightedArchimedeanSup_pos {R : ℕ} {L : Fin R → Fin n → K}
   refine lt_of_lt_of_le hpos ?_
   refine le_ciSup_of_le (Finite.bddAbove_range _) w ?_
   exact le_ciSup (Finite.bddAbove_range fun i =>
-    Real.exp (-b w i) * w (((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w *ᵥ z) i)) i
+    Real.exp (-b w i) * w (((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w *ᵥ z) i)) i
 
 theorem height_basic_facts : HeightAndSuccessiveMinimaProperties := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro K _ _ n x μ hμ
-    exact affineHeight_smul2 x hμ
-  · intro K _ _ n R L T archIndex finiteIndex3 x μ hμ
+    exact absoluteLogProjectiveHeight_smul x hμ
+  · intro K _ _ n R L T archIndex finiteIndex x μ hμ
     have hI : ∀ (w : InfinitePlace K) (i : Fin n),
         w (L (archIndex w i) ⬝ᵥ (μ • x)) / infiniteNorm2 w (μ • x) = w (L (archIndex w i) ⬝ᵥ x) / infiniteNorm2 w x := by
       intro w i
       rw [infiniteNorm_smul, dotProduct_smul, smul_eq_mul, map_mul]
       exact mul_div_mul_left _ _ (InfinitePlace.pos_iff.mpr hμ).ne'
     have hF : ∀ (v : FinitePlace K) (i : Fin n),
-        v (L (finiteIndex3 v i) ⬝ᵥ (μ • x)) / finiteNorm2 v (μ • x) = v (L (finiteIndex3 v i) ⬝ᵥ x) / finiteNorm2 v x := by
+        v (L (finiteIndex v i) ⬝ᵥ (μ • x)) / finiteNorm2 v (μ • x) = v (L (finiteIndex v i) ⬝ᵥ x) / finiteNorm2 v x := by
       intro v i
       rw [finiteNorm_smul, dotProduct_smul, smul_eq_mul, map_mul]
       exact mul_div_mul_left _ _ (FinitePlace.pos_iff.mpr hμ).ne'
     unfold lhs
     simp_rw [hI, hF]
   · intro K _ _ n x hx
-    exact ⟨relativeLogHeight_pos hx, affineHeight_nonneg2 hx⟩
+    exact ⟨relativeMultiplicativeHeight_pos hx, absoluteLogProjectiveHeight_nonneg hx⟩
   · intro K _ _ m n x e hy
-    exact affineHeight_comp_embedding_le x e hy
+    exact absoluteLogProjectiveHeight_comp_embedding_le x e hy
   · intro K _ _ n x h hx hint hh
-    exact affineHeight_le_of_house_le hx hint hh
+    exact absoluteLogProjectiveHeight_le_of_house_le hx hint hh
   · intro K _ _ n R L r hr
     refine ⟨?_, le_ciSup (Finite.bddAbove_range fun r => formHeight2 (L r)) r⟩
     have hc : (fun i => (Fin.cons 1 (L r) : Fin (n + 1) → K) (Fin.succEmb n i)) = L r := by
       funext i
       simp
-    have := affineHeight_comp_embedding_le (Fin.cons 1 (L r) : Fin (n + 1) → K) (Fin.succEmb n)
+    have := absoluteLogProjectiveHeight_comp_embedding_le (Fin.cons 1 (L r) : Fin (n + 1) → K) (Fin.succEmb n)
       (by rw [hc]; exact hr)
     rw [hc] at this
     exact this
   · intro K _ _ n R L T
     have h1 : 0 ≤ Real.log |(discr K : ℝ)| := log_abs_discr_nonneg
     have h2 : 0 ≤ Real.log (placesNormProduct T) := Real.log_nonneg (one_le_placesNormProduct T)
-    have h3 : 0 ≤ listHeight2 L := Real.iSup_nonneg fun r => formHeight_nonneg2 (L r)
+    have h3 : 0 ≤ listHeight2 L := Real.iSup_nonneg fun r => formHeight_nonneg (L r)
     refine ⟨h1, h2, h3, ?_⟩
     unfold subspaceHeightParameter
     linarith
-  · intro K _ _ n R L T archIndex finiteIndex3 hF a b x lam hS
+  · intro K _ _ n R L T archIndex finiteIndex hF a b x lam hS
     obtain ⟨hli, hSCondition⟩ := hS
     refine ⟨fun k => ?_, fun k k' hk => ?_⟩
     · rw [(hSCondition k).2.1]

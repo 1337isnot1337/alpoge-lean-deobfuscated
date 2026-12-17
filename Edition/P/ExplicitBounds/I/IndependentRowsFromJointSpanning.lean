@@ -1,6 +1,9 @@
 /- Reading edition
-Shows that the combined rows of two rational matrices span the ambient space and selects a
-square submatrix with nonzero determinant.
+Assuming every vector is a combination of rows of two rational matrices, shows
+that their combined rows span the ambient space. It selects rows forming a square
+matrix with nonzero determinant. The name importedIteratedJumpAckermannBound is
+only the combined row family. No iteration, Ackermann function, or bound appears
+in that definition.
 -/
 
 import P.ExplicitBounds.T.TransferCertificateBoundStatements
