@@ -555,8 +555,8 @@ exactly what absorbs the $s^{e_i}$ correction at $0$.
 ## On the critical line
 
 Set $z_\gamma=1/2+i\gamma$.
-`P.M98670 16–39` packages a finite family of entire functions $D_k$ and coefficients $c_{\sigma k}$ with a prime-power identity for their logarithmic derivatives.
-`P.M78042 188–198` begins the construction of this data.
+[`P.M98670 16–39`](../Edition/P/Zeta/F/FrobeniusLogDerivativeData.lean#L22-L45) packages a finite family of entire functions $D_k$ and coefficients $c_{\sigma k}$ with a prime-power identity for their logarithmic derivatives.
+[`P.M78042 188–198`](../Edition/P/Zeta/L/LogDerivDecompositionConstruction.lean#L194-L204) begins the construction of this data.
 Both weight inputs are definitions in `P.M29208`. The share `w761053` (reading name [`frobeniusShare`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L56-L61), `P.M29208 50–55`) is zero unless $p$ is prime and does not divide the discriminant. For such a prime it is the fraction of prime ideals above $p$ at which the given automorphism is an arithmetic Frobenius.
 
 The normalization hypothesis `w883580.w909312` (reading name [`isShareSystem`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L24-L26), `P.M29208 18–20`) requires three things of a weight family. For each natural number $p$, the shares are nonnegative and sum to at most $1$. At all but finitely many primes this sum must equal $1$. The proof that the Frobenius share meets these clauses is [`frobeniusShare_isShare`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L26-L40) (`P.M48539`).
@@ -581,15 +581,15 @@ Mathlib's `not_dvd_discr_iff_forall_liesOver` makes every prime above $p\nmid\op
 The discriminant hypothesis thus does two jobs in `sum_frobeniusShare_eq_one`. It selects the ratio in the definition of each share, and it makes the Frobenius unique so that no prime ideal contributes to two different counts.
 
 Define $\theta_\gamma(\sigma)=\sum_k c_{\sigma k}\operatorname{ord}_{z_\gamma}(D_k)$.
-The bridge `v490586` in `P.M28572 16–19` identifies each $\operatorname{ord}_{z_\gamma}(F_i)$ with $\sum_{\sigma\in G}\theta_\gamma(\sigma)\chi_i(\sigma)$.
-Thus `P.M29129 134–147` computes
+The bridge `v490586` in [`P.M28572 16–19`](../Edition/P/Zeta/Z/ZeroOrderViaDecomposition.lean#L21-L24) identifies each $\operatorname{ord}_{z_\gamma}(F_i)$ with $\sum_{\sigma\in G}\theta_\gamma(\sigma)\chi_i(\sigma)$.
+Thus [`P.M29129 134–147`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L146-L159) computes
 
 $$
 N(z_\gamma)=\sum_{\sigma\in G}\theta_\gamma(\sigma)\chi(\sigma).
 $$
 
 There is no complex conjugate on $\chi$ in this formula.
-The left side is an integer. The character lemma `w897420` (`P.M41277 26–38`) gives a nonnegative real part on the right provided that, for every $\varphi:G\to\mathbb C$,
+The left side is an integer. The character lemma `w897420` ([`P.M41277 26–38`](../Edition/P/Zeta/I/InducedCharacterStatements.lean#L32-L44)) gives a nonnegative real part on the right provided that, for every $\varphi:G\to\mathbb C$,
 
 $$
 \Re\sum_{\sigma\in G}\theta_\gamma(\sigma)
@@ -629,7 +629,7 @@ This trace covers only the two inputs named in items 1 and 3 above: how $\sum_\s
 the bounded test package in `P.M90937` is assembled from its called lemmas. It then follows the first of those lemmas, which
 constructs $\psi$ and $\kappa_0$ in `P.M70045`. The later contradiction argument itself is not repeated here.
 
-**The central value (`P.M29129 104–122`).** Inside `w991658`, the record $D$ is obtained first, followed by the entire factor
+**The central value ([`P.M29129 104–122`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L116-L134)).** Inside `w991658`, the record $D$ is obtained first, followed by the entire factor
 $w459039$ for the trivial induced character ($\top$, $1$) from the imported `w201118` ([the trivial
 factor](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L116-L121), `P.M29129 104–109`). The bridge `v490586` for
 $(\top,1)$, with the induced top character simplified to the constant $1$ character, gives $\sum_\sigma\theta_\gamma(\sigma)=
@@ -642,7 +642,7 @@ since the sum is the cast of a natural-number order ([the real-part
 bound](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L131-L134), `P.M29129 119–122`); `h0` and this bound are the two
 inputs passed to the abstract positivity hypothesis at line 122.
 
-**Why the trivial factor is nonzero at $1/2$ (`P.M88604 54–88`).** The theorem `w566170` states that any entire $F$ agreeing
+**Why the trivial factor is nonzero at $1/2$ ([`P.M88604 54–88`](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L59-L93)).** The theorem `w566170` states that any entire $F$ agreeing
 for $\Re s>1$ with $(s-1)^{e(\top,1)}\exp\mathcal L(\mathrm{Ind}_{\top}1,s)$ satisfies $F(1/2)\ne0$
 ([statement](../Edition/P/Zeta/R/RationalDedekindZetaCase.lean#L59-L62), `P.M88604 54–57`). What is proved in this module is
 the identification of $F$ on $\Re s>1$: $e(\top,1)=1$, the induced top character is constant $1$, a called lemma (`w298242`)
@@ -694,7 +694,7 @@ integrability, and the final displayed inequalities are proved in `P.M90937` lin
 **The negative quadratic bound (`P.M70045`).** The first called lemma is [`exists_target_negative_quadratic_bound`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L35-L40) (`w983485.w393973`, `P.M70045 30–35`).
 Write $Q_\theta(\varphi)=\sum_\sigma\theta(\sigma)\sum_\tau\varphi(\sigma\tau)\overline{\varphi(\tau)}$ for the form in the positivity condition.
 The reading edition calls it [`hEvalEq6`](../Edition/P/Zeta/G/GroupCorrelationQuadraticForm.lean#L20-L21) (`w365541`, `P.M63710 14–15`).
-Write $F_\tau(u)=u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ for the target on $[0,T]$ and $\widehat F_\tau(t)=\int_0^TF_\tau(u)e^{itu}\,du$ for its truncated transform `truncFourier` (`w857576`, `P.M04716 16–17`).
+Write $F_\tau(u)=u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ for the target on $[0,T]$ and $\widehat F_\tau(t)=\int_0^TF_\tau(u)e^{itu}\,du$ for its truncated transform `truncFourier` (`w857576`, [`P.M04716 16–17`](../Edition/P/Zeta/L/LogDerivativePairingDefinitions.lean#L22-L23)).
 Here $R=u_0\log(1+T/u_0)$ and $\theta_t(\sigma)$ is the weighted zero multiplicity at frequency $t$. The lemma assumes $\sum_\sigma\theta_0(\sigma)=0$ and that $\theta_\gamma$ fails the positivity condition.
 It produces $\psi$ with $\|\psi(\tau)\|\le1$ for all $\tau$, a constant $\kappa_0>0$ and a constant $C_0$ such that, for all $u_0>0$ and $T\ge0$,
 
@@ -703,7 +703,7 @@ $$
 $$
 
 The index set is a finite set of reals, so for $\gamma=0$ the sum has the single term $t=0$.
-The proof (`P.M70045 36–170`) treats $\gamma=0$ and $\gamma\ne0$ separately.
+The proof ([`P.M70045 36–170`](../Edition/P/Zeta/N/NegativeTargetCorrelationEstimate.lean#L41-L175)) treats $\gamma=0$ and $\gamma\ne0$ separately.
 Steps 1–3 collect the lemmas it calls, and steps 4–8 follow the two cases.
 
 1. **The transform of the target.** Let $W(\xi)=\int_0^T\frac{u_0}{u_0+u}e^{i\xi u}\,du$, which is [`weightTransform`](../Edition/P/Zeta/R/ReciprocalWeightFourierTransform.lean#L25-L26) (`w357306`, `P.M12531 20–21`).
@@ -761,7 +761,7 @@ Steps 1–3 collect the lemmas it calls, and steps 4–8 follow the two cases.
 
 For $\gamma\ne0$, the negative leading term therefore comes only from the two frequencies $\pm\gamma$, where the modulation $e^{\pm i\gamma u}$ cancels and leaves the full mass $W(0)=R$ next to $\varphi$ or $\overline\varphi$.
 At $t=0$ in this case, $R$ enters as a constant and disappears because $\sum_\sigma\theta_0(\sigma)=0$. When $\gamma=0$ all three frequencies coincide, and the nonconstant part $Rx$ survives in the single term.
-**The conjugation symmetry (`P.M87396`).** The proof of `value_neg_eq_conj` (`P.M87396 74–182`)
+**The conjugation symmetry (`P.M87396`).** The proof of `value_neg_eq_conj` ([`P.M87396 74–182`](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L79-L187))
 reads $\theta_\gamma(\sigma)$ as a residue. Write $g(s)=\sum_k c_{\sigma k}D_k'(s)/D_k(s)$ and
 $\rho=1/2+i\gamma$, so $\overline\rho=1/2-i\gamma$
 ([the setup](../Edition/P/Zeta/C/CriticalLineMultiplicityConjugation.lean#L80-L90), `P.M87396 75–85`).
