@@ -1,6 +1,18 @@
 /- Reading edition
-Combines minimal vanishing subsums with height inequalities and finite place support
-estimates to bound a weighted base ratio height for two distinct terms.
+From a uniform zero sum radical bound, a minimal vanishing subsum, and
+height properties, it bounds a weighted ratio height. For a vanishing sum
+of terms `c l * β l ^ k`, two distinct indices with nonzero coefficients
+satisfy a bound on `|k| * formHeight2 ![β i / β j]`. A minimal subsum of
+size two uses the ratio `-1`. Larger minimal subsums use the radical
+bound, a projective height bound, and a finite place covering estimate
+for `logRadical2`. Private lemmas record heights of one, minus one,
+inverses, quotients, and power ratios.
+
+Name warnings: `formHeight2` and `logRadical2` carry meaningless
+suffixes. `finite_place_sum_le_cover_heights` concludes a `logRadical2`
+bound, not a displayed finite place sum. The name `h3` states opposite
+cardinality bounds in the two cases. `hJPow` is used as a finset
+disequality, not a power.
 -/
 
 module
@@ -39,23 +51,23 @@ private theorem form_height_div_le (hH : HeightProperties) (a : K) {b : K} (hb :
   rw [div_eq_mul_inv, ← form_height_inv hH hb]
   exact (hH K).1 a b⁻¹
 
-private theorem zpow_ratio_height_le (hH : HeightProperties) {ci cj2 bi bj : K} (k : ℤ) (hci : ci ≠ 0)
-    (hcj : cj2 ≠ 0) (hbiNe2 : bi ≠ 0) (hbj : bj ≠ 0) :
-    |(k : ℝ)| * formHeight2 ![bi / bj] ≤ formHeight2 ![ci * bi ^ k / (cj2 * bj ^ k)] + formHeight2 ![ci] + formHeight2 ![cj2] := by
+private theorem zpow_ratio_height_le (hH : HeightProperties) {ci cj bi bj : K} (k : ℤ) (hci : ci ≠ 0)
+    (hcj : cj ≠ 0) (hbi_ne_zero : bi ≠ 0) (hbj : bj ≠ 0) :
+    |(k : ℝ)| * formHeight2 ![bi / bj] ≤ formHeight2 ![ci * bi ^ k / (cj * bj ^ k)] + formHeight2 ![ci] + formHeight2 ![cj] := by
   have h1 : bj ^ k ≠ 0 := zpow_ne_zero k hbj
-  have h2 : cj2 * bj ^ k * ci ≠ 0 := mul_ne_zero (mul_ne_zero hcj h1) hci
-  have hq : (bi / bj) ^ k = ci * bi ^ k / (cj2 * bj ^ k) * (cj2 / ci) := by
+  have h2 : cj * bj ^ k * ci ≠ 0 := mul_ne_zero (mul_ne_zero hcj h1) hci
+  have hq : (bi / bj) ^ k = ci * bi ^ k / (cj * bj ^ k) * (cj / ci) := by
     rw [div_zpow, div_mul_div_comm, div_eq_div_iff h1 h2]
     ring
-  rw [← (hH K).2.1 (bi / bj) k (div_ne_zero hbiNe2 hbj), hq]
-  have h3 := (hH K).1 (ci * bi ^ k / (cj2 * bj ^ k)) (cj2 / ci)
-  have h4 := form_height_div_le hH cj2 hci
+  rw [← (hH K).2.1 (bi / bj) k (div_ne_zero hbi_ne_zero hbj), hq]
+  have h3 := (hH K).1 (ci * bi ^ k / (cj * bj ^ k)) (cj / ci)
+  have h4 := form_height_div_le hH cj hci
   linarith
 
 private theorem finsum_le_sum_finsum_of_support {α ι : Type} [Fintype ι] (U : α → ℝ) (f : ι → α → ℝ)
     (hf : ∀ q, (Function.support (f q)).Finite)
     (hU : Function.support U ⊆ ⋃ q, Function.support (f q))
-    (hPointwise28 : ∀ v, U v ≤ ∑ q, f q v) : ∑ᶠ v, U v ≤ ∑ q, ∑ᶠ v, f q v := by
+    (hPointwise_le_sum : ∀ v, U v ≤ ∑ q, f q v) : ∑ᶠ v, U v ≤ ∑ q, ∑ᶠ v, f q v := by
   classical
   let S : Finset α := Finset.univ.biUnion fun q => (hf q).toFinset
   have hSupportSubset : ∀ q, Function.support (f q) ⊆ (S : Set α) := fun q v hWitness =>
@@ -65,7 +77,7 @@ private theorem finsum_le_sum_finsum_of_support {α ι : Type} [Fintype ι] (U :
     obtain ⟨q, hq⟩ := Set.mem_iUnion.mp (hU hWitness)
     exact hSupportSubset q hq
   rw [finsum_eq_sum_of_support_subset U hUS]
-  calc ∑ v ∈ S, U v ≤ ∑ v ∈ S, ∑ q, f q v := Finset.sum_le_sum fun v _ => hPointwise28 v
+  calc ∑ v ∈ S, U v ≤ ∑ v ∈ S, ∑ q, f q v := Finset.sum_le_sum fun v _ => hPointwise_le_sum v
     _ = ∑ q, ∑ v ∈ S, f q v := Finset.sum_comm
     _ = ∑ q, ∑ᶠ v, f q v :=
         Finset.sum_congr rfl fun q _ => (finsum_eq_sum_of_support_subset (f q) (hSupportSubset q)).symm
@@ -103,20 +115,20 @@ private theorem finite_place_sum_le_cover_heights (hH : HeightProperties) {n : �
     rw [Function.mem_support] at hWitness
     by_cases hex : ∃ i j, v (x i) ≠ v (x j)
     · rw [ite_eq_left hex] at hWitness
-      obtain ⟨q, hqMem42⟩ := hcov v hex
+      obtain ⟨q, hv_g_ne_one⟩ := hcov v hex
       refine Set.mem_iUnion.mpr ⟨q, ?_⟩
       rw [Function.mem_support]
-      rw [ite_eq_left hqMem42]
+      rw [ite_eq_left hv_g_ne_one]
       exact hWitness
     · rw [ite_eq_right hex] at hWitness
       exact absurd rfl hWitness
   · intro v
     by_cases hex : ∃ i j, v (x i) ≠ v (x j)
     · rw [ite_eq_left hex]
-      obtain ⟨q, hqMem42⟩ := hcov v hex
+      obtain ⟨q, hv_g_ne_one⟩ := hcov v hex
       calc Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
           = (if v (g q) ≠ 1 then Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) else 0) :=
-            (ite_eq_left hqMem42).symm
+            (ite_eq_left hv_g_ne_one).symm
         _ ≤ ∑ q, (if v (g q) ≠ 1 then Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) else 0) :=
             Finset.single_le_sum (f := fun q => if v (g q) ≠ 1 then
               Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) else 0)
@@ -138,9 +150,9 @@ theorem vanishing_power_sum_ratio_height {A : ℕ → ℕ → ℕ → ℕ} (hN :
     rcases mul_eq_zero.mp h1 with h2 | h2
     · exact h2
     · exact absurd h2 (zpow_ne_zero k (hβ l))
-  obtain ⟨I, hI2, hNeTop, hISum, hIMinimal⟩ := hM K m y hsum hy0
+  obtain ⟨I, hI2, hY_ne_zero_of_mem_I, hISum, hIMinimal⟩ := hM K m y hsum hy0
   have hCNeZero : ∀ l ∈ I, c l ≠ 0 := fun l hl h0 =>
-    hNeTop l hl (show c l * β l ^ k = 0 by rw [h0, zero_mul])
+    hY_ne_zero_of_mem_I l hl (show c l * β l ^ k = 0 by rw [h0, zero_mul])
   have hF0 : ∀ a : K, 0 ≤ formHeight2 ![a] := fun a => form_height_nonneg _
   have hD0 : 0 ≤ Real.log |(discr K : ℝ)| := log_abs_discr_nonneg30
   have hHeightSumNonneg : 0 ≤ ∑ l, (formHeight2 ![c l] + formHeight2 ![β l]) :=
@@ -168,7 +180,7 @@ theorem vanishing_power_sum_ratio_height {A : ℕ → ℕ → ℕ → ℕ} (hN :
       rw [hIEq, Finset.sum_pair hij] at h
       exact h
     have hRatioNegOne : y i / y j = -1 := by
-      rw [eq_neg_of_add_eq_zero_left hs, neg_div, div_self (hNeTop j hj)]
+      rw [eq_neg_of_add_eq_zero_left hs, neg_div, div_self (hY_ne_zero_of_mem_I j hj)]
     rw [hRatioNegOne, form_height_neg_one hH] at hk
     have hT : ∑ l, (formHeight2 ![c l] + formHeight2 ![β l]) ≤
         2 * ((m : ℝ) ^ 2 + 2) * ∑ l, (formHeight2 ![c l] + formHeight2 ![β l]) :=
@@ -203,11 +215,11 @@ theorem vanishing_power_sum_ratio_height {A : ℕ → ℕ → ℕ → ℕ} (hN :
         · intro l hl
           obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hl
           exact hIotaMem2 a
-        · intro hJEmpty
+        · intro hImage_eq_univ
           apply hJPow
           ext a
           simp only [Finset.mem_univ, iff_true]
-          have ha : ι a ∈ J.image ι := by rw [hJEmpty]; exact hIotaMem2 a
+          have ha : ι a ∈ J.image ι := by rw [hImage_eq_univ]; exact hIotaMem2 a
           obtain ⟨b, hb, hba⟩ := Finset.mem_image.mp ha
           exact hIotaInj hba ▸ hb
       · exact hJSub.image ι
@@ -247,7 +259,7 @@ theorem vanishing_power_sum_ratio_height {A : ℕ → ℕ → ℕ → ℕ} (hN :
     have hk : |(k : ℝ)| * formHeight2 ![β (ι a0) / β (ι a1)] ≤
         formHeight2 ![x a0 / x a1] + formHeight2 ![c (ι a0)] + formHeight2 ![c (ι a1)] :=
       zpow_ratio_height_le hH k (hCNeZero _ (hIotaMem2 a0)) (hCNeZero _ (hIotaMem2 a1)) (hβ _) (hβ _)
-    have hyx : formHeight2 ![x a0 / x a1] ≤ absoluteLogProjectiveHeight x := (hH K).2.2.2.1 (n + 1) x a0 a1 (hNeTop _ (hIotaMem2 a1))
+    have hyx : formHeight2 ![x a0 / x a1] ≤ absoluteLogProjectiveHeight x := (hH K).2.2.2.1 (n + 1) x a0 a1 (hY_ne_zero_of_mem_I _ (hIotaMem2 a1))
     have hA : (A n d 0 : ℝ) ≤ maxConstantUpTo A m d := by
       have h : A n d 0 ≤ maxConstantUpTo A m d :=
         Finset.le_sup (f := fun n => A n d 0) (Finset.mem_range.mpr hnm)
@@ -265,7 +277,7 @@ theorem vanishing_power_sum_ratio_height {A : ℕ → ℕ → ℕ → ℕ} (hN :
     have h7 : ((n.choose 2 : ℝ) + 1) * logRadical2 x ≤
         ((n.choose 2 : ℝ) + 1) * (2 * ∑ l, (formHeight2 ![c l] + formHeight2 ![β l])) :=
       mul_le_mul_of_nonneg_left (hN1.trans (by linarith)) hChooseNonneg
-    have hCoeffNonneg : 0 ≤ (2 * ((m : ℝ) ^ 2 + 2) - 2 * ((n.choose 2 : ℝ) + 1) - 1) *
+    have hCoeff_mul_sum_nonneg : 0 ≤ (2 * ((m : ℝ) ^ 2 + 2) - 2 * ((n.choose 2 : ℝ) + 1) - 1) *
         ∑ l, (formHeight2 ![c l] + formHeight2 ![β l]) := mul_nonneg (by linarith) hHeightSumNonneg
     have := hPairHeightLe _ _ hij
     nlinarith
