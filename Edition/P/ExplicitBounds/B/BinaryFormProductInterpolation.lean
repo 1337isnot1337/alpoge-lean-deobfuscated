@@ -346,14 +346,14 @@ end forms2
 
 theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ : Type} [Fintype
     ι] [Fintype κ]
-    [DecidableEq ι] {d m k halfKBound integerShift kY : ℕ} {r : CoordinateFamily p (κ × Fin d) (CoordPolynomial K fun _ : ι × Fin d => m + 1)}
+    [DecidableEq ι] {d m k halfK integerShift kY : ℕ} {r : CoordinateFamily p (κ × Fin d) (CoordPolynomial K fun _ : ι × Fin d => m + 1)}
     {seqIndex : ℕ → ι} {τ : ι → ℝ} {γ : ℕ → ℝ} {g G : ℕ → ℕ} {a cc s₀ t₀ : ι} {M₀ : K}
     {Y : CoordPolynomial K fun _ : ι × Fin d => m + 1} {yWeight : ℝ} {h : Fin d → MvPolynomial (Fin 2) K} {δ : Fin d
         → ℕ}
     (hd : 1 ≤ d) (hM : M₀ ≠ 0) (hτ : ∀ x, 0 ≤ τ x)
     (hst : ∀ j, 1 ≤ j → j ≤ d → seqIndex j = cc ∧ g j = G (j + 1) ∧
       yWeight + max (τ a) (τ cc) * levelExponent2 d integerShift G (j + 1) ≤ γ j)
-    (hkYBound : kY + 4 * (levelExponent2 d integerShift G (d + 1) + G (d + 1) + integerShift + 2) ≤ halfKBound) (hk : 2 * halfKBound ≤ k)
+    (hkYBound : kY + 4 * (levelExponent2 d integerShift G (d + 1) + G (d + 1) + integerShift + 2) ≤ halfK) (hk : 2 * halfK ≤ k)
     (hrel : ∀ i, wittFrobeniusSubstitution p _ K (X (s₀, i) * X (a, i) + X (t₀, i) * X (cc, i) - C M₀) ∈ relationSpace p K (m +
         1) k r)
     (hh : ∀ i, h i ≠ 0 ∧ (h i).IsHomogeneous (δ i) ∧ δ i ≤ integerShift)
@@ -361,7 +361,7 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
     (hYWeight2 : Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K (fun x => τ x.1) yWeight)
     (hProdStepOrMem : Y * wittFrobeniusSubstitution p _ K (∏ i, aeval ![X (a, i), X (cc, i)] (h i)) ∈
       (productNullSpace p K d m k r seqIndex τ γ g 1 ⊔ relationSpace p K (m + 1) k r) * weightAtMost p (fun _ : ι × Fin d => m +
-          1) K 1 halfKBound) :
+          1) K 1 halfK) :
     ∃ e : Fin d → ℕ, Y * wittFrobeniusSubstitution p _ K (∏ i, X (cc, i) ^ e i) ∈ productNullSpace p K d m k r seqIndex τ γ g (d +
         1) := by
   obtain ⟨e, he⟩ := renamed_final_product_is_monomial (K := K) a cc h δ G
@@ -397,7 +397,7 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
       linarith [mul_le_mul_of_nonneg_left hc hMaxTauNonneg]
   refine mem_null_of_iterated_steps (rr := r) (τ := fun x : ι × Fin d => τ x.1) (γ := γ)
     (U := fun j (_ : Unit) => (∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (seqIndex j, i))) ^ g j)
-    (halfKBound := halfKBound) (fun n => Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G n)) hd hk ?_ ?_ hFrobeniusWeight
+    (halfK := halfK) (fun n => Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G n)) hd hk ?_ ?_ hFrobeniusWeight
   · show Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G 0) ∈ _
     rw [renamed_interpolated_product_zero]
     exact hProdStepOrMem
@@ -419,11 +419,11 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
         omega
       · have : G (j + 2) ≤ (d - 1) * G (j + 2) := Nat.le_mul_of_pos_left _ (by omega)
         omega
-    have hb : ∀ f : MvPolynomial (ι × Fin d) K, ∀ N : ℕ, f.totalDegree ≤ N → N ≤ halfKBound →
-        wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K f ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (halfKBound : ℝ) :=
+    have hb : ∀ f : MvPolynomial (ι × Fin d) K, ∀ N : ℕ, f.totalDegree ≤ N → N ≤ halfK →
+        wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K f ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (halfK : ℝ) :=
       fun f N hf hN => frobenius_weight_le_of_degree_le f (hf.trans hN)
-    have hDegreeToWeight : ∀ f : MvPolynomial (ι × Fin d) K, ∀ N : ℕ, f.totalDegree ≤ N → kY + N ≤ halfKBound →
-        Y * wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K f ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (halfKBound :
+    have hDegreeToWeight : ∀ f : MvPolynomial (ι × Fin d) K, ∀ N : ℕ, f.totalDegree ≤ N → kY + N ≤ halfK →
+        Y * wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K f ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) K 1 (halfK :
             ℝ) :=
       fun f N hf hN => mem_weight_at_most_of_le3 (mul_mem_weightAtMost hYMem10 (frobenius_weight_le_of_degree_le f hf))
           (by exact_mod_cast hN)
@@ -433,7 +433,7 @@ theorem exists_monomial_in_product_null_space {p : ℕ} [Fact p.Prime] {K : Type
             1)} ⊔ relationSpace p K (m + 1) k r ⊔
         Submodule.span K {Y * wittFrobeniusSubstitution p _ K (renamedInterpolatedProduct a cc h δ G j)}) *
             weightAtMost p (fun _ : ι × Fin d => m
-            + 1) K 1 (halfKBound : ℝ)
+            + 1) K 1 (halfK : ℝ)
     rw [hSeqIndexSuccEq, hg']
     refine (Submodule.smul_mem_iff _ hc).1 ?_
     have hFrobeniusCompatibility := congrArg (wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K) hRecursion2
@@ -463,7 +463,7 @@ open ArithmeticCore
 open AuxiliaryTheory
 
 theorem product_null_space_closure : ProductNullSpaceClosure := by
-  intro p _ ι κ _ _ _ d m k halfKBound integerShift kY r seqIndex τ γ g G a cc s₀ t₀ M₀ Y yWeight h δ hd _ hM hτ hst hkYBound hk
+  intro p _ ι κ _ _ _ d m k halfK integerShift kY r seqIndex τ γ g G a cc s₀ t₀ M₀ Y yWeight h δ hd _ hM hτ hst hkYBound hk
       hrel hh hYMem10 hYWeight2 hProdStepOrMem
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
