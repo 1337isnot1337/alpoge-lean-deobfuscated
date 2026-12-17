@@ -1,6 +1,10 @@
 /- Reading edition
-Defines uniform Witt polynomial and bounded relation conditions, then combines their
-reductions with arithmetic place estimates to obtain the frame height criterion.
+Defines the stage size condition, the uniform Witt polynomial statement, and the bounded
+relation criterion. It then assembles the three reduction inputs into the model reduction
+step. The place estimates are inputs to those reductions. None is proved here.
+Warning: exists_uniform_multiplier_of_lifts binds a ramified uniformizer reduction, and
+auxiliary_structure_of_components is a frame exponent value in a place log sum. Neither
+name states what it holds.
 -/
 
 module
