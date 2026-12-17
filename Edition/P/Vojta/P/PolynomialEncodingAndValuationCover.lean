@@ -1,7 +1,9 @@
 /- Reading edition
-Establishes list-encoded polynomial arithmetic, variable-bounded encoding, denominator
-clearing over generated subfields, and existence of integral polynomial relations from
-valuation-subring covers.
+Assuming `SignedPolynomialCorrectness`, this module derives the append, subtraction, multiplication,
+derivative, zero test, evaluation, representation and variable bound laws for `toPolynomial4`. It
+proves `exists_mul_mem_span_of_relations` under a kernel divisibility hypothesis, common denominator
+and coefficient clearing lemmas for the generated subfield, and `exists_valuation_cover_relation`
+under the stated valuation cover hypothesis.
 -/
 
 module
@@ -55,8 +57,8 @@ lemma exists_encode_vars_bounded (f : MvPolynomial ℕ ℤ) (B : ℕ) (L : List 
   refine ⟨r, hr, ?_⟩
   simp only [SearchProcedure2.usesAllowedVariables, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
     List.contains_iff_mem]
-  intro m hmSupp i hi
-  refine hf i ((mem_vars_iff_mem_support i).2 ⟨_, hm m hmSupp, ?_⟩)
+  intro m hmMem i hi
+  refine hf i ((mem_vars_iff_mem_support i).2 ⟨_, hm m hmMem, ?_⟩)
   simpa [Multiset.toFinsupp_support] using hi
 
 end Laws
@@ -68,8 +70,8 @@ lemma exists_mul_mem_span_of_relations {K : Type} [Field K] (N L : ℕ) (ξ : �
     (hD : ∀ d, D d ∈ supported ℤ (Set.Iio N)) (hp : ∀ d, p d ∈ supported ℤ (Set.Iio (N + 1)))
     (hDXi : ∀ d, aeval ξ (D d) ≠ 0) (hW : aeval ξ W = 0)
     (hξ : ∀ d : Fin L, aeval ξ (D d) * ξ (N + 1 + d) = aeval ξ (p d))
-    (hKernelEq : ∀ f ∈ supported ℤ (Set.Iio (N + 1)), aeval ξ f = 0 → W ∣ f)
-    (q : MvPolynomial ℕ ℤ) (hq : q ∈ supported ℤ (Set.Iio (N + 1 + L))) (hEvalZero93 : aeval ξ q = 0) :
+    (hKernelDvd : ∀ f ∈ supported ℤ (Set.Iio (N + 1)), aeval ξ f = 0 → W ∣ f)
+    (q : MvPolynomial ℕ ℤ) (hq : q ∈ supported ℤ (Set.Iio (N + 1 + L))) (hEvalZero : aeval ξ q = 0) :
     ∃ E : MvPolynomial ℕ ℤ, E ∈ supported ℤ (Set.Iio N) ∧ aeval ξ E ≠ 0 ∧
       E * q ∈ Ideal.span (Set.range
         (Fin.cons W fun d : Fin L => D d * X (N + 1 + d) - p d :
@@ -91,8 +93,8 @@ lemma exists_mul_mem_span_of_relations {K : Type} [Field K] (N L : ℕ) (ξ : �
     induction hq using Algebra.adjoin_induction with
     | mem x hx =>
       obtain ⟨t, ht, rfl⟩ := hx
-      by_cases hLt32 : t < N + 1
-      · exact ⟨0, X t, X_mem_supported.2 hLt32, by simp⟩
+      by_cases hLt : t < N + 1
+      · exact ⟨0, X t, X_mem_supported.2 hLt, by simp⟩
       · have ht' : t - (N + 1) < L := by simp only [Set.mem_Iio] at ht; omega
         set d : Fin L := ⟨t - (N + 1), ht'⟩
         have htd : N + 1 + (d : ℕ) = t := by simp [d]; omega
@@ -133,9 +135,9 @@ lemma exists_mul_mem_span_of_relations {K : Type} [Field K] (N L : ℕ) (ξ : �
   have hr0 : aeval ξ r = 0 := by
     have h1 := hIdealLeKer hDecomp
     simp only [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_sub, map_mul,
-      map_pow, hEvalZero93, mul_zero, zero_sub, neg_eq_zero] at h1
+      map_pow, hEvalZero, mul_zero, zero_sub, neg_eq_zero] at h1
     exact h1
-  obtain ⟨g, hg⟩ := hKernelEq r hr hr0
+  obtain ⟨g, hg⟩ := hKernelDvd r hr hr0
   refine ⟨Δ ^ k, Subalgebra.pow_mem _ hDeltaSupp k, ?_, ?_⟩
   · rw [map_pow, hΔ, map_prod]
     exact pow_ne_zero _ (Finset.prod_ne_zero_iff.2 fun d _ => hDXi d)
@@ -145,7 +147,7 @@ lemma exists_mul_mem_span_of_relations {K : Type} [Field K] (N L : ℕ) (ξ : �
 
 end Reduction
 
-section LocalLemmas2
+section LocalLemmas
 
 variable {K : Type} [Field K] [CharZero K]
 
@@ -163,14 +165,14 @@ lemma exists_int_matrix_multiple {ι : Type} (w : ι → K) {c : K} (hc : c ∈ 
     field_simp
   | add x y _ _ hx hy =>
     obtain ⟨s1, r1, hs1, h1⟩ := hx
-    obtain ⟨s2, r2, hS7, h2⟩ := hy
-    refine ⟨s1 * s2, s2 * r1 + s1 * r2, by simp [hs1, hS7], ?_⟩
+    obtain ⟨s2, r2, hs2Ne, h2⟩ := hy
+    refine ⟨s1 * s2, s2 * r1 + s1 * r2, by simp [hs1, hs2Ne], ?_⟩
     simp only [map_mul, map_add, ← h1, ← h2]
     ring
   | mul x y _ _ hx hy =>
     obtain ⟨s1, r1, hs1, h1⟩ := hx
-    obtain ⟨s2, r2, hS7, h2⟩ := hy
-    refine ⟨s1 * s2, r1 * r2, by simp [hs1, hS7], ?_⟩
+    obtain ⟨s2, r2, hs2Ne, h2⟩ := hy
+    refine ⟨s1 * s2, r1 * r2, by simp [hs1, hs2Ne], ?_⟩
     simp only [map_mul, ← h1, ← h2]
     ring
   | inv x _ hx =>
@@ -265,6 +267,6 @@ lemma exists_valuation_cover_relation {a J : ℕ} (y : Fin a → K) (x z : Fin J
           rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by ring
       _ = aeval y s := by rw [hSumEqOne, mul_one]
 
-end LocalLemmas2
+end LocalLemmas
 
 end ArithmeticCore.V.SchemeSetting2.CertificateExistence
