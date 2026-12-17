@@ -29,8 +29,8 @@ private lemma padicNorm_int_mul_le_one (p : Nat.Primes) (z : ℤ) {x : ℚ} (hx 
     _ = 1 := one_mul 1
 
 theorem short_vector_dichotomy_holds : PadicImplication := by
-  intro transfer lattice κ _ _ M M' ε hfin hdet hdet' hε
-  obtain ⟨B, hB, hBSpec⟩ := lattice κ M hfin hdet
+  intro transfer lattice κ _ _ M M' ε hfin hdet2 hdet' hε
+  obtain ⟨B, hB, hBSpec⟩ := lattice κ M hfin hdet2
   set r := Fintype.card κ
   let σ : κ ≃ Fin r := Fintype.equivFin κ
   let C : Matrix κ κ ℝ := (M' * B).map (Rat.cast : ℚ → ℝ)
