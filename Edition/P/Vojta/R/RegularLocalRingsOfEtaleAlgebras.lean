@@ -31,12 +31,12 @@ private theorem exists_prime_series_of_going_down (R S : Type*) [CommRing R] [Co
   | zero =>
       intro p hp Q hQ hle
       have : p.last.asIdeal.IsPrime := p.last.isPrime
-      obtain ⟨P, hPQ, hP, hLiesOver10⟩ := exists_prime_le_of_going_down R S p.last.asIdeal Q hle
-      exact ⟨RelSeries.singleton _ ⟨P, hP⟩, rfl, hPQ, hLiesOver10⟩
+      obtain ⟨P, hPQ, hP, hLiesOver⟩ := exists_prime_le_of_going_down R S p.last.asIdeal Q hle
+      exact ⟨RelSeries.singleton _ ⟨P, hP⟩, rfl, hPQ, hLiesOver⟩
   | succ n ih =>
       intro p hp Q hQ hle
       have : p.last.asIdeal.IsPrime := p.last.isPrime
-      obtain ⟨P, hPQ, hP, hLiesOver10⟩ := exists_prime_le_of_going_down R S p.last.asIdeal Q hle
+      obtain ⟨P, hPQ, hP, hLiesOver⟩ := exists_prime_le_of_going_down R S p.last.asIdeal Q hle
       have hlen : p.length ≠ 0 := by omega
       have hlt : p.eraseLast.last < p.last := p.eraseLast_last_rel_last hlen
       have hIdealLt : p.eraseLast.last.asIdeal < p.last.asIdeal :=
@@ -45,19 +45,19 @@ private theorem exists_prime_series_of_going_down (R S : Type*) [CommRing R] [Co
         have := RelSeries.eraseLast_length p
         omega
       have hle' : p.eraseLast.last.asIdeal ≤ Ideal.under R P := by
-        rw [hLiesOver10]
+        rw [hLiesOver]
         exact le_of_lt hIdealLt
-      obtain ⟨q, hqSpec14, hQSpec, hq3⟩ := ih p.eraseLast hlen' P hP hle'
+      obtain ⟨q, hqLength, hLastLe, hq3⟩ := ih p.eraseLast hlen' P hP hle'
       have hLastNeP : q.last.asIdeal ≠ P := by
         intro h
-        rw [h, hLiesOver10] at hq3
+        rw [h, hLiesOver] at hq3
         exact (ne_of_lt hIdealLt) hq3.symm
       have hrel : q.last < (⟨P, hP⟩ : PrimeSpectrum S) :=
-        (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp (lt_of_le_of_ne hQSpec hLastNeP)
+        (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp (lt_of_le_of_ne hLastLe hLastNeP)
       refine ⟨q.snoc ⟨P, hP⟩ hrel, ?_, ?_, ?_⟩
-      · rw [RelSeries.snoc_length, hqSpec14]
+      · rw [RelSeries.snoc_length, hqLength]
       · rw [RelSeries.last_snoc]; exact hPQ
-      · rw [RelSeries.last_snoc]; exact hLiesOver10
+      · rw [RelSeries.last_snoc]; exact hLiesOver
 
 private theorem krull_dim_le_of_local_going_down (R S : Type*) [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] [Algebra R S] [IsLocalHom (algebraMap R S)]
@@ -70,10 +70,10 @@ private theorem krull_dim_le_of_local_going_down (R S : Type*) [CommRing R] [Com
     have hp : p.last.asIdeal ≤ Ideal.under R (IsLocalRing.maximalIdeal S) := by
       intro x hx
       exact map_nonunit (algebraMap R S) x (hmax hx)
-    obtain ⟨q, hqSpec14, -, -⟩ :=
+    obtain ⟨q, hqLength, -, -⟩ :=
       exists_prime_series_of_going_down R S p.length p rfl (IsLocalRing.maximalIdeal S)
         inferInstance hp
-    calc (p.length : WithBot ℕ∞) = (q.length : WithBot ℕ∞) := by rw [hqSpec14]
+    calc (p.length : WithBot ℕ∞) = (q.length : WithBot ℕ∞) := by rw [hqLength]
       _ ≤ ringKrullDim S := Order.LTSeries.length_le_krullDim q
   exact iSup_le key
 
