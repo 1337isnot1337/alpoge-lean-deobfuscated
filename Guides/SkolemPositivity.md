@@ -775,6 +775,10 @@ $$
 
 The rotation and differentiation are at [L121-L151](../Edition/P/Roth/T/TorusMinimizerCriticalEquation.lean#L121-L151); stationarity and the conjugation step are at [L149-L171](../Edition/P/Roth/T/TorusMinimizerCriticalEquation.lean#L149-L171).
 
+**Reduce to a finite box of monomials.** Write $u=1/(tD)$ and use the exponent box $[-D,D)^s$. If $v_j\ge D$, apply the critical equation to the factor $z_j^D$ in $z^v$. The replacement exponents are $v-2D\mathbf e_j$ and $v-D\mathbf e_j+e_i$, where $\mathbf e_j$ is the coordinate vector; the latter terms have coefficients $-u e_{ij}a_i$. If $v_j<-D$, use the equation solved for $z_j^{-D}$ instead, which reverses the signs of the shifts and of the correction coefficients ([L235-L247](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L235-L247), [L289-L338](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L289-L338)).
+The reduction measure weights the total excess $\sum_j\max(0,2|v_j|-D)$ by $s+1$, then adds the number of coordinates outside the box. The $\pm 2D$ shifts decrease this measure, and in a mixed shift the selected coordinate gains more than the other coordinates can lose because $D>2sD_0$. For a box exponent plus $e_i$, the initial measure is below $\mathrm{monomialCountBound}(s,D_0)=(s(D+2D_0)+1)(s+1)$, so that much recursion suffices ([L27-L35](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L27-L35), [L112-L222](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L112-L222), [L54-L58](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L54-L58)).
+Each row of the resulting matrix reduces $F(z)z^v$ for one box exponent $v$. In [`reduction_matrix_eval_mul_monomials`](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L387-L408) (`w256283`, `P.M42016 382–403`), evaluating the matrix at $u$ and multiplying by the vector of box monomial values yields that vector multiplied by $F(z)$ ([L375-L379](../Edition/P/Roth/L/LaurentMonomialReductionMatrix.lean#L375-L379)).
+
 ## Removing the class promise
 
 For $k\le5$, the dominant count is at most the full count, hence at most five. `P.M44675 55–66` applies the tame procedures directly.
