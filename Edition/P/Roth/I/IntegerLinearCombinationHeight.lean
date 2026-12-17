@@ -1,7 +1,8 @@
 /- Reading edition
 Combines finite and infinite place estimates to bound the height of an integer linear
-combination by the coefficient height plus log of the dimension times the integer sup
-norm.
+combination by the coefficient height plus the logarithm of the dimension times the
+integer sup norm. The finite places contribute no growth factor. The shared name
+`formHeight2` states the absolute log projective height.
 -/
 
 module
@@ -31,10 +32,10 @@ private theorem one_le_dim_mul_int_sup_norm {n : ℕ} {x : Fin n → ℤ} (hx : 
   have hn : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr (Nat.one_le_iff_ne_zero.mpr (Fin.pos j).ne')
   exact one_le_mul_of_one_le_of_one_le hn (one_le_int_sup_norm hx)
 
-private theorem infiniteNorm_nonneg2 {m : ℕ} (w : InfinitePlace K) (y : Fin m → K) : 0 ≤ infiniteNorm2 w y :=
+private theorem infiniteNorm_nonneg {m : ℕ} (w : InfinitePlace K) (y : Fin m → K) : 0 ≤ infiniteNorm2 w y :=
   Real.iSup_nonneg fun i => apply_nonneg w (y i)
 
-private theorem finiteNorm_nonneg4 {m : ℕ} (v : FinitePlace K) (y : Fin m → K) : 0 ≤ finiteNorm2 v y :=
+private theorem finiteNorm_nonneg {m : ℕ} (v : FinitePlace K) (y : Fin m → K) : 0 ≤ finiteNorm2 v y :=
   Real.iSup_nonneg fun i => apply_nonneg v (y i)
 
 private theorem one_le_infiniteNorm_cons_one {m : ℕ} (w : InfinitePlace K) (y : Fin m → K) :
@@ -71,7 +72,7 @@ private theorem infinite_norm_int_linear_comb_le {n : ℕ} (w : InfinitePlace K)
         refine Finset.sum_le_sum fun i _ => ?_
         rw [map_mul, InfinitePlace.map_intCast, Int.norm_eq_abs]
         exact mul_le_mul (infinite_coord_le_norm_cons_one w α i) (abs_coord_le_int_sup_norm x i) (abs_nonneg _)
-          (infiniteNorm_nonneg2 _ _)
+          (infiniteNorm_nonneg _ _)
       _ = (n * intSupNorm x) * infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
@@ -86,7 +87,7 @@ private theorem finite_norm_int_linear_comb_le {n : ℕ} (v : FinitePlace K) (α
     exact one_le_finiteNorm_cons_one v α
   · simp only [Fin.cons_succ, Matrix.cons_val_fin_one]
     refine (IsNonarchimedean.apply_sum_univ_le hNonarch).trans (Real.iSup_le (fun i => ?_)
-      (finiteNorm_nonneg4 _ _))
+      (finiteNorm_nonneg _ _))
     have hxi : v ((x i : ℤ) : K) ≤ 1 :=
       IsNonarchimedean.apply_intCast_le_one (by simp) (map_one v) (fun a => map_neg_eq_map v a) hNonarch
     rw [map_mul]
@@ -133,8 +134,8 @@ private theorem relative_height_int_linear_comb_le {n : ℕ} (α : Fin n → K) 
           infiniteNorm2 w (Fin.cons 1 ![∑ i, α i * (x i : K)] : Fin (1 + 1) → K) ^ w.mult)
         ≤ ∏ w : InfinitePlace K,
           ((n * intSupNorm x) * infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K)) ^ w.mult :=
-          Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infiniteNorm_nonneg2 _ _) _)
-            (fun w _ => pow_le_pow_left₀ (infiniteNorm_nonneg2 _ _) (infinite_norm_int_linear_comb_le w α hx) _)
+          Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infiniteNorm_nonneg _ _) _)
+            (fun w _ => pow_le_pow_left₀ (infiniteNorm_nonneg _ _) (infinite_norm_int_linear_comb_le w α hx) _)
       _ = ((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K *
           ∏ w : InfinitePlace K, infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K) ^ w.mult := by
         rw [Finset.prod_congr rfl fun w _ => mul_pow _ _ _, Finset.prod_mul_distrib,
@@ -142,14 +143,14 @@ private theorem relative_height_int_linear_comb_le {n : ℕ} (α : Fin n → K) 
   have hfin : (∏ᶠ v : FinitePlace K,
       finiteNorm2 v (Fin.cons 1 ![∑ i, α i * (x i : K)] : Fin (1 + 1) → K)) ≤
       ∏ᶠ v : FinitePlace K, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → K) :=
-    finprod_le_finprod₀ (finiteNorm_cons_one_hasFiniteMulSupport _) (fun v => finiteNorm_nonneg4 _ _)
+    finprod_le_finprod₀ (finiteNorm_cons_one_hasFiniteMulSupport _) (fun v => finiteNorm_nonneg _ _)
       (finiteNorm_cons_one_hasFiniteMulSupport _) (fun v => finite_norm_int_linear_comb_le v α x)
   calc _ ≤ (((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K *
           ∏ w : InfinitePlace K, infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → K) ^ w.mult) *
         ∏ᶠ v : FinitePlace K, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → K) :=
-        mul_le_mul hInfProd hfin (finprod_nonneg fun v => finiteNorm_nonneg4 _ _)
+        mul_le_mul hInfProd hfin (finprod_nonneg fun v => finiteNorm_nonneg _ _)
           (mul_nonneg (pow_nonneg hc _)
-            (Finset.prod_nonneg fun w _ => pow_nonneg (infiniteNorm_nonneg2 _ _) _))
+            (Finset.prod_nonneg fun w _ => pow_nonneg (infiniteNorm_nonneg _ _) _))
     _ = _ := by ring
 
 theorem form_height_int_linear_comb_le : IntegerLinearFormHeightBound := by
