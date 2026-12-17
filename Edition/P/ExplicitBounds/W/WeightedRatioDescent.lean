@@ -1,7 +1,11 @@
 /- Reading edition
-Defines frame coefficients and descended coefficients of weighted homogeneous components,
-proves weight membership rules for products, powers and evaluations, and shows the ratio
-substitution keeps nonzero components nonzero.
+Defines frame coefficients and descended coefficients of weighted homogeneous components.
+It proves weight membership rules for products, powers and evaluations. It bounds the
+descended coefficient weight by three times the slot count factor. Given a descent input,
+a spanning hypothesis, and a perturbation admission hypothesis, the linear substitution
+keeps a nonzero component nonzero. Warning: `ratio_scalar_descends` is a linear
+substitution, with no ratio. Warning: `coordinateSubmodule` is a weighted homogeneous
+component, not a submodule. Warning: `hWitness` binds the equation v.1.2 = 0.
 -/
 
 import P.ExplicitBounds.A.AdaptedBasisWittShiftEstimates
@@ -93,7 +97,7 @@ lemma unit_index_weight_nonneg {ι : Type} {dep : ι → ℕ} (a : WittMultiInde
     simp only [Pi.one_apply, one_mul, coordWeight, nsmul_eq_mul]
     positivity
 
-lemma one_mem_weight_at_most2 {ι K : Type} [CommRing K] {dep : ι → ℕ} :
+lemma one_mem_weight_at_most {ι K : Type} [CommRing K] {dep : ι → ℕ} :
     (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K 1 0 := by
   rw [mem_weightAtMost_iff]
   intro a ha
@@ -107,7 +111,7 @@ lemma one_mem_weight_at_most2 {ι K : Type} [CommRing K] {dep : ι → ℕ} :
 lemma pow_mem_weight_at_most {ι K : Type} [CommRing K] {dep : ι → ℕ} {γ : ℝ} {f : CoordPolynomial K dep}
     (hf : f ∈ weightAtMost p dep K 1 γ) (n : ℕ) : f ^ n ∈ weightAtMost p dep K 1 (n * γ) := by
   induction n with
-  | zero => simpa using one_mem_weight_at_most2
+  | zero => simpa using one_mem_weight_at_most
   | succ n ih =>
     rw [pow_succ]
     have := mul_mem_weightAtMost ih hf
@@ -142,7 +146,7 @@ lemma coeff_one_mem_weightAtMost {ι κ K : Type} [CommRing K] {dep : ι → ℕ
   intro b
   rw [coeff_one]
   split_ifs
-  · exact one_mem_weight_at_most2
+  · exact one_mem_weight_at_most
   · exact Submodule.zero_mem _
 
 lemma coeff_pow_mem_weight_at_most {ι κ K : Type} [CommRing K] {dep : ι → ℕ}
@@ -278,7 +282,7 @@ lemma frameSum_coeff_mem_weightAtMost {K σ : Type} [Field K] [DecidableEq σ] {
 
 lemma descended_coeff_mem_weightAtMost {K σ : Type} [Field K] [DecidableEq σ] {r' r : ℕ} {θ : ℝ}
     (F : CoordPolynomial (CoordPolynomial K fun _ : (σ ⊕ Fin r) ⊕ (σ ⊕ Fin r) × Fin r' => m + 1) fun _ : σ ⊕ Fin r => m + 1)
-    (hF : ∀ a, F.coeff a ∈ weightAtMost p _ K 1 (θ - indexWeight p 1 a)) (hIndexWeightEq : ∀ a ∈ F.support, indexWeight p 1 a ≤ θ)
+    (hF : ∀ a, F.coeff a ∈ weightAtMost p _ K 1 (θ - indexWeight p 1 a)) (hIndexWeightLe : ∀ a ∈ F.support, indexWeight p 1 a ≤ θ)
     (I : WittMultiIndex fun _ : Fin r' ⊕ Fin r => m + 1) :
     (ratio_scalar_descends p m (combinedFrame (leftWittVariables (p := p) (m := m) K σ r' r) (frameWittVars K σ r' r))
       F).coeff I ∈
@@ -303,7 +307,7 @@ lemma descended_coeff_mem_weightAtMost {K σ : Type} [Field K] [DecidableEq σ] 
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun v _ => by ring
   rw [hsum]
-  have := hIndexWeightEq a ha
+  have := hIndexWeightLe a ha
   linarith
 
 lemma descendedCoeff_weight_bound {K σ : Type} [Field K] [Fintype σ] [DecidableEq σ] {r' r : ℕ}
@@ -322,7 +326,7 @@ lemma descendedCoeff_weight_bound {K σ : Type} [Field K] [Fintype σ] [Decidabl
     · rw [coeff_shift_eq_ev_deriv]
       exact ev_mem_weightAtMost2 (deriv_mem_weight_at_most_of_slot_degree_le D Q hQ a)
     · exact Submodule.zero_mem _
-  have hIndexWeightEq : ∀ a ∈ (coordinateSubmodule p m w (shift p m (leftWittVariables (p := p) (m := m) K σ r' r) Q)).support,
+  have hIndexWeightLe : ∀ a ∈ (coordinateSubmodule p m w (shift p m (leftWittVariables (p := p) (m := m) K σ r' r) Q)).support,
       indexWeight p 1 a ≤ ((card (σ ⊕ Fin r) * (D + 1) : ℕ) : ℝ) := by
     intro a ha
     have hCoeffNeZero := mem_support_iff.mp ha
@@ -334,7 +338,7 @@ lemma descendedCoeff_weight_bound {K σ : Type} [Field K] [Fintype σ] [Decidabl
     have := h c hc
     have := unit_index_weight_nonneg (p := p) c
     linarith
-  refine weightAtMost_mono9 ?_ (descended_coeff_mem_weightAtMost _ hF hIndexWeightEq I)
+  refine weightAtMost_mono9 ?_ (descended_coeff_mem_weightAtMost _ hF hIndexWeightLe I)
   push_cast
   push_cast at hCardMulNonneg
   linarith
@@ -361,7 +365,7 @@ lemma ratio_descent_ne_zero (hInv : ShiftedCoordinateSubmoduleDescent) {K Ω σ 
     (Q : Construction6.TruncWittPoly K (m + 1) (σ ⊕ Fin r)) (x : CoordinateFamily p (σ ⊕ Fin r) Ω) (A : σ ⊕ Fin r → κ →
         Ω)
     (ν : (σ ⊕ Fin r) × Fin r' → WittVector p Ω) (w : ℕ) (hx : ∀ l, (x l).coeff 0 ≠ 0)
-    (hw : RationalPairAbove p m w (shift p m x Q)) (hSmall16 : admitsRelationPreservingPerturbations p m K x fun l k =>
+    (hw : RationalPairAbove p m w (shift p m x Q)) (hPerturbationAdmission : admitsRelationPreservingPerturbations p m K x fun l k =>
         (x l).coeff 0 * A l k)
     (hSpanning : ∀ z : σ → Ω, ∃ (b : κ → Ω) (b' : Fin r' → Ω),
       ∀ s, z s = ∑ k, A (.inl s) k * b k + ∑ a, (ν (.inl s, a)).coeff 0 * b' a)
@@ -372,24 +376,24 @@ lemma ratio_descent_ne_zero (hInv : ShiftedCoordinateSubmoduleDescent) {K Ω σ 
   have : CharP Ω p := charP_of_injective_algebraMap (algebraMap K Ω).injective p
   intro hT
   apply hP
-  choose basisCoeff auxCoeff2 hCoeffSpec5 using fun l' : σ ⊕ Fin r => hSpanning fun s =>
+  choose basisCoeff auxCoeff hCoeffSpec using fun l' : σ ⊕ Fin r => hSpanning fun s =>
     (if (Sum.inl s : σ ⊕ Fin r) = l' then (1 : Ω) else 0) / (x (.inl s)).coeff 0
-  let blockMap : Fin r' ⊕ Fin r → σ ⊕ Fin r → Ω := fun a l' => Sum.elim (fun a => auxCoeff2 l' a)
+  let blockMap : Fin r' ⊕ Fin r → σ ⊕ Fin r → Ω := fun a l' => Sum.elim (fun a => auxCoeff l' a)
     (fun k => (if (Sum.inr k : σ ⊕ Fin r) = l' then (1 : Ω) else 0) / (x (.inr k)).coeff 0 -
-      ∑ a, (ν (.inr k, a)).coeff 0 * auxCoeff2 l' a - ∑ k', A (.inr k) k' * basisCoeff l' k') a
+      ∑ a, (ν (.inr k, a)).coeff 0 * auxCoeff l' a - ∑ k', A (.inr k) k' * basisCoeff l' k') a
   let b : κ → σ ⊕ Fin r → Ω := fun k l' => basisCoeff l' k
   have hDeltaEqSum : ∀ l l', (if l = l' then (1 : Ω) else 0) = ∑ a, combinedFrame x ν l a * blockMap a l' +
       ∑ k, algebraMap Ω Ω ((x l).coeff 0 * A l k) * b k l' := by
     intro l l'
     rcases l with s | k
-    · have h := hCoeffSpec5 l' s
+    · have h := hCoeffSpec l' s
       have hx0 := hx (.inl s)
       simp only [combinedFrame, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, blockMap, b,
         reduceCtorEq, ite_false, zero_mul, Finset.sum_const_zero, add_zero,
         Algebra.algebraMap_self, RingHom.id_apply]
-      have e1 : ∑ a, (x (.inl s)).coeff 0 * (ν (.inl s, a)).coeff 0 * auxCoeff2 l' a +
+      have e1 : ∑ a, (x (.inl s)).coeff 0 * (ν (.inl s, a)).coeff 0 * auxCoeff l' a +
           ∑ k, (x (.inl s)).coeff 0 * A (.inl s) k * basisCoeff l' k = (x (.inl s)).coeff 0 *
-          (∑ k, A (.inl s) k * basisCoeff l' k + ∑ a, (ν (.inl s, a)).coeff 0 * auxCoeff2 l' a) := by
+          (∑ k, A (.inl s) k * basisCoeff l' k + ∑ a, (ν (.inl s, a)).coeff 0 * auxCoeff l' a) := by
         simp only [mul_add, Finset.mul_sum, mul_assoc]
         ring
       rw [e1, ← h]
@@ -402,7 +406,7 @@ lemma ratio_descent_ne_zero (hInv : ShiftedCoordinateSubmoduleDescent) {K Ω σ 
       simp only [Finset.mul_sum, mul_assoc]
       ring
   have key := hInv p m K Ω (σ ⊕ Fin r) κ (σ ⊕ Fin r) Q x (fun l k => (x l).coeff 0 * A l k) w hw
-    hSmall16 Ω (fun l l' => ∑ a, combinedFrame x ν l a * blockMap a l') b
+    hPerturbationAdmission Ω (fun l l' => ∑ a, combinedFrame x ν l a * blockMap a l') b
   have hBlockProductEq : (fun l a => ∑ a', combinedFrame x ν l a' * blockMap a' a +
       ∑ k, algebraMap Ω Ω ((fun l k => (x l).coeff 0 * A l k) l k) * b k a) =
       fun l k => if l = k then (1 : Ω) else 0 := by
