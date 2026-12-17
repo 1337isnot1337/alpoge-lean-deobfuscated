@@ -1,6 +1,5 @@
 /- Reading edition
-Defines number field prime selection conditions, a transfer principle using 5k², and a
-combined bound derived from integer vanishing and block size estimates.
+Defines prime-selection and Witt-vanishing conditions as unproved propositions. PrimeSelectionTransferFiveMulSq states a transfer implication from the bound at 5 * k ^ 2. PrimeSelectionOfIntegerVanishing states an implication from uniform integer vanishing plus a number-field vanishing reduction. blockPrimeSelectionBound defines the combined numerical bound. Warning: NumberFieldWittVanishingBound is an existence and vanishing condition, not a bound. importedBlockSize is an arbitrary function parameter, not imported here and not a single block size.
 -/
 
 module
