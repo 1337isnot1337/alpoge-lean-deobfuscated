@@ -1085,6 +1085,14 @@ The two maps are inverse linear maps between the invariants of the induced repre
 `inducedRepresentationExists_holds` (`w633951`) supplies the space $E$, the representation `inducedRep`, the character formula, and the equality of dimensions that the linear equivalence gives ([statement and proof](../Edition/P/Zeta/I/InducedRepresentationConstruction.lean#L184-L188), `P.M30687 178–182`).
 The module structure and the finite dimensionality of $E$ are found by instance search.
 
+### Proof trace: an involution splits a character (`P.M75350`)
+
+The seventh component, `involution_character_decomp` (`w893056`), fixes $c$ with $c^2=1$ and writes $T=\rho(c)$, so that $T^2=1$ ([lines 21–27](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L21-L27), `P.M75350 16–22`). It sets $P=\tfrac12(1+T)$ and $Q=\tfrac12(1-T)$ ([lines 28–33](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L28-L33), `P.M75350 23–28`). Both are idempotent: $T^2=1$ gives $P^2=\tfrac14(1+2T+T^2)=P$, and the same for $Q$ ([lines 34–41](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L34-L41), `P.M75350 29–36`). They add up to $1$ and differ by $T$ ([lines 42–49](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L42-L49), `P.M75350 37–44`).
+
+The trace of an idempotent is the dimension of its range ([lines 50–51](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L50-L51), `P.M75350 45–46`). Write $a$ and $b$ for the dimensions of the ranges of $P$ and $Q$. Taking traces of $1=P+Q$ gives $\chi(1)=a+b$, and taking traces of $T=P-Q$ gives $\chi(c)=a-b$ ([lines 52–55](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L52-L55), `P.M75350 47–50`). An invariant vector $v$ has $Tv=v$, so $Pv=v$ and $v$ lies in the range of $P$. This gives $a\ge\dim V^G$ ([lines 56–59](../Edition/P/Zeta/I/InvolutionCharacterSplitting.lean#L56-L59), `P.M75350 51–54`).
+
+`extended_riemann_of_inputs` (`w347739`) unpacks this component as `hInv` and applies it to the induced representation $\rho'$ of $\operatorname{Gal}(M/\mathbb Q)$ and an involution $\tau$. After the rewrites by `hRestrict`, $(\chi(1)+\chi(\tau))/2$ and $(\chi(1)-\chi(\tau))/2$ become the natural numbers $a$ and $b$, named `gammaExp` and `shiftedGammaExp` there, and `hdim` turns the last bound into $a\ge\dim$ of the invariants of the original $\rho$ ([the step `hN`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L50-L59), `P.M05175 45–54`).
+
 ## Line-anchored passage translations
 
 <!-- passage-translation:start -->
