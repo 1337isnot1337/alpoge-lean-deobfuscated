@@ -389,9 +389,10 @@ through $P$ and $-P'$ then satisfies a monic quadratic from the addition formula
 ([`P.M90289`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L189-L197)). Write
 $A=2y+a_1x+a_3$ and $B=3x^2+2a_2x+a_4-a_1y$ for the base-changed curve. Both have $v<1$
 ([`P.M90289`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L200-L267)). If $x=x'$ then $y$ is the
-negated $y$-coordinate of the second point, so $A=-(y'-y)$, and the tangent slope gives $B=\ell A$. If $x\ne x'$, the
-secant slope gives $A=\ell(x-x')-(y'-y)-a_1(x'-x)$, and subtracting the two curve equations gives $B=\ell A$ plus an
-integral multiple of $x'-x$. The discriminant identity
+negated $y$-coordinate of the second point, so $A=-(y'-y)$ ([lines 204–212](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L204-L212)), and the tangent slope gives $B=\ell A$
+([lines 213–228](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L213-L228)). If $x\ne x'$, the
+secant slope gives $A=\ell(x-x')-(y'-y)-a_1(x'-x)$ ([lines 229–247](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L229-L247)), and subtracting the two curve equations gives $B=\ell A$
+plus $(\ell^2+a_1\ell-3x-(x'-x)-a_2)(x'-x)$ ([lines 248–258](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L248-L258)), whose first factor is integral ([lines 259–267](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L259-L267)). The discriminant identity
 ([`discriminant_derivative_identity`](../Edition/P/AbelianHeights/W/WeierstrassTorsionValuationBounds.lean#L98-L113)) writes
 $\Delta=A\cdot\mathrm{pp}+B\cdot\mathrm{discriminantSecondFactor}$ at shifted coefficients, and both cofactors are
 polynomials in integral inputs, hence integral
