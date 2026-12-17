@@ -13,7 +13,7 @@ namespace ArithBounds.Construction6
 
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials
 
-section AuxSection2
+section AuxSection
 
 variable (p : ℕ) [Fact p.Prime]
 
@@ -239,7 +239,7 @@ private theorem truncate_wittMk_eq_teichmuller_mul {A : Type} [CommRing A] {m : 
   · rw [wittMk_coeff_succ p _ _ (by omega : j < m), hy]
 
 private theorem twistedWitt_coeff_eval {A : Type} [CommRing A] [CharP A p]
-    (hChar4 : TeichmullerNormalization p) {s m : ℕ} (e : Fin s → ℤ) (x u' : Fin s → WittVector p A)
+    (hTeichmullerNormalization : TeichmullerNormalization p) {s m : ℕ} (e : Fin s → ℤ) (x u' : Fin s → WittVector p A)
     (u : WittVector p A) (x' t : Fin s → A) (a : A) (hx : ∀ i, (x i).coeff 0 * x' i = 1)
     (ha : u.coeff 0 * a = 1) (ht : ∀ i, t i * (u' i).coeff 0 = u.coeff 0 ^ 1)
     (hrel : ∀ i, ∀ j ≤ m, (x i * u ^ (-e i).toNat).coeff j = (u ^ (e i).toNat * u' i).coeff j)
@@ -261,7 +261,7 @@ private theorem twistedWitt_coeff_eval {A : Type} [CommRing A] [CharP A p]
     have h := hrel i 0 (Nat.zero_le _)
     rwa [WittVector.mul_coeff_zero, WittVector.mul_coeff_zero, witt_pow_coeff_zero, witt_pow_coeff_zero] at h
   rw [WittAuxiliary.truncate_eq_iff_coeff.1 hTruncEq n hn, ← unit_inverse_identity (hx i) ha (ht i) h0,
-    ← hChar4 A m (e i) (x i) u (u' i) (x' i) a (hx i) ha (hrel i) n hn, WittAuxiliary.teichmuller_mul_coeff2]
+    ← hTeichmullerNormalization A m (e i) (x i) u (u' i) (x' i) a (hx i) ha (hrel i) n hn, WittAuxiliary.teichmuller_mul_coeff2]
 
 omit [Fact p.Prime] in
 private theorem wittVarEval_relation {R A : Type} [CommRing R] [CommRing A] (f : R →+* A) {s m : ℕ}
@@ -279,11 +279,11 @@ private theorem wittVarEval_relation {R A : Type} [CommRing R] [CommRing A] (f :
       Sum.elim_inl, Sum.elim_inr, Option.elim_none, Option.elim_some, Fin.val_zero, Fin.val_succ]
     linear_combination t i ^ p ^ ((j : ℕ) + 1) * (u' i).coeff ((j : ℕ) + 1) * h (p ^ ((j : ℕ) + 1))
 
-end AuxSection2
+end AuxSection
 
 theorem unit_shift_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
     UnitReductionFromLemmas p K := by
-  intro p _ K _ _ hChar4 hpAux R _ _ s m W V q hV hW e
+  intro p _ K _ _ hTeichmullerNormalization hpAux R _ _ s m W V q hV hW e
   refine ⟨homogenizedReduction p R W e q, homogenizedReduction_coeff_mem p e q V hV, homogenizedReduction_weight_bound p K e q hW, ?_⟩
   intro A _ _ f x u' u x' t hx hu ht hrel
   rcases subsingleton_or_nontrivial A with hA | hA
@@ -299,6 +299,6 @@ theorem unit_shift_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
   rw [eval_aeval_twistedWittCoeff]
   congr 2
   funext v
-  rw [twistedWitt_coeff_eval p hChar4 e x u' u x' t a hx ha ht hrel v.1 v.2.isLt, mul_comm]
+  rw [twistedWitt_coeff_eval p hTeichmullerNormalization e x u' u x' t a hx ha ht hrel v.1 v.2.isLt, mul_comm]
 
 end ArithBounds.Construction6
