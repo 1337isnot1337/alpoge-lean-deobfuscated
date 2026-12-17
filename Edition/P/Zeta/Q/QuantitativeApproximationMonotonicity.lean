@@ -1,6 +1,5 @@
 /- Reading edition
-Proves that the quantitative rational-approximant existence property for a number-field
-limit datum is monotone in its second exponent parameter.
+Proves that the quantitative rational-approximant existence property for a number-field limit datum is monotone in its second exponent parameter. Warning: `hNonzero` in the proof binds that a finset is not nonempty.
 -/
 
 module
