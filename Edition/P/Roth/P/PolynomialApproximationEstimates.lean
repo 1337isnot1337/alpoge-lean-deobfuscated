@@ -1,6 +1,13 @@
 /- Reading edition
-Defines power and coefficient vectors and formulates height, evaluation, Mahler measure
-and root separation estimates for approximation by roots of integer polynomials.
+Defines powerVector and coefficientVector, and formulates, but does not prove, Prop
+statements for an upper bound on formHeight2 (powerVector k α), expansion of
+Polynomial.aeval (σ α) P over the power and coefficient vectors when the degree
+is at most k, Mahler measure coefficient bounds, an evaluation bound in terms of distance
+to a root, an embedding height bound, and a lower bound on the distance between distinct
+roots of a nonzero integer polynomial. It also defines rootApproximationConstant as an
+arithmetic expression in an arbitrary parameter A.
+Warning: rootApproximationConstant is not shown here to be a constant in any root
+approximation estimate.
 -/
 
 module
