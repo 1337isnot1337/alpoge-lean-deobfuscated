@@ -1,7 +1,11 @@
 /- Reading edition
-Propagates the Witt polynomial input regularity bounds across the coordinate
-transformation on a wide-scale box family under explicit growth constraints on degree,
-radius, and entropy.
+`witt_poly_inputs_coordinate_map` assumes `ApproxRegime S S₁ δ`, `1 ≤ r`, `1 ≤ σ`, `σ ≤ S₁`,
+`Real.log (∏ _α : GridParameters Φ β r, (q : ℝ)) ≤ σ ^ 2`, `(shiftedLevelCount β r : ℝ) ≤ S₁`, `R
+≤ S₁`, and the stated `hR` and `hD` inequalities. From `HasUniformPathApproximation Y R D o`, it
+proves `HasUniformPathApproximation (coordinateSetoid (β := β) v q' Y) (R + 40 * σ * (1 + Real.log
+(σ / δ)) + 4) (D + 3 * S₁ ^ 6 * Real.log S) (o + 6 * δ)`. Warning: `hWeightEq` states the
+level-count identity `(shiftedLevelCount β r : ℝ) = (segmentDegree β r : ℝ) + 2 * r`, not a weight
+equality.
 -/
 
 module
@@ -24,7 +28,7 @@ variable {w : ZeroEstimates.Setup2} {Φ : Type} [Fintype Φ] [DecidableEq Φ] {�
 
 theorem witt_poly_inputs_coordinate_map {S S₁ δ : ℝ} (hr : ApproxRegime S S₁ δ) (v : IntegralProjectivePoint) {q : ℕ} [NeZero q] (q' : ℕ) [NeZero q']
     {Y : StructuralData w (WeightedStepFiberCompatibility.Box fun _ : GridParameters Φ β r => q)} {R D o σ : ℝ} (hr1 : 1 ≤ r) (hσ : 1 ≤ σ) (hSigmaLeSOne : σ ≤ S₁)
-    (hH : Real.log (∏ _α : GridParameters Φ β r, (q : ℝ)) ≤ σ ^ 2) (hRhoLeTwoS : (shiftedLevelCount β r : ℝ) ≤ S₁) (hRS : R ≤ S₁)
+    (hH : Real.log (∏ _α : GridParameters Φ β r, (q : ℝ)) ≤ σ ^ 2) (hShiftedLevelCountLeSOne : (shiftedLevelCount β r : ℝ) ≤ S₁) (hRS : R ≤ S₁)
     (hR : (shiftedLevelCount β r : ℝ) * R + 20 * ((shiftedLevelCount β r : ℝ) + 1) * σ * (1 + Real.log (σ / δ)) + (shiftedLevelCount β r : ℝ) + 3 ≤ S₁)
     (hD : (shiftedLevelCount β r : ℝ) * D + ((shiftedLevelCount β r : ℝ) + 3) * S₁ ^ 6 * Real.log S ≤ S / 10 ^ 9) (h : HasUniformPathApproximation Y R D o) :
     HasUniformPathApproximation (coordinateSetoid (β := β) v q' Y) (R + 40 * σ * (1 + Real.log (σ / δ)) + 4) (D + 3 * S₁ ^ 6 * Real.log S)
@@ -37,12 +41,12 @@ theorem witt_poly_inputs_coordinate_map {S S₁ δ : ℝ} (hr : ApproxRegime S S
   have hWeightEq : (shiftedLevelCount β r : ℝ) = (segmentDegree β r : ℝ) + 2 * r := by simp [shiftedLevelCount]
   have hOneLeR : (1 : ℝ) ≤ r := by exact_mod_cast hr1
   have hRhoNonneg : (0 : ℝ) ≤ segmentDegree β r := Nat.cast_nonneg _
-  rw [hWeightEq] at hRhoLeTwoS hR hD
+  rw [hWeightEq] at hShiftedLevelCountLeSOne hR hD
   have hDenomPos : (0 : ℝ) < (segmentDegree β r : ℝ) + 2 * r := by linarith
   have hL : 0 ≤ Real.log (σ / δ) := Real.log_nonneg (by rw [le_div_iff₀ hDeltaPos]; linarith)
   have hX : 0 ≤ σ * (1 + Real.log (σ / δ)) := by positivity
   have hRTermNonneg : 0 ≤ (r : ℝ) * (S₁ ^ 6 * Real.log S) := mul_nonneg (by linarith) hK
-  have h1 := smul_compatibility hr (shiftedLevelCount β r : ℝ≥0) (by simpa [hWeightEq] using hRhoLeTwoS) hRS (by
+  have h1 := smul_compatibility hr (shiftedLevelCount β r : ℝ≥0) (by simpa [hWeightEq] using hShiftedLevelCountLeSOne) hRS (by
       rcases le_or_gt 0 D with hD0 | hD0
       · nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ (segmentDegree β r : ℝ) + 2 * r - 1) hD0,
           mul_nonneg (by linarith : (0 : ℝ) ≤ (segmentDegree β r : ℝ) + 2 * r + 3) hK]
