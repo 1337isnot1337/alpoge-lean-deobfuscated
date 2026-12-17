@@ -1,7 +1,11 @@
 /- Reading edition
-Bounds the house of products, determinants and signed minors in a number field, then
-combines cofactor proportionality, two-coordinate height control and a gcd reduction to
-obtain auxiliary signed minor vectors.
+Proves house bounds for products, determinants and signed minors in a number
+field, and that signed minors of integral entries commute with coercion to the
+field. Assuming signed-minor proportionality, a pair affine-height bound and a
+bounded shifted-pair factorization, it then proves the stated minor-relation
+existence result. Those three inputs are hypotheses, not proved here. Warning:
+house_familyResidueSum_le bounds the house of a signed minor. No family
+residue sum occurs in it.
 -/
 
 module
@@ -18,7 +22,7 @@ open NumberField ArithmeticCore
 section Field
 variable {F : Type} [Field F] [NumberField F]
 
-theorem house_prod_le4 {ι : Type*} (s : Finset ι) (f : ι → F) :
+theorem house_prod_le {ι : Type*} (s : Finset ι) (f : ι → F) :
     house (∏ i ∈ s, f i) ≤ ∏ i ∈ s, house (f i) := by
   classical
   induction s using Finset.induction_on with
@@ -27,7 +31,7 @@ theorem house_prod_le4 {ι : Type*} (s : Finset ι) (f : ι → F) :
     rw [Finset.prod_insert ha, Finset.prod_insert ha]
     exact (house_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (house_nonneg _))
 
-theorem house_det_le4 {m : ℕ} (M : Matrix (Fin m) (Fin m) F) (E : ℝ) (hE : ∀ i j, house (M i j) ≤ E) :
+theorem house_det_le {m : ℕ} (M : Matrix (Fin m) (Fin m) F) (E : ℝ) (hE : ∀ i j, house (M i j) ≤ E) :
     house M.det ≤ m.factorial * E ^ m := by
   rw [Matrix.det_apply']
   calc house (∑ σ : Equiv.Perm (Fin m), ((Equiv.Perm.sign σ : ℤ) : F) * ∏ i, M (σ i) i)
@@ -40,13 +44,13 @@ theorem house_det_le4 {m : ℕ} (M : Matrix (Fin m) (Fin m) F) (E : ℝ) (hE : �
           rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
         calc house (((Equiv.Perm.sign σ : ℤ) : F) * ∏ i, M (σ i) i)
             ≤ house ((Equiv.Perm.sign σ : ℤ) : F) * house (∏ i, M (σ i) i) := house_mul_le _ _
-          _ ≤ ∏ i, house (M (σ i) i) := by rw [hε, one_mul]; exact house_prod_le4 _ _
+          _ ≤ ∏ i, house (M (σ i) i) := by rw [hε, one_mul]; exact house_prod_le _ _
           _ ≤ ∏ _i : Fin m, E := Finset.prod_le_prod₀ (fun i _ => house_nonneg _) fun i _ => hE _ _
           _ = E ^ m := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     _ = m.factorial * E ^ m := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
 
-theorem familyResidueSum_coe {N : ℕ} (y : Fin (N - 1) → Fin N → 𝓞 F) (j : Fin N) :
+theorem signedMinor_coe {N : ℕ} (y : Fin (N - 1) → Fin N → 𝓞 F) (j : Fin N) :
     ((signedMinor y j : 𝓞 F) : F) = signedMinor (fun b i => ((y b i : 𝓞 F) : F)) j := by
   simp only [signedMinor, RingOfIntegers.coe_eq_algebraMap, map_mul, map_pow, map_neg, map_one, RingHom.map_det]
   rfl
@@ -61,7 +65,7 @@ theorem house_familyResidueSum_le {N : ℕ} (y : Fin (N - 1) → Fin N → F) (E
       ≤ house ((-1 : F) ^ (j : ℕ)) *
           house (Matrix.det (Matrix.of fun b i : Fin (N - 1) => y b (skipIndex j i))) := house_mul_le _ _
     _ = house (Matrix.det (Matrix.of fun b i : Fin (N - 1) => y b (skipIndex j i))) := by rw [h1, one_mul]
-    _ ≤ _ := house_det_le4 _ E fun b i => hE b _
+    _ ≤ _ := house_det_le _ E fun b i => hE b _
 
 end Field
 
@@ -69,7 +73,7 @@ theorem signed_minor_auxiliary_exists (hMN : SignedMinorProportionality) (hSepar
     MinorRelationExistence kappa27_2 := by
   intro N q d t u hN F _ _ hd B y hy J hJAux hBound ξ hξ hOrth hXiAux
   obtain ⟨hHeightSmul, -, -, -, hint, -, hHeightBound, -⟩ := height_basic_facts
-  have hcoe : ∀ j, ((signedMinor y j : 𝓞 F) : F) = signedMinor (fun b i => ((y b i : 𝓞 F) : F)) j := familyResidueSum_coe y
+  have hcoe : ∀ j, ((signedMinor y j : 𝓞 F) : F) = signedMinor (fun b i => ((y b i : 𝓞 F) : F)) j := signedMinor_coe y
   obtain ⟨μ, hμ, hCoordScale⟩ := hMN N F hN (fun b i => ((y b i : 𝓞 F) : F)) hy ξ hξ hOrth
   obtain ⟨X, hX⟩ : ∃ X : Fin N → F, X = signedMinor (fun b i => ((y b i : 𝓞 F) : F)) := ⟨_, rfl⟩
   rw [← hX] at hCoordScale
@@ -78,16 +82,16 @@ theorem signed_minor_auxiliary_exists (hMN : SignedMinorProportionality) (hSepar
   have hXNeZero : X ≠ 0 := by rw [hXEqSmul]; exact smul_ne_zero hμ hξ
   have hHeightXEq : absoluteLogProjectiveHeight X = absoluteLogProjectiveHeight ξ := by rw [hXEqSmul]; exact hHeightSmul F N ξ μ hμ
   obtain ⟨j₁, j₂, hj, hX1, hPairProp⟩ := hSeparating N F hN X hXNeZero
-  have hResNeZero : signedMinor y j₁ ≠ 0 := fun h => hX1 (by simpa [h] using (hCoeEqX j₁).symm)
-  obtain ⟨a, cc, g, s₀, t₀, M₀, haBound, hJ, hMBound, hFactorRelation, hr1, hRelSecond, hBezout, hcc, hPolyWitness, hg, hnorm⟩ :=
-    hP d F hd (signedMinor y j₁) (signedMinor y j₂) hResNeZero
+  have hSignedMinorNeZero : signedMinor y j₁ ≠ 0 := fun h => hX1 (by simpa [h] using (hCoeEqX j₁).symm)
+  obtain ⟨a, cc, g, s₀, t₀, M₀, haBound, hJ, hMBound, hFactorRelation, hr1, hRelSecond, hBezout, hcc, hListLogHouseBound, hg, hnorm⟩ :=
+    hP d F hd (signedMinor y j₁) (signedMinor y j₂) hSignedMinorNeZero
   have hPairVecEq : (![((signedMinor y j₁ : 𝓞 F) : F), ((signedMinor y j₂ : 𝓞 F) : F)] : Fin 2 → F) = ![X j₁, X j₂] := by
     rw [hCoeEqX, hCoeEqX]
   obtain ⟨H, hH⟩ : ∃ H, H = absoluteLogProjectiveHeight (![X j₁, X j₂] : Fin 2 → F) := ⟨_, rfl⟩
-  rw [hPairVecEq, ← hH] at hPolyWitness hnorm
+  rw [hPairVecEq, ← hH] at hListLogHouseBound hnorm
   rw [← hH] at hPairProp
   obtain ⟨S, hS⟩ : ∃ S, S = discriminantHeightBound F d := ⟨_, rfl⟩
-  rw [← hS] at hPolyWitness hnorm hg hFactorRelation
+  rw [← hS] at hListLogHouseBound hnorm hg hFactorRelation
   have hdPos : 0 < d := by rw [← hd]; exact Module.finrank_pos
   have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hdPos
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -224,17 +228,17 @@ theorem signed_minor_auxiliary_exists (hMN : SignedMinorProportionality) (hSepar
   have hDivJMulJ : H / J * J = H := div_mul_cancel₀ H hJPos.ne'
   have hsize : ∀ x ∈ [a, cc, s₀, t₀], HeightElimination.logHouse x ≤ (1 + 1 / (4 * (d : ℝ))) * (H / J) * J := fun x hx => by
     rw [mul_assoc, hDivJMulJ]
-    have h1 := hPolyWitness x hx
+    have h1 := hListLogHouseBound x hx
     have h2 : (1 + 1 / (4 * (d : ℝ))) * H = H + H / (4 * d) := by ring
     linarith
   have hLogHouseList : ∀ x ∈ [a, cc, s₀, t₀], HeightElimination.logHouse x ≤ (heightCap N q d t : ℝ) * J := fun x hx => by
-    have h1 := hPolyWitness x hx
+    have h1 := hListLogHouseBound x hx
     have h2 := mul_le_mul_of_nonneg_right hwb hJPos.le
     linarith
   have hg0 : g ≠ 0 := by
     rintro rfl
     rw [zero_mul] at hr1
-    exact mul_ne_zero (Int.cast_ne_zero.2 hMBound) hResNeZero hr1
+    exact mul_ne_zero (Int.cast_ne_zero.2 hMBound) hSignedMinorNeZero hr1
   refine ⟨j₁, j₂, haBound, M₀, a, cc, g, s₀, t₀, H / J, ?_⟩
   exact
     { hjNe6 := hj
