@@ -1,7 +1,5 @@
 /- Reading edition
-Proves squarefree forms have coefficient norm at least one and extends truncated count
-bounds from forms with nonzero leading coefficient to all squarefree forms by a coprime
-change of variables.
+Proves one_le_coeffNorm_of_squarefree: a squarefree homogeneous binary form has binaryCoeffNorm at least 1. It also proves balanced_to_general_truncated_count, an imported statement type not unfolded here. That proof assumes hPos, hExtra and hExtraTwo. It applies hPos to a transformed squarefree form with evalBinary at (1, 0) nonzero, at a coprime pair, then transfers the conclusion back to the original form. Warning: hExtra and hExtraTwo name two distinct assumed hypotheses. Neither name says what the hypothesis states.
 -/
 
 module
@@ -60,7 +58,7 @@ theorem balanced_to_general_truncated_count : balancedToGeneralTruncatedCount :=
   have hTwistNormPos : 0 < binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) :=
     lt_of_lt_of_le one_pos (one_le_coeffNorm_of_squarefree hF')
   have hNormNonneg : 0 ≤ binaryCoeffNorm G := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have hTensorBound : binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) ≤ ((d : ℝ) + 2) ^ d * binaryCoeffNorm F := by
+  have hCoeffNormBound : binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G) ≤ ((d : ℝ) + 2) ^ d * binaryCoeffNorm F := by
     have hmax : max (|-(j : ℤ)| + |1|) (|1| + |0|) ≤ (d : ℤ) + 2 := by
       apply max_le <;> simp <;> omega
     have hMaxNonneg : (0 : ℤ) ≤ max (|-(j : ℤ)| + |1|) (|1| + |0|) := le_max_of_le_right (by positivity)
@@ -83,7 +81,7 @@ theorem balanced_to_general_truncated_count : balancedToGeneralTruncatedCount :=
   have hC : (C : ℝ) * (1 + Real.log (binaryCoeffNorm (linearChange (-(j : ℤ)) 1 1 0 G))) ≤
       Real.log (min (v : ℝ) ((u + (j : ℤ) * v : ℤ) : ℝ)) := by
     rw [hMinEq]
-    exact mul_one_add_log_le_of_growth_bound hOneLeNorm hTwistNormPos hTensorBound hExtraTwo
+    exact mul_one_add_log_le_of_growth_bound hOneLeNorm hTwistNormPos hCoeffNormBound hExtraTwo
   have key := hPos (linearChange (-(j : ℤ)) 1 1 0 G) hF' hCoeffNeZero v (u + j * v) hvPos (by linarith) hCoprime
     (by nlinarith) hw' (by rw [hEvalEq]; exact hExtra) hC
   rw [hMinEq, hEvalEq] at key
