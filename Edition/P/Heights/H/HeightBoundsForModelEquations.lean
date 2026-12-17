@@ -1,6 +1,11 @@
 /- Reading edition
 Constructs ground field coefficients for coordinate laws and defining equations from
 torsion data and linear estimates, with a combined height bound linear in H + 1.
+Warning: `degree_le_of_bounded_shear` is the vector of degree e monomials in the
+coordinates. It bounds no degree and no shear. `is_galois_of_algebraic_alg_closed`
+produces Galois conjugate theta coordinates. It proves no algebraic closedness.
+`nat_mod2` assembles the defining matrix height bound. It states nothing about
+natural number remainders.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
@@ -88,7 +93,7 @@ theorem exists_defining_matrices_height_le (hTowerGrowth : TowerGrowthBounds) (h
   have e : ∀ {p y y'}, Orthogonal2 y y' → (p ⬝ᵥ degree_le_of_bounded_shear β y = 0 ↔ p ⬝ᵥ degree_le_of_bounded_shear β (y' : ι → Q) = 0) := by
     rintro p _ y ⟨c, c0, rfl⟩
     rw [monomial_vector_smul2, dotProduct_smul, smul_eq_zero_iff_right (pow_ne_zero _ c0)]
-  refine ⟨L, G, l1, g1, hDot2, fun y hyMem => ⟨fun h => m.cut y hyMem fun p k => ?_, fun ⟨a, h⟩ => funext fun i => (e h).2 (m.dense a β (G i) (Set.forall_mem_range.2 fun b =>
+  refine ⟨L, G, l1, g1, hDot2, fun y hYNeZero => ⟨fun h => m.cut y hYNeZero fun p k => ?_, fun ⟨a, h⟩ => funext fun i => (e h).2 (m.dense a β (G i) (Set.forall_mem_range.2 fun b =>
     (e (m.par b)).1 ((g2 _).2 (Submodule.subset_span ⟨i, rfl⟩) b)))⟩, ⟨_, zero_coordinates_supported_on m.tor, ?_⟩, fun H h => ?_⟩
   · obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 ((g2 p).1 fun a => (e (m.par a)).2 (k _))
     rw [sum_dotProduct]
