@@ -18,7 +18,7 @@ open MeasureTheory
 theorem integral_le_local_poisson_sum_add_error {S : Finset ℝ} {r δ M A : ℝ} (hr : 0 < r) (hδ : 0 < δ) (hδr : δ ≤ r)
     (hM : 0 ≤ M) (hA : 0 ≤ A) (hS : ∀ c ∈ S, ∀ c' ∈ S, c ≠ c' → 2 * r < |c - c'|)
     {w q N m : ℝ → ℝ} (hw : Continuous w) (hq : Continuous q) (hN : Continuous N)
-    (hNNonneg2 : ∀ t, 0 ≤ N t) (hqBound6 : ∀ t, |q t| ≤ A * N t)
+    (hNNonneg : ∀ t, 0 ≤ N t) (hqBound : ∀ t, |q t| ≤ A * N t)
     (hPeakApprox : ∀ c ∈ S, ∀ s, |s| ≤ r → |w (c + s) - m c * (δ / (δ ^ 2 + s ^ 2))| ≤ M)
     (hfin : ∫⁻ t, ENNReal.ofReal (|w t| * N t) ≠ ⊤) (hNAux13 : ∫⁻ t, ENNReal.ofReal (N t) ≠ ⊤) :
     ∫ t, w t * q t ≤ (∑ c ∈ S, m c * ∫ s in (-r)..r, δ / (δ ^ 2 + s ^ 2) * q (c + s)) +
@@ -40,15 +40,15 @@ theorem integral_le_local_poisson_sum_add_error {S : Finset ℝ} {r δ M A : ℝ
     rw [hmem, abs_le] at h1 h2
     have := hS c hc c' hc' hCenterNe
     rcases abs_cases (c - c') with ⟨h, _⟩ | ⟨h, _⟩ <;> linarith [h1.1, h1.2, h2.1, h2.2]
-  have hgn : ∀ t, 0 ≤ |w t| * N t := fun t => mul_nonneg (abs_nonneg _) (hNNonneg2 t)
+  have hgn : ∀ t, 0 ≤ |w t| * N t := fun t => mul_nonneg (abs_nonneg _) (hNNonneg t)
   have hg : Integrable (fun t => |w t| * N t) :=
     ⟨(hw.abs.mul hN).aestronglyMeasurable,
       (hasFiniteIntegral_iff_ofReal (ae_of_all _ hgn)).mpr (lt_top_iff_ne_top.mpr hfin)⟩
   have hIntegrable : Integrable N :=
     ⟨hN.aestronglyMeasurable,
-      (hasFiniteIntegral_iff_ofReal (ae_of_all _ hNNonneg2)).mpr (lt_top_iff_ne_top.mpr hNAux13)⟩
+      (hasFiniteIntegral_iff_ofReal (ae_of_all _ hNNonneg)).mpr (lt_top_iff_ne_top.mpr hNAux13)⟩
   have hbound : ∀ t, |w t| * |q t| ≤ A * (|w t| * N t) := fun t => by
-    exact (mul_le_mul_of_nonneg_left (hqBound6 t) (abs_nonneg _)).trans_eq (by ring)
+    exact (mul_le_mul_of_nonneg_left (hqBound t) (abs_nonneg _)).trans_eq (by ring)
   have hf : Integrable (fun t => w t * q t) := by
     refine (hg.const_mul A).mono' (hw.mul hq).aestronglyMeasurable (ae_of_all _ fun t => ?_)
     rw [Real.norm_eq_abs, abs_mul]
@@ -83,7 +83,7 @@ theorem integral_le_local_poisson_sum_add_error {S : Finset ℝ} {r δ M A : ℝ
     refine intervalIntegral.integral_mono_on (by linarith) (hc0.intervalIntegrable _ _)
       ((hc1.add hScaledCont).intervalIntegrable _ _) fun s hs => ?_
     have h1 := hPeakApprox c hc s (abs_le.mpr hs)
-    have h2 := hqBound6 (c + s)
+    have h2 := hqBound (c + s)
     calc w (c + s) * q (c + s) = m c * (δ / (δ ^ 2 + s ^ 2) * q (c + s)) +
           (w (c + s) - m c * (δ / (δ ^ 2 + s ^ 2))) * q (c + s) := by ring
       _ ≤ m c * (δ / (δ ^ 2 + s ^ 2) * q (c + s)) + M * (A * N (c + s)) := by
@@ -91,8 +91,8 @@ theorem integral_le_local_poisson_sum_add_error {S : Finset ℝ} {r δ M A : ℝ
           (mul_le_mul h1 h2 (abs_nonneg _) hM)) _
       _ = m c * (δ / (δ ^ 2 + s ^ 2) * q (c + s)) + A * M * N (c + s) := by ring
   have hUnionInt : ∫ t in ⋃ c ∈ S, Set.Icc (c - r) (c + r), N t ≤ (∫⁻ t, ENNReal.ofReal (N t)).toReal := by
-    rw [← integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hNNonneg2) hN.aestronglyMeasurable]
-    exact setIntegral_le_integral hIntegrable (ae_of_all _ hNNonneg2)
+    rw [← integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hNNonneg) hN.aestronglyMeasurable]
+    exact setIntegral_le_integral hIntegrable (ae_of_all _ hNNonneg)
   have hoff : ∫ t in (⋃ c ∈ S, Set.Icc (c - r) (c + r))ᶜ, |w t| * N t =
       (∫⁻ t, {t | ∀ c ∈ S, r < |t - c|}.indicator
         (fun t => ENNReal.ofReal (|w t| * N t)) t).toReal := by
