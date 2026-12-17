@@ -1,6 +1,10 @@
 /- Reading edition
-Uses superadditivity of Gram pairings over finite box sums to bound pairings of gathered
-families below and controls perturbations of the second argument.
+Bounds pairings of gathered families below by `-(Z ^ k)⁻¹` under size, cardinality,
+and joint uniformity hypotheses, with the same bound after reduction. The proof uses
+superadditivity of pairings over finite box sums and an error estimate
+`e * T ^ 2 * Z ^ (k + 2 * κ) ≤ 1`. Two perturbation lemmas control a pairing when the
+second argument moves. Warnings: `nondegenerate_of_joint` concludes `Uniform2`, and
+`abs_sq_sub_sq_le2` and `gram_lower_bound_of_dist_le2` carry meaningless suffixes.
 -/
 
 module
