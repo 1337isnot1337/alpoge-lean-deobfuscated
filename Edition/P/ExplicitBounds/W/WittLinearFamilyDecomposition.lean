@@ -1,6 +1,11 @@
 /- Reading edition
-Decomposes a truncated Witt linear family into an inverse matrix substitution and a
-relation correction, with explicit coefficient weight bounds for both terms.
+After truncation, decomposes the Witt row combination into an inverse matrix
+substitution term plus a relation correction term. The decomposition assumes
+the prime does not divide the integer parameter and that the constant
+coefficients of the mapped determinants are nonzero. Both terms have explicit
+coefficient weight bounds at each level below the truncation level. Also
+proves coefficient weight bounds for the substitution and linear families and
+an exact weight bound for the scaled inverse matrix family.
 -/
 
 import P.ExplicitBounds.W.WittDegreeAndExactCoordinateWeights
@@ -56,7 +61,7 @@ private theorem ev_mem_weight_at_most_mul {ι' : Type} [Fintype ι'] [DecidableE
     _ = c * γ := by field_simp; ring
 end ImportedGeneralCase
 
-section PrimeFieldParameters
+section PrimeAndFieldParameters
 variable (p : ℕ) [Fact p.Prime] {K : Type} [Field K]
 
 private theorem truncate_ev_power_scaled_matrix {S : Type} [CommRing S] [Algebra K S] (m N : ℕ) (e : Fin
@@ -117,7 +122,7 @@ private theorem power_scaled_matrix_witt_degree_bound {m N : ℕ} (r : ℕ) (e :
   have := he k
   push_cast
   omega
-end PrimeFieldParameters
+end PrimeAndFieldParameters
 
 section H1
 variable (p : ℕ) [Fact p.Prime] (N q d t : ℕ) {R : Type} [CommRing R]
