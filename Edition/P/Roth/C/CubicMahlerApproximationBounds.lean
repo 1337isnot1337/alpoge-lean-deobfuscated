@@ -1,6 +1,8 @@
 /- Reading edition
 Defines the complex polynomial associated with four integer coefficients and formulates
-Mahler measure dependent lower bounds for rational approximation to its real roots.
+Mahler measure dependent lower bounds for rational approximation to its real roots. Nothing
+is proved here. The name `sizeFn` is a real threshold in the first two statements and a
+function from natural numbers in the third.
 -/
 
 module
