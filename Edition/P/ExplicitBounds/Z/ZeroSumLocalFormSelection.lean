@@ -1,6 +1,7 @@
 /- Reading edition
 Selects independent coordinate and sum forms at each relevant place to bound the local
 logarithmic sum below by (n + 1) times affine height minus n log n.
+Warning: `hA` and `hB` below are the infinite-place and finite-place logarithmic bounds. `hpf` is the product formula for one coordinate.
 -/
 
 import P.Roth.Z.ZeroSumFrameAndHeightSpecifications
