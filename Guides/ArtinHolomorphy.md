@@ -1635,6 +1635,10 @@ individual proofs lie in the imported modules.
 
 The [transfer back to the original weights](../Edition/P/Zeta/I/IterationTheoremAssembly.lean#L109-L162) (`P.M44983 104–157`) inverts the positive weight factor left by the iteration, $1-2\,L.\mathrm{sum}\,\mathrm{smallWeight}(\Theta)$. After the scaling step the inverse restores the original weight system, and equality of the final dyadic moduli transports the local product expansion to $e'$. The proof then propagates the approximation through those equalities, rather than estimating another error for the transports.
 
+**Convert plateaus into segment outputs.** [`segment_outputs_assembly`](../Edition/P/Zeta/S/SegmentOutputsAssembly.lean#L25-L52) (`w659873`, `P.M26647 20–47`) runs two constructions at a common scale: the asymptotic block-stack approximation uses the reduced width, while the uniform band construction uses the original width and the fraction $c_p^2/4$. Taking the maximum of their thresholds allows the block-stack construction to supply the replicated weights and dyadic exponents to the band construction.
+
+The [segment witnesses](../Edition/P/Zeta/S/SegmentOutputsAssembly.lean#L85-L110) (`P.M26647 80–105`) use rank $\lfloor c_p m/2\rfloor$. Lean bounds this rank below by $(c_p^2/4)n$, so the density bound at the rounded rank yields the claimed lower bound on average mass. The [dominance certificate](../Edition/P/Zeta/S/SegmentOutputsAssembly.lean#L111-L142) (`P.M26647 106–137`) comes from composing the controlled block approximation with the band witness. In particular the uniform error contributes $x^{-A_1/3}$: Lean absorbs it, together with $C x^{-\max(A',A_1)}$, into $x^{-A_1/4}$ before applying the witness.
+
 <!-- passage-translation:end -->
 
 ## Read the original
