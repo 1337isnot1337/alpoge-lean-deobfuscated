@@ -1,6 +1,13 @@
 /- Reading edition
-Proves upper bounds on the Gram pairing of a saturated lifted transfer certificate with a
-partition element, first for a single-pair model and then for general marked models.
+`singlePair_saturated_gram_le` and `saturated_gram_partitionElement_le` bound
+`pairing2` between the `.Y` value of `TransferCertificate.saturated_of_lift_base`,
+applied to a `liftAdd` family, and a `partitionValue`. The first theorem takes
+`PairDecomposition Unit Empty σ`. The second takes `PairDecomposition Pl Rest σ`.
+Both assume `BandApproximantExists`, `LevelInductionData`, and
+`Uniform2 (pair2 B' Z)`, together with scale and profile hypotheses. Each conclusion
+holds above an existential threshold.
+Warning: `TransferPartitionGramBound.nondegenerate_basis_pair` supplies a `Uniform2`
+hypothesis. The name states nondegeneracy, but the fact is uniformity.
 -/
 
 module
@@ -38,43 +45,43 @@ theorem singlePair_saturated_gram_le (hS : BandApproximantExists) (c₁ : ℕ) :
                (fun o => liftAdd (B' o) (Z o))) (partitionValue w.A.toEquivariantModel B') ≤ (sc.T ^ c₁)⁻¹ + 50 * √(∑ α, Real.log (Q α)) / σ' := by
   obtain ⟨thresholdW, hW⟩ := singlePair_prime_gram_le_cone_add_err hS (c₁ + 2)
   obtain ⟨thresholdC, hC⟩ := gram_partitionElement_le_of_cone hS (c₁ + 1)
-  refine ⟨max thresholdW thresholdC, fun c hc w sc g hR hG σ _ _ e st m l L q₀ N Q _ _ H hCS lo hi hst hhi hLoLeHi4 J k ν hν hk hKBound15 hNuAbsLe2 σ' hσ hSigmaLeLo hHiLe4 hΛ R hR1 hSqrtLe12 s hs hSLe5 B' Z hNondegPair11 => ?_⟩
-  have hP := hW c (le_of_max_le_left hc) w sc g hR hG e st m l L q₀ N Q H hCS lo hi hst hhi hLoLeHi4 J ν hν hk hKBound15 hNuAbsLe2 σ' hσ hSigmaLeLo hHiLe4 hΛ R hR1 hSqrtLe12 s hs hSLe5 B' Z hNondegPair11
+  refine ⟨max thresholdW thresholdC, fun c hc w sc g hR hG σ _ _ e st m l L q₀ N Q _ _ H hCS lo hi hst hhi hLoLeHi J k ν hν hk hKBound hNuAbsLe σ' hσ hSigmaLeLo hFourHiLeKSigma hΛ R hR1 hRLeGPowSeven s hs hAbsSLeH B' Z hUniformPair => ?_⟩
+  have hP := hW c (le_of_max_le_left hc) w sc g hR hG e st m l L q₀ N Q H hCS lo hi hst hhi hLoLeHi J ν hν hk hKBound hNuAbsLe σ' hσ hSigmaLeLo hFourHiLeKSigma hΛ R hR1 hRLeGPowSeven s hs hAbsSLeH B' Z hUniformPair
   have hcard : (Fintype.card σ : ℝ) ≤ 2 := by
     have h2 : Fintype.card σ = 2 := by
       rw [← Fintype.card_congr e]
       simp
     rw [h2]
     norm_num
-  have hTPowLower4 : (2 : ℝ) ≤ sc.T := le_trans (by exact_mod_cast hCS.prime.two_le) hCS.baseLeT
-  have hTPos4 : 0 < sc.T := by linarith
+  have hTwoLeT : (2 : ℝ) ≤ sc.T := le_trans (by exact_mod_cast hCS.prime.two_le) hCS.baseLeT
+  have hTPos : 0 < sc.T := by linarith
   have hδ : 0 ≤ ((sc.T ^ (c₁ + 2))⁻¹ + 40 / (σ' : ℝ)) * √(∑ α, Real.log (Q α)) := by positivity
   have h1 := hC c (le_of_max_le_right hc) w sc g hR hG m l L q₀ N Q hCS.prime hCS.baseLeT hCS.parameter_bounds
-    hCS.expLeScaledBase hCS.depth hCS.alphaSizeBound hCS.alphaProductBound hCS.hLogQLe6 hCS.alphaBound2 hcard B' Z hNondegPair11 _ _ hδ hP
+    hCS.expLeScaledBase hCS.depth hCS.alphaSizeBound hCS.alphaProductBound hCS.hLogQLe6 hCS.alphaBound2 hcard B' Z hUniformPair _ _ hδ hP
   refine h1.trans ?_
   have hθ : √(∑ α, Real.log (Q α)) ≤ sc.T := by
     have hs1 : ∑ α, Real.log (Q α) ≤ ∑ _α : σ, sc.T / 100 := Finset.sum_le_sum fun α _ => hCS.hLogQLe6 α
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hs1
     have hSumLogQLeTSq : ∑ α, Real.log (Q α) ≤ sc.T ^ 2 := by nlinarith
     calc √(∑ α, Real.log (Q α)) ≤ √(sc.T ^ 2) := Real.sqrt_le_sqrt hSumLogQLeTSq
-      _ = sc.T := Real.sqrt_sq hTPos4.le
+      _ = sc.T := Real.sqrt_sq hTPos.le
   set a := (sc.T ^ c₁)⁻¹ with ha
   have ha0 : 0 < a := by positivity
   have e1 : (sc.T ^ (c₁ + 1))⁻¹ = a * sc.T⁻¹ := by rw [pow_succ, mul_inv]
   have e2 : (sc.T ^ (c₁ + 2))⁻¹ = a * sc.T⁻¹ * sc.T⁻¹ := by
     rw [show c₁ + 2 = c₁ + 1 + 1 by ring, pow_succ, pow_succ, mul_inv, mul_inv]
   rw [e1, e2]
-  have hTi : sc.T⁻¹ * 2 ≤ 1 := by rw [inv_mul_le_iff₀ hTPos4]; linarith
+  have hTi : sc.T⁻¹ * 2 ≤ 1 := by rw [inv_mul_le_iff₀ hTPos]; linarith
   have hx : a * sc.T⁻¹ * sc.T⁻¹ * √(∑ α, Real.log (Q α)) ≤ a * sc.T⁻¹ := by
     calc a * sc.T⁻¹ * sc.T⁻¹ * √(∑ α, Real.log (Q α)) ≤ a * sc.T⁻¹ * sc.T⁻¹ * sc.T :=
           mul_le_mul_of_nonneg_left hθ (by positivity)
       _ = a * sc.T⁻¹ := by field_simp
-  have hSigmaNonneg12 : (0 : ℝ) < σ' := by
+  have hSigmaPos : (0 : ℝ) < σ' := by
     have : (1 : ℝ) ≤ σ' := by exact_mod_cast hσ
     linarith
   have hy : 40 / (σ' : ℝ) * √(∑ α, Real.log (Q α)) ≤ 50 * √(∑ α, Real.log (Q α)) / σ' := by
     rw [div_mul_eq_mul_div]
-    apply div_le_div_of_nonneg_right _ hSigmaNonneg12.le
+    apply div_le_div_of_nonneg_right _ hSigmaPos.le
     nlinarith [Real.sqrt_nonneg (∑ α, Real.log (Q α))]
   have hAMulTInvBound := mul_le_mul_of_nonneg_left hTi ha0.le
   nlinarith
@@ -101,17 +108,17 @@ theorem saturated_gram_partitionElement_le (hS : BandApproximantExists) (c₁ : 
         (sc.T ^ c₁)⁻¹ + 100 * Fintype.card σ * √(∑ α, Real.log (Q α)) / σ' := by
   obtain ⟨cS, hSp⟩ := TransferPartitionGramBound.saturated_gram_le_sum_pairs hS (c₁ + 1)
   obtain ⟨thresholdPl, hPl⟩ := TransferPartitionGramBound.singlePair_saturated_gram_le hS (c₁ + 1)
-  refine ⟨max cS thresholdPl, fun c hc w sc g hR hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hCS lo hi hst hhi hLoLeHi4 J k ν hν hk hKBound15 hNuAbsLe2 σ' hσ hSigmaLeLo hHiLe4 hΛ R hR1 hSqrtLe12 s hs hSLe5 B' Z hNondegPair11 => ?_⟩
-  refine (hSp c (le_of_max_le_left hc) w sc g hR hG e st m l L q₀ N Q H hCS lo hi hst hhi hLoLeHi4 J ν hν hk hKBound15 hNuAbsLe2 σ' hσ hSigmaLeLo hHiLe4 hΛ R hR1 hSqrtLe12 s hs hSLe5 B' Z hNondegPair11).trans ?_
+  refine ⟨max cS thresholdPl, fun c hc w sc g hR hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hCS lo hi hst hhi hLoLeHi J k ν hν hk hKBound hNuAbsLe σ' hσ hSigmaLeLo hFourHiLeKSigma hΛ R hR1 hRLeGPowSeven s hs hAbsSLeH B' Z hUniformPair => ?_⟩
+  refine (hSp c (le_of_max_le_left hc) w sc g hR hG e st m l L q₀ N Q H hCS lo hi hst hhi hLoLeHi J ν hν hk hKBound hNuAbsLe σ' hσ hSigmaLeLo hFourHiLeKSigma hΛ R hR1 hRLeGPowSeven s hs hAbsSLeH B' Z hUniformPair).trans ?_
   refine (add_le_add (add_le_add (Finset.sum_le_sum fun π _ =>
     hPl c (le_of_max_le_right hc) w sc g hR hG TransferPartitionGramBound.singlePairEquiv (fun i => st (TransferPartitionGramBound.pairCoord3 e π i)) m l
       L q₀ (fun i => N (TransferPartitionGramBound.pairCoord3 e π i)) (fun i => Q (TransferPartitionGramBound.pairCoord3 e π i)) H
-      (TransferPartitionGramBound.modelParams_restrict_pair e hCS π) lo hi (fun _ j μ h => hst _ j μ h) hhi hLoLeHi4
-      (fun i => J (TransferPartitionGramBound.pairCoord3 e π i)) ν hν hk hKBound15 hNuAbsLe2 σ' hσ hSigmaLeLo hHiLe4 hΛ R hR1 hSqrtLe12 s hs hSLe5 _ _
-      (TransferPartitionGramBound.nondegenerate_basis_pair e hNondegPair11 π)) le_rfl) le_rfl).trans ?_
-  have hTPowLower4 : (2 : ℝ) ≤ sc.T := le_trans (by exact_mod_cast hCS.prime.two_le) hCS.baseLeT
-  have hTPos4 : 0 < sc.T := by linarith
-  have hSigmaNonneg12 : (0 : ℝ) < σ' := by
+      (TransferPartitionGramBound.modelParams_restrict_pair e hCS π) lo hi (fun _ j μ h => hst _ j μ h) hhi hLoLeHi
+      (fun i => J (TransferPartitionGramBound.pairCoord3 e π i)) ν hν hk hKBound hNuAbsLe σ' hσ hSigmaLeLo hFourHiLeKSigma hΛ R hR1 hRLeGPowSeven s hs hAbsSLeH _ _
+      (TransferPartitionGramBound.nondegenerate_basis_pair e hUniformPair π)) le_rfl) le_rfl).trans ?_
+  have hTwoLeT : (2 : ℝ) ≤ sc.T := le_trans (by exact_mod_cast hCS.prime.two_le) hCS.baseLeT
+  have hTPos : 0 < sc.T := by linarith
+  have hSigmaPos : (0 : ℝ) < σ' := by
     have : (1 : ℝ) ≤ σ' := by exact_mod_cast hσ
     linarith
   have hLogQNonneg : ∀ α, 0 ≤ Real.log (Q α) := fun α =>
@@ -145,7 +152,7 @@ theorem saturated_gram_partitionElement_le (hS : BandApproximantExists) (c₁ : 
   have e1 : (sc.T ^ (c₁ + 1))⁻¹ = a * sc.T⁻¹ := by rw [pow_succ, mul_inv]
   rw [e1]
   have hCardPlSuccInvTLeOne : ((Fintype.card Pl : ℝ) + 1) * sc.T⁻¹ ≤ 1 := by
-    rw [← div_eq_mul_inv, div_le_one hTPos4]
+    rw [← div_eq_mul_inv, div_le_one hTPos]
     linarith
   set u := θ / (σ' : ℝ) with hu
   have hu0 : 0 ≤ u := by positivity
