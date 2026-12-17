@@ -1,7 +1,8 @@
 /- Reading edition
 Shows that for equivariant evaluations, the approximation relation holds once the defining
-distance bound is verified for a single nondegenerate pair of random inputs, using
-additivity of nondegeneracy.
+distance bound is verified for a single uniform pair of random inputs. The sum of the pair
+is again uniform. Warning: the `NondegeneratePair` namespace and the `nondegenerate`
+lemma names state uniformity, not nondegeneracy.
 -/
 
 module
@@ -28,15 +29,15 @@ theorem nondegenerate_pair_add_left {Γ : Type} [Fintype Γ] [AddCommGroup Γ] {
   exact nondegenerate_fst_of_pair h2
 
 theorem approxLe_of_equivariant_witness {K : Type} [Field K] {W : EquivariantModel K} {Γ : Type} [Fintype Γ] [AddCommGroup Γ]
-    {x y : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) (hy : Eqv y) {E₀ initialPartner : SampleDomain → Γ} (h₀ : Uniform2 (pair2 E₀ initialPartner))
-    {δ : ℝ} (hd : dist (x (fun ω => E₀ ω + initialPartner ω) ⊞₂ y initialPartner) (x E₀ ⊞₂ y initialPartner) ≤ δ) : ApproxLe δ x y := by
+    {x y : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) (hy : Eqv y) {E₀ partnerInput : SampleDomain → Γ} (h₀ : Uniform2 (pair2 E₀ partnerInput))
+    {δ : ℝ} (hd : dist (x (fun ω => E₀ ω + partnerInput ω) ⊞₂ y partnerInput) (x E₀ ⊞₂ y partnerInput) ≤ δ) : ApproxLe δ x y := by
   intro E E' hE
   obtain ⟨g, hg, hg'⟩ := conj_pair h₀.1 hE.1 (same_law_of_nondegenerate h₀ hE)
   subst hg hg'
-  have e1 : x (fun ω => rename2 g E₀ ω + rename2 g initialPartner ω) = g • x (fun ω => E₀ ω + initialPartner ω) := by
+  have e1 : x (fun ω => rename2 g E₀ ω + rename2 g partnerInput ω) = g • x (fun ω => E₀ ω + partnerInput ω) := by
     rw [hx g _ (nondegenerate_pair_add_left h₀)]
     rfl
-  rw [e1, ← hx g E₀ (nondegenerate_fst_of_pair h₀), ← hy g initialPartner (nondegenerate_snd_of_pair h₀)]
+  rw [e1, ← hx g E₀ (nondegenerate_fst_of_pair h₀), ← hy g partnerInput (nondegenerate_snd_of_pair h₀)]
   simp only [EquivariantModel.smul_eq_actOn, ← EquivariantModel.actOn_add, (W.isometry_actOn g).dist_eq]
   exact hd
 
