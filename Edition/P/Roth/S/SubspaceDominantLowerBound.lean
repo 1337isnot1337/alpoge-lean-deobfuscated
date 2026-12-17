@@ -1,7 +1,10 @@
 /- Reading edition
-Uses assumed subspace-type gap constants to prove that beyond an explicit index a
-nondegenerate algebraic exponential sum exceeds a term size times a small exponential
-loss.
+Uses assumed subspace-type gap constants to prove a lower bound for a nondegenerate
+algebraic exponential sum at an index past an explicit threshold. The bound is the
+dominant base power at that index, with a small exponential loss. It assumes the
+corresponding coefficient polynomial does not vanish there. The names
+`affine_height_embedding_invariant2` and `hAlphaAffineHeight` state the absolute log
+projective height, not an affine height.
 -/
 
 import P.Roth.U.UniformDiophantineBoundStatements
@@ -16,11 +19,11 @@ open ArithmeticCore.Roth2.Subspace2 Polynomial NumberField
 theorem expSum_lower_bound_of_term {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ}
     (hA : InfinitePlaceExponentialSumBounds A) (hC : GeneratorDiscriminantBounds C) {K : Type} [Field K] [NumberField K]
     (σ : K →+* ℂ) {k B n t aConst discConst : ℕ} (α : Fin n → K) (P : Fin n → K[X]) (h2 : 2 ≤ n)
-    (hnk : n ≤ k) (hFinrankLe13 : Module.finrank ℚ K ≤ k.factorial) (hα : hasNondegenerateBases α)
-    (hDegBound45 : ∀ i, (P i).natDegree ≤ k) (hAlphaInt : ∀ i, IsIntegralWithHouseBound ((B : ℝ) + 1) (α i))
+    (hnk : n ≤ k) (hFinrankKLeFactorial : Module.finrank ℚ K ≤ k.factorial) (hα : hasNondegenerateBases α)
+    (hDegBound : ∀ i, (P i).natDegree ≤ k) (hAlphaInt : ∀ i, IsIntegralWithHouseBound ((B : ℝ) + 1) (α i))
     (hCoeffInt : ∀ i j, IsIntegralWithHouseBound ((B : ℝ) + 1) ((P i).coeff j))
-    (hABound9 : ∀ n' ≤ k, ∀ d ≤ k.factorial, A n' k d t ≤ aConst)
-    (hCBound18 : ∀ N ≤ k * (k + 2), ∀ d ≤ k.factorial, C N d ≤ discConst) (m : ℕ)
+    (hABound : ∀ n' ≤ k, ∀ d ≤ k.factorial, A n' k d t ≤ aConst)
+    (hCBound : ∀ N ≤ k * (k + 2), ∀ d ≤ k.factorial, C N d ≤ discConst) (m : ℕ)
     (hm : (aConst : ℝ) * (1 + (k + 1) * ((B : ℝ) + 1) + discConst * ((B : ℝ) + 2)) ≤ m) (i : Fin n)
     (hPi : (P i).eval (m : K) ≠ 0) :
     ‖σ (α i)‖ ^ m * Real.exp (-(1 / ((t : ℝ) + 1)) * m * Real.log ((B : ℝ) + 1)) ≤
@@ -46,7 +49,7 @@ theorem expSum_lower_bound_of_term {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C 
     · have := hgMemF (Fin.natAdd n (finProdFinEquiv (i, ⟨l, Nat.lt_succ_of_le hl⟩)))
       simp only [g, Fin.append_right, Equiv.symm_apply_apply] at this
       exact this
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((hDegBound45 i).trans_lt (not_le.mp hl))]
+    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((hDegBound i).trans_lt (not_le.mp hl))]
       exact F.zero_mem
   have hgB : ∀ p, IsIntegralWithHouseBound ((B : ℝ) + 1) (g p) := by
     intro p
@@ -62,11 +65,11 @@ theorem expSum_lower_bound_of_term {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C 
     Polynomial.C (⟨(P i).coeff l, hcF i l⟩ : F) * Polynomial.X ^ l
   have hMapPF : ∀ i, (polys i).map (algebraMap F K) = P i := by
     intro i
-    conv_rhs => rw [Polynomial.as_sum_range_C_mul_X_pow' (P i) (Nat.lt_succ_of_le (hDegBound45 i))]
+    conv_rhs => rw [Polynomial.as_sum_range_C_mul_X_pow' (P i) (Nat.lt_succ_of_le (hDegBound i))]
     simp [polys, Polynomial.map_sum]
   have hPolyDegLe : ∀ i, (polys i).natDegree ≤ k := fun i => by
     rw [← Polynomial.natDegree_map (algebraMap F K), hMapPF]
-    exact hDegBound45 i
+    exact hDegBound i
   have heval : ∀ j, algebraMap F K ((polys j).eval (m : F)) = (P j).eval (m : K) := fun j => by
     rw [← hMapPF j, Polynomial.eval_map, Polynomial.eval₂_at_natCast]
   have hEvalPFNe : (polys i).eval (m : F) ≠ 0 := fun h => hPi (by rw [← heval i, h, map_zero])
@@ -77,7 +80,7 @@ theorem expSum_lower_bound_of_term {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C 
     simpa [alphaF] using this
   have hFinrankLeFactorial : Module.finrank ℚ F ≤ k.factorial :=
     (LinearMap.finrank_le_finrank_of_injective (f := (F.val : F →ₐ[ℚ] K).toLinearMap)
-      fun a b h => Subtype.ext h).trans hFinrankLe13
+      fun a b h => Subtype.ext h).trans hFinrankKLeFactorial
   have hMapInvariant : ∀ {N : ℕ} (v : Fin N → F), absoluteLogProjectiveHeight (fun j => algebraMap F K (v j)) = absoluteLogProjectiveHeight v :=
     fun v => affine_height_embedding_invariant2 F K (algebraMap F K) _ v
   have hFormHeightMap : ∀ {N : ℕ} (v : Fin N → F), formHeight2 (fun j => algebraMap F K (v j)) = formHeight2 v := by
@@ -129,7 +132,7 @@ theorem expSum_lower_bound_of_term {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C 
     exact form_height_le_log_of_house_bound K _ _ g hB1 hgB
   have hCLe : (C (n + n * (k + 1)) (Module.finrank ℚ F) : ℝ) ≤ discConst := by
     have : n + n * (k + 1) ≤ k * (k + 2) := by nlinarith
-    exact_mod_cast hCBound18 _ this _ hFinrankLeFactorial
+    exact_mod_cast hCBound _ this _ hFinrankLeFactorial
   have hLogDiscrLe : Real.log |(discr F : ℝ)| ≤ discConst * ((B : ℝ) + 2) := by
     refine hdisc.trans ?_
     calc (C (n + n * (k + 1)) (Module.finrank ℚ F) : ℝ) * (1 + formHeight2 gInF)
@@ -138,7 +141,7 @@ theorem expSum_lower_bound_of_term {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C 
       _ ≤ discConst * ((B : ℝ) + 2) := mul_le_mul_of_nonneg_right hCLe (by linarith)
   have hScaledHeightLeM : (A n k (Module.finrank ℚ F) t : ℝ) *
       (1 + exponentialPolynomialHeight k alphaF polys + Real.log |(discr F : ℝ)|) ≤ m := by
-    have hALe : (A n k (Module.finrank ℚ F) t : ℝ) ≤ aConst := by exact_mod_cast hABound9 n hnk _ hFinrankLeFactorial
+    have hALe : (A n k (Module.finrank ℚ F) t : ℝ) ≤ aConst := by exact_mod_cast hABound n hnk _ hFinrankLeFactorial
     have hY : 0 ≤ 1 + (k + 1) * ((B : ℝ) + 1) + discConst * ((B : ℝ) + 2) := by positivity
     calc (A n k (Module.finrank ℚ F) t : ℝ) * (1 + exponentialPolynomialHeight k alphaF polys + Real.log |(discr F : ℝ)|)
         ≤ (A n k (Module.finrank ℚ F) t : ℝ) *
