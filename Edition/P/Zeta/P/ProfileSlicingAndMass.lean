@@ -1,6 +1,7 @@
 /- Reading edition
-Defines unit-height slices of a weight profile, the count of indices whose slice is full
-on a logarithmic window, and the logarithmic mass of a slice family.
+Defines unit-height slices of a weight profile and the count of indices whose slice is
+full on an exponential window. The mass of a slice family is the sum over indices of the
+slice integral over an exponential interval, divided by the left endpoint.
 -/
 
 module
