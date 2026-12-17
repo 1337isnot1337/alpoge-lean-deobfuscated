@@ -1,7 +1,7 @@
 /- Reading edition
 Shows each coordinate T, 1+T and 1+T⁻¹ is algebraic of size two via explicit small integer
-polynomials, yielding a representing finite set of size 4g+2 containing the given nonzero
-elements.
+polynomials, yielding a representing finite set of size at most 4g+2 containing the given
+nonzero elements.
 -/
 
 module
