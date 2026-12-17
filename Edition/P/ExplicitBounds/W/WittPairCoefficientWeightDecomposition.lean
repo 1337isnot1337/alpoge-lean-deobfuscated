@@ -1,6 +1,9 @@
 /- Reading edition
-Splits Witt monomials into two selected coordinates and their complement, decomposes their
-weights, and identifies a nonzero coefficient of minimal complementary weight.
+For two distinct selected coordinates, splits Witt monomials into the selected
+pair and the outside coordinates and decomposes their weights. A polynomial of
+exact weight has binary coefficients of the stated complementary exact weight. A
+nonzero polynomial has a nonzero binary coefficient at an outside index of minimal
+outside weight. The name `slotWeight2` is the outside pair weight only.
 -/
 
 import P.ExplicitBounds.W.WittMinorsAndBinaryExtraction
@@ -273,10 +276,10 @@ theorem pair_coeff_weight_and_nonvanishing : BinaryCoefficientWeightProperties :
   · obtain ⟨d, hd⟩ := ne_zero_iff.mp hP0
     obtain ⟨α₀, hα₀, hMinWeight⟩ := P.support.exists_min_image (slotWeight2 m j₁ j₂ p) ⟨d,
         mem_support_iff.mpr hd⟩
-    refine ⟨outsidePairIndex m j₁ j₂ α₀, fun v hV => ?_, fun a ha => ?_, fun h0 => ?_⟩
-    · unfold outsidePairIndex at hV
-      rw [Finsupp.support_filter, Finset.mem_filter] at hV
-      exact not_or.mp hV.2
+    refine ⟨outsidePairIndex m j₁ j₂ α₀, fun v hVOutsidePair => ?_, fun a ha => ?_, fun h0 => ?_⟩
+    · unfold outsidePairIndex at hVOutsidePair
+      rw [Finsupp.support_filter, Finset.mem_filter] at hVOutsidePair
+      exact not_or.mp hVOutsidePair.2
     · rw [outside_weight_outside_pair_index]
       exact hMinWeight a ha
     · have e := congrArg (fun q : CoordPolynomial K fun _ : Fin 2 => m + 1 => q.coeff (pairIndex2 m j₁ j₂ α₀)) h0
