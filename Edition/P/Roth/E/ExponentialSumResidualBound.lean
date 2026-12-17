@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds the absolute value of β minus a sum of coefficients times prime powers using bounds
-on coefficients, bases and exponents. Uses this to derive a solution bound under a
+Bounds the absolute value of β minus a sum of coefficients times powers of bounded
+natural bases using bounds on coefficients, bases and exponents. Uses this to derive a solution bound under a
 reduction hypothesis.
 -/
 
