@@ -1,6 +1,11 @@
 /- Reading edition
-Defines finite coordinate pairs and explicit numerical bounds built from powers,
-factorials, finite sums and iterated functions for subsequent arithmetic estimates.
+Defines finite coordinate pairs and explicit numerical formulas built from powers,
+factorials, finite sums and iterated functions for subsequent arithmetic
+estimates. This module proves no bound. The names are labels for bare formulas.
+Warning: `exists_power_series_correction` is a function returning a natural
+number, not an existence theorem, and no power series appears in its formula.
+`separationBound3` is a shared name left unchanged. No separation property is
+proved here.
 -/
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Defs
@@ -36,12 +41,12 @@ open Complex Module
 
 variable {σ : Type} [Fintype σ]
 
-def relationDegreeBound2 (B : ℕ) : ℕ := (B + 1) * (B * (B ^ 2 * (B + 1) + 1) ^ B + 1)
+def relationDegreeBound (B : ℕ) : ℕ := (B + 1) * (B * (B ^ 2 * (B + 1) + 1) ^ B + 1)
 
-def relationMonomialCountBound (B : ℕ) : ℕ := (relationDegreeBound2 B + 1) ^ (B + 1)
+def relationMonomialCountBound (B : ℕ) : ℕ := (relationDegreeBound B + 1) ^ (B + 1)
 
 def relationCoeffBound (B : ℕ) : ℕ :=
-  (2 * (B ^ 2 * relationDegreeBound2 B + 2) ^ (2 * B * relationDegreeBound2 B) *
+  (2 * (B ^ 2 * relationDegreeBound B + 2) ^ (2 * B * relationDegreeBound B) *
     (relationMonomialCountBound B + 1)) ^ 3 ^ relationMonomialCountBound B
 
 def logHeightComparisonConstant (B : ℕ) : ℕ := relationMonomialCountBound B + relationCoeffBound B * B
