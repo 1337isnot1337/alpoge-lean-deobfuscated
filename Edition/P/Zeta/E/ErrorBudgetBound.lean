@@ -1,6 +1,7 @@
 /- Reading edition
-Shows a combined error expression involving √ε, error levels and the grouped index
-cardinality, divided by √κ, is at most Θ^(−A) when c is large relative to A.
+Shows a combined error expression involving √ε, low digit sums and the grouped index
+cardinality, divided by √κ, is at most Θ^(−A). This uses Θ at least 100, ε = Θ^(−C) for
+the stated C, Θ ^ c at most the scale T, m at most Θ, and c at least 3 ^ 8 * (A + C₀ + 10).
 -/
 
 module
@@ -17,7 +18,7 @@ namespace ZetaTheory.Full2.ConeApproximationAssembly.ErrorBudgetBound
 open ZeroEstimates
 
 theorem normalized_low_digit_error_le_neg_rpow {A C₀ baseCoeff C c m κ : ℕ} (hC : C = 2 * (A + C₀ + baseCoeff + 10)) (hc : 3 ^ 8 * (A + C₀ + 10) ≤ c)
-    {sc : InfiniteDepthScaling} {Θ ε : ℝ} (hΘ : 100 ≤ Θ) (hThetaPowLe9 : Θ ^ c ≤ sc.T) (hε : ε = Θ ^ (-(C : ℝ))) (hm : (m : ℝ) ≤ Θ)
+    {sc : InfiniteDepthScaling} {Θ ε : ℝ} (hΘ : 100 ≤ Θ) (hThetaPowCLeT : Θ ^ c ≤ sc.T) (hε : ε = Θ ^ (-(C : ℝ))) (hm : (m : ℝ) ≤ Θ)
     (hκ : 1 ≤ κ) :
     ((C₀ : ℝ) * ((baseCoeff : ℝ) * (m : ℝ) ^ 3 * √ε + PrimePowerApproximation.lowDigitSum sc 5 + PrimePowerApproximation.lowDigitSum sc 5 + PrimePowerApproximation.lowDigitSum sc 7) *
         √(Fintype.card (ZetaTheory.BlockIndex3.GroupedIndex Unit κ m) : ℝ) + 2 * PrimePowerApproximation.lowDigitSum sc 6) / √(κ : ℝ) ≤ Θ ^ (-(A : ℝ)) := by
@@ -26,8 +27,8 @@ theorem normalized_low_digit_error_le_neg_rpow {A C₀ baseCoeff C c m κ : ℕ}
   have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith
   have hThetaPowAPos : (0 : ℝ) < Θ ^ A := pow_pos hThetaPos _
   have hOneLeThetaPowC : (1 : ℝ) ≤ Θ ^ C₀ := one_le_pow₀ hOneLeTheta
-  have hTPos : (0 : ℝ) < sc.T := lt_of_lt_of_le (pow_pos hThetaPos _) hThetaPowLe9
-  have hOneLeT : (1 : ℝ) ≤ sc.T := le_trans (one_le_pow₀ hOneLeTheta) hThetaPowLe9
+  have hTPos : (0 : ℝ) < sc.T := lt_of_lt_of_le (pow_pos hThetaPos _) hThetaPowCLeT
+  have hOneLeT : (1 : ℝ) ≤ sc.T := le_trans (one_le_pow₀ hOneLeTheta) hThetaPowCLeT
   have hNatLeThetaPow : ∀ x : ℕ, (x : ℝ) ≤ Θ ^ x := by
     intro x
     induction x with
@@ -59,7 +60,7 @@ theorem normalized_low_digit_error_le_neg_rpow {A C₀ baseCoeff C c m κ : ℕ}
           have : (1 / 3 : ℝ) ^ 7 ≤ (1 / 3) ^ j := pow_le_pow_of_le_one (by norm_num) (by norm_num) hj
           linarith
       _ ≤ (Θ ^ c) ^ (-((1 / 3 : ℝ) ^ 7)) :=
-          Real.rpow_le_rpow_of_nonpos (pow_pos hThetaPos _) hThetaPowLe9 (by linarith)
+          Real.rpow_le_rpow_of_nonpos (pow_pos hThetaPos _) hThetaPowCLeT (by linarith)
       _ = Θ ^ ((c : ℝ) * (-((1 / 3 : ℝ) ^ 7))) := by
           rw [← Real.rpow_natCast, ← Real.rpow_mul hThetaPos.le]
       _ ≤ Θ ^ (-(((A + C₀ + 10 : ℕ)) : ℝ)) := by
