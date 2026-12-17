@@ -764,6 +764,17 @@ Multiplication by a constant does not increase degree. The second half of the li
 The simultaneous approximation gives an orbit power with each monomial within $1/a$ of its value at $z$. The norm of the difference between the two first-half sums is at most $M/a$ by the triangle inequality. Hence the first-half sum on the orbit has real part at most $G+M/a<0$ ([L468-L482](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L468-L482)).
 If $R>0$, the positive scaling factor now gives a negative dominant part at $2(pq+r')+\varepsilon$, contradicting stability at this $x$. If $R=0$, no nonzero embedded base can have modulus $R$, so all $C_i$ are zero and $G<0$ is impossible. Thus the Laurent form is nonnegative at every torus point for the same range of large real $x$ ([L483-L495](../Edition/P/Roth/C/ConjugateTorusParametrization.lean#L483-L495)).
 
+### Why the torus eliminant prevents a sign change
+
+**Perturb the minimum to get equations.** Fix the real parameter $x$ and write $a_i=\sigma(c_i)(x)$ for the specialized coefficients and $F(z)=\sum_i a_i z^{e_i}$ for the Laurent form, real on the unit torus. Set $D=\mathrm{exponentRange}(s,D_0)=2sD_0+1$ ([L54-L58](../Edition/P/Roth/L/LinearRecurrenceZeroBoundConstants.lean#L54-L58)). For $t>0$, [`exists_torus_minimizer_critical_eq`](../Edition/P/Roth/T/TorusMinimizerCriticalEquation.lean#L111-L171) (`w578603`, `P.M65905 105–165`) minimizes $\Re F(z)+t\sum_j\Re(z_j^D+z_j^{-D})$ on the compact torus ([L111-L120](../Edition/P/Roth/T/TorusMinimizerCriticalEquation.lean#L111-L120)).
+Rotating just coordinate $j$ stays on the torus. At the minimizing point the real derivative of the perturbed form vanishes, and the imaginary derivative of the unperturbed form vanishes because $F$ is real along the rotation. The Laurent derivative is $\mathrm{i}\sum_i e_{ij}a_i z^{e_i}$, and the cosine term contributes $\mathrm{i}D(z_j^D-z_j^{-D})$ before taking real parts. Since $z_j^{-D}=\overline{z_j^D}$, the two derivative identities give
+
+$$
+z_j^D-z_j^{-D}=-\frac{1}{tD}\sum_i e_{ij}a_i z^{e_i}.
+$$
+
+The rotation and differentiation are at [L121-L151](../Edition/P/Roth/T/TorusMinimizerCriticalEquation.lean#L121-L151); stationarity and the conjugation step are at [L149-L171](../Edition/P/Roth/T/TorusMinimizerCriticalEquation.lean#L149-L171).
+
 ## Removing the class promise
 
 For $k\le5$, the dominant count is at most the full count, hence at most five. `P.M44675 55–66` applies the tame procedures directly.
