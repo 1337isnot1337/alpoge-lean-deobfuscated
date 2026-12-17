@@ -177,13 +177,13 @@ theorem exists_frame_bound_finite_place {F : Type} [Field F] [NumberField F] {x 
     · have hlt : w (x (I t) / x (shiftedVertexProduct (S.β (.inl t)))) < 1 := lt_of_le_of_ne hr h1
       apply le_antisymm
       · exact (FinitePlace.add_le w _ _).trans (max_le hr (by simp))
-      · by_contra hOneLeRatioAddOne
-        push_neg at hOneLeRatioAddOne
+      · by_contra hRatioAddOneLtOne
+        push_neg at hRatioAddOneLtOne
         have h3 : w (1 : F) ≤ max (w (x (I t) / x (shiftedVertexProduct (S.β (.inl t))) + 1)) (w (-(x (I t) / x (shiftedVertexProduct (S.β (.inl t)))))) := by
           have := FinitePlace.add_le w (x (I t) / x (shiftedVertexProduct (S.β (.inl t))) + 1) (-(x (I t) / x (shiftedVertexProduct (S.β (.inl t)))))
           simpa using this
         rw [map_one, map_neg_eq_map] at h3
-        have := max_lt hOneLeRatioAddOne hlt
+        have := max_lt hRatioAddOneLtOne hlt
         linarith
   have hu : ∀ t, S.frameRatio2 lead x (shiftedVertexProduct, I, c) t ≠ 0 := fun t h0 => by
     have := hu1 t
