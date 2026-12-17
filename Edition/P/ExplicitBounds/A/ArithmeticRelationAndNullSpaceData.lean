@@ -1,6 +1,9 @@
 /- Reading edition
 Defines the specialized polynomial relations, associated Witt null spaces, and arithmetic
-solution conditions, including height, norm, cardinality, and degree bounds.
+solution conditions, including height, norm, cardinality, and degree bounds. Two structure
+fields keep misleading archive names: `hbHeight` bounds the coefficients `c`, not a height,
+and `sum_product_of_injective_placement` bounds distinguished-variable norms and stage
+weights, with no sum, product, injective map, or placement.
 -/
 
 import P.ExplicitBounds.M.MultiIndexPresentationBounds
@@ -91,7 +94,7 @@ def ArithmeticSolutionExistence (cF : ℕ → ℕ → ℕ → ℕ → ℕ → �
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
-  ∀ (T : Finset (FinitePlace F)) (matrixIndex2 : InfinitePlace F → Fin q) (hSmulFixed5 : FinitePlace F → Fin q)
+  ∀ (T : Finset (FinitePlace F)) (matrixIndex2 : InfinitePlace F → Fin q) (finitePlaceMatrixIndex : FinitePlace F → Fin q)
     (y : Fin (N - 1) → Fin N → 𝓞 F), LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (c : InfinitePlace F → Fin N → ℝ) (a : FinitePlace F → Fin N → ℕ) (J : ℝ),
     (∀ w i, c w i ≤ 1) → (∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) →
@@ -100,7 +103,7 @@ def ArithmeticSolutionExistence (cF : ℕ → ℕ → ℕ → ℕ → ℕ → �
     (∀ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤ ((d : ℝ) + 1) * J) →
     finiteExponentSum T a ≤ 6 * (d : ℝ) * N * J →
     (∀ w i b, w (blockMatrixRow B (matrixIndex2 w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
-    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (hSmulFixed5 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
+    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finitePlaceMatrixIndex v) i fun j => ((y b j : 𝓞 F) : F)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a v i)⁻¹) →
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J - finiteExponentExcessSum T a ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
