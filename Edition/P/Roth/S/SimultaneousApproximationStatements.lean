@@ -1,6 +1,5 @@
 /- Reading edition
-Defines approximation forms and rounded integer vectors, states bounds for their products,
-norms and orthogonal relations, and specifies an explicit approximation constant.
+Defines approximation forms and rounded integer vectors, and four unproved propositions about them. ApproximationFormProductStatement asserts linear independence, a formsComplexity bound, and an exact evaluation product formula. RoundedVectorSupNormBound, RoundingDistanceLowerBound and OrthogonalRelationLogBound assert sup norm, rounding distance and orthogonal relation bounds. simultaneousApproximationConstant is only a natural number expression built from an arbitrary function. No bound using it is stated or proved here. Warning: the Bound names are proposition definitions, not proved bounds.
 -/
 
 module
