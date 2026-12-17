@@ -1126,6 +1126,36 @@ $$
 \gamma_1+1/k\le 3h\,\frac{\log x}{J}+3h\,\frac{\log y}{J}.
 $$
 
+#### Turning the height margins into constraint sums
+
+Write $z=\operatorname{factorSystemPoint}(r,F,x,y)$ and let
+$\operatorname{ht}$ denote `integerLogHeight`. The [quarter-height bounds](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L293-L311)
+(`P.M64804 288–306`) start with $x,y,m$: the balance estimates,
+$T\ge1$ and $M\le J/4$ give $\operatorname{ht}\le J/4$ on these
+three coordinates. `factorSystemPoint_height_le` extends the bound
+to all of $z$. Every constraint evaluates to a coordinate of $z$
+or to $1$, so it also meets that bound.
+
+In the [constraint definitions](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L45-L51)
+(`w326793`, `P.M77217 39–45`), layer $0$ evaluates to the
+leading cofactor, $1$, and the groups $g_i$, with exponents $K$,
+$0$, and $(i-(n-1))_+(t_0-2)$, respectively. Layer $1$ uses
+$x,y$ with exponent $3h$ each, and $1$ with exponent $0$ in the
+remaining slots. The [two sum calculations](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L326-L357)
+(`P.M64804 321–352`) split the index type into the two basic slots
+and the group slots. Positivity of $g_i$ lets Lean rewrite its
+height as $\log g_i$ and collect the group sum into $G$.
+Thus the two sums of exponent times normalized evaluation height
+are exactly $(KU+(t_0-2)G)/J$ and $3h(\log x+\log y)/J$:
+the right sides of the preceding margin inequalities.
+
+The [normalization and exponent bound](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L358-L371)
+(`P.M64804 353–366`) set $\tau(l)=\operatorname{ht}(z_l)/J$.
+Then $0\le\tau(l)\le1/4$, and $\tau(l)J=\operatorname{ht}(z_l)$.
+For group slots, $i\le r^2$ and $t_0-2\le K+e$ bound the
+exponent by $r^2(K+e)\le k$, using the parameter budget
+$(r^2+1)(K+e)\le k$.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
