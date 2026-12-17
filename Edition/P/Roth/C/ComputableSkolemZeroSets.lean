@@ -1,7 +1,11 @@
 /- Reading edition
-Combines recurrence and discriminant estimates to make the first-zero bound computable.
-Periodicity of the zero predicate also gives a computable list of exceptional indices and
-arithmetic progressions.
+Defines specializedSkolemBound from zeroSearchCutoff, exponentialZeroBoundConstant,
+and cubicDegreeBound. It uses imported validity and computability results for those
+bounds. It proves UniformZeroPeriodicity for skolemResiduePeriod and
+zeroPeriodicityCutoff. It also proves FirstZeroWithinBound specializedSkolemBound and
+Computable₂ specializedSkolemBound. From these it proves
+ComputableRecurrenceZeroBound, SkolemZeroExistenceDecidable, and
+ComputableSkolemZeroDescription.
 -/
 
 import P.Roth.S.SubspaceArithmeticCorollaries
