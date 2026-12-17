@@ -44,7 +44,7 @@ theorem product_chain_weight_bound_quartic : WeightedSpanRecursionBound fun b =>
       if (i : ℕ) < j' then ℓ i ^ (a + Γ i) * ∏ i' ∈ univ.erase i, w i' ^ Γ i else h i ^ a :=
     ⟨_, rfl⟩
   have hF : ∀ j' : ℕ, F j' = g * ∏ i, B j' i := fun j' => by subst hB; rfl
-  have hEraseSumLe2 : ∀ i : Fin d, ∑ _i' ∈ univ.erase i, Γ i * 1 ≤ d * Γ i := fun i => by
+  have hEraseSumLe : ∀ i : Fin d, ∑ _i' ∈ univ.erase i, Γ i * 1 ≤ d * Γ i := fun i => by
     calc ∑ _i' ∈ univ.erase i, Γ i * 1 ≤ ∑ _i' : Fin d, Γ i * 1 :=
           sum_le_sum_of_subset (erase_subset _ _)
       _ = d * Γ i := by simp
@@ -60,7 +60,7 @@ theorem product_chain_weight_bound_quartic : WeightedSpanRecursionBound fun b =>
     split_ifs
     · exact weight_at_most_mul_mono
         (mul_mem_weight_at_most (pow_mem_weightAtMost (u _ (hFamilySpec i).2.1) (a + Γ i)) (hEraseProdMem i))
-        (Nat.add_le_add (Nat.mul_one _).le (hEraseSumLe2 i))
+        (Nat.add_le_add (Nat.mul_one _).le (hEraseSumLe i))
     · exact weight_at_most_mul_mono (pow_mem_weightAtMost (u _ (hFamilySpec i).1) a)
         (Nat.le_add_right_of_le (Nat.le_add_right_of_le (Nat.mul_one a).le))
   have he : ∀ i : Fin d, a + Γ i + d * Γ i ≤ S := fun i => by
@@ -98,7 +98,7 @@ theorem product_chain_weight_bound_quartic : WeightedSpanRecursionBound fun b =>
       (mul_mem_weight_at_most (u _ hg) (prod_pow_mem_weightAtMost _ _ _ fun i _ => hfac j i)) (by omega)
   have hWWeight : W ∈ weightAtMost p (fun _ : ι => n) K 1 ((S * c : ℕ) : ℝ) := by
     rw [hW]
-    exact weight_at_most_mul_mono (hEraseProdMem j) ((hEraseSumLe2 j).trans (le_trans (Nat.le_add_left _ _) (he j)))
+    exact weight_at_most_mul_mono (hEraseProdMem j) ((hEraseSumLe j).trans (le_trans (Nat.le_add_left _ _) (he j)))
   have hxm : x ∈ weightAtMost p (fun _ : ι => n) K 1 (((1 + 1) * c : ℕ) : ℝ) := by
     rw [hx]
     exact Submodule.add_mem _ (mul_mem_weight_at_most (u _ (hFamilySpec j).2.2.1) (u _ (hFamilySpec j).1))
@@ -187,9 +187,9 @@ theorem multipoint_degree_le_forward_growth {A : ℕ} {G G' : ℕ → ℕ} (h : 
     _ ≤ (S + 2) ^ 5 := by ring_nf; omega
 
 theorem multipoint_complexity_le_forward_growth {A : ℕ} {G G' : ℕ → ℕ} (h : ForwardStep A G G')
-    (d N n k a a' κ E s offset9 : ℕ) (hOffsetLe4 : offset9 ≤ (d + a' + (d * (E + E * N) + κ + 1) + s + 2) ^ 4) :
+    (d N n k a a' κ E s quarticOffset : ℕ) (hOffsetQuarticBound : quarticOffset ≤ (d + a' + (d * (E + E * N) + κ + 1) + s + 2) ^ 4) :
     1 + d * (E + k) + (2 * E * (N + 1) + a + k + E + d * (E + k + 1)) +
-      d * (k + (E * N + κ * a' + k) + E) + offset9 ≤ G' (d + N + n + k + a + a' + κ + E + s) := by
+      d * (k + (E * N + κ * a' + k) + E) + quarticOffset ≤ G' (d + N + n + k + a + a' + κ + E + s) := by
   set T := d + N + n + k + a + a' + κ + E + s
   refine le_trans ?_ (pow_le_forward_growth_of_le_hundred h T 21 (by norm_num))
   have hd : d ≤ T + 2 := by omega
@@ -206,7 +206,7 @@ theorem multipoint_complexity_le_forward_growth {A : ℕ} {G G' : ℕ → ℕ} (
         ≤ (T + 2) + (T + 2) + ((T + 2) * ((T + 2) + (T + 2) * (T + 2)) + (T + 2) + 1) +
           (T + 2) + 2 := by gcongr
       _ ≤ 4 * (T + 2) ^ 3 := by ring_nf; omega
-  have hFourthPowBound : offset9 ≤ (4 * (T + 2) ^ 3) ^ 4 := hOffsetLe4.trans (Nat.pow_le_pow_left hY 4)
+  have hFourthPowBound : quarticOffset ≤ (4 * (T + 2) ^ 3) ^ 4 := hOffsetQuarticBound.trans (Nat.pow_le_pow_left hY 4)
   have hTotalBound : 1 + d * (E + k) + (2 * E * (N + 1) + a + k + E + d * (E + k + 1)) +
       d * (k + (E * N + κ * a' + k) + E) ≤ 25 * (T + 2) ^ 3 := by
     calc 1 + d * (E + k) + (2 * E * (N + 1) + a + k + E + d * (E + k + 1)) +
