@@ -58,9 +58,9 @@ theorem fibre_interp_term_comparison (S : Scheme2 D) (hW : ZeroEstimates.Standar
     ZetaTheory.GridApproximation.TableConeTransport.scaled_linear_table_decreasing a (hb β') (hc β')
   have hσ : IsDecreasingTable n ((3 * a) • tiltedStageWeights r a (b β) (c β)) :=
     ZetaTheory.GridApproximation.TableConeTransport.scaled_transformed_table_decreasing ha (hb β) (hc β) (hb01 β) fun j μ h => (hbs β j μ h).2
-  have hScaled : isInterlaced p ((3 * a) • tiltedStageWeights r a (b β) (c β)) :=
+  have hInterlaced : isInterlaced p ((3 * a) • tiltedStageWeights r a (b β) (c β)) :=
     BinomialConeFamilies.transformed_table_dominated_interlaces r ha (hb β) (hb01 β) (fun j μ h => (hbs β j μ h).2) (hcb β)
-  have hZMeas : Uniform2 fun ω => Z ω β := BinomialConeFamilies.nondegenerate_coord12 hDataZ β
+  have hZUniform : Uniform2 fun ω => Z ω β := BinomialConeFamilies.nondegenerate_coord12 hDataZ β
   have hlift : ∀ v : OnePoint (ZMod p), ∃ w : IntegralProjectivePoint, w.weightLevelSet p = v := by
     intro v
     induction v using OnePoint.rec with
@@ -94,14 +94,14 @@ theorem fibre_interp_term_comparison (S : Scheme2 D) (hW : ZeroEstimates.Standar
     split_ifs
     · exact hScaledAll β
     · exact BinomialConeFamilies.zero_is_decreasing_table n r
-  have hyValid : ∀ v, isModuliDominated p (y v) := by
+  have hyDominated : ∀ v, isModuliDominated p (y v) := by
     intro v
     rw [hyDef]
     dsimp only
     split_ifs
     · exact BinomialConeFamilies.scaled_linear_table_moduli_dominated r a (b β) (c β)
     · exact BinomialConeFamilies.zero_table_moduli_dominated r
-  have hSupport : ∀ v (i : Fin r) (l : ℕ), ∀ μ ∈ admissibleWindow p, (∃ i' l', ((3 * a) • tiltedStageWeights r a (b β) (c β)) i' l' μ ≠ 0) →
+  have hAdjacentLe : ∀ v (i : Fin r) (l : ℕ), ∀ μ ∈ admissibleWindow p, (∃ i' l', ((3 * a) • tiltedStageWeights r a (b β) (c β)) i' l' μ ≠ 0) →
       y v i.castSucc l μ ≤ y v i.succ l μ + μ.toNNReal := by
     intro v i l μ _ _
     rw [hyDef]
@@ -116,19 +116,19 @@ theorem fibre_interp_term_comparison (S : Scheme2 D) (hW : ZeroEstimates.Standar
     split_ifs
     · exact BinomialConeFamilies.box_sum_fixed_by_finite_stabilizer S hDataZ _ hScaledAll _ _
     · exact BinomialConeFamilies.box_sum_fixed_by_finite_stabilizer S hDataZ _ hScaledAll _ _
-  have key := ZetaTheory.ProjectiveLineShells.gram_fibreInterp_lower_bound S hW hn hZMeas hσ hScaled N y (fun _ => (0 : ProfileFamily r)) hy
-    (fun _ => BinomialConeFamilies.zero_is_decreasing_table n r) (fun _ => BinomialConeFamilies.zero_table_moduli_dominated r) hSupport ℓ lift hℓ hlift
-    (fun v _ => hyValid v) u hu (some s)
+  have key := ZetaTheory.ProjectiveLineShells.gram_fibreInterp_lower_bound S hW hn hZUniform hσ hInterlaced N y (fun _ => (0 : ProfileFamily r)) hy
+    (fun _ => BinomialConeFamilies.zero_is_decreasing_table n r) (fun _ => BinomialConeFamilies.zero_table_moduli_dominated r) hAdjacentLe ℓ lift hℓ hlift
+    (fun v _ => hyDominated v) u hu (some s)
   have hCombine : (fun v => nodeShellPoint S n (y v) (fun ω => Z ω β) (ℓ v) ⊞₂
       nodeShellPoint S n ((fun _ => (0 : ProfileFamily r)) v) (fun ω => Z ω β) (lift v) ⊞₂ u v) =
       fun v => coneSum Finset.univ fun β' => finiteShellPoint S n (a • linearStageWeights r (b β') (c β')) (fun ω => Z ω β') (ν v) := by
     funext v
     rw [hyDef, hEllDef, huDef]
     dsimp only
-    rw [BinomialConeFamilies.zero_table_node_eq_zero S _ hZMeas, box_zero]
+    rw [BinomialConeFamilies.zero_table_node_eq_zero S _ hZUniform, box_zero]
     split_ifs with hWitness
     · exact (BinomialConeFamilies.box_sum_eq_term_box_erase S hDataZ _ hScaledAll β (ν v)).symm
-    · rw [BinomialConeFamilies.zero_table_node_eq_zero S _ hZMeas, zero_box]
+    · rw [BinomialConeFamilies.zero_table_node_eq_zero S _ hZUniform, zero_box]
   have hCastInj : ∀ x z : ℕ, x < p → z < p → x ≠ z → ((x : ℕ) : ZMod p) ≠ (z : ZMod p) := by
     intro x z hx hz hxz h
     rw [ZMod.natCast_eq_natCast_iff'] at h
@@ -166,7 +166,7 @@ theorem fibre_interp_term_comparison (S : Scheme2 D) (hW : ZeroEstimates.Standar
         tableGramRev p n (0 : ProfileFamily r) ((3 * a) • tiltedStageWeights r a (b β) (c β))) -
         rhoWeightedEnergy p n ((3 * a) • tiltedStageWeights r a (b β) (c β)) := by
     rw [hsum, BinomialConeFamilies.three_mixed_sub_correction_eq_self ha (hb β) (hc β) (hb01 β) (hbs β)]
-    rw [← ZetaTheory.ProjectiveLineShells.gram_nodeShellPoint_same S hσ hσ hZMeas (some s)]
+    rw [← ZetaTheory.ProjectiveLineShells.gram_nodeShellPoint_same S hσ hσ hZUniform (some s)]
     show _ = pairing2 (finiteShellPoint S n _ (fun ω => Z ω β) s) (finiteShellPoint S n _ (fun ω => Z ω β) s)
     unfold pairing2
     rw [dist_self]
