@@ -945,7 +945,7 @@ For each $i$, also assume there are $a_i^0$ and an integral polynomial $P_i^0$ w
 Assume the ideal approximation constant times the house of $\gamma$ is at most $e^\beta$.
 The output is a [`BoundedTaylorRelations`](../Edition/P/NumberFields/A/ArithmeticPresentationAndJetLiftingInputs.lean#L182-L190) record: shear coefficients $a$, corrections $h$, and their bounds and relations.
 
-Two cited choice lemmas adjust the linear coefficients.
+Two choice lemmas adjust the linear coefficients.
 One shifts any element by a multiple of $\gamma$ to house at most $e^\beta$.
 The other picks the shift at $i_2$ so every infinite place value lies between $e^A$ and $3e^A$ ([lines 160–161](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L160-L161)).
 Set $a_{i_1}=0$ and $a_i=a_i^0+\gamma t_i$ for $i\ne i_1$, where $t_i$ is the chosen shift ([lines 162–166](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L162-L166)).
@@ -963,7 +963,19 @@ Place bounds at $i_2$ come from the coset choice.
 Vanishing below degree $2$ and total degree below $m$ come from $g_i$ and the truncation.
 For the relation at $i\ne i_1$, the lift hypothesis supplies $P'$ for the remaining $\gamma$ multiple.
 Then $P_i^0+P'$ has Taylor expansion agreeing with the sheared coordinate below degree $m$.
-The choice and shear preservation lemmas are used at their statements.
+The choice and shear lemmas are private lemmas of the same file. Below, $C_F$ is the ideal approximation constant, and $w$ runs over the infinite places of $F$.
+
+**The coset approximation.** Both choice lemmas rest on [`exists_coset_mixed_approximation`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L100-L121). Given $c$ and a target $x$ in the mixed space, it finds $t$ with $c+\gamma t$ within $C_F\,w(\gamma)$ of $x$ at every $w$. The fractional ideal approximation theorem applies to the principal ideal $(\gamma)$, whose norm is the product of the $w(\gamma)$ with multiplicity, and to the point $x-c$ ([lines 108–112](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L108-L112)). Its approximant has the form $t\gamma$, which gives $c+\gamma t$ ([lines 113–121](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L113-L121)).
+
+**The two choice lemmas.** Since $w(\gamma)$ is at most the house of $\gamma$, the hypothesis gives $C_F\,w(\gamma)\le e^\beta$ at every $w$ ([lines 87–89](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L87-L89) and [lines 123–125](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L123-L125)).
+
+1. [`exists_add_mul_house_le_exp`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L127-L134) takes the target $0$. Then $w(c+\gamma t)\le e^\beta$ at every $w$, and the house, the largest of these values, is at most $e^\beta$ ([lines 91–98](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L91-L98)).
+2. [`exists_coset_place_bounds`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L136-L153) takes the target with every coordinate $2e^A$ ([line 140](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L140)). Then $c+\gamma t$ is within $e^\beta\le e^A$ of $2e^A$ at every $w$ ([lines 147–148](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L147-L148)), so its value lies between $e^A$ and $3e^A$ by the triangle inequality ([lines 149–153](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L149-L153)).
+
+**The shear lemmas.** The two shears send $X_j$ to $X_j-a_jX_{i_1}$ and to $X_j+a_jX_{i_1}$. Each is homogeneous linear ([lines 44–50](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L44-L50)).
+
+1. [`aeval_linear_preserves_congr_zero`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L24-L42) says that substituting homogeneous linear forms keeps a polynomial vanishing below degree $m$. A monomial of degree $d\ge m$ goes to a homogeneous polynomial of degree $d$, which has no terms below degree $m$.
+2. [`aeval_sub_shear_add_shear`](../Edition/P/NumberFields/B/BoundedTaylorLiftsAndShearInversion.lean#L52-L58) says that when $a_{i_1}=0$, applying the plus shear and then the minus shear returns the polynomial. The composite sends $X_j$ to $X_j+a_jX_{i_1}-a_jX_{i_1}=X_j$, using that $X_{i_1}$ itself is fixed.
 
 #### Small coordinate solutions by iteration
 
