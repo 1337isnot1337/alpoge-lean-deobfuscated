@@ -1,6 +1,8 @@
 /- Reading edition
 Combines recurrence sequence properties, root integrality bounds and further root
-hypotheses to deduce a zero index bound for recurrences with nonzero last coefficient.
+hypotheses to represent a scaled recurrence term as an exponential polynomial. The
+roots are the distinct characteristic roots, with multiplicities as polynomial degree
+bounds.
 -/
 
 module
@@ -40,7 +42,7 @@ theorem recurrence_zero_bound_of_root_facts : RecSeqExpPolyReprReduction := by
     exact Equiv.sum_comp e (fun b : S => g.roots.count (b : K))
   have hMultLe : ∀ s, m s ≤ N + 1 := fun s =>
     hm ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ s)
-  obtain ⟨D, P, hD, hPDeg, hPNe, hPc, hPe⟩ := hI K (N + 1) M _ α m u0 hinj hAlphaNe hAlphaBound hm hu
+  obtain ⟨D, P, hD, hPDeg, hPDegLt, hPc, hPe⟩ := hI K (N + 1) M _ α m u0 hinj hAlphaNe hAlphaBound hm hu
   refine ⟨_, α, D, P, hcard ▸ Multiset.toFinset_card_le _, hinj, hAlphaNe, hAlphaBound, ?_, hD, hPDeg, ?_, hPc, ?_⟩
   · intro x hx
     rw [hAevalEq] at hx
@@ -48,7 +50,7 @@ theorem recurrence_zero_bound_of_root_facts : RecSeqExpPolyReprReduction := by
   · intro i
     by_cases h : P i = 0
     · simp [h]
-    · exact ((natDegree_lt_iff_degree_lt h).2 (hPNe i)).trans_le (hMultLe i)
+    · exact ((natDegree_lt_iff_degree_lt h).2 (hPDegLt i)).trans_le (hMultLe i)
   · have h1 : SatisfiesReverseStateRecurrence (N + 1) c fun k => D * (reverseStateRecurrenceTerm (N + 1) c u0 k : K) := by
       intro k
       simp only
@@ -62,7 +64,7 @@ theorem recurrence_zero_bound_of_root_facts : RecSeqExpPolyReprReduction := by
       refine Finset.sum_congr rfl fun s _ => ?_
       by_cases h : P s = 0
       · simp [h]
-      · rw [eval_eq_sum_range' ((natDegree_lt_iff_degree_lt h).2 (hPNe s)), Finset.sum_mul]
+      · rw [eval_eq_sum_range' ((natDegree_lt_iff_degree_lt h).2 (hPDegLt s)), Finset.sum_mul]
         exact Finset.sum_congr rfl fun j _ => by ring
     have h2 : SatisfiesReverseStateRecurrence (N + 1) c (exponentialPolynomialValue α P) := by
       intro k
