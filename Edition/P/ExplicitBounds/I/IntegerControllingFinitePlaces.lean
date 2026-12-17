@@ -1,7 +1,13 @@
 /- Reading edition
-Given finitely supported place weights above residue norms, constructs a nonzero integer
-of controlled logarithm whose valuations dominate the weights on a set of places, with
-total log bounded via the discriminant.
+For a finitely supported weight on the finite places of a number field, each weight
+either zero or at least the log of the absolute norm of the maximal ideal, and a
+positive integer factor, constructs a nonzero natural number and a finite set of places.
+The log of the number is at most twice the total weight. On the set, the place value is
+below one and the weight is at most the factor times the negative log of the value. Off
+the set, either the weight is zero or the value is the inverse absolute norm with the
+weight at most the factor times its log. The sum of negative logs over the set is
+bounded by the field degree times twice the total weight over the factor plus the log
+absolute discriminant.
 -/
 
 import P.ExplicitBounds.F.FinitePlaceResidueCharacteristic
