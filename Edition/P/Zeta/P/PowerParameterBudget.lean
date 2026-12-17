@@ -1,6 +1,7 @@
 /- Reading edition
-Checks elementary power inequalities in Θ and T, showing a count is at most T^(1/2000) and
-several error combinations are at most T^(−3/5).
+Under `10 ^ 4 ≤ Θ`, `100 ≤ T`, `10 ^ 8 ≤ K`, `Θ ^ K ≤ T ^ (1 / 10 ^ 5 : ℝ)`, `(N₃ : ℝ) ≤ 2 * (Θ ^
+2100) ^ 300`, and `(N₄ : ℝ) ≤ 2 * (Θ ^ 2100) ^ 700`, `power_budget_estimates` shows `(N₄ : ℝ) ≤ T ^
+(1 / 2000 : ℝ)`. Two error combinations are also at most `T ^ (-(3 / 5 : ℝ))`.
 -/
 
 module
