@@ -1,7 +1,10 @@
 /- Reading edition
-Bounds distances of folded sums by sums of termwise distances, shows the approximation
-error is monotone, and proves the filter family is asymptotically monotone under a
-log-cardinality bound.
+Distance between cone sums is at most the sum of the termwise distances. The approximation
+error bound `hKBound6 τ a` is monotone in `a` for `0 ≤ τ`. The filter family satisfies
+`AsympMonotone` with parameters `S`, `2 * m`, and `0` when `Real.log (Fintype.card Γ) ≤ S`.
+
+Warning: the namespace component `BlockIndex3` states no block index. The contents are the
+three results above.
 -/
 
 module
@@ -31,7 +34,7 @@ private theorem dist_foldr_le_sum2 {w : ZeroEstimates.Setup2} {ι : Type} (l : L
     simp only [List.map_cons, List.foldr_cons, List.sum_cons]
     exact (MetricCone.dist_box_eq_of_compatible _ _ _ _).trans (add_le_add le_rfl ih)
 
-private theorem dist_finset_box_sum_le_sum_dist6 {w : ZeroEstimates.Setup2} {ι : Type} (s : Finset ι) (u v : ι → w.A.M.F) :
+private theorem dist_finset_box_sum_le_sum_dist {w : ZeroEstimates.Setup2} {ι : Type} (s : Finset ι) (u v : ι → w.A.M.F) :
     dist (coneSum s u) (coneSum s v) ≤ ∑ i ∈ s, dist (u i) (v i) := by
   unfold coneSum
   rw [← Finset.sum_map_toList]
@@ -66,7 +69,7 @@ theorem filterFamily_asymp_monotone {w : ZeroEstimates.Setup2} {Γ Φ : Type} [F
     have b := dist_partitionElement_le_of_prob_ne w.A.toEquivariantModel (Loc.comp hX.1 fun g => prefixRows v i (T g))
       (Loc.comp hX'.1 fun g => prefixRows v i (T g)) (hN i X) (hN i X') h0 h1 hp
     exact b.trans (mul_le_mul_of_nonneg_left (approximationError_mono2 h0 hS) (by norm_num))
-  refine (dist_finset_box_sum_le_sum_dist6 _ _ _).trans ?_
+  refine (dist_finset_box_sum_le_sum_dist _ _ _).trans ?_
   calc ∑ i ∈ Finset.range m, dist (partitionValue w.A.toEquivariantModel fun o => prefixRows v i (T (X o)))
         (partitionValue w.A.toEquivariantModel fun o => prefixRows v i (T (X' o))) ≤ ∑ _i ∈ Finset.range m, 2 * hKBound6 τ S :=
         Finset.sum_le_sum fun i _ => hb i
