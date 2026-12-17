@@ -1,6 +1,7 @@
 /- Reading edition
-Combines relative evaluation cells, cluster relations and polynomial relation avoidance to
-bound the number of rigid integer points by exp(J/a).
+Assumes a step principle, a cell decomposition and a key inequality. From those inputs it
+bounds the number of rigid integer points by exp(J/a). The names hPolynomialBound2 and
+hPowerComparison4 each carry two meanings in this file. Both names stay unchanged.
 -/
 
 import P.ExplicitBounds.T.TowerCountingReductionFramework
@@ -22,7 +23,7 @@ theorem tower_add_one_le (h x : ℕ) : expTower h x + 1 ≤ expTower h (x + 1) :
           rw [pow_succ]; have : 1 ≤ 2 ^ expTower h x := Nat.one_le_two_pow; omega
       _ ≤ 2 ^ expTower h (x + 1) := Nat.pow_le_pow_right two_pos ih
 
-theorem tower_mono2 {h x y : ℕ} (hxy : x ≤ y) : expTower h x ≤ expTower h y := by
+theorem tower_mono {h x y : ℕ} (hxy : x ≤ y) : expTower h x ≤ expTower h y := by
   induction h with
   | zero => exact hxy
   | succ h ih => exact Nat.pow_le_pow_right two_pos ih
@@ -87,7 +88,7 @@ theorem cluster_threshold_le_tower_four {a : ℕ} (ha : 1 ≤ a) :
       expTower 3 (100 * (243 * a ^ 3 + 2 + 1) ^ 2 + 1) :=
     tower_sq_le_shift 1 _
   have hmono : expTower 4 (100 * (243 * a ^ 3 + 2 + 1) ^ 2 + 1) ≤ expTower 4 (10 ^ 7 * a ^ 6) :=
-      tower_mono2 hx1
+      tower_mono hx1
   generalize 100 * (243 * a ^ 3 + 2 + 1) ^ 2 = x at hx2 hPolyBound hsq hmono ⊢
   have hG : x < expTower 1 x := @Nat.lt_two_pow_self x
   have hF : expTower 1 x < expTower 2 x := @Nat.lt_two_pow_self (expTower 1 x)
@@ -181,10 +182,10 @@ theorem rigid_point_count_reduction : RigidPointCountReduction := by
     have h1 : T.card ≤ 1 := Finset.card_le_one.mpr fun x _ y _ => funext fun l => isEmptyElim l
     have hCardLe : (T.card : ℝ) ≤ 1 := by exact_mod_cast h1
     simpa using hCardLe
-  have hOneLeA2 : 1 ≤ a := ha
+  have hAPos : 1 ≤ a := ha
   have hParameterEstimate : (((4 * (2 * a ^ 2) * (relationExponent (243 * a ^ 3 + 2) + 2) ^ (40 * a ^ 2 + 1) + 2) ^
       relationExponent (243 * a ^ 3 + 2) : ℕ) : ℝ) ≤ J :=
-      (Nat.cast_le.mpr (cluster_threshold_le_tower_four hOneLeA2)).trans hBound
+      (Nat.cast_le.mpr (cluster_threshold_le_tower_four hAPos)).trans hBound
   have hParamNe : relationExponent (243 * a ^ 3 + 2) ≠ 0 := by
     have : 1 ≤ relationExponent (243 * a ^ 3 + 2) := Nat.one_le_two_pow
     omega
@@ -193,7 +194,7 @@ theorem rigid_point_count_reduction : RigidPointCountReduction := by
     (Nat.cast_le.mpr ((Nat.le_add_right _ 2).trans (Nat.le_self_pow hParamNe _))).trans hParameterEstimate
   have hK : ((2 * a).factorial : ℝ) * (16 * 2 ^ a * a) * (4 * a) ^ 2 ≤ J := by
     have h' : (((2 * a).factorial * (16 * 2 ^ a * a) * (4 * a) ^ 2 : ℕ) : ℝ) ≤ J :=
-      (Nat.cast_le.mpr (cell_threshold_le_tower_four hOneLeA2)).trans hBound
+      (Nat.cast_le.mpr (cell_threshold_le_tower_four hAPos)).trans hBound
     push_cast at h'
     exact h'
   have hJ1 : (1 : ℝ) ≤ J := by
@@ -261,7 +262,7 @@ theorem rigid_point_count_reduction : RigidPointCountReduction := by
           Nat.mul_le_mul_left _ (by simpa using Finset.card_le_univ (T.image cell))
   have hTR : (T.card : ℝ) ≤ (⌊Real.exp (J / (2 * a ^ 2))⌋₊ : ℝ) ^ card σ * C := by
     exact_mod_cast hTcard
-  exact hTR.trans (pow_mul_le_exp_div hOneLeA2 (by omega) (by omega) hJ1 hK (Nat.cast_nonneg _)
+  exact hTR.trans (pow_mul_le_exp_div hAPos (by omega) (by omega) hJ1 hK (Nat.cast_nonneg _)
     (Nat.floor_le (Real.exp_pos _).le) (Nat.cast_nonneg _) hC')
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2
