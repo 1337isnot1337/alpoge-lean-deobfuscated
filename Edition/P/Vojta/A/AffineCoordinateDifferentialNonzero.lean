@@ -1,6 +1,9 @@
 /- Reading edition
-Embeds the projective line function field into ℚ(X0,X1) and uses the nonzero differential
-of X1/X0 to establish nonvanishing of the affine coordinate differential.
+Under integrality of the projective line and nonemptiness of the first chart, maps its
+function field to ℚ(X0,X1) sending the affine coordinate to X1/X0, and uses the nonzero
+differential of X1/X0 there to prove the affine coordinate differential is nonzero.
+Note: HomogeneousFractionField is the full fraction ring of ℚ[X0,X1], not the
+degree-zero homogeneous fraction field.
 -/
 
 module
