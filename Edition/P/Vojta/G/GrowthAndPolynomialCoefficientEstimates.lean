@@ -1,6 +1,12 @@
 /- Reading edition
-Proves arithmetic bounds for iterated growth functions, estimates absolute coefficient
-sums of integer polynomials and bounds the number of monomials of fixed degree.
+Proves bounds for iterates of a growth function G satisfying Good G. It defines coeffL1Norm9,
+the sum of the absolute values of the coefficients of an integer polynomial, and proves
+estimates for it. It proves bounded_parametricClearedSubstitution, which bounds a
+clearedMonomial relation when the denominator and numerators satisfy Bounded2 bounds. It bounds
+the number of exponent functions of fixed degree. It also proves geometric_sum_growth_bound
+under the hypothesis 1 ≤ g * r. Warning: hDegBound33 is not always a degree bound; in one branch
+it bounds a coefficient sum. Warning: twice_pow_le bounds x ^ y, not a power of two or a doubled
+power.
 -/
 
 module
@@ -12,7 +18,7 @@ public import P.Vojta.S.SpecializationOfClearedAuxiliaryRelations
 namespace ArithmeticCore.V.Vojta.TransferCertificate.MonomialConstruction
 open MvPolynomial ArithmeticCore.V.QuotientClosure ArithmeticCore.V.QuotientClosure.AuxiliaryPolynomials2
 
-section CoordinateBounds2
+section GrowthIterateBounds
 
 variable {G : ℕ → ℕ}
 
@@ -73,7 +79,7 @@ theorem growth_le_step (hG : Good G) {i b x : ℕ} (hx : x ≤ G^[i] b) : G x �
 theorem iterate_le_jump (hG : Good G) {i : ℕ} (hi : i ≤ 99) (b : ℕ) : G^[i] b ≤ jump2 G b :=
   iterate_le_iterate_of_le24 hG (hi.trans (le_growth_iterate hG 99 b)) b
 
-end CoordinateBounds2
+end GrowthIterateBounds
 
 section Norms
 
@@ -97,19 +103,19 @@ theorem coeffL1Norm_add_le3 (P Q : MvPolynomial σ ℤ) :
   rw [h]
   exact Int.natAbs_add_le _ _
 
-theorem coeffL1Norm_neg2 (P : MvPolynomial σ ℤ) : coeffL1Norm9 (-P) = coeffL1Norm9 P := by
+theorem coeffL1Norm_neg (P : MvPolynomial σ ℤ) : coeffL1Norm9 (-P) = coeffL1Norm9 P := by
   simp [coeffL1Norm9, support_neg]
 
 theorem coeff_abs_sum_sub_le2 (P Q : MvPolynomial σ ℤ) :
     coeffL1Norm9 (P - Q) ≤ coeffL1Norm9 P + coeffL1Norm9 Q := by
-  rw [sub_eq_add_neg, ← coeffL1Norm_neg2 Q]
+  rw [sub_eq_add_neg, ← coeffL1Norm_neg Q]
   exact coeffL1Norm_add_le3 P (-Q)
 
-theorem coeffL1Norm_sum_le3 {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
+theorem coeffL1Norm_sum_le {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
     coeffL1Norm9 (∑ i ∈ s, f i) ≤ ∑ i ∈ s, coeffL1Norm9 (f i) :=
   Finset.le_sum_of_subadditive coeffL1Norm9 (by simp [coeffL1Norm9]) coeffL1Norm_add_le3 s f
 
-theorem coeffL1Norm_monomial_le2 (a : σ →₀ ℕ) (c : ℤ) : coeffL1Norm9 (monomial a c) ≤ c.natAbs := by
+theorem coeffL1Norm_monomial_le (a : σ →₀ ℕ) (c : ℤ) : coeffL1Norm9 (monomial a c) ≤ c.natAbs := by
   classical
   rw [coeffL1Norm_eq_sum_of_support_subset support_monomial_subset]
   simp [coeff_monomial]
@@ -118,29 +124,29 @@ theorem coeff_abs_sum_monomial_mul_le (a : σ →₀ ℕ) (c : ℤ) (Q : MvPolyn
     coeffL1Norm9 (monomial a c * Q) ≤ c.natAbs * coeffL1Norm9 Q := by
   conv_lhs => rw [Q.as_sum]
   rw [Finset.mul_sum]
-  refine (coeffL1Norm_sum_le3 _ _).trans ((Finset.sum_le_sum fun b _ => ?_).trans_eq
+  refine (coeffL1Norm_sum_le _ _).trans ((Finset.sum_le_sum fun b _ => ?_).trans_eq
     (Finset.mul_sum _ _ _).symm)
   rw [monomial_mul_monomial, ← Int.natAbs_mul]
-  exact coeffL1Norm_monomial_le2 _ _
+  exact coeffL1Norm_monomial_le _ _
 
 theorem coeffL1Norm_mul_le2 (P Q : MvPolynomial σ ℤ) :
     coeffL1Norm9 (P * Q) ≤ coeffL1Norm9 P * coeffL1Norm9 Q := by
   conv_lhs => rw [P.as_sum]
   rw [Finset.sum_mul]
-  exact (coeffL1Norm_sum_le3 _ _).trans ((Finset.sum_le_sum fun a _ =>
+  exact (coeffL1Norm_sum_le _ _).trans ((Finset.sum_le_sum fun a _ =>
     coeff_abs_sum_monomial_mul_le _ _ _).trans_eq (Finset.sum_mul _ _ _).symm)
 
-theorem coeffL1Norm_rename_le3 (f : σ → τ) (P : MvPolynomial σ ℤ) :
+theorem coeffL1Norm_rename_le (f : σ → τ) (P : MvPolynomial σ ℤ) :
     coeffL1Norm9 (rename f P) ≤ coeffL1Norm9 P := by
   conv_lhs => rw [P.as_sum]
   rw [map_sum]
-  refine (coeffL1Norm_sum_le3 _ _).trans (Finset.sum_le_sum fun a _ => ?_)
+  refine (coeffL1Norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ => ?_)
   rw [rename_monomial]
-  exact coeffL1Norm_monomial_le2 _ _
+  exact coeffL1Norm_monomial_le _ _
 
 theorem coeffL1Norm_X_pow_le_one (i : σ) (m : ℕ) : coeffL1Norm9 (X i ^ m : MvPolynomial σ ℤ) ≤ 1 := by
   rw [X_pow_eq_monomial]
-  exact coeffL1Norm_monomial_le2 _ _
+  exact coeffL1Norm_monomial_le _ _
 
 theorem coeffL1Norm_X_le_one (i : σ) : coeffL1Norm9 (X i : MvPolynomial σ ℤ) ≤ 1 := by
   simpa using coeffL1Norm_X_pow_le_one i 1
@@ -153,7 +159,7 @@ variable {γ α β σ μ : Type}
 
 theorem bounded_parametricClearedSubstitution (den : MvPolynomial (γ ⊕ α) ℤ) (num : β → MvPolynomial (γ ⊕ α) ℤ)
     (e : σ → α) (u : α) {a E κ g : ℕ} (mon : μ → σ →₀ ℕ) (hg : 1 ≤ g) (hAELeG : a + E ≤ g)
-    (hκ : κ ≤ g) (hMonDeg3 : ∀ i, (mon i).degree = κ) (hden : Bounded2 g den)
+    (hκ : κ ≤ g) (hMonDeg : ∀ i, (mon i).degree = κ) (hden : Bounded2 g den)
     (hnum : ∀ l, Bounded2 g (num l)) (q : β ⊕ Bool ⊕ μ × μ) :
     Bounded2 (g + 1) (clearedMonomial den num e u a E mon q) := by
   have hPowSucc : 2 ^ (g + 1) = 2 * 2 ^ g := by ring
@@ -165,7 +171,7 @@ theorem bounded_parametricClearedSubstitution (den : MvPolynomial (γ ⊕ α) �
   have hrd : ∀ P : MvPolynomial (γ ⊕ α) ℤ, Bounded2 g P →
       (rename (Sum.map id (Sum.inl ∘ Sum.inl) : γ ⊕ α → γ ⊕ AuxiliaryRelationVar α β μ) P).totalDegree ≤ g ∧
       coeffL1Norm9 (rename (Sum.map id (Sum.inl ∘ Sum.inl) : γ ⊕ α → γ ⊕ AuxiliaryRelationVar α β μ) P) ≤ 2 ^ g :=
-    fun P hP => ⟨(totalDegree_rename_le _ _).trans hP.1, (coeffL1Norm_rename_le3 _ _).trans hP.2⟩
+    fun P hP => ⟨(totalDegree_rename_le _ _).trans hP.1, (coeffL1Norm_rename_le _ _).trans hP.2⟩
   obtain ⟨d1, n1⟩ := hrd den hden
   have hX : ∀ v : γ ⊕ AuxiliaryRelationVar α β μ, (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ).totalDegree = 1 ∧
       coeffL1Norm9 (X v : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ) ≤ 1 := fun v => ⟨hXDegree v, hXCoeff v⟩
@@ -215,8 +221,8 @@ theorem bounded_parametricClearedSubstitution (den : MvPolynomial (γ ⊕ α) �
     have hMonoDegree : monomialPoly.totalDegree ≤ κ := by
       refine (totalDegree_rename_le _ _).trans ?_
       rw [totalDegree_monomial _ one_ne_zero]
-      exact (hMonDeg3 i).le
-    have nm : coeffL1Norm9 monomialPoly ≤ 1 := (coeffL1Norm_rename_le3 _ _).trans (coeffL1Norm_monomial_le2 _ _)
+      exact (hMonDeg i).le
+    have nm : coeffL1Norm9 monomialPoly ≤ 1 := (coeffL1Norm_rename_le _ _).trans (coeffL1Norm_monomial_le _ _)
     set x₁ : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ := X (.inr (.inr (.inr (.inr (b, i, true)))))
     set x₂ : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ := X (.inr (.inr (.inr (.inl b))))
     set x₃ : MvPolynomial (γ ⊕ AuxiliaryRelationVar α β μ) ℤ := X (.inr (.inr (.inl 3)))
