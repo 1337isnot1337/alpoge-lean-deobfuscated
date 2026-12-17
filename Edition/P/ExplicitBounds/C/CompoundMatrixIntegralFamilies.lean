@@ -111,10 +111,10 @@ theorem wedge_unipotent_invariant {x g : Fin n → Fin n → K}
     rw [Matrix.det_of_isUpperTriangular]
     · refine Finset.prod_eq_one fun i _ => ?_
       simp [U, ht (Fin.castLE hk i) (Fin.castLE hk i) le_rfl]
-    · intro i b hBLeI
+    · intro i b hBLtI
       have hCastBLeCastI : Fin.castLE hk b ≤ Fin.castLE hk i := Fin.le_iff_val_le_val.mpr (by
-        simp only [Fin.val_castLE]; exact (Fin.lt_def.mp hBLeI).le)
-      have hNonzero : i ≠ b := fun h => by subst h; exact lt_irrefl _ hBLeI
+        simp only [Fin.val_castLE]; exact (Fin.lt_def.mp hBLtI).le)
+      have hNonzero : i ≠ b := fun h => by subst h; exact lt_irrefl _ hBLtI
       simp [U, ht _ _ hCastBLeCastI, hNonzero]
   have hsum : ∀ (b : Fin k) (r : Fin n), ∑ i : Fin n, t (Fin.castLE hk b) i * x i r =
       ∑ i : Fin k, t (Fin.castLE hk b) (Fin.castLE hk i) * x (Fin.castLE hk i) r := by
