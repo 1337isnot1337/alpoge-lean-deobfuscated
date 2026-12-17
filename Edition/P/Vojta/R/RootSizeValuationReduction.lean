@@ -1,7 +1,12 @@
 /- Reading edition
-Develops closure of algebraic size under inverses and signed power products, valuation
-factorization of root products and a power relation lemma, then proves the root size
-reduction statement.
+Assumes the inputs bundled in `TranscendentalExtensionReduction`, including arithmetic size
+bounds, quotient closure, an algebraic root size bound, a factorization of `f`, a dual
+derivation, and a logarithmic derivative bound for `D`. Proves monotonicity and closure
+properties for `AlgOfSize2`, a signed power product bound, a valuation factorization for
+products of differences, and `eq_one_of_pow_relation`. Then proves `root_size_statement_holds`.
+Warning: `hProductSqBound` binds a product bound in one proof and a product-rewriting equality
+with no bound in another. Warning: `hValNe` binds an equality of valuations, despite its name,
+and `ha0` binds `a ≠ 0`.
 -/
 
 module
@@ -88,7 +93,7 @@ theorem mem_of_mem_bind_replicate {K : Type} {R : Finset K} {e : K → ℕ} {β 
   rw [Multiset.eq_of_mem_replicate hβ]
   exact hγ
 
-theorem alg_of_size_mul_zpow_prod (hG : Good G) (sizeIndep : Size2.QuotientClosure G) {i : ℕ} (hi : 3 ≤ i) (a : E.K) (w : E.K → E.K)
+theorem alg_of_size_mul_zpow_prod (hG : Good G) (quotientClosure : Size2.QuotientClosure G) {i : ℕ} (hi : 3 ≤ i) (a : E.K) (w : E.K → E.K)
     (R : Finset E.K) (n : E.K → ℤ) (ha : AlgOfSize2 (G^[i] g) E.y a) (h1 : AlgOfSize2 (G^[i] g) E.y 1)
     (hw : ∀ β ∈ R, AlgOfSize2 (G^[i] g) E.y (w β) ∧ w β ≠ 0) (hR : R.card ≤ G g)
     (hn : ∀ β ∈ R, (n β).natAbs ≤ G g) :
@@ -125,7 +130,7 @@ theorem alg_of_size_mul_zpow_prod (hG : Good G) (sizeIndep : Size2.QuotientClosu
     refine Finset.prod_congr rfl fun β hβ => ?_
     simp [W, hβ]
   rw [Function.iterate_succ_apply']
-  refine (sizeIndep E (G^[i] g) (Option E.K)).1 W _ hW ⟨_, _, hnum, hden, ?_, ?_⟩
+  refine (quotientClosure E (G^[i] g) (Option E.K)).1 W _ hW ⟨_, _, hnum, hden, ?_, ?_⟩
   · rw [hAevalProd]
     exact hProdNe
   · rw [hAevalProd, map_mul, hAevalProd, aeval_X]
@@ -176,18 +181,18 @@ theorem eq_one_of_pow_relation {Γ : Type*} [CommGroupWithZero Γ] {y δ : Γ} {
 theorem pow_ne_valuation_of_no_small_value (hG : Good G) (hA : Size2.ArithmeticSizeBounds G) (hRoot : AlgebraicRootSizeBound G) [IsAlgClosed E.K]
     (O : ValuationSubring E.K) (K₀ : IntermediateField ℚ E.K) [IsAlgClosed K₀] (hτ : card E.τ ≤ g)
     (h0 : AlgOfSize2 (G^[1] g) E.y 0) (h1 : AlgOfSize2 (G^[1] g) E.y 1) {f : E.K} (hfK : f ∈ K₀)
-    (hAlg17 : AlgOfSize2 (G^[4] g) E.y f) {δ : O.ValueGroup}
-    (hnone : ∀ z ∈ K₀, AlgOfSize2 (G^[7] g) E.y z → O.valuation z ≠ δ) (k : ℕ) (hk : 0 < k) (hkLe19 : k ≤ G^[2] g) :
+    (hAlg : AlgOfSize2 (G^[4] g) E.y f) {δ : O.ValueGroup}
+    (hnone : ∀ z ∈ K₀, AlgOfSize2 (G^[7] g) E.y z → O.valuation z ≠ δ) (k : ℕ) (hk : 0 < k) (hkLe : k ≤ G^[2] g) :
     δ ^ k ≠ O.valuation f ∧ δ ^ k ≠ (O.valuation f)⁻¹ := by
   obtain ⟨r, hr⟩ := IsAlgClosed.exists_pow_nat_eq (⟨f, hfK⟩ : K₀) hk
   have hr' : (r : E.K) ^ k = f := by simpa using congrArg (fun t : K₀ => (t : E.K)) hr
-  have hNegF : AlgOfSize2 (G^[5] g) E.y (-f) := algOfSize_neg hA hAlg17
+  have hNegF : AlgOfSize2 (G^[5] g) E.y (-f) := algOfSize_neg hA hAlg
   have hrs : AlgOfSize2 (G^[6] g) E.y (r : E.K) := by
     rw [Function.iterate_succ_apply']
     refine hRoot E (G^[5] g) (Polynomial.X ^ k - Polynomial.C f) r ?_ (Polynomial.X_pow_sub_C_ne_zero hk f) ?_ ?_ ?_
     · exact hτ.trans (hG.le_growth_iterate 5 g)
     · rw [Polynomial.natDegree_X_pow_sub_C]
-      exact hkLe19.trans (hG.iterate_growth_le_tower (by norm_num) le_rfl)
+      exact hkLe.trans (hG.iterate_growth_le_tower (by norm_num) le_rfl)
     · intro j
       rw [Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_C]
       split_ifs with hjk hj0 hj0
@@ -211,9 +216,9 @@ end TranscendentalDerivationExtension
 open TranscendentalDerivationExtension
 
 theorem root_size_statement_holds : TranscendentalExtensionReduction := by
-  intro dual G G' hL hEstimates hAlgCard hRoot factor E _ O g γ _ c hc hTraceHeight strict D hD
+  intro dual G G' hL hEstimates hAlgCard hRoot factor E _ O g γ _ c hc hNotAlgebraic strict D hD
   classical
-  obtain ⟨hA, sizeIndep, -⟩ := hEstimates
+  obtain ⟨hA, quotientClosure, -⟩ := hEstimates
   have hG : Good G := hL.1
   let K₀ : IntermediateField ℚ E.K := relativeAlgebraicClosure2 (gen (c ∘ some))
   have : IsAlgClosed K₀ := is_alg_closed_relative_closure _
@@ -223,8 +228,8 @@ theorem root_size_statement_holds : TranscendentalExtensionReduction := by
     simpa using (hA E g (c none) (c none) hxs hxs).2.2.2.2.2 0 (by simp)
   have h1 : AlgOfSize2 (G^[1] g) E.y 1 := by
     simpa using (hA E g (c none) (c none) hxs hxs).2.2.2.2.2 1 (by simpa using Nat.one_le_two_pow)
-  have hxK : c none ∉ K₀ := fun h => hTraceHeight (mem_relative_algebraic_closure_iff.1 h)
-  obtain ⟨derivD, hShiftOne, hDualSpec3⟩ := exists_derivation_of_transcendental dual K₀ fun h => hxK (mem_of_isAlgebraic_of_isAlgClosed K₀ h)
+  have hxK : c none ∉ K₀ := fun h => hNotAlgebraic (mem_relative_algebraic_closure_iff.1 h)
+  obtain ⟨derivD, hDerivDVanishes, hDualSpec3⟩ := exists_derivation_of_transcendental dual K₀ fun h => hxK (mem_of_isAlgebraic_of_isAlgClosed K₀ h)
   have hxa : ∀ a ∈ K₀, c none - a ≠ 0 := fun a ha h => hxK (sub_eq_zero.1 h ▸ ha)
   have hfin : {z | z ∈ K₀ ∧ AlgOfSize2 (G^[1] g) E.y z}.Finite :=
     (hAlgCard E (G g) (hτ.trans (hG.le_growth_iterate 1 g))).1.subset fun z hz => hz.2
@@ -242,7 +247,7 @@ theorem root_size_statement_holds : TranscendentalExtensionReduction := by
       exact ⟨1, one_mem _, algOfSize_iterate_mono2 hG h1 (by norm_num), one_ne_zero, Or.inr ⟨rfl, hex⟩⟩
   obtain ⟨D', hDExt, hDSpec⟩ : ∃ D' : Derivation ℚ E.K E.K, (∀ z ∈ K₀, D' z = D z) ∧
       D' (c none) = D a₀ + (c none - a₀) * (D b / b) :=
-    ⟨D + (D a₀ + (c none - a₀) * (D b / b) - D (c none)) • derivD, fun z hz => by simp [hShiftOne z hz],
+    ⟨D + (D a₀ + (c none - a₀) * (D b / b) - D (c none)) • derivD, fun z hz => by simp [hDerivDVanishes z hz],
       by simp [hDualSpec3]⟩
   rw [← hDExt a₀ haZeroMemBase, ← hDExt b hbMemK] at hDSpec
   have hShiftSmall : ∀ z ∈ K₀, AlgOfSize2 (G^[9] g) E.y z → LogDerivBounded O strict D' z := by
@@ -250,17 +255,17 @@ theorem root_size_statement_holds : TranscendentalExtensionReduction := by
     unfold LogDerivBounded
     rw [hDExt z hz]
     exact hD z (mem_relative_algebraic_closure_iff.1 hz) (algOfSize_mono14 (hL.le le_rfl (by norm_num)) hzs)
-  refine ⟨D', fun z hz => hDExt z (le_relative_algebraic_closure _ hz), fun f hf hAlg17 => ?_⟩
-  by_cases hfZero12 : f = 0
-  · subst hfZero12
+  refine ⟨D', fun z hz => hDExt z (le_relative_algebraic_closure _ hz), fun f hf hAlg => ?_⟩
+  by_cases hfZero : f = 0
+  · subst hfZero
     simp [LogDerivBounded]
-  obtain ⟨a, R, n, hfac, hFactorBounds, hFactorProp, haK, hRK⟩ := factor E g γ c f hc hf hfZero12 hAlg17
+  obtain ⟨a, R, n, hfac, hFactorBounds, hFactorProp, haK, hRK⟩ := factor E g γ c f hc hf hfZero hAlg
   have haMemBase : a ∈ K₀ := mem_relative_algebraic_closure_iff.2 haK
   have hRootsMemBase : ∀ β ∈ R, β ∈ K₀ := fun β hβ => mem_relative_algebraic_closure_iff.2 (hRK β hβ).1
   have hn : ∀ β ∈ R, (n β).natAbs ≤ G g := fun β hβ => (hRK β hβ).2
   have ha0 : a ≠ 0 := by
     rintro rfl
-    exact hfZero12 (by rw [hfac, zero_mul])
+    exact hfZero (by rw [hfac, zero_mul])
   have hSubAlgBound : ∀ β ∈ R, AlgOfSize2 (G^[3] g) E.y (a₀ - β) := fun β hβ => algOfSize_sub hG hA haZeroSpec (hFactorBounds.2 β hβ)
   let P : Multiset E.K := R.val.bind fun β => Multiset.replicate (n β).toNat β
   let Q : Multiset E.K := R.val.bind fun β => Multiset.replicate (-n β).toNat β
@@ -296,7 +301,7 @@ theorem root_size_statement_holds : TranscendentalExtensionReduction := by
   have hAlgEight : AlgOfSize2 (G^[8] g) E.y
       (a * (P.map (comparisonFactor O (c none) a₀ b)).prod / (Q.map (comparisonFactor O (c none) a₀ b)).prod) := by
     rw [hProductSqBound]
-    refine alg_of_size_mul_zpow_prod hG sizeIndep (i := 7) (by norm_num) a _ R n (algOfSize_iterate_mono2 (i := 1) hG hFactorProp (by norm_num))
+    refine alg_of_size_mul_zpow_prod hG quotientClosure (i := 7) (by norm_num) a _ R n (algOfSize_iterate_mono2 (i := 1) hG hFactorProp (by norm_num))
       (algOfSize_iterate_mono2 hG h1 (by norm_num)) (fun β hβ => ⟨?_, comparison_factor_ne_zero hbNe β⟩) hFactorBounds.1 hn
     unfold comparisonFactor
     split_ifs
@@ -328,14 +333,14 @@ theorem root_size_statement_holds : TranscendentalExtensionReduction := by
       have hAlgFour : AlgOfSize2 (G^[4] g) E.y
           (a * (P.map (comparisonFactor O (c none) a₀ 1)).prod / (Q.map (comparisonFactor O (c none) a₀ 1)).prod) := by
         rw [hProductSqBound]
-        refine alg_of_size_mul_zpow_prod hG sizeIndep (i := 3) le_rfl a _ R n (algOfSize_iterate_mono2 (i := 1) hG hFactorProp (by norm_num))
+        refine alg_of_size_mul_zpow_prod hG quotientClosure (i := 3) le_rfl a _ R n (algOfSize_iterate_mono2 (i := 1) hG hFactorProp (by norm_num))
           (algOfSize_iterate_mono2 hG h1 (by norm_num)) (fun β hβ => ⟨?_, comparison_factor_ne_zero one_ne_zero β⟩) hFactorBounds.1 hn
         unfold comparisonFactor
         split_ifs
         · exact hSubAlgBound β hβ
         · exact algOfSize_iterate_mono2 hG h1 (by norm_num)
       refine eq_one_of_pow_relation (B := G^[2] g) hValNe2 (hm₁.trans hCardP) (hm₂.trans hCardQ) ?_
-        fun k hk hkLe19 => pow_ne_valuation_of_no_small_value hG hA hRoot O K₀ hτ h0 h1 hQuotientMem hAlgFour hnone k hk hkLe19
+        fun k hk hkLe => pow_ne_valuation_of_no_small_value hG hA hRoot O K₀ hτ h0 h1 hQuotientMem hAlgFour hnone k hk hkLe
       rw [map_div₀, map_mul, hn₁, hn₂, div_eq_one_iff_eq (mul_ne_zero hValQNe (pow_ne_zero _ hValNe2))] at hv1
       rw [map_div₀, map_mul, div_mul_eq_mul_div, div_eq_iff hValQNe, mul_assoc, hv1, mul_comm]
 
