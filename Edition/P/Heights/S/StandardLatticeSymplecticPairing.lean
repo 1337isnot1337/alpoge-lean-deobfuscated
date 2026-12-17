@@ -1,7 +1,13 @@
 /- Reading edition
 Shows that the standard lattice has integral symplectic pairings, that vectors with
 nonzero multiples in the lattice have rational coordinates, and that the pairing is
-nondegenerate.
+nondegenerate. The main theorem then assembles the canonical height bound for an
+induced homomorphism from period, model, theta, and comparison inputs. Warning:
+`int` is integrality of the pairing and `embed2` is the rational coordinates result;
+the namespace name `WittMultiIndex` has no Witt vector content;
+`degree_le_of_bounded_shear` is that main height bound, not a degree bound;
+`MainStatement2` and `canonicalHeight3` are shared names whose suffixes carry no
+meaning.
 -/
 
 import P.Heights.C.CanonicalHeightReductionStatements
@@ -63,7 +69,7 @@ theorem CanonicalHeights2.P.degree_le_of_bounded_shear (period_matrices_of_integ
     ⟨(QuotientAddGroup.eq_zero_iff b).1 ((ind N hN l 0 b ((hBase.ker.1 l).2 m) q).symm.trans (by rw [map_zero, map_zero])), q⟩
   obtain ⟨H', hHNewSpec, hHPrimeAux, hs', v'⟩ := theta_data_of_period_lattice_map _ _ s.Λ s.W N s.hFinMod.sg hb
   have hz : ∀ z w, (star w ⬝ᵥ H *ᵥ z).im = sym (E.symm z) (E.symm w) := fun z w => by rw [← hs, hInvApply, hInvApply, hermitianForm]
-  obtain ⟨Ω, N', n, sg, dt, n0, hAdjointPairs, hkAddTwo, h2⟩ := period_matrices_of_integral_pairing _ s.Λ ((16 * C + 1) • H - H') hBase.localShiftPoint (posDef_succ_smul_sub_of_form_le (16 * C) (hThetaSpec.scaled_adjoint_product_nonneg hBase.localShiftPoint fun e => ne 0 (congrFun e 0)).1 (fun z q =>
+  obtain ⟨Ω, N', n, sg, dt, n0, hLatticeMemTransfer, hKernelMemTransfer, h2⟩ := period_matrices_of_integral_pairing _ s.Λ ((16 * C + 1) • H - H') hBase.localShiftPoint (posDef_succ_smul_sub_of_form_le (16 * C) (hThetaSpec.scaled_adjoint_product_nonneg hBase.localShiftPoint fun e => ne 0 (congrFun e 0)).1 (fun z q =>
       E.symm.map_eq_zero_iff.1 (eq_zero_of_sym_eq_zero fun b => by rw [← E.symm_apply_apply b, ← hz, q, dotProduct_zero, Complex.zero_im])) hHPrimeAux.hHerm2 fun z => by
       obtain ⟨b, r⟩ := hSurjective s.hFinMod.sg (N *ᵥ z)
       obtain ⟨b', r'⟩ := hSurjective s.hFinMod.sg (N *ᵥ (Complex.I • z))
@@ -87,15 +93,15 @@ theorem CanonicalHeights2.P.degree_le_of_bounded_shear (period_matrices_of_integ
     ⟨AddMonoidHom.mk' (fun a => s.j (E.symm (N' *ᵥ remaining_condition Ω a))) fun a b => by rw [← hEquiv, map_add, mulVec_add, map_add, map_add], fun _ => rfl⟩
   have hjZeroIff : ∀ a, j a = 0 ↔ N' *ᵥ remaining_condition Ω a ∈ s.Λ := fun a => by rw [hj, ← s.emb.inducedMap.1, hInvApply]
   obtain ⟨U, t, w, N₀, ex, d₀, h₀⟩ := s.emb.tr.exp
-  obtain ⟨M, _, X, π, e, -⟩ := exists_model_with_given_periods K (mollify A) s.e s.ε _ Ω j s.hFinMod.ex ⟨s.emb.tr.dim, sg, ⟨fun a h => hAdjointPairs a ((hjZeroIff a).1 h), n, n0, fun l h => (hjZeroIff _).2 (hkAddTwo l h)⟩,
+  obtain ⟨M, _, X, π, e, -⟩ := exists_model_with_given_periods K (mollify A) s.e s.ε _ Ω j s.hFinMod.ex ⟨s.emb.tr.dim, sg, ⟨fun a h => hLatticeMemTransfer a ((hjZeroIff a).1 h), n, n0, fun l h => (hjZeroIff _).2 (hKernelMemTransfer l h)⟩,
     U, t, w, N₀ * N', ex, (det_mul N₀ N').trans_ne (mul_ne_zero d₀ dt), fun a => by rw [hj, h₀, hInvApply, mulVec_mulVec]⟩
   obtain ⟨-, T', _, x', τ', ρ', p'⟩ := periodPoints2 _ s.e Ω X.c s.ε X.θ (e ▸ X.hFinMod)
   have hMulVecInv : ∀ z, N' *ᵥ (N'⁻¹ *ᵥ z) = z := fun z => by rw [mulVec_mulVec, mul_nonsing_inv _ dt.isUnit, one_mulVec]
-  obtain ⟨H₂, hH2Spec, hAlgAux2, hs₂, v₂⟩ := theta_data_of_period_lattice_map _ _ s.Λ Ω N'⁻¹ sg fun l m => (hSurjective sg _).imp fun b q => ⟨hAdjointPairs b (by rwa [q, hMulVecInv]), q⟩
+  obtain ⟨H₂, hH2Spec, hAlgAux2, hs₂, v₂⟩ := theta_data_of_period_lattice_map _ _ s.Λ Ω N'⁻¹ sg fun l m => (hSurjective sg _).imp fun b q => ⟨hLatticeMemTransfer b (by rwa [q, hMulVecInv]), q⟩
   have al := alg _ _ s.e s.Λ s.u hBase _ _ H H₂ ϑ hH2Spec s.y hThetaSpec hAlgAux2 (fun z => ⟨ne z, hThetaProp sg v₂ z⟩) val inj fun z i i0 q => by
     obtain ⟨b, r⟩ := hSurjective sg (N'⁻¹ *ᵥ z)
     obtain ⟨κ, -, k⟩ := v₂ z b r
-    obtain ⟨a, rfl⟩ := embed2 (b := b) i0 (hAdjointPairs _ (by rwa [← hEquiv, map_nsmul, hEquiv, r, mulVec_smul, hMulVecInv]))
+    obtain ⟨a, rfl⟩ := embed2 (b := b) i0 (hLatticeMemTransfer _ (by rwa [← hEquiv, map_nsmul, hEquiv, r, mulVec_smul, hMulVecInv]))
     obtain ⟨c', k'⟩ := p'.val _ _ (p'.tor a)
     exact ⟨κ * c', x' (τ' a), by rw [k, k', smul_smul]⟩
   choose z hz' using hBase.jet_block_map_eq_top

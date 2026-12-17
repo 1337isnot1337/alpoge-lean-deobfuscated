@@ -1,7 +1,8 @@
 /- Reading edition
 Shows that log ratio definable functions are closed under reindexing, logarithms of
-ratios, zero, sums, negation, rational scalar multiples, maxima and infima over small
-families, assembling the log ratio rules.
+ratios, zero, sums, differences, negation, rational scalar multiples, maxima, minima and
+infima over admissible index families, assembling the log ratio rules. `IsAdmissible8` is a
+plain archive name for admissibility of the index family. The suffix carries no meaning.
 -/
 
 import P.Vojta.L.LogRatioDefinability
@@ -51,12 +52,12 @@ theorem logRatio_rational_const_mul (hm : RatioClosureRules) {f : ∀ π, Valued
   refine logRatio_of_log (n := fun π => n π * (m π + 1) - 1) (hn.mul (t.add (.const 1))).sub2
     (hm.mul (hm.pow hg hShiftChain.nat_ceil) (hm.pow (hm.inv hg) hShiftChain.neg2.nat_ceil))
     (fun π τ => mul_pos (pow_pos (p π τ) _) (pow_pos (inv_pos.2 (p π τ)) _)) fun π τ => ?_
-  obtain ⟨hiSpec, a, ha⟩ := hi π
+  obtain ⟨hNNeZero, a, ha⟩ := hi π
   have hk : (⌈(n π : ℝ) * c π⌉₊ : ℝ) - (⌈-((n π : ℝ) * c π)⌉₊ : ℝ) = (n π : ℝ) * c π := by
     rw [ha, ← Int.cast_neg, Nat.ceil_intCast, Nat.ceil_intCast]
     exact_mod_cast Int.toNat_sub_toNat_neg a
   have hN : ((n π * (m π + 1) - 1 : ℕ) : ℝ) + 1 = (n π : ℝ) * ((m π : ℝ) + 1) := by
-    have : 1 ≤ n π * (m π + 1) := Nat.one_le_iff_ne_zero.2 (mul_ne_zero hiSpec (Nat.succ_ne_zero _))
+    have : 1 ≤ n π * (m π + 1) := Nat.one_le_iff_ne_zero.2 (mul_ne_zero hNNeZero (Nat.succ_ne_zero _))
     rw [← Nat.cast_add_one, Nat.sub_add_cancel this]
     push_cast
     ring

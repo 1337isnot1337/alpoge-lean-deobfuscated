@@ -121,8 +121,8 @@ theorem exists_growth_params (T : AuxiliaryInputs) (hK : Compactness2) (localCov
     | inl p => cases hs
     | inr o' => cases hs; exact hL _ hsL
   · rintro x ⟨h1, h2⟩
-    obtain ⟨i, hi, hiMem⟩ := hN x
-    obtain ⟨s, hd, hs, hsProp⟩ := hDecodeSpec i x hiMem
+    obtain ⟨i, hi, hiNoSolution⟩ := hN x
+    obtain ⟨s, hd, hs, hsProp⟩ := hDecodeSpec i x hiNoSolution
     have hsL : s ∈ L := List.mem_filter.2
       ⟨List.mem_filterMap.2 ⟨i, List.mem_range.2 (Nat.lt_succ_of_le hi), hd⟩, decide_eq_true hs⟩
     cases s with

@@ -1,7 +1,8 @@
 /- Reading edition
-Proves nonnegativity of profile weights, regroups weighted sums by level, and shows how
-raising exponents from e to e′ changes the stage degree bound while keeping explicit upper
-bounds.
+Proves a telescoping exponential sum, bounds the logarithmic cutoff, and proves
+nonnegativity and an upper bound for profile weights. Regroups weighted sums by level.
+Shows how raising exponents from e to e′ changes the stage degree bound, with explicit
+nonnegativity and upper bounds.
 -/
 
 module
@@ -101,8 +102,8 @@ theorem sum_shifted_wt_eq_sum_coordWeight (η : ℝ) (m : ℕ) {Λ : Type} [Fint
 end StageEnergyBounds
 
 theorem stageDegree_shift_identity_and_bounds {h η : ℝ} {m : ℕ} {Λ : Type} [Fintype Λ] {f : Λ → ℤ → ℕ} {e e' : ℕ → ℕ} {E Θ : ℝ}
-    (hh : 0 ≤ h) (hη : 0 < η) (hEtaLe : η ≤ 1 / 100) (hAdmissible22 : UnitIntervalModel η f) (hf : ∀ ℓ k, f ℓ k ≤ m)
-    (hee : ∀ s ≤ m, e s ≤ e' s) (hOneLeE4 : ∀ s ≤ m, (e' s : ℝ) ≤ Θ) (hENonneg : 0 ≤ E) (hE : E ≤ Θ) (hΘ : 1 ≤ Θ)
+    (hh : 0 ≤ h) (hη : 0 < η) (hEtaLe : η ≤ 1 / 100) (hUnitInterval : UnitIntervalModel η f) (hf : ∀ ℓ k, f ℓ k ≤ m)
+    (hee : ∀ s ≤ m, e s ≤ e' s) (hEprimeLeTheta : ∀ s ≤ m, (e' s : ℝ) ≤ Θ) (hENonneg : 0 ≤ E) (hE : E ≤ Θ) (hΘ : 1 ≤ Θ)
     (hmLeTheta : (m : ℝ) ≤ Θ) :
     stageDegreeBound2 h η m f e E + h * Real.log 2 * ∑ s ∈ Finset.range (m + 1), shiftedWeightSum η m f s * ((e' s : ℝ) - e s) =
       stageDegreeBound2 h η m f e' E ∧
@@ -143,7 +144,7 @@ theorem stageDegree_shift_identity_and_bounds {h η : ℝ} {m : ℕ} {Λ : Type}
       intro α
       have hα : (α.2 : ℕ) ≤ m := Nat.lt_succ_iff.mp α.2.isLt
       have h1 : WeightSystem.wt (shiftedWeightSystem m f α) η m 0 (topScaleIndex η) * (e' α.2 : ℝ) ≤ Θ * Θ :=
-        mul_le_mul ((hw1 α).trans hmLeTheta) (hOneLeE4 _ hα) (Nat.cast_nonneg _) (by linarith)
+        mul_le_mul ((hw1 α).trans hmLeTheta) (hEprimeLeTheta _ hα) (Nat.cast_nonneg _) (by linarith)
       have h2 : 0 ≤ WeightSystem.wt (shiftedWeightSystem m f α) η m 0 (topScaleIndex η) * (e' α.2 : ℝ) :=
         mul_nonneg (hw α) (Nat.cast_nonneg _)
       nlinarith

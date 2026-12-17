@@ -1,6 +1,8 @@
 /- Reading edition
 Shows that pairing a configuration against its coordinatewise ladder is at most the
 pairing against the combined ladder plus a small inverse power correction.
+Warning: `hExpEqPow2` carries two meanings here. One is a stability hypothesis.
+The other is the upper ray bound. Neither is an exponential equality.
 -/
 
 module

@@ -1,6 +1,7 @@
 /- Reading edition
 Establishes monotonicity of regular form bounds, compares archimedean squared norms under
 field maps and specifies divisibility and growth conditions for auxiliary even integers.
+Warning: `hundred_le_lam` is an Ackermann bound comparison with no hundred and no lambda. `FrobeniusData` packages auxiliary even integers; no Frobenius appears. `hStepAux5` is the hypothesis that the dimension is nonzero.
 -/
 
 import P.Heights.C.CanonicalHeightReductionStatements
@@ -17,10 +18,10 @@ theorem mono {m : ImportedTopFormModel L K g} {H H' : ℝ} (l : H ≤ H') (h : f
   obtain ⟨L₁, _, _, b, h⟩ := h
   exact ⟨L₁, inferInstance, inferInstance, b, fun L' K' _ _ _ _ _ c e => (h L' K' c e).imp fun _ p => ⟨p.1, p.2.1, p.2.2.trans l⟩⟩
 theorem coe_coeff_ne_zero (m : ImportedTopFormModel L K g) : (m.coeff : K) ≠ 0 := fun e => m.coeff_ne_zero (Subtype.ext e)
-theorem mapped_coords_and_arch_sq_norm (al : ModelNormCompat) (selectedCoordinates : CompositumDescent) (h : IsScalarExtensionCompositum a ψ) (m : ImportedTopFormModel L K g) : IsFiniteTranscendenceBasis2 AlgebraicNumbers3 (fun j => ψ (m.coord j)) ∧
+theorem mapped_coords_and_arch_sq_norm (al : ModelNormCompat) (hCompositumDescent : CompositumDescent) (h : IsScalarExtensionCompositum a ψ) (m : ImportedTopFormModel L K g) : IsFiniteTranscendenceBasis2 AlgebraicNumbers3 (fun j => ψ (m.coord j)) ∧
     ∀ σ : AlgebraicNumbers3 →+* ℂ, archimedeanFormNorm σ (ψ m.coeff) (fun j => ψ (m.coord j)) = m.archSqNorm2 (σ.comp a) :=
   have p := (al L K g).1 m
-  have q := selectedCoordinates L K F a ψ h g (m.coeff : K) fun j => (m.coord j : K)
+  have q := hCompositumDescent L K F a ψ h g (m.coeff : K) fun j => (m.coord j : K)
   ⟨q.1.1 p.1, fun σ => (q.2 p.1 (coe_coeff_ne_zero m) σ).trans (p.2 _)⟩
 theorem hundred_le_lam {g C : ℕ} (hStepAux5 : g ≠ 0) (h : C + 1 ≤ ack 28 (g + 5)) : C + 1 ≤ ack 31 g := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hStepAux5

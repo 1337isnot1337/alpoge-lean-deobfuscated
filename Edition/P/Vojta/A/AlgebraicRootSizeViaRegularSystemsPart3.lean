@@ -79,7 +79,7 @@ private theorem regular_system_of_simple_root {K : Type} [Field K] [CharZero K] 
     (hpy : ∀ t, pt (Sum.inl t) = y t) (hpq : ∀ k, pt (Sum.inr (Sum.inl k)) = Q.coeff k)
     (hpx : pt (Sum.inr (Sum.inr ())) = x) (hDegLt17 : Q.natDegree < g + 1) (hQ : Q.eval x = 0)
     (hQ' : (Polynomial.derivative Q).eval x ≠ 0)
-    (hSizePos2 : ∀ k : Fin (g + 1), aeval (fun o : Option τ => o.elim (Q.coeff k) y) (R k) = 0)
+    (hCoeffEqZero : ∀ k : Fin (g + 1), aeval (fun o : Option τ => o.elim (Q.coeff k) y) (R k) = 0)
     (hR1 : ∀ k : Fin (g + 1), aeval (fun o : Option τ => o.elim (Q.coeff k) y) (pderiv none (R k)) ≠ 0) :
     IsRegularSystemAt (Finset.univ.map Function.Embedding.inl) (equations g R) pt := by
   classical
@@ -101,7 +101,7 @@ private theorem regular_system_of_simple_root {K : Type} [Field K] [CharZero K] 
   · rcases i with t | k | u
     · exact absurd (by simp) hi
     · simp only [equations, Sum.elim_inr, Sum.elim_inl, aeval_rename, hcomp]
-      exact hSizePos2 k
+      exact hCoeffEqZero k
     · simp only [equations, Sum.elim_inr]
       rw [hsum]
       exact hQ
@@ -173,14 +173,14 @@ theorem heightTransfer_holds : HeightTransferFromBoxEstimates := by
     omega
   have hq := alg_size_iterated_derivative_coeff hG hA E hd hc n
   generalize Polynomial.derivative^[n] P = Q at hQ hQ' hDegLt17 hq
-  choose R hRb hSizePos2 hR1 using fun k : Fin (g + 1) => hSPart E _ _ (hq k)
+  choose R hRb hCoeffEqZero hR1 using fun k : Fin (g + 1) => hSPart E _ _ (hq k)
   have h4 : ∀ b, G (G^[3] b) = G^[4] b := fun b => (Function.iterate_succ_apply' G 3 b).symm
   have hcard : card (AugmentedVariables E.τ g) ≤ G^[4] g := by
     have h1 : g + 1 ≤ G^[1] g := hG.add_le_iterate 1 g
     have h2 := hG.up (hG.val_add_le h1 h1) (show 2 ≤ 4 by norm_num)
     simp only [AugmentedVariables, Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
     omega
-  have hOutsideZero : ∀ i ∉ (Finset.univ.map Function.Embedding.inl : Finset (AugmentedVariables E.τ g)),
+  have hOutsideBounded : ∀ i ∉ (Finset.univ.map Function.Embedding.inl : Finset (AugmentedVariables E.τ g)),
       Bounded2 (G^[4] g) (equations g R i) := by
     intro i hi
     rcases i with t | k | u
@@ -196,8 +196,8 @@ theorem heightTransfer_holds : HeightTransferFromBoxEstimates := by
       have h1 : g + 1 ≤ G^[1] g := hG.add_le_iterate 1 g
       exact hG.up (hG.val_add_le h1 h1) (show 2 ≤ 4 by norm_num)
   have hE := hSAux (G^[4] g) (AugmentedVariables E.τ g) E.K (Finset.univ.map Function.Embedding.inl) (equations g R)
-    (Sum.elim E.y (Sum.elim (fun k : Fin (g + 1) => Q.coeff k) fun _ => x)) hcard hOutsideZero
-    (regular_system_of_simple_root E.y R Q x _ (fun _ => rfl) (fun _ => rfl) rfl hDegLt17 hQ hQ' hSizePos2 hR1) (Sum.inr (Sum.inr ()))
+    (Sum.elim E.y (Sum.elim (fun k : Fin (g + 1) => Q.coeff k) fun _ => x)) hcard hOutsideBounded
+    (regular_system_of_simple_root E.y R Q x _ (fun _ => rfl) (fun _ => rfl) rfl hDegLt17 hQ hQ' hCoeffEqZero hR1) (Sum.inr (Sum.inr ()))
   have hy := algOfSize_comp_inl _ x hE
   refine algOfSize_mono12 ?_ hy
   exact hL.le (Function.iterate_succ_apply' G 4 g).ge (by norm_num)

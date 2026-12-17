@@ -1,6 +1,10 @@
 /- Reading edition
 Defines nonvanishing differentiable coordinate lifts with exponential lattice multipliers
 and proves closure under tensor products, tensor powers and symmetrization.
+Warning: `QuasiperiodicLift.degree_le_of_bounded_shear` constructs the j-fold tensor
+power lift. It bounds no degree and no shear. `ratio_scalar_descends` is a linear
+identity between multiplier functions. It descends no scalar. `fin` proves x ≤ y
+from a quadratic bound. It proves no finiteness.
 -/
 
 import Mathlib

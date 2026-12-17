@@ -1,6 +1,7 @@
 /- Reading edition
 Transfers local realizability from a rational germ to a germ over a characteristic zero
-field when the induced coordinate map is surjective.
+field when the induced coordinate map is surjective. `Small2` bounds total degree and the
+absolute coefficient sum `coeffNatAbsSum5`. Both are plain archive names.
 -/
 
 import P.Vojta.L.LogJacobianPlaceSumBoundStatements
@@ -37,10 +38,10 @@ theorem locally_realizable_of_surjective : RealizabilityTransfer := by
     funext i'
     obtain ⟨i, rfl⟩ := σ.surjective i'
     simp [hZValEq]
-  refine ⟨hs ▸ h.1, h.2.1, h.2.2.1, fun H hH hHDeg h0 => ?_⟩
+  refine ⟨hs ▸ h.1, h.2.1, h.2.2.1, fun H hH hHSmall h0 => ?_⟩
   have hRenameNeZero : rename σ.symm H ≠ 0 := fun h' =>
     hH (rename_injective _ σ.symm.injective (by rw [h', map_zero]))
-  refine h.2.2.2 _ hRenameNeZero (RealizabilityTransfer.small_rename_of_injective hHDeg σ.symm.injective) ?_
+  refine h.2.2.2 _ hRenameNeZero (RealizabilityTransfer.small_rename_of_injective hHSmall σ.symm.injective) ?_
   apply (algebraMap ℚ F).injective
   rw [map_zero, aeval_rename, ← h0, hcomp]
   exact MvPolynomial.comp_aeval_apply _ (algebraMap ℚ F).toIntAlgHom H

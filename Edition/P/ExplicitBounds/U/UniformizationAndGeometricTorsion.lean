@@ -1,7 +1,8 @@
 /- Reading edition
-Combines complex uniformization and lattice hypotheses with specialization over finitely
-generated algebras to establish divisibility and torsion cardinalities over algebraically
-closed fields.
+Assumes complex uniformization and lattice hypotheses, combines them with specialization
+over finitely generated subalgebras, and establishes divisibility and torsion cardinalities
+over algebraically closed fields. The uniformization and lattice inputs are hypotheses,
+not conclusions proved here.
 -/
 
 import Mathlib.Algebra.Module.ZLattice.Basic
@@ -96,9 +97,9 @@ theorem exists_specialization_ne_zero {S : Subalgebra k Ω} (h : S.FG) {x : S} (
   obtain ⟨s⟩ :=
     exists_specialization_of_fg (S := Algebra.adjoin k (↑(insert (x : Ω)⁻¹ T) : Set Ω)) ⟨_, rfl⟩
   refine ⟨s.comp (Subalgebra.inclusion le), fun e => one_ne_zero (α := k) ?_⟩
-  have hEval65 : Subalgebra.inclusion le x * ⟨(x : Ω)⁻¹, Algebra.subset_adjoin (by simp)⟩ = 1 :=
+  have hInclusionMulInvEqOne : Subalgebra.inclusion le x * ⟨(x : Ω)⁻¹, Algebra.subset_adjoin (by simp)⟩ = 1 :=
     Subtype.ext (mul_inv_cancel₀ fun z => hx (Subtype.ext z))
-  rw [← map_one s, ← hEval65, map_mul]
+  rw [← map_one s, ← hInclusionMulInvEqOne, map_mul]
   exact mul_eq_zero_of_left e _
 
 theorem exists_scalar_of_finite_values {S : Subalgebra k Ω} (h : S.FG) {x : S}
@@ -321,8 +322,8 @@ theorem geometric_torsion_of_uniformization2 (h₁ : UniformizationChartExists) 
   let _ := e.toAlgebra
   obtain ⟨c⟩ := h₁ K X
   obtain ⟨u, hu⟩ := c.exp (baseMapViaAlgebraicClosure K ℂ)
-  obtain ⟨hEval65, hUnitAux⟩ := h₂ K X c.U c.t _ u hu
-  obtain ⟨s, k⟩ := division_and_torsion_of_lattice hu.surj hEval65 hUnitAux hn
+  obtain ⟨hKernelDiscrete, hKernelSpanTop⟩ := h₂ K X c.U c.t _ u hu
+  obtain ⟨s, k⟩ := division_and_torsion_of_lattice hu.surj hKernelDiscrete hKernelSpanTop hn
   rw [Fintype.card_fin] at k
   have : Finite (nsmulAddMonoidHom (α := Points2 X (baseMapViaAlgebraicClosure K ℂ)) n).ker :=
     Nat.finite_of_card_ne_zero (k ▸ pow_ne_zero _ hn)

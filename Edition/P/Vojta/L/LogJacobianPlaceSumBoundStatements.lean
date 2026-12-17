@@ -2,6 +2,8 @@
 Defines the admissibility data, explicit numeric budgets and the chain of intermediate
 propositions leading to a linear bound on place sums of logarithmic Jacobian minors, with
 an exceptional alternative.
+Warning: `depth` is a budget product built from the tower budget. It is not a depth or
+a recursion count. The suffix in `heightThreshold6` carries no meaning.
 -/
 
 import P.Arithmetic.T.TangentHeightFromConjugateRootBounds

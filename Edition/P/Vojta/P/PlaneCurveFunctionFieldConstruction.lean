@@ -79,13 +79,13 @@ theorem degree_of_le_of_dvd3 {G H : MvPolynomial (Fin 2) ℂ} (h : G ∣ H) (hH 
 section
 variable {K : Type} [Field K] [Algebra ℂ K] (z : Fin 2 → K) (G : MvPolynomial (Fin 2) ℂ)
 
-theorem transcendental_snd_and_finite_dimensional (hG : Irreducible G) (hKernel18 : ∀ f, aeval z f = 0 ↔ G ∣ f)
-    (htop : adjoin ℂ (Set.range z) = ⊤) (hDegPos16 : 0 < G.degreeOf 0) :
+theorem transcendental_snd_and_finite_dimensional (hG : Irreducible G) (hKernel : ∀ f, aeval z f = 0 ↔ G ∣ f)
+    (htop : adjoin ℂ (Set.range z) = ⊤) (hDegPos : 0 < G.degreeOf 0) :
     Transcendental ℂ (z 1) ∧ FiniteDimensional ℂ⟮z 1⟯ K := by
   have hTranscendental : Transcendental ℂ (z 1) := by
     intro ha
     obtain ⟨c, hc⟩ := exists_eq_algebra_map_of_is_algebraic ha
-    have hd : G ∣ X 1 - MvPolynomial.C c := (hKernel18 _).1 (by simp [hc])
+    have hd : G ∣ X 1 - MvPolynomial.C c := (hKernel _).1 (by simp [hc])
     have := degree_of_le_of_dvd3 hd (second_var_sub_const_ne_zero c) 0
     rw [degree_first_second_var_sub_const] at this
     omega
@@ -110,25 +110,25 @@ theorem transcendental_snd_and_finite_dimensional (hG : Irreducible G) (hKernel1
     exact hG.ne_zero ((finSuccEquiv ℂ 1).injective (by rw [this, map_zero]))
   have hPe : Polynomial.aeval (z 0) P = 0 := by
     rw [Polynomial.aeval_def, Polynomial.eval₂_map, hcomp, ← aeval_pair_eq_eval_fin_succ_equiv2, pair_coords_eq_self]
-    exact (hKernel18 G).2 dvd_rfl
+    exact (hKernel G).2 dvd_rfl
   have ha : IsAlgebraic F (z 0) := ⟨P, hP0, hPe⟩
   have hint : IsIntegral F (z 0) := ha.isIntegral
   have hfd : FiniteDimensional F F⟮z 0⟯ := adjoin.finiteDimensional hint
-  have hAdjoinTop28 : F⟮z 0⟯ = ⊤ := by
+  have hAdjoinTop : F⟮z 0⟯ = ⊤ := by
     apply restrictScalars_injective ℂ
     rw [adjoin_simple_adjoin_simple, restrictScalars_top, ← htop]
     congr 1
     ext a
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_range, Fin.exists_fin_two]
     tauto
-  rw [hAdjoinTop28] at hfd
+  rw [hAdjoinTop] at hfd
   exact LinearEquiv.finiteDimensional (topEquiv (F := F) (E := K)).toLinearEquiv
 
-theorem is_curve_model_of_principal_kernel (hG : Irreducible G) (hKernel18 : ∀ f, aeval z f = 0 ↔ G ∣ f)
+theorem is_curve_model_of_principal_kernel (hG : Irreducible G) (hKernel : ∀ f, aeval z f = 0 ↔ G ∣ f)
     (htop : adjoin ℂ (Set.range z) = ⊤) : IsCurveFunctionField ℂ K := by
   refine ⟨inferInstance, inferInstance, ?_⟩
   by_cases h0 : 0 < G.degreeOf 0
-  · exact ⟨z 1, transcendental_snd_and_finite_dimensional z G hG hKernel18 htop h0⟩
+  · exact ⟨z 1, transcendental_snd_and_finite_dimensional z G hG hKernel htop h0⟩
   · have h1 : 0 < G.degreeOf 1 := by
       by_contra h1
       have hj : ∀ j, G.degreeOf j ≤ 0 := by
@@ -145,13 +145,13 @@ theorem is_curve_model_of_principal_kernel (hG : Irreducible G) (hKernel18 : ∀
       rw [this]; exact h1
     have hKerIff : ∀ f, aeval (z ∘ swapCoords4) f = 0 ↔ rename swapCoords4 G ∣ f := by
       intro f
-      rw [← aeval_rename, hKernel18]
+      rw [← aeval_rename, hKernel]
       constructor
       · intro h; have := map_dvd (rename swapCoords4 : MvPolynomial (Fin 2) ℂ →ₐ[ℂ] _) h; rwa [rename_swap_swap2] at this
       · intro h; have := map_dvd (rename swapCoords4 : MvPolynomial (Fin 2) ℂ →ₐ[ℂ] _) h; rwa [rename_swap_swap2] at this
-    have hAdjoinTop28 : adjoin ℂ (Set.range (z ∘ swapCoords4)) = ⊤ := by
+    have hAdjoinTop : adjoin ℂ (Set.range (z ∘ swapCoords4)) = ⊤ := by
       rw [Set.range_comp, Equiv.range_eq_univ, Set.image_univ, htop]
-    exact ⟨z 0, transcendental_snd_and_finite_dimensional (z ∘ swapCoords4) (rename swapCoords4 G) (irreducible_rename_swap hG) hKerIff hAdjoinTop28 hd⟩
+    exact ⟨z 0, transcendental_snd_and_finite_dimensional (z ∘ swapCoords4) (rename swapCoords4 G) (irreducible_rename_swap hG) hKerIff hAdjoinTop hd⟩
 end
 
 section

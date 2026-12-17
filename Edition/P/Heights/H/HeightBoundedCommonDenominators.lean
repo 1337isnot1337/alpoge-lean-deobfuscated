@@ -17,8 +17,8 @@ theorem den {K ι : Type} [Field K] [NumberField K] [Finite ι] (y : ι → K) (
   have hbCastNe : (b : K) ≠ 0 := RingOfIntegers.coe_ne_zero_iff.2 hbNe
   have haoEq : a o = b := RingOfIntegers.ext (by rw [ha, h, mul_one])
   have a0 : a ≠ 0 := fun z => hbNe (haoEq.symm.trans (congrFun z o))
-  obtain ⟨J, hSpanMul⟩ : Ideal.span (Set.range a) ∣ Ideal.span {b} := Ideal.dvd_span_singleton.2 (Ideal.subset_span ⟨o, haoEq⟩)
-  have nm : (Algebra.norm ℤ b).natAbs = Ideal.absNorm (Ideal.span (Set.range a)) * Ideal.absNorm J := by rw [← Ideal.absNorm_span_singleton, hSpanMul, map_mul]
+  obtain ⟨J, hSpanDvd⟩ : Ideal.span (Set.range a) ∣ Ideal.span {b} := Ideal.dvd_span_singleton.2 (Ideal.subset_span ⟨o, haoEq⟩)
+  have nm : (Algebra.norm ℤ b).natAbs = Ideal.absNorm (Ideal.span (Set.range a)) * Ideal.absNorm J := by rw [← Ideal.absNorm_span_singleton, hSpanDvd, map_mul]
   refine ⟨Ideal.absNorm J, Nat.pos_of_ne_zero (right_ne_zero_of_mul (nm.symm.trans_ne (Int.natAbs_ne_zero.2 (Algebra.norm_ne_zero_iff.2 hbNe)))), ?_, fun i => ?_⟩
   · have e : (b : K) • y = fun i => (a i : K) := funext fun i => (ha i).symm
     have f := absNorm_mul_finprod_finitePlace_eq_one a0
@@ -29,7 +29,7 @@ theorem den {K ι : Type} [Field K] [NumberField K] [Finite ι] (y : ι → K) (
     rw [← Height.mulHeight_smul_eq_mulHeight y hbCastNe, e, mulHeight_eq fun z => hbCastNe (haoEq ▸ congrFun z o)]
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right g (pos_of_mul_pos_right (f.symm ▸ one_pos) (Nat.cast_nonneg _)).le)
     rw [Nat.cast_mul, mul_right_comm, f, one_mul]
-  · obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.1 (hSpanMul.ge (Ideal.mul_mem_mul (Ideal.subset_span ⟨i, rfl⟩) (Ideal.absNorm_mem J)))
+  · obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.1 (hSpanDvd.ge (Ideal.mul_mem_mul (Ideal.subset_span ⟨i, rfl⟩) (Ideal.absNorm_mem J)))
     have := congrArg (algebraMap (𝓞 K) K) hc
     rw [map_mul, map_mul, map_natCast, show algebraMap (𝓞 K) K (a i) = _ from ha i, mul_assoc] at this
     rw [mul_comm, mul_left_cancel₀ hbCastNe this]

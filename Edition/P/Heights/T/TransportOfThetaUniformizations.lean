@@ -1,6 +1,9 @@
 /- Reading edition
 Transports theta uniformizations through group and coordinate equivalences and constructs
 an abelian variety realizing the supplied coordinate model under the stated hypotheses.
+The lemma `move` transports a theta embedding along group and coordinate equivalences.
+The lemma `coord3` builds the abelian variety and its theta embedding. The fields
+`hTheta30` and `hHerm2` carry the theta and Hermitian data.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds

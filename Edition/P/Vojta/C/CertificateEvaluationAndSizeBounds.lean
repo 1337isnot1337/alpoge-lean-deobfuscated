@@ -2,6 +2,9 @@
 Proves evaluation soundness for list-encoded polynomials, relates encoding sizes to degree
 and coefficient L1-norm bounds, and derives strict valuation-subring inequalities and
 list-section lemmas for chart certificates.
+Warning: `additionLawsExistIff` is a conjunction of subtraction, multiplication,
+derivative and zero-test laws. It states no equivalence and no existence claim.
+`mem_and_val_mul` states no membership fact. `perm7` is a permutation variable.
 -/
 
 module
@@ -420,12 +423,12 @@ lemma get_elem_mem_zip_idx {α : Type} {l : List α} {k : ℕ} (hk : k < l.lengt
   List.mem_zipIdx_iff_getElem?.2 (by simp [hk])
 
 lemma coord_mul_next_eq_one_of_cert {K : Type} [Field K] (C : ChartCertificate) {x' : ℕ → K}
-    (hValZero8 : ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0) {t : ℕ} (ht : t ∈ C.coneGenerators) :
+    (hConstraintsZero : ∀ q ∈ C.constraints, SearchProcedure2.val x' q = 0) {t : ℕ} (ht : t ∈ C.coneGenerators) :
     x' t * x' (t + 1) = 1 := by
   have hm : [(false, [t, t + 1]), (true, [])] ∈ C.constraints := by
     simp only [ChartCertificate.constraints, List.mem_append]
     exact Or.inl (Or.inl (Or.inl (List.mem_map.2 ⟨t, ht, rfl⟩)))
-  have h := hValZero8 _ hm
+  have h := hConstraintsZero _ hm
   simp [SearchProcedure2.val] at h
   linear_combination h
 

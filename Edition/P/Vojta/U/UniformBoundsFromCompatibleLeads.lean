@@ -53,7 +53,7 @@ theorem uniform_bounds_of_compatible_leads : UniformBoundsOfCompatibleLeads := b
   · obtain ⟨s, hs⟩ := hz
     exact Or.inl ⟨X s, X_ne_zero s, small_X3 _ he s, by simp [hs]⟩
   push Not at hz
-  set c : S.B → F := fun b => (x (.inl (lead b)))⁻¹ with hcEq8
+  set c : S.B → F := fun b => (x (.inl (lead b)))⁻¹ with hcDef
   have hc : ∀ b, c b ≠ 0 := fun b => inv_ne_zero (hz _)
   choose k hk using S.homogeneous
   have hPderivScale : ∀ i l, aeval (fun l => c (S.β l) * x l) (pderiv l (S.ρ i)) =
@@ -87,7 +87,7 @@ theorem uniform_bounds_of_compatible_leads : UniformBoundsOfCompatibleLeads := b
       rw [Finset.sum_congr rfl fun l _ => hTermScale l, ← Finset.mul_sum, h4, mul_zero]
   have hLeadScaled : S.isNormalized lead (fun l => c (S.β l) * x l) := by
     refine ⟨fun s => mul_ne_zero (hc _) (hz s), fun s => ?_⟩
-    simp only [hL s, hcEq8]
+    simp only [hL s, hcDef]
     exact inv_mul_cancel₀ (hz _)
   rcases hB F _ _ hScaledSol hLeadScaled with hE | hle
   ·

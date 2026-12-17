@@ -1,6 +1,9 @@
 /- Reading edition
 Combines definable field element data, scalar multiplication, refinement and height
 estimates with frame tools to prove the definable arithmetic statement.
+Warning: `inverse4` and `exists_dualising_nodal_derivation2` are structure field names.
+Their suffixes carry no meaning. The binder `hIndexJ` is the finite index data for the
+sum, product, independence and span fields, not a single index.
 -/
 
 import P.Vojta.D.DefinableFrameAndLinearAlgebraTools

@@ -1,6 +1,9 @@
 /- Reading edition
-Defines polynomial size using total degree and absolute coefficient sums, together with
-bounded relations, quotient representations, specialisation and regularity conditions.
+Defines growth functions and their jumps and lifts, then polynomial size using total
+degree and absolute coefficient sums, with bounded relations, quotient representations,
+specialisation and regularity conditions. Names `Bounded2`, `Exceptional2`, `AlgOfSize2`,
+`QuotOfSize2` and `Specialises2` are plain archive names. The trailing digit is not a
+parameter or a count.
 -/
 
 import Mathlib

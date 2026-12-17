@@ -1,6 +1,10 @@
 /- Reading edition
 Combines geometric, arithmetic and growth estimates to bound theta coordinate heights and
-give a positive lower bound for a qualifying small point threshold.
+give a positive lower bound for a qualifying small point threshold. The hypothesis
+named `periodPoints2` supplies the period data. The names `canonicalHeight8` and
+`canonicalHeight3` are two height functions, on rational points and on group elements.
+The name `remaining_condition` is a function here, and the field `localShiftPoint`
+records lattice membership.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds
@@ -13,7 +17,7 @@ namespace CanonicalHeights2.P
 open CategoryTheory AlgebraicGeometry AbelianVarietyArithmetic ThetaArithmetic.T Transcendence.K Torsion5 Jacobian2 diagonalEqualizer diagonalEqualizer.stepFiber Matrix Module Additive NumberField
 open ArithmeticCore.AbelianHeights2 (AbelianVariety2)
 
-theorem small_point_threshold_and_theta_bound (ack_discriminant_bounds_of_growth : CanonicalHeights2.SmallPointNumericalBounds) (subgroup_bound_of_coset_cover : CanonicalHeights2.ModelHeightBoundOfLinearDescent) (mod : CanonicalHeights2.DefiningMatrixHeightBound) (extended_group_law_consequences : CanonicalHeights2.SubgroupClosureAndRationality) (complete_theta_embedding_exists : CanonicalHeights2.CompleteThetaEmbeddingExists) (hHeightBound48 : CanonicalHeights2.ThetaTorsionAndClosedSubgroupBounds) (inv : CanonicalHeights2.NegationMatrixFixingTwoTorsion)
+theorem small_point_threshold_and_theta_bound (ack_discriminant_bounds_of_growth : CanonicalHeights2.SmallPointNumericalBounds) (subgroup_bound_of_coset_cover : CanonicalHeights2.ModelHeightBoundOfLinearDescent) (mod : CanonicalHeights2.DefiningMatrixHeightBound) (extended_group_law_consequences : CanonicalHeights2.SubgroupClosureAndRationality) (complete_theta_embedding_exists : CanonicalHeights2.CompleteThetaEmbeddingExists) (hThetaBounds : CanonicalHeights2.ThetaTorsionAndClosedSubgroupBounds) (inv : CanonicalHeights2.NegationMatrixFixingTwoTorsion)
     (iso : CanonicalHeights2.LinearDescentOfTrivialTorsionFiber) (projective_equivariance_of_torsion : CanonicalHeights2.ClosureAndGaloisTransferFromTorsion) (periodPoints2 : CanonicalHeights2.MainStatement2) (consequence_of_torsion_point_inputs : CanonicalHeights2.BoundedPeriodEndomorphismGeneration) (projective_chart_result_of_embedding : CanonicalHeights2.EmbeddingCoordinateProperties) (eight_block_decomp_of_endomorphism_push : CanonicalHeights2.EightBlockHomDecomposition) (ind : CanonicalHeights2.InducedHomFamilyExists) (endomorphism_push_properties : CanonicalHeights2.EndomorphismPushProperties)
     (model_bound_of_growth_and_coordinates : CanonicalHeights2.PeriodCoordinatesSatisfyDomain) (rat : CanonicalHeights2.RationalImageAndCanonicalHeightBound) : CanonicalHeights2.ThetaHeightBoundByFieldDegree := by
   intro K _ A m c s hA t ⟨n, n0, ge⟩
@@ -31,7 +35,7 @@ theorem small_point_threshold_and_theta_bound (ack_discriminant_bounds_of_growth
   have fin := PeriodActionLifts.absorb_factors_into_degree_power _ _ _ _ _ _ _ finrank_pos s.fd.2 (ack_pos _ _) ((ack_discriminant_bounds_of_growth _).1 (Nat.pos_of_ne_zero hA)).1
     (ack_le_ack (Nat.le_succ 10) le_rfl) t
   generalize (2 * finrank ℚ s.k) ^ ack 7 (8 * A.dim) = C at sp fin
-  obtain ⟨⟨hTraceBounds, hTopGram⟩, hDiffBound, ad, hScaleChain⟩ := PowerBoundArithmetic.additive_of_sub_closed s.Hom F ⟨_, (e1 4).1⟩ fun a ha b hb =>
+  obtain ⟨⟨hZeroMem, hFZero⟩, hDiffBound, ad, hScaleChain⟩ := PowerBoundArithmetic.additive_of_sub_closed s.Hom F ⟨_, (e1 4).1⟩ fun a ha b hb =>
     ⟨PowerBoundArithmetic.sub2 s ha hb, (hF a ha).2.2.2.2.1 b hb⟩
   have hY : ∀ y : RationalPeriodMap (8 * A.dim) (8 * A.dim), (IsIsogenyBounded s.W s.W C y ∧ ∀ l ∈ intLattice _, y l ∈ intLattice _) → y ∘ₗ ψ 4 ∈ s.Hom := fun y hy =>
     ⟨(hPsiSpec C y hy.1).imp fun N h => h.1, fun a ha => hy.2 _ ((e1 4).1.2 a ha)⟩
@@ -42,18 +46,18 @@ theorem small_point_threshold_and_theta_bound (ack_discriminant_bounds_of_growth
       y ∘ₗ ψ 4 ∈ s.Hom ∧ F (y ∘ₗ ψ 4) (up A P) ∈ AddSubgroup.closure S := fun P hP y hy => by
     induction hy using AddSubgroup.closure_induction with
     | mem y hy => exact ⟨hY y hy, AddSubgroup.subset_closure ((hS _).2 ⟨y, P, hy, hP, rfl⟩)⟩
-    | zero => rw [LinearMap.zero_comp, hTopGram]; exact ⟨hTraceBounds, zero_mem _⟩
+    | zero => rw [LinearMap.zero_comp, hFZero]; exact ⟨hZeroMem, zero_mem _⟩
     | add a b _ _ ha hb => rw [LinearMap.add_comp, (ad _ ha.1 _ hb.1).2]; exact ⟨(ad _ ha.1 _ hb.1).1, add_mem ha.2 hb.2⟩
     | neg a _ ha => rw [LinearMap.neg_comp, (hDiffBound _ ha.1).2]; exact ⟨(hDiffBound _ ha.1).1, neg_mem ha.2⟩
   have hImageMem : ∀ i, ∀ R ∈ CanonicalHeights2.module {P | c.canonicalHeight8 P ≤ t}, F (s.l • ψ i) (up A R) ∈ AddSubgroup.closure S := fun i R hR => by
     refine (AddSubgroup.closure_le (AddSubgroup.comap ((F (s.l • ψ i)).comp (up A)) (AddSubgroup.closure S))).2 ?_ hR
     rintro _ ⟨P, hP, f, hf, rfl⟩
     obtain ⟨a, y, -, a2, hRel25, y2, hY2Spec⟩ := hPsiExtra f i hf
-    obtain ⟨hHomogeneous15, hUnitNe2⟩ := hClosureMem P hP y (sp y hRel25 y2)
+    obtain ⟨hHomMem, hImageClosureMem⟩ := hClosureMem P hP y (sp y hRel25 y2)
     have hCompEq : y ∘ₗ ψ 4 = (s.l • ψ i) ∘ₗ a := hY2Spec
-    rw [hCompEq] at hHomogeneous15 hUnitNe2
-    rw [(hF _ (hScaleChain _ (e1 i).1 _).1).2.2.2.2.2 f a hf hHomogeneous15 a2, ← (endomorphism_push_properties K A m c s f hf).2.2.1] at hUnitNe2
-    exact hUnitNe2
+    rw [hCompEq] at hHomMem hImageClosureMem
+    rw [(hF _ (hScaleChain _ (e1 i).1 _).1).2.2.2.2.2 f a hf hHomMem a2, ← (endomorphism_push_properties K A m c s f hf).2.2.1] at hImageClosureMem
+    exact hImageClosureMem
   have hTauMem : ∀ b, τ b ∈ Γ := fun b => by
     rw [e2 b, map_sum]
     refine sum_mem fun i _ => ?_
@@ -90,18 +94,18 @@ theorem small_point_threshold_and_theta_bound (ack_discriminant_bounds_of_growth
       exact ⟨a', (hBox.localShiftPoint a').1 (by rw [e]; exact hN _ ((hBox.localShiftPoint a).2 ha)), e⟩
     obtain ⟨N₀, h₀, -⟩ := hy.1
     obtain ⟨N₁, h₁⟩ := (hY y hy).1
-    obtain ⟨hHomogeneous15, hUnitNe2⟩ := hClosureMem P hP (y' ∘ₗ y) (sp _ ⟨N * N₀, fun a => (hRel25 (y a)).trans (by rw [h₀, mulVec_mulVec])⟩
+    obtain ⟨hHomMem, hImageClosureMem⟩ := hClosureMem P hP (y' ∘ₗ y) (sp _ ⟨N * N₀, fun a => (hRel25 (y a)).trans (by rw [h₀, mulVec_mulVec])⟩
       fun l hl => y2 _ (hy.2 l hl))
     obtain ⟨z, hz⟩ := s.emb.base.jet_block_map_eq_top (up A P)
     obtain ⟨v, hVEq⟩ := hSurj (N₁ *ᵥ z)
     obtain ⟨v', hv'⟩ := hSurj (N *ᵥ remaining_condition s.W v)
-    refine ⟨remaining_condition s.W v, _, hUnitNe2, (hBox.inducedMap _ _).2 ((hF _ (hY y hy)).1 N₁ h₁ z _ v hz hVEq), ?_⟩
-    have := (hBox.inducedMap _ _).2 ((hF _ hHomogeneous15).1 (N * N₁) (fun a => (hRel25 ((y ∘ₗ ψ 4) a)).trans (by rw [h₁, mulVec_mulVec])) z _ v' hz
+    refine ⟨remaining_condition s.W v, _, hImageClosureMem, (hBox.inducedMap _ _).2 ((hF _ (hY y hy)).1 N₁ h₁ z _ v hz hVEq), ?_⟩
+    have := (hBox.inducedMap _ _).2 ((hF _ hHomMem).1 (N * N₁) (fun a => (hRel25 ((y ∘ₗ ψ 4) a)).trans (by rw [h₁, mulVec_mulVec])) z _ v' hz
       (by rw [hv', hVEq, mulVec_mulVec]))
     rw [hv'] at this
     exact this
   obtain ⟨r1, r2⟩ := subgroup_bound_of_coset_cover _ T _ s.k _ _ x _ τ hFinMod _ S ((16 * C + 1) * max t 0) s.fd.2 (mul_nonneg C0 (le_max_right _ _))
-    ((hHeightBound48 _ _ _ s.e Λ u H ϑ x hFaithful).1 _ (PeriodActionLifts.hkName 5 _ le_rfl)) hGoodS hDense fun σ =>
+    ((hThetaBounds _ _ _ s.e Λ u H ϑ x hFaithful).1 _ (PeriodActionLifts.hkName 5 _ le_rfl)) hGoodS hDense fun σ =>
       iso _ T _ s.k _ _ x _ τ hFinMod s.e _ Λ u H ϑ s.W ρ J _ σ hFaithful hBox hCompactReps hJSpec hJExtra hClosureGood hDense hLattice
   exact ⟨r1.trans (fin r1), fun n a => (r2 n a).trans (fin r1)⟩
 

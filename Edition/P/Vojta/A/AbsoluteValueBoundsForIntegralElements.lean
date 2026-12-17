@@ -122,7 +122,7 @@ theorem integral_specialization_bound : IntegralSpecializationBound := by
     intro k d hd
     rw [map_mul, w.map_mul, map_prod]
     exact (mul_le_mul (hwCond _ (hSSpec k d hd)) (hMonomialLe d) (w.nonneg _) (by linarith)).trans (mul_one m).le
-  obtain ⟨coeffLift, hCoeffEq, hScale, hInvMem⟩ : ∃ coeffLift : ℕ → A, (∀ k < n, (coeffLift k : K) = p.coeff k) ∧
+  obtain ⟨coeffLift, hCoeffEq, hScale, hNonarchCoeffBound⟩ : ∃ coeffLift : ℕ → A, (∀ k < n, (coeffLift k : K) = p.coeff k) ∧
       (∀ k, w (φ (coeffLift k)) ≤ (P k).support.card * m) ∧ (IsNonarchimedean w → ∀ k, w (φ (coeffLift k)) ≤ m) := by
     refine ⟨fun k => ∑ d ∈ (P k).support, (⟨_, hCoeffMem k d⟩ : A) * ∏ i ∈ d.support, (⟨y i, hy i⟩ : A) ^ d i,
       ?_, ?_, ?_⟩
@@ -152,7 +152,7 @@ theorem integral_specialization_bound : IntegralSpecializationBound := by
     exact sum_le_sum fun k _ => hScale k
   have hcard : 0 ≤ ∑ k ∈ range n, ((P k).support.card : ℝ) := sum_nonneg fun _ _ => Nat.cast_nonneg _
   refine ⟨(abs_root_le_max_one_sum_coeff w n (fun k => φ (coeffLift k)) _ hRootImage).trans (max_le ?_ ?_),
-    fun hw => nonarchimedean_monic_root_le w hw n (fun k => φ (coeffLift k)) _ hm (fun k _ => hInvMem hw k) hRootImage⟩
+    fun hw => nonarchimedean_monic_root_le w hw n (fun k => φ (coeffLift k)) _ hm (fun k _ => hNonarchCoeffBound hw k) hRootImage⟩
   · push_cast
     nlinarith
   · push_cast

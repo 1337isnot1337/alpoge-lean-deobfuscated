@@ -1,6 +1,9 @@
 /- Reading edition
-Proves that finite-order additive endomorphisms congruent to the identity modulo four fix
-the subgroup under two-torsion and divisibility separation hypotheses.
+Proves that a finite-order additive endomorphism congruent to the identity modulo
+four on a subgroup fixes every point of that subgroup, under no-two-torsion and
+divisibility separation hypotheses. It also shows a rational divisible by every
+power of two in the integers is zero. Warning: the namespace name mentions Galois
+compatibility, but no Galois action appears here.
 -/
 
 import Mathlib

@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds elementary symmetric functions and power sums of roots to show that summing
-evaluations with an adjoining Teichmüller root preserves the original filtration bound.
+Shows elementary symmetric functions and power sums of a family whose product
+coefficients match Witt coordinates lie in the evaluated filtration, and that summing
+evaluations with an adjoining Teichmüller coordinate preserves the original filtration
+level.
 -/
 
 import P.ExplicitBounds.E.EvaluatedWittFiltrationLaws
@@ -25,13 +27,13 @@ private theorem esymm_mem_evaluatedFiltration {N : ℕ} (e : Fin N → S) (hn : 
   rw [MvPolynomial.aeval_esymm_eq_multiset_esymm]
   set s := Multiset.map e Finset.univ.val with hs
   have hcard : Multiset.card s = N := by simp [hs]
-  rcases lt_or_ge N b with hNLt | hNLt
-  · rw [Multiset.esymm, Multiset.powersetCard_eq_empty _ (hcard ▸ hNLt)]
+  rcases lt_or_ge N b with hNbOrder | hNbOrder
+  · rw [Multiset.esymm, Multiset.powersetCard_eq_empty _ (hcard ▸ hNbOrder)]
     simp
   have hProdEq : (s.map fun t => X - C t).prod = ∏ i, (X - C (e i)) := by
     rw [hs, Multiset.map_map]; rfl
   have hc := Multiset.prod_X_sub_C_coeff s (k := N - b) (by omega)
-  rw [hProdEq, hcard, Nat.sub_sub_self hNLt] at hc
+  rw [hProdEq, hcard, Nat.sub_sub_self hNbOrder] at hc
   obtain ⟨l, hl⟩ := he (N - b) (by omega)
   have hEsymmCoeff : s.esymm b = (((-1) ^ b : ℤ) : S) * (x l).coeff 0 := by
     rw [← hl, hc, ← mul_assoc, Int.cast_pow, Int.cast_neg, Int.cast_one, ← pow_add,

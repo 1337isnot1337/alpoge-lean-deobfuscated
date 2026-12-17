@@ -2,6 +2,9 @@
 Inverts prime-power multiplication on torsion of coprime order, proves related
 nondivisibility statements, and bounds an explicit factorial expression by a tower
 factorial.
+Warning: `wittAdditionPullback` inverts prime-power multiplication on torsion
+of coprime order, with no Witt vectors, and `hundred_le_lam` is the factorial
+bound. It states no lower bound of one hundred.
 -/
 
 import Mathlib

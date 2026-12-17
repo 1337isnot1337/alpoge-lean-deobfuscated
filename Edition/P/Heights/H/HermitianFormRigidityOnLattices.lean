@@ -1,6 +1,10 @@
 /- Reading edition
 Combines lattice kernel estimates and integral imaginary pairings to establish equality of
-Hermitian forms under compatibility and subgroup density hypotheses.
+Hermitian forms under compatibility and subgroup density hypotheses. The lemma
+`embed2` is the lattice kernel and saturation statement, and `int` is integrality of
+the imaginary part of the pairing on lattice points. The name `remaining_condition`
+is both a function and a structure field here. The field `localShiftPoint` in
+`reduction_main` carries lattice discreteness data, not a shift point.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements
@@ -89,16 +93,16 @@ theorem exists_lattice_map_mul_eq_sixteen_smul (la : ∀ a, remaining_condition 
   choose y w using w
   exact k ▸ (la a).2 (AddSubgroup.subset_closure ⟨(fun i => y (0, Pi.single i 1), fun i => y (Pi.single i (-1), 0)),
     Prod.ext (funext fun i => (w _).symm.trans (s a i).1) (funext fun i => (w _).symm.trans (s a i).2)⟩)
-theorem reduction_main {R : Matrix (Fin g) (Fin g) ℂ → (G → ℝ) → Prop} {q q' : G → ℝ} {Γ : AddSubgroup G} (hBase68 : Base Λ u) (h : H.IsHermitian) (h' : H'.IsHermitian)
-    (hUnique9 : ∀ {K a b}, R K a → R K b → a = b) (ad : ∀ {K K' a b}, R K a → R K' b → R (K + K') (a + b)) (r : R H q) (r' : R H' q') (pr : IsNonnegativeQuadratic q)
+theorem reduction_main {R : Matrix (Fin g) (Fin g) ℂ → (G → ℝ) → Prop} {q q' : G → ℝ} {Γ : AddSubgroup G} (hBase : Base Λ u) (h : H.IsHermitian) (h' : H'.IsHermitian)
+    (hUnique : ∀ {K a b}, R K a → R K b → a = b) (ad : ∀ {K K' a b}, R K a → R K' b → R (K + K') (a + b)) (r : R H q) (r' : R H' q') (pr : IsNonnegativeQuadratic q)
     (pl : ∀ N : Matrix (Fin g) (Fin g) ℂ, (∀ l ∈ Λ, N *ᵥ l ∈ Λ) → ∃ f : G →+ G, (∀ z a, (z, a) ∈ u → (N *ᵥ z, f a) ∈ u) ∧ R (Nᴴ * H * N) (q ∘ f))
     (en : ∃ A : Matrix (Fin g) (Fin g) ℂ, H * A = 16 • H' ∧ ∀ l ∈ Λ, A *ᵥ l ∈ Λ)
-    (st : ∀ N : Matrix (Fin g) (Fin g) ℂ, (∀ l ∈ Λ, N *ᵥ l ∈ Λ) → ∀ z, ∀ a ∈ Γ, (z, a) ∈ u → ∃ a' ∈ Γ, (N *ᵥ z, a') ∈ u) (hZeroFinite2 : {a ∈ Γ | q a = 0}.Finite) (e : ∀ a ∈ Γ, q' a = q a)
+    (st : ∀ N : Matrix (Fin g) (Fin g) ℂ, (∀ l ∈ Λ, N *ᵥ l ∈ Λ) → ∀ z, ∀ a ∈ Γ, (z, a) ∈ u → ∃ a' ∈ Γ, (N *ᵥ z, a') ∈ u) (hZeroFinite : {a ∈ Γ | q a = 0}.Finite) (e : ∀ a ∈ Γ, q' a = q a)
     (hbStep : ∀ (U : Submodule ℂ (Fin g → ℂ)) (n : ℕ), n ≠ 0 → (∀ z ∈ U, z ∈ span ℝ (U ∩ Λ : Set _)) → (∀ a ∈ Γ, ∃ z, ∃ l ∈ Λ, (z, a) ∈ u ∧ n • z - l ∈ U) → U = ⊤) : H' = H := by
   obtain ⟨β, k, m⟩ : ∃ β : Matrix (Fin g) (Fin g) ℂ, H * β = 16 • (H' - H) ∧ ∀ l ∈ Λ, β *ᵥ l ∈ Λ := en.elim fun A a =>
     ⟨A - 16 • 1, by rw [mul_sub, a.1, mul_smul_comm, mul_one, smul_sub], fun l v => by rw [sub_mulVec, smul_mulVec, one_mulVec]; exact sub_mem (a.2 l v) (nsmul_mem v _)⟩
   have s : βᴴ * H = H * β := by rw [← h.eq, ← conjTranspose_mul, h.eq, k, conjTranspose_nsmul, (h'.sub h).eq]
-  have o : ∀ {z a a'}, (z, a) ∈ u → (z, a') ∈ u → a = a' := fun x y => sub_eq_zero.1 (hBase68.ker.2 _ (by simpa using sub_mem x y))
+  have o : ∀ {z a a'}, (z, a) ∈ u → (z, a') ∈ u → a = a' := fun x y => sub_eq_zero.1 (hBase.ker.2 _ (by simpa using sub_mem x y))
   have hScaleRel : ∀ {K a}, R K a → ∀ n : ℕ, R ((n + 1) • K) ((n + 1) • a) := fun x n => by
     induction n with
     | zero => simpa using x
@@ -107,21 +111,21 @@ theorem reduction_main {R : Matrix (Fin g) (Fin g) ℂ → (G → ℝ) → Prop}
       R (Nᴴ * H * N) (q ∘ f) ∧ R ((1 + N)ᴴ * H * (1 + N)) (q ∘ fun a => a + f a) := fun N f v w => by
     obtain ⟨f₁, a, b⟩ := pl N v
     obtain ⟨f₂, c, d⟩ := pl (1 + N) fun l x => by rw [add_mulVec, one_mulVec]; exact add_mem x (v l x)
-    rw [show ⇑f₁ = f from funext fun x => (hBase68.jet_block_map_eq_top x).elim fun z y => o (a z x y) (w z x y)] at b
-    rw [show ⇑f₂ = fun a => a + f a from funext fun x => (hBase68.jet_block_map_eq_top x).elim fun z y => o (c z x y) (by rw [add_mulVec, one_mulVec]; exact add_mem y (w z x y))] at d
+    rw [show ⇑f₁ = f from funext fun x => (hBase.jet_block_map_eq_top x).elim fun z y => o (a z x y) (w z x y)] at b
+    rw [show ⇑f₂ = fun a => a + f a from funext fun x => (hBase.jet_block_map_eq_top x).elim fun z y => o (c z x y) (by rw [add_mulVec, one_mulVec]; exact add_mem y (w z x y))] at d
     exact ⟨b, d⟩
   obtain ⟨b, l, -⟩ := pl β m
   obtain ⟨r1, r2⟩ := p1 β b m l
   obtain ⟨hImageEq, hEvalFour⟩ := p1 (β * β) (fun a => b (b a)) (fun x v => mulVec_mulVec x β β ▸ m _ (m x v)) fun z a v => mulVec_mulVec z β β ▸ l _ _ (l z a v)
-  have hMulVecEq := hUnique9 (ad r2 (hScaleRel r 31)) ((show H + βᴴ * H * β + (31 + 1) • H' = (1 + β)ᴴ * H * (1 + β) + (31 + 1) • H by
+  have hMulVecEq := hUnique (ad r2 (hScaleRel r 31)) ((show H + βᴴ * H * β + (31 + 1) • H' = (1 + β)ᴴ * H * (1 + β) + (31 + 1) • H by
     rw [conjTranspose_add, conjTranspose_one, add_mul, add_mul, mul_add, mul_add, one_mul, mul_one, mul_one, s]
     generalize H * β * β = T
     rw [k]
     module) ▸ ad (ad r r1) (hScaleRel r' 31))
-  have hMulVecEqSq := hUnique9 hEvalFour ((show H + βᴴ * H * β + βᴴ * H * β + (β * β)ᴴ * H * (β * β) = (1 + β * β)ᴴ * H * (1 + β * β) by
+  have hMulVecEqSq := hUnique hEvalFour ((show H + βᴴ * H * β + βᴴ * H * β + (β * β)ᴴ * H * (β * β) = (1 + β * β)ᴴ * H * (1 + β * β) by
     rw [conjTranspose_add, conjTranspose_one, add_mul, add_mul, mul_add, mul_add, one_mul, mul_one, mul_one, conjTranspose_mul, mul_assoc βᴴ βᴴ, s, ← mul_assoc βᴴ, s, ← mul_assoc H,
       add_assoc]) ▸ ad (ad (ad r r1) r1) hImageEq)
-  have hBMapsTo : ∀ a ∈ Γ, b a ∈ Γ := fun a v => (hBase68.jet_block_map_eq_top a).elim fun z y => (st β m z a v y).elim fun _ w => o w.2 (l z a y) ▸ w.1
+  have hBMapsTo : ∀ a ∈ Γ, b a ∈ Γ := fun a v => (hBase.jet_block_map_eq_top a).elim fun z y => (st β m z a v y).elim fun _ w => o w.2 (l z a y) ▸ w.1
   have j : ∀ a ∈ Γ, q (a + b a) = q a + q (b a) := fun a v => by simpa [e a v] using congrFun hMulVecEq a
   have z : ∀ a ∈ Γ, q (b a) = 0 := fun a v => by
     have x : q (a + b (b a)) = q a + q (b a) + q (b a) + q (b (b a)) := congrFun hMulVecEqSq a
@@ -130,13 +134,13 @@ theorem reduction_main {R : Matrix (Fin g) (Fin g) ℂ → (G → ℝ) → Prop}
     rw [_root_.map_add] at y
     rw [show a + b a - (b a + b (b a)) = a - b (b a) by abel] at w
     linarith [j a v, j _ (hBMapsTo a v), pr.2 a (b (b a))]
-  have : Finite (Γ.map b) := (hZeroFinite2.subset (by rintro _ ⟨a, v, rfl⟩; exact ⟨hBMapsTo a v, z a v⟩) : (Γ.map b : Set G).Finite)
-  have : DiscreteTopology Λ.toIntSubmodule := hBase68.localShiftPoint.1
-  have : IsZLattice ℝ Λ.toIntSubmodule := ⟨hBase68.localShiftPoint.2⟩
+  have : Finite (Γ.map b) := (hZeroFinite.subset (by rintro _ ⟨a, v, rfl⟩; exact ⟨hBMapsTo a v, z a v⟩) : (Γ.map b : Set G).Finite)
+  have : DiscreteTopology Λ.toIntSubmodule := hBase.localShiftPoint.1
+  have : IsZLattice ℝ Λ.toIntSubmodule := ⟨hBase.localShiftPoint.2⟩
   obtain ⟨t, n, n0, w⟩ := embed2 Λ.toIntSubmodule (β.mulVecLin.restrictScalars ℝ) m
-  have hKerBound := hbStep (LinearMap.ker β.mulVecLin) (n * Nat.card (Γ.map b)) (mul_ne_zero n0 Nat.card_pos.ne') t fun a v => (hBase68.jet_block_map_eq_top a).imp fun x y => by
+  have hKerBound := hbStep (LinearMap.ker β.mulVecLin) (n * Nat.card (Γ.map b)) (mul_ne_zero n0 Nat.card_pos.ne') t fun a v => (hBase.jet_block_map_eq_top a).imp fun x y => by
     have c : Nat.card (Γ.map b) • b a = 0 := congrArg Subtype.val (card_nsmul_eq_zero' (x := (⟨b a, a, v, rfl⟩ : Γ.map b)))
-    obtain ⟨l, p, q⟩ := w (Nat.card (Γ.map b) • x) ((hBase68.ker.1 _).1 (by rw [map_nsmul, ← c]; exact nsmul_mem (l x a y) _))
+    obtain ⟨l, p, q⟩ := w (Nat.card (Γ.map b) • x) ((hBase.ker.1 _).1 (by rw [map_nsmul, ← c]; exact nsmul_mem (l x a y) _))
     exact ⟨l, p, y, by rwa [mul_smul]⟩
   rw [show β = 0 from toLin'.map_eq_zero_iff.1 (LinearMap.ker_eq_top.1 hKerBound), mul_zero] at k
   exact ext fun i j => by simpa [sub_eq_zero] using congrFun (congrFun k.symm i) j

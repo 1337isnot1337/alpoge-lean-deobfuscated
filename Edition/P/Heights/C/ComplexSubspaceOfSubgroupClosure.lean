@@ -1,7 +1,10 @@
 /- Reading edition
 Uses holomorphic continuation and the structure of closed additive subgroups to construct
 a complex subspace representing subgroup closure up to lattice translations and
-multiplication.
+multiplication. Warning: `hNormOne10` carries two meanings here, a scalar
+decomposition equation and a membership fact; `EntireFunction.hom` is homogeneity
+of a monomial sum, not a homomorphism; `normalize_with_positions` constructs the
+complex subspace, it does not normalize positions.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements

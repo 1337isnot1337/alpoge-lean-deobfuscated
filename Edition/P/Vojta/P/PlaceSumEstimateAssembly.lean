@@ -1,6 +1,8 @@
 /- Reading edition
 Combines three linear inequalities into an explicit upper bound involving the binomial
 factor m(m−1)/2, then assembles bounded logarithmic terms into the place sum estimate.
+`hzBound11` carries two meanings here: a height factor bound and a coefficient sum bound.
+`logAbsDiscriminant2` is a shared archive name for the log absolute discriminant.
 -/
 
 import P.SurfaceInequalities.B.BmyEffectiveInputStatements
@@ -14,13 +16,13 @@ open BogomolovMiyaokaYauTheory BogomolovMiyaokaYauTheory.TangentFrame
 open Module ValuedFunctionFields NumberField Coordinates4
 open scoped Classical
 
-private theorem three_step_bound_combination {V m e baseConst9 hBox12 ty Y c slope3 η A B t : ℝ} (he : 0 < e) (hm : 2 ≤ m)
-    (hη : 0 ≤ η) (hA : slope3 ≤ A) (h1 : e * (V - baseConst9) ≤ hBox12) (h2 : hBox12 ≤ m * (m - 1) / 2 * ty + e * (B + t))
-    (h3 : ty ≤ e * (Y + c + slope3 * η)) :
-    V ≤ m * (m - 1) / 2 * (Y + A * η) + (baseConst9 + m * (m - 1) / 2 * c) + B + t := by
-  have hScaledTyLe : m * (m - 1) / 2 * ty ≤ m * (m - 1) / 2 * (e * (Y + c + slope3 * η)) :=
+private theorem three_step_bound_combination {V m e baseConst hBox ty Y c slope η A B t : ℝ} (he : 0 < e) (hm : 2 ≤ m)
+    (hη : 0 ≤ η) (hA : slope ≤ A) (h1 : e * (V - baseConst) ≤ hBox) (h2 : hBox ≤ m * (m - 1) / 2 * ty + e * (B + t))
+    (h3 : ty ≤ e * (Y + c + slope * η)) :
+    V ≤ m * (m - 1) / 2 * (Y + A * η) + (baseConst + m * (m - 1) / 2 * c) + B + t := by
+  have hScaledTyLe : m * (m - 1) / 2 * ty ≤ m * (m - 1) / 2 * (e * (Y + c + slope * η)) :=
     mul_le_mul_of_nonneg_left h3 (by nlinarith)
-  have hScaledEtaLe : m * (m - 1) / 2 * (Y + c + slope3 * η) ≤ m * (m - 1) / 2 * (Y + c + A * η) :=
+  have hScaledEtaLe : m * (m - 1) / 2 * (Y + c + slope * η) ≤ m * (m - 1) / 2 * (Y + c + A * η) :=
     mul_le_mul_of_nonneg_left (by nlinarith) (by nlinarith)
   have hMulLe := mul_le_mul_of_nonneg_left hScaledEtaLe he.le
   refine le_of_mul_le_mul_left ?_ he
@@ -38,23 +40,23 @@ theorem place_sum_estimate : LatticeVolumeReduction := by
     .real_add (by fun_prop) (.real_mul (by fun_prop) (.real_add (.real_mul (by fun_prop) (t1.comp (by fun_prop)))
       (by fun_prop))), fun g d N₀ J hg => ?_⟩
   obtain ⟨heightConstant, eA, hConstantSpec, hLogTwo⟩ := hc₃ d N₀ J
-  choose coef3 hEvalAux7 hCoefNonneg3 hCoefBound2 using fun s => hc₁ d s
+  choose coef hEvalAux7 hCoefNonneg3 hCoefBound2 using fun s => hc₁ d s
   have hχ : (0 : ℝ) ≤ 2 * g - 2 := by
     have : (2 : ℝ) ≤ g := by exact_mod_cast hg
     linarith
-  have hS : 0 ≤ ∑ s ∈ Finset.range (N₀ + 1), coef3 s := Finset.sum_nonneg fun s _ => hCoefNonneg3 s
-  refine ⟨heightConstant * (d * d + 1) + ∑ s ∈ Finset.range (N₀ + 1), coef3 s + (2 * g - 2) * N₀, by simp only [eA, hEvalAux7],
+  have hS : 0 ≤ ∑ s ∈ Finset.range (N₀ + 1), coef s := Finset.sum_nonneg fun s _ => hCoefNonneg3 s
+  refine ⟨heightConstant * (d * d + 1) + ∑ s ∈ Finset.range (N₀ + 1), coef s + (2 * g - 2) * N₀, by simp only [eA, hEvalAux7],
     by positivity, fun m hm => ?_⟩
-  obtain ⟨baseConst9, eL, hleft⟩ := hc₂ N₀ m (dim g m) (by omega)
-  refine ⟨baseConst9 + m * (m - 1) / 2 * ((2 * g - 2) * Real.log N₀.factorial + (2 * g - 2) * (N₀ * N₀)), by rw [eL], ?_⟩
+  obtain ⟨baseConst, eL, hleft⟩ := hc₂ N₀ m (dim g m) (by omega)
+  refine ⟨baseConst + m * (m - 1) / 2 * ((2 * g - 2) * Real.log N₀.factorial + (2 * g - 2) * (N₀ * N₀)), by rw [eL], ?_⟩
   clear eA hEvalAux7 eL hc₁ hc₂ hc₃
   intro F K _ _ _ _ _ _ n C E _ _ _ Y n₀ n₁ s r b u e R f γ γ' A₀ η ε B hFE hd hgen h₀ h₁ hodd hrs hη hEpsilon hmo hExistsZ
-    hR hSpanEq45 hno
+    hR hSpanEq hno
   obtain ⟨hStageInput, hStageBound⟩ := st F K n C g n₀ n₁ N₀ s Y b e A₀ hEpsilon
   obtain ⟨P⟩ := pl.exists_primes_under_ker_containing_and_avoiding F
   obtain ⟨c, q, ⟨hq, hq', hc⟩, hCQEstimate⟩ := hLogTwo F K n C hd P Y s r g n₀ n₁ b u η _ e R hStageInput hmo hgen hg h₀ h₁ hodd
     hEpsilon.rat.2 hStageBound hR
-  obtain ⟨Z, hZSpec⟩ := hExistsZ _ ((((ch K Y).2.2 Y).2.2 m).2.2 _ f hSpanEq45)
+  obtain ⟨Z, hZSpec⟩ := hExistsZ _ ((((ch K Y).2.2 Y).2.2 m).2.2 _ f hSpanEq)
   obtain ⟨E', _, _, _, hExtension, hExtensionSpec⟩ := (pl.plain E).2.1 Z
   obtain ⟨T, hT⟩ := pl.ext E'
   obtain ⟨D⟩ := pl.below F E' T (hFE.trans hExtension)
@@ -62,7 +64,7 @@ theorem place_sum_estimate : LatticeVolumeReduction := by
   obtain ⟨y, hy, hyi, hyf, hYBound⟩ := psum F E' P T D R N₀.factorial (2 * g - 2) ((2 * g - 2) * (N₀ * (N₀ + η)))
     N₀.factorial_ne_zero hχ
   obtain ⟨l, hl, hlv, hlt⟩ := hleft F K n C E E' T Y Y s b f γ γ' hT hExtension hStageInput
-    (fun j => hSpanEq45 ▸ Submodule.subset_span ⟨j, rfl⟩) hno
+    (fun j => hSpanEq ▸ Submodule.subset_span ⟨j, rfl⟩) hno
   have hHtNonneg : 0 ≤ ht b := (pl.part.1 _ _ b b fun j => .inr (.inr ⟨j, rfl⟩)).1
   have hW := hEpsilon.height
   have hL := (pl.plain F).2.2.2.1
@@ -77,7 +79,7 @@ theorem place_sum_estimate : LatticeVolumeReduction := by
   have hSProductNonneg := mul_nonneg hS x0
   have hGenusProductNonneg : 0 ≤ (2 * g - 2) * N₀ * (W + logAbsDiscriminant2 F + 1) := by positivity
   have hh : heightConstant * (finrank ℚ F * (finrank ℚ F * W) + ht b + logAbsDiscriminant2 F + 1) ≤ η + (heightConstant * (d * d + 1) +
-      ∑ s ∈ Finset.range (N₀ + 1), coef3 s + (2 * g - 2) * N₀) * (W + logAbsDiscriminant2 F + 1) := by
+      ∑ s ∈ Finset.range (N₀ + 1), coef s + (2 * g - 2) * N₀) * (W + logAbsDiscriminant2 F + 1) := by
     have hzBound11 : (finrank ℚ F : ℝ) * (finrank ℚ F * W) ≤ d * (d * W) := by gcongr
     have y2 : 0 ≤ (d : ℝ) * d * (logAbsDiscriminant2 F + 1) := by positivity
     have hScaledHeightLe : heightConstant * (finrank ℚ F * (finrank ℚ F * W) + ht b + logAbsDiscriminant2 F + 1) ≤ heightConstant * ((d * d + 1) * (W + logAbsDiscriminant2 F + 1)) :=
@@ -88,7 +90,7 @@ theorem place_sum_estimate : LatticeVolumeReduction := by
       ⟨fun h => (hc ν w hw).1 ?_, fun i => by simpa only [Matrix.map_apply, hι] using ((hc ν w hw).2 i).trans hh⟩⟩)
     (by simpa only [hι] using hq'.trans hh) (fun a => (hCoefBound2 s F hd b r u η hη hStageInput.points hmo a).trans ?_) hy hl hlv
     (fun v => ?_) (fun v => ?_)
-  · refine three_step_bound_combination hE (by exact_mod_cast hm) (slope3 := (2 * g - 2) * N₀) hη ?_ hlt key (hYBound.trans (le_of_eq (by ring)))
+  · refine three_step_bound_combination hE (by exact_mod_cast hm) (slope := (2 * g - 2) * N₀) hη ?_ hlt key (hYBound.trans (le_of_eq (by ring)))
     have : 0 ≤ heightConstant * (d * d + 1) := by positivity
     linarith
   · have e1 : (algebraMap E' Qbar).mapMatrix ((c ν w).map ι) = (algebraMap F Qbar).mapMatrix (c ν w) := by
@@ -96,9 +98,9 @@ theorem place_sum_estimate : LatticeVolumeReduction := by
     have e2 := (algebraMap E' Qbar).map_det ((c ν w).map ι)
     rw [h, e1, ← RingHom.map_det, map_zero] at e2
     exact (map_eq_zero _).1 e2.symm
-  · have hzBound11 : coef3 s ≤ ∑ s ∈ Finset.range (N₀ + 1), coef3 s :=
+  · have hzBound11 : coef s ≤ ∑ s ∈ Finset.range (N₀ + 1), coef s :=
       Finset.single_le_sum (fun s _ => hCoefNonneg3 s) (Finset.mem_range.2 (by omega))
-    have y2 : coef3 s * (ht b + logAbsDiscriminant2 F + 1) ≤ (∑ s ∈ Finset.range (N₀ + 1), coef3 s) * (W + logAbsDiscriminant2 F + 1) :=
+    have y2 : coef s * (ht b + logAbsDiscriminant2 F + 1) ≤ (∑ s ∈ Finset.range (N₀ + 1), coef s) * (W + logAbsDiscriminant2 F + 1) :=
       mul_le_mul hzBound11 (by linarith) (by positivity) hS
     nlinarith
   · obtain ⟨σ, hσ⟩ := hT.inf v

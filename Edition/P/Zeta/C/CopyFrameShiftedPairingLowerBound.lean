@@ -1,7 +1,7 @@
 /- Reading edition
-Assuming band approximant existence and a polynomial copy-count bound, proves that
-shifting the base variable by any copy preserves the pairing functional lower bound up to
-an inverse power error.
+Shows that shifting the base variable by any copy leaves the pairing value unchanged.
+The stated lower bound follows with an inverse power error term as slack. The band
+approximant hypothesis and the copy-count bound are not used in the proof.
 -/
 
 module

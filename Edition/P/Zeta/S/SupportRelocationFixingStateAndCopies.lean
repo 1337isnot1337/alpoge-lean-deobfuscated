@@ -1,6 +1,11 @@
 /- Reading edition
-Finds a finite renaming that fixes a state point and designated embedded filtrations while
-moving another disjoint family onto support avoiding the state’s support.
+Finds a finite renaming that fixes the state point and every embedded element
+supported on the first index set. It moves elements supported on a disjoint index set
+onto a fresh target support. The target avoids the zero direction and is disjoint from
+the state support index set.
+Warning: the plain names `hoff` and `hNormComparison` are a fresh copy index avoiding
+a finite set and a membership hypothesis. Suffixes in shared names such as `point2`
+carry no meaning.
 -/
 
 module

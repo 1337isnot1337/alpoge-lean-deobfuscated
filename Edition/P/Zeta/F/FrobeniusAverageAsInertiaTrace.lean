@@ -166,7 +166,7 @@ theorem sum_trace_over_congruence_set {V : Type} [AddCommGroup V] [Module ℂ V]
 
 theorem averageFrobeniusValue_eq_invariant_trace [IsGalois K L] {V : Type} [AddCommGroup V] [Module ℂ V]
     [FiniteDimensional ℂ V] (ρ : Representation ℂ Gal(L/K) V) (v : HeightOneSpectrum (𝓞 K))
-    (Q : Ideal (𝓞 L)) (hQ : Q.IsPrime) (hComap4 : Q.comap (algebraMap (𝓞 K) (𝓞 L)) = v.asIdeal)
+    (Q : Ideal (𝓞 L)) (hQ : Q.IsPrime) (hComapEq : Q.comap (algebraMap (𝓞 K) (𝓞 L)) = v.asIdeal)
     (σ : Gal(L/K)) (hσ : IsFrobeniusAt2 v σ Q) (A : Module.End ℂ (inertiaInvariants2 ρ Q))
     (hA : ∀ x : inertiaInvariants2 ρ Q, (A x : V) = ρ σ x) (j : ℕ) (hj : 1 ≤ j) :
     averageFrobeniusValue (representationTrace ρ) v j = LinearMap.trace ℂ (inertiaInvariants2 ρ Q) (A ^ j) := by
@@ -174,7 +174,7 @@ theorem averageFrobeniusValue_eq_invariant_trace [IsGalois K L] {V : Type} [AddC
   have hPrimeTransitive : ∀ Q' : Ideal (𝓞 L), Q'.IsPrime →
       Q'.comap (algebraMap (𝓞 K) (𝓞 L)) = v.asIdeal → ∃ τ : Gal(L/K), τ • Q = Q' := by
     intro Q' hQ' hQPrimeProp
-    haveI : Q.LiesOver v.asIdeal := ⟨hComap4.symm⟩
+    haveI : Q.LiesOver v.asIdeal := ⟨hComapEq.symm⟩
     haveI : Q'.LiesOver v.asIdeal := ⟨hQPrimeProp.symm⟩
     exact Ideal.exists_smul_eq_of_isGaloisGroup v.asIdeal Q Q' Gal(L/K)
   have hfin : (frobeniusPrimePairs (L := L) v j).Finite := by
@@ -190,12 +190,12 @@ theorem averageFrobeniusValue_eq_invariant_trace [IsGalois K L] {V : Type} [AddC
     intro Q' g
     simp [F]
   have hSigmaPowMemF : σ ^ j ∈ F Q := (hMemFIff _ _).mpr (frobenius_pow_congruence hσ j)
-  refine average_eq_of_uniform_fibers _ ⟨(Q, σ ^ j), hfin.mem_toFinset.mpr ⟨hQ, hComap4, frobenius_pow_congruence hσ j⟩⟩
+  refine average_eq_of_uniform_fibers _ ⟨(Q, σ ^ j), hfin.mem_toFinset.mpr ⟨hQ, hComapEq, frobenius_pow_congruence hσ j⟩⟩
     (representationTrace ρ) _ (F Q).card (Finset.card_ne_zero_of_mem hSigmaPowMemF) ?_
   intro a ha
   obtain ⟨⟨a', galElement⟩, hx, rfl⟩ := Finset.mem_image.mp ha
-  obtain ⟨hAPrime, hAComap, -⟩ := hfin.mem_toFinset.mp hx
-  obtain ⟨τ, rfl⟩ := hPrimeTransitive a' hAPrime hAComap
+  obtain ⟨hPrimeQ, hComapQ, -⟩ := hfin.mem_toFinset.mp hx
+  obtain ⟨τ, rfl⟩ := hPrimeTransitive a' hPrimeQ hComapQ
   have hFilterEqFiberImage : hfin.toFinset.filter (fun x => x.1 = τ • Q) = (F (τ • Q)).image (Prod.mk (τ • Q)) := by
     ext ⟨b, g⟩
     simp only [Finset.mem_filter, Set.Finite.mem_toFinset, Finset.mem_image, Prod.mk.injEq,
@@ -204,7 +204,7 @@ theorem averageFrobeniusValue_eq_invariant_trace [IsGalois K L] {V : Type} [AddC
     · rintro ⟨⟨-, -, hg⟩, rfl⟩
       exact ⟨g, hg, rfl, rfl⟩
     · rintro ⟨g', hg', rfl, rfl⟩
-      exact ⟨⟨hAPrime, hAComap, hg'⟩, rfl⟩
+      exact ⟨⟨hPrimeQ, hComapQ, hg'⟩, rfl⟩
   have hconj : ∀ g, g ∈ F (τ • Q) ↔ τ⁻¹ * g * τ ∈ F Q := fun g => by
     rw [hMemFIff, hMemFIff, congruence_conj_prime_iff]
   have hConjMemF : ∀ g ∈ F Q, τ * g * τ⁻¹ ∈ F (τ • Q) := fun g hg => by

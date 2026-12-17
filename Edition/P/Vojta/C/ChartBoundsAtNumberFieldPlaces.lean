@@ -1,6 +1,8 @@
 /- Reading edition
 Selects chart data with nonzero logarithmic Jacobians to bound specialized functions at
 finite and infinite places, with unit coordinates at suitable finite places.
+Warning: `hIndexJ` states that logarithmic Jacobians lie in the local ring, not an index
+condition. `paddedTensor` is a bound on coefficient evaluations, not a tensor.
 -/
 
 module

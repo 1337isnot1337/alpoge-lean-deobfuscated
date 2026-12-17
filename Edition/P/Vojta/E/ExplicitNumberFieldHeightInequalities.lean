@@ -2,6 +2,9 @@
 Defines explicit growth parameters and formulates number field height inequalities
 involving local divisor contributions, truncated counting, extension degrees and
 discriminants.
+Warning: `onePlusLogAbsDiscriminant` is a Weil function for the divisor, or a family of
+Weil functions for the divisors. It is not the quantity one plus a log discriminant.
+That quantity appears only in the error terms. The suffix in `auxiliaryBound5` is empty.
 -/
 
 import P.Vojta.A.AtlasValuationAndHeightTransfer
@@ -22,20 +25,20 @@ def ExplicitTowerGrowthStatement : Prop := ParameterizedAtlasPlaceBound (fun g j
 def VariableDivisorHeightInequality : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (K A : V.Divisor2) (p : ℕ) (D : Fin p → V.Divisor2),
     K.IsCanonical2 → A.IsBig2 → (∀ i, (D i).IsNormalCrossings2) → ∀ ε : ℝ, 0 < ε →
-  ∃ (B : ℕ) (Z : Closeds V.X), Z ≠ ⊤ ∧ ∀ (lK2 hLocPair8 : V.LocalHeight2) (onePlusLogAbsDiscriminant : Fin p → V.LocalHeight2),
-    K.IsWeilFunction2 lK2 → A.IsWeilFunction2 hLocPair8 → (∀ i, (D i).IsWeilFunction2 (onePlusLogAbsDiscriminant i)) →
+  ∃ (B : ℕ) (Z : Closeds V.X), Z ≠ ⊤ ∧ ∀ (lK2 hAWeil : V.LocalHeight2) (onePlusLogAbsDiscriminant : Fin p → V.LocalHeight2),
+    K.IsWeilFunction2 lK2 → A.IsWeilFunction2 hAWeil → (∀ i, (D i).IsWeilFunction2 (onePlusLogAbsDiscriminant i)) →
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F), P.pt ∉ Z →
     ∀ (T : Finset (IndexSet F)) (j : T → Fin p),
-      lK2.height2 P + (∑ w : T, (onePlusLogAbsDiscriminant (j w) F P w - w.1.logNorm2)) / finrank k F ≤ ε * hLocPair8.height2 P +
+      lK2.height2 P + (∑ w : T, (onePlusLogAbsDiscriminant (j w) F P w - w.1.logNorm2)) / finrank k F ≤ ε * hAWeil.height2 P +
         C * ((1 + Real.log (finrank ℚ F)) ^ B + Real.log |(discr F : ℝ)| / finrank ℚ F)
 
 def TruncatedCountingHeightInequality : Prop :=
   ∀ (k : Type) [Field k] [NumberField k] (V : Variety2 k) (K D A : V.Divisor2),
     K.IsCanonical2 → D.IsNormalCrossings2 → A.IsBig2 → ∀ ε : ℝ, 0 < ε →
-  ∃ (B : ℕ) (Z : Closeds V.X), Z ≠ ⊤ ∧ ∀ (S : Finset (IndexSet k)) (lK2 onePlusLogAbsDiscriminant hLocPair8 : V.LocalHeight2),
-    K.IsWeilFunction2 lK2 → D.IsWeilFunction2 onePlusLogAbsDiscriminant → A.IsWeilFunction2 hLocPair8 →
+  ∃ (B : ℕ) (Z : Closeds V.X), Z ≠ ⊤ ∧ ∀ (S : Finset (IndexSet k)) (lK2 onePlusLogAbsDiscriminant hAWeil : V.LocalHeight2),
+    K.IsWeilFunction2 lK2 → D.IsWeilFunction2 onePlusLogAbsDiscriminant → A.IsWeilFunction2 hAWeil →
   ∃ C : ℝ, ∀ (F : Type) [Field F] [NumberField F] [Algebra k F] (P : V.RationalPoint2 F), P.pt ∉ Z →
-    lK2.height2 P + onePlusLogAbsDiscriminant.height2 P ≤ onePlusLogAbsDiscriminant.truncatedCount2 P S + ε * hLocPair8.height2 P +
+    lK2.height2 P + onePlusLogAbsDiscriminant.height2 P ≤ onePlusLogAbsDiscriminant.truncatedCount2 P S + ε * hAWeil.height2 P +
       C * Real.log (2 * finrank ℚ F) ^ B * (1 + Real.log |(discr F : ℝ)| / finrank ℚ F)
 
 end ArithmeticCore.V.AtlasAssembly

@@ -162,24 +162,24 @@ def assemblyStatement : Prop :=
 theorem roth_bound_of_components (hC : binomialTailScalingStatement) (hP : parameterChoiceStatement) (h5 :
     auxExistenceBinomialStatement)
     (hA : assemblyStatement) (h1 : goodReductionStatement)
-    (h2 : wittFactorizationStatement) (h4 : productVanishingStatement) (hIsolation : derivativeLossStatement)
-        (h7 : derivativeHomogeneousStatement) (hSecond9 : monomialCombinationStatement) (hFourth7 : graphReductionStatement)
-    (hPowerLowerBound : frobeniusEvalNonzeroStatement) : RothParametersExistWith polynomialRothIndexBound ThueSiegelAdmissible := by
+    (h2 : wittFactorizationStatement) (h4 : productVanishingStatement) (hDerivativeLoss : derivativeLossStatement)
+        (h7 : derivativeHomogeneousStatement) (hMonomialCombination : monomialCombinationStatement) (hGraphReduction : graphReductionStatement)
+    (hFrobeniusEvalNe : frobeniusEvalNonzeroStatement) : RothParametersExistWith polynomialRothIndexBound ThueSiegelAdmissible := by
   intro n d t hn hd κ hκ hβ
   obtain ⟨K, h, e, t₀, ν, hG, hA', he, hν, hc⟩ := hP hC n d t hn hd κ hκ hβ
-  exact ⟨K, h, e, t₀, hG, hA h1 h2 h4 hIsolation h7 hSecond9 hFourth7 hPowerLowerBound n d _ K h e t₀ ν _ hd hG.2.2.2.2.2.2.2.2.1 hA'
+  exact ⟨K, h, e, t₀, hG, hA h1 h2 h4 hDerivativeLoss h7 hMonomialCombination hGraphReduction hFrobeniusEvalNe n d _ K h e t₀ ν _ hd hG.2.2.2.2.2.2.2.2.1 hA'
     (h5 n d e ν hA'.1 he hν hc)⟩
 
 theorem simple_roth_bound_of_components (hP : simpleParameterChoiceStatement) (h5 :
     auxExistenceCountingStatement)
     (hA : assemblyStatement) (h1 : goodReductionStatement) (h2 : wittFactorizationStatement)
-    (h4 : productVanishingStatement) (hIsolation : derivativeLossStatement) (h7 : derivativeHomogeneousStatement)
-        (hSecond9 : monomialCombinationStatement) (hFourth7 : graphReductionStatement) (hPowerLowerBound :
+    (h4 : productVanishingStatement) (hDerivativeLoss : derivativeLossStatement) (h7 : derivativeHomogeneousStatement)
+        (hMonomialCombination : monomialCombinationStatement) (hGraphReduction : graphReductionStatement) (hFrobeniusEvalNe :
             frobeniusEvalNonzeroStatement) :
     RothParametersExistWith polynomialRothIndexBound ThueSiegelAdmissibleChernoff := by
   intro n d t hn hd κ hκ hβ
   obtain ⟨K, h, e, t₀, ν, lam, hG, hA', he, hl, hc⟩ := hP n d t hn hd κ hκ hβ
-  exact ⟨K, h, e, t₀, hG, hA h1 h2 h4 hIsolation h7 hSecond9 hFourth7 hPowerLowerBound n d _ K h e t₀ ν _ hd hG.2.2.2.2.2.2.2.2.1 hA'
+  exact ⟨K, h, e, t₀, hG, hA h1 h2 h4 hDerivativeLoss h7 hMonomialCombination hGraphReduction hFrobeniusEvalNe n d _ K h e t₀ ν _ hd hG.2.2.2.2.2.2.2.2.1 hA'
     (h5 n d e ν lam hA'.1 he hl hc)⟩
 
 end ArithBounds.RothTheorem2

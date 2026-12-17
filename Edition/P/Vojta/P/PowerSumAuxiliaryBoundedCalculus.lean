@@ -2,6 +2,8 @@
 Develops degree and coefficient size bounds for flattened polynomials, Hasse derivatives,
 scaled linear substitutions and cleared quotients, combining them into a cubic size bound
 for an auxiliary representation.
+Warning: numeric suffixes in declaration names such as `bounded_mul29`, `bounded_sum11`
+and `bounded_rename18` carry no meaning. The statements give the actual bounds.
 -/
 
 module

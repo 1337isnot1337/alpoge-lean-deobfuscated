@@ -1,6 +1,8 @@
 /- Reading edition
 Combines trace invariance and commutation identities with the supplied bounds to generate
 integral matrices commuting with a complex structure by matrices of bounded trace pairing.
+Warning: `valuation_condition_algebraic_iff` is the field-over-structure datum, not an
+if-and-only-if valuation condition.
 -/
 
 import P.AdditionalResults.B.BoundedGeneratorsAndSymplecticForms
@@ -23,11 +25,11 @@ theorem conj {A : Type} [Monoid A] {g g' b j j' : A} (e1 : g * j = j' * g) (e2 :
   rw [mul_assoc, e1, ← mul_assoc, mul_assoc g', c, ← mul_assoc, e2]
   simp only [mul_assoc]
 
-theorem gen (sharedConsequence2 : kernelBoundTransfer) (minimalSpanBound : MinimalSubspaceSpanBound) (consequence_of_common_and_shared : SiegelProjectionStatement) (jointInput3 : ReducedFormGeneratorBound) (adj : AlgebraicExtensionZeroBound) (num : NumericalBounds) {h R : ℕ} {k : Siegel2.hErrorNonneg2.ComplexSubfield} {W : CoordinateFamily h}
+theorem gen (kernelBoundInput : kernelBoundTransfer) (minimalSpanBound : MinimalSubspaceSpanBound) (consequence_of_common_and_shared : SiegelProjectionStatement) (reducedFormBoundInput : ReducedFormGeneratorBound) (adj : AlgebraicExtensionZeroBound) (num : NumericalBounds) {h R : ℕ} {k : Siegel2.hErrorNonneg2.ComplexSubfield} {W : CoordinateFamily h}
     (sc : Sc h R) (fd : FiniteDimensional ℚ k) (valuation_condition_algebraic_iff : Over k W) (a : MatrixFamily h ℤ) (ha : intMatrixCast4 ℝ a * -hcLe2 W = -hcLe2 W * intMatrixCast4 ℝ a) :
     a ∈ AddSubgroup.closure {b : MatrixFamily h ℤ | intMatrixCast4 ℝ b * -hcLe2 W = -hcLe2 W * intMatrixCast4 ℝ b ∧
       (J (Fin h) ℤ * (bᵀ * -J (Fin h) ℤ * b)).trace ≤ scale2 99 R (Module.finrank ℚ k)} := by
-  obtain ⟨γ, 𝔥, red, adm, toMatrix3⟩ := sharedConsequence2 h R k W sc fd valuation_condition_algebraic_iff
+  obtain ⟨γ, 𝔥, red, adm, toMatrix3⟩ := kernelBoundInput h R k W sc fd valuation_condition_algebraic_iff
   obtain ⟨hScSpec, sc⟩ := sc
   obtain ⟨-, rR, hR⟩ := sc h le_rfl
   have core : Core (Siegel2.act2 γ.1 W) _ := ⟨red, minimalSpanBound h R _ _ 𝔥 hScSpec hR adm toMatrix3⟩
@@ -54,36 +56,36 @@ theorem gen (sharedConsequence2 : kernelBoundTransfer) (minimalSpanBound : Minim
     (by rw [one_div, inv_inv]; exact Nat.cast_le.2 rR)
   have hTauCore := (hcSpec τ core.1).1
   rw [← neg_structure_mul_neg_form m] at hTauCore
-  have toMatrix3 := jointInput3 (SymplecticIndex h) (GrowthBounds.E 2 R) N c' _ _ _ (hScSpec.E 2) (GrowthBounds.le_E_of_le 2 (by omega)) c0 hcBound hTauCore
+  have toMatrix3 := reducedFormBoundInput (SymplecticIndex h) (GrowthBounds.E 2 R) N c' _ _ _ (hScSpec.E 2) (GrowthBounds.le_E_of_le 2 (by omega)) c0 hcBound hTauCore
     (adj Unit (SymplecticIndex h) (.ofComplexStructure (-hcLe2 τ)) 1 _ ⊥ (neg_symplectic_form_compatible m)).1 pr
-  have hTensorLe : scale2 12 (GrowthBounds.E 2 R) N ≤ scale2 19 R d := by
+  have hScaleLe : scale2 12 (GrowthBounds.E 2 R) N ≤ scale2 19 R d := by
     rw [scale2, GrowthBounds.E_comp]
     exact num.1 14 18 19 R N d hScSpec (by omega) (by omega) (hN.trans (num.1 4 17 18 R _ d hScSpec (by omega) (by omega)
       (num.1 9 16 17 R _ d hScSpec (by omega) (by omega) le_rfl)))
-  have hTensorAux := scale_le_level_bound 19 R d
-  have hTensorPowLe : scale2 19 R d ^ 7 ≤ scale2 99 R d := ((num.2.1 0 R _ hScSpec).2.2 7 (le_trans (by norm_num) hScSpec)).2.1.trans
+  have hScaleLevelBound := scale_le_level_bound 19 R d
+  have hScalePowLe : scale2 19 R d ^ 7 ≤ scale2 99 R d := ((num.2.1 0 R _ hScSpec).2.2 7 (le_trans (by norm_num) hScSpec)).2.1.trans
     (num.1 1 19 99 R _ d hScSpec (by omega) (by omega) le_rfl)
-  generalize scale2 19 R d = Y at hTensorLe hTensorAux hTensorPowLe
-  generalize scale2 99 R d = Z at hTensorPowLe ⊢
-  generalize scale2 12 (GrowthBounds.E 2 R) N = X at hTensorLe toMatrix3
-  have hOneLeY : 1 ≤ Y := le_trans (by norm_num) (le_trans hScSpec hTensorAux)
+  generalize scale2 19 R d = Y at hScaleLe hScaleLevelBound hScalePowLe
+  generalize scale2 99 R d = Z at hScalePowLe ⊢
+  generalize scale2 12 (GrowthBounds.E 2 R) N = X at hScaleLe toMatrix3
+  have hOneLeY : 1 ≤ Y := le_trans (by norm_num) (le_trans hScSpec hScaleLevelBound)
   have hCardLe : card (SymplecticIndex h) ≤ Y := by omega
-  have hConjAux := toMatrix3 ((P.CentralizerTraceProjections.mem_end_iff_commute (.ofComplexStructure (-hcLe2 τ)) (γ.1 * a * (γ⁻¹).1)).2 (by rw [int_matrix_cast_mul, int_matrix_cast_mul]; exact conj e2 e1 ha))
+  have hConjMem := toMatrix3 ((P.CentralizerTraceProjections.mem_end_iff_commute (.ofComplexStructure (-hcLe2 τ)) (γ.1 * a * (γ⁻¹).1)).2 (by rw [int_matrix_cast_mul, int_matrix_cast_mul]; exact conj e2 e1 ha))
   have hConjEq : a = (γ⁻¹).1 * (γ.1 * a * (γ⁻¹).1) * γ.1 := by
     rw [Matrix.mul_assoc, Matrix.mul_assoc, h1, Matrix.mul_one, ← Matrix.mul_assoc, h1, Matrix.one_mul]
   rw [hConjEq]
   clear hConjEq
-  generalize γ.1 * a * (γ⁻¹).1 = x at hConjAux
-  induction hConjAux using AddSubgroup.closure_induction with
+  generalize γ.1 * a * (γ⁻¹).1 = x at hConjMem
+  induction hConjMem using AddSubgroup.closure_induction with
   | mem b hb =>
     refine AddSubgroup.subset_closure ⟨by rw [int_matrix_cast_mul, int_matrix_cast_mul]; exact conj e1 e2 hb.1.1, ?_⟩
     rw [trace_pairing_invariant (SymplecticGroup.mem_iff.1 γ.2) (by
       rw [Matrix.mul_neg, Matrix.neg_mul, SymplecticGroup.mem_iff'.1 (γ⁻¹).2])]
-    have hbBound : ∀ i l, |b i l| ≤ Y := fun i l => (hb.2 i l).trans (Nat.cast_le.2 hTensorLe)
+    have hbBound : ∀ i l, |b i l| ≤ Y := fun i l => (hb.2 i l).trans (Nat.cast_le.2 hScaleLe)
     have hTransposeBound := abs_triple_product_le_pow_five (p := bᵀ) (fun i l => hbBound l i) (fun i l => (abs_neg_symplectic_entry_le_one i l).trans (Nat.one_le_cast.2 hOneLeY)) hbBound hCardLe
-    have hSieveBound := abs_mul_entry_le (p := J (Fin h) ℤ) (A := 1) (fun i l => by simpa using abs_neg_symplectic_entry_le_one i l) hTransposeBound hCardLe
-    refine (Finset.sum_le_card_nsmul _ _ _ fun i _ => (le_abs_self _).trans (hSieveBound i i)).trans ?_
-    have : card (SymplecticIndex h) * (Y * (1 * Y ^ 5)) ≤ Z := (Nat.mul_le_mul_right _ hCardLe).trans ((show _ = Y ^ 7 by ring).trans_le hTensorPowLe)
+    have hEntryBound := abs_mul_entry_le (p := J (Fin h) ℤ) (A := 1) (fun i l => by simpa using abs_neg_symplectic_entry_le_one i l) hTransposeBound hCardLe
+    refine (Finset.sum_le_card_nsmul _ _ _ fun i _ => (le_abs_self _).trans (hEntryBound i i)).trans ?_
+    have : card (SymplecticIndex h) * (Y * (1 * Y ^ 5)) ≤ Z := (Nat.mul_le_mul_right _ hCardLe).trans ((show _ = Y ^ 7 by ring).trans_le hScalePowLe)
     rw [nsmul_eq_mul, Finset.card_univ]
     exact_mod_cast this
   | zero => rw [Matrix.mul_zero, Matrix.zero_mul]; exact zero_mem _

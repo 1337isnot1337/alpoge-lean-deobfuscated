@@ -1,7 +1,13 @@
 /- Reading edition
-Computes ℓ-adic valuations of products, powers and negatives, and constant terms of lower
-node factors. Shows their valuation sum is half of b times discriminant valuations and
-finds truncated inverses for remaining factors.
+Computes prime valuations of products, powers, and negatives, and constant terms of
+lower node factors. The valuation sum of those constant terms is half of b times the
+sum of valuations of the node polynomial evaluations. It also splits a shifted
+cofactor power and, under the stated exponent bound, finds a polynomial whose product
+with the remaining factor has the stated truncated coefficients and constant term
+valuation bound.
+Warning: the namespace name `Probabilistic` involves no probability here. The plain
+name `hDegreeLe` is the defining equation for the node differences. The shared field
+name `radius8` carries no fixed value eight.
 -/
 
 module

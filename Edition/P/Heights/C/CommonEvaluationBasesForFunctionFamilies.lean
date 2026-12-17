@@ -1,6 +1,8 @@
 /- Reading edition
 Selects a common basis of functions with invertible evaluation matrices on two sets
 whenever the same linear combinations vanish on both sets.
+Name to read with care: `hNonzero` says the span is not the whole space, not that
+something is nonzero.
 -/
 
 import Mathlib
@@ -30,9 +32,9 @@ theorem exists_eval_det_ne_zero_of_indep {X : Type*} {r : ℕ} (g : Fin r → X 
     refine LinearMap.ext fun v => ?_
     rw [LinearMap.pi_apply_eq_sum_univ φ v]
     simp [show ∀ l, φ (fun j => if l = j then 1 else 0) = 0 from hCoeffZero]
-  obtain ⟨κ, a, -, hSpanEq32, hli⟩ := exists_linearIndependent' K ρ
-  rw [htop] at hSpanEq32
-  let b := Basis.mk hli (by rw [hSpanEq32])
+  obtain ⟨κ, a, -, hSpanEq, hli⟩ := exists_linearIndependent' K ρ
+  rw [htop] at hSpanEq
+  let b := Basis.mk hli (by rw [hSpanEq])
   have : Finite κ := Module.Finite.finite_basis b
   let _ : Fintype κ := Fintype.ofFinite κ
   have hcard : Fintype.card κ = r := by
@@ -50,11 +52,11 @@ theorem exists_common_evaluation_basis {Z J : Type*} [Fintype J] (f : J → Z �
       ∀ g ∈ Submodule.span K (Set.range f), ∃ c : Fin r → K, ∀ w ∈ A ∪ B, g w = ∑ l, c l * f (j l) w := by
   classical
   let rowFun : J → (B → K) := fun j b => f j b
-  obtain ⟨κ, a, ha, hSpanEq32, hli⟩ := exists_linearIndependent' K rowFun
+  obtain ⟨κ, a, ha, hSpanEq, hli⟩ := exists_linearIndependent' K rowFun
   have : Finite κ := Finite.of_injective a ha
   let _ : Fintype κ := Fintype.ofFinite κ
   have hr : Fintype.card κ = finrank K (Submodule.span K (Set.range rowFun)) := by
-    rw [← hSpanEq32, finrank_span_eq_card hli]
+    rw [← hSpanEq, finrank_span_eq_card hli]
   let e : Fin (Fintype.card κ) ≃ κ := (Fintype.equivFin κ).symm
   let j : Fin (Fintype.card κ) → J := a ∘ e
   have hLinIndepComp : LinearIndependent K (fun l => rowFun (j l)) := hli.comp e e.injective
@@ -85,7 +87,7 @@ theorem exists_common_evaluation_basis {Z J : Type*} [Fintype J] (f : J → Z �
   have hmem : (∑ j', p j' • rowFun j') ∈ Submodule.span K (Set.range fun l => rowFun (j l)) := by
     have hRangeEq : Set.range (fun l => rowFun (j l)) = Set.range (rowFun ∘ a) := by
       rw [show (fun l => rowFun (j l)) = (rowFun ∘ a) ∘ e from rfl, Set.range_comp, e.range_eq_univ, Set.image_univ]
-    rw [hRangeEq, hSpanEq32]
+    rw [hRangeEq, hSpanEq]
     exact Submodule.sum_mem _ fun j' _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j', rfl⟩)
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).1 hmem
   refine ⟨c, ?_⟩

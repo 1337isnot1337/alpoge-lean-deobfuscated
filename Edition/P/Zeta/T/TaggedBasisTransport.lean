@@ -1,7 +1,9 @@
 /- Reading edition
-Builds finitary shear automorphisms of finitely supported sequences, proves their
-composition and inversion rules, and uses them to realize integer basis changes of
-coordinate data fixing the zero coordinate.
+Builds finitary shear automorphisms of finitely supported sequences. Shears with the
+same functionals compose by adding their vectors when the functionals vanish on the
+second vector family, and negation gives the inverse. Two such shears realize a matrix
+over the integers, read modulo p^(m+1), as a basis change fixing the zero coordinate.
+Warning: `shearMatrix` is a linear equivalence, not a matrix.
 -/
 
 module
@@ -64,8 +66,8 @@ theorem finitary_shear_apply_zero (a : A → (ℕ →₀ R)) (f : A → Module.D
 
 theorem exists_disjoint_uniform_copy [DecidableEq A] (v : A → (ℕ →₀ R)) (ψ : A → Module.Dual R (ℕ →₀ R)) (c : A → ℕ)
     (hc : Function.Injective c) (hc0 : ∀ k, c k ≠ 0) (hNz2 : ∀ k, v k 0 = 0)
-    (hPsiZero2 : ∀ j, ψ j (Finsupp.single 0 1) = 0) (hvc : ∀ j k, v j (c k) = 0)
-    (hPsiC3 : ∀ j k, ψ j (Finsupp.single (c k) 1) = 0) (hd : ∀ j k, ψ j (v k) = if j = k then 1 else 0)
+    (hPsiZeroAtZero : ∀ j, ψ j (Finsupp.single 0 1) = 0) (hvc : ∀ j k, v j (c k) = 0)
+    (hPsiZeroAtCopy : ∀ j k, ψ j (Finsupp.single (c k) 1) = 0) (hd : ∀ j k, ψ j (v k) = if j = k then 1 else 0)
     (hfin : ∀ᶠ n in atTop, ∀ k, ψ k (Finsupp.single n 1) = 0) :
     ∃ g : finitaryLinearGroup R, (∀ x, g.1 x 0 = x 0) ∧ g.1 (Finsupp.single 0 1) = Finsupp.single 0 1 ∧
       ∀ k, g.1 (Finsupp.single (c k) 1) = v k := by
@@ -74,7 +76,7 @@ theorem exists_disjoint_uniform_copy [DecidableEq A] (v : A → (ℕ →₀ R)) 
   have hf1 : ∀ᶠ n in atTop, ∀ k, f k (Finsupp.single n 1) = 0 :=
     eventually_all.2 fun k => (eventually_ne_atTop (c k)).mono fun n hn => by
       simp [f, Ne.symm hn]
-  have h2 : ∀ j k, ψ j ((fun k => -Finsupp.single (c k) (1 : R)) k) = 0 := fun j k => by simp [hPsiC3]
+  have h2 : ∀ j k, ψ j ((fun k => -Finsupp.single (c k) (1 : R)) k) = 0 := fun j k => by simp [hPsiZeroAtCopy]
   let E₁ := finitaryShear v f h1 hf1
   let E₂ := finitaryShear (fun k => -Finsupp.single (c k) (1 : R)) ψ h2 hfin
   have hmul : ∀ x, (E₂ * E₁).1 x = E₂.1 (E₁.1 x) := fun x => rfl
@@ -82,9 +84,9 @@ theorem exists_disjoint_uniform_copy [DecidableEq A] (v : A → (ℕ →₀ R)) 
   · rw [hmul, finitary_shear_apply_zero _ _ _ _ (fun k => by simp [hc0 k]),
       finitary_shear_apply_zero _ _ _ _ hNz2]
   · rw [hmul, finitary_shear_apply, finitary_shear_apply]
-    simp [f, hPsiZero2, hc0]
+    simp [f, hPsiZeroAtZero, hc0]
   · rw [hmul, finitary_shear_apply, finitary_shear_apply]
-    simp [f, Finsupp.single_apply, hc.eq_iff, hPsiC3, hd]
+    simp [f, Finsupp.single_apply, hc.eq_iff, hPsiZeroAtCopy, hd]
 
 theorem exists_eq_of_nondegenerate {Γ : Type} [Fintype Γ] {E : SampleDomain → Γ} (h : Uniform2 E) (c : Γ) : ∃ ω, E ω = c := by
   by_contra hNonzero
@@ -111,11 +113,11 @@ theorem mem_hyp_one_zero_iff {p m : ℕ} (x : LevelVector p m) : x ∈ Auxiliary
 end IntegralMatrixBasisRealization
 
 theorem exists_integral_matrix_basis_realization : IntegralMatrixBasisRealization := by
-  intro p _ m A A' _ _ _ _ Z L _ hZL
+  intro p _ m A A' _ _ _ _ Z L _ hUniformLZ
   classical
   have hy : ∀ j : A, ∃ y : A' → ZMod (p ^ (m + 1)),
       ∀ k, ∑ β, (L k β : ZMod (p ^ (m + 1))) * y β = if k = j then 1 else 0 := fun j => by
-    obtain ⟨ω, hω⟩ := IntegralMatrixBasisRealization.exists_eq_of_nondegenerate hZL (fun k => if k = j then 1 else 0)
+    obtain ⟨ω, hω⟩ := IntegralMatrixBasisRealization.exists_eq_of_nondegenerate hUniformLZ (fun k => if k = j then 1 else 0)
     exact ⟨fun β => Z β ω, fun k => congrFun hω k⟩
   choose y hy using hy
   let c : A → ℕ := fun k => positiveIndexEmbedding A k + (Fintype.card A + Fintype.card A')
@@ -124,7 +126,7 @@ theorem exists_integral_matrix_basis_realization : IntegralMatrixBasisRealizatio
   have hA' := IntegralMatrixBasisRealization.tag_node_pos_and_le_card A'
   have hTagNeCopy : ∀ j k, positiveIndexEmbedding A j ≠ c k := fun j k => by obtain ⟨-, h⟩ := hA j; obtain ⟨h', -⟩ := hA k; simp only [c]; omega
   have hOtherTagNeCopy : ∀ β k, positiveIndexEmbedding A' β ≠ c k := fun β k => by obtain ⟨-, h⟩ := hA' β; obtain ⟨h', -⟩ := hA k; simp only [c]; omega
-  obtain ⟨S, hS0, hSDisjoint, hS⟩ := IntegralMatrixBasisRealization.exists_disjoint_uniform_copy (R := ZMod (p ^ (m + 1)))
+  obtain ⟨S, hS0, hSFixesZeroSingle, hS⟩ := IntegralMatrixBasisRealization.exists_disjoint_uniform_copy (R := ZMod (p ^ (m + 1)))
     (fun k => Finsupp.single (positiveIndexEmbedding A k) 1) (fun j => Finsupp.lapply (positiveIndexEmbedding A j)) c hc
     (fun k => by obtain ⟨h, -⟩ := hA k; simp only [c]; omega) (fun k => by simp [(hA k).1.ne'])
     (fun j => by simp [(hA j).1.ne]) (fun j k => by simp [hTagNeCopy j k]) (fun j k => by simp [Ne.symm (hTagNeCopy j k)])
@@ -141,7 +143,7 @@ theorem exists_integral_matrix_basis_realization : IntegralMatrixBasisRealizatio
   have hVAtTag : ∀ k β, v k (positiveIndexEmbedding A' β) = L k β := fun k β => by
     simp [v, Finsupp.single_apply, (positiveIndexEmbedding A').injective.eq_iff]
   have hOtherTagNeZero : ∀ β, positiveIndexEmbedding A' β ≠ 0 := fun β => (hA' β).1.ne'
-  obtain ⟨T, hTFixesZero, hTDisjoint, hT⟩ := IntegralMatrixBasisRealization.exists_disjoint_uniform_copy v ψ c hc
+  obtain ⟨T, hTFixesZero, hTFixesZeroSingle, hT⟩ := IntegralMatrixBasisRealization.exists_disjoint_uniform_copy v ψ c hc
     (fun k => by obtain ⟨h, -⟩ := hA k; simp only [c]; omega) (fun k => hVZeroOffTags k 0 hOtherTagNeZero)
     (fun j => by simp [hψ, hOtherTagNeZero])
     (fun j k => hVZeroOffTags j _ fun β => hOtherTagNeCopy β k)
@@ -165,7 +167,7 @@ theorem exists_integral_matrix_basis_realization : IntegralMatrixBasisRealizatio
   have hg0 : ∀ x, (T * S⁻¹).1 x 0 = x 0 := fun x => by rw [hg, hTFixesZero, hSymmAtZero]
   refine ⟨T * S⁻¹, ?_, ?_, fun k => ?_⟩
   · refine (hg _).trans ?_
-    rw [(LinearEquiv.symm_apply_eq _).2 hSDisjoint.symm, hTDisjoint]
+    rw [(LinearEquiv.symm_apply_eq _).2 hSFixesZeroSingle.symm, hTFixesZeroSingle]
   · ext x
     simp only [AuxiliaryTheory.CoordinateModels.modularAction, Submodule.mem_map, IntegralMatrixBasisRealization.mem_hyp_one_zero_iff]
     constructor

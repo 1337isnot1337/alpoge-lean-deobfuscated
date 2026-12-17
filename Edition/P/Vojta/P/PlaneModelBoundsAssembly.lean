@@ -1,6 +1,7 @@
 /- Reading edition
-Proves the plane model bounds statement by fixing coordinate generators of a function
-field and controlling degrees of a monic homogenized defining relation for the curve.
+Proves the plane model bounds statement from two coordinate generators of a function
+field and one nonzero relation between them of bounded total degree. No monic or
+homogeneous form of the relation is assumed.
 -/
 
 import P.Vojta.D.DivisorWeightAndGenusBound

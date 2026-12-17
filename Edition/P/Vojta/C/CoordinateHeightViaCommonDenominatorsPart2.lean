@@ -1,6 +1,7 @@
 /- Reading edition
 Combines polynomial size and specialization estimates with a common denominator identity
-to reduce coordinate height bounds to bounds for polynomial relations.
+to reduce coordinate height bounds to bounds for polynomial relations. Warning:
+`hRescale` is the vanishing of a relation at the coordinates, not a rescaling.
 -/
 
 module
@@ -150,11 +151,11 @@ theorem coordinate_height_reduction : CoordinateHeightReduction2 := by
         refine Fin.cases ?_ (fun i => ?_) k <;> simp
       rw [e]
       exact hi.comp _ (finSuccEquiv P.n).injective
-  choose R hSizePos2 hRb hRescale using hExistsRel
+  choose R hRNeZero hRb hRescale using hExistsRel
   set c : Fin (P.M + 1) → MvPolynomial (Fin P.n) ℤ :=
     fun l => (optionEquivLeft ℤ (Fin P.n) (R l)).leadingCoeff with hc
   have hc0 : ∀ l, c l ≠ 0 := fun l =>
-    Polynomial.leadingCoeff_ne_zero.2 (by simpa using hSizePos2 l)
+    Polynomial.leadingCoeff_ne_zero.2 (by simpa using hRNeZero l)
   have hcs : ∀ l, AlgOfSize2 (G^[4] g) E.y (aeval ρ (c l))⁻¹ := fun l => by
     have h1 : AlgOfSize2 (G^[3] g) E.y (aeval ρ (c l)) :=
       (hResult E (G^[2] g) (Fin P.n)).1 ρ _

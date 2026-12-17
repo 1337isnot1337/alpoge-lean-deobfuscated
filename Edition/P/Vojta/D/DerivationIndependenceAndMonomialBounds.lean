@@ -2,6 +2,9 @@
 Combines height estimates for monomial tuples, bounded polynomial relations, and
 preservation of row independence under changes of derivations to establish a reduction
 step.
+Warning: `importedIteratedJumpAckermannBound` is the matrix of evaluated derivations.
+It states no Ackermann bound. `hRecursiveStep2` packages height-bounded values, not a
+recursive step.
 -/
 
 module
@@ -327,7 +330,7 @@ private lemma rows_independent_iff_vec_mul_kernel {R : Type} [CommRing R] {κ ι
   simp only [sum_smul_rows_eq_vec_mul]
   exact ⟨fun h g hg => funext (h g hg), fun h g hg => congrFun (h g hg)⟩
 
-private lemma deriv_rows_independent_of_basis_rows (germBasics : GermBasicProperties) (chainRule3 : PerturbationStabilityStatement) (𝒢 : Germ ℚ) {a X L : ℕ} {κ ι : Type}
+private lemma deriv_rows_independent_of_basis_rows (germBasics : GermBasicProperties) (hPerturbationStability : PerturbationStabilityStatement) (𝒢 : Germ ℚ) {a X L : ℕ} {κ ι : Type}
     [Finite κ] (v : κ → Derivation ℚ 𝒢.K 𝒢.K) (f : ι → 𝒢.K) (hR : 𝒢.Admissible4 a X L 2)
     (hWitness : 𝒢.GridBoundary X L v) (hf : ∀ l, 𝒢.weightedSimplex X L (f l)) (hD : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound 𝒢.D f).row) :
     LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v f).row := by
@@ -360,7 +363,7 @@ private lemma deriv_rows_independent_of_basis_rows (germBasics : GermBasicProper
   have hRankEq : M.rank = card κ := by
     rw [Matrix.rank_eq_finrank_span_row]
     exact ((linearIndependent_iff_card_eq_finrank_span).mp hRowsIndep).symm
-  have hrank := (chainRule3 ℚ 𝒢 a X L hR).1 κ (Fin 𝒢.s) M (by simpa using hsa)
+  have hrank := (hPerturbationStability ℚ 𝒢 a X L hR).1 κ (Fin 𝒢.s) M (by simpa using hsa)
     fun b i => hWitness.2 b i
   rw [hRankEq] at hrank
   have hMappedRowIndep : LinearIndependent ℚ (M.map 𝒢.z.val).row := by
@@ -387,7 +390,7 @@ private lemma rows_independent_of_left_mul {κ ι : Type} [Fintype κ] [Decidabl
   exact Matrix.eq_zero_of_vecMul_eq_zero hM (hV _ hg)
 
 theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
-  intro hExtension germBasics chainRule3 hDual2 hAux 𝒢 a a' k X L r J ι β _ _ f v u hk hka hUpEq hReduction hDerivSpec
+  intro hExtension germBasics hPerturbationStability hDual2 hAux 𝒢 a a' k X L r J ι β _ _ f v u hk hka hUpEq hReduction hDerivSpec
   classical
   obtain ⟨derivBasis, hDerivBasis, ⟨hFamily12, hcard⟩, hInv⟩ := hDerivSpec
   have hD := hReduction
@@ -420,7 +423,7 @@ theorem assemble_derivation_reduction : ExtensionOrFirstIntegralsAssembly := by
     ⟨hFamily12.1.comp Sum.inl Sum.inl_injective, fun b i => hFamily12.2 (Sum.inl b) i⟩
   have hrs : r ≤ a' := by simp at hcard; omega
   have hVRowIndep : LinearIndependent ℚ (𝒢.importedIteratedJumpAckermannBound v f).row :=
-    deriv_rows_independent_of_basis_rows germBasics chainRule3 𝒢 v f (hRangeProp L 2 le_rfl (by omega)) hVFamily (fun l => (derivBasis.1.2 l).1) hDerivBasis
+    deriv_rows_independent_of_basis_rows germBasics hPerturbationStability 𝒢 v f (hRangeProp L 2 le_rfl (by omega)) hVFamily (fun l => (derivBasis.1.2 l).1) hDerivBasis
   obtain ⟨I, hIndexSpec, -⟩ := hExtension ℚ ι (Fin r) AbsoluteValue.trivial (𝒢.z.val ∘ f) (𝒢.importedIteratedJumpAckermannBound v f) hfx hVRowIndep
   set t : Fin r → 𝒢.K := f ∘ I with ht
   have hInjI : Function.Injective I := by

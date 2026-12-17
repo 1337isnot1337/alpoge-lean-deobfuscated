@@ -1,6 +1,8 @@
 /- Reading edition
 Bounds the product of a determinant norm and local volume using uniform bounds on
-transformed rows, then combines the place estimates.
+transformed rows, then combines the place estimates. Warning: `slot_optional_label_card_le`
+is the product formula property hypothesis, not a cardinality bound. `imported_bound_spec`
+is the hypothesis that every row index is admissible, not an imported bound.
 -/
 
 module
@@ -61,11 +63,11 @@ private theorem det_norm_mul_local_volume_le (slot_optional_label_card_le : Prod
 
 theorem volume_estimate_of_row_bounds : VolumeUpperBoundStep := by
   intro slot_optional_label_card_le sum G G' hlift limitData X E Φ r g v Λ J hStageBound hLevelAux hVanish hRowBound5
-  obtain ⟨e, he, hENorm⟩ := hRowBound5
+  obtain ⟨e, he, hRowNormBound⟩ := hRowBound5
   have hGLeLift : G g ≤ G' g := hlift.le (i := 1) le_rfl (by norm_num)
   obtain ⟨hloc, hsupp, -, -⟩ := limitData X E Φ g (Fin r) v J (admissible_antitone_right hGLeLift hStageBound) hLevelAux hVanish
   have key := sum (X.localVolume E Φ v) (fun _ => 1) Λ (r.factorial : ℝ) r e.det he hsupp (by simp)
-    fun w => ⟨(hloc w).1, one_pos, det_norm_mul_local_volume_le slot_optional_label_card_le X E Φ v e Λ w (hENorm w)⟩
+    fun w => ⟨(hloc w).1, one_pos, det_norm_mul_local_volume_le slot_optional_label_card_le X E Φ v e Λ w (hRowNormBound w)⟩
   have hfac : r.factorial ≤ G' r := hlift.le (hlift.1.factorial_le_growth (i := 0) le_rfl) (by norm_num)
   have hFacLe : (r.factorial : ℝ) ≤ G' r := by exact_mod_cast hfac
   simp only [Real.log_one, finsum_zero, zero_add] at key

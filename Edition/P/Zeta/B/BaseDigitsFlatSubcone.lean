@@ -1,7 +1,7 @@
 /- Reading edition
 Establishes base-P digit uniqueness and bijectivity for modular tuples, characterizes
 fibers of individual digits, and constructs a flat subcone containing all prefix-digit, V,
-and A partition elements.
+and A partition elements. Warning: `degree4` is the digit map at one place, not a degree.
 -/
 
 module

@@ -56,7 +56,7 @@ theorem exists_scale_conditions : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.wit
         E.sc.Y ^ m' * (E.P : ℝ) ^ r * (E.Υ : ℝ) ^ 2 ≤ S.sizeBound3 ∧ E.Υ * S.Ω ≤ S.sizeBound3 ∧ S.N 0 * E.Υ ≤ E.top ∧
         (S.Ω : ℝ) * E.Υ ≤ 2 * Real.exp (E.Z ^ 2) := by
   refine ⟨7, ?_⟩
-  intro E hE m m' r q hm hmm' hr hrLtMCast hMoment hmn hAdmissible hqCondition hqX
+  intro E hE m m' r q hm hmm' hr hRLeMPrime hMPrimeLeZ hmn hAdmissible hqCondition hqX
   obtain ⟨hS1, hS2, -⟩ := hqCondition
   have hFiveLeP : 5 ≤ E.P := E.primeBound
   have hPPos : 0 < E.P := by omega
@@ -97,7 +97,7 @@ theorem exists_scale_conditions : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.wit
           pow_le_pow_left₀ (abs_nonneg _) (abs_le_exp_of_log_le E.degreeBound11) _
       _ = Real.exp (m' * Real.sqrt E.Z) := (Real.exp_nat_mul _ _).symm
       _ ≤ Real.exp (E.Z ^ 2) := Real.exp_le_exp.mpr (by
-          rw [sq]; exact mul_le_mul hMoment hSqrtZLeZ hs0 hZNonneg)
+          rw [sq]; exact mul_le_mul hMPrimeLeZ hSqrtZLeZ hs0 hZNonneg)
   have hlo : |E.sc.lo| ≤ Real.exp (Real.sqrt E.Z) := abs_le_exp_of_log_le E.hLoPrimeBound
   have hUpsilonExpLeKAddOne : E.υ ≤ K + 1 := by
     have hLoSqLeExpZSq : E.sc.lo ^ 2 ≤ Real.exp (E.Z ^ 2) := by
@@ -113,7 +113,7 @@ theorem exists_scale_conditions : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.wit
     exact (pow_le_pow_iff_right₀ hOneLtPCast).mp h1
   have hrLeK : r ≤ K := by
     have h : (r : ℝ) ≤ K := by
-      have : (r : ℝ) ≤ m' := by exact_mod_cast hrLtMCast
+      have : (r : ℝ) ≤ m' := by exact_mod_cast hRLeMPrime
       linarith
     exact_mod_cast h
   have hAbsLoLeUpsilon : |E.sc.lo| ≤ E.Υ := by
@@ -226,7 +226,7 @@ theorem exists_scale_conditions : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.wit
       _ ≤ E.sc.T := hE.2.1
   have hCeilLeTop : sizeBound3 ≤ E.top :=
     (le_mul_of_one_le_left (Nat.zero_le _) hOneLeUpsilon).trans (hUpsilonMulCeilMaxLeNr.trans ((hFinalLeN 0).trans hInitialLeTop))
-  have hYPowLe3 : E.sc.Y ^ m' * E.sc.lo ≤ sizeBound3 := by
+  have hYPowMulLoLeSizeBound : E.sc.Y ^ m' * E.sc.lo ≤ sizeBound3 := by
     have hAbsYPowNonneg : 0 ≤ |E.sc.Y| ^ m' := pow_nonneg (abs_nonneg _) _
     have hOneLePPowRMulUpsilon : (1 : ℝ) ≤ (E.P : ℝ) ^ r * E.Υ := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hOneLtPCast.le) hOneLeUpsilonReal
     calc E.sc.Y ^ m' * E.sc.lo ≤ |E.sc.Y ^ m' * E.sc.lo| := le_abs_self _
@@ -253,10 +253,10 @@ theorem exists_scale_conditions : ∃ c : ℕ, ∀ E : ZeroDensityData2 L, E.wit
   · intro j _
     have hCeilLeN : sizeBound3 ≤ S.N j :=
       (le_mul_of_one_le_left (Nat.zero_le _) hOneLeUpsilon).trans (hUpsilonMulCeilMaxLeNr.trans (hFinalLeN j))
-    exact And.intro (hYPowLe3.trans (by exact_mod_cast hCeilLeN))
+    exact And.intro (hYPowMulLoLeSizeBound.trans (by exact_mod_cast hCeilLeN))
       (hCardMulLogNLeT _ (hOneLeOmega.trans (hOmegaLeN j)) ((hNLeNZero j).trans hInitialLeTop))
   · rw [hCeilEq2]
-    exact And.intro hYPowLe3 (hCardMulLogNLeT _ hOneLeCeilMax hCeilLeTop)
+    exact And.intro hYPowMulLoLeSizeBound (hCardMulLogNLeT _ hOneLeCeilMax hCeilLeTop)
   · intro j _
     exact hRangeEstimate _ (hQLeOmega.trans (hOmegaLeN j)) (hNLeNZero j)
   · rw [hSOmegaEq]

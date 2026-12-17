@@ -1,6 +1,8 @@
 /- Reading edition
 Shows that for a transcendental u with K finite over ℂ(u), any v satisfies a nonzero
 bivariate polynomial relation whose degree in the second variable is at most [K : ℂ(u)].
+Warning: `hCoeffNeZero5` says the integer-normalized polynomial itself is nonzero. It is
+not a statement about one coefficient. The theorem name `small` also carries no content.
 -/
 
 import P.Vojta.G.GridPolynomialCoefficientFacts

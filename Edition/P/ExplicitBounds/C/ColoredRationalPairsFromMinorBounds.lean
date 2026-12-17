@@ -1,6 +1,10 @@
 /- Reading edition
 Combines maximal determinant coordinates, prime support products and local logarithmic
 estimates to obtain distinct equally colored rational vectors with controlled pairings.
+Warning: `additionLawsExistIff` is the rational places facts package, not an addition
+law equivalence. `hNorm2` is orthogonality to every row, not a norm statement.
+`hIndexJ` carries three meanings here, a matrix identity and two minor nonvanishing
+facts. Those plain archive names stay unchanged.
 -/
 
 import P.Vojta.R.RationalMinorBoundsAndColoredPairs
@@ -252,7 +256,7 @@ theorem log_scaled_minor_le_penalized (additionLawsExistIff : RationalHeights.Ra
           (RationalHeights.ratPlaceAbs (some q) ((M : ℚ) * (D : ℚ) ^ s * selectedColumnDet μ I₀)) := by
   have hq : (q : ℕ).Prime := q.2
   have hD0 : (D : ℚ) ≠ 0 := by exact_mod_cast hD.ne'
-  have hProductNeZero3 : (M : ℚ) * (D : ℚ) ^ s * selectedColumnDet μ I₀ ≠ 0 :=
+  have hProductNeZero : (M : ℚ) * (D : ℚ) ^ s * selectedColumnDet μ I₀ ≠ 0 :=
     mul_ne_zero (mul_ne_zero (by exact_mod_cast hM.ne') (pow_ne_zero _ hD0)) hm
   have hMProdPos : 0 < M * ∏ k, primeSupportProduct M (f (J q k)) :=
     Nat.mul_pos hM (Finset.prod_pos fun k _ => primeSupportProduct_pos _ _)
@@ -266,12 +270,12 @@ theorem log_scaled_minor_le_penalized (additionLawsExistIff : RationalHeights.Ra
   rw [placeValue_mul additionLawsExistIff (some q) (selectedColumnDet ν (J q)),
       placeValue_mul additionLawsExistIff (some q) _ (selectedColumnDet μ (J q))] at habs
   have ha := placeValue_pos additionLawsExistIff (some q) (hIndexJ q)
-  have hx := placeValue_pos additionLawsExistIff (some q) hProductNeZero3
+  have hx := placeValue_pos additionLawsExistIff (some q) hProductNeZero
   have hb := placeValue_pos additionLawsExistIff (some q) (hMuAux5 q)
   have hp := placeValue_pos additionLawsExistIff (some q) hP0
   have hLogEq := congrArg Real.log habs
   rw [Real.log_mul ha.ne' hx.ne', Real.log_mul hp.ne' hb.ne'] at hLogEq
-  have hLogFactor : Real.log (RationalHeights.ratPlaceAbs (some q) ((M * ∏ k, primeSupportProduct M (f (J q k)) : ℕ) :
+  have hLogMinorBound : Real.log (RationalHeights.ratPlaceAbs (some q) ((M * ∏ k, primeSupportProduct M (f (J q k)) : ℕ) :
       ℚ)) +
       Real.log (RationalHeights.ratPlaceAbs (some q) (selectedColumnDet μ (J q))) ≤ penalizedPrimeLog (selectedColumnDet μ)
           (fun I k => f (I k)) J q := by
@@ -323,7 +327,7 @@ theorem finsum_log_scaled_minor_le (additionLawsExistIff : RationalHeights.Ratio
         ℝ) ^ s) := by
   have hMuAux5 : ∀ q, selectedColumnDet μ (J q) ≠ 0 := fun q h0 => hIndexJ q (by rw [hν, h0, mul_zero, mul_zero])
   have hD0 : (D : ℚ) ≠ 0 := by exact_mod_cast hD.ne'
-  have hProductNeZero3 : (M : ℚ) * (D : ℚ) ^ s * selectedColumnDet μ I₀ ≠ 0 :=
+  have hProductNeZero : (M : ℚ) * (D : ℚ) ^ s * selectedColumnDet μ I₀ ≠ 0 :=
     mul_ne_zero (mul_ne_zero (by exact_mod_cast hM.ne') (pow_ne_zero _ hD0)) hm
   have hframe := (rat_height_eq_log_add_finsum_primes e he (selectedColumnDet μ) (fun I k => f (I k)) I₀ J).symm.trans_le
     (hV _ _ (fun _ => hm) fun w => hMuAux5 (e w))
@@ -342,7 +346,7 @@ theorem finsum_log_scaled_minor_le (additionLawsExistIff : RationalHeights.Ratio
     exact hq (by simp only [penalizedPrimeLog, if_neg hk, hno.1, sub_zero])
   have hLogSupportFinite : (support fun q : Nat.Primes => -Real.log
       (RationalHeights.ratPlaceAbs (some q) ((M : ℚ) * (D : ℚ) ^ s * selectedColumnDet μ I₀))).Finite :=
-    (finite_support_log_placeValue additionLawsExistIff hProductNeZero3).subset fun q hq => by simpa [mem_support] using hq
+    (finite_support_log_placeValue additionLawsExistIff hProductNeZero).subset fun q hq => by simpa [mem_support] using hq
   have hLogAbsEq : Real.log |(((M : ℚ) * (D : ℚ) ^ s * selectedColumnDet μ I₀ : ℚ) : ℝ)| =
       Real.log M + Real.log ((D : ℝ) ^ s) + Real.log |(selectedColumnDet μ I₀ : ℝ)| := by
     have hM' : (M : ℝ) ≠ 0 := by exact_mod_cast hM.ne'
@@ -367,7 +371,7 @@ theorem finsum_log_scaled_minor_le (additionLawsExistIff : RationalHeights.Ratio
         · exact hLogSupportFinite
     _ = ∑ᶠ q, penalizedPrimeLog (selectedColumnDet μ) (fun I k => f (I k)) J q +
           Real.log |(((M : ℚ) * (D : ℚ) ^ s * selectedColumnDet μ I₀ : ℚ) : ℝ)| := by
-        rw [finsum_neg_distrib, finsum_log_padic_eq_neg_log_abs additionLawsExistIff hProductNeZero3, neg_neg]
+        rw [finsum_neg_distrib, finsum_log_padic_eq_neg_log_abs additionLawsExistIff hProductNeZero, neg_neg]
     _ ≤ V + Real.log M + Real.log ((D : ℝ) ^ s) := by
         rw [hLogAbsEq]
         linarith
@@ -380,16 +384,16 @@ open Matrix ColoredPairFromLocalMinorBounds
 
 theorem colored_pair_of_local_minor_bound : ColoredPairFromLocalMinorBounds := by
   classical
-  intro hAux additionLawsExistIff dual s Φ _ f μ V M ρ C classifyCoords hf hM hV hC
-  by_cases hIndexWeightEq : ∀ I, selectedColumnDet μ I = 0
-  · exact colored_pair_of_minors_zero f μ M ρ C classifyCoords hIndexWeightEq
-  push_neg at hIndexWeightEq
-  obtain ⟨I₁, hI₁⟩ := hIndexWeightEq
+  intro hFinitePlaceEquiv additionLawsExistIff dual s Φ _ f μ V M ρ C classifyCoords hf hM hV hC
+  by_cases hAllMinorsZero : ∀ I, selectedColumnDet μ I = 0
+  · exact colored_pair_of_minors_zero f μ M ρ C classifyCoords hAllMinorsZero
+  push_neg at hAllMinorsZero
+  obtain ⟨I₁, hI₁⟩ := hAllMinorsZero
   have : Nonempty (Fin s → Φ) := ⟨I₁⟩
   obtain ⟨I₀, hI₀⟩ := Finite.exists_max fun I : Fin s → Φ => |selectedColumnDet μ I|
   have hm : selectedColumnDet μ I₀ ≠ 0 := fun h0 =>
     hI₁ (abs_eq_zero.1 (le_antisymm (by simpa [h0] using hI₀ I₁) (abs_nonneg _)))
-  obtain ⟨e, he⟩ := hAux
+  obtain ⟨e, he⟩ := hFinitePlaceEquiv
   set D : ℕ := ∏ φ, primeSupportProduct M (f φ) with hD
   have hDPos : 0 < D := Finset.prod_pos fun φ _ => primeSupportProduct_pos _ _
   have hD0 : (D : ℚ) ≠ 0 := by exact_mod_cast hDPos.ne'
