@@ -45,14 +45,14 @@ private theorem coordinate_derivations_involutive2 (expansion : AbcCriteria.Assu
     rw [h0]
     exact Submodule.zero_mem _
 
-private theorem mass_nonneg3 (E : Finset Nat.Primes) : 0 ≤ mass2 E :=
+private theorem mass_nonneg (E : Finset Nat.Primes) : 0 ≤ mass2 E :=
   Finset.sum_nonneg fun q _ => Real.log_nonneg (by exact_mod_cast q.2.one_lt.le)
 
 private theorem eight_mul_succ_le_third_iterate {G : ℕ → ℕ} (hG : Good G) (g : ℕ) : 8 * (g + 1) ≤ G^[3] g :=
   hG.val_prod_le_add (i := 2) (by have := hG.thousand_le_iterate g; omega) (by have := hG.add_le_iterate 2 g; omega)
 
 private theorem mul_growth_le_of_iterate_bounds {G H G' : ℕ → ℕ} (hG : Good G) (hH : Good H) (hGH : ∀ b, G^[99] b ≤ H b)
-    (hIterLe24 : ∀ b, H^[99] b ≤ G' b) (g : ℕ) : 2 * (g + 1) * G (8 * (g + 1)) ≤ G' g := by
+    (hIter99Le : ∀ b, H^[99] b ≤ G' b) (g : ℕ) : 2 * (g + 1) * G (8 * (g + 1)) ≤ G' g := by
   have h3 := eight_mul_succ_le_third_iterate hG g
   have h4 : G (8 * (g + 1)) ≤ G^[4] g := hG.growth_le_step h3
   have hDoubleSuccLeIterate : 2 * (g + 1) ≤ G^[4] g := hG.up (i := 3) (by omega) (by norm_num)
@@ -60,7 +60,7 @@ private theorem mul_growth_le_of_iterate_bounds {G H G' : ℕ → ℕ} (hG : Goo
   calc 2 * (g + 1) * G (8 * (g + 1)) ≤ G^[99] g := hG.up h5 (by norm_num)
     _ ≤ H g := hGH g
     _ ≤ H^[99] g := hH.up (i := 1) le_rfl (by norm_num)
-    _ ≤ G' g := hIterLe24 g
+    _ ≤ G' g := hIter99Le g
 
 theorem row_transform_of_volume_induction : CoordinateRowTransformBoundReduction := by
   intro mono expansion n G G₁ H G' hA values dichotomy step below X E Φ g J hs hData hΦ
@@ -68,30 +68,30 @@ theorem row_transform_of_volume_induction : CoordinateRowTransformBoundReduction
   have hG : Good G := hA.1.1
   have hH : Good H := hA.2.2.1
   have hGH : ∀ b, G^[99] b ≤ H b := fun b => (hA.1.2 b).trans (hA.2.1 b)
-  have hIterLe24 : ∀ b, H^[99] b ≤ G' b := hA.2.2.2
+  have hIter99Le : ∀ b, H^[99] b ≤ G' b := hA.2.2.2
   obtain ⟨-, -, g', hg', hAuxGrowth, -⟩ := id hData
   have hg₂ : g ≤ 8 * (g + 1) := by omega
   have hValueBound : X.Admissible4 (8 * (g + 1)) (G (8 * (g + 1))) J :=
     locally_realizable_of_iterate_bound X mono values hG hg₂ (eight_mul_succ_le_third_iterate hG g)
       (fun b _ => (hG.iterate_growth_le_tower (by norm_num) le_rfl).trans
-        ((hGH b).trans ((hH.up (i := 1) le_rfl (by norm_num)).trans (hIterLe24 b)))) hData
+        ((hGH b).trans ((hH.up (i := 1) le_rfl (by norm_num)).trans (hIter99Le b)))) hData
   have hΦ₂ := represents_with_opposite_mono4 X hΦ hg₂
   have hD := coordinate_derivations_involutive2 expansion X (g := 8 * (g + 1)) (by omega)
   have hProductLeJ : (2 * (g + 1) * G (8 * (g + 1)) : ℝ) ≤ J := by
     have h1 : 2 * (g + 1) * G (8 * (g + 1)) ≤ 2 * (g' + 1) * G (8 * (g' + 1)) :=
       Nat.mul_le_mul (by omega) (hG.1 (by omega))
-    have h2 := (h1.trans (mul_growth_le_of_iterate_bounds hG hH hGH hIterLe24 g'))
+    have h2 := (h1.trans (mul_growth_le_of_iterate_bounds hG hH hGH hIter99Le g'))
     exact (by exact_mod_cast h2 : ((2 * (g + 1) * G (8 * (g + 1)) : ℕ) : ℝ) ≤ G' g').trans hAuxGrowth.1 |>.trans_eq'
       (by push_cast; ring)
   have hTwoLeG : (2 : ℝ) ≤ G (8 * (g + 1)) := by exact_mod_cast (hG.add_two_le_growth _).trans' (by omega)
   have hJPos : 0 < J := by nlinarith
-  have hTotalNonneg := mass_nonneg3 E
+  have hTotalNonneg := mass_nonneg E
   have hg0 : (0 : ℝ) < g + 1 := by positivity
   rcases dichotomy X E Φ X.s (8 * (g + 1)) X.D (mass2 E + J / (2 * (g + 1))) J hValueBound hΦ₂ hD.1 with hScaledEq2 | hbasis
   · exfalso
     have hExpandedBound : X.StronglyAdmissible H (8 * (g + 1)) J :=
       mono H G' X g (8 * (g + 1)) 3 J hH hg₂ (eight_mul_succ_le_third_iterate hH g)
-        (fun b _ => (hH.iterate_growth_le_tower (by norm_num) le_rfl).trans (hIterLe24 b)) hData
+        (fun b _ => (hH.iterate_growth_le_tower (by norm_num) le_rfl).trans (hIter99Le b)) hData
     obtain ⟨X', Φ', r', g₁, v', hr', hg₁, hStepBound, hStepAux, hv', hex⟩ :=
       step X E Φ X.s (8 * (g + 1)) X.D (mass2 E + J / (2 * (g + 1))) J hExpandedBound hΦ₂ hD
         (by have : 0 ≤ J / (2 * (g + 1)) := by positivity
