@@ -1,7 +1,12 @@
 /- Reading edition
-Assembles computable Diophantine encodings for open systems, univariate root polynomials
-with encoded coefficients and derived coordinate vectors, and proves that a polynomial
-with nonzero leading coefficient has a complex root.
+This module proves Diophantine encodings from an assumed `AuxiliaryInputs` value.
+It shows closure under pointwise-equivalent relations, computable reindexing, zero loci of functions with `HasDefinableGraph`, and `SatisfiesLocallyClosedCode`.
+It defines `FiberChartCode`, `evalFiberPolynomial`, `chartCoordinates`, and `IsChartCounterexample`, and proves that `IsChartCounterexample` is an `IsDiophantineRel` when the list-valued input is computable. `AtlasCode` is defined but not used.
+Separately, `exists_root_of_leading_ne_zero` proves a complex root for `d * θ ^ (n + 1)` plus lower terms of degree at most `n`, when `d ≠ 0`.
+The last component of `FiberChartCode` plays the role of `n`: the top exponent is that component plus one.
+Warning: `decidableDiophantine_openSystem` proves decidability for `SatisfiesLocallyClosedCode`, a locally closed condition. It is not an open condition alone.
+Warning: `computable_degree` returns the last component of `FiberChartCode`. In `evalFiberPolynomial` the top exponent is that component plus one.
+Warning: the `interpTree` names have `HasDefinableGraph` conclusions. No tree is displayed in this module.
 -/
 
 import P.Vojta.C.ComplexDefinabilityInterfaceStatements
@@ -68,11 +73,11 @@ theorem computable_degree : Computable fun p : FiberChartCode => p.2.2.2.2 :=
 def evalFiberPolynomial (p : FiberChartCode) (z : ℕ → ℂ) : ℂ := p.2.2.2.1.val (fun i => z (i + 1)) * z 0 ^ (p.2.2.2.2 + 1) +
   ((List.range (p.2.2.2.2 + 1)).map fun i => (p.2.1.getD i []).val (fun i => z (i + 1)) * z 0 ^ i).sum
 
-def chartCoordinates3 (p : FiberChartCode) (z : ℕ → ℂ) : ℕ → ℂ :=
+def chartCoordinates (p : FiberChartCode) (z : ℕ → ℂ) : ℕ → ℂ :=
   interleave6 (fun i => z (i + 1)) fun j => (p.2.2.1.getD j []).val z / p.2.2.2.1.val fun i => z (i + 1)
 
 @[reducible] def IsChartCounterexample (E : α → List SearchProcedure2) (q : α × FiberChartCode) (z : ℕ → ℂ) : Prop :=
-  SatisfiesLocallyClosedCode (q.2.1, q.2.2.2.2.1) (fun i => z (i + 1)) ∧ evalFiberPolynomial q.2 z = 0 ∧ ∃ c ∈ E q.1, c.val (chartCoordinates3 q.2 z) ≠ 0
+  SatisfiesLocallyClosedCode (q.2.1, q.2.2.2.2.1) (fun i => z (i + 1)) ∧ evalFiberPolynomial q.2 z = 0 ∧ ∃ c ∈ E q.1, c.val (chartCoordinates q.2 z) ≠ 0
 
 theorem interpTree_rootPoly (T : AuxiliaryInputs) : HasDefinableGraph fun (p : FiberChartCode) z => evalFiberPolynomial p z := by
   have hθ : HasDefinableGraph fun (_ : FiberChartCode) (z : ℕ → ℂ) => z 0 := T.term.var (f := fun _ => 0) (Computable.const 0)
@@ -85,7 +90,7 @@ theorem interpTree_rootPoly (T : AuxiliaryInputs) : HasDefinableGraph fun (p : F
     (Primrec.list_range.to_comp.comp (Computable.succ.comp computable_degree))
   exact T.term.add (T.term.mul (interpTree_config_val_shift T computable_leadingCoeff) (T.term.pow hθ (Computable.succ.comp computable_degree))) hsum
 
-theorem interpTree_coordinates (T : AuxiliaryInputs) : HasDefinableGraph fun (pj : FiberChartCode × ℕ) z => chartCoordinates3 pj.1 z pj.2 := by
+theorem interpTree_coordinates (T : AuxiliaryInputs) : HasDefinableGraph fun (pj : FiberChartCode × ℕ) z => chartCoordinates pj.1 z pj.2 := by
   have hb : ComputablePred fun pj : FiberChartCode × ℕ => pj.2 % 2 = 0 :=
     (PrimrecRel.comp Primrec.eq (Primrec.nat_mod.comp Primrec.snd (Primrec.const 2))
       (Primrec.const 0)).computablePred
@@ -102,18 +107,18 @@ theorem diophantine_witnessCondition (T : AuxiliaryInputs) {E : α → List Sear
   have h1 : IsDiophantineRel fun (q : α × FiberChartCode) (z : ℕ → ℂ) => SatisfiesLocallyClosedCode (q.2.1, q.2.2.2.2.1) fun i => z (i + 1) :=
     T.exElim.comp (decidableDiophantine_openSystem T).1 (f := fun q : α × FiberChartCode => (q.2.1, q.2.2.2.2.1))
       ((computable_equations.comp Computable.snd).pair (computable_leadingCoeff.comp Computable.snd))
-      (v := fun entry3 : (α × FiberChartCode) × ℕ => entry3.2 + 1) (Computable.succ.comp Computable.snd)
+      (v := fun entry : (α × FiberChartCode) × ℕ => entry.2 + 1) (Computable.succ.comp Computable.snd)
   have h2 : IsDiophantineRel fun (q : α × FiberChartCode) (z : ℕ → ℂ) => evalFiberPolynomial q.2 z = 0 :=
     (definable_zero_locus T (T.term.comp (interpTree_rootPoly T) (f := fun q : α × FiberChartCode => q.2) Computable.snd
-      (v := fun entry3 : (α × FiberChartCode) × ℕ => entry3.2) Computable.snd)).1
-  have hWitness : HasDefinableGraph fun (qc : (α × FiberChartCode) × SearchProcedure2) (z : ℕ → ℂ) => qc.2.val (chartCoordinates3 qc.1.2 z) :=
+      (v := fun entry : (α × FiberChartCode) × ℕ => entry.2) Computable.snd)).1
+  have hWitness : HasDefinableGraph fun (qc : (α × FiberChartCode) × SearchProcedure2) (z : ℕ → ℂ) => qc.2.val (chartCoordinates qc.1.2 z) :=
     T.term.val (c := fun qc : (α × FiberChartCode) × SearchProcedure2 => qc.2) Computable.snd
-      (φ := fun (searchInput2 : ((α × FiberChartCode) × SearchProcedure2) × ℕ) z => chartCoordinates3 searchInput2.1.1.2 z searchInput2.2)
+      (φ := fun (searchInput2 : ((α × FiberChartCode) × SearchProcedure2) × ℕ) z => chartCoordinates searchInput2.1.1.2 z searchInput2.2)
       (T.term.comp (interpTree_coordinates T) (f := fun searchInput2 : ((α × FiberChartCode) × SearchProcedure2) × ℕ => (searchInput2.1.1.2, searchInput2.2))
         ((Computable.snd.comp (Computable.fst.comp Computable.fst)).pair Computable.snd)
         (v := fun p : (((α × FiberChartCode) × SearchProcedure2) × ℕ) × ℕ => p.2) Computable.snd)
-  have h3 : IsDiophantineRel fun (q : α × FiberChartCode) (z : ℕ → ℂ) => ∃ c ∈ E q.1, c.val (chartCoordinates3 q.2 z) ≠ 0 :=
-    T.exElim.any (R := fun (qc : (α × FiberChartCode) × SearchProcedure2) z => qc.2.val (chartCoordinates3 qc.1.2 z) ≠ 0)
+  have h3 : IsDiophantineRel fun (q : α × FiberChartCode) (z : ℕ → ℂ) => ∃ c ∈ E q.1, c.val (chartCoordinates q.2 z) ≠ 0 :=
+    T.exElim.any (R := fun (qc : (α × FiberChartCode) × SearchProcedure2) z => qc.2.val (chartCoordinates qc.1.2 z) ≠ 0)
       (T.term.not (definable_zero_locus T hWitness)).1 (hE.comp Computable.fst)
   exact diophantineRel_congr (T.exElim.and h1 (T.exElim.and h2 h3)) fun q z => Iff.rfl
 
