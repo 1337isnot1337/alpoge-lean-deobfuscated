@@ -1,6 +1,9 @@
 /- Reading edition
 Rewrites the diagonal addition law using fourth tensor powers and combines height
 estimates to bound coordinate height above by canonical height plus an explicit error.
+Read `degree_le_of_bounded_shear e y` as the vector of degree `e` monomials in `y`,
+and `toTensor2` as the tensor product of two vectors. The hypothesis named `size2`
+is the local to global height bound.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
@@ -61,12 +64,12 @@ theorem quartic_mulVec_eq_diagonal_addition [Fintype ι] (L : BiquadraticMatrix 
 
 theorem has_canonical_height_and_height_le (slot_degree_growth_bounds : TowerGrowthBounds) (hk : ProjectiveHeightLaws) (size2 : LocalToGlobalHeightBound) (bound_of_combined_polynomial_families : LocalHomogeneousMapBounds) (quadratic_limit_of_bounded_defect : ApproximateParallelogramLimit) {T : Type} [Fintype ι] [AddCommGroup T]
     {R β : ℕ} (x : T → ι → Q) (L : BiquadraticMatrix ι) (G : Matrix (Fin β → ι) (Fin β → ι) Q)
-    (hR : Fintype.card ι + β + 5 ≤ R) (hGenericPoints : ProjectiveAdditionLaw x L) (cut : ∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 ↔ ∃ a, Orthogonal2 y (x a)) :
+    (hR : Fintype.card ι + β + 5 ≤ R) (hAdditionLaw : ProjectiveAdditionLaw x L) (cut : ∀ y ≠ 0, G *ᵥ degree_le_of_bounded_shear β y = 0 ↔ ∃ a, Orthogonal2 y (x a)) :
     HasCanonicalHeight (ht ∘ x) ∧ ∀ a, ht (x a) ≤ canonicalHeight3 (ht ∘ x) a + slotDegree 3 R * (ht (co L G) + 1) := by
-  have hLawNeZero : ∀ a b, extendedGroupLaw L (x a) (x b) ≠ 0 := fun a b => ne_zero_of_proportional (hGenericPoints.add a b) (tensor_ne_zero2 (hGenericPoints.ne _) (hGenericPoints.ne _))
+  have hLawNeZero : ∀ a b, extendedGroupLaw L (x a) (x b) ≠ 0 := fun a b => ne_zero_of_proportional (hAdditionLaw.add a b) (tensor_ne_zero2 (hAdditionLaw.ne _) (hAdditionLaw.ne _))
   have hHeightAdd : ∀ a b, ht (extendedGroupLaw L (x a) (x b)) = ht (x (a + b)) + ht (x (a - b)) := fun a b =>
-    ((hk (ι × ι) ι (extendedGroupLaw L (x a) (x b)) (x a)).2.1 _ (hGenericPoints.add a b)).trans
-      ((hk ι ι (x (a + b)) (x (a - b))).2.2.2.1 (hGenericPoints.ne _) (hGenericPoints.ne _))
+    ((hk (ι × ι) ι (extendedGroupLaw L (x a) (x b)) (x a)).2.1 _ (hAdditionLaw.add a b)).trans
+      ((hk ι ι (x (a + b)) (x (a - b))).2.2.2.1 (hAdditionLaw.ne _) (hAdditionLaw.ne _))
   have hH : 0 ≤ ht (co L G) := (hk _ ι (co L G) 0).1
   have hL : ht (fun p : (ι × ι) × ((Fin 2 → ι) × (Fin 2 → ι)) => L p.1 p.2) ≤ ht (co L G) :=
     (hk _ _ (co L G) (fun p : (ι × ι) × ((Fin 2 → ι) × (Fin 2 → ι)) => L p.1 p.2)).2.2.2.2.2.1 fun p =>
@@ -91,11 +94,11 @@ theorem has_canonical_height_and_height_le (slot_degree_growth_bounds : TowerGro
       ht (quarticDuplicationMatrix L *ᵥ degree_le_of_bounded_shear 4 (x a)) := fun a =>
     size2 _ _ _ (x a) (co (quarticDuplicationMatrix L) G) (quarticDuplicationMatrix L *ᵥ degree_le_of_bounded_shear 4 (x a)) Δ 4 (slotDegree 2 R) (slotDegree 2 R) hΔ hCoNeZero
       (by rw [quartic_mulVec_eq_diagonal_addition]; exact hLawNeZero a a) (lt_of_lt_of_le (by omega) hSlotTwoLarge) fun v =>
-        (hDeltaBound v).2 (x a) (hGenericPoints.ne a) ((cut (x a) (hGenericPoints.ne a)).2 ⟨a, 1, one_ne_zero, (one_smul _ _).symm⟩)
+        (hDeltaBound v).2 (x a) (hAdditionLaw.ne a) ((cut (x a) (hAdditionLaw.ne a)).2 ⟨a, 1, one_ne_zero, (one_smul _ _).symm⟩)
   have hLawHeightLe : ∀ a b, ht (extendedGroupLaw L (x a) (x b)) ≤ ht (co L G) + (2 * ht (x a) + 2 * ht (x b)) + 4 * (R : ℝ) := by
     intro a b
     have h1 := (hk _ (ι × ι) (toTensor2 (degree_le_of_bounded_shear 2 (x a)) (degree_le_of_bounded_shear 2 (x b))) 0).2.2.2.2.2.2.2 L
-    have h2 := (hk _ _ (degree_le_of_bounded_shear 2 (x a)) (degree_le_of_bounded_shear 2 (x b))).2.2.2.1 (tensor_pow_ne_zero (hGenericPoints.ne a) 2) (tensor_pow_ne_zero (hGenericPoints.ne b) 2)
+    have h2 := (hk _ _ (degree_le_of_bounded_shear 2 (x a)) (degree_le_of_bounded_shear 2 (x b))).2.2.2.1 (tensor_pow_ne_zero (hAdditionLaw.ne a) 2) (tensor_pow_ne_zero (hAdditionLaw.ne b) 2)
     have h3 := (hk ι ι (x a) 0).2.2.2.2.1 2
     have h4 := (hk ι ι (x b) 0).2.2.2.2.1 2
     have h5 : Real.log (Fintype.card ((Fin 2 → ι) × (Fin 2 → ι)) : ℕ) ≤ 4 * (R : ℝ) := by
