@@ -1,7 +1,13 @@
 /- Reading edition
-Splits residues modulo q0^k into high and low digits, proves division, remainder,
-recombination and injectivity identities, and bounds Gram pairings of low-digit shifted
-cells.
+Low extracts the residue modulo q0^m. Top keeps the high part of a residue
+modulo q0^k and inserts a new low part, returning a full residue. The file
+proves value, recombination and injectivity identities for this split. It then
+bounds one Gram pairing for a low-digit shift, under a scale condition, a
+uniformity hypothesis and an assumed bound for the high quotient.
+Name warnings: top is not the top digit alone. qCondition is used as a
+logarithm bound. threshold_le_half is used only as T at most G, with no half.
+The SelectedCoordinatePairs namespace defines no selected coordinate pairs
+here.
 -/
 
 module
@@ -101,10 +107,10 @@ end Digits
 
 theorem gram_low_digit_shift_le (w : ZeroEstimates.Setup2) {sc : InfiniteDepthScaling} {q₀ m k : ℕ} [NeZero q₀] (hMKLe : m ≤ k)
     {a η : ℕ → ℝ → ℝ≥0} (J : w.VanishingWeights sc (q₀ ^ k) a) (J' : w.VanishingWeights sc (q₀ ^ k) η)
-    (hle : ∀ j μ, a j μ ≤ η j μ) (hMeasurable2 : 4 * (q₀ : ℝ) ^ m ≤ sc.τ * (q₀ : ℝ) ^ k) {ε₀ : ℝ}
-    (hFiBound : ∀ X : SampleDomain → ZMod (q₀ ^ k), Uniform2 X →
+    (hle : ∀ j μ, a j μ ≤ η j μ) (hLowDigitScaleBound : 4 * (q₀ : ℝ) ^ m ≤ sc.τ * (q₀ : ℝ) ^ k) {ε₀ : ℝ}
+    (hQuotientPairingBound : ∀ X : SampleDomain → ZMod (q₀ ^ k), Uniform2 X →
       pairing2 (J'.Y X) (partitionValue w.A.toEquivariantModel fun o => (X o).val / q₀ ^ m) ≤ ε₀)
-    {M : SampleDomain → ZMod (q₀ ^ k)} {X₀ : SampleDomain → ZMod (q₀ ^ m)} (hPairNondeg15 : Uniform2 (pair2 M X₀)) :
+    {M : SampleDomain → ZMod (q₀ ^ k)} {X₀ : SampleDomain → ZMod (q₀ ^ m)} (hPairUniform : Uniform2 (pair2 M X₀)) :
     pairing2 (J.Y fun o => M o + ((X₀ o).val : ZMod (q₀ ^ k))) (partitionValue w.A.toEquivariantModel M) ≤
       ε₀ + 1000 * sc.e * sc.T + 50 * sc.e * Real.sqrt sc.T := by
   classical
@@ -112,22 +118,22 @@ theorem gram_low_digit_shift_le (w : ZeroEstimates.Setup2) {sc : InfiniteDepthSc
   set r : SampleDomain → ZMod (q₀ ^ m) := fun o => low q₀ m k (M o)
   set L₀ : SampleDomain → ZMod (q₀ ^ k) := fun o => top q₀ m k (M o) (X₀ o)
   set V : SampleDomain → ℕ := fun o => (L₀ o).val / q₀ ^ m
-  have hNondegM : Uniform2 M := nondegenerate_fst_of_pair hPairNondeg15
-  have hML : Loc M := hNondegM.1
-  have hNondegPair : Uniform2 (pair2 L₀ r) :=
-    nondegenerate_comp_equiv hPairNondeg15 (Equiv.ofBijective _ (Finite.injective_iff_bijective.mp (top_low_injective hMKLe)))
-  obtain ⟨hNondegL, hNondegR, hind⟩ := nondegenerate_pair_iff.mp hNondegPair
-  have hLocR : Loc r := hNondegR.1
+  have hUniformM : Uniform2 M := nondegenerate_fst_of_pair hPairUniform
+  have hML : Loc M := hUniformM.1
+  have hUniformPair : Uniform2 (pair2 L₀ r) :=
+    nondegenerate_comp_equiv hPairUniform (Equiv.ofBijective _ (Finite.injective_iff_bijective.mp (top_low_injective hMKLe)))
+  obtain ⟨hUniformL0, hUniformR, hind⟩ := nondegenerate_pair_iff.mp hUniformPair
+  have hLocR : Loc r := hUniformR.1
   have hrM : determinedBy r M := fun ω ω' h => by
     show low q₀ m k (M ω) = low q₀ m k (M ω'); rw [h]
   have hLZeroDetermined : determinedBy V L₀ := fun ω ω' h => by
     show (L₀ ω).val / q₀ ^ m = (L₀ ω').val / q₀ ^ m; rw [h]
-  have hLocV : Loc V := Loc.of_determined hNondegL.1 hLZeroDetermined
+  have hLocV : Loc V := Loc.of_determined hUniformL0.1 hLZeroDetermined
   have hVEqDivPow : ∀ o, V o = (M o).val / q₀ ^ m := fun o => top_val_div_pow hMKLe (M o) (X₀ o)
   have hN : Real.log ((q₀ ^ k : ℕ) : ℝ) ≤ sc.T := J.qCondition
-  have hHMEq : H M = Real.log ((q₀ ^ k : ℕ) : ℝ) := by rw [hNondegM.H, ZMod.card]
+  have hHMEq : H M = Real.log ((q₀ ^ k : ℕ) : ℝ) := by rw [hUniformM.H, ZMod.card]
   have hEntropyRLeG : H r ≤ sc.G := le_trans (entropy_le_of_measurable hML hrM) (by rw [hHMEq]; exact hN.trans sc.threshold_le_half)
-  have hEntropyVLeT : H V ≤ sc.T := le_trans (entropy_le_of_measurable hNondegL.1 hLZeroDetermined) (by rw [hNondegL.H, ZMod.card]; exact hN)
+  have hEntropyVLeT : H V ≤ sc.T := le_trans (entropy_le_of_measurable hUniformL0.1 hLZeroDetermined) (by rw [hUniformL0.H, ZMod.card]; exact hN)
   have hNormMLeSqrtT : norm2 (partitionValue w.A.toEquivariantModel M) ≤ √sc.T := by
     rw [← Real.sqrt_sq (normOf_nonneg _), normFromZero_partitionElement_sq hML, hHMEq]; exact Real.sqrt_le_sqrt hN
   have h1 := MetricCone.inner_box_left_of_compatible (partitionValue w.A.toEquivariantModel M) (partitionValue w.A.toEquivariantModel r) (J.Y L)
@@ -140,14 +146,14 @@ theorem gram_low_digit_shift_le (w : ZeroEstimates.Setup2) {sc : InfiniteDepthSc
     rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _)]
     push_cast
     linarith
-  have hVanishWeights := Setup2.VanishingWeights.dist_shift_box_add_partition_le w J hNondegL hLocR hind hEntropyRLeG liftToInt hκ
+  have hVanishingWeightsDistBound := Setup2.VanishingWeights.dist_shift_box_add_partition_le w J hUniformL0 hLocR hind hEntropyRLeG liftToInt hκ
   have hLEq : shift2 L₀ (liftToInt ∘ r) = L := by
     funext o; exact top_add_low_eq (M o) (X₀ o)
-  rw [hLEq] at hVanishWeights
+  rw [hLEq] at hVanishingWeightsDistBound
   have h3 := MetricCone.abs_inner_sub_le_norm_mul_dist (partitionValue w.A.toEquivariantModel M) (partitionValue w.A.toEquivariantModel r ⊞₂ J.Y L)
     (partitionValue w.A.toEquivariantModel r ⊞₂ J.Y L₀)
   have h4 : dist (partitionValue w.A.toEquivariantModel r ⊞₂ J.Y L) (partitionValue w.A.toEquivariantModel r ⊞₂ J.Y L₀) ≤ 50 * sc.e := by
-    rw [box_comm (partitionValue w.A.toEquivariantModel r), box_comm (partitionValue w.A.toEquivariantModel r)]; exact hVanishWeights
+    rw [box_comm (partitionValue w.A.toEquivariantModel r), box_comm (partitionValue w.A.toEquivariantModel r)]; exact hVanishingWeightsDistBound
   have hNormDistBound : norm2 (partitionValue w.A.toEquivariantModel M) *
       dist (partitionValue w.A.toEquivariantModel r ⊞₂ J.Y L) (partitionValue w.A.toEquivariantModel r ⊞₂ J.Y L₀) ≤ √sc.T * (50 * sc.e) :=
     mul_le_mul hNormMLeSqrtT h4 dist_nonneg (Real.sqrt_nonneg _)
@@ -167,15 +173,15 @@ theorem gram_low_digit_shift_le (w : ZeroEstimates.Setup2) {sc : InfiniteDepthSc
       rw [Prod.mk.injEq]
       exact ⟨by show low q₀ m k (M ω) = low q₀ m k (M ω'); rw [h], by rw [hVEqDivPow, hVEqDivPow, h]⟩
   have hModelAux := (DigitPartitionGeometry.gram_and_box_add_smul_of_indep (W := w.A.toEquivariantModel) hind.symm (polar_partitionElement hLocR) (partitionElement_fixedByStabilizer hLocR)
-    (Invariant2.mono (partitionElement_fixedByStabilizer hLocV) hLZeroDetermined) (J.fix L₀ hNondegL) 1 1).1
+    (Invariant2.mono (partitionElement_fixedByStabilizer hLocV) hLZeroDetermined) (J.fix L₀ hUniformL0) 1 1).1
   simp only [one_smul, NNReal.coe_one, one_mul] at hModelAux
   rw [normFromZero_partitionElement_sq hLocR] at hModelAux
   have h5 : pairing2 (partitionValue w.A.toEquivariantModel M) (partitionValue w.A.toEquivariantModel r ⊞₂ J.Y L₀) =
       H r + pairing2 (J.Y L₀) (partitionValue w.A.toEquivariantModel V) := by
     rw [hProjMEq, inner_comm (J.Y L₀)]
     linarith [hModelAux]
-  have hmono := ZetaTheory.SelectedCoordinatePairs.gram_partition_mono_of_le w J J' hle hNondegL hLocV hEntropyVLeT
-  have hf : pairing2 (J'.Y L₀) (partitionValue w.A.toEquivariantModel V) ≤ ε₀ := hFiBound L₀ hNondegL
+  have hmono := ZetaTheory.SelectedCoordinatePairs.gram_partition_mono_of_le w J J' hle hUniformL0 hLocV hEntropyVLeT
+  have hf : pairing2 (J'.Y L₀) (partitionValue w.A.toEquivariantModel V) ≤ ε₀ := hQuotientPairingBound L₀ hUniformL0
   rw [inner_comm]
   linarith [(abs_sub_le_iff.mp h3).1]
 
