@@ -1,6 +1,14 @@
 /- Reading edition
-Constructs polynomial models for derivations on enlarged coordinate families and bounds
-the degrees and absolute coefficient sums of iterated derivatives.
+Defines the absolute coefficient sum of a polynomial and its arithmetic bounds. The
+coordinate family grows by inverse denominator coordinates. Polynomials in the
+enlarged family then model each derivation on the original coordinates. Iterating
+the construction models a sequence of derivations, with explicit total-degree and
+coefficient-sum bounds. The file then proves the packaged monomial model step under
+its growth, box-estimate, and derivation hypotheses.
+
+Name warnings. `size_X_le_one` bounds the absolute coefficient sum of a variable.
+No size function appears. The namespace names `Main7`, `Main9`, and `stages2` carry
+unexplained suffixes.
 -/
 
 module
@@ -113,7 +121,7 @@ private theorem total_degree_pderiv_le {σ : Type} (i : σ) (P : MvPolynomial σ
   have := Finsupp.degree_mono (tsub_le_self : a - Finsupp.single i 1 ≤ a)
   simpa [Finsupp.degree_apply, Finsupp.sum] using this
 
-private theorem derivation_aeval_eq_sum_pderiv15 {K σ : Type} [Field K] [CharZero K] [Fintype σ]
+private theorem derivation_aeval_eq_sum_pderiv_of_charZero {K σ : Type} [Field K] [CharZero K] [Fintype σ]
     (D : Derivation ℚ K K) (u : σ → K) (P : MvPolynomial σ ℤ) :
     D (aeval u P) = ∑ i, aeval u (pderiv i P) * D (u i) := by
   classical
@@ -151,7 +159,7 @@ private theorem exists_bounded_iterated_deriv_poly {K σ : Type} [Field K] [Char
   | zero => intro a; exact ⟨P, by simp, by simp, by simp [generated_app]⟩
   | succ m ih =>
     intro a
-    obtain ⟨P', hIndexWeightEq, hnorm, heq⟩ := ih (a ∘ Fin.succ)
+    obtain ⟨P', hDerivPolyDegreeLe, hnorm, heq⟩ := ih (a ∘ Fin.succ)
     refine ⟨∑ i, pderiv i P' * Q (a 0) i, ?_, ?_, ?_⟩
     · refine totalDegree_finsetSum_le fun i _ => (totalDegree_mul _ _).trans ?_
       have := total_degree_pderiv_le i P'
@@ -175,7 +183,7 @@ private theorem exists_bounded_iterated_deriv_poly {K σ : Type} [Field K] [Char
         _ = coeffMass P * (card σ * (P.totalDegree + (m + 1) * q) * R) ^ (m + 1) := by ring
     · rw [map_sum]
       simp only [map_mul, hQ]
-      rw [← derivation_aeval_eq_sum_pderiv15, heq, ArithmeticCore.V.AbcCriteria.Main9.DegreeTheory.generated_app_succ_apply]
+      rw [← derivation_aeval_eq_sum_pderiv_of_charZero, heq, ArithmeticCore.V.AbcCriteria.Main9.DegreeTheory.generated_app_succ_apply]
       rfl
 
 private theorem coeff_abs_sum_one_le {σ : Type} : coeffMass (1 : MvPolynomial σ ℤ) ≤ 1 := by
@@ -255,7 +263,7 @@ private theorem exists_bounded_derivation_polynomials (G : ℕ → ℕ) (hG : Go
   have hvx : ∀ a l, aeval u (QL a l) = v a (x l) := fun a l => by
     rw [hQL, map_mul, hxu, aeval_X, huExt, ← hAB, mul_right_comm, mul_inv_cancel₀ (hB0 a l), one_mul]
   have hEvalQR : ∀ a p, aeval u (QR a p) = v a (u (Sum.inr p)) := fun a p => by
-    rw [hQR, huExt, Derivation.leibniz_inv, derivation_aeval_eq_sum_pderiv15]
+    rw [hQR, huExt, Derivation.leibniz_inv, derivation_aeval_eq_sum_pderiv_of_charZero]
     simp only [map_neg, map_mul, map_pow, map_sum, hxu, aeval_X, huExt, hvx, smul_eq_mul, neg_mul]
   have hDegPderiv : ∀ p : Fin r × ξ, ∀ l,
       (rename Sum.inl (pderiv l (B p.1 p.2)) : MvPolynomial σ ℤ).totalDegree ≤ d ∧
@@ -357,34 +365,34 @@ theorem iterated_degree_bound_of_box_estimates : MonomialModelStep := by
         ≤ ∑ _l : Fin n, k := Finset.sum_le_sum fun l _ => by
           rw [totalDegree_X_pow]; exact (b l).2.le
       _ = n * k := by simp
-  have hPZeroHeight : coeffMass P₀ ≤ 1 := coeff_abs_sum_prod_le_one _ _ fun l _ => coeff_abs_sum_X_pow_le_one _ _
-  obtain ⟨P', hIndexWeightEq, hnorm, heq⟩ := exists_bounded_iterated_deriv_poly u v Q hQ _ _ hq hR P₀ m a
+  have hPZeroCoeffMassLeOne : coeffMass P₀ ≤ 1 := coeff_abs_sum_prod_le_one _ _ fun l _ => coeff_abs_sum_X_pow_le_one _ _
+  obtain ⟨P', hDerivPolyDegreeLe, hnorm, heq⟩ := exists_bounded_iterated_deriv_poly u v Q hQ _ _ hq hR P₀ m a
   set q := 2 * G (G g) + 3
   set R := (g + 1) * (G (G g) + 1) * 4 ^ G (G g)
-  set presentationDegreeBound := g + n + k + m
-  obtain ⟨hqb, hRb, hStep⟩ := derivation_polynomial_growth_bounds hG (show g ≤ presentationDegreeBound by omega)
-  have hn : n ≤ G^[0] presentationDegreeBound := show n ≤ presentationDegreeBound by omega
-  have hk : k ≤ G^[0] presentationDegreeBound := show k ≤ presentationDegreeBound by omega
-  have hm : m ≤ G^[0] presentationDegreeBound := show m ≤ presentationDegreeBound by omega
-  have hnk : n * k ≤ G^[1] presentationDegreeBound := hG.val_prod_le_add hn hk
-  have hmqLe : m * q ≤ G^[5] presentationDegreeBound := hG.val_prod_le_add (hG.up hm (by norm_num)) hqb
-  have hSumLe : n * k + m * q ≤ G^[6] presentationDegreeBound := hG.val_add_le (hG.up hnk (by norm_num)) hmqLe
-  have hW : card σ * (n * k + m * q) * R ≤ G^[8] presentationDegreeBound :=
+  set combinedParameterSize := g + n + k + m
+  obtain ⟨hqb, hRb, hStep⟩ := derivation_polynomial_growth_bounds hG (show g ≤ combinedParameterSize by omega)
+  have hn : n ≤ G^[0] combinedParameterSize := show n ≤ combinedParameterSize by omega
+  have hk : k ≤ G^[0] combinedParameterSize := show k ≤ combinedParameterSize by omega
+  have hm : m ≤ G^[0] combinedParameterSize := show m ≤ combinedParameterSize by omega
+  have hnk : n * k ≤ G^[1] combinedParameterSize := hG.val_prod_le_add hn hk
+  have hmqLe : m * q ≤ G^[5] combinedParameterSize := hG.val_prod_le_add (hG.up hm (by norm_num)) hqb
+  have hSumLe : n * k + m * q ≤ G^[6] combinedParameterSize := hG.val_add_le (hG.up hnk (by norm_num)) hmqLe
+  have hW : card σ * (n * k + m * q) * R ≤ G^[8] combinedParameterSize :=
     hG.val_prod_le_add (hG.val_prod_le_add (hG.up (hN.trans hStep) (by norm_num)) hSumLe) (hG.up hRb (by norm_num))
-  have hPowLe : (card σ * (n * k + m * q) * R) ^ m ≤ G^[9] presentationDegreeBound := hG.twice_pow_le hW (hG.up hm (by norm_num))
+  have hPowLe : (card σ * (n * k + m * q) * R) ^ m ≤ G^[9] combinedParameterSize := hG.twice_pow_le hW (hG.up hm (by norm_num))
   refine ⟨rename e P', ?_, ⟨?_, ?_⟩, ?_⟩
-  · refine (totalDegree_rename_le _ _).trans (hIndexWeightEq.trans ?_)
+  · refine (totalDegree_rename_le _ _).trans (hDerivPolyDegreeLe.trans ?_)
     have := hL.le hqb2 (by norm_num)
     have : m * q ≤ G' g * m := by rw [mul_comm]; exact Nat.mul_le_mul_right _ this
     omega
-  · refine (totalDegree_rename_le _ _).trans (hIndexWeightEq.trans ?_)
+  · refine (totalDegree_rename_le _ _).trans (hDerivPolyDegreeLe.trans ?_)
     exact (Nat.add_le_add_right hPZeroDeg _).trans (hL.le hSumLe (by norm_num))
-  · show coeffMass (rename e P') ≤ 2 ^ G' presentationDegreeBound
+  · show coeffMass (rename e P') ≤ 2 ^ G' combinedParameterSize
     refine (coeffAbsSum_rename_le _ _).trans (hnorm.trans ?_)
     calc coeffMass P₀ * (card σ * (P₀.totalDegree + m * q) * R) ^ m
         ≤ 1 * (card σ * (n * k + m * q) * R) ^ m := by gcongr
-      _ ≤ G' presentationDegreeBound := by rw [one_mul]; exact hL.le hPowLe (by norm_num)
-      _ ≤ 2 ^ G' presentationDegreeBound := (Nat.lt_two_pow_self).le
+      _ ≤ G' combinedParameterSize := by rw [one_mul]; exact hL.le hPowLe (by norm_num)
+      _ ≤ 2 ^ G' combinedParameterSize := (Nat.lt_two_pow_self).le
   · rw [aeval_rename, show (u ∘ e.symm) ∘ e = u from funext fun l => by simp [e], heq, hP₀]
 
 end ArithmeticCore.V.Main7.Main9
