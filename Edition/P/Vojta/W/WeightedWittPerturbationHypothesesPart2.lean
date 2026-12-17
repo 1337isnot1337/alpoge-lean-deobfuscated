@@ -1,6 +1,15 @@
 /- Reading edition
-Defines weighted Witt perturbations and formulates counting, Jacobian inversion, lifting
-and rescaling hypotheses for constructing auxiliary polynomials in adapted bases.
+Defines weighted Witt level weights, controlled approximation and rescaling,
+Jacobian determinant saturation in MemJacobianSaturatedWittIdeal, and adapted
+rescaling. It formulates counting, Newton lifting, auxiliary polynomial existence,
+approximation, leading component pullback, normal degree and adapted rescaling
+representation hypotheses, plus implication hypotheses combining them. No theorem is
+proved in this module.
+Warning: RationalPairAbove is a weight bound on polynomial support terms. No rational
+pair occurs. coordinateSubmodule returns a weighted homogeneous component polynomial,
+not a submodule. ratio_scalar_descends is an algebra map formula. No ratio or descent
+is proved. jacobian5 is the determinant of the derivative matrix, not the Jacobian
+matrix itself.
 -/
 
 module
