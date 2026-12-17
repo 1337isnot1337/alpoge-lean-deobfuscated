@@ -73,7 +73,7 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
   have hV2 : V.2 < E.index7 := FieldIndex.representative_snd_lt E (x := (τ, i)) hiLt
   have hSigmaLeA : ∀ W ∈ E.siteImage, ∀ k, σ W k ≤ E.A := fun W hW k => (E.family_fiber_profile_le hI hW k).trans hI.hFLambdaDivPLeA
   have hanti : ∀ W ∈ E.siteImage, Antitone (σ W) := fun W hW => (E.fiber_profile_antitone_nonneg (sumDepths f) hW).1
-  have hFLeM : F ≤ m := hI.hFLeM
+  have hFLeMBound : F ≤ m := hI.hFLeM
   have hm1 : 1 ≤ m := hI.one_le_n.trans hI.n_le_m
   have hBoundLeOne : ∀ τ' j k, E.fixedSiteProfile σ F τ' j k ≤ 1 := by
     intro τ' j k
@@ -99,7 +99,7 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
     rw [if_neg]
     rintro ⟨-, -, h⟩
     omega
-  have hSeqZeroFromM : ∀ τ' j k, m ≤ k → E.fixedSiteProfile σ F τ' j k = 0 := fun τ' j k hk => hSeqZeroFromF τ' j k (hFLeM.trans hk)
+  have hSeqZeroFromM : ∀ τ' j k, m ≤ k → E.fixedSiteProfile σ F τ' j k = 0 := fun τ' j k hk => hSeqZeroFromF τ' j k (hFLeMBound.trans hk)
   have hT : ∀ τ' j k, E.singleSiteProfile (σ V) F V τ' j k = if (τ', j) = V then E.fixedSiteProfile σ F τ' j k else 0 := by
     intro τ' j k
     by_cases h : (τ', j) = V
@@ -181,11 +181,11 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
         exact hc ⟨h1, h2⟩
   have hAtVLeM : ∀ τ' j, singleDepth V.1 V.2 F τ' j ≤ m := by
     intro τ' j; unfold singleDepth; split_ifs
-    · exact hFLeM
+    · exact hFLeMBound
     · exact Nat.zero_le _
   have hdR : ∀ τ' j, complSiteDepth E F V τ' j ≤ m := by
     intro τ' j; unfold complSiteDepth; split_ifs
-    · exact hFLeM
+    · exact hFLeMBound
     · exact Nat.zero_le _
   have hap : E.disjointSupports (singleDepth V.1 V.2 F) (complSiteDepth E F V) := by
     intro x y _ _ hfx hgy
@@ -237,7 +237,7 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
         have := E.hFiberCondition
         nlinarith
       exact (Nat.cast_le.2 hK).trans E.hKLe12
-    have hFLeZ : (F : ℝ) ≤ E.Z := (Nat.cast_le.2 hFLeM).trans hI.m_le_Z
+    have hFLeZ : (F : ℝ) ≤ E.Z := (Nat.cast_le.2 hFLeMBound).trans hI.m_le_Z
     have hsum : ((E.total_layout_size_le (singleDepth V.1 V.2 F) + E.total_layout_size_le (complSiteDepth E F V) : ℕ) : ℝ) ≤
         2 * ((Fintype.card E.w.D : ℝ) * E.index7 * F) := by
       have := Nat.add_le_add h1 h2
