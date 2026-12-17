@@ -1,7 +1,8 @@
 /- Reading edition
 Derives Lipschitz and weighted-sum bounds for site offsets, establishes upper and lower
-height-comparison inequalities for the diagonal equalizer, and iterates a doubling scheme
-to bound rational filtrations.
+bounds for the height minus weighted local offsets, and iterates a doubling scheme to
+bound that quantity at rational points. Plain name `heightMinusLocalOffsets` is that
+height minus offsets. It is not a diagonal equalizer map.
 -/
 
 module
@@ -86,12 +87,12 @@ variable {h : LocalExpansionData L} {c : PermutingSymmetry h.toExt}
 
 theorem norm_from_zero_nonneg (x : h.W.M.F) : 0 ≤ norm2 x := dist_nonneg
 
-theorem iterate {supportedSet : ℝ} (hB : h.BoxDefectLowerBound supportedSet) (hExpNonneg3 : 0 ≤ supportedSet) (S : ∀ p : Place2 L, ImportedHeightTransferSite h c p) (s : Finset (Place2 L))
+theorem iterate {boxDefectBound : ℝ} (hB : h.BoxDefectLowerBound boxDefectBound) (hExpNonneg3 : 0 ≤ boxDefectBound) (S : ∀ p : Place2 L, ImportedHeightTransferSite h c p) (s : Finset (Place2 L))
     {w : h.W.M.F} {I : Finset CoordSlot} {δ r Λ : ℝ} (hδ : 0 < δ) (hδr : δ ≤ r) (hLambdaNonneg : 0 ≤ Λ)
     (hw : h.isFiniteBasic w) (hI : SupportedOn I w) (hM : GridBounded w δ r) (k : ℕ)
     (hk : ∀ j < k, Real.log (2 * (2 ^ j * r) / δ) ≤ Λ) :
     ∃ (m : h.W.M.F) (I' : Finset CoordSlot), h.isFiniteBasic m ∧ SupportedOn I' m ∧ GridBounded m δ (2 ^ k * r) ∧
-      heightMinusLocalOffsets S s m ≤ 2 ^ k * heightMinusLocalOffsets S s w + k * 2 ^ k * (supportedSet * r * Λ) ∧
+      heightMinusLocalOffsets S s m ≤ 2 ^ k * heightMinusLocalOffsets S s w + k * 2 ^ k * (boxDefectBound * r * Λ) ∧
       norm2 (fixedProj m) ≤ 2 ^ k * norm2 (fixedProj w) ∧ norm2 m ^ 2 ≤ 2 ^ k * norm2 w ^ 2 + 4 ^ k * norm2 (fixedProj w) ^ 2 := by
   induction k with
   | zero => exact ⟨w, I, hw, hI, by simpa using hM, by simp, by simp, by simp; positivity⟩
@@ -107,11 +108,11 @@ theorem iterate {supportedSet : ℝ} (hB : h.BoxDefectLowerBound supportedSet) (
     refine ⟨m', I'', hm', hNextIndexSet, ?_, ?_, ?_, ?_⟩
     · rw [e2]; convert hNextMLe using 1; ring
     · have hl := hk k (lt_add_one k)
-      have h0 : 0 ≤ supportedSet * (2 ^ k * r) := by positivity
-      have hX : supportedSet * (2 ^ k * r) * Real.log (2 * (2 ^ k * r) / δ) ≤ 2 ^ k * (supportedSet * r * Λ) := by
+      have h0 : 0 ≤ boxDefectBound * (2 ^ k * r) := by positivity
+      have hX : boxDefectBound * (2 ^ k * r) * Real.log (2 * (2 ^ k * r) / δ) ≤ 2 ^ k * (boxDefectBound * r * Λ) := by
         have := mul_le_mul_of_nonneg_left hl h0
         linarith
-      have hScaledProductNonneg : 0 ≤ 2 ^ k * (supportedSet * r * Λ) := by positivity
+      have hScaledProductNonneg : 0 ≤ 2 ^ k * (boxDefectBound * r * Λ) := by positivity
       rw [e2]; push_cast
       nlinarith
     · rw [e2]; nlinarith
@@ -123,29 +124,29 @@ theorem iterate {supportedSet : ℝ} (hB : h.BoxDefectLowerBound supportedSet) (
 
 end EqualizerHeightBounds
 
-theorem exists_diagonal_equalizer_bounds : ∃ C : ℝ, 0 < C ∧ ∀ (h : LocalExpansionData L) (supportedSet : ℝ) (m0 : ℕ), BoxEstimates h supportedSet m0 →
+theorem exists_diagonal_equalizer_bounds : ∃ C : ℝ, 0 < C ∧ ∀ (h : LocalExpansionData L) (boxDefectBound : ℝ) (m0 : ℕ), BoxEstimates h boxDefectBound m0 →
     ∀ (c : PermutingSymmetry h.toExt) (S : ∀ p : Place2 L, ImportedHeightTransferSite h c p) (s : Finset (Place2 L)) (y : h.W.M.F) (R B : ℝ),
       h.IsRat y R B → 1 ≤ R → norm2 (fixedProj y) * (1 + doubleLowerThreshold S s) ≤ 1 →
-        -(C * supportedSet * R * Real.log (2 * R * (1 + doubleLowerThreshold S s)) ^ 2) ≤ heightMinusLocalOffsets S s y ∧ heightMinusLocalOffsets S s y ≤ h.integratedScore y + 1 := by
+        -(C * boxDefectBound * R * Real.log (2 * R * (1 + doubleLowerThreshold S s)) ^ 2) ≤ heightMinusLocalOffsets S s y ∧ heightMinusLocalOffsets S s y ≤ h.integratedScore y + 1 := by
   obtain ⟨C, hC, hnum⟩ := EqualizerDoubling.exists_doubling_steps_log_sq_bound
   refine ⟨C, hC, ?_⟩
-  intro h supportedSet m0 hL c S s y R B hy hR hpr
+  intro h boxDefectBound m0 hL c S s y R B hy hR hpr
   have hThresholdNonneg : 0 ≤ doubleLowerThreshold S s := EqualizerHeightBounds.double_lower_threshold_nonneg S s
   have hFixedY2 := EqualizerHeightBounds.norm_from_zero_nonneg (h := h) (fixedProj y)
   have hProjNormMulThresholdLe : norm2 (fixedProj y) * doubleLowerThreshold S s ≤ 1 := by nlinarith
   refine ⟨?_, by have := EqualizerHeightBounds.diagonal_equalizer_le_height_add S s hy.mean; linarith⟩
   set Θ := doubleLowerThreshold S s with hΘ
-  have hExpNonneg3 : 100 ≤ supportedSet := hL.hundred
-  obtain ⟨ν, hN, hbound⟩ := hnum R Θ supportedSet hR hThresholdNonneg hExpNonneg3
+  have hExpNonneg3 : 100 ≤ boxDefectBound := hL.hundred
+  obtain ⟨ν, hN, hbound⟩ := hnum R Θ boxDefectBound hR hThresholdNonneg hExpNonneg3
   set δ : ℝ := 1 / (1 + Θ) with hDeltaEq8
   have hδ : 0 < δ := by positivity
   have hδ1 : δ ≤ 1 := by rw [hDeltaEq8, div_le_one (by linarith)]; linarith
   have hDeltaThetaLeOne : δ * Θ ≤ 1 := by
     rw [hDeltaEq8, one_div, inv_mul_le_iff₀ (by linarith)]; linarith
   have hy' : h.IsRat y R (h.integratedScore y) := ⟨hy.fin, hy.mean, hy.range, le_rfl⟩
-  obtain ⟨w, hw, hMAux, hHtBound, hVariance, -⟩ := Discretization.discretize hy' hδ (show R + 2 * δ ≤ 3 * R by linarith)
+  obtain ⟨w, hw, hDiscreteBounds, hHtBound, hVariance, -⟩ := Discretization.discretize hy' hδ (show R + 2 * δ ≤ 3 * R by linarith)
   obtain ⟨I, hI⟩ := ZeroEstimates.Field.Quantitative2.FiniteBasic.exists_support_of_finiteBasic h.toExt hw
-  have hGrid : GridBounded w δ (3 * R) := FiltrationBounds3.grid_bounded_of_discrete_bounded h hMAux le_rfl
+  have hGrid : GridBounded w δ (3 * R) := FiltrationBounds3.grid_bounded_of_discrete_bounded h hDiscreteBounds le_rfl
   set Λ := Real.log (2 ^ (ν + 1) * (3 * R) * (1 + Θ)) with hLambdaDef
   have hLambdaNonneg : 0 ≤ Λ := by
     apply Real.log_nonneg
@@ -163,13 +164,13 @@ theorem exists_diagonal_equalizer_bounds : ∃ C : ℝ, 0 < C ∧ ∀ (h : Local
     nlinarith
   obtain ⟨m, -, hm, -, -, hs, -, hn⟩ :=
     EqualizerHeightBounds.iterate hL.box (by linarith) S s hδ (by linarith) hLambdaNonneg hw hI hGrid ν hLogLeLambda
-  have hExtAux := Discretization.mass_eq_one h.toExt
-  have hNormWLe : norm2 w ≤ 3 * R := PrimeCoordinates.GenericFiberSampling.norm_le_of_bounded2 hExtAux (by linarith) hMAux.2
-  have hNormWAux := EqualizerHeightBounds.norm_from_zero_nonneg (h := h) w
+  have hMassEqOne := Discretization.mass_eq_one h.toExt
+  have hNormWLe : norm2 w ≤ 3 * R := PrimeCoordinates.GenericFiberSampling.norm_le_of_bounded2 hMassEqOne (by linarith) hDiscreteBounds.2
+  have hNormWNonneg := EqualizerHeightBounds.norm_from_zero_nonneg (h := h) w
   have hProjNormWLe : norm2 (fixedProj w) ≤ norm2 (fixedProj y) + 2 * δ := by
     have := ZeroEstimates.Field.PointDataLemmas.norm_fixedProj_le_add_dist h.toExt w y
     linarith
-  have hProjNormWAux := EqualizerHeightBounds.norm_from_zero_nonneg (h := h) (fixedProj w)
+  have hProjNormWNonneg := EqualizerHeightBounds.norm_from_zero_nonneg (h := h) (fixedProj w)
   have hNormFixedLe : norm2 (fixedProj w) * Θ ≤ 3 := by nlinarith
   set N : ℝ := 2 ^ ν with hNEq3
   have hNPos : 0 < N := by positivity
@@ -186,8 +187,8 @@ theorem exists_diagonal_equalizer_bounds : ∃ C : ℝ, 0 < C ∧ ∀ (h : Local
     have hsq : norm2 m ^ 2 ≤ (sqrtN * (3 * R) + N * norm2 (fixedProj w)) ^ 2 := by
       have : N * norm2 w ^ 2 ≤ N * (3 * R) ^ 2 := by
         apply mul_le_mul_of_nonneg_left _ hNPos.le
-        exact pow_le_pow_left₀ hNormWAux hNormWLe 2
-      nlinarith [mul_nonneg (mul_nonneg hSqrtNNonneg (by linarith : (0 : ℝ) ≤ 3 * R)) (mul_nonneg hNPos.le hProjNormWAux)]
+        exact pow_le_pow_left₀ hNormWNonneg hNormWLe 2
+      nlinarith [mul_nonneg (mul_nonneg hSqrtNNonneg (by linarith : (0 : ℝ) ≤ 3 * R)) (mul_nonneg hNPos.le hProjNormWNonneg)]
     exact (pow_le_pow_iff_left₀ hm0 (by positivity) two_ne_zero).1 hsq
   have hNormMMulThetaLe : norm2 m * Θ ≤ 4 * N := by
     have h1 : sqrtN * (3 * R) * Θ ≤ N := by
@@ -201,8 +202,8 @@ theorem exists_diagonal_equalizer_bounds : ∃ C : ℝ, 0 < C ∧ ∀ (h : Local
     have := mul_le_mul_of_nonneg_right hnm hThresholdNonneg
     linarith
   have hEqualizerAux := EqualizerHeightBounds.neg_mul_threshold_le_equalizer S s hm
-  have hScaledEqualizerNonneg : 0 ≤ N * (heightMinusLocalOffsets S s w + 4 + ν * (supportedSet * (3 * R) * Λ)) := by linarith
-  have hEqualizerLower : -(4 + ν * (supportedSet * (3 * R) * Λ)) ≤ heightMinusLocalOffsets S s w := by
+  have hScaledEqualizerNonneg : 0 ≤ N * (heightMinusLocalOffsets S s w + 4 + ν * (boxDefectBound * (3 * R) * Λ)) := by linarith
+  have hEqualizerLower : -(4 + ν * (boxDefectBound * (3 * R) * Λ)) ≤ heightMinusLocalOffsets S s w := by
     have := (mul_nonneg_iff_of_pos_left hNPos).1 hScaledEqualizerNonneg
     linarith
   have hyw : heightMinusLocalOffsets S s w - heightMinusLocalOffsets S s y ≤ 2 := by
