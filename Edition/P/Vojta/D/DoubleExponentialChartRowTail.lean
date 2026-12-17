@@ -1,6 +1,8 @@
 /- Reading edition
-Compares weighted generating series using factorial estimates to prove a doubly
-exponential lower tail bound for individual chart row weights.
+Bounds the low row-weight part of a chart weight series by a constant multiple of the
+full series. Factorial estimates compare the shifted and unshifted weighted series.
+The name `hYAddLe` carries opposite inequalities in the two cases of the final proof.
+The shared name `weight_eq_sum4` keeps its numeric suffix.
 -/
 
 module
@@ -162,10 +164,10 @@ public theorem chart_row_lower_tail_bound : ChartRowLowerTailBound := by
       omega
     rw [h0, mul_zero]
     exact zero_le
-  have hCountEq : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) =
+  have hSeriesEq : chartWeightSeries p (s := s) (m := 2 ^ l) x (fun _ => True) =
       ∑' b : Fin s × Fin (2 ^ l) →₀ ℕ, x ^ Finsupp.weight (chartVariableWeight p) b := by
     simp [chartWeightSeries]
-  rw [hCountEq]
+  rw [hSeriesEq]
   have h1 := pow_mul_chart_lower_tail_le p (t := 2 ^ y) hx1.le hx hYAddLe i
   refine h1.trans ?_
   have hPowYLePowL : 2 ^ y ≤ 2 ^ l := Nat.pow_le_pow_right (by norm_num) (by omega)
