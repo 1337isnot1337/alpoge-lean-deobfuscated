@@ -1,6 +1,11 @@
 /- Reading edition
-Computes evaluation of the scalar-extended normalised pushforward as the inverse
-normalising constant times the original ternary polynomial at the linearly shifted point.
+Evaluates the scalar extension of the sheared ternary polynomial at a shifted
+point. A private lemma computes the mapped shear as evaluation at the shifted
+point over the extension field. The main theorem writes the normalized shear
+value as the inverse of the value at the chart point times the polynomial at
+the shifted point. There is no hypothesis that the chart value is nonzero. If
+it is zero, the inverse factor is zero, so the name `normalizedShear` must not
+be read as a nonzero rescaling in that case.
 -/
 
 import P.ExplicitBounds.P.PlaneCurveChartDefinitions
