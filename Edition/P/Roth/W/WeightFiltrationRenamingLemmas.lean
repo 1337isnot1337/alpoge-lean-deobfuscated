@@ -1,7 +1,11 @@
 /- Reading edition
-Proves that truncation ideals depend only on low Witt coordinates, that renaming commutes
-with Frobenius lifts and preserves weight bounds, and monotonicity and multiplicativity
-facts for weight submodules.
+Shows the weight ideal of a Witt vector depends only on low coefficients and is
+antitone in its threshold. The binary to ternary coordinate embedding commutes
+with the Witt Frobenius substitution and preserves weight bounds. Frobenius lifts
+of variables and bounded degree polynomials have the expected weights. Relation
+spaces are monotone in their degree parameter. A product estimate holds for a
+submodule times a weight submodule. The truncation ideal name states the weight
+ideal.
 -/
 
 module
@@ -24,7 +28,7 @@ theorem truncIdeal_congr_of_coeff_eq {ι : Type} {p : ℕ} [Fact p.Prime] {K : T
   unfold weightIdeal2
   rw [he]
 
-private theorem weight_ideal_le_of_le {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ} {n : ℕ}
+private theorem weightIdeal_antitone {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ} {n : ℕ}
     (f : WittVector p (CoordPolynomial K dep)) {t t' : ℝ} (h : t ≤ t') : weightIdeal2 p K dep n f t' ≤ weightIdeal2 p K dep n f t := by
   unfold weightIdeal2
   exact Ideal.span_mono (SetLike.coe_subset_coe.2 (Submodule.map_mono fun Q hQ =>
@@ -65,7 +69,7 @@ theorem frobeniusLift_X_mem_exactWeight2 {ι : Type} {p : ℕ} [Fact p.Prime] {K
   rw [hb, ← e]
   exact hX
 
-theorem frobenius_lift_mem_weight_at_most2 {ι : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ} (h0 : ∀ l, 1 ≤ dep l)
+theorem frobeniusLift_mem_weightAtMost_of_totalDegree_le {ι : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ} (h0 : ∀ l, 1 ≤ dep l)
     {f : MvPolynomial ι K} {m : ℕ} (hf : f.totalDegree ≤ m) : wittFrobeniusSubstitution p dep K f ∈ weightAtMost p dep K 1 m := by
   rw [← f.sum_homogeneousComponent, map_sum]
   refine Submodule.sum_mem _ fun i hi => ?_
@@ -81,7 +85,7 @@ theorem relation_space_mono2 {ι κ : Type} {p : ℕ} [Fact p.Prime] {K : Type} 
   refine Submodule.map_mono (inf_le_inf_left _ fun Q hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans ?_)
   exact_mod_cast h
 
-theorem mul_mem_mul_weight_at_most2 {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ}
+theorem mul_mem_mul_weightAtMost {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ}
     {M : Submodule K (CoordPolynomial K dep)} {a b : ℝ} {N c : CoordPolynomial K dep} (hN : N ∈ M * weightAtMost p dep K 1 a) (hc : c ∈ weightAtMost p dep K 1 b) :
     N * c ∈ M * weightAtMost p dep K 1 (a + b) := by
   refine Submodule.mul_induction_on (C := fun N => N * c ∈ M * weightAtMost p dep K 1 (a + b)) hN
