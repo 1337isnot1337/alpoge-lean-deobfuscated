@@ -1,7 +1,9 @@
 /- Reading edition
-Proves computability of choosing two elements and establishes four transfer theorems
-preserving computability across derived quaternary, ternary, binary, and unary
-natural-number parameter bound functions.
+Proves computability of the choose-two function on natural numbers. Also establishes
+four transfer theorems preserving computability across derived quaternary, ternary,
+binary, and unary natural-number parameter bound functions. Warning: `hWitness` in
+each proof is a computability proof for the bound function at shifted parameters.
+It is not a witness.
 -/
 
 module
