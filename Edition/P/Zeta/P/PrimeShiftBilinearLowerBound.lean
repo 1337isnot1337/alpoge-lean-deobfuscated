@@ -2,9 +2,9 @@
 Proves measurability for step constant functions, interval integrability bounds, and
 finite sum reordering identities. From an assumed prime power sum approximation, it
 establishes a lower bound for the prime shift bilinear correlation. The names
-hShiftLift2, hDataZ, hRegular8, hIndexJ and hPairingEq state a shift lift, data,
-regularity, an index, and a pairing equality. They hold nonnegativity of the shift
-weights, an exponential bound, step constancy of F, a jump count bound, and step
+hDataZ, hRegular8, hIndexJ and hPairingEq state data, regularity, an index, and a
+pairing equality. They hold an exponential bound, step constancy of F, a jump count
+bound, and step
 constancy of P. The name measurable_of_is_lift_step2 states a lift step. Its hypothesis
 is step constancy. The name hENonneg holds the definition of errorBound, not its
 nonnegativity.
@@ -66,9 +66,9 @@ theorem sum_triple_comm_sigma {α β γ δ ε : Type*} (A : Finset α) (B : α �
 
 end LowerBoundHelpers
 
-theorem primeShiftBilinear_lower_bound (sh : G → ℕ → ℝ) (hShiftLift2 : ∀ c p, 0 ≤ sh c p) (K₀ : ℕ) (C : ℝ)
+theorem primeShiftBilinear_lower_bound (sh : G → ℕ → ℝ) (hShiftNonneg : ∀ c p, 0 ≤ sh c p) (K₀ : ℕ) (C : ℝ)
     (hC : ∀ σ : G, ∀ ξ : ℝ, 1 ≤ ξ → |primePowerSum sh K₀ σ ξ - ξ / Fintype.card G| ≤ C * ξ ^ (9 / 10 : ℝ))
-    {η' l L Z : ℝ} {n J : ℕ} (hη : 0 < η') (hl : 0 ≤ l) (hLLe : l < L) (hDataZ : Real.exp (2 * L) ≤ Z)
+    {η' l L Z : ℝ} {n J : ℕ} (hη : 0 < η') (hl : 0 ≤ l) (hLLt : l < L) (hDataZ : Real.exp (2 * L) ≤ Z)
     (F P : G → ℝ → ℝ) (hF0 : ∀ τ u, 0 ≤ F τ u) (hFn : ∀ τ u, F τ u ≤ n)
     (hFs : ∀ τ u, u < 0 ∨ l ≤ u → F τ u = 0) (hRegular8 : ∀ τ, IsStepConstant η' (F τ))
     (hIndexJ : ∀ τ, jumpCount η' (F τ) (-1) (⌈l / η'⌉ + 1) ≤ J)
