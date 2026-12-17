@@ -1,6 +1,11 @@
 /- Reading edition
-Proves local persistence of zeros and extends eventual nonnegativity along an open ray
-when a continuous function satisfies a conditional root relation.
+Proves local persistence of zeros and propagation of nonnegativity back from infinity
+to every point of an open ray. Both results need continuity of P at (x, 0) and
+P x 0 != 0, not the root relation alone. The names
+eventually_zero_of_root_or_zero and nonneg_of_eventually_nonneg_root omit those
+hypotheses, and Positivity2 proves nonnegativity with zeros allowed, not strict
+positivity. hRootEventually is eventual near x0 in the first theorem and pointwise
+on the whole ray in the second.
 -/
 
 import Mathlib
@@ -24,10 +29,10 @@ theorem nonneg_of_eventually_nonneg_root {μ : ℝ → ℝ} {P : ℝ → ℝ →
     (hμ : ContinuousOn μ (Set.Ioi X))
     (hP : ∀ x, X < x → ContinuousAt (Function.uncurry P) (x, 0))
     (hP0 : ∀ x, X < x → P x 0 ≠ 0) (hRootEventually : ∀ x, X < x → μ x = 0 ∨ P x (μ x) = 0)
-    (hEventuallyNonneg : ∀ᶠ x in atTop, 0 ≤ μ x) {x : ℝ} (hx : X < x) : 0 ≤ μ x := by
+    (hEventuallyNonnegAtTop : ∀ᶠ x in atTop, 0 ≤ μ x) {x : ℝ} (hx : X < x) : 0 ≤ μ x := by
   by_contra hneg
   push_neg at hneg
-  obtain ⟨b₀, hb₀⟩ := eventually_atTop.1 hEventuallyNonneg
+  obtain ⟨b₀, hb₀⟩ := eventually_atTop.1 hEventuallyNonnegAtTop
   set b := max b₀ x with hbDef2
   have hxb : x ≤ b := le_max_right _ _
   set S : Set ℝ := Set.Icc x b ∩ μ ⁻¹' Set.Ici 0 with hSDef
@@ -54,7 +59,7 @@ theorem nonneg_of_eventually_nonneg_root {μ : ℝ → ℝ} {P : ℝ → ℝ →
   have hXLtZ : X < z := hx.trans hxz
   have hnhds : Set.Ioi X ∈ 𝓝 z := isOpen_Ioi.mem_nhds hXLtZ
   have hContAt : ContinuousAt μ z := hμ.continuousAt hnhds
-  have hEventNonneg : ∀ᶠ y in 𝓝 z, 0 ≤ μ y := by
+  have hNonnegNearZ : ∀ᶠ y in 𝓝 z, 0 ≤ μ y := by
     rcases (show (0 : ℝ) ≤ μ z from hz.2).eq_or_lt with h | h
     · have hr : ∀ᶠ y in 𝓝 z, μ y = 0 ∨ P y (μ y) = 0 := by
         filter_upwards [hnhds] with y hy
@@ -63,7 +68,7 @@ theorem nonneg_of_eventually_nonneg_root {μ : ℝ → ℝ} {P : ℝ → ℝ →
       exact hy.ge
     · filter_upwards [hContAt.eventually (lt_mem_nhds h)] with y hy
       exact hy.le
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 hEventNonneg
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 hNonnegNearZ
   set y := max x (z - ε / 2) with hyDef
   have hxy : x ≤ y := le_max_left _ _
   have hyz : y < z := max_lt hxz (by linarith)
