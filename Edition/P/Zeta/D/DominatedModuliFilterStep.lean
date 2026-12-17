@@ -1,7 +1,8 @@
 /- Reading edition
-Shows that under standard environment hypotheses there is an exponent c such that moduli
-families dominated at scale (βT)^c with logarithmically small moduli admit a filtering
-estimate for vanishing-weight families.
+Shows there is an exponent c, taken as 20, such that under the scale bounds, with moduli
+dominated at scale (βT)^c and each log modulus at most T^(1/1000)/2, vanishing-weight
+families admit a filtering estimate for most good primes, in three node variants, with
+distance at most the low digit sum and mean zero.
 -/
 
 module
@@ -141,18 +142,18 @@ theorem exists_dominated_moduli_filter : ∃ c : ℕ, ∀ (w : ZeroEstimates.Set
               nodeShellPoint (w.sys P h7) sc.n (fun i : Fin (m + 1) => ((m : ℕ) - (i : ℕ)) • a)
                 (fun o i => E (k, i) o) (nodeOfIndex2 v)).mean2 = 0 := by
   refine ⟨20, ?_⟩
-  intro w sc g hGSpec Θ hΘ hThetaAux κ m hm1 hMSpec hKappaLeTheta Q _ hF _ a J B hB
+  intro w sc g hScaleBounds Θ hΘ hThetaPowLeT κ m hm1 hMLeTheta hKappaLeTheta Q _ hF _ a J B hB
   classical
   have hT := sc.hundred_le_T
   have hTLeG := sc.threshold_le_half
   have hTPos : 0 < sc.T := by linarith
   have he0 := sc.tPowInvPos
-  have hELeInvTPow : sc.e ≤ (sc.T ^ 20)⁻¹ := hGSpec.width_params_exist.1.1
-  have hInvBetaLeTau : g.β⁻¹ ≤ sc.τ := hGSpec.width_params_exist.1.2
+  have hELeInvTPow : sc.e ≤ (sc.T ^ 20)⁻¹ := hScaleBounds.width_params_exist.1.1
+  have hInvBetaLeTau : g.β⁻¹ ≤ sc.τ := hScaleBounds.width_params_exist.1.2
   have hTauPos := sc.tauPos
   have hBetaPos := g.betaPos
-  have hThetaLeT : Θ ≤ sc.T := (le_self_pow₀ (by linarith : (1 : ℝ) ≤ Θ) (by norm_num : (20 : ℕ) ≠ 0)).trans hThetaAux
-  have hMLeT : (m : ℝ) ≤ sc.T := hMSpec.trans hThetaLeT
+  have hThetaLeT : Θ ≤ sc.T := (le_self_pow₀ (by linarith : (1 : ℝ) ≤ Θ) (by norm_num : (20 : ℕ) ≠ 0)).trans hThetaPowLeT
+  have hMLeT : (m : ℝ) ≤ sc.T := hMLeTheta.trans hThetaLeT
   have hKappaLeT : (κ : ℝ) ≤ sc.T := hKappaLeTheta.trans hThetaLeT
   have hcard : (Fintype.card (CoordIndex2 κ m) : ℝ) = κ * (m + 1) := by simp [CoordIndex2]
   have hKappaNonneg : (0 : ℝ) ≤ κ := by positivity
@@ -211,7 +212,7 @@ theorem exists_dominated_moduli_filter : ∃ c : ℕ, ∀ (w : ZeroEstimates.Set
     (nondegenerate_family_iff.1 (Locality.nondegenerate_comp_equiv hB (Equiv.ofBijective _ (revModVector_bijective (κ := κ) (Q := Q))))).1 α
   have M0 := weighted_approximation_error_le (w := w) hm1 (q := fun α => Q α.2) (fun α => J α.2) (fun α o => binomialShift (-1) (B o) α)
     (hShiftedNondegenerate (-1)) (fun α => (m : ℝ≥0) - ((α.2 : ℕ) : ℝ≥0)) hwt hττ' hτ1 hCardAddOneLeGSq hMLeG hMMulELeOne
-  have hShiftedFamily := weighted_approximation_error_le (w := w) hm1 (q := fun α => Q α.2) (fun α => J α.2) (fun α o => binomialShift (-2) (B o) α)
+  have hShiftedErrorNegTwo := weighted_approximation_error_le (w := w) hm1 (q := fun α => Q α.2) (fun α => J α.2) (fun α o => binomialShift (-2) (B o) α)
     (hShiftedNondegenerate (-2)) (fun α => (m : ℝ≥0) - ((α.2 : ℕ) : ℝ≥0)) hwt hττ' hτ1 hCardAddOneLeGSq hMLeG hMMulELeOne
   have M2 := weighted_approximation_error_le (w := w) hm1 (q := fun α => Q (Fin.rev α.2)) (fun α => J (Fin.rev α.2))
     (fun α o => revModVector (B o) α) hBaseNondegenerate (fun α => (m : ℝ≥0) - ((α.2 : ℕ) : ℝ≥0)) hwt hττ' hτ1 hCardAddOneLeGSq hMLeG hMMulELeOne
@@ -226,7 +227,7 @@ theorem exists_dominated_moduli_filter : ∃ c : ℕ, ∀ (w : ZeroEstimates.Set
       _ ≤ 1 / 48 := by rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
   have hSqrtTermNonneg : 0 ≤ hKBound6 (2 * τ') sc.T := Real.sqrt_nonneg _
   have hCardScaleEstimate := error_sum_le_rpow hT he0.le hELeInvTPow hN2 hm0 hMLeT hSqrtTermNonneg (hk_bound_le_inv_pow_nine hT)
-  refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω M0 hShiftedFamily) M2) (by linarith) ?_
+  refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω M0 hShiftedErrorNegTwo) M2) (by linarith) ?_
   rintro P _ ⟨⟨h0, h1⟩, h2⟩ h7 E hE v
   fin_cases v
   · have h := dominated_stack_aux_bound (w := w) h7 J hB hK0 hF (b := -1) (by norm_num) hTauLe10 h0 E hE
