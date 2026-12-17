@@ -1,6 +1,13 @@
 /- Reading edition
-Bounds heights and exceptional finite places of selected exponential polynomial terms and
-derives an exponent estimate from a lower bound for non-torsion heights.
+Bounds selected exponential polynomial terms. The package gives a lower bound for the height
+of the base tuple, an upper bound for the height of the selected terms, an exponent
+estimate, a bound on the log norm product of the exceptional finite places, and placewise
+lower bounds for the polynomial evaluations. Hypotheses include nondegenerate bases,
+polynomial degree at most e, an injective selection, and nonzero evaluations. Warning:
+hFinprodBound names a division bound in one place and a finite-sum bound in another. No
+finite product appears. The name singleton_form_height_eq_log_height omits division by the
+field degree, and exponent_le_selected_terms_height omits the multiplicative bound factor
+and the added evaluation term.
 -/
 
 module
@@ -18,14 +25,14 @@ open NumberField Height
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem relative_log_height_eq_mul_height3 {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
+private theorem relative_height_eq_mulHeight {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
     relativeMultiplicativeHeight x = mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
 private theorem affine_height_eq_log_height_div_finrank {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
     absoluteLogProjectiveHeight x = logHeight x / (Module.finrank ℚ K : ℝ) := by
-  rw [absoluteLogProjectiveHeight, relative_log_height_eq_mul_height3 hx, logHeight_eq_log_mulHeight]
+  rw [absoluteLogProjectiveHeight, relative_height_eq_mulHeight hx, logHeight_eq_log_mulHeight]
 
 private theorem singleton_form_height_eq_log_height (a : K) :
     formHeight2 ![a] = logHeight₁ a / (Module.finrank ℚ K : ℝ) := by
@@ -130,9 +137,9 @@ private theorem polynomial_eval_height_le_bound {n e : ℕ} (α : Fin n → K) (
   unfold polynomialEvalHeightBound
   linarith
 
-private theorem affine_height_lower_bound {discBound2 : ℕ → ℕ} (hL : NonTorsionHeightLowerBound discBound2) {n : ℕ} (hn : 2 ≤ n)
+private theorem affine_height_lower_bound {discBound : ℕ → ℕ} (hL : NonTorsionHeightLowerBound discBound) {n : ℕ} (hn : 2 ≤ n)
     {α : Fin n → K} (hα : hasNondegenerateBases α) :
-    1 ≤ (discBound2 (Module.finrank ℚ K) : ℝ) * absoluteLogProjectiveHeight α := by
+    1 ≤ (discBound (Module.finrank ℚ K) : ℝ) * absoluteLogProjectiveHeight α := by
   have hNonzero : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by simp
   have h1 := hL K _ rfl (α ⟨0, by omega⟩ / α ⟨1, by omega⟩) (div_ne_zero (hα.1 _) (hα.1 _))
     (hα.2 _ _ hNonzero)
@@ -185,11 +192,11 @@ private theorem selected_terms_height_upper_bound {n e : ℕ} (α : Fin n → K)
   rw [affine_height_eq_log_height_div_finrank hα0]
   linarith
 
-private theorem exponent_le_selected_terms_height {discBound2 : ℕ → ℕ} (hL : NonTorsionHeightLowerBound discBound2) {n e : ℕ} {α : Fin n → K}
+private theorem exponent_le_selected_terms_height {discBound : ℕ → ℕ} (hL : NonTorsionHeightLowerBound discBound) {n e : ℕ} {α : Fin n → K}
     {P : Fin n → Polynomial K} (hα : hasNondegenerateBases α) (hP : ∀ i, (P i).natDegree ≤ e)
     {k m : ℕ} {ι : Fin m → Fin n} (hι : Function.Injective ι)
     (hz : ∀ l, (P (ι l)).eval (k : K) ≠ 0) (hm : 2 ≤ m) :
-    (k : ℝ) ≤ discBound2 (Module.finrank ℚ K) * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k) := by
+    (k : ℝ) ≤ discBound (Module.finrank ℚ K) * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k) := by
   have hH := scalar_height_and_support_bounds K
   obtain ⟨l₀, l₁, hl⟩ : ∃ l₀ l₁ : Fin m, l₀ ≠ l₁ := ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩
   have hNonzero : ι l₀ ≠ ι l₁ := fun h => hl (hι h)
@@ -221,12 +228,12 @@ private theorem exponent_le_selected_terms_height {discBound2 : ℕ → ℕ} (hL
     have h3 := polynomial_eval_height_le_bound α P hP k (ι l₀)
     have h4 := polynomial_eval_height_le_bound α P hP k (ι l₁)
     linarith
-  have hc : (0 : ℝ) ≤ discBound2 (Module.finrank ℚ K) := Nat.cast_nonneg _
+  have hc : (0 : ℝ) ≤ discBound (Module.finrank ℚ K) := Nat.cast_nonneg _
   have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   calc (k : ℝ) = k * 1 := (mul_one _).symm
-    _ ≤ k * ((discBound2 (Module.finrank ℚ K) : ℝ) * formHeight2 ![α (ι l₀) / α (ι l₁)]) :=
+    _ ≤ k * ((discBound (Module.finrank ℚ K) : ℝ) * formHeight2 ![α (ι l₀) / α (ι l₁)]) :=
         mul_le_mul_of_nonneg_left hγ hk
-    _ = (discBound2 (Module.finrank ℚ K) : ℝ) * (k * formHeight2 ![α (ι l₀) / α (ι l₁)]) := by ring
+    _ = (discBound (Module.finrank ℚ K) : ℝ) * (k * formHeight2 ![α (ι l₀) / α (ι l₁)]) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hKHeightLe hc
 
 private theorem exists_bounded_exceptional_places {n e : ℕ} (α : Fin n → K) (P : Fin n → Polynomial K)
@@ -300,9 +307,9 @@ private theorem exists_bounded_exceptional_places {n e : ℕ} (α : Fin n → K)
     calc ∑ v ∈ hfin.toFinset, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
         ≤ ∑ v ∈ hfin.toFinset, ∑ q, f q v := Finset.sum_le_sum fun v hWitness => by
           rw [Set.Finite.mem_toFinset] at hWitness
-          obtain ⟨q, hqEq⟩ := hWitness
+          obtain ⟨q, hvGqNeOne⟩ := hWitness
           calc Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) = f q v := by
-                simp only [f, if_pos hqEq]
+                simp only [f, if_pos hvGqNeOne]
             _ ≤ ∑ q', f q' v :=
                 Finset.single_le_sum (f := fun q' => f q' v) (fun q' _ => hfNonneg q' v) (Finset.mem_univ q)
       _ = ∑ q, ∑ v ∈ hfin.toFinset, f q v := Finset.sum_comm
@@ -353,7 +360,7 @@ private theorem finite_place_lower_bound (v : FinitePlace K) {a : K} (ha : a ≠
     _ = v a := Real.exp_log hva
 
 theorem exponential_term_height_estimates : selectedTermHeightBounds := by
-  intro discBound2 hL K _ _ n e d hd hn α P hα hP k m ι hι hz
+  intro discBound hL K _ _ n e d hd hn α P hα hP k m ι hι hz
   subst hd
   have hD : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hα0 : α ≠ 0 := fun h => hα.1 ⟨0, by omega⟩ (by rw [h]; rfl)
