@@ -1,6 +1,9 @@
 /- Reading edition
 Uses bounded polynomial coefficients, Jacobian dual derivations, and a kernel bound to
 obtain a polynomial relation between a selected coordinate and the free coordinates.
+Warnings: `hHNonneg` is the nonvanishing of the relation polynomial, not
+nonnegativity. `hCoeffBound3` is the definition of the index count, and `hCast2` is
+the definition of the box polynomial. Neither states a bound or a cast.
 -/
 
 module
