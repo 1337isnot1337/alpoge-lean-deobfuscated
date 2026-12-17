@@ -1,6 +1,9 @@
 /- Reading edition
-Expresses the full chart weight series as a product of geometric series, proves finiteness
-and positivity below one, and derives estimates for individual chart rows.
+Defines a chart weight series over exponent vectors in the extended nonnegative
+reals. The unrestricted series equals a product of inverse factors. For x below
+one it is nonzero and finite. Restricted series convert to Witt mass at x ^ p.
+A row tail bound holds under the stated normalization of x. The file also gives
+x in (0, 1) with x ^ N = 2 ^ (-1).
 -/
 
 import Q.AdditionalResults.G.GeometricSeriesMassBounds
