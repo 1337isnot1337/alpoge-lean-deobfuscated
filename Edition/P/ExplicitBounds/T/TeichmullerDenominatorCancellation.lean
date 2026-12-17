@@ -1,6 +1,7 @@
 /- Reading edition
-Proves that multiplying a Witt denominator by its geometric factor agrees through the
-first n coordinates with a Teichmüller power, even after further multiplication.
+Proves a correction identity for a Witt denominator: a weighted sum over monomials
+vanishes. The proof uses that multiplying the denominator by its geometric factor agrees
+through the first n coordinates with a Teichmüller power, even after further multiplication.
 -/
 
 import P.ExplicitBounds.W.WittWeightsAndTruncatedTaylorOperators
@@ -50,7 +51,7 @@ omit [CharP K p] in
 private theorem correction_identity_after_embedding {S : Type} [Field S] [Algebra K S]
     [CharP S p] (φ : Construction6.TruncWittPoly K n (α ⊕ β) →ₐ[K] S) (hφ : Function.Injective φ)
     (den : MvPolynomial α (WittVector p K)) (num : β → MvPolynomial α (WittVector p K)) {b : ℕ}
-    {A : Construction6.TruncWittPoly K n (α ⊕ β)} (hn : 0 < n) (hDenNeZero5 : Construction6.denominatorPower p K n
+    {A : Construction6.TruncWittPoly K n (α ⊕ β)} (hn : 0 < n) (hDenPowerNeZero : Construction6.denominatorPower p K n
         (β := β) den ≠ 0)
     (hA : A ∈ weightAtMost p _ K 1 b) (hV : Construction6.vanishesOnGraph p K n den num A) :
     ∑ I ∈ indicesWeightAtMost2 p (fun _ : α ⊕ β => n) b, D p K I A *
@@ -63,7 +64,7 @@ private theorem correction_identity_after_embedding {S : Type} [Field S] [Algebr
   set denPoly := denominatorWittVector p K n (β := β) den
   set d₀ := φ (denPoly.coeff 0)
   have hd₀ : d₀ ≠ 0 := by
-    refine fun h => hDenNeZero5 ?_
+    refine fun h => hDenPowerNeZero ?_
     have h0 : denPoly.coeff 0 = 0 := hφ (by rw [map_zero]; exact h)
     change denPoly.coeff 0 ^ p ^ (n - 1) = 0
     rw [h0, zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)]
@@ -126,7 +127,7 @@ private theorem correction_identity_after_embedding {S : Type} [Field S] [Algebr
 theorem correction_identity (den : MvPolynomial α (WittVector p K))
     (num : β → MvPolynomial α (WittVector p K)) {b : ℕ} {A : Construction6.TruncWittPoly K n (α ⊕ β)} (hn
         : 0 < n)
-    (hDenNeZero5 : Construction6.denominatorPower p K n (β := β) den ≠ 0) (hA : A ∈ weightAtMost p _ K 1 b)
+    (hDenPowerNeZero : Construction6.denominatorPower p K n (β := β) den ≠ 0) (hA : A ∈ weightAtMost p _ K 1 b)
     (hV : Construction6.vanishesOnGraph p K n den num A) :
     ∑ I ∈ indicesWeightAtMost2 p (fun _ : α ⊕ β => n) b, D p K I A *
       ((denominatorWittVector p K n (β := β) den).coeff 0 ^ (n * (p ^ (n - 1) * b - natIndexWeight p I)) *
@@ -134,6 +135,6 @@ theorem correction_identity (den : MvPolynomial α (WittVector p K))
   let S := FractionRing (Construction6.TruncWittPoly K n (α ⊕ β))
   have : CharP S p := charP_of_injective_algebraMap (algebraMap K S).injective p
   exact correction_identity_after_embedding (IsScalarTower.toAlgHom K _ S)
-    (IsFractionRing.injective _ _) den num hn hDenNeZero5 hA hV
+    (IsFractionRing.injective _ _) den num hn hDenPowerNeZero hA hV
 
 end ArithBounds.WittRegularity
