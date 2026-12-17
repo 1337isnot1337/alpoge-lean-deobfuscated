@@ -1,7 +1,9 @@
 /- Reading edition
-Builds parameter-family extensions by graded function-field elements and regrouping
-morphisms, then shows existential statements over bounded-degree graded families remain
-definable when witnesses admit uniformly bounded representatives.
+Defines `StructuralData`, `gradedRep`, `extGraded`, `sigmaNatAdjoin`, `extGradedOverSigma`,
+`regroupHom` and `sigmaNatProjHom`. Assuming `DefinableLogic`, `DefinableComplexFunctions`,
+`PlaneCurveCoordinateFacts` and `FiltrationDegreeBounds`, it proves `definable_of_bounded_graph`,
+`gradedFamily_definable` and `definable_exists_of_bounded_witness`. The last result also assumes
+bounded representatives and definability after every pullback by a definable family.
 -/
 
 import P.Vojta.G.GradedCoefficientRepresentationOfFunctions
@@ -52,10 +54,10 @@ theorem definable_of_bounded_graph (hC : UniformlyFilteredDefinable Γ C) {φ : 
   ⟨⟨e, heShift, he⟩, UniformlyDefinable.congr (h _ (polyMapProj Γ) _ (definableFunction_fromCoeffs hD hT hP hR (hC.pull (polyMapProj Γ)) (ShiftChainCondition.snd ShiftChainCondition.id')
     (hD.var (Γ := Γ.withNat) fun _ => B))) fun _ _ => eq_comm⟩
 
-theorem gradedFamily_definable (hC : UniformlyFilteredDefinable Γ C) {W : Γ.P → Type} {D : Γ.P → ℕ} (hShiftChain7 : ShiftChainCondition D) :
+theorem gradedFamily_definable (hC : UniformlyFilteredDefinable Γ C) {W : Γ.P → Type} {D : Γ.P → ℕ} (hShiftChain : ShiftChainCondition D) :
     uniformlyDefinableFunctions (extGraded Γ C W D) ((Hom.extProj Γ _ _ _ _).pullback5 C) W fun _ x => x.2.down.1 := by
   obtain ⟨n, hnSpec, hn⟩ := hC.1
-  refine ⟨⟨fun p => 4 * D p.1 * n p.1, (((ShiftChainCondition.const 4).mul hShiftChain7).mul hnSpec).comp (ShiftChainCondition.sigma2 ShiftChainCondition.id'), fun p x => ?_⟩, ?_⟩
+  refine ⟨⟨fun p => 4 * D p.1 * n p.1, (((ShiftChainCondition.const 4).mul hShiftChain).mul hnSpec).comp (ShiftChainCondition.sigma2 ShiftChainCondition.id'), fun p x => ?_⟩, ?_⟩
   · show functionDegree ℂ (x.2.down.1 p.2) ≤ 4 * D p.1 * n p.1
     obtain ⟨y, hy⟩ := x.2.down.2 p.2
     rw [hy]
@@ -63,7 +65,7 @@ theorem gradedFamily_definable (hC : UniformlyFilteredDefinable Γ C) {W : Γ.P 
   have hb : UniformlyDefinable ((sigmaNatAdjoin Γ W).discriminant_estimates_le_bound fun q => W q.1.1 × B) fun q x =>
       (C q.1.1 x.1.1).rationalEval (D q.1.1) (fun m => x.2 (q.1.2, m)) = (C q.1.1 x.1.1).rationalEval q.2 x.1.2 :=
     definable_fromCoeffs_eq hD hT hP (hC.pull (sigmaNatProjHom Γ W fun q => W q.1.1 × B))
-      (hShiftChain7.comp (sigmaNatProjHom Γ W fun q => W q.1.1 × B).components2) (ShiftChainCondition.snd ShiftChainCondition.id')
+      (hShiftChain.comp (sigmaNatProjHom Γ W fun q => W q.1.1 × B).components2) (ShiftChainCondition.snd ShiftChainCondition.id')
       (definable_family_precomp (hD.var (Γ := sigmaNatAdjoin Γ W) fun q => W q.1.1 × B) fun q m => (q.1.2, m))
       (IsDefinableFamily.pull (hD.var (Γ := (Γ.parameterExtension W).withNat) fun _ => B) (Hom.adjoinProj (sigmaNatAdjoin Γ W) _))
   have he : UniformlyDefinable (extGradedOverSigma Γ C W D) fun q x => x.2.down.1 q.1.2 = (C q.1.1 x.1.1).rationalEval q.2 x.1.2 :=
@@ -71,22 +73,22 @@ theorem gradedFamily_definable (hC : UniformlyFilteredDefinable Γ C) {W : Γ.P 
       (r := fun q x a v => gradedRep C W D q.1.1 x.1 a v) (h := fun q x a => exists_gradedRep C W D q.1.1 x.1 a)
       (R := fun q x a => a.down.1 q.1.2 = (C q.1.1 x.1).rationalEval q.2 x.2)
       (R' := fun q x v => (C q.1.1 x.1).rationalEval (D q.1.1) (fun m => v (q.1.2, m)) = (C q.1.1 x.1).rationalEval q.2 x.2) hb
-      fun q x a v he2 => by rw [he2 q.1.2]
+      fun q x a v hRep => by rw [hRep q.1.2]
   exact UniformlyDefinable.congr (he.pull (regroupHom Γ C W D)) fun _ _ => Iff.rfl
 
 theorem definable_exists_of_bounded_witness (hC : UniformlyFilteredDefinable Γ C) {W : Γ.P → Type} {R : ∀ π x, (W π → (C π x).K) → Prop} (e : Γ.P → ℕ) (heShift : ShiftChainCondition e)
     (hb : ∀ π x f, R π x f → ∃ f', (∀ w, functionDegree ℂ (f' w) ≤ e π) ∧ R π x f')
-    (hPullback14 : ∀ (Γ' : GaussianRayAgreement) (ρ : Hom Γ' Γ) f, uniformlyDefinableFunctions Γ' (ρ.pullback5 C) (fun π => W (ρ.par π)) f →
+    (hPullback : ∀ (Γ' : GaussianRayAgreement) (ρ : Hom Γ' Γ) f, uniformlyDefinableFunctions Γ' (ρ.pullback5 C) (fun π => W (ρ.par π)) f →
       UniformlyDefinable Γ' fun π x => R (ρ.par π) (ρ.pt x) (f π x)) : UniformlyDefinable Γ fun π x => ∃ f, R π x f := by
   obtain ⟨n, hnSpec, hn⟩ := hC.1
-  obtain ⟨D, hShiftChain7, hDBound⟩ : ∃ D : Γ.P → ℕ, ShiftChainCondition D ∧ ∀ π k, k ≤ e π → k + (n π + 1) ^ 2 ≤ D π :=
+  obtain ⟨D, hShiftChain, hDBound⟩ : ∃ D : Γ.P → ℕ, ShiftChainCondition D ∧ ∀ π k, k ≤ e π → k + (n π + 1) ^ 2 ≤ D π :=
     ⟨_, heShift.add ((hnSpec.add (ShiftChainCondition.const 1)).pow (ShiftChainCondition.const 2)), fun π k hk => Nat.add_le_add_right hk _⟩
   have h1 : UniformlyDefinable (Γ.discriminant_estimates_le_bound fun π => W π × B) fun π x => ∃ a, gradedRep C W D π x.1 a x.2 :=
     UniformlyDefinable.congr (hD.pure fun _ => True) fun π x => iff_true_intro
       ⟨⟨⟨fun w => (C π x.1).rationalEval (D π) fun m => x.2 (w, m), fun _ => ⟨_, rfl⟩⟩⟩, fun _ => rfl⟩
   have h2 : UniformlyDefinable (extGraded Γ C W D) fun π x => R π x.1 x.2.down.1 :=
-    hPullback14 (extGraded Γ C W D) (Hom.extProj Γ (StructuralData C W D) (fun π => W π × B) (gradedRep C W D) (exists_gradedRep C W D))
-      (fun _ x => x.2.down.1) (gradedFamily_definable hD hT hP hR hC hShiftChain7)
+    hPullback (extGraded Γ C W D) (Hom.extProj Γ (StructuralData C W D) (fun π => W π × B) (gradedRep C W D) (exists_gradedRep C W D))
+      (fun _ x => x.2.down.1) (gradedFamily_definable hD hT hP hR hC hShiftChain)
   refine UniformlyDefinable.congr (hD.existsFiber (Γ := Γ) (Y := StructuralData C W D) (W := fun π => W π × B) (r := gradedRep C W D)
     (h := exists_gradedRep C W D) (R := fun π x a => R π x a.down.1) h1 h2) fun π x =>
     ⟨fun ⟨f, hf⟩ => ?_, fun ⟨a, ha⟩ => ⟨_, ha⟩⟩
