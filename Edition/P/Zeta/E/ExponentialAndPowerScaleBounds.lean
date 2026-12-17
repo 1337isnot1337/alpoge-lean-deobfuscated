@@ -115,7 +115,7 @@ theorem exists_const_for_balance_and_scale : ∀ c₀ c : ℕ, ∃ c' : ℕ, ∀
     calc (g.β * sc.T) ^ d ≤ (h * sc.T) ^ d :=
           pow_le_pow_left₀ (mul_nonneg g.betaPos.le hTPos.le) (by nlinarith) d
       _ ≤ (h * sc.T) ^ (c₀ + c + 6) := pow_le_pow_right₀ hOneLeHT hd
-  have hStep : ∀ d, d + 1 ≤ c₀ + c + 6 → GridParameters d sc g sc.T := by
+  have hGridParametersOfSuccLe : ∀ d, d + 1 ≤ c₀ + c + 6 → GridParameters d sc g sc.T := by
     intro d hd
     unfold GridParameters
     refine ⟨hK, hExpLeT, ?_, (hPowLe d (by omega)).trans hS.lamLower, (hPowLe d (by omega)).trans hS.lambdaLe,
@@ -130,9 +130,9 @@ theorem exists_const_for_balance_and_scale : ∀ c₀ c : ℕ, ∃ c' : ℕ, ∀
       intro P hP
       obtain ⟨h1, h2⟩ := hS.thin P hP
       exact ⟨h1, h2.trans (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _))⟩
-  refine ⟨?_, hStep c (by omega), (hPowLe c (by omega)).trans hS.scaleCondition⟩
+  refine ⟨?_, hGridParametersOfSuccLe c (by omega), (hPowLe c (by omega)).trans hS.scaleCondition⟩
   unfold ScaleConditions2
-  refine ⟨⟨?_, ?_⟩, hStep c₀ (by omega)⟩
+  refine ⟨⟨?_, ?_⟩, hGridParametersOfSuccLe c₀ (by omega)⟩
   · rw [hS.eEq]
     exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT hce)
   · rw [hβ, mul_inv, Real.exp_neg, inv_inv]
