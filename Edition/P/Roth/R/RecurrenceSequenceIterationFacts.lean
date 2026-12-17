@@ -1,7 +1,8 @@
 /- Reading edition
-Relates iterates of the linear recurrence shift map to the recursively defined sequence,
-establishing that it matches its initial values, satisfies the recurrence, and is uniquely
-determined by them.
+Relates iterates of the reverse state recurrence step to the recursively defined
+term by a coordinate shift identity. The term matches its initial values and
+satisfies the recurrence. Any two sequences satisfying the recurrence and agreeing
+on their first terms are equal.
 -/
 
 module
