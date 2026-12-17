@@ -527,10 +527,14 @@ roots of unity fixes $s.k$ pointwise
 ([PeriodSetupWithInertiaControl](../Edition/P/Heights/P/PeriodRepresentationsAndHeightTransfer.lean#L21-L23)).
 The roots half is proved
 ([roots_eq_of_dist_lt_one](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L16-L51)):
-for nonarchimedean $v$ with $v(n)=1$ and $\eta^n=\zeta^n=1$, use $v(\zeta)=1$ to obtain $v(\eta-\zeta)<1$ from the conditional hypothesis. Write
-$\eta=u\zeta$; then $v(u)=1$, $v(u-1)<1$, ultrametric induction gives $v(u^k-1)<1$ and
-$v(1+\cdots+u^{k-1}-k)<1$. At $k=n$, $(u-1)(1+\cdots+u^{n-1})=u^n-1=0$; the sum cannot
-vanish since $v(n)=1$, so $u=1$.
+for nonarchimedean $v$ with $v(n)=1$ and $\eta^n=\zeta^n=1$, every $n$-th root of unity
+has $v=1$ ([lines 21–22](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L21-L22)), so $v(\zeta)=1$ gives $v(\eta-\zeta)<1$ from the conditional hypothesis
+([line 28](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L28)). Write
+$\eta=u\zeta$ ([lines 23–27](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L23-L27)); then $v(u)=1$ and $v(u-1)<1$ ([line 29](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L29)). Ultrametric induction gives $v(u^k-1)<1$
+([lines 30–38](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L30-L38)) and
+$v(1+\cdots+u^{k-1}-k)<1$ ([lines 39–46](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L39-L46)). At $k=n$, $(u-1)(1+\cdots+u^{n-1})=u^n-1=0$
+([line 47](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L47)). If $u-1=0$ then $\eta=\zeta$ ([line 48](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L48)). The sum cannot
+vanish, since then $v(-n)=1<1$ ([lines 49–51](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L49-L51)), so $u=1$.
 
 *Setup.* Inertia control gives $s,z$; independent characters give $f$ with no relation;
 integral charts give $n\ne0$, $\log n\le\mathrm{slotDegree}(1,8g)[s.k:\mathbb Q]^{12}(1+\log\mathrm{Height}\,z.y)$
@@ -566,7 +570,8 @@ $s.k$. Conclusion: $\mathrm{discTerm}\le2[L:\mathbb Q]^{2}\log N_0$.
 *Absorption.* Three bounds feed `fin`: $\log N_0\le\mathrm{levelBound2}(8g)+\sum_{w\in
 S}\log\mathrm{absNorm}\,w$
 ([log_mul_prod_le_add_sum_log](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L53-L63),
-induction on $S$, $\log x\le x$); $\mathrm{discTerm}\le2D^{2}\log N_0$ above; and
+induction on $S$ with $\log x\le x$ in the base case at [line 59](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L59) and $\log$ of a product
+at [lines 61–63](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L61-L63)); $\mathrm{discTerm}\le2D^{2}\log N_0$ above; and
 $\log\mathrm{Height}\,z.y\le D(at)$ from
 [bound_of_combined_polynomial_families](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L18-L45),
 $D=[s.k:\mathbb Q]$, with $\log n\le uD^{12}(1+\log\mathrm{Height}\,z.y)$. That
@@ -580,7 +585,12 @@ Lemma `fin`
 [proof](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L109-L153))
 is real arithmetic: $2\le Z$, parameters $\le$ stated powers of $Z$, $1\le at$,
 $\sigma\le c(at+t+1)$, the preceding bounds on $\log N_0$, $\mathrm{discTerm}$, the height and $\log n$, and $4Z^{33}+bZ\le B$ imply $at+b+g(\mathrm{discTerm}+\kappa\log
-n)\le Bt$, by $h=Zt$, $g\cdot\mathrm{discTerm}\le8Z^{6}h$ and $g\cdot\kappa\log n\le2Z^{30}h$ (after multiplying $\mathrm{discTerm}\le8Z^{5}h$ and $\kappa\log n\le2Z^{29}h$ by $g\le Z$).
+n)\le Bt$. The proof rewrites $(4Z^{33}+bZ)t$ in terms of $h=Zt$
+([lines 119–125](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L119-L125)). The $\sigma$ and $\log N_0$ bounds give $\log N_0\le4Zh$ ([lines 128–131](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L128-L131)), so
+$\mathrm{discTerm}\le8Z^{5}h$ ([lines 132–134](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L132-L134)). The height bound gives $1+\mathrm{hy}\le2Z^2h$ and then
+$\kappa\log n\le2Z^{29}h$ ([lines 135–143](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L135-L143)). Multiplying by $g\le Z$ gives
+$g\cdot\mathrm{discTerm}\le8Z^{6}h$ and $g\cdot\kappa\log n\le2Z^{30}h$ ([lines 144–147](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L144-L147)), and
+$Z^6h\le Z^{30}h$, $4\le Z^2$ and $b\le bh$ close the inequality ([lines 148–153](../Edition/P/Heights/R/RootsOfUnityAndAckermannHeightEstimates.lean#L148-L153)).
 Applied in `rel` with $b=\mathrm{ack}(31,g)$ and the auxiliary $Z$-bounds
 ([assembly](../Edition/P/Heights/P/PeriodCoordinateHeightsAndRelations.lean#L96-L100)),
 then $1\le at\le Bt$ gives the numerical clause while `mono` enlarges the bound on every regular form. Together these give `Poly.Over A (Bt)`.
