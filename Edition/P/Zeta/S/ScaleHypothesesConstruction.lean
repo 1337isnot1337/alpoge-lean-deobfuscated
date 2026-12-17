@@ -1,7 +1,9 @@
 /- Reading edition
 Constructs scale data satisfying the field hypotheses eventually in x, shows they weaken
 under smaller exponents, produces box witnesses from the band approximation property, and
-checks admissibility of bounded steps.
+checks admissibility of bounded steps. Plain names warn as follows. `component2` is a
+Galois automorphism. `hEOverT` states an inverse power bound on the error scale, not a
+ratio. `hRes` and `hq` are the two size hypotheses in the box witness statement.
 -/
 
 module
@@ -34,13 +36,13 @@ theorem exists_scale_hypotheses (w₀ : Setup2 L) (c c' : ℕ) (hc : 2 ≤ c) :
 theorem fieldScaleHypotheses_mono {w : Setup2 L} {c c' : ℕ} {B x : ℝ} {sc : InfiniteDepthScaling} {h : ℝ} (hc : c' ≤ c)
     (hx : 1 ≤ x) (hs : FieldScaleHypotheses w c B x sc h) : FieldScaleHypotheses w c' B x sc h := by
   have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := by linarith
-  have hTPowLeTPow : sc.T ^ c' ≤ sc.T ^ c := pow_le_pow_right₀ hOneLeT5 hc
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
+  have hTPowLeTPow : sc.T ^ c' ≤ sc.T ^ c := pow_le_pow_right₀ hOneLeT hc
   have hinv : (sc.T ^ c)⁻¹ ≤ (sc.T ^ c')⁻¹ := inv_anti₀ (by positivity) hTPowLeTPow
-  have hOneLeH : 1 ≤ h := (one_le_pow₀ hOneLeT5).trans hs.hPowLeH
-  have hOneLeHT : 1 ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hOneLeT5
+  have hOneLeH : 1 ≤ h := (one_le_pow₀ hOneLeT).trans hs.hPowLeH
+  have hOneLeHT : 1 ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hOneLeT
   have hp2 : (h * sc.T) ^ c' ≤ (h * sc.T) ^ c := pow_le_pow_right₀ hOneLeHT hc
-  have hOneLeG : 1 ≤ sc.G := hOneLeT5.trans sc.threshold_le_half
+  have hOneLeG : 1 ≤ sc.G := hOneLeT.trans sc.threshold_le_half
   refine ⟨⟨(pow_le_pow_right₀ hx hc).trans hs.hundred_le_T, hs.n_eq, hs.power_bound.trans hinv, hs.hLowScale, hs.hTauBound4,
     hTPowLeTPow.trans hs.hPowLeH, hp2.trans hs.lamLower, hp2.trans hs.lambdaLe, hs.lowerBound4, ?_, hs.tauLe, hs.hLogBound18, hp2.trans hs.scaleCondition,
     (pow_le_pow_right₀ hOneLeG hc).trans hs.lambdaLower⟩, ZeroEstimates.Field.Quantitative2.Setup2.HasVanishingLift.mono w hinv hs.hActive2, hs.scale_le_S⟩
@@ -59,14 +61,14 @@ theorem exists_box_of_band_approximant (hH : BandApproximantExists L) (c₁ : �
   refine ⟨cH + 40, ?_⟩
   intro w sc g hEOverT hW hG hτ hInvBetaLeTau a q _ ha hOn hle hHeightBound hRes hq
   have hHundredLeT : 100 ≤ sc.T := sc.hundred_le_T
-  have hOneLeT5 : 1 ≤ sc.T := by linarith
+  have hOneLeT : 1 ≤ sc.T := by linarith
   have hTPos : 0 < sc.T := by linarith
-  obtain ⟨⟨hK, hKEta, hBetaLe3, hlo, hΛ, -, -, -⟩, hScaleCond, hCLarge⟩ := id hW
-  have hOneLtBeta : 1 < g.β := (one_lt_pow₀ (by linarith : (1 : ℝ) < sc.T) (by omega)).trans_le hBetaLe3
+  obtain ⟨⟨hK, hKEta, hPowLeBeta, hlo, hΛ, -, -, -⟩, hScaleCond, hCLarge⟩ := id hW
+  have hOneLtBeta : 1 < g.β := (one_lt_pow₀ (by linarith : (1 : ℝ) < sc.T) (by omega)).trans_le hPowLeBeta
   have hOneLtBetaT : 1 < g.β * sc.T := by nlinarith
   have hBetaTPos : 0 < g.β * sc.T := by linarith
   have hBetaTPowLeHigher : (g.β * sc.T) ^ cH ≤ (g.β * sc.T) ^ (cH + 40) := pow_le_pow_right₀ hOneLtBetaT.le (by omega)
-  have hTPowLeHigher : sc.T ^ cH ≤ sc.T ^ (cH + 40) := pow_le_pow_right₀ hOneLeT5 (by omega)
+  have hTPowLeHigher : sc.T ^ cH ≤ sc.T ^ (cH + 40) := pow_le_pow_right₀ hOneLeT (by omega)
   have hTPowLeBetaTPow : sc.T ^ (cH + 40) ≤ (g.β * sc.T) ^ (cH + 40) :=
     pow_le_pow_left₀ hTPos.le (le_mul_of_one_le_left hTPos.le hOneLtBeta.le) _
   have hOneLeCardD : (1 : ℝ) ≤ Fintype.card w.D := by exact_mod_cast w.one_le_card_index
@@ -77,7 +79,7 @@ theorem exists_box_of_band_approximant (hH : BandApproximantExists L) (c₁ : �
   have hq' : (q : ℝ) ≤ Real.exp sc.T := (Real.log_le_iff_le_exp hQPos).1 hLogQLeT
   obtain ⟨P, hP⟩ := Finset.nonempty_of_sum_ne_zero (s := sc.ω.S) (f := sc.ω.w) (by rw [sc.ω.weightSum3]; norm_num)
   have hY : 0 ≤ sc.Y := le_trans (by positivity) (sc.bounded2 P hP).2
-  have hW' : w.HasWitnessAtScale cH sc g sc.T := Setup2.HasWitnessAtScale.antitone_exponent2 w hW hOneLeT5 (by omega)
+  have hW' : w.HasWitnessAtScale cH sc g sc.T := Setup2.HasWitnessAtScale.antitone_exponent2 w hW hOneLeT (by omega)
   have hYPowMulLeQ : sc.Y ^ sc.n * (g.β * sc.T) ^ cH ≤ q :=
     (mul_le_mul_of_nonneg_left hBetaTPowLeHigher (pow_nonneg hY _)).trans hHeightBound
   have hR : sc.T ^ cH ≤ sc.G := hTPowLeHigher.trans (hTPowLeBetaTPow.trans hG)
