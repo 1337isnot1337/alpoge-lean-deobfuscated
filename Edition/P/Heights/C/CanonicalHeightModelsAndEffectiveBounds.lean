@@ -2,6 +2,12 @@
 Defines projective coordinate models, canonical heights, and quantitative arithmetic and
 geometric statements, then derives an Ackermann bound for a conditional change of
 coordinates estimate.
+
+Warning: several shared names state false mathematics. `Orthogonal2` is proportionality
+by a nonzero scalar, with no orthogonality. `degree_le_of_bounded_shear` is the vector
+of degree e monomials, with no shear. `VanishesToOrder` is plain vanishing at every
+scalar multiple, with no order. `DimensionUltraproduct` contains no ultraproduct.
+`slotDegree` is a tower growth bound, not a degree.
 -/
 
 import P.AdditionalResults.C.CanonicalHeightConjugacyBounds
