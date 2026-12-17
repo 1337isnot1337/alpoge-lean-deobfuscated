@@ -156,10 +156,10 @@ theorem exists_rep_approx_step_zero (h : K.NumericalBounds3) (hs : DepthWeightBo
       refine (mul_le_mul h.n_mul_kappa_le hsum (by positivity) (by positivity)).trans ?_
       rw [hLambdaScaleEq]
       nlinarith [h.q_pow_pos 36, sq_nonneg u]
-    have hNMulError : (N : ℝ) * K.levelLambdaDivPow 60 = K.levelLambdaDivPow 40 := by
+    have hNMulScaledLambda : (N : ℝ) * K.levelLambdaDivPow 60 = K.levelLambdaDivPow 40 := by
       rw [hN, Nat.cast_pow]
       exact h.q_pow_mul_scaled_lambda rfl
-    have hQPowMulError : (K.Q : ℝ) ^ 15 * K.levelLambdaDivPow 40 = K.levelLambdaDivPow 25 := h.q_pow_mul_scaled_lambda rfl
+    have hQPowMulScaledLambda : (K.Q : ℝ) ^ 15 * K.levelLambdaDivPow 40 = K.levelLambdaDivPow 25 := h.q_pow_mul_scaled_lambda rfl
     have hcard : (Fintype.card (SignedDigitExpansion dep) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by exact_mod_cast hExpansionCardBound
     have hErrorFortyLeU : K.levelLambdaDivPow 40 ≤ u := h.scaled_lambda_antitone (by norm_num)
     have hU25 : K.levelLambdaDivPow 25 ≤ u := h.scaled_lambda_antitone (by norm_num)
@@ -175,7 +175,7 @@ theorem exists_rep_approx_step_zero (h : K.NumericalBounds3) (hs : DepthWeightBo
       (by linarith [h.scaled_lambda_pos 40] : (0 : ℝ) ≤ K.levelLambdaDivPow 40 + 1)
     have hNCastEq : (N : ℝ) = (K.Q : ℝ) ^ 20 := by rw [hN, Nat.cast_pow]
     have hdist : dist ((N : ℝ≥0) • V.rep 0 t) y ≤ (K.Q : ℝ) ^ 20 * u := by
-      rw [hNMulError] at hd
+      rw [hNMulScaledLambda] at hd
       linarith
     have hx0 : V.rep 0 t = (N : ℝ≥0)⁻¹ • ((N : ℝ≥0) • V.rep 0 t) := by
       rw [smul_smul, inv_mul_cancel₀ (by positivity), one_smul]
