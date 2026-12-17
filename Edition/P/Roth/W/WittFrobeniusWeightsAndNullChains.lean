@@ -1,6 +1,10 @@
 /- Reading edition
-Bounds weights of products, polynomial evaluations and Frobenius lifts, then proves an
-induction principle for membership in successive null spaces.
+Proves weightAtMost bounds for powers, products and aeval, and for
+wittFrobeniusSubstitution on variables, constants, renamed and general
+polynomials. Then, under stage and weight hypotheses, proves membership of
+F d in ArithmeticCore.null at stage d + 1. Warning:
+frobeniusLift_mem_weight_one_of_degree_le has weight function 1 but bound N,
+not 1.
 -/
 
 module
@@ -24,7 +28,7 @@ theorem one_mem_weightAtMost_zero : (1 : CoordPolynomial K dep) ∈ weightAtMost
   rw [← C_1, C_apply] at ha
   rw [Finset.mem_singleton.1 (support_monomial_subset ha), indexWeight, map_zero]
 
-theorem pow_mem_weightAtMost5 {Q : CoordPolynomial K dep} {a : ℝ} (hQ : Q ∈ weightAtMost p dep K ω a) (n : ℕ) :
+theorem pow_mem_weightAtMost {Q : CoordPolynomial K dep} {a : ℝ} (hQ : Q ∈ weightAtMost p dep K ω a) (n : ℕ) :
     Q ^ n ∈ weightAtMost p dep K ω (n * a) := by
   induction n with
   | zero =>
@@ -34,7 +38,7 @@ theorem pow_mem_weightAtMost5 {Q : CoordPolynomial K dep} {a : ℝ} (hQ : Q ∈ 
     rw [pow_succ]
     exact mem_weightAtMost_of_le (mul_mem_weightAtMost ih hQ) (le_of_eq (by push_cast; ring))
 
-theorem prod_mem_weightAtMost_sum3 {ι : Type} (s : Finset ι) (f : ι → CoordPolynomial K dep) (a : ι → ℝ)
+theorem prod_mem_weightAtMost_sum {ι : Type} (s : Finset ι) (f : ι → CoordPolynomial K dep) (a : ι → ℝ)
     (h : ∀ i ∈ s, f i ∈ weightAtMost p dep K ω (a i)) : ∏ i ∈ s, f i ∈ weightAtMost p dep K ω (∑ i ∈ s, a i) := by
   classical
   revert h
@@ -46,7 +50,7 @@ theorem prod_mem_weightAtMost_sum3 {ι : Type} (s : Finset ι) (f : ι → Coord
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     exact mul_mem_weightAtMost (h i (Finset.mem_insert_self i s)) (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-theorem aeval_mem_weightAtMost2 {τ : Type} (y : τ → CoordPolynomial K dep) {w : ℝ} (hw : 0 ≤ w) (hy : ∀ v, y v ∈ weightAtMost p dep K ω w)
+theorem aeval_mem_weightAtMost {τ : Type} (y : τ → CoordPolynomial K dep) {w : ℝ} (hw : 0 ≤ w) (hy : ∀ v, y v ∈ weightAtMost p dep K ω w)
     (f : MvPolynomial τ K) : aeval y f ∈ weightAtMost p dep K ω (w * f.totalDegree) := by
   have e : aeval y f = ∑ a ∈ f.support, aeval y (monomial a (f.coeff a)) := by
     conv_lhs => rw [f.as_sum]
@@ -55,7 +59,7 @@ theorem aeval_mem_weightAtMost2 {τ : Type} (y : τ → CoordPolynomial K dep) {
   refine Submodule.sum_mem _ fun a ha => ?_
   rw [aeval_monomial, ← Algebra.smul_def]
   have hmem : (a.prod fun i k => y i ^ k) ∈ weightAtMost p dep K ω (∑ i ∈ a.support, (a i : ℝ) * w) :=
-    prod_mem_weightAtMost_sum3 _ _ _ fun i _ => pow_mem_weightAtMost5 (hy i) (a i)
+    prod_mem_weightAtMost_sum _ _ _ fun i _ => pow_mem_weightAtMost (hy i) (a i)
   refine Submodule.smul_mem _ _ (mem_weightAtMost_of_le hmem ?_)
   have h1 := le_totalDegree ha
   rw [Finsupp.sum] at h1
@@ -73,7 +77,7 @@ variable {p : ℕ} [Fact p.Prime] {σ : Type} [Fintype σ] [DecidableEq σ] {m :
   {ω : σ → ℝ}
 
 omit [Fintype σ] [DecidableEq σ] in
-theorem frobeniusLift_X_mem_weightAtMost3 (l : σ) :
+theorem frobeniusLift_X_mem_weightAtMost (l : σ) :
     wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (X l) ∈ weightAtMost p (fun _ : σ => m + 1) K ω (ω l) := by
   have e : wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (X l) =
       monomial (Finsupp.single (⟨(l, 0), Nat.succ_pos m⟩ : CoordIndex fun _ : σ => m + 1) (p ^ m)) 1 := by
@@ -102,13 +106,13 @@ theorem frobeniusLift_C2 (c : K) : wittFrobeniusSubstitution p (fun _ : σ => m 
 theorem frobeniusLift_mem_weightAtMost {w : ℝ} (hw : 0 ≤ w) (hω : ∀ l, ω l ≤ w) (f : MvPolynomial σ K) :
     wittFrobeniusSubstitution p (fun _ : σ => m + 1) K f ∈ weightAtMost p (fun _ : σ => m + 1) K ω (w * f.totalDegree) := by
   rw [frobeniusLift_eq_aeval]
-  exact aeval_mem_weightAtMost2 _ hw (fun v => mem_weightAtMost_of_le (frobeniusLift_X_mem_weightAtMost3 v) (hω v)) f
+  exact aeval_mem_weightAtMost _ hw (fun v => mem_weightAtMost_of_le (frobeniusLift_X_mem_weightAtMost v) (hω v)) f
 
 theorem frobeniusLift_rename_mem_weightAtMost {τ : Type} {w : ℝ} (hw : 0 ≤ w) (f : τ → σ) (hf : ∀ v, ω (f v) ≤ w)
     (P : MvPolynomial τ K) :
     wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (rename f P) ∈ weightAtMost p (fun _ : σ => m + 1) K ω (w * P.totalDegree) := by
   rw [frobeniusLift_eq_aeval, aeval_rename]
-  exact aeval_mem_weightAtMost2 _ hw (fun v => mem_weightAtMost_of_le (frobeniusLift_X_mem_weightAtMost3 (f v)) (hf v)) P
+  exact aeval_mem_weightAtMost _ hw (fun v => mem_weightAtMost_of_le (frobeniusLift_X_mem_weightAtMost (f v)) (hf v)) P
 
 theorem frobeniusLift_mem_weight_one_of_degree_le (f : MvPolynomial σ K) {N : ℕ} (hf : f.totalDegree ≤ N) :
     wittFrobeniusSubstitution p (fun _ : σ => m + 1) K f ∈ weightAtMost p (fun _ : σ => m + 1) K 1 (N : ℝ) := by
@@ -126,7 +130,7 @@ theorem submodule_mul_mono {A : Type} [CommRing A] [Algebra K A] {M N P Q : Subm
     (h₂ : N ≤ Q) : M * N ≤ P * Q :=
   Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul (h₁ ha) (h₂ hb)
 
-theorem mem_null_succ_of_forall_mem2 {j : ℕ} {x : CoordPolynomial K fun _ : ι => n} (h1 : x ∈ weightAtMost p (fun _ : ι => n) K 1 k)
+theorem mem_null_succ_of_forall_mem {j : ℕ} {x : CoordPolynomial K fun _ : ι => n} (h1 : x ∈ weightAtMost p (fun _ : ι => n) K 1 k)
     (h2 : x ∈ weightAtMost p (fun _ : ι => n) K τ (γ j))
     (h3 : ∀ f, x ∈ (Submodule.span K {U j f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U j) *
       weightAtMost p (fun _ : ι => n) K 1 k) :
@@ -134,18 +138,18 @@ theorem mem_null_succ_of_forall_mem2 {j : ℕ} {x : CoordPolynomial K fun _ : ι
   rw [ArithmeticCore.null]
   exact Submodule.mem_sup_right (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h1, h2⟩, (Submodule.mem_iInf _).2 h3⟩)
 
-theorem mem_null_succ_of_stage_induction {d weightBound10 : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι => n) (hd : 1 ≤ d) (hk : 2 * weightBound10 ≤ k)
-    (h0 : F 0 ∈ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ))
+theorem mem_null_succ_of_stage_induction {d weightBound : ℕ} (F : ℕ → CoordPolynomial K fun _ : ι => n) (hd : 1 ≤ d) (hk : 2 * weightBound ≤ k)
+    (h0 : F 0 ∈ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ))
     (hs : ∀ j < d, ∀ f, F (j + 1) ∈ (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔
-      Submodule.span K {F j}) * weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ))
-    (hIndexWeightEq : ∀ j, 1 ≤ j → j ≤ d →
+      Submodule.span K {F j}) * weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ))
+    (hStageWeightMem : ∀ j, 1 ≤ j → j ≤ d →
       F j ∈ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) ∧ F j ∈ weightAtMost p (fun _ : ι => n) K τ (γ j)) :
     F d ∈ ArithmeticCore.null p K n k rr τ γ U (d + 1) := by
-  have hStepCountLeK : (weightBound10 : ℝ) ≤ k := by exact_mod_cast (by omega : weightBound10 ≤ k)
-  have h2 : (weightBound10 : ℝ) + weightBound10 ≤ k := by exact_mod_cast (by omega : weightBound10 + weightBound10 ≤ k)
-  have hD : weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ) ≤ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) :=
-    fun _ hx => mem_weightAtMost_of_le hx hStepCountLeK
-  have hWeightProductLe : weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ) * weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ) ≤
+  have hWeightBoundLeK : (weightBound : ℝ) ≤ k := by exact_mod_cast (by omega : weightBound ≤ k)
+  have h2 : (weightBound : ℝ) + weightBound ≤ k := by exact_mod_cast (by omega : weightBound + weightBound ≤ k)
+  have hD : weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ) ≤ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) :=
+    fun _ hx => mem_weightAtMost_of_le hx hWeightBoundLeK
+  have hWeightProductLe : weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ) * weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ) ≤
       weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) :=
     Submodule.mul_le.2 fun _ hQ _ hR => mem_weightAtMost_of_le (mul_mem_weightAtMost hQ hR) h2
   have key : ∀ j, 1 ≤ j → j ≤ d → F j ∈ ArithmeticCore.null p K n k rr τ γ U (j + 1) := by
@@ -154,8 +158,8 @@ theorem mem_null_succ_of_stage_induction {d weightBound10 : ℕ} (F : ℕ → Co
     | zero => intro h; omega
     | succ j ih =>
       intro _ hjBound
-      obtain ⟨hdPos, hdBound⟩ := hIndexWeightEq (j + 1) (by omega) hjBound
-      refine mem_null_succ_of_forall_mem2 hdPos hdBound fun f => ?_
+      obtain ⟨hWeightOneMem, hTauWeightMem⟩ := hStageWeightMem (j + 1) (by omega) hjBound
+      refine mem_null_succ_of_forall_mem hWeightOneMem hTauWeightMem fun f => ?_
       have hA : Submodule.span K {U (j + 1) f} ≤
           Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U (j + 1) :=
         le_sup_left.trans le_sup_left
@@ -165,25 +169,25 @@ theorem mem_null_succ_of_stage_induction {d weightBound10 : ℕ} (F : ℕ → Co
       have hC : ArithmeticCore.null p K n k rr τ γ U (j + 1) ≤
           Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U (j + 1) :=
         le_sup_right
-      have hF : Submodule.span K {F j} * weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ) ≤
+      have hF : Submodule.span K {F j} * weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ) ≤
           (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U (j + 1)) *
             weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) := by
         rcases Nat.eq_zero_or_pos j with rfl | hj
         · have hs0 : Submodule.span K {F 0} ≤
-              (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ) :=
+              (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ) :=
             (Submodule.span_singleton_le_iff_mem _ _).2 h0
-          calc Submodule.span K {F 0} * weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ)
-              ≤ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ) *
-                  weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ) := submodule_mul_mono hs0 le_rfl
-            _ = (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * (weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ) *
-                  weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ)) := mul_assoc _ _ _
+          calc Submodule.span K {F 0} * weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ)
+              ≤ (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ) *
+                  weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ) := submodule_mul_mono hs0 le_rfl
+            _ = (ArithmeticCore.null p K n k rr τ γ U 1 ⊔ relationSpace p K n k rr) * (weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ) *
+                  weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ)) := mul_assoc _ _ _
             _ ≤ _ := submodule_mul_mono (sup_le hC hB) hWeightProductLe
         · have hs1 : Submodule.span K {F j} ≤
               Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U (j + 1) :=
             ((Submodule.span_singleton_le_iff_mem _ _).2 (ih hj (by omega))).trans hC
           exact submodule_mul_mono hs1 hD
       have hSubmoduleProduct : (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ Submodule.span K {F j}) *
-          weightAtMost p (fun _ : ι => n) K 1 (weightBound10 : ℝ) ≤
+          weightAtMost p (fun _ : ι => n) K 1 (weightBound : ℝ) ≤
           (Submodule.span K {U (j + 1) f} ⊔ relationSpace p K n k rr ⊔ ArithmeticCore.null p K n k rr τ γ U (j + 1)) *
             weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) := by
         rw [Submodule.sup_mul, Submodule.sup_mul]
