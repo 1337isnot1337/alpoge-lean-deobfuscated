@@ -1,6 +1,13 @@
 /- Reading edition
-Uses Hasse derivatives to compute the polynomial coefficients of scaled reciprocal root
-differences and to expand polynomial values at the original roots.
+Proves coefficient and Taylor formulas for scaled reciprocal root differences. For ε i with ε i
+* (ϑ - Θ i) = η, η ≠ 0, over a domain, coeff_prod_reciprocal_roots gives coeff j, for j < N, of
+∏ i, (X - C (ε i)) from the Hasse derivative of ∏ i, (X - C (Θ i)) at ϑ. taylor_eval_scaled
+expands e ^ M * a.eval θ, for a.natDegree ≤ M and e * (ϑ - θ) = η, in Hasse derivatives at ϑ.
+periodRepresentation_holds assembles these into the imported statement
+scaledRootExpansionStatement, which is not defined in this file. Warning:
+periodRepresentation_holds states scaledRootExpansionStatement. No period representation is
+defined here. Warning: coeff_prod_reciprocal_roots concerns scaled reciprocals of the
+differences ϑ - Θ i, not reciprocals of the roots Θ i.
 -/
 
 module
