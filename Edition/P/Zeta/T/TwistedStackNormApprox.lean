@@ -1,6 +1,12 @@
 /- Reading edition
-Bounds the absolute difference between the squared norm from zero of a twisted stacked
-rational approximant at a nondegenerate box map and the total profile cross-energy.
+`twistedStack_norm_sq_approx_energy` bounds the absolute difference between
+`norm2 ((shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData)
+u).Y V) ^ 2` and `totalSelfEnergy sc.n st`. The bound is
+`Fintype.card σ * (100 * sc.e * sc.T)`. The theorem assumes
+`PairDecomposition Pl Rest σ`, `VanishingWeights` data `J`, and `Uniform2 V`.
+Warnings: `TransferCertificate.nondegenerate_comp_balanced` concludes `Uniform2`
+uniformity, and `nondegenerate_family_iff` characterizes a `Uniform2` family
+hypothesis. Neither states nondegeneracy.
 -/
 
 module
@@ -27,8 +33,8 @@ theorem twistedStack_norm_sq_approx_energy {w : ZeroEstimates.Setup2} {sc : Infi
     |norm2 ((shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) u).Y V) ^ 2 - totalSelfEnergy sc.n st| ≤
       Fintype.card σ * (100 * sc.e * sc.T) := by
   set X : SampleDomain → Box Q := fun o => e.shearMatrix u (V o) with hX
-  have hXNondeg : Uniform2 X := TransferCertificate.nondegenerate_comp_balanced (e.shear_matrix_balanced u) V hV
-  have hpi := nondegenerate_family_iff.mp (show Uniform2 fun ω α => (fun α ω => X ω α) α ω from hXNondeg)
+  have hUniformX : Uniform2 X := TransferCertificate.nondegenerate_comp_balanced (e.shear_matrix_balanced u) V hV
+  have hpi := nondegenerate_family_iff.mp (show Uniform2 fun ω α => (fun α ω => X ω α) α ω from hUniformX)
   have hc : ∀ α, ((J α).Y (fun o => X o α)).mean2 = 0 ∧ Invariant2 (fun o => X o α) ((J α).Y (fun o => X o α)) :=
     fun α => ⟨(J α).mean _ (hpi.1 α), (J α).fix _ (hpi.1 α)⟩
   obtain ⟨-, hn, -⟩ := splitPowerCoordinates hpi.2 hc hc
