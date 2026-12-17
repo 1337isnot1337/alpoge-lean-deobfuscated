@@ -417,6 +417,11 @@ $\Xi_i(s)=s^{e_i}\Gamma_{\mathbb R}(s)^{a_i}\Gamma_{\mathbb R}(s+1)^{b_i}F_i(s)$
 The completed factor comes from `w112399`
 ([statement](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L62-L68), `P.M98843 56–62`).
 The realization input `hR` turns $\psi_i$ into a Hecke character $c$ over the fixed field of $H_i$.
+Before `hR` can be applied, $\psi_i$ has to become a character of $\mathrm{Gal}(M/K_i)$, where $K_i$ is the fixed field of $H_i$.
+[`fixedFieldGalEquiv`](../Edition/P/Zeta/I/InducedCharacterFromFixedField.lean#L21-L23) (`P.M56011 15–17`) identifies $\mathrm{Gal}(M/K_i)$ with $H_i$ through the Galois correspondence, and [`transportedCharacter`](../Edition/P/Zeta/I/InducedCharacterFromFixedField.lean#L25-L26) (`P.M56011 19–20`) composes $\psi_i$ with that isomorphism.
+The subgroup of $\mathrm{Gal}(M/\mathbb Q)$ that fixes $K_i$ is $H_i$ again ([`fixingSubgroup_fixedField_eq`](../Edition/P/Zeta/I/InducedCharacterFromFixedField.lean#L28-L33), `P.M56011 22–27`).
+So [`inducedCharacter_eq_inducedFunction_pullback`](../Edition/P/Zeta/I/InducedCharacterFromFixedField.lean#L35-L51) (`P.M56011 29–45`) can compare the two induced functions term by term: both carry the factor $1/\#H_i$, and each $x$ with $x^{-1}gx\in H_i$ contributes the value of $\psi_i$ at $x^{-1}gx$, read once directly and once through the transported character.
+This rewrite is the step `hind` ([lines 71–74](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L71-L74)), and it is used again on $\Re s>1$ ([line 81](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L81-L81)), so the place counts and the series identity, both stated over $K_i$, apply to the induced character of $\psi_i$.
 A place-count lemma then fixes $a_i$ and $b_i$ from the real and complex place counts of that field and the support of $c$
 ([exponents](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L70-L78), `P.M98843 64–72`).
 On $\Re s>1$, $F_i$ is $(s-1)^{e_i}$ times the Hecke $L$-function of $c$
