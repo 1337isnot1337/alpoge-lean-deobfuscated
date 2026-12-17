@@ -438,7 +438,7 @@ No estimate changes in this step.
 The sum step [`approx_sum_of_approx_parts`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L252-L279) extends the approximants to sums over finite subsets ([line 304](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L304)).
 The proof runs by induction on the finite set.
 For the empty set, the assumed approximation for the empty sum gives a good approximant $z$ for $0$.
-Uniqueness for sums of good approximants, [`bounded_approximations_add`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L163-L168), is used at its statement here.
+Uniqueness for sums of good approximants is [`bounded_approximations_add`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L163-L168), traced at the end of this section.
 Applied with both parts and the total equal to that empty-sum approximant, uniqueness gives $z=z+z$, so $z=0$.
 For an inserted element $a$, the induction hypothesis makes the sum of the chosen approximants over the old set a good approximant for its sum.
 The assumed approximation for the inserted sum gives some good approximant $z$ for the new sum.
@@ -451,7 +451,7 @@ For each infinite place $w$, let $Z_w$ be the supremum of $w(g-y_g)$ over $g$ in
 One chosen element of $S$ nearly attains each $Z_w$, up to a factor of two.
 A small subset $t_0$ of $S$ controls the denominator ideals of all elements of $S$ ([lines 329–359](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L329-L359)).
 Its size is at most $\lceil3[F:\mathbb Q]D\rceil$.
-The inputs `exists_small_inf_of_absNorm_bound` and `log_norm_inf_add_posLog_le` are used at their statements here.
+The inputs `exists_small_inf_of_absNorm_bound` and `log_norm_inf_add_posLog_le` are traced at the end of this section.
 Adding the place choices to $t_0$ gives a set $t$ of size at most $5[F:\mathbb Q]D+1$ ([lines 360–376](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L360-L376)).
 The log norm bound for $t$ then feeds the choice of $a$ ([lines 377–388](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L377-L388)).
 The algebraic integer $a$ lies in the infimum of the denominator ideals over $t$.
@@ -466,12 +466,59 @@ Set $p_w=\mathrm{posLog}(e^{4D}Z_w/\varepsilon)$ and $N_w=e^{4D-p_w-\log(3\mu)}$
 The scale hypothesis gives $D\ge5$, hence $4e^{4D}\le e^{7D}$ and $p_w\le\mathrm{posLog}(e^{7D}Z_w/(4\varepsilon))$ ([lines 62–79](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L62-L79)).
 The budget then bounds the norm of $J$ by the product of the $N_w$ raised to the place multiplicities ([lines 80–106](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L80-L106)).
 The $\log(3\mu)$ term is absorbed by the scale hypothesis, through the discriminant constant bounds used at their statement ([line 41](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L41) and [lines 103–104](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L103-L104)).
-The lattice step `small_ideal_element_of_approximation` is also used at its statement.
+The lattice step `small_ideal_element_of_approximation` is also traced at the end of this section.
 Applied to $J$ as a fractional ideal with radii $N_w$, it returns an element $a$ of $J$ with $\mu N_w\le w(a)\le3\mu N_w$ at every infinite place ([lines 107–109](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L107-L109)).
 The upper bound equals $e^{4D-p_w}$ by the choice of $N_w$ ([lines 51–56](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L51-L56) and [lines 110–111](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L110-L111)).
 The lower bound at any one place makes $a$ nonzero ([lines 113–119](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L113-L119)).
 Since $p_w\ge0$, the upper bound gives $w(a)\le e^{4D}$ ([line 57](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L57) and [line 120](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L120)).
 It also gives $w(a)Z_w\le e^{4D-p_w}Z_w=(e^{4D}Z_w/\varepsilon)\varepsilon e^{-p_w}\le\varepsilon$, because $e^{p_w}$ is at least $e^{4D}Z_w/\varepsilon$ ([lines 121–134](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L121-L134)).
+
+**Uniqueness of good approximants.**
+[`bounded_approximations_add`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L163-L282) takes good approximants $y_1$, $y_2$ and $y_3$ for $g_1$, $g_2$ and $g_1+g_2$ at $R=e^{7D}$, and shows $y_3=y_1+y_2$.
+Suppose $z=y_3-y_1-y_2$ is nonzero ([lines 171–175](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L171-L175)).
+The product of the three denominator ideals is nonzero and lies in the denominator ideal of $z$, since integral trace pairings survive differences ([lines 176–189](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L176-L189) and [lines 136–141](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L136-L141)).
+For nonzero $z$ and a nonzero ideal $J$ inside its denominator ideal, [`one_le_norm_mul_absNorm_mul_discr`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L63-L109) gives $1\le|N(z)|\,N(J)\,|\mathrm{disc}\,F|$.
+Its proof puts $zJ$ inside the trace dual of $\mathcal O_F$, so $zJ$ times the different is an integral ideal, of norm at least $1$ ([lines 66–109](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L66-L109)).
+
+At each infinite place, $w(z)$ is at most the sum of the three errors.
+Each error $w(g-y)$ is at most $(\varepsilon/R)e^{p}$, where $p=\mathrm{posLog}(R\,w(g-y)/\varepsilon)$ ([lines 130–134](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L130-L134)).
+So $\log w(z)\le\log3+\log\varepsilon-7D+p_1+p_2+p_3$ ([lines 194–230](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L194-L230)).
+Summing with multiplicities bounds $\log|N(z)|$ by $[F:\mathbb Q](\log3+\log\varepsilon-7D)$ plus the three weighted error sums ([lines 231–250](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L231-L250)).
+The log norm of the product is the sum of the three log norms, and $\log|\mathrm{disc}\,F|$ is $[F:\mathbb Q]\delta$ for the log root discriminant $\delta$ ([lines 253–263](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L253-L263)).
+Each good approximant bounds its log norm plus its error sum by $[F:\mathbb Q]D$.
+The lower bound then gives $0\le[F:\mathbb Q](\log3+\log\varepsilon-4D+\delta)$ ([lines 267–272](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L267-L272)).
+But $\log3\le2$, $\log\varepsilon\le0$ and $2\delta+5\le D$, so the right side is negative ([lines 273–282](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L273-L282)).
+The last inequality is [`discriminant_constants_bounds`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L143-L161), which splits the approximation scale into $\log(3\mu)$ and $\delta$, both nonnegative.
+
+**The small controlling subset.**
+[`exists_small_inf_of_absNorm_bound`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L438-L478) takes nonzero ideals $I_g$ for $g\in S$, an integer $k$, and a bound $B<2^k$.
+It assumes every $t\subseteq S$ with $|t|\le k$ has $N(\bigcap_{g\in t}I_g)\le B$.
+It returns such a $t$ whose intersection lies in every $I_g$.
+The proof builds $t$ one element at a time ([lines 443–470](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L443-L470)).
+After $j$ steps, either the intersection already lies in every $I_g$, or its norm is at least $2^j$.
+If some $I_g$ does not contain the current intersection, the proof adds that $g$.
+The new intersection is a nonzero proper subideal of the old one ([lines 409–421](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L409-L421)).
+A proper nonzero subideal is the old ideal times a factor of norm at least $2$, so the norm at least doubles ([lines 423–436](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L423-L436)).
+After $k$ steps, a norm of $2^k$ would exceed $B$, so the intersection lies in every $I_g$ ([lines 471–478](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L471-L478)).
+The denominator clearing takes $B=e^{2[F:\mathbb Q]D}$ and $k=\lceil3[F:\mathbb Q]D\rceil$, and $B<2^k$ because $\log2>2/3$ ([lines 340–348](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L340-L348)).
+The norm bound on small subsets is the next lemma with every place target $0$ ([lines 332–339](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L332-L339) and [lines 349–359](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L349-L359)).
+
+**Norms of intersections.**
+[`log_norm_inf_add_posLog_le`](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L169-L250) takes a finite set $t$ such that each subset sum $\sum_{g\in u}g$ has the good approximant $\sum_{g\in u}y_g$.
+It also takes place targets $V_w$, each either $0$ or at most $w(g-y_g)$ for some $g\in t$.
+It bounds the log norm of the intersection of the denominator ideals of the $y_g$, plus $\sum_wm_w\,\mathrm{posLog}(R\,V_w/(2\varepsilon))$, by $2[F:\mathbb Q]D$.
+For the norm, [`powerset_trace_ideal_prod_le`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L335-L362) puts the product over subsets $u$ of the squared denominator ideals of $\sum_{g\in u}y_g$ inside the $2^{|t|}$th power of the intersection.
+So $2^{|t|}$ times the log norm of the intersection is at most twice the sum of the subset log norms ([lines 175–198](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L175-L198)).
+For each place, [`posLog_le_powerset_sum`](../Edition/P/NumberFields/T/TraceDenominatorIdealBounds.lean#L365-L406) pairs each subset without $g$ with the same subset plus $g$.
+The two subset errors differ by $g-y_g$, so one of them is at least half of $w(g-y_g)$.
+That bounds $2^{|t|}\,\mathrm{posLog}(R\,V_w/(2\varepsilon))$ by twice the sum of the subset terms $\mathrm{posLog}(R\,w(\text{error})/\varepsilon)$ ([lines 199–222](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L199-L222)).
+Adding the two bounds, the good approximant bound for each of the $2^{|t|}$ subsets gives $2^{|t|}$ times the left side at most $2^{|t|}\cdot2[F:\mathbb Q]D$ ([lines 223–250](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L223-L250)).
+The second use takes $V_w=Z_w/2$, which the chosen elements in $t$ meet ([lines 377–380](../Edition/P/NumberFields/D/DenominatorClearingDuplicate.lean#L377-L380)).
+
+**The lattice step.**
+[`small_ideal_element_of_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L440-L457) applies the fractional ideal approximation theorem ([lines 424–426](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L424-L426)) to the point with coordinate $2\mu N_w$ at each infinite place.
+It returns $u$ in the ideal within $\mu N_w$ of that point at every place ([lines 444–446](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L444-L446)).
+The triangle inequality at each place then gives $\mu N_w\le w(u)\le3\mu N_w$ ([lines 447–457](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L447-L457)).
 
 #### Local generators from a surjective evaluation map
 
