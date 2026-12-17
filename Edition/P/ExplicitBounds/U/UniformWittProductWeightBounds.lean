@@ -1,7 +1,12 @@
 /- Reading edition
-Establishes weight bounds for powers and finite products of Witt coordinate polynomials
-and introduces a uniform bound for families satisfying polynomial relations modulo a
-submodule.
+Proves monotonicity and product, power, and finite product bounds for the
+weight of coordinate polynomials. Then produces a uniform weight bound,
+independent of the prime, field, index type, truncation level, submodule, and
+families, for each step of an interpolating product whose families have
+bounded weight and satisfy the stated relations modulo the submodule. Each
+step also lies in the stated span and submodule product. Despite the enclosing
+namespace name `QuotientAndDeterminantSizeBounds`, this file proves no
+quotient or determinant estimate.
 -/
 
 import P.ExplicitBounds.P.PeriodTransferConditions
@@ -64,11 +69,11 @@ theorem exists_uniform_weight_bound_of_relations (d a c : ℕ) (G : Fin d → �
         weightAtMost p _ K 1 k := by
   set S := ∑ i : Fin d, (a + G i + d * G i)
   refine ⟨(1 + 4 * S) * c, ?_⟩
-  intro p _ K ι _ n I g h ℓ t w v hg hCoeffs F j
+  intro p _ K ι _ n I g h ℓ t w v hg hFamiliesWeightAndRelation F j
   have hc : ∀ y : TruncWittPoly K n ι, y ∈ weightAtMost p (fun _ : ι => n) K 1 (c : ℝ) →
       y ∈ weightAtMost p (fun _ : ι => n) K 1 ((1 * c : ℕ) : ℝ) := fun y hy => by simpa using hy
   replace hg := hc _ hg
-  choose hh hℓ ht hw hWitness hI using hCoeffs
+  choose hh hℓ ht hw hWitness hI using hFamiliesWeightAndRelation
   replace hh := fun i => hc _ (hh i)
   replace hℓ := fun i => hc _ (hℓ i)
   replace ht := fun i => hc _ (ht i)
