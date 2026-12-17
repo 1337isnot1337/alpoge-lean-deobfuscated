@@ -1,7 +1,14 @@
 /- Reading edition
-Defines linear substitution in integer binary forms, shows evaluation compatibility and
-preservation of squarefreeness for unimodular matrices, and bounds the coefficient ℓ¹ norm
-of the substituted form by a power of row sums.
+Defines `linearSubst2`, linear substitution in integer binary forms.
+`eval_linearSubst` gives evaluation compatibility.
+`linearSubst_preserves_of_unimodular` preserves `SquarefreeHomogeneousForm`
+(homogeneity and squarefreeness) when the determinant is `1` or `-1`.
+For a homogeneous form of degree `d`, `coeffNorm_linearSubst_le` bounds the
+`binaryPolyCoeffL1Norm` of the substituted form by
+`(max (|a| + |b|) (|c| + |e|))^d` times the norm of the original form.
+Warning: `adjugateImagesRat` consists of the determinant times the adjugate
+linear forms, not the adjugate linear forms themselves; when the determinant
+is `1` or `-1`, these are the inverse-substitution images.
 -/
 
 import P.Roth.R.RothParameterStatements
@@ -67,7 +74,7 @@ private theorem map_rat_linearSubst (a b c e : ℤ) (F : MvPolynomial (Fin 2) �
   | mul_X p i hp => simp only [map_mul, aeval_X, map_X, hp, hvw]
 
 theorem linearSubst_preserves_of_unimodular {d : ℕ} {a b c e : ℤ} {F : MvPolynomial (Fin 2) ℤ}
-    (hDetUnit5 : a * e - b * c = 1 ∨ a * e - b * c = -1) (hF : SquarefreeHomogeneousForm d F) :
+    (hDetUnit : a * e - b * c = 1 ∨ a * e - b * c = -1) (hF : SquarefreeHomogeneousForm d F) :
         SquarefreeHomogeneousForm d (linearSubst2 a
         b c e F) := by
   refine ⟨?_, ?_⟩
@@ -82,7 +89,7 @@ theorem linearSubst_preserves_of_unimodular {d : ℕ} {a b c e : ℤ} {F : MvPol
     rw [linearSubst_eq_aeval, aeval_def]
     exact h
   · have hz : (a * e - b * c) ^ 2 = 1 := by
-      rcases hDetUnit5 with h | h <;> rw [h] <;> norm_num
+      rcases hDetUnit with h | h <;> rw [h] <;> norm_num
     have hq : ((a : ℚ) * e - b * c) ^ 2 = 1 := by exact_mod_cast hz
     have hD : (C (a : ℚ) * C (e : ℚ) - C (b : ℚ) * C (c : ℚ) : MvPolynomial (Fin 2) ℚ) ^ 2 = 1 := by
       rw [← map_mul, ← map_mul, ← map_sub, ← map_pow, hq, map_one]
