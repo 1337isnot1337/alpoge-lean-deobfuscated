@@ -1,7 +1,14 @@
 /- Reading edition
-Defines conditions excluding exceptional specializations and combines height comparisons,
-generic derivation frames and induction on algebraic dependence to derive the tower height
-bound.
+Defines conditions excluding exceptional specializations and the implication statements
+whose composition gives the tower height bound. The generic derivation frame, the
+algebraic dependence transfer, and the fiber exclusion induction are assumed inputs.
+This module constructs no derivation frame and performs no induction.
+Some shared names state false mathematics and stay unchanged. `PlaceLogJacobianBound`
+bounds a place log sum for arbitrary families. No Jacobian term occurs in it.
+`scale_transfer_props` is a real number, not a property. `HeightProductStatement` bounds
+one coordinate log height by the full log height, with no product. The binder
+`independence` in `tower_height_bound` has type `GeneratedFieldHeightBound`. It states
+no independence.
 -/
 
 module
@@ -130,10 +137,10 @@ def JacobianHeightFromFiberExclusion : Prop := GeneratedFieldHeightBound → Hei
   ∀ 𝒟, AllFiberExclusionBounds 𝒟 → LogJacobianHeightBound3 𝒟 fun C L => C * (1 + L)
 
 theorem tower_height_bound (independence : GeneratedFieldHeightBound) (coordinate : HeightProductStatement) (le : PlaceLogJacobianBound)
-    (compare : numberFieldTransferStatement) (point : OpenLocusPointLifting) (logDeriv6 : OpenLocusAlgebraicityTransfer)
+    (compare : numberFieldTransferStatement) (point : OpenLocusPointLifting) (algebraicityTransfer : OpenLocusAlgebraicityTransfer)
     (exchange : AlgebraicDependenceTransfer) (generic2 : GenericFrameFromDualDerivations) (relation : SmallRelationFromTransfer)
     (part : PrimeExclusionFromSmallRelation) (all : FiberExclusionInduction) (final : JacobianHeightFromFiberExclusion) : TowerHeightBound :=
   fun dual contraction 𝒟 gate => final independence coordinate le 𝒟 (all 𝒟
-    (part point logDeriv6 exchange (generic2 dual) 𝒟 (relation independence coordinate compare contraction 𝒟 gate)))
+    (part point algebraicityTransfer exchange (generic2 dual) 𝒟 (relation independence coordinate compare contraction 𝒟 gate)))
 
 end ArithmeticCore.V.SmallHeight
