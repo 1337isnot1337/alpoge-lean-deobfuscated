@@ -613,6 +613,8 @@ For a nonzero pair $p\in\mathcal O_L^2$ with both houses at most $H_p\ge1$, the 
 
 Its threshold is [`exists_nodeReductionBound`](../Edition/P/ZeroEstimates/N/NodeReductionBoundConstant.lean#L23-L27) (`P.M19496`), with witness $2c_1$. The constant $c_1$ comes from a cited reduction error bound.
 
+**The evaluated step as a row image.** Write $D=\deg E$ and index the steps by $0\le j<2D$. In [`generic_fiber_step_eq_graded_image`](../Edition/P/ZeroEstimates/G/GenericFiberStepGradedImage.lean#L17-L28) (`P.M29869 12–23`, `w111440`), the ceiling of $D-j$ is $D-j$ itself, so the step index at this level is $e=j+1$. At a nonzero pair $p$, evaluating the generated family at index $e$ is the image of the diagonal saturated family `E.product_le_saturatedFamily e e` under the row `evalRow p e`. The same identity applies to the reduced data at the reduced pair when that pair is nonzero.
+
 That bound supplies one error term for each of the $2\deg E$ steps. Twice the degree times the scaled height bound fits inside the node height budget once $\lambda\ge2c_1$ ([lines 28-51](../Edition/P/ZeroEstimates/N/NodeReductionBoundConstant.lean#L28-L51)).
 
 Finiteness is a generic fiber fact, traced below. The score is a step sum, and each step is at most the scaled height bound, so the budget comparison gives the score bound ([lines 52-65](../Edition/P/ZeroEstimates/N/NodeReductionBoundConstant.lean#L52-L65)).
