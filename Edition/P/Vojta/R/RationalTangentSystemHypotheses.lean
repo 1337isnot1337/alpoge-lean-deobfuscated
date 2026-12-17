@@ -1,7 +1,14 @@
 /- Reading edition
-Packages a rational polynomial system with constants and an embedding, defines its size,
-height, tangent vectors and four-point hypotheses, and states bounded tangent generator
-conditions leading to small-height polynomial relations.
+Defines `RationalPolynomialData` (rational constants, an embedding `e`, and integer
+polynomial families `R` and `ρ`), its `Size2` and `height2`, `IsTangentVectorAt`, the
+hypothesis bundle `FieldInequalityAt`, and `MatchedGenerated` and
+`HasBoundedMatchedGenerators`. It then states two unproved hypothesis propositions,
+`TangentHeightAuxiliaryBound` and `AuxiliaryOrTangentAlternative`, whose conclusions are a
+`HasBoundedRelation` for the `e`-coordinates or a three-way alternative ending in
+`HasBoundedMatchedGenerators`.
+Warning: despite its name, `FieldInequalityAt` contains no inequality. Its fields are
+nonzero coordinates, vanishing of `ρ`, a nonzero Jacobian, a regular-system condition,
+identity blocks for `V` and `A`, and tangent rows.
 -/
 
 module
