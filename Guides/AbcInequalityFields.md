@@ -1254,7 +1254,7 @@ Take a bounded element $\delta$ of the different ideal ([line 291](../Edition/P/
 The `conclusion7` field gives chart lifts whose jets agree with $\delta X_i$ below degree $2$ ([line 293](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L293)).
 The `power` field then puts $P$ in the $a$-th power of the evaluation ideal ([line 295](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L295)).
 The `generators` field gives $4^r$ bounded generators $\kappa_j$ of that ideal ([line 296](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L296)).
-A cited expansion writes the jet of $P$ below degree $a+1$ as a sum over products of $a$ generators, with coefficients $q_f$ ([line 301](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L301)).
+An expansion lemma traced below writes the jet of $P$ below degree $a+1$ as a sum over products of $a$ generators, with coefficients $q_f$ ([line 301](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L301)).
 
 Each coefficient is split as $q_f$ equals a remainder plus $c_f\delta^a$ ([lines 303–311](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L303-L311)).
 The remainder has house at most $e^{(a+1)\Lambda}$ ([lines 312–330](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L312-L330)).
@@ -1272,8 +1272,37 @@ Lifts of single values come from the `value` field and the third part of `shrink
 The [second part](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L384-L387) of `shrink2` bounds products. The [first part](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L461) bounds Taylor coefficients.
 The coefficient $\eta_\mu$ is bounded by dividing the degree $a$ coefficient equation by $\delta^a$ ([lines 433–499](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L433-L499)).
 The house of $\delta^{-1}$ is at most $1$, so the division costs nothing.
-A cited cost estimate absorbs both sums into $e^{70(a+1)^2\Lambda}B$ ([lines 500–519](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L500-L519)).
-The different element, the generator expansion, the coefficient split, and the cost estimate are used at their statements.
+A cost estimate traced below absorbs both sums into $e^{70(a+1)^2\Lambda}B$ ([lines 500–519](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L500-L519)).
+The different element, the generator expansion, the coefficient split, and the cost estimate are traced next.
+
+The different element comes from the private lemma [`exists_bounded_different_element`](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L73-L114).
+Write $\lambda$ for the log root discriminant, so that the different ideal has norm $|\mathrm{disc}\,F|=\prod_w(e^\lambda)^{m_w}$, where $m_w$ is the multiplicity of the place $w$ ([lines 84–93](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L84-L93)).
+The lattice step `small_ideal_element_of_approximation` with all weights $e^\lambda$ then gives $\delta$ in the different with $\mu e^\lambda\le w(\delta)\le3\mu e^\lambda$ at every place ([lines 94–96](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L94-L96)).
+Since $\mu\ge2$ and $\lambda\ge0$ ([lines 16–28](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L16-L28)), every $w(\delta)$ is at least $1$, so $\delta\ne0$ and $\mathrm{house}(\delta^{-1})\le1$ ([lines 99–108](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L99-L108), [lines 112–114](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L112-L114)).
+The upper bound $3\mu e^\lambda$ is $e$ to the log approximation scale, which is at most $\Lambda$ ([lines 109–111](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L109-L111), [line 283](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L283)).
+
+The generator expansion is [`subst_taylor_ideal_pow_congr_sum`](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L165-L237).
+Its hypothesis is that $P$ lies in the $a$-th power of the ideal spanned by generators $\kappa_j$ that vanish at $s$.
+Its conclusion is that below degree $a+1$, the Taylor expansion of $P$ at $s$ equals $\sum_f q_f$ times the Taylor expansion of $\prod_k\kappa_{f(k)}$, over maps $f$ from $a$ points to the generators.
+The constant coefficient of a Taylor expansion at $s$ is the value at $s$ ([lines 128–141](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L128-L141)), so each $\kappa_j$ expands with no constant term ([lines 171–173](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L171-L173)).
+A product of $i$ generators therefore expands with no terms below degree $i$, and so does any sum of such products ([lines 176–191](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L176-L191)).
+The proof is an induction over the power of the ideal ([line 192](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L192)).
+A polynomial in the zeroth power takes $q$ to be its value at $s$, and sums add their $q$ ([lines 195–202](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L195-L202)).
+For a product $yx$ with $y=\sum_jc_j\kappa_j$, the expansion of $y$ agrees below degree $2$ with $\sum_jc_j(s)$ times the expansion of $\kappa_j$, and both vanish below degree $1$ ([lines 203–223](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L203-L223)).
+If $\alpha\equiv\beta$ below degree $m+1$ with $\alpha$ vanishing below degree $m$, and $\alpha'\equiv\beta'$ below degree $k+1$ with $\alpha'$ vanishing below degree $k$, then $\alpha\alpha'\equiv\beta\beta'$ below degree $m+k+1$ ([lines 61–72](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L61-L72)).
+Taking $\alpha$ from $y$ with $m=1$ and $\alpha'$ from $x$ with $k=i$ gives the step, and the product of the two sums regroups over maps on $i+1$ points with $q'(g)=c_{g(0)}(s)\,q(g\circ\mathrm{succ})$ ([lines 224–237](../Edition/P/NumberFields/T/TaylorCongruencesAndCoefficientBounds.lean#L224-L237)).
+
+The coefficient split applies [`principal_ideal_approximation`](../Edition/P/NumberFields/F/FractionalIdealLatticeApproximation.lean#L464-L480) to each $q_f$ and $u=\delta^a$ ([line 303](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L303)).
+That lemma applies the fractional ideal approximation theorem to the ideal $(u)$ with weights $w(u)$, whose norm is $\prod_w w(u)^{m_w}$.
+The approximant lies in $(u)$, so it is $cu$ with $w(q_f-cu)\le\mu\,w(u)$ at every place.
+
+The cost estimate is the private lemma [`elimination_cost_le_exp`](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L142-L274), applied at [line 519](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L519).
+It uses $1\le\Lambda$ and $r\le\Lambda$ to replace every factor depending on $r$ by a power of $e^\Lambda$.
+Thus $4^{ra}\le e^{2a\Lambda}$, $(a+1)^r\le e^{ra}\le e^{a\Lambda}$, and $e^r\le e^\Lambda$ ([lines 161–181](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L161-L181)).
+The number of exponents of degree $a$ in $r$ variables is at most $(a+1)^r$, since each coordinate is at most $a$ ([lines 120–140](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L120-L140)).
+If two terms are each at most $Be^E$, their sum is at most $Be^{E+\Lambda}$, because $2\le e^\Lambda$ ([lines 182–187](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L182-L187)).
+The remainder sum and the lifted $\eta$ sum are each at most $Be^{(6a^2+56a+5)\Lambda}$ ([lines 192–267](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L192-L267)).
+Together they are at most $Be^{(6a^2+56a+6)\Lambda}$, and $6a^2+56a+6\le70(a+1)^2$ ([lines 268–272](../Edition/P/NumberFields/D/DifferentIdealAndEliminationBounds.lean#L268-L272)).
 
 #### Bounded representatives from the small solution
 
