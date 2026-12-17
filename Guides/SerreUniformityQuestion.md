@@ -704,16 +704,18 @@ and induction on $n\ge 1$ gives $S_{s^n}(a)=\pm S_s(s^{n-1}\circ a)\cdots S_s(a)
 
 3. **The matrix $R$ itself is not scalar**
    ([`P.M82410 118–219`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L123-L224)).
-   Suppose it is. Multiplying by $Y$ gives $S_s(a)=kY$ for some $k\in\mathbb F_p$. Since $w$ does
+   Suppose it is. Multiplying by $Y$ gives $S_s(a)=kY$ for some $k\in\mathbb F_p$
+   ([`P.M82410 141–150`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L146-L155)). Since $w$ does
    not divide $p$, the inertial element $s$ fixes the $p$-th roots of unity, so $\det S_s(a)=1$
    ([`P.M93279 44–73`](../Edition/P/Consequences/I/InertiaFrameDeterminantOne.lean#L49-L78)) and
-   $k^2N=1$ in $\mathbb F_p$. This equation determines $k$ up to sign, whatever $w$ and $s$ are. If
-   it has no solution, take $M=N$. Otherwise write one solution as $u/v$ modulo $p$ with integers
+   $k^2N=1$ in $\mathbb F_p$ ([`P.M82410 151–152`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L156-L157)). This equation determines $k$ up to sign, whatever $w$ and $s$ are. If
+   it has no solution, take $M=N$ ([`P.M82410 214–219`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L219-L224)). Otherwise write one solution as $u/v$ modulo $p$ with integers
    $u\ne0$, $v>0$ and $u^2,v^2\le p$
    ([`P.M06967 11–48`](../Edition/P/Consequences/S/SmallModularRationalRepresentatives.lean#L16-L53)),
-   and take $M=N|u|v$. This is at most $p^2$.
+   and take $M=N|u|v$. This is at most $p^2$, because $|u|v\le p$ and $N<p$ ([`P.M82410 175–189`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L180-L194)).
 
-   In $vS_s(a)=\pm uY$ absorb the sign into $u$. This leaves $M$ unchanged.
+   In $vS_s(a)=\pm uY$ absorb the sign into $u$. This leaves $M$ unchanged ([`P.M82410 194–195`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L199-L200) and
+   [`P.M82410 211–213`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L216-L218)).
    The numbers $u$, $v$ and the matrix $X_0$ define two lattices containing the period lattice
    of $\tau_a$, with indices $u^2N$ and $v^2$. Since $|u|$, $v$ and $N$ are positive and less
    than $p$, we have $p\nmid u^2Nv^2$. Inertia gives congruence modulo $w$ for each of the
