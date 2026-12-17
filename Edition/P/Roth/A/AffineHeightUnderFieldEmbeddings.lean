@@ -45,7 +45,7 @@ theorem relativeMultiplicativeHeight_zero {K : Type} [Field K] [NumberField K] (
   rw [relativeMultiplicativeHeight, Finset.prod_eq_zero (Finset.mem_univ w) (by rw [h, zero_pow w.mult_ne_zero]),
     zero_mul]
 
-theorem relativeMultiplicativeHeight_eq_mulHeight_of_ne_zero {K : Type} [Field K] [NumberField K] {n : ℕ} {x : Fin n → K}
+theorem relative_log_height_eq_mul_height2 {K : Type} [Field K] [NumberField K] {n : ℕ} {x : Fin n → K}
     (hx : x ≠ 0) : relativeMultiplicativeHeight x = mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
@@ -109,7 +109,7 @@ theorem finprod_finite_sup_algebra_map {n : ℕ} (y : Fin n → 𝓞 F) (hy : y 
   rw [← inv_pow, ← hFInv] at hMInv
   exact hMInv
 
-theorem mulHeight_algebra_map_pow_finrank {n : ℕ} (x : Fin n → F) :
+theorem mul_height_algebra_map2 {n : ℕ} (x : Fin n → F) :
     mulHeight (fun i => algebraMap F M (x i)) = mulHeight x ^ Module.finrank F M := by
   classical
   by_cases hx : x = 0
@@ -154,7 +154,7 @@ theorem relativeMultiplicativeHeight_algebra_map_pow_finrank {n : ℕ} (x : Fin 
     rw [h0, relativeMultiplicativeHeight_zero, relativeMultiplicativeHeight_zero, zero_pow Module.finrank_pos.ne']
   have hx' : (fun i => algebraMap F M (x i)) ≠ 0 := fun h =>
     hx (funext fun i => (algebraMap F M).injective (by simpa using congr_fun h i))
-  rw [relativeMultiplicativeHeight_eq_mulHeight_of_ne_zero hx, relativeMultiplicativeHeight_eq_mulHeight_of_ne_zero hx', mulHeight_algebra_map_pow_finrank]
+  rw [relative_log_height_eq_mul_height2 hx, relative_log_height_eq_mul_height2 hx', mul_height_algebra_map2]
 
 theorem affine_height_algebra_map {n : ℕ} (x : Fin n → F) :
     absoluteLogProjectiveHeight (fun i => algebraMap F M (x i)) = absoluteLogProjectiveHeight x := by
@@ -167,7 +167,7 @@ theorem affine_height_algebra_map {n : ℕ} (x : Fin n → F) :
 
 end Extension
 
-theorem absoluteLogProjectiveHeight_embedding_invariant : AffineHeightEmbeddingInvariant := by
+theorem affine_height_embedding_invariant2 : AffineHeightEmbeddingInvariant := by
   intro F M _ _ _ _ ι n x
   let _ : Algebra F M := ι.toAlgebra
   exact affine_height_algebra_map (M := M) x

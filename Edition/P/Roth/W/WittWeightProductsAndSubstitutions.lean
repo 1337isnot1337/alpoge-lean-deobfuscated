@@ -21,22 +21,22 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 section degrees
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K] {ω : ι → ℝ}
 
-theorem mem_weightAtMost_of_le {x y : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K ω x) (h : x ≤ y) : Q ∈ weightAtMost p dep K ω y :=
+theorem mem_weightAtMost_of_le5 {x y : ℝ} {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K ω x) (h : x ≤ y) : Q ∈ weightAtMost p dep K ω y :=
   mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
-theorem weightAtMost_mono {x y : ℝ} (h : x ≤ y) : weightAtMost p dep K ω x ≤ weightAtMost p dep K ω y := fun _ hQ => mem_weightAtMost_of_le hQ h
+theorem weightAtMost_mono13 {x y : ℝ} (h : x ≤ y) : weightAtMost p dep K ω x ≤ weightAtMost p dep K ω y := fun _ hQ => mem_weightAtMost_of_le5 hQ h
 
 theorem one_mem_weightAtMost_zero : (1 : CoordPolynomial K dep) ∈ weightAtMost p dep K ω 0 := by
   simpa using pow_mem_weight_le (Submodule.zero_mem (weightAtMost p dep K ω 0)) 0
 
-theorem C_mem_weightAtMost {x : ℝ} (hx : 0 ≤ x) (c : K) : (C c : CoordPolynomial K dep) ∈ weightAtMost p dep K ω x := by
+theorem C_mem_weightAtMost4 {x : ℝ} (hx : 0 ≤ x) (c : K) : (C c : CoordPolynomial K dep) ∈ weightAtMost p dep K ω x := by
   rw [← mul_one (C c : CoordPolynomial K dep), ← smul_eq_C_mul]
-  exact Submodule.smul_mem _ _ (mem_weightAtMost_of_le one_mem_weightAtMost_zero hx)
+  exact Submodule.smul_mem _ _ (mem_weightAtMost_of_le5 one_mem_weightAtMost_zero hx)
 
 theorem weightAtMost_mul_le2 (x y : ℝ) : weightAtMost p dep K ω x * weightAtMost p dep K ω y ≤ weightAtMost p dep K ω (x + y) :=
   Submodule.mul_le.2 fun _ ha _ hb => mul_mem_weightAtMost ha hb
 
-theorem mem_submodule_mul_of_le {M M' N N' : Submodule K (CoordPolynomial K dep)} (hM : M ≤ M') (hN : N ≤ N') {x : CoordPolynomial K dep}
+theorem mem_submodule_mul_of_le4 {M M' N N' : Submodule K (CoordPolynomial K dep)} (hM : M ≤ M') (hN : N ≤ N') {x : CoordPolynomial K dep}
     (hx : x ∈ M * N) : x ∈ M' * N' :=
   Submodule.mul_le.2 (fun _ ha _ hb => Submodule.mul_mem_mul (hM ha) (hN hb)) hx
 
@@ -44,9 +44,9 @@ theorem mul_mem_mul_weightAtMost_right (M : Submodule K (CoordPolynomial K dep))
     (hP : P ∈ M * weightAtMost p dep K ω x) (hQ : Q ∈ weightAtMost p dep K ω y) : P * Q ∈ M * weightAtMost p dep K ω (x + y) := by
   have h1 : P * Q ∈ M * weightAtMost p dep K ω x * weightAtMost p dep K ω y := Submodule.mul_mem_mul hP hQ
   rw [mul_assoc] at h1
-  exact mem_submodule_mul_of_le le_rfl (weightAtMost_mul_le2 x y) h1
+  exact mem_submodule_mul_of_le4 le_rfl (weightAtMost_mul_le2 x y) h1
 
-theorem mul_mem_mul_weightAtMost_left (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P Q : CoordPolynomial K dep}
+theorem mul_mem_mul_weightAtMost_left2 (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P Q : CoordPolynomial K dep}
     (hP : P ∈ weightAtMost p dep K ω x) (hQ : Q ∈ M * weightAtMost p dep K ω y) : P * Q ∈ M * weightAtMost p dep K ω (y + x) := by
   rw [mul_comm P Q]; exact mul_mem_mul_weightAtMost_right M hQ hP
 
@@ -54,17 +54,17 @@ theorem mul_mem_mul_submodules_mul_weightAtMost (A B : Submodule K (CoordPolynom
     (hP : P ∈ A * weightAtMost p dep K ω x) (hQ : Q ∈ B * weightAtMost p dep K ω y) : P * Q ∈ (A * B) * weightAtMost p dep K ω (x + y) := by
   have h1 : P * Q ∈ A * weightAtMost p dep K ω x * (B * weightAtMost p dep K ω y) := Submodule.mul_mem_mul hP hQ
   rw [mul_mul_mul_comm] at h1
-  exact mem_submodule_mul_of_le le_rfl (weightAtMost_mul_le2 x y) h1
+  exact mem_submodule_mul_of_le4 le_rfl (weightAtMost_mul_le2 x y) h1
 
-theorem mem_mul_weightAtMost_of_le (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P : CoordPolynomial K dep} (hP : P ∈ M * weightAtMost p dep K ω x)
+theorem mem_mul_weightAtMost_of_le2 (M : Submodule K (CoordPolynomial K dep)) {x y : ℝ} {P : CoordPolynomial K dep} (hP : P ∈ M * weightAtMost p dep K ω x)
     (h : x ≤ y) : P ∈ M * weightAtMost p dep K ω y :=
-  mem_submodule_mul_of_le le_rfl (weightAtMost_mono h) hP
+  mem_submodule_mul_of_le4 le_rfl (weightAtMost_mono13 h) hP
 
-theorem mem_mul_weightAtMost_of_mem (M : Submodule K (CoordPolynomial K dep)) {x : ℝ} (hx : 0 ≤ x) {P : CoordPolynomial K dep} (hP : P ∈ M) :
+theorem mem_mul_weightAtMost_of_mem2 (M : Submodule K (CoordPolynomial K dep)) {x : ℝ} (hx : 0 ≤ x) {P : CoordPolynomial K dep} (hP : P ∈ M) :
     P ∈ M * weightAtMost p dep K ω x := by
-  simpa using Submodule.mul_mem_mul hP (mem_weightAtMost_of_le (one_mem_weightAtMost_zero (p := p) (ω := ω)) hx)
+  simpa using Submodule.mul_mem_mul hP (mem_weightAtMost_of_le5 (one_mem_weightAtMost_zero (p := p) (ω := ω)) hx)
 
-theorem prod_mem_weightAtMost_sum {α : Type} (S : Finset α) (f : α → CoordPolynomial K dep) (c : α → ℝ)
+theorem prod_mem_weightAtMost_sum4 {α : Type} (S : Finset α) (f : α → CoordPolynomial K dep) (c : α → ℝ)
     (h : ∀ i ∈ S, f i ∈ weightAtMost p dep K ω (c i)) : ∏ i ∈ S, f i ∈ weightAtMost p dep K ω (∑ i ∈ S, c i) := by
   classical
   induction S using Finset.induction_on with
@@ -92,7 +92,7 @@ theorem prod_le_weight_and_prod_mem_sup {α : Type} [DecidableEq α] (M : Submod
     obtain ⟨ihProdA_le_weightAtMost, ihy⟩ := ih
     rw [Finset.prod_insert hj, Finset.prod_insert hj, Finset.card_insert_of_notMem hj]
     have hn : (0 : ℝ) ≤ S.card := Nat.cast_nonneg _
-    refine ⟨Submodule.mul_le.2 fun x hx z hz => mem_weightAtMost_of_le (mul_mem_weightAtMost (hA j hx) (ihProdA_le_weightAtMost hz)) (by push_cast; linarith), ?_⟩
+    refine ⟨Submodule.mul_le.2 fun x hx z hz => mem_weightAtMost_of_le5 (mul_mem_weightAtMost (hA j hx) (ihProdA_le_weightAtMost hz)) (by push_cast; linarith), ?_⟩
     obtain ⟨x1, hx1, x2, hx2, hxx⟩ := Submodule.mem_sup.1 ihy
     rw [← hxx]
     obtain ⟨y1, hy1, y2, hy2, hySum⟩ := Submodule.mem_sup.1 (hy j)
@@ -101,10 +101,10 @@ theorem prod_le_weight_and_prod_mem_sup {α : Type} [DecidableEq α] (M : Submod
     have e1 : y j * (x1 + x2) = y1 * x1 + y2 * x1 + y j * x2 := by rw [← hySum]; ring
     rw [e1]
     refine add_mem (add_mem (Submodule.mem_sup_left ?_) (Submodule.mem_sup_right ?_)) (Submodule.mem_sup_right ?_)
-    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_submodules_mul_weightAtMost _ _ hy1 hx1) (by push_cast; linarith)
-    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_right M hy2 hx1Weight)
+    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_submodules_mul_weightAtMost _ _ hy1 hx1) (by push_cast; linarith)
+    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_right M hy2 hx1Weight)
         (by push_cast; nlinarith [mul_le_mul_of_nonneg_left hSumLe hn])
-    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_left M (hc j) hx2) (by push_cast; nlinarith)
+    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_left2 M (hc j) hx2) (by push_cast; nlinarith)
 
 theorem prod_sub_prod_mem_mul_weightAtMost {α : Type} [DecidableEq α] (M : Submodule K (CoordPolynomial K dep)) (x y : α → CoordPolynomial K dep)
     (b : ℝ) (c : α → ℝ) (S : Finset α) (hc : ∀ i ∈ S, 0 ≤ c i)
@@ -123,15 +123,15 @@ theorem prod_sub_prod_mem_mul_weightAtMost {α : Type} [DecidableEq α] (M : Sub
         x j * (∏ i ∈ S, x i - ∏ i ∈ S, y i) + (x j - y j) * ∏ i ∈ S, y i := by ring
     rw [e1]
     refine add_mem ?_ ?_
-    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_left M (hx j hj_mem_insert) ih') (by linarith)
-    · exact mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_right M (hxy j hj_mem_insert)
-        (prod_mem_weightAtMost_sum S y c fun i hi => hy i (hS i hi))) (by linarith)
+    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_left2 M (hx j hj_mem_insert) ih') (by linarith)
+    · exact mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_right M (hxy j hj_mem_insert)
+        (prod_mem_weightAtMost_sum4 S y c fun i hi => hy i (hS i hi))) (by linarith)
 
 theorem pow_sub_pow_mem_mul_weightAtMost (M : Submodule K (CoordPolynomial K dep)) {x y : CoordPolynomial K dep} {b c : ℝ} (hc0 : 0 ≤ c)
     (hxy : x - y ∈ M * weightAtMost p dep K ω b) (hx : x ∈ weightAtMost p dep K ω c) (hy : y ∈ weightAtMost p dep K ω c) (n : ℕ) :
     x ^ n - y ^ n ∈ M * weightAtMost p dep K ω (b + n * c) := by
   have key := prod_sub_prod_mem_mul_weightAtMost M (fun _ : ℕ => x) (fun _ => y) b (fun _ => c) (Finset.range n)
-    (fun _ _ => hc0) (fun _ _ => mem_mul_weightAtMost_of_le M hxy (by linarith)) (fun _ _ => hx) (fun _ _ => hy)
+    (fun _ _ => hc0) (fun _ _ => mem_mul_weightAtMost_of_le2 M hxy (by linarith)) (fun _ _ => hx) (fun _ _ => hy)
   simpa [Finset.prod_const, Finset.card_range, Finset.sum_const, nsmul_eq_mul] using key
 
 end degrees
@@ -153,7 +153,7 @@ theorem aeval_sub_aeval_mem_mul_weightAtMost (M : Submodule K (CoordPolynomial K
     Finset.univ (fun j _ => mul_nonneg (Nat.cast_nonneg _) hc)
     (fun j _ => pow_sub_pow_mem_mul_weightAtMost M hc (hxy j) (hx j) (hy j) (s j)) (fun j _ => pow_mem_weight_le (hx j) (s j))
     (fun j _ => pow_mem_weight_le (hy j) (s j))
-  refine mem_mul_weightAtMost_of_le M key ?_
+  refine mem_mul_weightAtMost_of_le2 M key ?_
   have hs' : (∑ j, s j : ℕ) ≤ δ := by
     have := le_totalDegree hs
     rw [Finsupp.sum_fintype _ _ (fun _ => rfl)] at this
@@ -263,7 +263,7 @@ end replicate2
 section product
 variable {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
 
-theorem prod_x_mem_sup_mul_weightAtMost (hd : 1 ≤ d) (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
+theorem wittRelationFamily_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N)
     (c : Fin d → Fin N → ℝ) (h' : ℝ) {degBound : ℝ} (hDs : 0 ≤ degBound)
     (hD_mul_multiplierWeight_le_totalSize : (d : ℝ) * relationMultiplierWeightBound N q d t ≤ totalSize N q d t u)
@@ -308,24 +308,24 @@ theorem prod_x_mem_sup_mul_weightAtMost (hd : 1 ≤ d) (σ : Fin d → (R →+* 
                (variableWeightBound N q d t c h') (slotHeightSeq N q d t u h') (shiftedSlotDegree N q d t u) 1 := by
     simp only [multiIndexNullFiltration, null, bot_sup_eq, sup_bot_eq]
     refine Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨?_, ?_⟩, Submodule.mem_iInf _ |>.2 fun _ => ?_⟩
-    · exact mem_weightAtMost_of_le (prod_mem_weightAtMost_sum _ _ (fun _ => (relationMultiplierWeightBound N q d t : ℝ)) fun i _ => hr1 i) (by simpa using hD_mul_multiplierWeight_le_totalSize)
-    · refine mem_weightAtMost_of_le (prod_mem_weightAtMost_sum _ _ (fun _ => slotHeightSeq N q d t u h' 0 / d) fun i _ => hr_mem_weightAtMost_slotHeight i) ?_
+    · exact mem_weightAtMost_of_le5 (prod_mem_weightAtMost_sum4 _ _ (fun _ => (relationMultiplierWeightBound N q d t : ℝ)) fun i _ => hr1 i) (by simpa using hD_mul_multiplierWeight_le_totalSize)
+    · refine mem_weightAtMost_of_le5 (prod_mem_weightAtMost_sum4 _ _ (fun _ => slotHeightSeq N q d t u h' 0 / d) fun i _ => hr_mem_weightAtMost_slotHeight i) ?_
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact le_of_eq (by field_simp)
     · exact SetLike.le_def.1 (sup_le
         (Submodule.mul_le.2 fun u hu v hWitness =>
-          Submodule.mul_mem_mul (Submodule.mem_sup_left hu) (weightAtMost_mono hD_mul_multiplierWeight_le_totalSize hWitness))
+          Submodule.mul_mem_mul (Submodule.mem_sup_left hu) (weightAtMost_mono13 hD_mul_multiplierWeight_le_totalSize hWitness))
         (Submodule.mul_le.2 fun u hu v hWitness =>
-          Submodule.mul_mem_mul (Submodule.mem_sup_right hu) (weightAtMost_mono hWeightSumLe hWitness))) key
+          Submodule.mul_mem_mul (Submodule.mem_sup_right hu) (weightAtMost_mono13 hWeightSumLe hWitness))) key
   have hdiff := prod_sub_prod_mem_mul_weightAtMost (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittLength N q t + 1) (totalSize N q d t u) (specializedWittRelations p N q d t σ B matrixIndex M M₀ shiftCoeff j₁ j₂ (wittLength N q t + 1))) x r 0 (fun _ => (relationDegree N q d t : ℝ) + degBound + (relationMultiplierWeightBound N q d t : ℝ)) Finset.univ (fun _ _ => by linarith)
-    (fun i _ => mem_mul_weightAtMost_of_le _ (hxr i) (by linarith)) (fun i _ => mem_weightAtMost_of_le (hxg i) (by linarith))
-    (fun i _ => mem_weightAtMost_of_le (hr1 i) (by linarith))
+    (fun i _ => mem_mul_weightAtMost_of_le2 _ (hxr i) (by linarith)) (fun i _ => mem_weightAtMost_of_le5 (hxg i) (by linarith))
+    (fun i _ => mem_weightAtMost_of_le5 (hr1 i) (by linarith))
   have e : ∏ i, x i = (∏ i, x i - ∏ i, r i) + ∏ i, r i := by ring
   rw [e]
   refine add_mem ?_ ?_
-  · exact mem_submodule_mul_of_le le_sup_right (weightAtMost_mono (le_of_eq (by
+  · exact mem_submodule_mul_of_le4 le_sup_right (weightAtMost_mono13 (le_of_eq (by
       rw [zero_add, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]))) hdiff
-  · exact mem_mul_weightAtMost_of_mem _ (mul_nonneg (Nat.cast_nonneg _) (by linarith)) (Submodule.mem_sup_left hProd_r_mem_multiIndexNullFiltration)
+  · exact mem_mul_weightAtMost_of_mem2 _ (mul_nonneg (Nat.cast_nonneg _) (by linarith)) (Submodule.mem_sup_left hProd_r_mem_multiIndexNullFiltration)
 
 end product
 
@@ -388,7 +388,7 @@ theorem exists_forms_prod_mem_mul_weightAtMost {ChoiceType : Type} (V : Submodul
           rw [Submodule.mem_comap, LinearMap.mulLeft_apply, ← mul_assoc]
           have hn' := (Submodule.mem_iInf _).1 ((Submodule.mem_iInf _).1 hn ch) hch
           rw [Submodule.mem_comap, LinearMap.mulLeft_apply] at hn'
-          refine mem_mul_weightAtMost_of_le _ (mul_mem_mul_weightAtMost_right V hn' hw) ?_
+          refine mem_mul_weightAtMost_of_le2 _ (mul_mem_mul_weightAtMost_right V hn' hw) ?_
           rw [Finset.card_insert_of_notMem hj]
           push_cast
           linarith
@@ -408,7 +408,7 @@ theorem aeval_mem_weightAtMost_of_totalDegree_le (x : Fin 2 → CoordPolynomial 
   rw [h.as_sum, map_sum]
   refine Submodule.sum_mem _ fun s hs => ?_
   rw [aeval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _), ← Algebra.smul_def]
-  refine Submodule.smul_mem _ _ (mem_weightAtMost_of_le (prod_mem_weightAtMost_sum _ _ (fun j => (s j : ℝ) * c)
+  refine Submodule.smul_mem _ _ (mem_weightAtMost_of_le5 (prod_mem_weightAtMost_sum4 _ _ (fun j => (s j : ℝ) * c)
     fun j _ => pow_mem_weight_le (hx j) (s j)) ?_)
   have hs' : (∑ j, s j : ℕ) ≤ δ := by
     have := le_totalDegree hs
@@ -434,7 +434,7 @@ theorem frobeniusLift_signedMinorPoly_mem_weight [Fintype ι] [DecidableEq ι] (
     refine Submodule.sum_mem _ fun s _ => ?_
     rw [Units.smul_def]
     refine Submodule.smul_of_tower_mem _ _ ?_
-    have := prod_mem_weightAtMost_sum (p := p) (ω := 1) Finset.univ
+    have := prod_mem_weightAtMost_sum4 (p := p) (ω := 1) Finset.univ
       (fun i : Fin (N - 1) => (Matrix.of fun b i : Fin (N - 1) =>
         wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X (y b (skipIndex j i)))) (s i) i) (fun _ => 1)
       (fun i _ => frobeniusLift_X_mem_weightAtMost_one (p := p) (K := K) m _)

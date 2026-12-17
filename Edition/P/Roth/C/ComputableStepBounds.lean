@@ -30,7 +30,7 @@ theorem log_two_succ_eq_ite (m : ℕ) : Nat.log 2 (m + 1) =
     omega
   · exact Nat.log_eq_of_pow_le_of_lt_pow hle (by omega)
 
-theorem primrec_nat_log_two : Primrec (Nat.log 2) := by
+theorem primrec_log_two2 : Primrec (Nat.log 2) := by
   have hPowPrimrec : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have hs : Primrec₂ fun (m acc : ℕ) => if 2 ^ (acc + 1) ≤ m + 1 then acc + 1 else acc :=
     Primrec.ite (Primrec.nat_le.comp
@@ -86,7 +86,7 @@ theorem step_bounds_computable : StepBoundsComputable := by
   have ht : Computable fun a : ℕ × ℕ => a.2 := Computable.snd
   have hN : Computable fun a : ℕ × ℕ => chernoffDimensionParameter a.1 a.2 :=
     computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_const 12) (computable_nat_add
-        (primrec_nat_log_two.to_comp.comp hd) (computable_nat_const 1)))
+        (primrec_log_two2.to_comp.comp hd) (computable_nat_const 1)))
       (computable_nat_pow (computable_nat_add ht (computable_nat_const 1)) (computable_nat_const 2))) (computable_nat_const 2)
   have hT : Computable fun a : ℕ × ℕ => chernoffStepParameter a.2 := computable_nat_add (computable_nat_mul
       (computable_nat_const 12) ht) (computable_nat_const 11)

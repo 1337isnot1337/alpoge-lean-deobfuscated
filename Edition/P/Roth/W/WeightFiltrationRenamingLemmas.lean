@@ -69,7 +69,7 @@ theorem frobeniusLift_X_mem_exactWeight2 {ι : Type} {p : ℕ} [Fact p.Prime] {K
   rw [hb, ← e]
   exact hX
 
-theorem frobeniusLift_mem_weightAtMost_of_totalDegree_le {ι : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ} (h0 : ∀ l, 1 ≤ dep l)
+theorem frobenius_lift_mem_weight_at_most2 {ι : Type} [Fintype ι] [DecidableEq ι] {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ} (h0 : ∀ l, 1 ≤ dep l)
     {f : MvPolynomial ι K} {m : ℕ} (hf : f.totalDegree ≤ m) : wittFrobeniusSubstitution p dep K f ∈ weightAtMost p dep K 1 m := by
   rw [← f.sum_homogeneousComponent, map_sum]
   refine Submodule.sum_mem _ fun i hi => ?_
@@ -85,7 +85,7 @@ theorem relation_space_mono2 {ι κ : Type} {p : ℕ} [Fact p.Prime] {K : Type} 
   refine Submodule.map_mono (inf_le_inf_left _ fun Q hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans ?_)
   exact_mod_cast h
 
-theorem mul_mem_mul_weightAtMost {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ}
+theorem mul_mem_mul_weight_at_most2 {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ}
     {M : Submodule K (CoordPolynomial K dep)} {a b : ℝ} {N c : CoordPolynomial K dep} (hN : N ∈ M * weightAtMost p dep K 1 a) (hc : c ∈ weightAtMost p dep K 1 b) :
     N * c ∈ M * weightAtMost p dep K 1 (a + b) := by
   refine Submodule.mul_induction_on (C := fun N => N * c ∈ M * weightAtMost p dep K 1 (a + b)) hN
