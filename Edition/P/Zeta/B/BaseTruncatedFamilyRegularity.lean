@@ -1,6 +1,11 @@
 /- Reading edition
-Proves a regularity predicate for the base truncated graded family under admissible local
-data, a bounded injective set condition, and a polynomial upper bound on R in Θ.
+Shows constants exist so that, under wide scale bounds, a bounded injective encoding set,
+and R at most two fifths of h times a power of Θ, the truncated simplex family has a
+uniform path approximation. The name integratedScore states no score. The plain names
+hWitnessSpec5, hParamBound6, hSquareSiteLeTheta, hDzDef and hCoreSidesDef state a witness
+specification, a parameter bound, a square site, and two definition tags. They hold a
+lower bound on the second constant, its ceiling bound, a bound on the first constant, and
+the definitions of powerLogTerm and invTTerm.
 -/
 
 module
@@ -25,28 +30,28 @@ namespace ZetaTheory.Base
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.TransferCertificate ZetaTheory.Filter ZetaTheory.BlockIndex3
 
 set_option maxHeartbeats 800000 in
-theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThreshold : ℕ, ∀ ce : ℕ, ceThreshold ≤ ce → ∀ cSize2 cs : ℕ, ∃ C : ℕ, ∀ rankConstant : ℕ, ∃ c : ℕ, ∀ (B x : ℝ) (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling)
+theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThreshold : ℕ, ∀ ce : ℕ, ceThreshold ≤ ce → ∀ cSize cs : ℕ, ∃ C : ℕ, ∀ rankConstant : ℕ, ∃ c : ℕ, ∀ (B x : ℝ) (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling)
     (h η ε Θ : ℝ) (m κ kl logTwoSteps N R : ℕ) [NeZero N], ∀ hS : WideScaleApproximationBounds ce C c B x sc h η ε Θ m κ kl logTwoSteps N R,
-    ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), isBoundedInjectiveSet cSize2 𝓔 N → (R : ℝ) ≤ twoFifths h * Θ ^ rankConstant →
+    ∀ 𝓔 : Finset (CoordIndex2 κ m → ℤ), isBoundedInjectiveSet cSize 𝓔 N → (R : ℝ) ≤ twoFifths h * Θ ^ rankConstant →
       HasUniformPathApproximation (truncatedSimplexFamily (w := w) 𝓔 N (twoFifths h) R) (Θ ^ (rankConstant + C))
         (C * twoFifths h * m ^ 2 * (κ * (m + 1) * (Real.log N + C * m + C * Real.log (κ * m))) + sc.T ^ c)
         (sc.T ^ (-(49 / 50 : ℝ))) := by
   obtain ⟨firstConstant, hFirstConstantSpec, hf⟩ := FilterRefinement.exists_const_filter_inputs
   obtain ⟨secondConstant, hWitnessSpec5, hu⟩ := DefectVanishesOn.ThreeNodeTransfer.exists_three_node_transfer_bounds
-  refine ⟨0, fun ce _ cSize2 _ => ⟨⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize2 + 20, fun rankConstant => ⟨rankConstant + 1300, ?_⟩⟩⟩
-  intro B x w sc h η ε Θ m κ kl logTwoSteps N R _ hS 𝓔 hFamily hR
-  have hExponentCast : ((⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize2 + 20 : ℕ) : ℝ) = (⌈firstConstant⌉₊ : ℝ) + 18 * (⌈secondConstant⌉₊ : ℝ) + cSize2 + 20 := by
+  refine ⟨0, fun ce _ cSize _ => ⟨⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize + 20, fun rankConstant => ⟨rankConstant + 1300, ?_⟩⟩⟩
+  intro B x w sc h η ε Θ m κ kl logTwoSteps N R _ hS 𝓔 hBoundedInjective hR
+  have hExponentCast : ((⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize + 20 : ℕ) : ℝ) = (⌈firstConstant⌉₊ : ℝ) + 18 * (⌈secondConstant⌉₊ : ℝ) + cSize + 20 := by
     push_cast; ring
   have hFirstConstantLeCeil : firstConstant ≤ (⌈firstConstant⌉₊ : ℝ) := Nat.le_ceil firstConstant
   have hParamBound6 : secondConstant ≤ (⌈secondConstant⌉₊ : ℝ) := Nat.le_ceil secondConstant
   have hn1 : (0 : ℝ) ≤ (⌈firstConstant⌉₊ : ℝ) := Nat.cast_nonneg _
   have hn2 : (0 : ℝ) ≤ (⌈secondConstant⌉₊ : ℝ) := Nat.cast_nonneg _
-  have hn3 : (0 : ℝ) ≤ (cSize2 : ℝ) := Nat.cast_nonneg _
+  have hn3 : (0 : ℝ) ≤ (cSize : ℝ) := Nat.cast_nonneg _
   have hThetaLower := hS.hThetaLower3
   rw [hExponentCast] at hThetaLower
   have hSquareSiteLeTheta : firstConstant ≤ Θ := by linarith
   have hEighteenMulLeTheta : 18 * secondConstant ≤ Θ := by linarith
-  have hAddTwoLeTheta : (cSize2 : ℝ) + 2 ≤ Θ := by linarith
+  have hAddTwoLeTheta : (cSize : ℝ) + 2 ≤ Θ := by linarith
   have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
   have hTPos : (0 : ℝ) < sc.T := by linarith
@@ -58,12 +63,12 @@ theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThres
   have hTPowLeMaxPow : ∀ k : ℕ, k ≤ rankConstant + 1300 → sc.T ^ k ≤ sc.T ^ (rankConstant + 1300) := fun k hk =>
     pow_le_pow_right₀ hOneLeT hk
   have hTLeH : sc.T ≤ h := (show sc.T ≤ sc.T ^ (rankConstant + 1300) by simpa using hTPowLeMaxPow 1 (by omega)).trans hS.scale9.hPowLeH
-  have hOneLeH2 : (1 : ℝ) ≤ h := by linarith
+  have hOneLeH : (1 : ℝ) ≤ h := by linarith
   have hhPos : (0 : ℝ) < h := by linarith
-  have hOneLeHT : (1 : ℝ) ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH2 hOneLeT
-  have hLogHTLeTheta2 : Real.log (h * sc.T) ≤ Θ := hS.hLogHTLeTheta
+  have hOneLeHT : (1 : ℝ) ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hOneLeT
+  have hLogHTLeThetaBound : Real.log (h * sc.T) ≤ Θ := hS.hLogHTLeTheta
   have hLogHTNonneg : 0 ≤ Real.log (h * sc.T) := Real.log_nonneg hOneLeHT
-  have hLogTLeTheta : Real.log sc.T ≤ Θ := le_trans (Real.log_le_log hTPos (le_mul_of_one_le_left hTPos.le hOneLeH2)) hLogHTLeTheta2
+  have hLogTLeTheta : Real.log sc.T ≤ Θ := le_trans (Real.log_le_log hTPos (le_mul_of_one_le_left hTPos.le hOneLeH)) hLogHTLeThetaBound
   have hLogTNonneg : 0 ≤ Real.log sc.T := Real.log_nonneg hOneLeT
   have hThetaLeT : Θ ≤ sc.T := by simpa using hThetaPowLeT 1 (by omega)
   have hThetaSqLeT : Θ ^ 2 ≤ sc.T := hThetaPowLeT 2 (by omega)
@@ -88,7 +93,7 @@ theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThres
   have hTLeThreeVarpi : sc.T ≤ 3 * (twoFifths h : ℝ) := by rw [hϖ]; linarith
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hS.m_pos
   have hMLeTheta : (m : ℝ) ≤ Θ := hS.hmLeTheta2
-  have hKappaLeTheta2 : (κ : ℝ) ≤ Θ := hS.hKappaLeTheta
+  have hKappaCastLeTheta : (κ : ℝ) ≤ Θ := hS.hKappaLeTheta
   have hOneLeKappa : 1 ≤ κ := by
     have hε := hS.ε_pos
     have hOneLeInvEpsilon : 1 ≤ ε⁻¹ := by rw [← one_div, le_div_iff₀ hε]; linarith [hS.epsBound]
@@ -103,22 +108,22 @@ theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThres
   have hLogKappaMulMNonneg : 0 ≤ Real.log (κ * m) := Real.log_nonneg hOneLeKappaMulM
   have hLogKappaMulMLeThetaSq : Real.log (κ * m) ≤ Θ ^ 2 := by
     have h1 := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < κ * m)
-    have h2 : (κ : ℝ) * m ≤ Θ * Θ := mul_le_mul hKappaLeTheta2 hMLeTheta (by linarith) (by linarith)
+    have h2 : (κ : ℝ) * m ≤ Θ * Θ := mul_le_mul hKappaCastLeTheta hMLeTheta (by linarith) (by linarith)
     have e : Θ ^ 2 = Θ * Θ := sq Θ
     linarith
-  have hLevelEstimate2 := BudgetInequalities.count_log_le_theta_cube_sq hΘ hn3 hAddTwoLeTheta hm1 hMLeTheta hOneLeKappaReal hKappaLeTheta2 hLogNNonneg hLogNLeTheta hLogKappaMulMNonneg hLogKappaMulMLeThetaSq
-  have hSigmaRadicandTermNonneg : 0 ≤ (κ : ℝ) * (m + 1) * (Real.log N + (cSize2 + 2) * m + (cSize2 + 2) * Real.log (κ * m)) := by
-    have a1 := mul_nonneg (by positivity : (0 : ℝ) ≤ (cSize2 : ℝ) + 2) hLogKappaMulMNonneg
-    have a2 := mul_nonneg (by positivity : (0 : ℝ) ≤ (cSize2 : ℝ) + 2) (by positivity : (0 : ℝ) ≤ (m : ℝ))
+  have hLevelEstimate2 := BudgetInequalities.count_log_le_theta_cube_sq hΘ hn3 hAddTwoLeTheta hm1 hMLeTheta hOneLeKappaReal hKappaCastLeTheta hLogNNonneg hLogNLeTheta hLogKappaMulMNonneg hLogKappaMulMLeThetaSq
+  have hSigmaRadicandTermNonneg : 0 ≤ (κ : ℝ) * (m + 1) * (Real.log N + (cSize + 2) * m + (cSize + 2) * Real.log (κ * m)) := by
+    have a1 := mul_nonneg (by positivity : (0 : ℝ) ≤ (cSize : ℝ) + 2) hLogKappaMulMNonneg
+    have a2 := mul_nonneg (by positivity : (0 : ℝ) ≤ (cSize : ℝ) + 2) (by positivity : (0 : ℝ) ≤ (m : ℝ))
     exact mul_nonneg (by positivity) (by linarith)
   obtain ⟨σ, hSigmaDef⟩ : ∃ σ : ℝ, σ = Real.sqrt
-      ((κ : ℝ) * (m + 1) * (Real.log N + (cSize2 + 2) * m + (cSize2 + 2) * Real.log (κ * m)) + 1) := ⟨_, rfl⟩
+      ((κ : ℝ) * (m + 1) * (Real.log N + (cSize + 2) * m + (cSize + 2) * Real.log (κ * m)) + 1) := ⟨_, rfl⟩
   have hSigmaSq : σ ^ 2 =
-      (κ : ℝ) * (m + 1) * (Real.log N + (cSize2 + 2) * m + (cSize2 + 2) * Real.log (κ * m)) + 1 := by
+      (κ : ℝ) * (m + 1) * (Real.log N + (cSize + 2) * m + (cSize + 2) * Real.log (κ * m)) + 1 := by
     rw [hSigmaDef]; exact Real.sq_sqrt (by linarith)
   have hσ1 : 1 ≤ σ := by
     rw [hSigmaDef]; simpa using Real.sqrt_le_sqrt (by linarith : (1 : ℝ) ≤
-      (κ : ℝ) * (m + 1) * (Real.log N + (cSize2 + 2) * m + (cSize2 + 2) * Real.log (κ * m)) + 1)
+      (κ : ℝ) * (m + 1) * (Real.log N + (cSize + 2) * m + (cSize + 2) * Real.log (κ * m)) + 1)
   have hSigmaLeThetaCube : σ ≤ Θ ^ 3 := by
     rw [hSigmaDef]
     calc _ ≤ Real.sqrt ((Θ ^ 3) ^ 2) := Real.sqrt_le_sqrt hLevelEstimate2
@@ -127,7 +132,7 @@ theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThres
   have hSigmaLeTSq : σ ≤ sc.T ^ 2 := hSigmaLeT.trans (le_self_pow₀ hOneLeT (by norm_num))
   have hcard : Real.log (Fintype.card (weightedSimplex 𝓔 N)) ≤ σ ^ 2 := by
     rw [hSigmaSq]
-    have := CardinalityLog.log_card_weighted_simplex_le cSize2 𝓔 N hS.m_pos hOneLeKappa hFamily
+    have := CardinalityLog.log_card_weighted_simplex_le cSize 𝓔 N hS.m_pos hOneLeKappa hBoundedInjective
     linarith
   have hLogSigmaDivInvTNonneg : 0 ≤ Real.log (σ / sc.T⁻¹) := by
     rw [div_inv_eq_mul]; exact Real.log_nonneg (one_le_mul_of_one_le_of_one_le hσ1 hOneLeT)
@@ -137,7 +142,7 @@ theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThres
       Real.log_le_log (mul_pos (by linarith) hTPos) (mul_le_mul_of_nonneg_right hSigmaLeT hTPos.le)
     have h2 : Real.log (sc.T * sc.T) = Real.log sc.T + Real.log sc.T := Real.log_mul hTPos.ne' hTPos.ne'
     linarith
-  have hScaleConditions : ApproxRegime ((h * sc.T) ^ 9) (sc.T ^ 2) sc.T⁻¹ :=
+  have hApproxRegime : ApproxRegime ((h * sc.T) ^ 9) (sc.T ^ 2) sc.T⁻¹ :=
     BudgetInequalities.width_params_exist hTenPowTenLeT hTLeH ⟨sc.ω, (pow_le_pow_right₀ hOneLeHT (by omega)).trans hS.scale9.lambdaLe⟩
   have hCoeffLeThetaMulTwoTheta : firstConstant * ((m : ℝ) + 1) ≤ Θ * (2 * Θ) := mul_le_mul hSquareSiteLeTheta (by linarith) (by positivity) (by linarith)
   have hCoeffNonneg : 0 ≤ firstConstant * ((m : ℝ) + 1) := mul_nonneg (by linarith) (by positivity)
@@ -186,20 +191,20 @@ theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThres
   have hTenHTPowLeDiv : 10 * (h * sc.T ^ 16) ≤ (h * sc.T) ^ 9 / 10 ^ 9 := BudgetInequalities.ten_h_T16_le hTenPowTenLeT hTLeH
   have hTPowLeTenHTPow : sc.T ^ 14 ≤ 10 * (h * sc.T ^ 16) :=
     (pow_le_pow_right₀ hOneLeT (by norm_num : 14 ≤ 16)).trans
-      ((le_mul_of_one_le_left (by positivity) hOneLeH2).trans
+      ((le_mul_of_one_le_left (by positivity) hOneLeH).trans
         (le_mul_of_one_le_left (mul_nonneg hhPos.le (by positivity)) (by norm_num)))
   have hfl : ∀ v : ProjectiveLineShells.IntegralProjectivePoint, HasUniformPathApproximation (filterFamily (w := w) m v (gridLiftInt 𝓔 N)) sigmaLogTerm powerLogTerm invTTerm ∧
       familyNorm (filterFamily (w := w) m v (gridLiftInt 𝓔 N)) ≤ m * σ := by
     intro v
     rw [hSigmaLogTermDef, hDzDef, hCoreSidesDef]
-    refine hf w hScaleConditions v (gridLiftInt 𝓔 N) σ hσ1 hSigmaLeTSq hcard ?_ ?_
+    refine hf w hApproxRegime v (gridLiftInt 𝓔 N) σ hσ1 hSigmaLeTSq hcard ?_ ?_
     · rw [← hSigmaLogTermDef]; exact hSigmaLogTermLeThetaPow.trans ((hThetaPowLeT 7 (by omega)).trans (le_self_pow₀ hOneLeT (by norm_num)))
     · rw [← hDzDef]; exact hDz.trans (hTPowLeTenHTPow.trans hTenHTPowLeDiv)
-  have hVarpiMulThetaPowLeR : (twoFifths h : ℝ) * Θ ^ (⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize2 + 20) ≤ R := hS.radiusLower
-  have hThetaEightLePow : Θ ^ 8 ≤ Θ ^ (⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize2 + 20) := pow_le_pow_right₀ hOneLeTheta (by omega)
+  have hVarpiMulThetaPowLeR : (twoFifths h : ℝ) * Θ ^ (⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize + 20) ≤ R := hS.radiusLower
+  have hThetaEightLePow : Θ ^ 8 ≤ Θ ^ (⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize + 20) := pow_le_pow_right₀ hOneLeTheta (by omega)
   have hThetaEighthLeT : Θ ^ 8 ≤ sc.T := hThetaPowLeT 8 (by omega)
   have hR1 : (1 : ℝ) ≤ R := by
-    have a : (1 : ℝ) ≤ Θ ^ (⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize2 + 20) := one_le_pow₀ hOneLeTheta
+    have a : (1 : ℝ) ≤ Θ ^ (⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize + 20) := one_le_pow₀ hOneLeTheta
     exact (one_le_mul_of_one_le_of_one_le hOneLeVarpiReal a).trans hVarpiMulThetaPowLeR
   have hThetaKeyPowLeT : Θ ^ rankConstant ≤ sc.T := hThetaPowLeT rankConstant (by omega)
   have hRDivVarpiLeThetaPow : (R : ℝ) / twoFifths h ≤ Θ ^ rankConstant := by
@@ -241,12 +246,12 @@ theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThres
       twoFifths h * ((m : ℝ) * σ + invTTerm + 1) ^ 2 + R * Real.log (6 * R) / twoFifths h +
       (sc.T ^ 2) ^ 6 * Real.log ((h * sc.T) ^ 9)) ≤ (h * sc.T) ^ 9 / 10 ^ 9 := by
     rw [hsum]
-    refine BudgetInequalities.weighted_sum_le_S (by linarith) hParamLeT hDz hV hRLogDivVarpiLeTSq hPowMulLogLeTPow hT hOneLeH2 ?_ hTenHTPowLeDiv
+    refine BudgetInequalities.weighted_sum_le_S (by linarith) hParamLeT hDz hV hRLogDivVarpiLeTSq hPowMulLogLeTPow hT hOneLeH ?_ hTenHTPowLeDiv
     have a : 0 ≤ (twoFifths h : ℝ) * ((m : ℝ) * σ + invTTerm + 1) ^ 2 := by positivity
     have b : 0 ≤ (R : ℝ) * Real.log (6 * R) / twoFifths h :=
       div_nonneg (mul_nonneg (by positivity) hLogSixRNonneg) hVarpiPos.le
     linarith
-  have hAppliedEstimate := (hu w hScaleConditions (twoFifths h) hOneLeVarpi R (fun v => filterFamily (w := w) m v (gridLiftInt 𝓔 N)) (fun _ => powerLogTerm)
+  have hAppliedEstimate := (hu w hApproxRegime (twoFifths h) hOneLeVarpi R (fun v => filterFamily (w := w) m v (gridLiftInt 𝓔 N)) (fun _ => powerLogTerm)
     hSigmaLogTermNonneg hInvTTermNonneg hMSigmaNonneg (fun _ => hPowerLogTermNonneg) (fun i => (hfl _).1) (fun i => (hfl _).2) hc1 hRDivVarpiSumLeTSq hc3).1
   have hInvSumLeThree : invTTerm + sc.T⁻¹ + 1 / (twoFifths h : ℝ) ≤ 3 := by linarith
   have hInvSumNonneg : 0 ≤ invTTerm + sc.T⁻¹ + 1 / (twoFifths h : ℝ) := by
@@ -291,23 +296,23 @@ theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThres
         secondConstant * (twoFifths h * ((m : ℝ) * σ + invTTerm + 1) ^ 2 + R * Real.log (6 * R) / twoFifths h +
         (sc.T ^ 2) ^ 6 * Real.log ((h * sc.T) ^ 9)) := by ring
     linarith
-  have hNodeEstimate := TransferCertificate.pathApprox_smoothing hScaleConditions ((5 : ℝ≥0) * (m : ℝ≥0)) hFiveMulMLeTSq hσ1 hSigmaLeTSq hcard hWeightedInvSumLeTSq hWeightedInvSumBound hWeightedNodeSumBound hAppliedEstimate
+  have hNodeEstimate := TransferCertificate.pathApprox_smoothing hApproxRegime ((5 : ℝ≥0) * (m : ℝ≥0)) hFiveMulMLeTSq hσ1 hSigmaLeTSq hcard hWeightedInvSumLeTSq hWeightedInvSumBound hWeightedNodeSumBound hAppliedEstimate
   unfold truncatedSimplexFamily simplexFamily
   refine TransferCertificate.pathApprox_mono hNodeEstimate ?_ ?_ ?_
   ·
-    have hThetaPowMulEighthLe : Θ ^ rankConstant * Θ ^ 8 ≤ Θ ^ (rankConstant + (⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize2 + 20)) := by
+    have hThetaPowMulEighthLe : Θ ^ rankConstant * Θ ^ 8 ≤ Θ ^ (rankConstant + (⌈firstConstant⌉₊ + 18 * ⌈secondConstant⌉₊ + cSize + 20)) := by
       rw [← pow_add]; exact pow_le_pow_right₀ hOneLeTheta (by omega)
     exact (BudgetInequalities.sum_le_mul_theta_pow_eight hΘ (one_le_pow₀ hOneLeTheta) hRDivVarpiLeThetaPow hWeightedErrorLeTheta hSigmaLogBound).trans hThetaPowMulEighthLe
   ·
-    obtain ⟨K, hKDef⟩ : ∃ K : ℝ, K = (⌈firstConstant⌉₊ : ℝ) + 18 * (⌈secondConstant⌉₊ : ℝ) + cSize2 + 20 := ⟨_, rfl⟩
+    obtain ⟨K, hKDef⟩ : ∃ K : ℝ, K = (⌈firstConstant⌉₊ : ℝ) + 18 * (⌈secondConstant⌉₊ : ℝ) + cSize + 20 := ⟨_, rfl⟩
     rw [hExponentCast, ← hKDef]
     have hEighteenMulLeK : 18 * secondConstant ≤ K := by rw [hKDef]; linarith only [hParamBound6, hn1, hn3]
-    have hIndexAddTwoLeK : (cSize2 : ℝ) + 2 ≤ K := by rw [hKDef]; linarith only [hn1, hn2]
+    have hIndexAddTwoLeK : (cSize : ℝ) + 2 ≤ K := by rw [hKDef]; linarith only [hn1, hn2]
     have hTwentyLeK : (20 : ℝ) ≤ K := by rw [hKDef]; linarith only [hn1, hn2, hn3]
-    have hLogSumEstimate2 : Real.log N + (cSize2 + 2) * m + (cSize2 + 2) * Real.log (κ * m) ≤
+    have hLogSumEstimate2 : Real.log N + (cSize + 2) * m + (cSize + 2) * Real.log (κ * m) ≤
         Real.log N + K * m + K * Real.log (κ * m) := by
-      have h1 : ((cSize2 : ℝ) + 2) * m ≤ K * m := mul_le_mul_of_nonneg_right hIndexAddTwoLeK (by positivity)
-      have h2 : ((cSize2 : ℝ) + 2) * Real.log (κ * m) ≤ K * Real.log (κ * m) :=
+      have h1 : ((cSize : ℝ) + 2) * m ≤ K * m := mul_le_mul_of_nonneg_right hIndexAddTwoLeK (by positivity)
+      have h2 : ((cSize : ℝ) + 2) * Real.log (κ * m) ≤ K * Real.log (κ * m) :=
         mul_le_mul_of_nonneg_right hIndexAddTwoLeK hLogKappaMulMNonneg
       linarith
     have hOneLeLogSum : (1 : ℝ) ≤ Real.log N + K * m + K * Real.log (κ * m) := by
@@ -316,7 +321,7 @@ theorem integratedScore (hH : ZeroEstimates.BandApproximantExists) : ∃ ceThres
       linarith
     have hOneLeScaledLogSum : (1 : ℝ) ≤ κ * (m + 1) * (Real.log N + K * m + K * Real.log (κ * m)) :=
       one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hOneLeKappaReal (by linarith)) hOneLeLogSum
-    have hSigmaRadicandLe : (κ : ℝ) * (m + 1) * (Real.log N + (cSize2 + 2) * m + (cSize2 + 2) * Real.log (κ * m)) + 1 ≤
+    have hSigmaRadicandLe : (κ : ℝ) * (m + 1) * (Real.log N + (cSize + 2) * m + (cSize + 2) * Real.log (κ * m)) + 1 ≤
         2 * (κ * (m + 1) * (Real.log N + K * m + K * Real.log (κ * m))) := by
       have := mul_le_mul_of_nonneg_left hLogSumEstimate2 (by positivity : (0 : ℝ) ≤ κ * (m + 1))
       linarith
