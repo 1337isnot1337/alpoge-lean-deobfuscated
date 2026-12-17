@@ -1,6 +1,12 @@
 /- Reading edition
-Proves house-bound arithmetic and norm-quotient estimates, then derives algebraic data for
-class forms and computable parameter bounds for the critical six-term dominant class.
+Proves house-bound arithmetic in `houseBound_mul`, `houseBound_add`,
+`houseBound_sub`, and `houseBound_pow`, and norm-quotient estimates in
+`norm_div_lower_bound`, `norm_div_upper_bound`, and
+`norm_div_lower_bound_common`. It then proves `class_form_algebraic_data` for a
+`ResidueClassExponentialForm`, proves `critical_class_parameter_bounds` of type
+`MultSixNormalFormBounds`, and proves `critical_class_parameters_computable` of
+type `HasComputableMultSixBounds`. The name `hWeightLeFour` is the coefficient
+data for every index, not a weight bound.
 -/
 
 import P.Roth.D.DominantTripleNormalForm
@@ -52,15 +58,15 @@ variable [NumberField K]
 theorem norm_div_lower_bound (σ : K →+* ℂ) {d : ℕ} (hd : Module.finrank ℚ K ≤ d) {X Y : ℝ}
     {x y : K} (hX : 1 ≤ X) (hx : IsIntegralWithHouseBound X x) (hx0 : x ≠ 0)
     (hy : IsIntegralWithHouseBound Y y) (hy0 : y ≠ 0) : (X ^ d * Y)⁻¹ ≤ ‖σ x / σ y‖ := by
-  have hNormPos20 : 0 < ‖σ y‖ := norm_pos_iff.mpr ((map_ne_zero σ).mpr hy0)
-  have hY : 0 < Y := hNormPos20.trans_le (hy.2 σ)
+  have hNormPos : 0 < ‖σ y‖ := norm_pos_iff.mpr ((map_ne_zero σ).mpr hy0)
+  have hY : 0 < Y := hNormPos.trans_le (hy.2 σ)
   have hXInvLe : (X ^ d)⁻¹ ≤ ‖σ x‖ :=
     (inv_anti₀ (pow_pos (by linarith) _) (pow_le_pow_right₀ hX hd)).trans
       (norm_lower_of_houseBound σ hX hx hx0)
   have hYNormLe : Y⁻¹ * ‖σ y‖ ≤ 1 := by
     rw [inv_mul_le_iff₀ hY, mul_one]
     exact hy.2 σ
-  rw [norm_div, le_div_iff₀ hNormPos20, mul_inv, mul_assoc]
+  rw [norm_div, le_div_iff₀ hNormPos, mul_inv, mul_assoc]
   calc (X ^ d)⁻¹ * (Y⁻¹ * ‖σ y‖) ≤ (X ^ d)⁻¹ * 1 :=
         mul_le_mul_of_nonneg_left hYNormLe (inv_nonneg.mpr (pow_nonneg (by linarith) d))
     _ = (X ^ d)⁻¹ := mul_one _
@@ -69,30 +75,30 @@ theorem norm_div_lower_bound (σ : K →+* ℂ) {d : ℕ} (hd : Module.finrank �
 theorem norm_div_upper_bound (σ : K →+* ℂ) {d : ℕ} (hd : Module.finrank ℚ K ≤ d) {X Y : ℝ}
     {x y : K} (hY : 1 ≤ Y) (hx : IsIntegralWithHouseBound X x) (hy : IsIntegralWithHouseBound Y y)
     (hy0 : y ≠ 0) : ‖σ x / σ y‖ ≤ X * Y ^ d := by
-  have hNormPos20 : 0 < ‖σ y‖ := norm_pos_iff.mpr ((map_ne_zero σ).mpr hy0)
+  have hNormPos : 0 < ‖σ y‖ := norm_pos_iff.mpr ((map_ne_zero σ).mpr hy0)
   have hYPowPos : 0 < Y ^ d := pow_pos (by linarith) d
   have hXNonneg : 0 ≤ X := (norm_nonneg _).trans (hx.2 σ)
   have hy' : (Y ^ d)⁻¹ ≤ ‖σ y‖ :=
     (inv_anti₀ (pow_pos (by linarith) _) (pow_le_pow_right₀ hY hd)).trans
       (norm_lower_of_houseBound σ hY hy hy0)
-  rw [norm_div, div_le_iff₀ hNormPos20]
+  rw [norm_div, div_le_iff₀ hNormPos]
   calc ‖σ x‖ ≤ X := hx.2 σ
     _ = X * Y ^ d * (Y ^ d)⁻¹ := by rw [mul_assoc, mul_inv_cancel₀ hYPowPos.ne', mul_one]
     _ ≤ X * Y ^ d * ‖σ y‖ := mul_le_mul_of_nonneg_left hy' (mul_nonneg hXNonneg hYPowPos.le)
 
-theorem pow_mul_le_pow_succ {X Y T : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y) (hPowSumLe : X ≤ T) (hPowLe74 : Y ≤ T)
+theorem pow_mul_le_pow_succ {X Y T : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y) (hPowSumLe : X ≤ T) (hPowLe : Y ≤ T)
     (d : ℕ) : X ^ d * Y ≤ T ^ (d + 1) := by
   rw [pow_succ]
-  exact mul_le_mul (pow_le_pow_left₀ hX hPowSumLe d) hPowLe74 hY (pow_nonneg (hX.trans hPowSumLe) d)
+  exact mul_le_mul (pow_le_pow_left₀ hX hPowSumLe d) hPowLe hY (pow_nonneg (hX.trans hPowSumLe) d)
 
 theorem norm_div_lower_bound_common (σ : K →+* ℂ) {d : ℕ} (hd : Module.finrank ℚ K ≤ d)
-    {X Y T : ℝ} {x y : K} (hX : 1 ≤ X) (hPowSumLe : X ≤ T) (hPowLe74 : Y ≤ T)
+    {X Y T : ℝ} {x y : K} (hX : 1 ≤ X) (hPowSumLe : X ≤ T) (hPowLe : Y ≤ T)
     (hx : IsIntegralWithHouseBound X x) (hx0 : x ≠ 0) (hy : IsIntegralWithHouseBound Y y) (hy0 : y ≠ 0) :
     (T ^ (d + 1))⁻¹ ≤ ‖σ x / σ y‖ := by
-  have hNormPos20 : 0 < ‖σ y‖ := norm_pos_iff.mpr ((map_ne_zero σ).mpr hy0)
-  have hY : 0 < Y := hNormPos20.trans_le (hy.2 σ)
+  have hNormPos : 0 < ‖σ y‖ := norm_pos_iff.mpr ((map_ne_zero σ).mpr hy0)
+  have hY : 0 < Y := hNormPos.trans_le (hy.2 σ)
   exact (inv_anti₀ (mul_pos (pow_pos (by linarith) d) hY)
-    (pow_mul_le_pow_succ (by linarith) hY.le hPowSumLe hPowLe74 d)).trans
+    (pow_mul_le_pow_succ (by linarith) hY.le hPowSumLe hPowLe d)).trans
       (norm_div_lower_bound σ hd hX hx hx0 hy hy0)
 
 end Bounded
@@ -103,20 +109,20 @@ theorem one_div_succ_pow_le_inv_pow {X : ℝ} (hX : 0 < X) (n : ℕ) : 1 / (X + 
 
 theorem class_form_algebraic_data {k H : ℕ} {a : Fin k → ℤ} {u : ℕ → ℤ}
     (hrec : BoundedRecurrenceData k H a u) {r : ℕ} (hr : r < skolemResiduePeriod k) {s : ℕ} {β : Fin s → ℂ}
-    {Q : Fin s → ℂ[X]} (hScaledEq2 : ResidueClassExponentialForm u (skolemResiduePeriod k) r β Q) :
+    {Q : Fin s → ℂ[X]} (hScaledEq : ResidueClassExponentialForm u (skolemResiduePeriod k) r β Q) :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (σ : K →+* ℂ) (D : K),
       Module.finrank ℚ K ≤ k.factorial ∧ D ≠ 0 ∧
       IsIntegralWithHouseBound ((algebraicDataBound k H : ℝ) + 1) D ∧
       ∀ i, ∃ t : K, σ t = β i ∧ IsIntegralWithHouseBound ((algebraicDataBound k H : ℝ) + 1) t ∧
         ∀ n, ∃ y : K, IsIntegralWithHouseBound ((algebraicDataBound k H : ℝ) + 1) y ∧
           (Q i).coeff n = σ y / σ D := by
-  obtain ⟨K, hNumberField2, iN, σ, -, hDegBound45, -, hRecSpec⟩ :=
+  obtain ⟨K, hFieldK, iN, σ, -, hDegBound, -, hRecSpec⟩ :=
     algebraicDataBound_spec k H a u hrec
-  obtain ⟨s', β', Q', D, hD0, hDegBound46, hBetaBound, hQb, hRecRel⟩ := hRecSpec r hr
+  obtain ⟨s', β', Q', D, hD0, hDHouseBound, hBetaBound, hQb, hRecRel⟩ := hRecSpec r hr
   have hle : ((algebraicDataBound k H : ℕ) : ℝ) ≤ (algebraicDataBound k H : ℝ) + 1 := by
     linarith
-  refine ⟨K, hNumberField2, iN, σ, D, hDegBound45, hD0, houseBound_mono hle hDegBound46, fun i => ?_⟩
-  obtain ⟨i', hβ', hQ'⟩ := exists_matching_class_term exp_poly_coefficients_unique hScaledEq2 hRecRel i
+  refine ⟨K, hFieldK, iN, σ, D, hDegBound, hD0, houseBound_mono hle hDHouseBound, fun i => ?_⟩
+  obtain ⟨i', hβ', hQ'⟩ := exists_matching_class_term exp_poly_coefficients_unique hScaledEq hRecRel i
   have hSigmaBeta3 : σ (β' i') = β i := hβ'
   have hQiEq : C (σ D)⁻¹ * (Q' i').map σ = Q i := hQ'
   refine ⟨β' i', hSigmaBeta3, houseBound_mono hle (hBetaBound i'), fun n =>
@@ -129,16 +135,16 @@ theorem critical_class_parameter_bounds :
       (fun k H => 2 * (algebraicDataBound k H + 1) ^ (k.factorial + 1))
       (fun k H => (5 * (algebraicDataBound k H + 1)) ^ (2 * (k.factorial + 1)))
       (fun k H => (3 * (algebraicDataBound k H + 1)) ^ (k.factorial + 1)) := by
-  intro k H a' u hrec r hr s β Q hScaledEq2 hD hBetaNe hst hLogD
+  intro k H a' u hrec r hr s β Q hScaledEq hD hBetaNe hst hLogD
   have hcan := transfer_class_form_bounds exp_poly_coefficients_unique class_form_decomposition_exists
-  obtain ⟨-, hq, hCanon⟩ := hcan k H a' u hrec r hr s β Q hScaledEq2
-  have hs : 0 < s := (pos_card_and_radius_of_mult_six hScaledEq2.2.1 hD).1
-  obtain ⟨i₀, hi₀, hi0Spec⟩ := real_dominant_root_exists_holds k H a' u hrec r hr s β Q hScaledEq2 hs hLogD
+  obtain ⟨-, hq, hCanon⟩ := hcan k H a' u hrec r hr s β Q hScaledEq
+  have hs : 0 < s := (pos_card_and_radius_of_mult_six hScaledEq.2.1 hD).1
+  obtain ⟨i₀, hi₀, hi0Spec⟩ := real_dominant_root_exists_holds k H a' u hrec r hr s β Q hScaledEq hs hLogD
   obtain ⟨he, j, hj, hjSpec, hjSpec5⟩ :=
-    complex_dominant_root_exists_holds hcan k H a' u hrec r hr s β Q hScaledEq2 hs hst hLogD
+    complex_dominant_root_exists_holds hcan k H a' u hrec r hr s β Q hScaledEq hs hst hLogD
   obtain ⟨j', -, hQConj, hNormProd, hb1, hA, hLamBound, hlr, hFormula⟩ :=
-    critical_class_normal_form hScaledEq2.1 hq hCanon hi₀ hi0Spec hj hjSpec hjSpec5 he hD hBetaNe hst hLogD
-  obtain ⟨K, hNumberField2, iN, σ, D, hDegBound45, hD0, hDegBound46, hQEq⟩ := class_form_algebraic_data hrec hr hScaledEq2
+    critical_class_normal_form hScaledEq.1 hq hCanon hi₀ hi0Spec hj hjSpec hjSpec5 he hD hBetaNe hst hLogD
+  obtain ⟨K, hFieldK, iN, σ, D, hDegBound, hD0, hDHouseBound, hQEq⟩ := class_form_algebraic_data hrec hr hScaledEq
   set M : ℝ := (algebraicDataBound k H : ℝ) + 1 with hMDef
   have hM : 1 ≤ M := by
     rw [hMDef]
@@ -154,7 +160,7 @@ theorem critical_class_parameter_bounds :
   obtain ⟨y1, hy1Mem2, hy1⟩ := hWeightLeFour 1
   obtain ⟨y0, hy0Mem, hy0⟩ := hWeightLeFour 0
   have hSigmaDNe : σ D ≠ 0 := (map_ne_zero σ).mpr hD0
-  have hp0 : p ≠ 0 := fun h => hScaledEq2.2.1 i₀ (by rw [← hp, h, map_zero])
+  have hp0 : p ≠ 0 := fun h => hScaledEq.2.1 i₀ (by rw [← hp, h, map_zero])
   have hSigmaPNe : σ p ≠ 0 := (map_ne_zero σ).mpr hp0
   have hConjCoeff1 : starRingEnd ℂ ((Q j).coeff 1) = σ y1 / σ D := by rw [← hy1, hQConj, coeff_map]
   have hConjCoeff0 : starRingEnd ℂ ((Q j).coeff 0) = σ y0 / σ D := by rw [← hy0, hQConj, coeff_map]
@@ -166,7 +172,7 @@ theorem critical_class_parameter_bounds :
     linarith
   set A := ((Q i₀).coeff 1).re with hADef
   set z : ℂ := -2 * starRingEnd ℂ ((Q j).coeff 1) / (A : ℂ) with hzDef
-  set c : ℂ := (Q j).coeff 0 * z with hcDef11
+  set c : ℂ := (Q j).coeff 0 * z with hcDef
   obtain ⟨hNormOne, hAPos, hSign, hKey⟩ := hFormula A z c rfl rfl rfl
   have hAEq : (A : ℂ) = σ a1 / σ D := by
     rw [← ha1Eq]
@@ -178,11 +184,11 @@ theorem critical_class_parameter_bounds :
   have hx1Ne : x1 ≠ 0 := fun h => hb1 (by rw [hx1, h, map_zero, zero_div])
   have hCoeffOneLe : ‖(Q j).coeff 1‖ ≤ M ^ (k.factorial + 1) := by
     rw [hx1, pow_succ']
-    exact norm_div_upper_bound σ hDegBound45 hM hx1Mem hDegBound46 hD0
+    exact norm_div_upper_bound σ hDegBound hM hx1Mem hDHouseBound hD0
   have hCoeffZeroLe : ‖(Q j).coeff 0‖ ≤ M ^ (k.factorial + 1) := by
     rw [hx0, pow_succ']
-    exact norm_div_upper_bound σ hDegBound45 hM hx0Mem4 hDegBound46 hD0
-  have hNormCEq : ‖c‖ = ‖(Q j).coeff 0‖ := by rw [hcDef11, norm_mul, hNormOne, mul_one]
+    exact norm_div_upper_bound σ hDegBound hM hx0Mem4 hDHouseBound hD0
+  have hNormCEq : ‖c‖ = ‖(Q j).coeff 0‖ := by rw [hcDef, norm_mul, hNormOne, mul_one]
   have hMp : 0 < M ^ (k.factorial + 1) := pow_pos hMPos _
   refine ⟨β j / (dominantModulus2 β : ℂ), z, A, -2 * c.im, -2 * c.re,
     ((Q i₀).coeff 0).re + 2 * c.re, hLamBound, hNormOne, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hKey⟩
@@ -191,7 +197,7 @@ theorem critical_class_parameter_bounds :
     rw [← hMDef]
     have hCoeffOneGe : (M ^ (k.factorial + 1))⁻¹ ≤ ‖(Q j).coeff 1‖ := by
       rw [hx1]
-      exact norm_div_lower_bound_common σ hDegBound45 hM le_rfl le_rfl hx1Mem hx1Ne hDegBound46 hD0
+      exact norm_div_lower_bound_common σ hDegBound hM le_rfl le_rfl hx1Mem hx1Ne hDHouseBound hD0
     calc 1 / (M ^ (k.factorial + 1) + 1) ≤ (M ^ (k.factorial + 1))⁻¹ := by
           rw [one_div]
           exact inv_anti₀ hMp (by linarith)
@@ -224,8 +230,8 @@ theorem critical_class_parameter_bounds :
     have hPowSumLe : M ^ q + M ^ q ≤ (3 * M) ^ q := by
       rw [mul_pow]
       nlinarith
-    have hPowLe74 : M ^ q ≤ (3 * M) ^ q := pow_le_pow_left₀ hMPos.le (by linarith) q
-    have hb := norm_div_lower_bound_common σ hDegBound45 (by linarith) hPowSumLe hPowLe74
+    have hPowLe : M ^ q ≤ (3 * M) ^ q := pow_le_pow_left₀ hMPos.le (by linarith) q
+    have hb := norm_div_lower_bound_common σ hDegBound (by linarith) hPowSumLe hPowLe
       (houseBound_sub (houseBound_pow htBound q) (houseBound_pow hpb q))
       htp (houseBound_pow hpb q) (pow_ne_zero q hp0)
     have e : ((3 * M) ^ q) ^ (k.factorial + 1) = ((3 * M) ^ (k.factorial + 1)) ^ q := by
@@ -233,7 +239,7 @@ theorem critical_class_parameter_bounds :
     rw [← hlq, e] at hb
     exact (one_div_succ_pow_le_inv_pow (pow_pos (by linarith) _) q).trans hb
   ·
-    intro m hmBound
+    intro m hmNe
     push_cast
     rw [← hMDef]
     have hlm : (β j / (dominantModulus2 β : ℂ)) ^ m - z =
@@ -242,17 +248,17 @@ theorem critical_class_parameter_bounds :
       simp only [map_add, map_mul, map_pow, div_pow]
       field_simp
       ring
-    have hnum : t ^ m * a1 + (y1 + y1) * p ^ m ≠ 0 := fun h => hmBound (by
+    have hnum : t ^ m * a1 + (y1 + y1) * p ^ m ≠ 0 := fun h => hmNe (by
       rw [← sub_eq_zero, hlm, h, map_zero, zero_div])
     have hMPowGe : 1 ≤ M ^ m := one_le_pow₀ hM
     have h3 : (3 : ℝ) ≤ 3 ^ (m + 1) := le_self_pow₀ (by norm_num) (Nat.succ_ne_zero m)
     have hPowSumLe : M ^ m * M + (M + M) * M ^ m ≤ (3 * M) ^ (m + 1) := by
       rw [mul_pow, pow_succ M m]
       nlinarith [mul_le_mul_of_nonneg_right h3 (mul_pos (pow_pos hMPos m) hMPos).le]
-    have hPowLe74 : M ^ m * M ≤ (3 * M) ^ (m + 1) := by
+    have hPowLe : M ^ m * M ≤ (3 * M) ^ (m + 1) := by
       rw [← pow_succ]
       exact pow_le_pow_left₀ hMPos.le (by linarith) _
-    have hb := norm_div_lower_bound_common σ hDegBound45 (by nlinarith) hPowSumLe hPowLe74
+    have hb := norm_div_lower_bound_common σ hDegBound (by nlinarith) hPowSumLe hPowLe
       (houseBound_add
         (houseBound_mul (houseBound_pow htBound m) ha1Mem)
         (houseBound_mul (houseBound_add hy1Mem2 hy1Mem2)
@@ -283,7 +289,7 @@ theorem critical_class_parameter_bounds :
               rw [hReCast]
           _ = (Q i₀).coeff 0 + ((Q j).coeff 0 * z +
                 starRingEnd ℂ ((Q j).coeff 0) * starRingEnd ℂ z) := by
-              rw [hcDef11, map_mul]
+              rw [hcDef, map_mul]
           _ = σ (a0 * a1 - ((x0 * y1 + x0 * y1) + (y0 * x1 + y0 * x1))) / σ (D * a1) := by
               rw [hConjZ, hzDef, hConjCoeff1, hConjCoeff0, ha0, hx0, hx1, hAEq]
               simp only [map_sub, map_add, map_mul]
@@ -293,15 +299,15 @@ theorem critical_class_parameter_bounds :
         rw [h, σ.map_zero, zero_div] at hg0
         exact hneg.ne (Complex.ofReal_eq_zero.mp hg0)
       have hPowSumLe : M * M + ((M * M + M * M) + (M * M + M * M)) ≤ (5 * M) ^ 2 := by nlinarith
-      have hPowLe74 : M * M ≤ (5 * M) ^ 2 := by nlinarith
-      have hb := norm_div_lower_bound_common σ hDegBound45 (by nlinarith) hPowSumLe hPowLe74
+      have hPowLe : M * M ≤ (5 * M) ^ 2 := by nlinarith
+      have hb := norm_div_lower_bound_common σ hDegBound (by nlinarith) hPowSumLe hPowLe
         (houseBound_sub (houseBound_mul ha0Mem ha1Mem)
           (houseBound_add
             (houseBound_add (houseBound_mul hx0Mem4 hy1Mem2)
               (houseBound_mul hx0Mem4 hy1Mem2))
             (houseBound_add (houseBound_mul hy0Mem hx1Mem)
               (houseBound_mul hy0Mem hx1Mem))))
-        hCombNe (houseBound_mul hDegBound46 ha1Mem) (mul_ne_zero hD0 ha1Ne)
+        hCombNe (houseBound_mul hDHouseBound ha1Mem) (mul_ne_zero hD0 ha1Ne)
       rw [← hg0, Complex.norm_real, Real.norm_eq_abs, abs_of_neg hneg, ← pow_mul] at hb
       calc 1 / ((5 * M) ^ (2 * (k.factorial + 1)) + 1)
           ≤ ((5 * M) ^ (2 * (k.factorial + 1)))⁻¹ := by
