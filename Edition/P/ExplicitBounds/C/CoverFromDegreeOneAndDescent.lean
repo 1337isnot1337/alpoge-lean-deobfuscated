@@ -1,6 +1,7 @@
 /- Reading edition
-Combines auxiliary height transfer, power sum constructions, descent and the degree-one
-case to obtain the unrestricted cover estimate at the next growth level.
+Bounds a nested growth expression by the ninth iterate. Assembles the assumed height,
+descent, and product degree inputs to prove the degree-one cover statement at the next
+growth level. The empty index case is handled apart.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages
@@ -19,18 +20,18 @@ private lemma add_two_sq_le_growth {a : ℕ} {G : ℕ → ℕ} (hG : AdmissibleG
       ((by norm_num : 2 ≤ 10 ^ 2).trans (Nat.pow_le_pow_left (by omega) 2))
     _ ≤ G b := hG.2 b
 
-private lemma bounded_mono11 {σ : Type} {P : MvPolynomial σ ℤ} {g g' : ℕ} (h : Bounded2 g P)
+private lemma bounded_mono {σ : Type} {P : MvPolynomial σ ℤ} {g g' : ℕ} (h : Bounded2 g P)
     (hg : g ≤ g') : Bounded2 g' P :=
   ⟨h.1.trans hg, h.2.trans (Nat.pow_le_pow_right (by norm_num) hg)⟩
 
 private lemma univariate_coefficient_bound_mono {σ : Type} {q : Polynomial (MvPolynomial σ ℤ)} {g g' : ℕ}
     (h : UnivariateCoefficientBound g q) (hg : g ≤ g') : UnivariateCoefficientBound g' q :=
-  ⟨h.1.trans hg, fun k => bounded_mono11 (h.2 k) hg⟩
+  ⟨h.1.trans hg, fun k => bounded_mono (h.2 k) hg⟩
 
 private lemma presentation_bound_mono {γ ι ζ φ : Type} {𝒜 : MonicEquationData γ ι ζ φ} {g g' : ℕ} (h :
     EffectiveChain.complexityBounded g 𝒜)
     (hg : g ≤ g') : EffectiveChain.complexityBounded g' 𝒜 :=
-  ⟨bounded_mono11 h.1 hg, univariate_coefficient_bound_mono h.2.1 hg, fun f i => univariate_coefficient_bound_mono (h.2.2.1 f i) hg,
+  ⟨bounded_mono h.1 hg, univariate_coefficient_bound_mono h.2.1 hg, fun f i => univariate_coefficient_bound_mono (h.2.2.1 f i) hg,
     fun f => univariate_coefficient_bound_mono (h.2.2.2 f) hg⟩
 
 private lemma nested_growth_le_ninth_iterate {a : ℕ} {G : ℕ → ℕ} (hG : AdmissibleGrowth a G) (g : ℕ) :
@@ -72,7 +73,7 @@ theorem cover_of_degree_one_and_descent : degreeOneToGeneralHeight := by
   have hb₁ : E + k' ≤ G (3 * g) := hDescAux.trans (hGrowth.1.1 (by omega))
   obtain ⟨τ, hSumBound, hτ⟩ := hsum 𝒜.W.natDegree E
   obtain ⟨ℬ, hℬs, hℬ⟩ := hbase γ σ ν ζ φ 𝒜 g (2 * g + G (g + G (3 * g))) τ (by omega)
-    (presentation_bound_mono hsize (by omega)) (bounded_mono11 hSumBound (by
+    (presentation_bound_mono hsize (by omega)) (bounded_mono hSumBound (by
       have := hGrowth.1.1 (show 𝒜.W.natDegree + E ≤ g + G (3 * g) by omega); omega))
   have et' : ℬ.hasSimpleRootsOffDenominator I := fun S _ c x Θ _ _ _ => by simp [hℬ.trivial, evalAtRoot]
   have imp' : ∀ (p : ℕ) [Fact p.Prime], k' < p → ∀ c, vanishesOnIdeal I c → HasHomogeneousWittIdentity ℬ p n k' e
