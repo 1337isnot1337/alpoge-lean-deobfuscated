@@ -2,6 +2,7 @@
 Evaluates sections on projective charts, proves coordinate compatibility on overlaps and
 under Galois action, and identifies homogeneous polynomial nonvanishing loci as open
 subsets.
+Warning: `tripleForm` treats a homogeneous form of arbitrary degree `n`, not a triple form.
 -/
 
 import P.Heights.C.CanonicalHeightReductionStatements
@@ -75,26 +76,26 @@ theorem CanonicalHeights2.P.projective_chart_result_of_embedding (he : Canonical
     have := (coordinates_up_eq_algebra_map_comp c h).symm.trans ((congrArg (fun Z : GeometricPoint2 A => sectionValues (e := algebraMap K Q) c Z j) q).trans (coordinates_up_eq_algebra_map_comp c h'))
     exact c.inj _ _ P P' j h h' fun i => (algebraMap K Q).injective (congrFun this i)
   replace hy : ∀ P : GeometricPoint2 A, ∃ j, IsDefinedOn (A := A) (i := algebraMap K Q) P (c.U j) ∧ y P = sectionValues (e := algebraMap K Q) c P j := hy
-  choose j hNonzero40 hEq63 using hy
-  refine ⟨fun P z => one_ne_zero ((RepresentsEmbeddingCoordinates.one2 c (hNonzero40 P)).symm.trans (congrFun ((hEq63 P).symm.trans z) _)), fun P P' ⟨a, _, q⟩ => ?_, fun s P => ?_, fun P => ?_,
+  choose j hChartMem hCoordEq using hy
+  refine ⟨fun P z => one_ne_zero ((RepresentsEmbeddingCoordinates.one2 c (hChartMem P)).symm.trans (congrFun ((hCoordEq P).symm.trans z) _)), fun P P' ⟨a, _, q⟩ => ?_, fun s P => ?_, fun P => ?_,
     fun S hS P n p h => ?_⟩
-  · exact inj c (hNonzero40 P) (hNonzero40 P') ((hEq63 P).symm.trans (q.trans (congrArg (a • ·) (hEq63 P'))))
-  · obtain ⟨a, a0, q⟩ := admissible_of_choice c ((mem_galois_smul_iff s P _).2 (hNonzero40 P)) (hNonzero40 (s • P))
-    exact ⟨a, a0, (hEq63 _).trans (q.trans (congrArg (a • ·) ((chart_coordinates_galois_smul c s (hNonzero40 P)).trans (congrArg (s.1 ∘ ·) (hEq63 P).symm))))⟩
-  · have h := (mem_up_iff2 P _).1 (hNonzero40 (up A P))
-    have e1 : y (up A P) = algebraMap K Q ∘ sectionValues c P (j (up A P)) := (hEq63 _).trans (coordinates_up_eq_algebra_map_comp c h)
+  · exact inj c (hChartMem P) (hChartMem P') ((hCoordEq P).symm.trans (q.trans (congrArg (a • ·) (hCoordEq P'))))
+  · obtain ⟨a, a0, q⟩ := admissible_of_choice c ((mem_galois_smul_iff s P _).2 (hChartMem P)) (hChartMem (s • P))
+    exact ⟨a, a0, (hCoordEq _).trans (q.trans (congrArg (a • ·) ((chart_coordinates_galois_smul c s (hChartMem P)).trans (congrArg (s.1 ∘ ·) (hCoordEq P).symm))))⟩
+  · have h := (mem_up_iff2 P _).1 (hChartMem (up A P))
+    have e1 : y (up A P) = algebraMap K Q ∘ sectionValues c P (j (up A P)) := (hCoordEq _).trans (coordinates_up_eq_algebra_map_comp c h)
     have e2 := sup2 (sectionValues c P) (j (up A P)) fun i => (em (IsDefinedOn P (c.U i))).elim (fun u => .inr (admissible_of_choice c h u))
       fun u => .inl (funext fun k => section_value_eq_zero_of_not_mem (Additive.toMul P).left u (c.s i k))
     rw [e1, he, ← e2]
     unfold ImportedEmbedding.logHeight3 sectionValues
     first | rfl | congr!
   · refine rounding_balance_identity (K := K) p _ fun φ => by_contra fun z => ?_
-    rw [hEq63] at z
+    rw [hCoordEq] at z
     obtain ⟨O, l, hO⟩ := tripleForm c (j P) fun w => φ (p w)
-    obtain ⟨a, haMem, haRel⟩ := hS O (nonempty_of_top_le_preimage P.exists_morphism_of_point_map ((hO Q (algebraMap K Q) P (hNonzero40 P)).1 z))
-    have hMono : IsDefinedOn a (c.U (j P)) := mono (Additive.toMul a).left l haRel
-    obtain ⟨t, t0, q⟩ := admissible_of_choice c ((mem_up_iff2 a _).2 hMono) (hNonzero40 (up A a))
-    have e1 : y (up A a) = t • (algebraMap K Q ∘ sectionValues c a (j P)) := (hEq63 _).trans (q.trans (congrArg (t • ·) (coordinates_up_eq_algebra_map_comp c hMono)))
-    have := h _ ⟨a, haMem, rfl⟩
+    obtain ⟨a, hMemS, hMemOpen⟩ := hS O (nonempty_of_top_le_preimage P.exists_morphism_of_point_map ((hO Q (algebraMap K Q) P (hChartMem P)).1 z))
+    have hChartMemA : IsDefinedOn a (c.U (j P)) := mono (Additive.toMul a).left l hMemOpen
+    obtain ⟨t, t0, q⟩ := admissible_of_choice c ((mem_up_iff2 a _).2 hChartMemA) (hChartMem (up A a))
+    have e1 : y (up A a) = t • (algebraMap K Q ∘ sectionValues c a (j P)) := (hCoordEq _).trans (q.trans (congrArg (t • ·) (coordinates_up_eq_algebra_map_comp c hChartMemA)))
+    have := h _ ⟨a, hMemS, rfl⟩
     rw [e1] at this
-    exact (hO K (RingHom.id K) a hMono).2 haRel (coordinateSubmodule p t0 this φ)
+    exact (hO K (RingHom.id K) a hChartMemA).2 hMemOpen (coordinateSubmodule p t0 this φ)
