@@ -1156,6 +1156,42 @@ For group slots, $i\le r^2$ and $t_0-2\le K+e$ bound the
 exponent by $r^2(K+e)\le k$, using the parameter budget
 $(r^2+1)(K+e)\le k$.
 
+#### Selecting a prime and contradicting nonvanishing
+
+The [excluded-product bound](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L312-L325)
+(`P.M64804 307–320`) takes $D\ne0$ from the uniform auxiliary
+hypothesis. Its height is at most $k(1+\log L)\le T$, by the
+original cutoff. The three factors $x,y,m$ each have height at
+most $J/4$. Subadditivity under multiplication gives
+$\operatorname{ht}(xymD)\le 3J/4+T\le kJ$, since $T\le J$ and
+$k\ge2$.
+
+In the [prime-selection call](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L372-L402)
+(`P.M64804 367–397`), Lean uses `polynomial_bound_factor_relations`
+with $Q\log L\le J$ and `eval_factor_relation_eq_zero` at $z$.
+For each of the two layers, the constraints are variables or $1$,
+so `polynomial_bound_factor_constraints` supplies their degree
+and coefficient bounds. The exponents are bounded by $k$; the
+evaluations are positive and pairwise coprime by
+`factor_constraint_eval_pos` and `factor_constraint_evals_coprime`.
+Together with the quarter-height and margin estimates, these
+are the hypotheses for `hC`. It returns a prime $p>k$ not dividing
+$xymD$, and `hpSpec` says that every member of the specified
+`null` space evaluates to zero at the integer Witt point of $z$.
+
+The [auxiliary specialization](../Edition/P/Roth/T/TruncatedCountAssembly.lean#L403-L431)
+(`P.M64804 398–426`) needs stronger estimates on the first three
+coordinates than $\tau(l)\le1/4$. Since $\log(d+2)\le w=sT$,
+division by $J$ gives $\tau_x,\tau_y\le(1+s)\lambda$.
+For the value coordinate, $\tau_m=M/J=(M/T)\lambda$ with
+$0\le M/T\le d(1+s)$. At the selected $p$, the
+[`uniformFactorAuxBound` specification](../Edition/P/Roth/T/TruncatedCountingAuxiliaryFramework.lean#L76-L92)
+(`w921077`, `P.M77217 70–86`) then produces $P$ in the
+same `null` space with nonzero evaluation. In the last line,
+`hpSpec P hP` gives zero evaluation and `hPSpec` rejects it,
+discharging the assumed counterexample to the strict truncated
+count bound.
+
 ## Where the explicit constant enters
 
 The working cutoff is defined in `P.M77217 14–17`. `P.M59793 39–49`
