@@ -1,7 +1,8 @@
 /- Reading edition
 Shows that if the dominant-modulus part of an algebraic exponential sum is ever negative,
-then every window of explicit length contains an index where it is quantitatively
-negative.
+and the bases and coefficients have scalar height at most a given bound, then every window
+of explicit length contains an index where it is quantitatively negative.
+Warning: the `logHeight_` lemmas are facts about `scalarHeight`. `hIdentity16` carries two meanings.
 -/
 
 import P.Roth.P.PositivityReductionAssembly
@@ -195,7 +196,7 @@ private theorem torusSum_conj_extension {K : Type} [Field K] (σ : K →+* ℂ) 
   simp [h1, s.2]
 
 private theorem window_index_upper_bound {N₀ L Lt q ρ ε W a r : ℕ} (hdm : 2 * L * a + r = N₀)
-    (hScaledLe19 : 2 * L * (q + 1) ≤ 2 * L * (a + 1 + W)) (hMulLe81 : L * (W + 1) ≤ Lt * (W + 1))
+    (hScaledLe : 2 * L * (q + 1) ≤ 2 * L * (a + 1 + W)) (hMulLe : L * (W + 1) ≤ Lt * (W + 1))
     (hLtLower : 1 ≤ Lt) (hρ : ρ + 1 ≤ L) (hε : ε ≤ 1) :
     2 * (L * q + ρ) + ε < N₀ + 2 * Lt * (W + 2) := by
   nlinarith
@@ -211,28 +212,28 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
     ∃ m, N₀ ≤ m ∧ m < N₀ + negativeWindowLength n (Module.finrank ℚ K) h ∧
       (modulusLayerSum (fun s => σ (e s)) (fun s => σ (α s)) R m).re ≤
         -(R ^ m) / negativeDepthDenominator n (Module.finrank ℚ K) h := by
-  have hAuxFact : TorsionOrderBoundSpec := exists_bounded_torsion_exponent
+  have hTorsionBoundSpec : TorsionOrderBoundSpec := exists_bounded_torsion_exponent
   have hRelBasis : MultiplicativeRelationBasisSpec :=
     small_torsion_relations_generate small_height_root_of_unity twice_degree_height_eq_abs_log_sum scalar_height_basic_facts
-  have hAuxSpec : BoundedTorusParametrization := exists_torus_multiplicative_param
-  have hAux2 : QuantitativeTorusApproximation := quantitative_torus_approximation
+  have hTorusParam : BoundedTorusParametrization := exists_torus_multiplicative_param
+  have hTorusApprox : QuantitativeTorusApproximation := quantitative_torus_approximation
   have hMin : TorusLaurentNegativityGapSpec := torus_exponential_sum_assembly exists_torus_minimizer_critical_eq exists_bounded_laurent_mul_matrix
     leading_coeff_vanishes_of_unbounded_roots charPoly_height_bound_holds root_norm_lower_bound_of_height scalar_height_basic_facts
-  have hFact : BasicScalarHeightBounds := scalar_height_basic_facts
+  have hScalarHeightBounds : BasicScalarHeightBounds := scalar_height_basic_facts
   classical
-  obtain ⟨L, hLLower, hLLeLt2, hLSpec⟩ := hAuxFact K
+  obtain ⟨L, hLLower, hLLeLtNat, hLSpec⟩ := hTorsionBoundSpec K
   set Lt := torsionBound2 (Module.finrank ℚ K) with hLtDef
   set heightScale := 2 * h * Lt with hRelDef
   set Hc := 2 * h + 2 * h * Lt + 2 with hHcDef
   set D₀ := factorialPowBound n (boxSizeBound n (Module.finrank ℚ K) heightScale) with hDZeroDef
   set δ := nonvanishingDepth (Module.finrank ℚ K) n (2 * n) D₀ Hc with hDeltaDef
   set k := 4 * n * 3 ^ (Module.finrank ℚ K * Hc) * δ + 1 with hkDef2
-  set κ := 3 ^ (Module.finrank ℚ K * (n * gridScale2 n k * heightScale + 1)) with hKappaDef2
+  set κ := 3 ^ (Module.finrank ℚ K * (n * gridScale2 n k * heightScale + 1)) with hKappaDef
   have hSigmaNe : ∀ s, σ (α s) ≠ 0 := fun s => (map_ne_zero σ).2 (hα0 s)
   have hTauNe : ∀ s, τ (α s) ≠ 0 := fun s => (map_ne_zero τ).2 (hα0 s)
-  have hHeightTau : ∀ x : K, scalarHeight (τ x) = scalarHeight x := (hFact K).2.2.2.2.1 τ
-  have hHeightNonneg : ∀ x : K, 0 ≤ scalarHeight x := (hFact K).2.2.1
-  have hLLeLt : (L : ℝ) ≤ Lt := by exact_mod_cast hLLeLt2
+  have hHeightTau : ∀ x : K, scalarHeight (τ x) = scalarHeight x := (hScalarHeightBounds K).2.2.2.2.1 τ
+  have hHeightNonneg : ∀ x : K, 0 ≤ scalarHeight x := (hScalarHeightBounds K).2.2.1
+  have hLLeLt : (L : ℝ) ≤ Lt := by exact_mod_cast hLLeLtNat
   have hhNonneg : (0 : ℝ) ≤ h := Nat.cast_nonneg _
   obtain ⟨μ, hμ⟩ : ∃ μ : Fin n → K, μ = fun s => α s * (τ (α s))⁻¹ := ⟨_, rfl⟩
   obtain ⟨ν, hν⟩ : ∃ ν : Fin n → K, ν = fun s => μ s ^ L := ⟨_, rfl⟩
@@ -285,7 +286,7 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
         ⟨L * M, Nat.mul_pos hLLower hM, by rw [pow_mul, ← hProdPow, hMSpec]⟩
       rw [hmono, hProdPow, hTorsion, map_one]
   obtain ⟨reducedDim, B, y, hsn, hy, hBasisData, hRelations, hExpand⟩ :=
-    hAuxSpec n (fun j => σ (ν j)) hTorus r (boxSizeBound n (Module.finrank ℚ K) heightScale) b hbBound hiff
+    hTorusParam n (fun j => σ (ν j)) hTorus r (boxSizeBound n (Module.finrank ℚ K) heightScale) b hbBound hiff
   obtain ⟨E, hE⟩ : ∃ E : Fin n → Fin n → ℤ,
       E = fun j (i : Fin n) => if hi : (i : ℕ) < reducedDim then B j ⟨i, hi⟩ else 0 := ⟨_, rfl⟩
   have hEvalCast : ∀ (x : Fin n → ℂ) j, monomialEval x (E j) =
@@ -300,9 +301,9 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
     by_cases hi : (i : ℕ) < reducedDim
     · simp only [hi, dite_true]; exact hy _
     · simp [hi]
-  have hSigmaNu2 : ∀ j, σ (ν j) = monomialEval y' (E j) := fun j => by
+  have hSigmaNu : ∀ j, σ (ν j) = monomialEval y' (E j) := fun j => by
     rw [hEvalCast, hRestrict]; exact hRelations j
-  have hExpBound2 : ∀ j i, |E j i| ≤ (D₀ : ℤ) := fun j i => by
+  have hEBound : ∀ j i, |E j i| ≤ (D₀ : ℤ) := fun j i => by
     rw [hE]; dsimp only
     split_ifs
     · exact hBasisData _ _
@@ -361,8 +362,8 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
         mul_le_mul_of_nonneg_right hEpsLe hIdentity16,
         mul_le_mul_of_nonneg_right (hRhoLeL.trans hLLeLt) (by positivity : (0 : ℝ) ≤ 2 * h)]
     · rw [logHeight_zero2]; positivity
-  have hCoeffNorm2 : ∀ s, ‖σ (c s)‖ ≤ (3 : ℝ) ^ (Module.finrank ℚ K * Hc) := fun s => by
-    refine ((hFact K).2.2.2.2.2 σ (c s)).trans ?_
+  have hCoeffNorm : ∀ s, ‖σ (c s)‖ ≤ (3 : ℝ) ^ (Module.finrank ℚ K * Hc) := fun s => by
+    refine ((hScalarHeightBounds K).2.2.2.2.2 σ (c s)).trans ?_
     refine (Real.exp_le_exp.2 ?_).trans (exp_nat_le_three_pow (Module.finrank ℚ K * Hc))
     have hDegNonneg : (0 : ℝ) ≤ Module.finrank ℚ K := Nat.cast_nonneg _
     push_cast
@@ -383,8 +384,8 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
     intro i j
     rw [hee]; dsimp only
     split_ifs
-    · exact hExpBound2 _ _
-    · rw [Pi.neg_apply, abs_neg]; exact hExpBound2 _ _
+    · exact hEBound _ _
+    · rw [Pi.neg_apply, abs_neg]; exact hEBound _ _
   have hHeightCc : ∀ i, scalarHeight (cc i) ≤ (Hc : ℝ) := by
     intro i
     rw [hcc]; dsimp only
@@ -394,7 +395,7 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
   have hReSum : ∀ q : ℕ, ∑ s, (σ (c s) * monomialEval (fun i => y' i ^ q) (E s)).re =
       (∑ s, σ (c s) * σ (ν s) ^ q).re := fun q => by
     rw [Complex.re_sum]
-    exact Finset.sum_congr rfl fun s _ => by rw [torusMonomial_pow_coords, ← hSigmaNu2]
+    exact Finset.sum_congr rfl fun s _ => by rw [torusMonomial_pow_coords, ← hSigmaNu]
   rcases hMin K σ n (2 * n) D₀ Hc cc expVecs hExpBound hHeightCc
       (fun x hx => by rw [hEvalTorus x hx, Complex.ofReal_im]) with hpos | ⟨xs, hxs, hXsSpec⟩
   · exfalso
@@ -419,7 +420,7 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
     rw [hmono] at hNonzero ⊢
     have hw1 : ∏ j, ν j ^ c' j ≠ 1 := fun h1 => hNonzero (by rw [h1, map_one])
     have hProdHeight : scalarHeight (∏ j, ν j ^ c' j) ≤ ((n * gridScale2 n k * heightScale : ℕ) : ℝ) := by
-      refine ((hFact K).2.1 (Fin n) Finset.univ (fun j => ν j ^ c' j)).trans ?_
+      refine ((hScalarHeightBounds K).2.1 (Fin n) Finset.univ (fun j => ν j ^ c' j)).trans ?_
       calc ∑ j, scalarHeight (ν j ^ c' j)
           ≤ ∑ _j : Fin n, ((gridScale2 n k : ℝ) * (heightScale : ℝ)) := by
             refine Finset.sum_le_sum fun j _ => ?_
@@ -430,12 +431,12 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
             push_cast; ring
     have h2 := liouville_norm_sub_one_lower σ _ hw1 _ hProdHeight
-    rw [hKappaDef2]
+    rw [hKappaDef]
     push_cast
     exact h2
   have hkPos : 0 < k := by rw [hkDef2]; exact Nat.succ_pos _
-  have hKappaPos : 0 < κ := by rw [hKappaDef2]; positivity
-  obtain ⟨q, hqLower, hqUpper, hqz⟩ := hAux2 n (fun j => σ (ν j)) (fun j => monomialEval xs (E j))
+  have hKappaPos : 0 < κ := by rw [hKappaDef]; positivity
+  obtain ⟨q, hqLower, hqUpper, hqz⟩ := hTorusApprox n (fun j => σ (ν j)) (fun j => monomialEval xs (E j))
     hTorus hz hRelImp k κ hkPos hKappaPos hBoundedImp (N₀ / (2 * L) + 1)
   have hApproxNorm : ‖(∑ s, σ (c s) * σ (ν s) ^ q) - ∑ s, σ (c s) * monomialEval xs (E s)‖ ≤
       n * (3 : ℝ) ^ (Module.finrank ℚ K * Hc) * (1 / k) := by
@@ -445,7 +446,7 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
         ≤ ∑ _s : Fin n, (3 : ℝ) ^ (Module.finrank ℚ K * Hc) * (1 / k) := by
           refine Finset.sum_le_sum fun s _ => ?_
           rw [← mul_sub, norm_mul]
-          exact mul_le_mul (hCoeffNorm2 s) (hqz s).le (norm_nonneg _) (by positivity)
+          exact mul_le_mul (hCoeffNorm s) (hqz s).le (norm_nonneg _) (by positivity)
       _ = n * (3 : ℝ) ^ (Module.finrank ℚ K * Hc) * (1 / k) := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
   have hReLe := (Complex.re_le_norm _).trans hApproxNorm
@@ -482,7 +483,7 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
     simp at h1
   have hRLe : R ≤ (3 : ℝ) ^ (Module.finrank ℚ K * h) := by
     rw [← hs₀]
-    refine ((hFact K).2.2.2.2.2 σ (α s₀)).trans ?_
+    refine ((hScalarHeightBounds K).2.2.2.2.2 σ (α s₀)).trans ?_
     refine (Real.exp_le_exp.2 ?_).trans (exp_nat_le_three_pow (Module.finrank ℚ K * h))
     push_cast
     exact mul_le_mul_of_nonneg_left (hAlphaHeightLe s₀) (Nat.cast_nonneg _)
@@ -499,20 +500,20 @@ theorem exists_negative_in_window {K : Type} [Field K] [NumberField K] (σ : K �
       4 * δ * (3 : ℝ) ^ (Module.finrank ℚ K * h) := by
     rw [hConstEq]; push_cast; ring
   have hW : negativeWindowLength n (Module.finrank ℚ K) h = 2 * Lt * (pigeonholeBound n k κ + 2) := by
-    rw [hKappaDef2, hkDef2, hDeltaDef, hDZeroDef, hHcDef, hRelDef, hLtDef]
+    rw [hKappaDef, hkDef2, hDeltaDef, hDZeroDef, hHcDef, hRelDef, hLtDef]
     simp only [negativeWindowLength]
   have hP : 0 < 2 * L := by omega
   have hdm := Nat.div_add_mod N₀ (2 * L)
   have hModLt := Nat.mod_lt N₀ hP
   have hm1 := Nat.mul_le_mul_left (2 * L) hqLower
   have hqSucc : q + 1 ≤ N₀ / (2 * L) + 1 + pigeonholeBound n k κ := hqUpper
-  have hScaledLe19 := Nat.mul_le_mul_left (2 * L) hqSucc
-  have hMulLe81 := Nat.mul_le_mul_right (pigeonholeBound n k κ + 1) hLLeLt2
-  have hLtLower : 1 ≤ Lt := le_trans hLLower hLLeLt2
+  have hScaledLe := Nat.mul_le_mul_left (2 * L) hqSucc
+  have hMulLe := Nat.mul_le_mul_right (pigeonholeBound n k κ + 1) hLLeLtNat
+  have hLtLower : 1 ≤ Lt := le_trans hLLower hLLeLtNat
   refine ⟨2 * (L * q + ρ) + ε, ?_, ?_, ?_⟩
   · exact window_index_lower_bound hdm hModLt hm1
   · rw [hW]
-    exact window_index_upper_bound hdm hScaledLe19 hMulLe81 hLtLower hρ (Nat.lt_succ_iff.1 hε)
+    exact window_index_upper_bound hdm hScaledLe hMulLe hLtLower hρ (Nat.lt_succ_iff.1 hε)
   · have hPowPos : 0 < (R ^ 2) ^ (L * q + ρ) := pow_pos hRSqPos _
     have hb := mul_le_mul_of_nonneg_left hRPowLe
       (mul_nonneg hPowPos.le (mul_pos (by norm_num : (0 : ℝ) < 4) hDeltaPos).le)
