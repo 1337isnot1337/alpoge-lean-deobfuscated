@@ -514,7 +514,7 @@ It compares $\varphi$ with its conjugate embedding using `ComplexEmbedding.exist
 The two embeddings agree on $\mathbb Q$, so the comparison supplies a Galois element carrying one to the other.
 Its inverse is the required $\tau$.
 Applying the conjugation property twice returns each element of $M$ to itself, which gives $\tau^2=1$ by extensionality.
-`P.M98843 56–62` constructs entire $\Xi_i$ satisfying
+[`P.M98843 56–62`](../Edition/P/Zeta/C/CompletedInducedFunction.lean#L62-L68) constructs entire $\Xi_i$ satisfying
 $\Xi_i(s)=s^{e_i}\Gamma_{\mathbb R}(s)^{a_i}\Gamma_{\mathbb R}(s+1)^{b_i}F_i(s)$ for $\Re s>0$.
 
 The completed factor comes from `w112399`
@@ -543,13 +543,13 @@ In the nontrivial case $c$ is not principal, and the values of $\xi$ at $0$ and 
 The inputs `hH` and `hR` are hypotheses here. Their own proofs are not traced in this passage.
 
 Why can the proof use $\Xi_i(z)\ne0$ when $\Re z\ne1/2$?
-`P.M73415 18–49` groups all powers of $\psi_i$.
+[`P.M73415 18–49`](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L30-L61) groups all powers of $\psi_i$.
 The sum of the corresponding induced characters is induced from the trivial character on the kernel.
 The product of their completed functions, with a discriminant factor, matches a completed Dedekind zeta function.
-`P.M73415 92–130` extends the identity by analyticity and extracts the desired factor from a nonzero product.
+[`P.M73415 92–130`](../Edition/P/Zeta/C/CompletedInducedZerosOnLine.lean#L104-L142) extends the identity by analyticity and extracts the desired factor from a nonzero product.
 This step uses the completion and right half-plane nonvanishing inputs discussed in the [ERH guide](ERH.md#the-two-inputs-have-different-jobs).
 
-`w074658` (`P.M02924 88–98`) converts this into exact orders for $F_i$.
+`w074658` ([`P.M02924 88–98`](../Edition/P/Zeta/R/ReciprocalGammaZeroOrders.lean#L93-L103)) converts this into exact orders for $F_i$.
 Put $A=\sum_i n_i a_i$ and $B=\sum_i n_i b_i$.
 
 | Point off the critical line | $N(z)$ |
@@ -559,9 +559,9 @@ Put $A=\sum_i n_i a_i$ and $B=\sum_i n_i b_i$.
 | Negative odd integer | $B$ |
 | Any other such point | $0$ |
 
-The correction at zero comes from $s^{e_i}$. `P.M29129 127–133` establishes $B\ge0$ and $A\ge m$ using character positivity.
+The correction at zero comes from $s^{e_i}$. [`P.M29129 127–133`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L139-L145) establishes $B\ge0$ and $A\ge m$ using character positivity.
 Concretely, $A$ and $B$ are the multiplicities of the $+1$ and $-1$ eigenspaces for $\tau$ on the induced representation, and every globally invariant vector lies in the first.
-`P.M29129 148–177` carries out the sign calculation.
+[`P.M29129 148–177`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L160-L189) carries out the sign calculation.
 
 ### Proof trace: orders off the critical line
 
@@ -613,7 +613,7 @@ cast/`omega` arithmetic gives the formula ([order additivity](../Edition/P/Zeta/
 `P.M02924 115–146`). In particular, at $z=0$ (the even case $n=0$) the order is $a-e$. At a negative even integer
 the order is $a$, and at a negative odd integer it is $b$. At every other point with $\Xi(z)\ne0$ it is $0$.
 
-**3. The signs $B\ge0$, $A\ge m$, and $N(z)\ge0$ (`P.M29129 123–177`).** This is a calculation inside the proof of `w991658`,
+**3. The signs $B\ge0$, $A\ge m$, and $N(z)\ge0$ ([`P.M29129 123–177`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L135-L189)).** This is a calculation inside the proof of `w991658`,
 not a standalone theorem. Averaging $\chi$ against the trivial character gives $\sum_i n_ie_i=m$, where
 $e_i=\mathtt{w684373}(\psi_i)$ ([the average](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L135-L138),
 `P.M29129 123–126`), using `w210161`, proved earlier in the same module
@@ -645,7 +645,7 @@ $\chi(1)-\chi(\tau)$ and $\chi(1)+\chi(\tau)-(2/|G|)\sum_g\chi(g)$.
 Taking the real parts and halving gives the two stated inequalities
 ([the two pairings](../Edition/P/Zeta/P/PositiveTypeTestFunctions.lean#L84-L103),
 `P.M14354 78–97`). The hypothesis $\tau^2=1$ is not used in this proof. Since
-$m=|G|^{-1}\sum_g\chi(g)$, the cast lemma `w113187` (`P.M29129 24–29`) turns them into the integer inequalities $B:=\sum
+$m=|G|^{-1}\sum_g\chi(g)$, the cast lemma `w113187` ([`P.M29129 24–29`](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L36-L41)) turns them into the integer inequalities $B:=\sum
 n_ib_i\ge0$ and $A-m:=\sum n_ia_i-m\ge0$ ([the sign bounds](../Edition/P/Zeta/I/InducedCharacterCombinations.lean#L139-L145),
 `P.M29129 127–133`). Off the line, applying step 2 to each $F_i$ and collecting by indicators gives
 $N(z)=I_{\mathrm{even}}(z)A+I_{\mathrm{odd}}(z)B-I_0(z)m$ ([indicator
