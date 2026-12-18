@@ -41,17 +41,17 @@ $$
 
 ### How the proof gets four bounds from two estimates
 
-Read `P.M09252 6` backwards through `P.M92107 32–37`, `P.M04449 10–15` and `P.M78609 147–168`. The last module combines the inputs for a degree difference and a bound on weighted nodes. The internal degree $H_m$ is an infimum over bounds valid after base change (`P.M25365 11–14`). The internal node estimate tests finite prime sets and local weights after every base change (`P.M29161 15–27`). The four outputs at $\varepsilon=1/(n+1)$ appear in `P.M02858 9–20`.
+Read [`P.M09252 6`](../Edition/P/SurfaceInequalities/E/EffectiveBmyCurveEstimates.lean#L11) backwards through [`P.M92107 32–37`](../Edition/P/Vojta/E/EffectiveBoundsFromShafarevichInputs.lean#L37-L42), [`P.M04449 10–15`](../Edition/P/Vojta/P/PrimaryInputsAndAuxiliaryBounds.lean#L16-L21) and [`P.M78609 147–168`](../Edition/P/Vojta/I/IngredientBundleAndMainExplicitBounds.lean#L153-L174). The last module combines the inputs for a degree difference and a bound on weighted nodes. The internal degree $H_m$ is an infimum over bounds valid after base change ([`P.M25365 11–14`](../Edition/P/SurfaceInequalities/B/BaseChangeDegreeAndLocalErrorBounds.lean#L17-L20)). The internal node estimate tests finite prime sets and local weights after every base change ([`P.M29161 15–27`](../Edition/P/SurfaceInequalities/A/AmpleSingularMassVariants.lean#L21-L33)). The four outputs at $\varepsilon=1/(n+1)$ appear in [`P.M02858 9–20`](../Edition/P/SurfaceInequalities/E/EffectiveCurveDegreeAndLocalBounds.lean#L14-L25).
 
 The useful arithmetic is in `P.M56789 26–49, 63–127`.
 
 - To bound $H_2-H_1$ with tolerance $\eta$, first use the degree input at power two and tolerance $\eta/2$. At each prime in $S$, approximate the infimum defining the correction from above within $\eta/2$. The two losses add to $\eta$. This avoids assuming that a minimizing model exists.
 - Apply that result and the weighted-node estimate with $\eta=\varepsilon/6$. The second estimate bounds weighted nodes in terms of $c(H_2-H_1)$ plus an error involving $\eta(\Delta+\sum_S N_\ell)$. Since $c\le5$ and $c(2g-2)=4g+2$, the combined tolerance fits inside $\varepsilon$. The two additive errors $A_1,A_2$ are covered by $5|A_1|+|A_2|$.
-- For the coarser bounds use $\tau_\ell\le b_\ell\le 2g-2$ and $b_\ell\ge1$ on $S$. In particular $\tau_\ell+\varepsilon\le(1+\varepsilon)b_\ell$. The proof explicitly handles the infinite count in `P.M56789 51–61`.
+- For the coarser bounds use $\tau_\ell\le b_\ell\le 2g-2$ and $b_\ell\ge1$ on $S$. In particular $\tau_\ell+\varepsilon\le(1+\varepsilon)b_\ell$. The proof explicitly handles the infinite count in [`P.M56789 51–61`](../Edition/P/SurfaceInequalities/C/ComputableDegreeAndLocalNormBounds.lean#L57-L67).
 
-At `P.M56789 18–24, 211–215` a computable natural majorant evaluated at $g+(d+n)$ bounds the error for the chosen reciprocal tolerance. `P.M29900 43–60` then uses nonnegative discriminant and prime logs to extend it to all permitted $\varepsilon$.
+At `P.M56789 18–24, 211–215` a computable natural majorant evaluated at $g+(d+n)$ bounds the error for the chosen reciprocal tolerance. [`P.M29900 43–60`](../Edition/P/Vojta/C/ComputableCurveModelBounds.lean#L49-L66) then uses nonnegative discriminant and prime logs to extend it to all permitted $\varepsilon$.
 
-There is still a change of normalization. `P.M45712 9–11, 21–38` and `P.M59426 32–48` identify the local invariants and apply the node estimate to the given stable model. For a frame of rank $n_m$ the degree comparison gives
+There is still a change of normalization. `P.M45712 9–11, 21–38` and [`P.M59426 32–48`](../Edition/P/SurfaceInequalities/F/FinalHeightBoundDerivation.lean#L38-L54) identify the local invariants and apply the node estimate to the given stable model. For a frame of rank $n_m$ the degree comparison gives
 
 $$
 H_m=\frac{D_m(2)}{[E:F]}+[F:\mathbb Q]\frac{n_m m}{2}\log 2.
@@ -61,9 +61,9 @@ Thus $H_2-H_1\ge\kappa$ by the rank formulas below. This direction suffices for 
 
 ### The two transfers in `w266525`
 
-The [transfer theorem `w266525`](../Edition/P/SurfaceInequalities/F/FinalHeightBoundDerivation.lean#L38-L54) (`P.M59426 32–48`) proves `w019237` (`P.M45712 38`). Assume the finiteness input `w002254`, $g\ge2$ and the four internal bounds `w901236 g d ε A` (`P.M45712 30–36`). Then the [public conclusion `w117800 g d ε A`](../Edition/P/SurfaceInequalities/A/ArithmeticHeightBoundStatements.lean#L29-L37) (`P.M44278 22–30`) holds with the **same** constant $A$. The theorem has four inputs: the degree formula `w506314`, the rank equality `w906366`, the local identities `w990102` and the node-sum bound `w267189`.
+The [transfer theorem `w266525`](../Edition/P/SurfaceInequalities/F/FinalHeightBoundDerivation.lean#L38-L54) (`P.M59426 32–48`) proves `w019237` ([`P.M45712 38`](../Edition/P/SurfaceInequalities/C/CurveHeightTheoryStatements.lean#L44)). Assume the finiteness input `w002254`, $g\ge2$ and the four internal bounds `w901236 g d ε A` ([`P.M45712 30–36`](../Edition/P/SurfaceInequalities/C/CurveHeightTheoryStatements.lean#L36-L42)). Then the [public conclusion `w117800 g d ε A`](../Edition/P/SurfaceInequalities/A/ArithmeticHeightBoundStatements.lean#L29-L37) (`P.M44278 22–30`) holds with the **same** constant $A$. The theorem has four inputs: the degree formula `w506314`, the rank equality `w906366`, the local identities `w990102` and the node-sum bound `w267189`.
 
-**Degree side.** Let $\xi_1,\xi_2$ be the frames at powers $1$ and $2$, of lengths $n_1,n_2$. The field `rank` of the frame predicate `w012146` sets $n_m$ equal to the $\mathcal O_E$-rank of the integral lattice `v019152` at power $m$ (`P.M50522 47`). Lines 44–45 apply `w506314` (`P.M45712 9–11`) at $(m,n,a)=(2,n_2,2)$ and $(1,n_1,2)$:
+**Degree side.** Let $\xi_1,\xi_2$ be the frames at powers $1$ and $2$, of lengths $n_1,n_2$. The field `rank` of the frame predicate `w012146` sets $n_m$ equal to the $\mathcal O_E$-rank of the integral lattice `v019152` at power $m$ ([`P.M50522 47`](../Edition/P/SurfaceInequalities/P/PluricanonicalModelsAndNodes.lean#L53)). Lines 44–45 apply `w506314` (`P.M45712 9–11`) at $(m,n,a)=(2,n_2,2)$ and $(1,n_1,2)$:
 
 $$
 H_2=\frac{D_2(2)}{[E:F]}+[F:\mathbb Q]\,\frac{2n_2}{2}\log2,\qquad
@@ -76,9 +76,9 @@ $$
 H_2-H_1=\kappa+[F:\mathbb Q]\Bigl(n_2-\frac{n_1}{2}\Bigr)\log2 .
 $$
 
-The proof uses only the sign of the correction. Line 37 replaces $n_1$ and $n_2$ by the lattice ranks and then by the values in `w906366` (`P.M44278 13–14`). This reduces $n_1\le n_2$ to the natural-number inequality $g\le(2\cdot2-1)(g-1)$, which `omega` closes from $g\ge2$. Lines 38–41 deduce $n_1\cdot1/2\le n_2\cdot2/2$ from $n_1\le n_2$ and $n_2\ge0$. Lines 42–43 multiply by $\log2\ge0$ and by $[F:\mathbb Q]\ge0$, and `linarith` gives $\kappa\le H_2-H_1$ at line 46. By the rank formulas the correction equals $[F:\mathbb Q]\,\frac{5g-6}{2}\log2>0$, but its value plays no role. Line 48 obtains the first and third conclusions by composing this inequality with the first and third conjuncts of `w901236`.
+The proof uses only the sign of the correction. Line 37 replaces $n_1$ and $n_2$ by the lattice ranks and then by the values in `w906366` ([`P.M44278 13–14`](../Edition/P/SurfaceInequalities/A/ArithmeticHeightBoundStatements.lean#L20-L21)). This reduces $n_1\le n_2$ to the natural-number inequality $g\le(2\cdot2-1)(g-1)$, which `omega` closes from $g\ge2$. Lines 38–41 deduce $n_1\cdot1/2\le n_2\cdot2/2$ from $n_1\le n_2$ and $n_2\ge0$. Lines 42–43 multiply by $\log2\ge0$ and by $[F:\mathbb Q]\ge0$, and `linarith` gives $\kappa\le H_2-H_1$ at line 46. By the rank formulas the correction equals $[F:\mathbb Q]\,\frac{5g-6}{2}\log2>0$, but its value plays no role. Line 48 obtains the first and third conclusions by composing this inequality with the first and third conjuncts of `w901236`.
 
-**Local invariants.** Line 47 first rewrites the public invariants into the internal ones by `w990102` (`P.M45712 21–22`). These are $\nu_\ell$, `v885041` $=$ `v259673`, and, for $g\ge2$, $\tau_\ell$, `v918804` $=$ `w514118`. The capped weight `w353121` is $b_\ell=(\min(2g-2,\,3\nu_\ell)).\mathrm{toNat}$, with the minimum taken in $\mathbb N_\infty$ (`P.M67448 13`). This agrees with the coefficient of the first bound after unfolding. The finiteness conjunct is the first part of `w002254` (`P.M67448 15–16`).
+**Local invariants.** Line 47 first rewrites the public invariants into the internal ones by `w990102` ([`P.M45712 21–22`](../Edition/P/SurfaceInequalities/C/CurveHeightTheoryStatements.lean#L27-L28)). These are $\nu_\ell$, `v885041` $=$ `v259673`, and, for $g\ge2$, $\tau_\ell$, `v918804` $=$ `w514118`. The capped weight `w353121` is $b_\ell=(\min(2g-2,\,3\nu_\ell)).\mathrm{toNat}$, with the minimum taken in $\mathbb N_\infty$ ([`P.M67448 13`](../Edition/P/SurfaceInequalities/L/LocalReductionWeightsAndDegreeBound.lean#L18)). This agrees with the coefficient of the first bound after unfolding. The finiteness conjunct is the first part of `w002254` ([`P.M67448 15–16`](../Edition/P/SurfaceInequalities/L/LocalReductionWeightsAndDegreeBound.lean#L20-L22)).
 
 **Node side.** For the second and fourth conclusions, `w901236` does not bound $\delta$ directly. It asserts `w581314 C h` for the two right-hand sides $h$. By [`w581314 C h`](../Edition/P/SurfaceInequalities/A/AmpleSingularMassVariants.lean#L30-L33) (`P.M29161 24–27`), for every base change $C'/E$, finite set $S$ of height-one primes of $\mathcal O_E$ and natural weights $n_{\mathfrak l}$ with the local mass condition `w630664` at each $\mathfrak l\in S$,
 
@@ -86,12 +86,12 @@ $$
 \sum_{\mathfrak l\in S}n_{\mathfrak l}\log\mathrm N\mathfrak l\le[E:F]\,h .
 $$
 
-The bound `w267189` (`P.M45712 27–28`) turns this into $\delta\le h$ for a stable model. It is proved by [`w830696 : w579108`](../Edition/P/SurfaceInequalities/F/FinalHeightBoundDerivation.lean#L13-L36) (`P.M59426 7–30`), with `w579108` $=$ `w815387 → w990102 → w524463 → w267189` (`P.M14448 147`).
+The bound `w267189` ([`P.M45712 27–28`](../Edition/P/SurfaceInequalities/C/CurveHeightTheoryStatements.lean#L33-L34)) turns this into $\delta\le h$ for a stable model. It is proved by [`w830696 : w579108`](../Edition/P/SurfaceInequalities/F/FinalHeightBoundDerivation.lean#L13-L36) (`P.M59426 7–30`), with `w579108` $=$ `w815387 → w990102 → w524463 → w267189` ([`P.M14448 147`](../Edition/P/SurfaceInequalities/D/DerivationChartsAndLatticeInputs.lean#L153)).
 
-1. The last conjunct of the node identities `w815387` makes the type of all nodes over all primes finite (`P.M50522 105`). Hence each fibre over a prime $\mathfrak P$ is finite, and so is the set $S$ of primes carrying a node (lines 9–15).
+1. The last conjunct of the node identities `w815387` makes the type of all nodes over all primes finite ([`P.M50522 105`](../Edition/P/SurfaceInequalities/P/PluricanonicalModelsAndNodes.lean#L111)). Hence each fibre over a prime $\mathfrak P$ is finite, and so is the set $S$ of primes carrying a node (lines 9–15).
 2. Lines 16–17 clear the denominator $[E:F]>0$ and unfold `w579827` to $\sum_{\mathfrak P}\sum_q m_q\log\mathrm N\mathfrak P$ (`P.M50522 123–124`). They restrict the sum to $S$, since a prime outside $S$ contributes an empty sum.
 3. Line 18 applies `w581314 C h` with $E$, $C'$, $p$, $S$ and $n_{\mathfrak P}=\sum_{q\text{ over }\mathfrak P}m_q$. Lines 19–20 distribute $\log\mathrm N\mathfrak P$ over this inner sum.
-4. It remains to verify `w630664` at each $\mathfrak l\in S$. At line 22 the fourth identity of `w990102` (`P.M45712 24–25`) reduces this to a stable model over the valuation subring `v349236 l` whose node thicknesses sum to at least $n_{\mathfrak l}$. The input `w524463` (`P.M82706 161–164`) supplies a stable model $g$ and an embedding $e$ of the nodes of $f$ over $\mathfrak l$ into the nodes of $g$ over the closed point, preserving thickness, `∀ q, (e q).1.2 = q.1.2` (line 21). Lines 23–30 reindex the sum along $e$ and bound it by the sum over all nodes of $g$.
+4. It remains to verify `w630664` at each $\mathfrak l\in S$. At line 22 the fourth identity of `w990102` ([`P.M45712 24–25`](../Edition/P/SurfaceInequalities/C/CurveHeightTheoryStatements.lean#L30-L31)) reduces this to a stable model over the valuation subring `v349236 l` whose node thicknesses sum to at least $n_{\mathfrak l}$. The input `w524463` ([`P.M82706 161–164`](../Edition/P/SurfaceInequalities/A/ArithmeticCurveInputPropositions.lean#L167-L170)) supplies a stable model $g$ and an embedding $e$ of the nodes of $f$ over $\mathfrak l$ into the nodes of $g$ over the closed point, preserving thickness, `∀ q, (e q).1.2 = q.1.2` (line 21). Lines 23–30 reindex the sum along $e$ and bound it by the sum over all nodes of $g$.
 
 Only the upper bound $\delta\le h$ is needed, so the embedding need not be surjective.
 
@@ -106,9 +106,9 @@ three results together, and `.2.1` picks out the degree identities.
 
 | Result | Projection of `w395860` | Proof for a shared input `k` | Project 02 source |
 | --- | --- | --- | --- |
-| Section identities | `.1` | `w430965 k` takes the field `(v761359 k).w430965` | `P.M65864 41` |
+| Section identities | `.1` | `w430965 k` takes the field `(v761359 k).w430965` | [`P.M65864 41`](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L47) |
 | Degree identities | `.2.1` | `w210751 k` applies `w680951` to `v761359 k` | `P.M65864 43` |
-| Node identities | `.2.2.1` | `w867969 k` builds the inputs to `w949403` directly | `P.M93272 19–20` |
+| Node identities | `.2.2.1` | `w867969 k` builds the inputs to `w949403` directly | [`P.M93272 19–20`](../Edition/P/SurfaceInequalities/M/MainAssemblyOfCurveResults.lean#L25-L26) |
 | Rank equality | `.2.2.2` | `w702413 k` applies `w153102` to `v761359 k` | `P.M65864 47` |
 
 The [assembly](../Edition/P/SurfaceInequalities/S/SchemeSettingAndBmyInputs.lean)
@@ -120,7 +120,7 @@ For the first, second and fourth rows, the [auxiliary construction](../Edition/P
 retains `k` as its first field and derives the extra data needed by the
 three proofs (`P.M65864 27–39`). The neighboring lemma `w679156` also
 uses that construction, but its conclusion is absent from this tuple
-(`P.M65864 45`). In the [node argument](../Edition/P/SurfaceInequalities/M/MainAssemblyOfCurveResults.lean),
+([`P.M65864 45`](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean#L51)). In the [node argument](../Edition/P/SurfaceInequalities/M/MainAssemblyOfCurveResults.lean),
 follow `k.v451400` and `w154988 k` instead. Both enter `w429407`, and
 the resulting proof supplies the third argument of `w949403`.
 
@@ -137,9 +137,9 @@ module, run `python3 scripts/edition.py --restore project-02 P.M65864`.
 
 ## 6–7. Fibre criterion and one global example
 
-**FibreIdentities** (`Statements.BogomolovMiyaokaYau 274–278`) characterizes models by the generic pullback, properness, flatness and the geometric fibre test. At every point over every algebraically closed field the stalk is formally smooth or has node equation $XY=0$. `P.M04018 6` uses `P.M52224 9–11`, whose reverse direction recovers geometric reducedness and charts from the fibre test.
+**FibreIdentities** (`Statements.BogomolovMiyaokaYau 274–278`) characterizes models by the generic pullback, properness, flatness and the geometric fibre test. At every point over every algebraically closed field the stalk is formally smooth or has node equation $XY=0$. [`P.M04018 6`](../Edition/P/SurfaceInequalities/B/BmySchemeInequality.lean#L11) uses [`P.M52224 9–11`](../Edition/P/SurfaceInequalities/B/BmySchemeInequalityAssembly.lean#L14-L16), whose reverse direction recovers geometric reducedness and charts from the fibre test.
 
-**GlobalModel** (`Statements.BogomolovMiyaokaYau 300–301`) asks for **one** stable example over $\mathcal O_{\mathbb Q}$ of genus at least two. Follow `P.M16073 27` to `P.M68606 13–24, 90–112`. Put $H=X^4+X^3+X^2+X+1$. The proof uses the squarefree degree-eight polynomial $H^2+4X^4$. `P.M02207 254–274` constructs the quadratic function field with $y^2=H(x)^2+4x^4$ and uses the reciprocal coordinates $1/x,y/x^4$. The three independent regular forms $x^i\,dx/y$ for $i=0,1,2$ give genus at least three by `P.M14316 28–43`. The last step weakens this to the requested lower bound.
+**GlobalModel** (`Statements.BogomolovMiyaokaYau 300–301`) asks for **one** stable example over $\mathcal O_{\mathbb Q}$ of genus at least two. Follow [`P.M16073 27`](../Edition/P/SurfaceInequalities/S/SchemeSettingAndBmyInputs.lean#L32) to `P.M68606 13–24, 90–112`. Put $H=X^4+X^3+X^2+X+1$. The proof uses the squarefree degree-eight polynomial $H^2+4X^4$. [`P.M02207 254–274`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L259-L279) constructs the quadratic function field with $y^2=H(x)^2+4x^4$ and uses the reciprocal coordinates $1/x,y/x^4$. The three independent regular forms $x^i\,dx/y$ for $i=0,1,2$ give genus at least three by [`P.M14316 28–43`](../Edition/P/SurfaceInequalities/G/GenusLowerBoundFromForms.lean#L34-L49). The last step weakens this to the requested lower bound.
 
 ### Why the three forms are also regular where $x$ has a pole
 
@@ -151,22 +151,22 @@ relation. The [first case](../Edition/P/SurfaceInequalities/O/OcticHyperelliptic
 uses it to rewrite the form over $W$ (`P.M02207 59–91`).
 Suppose instead that $x\notin W$.
 
-Put $t=x^{-1}\in W$ and $w=y/x^4$ (`P.M02207 109–111`). The reciprocal
+Put $t=x^{-1}\in W$ and $w=y/x^4$ ([`P.M02207 109–111`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L114-L116)). The reciprocal
 chart relation is $w^2=a^{\mathrm{rev}}(t)$ for the reversed polynomial
 $a^{\mathrm{rev}}$, proved in `P.M02207 27–33` and used at
 `P.M02207 112`; the exponent $4$ is half of $\deg a=8$. Hence
 $w\in W$, because $w^2\in W$ and a valuation ring is closed under
-taking square roots in this sense (`P.M02207 18–25` and
+taking square roots in this sense ([`P.M02207 18–25`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L23-L30) and
 `P.M02207 114`). Also $t$ has valuation strictly below $1$. A valuation of $1$ would put $x=t^{-1}$ back in $W$ (`P.M02207 115–118`).
 
 The decisive point is that $(w^2)^{-1}\in W$, which membership alone
 does not give. Write $a^{\mathrm{rev}}=\operatorname{lc}(a)+Xq$
-(`P.M02207 119–124`). The constant term lies in $\mathbb Q^\times$,
+([`P.M02207 119–124`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L124-L129)). The constant term lies in $\mathbb Q^\times$,
 so it and its inverse lie in $W$ and its valuation is exactly $1$
 (`P.M02207 93–102` and `P.M02207 125–129`). The remainder $t\,q(t)$
 has valuation below $1$ (`P.M02207 130–133`), so the ultrametric
 equality case gives valuation $1$ for $w^2$ itself, and inverting
-preserves membership (`P.M02207 134–137`).
+preserves membership ([`P.M02207 134–137`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L139-L142)).
 
 Differentiating $t=x^{-1}$ gives $dx=-x^2\,dt$
 (`P.M02207 140–143`). Since $w\,(w^2)^{-1}=x^4/y$ and $i\le 2$,
@@ -176,10 +176,10 @@ $$
 \frac{x^i}{y}\,dx=-t^{2-i}\,w\,(w^2)^{-1}\,dt .
 $$
 The exponent $2-i$ is nonnegative, so all three factors of the
-coefficient lie in $W$ (`P.M02207 138–150`).
+coefficient lie in $W$ ([`P.M02207 138–150`](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L143-L155)).
 Thus all three forms are regular everywhere. Their linear independence
 gives dimension at least three for the space of regular forms
-(`P.M14316 28–36`). The proof then [transfers that dimension](../Edition/P/SurfaceInequalities/G/GenusLowerBoundFromForms.lean#L42-L48)
+([`P.M14316 28–36`](../Edition/P/SurfaceInequalities/G/GenusLowerBoundFromForms.lean#L34-L42)). The proof then [transfers that dimension](../Edition/P/SurfaceInequalities/G/GenusLowerBoundFromForms.lean#L42-L48)
 to the curve's function field and identifies it with the genus
 (`P.M14316 37–43`).
 
