@@ -27,7 +27,7 @@ theorem adapted_valuation_count_and_bounds (hDualDerivations : UniformBounds2.Du
   · rcases eq_empty_or_nonempty {O | UniformBounds2.IsValuationAdaptedBasis k O y i} with e | ⟨O, d⟩
     · simp [e]
     obtain ⟨_, l⟩ := dim top d.1 (poly d.1)
-    exact (left_independent_input_proof fun O d => (orbitBounds k K fg σ O y i d).1.imp fun _ h => h.2).trans (Nat.cast_le.2 l)
+    exact (encard_adapted_places_le_finrank fun O d => (orbitBounds k K fg σ O y i d).1.imp fun _ h => h.2).trans (Nat.cast_le.2 l)
   obtain ⟨_, l⟩ := dim top d.1 (poly d.1)
   have hValBound := ramificationBound d u l
   have hValLower : ∀ p ≠ (0 : MvPolynomial σ k), ∀ n, p.totalDegree ≤ n → O.valuation π ^ (s * n) ≤ O.valuation (aeval y p) := fun p p0 n h => by

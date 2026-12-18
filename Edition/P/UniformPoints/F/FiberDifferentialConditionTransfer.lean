@@ -19,7 +19,7 @@ theorem logHeight2 {k F M σ τ ι ι' κ κ' : Type} [Field k] [Field F] [Field
   have := (h O d (ε j) l).1 π u
   rw [mul_right_comm] at this ⊢
   exact a O d _ this, fun n => a O d _ ((h O d (ε j) l).2 (c O d n))⟩
-theorem eval2 (flt : UniformPoints2.C.ScaledBasisOfLowerDimensionBound) (hComparison5 : UniformPoints2.C.LiftScaledLocalBounds) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.ComputableRelationDegreeForRatios) (coordBounds : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.RelativeScaledBasisBound := by
+theorem eval2 (flt : UniformPoints2.C.ScaledBasisOfLowerDimensionBound) (hComparison5 : UniformPoints2.C.LiftScaledLocalBounds) (weighted_section_properties : UniformPoints2.C.WeightedSectionProperties) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) (coordBounds : UniformBounds2.localJacobianBoundProperties) : UniformPoints2.C.RelativeScaledBasisBound := by
   intro k K M _ _ _ _ _ _ _ _ σ _ _ z D y E hDualBase gen hDualExt _ μ l F _ _ _ _ hFgOverQbar _ p _ ⟨hlPos, v, g, tb, hRegular, hg⟩ d B hp _ hTrdeg
   have derivation_apply_algebra_map := GaussValuations.C.derivation_apply_algebra_map hDualBase hDualExt
   have tr := GaussValuations.C.translateWitt hDualBase hDualExt

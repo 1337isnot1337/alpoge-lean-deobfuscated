@@ -213,7 +213,7 @@ theorem selfMap_degree_bound : SelfMapDegreeBound (fun N => (2 * (2 * (N + N + 1
   generalize adjoin Qbar (E ∪ ζ '' A) = κ at hx hESubAdjoin e2
   obtain ⟨r, -, r2, hValBound16, hrEval⟩ := int T S Ω _ e 1 h d t (fun i => mem_closure_iff_is_algebraic_adjoin.1 (e1 ⟨i, rfl⟩)) (by simp) (by simp)
   have hTPowPos : 0 < T ^ (c + 1) := by positivity
-  have D1 : T ^ c ≤ T ^ (c + 1) := scale_le_self h (by omega)
+  have D1 : T ^ c ≤ T ^ (c + 1) := pow_le_pow_of_le h (by omega)
   have D2 : T ≤ T ^ (c + 1) := Nat.le_self_pow (by omega) T
   rw [pow_mul]
   generalize T ^ (c + 1) = D at hTPowPos D1 D2
@@ -278,11 +278,11 @@ theorem filtration_dimension_bound : FiltrationDimensionBound2 (fun N => 2 * (2 
   haveI := Module.Finite.of_injective (IntermediateField.inclusion le).toLinearMap (IntermediateField.inclusion_injective le)
   have a1 := (IntermediateField.finrank_le_of_le_right le).trans f2
   have k := bigraded_rank_bounds_of_denominator (η := η) i r1 r2 (fun l => hValBound16 (.inr l)) rfl
-  refine ⟨_, finrank_pos, a1.trans (scale_le_self h (by omega)), fun p q => ⟨?_, (finrank_le_of_rank_le (k p q).2).trans
+  refine ⟨_, finrank_pos, a1.trans (pow_le_pow_of_le h (by omega)), fun p q => ⟨?_, (finrank_le_of_rank_le (k p q).2).trans
     (Nat.mul_le_mul_left _ (Nat.choose_le_choose _ ?_))⟩⟩
   · exact (Cardinal.toNat_natCast _).ge.trans (Cardinal.toNat_le_toNat (k p 0).1 ((k p _).2.trans_lt Cardinal.natCast_lt_aleph0))
   · have := mul_le_pow_of_le h (le_refl (T ^ c)) a1 le_rfl
-    have := Nat.mul_le_mul_right q (scale_le_self h (c.le_add_right (Fintype.card (Fin N ⊕ Fin N))))
+    have := Nat.mul_le_mul_right q (pow_le_pow_of_le h (c.le_add_right (Fintype.card (Fin N ⊕ Fin N))))
     nlinarith
 end
 end

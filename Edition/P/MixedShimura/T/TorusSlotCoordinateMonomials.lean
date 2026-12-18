@@ -39,12 +39,12 @@ theorem coord_mixedModel_eq_prod (H : FiniteCoords) (b1 : hBOne) {τ : Coordinat
   congr 2
   · funext i; simp [mulVec, dotProduct, firstColumnMatrix, Fin.sum_univ_succ]
   · simp only [pow_ite, pow_one, pow_zero]
-theorem logLift_eq_lift_add_slot (p : SiegelFiberTorusPoint g n) (t : ℂ) : jacobiBlockMatrix p t = signMatrix p + firstDiagonalShift g n t := by
+theorem logLift_eq_lift_add_slot (p : SiegelFiberTorusPoint g n) (t : ℂ) : ZilberPink3.jacobiBlockMatrix p t = signMatrix p + firstDiagonalShift g n t := by
   have : (diagonal (Fin.cons t fun j => log (p.2.2 j) / (Real.pi * I)) : CoordinateFamily (n + 1)) = size2 p.2.2 + t • single 0 0 1 := by
     ext i j
     refine Fin.cases ?_ (fun i => ?_) i <;> refine Fin.cases ?_ (fun j => ?_) j <;>
       simp [size2, diagonal_apply, single_apply, (Fin.succ_ne_zero _).symm]
-  simp only [jacobiBlockMatrix, this]
+  simp only [ZilberPink3.jacobiBlockMatrix, this]
   ext i j
   obtain ⟨i, rfl⟩ := finSumFinEquiv.surjective i
   obtain ⟨j, rfl⟩ := finSumFinEquiv.surjective j

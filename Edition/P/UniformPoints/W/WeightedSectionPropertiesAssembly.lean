@@ -9,7 +9,7 @@ namespace UniformPoints2.TranscendenceHeights.C
 open Set UniformBounds2 UniformPoints2.C
 open DerivationHeights.Frame2.J (map_log_jacobian_det)
 
-theorem weighted_section_properties (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (fin : UniformBounds2.TaggedSpanBound) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.ComputableRelationDegreeForRatios) : UniformPoints2.C.WeightedSectionProperties := by
+theorem weighted_section_properties (control_assignment_properties_proof : UniformBounds2.ControlAssignmentProperties) (fin : UniformBounds2.TaggedSpanBound) (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformPoints2.C.WeightedSectionProperties := by
   intro k K _ _ _ _ hBase σ _ _ z D hDSpec
   classical
   have mem : ∀ μ m g, g ∈ weightedSections D μ m ↔ AdaptedHeightBound D μ m (fun _ => 1) g := fun μ m g => by

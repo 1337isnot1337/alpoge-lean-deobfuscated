@@ -70,7 +70,7 @@ theorem derivation_coeff_comm (h : IsTaylorExpansion t D τ) (l : σ) (α : σ �
   | hs α j ih =>
     intro f
     refine mul_left_cancel₀ (natCast_add_one_ne_zero k F (α j)) ?_
-    rw [← h.shiftDerivation, derivations_comm h.tohFLe3, ← ih, h.shiftDerivation, Derivation.leibniz]
+    rw [← h.shiftDerivation, derivations_comm h.toTranscendenceBasisWithDualDerivations, ← ih, h.shiftDerivation, Derivation.leibniz]
     simp
 
 theorem coefficient_vanishing_transfer : UniformBounds2.TaylorVanishingSymmetry := by
@@ -80,7 +80,7 @@ theorem coefficient_vanishing_transfer : UniformBounds2.TaylorVanishingSymmetry 
   | hs α j ih =>
     intro l
     rw [map_add, degree_single] at l
-    obtain ⟨δ, e⟩ := exists_derivation_extension9 h.tohFLe3 a j
+    obtain ⟨δ, e⟩ := exists_derivation_extension9 h.toTranscendenceBasisWithDualDerivations a j
     have := ih (fun i => D j (u i)) (n - 1) (fun β m => ?_) (by omega)
     · refine mul_left_cancel₀ (natCast_add_one_ne_zero k L (α j)) ?_
       rw [mul_zero, Finset.mul_sum, ← this]
@@ -90,7 +90,7 @@ theorem coefficient_vanishing_transfer : UniformBounds2.TaylorVanishingSymmetry 
         simp only [Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun i _ => ?_
-        rw [chain_of_normal h'.tohFLe3, Finset.mul_sum]
+        rw [chain_of_normal h'.toTranscendenceBasisWithDualDerivations, Finset.mul_sum]
         refine Finset.sum_congr rfl fun l _ => ?_
         rw [derivation_coeff_comm h', h'.shiftDerivation, map_mul, map_add, map_natCast, map_one]
         ring
@@ -186,7 +186,7 @@ theorem coeff_eq_zero_of_filteredWindow_zero [Fintype ι] (g : FinitenessOverClo
         have := congrArg (coeff (α + single j 1)) z'
         rw [co] at this ⊢
         simp only [h.shiftDerivation, map_mul, mul_left_comm (u _), ← Finset.mul_sum, this, map_zero, mul_zero])
-    choose a ha using fun x => IntermediateField.mem_bot.1 (g _ (isAlgebraic_of_derivations_zero2 h.tohFLe3 fun j => congrFun (d j) x).algebraMap)
+    choose a ha using fun x => IntermediateField.mem_bot.1 (g _ (isAlgebraic_of_derivations_zero2 h.toTranscendenceBasisWithDualDerivations fun j => congrFun (d j) x).algebraMap)
     have := congrArg (coeff 0) z'
     simp only [co, coeff_zero_apply h, ← ha, map_zero] at this
     have a0 := Fintype.linearIndependent_iff.1 li a (by simpa only [Algebra.smul_def, mul_comm] using this) i

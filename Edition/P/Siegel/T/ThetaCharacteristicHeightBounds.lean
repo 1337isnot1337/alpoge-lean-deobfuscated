@@ -82,7 +82,7 @@ theorem theta_eq_root_mul_null [NeZero M] {τ : CoordinateFamily g} (hτ : τ.Is
   have hM : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne M)
   refine ⟨4 * (∑ j, (i (.inr j) : ℕ) * (i (.inl j) : ℕ) + ∑ j, ((selectCoordinateBlock i).1 j : ℕ) * ((selectCoordinateBlock i).2 j : ℕ)), ?_⟩
   rw [theta_eq_phase_mul_constant, thetaConstant, ThetaNonvanishing3.thetaSeries_eq_shifted hτ, PeriodLatticeRealization.thetaNullValue, Transcendence.K.thetaChar, ThetaNonvanishing3.remainingCondition_pointToModel,
-    ThetaNonvanishing3.branchWitness_fst_eq, zero_add, zero_add, ← mul_assoc, ← mul_assoc, blockVec, ex, ex, Transcendence.K.ex, Transcendence.K.ex,
+    ThetaNonvanishing3.branchWitness_fst_eq, zero_add, zero_add, ← mul_assoc, ← mul_assoc, logDeriv2, ex, ex, Transcendence.K.ex, Transcendence.K.ex,
     ← exp_nat_mul, ← exp_add, ← exp_add, dotProduct_add]
   have e : ThetaNonvanishing3.charFirstVector M (selectCoordinateBlock i) ⬝ᵥ ThetaNonvanishing3.charSecondVector M (selectCoordinateBlock i) =
       ((∑ j, ((selectCoordinateBlock i).1 j : ℕ) * ((selectCoordinateBlock i).2 j : ℕ) : ℕ) : ℂ) / M ^ 2 := by

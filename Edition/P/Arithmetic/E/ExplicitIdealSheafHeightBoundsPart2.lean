@@ -34,7 +34,7 @@ theorem ideal_sheaf_inputs : IdealHeightPrerequisites where
   relations2 := derive_ideal_jacobian_valuation_bound
   generators := ideal_support_and_generators
   local_weil_equation_bound := local_weil_bound_reduction
-  isGaussian := derive_valuation_jacobian_witness
+  hInitialCondition3 := derive_valuation_jacobian_witness
   firstPart := transfer_jacobian_witness_to_places
   init4 := ideal_atlas_inequality_transfer
   inputBound := ideal_atlas_to_height_transfer

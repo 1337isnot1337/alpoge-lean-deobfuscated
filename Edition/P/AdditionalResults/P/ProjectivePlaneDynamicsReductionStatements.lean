@@ -12,12 +12,12 @@ set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.C
 open MvPolynomial Module Matrix SupplementaryConditions.TraceForms
-open ArithmeticBackground (Qbar FixedSlotDegreeForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight)
 noncomputable section
 
 abbrev ProjectiveSelfMap (N : ℕ) : Type := ArithmeticBackground.HomogeneousSelfMap Qbar N
-abbrev AlgebraicForms (N : ℕ) : Type := FixedSlotDegreeForms Qbar N
+abbrev AlgebraicForms (N : ℕ) : Type := ArithmeticCompatibleForms Qbar N
 abbrev ProjCoords (N : ℕ) : Type := Fin (N + 1) → Qbar
 def FrameReduction (f : ProjectiveSelfMap 2) (y : ProjCoords 2) : Prop := ∃ (m n : ℕ) (c : Qbar), m < n ∧ f.map_mem2^[n] y = c • f.map_mem2^[m] y
 def TriBits (f : ProjectiveSelfMap 2) (g : GL (Fin 3) Qbar) (U : ℝ) : Prop := ∀ y, FrameReduction f y → algebraicTupleLogHeight (g.1 *ᵥ y) ≤ U
@@ -26,7 +26,7 @@ def Condition (f : ProjectiveSelfMap 2) (H : ℝ) : Prop := 2 ≤ f.d ∧ 1 ≤ 
 def IsBoundedDualForm (k : ℕ) (A : AlgebraicForms 2) : Prop := CoordDual A ∧ A.totalDegree ≤ k
 def IsHomogeneousPair (e : ℕ) (A : Fin 2 → AlgebraicForms 2) : Prop := ∀ i, (A i).IsHomogeneous e
 def CommutesWithPullback (f : ProjectiveSelfMap 2) (e : ℕ) (A : Fin 2 → AlgebraicForms 2) (ψ : ProjectiveSelfMap 1) : Prop := IsHomogeneousPair e A ∧ ψ.d = f.d ∧ ∀ i, f.pull (A i) = bind₁ A (ψ.F i)
-def DependsOnAtMost {κ : Type} [Field κ] (A B : Fin 2 → FixedSlotDegreeForms κ 2) : Prop := ¬ AlgebraicIndependent κ ![survives (A 0) (A 1), survives (B 0) (B 1)]
+def DependsOnAtMost {κ : Type} [Field κ] (A B : Fin 2 → ArithmeticCompatibleForms κ 2) : Prop := ¬ AlgebraicIndependent κ ![survives (A 0) (A 1), survives (B 0) (B 1)]
 def extendedDegree (k : ℕ) (ι : Fin 3 → AlgebraicForms 1) (A : Fin 2 → AlgebraicForms 2) : Prop := ∃ (k' : ℕ) (a : Fin 2 → AlgebraicForms 1), k' ≤ k ∧ a ≠ 0 ∧
   (∀ i, (a i).IsHomogeneous k') ∧ ∑ i, a i * bind₁ ι (A i) = 0
 def pulledZeroSet (ι : Fin 3 → AlgebraicForms 1) (A : AlgebraicForms 2) : Set hMulBound6 := {a | eval (point2 ι a.rep) A = 0}
@@ -36,7 +36,7 @@ def IsNonrecurrentPrime (f : ProjectiveSelfMap 2) (E : AlgebraicForms 2) (L : �
 def FourPointHypotheses (β : ℕ) (E : Fin 4 → AlgebraicForms 2) : Prop := (∀ i, Prime (E i) ∧ IsBoundedDualForm β (E i)) ∧ ∀ i j, E i ∣ E j → i = j
 def IsCoordinateColumn (f : ProjectiveSelfMap 2) (J β : ℕ) (H : ℝ) : Prop := ∃ E V : Fin 4 → AlgebraicForms 2, FourPointHypotheses β E ∧
   ∀ i, IsBoundedDualForm β (V i) ∧ homogeneousComponent_bind (V i) ≤ H ∧ E i ∣ (f.pow J).pull (V i)
-def DividesBoundedPullbacks {κ Ω : Type} [Field κ] [Field Ω] [Algebra κ Ω] (f : ArithmeticBackground.HomogeneousSelfMap κ 2) (b n : ℕ) (q : FixedSlotDegreeForms Ω 2) : Prop :=
+def DividesBoundedPullbacks {κ Ω : Type} [Field κ] [Field Ω] [Algebra κ Ω] (f : ArithmeticBackground.HomogeneousSelfMap κ 2) (b n : ℕ) (q : ArithmeticCompatibleForms Ω 2) : Prop :=
   CoordDual q ∧ ∀ i ≤ n, ∃ r, CoordDual r ∧ r.totalDegree ≤ b ∧ q ∣ SupplementaryConditions.TraceForms.up Ω (f.pow i) r
 structure TaggedSlotIndex (E : Fin 4 → AlgebraicForms 2) (e r : ℕ) (M : Fin (r + 3) → AlgebraicForms 2) : Prop where
   mon : ∀ k, ∃ (c : Qbar) (a : Fin 4 → ℕ), c ≠ 0 ∧ M k = C c * ∏ i, E i ^ a i
@@ -106,7 +106,7 @@ def ChainCompositionLaw : Prop := ∀ f R (c : PullbackChain f R) j k, j + k ≤
   ∃ a : Qbar, a ≠ 0 ∧ ∀ i, (comp (fun i => c.φ (j + i)) k).pull (c.ι (j + k) i) = C a * bind₁ (c.ι j) ((f.pow k).F i)
 def PullbackDegreeLowerBound : Prop := ∀ (F : ProjectiveSelfMap 2) (Φ : ProjectiveSelfMap 1) m ι q (ι' : Fin 3 → AlgebraicForms 1) (a : Qbar), pairConsistencyIndicator m ι q → a ≠ 0 →
   (∀ i, Φ.pull (ι' i) = C a * bind₁ ι (F.F i)) → (pulledZeroSet ι F.base_scale_input).Subsingleton → Φ.d < 2 * m
-def SurvivorAlgebraicRelation : Prop := ∀ (κ : Type) [Field κ] (e : ℕ) (A B : Fin 3 → FixedSlotDegreeForms κ 2) (d : Fin 3 → ℕ), (∀ i, d i ≤ e ∧ B i ≠ 0 ∧
+def SurvivorAlgebraicRelation : Prop := ∀ (κ : Type) [Field κ] (e : ℕ) (A B : Fin 3 → ArithmeticCompatibleForms κ 2) (d : Fin 3 → ℕ), (∀ i, d i ≤ e ∧ B i ≠ 0 ∧
   (A i).IsHomogeneous (d i) ∧ (B i).IsHomogeneous (d i)) → ∃ R : MvPolynomial (Fin 3) κ, R ≠ 0 ∧ R.totalDegree ≤ T 2 e ∧
     aeval (fun i => survives (A i) (B i)) R = 0
 def ExtendedDegreeBound : Prop := ∀ e d d' A B, d ≤ e → d' ≤ e → IsHomogeneousPair d A → IsHomogeneousPair d' B → ¬ DependsOnAtMost A B → ∃ G, IsBoundedDualForm (T 4 e) G ∧
@@ -115,7 +115,7 @@ def PullbackDependenceSemiconjugacy : Prop := ∀ (f : ProjectiveSelfMap 2) e P,
   (∃ e' ≤ e, ∃ A ψ, CommutesWithPullback f e' A ψ ∧ ∃ (ρ : ProjectiveSelfMap 1) (h : AlgebraicForms 2), ∀ i, P i = h * bind₁ A (ρ.F i)) ∧
     (Prime (P 0) → ∃ ψ, CommutesWithPullback f e P ψ)
 def FrameGluingCriterion : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k] (k₀ : Subfield k) (f : ArithmeticBackground.HomogeneousSelfMap k 2) (e : ℕ)
-  (P : Fin 2 → FixedSlotDegreeForms k 2) (Y : Set (Fin 3 → k)), SupplementaryConditions.ThetaHeights.IsRelAlgClosed2 k₀ → 2 ≤ f.d → (∀ i, (P i).IsHomogeneous e) →
+  (P : Fin 2 → ArithmeticCompatibleForms k 2) (Y : Set (Fin 3 → k)), SupplementaryConditions.ThetaHeights.IsRelAlgClosed2 k₀ → 2 ≤ f.d → (∀ i, (P i).IsHomogeneous e) →
   ¬ DependsOnAtMost P (fun i => f.pull (P i)) → SupplementaryConditions.GeneralPosition2 (T 4 (e + f.d)) Y →
   (∀ y ∈ Y, ∀ i ≤ 2, ∃ a ∈ k₀, eval (f.map_mem2^[i] y) (P 0) = a * eval (f.map_mem2^[i] y) (P 1)) → SupplementaryConditions.ThetaHeights.ConjugateDefinedOver k₀ f.d f.F
 def CoefficientHeightFrameBound : Prop := ∀ (f : ProjectiveSelfMap 2) (H : ℝ), 2 ≤ f.d → 1 ≤ H → (∀ i α, algebraicTupleLogHeight ![1, (f.F i).coeff α] ≤ H) → TriBits f 1 ((T 10 f.d : ℕ) * H)
@@ -157,7 +157,7 @@ def StableDivisorBound : Prop := ∀ f R (c : PullbackChain f R) ω L j₀ j E, 
 def InvariantPencilExistence : Prop := ∀ f R (c : PullbackChain f R) j E, 2 ≤ f.d → j + 4 ≤ R → IsNonrecurrentPrime f E 4 → E ∣ f.base_scale_input → T 30 f.d ≤ c.m j →
   (∀ i ≤ 4, (T 20 f.d : ℕ) * (pulledZeroSet (c.ι (j + i)) E).encard ≤ c.m (j + i)) →
     ∃ e ≤ T 10 f.d, ∃ P, IsHomogeneousPair e P ∧ LinearIndependent Qbar P ∧ DependsOnAtMost P fun i => f.pull (P i)
-def TranscendentalMembershipCriterion : Prop := SecondAuxIndex fun κ Ω _ _ _ f => ∀ b (q : FixedSlotDegreeForms Ω 2), Prime q → DividesBoundedPullbacks f b (T 10 (b + f.d)) q →
+def TranscendentalMembershipCriterion : Prop := SecondAuxIndex fun κ Ω _ _ _ f => ∀ b (q : ArithmeticCompatibleForms Ω 2), Prime q → DividesBoundedPullbacks f b (T 10 (b + f.d)) q →
   (∃ a ∈ conjugationEndomorphism q, Transcendental κ a) → IsMember2 f b q
 def InvariantCurveColumnsExist : Prop := ∀ f (H : ℝ) B E J, Condition f H → IsNonrecurrentPrime f E (T 40 (B + f.d)) → DividesBoundedPullbacks f B (T 40 (B + f.d)) E →
   IsCoordinateColumn f J B ((T 50 (B + f.d) : ℕ) * H)

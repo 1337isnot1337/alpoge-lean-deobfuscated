@@ -19,7 +19,7 @@ theorem fiber_power_reduction_step_proof : UniformBounds2.FiberPowerReductionBun
   have := charZero_of_algebra Qbar Ω
   obtain ⟨m₀, m0, n, s, s0, hs, hSSpec⟩ := form_homogeneous_quotient control_assignment_properties_proof hFinFamily sys.hundred_le_lam
   obtain ⟨M, a, c, x, θ, yx, top, hAdjoinEq, a0, c0, hx, ld⟩ := hConstruction Ω R τ κ t y D μ hBaseInput tb hFinFamily hInterp sys W hW m₀ m0 n s s0 (fun i => (hs i).2) hSSpec
-  obtain ⟨hBound, wK⟩ := inversePowerScale control_assignment_properties_proof hFinFamily conductor_bounds_of_weight_zero_quotient m0 hs hx yx
+  obtain ⟨hBound, wK⟩ := powerScale control_assignment_properties_proof hFinFamily conductor_bounds_of_weight_zero_quotient m0 hs hx yx
   replace hBound := hBound a
   have m1 : 1 < m₀ * (c * a + 1) := (Nat.succ_lt_succ (Nat.mul_pos c0 a0)).trans_le (Nat.le_mul_of_pos_left _ m0)
   generalize m₀ * (c * a + 1) = m at ld hBound m1

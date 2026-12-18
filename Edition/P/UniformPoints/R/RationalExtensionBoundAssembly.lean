@@ -82,7 +82,7 @@ theorem rational_extension_lift_of_bigraded_bounds (hResidueSystem : ResidueBigr
   exact mem_residue_image_iff.2 ⟨_, ⟨G, hGProperty, rfl⟩, hGRelation⟩
 
 theorem ext (ratFunc_extension_statement : UniformPoints2.C.RationalFunctionResidueExtension) (graded_mem_iff_valuation_bounds : UniformPoints2.C.GradedSpanValuationDescription) (hResidueSystem : UniformPoints2.C.ResidueBigradedSystem) (bigraded_power_criterion : UniformPoints2.C.BigradedPowerContainment) (local_charts_of_scaled_bounds : UniformPoints2.C.LocalChartsOfScaledBounds) (finite_witness_of_valuation_tests : UniformPoints2.C.GeneratingFamilyOfLocalCharts) (hComparison5 : UniformPoints2.C.LiftScaledLocalBounds)
-    (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (polynomial_independence_lift_of_ratios : UniformBounds2.ComputableRelationDegreeForRatios) (hAdaptedBasis7 : UniformBounds2.adaptedBasisProperties) : UniformPoints2.C.ResiduePowerLifting := by
+    (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (polynomial_independence_lift_of_ratios : UniformBounds2.BoundedSeminormKernelGenerators) (hAdaptedBasis7 : UniformBounds2.adaptedBasisProperties) : UniformPoints2.C.ResiduePowerLifting := by
   intro k _ _ L S σ τ _ _ _ _ _ _ _ _ O φ u i E ε v Δ hSurj39 l c f d p h f' μ ι κ _ _ b g w hwPos6 m m0 fg z hbNeZero15 hb g1 hc hg
   have : CharZero k := charZero_of_injective_algebraMap (algebraMap Qbar k).injective
   obtain ⟨O', φ', hPhiExtension, l', -, un, x, up⟩ := ratFunc_extension_statement L S O φ hSurj39 l

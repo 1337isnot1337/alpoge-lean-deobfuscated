@@ -12,7 +12,7 @@ noncomputable section
 namespace UniformPoints2.ValuationDerivation.V
 open Coordinates4 (Qbar)
 open UniformBounds2
-theorem bounded_field_representations (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.ComputableRelationDegreeForRatios) : UniformPoints2.V.GrowthBasisOverFinitelyGeneratedExtensions := by
+theorem bounded_field_representations (hDualDerivations : UniformBounds2.DualDerivationsAndJacobianChange) (rel : UniformBounds2.BoundedSeminormKernelGenerators) : UniformPoints2.V.GrowthBasisOverFinitelyGeneratedExtensions := by
   intro wp F _ _ Q hFFg hQ Ω R τ κ _ _ _ _ _ _ _ _ _ _ t y D hBaseInput tb coordForm interp gt
   obtain ⟨σ, _, s, hs⟩ := UniformBounds2.FieldTensorLift.exists_finite_transcendenceBasis_of_fg hFFg
   letI := Fintype.ofFinite σ

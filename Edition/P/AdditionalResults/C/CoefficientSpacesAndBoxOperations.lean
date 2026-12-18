@@ -72,7 +72,7 @@ theorem sum_option_split (hFrameCoords : UniformBounds2.DualDerivationsAndJacobi
   have fg : FinitelyGeneratedExtension k F' := FinitelyGeneratedExtension.trans T.fg T'.fg
   obtain ⟨E, hESupp, -⟩ := (hFrameCoords k F' fg (σ ⊕ σ') _ (isTranscendenceBasis_sum_elim T.tb T'.tb)).1
   obtain ⟨θ, Θ⟩ := (hTaylorExpansion.1 k F' fg _ _ E hESupp).1
-  have r := (rel k F F' _ σ' _ E D' .inr hESupp T'.tohFLe3 (by
+  have r := (rel k F F' _ σ' _ E D' .inr hESupp T'.toTranscendenceBasisWithDualDerivations (by
     rintro (i | i) h
     exacts [⟨t i, rfl⟩, (h ⟨i, rfl⟩).elim])).1
   have e1 := coeff_embDomain_taylor .inl (algebraMap F F') (τ := τ) (τ' := θ) (D := fun i => D i) (D' := fun i => E i) T.const Θ.const T.shiftDerivation Θ.shiftDerivation fun i => derivation_algebraMap_of_basis T.tb (D i) (E (.inl i)) fun j =>

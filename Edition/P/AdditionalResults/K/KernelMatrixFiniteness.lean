@@ -8,7 +8,7 @@ import P.AdditionalResults.I.IntegerMatrixDichotomyAndModularFacts
 
 set_option autoImplicit false
 noncomputable section
-namespace TorsionPoints2.P.SmallKernelIsogenyFromScaledInverse
+namespace TorsionPoints2.P.KernelFiniteness
 open NumberFieldHeights4 CategoryTheory AlgebraicGeometry MonObj Module Matrix Multiplicative
 
 variable {F α κ : Type} [Field F] [Fintype α] [DecidableEq α] [Fintype κ] [DecidableEq κ]
@@ -73,9 +73,9 @@ theorem encard_kernel_le (ht : IsTorsionParametrization t) {f : G ⟶ H} {δ : �
         rw [Set.encard_univ]
         exact card_torsion_vectors α n
 
-end TorsionPoints2.P.SmallKernelIsogenyFromScaledInverse
+end TorsionPoints2.P.KernelFiniteness
 
-open TorsionPoints2.P.SmallKernelIsogenyFromScaledInverse in
+open TorsionPoints2.P.KernelFiniteness in
 theorem TorsionPoints2.P.kernel_finiteness_proof : TorsionPoints2.SmallKernelIsogenyFromScaledInverse := by
   intro F α κ _ _ _ _ _ i G H t t' U X Y ht ht' hD hXY hU hfin
   obtain ⟨f, hf⟩ := hfin

@@ -15,11 +15,11 @@ open private computable_combinedSystemBound_of_dimension from P.Periods.R.RootsO
 variable {e C : ℕ → ℕ → ℕ} {α : Type} [Primcodable α] {g N d k r : α → ℕ}
 
 theorem computable_corrected_bound (he : Computable₂ e) : Computable₂ fun k n => bound (e k) n := by
-  have hs : Computable₂ fun k n => boundStep (e k) n := by
+  have hs : Computable₂ fun k n => exists_power_series_correction (e k) n := by
     obtain ⟨f, hf, hFEq⟩ : ∃ f : ℕ × ℕ → ℕ, Computable f ∧ ∀ k n, e k n = f (k, n) := ⟨_, he, fun _ _ => rfl⟩
-    simp only [Computable₂, boundStep, hFEq]
+    simp only [Computable₂, exists_power_series_correction, hFEq]
     fun_prop
-  exact iterate (h := fun (x : ℕ × ℕ) n => boundStep (e x.1) n) (n := fun x => x.2 + 1) (g := fun x => x.2)
+  exact iterate (h := fun (x : ℕ × ℕ) n => exists_power_series_correction (e x.1) n) (n := fun x => x.2 + 1) (g := fun x => x.2)
     (hs.comp (Computable.fst.comp .fst) .snd) (Computable.succ.comp .snd) .snd
 
 theorem computable_logNumeratorSupport : Computable boundedListsTotalLength := list_nat_sum (map computable_height_coefficient_lists (list_length2 .snd))
