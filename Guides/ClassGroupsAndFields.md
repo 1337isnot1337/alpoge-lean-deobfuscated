@@ -23,19 +23,19 @@ Let $T_0(u)=u$ and $T_{j+1}(u)=2^{T_j(u)}$ (`Statements.ClassGroupsAndFields 14�
 * **Five iterations.** The first four rows use $C(d,g)=T_5(2^{7(d+4)^4}(g+1)^6)$. The last uses $C((d+1)\ell,g)$. The parameter $g$ is independent of $d$ and $\ell$ (`Statements.ClassGroupsAndFields 104–120` and `Statements.ClassGroupsAndFields 129–138`).
 * **Six iterations.** All rows use $T_6((g+2)^{27})$ with $d\le g$ and, for the last row, $\ell\le g$ (`Statements.ClassGroupsAndFields 53–68` and `Statements.ClassGroupsAndFields 80–96`).
 
-Both proofs in `P.M24334 6–9` feed `w865362` into different assemblies. The six-iteration argument has its own uniform estimates in `P.M62208 152–161` and `P.M06132 78–96`. The next two sections follow the five-iteration path in `P.M76920 25–51`. [The six-iteration path](#the-six-iteration-path) traces the uniform argument.
+Both proofs in [`P.M24334 6–9`](../Edition/P/ExplicitBounds/F/FiveExponentialsCountingConclusions.lean#L11-L16) feed `w865362` into different assemblies. The six-iteration argument has its own uniform estimates in [`P.M62208 152–161`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L163-L174) and [`P.M06132 78–96`](../Edition/P/ExplicitBounds/U/UniformFieldCountTowerBounds.lean#L83-L101). The next two sections follow the five-iteration path in [`P.M76920 25–51`](../Edition/P/ExplicitBounds/F/FiveExponentialCountingAssembly.lean#L31-L60). [The six-iteration path](#the-six-iteration-path) traces the uniform argument.
 
 ## Encode a field by a tuple of generators
 
-Start with the extra condition $\Delta_K\le M$ for an integer $M\ge m$. The intermediate target in `P.M23269 11–13` is a constant times $M^\varepsilon$. The degree-zero family is empty. For $d\ge1$, `P.M15351 84–122` takes $N=d^d$, the number of **all functions** $\pi$ from a $d$-element set to itself.
+Start with the extra condition $\Delta_K\le M$ for an integer $M\ge m$. The intermediate target in [`P.M23269 11–13`](../Edition/P/Arithmetic/D/DiscriminantAndTorsionCountingBounds.lean#L17-L19) is a constant times $M^\varepsilon$. The degree-zero family is empty. For $d\ge1$, [`P.M15351 84–122`](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L89-L127) takes $N=d^d$, the number of **all functions** $\pi$ from a $d$-element set to itself.
 
-The generator theorem used here (`P.M41202 11–17`) supplies a tuple $(\alpha_\pi)_\pi$ generating the field. Each entry is zero or has an image in $\mathbb C$ equal to the first coordinate $z_0$ of a specially constrained vector $z$. `P.M50007 11–24` records why such vectors are much more restrictive than arbitrary small algebraic integers.
+The generator theorem used here ([`P.M41202 11–17`](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L18-L24)) supplies a tuple $(\alpha_\pi)_\pi$ generating the field. Each entry is zero or has an image in $\mathbb C$ equal to the first coordinate $z_0$ of a specially constrained vector $z$. [`P.M50007 11–24`](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L17-L30) records why such vectors are much more restrictive than arbitrary small algebraic integers.
 
 * $z_0$ is a nonzero algebraic integer. The entries of $z$ run through exactly its conjugates as a set.
 * On every fiber of $\pi$ the entries sum to zero. If applying a rational polynomial coordinatewise preserves the fiber sums and integrality at the first coordinate but strictly reduces the norm, the new first coordinate must vanish.
-* For a prime $q\nmid m$, integrality of $R(z_0)^{k+1}/q$ implies integrality of $R(z_0)/q$ for every rational polynomial $R$ and $k\ge0$. The discriminant hypothesis supplies this condition through `P.M50007 31–32`.
+* For a prime $q\nmid m$, integrality of $R(z_0)^{k+1}/q$ implies integrality of $R(z_0)/q$ for every rational polynomial $R$ and $k\ge0$. The discriminant hypothesis supplies this condition through [`P.M50007 31–32`](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L37-L38).
 
-The tuple determines the embedded subfield because the entries generate it (`P.M15351 123–139`). The hard input is now a **one-coordinate count**. Above a threshold $J_0$, for $m\le \exp(J)$ and $\|z\|\le \exp(cJ)$, a finite set of possible nonzero first coordinates for a fixed $\pi$ has size at most $\exp(J/(e+1))$, where $e$ is an adjustable integer parameter (`P.M41202 19–24`). `P.M41854 93–123` passes to minimal polynomials grouped by degree. `P.M41854 152–164` charges up to $d$ roots per polynomial and absorbs the number of degree choices. The bound for each degree uses a separate estimate on coefficient vectors.
+The tuple determines the embedded subfield because the entries generate it ([`P.M15351 123–139`](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L128-L145)). The hard input is now a **one-coordinate count**. Above a threshold $J_0$, for $m\le \exp(J)$ and $\|z\|\le \exp(cJ)$, a finite set of possible nonzero first coordinates for a fixed $\pi$ has size at most $\exp(J/(e+1))$, where $e$ is an adjustable integer parameter ([`P.M41202 19–24`](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L26-L31)). [`P.M41854 93–123`](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L98-L128) passes to minimal polynomials grouped by degree. [`P.M41854 152–164`](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L157-L169) charges up to $d$ roots per polynomial and absorbs the number of degree choices. The bound for each degree uses a separate estimate on coefficient vectors.
 
 Here is how the proof avoids losing a factor $N$ in the exponent. Choose $e+1=N(g+1)$, set $k=J_0(d-1,c,e)$ and $J=\max(k,1+\log M)$. Reinsert the possible zero in each coordinate and multiply. For every finite collection of the fields, its cardinality is at most
 
@@ -44,7 +44,7 @@ $$
 \le 2^N 3^{k+1} M^{1/(g+1)}.
 $$
 
-The first inequality comes from the tuple injection and the Cartesian product of the finite coordinate images. The second uses $J\le k+1+\log M$. See `P.M15351 25–31` and `P.M15351 140–185`.
+The first inequality comes from the tuple injection and the Cartesian product of the finite coordinate images. The second uses $J\le k+1+\log M$. See [`P.M15351 25–31`](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L30-L36) and [`P.M15351 140–185`](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L146-L191).
 
 ### The constrained vectors and the one-coordinate count
 
@@ -80,19 +80,19 @@ interface](../Edition/P/ExplicitBounds/M/MinimalVectorDefinitions.lean#L37-L38),
 implication, assumed as a hypothesis in the later assembly, whose conclusion is quantified only over primes $q\nmid
 m$.
 
-The generator interface `P.M41202 11–17` is likewise a definition ([bounded
+The generator interface [`P.M41202 11–17`](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L18-L24) is likewise a definition ([bounded
 generation](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L18-L24)). Assuming radical
 integrality for every $x$, it asks for $\alpha$ indexed by all maps $\pi$, with $\operatorname{adjoin}_{\mathbb
 Q}(\operatorname{range}\alpha)=\top$ inside $K$, and with each $\alpha_\pi$ either $0$ or the first coordinate $z_0$
 of a constrained vector $z$ satisfying the non-strict bound $\|z\|\le\exp(c(n)(1+\log|\operatorname{disc}K|))$ and the
 equality $z_0=\sigma(\alpha_\pi)$.
 
-The one-coordinate-count interface `P.M41202 19–24` is the definition ([bounded generator
+The one-coordinate-count interface [`P.M41202 19–24`](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L26-L31) is the definition ([bounded generator
 count](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L26-L31)). For fixed $n,c,g,\pi$ and $J$
 with $(J_0(n,c,g):\mathbb R)\le J$, given $0<m$, $(m:\mathbb R)\le\exp J$, and a finite set $T$ every element of which
 is $z_0$ for a constrained vector with $\|z\|\le\exp(cJ)$, it concludes $(T.\mathrm{card}:\mathbb R)\le\exp(J/(g+1))$.
 The proposed implication from the discriminant interface, bounded generation and this count to the cutoff count is
-itself only a definition in `P.M41202 31–32` ([stated
+itself only a definition in [`P.M41202 31–32`](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L38-L39) ([stated
 implication](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L38-L39)), with recursive constant
 $2^{d^d}3^{J_0(d-1,c(d-1),d^d(g+1)-1)+1}$ ([recursive
 constant](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L35-L36), `P.M41202 28–29`). `P.M15351`
@@ -143,7 +143,7 @@ Monicity is `minpoly.monic` applied to integrality of $z_0$; the degree and coef
 hypothesized input at $L=cJ$.
 
 Group $\mathcal P$ by degree. For each $d\le n+1$, a monic degree-$d$ polynomial is determined by its first $d$
-coefficients, because the result in `P.M68020 11–17` proves that two monic rational polynomials of the same natDegree
+coefficients, because the result in [`P.M68020 11–17`](../Edition/P/ExplicitBounds/M/MonicPolynomialAndRootCounting.lean#L16-L22) proves that two monic rational polynomials of the same natDegree
 agreeing below that degree are equal ([monic
 determination](../Edition/P/ExplicitBounds/M/MonicPolynomialAndRootCounting.lean#L16-L22)). Hence
 $p\mapsto(i\in\mathrm{Fin}\,d\mapsto\mathrm{num}(p_i))$ is injective on the degree-$d$ part. The proof then applies
@@ -156,7 +156,7 @@ conclusion, for every $d\le n+1$, is $((\mathcal P_d.\mathrm{card}):\mathbb R)\l
 It remains to charge roots and degree choices. Every $t\in T$ is a complex root of its minimal polynomial, so $T$ is
 contained in the union over $p\in\mathcal P$ of the distinct complex roots of $p$ ([root
 covering](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L143-L148), `P.M41854 138–143`). The
-result in `P.M68020 19–20` bounds those roots by $\deg p\le n+1$ (proved, not hypothesized) ([root
+result in [`P.M68020 19–20`](../Edition/P/ExplicitBounds/M/MonicPolynomialAndRootCounting.lean#L24-L25) bounds those roots by $\deg p\le n+1$ (proved, not hypothesized) ([root
 count](../Edition/P/ExplicitBounds/M/MonicPolynomialAndRootCounting.lean#L24-L25)), giving $T.\mathrm{card}\le\mathcal
 P.\mathrm{card}\cdot(n+1)$ ([roots per
 polynomial](../Edition/P/ExplicitBounds/P/ParameterizedMinimalElementCounting.lean#L149-L153), `P.M41854 144–148`).
@@ -168,11 +168,11 @@ $(a:\mathbb R)\le J$ ([final absorption in
 
 ### From the one-coordinate count to the $M^{1/(g+1)}$ cutoff count
 
-`P.M15351` proves the implication stated in `P.M41202 31–32`: after introducing $c$, $J_0$ and the three inputs named
+`P.M15351` proves the implication stated in [`P.M41202 31–32`](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L38-L39): after introducing $c$, $J_0$ and the three inputs named
 `discriminant`, `generated` and `count`, its theorem is exactly the cutoff statement for the recursive constant
 ([statement of the implication](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L38-L39),
 `P.M41202 31–32`; [proof introduction](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L73-L75),
-`P.M15351 68–70`). The target predicate is the one in `P.M23269 11–13`: for $0<m\le M$, the set of fields of degree
+`P.M15351 68–70`). The target predicate is the one in [`P.M23269 11–13`](../Edition/P/Arithmetic/D/DiscriminantAndTorsionCountingBounds.lean#L17-L19): for $0<m\le M$, the set of fields of degree
 $d$ with $|\operatorname{disc}K|\le M$ and every prime divisor of the discriminant dividing $m$ is finite with
 cardinality at most $C(d,g)M^{1/(g+1)}$ ([cutoff
 target](../Edition/P/Arithmetic/D/DiscriminantAndTorsionCountingBounds.lean#L17-L19), `P.M23269 11–13`). Thus
@@ -238,7 +238,7 @@ $3^k$](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L26-L28),
 `P.M15351 52–57` combines the three steps ([scalar
 calc](../Edition/P/ExplicitBounds/C/CoreFieldCountFromGenerators.lean#L57-L62), `P.M15351 52–57`).
 
-In the five-iteration assembly `P.M76920 25–28`, the inner cutoff count is obtained by applying this theorem with
+In the five-iteration assembly [`P.M76920 25–28`](../Edition/P/ExplicitBounds/F/FiveExponentialCountingAssembly.lean#L31-L35), the inner cutoff count is obtained by applying this theorem with
 $c=\mathrm{generatorHeightExponent}$, $J_0=\mathrm{generatorCountThreshold}$ (inferred from the count argument), and
 the discriminant and generation fields of the prerequisites structure `k`, before the cutoff-removal wrapper around it
 ([assembly of the core count](../Edition/P/ExplicitBounds/F/FiveExponentialCountingAssembly.lean#L31-L35), `P.M76920 25–28`). The count argument itself is supplied in `P.M76920 42–51` by `parameterized_minimal_count_reduction` applied
@@ -320,6 +320,66 @@ $$
 $$
 
 as computed in the [final summation](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L56-L67). The same argument works for any Galois group whose nonzero indices are at least $a$.
+
+### Why the radical's $a$th power is at most the discriminant
+
+The Malle-type covering above needs three facts about
+$R_K=\prod_{p\mid\Delta_K}p$: it is positive, $R_K^{a}\le|\Delta_K|$, and every
+prime dividing $\Delta_K$ divides $R_K$. `P.M14822` proves them from one
+hypothesis, [`RamifiedPrimeHasIndexPowerDivisor`](../Edition/P/ExplicitBounds/D/DiscriminantStatementDefinitions.lean#L43-L44)
+(`w590581`, `P.M41859 37–38`): each prime $p\mid\Delta_K$ has an automorphism
+$\sigma$ of nonzero index $b$ with $p^{b}\mid\Delta_K$.
+
+**A fact about natural numbers.** [`radical_pow_dvd`](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L16-L31)
+(`w590612`, `P.M14822 10–25`) takes $n$ and $a$ with $p^{a}\mid n$ for every
+prime factor $p$ of $n$, and concludes
+
+$$
+\Bigl(\prod_{p\mid n}p\Bigr)^{a}\mid n .
+$$
+
+The proof is an induction over subsets $s$ of the set of prime factors of $n$,
+with the claim $(\prod_{p\in s}p)^{a}\mid n$ ([line 18](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L18), `P.M14822 12`). The
+empty product is $1$. To add a prime $q\notin s$, [lines 26–28](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L26-L28)
+(`P.M14822 20–22`) show that $q$ is coprime to $\prod_{p\in s}p$, because $q$
+is a prime different from each prime $p\in s$. Then $q^{a}$ and
+$(\prod_{p\in s}p)^{a}$ are coprime and both divide $n$, so their product
+divides $n$ ([lines 29–30](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L29-L30), `P.M14822 23–24`). Taking $s$ to be the whole set of
+prime factors finishes the proof.
+
+**The three conclusions for a field.** [`radical_discr_bounds`](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L33-L37)
+(`w112392`, `P.M14822 27–31`) assumes that hypothesis and, for one field $K$,
+that every automorphism has index $0$ or at least $a$. It applies the fact
+above to $n=|\Delta_K|$, which is not zero. For a prime factor $p$ of
+$|\Delta_K|$, the hypothesis gives $\sigma$ with index $b\ne0$ and
+$p^{b}\mid\Delta_K$. The index condition leaves $a\le b$, so
+$p^{a}\mid p^{b}\mid\Delta_K$ ([lines 39–45](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L39-L45), `P.M14822 33–39`). Hence
+$R_K^{a}\mid|\Delta_K|$, and the three conclusions follow in [lines 47–49](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L47-L49)
+(`P.M14822 41–43`):
+
+* $R_K>0$, as a product of primes;
+* $R_K^{a}\le|\Delta_K|$, since a divisor of a positive integer is at most
+  that integer;
+* each prime $p\mid\Delta_K$ divides $R_K$, as one of the factors of the
+  product.
+
+**Taking the root.** [`le_rpow_one_div_of_pow_le`](../Edition/P/ExplicitBounds/D/DiscriminantRadicalPowerBound.lean#L51-L56)
+(`P.M14822 45–50`) turns $m^{a}\le X$ into $m\le X^{1/a}$ for natural numbers
+$m$ and $a>0$ and a real $X$. It writes $m=(m^{a})^{1/a}$ and uses that
+$t\mapsto t^{1/a}$ is increasing on the nonnegative reals.
+
+**Where the covering uses them.** In
+[`malle_upper_of_unramified_outside`](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L16-L67)
+(`w421085`, `P.M64306 10–61`), [lines 28–29](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L28-L29) (`P.M64306 22–23`) obtain the
+three conclusions for a field $K$ of the family. Then [lines 30–37](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L30-L37)
+(`P.M64306 24–31`) move $R_K^{a}\le|\Delta_K|$ to the real numbers and combine
+it with $|\Delta_K|\le X$. After that, [line 38](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L38) (`P.M64306 32`) places $K$ in
+the family with modulus $R_K$: positivity gives $1\le R_K$, and the third
+conclusion is the condition on the primes. Finally [line 39](../Edition/P/ExplicitBounds/M/MalleUpperBoundFromRamification.lean#L39) (`P.M64306 33`)
+takes the root, which gives $R_K\le\lfloor X^{1/a}\rfloor$. The six-iteration
+path makes the same two calls in
+[`malle_upper_of_unramified_outside2`](../Edition/P/ExplicitBounds/U/UniformFieldCountReductions.lean#L80-L101)
+(`w008701`, `P.M67740 74–95`), at [lines 93–99](../Edition/P/ExplicitBounds/U/UniformFieldCountReductions.lean#L93-L99) (`P.M67740 87–93`).
 
 ### Counting power classes by adjoining roots
 
@@ -447,7 +507,7 @@ Cancelling the nonzero factorial gives $R(z_0)=0$. Hence $P\mid R$, so $\beta=0$
 
 ### The one-coordinate count
 
-[`MinimalElementCount`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L97-L100) is a proved, explicit counterpart of the one-coordinate count in `P.M41202 19–24`. The same constant appears in the norm bound and in the divisor. Put $c=2^{(g+4)^2}$. Assume $n\le g$, $J\ge T_5(6(g+4)^4+24)$ and $0<m\le e^J$.
+[`MinimalElementCount`](../Edition/P/ExplicitBounds/T/TowerCountingReductionFramework.lean#L97-L100) is a proved, explicit counterpart of the one-coordinate count in [`P.M41202 19–24`](../Edition/P/ExplicitBounds/F/FieldGenerationCountingHypotheses.lean#L26-L31). The same constant appears in the norm bound and in the divisor. Put $c=2^{(g+4)^2}$. Assume $n\le g$, $J\ge T_5(6(g+4)^4+24)$ and $0<m\le e^J$.
 Fix one map $\pi$ from the $n+1$ indices to themselves. Let $T\subset\mathbb C$ be a
 finite set of first coordinates of minimal vectors for this $m,\pi$ with
 $\|z\|\le e^{cJ}$. The conclusion is $\#T\le e^{J/c}$. The proof in [`minimal_element_count_reduction`](../Edition/P/ExplicitBounds/M/MinimalElementCountFromRigidPoints.lean#L68-L186) uses
@@ -526,7 +586,7 @@ The exponent $27=6\cdot4+3$ therefore comes from the torsion row. [`all_counts_o
 
 ## One deeper dependency
 
-The common input `w865362` (`P.M43789 28–37`) concerns rational points with tangent directions and local determinant constraints. Its conclusion gives a nonzero integer polynomial of controlled size vanishing on selected coordinates (`P.M17856 14–38` and `P.M93817 40–41`). The construction in `P.M43789 18–26` uses the same uniform prime-selection result as [Effective Roth](EffectiveRoth.md).
+The common input `w865362` ([`P.M43789 28–37`](../Edition/P/ExplicitBounds/P/ProjectiveLevelAndSharpInequalityAssembly.lean#L35-L47)) concerns rational points with tangent directions and local determinant constraints. Its conclusion gives a nonzero integer polynomial of controlled size vanishing on selected coordinates ([`P.M17856 14–38`](../Edition/P/ExplicitBounds/T/TangentDeterminantAndLevelBounds.lean#L19-L43) and [`P.M93817 40–41`](../Edition/P/ExplicitBounds/W/WittLiftsAndLocalTowerCriteria.lean#L46-L47)). The construction in [`P.M43789 18–26`](../Edition/P/ExplicitBounds/P/ProjectiveLevelAndSharpInequalityAssembly.lean#L24-L33) uses the same uniform prime-selection result as [Effective Roth](EffectiveRoth.md).
 
 **The tangent height bound.** [`LevelBoundsAllLevels`](../Edition/P/ExplicitBounds/T/TangentDeterminantAndLevelBounds.lean#L42-L43) asks for the bound at every $K,k,L,m$ with $0<k\le2^L$. The size cap is $2^{2^L}$. Writing $e=$ `levelExponent3 K k L`, the relation weight cap is $\kappa=2^{2^e}$ and the threshold is $T=(m+2)^\kappa$.
 

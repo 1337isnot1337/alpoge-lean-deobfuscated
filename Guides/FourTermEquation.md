@@ -113,7 +113,7 @@ $$
 h(s)\le 512\,W(S)+d\bigl(84^2\,\mathcal A(3,3,d,8)+84^3\bigr)\bigl(1+\log|\Delta|\bigr).
 $$
 
-At `P.M02276 192` ([line 198](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L198)), `w589633` produces $\sigma,X,Y,\lambda$ over $\overline F$ with $X,Y,\lambda\ne0$, $(X+1)^2(Y+1)^2=2XY$ and $\iota(s(\sigma(j)))=\lambda\,T(X,Y)_j$. Set $W=2X/(X+1)^2$.
+At [`P.M02276 192`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L198) ([line 198](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L198)), `w589633` produces $\sigma,X,Y,\lambda$ over $\overline F$ with $X,Y,\lambda\ne0$, $(X+1)^2(Y+1)^2=2XY$ and $\iota(s(\sigma(j)))=\lambda\,T(X,Y)_j$. Set $W=2X/(X+1)^2$.
 
 **Degenerate branch (`P.M02276 193–215`, [lines 199–221](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L199-L221)).** Suppose $\mathrm{Lw}(W)=0$, $X^8=1$ or $Y^8=1$. Since $X$ and $Y$ are integral over $F$, the intermediate field $M=F(X,Y)\subseteq\overline F$ is finite over $F$, hence a number field. Lemma `w020287` ([`logHeight_sum_bounded_of_degenerate`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L74-L90), `P.M02276 68–84`) bounds $h_1^M(X)+h_1^M(Y)\le 36d_M$ across all five cases:
 
@@ -177,7 +177,7 @@ The sharper bounds explain the table. In Lean each `linarith` call
 proves the common target $h(X)+h(Y)\le 36d_M$ directly.
 <!-- passage-translation:end -->
 
-**Descent and reindexing (`P.M02276 216–225`, [lines 222–231](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L222-L231)).** Otherwise $\mathrm{Lw}(W)\ne0$, $X^8\ne1$ and $Y^8\ne1$. Every $t_j=\lambda\,T(X,Y)_j=\iota(s(\sigma(j)))$ lies in $\mathrm{range}\,\iota$.
+**Descent and reindexing ([`P.M02276 216–225`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L222-L231), [lines 222–231](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L222-L231)).** Otherwise $\mathrm{Lw}(W)\ne0$, $X^8\ne1$ and $Y^8\ne1$. Every $t_j=\lambda\,T(X,Y)_j=\iota(s(\sigma(j)))$ lies in $\mathrm{range}\,\iota$.
 
 1. **Descending $W$.** Lemma `w855911` ([`parameter_in_range_or_lw_zero`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L121-L143), `P.M38354 115–137`) notes $X+1\ne0$ and uses the two identities `w176884` ([`P.M38354 84–91`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L90-L97)) and `w204399` ([`P.M38354 93–102`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L99-L108)) to show that both $r=W^4=4t_0t_1/(t_2t_3)$ and $q=2W^3-5W^2+4W=\bigl(r+4-(t_0+t_1)^2/(t_2t_3)\bigr)/4$ (called `c` in Lean) lie in $\mathrm{range}\,\iota$. Then `w204871` ([`recover_parameter_from_powers`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L110-L119), `P.M38354 104–113`) writes
 
@@ -203,13 +203,13 @@ $$
 W_f(x)\le \frac{7}{4}h_1(x)+W(S)+18d.
 $$
 
-First (`P.M02276 93–99`, [lines 99–105](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L99-L105)), completing the square $2x^2+3x+2=\bigl((4x+3)^2+7\bigr)\cdot 8^{-1}$ yields
+First ([`P.M02276 93–99`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L99-L105), [lines 99–105](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L99-L105)), completing the square $2x^2+3x+2=\bigl((4x+3)^2+7\bigr)\cdot 8^{-1}$ yields
 
 $$
 h_1(2x^2+3x+2)\le 2(4d+h_1(x)+3d+d)+d+7d+8d=2h_1(x)+32d.
 $$
 
-Next, every prime counted in $W_f(x)$ falls into $S_2\cup Z\cup P_\infty\cup Z_g$, where $S_2=\{v : v\in S\lor v(2)\ne 1\}$ (`A` in Lean), and off $S_2$ (so $v\notin S$ and $v(2)=1$) the three sets are $Z$ ($v(x)<1$), $P_\infty$ ($1<v(x)$, Lean's `Pl`) and $Z_g$ ($v(2x^2+3x+2)<1$, Lean's `w985113` / `zeroSet`), at `P.M02276 109–119` ([lines 115–125](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L115-L125)). For primes with $v(2)=1$ (hence $v(3)=v(1+2)\le 1$), `w372073` ([`curve_valuation_parity_and_order`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L422-L532), `P.M38354 416–526`) rests on the curve identity `w119191` ([`neg_cubic_eq_square`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L410-L416), `P.M38354 404–410`):
+Next, every prime counted in $W_f(x)$ falls into $S_2\cup Z\cup P_\infty\cup Z_g$, where $S_2=\{v : v\in S\lor v(2)\ne 1\}$ (`A` in Lean), and off $S_2$ (so $v\notin S$ and $v(2)=1$) the three sets are $Z$ ($v(x)<1$), $P_\infty$ ($1<v(x)$, Lean's `Pl`) and $Z_g$ ($v(2x^2+3x+2)<1$, Lean's `w985113` / `zeroSet`), at [`P.M02276 109–119`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L115-L125) ([lines 115–125](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L115-L125)). For primes with $v(2)=1$ (hence $v(3)=v(1+2)\le 1$), `w372073` ([`curve_valuation_parity_and_order`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L422-L532), `P.M38354 416–526`) rests on the curve identity `w119191` ([`neg_cubic_eq_square`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L410-L416), `P.M38354 404–410`):
 
 $$
 -x(2x^2+3x+2)=\left(\frac{(x+1)^2(y^2-1)}{2y}\right)^2.
@@ -217,7 +217,7 @@ $$
 
 Writing $k_x,k_g,k_s\in\mathbb Z$ for the exponents in $v(x)=\exp(k_x)$, $v(2x^2+3x+2)=\exp(k_g)$ and the right-hand base (all nonzero), this forces $k_x+k_g=2k_s$:
 
-* If $k_x<0$ ($Z$), then $v(2x^2+3x)<1=v(2)$, so $k_g=0$ and $k_x=2k_s=-2m$ for some integer $m>0$. Moreover $v(x+1)=1$, and $(x+1)^2(y+1)^2=2xy$ forces $v(y)=1$ (a negative exponent $k_y$ would compare $0$ with $k_x+k_y<0$; a positive $k_y$ would compare $2k_y$ with $k_x+k_y<k_y$). Thus $T(x,y)$ has exponents $4k_x=-8m,0,0,0$, so $\sup_j v(T(x,y)_j)=1$ and $v(T(x,y)_0)=\exp(-8m)\sup_j v(T(x,y)_j)$. Because $v\notin S$, `AvoidsOrderEight` rules out $m=1$ (`P.M02276 125–128`, [lines 131–134](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L131-L134)), giving $m\ge 2$ and $v(x)\le\exp(-4)$.
+* If $k_x<0$ ($Z$), then $v(2x^2+3x)<1=v(2)$, so $k_g=0$ and $k_x=2k_s=-2m$ for some integer $m>0$. Moreover $v(x+1)=1$, and $(x+1)^2(y+1)^2=2xy$ forces $v(y)=1$ (a negative exponent $k_y$ would compare $0$ with $k_x+k_y<0$; a positive $k_y$ would compare $2k_y$ with $k_x+k_y<k_y$). Thus $T(x,y)$ has exponents $4k_x=-8m,0,0,0$, so $\sup_j v(T(x,y)_j)=1$ and $v(T(x,y)_0)=\exp(-8m)\sup_j v(T(x,y)_j)$. Because $v\notin S$, `AvoidsOrderEight` rules out $m=1$ ([`P.M02276 125–128`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L131-L134), [lines 131–134](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L131-L134)), giving $m\ge 2$ and $v(x)\le\exp(-4)$.
 * If $k_x>0$ ($P_\infty$), then $v(3x+2)<v(2x^2)=\exp(2k_x)$, so $k_g=2k_x$ and $3k_x=2k_s$; thus $k_x=2m$ for some $m>0$, giving $v(x^{-1})\le\exp(-2)$.
 * If $k_g<0$ ($Z_g$), the two preceding clauses rule out $k_x<0$ and $k_x>0$, leaving $k_x=0$ and $k_g=2k_s=-2m$ for some $m>0$, giving $v(2x^2+3x+2)\le\exp(-2)$.
 
@@ -232,7 +232,7 @@ Helper `w518561` ([`mul_count_le_log_height`](../Edition/P/Arithmetic/E/Exceptio
 
 Adding the four rows gives $\bigl(\tfrac{1}{4}+\tfrac{1}{2}+1\bigr)h_1(x)+W(S)+(2+16)d=\tfrac{7}{4}h_1(x)+W(S)+18d$ (by monotonicity `w011796`, [`P.M38354 628–643`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L634-L649), and union subadditivity `w204121`, [`P.M38354 645–655`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L651-L661)).
 
-Returning to `w443447` (`P.M02276 226–240`, [lines 232–246](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L232-L246)), write $K_F=\mathcal A(3,3,d,8)\bigl(1+\log|\Delta|\bigr)$. Lean proves
+Returning to `w443447` ([`P.M02276 226–240`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L232-L246), [lines 232–246](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L232-L246)), write $K_F=\mathcal A(3,3,d,8)\bigl(1+\log|\Delta|\bigr)$. Lean proves
 
 $$
 h_1(x)\le 8\bigl(W(S)+18d+d\,K_F\bigr)
@@ -240,14 +240,14 @@ $$
 
 by splitting on whether $2x^2+3x+2=0$:
 
-* **If $2x^2+3x+2=0$** (`P.M02276 228–233`, [lines 234–239](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L234-L239)): rewrite as $x^2=-(3\cdot 2^{-1})x-1$. Lemma `w072318` gives $h_1(x)\le h_1(3)+h_1(2)+d\le 6d\le 144d=8\cdot 18d$ (with $W(S),d\,K_F\ge0$).
+* **If $2x^2+3x+2=0$** ([`P.M02276 228–233`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L234-L239), [lines 234–239](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L234-L239)): rewrite as $x^2=-(3\cdot 2^{-1})x-1$. Lemma `w072318` gives $h_1(x)\le h_1(3)+h_1(2)+d\le 6d\le 144d=8\cdot 18d$ (with $W(S),d\,K_F\ge0$).
 * **If $2x^2+3x+2\ne0$** (`P.M02276 234–240`, [lines 240–246](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L240-L246)): lemma `w216033` ([`avoids_order_eight_of_scaled_perm`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L388-L408), `P.M38354 382–402`) transfers the order-eight avoidance from $s_i$ to $T(x,y)_0$ using $\pi(0)=i$ and $\mu\ne0$, so `w046142` gives $W_f(x)\le\tfrac{7}{4}h_1(x)+W(S)+18d$. In the opposite direction, `w295008` ([`LinearDiscriminantPolynomialBound`](../Edition/P/Arithmetic/U/UniformQuadrupleHeightReduction.lean#L24-L31), `P.M03121 19–26`) states that for every $f\in\mathbb Z[X]$ whose image $f_{\mathbb Q}\in\mathbb Q[X]$ is separable, all $H,d,n\in\mathbb N$ with $|f_k|\le H$ for every coefficient $f_k$, every number field $F$ with $[F:\mathbb Q]=d$, and every $x\in F$ with $f_{\mathbb Q}(x)\ne0$,
 
   $$
   \left(\deg f_{\mathbb Q}-1-\frac{1}{n+1}\right)\mathrm{ht}(x)\le\frac{W\bigl(\{v : 1<v(x)\lor v(f_{\mathbb Q}(x))<1\}\bigr)}{d}+\mathcal A(\deg f,H,d,n)\bigl(1+\log|\Delta|\bigr).
   $$
 
-  Lean applies this to `w379523` ([`curveCubic`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L759-L761), `P.M38354 753–755`), $f(X)=2X^3+3X^2+2X$, with $H=3$, $d=[F:\mathbb Q]$ and $n=8$, supplying four proved facts from `P.M38354`: `w335489` ([`762–764`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L768-L770), $\deg f_{\mathbb Q}=3$, matching $\deg f$ by injectivity of $\mathbb Z\to\mathbb Q$); `w012630` ([`766–774`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L772-L780), separability of $f_{\mathbb Q}$ via the Bézout identity $\bigl(-\tfrac{9}{7}X-\tfrac{18}{7}\bigr)f_{\mathbb Q}(X)+\bigl(\tfrac{3}{7}X^2+\tfrac{15}{14}X+\tfrac{1}{2}\bigr)f'_{\mathbb Q}(X)=1$); `w475141` ([`776–780`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L782-L786), $|f_k|\le 3$); and `w218187` ([`782–786`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L788-L792), $f_{\mathbb Q}(x)=x(2x^2+3x+2)$, nonzero since $x\ne0$ and $2x^2+3x+2\ne0$). Multiplying by $d>0$ clears the denominators in $\mathrm{ht}(x)$ and $W_f(x)/d$, and `norm_num` simplifies $3-1-\tfrac{1}{8+1}=\tfrac{17}{9}$, giving $\tfrac{17}{9}h_1(x)\le W_f(x)+d\,K_F$. `linarith` at `P.M02276 240` ([line 246](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L246)) combines this with `w046142`; as arithmetic, $\tfrac{17}{9}-\tfrac{7}{4}=\tfrac{5}{36}>0$ and $\tfrac{36}{5}<8$ (without forbidding $m=1$ on $Z$, the upper-bound slope would have been $\tfrac{1}{2}+\tfrac{1}{2}+1=2>\tfrac{17}{9}$).
+  Lean applies this to `w379523` ([`curveCubic`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L759-L761), `P.M38354 753–755`), $f(X)=2X^3+3X^2+2X$, with $H=3$, $d=[F:\mathbb Q]$ and $n=8$, supplying four proved facts from `P.M38354`: `w335489` ([`762–764`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L768-L770), $\deg f_{\mathbb Q}=3$, matching $\deg f$ by injectivity of $\mathbb Z\to\mathbb Q$); `w012630` ([`766–774`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L772-L780), separability of $f_{\mathbb Q}$ via the Bézout identity $\bigl(-\tfrac{9}{7}X-\tfrac{18}{7}\bigr)f_{\mathbb Q}(X)+\bigl(\tfrac{3}{7}X^2+\tfrac{15}{14}X+\tfrac{1}{2}\bigr)f'_{\mathbb Q}(X)=1$); `w475141` ([`776–780`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L782-L786), $|f_k|\le 3$); and `w218187` ([`782–786`](../Edition/P/Arithmetic/E/ExceptionalQuadrupleFiniteness.lean#L788-L792), $f_{\mathbb Q}(x)=x(2x^2+3x+2)$, nonzero since $x\ne0$ and $2x^2+3x+2\ne0$). Multiplying by $d>0$ clears the denominators in $\mathrm{ht}(x)$ and $W_f(x)/d$, and `norm_num` simplifies $3-1-\tfrac{1}{8+1}=\tfrac{17}{9}$, giving $\tfrac{17}{9}h_1(x)\le W_f(x)+d\,K_F$. `linarith` at [`P.M02276 240`](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L246) ([line 246](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L246)) combines this with `w046142`; as arithmetic, $\tfrac{17}{9}-\tfrac{7}{4}=\tfrac{5}{36}>0$ and $\tfrac{36}{5}<8$ (without forbidding $m=1$ on $Z$, the upper-bound slope would have been $\tfrac{1}{2}+\tfrac{1}{2}+1=2>\tfrac{17}{9}$).
 
 Finally, `P.M02276 241` ([line 247](../Edition/P/Arithmetic/F/FourTermHeightBoundsOverNumberFields.lean#L247)) combines $h(s)\le\sum_{j=0}^3 h_1(T(x,y)_j)$ with four copies of `w918537`, the bound $h_1(y)\le 3h_1(x)+8d$ from `w438168`, and the bound on $h_1(x)$ via `linarith`. As arithmetic, $h(s)\le 16(4h_1(x)+8d)+16d=64h_1(x)+144d\le 512\,W(S)+512\,d\,K_F+9360\,d$, and $512\le 84^2=7056$ while $9360\le 84^3=592704$.
 

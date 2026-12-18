@@ -34,12 +34,12 @@ For example, for a genus-two curve over $\mathbb Q$ with good reduction away fro
 
 The public genus is the dimension of the intersection, over the points of $C$, of the spaces spanned by $a\,du$ for $a,u$ in the local ring. Good reduction at a prime means a smooth proper scheme over its valuation ring whose generic fiber is identified by a pullback square (`Statements.EffectiveShafarevich 42–57` and `Statements.EffectiveShafarevich 67–81`).
 
-`Statements.EffectiveShafarevichDefinitions 12–37` converts between the two curve structures and checks the height, plane model and conductor definitions. Follow `Statements.EffectiveShafarevichProved 1–4` to `P.M01366 7`. There are two inputs.
+`Statements.EffectiveShafarevichDefinitions 12–37` converts between the two curve structures and checks the height, plane model and conductor definitions. Follow `Statements.EffectiveShafarevichProved 1–4` to [`P.M01366 7`](../Edition/P/Curves/S/ShafarevichFinalCorollaries.lean#L12). There are two inputs.
 
-* **Transfer of geometry.** `P.M38697 181` supplies the results collected at `P.M65371 172–189`. In `P.M07611 48–72` the proof extends constants to $\overline F$, producing a field $L$ in a pushout with $K$ and $\overline F$. It identifies its genus and transports reduction at each prime outside $S$. A reduction includes a function from $K$ whose residue stays transcendental and preserves the degree of the associated extension. It also preserves genus, and residues from $K$ generate the reduced field over its new constants (`P.M87205 40–56` and `P.M87205 80–83`).
-* **A bound for that field data.** `P.M11876 20–27` asks for the plane model over $F$ with generators in $K$, even though the hypotheses involve $L$. `P.M35885 28–35` gives the factor $\operatorname{ack}(28,b+5)$.
+* **Transfer of geometry.** [`P.M38697 181`](../Edition/P/Curves/S/ShafarevichBaseInputProjections.lean#L187) supplies the results collected at [`P.M65371 172–189`](../Edition/P/Curves/C/CurveArithmeticDependencyAssembly.lean#L177-L194). In [`P.M07611 48–72`](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L54-L78) the proof extends constants to $\overline F$, producing a field $L$ in a pushout with $K$ and $\overline F$. It identifies its genus and transports reduction at each prime outside $S$. A reduction includes a function from $K$ whose residue stays transcendental and preserves the degree of the associated extension. It also preserves genus, and residues from $K$ generate the reduced field over its new constants ([`P.M87205 40–56`](../Edition/P/Arithmetic/R/ResidueReductionOfFunctionFields.lean#L46-L62) and [`P.M87205 80–83`](../Edition/P/Arithmetic/R/ResidueReductionOfFunctionFields.lean#L86-L89)).
+* **A bound for that field data.** [`P.M11876 20–27`](../Edition/P/Arithmetic/E/EffectivePlaneModelHeightStatement.lean#L25-L32) asks for the plane model over $F$ with generators in $K$, even though the hypotheses involve $L$. [`P.M35885 28–35`](../Edition/P/Arithmetic/E/EffectivePlaneModelBounds.lean#L37-L45) gives the factor $\operatorname{ack}(28,b+5)$.
 
-One subtlety in the transfer is the genus comparison. For a nonconstant $\phi$ and sufficiently large $m$, a space of functions integral over $k[\phi]$ and, after division by $\phi^m$, integral over $k[\phi^{-1}]$ has dimension $m[L:k(\phi)]+1-g$ (`P.M37681 13–18`). `P.M07611 14–46` identifies this space with the divisor space for $m$ times the pole divisor of $\phi$. Comparing the two large-degree dimension formulas identifies the genera.
+One subtlety in the transfer is the genus comparison. For a nonconstant $\phi$ and sufficiently large $m$, a space of functions integral over $k[\phi]$ and, after division by $\phi^m$, integral over $k[\phi^{-1}]$ has dimension $m[L:k(\phi)]+1-g$ ([`P.M37681 13–18`](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L19-L24)). `P.M07611 14–46` identifies this space with the divisor space for $m$ times the pole divisor of $\phi$. Comparing the two large-degree dimension formulas identifies the genera.
 
 ### Why the two genus formulas agree
 
@@ -98,17 +98,17 @@ $g_{\rm div}=g$.
 
 ## A family whose products have controlled coefficients
 
-Here is the path through `P.M89177 30–41`. First enlarge $S$ to $S'$ by adding primes dividing $c!$, where $c=8n^4$. Outside $S'$ all integers from $1$ through $c$ are units locally. The cost is
+Here is the path through [`P.M89177 30–41`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L35-L46). First enlarge $S$ to $S'$ by adding primes dividing $c!$, where $c=8n^4$. Outside $S'$ all integers from $1$ through $c$ are units locally. The cost is
 
 $$
 D(S')\le (1+\log(c!))D(S)
 $$
 
-by `P.M97651 16` and `P.M08139 51–65`.
+by [`P.M97651 16`](../Edition/P/Arithmetic/W/WeightedChartLineFrames.lean#L21) and [`P.M08139 51–65`](../Edition/P/Arithmetic/C/ConductorBoundsForSmallPrimeEnlargement.lean#L56-L70).
 
-Choose a transcendental $x\in K$. Write $V_j$ for the space in $K$ obtained by pulling back the divisor space for $j\,\operatorname{div}(dx)$ in $L$. This is the description of regular $j$-differentials by their coefficients relative to $(dx)^j$ (`P.M77348 24–37` and `P.M28183 16–22`). The proof uses $V_4$, of dimension $7(g-1)$, with a family $e$ of length $(d+1)7(g-1)$. It starts from a basis, chooses local generators agreeing with that basis away from finitely many primes, then constructs a single spanning family matching the required local modules outside $S'$ (`P.M74425 49–78` and `P.M74425 104–117`).
+Choose a transcendental $x\in K$. Write $V_j$ for the space in $K$ obtained by pulling back the divisor space for $j\,\operatorname{div}(dx)$ in $L$. This is the description of regular $j$-differentials by their coefficients relative to $(dx)^j$ ([`P.M77348 24–37`](../Edition/P/AdditionalResults/D/DifferentialDivisorAndSpaces.lean#L30-L43) and [`P.M28183 16–22`](../Edition/P/Arithmetic/P/PluricanonicalDescentAndParameterChange.lean#L21-L27)). The proof uses $V_4$, of dimension $7(g-1)$, with a family $e$ of length $(d+1)7(g-1)$. It starts from a basis, chooses local generators agreeing with that basis away from finitely many primes, then constructs a single spanning family matching the required local modules outside $S'$ ([`P.M74425 49–78`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L55-L84) and [`P.M74425 104–117`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L110-L123)).
 
-The assertion about $e$ at height $J$ has three parts (`P.M54927 69–91` and `P.M44847 29–31`).
+The assertion about $e$ at height $J$ has three parts ([`P.M54927 69–91`](../Edition/P/Arithmetic/G/GoodReductionCurveDatum.lean#L75-L97) and [`P.M44847 29–31`](../Edition/P/Arithmetic/L/LocalIntegralSpanAndBasisBounds.lean#L34-L36)).
 
 1. Its $F$-span is $V_4$.
 2. There is a single linearly independent family $(b_j)$ in $K$ such that each product of $n$ members of $e$, repetitions allowed, can be written $\sum_j T_j b_j$ with each $T_j\in F$ of absolute logarithmic height at most $J$.
@@ -118,18 +118,18 @@ The initial construction supplies some $J$. An estimate independent of that firs
 
 ## Why halving works
 
-Write $H^{[i]}$ for $i$-fold iteration of a function $H$ and $D'=D(S')$. The input `P.M84485 55–57` takes a sufficiently large $J$ and gives lattice and norm estimates at scale $J/m$. These involve both $V_4$ and $V_{4n}$. In particular multiplication sends the product of $n$ elements of the first lattice into the second, with a corresponding norm inequality at infinity (`P.M54927 93–103`).
+Write $H^{[i]}$ for $i$-fold iteration of a function $H$ and $D'=D(S')$. The input [`P.M84485 55–57`](../Edition/P/Arithmetic/B/BoundedRationalBasisRepresentations.lean#L60-L62) takes a sufficiently large $J$ and gives lattice and norm estimates at scale $J/m$. These involve both $V_4$ and $V_{4n}$. In particular multiplication sends the product of $n$ elements of the first lattice into the second, with a corresponding norm inequality at infinity ([`P.M54927 93–103`](../Edition/P/Arithmetic/G/GoodReductionCurveDatum.lean#L99-L109)).
 
-This input comes from `P.M49663 37–68`. Its arithmetic hypothesis includes a bound on the negative sum of local logarithms of selected nonzero values. The selection may vary with the place. Under the polynomial and height hypotheses the sum is strictly less than $J/s$ (`P.M43401 11–14` and `P.M56052 13–23`). The passage from those hypotheses to the lattice estimates is a substantive input to the descent.
+This input comes from [`P.M49663 37–68`](../Edition/P/Arithmetic/N/NineJumpChartTransferEstimate.lean#L42-L73). Its arithmetic hypothesis includes a bound on the negative sum of local logarithms of selected nonzero values. The selection may vary with the place. Under the polynomial and height hypotheses the sum is strictly less than $J/s$ ([`P.M43401 11–14`](../Edition/P/Arithmetic/W/WittPolynomialHeightBoundStatements.lean#L17-L20) and [`P.M56052 13–23`](../Edition/P/Arithmetic/W/WittGluingLocalLogEstimate.lean#L18-L28)). The passage from those hypotheses to the lattice estimates is a substantive input to the descent.
 
-In `P.M07251 63–98` the three iteration counts are $i+20$, $i+24$ and
+In [`P.M07251 63–98`](../Edition/P/Arithmetic/S/SizeScaledIntegralBasisExistence.lean#L69-L104) the three iteration counts are $i+20$, $i+24$ and
 $i+30$. Take $i=0$ here and write $H$ for the growth function. Set
 $C_0=H^{[20]}(b)$, $m=4C_0$ and $B=H^{[24]}(b)D'$. The growth estimates give
 $1\le C_0$ and $4C_0\le H^{[23]}(b)\le H^{[24]}(b)$. Since $D'\ge 1$,
 every $J\ge B$ satisfies $0<4C_0D'\le J$.
 
 At such a $J$ the uniform threshold hypothesis supplies a lattice pair
-at scale $J/(4C_0)$. Converting it back to generators (`P.M07251 19–25`)
+at scale $J/(4C_0)$. Converting it back to generators ([`P.M07251 19–25`](../Edition/P/Arithmetic/S/SizeScaledIntegralBasisExistence.lean#L25-L31))
 gives a new bound of
 
 $$
@@ -142,7 +142,7 @@ remaining $J/4$ because $4C_0D'\le J$.
 
 ### The halving step, in detail
 
-The lemma behind the descent (`P.M26877 12–34`) works for any predicate
+The lemma behind the descent ([`P.M26877 12–34`](../Edition/P/Arithmetic/H/HalvingArgumentForIntegralBases.lean#L17-L39)) works for any predicate
 $P:\mathbb R\to\mathrm{Prop}$ and any positive threshold $B$. Start with
 a witness $P(J_0)$. If $P(J)$ and $B\le J$ always imply $P(J/2)$, then
 some $J\le B$ satisfies $P(J)$.
@@ -158,12 +158,12 @@ $B>0$ and $k\le 2^k$, we have $J_0<kB\le 2^k B$. Dividing by $2^k>0$
 gives $J_0/2^k\le B$, so either alternative at this $k$ supplies a witness.
 
 In the application, $P(J)$ says that some family $e$ satisfies
-`IsIntegralSpanningBasis J e` (`P.M07251 81–96`). Increasing the bound keeps
+`IsIntegralSpanningBasis J e` ([`P.M07251 81–96`](../Edition/P/Arithmetic/S/SizeScaledIntegralBasisExistence.lean#L87-L102)). Increasing the bound keeps
 the same family. Only the size estimate changes. The span and local
-unit-sublattice conditions stay fixed (`P.M26877 36–38`). This monotonicity
+unit-sublattice conditions stay fixed ([`P.M26877 36–38`](../Edition/P/Arithmetic/H/HalvingArgumentForIntegralBases.lean#L41-L43)). This monotonicity
 lets us use the displayed estimate to get $P(J/2)$, even if the new bound
 is smaller. Once the lemma yields $J\le B$, the same reasoning gives the
-looser bound $H^{[30]}(b)D'$ used for projection (`P.M07251 97–98`).
+looser bound $H^{[30]}(b)D'$ used for projection ([`P.M07251 97–98`](../Edition/P/Arithmetic/S/SizeScaledIntegralBasisExistence.lean#L103-L104)).
 
 ### How power sums bound a norm
 
@@ -235,17 +235,17 @@ right-hand side.
 
 ## Projecting to the plane and paying for the constants
 
-Take three linear combinations $s_0,s_1,s_2$ of the improved family, using integer coefficients in $[0,c]$. The two generators are $u=s_1/s_0$ and $v=s_2/s_0$. `P.M51870 118–135` constructs two triples with complementary local properties. The final extraction uses the first. Its monic equation in $Y$ has degree $[K:F(u)]=n$, and each nonzero coefficient of $X^iY^j$ satisfies $i+j\le n$ (`P.M09964 17–18`, `P.M09964 27–28`, `P.M09964 61–73`, `P.M09964 89–91` and `P.M51870 85–105`).
+Take three linear combinations $s_0,s_1,s_2$ of the improved family, using integer coefficients in $[0,c]$. The two generators are $u=s_1/s_0$ and $v=s_2/s_0$. [`P.M51870 118–135`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L123-L140) constructs two triples with complementary local properties. The final extraction uses the first. Its monic equation in $Y$ has degree $[K:F(u)]=n$, and each nonzero coefficient of $X^iY^j$ satisfies $i+j\le n$ ([`P.M09964 17–18`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L23-L24), [`P.M09964 27–28`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L33-L34), [`P.M09964 61–73`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L67-L79), [`P.M09964 89–91`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L95-L97) and [`P.M51870 85–105`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L90-L110)).
 
-After substituting $u$ the equation is the minimal polynomial of $v$ over $F(u)$. Monicity gives irreducibility back in $F[X][Y]$. The conversion to a two-variable polynomial bounds the support by $(n+1)^2$ and multiplies the individual height bound by that number (`P.M36390 38–75`). The estimate in `P.M47186 19–42` allows $H^{[37]}(b)\max(1,J)$ per coefficient before this multiplication.
+After substituting $u$ the equation is the minimal polynomial of $v$ over $F(u)$. Monicity gives irreducibility back in $F[X][Y]$. The conversion to a two-variable polynomial bounds the support by $(n+1)^2$ and multiplies the individual height bound by that number ([`P.M36390 38–75`](../Edition/P/Arithmetic/P/PlaneModelHeightsFromFourCanonicalBases.lean#L43-L80)). The estimate in [`P.M47186 19–42`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L24-L47) allows $H^{[37]}(b)\max(1,J)$ per coefficient before this multiplication.
 
-To see where the final index comes from, define $\mathcal J(H)(t)=H^{[H^{[99]}(t)]}(t)$ as in `P.M51105 9–11`. Starting with the auxiliary function in `P.M51912 92–93`, the proof uses eight applications of $\mathcal J$ for the arithmetic input (`P.M78841 91–94` and `P.M12818 68`), nine more to reach $H$ for the lattice estimates, and six more for the model, including the cost of $S'$ (`P.M46729 11–14` and `P.M89177 42–57`). `P.M17739 6–8` bounds all 23 applications together by $\operatorname{ack}(28,b+5)$. The last step keeps the same equation and increases the permitted height using nonnegativity of $D(S)$.
+To see where the final index comes from, define $\mathcal J(H)(t)=H^{[H^{[99]}(t)]}(t)$ as in `P.M51105 9–11`. Starting with the auxiliary function in `P.M51912 92–93`, the proof uses eight applications of $\mathcal J$ for the arithmetic input ([`P.M78841 91–94`](../Edition/P/Arithmetic/E/EffectiveLocalLogSumEstimates.lean#L96-L99) and [`P.M12818 68`](../Edition/P/Arithmetic/E/EffectiveNegativeLocalLogSum.lean#L73)), nine more to reach $H$ for the lattice estimates, and six more for the model, including the cost of $S'$ ([`P.M46729 11–14`](../Edition/P/Arithmetic/C/ComputablePlaneModelBounds.lean#L16-L20) and [`P.M89177 42–57`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L47-L62)). [`P.M17739 6–8`](../Edition/P/Arithmetic/A/AckermannBoundForIteratedBaseGrowth.lean#L11-L14) bounds all 23 applications together by $\operatorname{ack}(28,b+5)$. The last step keeps the same equation and increases the permitted height using nonnegativity of $D(S)$.
 
 To follow the assembly in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4, use the [source inventory](../CONTRIBUTING.md#trace-the-mathematics).
 
 ### The initial family, place by place
 
-`exists_integral_spanning_basis` (`P.M74425 49–57`,
+`exists_integral_spanning_basis` ([`P.M74425 49–57`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L55-L63),
 [`IntegralSpanningBasisExistence.lean:55–63`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L55-L63)) is the starting point of the descent.
 Given $F$ of degree $d$, $L$ the pushout of $K$ and $\bar F$ over $F$ and a one-variable function field over $\bar F$ of genus $g\ge2$, and good reduction outside a finite $S$, it produces a
 transcendental $x\in K$, reduction data $r$ at every $\mathfrak l\notin S$, a number $J$, and a family $e$ of length
@@ -258,7 +258,7 @@ locally integral span of $e$ equals the integral-section lattice at $4$. The las
 The proof of this existence theorem is a patching argument. It does not shrink $J$; any $J$ supplied by finiteness will do, because the halving descent above
 replaces it later.
 
-**The fixed basis.** Choose $x$ transcendental (`P.M74425 59`). Since $\deg 4K=8g-8>2g-2$, Riemann–Roch gives $\dim_F V_4=7(g-1)$; the code obtains this by
+**The fixed basis.** Choose $x$ transcendental ([`P.M74425 59`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L65)). Since $\deg 4K=8g-8>2g-2$, Riemann–Roch gives $\dim_F V_4=7(g-1)$; the code obtains this by
 rewriting with `finrank_regularFunctions_eq`, the genus hypothesis, and `regularFunctions_finiteDimensional`
 ([`IntegralSpanningBasisExistence.lean:65–72`](../Edition/P/Arithmetic/I/IntegralSpanningBasisExistence.lean#L65-L72)). Let $b$ be a basis of $V_4$ and $b'$
 its image in $K$. Then $\mathrm{span}_F(b')=V_4$ (`span_range_basis_coe`, lines 32–37 of the same file), $b'$ is linearly independent (lines 73–75), and
@@ -307,7 +307,7 @@ $\mathfrak l$ a scalar outside $\mathfrak l$ with controlled valuations elsewher
 213, and traced below) outputs $(d+1)n$ global generators, hence the factor $d+1$ in `gridDimension`; `local_integral_span_eq_of_clearing` (lines 46–62) converts "generates
 $\Lambda$ after clearing" into equality of local spans.
 
-**Where the $(d+1)n$ generators come from.** `exists_small_height_lattice_generators` (`P.M81005 35–42`,
+**Where the $(d+1)n$ generators come from.** `exists_small_height_lattice_generators` ([`P.M81005 35–42`](../Edition/P/Arithmetic/S/SmallHeightLatticeGenerators.lean#L40-L47),
 [`SmallHeightLatticeGenerators.lean:40–47`](../Edition/P/Arithmetic/S/SmallHeightLatticeGenerators.lean#L40-L47)) is a statement about one
 $\mathcal O_F$-submodule $\Lambda$ of $K$, in which $K$ is used only as an $F$-vector space. Suppose $f_1,\dots,f_n\in\Lambda$ are linearly independent over
 $F$, and a positive integer $N$ satisfies $N\Lambda\subseteq\sum_a\mathcal O_Ff_a$. Then there are $(d+1)n$ vectors $\sum_aP_{ia}f_a$ with $P_{ia}\in F$ that
@@ -352,7 +352,7 @@ $N^2$ in the place of the lemma's $N$ ([`PatchingLocalIntegralSpans.lean:213–2
 the two span statements are used there. The height bound is discarded by the `-` in the pattern at line 213. This agrees with the paragraph on the uncontrolled
 height below: no estimate is claimed for the patched family.
 
-**Approximating by an integer at every infinite place.** `exists_uniform_integer_approx_bound` (`P.M33062 87–88`,
+**Approximating by an integer at every infinite place.** `exists_uniform_integer_approx_bound` ([`P.M33062 87–88`](../Edition/P/Arithmetic/N/NumberFieldIntegerApproximation.lean#L93-L94),
 [`NumberFieldIntegerApproximation.lean:93–94`](../Edition/P/Arithmetic/N/NumberFieldIntegerApproximation.lean#L93-L94)) says: for each $d$ there is $C_0\ge1$
 such that in every number field $F$ of degree $d$, every $c\in F$ has some $b\in\mathcal O_F$ with $|c-b|_v\le\exp(C_0(1+\log|\mathrm{disc}\,F|))$ at all
 infinite places $v$. The proof finds a power basis made of small integers and rounds the coordinates.
@@ -453,7 +453,7 @@ every coefficient is integral at the place.
 
 ### From a height-bounded family to the plane equation
 
-The conversion `has_plane_model_of_bounded_basis` (`P.M47186 19–42`,
+The conversion `has_plane_model_of_bounded_basis` ([`P.M47186 19–42`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L24-L47),
 [`PlaneModelFromHeightBoundedBasis.lean:24–47`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L24-L47)) takes $X.IsHeightBoundedBasis\ J\ e$ —
 span and product bound, no local condition — and returns $\mathrm{HasPlaneModel2}\ F\ K\ (8g-8)\ (\mathrm{jump2}^{[4]}G\,b\cdot\max(1,J))$, assuming `Good G`, $2\le g$
 and $g,d\le b$. Three inputs are combined: a chart with separating coordinates, a size bound for its equation, and a support count.
@@ -472,7 +472,7 @@ polynomial $G\in\bar F[X][Y]$ is monic in $Y$ with $G(u,v)=0$, total degree $\le
 [`PlaneChartsAndHomogeneousEvaluation.lean:81–90`](../Edition/P/Arithmetic/P/PlaneChartsAndHomogeneousEvaluation.lean#L81-L90)). The imported construction
 `exists_covering_separating_charts` needs $2g+1\le\deg A$ (which is $2g+1\le8g-8$ for $g\ge2$), nonzero small nat casts, $8(\deg A)^4\le c$, and
 $\mathrm{span}(e)=V_A$ ([`CoveringSeparatingPlaneCharts.lean:234–242`](../Edition/P/Arithmetic/C/CoveringSeparatingPlaneCharts.lean#L234-L242)).
-`Datum3.exists_covering_chart_pair` (`P.M51870 118–135`) supplies the span equality over $\bar F$ by `span_basis_eq_pluricanonical`, applies that input, and
+`Datum3.exists_covering_chart_pair` ([`P.M51870 118–135`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L123-L140)) supplies the span equality over $\bar F$ by `span_basis_eq_pluricanonical`, applies that input, and
 descends both chart equations from $\bar F[X][Y]$ to $F[X][Y]$ by Galois descent (`exists_chart_equation`,
 [`FourCanonicalChartDescentAndCover.lean:79–88`](../Edition/P/Arithmetic/F/FourCanonicalChartDescentAndCover.lean#L79-L88)); the descended plane model
 satisfies $F(u,v)=K$ and $\deg_YG=[K:F(u)]$ (`plane_model`, lines 90–96 of the same file), transported back because bivariate base change is injective (lines 45–47). The conversion uses only the first chart and discards the second chart, the covering
@@ -494,7 +494,7 @@ $G^{[35]}b$. Extracting a coefficient in $Y$ and then in $X$ costs one iterate e
 scaled size to absolute log height. The recorded conclusion is $\mathrm{ht}((E_j)_i)\le G^{[37]}b\cdot\max(1,J)$ for all $i,j$
 ([`PlaneModelFromHeightBoundedBasis.lean:34–36`](../Edition/P/Arithmetic/P/PlaneModelFromHeightBoundedBasis.lean#L34-L36)).
 
-**Counting the support.** `has_plane_model_of_coeff_heights` (`P.M36390 38–75`,
+**Counting the support.** `has_plane_model_of_coeff_heights` ([`P.M36390 38–75`](../Edition/P/Arithmetic/P/PlaneModelHeightsFromFourCanonicalBases.lean#L43-L80),
 [`PlaneModelHeightsFromFourCanonicalBases.lean:43–80`](../Edition/P/Arithmetic/P/PlaneModelHeightsFromFourCanonicalBases.lean#L43-L80)) turns a per-coefficient
 bound $B$, `IsPlaneModel u v G` and `TotalDegreeLE n G` into $\mathrm{HasPlaneModel2}\ F\ K\ n\ ((n+1)^2B)$. Irreducibility of the bivariate $G$ is transported from the minimal
 polynomial of $v$ over $F(u)$: `h.monic.irreducible_of_irreducible_map` reduces to the image of $G$ under $F[X]\to F(u)$, which is the minimal polynomial by
@@ -518,7 +518,7 @@ transport, and the final absorption into $\mathrm{jump2}^{[4]}$.
 
 ### Six jumps, nine jumps, and the Ackermann factor
 
-`plane_model_bound_of_six_jumps` (`P.M89177 30–57`, [`SixJumpPlaneModelBound.lean:35–62`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L35-L62)) closes
+`plane_model_bound_of_six_jumps` ([`P.M89177 30–57`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L35-L62), [`SixJumpPlaneModelBound.lean:35–62`](../Edition/P/Arithmetic/S/SixJumpPlaneModelBound.lean#L35-L62)) closes
 the loop between the descent and the public bound. Fix $g\ge2$, $d$, $F$, $K$, $L$, $S$, with good reduction outside $S$. The moves are: enlarge $S$, run
 the halving descent at $S'$, convert to a plane model, and pay for the enlargement.
 
@@ -560,7 +560,7 @@ Internally it sets $K=\mathrm{jump2}^{[8]}\Gamma$, builds a reduced-basis family
 $b_2=\mathrm{jump2}^{[6]}\Gamma b_1$ (lines 53–57), bounds $Kb_2\le K^{[3]}b\le\mathrm{jump2}^{[9]}\Gamma b$ by monotonicity and one next-jump step (lines
 58–64), and bounds the transfer cost $2\cdot\mathrm{transferCost}\cdot m$ by $(b_2+2)^3\le Kb_2$ (lines 65–67). The reduced-basis estimates feeding
 `transfer_of_size_and_cost_bounds` (lines 28–40) and `lattice_pair_of_family_statement` (line 52) are inputs proved in the lattice-pair modules. Fifteen jumps
-are then just $15=6+9$: `plane_model_bound_of_fifteen_jumps` (`P.M46729 11–14`,
+are then just $15=6+9$: `plane_model_bound_of_fifteen_jumps` ([`P.M46729 11–14`](../Edition/P/Arithmetic/C/ComputablePlaneModelBounds.lean#L16-L20),
 [`ComputablePlaneModelBounds.lean:16–20`](../Edition/P/Arithmetic/C/ComputablePlaneModelBounds.lean#L16-L20)) rewrites $\mathrm{jump2}^{[15]}\Gamma$ as six
 jumps of $\mathrm{jump2}^{[9]}\Gamma$ (`Function.iterate_add_apply`), using `h.1.jump_iterate_step_bounded 9` for Goodness of $\mathrm{jump2}^{[9]}\Gamma$ and
 the chart transfer for the threshold.
@@ -574,7 +574,7 @@ assembled from `witt_lift_and_elimination_steps` (lines 54–89 of the same file
 needed by the fifteen-jump theorem. This is the deepest imported input of the whole proof: the local logarithmic sum estimate at scale $J/m$. Everything after
 it in this guide is growth bookkeeping.
 
-**From $23$ jumps to $\mathrm{ack}\,28$.** The final comparison (`P.M17739 6–8`,
+**From $23$ jumps to $\mathrm{ack}\,28$.** The final comparison ([`P.M17739 6–8`](../Edition/P/Arithmetic/A/AckermannBoundForIteratedBaseGrowth.lean#L11-L14),
 [`AckermannBoundForIteratedBaseGrowth.lean:11–14`](../Edition/P/Arithmetic/A/AckermannBoundForIteratedBaseGrowth.lean#L11-L14)) collapses $8+15=23$ jumps of the
 base bound into one Ackermann evaluation. By `iterate_amplify_le_ack_iterate`, $23$ jumps of a function dominated by $(\mathrm{ack}\,4)^{[5]}$ are dominated by
 $(\mathrm{ack}(4+23))^{[5]}=(\mathrm{ack}\,27)^{[5]}$
@@ -583,7 +583,7 @@ $(\mathrm{ack}(4+23))^{[5]}=(\mathrm{ack}\,27)^{[5]}$
 ([`AckermannBoundsForEffectiveGrowth.lean:82–94`](../Edition/P/Vojta/A/AckermannBoundsForEffectiveGrowth.lean#L82-L94), proved there from a tower bound for the
 blocks). Five iterates of $\mathrm{ack}\,27$ cost one level: $(\mathrm{ack}\,27)^{[5]}b\le\mathrm{ack}\,28\,(5+b)$ by `iterate_ack_le_ack_succ`
 ([`AckermannBoundsForEffectiveGrowth.lean:12–17`](../Edition/P/Vojta/A/AckermannBoundsForEffectiveGrowth.lean#L12-L17)), and commutativity of addition gives
-$\mathrm{ack}\,28\,(b+5)$. Finally `plane_model_bound_ackermann` (`P.M35885 28–35`,
+$\mathrm{ack}\,28\,(b+5)$. Finally `plane_model_bound_ackermann` ([`P.M35885 28–35`](../Edition/P/Arithmetic/E/EffectivePlaneModelBounds.lean#L37-L45),
 [`EffectivePlaneModelBounds.lean:37–45`](../Edition/P/Arithmetic/E/EffectivePlaneModelBounds.lean#L37-L45)) transports the model: the coefficient-height sum is
 monotone in the factor, and $D(S)\ge0$ because $|\mathrm{disc}\,F|\ge1$ (`discr_ne_zero`, line 43) and every $\log N\mathfrak l\ge0$. With $b=g+d$ this is
 $\mathrm{PlaneHeightBoundForGenusDegree}\ g\ d\ (\mathrm{ack}\,28\,(g+d+5))$, which is precisely the hypothesis `h` of `shafarevich_bound_of_uniform` at

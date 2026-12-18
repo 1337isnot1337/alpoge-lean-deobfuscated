@@ -41,10 +41,10 @@ A strict sign comparison against the dominant sum could never hold on these odd 
 **P** 116–123 promises existence for each residue and the bound $\sum_i(\deg Q_i+1)\le k$ for every class form.
 Two different arguments make these quantifiers compatible.
 
-1. `P.M35734 96–141` substitutes $Lm+r$ into the root expansion and groups equal $L$th powers. Each resulting degree plus one is bounded by the sum of root multiplicities in that group.
-   `P.M35734 142–199` gives a representation closed under complex conjugation, where the ratio of two distinct bases is never a root of unity. See `P.M16422 13–17` for the full type.
-2. `P.M97048 10–13` supplies linear independence in the form of `P.M16422 9–11`. If an exponential polynomial with distinct nonzero bases vanishes at every nonnegative integer, every coefficient polynomial vanishes.
-   `P.M15990 49–74` subtracts two representations over the union of their bases, assigning a zero coefficient to any absent base. A nonzero coefficient in one form must occur identically in the other.
+1. [`P.M35734 96–141`](../Edition/P/Roth/C/ClassFormDecompositionProof.lean#L102-L147) substitutes $Lm+r$ into the root expansion and groups equal $L$th powers. Each resulting degree plus one is bounded by the sum of root multiplicities in that group.
+   `P.M35734 142–199` gives a representation closed under complex conjugation, where the ratio of two distinct bases is never a root of unity. See [`P.M16422 13–17`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L19-L23) for the full type.
+2. [`P.M97048 10–13`](../Edition/P/Roth/E/ExponentialSumCoefficientUniqueness.lean#L15-L18) supplies linear independence in the form of `P.M16422 9–11`. If an exponential polynomial with distinct nonzero bases vanishes at every nonnegative integer, every coefficient polynomial vanishes.
+   [`P.M15990 49–74`](../Edition/P/Roth/E/ExponentialPolynomialClassUniqueness.lean#L54-L79) subtracts two representations over the union of their bases, assigning a zero coefficient to any absent base. A nonzero coefficient in one form must occur identically in the other.
    `P.M15990 76–93` transfers the count, non-torsion and conjugation properties to the given form.
 
 Thus the proof may switch to a representation with controlled arithmetic data without changing the dominant part.
@@ -229,10 +229,10 @@ The threshold is on the class index $m$. Both factors must be nonzero and have t
 
 The source proves this by comparison of two sums.
 
-1. `P.M59894 279–280` supplies the representation in `P.M16422 19–29`. It uses a number field of degree at most $k!$, an embedding $\sigma$, a lift of complex conjugation and a common nonzero denominator $\Delta$. Bounds on the algebraic integers are computable in $k,H$.
-2. `P.M05302 14–35` transfers the form and bounds its number of terms and degrees. `P.M05302 51–67` splits the numerator into dominant terms $T$ and remaining terms $T'$.
-3. The difficult inequality is $\lVert T'\rVert<\lVert T\rVert$ (`P.M05402 87–99`). The upper estimate for $T'$ uses the gap in moduli. With $B$ the arithmetic bound, $X=(k+1)(B+1)(m+1)^k$ and a positive $G$ depending on $k,B$, it gives $kX\exp(-m/G)\rho^m$ as an upper bound (`P.M05402 106–171`).
-   Multiple dominant terms can cancel. `P.M05402 198–231` uses the lower estimate for exponential sums at an infinite place from `P.M44426 102–112`. A single dominant term is handled separately in `P.M05402 258–280`.
+1. [`P.M59894 279–280`](../Edition/P/Roth/E/EffectiveAlgebraicDataBound.lean#L285-L286) supplies the representation in [`P.M16422 19–29`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L25-L35). It uses a number field of degree at most $k!$, an embedding $\sigma$, a lift of complex conjugation and a common nonzero denominator $\Delta$. Bounds on the algebraic integers are computable in $k,H$.
+2. [`P.M05302 14–35`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L20-L41) transfers the form and bounds its number of terms and degrees. [`P.M05302 51–67`](../Edition/P/Roth/E/EffectiveSignThreshold.lean#L57-L73) splits the numerator into dominant terms $T$ and remaining terms $T'$.
+3. The difficult inequality is $\lVert T'\rVert<\lVert T\rVert$ ([`P.M05402 87–99`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L93-L105)). The upper estimate for $T'$ uses the gap in moduli. With $B$ the arithmetic bound, $X=(k+1)(B+1)(m+1)^k$ and a positive $G$ depending on $k,B$, it gives $kX\exp(-m/G)\rho^m$ as an upper bound ([`P.M05402 106–171`](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L112-L177)).
+   Multiple dominant terms can cancel. `P.M05402 198–231` uses the lower estimate for exponential sums at an infinite place from [`P.M44426 102–112`](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L108-L119). A single dominant term is handled separately in `P.M05402 258–280`.
 4. Conjugation makes $T/\sigma(\Delta)$ real. The absolute value of the real part of the scaled remainder is strictly smaller than that of the scaled dominant term. `P.M05302 75–116` now proves the product inequality and supplies a computable cutoff.
 
 ### Why the smaller terms cannot change the sign
@@ -358,10 +358,10 @@ The class predicates in **P** 96–109 use the following tests.
 * **Tame** means stable, oscillating, $c\le5$, $c=7$, or $c=6$ with the critical form below excluded.
 
 Suppose a nonempty class is neither stable nor oscillating.
-Two results in `P.M16422 40–51`, supplied at `P.M12567 256–260` and `P.M96673 150–153`, give a dominant base $+\rho$ of degree $d$, a different dominant base of the same degree, and $d\ge1$.
+Two results in [`P.M16422 40–51`](../Edition/P/Roth/C/ClassificationProofPlanStatements.lean#L46-L57), supplied at [`P.M12567 256–260`](../Edition/P/Roth/R/RealDominantRootViaCesaro.lean#L261-L265) and [`P.M96673 150–153`](../Edition/P/Roth/C/ComplexDominantRootExistence.lean#L155-L158), give a dominant base $+\rho$ of degree $d$, a different dominant base of the same degree, and $d\ge1$.
 The base $-\rho$ is impossible because its ratio to $+\rho$ is torsion. Every other dominant base therefore belongs to a nonreal conjugate pair of equal degrees.
 
-`P.M56468 17–43` and `P.M56468 45–97` count the contribution of $+\rho$ and at least one conjugate pair.
+[`P.M56468 17–43`](../Edition/P/Roth/D/DominantCountParity.lean#L22-L48) and [`P.M56468 45–97`](../Edition/P/Roth/D/DominantCountParity.lean#L50-L102) count the contribution of $+\rho$ and at least one conjugate pair.
 They obtain
 
 $$
@@ -369,7 +369,7 @@ c\ge3(d+1),\qquad c-(d+1)\ \text{is even}.
 $$
 
 Hence $c\ge6$. If $c=7$, the inequality forces $d=1$, but then $7-2=5$ would have to be even.
-This proves the exclusion in `P.M75304 87–91`. It explains the clause for **count seven**. An order-seven recurrence could still have count six.
+This proves the exclusion in [`P.M75304 87–91`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L93-L97). It explains the clause for **count seven**. An order-seven recurrence could still have count six.
 
 ### How the count bound and its parity are proved
 
@@ -483,12 +483,12 @@ $$
 D(x,m)=\rho^m\left((Ax+C)(1-\Re(\ell^m/z))+B\Im(\ell^m/z)\right).
 $$
 
-The count-six case outside this critical form is treated in `P.M38139 10–24` and `P.M51448 308–334`.
+The count-six case outside this critical form is treated in [`P.M38139 10–24`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L16-L30) and [`P.M51448 308–334`](../Edition/P/Roth/C/CriticalClassParameterBounds.lean#L313-L339).
 When neither of the first two tests holds, the source gives a related expression with an extra constant $g_0$ inside the parentheses.
 Either $g_0$ is bounded away from zero on the negative side, or $g_0=0$ and $7A\le |B|$.
 Bounds on how closely powers of $\ell$ approach $1$ and $z$ enter here too.
-`P.M43685 177–198` gives a bounded search for a negative value starting beyond any prescribed $M$, using the phase $2\pi(m\xi-t-\eta)$.
-`P.M38139 80–102` takes the start beyond the sign threshold and transfers negativity to the recurrence.
+[`P.M43685 177–198`](../Edition/P/Roth/C/CriticalClassNegativeSearch.lean#L183-L204) gives a bounded search for a negative value starting beyond any prescribed $M$, using the phase $2\pi(m\xi-t-\eta)$.
+[`P.M38139 80–102`](../Edition/P/Roth/M/MultiplicitySixEffectiveNegativity.lean#L86-L108) takes the start beyond the sign threshold and transfers negativity to the recurrence.
 
 ### How the count-six search bound is assembled
 
@@ -634,11 +634,11 @@ For a qualifying nonempty class, **P** 133–143 gives computable $K=K(k,H)$ and
 * Every class term from $K$ onward is nonnegative.
 * There is a negative class term with $K\le m\le K'$, and there are negative class terms arbitrarily far out.
 
-`P.M75304 76–85` specifies a cutoff for stable classes and a stronger bounded waiting time for oscillating classes, supplied in `P.M74638 115–134` and `P.M53760 290–306`.
-`P.M48845 8–40` combines these with the count-six argument. `P.M48845 42–60` handles the empty form directly.
+[`P.M75304 76–85`](../Edition/P/Roth/L/LinearRecurrencePositivityDefs.lean#L82-L91) specifies a cutoff for stable classes and a stronger bounded waiting time for oscillating classes, supplied in [`P.M74638 115–134`](../Edition/P/Roth/E/EffectiveStableThreshold.lean#L120-L139) and [`P.M53760 290–306`](../Edition/P/Roth/O/OscillatingNegativityWindows.lean#L296-L312).
+[`P.M48845 8–40`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L14-L46) combines these with the count-six argument. [`P.M48845 42–60`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L48-L66) handles the empty form directly.
 The negative witness in the bounded interval makes a finite decision possible. The arbitrarily late witnesses justify rejecting ultimate positivity.
 
-Set $H$ to the maximum absolute value in both input lists, defaulting to zero (`P.M43655 14`).
+Set $H$ to the maximum absolute value in both input lists, defaulting to zero ([`P.M43655 14`](../Edition/P/Roth/I/IntegerRecurrencePositivityDecision.lean#L20)).
 The code checks nonnegativity on these **inclusive intervals of original indices**.
 
 | Question | First index | Last index |
@@ -646,8 +646,8 @@ The code checks nonnegativity on these **inclusive intervals of original indices
 | Global positivity | $0$ | $L\max(K,K'+1)$ |
 | Ultimate positivity | $LK$ | $L(K'+1)$ |
 
-`P.M34347 138–156` formalizes the inclusive test and its computability.
-`P.M48845 62–114` uses division with remainder for the global test.
+[`P.M34347 138–156`](../Edition/P/Roth/P/PrimitiveRecursiveListRecurrences.lean#L143-L161) formalizes the inclusive test and its computability.
+[`P.M48845 62–114`](../Edition/P/Roth/D/DecisionFromClassDichotomy.lean#L68-L120) uses division with remainder for the global test.
 Every class witness in $[K,K']$ lands between $LK$ and $L(K'+1)-1$.
 The ultimate test covers these witnesses, and the global test also includes the whole prefix before $LK$.
 `P.M48845 115–147` proves that passing the ultimate test gives nonnegativity from $LK$ and that any eventual lower bound rules out the arbitrarily late negative witnesses.
@@ -800,15 +800,15 @@ In [`nonneg_of_eventually_nonneg_root`](../Edition/P/Roth/C/ContinuousRootNonneg
 
 ## Removing the class promise
 
-For $k\le5$, the dominant count is at most the full count, hence at most five. `P.M44675 55–66` applies the tame procedures directly.
+For $k\le5$, the dominant count is at most the full count, hence at most five. [`P.M44675 55–66`](../Edition/P/Roth/P/PositivityClassificationAssembly.lean#L61-L72) applies the tame procedures directly.
 When $d=0$, $D(x,m)=E(m)$ independently of $x$. Either a negative value exists or the class is stable with $X=0$ (`P.M44675 13–32`).
 
 For simple lists the root expansion has constant coefficients. After taking $L$th powers, distinct roots may merge, but a sum of constants is still constant.
-`P.M30657 13–64` uses uniqueness to show that **every** polynomial in any class form has degree zero.
+[`P.M30657 13–64`](../Edition/P/Roth/S/SimpleRecurrenceNonnegativityDeciders.lean#L19-L70) uses uniqueness to show that **every** polynomial in any class form has degree zero.
 `P.M30657 66–92` applies both dominant-degree-zero decision procedures.
 `Statements.SkolemPositivityProved 55–76` also identifies the simple global result with the proposition used in the companion Skolem theorem. This identification concerns the correctness specification, without asserting that the Boolean functions coincide.
 
-To trace the assembly start at `P.M40932 11–31` and `P.M19548 11–18`.
+To trace the assembly start at [`P.M40932 11–31`](../Edition/P/Roth/R/RecurrencePositivityResults.lean#L17-L37) and [`P.M19548 11–18`](../Edition/P/Roth/M/MainClassificationFromInputs.lean#L16-L23).
 To inspect the finite tests, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
 ## Three proof chains in detail

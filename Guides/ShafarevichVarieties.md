@@ -19,7 +19,7 @@ The [hypersurface entry point](../EntryPoints/project-01/ShafarevichVarietiesA.l
 * **Szpiro.** There is a computable $G_{\rm ht}$ such that for each such $F$ there exists **one** pair $a,g$ over $K$ with $h((aF(gX))_\alpha)\le B$ for every coefficient, where $B=(2r)^{G_{\rm ht}(\sigma)}C(S)$.
 * **Count.** There is a computable $G_{\rm ct}$ such that for fixed $n,d,K,S$ one can take **one finite set** $T$ before choosing $F$. Every eligible $F$ has some $aF(gX)\in T$, and $\#T\le\exp((2r)^{G_{\rm ct}(\sigma)}C(S))$. Elements of $T$ need not represent distinct orbits or even satisfy the input hypotheses.
 
-The quantifiers are separate in `Statements.ShafarevichVarieties 49–57`. The adapter checks agreement of definitions at `Statements.ShafarevichVarietiesProvedA 4–17`. The two imports in `P.M27131 7–8` come from `P.M03098 101–111` and `P.M03098 129–130`. The useful line in the assembly is `P.M40018 61–63`, where the proof of the height bound becomes an input to counting.
+The quantifiers are separate in `Statements.ShafarevichVarieties 49–57`. The adapter checks agreement of definitions at `Statements.ShafarevichVarietiesProvedA 4–17`. The two imports in [`P.M27131 7–8`](../Edition/P/AdditionalResults/E/EffectiveHeightResultExports.lean#L12-L13) come from [`P.M03098 101–111`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L106-L116) and [`P.M03098 129–130`](../Edition/P/Hypersurfaces/E/EffectiveHeightBoundAssembly.lean#L134-L135). The useful line in the assembly is [`P.M40018 61–63`](../Edition/P/Hypersurfaces/F/FormulaClosureAndEffectiveFormResults.lean#L66-L68), where the proof of the height bound becomes an input to counting.
 
 ### Normalising the local data before the two global approximations
 
@@ -66,12 +66,12 @@ After `choose a g hUnit20 hGSpec24 using ch` (original line 64, reading line 70)
 
 ### Local coordinates to global coefficients
 
-Follow `P.M54145 26–63`. One prime outside $S$ suffices to deduce smoothness over $K$. The proof then makes the local changes equal to the identity off a finite auxiliary set by controlling the coefficients, $d^{-1}$ and a nonvanishing polynomial test together with its inverse.
+Follow [`P.M54145 26–63`](../Edition/P/Hypersurfaces/H/HeightBoundsFromGoodReduction.lean#L32-L69). One prime outside $S$ suffices to deduce smoothness over $K$. The proof then makes the local changes equal to the identity off a finite auxiliary set by controlling the coefficients, $d^{-1}$ and a nonvanishing polynomial test together with its inverse.
 
-Two estimates are spelled out in `P.M99403 141` and `P.M99403 180–188`. Write $U_c(H)=(2H)^{(2r)^c}$.
+Two estimates are spelled out in [`P.M99403 141`](../Edition/P/Hypersurfaces/E/EffectiveFormBoundsAndCertificates.lean#L146) and [`P.M99403 180–188`](../Edition/P/Hypersurfaces/E/EffectiveFormBoundsAndCertificates.lean#L185-L193). Write $U_c(H)=(2H)^{(2r)^c}$.
 
 1. For matrices $g_v$ equal to the identity almost everywhere, find a global $\gamma$ and positive integer $b\le U_{c_g}(\Delta)$ so that $g_v^{-1}\gamma$ and $b\gamma^{-1}g_v$ have integral entries at every $v$. Apply this once in size $n$ and once in size one to the scalars, obtaining a second integer $b'$.
-2. The resulting form has a smooth integral model in these coordinates wherever $M=bb'P_S$ is a unit. The second estimate supplies a further linear change. The transformed form has algebraic integer coefficients, bounded at every complex embedding by $U_{c_m}(M\Delta)$ (`P.M05916 32–33`, `P.M82975 15` and `P.M82975 26–27`).
+2. The resulting form has a smooth integral model in these coordinates wherever $M=bb'P_S$ is a unit. The second estimate supplies a further linear change. The transformed form has algebraic integer coefficients, bounded at every complex embedding by $U_{c_m}(M\Delta)$ ([`P.M05916 32–33`](../Edition/P/Hypersurfaces/H/HypersurfaceReductionFrames.lean#L38-L39), [`P.M82975 15`](../Edition/P/Hypersurfaces/A/ArithmeticHeightAndDescentStatements.lean#L21) and [`P.M82975 26–27`](../Edition/P/Hypersurfaces/A/ArithmeticHeightAndDescentStatements.lean#L32-L33)).
 
 The scalar approximation gives $\alpha$ and the matrix approximation gives $\gamma$.
 [`P.M54145 64–89`](../Edition/P/Hypersurfaces/H/HeightBoundsFromGoodReduction.lean#L70-L95)
@@ -110,7 +110,7 @@ embedding give height at most $B=(2r)^{G_{\rm ht}(\sigma)}C(S)$ for each coeffic
 [`P.M72386 28–42`](../Edition/P/Hypersurfaces/B/BoxCountingForForms.lean#L33-L47)
 checks $B\ge1$ and chooses a finite set $T_0\subseteq K$ before choosing $F$.
 It contains every element of height at most $B$ and has at most $\exp(16r^2 B)$
-elements (`P.M99403 190–191` and `P.M53166 7–15`).
+elements ([`P.M99403 190–191`](../Edition/P/Hypersurfaces/E/EffectiveFormBoundsAndCertificates.lean#L195-L196) and [`P.M53166 7–15`](../Edition/P/Hypersurfaces/N/NorthcottCountFromSizeFacts.lean#L12-L20)).
 
 A polynomial of total degree at most $d$ is determined by its coefficients
 indexed by $\{0,\ldots,d\}^n$. For example, for a ternary cubic the proof
@@ -299,23 +299,23 @@ In formulas, the conductor bound $(2r)^{f(\sigma+g\sigma+g\sigma)}(1+\log(tP_S)+
 
 ### Why the relation suffices for geometric counting
 
-The assembly in `P.M07814 14–34` and `P.M99734 48–65` first produces the bounded relation. A coordinate change gives a bounded family of equations and an exceptional integer of the form $aP_S$ (`P.M04462 142–146`). Over $\mathbb C$, the data in `P.M04462 48–53` describe rational functions $t_i=A_i(x)/A_*(x)$ on a chart. They satisfy $\chi(t)=0$ and $x_i f_j(t)=x_j f_i(t)$. A nonvanishing witness keeps the chart and the inverse coordinates meaningful. These identities explain why the $t_i$ can recover the original coordinate ratios.
+The assembly in [`P.M07814 14–34`](../Edition/P/Varieties/G/GeneralCaseHeightBoundAssembly.lean#L19-L39) and [`P.M99734 48–65`](../Edition/P/Varieties/F/FinitenessReductionRoadmap.lean#L54-L71) first produces the bounded relation. A coordinate change gives a bounded family of equations and an exceptional integer of the form $aP_S$ ([`P.M04462 142–146`](../Edition/P/Varieties/E/EffectiveFinitenessStatementsPart2.lean#L148-L152)). Over $\mathbb C$, the data in [`P.M04462 48–53`](../Edition/P/Varieties/E/EffectiveFinitenessStatementsPart2.lean#L54-L59) describe rational functions $t_i=A_i(x)/A_*(x)$ on a chart. They satisfy $\chi(t)=0$ and $x_i f_j(t)=x_j f_i(t)$. A nonvanishing witness keeps the chart and the inverse coordinates meaningful. These identities explain why the $t_i$ can recover the original coordinate ratios.
 
-`P.M97356 46–57` obtains auxiliary parameters and applies a height estimate. `P.M94002 18–37` and `P.M94002 40–52` transport the identities to a finite extension and bound its degree and the coefficients. `P.M38467 11–38` returns to the original ideal and absorbs $\log(aP_S)$ into the conductor bound.
+[`P.M97356 46–57`](../Edition/P/Varieties/C/ConductorHeightJacobianStep.lean#L52-L63) obtains auxiliary parameters and applies a height estimate. [`P.M94002 18–37`](../Edition/P/Varieties/P/ProjectionHeightPrimaryStep.lean#L24-L43) and [`P.M94002 40–52`](../Edition/P/Varieties/P/ProjectionHeightPrimaryStep.lean#L46-L58) transport the identities to a finite extension and bound its degree and the coefficients. [`P.M38467 11–38`](../Edition/P/Varieties/G/GoodReductionHeightLiftStep.lean#L16-L43) returns to the original ideal and absorbs $\log(aP_S)$ into the conductor bound.
 
-A relation alone need not specify a single irreducible component. The important refinement at `P.M91868 11–18` is that after extending to $\overline K$ the kernel of evaluation at $t$ is a **minimal prime** of $(\chi)$. For a degree bound $c$ there are at most $c$ such primes for each nonzero polynomial. `P.M66235 13–22` counts them over a finite coefficient set. In `P.M66235 35–47` and `P.M66235 58–69` the proof chooses representatives by these primes. Equal kernels and field generation identify the function fields over $\overline K$. If $n+1>N$, the proof uses the empty list.
+A relation alone need not specify a single irreducible component. The important refinement at [`P.M91868 11–18`](../Edition/P/Varieties/B/BoundedProjectionHypersurface.lean#L16-L23) is that after extending to $\overline K$ the kernel of evaluation at $t$ is a **minimal prime** of $(\chi)$. For a degree bound $c$ there are at most $c$ such primes for each nonzero polynomial. [`P.M66235 13–22`](../Edition/P/Varieties/D/DescentToBirationalFiniteness.lean#L19-L28) counts them over a finite coefficient set. In [`P.M66235 35–47`](../Edition/P/Varieties/D/DescentToBirationalFiniteness.lean#L41-L53) and [`P.M66235 58–69`](../Edition/P/Varieties/D/DescentToBirationalFiniteness.lean#L64-L75) the proof chooses representatives by these primes. Equal kernels and field generation identify the function fields over $\overline K$. If $n+1>N$, the proof uses the empty list.
 
 ### Descending the count to $K$
 
-A geometric class can contain several $K$-birational classes. Inside a fixed geometric field $R/\overline K$, the proof considers the subfields $W$ generated over $K$ by the coordinate ratios. Write $A=\#\operatorname{Aut}_{\overline K}(R)$ and let $c$ be the computable bound on $A$ from `P.M99734 31–33` and `P.M11675 11–17`.
+A geometric class can contain several $K$-birational classes. Inside a fixed geometric field $R/\overline K$, the proof considers the subfields $W$ generated over $K$ by the coordinate ratios. Write $A=\#\operatorname{Aut}_{\overline K}(R)$ and let $c$ be the computable bound on $A$ from [`P.M99734 31–33`](../Edition/P/Varieties/F/FinitenessReductionRoadmap.lean#L37-L39) and [`P.M11675 11–17`](../Edition/P/Varieties/A/AutomorphismCountStep.lean#L16-L22).
 
-Take $M=AP_S$. A finite list $\mathcal L$ covers the intermediate fields in $\overline K$ of degree at most $c$ satisfying the inertia condition outside $M$. In the source this means their elements are fixed by every automorphism acting trivially on residues at a valuation ring containing $M^{-1}$ (`P.M89221 10–13`). The bound is
+Take $M=AP_S$. A finite list $\mathcal L$ covers the intermediate fields in $\overline K$ of degree at most $c$ satisfying the inertia condition outside $M$. In the source this means their elements are fixed by every automorphism acting trivially on residues at a valuation ring containing $M^{-1}$ ([`P.M89221 10–13`](../Edition/P/Hypersurfaces/A/ArithmeticOrbitFinitenessAssembly.lean#L17-L20)). The bound is
 
 $$
 \#\mathcal L\le (2M\Delta)^{(2r)^{4(c!+4)}}
 $$
 
-by `P.M99734 39–42` and `P.M89228 4–7`. Under the descent hypotheses, including agreement of lifts of inertia fixing the respective subfields, the number of possible $W$ is at most $\#\mathcal L\,c^c$ (`P.M04462 166–172`). `P.M92906 34–61` applies this estimate, chooses representatives and recovers function fields over $K$. The finite union over geometric classes multiplies the two bounds (`P.M41436 30–48`). The proof uses $P_S\Delta\le\exp C(S)$ to put the result in the stated form (`P.M41436 7–15` and `P.M92906 13–30`).
+by [`P.M99734 39–42`](../Edition/P/Varieties/F/FinitenessReductionRoadmap.lean#L45-L48) and [`P.M89228 4–7`](../Edition/P/AdditionalResults/C/ComputableFactorialBound.lean#L9-L12). Under the descent hypotheses, including agreement of lifts of inertia fixing the respective subfields, the number of possible $W$ is at most $\#\mathcal L\,c^c$ ([`P.M04462 166–172`](../Edition/P/Varieties/E/EffectiveFinitenessStatementsPart2.lean#L172-L178)). [`P.M92906 34–61`](../Edition/P/Varieties/B/BirationalCountAssemblyStep.lean#L40-L67) applies this estimate, chooses representatives and recovers function fields over $K$. The finite union over geometric classes multiplies the two bounds ([`P.M41436 30–48`](../Edition/P/Varieties/C/ConductorBoundsAndRatioFieldDescent.lean#L36-L54)). The proof uses $P_S\Delta\le\exp C(S)$ to put the result in the stated form ([`P.M41436 7–15`](../Edition/P/Varieties/C/ConductorBoundsAndRatioFieldDescent.lean#L13-L21) and [`P.M92906 13–30`](../Edition/P/Varieties/B/BirationalCountAssemblyStep.lean#L19-L36)).
 
 ### The estimates inside geometric descent to $K$
 
@@ -352,9 +352,9 @@ The same estimates close the exponent bookkeeping in the projection step ([`P.M9
 
 `IsRigid` is a specific disjunction here. A canonically polarised variety has a generating family of regular pluricanonical coefficients presenting the same model. The other branch requires $n=2$ and a minimal surface, defined by `IsGeneral` in dimension two together with the generation condition. The latter compares valuation sizes of the generating family with powers of Jacobian determinants on local functions (`Statements.ShafarevichVarieties 187–190` and `Statements.ShafarevichVarieties 197–206`).
 
-For two presentations in a common field, `SameModel` requires equality of the local function sets at **every** valuation ring containing $K$ (`Statements.ShafarevichVarieties 180–185` and `Statements.ShafarevichVarieties 194–195`). `P.M68290 78–96` establishes one inclusion by splitting into the two rigidity cases, then exchanges the models to get equality. The selection lemma at `P.M68290 58–60` allows representatives to be chosen from the rigid objects themselves without increasing the list size. This makes the two-sided argument applicable.
+For two presentations in a common field, `SameModel` requires equality of the local function sets at **every** valuation ring containing $K$ (`Statements.ShafarevichVarieties 180–185` and `Statements.ShafarevichVarieties 194–195`). [`P.M68290 78–96`](../Edition/P/Varieties/H/HeightIngredientInterfaces.lean#L84-L102) establishes one inclusion by splitting into the two rigidity cases, then exchanges the models to get equality. The selection lemma at [`P.M68290 58–60`](../Edition/P/Varieties/H/HeightIngredientInterfaces.lean#L64-L66) allows representatives to be chosen from the rigid objects themselves without increasing the list size. This makes the two-sided argument applicable.
 
-Finally `P.M07013 10–30` adds the exponents for the bounded relation and birational count to obtain one $G$ valid for all three results. `P.M78656 18` passes it to `Statements.ShafarevichVarietiesProvedB 24–42` and `Statements.ShafarevichVarietiesProvedB 44–61`, where the public smoothness predicates are matched and both finite sets are retained.
+Finally [`P.M07013 10–30`](../Edition/P/Varieties/G/GeneralCaseFromSpecializations.lean#L16-L36) adds the exponents for the bounded relation and birational count to obtain one $G$ valid for all three results. [`P.M78656 18`](../Edition/P/AdditionalResults/C/CollectedHeightBoundResults.lean#L23) passes it to `Statements.ShafarevichVarietiesProvedB 24–42` and `Statements.ShafarevichVarietiesProvedB 44–61`, where the public smoothness predicates are matched and both finite sets are retained.
 
 ### The rigidity and adapter arguments, field by field
 

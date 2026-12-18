@@ -28,9 +28,9 @@ The archive gives two declarations the code `w012975`. The reading edition names
 | Source in `project-zeros` | Step in the reading edition |
 | --- | --- |
 | `Statements.ExtendedRiemannHypothesisProvedB 8–10` | [The wrapper](../Edition/Statements/ExtendedRiemannHypothesisProvedB.lean#L13-L15) checks the statement equality by `rfl` (`w118672`). The proof `published_result` (`w765667`) uses `Consequences.erhProof` directly. |
-| `P.M62342 13–16` | [`internalERH`](../Edition/P/Zeta/A/ArtinRiemannHypothesisStatements.lean#L19-L22) (`w920300.w740790`) spells out the quantifiers above. |
-| `P.M80051 11–12` | [The outer proof](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) applies `internal_erh_of_inputs` (`w551064`) to [the functional equation](../Edition/P/Analytic/Z/ZetaCharacterCompatibility.lean#L41) (`w797686`) and [the zero-free region](../Edition/P/ZeroEstimates/F/FieldHypothesesAssembly.lean#L18-L23) (`w578280`). |
-| `P.M05175 72–73` | [`internal_erh_of_inputs`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L77-L78) passes both arguments to the inner proof in `P.M33739 66–69`. |
+| [`P.M62342 13–16`](../Edition/P/Zeta/A/ArtinRiemannHypothesisStatements.lean#L19-L22) | [`internalERH`](../Edition/P/Zeta/A/ArtinRiemannHypothesisStatements.lean#L19-L22) (`w920300.w740790`) spells out the quantifiers above. |
+| [`P.M80051 11–12`](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) | [The outer proof](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) applies `internal_erh_of_inputs` (`w551064`) to [the functional equation](../Edition/P/Analytic/Z/ZetaCharacterCompatibility.lean#L41) (`w797686`) and [the zero-free region](../Edition/P/ZeroEstimates/F/FieldHypothesesAssembly.lean#L18-L23) (`w578280`). |
+| [`P.M05175 72–73`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L77-L78) | [`internal_erh_of_inputs`](../Edition/P/Zeta/A/ArtinInflationAndRiemannInputs.lean#L77-L78) passes both arguments to the inner proof in [`P.M33739 66–69`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L71-L74). |
 
 To inspect the numbered originals, get `Arithmetic_part12of14.tar.gz` from [MIT’s source page](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html).
 With that archive at the repository root, substitute any module and line range below in this [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
@@ -47,7 +47,7 @@ python3 scripts/inventory.py --read . project-zeros P.M33739 | cat -n | sed -n '
 2. **Nonvanishing** (`w697485`, [`P.M87040 11–17`](../Edition/P/ZeroEstimates/Z/ZeroFreeRegionsForDedekindZeta.lean#L16-L22)). On $U=\{\Re s>1/2\}$ there is a holomorphic, nowhere zero $W$ agreeing with $(s-1)\zeta_K(s)$ for $\Re s>1$.
    No extension of $W$ outside $U$ is required.
 
-Here is how `P.M33739 66–128` uses them.
+Here is how [`P.M33739 66–128`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L71-L133) uses them.
 
 * **Remove the archimedean factors.** [`P.M33739 19–60`](../Edition/P/Zeta/I/InverseGammaFactorProperties.lean#L24-L65) · Define $A(s)=D^{-s/2}\Gamma_{\mathbb R}(s)^{-r_1}\Gamma_{\mathbb C}(s)^{-r_2}$ using powers of reciprocal gamma functions.
   `w989352` proves it entire. At least one place exists since $r_1+2r_2=[K:\mathbb Q]>0$, so `w180505` gives $A(0)=0$. By `w271190`, $A(s)\ne0$ throughout $\Re s>0$.
@@ -70,13 +70,13 @@ The [order of the conjuncts](../Edition/P/ZeroEstimates/Z/ZeroFreeRegionsForDede
 
 ## Where the functional equation enters
 
-Follow `P.M73338 36` and `P.M14008 9` to `w961512` in `P.M44861 54–63`.
+Follow [`P.M73338 36`](../Edition/P/Analytic/Z/ZetaCharacterCompatibility.lean#L41) and [`P.M14008 9`](../Edition/P/Analytic/D/DedekindZetaCompletionSymmetry.lean#L14) to `w961512` in [`P.M44861 54–63`](../Edition/P/Analytic/D/DedekindZetaEntireFunctionalEquation.lean#L59-L68).
 The proof chooses fractional ideals $J_i$ representing the ideal classes, a permutation $\pi$ and pairs of entire functions $E_i,\widehat E_i$.
 
-* `P.M45357 27–46` (`w270045`) supplies a finite decomposition of $\zeta_K$ and the reindexing rule for the dual sums.
-* `P.M56506 55–76` (`w250920`) supplies the analytic transformation formula. In this application both lattices are $J_i$, the weight is $1$ and the set of sign places is empty. This forces the fourth root of unity in that formula to equal $1$.
+* [`P.M45357 27–46`](../Edition/P/Analytic/D/DedekindZetaDualClassExpansion.lean#L32-L51) (`w270045`) supplies a finite decomposition of $\zeta_K$ and the reindexing rule for the dual sums.
+* [`P.M56506 55–76`](../Edition/P/Analytic/E/EntireCompletionOfWeightedNormSeries.lean#L60-L81) (`w250920`) supplies the analytic transformation formula. In this application both lattices are $J_i$, the weight is $1$ and the set of sign places is empty. This forces the fourth root of unity in that formula to equal $1$.
 
-Writing $a_i=N(J_i)$, `P.M44861 78–121` obtains
+Writing $a_i=N(J_i)$, [`P.M44861 78–121`](../Edition/P/Analytic/D/DedekindZetaEntireFunctionalEquation.lean#L83-L126) obtains
 
 $$
 E_i(s)=\frac{\widehat E_i(1-s)}{a_i\sqrt D},\qquad
@@ -84,7 +84,7 @@ E_i(s)=\frac{\widehat E_i(1-s)}{a_i\sqrt D},\qquad
 $$
 
 Thus under $s\mapsto1-s$ the term $D^{s/2}a_i^s E_i(s)$ becomes the corresponding term indexed by $\pi(i)$.
-The algebra of positive real bases raised to complex powers is `w009331` in `P.M44861 16–33`.
+The algebra of positive real bases raised to complex powers is `w009331` in [`P.M44861 16–33`](../Edition/P/Analytic/D/DedekindZetaEntireFunctionalEquation.lean#L21-L38).
 `P.M44861 122–153` sum these terms, divide by the order of the torsion subgroup of units and verify the formula on $\Re s>1$.
 
 <details>
@@ -104,18 +104,18 @@ The [two Dirichlet statements](../Edition/P/ZeroEstimates/D/DirichletZeroFreeReg
 
 [Arithmetic parameters and the finite bound](#passage-1-how-large-must-the-arithmetic-witness-be) · [Weighted integrability](#passage-2-why-a-one-sided-bound-gives-weighted-absolute-integrability) · [Source dictionary](#source-dictionary)
 
-The second argument of `P.M80051 11–12` leads to `P.M26845 13–18`.
+The second argument of [`P.M80051 11–12`](../Edition/P/Zeta/U/UnconditionalRiemannConsequences.lean#L17-L18) leads to `P.M26845 13–18`.
 There `w257672` assembles five fields of `w568843`, and `w578280` applies `w442776` to that record.
 To see what the record buys, read `P.M13249 24–37` from the inside out.
 
 Fix a Galois number field $L/\mathbb Q$ and let $\Gamma=\operatorname{Gal}(L/\mathbb Q)$ have order $n$.
 For a rational prime $p$ away from the discriminant, let $a_c(p)$ be the fraction of primes over $p$ at which $c\in\Gamma$ is arithmetic Frobenius.
 Else put $a_c(p)=0$. Let $\mathcal Q$ consist of primes with $a_1(p)=1$.
-These are `w761053` and `w844987` in `P.M29208 50–58`.
-`P.M48539 20–34` proves nonnegativity, total weight at most one, and equality for all but finitely many primes.
+These are `w761053` and `w844987` in [`P.M29208 50–58`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L56-L64).
+[`P.M48539 20–34`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L26-L40) proves nonnegativity, total weight at most one, and equality for all but finitely many primes.
 
-Define $F(y)=\int_0^y (1-\max(1-u,0)^4)/u\,du$ as in `P.M40988 12–16`.
-The estimate `w238839` in `P.M29208 27–32` takes the following form for each $0<\delta<1/2$.
+Define $F(y)=\int_0^y (1-\max(1-u,0)^4)/u\,du$ as in [`P.M40988 12–16`](../Edition/P/ZeroEstimates/Q/QuarticKernelPrimeSumGaps.lean#L18-L22).
+The estimate `w238839` in [`P.M29208 27–32`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L33-L38) takes the following form for each $0<\delta<1/2$.
 
 $$
 \sum_{p\in S} a_c(p)\log p
@@ -126,7 +126,7 @@ $$
 There exists $A\ge1$ such that for every real $B$ there exists $C$ so the inequality holds for all sufficiently large $x$,
 all $q\in\mathcal Q$ between $x^A$ and $x^B$, all $c$ and every finite set $S$ of primes.
 The order matters. The error constant may depend on $B$ but must work uniformly in $q,c,S$.
-A separate input `w924064` in `P.M18924:23` supplies `w812585` (`P.M29208 23–25`). It is [`isLogDenseModuli_splitPrimes`](../Edition/P/ZeroEstimates/S/SplitPrimesLogDensityAndDyadicBound.lean#L29-L105). For $0<A$ it produces $B$ so that $\sum_{x^A\le q\le x^B,\,q\in\mathcal Q}1/q\ge1$ for all large $x$.
+A separate input `w924064` in `P.M18924:23` supplies `w812585` ([`P.M29208 23–25`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L29-L31)). It is [`isLogDenseModuli_splitPrimes`](../Edition/P/ZeroEstimates/S/SplitPrimesLogDensityAndDyadicBound.lean#L29-L105). For $0<A$ it produces $B$ so that $\sum_{x^A\le q\le x^B,\,q\in\mathcal Q}1/q\ge1$ for all large $x$.
 
 Write $\Phi(\varepsilon)=\sum_{q\in\mathcal Q}q^{-(1+\varepsilon)}$ and $n=[L:\mathbb Q]$. Two inputs are used, and both are traced after this argument.
 
@@ -182,9 +182,9 @@ The eight proof lines put these together. The proof rewrites $\zeta_K(w)$ with f
 
 ### How the cutoff disappears
 
-`w528948` (`P.M13249 24–32`) first gives `w536640` (`P.M29208 34–39`), a bound for all primes through some $Z_0\ge X^2$ with $X=qx$.
+`w528948` (`P.M13249 24–32`) first gives `w536640` ([`P.M29208 34–39`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndKernelPrimeSums.lean#L40-L45)), a bound for all primes through some $Z_0\ge X^2$ with $X=qx$.
 The second endpoint may be $x'\in[X(1-\varepsilon),X]$ where $\varepsilon=x^{-\delta}$.
-`w979540` in `P.M98999 12–129` splits an arbitrary $S$ at $Z_0$.
+`w979540` in [`P.M98999 12–129`](../Edition/P/ZeroEstimates/S/ShiftedPrimeSumUpgrade.lean#L17-L134) splits an arbitrary $S$ at $Z_0$.
 
 * For $p\le Z_0$ insert $x'$ between $x$ and $X$. The terms for the first interval are nonnegative, so one can enlarge the sum to all primes up to the cutoff.
 * The second interval costs at most $12\log(4)(X-x')/x'\le24\log(4)\varepsilon$ once $\varepsilon\le1/2$.
@@ -1175,20 +1175,20 @@ $$
 $$
 
 **2. Recover an intermediate field.** For $K\subseteq L$ put $H=\operatorname{Gal}(L/K)$, $m=|H|$.
-Away from discriminant primes, `w272371` in `P.M48539 37–40` counts prime ideals of $K$ of norm $p$ by
-$r_K(p)=(n/m)\sum_{c\in H}a_c(p)$. The finitely many corrections give an entire Dirichlet polynomial (`P.M18855 39–55` and `P.M18855 75–91`).
+Away from discriminant primes, `w272371` in [`P.M48539 37–40`](../Edition/P/ZeroEstimates/F/FrobeniusSharesAndSplittingCounts.lean#L43-L46) counts prime ideals of $K$ of norm $p$ by
+$r_K(p)=(n/m)\sum_{c\in H}a_c(p)$. The finitely many corrections give an entire Dirichlet polynomial ([`P.M18855 39–55`](../Edition/P/ZeroEstimates/I/IntermediateFieldBoundTransfer.lean#L44-L60) and [`P.M18855 75–91`](../Edition/P/ZeroEstimates/I/IntermediateFieldBoundTransfer.lean#L80-L96)).
 The pole coefficient becomes $(n/m)m(1/n)=1$.
 Thus `P.M18855 92–124` continues $G(s)=\sum_p r_K(p)(\log p)p^{-s}-1/(s-1)$.
-`P.M66954 33–68` glues the continuations by uniqueness on overlaps, so the open half-plane $U$ is covered without taking $\delta=1/2$.
+[`P.M66954 33–68`](../Edition/P/ZeroEstimates/H/HolomorphicHalfPlaneGluing.lean#L38-L73) glues the continuations by uniqueness on overlaps, so the open half-plane $U$ is covered without taking $\delta=1/2$.
 
 **3. Build the nowhere zero function.** Put $P(s)=\sum_p r_K(p)p^{-s}$ on $\Re s>1$.
-`P.M48857 15–26` gives $\zeta_K(s)=\exp(P(s)+h(s))$ there with $h$ holomorphic on $U$.
+[`P.M48857 15–26`](../Edition/P/ZeroEstimates/D/DedekindZetaExponentialPrimeExpansion.lean#L21-L32) gives $\zeta_K(s)=\exp(P(s)+h(s))$ there with $h$ holomorphic on $U$.
 Since $P'=-G-1/(s-1)$, the derivative of $\log(s-1)+P(s)+h(s)$ is $h'-G$.
-This derivative extends to $U$. `P.M53963 34–39` supplies a primitive $V$ there.
-`P.M15506 14–55` shows that $V$ differs from the displayed logarithm by a constant $b$ on $\Re s>1$.
+This derivative extends to $U$. [`P.M53963 34–39`](../Edition/P/ZeroEstimates/H/HolomorphicPrimitiveOnRightHalfPlane.lean#L39-L44) supplies a primitive $V$ there.
+[`P.M15506 14–55`](../Edition/P/ZeroEstimates/D/DedekindZetaZeroFreeHalfPlaneCriterion.lean#L20-L61) shows that $V$ differs from the displayed logarithm by a constant $b$ on $\Re s>1$.
 Consequently $W=\exp(V-b)$ works, even at $s=1$. The logarithm itself was needed only on $\Re s>1$.
 
-**4. Remove the embedding.** `P.M58923 12–20` uses `P.M15433 28–49` to realize an arbitrary number field as an isomorphic intermediate field in a normal closure and transport the zeta function.
+**4. Remove the embedding.** [`P.M58923 12–20`](../Edition/P/ZeroEstimates/G/GaloisPrimeBoundConsequence.lean#L17-L25) uses [`P.M15433 28–49`](../Edition/P/ZeroEstimates/D/DedekindZetaRingIsoInvariance.lean#L34-L55) to realize an arbitrary number field as an isomorphic intermediate field in a normal closure and transport the zeta function.
 This completes the second input to the reflection argument.
 
 ### Why a zero would force local vanishing
