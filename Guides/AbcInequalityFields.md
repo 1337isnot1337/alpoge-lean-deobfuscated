@@ -44,22 +44,22 @@ $$
 
 For $k=\mathbb Q$ the bracket is $0+1^E=1$. The extension degree becomes the absolute degree of $F$. The hypothesis `hF` rewrites the denominator $[F:\mathbb Q]$ in $D$ to the explicit $d$ required by `P.M24050 9–11`. The radical and height remain those of $x$ in $F$. This operation specializes the base field while leaving the top field arbitrary. It does not invoke the [rational abc theorem](../RATIONAL_ABC.md).
 
-* **First conjunct.** `P.M26645 22–35` supplies `w290036`, the second projection of a pair containing two relative estimates. `P.M79240 7–11` applies this input at $\mathbb Q$, rewrites the degree, and simplifies the discriminant and tower. With $Z=((d+3)!)^{80(d+1)}(n+2)^{d+1}$ the relative constants were $C=T_3(Z)$ and $E=T_2(Z)$. Only $C$ remains.
-* **Second conjunct.** `P.M23062 54–56` supplies `w343941` to `w981245` in `P.M01979 7–15`. This time the relative constants are $T_2(U)$ and $2^U$, with $U=((d+3)!)^{160}(n+2)^2$. This is the relative theorem featured in [the companion guide](AbcInequalityRelative.md). The first conjunct uses a separate descent with different numerical estimates.
+* **First conjunct.** [`P.M26645 22–35`](../Edition/P/Arithmetic/E/ExplicitRelativeHeightBounds.lean#L27-L40) supplies `w290036`, the second projection of a pair containing two relative estimates. [`P.M79240 7–11`](../Edition/P/Arithmetic/R/RationalBaseHeightSpecialization.lean#L12-L16) applies this input at $\mathbb Q$, rewrites the degree, and simplifies the discriminant and tower. With $Z=((d+3)!)^{80(d+1)}(n+2)^{d+1}$ the relative constants were $C=T_3(Z)$ and $E=T_2(Z)$. Only $C$ remains.
+* **Second conjunct.** [`P.M23062 54–56`](../Edition/P/Arithmetic/F/FixedDegreeAbcProofAssembly.lean#L59-L61) supplies `w343941` to `w981245` in `P.M01979 7–15`. This time the relative constants are $T_2(U)$ and $2^U$, with $U=((d+3)!)^{160}(n+2)^2$. This is the relative theorem featured in [the companion guide](AbcInequalityRelative.md). The first conjunct uses a separate descent with different numerical estimates.
 
 ### Where the triple power of two comes from
 
-Follow `P.M63413 134–145`. Its `main` first proves an estimate with recursively defined constants. The last line enlarges both constants by monotonicity. To see the source of the growth, write $a$ for the $d$ nonleading coefficients of the characteristic polynomial of multiplication by $x$ over $k$ (`P.M04379 164–166`).
+Follow [`P.M63413 134–145`](../Edition/P/Arithmetic/R/RelativeHeightInequalityAssemblyPart2.lean#L139-L150). Its `main` first proves an estimate with recursively defined constants. The last line enlarges both constants by monotonicity. To see the source of the growth, write $a$ for the $d$ nonleading coefficients of the characteristic polynomial of multiplication by $x$ over $k$ ([`P.M04379 164–166`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L170-L172)).
 
-1. A counterexample gives $h-R-D\ge h/(n+2)$ (`P.M65039 92–112`). The induction at lines 113–167 considers polynomial constraints through $a$ with $s$ free coordinates and a size bound $T_2(\ell)$. At $s=0$ a strict upper bound for the sum of coefficient heights plus $d$ contradicts the lower bound $h$ (`P.M04379 342–344, 365–368`).
-2. At positive $s$, the relation obtained in `P.M46469 406–474` has the degree and coefficient-height bounds specified in `P.M04379 379–381`. With $W(\ell)$ denoting `w476793 d n ℓ`, its degree is at most $T_2(W(\ell))$ and its coefficient heights are at most $h/(Q+1)$. The proof chooses $Q$ using the next recursive coefficient (`P.M65039 145–156`). This lets it impose another equation, decrease $s$ by one, and update $\ell$ to $f(\ell)=W(\ell)+d+3$.
-3. Start with all $d$ coordinates free and $\ell_0=d+n+2$ (`P.M65039 168–180`). Set $X=f^{\circ d}(\ell_0)$. In `P.M04379 383–389` the exponent is $T_2(X)$ and the coefficient is twice the recursive value `v075329 d n d (d+n+2)`. The induction estimates in `P.M65039 225–232, 263–269` bound that value by $T_3(X+d+13)$ and give
+1. A counterexample gives $h-R-D\ge h/(n+2)$ ([`P.M65039 92–112`](../Edition/P/Arithmetic/I/IteratedProjectiveLevelBounds.lean#L97-L117)). The induction at lines 113–167 considers polynomial constraints through $a$ with $s$ free coordinates and a size bound $T_2(\ell)$. At $s=0$ a strict upper bound for the sum of coefficient heights plus $d$ contradicts the lower bound $h$ (`P.M04379 342–344, 365–368`).
+2. At positive $s$, the relation obtained in [`P.M46469 406–474`](../Edition/P/Arithmetic/J/JacobianLiftingAndHeightEstimates.lean#L412-L480) has the degree and coefficient-height bounds specified in `P.M04379 379–381`. With $W(\ell)$ denoting `w476793 d n ℓ`, its degree is at most $T_2(W(\ell))$ and its coefficient heights are at most $h/(Q+1)$. The proof chooses $Q$ using the next recursive coefficient (`P.M65039 145–156`). This lets it impose another equation, decrease $s$ by one, and update $\ell$ to $f(\ell)=W(\ell)+d+3$.
+3. Start with all $d$ coordinates free and $\ell_0=d+n+2$ (`P.M65039 168–180`). Set $X=f^{\circ d}(\ell_0)$. In [`P.M04379 383–389`](../Edition/P/Arithmetic/C/CharpolyTangentHeightDescent.lean#L389-L395) the exponent is $T_2(X)$ and the coefficient is twice the recursive value `v075329 d n d (d+n+2)`. The induction estimates in `P.M65039 225–232, 263–269` bound that value by $T_3(X+d+13)$ and give
    $X\le(((d+3)!)^{76}(n+2))^d(d+n+2)$.
 4. Lines 308–334 of `P.M65039` establish $X+d+13<Z$. The strict inequality leaves room for the factor of two in front of the recursive value. This yields the announced $T_3(Z)$ and $T_2(Z)$.
 
 ## Third conjunct · how the cubic sees the radical
 
-`P.M30189 22–33` constructs an input `w282740`, applies `w205976` and rearranges the error term. To understand the mathematics, read the intervening implications backwards from `P.M11723 120–137`.
+[`P.M30189 22–33`](../Edition/P/NumberFields/B/BoundedAbcInequalities.lean#L27-L38) constructs an input `w282740`, applies `w205976` and rearranges the error term. To understand the mathematics, read the intervening implications backwards from [`P.M11723 120–137`](../Edition/P/NumberFields/E/ExplicitAbcTowerBounds.lean#L125-L142).
 
 **Start with a general binary form.** For $G$ homogeneous of degree $q\ge3$ over $\mathcal O_F$, squarefree over $F$, define
 
@@ -73,11 +73,11 @@ $$
 C(H+L^E+D)\le h\quad\Longrightarrow\quad(q-2-\delta)h\le N_G(a,b).
 $$
 
-**Choose the cubic.** In `P.M11723 37–60`, fraction-field surjectivity writes $x=a/b$ with $a,b\in\mathcal O_F$ and $b\ne0$. The exclusions on $x$ give $a\ne0$ and $a\ne b$. No coprimality assumption is needed. Take $G=XY(X-Y)$. Its nonzero coefficients are $1,-1$, so $H=0$ works (lines 16–35). Its three factors are squarefree and pairwise relatively prime over the field (`P.M42151 144–156`).
+**Choose the cubic.** In [`P.M11723 37–60`](../Edition/P/NumberFields/E/ExplicitAbcTowerBounds.lean#L42-L65), fraction-field surjectivity writes $x=a/b$ with $a,b\in\mathcal O_F$ and $b\ne0$. The exclusions on $x$ give $a\ne0$ and $a\ne b$. No coprimality assumption is needed. Take $G=XY(X-Y)$. Its nonzero coefficients are $1,-1$, so $H=0$ works (lines 16–35). Its three factors are squarefree and pairwise relatively prime over the field ([`P.M42151 144–156`](../Edition/P/NumberFields/D/DiscriminantDegreeAndSquarefreeCubic.lean#L149-L161)).
 
 **Compare the supports.** If $v(x)=v(x-1)=1$, then $v(a)=v(b)=v(a-b)$. Thus $v(G(a,b))=\max(v(a),v(b))^3$, excluding that place from the strict test. Hence $N_G(a,b)\le R$. The proof also puts the support of $R$ inside the prime divisors of the nonzero product $ab(a-b)$, so both finite sums can be compared by inclusion (`P.M42151 69–121`).
 
-**Recover the slope.** Below $C(L^E+D)$ the additive error alone covers $h$. At or above it, use $q=3$ and $\delta=1/(t+2)$. The parameter in `P.M11723 136–137` is deliberately $t+1$, because
+**Recover the slope.** Below $C(L^E+D)$ the additive error alone covers $h$. At or above it, use $q=3$ and $\delta=1/(t+2)$. The parameter in [`P.M11723 136–137`](../Edition/P/NumberFields/E/ExplicitAbcTowerBounds.lean#L141-L142) is deliberately $t+1$, because
 
 $$
 \left(1+\frac1{t+1}\right)\left(3-2-\frac1{t+2}\right)=1.
@@ -87,13 +87,13 @@ Thus $(1-\delta)h\le N_G(a,b)\le R$ gives $h\le(1+\varepsilon_t)R$ in the large 
 
 ## Inside the binary-form estimate
 
-The difficult implication is `w024765` at `P.M84219 72–249`. The proof assumes the large-height hypothesis and negates the lower bound for $N_G$. Here is where those assumptions enter.
+The difficult implication is `w024765` at [`P.M84219 72–249`](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L77-L254). The proof assumes the large-height hypothesis and negates the lower bound for $N_G$. Here is where those assumptions enter.
 
 * **Construct the data.** Lines 79–143 use the height threshold to control auxiliary sizes and replace $G$ by $G'(X,Y)=G(X-jY,Y)$ (`P.M09725 20–22`). Lines 151–165 use the small value of $N_G$ when establishing one of two numerical constraints on selected coordinates.
 * **Keep one coordinate invertible.** Lines 172–237 check the hypotheses of a reduction result for auxiliary equations. Its content is in `P.M47063 26–44`. For a prescribed nonzero product of controlled size, it supplies a prime $p>k$ and a ring map $\sigma:\mathcal O_F\to W(\overline{\mathbb F}_p)$ under which that product is a unit. Here $k$ is a numerical cutoff. The Witt-vector type and residue field are given in `P.M47063 10` and `P.M13756 20`. In particular, the factor $\sigma(z_{\mathrm{inl}\,0})$ is a unit.
-* **Force a contradiction.** At lines 238–249 the certificate supplies a transformed coordinate power belonging to the collection of polynomials guaranteed to evaluate to zero. The equality `hρ` transports that membership to the actual mapped equations. But evaluation of this transformed power at a unit is nonzero by `P.M47644 24–27` and `P.M70271 95–99`. This is where the choice of product matters.
+* **Force a contradiction.** At lines 238–249 the certificate supplies a transformed coordinate power belonging to the collection of polynomials guaranteed to evaluate to zero. The equality `hρ` transports that membership to the actual mapped equations. But evaluation of this transformed power at a unit is nonzero by `P.M47644 24–27` and [`P.M70271 95–99`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L101-L105). This is where the choice of product matters.
 
-The reduction theorem and certificate are substantial inputs. One route into the former goes from `P.M30189 22–29` through `P.M23577 7–10` to `P.M74154 36–47`, where two **distinct** primes occur. The auxiliary prime there is bounded by $2J^{10}$. It has a different role from the final prime $p$ and from the degree $q$ of a binary form.
+The reduction theorem and certificate are substantial inputs. One route into the former goes from [`P.M30189 22–29`](../Edition/P/NumberFields/B/BoundedAbcInequalities.lean#L27-L34) through `P.M23577 7–10` to `P.M74154 36–47`, where two **distinct** primes occur. The auxiliary prime there is bounded by $2J^{10}$. It has a different role from the final prime $p$ and from the degree $q$ of a binary form.
 
 See the line-anchored passage translation below for the three statements in order and the role of each prime.
 
@@ -101,7 +101,7 @@ See the line-anchored passage translation below for the three statements in orde
 
 Follow [`binary_form_bound_of_witt_vanishing`](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L77-L254). The line numbers below refer to `P.M84219` in project 13 unless another module is named.
 
-Assume $q\ge3$. Write $d=[F:\mathbb Q]$, $D_F=\log|\operatorname{disc}F|/d$, $h=h(a/b)$ and $N=N_G(a,b)$. Let $\operatorname{lh}(x)$ be the logarithmic house `w168457` and $\lambda(x)=\log\max(1,|N_{F/\mathbb Q}(x)|)/d$ the normalized logarithmic norm (`P.M47063 12–13`). Lines 81–89 of `P.M84219` fix the integer parameters before the field enters. They choose $\ell=6(n+1)(q+1)(s+1)$, then $m$ and $\kappa$ at $\ell$, $r=6q(n+1)$, the cutoff $k$ (`w160667`, `P.M70210 10–12`), $Q=B(k)$ and $K=4q(m+1)$ (`P.M66040 39`). The arithmetic lemma `w098952` (stated in `P.M70210 44–51`, proved starting at `P.M17004 35`) gives, among other inequalities,
+Assume $q\ge3$. Write $d=[F:\mathbb Q]$, $D_F=\log|\operatorname{disc}F|/d$, $h=h(a/b)$ and $N=N_G(a,b)$. Let $\operatorname{lh}(x)$ be the logarithmic house `w168457` and $\lambda(x)=\log\max(1,|N_{F/\mathbb Q}(x)|)/d$ the normalized logarithmic norm (`P.M47063 12–13`). Lines 81–89 of `P.M84219` fix the integer parameters before the field enters. They choose $\ell=6(n+1)(q+1)(s+1)$, then $m$ and $\kappa$ at $\ell$, $r=6q(n+1)$, the cutoff $k$ (`w160667`, `P.M70210 10–12`), $Q=B(k)$ and $K=4q(m+1)$ (`P.M66040 39`). The arithmetic lemma `w098952` (stated in `P.M70210 44–51`, proved starting at [`P.M17004 35`](../Edition/P/Arithmetic/S/SquarefreeFormInstanceSizeBounds.lean#L40)) gives, among other inequalities,
 
 $$
 q+r^4+K+1\le k,\qquad m+1\le k,\qquad 10(2K+9q)\le k,\qquad r\ge2.
@@ -145,7 +145,7 @@ Here $\beta$ comes from `w618993` (lines 137–138, statement `P.M47644 29–37`
 * $\sigma(s_0)$, $\sigma(n_0)$ and $\sigma(M)$, together with $\sigma(G'(0,1))$, are hypotheses of the certificate `w851393.w944140` (lines 241–243). By the relations above, a unit $\sigma(M)$ makes $\sigma(z_0),\sigma(z_1)$ generate the unit ideal, and a unit $\sigma(s_0)$ does the same for $\sigma(z_2),\sigma(z_7)$.
 * $\sigma(z_0)$ is the unit evaluated at line 249.
 
-The last unit closes the argument of [the final Witt evaluation](#why-the-final-witt-evaluation-must-be-both-zero-and-nonzero). Once `hρ` (lines 244–248) identifies the certificate's polynomials with the mapped equations, the vanishing assertion gives zero for the transformed power of the $z_0$ coordinate. Since $\sigma(z_0)$ is a unit, `w308051` (`P.M70271 95–99`) makes the same evaluation nonzero. Omitting any factor from $\Pi$ would leave one of these inputs unverified.
+The last unit closes the argument of [the final Witt evaluation](#why-the-final-witt-evaluation-must-be-both-zero-and-nonzero). Once `hρ` (lines 244–248) identifies the certificate's polynomials with the mapped equations, the vanishing assertion gives zero for the transformed power of the $z_0$ coordinate. Since $\sigma(z_0)$ is a unit, `w308051` ([`P.M70271 95–99`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L101-L105)) makes the same evaluation nonzero. Omitting any factor from $\Pi$ would leave one of these inputs unverified.
 
 ## Line-anchored passage translation: one route into the reduction theorem
 
@@ -198,7 +198,7 @@ that for all data `y, e` satisfying the admissibility predicate `w639301`
 Two conditions carry the content used later. The first is `p ≠ q`. The second
 is `IsUnit (τ M)`: the prescribed product `M` stays a unit after the Witt map.
 In the binary-form proof above, `M` is the product whose invertibility is kept
-(`z` with `σ(z)` a unit in the guide's notation, at `P.M84219 172–237`), and
+(`z` with `σ(z)` a unit in the guide's notation, at [`P.M84219 172–237`](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L177-L242)), and
 this unit statement is what the final evaluation contradiction consumes. The
 last clause is the approximation inequality (`P.M74154:44–47`): for every
 twisted point `y'` with `(q : v608917 p) ^ e v l * y' v l = τ (y v l)` for all
@@ -231,7 +231,7 @@ the facing definitions are at
 and `Edition/P/NumberFields/S/ScaledLatticeRealizationAndFrobeniusData.lean:48–63`.
 
 A precision the guide's phrasing needs: this route proves the packaged form
-`w561528`. The binary-form proof at `P.M84219 172–237` consumes the reduction
+`w561528`. The binary-form proof at [`P.M84219 172–237`](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L177-L242) consumes the reduction
 result in the form stated at `P.M47063:26–44` (the reduction definition
 `w923919` at lines 35–42: given
 vanishing data and monomial data within their bounds, there are a prime
