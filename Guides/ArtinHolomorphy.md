@@ -22,14 +22,14 @@ $$
 `HasProd` asserts convergence to this value. The statement does not require the Euler product to converge on the rest of the plane.
 
 The source entry `Statements.ArtinHolomorphyProved 1–4` uses `w920300.v556251.w562178` directly.
-`P.M58662 25–38` and `P.M58662 52–61` spell out the matching internal definitions.
-The route through `P.M13623 13–14`, `P.M86128 18–19` and `P.M18124 25–29` reaches `w831666` in `P.M20676 64–87`.
+[`P.M58662 25–38`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L31-L44) and [`P.M58662 52–61`](../Edition/P/Zeta/A/ArtinLFunctionStatements.lean#L58-L67) spell out the matching internal definitions.
+The route through [`P.M13623 13–14`](../Edition/P/Zeta/C/ClosedArtinHolomorphy.lean#L19-L20), [`P.M86128 18–19`](../Edition/P/Zeta/C/ConditionalArtinHolomorphy.lean#L23-L24) and [`P.M18124 25–29`](../Edition/P/Zeta/C/ClassicalZeroFreeImplications.lean#L31-L35) reaches `w831666` in [`P.M20676 64–87`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L70-L93).
 
 ### What irreducibility buys
 
-The stronger intermediate theorem `w619974`, of type `w934547` (`P.M62342 30–38`), treats any finite-dimensional $\rho$ and a given valid family.
+The stronger intermediate theorem `w619974`, of type `w934547` ([`P.M62342 30–38`](../Edition/P/Zeta/A/ArtinRiemannHypothesisStatements.lean#L36-L44)), treats any finite-dimensional $\rho$ and a given valid family.
 It gives an entire $f$ whose zeros in $\Re s>0$ lie on $\Re s=1/2$ and whose Euler product formula has value $f(s)/(s-1)^m$, with $m=\dim V^{\operatorname{Gal}(L/K)}$.
-`P.M20676 72–87` observes that the invariant subspace is stable. If it were everything then all elements would act trivially.
+[`P.M20676 72–87`](../Edition/P/Zeta/A/ArtinConjecturesFromInputs.lean#L78-L93) observes that the invariant subspace is stable. If it were everything then all elements would act trivially.
 Irreducibility therefore gives $m=0$. The public theorem keeps the entire continuation and discards the extra zero-location conclusion.
 
 ## Local factors, including the ramified ones
@@ -38,10 +38,10 @@ Irreducibility therefore gives $m=0$. The public theorem keeps the entire contin
 The operator $A$ acts by $\rho(\sigma)$ on $V^{I_Q}$, the subspace fixed by inertia, and $P_v(z)=\det(1-zA)$.
 This local invariant space can differ from the global invariant space determining $m$.
 
-* `w499763` (`P.M30947 16–18` and `P.M30947 34–72`) obtains $Q$ by integrality and chooses a lift stabilizing $Q$. Conjugation by $\sigma^{-1}$ preserves inertia, so $A$ restricts to the required space.
-* For $j\ge1$, `P.M82919 23–39` defines a character average over **pairs** consisting of a prime above $v$ and an automorphism acting modulo that prime by the $(Nv)^j$ power map. Denote the average of $\chi$ by $b_{v,j}(\chi)$.
-* `w236791` (`P.M43301 161–166`) identifies $b_{v,j}(\chi_\rho)$ with $\operatorname{tr}(A^j)$ for each valid choice. This handles the dependence on the chosen lift.
-* `P.M81545 41–76` uses $A^{\operatorname{ord}(\sigma)}=1$ and the trace expansion of the inverse determinant for $|z|<1$ (`P.M41335 32–43`). It assembles the local expansions into `w434123`.
+* `w499763` ([`P.M30947 16–18`](../Edition/P/Zeta/L/LocalFactorExistence.lean#L21-L23) and [`P.M30947 34–72`](../Edition/P/Zeta/L/LocalFactorExistence.lean#L39-L77)) obtains $Q$ by integrality and chooses a lift stabilizing $Q$. Conjugation by $\sigma^{-1}$ preserves inertia, so $A$ restricts to the required space.
+* For $j\ge1$, [`P.M82919 23–39`](../Edition/P/Zeta/A/ArtinLogSeriesData.lean#L29-L45) defines a character average over **pairs** consisting of a prime above $v$ and an automorphism acting modulo that prime by the $(Nv)^j$ power map. Denote the average of $\chi$ by $b_{v,j}(\chi)$.
+* `w236791` ([`P.M43301 161–166`](../Edition/P/Zeta/F/FrobeniusAverageAsInertiaTrace.lean#L167-L172)) identifies $b_{v,j}(\chi_\rho)$ with $\operatorname{tr}(A^j)$ for each valid choice. This handles the dependence on the chosen lift.
+* [`P.M81545 41–76`](../Edition/P/Zeta/A/ArtinEulerProductIdentity.lean#L47-L82) uses $A^{\operatorname{ord}(\sigma)}=1$ and the trace expansion of the inverse determinant for $|z|<1$ ([`P.M41335 32–43`](../Edition/P/Zeta/T/TraceLogSeriesInverseDeterminant.lean#L38-L49)). It assembles the local expansions into `w434123`.
 
 Write $\mathcal L$ for `w258296`. On $\Re s>1$ this gives
 
