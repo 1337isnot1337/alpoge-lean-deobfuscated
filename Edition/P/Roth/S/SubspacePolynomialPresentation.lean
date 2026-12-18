@@ -1,6 +1,15 @@
 /- Reading edition
-Defines variable and equation indices for a polynomial presentation built from matrix
-rows, signed maximal minors, complementary block products and distinguished variables.
+Defines variable and equation indices, linear forms, signed maximal
+minors, and complementary block products. It then defines the homogeneous
+relations of the polynomial presentation from matrix rows and
+distinguished variables. Nothing is proved here. The definitions only set
+up the presentation.
+
+Name warnings: the fixed slots `energy`, `squareInterp`, `oneFour`,
+`oneSix`, and `oneSeven` are opaque index names. They state no energy,
+interpolation, or numeric value. `alternatingVariable` returns
+`squareInterp` at zero and `oneFour` at every successor. It does not
+alternate further.
 -/
 
 module
@@ -57,9 +66,9 @@ def homSignedMinor (j : Fin N) : MvPolynomial (HomVariableIndex N q d) R :=
 def complementUProduct (f : Fin q) : MvPolynomial (HomVariableIndex N q d) R :=
   ∏ f' ∈ Finset.univ.erase f, ∏ i : Fin N, X (HomVariableIndex.u f' i)
 
-def homogeneousRelations (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
+def homogeneousRelations (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixSelector : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N)
     (e G r : ℕ) : HomRelationIndex N q d → MvPolynomial (HomVariableIndex N q d) R
-  | .inl (ρ, i, b) => X (HomVariableIndex.n ρ i b) - X (HomVariableIndex.scalarVar ρ) * homLinearForm R B (matrixIndex ρ) i b
+  | .inl (ρ, i, b) => X (HomVariableIndex.n ρ i b) - X (HomVariableIndex.scalarVar ρ) * homLinearForm R B (matrixSelector ρ) i b
   | .inr (.inl ρ) => X (HomVariableIndex.n' ρ) - X (HomVariableIndex.scalarVar ρ) * X HomVariableIndex.oneZero
   | .inr (.inr (.inl k)) =>
     ![X HomVariableIndex.energy - (∑ ρ : Fin d, X (HomVariableIndex.scalarVar ρ)) ^ e * X HomVariableIndex.oneZero,
@@ -69,7 +78,7 @@ def homogeneousRelations (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex :
   | .inr (.inr (.inr (.inr k))) =>
     ![(∑ f : Fin q, X (HomVariableIndex.A f) * complementUProduct R f) - C (M : R),
       C (M₀ : R) * homSignedMinor R j₁ - X HomVariableIndex.g * X HomVariableIndex.a,
-      C (M₀ : R) * (homSignedMinor R j₂ + C (shiftCoeff2 : R) * homSignedMinor R j₁) - X HomVariableIndex.g * X HomVariableIndex.oneFour,
+      C (M₀ : R) * (homSignedMinor R j₂ + C (shiftCoeff : R) * homSignedMinor R j₁) - X HomVariableIndex.g * X HomVariableIndex.oneFour,
       X HomVariableIndex.oneSix * X HomVariableIndex.a + X HomVariableIndex.oneSeven * X HomVariableIndex.oneFour - C (M₀ : R)] k
 end
 

@@ -1,6 +1,9 @@
 /- Reading edition
-Combines bounded power sum representations on residue classes with dominant term estimates
-and recurrence properties to derive positivity thresholds and finite criteria.
+Combines assumed exponential sum, torsion order, nondegenerate subsequence and dominant
+term inputs to derive positivity thresholds and finite criteria for simple recurrences.
+The bounds are conditional on those inputs. The name `hThresholdLe4` binds two different
+threshold facts in two proofs, and `hDominantSignRed` is a reduction hypothesis, not
+a bound. Both names stay unchanged.
 -/
 
 module
@@ -25,20 +28,20 @@ theorem exists_residue_power_sum_data (C : ℕ → ℕ → ℕ) (hCF : SimpleRec
         ∀ m, ((u (L * m + r) : ℤ) : ℂ) = powerSum (fun s => σ (e s)) (fun s => σ (α s)) m := by
   obtain ⟨K, instField, iN, σ, τ, β, γ, hFieldDeg, hτ, hinj, hNonzero, hadj, hBetaScaleLeH, hCorrelation, hGamma, hcf⟩ :=
     hCF k H a u hu
-  obtain ⟨L, hLPos22, hOrderBound16, hLProp⟩ := hTE K
-  refine ⟨K, instField, iN, σ, τ, L, hτ, hFieldDeg, hLPos22, hOrderBound16, ?_, ?_⟩
+  obtain ⟨L, hLPos, hOrderBound, hLProp⟩ := hTE K
+  refine ⟨K, instField, iN, σ, τ, L, hτ, hFieldDeg, hLPos, hOrderBound, ?_, ?_⟩
   · refine (hC k (Module.finrank ℚ K) K rfl β hadj).trans ?_
     push_cast
     have h0 : (0 : ℝ) ≤ C k (Module.finrank ℚ K) := Nat.cast_nonneg _
     exact mul_le_mul_of_nonneg_left (by linarith) h0
   · intro r hr
-    obtain ⟨n, α, e, hnk, hnd, he, hAlphaHeightLe, hEHeightLe, hSumEq⟩ :=
-      hRS K k L H (recurrenceHeightConst k H) β γ hinj hNonzero hLPos22 hLProp hBetaScaleLeH hGamma r hr
+    obtain ⟨n, α, e, hnk, hnd, he, hAlphaHeightLe, hEHeightLe, hPowerSumEq⟩ :=
+      hRS K k L H (recurrenceHeightConst k H) β γ hinj hNonzero hLPos hLProp hBetaScaleLeH hGamma r hr
     refine ⟨n, α, e, hnk, hnd, he, fun s => ?_, fun s => ?_, fun m => ?_⟩
     · have hk : 1 ≤ k := by have := s.isLt; omega
       have hN : L * H ≤ rootHeightBound k H (Module.finrank ℚ K) := by
         unfold rootHeightBound
-        calc L * H ≤ torsionBound2 (Module.finrank ℚ K) * H := Nat.mul_le_mul_right _ hOrderBound16
+        calc L * H ≤ torsionBound2 (Module.finrank ℚ K) * H := Nat.mul_le_mul_right _ hOrderBound
           _ ≤ recurrenceHeightConst        k H + torsionBound2 (Module.finrank ℚ K) * H + 1 := by omega
           _ ≤ k * (recurrenceHeightConst   k H + torsionBound2 (Module.finrank ℚ K) * H + 1) :=
             Nat.le_mul_of_pos_left _ hk
@@ -46,12 +49,12 @@ theorem exists_residue_power_sum_data (C : ℕ → ℕ → ℕ) (hCF : SimpleRec
       exact_mod_cast hN
     · have hN : k * (recurrenceHeightConst k H + L * H + 1) ≤ rootHeightBound k H (Module.finrank ℚ K) := by
         unfold rootHeightBound
-        exact Nat.mul_le_mul_left _ (by have := Nat.mul_le_mul_right H hOrderBound16; omega)
+        exact Nat.mul_le_mul_left _ (by have := Nat.mul_le_mul_right H hOrderBound; omega)
       refine (hEHeightLe s).trans ?_
       exact_mod_cast hN
     · calc ((u (L * m + r) : ℤ) : ℂ) = σ ((u (L * m + r) : ℤ) : K) := (map_intCast σ _).symm
         _ = σ (∑ j, γ j * β j ^ (L * m + r)) := by rw [hcf]
-        _ = σ (∑ s, e s * α s ^ m) := by rw [hSumEq m]
+        _ = σ (∑ s, e s * α s ^ m) := by rw [hPowerSumEq m]
         _ = powerSum (fun s => σ (e s)) (fun s => σ (α s)) m := by
           simp [powerSum, map_sum, map_mul, map_pow]
 
@@ -73,16 +76,16 @@ theorem positivity_threshold_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → 
     (hCS : DominantSignAgreementSpec A) (hInfinitelyNeg : DominantSumInfinitelyNegSpec) (hC : GeneratorDiscriminantBounds C) :
     EventualNonnegativityCutoff (eventualNonnegativityBound A C) := by
   intro k H a u hu hEventuallyNonneg m₀ hm₀
-  obtain ⟨K, hNumberField3, iN, σ, τ, L, hτ, hFieldDeg, hLPos22, hOrderBound16, hD, hResidueSpec3⟩ :=
+  obtain ⟨K, hField, iN, σ, τ, L, hτ, hFieldDeg, hLPos, hOrderBound, hD, hResidueSpec⟩ :=
     exists_residue_power_sum_data C hCF hTE hRS hC hu
   obtain ⟨lowerThreshold, hEventually⟩ := Filter.eventually_atTop.1 hEventuallyNonneg
-  have hr : m₀ % L < L := Nat.mod_lt _ hLPos22
-  obtain ⟨n, α, e, hnk, hnd, he, hAlphaHeightLe, hEHeightLe, hNondegenerate19⟩ := hResidueSpec3 (m₀ % L) hr
+  have hr : m₀ % L < L := Nat.mod_lt _ hLPos
+  obtain ⟨n, α, e, hnk, hnd, he, hAlphaHeightLe, hEHeightLe, hPowerSumEq⟩ := hResidueSpec (m₀ % L) hr
   have hmDivMod : L * (m₀ / L) + m₀ % L = m₀ := Nat.div_add_mod m₀ L
   have hW : ∀ m, (powerSum (fun s => σ (e s)) (fun s => σ (α s)) m).im = 0 := by
-    intro m; rw [← hNondegenerate19 m]; simp
+    intro m; rw [← hPowerSumEq m]; simp
   have hProgression : ∀ m, (powerSum (fun s => σ (e s)) (fun s => σ (α s)) m).re = u (L * m + m₀ % L) := by
-    intro m; rw [← hNondegenerate19 m]; simp
+    intro m; rw [← hPowerSumEq m]; simp
   rcases Nat.eq_zero_or_pos n with hn | hn
   · subst hn
     have h := hProgression (m₀ / L)
@@ -107,9 +110,9 @@ theorem positivity_threshold_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → 
     have h2 := Finset.le_sup (f := fun d => torsionBound2 d * ((Finset.range (k + 1)).sup
       (fun n => recursiveLayerBound A n d (rootHeightBound k H d) (C k d * (1 + k * H))) + 1))
       (Finset.mem_range.2 (Nat.lt_succ_of_le hFieldDeg))
-    refine Nat.le_of_succ_le ((Nat.le_div_iff_mul_le hLPos22).2 ?_)
+    refine Nat.le_of_succ_le ((Nat.le_div_iff_mul_le hLPos).2 ?_)
     rw [mul_comm]
-    exact (Nat.mul_le_mul hOrderBound16 (Nat.succ_le_succ h1)).trans (h2.trans hm₀)
+    exact (Nat.mul_le_mul hOrderBound (Nat.succ_le_succ h1)).trans (h2.trans hm₀)
   by_contra hneg
   rw [not_le] at hneg
   have hSumNeg2 : (powerSum (fun s => σ (e s)) (fun s => σ (α s)) (m₀ / L)).re < 0 := by
@@ -126,7 +129,7 @@ theorem positivity_threshold_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → 
   rw [hProgression] at hSumPrimeNeg
   have hThresholdLe4 : lowerThreshold ≤ L * m' + m₀ % L := by
     have := (le_max_right _ _).trans hm'
-    have := Nat.le_mul_of_pos_left m' hLPos22
+    have := Nat.le_mul_of_pos_left m' hLPos
     omega
   have := hEventually _ hThresholdLe4
   have h' : (0 : ℝ) ≤ u (L * m' + m₀ % L) := by exact_mod_cast this
@@ -139,15 +142,15 @@ theorem positivity_finite_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ
   intro k H a u hu hAssump m₀
   by_contra hneg
   rw [not_le] at hneg
-  obtain ⟨K, hNumberField3, iN, σ, τ, L, hτ, hFieldDeg, hLPos22, hOrderBound16, hD, hResidueSpec3⟩ :=
+  obtain ⟨K, hField, iN, σ, τ, L, hτ, hFieldDeg, hLPos, hOrderBound, hD, hResidueSpec⟩ :=
     exists_residue_power_sum_data C hCF hTE hRS hC hu
-  have hr : m₀ % L < L := Nat.mod_lt _ hLPos22
-  obtain ⟨n, α, e, hnk, hnd, he, hAlphaHeightLe, hEHeightLe, hNondegenerate19⟩ := hResidueSpec3 (m₀ % L) hr
+  have hr : m₀ % L < L := Nat.mod_lt _ hLPos
+  obtain ⟨n, α, e, hnk, hnd, he, hAlphaHeightLe, hEHeightLe, hPowerSumEq⟩ := hResidueSpec (m₀ % L) hr
   have hmDivMod : L * (m₀ / L) + m₀ % L = m₀ := Nat.div_add_mod m₀ L
   have hW : ∀ m, (powerSum (fun s => σ (e s)) (fun s => σ (α s)) m).im = 0 := by
-    intro m; rw [← hNondegenerate19 m]; simp
+    intro m; rw [← hPowerSumEq m]; simp
   have hProgression : ∀ m, (powerSum (fun s => σ (e s)) (fun s => σ (α s)) m).re = u (L * m + m₀ % L) := by
-    intro m; rw [← hNondegenerate19 m]; simp
+    intro m; rw [← hPowerSumEq m]; simp
   rcases Nat.eq_zero_or_pos n with hn | hn
   · subst hn
     have h := hProgression (m₀ / L)
@@ -173,11 +176,11 @@ theorem positivity_finite_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ
       (fun n => recursiveLayerBound A n d (rootHeightBound k H d) (C k d * (1 + k * H)) +
         dominantRootBound n d (rootHeightBound k H d)) + 1))
       (Finset.mem_range.2 (Nat.lt_succ_of_le hFieldDeg))
-    exact (Nat.mul_le_mul hOrderBound16 (Nat.succ_le_succ h1)).trans h2
+    exact (Nat.mul_le_mul hOrderBound (Nat.succ_le_succ h1)).trans h2
   have hThresholdLe4 : finiteNonnegativityTestBound A C k H < m₀ :=
     not_le.1 fun hle => not_le.2 hneg (hAssump m₀ hle)
   have hq : T ≤ m₀ / L := by
-    refine Nat.le_of_succ_le ((Nat.le_div_iff_mul_le hLPos22).2 ?_)
+    refine Nat.le_of_succ_le ((Nat.le_div_iff_mul_le hLPos).2 ?_)
     rw [mul_comm]
     exact (Nat.mul_le_mul_left L (by omega : T + 1 ≤ T + boundConst + 1)).trans (hbound.trans hThresholdLe4.le)
   have hSumNeg2 : (powerSum (fun s => σ (e s)) (fun s => σ (α s)) (m₀ / L)).re < 0 := by
@@ -205,29 +208,29 @@ theorem positivity_finite_of_power_sums (A : ℕ → ℕ → ℕ → ℕ → ℕ
 
 theorem positivity_criteria_of_aux_bounds (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)
     (hCF : SimpleRecurrenceExpSumSpec) (hTE : TorsionOrderBoundSpec) (hRS : NondegenerateSubsequenceSpec) (hRadiusRestriction : RealPowerSumRadiusRestriction)
-    (hNormSeparation2 : EmbeddingNormSeparation) (hBasic7 : BasicScalarHeightBounds) (hFormHeight : FormHeightComparisonSpec) (hDominantSignRed : DominantSignAgreementReduction)
+    (hNormSeparation : EmbeddingNormSeparation) (hBasic : BasicScalarHeightBounds) (hFormHeight : FormHeightComparisonSpec) (hDominantSignRed : DominantSignAgreementReduction)
     (hTR : ArbitrarilyLateTorusReturns) (hGrowthInput : DominantSumInfinitelyNegReduction) (hNegWindow : DominantSumNegativityWindowSpec) :
     RecurrenceThresholdReduction A C := by
   intro hA hC
-  have hCS := hDominantSignRed A hNormSeparation2 hRadiusRestriction hBasic7 hFormHeight hA
+  have hCS := hDominantSignRed A hNormSeparation hRadiusRestriction hBasic hFormHeight hA
   exact ⟨positivity_threshold_of_power_sums A C hCF hTE hRS hRadiusRestriction hCS (hGrowthInput hTR) hC,
     positivity_finite_of_power_sums A C hCF hTE hRS hRadiusRestriction hCS hNegWindow hC⟩
 
 theorem negative_radius_sum_in_interval (hEstimateInput2 : DominantSumNegativityWindowReduction) (hTE : TorsionOrderBoundSpec)
-    (hBase38 : MultiplicativeRelationBasisReduction) (hBaseAux10 : SmallHeightImpliesTorsion) (hScale18 : HeightAbsoluteLogFormula) (hBasic7 : BasicScalarHeightBounds)
+    (hBase38 : MultiplicativeRelationBasisReduction) (hSmallHeightTorsion : SmallHeightImpliesTorsion) (hScale18 : HeightAbsoluteLogFormula) (hBasic : BasicScalarHeightBounds)
     (hTorusParam : BoundedTorusParametrization) (hKW : QuantitativeTorusApproximation) (hKernel5 : TorusLaurentNegativityGapReduction) (hPerturbedMin : PerturbedTorusMinimumConditions)
     (hCriticalEigen : CriticalValueEigenmatrixSpec) (hUnboundedRoot : UnboundedRootLeadingCoeffZeroSpec) (hCharPolyHeight : CharPolyHeightAndDegreeSpec) (hRootLowerBound : NonzeroPolynomialRootLowerBound) :
     DominantSumNegativityWindowSpec :=
-  hEstimateInput2 hTE (hBase38 hBaseAux10 hScale18 hBasic7) hTorusParam hKW (hKernel5 hPerturbedMin hCriticalEigen hUnboundedRoot hCharPolyHeight hRootLowerBound hBasic7) hBasic7
+  hEstimateInput2 hTE (hBase38 hSmallHeightTorsion hScale18 hBasic) hTorusParam hKW (hKernel5 hPerturbedMin hCriticalEigen hUnboundedRoot hCharPolyHeight hRootLowerBound hBasic) hBasic
 
 theorem exists_positivity_bounds (hCF : SimpleRecurrenceExpSumSpec) (hTE : TorsionOrderBoundSpec)
-    (hRS : NondegenerateSubsequenceSpec) (hRadiusRestriction : RealPowerSumRadiusRestriction) (hNormSeparation2 : EmbeddingNormSeparation) (hBasic7 : BasicScalarHeightBounds)
+    (hRS : NondegenerateSubsequenceSpec) (hRadiusRestriction : RealPowerSumRadiusRestriction) (hNormSeparation : EmbeddingNormSeparation) (hBasic : BasicScalarHeightBounds)
     (hFormHeight : FormHeightComparisonSpec) (cauchy_schwarz_bound : DominantSignAgreementReduction) (hTR : ArbitrarilyLateTorusReturns) (hGrowthInput : DominantSumInfinitelyNegReduction)
-    (hNegWindow : DominantSumNegativityWindowSpec) (hThresholdSpec2 : ThresholdAndFiniteComputableSpec) : ComputableNonnegativityBounds := by
+    (hNegWindow : DominantSumNegativityWindowSpec) (hThresholdSpec : ThresholdAndFiniteComputableSpec) : ComputableNonnegativityBounds := by
   rintro ⟨A, hAComputable, hA⟩ C hCComputable hC
   obtain ⟨h1, h2⟩ := positivity_criteria_of_aux_bounds (fun n e d t => A (n, e, d, t)) (fun n d => C (n, d))
-    hCF hTE hRS hRadiusRestriction hNormSeparation2 hBasic7 hFormHeight cauchy_schwarz_bound hTR hGrowthInput hNegWindow hA hC
-  obtain ⟨c1, c2⟩ := hThresholdSpec2 A C hAComputable hCComputable
+    hCF hTE hRS hRadiusRestriction hNormSeparation hBasic hFormHeight cauchy_schwarz_bound hTR hGrowthInput hNegWindow hA hC
+  obtain ⟨c1, c2⟩ := hThresholdSpec A C hAComputable hCComputable
   exact ⟨_, _, c1, c2, h1, h2⟩
 
 end ArithmeticCore.Roth2.Subspace2

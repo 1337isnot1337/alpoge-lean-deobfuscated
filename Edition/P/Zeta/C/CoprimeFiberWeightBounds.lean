@@ -1,7 +1,11 @@
 /- Reading edition
-For a coprime adapted point, produces weights bounding growth minus truncated pairing for
-each node and controls their ℓ-adic and archimedean weighted sums by local defect and
-torsion.
+For a coprime adapted point and an exponent between one and twice the degree, produces
+weights bounding growth minus truncated pairing for each node. The prime weighted sums
+are bounded by the local map defect. The archimedean weighted sum is bounded by the
+tau term in the statement.
+Warning: the namespace name `Probabilistic` involves no probability here. The plain
+names `hoff` and `hEvalAux6` are the adapted hypothesis and a relative index bound.
+The name `hFilterEq2` carries two different filter equalities in the induction.
 -/
 
 module
@@ -99,11 +103,11 @@ theorem exists_weights_local_bounds {A : ArithmeticModel} (d : DegreeTheory A) {
         rw [hvEq] at hps
         have hFilterEq2 := hFilterEq v
         rw [hvEq] at hFilterEq2
-        obtain ⟨hBoundPart, hEvalAux6⟩ := formSpan_mono_and_rel_lower E hp hoff ℓ d' v (pre n) (2 * D.R v)
+        obtain ⟨hProductLeFormSpan, hEvalAux6⟩ := formSpan_mono_and_rel_lower E hp hoff ℓ d' v (pre n) (2 * D.R v)
         refine ⟨?_, ?_⟩
-        · rw [hps]; exact hle.trans hBoundPart
+        · rw [hps]; exact hle.trans hProductLeFormSpan
         · rw [hFilterEq2, Finset.sum_insert (by rw [← hvEq]; exact hnot v), hps]
-          rw [rel_map_eq ℓ (evalRow p (d' + 1)) hle hBoundPart]
+          rw [rel_map_eq ℓ (evalRow p (d' + 1)) hle hProductLeFormSpan]
           have hcEq : c v = FiniteRankModel.size2 (F (pre n + rep v)) - FiniteRankModel.size2 (F (pre n)) := by
             simp only [hc, hvEq]
           rw [hcEq]
@@ -118,8 +122,8 @@ theorem exists_weights_local_bounds {A : ArithmeticModel} (d : DegreeTheory A) {
         exact ⟨hle, hrel⟩
   have hc0 : ∀ v, 0 ≤ c v := by
     intro v
-    obtain ⟨hBoundPart, -⟩ := formSpan_mono_and_rel_lower E hp hoff ⟨2, Nat.prime_two⟩ d' v (pre v) (2 * D.R v)
-    have := FiniteRankModel.dim_mono hBoundPart
+    obtain ⟨hProductLeFormSpan, -⟩ := formSpan_mono_and_rel_lower E hp hoff ⟨2, Nat.prime_two⟩ d' v (pre v) (2 * D.R v)
+    have := FiniteRankModel.dim_mono hProductLeFormSpan
     simp only [hc]
     linarith
   have hτ : ∀ ℓ : Nat.Primes, ENNReal.ofReal (∑ v, (padicValInt ℓ (E.u v p) : ℝ) * c v) ≤

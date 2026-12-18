@@ -1,7 +1,12 @@
 /- Reading edition
-Constructs a polynomially sized family of test exponent vectors and shows that control of
-coefficients of the associated product polynomials forces every matrix entry to be
-controlled.
+Under assumed closure, cluster-sum, subset-separation, bounded-exponent,
+point-separation, and residue-representation statements, constructs a test set of
+exponent vectors of cardinality at most (n+1)^17, each of total exponent at most 4n^2.
+When n ≤ N and the rows of p satisfy the stated separation condition, control of every
+coefficient of the product polynomials ∏ i, (1 - X * ∏ m, p i m ^ e m), for all test
+exponents e, forces every entry p i m to be controlled. Note: the private name
+controlled_of_power_sum_coeffs is misleading; the controlled coefficients belong to
+those product polynomials, not to power sums.
 -/
 
 module
@@ -210,19 +215,19 @@ private theorem controlled_of_power_sum_coeffs (hClusterSum : LinearFormClusterS
   have hSndZero : ∀ (o : Option (Fin n)) l, p l ≠ p i' →
       ((∏ m ∈ M, z l m) * o.elim 1 (z l) * MvPolynomial.aeval (Z l) P).snd = 0 := by
     intro o l hpNe
-    by_cases hExistsZero2 : ∃ m ∈ M, p l m = 0
-    · obtain ⟨m, hm, h0⟩ := hExistsZero2
+    by_cases hExistsZero : ∃ m ∈ M, p l m = 0
+    · obtain ⟨m, hm, h0⟩ := hExistsZero
       rw [prod_eq_zero hm (by rw [hz, h0, dualLift_zero]), zero_mul, zero_mul]
       rfl
-    push Not at hExistsZero2
-    have hsub : M ⊆ nonzeroSupport p l := fun m hm => (hMemSupport l m).2 (hExistsZero2 m hm)
+    push Not at hExistsZero
+    have hsub : M ⊆ nonzeroSupport p l := fun m hm => (hMemSupport l m).2 (hExistsZero m hm)
     by_cases hls : l ∈ sig
     · have hSupportEq : nonzeroSupport p l = M := (eq_of_subset_of_card_le hsub (hmax l hls)).symm
       have hl₀ : l ∈ maxFiber := mem_filter.2 ⟨hls, hSupportEq⟩
-      rcases hiso l hl₀ with hIso | h0
+      rcases hiso l hl₀ with hZComponentEq | h0
       · exfalso
         have hApplied := hCover14 l hl₀ i' hi' fun j => by
-          have := hIso j
+          have := hZComponentEq j
           rw [hZSpec, hZSpec] at this
           simpa only [dualNumber_prod_fst, hz, dualLift_fst] using this
         apply hpNe
@@ -361,12 +366,12 @@ theorem test_exponents_detect_control : ProductCoeffApproximationAssembly := by
           ≤ O.valuation ℓ⁻¹ * O.valuation ℓ := by gcongr; exact hmax (l', m') (by simp [hw'])
         _ = 1 := by rw [← map_mul, inv_mul_cancel₀ hEllNe, map_one]
     · intro e he j
-      rcases hE e he j with h | ⟨hsMem18, h⟩
+      rcases hE e he j with h | ⟨hsMem, h⟩
       · exact Or.inl h
       set s := (∏ i, (1 - Polynomial.X * Polynomial.C (∏ m, p i m ^ e m))).coeff j
-      have hs0 : s ≠ 0 := ne_zero_of_mem_units 𝒲 hsMem18
+      have hs0 : s ≠ 0 := ne_zero_of_mem_units 𝒲 hsMem
       have hDivMem : D s / s ∈ O := by
-        have := O.add_mem _ _ ((O.valuation_le_one_iff _).1 h.le) (𝒲.integral s hsMem18)
+        have := O.add_mem _ _ ((O.valuation_le_one_iff _).1 h.le) (𝒲.integral s hsMem)
         rwa [sub_add_cancel] at this
       refine Or.inr ⟨hs0, ?_⟩
       change O.valuation ((ℓ⁻¹ • D) s / s - 0) < 1

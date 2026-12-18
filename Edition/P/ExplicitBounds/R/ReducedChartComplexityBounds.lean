@@ -1,6 +1,10 @@
 /- Reading edition
-Combines coefficient estimates for Hasse derivatives, polynomial substitution and reversed
-evaluation to bound the complexity of reduced Witt charts by 40(g + 1)³.
+Combines coefficient estimates for Hasse derivatives, polynomial substitution, and reversed
+evaluation to bound the complexity of a reduced Witt chart by 40 * (g + 1) ^ 3, given
+M + card φ ≤ g and complexity and coefficient bounds at level g. It then shows that this
+bound is absorbed by one forward step, giving level propagation for the power sum auxiliary
+existence statement. Warning: the `Cover` section contains chart variable embedding,
+substitution, and the reduced chart bound. It defines no cover.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages
@@ -56,7 +60,7 @@ private theorem l1Norm_mul_le (P Q : MvPolynomial ι ℤ) :
     (Finset.sum_le_sum fun b _ => (l1Norm_monomial_le _ _).trans (Int.natAbs_mul _ _).le)).trans ?_
   rw [l1Norm, l1Norm, Finset.sum_mul_sum]
 
-private theorem bounded_mono10 {a b : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded2 a P) (h : a ≤ b) :
+private theorem bounded_mono {a b : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded2 a P) (h : a ≤ b) :
     Bounded2 b P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by norm_num) h)⟩
 
@@ -81,7 +85,7 @@ private theorem bounded_X (i : ι) : Bounded2 1 (X i : MvPolynomial ι ℤ) := b
 private theorem bounded_neg2 {a : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded2 a P) : Bounded2 a (-P) := by
   simpa [Bounded2, support_neg, totalDegree_neg] using hP
 
-private theorem bounded_mul3 {a b : ℕ} {P Q : MvPolynomial ι ℤ} (hP : Bounded2 a P)
+private theorem bounded_mul {a b : ℕ} {P Q : MvPolynomial ι ℤ} (hP : Bounded2 a P)
     (hQ : Bounded2 b Q) : Bounded2 (a + b) (P * Q) :=
   ⟨(totalDegree_mul P Q).trans (Nat.add_le_add hP.1 hQ.1),
     (l1Norm_mul_le P Q).trans (by rw [pow_add]; exact Nat.mul_le_mul hP.2 hQ.2)⟩
@@ -90,19 +94,19 @@ private theorem bounded_pow {a : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded2 a
     Bounded2 (k * a) (P ^ k) := by
   induction k with
   | zero => simpa using bounded_one_zero
-  | succ k ih => rw [pow_succ, Nat.succ_mul]; exact bounded_mul3 ih hP
+  | succ k ih => rw [pow_succ, Nat.succ_mul]; exact bounded_mul ih hP
 
-private theorem bounded_prod2 {κ : Type*} (s : Finset κ) {b : κ → ℕ} {f : κ → MvPolynomial ι ℤ}
+private theorem bounded_prod {κ : Type*} (s : Finset κ) {b : κ → ℕ} {f : κ → MvPolynomial ι ℤ}
     (h : ∀ i ∈ s, Bounded2 (b i) (f i)) : Bounded2 (∑ i ∈ s, b i) (∏ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using bounded_one_zero
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.prod_insert hi]
-    exact bounded_mul3 (h i (Finset.mem_insert_self i s))
+    exact bounded_mul (h i (Finset.mem_insert_self i s))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-private theorem bounded_sum2 {κ : Type*} (s : Finset κ) {a c : ℕ} {f : κ → MvPolynomial ι ℤ}
+private theorem bounded_sum {κ : Type*} (s : Finset κ) {a c : ℕ} {f : κ → MvPolynomial ι ℤ}
     (h : ∀ i ∈ s, Bounded2 a (f i)) (hs : s.card ≤ 2 ^ c) : Bounded2 (a + c) (∑ i ∈ s, f i) := by
   refine ⟨(totalDegree_finsetSum _ _).trans
     (Finset.sup_le fun i hi => (h i hi).1.trans le_self_add), ?_⟩
@@ -112,7 +116,7 @@ private theorem bounded_sum2 {κ : Type*} (s : Finset κ) {a c : ℕ} {f : κ �
       rw [smul_eq_mul, pow_add, mul_comm]
       exact Nat.mul_le_mul_left _ hs
 
-private theorem bounded_rename4 {κ : Type} {a : ℕ} {P : MvPolynomial ι ℤ} {f : ι → κ}
+private theorem bounded_rename {κ : Type} {a : ℕ} {P : MvPolynomial ι ℤ} {f : ι → κ}
     (hf : Function.Injective f) (hP : Bounded2 a P) : Bounded2 a (rename f P) := by
   classical
   refine ⟨(totalDegree_rename_le f P).trans hP.1, Eq.trans_le ?_ hP.2⟩
@@ -120,7 +124,7 @@ private theorem bounded_rename4 {κ : Type} {a : ℕ} {P : MvPolynomial ι ℤ} 
     Finset.sum_image fun x _ y _ h => Finsupp.mapDomain_injective hf h]
   exact Finset.sum_congr rfl fun a _ => by rw [coeff_rename_mapDomain f hf]
 
-private theorem card_support_le2 {a : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded2 a P) :
+private theorem card_support_le {a : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded2 a P) :
     P.support.card ≤ 2 ^ a := by
   refine le_trans ?_ hP.2
   simpa using Finset.card_nsmul_le_sum P.support (fun s => (P.coeff s).natAbs) 1
@@ -132,12 +136,12 @@ private theorem natAbs_coeff_le {a : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounde
 
 end Size
 
-section IndexSection
+section CoefficientBounds
 variable {ι : Type}
 
 private theorem univariateBound_mono {a b : ℕ} {q : Polynomial (MvPolynomial ι ℤ)}
     (hq : UnivariateCoefficientBound a q) (h : a ≤ b) : UnivariateCoefficientBound b q :=
-  ⟨hq.1.trans h, fun k => bounded_mono10 (hq.2 k) h⟩
+  ⟨hq.1.trans h, fun k => bounded_mono (hq.2 k) h⟩
 
 private theorem univariateBound_C {a : ℕ} {P : MvPolynomial ι ℤ} (hP : Bounded2 a P) :
     UnivariateCoefficientBound a (Polynomial.C P) := by
@@ -151,7 +155,7 @@ private theorem univariateBound_X {a : ℕ} (h : 1 ≤ a) :
   refine ⟨by rw [Polynomial.natDegree_X]; exact h, fun k => ?_⟩
   rw [Polynomial.coeff_X]
   split_ifs
-  exacts [bounded_mono10 bounded_one_zero (Nat.zero_le _), bounded_zero _]
+  exacts [bounded_mono bounded_one_zero (Nat.zero_le _), bounded_zero _]
 
 private theorem hasse_deriv_coefficient_bound {a : ℕ} {q : Polynomial (MvPolynomial ι ℤ)}
     (hq : UnivariateCoefficientBound a q) (j : ℕ) : UnivariateCoefficientBound (2 * a) (Polynomial.hasseDeriv j q) := by
@@ -159,7 +163,7 @@ private theorem hasse_deriv_coefficient_bound {a : ℕ} {q : Polynomial (MvPolyn
   rw [Polynomial.hasseDeriv_coeff]
   by_cases hk : k + j ≤ q.natDegree
   · rw [← map_natCast (C : ℤ →+* MvPolynomial ι ℤ), two_mul]
-    refine bounded_mul3 (bounded_C ?_) (hq.2 _)
+    refine bounded_mul (bounded_C ?_) (hq.2 _)
     simpa using (Nat.choose_le_two_pow _ _).trans
       (Nat.pow_le_pow_right (by norm_num) (hk.trans hq.1))
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), mul_zero]
@@ -203,20 +207,20 @@ private theorem bounded_reverse_scaled_eval {N g b e : ℕ} {τ : MvPolynomial (
   have hcoeff : ∀ k,
       q.coeff k = ∑ s ∈ τ.support with k = ∑ j, s j, (τ.coeff s : _) * ∏ j, c j ^ s j :=
     fun k => by subst hq; exact coeff_aeval_scaled_X τ c k
-  refine bounded_sum2 _ (fun k _ => bounded_mul3 ?_ (bounded_mono10 (bounded_pow hw _)
+  refine bounded_sum _ (fun k _ => bounded_mul ?_ (bounded_mono (bounded_pow hw _)
     (Nat.mul_le_mul_right _ (by omega)))) ((Finset.card_range _).trans_le
       ((Nat.add_le_add_right hm 1).trans (Nat.succ_le_of_lt Nat.lt_two_pow_self)))
   rw [hcoeff]
-  refine bounded_sum2 _ (fun s hs => ?_)
-    ((Finset.card_filter_le _ _).trans (card_support_le2 hτ))
+  refine bounded_sum _ (fun s hs => ?_)
+    ((Finset.card_filter_le _ _).trans (card_support_le hτ))
   have hs' := (Finset.mem_filter.mp hs).1
   rw [← map_intCast (C : ℤ →+* MvPolynomial ι ℤ)]
-  refine bounded_mul3 (bounded_C (natAbs_coeff_le hτ hs')) (bounded_mono10
-    (bounded_prod2 _ fun j _ => bounded_pow (hc j) (s j)) ?_)
+  refine bounded_mul (bounded_C (natAbs_coeff_le hτ hs')) (bounded_mono
+    (bounded_prod _ fun j _ => bounded_pow (hc j) (s j)) ?_)
   rw [← Finset.sum_mul]
   exact Nat.mul_le_mul_right _ ((sum_exponents_le_totalDegree hs').trans hτ.1)
 
-end IndexSection
+end CoefficientBounds
 
 section Cover
 variable {γ σ ν ζ φ : Type}
@@ -227,17 +231,17 @@ private theorem chart_variable_embedding_injective :
 
 private theorem bounded_extend_chart_variables {a : ℕ} {P : MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ} (hP : Bounded2 a P) :
     Bounded2 a (WittChartReduction.extendChartVariables γ σ ν P) :=
-  bounded_rename4 chart_variable_embedding_injective hP
+  bounded_rename chart_variable_embedding_injective hP
 
 private theorem bounded_substitute_chart_variable {a : ℕ} {q : Polynomial (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ)}
     (hq : UnivariateCoefficientBound a q) : Bounded2 (3 * a) (WittChartReduction.substituteChartVariable q) := by
   rw [WittChartReduction.substituteChartVariable, q.as_sum_range' (a + 1)
       (by have := hq.1; omega), Polynomial.eval₂_finsetSum]
-  refine bounded_mono10 (bounded_sum2 _ (a := 2 * a) (c := a) (fun k hk => ?_)
+  refine bounded_mono (bounded_sum _ (a := 2 * a) (c := a) (fun k hk => ?_)
     ((Finset.card_range _).trans_le (Nat.succ_le_of_lt Nat.lt_two_pow_self))) (by omega)
   rw [Polynomial.eval₂_monomial]
   have := Finset.mem_range.mp hk
-  exact bounded_mono10 (bounded_mul3 (bounded_extend_chart_variables (hq.2 k)) (bounded_pow (bounded_X _) k)) (by omega)
+  exact bounded_mono (bounded_mul (bounded_extend_chart_variables (hq.2 k)) (bounded_pow (bounded_X _) k)) (by omega)
 
 variable [Fintype φ] [DecidableEq φ]
 
@@ -252,36 +256,36 @@ private theorem reduced_chart_complexity_bound (𝒜 : MonicEquationData γ (σ 
   have hg3 := Nat.zero_le (g ^ 3)
   have hH : ∀ q : Polynomial (MvPolynomial (γ ⊕ (σ ⊕ ν)) ℤ), UnivariateCoefficientBound g q →
       ∀ j, Bounded2 (6 * g) (WittChartReduction.substituteChartVariable (Polynomial.hasseDeriv j q)) :=
-    fun q hq j => bounded_mono10 (bounded_substitute_chart_variable (hasse_deriv_coefficient_bound hq j)) (by omega)
+    fun q hq j => bounded_mono (bounded_substitute_chart_variable (hasse_deriv_coefficient_bound hq j)) (by omega)
   have hd : Bounded2 (6 * g) (WittChartReduction.chartDerivative 𝒜) := by
     rw [WittChartReduction.chartDerivative, ← Polynomial.hasseDeriv_one]
     exact hH _ hW 1
   have hWBounded : Bounded2 (6 * g) (WittChartReduction.substituteChartVariable 𝒜.W) :=
-      bounded_mono10 (bounded_substitute_chart_variable hW)
+      bounded_mono (bounded_substitute_chart_variable hW)
       (by omega)
   have hBoundedPow : ∀ {P : MvPolynomial (γ ⊕ (σ ⊕ Option ν)) ℤ} {k : ℕ}, Bounded2 (6 * g) P → k ≤ g →
       Bounded2 (6 * g * g) (P ^ k) := fun hP hk =>
-    bounded_mono10 (bounded_pow hP _) (by nlinarith [Nat.mul_le_mul_right (6 * g) hk])
+    bounded_mono (bounded_pow hP _) (by nlinarith [Nat.mul_le_mul_right (6 * g) hk])
   have hnum : ∀ j, Bounded2 (6 * g + 6 * g * g) (WittChartReduction.transformedCoeffNumerator 𝒜 j) := fun j => by
     have h1 : Bounded2 0 ((-1 : MvPolynomial (γ ⊕ (σ ⊕ Option ν)) ℤ) ^ (𝒜.W.natDegree - j)) :=
-      bounded_mono10 (bounded_pow (bounded_neg2 bounded_one_zero) _) (by simp)
+      bounded_mono (bounded_pow (bounded_neg2 bounded_one_zero) _) (by simp)
     unfold WittChartReduction.transformedCoeffNumerator
-    exact bounded_mono10 (bounded_mul3 (bounded_mul3 h1 (hH _ hW _)) (hBoundedPow hWBounded (by omega)))
+    exact bounded_mono (bounded_mul (bounded_mul h1 (hH _ hW _)) (hBoundedPow hWBounded (by omega)))
       (by nlinarith)
   have hc : ∀ j : Fin 𝒜.W.natDegree,
       Bounded2 (12 * g * (g + 1)) (WittChartReduction.transformedCoeffNumerator 𝒜 j * WittChartReduction.chartDerivative 𝒜 ^ (j
           : ℕ)) := fun j =>
-    bounded_mono10 (bounded_mul3 (hnum j) (hBoundedPow hd (by have := j.isLt; omega))) (by nlinarith)
+    bounded_mono (bounded_mul (hnum j) (hBoundedPow hd (by have := j.isLt; omega))) (by nlinarith)
   have hw : Bounded2 (6 * g * g) (WittChartReduction.chartDerivative 𝒜 ^ 𝒜.W.natDegree) := hBoundedPow hd hN
   have hTauPolyBounded : Bounded2 (18 * (g + 1) ^ 3) (WittChartReduction.clearedPowerSum 𝒜 τ) := by
     rw [WittChartReduction.clearedPowerSum]
-    exact bounded_mono10 (bounded_reverse_scaled_eval rfl hτ hc hw) (by nlinarith)
+    exact bounded_mono (bounded_reverse_scaled_eval rfl hτ hc hw) (by nlinarith)
   have hm : (WittChartReduction.scaledPowerSumPolynomial 𝒜 τ).natDegree ≤ g :=
     (natDegree_aeval_scaled_X_le τ
         fun j => WittChartReduction.transformedCoeffNumerator 𝒜 j * WittChartReduction.chartDerivative 𝒜 ^ (j : ℕ)).trans hτ.1
   have hBetaProdBounded : ∀ s : Finset φ, Bounded2 (6 * g * g) (∏ f ∈ s, WittChartReduction.substituteChartVariable (𝒜.β f)) :=
       fun s => by
-    refine bounded_mono10 (bounded_prod2 s fun f _ => bounded_substitute_chart_variable (hβ f)) ?_
+    refine bounded_mono (bounded_prod s fun f _ => bounded_substitute_chart_variable (hβ f)) ?_
     have : s.card ≤ g := (Finset.card_le_univ s).trans (by omega)
     rw [Finset.sum_const, smul_eq_mul]
     nlinarith [Nat.mul_le_mul_right (3 * g) this]
@@ -290,24 +294,24 @@ private theorem reduced_chart_complexity_bound (𝒜 : MonicEquationData γ (σ 
       by unfold WittChartReduction.derivativeExponent; omega
   have hIndexedPolyBounded : ∀ k ≤ WittChartReduction.derivativeExponent 𝒜 M, Bounded2 (6 * g * (2 * g + 1))
       (WittChartReduction.chartDerivative 𝒜 ^ k) := fun k hk =>
-    bounded_mono10 (bounded_pow hd k) (by nlinarith [Nat.mul_le_mul_right (6 * g) (hk.trans hK)])
+    bounded_mono (bounded_pow hd k) (by nlinarith [Nat.mul_le_mul_right (6 * g) (hk.trans hK)])
   have hDPolyBounded : Bounded2 g (WittChartReduction.extendChartVariables γ σ ν 𝒜.D) := bounded_extend_chart_variables hD
   refine ⟨?_, univariateBound_X (by nlinarith), fun f w => univariateBound_C ?_, fun f => univariateBound_C ?_⟩
-  · exact bounded_mono10 (bounded_mul3 (bounded_mul3 (bounded_mul3 hDPolyBounded (hIndexedPolyBounded _ le_rfl))
+  · exact bounded_mono (bounded_mul (bounded_mul (bounded_mul hDPolyBounded (hIndexedPolyBounded _ le_rfl))
       hFullProdBounded) hTauPolyBounded)
       (by nlinarith)
   · rcases w with j | ⟨_ | i, j⟩ | ⟨⟩ <;> simp only [WittChartReduction.reducedNumerator]
-    · exact bounded_mono10 (bounded_mul3 (bounded_mul3 (bounded_mul3 (bounded_mul3 hDPolyBounded
+    · exact bounded_mono (bounded_mul (bounded_mul (bounded_mul (bounded_mul hDPolyBounded
         (hIndexedPolyBounded _ (Nat.sub_le _ _))) hFullProdBounded) hTauPolyBounded) (hnum j)) (by nlinarith)
-    · exact bounded_mono10 (bounded_mul3 (bounded_mul3 (bounded_mul3 (bounded_mul3 (bounded_mul3 hDPolyBounded
+    · exact bounded_mono (bounded_mul (bounded_mul (bounded_mul (bounded_mul (bounded_mul hDPolyBounded
         (hIndexedPolyBounded _ (Nat.sub_le _ _))) (hBetaProdBounded _)) hTauPolyBounded) (hH _ (hβ f) j))
         (hBoundedPow (bounded_neg2 hWBounded) (by have := j.isLt; omega))) (by nlinarith)
-    · exact bounded_mono10 (bounded_mul3 (bounded_mul3 (bounded_mul3 (bounded_mul3
+    · exact bounded_mono (bounded_mul (bounded_mul (bounded_mul (bounded_mul
         (hIndexedPolyBounded _ (Nat.sub_le _ _)) hFullProdBounded) hTauPolyBounded) (hH _ (hz f i) j))
         (hBoundedPow (bounded_neg2 hWBounded) (by have := j.isLt; omega))) (by nlinarith)
-    · exact bounded_mono10 (bounded_mul3 (bounded_mul3 (bounded_mul3 hDPolyBounded (hIndexedPolyBounded _ le_rfl)) hFullProdBounded)
+    · exact bounded_mono (bounded_mul (bounded_mul (bounded_mul hDPolyBounded (hIndexedPolyBounded _ le_rfl)) hFullProdBounded)
         (bounded_pow hw _)) (by nlinarith [Nat.mul_le_mul_right (6 * g * g) hm])
-  · exact bounded_mono10 (bounded_mul3 (bounded_mul3 (bounded_mul3 (hIndexedPolyBounded _ le_rfl) hFullProdBounded) hTauPolyBounded)
+  · exact bounded_mono (bounded_mul (bounded_mul (bounded_mul (hIndexedPolyBounded _ le_rfl) hFullProdBounded) hTauPolyBounded)
       (bounded_substitute_chart_variable (hβ f))) (by nlinarith)
 
 end Cover
@@ -336,7 +340,7 @@ theorem ForwardStepInputs.levelPropagation_holds : holdsAfterForwardStep Effecti
   classical
   obtain ⟨hD, hW, hz, hβ⟩ := reduced_chart_complexity_bound 𝒜 M τ (by omega) h𝒜 hτ
   have hE := reduced_chart_bound_le_next hG g
-  exact ⟨WittChartReduction.reducedChart 𝒜 M τ, ⟨bounded_mono10 hD hE, univariateBound_mono hW hE,
+  exact ⟨WittChartReduction.reducedChart 𝒜 M τ, ⟨bounded_mono hD hE, univariateBound_mono hW hE,
     fun f i => univariateBound_mono (hz f i) hE, fun f => univariateBound_mono (hβ f) hE⟩,
     WittChartReduction.reducedChart_spec 𝒜 M τ⟩
 

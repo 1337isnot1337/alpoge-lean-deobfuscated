@@ -1,6 +1,8 @@
 /- Reading edition
 Shows stacks over product indices equal nested stacks, computes √(Σ (e√c)²) as e√(Nc), and
-proves valuation domination survives replicating a family N times.
+proves the uniform stack approximation property survives replicating a family N times.
+Warning: `dominatesValuation_replicate` states that preservation. No valuation
+domination appears in its statement.
 -/
 
 module

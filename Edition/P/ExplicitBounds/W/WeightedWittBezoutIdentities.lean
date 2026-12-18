@@ -1,6 +1,9 @@
 /- Reading edition
-For n > 0, equates (coeff 0)^p^(n-1) of extendedRelationFamily to a Frobenius lift,
-puts it in relationSpace for k >= 1, and proves a weight 2(a+G) Bezout identity.
+Proves weighted Bezout style identities by induction, with no binomial expansion
+and no gcd hypothesis. From four polynomials of weight bound one, it builds three
+coefficients with stated weight bounds whose combination equals one. It identifies
+a zeroth coefficient Frobenius power with the Witt Frobenius substitution and
+bounds it in the relation space. Warning: Bezout here means only that identity.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData

@@ -1,7 +1,8 @@
 /- Reading edition
-Bounds matrix determinants and solution coordinates under a general absolute-value
-triangle factor, selects the n smallest values of a finite family, and bounds logarithmic
-linear-form evaluations using the smallest invertible subfamily.
+Bounds a matrix determinant, and the determinant times a coordinate, under a general
+absolute-value triangle factor; selects indices of the n smallest values of a finite family;
+and bounds a sum of logarithmic linear-form ratios for an assumed value-minimal subfamily
+whose selected matrix has nonzero determinant.
 -/
 
 module

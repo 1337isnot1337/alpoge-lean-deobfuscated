@@ -1,6 +1,9 @@
 /- Reading edition
-Extends polynomial families by a new variable and two shifts, computes their logarithmic
-directional derivatives and derives auxiliary rational vanishing criteria.
+Extends polynomial families by a new variable and two shifts, computes directional
+derivatives of the shifted families, derives auxiliary rational vanishing criteria, and
+proves the controlled color pair reduction from component bounds, using half-unit binning
+and height and counting estimates. The archive name `segmentPoint` is the directional
+derivative operator, not a point.
 -/
 
 import P.ExplicitBounds.P.ProjectiveFrameCountingReductions
@@ -253,7 +256,7 @@ theorem shifted_family_bound_of_components : ControlledColorPairReduction := by
     have : ((C * N : ℕ) : ℝ) = C * (4 * ((A + 1) * ρ) + 1) := by rw [hN, hR]; push_cast; ring
     rw [this]
     linarith
-  obtain ⟨x, x', hXNeXPrime, hcol, hPairBound, hLogLt⟩ :=
+  obtain ⟨x, x', hXNeXPrime, hcol, hPairBound, hPadicDotBound⟩ :=
       hSumHeight s {o // aeval (extendPoint (2 ^ n) y) (shiftedFamily ξ o) ≠ 0}
       (fun o => aeval (extendPoint (2 ^ n) y) (shiftedFamily ξ o.1))
       (fun o => logDerivativeVector (extendPoint (2 ^ n) y) v (shiftedFamily ξ o.1)) (2 * J) M ρ
@@ -267,7 +270,7 @@ theorem shifted_family_bound_of_components : ControlledColorPairReduction := by
     intro h0
     have := Fintype.linearIndependent_iff.1 hli (x - x') h0
     exact hXNeXPrime (sub_eq_zero.1 (funext fun a => by simpa using this a))
-  have hColorEq : coloring (fun l => X₁ (some l)) = coloring (fun l => X₂ (some l)) ∧
+  have hColorAndBinEq : coloring (fun l => X₁ (some l)) = coloring (fun l => X₂ (some l)) ∧
       halfUnitBin (2 * R) (x ⬝ᵥ logDerivativeVector (extendPoint (2 ^ n) y) v (shiftedFamily ξ none)) =
         halfUnitBin (2 * R) (x' ⬝ᵥ logDerivativeVector (extendPoint (2 ^ n) y) v (shiftedFamily ξ none)) :=
     Prod.mk.inj (finProdFinEquiv.injective hcol)
@@ -296,8 +299,8 @@ theorem shifted_family_bound_of_components : ControlledColorPairReduction := by
       padicNorm q ((x - x') ⬝ᵥ logDerivativeVector (extendPoint (2 ^ n) y) v (shiftedFamily ξ o)) ≤
         ((if q ∣ M ∨ padicNorm q (aeval (extendPoint (2 ^ n) y) (shiftedFamily ξ o)) =
             1 then 1 else q : ℕ) : ℚ) :=
-    fun o ho q hq => hLogLt ⟨o, ho⟩ q hq
-  have hTwoPowEval : ∀ o, aeval (extendPoint (2 ^ n) y) (shiftedFamily ξ o) = 2 ^ n →
+    fun o ho q hq => hPadicDotBound ⟨o, ho⟩ q hq
+  have hDotEqZeroOfTwoPowEval : ∀ o, aeval (extendPoint (2 ^ n) y) (shiftedFamily ξ o) = 2 ^ n →
       |2 * ((x - x') ⬝ᵥ logDerivativeVector (extendPoint (2 ^ n) y) v (shiftedFamily ξ o))| < 1 →
       (x - x') ⬝ᵥ logDerivativeVector (extendPoint (2 ^ n) y) v (shiftedFamily ξ o) = 0 := by
     intro o hWitness hEvalCond
@@ -309,10 +312,10 @@ theorem shifted_family_bound_of_components : ControlledColorPairReduction := by
     have hEvalNoneNeZero : aeval (extendPoint (2 ^ n) y) (shiftedFamily ξ none) ≠ 0 := by
       rw [aeval_shifted_new_var]; positivity
     have hb := hbd' none hEvalNoneNeZero
-    have hTwoBound := CountingFieldsBounds2.DirectionalDerivativeFloorCells.abs_sub_lt_inv_of_same_floor_cell (c := 2) (B := (R : ℚ))
+    have hDotDiffLtHalf := CountingFieldsBounds2.DirectionalDerivativeFloorCells.abs_sub_lt_inv_of_same_floor_cell (c := 2) (B := (R : ℚ))
       (K := 2 * R) (by norm_num) (le_of_eq (by push_cast; ring)) hb.1 hb.2
-      (congrArg Fin.val hColorEq.2)
-    have h0 := hTwoPowEval none (aeval_shifted_new_var _ y ξ) (by
+      (congrArg Fin.val hColorAndBinEq.2)
+    have h0 := hDotEqZeroOfTwoPowEval none (aeval_shifted_new_var _ y ξ) (by
       rw [sub_dotProduct, abs_mul, abs_two]
       linarith)
     rw [hSubDotEq, directional_derivative_new_var, aeval_shifted_new_var] at h0
@@ -333,7 +336,7 @@ theorem shifted_family_bound_of_components : ControlledColorPairReduction := by
     have hvu : aeval (extendPoint (2 ^ n) y) (shiftedFamily ξ (some (Sum.inr (Sum.inl i)))) =
         2 ^ n := by
       rw [aeval_shifted_add_var, h0, zero_add]
-    have hz := hTwoPowEval _ hvu (by
+    have hz := hDotEqZeroOfTwoPowEval _ hvu (by
       rw [hSubDotEq, hvu, directional_derivative_add_var, hWNoneZero, add_zero, abs_mul, abs_two, abs_div,
         abs_of_pos (by positivity : (0 : ℚ) < 2 ^ n)]
       rw [show 2 * (|segmentPoint y (W ∘ some) (ξ i)| / 2 ^ n) =
@@ -343,7 +346,7 @@ theorem shifted_family_bound_of_components : ControlledColorPairReduction := by
     rw [hSubDotEq, hvu, directional_derivative_add_var, hWNoneZero, add_zero] at hz
     exact (div_eq_zero_iff.1 hz).resolve_right (by positivity)
   have hsome : (fun l => X₁ (some l)) - (fun l => X₂ (some l)) = W ∘ some := by rw [hWEqSub]; rfl
-  refine ⟨fun l => X₁ (some l), fun l => X₂ (some l), ?_, hColorEq.1, fun i => ⟨?_, fun hi => ?_⟩⟩
+  refine ⟨fun l => X₁ (some l), fun l => X₂ (some l), ?_, hColorAndBinEq.1, fun i => ⟨?_, fun hi => ?_⟩⟩
   · intro h
     apply hWNeZero
     funext o

@@ -1,7 +1,9 @@
 /- Reading edition
 Proves Hensel lifting for Witt vectors over a characteristic p ring. Iterated Teichmüller
 corrections raise the order of vanishing, stay congruent, and converge to an exact root
-congruent to the start.
+congruent to the start. The definition `henselStep` is one
+correction step, not an existence statement or a power series. The sequence
+`ultrafilterProd` iterates that step. No ultrafilter or product appears in it.
 -/
 
 module
@@ -41,7 +43,7 @@ theorem iterate_verschiebung_add (j : ℕ) (u w : WittVector p A) :
   | succ j ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_succ_apply', ih, map_add]
 
-theorem coeff_zero_iterate_frobenius3 [CharP A p] (j : ℕ) (d : WittVector p A) :
+theorem coeff_zero_iterate_frobenius [CharP A p] (j : ℕ) (d : WittVector p A) :
     ((⇑(WittVector.frobenius (p := p) (R := A)))^[j] d).coeff 0 = d.coeff 0 ^ p ^ j := by
   induction j with
   | zero => simp
@@ -90,7 +92,7 @@ theorem henselStep_spec [CharP A p] (g : Polynomial (WittVector p A)) {j : ℕ} 
       rw [zero_add] at hc
       rw [hc, WittVector.add_coeff_zero, WittVector.add_coeff_zero, WittVector.mul_coeff_zero,
         WittVector.mul_coeff_zero, WittVector.mul_coeff_zero, WittVector.shift_coeff, add_zero,
-        WittVector.teichmuller_coeff_zero, coeff_zero_iterate_frobenius3, coeff_zero_iterate_frobenius3,
+        WittVector.teichmuller_coeff_zero, coeff_zero_iterate_frobenius, coeff_zero_iterate_frobenius,
         WittVector.iterate_verschiebung_coeff_eq_zero _ hj, zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero),
         mul_zero, zero_mul, add_zero, mul_assoc, ← mul_pow, Ring.inverse_mul_cancel _ hu, one_pow]
       ring
@@ -119,10 +121,10 @@ theorem hensel_iterate_spec [CharP A p] (g : Polynomial (WittVector p A)) {n : �
 
 theorem hensel_iterate_congruent [CharP A p] (g : Polynomial (WittVector p A)) {n : ℕ} (hn : 0 < n) {θ : WittVector p A}
     (h0 : WittCoeffAgreement n (g.eval θ) 0) (hu : IsUnit (((Polynomial.derivative g).eval θ).coeff 0)) {k l : ℕ}
-    (hkLeLam : k ≤ l) : WittCoeffAgreement (n + k) (ultrafilterProd g n θ l) (ultrafilterProd g n θ k) := by
-  induction l, hkLeLam using Nat.le_induction with
+    (hkLeL : k ≤ l) : WittCoeffAgreement (n + k) (ultrafilterProd g n θ l) (ultrafilterProd g n θ k) := by
+  induction l, hkLeL using Nat.le_induction with
   | base => exact fun _ _ => rfl
-  | succ l hkLeLam ih =>
+  | succ l hkLeL ih =>
     have s := (henselStep_spec g (j := n + l) (by omega) (hensel_iterate_spec g hn h0 hu l).1
       ((hensel_iterate_spec g hn h0 hu l).2.2 ▸ hu)).2
     exact fun i hi => (s i (by omega)).trans (ih i hi)

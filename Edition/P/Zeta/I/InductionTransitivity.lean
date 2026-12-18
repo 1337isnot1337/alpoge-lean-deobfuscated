@@ -1,7 +1,9 @@
 /- Reading edition
-Proves induction of class functions is linear and transitive through an intermediate
-subgroup, identifying the image subgroup, and deduces virtual induced combinations are
-closed under induction.
+Proves induction of functions is linear and transitive through an intermediate subgroup,
+identifying the image subgroup, and deduces virtual induced combinations are closed
+under induction. No conjugation invariance is assumed. The names inducedFunction_linear
+and inducedFunction_trans state facts about inducedFunction2. The suffix is dropped in
+those two names.
 -/
 
 module

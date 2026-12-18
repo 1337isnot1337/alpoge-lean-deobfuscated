@@ -1,6 +1,5 @@
 /- Reading edition
-Bounds the weights of coefficients of Witt products and their differences from a variable,
-and proves that removing a monomial factor preserves upper weight bounds.
+Converts weight-filtration membership to a weightAtMost bound. Bounds coefficients of a power of one Witt variable times another Witt variable, and of a Witt variable minus such a product. Removing a factor monomial a 1 preserves a weightAtMost bound when the weights are nonnegative.
 -/
 
 module

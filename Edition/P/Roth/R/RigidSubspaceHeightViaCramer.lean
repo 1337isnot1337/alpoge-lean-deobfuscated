@@ -1,6 +1,12 @@
 /- Reading edition
-Constructs a Cramer system for a one-dimensional wedge constraint space and combines local
-minor estimates to bound rigid subspace height by the list height.
+Proves admissible-absolute-value height preliminaries and a local bound for
+selected row minors. For a nonzero wedge vector whose wedge constraint space
+is its span, it constructs a Cramer representation from those minors.
+Combining archimedean and nonarchimedean determinant bounds, and handling the
+zero wedge separately, it bounds rigid subspace height by
+4 ^ n * n * (listHeight2 L + n). Warning: hDetNeZero8 binds three different
+facts, only one of them determinant nonvanishing; hNonneg binds an equality
+with a single-coordinate vector, and hOneLeK bounds base8, not k.
 -/
 
 module
@@ -122,11 +128,11 @@ theorem exists_cramer_representation_of_rigidity {n R k : ℕ} {L : Fin R → Fi
       F.rank_eq_finrank_span_row
     unfold Matrix.rank at h2
     omega
-  obtain ⟨s, hsF, hLinearIndependent, hSpanEq⟩ := exists_linearIndependent K (Set.range F)
+  obtain ⟨s, hsF, hSpanEqRangeF, hLinearIndependentCoe⟩ := exists_linearIndependent K (Set.range F)
   haveI : Fintype s := ((Set.finite_range F).subset hsF).fintype
   have hcard : Fintype.card s + 1 = N := by
-    have h3 := finrank_span_eq_card hSpanEq
-    rw [Subtype.range_coe, hLinearIndependent] at h3
+    have h3 := finrank_span_eq_card hLinearIndependentCoe
+    rw [Subtype.range_coe, hSpanEqRangeF] at h3
     have h4 : Fintype.card s = Fintype.card {x // x ∈ s} := rfl
     omega
   obtain ⟨j₀, hSingleNotMemSpan⟩ : ∃ j₀ : Fin N, Pi.single j₀ (1 : K) ∉ Submodule.span K (Set.range F) := by
@@ -140,7 +146,7 @@ theorem exists_cramer_representation_of_rigidity {n R k : ℕ} {L : Fin R → Fi
     omega
   let g : Option s → Fin N → K := fun o => Option.casesOn' o (Pi.single j₀ 1) Subtype.val
   have hg : LinearIndependent K g :=
-    linearIndependent_option'.mpr ⟨hSpanEq, by rw [Subtype.range_coe, hLinearIndependent]; exact hSingleNotMemSpan⟩
+    linearIndependent_option'.mpr ⟨hLinearIndependentCoe, by rw [Subtype.range_coe, hSpanEqRangeF]; exact hSingleNotMemSpan⟩
   let e : Fin N ≃ Option s :=
     Fintype.equivOfCardEq (by rw [Fintype.card_fin, Fintype.card_option, hcard])
   let A : Matrix (Fin N) (Fin N) K := Matrix.of fun i => g (e i)
@@ -174,7 +180,7 @@ theorem exists_cramer_representation_of_rigidity {n R k : ℕ} {L : Fin R → Fi
     rw [hmem]
     intro J hIndexJ
     apply hSpanDotZero
-    rw [hLinearIndependent]
+    rw [hSpanEqRangeF]
     exact Submodule.subset_span ⟨⟨J, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hIndexJ⟩⟩, rfl⟩
   rw [hR] at hVMem
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hVMem

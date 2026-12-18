@@ -1,7 +1,10 @@
 /- Reading edition
 Studies Jacobians of derivation bases, shows they are nonzero on transcendence bases and
 on unit triples z, 1+z, 1+z⁻¹, and builds valuation-unit coordinates making scaled form
-coefficients integral, yielding a Gaussian witness.
+coefficients integral, yielding a Gaussian witness. Warning: `hProdNeZero`
+carries two meanings, a product equal to zero and a product of coordinates
+proved nonzero. `chartAndUnitTripleCoords` returns a coordinate, not a membership
+proof, and `hUnit` is the negation of a unit statement.
 -/
 
 module

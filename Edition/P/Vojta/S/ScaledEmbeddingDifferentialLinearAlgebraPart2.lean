@@ -2,6 +2,9 @@
 Proves linearity and scalar compatibility of scaled embedding differentials, solves
 selected vanishing equations uniquely under a nonzero determinant, and characterizes
 spanning by differential vectors.
+Two names state false mathematics and stay unchanged. `logDerivMinor`
+is a determinant value. It asserts no existence, nonvanishing, or independence.
+`selectionMatrix` is a padded selection function, not a matrix.
 -/
 
 module

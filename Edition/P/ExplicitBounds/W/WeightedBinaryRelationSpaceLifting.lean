@@ -1,6 +1,8 @@
 /- Reading edition
 Lifts weighted ideal elements to polynomials with controlled weights and combines monomial
 estimates to establish membership in a product involving the graph relation space.
+Warning: `hKappaMulNonneg` states an equality to zero in the degree zero branch and
+nonnegativity in the other branch.
 -/
 
 import P.ExplicitBounds.W.WittWeightSubstitutionAndDifferences
@@ -64,14 +66,14 @@ theorem exists_weight_lower_bound_preimage (hW : wittEvaluationExactWeight) {A :
         smul_eq_mul, map_mul]⟩
 
 theorem exists_exact_weight_preimage (hW : wittEvaluationExactWeight) {d : ℕ} (hF : F.IsHomogeneous d)
-    {A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} {E t : ℝ} (hAMem7 :
+    {A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (constDepth n)} {E t : ℝ} (hAExactWeight :
         A ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 E)
     (hA : A ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (wittEvalForm p n F) t) :
     ∃ E₁, E₁ ∈ exactWeight p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) (extendWeights (ternaryWeights 1 d) d) E ∧
       E₁ ∈ weightAtLeast p (extendedDepth n) (PrimeCoordinates.PrimeFieldClosure p) (extendWeights (ternaryWeights 0 1) 1) t ∧
           extendedSubstitution p n F E₁ = embedTwoIntoThree p n A := by
   classical
-  obtain ⟨E₀, hE0Spec, hψ⟩ := exists_weight_lower_bound_preimage hW hA
+  obtain ⟨E₀, hE0WeightAtLeast, hψ⟩ := exists_weight_lower_bound_preimage hW hA
   have hExactWeight : ∀ v, extendedSubstitutionCoord p n F v ∈ exactWeight p (fun _ : Fin 3 =>
       n) (PrimeCoordinates.PrimeFieldClosure p) (ternaryWeights
       1 d)
@@ -121,7 +123,7 @@ theorem exists_exact_weight_preimage (hW : wittEvaluationExactWeight) {d : ℕ} 
       (ternaryWeights 1 d) E :=
     rename_mem_exact_weight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := fun _ : Fin 3 => n) (deg2 := constDepth n)
       (φ := Fin.castSucc) (ω := ternaryWeights 1 d) (c := 1) (fun _ => rfl)
-      (fun k => by fin_cases k <;> simp [ternaryWeights, Fin.ext_iff]) hAMem7
+      (fun k => by fin_cases k <;> simp [ternaryWeights, Fin.ext_iff]) hAExactWeight
   have h3 : extendedSubstitution p n F S₂ = embedTwoIntoThree p n A - extendedSubstitution p n F S₁ := by
     rw [← hsum, add_sub_cancel_left]
   have h4 : extendedSubstitution p n F S₂ = 0 :=
@@ -134,7 +136,7 @@ theorem exists_exact_weight_preimage (hW : wittEvaluationExactWeight) {d : ℕ} 
     exact monomial_mem_exactWeight _ a _
   · rw [hS₁]
     exact Submodule.sum_mem _ fun a ha =>
-      weight_at_least_of_exact_weight (monomial_mem_exactWeight _ a _) (mem_weightAtLeast_iff.1 hE0Spec a (Finset.mem_filter.1 ha).1)
+      weight_at_least_of_exact_weight (monomial_mem_exactWeight _ a _) (mem_weightAtLeast_iff.1 hE0WeightAtLeast a (Finset.mem_filter.1 ha).1)
   · rw [← hsum, h4, add_zero]
 
 theorem monomial_image_mem_relation_product {k : ℕ} {E : ℝ} (a : WittMultiIndex (extendedDepth n)) (x :
@@ -222,7 +224,7 @@ theorem relation_product_of_witt_homogeneity (hW : wittEvaluationExactWeight) : 
       ring
   · have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hd
     have hKappaMulNonneg : 0 ≤ κ * lam := mul_nonneg hκ hLamBound
-    obtain ⟨E₁, hE1Spec, hE1, hψ⟩ := exists_exact_weight_preimage hW hF hA hApprox
+    obtain ⟨E₁, hE1ExactWeight, hE1, hψ⟩ := exists_exact_weight_preimage hW hF hA hApprox
     obtain ⟨L, hL⟩ : ∃ L, L = ∑ a ∈ E₁.support.filter (fun a => indexWeight p (extendWeights 0 1) a < 1),
         monomial a (E₁.coeff a) := ⟨_, rfl⟩
     obtain ⟨H, hH⟩ : ∃ H, H = ∑ a ∈ E₁.support.filter (fun a => ¬ indexWeight p (extendWeights 0 1) a < 1),
@@ -236,7 +238,7 @@ theorem relation_product_of_witt_homogeneity (hW : wittEvaluationExactWeight) : 
       intro a ha
       have e1 := index_weight_extended_eq_sum (p := p) (n := n) (ternaryWeights 1 d) d a
       have e2 := index_weight_extended_eq_sum (p := p) (n := n) (ternaryWeights 0 1) 1 a
-      rw [ternary_weights_zero, ternary_weights_one, ternary_weights_two, mem_exactWeight_iff.1 hE1Spec a ha] at e1
+      rw [ternary_weights_zero, ternary_weights_one, ternary_weights_two, mem_exactWeight_iff.1 hE1ExactWeight a ha] at e1
       rw [ternary_weights_zero, ternary_weights_one, ternary_weights_two] at e2
       have ht := mem_weightAtLeast_iff.1 hE1 a ha
       rw [e2] at ht
@@ -298,7 +300,7 @@ theorem relation_product_of_witt_homogeneity (hW : wittEvaluationExactWeight) : 
     refine ⟨extendedSubstitution p n F L, Submodule.mem_inf.2 ⟨?_, ?_⟩, ?_⟩
     · rw [hL, map_sum]
       refine Submodule.sum_mem _ fun a ha => ?_
-      have hRenamed := (hT a (Finset.mem_filter.1 ha).1).1
+      have hWeightSumEq := (hT a (Finset.mem_filter.1 ha).1).1
       refine mem_weight_at_most_of_le5 (aeval_monomial_mem_weight_at_most _ _ hFMem a _) ?_
       rw [hWeightEq]
       nlinarith [p_weighted_sum_nonneg p n a (some 0), p_weighted_sum_nonneg p n a (some 1), p_weighted_sum_nonneg p
@@ -307,32 +309,32 @@ theorem relation_product_of_witt_homogeneity (hW : wittEvaluationExactWeight) : 
     · rw [hL, map_sum]
       refine Submodule.sum_mem _ fun a ha => ?_
       obtain ⟨haMem10, hFilter5⟩ := Finset.mem_filter.1 ha
-      obtain ⟨hRenamed, ht'⟩ := hT a haMem10
+      obtain ⟨hWeightSumEq, ht'⟩ := hT a haMem10
       have hNoneLt : normalizedSlotDegree p n a none < 1 := by rw [← hg]; exact hFilter5
-      have hSizeNonneg2 := p_weighted_sum_nonneg p n a (some 0)
-      have hSomeOne := p_weighted_sum_nonneg p n a (some 1)
-      have hSomeTwo := p_weighted_sum_nonneg p n a (some 2)
-      have hSome := p_weighted_sum_nonneg p n a none
+      have hSlot0Nonneg := p_weighted_sum_nonneg p n a (some 0)
+      have hSlot1Nonneg := p_weighted_sum_nonneg p n a (some 1)
+      have hSlot2Nonneg := p_weighted_sum_nonneg p n a (some 2)
+      have hNoneNonneg := p_weighted_sum_nonneg p n a none
       refine mem_weight_at_most_of_le5 (aeval_monomial_mem_weight_at_most _ _ hAllWeightAtMost a _) ?_
-      rw [index_weight_extended_eq_sum, ← hRenamed]
-      nlinarith [mul_le_mul_of_nonneg_right hAtZero hSizeNonneg2, mul_le_mul_of_nonneg_right hFirst hSomeOne,
-        mul_le_mul_of_nonneg_right h2' hSomeTwo,
+      rw [index_weight_extended_eq_sum, ← hWeightSumEq]
+      nlinarith [mul_le_mul_of_nonneg_right hAtZero hSlot0Nonneg, mul_le_mul_of_nonneg_right hFirst hSlot1Nonneg,
+        mul_le_mul_of_nonneg_right h2' hSlot2Nonneg,
         mul_le_mul_of_nonneg_left (show (t : ℝ) - 1 ≤ normalizedSlotDegree p n a (some 2) by linarith) hKappaMulNonneg]
     · have e : embedTwoIntoThree p n A - extendedSubstitution p n F L = extendedSubstitution p n F H := by
         rw [← hψ, hsplit, map_add, add_sub_cancel_left]
       rw [e, hH, map_sum]
       refine Submodule.sum_mem _ fun a ha => ?_
       obtain ⟨haMem10, hFilter5⟩ := Finset.mem_filter.1 ha
-      obtain ⟨hRenamed, _⟩ := hT a haMem10
+      obtain ⟨hWeightSumEq, _⟩ := hT a haMem10
       have hNoneLt : 1 ≤ normalizedSlotDegree p n a none := by rw [← hg]; exact not_lt.1 hFilter5
-      have hSizeNonneg2 := p_weighted_sum_nonneg p n a (some 0)
-      have hSomeOne := p_weighted_sum_nonneg p n a (some 1)
-      have hSomeTwo := p_weighted_sum_nonneg p n a (some 2)
-      have hDMulSomeTwoNonneg : 0 ≤ (d : ℝ) * normalizedSlotDegree p n a (some 2) := mul_nonneg (by positivity) hSomeTwo
+      have hSlot0Nonneg := p_weighted_sum_nonneg p n a (some 0)
+      have hSlot1Nonneg := p_weighted_sum_nonneg p n a (some 1)
+      have hSlot2Nonneg := p_weighted_sum_nonneg p n a (some 2)
+      have hDMulSomeTwoNonneg : 0 ≤ (d : ℝ) * normalizedSlotDegree p n a (some 2) := mul_nonneg (by positivity) hSlot2Nonneg
       have hNoneLeDMul : normalizedSlotDegree p n a none ≤ d * normalizedSlotDegree p n a none := le_mul_of_one_le_left (by
           linarith) hOneLeD
       have hSomeTwoLeDMul : normalizedSlotDegree p n a (some 2) ≤ d * normalizedSlotDegree p n a (some
-          2) := le_mul_of_one_le_left hSomeTwo hOneLeD
+          2) := le_mul_of_one_le_left hSlot2Nonneg hOneLeD
       exact monomial_image_mem_relation_product a _ (by rw [hg]; exact hNoneLt) (by rw [hg]; linarith)
         (by rw [hxyz]; linarith)
 

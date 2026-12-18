@@ -1,6 +1,10 @@
 /- Reading edition
-Under ScaleInequalities, DepthWeightBounds, and PrimeStepConditions, proves
-hasUpperDefectBound via dyadic bounds on K.Q, symmetrization, and local Lipschitz shifts.
+Proves `unitSublattice_top_spec`. From `K.ScaleInequalities`,
+`DepthWeightBounds K dep τ`, and `PrimeStepConditions R q m`, it derives
+`hasUpperDefectBound K q (R.scaledBasePoint q m) R.endpointFrame`.
+Two private lemmas bound powers of `K.Q` using `Nat.log 2 K.Q`. The proof
+applies a symmetrization level estimate to a transferred point and then
+bounds the resulting distance and volume terms.
 -/
 
 import P.ExplicitBounds.P.PrimeChainTransferBounds

@@ -1,7 +1,7 @@
 /- Reading edition
 Bounds integer combinations by factorial-power constants, rewrites option-indexed sums as
 negated residuals, shifts exponents in vanishing subsums, and sums over disjoint
-partitions to obtain a bound for exponential polynomial equations.
+partitions to obtain a bound for exponential polynomial equations. The plain names hConjEq and hPoly7 assert false mathematics: hConjEq is the block pair bound hypothesis and hPoly7 is disjointness of the blocks.
 -/
 
 module
@@ -55,13 +55,13 @@ private theorem vanishing_subsum_shift_exponents {ι : Type} (c : ι → ℤ) (p
 
 private theorem sum_eq_zero_of_vanishing_partition {ι : Type} [Fintype ι] [DecidableEq ι] (y : ι → ℤ)
     (P : Finset (Finset ι)) (hdisj : ∀ I ∈ P, ∀ J ∈ P, I ≠ J → Disjoint I J)
-    (hBlockSum3 : ∀ I ∈ P, ∑ i ∈ I, y i = 0) (hout : ∀ i, (∀ I ∈ P, i ∉ I) → y i = 0) :
+    (hBlockSum : ∀ I ∈ P, ∑ i ∈ I, y i = 0) (hout : ∀ i, (∀ I ∈ P, i ∉ I) → y i = 0) :
     ∑ i, y i = 0 := by
   have hsub := Finset.sum_subset (Finset.subset_univ (P.biUnion fun I => I)) (f := y) (by
     intro i _ hi
-    refine hout i fun I hI hiMem9 => hi (Finset.mem_biUnion.2 ⟨I, hI, hiMem9⟩))
+    refine hout i fun I hI hiMem => hi (Finset.mem_biUnion.2 ⟨I, hI, hiMem⟩))
   rw [← hsub, Finset.sum_biUnion (fun I hI J hJMem hIJ => hdisj I hI J hJMem hIJ)]
-  exact Finset.sum_eq_zero hBlockSum3
+  exact Finset.sum_eq_zero hBlockSum
 
 theorem exponential_polynomial_partition_bound (A : ℕ → ℕ) : SystemExponentBoundOfBlockReduction A := by
   intro hSubobject hPow hEstimate hConjEq hSetAux s L D H q C C' b hq hCoeffAbs hC hC' hb n z hSolution
@@ -94,9 +94,9 @@ theorem exponential_polynomial_partition_bound (A : ℕ → ℕ) : SystemExponen
       (p i ≠ p j → e i < exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)) ∧
         (p i = p j → e i < e j + exponentialSystemBound A s (eliminatedCoefficientBound L H) (H + 1)) := by
     intro I hI
-    obtain ⟨l, -, hIMemPl⟩ := Finset.mem_biUnion.1 hI
+    obtain ⟨l, -, hIMem⟩ := Finset.mem_biUnion.1 hI
     refine hConjEq s (eliminatedCoefficientBound L H) (H + 1) (Option (Fin s)) (by simp) (c l) p e I (hcb l) ?_ ?_
-      (hPMinimal l I hIMemPl)
+      (hPMinimal l I hIMem)
     · rintro (_ | j)
       · exact Or.inl rfl
       · exact Or.inr (hq j)
@@ -116,8 +116,8 @@ theorem exponential_polynomial_partition_bound (A : ℕ → ℕ) : SystemExponen
         exact vanishing_subsum_shift_exponents (c l) p e e' I δ hp0 hδ (hPMinimal l I hI).2.2.1
       · have hyi : y l i = 0 := by
           by_contra hNonzero
-          obtain ⟨I, hI, hiMem9⟩ := hExistAux2 l i hNonzero
-          exact hi I hI hiMem9
+          obtain ⟨I, hI, hiMem⟩ := hExistAux2 l i hNonzero
+          exact hi I hI hiMem
         have hci : c l i = 0 :=
           (mul_eq_zero.1 hyi).resolve_right (pow_ne_zero _ (by exact_mod_cast hp0 i))
         simp [hci]

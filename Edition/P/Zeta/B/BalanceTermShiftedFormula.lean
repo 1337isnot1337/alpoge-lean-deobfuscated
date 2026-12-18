@@ -1,6 +1,7 @@
 /- Reading edition
-Rewrites the balance term using shifted node filtrations and the shifted generic fiber at
-any nonzero point, in terms of Gram pairings and squared norms.
+Rewrites the Gram defect `gramDefect` at any nonzero point `p` using pairings of shifted
+node filtrations with the shifted generic fiber, minus a shifted fiber norm term, plus
+half the sum of squared node norms.
 -/
 
 module
@@ -33,7 +34,7 @@ theorem balance_term_eq_shifted {p : ℚ × ℚ} (hp : p ≠ 0) :
     have h : F.E.degree2 = ∑ v, F.E.R v := rfl
     rw [h]
     simp [F.radius_eq]
-  have hFiberFirstMoment : ∀ v, (F.E.supportFiltration.eval2 ((F.node v : ℚ), 1)).mean2 = ∑ v, (F.E.z v).mean2 :=
+  have hFiberMeanEq : ∀ v, (F.E.supportFiltration.eval2 ((F.node v : ℚ), 1)).mean2 = ∑ v, (F.E.z v).mean2 :=
     fun v => F.E.supportFiltration_degree_eq_sum (by simp)
   have hmp : (F.E.supportFiltration.eval2 p).mean2 = ∑ v, (F.E.z v).mean2 := F.E.supportFiltration_degree_eq_sum hp
   have hShiftNormSq : ∀ (x : A.M.F) (c : ℝ),
@@ -45,7 +46,7 @@ theorem balance_term_eq_shifted {p : ℚ × ℚ} (hp : p ≠ 0) :
   have h1 : ∑ v, pairing2 (F.nodeFiltrationAtRadius v) ((F.E.supportFiltration.eval2 ((F.node v : ℚ), 1)).translate2 F.E.degree2) =
       ∑ v, pairing2 (F.E.z v) (F.E.supportFiltration.eval2 ((F.node v : ℚ), 1)) + (F.E.degree2 : ℝ) * ∑ v, (F.E.z v).mean2 +
         k * (F.radius8 * (∑ v, (F.E.z v).mean2 + F.E.degree2 * AuxiliaryTheory.mass2 (A.M.Sub Unit))) := by
-    simp only [nodeFiltrationAtRadius, Filtration2.inner_translate_left, Filtration2.inner_translate_right, Filtration2.degree_translate, hFiberFirstMoment,
+    simp only [nodeFiltrationAtRadius, Filtration2.inner_translate_left, Filtration2.inner_translate_right, Filtration2.degree_translate, hFiberMeanEq,
       Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]
     ring

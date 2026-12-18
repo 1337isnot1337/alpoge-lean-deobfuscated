@@ -1,6 +1,8 @@
 /- Reading edition
-Proves that the sum of absolute coefficients of a nonzero integral binary polynomial is at
-least one.
+Proves that the sum of absolute coefficients of a nonzero integral binary
+polynomial is at least one. The theorem name
+`one_le_padded_tensor_of_ne_zero2` mentions a padded tensor. No padded tensor
+occurs in the statement, which bounds `binaryCoeffNorm`.
 -/
 
 module

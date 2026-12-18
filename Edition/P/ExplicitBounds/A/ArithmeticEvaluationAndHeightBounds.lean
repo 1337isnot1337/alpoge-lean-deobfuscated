@@ -42,11 +42,11 @@ theorem indexed_place_weight_off_range {d N : ℕ} {num : InfinitePlace F → Fi
   rw [if_neg hρ]
 
 theorem indexed_place_weight_bounds {d N : ℕ} (num : InfinitePlace F → Fin d) {c : InfinitePlace F → Fin N → ℝ}
-    (hc1 : ∀ w i, c w i ≤ 1) (hcLower4 : ∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) (ρ : Fin d) (i : Fin N) :
+    (hc1 : ∀ w i, c w i ≤ 1) (hcLower : ∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) (ρ : Fin d) (i : Fin N) :
     -(2 * d * N : ℝ) ≤ indexedPlaceWeight num c ρ i ∧ indexedPlaceWeight num c ρ i ≤ 1 := by
   unfold indexedPlaceWeight
   split_ifs
-  · exact ⟨hcLower4 _ _, hc1 _ _⟩
+  · exact ⟨hcLower _ _, hc1 _ _⟩
   · exact ⟨neg_nonpos.2 (by positivity), zero_le_one⟩
 
 def arithmeticAssignment {N q d t : ℕ} (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (matrixIndex : Fin d → Fin q)
@@ -166,7 +166,7 @@ theorem matrix_terms_le_sum_exponent {N q t : ℕ} (hN : 1 ≤ N) : N * N + impo
 
 theorem relation_log_bound_le_threshold (parameterBound2 cN growthBound3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) {N q d t u : ℕ} (hN : 1 ≤ N)
     {L hh x₀ x₁ : ℝ}
-    (hOneLeH5 : 1 ≤ hh) (hL : L ≤ hh - 1) (h₀ : x₀ ≤ cN N q d t u * hh) (h₁ : x₁ ≤ growthBound3 N q d t u * hh) :
+    (hOneLeHh : 1 ≤ hh) (hL : L ≤ hh - 1) (h₀ : x₀ ≤ cN N q d t u * hh) (h₁ : x₁ ≤ growthBound3 N q d t u * hh) :
     1 + (N : ℝ) * N + ((weightDenominator N q d t + 1 : ℕ) : ℝ) * d +
         (((importedKappa6 N q : ℕ) : ℝ) * 1 + (N : ℝ) * substitutionPower N q t) + L +
       ((substitutionPower N q t + scalarExponent N q t : ℕ) : ℝ) * x₀ + x₁ ≤
@@ -186,7 +186,7 @@ theorem relation_log_bound_le_threshold (parameterBound2 cN growthBound3 : ℕ �
   push_cast at hCastBound ⊢
   have hC : (0 : ℝ) ≤ (N : ℝ) * N + ((weightDenominator N q d t : ℝ) + 1) * d + importedKappa6 N q + N * substitutionPower N q t := by
     positivity
-  have hScaledLe6 := le_mul_of_one_le_right hC hOneLeH5
+  have hScaledLe6 := le_mul_of_one_le_right hC hOneLeHh
   have hMulLe := mul_le_mul_of_nonneg_left h₀ (by positivity : (0 : ℝ) ≤ (substitutionPower N q t : ℝ) + scalarExponent N q t)
   have hMulHeightBound := mul_le_mul_of_nonneg_right hCastBound (by linarith : (0 : ℝ) ≤ hh)
   nlinarith
@@ -197,21 +197,21 @@ theorem factorial_le_exp_mul_self (N : ℕ) : (N.factorial : ℝ) ≤ Real.exp (
     _ ≤ Real.exp N ^ N := pow_le_pow_left₀ (Nat.cast_nonneg _) hNe N
     _ = Real.exp ((N : ℝ) * N) := (Real.exp_nat_mul _ N).symm
 
-theorem variable_weight_le_five_mul_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD7 : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
+theorem variable_weight_le_five_mul_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
     (hc : ∀ ρ i, -(2 * d * N : ℝ) ≤ c' ρ i ∧ c' ρ i ≤ 1) {h' : ℝ} (h0 : 0 ≤ h') (hle : h' ≤ N)
-    {bound11 : ℝ} (hNLeBound2 : (N : ℝ) ≤ bound11) (hKappaLe8 : (importedKappa11 N q d t : ℝ) ≤ bound11) (heR :
-        (weightDenominator N q d t : ℝ) ≤ bound11)
-    (hKappaLeBound : (defaultVariableWeight N q d t : ℝ) ≤ bound11) (hTenLe : 10 ≤ bound11) (l : PresentationVariable N q d) :
-    variableWeight N q d t c' h' l ≤ 5 * bound11 ^ 2 := by
-  have hKappaNonneg5 : (0 : ℝ) ≤ importedKappa11 N q d t := Nat.cast_nonneg _
+    {commonBound : ℝ} (hNLeBound : (N : ℝ) ≤ commonBound) (hKappa11LeBound : (importedKappa11 N q d t : ℝ) ≤ commonBound) (heR :
+        (weightDenominator N q d t : ℝ) ≤ commonBound)
+    (hKappaLeBound : (defaultVariableWeight N q d t : ℝ) ≤ commonBound) (hTenLe : 10 ≤ commonBound) (l : PresentationVariable N q d) :
+    variableWeight N q d t c' h' l ≤ 5 * commonBound ^ 2 := by
+  have hKappa11Nonneg : (0 : ℝ) ≤ importedKappa11 N q d t := Nat.cast_nonneg _
   have he0 : (0 : ℝ) ≤ weightDenominator N q d t := Nat.cast_nonneg _
   obtain ⟨t0, t1, t2⟩ := half_reciprocal_exponent_bounds N q d t
-  have hdOne : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD7
+  have hdOne : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD
   have hq4 : 1 / (4 * (d : ℝ)) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
   have hqNonneg : 0 ≤ 1 / (4 * (d : ℝ)) := by positivity
-  have hProdLe : (importedKappa11 N q d t : ℝ) * weightDenominator N q d t ≤ bound11 ^ 2 := by
-    rw [sq]; exact mul_le_mul hKappaLe8 heR he0 (by linarith)
-  have hLeSq : bound11 ≤ bound11 ^ 2 := by nlinarith
+  have hProdLe : (importedKappa11 N q d t : ℝ) * weightDenominator N q d t ≤ commonBound ^ 2 := by
+    rw [sq]; exact mul_le_mul hKappa11LeBound heR he0 (by linarith)
+  have hLeSq : commonBound ≤ commonBound ^ 2 := by nlinarith
   have hcc : (1 + 1 / (4 * (d : ℝ))) * h' ≤ 2 * N := by nlinarith
   rcases l with ⟨b, i⟩ | ρ | ⟨ρ, i, b⟩ | ρ | g | x | g | k
   · show (2 : ℝ) ≤ _
@@ -256,23 +256,23 @@ theorem variable_weight_le_five_mul_sq {N q d t : ℕ} (hN : 2 ≤ N) (hOneLeD7 
     · show (defaultVariableWeight N q d t : ℝ) ≤ _
       nlinarith
 
-theorem variable_weight_le_budget {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD7 : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
+theorem variable_weight_le_budget {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD : 1 ≤ d) {c' : Fin d → Fin N → ℝ}
     (hc : ∀ ρ i, -(2 * d * N : ℝ) ≤ c' ρ i ∧ c' ρ i ≤ 1) {h' : ℝ} (h0 : 0 ≤ h') (hle : h' ≤ N)
     (l : PresentationVariable N q d) : variableWeight N q d t c' h' l ≤ complexityBound N q d t u := by
-  obtain ⟨hNB, -, -, hAB, heB, hwB, hPowerLowerBound⟩ := weight_budget_base_bounds N q d t u
+  obtain ⟨hNB, -, -, hAB, heB, hwB, hTenLeBound⟩ := weight_budget_base_bounds N q d t u
   have hFiveSq : 5 * weightBudgetBase N q d t u ^ 2 ≤ 20 * weightBudgetBase N q d t u ^ 4 := by
     have : weightBudgetBase N q d t u ^ 2 ≤ weightBudgetBase N q d t u ^ 4 :=
         Nat.pow_le_pow_right (by omega) (by norm_num)
     omega
   have hFiveLe : 5 * (weightBudgetBase N q d t u : ℝ) ^ 2 ≤ complexityBound N q d t u := by
     exact_mod_cast hFiveSq.trans (twenty_base_pow_four_le_budget N q d t u)
-  exact (variable_weight_le_five_mul_sq hN hOneLeD7 hc h0 hle (by exact_mod_cast hNB) (by exact_mod_cast hAB)
+  exact (variable_weight_le_five_mul_sq hN hOneLeD hc h0 hle (by exact_mod_cast hNB) (by exact_mod_cast hAB)
       (by exact_mod_cast heB)
-    (by exact_mod_cast hwB) (by exact_mod_cast hPowerLowerBound) l).trans hFiveLe
+    (by exact_mod_cast hwB) (by exact_mod_cast hTenLeBound) l).trans hFiveLe
 
 theorem auxiliary_expression_le_twenty_mul_pow_four {N q d A e B : ℕ} (hN : N ≤ B) (hq : q ≤ B) (hd : d ≤ B) (hA : A ≤ B)
     (he : e ≤ B)
-    (hPowerLowerBound : 10 ≤ B) : d * (2 * A * e + 1 + 2 * A) + 3 * d * N + 2 + q * d * (N * N + N) ≤
+    (hTenLeBound : 10 ≤ B) : d * (2 * A * e + 1 + 2 * A) + 3 * d * N + 2 + q * d * (N * N + N) ≤
         20 * B ^ 4 := by
   have hB1 : 1 ≤ B := by omega
   have hb2 : B ≤ B * B := Nat.le_mul_of_pos_right _ hB1
@@ -285,8 +285,8 @@ theorem auxiliary_expression_le_twenty_mul_pow_four {N q d A e B : ℕ} (hN : N 
 theorem aggregate_exponent_le_budget (N q d t u : ℕ) :
     d * (2 * importedKappa11 N q d t * weightDenominator N q d t + 1 + 2 * importedKappa11 N q d t) + 3 * d * N + 2 + q * d * (N * N + N) ≤
       complexityBound N q d t u := by
-  obtain ⟨hN, hq, hd, hA, he, -, hPowerLowerBound⟩ := weight_budget_base_bounds N q d t u
-  exact (auxiliary_expression_le_twenty_mul_pow_four hN hq hd hA he hPowerLowerBound).trans (twenty_base_pow_four_le_budget N q d t u)
+  obtain ⟨hN, hq, hd, hA, he, -, hTenLeBound⟩ := weight_budget_base_bounds N q d t u
+  exact (auxiliary_expression_le_twenty_mul_pow_four hN hq hd hA he hTenLeBound).trans (twenty_base_pow_four_le_budget N q d t u)
 
 section Field
 variable {F : Type} [Field F] [NumberField F]
@@ -315,9 +315,9 @@ theorem log_house_mul_prod_upper_unit_pow_le {N q d t : ℕ} (hN : 1 ≤ N) {J :
       (typeCount N q t : ℝ) * scalarExponent N q t * (8 * d * N + 8) ≤ defaultVariableWeight N q d t := by
     unfold defaultVariableWeight
     push_cast
-    have hKappaNonneg5 : (0 : ℝ) ≤ importedKappa11 N q d t := Nat.cast_nonneg _
+    have hKappa11Nonneg : (0 : ℝ) ≤ importedKappa11 N q d t := Nat.cast_nonneg _
     have he0 : (0 : ℝ) ≤ weightDenominator N q d t := Nat.cast_nonneg _
-    have hProdLe : (0 : ℝ) ≤ importedKappa11 N q d t * weightDenominator N q d t := mul_nonneg hKappaNonneg5 he0
+    have hProdLe : (0 : ℝ) ≤ importedKappa11 N q d t * weightDenominator N q d t := mul_nonneg hKappa11Nonneg he0
     have hNNonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg _
     nlinarith
   calc HeightElimination.logHouse (ψ * ∏ g, upperUnit g ^ complementProductExponent N q t)
@@ -327,7 +327,7 @@ theorem log_house_mul_prod_upper_unit_pow_le {N q d t : ℕ} (hN : 1 ≤ N) {J :
         (typeCount N q t : ℝ) * scalarExponent N q t * (8 * d * N + 8)) * J := by ring
     _ ≤ (defaultVariableWeight N q d t : ℝ) * J := mul_le_mul_of_nonneg_right hw hIndexJ
 
-theorem arithmetic_assignment_log_house_le {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD7 : 1 ≤ d)
+theorem arithmetic_assignment_log_house_le {N q d t u : ℕ} (hN : 2 ≤ N) (hOneLeD : 1 ≤ d)
     {B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)} {matrixIndex2 : InfinitePlace F → Fin q}
     {y : Fin (N - 1) → Fin N → 𝓞 F}
     {c : InfinitePlace F → Fin N → ℝ} {J : ℝ} {num : InfinitePlace F → Fin d} {ε : Fin d → 𝓞 F}
@@ -368,10 +368,10 @@ theorem arithmetic_assignment_log_house_le {N q d t u : ℕ} (hN : 2 ≤ N) (hOn
     · rw [hI.zero ρ hρ, zero_mul, log_house_zero]
       simp only [indexed_place_weight_off_range c hρ, Finset.sum_const_zero, mul_zero, zero_add]
       have hA : ((N * importedKappa8 N q : ℕ) : ℝ) ≤ importedKappa11 N q d t := by
-        exact_mod_cast dim_mul_kappa8_le_kappa11 (t := t) hOneLeD7
+        exact_mod_cast dim_mul_kappa8_le_kappa11 (t := t) hOneLeD
       push_cast at hA
       have t0 := (half_reciprocal_exponent_bounds N q d t).1
-      have hKappaNonneg5 : (0 : ℝ) ≤ importedKappa11 N q d t := Nat.cast_nonneg _
+      have hKappa11Nonneg : (0 : ℝ) ≤ importedKappa11 N q d t := Nat.cast_nonneg _
       exact mul_nonneg (by nlinarith) hIndexJ
   · show HeightElimination.logHouse (upperUnit g) ≤ (defaultVariableWeight N q d t : ℝ) * J
     exact (hF.huHeight g).trans (mul_le_mul_of_nonneg_right hLinBound hIndexJ)

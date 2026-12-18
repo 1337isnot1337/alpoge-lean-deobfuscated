@@ -1,7 +1,10 @@
 /- Reading edition
-Establishes interval integrability for exponentially damped products of bounded measurable
-functions and proves bilinearity in both arguments for the prime-shift correlation form on
-bounded step functions.
+Interval integrability for products of bounded measurable functions damped by
+`Real.exp (-u)`, and additivity in both arguments for the prime correlation form
+`primeCorrelation` on bounded step functions. The step width `η'` is positive and every
+function value is bounded by `B` in absolute value.
+Warning: the plain binder `hGPrimeLe3` bounds `|g' τ u|` by `B`. It states no bound
+by three.
 -/
 
 module
@@ -25,7 +28,7 @@ private theorem measurable_of_is_lift_step {η' : ℝ} {f : ℝ → ℝ} (hf : I
   exact (measurable_of_countable _).comp ((Int.floor_mono.measurable).comp (measurable_id.div_const η'))
 
 private theorem intervalIntegrable_mul_exp_neg {a b : ℝ → ℝ} {B : ℝ} (U : ℝ) (ha : Measurable a)
-    (hb : Measurable b) (hab : ∀ u, |a u| ≤ B) (hbBound5 : ∀ u, |b u| ≤ B) :
+    (hb : Measurable b) (hab : ∀ u, |a u| ≤ B) (hbBound : ∀ u, |b u| ≤ B) :
     IntervalIntegrable (fun u => a u * b u * Real.exp (-u)) MeasureTheory.volume 0 U := by
   have he : IntervalIntegrable (fun u => Real.exp (-u)) MeasureTheory.volume 0 U :=
     (Real.continuous_exp.comp continuous_neg).intervalIntegrable _ _
@@ -34,7 +37,7 @@ private theorem intervalIntegrable_mul_exp_neg {a b : ℝ → ℝ} {B : ℝ} (U 
   refine Filter.Eventually.of_forall (fun u => ?_)
   have hB : 0 ≤ B := (abs_nonneg _).trans (hab 0)
   rw [Real.norm_eq_abs, abs_mul]
-  exact mul_le_mul (hab u) (hbBound5 u) (abs_nonneg _) hB
+  exact mul_le_mul (hab u) (hbBound u) (abs_nonneg _) hB
 
 theorem primeShiftBilinear_add_add (sh : G → ℕ → ℝ) (K₀ : ℕ) (Z U : ℝ) {η' B : ℝ} (hη : 0 < η') (f f' g g' : G → ℝ → ℝ)
     (hf : ∀ τ, IsStepConstant η' (f τ)) (hf' : ∀ τ, IsStepConstant η' (f' τ)) (hg : ∀ τ, IsStepConstant η' (g τ))

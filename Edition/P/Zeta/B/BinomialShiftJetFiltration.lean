@@ -72,7 +72,7 @@ theorem mem_jetFiltration_iff_truncated (E : IntegralSupportData A k) (node : Fi
   refine forall_congr' fun v => ⟨fun h m => ?_, fun h m => ?_⟩
   · have hm := h (Fin.castLE hd m)
     rwa [binomial_action_castLE _ hd y hy] at hm
-  · by_cases hmLe8 : (m : ℕ) ≤ d
+  · by_cases hmLeD : (m : ℕ) ≤ d
     · have hm := h ⟨m, by omega⟩
       rw [← binomial_action_castLE _ hd y hy] at hm
       exact hm

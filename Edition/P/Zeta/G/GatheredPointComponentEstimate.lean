@@ -1,6 +1,9 @@
 /- Reading edition
 Combines component approximation and permutation encoding hypotheses to bound the distance
-between the sum over Galois automorphisms and the gathered point.
+between the sum over Galois automorphisms and the gathered point by 70 times the index
+cardinality times the first error, plus the cardinality times the component error, plus
+13 times the scale error. Warning: `HeightAtMost2` is a defined aggregate quantity, not a
+height bound, and `component4` is the family of components indexed by automorphisms.
 -/
 
 module
@@ -47,11 +50,11 @@ theorem card_index_div_lo_le_tau {sc : InfiniteDepthScaling} {c : ℕ} {B : ℝ}
   have hLoPos : 0 < sc.lo := by nlinarith
   rw [div_le_iff₀ hLoPos]
   have hinv : g.β⁻¹ * g.β = 1 := inv_mul_cancel₀ hBetaPos.ne'
-  have hScaleBound := sc.tauPos
+  have hTauPos := sc.tauPos
   have h1 : (Fintype.card w.D : ℝ) ≤ sc.T := by linarith
   have h2 : sc.T = g.β⁻¹ * (g.β * sc.T) := by rw [← mul_assoc, hinv, one_mul]
   have h3 : g.β⁻¹ * (g.β * sc.T) ≤ sc.τ * sc.lo :=
-    mul_le_mul hWidthAux hlo (by positivity) hScaleBound.le
+    mul_le_mul hWidthAux hlo (by positivity) hTauPos.le
   linarith
 
 
@@ -64,14 +67,14 @@ theorem one_le_lo {sc : InfiniteDepthScaling} {c : ℕ} {B : ℝ} {m : ℕ} {a :
 
 theorem dist_box_sum_components_gather_at_le {sc : InfiniteDepthScaling} {c : ℕ} {B : ℝ} (R : RealizationSystem w sc c B) {m q n : ℕ} [NeZero q]
     {a : GaloisWeightFamily L} (hc : 1 ≤ c) (ha : ShiftChainCondition w sc c B m a) (hq : IsAdmissibleExtension w sc m q) (hn : n ≤ m)
-    {firstScale3 secondScale3 e₁ componentError τ₁ ε₁ : ℝ} {X : SampleDomain → ResidueVector w.D q} (hX : Uniform2 X) (component4 : (L ≃ₐ[ℚ] L) → w.W.M.F)
-    (hFirstMomentZero8 : ∀ τ, (component4 τ).mean2 = 0) (happ : ∀ τ, w.PathApproximation (component4 τ) firstScale3 secondScale3 e₁)
+    {firstScale secondScale e₁ componentError τ₁ ε₁ : ℝ} {X : SampleDomain → ResidueVector w.D q} (hX : Uniform2 X) (component4 : (L ≃ₐ[ℚ] L) → w.W.M.F)
+    (hMeanZero : ∀ τ, (component4 τ).mean2 = 0) (happ : ∀ τ, w.PathApproximation (component4 τ) firstScale secondScale e₁)
     (hnm : ∀ τ, w.EncodesPermutation sc.ω n (a τ) τ X (component4 τ) componentError τ₁ ε₁)
-    (hst : ∀ τ, IsDecreasingProfile n (a τ)) (hR1 : 1 ≤ firstScale3) (hB0 : 0 ≤ secondScale3) (he₁ : 0 < e₁) (hFirstErrorLeOne : e₁ ≤ 1)
+    (hst : ∀ τ, IsDecreasingProfile n (a τ)) (hR1 : 1 ≤ firstScale) (hB0 : 0 ≤ secondScale) (he₁ : 0 < e₁) (hFirstErrorLeOne : e₁ ≤ 1)
     (heN : 0 ≤ componentError) (hε0 : 0 ≤ ε₁) (hε : (Fintype.card w.D : ℝ) * ε₁ ≤ 1 / 20)
     (hτ : (Fintype.card w.D : ℝ) / sc.lo ≤ τ₁) {S₀ HeightAtMost2 S : ℝ}
-    (hBaseSDef : S₀ = (Fintype.card w.D : ℝ) * (firstScale3 + 2))
-    (hAggregateBoundDef : HeightAtMost2 = (Fintype.card w.D : ℝ) * secondScale3 +
+    (hBaseSDef : S₀ = (Fintype.card w.D : ℝ) * (firstScale + 2))
+    (hAggregateBoundDef : HeightAtMost2 = (Fintype.card w.D : ℝ) * secondScale +
       w.supportedSet * (Fintype.card w.D : ℝ) * S₀ * Real.log (2 * S₀ / e₁))
     (hS : S = 2 * S₀ + sc.G + 2 * sc.e)
     (hCubicErrorLeLambda : (Fintype.card w.D : ℝ) * (8 * S₀ * (Fintype.card w.D : ℝ) ^ 3 * HeightAtMost2) / sc.e ^ 3 ≤ sc.ω.Λ)
@@ -80,8 +83,8 @@ theorem dist_box_sum_components_gather_at_le {sc : InfiniteDepthScaling} {c : �
     dist (coneSum Finset.univ fun τ => component4 τ) (R.evalOrZero a q X) ≤
       70 * (Fintype.card w.D : ℝ) * e₁ + (Fintype.card w.D : ℝ) * componentError + 13 * sc.e := by
   classical
-  have hAdmissibleBound := card_index_div_lo_le_tau hc ha
-  have hAdmissibleAux := one_le_lo ha
+  have hCardDivLoLeTau := card_index_div_lo_le_tau hc ha
+  have hOneLeLo := one_le_lo ha
   obtain ⟨g, hGSpec, -, -⟩ := ha.2.2
   have hω : w.Support2 sc.ω := hGSpec.2.2.1.supported4
   have hcard := card_galois_le_card_index (w := w)
@@ -93,7 +96,7 @@ theorem dist_box_sum_components_gather_at_le {sc : InfiniteDepthScaling} {c : �
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith)
   rw [hAggregateBoundDef] at hCubicErrorLeLambda
   obtain ⟨hOmegaBound2, hZero⟩ := w.weighted_box_sum_path_approx Finset.univ hcard hN (fun τ => component4 τ) (fun _ => 1) sc.ω hω
-    (fun τ _ => hFirstMomentZero8 τ) (fun τ _ => happ τ) (fun _ _ => le_rfl) hR1 hB0 he₁ hFirstErrorLeOne he
+    (fun τ _ => hMeanZero τ) (fun τ _ => happ τ) (fun _ _ => le_rfl) hR1 hB0 he₁ hFirstErrorLeOne he
     hBaseSDef hCubicErrorLeLambda
   simp only [one_smul] at hOmegaBound2 hZero
   rw [← hAggregateBoundDef] at hOmegaBound2
@@ -141,13 +144,13 @@ theorem dist_box_sum_components_gather_at_le {sc : InfiniteDepthScaling} {c : �
       have h1 : ((P : ℕ) : ℝ) ^ (InfiniteDepthScaling.depth sc m).n * sc.lo ≤ q := by nlinarith
       have hCardDNonneg : (0 : ℝ) ≤ Fintype.card w.D := Nat.cast_nonneg _
       nlinarith
-    have hy := hT' E ⟨hENondeg, fun α τ' => (hESpec α τ').trans (hCardPrimePowDivBound.trans hAdmissibleBound)⟩
+    have hy := hT' E ⟨hENondeg, fun α τ' => (hESpec α τ').trans (hCardPrimePowDivBound.trans hCardDivLoLeTau)⟩
     simp only [one_smul, Finset.univ_unique, finsetBoxSum_singleton] at hy
-    have hAllACountCondition : ∀ α : Unit × (L ≃ₐ[ℚ] L), IsDecreasingProfile (InfiniteDepthScaling.depth sc m).n (a α.2) :=
+    have hDecreasingProfile : ∀ α : Unit × (L ≃ₐ[ℚ] L), IsDecreasingProfile (InfiniteDepthScaling.depth sc m).n (a α.2) :=
       fun α => is_decreasing_profile_mono8 (hst α.2) hnn'
     have hci : (coneSum Finset.univ fun τ => w.toBase5.cone2 P (InfiniteDepthScaling.depth sc m).n (a τ) (E ((), τ))) =
         coneSum Finset.univ fun α : Unit × (L ≃ₐ[ℚ] L) => w.toBase5.cone2 P (InfiniteDepthScaling.depth sc m).n (a α.2) (E α) :=
-      w.boxSum_cone_reindex_eq_univ P _ (fun α : Unit × (L ≃ₐ[ℚ] L) => a α.2) hAllACountCondition E hEFamilyNondeg
+      w.boxSum_cone_reindex_eq_univ P _ (fun α : Unit × (L ≃ₐ[ℚ] L) => a α.2) hDecreasingProfile E hEFamilyNondeg
         (Finset.univ : Finset (L ≃ₐ[ℚ] L)) (fun τ => ((), τ)) (fun i _ j _ h => congrArg Prod.snd h)
         (fun α h => absurd rfl (h α.2 (Finset.mem_univ _)))
     have hComponentDistBound : ∀ τ : L ≃ₐ[ℚ] L,
@@ -156,7 +159,7 @@ theorem dist_box_sum_components_gather_at_le {sc : InfiniteDepthScaling} {c : �
       have hETauNondeg : Uniform2 (E ((), τ)) := ZeroEstimates.nondegenerate_coord12 hEFamilyNondeg ((), τ)
       have hReducedETauNondeg : Uniform2 (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) n ∘ E ((), τ)) :=
         hETauNondeg.comp (balanced_reduce (p := (P : ℕ)) hnn')
-      have hGatherEqImp : ∀ o, E ((), τ) o = w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (τ • w.galoisIntegerLift 1 X o) →
+      have hEvalEqImp : ∀ o, E ((), τ) o = w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (τ • w.galoisIntegerLift 1 X o) →
           (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) n ∘ E ((), τ)) o = w.evalOrZero P n (lift2 (w.galoisConjugateBasis τ) (X o)) := by
         intro o h
         have e : τ • w.galoisIntegerLift 1 X o = lift2 (w.galoisConjugateBasis τ) (X o) := (w.galoisIntegerLift_eq_smul τ X o).symm
@@ -164,7 +167,7 @@ theorem dist_box_sum_components_gather_at_le {sc : InfiniteDepthScaling} {c : �
         rw [ZMod.natCast_val, ← w.castHom_gatherAt hSp hnn', ZMod.castHom_apply]
       have hpr : prob (fun o => (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) n ∘ E ((), τ)) o ≠ w.evalOrZero P n (lift2 (w.galoisConjugateBasis τ) (X o))) ≤
           prob (fun o => E ((), τ) o ≠ w.evalOrZero P (InfiniteDepthScaling.depth sc m).n (τ • w.galoisIntegerLift 1 X o)) :=
-        MeasureTheory.measureReal_mono (fun o h h' => h (hGatherEqImp o h')) (MeasureTheory.measure_ne_top _ _)
+        MeasureTheory.measureReal_mono (fun o h h' => h (hEvalEqImp o h')) (MeasureTheory.measure_ne_top _ _)
       have hcone : w.toBase5.cone2 P (InfiniteDepthScaling.depth sc m).n (a τ) (E ((), τ)) =
           w.toBase5.cone2 P n (a τ) (AuxiliaryTheory.PrimeCoordinates.reduce2 (P : ℕ) n ∘ E ((), τ)) := by
         unfold ZeroEstimates.Setup2.cone2

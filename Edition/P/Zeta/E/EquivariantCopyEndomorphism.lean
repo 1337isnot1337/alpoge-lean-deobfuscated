@@ -1,7 +1,11 @@
 /- Reading edition
-Assuming generated subobjects are dense, constructs a dimension-preserving endomorphism
-agreeing with copy permutations on supported generators, and proves it intertwines the
-group action with the copy homomorphism.
+Assuming generated subobjects are dense, constructs a dimension preserving
+endomorphism agreeing with copy permutations on supported generators. It also proves
+generated-on monotonicity and renaming, equality of copied step dimensions, agreement on
+dense sets, and that the chosen copy embedding intertwines the group action with the
+copy homomorphism and moves support to copied coordinates. Names to read with care: the
+`ScalarExtensionEquiv` namespace states no scalar extension equivalence, and `hIndexJ`
+carries different renaming and disjointness meanings in different proofs.
 -/
 
 module
@@ -196,7 +200,7 @@ def copyEmbed (y : W.M.F) : W.M.F := FiniteRankModel.mapFiltration (chosenEndomo
 
 theorem copyEmbed_eq_smul_of_supported {I S₀ : Finset CoordSlot} {σ : Equiv.Perm CoordSlot} {s : finiteRenamingGroup CoordSlot}
     (hs : ∀ (ω : Config CoordSlot) (n : CoordSlot), (s.1 ω (σ n) : ℕ) = ω n) (hσ : ∀ n ∈ I, σ n = CoordSlot.copyIndex 0 n)
-    (hFixOutside3 : ∀ n ∉ S₀, σ n = n) {y : W.M.F} (hy : SupportedOn I y) : copyEmbed hd y = s • y := by
+    (hFixOutside : ∀ n ∉ S₀, σ n = n) {y : W.M.F} (hy : SupportedOn I y) : copyEmbed hd y = s • y := by
   refine Filtration2.ext (funext fun a => ?_)
   simp only [copyEmbed, FiniteRankModel.isoTransfer_step, EquivariantModel.smul_eq_actOn, EquivariantModel.actOn_step]
   have hfix : ∀ (h : finiteRenamingGroup CoordSlot) (J : Finset CoordSlot), Renaming h.1 J → Disjoint I J →
@@ -210,7 +214,7 @@ theorem copyEmbed_eq_smul_of_supported {I S₀ : Finset CoordSlot} {σ : Equiv.P
   have hcp : (chosenEndomorphism hd).app Unit S' = (W.act.hom s').app Unit S' :=
     (exists_copy_endomorphism W hd).choose_spec.2.1 (K' ∪ I) s' σ' hs' hσ' S' (generatedOver_mono W Finset.subset_union_left hK')
   have hIndexJ : Renaming (s⁻¹ * s').1 ((S₀ ∪ S₁) \ I) :=
-    renaming_inv_mul_of_agree hs hs' (fun n hn => (hσ' n (Finset.mem_union_right _ hn)).trans (hσ n hn).symm) hFixOutside3 hS₁
+    renaming_inv_mul_of_agree hs hs' (fun n hn => (hσ' n (Finset.mem_union_right _ hn)).trans (hσ n hn).symm) hFixOutside hS₁
   have hss : (W.act.hom s').app Unit (y.step a) = (W.act.hom s).app Unit (y.step a) := by
     calc (W.act.hom s').app Unit (y.step a) = (W.act.hom (s * (s⁻¹ * s'))).app Unit (y.step a) := by
           rw [mul_inv_cancel_left]
@@ -224,8 +228,8 @@ theorem copyEmbed_eq_smul_of_supported {I S₀ : Finset CoordSlot} {σ : Equiv.P
     _ < 0 + ε := by rw [ValuedLattice.valDist_comm S']; linarith
 
 theorem exists_smul_eq_copyEmbed (I : Finset CoordSlot) : ∃ g : finiteRenamingGroup CoordSlot, ∀ y : W.M.F, SupportedOn I y → copyEmbed hd y = g • y := by
-  obtain ⟨σ, s, S₀, hs, hσ, hFixOutside3⟩ := exists_renaming_copy_zero I
-  exact ⟨s, fun y hy => copyEmbed_eq_smul_of_supported hd hs hσ hFixOutside3 hy⟩
+  obtain ⟨σ, s, S₀, hs, hσ, hFixOutside⟩ := exists_renaming_copy_zero I
+  exact ⟨s, fun y hy => copyEmbed_eq_smul_of_supported hd hs hσ hFixOutside hy⟩
 
 theorem copyEmbed_group_smul (g : finiteRenamingGroup CoordSlot) (y : W.M.F) : copyEmbed hd (g • y) = copyIndex g • copyEmbed hd y := by
   refine Filtration2.ext (funext fun a => ?_)
@@ -234,8 +238,8 @@ theorem copyEmbed_group_smul (g : finiteRenamingGroup CoordSlot) (y : W.M.F) : c
 
 theorem supportedOn_copyEmbed {I : Finset CoordSlot} {y : W.M.F} (hy : SupportedOn I y) :
     SupportedOn (I.image (CoordSlot.copyIndex 0)) (copyEmbed hd y) := by
-  obtain ⟨σ, s, S₀, hs, hσ, hFixOutside3⟩ := exists_renaming_copy_zero I
-  rw [copyEmbed_eq_smul_of_supported hd hs hσ hFixOutside3 hy]
+  obtain ⟨σ, s, S₀, hs, hσ, hFixOutside⟩ := exists_renaming_copy_zero I
+  rw [copyEmbed_eq_smul_of_supported hd hs hσ hFixOutside hy]
   intro g I' hg hd'
   have hk : Renaming (s⁻¹ * g * s).1 (I'.image σ.symm) := renaming_conj_of_move_agreement hs hg
   have hdisj : Disjoint I (I'.image σ.symm) := by

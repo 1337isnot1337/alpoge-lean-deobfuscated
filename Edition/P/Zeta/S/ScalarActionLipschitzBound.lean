@@ -1,6 +1,9 @@
 /- Reading edition
-Proves that nonnegative scalar multiplication on the prime core space is Lipschitz,
-bounding the distance between scaled elements by the scalar times their original distance.
+Nonnegative scalar multiplication on the prime core space does not increase distance by
+more than the scalar: `dist (c • x) (c • y) ≤ c * dist x y` for `c : ℝ≥0`. This is the
+imported metric cone estimate, restated for the core space.
+Warning: the namespaces `SieveParams` and `RampTable` state no sieve and no ramp table
+in this file.
 -/
 
 module

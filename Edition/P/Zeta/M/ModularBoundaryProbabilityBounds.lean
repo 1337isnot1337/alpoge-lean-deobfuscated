@@ -1,6 +1,7 @@
 /- Reading edition
-Counts residues near either endpoint and uses uniform fiber cardinality bounds for
-nondegenerate pairs to control probabilities of overflow and small residues.
+Counts residues near either endpoint. For a uniform pair it bounds overflow and
+small-residue probabilities by the per-fibre residue count over the modulus. A separate
+lemma gives uniformity of two distinct coordinates of a uniform box.
 -/
 
 module

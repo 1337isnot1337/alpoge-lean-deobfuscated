@@ -1,7 +1,10 @@
 /- Reading edition
 Proves a mixed-radix value decomposition for the initial coordinate of a descent step and
 derives an inverse-power upper bound on the transferred Gram pairing between the step
-element and the partition element under stability.
+element and the partition element under stability. For every k there are k' and c such that
+the pairing is at most (Z^k)⁻¹. The archive name baseCoord7 is the remainder digit below Ω,
+with V as the quotient digit. Uniform2 means uniform fibres. The names weight3, reduce2 and
+pairing2 are archive names, not counts.
 -/
 
 module
@@ -98,7 +101,7 @@ theorem transferred_gram_le_inv_pow : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroD
       rfl
     rw [e]
     exact Uniform2.comp h0 (uniform_fibers_surjective_add_hom f hf)
-  have hConstXSpec : E.jointlyNondegenerate (fun _ : Unit => F.X.X 0) := by
+  have hConstXJointlyNondeg : E.jointlyNondegenerate (fun _ : Unit => F.X.X 0) := by
     let g : ResidueVector E.w.D (F.S.N 0) →+ (Unit → ResidueVector E.w.D (F.S.N 0)) :=
       { toFun := fun x _ => x, map_zero' := rfl, map_add' := fun _ _ => rfl }
     have hg : Function.Surjective g := fun y => ⟨y (), funext fun _ => rfl⟩
@@ -115,7 +118,7 @@ theorem transferred_gram_le_inv_pow : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroD
     (fun _ => F.initialSizeParams) (fun _ => hNondegX) (fun _ => hV) (fun _ => hLogCardCopySumLe) (fun _ => zero_le_one) (fun _ => le_rfl)
   rw [Finset.univ_unique, MixedLift.finsetBoxSum_singleton, MixedLift.finsetBoxSum_singleton, MetricCone.zero_smul',
     one_smul, MetricCone.zero_box] at hT
-  have hVSpec : Invariant2 F.X.V (partitionValue E.w.W F.X.V) := partitionElement_fixedByStabilizer hV.1
+  have hVInvariant : Invariant2 F.X.V (partitionValue E.w.W F.X.V) := partitionElement_fixedByStabilizer hV.1
   have hm : (F.m : ℝ) ≤ E.Z := le_trans (by exact_mod_cast F.mLeN) F.hMPrimeLeZ
   have hr : (F.r : ℝ) ≤ E.Z ^ 3 :=
     le_trans (le_trans (by exact_mod_cast F.r_le) F.hMPrimeLeZ) (le_self_pow₀ hOneLeZ (by norm_num))
@@ -131,7 +134,7 @@ theorem transferred_gram_le_inv_pow : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroD
     exact div_nonneg E.sc.tauPos.le (by norm_num)
   have h := h₁ E hWithinBoundsLeft (ν := Unit) F.m F.r (fun _ => E.weight3 F.v) (fun _ => F.S.N 0) (fun _ => F.X.X 0)
     (fun _ => E.upper_companion F.r (F.X.X 0)) F.X.V (partitionValue E.w.W F.X.V) hCardUnitLe hm hr (fun _ => F.initialSizeParams) (fun _ => hR)
-    (fun _ => F.side 0 (Nat.zero_le _)) hConstXSpec hPairNondeg hpr hT hNormVLeZSix hVSpec
+    (fun _ => F.side 0 (Nat.zero_le _)) hConstXJointlyNondeg hPairNondeg hpr hT hNormVLeZSix hVInvariant
   have hs : E.combinedOutput (fun _ : Unit => E.weight3 F.v) (fun _ => F.S.N 0) (fun _ => F.X.X 0) = F.B := by
     unfold ZeroDensityData2.combinedOutput
     rw [Finset.univ_unique, MixedLift.finsetBoxSum_singleton]

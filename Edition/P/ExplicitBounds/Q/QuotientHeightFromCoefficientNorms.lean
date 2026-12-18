@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds the logarithmic height of a quotient of evaluated integer polynomials using
-coefficient norms, homogenization, and the sum of coordinate heights.
+Under degree and coefficient bounds on two integer polynomials, with nonzero
+denominator evaluation, bounds the logarithmic height of the evaluated quotient.
+The proof uses coefficient norms and homogenization. The final form is normalized
+by field degree. It uses a growth bound and normalized coordinate heights. The
+namespace name WittBounds is only a label. No Witt vector structure appears.
 -/
 
 import P.ExplicitBounds.F.ForwardStepEstimateStatements
@@ -65,7 +68,7 @@ private theorem log_height_le_sum_log_height_one {F ι : Type} [Field F] [Number
 
 private theorem log_height_le_of_bounded_eval_quotient {F ι : Type} [Field F] [NumberField F] [Fintype ι] {g : ℕ}
     (w : ι → F) {x : F}
-    {p q : MvPolynomial ι ℤ} (hp : Bounded2 g p) (hq : Bounded2 g q) (hDenomNeZero3 : aeval w q ≠ 0)
+    {p q : MvPolynomial ι ℤ} (hp : Bounded2 g p) (hq : Bounded2 g q) (hDenomNeZero : aeval w q ≠ 0)
     (hx : aeval w q * x = aeval w p) :
     logHeight₁ x ≤ finrank ℚ F * (g * Real.log 2) + g * ∑ l, logHeight₁ (w l) := by
   classical
@@ -101,7 +104,7 @@ private theorem log_height_le_of_bounded_eval_quotient {F ι : Type} [Field F] [
     refine (log_height_le_sum_log_height_one _).trans (le_of_eq ?_)
     rw [Fintype.sum_option]
     simp [logHeight₁_one]
-  have hxq : x = aeval w p / aeval w q := by rw [eq_div_iff hDenomNeZero3, mul_comm, hx]
+  have hxq : x = aeval w p / aeval w q := by rw [eq_div_iff hDenomNeZero, mul_comm, hx]
   rw [hEvalEq] at key
   rw [hxq, logHeight₁_div_eq_logHeight]
   have hg : (0 : ℝ) ≤ g := Nat.cast_nonneg g
@@ -111,12 +114,12 @@ private theorem le_growth_bound (a b : ℕ) : b ≤ baseGrowth a b :=
   (by omega : b ≤ a + b + 2).trans (Nat.le_self_pow (by positivity) _)
 
 theorem quotient_height_after_forward_step : QuotientHeightAfterForwardStep := by
-  intro a G G' hs g F ι _ _ _ w x ⟨p, q, hp, hq, hDenomNeZero3, hx⟩
+  intro a G G' hs g F ι _ _ _ w x ⟨p, q, hp, hq, hDenomNeZero, hx⟩
   have hIdLe : ∀ b, id b ≤ G b := fun b => (le_growth_bound a b).trans (hs.1.2 b)
   have hGLe : (g : ℝ) ≤ G' g := by
     exact_mod_cast (Function.id_le_iterate_of_id_le hIdLe 9 g).trans (hs.2 g)
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
-  have key := log_height_le_of_bounded_eval_quotient w hp hq hDenomNeZero3 hx
+  have key := log_height_le_of_bounded_eval_quotient w hp hq hDenomNeZero hx
   have hsum : ∑ l, logHeight₁ (w l) = finrank ℚ F * ∑ l, ht (w l) := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ => ?_

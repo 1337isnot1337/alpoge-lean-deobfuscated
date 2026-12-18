@@ -1,7 +1,11 @@
 /- Reading edition
-Shows that a sum product state can be replaced by a smaller one of controlled size
-whenever its coordinates satisfy a bounded or small height polynomial relation, yielding a
-cut step.
+Proves `state_reduction_of_lift`. From an `Exceptional2` hypothesis,
+`reduce_state_of_exceptional` produces a state of controlled `Size2` with either smaller
+`T`, or the same `T` and smaller `U`. From a `HasBoundedRelation` for the `T`-coordinates,
+`reduce_state_of_small_relation` produces a state of controlled `Size2` with strictly
+smaller `T`, whose new constants are either old constants or have height at most the
+relation bound.
+Warning: the hypothesis type `FieldInequalityAt` contains no inequality.
 -/
 
 module
@@ -43,7 +47,7 @@ private theorem C_mul_aeval_monomial_eq_rename {τ σ F : Type} [Field F] (f : �
 
 private theorem reduce_state_of_exceptional {σ F : Type} [Fintype σ] [Field F] [CharZero F]
     (S : SumProductState σ) (c : S.γ → F) (t : σ → F) {g b : ℕ} (hb : g + 2 * (g * g) ≤ b)
-    (hS : S.Size2 g) (hHeightBound57 : S.FieldInequalityAt c t) (hE : Exceptional2 g (S.restrictedCoordinates c t)) :
+    (hS : S.Size2 g) (hFieldInequalityAt : S.FieldInequalityAt c t) (hE : Exceptional2 g (S.restrictedCoordinates c t)) :
     ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 b ∧ S'.FieldInequalityAt c' t ∧ (∀ j', ∃ j, c' j' = c j) ∧
       (S'.T.card < S.T.card ∨ S'.T = S.T ∧ S'.U.card < S.U.card) := by
   classical
@@ -88,19 +92,19 @@ private theorem reduce_state_of_exceptional {σ F : Type} [Fintype σ] [Field F]
         rw [← aeval_aeval_sum_elim_c_x2, aeval_right_directional_derivative, hμ, directional_derivative_zero, map_zero]
       rwa [← hq, aeval_rename, Sum.elim_comp_inl] at this
     obtain ⟨hQAux22, a, ha, hQBound23⟩ := exists_nonzero_constant_derivative hQNeZero
-    obtain ⟨pointPairs, u, hu, hU', h0, h1⟩ := exists_glb_finite_approx hqPderivZero hqz (ℓ := hQAux22) (by
+    obtain ⟨derivativeDirections, u, hu, hU', h0, h1⟩ := exists_glb_finite_approx hqPderivZero hqz (ℓ := hQAux22) (by
       rw [hQBound23, aeval_C]
       simpa using ha)
-    have hDirDerivNe : iteratedPderiv3 pointPairs q ≠ 0 := by
+    have hDirDerivNe : iteratedPderiv3 derivativeDirections q ≠ 0 := by
       intro h
       rw [h, map_zero, map_zero] at h1
       exact h1 rfl
-    have hQb : Bounded2 b (iteratedPderiv3 pointPairs q) := bounded_mono109 (by
+    have hQb : Bounded2 b (iteratedPderiv3 derivativeDirections q) := bounded_mono109 (by
       have := Nat.mul_le_mul_left g ((length_le_degree_of_derivative_ne_zero hDirDerivNe).trans hqDeg)
-      omega) (bounded_directional_derivative hqb hqDeg pointPairs)
-    refine ⟨⟨S.γ, S.U.erase u, Function.update S.H u (iteratedPderiv3 pointPairs q), S.T, S.R⟩, c,
+      omega) (bounded_directional_derivative hqb hqDeg derivativeDirections)
+    refine ⟨⟨S.γ, S.U.erase u, Function.update S.H u (iteratedPderiv3 derivativeDirections q), S.T, S.R⟩, c,
       ⟨hS.1.trans (by omega), fun i => ?_, fun i => bounded_mono109 (by omega) (hS.2.2 i)⟩,
-      ⟨regular_system_erase_of_pderiv_ne_zero hHeightBound57.1 hu hU' h0 h1, hHeightBound57.2⟩, fun j' => ⟨j', rfl⟩,
+      ⟨regular_system_erase_of_pderiv_ne_zero hFieldInequalityAt.1 hu hU' h0 h1, hFieldInequalityAt.2⟩, fun j' => ⟨j', rfl⟩,
       Or.inr ⟨rfl, Finset.card_erase_lt_of_mem hu⟩⟩
     by_cases hi : i = u
     · rw [hi]
@@ -113,44 +117,44 @@ private theorem reduce_state_of_exceptional {σ F : Type} [Fintype σ] [Field F]
       fun l hl => by rw [← aeval_pderiv_inr2, hPderivZero l hl, map_zero]
     have hEvalZero72 : aeval t (aeval (Sum.elim (fun j => C (c j)) X) K : MvPolynomial σ F) = 0 := by
       rw [aeval_aeval_sum_elim_c_x2, hKVanish]
-    have hValEq14 : aeval t (iteratedPderiv3 ℓ
+    have hValNeZero : aeval t (iteratedPderiv3 ℓ
         (aeval (Sum.elim (fun j => C (c j)) X) K : MvPolynomial σ F)) ≠ 0 := by
       rw [hℓ, aeval_C]
       exact ha
-    obtain ⟨pointPairs, j, hj, hT', h0, h1⟩ := exists_glb_finite_approx hAction9 hEvalZero72 hValEq14
+    obtain ⟨derivativeDirections, j, hj, hT', h0, h1⟩ := exists_glb_finite_approx hAction9 hEvalZero72 hValNeZero
     rw [← aeval_right_directional_derivative] at hT' h0 h1
-    have hSizePos2 : iteratedPderiv3 (pointPairs.map Sum.inr) K ≠ 0 := by
+    have hIteratedPderivNeZero : iteratedPderiv3 (derivativeDirections.map Sum.inr) K ≠ 0 := by
       intro h
       rw [h, map_zero, map_zero, map_zero] at h1
       exact h1 rfl
-    refine ⟨⟨S.γ, S.U, S.H, S.T.erase j, Function.update S.R j (iteratedPderiv3 (pointPairs.map Sum.inr) K)⟩,
+    refine ⟨⟨S.γ, S.U, S.H, S.T.erase j, Function.update S.R j (iteratedPderiv3 (derivativeDirections.map Sum.inr) K)⟩,
       c, ⟨hS.1.trans (by omega), fun i => bounded_mono109 (by omega) (hS.2.1 i), fun i => ?_⟩,
-      ⟨hHeightBound57.1, ?_⟩, fun j' => ⟨j', rfl⟩, Or.inl (Finset.card_erase_lt_of_mem hj)⟩
+      ⟨hFieldInequalityAt.1, ?_⟩, fun j' => ⟨j', rfl⟩, Or.inl (Finset.card_erase_lt_of_mem hj)⟩
     · by_cases hi : i = j
       · rw [hi]
-        simpa using bounded_mono109 (by omega) (hDerivBound _ hSizePos2)
+        simpa using bounded_mono109 (by omega) (hDerivBound _ hIteratedPderivNeZero)
       · simpa [Function.update_of_ne hi] using bounded_mono109 (by omega) (hS.2.2 i)
     · have e : (fun i => (aeval (Sum.elim (fun k => C (c k)) X)
-            (Function.update S.R j (iteratedPderiv3 (pointPairs.map Sum.inr) K) i) : MvPolynomial σ F)) =
+            (Function.update S.R j (iteratedPderiv3 (derivativeDirections.map Sum.inr) K) i) : MvPolynomial σ F)) =
           Function.update (fun i => aeval (Sum.elim (fun k => C (c k)) X) (S.R i)) j
-            (aeval (Sum.elim (fun k => C (c k)) X) (iteratedPderiv3 (pointPairs.map Sum.inr) K)) := by
+            (aeval (Sum.elim (fun k => C (c k)) X) (iteratedPderiv3 (derivativeDirections.map Sum.inr) K)) := by
         funext i
         by_cases hi : i = j
         · rw [hi, Function.update_self, Function.update_self]
         · rw [Function.update_of_ne hi, Function.update_of_ne hi]
       change IsRegularSystemAt (S.T.erase j) (fun i => (aeval (Sum.elim (fun k => C (c k)) X)
-        (Function.update S.R j (iteratedPderiv3 (pointPairs.map Sum.inr) K) i) : MvPolynomial σ F)) t
+        (Function.update S.R j (iteratedPderiv3 (derivativeDirections.map Sum.inr) K) i) : MvPolynomial σ F)) t
       rw [e]
-      exact regular_system_erase_of_pderiv_ne_zero hHeightBound57.2 hj hT' h0 h1
+      exact regular_system_erase_of_pderiv_ne_zero hFieldInequalityAt.2 hj hT' h0 h1
 
 private theorem reduce_state_of_small_relation {σ F : Type} [Fintype σ] [Field F] [NumberField F]
     (S : SumProductState σ) (c : S.γ → F) (t : σ → F) {g b : ℕ}
     (hb : (g + 1) ^ g + g + 1 + (g + 1) * (g + 1) ≤ b) (hσ : Fintype.card σ ≤ g)
-    (hS : S.Size2 g) (hHeightBound57 : S.FieldInequalityAt c t) {r : ℝ} (hr : HasBoundedRelation g r fun i : S.T => t i) :
+    (hS : S.Size2 g) (hFieldInequalityAt : S.FieldInequalityAt c t) {r : ℝ} (hr : HasBoundedRelation g r fun i : S.T => t i) :
     ∃ (S' : SumProductState σ) (c' : S'.γ → F), S'.Size2 b ∧ S'.FieldInequalityAt c' t ∧
       (∀ j', (∃ j, c' j' = c j) ∨ ht (c' j') ≤ r) ∧ S'.T.card < S.T.card := by
   classical
-  obtain ⟨H, hHNeZero11, hHDeg, hHVars, hHSpec20⟩ := hr
+  obtain ⟨H, hHNeZero11, hHDeg, hHCoeffHeightBound, hHSpec20⟩ := hr
   have hT : Fintype.card S.T ≤ g := (Fintype.card_coe S.T ▸ Finset.card_le_univ S.T).trans hσ
   have hcard : H.support.card ≤ (g + 1) ^ g :=
     (card_support_le_of_totalDegree_le2 hHDeg).trans (Nat.pow_le_pow_right (by omega) hT)
@@ -187,25 +191,25 @@ private theorem reduce_state_of_small_relation {σ F : Type} [Fintype σ] [Field
     pderiv_rename_eq_zero_of_not_mem_range7 (f := (Subtype.val : S.T → σ)) (k := l)
       (fun s h => hl (h ▸ s.2)) H
   obtain ⟨ℓ, a, ha, hℓ⟩ := exists_nonzero_constant_derivative hμ0
-  have hValEq14 : aeval t (iteratedPderiv3 ℓ (rename Subtype.val H)) ≠ 0 := by
+  have hValNeZero : aeval t (iteratedPderiv3 ℓ (rename Subtype.val H)) ≠ 0 := by
     rw [hℓ, aeval_C]
     exact ha
-  obtain ⟨pointPairs, j, hj, hT', h0, h1⟩ := exists_glb_finite_approx hAction9 hEvalZero72 hValEq14
+  obtain ⟨derivativeDirections, j, hj, hT', h0, h1⟩ := exists_glb_finite_approx hAction9 hEvalZero72 hValNeZero
   rw [← hPc, ← aeval_right_directional_derivative] at hT' h0 h1
-  have hSizePos2 : iteratedPderiv3 (pointPairs.map Sum.inr) P ≠ 0 := by
+  have hIteratedPderivNeZero : iteratedPderiv3 (derivativeDirections.map Sum.inr) P ≠ 0 := by
     intro h
     rw [h, map_zero, map_zero, map_zero] at h1
     exact h1 rfl
-  have hRb : Bounded2 b (iteratedPderiv3 (pointPairs.map Sum.inr) P) := bounded_mono109 (by
-    have := Nat.mul_le_mul_left (g + 1) ((length_le_degree_of_derivative_ne_zero hSizePos2).trans hPdeg)
+  have hRb : Bounded2 b (iteratedPderiv3 (derivativeDirections.map Sum.inr) P) := bounded_mono109 (by
+    have := Nat.mul_le_mul_left (g + 1) ((length_le_degree_of_derivative_ne_zero hIteratedPderivNeZero).trans hPdeg)
     omega) (bounded_directional_derivative hPb hPdeg _)
   have hMapInj : Function.Injective (Sum.map (Sum.inl : S.γ → S.γ ⊕ H.support) (id : σ → σ)) :=
     Sum.map_injective.2 ⟨Sum.inl_injective, Function.injective_id⟩
   refine ⟨⟨S.γ ⊕ H.support, S.U.disjSum Finset.univ,
       Sum.elim (fun k => rename Sum.inl (S.H k)) fun _ => 0, S.T.erase j,
       Function.update (fun i => rename (Sum.map Sum.inl id) (S.R i)) j
-        (iteratedPderiv3 (pointPairs.map Sum.inr) P)⟩, c', ⟨?_, ?_, fun i => ?_⟩,
-    ⟨regular_system_extend_free_variables hHeightBound57.1 _, ?_⟩, ?_, Finset.card_erase_lt_of_mem hj⟩
+        (iteratedPderiv3 (derivativeDirections.map Sum.inr) P)⟩, c', ⟨?_, ?_, fun i => ?_⟩,
+    ⟨regular_system_extend_free_variables hFieldInequalityAt.1 _, ?_⟩, ?_, Finset.card_erase_lt_of_mem hj⟩
   · change Fintype.card (S.γ ⊕ H.support) ≤ b
     rw [Fintype.card_sum, Fintype.card_coe]
     have := hS.1
@@ -219,31 +223,31 @@ private theorem reduce_state_of_small_relation {σ F : Type} [Fintype σ] [Field
     · simpa [Function.update_of_ne hi] using
         (bounded_rename_iff_of_injective hMapInj).2 (bounded_mono109 (by omega) (hS.2.2 i))
   · have e : (fun i => (aeval (Sum.elim (fun k => C (c' k)) X) (Function.update
-          (fun i => rename (Sum.map Sum.inl id) (S.R i)) j (iteratedPderiv3 (pointPairs.map Sum.inr) P) i) :
+          (fun i => rename (Sum.map Sum.inl id) (S.R i)) j (iteratedPderiv3 (derivativeDirections.map Sum.inr) P) i) :
             MvPolynomial σ F)) =
         Function.update (fun i => aeval (Sum.elim (fun k => C (c k)) X) (S.R i)) j
-          (aeval (Sum.elim (fun k => C (c' k)) X) (iteratedPderiv3 (pointPairs.map Sum.inr) P)) := by
+          (aeval (Sum.elim (fun k => C (c' k)) X) (iteratedPderiv3 (derivativeDirections.map Sum.inr) P)) := by
       funext i
       by_cases hi : i = j
       · rw [hi, Function.update_self, Function.update_self]
       · rw [Function.update_of_ne hi, Function.update_of_ne hi, aeval_rename, Sum.elim_comp_map]
         rfl
     change IsRegularSystemAt (S.T.erase j) (fun i => (aeval (Sum.elim (fun k => C (c' k)) X) (Function.update
-      (fun i => rename (Sum.map Sum.inl id) (S.R i)) j (iteratedPderiv3 (pointPairs.map Sum.inr) P) i) :
+      (fun i => rename (Sum.map Sum.inl id) (S.R i)) j (iteratedPderiv3 (derivativeDirections.map Sum.inr) P) i) :
         MvPolynomial σ F)) t
     rw [e]
-    exact regular_system_erase_of_pderiv_ne_zero hHeightBound57.2 hj hT' h0 h1
+    exact regular_system_erase_of_pderiv_ne_zero hFieldInequalityAt.2 hj hT' h0 h1
   · rintro (k | m)
     · exact Or.inl ⟨k, rfl⟩
-    · exact Or.inr (hHVars m)
+    · exact Or.inr (hHCoeffHeightBound m)
 
 theorem state_reduction_of_lift : StateReductionOfLift := by
-  intro G G' hG g σ F _ _ _ S c t hσ hS hHeightBound57
+  intro G G' hG g σ F _ _ _ S c t hσ hS hFieldInequalityAt
   have hb := three_mul_pow_le_lift hG g
   have h1 : (g + 2) ^ 2 ≤ (g + 2) ^ (g + 2) := Nat.pow_le_pow_right (by omega) (by omega)
   have h2 : (g + 1) ^ g ≤ (g + 2) ^ (g + 2) :=
     (Nat.pow_le_pow_left (by omega) g).trans (Nat.pow_le_pow_right (by omega) (by omega))
-  exact ⟨fun hE => reduce_state_of_exceptional S c t (by nlinarith) hS hHeightBound57 hE,
-    fun r hr => reduce_state_of_small_relation S c t (by nlinarith) hσ hS hHeightBound57 hr⟩
+  exact ⟨fun hE => reduce_state_of_exceptional S c t (by nlinarith) hS hFieldInequalityAt hE,
+    fun r hr => reduce_state_of_small_relation S c t (by nlinarith) hσ hS hFieldInequalityAt hr⟩
 
 end ArithmeticCore.V.Vojta

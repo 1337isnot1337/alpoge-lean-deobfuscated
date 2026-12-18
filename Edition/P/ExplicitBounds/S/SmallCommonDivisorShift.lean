@@ -1,6 +1,8 @@
 /- Reading edition
-Shows for a smooth form of degree N ≥ 4 there is a shift j ≤ 2N³ for which common divisors
-of two companion polynomials attached to the pushforward have small total degree.
+Shows for a smooth form of degree N ≥ 4 there is a shift j ≤ 2N³, chosen from a
+nonvanishing direction at the branch points, for which any common divisor of the two companion
+polynomials attached to the pushforward has total degree zero. The stated degree bound
+follows from that vanishing.
 -/
 
 import P.ExplicitBounds.P.PlaneCurveChartDefinitions
@@ -31,7 +33,7 @@ theorem exists_shift_common_divisor_small [CharZero F] {N : ℕ} (hN : 4 ≤ N) 
   set G' := normalizedShear G u v
   have hF : WeightedMonicForm 1 N G' := masked_pushforward_coord_dual hS.1 hc
   have hΔ : normInAdjoinRoot G' (derivative G') ≠ 0 := discriminant_ne_zero3 hF.monic (masked_pushforward_abs_irreducible hS hc)
-  obtain ⟨j, hj, hJProp⟩ := exists_nonvanishing_direction_at_branch_points hF hΔ (fun x y z hp =>
+  obtain ⟨j, hj, hNonvanishingDirection⟩ := exists_nonvanishing_direction_at_branch_points hF hΔ (fun x y z hp =>
       partials_not_all_zero_of_smooth hS hc hp)
   refine ⟨j, hj, fun h h1 h2 => ?_⟩
   have hHomog : (normInAdjoinRoot G' (derivative G')).IsHomogeneous (N * (1 * (N - 1))) :=
@@ -43,7 +45,7 @@ theorem exists_shift_common_divisor_small [CharZero F] {N : ℕ} (hN : 4 ≤ N) 
     obtain ⟨y, hy1, hy2⟩ :=
       (eval_resultant_eq_zero_iff (hF.monic.map (MvPolynomial.map (algebraMap F (AlgebraicClosure F)))) _
           x z).1 hΦ
-    exact hJProp x y z hxz hx hy1 hy2
+    exact hNonvanishingDirection x y z hxz hx hy1 hy2
   rw [h0]
   obtain ⟨k, rfl⟩ : ∃ k, N = k + 4 := ⟨N - 4, by omega⟩
   rw [one_mul, show k + 4 - 1 = k + 3 by omega]

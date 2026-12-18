@@ -1,6 +1,9 @@
 /- Reading edition
 Shows that polynomial evaluation commutes with specialization and derives small height
-relations, growth estimates and bounds for rational expressions.
+relations, growth estimates and bounds for rational expressions. The name
+`hIndexWeightEq` carries two meanings, and both are inequalities, not equalities. The
+name `mul_one_sub_pow_le_of_le` asserts a subtraction and a power that do not occur in
+its statement.
 -/
 
 import P.ExplicitBounds.R.RelativeHeightSpecializationStatements
@@ -373,7 +376,7 @@ theorem height_nonneg3 [NumberField F] (y : F) : 0 ≤ ht y :=
 theorem quot_of_size_of_bounded_univariate_eval {γ ι : Type} {s N : ℕ} (c : γ → F) (x : ι → F) (e : Fin s ↪ ι)
     (θ : MvPolynomial (γ ⊕ ι) ℤ) (el : Polynomial (MvPolynomial (γ ⊕ Fin s) ℤ))
     (dl : MvPolynomial (γ ⊕ Fin s) ℤ)
-    (hθ : Bounded2 N θ) (hCoeffBound18 : UnivariateCoefficientBound N el) (hdl : Bounded2 N dl) {v : F}
+    (hθ : Bounded2 N θ) (hCoeffBound : UnivariateCoefficientBound N el) (hdl : Bounded2 N dl) {v : F}
     (hD : evalParamsAndVars c (x ∘ e) dl ≠ 0)
     (hWitness : evalParamsAndVars c (x ∘ e) dl * v = evalAtRoot c (x ∘ e) (evalParamsAndVars c x θ) el)
              :
@@ -386,7 +389,7 @@ theorem quot_of_size_of_bounded_univariate_eval {γ ι : Type} {s N : ℕ} (c : 
   have hcomp : (aeval (Sum.elim c x)).toRingHom.comp (rename (Sum.map id e)).toRingHom =
       evalParamsAndVars c (x ∘ e) :=
     RingHom.ext fun P => by simpa using hEvalRename P
-  have hIndexWeightEq := hCoeffBound18.1
+  have hIndexWeightEq := hCoeffBound.1
   refine ⟨el.eval₂ (rename (Sum.map id e)).toRingHom θ, rename (Sum.map id e) dl, ?_, ?_, ?_, ?_⟩
   · rw [Polynomial.eval₂_eq_sum_range]
     refine DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 ?_
@@ -394,7 +397,7 @@ theorem quot_of_size_of_bounded_univariate_eval {γ ι : Type} {s N : ℕ} (c : 
         _ _ fun i hi =>
       DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (?_ : N + i * N ≤ N + N * N)
           (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_rename
-              (hCoeffBound18.2 i) _) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow hθ i)))
+              (hCoeffBound.2 i) _) (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_pow hθ i)))
     · rw [Finset.card_range]
       nlinarith
     · have := Finset.mem_range.1 hi

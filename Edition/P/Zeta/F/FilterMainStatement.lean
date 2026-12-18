@@ -1,6 +1,14 @@
 /- Reading edition
-Defines the main quantitative filter proposition asserting a graded-family domination
-bound with error C r² √(ε κ) under harmonic balance, scale, and approximant hypotheses.
+Defines `FilterStatement` and proves nothing. It states that some natural
+constants `C` and `c` work for every setup, scaling, and grid point satisfying
+the scale, size, and admissibility hypotheses, and for the stated ranges of
+`ε`, `Θ`, `r`, and `κ`. The conclusion gives a nonempty index set with an
+injective grid lift and a coordinate bound. For each stated radius it gives a
+controlled approximation of the simplex family by a reweighted truncated family.
+Under the further modulus, vanishing weight, and cell approximation hypotheses,
+it gives the `Le` bound with error `C * r ^ 2 * √(ε * κ)`.
+Names left unchanged: `simplexFamily` and `truncatedSimplexFamily` are imported
+names, and this file states no simplex condition for them.
 -/
 
 module

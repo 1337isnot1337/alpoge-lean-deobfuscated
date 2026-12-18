@@ -1,7 +1,8 @@
 /- Reading edition
-Defines effective normal-form bounds for non-exceptional multiplicity-six dominant parts
-and combines sign-threshold and window hypotheses to prove an effective negativity
-theorem.
+Defines effective normal-form bounds for multiplicity-six dominant parts that are not
+critical, stable or oscillating. The negativity theorem assumes those computable bounds
+together with a sign-threshold hypothesis and a window hypothesis for the oscillating
+case. The name hOscThresholdComp misleads: it is a computability proof, not an inequality.
 -/
 
 import P.Roth.C.ClassificationProofPlanStatements
@@ -83,18 +84,18 @@ theorem mult_six_negative_witness_computable (hThreshold6 : ComputableSignAgreem
     exact hComputableCombine (Primrec.nat_add.to_comp.comp (hComputableCombine hN (two hOscThresholdComp)) (two hW))
       (computable_mult_six_neg_bound (hComputableCombine hN (two hThresholdAux)) (succ (two ha)) (two hb) (two hc)
         (succ (two hg)) (succ (two hκ)))
-  · intro N k H a' u hu r hr s β Q hf hD hStabilityInput hstab
+  · intro N k H a' u hu r hr s β Q hf hD hNotCritical7 hstab
     by_cases hCond22 : IsOscillatingClass2 β Q
     · obtain ⟨m, hm1, hmLe16, hneg⟩ := hL k H a' u hu r hr s β Q hf hCond22
         (max N (hLinear k H)) (le_max_right _ _)
       exact ⟨m, le_trans (le_max_left _ _) hm1, le_trans hmLe16.le (le_max_left _ _), hneg⟩
     obtain ⟨hs, hρ⟩ := pos_card_and_radius_of_mult_six hf.2.1 hD
-    obtain ⟨l, z, A, B, C, g₀, hl, hz, hA, hAStep, hBb, hC, hLamBound, hLogNonneg, hCases, hV⟩ :=
-      hP k H a' u hu r hr s β Q hf hD hStabilityInput hstab hCond22
+    obtain ⟨l, z, A, B, C, g₀, hl, hz, hA, hAStep, hBb, hC, hLamBound, hLamZSepBound, hCases, hV⟩ :=
+      hP k H a' u hu r hr s β Q hf hD hNotCritical7 hstab hCond22
     have hCastSucc : ∀ n : ℕ, ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := fun n => by push_cast; ring
     obtain ⟨m, hm1, hmLe16, hneg⟩ := exists_negative_critical_index (a := a k H + 1) (g := g k H + 1)
       (κ := κ k H + 1) hl hz (Nat.succ_pos _) (by rw [hCastSucc]; exact hA) hAStep hBb hC (by omega)
-      (by rw [hCastSucc]; exact hLamBound) (by rw [hCastSucc]; exact hLogNonneg)
+      (by rw [hCastSucc]; exact hLamBound) (by rw [hCastSucc]; exact hLamZSepBound)
       (hCases.imp (fun h => ⟨Nat.succ_pos _, by rw [hCastSucc]; exact h⟩) id) (max N (threshold k H))
     refine ⟨m, le_trans (le_max_left _ _) hm1, le_trans hmLe16 (le_max_right _ _), ?_⟩
     have hDiagonalNeg : realDominantPart β Q m m < 0 := by

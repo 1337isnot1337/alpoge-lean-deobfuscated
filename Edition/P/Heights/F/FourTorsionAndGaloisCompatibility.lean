@@ -2,6 +2,7 @@
 Shows that Galois elements fixing four-torsion respect suitable kernel-preserving maps and
 establishes projective compatibility of level-four theta coordinates under lattice
 translations.
+Warning: `perm_apply_eq_of_fixes_torsion` involves no permutation; it says a kernel-preserving endomorphism commutes with the Galois action. `preserves_pairing_of_additivity` proves Galois-compatible homogeneous coordinates, with no pairing. `remaining_condition` says level-four theta coordinates at lattice translates are proportional.
 -/
 
 import P.Heights.C.CanonicalHeightReductionStatements

@@ -154,17 +154,17 @@ theorem exists_weight_preserving_scaled_witt (hS : WittChartReduction.filtration
       (Eq.trans ?_ (WittVector.coeff_truncate _ ⟨_, v.2⟩))
   rw [CoordinateFamily.map, map_mul, map_intCast, map_mul, map_mul, e]
 
-section TruncatedWitt
+section AdaptedRescaling
 variable {σ L : Type} [Fintype σ] [DecidableEq σ] [Field L] {s s' r r' : ℕ}
 
 omit [DecidableEq σ] in
 theorem eq_zero_of_jacobian_unit {γ : Type} {c : γ → L} {x w : σ ⊕ Fin r → L}
     {ρ : Fin r → MvPolynomial (γ ⊕ σ ⊕ Fin r) ℤ}
-    (hIndexJ : IsUnit (eval x (dependentJacobianDet
+    (hJacobianUnit : IsUnit (eval x (dependentJacobianDet
              fun i => DifferentialSpecialization.RationalExtensions.subst c (ρ i)))) (h₀ : ∀ i, w (.inl i) = 0)
     (h : ∀ i, ∑ l, evalParamsAndVars c x (pderiv (.inr l) (ρ i)) * w l = 0) : w = 0 := by
   have := Matrix.eq_zero_of_mulVec_eq_zero
-      ((eval2_subst_dependent_jacobian_det (RingHom.id L) c x ρ).symm.trans_ne hIndexJ.ne_zero)
+      ((eval2_subst_dependent_jacobian_det (RingHom.id L) c x ρ).symm.trans_ne hJacobianUnit.ne_zero)
     (v := fun j => w (.inr j))
     (funext fun i => by simpa [Fintype.sum_sum_type, h₀, Matrix.mulVec, dotProduct] using h i)
   exact funext fun l => l.rec h₀ (congrFun this)
@@ -268,6 +268,6 @@ theorem adapted_basis_of_rescaling (κ : GaussianRayAgreement σ s s' r) (z : Co
         Finset.sum_mul, Finset.mul_sum, mul_assoc]
       rw [Finset.sum_comm, Finset.sum_comm (γ := Fin s)]
       rcases l with l | l <;> simp
-end TruncatedWitt
+end AdaptedRescaling
 
 end ArithBounds.ProjectiveEstimates.LevelBounds

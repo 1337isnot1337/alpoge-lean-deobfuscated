@@ -1,6 +1,9 @@
 /- Reading edition
-Derives formulas for the first two Witt coordinates of a weighted homogeneous polynomial
-and identifies the partial derivatives of the homogeneous correction term.
+For a prime p and a field of characteristic p, a weighted homogeneous polynomial
+over Witt vectors has first two evaluated coordinates given by the reduced
+polynomial and its partial derivatives plus a correction term. The correction term
+is weighted homogeneous of degree p times the original degree, and its partial
+derivatives are identified.
 -/
 
 import P.ExplicitBounds.S.SecondWittCoordinateFormulas
@@ -52,19 +55,19 @@ variable [CharP K p]
 private theorem hasWittCoordinateExpansion.add {e : ℕ} {g h : MvPolynomial (Fin 3) (WittVector p K)}
     (hg : hasWittCoordinateExpansion p K a e g) (hh : hasWittCoordinateExpansion p K a e h) :
     hasWittCoordinateExpansion p K a e (g + h) := by
-  obtain ⟨hg0, C1, hgCoeff, hg1, hg2, hg3⟩ := hg
-  obtain ⟨hhBase, cRight, hhCoeff, hhFirst, hhSecond, hhThird⟩ := hh
-  refine ⟨by rw [map_add]; exact hg0.add hhBase,
-    C1 + cRight + eval₂Hom (Int.castRingHom _) ![map wittReduction g, map wittReduction h]
+  obtain ⟨hg0, C1, hC1Homogeneous, hg1, hg2, hg3⟩ := hg
+  obtain ⟨hhReductionHomogeneous, C2, hCRightHomogeneous, hhCoeffZero, hhCoeffOne, hhPderiv⟩ := hh
+  refine ⟨by rw [map_add]; exact hg0.add hhReductionHomogeneous,
+    C1 + C2 + eval₂Hom (Int.castRingHom _) ![map wittReduction g, map wittReduction h]
       (wittAddCarry p), ?_, ?_, ?_, fun j => ?_⟩
-  · exact (hgCoeff.add hhCoeff).add
-      (is_weighted_homogeneous_eval_binary (witt_add_carry_is_homogeneous p) hg0 hhBase)
-  · rw [eval₂_add, WittVector.add_coeff_zero, hg1, hhFirst, map_add, map_add]
-  · rw [eval₂_add, witt_add_coeff_one, hg1, hhFirst, hg2, hhSecond, map_add (map wittReduction),
+  · exact (hC1Homogeneous.add hCRightHomogeneous).add
+      (is_weighted_homogeneous_eval_binary (witt_add_carry_is_homogeneous p) hg0 hhReductionHomogeneous)
+  · rw [eval₂_add, WittVector.add_coeff_zero, hg1, hhCoeffZero, map_add, map_add]
+  · rw [eval₂_add, witt_add_coeff_one, hg1, hhCoeffZero, hg2, hhCoeffOne, map_add (map wittReduction),
       ← lift_eval_int_binary]
     simp only [map_add, add_pow_char, add_mul, Finset.sum_add_distrib]
     ring
-  · rw [map_add (map wittReduction), map_add, map_add, hg3, hhThird, pderiv_bivariate_comp_chain_rule,
+  · rw [map_add (map wittReduction), map_add, map_add, hg3, hhPderiv, pderiv_bivariate_comp_chain_rule,
       pderiv_zero_wittCarry, pderiv_one_witt_add_carry]
     simp only [map_sub, map_pow, map_add, coe_eval₂Hom, eval₂_X, Matrix.cons_val_zero,
       Matrix.cons_val_one, add_pow_char]
@@ -73,17 +76,17 @@ private theorem hasWittCoordinateExpansion.add {e : ℕ} {g h : MvPolynomial (Fi
 private theorem hasWittCoordinateExpansion.mul {e₁ e₂ : ℕ} {g h : MvPolynomial (Fin 3) (WittVector p K)}
     (hg : hasWittCoordinateExpansion p K a e₁ g) (hh : hasWittCoordinateExpansion p K a e₂ h) :
     hasWittCoordinateExpansion p K a (e₁ + e₂) (g * h) := by
-  obtain ⟨hg0, C1, hgCoeff, hg1, hg2, hg3⟩ := hg
-  obtain ⟨hhBase, cRight, hhCoeff, hhFirst, hhSecond, hhThird⟩ := hh
-  refine ⟨by rw [map_mul]; exact hg0.mul hhBase,
-    map wittReduction g ^ p * cRight + map wittReduction h ^ p * C1, ?_, ?_, ?_, fun j => ?_⟩
-  · have hGPowMul := (hg0.pow p).mul hhCoeff
-    have hDeltaPowMul := (hhBase.pow p).mul hgCoeff
-    rw [smul_eq_mul, ← mul_add] at hGPowMul
-    rw [smul_eq_mul, ← mul_add, add_comm e₂] at hDeltaPowMul
-    exact hGPowMul.add hDeltaPowMul
-  · rw [eval₂_mul, WittVector.mul_coeff_zero, hg1, hhFirst, map_mul, map_mul]
-  · rw [eval₂_mul, witt_mul_coeff_one_of_char_p, hg1, hhFirst, hg2, hhSecond]
+  obtain ⟨hg0, C1, hC1Homogeneous, hg1, hg2, hg3⟩ := hg
+  obtain ⟨hhReductionHomogeneous, C2, hCRightHomogeneous, hhCoeffZero, hhCoeffOne, hhPderiv⟩ := hh
+  refine ⟨by rw [map_mul]; exact hg0.mul hhReductionHomogeneous,
+    map wittReduction g ^ p * C2 + map wittReduction h ^ p * C1, ?_, ?_, ?_, fun j => ?_⟩
+  · have hGPowC2Homogeneous := (hg0.pow p).mul hCRightHomogeneous
+    have hHPowC1Homogeneous := (hhReductionHomogeneous.pow p).mul hC1Homogeneous
+    rw [smul_eq_mul, ← mul_add] at hGPowC2Homogeneous
+    rw [smul_eq_mul, ← mul_add, add_comm e₂] at hHPowC1Homogeneous
+    exact hGPowC2Homogeneous.add hHPowC1Homogeneous
+  · rw [eval₂_mul, WittVector.mul_coeff_zero, hg1, hhCoeffZero, map_mul, map_mul]
+  · rw [eval₂_mul, witt_mul_coeff_one_of_char_p, hg1, hhCoeffZero, hg2, hhCoeffOne]
     simp only [map_mul, map_add, map_pow, Derivation.leibniz, smul_eq_mul, add_pow_char, mul_pow,
       Fin.sum_univ_three]
     ring
@@ -92,7 +95,7 @@ private theorem hasWittCoordinateExpansion.mul {e₁ e₂ : ℕ} {g h : MvPolyno
     have hPowSplit (x : MvPolynomial (Fin 3) K) : x ^ p = x ^ (p - 1) * x := by
       rw [← pow_succ, Nat.sub_add_cancel hp.out.one_le]
     rw [map_mul (map wittReduction)]
-    simp only [map_add, Derivation.leibniz, smul_eq_mul, hz, hg3, hhThird, mul_zero, add_zero,
+    simp only [map_add, Derivation.leibniz, smul_eq_mul, hz, hg3, hhPderiv, mul_zero, add_zero,
       add_pow_char]
     simp only [hPowSplit]
     ring

@@ -1,7 +1,13 @@
 /- Reading edition
-Proves product formula lower bounds for nonzero algebraic integers at places, house bounds
-for matrix entries, and growth bounds when inverting invertible integral matrices at an
-infinite place.
+Proves finite product bounds for nonnegative functions bounded by one, and
+place bounds for nonzero algebraic integers from the product formula. A finite
+place is at most one and an infinite place is at most the house, with lower
+bounds for a single place from a uniform bound at the infinite places. Bounds
+matrix entries by the house and shows a row value on an integral vector is an
+algebraic integer. For an integral matrix with nonzero determinant, bounds a
+coordinate and then any other row value at an infinite place from a bound on
+the rows, through the adjugate identity. The growth factor is at least one,
+and its powers are bounded by an exponential.
 -/
 
 import P.Roth.N.NormalHeightAndExponentRescalingPart2

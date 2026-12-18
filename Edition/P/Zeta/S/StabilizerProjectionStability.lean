@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds the squared distance between a stabilizer-fixed point and a target by 20ε(m+‖t‖+1),
-given that the projection is near the target and a norm comparison holds.
+`fixed_point_sq_dist_le` bounds `dist ρ t ^ 2` by `20 * ε * (m + norm2 t + 1)`. It assumes
+`Invariant2 Z ρ`. It assumes `dist (stabilizerProj Z x) t ≤ ε`. It assumes `dist x ρ ≤ m + 4 * ε`.
+It assumes `norm2 t ^ 2 + m ^ 2 - 2 * ε * m ≤ norm2 x ^ 2`. It also assumes `0 ≤ ε`, `ε ≤ 1 / 2`,
+and `0 ≤ m`.
 -/
 
 module

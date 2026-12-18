@@ -1,7 +1,9 @@
 /- Reading edition
 Shows binomial coefficients below a prime are coprime to its powers, defines a shift
-equivalence of index ranges, and proves coordinate slicing preserves nondegeneracy and the
-saturated evaluation is equivariant.
+equivalence of index ranges, and proves coordinate slicing preserves uniformity and the
+saturated evaluation is equivariant. The name nondegenerate_restrictCoordSlice states
+nondegeneracy. The statement preserves Uniform2. The imported name hkLe4 is the saturated
+evaluation function, not a bound.
 -/
 
 module
@@ -60,11 +62,11 @@ theorem nondegenerate_restrictCoordSlice {P : Nat.Primes} {n m k : ℕ} (hP : m 
   have hl : (l : ℕ) + k ≤ m + k := by have := l.isLt; omega
   simp [restrictCoordSlice, IsSaturated2.sub2, hl, e, u, finAddEquivTail, Equiv.uniqueProd]
 
-theorem saturatedEval_eqv {w : ZeroEstimates.Setup2} (n : ℕ) (ϖ : ℝ≥0) {r m k : ℕ} (hMKLe : m + k = r) (g : ExtendedGridPoint) {f : ℕ → ℕ}
-    (hFLe6 : ∀ i, f i ≤ n) (P : Nat.Primes) (hP : r < (P : ℕ)) :
+theorem saturatedEval_eqv {w : ZeroEstimates.Setup2} (n : ℕ) (ϖ : ℝ≥0) {r m k : ℕ} (hMKEq : m + k = r) (g : ExtendedGridPoint) {f : ℕ → ℕ}
+    (hFLe : ∀ i, f i ≤ n) (P : Nat.Primes) (hP : r < (P : ℕ)) :
     Eqv (fun E : SampleDomain → Unit × Fin (r + 1) → ZMod ((P : ℕ) ^ n) => hkLe4 (w := w) n ϖ m k g f P (restrictCoordSlice k m E)) := by
-  subst hMKLe
+  subst hMKEq
   intro γ E hE
-  exact ConeApproximationAssembly.eqv_saturatedPrimeEval (w := w) n ϖ m k g hFLe6 P γ (restrictCoordSlice k m E) (nondegenerate_restrictCoordSlice hP hE)
+  exact ConeApproximationAssembly.eqv_saturatedPrimeEval (w := w) n ϖ m k g hFLe P γ (restrictCoordSlice k m E) (nondegenerate_restrictCoordSlice hP hE)
 
 end ZetaTheory.Full2.CoordinateSlicing

@@ -2,6 +2,9 @@
 Defines model-point, approximate-fixed-point and clearing statements, proves nonnegativity
 of p-power perturbation weights, and constructs Hensel lifts of simple roots over Witt
 vectors via iterated Verschiebung–Teichmüller corrections.
+Warning: `ultrafilterProd` is the sequence of Hensel iterates. No ultrafilter and no
+product occur. `henselStep` returns one corrected approximation. It
+is not an existence statement and no power series occurs.
 -/
 
 import P.Vojta.A.AuxiliaryTowerHeightBounds
@@ -385,10 +388,10 @@ theorem hensel_iterate_spec [CharP A p] (g : Polynomial (WittVector p A)) {n : �
 theorem hensel_iterate_congruent [CharP A p] (g : Polynomial (WittVector p A)) {n : ℕ} (hn : 0 < n)
     {θ : WittVector p A}
     (h0 : WittCoeffAgreement2 n (g.eval θ) 0) (hu : IsUnit (((Polynomial.derivative g).eval θ).coeff 0)) {k l : ℕ}
-    (hkLe30 : k ≤ l) : WittCoeffAgreement2 (n + k) (ultrafilterProd g n θ l) (ultrafilterProd g n θ k) := by
-  induction l, hkLe30 using Nat.le_induction with
+    (hkLe : k ≤ l) : WittCoeffAgreement2 (n + k) (ultrafilterProd g n θ l) (ultrafilterProd g n θ k) := by
+  induction l, hkLe using Nat.le_induction with
   | base => exact fun _ _ => rfl
-  | succ l hkLe30 ih =>
+  | succ l hkLe ih =>
     have s := (henselStep_spec g (j := n + l) (by omega) (hensel_iterate_spec g hn h0 hu l).1
       ((hensel_iterate_spec g hn h0 hu l).2.2 ▸ hu)).2
     exact fun i hi => (s i (by omega)).trans (ih i hi)
@@ -420,8 +423,8 @@ open ArithmeticCore.UniformSelection.WittPolynomialInputs (WittCoordinatePolynom
 
 theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
   intro hHomogenize p _ K ζ _ _ _ n k R hn hR
-  obtain ⟨R', hRPrime, -, hRelBound⟩ := (hHomogenize p K n).2.2.2.2 k R hn hR
-  refine ⟨R', hRPrime, ?_⟩
+  obtain ⟨R', hRExactWeight, -, hRelBound⟩ := (hHomogenize p K n).2.2.2.2 k R hn hR
+  refine ⟨R', hRExactWeight, ?_⟩
   let u : CoordinateFamily p (Option ζ) (WittCoordinatePolynomial K n (Option ζ)) := wittVariables p (fun _ : Option ζ => n) K
   let Y : CoordinateFamily p ζ (WittCoordinatePolynomial K n (Option ζ)) := fun w => u (some w)
   let x' : CoordinateFamily p (Option ζ) (WittCoordinatePolynomial K n (Option ζ)) := fun o => o.elim 1 Y * u none

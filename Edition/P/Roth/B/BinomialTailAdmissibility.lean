@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds the binomial upper tail on [0, 1/2] by (4s(1−s))ⁿ and deduces that simple
-admissible exponents satisfy the binomial admissibility condition.
+Bounds the binomial upper tail on [0, 1/2] by (4s(1−s))ⁿ. It deduces that the
+Chernoff admissibility condition, which includes 2 ≤ κ, implies the binomial
+admissibility condition.
 -/
 
 module

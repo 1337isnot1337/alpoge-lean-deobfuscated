@@ -1,7 +1,9 @@
 /- Reading edition
-Proves existence of admissible integer parameters N, eq, and eq1 and auxiliary bounds
+Proves existence of admissible integer parameters N, eq, and eq₁ and auxiliary bounds
 satisfying the exponential and logarithmic inequalities required by the base quantitative
-estimate.
+estimate. It also produces the scale Θ, the step counts, the radius bound, and the
+wide-scale approximation bounds. Warning: eq and eq₁ are dyadic exponents, not
+equations.
 -/
 
 module
@@ -30,21 +32,21 @@ theorem choice : ∀ epsilon3 : ℝ, 0 < epsilon3 → ∀ constA : ℝ, ∃ C lo
     ∃ N eq eq₁ : ℕ, 1 ≤ N ∧ (N : ℝ) ≤ x ^ a' ∧ eq₁ ≤ eq ∧
       (constA + 2 * epsilon3) * n * Real.log n ≤ eq₁ * Real.log 2 ∧ (eq : ℝ) * Real.log 2 ≤ C * n * Real.log n ∧
     ∀ (sc : InfiniteDepthScaling) (h : ℝ), ProfileFamilyConstruction.ProfileScaleHypotheses ce c B x sc h → n ≤ sc.n → sc.n ≤ 2000 * n →
-    ∃ (Θ : ℝ) (kl logTwoSteps tetrahedralNumber R W : ℕ),
-      WideScaleApproximationBounds ce C₁ c₀ B x sc h η ((n : ℝ) ^ (-epsilon3)) Θ n ⌈((n : ℝ) ^ (-epsilon3))⁻¹ ^ 2⌉₊ kl logTwoSteps tetrahedralNumber R ∧
-      x ≤ Θ ∧ (R : ℝ) ≤ twoFifths h * Θ ^ (C₁ + 1) ∧ Real.log tetrahedralNumber ≤ logBoundCoeff * n * Real.log n ∧
+    ∃ (Θ : ℝ) (kl logTwoSteps powTwoBound R W : ℕ),
+      WideScaleApproximationBounds ce C₁ c₀ B x sc h η ((n : ℝ) ^ (-epsilon3)) Θ n ⌈((n : ℝ) ^ (-epsilon3))⁻¹ ^ 2⌉₊ kl logTwoSteps powTwoBound R ∧
+      x ≤ Θ ∧ (R : ℝ) ≤ twoFifths h * Θ ^ (C₁ + 1) ∧ Real.log powTwoBound ≤ logBoundCoeff * n * Real.log n ∧
       ((C₁ : ℝ) / (n : ℝ) ^ (-epsilon3)) ^ n * sc.T ^ c₀ ≤ ((2 ^ eq₁ : ℕ) : ℝ) ∧
       ((2 ^ eq₁ : ℕ) : ℝ) * sc.T ^ 10 ≤ ((2 ^ eq : ℕ) : ℝ) ∧
       ((2 ^ eq : ℕ) : ℝ) * sc.T ^ 10 ≤ W ∧
-      (W : ℝ) * (C₁ : ℝ) ^ n * ((⌈((n : ℝ) ^ (-epsilon3))⁻¹ ^ 2⌉₊ : ℝ) * n) ^ C₁ * sc.T ^ c₀ ≤ tetrahedralNumber ∧
-      (tetrahedralNumber : ℝ) * (C₁ : ℝ) ^ n * ((⌈((n : ℝ) ^ (-epsilon3))⁻¹ ^ 2⌉₊ : ℝ) * n) ^ C₁ * (h * sc.T) ^ c₀ ≤
+      (W : ℝ) * (C₁ : ℝ) ^ n * ((⌈((n : ℝ) ^ (-epsilon3))⁻¹ ^ 2⌉₊ : ℝ) * n) ^ C₁ * sc.T ^ c₀ ≤ powTwoBound ∧
+      (powTwoBound : ℝ) * (C₁ : ℝ) ^ n * ((⌈((n : ℝ) ^ (-epsilon3))⁻¹ ^ 2⌉₊ : ℝ) * n) ^ C₁ * (h * sc.T) ^ c₀ ≤
         Real.exp (3 * sc.n * Real.log sc.Y) ∧
       Θ ^ (2 * K) ≤ N ∧ (N : ℝ) ≤ Θ ^ (2 * K + 1) := by
   intro epsilon3 hEpsPos constA
   obtain ⟨A, hA⟩ : ∃ A : ℝ, A = |constA| + 2 * epsilon3 + 4 := ⟨_, rfl⟩
   have hANonneg : 0 ≤ A := by rw [hA]; linarith [abs_nonneg constA]
   refine ⟨A + 3, A + 7, by rw [hA]; linarith [le_abs_self constA], ?_⟩
-  intro ϑ h₀ a hAParam hh₀ C₁ K c₀
+  intro ϑ h₀ a hThetaPos hh₀ C₁ K c₀
   obtain ⟨a₁, ha₁⟩ : ∃ a₁ : ℝ, a₁ = |a| + 2 * epsilon3 + 3 := ⟨_, rfl⟩
   have hThreeLeAOne : 3 ≤ a₁ := by rw [ha₁]; linarith [abs_nonneg a]
   obtain ⟨c, hc⟩ : ∃ c : ℕ, c = (⌈a₁⌉₊ * (2 * K + 1) + 1) * c₀ + ⌈a₁⌉₊ + ⌈A + 8⌉₊ + ⌈epsilon3⌉₊ + 2000 :=
@@ -75,7 +77,7 @@ theorem choice : ∀ epsilon3 : ℝ, 0 < epsilon3 → ∀ constA : ℝ, ∃ C lo
   have hALogTwoLeM : (A + 5) * Real.log 2 ≤ M := by rw [hM]; linarith
   have hTenLeM : 10 ≤ M := by rw [hM]; linarith
   clear hCOneEpsTermNonneg hAbsBDivThetaNonneg hEightAbsLogCOneNonneg hLogTenDivEpsNonneg hAAddFiveLogTwoNonneg hM
-  obtain ⟨x₀, hx₀⟩ := EventualScales.exists_threshold_for_power_log_bounds h₀ ϑ M hh₀ hAParam
+  obtain ⟨x₀, hx₀⟩ := EventualScales.exists_threshold_for_power_log_bounds h₀ ϑ M hh₀ hThetaPos
   refine ⟨x₀, fun x hx η hRpowLeEta hEtaUpper n hn1 hn2 => ?_⟩
   obtain ⟨e1, e2, hXAux, hXEstimate, hXLogBound, hXSqBound⟩ := hx₀ x hx
   have hHundredLeX : (100 : ℝ) ≤ x :=
@@ -88,7 +90,7 @@ theorem choice : ∀ epsilon3 : ℝ, 0 < epsilon3 → ∀ constA : ℝ, ∃ C lo
   have hSixteenLeX : (16 : ℝ) ≤ x := by linarith
   have hLogXNonneg : 0 ≤ Real.log x := by linarith
   have hrp : ∀ {y z : ℝ}, y ≤ z → x ^ y ≤ x ^ z := fun h => Real.rpow_le_rpow_of_exponent_le hx1 h
-  obtain ⟨hnPos, hMLeN, hnx, hnAux, hnEstimate, hLogNLeLogX⟩ := AsymptoticArith.dimension_log_bounds hAParam hx1 hn1 hn2 hXAux hXEstimate
+  obtain ⟨hnPos, hMLeN, hnx, hnAux, hnEstimate, hLogNLeLogX⟩ := AsymptoticArith.dimension_log_bounds hThetaPos hx1 hn1 hn2 hXAux hXEstimate
   obtain ⟨hInvEq, hε0, hEpsAux, hEpsBound3, hEpsEstimate⟩ := AsymptoticArith.eps_power_props hEpsPos hnPos (hLogTenDivEpsLeM.trans hnEstimate)
   set ε : ℝ := (n : ℝ) ^ (-epsilon3) with hε
   have hOneLeLogN : 1 ≤ Real.log n := by linarith
@@ -141,7 +143,7 @@ theorem choice : ∀ epsilon3 : ℝ, 0 < epsilon3 → ∀ constA : ℝ, ∃ C lo
       mul_le_mul (by linarith) hu2 hULogTwoNonneg (by linarith)
     push_cast
     linarith
-  intro sc h hS hs1 hScaleAux2
+  intro sc h hS hs1 hScaleNLe
   have hc0 : c ≠ 0 := by rintro rfl; norm_num at hc1
   obtain ⟨hOneLeT, hXScale, hTLeH, hOneLeHT, hHTBound, hScalePowerBound, hRpowLe, hScaleEstimate4, hScaleConclusion⟩ := WideScaleSetup.scale_and_log_bounds hx1 hc0 hS
   have hhPos : 0 < h := by linarith
@@ -165,7 +167,7 @@ theorem choice : ∀ epsilon3 : ℝ, 0 < epsilon3 → ∀ constA : ℝ, ∃ C lo
   have hLogHTLeAbsBLogX : Real.log (h * sc.T) ≤ |B| * Real.log x := by linarith [hS.hLogBound18]
   have hScaledLogTLeEighth : ((c₀ : ℝ) + 10) * Real.log sc.T ≤ ℓ / 8 := by
     have h1 : 8 * ((c₀ : ℝ) + 10) * |B| / ϑ ≤ n := hBDivThetaLeM.trans hMLeN
-    rw [div_le_iff₀ hAParam] at h1
+    rw [div_le_iff₀ hThetaPos] at h1
     have h2 : ((c₀ : ℝ) + 10) * Real.log sc.T ≤ ((c₀ : ℝ) + 10) * (|B| * Real.log x) :=
       mul_le_mul_of_nonneg_left (hRpowLe.trans hLogHTLeAbsBLogX) (by positivity)
     have h3 : 8 * ((c₀ : ℝ) + 10) * |B| * Real.log x ≤ n * ϑ * Real.log x := mul_le_mul_of_nonneg_right h1 hLogXNonneg

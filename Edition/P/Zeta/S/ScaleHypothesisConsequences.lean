@@ -1,6 +1,10 @@
 /- Reading edition
-Derives consequences of the harmonic balance hypothesis, including T² ≤ β, monotonicity of
-scale conditions in the exponent, ϖ lying between T and G, and T ≤ exp Θ.
+From `ScaleConditions2` derives `sc.T ^ 2 ≤ g.β`. With admissibility and grid
+parameters, the bounds are antitone in the exponent. Under the stated radius bounds,
+`ϖ` lies between `sc.T` and `sc.G`. From `Real.log (g.β * sc.T) ≤ Θ` it derives
+`sc.T ≤ Real.exp Θ`. Warnings: `hBalance3` binds `ScaleConditions2`, `hT` binds
+admissibility of `sc`, `hLogLe33` binds both `1 ≤ g.β * sc.T` and the logarithm bound,
+and `sc.threshold_le_half` states `sc.T ≤ sc.G`, with no half.
 -/
 
 module
@@ -39,16 +43,16 @@ theorem t_sq_le_beta {c₀ : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridP
 theorem wide_scale_params_mono {c₀ c c' : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} (hcc : c' ≤ c) (hBalance3 : ScaleConditions2 c₀ sc g)
     (hT : PrimePowerApproximation.isAdmissible2 sc) (hW : GridParameters c sc g sc.T) (hG : (g.β * sc.T) ^ c ≤ sc.G) (hΛ : sc.G ^ c ≤ sc.ω.Λ) :
     GridParameters c' sc g sc.T ∧ (g.β * sc.T) ^ c' ≤ sc.G ∧ sc.G ^ c' ≤ sc.ω.Λ := by
-  have hOneLeT11 : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
-  have hOneLeBeta3 : 1 ≤ g.β := le_trans (one_le_pow₀ hOneLeT11) (t_sq_le_beta hBalance3)
-  have hLogLe33 : 1 ≤ g.β * sc.T := one_le_mul_of_one_le_of_one_le hOneLeBeta3 hOneLeT11
-  have hOneLeG : 1 ≤ sc.G := hOneLeT11.trans sc.threshold_le_half
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
+  have hOneLeBeta : 1 ≤ g.β := le_trans (one_le_pow₀ hOneLeT) (t_sq_le_beta hBalance3)
+  have hLogLe33 : 1 ≤ g.β * sc.T := one_le_mul_of_one_le_of_one_le hOneLeBeta hOneLeT
+  have hOneLeG : 1 ≤ sc.G := hOneLeT.trans sc.threshold_le_half
   exact ⟨ZetaTheory.Full2.SaturationEstimates.RampProfileFacts.wide_scale_parameters_antitone hcc hW, (pow_le_pow_right₀ hLogLe33 hcc).trans hG,
     (pow_le_pow_right₀ hOneLeG hcc).trans hΛ⟩
 
 theorem varpi_between_T_and_G {c₀ : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} (hBalance3 : ScaleConditions2 c₀ sc g) (hT : PrimePowerApproximation.isAdmissible2 sc) {ϖ : ℝ≥0}
     {i₀ R : ℕ} (hϖ : (ϖ : ℝ) = 2 / 5 * (g.β * Real.exp (i₀ * g.η))) (hR : (ϖ : ℝ) * sc.G ^ 2 ≤ R)
-    (hRLe11 : (R : ℝ) ≤ sc.G ^ 3) : sc.T ≤ ϖ ∧ (ϖ : ℝ) ≤ sc.G := by
+    (hRLe : (R : ℝ) ≤ sc.G ^ 3) : sc.T ≤ ϖ ∧ (ϖ : ℝ) ≤ sc.G := by
   have hβ := t_sq_le_beta hBalance3
   have hHundredLeT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hOneLeExpIndexEta : 1 ≤ Real.exp (i₀ * g.η) := Real.one_le_exp (mul_nonneg (Nat.cast_nonneg _) g.etaPos.le)
@@ -58,16 +62,16 @@ theorem varpi_between_T_and_G {c₀ : ℕ} {sc : InfiniteDepthScaling} {g : Exte
     have h1 : g.β ≤ g.β * Real.exp (i₀ * g.η) := le_mul_of_one_le_right g.betaPos.le hOneLeExpIndexEta
     have h2 : 100 * sc.T ≤ sc.T ^ 2 := by nlinarith
     linarith
-  · have h : (ϖ : ℝ) * sc.G ^ 2 ≤ sc.G * sc.G ^ 2 := (hR.trans hRLe11).trans_eq (by ring)
+  · have h : (ϖ : ℝ) * sc.G ^ 2 ≤ sc.G * sc.G ^ 2 := (hR.trans hRLe).trans_eq (by ring)
     exact le_of_mul_le_mul_right h (by positivity)
 
 theorem T_le_exp_of_log_beta_mul_le {c₀ : ℕ} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} (hBalance3 : ScaleConditions2 c₀ sc g) (hT : PrimePowerApproximation.isAdmissible2 sc) {Θ : ℝ}
     (hLogLe33 : Real.log (g.β * sc.T) ≤ Θ) : sc.T ≤ Real.exp Θ := by
-  have hOneLeT11 : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
-  have hOneLeBeta3 : 1 ≤ g.β := le_trans (one_le_pow₀ hOneLeT11) (t_sq_le_beta hBalance3)
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
+  have hOneLeBeta : 1 ≤ g.β := le_trans (one_le_pow₀ hOneLeT) (t_sq_le_beta hBalance3)
   have hpos : 0 < g.β * sc.T := mul_pos g.betaPos (by linarith)
   have h := (Real.log_le_iff_le_exp hpos).1 hLogLe33
-  have h' : sc.T ≤ g.β * sc.T := le_mul_of_one_le_left (by linarith) hOneLeBeta3
+  have h' : sc.T ≤ g.β * sc.T := le_mul_of_one_le_left (by linarith) hOneLeBeta
   linarith
 
 end ZetaTheory.Full2.ConeApproximationAssembly.ScaleConsequences2

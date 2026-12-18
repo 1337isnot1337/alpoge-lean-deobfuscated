@@ -1,7 +1,8 @@
 /- Reading edition
 States existence of constants under which families indexed by layered coordinates admit
 lifted approximations, with modulus constraints given by the admissible window and cascade
-parameter conditions.
+parameter conditions. Also proves the segment profile identity, which identifies the graded
+row profile with the linear stage weights of the modified and extended scaled weights.
 -/
 
 module
@@ -75,15 +76,15 @@ theorem exists_layer_family_approx : ∃ c : ℕ, ∀ {w : ZeroEstimates.Setup2}
   obtain ⟨c₂, hc₂⟩ := CascadeSections.cascade_sections_bound
   refine ⟨max c₁ c₂, ?_⟩
   intro w sc h η β r Φ _ _ k₀ Θ z lo U radius3 US zc modulus7 Q _ _ hN hR hS J
-  obtain ⟨vanishingFamily, hSecondBound⟩ := hc₁ hN (ScaleConditions2.mono (le_max_left _ _) hR) hS.2.1 hS.2.2.1 J
-  refine ⟨vanishingFamily, hSecondBound, fun v => ?_, hc₂ hN (ScaleConditions2.mono (le_max_right _ _) hR) hS J vanishingFamily hSecondBound⟩
+  obtain ⟨vanishingFamily, hLiftApprox⟩ := hc₁ hN (ScaleConditions2.mono (le_max_left _ _) hR) hS.2.1 hS.2.2.1 J
+  refine ⟨vanishingFamily, hLiftApprox, fun v => ?_, hc₂ hN (ScaleConditions2.mono (le_max_right _ _) hR) hS J vanishingFamily hLiftApprox⟩
   have hρ : ((shiftedLevelCount β r : ℕ) : ℝ) ≠ 0 := by
     have : shiftedLevelCount β r ≠ 0 := by
       unfold shiftedLevelCount
       have := hN.one_le_r
       omega
     exact_mod_cast this
-  have hn := ControlledApprox.smul ((shiftedLevelCount β r : ℝ≥0)⁻¹) (GradedFlag.controlledApprox_pushed (q' := fun _ : GridParameters Φ β r => Q) v (2 * r : ℝ≥0) hSecondBound)
+  have hn := ControlledApprox.smul ((shiftedLevelCount β r : ℝ≥0)⁻¹) (GradedFlag.controlledApprox_pushed (q' := fun _ : GridParameters Φ β r => Q) v (2 * r : ℝ≥0) hLiftApprox)
   intro X hX
   refine (hn X hX).trans (le_of_eq ?_)
   push_cast

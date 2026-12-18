@@ -1,6 +1,13 @@
 /- Reading edition
-For a primitive integer tuple with no zero entry, the logarithmic projective height is the
-log of its sup norm. Primes dividing the product of its entries bound the log radical.
+Primitive integer tuples at rational finite places. Assuming the rational
+finite place and prime equivalence, a tuple `a` of integers with gcd one and
+all entries nonzero has finite norm one at every finite place. Its height
+reduces to `intSupNorm a`. Its log radical is at most the log of
+`primeRadical (∏ j, (a j).natAbs)`, so only places above prime factors of that
+product can contribute. The prime radical is positive. Each coordinate is
+bounded by `intSupNorm a`. Warnings: `primitive_integer_height_radical_bounds` is a proved
+theorem, not an input. `hVZero` means the place lies outside the finite set
+`T`, not that it equals zero.
 -/
 
 module
@@ -54,7 +61,7 @@ private lemma exists_places_of_prime_support (m : ℕ) (hm0 : m ≠ 0) :
     refine Finset.prod_congr rfl fun p _ => ?_
     rw [(he _).1]
     exact congrArg (fun r : Nat.Primes => ((r : ℕ) : ℝ)) (e.apply_symm_apply _)
-  · intro v hWitness k hkCond
+  · intro v hWitness k hPrimeDvdNatAbsImpDvdM
     have hp : (e v : ℕ).Prime := (e v).2
     have := Fact.mk hp
     rw [(he v).2]
@@ -62,7 +69,7 @@ private lemma exists_places_of_prime_support (m : ℕ) (hm0 : m ≠ 0) :
     have hnd : ¬ ((e v : ℕ) : ℤ) ∣ k := by
       intro h
       apply hWitness
-      have hn : (e v : ℕ) ∣ m := hkCond _ hp (Int.natCast_dvd.1 h)
+      have hn : (e v : ℕ) ∣ m := hPrimeDvdNatAbsImpDvdM _ hp (Int.natCast_dvd.1 h)
       exact Finset.mem_map.2 ⟨⟨e v, Nat.mem_primeFactors.2 ⟨hp, hn, hm0⟩⟩,
         Finset.mem_attach _ _, e.symm_apply_eq.2 rfl⟩
     rw [(padicNorm.int_eq_one_iff k).2 hnd]

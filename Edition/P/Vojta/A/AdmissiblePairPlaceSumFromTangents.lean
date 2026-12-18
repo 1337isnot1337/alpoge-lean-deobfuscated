@@ -1,6 +1,9 @@
 /- Reading edition
-Combines box estimates, finite set height bounds, and tangent place sum estimates to bound
-specialized logarithmic Jacobian sums for admissible pairs outside an exceptional set.
+Proves `pair_place_sum_of_tangent_sum`, of type `PairPlaceSumOfTangentSum`.
+The box estimates, finite-set height bound, and tangent place-sum estimate are assumed inputs. They are not proved here.
+The proof builds a finite set with bounded cardinality. Each element of that set has bounded algebraic size.
+For `z` containing that set in `z.A`, the proof either gives the exceptional alternative or bounds `placeLogSum` for values of `P.logJacobian2`. It rewrites those values as `tangentLogMinor` values.
+Warning: `hQNonneg` does not state nonnegativity. It is used to prove that an evaluation of `ρ p` is zero.
 -/
 
 module
@@ -37,7 +40,7 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
     (hGrowthProp E g (Fin (P.M + 1))).1 P.x (u β i) hx (hu β i)
   have hu0 : ∀ β i, u β i ≠ 0 := fun β i h0 =>
     hTorus β (Matrix.det_eq_zero_of_row_eq_zero i fun j => by simp [h0])
-  choose Q hQb hQNonneg hEval72 using fun p : B × Fin P.n => hFiniteDegreeSteps E (G g) (u p.1 p.2) (huSize p.1 p.2)
+  choose Q hQb hQNonneg hPDerivEvalNe using fun p : B × Fin P.n => hFiniteDegreeSteps E (G g) (u p.1 p.2) (huSize p.1 p.2)
   let ξ : Fin P.n ⊕ B × Fin P.n → P.K := Sum.elim (fun t => P.x (T t)) fun p => u p.1 p.2
   have hXiComp : ∀ p, ξ ∘ includeRelationVariables p = fun o : Option (Fin P.n) => o.elim (u p.1 p.2) E.y := fun p => by
     funext o
@@ -109,11 +112,11 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
   refine ⟨hSizeX ∪ Finset.univ.image ξ ∪ invSet ∪ derivSet ∪ discInvSet ∪ E6, ⟨?_, ?_⟩, ?_⟩
   · have c1 := hSizeSet.1
     have c2 : (Finset.univ.image ξ).card ≤ G g := Finset.card_image_le.trans (by simpa using hN)
-    have hGeomCard : invSet.card ≤ G g := Finset.card_image_le.trans (by simpa using hN')
-    have hProjCard : derivSet.card ≤ G (G g) := Finset.card_image_le.trans (by
+    have hInvSetCard : invSet.card ≤ G g := Finset.card_image_le.trans (by simpa using hN')
+    have hDerivSetCard : derivSet.card ≤ G (G g) := Finset.card_image_le.trans (by
       rw [Finset.card_univ, Fintype.card_prod, Fintype.card_prod, Fintype.card_fin]
       exact mul_le_growth_of_le_add_two hG (by omega) (by omega))
-    have hPadicCard : discInvSet.card ≤ g := Finset.card_image_le.trans (by simpa using hB)
+    have hDiscInvCard : discInvSet.card ≤ g := Finset.card_image_le.trans (by simpa using hB)
     have hE6Card : E6.card ≤ G g := Finset.card_image_le.trans (by simpa using hN')
     have hsum : (hSizeX ∪ Finset.univ.image ξ ∪ invSet ∪ derivSet ∪ discInvSet ∪ E6).card ≤
         hSizeX.card + (Finset.univ.image ξ).card + invSet.card + derivSet.card + discInvSet.card + E6.card := by
@@ -157,7 +160,7 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
   have hInvDerivMem : ∀ p, (aeval (ξ ∘ includeRelationVariables p) (pderiv none (Q p)))⁻¹ ∈ z.A := fun p =>
     hmem _ (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Finset.mem_image_of_mem _ (Finset.mem_univ p)))))))
   have hDerivValNe : ∀ p, z.val (aeval (ξ ∘ includeRelationVariables p) (pderiv none (Q p))) ≠ 0 := fun p =>
-    (val_inv_properties z (aeval_mem_and_val_aeval26 z (ξ ∘ includeRelationVariables p) (fun o => hXiMem _) _).1 (hInvDerivMem p) (by rw [hXiComp]; exact hEval72 p)).1
+    (val_inv_properties z (aeval_mem_and_val_aeval26 z (ξ ∘ includeRelationVariables p) (fun o => hXiMem _) _).1 (hInvDerivMem p) (by rw [hXiComp]; exact hPDerivEvalNe p)).1
   have htan := tangent_of_specialised_derivations (fun s => P.basisOfQDerivations s) ξ ρ hρ (fun s t => hDual t s) z hXiMem hShiftMem
     (det_specialised_jacobian_ne_zero ξ Q z hXiMem hDerivValNe)
   have hRhoBound : ∀ p, Bounded2 (G (G (G g))) (ρ p) := fun p =>

@@ -1,6 +1,12 @@
 /- Reading edition
-Shows that shifted indicators are binary and supported in the prescribed window, and
-establishes decreasing profile properties for individual indicators and their totals.
+Shows that sums of decreasing profiles are decreasing, that truncated indicators
+satisfy the grid bounds, and that shifted indicators take only the values zero and
+one. A nonzero shifted indicator forces the point into the admissible window with
+`h ≤ μ ≤ 1.4 * h`. The shifted indicator plus the next total is at most the current
+total, and both the shifted indicator and its total are decreasing profiles.
+Warnings: `indicatorBelow` is a definition with no existence claim
+and no halving; `profile2` and the shared `is_decreasing_profile_sum2` carry
+meaningless suffixes.
 -/
 
 module
@@ -73,8 +79,8 @@ theorem mem_window_and_bounds_of_profile_ne_zero (hW : ZeroEstimates.StandardWin
     (hw : UnitIntervalModel ω n k f β₀ h η)
     {P : Nat.Primes} (hP : P ∈ ω.S) (β : Fin N × Fin k × Fin M) (j : ℕ) (μ : ℝ) (hNonzero : profile2 f h η β j μ ≠ 0) :
     μ ∈ AuxiliaryTheory.CoordinateModels.admissibleWindow (P : ℕ) ∧ h ≤ μ ∧ μ ≤ 1.4 * h := by
-  obtain ⟨hh, hη, -, -, hAdmissible22, hβ₀, h1, hFinalCondition⟩ := hw
-  obtain ⟨-, hS⟩ := hAdmissible22 β.1
+  obtain ⟨hh, hη, -, -, hAdmissible, hβ₀, h1, hFinalCondition⟩ := hw
+  obtain ⟨-, hS⟩ := hAdmissible β.1
   have hμ : 0 < μ := by
     by_contra hμ
     apply hNonzero
@@ -118,8 +124,8 @@ theorem mem_window_and_bounds_of_profile_ne_zero (hW : ZeroEstimates.StandardWin
 theorem shifted_add_total_indicator_bound {ω : PrimeWeights2} {n k N M : ℕ} {f : Fin N → ℤ → ℕ} {β₀ h η : ℝ}
     (hw : UnitIntervalModel ω n k f β₀ h η) (β : Fin N × Fin k × Fin M) (j : ℕ) (μ : ℝ) :
     profile2 f h η β j μ + totalIndicatorProfile (n := k) f h η β.1 (j + 1) μ ≤ totalIndicatorProfile (n := k) f h η β.1 j μ := by
-  obtain ⟨-, -, -, -, hAdmissible22, -⟩ := hw
-  obtain ⟨hF, -⟩ := hAdmissible22 β.1
+  obtain ⟨-, -, -, -, hAdmissible, -⟩ := hw
+  obtain ⟨hF, -⟩ := hAdmissible β.1
   have hβ := β.2.1.isLt
   by_cases hμ : 0 < μ
   · simp only [profile2, totalIndicatorProfile, Finset.sum_apply, WeightSystem.toBoundedStep, WeightSystem.indicatorBelow, hμ, ↓reduceIte]
@@ -145,15 +151,15 @@ theorem shifted_add_total_indicator_bound {ω : PrimeWeights2} {n k N M : ℕ} {
 
 theorem shifted_indicator_decreasing {ω : PrimeWeights2} {n k N M : ℕ} {f : Fin N → ℤ → ℕ} {β₀ h η : ℝ} (hw : UnitIntervalModel ω n k f β₀ h η)
     (β : Fin N × Fin k × Fin M) : IsDecreasingProfile n (profile2 f h η β) := by
-  obtain ⟨-, hη, -, hUpper13, hAdmissible22, -⟩ := hw
-  obtain ⟨hF, hS⟩ := hAdmissible22 β.1
+  obtain ⟨-, hη, -, hUpper13, hAdmissible, -⟩ := hw
+  obtain ⟨hF, hS⟩ := hAdmissible β.1
   exact WeightSystem.toBoundedStep_isBounded (indicator_grid_within_bounds hη (fun τ => by have := hF τ; omega)
     (fun τ hNonzero => hS τ (by omega))) h η
 
 theorem total_indicator_decreasing {ω : PrimeWeights2} {n k N : ℕ} {f : Fin N → ℤ → ℕ} {β₀ h η : ℝ} (hw : UnitIntervalModel ω n k f β₀ h η)
     (t : Fin N) : IsDecreasingProfile n (totalIndicatorProfile (n := k) f h η t) := by
-  obtain ⟨-, hη, -, hUpper13, hAdmissible22, -⟩ := hw
-  obtain ⟨hF, hS⟩ := hAdmissible22 t
+  obtain ⟨-, hη, -, hUpper13, hAdmissible, -⟩ := hw
+  obtain ⟨hF, hS⟩ := hAdmissible t
   exact is_decreasing_profile_sum2 _ _ fun k' => WeightSystem.toBoundedStep_isBounded (indicator_grid_within_bounds hη (fun τ => by have := hF τ; omega)
     (fun τ hNonzero => hS τ (by omega))) h η
 

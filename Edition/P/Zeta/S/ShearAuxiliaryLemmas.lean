@@ -1,7 +1,11 @@
 /- Reading edition
-Collects union bounds, ZMod casting facts, embedding injectivity, balanced shear maps,
-shift increment identities, interpolation entropy bounds and arithmetic estimates used to
-assemble the sheared cell approximation.
+Collects union bounds, ZMod casting facts, upper-coordinate injectivity and disjointness,
+balanced shear and upper-projection maps, a box extension, a sheared-upper mismatch
+probability bound, shift-increment identities, an entropy-error bound, and arithmetic and
+distance estimates used to assemble the sheared cell approximation.
+Warning: `imported_bound_spec` is not an imported bound specification; it is the
+negated existential obtained by contradiction, used after `push_neg` as the statement
+that every pair index has no shear wrap and no coordinate mismatch.
 -/
 
 module
@@ -106,11 +110,11 @@ section Bounds5
 variable {Pl Rest σ : Type} [Fintype Pl] [Fintype σ] [DecidableEq σ] (e : PairDecomposition Pl Rest σ)
 
 open Classical in
-theorem prob_sheared_upper_ne_le {Q : σ → ℕ} [∀ α, NeZero (Q α)] (B : SampleDomain → Box Q) (hB : Uniform2 B) (v : ℤ) {width5 : ℝ}
-    (hWidthPos2 : 0 < width5) (hEval13 : scaleGap e Q (|v| * width5) 1) {m : ℕ} [NeZero m] (E : σ → SampleDomain → ZMod m) {τ : ℝ}
+theorem prob_sheared_upper_ne_le {Q : σ → ℕ} [∀ α, NeZero (Q α)] (B : SampleDomain → Box Q) (hB : Uniform2 B) (v : ℤ) {width : ℝ}
+    (hWidthPos : 0 < width) (hScaleGap : scaleGap e Q (|v| * width) 1) {m : ℕ} [NeZero m] (E : σ → SampleDomain → ZMod m) {τ : ℝ}
     (hE : Bounds5 τ E (fun α => lift2 fun o => B o α)) :
     prob (fun o => (fun π => ((((shearedUpper e v B o π)).val : ℕ) : ZMod m)) ≠
-             fun π => E (e.up π) o + (v : ZMod m) * E (e.lo π) o) ≤ Fintype.card Pl * (1 / width5 + 2 * τ) := by
+             fun π => E (e.up π) o + (v : ZMod m) * E (e.lo π) o) ≤ Fintype.card Pl * (1 / width + 2 * τ) := by
   have hsub : ∀ o, (fun π => ((((shearedUpper e v B o π)).val : ℕ) : ZMod m)) ≠
       (fun π => E (e.up π) o + (v : ZMod m) * E (e.lo π) o) →
       ∃ π ∈ Finset.univ, (shearWraps e v (B o) π = true ∨
@@ -129,9 +133,9 @@ theorem prob_sheared_upper_ne_le {Q : σ → ℕ} [∀ α, NeZero (Q α)] (B : S
     ring
   have hπ : ∀ π : Pl, prob (fun o => shearWraps e v (B o) π = true ∨
       (E (e.up π) o ≠ project2 m (lift2 fun o => B o (e.up π)) o ∨ E (e.lo π) o ≠ project2 m (lift2 fun o => B o (e.lo π)) o)) ≤
-        1 / width5 + 2 * τ := by
+        1 / width + 2 * τ := by
     intro π
-    have h1 := prob_shear_wraps_le_inv e v hB hWidthPos2 hEval13 π
+    have h1 := prob_shear_wraps_le_inv e v hB hWidthPos hScaleGap π
     have h2 := hE.2 (e.up π)
     have h3 := hE.2 (e.lo π)
     have h4 := measure_or_le_add3 (fun o => E (e.up π) o ≠ project2 m (lift2 fun o => B o (e.up π)) o)
@@ -141,7 +145,7 @@ theorem prob_sheared_upper_ne_le {Q : σ → ℕ} [∀ α, NeZero (Q α)] (B : S
     linarith
   calc _ ≤ _ := measure_mono5 hsub
     _ ≤ _ := prob_exists_le_sum2 _ _
-    _ ≤ ∑ place3 : Pl, (1 / width5 + 2 * τ) := Finset.sum_le_sum fun π _ => hπ π
+    _ ≤ ∑ pairIndex : Pl, (1 / width + 2 * τ) := Finset.sum_le_sum fun π _ => hπ π
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 end Bounds5
@@ -176,11 +180,11 @@ theorem shift_increment_box_sum_eq (w : ZeroEstimates.Setup2) (P : Nat.Primes) (
     fun π => nondegenerate_coord12 (E := fun π o => E (e.up π) o + ((s.val : ℕ) : ZMod ((P : ℕ) ^ n)) * E (e.lo π) o) hΛ π
   rw [(w.core P).pushforward_add, (w.core P).pushforward_partitionElement hR, ZeroEstimates.Core.shift_finsetBoxSum]
   congr 1
-  have hCoreEvalEq : (fun π => (w.core P).shiftIncrement (pairedCone (w.sys P hPrimeGeSeven) n (prefixProfile n fun _ => 1) 0 (E (e.up π))
+  have hShiftIncrementEq : (fun π => (w.core P).shiftIncrement (pairedCone (w.sys P hPrimeGeSeven) n (prefixProfile n fun _ => 1) 0 (E (e.up π))
       (E (e.lo π)) ((s : OnePoint (ZMod (P : ℕ)))))) =
       fun π => partitionValue (w.A.res P) (fun o => E (e.up π) o + ((s.val : ℕ) : ZMod ((P : ℕ) ^ n)) * E (e.lo π) o) :=
     funext fun π => shift_increment_paired_cone_eq w P hPrimeGeSeven n _ _ (nondegenerate_coord12 hE (e.lo π)) s (hNondegLinear π)
-  rw [hCoreEvalEq]
+  rw [hShiftIncrementEq]
   have h1 := ZeroEstimates.mix_rows_one_eq_partition_element (w.A.res P) (mutually_indep_of_nondegenerate5 hΛ) (fun π => (hNondegLinear π).1)
   simpa [ZeroEstimates.mixRows] using h1
 
@@ -225,9 +229,9 @@ section Num
 
 theorem entropy_error_le_of_le_inv_pow {T : ℝ} (hT : 100 ≤ T) {c c₁ : ℕ} (hc : 8 * c₁ + 64 ≤ c) {τ₀ : ℝ} (h0 : 0 ≤ τ₀)
     (hτ : τ₀ ≤ 3 * T * (T ^ c)⁻¹) : τ₀ ≤ 1 / 2 ∧ entropyScale τ₀ (T ^ 2) ≤ 2 * (T ^ (c₁ + 4))⁻¹ := by
-  have hOneLeT5 : (1 : ℝ) ≤ T := by linarith
-  have hTPos4 : (0 : ℝ) < T := by linarith
-  have hTPowLe : T ^ (4 * c₁ + 18) ≤ T ^ c := pow_le_pow_right₀ hOneLeT5 (by omega)
+  have hOneLeT : (1 : ℝ) ≤ T := by linarith
+  have hTPos : (0 : ℝ) < T := by linarith
+  have hTPowLe : T ^ (4 * c₁ + 18) ≤ T ^ c := pow_le_pow_right₀ hOneLeT (by omega)
   have hsplit : T ^ (4 * c₁ + 18) = T * T * T ^ (4 * c₁ + 16) := by ring
   have hA : 0 < T ^ (4 * c₁ + 16) := by positivity
   have hb : 3 * T * (T ^ c)⁻¹ ≤ (T ^ (4 * c₁ + 16))⁻¹ := by
@@ -235,16 +239,16 @@ theorem entropy_error_le_of_le_inv_pow {T : ℝ} (hT : 100 ≤ T) {c c₁ : ℕ}
     have h3 : 3 * T * T ^ (4 * c₁ + 16) ≤ T * T * T ^ (4 * c₁ + 16) :=
       mul_le_mul_of_nonneg_right (by nlinarith) hA.le
     linarith
-  have hA1 : (1 : ℝ) ≤ T ^ (4 * c₁ + 16) := one_le_pow₀ hOneLeT5
+  have hA1 : (1 : ℝ) ≤ T ^ (4 * c₁ + 16) := one_le_pow₀ hOneLeT
   refine ⟨?_, ?_⟩
   · have : (T ^ (4 * c₁ + 16))⁻¹ ≤ 1 / 2 := by
       rw [one_div]
-      exact inv_anti₀ (by norm_num) (le_trans (by nlinarith) (le_self_pow₀ hOneLeT5 (by omega)))
+      exact inv_anti₀ (by norm_num) (le_trans (by nlinarith) (le_self_pow₀ hOneLeT (by omega)))
     linarith
   · have he : (0 : ℝ) < (T ^ (c₁ + 2))⁻¹ := by positivity
     have he1 : (T ^ (c₁ + 2))⁻¹ ≤ 1 / T ^ 2 := by
       rw [one_div]
-      exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT5 (by omega))
+      exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hOneLeT (by omega))
     have hHundredLeTSq : (100 : ℝ) ≤ T ^ 2 := by nlinarith
     have heq : ((T ^ (c₁ + 2))⁻¹ / T ^ 2) ^ 4 = (T ^ (4 * c₁ + 16))⁻¹ := by
       rw [div_pow, inv_pow, ← pow_mul, ← pow_mul, div_eq_mul_inv, ← mul_inv, ← pow_add]
@@ -269,8 +273,8 @@ theorem dist_add_right_le2 {K : Type} [Field K] (W : EquivariantModel K) (x x' y
 
 theorem four_le_log_bound {T Θ q n : ℝ} (hT : 100 ≤ T) {c : ℕ} (hc : 64 ≤ c) (hn : 1 ≤ n) (hq : n * T ^ c ≤ q)
     (hΘ : Real.log q ≤ Θ) : 4 ≤ Θ := by
-  have hTPos4 : 0 < T := by linarith
-  have hTPowPos : 0 < T ^ c := pow_pos hTPos4 c
+  have hTPos : 0 < T := by linarith
+  have hTPowPos : 0 < T ^ c := pow_pos hTPos c
   have hq' : T ^ c ≤ q := le_trans (le_mul_of_one_le_left hTPowPos.le hn) hq
   have hLogTPowLeLogQ : Real.log (T ^ c) ≤ Real.log q := Real.log_le_log hTPowPos hq'
   rw [Real.log_pow] at hLogTPowLeLogQ
@@ -290,8 +294,8 @@ theorem mul_four_mul_le_of_eq_zero_or_four_le {s Θ x : ℝ} (hs : 0 ≤ s) (hx 
 theorem weighted_error_le_add_inv_pow {T s x Θ f₁ f₂ : ℝ} {c₁ : ℕ} (hT : 100 ≤ T) (hs0 : 0 ≤ s) (hs : s ≤ T)
     (hA : s * (4 * x) ≤ s * Θ * x) (hf₁ : f₁ ≤ 2 * (T ^ (c₁ + 4))⁻¹) (hf₂ : f₂ ≤ 2 * (T ^ (c₁ + 4))⁻¹) :
     s * (4 * x + 4 / T ^ (c₁ + 2)) + (4 * f₁ + 2 * f₂) ≤ s * Θ * x + (T ^ c₁)⁻¹ := by
-  have hTPos4 : 0 < T := by linarith
-  have hOneLeT5 : (1 : ℝ) ≤ T := by linarith
+  have hTPos : 0 < T := by linarith
+  have hOneLeT : (1 : ℝ) ≤ T := by linarith
   have hSMulLeTMul : s * (4 / T ^ (c₁ + 2)) ≤ T * (4 / T ^ (c₁ + 2)) :=
     mul_le_mul_of_nonneg_right hs (by positivity)
   have hu : 0 < (T ^ c₁)⁻¹ := by positivity
@@ -300,7 +304,7 @@ theorem weighted_error_le_add_inv_pow {T s x Θ f₁ f₂ : ℝ} {c₁ : ℕ} (h
   have hInvTPowSplit : (T ^ (c₁ + 4))⁻¹ = (T ^ c₁)⁻¹ * (T ^ 4)⁻¹ := by rw [pow_add, mul_inv]
   have hTi : T⁻¹ ≤ 1 / 100 := by rw [one_div]; exact inv_anti₀ (by norm_num) hT
   have hInvTPowLe2 : (T ^ 4)⁻¹ ≤ 1 / 100 := by
-    rw [one_div]; exact inv_anti₀ (by norm_num) (le_trans hT (le_self_pow₀ hOneLeT5 (by norm_num)))
+    rw [one_div]; exact inv_anti₀ (by norm_num) (le_trans hT (le_self_pow₀ hOneLeT (by norm_num)))
   have hMulInvTLe : (T ^ c₁)⁻¹ * T⁻¹ ≤ (T ^ c₁)⁻¹ * (1 / 100) := mul_le_mul_of_nonneg_left hTi hu.le
   have hMulInvTFourthLe : (T ^ c₁)⁻¹ * (T ^ 4)⁻¹ ≤ (T ^ c₁)⁻¹ * (1 / 100) := mul_le_mul_of_nonneg_left hInvTPowLe2 hu.le
   have hSMulAdd : s * (4 * x + 4 / T ^ (c₁ + 2)) = s * (4 * x) + s * (4 / T ^ (c₁ + 2)) := mul_add _ _ _

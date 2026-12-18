@@ -1,7 +1,8 @@
 /- Reading edition
-States that the growth function class is closed under the iterated jump operation
+States that the growth function class is closed under the fourfold jump operation
 dominating the original, and that the summed height bound statement transfers from a
-growth function to any pointwise larger one.
+growth function to any pointwise larger one. Three further definitions are aliases for
+statements stated elsewhere.
 -/
 
 module

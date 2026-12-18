@@ -1,6 +1,7 @@
 /- Reading edition
 Identifies lattice-preserving rational endomorphisms with integral matrices and transfers
 complex linearity and quadratic bounds to period coordinates and symplectic pairings.
+Warning: `mul_eq_smul_one_of_reverse` states commutation with the complex structure, not a scalar multiple of the identity. `remaining_condition` is the period map and `hcLe2` is the complex structure matrix; neither name states that.
 -/
 
 import P.AdditionalResults.S.SiegelPeriodDescentAndProfiniteLifts

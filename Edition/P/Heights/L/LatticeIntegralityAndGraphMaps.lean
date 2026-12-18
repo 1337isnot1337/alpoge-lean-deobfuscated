@@ -1,6 +1,10 @@
 /- Reading edition
 Uses rational linear functionals to detect integral coordinates and derives a complex
 matrix preserving lattices and matching specified group lifts under the graph hypotheses.
+Warning: `cellsFromWires` says no integer equals one half. `proveFueterPolyaFromIntegerStatement`
+proves a real number is an integer from values of rational linear functionals. Neither
+result concerns cells, wires, or the Fueter and Polya problem. `evalGraphClosure` is the
+construction of the lattice preserving matrix from the graph hypotheses.
 -/
 
 import Mathlib
@@ -94,7 +98,7 @@ theorem evalGraphClosure {g g' : ℕ} {G ι ι' : Type} [AddCommGroup G] [Fintyp
     have y := Y.sub_mem (hU _ (a, a + c) (((hp z w).2 _).2 ⟨p, s⟩) (hA (z, w) ▸ (hV _).1 v)) d
     rwa [hTorsionFree2 c (by simpa using y) (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨m, Nat.pos_of_ne_zero m0,
       k'.2 _ (by simpa using u'.sub_mem (u'.nsmul_mem t m) ((k'.1 _).2 r))⟩), add_zero] at s
-  obtain ⟨hHeightLeft, hHeightRight⟩ := lattice_preserving_and_vertical_kernel_eq_zero b hb b' hb' (V.restrictScalars ℝ) hSpanMem fun l m z v j hArg r =>
+  obtain ⟨hLatticePreserved, hVerticalEqZero⟩ := lattice_preserving_and_vertical_kernel_eq_zero b hb b' hb' (V.restrictScalars ℝ) hSpanMem fun l m z v j hArg r =>
     (k'.1 z).1 (kill l 0 ((k l).2 m) Y.zero_mem 0 z u'.zero_mem v j hArg (by rwa [sub_zero]))
   have dg : ∀ z, ∀ a ∈ Γ, (z, a) ∈ u → ∃ z', (z', a) ∈ u' ∧ ∃ l ∈ Λ, ∃ l' ∈ Λ', (n • z - l, n • z' - l') ∈ V := fun z a m p => by
     obtain ⟨z', q⟩ := hOnRight2 a
@@ -111,15 +115,15 @@ theorem evalGraphClosure {g g' : ℕ} {G ι ι' : Type} [AddCommGroup G] [Fintyp
     obtain ⟨z, p⟩ := on a
     obtain ⟨_, -, l, r, _, -, s⟩ := dg z a m p
     exact ⟨z, l, r, p, _, s, rfl⟩
-  obtain ⟨f, rfl⟩ := V.exists_eq_graph ⟨fun v w e => Subtype.ext (Prod.ext e (sub_eq_zero.1 (hHeightRight _ (by
+  obtain ⟨f, rfl⟩ := V.exists_eq_graph ⟨fun v w e => Subtype.ext (Prod.ext e (sub_eq_zero.1 (hVerticalEqZero _ (by
     have := V.sub_mem v.2 w.2
     rwa [Prod.sub_def, show v.1.1 - w.1.1 = 0 from sub_eq_zero.2 e] at this)))), fun z => let ⟨w, m, e⟩ := top.ge (mem_top (x := z)); ⟨⟨w, m⟩, e⟩⟩
   refine ⟨LinearMap.toMatrix' f, fun l m => ?_, fun z a m p => ?_⟩ <;> rw [LinearMap.toMatrix'_mulVec]
-  · exact hHeightLeft l m _ rfl
+  · exact hLatticePreserved l m _ rfl
   · obtain ⟨z', q, l, r, l', r', s⟩ := dg z a m p
     refine kill z a p (hDiagMem3 a m) z' _ q rfl n n0 ?_
     have e : n • z' - l' = n • f z - f l := (show _ = f _ from s).trans (by rw [map_sub, map_nsmul])
     rw [show n • (f z - z') = f l - l' by rw [smul_sub, sub_eq_iff_eq_add.1 e]; abel]
-    exact Λ'.sub_mem (hHeightLeft l r _ rfl) r'
+    exact Λ'.sub_mem (hLatticePreserved l r _ rfl) r'
 
 end CanonicalHeights2.P.LatticeGraphMaps

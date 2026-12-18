@@ -1,7 +1,16 @@
 /- Reading edition
-Constructs weighted Witt perturbations for rescaling by integer powers of a unit using
-truncated geometric series and verifies the rescaling identities modulo high-weight
-monomials.
+Defines rescalingPolynomial with a truncated geometric series in the
+unit variable. It proves the rescaled lift has the stated weighted
+linear part and preserves constant coefficients. Modulo highWeightIdeal,
+it proves WittCoeffAgreement2 below m + 1 for the rescaled identity, not
+full equality. It also defines weightFiltration5 and proves the degree
+bounds used for that agreement.
+Warning: rescaling_eval_congr_mod_highWeightIdeal proves coefficient
+agreement below m + 1. It does not prove full congruence.
+Warning: C_mem_weightedCoeffFiltration_zero is about weightFiltration5.
+There is no weightedCoeffFiltration in this file.
+Warning: hNonneg6 is the defining equation for constantCoeffs. It states
+no nonnegativity.
 -/
 
 import P.Vojta.W.WeightedWittPerturbationQuotients
@@ -338,9 +347,9 @@ lemma exists_rescaled_perturbation_mod_ideal (hL : WeightedLinearPartCalculus) {
               a)) := by
   have := Fintype.ofFinite ι
   obtain ⟨v, huv⟩ := (WittVector.isUnit_of_coeff_zero_ne_zero u hu).exists_right_inv
-  obtain ⟨liftWitness, h0⟩ := constantCoeff_rescaled_eval_coeff_zero (m := m) hL e x u' u v y (w + 1) huv (Nat.succ_le_succ
+  obtain ⟨hLiftLinearPart, h0⟩ := constantCoeff_rescaled_eval_coeff_zero (m := m) hL e x u' u v y (w + 1) huv (Nat.succ_le_succ
       (Nat.zero_le w)) hxu
-  exact ⟨_, liftWitness, h0, fun l => rescaling_eval_congr_mod_highWeightIdeal e u' u v y w huv l⟩
+  exact ⟨_, hLiftLinearPart, h0, fun l => rescaling_eval_congr_mod_highWeightIdeal e u' u v y w huv l⟩
 
 end ScaledComponentRepresentation
 

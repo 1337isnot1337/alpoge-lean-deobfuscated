@@ -1,7 +1,10 @@
 /- Reading edition
-Combines weighted binomial divisibility, iterated twisted differentiation and Witt
-coordinate evaluation to prove nonvanishing of the derivative corresponding to the exact
-expansion order.
+Conditional on the named auxiliary identities and twisted derivative laws, proves
+that the evaluated exact order iterated twisted derivative is nonzero, using weighted
+homogeneity, weighted binomial divisibility, affine constant coefficient extraction,
+ideal power lowering, and Witt coordinate evaluation. Warning: `hReduceLogDerivZ`
+and `hEvalLogDeriv` do not involve a logarithmic derivative. The first is a reduction
+formula for `weightedBinomial a b x`. The second says its evaluation at `x` is zero.
 -/
 
 module
@@ -118,11 +121,11 @@ private theorem point_binomial_dvd_of_eval_eq_zero {K : Type*} [Field K] {a b N 
     (z : Fin 2 → K) (h0 : z 0 ≠ 0) (h1 : z 1 ≠ 0) {f : MvPolynomial (Fin 2) K}
     (hf : f.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) N) (hz : eval z f = 0) :
     C (z 1 ^ a) * X 0 ^ b - C (z 0 ^ b) * X 1 ^ a ∣ f := by
-  set lam : K := z 0 ^ b / z 1 ^ a with hLamLowerBound
+  set lam : K := z 0 ^ b / z 1 ^ a with hLamRatioEq
   have hza : z 1 ^ a ≠ 0 := pow_ne_zero _ h1
   have hl : C (z 1 ^ a) * X 0 ^ b - C (z 0 ^ b) * X 1 ^ a =
       C (z 1 ^ a) * (X 0 ^ b - C lam * X 1 ^ a : MvPolynomial (Fin 2) K) := by
-    rw [mul_sub, ← mul_assoc, ← C_mul, hLamLowerBound, mul_div_cancel₀ _ hza]
+    rw [mul_sub, ← mul_assoc, ← C_mul, hLamRatioEq, mul_div_cancel₀ _ hza]
   rw [hl, (IsUnit.map C (Ne.isUnit hza)).mul_left_dvd]
   set h' : MvPolynomial (Fin 2) K := X 0 ^ b - C lam * X 1 ^ a with hh'
   by_cases hfZero17 : f = 0
@@ -154,7 +157,7 @@ private theorem point_binomial_dvd_of_eval_eq_zero {K : Type*} [Field K] {a b N 
       rw [hT, Finset.sum_sub_distrib, support_sum_monomial_coeff]]
     exact Finset.dvd_sum hDvdMonomial
   have hEvalZero5 : eval z h' = 0 := by
-    simp only [hh', map_sub, map_mul, map_pow, eval_X, eval_C, hLamLowerBound, div_mul_cancel₀ _ hza, sub_self]
+    simp only [hh', map_sub, map_mul, map_pow, eval_X, eval_C, hLamRatioEq, div_mul_cancel₀ _ hza, sub_self]
   obtain ⟨t, ht⟩ := hsum
   have hEval := congrArg (eval z) ht
   simp only [map_sub, map_mul, map_pow, hz, hEvalZero5, zero_mul, zero_sub, neg_eq_zero, eval_C, eval_X] at hEval
@@ -390,13 +393,13 @@ theorem eval_ne_zero_of_exact_expansion_order (hEvalConst4 : CertificateEvaluati
     rw [← hε, hz]; exact hEvalConst4 p a b x f
   have hEvalZero5 : eval z (reducePolynomial p (weightedBinomial a b x)) = 0 := by
     rw [hReduceLogDerivZ]; simp only [map_sub, map_mul, map_pow, eval_C, eval_X]; ring
-  have hLogDeriv := point_binomial_homogeneous a b x
+  have hWeightedBinomialHomogeneous := point_binomial_homogeneous a b x
   have hEvalLogDeriv : eval x (weightedBinomial a b x) = 0 := by
     simp only [weightedBinomial, map_sub, map_mul, map_pow, eval_C, eval_X]; ring
   have hEpsZero2 : ε (firstAuxiliaryLinear p b (weightedBinomial a b x)) = 0 := by
     rw [← hε]
     show ev (ResidueFieldClosure p) binaryDepthTwo (integerWittPoint p (ResidueFieldClosure p) x) (copyIndex p a b (firstAuxiliaryLinear p b (weightedBinomial a b x))) = 0
-    rw [(hAuxWitt p a b (a * b) (weightedBinomial a b x) hLogDeriv).1]
+    rw [(hAuxWitt p a b (a * b) (weightedBinomial a b x) hWeightedBinomialHomogeneous).1]
     simp only [map_sub, map_mul, map_pow]
     rw [eval_witt_lift_coeff_lt_two x _ 1 (by norm_num), eval_witt_lift_coeff_lt_two x _ 0 (by norm_num), hEvalLogDeriv]
     simp [hp.ne_zero]
@@ -468,18 +471,18 @@ theorem eval_ne_zero_of_exact_expansion_order (hEvalConst4 : CertificateEvaluati
     rw [hWitness]
     refine is_weighted_homogeneous_of_degree_eq ((is_weighted_homogeneous_const_mul
       ((isWeightedHomogeneous_X (ResidueFieldClosure p) (ArithmeticCore.Roth2.wt a b) 1).pow p) _).mul
-      (is_weighted_homogeneous_map _ (frobenius_quotient_is_weighted_homogeneous p hLogDeriv))) ?_
+      (is_weighted_homogeneous_map _ (frobenius_quotient_is_weighted_homogeneous p hWeightedBinomialHomogeneous))) ?_
     exact point_binomial_weight_identity p a b hb
   obtain ⟨N, hN⟩ : ∃ N, N = (Polynomial.C s * Q).natDegree := ⟨_, rfl⟩
-  have hIter := scaled_affine_constant_coeff u v hu0 (Polynomial.C s * Q) n c (by rw [heq, hLinearForm])
-  rw [← hN] at hIter
+  have hScaledAffineConstantCoeff := scaled_affine_constant_coeff u v hu0 (Polynomial.C s * Q) n c (by rw [heq, hLinearForm])
+  rw [← hN] at hScaledAffineConstantCoeff
   have hG : s * ∑ k ∈ Finset.range (N + 1), Q.coeff k * (-v) ^ k * u ^ (N - k) =
       reducePolynomial p (weightedBinomial a b x) ^ i * (u ^ N * g) := by
     have e1 : s * ∑ k ∈ Finset.range (N + 1), Q.coeff k * (-v) ^ k * u ^ (N - k) =
         ∑ k ∈ Finset.range (N + 1), (Polynomial.C s * Q).coeff k * (-v) ^ k * u ^ (N - k) := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => by rw [Polynomial.coeff_C_mul]; ring
-    rw [e1, ← hIter, hg']
+    rw [e1, ← hScaledAffineConstantCoeff, hg']
     ring
   have hsMul := hs.mul (scaled_eval_weighted_homogeneous (N := N) hQ huw hvw)
   rw [hG] at hsMul

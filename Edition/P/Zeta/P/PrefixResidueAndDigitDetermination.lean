@@ -1,8 +1,10 @@
 /- Reading edition
-Establishes congruence and recursion identities for signed cascade digits and carries,
+Establishes congruence and recursion identities for signed cascade digits,
 characterizing equality of modular residues via divisibility and proving mutual
 determination between prime-power prefix residues and sequences of low-order digits given
-the base inputs.
+the base inputs. The name `upper_companion` is the prefix residue. It is no companion.
+The names `Construction3`, `baseVal3`, `Local2` and `WeightedSupportSystem` are shared.
+The last states no weight and no support condition in this module.
 -/
 
 module
@@ -113,9 +115,9 @@ theorem delta_determinedBy_prefixMod (j : ℕ) (hj : j < S.r) :
         rw [hl']
         have hDigitsAgree : ∀ l' < m,
             digitValue S.P l' (L.baseVal3 l' ω' c) (L.T l' ω' c) = digitValue S.P l' (L.baseVal3 l' ω c) (L.T l' ω c) := by
-          intro l' hMem
+          intro l' hLt
           rw [ha l']
-          exact digit_congr_mod _ _ _ _ _ (ih' l' hMem).symm
+          exact digit_congr_mod _ _ _ _ _ (ih' l' hLt).symm
         rw [T_zero_sub_eq_pow_mul_T_sub L ω' ω c m hDigitsAgree] at hdvd
         have h1 : (S.P : ℤ) ^ m * S.P ∣ (S.P : ℤ) ^ m * (L.T m ω' c - L.T m ω c) := by
           rw [← pow_succ]

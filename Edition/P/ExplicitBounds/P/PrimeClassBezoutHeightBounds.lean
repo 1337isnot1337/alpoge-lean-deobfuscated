@@ -212,14 +212,14 @@ private theorem class_bezout_data_bounds (d : φ → ℤ) (hb : b ≠ 0) (ha : a
           (b.natAbs.factorization p) = (strippedGcd cls a b f).factorization p := hGcdFactorizationAtP.symm
       omega
     · exact hd ⟨p, hp⟩ (by rw [hc]; exact Int.ofNat_dvd_left.mpr hpd)
-  obtain ⟨hbz, hNonneg22, hLt3, hCoprimeEstimate⟩ := bounded_bezout_identity (mul_ne_zero hB0 hdNeZero) hu hcop
+  obtain ⟨hbz, hNonneg22, hLt3, hAdjustedBezoutBAbsLe⟩ := bounded_bezout_identity (mul_ne_zero hB0 hdNeZero) hu hcop
   have huLeAbsA : (u : ℤ) ≤ |a f| := (abs_of_pos hu').symm ▸ abs_le_of_dvd_of_ne_zero hua ha
   refine ⟨hu', ?_, by linear_combination hbz, integer_log_height_le_of_dvd hua ha,
     integer_log_height_le_of_dvd ⟨strippedGcd cls a b f * u, by linear_combination -hQuotientMulU - (u : ℤ) * hA⟩ ha,
     integer_log_height_le_of_dvd hBDvdB hb, integerLogHeight_mono_abs2 (by rw [abs_of_nonneg hNonneg22]; linarith), ?_⟩
   · apply mul_right_cancel₀ (Int.natCast_ne_zero.mpr hg.ne')
     linear_combination ((u : ℤ) * b) * hA - a f * hB + b * hQuotientMulU
-  · calc integerLogHeight (adjustedBezoutB (B * d f) u) ≤ integerLogHeight (B * d f) := integerLogHeight_mono_abs2 hCoprimeEstimate
+  · calc integerLogHeight (adjustedBezoutB (B * d f) u) ≤ integerLogHeight (B * d f) := integerLogHeight_mono_abs2 hAdjustedBezoutBAbsLe
       _ ≤ integerLogHeight B + integerLogHeight (d f) := integerLogHeight_mul_le2 _ _
       _ ≤ integerLogHeight b + integerLogHeight (d f) + 1 := by linarith [integer_log_height_le_of_dvd hBDvdB hb]
 
@@ -276,7 +276,7 @@ private theorem valuation_sum_le_class_heights [Fintype φ] (hb : b ≠ 0) (ha :
 end Construction2
 
 theorem exists_coprime_factors_with_bounds {φ : Type} [Fintype φ] (cls : Nat.Primes → φ) {a d : φ → ℤ} {b : ℤ}
-    (hb : b ≠ 0) (hNeZero22 : ∀ f, a f ≠ 0 ∧ d f ≠ 0)
+    (hb : b ≠ 0) (hADNeZero : ∀ f, a f ≠ 0 ∧ d f ≠ 0)
     (hd : ∀ q : Nat.Primes, ¬ ((q : ℕ) : ℤ) ∣ d (cls q)) :
     ∃ u A B lam mu : φ → ℤ, (∀ f, 0 < u f ∧ A f * u f * b = B f * a f ∧
         lam f * B f * d f + mu f * u f = 1 ∧ integerLogHeight (u f) ≤ integerLogHeight (a f) ∧
@@ -289,7 +289,7 @@ theorem exists_coprime_factors_with_bounds {φ : Type} [Fintype φ] (cls : Nat.P
   ⟨fun f => factorProduct cls a b f, reducedNumerator2 cls a b, reducedDenominator2 cls a b,
     fun f => reducedBezoutA (reducedDenominator2 cls a b f * d f) (factorProduct cls a b f),
     fun f => adjustedBezoutB (reducedDenominator2 cls a b f * d f) (factorProduct cls a b f),
-    fun f => class_bezout_data_bounds d hb (hNeZero22 f).1 (hNeZero22 f).2 hd, fun _ _ h => class_factors_coprime h,
-    valuation_sum_le_class_heights hb fun f => (hNeZero22 f).1⟩
+    fun f => class_bezout_data_bounds d hb (hADNeZero f).1 (hADNeZero f).2 hd, fun _ _ h => class_factors_coprime h,
+    valuation_sum_le_class_heights hb fun f => (hADNeZero f).1⟩
 
 end ArithBounds

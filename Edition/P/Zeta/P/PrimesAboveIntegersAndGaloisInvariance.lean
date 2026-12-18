@@ -47,9 +47,9 @@ theorem isPrime_comap_iff_mem_primesOver (v : HeightOneSpectrum (𝓞 ℚ)) (Q :
     rw [Ideal.comap_comap, RingHom.ext_int (algebraMap ℤ (𝓞 M))
       ((algebraMap (𝓞 ℚ) (𝓞 M)).comp (algebraMap ℤ (𝓞 ℚ)))]
   constructor
-  · rintro ⟨hQ, hQProp⟩
+  · rintro ⟨hQ, hQComap⟩
     refine ⟨hQ, ⟨?_⟩⟩
-    rw [hcomp, hQProp, comap_int_eq_span_absNorm]
+    rw [hcomp, hQComap, comap_int_eq_span_absNorm]
   · rintro ⟨hQ, ⟨h⟩⟩
     refine ⟨hQ, Ideal.comap_injective_of_surjective _ surjective_int_to_rat_integers ?_⟩
     rw [← hcomp, comap_int_eq_span_absNorm, ← h]
@@ -77,11 +77,11 @@ theorem card_int_quot_under_eq_prime {p : ℕ} (hp : p.Prime) {Q : Ideal (𝓞 M
 
 theorem isInvariant_int_galois : Algebra.IsInvariant ℤ (𝓞 M) Gal(M/ℚ) := by
   refine ⟨fun b hb => ?_⟩
-  have hGaloisTfae := ((IsGalois.tfae (F := ℚ) (E := M)).out 1 2).mp (inferInstance : IsGalois ℚ M)
+  have hFixedFieldBot := ((IsGalois.tfae (F := ℚ) (E := M)).out 1 2).mp (inferInstance : IsGalois ℚ M)
   have hfix : (b : M) ∈ IntermediateField.fixedField (⊤ : Subgroup Gal(M/ℚ)) := by
     rintro ⟨g, -⟩
     exact congrArg ((↑) : 𝓞 M → M) (hb g)
-  rw [hGaloisTfae, IntermediateField.mem_bot] at hfix
+  rw [hFixedFieldBot, IntermediateField.mem_bot] at hfix
   obtain ⟨q, hq⟩ := hfix
   have hqIntegral : IsIntegral ℤ q := by
     have hb' : IsIntegral ℤ (b : M) := b.2

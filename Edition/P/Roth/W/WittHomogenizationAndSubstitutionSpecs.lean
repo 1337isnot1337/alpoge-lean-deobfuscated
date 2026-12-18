@@ -1,6 +1,8 @@
 /- Reading edition
-Defines homogenized Witt variables and specifies monomial support, slot degrees,
-homogeneity under Teichmüller scaling, and cancellation of inverse matrix substitutions.
+Defines the cofactor family from the imported homogenized Witt variables. It states
+specification propositions for monomial support, slot degrees, homogeneity under
+Teichmüller scaling, and cancellation of inverse matrix substitutions. The
+specifications are not proved here.
 -/
 
 module
@@ -46,10 +48,10 @@ def ExactWeightTeichmullerScaling : Prop :=
           x ^ W * ev K (fun _ : Fin N => m + 1) z P
 
 def InverseMatrixActionCancellation : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m N : ℕ) (CompatibleReduction : Matrix (Fin N) (Fin N) (WittVector p K)),
-    CompatibleReduction.det.coeff 0 ≠ 0 → ∀ (S : Type) [CommRing S] [Algebra K S] (z : CoordinateFamily p (Fin N) S)
+  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m N : ℕ) (wittMatrix : Matrix (Fin N) (Fin N) (WittVector p K)),
+    wittMatrix.det.coeff 0 ≠ 0 → ∀ (S : Type) [CommRing S] [Algebra K S] (z : CoordinateFamily p (Fin N) S)
       (P : CoordPolynomial K fun _ : Fin N => m + 1),
-      ev K (fun _ : Fin N => m + 1) (fun i => ∑ j, WittVector.map (algebraMap K S) (CompatibleReduction i j) * z j)
-          (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N CompatibleReduction⁻¹) P) = ev K (fun _ : Fin N => m + 1) z P
+      ev K (fun _ : Fin N => m + 1) (fun i => ∑ j, WittVector.map (algebraMap K S) (wittMatrix i j) * z j)
+          (ev K (fun _ : Fin N => m + 1) (matrixWittFamily p K m N wittMatrix⁻¹) P) = ev K (fun _ : Fin N => m + 1) z P
 
 end ArithmeticCore.Roth2.Subspace2

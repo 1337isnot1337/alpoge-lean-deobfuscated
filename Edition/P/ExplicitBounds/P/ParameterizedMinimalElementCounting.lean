@@ -1,6 +1,8 @@
 /- Reading edition
-Combines four auxiliary bounds with tower and exponential inequalities to derive a
-counting estimate depending on degree and additional size parameters.
+Four assumed inputs, a coefficient bound, a controlling polynomial family, a
+real-coefficient transfer, and an abstract counting bound, combine with tower and
+exponential inequalities. The count passes to minimal polynomials, bounds each degree
+fiber, and sums over degrees.
 -/
 
 import P.ExplicitBounds.F.FiveExponentialConstantComparisons
@@ -80,18 +82,18 @@ theorem parameterized_minimal_count_reduction : ParameterizedMinimalCountReducti
   have hc : (n + 1) * (c + 1) ≤ a₀ * (c + g + 1) := Nat.mul_le_mul (by nlinarith) (by omega)
   generalize a₀ * (c + g + 1) = a at hIndexJ ha₀ hκ h4 hk hc
   generalize expTower 2 ((n + 4) ^ 2) = B at hκ hnB family
-  have hParamLeJ : ((expTower 2 a : ℕ) : ℝ) ≤ J := by
+  have hTowerTwoParamLeJ : ((expTower 2 a : ℕ) : ℝ) ≤ J := by
     have h₁ : a ≤ 10 ^ 7 * a ^ 6 := (Nat.le_self_pow (by norm_num) a).trans
         (Nat.le_mul_of_pos_left _ (by norm_num))
     have h₂ : expTower 2 a ≤ expTower 4 (10 ^ 7 * a ^ 6) := tower_mono 2 (h₁.trans (le_tower 2 _))
     exact le_trans (Nat.cast_le.2 h₂) hIndexJ
-  have haJ : (a : ℝ) ≤ J := le_trans (Nat.cast_le.2 (le_tower 2 a)) hParamLeJ
+  have haJ : (a : ℝ) ≤ J := le_trans (Nat.cast_le.2 (le_tower 2 a)) hTowerTwoParamLeJ
   have hJ1 : (1 : ℝ) ≤ J := le_trans (by exact_mod_cast (show 1 ≤ a by omega)) haJ
   have hJNonneg : (0 : ℝ) ≤ J := zero_le_one.trans hJ1
   have hFactorialMulLeExp : ((m * (B * B).factorial : ℕ) : ℝ) ≤ Real.exp (2 * J) := by
     have h₁ : (B * B).factorial ≤ (B * B).factorial * B ^ B :=
         Nat.le_mul_of_pos_right _ (pow_pos (by omega) _)
-    have h₂ : (((B * B).factorial : ℕ) : ℝ) ≤ J := le_trans (Nat.cast_le.2 (by omega)) hParamLeJ
+    have h₂ : (((B * B).factorial : ℕ) : ℝ) ≤ J := le_trans (Nat.cast_le.2 (by omega)) hTowerTwoParamLeJ
     rw [two_mul, Real.exp_add, Nat.cast_mul]
     exact mul_le_mul hCardSmall (by linarith [Real.add_one_le_exp J]) (Nat.cast_nonneg _)
         (Real.exp_pos _).le
@@ -103,8 +105,8 @@ theorem parameterized_minimal_count_reduction : ParameterizedMinimalCountReducti
     intro p hp
     obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hp
     obtain ⟨z, hz, hZBound, rfl⟩ := hT t ht
-    obtain ⟨coeffWitness, hcoeff⟩ := hMainBound n m π (c * J) z (mul_nonneg (Nat.cast_nonneg _) hJNonneg) hz hZBound
-    refine ⟨minpoly.monic hz.integral.tower_top, coeffWitness, fun i => ?_, z, hz, rfl⟩
+    obtain ⟨hNatDegreeLeSucc, hcoeff⟩ := hMainBound n m π (c * J) z (mul_nonneg (Nat.cast_nonneg _) hJNonneg) hz hZBound
+    refine ⟨minpoly.monic hz.integral.tower_top, hNatDegreeLeSucc, fun i => ?_, z, hz, rfl⟩
     obtain ⟨b, hb, hab⟩ := hcoeff i
     rw [hb, Rat.num_intCast]
     exact ⟨rfl, hab⟩

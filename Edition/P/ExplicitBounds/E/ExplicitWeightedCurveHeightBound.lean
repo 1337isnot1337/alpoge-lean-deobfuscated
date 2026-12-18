@@ -1,6 +1,19 @@
 /- Reading edition
-Combines prime selection, vanishing estimates and auxiliary polynomial constructions to
-obtain an explicit uniform height bound for weighted curves.
+Assembles an explicit height bound for weighted curves. `bound_of_prime_selection` is
+conditional: from `LargeHeightReductionStatement`, `SingleWittWitnessStatement`,
+`ProductWittWitnessStatement` and a prime-selection bound, it proves
+`weightedCurveHeightBound` with the stated factor. `coordinate_update_gram_bound_of_vanishing`
+feeds vanishing inputs and the same reduction and Witt statements into that step to get
+`WeightedCurveHeightBoundFamily` for `curveHeightBoundFromEstimates`.
+`single_witt_witness` proves `SingleWittWitnessStatement` from the imported homogenization
+and tower nonvanishing results. `coordinate_update_gram_bound` then instantiates the family
+at `explicitCurveHeightBound`, defined through `curveHeightBoundFromCoordinates` and
+`cubicConstant`, and `auxiliary_arithmetic_input` packages the result as
+`weightedCurveHeightBoundExists`.
+Warning: `coordinate_update_gram_bound_of_vanishing` and `coordinate_update_gram_bound`
+mention a coordinate update and a Gram bound, but neither statement contains either. Both
+are weighted-curve height bound statements. `auxiliary_arithmetic_input` is also misnamed.
+It is the existence conclusion, not an auxiliary input.
 -/
 
 import P.ExplicitBounds.L.LargeHeightIntegralCurveReduction

@@ -1,6 +1,10 @@
 /- Reading edition
 Combines algebraic size estimates, specialised polynomial relations, and weighted height
 inequalities to derive a frame bound for a lifted growth function.
+Warning: `few_optimal_union` and `few_optimal_image_of_alg_of_size` state no
+optimality. They build admissible sets. `hUMem` says a logarithmic Jacobian lies in
+the local ring, not the coordinates themselves. `hIndexJ` says that Jacobian value
+is nonzero. It binds no index.
 -/
 
 module
@@ -101,7 +105,7 @@ private lemma few_optimal_image_of_alg_of_size {τ ι K : Type} [Field K] [Decid
     IsAdmissible8 a y (Finset.univ.image f) :=
   ⟨Finset.card_image_le.trans (by simpa using hc), by simpa using hf⟩
 
-private lemma few_optimal_mono {τ K : Type} [Field K] {y : τ → K} {a b : ℕ} {s : Finset K} (h : a ≤ b)
+private lemma admissible_mono {τ K : Type} [Field K] {y : τ → K} {a b : ℕ} {s : Finset K} (h : a ≤ b)
     (hs : IsAdmissible8 a y s) : IsAdmissible8 b y s :=
   ⟨hs.1.trans h, fun x hx ↦ alg_of_size_mono2 h (hs.2 x hx)⟩
 
@@ -360,7 +364,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
       fun i s ↦ hShiftBound6 β i s
   have hJi : ∀ β, AlgOfSize2 (G (G (G (G (G g))))) E.y (P.logJacobian2 (u β))⁻¹ := fun β ↦
     (hMAux E _ _ _ (hJs β) (hJs β)).2.2.2.1
-  choose relPoly3 hPb hP0 hPolySpec11 using fun p : B × Fin P.n ↦ hInvLe E (G g) (u p.1 p.2) (hu1 p.1 p.2)
+  choose relPoly3 hPb hP0 hQNe using fun p : B × Fin P.n ↦ hInvLe E (G g) (u p.1 p.2) (hu1 p.1 p.2)
   set q : B × Fin P.n → P.K := fun p ↦
     aeval (fun o : Option (Fin P.n) ↦ o.elim (u p.1 p.2) (P.x ∘ T)) (pderiv none (relPoly3 p)) with hq
   have hqs : ∀ p, AlgOfSize2 (G (G (G (G g)))) E.y (q p) := by
@@ -425,7 +429,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
     have hCardLe : card B ≤ G^[2] g := hB1.trans (lv (by norm_num))
     have h7 := hN 3 (by norm_num)
     omega
-  refine ⟨hRFirst ∪ Finset.univ.image extra, few_optimal_mono ?_ (few_optimal_union (few_optimal_mono (hN 2 (by norm_num)) hRSecond)
+  refine ⟨hRFirst ∪ Finset.univ.image extra, admissible_mono ?_ (few_optimal_union (admissible_mono (hN 2 (by norm_num)) hRSecond)
     (few_optimal_image_of_alg_of_size extra hExtraGood hcard)), ?_⟩
   · exact (add_mul_le_later_iterate hG (i := 5) (j := 6) (by norm_num) le_rfl le_rfl).1.trans
       ((lv (by norm_num : 6 ≤ 99)).trans (hL.2 g))
@@ -500,7 +504,7 @@ theorem specialised_frame_bound_of_estimates : SpecializedJacobianOfTangentBound
     (fun β i ↦ hE (.inr (.inl (β, i)))) (fun β i ↦ hE (.inr (.inr (.inl (β, i)))))
     (fun s β i ↦ hE (.inr (.inr (.inr (.inl (s, β, i))))))
     (fun β ↦ (val_ne_zero_and_val_inv_of_mem z (hUMem β) (hJacobianInvMem2 β) (hIndexJ β)).1)
-    (fun p ↦ (val_ne_zero_and_val_inv_of_mem z (hQMem p) (hQInvMem p) (hPolySpec11 p)).1) with hex | hBoundCase
+    (fun p ↦ (val_ne_zero_and_val_inv_of_mem z (hQMem p) (hQInvMem p) (hQNe p)).1) with hex | hBoundCase
   · refine Or.inl (exceptional_mono ?_ hex)
     rw [← Function.iterate_succ_apply' G 6 g]
     exact (lv (by norm_num : 7 ≤ 99)).trans (hL.2 g)

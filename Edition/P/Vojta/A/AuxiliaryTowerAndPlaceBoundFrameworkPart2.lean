@@ -1,6 +1,9 @@
 /- Reading edition
-Defines bounded tower data and formulates the model realization, weighted reduction, local
-normalization and number field estimates needed for an auxiliary sum over places.
+Defines FrameExponentData, its admissibility predicate, CoordDual and
+IsCompatibleChart, and formulates, without proving, the model realization, weighted
+reduction, period representation, bounded data finiteness, place estimate, local
+normalization and auxiliary tower choice statements, with implications reducing the
+ramified place and auxiliary place sum statements to those inputs.
 -/
 
 module

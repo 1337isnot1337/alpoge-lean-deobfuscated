@@ -1,6 +1,7 @@
 /- Reading edition
-Combines valuation bounds, derivation lifts and an adapted logarithmic Jacobian to obtain
-absolute value bounds for corrections associated with a controlled test family.
+Combines valuation bounds, dual derivations and ratio minor matrices to bound the
+absolute value of a log correction, with a bound of one at nonarchimedean places.
+Warning: `derivationEvalMatrix` is a derivation matrix, not a bound.
 -/
 
 module
@@ -16,8 +17,8 @@ open Matrix ArithmeticCore.V.Vojta ArithmeticCore.V.AtlasAssembly.LogDerivativeI
 open Fintype (card)
 
 theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds := by
-  intro hCMul hEquivExt hWeight hHoms hDual hIB hPBound F _ _ 𝒢 a a' X L r N ι γ β _ _ _ ξ y I v u τ hLevelSet f hτ
-    hfU hfind hRelated3 w C A B
+  intro hCMul hEquivExtend hGermWeight hHoms hDualMatrix hIB hPlaceBound F _ _ 𝒢 a a' X L r N ι γ β _ _ _ ξ y I v u τ hLevelSet f hτ
+    hfU hfind hRelated w C A B
   classical
   obtain ⟨hb2, hsa, hStageBound, hMemPreimage, hbasis, -, -, -, -, hJac, -, -⟩ := hLevelSet
   have hSLeA : 𝒢.s ≤ a' := hStageBound.1
@@ -63,17 +64,17 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
   have hD : ∀ (L' : ℕ) (d : Derivation ℚ 𝒢.K 𝒢.K) (g : 𝒢.K), L ≤ L' → L' + c2 ≤ L + c6 →
       𝒢.weightedSimplex X L' g → (∀ i, 𝒢.weightedSimplex X L' (d (𝒢.T i))) → 𝒢.weightedSimplex X (L' + c2) (d g) :=
     fun L' d g h1 h2 hg hd =>
-      hc2 ▸ (hWeight F 𝒢 a' X L').2.2.2.2.2.1 g d (hAdmissible L' 2 h1 (hc2 ▸ h2)) hg hd
+      hc2 ▸ (hGermWeight F 𝒢 a' X L').2.2.2.2.2.1 g d (hAdmissible L' 2 h1 (hc2 ▸ h2)) hg hd
   have hInv : ∀ (L' : ℕ) (g : 𝒢.K), L ≤ L' → L' + 1 ≤ L + c6 → 𝒢.weightedSimplex X L' g →
       𝒢.weightedSimplex X (L' + 1) g⁻¹ :=
-    fun L' g h1 h2 hg => ((hWeight F 𝒢 a' X L').2.2.2.2.1 g (hAdmissible L' 0 h1 (by simpa [endpointCutWeight] using h2))
+    fun L' g h1 h2 hg => ((hGermWeight F 𝒢 a' X L').2.2.2.2.1 g (hAdmissible L' 0 h1 (by simpa [endpointCutWeight] using h2))
       hg).2
   have hMul : ∀ (L' : ℕ) {g g' : 𝒢.K}, a' ≤ L' → 𝒢.weightedSimplex X L' g → 𝒢.weightedSimplex X L' g' →
       𝒢.weightedSimplex X (L' + c1) (g * g') :=
-    fun L' _ _ h hg hg' => hc1 ▸ weightedSimplex_mul 𝒢 (hWeight F 𝒢 a' X L').2.2.2.1 hSLeA haPos h hX hg hg'
+    fun L' _ _ h hg hg' => hc1 ▸ weightedSimplex_mul 𝒢 (hGermWeight F 𝒢 a' X L').2.2.2.1 hSLeA haPos h hX hg hg'
   have hSub : ∀ (L' : ℕ) {g g' : 𝒢.K}, a' ≤ L' → 𝒢.weightedSimplex X L' g → 𝒢.weightedSimplex X L' g' →
       𝒢.weightedSimplex X (L' + c1) (g - g') :=
-    fun L' _ _ h hg hg' => hc1 ▸ weighted_sub 𝒢 (hWeight F 𝒢 a' X L').2.2.2.1 hSLeA haPos h hX hg hg'
+    fun L' _ _ h hg hg' => hc1 ▸ weighted_sub 𝒢 (hGermWeight F 𝒢 a' X L').2.2.2.1 hSLeA haPos h hX hg hg'
   have hfA : ∀ m, f m ∈ 𝒢.z.A ∧ 𝒢.z.val (f m) ≠ 0 := fun m => ⟨(hfU.2 m).1.1, (hfU.2 m).2⟩
   have hXiMem : ∀ l, ξ l ∈ 𝒢.z.A ∧ 𝒢.z.val (ξ l) ≠ 0 := fun l => ⟨(hMemPreimage.2 l).1.1, (hMemPreimage.2 l).2⟩
   have hXiNe : ∀ l, ξ l ≠ 0 := fun l h => (hXiMem l).2 (by rw [h]; exact val_zero2 _)
@@ -83,27 +84,27 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
     hL1 ▸ hD L0 _ _ (by omega) (by omega) (hfR m) fun i => hSimplexMono (by omega) (huF.2 b i)
   have hVXiSimplex : ∀ i l, 𝒢.weightedSimplex X L1 (v i (ξ l)) := fun i l =>
     hL1 ▸ hD L0 _ _ (by omega) (by omega) (hXiSimplex l) fun k => hSimplexMono (by omega) (hBoundary.2 i k)
-  obtain ⟨If, hIf, hIfSpec⟩ := hEquivExt F (Fin N) β w (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix u f) (fun m => (hfA m).2)
+  obtain ⟨If, hIf, hIfSpec⟩ := hEquivExtend F (Fin N) β w (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix u f) (fun m => (hfA m).2)
     hfind
   have hSimplexBound2 := linear_independent_rows_of_log_det_ne_zero 𝒢 hHoms (hAdmissible L1 2 (by omega) (by rw [← hc2]; omega))
     hCardLe v ξ I hVXiSimplex hJac
-  obtain ⟨xiIndices, hIXiInj, hIXiSpec⟩ := hEquivExt F ι (Fin r) w (𝒢.z.val ∘ ξ) (𝒢.derivationEvalMatrix v ξ) (fun l => (hXiMem l).2)
+  obtain ⟨xiIndices, hIXiInj, hIXiSpec⟩ := hEquivExtend F ι (Fin r) w (𝒢.z.val ∘ ξ) (𝒢.derivationEvalMatrix v ξ) (fun l => (hXiMem l).2)
     hSimplexBound2
   have hWronskU := wronskian_ne_zero_of_specialized_det 𝒢 u f If hfA (fun b m => (hUfSimplex b m).1) hIf
   have hWronskXi := wronskian_ne_zero_of_specialized_det 𝒢 v ξ xiIndices hXiMem (fun i l => (hVXiSimplex i l).1) hIXiInj
-  obtain ⟨dualMatU, hDualU⟩ := hDual F 𝒢 a' X (L + endpointCutWeight a' 1) β (f ∘ If) u
+  obtain ⟨dualMatU, hDualU⟩ := hDualMatrix F 𝒢 a' X (L + endpointCutWeight a' 1) β (f ∘ If) u
     (hAdmissible _ 3 (by omega) (by rw [← hc1, ← hc3]; omega)) ⟨hCardBetaLe, fun b => hfU.2 (If b)⟩
     (𝒢.boundary_mono hX1 le_rfl (by omega) huF) hWronskU
   obtain ⟨rowInvLift, hRowInvMap, -, hDualSpec, -, -⟩ := hDualU
-  obtain ⟨dualMatXi, hDualXi⟩ := hDual F 𝒢 a' X L (Fin r) (ξ ∘ xiIndices) v (hAdmissible L 3 le_rfl (by rw [← hc3]; omega))
+  obtain ⟨dualMatXi, hDualXi⟩ := hDualMatrix F 𝒢 a' X L (Fin r) (ξ ∘ xiIndices) v (hAdmissible L 3 le_rfl (by rw [← hc3]; omega))
     ⟨by simpa using hrLe, fun k => hMemPreimage.2 (xiIndices k)⟩ hBoundary hWronskXi
   obtain ⟨xiInvLift, hXiInvMap, -, hXiFixed, hXiInvSpec, -⟩ := hDualXi
   rw [← hc1, ← hc3] at rowInvLift hDualSpec
   rw [← hc3] at xiInvLift hXiFixed
-  set logDerivU := ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix u f) If with hMAux3
-  set logDerivXi := ratioMinorMatrix (𝒢.z.val ∘ ξ) (𝒢.derivationEvalMatrix v ξ) xiIndices with hMove
-  have hMapRowInv : dualMatU.map 𝒢.z.val = logDerivU⁻¹ := hRowInvMap
-  have hMapXiInv : dualMatXi.map 𝒢.z.val = logDerivXi⁻¹ := hXiInvMap
+  set ratioMinorU := ratioMinorMatrix (𝒢.z.val ∘ f) (𝒢.derivationEvalMatrix u f) If with hMAux3
+  set ratioMinorXi := ratioMinorMatrix (𝒢.z.val ∘ ξ) (𝒢.derivationEvalMatrix v ξ) xiIndices with hMove
+  have hMapRowInv : dualMatU.map 𝒢.z.val = ratioMinorU⁻¹ := hRowInvMap
+  have hMapXiInv : dualMatXi.map 𝒢.z.val = ratioMinorXi⁻¹ := hXiInvMap
   set u' : β → Derivation ℚ 𝒢.K 𝒢.K := fun b => ∑ b', dualMatU b b' • u b' with hu'
   set dualDerivs : Fin r → Derivation ℚ 𝒢.K 𝒢.K := fun k => ∑ i, dualMatXi k i • v i with hVecMulZero
   set W : Fin r → ι → 𝒢.K := fun k l => dualDerivs k (ξ l) / ξ l with hCast2
@@ -130,7 +131,7 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
   have hHSimplex : ∀ b l, 𝒢.weightedSimplex X LTop (h b l) := fun b l => by
     have h1 : ∀ k, 𝒢.weightedSimplex X L3 (u' b (ξ (xiIndices k)) / ξ (xiIndices k) * W k l) := fun k => by
       rw [hL3]; exact hMul L2 (by omega) (hQuotXi b (xiIndices k)) (hWSimplex k l)
-    have h2 := weighted_simplex_sum_of_aeval_bound 𝒢 (fun L' => (hWeight F 𝒢 a' X L').2.2.2.1) hSLeA haPos hX
+    have h2 := weighted_simplex_sum_of_aeval_bound 𝒢 (fun L' => (hGermWeight F 𝒢 a' X L').2.2.2.1) hSLeA haPos hX
       (fun k => u' b (ξ (xiIndices k)) / ξ (xiIndices k) * W k l) Finset.univ L3 (by omega)
       fun k _ => h1 k
     rw [Finset.card_univ, Fintype.card_fin, ← hR1] at h2
@@ -140,24 +141,24 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
   have huXiMem : ∀ b l, u b (ξ l) ∈ 𝒢.z.A := fun b l =>
     (hL1 ▸ hD L0 _ _ (by omega) (by omega) (hXiSimplex l) fun i => hSimplexMono (by omega) (huF.2 b i)).1
   have hvXiMem : ∀ i l, v i (ξ l) ∈ 𝒢.z.A := fun i l => (hVXiSimplex i l).1
-  have hrf : 𝒢.derivationEvalMatrix u' f = logDerivU⁻¹ * 𝒢.derivationEvalMatrix u f := by
+  have hrf : 𝒢.derivationEvalMatrix u' f = ratioMinorU⁻¹ * 𝒢.derivationEvalMatrix u f := by
     rw [← hMapRowInv]; exact 𝒢.derivMatrix_smul_sum dualMatU u f (fun b b' => (rowInvLift b b').1) huMem
-  have hUPrimeXiEq : 𝒢.derivationEvalMatrix u' ξ = logDerivU⁻¹ * 𝒢.derivationEvalMatrix u ξ := by
+  have hUPrimeXiEq : 𝒢.derivationEvalMatrix u' ξ = ratioMinorU⁻¹ * 𝒢.derivationEvalMatrix u ξ := by
     rw [← hMapRowInv]; exact 𝒢.derivMatrix_smul_sum dualMatU u ξ (fun b b' => (rowInvLift b b').1) huXiMem
-  have hrv : 𝒢.derivationEvalMatrix dualDerivs ξ = logDerivXi⁻¹ * 𝒢.derivationEvalMatrix v ξ := by
+  have hrv : 𝒢.derivationEvalMatrix dualDerivs ξ = ratioMinorXi⁻¹ * 𝒢.derivationEvalMatrix v ξ := by
     rw [← hMapXiInv]; exact 𝒢.derivMatrix_smul_sum dualMatXi v ξ (fun k i => (xiInvLift k i).1) hvXiMem
-  have hValQuotU : ∀ b m, 𝒢.z.val (u' b (f m) / f m) = (logDerivU⁻¹ * 𝒢.derivationEvalMatrix u f) b m / (𝒢.z.val ∘ f) m :=
+  have hValQuotU : ∀ b m, 𝒢.z.val (u' b (f m) / f m) = (ratioMinorU⁻¹ * 𝒢.derivationEvalMatrix u f) b m / (𝒢.z.val ∘ f) m :=
     fun b m => by
       rw [(div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hUPrimeFSimplex b m).1 (hfA m).1 (hfA m).2).2, ← hrf]; rfl
-  have hqv : ∀ b l, 𝒢.z.val (u' b (ξ l) / ξ l) = (logDerivU⁻¹ * 𝒢.derivationEvalMatrix u ξ) b l / 𝒢.z.val (ξ l) :=
+  have hqv : ∀ b l, 𝒢.z.val (u' b (ξ l) / ξ l) = (ratioMinorU⁻¹ * 𝒢.derivationEvalMatrix u ξ) b l / 𝒢.z.val (ξ l) :=
     fun b l => by
       rw [(div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hUPrimeXiSimplex b l).1 (hXiMem l).1 (hXiMem l).2).2, ← hUPrimeXiEq]; rfl
-  have hValW : ∀ k l, 𝒢.z.val (W k l) = (logDerivXi⁻¹ * 𝒢.derivationEvalMatrix v ξ) k l / (𝒢.z.val ∘ ξ) l := fun k l => by
+  have hValW : ∀ k l, 𝒢.z.val (W k l) = (ratioMinorXi⁻¹ * 𝒢.derivationEvalMatrix v ξ) k l / (𝒢.z.val ∘ ξ) l := fun k l => by
     simp only [hCast2]
     rw [(div_mem_and_val_div3 𝒢.z 𝒢.isLocal (hWXiSimplex k l).1 (hXiMem l).1 (hXiMem l).2).2, ← hrv]; rfl
-  have hValH : ∀ b l, 𝒢.z.val (h b l) = (logDerivU⁻¹ * 𝒢.derivationEvalMatrix u ξ) b l / 𝒢.z.val (ξ l) -
-      ∑ k, (logDerivU⁻¹ * 𝒢.derivationEvalMatrix u ξ) b (xiIndices k) / 𝒢.z.val (ξ (xiIndices k)) *
-        ((logDerivXi⁻¹ * 𝒢.derivationEvalMatrix v ξ) k l / 𝒢.z.val (ξ l)) := fun b l => by
+  have hValH : ∀ b l, 𝒢.z.val (h b l) = (ratioMinorU⁻¹ * 𝒢.derivationEvalMatrix u ξ) b l / 𝒢.z.val (ξ l) -
+      ∑ k, (ratioMinorU⁻¹ * 𝒢.derivationEvalMatrix u ξ) b (xiIndices k) / 𝒢.z.val (ξ (xiIndices k)) *
+        ((ratioMinorXi⁻¹ * 𝒢.derivationEvalMatrix v ξ) k l / 𝒢.z.val (ξ l)) := fun b l => by
     have hm : ∀ k, u' b (ξ (xiIndices k)) / ξ (xiIndices k) * W k l ∈ 𝒢.z.A := fun k =>
       𝒢.z.A.mul_mem (hQuotXi b (xiIndices k)).1 (hWSimplex k l).1
     simp only [hDef2]
@@ -168,7 +169,7 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
     rw [mem_and_val_mul 𝒢.z (hQuotXi b (xiIndices k)).1 (hWSimplex k l).1, hqv, hValW]
     rfl
   set C' : Fin r → F := -((fun k => ((Rat.cast ∘ C) ᵥ* 𝒢.derivationEvalMatrix u ξ) (xiIndices k) / 𝒢.z.val (ξ (xiIndices k))) ᵥ*
-    logDerivXi⁻¹) with hC'
+    ratioMinorXi⁻¹) with hC'
   have hBSum : ∀ l, B C' l = ∑ b, A (If b) * 𝒢.z.val (h b l) := fun l => by
     have e := logDeriv_elimination_identity (𝒢.z.val ∘ f) (𝒢.z.val ∘ ξ) (𝒢.derivationEvalMatrix u f) (𝒢.derivationEvalMatrix u ξ) (𝒢.derivationEvalMatrix v ξ) If
       xiIndices hIf (Rat.cast ∘ C) l
@@ -200,7 +201,7 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
         Sum.elim (fun m => u' b (f m) / f m) (fun p => W p.1 p.2) with hy'
       have hint : IsIntegral (Algebra.adjoin ℚ (Set.range y')) (h b l) :=
         isIntegral_of_mem_all_valuationSubrings y' (h b l) fun O hQ hO =>
-          logDeriv_residual_mem_valuationSubring 𝒢 hRelated3 hXiNe hCMul (u' b) xiIndices W hW O (hValuationSubrings O hQ)
+          logDeriv_residual_mem_valuationSubring 𝒢 hRelated hXiNe hCMul (u' b) xiIndices W hW O (hValuationSubrings O hQ)
             (fun m => hO (Sum.inl m)) (fun k l' => hO (Sum.inr (k, l'))) l
       have hμ : card (Fin N ⊕ (Fin r × ι)) ≤ a' := by
         simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
@@ -237,12 +238,12 @@ theorem log_correction_of_valuation_bounds : LogCorrectionFromValuationBounds :=
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       _ ≤ _ := by exact_mod_cast hS
   ·
-    obtain ⟨O, 𝒲, -, hO⟩ := hPBound 𝒢.K F 𝒢.z (elimSizeBound r a) q 0 w 𝒢.isLocal hq (by omega) hna hwq
+    obtain ⟨O, 𝒲, -, hO⟩ := hPlaceBound 𝒢.K F 𝒢.z (elimSizeBound r a) q 0 w 𝒢.isLocal hq (by omega) hna hwq
       (by simp)
     have hValIff : ∀ g ∈ 𝒢.z.A, (w (𝒢.z.val g) ≤ 1 ↔ algebraMap 𝒢.K (AlgebraicClosure 𝒢.K) g ∈ O) :=
       fun g hg => (hO g hg).1
     have hHValLe : ∀ b, w (𝒢.z.val (h b l)) ≤ 1 := fun b =>
-      (hValIff _ (hHSimplex b l).1).mpr (logDeriv_residual_mem_valuationSubring 𝒢 hRelated3 hXiNe hCMul (u' b) xiIndices W hW O 𝒲.nat
+      (hValIff _ (hHSimplex b l).1).mpr (logDeriv_residual_mem_valuationSubring 𝒢 hRelated hXiNe hCMul (u' b) xiIndices W hW O 𝒲.nat
         (fun m => (hValIff _ (hQuotU b m).1).mp (hgb b m)) (fun k l' => (hValIff _ (hWSimplex k l').1).mp (hWValLe k l'))
         l)
     rw [hBSum]

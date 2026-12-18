@@ -1,7 +1,12 @@
 /- Reading edition
-Formulates tower lifts, comparisons of logarithmic determinant sums, and reductions
-connecting rational row estimates and cutoff bounds to tangent, tuple, and period height
-inequalities.
+Defines statements only. Nothing is proved here. The statements cover a minimal polynomial
+coefficient height bound, simple root tower lifts, tower place sum comparison, rational row
+transformation, a kernel series place sum bound, a cutoff bound, rational tangent and admissible
+pair place sums, and an admissible period height bound. Reduction statements connect these bounds
+under lift and size hypotheses.
+The type name `GaussianRayAgreement` states no Gaussian, ray, or agreement. The binder name
+`shiftDerivation` is a basis of derivations, with no shift. The namespace name `importedCharts`
+imports no charts.
 -/
 
 module

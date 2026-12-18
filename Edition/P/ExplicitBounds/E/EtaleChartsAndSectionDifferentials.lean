@@ -1,7 +1,12 @@
 /- Reading edition
-Expresses section values locally as quotients, computes their differentials in local
-coordinates and constructs standard étale charts with dimension equal to the variety
-dimension.
+For sections over an abelian variety A over F, writes section values locally as
+quotients z g / z f where z f is nonzero. It proves differentiability. Under
+differential expansion and coordinate fixing hypotheses, the derivative is a
+linear combination of coordinate derivatives. It constructs a standard étale
+chart. The number n of polynomial coordinates equals dimension2 A. The field
+vanishing4 is not a vanishing condition. It is the open immersion instance for
+the scheme map. The chart theorem name mentions a Jacobian. No curve or Jacobian
+is assumed. The theorem holds for an arbitrary abelian variety.
 -/
 
 import Mathlib.RingTheory.Etale.Weakly
@@ -85,15 +90,15 @@ theorem section_fderiv_linear_combination {o : S →+* F} {i : F →+* S} {t : F
   obtain ⟨f, g, h1, h2⟩ := section_value_locally_fraction h h0 s
   obtain ⟨c, hc⟩ := H f
   obtain ⟨c', hc'⟩ := H g
-  refine ⟨(o f)⁻¹ • (c' - (o g / o f) • c), fun e E _ _ Z z0 hTraceBound hGram => ?_⟩
+  refine ⟨(o f)⁻¹ • (c' - (o g / o f) • c), fun e E _ _ Z z0 hZFixI hZDiff => ?_⟩
   have n0 : Z 0 f ≠ 0 := by rw [z0]; exact (map_ne_zero e).2 h1
-  have ne := (hGram f).continuousAt.eventually_ne n0
-  obtain ⟨D, d1, d2⟩ := exists_derivation_of_point_family hTraceBound hGram
-  have d := differentiableAt_div_zero (hGram g) (hGram f) n0
+  have ne := (hZDiff f).continuousAt.eventually_ne n0
+  obtain ⟨D, d1, d2⟩ := exists_derivation_of_point_family hZFixI hZDiff
+  have d := differentiableAt_div_zero (hZDiff g) (hZDiff f) n0
   have k : fderiv ℂ (fun x => Z x g) 0 = fderiv ℂ (fun x => Z x g / Z x f * Z x f) 0 :=
     EventuallyEq.fderiv_eq (ne.mono fun x hx => (div_mul_cancel₀ _ hx).symm)
   rw [z0] at d1
-  rw [fderiv_fun_mul d (hGram f), ← d2, ← d2, hc e _ D d1, hc' e _ D d1, ← sub_eq_iff_eq_add',
+  rw [fderiv_fun_mul d (hZDiff f), ← d2, ← d2, hc e _ D d1, hc' e _ D d1, ← sub_eq_iff_eq_add',
     ← inv_smul_eq_iff₀ n0] at k
   rw [EventuallyEq.fderiv_eq (ne.mono fun x hx => (h2 ℂ _ hx).2), ← k, z0]
   simp only [← d2, map_zero, zero_add, smul_zero, Pi.smul_apply, Pi.sub_apply, smul_eq_mul,

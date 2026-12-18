@@ -1,7 +1,15 @@
 /- Reading edition
-Encodes degree-bounded irreducible bivariate polynomials vanishing on a curve by
-coefficient sequences, extends parameter families by such curves, and proves curve
-definability rules hold under these encodings.
+Encodes curves by coefficient sequences: IsBoundedIrreducibleEquation n C y says
+coordinateForm n y is irreducible, has totalDegree at most n, and vanishes at C.z.
+extByScoredCurves extends Γ by curves C with HasBoundedRelation3 (n π) together
+with such encodings y; the only "score" is that bound n π, and
+exists_encoding_of_filtrationScore likewise starts from HasBoundedRelation3, not
+from a separate filtration score. pullback5 proves UniformlyFilteredDefinable for
+the curve projection from that extension; despite its name it is not a Hom
+pullback operation. IsBoundedIrreducibleEquation.indexWeight extracts
+HasBoundedRelation3 n from an encoding and computes no index weight.
+invariance_under_change_of_realization and curve_rules_of_inputs then prove the
+curve-family statement CurveFamiliesStatement from these encodings.
 -/
 
 import P.Vojta.C.CurveFunctionFieldDefinabilityInterface

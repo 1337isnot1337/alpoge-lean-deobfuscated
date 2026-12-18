@@ -1,6 +1,7 @@
 /- Reading edition
-Derives a local pairing lower bound at infinity from a uniform order bound, subtracting
-the normalized order contribution from the scaled base moment.
+Derives a local pairing lower bound at infinity. The scaled base moment loses an error
+term and a normalized order contribution, under a uniform filtration defect bound and a
+scale cap.
 -/
 
 module
@@ -28,10 +29,10 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone LocalModels Zer
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
 variable {w : Setup2 L} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {c : ℕ} {σ₀ : Type} [Fintype σ₀] [DecidableEq σ₀]
-  {bound12 indexType2 : Type} [Fintype bound12] [DecidableEq bound12] [Fintype indexType2] [DecidableEq indexType2] {N : ℕ} [NeZero N]
+  {boundIndexType indexType2 : Type} [Fintype boundIndexType] [DecidableEq boundIndexType] [Fintype indexType2] [DecidableEq indexType2] {N : ℕ} [NeZero N]
   {AlgNumbers : σ₀ ⊕ Unit → ℕ} [∀ γ, NeZero (AlgNumbers γ)] {C : Type} [Fintype C] [DecidableEq C]
   {cp : PermutingSymmetry w.toExt} {p : Place2 L}
-  {S : ImportedHeightTransferSite w.toLocalExpansionData cp p} (D : SphereCapData w sc g c σ₀ bound12 indexType2 N AlgNumbers C S)
+  {S : ImportedHeightTransferSite w.toLocalExpansionData cp p} (D : SphereCapData w sc g c σ₀ boundIndexType indexType2 N AlgNumbers C S)
 
 theorem base_mass_sub_errors_le_local_pairing_infty2 {Or : ℝ}
     (hOr : ∀ q, 2 * betaScaleIndex sc g ≤ q → S.res.filtrationDefect D.cur.D.supportFiltration OnePoint.infty q ≤ Or)
@@ -64,7 +65,7 @@ theorem base_mass_sub_errors_le_local_pairing_infty2 {Or : ℝ}
   have hg₀ : g₀.det = 1 := by simp [g₀, Matrix.det_fin_two_of]
   have hgx : g₀.map p.1.ι = chartMatrix (OnePoint.infty : OnePoint (algClosureZMod p.1.P)) := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [g₀, chartMatrix]
-  have hToFGZeroEqInfty : toF (𝔽 := L) g₀ = chartMatrix (OnePoint.infty : OnePoint L) := by
+  have hToFGEqInftyChart : toF (𝔽 := L) g₀ = chartMatrix (OnePoint.infty : OnePoint L) := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [g₀, chartMatrix]
   have hw : dist (D.lo.toNNReal • D.stepFiber D.Y) (S.res.restrictValue y) ≤ 3 := by
     have hF : D.stepFiber D.Y = S.res.restrictValue (partitionValue w.W D.Y) :=
@@ -73,7 +74,7 @@ theorem base_mass_sub_errors_le_local_pairing_infty2 {Or : ℝ}
     exact (S.res.reduceFiltration_dist_le _ _).trans (by rw [dist_comm]; exact hdy)
   have hFiltrationEstimate := ReductionData6.le_localPairing_scaledReduction (Z := S.res) D.cur.D.supportFiltration D.cur.k D.transfer16.betaScale2.toNNReal hg₀ hgx hy hw
     (le_refl (2 * betaScaleIndex sc g)) (hOr _ le_rfl)
-  rw [hToFGZeroEqInfty] at hFiltrationEstimate
+  rw [hToFGEqInftyChart] at hFiltrationEstimate
   have hSixNormLeTwiceErr : 6 * norm2 (S.res.projectiveReduction D.cur.D.supportFiltration) ≤ 2 * D.cur.err := by
     rw [S.res.normFromZero_projectiveReduction D.cur.D.supportFiltration (p := ((0 : L), (1 : L))) (by simp)]
     linarith [D.cur.hTripleNormLeErr]
@@ -109,11 +110,11 @@ theorem base_mass_sub_errors_le_local_pairing_infty2 {Or : ℝ}
     have e : D.lo * D.baseWeightMass * ((D.cur.k : ℝ) * D.transfer16.betaScale2) = D.cur.k * (D.lo * D.transfer16.betaScale2 * D.baseWeightMass) := by ring
     linarith
   set lo' : ℝ≥0 := D.lo.toNNReal with hLoPrimeDef
-  have hLoPrimePos : 0 < lo' := by rw [← NNReal.coe_pos, hLoCoe]; exact hLoPos
+  have hLoNNRealPos : 0 < lo' := by rw [← NNReal.coe_pos, hLoCoe]; exact hLoPos
   set s : ℝ≥0 := t / lo' with hsDef
   have hs1 : s ≤ 1 := by
-    rw [hsDef, div_le_one hLoPrimePos, ← NNReal.coe_le_coe, hLoCoe]; exact ht
-  have hst : s * lo' = t := div_mul_cancel₀ _ hLoPrimePos.ne'
+    rw [hsDef, div_le_one hLoNNRealPos, ← NNReal.coe_le_coe, hLoCoe]; exact ht
+  have hst : s * lo' = t := div_mul_cancel₀ _ hLoNNRealPos.ne'
   have hcc := LocalModels.ProjectiveFiltration.local_pairing_concave D.projectiveFiltration OnePoint.infty 0 (lo' • D.stepFiber D.Y) (s : ℝ)
     ⟨s.2, by exact_mod_cast hs1⟩
   rw [MetricCone.MetricCone2.geodesic_zero_left _ hs1, smul_smul, hst] at hcc

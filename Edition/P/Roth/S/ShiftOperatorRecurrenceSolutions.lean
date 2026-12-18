@@ -1,7 +1,8 @@
 /- Reading edition
-Defines the sequence shift endomorphism and polynomial-exponential basis sequences,
-showing that powers of linear factors annihilate lower-degree terms to prove that
-characteristic roots yield linear recurrence solutions.
+Defines the sequence shift endomorphism and the polynomial-exponential sequences
+k ^ j * a ^ k. A power (X - C a) ^ m annihilates these sequences for j < m. If that power
+divides the reversed characteristic polynomial, the sequence satisfies the reverse state
+recurrence.
 -/
 
 module

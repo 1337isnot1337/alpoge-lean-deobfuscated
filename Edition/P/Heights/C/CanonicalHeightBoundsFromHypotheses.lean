@@ -1,6 +1,7 @@
 /- Reading edition
 Packages preliminary hypotheses and derives bounds for height sublevel sets, individual
 points, subgroup counts, and linearly independent families of rational points.
+Warning: the hypothesis fields `den`, `num`, `can` and `badLocus` are inputs, not a denominator, numerator, canonical height or bad locus. `exists_witness_above_cubic_threshold` proves a canonical height exists; no cubic threshold appears. `hasCompactSupport2` is an Ackermann bound function, not compact support.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds

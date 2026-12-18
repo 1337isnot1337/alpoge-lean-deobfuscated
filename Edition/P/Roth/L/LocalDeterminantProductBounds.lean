@@ -1,6 +1,7 @@
 /- Reading edition
 Combines determinant estimates at infinite and finite places with the product formula to
-bound products of successive minima and selected frame determinants.
+bound products of successive minima and selected frame determinants. The plain binder name
+`hWitness` binds membership of a finite place in a finset, not a witness.
 -/
 
 module
@@ -31,7 +32,7 @@ theorem abs_det_le_factorial_mul_row_col_products {A : Type*} [CommRing A] [Nont
     _ = n.factorial * ((∏ i, c i) * ∏ j, l j) := by
         rw [sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
 
-private theorem finite_place_sum_le_of_forall_le3 (v : FinitePlace K) {ι : Type*} (s : Finset ι) (f : ι → K) (M : ℝ)
+private theorem finite_place_sum_le_of_forall_le (v : FinitePlace K) {ι : Type*} (s : Finset ι) (f : ι → K) (M : ℝ)
     (hM : 0 ≤ M) (hf : ∀ i ∈ s, v (f i) ≤ M) : v (∑ i ∈ s, f i) ≤ M :=
   Finset.sum_induction f (fun y => v y ≤ M)
     (fun p q hp hq => (FinitePlace.add_le v p q).trans (max_le hp hq)) (by simpa using hM) hf
@@ -39,7 +40,7 @@ private theorem finite_place_sum_le_of_forall_le3 (v : FinitePlace K) {ι : Type
 private theorem finite_place_det_le_prod_row_bounds (v : FinitePlace K) (Y : Matrix (Fin n) (Fin n) K) (c : Fin n → ℝ)
     (hc : ∀ i, 0 ≤ c i) (hY : ∀ i j, v (Y i j) ≤ c i) : v Y.det ≤ ∏ i, c i := by
   rw [det_apply]
-  refine finite_place_sum_le_of_forall_le3 v _ _ _ (prod_nonneg fun i _ => hc i) fun σ _ => ?_
+  refine finite_place_sum_le_of_forall_le v _ _ _ (prod_nonneg fun i _ => hc i) fun σ _ => ?_
   rw [FinitePlace.coe_apply, AbsoluteValue.map_units_int_smul, AbsoluteValue.map_prod]
   calc ∏ i, v.val (Y (σ i) i) ≤ ∏ i, c (σ i) :=
         prod_le_prod₀ (fun i _ => v.val.nonneg _) fun i _ => hY _ _
@@ -55,7 +56,7 @@ theorem finprod_le_prod_of_le_one {ι : Type*} (f : ι → ℝ) (hf : Function.H
   exact mul_le_of_le_one_left (prod_nonneg fun i _ => h0 i)
     (prod_le_one₀ (fun i _ => h0 i) fun i _ => h1 i)
 
-private theorem finite_place_le_one_of_is_integral9 (v : FinitePlace K) {α : K} (hα : IsIntegral ℤ α) : v α ≤ 1 := by
+private theorem finite_place_le_one_of_is_integral (v : FinitePlace K) {α : K} (hα : IsIntegral ℤ α) : v α ≤ 1 := by
   have h := FinitePlace.norm_le_one K v.maximalIdeal (⟨α, hα⟩ : 𝓞 K)
   rw [FinitePlace.norm_embedding_eq] at h
   exact h
@@ -114,7 +115,7 @@ private theorem one_le_pow_mul_prod_finite_places {α : K} (hα : IsIntegral ℤ
     1 ≤ H ^ Module.finrank ℚ K * ∏ v ∈ S, v α := by
   have hF := finprod_le_prod_of_le_one (fun v : FinitePlace K => v α)
     (FinitePlace.hasFiniteMulSupport h0) (fun v => v.val.nonneg _)
-    (fun v => finite_place_le_one_of_is_integral9 v hα) S
+    (fun v => finite_place_le_one_of_is_integral v hα) S
   rw [finprod_finite_places_eq_inv_prod_infinite h0] at hF
   have hP : ∏ w : InfinitePlace K, w α ^ w.mult ≤ H ^ Module.finrank ℚ K := by
     calc ∏ w : InfinitePlace K, w α ^ w.mult ≤ ∏ w : InfinitePlace K, H ^ w.mult :=
@@ -182,7 +183,7 @@ theorem det_prod_le_of_successive_minima_family (A : LocalFormMatrices K n) (a :
   have hF : detInfProd⁻¹ ≤ detFinProd := by
     have h := finprod_le_prod_of_le_one (fun v : FinitePlace K => v X.det)
       (FinitePlace.hasFiniteMulSupport hδ) (fun v => v.val.nonneg _)
-      (fun v => finite_place_le_one_of_is_integral9 v hDetIntegral) A.T
+      (fun v => finite_place_le_one_of_is_integral v hDetIntegral) A.T
     rwa [finprod_finite_places_eq_inv_prod_infinite hδ] at h
   have hNTPos : 0 < NT := prod_pos fun v _ => prod_pos fun i _ =>
     pow_pos (lt_trans one_pos (one_lt_residue_field_size2 v)) _
@@ -238,81 +239,81 @@ private theorem infinite_place_selected_forms_det_le {R : ℕ} {L : Fin R → Fi
 
 theorem one_le_mul_selected_forms_det_prod {R : ℕ} (L : Fin R → Fin n → K) (h₁ : ℝ) (hL : IntegralEntryBound L h₁)
     (hh : 0 ≤ h₁) (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin R)
-    (finiteIndex3 : FinitePlace K → Fin n → Fin R) (hF : PlacewiseLinearIndependent L T archIndex finiteIndex3) :
+    (finiteIndex : FinitePlace K → Fin n → Fin R) (hF : PlacewiseLinearIndependent L T archIndex finiteIndex) :
     1 ≤ ((n.factorial : ℝ) * Real.exp (n * h₁)) ^
         (Module.finrank ℚ K * Module.finrank ℚ K + Module.finrank ℚ K * R ^ n) *
-      ((∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w).det ^ w.mult) *
-        ∏ v ∈ T, v ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).fin v).det) := by
+      ((∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w).det ^ w.mult) *
+        ∏ v ∈ T, v ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).fin v).det) := by
   classical
   set d := Module.finrank ℚ K with hd
   set H : ℝ := n.factorial * Real.exp (n * h₁) with hH
   have hOneLeH : 1 ≤ H := one_le_mul_of_one_le_of_one_le
     (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero n))
     (Real.one_le_exp (by positivity))
-  have hIndexInImageSpec : ∀ J : Fin n → Fin R, ((∃ w : InfinitePlace K, archIndex w = J) ∨ ∃ v ∈ T, finiteIndex3 v = J) →
+  have hIndexInImageSpec : ∀ J : Fin n → Fin R, ((∃ w : InfinitePlace K, archIndex w = J) ∨ ∃ v ∈ T, finiteIndex v = J) →
       (Matrix.of fun i j => L (J i) j).det ≠ 0 := by
     rintro J (⟨w, rfl⟩ | ⟨v, hWitness, rfl⟩)
     · exact ((isUnit_iff_isUnit_det _).mp ((linearIndependent_rows_iff_isUnit
         (A := Matrix.of fun i j => L (archIndex w i) j)).mp (hF.1 w))).ne_zero
     · exact ((isUnit_iff_isUnit_det _).mp ((linearIndependent_rows_iff_isUnit
-        (A := Matrix.of fun i j => L (finiteIndex3 v i) j)).mp (hF.2 v hWitness))).ne_zero
+        (A := Matrix.of fun i j => L (finiteIndex v i) j)).mp (hF.2 v hWitness))).ne_zero
   have hint : ∀ J : Fin n → Fin R, IsIntegral ℤ (Matrix.of fun i j => L (J i) j).det :=
     fun J => is_integral_det_of_entries _ fun i j => (hL (J i) j).1
   have hcard : Fintype.card (InfinitePlace K) ≤ d := by
     rw [hd, ← InfinitePlace.sum_mult_eq, Fintype.card_eq_sum_ones]
     exact sum_le_sum fun w _ => Nat.succ_le_of_lt InfinitePlace.mult_pos
   have hI : 1 ≤ H ^ (d * d) *
-      ∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w).det ^ w.mult := by
+      ∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w).det ^ w.mult := by
     have h1 : ∀ w : InfinitePlace K,
-        1 ≤ H ^ d * w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w).det ^ w.mult :=
+        1 ≤ H ^ d * w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w).det ^ w.mult :=
       fun w => one_le_pow_mul_infinite_place_pow (hint (archIndex w)) (hIndexInImageSpec _ (Or.inl ⟨w, rfl⟩)) hOneLeH
         (fun w' => infinite_place_selected_forms_det_le hL (archIndex w) w') w
     have h2 : (1 : ℝ) ≤ ∏ w : InfinitePlace K,
-        H ^ d * w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w).det ^ w.mult := by
+        H ^ d * w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w).det ^ w.mult := by
       exact one_le_prod₀ fun w _ => h1 w
     calc (1 : ℝ) ≤ ∏ w : InfinitePlace K,
-          H ^ d * w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w).det ^ w.mult := h2
+          H ^ d * w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w).det ^ w.mult := h2
       _ = (H ^ d) ^ Fintype.card (InfinitePlace K) *
-          ∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w).det ^ w.mult := by
+          ∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w).det ^ w.mult := by
           rw [prod_mul_distrib, prod_const, card_univ]
       _ ≤ H ^ (d * d) *
-          ∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w).det ^ w.mult := by
+          ∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w).det ^ w.mult := by
           refine mul_le_mul_of_nonneg_right ?_
             (prod_nonneg fun w _ => pow_nonneg (w.1.nonneg _) _)
           rw [← pow_mul]
           exact pow_le_pow_right₀ hOneLeH (Nat.mul_le_mul_left _ hcard)
-  have hT : 1 ≤ H ^ (d * R ^ n) * ∏ v ∈ T, v ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).fin v).det := by
+  have hT : 1 ≤ H ^ (d * R ^ n) * ∏ v ∈ T, v ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).fin v).det := by
     set α : (Fin n → Fin R) → K := fun J => (Matrix.of fun i j => L (J i) j).det with hα
-    have hFinDetProductEq : ∏ v ∈ T, v ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).fin v).det =
-        ∏ J ∈ T.image finiteIndex3, ∏ v ∈ T with finiteIndex3 v = J, v (α J) := by
-      rw [← prod_fiberwise_of_maps_to (g := finiteIndex3) (t := T.image finiteIndex3)
-        (fun v hWitness => mem_image_of_mem finiteIndex3 hWitness)]
+    have hFinDetProductEq : ∏ v ∈ T, v ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).fin v).det =
+        ∏ J ∈ T.image finiteIndex, ∏ v ∈ T with finiteIndex v = J, v (α J) := by
+      rw [← prod_fiberwise_of_maps_to (g := finiteIndex) (t := T.image finiteIndex)
+        (fun v hWitness => mem_image_of_mem finiteIndex hWitness)]
       refine prod_congr rfl fun J _ => prod_congr rfl fun v hWitness => ?_
-      show v (Matrix.of fun i j => L (finiteIndex3 v i) j).det = v (α J)
+      show v (Matrix.of fun i j => L (finiteIndex v i) j).det = v (α J)
       rw [(mem_filter.1 hWitness).2]
-    have hIndexJ : ∀ J ∈ T.image finiteIndex3, 1 ≤ H ^ d * ∏ v ∈ T with finiteIndex3 v = J, v (α J) := by
+    have hIndexJ : ∀ J ∈ T.image finiteIndex, 1 ≤ H ^ d * ∏ v ∈ T with finiteIndex v = J, v (α J) := by
       intro J hIndexJ
       obtain ⟨v, hWitness, rfl⟩ := mem_image.1 hIndexJ
-      exact one_le_pow_mul_prod_finite_places (hint (finiteIndex3 v)) (hIndexInImageSpec _ (Or.inr ⟨v, hWitness, rfl⟩)) hOneLeH
-        (fun w => infinite_place_selected_forms_det_le hL (finiteIndex3 v) w) _
-    have h2 : (1 : ℝ) ≤ ∏ J ∈ T.image finiteIndex3, H ^ d * ∏ v ∈ T with finiteIndex3 v = J, v (α J) := by
+      exact one_le_pow_mul_prod_finite_places (hint (finiteIndex v)) (hIndexInImageSpec _ (Or.inr ⟨v, hWitness, rfl⟩)) hOneLeH
+        (fun w => infinite_place_selected_forms_det_le hL (finiteIndex v) w) _
+    have h2 : (1 : ℝ) ≤ ∏ J ∈ T.image finiteIndex, H ^ d * ∏ v ∈ T with finiteIndex v = J, v (α J) := by
       exact one_le_prod₀ hIndexJ
-    have hImageCardLe : (T.image finiteIndex3).card ≤ R ^ n := by
-      calc (T.image finiteIndex3).card ≤ Fintype.card (Fin n → Fin R) := card_le_univ _
+    have hImageCardLe : (T.image finiteIndex).card ≤ R ^ n := by
+      calc (T.image finiteIndex).card ≤ Fintype.card (Fin n → Fin R) := card_le_univ _
         _ = R ^ n := by simp [Fintype.card_fun, Fintype.card_fin]
     rw [hFinDetProductEq]
-    calc (1 : ℝ) ≤ ∏ J ∈ T.image finiteIndex3, H ^ d * ∏ v ∈ T with finiteIndex3 v = J, v (α J) := h2
-      _ = (H ^ d) ^ (T.image finiteIndex3).card *
-          ∏ J ∈ T.image finiteIndex3, ∏ v ∈ T with finiteIndex3 v = J, v (α J) := by
+    calc (1 : ℝ) ≤ ∏ J ∈ T.image finiteIndex, H ^ d * ∏ v ∈ T with finiteIndex v = J, v (α J) := h2
+      _ = (H ^ d) ^ (T.image finiteIndex).card *
+          ∏ J ∈ T.image finiteIndex, ∏ v ∈ T with finiteIndex v = J, v (α J) := by
           rw [prod_mul_distrib, prod_const]
-      _ ≤ H ^ (d * R ^ n) * ∏ J ∈ T.image finiteIndex3, ∏ v ∈ T with finiteIndex3 v = J, v (α J) := by
+      _ ≤ H ^ (d * R ^ n) * ∏ J ∈ T.image finiteIndex, ∏ v ∈ T with finiteIndex v = J, v (α J) := by
           refine mul_le_mul_of_nonneg_right ?_
             (prod_nonneg fun J _ => prod_nonneg fun v _ => v.val.nonneg _)
           rw [← pow_mul]
           exact pow_le_pow_right₀ hOneLeH (Nat.mul_le_mul_left _ hImageCardLe)
   calc (1 : ℝ) ≤ (H ^ (d * d) *
-        ∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).inf w).det ^ w.mult) *
-        (H ^ (d * R ^ n) * ∏ v ∈ T, v ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex3).fin v).det) :=
+        ∏ w : InfinitePlace K, w ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).inf w).det ^ w.mult) *
+        (H ^ (d * R ^ n) * ∏ v ∈ T, v ((LocalFormMatrices.ofPlacewiseRows L T archIndex finiteIndex).fin v).det) :=
         one_le_mul_of_one_le_of_one_le hI hT
     _ = _ := by rw [pow_add]; ring
 

@@ -1,7 +1,7 @@
 /- Reading edition
-States toolkit properties of truncated Witt polynomial rings, covering denominator
-clearing operators, derivative bounds, renaming, homogenization and extension data, then
-reduces an integer relation principle to them.
+Defines toolkit properties of truncated Witt polynomial rings. The definitions cover
+denominator clearing operators, derivative bounds, renaming, homogenization and extension
+data. The reduction statements at the end are propositions. Nothing is proved here.
 -/
 
 import P.ExplicitBounds.W.WittLiftsAndLocalTowerCriteria

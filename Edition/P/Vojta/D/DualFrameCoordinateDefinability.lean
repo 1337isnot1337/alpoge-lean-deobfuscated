@@ -1,7 +1,13 @@
 /- Reading edition
 Defines dual coordinate data for frames relative to chosen places, proves their uniqueness
 and definability, and introduces sized parameter records whose coordinate predicates are
-definable with countable fibers.
+definable with countable fibers. The record name `DualCoordinateParameters` states no orthogonality.
+The name `Dual.positiveOrderInf` states an evaluation submatrix equal to one, with no
+positive order or infimum. The name `vanishing_weights` states an evaluation bound.
+The name `tower_submodules_holds_above` states definability of the holds above predicate,
+with no tower of submodules. The name
+`exists_dualising_nodal_derivation2` states a derivation map equality, with no existence
+or nodal condition.
 -/
 
 import P.Vojta.D.DefinablePlaneModelsWithCountableFibers
@@ -75,27 +81,27 @@ theorem Dual.lift (sp : HasBoundedFibers.BoxEstimates) {k' K' : Type} [Field k']
 
 end
 
-theorem dual_coords_definable (gadget : EffectiveFormInputs) (wl : CurveDefinabilityRules) {Γ : GaussianRayAgreement} {C X s b} {r M : Γ.P → ℕ} (w : ℕ) {A Q}
+theorem dual_coords_definable (formInputs : EffectiveFormInputs) (wl : CurveDefinabilityRules) {Γ : GaussianRayAgreement} {C X s b} {r M : Γ.P → ℕ} (w : ℕ) {A Q}
     (σ : ∀ π, Fin (r π) → Fin (M π)) (h : BasePointFreePencilTrick Γ C X s b) (hr : ShiftChainCondition r) (hM : ShiftChainCondition M)
     (hA : IsDefinableFamily Γ (fun π => DualCoordIdx (r π) (M π)) A) (hQ : uniformlyDefinablePlaces Γ C (fun π => Fin (M π)) Q) :
     UniformlyDefinable Γ fun π x => ∃ f, Dual (X π x) (Q π x) w (σ π) (A π x) f := by
-  obtain ⟨g, tg, hg⟩ := gadget.fn.inverse4 h.cur
+  obtain ⟨g, tg, hg⟩ := formInputs.fn.inverse4 h.cur
   obtain ⟨e, heMem, he⟩ := h.x.1
-  refine gadget.fn.ex (W := fun π => Fin (r π)) (R := fun π x f => Dual (X π x) (Q π x) w (σ π) (A π x) f)
+  refine formInputs.fn.ex (W := fun π => Fin (r π)) (R := fun π x f => Dual (X π x) (Q π x) w (σ π) (A π x) f)
     (fun π => w * (2 * g π + 2 * e π)) h.cur (by fun_prop) (fun π x f hf => ⟨f, fun i => ?_, hf⟩) fun Γ' ρ f hf => ?_
-  · refine ((gadget.form ℂ _).form _ w _ (IsSectionBasis.mem_of_inputs hf.1 i)).trans ?_
+  · refine ((formInputs.form ℂ _).form _ w _ (IsSectionBasis.mem_of_inputs hf.1 i)).trans ?_
     have := hg π x
     have := he π x
     gcongr
   have p := pull h ρ
   have fr := IsAdmissible8.fin (hr.comp ρ.components2)
-  have hFin := IsAdmissible8.fin (hM.comp ρ.components2)
-  refine gadget.defs.and (wl.basis p (.const w) (hr.comp ρ.components2) hf) (gadget.defs.and
-    (gadget.defs.forallIndex (fr.abelianProd fr) fun Γ'' υ t => gadget.liftData5.eq ((hA.pull ρ).pullback4 υ fun π => .inl ((t π).1, σ _ (t π).2))
-      (gadget.liftData5.nat ((ShiftChainCondition.const 1).of_le2 fun π => by split_ifs <;> simp)))
-    (gadget.defs.and (definable_place_value_table gadget p.cur fr hFin (sub2 (hA.pull ρ) fun _ t => .inl t) (hQ.pull ρ) hf)
-      (definable_place_value_table gadget (f := fun π x i => (X _ (ρ.pt x)).D (f π x i)) p.cur fr hFin (sub2 (hA.pull ρ) fun _ t => .inr t)
-        (hQ.pull ρ) (uniformlyDefinableFunctions.intro fun Γ'' υ i => gadget.fn.exists_dualising_nodal_derivation2 (p.cur.pull υ) (p.x.pull υ) (hf.pullback4 υ i)))))
+  have hMChain := IsAdmissible8.fin (hM.comp ρ.components2)
+  refine formInputs.defs.and (wl.basis p (.const w) (hr.comp ρ.components2) hf) (formInputs.defs.and
+    (formInputs.defs.forallIndex (fr.abelianProd fr) fun Γ'' υ t => formInputs.liftData5.eq ((hA.pull ρ).pullback4 υ fun π => .inl ((t π).1, σ _ (t π).2))
+      (formInputs.liftData5.nat ((ShiftChainCondition.const 1).of_le2 fun π => by split_ifs <;> simp)))
+    (formInputs.defs.and (definable_place_value_table formInputs p.cur fr hMChain (sub2 (hA.pull ρ) fun _ t => .inl t) (hQ.pull ρ) hf)
+      (definable_place_value_table formInputs (f := fun π x i => (X _ (ρ.pt x)).D (f π x i)) p.cur fr hMChain (sub2 (hA.pull ρ) fun _ t => .inr t)
+        (hQ.pull ρ) (uniformlyDefinableFunctions.intro fun Γ'' υ i => formInputs.fn.exists_dualising_nodal_derivation2 (p.cur.pull υ) (p.x.pull υ) (hf.pullback4 υ i)))))
 
 structure DualCoordinateParameters where
   (g n N s M : ℕ)
@@ -149,37 +155,37 @@ end
 def HoldsAbove (π : DualCoordinateParameters) (y : CoordIndex π → ℂ) (C : PlaneCurveField) : Prop := ∃ X e,
   IsNormalizedFrameData π.g 2 2 π.N π.N C.z X (fun i => y (.inl (.inr i))) e ∧ ∃ Q, HasDualPlaceData π y X Q
 
-theorem tower_submodules_holds_above (gadget : EffectiveFormInputs) (wl : CurveDefinabilityRules) (Γ : GaussianRayAgreement) (ρ : Γ.P → DualCoordinateParameters) (y : ∀ π, Γ.X π → CoordIndex (ρ π) → ℂ) (C)
+theorem tower_submodules_holds_above (formInputs : EffectiveFormInputs) (wl : CurveDefinabilityRules) (Γ : GaussianRayAgreement) (ρ : Γ.P → DualCoordinateParameters) (y : ∀ π, Γ.X π → CoordIndex (ρ π) → ℂ) (C)
     (h : ShiftChainCondition ρ) (hy : IsDefinableFamily Γ (fun π => CoordIndex (ρ π)) y) (hC : UniformlyFilteredDefinable Γ C) :
     UniformlyDefinable Γ fun π x => HoldsAbove (ρ π) (y π x) (C π x) := by
   obtain ⟨hg, -, hN, hs, hM, -⟩ := components2 h
   refine wl.definable_exists_frame_family (n₀ := fun _ => 2) (n₁ := fun _ => 2) (R := fun π x X _ => ∃ Q, HasDualPlaceData (ρ π) (y π x) X Q) hC hs
     (sub2 hy fun _ i => .inl (.inr i)) hg (.const 2) (.const 2) hN fun Γ' τ X e hX he _ => ?_
   have p : BasePointFreePencilTrick Γ' (τ.pullback5 C) X _ _ := ⟨hC.pull τ, hX, hs.comp τ.components2, sub2 (hy.pull τ) fun _ i => .inl (.inr i)⟩
-  refine gadget.pl.ex p.cur (.fin (hM.comp τ.components2)) fun Γ'' υ Q hQ => ?_
+  refine formInputs.pl.ex p.cur (.fin (hM.comp τ.components2)) fun Γ'' υ Q hQ => ?_
   have t := τ.components2.comp υ.components2
   have hy' := (hy.pull τ).pull υ
   have p' := pull p υ
   have d (w : ℕ) := (ShiftChainCondition.const (2 * w - 1)).mul (ShiftChainCondition.sub2 (g := fun _ => 1) (hg.comp t))
-  exact gadget.defs.and (definable_place_enumeration gadget wl p' ((ShiftChainCondition.const 33).mul ((hN.comp t).pow (.const 2))) (hM.comp t)
-    (sub2 hy' fun _ j => .inr (.inl j)) hQ) <| gadget.defs.and
-    (dual_coords_definable gadget wl 1 _ p' (hg.comp t) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inl (.inl t)))) hQ) <| gadget.defs.and
-    (dual_coords_definable gadget wl 2 _ p' (d 2) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inl (.inr t)))) hQ) <| gadget.defs.and
-    (dual_coords_definable gadget wl 7 _ p' (d 7) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inr (.inl t)))) hQ)
-    (dual_coords_definable gadget wl 17 _ p' (d 17) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inr (.inr t)))) hQ)
+  exact formInputs.defs.and (definable_place_enumeration formInputs wl p' ((ShiftChainCondition.const 33).mul ((hN.comp t).pow (.const 2))) (hM.comp t)
+    (sub2 hy' fun _ j => .inr (.inl j)) hQ) <| formInputs.defs.and
+    (dual_coords_definable formInputs wl 1 _ p' (hg.comp t) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inl (.inl t)))) hQ) <| formInputs.defs.and
+    (dual_coords_definable formInputs wl 2 _ p' (d 2) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inl (.inr t)))) hQ) <| formInputs.defs.and
+    (dual_coords_definable formInputs wl 7 _ p' (d 7) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inr (.inl t)))) hQ)
+    (dual_coords_definable formInputs wl 17 _ p' (d 17) (hM.comp t) (sub2 hy' fun _ t => .inr (.inr (.inr (.inr t)))) hQ)
 
 theorem uniform_box_bound_holds_above (pointBounds5 : PointBounds2) (hRigid2 : DirectionalRigidity) (π : DualCoordinateParameters) (C : PlaneCurveField) : HasUniformBoxBound .inl fun y => HoldsAbove π y C := fun c => by
   have one (X : Frame ℂ C.K) (Q) : {y | (∃ e, IsNormalizedFrameData π.g 2 2 π.N π.N C.z X (fun i => c (.inr i)) e) ∧ HasDualPlaceData π y X Q ∧
       y ∘ .inl = c}.Subsingleton := by
-    rintro y ⟨⟨e, hf⟩, ⟨h0, ⟨_, h₁⟩, ⟨_, h₂⟩, ⟨_, h₃⟩, _, h₄⟩, rfl⟩ y' ⟨-, ⟨hZero, ⟨_, h₁'⟩, ⟨_, h₂'⟩, ⟨_, h₃'⟩, _, hLastProp⟩, hc⟩
-    have hCardEq := vanishing_weights hf.card
+    rintro y ⟨⟨e, hf⟩, ⟨h0, ⟨_, h₁⟩, ⟨_, h₂⟩, ⟨_, h₃⟩, _, h₄⟩, rfl⟩ y' ⟨-, ⟨hPlaceData, ⟨_, h₁'⟩, ⟨_, h₂'⟩, ⟨_, h₃'⟩, _, hDualWeight17⟩, hc⟩
+    have hEvalBound := vanishing_weights hf.card
     funext v
     rcases v with t | t | (t | t) | t | t
-    exacts [(congrFun hc t).symm, (h0.2 t).trans (hZero.2 t).symm,
-      congrFun (h₁.coordinates_unique hf.branch (by omega) (hCardEq.mono (by omega)) h0.1 pointBounds5 h₁') t,
-      congrFun (h₂.coordinates_unique hf.branch (by omega) (hCardEq.mono (by omega)) h0.1 pointBounds5 h₂') t,
-      congrFun (h₃.coordinates_unique hf.branch (by omega) (hCardEq.mono (by omega)) h0.1 pointBounds5 h₃') t,
-      congrFun (h₄.coordinates_unique hf.branch (by omega) (hCardEq.mono (by omega)) h0.1 pointBounds5 hLastProp) t]
+    exacts [(congrFun hc t).symm, (h0.2 t).trans (hPlaceData.2 t).symm,
+      congrFun (h₁.coordinates_unique hf.branch (by omega) (hEvalBound.mono (by omega)) h0.1 pointBounds5 h₁') t,
+      congrFun (h₂.coordinates_unique hf.branch (by omega) (hEvalBound.mono (by omega)) h0.1 pointBounds5 h₂') t,
+      congrFun (h₃.coordinates_unique hf.branch (by omega) (hEvalBound.mono (by omega)) h0.1 pointBounds5 h₃') t,
+      congrFun (h₄.coordinates_unique hf.branch (by omega) (hEvalBound.mono (by omega)) h0.1 pointBounds5 hDualWeight17) t]
   refine ((hRigid2 ℂ C.K C.z π.g 2 2 π.N π.s).1.biUnion fun X _ =>
     (countable_tuples_with_range (progressionPlaces X (fun i => c (.inr i)) (33 * π.N ^ 2)) π.M).biUnion fun Q _ => (one X Q).countable).mono ?_
   rintro y ⟨⟨X, e, h1, Q, h2⟩, rfl⟩

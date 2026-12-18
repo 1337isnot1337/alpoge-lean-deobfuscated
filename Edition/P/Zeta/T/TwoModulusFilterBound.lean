@@ -1,6 +1,9 @@
 /- Reading edition
-Counts wraparound events under translations, checks admissibility of tiered weights and
-selects a chain of moduli to prove a lift bound for the digit shift.
+Counts wraparound events under translations, checks admissibility of tiered weights and selects a
+chain of moduli to prove a lift bound for the digit shift. Warnings: `hMuLower` states the upper
+bound `Real.log Q' ≤ T ^ (1 / 1000 : ℝ)`, not a lower bound. `hSmallTermBound` binds `0 ≤ τ`, not
+a bound on a small term. No simplex property of `weightedSimplex` is stated or proved in this
+module.
 -/
 
 module
@@ -23,7 +26,7 @@ namespace ZetaTheory.BlockIndex3.Supply
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.ProjectiveLineShells ZetaTheory.Filter
 
 
-private theorem card_filter_add_overflow_le2 {n : ℕ} [NeZero n] (a : ZMod n) (v : ℕ) :
+private theorem card_filter_add_overflow_le {n : ℕ} [NeZero n] (a : ZMod n) (v : ℕ) :
     (Finset.univ.filter fun c : ZMod n => n ≤ (a + c).val + v).card ≤ v := by
   classical
   have h1 : (Finset.univ.filter fun c : ZMod n => n ≤ (a + c).val + v).card =
@@ -67,7 +70,7 @@ private theorem card_wraparound_mul_le {X : Type*} [Fintype X] {n : ℕ} [NeZero
     _ = ∑ x : X, (Finset.univ.filter fun c : ZMod n => n ≤ (φ x + c).val + v x).card := by
         simp only [Finset.card_filter, hφ, hWitness]
         exact Finset.sum_comm
-    _ ≤ ∑ _x : X, V := Finset.sum_le_sum fun x _ => (card_filter_add_overflow_le2 (φ x) (v x)).trans (hV x)
+    _ ≤ ∑ _x : X, V := Finset.sum_le_sum fun x _ => (card_filter_add_overflow_le (φ x) (v x)).trans (hV x)
     _ = V * Fintype.card X := by
         rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_comm]
 
@@ -332,18 +335,18 @@ theorem digitShift_le_two_moduli : ∃ c : ℕ, ∀ {w : ZeroEstimates.Setup2} {
   refine ⟨c₀, ?_⟩
   intro w sc g κ m N Q N₁ i₀ kl logTwoSteps _ _ _ 𝓔 ξ δ S Λ e τ hScaleOk _ hK hBalance6 hsup hNQ hLogQ ζ₁ ζ hζ₁ hζ h₁ hM
     hSmallTermBound hτ₁ hτ
-  obtain ⟨Q', Q₂, hQPrimePos, hQTwoPos2, hQQ', hQPrimeLe2, hLo, hMuLower, hHi, hHiLeTTwo⟩ :=
+  obtain ⟨Q', Q₂, hQPrimePos, hQTwoPositive, hQQ', hQPrimeLe2, hLo, hMuLower, hLogQTwoLower, hHiLeTTwo⟩ :=
     exists_modulus_chain sc.hundred_le_T hBalance6 (NeZero.pos Q) hLogQ
   have : NeZero Q' := ⟨hQPrimePos.ne'⟩
-  have : NeZero Q₂ := ⟨hQTwoPos2.ne'⟩
+  have : NeZero Q₂ := ⟨hQTwoPositive.ne'⟩
   have hper : ∀ α : CoordIndex2 κ m, Le (PrimePowerApproximation.addLiftedResidue Q N₁) (ζ₁ α).toStructuralData (ζ α).toStructuralData (PrimePowerApproximation.lowDigitSum sc 2) := by
     intro α
-    obtain ⟨hA2, hAAux, hALower, ha4⟩ := rowWeight_admissible (kl := kl) (m := m) hK α.2
+    obtain ⟨hRowDecreasing, hAAux, hRowLeOne, ha4⟩ := rowWeight_admissible (kl := kl) (m := m) hK α.2
     obtain ⟨hb1, hb2, hBBound, hProductEstimate⟩ := tieredWeight_admissible (kl := kl) hK α
-    have hSupA := hsup _ hA2 hAAux hALower ha4
+    have hSupA := hsup _ hRowDecreasing hAAux hRowLeOne ha4
     have hSupB := hsup _ hb1 hb2 hBBound hProductEstimate
     exact hc₀ (iteratedTier_final_le_tieredWeight α) (hSupA.1 Q' hLo hMuLower).some (hSupB.1 Q' hLo hMuLower).some
-      (hSupA.1 Q₂ hHi hHiLeTTwo).some (hζ₁ α) (hζ α) hNQ hQQ' hQPrimeLe2 hHiLeTTwo hMuLower hScaleOk
+      (hSupA.1 Q₂ hLogQTwoLower hHiLeTTwo).some (hζ₁ α) (hζ α) hNQ hQQ' hQPrimeLe2 hHiLeTTwo hMuLower hScaleOk
   have hpi : Le (fun (a : CoordIndex2 κ m → ZMod Q) (d : CoordIndex2 κ m → ZMod N₁) α => PrimePowerApproximation.addLiftedResidue Q N₁ (a α) (d α))
       (StructuralData.stack fun α => (ζ₁ α).toStructuralData) (StructuralData.stack fun α => (ζ α).toStructuralData)
       (Real.sqrt (∑ _α : CoordIndex2 κ m, PrimePowerApproximation.lowDigitSum sc 2 ^ 2)) :=

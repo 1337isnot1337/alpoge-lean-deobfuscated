@@ -1,6 +1,7 @@
 /- Reading edition
-Separates powers of an adjoined Teichmüller inverse from evaluated monomials and bounds
-the filtration weight after clearing those powers.
+Splits an evaluated monomial into a Teichmüller power times a monomial in the
+remaining coordinates, or shows it vanishes. That split then clears inverse powers
+from evaluated monomials while controlling the filtration weight.
 -/
 
 module

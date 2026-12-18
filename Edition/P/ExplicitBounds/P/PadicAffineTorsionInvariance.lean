@@ -1,7 +1,11 @@
 /- Reading edition
-Uses uniform p-adic estimates for affine coordinates and a quadratic approximation to
-division near the identity to establish prime-to-p torsion invariance for sufficiently
-large primes.
+Uses uniform p-adic estimates for affine coordinates, eventual integral affine charts at
+large primes, and a quadratic approximation to division near the identity to establish
+prime-to-p torsion invariance for sufficiently large primes. Warning: several local names
+are reused with different meanings in different scopes, including `hEventually57`,
+`hNear11`, `hNormOne14`, `hBound104`, `hFirst21`, `hSecond17`, `hLeft21`, `hRight17`,
+`huSpec11`, `hNormEq36`, and `hNeZero82`. Some state no bound, norm, or nonzero fact at all.
+Read each binder from its type.
 -/
 
 import Mathlib.Order.Filter.FilterProduct
@@ -129,12 +133,12 @@ theorem eventually_tensor_eval_bounds (hx : Algebra.adjoin M (Set.range x) = ⊤
   | add a b ha hb =>
     refine (ha.and5 hb).mono fun _ _ _ h r hr u u' w w' k k' => ?_
     obtain ⟨a1, a2, a3⟩ := h.1 r hr _ _ _ _ k k'
-    obtain ⟨hLeft21, hRight17, hFirstCardLe⟩ := h.2 r hr _ _ _ _ k k'
+    obtain ⟨hLeft21, hRight17, hSecondDifferenceBound⟩ := h.2 r hr _ _ _ _ k k'
     simp only [map_add]
     refine ⟨IndexSet.norm_add_le5 a1 hLeft21, ?_, ?_⟩
     · convert IndexSet.norm_add_le5 a2 hRight17 using 2
       ring
-    · convert IndexSet.norm_add_le5 a3 hFirstCardLe using 2
+    · convert IndexSet.norm_add_le5 a3 hSecondDifferenceBound using 2
       ring
 
 end ArithBounds.AbelianVariety2.Affine
@@ -344,13 +348,13 @@ theorem eventually_division_error_formula :
     ((eventually_tensor_eval_bounds C.x C.gen f).and5
       (EventuallyAtLargePrimes.forall_finite2 fun l =>
       eventually_tensor_eval_bounds C.x C.gen (f ^ k (C₀.x l)))).mono
-      fun p _ e h r hrNonneg7 r1 P P' w w' hFirst21 hSecond17 hNear11 => ?_⟩
-  have h5 := (h.1 r hrNonneg7 _ _ _ _ (hNear11.refl_left hrNonneg7) hNear11.symm).2.1
+      fun p _ e h r hrNonneg r1 P P' w w' hFirst21 hSecond17 hNear11 => ?_⟩
+  have h5 := (h.1 r hrNonneg _ _ _ _ (hNear11.refl_left hrNonneg) hNear11.symm).2.1
   obtain ⟨u, hNeZero82, h7⟩ := h4 P P' w w' hFirst21 hSecond17 fun h0 => by
     rw [h0, h3, map_zero, map_one, zero_sub, norm_neg, norm_one] at h5
     exact h5.not_gt r1
   refine ⟨u, hNeZero82, fun l => ⟨?_, ?_⟩⟩
-  · have := (h.2 l r hrNonneg7 _ _ _ _ (hNear11.refl_left hrNonneg7) hNear11.symm).2.1
+  · have := (h.2 l r hrNonneg _ _ _ _ (hNear11.refl_left hrNonneg) hNear11.symm).2.1
     rwa [map_pow (productMap w w), h3, one_pow, map_one] at this
   · rw [map_sub, map_mul, AlgHom.commutes, ← h2, ← h7, ← map_sub, ← map_mul, sub_mul]
 
@@ -364,13 +368,13 @@ theorem eventually_div_close_to_identity : EventuallyAtLargePrimes fun _ _ e => 
   refine (h3.and5 ((EventuallyAtLargePrimes.forall_finite2 fun l =>
     eventually_tensor_eval_bounds C.x C.gen (H l)).and5
     (EventuallyAtLargePrimes.forall_finite2 fun l =>
-      eventually_integral_base_element (ε (C₀.x l))))).mono fun p _ e h r hrNonneg7 r1 P P' w w' hFirst21 hSecond17 hNear11 =>
+      eventually_integral_base_element (ε (C₀.x l))))).mono fun p _ e h r hrNonneg r1 P P' w w' hFirst21 hSecond17 hNear11 =>
         ?_
-  obtain ⟨u, h4, h5⟩ := h.1 r hrNonneg7 r1 P P' w w' hFirst21 hSecond17 hNear11
-  obtain ⟨u', hNeZero82, h7⟩ := h.1 r hrNonneg7 r1 P P w w hFirst21 hFirst21 (hNear11.refl_left hrNonneg7)
+  obtain ⟨u, h4, h5⟩ := h.1 r hrNonneg r1 P P' w w' hFirst21 hSecond17 hNear11
+  obtain ⟨u', hNeZero82, h7⟩ := h.1 r hrNonneg r1 P P w w hFirst21 hFirst21 (hNear11.refl_left hrNonneg)
   obtain rfl := h1.unique2 (div_self' P ▸ hNeZero82)
   have hBound104 : ∀ l, ‖e (u (C₀.x l)) - e (o (C₀.x l))‖ ≤ r := fun l => by
-    have hNormEq36 := (h.2.1 l r hrNonneg7 _ _ _ _ (hNear11.refl_left hrNonneg7) hNear11.symm).2.1
+    have hNormEq36 := (h.2.1 l r hrNonneg _ _ _ _ (hNear11.refl_left hrNonneg) hNear11.symm).2.1
     have hNormOne14 : ‖e (productMap w w' (F l))‖ = 1 := by
       rw [IndexSet.norm_eq_of_sub_lt (a := (1 : PadicAlgCl p))
         (by rw [norm_sub_rev, norm_one]; exact (h5 l).1.trans_lt r1), norm_one]
@@ -390,17 +394,17 @@ theorem eventually_div_quadratic_error2 : EventuallyAtLargePrimes fun _ _ e => �
   obtain ⟨F, H, h3⟩ := eventually_division_error_formula C₀ hε h2
   refine (h3.and5 (EventuallyAtLargePrimes.forall_finite2 fun l =>
     eventually_tensor_eval_bounds C₀.x C₀.gen (H l))).mono
-    fun p _ e h r hrNonneg7 r1 P P' w w' u hFirst21 hSecond17 hNear11 hNormEq36 hNormOne14 huSpec11 l => ?_
-  obtain ⟨_, a1, a2⟩ := h.1 r hrNonneg7 r1 P P' w w' hFirst21 hSecond17 (hNormEq36.trans hNormOne14.symm)
-  obtain ⟨_, hLeft21, hRight17⟩ := h.1 r hrNonneg7 r1 P 1 w o hFirst21 h1 hNormEq36
-  obtain ⟨_, c1, c2⟩ := h.1 r hrNonneg7 r1 P' 1 w' o hSecond17 h1 hNormOne14
-  obtain ⟨_, d1, d2⟩ := h.1 r hrNonneg7 r1 P' P' w' w' hSecond17 hSecond17 (hNormOne14.refl_left hrNonneg7)
+    fun p _ e h r hrNonneg r1 P P' w w' u hFirst21 hSecond17 hNear11 hNormEq36 hNormOne14 huSpec11 l => ?_
+  obtain ⟨_, a1, a2⟩ := h.1 r hrNonneg r1 P P' w w' hFirst21 hSecond17 (hNormEq36.trans hNormOne14.symm)
+  obtain ⟨_, hLeft21, hRight17⟩ := h.1 r hrNonneg r1 P 1 w o hFirst21 h1 hNormEq36
+  obtain ⟨_, c1, c2⟩ := h.1 r hrNonneg r1 P' 1 w' o hSecond17 h1 hNormOne14
+  obtain ⟨_, d1, d2⟩ := h.1 r hrNonneg r1 P' P' w' w' hSecond17 hSecond17 (hNormOne14.refl_left hrNonneg)
   obtain rfl := hNear11.unique2 a1
   obtain rfl := hFirst21.unique2 (div_one P ▸ hLeft21)
   obtain rfl := hSecond17.unique2 (div_one P' ▸ c1)
   obtain rfl := h1.unique2 (div_self' P' ▸ d1)
-  have s1 := (h.2 l r hrNonneg7 _ _ _ _ hNormEq36 hNormOne14).2.2
-  have s2 := (h.2 l r hrNonneg7 _ _ _ _ hNormOne14 hNormOne14).2.2
+  have s1 := (h.2 l r hrNonneg _ _ _ _ hNormEq36 hNormOne14).2.2
+  have s2 := (h.2 l r hrNonneg _ _ _ _ hNormOne14 hNormOne14).2.2
   convert IndexSet.norm_sub_le2 (IndexSet.norm_add_le5 (IndexSet.norm_sub_le2
     (IndexSet.norm_sub_le2 s1 s2) (norm_mul_le_of_bounds (huSpec11.sub l) (a2 l).1))
     (norm_mul_le_of_bounds (hNormEq36.sub l) (hRight17 l).1)) (norm_mul_le_of_bounds (hNormOne14.sub l) (c2 l).1) using 2
@@ -415,7 +419,7 @@ theorem eventually_nearby_torsion_eq_one :
     (eventually_div_quadratic_error2 hε h1 h2)).mono
     fun p hp e h Q u hFirst21 r₀ r1 hSecond17 N hN hQ => ?_
   obtain ⟨r, hr⟩ : ∃ r, r = ‖fun l => e (u (C₀.x l)) - e (o (C₀.x l))‖ := ⟨_, rfl⟩
-  have hrNonneg7 : 0 ≤ r := hr ▸ norm_nonneg _
+  have hrNonneg : 0 ≤ r := hr ▸ norm_nonneg _
   have r2 : r < 1 := hr ▸ (pi_norm_lt_iff one_pos).2 fun l => (hSecond17.sub l).trans_lt r1
   have hNear11 : PadicCoordinateClose C₀.x e r u o := ⟨hSecond17.left, hSecond17.right, fun l => hr ▸ norm_le_pi_norm
     (fun l => e (u (C₀.x l)) - e (o (C₀.x l))) l⟩
@@ -423,12 +427,12 @@ theorem eventually_nearby_torsion_eq_one :
       ‖e (v (C₀.x l)) - e (o (C₀.x l)) + n * (e (u (C₀.x l)) - e (o (C₀.x l)))‖ ≤ r * r := by
     intro n
     induction n with
-    | zero => exact ⟨o, h1, hNear11.symm.refl_left hrNonneg7, fun l => by simpa using mul_nonneg hrNonneg7 hrNonneg7⟩
+    | zero => exact ⟨o, h1, hNear11.symm.refl_left hrNonneg, fun l => by simpa using mul_nonneg hrNonneg hrNonneg⟩
     | succ n ih =>
       obtain ⟨v, a1, a2, a3⟩ := ih
-      obtain ⟨v', hLeft21, hRight17⟩ := h.1 r hrNonneg7 r2 _ _ _ _ a1 hFirst21 (a2.trans hNear11.symm)
+      obtain ⟨v', hLeft21, hRight17⟩ := h.1 r hrNonneg r2 _ _ _ _ a1 hFirst21 (a2.trans hNear11.symm)
       refine ⟨v', by rwa [pow_succ, ← div_eq_mul_inv], hRight17, fun l => ?_⟩
-      convert IndexSet.norm_add_le5 (h.2 r hrNonneg7 r2 _ _ _ _ _ a1 hFirst21 hLeft21 a2 hNear11 hRight17 l) (a3 l) using 2
+      convert IndexSet.norm_add_le5 (h.2 r hrNonneg r2 _ _ _ _ _ a1 hFirst21 hLeft21 a2 hNear11 hRight17 l) (a3 l) using 2
       push_cast
       ring
   obtain ⟨v, a1, -, a3⟩ := key N
@@ -437,7 +441,7 @@ theorem eventually_nearby_torsion_eq_one :
   have hN' : ‖(N : PadicAlgCl p)‖ = 1 := (IsUltrametricDist.norm_natCast_le_one _ _).antisymm
     (not_lt.1 fun k =>
       hp.out.coprime_iff_not_dvd.1 hN.symm (torsionInput.norm_natCast_lt_one_iff_dvd.1 k))
-  have h3 : r ≤ r * r := hr.trans_le ((pi_norm_le_iff_of_nonneg (mul_nonneg hrNonneg7 hrNonneg7)).2 fun l => by
+  have h3 : r ≤ r * r := hr.trans_le ((pi_norm_le_iff_of_nonneg (mul_nonneg hrNonneg hrNonneg)).2 fun l => by
     simpa [hN'] using a3 l)
   have h4 : r = 0 := by nlinarith
   exact hFirst21.eq_of_coord_eq h1 fun l => e.injective (sub_eq_zero.1 (norm_le_zero_iff.1 (h4 ▸ hNear11.sub l)))

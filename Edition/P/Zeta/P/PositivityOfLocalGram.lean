@@ -1,7 +1,12 @@
 /- Reading edition
-Proves the Gram pairing of a filtration with stabilizer-fixed fibres against one pairing
-nonnegatively with all suitable constant lifts is nonnegative, assuming a locality
-hypothesis on the labels.
+gram_nonneg_of_fixed_positive proves one nonnegativity statement. Let p be prime, let W be a
+dense ResidueClosureModel p, let Y : SampleDomain → Γ satisfy Loc Y, and let ξ and ζ both have
+type FrobeniusProjectiveFiltration p W.M. Assume Invariant2 Y (ξ.eval2 s) for every s. Assume
+also that for every u : W.M.F with FixedByFiniteCoordStabilizer u, the pairing
+pairing2 (ProjectiveFiltration.constantLift _ u) ζ is nonnegative. Then pairing2 ξ ζ is
+nonnegative. Fixedness of the fibres of ξ is not assumed directly; it is derived from Loc Y and
+the Invariant2 hypothesis in the proof. The variables S, n, r, and Z declared above the theorem
+do not occur in its statement and are not hypotheses of the result.
 -/
 
 module

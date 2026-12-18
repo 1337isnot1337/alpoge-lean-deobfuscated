@@ -1,7 +1,8 @@
 /- Reading edition
-Defines sheared and opposite-cell graded families on boxes, scale gap predicates, energy
-and weight sums over levels, an interlacing profile condition, and index maps restricting
-box variables.
+Proves the shift and add map on boxes is balanced. Defines the sheared family, its
+graded component over a second box, one scale gap predicate, self energy and weight
+sums, an interlacing profile condition, and the lower index, sheared upper coordinates,
+and lower restriction of box variables.
 -/
 
 module

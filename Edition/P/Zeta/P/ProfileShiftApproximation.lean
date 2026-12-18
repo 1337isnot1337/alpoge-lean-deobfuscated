@@ -1,7 +1,10 @@
 /- Reading edition
-Shows casting an approximant along a profile equality keeps its family, and assembles
-hypotheses to approximate the 5r-shifted single node family by an r-scaled stack of
-decaying-profile approximants.
+Shows casting a vanishing weights family along a profile equality keeps its structural
+data, and assembles hypotheses so the 5r cut-out of the single node family is approximated
+by an r-scaled stack of linear decay profile approximants, with error a negative power of
+Theta. Warning: `BlockIndex3`, `ScaleConditions2`, `SaturationEstimates` and
+`bandIndicatorProfile2` are shared names, `threshold_le_half` states a lower bound, and
+plain names `hUSub3` and `hThetaLeT` state the wrong bound.
 -/
 
 module
@@ -30,7 +33,7 @@ theorem cast_family_eq {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {q
   subst h
   rfl
 
-theorem saturated_profile_shift_approx (hTS : BlockIndex3.MainApproximation) (hRH2 : ZeroEstimates.BandApproximantExists) (hExistsConst2 : ∃ c₀ : ℕ, ∀ ce : ℕ, c₀ ≤ ce → ∀ A : ℕ, ∃ C c : ℕ,
+theorem saturated_profile_shift_approx (hTS : BlockIndex3.MainApproximation) (hRH2 : ZeroEstimates.BandApproximantExists) (hExistsConst : ∃ c₀ : ℕ, ∀ ce : ℕ, c₀ ≤ ce → ∀ A : ℕ, ∃ C c : ℕ,
     ∀ (w : ZeroEstimates.Setup2) (sc : InfiniteDepthScaling) (g : ExtendedGridPoint), ScaleConditions2 c₀ sc g →
     GridParameters c sc g sc.T → (g.β * sc.T) ^ c ≤ sc.G → PrimePowerApproximation.isAdmissible2 sc → sc.G ^ c ≤ sc.ω.Λ → sc.e = (sc.T ^ ce)⁻¹ →
     ∀ (Θ : ℝ) (r : ℕ), 1 ≤ r → r ≤ sc.n → (r : ℝ) ≤ Θ → 100 ≤ Θ → Θ ^ c ≤ sc.T →
@@ -63,17 +66,17 @@ theorem saturated_profile_shift_approx (hTS : BlockIndex3.MainApproximation) (hR
       TransferCertificate.ControlledApprox (TransferCertificate.cutOutInWeight (5 * r : ℝ≥0) (singleWeightNodeFamily r 0 J q' ϖ R))
         (StructuralData.smul (r : ℝ≥0) (StructuralData.stack fun α : Unit × Fin (r + 1) => (J' α.2).toRationalApproximantFamily.toStructuralData))
         (Θ ^ (-(A : ℝ))) := by
-  obtain ⟨baseConstant, hF⟩ := hExistsConst2
+  obtain ⟨baseThreshold, hF⟩ := hExistsConst
   obtain ⟨hBalanced, hR⟩ := RampProfileFacts.halving_profile_approx hRH2
-  refine ⟨max (max baseConstant hBalanced) 2, ?_⟩
+  refine ⟨max (max baseThreshold hBalanced) 2, ?_⟩
   intro ce hce A
   obtain ⟨C₁, c₁, h1⟩ := hF ce (by omega) (A + 1)
   obtain ⟨cR, hREstimate⟩ := hR ce (by omega)
   obtain ⟨cF, hFEstimate⟩ := WeightedStepFiberCompatibility.GridBandApproximation.vanishing_weights_of_band_approximants hRH2 ce
   obtain ⟨cE, hE⟩ := RampProfileFacts.error_terms_le_theta_pow A
   refine ⟨max C₁ 1, max (max (max c₁ cR) (max cF cE)) 11, ?_⟩
-  intro w sc g hApply hScaleAux hG hScaleOk hGPowLeLambda he Θ r hr1 hrn hRAux hΘ hThetaLeT hNormY hEtaAux hη ϖ i₀ hi₀ hK hϖ U n' hNPrimeBound hUSub3 hU
-    R hR1 hRLeVarpiT q q' _ _ hQAuxBound hqScaledLe hLogBound28 hq' J J'
+  intro w sc g hApply hScaleAux hG hScaleOk hGPowLeLambda he Θ r hr1 hrn hRLeTheta hΘ hThetaLeT hNormY hLogBetaTLe hη ϖ i₀ hi₀ hK hϖ U n' hRLeNPrime hUSub3 hU
+    R hR1 hRLeGPowFour q q' _ _ hQPrimePowTwo hqScaledLe hLogSumLe hq' J J'
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
   have hTPos : (0 : ℝ) < sc.T := by linarith [sc.hundred_le_T]
   have hOneLeG : (1 : ℝ) ≤ sc.G := hOneLeT.trans sc.threshold_le_half
@@ -146,21 +149,21 @@ theorem saturated_profile_shift_approx (hTS : BlockIndex3.MainApproximation) (hR
     exact (mul_le_mul (mul_le_mul_of_nonneg_right hC hY) (hPowBoundForK c₁ (by omega)) hb
       (mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) hY)).trans hq'
   have hA := h1 w sc g (RampProfileFacts.harmonicBalance_mono (by omega) hApply) (RampProfileFacts.wide_scale_parameters_antitone (by omega) hScaleAux)
-    ((hPowBoundForK c₁ (by omega)).trans hG) hScaleOk ((pow_le_pow_right₀ hOneLeG (by omega)).trans hGPowLeLambda) he Θ r hr1 hrn hRAux hΘ
-    ((pow_le_pow_right₀ hOneLeTheta (by omega)).trans hThetaLeT) hNormY hEtaAux hη ϖ i₀ hi₀' hK hϖ
-    (fun i => if i ∈ U then n' else 0) hf_le hSupport10 R hR1 hRLeVarpiT q q' hqScaledLe hLogBound28 hQLower4 J hFamilyAtQPrime
+    ((hPowBoundForK c₁ (by omega)).trans hG) hScaleOk ((pow_le_pow_right₀ hOneLeG (by omega)).trans hGPowLeLambda) he Θ r hr1 hrn hRLeTheta hΘ
+    ((pow_le_pow_right₀ hOneLeTheta (by omega)).trans hThetaLeT) hNormY hLogBetaTLe hη ϖ i₀ hi₀' hK hϖ
+    (fun i => if i ∈ U then n' else 0) hf_le hSupport10 R hR1 hRLeGPowFour q q' hqScaledLe hLogSumLe hQLower4 J hFamilyAtQPrime
   have hControl6 := TransferCertificate.ControlledApprox.cutOutInWeight (5 * r : ℝ≥0) hA
   have hB := RampProfileFacts.approxShift_smul_commute (w := w) (10 * r : ℝ≥0) (1 / 2)
     (StructuralData.stack fun α : Unit × Fin (r + 1) => (hFamilyAtQPrime α.2).toRationalApproximantFamily.toStructuralData)
   rw [show (10 * r : ℝ≥0) * (1 / 2) = 5 * r by apply NNReal.eq; push_cast; ring] at hB
-  have hBalancedScale : ScaleConditions2 hBalanced sc g := RampProfileFacts.harmonicBalance_mono (by omega) hApply
+  have hScaleConditionsAtHalving : ScaleConditions2 hBalanced sc g := RampProfileFacts.harmonicBalance_mono (by omega) hApply
   have hWideScaleR : GridParameters cR sc g sc.T := RampProfileFacts.wide_scale_parameters_antitone (by omega) hScaleAux
   have hBetaTPowCRLeG : (g.β * sc.T) ^ cR ≤ sc.G := (hPowBoundForK cR (by omega)).trans hG
   have hTransferForLevels : ∀ l : Fin (r + 1),
       TransferCertificate.ControlledApprox (TransferCertificate.cutOutInWeight (1 / 2) (hFamilyAtQPrime l).toRationalApproximantFamily.toStructuralData) (hVanish10 l).toRationalApproximantFamily.toStructuralData (PrimePowerApproximation.lowDigitSum sc 4) := fun l =>
-    hREstimate w sc g hBalancedScale hWideScaleR hBetaTPowCRLeG hScaleOk he _ n' hUSub3 (RampProfileFacts.rampProfile_decreasing_indicator g U n' r l) (hle l) (hon l) i₀ _
+    hREstimate w sc g hScaleConditionsAtHalving hWideScaleR hBetaTPowCRLeG hScaleOk he _ n' hUSub3 (RampProfileFacts.rampProfile_decreasing_indicator g U n' r l) (hle l) (hon l) i₀ _
       (RampProfileFacts.window_le_K g hK) (RampProfileFacts.exp_window_le_two g sc.hundred_le_T) (RampProfileFacts.rampProfile_support_window g U n' r l i₀ ϖ hϖ hU)
-      q q' hQAuxBound hQLe10 hLogBound28 (hScaledPowLeQPrime cR (by omega)) (hFamilyAtQPrime l) (hVanish10 l)
+      q q' hQPrimePowTwo hQLe10 hLogSumLe (hScaledPowLeQPrime cR (by omega)) (hFamilyAtQPrime l) (hVanish10 l)
   have hLowFourNonneg : 0 ≤ PrimePowerApproximation.lowDigitSum sc 4 := Real.rpow_nonneg hTPos.le _
   have hC := StackedEnergy.stack_threshold_controlled_approx (θ := 1 / 2) hLowFourNonneg (fun α : Unit × Fin (r + 1) => hFamilyAtQPrime α.2)
     (fun α => hVanish10 α.2) (fun α => hTransferForLevels α.2)
@@ -168,7 +171,7 @@ theorem saturated_profile_shift_approx (hTS : BlockIndex3.MainApproximation) (hR
   have hLevelEqTenSmul : ∀ l : Fin (r + 1), linearDecayProfile g U r l =
       (10 : ℝ≥0) • (fun j μ => shiftedRampProfile g (fun i => if i ∈ U then n' else 0) r l j μ - 1 / 2) := by
     intro l
-    rw [RampProfileFacts.rampProfile_sub_half_eq g U hr1 hNPrimeBound l, smul_smul]
+    rw [RampProfileFacts.rampProfile_sub_half_eq g U hr1 hRLeNPrime l, smul_smul]
     norm_num
   have hD := StackedEnergy.controlledApprox_smul_stack (10 : ℝ≥0) (fun α : Unit × Fin (r + 1) => hVanish10 α.2)
     (fun α => cast (congrArg (fun b => w.VanishingWeights sc q' b) (hLevelEqTenSmul α.2)) (J' α.2))
@@ -192,7 +195,7 @@ theorem saturated_profile_shift_approx (hTS : BlockIndex3.MainApproximation) (hR
   rw [← hd] at hDAtX
   have hcard : (Fintype.card (Unit × Fin (r + 1)) : ℝ) = ((r + 1 : ℕ) : ℝ) := by simp
   rw [hcard] at hCAtX hDAtX
-  have hEEstimate := hE sc ce (by omega) he Θ r hRAux hΘ ((pow_le_pow_right₀ hOneLeTheta (by omega)).trans hThetaLeT)
+  have hEEstimate := hE sc ce (by omega) he Θ r hRLeTheta hΘ ((pow_le_pow_right₀ hOneLeTheta (by omega)).trans hThetaLeT)
   have hDistTriangleFour := dist_triangle4 ((TransferCertificate.cutOutInWeight (5 * r : ℝ≥0) (singleWeightNodeFamily r 0 J q' ϖ R)).Y X)
     ((TransferCertificate.cutOutInWeight (5 * r : ℝ≥0) (StructuralData.smul (10 * r : ℝ≥0)
       (StructuralData.stack fun α : Unit × Fin (r + 1) => (hFamilyAtQPrime α.2).toRationalApproximantFamily.toStructuralData))).Y X)

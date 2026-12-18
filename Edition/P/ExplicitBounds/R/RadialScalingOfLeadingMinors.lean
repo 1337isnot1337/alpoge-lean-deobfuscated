@@ -1,6 +1,12 @@
 /- Reading edition
-Computes how radial row scaling changes leading and replacement minors and uses local
-absolute value bounds to obtain a suitable row ordering.
+Defines radialRowFactor and computes how radial row scaling changes leading minors
+(lead_radially_scaled_forms) and replacement minors (replacement_minor_radial_scale).
+Proves abs_final_lead_mul_coord_prod and exists_kernel_solution, and in
+exists_local_pivot_order chooses a row ordering with nonzero leadCoordinate values,
+absolute-value bounds on chartCoordinate expressions, and a matrix with the stated
+determinant normalization and row approximation bounds.
+Note: base_proof applied to a point is a scalar in L, equal to a leading minor in
+exists_kernel_solution, not a proof.
 -/
 
 import P.ExplicitBounds.S.SpecializationAndAdaptedRescaling
@@ -106,29 +112,29 @@ theorem exists_kernel_solution (h : κ.base_proof z ≠ 0) (a : Fin r') : ∃ c 
     rfl
 end GaussianRayAgreement
 
-theorem exists_local_pivot_order (w : AbsoluteValue L ℝ) (integerShift : GaussianRayAgreement σ s s' r)
+theorem exists_local_pivot_order (w : AbsoluteValue L ℝ) (kappa0 : GaussianRayAgreement σ s s' r)
     (z : ColumnExchange (σ ⊕ Fin r) s s' r' L) (ε : Fin s ≃ σ)
     {u lam : L} (u0 : u ≠ 0) (hu : w u ≤ 1) (hl : w lam ≤ 1)
     (hV : ∀ a b, z.x (.inl (ε b)) * z.V (.inl (ε b)) a = if a = b then 1 else 0)
-    (hw : if integerShift.real then w 2 = 2 else IsNonarchimedean w)
-    (hk : integerShift.kind = 1 → w (integerShift.e integerShift.i₀) = 1 ∧ ∀ l, w (integerShift.e l) ≤ 1)
-    (hx : ∀ l, w (z.x l / 1 * u ^ (-integerShift.e l)) ≤ 1 ∧
-      w (1 / z.x l * u ^ (integerShift.e l + if integerShift.kind = 2 then 1 else 0)) ≤ 1) (hB : integerShift.base_proof z ≠ 0)
-    (hν : ∀ a (c : Fin s' → L), (∀ j, z.ν (integerShift.B j) a + ∑ k, z.A (integerShift.B j) k * c k = 0) →
+    (hw : if kappa0.real then w 2 = 2 else IsNonarchimedean w)
+    (hk : kappa0.kind = 1 → w (kappa0.e kappa0.i₀) = 1 ∧ ∀ l, w (kappa0.e l) ≤ 1)
+    (hx : ∀ l, w (z.x l / 1 * u ^ (-kappa0.e l)) ≤ 1 ∧
+      w (1 / z.x l * u ^ (kappa0.e l + if kappa0.kind = 2 then 1 else 0)) ≤ 1) (hB : kappa0.base_proof z ≠ 0)
+    (hν : ∀ a (c : Fin s' → L), (∀ j, z.ν (kappa0.B j) a + ∑ k, z.A (kappa0.B j) k * c k = 0) →
       ∀ l, w (lam * (z.ν l a + ∑ k, z.A l k * c k)) ≤ 1) :
-    ∃ τ, let κ : GaussianRayAgreement σ s s' r := {integerShift with τ := τ}
+    ∃ τ, let κ : GaussianRayAgreement σ s s' r := {kappa0 with τ := τ}
       (∀ i, κ.leadCoordinate z i ≠ 0) ∧
       (∀ i, w ((κ.chartCoordinate z i).1 / (κ.chartCoordinate z i).2.1 * u ^ (κ.chartCoordinate z i).2.2.1 *
           lam ^ (κ.chartCoordinate z i).2.2.2) ≤ 1) ∧
       ∃ C : Matrix (Fin s) (Fin s) L, u ^ κ.radial2 s * κ.leadCoordinate z ⟨s, by omega⟩ * C.det = 1 ∧ ∀ a,
           ∃ ρ : L,
-        w (u * ρ) ≤ 1 ∧ (integerShift.kind ≠ 1 → ρ = 0) ∧ ∀ l, w (∑ b, C a b * z.V l b - ρ * integerShift.e l) ≤ 1 := by
+        w (u * ρ) ≤ 1 ∧ (kappa0.kind ≠ 1 → ρ = 0) ∧ ∀ l, w (∑ b, C a b * z.V l b - ρ * kappa0.e l) ≤ 1 := by
   classical
-  obtain ⟨τ, ne, hτ⟩ := leadPermutationStatement_holds L _ w _ (of fun l c => integerShift.radialRowFactor u l *
-      integerShift.forms2 z l c) integerShift.τ (by
+  obtain ⟨τ, ne, hτ⟩ := leadPermutationStatement_holds L _ w _ (of fun l c => kappa0.radialRowFactor u l *
+      kappa0.forms2 z l c) kappa0.τ (by
     rw [GaussianRayAgreement.lead_radially_scaled_forms]
     exact mul_ne_zero (zpow_ne_zero _ u0) (w.ne_zero_iff.1 (left_ne_zero_of_mul_eq_one
-      (integerShift.abs_final_lead_mul_coord_prod z w ε (fun h => (hk h).1) hV))))
+      (kappa0.abs_final_lead_mul_coord_prod z w ε (fun h => (hk h).1) hV))))
   refine ⟨τ, ?_⟩
   intro κ
   change ∀ i, lead (of fun l c => κ.radialRowFactor u l * κ.forms2 z l c) κ.τ i ≠ 0 at ne
@@ -177,9 +183,9 @@ theorem exists_local_pivot_order (w : AbsoluteValue L ℝ) (integerShift : Gauss
     · exact hl
     · obtain ⟨h₁, h₂⟩ := (hτ (j.natAdd s)).2 1 fun l => by
         simp only [of_apply, GaussianRayAgreement.radialRowFactor, GaussianRayAgreement.forms2, Fin.append_right]
-        by_cases h : integerShift.kind = 1
+        by_cases h : kappa0.kind = 1
         · have h₃ := (hk h).2 l
-          by_cases e : l = integerShift.i₀ <;> by_cases e₁ : l = .inr j <;> by_cases e₂ : integerShift.i₀ =
+          by_cases e : l = kappa0.i₀ <;> by_cases e₁ : l = .inr j <;> by_cases e₂ : kappa0.i₀ =
               .inr j <;> simp_all
         · by_cases e₁ : l = .inr j <;> simp [h, e₁]
       erw [κ.lead_radially_scaled_forms, κ.lead_radially_scaled_forms] at h₁ h₂
@@ -212,28 +218,28 @@ theorem exists_local_pivot_order (w : AbsoluteValue L ℝ) (integerShift : Gauss
     · obtain ⟨Y, hY⟩ : ∃ Y : σ ⊕ Fin r → L, ∀ l, ∑ b,
         P (a.castAdd r).castSucc / P (a.castAdd r).succ * c a (b.castAdd r) * z.V l b = Y l :=
             ⟨_, fun _ => rfl⟩
-      have key : ∀ l, w (integerShift.radialRowFactor u l * if integerShift.kind = 1 ∧
-          l ≠ integerShift.i₀ then integerShift.e integerShift.i₀ * Y l - integerShift.e l * Y integerShift.i₀ else Y l) ≤ 1 := by
+      have key : ∀ l, w (kappa0.radialRowFactor u l * if kappa0.kind = 1 ∧
+          l ≠ kappa0.i₀ then kappa0.e kappa0.i₀ * Y l - kappa0.e l * Y kappa0.i₀ else Y l) ≤ 1 := by
         refine fun l => (congrArg w ?_).trans_le (le (a.castAdd r) l)
         rw [hm, Fin.sum_univ_add, Finset.sum_eq_zero (f := fun j : Fin r => _) fun j _ => by
           rw [c₂ a _ (a.2.trans_le (Nat.le_add_right _ _)), mul_zero], add_zero]
         simp only [← hY, of_apply, GaussianRayAgreement.forms2, Fin.append_left, Finset.mul_sum, Finset.sum_div, κ,
             GaussianRayAgreement.radialRowFactor]
-        by_cases h : integerShift.kind = 1 ∧ l ≠ integerShift.i₀ <;>
+        by_cases h : kappa0.kind = 1 ∧ l ≠ kappa0.i₀ <;>
           simp only [h, if_true, if_false, ← Finset.sum_sub_distrib, Finset.mul_sum, ne_eq,
               not_false_eq_true, and_self] <;> exact Finset.sum_congr rfl fun _ _ => by ring
       simp only [of_apply, hY]
-      by_cases h : integerShift.kind = 1
-      · have e0 : (integerShift.e integerShift.i₀ : L) ≠ 0 := w.ne_zero_iff.1 ((hk h).1.trans_ne one_ne_zero)
-        refine ⟨Y integerShift.i₀ / integerShift.e integerShift.i₀, ?_, fun h' => absurd h h', fun l => ?_⟩
-        · simpa [GaussianRayAgreement.radialRowFactor, h, (hk h).1] using key integerShift.i₀
-        · by_cases e : l = integerShift.i₀
+      by_cases h : kappa0.kind = 1
+      · have e0 : (kappa0.e kappa0.i₀ : L) ≠ 0 := w.ne_zero_iff.1 ((hk h).1.trans_ne one_ne_zero)
+        refine ⟨Y kappa0.i₀ / kappa0.e kappa0.i₀, ?_, fun h' => absurd h h', fun l => ?_⟩
+        · simpa [GaussianRayAgreement.radialRowFactor, h, (hk h).1] using key kappa0.i₀
+        · by_cases e : l = kappa0.i₀
           · rwa [e, div_mul_cancel₀ _ e0, sub_self]
           · have := key l
             rw [GaussianRayAgreement.radialRowFactor, if_neg fun h => e h.2, if_pos ⟨h, e⟩, one_mul] at this
-            rwa [show Y l - Y integerShift.i₀ / integerShift.e integerShift.i₀ * integerShift.e l =
-                (integerShift.e integerShift.i₀ * Y l - integerShift.e l * Y integerShift.i₀) /
-                    integerShift.e integerShift.i₀ by field_simp,
+            rwa [show Y l - Y kappa0.i₀ / kappa0.e kappa0.i₀ * kappa0.e l =
+                (kappa0.e kappa0.i₀ * Y l - kappa0.e l * Y kappa0.i₀) /
+                    kappa0.e kappa0.i₀ by field_simp,
               map_div₀, (hk h).1, div_one]
       · exact ⟨0, by simp, fun _ => rfl, fun l => by simpa [GaussianRayAgreement.radialRowFactor, h] using key l⟩
 

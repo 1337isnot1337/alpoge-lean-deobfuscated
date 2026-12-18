@@ -1,6 +1,12 @@
 /- Reading edition
-Shows that standardness persists under larger bounds and combines polynomial growth
-estimates to transfer a model bound across a forward step.
+`is_standard_mono` proves `IsStandard g 𝓜 I → IsStandard g' 𝓜 I` when `g ≤ g'`.
+`add_two_pow_four_le_growth2` proves `(x + 2) ^ 4 ≤ G x` from `IsGrowthFunction a G`.
+`forward_step_degree_bounds` proves two bounds by `G' g` from `ForwardStep a G G'`, `d ≤ g`, and
+`E ≤ G (2 * g)`. `base_multiple_from_root_expansion` proves `PowerBasisExpansionToBaseMultiple`.
+That target and its hypotheses are imported. The proof uses a characteristic polynomial and a
+determinant-nonvanishing argument. Warning: `third_joint_of_generation_and_bounds` is only `d ≤
+g`. `hThetaLe5`, `hDNe`, and `hThetaLeU` are equations, not the inequalities or nonvanishing
+statements their names suggest.
 -/
 
 import P.Vojta.G.GenericWittSolutionsAndNorms
@@ -35,10 +41,10 @@ private theorem add_two_pow_four_le_growth2 {a : ℕ} {G : ℕ → ℕ} (hG : Is
   calc (x + 2) ^ 4 ≤ (a + x + 2) ^ 4 := Nat.pow_le_pow_left (by omega) 4
     _ ≤ (a + x + 2) ^ (a + 10) ^ 2 := Nat.pow_le_pow_right (by omega) h4
 
-private theorem forward_step_degree_bounds {a : ℕ} {G G' : ℕ → ℕ} (hStepDistLe : ForwardStep a G G') {g d E : ℕ}
+private theorem forward_step_degree_bounds {a : ℕ} {G G' : ℕ → ℕ} (hForwardStep : ForwardStep a G G') {g d E : ℕ}
     (third_joint_of_generation_and_bounds : d ≤ g) (hE : E ≤ G (2 * g)) :
     d * G (2 * g) ≤ G' g ∧ E * g + d * G (2 * g) + d * (E * g + g) ≤ G' g := by
-  have hG := hStepDistLe.1
+  have hG := hForwardStep.1
   have hLeShiftedFourthPow : ∀ x, x ≤ (x + 2) ^ 4 := fun x =>
     le_trans (Nat.le_add_right x 2) (Nat.le_self_pow (by norm_num) _)
   have hle : ∀ x, x ≤ G x := fun x => (hLeShiftedFourthPow x).trans (add_two_pow_four_le_growth2 hG x)
@@ -55,7 +61,7 @@ private theorem forward_step_degree_bounds {a : ℕ} {G G' : ℕ → ℕ} (hStep
       exact hle _
     have h3 : G^[3] g = G (G (G g)) := rfl
     rw [← h3]
-    exact (hmono (by norm_num : 3 ≤ 9)).trans (hStepDistLe.2 g)
+    exact (hmono (by norm_num : 3 ≤ 9)).trans (hForwardStep.2 g)
   generalize G (G g) = y at hby hgy hF
   generalize G (2 * g) = b at hby hE ⊢
   have hSumLeShiftedFourthPow : y * y + y * y + y * (y * y + y) ≤ (y + 2) ^ 4 := by
@@ -70,7 +76,7 @@ private theorem forward_step_degree_bounds {a : ℕ} {G G' : ℕ → ℕ} (hStep
   constructor <;> omega
 
 theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple := by
-  intro a G G' hStepDistLe hJC γ Φ _ _ s 𝓜 I n g hV hn hna p _ c hc P hP hgen
+  intro a G G' hForwardStep hJC γ Φ _ _ s 𝓜 I n g hV hn hna p _ c hc P hP hgen
   classical
   have hV2 : IsStandard (2 * g) 𝓜 I := is_standard_mono (by omega) hV
   obtain ⟨hM, hMid, hB⟩ := hV
@@ -81,7 +87,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
   set d := 𝓜.W.natDegree with hd
   have third_joint_of_generation_and_bounds : d ≤ g := hB.2.2.1.1
   have hdl : 𝓜.dl.totalDegree ≤ g := hB.2.1.1
-  obtain ⟨hPAux, hPb⟩ := forward_step_degree_bounds hStepDistLe third_joint_of_generation_and_bounds hE
+  obtain ⟨hDegreeBound, hPb⟩ := forward_step_degree_bounds hForwardStep third_joint_of_generation_and_bounds hE
   set b := G (2 * g) with hb
   set w : ℝ := (p : ℝ) / (p : ℝ) ^ (m + 1) with hw
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
@@ -106,12 +112,12 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
     have : ((i : ℕ) : ℝ) * w ≤ g := (mul_le_of_le_one_right (by positivity) hw1).trans hi
     push_cast
     linarith
-  choose M hEntryBound23 hMatrixSpec4 using fun i : Fin d => hESpec p c hc (P * diffVar ^ (i : ℕ)) (hQ i)
-  simp only [Nat.add_sub_cancel] at hMatrixSpec4
+  choose M hEntryBound hMatrixSpec using fun i : Fin d => hESpec p c hc (P * diffVar ^ (i : ℕ)) (hQ i)
+  simp only [Nat.add_sub_cancel] at hMatrixSpec
   obtain ⟨coordMatrix, hCoordMatrixSpec⟩ : ∃ coordMatrix : Matrix (Fin d) (Fin d) (CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => m + 1),
       ∀ i j, M i j = coordMatrix i j :=
     ⟨Matrix.of M, fun _ _ => rfl⟩
-  simp only [hCoordMatrixSpec] at hEntryBound23 hMatrixSpec4
+  simp only [hCoordMatrixSpec] at hEntryBound hMatrixSpec
   let pull : (CoordPolynomial (PrimeFieldClosure p) fun _ : Fin s => m + 1) →ₐ[PrimeFieldClosure p] CoordPolynomial (PrimeFieldClosure p) fun _ : Φ => m + 1 :=
     aeval fun u => X (mapWittCoord (𝓜.fr 𝓜.root) u)
   have hWittFamilySpec : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] (T : CoordinateFamily p (Fin s) S)
@@ -132,20 +138,20 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
     · rw [hThetaLe5, map_sub, ev_X, ev_X, ← hK'.1, ← WittVector.constantCoeff_apply, map_sub]
       rfl
   set δ := residueCoordHom p (m + 1) hm1 c 𝓜.dl with hδ
-  have hThetaFamilySpec : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] (T : CoordinateFamily p (Fin s) S) (Θ : WittVector p S)
+  have hDeltaEvalUnit : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] (T : CoordinateFamily p (Fin s) S) (Θ : WittVector p S)
       (v : CoordinateFamily p Φ S), IsWittPoint 𝓜 p c T Θ v → IsUnit (ev (PrimeFieldClosure p) _ T δ) := fun S _ _ T Θ v hSpecData => by
     rw [hδ, ev_residueCoordHom_eq_coeff_zero]
     exact hSpecData.1.map (WittVector.constantCoeff (p := p) (R := S))
-  by_cases hDeltaZero2 : δ = 0
+  by_cases hDeltaZero : δ = 0
   · refine ⟨1, mem_weightAtMost_mono5 (by positivity) one_mem_weightAtMost5, 0, Submodule.zero_mem _, one_ne_zero, ?_⟩
     intro S _ _ T Θ v hSpecData
-    have hu := hThetaFamilySpec S T Θ v hSpecData
-    rw [hDeltaZero2, map_zero] at hu
+    have hu := hDeltaEvalUnit S T Θ v hSpecData
+    rw [hDeltaZero, map_zero] at hu
     have : Subsingleton S := subsingleton_of_zero_eq_one (isUnit_zero_iff.1 hu)
     exact Subsingleton.elim _ _
   set χ := coordMatrix.charpoly with hχ
   have hChiCoeffWeight : ∀ k, χ.coeff k ∈ weightAtMost p _ _ 1 ((d : ℝ) * b) :=
-    coeff_charpoly_mem_weightAtMost coordMatrix (Nat.cast_nonneg _) fun i j => hEntryBound23 i j
+    coeff_charpoly_mem_weightAtMost coordMatrix (Nat.cast_nonneg _) fun i j => hEntryBound i j
   have hDeltaWeight : δ ∈ weightAtMost p _ _ 1 ((g : ℝ) * w) := by
     have hDeltaEq : δ = eval₂ (Int.castRingHom _)
         (Sum.elim (fun g => C ((c g).coeff 0)) fun i => X (zeroCoordIdx7 hm1 i)) 𝓜.dl := rfl
@@ -174,28 +180,28 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
     refine mem_weightAtMost_mono5 ?_ (mul_mem_weightAtMost (hpd (hChiCoeffWeight (k + 1))) (pow_mem_weight_le (mul_mem_weightAtMost hPulledDeltaPowWeight hP) k))
     have : (0 : ℝ) ≤ E * g + g := by positivity
     exact add_le_add (le_refl _) (mul_le_mul_of_nonneg_right hk this)
-  refine ⟨χ.coeff 0, mem_weightAtMost_mono5 (by exact_mod_cast hPAux) (hChiCoeffWeight 0), P',
+  refine ⟨χ.coeff 0, mem_weightAtMost_mono5 (by exact_mod_cast hDegreeBound) (hChiCoeffWeight 0), P',
     mem_weightAtMost_mono5 (by exact_mod_cast (le_of_eq_of_le (by ring) hPb)) hPPrimeWeight, ?_, ?_⟩
   · have hDetNe : coordMatrix.det ≠ 0 := by
-      obtain ⟨truncVars, hThetaLe, hValUnit, hThetaSpecTwo, hTPow, hThetaLeU⟩ := exists_witt_point_over_adjoinRoot 𝓜 hm1 c hM hc
+      obtain ⟨truncVars, thetaPoint, phiFamily, hThetaSpecTwo, hTPow, hThetaLeU⟩ := exists_witt_point_over_adjoinRoot 𝓜 hm1 c hM hc
       have : IsDomain (Localization.Away δ) :=
-        IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hDeltaZero2)
-      have hpu := hWittFamilySpec _ truncVars hThetaLe hValUnit hThetaSpecTwo
+        IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors hDeltaZero)
+      have hpu := hWittFamilySpec _ truncVars thetaPoint phiFamily hThetaSpecTwo
       have hCoeffSum3 : ∀ i : Fin d, ((evalParamsVars (fun g => WittVector.map
           (algebraMap (PrimeFieldClosure p) (AdjoinRoot (localizedPolynomial2 𝓜 hm1 c))) (c g)) truncVars 𝓜.dl).coeff 0 ^
             (E * p ^ m) *
-            ev (PrimeFieldClosure p) _ hValUnit P) * AdjoinRoot.root _ ^ (i : ℕ) =
+            ev (PrimeFieldClosure p) _ phiFamily P) * AdjoinRoot.root _ ^ (i : ℕ) =
           ∑ j : Fin d, algebraMap (Localization.Away δ) _ (algebraMap _ _ (coordMatrix i j)) *
             AdjoinRoot.root _ ^ (j : ℕ) := fun i => by
-        have h := hMatrixSpec4 i _ truncVars hThetaLe hValUnit hThetaSpecTwo
+        have h := hMatrixSpec i _ truncVars thetaPoint phiFamily hThetaSpecTwo
         rw [map_mul, map_pow, hpu.2, hThetaLeU] at h
         simp only [hTPow] at h
         rw [mul_assoc]
         exact h
-      generalize hCoeffDef5 : ((evalParamsVars (fun g => WittVector.map
+      generalize hCoeffDef : ((evalParamsVars (fun g => WittVector.map
           (algebraMap (PrimeFieldClosure p) (AdjoinRoot (localizedPolynomial2 𝓜 hm1 c))) (c g)) truncVars 𝓜.dl).coeff 0 ^
             (E * p ^ m) *
-            ev (PrimeFieldClosure p) _ hValUnit P) = primitiveElt at hCoeffSum3
+            ev (PrimeFieldClosure p) _ phiFamily P) = deltaPowTimesEval at hCoeffSum3
       have hRootPoly := localizedPolynomial_monic 𝓜 hm1 c
       have hdim : (AdjoinRoot.powerBasis' hRootPoly).dim = d := by
         rw [AdjoinRoot.powerBasis'_dim, localizedPolynomial2, (𝓜.monic.1.map _).natDegree_map,
@@ -203,7 +209,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
       let bs := (AdjoinRoot.powerBasis' hRootPoly).basis.reindex (finCongr hdim)
       have hbs : ∀ k : Fin d, bs k = AdjoinRoot.root _ ^ (k : ℕ) := fun k => by
         simp [bs, Module.Basis.reindex_apply, PowerBasis.coe_basis, AdjoinRoot.powerBasis'_gen]
-      have hLeftMulMatrixEq : Algebra.leftMulMatrix bs primitiveElt =
+      have hLeftMulMatrixEq : Algebra.leftMulMatrix bs deltaPowTimesEval =
           (coordMatrix.map (algebraMap _ (Localization.Away δ))).transpose := by
         ext k j
         rw [Algebra.leftMulMatrix_eq_repr_mul, hbs j, hCoeffSum3 j]
@@ -215,10 +221,10 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
         rw [this, Module.Basis.repr_sum_self]
         rfl
       have hnorm :
-          Algebra.norm (Localization.Away δ) primitiveElt = algebraMap _ (Localization.Away δ) coordMatrix.det := by
+          Algebra.norm (Localization.Away δ) deltaPowTimesEval = algebraMap _ (Localization.Away δ) coordMatrix.det := by
         rw [Algebra.norm_eq_matrix_det bs, hLeftMulMatrixEq, Matrix.det_transpose, RingHom.map_det]
         rfl
-      have hResult := norm_ne_zero_of_specializations_ne_zero 𝓜 hm1 c hDeltaZero2 truncVars hTPow primitiveElt fun Ω _ _ ψ hinj => by
+      have hResult := norm_ne_zero_of_specializations_ne_zero 𝓜 hm1 c hDeltaZero truncVars hTPow deltaPowTimesEval fun Ω _ _ ψ hinj => by
         have hMapTheta := isPoint_map4 𝓜 (WittVector.map (ψ : _ →+* Ω)) hThetaSpecTwo
         have hc' : (fun g => WittVector.map (ψ : _ →+* Ω)
             (WittVector.map (algebraMap (PrimeFieldClosure p) (AdjoinRoot (localizedPolynomial2 𝓜 hm1 c))) (c g))) =
@@ -232,7 +238,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
             ev (PrimeFieldClosure p) _ (fun i => WittVector.map (ψ : _ →+* Ω) (truncVars i)) δ :=
           ev_map_eq ψ truncVars δ
         rw [hδ, ev_residueCoordHom_eq_coeff_zero, ev_residueCoordHom_eq_coeff_zero] at h1
-        rw [← hCoeffDef5, map_mul, map_pow, h1, ev_map_eq]
+        rw [← hCoeffDef, map_mul, map_pow, h1, ev_map_eq]
         have hu := hMapTheta.1.map (WittVector.constantCoeff (p := p) (R := Ω))
         exact mul_ne_zero (pow_ne_zero _ hu.ne_zero) hP0
       intro h0
@@ -242,16 +248,16 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
     apply hDetNe
     rw [Matrix.det_eq_sign_charpoly_coeff, ← hχ, h0, mul_zero]
   · intro S _ _ T Θ v hSpecData
-    obtain ⟨hScaleFirst, hScaleSecond⟩ := hWittFamilySpec S T Θ v hSpecData
+    obtain ⟨hPullEval, hDiffVarEval⟩ := hWittFamilySpec S T Θ v hSpecData
     have hEvalEq : ev (PrimeFieldClosure p) _ v pulledDeltaPow =
         (evalParamsVars (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T 𝓜.dl).coeff 0 ^
           (E * p ^ m) := by
-      rw [hDNe, map_pow, hScaleFirst, hδ, ev_residueCoordHom_eq_coeff_zero]
+      rw [hDNe, map_pow, hPullEval, hδ, ev_residueCoordHom_eq_coeff_zero]
     have hCoeffSum3 : ∀ i : Fin d, ∑ j, ev (PrimeFieldClosure p) _ T (coordMatrix i j) * Θ.coeff 0 ^ (j : ℕ) =
         ((evalParamsVars (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T 𝓜.dl).coeff 0 ^
           (E * p ^ m) *
           ev (PrimeFieldClosure p) _ v P) * Θ.coeff 0 ^ (i : ℕ) := fun i => by
-      rw [← hMatrixSpec4 i S T Θ v hSpecData, map_mul, map_pow, hScaleSecond]
+      rw [← hMatrixSpec i S T Θ v hSpecData, map_mul, map_pow, hDiffVarEval]
       ring
     generalize (evalParamsVars (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T 𝓜.dl).coeff 0 ^
         (E * p ^ m) = D
@@ -289,7 +295,7 @@ theorem base_multiple_from_root_expansion : PowerBasisExpansionToBaseMultiple :=
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [hP']
-    simp only [map_neg, map_mul, map_sum, map_pow, hScaleFirst, hEvalEq]
+    simp only [map_neg, map_mul, map_sum, map_pow, hPullEval, hEvalEq]
     linear_combination (-1 : S) * h0 - hs
 
 end Main

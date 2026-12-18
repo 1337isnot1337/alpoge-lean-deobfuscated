@@ -1,7 +1,9 @@
 /- Reading edition
-For positive w with φ(w) ≤ d, there are at most d + 1 distinct prime factors
-of w and each full prime power is at most 2d. Applying this to the torsion
-units of a number field gives a common exponent for all its roots of unity.
+Bounds a positive integer `w` by `torsionBound2 d` when its Euler totient is at most
+`d`. The totient of a number field's torsion order is at most its rational degree, and
+every root of unity raised to the torsion order is one. These assemble the bounded
+torsion exponent specification. Warnings: `torsionBound2` and
+`pow_torsionOrder_eq_one2` carry numeric suffixes.
 -/
 
 module

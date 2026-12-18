@@ -1,6 +1,7 @@
 /- Reading edition
-Expands determinants over permutations to prove a factorial bound involving weighted
-minima and an ultrametric bound given by the product of row bounds.
+Expands determinants over permutations. One bound is a factorial times a power, a product of weights
+and the smaller of two products. The other is an ultrametric bound given by the product of row
+bounds. No successive minima occur. The name `hWitness` is the ultrametric inequality hypothesis.
 -/
 
 module
@@ -14,7 +15,7 @@ open Matrix
 
 variable {A : Type} [Field A]
 
-theorem abs_perm_sign_mul2 (v : AbsoluteValue A ℝ) {s : ℕ} (σ : Equiv.Perm (Fin s)) (x : A) :
+theorem abs_perm_sign_mul (v : AbsoluteValue A ℝ) {s : ℕ} (σ : Equiv.Perm (Fin s)) (x : A) :
     v (((Equiv.Perm.sign σ : ℤ) : A) * x) = v x := by
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
 
@@ -38,7 +39,7 @@ theorem determinant_min_product_bound : DeterminantMinProductBound := by
       v (((Equiv.Perm.sign σ : ℤ) : A) * ∏ i, P (σ i) i) ≤
         E ^ s * (∏ i, α i) * min (∏ i, a i) (∏ j, b j) := by
     intro σ
-    rw [abs_perm_sign_mul2, map_prod]
+    rw [abs_perm_sign_mul, map_prod]
     calc ∏ i, v (P (σ i) i) ≤ ∏ i, E * α (σ i) * min (a (σ i)) (b i) :=
           Finset.prod_le_prod₀ (fun i _ => v.nonneg _) fun i _ => hP _ _
       _ = E ^ s * (∏ i, α (σ i)) * ∏ i, min (a (σ i)) (b i) := by
@@ -67,7 +68,7 @@ theorem ultrametric_determinant_bound : UltrametricDeterminantBound := by
   have hβ : ∀ i, 0 ≤ β i := fun i => (v.nonneg _).trans (hP i i)
   rw [Matrix.det_apply']
   refine abs_sum_le_of_ultrametric v hWitness _ _ (Finset.prod_nonneg fun i _ => hβ i) fun σ _ => ?_
-  rw [abs_perm_sign_mul2, map_prod]
+  rw [abs_perm_sign_mul, map_prod]
   calc ∏ i, v (P (σ i) i) ≤ ∏ i, β (σ i) :=
         Finset.prod_le_prod₀ (fun i _ => v.nonneg _) fun i _ => hP _ _
     _ = ∏ i, β i := Equiv.prod_comp σ β

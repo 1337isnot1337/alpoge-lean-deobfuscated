@@ -1,6 +1,8 @@
 /- Reading edition
 Expands the logarithm of the tower scaling factor and uses reciprocal identities and frame
-inequalities to bound every normalized coordinate by one.
+inequalities to bound every normalized coordinate by one. Warning: `stageIndex_bound_eq`
+states an equality, not a bound, and `evalFrameMonomial` is the scaling
+factor itself, not an auxiliary structure. The admissibility predicate is `Admissible3`.
 -/
 
 module
@@ -87,9 +89,9 @@ theorem local_tower_normalization : localTowerNormalizationStatement := by
       FrameExponentData.stage_absolute_value_bound 𝓜 _ w v u hWitness hf hu (fun i => by simp [hξ]) (fun i => by simp [hξ]), ?_⟩
     rw [FrameExponentData.stageIndex_bound_eq 𝓜 _ l D w v u hWitness]
     simp
-  refine ⟨fun hLtOne4 hA => ?_, hExistsKappa, fun hLtOne4 hA he => ?_⟩
+  refine ⟨fun hLtOne hA => ?_, hExistsKappa, fun hLtOne hA he => ?_⟩
   ·
-    have hNegLogPos : 0 < -Real.log (w (u j : F)) := neg_pos.2 (Real.log_neg hρ hLtOne4)
+    have hNegLogPos : 0 < -Real.log (w (u j : F)) := neg_pos.2 (Real.log_neg hρ hLtOne)
     set lam := -Real.log (w (u j : F))
     let e : Fin s → ℤ := fun i => ⌊-Real.log (w (v (𝓜.fr β i))) / lam⌋
     refine ⟨⟨β, f, j, e, 1, W⟩, ⟨fun i => ?_, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩,
@@ -123,19 +125,19 @@ theorem local_tower_normalization : localTowerNormalizationStatement := by
       linarith
     · rw [FrameExponentData.stageIndex_bound_eq 𝓜 _ l D w v u hWitness]
   ·
-    have hNegLogPos : 0 < -Real.log (w (u j : F)) := neg_pos.2 (Real.log_neg hρ hLtOne4)
+    have hNegLogPos : 0 < -Real.log (w (u j : F)) := neg_pos.2 (Real.log_neg hρ hLtOne)
     choose e he using he
     by_cases h0 : e = 0
-    · obtain ⟨κ, hadm, hKappaProp, hKappaSpec⟩ := hExistsKappa fun i => by rw [he, h0, Pi.zero_apply, zpow_zero]
-      refine ⟨κ, hadm, hKappaProp, ?_⟩
-      rw [hKappaSpec]
+    · obtain ⟨κ, hadm, hTowerBound, hLogEq⟩ := hExistsKappa fun i => by rw [he, h0, Pi.zero_apply, zpow_zero]
+      refine ⟨κ, hadm, hTowerBound, ?_⟩
+      rw [hLogEq]
       have := mul_nonneg (Nat.cast_nonneg (α := ℝ) l) hNegLogPos.le
       have := mul_nonneg (Nat.cast_nonneg (α := ℝ) (c + s)) hLogNonneg
       push_cast at this ⊢
       nlinarith
     have hScaledLogLe : ∀ i, ((e i).natAbs : ℝ) * -Real.log (w (u j : F)) ≤ Real.log (w (v f)) := fun i => by
       have h := habs (𝓜.fr β i)
-      rw [he, Real.log_zpow, abs_mul, abs_of_neg (Real.log_neg hρ hLtOne4)] at h
+      rw [he, Real.log_zpow, abs_mul, abs_of_neg (Real.log_neg hρ hLtOne)] at h
       rw [Nat.cast_natAbs]
       simpa using h
     obtain ⟨i₀, hi₀⟩ := Function.ne_iff.1 h0

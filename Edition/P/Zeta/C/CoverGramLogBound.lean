@@ -1,7 +1,15 @@
 /- Reading edition
-Under the cover hypothesis and disjointness of the chosen level data, bounds the pairing
-of a block sum against a gathered family by a logarithmic cardinality term plus small
-error.
+From `Quantitative2.BandApproximantExists L`, for every `integerShift` and `k` there is a
+`c` such that for every `E` with `E.withinBounds c` and
+`E.HasPairedSetup integerShift matrixBlock m q q' X blockPoints`, if `f k τ j ≤ m`, the
+stated disjointness condition for `f` holds, `E.classMass` of each gathered level family is
+at most `r`, `(r : ℝ) ≤ E.Z ^ 3`, `E.AdmissibleModulus m r q'`, `q' = N * E.P ^ r`, and
+`N.Coprime E.P`, then `pairing2` of the `coneSum` of
+`E.ℛ.evalOrZero (E.weightLevelSet (f k₁)) q (X k₁)` terms shifted by
+`E.shiftedPartition2 matrixBlock X blockPoints`, against
+`E.reducedPairPartition matrixBlock N X blockPoints`, is at most
+`E.entropyBudget κ q + (E.Z ^ k)⁻¹`. Warning: `cover_gram_le_log_bound` states no cover
+hypothesis and no logarithm. The bound is the entropy budget term plus an inverse power.
 -/
 
 module

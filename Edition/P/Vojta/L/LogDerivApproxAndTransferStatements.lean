@@ -1,8 +1,10 @@
 /- Reading edition
-Defines valuation-character data, split-polynomial Hasse derivatives,
-controlled-approximation closure, univariate and multi-variable elimination statements,
-nonarchimedean character existence, and the reduction statements assembling
-logarithmic-derivative transfer on germs.
+Defines valuation character data, split polynomial Hasse derivatives, controlled
+approximation closure, the root product differential congruence, the linear form cluster
+sum, root difference approximation, univariate and multi-variable elimination statements,
+bounded algebraic relations, dual derivation independence, nonarchimedean character
+existence, and the reduction statements assembling logarithmic derivative transfer on
+germs.
 -/
 
 module

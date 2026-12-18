@@ -1,7 +1,10 @@
 /- Reading edition
-Under arithmeticHypotheses (0 < n, 0 < J, i < s, cardinalities, n, s ≤ k), uses
-nonnegative weight combinations, a degree budget, and exists_auxiliary_bezout_identity
-to bound liftedWeight and lift stage-i nullStage into stage i + 1 of extended null.
+Proves weight bound closure under nonnegative linear combinations of weight bounds,
+membership of one at a nonnegative bound, and a degree budget inequality under its
+stated bounds. Under the arithmetic hypotheses, a member of the null stage lifts
+with the stated lifted weight bound and then lies in the null family at the next
+stage. Warning: `hJPos` states positivity of a real parameter, not an index
+fact.
 -/
 
 import P.ExplicitBounds.W.WittRelationProductWeightControl
@@ -82,7 +85,7 @@ theorem stage_member_lifts (hn : 0 < n) (hι : Fintype.card ι ≤ k)
   obtain ⟨hTauMem, gammaSize, hSizeBudget⟩ := parameters_of_certificate hφ hn hnk hJPos hC
   have hτ : ∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4 := fun l => ⟨(hTauMem l).1, (hC.1 l).2⟩
   have hρ : ∀ i, (ρ i).totalDegree ≤ k := fun i => (hC.2.1 i).1.1
-  have hSizeBudgetReal : 4 * (extendedDegreeBound n k : ℝ) + 2 * k ≤ sizeBound k := by exact_mod_cast hSizeBudget
+  have hSizeBoundIneq : 4 * (extendedDegreeBound n k : ℝ) + 2 * k ≤ sizeBound k := by exact_mod_cast hSizeBudget
   have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
   have hDegNonneg : (0 : ℝ) ≤ extendedDegreeBound n k := Nat.cast_nonneg _
   have mul : ∀ {a b : ℕ} {F G : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : LiftedVar ι φ s => n},

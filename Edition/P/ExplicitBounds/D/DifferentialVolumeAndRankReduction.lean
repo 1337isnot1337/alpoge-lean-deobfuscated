@@ -1,7 +1,14 @@
 /- Reading edition
-Defines local specialization conditions, logarithmic derivative volumes, bounded changes
-of basis, and the rank reduction and induction statements used to control volume
-differences.
+Defines `GaussianRayAgreement` and specialization predicates (`IsLocalPoint`,
+`ContainsBoundedElements`, `AdmissibleSpecialization`, `SizeAndSpecializationBounds`),
+logarithmic derivative rows and volumes (`row`, `localVolume`, `volume3`, `volumeDeficit`), row
+transform and first integral conditions, and `Embedding3` extensions. Then states, without
+proving, growth and height transfer, a derivation dichotomy, volume deficit, rank reduction,
+and induction bounds, coordinate row transform bounds, an exceptional relation criterion, and
+`SharpHeightBoundReduction`. Names left unchanged: `PolynomialBound` bounds a height quantity,
+with no polynomial. `RepresentsWithOpposite` puts no opposite in its conditions.
+`admissibleTermAssignment` is a predicate, not an assignment. `PlacePropertiesOfBoxEstimates`
+has no place in its hypotheses or conclusion.
 -/
 
 import P.Vojta.E.ExceptionalHeightBoundStatements

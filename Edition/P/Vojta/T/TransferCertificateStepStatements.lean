@@ -1,7 +1,19 @@
 /- Reading edition
-Declares the quantitative statements of a Witt-vector transfer argument, including Hensel
-root weights, power-sum memberships, label counts and auxiliary transfers, with step
-propositions deriving each statement from lifted growth functions.
+Definitions only. This module declares quantitative bound statements, parameterized by a growth
+function `G`, for Witt-vector root weights, loss-weight power sums, coordinate-dual derivatives,
+chart trees, bounded labels, tower period representations and small auxiliary polynomials. It also
+defines step propositions asserting that these bounds follow from `Lift` or `IteratedLift` of the
+growth function, together with the extra hypotheses named in each step. No step is proved here.
+Warning: `WittRootWeightedSpanBound` states no span or spanning assertion. Its conclusion is a
+`WittWeightBound` for the root.
+Warning: `RootDerivativePowerSumBound` mentions neither a root nor a derivative. It asserts a
+bounded polynomial satisfying `RepresentsLossWeightPowerSum`.
+Warning: `powerSumAuxiliaryStep` has no power-sum hypothesis or conclusion. It asserts that a lift
+gives `LevelDownwardClosureBound`.
+Warning: `projectiveActionStep` states no projective action. It asserts that a lift gives
+`ChartTreeRealizationBound`.
+Warning: `thetaBase2` is the existential point at the perturbed coordinates, not at the original
+coordinates.
 -/
 
 module

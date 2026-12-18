@@ -1,6 +1,12 @@
 /- Reading edition
-Defines entropy and size correction terms and a total budget expression, and proves this
-budget is at most D − W + Mβ(20εnz² + 9/z) under polynomial parameter hypotheses.
+Defines entropy and size correction terms and a total budget expression. For all large
+enough c, under tower sandwich and frame hypotheses with square root and inverse bounds,
+it proves two entropy bounds and two bounds on the budget expression. One bound is twice
+the product of β and T. The other is D - W + Mβ(20εnz² + 9/z), where M is the product
+of the index cardinality and N, β comes from the frame data, and n from the scale data.
+The name totalErrorBound asserts a bound, but the definition is only an expression. The
+names hcR and hx1 assert facts about R and a bound by one that their statements do not
+contain. The first is a threshold bound on c. The second states 21 ≤ x.
 -/
 
 module
@@ -30,7 +36,7 @@ def totalErrorBound (constC T S M β n z t L D W ε errTerm3 deviation o R : ℝ
     sizeCorrection S (3 * z * M) +
     2000 * (R + entropyCorrection T S (3 * z * M) + 4) * Real.log (32 * (R + entropyCorrection T S (3 * z * M) + 4) * T)
 
-theorem final_budget_bound (constC : ℝ) (hCPos3 : 0 < constC) : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c → ∀ (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (S z : ℝ),
+theorem final_budget_bound (constC : ℝ) (hCPos : 0 < constC) : ∃ c₀ : ℕ, ∀ c : ℕ, c₀ ≤ c → ∀ (sc : InfiniteDepthScaling) (g : ExtendedGridPoint) (S z : ℝ),
     TowerSandwichBounds c sc g S z → ∀ (σ : Type) [Fintype σ] (N : ℕ) (a : σ → ℕ → ℝ → ℝ≥0) (q Ω : σ → ℕ),
     Frame c sc g S z N a q Ω → 0 < Fintype.card σ →
     ∀ (R D o ε L W errTerm3 deviation : ℝ), 1 ≤ R → R ≤ sc.T → 0 ≤ D → D ≤ g.β * sc.T → 0 ≤ o → o ≤ (S ^ 10)⁻¹ →
@@ -47,7 +53,7 @@ theorem final_budget_bound (constC : ℝ) (hCPos3 : 0 < constC) : ∃ c₀ : ℕ
       totalErrorBound constC sc.T S ((Fintype.card σ * N : ℕ) : ℝ) g.β sc.n z (heightScale5 sc g) L D W ε errTerm3 deviation o R ≤
         D - W + ((Fintype.card σ * N : ℕ) : ℝ) * g.β * (20 * ε * sc.n * z ^ 2 + 9 / z) := by
   refine ⟨10 ^ 6 + ⌈constC⌉₊ + 40, fun c hc sc g S z hMid σ _ N a q Ω hF hcard R D o ε L W errTerm3 deviation hR1 hRT hD0 hDCondition
-    hONonneg ho hε0 hkAux4 hLNonneg5 hL hW hErrLe7 hDevNonneg hDevLe => ?_⟩
+    hONonneg ho hε0 hEpsLeOne hLNonneg hL hW hErrLe hDevNonneg hDevLe => ?_⟩
   obtain ⟨⟨-, -⟩, hMidBound⟩ := hMid.width_params_exist
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith [sc.hundred_le_T]
   have hOneLeTPow : (1 : ℝ) ≤ sc.T ^ c := one_le_pow₀ hOneLeT
@@ -95,8 +101,8 @@ theorem final_budget_bound (constC : ℝ) (hCPos3 : 0 < constC) : ∃ c₀ : ℕ
     have := mul_le_mul_of_nonneg_left hMid.scaled_bound_le (by positivity : (0 : ℝ) ≤ sc.n * g.β)
     linarith
   obtain ⟨hMainEstimate, h1, h2⟩ := RadiusArithmetic.radius_term_arith_bounds hMillionLeZ hzLeS hST hM1 hMLeSTenthRootT hR1 hRT
-  have h4 := SpecialisationStep2.total_error_le (C := constC) (D := D) (errTerm3 := errTerm3) hCPos3 hCS hMillionLeZ hzLeS hST hTFourthLeBeta hM1 hn1 hnz hScaleNonneg ht
-    hLNonneg5 hL hW hε0 hkAux4 hONonneg ho hErrLe7 hDevNonneg hDevLe hR1 hMainEstimate h1
+  have h4 := SpecialisationStep2.total_error_le (C := constC) (D := D) (errTerm3 := errTerm3) hCPos hCS hMillionLeZ hzLeS hST hTFourthLeBeta hM1 hn1 hnz hScaleNonneg ht
+    hLNonneg hL hW hε0 hEpsLeOne hONonneg ho hErrLe hDevNonneg hDevLe hR1 hMainEstimate h1
   have hExpressionBound : totalErrorBound constC sc.T S M g.β sc.n z (heightScale5 sc g) L D W ε errTerm3 deviation o R ≤
       D - W + M * g.β * (20 * ε * sc.n * z ^ 2 + 9 / z) := h4
   refine ⟨h1, h2, ?_, hExpressionBound⟩

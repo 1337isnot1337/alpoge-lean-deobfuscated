@@ -1,6 +1,11 @@
 /- Reading edition
 Uses polynomial root bounds and analytic density to study vanishing on scaled analytic
 images and obtain differentiable quotients under a division hypothesis.
+Names to read with care: `hom` is homogeneous scaling, not a homomorphism. `all` extends
+vanishing from scaled rational points to scaled complex points. `den` is density of the
+nonvanishing set of a nonzero analytic function. `forall_eval2_smul_eq_zero_or_of_mul_eq_zero` and the
+`exists_torsion_shift_prod_norm_le` hypothesis involve no torsion. The first splits a vanishing
+product of evaluations. The second is the division hypothesis.
 -/
 
 import Mathlib

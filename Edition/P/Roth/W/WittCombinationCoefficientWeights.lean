@@ -1,6 +1,9 @@
 /- Reading edition
-Uses generic Witt vectors and a coefficientwise weight filtration to control coefficients
-of polynomial combinations under assumptions on all scalar specializations.
+Uses generic Witt vectors and a coefficientwise weight filtration. If every scalar
+specialization of a polynomial combination lies in a level space, each generic coefficient also
+lies in that space. Under a weight bound on the input polynomial and coefficient bounds on the
+Witt coefficients, the final theorem bounds the weight of each term in the expanded combination.
+The local name hWitness binds the inequality v.2 ≤ m, not a witness.
 -/
 
 module
@@ -46,7 +49,7 @@ theorem coeff_mem_of_linear_combination_eval_mem [Infinite K] {N : ℕ} (y : Fin
       ((aeval (R := CoordPolynomial K fun _ : ι => m + 1) fun v => (C (x v) : CoordPolynomial K fun _ : ι => m + 1)).restrictScalars K)
       (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) Q
     rw [AlgHom.restrictScalars_apply] at h
-    have hMapEq71 : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) fun v => (C (x v) : CoordPolynomial K fun _ : ι => m + 1)).restrictScalars
+    have hMapEq : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) fun v => (C (x v) : CoordPolynomial K fun _ : ι => m + 1)).restrictScalars
         K : MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →ₐ[K] CoordPolynomial K fun _ : ι => m + 1) :
           MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →+* CoordPolynomial K fun _ : ι => m + 1)
         (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) =
@@ -57,7 +60,7 @@ theorem coeff_mem_of_linear_combination_eval_mem [Infinite K] {N : ℕ} (y : Fin
       simp only [wittLinearCombinationFamily]
       refine Finset.sum_congr rfl fun b _ => ?_
       congr 1 <;> ext k <;> simp [WittVector.map_coeff]
-    rw [hG, h, hMapEq71]
+    rw [hG, h, hMapEq]
   refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff levelSpace (G.coeff α)).1 fun φ hφ => ?_
   rw [Submodule.mem_dualAnnihilator] at hφ
   set H : MvPolynomial (Fin (N - 1) × ℕ) K := ∑ d ∈ G.support, monomial d (φ (G.coeff d)) with hH
@@ -210,7 +213,7 @@ theorem polynomial_combination_weight_bound : PolynomialCombinationWeightSpec :=
     have h := ev_map_eq (K := K) ((aeval (R := CoordPolynomial K fun _ : ι => m + 1) f).restrictScalars K)
       (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) Q
     rw [AlgHom.restrictScalars_apply] at h
-    have hMapEq71 : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) f).restrictScalars K :
+    have hMapEq : CoordinateFamily.map (((aeval (R := CoordPolynomial K fun _ : ι => m + 1) f).restrictScalars K :
         MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →ₐ[K] MvPolynomial σ (CoordPolynomial K fun _ : ι => m + 1)) :
           MvPolynomial (Fin (N - 1) × ℕ) (CoordPolynomial K fun _ : ι => m + 1) →+* MvPolynomial σ (CoordPolynomial K fun _ : ι => m + 1))
         (wittSolutionFamily p K (Fin (N - 1) × ℕ) m N y (genericWittCoefficients p K m)) =
@@ -218,7 +221,7 @@ theorem polynomial_combination_weight_bound : PolynomialCombinationWeightSpec :=
       funext i
       rw [CoordinateFamily.map, map_polynomial_linear_combination_family p K m y _ C f (fun v => by simp) (fun u => by simp)]
       rfl
-    rw [h, hMapEq71]
+    rw [h, hMapEq]
   have hFMem : ∀ v, f v ∈ (coefficientWeightFiltration p K ι m σ).F ((c : ℤ) * (p : ℤ) ^ v.2) := by
     intro v β
     simp only [hf]

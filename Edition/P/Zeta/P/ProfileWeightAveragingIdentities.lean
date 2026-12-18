@@ -1,7 +1,10 @@
 /- Reading edition
 Computes truncated sums of integer weight profiles, converts cast subtraction to a
-maximum, and shows that summing the shifted profiles over one layer index yields (r+1)/2
-times the indicator profile weight.
+maximum, and shows that summing the shifted profiles over both indices, and the weighted
+sum over the layer index, each give (r+1)/2 times the corresponding indicator quantity.
+Also identifies a scaled shifted profile with the tapered block weight. Warning:
+`indicatorBelow` is the indicator profile itself, not an existence
+statement.
 -/
 
 module

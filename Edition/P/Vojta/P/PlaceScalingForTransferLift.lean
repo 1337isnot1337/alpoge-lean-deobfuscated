@@ -1,6 +1,11 @@
 /- Reading edition
-Defines per-place rational scaling factors, 1/M² at the infinite place and prime powers at
-primes up to n, bounds their total log norm, and lifts transfer witnesses through them.
+Defines `placeScale`, which is `1 / (M : ℚ) ^ 2` at `none`, is `((q : ℕ) : ℚ) ^ (Nat.log q
+(M ^ 2) + 2)` at `some q` when `(q : ℕ) ≤ n`, and is `1` at `some q` when `(q : ℕ) > n`. It
+proves that `placeScale` is nonzero, that `placeScale n M w - 1` has finite support, and a
+lower bound for the sum of `Real.log (placeNorm w (placeScale n M w))` in
+`sum_log_placeNorm_placeScale_ge`. Auxiliary `placeNorm` and `padicValRat` lemmas then
+support `transfer_witness_lift_scaled`, which lifts a transfer witness through these scaling
+factors.
 -/
 
 module
@@ -187,7 +192,7 @@ theorem transfer_witness_lift_scaled (hP : stages2.ProductFormulaProperties) (hB
       simpa using hC' l
   have : Fact (q : ℕ).Prime := ⟨q.2⟩
   have hQNeZero13 : (0 : ℝ) < (q : ℕ) := by exact_mod_cast q.2.pos
-  by_cases hQLe21 : (q : ℕ) ≤ n
+  by_cases hQLeCase : (q : ℕ) ≤ n
   ·
     set m := Nat.log q (M ^ 2)
     have hw := h (stages2.stageFactor (some q)) (((q : ℕ) : ℚ) • y)
@@ -203,7 +208,7 @@ theorem transfer_witness_lift_scaled (hP : stages2.ProductFormulaProperties) (hB
     · refine ⟨(((q : ℕ) : ℚ) ^ (m + 1)) • C', (hBound (some q) 1 _).2 fun l => ?_⟩
       have hs : placeScale n M (some q) • y = (((q : ℕ) : ℚ) ^ (m + 1)) • (((q : ℕ) : ℚ) • y) := by
         rw [smul_smul, ← pow_succ]
-        simp [placeScale, hQLe21, m]
+        simp [placeScale, hQLeCase, m]
       rw [hs, smul_vecMul, smul_vecMul, ← smul_add, Pi.smul_apply, smul_eq_mul, mul_div_assoc, place_norm_mul4]
       have hValEq14 : placeNorm (some q) (((q : ℕ) : ℚ) ^ (m + 1)) = ((((q : ℕ) : ℝ)) ^ (m + 1))⁻¹ := by
         simp [placeNorm, padic_norm_prime_pow_eq_inv_pow]
@@ -213,7 +218,7 @@ theorem transfer_witness_lift_scaled (hP : stages2.ProductFormulaProperties) (hB
       exact (hC' l).trans hlt.le
   ·
     have hqn' : n < (q : ℕ) := by omega
-    have hs : placeScale n M (some q) = 1 := by simp [placeScale, hQLe21]
+    have hs : placeScale n M (some q) = 1 := by simp [placeScale, hQLeCase]
     rw [hs, one_smul]
     obtain ⟨c, hc0, hc⟩ := hy
     have hw := h (stages2.stageFactor (some q)) y

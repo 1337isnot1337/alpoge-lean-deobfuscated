@@ -93,7 +93,7 @@ private theorem height_multiplier_le_of_common_bound {a N d u : ℕ} (ha : a ≤
         Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _))
           (Nat.pow_le_pow_left (by linarith [O 2]) _)
       _ = 65536 * u ^ 14 := by ring
-  have hTripleProductBound : (3 * N + 1) * (3 * a * N + 1) ≤ 16 * u ^ 3 :=
+  have hThreeCoefficientProductBound : (3 * N + 1) * (3 * a * N + 1) ≤ 16 * u ^ 3 :=
     calc (3 * N + 1) * (3 * a * N + 1) ≤ (4 * u) * (4 * u ^ 2) :=
         Nat.mul_le_mul (by omega) (by linarith [O 2])
       _ = 16 * u ^ 3 := by ring

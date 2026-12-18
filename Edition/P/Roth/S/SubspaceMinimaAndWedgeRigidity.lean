@@ -1,6 +1,8 @@
 /- Reading edition
-Defines local linear form schemes, weighted successive minima, compound matrices, and
-subspace rigidity through vanishing conditions on exterior coordinates.
+Defines local form matrices, admissible vectors, weighted successive minima, exterior coordinates
+and subspace height. It proves no theorem. The name `ImportedIsRigid` is defined in this file, not
+imported. It says a subspace is neither bottom nor top and its wedge constraint space is the span of
+its wedge vector.
 -/
 
 module
@@ -23,10 +25,10 @@ def LocalFormMatrices.Regular2 (A : LocalFormMatrices K n) : Prop :=
   (∀ w, (A.inf w).det ≠ 0) ∧ ∀ v ∈ A.T, (A.fin v).det ≠ 0
 
 def LocalFormMatrices.ofPlacewiseRows {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R) : LocalFormMatrices K n where
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex : FinitePlace K → Fin n → Fin R) : LocalFormMatrices K n where
   T := T
   inf w := Matrix.of fun i j => L (archIndex w i) j
-  fin v := Matrix.of fun i j => L (finiteIndex3 v i) j
+  fin v := Matrix.of fun i j => L (finiteIndex v i) j
 
 def IntegralEntryBound {R : ℕ} (L : Fin R → Fin n → K) (h₁ : ℝ) : Prop :=
   ∀ r j, IsIntegral ℤ (L r j) ∧ house (L r j) ≤ Real.exp h₁
@@ -82,7 +84,7 @@ def selectedRowMinors {R k : ℕ} (L : Fin R → Fin n → K) (J : Fin k → Fin
 
 def wedgeConstraintSpace {R k : ℕ} (L : Fin R → Fin n → K) (om : Fin (n.choose k) → K) :
     Submodule K (Fin (n.choose k) → K) where
-  carrier := {omega2 | ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ om = 0 → selectedRowMinors L J ⬝ᵥ omega2 = 0}
+  carrier := {candidateVector | ∀ J : Fin k → Fin R, selectedRowMinors L J ⬝ᵥ om = 0 → selectedRowMinors L J ⬝ᵥ candidateVector = 0}
   add_mem' := by
     intro p q hp hq J hIndexJ
     simp [dotProduct_add, hp J hIndexJ, hq J hIndexJ]

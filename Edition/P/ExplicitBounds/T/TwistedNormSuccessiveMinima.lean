@@ -1,6 +1,8 @@
 /- Reading edition
 Constructs successive minima by minimizing the twisted norm outside recursively generated
-subspaces, using finiteness of bounded sets of admissible integral vectors.
+subspaces, using finiteness of bounded sets of admissible integral vectors. The names
+with `local_shift_point` and `local_shift_points` concern locally admissible vectors.
+No shift appears.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements
@@ -66,7 +68,7 @@ theorem exists_nonzero_single_mem_local_shift_point (A : LocalFormMatrices K n) 
 theorem exists_local_shift_point_outside_subspace (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     {W : Submodule K (Fin n → K)} (hW : W ≠ ⊤) : ∃ z ∈ locallyAdmissibleVectors A a, z ∉ W := by
   classical
-  obtain ⟨c, hc, hCSpec⟩ := exists_nonzero_single_mem_local_shift_point A a
+  obtain ⟨c, hc, hSingleAdmissible⟩ := exists_nonzero_single_mem_local_shift_point A a
   have hj : ∃ j : Fin n, (Pi.single j (1 : K) : Fin n → K) ∉ W := by
     by_contra h
     push Not at h
@@ -75,7 +77,7 @@ theorem exists_local_shift_point_outside_subspace (A : LocalFormMatrices K n) (a
     rintro _ ⟨j, rfl⟩
     simpa using h j
   obtain ⟨j, hj⟩ := hj
-  refine ⟨Pi.single j c, hCSpec j, fun h => hj ?_⟩
+  refine ⟨Pi.single j c, hSingleAdmissible j, fun h => hj ?_⟩
   have h' : c • (Pi.single j (1 : K) : Fin n → K) ∈ W := by
     rwa [← Pi.single_smul, smul_eq_mul, mul_one]
   exact (Submodule.smul_mem_iff W hc).mp h'
@@ -139,9 +141,9 @@ theorem exists_min_weighted_norm_outside_subspace (A : LocalFormMatrices K n) (h
     (finite_local_shift_points_of_norm_le A hA a b (weightedInfiniteNorm A b z₀)).subset fun z hz => ⟨hz.1.1, hz.2⟩
   obtain ⟨y, ⟨⟨hy, hYNotMem⟩, hYLeZ⟩, hMin⟩ :=
     Set.exists_min_image _ (weightedInfiniteNorm A b) hfin ⟨z₀, ⟨hz₀, hZNotMem⟩, le_rfl⟩
-  refine ⟨y, hy, hYNotMem, fun z hz hZNotMem2 => ?_⟩
+  refine ⟨y, hy, hYNotMem, fun z hz hZOutside => ?_⟩
   by_cases h : weightedInfiniteNorm A b z ≤ weightedInfiniteNorm A b z₀
-  · exact hMin z ⟨⟨hz, hZNotMem2⟩, h⟩
+  · exact hMin z ⟨⟨hz, hZOutside⟩, h⟩
   · exact hYLeZ.trans (not_le.mp h).le
 
 def successiveSpan (g : Submodule K (Fin n → K) → Fin n → K) : ℕ → Submodule K (Fin n → K)
@@ -192,7 +194,7 @@ theorem exists_successive_minima_family : SuccessiveMinimaExist2 := by
   choose! g hgl hgU hRoot4 using hex
   set x : Fin n → Fin n → K := fun i => g (successiveSpan g i.val)
   have hrank := finrank_successive_span g hgU
-  have hGAux := initial_span_eq_successive_span g
+  have hSpanEq := initial_span_eq_successive_span g
   have hNonzero : ∀ k < n, successiveSpan g k ≠ ⊤ := by
     intro k hk h
     have := hrank k hk.le
@@ -207,12 +209,12 @@ theorem exists_successive_minima_family : SuccessiveMinimaExist2 := by
         congr 1
         ext j
         simp
-      rw [hr, ← htop, ← hGAux n le_rfl]
+      rw [hr, ← htop, ← hSpanEq n le_rfl]
       rfl
     · simp
   · have hk := hNonzero k.val k.isLt
     refine ⟨hgl _ hk, rfl, fun z hz hzf => ?_⟩
-    rw [hGAux k.val k.isLt.le] at hzf
+    rw [hSpanEq k.val k.isLt.le] at hzf
     exact hRoot4 _ hk z hz hzf
 
 end ArithBounds.SubspaceTheorem2

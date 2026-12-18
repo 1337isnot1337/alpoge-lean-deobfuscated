@@ -1,6 +1,8 @@
 /- Reading edition
-Builds a multiplicative coefficientwise filtration and uses Witt addition to show that
-differentiation lowers the filtration threshold by at most the derivative weight bound.
+Builds a coefficientwise filtration from a weight ideal and uses Witt addition to show
+that differentiation lowers the filtration threshold by at most the derivative weight
+bound. The shared name `mem_weightAtLeast_iff` states membership at a general threshold,
+not only at threshold one.
 -/
 
 module
@@ -64,7 +66,7 @@ theorem coeff_mem_weight_ideal {j : ℕ} (hj : j < n) :
   exact (index_weight_one_single_one (p := p) (dep := fun _ : Unit => n) (⟨((), j), hj⟩ : CoordIndex (fun _ : Unit => n))).ge
 
 variable (p K dep n f) in
-def weightedCoeffSubgroup2 (t : ℝ) : AddSubgroup (CoordPolynomial (CoordPolynomial K dep) dep) where
+def weightedCoeffSubgroup (t : ℝ) : AddSubgroup (CoordPolynomial (CoordPolynomial K dep) dep) where
   carrier := {G | ∀ J : WittMultiIndex dep, G.coeff J ∈ weightIdeal2 p K dep n f (t - indexWeight p 1 J)}
   zero_mem' := by
     intro J
@@ -80,21 +82,21 @@ def weightedCoeffSubgroup2 (t : ℝ) : AddSubgroup (CoordPolynomial (CoordPolyno
     exact neg_mem (hG J)
 
 theorem mem_weighted_coeff_subgroup_iff {t : ℝ} {G : CoordPolynomial (CoordPolynomial K dep) dep} :
-    G ∈ weightedCoeffSubgroup2 p K dep n f t ↔ ∀ J : WittMultiIndex dep, G.coeff J ∈ weightIdeal2 p K dep n f (t -
+    G ∈ weightedCoeffSubgroup p K dep n f t ↔ ∀ J : WittMultiIndex dep, G.coeff J ∈ weightIdeal2 p K dep n f (t -
         indexWeight p 1 J) := Iff.rfl
 
 theorem mem_weighted_coeff_subgroup_of_nonpos {t : ℝ} (ht : t ≤ 0) (G : CoordPolynomial (CoordPolynomial K dep) dep) :
-    G ∈ weightedCoeffSubgroup2 p K dep n f t :=
+    G ∈ weightedCoeffSubgroup p K dep n f t :=
   mem_weighted_coeff_subgroup_iff.2 fun J => mem_weight_ideal_of_nonpos
     (by linarith [indexWeight_nonneg (p := p) (ω := (1 : ι → ℝ)) (fun _ => zero_le_one) J]) _
 
-theorem weighted_coeff_subgroup_antitone {s t : ℝ} (h : s ≤ t) : weightedCoeffSubgroup2 p K dep n f t ≤
-    weightedCoeffSubgroup2 p K dep n f s :=
+theorem weighted_coeff_subgroup_antitone {s t : ℝ} (h : s ≤ t) : weightedCoeffSubgroup p K dep n f t ≤
+    weightedCoeffSubgroup p K dep n f s :=
   fun _ hG => mem_weighted_coeff_subgroup_iff.2 fun J => weight_ideal_antitone (by linarith) (mem_weighted_coeff_subgroup_iff.1 hG J)
 
 theorem mul_mem_weighted_coeff_subgroup {s t : ℝ} {G H : CoordPolynomial (CoordPolynomial K dep) dep} (hG :
-    G ∈ weightedCoeffSubgroup2 p K dep n f s)
-    (hH : H ∈ weightedCoeffSubgroup2 p K dep n f t) : G * H ∈ weightedCoeffSubgroup2 p K dep n f (s + t) := by
+    G ∈ weightedCoeffSubgroup p K dep n f s)
+    (hH : H ∈ weightedCoeffSubgroup p K dep n f t) : G * H ∈ weightedCoeffSubgroup p K dep n f (s + t) := by
   classical
   rw [mem_weighted_coeff_subgroup_iff]
   intro J
@@ -108,8 +110,8 @@ theorem mul_mem_weighted_coeff_subgroup {s t : ℝ} {G H : CoordPolynomial (Coor
   exact weight_ideal_mul_le _ _ (Ideal.mul_mem_mul (mem_weighted_coeff_subgroup_iff.1 hG x.1) (mem_weighted_coeff_subgroup_iff.1 hH x.2))
 
 theorem pow_mem_weighted_coeff_subgroup {t : ℝ} {G : CoordPolynomial (CoordPolynomial K dep) dep} (hG :
-    G ∈ weightedCoeffSubgroup2 p K dep n f t) (k : ℕ) :
-    G ^ k ∈ weightedCoeffSubgroup2 p K dep n f (k * t) := by
+    G ∈ weightedCoeffSubgroup p K dep n f t) (k : ℕ) :
+    G ^ k ∈ weightedCoeffSubgroup p K dep n f (k * t) := by
   induction k with
   | zero => exact mem_weighted_coeff_subgroup_of_nonpos (by simp) _
   | succ k ih =>
@@ -118,8 +120,8 @@ theorem pow_mem_weighted_coeff_subgroup {t : ℝ} {G : CoordPolynomial (CoordPol
     rwa [show ((k + 1 : ℕ) : ℝ) * t = k * t + t by push_cast; ring]
 
 theorem prod_mem_weighted_coeff_subgroup {σ : Type} (s : Finset σ) (g : σ → CoordPolynomial (CoordPolynomial K dep) dep) (t : σ → ℝ)
-    (h : ∀ i ∈ s, g i ∈ weightedCoeffSubgroup2 p K dep n f (t i)) :
-    ∏ i ∈ s, g i ∈ weightedCoeffSubgroup2 p K dep n f (∑ i ∈ s, t i) := by
+    (h : ∀ i ∈ s, g i ∈ weightedCoeffSubgroup p K dep n f (t i)) :
+    ∏ i ∈ s, g i ∈ weightedCoeffSubgroup p K dep n f (∑ i ∈ s, t i) := by
   classical
   induction s using Finset.induction_on with
   | empty => exact mem_weighted_coeff_subgroup_of_nonpos (by simp) _
@@ -133,9 +135,9 @@ section linear
 variable {p : ℕ} [Fact p.Prime] {n : ℕ} {α β : WittVector p (PrimeCoordinates.PrimeFieldClosure p)}
 
 variable (p n α β) in
-def linearFormFiltration2 : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPolynomial
+def linearFormFiltration : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPolynomial
     (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n)) where
-  F x := weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
+  F x := weightedCoeffSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
       (-(x : ℝ) * p / (p : ℝ) ^ n)
   one := mem_weighted_coeff_subgroup_of_nonpos (by simp) _
   mul := by
@@ -144,15 +146,15 @@ def linearFormFiltration2 : WittAuxiliary.Filtration2 (CoordPolynomial (CoordPol
     have e : -((x + y : ℤ) : ℝ) * p / (p : ℝ) ^ n = -(x : ℝ) * p / (p : ℝ) ^ n + -(y : ℝ) * p / (p : ℝ) ^ n := by
       push_cast
       ring
-    change a * b ∈ weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n
+    change a * b ∈ weightedCoeffSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n
         (wittLinearForm p n α β) (-((x + y : ℤ) : ℝ) * p / (p : ℝ) ^ n)
     rw [e]
     exact h
 
-theorem linear_form_filtration_neg_pow (j : ℕ) : (linearFormFiltration2 p n α β).F (-1 * (p : ℤ) ^ j) =
-    weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
+theorem linear_form_filtration_neg_pow (j : ℕ) : (linearFormFiltration p n α β).F (-1 * (p : ℤ) ^ j) =
+    weightedCoeffSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
         ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
-  change weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
+  change weightedCoeffSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
       (-((-1 * (p : ℤ) ^ j : ℤ) : ℝ) * p / (p : ℝ) ^ n) = _
   congr 1
   push_cast
@@ -160,11 +162,11 @@ theorem linear_form_filtration_neg_pow (j : ℕ) : (linearFormFiltration2 p n α
 
 theorem has_witt_degree_bound_zero (m : ℕ) (a : WittVector p (CoordPolynomial (CoordPolynomial
     (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))) :
-    WittAuxiliary.HasWittDegreeBound (linearFormFiltration2 p n α β) 0 m a :=
+    WittAuxiliary.HasWittDegreeBound (linearFormFiltration p n α β) 0 m a :=
   fun _ _ => mem_weighted_coeff_subgroup_of_nonpos (by simp) _
 
 theorem witt_variables_has_degree_bound_neg_one (m : ℕ) (l : Fin 2) :
-    WittAuxiliary.HasWittDegreeBound (linearFormFiltration2 p n α β) (-1) m (wittVariables p (binaryDepth n)
+    WittAuxiliary.HasWittDegreeBound (linearFormFiltration p n α β) (-1) m (wittVariables p (binaryDepth n)
         (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) l) := by
   intro j _
   rw [linear_form_filtration_neg_pow]
@@ -188,7 +190,7 @@ theorem witt_variables_has_degree_bound_neg_one (m : ℕ) (l : Fin 2) :
     exact zero_mem _
 
 theorem map_C_linear_form_has_witt_degree_bound {m : ℕ} (hm : m < n) :
-    WittAuxiliary.HasWittDegreeBound (linearFormFiltration2 p n α β) (-1) m
+    WittAuxiliary.HasWittDegreeBound (linearFormFiltration p n α β) (-1) m
       (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial
           (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
         (wittLinearForm p n α β)) := by
@@ -204,7 +206,7 @@ theorem map_C_linear_form_has_witt_degree_bound {m : ℕ} (hm : m < n) :
 
 theorem pullback_linear_coeff_mem_weighted_subgroup {j : ℕ} (hj : j < n) :
     wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((wittLinearForm p n α β).coeff j) ∈
-      weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
+      weightedCoeffSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β)
           ((p : ℝ) ^ (j + 1) / (p : ℝ) ^ n) := by
   have hα : ∀ γ : WittVector p (PrimeCoordinates.PrimeFieldClosure p),
       WittVector.map (wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) :
@@ -272,7 +274,7 @@ theorem pullback_linear_coeff_mem_weighted_subgroup {j : ℕ} (hj : j < n) :
     have h := congrArg (TruncatedWittVector.coeff ⟨j, hj⟩) key
     rw [WittVector.coeff_truncate, WittVector.coeff_truncate, WittVector.map_coeff] at h
     exact h
-  have hI : WittAuxiliary.HasWittDegreeBound (linearFormFiltration2 p n α β) (-1) j
+  have hI : WittAuxiliary.HasWittDegreeBound (linearFormFiltration p n α β) (-1) j
       (WittVector.map (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) →+* CoordPolynomial
           (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n)) (binaryDepth n))
           (wittLinearForm p n α β) +
@@ -294,11 +296,11 @@ theorem pullback_ev_mem_weighted_coeff_subgroup {ν : ℝ} {A : CoordPolynomial 
     (hA : A ∈ weightAtLeast p (fun _ : Unit => n) (PrimeCoordinates.PrimeFieldClosure p) 1 ν) :
     wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)
             (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittLinearForm p n α β) A) ∈
-      weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν := by
+      weightedCoeffSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν := by
   rw [mem_weightAtLeast_iff] at hA
   have hSupport : ∀ a ∈ A.support, wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p)
       (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Unit => n) (fun _ => wittLinearForm p n α β) (monomial a (A.coeff a))) ∈
-        weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν := by
+        weightedCoeffSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν := by
     intro a ha
     have hResidue := prod_mem_weighted_coeff_subgroup (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (dep := binaryDepth n) (n := n)
       (f := wittLinearForm p n α β) a.support
@@ -327,11 +329,11 @@ end linear
 theorem derivative_mem_wittIdeal_sub_weight : LinearIdealDerivativeBound := by
   intro p _ n α β Q ν c I hQ hI
   have hcop : wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) Q ∈
-      weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν := by
+      weightedCoeffSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν := by
     unfold weightIdeal2 at hQ
     refine Submodule.span_induction
       (p := fun x _ => wittAdditionPullback p (binaryDepth n) (PrimeCoordinates.PrimeFieldClosure p) x ∈
-        weightedCoeffSubgroup2 p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν) ?_ ?_ ?_ ?_ hQ
+        weightedCoeffSubgroup p (PrimeCoordinates.PrimeFieldClosure p) (binaryDepth n) n (wittLinearForm p n α β) ν) ?_ ?_ ?_ ?_ hQ
     · intro x hx
       obtain ⟨A, hA, rfl⟩ := Submodule.mem_map.1 hx
       exact pullback_ev_mem_weighted_coeff_subgroup hA

@@ -1,6 +1,12 @@
 /- Reading edition
-Counts fixed-size subsets containing an index, evaluates sums over their ordered
-enumerations, and bounds products of monotone nonnegative sequences over selected indices.
+Counts fixed-size subsets containing an index and evaluates sums over their ordered
+enumerations. It also bounds products of monotone nonnegative sequences over selected
+indices, gives order embedding and strict monotonicity estimates, and proves choose and
+factorial bounds. The names `sum_constant_family_eq_sum_subset`,
+`sum_sum_constant_family_eq_choose_mul_sum`, and `constant_family_injective2` concern
+subset enumerations, not constant families. The name `hIndexJ` states that `J` has card
+`p`. The name `hNonneg20` states nonnegativity of `f` in one proof and of a factorial in
+another. The parameter `constSeven` is an arbitrary natural number.
 -/
 
 module
@@ -77,7 +83,7 @@ theorem order_emb_val_add_card_le {n p : ℕ} (J : Finset (Fin n)) (hIndexJ : J.
   have := a.isLt
   omega
 
-theorem prod_mul_le_of_mem_before_tail {n k p : ℕ} (hkp : k + p = n) (hOneLeK8 : 1 ≤ k) (hp : 1 ≤ p)
+theorem prod_mul_le_of_mem_before_tail {n k p : ℕ} (hkp : k + p = n) (hOneLeK : 1 ≤ k) (hp : 1 ≤ p)
     (f : Fin n → ℝ) (hNonneg20 : ∀ i, 0 ≤ f i) (hmono : Monotone f) (J : Finset (Fin n))
     (hIndexJ : J.card = p) (hExistsLtK : ∃ i ∈ J, i.val < k) :
     (∏ a : Fin p, f (J.orderEmbOfFin hIndexJ a)) * f ⟨k, by omega⟩ ≤
@@ -117,7 +123,7 @@ theorem constant_family_injective2 (n s : ℕ) (I : Fin (n.choose s)) : Function
   unfold fixedCardSubsetEnumeration
   exact (Finset.orderEmbOfFin _ _).injective
 
-theorem two_le_choose_sub {n k : ℕ} (hk : k < n) (hOneLeK8 : 1 ≤ k) : 2 ≤ n.choose (n - k) := by
+theorem two_le_choose_sub {n k : ℕ} (hk : k < n) (hOneLeK : 1 ≤ k) : 2 ≤ n.choose (n - k) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨q, hq⟩ : ∃ q, m + 1 - k = q + 1 := ⟨m - k, by omega⟩
   rw [hq, Nat.choose_succ_succ']

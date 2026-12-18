@@ -1,7 +1,8 @@
 /- Reading edition
-Computes polynomial evaluations over rational dual numbers using partial derivatives and
-identifies scaled embedding derivatives with the prescribed matrix entries divided by
-coordinates.
+Computes first and second components of polynomial evaluations over rational dual numbers from
+partial derivatives. The main theorem identifies the scaled embedding ratio logDeriv4 with a
+prescribed matrix entry divided by a coordinate; logDeriv4 is not a logarithmic derivative. The
+namespace name FourPointHypotheses involves no four points.
 -/
 
 module
@@ -110,7 +111,7 @@ theorem log_deriv_eq_matrix_div_coord : ScaledEmbeddingTangentIdentity := by
   classical
   set t : Fin 𝓛.s → ℚ := fun i => x (.inl (𝓛.e i))
   set z : γ ⊕ Fin 𝓛.s → ℚ := Sum.elim 0 (Pi.single i 1)
-  obtain ⟨hW2, hW', hANonzero⟩ := hreg
+  obtain ⟨hWEvalZero, hW', hANonzero⟩ := hreg
   set δ := -(∑ k, z k * evalCoeffPoly c t ϑ (𝒮.W.sum fun n b => Polynomial.monomial n (pderiv k b))) /
     evalCoeffPoly c t ϑ (Polynomial.derivative 𝒮.W)
   set theta : Fin 𝓛.s → TrivSqZeroExt ℚ ℚ := fun k => inl (t k) + inr (Pi.single i 1 k)
@@ -133,7 +134,7 @@ theorem log_deriv_eq_matrix_div_coord : ScaledEmbeddingTangentIdentity := by
   have hEvalANe : evalCoeffPoly c t ϑ (𝒮.A l) ≠ 0 := fun h => hANonzero l (by simp [ScaledEmbedding.coord2, h])
   have hW : evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ 𝒮.W = 0 := by
     refine TrivSqZeroExt.ext ?_ ?_
-    · rw [hfst]; exact hW2
+    · rw [hfst]; exact hWEvalZero
     · rw [hsnd]; simp only [ScaledEmbedding.residueRatio, snd_zero]; field_simp; ring
   have hBUnit : IsUnit (evalCoeffPoly (algebraMap ℚ _ ∘ c) theta θ 𝒮.B) :=
     isUnit_iff_isUnit_fst.2 (by rw [hfst]; exact hB0.isUnit)

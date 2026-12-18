@@ -1,7 +1,11 @@
 /- Reading edition
 Expresses homogeneous multivariate polynomials as dot products with monomial product
 vectors, and shows coefficient-mapping with variable renaming preserves homogeneity and
-commutes with evaluation.
+commutes with evaluation. It also conjugates a general linear action by variable renaming,
+commutes algebra maps with matrix action, and evaluates a dyadic limit of a quadratic height
+sequence.
+Warning: `ratio_scalar_descends` constructs that conjugated linear equivalence. No ratio
+and no descent appear in its statement.
 -/
 
 import Mathlib

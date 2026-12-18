@@ -1,6 +1,8 @@
 /- Reading edition
-Bounds polynomial coefficient height by the sum of normalized coefficient heights and uses
-a lifted growth bound to combine quotient estimates.
+Bounds the log height of a root of an evaluated polynomial from quotient bounds on its coefficients,
+using a lifted growth bound. A lemma bounds coefficient log height by the sum of normalized
+coefficient log heights. The namespace name ImplicitDerivativeHeightFromQuotient involves no
+implicit derivative, and affine_height_subadditive is a log height subadditivity statement.
 -/
 
 module

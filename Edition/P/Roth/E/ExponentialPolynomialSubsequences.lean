@@ -1,7 +1,9 @@
 /- Reading edition
-Restrict an exponential sum over a number field to a progression whose step
-kills every root of unity in the field. Combine equal powers to get
-nondegenerate bases and bound the heights of the new bases and coefficients.
+Bounds scalar heights of powers, products and sums of algebraic numbers. It rewrites an
+exponential polynomial along indices L * m + r by grouping terms with the same base power
+β j ^ L and dropping groups whose coefficient sum is zero. The new bases and coefficients have
+bounded scalar height. The local name hMulLe79 has two meanings in this file. The local name
+hFiberCard defines the grouped coefficient sum, not a cardinality.
 -/
 
 module

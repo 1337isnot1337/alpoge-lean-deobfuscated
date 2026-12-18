@@ -1,7 +1,10 @@
 /- Reading edition
-Defines generic and specialized evaluation points and formulates bounded relation
-existence, derivative extraction, and minimal factor conditions for algebraically
-independent parameters.
+Defines `linearFormAndConstants` and `specializedPoint`. States
+`BoundedGenericRelation`, `GenericDerivativeExtraction`,
+`MinimalFactorExtraction`, and `GenericRelationFromElimination` as
+propositions. It proves none of them. The namespace name `WittBounds` does
+not match the contents. No Witt vector object, condition, or estimate
+appears in this module.
 -/
 
 import P.ExplicitBounds.E.EffectivePointModelRequirements

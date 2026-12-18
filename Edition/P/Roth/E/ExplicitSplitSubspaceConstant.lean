@@ -1,7 +1,8 @@
 /- Reading edition
-Defines an explicit doubly exponential constant in dimension, rank, degree and parameter,
-and states the split subspace gap property with dimension factor four to the power times a
-square.
+Defines `subspaceHeightThresholdFactor n R d t` as a doubly exponential expression in
+its parameters and states, as a `Prop` only with no proof, `ExplicitSplitSubspaceGap`:
+`UniformSubspaceTwoConstantBound` with that factor and the second constant
+`fun n => 4 ^ n * (n + 1) ^ 2`.
 -/
 
 import P.Roth.S.SubspaceTheoremEffectiveStatements

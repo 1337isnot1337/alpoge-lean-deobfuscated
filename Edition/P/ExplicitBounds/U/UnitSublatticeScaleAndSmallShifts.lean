@@ -1,7 +1,9 @@
 /- Reading edition
-Under ScaleInequalities, DepthWeightBounds, and PrimeStepConditions, proves
-hasWeightedLowerBound at R.scaledBasePoint q m via an error-budget bound and inner_le_busemann,
-and hasSmallShiftMoves by conjugating a multi-shear renaming by a transfer move.
+Establishes an arithmetic error-budget bound and pointwise locality and renaming-commutation
+identities to prove the scale-compatibility and small-shift properties for the unit sublattice.
+Names left unchanged: `hErrorEq` binds a level equation in one proof and a chain spacing
+equation in another. `gTransfer` and `gShear` bind renaming group elements, not
+numeric multipliers.
 -/
 
 import P.ExplicitBounds.E.ExtendedWeightGramComparison
@@ -17,11 +19,11 @@ open ArithmeticCore.G (WittCoordinateIndex PairedCoordinateIndex)
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
   {K : ScaleParameters d n} {dep : ι → ℕ} {τ : ι → ℝ≥0}
 
-private theorem stepScale_error_budget_le (h : K.ScaleInequalities) {ℓ N X₀ extra2 : ℝ} (hN : 1 ≤ N)
-    (hEllLe3 : ℓ ≤ K.chainSpacing) (hXNonneg2 : 0 ≤ X₀)
-    (hSpacingBound : K.chainSpacing * X₀ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2) (hExtraNonneg : 0 ≤ extra2)
-    (hExtraLe : extra2 ≤ N * (K.Q * K.lambdaScale)) :
-    ℓ * (N * K.levelLambdaDivPow 50 * X₀ + K.levelLambdaDivPow 60 * (extra2 + 2 * (N * K.levelLambdaDivPow 50)) + 1) ≤
+private theorem stepScale_error_budget_le (h : K.ScaleInequalities) {ℓ N X₀ extra : ℝ} (hN : 1 ≤ N)
+    (hEllLe : ℓ ≤ K.chainSpacing) (hXNonneg : 0 ≤ X₀)
+    (hSpacingBound : K.chainSpacing * X₀ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2) (hExtraNonneg : 0 ≤ extra)
+    (hExtraLe : extra ≤ N * (K.Q * K.lambdaScale)) :
+    ℓ * (N * K.levelLambdaDivPow 50 * X₀ + K.levelLambdaDivPow 60 * (extra + 2 * (N * K.levelLambdaDivPow 50)) + 1) ≤
       N * ((K.levelLambdaDivPow 9 - 2 * K.levelLambdaDivPow 10) * K.lambdaScale * K.J) := by
   have hParamLower := h.j_pos
   have hLamBound := h.lambda_pos
@@ -35,19 +37,19 @@ private theorem stepScale_error_budget_le (h : K.ScaleInequalities) {ℓ N X₀ 
   have hScaleSixtyNonneg := (h.scaled_lambda_pos 60).le
   have b₁ : ℓ * (N * K.levelLambdaDivPow 50 * X₀) ≤ K.levelLambdaDivPow 42 * P / 2 := by
     have hX : ℓ * X₀ ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2 :=
-      (mul_le_mul_of_nonneg_right hEllLe3 hXNonneg2).trans hSpacingBound
+      (mul_le_mul_of_nonneg_right hEllLe hXNonneg).trans hSpacingBound
     calc ℓ * (N * K.levelLambdaDivPow 50 * X₀) = N * K.levelLambdaDivPow 50 * (ℓ * X₀) := by ring
       _ ≤ N * K.levelLambdaDivPow 50 * ((K.Q : ℝ) ^ 8 * K.lambdaScale * K.J / 2) :=
         mul_le_mul_of_nonneg_left hX (mul_nonneg hNNonneg hScaleFiftyNonneg)
       _ = K.levelLambdaDivPow 42 * P / 2 := by rw [← hQPowScaleEq]; ring
-  have b₂ : ℓ * (K.levelLambdaDivPow 60 * (extra2 + 2 * (N * K.levelLambdaDivPow 50))) ≤ K.levelLambdaDivPow 42 * P := by
+  have b₂ : ℓ * (K.levelLambdaDivPow 60 * (extra + 2 * (N * K.levelLambdaDivPow 50))) ≤ K.levelLambdaDivPow 42 * P := by
     have hScaleLe3 : K.levelLambdaDivPow 50 ≤ K.lambdaScale := K.scaled_lambda_zero ▸ h.scaled_lambda_antitone (by norm_num)
     have hQAddTwoLePow : (K.Q : ℝ) + 2 ≤ (K.Q : ℝ) ^ 31 := by
       have := h.hundred_mul_q_pow_le_real (i := 1) (j := 31) (by norm_num)
       linarith [h.one_le_q_real, pow_one (K.Q : ℝ)]
-    calc ℓ * (K.levelLambdaDivPow 60 * (extra2 + 2 * (N * K.levelLambdaDivPow 50)))
+    calc ℓ * (K.levelLambdaDivPow 60 * (extra + 2 * (N * K.levelLambdaDivPow 50)))
         ≤ K.chainSpacing * (K.levelLambdaDivPow 60 * (N * (K.Q * K.lambdaScale) + 2 * (N * K.lambdaScale))) :=
-          mul_le_mul hEllLe3 (mul_le_mul_of_nonneg_left (by nlinarith) hScaleSixtyNonneg)
+          mul_le_mul hEllLe (mul_le_mul_of_nonneg_left (by nlinarith) hScaleSixtyNonneg)
             (mul_nonneg hScaleSixtyNonneg (add_nonneg hExtraNonneg (mul_nonneg zero_le_two (mul_nonneg hNNonneg hScaleFiftyNonneg))))
             h.chain_spacing_pos.le
       _ = K.levelLambdaDivPow 73 * ((K.Q : ℝ) + 2) * P := by
@@ -60,7 +62,7 @@ private theorem stepScale_error_budget_le (h : K.ScaleInequalities) {ℓ N X₀ 
     have h1 : 1 ≤ K.levelLambdaDivPow 42 * N * K.lambdaScale :=
       one_le_mul_of_one_le_of_one_le
         (one_le_mul_of_one_le_of_one_le (h.one_le_scaled_lambda (by norm_num)) hN) h.one_le_lambda
-    calc ℓ ≤ K.J := hEllLe3.trans hScaleLeJ
+    calc ℓ ≤ K.J := hEllLe.trans hScaleLeJ
       _ ≤ K.levelLambdaDivPow 42 * N * K.lambdaScale * K.J := le_mul_of_one_le_left hParamLower.le h1
       _ = K.levelLambdaDivPow 42 * P := by ring
   have hm : 2 * K.levelLambdaDivPow 10 + 3 * K.levelLambdaDivPow 42 ≤ K.levelLambdaDivPow 9 := by
@@ -104,7 +106,7 @@ theorem unitSublattice_scale_compat (h : K.ScaleInequalities) (hs : DepthWeightB
   intro N s t y hN hst hy
   have hLogQNonneg := Real.log_natCast_nonneg (q : ℕ)
   have hℓ : 0 ≤ (m : ℝ) * Real.log (q : ℕ) := mul_nonneg m.cast_nonneg hLogQNonneg
-  have hEllLe3 : (m : ℝ) * Real.log (q : ℕ) ≤ K.chainSpacing := hg.hi.trans (by linarith [h.scaleWidthBound.1])
+  have hEllLe : (m : ℝ) * Real.log (q : ℕ) ≤ K.chainSpacing := hg.hi.trans (by linarith [h.scaleWidthBound.1])
   obtain ⟨a, haLower, hAUpper, haBound2, hASpec⟩ :=
     exists_extended_wt_gram_lower_bound h hs N s t (m * Real.log (q : ℕ)) hst hg.lo
   have hya : K.representsWeights R.Z a y (N * K.levelLambdaDivPow 50) 10 (K.Q ^ 10) :=
@@ -119,9 +121,9 @@ theorem unitSublattice_scale_compat (h : K.ScaleInequalities) (hs : DepthWeightB
   have hip := (abs_le.1 (hya.distance_gram_and_norm_bounds h hCoordEstimate R.baseRepresents le_rfl (by norm_num) hc).2.1).1
   have hPlaceAux := ((A.pl q).inner_le_busemann y ((m : ℝ≥0) • R.y₀)).1
   rw [Filtration2.centerByFirstMoment_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at hPlaceAux
-  have hLevelEstimate := stepScale_error_budget_le h (Nat.one_le_cast.2 hN) hEllLe3 (X₀ := TowerApproximation2.coefficientDistance K.level
+  have hLevelEstimate := stepScale_error_budget_le h (Nat.one_le_cast.2 hN) hEllLe (X₀ := TowerApproximation2.coefficientDistance K.level
       (baseWeight2 K dep τ) 0)
-    (Real.sqrt_nonneg _) (chainSpacing_mul_gramNorm_baseWeight2_le h hs) (extra2 := TowerApproximation2.coefficientDistance
+    (Real.sqrt_nonneg _) (chainSpacing_mul_gramNorm_baseWeight2_le h hs) (extra := TowerApproximation2.coefficientDistance
         K.level a 0)
     (Real.sqrt_nonneg _) haBound2
   have := mul_le_mul_of_nonneg_left hPlaceAux hLogQNonneg
@@ -140,7 +142,7 @@ theorem unitSublattice_small_shifts (h : K.ScaleInequalities) (hs : DepthWeightB
   have hFalseSlotMap : separatedShearIndices (fun β : WittCoordinateIndex dep => (.inr (β, false) : ExtendedFrameIndex K dep))
       fun β => .inr (β, true) :=
     ⟨fun β β' h => by simpa using h, fun β β' h => by simp at h⟩
-  have hPairs2 : ∀ β : WittCoordinateIndex dep, |((y (G.WittCoordinateIndex.slot β) : ℤ) : ℝ)| *
+  have hPairs : ∀ β : WittCoordinateIndex dep, |((y (G.WittCoordinateIndex.slot β) : ℤ) : ℝ)| *
       Real.exp (extendedFrameSize K dep (.inr (β, true)) + K.scaleSq) ≤
         Real.exp (extendedFrameSize K dep (.inr (β, false))) := by
     intro β
@@ -151,7 +153,7 @@ theorem unitSublattice_small_shifts (h : K.ScaleInequalities) (hs : DepthWeightB
       _ ≤ Real.exp K.chainStart := Real.exp_le_exp.2 h.scaleWidthBound.2.2.2.1
   obtain ⟨gShear, hShearApprox⟩ := h.exists_renaming_approx_multiShear (fun β =>
       y (G.WittCoordinateIndex.slot β)) hFalseSlotMap
-    hs.cardLe R.hCoordFamily hPairs2
+    hs.cardLe R.hCoordFamily hPairs
   change FamilyDisagreementBound _ (transformFrame (initialShear K dep y) R.Z) _ at hShearApprox
   have hBaseApprox : FamilyDisagreementBound (renameFamily gShear (R.Z ∘ Sum.inl)) (R.Z ∘ Sum.inl) (K.π / 4) := by
     have := hEval _ _ _ hShearApprox fun (x : ChainPosition K dep) v => v (.inl x)

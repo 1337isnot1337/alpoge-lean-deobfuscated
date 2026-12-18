@@ -1,6 +1,8 @@
 /- Reading edition
-Uses homogeneous polynomial identities and coefficient sum bounds to control the
-logarithmic height of a point by the height of its polynomial image.
+Uses homogeneous polynomial identities with coefficient sums at most B and a nonzero
+integer R to bound m times the logarithmic height of a point by the height of its
+polynomial image plus (g + log B) times the field degree. The final form uses the
+certificate coefficient bound from the integer Nullstellensatz input.
 -/
 
 module

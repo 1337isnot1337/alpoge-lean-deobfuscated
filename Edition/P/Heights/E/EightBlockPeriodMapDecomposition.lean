@@ -1,6 +1,10 @@
 /- Reading edition
 Combines endomorphism lifts with an eightfold period decomposition to construct bounded
 coordinate inclusions and compatible endomorphisms preserving the period lattice.
+Names to read with care: `ratio_scalar_descends` involves no ratio or scalar. It descends
+an endomorphism push to a period-linear map. `shearMatrix` is not a matrix. It extracts
+lattice membership of one block. `exists_eight_block_splitting` constructs the eight section
+maps and their bounds. It normalizes nothing.
 -/
 
 import P.Heights.C.CanonicalHeightReductionStatements

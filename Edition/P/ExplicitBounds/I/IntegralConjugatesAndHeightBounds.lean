@@ -26,10 +26,10 @@ private theorem minpoly_splits_into_conjugates (y : IntegralClosureRing s) :
     ∃ Z : Multiset (IntegralClosureRing s), (minpoly (IntPoly s) y).map intPolyEmbed = (Z.map fun z => X - C z).prod ∧
       Multiset.card Z = (minpoly (IntPoly s) y).natDegree ∧
       ∀ z ∈ Z, ∃ φ : FracClosure s ≃ₐ[IntPolyFrac s] FracClosure s, φ (y : FracClosure s) = (z : FracClosure s) := by
-  have hIntegral38 : IsIntegral (IntPoly s) (y : FracClosure s) := y.2
+  have hIntegral : IsIntegral (IntPoly s) (y : FracClosure s) := y.2
   have hMinpolyCoe : minpoly (IntPoly s) (y : FracClosure s) = minpoly (IntPoly s) y :=
     minpoly.algebraMap_eq Subtype.val_injective y
-  have hqm : (minpoly (IntPoly s) (y : FracClosure s)).Monic := minpoly.monic hIntegral38
+  have hqm : (minpoly (IntPoly s) (y : FracClosure s)).Monic := minpoly.monic hIntegral
   set p := (minpoly (IntPoly s) (y : FracClosure s)).map (algebraMap (IntPoly s) (FracClosure s)) with hpDef
   have hcard : Multiset.card p.roots = p.natDegree := splits_iff_card_roots.1 (IsAlgClosed.splits p)
   have hRootsAevalZero : ∀ a ∈ p.roots, aeval a (minpoly (IntPoly s) (y : FracClosure s)) = 0 := fun a ha => by
@@ -47,7 +47,7 @@ private theorem minpoly_splits_into_conjugates (y : IntegralClosureRing s) :
   · rw [Multiset.card_map, Multiset.card_attach, hcard, hpDef, hqm.natDegree_map, hMinpolyCoe]
   · intro z hz
     obtain ⟨⟨a, ha⟩, _, rfl⟩ := Multiset.mem_map.1 hz
-    exact exists_aut_of_minpoly_root hIntegral38 (hRootsAevalZero a ha)
+    exact exists_aut_of_minpoly_root hIntegral (hRootsAevalZero a ha)
 
 end ArithBounds.Construction6
 
@@ -56,11 +56,11 @@ theorem ArithBounds.Construction6.height_bound_of_conjugate_estimates : ArithBou
   intro hBaseSpec hExtensionSpec rootParam b N s K _ y hy hX hN hH
   obtain ⟨Z, hZPow, hZc, hZSpec⟩ := minpoly_splits_into_conjugates y
   set q := minpoly (IntPoly s) y with hq
-  have hIntegral38 : IsIntegral (IntPoly s) (y : FracClosure s) := y.2
+  have hIntegral : IsIntegral (IntPoly s) (y : FracClosure s) := y.2
   have hqm : q.Monic := minpoly.monic (integralClosure.isIntegral y)
   have hF : minpoly (IntPolyFrac s) (y : FracClosure s) = q.map (algebraMap (IntPoly s) (IntPolyFrac s)) := by
     rw [hq, ← minpoly.algebraMap_eq Subtype.val_injective y]
-    exact minpoly.isIntegrallyClosed_eq_field_fractions' (IntPolyFrac s) hIntegral38
+    exact minpoly.isIntegrallyClosed_eq_field_fractions' (IntPolyFrac s) hIntegral
   have hK : minpoly (IntPolyFrac s) (⟨y, hy⟩ : K) = q.map (algebraMap (IntPoly s) (IntPolyFrac s)) := by
     rw [← hF]
     exact (minpoly.algebraMap_eq (algebraMap K (FracClosure s)).injective ⟨y, hy⟩).symm
@@ -158,7 +158,7 @@ theorem ArithBounds.Construction6.height_bound_of_conjugate_estimates : ArithBou
     · have h := congrArg (aeval y) (divX_mul_X_add q)
       rw [minpoly.aeval, map_add, map_mul, aeval_X, aeval_C] at h
       linear_combination h
-    · have hyIntegral : IsIntegral (IntPolyFrac s) (y : FracClosure s) := hIntegral38.tower_top
+    · have hyIntegral : IsIntegral (IntPolyFrac s) (y : FracClosure s) := hIntegral.tower_top
       have h1 := minpoly.coeff_zero_ne_zero hyIntegral fun h' => hy0 (Subtype.ext h')
       rw [hF, coeff_map, h, map_zero] at h1
       exact h1 rfl

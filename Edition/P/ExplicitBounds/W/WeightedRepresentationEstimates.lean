@@ -74,21 +74,21 @@ private theorem frame_condition_mono {S : PrimeFrameData d n} {Z : σ → IntRan
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hLiftMono, -⟩ :=
     coupling_laws_hold
   obtain ⟨B, hB, hW⟩ := hLift
-  exact ⟨B, hB, fun P hP hNotMem17 => (hW P hP hNotMem17).imp fun E hE => hLiftMono _ Z E p p' hE hp⟩
+  exact ⟨B, hB, fun P hP hNotMem => (hW P hP hNotMem).imp fun E hE => hLiftMono _ Z E p p' hE hp⟩
 
 private theorem frame_condition_rename {S : PrimeFrameData d n} {Z : σ → IntRandomVariable} {p m : ℝ} (hLift :
     TowerApproximation2.primeBlockLiftExistence S Z p m)
     (hL : ∀ α, Loc (Z α)) (g : finiteRenamingGroup) : TowerApproximation2.primeBlockLiftExistence S (renameFamily g Z) p m := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hLiftRename, -⟩ := coupling_laws_hold
   obtain ⟨B, hB, hW⟩ := hLift
-  exact ⟨B, hB, fun P hP hNotMem17 => (hW P hP hNotMem17).elim fun E hE => ⟨_, hLiftRename _ Z E p hE hL g⟩⟩
+  exact ⟨B, hB, fun P hP hNotMem => (hW P hP hNotMem).elim fun E hE => ⟨_, hLiftRename _ Z E p hE hL g⟩⟩
 
 private theorem frame_condition_change_frame {S : PrimeFrameData d n} {Z Z' : σ → IntRandomVariable} {p m π : ℝ} (hLift :
     TowerApproximation2.primeBlockLiftExistence S Z p m)
     (hZ' : FamilyDisagreementBound Z Z' π) : TowerApproximation2.primeBlockLiftExistence S Z' (p + π) m := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hLiftChange, -⟩ := coupling_laws_hold
   obtain ⟨B, hB, hW⟩ := hLift
-  exact ⟨B, hB, fun P hP hNotMem17 => (hW P hP hNotMem17).imp fun E hE => hLiftChange _ Z Z' E p π hE hZ'⟩
+  exact ⟨B, hB, fun P hP hNotMem => (hW P hP hNotMem).imp fun E hE => hLiftChange _ Z Z' E p π hE hZ'⟩
 
 private theorem weight_rep_zero (S : PrimeFrameData d n) (Z : σ → IntRandomVariable) (p m : ℝ) (hm : 0 ≤ m) :
     TowerApproximation2.towerApproximation S Z 0 0 0 p m := by
@@ -225,7 +225,7 @@ theorem representsWeights.distance_gram_and_norm_bounds (h : K.ScaleInequalities
   have hI := weight_rep_centered_gram_bound _ _ _ _ _ _ _ _ _ _ _ _ r r' hLowY hLow hLift hCardBound
   have hN := weight_rep_norm_moment_bounds _ _ _ _ _ _ _ _ r hLift hCCardLt
   have hN' := weight_rep_norm_moment_bounds _ _ _ _ _ _ _ _ r' hLift hCPrimeCardLt
-  have hTraceErrLeOne := h.trace_error_le_one
+  have hTraceErrorLeOne := h.trace_error_le_one
   have hSqrtNonneg : 0 ≤ K.level.stepApproximationError := Real.sqrt_nonneg _
   have hEPrimeNonneg : 0 ≤ e' := (abs_nonneg _).trans hN'.2.2
   have hny : norm2 y ≤ TowerApproximation2.coefficientDistance K.level a 0 + e := by linarith [(abs_le.1 hN.1).2]

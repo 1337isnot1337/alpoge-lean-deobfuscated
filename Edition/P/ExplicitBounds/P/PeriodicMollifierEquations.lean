@@ -1,7 +1,8 @@
 /- Reading edition
-Constructs smooth rotation-invariant averaging kernels and uses contraction modulo
-constants to solve periodic convolution equations and prove that periodic fixed points are
-constant.
+Constructs smooth rotation-invariant averaging kernels and uses contraction modulo constants to
+solve periodic convolution equations and prove that periodic fixed points are constant. Names
+left unchanged: `exists_convolution_contraction` proves nonexpansiveness, not a strict
+contraction. The field `hSmooth49` keeps its suffix because it is part of a shared structure.
 -/
 
 import Mathlib.Algebra.Order.Star.Real
@@ -137,24 +138,24 @@ theorem IsMollifier2.small_near_of_convolution_small {ω : (Fin g → ℂ) →
       ∀ x a, ‖a‖ ≤ s → convolution2 ρ w x < ε → w (x + a) < η := by
   obtain ⟨s, s0, hs⟩ := Metric.eventually_nhds_iff.1
     (h.hSmooth49.continuous.continuousAt.eventually_const_lt (half_lt_self h.pos))
-  refine ⟨s / 2, half_pos s0, fun η hEta17 => ?_⟩
+  refine ⟨s / 2, half_pos s0, fun η hEtaPos => ?_⟩
   obtain ⟨d, d0, hd⟩ := Metric.eventually_nhds_iff.1
-    (hω.continuousAt.eventually_lt_const (h0.trans_lt (half_pos hEta17)))
+    (hω.continuousAt.eventually_lt_const (h0.trans_lt (half_pos hEtaPos)))
   let b := min (min d 1) (s / 2)
   have hbPos : 0 < b := by positivity
   have v0 : 0 < (volume : Measure (Fin g → ℂ)).real (ball 0 b) :=
     ENNReal.toReal_pos (measure_ball_pos _ _ hbPos).ne' measure_ball_lt_top.ne
   have := h.pos
   refine ⟨volume.real (ball (0 : Fin g → ℂ) b) * (ρ 0 / 2 * (η / 2)), by positivity,
-    fun w hWeightConst hBaseInd hConjMem x a ha hx => not_le.1 fun k => hx.not_ge ?_⟩
+    fun w hContW hWNonneg hWModulus x a ha hx => not_le.1 fun k => hx.not_ge ?_⟩
   rw [Measure.real, ← Measure.addHaar_ball_center volume (-a), ← Measure.real, ← smul_eq_mul,
     ← integral_indicator_const _ measurableSet_ball]
   refine integral_mono ((integrableOn_const measure_ball_lt_top.ne).integrable_indicator
     measurableSet_ball) (h.integrable_mul_of_continuous (by fun_prop)) (Set.indicator_le' (fun t ht => ?_)
-      fun t _ => mul_nonneg (h.nn _) (hBaseInd _))
+      fun t _ => mul_nonneg (h.nn _) (hWNonneg _))
   rw [mem_ball, dist_eq_norm, sub_neg_eq_add] at ht
   simp only [b, lt_min_iff] at ht
-  have e1 := hConjMem (x + a) (-(t + a)) (by rw [norm_neg]; exact ht.1.2.le)
+  have e1 := hWModulus (x + a) (-(t + a)) (by rw [norm_neg]; exact ht.1.2.le)
   have e2 := hd (y := -(t + a)) (by rw [dist_zero_right, norm_neg]; exact ht.1.1)
   have hNormSub := norm_sub_le (t + a) a
   rw [show x + a + -(t + a) = x - t by abel, abs_le] at e1
@@ -167,8 +168,8 @@ theorem IsMollifier2.exists_iterate_close_to_const {T : ((Fin g → ℂ) →ᵇ 
     (D : ℝ) : ∃ (N : ℕ) (θ : ℝ), θ < 1 ∧ ∀ u : (Fin g → ℂ) →ᵇ ℝ, ‖u‖ ≤ 1 →
       (∀ x y, ∃ a, ‖a‖ ≤ D ∧ T u (x + a) = T u y) →
       ∃ c, ‖(T ^ N) u - BoundedContinuousFunction.const _ c‖ ≤ θ := by
-  obtain ⟨ω, hEmbedInl, hEmbedMid, hEmbedTail⟩ := h.exists_continuous_convolution_modulus
-  obtain ⟨s, s0, hs⟩ := h.small_near_of_convolution_small hEmbedInl hEmbedMid
+  obtain ⟨ω, hOmegaCont, hOmegaZero, hOmegaBound⟩ := h.exists_continuous_convolution_modulus
+  obtain ⟨s, s0, hs⟩ := h.small_near_of_convolution_small hOmegaCont hOmegaZero
   let P : ((Fin g → ℂ) →ᵇ ℝ) → Prop := fun w =>
     (∀ x, 0 ≤ w x) ∧ ∀ x a, ‖a‖ ≤ 1 → |w (x + a) - w x| ≤ ω a
   have p1 : ∀ w, P w → P (T w) := fun w hw => ⟨fun x => by
@@ -184,12 +185,12 @@ theorem IsMollifier2.exists_iterate_close_to_const {T : ((Fin g → ℂ) →ᵇ 
   have ch : ∀ (k : ℕ), ∀ η > 0, ∃ ε > 0, ∀ w, P w → ∀ x a, ‖a‖ ≤ k * s → (T ^ k) w x < ε →
       w (x + a) < η := fun k => by
     induction k with
-    | zero => exact fun η hEta17 => ⟨η, hEta17, fun w _ x a ha k => by
+    | zero => exact fun η hEtaPos => ⟨η, hEtaPos, fun w _ x a ha k => by
         rw [norm_le_zero_iff.1 (ha.trans_eq (by simp)), add_zero]; exact k⟩
     | succ k ih =>
-      intro η hEta17
-      obtain ⟨η', hEtaPos2, e1⟩ := ih η hEta17
-      obtain ⟨ε, ε0, e2⟩ := hs η' hEtaPos2
+      intro η hEtaPos
+      obtain ⟨η', hEtaPrimePos, e1⟩ := ih η hEtaPos
+      obtain ⟨ε, ε0, e2⟩ := hs η' hEtaPrimePos
       refine ⟨ε, ε0, fun w hw x a ha hx => ?_⟩
       have hk1Pos : (0 : ℝ) < k + 1 := by positivity
       have n1 : ‖(k + 1 : ℝ)⁻¹ • a‖ ≤ s := by
@@ -212,7 +213,7 @@ theorem IsMollifier2.exists_iterate_close_to_const {T : ((Fin g → ℂ) →ᵇ 
   refine ⟨k + 1, max (1 - ε / 2) 0, max_lt (by linarith) one_pos, fun u hu hp => ?_⟩
   have u1 : ∀ x, |u x| ≤ 1 := fun x => (u.norm_coe_le_norm x).trans hu
   have hTBound : ∀ x, |T u x| ≤ 1 := fun x => by rw [hT]; exact h.abs_integral_mul_le fun t => u1 _
-  have hTuSpec := hEmbedTail u u.continuous u1
+  have hTuSpec := hOmegaBound u u.continuous u1
   simp only [← hT] at hTuSpec
   have a1 : P (1 + T u) := ⟨fun x => by simpa using (by linarith [(abs_le.1 (hTBound x)).1] :
     0 ≤ 1 + T u x), fun x a ha => by simpa using hTuSpec x a ha⟩
@@ -280,8 +281,8 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
       have n0 := norm_pos_iff.2 u0
       obtain ⟨c, hc⟩ := hN (‖u‖⁻¹ • u) (by
         rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ n0.ne']) fun x y => by
-          obtain ⟨l, l1, hEval66⟩ := hD (y - x)
-          exact ⟨_, hEval66, by rw [← hTMapsF _ (F.smul_mem _ hu) l l1]; congr 1; abel⟩
+          obtain ⟨l, l1, hLatticeDistLe⟩ := hD (y - x)
+          exact ⟨_, hLatticeDistLe, by rw [← hTMapsF _ (F.smul_mem _ hu) l l1]; congr 1; abel⟩
       refine ⟨‖u‖ * c, ?_⟩
       rw [show (T ^ N) u - BoundedContinuousFunction.const _ (‖u‖ * c) =
         ‖u‖ • ((T ^ N) (‖u‖⁻¹ • u) - BoundedContinuousFunction.const _ c) by
@@ -341,9 +342,9 @@ theorem IsMollifier2.periodic_solvability_and_rigidity {D : ℝ} (hD : ∀ x, �
     fun G hG hp => by
       obtain ⟨C, hC⟩ := (isCompact_closedBall 0 D).exists_bound_of_continuousOn hG.continuousOn
       exact ⟨⟨ofNormedAddCommGroup G hG C fun x => by
-        obtain ⟨l, l1, hEval66⟩ := hD x
+        obtain ⟨l, l1, hLatticeDistLe⟩ := hD x
         rw [← sub_add_cancel x l, hp l l1]
-        exact hC _ (mem_closedBall_zero_iff.2 hEval66), hp⟩, rfl⟩
+        exact hC _ (mem_closedBall_zero_iff.2 hLatticeDistLe), hp⟩, rfl⟩
   have ev : ∀ (u : F) x, ((1 - S') u).1 x = u.1 x - (convolution2 ρ u.1 x - convolution2 ρ u.1 0) :=
     fun u x => by
     rw [← hT, ← hT]

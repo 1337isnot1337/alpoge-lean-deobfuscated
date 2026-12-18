@@ -1,6 +1,9 @@
 /- Reading edition
-Derives a monic homogeneous relation from valuation inequalities and bounds the
-transcendence degree of a homogeneous prime quotient with no nonzero linear relations.
+Derives a monic homogeneous relation from valuation inequalities. For a
+homogeneous prime quotient with no nonzero linear relations it shows the
+transcendence degree has the form kappa + 1 for some positive kappa.
+Warning: `FinSuccPolynomial` is the polynomial ring type in the second statement. It is
+not a hypothesis and states no inequality.
 -/
 
 import P.AdditionalResults.V.ValuationsFieldDegreesAndSpecialization

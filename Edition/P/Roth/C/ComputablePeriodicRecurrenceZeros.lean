@@ -1,7 +1,8 @@
 /- Reading edition
-Assuming computable recurrence data, period and cutoff B, lists all zeros through B.
-Testing the next full period gives the starting indices and step size of the infinite
-progressions.
+From computable recurrence data, a period function and a cutoff function, builds two lists. The
+first lists zeros through the cutoff. The second tests one further period and records each zero
+there with the period. The cutoff uses the length of the coefficient list and the largest encoding
+in the coefficient and initial lists.
 -/
 
 module
@@ -92,7 +93,7 @@ private theorem recurrence_zero_description_computable {P : ℕ → ℕ} {B : �
 private theorem recurrence_zero_iff_mem_description {P : ℕ → ℕ} {B : ℕ → ℕ → ℕ}
     (hper : UniformZeroPeriodicity P B) (p : List ℤ × List ℤ) (k : ℕ) :
     paddedSkolemSequence p.1 p.2 k = 0 ↔ k ∈ (finiteAndPeriodicZeroLists P B p).1 ∨
-      ∃ entry4 ∈ (finiteAndPeriodicZeroLists P B p).2, entry4.1 ≤ k ∧ k % entry4.2 = entry4.1 % entry4.2 := by
+      ∃ entry ∈ (finiteAndPeriodicZeroLists P B p).2, entry.1 ≤ k ∧ k % entry.2 = entry.1 % entry.2 := by
   obtain ⟨c, u0⟩ := p
   have hc : ∀ i : Fin c.length, |c.get i| ≤ ((maxIntegerEncoding (c ++ u0) : ℕ) : ℤ) := by
     intro i
@@ -118,7 +119,7 @@ private theorem recurrence_zero_iff_mem_description {P : ℕ → ℕ} {B : ℕ �
   generalize P c.length = L at hP hZ' ⊢
   constructor
   · intro hk
-    by_cases hkLe23 : k ≤ b
+    by_cases hkLeB : k ≤ b
     · exact Or.inl (List.mem_filter.2 ⟨List.mem_range.2 (by omega), decide_eq_true hk⟩)
     · right
       have ht : (k - (b + 1)) % L < L := Nat.mod_lt _ hP
@@ -134,9 +135,9 @@ private theorem recurrence_zero_iff_mem_description {P : ℕ → ℕ} {B : ℕ �
       exact ⟨(b + 1 + (k - (b + 1)) % L, L),
         List.mem_map.2 ⟨_, List.mem_filter.2 ⟨List.mem_range.2 ht, decide_eq_true hz⟩, rfl⟩,
         hle, hModEq⟩
-  · rintro (h | ⟨entry4, hMem210, hle, hModEq⟩)
+  · rintro (h | ⟨entry, hEntryMem, hle, hModEq⟩)
     · exact of_decide_eq_true (List.mem_filter.1 h).2
-    · obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hMem210
+    · obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hEntryMem
       obtain ⟨-, hz⟩ := List.mem_filter.1 ht
       exact (hZ' k _ (by dsimp only at hle; omega) (by omega) hModEq).2 (of_decide_eq_true hz)
 

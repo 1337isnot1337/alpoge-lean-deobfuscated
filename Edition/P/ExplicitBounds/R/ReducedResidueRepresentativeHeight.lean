@@ -1,6 +1,8 @@
 /- Reading edition
 Constructs an algebraic integer congruent to a given one modulo a nonzero integer and
-bounds its logarithmic house using the field discriminant.
+bounds its logarithmic house using the field discriminant. The imported name
+`one_le_log_discr_bound` states `1 ≤ onePlusLogAbsDiscriminant F`, not a lower bound
+on the logarithm of the discriminant.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages

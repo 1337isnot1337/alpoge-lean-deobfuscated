@@ -30,23 +30,23 @@ theorem inputs_of_fourfold_lift (gate : ModelRelationOfPrimeSelection) : InputsO
   have cr := h₀.holds_above_succ_of_lift 0 fun _ h => Size2.bounded_linear_solution_of_lift _ _ h (am.at h₀ 0) (hZero5.at h₀ 0)
   have he := h₀.holds_above_succ_of_lift 0 fun _ h => quot_height_bound_holds _ _ h
   have ta := h₀.holds_above_succ_of_lift 0 fun _ h => tangent_minor_bounds_of_lift _ _ h
-  have hLiftBase := h₀.holds_above_succ_of_lift 0 fun _ h => specialization_of_bounded_quotients _ _ h (la.at h₀ 0)
-  have hLiftOne := h₀.holds_above_succ_of_lift 1 fun _ h => independence_of_quotient_bounds _ _ h (la.at h₀ 1) (he.at h₀ 1)
+  have hSpecialization := h₀.holds_above_succ_of_lift 0 fun _ h => specialization_of_bounded_quotients _ _ h (la.at h₀ 0)
+  have hIndependence := h₀.holds_above_succ_of_lift 1 fun _ h => independence_of_quotient_bounds _ _ h (la.at h₀ 1) (he.at h₀ 1)
   have de := h₀.holds_above_succ_of_lift 0 fun _ h => derivation_bound_of_basis_exchange _ _ h (la.at h₀ 0)
   have ge := h₀.holds_above_succ_of_lift 0 fun _ h => generator_bound_holds _ _ h (la.at h₀ 0)
   have ex := h₀.holds_above_succ_of_lift 0 fun _ h => log_jacobian_comparison_of_chain_rule _ _ h (la.at h₀ 0)
-  have hLiftFrame := h₀.holds_above_succ_of_lift 1 fun _ h =>
+  have hModelConstruction := h₀.holds_above_succ_of_lift 1 fun _ h =>
     model_construction_of_field_estimates Derivations2.independent_relations_specialize Derivations2.frame_relations_specialize Derivations2.model_identities_of_relations
       (exchange_tree_of_column_exchange Derivations2.nonsingular_column_exchange) _ _ h (la.at h₀ 1) (de.at h₀ 1) (ge.at h₀ 1) (ex.at h₀ 1)
-  have ga := h₀.holds_above_succ_of_lift 2 fun _ h => chart_transfer_of_model_and_gate _ _ h (la.at h₀ 2) (hLiftFrame.at h₀ 2) (hGate.at h₀ 2)
-  have hLiftAux := h₀.holds_above_succ_of_lift 0 fun _ h => label_height_of_monic_relation _ _ h (la.at h₀ 0)
+  have ga := h₀.holds_above_succ_of_lift 2 fun _ h => chart_transfer_of_model_and_gate _ _ h (la.at h₀ 2) (hModelConstruction.at h₀ 2) (hGate.at h₀ 2)
+  have hLabelHeight := h₀.holds_above_succ_of_lift 0 fun _ h => label_height_of_monic_relation _ _ h (la.at h₀ 0)
   have co := h₀.holds_above_succ_of_lift 1 fun _ h =>
     contraction_of_deriv_and_label_height (basis_extension_of_dual_derivations LogJacobianBounds.dual_derivations_exist LogJacobianBounds.derivation_eq_zero_of_basis)
       (LogJacobianBounds.ratio_integral_of_separating_valuation (LogJacobianBounds.separating_log_valuation_of_local LogJacobianBounds.dual_derivations_exist LogJacobianBounds.local_log_derivative_bound
         LogJacobianBounds.reduceSubspacePreservingImage LogJacobianBounds.exists_pole_valuation))
-      LogJacobianBounds.exists_nonzero_log_jacobian_minor LogJacobianBounds.derivation_eq_zero_of_basis _ _ h (la.at h₀ 1) (de.at h₀ 1) (hLiftAux.at h₀ 1)
-  have hLiftAlt := h₀.holds_above_succ_of_lift 0 fun _ h => period_cover_of_box_estimates _ _ h (la.at h₀ 0)
+      LogJacobianBounds.exists_nonzero_log_jacobian_minor LogJacobianBounds.derivation_eq_zero_of_basis _ _ h (la.at h₀ 1) (de.at h₀ 1) (hLabelHeight.at h₀ 1)
+  have hPeriodCover := h₀.holds_above_succ_of_lift 0 fun _ h => period_cover_of_box_estimates _ _ h (la.at h₀ 0)
   exact ⟨(la.next h₀) _ hG.2, (cr.next h₀) _ hG.2, (he.next h₀) _ hG.2, (ta.next h₀) _ hG.2, (ga.next h₀) _ hG.2,
-    (co.next h₀) _ hG.2, (hLiftAux.next h₀) _ hG.2, (hLiftBase.next h₀) _ hG.2, (hLiftOne.next h₀) _ hG.2, (hLiftAlt.next h₀) _ hG.2⟩
+    (co.next h₀) _ hG.2, (hLabelHeight.next h₀) _ hG.2, (hSpecialization.next h₀) _ hG.2, (hIndependence.next h₀) _ hG.2, (hPeriodCover.next h₀) _ hG.2⟩
 
 end ArithmeticCore.V.Main7

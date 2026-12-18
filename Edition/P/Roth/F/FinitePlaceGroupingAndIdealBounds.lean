@@ -1,6 +1,9 @@
 /- Reading edition
 Relates finite place inequalities to ideal divisibility, groups places by scaled weights
-and matrix indices, and establishes logarithmic house and exponent bounds.
+and matrix indices, and establishes logarithmic house and exponent bounds. Two names
+assert mathematics they do not state. `auxiliary_kappa_bounds` bounds the height cap,
+with no kappa quantity in its statement. `hsLe` carries two meanings, and in its second
+branch it states the opposite inequality.
 -/
 
 module
@@ -15,7 +18,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 open NumberField ArithmeticCore
 
-section NumberFields2
+section NumberFields
 variable {F : Type} [Field F] [NumberField F]
 
 theorem maximalIdeal_pow_dvd_of_place_le (v : FinitePlace F) (x : 𝓞 F) (n : ℕ)
@@ -103,7 +106,7 @@ theorem logHouse_le_log_of_norm_le (x : 𝓞 F) (R : ℝ) (h1 : 1 ≤ R) (h : �
     HeightElimination.logHouse x ≤ Real.log R :=
   Real.log_le_log (by positivity) (max_le h1 ((canonicalEmbedding.norm_le_iff (x : F) R).mpr h))
 
-end NumberFields2
+end NumberFields
 
 theorem natCast_sub_eq_max (l n s : ℕ) :
     ((l * (n - 1) - s : ℕ) : ℝ) = max 0 ((l : ℝ) * ((n : ℝ) - 1) - s) := by
@@ -145,14 +148,14 @@ theorem two_le_levelBase {N t : ℕ} (hN : 1 ≤ N) : 2 ≤ baseScale3 N t := by
 section Types
 variable {F : Type} [Field F] [NumberField F]
 
-def placeMultiIndex (N q t : ℕ) (hN : 1 ≤ N) (finiteIndex3 : FinitePlace F → Fin q) (a : FinitePlace F → Fin N → ℕ)
+def placeMultiIndex (N q t : ℕ) (hN : 1 ≤ N) (finiteIndex : FinitePlace F → Fin q) (a : FinitePlace F → Fin N → ℕ)
     (v : FinitePlace F) : ControlIndex N q (rankBound2 N t) :=
-  (finiteIndex3 v, fun i => ⟨reducedExponent (baseScale3 N t) (a v) i,
+  (finiteIndex v, fun i => ⟨reducedExponent (baseScale3 N t) (a v) i,
     Nat.lt_succ_of_le ((exponent_rescaling_bounds N (baseScale3 N t) (a v) (two_le_levelBase hN)).1 i)⟩)
 
-def placeClassIdeal (N q t : ℕ) (hN : 1 ≤ N) (T : Finset (FinitePlace F)) (finiteIndex3 : FinitePlace F → Fin q)
+def placeClassIdeal (N q t : ℕ) (hN : 1 ≤ N) (T : Finset (FinitePlace F)) (finiteIndex : FinitePlace F → Fin q)
     (a : FinitePlace F → Fin N → ℕ) (g : ControlIndex N q (rankBound2 N t)) : Ideal (𝓞 F) :=
-  ∏ v ∈ T.filter (fun v => placeMultiIndex N q t hN finiteIndex3 a v = g), v.maximalIdeal.asIdeal ^ exponentDivisor (baseScale3 N t) (a v)
+  ∏ v ∈ T.filter (fun v => placeMultiIndex N q t hN finiteIndex a v = g), v.maximalIdeal.asIdeal ^ exponentDivisor (baseScale3 N t) (a v)
 
 end Types
 

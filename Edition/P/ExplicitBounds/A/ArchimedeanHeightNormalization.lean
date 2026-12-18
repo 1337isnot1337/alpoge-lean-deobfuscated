@@ -35,14 +35,14 @@ private theorem norm_le_of_small {z : ℂ} (hz : ‖z‖ ≤ 1 / 2) : ‖quadrat
 
 private theorem iterate_norm_mul_le_pow {d : ℕ} {z : ℂ} (hz : 2 * 16 ^ d < ‖z‖) :
     ∀ m < d, ‖quadraticTransform^[m + 1] z‖ * ‖z‖ ≤ 16 ^ (m + 1) := by
-  have hOneLePow9 : (1 : ℝ) ≤ 16 ^ d := one_le_pow₀ (by norm_num)
+  have hOneLePow16 : (1 : ℝ) ≤ 16 ^ d := one_le_pow₀ (by norm_num)
   intro m
   induction m with
   | zero => intro _; simpa using norm_mul_le_of_large (by linarith)
   | succ m ih =>
     intro hm
     have hInductionBound := ih (by omega)
-    have hPowLe22 : (16 : ℝ) ^ (m + 1) * 16 ≤ 16 ^ d := by
+    have hPowSuccMulLe : (16 : ℝ) ^ (m + 1) * 16 ≤ 16 ^ d := by
       rw [← pow_succ]; exact pow_le_pow_right₀ (by norm_num) hm
     have hIterateNormLeHalf : ‖quadraticTransform^[m + 1] z‖ ≤ 1 / 2 := by
       by_contra! hc
@@ -58,8 +58,8 @@ private theorem later_iterate_norm_le {d i j : ℕ} {z : ℂ} (hij : i < j) (hJL
   obtain ⟨m, rfl⟩ : ∃ m, j = m + 1 + i := ⟨j - i - 1, by omega⟩
   rw [Function.iterate_add_apply]
   have hb := iterate_norm_mul_le_pow hi m (by omega)
-  have hPowLe22 : (16 : ℝ) ^ (m + 1) ≤ 16 ^ d := pow_le_pow_right₀ (by norm_num) (by omega)
-  have hOneLePow9 : (1 : ℝ) ≤ 16 ^ d := one_le_pow₀ (by norm_num)
+  have hPowSuccLe : (16 : ℝ) ^ (m + 1) ≤ 16 ^ d := pow_le_pow_right₀ (by norm_num) (by omega)
+  have hOneLePow16 : (1 : ℝ) ≤ 16 ^ d := one_le_pow₀ (by norm_num)
   by_contra! hc
   nlinarith
 
@@ -125,7 +125,7 @@ private theorem iterate_height_radical_bounds (x : F) (hx : 5 ≤ StatementData.
     rw [pow_zero, one_mul, Nat.cast_zero, mul_zero, sub_zero]
     exact ⟨le_rfl, le_rfl, le_rfl⟩
   | succ k ih =>
-    obtain ⟨hle, hHeightBound27, hGapLe⟩ := ih
+    obtain ⟨hle, hHeightUpperBound, hGapLe⟩ := ih
     obtain ⟨h0, h1, hm1⟩ := ne_zero_one_neg_one_of_height (hx.trans hle)
     have hH := quadraticTransform_height_bounds _ hm1
     have hN := quadraticTransform_radical_le _ h0 h1 hm1
@@ -154,9 +154,9 @@ theorem exists_archimedean_normalization {F : Type} [Field F] [NumberField F] (x
       δ / 2 ^ (finrank ℚ F + 2) * StatementData.ht X - (7 * finrank ℚ F + 5) ≤
         StatementData.ht X - StatementData.logarithmicRadical2 X := by
   obtain ⟨k, hk, hw⟩ := exists_bounded_iterate x
-  obtain ⟨hle, hHeightBound27, hGapLe⟩ := iterate_height_radical_bounds x hx k
+  obtain ⟨hle, hHeightUpperBound, hGapLe⟩ := iterate_height_radical_bounds x hx k
   obtain ⟨h0, h1, -⟩ := ne_zero_one_neg_one_of_height (hx.trans hle)
   exact ⟨quadraticTransform^[k] x, h0, h1, fun w => (hw w).trans (two_mul_pow_le_exp _), hle,
-    rescaled_height_gap_bound hk hDeltaNonneg hx hRadicalLe hHeightBound27 hGapLe⟩
+    rescaled_height_gap_bound hk hDeltaNonneg hx hRadicalLe hHeightUpperBound hGapLe⟩
 
 end ArithBounds.NumberFieldReduction2

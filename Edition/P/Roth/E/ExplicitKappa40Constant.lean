@@ -1,6 +1,8 @@
 /- Reading edition
-Combines a uniform zero-sum proximity bound, local form selection and further hypotheses
-to show the imported kappa40 constant yields an explicit constant statement.
+Proves a uniform zero-sum radical bound for the kappa40 constant from a proximity bound,
+frame proximity, tail height bounds, a discriminant identity and list height bounds.
+The name `hhNonneg2` of the sum and coordinate forms equals one plus the log discriminant.
+It is a quantity, not a nonnegativity statement.
 -/
 
 module
@@ -14,12 +16,12 @@ open NumberField
 
 theorem uniform_zero_sum_radical_bound_of_proximity {A : ℕ → ℕ → ℕ → ℕ} (hS : UniformZeroSumProximityBound A)
     (hSP : zeroSumFrameProximityBound)
-    (hT : zeroSumTailHeightBounds) (h0 : sumCoordinateFormsDiscriminantIdentity) (hDegreeBounds2 :
+    (hT : zeroSumTailHeightBounds) (h0 : sumCoordinateFormsDiscriminantIdentity) (hDegreeBounds :
         listHeightAndLogBounds) : UniformZeroSumRadicalBound (kappa40_2 A) := by
   intro n d t hn K _ _ hd x hsum hNormV
   obtain ⟨T, fI, fF, hfr, hN1, hMain⟩ := hSP K n hn x hsum hNormV
-  obtain ⟨tPrime, hTPrime⟩ := hT K n (by omega) x hsum hNormV
-  obtain ⟨_, hD0, hDiscBound, _⟩ := hDegreeBounds2 K n 0 (fun _ => 0) T
+  obtain ⟨hTailHeightLe, hTPrime⟩ := hT K n (by omega) x hsum hNormV
+  obtain ⟨_, hD0, hDiscBound, _⟩ := hDegreeBounds K n 0 (fun _ => 0) T
   have hFinrankPos : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hHeightNonneg : 0 ≤ logRadical2 x := by rw [← hN1]; positivity
   have hDeltaEq : hhNonneg2 (sumAndCoordinateForms (K := K) n) = 1 + Real.log |(discr K : ℝ)| := h0 K n
@@ -47,8 +49,8 @@ theorem uniform_zero_sum_radical_bound_of_proximity {A : ℕ → ℕ → ℕ →
   · have key := hS n d t' hn K hd x hsum hNormV hHeightLarge T fI fF hfr
     have he'0 : (0 : ℝ) ≤ 1 / ((t' : ℝ) + 1) := by positivity
     have hmono : ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) ≤
-        ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight x := mul_le_mul_of_nonneg_left tPrime (by positivity)
-    have hAffineLe : ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ ((n : ℝ) + 1 / ((t' :
+        ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight x := mul_le_mul_of_nonneg_left hTailHeightLe (by positivity)
+    have hHeightLe : ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ ((n : ℝ) + 1 / ((t' :
         ℝ) + 1)) * absoluteLogProjectiveHeight x +
         (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ)) := by linarith
     have hTPrimeGeOne : (1 : ℝ) ≤ t' := by
@@ -57,7 +59,7 @@ theorem uniform_zero_sum_radical_bound_of_proximity {A : ℕ → ℕ → ℕ →
     have hinv : ((t' : ℝ) + 1) * (1 / ((t' : ℝ) + 1)) = 1 := by field_simp
     have hCancel : ((t' : ℝ) + 1) * (1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight x =
         absoluteLogProjectiveHeight x := by rw [hinv, one_mul]
-    have hmul := mul_le_mul_of_nonneg_left hAffineLe (by positivity : (0 : ℝ) ≤ (t' : ℝ) + 1)
+    have hmul := mul_le_mul_of_nonneg_left hHeightLe (by positivity : (0 : ℝ) ≤ (t' : ℝ) + 1)
     have hTHeightLe : (t' : ℝ) * absoluteLogProjectiveHeight x ≤ ((t' : ℝ) + 1) * ((n.choose 2 : ℝ) *
         (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))) + ((t' : ℝ) + 1) * (n * Real.log n) := by
       linarith

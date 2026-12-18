@@ -1,7 +1,9 @@
 /- Reading edition
-Proves coefficient, degree, congruence, reconstruction and evaluation facts for bivariate
-grid polynomials, together with coordinate swap lemmas for irreducibility and divisibility
-and transcendence of nonconstant elements.
+Proves coefficient, degree, congruence, reconstruction and evaluation facts for bivariate grid
+polynomials, together with coordinate swap lemmas for irreducibility and divisibility and
+transcendence of nonconstant elements. Warning: `hMuSurj` states a reconstruction equality for
+`coordinateForm`, with no `Mu` defined and no surjectivity result stated. Warning: `hNonzero` in
+`coeff_box_polynomial` binds an inequality of pairs, not a nonzero value.
 -/
 
 import P.Vojta.C.CurveFunctionFieldDefinabilityInterface

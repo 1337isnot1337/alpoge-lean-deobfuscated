@@ -1,7 +1,10 @@
 /- Reading edition
-Proves positive scaling, nonnegativity of nullWeightBound, and budget inequalities.
-From FactorizationData with 1 ≤ d, 0 ≤ o, and exponentR d t * o ≤ h, bounds
-nullWeightBound (logHouse ∘ z) j + h by vanishingOrders times ℤ-norm integerLogHeight.
+Proves explicit budget inequalities and scaling, nonnegativity and parameter bounds for
+torus conjugate quantities, combining them to bound such a quantity by a level term times
+a norm height.
+Warning: the `torus_conjugate` names concern the indicator weight, its scaling,
+nonnegativity and an additive bound. No torus conjugate appears. `hJPos` says
+0 < J. It binds no index. Those plain archive names stay unchanged.
 -/
 
 import P.ExplicitBounds.A.ArithmeticEncodingAndHeightEstimates

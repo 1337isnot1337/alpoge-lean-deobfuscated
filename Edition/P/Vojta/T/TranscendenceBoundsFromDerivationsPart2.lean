@@ -1,7 +1,12 @@
 /- Reading edition
-Relates algebraic independence to linear independence of derivative vectors and uses
-iterated partial derivatives to obtain bounded relations with nonvanishing specialized
-derivatives.
+Conditional assembly of `TranscendenceBoundOfLift` from three assumed inputs: existence of dual
+derivations, a step supplying a bounded relation, and base representation and simplex facts. It
+proves algebraic independence of `y` is equivalent to linear independence of the derivative
+vectors, and turns the supplied relation into a small relation vanishing at `(f, y)` by iterating
+`pderiv none` to just before the first nonvanishing derivative. Auxiliaries cover specialization
+to a univariate polynomial, nonvanishing iterated derivatives at a root, dual derivations from the
+assumed existence, a cardinality bound, the derivation chain rule, a maximal independent subset,
+and smallness under iterated partial derivatives.
 -/
 
 module
@@ -49,13 +54,13 @@ theorem exists_nonvanishing_pderiv_at_root [CharZero K] {β : Type} (y : β → 
   have hQRoot : q.IsRoot x := by rw [Polynomial.IsRoot, hq, eval_specialize_to_univariate2]; exact hPx
   set m := q.rootMultiplicity x with hmDef
   have hm : 0 < m := (Polynomial.rootMultiplicity_pos hQNe).mpr hQRoot
-  have hDerivNe2 : (Polynomial.derivative^[m] q).eval x ≠ 0 := by
+  have hIterDerivNe : (Polynomial.derivative^[m] q).eval x ≠ 0 := by
     rw [hmDef, Polynomial.eval_iterate_derivative_rootMultiplicity]
     exact smul_ne_zero (Nat.factorial_ne_zero _) (Polynomial.eval_divByMonic_pow_rootMultiplicity_ne_zero x hQNe)
   have hMLeDeg : m ≤ P.totalDegree := by
     have hmLeDeg : m ≤ q.natDegree := by
       by_contra h
-      exact hDerivNe2 (by rw [Polynomial.iterate_derivative_eq_zero (by omega)]; simp)
+      exact hIterDerivNe (by rw [Polynomial.iterate_derivative_eq_zero (by omega)]; simp)
     refine hmLeDeg.trans (Polynomial.natDegree_map_le.trans ?_)
     rw [natDegree_optionEquivLeft]
     exact degreeOf_le_totalDegree P none
@@ -68,7 +73,7 @@ theorem exists_nonvanishing_pderiv_at_root [CharZero K] {β : Type} (y : β → 
   · rw [← eval_specialize_to_univariate2, hIterDeriv2]
     exact Polynomial.isRoot_iterate_derivative_of_lt_rootMultiplicity (by omega)
   · rw [← eval_specialize_to_univariate2, hIterDeriv2]
-    exact hDerivNe2
+    exact hIterDerivNe
 
 theorem val_aeval_of_mem2 {F : Type} [Field F] (z : RationalPoint2 K F) {ι : Type} (w : ι → K) (hw : ∀ i, w i ∈ z.A)
     (p : MvPolynomial ι ℤ) : z.val (aeval w p) = aeval (fun i => z.val (w i)) p := by
@@ -191,7 +196,7 @@ theorem transcendence_bound_of_lift : TranscendenceBoundOfLift := by
   intro derivExists hStep hBase F _ _ 𝒢 β _ y
   classical
   have hrep := (hBase F 𝒢 0 0 0).2.2.1
-  refine ⟨⟨fun hy => ?_, fun hIndep => ?_⟩, ?_⟩
+  refine ⟨⟨fun hy => ?_, fun hLinearIndepDeriv => ?_⟩, ?_⟩
   · rw [Fintype.linearIndependent_iff]
     intro g hg b
     have hgi : ∀ i, ∑ c, g c * 𝒢.D i (y c) = 0 := fun i => by simpa using congrFun hg i
@@ -236,7 +241,7 @@ theorem transcendence_bound_of_lift : TranscendenceBoundOfLift := by
         subst h
         rfl
     have hyf : ∀ o, y (f o) = w o := by rintro (_ | _) <;> rfl
-    have hcomp := Fintype.linearIndependent_iff.mp (hIndep.comp f hf) (fun o => aeval w (pderiv o Q)) (by
+    have hcomp := Fintype.linearIndependent_iff.mp (hLinearIndepDeriv.comp f hf) (fun o => aeval w (pderiv o Q)) (by
       funext i
       have h := derivation_aeval_eq_sum_pderiv13 (𝒢.D i) w Q
       rw [hQ, map_zero] at h
@@ -267,7 +272,7 @@ theorem transcendence_bound_of_lift : TranscendenceBoundOfLift := by
     obtain ⟨m, hm0, hmLe, hQ, hQ'⟩ := exists_nonvanishing_pderiv_at_root y hinj hP0 hPz
     have hb : m ≤ size (L + endpointCutWeight a 1) := hmLe.trans hPs.1
     have hIterDerivSmall := small_iterated_pderiv3 none hX hPs (k := m - 1) (by omega)
-    have hDerivSmallB := small_iterated_pderiv3 none hX hPs hb
+    have hDerivSmall := small_iterated_pderiv3 none hX hPs hb
     have hc : 2 * endpointCutWeight a 1 + 3 ≤ endpointCutWeight a 2 := by
       have h1 : 1000 ≤ endpointCutWeight a 1 := by
         show 1000 ≤ (1000 * (a + 1)) ^ 1
@@ -287,7 +292,7 @@ theorem transcendence_bound_of_lift : TranscendenceBoundOfLift := by
       · exact (hBase F 𝒢 a X L).1 X L₂ f (by omega) le_rfl (by omega) hfR
       · exact (hBase F 𝒢 a X L).1 X L₂ (y b) (by omega) le_rfl (by omega) (hyR b)
     have hDerivProp : 𝒢.weightedSimplex X (L₂ + endpointCutWeight a 1) (aeval w ((pderiv none)^[m] P)) :=
-      (hBase F 𝒢 a X L₂).2.2.2.1 (Option β) w _ hsa (by omega) hX hOptCardLe hw hDerivSmallB
+      (hBase F 𝒢 a X L₂).2.2.2.1 (Option β) w _ hsa (by omega) hX hOptCardLe hw hDerivSmall
     have hInputZero : 𝒢.Admissible4 a X (L₂ + endpointCutWeight a 1) 0 :=
       ⟨hsa, by omega, hX, fun H hHNonneg hHs => hH H hHNonneg (small_mono13 (by omega) (size_mono10 (by omega)) hHs)⟩
     have hWitness := ((hBase F 𝒢 a X (L₂ + endpointCutWeight a 1)).2.2.2.2.1 _ hInputZero hDerivProp).1 hQ'

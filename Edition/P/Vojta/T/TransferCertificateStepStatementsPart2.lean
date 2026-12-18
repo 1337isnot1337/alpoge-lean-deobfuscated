@@ -1,7 +1,10 @@
 /- Reading edition
-Declares the quantitative statements of a Witt-vector transfer argument, including Hensel
-root weights, power-sum memberships, label counts and auxiliary transfers, with step
-propositions deriving each statement from lifted growth functions.
+Definitions only. This module declares `Prop`-valued bounds parameterized by a growth function `G`, together with step propositions relating bounds at `G` to bounds at `G'`.
+The bounds cover Witt root weights, loss-weight power sums, coordinate-dual derivatives, Frobenius derivative spans, chart-tree realization, tower period representations, and bounded label counts.
+No step is proved here. Several steps assume extra inputs, including `CoordinateExistence`, `ApproxFixedPointExists`, `PolynomialRootLifting`, `HomogeneousClearing`, `frameConstructionStatement`, and `AuxiliaryTowerChoice`, as well as earlier bounds.
+`PeriodTransferOfLevelDownwardClosure` is an assumed input to `AllDegreesTransferOfDegreeOne`, not a conclusion derived here.
+Warning: several bound names summarize content not displayed in the statement itself. `TowerWittPolynomialBound` concludes a `StageSizeCondition` and displays no Witt polynomial. `SmallAuxPolynomialOfAuxiliaryTower` concludes `HasBoundedRelation` and displays no auxiliary polynomial.
+Warning: step names are labels for implications, not proofs. `derivativeIdealLiftStep` displays no ideal, and `projectiveActionStep` displays no projective action.
 -/
 
 module
@@ -64,8 +67,8 @@ def WittCoordinatePerturbationBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] 
       ∀ (A : Type) [CommRing A] [Algebra K A] (T ε : CoordinateFamily p (Fin s) A) (Θ : WittVector p A) (v : CoordinateFamily p Φ A),
         IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) T Θ v →
         (∀ J : WittMultiIndex fun _ : Fin s => n, t ≤ indexWeight p 1 J → ev K _ ε (monomial J 1) = 0) →
-        ∃ (thetaBase2 : WittVector p A) (v' : CoordinateFamily p Φ A),
-          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaBase2 v' ∧ ∀ f, WittCoeffAgreement n (v' f) (v f *
+        ∃ (thetaBase : WittVector p A) (v' : CoordinateFamily p Φ A),
+          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaBase v' ∧ ∀ f, WittCoeffAgreement n (v' f) (v f *
             (1 + WittVector.map (eval₂Hom (ev K _ v).toRingHom fun x => (ε x.1.1).coeff x.1.2) (ρ f)))
 
 def CoordDualDerivativeBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] [Fintype Φ] [Fintype B] (s : ℕ) (𝓜 : ImportedModel γ s Φ B)

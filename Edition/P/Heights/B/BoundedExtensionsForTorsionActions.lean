@@ -25,14 +25,14 @@ theorem exists_bounded_degree_torsion_field [NumberField K] (hε : ∀ t, e (ε 
     congr 1
     push_cast
     ring)
-  obtain ⟨K₁, _, le₁, hζ, hK1Aux, -⟩ := FieldOfDefinitionBounds.exists_root_of_unity_field (K := K) (by norm_num) one
+  obtain ⟨K₁, _, le₁, hζ, hK1Deg, -⟩ := FieldOfDefinitionBounds.exists_root_of_unity_field (K := K) (by norm_num) one
   have hEightNe : 8 ≠ 0 := by norm_num
   have fin := GeometricPointStabilizers.finite_geometric_torsion Torsion5.geometric_divisibility_and_torsion A hEightNe
-  obtain ⟨K₂, i, le₂, hK2Aux, hK2Prop⟩ := FieldOfDefinitionBounds.exists_torsion_field_degree_bound
+  obtain ⟨K₂, i, le₂, hK2Deg, hK2Fixing⟩ := FieldOfDefinitionBounds.exists_torsion_field_degree_bound
     ((DistribMulAction.toAddMonoidEnd (absoluteGaloisGroup K) (Hypotheses.GeometricPoint2 A)).comp (AbelianVarietyArithmetic.upper_companion le₁)) fin (d ▸ (Torsion5.geometric_divisibility_and_torsion _ A _ hEightNe).2.le)
     ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
-  exact ⟨K₂, i, le₁.trans le₂, hK2Aux.trans (Nat.mul_le_mul_left _ hK1Aux), fun γ =>
-    ⟨(hK2Prop (AbelianVarietyArithmetic.upper_companion le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩⟩
+  exact ⟨K₂, i, le₁.trans le₂, hK2Deg.trans (Nat.mul_le_mul_left _ hK1Deg), fun γ =>
+    ⟨(hK2Fixing (AbelianVarietyArithmetic.upper_companion le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩⟩
 
 theorem level2 {X : Ab M e ε (Fin g)} {π : RatCharSpace (Fin g) →+ Hypotheses.GeometricPoint2 A} {W : Matrix (Fin h) (Fin h) ℂ}
     {φ : Fin 8 → RatCharSpace (Fin h) →ₗ[ℚ] RatCharSpace (Fin g)} (z : IsLevelStructure X π W φ l) {k : ComplexSubfield} [NumberField k] (le : K ≤ k)
@@ -67,17 +67,17 @@ theorem CanonicalHeights2.P.base_witness_of_siegel_input (t : CanonicalHeights2.
   obtain ⟨W, φ, l, z, hZSpec, s⟩ := sh K M _ e ε _ X π b
   obtain ⟨κ, θ, hThetaSpec, lw⟩ := z.extendedGroupLaw
   obtain ⟨k, _, le, deg, fx⟩ := CongruenceLevel.exists_bounded_degree_torsion_field hε em.tr.dim
-  obtain ⟨k', _, le', hDegPrime, fx'⟩ := CongruenceLevel.level2 z le fun γ a => by
-    obtain ⟨N, hNNeZero7, hN⟩ := Torsion5.RationalLattice.exists_int_matrix_multiple a
-    obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx γ)) N hNNeZero7
+  obtain ⟨k', _, le', hDegBound, fx'⟩ := CongruenceLevel.level2 z le fun γ a => by
+    obtain ⟨N, hNNeZero, hN⟩ := Torsion5.RationalLattice.exists_int_matrix_multiple a
+    obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx γ)) N hNNeZero
     exact ⟨U a, hU a hN, ac.1 a⟩
   refine ⟨{ e := e, ε := ε, M := M, k := k', X := X, y := y, j := j, Λ := Λ, u := u, π := π, W := W, φ := φ, l := l, κ := κ,
             θ := θ, binaryEquiv := i, emb := em, hAnalytic2 := hBasisSpec, un := z, shearMatrix := s, hFinMod := hThetaSpec, le := le.trans le',
-            fd := ⟨inferInstance, ?_⟩, fix := fun σ P o => (fx (CanonicalHeights2.toAbsoluteGaloisGroup le' σ)).1 P o, law := fun σ N hNNeZero7 => ?_ }⟩
+            fd := ⟨inferInstance, ?_⟩, fix := fun σ P o => (fx (CanonicalHeights2.toAbsoluteGaloisGroup le' σ)).1 P o, law := fun σ N hNNeZero => ?_ }⟩
   · have q := (ActionDescent.size A.dim _ (t.2.1 0 A.dim)).trans (t.2.2.1 0 A.dim _ le_rfl)
-    refine hDegPrime.trans ((Nat.mul_le_mul_left _ deg).trans (le_trans (le_of_eq ?_) (Nat.mul_le_mul_right _ q)))
+    refine hDegBound.trans ((Nat.mul_le_mul_left _ deg).trans (le_trans (le_of_eq ?_) (Nat.mul_le_mul_right _ q)))
     rw [mul_comm _ 16, ← mul_assoc _ 16, ← mul_assoc]
-  · obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx (CanonicalHeights2.toAbsoluteGaloisGroup le' σ))) (32 * N) (mul_ne_zero (by norm_num) hNNeZero7)
+  · obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx (CanonicalHeights2.toAbsoluteGaloisGroup le' σ))) (32 * N) (mul_ne_zero (by norm_num) hNNeZero)
     refine ⟨U, ac, fun a o => fx' (CanonicalHeights2.toAbsoluteGaloisGroup le_rfl σ) a _ o (hU a ?_), fun a o => hU a ?_⟩
     · rw [mul_comm 32 N, mul_smul]
       exact nsmul_mem o N

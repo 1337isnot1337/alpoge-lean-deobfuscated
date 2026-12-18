@@ -1,6 +1,6 @@
 /- Reading edition
 Shows that a point recognised as rational with radius R and height bound B has norm from
-zero at most R, given R is nonnegative.
+zero at most R, given R is nonnegative. The height bound B plays no part in the conclusion.
 -/
 
 module

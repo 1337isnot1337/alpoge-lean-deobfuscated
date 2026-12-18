@@ -1,6 +1,8 @@
 /- Reading edition
-Proves that the canonical renaming attached to nondegenerate coordinate functions sends
-each tagged basis coordinate form to the corresponding original coordinate function.
+Proves the coordinate renaming specification. Uniform coordinate forms are renamed
+to the given tagged coordinate functions. Warning:
+`nondegenerate_coord_forms_of_embedding` and `same_law_of_nondegenerate` concern
+uniformity. `WittCoordinates2` and `rename2` carry archive suffixes.
 -/
 
 module

@@ -1,7 +1,10 @@
 /- Reading edition
-Shows that subtracting a base coordinate from other coordinates is a bijective change of
-variables preserving nondegeneracy and the cone sum, provided profiles are dominated by
-the base profile.
+Subtracting the base coordinate `X ω (k, α.2)` from the other coordinates preserves
+uniformity (`Uniform2`) and the cone sum `coneSum2`, provided each profile `A α` is a
+decreasing profile and is dominated by the base profile `A (k, τ)` on the admissible
+window. The proof updates one coordinate at a time; each update is bijective.
+Warning: `subtractOffBase` states no eventuality and no membership. It subtracts the
+base coordinate at every index whose first component differs from `k`.
 -/
 
 module

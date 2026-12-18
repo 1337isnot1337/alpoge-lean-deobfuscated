@@ -65,8 +65,8 @@ private theorem algebraic_over_base_and_basis_adjoin {g : ℕ} {X : DerivationFr
 
 theorem derivation_bound_of_basis_exchange : DerivationSizeTransferStatement := by
   classical
-  intro G G' hG hL g X τ γ ι _ _ _ y c w D hS hDAux hSecondAux x hx
-  obtain ⟨hAdd, -, hSize5, -, -, -, -, hSpecLast, -⟩ := hL
+  intro G G' hG hL g X τ γ ι _ _ _ y c w D hS hDAux hDerivBasisSize x hx
+  obtain ⟨hAdd, -, hSize5, -, -, -, -, hDerivationSize, -⟩ := hL
   have := algebraic_over_base_and_basis_adjoin hS
   obtain ⟨t, htSubset, ht⟩ := exists_isTranscendenceBasis_subset (R := ℚ) (range (Sum.elim c X.T))
   have : Fintype t := ((finite_range _).subset htSubset).fintype
@@ -76,7 +76,7 @@ theorem derivation_bound_of_basis_exchange : DerivationSizeTransferStatement := 
   have hsize : ∀ k : E'.τ, AlgOfSize2 g y (E'.y k) ∧ AlgOfSize2 g y (D (E'.y k)) := by
     rintro ⟨_, hk⟩
     obtain ⟨j | i, rfl⟩ := htSubset hk
-    exacts [⟨hS.size.1 j, hDAux j⟩, ⟨hS.size.2.2 i, hSecondAux i⟩]
+    exacts [⟨hS.size.1 j, hDAux j⟩, ⟨hS.size.2.2 i, hDerivBasisSize i⟩]
   have hy : IsTranscendenceBasis ℚ E.y := hS.indep.isTranscendenceBasis_iff_isAlgebraic.2 <|
     (ht'.isAlgebraic_iff (S := Algebra.adjoin ℚ (range y))).2 fun k =>
       isAlgebraic_of_algOfSize4 hS.indep (hsize k).1
@@ -96,7 +96,7 @@ theorem derivation_bound_of_basis_exchange : DerivationSizeTransferStatement := 
     alg_of_size_over_transcendence_basis hSize5 E ht' (by omega) (by omega)
       (fun k => algOfSize_mono24 (by omega) (hsize k).1) hu
   have hDxSize : AlgOfSize2 (G (G (G g))) E'.y (D x) :=
-    hSpecLast E' (G (G g)) D x
+    hDerivationSize E' (G (G g)) D x
       ⟨by omega, by omega, fun k => hbasis (algOfSize_mono24 (by omega) (hsize k).2)⟩
       (hbasis (algOfSize_mono24 (by omega) hx))
   refine algOfSize_mono24 ?_ (alg_of_size_over_transcendence_basis hSize5 E' hy (by omega) (by omega)

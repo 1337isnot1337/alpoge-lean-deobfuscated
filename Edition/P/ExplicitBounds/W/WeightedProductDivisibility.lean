@@ -15,7 +15,7 @@ variable (p : ℕ) [Fact p.Prime] {K : Type} [Field K] {ι : Type} {dep : ι →
 private theorem weight_at_most_mono11 {γ γ' : ℝ} (h : γ ≤ γ') : weightAtMost p dep K 1 γ ≤ weightAtMost p dep K 1 γ' :=
   fun _ hQ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 hQ a ha).trans h
 
-private theorem constant_mem_weight_at_most2 {γ : ℝ} (hγ : 0 ≤ γ) (k : K) : (C k : CoordPolynomial K dep) ∈ weightAtMost p dep K 1 γ := by
+private theorem constant_mem_weight_at_most {γ : ℝ} (hγ : 0 ≤ γ) (k : K) : (C k : CoordPolynomial K dep) ∈ weightAtMost p dep K 1 γ := by
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   rw [C_apply] at ha
   rw [Finset.mem_singleton.1 (support_monomial_subset ha)]
@@ -27,7 +27,7 @@ private theorem prod_mem_weight_at_most_sum5 {α : Type} (s : Finset α) (f : α
   revert h
   refine Finset.induction_on s ?_ ?_
   · intro _
-    simpa using constant_mem_weight_at_most2 p le_rfl (1 : K)
+    simpa using constant_mem_weight_at_most p le_rfl (1 : K)
   · intro a s ha ih h
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
     exact mul_mem_weightAtMost (h a (Finset.mem_insert_self a s))
@@ -96,7 +96,7 @@ theorem product_power_mem_of_factor_powers {τ : Type} [Fintype τ] [DecidableEq
   have hR : R ∈ weightAtMost p dep K 1 (n * L) := by
     rw [hRDef]
     refine sum_mem fun i hi => ?_
-    have h1 := mul_mem_weightAtMost (pow_mem_weight_le hS i) (constant_mem_weight_at_most2 p (dep := dep) le_rfl (c ^ (n - 1 - i)))
+    have h1 := mul_mem_weightAtMost (pow_mem_weight_le hS i) (constant_mem_weight_at_most p (dep := dep) le_rfl (c ^ (n - 1 - i)))
     rw [add_zero, map_pow] at h1
     refine weight_at_most_mono11 p ?_ h1
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast (Finset.mem_range.1 hi).le) (by linarith)

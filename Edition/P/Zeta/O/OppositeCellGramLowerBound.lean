@@ -1,7 +1,8 @@
 /- Reading edition
 Proves that for admissible level data and a signed digit expansion of bounded top norm,
 the gram pairing of the opposite cell output is at least minus the total weight minus
-T^(−c1).
+T^(−c1). Warning: numbered names such as `totalWeight5`, `pairing2`, and `neg2` carry
+no numeric value.
 -/
 
 module
@@ -45,10 +46,10 @@ theorem opposite_cell_gram_lower_bound (hS : BandApproximantExists) (c₁ : ℕ)
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
   have he0 : 0 < sc.e := sc.tPowInvPos
   have hcard := GramLowerAssembly.card_index_le_T hC
-  set P : ℝ := sc.T ^ c₁ with hPDef3
+  set P : ℝ := sc.T ^ c₁ with hPDef
   have hP : 0 < P := by positivity
   have hPTPowLe : P * sc.T ^ 6 ≤ sc.T ^ c := by
-    rw [hPDef3, ← pow_add]
+    rw [hPDef, ← pow_add]
     exact pow_le_pow_right₀ hOneLeT (le_of_max_le_right hc)
   have hEPTPowLeOne : sc.e * (P * sc.T ^ 6) ≤ 1 := by
     have h1 : sc.e ≤ (sc.T ^ c)⁻¹ := hR.1.1
@@ -73,7 +74,7 @@ theorem opposite_cell_gram_lower_bound (hS : BandApproximantExists) (c₁ : ℕ)
       _ = (Fintype.card σ : ℝ) * (100 * sc.e * sc.T ^ 2) * (P * sc.T ^ 2) := by ring
       _ ≤ 1 := hA
   have hB' : sc.T * (sc.T ^ (c₁ + 2))⁻¹ ≤ (2 * P)⁻¹ := by
-    have hTPowEqPMulTSq : sc.T ^ (c₁ + 2) = P * sc.T ^ 2 := by rw [hPDef3, pow_add]
+    have hTPowEqPMulTSq : sc.T ^ (c₁ + 2) = P * sc.T ^ 2 := by rw [hPDef, pow_add]
     rw [hTPowEqPMulTSq, ← div_eq_mul_inv, div_le_iff₀ (by positivity)]
     have h3 : (2 * P)⁻¹ * (P * sc.T ^ 2) = sc.T ^ 2 / 2 := by field_simp <;> ring
     rw [h3]

@@ -2,6 +2,9 @@
 Derives level-four theta translation and periodicity formulas, proves character sum
 cancellation and relates multiplicative actions to linear lifts fixing residues modulo the
 lattice.
+Plain archive names stay. Read pairing5 as periodicity under a lattice multiple,
+act2 as the multiplicative action formula and transfer5 as transfer of the theta
+axioms.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements
@@ -41,7 +44,7 @@ theorem pairing5 {a : RatCharSpace n} {N : ℕ} (u : N • a ∈ intLattice n) (
     push_cast
     linear_combination 16 * hz + 2 * hy + 8 * m * N * w
   rw [add_smul, shift h (nsmul_mem u 4), ev h _ q, TwistedTheta.constantCoeff_eq_one h, one_mul]
-theorem act2 {g : k → k} (germRingHom : ∀ x y, g (x * y) = g x * g y) {N : ℕ} {U : RatCharSpace n →ₗ[ℚ] RatCharSpace n} (A : ThetaArithmetic.IsCompatibleTorsionAction e θ g (32 * N) U)
+theorem act2 {g : k → k} (hMulMap : ∀ x y, g (x * y) = g x * g y) {N : ℕ} {U : RatCharSpace n →ₗ[ℚ] RatCharSpace n} (A : ThetaArithmetic.IsCompatibleTorsionAction e θ g (32 * N) U)
     (f : ∀ a, 32 • a ∈ intLattice n → U a - a ∈ intLattice n) {a : RatCharSpace n} (u : N • a ∈ intLattice n) : g ∘ levelThetaCoord 4 e θ a = levelThetaCoord 4 e θ (U a) := funext fun b => by
   have pb : (32 * N) • hpq2 b ∈ intLattice n := LatticeResidues.up (Dvd.dvd.mul_right (by norm_num) N) (hSucc b)
   have pa : (32 * N) • 4 • a ∈ intLattice n := by
@@ -57,7 +60,7 @@ theorem act2 {g : k → k} (germRingHom : ∀ x y, g (x * y) = g x * g y) {N : �
   have w := TwistedTheta.rat_symp_bilin_skew l (U a)
   rw [Function.comp_apply]
   unfold levelThetaCoord
-  rw [germRingHom, (A.2 _ pb).2 _ pa, (A.2 _ pc).1, map_add U, map_nsmul U, q, ← add_assoc (4 • U a), h.remaining_condition _ _ (nsmul_mem m 8), ← mul_assoc, ← h.add]
+  rw [hMulMap, (A.2 _ pb).2 _ pa, (A.2 _ pc).1, map_add U, map_nsmul U, q, ← add_assoc (4 • U a), h.remaining_condition _ _ (nsmul_mem m 8), ← mul_assoc, ← h.add]
   refine congrArg (· * θ (4 • U a + hpq2 b)) (ev h (32 * z + y) ?_)
   · simp only [TwistedTheta.rat_symp_eq_bilin, map_add, map_sub, map_nsmul, LinearMap.add_apply, LinearMap.smul_apply, Prod.smul_fst, Prod.smul_snd, smul_dotProduct,
       dotProduct_smul] at hy ⊢

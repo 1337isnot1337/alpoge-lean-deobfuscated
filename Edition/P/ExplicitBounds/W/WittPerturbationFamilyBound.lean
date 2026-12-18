@@ -25,60 +25,60 @@ theorem perturbation_family_exists (hfix : FilteredApproximateFixedPoint)
         (v : CoordinateFamily p Φ A), IsFrameSolution 𝓜
             (fun g => WittVector.map (algebraMap K A) (c g)) T Θ v →
         (∀ J : WittMultiIndex fun _ : Fin s => n, t ≤ indexWeight p 1 J → ev K _ ε (monomial J 1) = 0) →
-        ∃ (theta3 : WittVector p A) (v' : CoordinateFamily p Φ A),
+        ∃ (theta : WittVector p A) (v' : CoordinateFamily p Φ A),
           IsFrameSolution 𝓜
-              (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) theta3 v' ∧
+              (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) theta v' ∧
           ∀ f, coeffsAgreeBelow n (v' f) (v f * (1 + WittVector.map
             (eval₂Hom (ev K _ v).toRingHom fun x => (ε x.1.1).coeff x.1.2) (ρ f))) := by
-  obtain ⟨fa, fa', fb, hfbFix, hC⟩ := hC
+  obtain ⟨fa, fa', fb, fbFix, hC⟩ := hC
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   classical
-  set wittVars := weightFiltration p (fun _ : Φ => m + 1) K (m + 1) Finset.univ
-  have hFiltMono : Monotone wittVars.F := WittAuxiliary.weightFiltration_monotone _
+  set wittWeightFiltration := weightFiltration p (fun _ : Φ => m + 1) K (m + 1) Finset.univ
+  have hFiltMono : Monotone wittWeightFiltration.F := WittAuxiliary.weightFiltration_monotone _
   set v₀ : CoordinateFamily p Φ (TruncWittPoly K (m + 1) Φ) := wittVariables p (fun _ : Φ => m + 1) K
   set c₀ : γ → WittVector p (TruncWittPoly K (m + 1) Φ) :=
-    fun g => WittVector.map (algebraMap K (TruncWittPoly K (m + 1) Φ)) (c g) with hOffsetEq
-  have hv₀ : ∀ f, v₀ f ∈ (wittDegreeFiltration2 wittVars m).F 1 := fun f =>
+    fun g => WittVector.map (algebraMap K (TruncWittPoly K (m + 1) Φ)) (c g) with hC0Def
+  have hv₀ : ∀ f, v₀ f ∈ (wittDegreeFiltration2 wittWeightFiltration m).F 1 := fun f =>
     (genericWitt_degreeBound (p := p) (dep := fun _ : Φ => m + 1) (K := K) (n := m + 1) Finset.univ f m).of_eq2
       (by simp)
-  have hc₀ : ∀ g, c₀ g ∈ (wittDegreeFiltration2 wittVars m).F 1 := fun g =>
+  have hc₀ : ∀ g, c₀ g ∈ (wittDegreeFiltration2 wittWeightFiltration m).F 1 := fun g =>
     witt_degree_filtration_mono hFiltMono m zero_le_one (WittAuxiliary.HasWittDegreeBound.constantLift (S :=
         TruncWittPoly K (m + 1) Φ) (fun x => by
       rw [MvPolynomial.algebraMap_eq]; exact WittAuxiliary.C_mem_weightFiltration _ x) (c g))
-  have hT₀ : ∀ i, v₀ (𝓜.fr 𝓜.root i) ∈ (wittDegreeFiltration2 wittVars m).F 1 := fun i => hv₀ _
-  have hDiffMem : v₀ fa - v₀ fa' ∈ (wittDegreeFiltration2 wittVars m).F 1 := sub_mem (hv₀ fa) (hv₀ fa')
+  have hT₀ : ∀ i, v₀ (𝓜.fr 𝓜.root i) ∈ (wittDegreeFiltration2 wittWeightFiltration m).F 1 := fun i => hv₀ _
+  have hDiffMem : v₀ fa - v₀ fa' ∈ (wittDegreeFiltration2 wittWeightFiltration m).F 1 := sub_mem (hv₀ fa) (hv₀ fa')
   have hPolyFilt : ∀ N : MvPolynomial (Unit ⊕ Fin s) (WittVector p (TruncWittPoly K (m + 1) Φ)),
-      N ∈ (coeffFiltration (wittDegreeFiltration2 wittVars m) 0).F (correctionDegreeBound 𝓜) →
-        ∀ a, WittAuxiliary.HasWittDegreeBound wittVars (correctionDegreeBound 𝓜) m (N.coeff a) := fun N hN a => by
+      N ∈ (coeffFiltration (wittDegreeFiltration2 wittWeightFiltration m) 0).F (correctionDegreeBound 𝓜) →
+        ∀ a, WittAuxiliary.HasWittDegreeBound wittWeightFiltration (correctionDegreeBound 𝓜) m (N.coeff a) := fun N hN a => by
     have := mem_coeff_filtration_iff2.1 hN a
     rwa [AddMonoidHom.zero_apply, add_zero] at this
-  obtain ⟨η, hη⟩ := hfix p (TruncWittPoly K (m + 1) Φ) Unit (Fin s) wittVars m (correctionDegreeBound 𝓜) t
-    (fun _ => rootCorrection 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fa - v₀ fa') (v₀ hfbFix)) hFiltMono
-    (fun _ => hPolyFilt _ (root_correction_mem_filtration 𝓜 (wittDegreeFiltration2 wittVars m)
+  obtain ⟨η, hη⟩ := hfix p (TruncWittPoly K (m + 1) Φ) Unit (Fin s) wittWeightFiltration m (correctionDegreeBound 𝓜) t
+    (fun _ => rootCorrection 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fa - v₀ fa') (v₀ fbFix)) hFiltMono
+    (fun _ => hPolyFilt _ (root_correction_mem_filtration 𝓜 (wittDegreeFiltration2 wittWeightFiltration m)
         (witt_degree_filtration_mono hFiltMono m) hc₀ hT₀ hDiffMem
-      (hv₀ hfbFix)))
+      (hv₀ fbFix)))
     (fun _ a ha => root_correction_mem_remainder_ideal 𝓜 _ _ _ _ a ha)
-  obtain ⟨η', hEtaFix⟩ := hfix p (TruncWittPoly K (m + 1) Φ) Unit (Fin s) wittVars m (correctionDegreeBound 𝓜) t
+  obtain ⟨η', hEtaFix⟩ := hfix p (TruncWittPoly K (m + 1) Φ) Unit (Fin s) wittWeightFiltration m (correctionDegreeBound 𝓜) t
     (fun _ => inverseCorrection 𝓜 c₀ (fun i => v₀ (𝓜.fr 𝓜.root i)) (v₀ fb)) hFiltMono
-    (fun _ => hPolyFilt _ (inverse_correction_mem_filtration 𝓜 (wittDegreeFiltration2 wittVars m)
+    (fun _ => hPolyFilt _ (inverse_correction_mem_filtration 𝓜 (wittDegreeFiltration2 wittWeightFiltration m)
         (witt_degree_filtration_mono hFiltMono m) hc₀ hT₀
       (hv₀ fb)))
     (fun _ a ha => inverse_correction_mem_remainder_ideal 𝓜 _ _ _ a ha)
   set unitWittVars := wittVariables p (fun _ : Fin s => m + 1) (TruncWittPoly K (m + 1) Φ) with hCoordsEq
   set baseChangeHom : WittVector p (TruncWittPoly K (m + 1) Φ) →+*
       WittVector p (CoordPolynomial (TruncWittPoly K (m + 1) Φ) fun _ : Fin s => m + 1) :=
-    WittVector.map C with hCoordEq14
+    WittVector.map C with hBaseChangeHomDef
   set ρ : CoordinateFamily p Φ (CoordPolynomial (TruncWittPoly K (m + 1) Φ) fun _ : Fin s => m + 1) := fun f =>
     rho2 𝓜 (baseChangeHom ∘ c₀) (fun i => baseChangeHom (v₀ (𝓜.fr 𝓜.root i))) (baseChangeHom (v₀ fa - v₀ fa'))
       (baseChangeHom (v₀ fb)) (baseChangeHom ∘ v₀) unitWittVars (η ()) (η' ()) f with hRhoDef2
   refine ⟨ρ, ?_, ?_⟩
-  · set Ψ := coeffFiltration wittVars ((2 * (correctionDegreeBound 𝓜 : ℤ)) •
+  · set Ψ := coeffFiltration wittWeightFiltration ((2 * (correctionDegreeBound 𝓜 : ℤ)) •
       Finsupp.weight (wittCoordWeight3 p : CoordIndex (fun _ : Fin s => m + 1) → ℤ))
     have hΨ : Monotone Ψ.F := coeff_filtration_mono hFiltMono _
-    have hC' : ∀ {w γ'}, w ∈ (wittDegreeFiltration2 wittVars m).F γ' → baseChangeHom w ∈ (wittDegreeFiltration2 Ψ m).F γ' :=
+    have hC' : ∀ {w γ'}, w ∈ (wittDegreeFiltration2 wittWeightFiltration m).F γ' → baseChangeHom w ∈ (wittDegreeFiltration2 Ψ m).F γ' :=
         fun hw j hj => by
       change (baseChangeHom _).coeff j ∈ Ψ.F _
-      rw [hCoordEq14, WittVector.map_coeff]; exact const_mem_coeff_filtration _ (hw j hj)
+      rw [hBaseChangeHomDef, WittVector.map_coeff]; exact const_mem_coeff_filtration _ (hw j hj)
     have hUnitCoordMem : ∀ i, unitWittVars i ∈ (wittDegreeFiltration2 Ψ m).F 0 := fun i j hj => by
       have h : (unitWittVars i).coeff j = X ⟨(i, j), Nat.lt_succ_of_le hj⟩ := by simp [hCoordsEq, wittVariables, hj]
       change (unitWittVars i).coeff j ∈ Ψ.F _
@@ -88,7 +88,7 @@ theorem perturbation_family_exists (hfix : FilteredApproximateFixedPoint)
       exact mul_nonneg (by positivity) (witt_weight_nonneg _)
     have hZetaFilt2 : ∀ ζ : CoordinateFamily p Unit (CoordPolynomial (TruncWittPoly K (m + 1) Φ) fun _ : Fin s => m + 1),
         (∀ j ≤ m, ∀ J,
-          ((ζ ()).coeff j).coeff J ∈ wittVars.F (2 * (correctionDegreeBound 𝓜 : ℤ) * ∑ k, (slotDegree p J k : ℤ))) →
+          ((ζ ()).coeff j).coeff J ∈ wittWeightFiltration.F (2 * (correctionDegreeBound 𝓜 : ℤ) * ∑ k, (slotDegree p J k : ℤ))) →
           ζ () ∈ (wittDegreeFiltration2 Ψ m).F 0 := fun ζ h j hj J => by
       have hs : (∑ k, (slotDegree p J k : ℤ)) = Finsupp.weight (wittCoordWeight3 p) J :=
         (perturbation_weight_eq_sum_slot_degree J).symm
@@ -137,7 +137,7 @@ theorem perturbation_family_exists (hfix : FilteredApproximateFixedPoint)
           (Finset.univ.sup fun f => combinedTotalDegree (𝓜.el f) : ℕ) := by
         exact_mod_cast Finset.le_sup (f := fun f => combinedTotalDegree (𝓜.el f)) (Finset.mem_univ f)
       have hmem : ((ρ f).coeff j).coeff J ∈
-          wittVars.F ((coordinateDegreeBound 𝓜 : ℤ) * Finsupp.weight (wittCoordWeight3 p) J) := by
+          wittWeightFiltration.F ((coordinateDegreeBound 𝓜 : ℤ) * Finsupp.weight (wittCoordWeight3 p) J) := by
         refine hFiltMono ?_ (hRhoMem f j hj' J)
         push_cast at hw ⊢
         simp only [coordinateDegreeBound, Pi.smul_apply, smul_eq_mul]
@@ -173,27 +173,27 @@ theorem perturbation_family_exists (hfix : FilteredApproximateFixedPoint)
         ⟨isUnit_of_subsingleton _, Subsingleton.elim _ _, fun _ => Subsingleton.elim _ _⟩,
         fun _ _ _ => Subsingleton.elim _ _⟩
     have : CharP A p := charP_of_injective_algebraMap (algebraMap K A).injective p
-    set mappedCoeffs : γ → WittVector p A := fun g => WittVector.map (algebraMap K A) (c g) with hCombinedEq2
-    set evalHom : TruncWittPoly K (m + 1) Φ →+* A := (ev K (fun _ : Φ => m + 1) v).toRingHom with hEvalEq28
+    set mappedCoeffs : γ → WittVector p A := fun g => WittVector.map (algebraMap K A) (c g) with hMappedCoeffsDef
+    set evalHom : TruncWittPoly K (m + 1) Φ →+* A := (ev K (fun _ : Φ => m + 1) v).toRingHom with hEvalHomDef
     set E : (CoordPolynomial (TruncWittPoly K (m + 1) Φ) fun _ : Fin s => m + 1) →+* A :=
       eval₂Hom evalHom fun x => (ε x.1.1).coeff x.1.2 with hE
     set tr : WittVector p A →+* TruncatedWittVector p (m + 1) A := WittVector.truncate (m + 1)
-    have hCombinedOffset : vanishesOnIdeal I mappedCoeffs := fun q hq => by
+    have hVanishesOnIdeal : vanishesOnIdeal I mappedCoeffs := fun q hq => by
       have h := congrArg (WittVector.map (algebraMap K A)) (hc q hq)
       rw [map_zero] at h
       rw [← h, aeval_eq_eval₂Hom, aeval_eq_eval₂Hom, ← RingHom.comp_apply, comp_eval₂Hom,
         RingHom.ext_int ((WittVector.map (algebraMap K A)).comp (algebraMap ℤ _)) (algebraMap ℤ _)]
-    obtain ⟨-, hinv, hInvAux, -, -⟩ := hH (WittVector p A) mappedCoeffs T Θ v hCombinedOffset hP.1 hP.2.1 hP.2.2
-    obtain ⟨hCompat, hb, he⟩ := hC (WittVector p A) mappedCoeffs T Θ v hCombinedOffset hP.1 hP.2.1 hP.2.2
+    obtain ⟨-, hinv, hInvAux, -, -⟩ := hH (WittVector p A) mappedCoeffs T Θ v hVanishesOnIdeal hP.1 hP.2.1 hP.2.2
+    obtain ⟨hCompat, hb, he⟩ := hC (WittVector p A) mappedCoeffs T Θ v hVanishesOnIdeal hP.1 hP.2.1 hP.2.2
     have s1 : ∀ w, WittVector.map E (baseChangeHom w) = WittVector.map evalHom w := fun w =>
-      WittVector.ext fun j => by simp [hE, hCoordEq14, WittVector.map_coeff]
+      WittVector.ext fun j => by simp [hE, hBaseChangeHomDef, WittVector.map_coeff]
     have s2 : ∀ g, WittVector.map evalHom (c₀ g) = mappedCoeffs g := fun g =>
-      WittVector.ext fun j => by simp [hOffsetEq, hCombinedEq2, hEvalEq28, WittVector.map_coeff]
-    have hTraceV : ∀ f, tr (WittVector.map evalHom (v₀ f)) = tr (v f) := fun f =>
+      WittVector.ext fun j => by simp [hC0Def, hMappedCoeffsDef, hEvalHomDef, WittVector.map_coeff]
+    have hTruncV : ∀ f, tr (WittVector.map evalHom (v₀ f)) = tr (v f) := fun f =>
       truncate_map_ev_genericWitt (K := K) (dep := fun _ : Φ => m + 1) v f
-    have hTraceUnitCoord : ∀ i, tr (WittVector.map E (unitWittVars i)) = tr (ε i) := fun i =>
+    have hTruncUnitCoord : ∀ i, tr (WittVector.map E (unitWittVars i)) = tr (ε i) := fun i =>
       truncate_map_eval_witt_variables evalHom ε i
-    have hTraceDiff : tr (v fa) - tr (v fa') = tr Θ := by rw [← map_sub, hCompat]
+    have hTruncDiff : tr (v fa) - tr (v fa') = tr Θ := by rw [← map_sub, hCompat]
     have hEvalVanish : ∀ P ∈ weightAtLeast p (fun _ : Fin s => m + 1) (TruncWittPoly K (m + 1) Φ) 1 t, E P = 0 :=
         fun P hP => by
       rw [P.as_sum, map_sum]
@@ -226,7 +226,7 @@ theorem perturbation_family_exists (hfix : FilteredApproximateFixedPoint)
       have : (0 : ℝ) < (p : ℝ) ^ 0 / p ^ m := div_pos (by simp) (pow_pos hp0 m)
       simp only [Set.mem_ofPred_eq, hWeightZero] at h
       linarith
-    have hZetaTrace : ∀ (ζ : CoordinateFamily p Unit (CoordPolynomial (TruncWittPoly K (m + 1) Φ) fun _ : Fin s => m + 1))
+    have hZetaTrunc : ∀ (ζ : CoordinateFamily p Unit (CoordPolynomial (TruncWittPoly K (m + 1) Φ) fun _ : Fin s => m + 1))
         (N : MvPolynomial (Unit ⊕ Fin s) (WittVector p (TruncWittPoly K (m + 1) Φ))),
         (∀ j ≤ m,
           (ζ () - eval₂ baseChangeHom (Sum.elim ζ unitWittVars) N).coeff j ∈ weightAtLeast p _ (TruncWittPoly K (m + 1) Φ) 1 t) →
@@ -240,28 +240,28 @@ theorem perturbation_family_exists (hfix : FilteredApproximateFixedPoint)
         rw [map_sub, map_sub, map_zero, sub_eq_zero] at h1
         rw [h1, ← comp_eval₂Hom]
         rfl
-    have hTraceEta : tr (WittVector.map E (η ())) = tr (-v hfbFix *
+    have hTruncEta : tr (WittVector.map E (η ())) = tr (-v fbFix *
         (evalAtRoot mappedCoeffs (fun i => T i + ε i) (Θ + WittVector.map E (η ())) 𝓜.W -
           evalAtRoot mappedCoeffs T Θ 𝓜.W -
           evalAtRoot mappedCoeffs T Θ (Polynomial.derivative 𝓜.W) * WittVector.map E (η ()))) := by
-      rw [hZetaTrace η _ fun j hj => (hη () j hj).2.2, eval_root_correction]
+      rw [hZetaTrunc η _ fun j hj => (hη () j hj).2.2, eval_root_correction]
       simp only [map_mul, map_neg, map_sub, map_add, map_eval_poly, Function.comp_def,
-        RingHom.comp_apply, Sum.elim_inl, Sum.elim_inr, s1, s2, hTraceV, hTraceUnitCoord, hInvAux, hTraceDiff]
-    have hTraceEtaPrime : tr (WittVector.map E (η' ())) = tr (-v fb *
+        RingHom.comp_apply, Sum.elim_inl, Sum.elim_inr, s1, s2, hTruncV, hTruncUnitCoord, hInvAux, hTruncDiff]
+    have hTruncEtaPrime : tr (WittVector.map E (η' ())) = tr (-v fb *
         (evalParamsAndVars mappedCoeffs (fun i => T i + ε i) 𝓜.dl - evalParamsAndVars mappedCoeffs T 𝓜.dl) *
           (v fb + WittVector.map E (η' ()))) := by
-      rw [hZetaTrace η' _ fun j hj => (hEtaFix () j hj).2.2, eval_inverse_correction]
+      rw [hZetaTrunc η' _ fun j hj => (hEtaFix () j hj).2.2, eval_inverse_correction]
       simp only [map_mul, map_neg, map_sub, map_add, map_eval_mv_polynomial, Function.comp_def,
-        RingHom.comp_apply, Sum.elim_inl, Sum.elim_inr, s1, s2, hTraceV, hTraceUnitCoord, hInvAux]
-    have hTraceRho : ∀ f, tr (WittVector.map E (ρ f)) = tr (rho2 𝓜 mappedCoeffs T Θ (v fb) v ε
+        RingHom.comp_apply, Sum.elim_inl, Sum.elim_inr, s1, s2, hTruncV, hTruncUnitCoord, hInvAux]
+    have hTruncRho : ∀ f, tr (WittVector.map E (ρ f)) = tr (rho2 𝓜 mappedCoeffs T Θ (v fb) v ε
         (WittVector.map E (η ())) (WittVector.map E (η' ())) f) := fun f => by
-      simp only [hRhoDef2, map_rho, Function.comp_def, s1, s2, hTraceV, hTraceUnitCoord, hInvAux, map_sub, hTraceDiff]
-    obtain ⟨theta3, v', hP', hPointAux⟩ := exists_perturbed_witt_solution 𝓜 m fb hfbFix hP hinv hb he
-      (fun i => hCoeffNilpotent ⟨(i, 0), Nat.succ_pos m⟩) hEtaNilpotent hTraceEta hTraceEtaPrime
-    refine ⟨theta3, v', hP', fun f => ?_⟩
+      simp only [hRhoDef2, map_rho, Function.comp_def, s1, s2, hTruncV, hTruncUnitCoord, hInvAux, map_sub, hTruncDiff]
+    obtain ⟨theta, v', hP', hPointAux⟩ := exists_perturbed_witt_solution 𝓜 m fb fbFix hP hinv hb he
+      (fun i => hCoeffNilpotent ⟨(i, 0), Nat.succ_pos m⟩) hEtaNilpotent hTruncEta hTruncEtaPrime
+    refine ⟨theta, v', hP', fun f => ?_⟩
     have h := hPointAux f
     rw [agree_iff_truncate_eq] at h ⊢
-    rw [h, map_mul, map_mul, map_add, map_add, map_one, hTraceRho]
+    rw [h, map_mul, map_mul, map_add, map_add, map_one, hTruncRho]
 
 private theorem weight_le_of_univariate_bound {σ : Type} {g : ℕ}
     {a : Polynomial (MvPolynomial σ ℤ)} (h : ArithmeticCore.V.Vojta.UnivariateCoefficientBound g a) :

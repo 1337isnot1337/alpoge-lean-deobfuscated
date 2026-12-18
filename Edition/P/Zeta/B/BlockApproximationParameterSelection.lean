@@ -1,7 +1,14 @@
 /- Reading edition
 Defines successive approximation errors and scale constraints, then selects integer
 parameters and four auxiliary scales satisfying the required bounds for sufficiently large
-x.
+x. Names that state false mathematics and cannot be renamed in this module alone:
+`indexType2` is the first of the four real scales, not an index type, and `upperScale`
+is the second scale, with two scales above it. `ninthRootIterationError` is
+`T ^ (-((1 / 3 : ℝ) ^ 9))`, not a ninth root. `hZeroMem2` and `hEqS` are real error
+quantities, not a membership statement or an equality. Among the constraint fields,
+`hSymm` states `n * Real.log Y ≤ Θ` with no symmetry, `hPowLeH` states `1 ≤ h` with
+no power, `hHalfLeR` states `1 ≤ r` with no half, `alphaSizeBound` bounds the first
+scale with no alpha, and `hXFirstPos` is the scale package for the fourth scale.
 -/
 
 module
@@ -173,7 +180,7 @@ theorem exists_stage_parameters : ∀ C : ℝ, 1 ≤ C → ∀ cp : ℝ, 0 < cp 
       StageParameterBounds C fixedBound (A₁ + 4) A₁ cp c₀ x η n m ⌊cp * m / 2⌋₊ L side eq' e₁ e₁' eq₂ e₃ N₀ κ N' N''
         ⌊Real.log (x ^ (-A₁)) / η⌋ indexType2 upperScale xThird xFinal T h Y E ρ o ε U δ := by
   intro C hC cp hcp
-  have hSlotLabelsNonneg : (0 : ℝ) ≤ ParameterBounds7.logTwoCeilMargin C := Nat.cast_nonneg _
+  have hLogTwoCeilMarginNonneg : (0 : ℝ) ≤ ParameterBounds7.logTwoCeilMargin C := Nat.cast_nonneg _
   have hScaledCFourthNonneg : 0 ≤ 100 * C ^ 4 * (1 + 1 / cp) := by positivity
   refine ⟨ParameterBounds7.squareSite2 C cp, by unfold ParameterBounds7.squareSite2; linarith, ?_⟩
   intro ϑ A₁ hTheta hA₁ c₀ a
@@ -229,7 +236,7 @@ theorem exists_stage_parameters : ∀ C : ℝ, 1 ≤ C → ∀ cp : ℝ, 0 < cp 
     have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg _
     have hcf : (ParameterBounds7.logTwoCeilMargin C : ℝ) + 1 ≤ ParameterBounds7.squareSite2 C cp := by unfold ParameterBounds7.squareSite2; linarith
     nlinarith
-  intro T h Y E ρ o ε U δ hT hh hMulT hY hYSpec hEZero hE hρ hRhoAux ho hε₀ hε hδ hU₁ hU₂
+  intro T h Y E ρ o ε U δ hT hh hMulT hY hYSpec hEZero hE hρ hONonneg ho hε₀ hε hδ hU₁ hU₂
   have W : ParameterBounds7.ParameterIdentities C cp A₁ a x η n m side (ParameterBounds7.squareSite2 C cp) (A₁ + 4) ⌊cp * m / 2⌋₊
       ⌊Real.log (x ^ (-A₁)) / η⌋ (ParameterBounds7.firstScaleCeilPower a x) (ParameterBounds7.inverseErrorCeilSquare A₁ x) (ParameterBounds7.thirdScaleCeilPower C A₁ a x)
       (ParameterBounds7.combinedScaleCeilSquare C A₁ a x) (side - 4 * n) (side - 4 * n - ParameterBounds7.logTwoCeilMargin C * n)
@@ -237,7 +244,7 @@ theorem exists_stage_parameters : ∀ C : ℝ, 1 ≤ C → ∀ cp : ℝ, 0 < cp 
       (ParameterBounds7.xFirst2 a x) (ParameterBounds7.xSecond3 C A₁ a x) (ParameterBounds7.xThird3 C A₁ a x) (ParameterBounds7.xFinal2 C A₁ a x) :=
     ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   have hCombinedHypotheses : ParameterBounds7.AmbientScaleBounds (c₀ + cMain + cAuxA + cAuxB + cAuxC + cAuxD + cAuxE + cAuxF + cBalance + cAuxG + cAuxH) B x a n T h Y E ρ o ε U δ :=
-    ⟨hT, hh, hMulT, hY, hYSpec, hEZero, hE, hρ, hRhoAux, ho, hε₀, hε, hδ, hU₁, hU₂⟩
+    ⟨hT, hh, hMulT, hY, hYSpec, hEZero, hE, hρ, hONonneg, ho, hε₀, hε, hδ, hU₁, hU₂⟩
   have hle : ∀ y : ℝ, y ≤ 1 + |thresholdBase| + |thresholdMain| + |thresholdAuxA| + |thresholdAuxB| + |thresholdAuxC| + |thresholdAuxD| + |thresholdAuxE| + |thresholdAuxF| + |thresholdBalance| + |thresholdAuxG| + |thresholdAuxH| → y ≤ x := fun y hy => hy.trans hx'
   clear hx
   obtain ⟨hMainA, hMainB, hMainC, hMainD, hMainE, hMainF, hMainG, hMainH, hMainI, hMainJ, hMainK, hMainL, hMainM, hMainN, hMainO, hMainP, hMainQ, hMainR, hMainS, hMainT, hMainU, hMainV⟩ := hMainAtThreshold x (hle _ (by linarith [habs thresholdBase, habs thresholdMain, habs thresholdAuxA, habs thresholdAuxB, habs thresholdAuxC, habs thresholdAuxD, habs thresholdAuxE, habs thresholdAuxF, habs thresholdBalance, habs thresholdAuxG, habs thresholdAuxH, le_abs_self thresholdMain])) η n m L side H0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ W T h Y E ρ o ε U δ hCombinedHypotheses

@@ -1,7 +1,27 @@
 /- Reading edition
-Collects curve definability rules, admissible frame existence, place enumeration bounds
-and height ratio closure rules, and states implication propositions assembling these
-inputs into interpolation, wide-scale and final results.
+Collects definitions and Prop-valued statements, without proof: the input
+bundles EffectiveFormInputs and AuxiliaryHypotheses, the curve definability
+rules CurveDefinabilityRules, the countability assertions DirectionalRigidity,
+existsAdmissibleFrame, placeEnumerationBound, Lift to a complex
+PlaneCurveField, and the ratio rules matrixHeightRatioRules, weightRatioRule,
+layoutLogRatioRule and frameGramLogRatioRule. It then states implication
+propositions assembling these inputs, ending in curveInterpolationStatement,
+wideScaleStatement and finalAssemblyStatement.
+
+Name warnings. BasePointFreePencilTrick contains no pencil and no
+base-point-free hypothesis: it bundles UniformlyFilteredDefinable for the curve
+family, definability of the frame point and parameters, and a
+ShiftChainCondition; its field card is that ShiftChainCondition, not a
+cardinality. PointedCurveExistence is only the index type
+Σ w : auxiliaryWeights n₀ n₁, Fin (dim g w), with no pointed curve and no
+existence assertion. DirectionalRigidity asserts countability only, with no
+direction or rigidity conclusion. Several field names do not match their
+types: EffectiveFormInputs.liftData5 : DefinableComplexFunctions and
+.coordinateForm : PlaneCurveCoordinateFacts; AuxiliaryHypotheses
+.point_bound_inputs : GaloisBasis, .orderData2 : DimensionFormula2 and
+.extendByZero8 : HasBoundedFibers.BoxEstimates; and in CurveDefinabilityRules,
+vanishing_weights concludes IsEvaluationBound while
+tower_submodules_polynomial_directions concludes IsTangentCondition.
 -/
 
 import P.Vojta.C.CurveFunctionFieldDefinabilityInterface

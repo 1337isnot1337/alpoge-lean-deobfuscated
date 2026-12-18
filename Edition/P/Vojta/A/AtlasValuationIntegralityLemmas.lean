@@ -1,7 +1,7 @@
 /- Reading edition
 Collects lemmas on equation-defined divisors, dual derivation bases and valuation
 subrings, then assembles them to show local integrality of sections times powers of local
-equations on an atlas.
+equations on an atlas. Warning: `shiftDerivation` is an arbitrary basis of derivations. No shift property is assumed or proved.
 -/
 
 import P.Vojta.A.AtlasValuationAndHeightTransfer
@@ -109,23 +109,23 @@ theorem atlas_local_integrality : AtlasValuationAssembly := by
   have hKappaNe : κ ≠ 0 := ne_zero_of_isEquationOn hU hκ
   have hPhiNe : φ ≠ 0 := fun h0 => hK.1 (by rw [h0, zero_smul])
   refine ⟨fun O hO => ?_, fun D h hD hh => ?_⟩
-  · obtain ⟨I, c, hCoeffMem49, hc⟩ := hCF k V (𝒜.U i) s (𝒜.t i) K (φ • wedge2 𝒜.τ) κ O hU
+  · obtain ⟨I, c, hCoeffMem, hc⟩ := hCF k V (𝒜.U i) s (𝒜.t i) K (φ • wedge2 𝒜.τ) κ O hU
       (𝒜.embedCoordVars i) hK hκ hO
-    have hScaledEq2 : κ⁻¹ * φ = c * jacobianDet4 (fun j => shiftDerivation j) (𝒜.t i ∘ I) :=
+    have hScaledEq : κ⁻¹ * φ = c * jacobianDet4 (fun j => shiftDerivation j) (𝒜.t i ∘ I) :=
       scalar_eq_mul_jacobian_of_wedge_eq hFE (hFData k V) shiftDerivation hShiftSpec hc
-    obtain ⟨hc0, heq⟩ := ne_zero_and_div_mul_eq_inv hKappaNe hPhiNe hScaledEq2
+    obtain ⟨hc0, heq⟩ := ne_zero_and_div_mul_eq_inv hKappaNe hPhiNe hScaledEq
     refine ⟨I, ?_⟩
     rw [show jacobianDet4 shiftDerivation (𝒜.t i ∘ I) = jacobianDet4 (fun j => shiftDerivation j) (𝒜.t i ∘ I) from rfl, heq]
-    exact one_le_valuation_inv_of_mem O hCoeffMem49 hc0
+    exact one_le_valuation_inv_of_mem O hCoeffMem hc0
   · intro O hO
-    obtain ⟨I, d, u, hd, ⟨c, hCoeffMem49, hc⟩, hu, huSpec⟩ :=
+    obtain ⟨I, d, u, hd, ⟨c, hCoeffMem, hc⟩, hu, huSpec⟩ :=
       hDF k V (𝒜.U i) s (𝒜.t i) K D (φ • wedge2 𝒜.τ) κ h O hU (𝒜.embedCoordVars i) hK hκ hD hh hO
     let y : Fin V.dim → V.K := 𝒜.t i ∘ I
     let d' : Fin V.dim → Derivation ℚ V.K V.K := fun l => (d l).restrictScalars ℚ
     have hd' : ∀ a l, d' l (y a) = if a = l then 1 else 0 := hd
-    have hScaledEq2 : κ⁻¹ * φ = c * jacobianDet4 (fun j => shiftDerivation j) y :=
+    have hScaledEq : κ⁻¹ * φ = c * jacobianDet4 (fun j => shiftDerivation j) y :=
       scalar_eq_mul_jacobian_of_wedge_eq hFE (hFData k V) shiftDerivation hShiftSpec hc
-    obtain ⟨hc0, hcSpec⟩ := ne_zero_and_div_mul_eq_inv hKappaNe hPhiNe hScaledEq2
+    obtain ⟨hc0, hcSpec⟩ := ne_zero_and_div_mul_eq_inv hKappaNe hPhiNe hScaledEq
     have hDetFactor : jacobianDet4 d' u = jacobianDet4 (fun j => shiftDerivation j) u * (Matrix.of fun j l => d' l (𝒜.τ j)).det :=
       jacobian_change_of_derivations hShiftSpec d' u
     have hjm : jacobianDet4 (fun j => shiftDerivation j) y * (Matrix.of fun j l => d' l (𝒜.τ j)).det = 1 :=
@@ -143,6 +143,6 @@ theorem atlas_local_integrality : AtlasValuationAssembly := by
         rw [hl]
         exact iteratedDeriv_congr (fun l x => by rw [dualBasisDeriv_eq_of_kronecker shiftDerivation d' hd' l]; rfl) L h
     · rw [show logJacobianDet shiftDerivation u = logJacobianDet (fun j => shiftDerivation j) u from rfl, key, map_mul]
-      exact one_le_mul huSpec (one_le_valuation_inv_of_mem O hCoeffMem49 hc0)
+      exact one_le_mul huSpec (one_le_valuation_inv_of_mem O hCoeffMem hc0)
 
 end ArithmeticCore.V.AtlasAssembly

@@ -1,6 +1,8 @@
 /- Reading edition
 Bounds the absolute value of a monic polynomial root by the coefficient sum or a uniform
-nonarchimedean bound and applies these estimates under specialization.
+nonarchimedean bound and applies these estimates under specialization. Warning:
+`hIndexWeightEq` in `alg_of_size_mono2` is an inequality between size parameters,
+not an equality.
 -/
 
 module

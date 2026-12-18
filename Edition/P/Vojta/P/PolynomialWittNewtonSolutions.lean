@@ -1,6 +1,9 @@
 /- Reading edition
-Clears powers of the reduced Jacobian determinant from Newton solutions over a fraction
-field to construct polynomial formulas for higher Witt coordinates.
+Constructs polynomial formulas for higher Witt coordinates by clearing powers of the reduced
+Jacobian determinant, with a degree bound; the zero determinant case uses zero polynomials. The
+section name HeightEstimates2 contains filtration and degree bounds, not height estimates, and
+bounded_witt_jacobian_inversion constructs lift polynomials rather than inverting a Jacobian. The
+namespace name FourPointHypotheses involves no four points.
 -/
 
 module
@@ -83,7 +86,7 @@ private theorem newton_solution_coeff_bound {t g : ℕ}
   set S := ChartPolynomial F (t + 1) m with hS
   have hAlgebraMapEqC : ∀ r : K, algebraMap K S r = C (algebraMap K F r) := fun r => by
     rw [MvPolynomial.algebraMap_apply]
-  have hMemOfNonneg : ∀ {x : ℤ} (r : F), 0 ≤ x → r ∈ (trivialFiltration F).F x := fun r hx h => absurd h (by omega)
+  have hTrivialMemOfNonneg : ∀ {x : ℤ} (r : F), 0 ≤ x → r ∈ (trivialFiltration F).F x := fun r hx h => absurd h (by omega)
   have hadj : ∀ i l, ((residueJacobian p f).adjugate i l).totalDegree ≤ t * g := fun i l => by
     simpa using total_degree_adjugate_le (residueJacobian p f) (total_degree_reduced_jacobian_le f hf) i l
   have hinv : ∀ k i l, frobeniusInverseJacobianEntry p f k i l * d ^ p ^ (k + 1) =
@@ -107,9 +110,9 @@ private theorem newton_solution_coeff_bound {t g : ℕ}
   have hOneMulPowCast : ∀ k : ℕ, ((1 : ℕ) : ℤ) * (p : ℤ) ^ (k + 1) = ((p ^ (k + 1) : ℕ) : ℤ) := fun k => by
     push_cast; ring
   refine ⟨inverse_witt_coeff_mem_filtration (F := F) p f g hf m _ (weighted_polynomial_filtration_monotone (trivial_filtration_monotone F) _ _)
-    (fun r => by rw [hAlgebraMapEqC]; exact C_mem_weighted_polynomial_filtration _ _ (hMemOfNonneg _ le_rfl)) 0 1 0 0
-    (fun l => C_mem_weighted_polynomial_filtration _ _ (hMemOfNonneg _ le_rfl))
-    (fun k i l => C_mem_weighted_polynomial_filtration _ _ (hMemOfNonneg _ (by simp)))
+    (fun r => by rw [hAlgebraMapEqC]; exact C_mem_weighted_polynomial_filtration _ _ (hTrivialMemOfNonneg _ le_rfl)) 0 1 0 0
+    (fun l => C_mem_weighted_polynomial_filtration _ _ (hTrivialMemOfNonneg _ le_rfl))
+    (fun k i l => C_mem_weighted_polynomial_filtration _ _ (hTrivialMemOfNonneg _ (by simp)))
     (fun k l hk => by
       rw [hYX k l hk]
       convert X_mem_weighted_polynomial_filtration (trivialFiltration F) (chartVariableWeight p) 1 (l, ⟨k, hk⟩) using 2
@@ -164,7 +167,7 @@ private theorem newton_solution_coeff_bound {t g : ℕ}
 
 end Bounds
 
-section AuxiliaryLemmas7
+section AuxiliaryLemmas
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p]
 
@@ -230,7 +233,7 @@ private theorem cleared_newton_solution_properties {t : ℕ}
   funext v'
   exact hPsiEval v'
 
-end AuxiliaryLemmas7
+end AuxiliaryLemmas
 
 theorem bounded_witt_jacobian_inversion : NewtonLiftPolynomialsExist := by
   intro p _ K _ _ s m g f hf
@@ -259,7 +262,7 @@ theorem bounded_witt_jacobian_inversion : NewtonLiftPolynomialsExist := by
     have := total_degree_det_le_sum_row_bounds2 (residueJacobian p f) (fun _ => g) (total_degree_reduced_jacobian_le f hf)
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at this
     exact_mod_cast this
-  have hHomogDegree : ∀ v : Fin (t + 1) × Fin m,
+  have hChartWeightEq : ∀ v : Fin (t + 1) × Fin m,
       ((chartVariableWeight p v : ℕ) : ℤ) = (((v.2 : ℕ) : ℤ) + 1) * (p : ℤ) ^ ((v.2 : ℕ) + 1) := fun v => by
     simp [chartVariableWeight]
   let ξ : Fin (t + 1) × Fin m → ChartPolynomial F (t + 1) m := fun v => inverseWittCoeff (F := F) p f m v.2 v.1
@@ -279,7 +282,7 @@ theorem bounded_witt_jacobian_inversion : NewtonLiftPolynomialsExist := by
       rw [coeff_C_mul]
       exact this
     · have := hIntPowPos v.2
-      have hw := hHomogDegree v
+      have hw := hChartWeightEq v
       push_cast
       nlinarith
   let η : Fin (t + 1) × Fin m → ChartPolynomial R (t + 1) m := fun v =>
@@ -304,7 +307,7 @@ theorem bounded_witt_jacobian_inversion : NewtonLiftPolynomialsExist := by
     rw [not_le] at hlt
     refine hc ((newton_solution_coeff_bound f hf m hΔ v.2 v.2.2 v.1).1 a ?_)
     have h1 := (Nat.cast_lt (α := ℤ)).2 hlt
-    rw [hHomogDegree] at h1
+    rw [hChartWeightEq] at h1
     push_cast at h1 ⊢
     linarith
   · rw [hEtaCoeff]
@@ -316,7 +319,7 @@ theorem bounded_witt_jacobian_inversion : NewtonLiftPolynomialsExist := by
     rcases numerator_degree_le_or_eq_zero Δ hΔ hr ha with h | h
     · have h4 : ((pre (R := R) ((scaledXi v).coeff b)).totalDegree : ℤ) ≤
           ((4 * (t + 1) * g * chartVariableWeight p v : ℕ) : ℤ) := by
-        have hw := hHomogDegree v
+        have hw := hChartWeightEq v
         have hq := hIntPowPos v.2
         have hScaledDeltaBound := mul_le_mul_of_nonneg_left hδ
           (by positivity : (0 : ℤ) ≤ 2 * (((v.2 : ℕ) : ℤ) + 1) * (p : ℤ) ^ ((v.2 : ℕ) + 1))

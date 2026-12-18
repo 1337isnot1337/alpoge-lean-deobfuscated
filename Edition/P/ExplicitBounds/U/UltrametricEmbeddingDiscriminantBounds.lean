@@ -1,7 +1,7 @@
 /- Reading edition
 Develops ultrametric norm estimates for embeddings of number fields into the p-adic
 algebraic closure, including character independence bounds and determinant estimates,
-combined to bound the p-part of a discriminant.
+combined to bound the p-part of a discriminant. Warning: `hNeZero82` carries three meanings here, all bounds. None states that anything is nonzero.
 -/
 
 import Mathlib.Algebra.AffineMonoid.Basic

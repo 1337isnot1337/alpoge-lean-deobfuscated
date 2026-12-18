@@ -1,7 +1,9 @@
 /- Reading edition
-Combines certificate correctness, computability and geometric reductions to establish
-certificate search totality and the associated bounds, using monotonicity of imported
-estimates.
+Under the scheme, smoothness, duality, trace, derivative and growth/lift hypotheses
+packaged in EffectiveAtlasAssemblyStatement, assembles certificate-search totality with
+computability of G₀ := weakAckermannJump + certificateSearchBound, a bounded atlas and
+the imported Bombieri–Lang bound, using monotonicity in the bound parameter to pass to
+iterates of G₀.
 -/
 
 module
@@ -14,14 +16,14 @@ namespace ArithmeticCore.V.SchemeSetting2
 
 open NumberField Module ArithmeticCore.V.Vojta
 
-private lemma bounded_mono38 {σ : Type} {g g' : ℕ} (hg : g ≤ g') {P : MvPolynomial σ ℤ}
+private lemma bounded_mono {σ : Type} {g g' : ℕ} (hg : g ≤ g') {P : MvPolynomial σ ℤ}
     (h : Bounded2 g P) : Bounded2 g' P :=
   ⟨h.1.trans hg, h.2.trans (Nat.pow_le_pow_right two_pos hg)⟩
 
 private lemma exceptional_mono {σ F : Type} [CommRing F] {e e' : ℕ} (he : e ≤ e') {t : σ → F}
     (h : Exceptional2 e t) : Exceptional2 e' t := by
   obtain ⟨H, hH, hb, hz⟩ := h
-  exact ⟨H, hH, bounded_mono38 he hb, hz⟩
+  exact ⟨H, hH, bounded_mono he hb, hz⟩
 
 private lemma one_add_log_abs_discr_nonneg (F : Type) [Field F] [NumberField F] :
     0 ≤ 1 + Real.log |(discr F : ℝ)| := by
@@ -49,7 +51,7 @@ private lemma bounded_atlas_mono {G G' : ℕ → ℕ} (hG : ∀ b, G b ≤ G' b)
   refine ⟨J, hJProp.trans (hG g), A, hA, fun j => ?_⟩
   obtain ⟨hs, hx, hρ, hinv⟩ := hj j
   exact ⟨hs.trans (hG g), fun i => exceptional_mono (hG g) (hx i),
-    fun i => bounded_mono38 (hG g) (hρ i), bounded_mono38 (hG g) hinv⟩
+    fun i => bounded_mono (hG g) (hρ i), bounded_mono (hG g) hinv⟩
 
 private lemma imported_bombieri_lang_with_mono {G G' : ℕ → ℕ} (hG : ∀ b, G b ≤ G' b)
     (h : ImportedBombieriLangWith G) : ImportedBombieriLangWith G' := by
@@ -72,10 +74,10 @@ private lemma imported_lang_vojta_with_mono {G G' : ℕ → ℕ} (hG : ∀ b, G 
 
 theorem certificate_totality_and_bounds : EffectiveAtlasAssemblyStatement := by
   intro hScheme hcp hEvalHomog hKAux13 hScaleAux29 hParameterAux4 hDomainAux5 hRegularityAux2 hsmooth hSmoothAux5 hNonzero hDual hTraceBound hDerivative
-    hScaledEq2 hreg hSpan20 hFacts4 hjc hwe hMon hLiftSpec28
+    hScaledEq hreg hSpan20 hFacts hjc hwe hMon hLiftSpec
   refine ⟨hScaleAux29 hScheme (hKAux13 hNonzero), fun h => ?_⟩
   obtain ⟨hGrowthData2, -, hBoxData⟩ := hwe
-  obtain ⟨-, -, hGrowthComponent, -, -, -, -, -, hGrowthPart, -, -⟩ := hFacts4 _ hGrowthData2
+  obtain ⟨-, -, hGrowthComponent, -, -, -, -, -, hGrowthPart, -, -⟩ := hFacts _ hGrowthData2
   have hLeB : ∀ b, Main7.weakAckermannBound b ≤ EffectiveHeights.weakAckermannJump b := fun b => by
     have := hGrowthPart 0 (Nat.zero_le _) b
     rw [pow_zero, Function.iterate_one] at this
@@ -83,7 +85,7 @@ theorem certificate_totality_and_bounds : EffectiveAtlasAssemblyStatement := by
   let G₀ : ℕ → ℕ := fun b => EffectiveHeights.weakAckermannJump b + certificateSearchBound h b
   have hGZeroProp : Good G₀ := ⟨fun a b hab => add_le_add (hGrowthComponent.1 hab) (certificate_search_bound_monotone h hab),
     fun b => (hGrowthComponent.2 b).trans (Nat.le_add_right _ _)⟩
-  obtain ⟨-, -, -, hGrowthAux, -, -, -, hlift, hLiftAux, -, -⟩ := hFacts4 G₀ hGZeroProp
+  obtain ⟨-, -, -, hGrowthAux, -, -, -, hlift, hLiftAux, -, -⟩ := hFacts G₀ hGZeroProp
   have hle : ∀ j, 1 ≤ j → ∀ b, G₀ b ≤ G₀^[j] b := fun j hj b => by
     have := hGrowthAux 1 j b b hj le_rfl
     rwa [Function.iterate_one] at this
@@ -101,10 +103,10 @@ theorem certificate_totality_and_bounds : EffectiveAtlasAssemblyStatement := by
       (hIterateBoxEstimates 99 (by norm_num)) (hMon _ _ hLiftBase4 hBoxEstimates) (hDomainAux5 _ _ hLiftBase4)
       (hParameterAux4 hScheme _ _ hLiftBase4)
   have hlv : EffectiveHeights.ImportedLangVojtaWith G₀^[99 ^ 2] :=
-    imported_lang_vojta_with_mono (fun b => (Nat.le_add_right _ _).trans (hle _ (by norm_num) b)) hLiftSpec28.2.2.1
+    imported_lang_vojta_with_mono (fun b => (Nat.le_add_right _ _).trans (hle _ (by norm_num) b)) hLiftSpec.2.2.1
   have hbl : ImportedBombieriLangWith G₀^[99 ^ 3] :=
-    hSmoothAux5 hTraceBound hDerivative hScaledEq2 hsmooth hreg hSpan20 _ _ hLiftCube (hIterateBoxEstimates _ (by norm_num)) hres hlv
-  have hcomp : Computable G₀ := Primrec.nat_add.to_comp.comp hLiftSpec28.1 (hEvalHomog hcp h)
+    hSmoothAux5 hTraceBound hDerivative hScaledEq hsmooth hreg hSpan20 _ _ hLiftCube (hIterateBoxEstimates _ (by norm_num)) hres hlv
+  have hcomp : Computable G₀ := Primrec.nat_add.to_comp.comp hLiftSpec.1 (hEvalHomog hcp h)
   exact ⟨hjc G₀ hcomp, bounded_atlas_mono (fun b => hLiftAux 2 (by norm_num) b) hres,
     imported_bombieri_lang_with_mono (fun b => hLiftAux 3 (by norm_num) b) hbl⟩
 

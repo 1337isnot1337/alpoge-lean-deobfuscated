@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds the logarithmic height of a tuple assembled from coordinates and ones by the sum of
-block heights when each nonzero block contains a unit coordinate.
+Bounds the logarithmic height of a tuple whose entries are each 1 or a coordinate
+`x l` by the sum over all blocks `b` of `blockLogHeight β x b`, provided every
+block containing a nonzero coordinate also contains a coordinate equal to 1.
 -/
 
 module

@@ -1,6 +1,9 @@
 /- Reading edition
-Defines admissible growth functions, forward steps controlled by nine iterations, and a
-collection of bounds for iterates, powers and arithmetic operations.
+Defines `baseGrowth`, `IsGrowthFunction` for a monotone function at least the base
+growth, and `ForwardStep`, where the ninth iterate of one growth function is bounded by
+the next. `GrowthIterationProperties` only states bounds for iterates, powers, and
+arithmetic operations. Nothing is proved here. The namespace name
+`FourPointHypotheses` states no four points.
 -/
 
 module

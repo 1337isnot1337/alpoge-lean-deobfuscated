@@ -1,6 +1,8 @@
 /- Reading edition
 Uses finite and infinite place estimates for integral elements to bound the heights of
-roots of a fixed nonzero rational polynomial uniformly over number fields.
+roots of a fixed nonzero rational polynomial uniformly over number fields. The namespace
+importedCharts.ThreePointLine states no three point line. The suffixed theorem names
+carry archive indices. hWitness is an infinite place bound hypothesis.
 -/
 
 module

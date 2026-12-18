@@ -1,7 +1,18 @@
 /- Reading edition
-Combines weighted monomial counts, affine expansion formulas and a linear kernel argument
-to construct a nonzero auxiliary polynomial satisfying prescribed divisibility and degree
-bounds.
+Weighted-homogeneity calculus for bivariate polynomials, affine expansion
+coefficients, and directional derivative and Frobenius quotient weight
+computations at a fixed prime. It parametrises auxiliary polynomials by
+weighted monomial coordinates, computes the coordinate space finrank, and
+combines that count with a linear kernel argument. The final existence
+result is conditional on imported criterion and expansion hypotheses. Two
+of those hypotheses are not used in the proof. The divisibility conclusion
+concerns affine expansion coefficients, through the imported criterion.
+
+Name warnings: `MonicPolynomialData` is a shared namespace. Nothing here
+is about monic polynomials. The `power_coordinate_map` theorems concern
+`auxiliaryPolynomialOfCoords`, not a power map. `to_exp_poly` returns an
+exponent finsupp, not a polynomial. `hjLt14` states `j < T + 1` in one
+place and `j ≤ T` in another.
 -/
 
 module
@@ -318,10 +329,10 @@ theorem auxiliary_coordinates_finrank (a b E T : ℕ) : Module.finrank (ResidueF
   unfold auxiliaryCoeffExponents weightedExponentPairCount
   split_ifs <;> simp
 
-theorem affine_coeff_weighted_homogeneous {a b E T offset23 j : ℕ} {u v : BivariatePolynomial p} {Q : AuxiliaryPolynomial2 p} (hQ : IsWeightedHomogeneousInAuxiliary p a b E Q)
-    (hu : u.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) offset23)
-    (hWitness : v.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (offset23 + p * (a + b))) (hj : j ≤ T) :
-    (affineExpansionCoeff T u v Q j).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (E + T * offset23 - j * (offset23 + p * (a + b))) := by
+theorem affine_coeff_weighted_homogeneous {a b E T uWeight j : ℕ} {u v : BivariatePolynomial p} {Q : AuxiliaryPolynomial2 p} (hQ : IsWeightedHomogeneousInAuxiliary p a b E Q)
+    (hu : u.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) uWeight)
+    (hWitness : v.IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (uWeight + p * (a + b))) (hj : j ≤ T) :
+    (affineExpansionCoeff T u v Q j).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (E + T * uWeight - j * (uWeight + p * (a + b))) := by
   unfold affineExpansionCoeff
   refine is_weighted_homogeneous_sum2 _ _ fun i hi => ?_
   have hiLeT : i ≤ T := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
@@ -337,9 +348,9 @@ theorem affine_coeff_weighted_homogeneous {a b E T offset23 j : ℕ} {u v : Biva
   refine weighted_homogeneous_of_degree_eq ((((hQ i).1.mul (hu.pow (T - i))).mul hc).mul
     ((weighted_homogeneous_neg hWitness).pow (i - j))) ?_
   simp only [smul_eq_mul, add_zero]
-  have h1 : j * offset23 ≤ T * offset23 := Nat.mul_le_mul_right offset23 hj
+  have h1 : j * uWeight ≤ T * uWeight := Nat.mul_le_mul_right uWeight hj
   have h2 : p * (a + b) * j ≤ p * (a + b) * i := Nat.mul_le_mul_left _ hji
-  have h3 : j * (offset23 + p * (a + b)) ≤ E + T * offset23 := by nlinarith
+  have h3 : j * (uWeight + p * (a + b)) ≤ E + T * uWeight := by nlinarith
   zify [hE, hiLeT, hji, h3]
   ring
 
@@ -355,14 +366,14 @@ theorem exists_ne_zero_in_ker_of_finrank_lt {k V W : Type*} [Field k] [AddCommGr
   exact ⟨x, fun h0 => hx ((Submodule.coe_eq_zero).1 h0), LinearMap.mem_ker.1 x.2⟩
 
 theorem exists_divisible_auxiliary_polynomial (hConstruction10 : LinearDivisibilityCriterion) (hWeightedExpansion : WeightedAffineExpansion) (hCoeffDivisibility : AffineCoefficientDivisibility) : DivisibleAuxiliaryExistence := by
-  intro p _ a b δ E T n l m Φ ha hb hab hdvd _ hΦ hNonzero hrel hEqOrProdZero hPhiAux
+  intro p _ a b δ E T n l m Φ ha hb hab hdvd _ hΦ hNonzero hrel hEqOrProdZero hDimensionCountLt
   have hh : (reducePolynomial p Φ).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) δ := weighted_homogeneous_map2 _ hΦ
   have hlt : Module.finrank (ResidueFieldClosure p) ((j : Fin (T + 1)) → Fin (p * (n - j) * (δ / (a * b))) → ResidueFieldClosure p) <
       Module.finrank (ResidueFieldClosure p) (AuxiliaryCoordinates p a b E T) := by
     rw [auxiliary_coordinates_finrank, Module.finrank_pi_fintype]
     simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
     rw [Fin.sum_univ_eq_sum_range (fun j => p * (n - j) * (δ / (a * b))) (T + 1)]
-    exact hPhiAux
+    exact hDimensionCountLt
   by_cases hu : IsUnit (reducePolynomial p Φ)
   · obtain ⟨f, hf, -⟩ := exists_ne_zero_in_ker_of_finrank_lt
       (0 : AuxiliaryCoordinates p a b E T →ₗ[ResidueFieldClosure p] ((j : Fin (T + 1)) → Fin (p * (n - j) * (δ / (a * b))) → ResidueFieldClosure p)) hlt

@@ -1,6 +1,9 @@
 /- Reading edition
 Bounds heights of signed coordinate selections and flattened matrices, then combines these
 estimates with polynomial hypotheses to establish the quartic duplication result.
+Names to read with care: `pairedWordEquiv` is that assembly step. It is not an equivalence
+of paired words. `sub2` bounds the height of a signed selection of coordinates. `one2`
+gives the monomial coordinate vector, not the constant one.
 -/
 
 import P.Heights.P.ProjectiveClosureAndHeightDescent
@@ -35,5 +38,5 @@ theorem matrix_height_le_card_mul_row_bound2 (hk : ProjectiveHeightLaws) (G : Ma
 
 end CanonicalHeights2.P.QuarticDuplication
 
-theorem CanonicalHeights2.P.pairedWordEquiv (hTower9 : CanonicalHeights2.TowerGrowthBounds) (hk : CanonicalHeights2.ProjectiveHeightLaws) (lin : CanonicalHeights2.GaloisAnnihilatorHeightBound) (finite_span_of_slot_degree_bounds : CanonicalHeights2.EffectiveHomogeneousNullstellensatz) : CanonicalHeights2.QuarticDoublingAndModelBound :=
-  fun _ _ _ _ _ _ _ _ _ _ _ _ m => CanonicalHeights2.P.QuarticDuplication.exists_bounded_quartic_duplication_model hTower9 hk lin finite_span_of_slot_degree_bounds (fun _ _ _ _ G _ => CanonicalHeights2.P.QuarticDuplication.matrix_height_le_card_mul_row_bound2 hk G) m
+theorem CanonicalHeights2.P.pairedWordEquiv (hTowerBounds : CanonicalHeights2.TowerGrowthBounds) (hk : CanonicalHeights2.ProjectiveHeightLaws) (lin : CanonicalHeights2.GaloisAnnihilatorHeightBound) (finite_span_of_slot_degree_bounds : CanonicalHeights2.EffectiveHomogeneousNullstellensatz) : CanonicalHeights2.QuarticDoublingAndModelBound :=
+  fun _ _ _ _ _ _ _ _ _ _ _ _ m => CanonicalHeights2.P.QuarticDuplication.exists_bounded_quartic_duplication_model hTowerBounds hk lin finite_span_of_slot_degree_bounds (fun _ _ _ _ G _ => CanonicalHeights2.P.QuarticDuplication.matrix_height_le_card_mul_row_bound2 hk G) m

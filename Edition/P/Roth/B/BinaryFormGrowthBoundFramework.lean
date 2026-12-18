@@ -1,6 +1,8 @@
 /- Reading edition
-Defines explicit auxiliary parameters, nonvanishing conditions, and reductions from prime
-selection to logarithmic lower bounds for values of squarefree homogeneous binary forms.
+Defines explicit auxiliary parameters and nonvanishing conditions for squarefree
+homogeneous binary forms. It also states, without proving, the reduction implications
+from prime selection to logarithmic lower bounds for form values. The name hTwoBound
+denotes a natural number bound, not a hypothesis.
 -/
 
 module

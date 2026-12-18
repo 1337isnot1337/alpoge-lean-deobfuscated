@@ -1,7 +1,9 @@
 /- Reading edition
 Proves monotone maps preserve bounded profiles, elementary NNReal inequalities for
-division by five, that fifth band weights stay within bounds, and assembles a valuation
-domination statement for the rescaled family.
+division by five, and that fifth band weights stay within bounds. Then assembles a
+uniform stack approximation for the fivefold rescaled family with band weights. Plain
+field name `scale9` is the scale hypotheses package. It has no index pair here, so it
+cannot be renamed.
 -/
 
 module
@@ -29,19 +31,19 @@ namespace ZetaTheory.Base.RescaledBox.FifthWeights
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.TransferCertificate ZetaTheory.PrimePowerApproximation ZetaTheory.DefectVanishesOn ZetaTheory.Filter ZetaTheory.Base
 
 theorem bounds_comp_monotone {P : WeightSystem} {m : ℕ} {k₀ k₁ : ℤ} (hP : P.withinBounds m k₀ k₁) (f : ℝ≥0 → ℝ≥0) (hf : Monotone f)
-    (hErrorNonneg19 : f 0 = 0) (hf1 : ∀ z, z ≤ 1 → f z ≤ 1) : WeightSystem.withinBounds (fun j k => f (P j k)) m k₀ k₁ := by
+    (hFZero : f 0 = 0) (hf1 : ∀ z, z ≤ 1 → f z ≤ 1) : WeightSystem.withinBounds (fun j k => f (P j k)) m k₀ k₁ := by
   obtain ⟨hanti, hle, hZero, hsupp⟩ := hP
   refine ⟨fun k i j hij => hf (hanti k hij), fun j k => hf1 _ (hle j k),
-    fun j k hj => by simp only [hZero j k hj, hErrorNonneg19], fun j k hNonzero => hsupp j k ?_⟩
+    fun j k hj => by simp only [hZero j k hj, hFZero], fun j k hNonzero => hsupp j k ?_⟩
   intro h0
   apply hNonzero
-  simp only [h0, hErrorNonneg19]
+  simp only [h0, hFZero]
 
-theorem toBoundedStep_comp (P : WeightSystem) (f : ℝ≥0 → ℝ≥0) (hErrorNonneg19 : f 0 = 0) (h η : ℝ) :
+theorem toBoundedStep_comp (P : WeightSystem) (f : ℝ≥0 → ℝ≥0) (hFZero : f 0 = 0) (h η : ℝ) :
     WeightSystem.toBoundedStep (fun j k => f (P j k)) h η = fun j μ => f (P.toBoundedStep h η j μ) := by
   funext j μ
   unfold WeightSystem.toBoundedStep
-  split_ifs <;> simp [hErrorNonneg19]
+  split_ifs <;> simp [hFZero]
 
 theorem log_mul_million_le {S : ℝ} (hS : (10 : ℝ) ^ 20 ≤ S) : 1000000 * Real.log S ≤ S := by
   have hS0 : 0 < S := lt_of_lt_of_le (by positivity) hS
@@ -62,25 +64,25 @@ theorem half_mul_le_one {z : ℝ≥0} (hz : z ≤ 2) : (1 / 2 : ℝ≥0) * z ≤
   push_cast at hz ⊢
   linarith
 
-theorem error_budget_nine {sc : InfiniteDepthScaling} (hOneLeT5 : 1 ≤ sc.T) (hS : (21 : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ)) :
+theorem error_budget_nine {sc : InfiniteDepthScaling} (hOneLeT : 1 ≤ sc.T) (hS : (21 : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ)) :
     10 * PrimePowerApproximation.lowDigitSum sc 4 + 11 * PrimePowerApproximation.lowDigitSum sc 1 ≤ PrimePowerApproximation.lowDigitSum sc 9 := by
-  have hTPos4 : 0 < sc.T := by linarith
+  have hTPos : 0 < sc.T := by linarith
   have hLowDigitFourEq : PrimePowerApproximation.lowDigitSum sc 4 = PrimePowerApproximation.lowDigitSum sc 9 * (sc.T ^ (242 / 19683 : ℝ))⁻¹ := by
     unfold PrimePowerApproximation.lowDigitSum
-    rw [← Real.rpow_neg hTPos4.le, ← Real.rpow_add hTPos4]
+    rw [← Real.rpow_neg hTPos.le, ← Real.rpow_add hTPos]
     norm_num
   have hLowDigitOneLeFour : PrimePowerApproximation.lowDigitSum sc 1 ≤ PrimePowerApproximation.lowDigitSum sc 4 := by
     unfold PrimePowerApproximation.lowDigitSum
-    exact Real.rpow_le_rpow_of_exponent_le hOneLeT5 (by norm_num)
+    exact Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
   have hE : sc.T ^ (1 / 1000 : ℝ) ≤ sc.T ^ (242 / 19683 : ℝ) :=
-    Real.rpow_le_rpow_of_exponent_le hOneLeT5 (by norm_num)
-  have hpos : 0 < sc.T ^ (242 / 19683 : ℝ) := Real.rpow_pos_of_pos hTPos4 _
+    Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
+  have hpos : 0 < sc.T ^ (242 / 19683 : ℝ) := Real.rpow_pos_of_pos hTPos _
   have hinv : 21 * (sc.T ^ (242 / 19683 : ℝ))⁻¹ ≤ 1 := by
     rw [← div_eq_mul_inv, div_le_one hpos]
     linarith
   have hLowDigitNineNonneg : 0 ≤ PrimePowerApproximation.lowDigitSum sc 9 := by
     unfold PrimePowerApproximation.lowDigitSum
-    exact Real.rpow_nonneg hTPos4.le _
+    exact Real.rpow_nonneg hTPos.le _
   have h21 : 21 * PrimePowerApproximation.lowDigitSum sc 4 ≤ PrimePowerApproximation.lowDigitSum sc 9 := by
     rw [hLowDigitFourEq]
     calc 21 * (PrimePowerApproximation.lowDigitSum sc 9 * (sc.T ^ (242 / 19683 : ℝ))⁻¹)
@@ -202,12 +204,12 @@ theorem rescaled_dominates_valuation (hH : ZeroEstimates.BandApproximantExists) 
   refine ⟨constC, fun ce hce => ?_⟩
   obtain ⟨c₁, hc₁⟩ := hC ce hce
   refine ⟨0, c₁ + 10000, fun C c _ hc => ?_⟩
-  intro B x w sc h η ε Θ m κ kl logTwoSteps N R _ H W _ hWBound hSecondW y R' D o U δ e₁ S Λ e _ _ _ _ _ _ _ _ _ _ _ hStepLe hFinal
+  intro B x w sc h η ε Θ m κ kl logTwoSteps N R _ H W _ hWBound hWLower y R' D o U δ e₁ S Λ e _ _ _ _ _ _ _ _ _ _ _ hStepLe hFinal
     _ _ hValSub4 _
   have hHundredLeT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := by linarith
-  have hTPos4 : (0 : ℝ) < sc.T := by linarith
-  have hLogTNonneg : 0 ≤ Real.log sc.T := Real.log_nonneg hOneLeT5
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
+  have hTPos : (0 : ℝ) < sc.T := by linarith
+  have hLogTNonneg : 0 ≤ Real.log sc.T := Real.log_nonneg hOneLeT
   have hΘ : (100 : ℝ) ≤ Θ := H.theta_ge_hundred
   have hOneLeTheta : (1 : ℝ) ≤ Θ := by linarith
   have hThetaPowLe : Θ ^ 10000 ≤ sc.T := le_trans (pow_le_pow_right₀ hOneLeTheta (by omega)) H.hThetaPowBound
@@ -224,7 +226,7 @@ theorem rescaled_dominates_valuation (hH : ZeroEstimates.BandApproximantExists) 
     linarith
   have hRoot := log_mul_million_le hTenPowLeRoot
   have hLogTRoot : Real.log sc.T = 1000 * Real.log (sc.T ^ (1 / 1000 : ℝ)) := by
-    rw [Real.log_rpow hTPos4]; ring
+    rw [Real.log_rpow hTPos]; ring
   have hThetaPowMono : Θ ^ 3 ≤ Θ ^ 10 := pow_le_pow_right₀ hOneLeTheta (by norm_num)
   have hHundredLeThetaNine : (100 : ℝ) ≤ Θ ^ 9 := le_trans hΘ (le_self_pow₀ hOneLeTheta (by norm_num))
   have hHundredThetaLeRoot : 100 * Θ ≤ sc.T ^ (1 / 1000 : ℝ) := by
@@ -232,9 +234,9 @@ theorem rescaled_dominates_valuation (hH : ZeroEstimates.BandApproximantExists) 
     have := mul_le_mul_of_nonneg_right hHundredLeThetaNine (by linarith : (0 : ℝ) ≤ Θ)
     linarith
   have hST : sc.T ^ (1 / 1000 : ℝ) ≤ sc.T := by
-    have := Real.rpow_le_rpow_of_exponent_le hOneLeT5 (show (1 / 1000 : ℝ) ≤ 1 by norm_num)
+    have := Real.rpow_le_rpow_of_exponent_le hOneLeT (show (1 / 1000 : ℝ) ≤ 1 by norm_num)
     rwa [Real.rpow_one] at this
-  have hApproxSc : PrimePowerApproximation.isAdmissible2 sc := H.prime_power_scale_of_bounds
+  have hAdmissible : PrimePowerApproximation.isAdmissible2 sc := H.prime_power_scale_of_bounds
   have hcard : (Fintype.card (CoordIndex2 κ m) : ℝ) ≤ Θ * (2 * Θ) := by
     simp only [CoordIndex2, Fintype.card_prod, Fintype.card_fin]
     push_cast
@@ -261,17 +263,17 @@ theorem rescaled_dominates_valuation (hH : ZeroEstimates.BandApproximantExists) 
     fifth_step_le_one h m α.2 j μ
   have hN1 : (1 : ℝ) ≤ N := Nat.one_le_cast.mpr (Nat.pos_of_ne_zero (NeZero.ne N))
   have hWPos : (0 : ℝ) < W := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne W))
-  have hWLeN : (W : ℝ) ≤ N := le_trans (le_mul_of_one_le_right hWPos.le (one_le_pow₀ hOneLeT5)) hWBound
+  have hWLeN : (W : ℝ) ≤ N := le_trans (le_mul_of_one_le_right hWPos.le (one_le_pow₀ hOneLeT)) hWBound
   have hq4 : (W : ℝ) * sc.T ^ 4 ≤ N :=
-    le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT5 (by norm_num)) (Nat.cast_nonneg _)) hWBound
+    le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT (by norm_num)) (Nat.cast_nonneg _)) hWBound
   have hLogNLe : Real.log N ≤ Θ := H.hNLeTwoTheta
   have hLogSumLe : Real.log N + 30 * Real.log sc.T ≤ U := by linarith
   have hLoLeY : sc.lo ≤ sc.Y := by
     obtain ⟨memberS, hPBound⟩ :=
       Finset.nonempty_of_sum_ne_zero (s := sc.ω.S) (f := sc.ω.w) (by rw [sc.ω.weightSum3]; norm_num)
     exact ((sc.bounded2 memberS hPBound).1).trans (sc.bounded2 memberS hPBound).2
-  have hOneLeH : 1 ≤ h := le_trans (one_le_pow₀ hOneLeT5) H.scale9.hPowLeH
-  have hOneLeHT : 1 ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hOneLeT5
+  have hOneLeH : 1 ≤ h := le_trans (one_le_pow₀ hOneLeT) H.scale9.hPowLeH
+  have hOneLeHT : 1 ≤ h * sc.T := one_le_mul_of_one_le_of_one_le hOneLeH hOneLeT
   have hProdPowLeY : (h * sc.T) ^ c ≤ sc.Y := le_trans H.scale9.lamLower hLoLeY
   have hOneLeY : 1 ≤ sc.Y := le_trans (one_le_pow₀ hOneLeHT) hProdPowLeY
   have hYPos : 0 < sc.Y := by linarith
@@ -290,13 +292,13 @@ theorem rescaled_dominates_valuation (hH : ZeroEstimates.BandApproximantExists) 
       (∀ j μ, gg j μ = f ((fifthBandBlockWeight η m α.2).toBoundedStep h η j μ)) →
       ∀ (Q : ℕ) [NeZero Q], 3 * sc.n * Real.log sc.Y ≤ Real.log Q → Real.log Q ≤ sc.T →
       Nonempty (w.VanishingWeights sc Q gg) := by
-    intro f hf hErrorNonneg19 hf1 gg α hg Q _ hQ hQBounds2
+    intro f hf hFZero hf1 gg α hg Q _ hQ hQBounds2
     have hGgEq : gg = fun j μ => f ((fifthBandBlockWeight η m α.2).toBoundedStep h η j μ) :=
       funext fun j => funext fun μ => hg j μ
     subst hGgEq
     have key := (hc₁ c (by omega) B x w sc h η m (fun j k => f (fifthBandBlockWeight η m α.2 j k))
-      H.scale9 hη eta_le_one_div_fifty hEtaInvLe hmn (bounds_comp_monotone (hStepProp α) f hf hErrorNonneg19 hf1)).1 Q (hLogQBound Q hQ) hQBounds2
-    rwa [toBoundedStep_comp _ _ hErrorNonneg19] at key
+      H.scale9 hη eta_le_one_div_fifty hEtaInvLe hmn (bounds_comp_monotone (hStepProp α) f hf hFZero hf1)).1 Q (hLogQBound Q hQ) hQBounds2
+    rwa [toBoundedStep_comp _ _ hFZero] at key
   have hex : ∀ (Q : CoordIndex2 κ m → ℕ) [∀ α, NeZero (Q α)], (∀ α, (N : ℝ) * sc.T ^ 10 ≤ Q α) →
       (∀ α, 3 * sc.n * Real.log sc.Y ≤ Real.log (Q α) ∧ Real.log (Q α) ≤ U + 30 * Real.log sc.T) →
       ∀ α, Nonempty (w.VanishingWeights sc (Q α) ((fifthBandBlockWeight η m α.2).toBoundedStep h η)) ∧
@@ -335,13 +337,13 @@ theorem rescaled_dominates_valuation (hH : ZeroEstimates.BandApproximantExists) 
       H.scale9 hη eta_le_one_div_fifty hEtaInvLe hmn (bounds_comp_monotone (hStepProp α) (fun z => z - 1 / 5) (fun _ _ hab5 => tsub_le_tsub_right hab5 _)
         (zero_tsub _) (fun z hz => tsub_le_self.trans hz))).2 W ?_ ?_
     · rwa [toBoundedStep_comp _ (fun z => z - 1 / 5) (zero_tsub _)] at key
-    · exact le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by norm_num) h5 m) (by positivity)) hSecondW
+    · exact le_trans (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by norm_num) h5 m) (by positivity)) hWLower
     · have := Real.log_le_log hWPos hWLeN
       linarith
   have hApprox := PrimePowerApproximation.dominates_valuation_change_modulus (p := fun α : CoordIndex2 κ m => (fifthBandBlockWeight η m α.2).toBoundedStep h η)
     (θ := (1 / 5 : ℝ≥0)) (q' := fun _ : CoordIndex2 κ m => W)
-    hApproxSc hσ hU' hθ hInvTLeFifth hp (fun _ => hq4) (fun _ => hLogSumLe) y hex hcell hValSub4
-  have hBoundedFam : UniformStackApproximation sc (fun α : CoordIndex2 κ m => (fifthBandBlockWeight η m α.2).toBoundedStep h η)
+    hAdmissible hσ hU' hθ hInvTLeFifth hp (fun _ => hq4) (fun _ => hLogSumLe) y hex hcell hValSub4
+  have hChangedModulusApprox : UniformStackApproximation sc (fun α : CoordIndex2 κ m => (fifthBandBlockWeight η m α.2).toBoundedStep h η)
       (changeModulus (1 / 5) (fun _ : CoordIndex2 κ m => W) y) (3 * sc.n * Real.log sc.Y) (U - 10 * Real.log sc.T)
       (δ + lowDigitSum sc 4) := by
     convert hApprox using 2 with α
@@ -355,20 +357,20 @@ theorem rescaled_dominates_valuation (hH : ZeroEstimates.BandApproximantExists) 
     intro Q _ _ hQBounds2 α
     exact hMonotoneMapEstimate (fun z => z) monotone_id rfl (fun z hz => hz) _ α (fun _ _ => rfl) (Q α)
       (hQBounds2 α).1 (by linarith [(hQBounds2 α).2])
-  have hMain := PrimePowerApproximation.dominates_valuation_smul (q := fun _ : CoordIndex2 κ m => N) (y := changeModulus (1 / 5) (fun _ : CoordIndex2 κ m => W) y)
+  have hSmulDominance := PrimePowerApproximation.dominates_valuation_smul (q := fun _ : CoordIndex2 κ m => N) (y := changeModulus (1 / 5) (fun _ : CoordIndex2 κ m => W) y)
     (p := fun α : CoordIndex2 κ m => (fifthBandBlockWeight η m α.2).toBoundedStep h η) (lo := 3 * sc.n * Real.log sc.Y)
-    (U := U - 10 * Real.log sc.T) (δ := δ + lowDigitSum sc 4) hApproxSc hσ hAdjustedULeRoot 5
-  have hApply := hMain hLargeQ
-  have hStep := hApply hBoundedFam
+    (U := U - 10 * Real.log sc.T) (δ := δ + lowDigitSum sc 4) hAdmissible hσ hAdjustedULeRoot 5
+  have hSmulLargeQ := hSmulDominance hLargeQ
+  have hScaledApprox := hSmulLargeQ hChangedModulusApprox
   have hFamEq : (fun α : CoordIndex2 κ m => (bandBlockWeight η m α.2).toBoundedStep h η) =
       fun α => (5 : ℝ≥0) • (fifthBandBlockWeight η m α.2).toBoundedStep h η := by
     funext α
     exact band_step_eq_five_smul h m α.2
   rw [hFamEq]
-  refine WeightedStepFiberCompatibility.dominance_mono_upper_error le_rfl ?_ hStep
-  have hb := error_budget_nine hOneLeT5 (by linarith : (21 : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ))
-  have h4 : 0 ≤ PrimePowerApproximation.lowDigitSum sc 4 := by unfold PrimePowerApproximation.lowDigitSum; exact Real.rpow_nonneg hTPos4.le _
-  have h1 : 0 ≤ PrimePowerApproximation.lowDigitSum sc 1 := by unfold PrimePowerApproximation.lowDigitSum; exact Real.rpow_nonneg hTPos4.le _
+  refine WeightedStepFiberCompatibility.dominance_mono_upper_error le_rfl ?_ hScaledApprox
+  have hb := error_budget_nine hOneLeT (by linarith : (21 : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ))
+  have h4 : 0 ≤ PrimePowerApproximation.lowDigitSum sc 4 := by unfold PrimePowerApproximation.lowDigitSum; exact Real.rpow_nonneg hTPos.le _
+  have h1 : 0 ≤ PrimePowerApproximation.lowDigitSum sc 1 := by unfold PrimePowerApproximation.lowDigitSum; exact Real.rpow_nonneg hTPos.le _
   have hFiveCastEq : ((5 : ℝ≥0) : ℝ) = 5 := by norm_num
   rw [hFiveCastEq]
   linarith

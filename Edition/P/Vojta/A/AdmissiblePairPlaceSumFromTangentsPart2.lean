@@ -1,6 +1,10 @@
 /- Reading edition
-Combines box estimates, finite set height bounds, and tangent place sum estimates to bound
-specialized logarithmic Jacobian sums for admissible pairs outside an exceptional set.
+Proves `pair_place_sum_of_tangent_sum`, of type `PairPlaceSumOfTangentSum`. The proof builds a
+finite set, bounds its cardinality and the `AlgOfSize2` size of its elements, and then either
+returns the exceptional alternative or bounds a `placeLogSum` of `P.logJacobian2` values using
+`tangentLogMinor` and `weighted_height_sum_le_projective`.
+Warning: `hQNonneg` does not state nonnegativity. It is the vanishing equality for `Q`, used to
+prove that an evaluation of `ρ p` is zero.
 -/
 
 module
@@ -16,7 +20,7 @@ open ArithmeticCore.V.Vojta.ExplicitBoundsAndTwoVarietyInputs.SpecialisedFrameBo
 open Fintype (card)
 
 theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
-  intro G G' hGLePow hL hR hF g P T B _ u hBControl hDual hB hu hTorus
+  intro G G' hGLePow hL hR hF g P T B _ u hBControl hDual hB hu hLogJacNe
   classical
   obtain ⟨hAlgSizeOf, hGrowthProp, -, -, -, -, hFiniteDegreeSteps, hSizeG, -⟩ := hL
   have hG : Good G := hGLePow.1
@@ -36,8 +40,8 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
   have huSize : ∀ β i, AlgOfSize2 (G g) E.y (u β i) := fun β i =>
     (hGrowthProp E g (Fin (P.M + 1))).1 P.x (u β i) hx (hu β i)
   have hu0 : ∀ β i, u β i ≠ 0 := fun β i h0 =>
-    hTorus β (Matrix.det_eq_zero_of_row_eq_zero i fun j => by simp [h0])
-  choose Q hQb hQNonneg hEval72 using fun p : B × Fin P.n => hFiniteDegreeSteps E (G g) (u p.1 p.2) (huSize p.1 p.2)
+    hLogJacNe β (Matrix.det_eq_zero_of_row_eq_zero i fun j => by simp [h0])
+  choose Q hQb hQNonneg hPderivEvalNe using fun p : B × Fin P.n => hFiniteDegreeSteps E (G g) (u p.1 p.2) (huSize p.1 p.2)
   let ξ : Fin P.n ⊕ B × Fin P.n → P.K := Sum.elim (fun t => P.x (T t)) fun p => u p.1 p.2
   have hXiComp : ∀ p, ξ ∘ includeRelationVariables p = fun o : Option (Fin P.n) => o.elim (u p.1 p.2) E.y := fun p => by
     funext o
@@ -84,7 +88,7 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
     split_ifs
     · simpa using hc 1 (by norm_num)
     · simpa using hc 0 (by norm_num)
-  have hDiscInvSize : ∀ β, AlgOfSize2 (G^[6] g) E.y (P.logJacobian2 (u β))⁻¹ := by
+  have hLogJacInvSize : ∀ β, AlgOfSize2 (G^[6] g) E.y (P.logJacobian2 (u β))⁻¹ := by
     intro β
     have hRatioSize : ∀ i j, AlgOfSize2 (G (G (G (G g)))) E.y (P.basisOfQDerivations j (u β i) / u β i) := fun i j => by
       rw [div_eq_mul_inv]
@@ -104,19 +108,19 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
     | some t => exact alg_of_size_mono2 (growth_iterate_mono14 hG (Nat.zero_le 3) le_rfl) (hx (T t))
   let invSet := Finset.univ.image fun p : B × Fin P.n => (u p.1 p.2)⁻¹
   let derivSet := Finset.univ.image fun q : Fin P.n × (B × Fin P.n) => P.basisOfQDerivations q.1 (u q.2.1 q.2.2)
-  let discInvSet := Finset.univ.image fun β => (P.logJacobian2 (u β))⁻¹
+  let logJacInvSet := Finset.univ.image fun β => (P.logJacobian2 (u β))⁻¹
   let E6 := Finset.univ.image fun p : B × Fin P.n => (aeval (ξ ∘ includeRelationVariables p) (pderiv none (Q p)))⁻¹
-  refine ⟨hSizeX ∪ Finset.univ.image ξ ∪ invSet ∪ derivSet ∪ discInvSet ∪ E6, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨hSizeX ∪ Finset.univ.image ξ ∪ invSet ∪ derivSet ∪ logJacInvSet ∪ E6, ⟨?_, ?_⟩, ?_⟩
   · have c1 := hSizeSet.1
     have c2 : (Finset.univ.image ξ).card ≤ G g := Finset.card_image_le.trans (by simpa using hN)
-    have hGeomCard : invSet.card ≤ G g := Finset.card_image_le.trans (by simpa using hN')
-    have hProjCard : derivSet.card ≤ G (G g) := Finset.card_image_le.trans (by
+    have hInvCard : invSet.card ≤ G g := Finset.card_image_le.trans (by simpa using hN')
+    have hDerivCard : derivSet.card ≤ G (G g) := Finset.card_image_le.trans (by
       rw [Finset.card_univ, Fintype.card_prod, Fintype.card_prod, Fintype.card_fin]
       exact mul_le_growth_of_le_add_two hG (by omega) (by omega))
-    have hPadicCard : discInvSet.card ≤ g := Finset.card_image_le.trans (by simpa using hB)
+    have hLogJacInvCard : logJacInvSet.card ≤ g := Finset.card_image_le.trans (by simpa using hB)
     have hE6Card : E6.card ≤ G g := Finset.card_image_le.trans (by simpa using hN')
-    have hsum : (hSizeX ∪ Finset.univ.image ξ ∪ invSet ∪ derivSet ∪ discInvSet ∪ E6).card ≤
-        hSizeX.card + (Finset.univ.image ξ).card + invSet.card + derivSet.card + discInvSet.card + E6.card := by
+    have hsum : (hSizeX ∪ Finset.univ.image ξ ∪ invSet ∪ derivSet ∪ logJacInvSet ∪ E6).card ≤
+        hSizeX.card + (Finset.univ.image ξ).card + invSet.card + derivSet.card + logJacInvSet.card + E6.card := by
       refine (Finset.card_union_le _ _).trans (Nat.add_le_add_right ?_ _)
       refine (Finset.card_union_le _ _).trans (Nat.add_le_add_right ?_ _)
       refine (Finset.card_union_le _ _).trans (Nat.add_le_add_right ?_ _)
@@ -126,16 +130,16 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
     have hfin : G (G (G g)) ≤ G' g := iterate_le_of_lift hGLePow (by norm_num : 3 ≤ 99) g
     omega
   · intro f hf
-    simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, invSet, derivSet, discInvSet, E6] at hf
+    simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, invSet, derivSet, logJacInvSet, E6] at hf
     rcases hf with ((((hf | ⟨l, rfl⟩) | ⟨p, rfl⟩) | ⟨q, rfl⟩) | ⟨β, rfl⟩) | ⟨p, rfl⟩
     · exact hSizeMono (k := 2) (by norm_num) (hSizeSet.2 f hf)
     · exact hSizeMono (k := 1) (by norm_num) (hXiSize l)
     · exact hSizeMono (k := 2) (by norm_num) (hInv (huSize p.1 p.2))
     · exact hSizeMono (k := 3) (by norm_num) (hDerivSize q.1 q.2)
-    · exact hSizeMono (by norm_num) (hDiscInvSize β)
+    · exact hSizeMono (by norm_num) (hLogJacInvSize β)
     · exact hSizeMono (by norm_num) (hPDerivInvSize p)
-  intro F _ _ z hzSpec hz
-  have hmem : ∀ f, (f ∈ hSizeX ∨ f ∈ Finset.univ.image ξ ∨ f ∈ invSet ∨ f ∈ derivSet ∨ f ∈ discInvSet ∨ f ∈ E6) → f ∈ z.A := by
+  intro F _ _ z hFinrankLe hz
+  have hmem : ∀ f, (f ∈ hSizeX ∨ f ∈ Finset.univ.image ξ ∨ f ∈ invSet ∨ f ∈ derivSet ∨ f ∈ logJacInvSet ∨ f ∈ E6) → f ∈ z.A := by
     intro f hf
     apply hz
     simp only [Finset.mem_union]
@@ -157,7 +161,7 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
   have hInvDerivMem : ∀ p, (aeval (ξ ∘ includeRelationVariables p) (pderiv none (Q p)))⁻¹ ∈ z.A := fun p =>
     hmem _ (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Finset.mem_image_of_mem _ (Finset.mem_univ p)))))))
   have hDerivValNe : ∀ p, z.val (aeval (ξ ∘ includeRelationVariables p) (pderiv none (Q p))) ≠ 0 := fun p =>
-    (val_inv_properties z (aeval_mem_and_val_aeval26 z (ξ ∘ includeRelationVariables p) (fun o => hXiMem _) _).1 (hInvDerivMem p) (by rw [hXiComp]; exact hEval72 p)).1
+    (val_inv_properties z (aeval_mem_and_val_aeval26 z (ξ ∘ includeRelationVariables p) (fun o => hXiMem _) _).1 (hInvDerivMem p) (by rw [hXiComp]; exact hPderivEvalNe p)).1
   have htan := tangent_of_specialised_derivations (fun s => P.basisOfQDerivations s) ξ ρ hρ (fun s t => hDual t s) z hXiMem hShiftMem
     (det_specialised_jacobian_ne_zero ξ Q z hXiMem hDerivValNe)
   have hRhoBound : ∀ p, Bounded2 (G (G (G g))) (ρ p) := fun p =>
@@ -173,7 +177,7 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
       (fun s t => hShiftMem s _)
   have hIValNe : ∀ β, tangentLogMinor (fun l => z.val (ξ l)) (fun s l => z.val (P.basisOfQDerivations s (ξ l))) (I β) ≠ 0 := fun β => by
     rw [(hfr β).2]
-    exact (val_inv_properties z (hfr β).1 (hInvMem β) (hTorus β)).1
+    exact (val_inv_properties z (hfr β).1 (hInvMem β) (hLogJacNe β)).1
   have key := hineq (I ∘ a) (I ∘ b) (fun w => hIValNe (a w)) (fun w => hIValNe (b w))
   have heq : placeLogSum (fun β => z.val (P.logJacobian2 (u β))) (fun β i => z.val (u β i)) a b =
       placeLogSum (tangentLogMinor (fun l => z.val (ξ l)) (fun s l => z.val (P.basisOfQDerivations s (ξ l))))
@@ -191,7 +195,7 @@ theorem pair_place_sum_of_tangent_sum : PairPlaceSumOfTangentSum := by
     (by simp only [P.x_zero, val_one2]) (G (G g)) g (G (G (G g)))
     (fun l => hRSpec F z (fun f hf => hmem f (Or.inl hf)) (ξ l) (Finset.mem_image_of_mem _ (Finset.mem_univ l))) hc
   have hRankLe : finrank ℚ F + G (G (G (G g))) ≤ G' g := by
-    have h1 : finrank ℚ F ≤ G^[4] g := hzSpec.trans (growth_iterate_mono14 hG (Nat.zero_le 4) le_rfl)
+    have h1 : finrank ℚ F ≤ G^[4] g := hFinrankLe.trans (growth_iterate_mono14 hG (Nat.zero_le 4) le_rfl)
     have h2 : G (G (G (G g))) ≤ G^[4] g := le_rfl
     exact (add_le_iterate hG h1 h2).trans (iterate_le_of_lift hGLePow (by norm_num) g)
   have hRankLeReal : (finrank ℚ F : ℝ) + G (G (G (G g))) ≤ G' g := by exact_mod_cast hRankLe

@@ -1,6 +1,8 @@
 /- Reading edition
-Rewrites a log-prime weighted sum over the setup's left independent inputs as a sum over
-primes in a range, weighted by log P and Frobenius class shares.
+Rewrites a log-prime weighted sum over the attached large prime support as a sum over
+primes `P ≤ q₀ ^ 2` with `K₀ < P`, weighted by `log P` and Frobenius class shares.
+Warnings: `windowProfileFamily2` and `bound5` are natural number parameters, not a
+family or a bound, and `Support2` carries a meaningless suffix.
 -/
 
 module

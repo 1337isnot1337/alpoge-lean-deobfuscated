@@ -1,7 +1,8 @@
 /- Reading edition
 Constructs weighted polynomials by adjoining powers of zeroth Witt coordinates and
 combines their evaluation identities with normalization estimates to establish the tensor
-conclusion.
+conclusion. Warning: the shared name `ratio_scalar_descends` is a linear substitution of
+the frame here, with no ratio or descent in the statement.
 -/
 
 import P.ExplicitBounds.W.WeightedRatioDescent

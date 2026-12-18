@@ -84,14 +84,14 @@ theorem exists_aeval_fraction_of_mem_adjoin3 (x : ℕ → ℂ) (z : ℂ) (hz : z
   obtain ⟨r, s, rfl⟩ := (IntermediateField.mem_adjoin_range_iff ℚ x z).mp hz
   by_cases hs : aeval x s = 0
   · exact ⟨0, 1, by simp, by simp [hs]⟩
-  obtain ⟨n, hn, R, hRMatrix⟩ := exists_nat_mul_aeval_eq_int_aeval r
-  obtain ⟨m, hm, S, hSMatrix⟩ := exists_nat_mul_aeval_eq_int_aeval s
+  obtain ⟨n, hn, R, hREq⟩ := exists_nat_mul_aeval_eq_int_aeval r
+  obtain ⟨m, hm, S, hSEq⟩ := exists_nat_mul_aeval_eq_int_aeval s
   have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
   have hm' : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm
   refine ⟨(m : MvPolynomial ℕ ℤ) * R, (n : MvPolynomial ℕ ℤ) * S, ?_, ?_⟩
-  · simp only [map_mul, map_natCast, ← hSMatrix]
+  · simp only [map_mul, map_natCast, ← hSEq]
     exact mul_ne_zero hn' (mul_ne_zero hm' hs)
-  · simp only [map_mul, map_natCast, ← hRMatrix, ← hSMatrix]
+  · simp only [map_mul, map_natCast, ← hREq, ← hSEq]
     field_simp
 
 theorem exists_common_denominator_of_mem_adjoin3 (x : ℕ → ℂ) (l : List ℂ) (hl : ∀ z ∈ l, z ∈ IntermediateField.adjoin ℚ (Set.range x)) :

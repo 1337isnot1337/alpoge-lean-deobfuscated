@@ -1,6 +1,9 @@
 /- Reading edition
 Bounds Frobenius averages and prime power terms, then compares Dedekind zeta growth near
-one to show a Galois character matched by a principal Hecke character is trivial.
+one to show a Galois character matched by a principal Hecke character is trivial. The
+name hReEq4 carries three different real-part facts in this module, so it stays. The
+names IsPrincipalCharacter and norm_sectionMassDefect_le are archive names. The second bounds
+the norm of the subgroup indicator minus its index.
 -/
 
 module

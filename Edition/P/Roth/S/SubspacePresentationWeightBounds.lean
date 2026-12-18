@@ -1,7 +1,5 @@
 /- Reading edition
-Defines numerical parameters, recursive degree bounds, variable weights and height
-dependent estimates for the subspace polynomial presentation with coordinate indexed
-blocks.
+Defines numerical parameters, a recursive accumulated-degree function, stage exponents, and real-valued variable and stage weight functions for the subspace polynomial presentation. The weight functions depend on a real height parameter. No bounding inequality is proved here. Warning: the binder h' is that height parameter, not a hypothesis. Names such as presentationStageWeightBound denote defined quantities, not proved bounds in this module.
 -/
 
 module

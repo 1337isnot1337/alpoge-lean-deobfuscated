@@ -1,6 +1,9 @@
 /- Reading edition
 Controls the weight of a renamed Witt polynomial multiplied by zeroth coordinate powers
-and uses its evaluation formula to derive an adapted rescaling identity.
+and uses its evaluation formula to derive an adapted rescaling identity from leading
+form bounds. The name `ratio_scalar_descends` states a linear substitution, with no
+ratio or descent. The name `coordinateSubmodule` states a weighted homogeneous
+component. The local name `hWitness` states a level zero equality.
 -/
 
 import P.Vojta.C.CombinedFrameCoefficientBounds
@@ -135,7 +138,7 @@ private lemma ev_adapted_rescaling_poly {ι : Type} {r' r : ℕ} {K S : Type} [F
       exact AuxiliaryTheory.CoordinateModels.WittPolynomials.ev_X z _
   · exact aeval_rename _ _ _
 
-private lemma mem_weight_at_most_of_le18 {ι : Type} {K : Type} [Field K] {dep : ι → ℕ} {ω : ι → ℝ} {γ γ' : ℝ}
+private lemma mem_weight_at_most_of_le {ι : Type} {K : Type} [Field K] {dep : ι → ℕ} {ω : ι → ℝ} {γ γ' : ℝ}
     {R : CoordPolynomial K dep} (h : R ∈ weightAtMost p dep K ω γ) (hγ : γ ≤ γ') : R ∈ weightAtMost p dep K ω γ' := by
   rw [mem_weightAtMost_iff] at h ⊢
   exact fun a ha => (h a ha).trans hγ
@@ -228,7 +231,7 @@ theorem adapted_rescaling_of_leading_form_bounds : AdaptedRescalingFromLeadingFo
     (5 * W + D + 3 * ∑ l, (e l).natAbs) θ e ε N I (hLogQ e ε N hCond) hWeightLe
   refine ⟨adaptedRescalingPoly (m := m) ((e₀ : K)⁻¹ ^ (∑ i, slotDegree p I i)) (θ * p ^ m - ∑ a, slotDegree p I (.inl a))
     (fun j => slotDegree p I (.inr j) - l' * p ^ m) R₀, ?_, ?_⟩
-  · refine mem_weight_at_most_of_le18 (adapted_rescaling_poly_mem_weight_at_most _ _ _ R₀ hR₀) ?_
+  · refine mem_weight_at_most_of_le (adapted_rescaling_poly_mem_weight_at_most _ _ _ R₀ hR₀) ?_
     have hab : θ * p ^ m - ∑ a, slotDegree p I (.inl a) + ∑ j, (slotDegree p I (.inr j) - l' * p ^ m) ≤
         2 * θ * p ^ m := by
       have h1 : ∑ j, (slotDegree p I (.inr j) - l' * p ^ m) ≤ ∑ j, slotDegree p I (.inr j) :=
@@ -312,7 +315,7 @@ theorem adapted_rescaling_of_leading_form_bounds : AdaptedRescalingFromLeadingFo
         simp only [apply_ite (algebraMap Ω Ω'), map_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
           Finset.mem_univ, ite_true, sum_mul_div_eq_mul_sum]
         ring
-  have hTermProp : ratio_scalar_descends p m (fun l a => (x' l).coeff 0 * ((y (some l, a)).coeff 0 +
+  have hLinearSubstEq : ratio_scalar_descends p m (fun l a => (x' l).coeff 0 * ((y (some l, a)).coeff 0 +
       e l * (y (none, a)).coeff 0 / u.coeff 0)) (coordinateSubmodule p m w (shift p m x' Q)) =
       ratio_scalar_descends p m M (T.map (algebraMap Ω Ω')) := by
     rw [hcol, hShiftMap, ← coordinateSubmodule_map,
@@ -329,7 +332,7 @@ theorem adapted_rescaling_of_leading_form_bounds : AdaptedRescalingFromLeadingFo
     · simp [M, hcNonzeroAux j i (by rw [Fin.lt_def]; omega)]
   have hMapSpec := triangular_derivative_sum hSpec (T.map (algebraMap Ω Ω')) I M
     (fun I' h => hIMax I' (MvPolynomial.support_map_subset _ _ h)) hM
-  rw [hTermProp, hMapSpec, MvPolynomial.coeff_map] at hR
+  rw [hLinearSubstEq, hMapSpec, MvPolynomial.coeff_map] at hR
   have hBetaCoeffPow := congrArg (fun z : WittVector p Ω' => z.coeff 0 ^ p ^ m) hβ
   simp only [← WittVector.constantCoeff_apply, map_mul, map_pow, map_prod] at hBetaCoeffPow
   rw [ev_adaptedCoeff, ev_adapted_rescaling_poly]

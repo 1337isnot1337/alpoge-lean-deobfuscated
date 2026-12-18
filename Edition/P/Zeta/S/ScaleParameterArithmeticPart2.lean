@@ -1,7 +1,13 @@
 /- Reading edition
-Collects explicit arithmetic inequalities between scale parameters, error sizes and
-tolerances, and shows that reducing a filtration commutes with nonnegative scalar
-multiplication.
+Proves explicit scale inequalities and one commutation fact. A product bound
+with a logarithmic factor is at most `Λ` under the stated size hypotheses and
+`(G / e) ^ 20 ≤ Λ`. For `100 ≤ T`, the stated square root bound is at most
+`(T ^ 9)⁻¹`, a scaled tolerance is at most `(T ^ 40)⁻¹`, and an error sum is at
+most `T ^ (-((1 / 3 : ℝ) ^ 2))`. The value restriction `A.restrictValue P`
+commutes with multiplication by a nonnegative real scalar.
+Names left unchanged: `reduceFiltration_smul` states commutation for
+`restrictValue`, with no filtration reduction in the statement, and `hBounds2`
+binds two different bounds in two proofs.
 -/
 
 module
@@ -88,11 +94,11 @@ theorem parameter_product_le_scale {N m G e Λ : ℝ} (hN1 : 1 ≤ N) (hN : N �
     _ ≤ Λ * e ^ 3 := mul_le_mul_of_nonneg_right hΛ (by positivity)
 
 theorem hk_bound_le_inv_pow_nine {T : ℝ} (hT : 100 ≤ T) : hKBound6 (2 * (T ^ 40)⁻¹) T ≤ (T ^ 9)⁻¹ := by
-  have hTPos4 : 0 < T := by linarith
+  have hTPos : 0 < T := by linarith
   set u : ℝ := T⁻¹ with hu
   have hu0 : 0 < u := by positivity
   have hu1 : u ≤ 1 / 100 := by rw [hu, one_div]; exact inv_anti₀ (by norm_num) hT
-  have huMulT : u * T = 1 := inv_mul_cancel₀ hTPos4.ne'
+  have huMulT : u * T = 1 := inv_mul_cancel₀ hTPos.ne'
   have hInvPowForty : (T ^ 40)⁻¹ = u ^ 40 := by rw [hu, inv_pow]
   have hInvPowNine : (T ^ 9)⁻¹ = u ^ 9 := by rw [hu, inv_pow]
   rw [hInvPowForty, hInvPowNine]
@@ -141,11 +147,11 @@ theorem reduceFiltration_smul (A : ArithmeticModel) (P : Nat.Primes) (c : ℝ≥
 
 theorem scaled_tolerance_le {T e τ m : ℝ} (hT : 100 ≤ T) (he0 : 0 ≤ e) (he : e ≤ (T ^ 20)⁻¹) (hTauNonneg : 0 ≤ τ)
     (hτ : τ ≤ (e / T) ^ 4) (hm : m ≤ T) : (m + 4) * τ ≤ (T ^ 40)⁻¹ := by
-  have hTPos4 : 0 < T := by linarith
+  have hTPos : 0 < T := by linarith
   set u : ℝ := T⁻¹ with hu
   have hu0 : 0 < u := by positivity
   have hu1 : u ≤ 1 / 100 := by rw [hu, one_div]; exact inv_anti₀ (by norm_num) hT
-  have huMulT : u * T = 1 := inv_mul_cancel₀ hTPos4.ne'
+  have huMulT : u * T = 1 := inv_mul_cancel₀ hTPos.ne'
   have hInvPowTwenty : (T ^ 20)⁻¹ = u ^ 20 := by rw [hu, inv_pow]
   have hInvPowForty : (T ^ 40)⁻¹ = u ^ 40 := by rw [hu, inv_pow]
   rw [hInvPowTwenty] at he
@@ -157,7 +163,7 @@ theorem scaled_tolerance_le {T e τ m : ℝ} (hT : 100 ≤ T) (he0 : 0 ≤ e) (h
     exact mul_le_mul_of_nonneg_right he hu0.le
   have hτ' : τ ≤ u ^ 84 := by
     refine hτ.trans ?_
-    have := pow_le_pow_left₀ (div_nonneg he0 hTPos4.le) hEDivTLe 4
+    have := pow_le_pow_left₀ (div_nonneg he0 hTPos.le) hEDivTLe 4
     calc (e / T) ^ 4 ≤ (u ^ 21) ^ 4 := this
       _ = u ^ 84 := by ring
   have hMLe : m + 4 ≤ 2 * T := by linarith
@@ -176,13 +182,13 @@ theorem scaled_tolerance_le {T e τ m : ℝ} (hT : 100 ≤ T) (he0 : 0 ≤ e) (h
   linarith
 
 theorem error_sum_le_rpow {T e N m k : ℝ} (hT : 100 ≤ T) (he0 : 0 ≤ e) (he : e ≤ (T ^ 20)⁻¹)
-    (hN : N ≤ 2 * T ^ 2) (hm0 : 0 ≤ m) (hm : m ≤ T) (hKNonneg16 : 0 ≤ k) (hk : k ≤ (T ^ 9)⁻¹) :
+    (hN : N ≤ 2 * T ^ 2) (hm0 : 0 ≤ m) (hm : m ≤ T) (hKNonneg : 0 ≤ k) (hk : k ≤ (T ^ 9)⁻¹) :
     20 * (N + 1) * (m * e) + e + N * (m * (e + 4 * k)) ≤ T ^ (-((1 / 3 : ℝ) ^ 2)) := by
-  have hTPos4 : 0 < T := by linarith
+  have hTPos : 0 < T := by linarith
   set u : ℝ := T⁻¹ with hu
   have hu0 : 0 < u := by positivity
   have hu1 : u ≤ 1 / 100 := by rw [hu, one_div]; exact inv_anti₀ (by norm_num) hT
-  have huMulT : u * T = 1 := inv_mul_cancel₀ hTPos4.ne'
+  have huMulT : u * T = 1 := inv_mul_cancel₀ hTPos.ne'
   have hInvPowTwenty : (T ^ 20)⁻¹ = u ^ 20 := by rw [hu, inv_pow]
   have hInvPowNine : (T ^ 9)⁻¹ = u ^ 9 := by rw [hu, inv_pow]
   rw [hInvPowTwenty] at he

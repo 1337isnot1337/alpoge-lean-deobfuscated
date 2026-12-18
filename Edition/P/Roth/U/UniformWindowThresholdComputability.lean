@@ -1,6 +1,9 @@
 /- Reading edition
-Defines uniform supremum bounds over bounded dimension and degree ranges and proves their
-computability from computable arithmetic, determinant, box, and auxiliary helper bounds.
+Defines uniform window and threshold bounds as suprema over bounded dimension and
+degree ranges. The threshold bound also takes a maximum with N k H and adds 1. Their
+computability is proved assuming B is computable, and N as well for the threshold,
+using computable arithmetic and auxiliary helper bounds. Warning: hBound137 names
+inner supremum computability in both theorems, with different summand functions.
 -/
 
 import P.Roth.N.NegativeValueInBoundedWindow
@@ -49,7 +52,7 @@ private theorem computable_nat_pow2 {f g : α → ℕ} (hf : Computable f) (hg :
     Computable fun a => f a ^ g a :=
   primrec_nat_pow.to_comp.comp hf hg
 
-private theorem computable_nat_factorial5 {f : α → ℕ} (hf : Computable f) :
+private theorem computable_nat_factorial {f : α → ℕ} (hf : Computable f) :
     Computable fun a => (f a).factorial :=
   primrec_nat_factorial.to_comp.comp hf
 
@@ -85,7 +88,7 @@ private theorem computable_partition_bound {n b : α → ℕ} (hn : Computable n
     (hb : Computable b) :
     Computable fun a => factorialPowBound (n a) (b a) := by
   unfold factorialPowBound
-  exact computable_nat_mul2 (computable_nat_factorial5 hn) (computable_nat_pow2 (computable_nat_add2 hb (.const 1)) hn)
+  exact computable_nat_mul2 (computable_nat_factorial hn) (computable_nat_pow2 (computable_nat_add2 hb (.const 1)) hn)
 
 private theorem computable_step_scale_bound {n k : α → ℕ} (hn : Computable n) (hk : Computable k) :
     Computable fun a => gridScale2 (n a) (k a) := by
@@ -129,7 +132,7 @@ private theorem computable_box_bound {s m D h : α → ℕ} (hs : Computable s) 
 private theorem computable_det_aux {N T h : α → ℕ} (hN : Computable N) (hT : Computable T)
     (hh : Computable h) : Computable fun a => determinantHeightBound (N a) (T a) (h a) := by
   unfold determinantHeightBound
-  exact computable_nat_mul2 (computable_nat_mul2 (computable_nat_factorial5 hN)
+  exact computable_nat_mul2 (computable_nat_mul2 (computable_nat_factorial hN)
     (computable_nat_pow2 (computable_nat_add2 hT (.const 2)) hN))
     (computable_nat_add2 (computable_nat_mul2 hN hh) (.const 1))
 
@@ -195,7 +198,7 @@ theorem computable_uniform_window_bound {B : ℕ → ℕ → ℕ} (hB : Computab
       fun d => negativeWindowLength p.2 d (2 * B p.1.1 p.1.2) :=
     computable_finset_range_sup (N := fun p : (ℕ × ℕ) × ℕ => p.1.1.factorial + 1)
       (F := fun p d => negativeWindowLength p.2 d (2 * B p.1.1 p.1.2))
-      (computable_nat_add2 (computable_nat_factorial5 (Computable.fst.comp .fst)) (.const 1))
+      (computable_nat_add2 (computable_nat_factorial (Computable.fst.comp .fst)) (.const 1))
       (computable_window_bound (Computable.snd.comp .fst) .snd hh)
   exact computable_finset_range_sup (N := fun p : ℕ × ℕ => p.1 + 1)
     (F := fun p n => (Finset.range (p.1.factorial + 1)).sup fun d =>
@@ -221,7 +224,7 @@ theorem computable_uniform_threshold_bound {B N : ℕ → ℕ → ℕ} (hB : Com
     computable_finset_range_sup (N := fun p : (ℕ × ℕ) × ℕ => p.1.1.factorial + 1)
       (F := fun p d => negativeDepthDenominator p.2 d (2 * B p.1.1 p.1.2) * p.1.1 * p.1.1 *
         3 ^ (d * (2 * B p.1.1 p.1.2)))
-      (computable_nat_add2 (computable_nat_factorial5 (Computable.fst.comp .fst)) (.const 1)) hComp
+      (computable_nat_add2 (computable_nat_factorial (Computable.fst.comp .fst)) (.const 1)) hComp
   have hout : Computable fun p : ℕ × ℕ => (Finset.range (p.1 + 1)).sup fun n =>
       (Finset.range (p.1.factorial + 1)).sup fun d =>
         negativeDepthDenominator n d (2 * B p.1 p.2) * p.1 * p.1 * 3 ^ (d * (2 * B p.1 p.2)) :=

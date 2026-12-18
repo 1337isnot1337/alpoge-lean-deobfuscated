@@ -190,10 +190,10 @@ def shiftedApproximationClaim : Prop :=
 
 theorem shifted_approximation_holds : shiftedApproximationClaim := by
   refine ⟨0, 1, ?_⟩
-  intro w sc h η Θ m k₀ k₁ lo U zc σ _ _ Q Q₂ q₂ _ _ _ g ξ δ δ' S Λ e hData hSup hg _ hqLeQ hlo hLU hUT _ _ hBound hP
+  intro w sc h η Θ m k₀ k₁ lo U zc σ _ _ Q Q₂ q₂ _ _ _ g ξ δ δ' S Λ e hScaleBounds hSup hg _ hqLeQ hlo hLU hUT _ _ hLeStack hP
     hM ζ hζ
-  have hT := hData.prime_power_scale_of_bounds
-  have hσ := hData.hMLePow
+  have hT := hScaleBounds.prime_power_scale_of_bounds
+  have hσ := hScaleBounds.hMLePow
   have hOneLeT5 : (1 : ℝ) ≤ sc.T := le_trans (one_le_pow₀ (by norm_num)) hT.1
   have hTPos4 : (0 : ℝ) < sc.T := lt_of_lt_of_le one_pos hOneLeT5
   have hOneLeTPowTen : (1 : ℝ) ≤ sc.T ^ 10 := one_le_pow₀ hOneLeT5
@@ -210,9 +210,9 @@ theorem shifted_approximation_holds : shiftedApproximationClaim := by
   have hf : isBalancedMap (fun V : (WeightedStepFiberCompatibility.Box fun _ : σ => q₂) × (WeightedStepFiberCompatibility.Box fun _ : σ => Q₂) =>
       (liftAdd V.2 V.1 : WeightedStepFiberCompatibility.Box fun _ : σ => Q₂)) := ShiftedApproximation.isBalanced_addTransform
   have h1 := ShiftedApproximation.le_of_Y_eq (y' := R)
-    (le_add_right2 (le_comap_right (hBound J) hf)
+    (le_add_right2 (le_comap_right (hLeStack J) hf)
       (TransferCertificate.comap2 Prod.snd TransferCertificate.snd_isBalanced (StructuralData.scaledPartitionFamily 1 : StructuralData w (WeightedStepFiberCompatibility.Box fun _ : σ => Q₂)))) rfl
-  have hBoxFamily : ∀ Z : SampleDomain → WeightedStepFiberCompatibility.Box (fun _ : σ => Q₂),
+  have hPartitionNeg : ∀ Z : SampleDomain → WeightedStepFiberCompatibility.Box (fun _ : σ => Q₂),
       partitionValue w.A.toEquivariantModel (fun o => (Equiv.neg (WeightedStepFiberCompatibility.Box fun _ : σ => Q₂)) (Z o)) = partitionValue w.A.toEquivariantModel Z := by
     intro Z
     refine partitionElement_eq_of_refines (fun o o' hEquivAux3 => ?_) (fun o o' hEquivAux3 => ?_)
@@ -223,7 +223,7 @@ theorem shifted_approximation_holds : shiftedApproximationClaim := by
       (TransferCertificate.snd_isBalanced (Φ := WeightedStepFiberCompatibility.Box fun _ : σ => q₂)))
       (TransferCertificate.comap2 _ hf (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData))) (by
         funext V
-        simp only [R, TransferCertificate.add, StructuralData.addFamily, TransferCertificate.comap2, StructuralData.comap2, StructuralData.scaledPartitionFamily, swapLiftModulusFamily, hBoxFamily]
+        simp only [R, TransferCertificate.add, StructuralData.addFamily, TransferCertificate.comap2, StructuralData.comap2, StructuralData.scaledPartitionFamily, swapLiftModulusFamily, hPartitionNeg]
         exact MetricCone.box_comm _ _)
   let back : (WeightedStepFiberCompatibility.Box fun _ : σ => Q) → (WeightedStepFiberCompatibility.Box fun _ : σ => q₂) × (WeightedStepFiberCompatibility.Box fun _ : σ => Q₂) →
       WeightedStepFiberCompatibility.Box fun _ : σ => Q := fun a V α => a α - (((V.2 α).val : ℕ) : ZMod Q)
@@ -233,7 +233,7 @@ theorem shifted_approximation_holds : shiftedApproximationClaim := by
   have h3 := le_comp h1 h2'
   set badLocus : Finset ((σ → ZMod q₂) × (σ → ZMod Q₂)) :=
     Finset.univ.filter fun V => ∃ α, Q₂ ≤ (V.2 α).val + (V.1 α).val with hBadCard
-  have hBoxEstimate := ShiftedApproximation.card_action_mismatch_le (Γ := WeightedStepFiberCompatibility.Box fun _ : σ => Q)
+  have hMismatchCard := ShiftedApproximation.card_action_mismatch_le (Γ := WeightedStepFiberCompatibility.Box fun _ : σ => Q)
     (fun a V => back (liftAdd a (liftAdd V.2 V.1)) V) (fun a V => liftAdd a V.1) badLocus
     (fun a V hV => by
       simp only [hBadCard, Finset.mem_filter, Finset.mem_univ, true_and, not_exists, not_le] at hV
@@ -246,7 +246,7 @@ theorem shifted_approximation_holds : shiftedApproximationClaim := by
   have hτ1 : (Fintype.card σ : ℝ) * sc.T ^ (-10 : ℝ) ≤ 1 := by
     rw [hRpowNegTen, ← div_eq_mul_inv, div_le_one (by positivity)]
     exact hM'
-  have hSigmaEstimate := ShiftedApproximation.card_wraparound_le_abs (σ := σ) hqTwoLeQTwo
+  have hWraparoundCard := ShiftedApproximation.card_wraparound_le_abs (σ := σ) hqTwoLeQTwo
   have hQTwoPos : (0 : ℝ) < Q₂ := by exact_mod_cast NeZero.pos Q₂
   have hqTwoLeScaledQTwo : (q₂ : ℝ) ≤ sc.T ^ (-10 : ℝ) * Q₂ := by
     rw [hRpowNegTen, inv_mul_eq_div, le_div_iff₀ (by positivity)]
@@ -254,7 +254,7 @@ theorem shifted_approximation_holds : shiftedApproximationClaim := by
   have hCardSubsetLe : (badLocus.card : ℝ) ≤
       Fintype.card σ * sc.T ^ (-10 : ℝ) * Fintype.card ((σ → ZMod q₂) × (σ → ZMod Q₂)) := by
     have hw : (badLocus.card : ℝ) * Q₂ ≤ Fintype.card σ * q₂ * Fintype.card ((σ → ZMod q₂) × (σ → ZMod Q₂)) := by
-      exact_mod_cast hSigmaEstimate
+      exact_mod_cast hWraparoundCard
     refine le_of_mul_le_mul_right (hw.trans ?_) hQTwoPos
     calc (Fintype.card σ : ℝ) * q₂ * Fintype.card ((σ → ZMod q₂) × (σ → ZMod Q₂))
         ≤ Fintype.card σ * (sc.T ^ (-10 : ℝ) * Q₂) * Fintype.card ((σ → ZMod q₂) × (σ → ZMod Q₂)) := by
@@ -266,7 +266,7 @@ theorem shifted_approximation_holds : shiftedApproximationClaim := by
     (fun V => ⟨fun a b hab => funext fun α => by simpa [liftAdd] using congrFun hab α,
       fun b => ⟨fun α => b α - (((V.1 α).val : ℕ) : ZMod Q), funext fun α => by simp [liftAdd]⟩⟩)
     (by positivity) hτ1 (by
-      refine le_trans (Nat.cast_le.2 hBoxEstimate) ?_
+      refine le_trans (Nat.cast_le.2 hMismatchCard) ?_
       rw [Nat.cast_mul]
       calc (Fintype.card (WeightedStepFiberCompatibility.Box fun _ : σ => Q) : ℝ) * badLocus.card
           ≤ Fintype.card (WeightedStepFiberCompatibility.Box fun _ : σ => Q) *
@@ -274,9 +274,9 @@ theorem shifted_approximation_holds : shiftedApproximationClaim := by
             gcongr
         _ = _ := by ring) hM
   have h5 := le_push_right (actPair := liftAdd) (fun a p => rfl) h4
-  have hApproxEstimate := le_of_close_right h5 (PrimePowerApproximation.restrict_stack_approx (qs := fun _ : σ => q₂) (Qs := fun _ : σ => Q₂)
+  have hLeApprox := le_of_close_right h5 (PrimePowerApproximation.restrict_stack_approx (qs := fun _ : σ => q₂) (Qs := fun _ : σ => Q₂)
     (as := fun α => (g α).toBoundedStep h η) (fun _ => hqLeQ) (fun _ => hLogQTwoLeTPow) hT hσ J hζ)
-  refine le_mono_error2 hApproxEstimate ?_
+  refine le_mono_error2 hLeApprox ?_
   have hScaledTBound := mul_le_mul_of_nonneg_right (ShiftedApproximation.two_mul_digitSum_one_le_five hT)
     (Real.sqrt_nonneg (Fintype.card σ : ℝ))
   linarith

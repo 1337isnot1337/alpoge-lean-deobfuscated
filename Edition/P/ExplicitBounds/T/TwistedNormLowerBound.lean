@@ -1,6 +1,8 @@
 /- Reading edition
-Establishes monotonicity of successive minima and combines determinant and algebraic
-integer estimates to bound the twisted norm of nonzero integral vectors from below.
+Establishes monotonicity of successive minima and combines determinant and algebraic integer
+estimates to bound the twisted norm of nonzero integral vectors from below. It also proves
+that compound matrices of nonsingular matrices are nonsingular. Warning: `quarterMin` is a
+per-column bound function. No quarter and no minimum occur in its definition.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements
@@ -53,11 +55,11 @@ theorem house_det_le_factorial_mul_pow {m : ℕ} (M : Matrix (Fin m) (Fin m) K) 
   rw [NumberField.place_apply] at h
   simpa [Fintype.card_fin, nsmul_eq_mul] using h
 
-theorem inv_house_bound_pow_le_place {δ : K} (hδ : IsIntegral ℤ δ) (hDeltaNeZero5 : δ ≠ 0) {H : ℝ} (hOneLeH : 1 ≤ H)
+theorem inv_house_bound_pow_le_place {δ : K} (hδ : IsIntegral ℤ δ) (hDeltaNeZero : δ ≠ 0) {H : ℝ} (hOneLeH : 1 ≤ H)
     (hH : house δ ≤ H) (w : InfinitePlace K) : (H ^ Module.finrank ℚ K)⁻¹ ≤ w δ := by
   classical
   let α : 𝓞 K := ⟨δ, hδ⟩
-  have hα : α ≠ 0 := fun h => hDeltaNeZero5 (congrArg (fun y : 𝓞 K => (y : K)) h)
+  have hα : α ≠ 0 := fun h => hDeltaNeZero (congrArg (fun y : 𝓞 K => (y : K)) h)
   have hN : (1 : ℝ) ≤ ∏ w' : InfinitePlace K, w' δ ^ w'.mult := by
     have h1 : (1 : ℝ) ≤ |Algebra.norm ℚ ((α : 𝓞 K) : K)| := by
       rw [← Algebra.coe_norm_int, ← Int.cast_one, ← Int.cast_abs, Rat.cast_intCast, Int.cast_le]
@@ -101,15 +103,15 @@ theorem det_ne_zero_of_independent_rows {M : Matrix (Fin n) (Fin n) K} (h : Line
   ((Matrix.isUnit_iff_isUnit_det M).mp (Matrix.linearIndependent_rows_iff_isUnit.mp h)).ne_zero
 
 theorem twisted_norm_lower_bound_of_integral (hDeterminantBound : ArchimedeanDetBound) {R : ℕ} {L : Fin R → Fin n → K} {h₁ : ℝ}
-    (hL : HasIntegralHouseBound L h₁) (hh₁ : 0 ≤ h₁) (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n
+    (hL : HasIntegralHouseBound L h₁) (hh₁ : 0 ≤ h₁) (T : Finset (FinitePlace K)) (infiniteMatrixIndex : InfinitePlace K → Fin n
         → Fin R)
-    (hSmulFixed5 : FinitePlace K → Fin n → Fin R) (hInfiniteRowsIndependent : ∀ w, LinearIndependent K fun i => L (matrixIndex2 w i))
+    (finiteMatrixIndex : FinitePlace K → Fin n → Fin R) (hInfiniteRowsIndependent : ∀ w, LinearIndependent K fun i => L (infiniteMatrixIndex w i))
     (b : InfinitePlace K → Fin n → ℝ) (β : ℝ) (hb : ∀ w i, b w i ≤ β) (z : Fin n → K)
     (hz : ∀ j, IsIntegral ℤ (z j)) (hzNeZero : z ≠ 0) :
     Real.exp (-β) * (((n.factorial : ℝ) * Real.exp (n * h₁)) ^ (Module.finrank ℚ K + 1))⁻¹ ≤
-      weightedInfiniteNorm (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) b z := by
+      weightedInfiniteNorm (LocalFormMatrices.ofLinearForms L T infiniteMatrixIndex finiteMatrixIndex) b z := by
   classical
-  set A := LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5
+  set A := LocalFormMatrices.ofLinearForms L T infiniteMatrixIndex finiteMatrixIndex
   set m := weightedInfiniteNorm A b z
   set H : ℝ := (n.factorial : ℝ) * Real.exp (n * h₁)
   have hOneLeExp : 1 ≤ Real.exp h₁ := Real.one_le_exp hh₁
@@ -153,22 +155,22 @@ theorem twisted_norm_lower_bound_of_integral (hDeterminantBound : ArchimedeanDet
       one_mulVec, Pi.smul_apply, smul_eq_mul]
   set C := max (Real.exp h₁) (Real.exp β * m)
   set quarterMin : Fin n → ℝ := fun c => if c = j then Real.exp β * m else Real.exp h₁
-  have hQuarterNonneg : ∀ c, 0 ≤ quarterMin c := fun c => by
+  have hColumnBoundNonneg : ∀ c, 0 ≤ quarterMin c := fun c => by
     simp only [quarterMin]
     split_ifs <;> positivity
-  have hQuarterLe : ∀ c, quarterMin c ≤ C := fun c => by
+  have hColumnBoundLe : ∀ c, quarterMin c ≤ C := fun c => by
     simp only [quarterMin]
     split_ifs
     · exact le_max_right _ _
     · exact le_max_left _ _
   have hD := hDeterminantBound K w.1 n (M.updateCol j (M *ᵥ z)) (fun _ => 1) (fun _ => C) quarterMin 1 zero_le_one
-    (fun _ => zero_le_one) (fun _ => le_trans (hQuarterNonneg j) (hQuarterLe j)) hQuarterNonneg (fun r c => by
-      rw [one_mul, one_mul, min_eq_right (hQuarterLe c), updateCol_apply]
+    (fun _ => zero_le_one) (fun _ => le_trans (hColumnBoundNonneg j) (hColumnBoundLe j)) hColumnBoundNonneg (fun r c => by
+      rw [one_mul, one_mul, min_eq_right (hColumnBoundLe c), updateCol_apply]
       simp only [quarterMin]
       split_ifs with hc
       · exact hRowBound r
       · exact (hLeHouse _).trans (hEntryBound r c))
-  have hProdQuarter : ∏ c, quarterMin c ≤ Real.exp β * m * Real.exp h₁ ^ n := by
+  have hProdColumnBound : ∏ c, quarterMin c ≤ Real.exp β * m * Real.exp h₁ ^ n := by
     rw [Fintype.prod_eq_mul_prod_compl j quarterMin]
     have : ∏ c ∈ ({j}ᶜ : Finset (Fin n)), quarterMin c ≤ Real.exp h₁ ^ n := by
       calc ∏ c ∈ ({j}ᶜ : Finset (Fin n)), quarterMin c
@@ -188,7 +190,7 @@ theorem twisted_norm_lower_bound_of_integral (hDeterminantBound : ArchimedeanDet
             min (∏ _i : Fin n, C) (∏ c, quarterMin c) := hD
       _ ≤ (n.factorial : ℝ) * (Real.exp β * m * Real.exp h₁ ^ n) := by
           simp only [one_pow, mul_one, Finset.prod_const_one]
-          exact mul_le_mul_of_nonneg_left ((min_le_right _ _).trans hProdQuarter) (by positivity)
+          exact mul_le_mul_of_nonneg_left ((min_le_right _ _).trans hProdColumnBound) (by positivity)
       _ = H * Real.exp β * m := by
           simp only [H, Real.exp_nat_mul]
           ring

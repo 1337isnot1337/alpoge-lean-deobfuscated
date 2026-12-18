@@ -175,16 +175,16 @@ theorem data_map_changeVar {a N : ℕ} {G : (BinaryPolynomial K)[X]} {α β : K}
     have hDvdDeriv : e.symm h ∣ normInAdjoinRoot G (derivative G) := by
       have := map_dvd e.symm h1
       rwa [← changeVarEquiv_apply hm j, AlgEquiv.symm_apply_apply] at this
-    have hDvdAux : e.symm h ∣ normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) := by
+    have hDvdDirectional : e.symm h ∣ normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) := by
       have := map_dvd e.symm h2
       rwa [RingHom.coe_coe, ← changeVarEquiv_apply hm j, AlgEquiv.symm_apply_apply] at this
     have hDegLe : h.totalDegree ≤ (e.symm h).totalDegree := by
       simpa [e, ← changeVarEquiv_apply hm j] using totalDegree_changeVar_le m j (e.symm h)
-    have := hD.R _ hDvdDeriv hDvdAux
+    have := hD.R _ hDvdDeriv hDvdDirectional
     omega
 
 theorem eval_map_changeVar {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) (m j s t : K)
-    (hDenomNe2 : 1 + j * t ≠ 0) :
+    (hDenomNe : 1 + j * t ≠ 0) :
     (G.map (linearChangeVar m j : BinaryPolynomial K →+* BinaryPolynomial K)).eval₂ (MvPolynomial.eval ![1, t / (1 + j * t)])
         ((m / (1 + j * t)) ^ a * s) =
       (m / (1 + j * t)) ^ (a * N) * G.eval₂ (MvPolynomial.eval ![1, t]) s := by

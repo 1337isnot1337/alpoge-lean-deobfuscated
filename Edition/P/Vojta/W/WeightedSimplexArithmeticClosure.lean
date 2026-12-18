@@ -1,7 +1,12 @@
 /- Reading edition
-Bounds the coefficient ℓ¹ norm under addition, negation and simple monomials, then shows
-weighted simplex membership survives sums, differences, products and small quadratic
-evaluations with a single cut-weight loss.
+Computes or bounds the coefficient ℓ¹ norm under addition, negation,
+variables, products of variables and sums of variables; gives Small2 bounds
+from degree and coefficient-norm bounds and their monotonicity in the bound;
+transfers Admissible4 in locally_realizable_of_level_increase2 only when
+L ≤ L' and L' + endpointCutWeight a k' ≤ L + endpointCutWeight a k; and
+shows weighted simplex membership survives sums, differences, products and
+small quadratic evaluations with a single cut-weight loss. Here X is a
+natural-number parameter, not the polynomial variable MvPolynomial.X.
 -/
 
 module
@@ -63,9 +68,9 @@ theorem coeff_l1_norm_sum_x_le_card {ι : Type} [Fintype ι] : coeffNatAbsSum5 (
 theorem le_size4 (L : ℕ) : L ≤ size L :=
   (Nat.lt_two_pow_self).le.trans (Nat.pow_le_pow_right (by norm_num) (Nat.lt_two_pow_self).le)
 
-theorem poly_bound_of_degree_and_coeff_l1_norm_le {σ : Type} {X b : ℕ} {P : MvPolynomial σ ℤ} (hX : 2 ≤ X) (hIndexWeightEq : P.totalDegree ≤ b)
+theorem poly_bound_of_degree_and_coeff_l1_norm_le {σ : Type} {X b : ℕ} {P : MvPolynomial σ ℤ} (hX : 2 ≤ X) (hTotalDegreeLe : P.totalDegree ≤ b)
     (hnorm : coeffNatAbsSum5 P ≤ b) : Small2 X b P :=
-  ⟨hIndexWeightEq, hnorm.trans ((Nat.lt_two_pow_self).le.trans (Nat.pow_le_pow_left hX b))⟩
+  ⟨hTotalDegreeLe, hnorm.trans ((Nat.lt_two_pow_self).le.trans (Nat.pow_le_pow_left hX b))⟩
 
 theorem poly_bound_mono {σ : Type} {X b b' : ℕ} {P : MvPolynomial σ ℤ} (hX : 1 ≤ X) (h : b ≤ b') (hP : Small2 X b P) :
     Small2 X b' P :=
@@ -90,11 +95,11 @@ theorem weighted_simplex_sum (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hAL
   simpa [map_sum, MvPolynomial.aeval_X] using h
 
 theorem weighted_aeval_quadratic (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hALe17 : a ≤ L) (hX : 2 ≤ X) (ha : 1 ≤ a)
-    (P : MvPolynomial (Fin 2) ℤ) (hIndexWeightEq : P.totalDegree ≤ 2) (hnorm : coeffNatAbsSum5 P ≤ 2) {x y : 𝒢.K} (hx : 𝒢.weightedSimplex X L x)
+    (P : MvPolynomial (Fin 2) ℤ) (hTotalDegreeLe : P.totalDegree ≤ 2) (hnorm : coeffNatAbsSum5 P ≤ 2) {x y : 𝒢.K} (hx : 𝒢.weightedSimplex X L x)
     (hy : 𝒢.weightedSimplex X L y) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (aeval ![x, y] P) :=
   (hR F 𝒢 a X L).2.2.2.1 (Fin 2) ![x, y] P hs hALe17 hX
     (by simpa using Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) ha) (fun l => by fin_cases l <;> assumption)
-    (poly_bound_of_degree_and_coeff_l1_norm_le hX (hIndexWeightEq.trans (two_le_size5 L)) (hnorm.trans (two_le_size5 L)))
+    (poly_bound_of_degree_and_coeff_l1_norm_le hX (hTotalDegreeLe.trans (two_le_size5 L)) (hnorm.trans (two_le_size5 L)))
 
 theorem weighted_simplex_sub (hR : GermBasicProperties) (hs : 𝒢.s ≤ a) (hALe17 : a ≤ L) (hX : 2 ≤ X) (ha : 1 ≤ a) {x y : 𝒢.K}
     (hx : 𝒢.weightedSimplex X L x) (hy : 𝒢.weightedSimplex X L y) : 𝒢.weightedSimplex X (L + endpointCutWeight a 1) (x - y) := by

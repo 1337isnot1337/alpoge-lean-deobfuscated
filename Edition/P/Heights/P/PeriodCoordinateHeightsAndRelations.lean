@@ -1,7 +1,12 @@
 /- Reading edition
 Converts normalized coordinate height bounds into logarithmic height bounds over number
-fields and combines these estimates with geometric and arithmetic hypotheses to establish
-the relation condition.
+fields, and combines the supplied geometric and arithmetic inputs to bound the generators
+of the kernel of the canonical height seminorm.
+Warning: `bound_of_combined_polynomial_families` is the logarithmic height bound. It does
+not combine polynomial families. `mono` is monotonicity of the height bound in its bound.
+Several input names name other results instead of their types. For example
+`cast_val_of_dvd` has the period representation type and `periodPoints2` has the main
+statement type.
 -/
 
 import P.Heights.P.PeriodRepresentationsAndHeightTransfer
@@ -17,7 +22,7 @@ open ArithmeticCore.AbelianHeights2 (AbelianVariety2 ImportedTopFormModel)
 
 theorem bound_of_combined_polynomial_families (he : CanonicalHeights2.HeightNormalization) (hk : CanonicalHeights2.ProjectiveHeightLaws) : ForAllThetaData fun {g} _ W ε θ => ∀ (R : ℕ) (H : ℝ), HasUniformTupleHeightBound (Torsion5.levelThetaCoord 4 ε θ) H → ∀ (L : Type) [Field L] [NumberField L]
     (i : L →+* ℂ) (y : Transcendence.K.LayeredIndex (Fin g) R → L), PeriodLatticeRealization.LatticeDescription i y (PeriodLatticeRealization.thetaNullValue R W) → Height.logHeight y ≤ finrank ℚ L * H := by
-  intro g e W c ε θ hFinMod R H hFieldHyp L _ _ i y hy
+  intro g e W c ε θ hFinMod R H hHeightBound L _ _ i y hy
   obtain ⟨κ, hKappa, hy⟩ := hy
   obtain ⟨j, hj⟩ := AlgebraicComplexLifts.exists_lift_number_field_embedding e i
   have hValueEq : ∀ b : Transcendence.K.LayeredIndex (Fin g) R, Transcendence.K.point2 b = Torsion5.withTensor (Torsion5.hpq2 b) := fun b =>
@@ -35,7 +40,7 @@ theorem bound_of_combined_polynomial_families (he : CanonicalHeights2.HeightNorm
   have hz : CanonicalHeights2.ht (fun b : Transcendence.K.LayeredIndex (Fin g) R => θ (Torsion5.hpq2 b)) ≤ H :=
     ((hk (Fin n × Transcendence.K.LayeredIndex (Fin g) 4) _ (fun p => Torsion5.levelThetaCoord 4 ε θ ((1 / 4 : ℚ) • Torsion5.hpq2 (σ.symm p.1)) p.2) fun b => θ (Torsion5.hpq2 b)).2.2.2.2.2.1
       fun b => .inr ⟨(σ b, 0), 1, isOfFinOrder_iff_pow_eq_one.2 ⟨1, one_pos, one_pow 1⟩,
-        (one_mul _).symm.trans ((val b).symm.trans (one_mul _).symm)⟩).trans (hFieldHyp n fun k => (1 / 4 : ℚ) • Torsion5.hpq2 (σ.symm k))
+        (one_mul _).symm.trans ((val b).symm.trans (one_mul _).symm)⟩).trans (hHeightBound n fun k => (1 / 4 : ℚ) • Torsion5.hpq2 (σ.symm k))
   have hy' : CanonicalHeights2.ht (j ∘ y) ≤ H := by
     rcases AlgebraicComplexLifts.eq_zero_or_exists_eq_smul e (y := j ∘ y) (z := fun b => θ (Torsion5.hpq2 b)) (c := c) hKappa
       (fun b => by rw [Function.comp_apply, hj, eq, hValueEq, hFinMod.exceptionRateNNReal]; try ring) with q | q
@@ -54,12 +59,12 @@ open Module NumberField CanonicalHeights2.P.FieldPredicate in
 theorem CanonicalHeights2.P.rel (torsion_field_descent_of_inputs : CanonicalHeights2.PeriodSetupWithInertiaControl) (normalized_log_discr_diff_bound : CanonicalHeights2.DiscriminantBoundOfInertia) (realization_of_degree_and_period_data : CanonicalHeights2.BoundedIntegralThetaChartData) (cast_val_of_dvd : CanonicalHeights2.PeriodRepresentationOfChartBounds) (small_point_threshold_and_theta_bound : CanonicalHeights2.ThetaHeightBoundByFieldDegree) (badLocus : CanonicalHeights2.BadReductionLogNormBound) (height_consequence_of_dual_frobenius : CanonicalHeights2.RegularFormBoundOfThetaHeight) (can : CanonicalHeights2.EmbeddingCanonicalHeightAgreement)
     (reg : CanonicalHeights2.GramDeterminantAndGenerationBounds) (transfer_of_smul_mem_closure : CanonicalHeights2.GeneratesOfMultipleInClosure) (slot_degree_growth_bounds : CanonicalHeights2.TowerGrowthBounds) (ack_discriminant_bounds_of_growth : CanonicalHeights2.SmallPointNumericalBounds) (he : CanonicalHeights2.HeightNormalization) (hk : CanonicalHeights2.ProjectiveHeightLaws) (periodPoints2 : CanonicalHeights2.MainStatement2) (model_bound_of_growth_and_coordinates : CanonicalHeights2.PeriodCoordinatesSatisfyDomain)
     (fd : PeriodLatticeRealization.UniformExplicitBoundsForm.independentCharsStatement) : CanonicalHeights2.BoundedSeminormKernelGenerators := by
-  intro hHyp2 hFieldDesc K _ A m c hCanonical
+  intro hHyp2 hFieldDesc K _ A m c hDimNeZero
   obtain ⟨s, z, hTraceBounds, topGram, hRatioBound⟩ := torsion_field_descent_of_inputs K A m c
   have := s.fd.1
   have : NumberField s.k := ⟨⟩
   have d0 : 0 < finrank ℚ K := finrank_pos
-  have gp := Nat.pos_of_ne_zero hCanonical
+  have gp := Nat.pos_of_ne_zero hDimNeZero
   have M0 : 0 < levelBound2 (8 * A.dim) := Nat.mul_pos four_pos (Nat.factorial_pos _)
   obtain ⟨⟨f, free⟩, dep⟩ := @fd s.e.toAlgebra _ _ s.k _ z topGram M0.ne' dvd_rfl
   obtain ⟨n, n0, ln, law, hLawSpec⟩ := @realization_of_degree_and_period_data s.e.toAlgebra _ _ s.k _ z topGram M0.ne' dvd_rfl f free
@@ -68,13 +73,13 @@ theorem CanonicalHeights2.P.rel (torsion_field_descent_of_inputs : CanonicalHeig
   obtain ⟨hWitness⟩ := cast_val_of_dvd K A m c s f n n0 free dep law hLawSpec
   obtain ⟨-, T, _, x, τ, ρ, pt⟩ := periodPoints2 _ s.e s.W s.κ s.ε s.θ s.hFinMod
   obtain ⟨Z, hOneLeY, y2, hCubeAux, hDeltaFourth, hAuxiliary, hAddBound, hRouting, hStep, hDimEq⟩ := exists_aux_bound_of_ack_estimates slot_degree_growth_bounds.1 slot_degree_growth_bounds.2.1 slot_degree_growth_bounds.2.2.1 slot_degree_growth_bounds.2.2.2.2.1 gp d0 s.fd.2
-    (model_bound_of_growth_and_coordinates K A m c s T x τ ρ pt hCanonical).le.1 (errorSubspace.ack_five_ack_five_le_ack_eight A.dim) ((ack_discriminant_bounds_of_growth A.dim).1 gp).2.1 ((ack_discriminant_bounds_of_growth A.dim).2 _ d0)
+    (model_bound_of_growth_and_coordinates K A m c s T x τ ρ pt hDimNeZero).le.1 (errorSubspace.ack_five_ack_five_le_ack_eight A.dim) ((ack_discriminant_bounds_of_growth A.dim).1 gp).2.1 ((ack_discriminant_bounds_of_growth A.dim).2 _ d0)
   have last : ∀ t : ℝ, IsContentGenerator {P | c.canonicalHeight8 P ≤ t} → Poly.Over A (((2 * finrank ℚ K) ^ ack 32 A.dim : ℕ) * t) := fun t G => by
-    obtain ⟨a1, J⟩ := small_point_threshold_and_theta_bound K A m c s hCanonical t G
+    obtain ⟨a1, J⟩ := small_point_threshold_and_theta_bound K A m c s hDimNeZero t G
     rw [show (2 * finrank ℚ K : ℝ) ^ ack 11 A.dim = ((2 * finrank ℚ K) ^ ack 11 A.dim : ℕ) by push_cast; rfl] at a1 J
     have t0 : 0 ≤ t := le_of_not_gt fun h =>
       absurd (a1.trans (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) h.le)) (not_le.2 one_pos)
-    obtain ⟨S, g1, g2⟩ := badLocus K A m c s hCanonical t _ t0 G J
+    obtain ⟨S, g1, g2⟩ := badLocus K A m c s hDimNeZero t _ t0 G J
     have hNormPos : ∀ w : IsDedekindDomain.HeightOneSpectrum (𝓞 K), 0 < Ideal.absNorm w.asIdeal := fun w =>
       Nat.pos_of_ne_zero fun e => w.ne_bot (Ideal.absNorm_eq_zero_iff.1 e)
     have hBoundSpec2 := normalized_log_discr_diff_bound K s.k (levelBound2 (8 * A.dim) * ∏ w ∈ S, Ideal.absNorm w.asIdeal) s.le (Nat.mul_pos M0 (Finset.prod_pos fun w _ => hNormPos w))
@@ -95,14 +100,14 @@ theorem CanonicalHeights2.P.rel (torsion_field_descent_of_inputs : CanonicalHeig
               exact h2 ζ q
     refine ⟨a1.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (Nat.pow_le_pow_right (Nat.mul_pos two_pos d0)
       (ack_mono_left A.dim (by norm_num : 11 ≤ 32)))) t0), fun ω r => mono ?_
-        (@hHyp2 s.e.toAlgebra K s.k _ _ A _ _ _ _ _ _ n hWitness hCanonical ω _ r (height_consequence_of_dual_frobenius K A m c s hCanonical _ J ω r))⟩
+        (@hHyp2 s.e.toAlgebra K s.k _ _ A _ _ _ _ _ _ n hWitness hDimNeZero ω _ r (height_consequence_of_dual_frobenius K A m c s hDimNeZero _ J ω r))⟩
     exact fin hOneLeY y2 hCubeAux hDeltaFourth hAuxiliary hAddBound hRouting hStep hDimEq t0 a1 g2 (log_mul_prod_le_add_sum_log S (fun w => Ideal.absNorm w.asIdeal) hNormPos M0) hBoundSpec2
       (bound_of_combined_polynomial_families he hk _ s.e s.W s.κ s.ε s.θ s.hFinMod _ _ J s.k z.i z.y rep) ln
   refine ⟨fun P G => last _ (transfer_of_smul_mem_closure K A _ _ 1 one_ne_zero (fun P' h => ?_) G), last, fun r P l G => ?_⟩
   · rw [one_smul, Set.mem_singleton_iff.1 h]
     exact AddSubgroup.subset_closure (le_refl (c.canonicalHeight8 P))
-  · obtain ⟨-, t, N, hBoundSpec, b, h⟩ := reg _ c.canonicalHeight8 _ r P (can K A m c s).1.2 (Nat.pow_pos (Nat.mul_pos two_pos d0)) (hFieldDesc K A m c).1 l
-    obtain ⟨hFirst, hSecond⟩ := last t (transfer_of_smul_mem_closure K A _ _ N hBoundSpec (by
+  · obtain ⟨-, t, N, hNNeZero, b, h⟩ := reg _ c.canonicalHeight8 _ r P (can K A m c s).1.2 (Nat.pow_pos (Nat.mul_pos two_pos d0)) (hFieldDesc K A m c).1 l
+    obtain ⟨hFirst, hSecond⟩ := last t (transfer_of_smul_mem_closure K A _ _ N hNNeZero (by
       rintro _ ⟨i, rfl⟩
       exact h i) G)
     exact ⟨hFirst.trans b, fun ω q => mono b (hSecond ω q)⟩

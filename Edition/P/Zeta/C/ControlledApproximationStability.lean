@@ -85,7 +85,7 @@ theorem ControlledApprox.doubleReweightAndCut (ρ : ℝ≥0) (φ : Γ → Θ) (�
 
 end One
 
-section PrimeParameters3
+section ModulusChangeParameters
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {q : σ → ℕ} [∀ α, NeZero (q α)]
 
@@ -155,7 +155,7 @@ theorem ControlledApprox.restrict2 (ρ : ℝ≥0) (q' : σ → ℕ) [∀ α, NeZ
     {e : ℝ} (h : ControlledApprox y y' e) : ControlledApprox (restrict2 ρ q' y) (restrict2 ρ q' y') e :=
   ControlledApprox.push (controlledApprox_projectModulus ρ q' h)
 
-end PrimeParameters3
+end ModulusChangeParameters
 
 section SaturatedFiltration
 
@@ -178,7 +178,7 @@ private theorem dist_normalizeTrunc_smul_le (y y' : w.A.M.F) (t : ℝ≥0) (R : 
     (LocalModels.normalizeTrunc R (t • y'))
   linarith [dist_comm (LocalModels.normalizeTrunc R (t • y)) ((t • y).truncate2 (R : ℝ≥0)), hDistNormalizeTruncLeOne (t • y), hDistNormalizeTruncLeOne (t • y')]
 
-theorem ControlledApprox.averagedStructuralData {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hCoeffBound15 : admissiblePoint ν pt)
+theorem ControlledApprox.averagedStructuralData {ν : Fin k → ℤ} (hν : Function.Injective ν) {pt : ℤ × ℤ} (hAdmissiblePt : admissiblePoint ν pt)
     (hk : 0 < k) {t : ℝ≥0} (ht : 0 < t) (R : ℕ) {z z' : Fin k → StructuralData w Γ} {e : ℝ} (h : ∀ v, ControlledApprox (z v) (z' v) e) :
     ControlledApprox (averagedStructuralData hν pt t R z) (averagedStructuralData hν pt t R z') (e + 2 / t) := by
   classical
@@ -190,7 +190,7 @@ theorem ControlledApprox.averagedStructuralData {ν : Fin k → ℤ} (hν : Func
   have hTruncDistLe : ∀ v, dist (LocalModels.normalizeTrunc R (t • (z v).Y X)) (LocalModels.normalizeTrunc R (t • (z' v).Y X)) ≤ t * e + 2 :=
     fun v => (dist_normalizeTrunc_smul_le _ _ t R).trans
       (add_le_add_left (mul_le_mul_of_nonneg_left (h v X hX) t.2) 2)
-  obtain ⟨hg, -⟩ := hCoeffBound15
+  obtain ⟨hg, -⟩ := hAdmissiblePt
   have hPtNeZero : (((pt.1 : ℚ), (pt.2 : ℚ)) : ℚ × ℚ) ≠ 0 := by
     intro h0
     have h1 : (pt.1 : ℚ) = 0 := congrArg Prod.fst h0
@@ -204,12 +204,12 @@ theorem ControlledApprox.averagedStructuralData {ν : Fin k → ℤ} (hν : Func
   have hgg : D.g = D'.g := by rw [hD, hD']; rfl
   have hDZEq : ∀ v, D.z v = LocalModels.normalizeTrunc R (t • (z v).Y X) := fun v => by rw [hD]; rfl
   have hDPrimeZEq : ∀ v, D'.z v = LocalModels.normalizeTrunc R (t • (z' v).Y X) := fun v => by rw [hD']; rfl
-  have hGradedEstimate := LocalModels.dist_supportFiltration_eval_le D D' hgg _ hPtNeZero
+  have hSupportFiltrationDistLe := LocalModels.dist_supportFiltration_eval_le D D' hgg _ hPtNeZero
   have hSumDistLe : ∑ v, dist (D.z v) (D'.z v) ≤ k * (t * e + 2) := by
     calc _ ≤ ∑ _v : Fin k, ((t : ℝ) * e + 2) :=
           Finset.sum_le_sum fun v _ => by rw [hDZEq, hDPrimeZEq]; exact hTruncDistLe v
       _ = k * (t * e + 2) := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hFiberComparison := Filtration2.dist_truncation_le hm (D.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) (D'.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ)))
+  have hTruncationDistLe := Filtration2.dist_truncation_le hm (D.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))) (D'.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ)))
   have hY : ∀ (families2 : Fin k → StructuralData w Γ) (datum4 : LocalModels.Data2 w.A.M k), datum4 = truncatedChartData hν t R families2 X →
       (TransferCertificate.averagedStructuralData hν pt t R families2).Y X = ((k : ℝ≥0) * t)⁻¹ • (datum4.supportFiltration.eval2 ((pt.1 : ℚ), (pt.2 : ℚ))).center2 := by
     intro families2 datum4 hx
@@ -223,7 +223,7 @@ theorem ControlledApprox.averagedStructuralData {ν : Fin k → ℤ} (hν : Func
     field_simp
   rw [hInvKMulTCoe]
   calc ((k : ℝ) * t)⁻¹ * dist _ _ ≤ ((k : ℝ) * t)⁻¹ * (k * (t * e + 2)) :=
-        mul_le_mul_of_nonneg_left (hFiberComparison.trans (hGradedEstimate.trans hSumDistLe)) (inv_nonneg.mpr hKMulTPos.le)
+        mul_le_mul_of_nonneg_left (hTruncationDistLe.trans (hSupportFiltrationDistLe.trans hSumDistLe)) (inv_nonneg.mpr hKMulTPos.le)
     _ = e + 2 / t := h5
 
 end SaturatedFiltration

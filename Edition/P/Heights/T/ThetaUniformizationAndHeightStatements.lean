@@ -2,6 +2,11 @@
 Defines hypotheses relating lattices, theta coordinates and algebraic points, including
 canonical height comparisons, Galois actions and bounded generation of period
 endomorphisms.
+Warning: `Scheme2` is theta coordinate data for a lattice and a group, not a scheme.
+`weightedSimplex` is a closure equivalence for paired coordinates, not a simplex.
+In `Base`, `localShiftPoint` states the lattice is full and `jet_block_map_eq_top`
+states every group element has a lift. In `PointsOverEmbedding`, `tor` states the
+period map sends lattice points to their tensor coordinates.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
@@ -85,10 +90,10 @@ def ArithmeticPeriodModelExists : Prop := ∀ (K : GroundField) [NumberField K] 
 def LevelFourThetaPullback : Prop := ∀ g h (Λ : AddSubgroup (Fin g → ℂ)) (W : Matrix (Fin h) (Fin h) ℂ) (N : Matrix (Fin h) (Fin g) ℂ), CellAssignment W →
   (∀ l ∈ Λ, ∃ b ∈ standardLattice2 h, remaining_condition W b = N *ᵥ l) → ∃ H ϑ, AuxIndex2 Λ H ϑ ∧ (∀ z w b b', remaining_condition W b = N *ᵥ z → remaining_condition W b' = N *ᵥ w →
     (hermitianForm H z w).im = 16 * sym b b') ∧ ∀ z b, remaining_condition W b = N *ᵥ z → ∃ κ : ℂ, κ ≠ 0 ∧ ϑ z = κ • scaledTranslatedThetaChar 4 W b
-def ThetaAlgebraicityFromTorsion : Prop := ForAllLatticeBases fun {_ G} _ e Λ u => ∀ (I I' : Type) [Fintype I] [Fintype I'] H H' (ϑ : _ → I → ℂ) (thetaPrime4 : _ → I' → ℂ) (y : G → I → Q),
-  AuxIndex2 Λ H ϑ → AuxIndex2 Λ H' thetaPrime4 → (∀ z, ϑ z ≠ 0 ∧ thetaPrime4 z ≠ 0) → (∀ z a, (z, a) ∈ u → ∃ c : ℂ, ϑ z = c • (e ∘ y a)) →
-  (∀ z w (c : ℂ), ϑ z = c • ϑ w → z - w ∈ Λ) → (∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ (c : ℂ) (η : _), thetaPrime4 z = c • (e ∘ η)) →
-    ∀ z a, (z, a) ∈ u → ∃ (c : ℂ) (η : _), thetaPrime4 z = c • (e ∘ η)
+def ThetaAlgebraicityFromTorsion : Prop := ForAllLatticeBases fun {_ G} _ e Λ u => ∀ (I I' : Type) [Fintype I] [Fintype I'] H H' (ϑ : _ → I → ℂ) (thetaSecond : _ → I' → ℂ) (y : G → I → Q),
+  AuxIndex2 Λ H ϑ → AuxIndex2 Λ H' thetaSecond → (∀ z, ϑ z ≠ 0 ∧ thetaSecond z ≠ 0) → (∀ z a, (z, a) ∈ u → ∃ c : ℂ, ϑ z = c • (e ∘ y a)) →
+  (∀ z w (c : ℂ), ϑ z = c • ϑ w → z - w ∈ Λ) → (∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ (c : ℂ) (η : _), thetaSecond z = c • (e ∘ η)) →
+    ∀ z a, (z, a) ∈ u → ∃ (c : ℂ) (η : _), thetaSecond z = c • (e ∘ η)
 def SubgroupClosurePeriodSubspace : Prop := ForAllLatticeBases fun {g G} _ e Λ u => ∀ (I : Type) [Fintype I] H (y : G → I → Q) (Γ : AddSubgroup G), Scheme2 e Λ u H y →
   ∃ (U : Submodule ℂ (Fin g → ℂ)) (N : ℕ), N ≠ 0 ∧ (∀ z ∈ U, z ∈ Submodule.span ℝ (U ∩ Λ : Set _)) ∧
     ∀ z a, (z, a) ∈ u → (z ∈ U → a ∈ valClosure y Γ) ∧ (a ∈ Γ → ∃ l ∈ Λ, N • z - l ∈ U)

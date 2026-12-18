@@ -1,7 +1,9 @@
 /- Reading edition
 Constructs higher Witt coordinates recursively from partial derivatives and proves that
 evaluating these polynomials recovers the coordinates of solutions through the prescribed
-truncation.
+truncation. Names left unchanged: `totalDegree_pderiv_le2` states a total degree bound, not a
+bound by two. The `WeightedMonomials` namespace does not describe the Witt coordinate recovery
+proved here.
 -/
 
 import P.ExplicitBounds.F.FilteredChartWeightsAndWindows

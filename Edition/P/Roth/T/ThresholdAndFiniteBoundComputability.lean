@@ -40,7 +40,7 @@ private theorem computable_nat_pow2 {f g : α → ℕ} (hf : Computable f) (hg :
     Computable fun a => f a ^ g a :=
   primrec_nat_pow.to_comp.comp hf hg
 
-private theorem computable_nat_factorial6 {f : α → ℕ} (hf : Computable f) :
+private theorem computable_nat_factorial {f : α → ℕ} (hf : Computable f) :
     Computable fun a => (f a).factorial :=
   primrec_nat_factorial.to_comp.comp hf
 
@@ -96,7 +96,7 @@ private theorem computable_factorial_pow_bound {n b : α → ℕ} (hn : Computab
     (hb : Computable b) :
     Computable fun a => factorialPowBound (n a) (b a) := by
   unfold factorialPowBound
-  exact computable_nat_mul2 (computable_nat_factorial6 hn) (computable_nat_pow2 (computable_nat_add2 hb (.const 1)) hn)
+  exact computable_nat_mul2 (computable_nat_factorial hn) (computable_nat_pow2 (computable_nat_add2 hb (.const 1)) hn)
 
 private theorem computable_grid_scale {n k : α → ℕ} (hn : Computable n) (hk : Computable k) :
     Computable fun a => gridScale2 (n a) (k a) := by
@@ -140,7 +140,7 @@ private theorem computable_coeff_height_bound {s m D h : α → ℕ} (hs : Compu
 private theorem computable_determinant_height_bound {N T h : α → ℕ} (hN : Computable N) (hT : Computable T)
     (hh : Computable h) : Computable fun a => determinantHeightBound (N a) (T a) (h a) := by
   unfold determinantHeightBound
-  exact computable_nat_mul2 (computable_nat_mul2 (computable_nat_factorial6 hN)
+  exact computable_nat_mul2 (computable_nat_mul2 (computable_nat_factorial hN)
     (computable_nat_pow2 (computable_nat_add2 hT (.const 2)) hN))
     (computable_nat_add2 (computable_nat_mul2 hN hh) (.const 1))
 
@@ -246,7 +246,7 @@ private theorem computable_threshold_of
       (computable_nat_add2 (computable_finset_range_sup (computable_nat_add2 (hk.comp .fst)
         (.const 1)) (computable_step_sum_height_param hA hC hk hH)) (.const 1))
   unfold eventualNonnegativityBound
-  exact computable_finset_range_sup (computable_nat_add2 (computable_nat_factorial6 hk) (.const 1)) hComputable23
+  exact computable_finset_range_sup (computable_nat_add2 (computable_nat_factorial hk) (.const 1)) hComputable23
 
 private theorem computable_finite_of
     {A : ℕ → ℕ → ℕ → ℕ → ℕ} {C : ℕ → ℕ → ℕ}
@@ -271,7 +271,7 @@ private theorem computable_finite_of
       (computable_nat_add2 (computable_finset_range_sup (computable_nat_add2 (hk.comp .fst)
         (.const 1)) hComputable) (.const 1))
   unfold finiteNonnegativityTestBound
-  exact computable_finset_range_sup (computable_nat_add2 (computable_nat_factorial6 hk) (.const 1)) hComputable23
+  exact computable_finset_range_sup (computable_nat_add2 (computable_nat_factorial hk) (.const 1)) hComputable23
 
 theorem computable_threshold_and_finite : ThresholdAndFiniteComputableSpec := by
   intro A C hA hC

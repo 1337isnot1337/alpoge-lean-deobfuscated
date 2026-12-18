@@ -1,6 +1,8 @@
 /- Reading edition
 Computes the degree of a function as the total pole multiplicity of its principal divisor,
 expresses it as finite sums over supporting places, and shows zero and pole counts agree.
+Warning: `principalDivisor` is the principal divisor, `indexWeight` is the sum of
+divisor values, and `gluingBound` states that this sum is zero.
 -/
 
 import P.Vojta.C.CurveFunctionFieldDefinabilityInterface

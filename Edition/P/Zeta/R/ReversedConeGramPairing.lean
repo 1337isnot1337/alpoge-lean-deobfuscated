@@ -1,6 +1,12 @@
 /- Reading edition
-Uses transvections and increasing profile reductions to show the Gram pairing of a
-reversed cone sum with a translated frame combination equals the reversed profile pairing.
+Proves gram_reversed_eq_of_dominated. For an open window U inside admissibleWindow p
+with withinBounds p (indicatorWeight U) lam, a lawful combination ξ
+(IsLawfulSchemeCombination), truncated antitone profiles c and y whose window
+profiles are moduli dominated (isModuliDominated), and Uniform2 data Z, the pairing2
+of infinityShellPoint for y with ξ at pascalShiftMatrix r x and shiftIncrement
+(m + 1) c equals tableGramRev of the two window profiles. The proof rewrites the
+shell point using the reversed profile y ∘ Fin.rev and uses transvections to remove
+the pascal shift.
 -/
 
 module

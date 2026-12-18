@@ -1,6 +1,9 @@
 /- Reading edition
 Specializes stage exponent growth to replicated profiles under uniform good modulus
 conditions, quantitative scale bounds, and a lower bound on the initial exponent.
+The shared field name `threshold_le_half` states false mathematics and cannot be
+renamed in this module alone: here it gives a threshold lower bound on the height
+parameter, not a bound by a half.
 -/
 
 module
@@ -24,25 +27,25 @@ theorem apply_stage_growth_to_replicated : ∀ (c₂ : ℝ) (cG cS : ℕ), Stage
     ∀ (w : Setup2) (sc : InfiniteDepthScaling) (h : ℝ), sc.n = n → x ^ cutBoxAtSix ≤ sc.T → 0 < Real.log sc.Y →
       Real.log sc.T ≤ Real.log sc.Y → Real.log sc.Y ≤ B * Real.log x → UniformGoodModuli w sc h η cS →
     ∀ (q : ℕ) [NeZero q], x ^ 2 ≤ Real.log q → Real.log q ≤ x ^ 3 →
-    ∀ (r N M' : ℕ) (g : Fin N → ℤ → ℕ) (e₀ G' : ℕ) (componentBound2 : ℝ), r ≤ n → 1 ≤ N → 1 ≤ M' → UnitIntervalModel η g → (∀ t k, g t k ≤ r) →
+    ∀ (r N M' : ℕ) (g : Fin N → ℤ → ℕ) (e₀ G' : ℕ) (componentBound : ℝ), r ≤ n → 1 ≤ N → 1 ≤ M' → UnitIntervalModel η g → (∀ t k, g t k ≤ r) →
       ((N * M' : ℕ) : ℝ) ≤ x ^ a₄ →
       ((e₀ + (G' + 1) * r : ℕ) : ℝ) ≤ 2 * n * Real.log x ^ 3 → K * max c₂ 0 / Real.log 2 * Real.log x ≤ G' →
       (r + 1) * Real.log 5 + ((cG + cS : ℕ) : ℝ) * Real.log sc.T ≤ ((e₀ : ℝ) - 1) * Real.log 2 →
-      componentBound2 ≤ cubicCoeff * n ^ 3 →
+      componentBound ≤ cubicCoeff * n ^ 3 →
       ScaleBounds7 cG (x ^ K) sc h η (Fintype.card (Fin N × Fin M') * (r + 1)) →
-      StageExpansion w sc h η r (Λ := Fin N × Fin M') (fun α => g α.1) (fun s => e₀ + (G' + 1) * s) componentBound2 n
+      StageExpansion w sc h η r (Λ := Fin N × Fin M') (fun α => g α.1) (fun s => e₀ + (G' + 1) * s) componentBound n
         (sc.T ^ (-(3 / 5 : ℝ))) (x ^ (-(K * c₂))) →
       ∃ (dyadicExponent : ℕ) (E ρ o ε : ℝ), (q : ℝ) * sc.T ^ 10 ≤ 2 ^ dyadicExponent ∧ (2 : ℝ) ^ dyadicExponent ≤ 2 * q * sc.T ^ 10 ∧
-        0 ≤ E ∧ E ≤ max componentBound2 0 + 1 ∧ E ≤ x ^ 6 ∧ 0 ≤ ρ ∧ ρ ≤ x ^ a₄ ∧ 0 ≤ o ∧ o ≤ sc.T ^ (-(1 / 2 : ℝ)) ∧
+        0 ≤ E ∧ E ≤ max componentBound 0 + 1 ∧ E ≤ x ^ 6 ∧ 0 ≤ ρ ∧ ρ ≤ x ^ a₄ ∧ 0 ≤ o ∧ o ≤ sc.T ^ (-(1 / 2 : ℝ)) ∧
         0 ≤ ε ∧ ε ≤ x ^ (-(A + 1)) ∧
         Nonempty (StageExpansion w sc h η r (Λ := Fin N × Fin M') (fun α => g α.1) (plateauExponents e₀ dyadicExponent) E ρ o ε) := by
-  intro c₂ cG cS hG ϑ A a₄ cubicCoeff K cutBoxAtSix hKAux hParameterCondition hAK hAFour hParameterLe B
+  intro c₂ cG cS hG ϑ A a₄ cubicCoeff K cutBoxAtSix hThetaPos hParameterCondition hAK hAFour hParameterLe B
   obtain ⟨x₁, hx₁⟩ := eventually_twice_n_log_cube_le_sq
   obtain ⟨x₂, hx₂⟩ := Filter.eventually_atTop.mp
-    ((tendsto_rpow_atTop hKAux).eventually_ge_atTop ((cG : ℝ) + cS + 2))
+    ((tendsto_rpow_atTop hThetaPos).eventually_ge_atTop ((cG : ℝ) + cS + 2))
   refine ⟨max (max x₁ x₂) (max (10 ^ 9) (max (|cubicCoeff| + 1) (10 * |B| + 1))), ?_⟩
-  intro x hx η hη n hn1 hn2 w sc h hsn hT hYNonneg hTY hYBound hSup q _ hTwoLeQ hq3 r N M' g e₀ G' componentBound2 hr hN hM' hAdmissible hg
-    hNM hIndexSumLe hG' he₀ hComponent hScaleBounds3 S
+  intro x hx η hη n hn1 hn2 w sc h hsn hT hYNonneg hTY hYBound hSup q _ hXSqLeLogQ hq3 r N M' g e₀ G' componentBound hr hN hM' hAdmissible hg
+    hNM hIndexSumLe hG' he₀ hComponent hScaleBounds S
   obtain ⟨⟨hXOneLeX, hx₂'⟩, hxb, hxK, hxB⟩ :
       (x₁ ≤ x ∧ x₂ ≤ x) ∧ (10 : ℝ) ^ 9 ≤ x ∧ |cubicCoeff| + 1 ≤ x ∧ 10 * |B| + 1 ≤ x := by
     simpa only [max_le_iff] using hx
@@ -128,7 +131,7 @@ theorem apply_stage_growth_to_replicated : ∀ (c₂ : ℝ) (cG cS : ℕ), Stage
   have hSquareLeExponent : x ^ 2 ≤ dyadicExponent := by
     have := mul_le_mul_of_nonneg_left (hLogTwoUpper.le.trans (by norm_num) : Real.log 2 ≤ 1)
       (Nat.cast_nonneg dyadicExponent : (0 : ℝ) ≤ dyadicExponent)
-    linarith only [this, hLogDyadicLower, hTwoLeQ, hLogTNonneg]
+    linarith only [this, hLogDyadicLower, hXSqLeLogQ, hLogTNonneg]
   have hExponentGap : e₀ + (G' + 1) * r ≤ dyadicExponent := by
     have : ((e₀ + (G' + 1) * r : ℕ) : ℝ) ≤ dyadicExponent := hIndexSumLe.trans ((hx₁ x hXOneLeX n hn2).trans hSquareLeExponent)
     exact_mod_cast this
@@ -217,25 +220,25 @@ theorem apply_stage_growth_to_replicated : ∀ (c₂ : ℝ) (cG cS : ℕ), Stage
       _ ≤ x ^ a₄ * x ^ K * x ^ 4 := h3
       _ = x ^ (a₄ + K + 4) := hXPowSplit.symm
       _ ≤ sc.T ^ (1 / 1000 : ℝ) := h4
-  have hHNonneg : 0 ≤ h := le_trans (pow_pos hTPos cG).le hScaleBounds3.threshold_le_half
+  have hHNonneg : 0 ≤ h := le_trans (pow_pos hTPos cG).le hScaleBounds.threshold_le_half
   have hn3 : (n : ℝ) ^ 3 ≤ x ^ 3 := pow_le_pow_left₀ (Nat.cast_nonneg _) hnx 3
-  have hKc : componentBound2 ≤ |cubicCoeff| * x ^ 3 :=
+  have hKc : componentBound ≤ |cubicCoeff| * x ^ 3 :=
     hComponent.trans ((mul_le_mul_of_nonneg_right (le_abs_self cubicCoeff) (pow_nonneg (Nat.cast_nonneg _) 3)).trans
       (mul_le_mul_of_nonneg_left hn3 (abs_nonneg _)))
-  have hmax : max componentBound2 0 ≤ |cubicCoeff| * x ^ 3 := max_le hKc (mul_nonneg (abs_nonneg _) hXCubeNonneg)
-  have hMaxCoeffAddOneLeXSix : max componentBound2 0 + 1 ≤ x ^ 6 := by
+  have hmax : max componentBound 0 ≤ |cubicCoeff| * x ^ 3 := max_le hKc (mul_nonneg (abs_nonneg _) hXCubeNonneg)
+  have hMaxCoeffAddOneLeXSix : max componentBound 0 + 1 ≤ x ^ 6 := by
     have h1 := mul_le_mul_of_nonneg_right (hxK.trans hx3) hXCubeNonneg
     have e1 : x ^ 6 = x ^ 3 * x ^ 3 := by ring
     rw [e1]
     linarith only [h1, hmax, hx3, hx1]
   have hinv : 1 / x ^ K ≤ 1 := (div_le_one hXPowKPos).mpr (one_le_pow₀ hx1)
-  have hD : stageDegreeBound2 h η r (fun α : Fin N × Fin M' => g α.1) (fun s => e₀ + (G' + 1) * s) componentBound2 ≤
-      stageDegreeBound2 h η r (fun α : Fin N × Fin M' => g α.1) (fun s => e₀ + (G' + 1) * s) (max componentBound2 0) := by
+  have hD : stageDegreeBound2 h η r (fun α : Fin N × Fin M' => g α.1) (fun s => e₀ + (G' + 1) * s) componentBound ≤
+      stageDegreeBound2 h η r (fun α : Fin N × Fin M' => g α.1) (fun s => e₀ + (G' + 1) * s) (max componentBound 0) := by
     unfold stageDegreeBound2
     exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (le_max_left _ _)
       (mul_nonneg hHNonneg (Nat.cast_nonneg _)))
   obtain ⟨S₁, -⟩ := ZetaTheory.WeightedStepFiberCompatibility.HasLocalProductExpansion.mono
-    (D' := stageDegreeBound2 h η r (fun α : Fin N × Fin M' => g α.1) (fun s => e₀ + (G' + 1) * s) (max componentBound2 0))
+    (D' := stageDegreeBound2 h η r (fun α : Fin N × Fin M' => g α.1) (fun s => e₀ + (G' + 1) * s) (max componentBound 0))
     hD le_rfl le_rfl le_rfl S
   have : Nonempty (Fin N × Fin M') := ⟨(⟨0, by omega⟩, ⟨0, by omega⟩)⟩
   have hKMaxCMulLogXLeGLogTwo : (K : ℝ) * max c₂ 0 * Real.log x ≤ G' * Real.log 2 := by
@@ -298,7 +301,7 @@ theorem apply_stage_growth_to_replicated : ∀ (c₂ : ℝ) (cG cS : ℕ), Stage
     have h2 := mul_le_mul_of_nonneg_right hCGLeN hYNonneg.le
     linarith only [h1, h2]
   have hThreeNLogYLeThreeXPowK : 3 * (n : ℝ) * Real.log sc.Y ≤ 3 * x ^ K := by
-    have := hScaleBounds3.secondUpperBound
+    have := hScaleBounds.secondUpperBound
     rw [hsn] at this
     linarith only [this]
   have hRLogFiveAddCSLogTBound : (r : ℝ) * Real.log 5 + cS * Real.log sc.T ≤ 3 * n * Real.log sc.Y := by
@@ -313,7 +316,7 @@ theorem apply_stage_growth_to_replicated : ∀ (c₂ : ℝ) (cG cS : ℕ), Stage
     linarith only [h1, h2]
   have hrs : r ≤ sc.n := by rw [hsn]; exact hr
   obtain ⟨S', -⟩ := hG (x ^ K) hΘ w sc h η r (Fin N × Fin M') (fun α => g α.1)
-    (fun s => e₀ + (G' + 1) * s) (plateauExponents e₀ dyadicExponent) G' (max componentBound2 0) (n : ℝ) (sc.T ^ (-(3 / 5 : ℝ)))
+    (fun s => e₀ + (G' + 1) * s) (plateauExponents e₀ dyadicExponent) G' (max componentBound 0) (n : ℝ) (sc.T ^ (-(3 / 5 : ℝ)))
     (x ^ (-((K : ℝ) * c₂))) (3 * (n : ℝ) * Real.log sc.Y) (sc.T ^ (1 / 1000 : ℝ) - 30 * Real.log sc.T) 0
     ((r : ℝ) * Real.log 5 + cS * Real.log sc.T) hrs (fun ℓ k hk => hAdmissible ℓ.1 k hk) (fun ℓ k => hg ℓ.1 k) hLinearLeExponent
     (by simp [plateauExponents]) hXPowKRpowCLeTwoPowG
@@ -324,13 +327,13 @@ theorem apply_stage_growth_to_replicated : ∀ (c₂ : ℝ) (cG cS : ℕ), Stage
     hLogFiveAndCGLogTBound hRSqMulExponentLeXPowK (hnx.trans hXLeXPowK) (le_max_right _ _) (by linarith only [hMaxCoeffAddOneLeXSix, hXSixLeXPowK]) hXNegProductLePowNegC (Real.rpow_pos_of_pos hTPos _).le hTNegThreeFifthsLeHalf hLogDyadicLeTRpow hCombinedLogBound
     hLogTermsLeThreeNLogY hThreeNLogYLeThreeXPowK (by linarith only []) le_rfl hU
     (add_nonneg (mul_nonneg (Nat.cast_nonneg _) hLogFiveNonneg) (mul_nonneg hCSNonneg hLogTNonneg)) hRLogFiveAddCSLogTBound
-    (hSup r hrs _ _ hs1 hUT) hScaleBounds3
+    (hSup r hrs _ _ hs1 hUT) hScaleBounds
     (by
       rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
       push_cast
       linarith only [hcard])
     S₁
-  refine ⟨dyadicExponent, max componentBound2 0 + 1 / x ^ K, (x ^ K) ^ 3, 2 * sc.T ^ (-(3 / 5 : ℝ)) + sc.T⁻¹, (x ^ K) ^ (-(1 : ℝ)),
+  refine ⟨dyadicExponent, max componentBound 0 + 1 / x ^ K, (x ^ K) ^ 3, 2 * sc.T ^ (-(3 / 5 : ℝ)) + sc.T⁻¹, (x ^ K) ^ (-(1 : ℝ)),
     hQMulTPowTenLeDyadic, hDyadicLeTwiceQMulTPowTen, add_nonneg (le_max_right _ _) (div_nonneg zero_le_one hXPowKPos.le), by linarith only [hinv], by linarith only [hinv, hMaxCoeffAddOneLeXSix],
     pow_nonneg hXPowKPos.le 3, ?_, add_nonneg (mul_nonneg zero_le_two (Real.rpow_pos_of_pos hTPos _).le)
       (inv_nonneg.mpr hTPos.le), hTDecaySumLeInvSqrt, Real.rpow_nonneg hXPowKPos.le _, ?_, ⟨S'⟩⟩

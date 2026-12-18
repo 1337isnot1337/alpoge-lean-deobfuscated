@@ -1,7 +1,8 @@
 /- Reading edition
 Defines degree-e monomial function spaces and the set of points satisfying every
 polynomial relation of the subset. Using quadratic addition formulas, proves this closure
-of a subgroup is again a subgroup preserving field-of-definition.
+of a subgroup is again a subgroup, and that coordinates lying in a subring up to a
+scalar stay in that subring under addition and subtraction.
 -/
 
 import Mathlib
@@ -68,11 +69,11 @@ theorem projective_mem_add_and_sub {σ : Type} [SetLike σ K] [SubsemiringClass 
     exact Finset.sum_congr rfl fun w _ => by ring)
   have n0 := mul_ne_zero (pow_ne_zero 2 s0) (pow_ne_zero 2 t0)
   obtain ⟨i, i0⟩ := Function.ne_iff.1 (ne (a + b))
-  obtain ⟨j, hEntryNe3⟩ := Function.ne_iff.1 (ne (a - b))
+  obtain ⟨j, hSubCoordNe⟩ := Function.ne_iff.1 (ne (a - b))
   have i0 := mul_ne_zero c0 i0
-  have hEntryNe3 := mul_ne_zero c0 hEntryNe3
-  refine ⟨⟨fun l => lw y z (l, j), fun _ => mem _, _, div_ne_zero n0 hEntryNe3, funext fun l => ?_⟩, fun l => lw y z (i, l), fun _ => mem _, _, div_ne_zero n0 i0, funext fun l => ?_⟩
-  · rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hEntryNe3, ← ev]
+  have hSubCoordNe := mul_ne_zero c0 hSubCoordNe
+  refine ⟨⟨fun l => lw y z (l, j), fun _ => mem _, _, div_ne_zero n0 hSubCoordNe, funext fun l => ?_⟩, fun l => lw y z (i, l), fun _ => mem _, _, div_ne_zero n0 i0, funext fun l => ?_⟩
+  · rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hSubCoordNe, ← ev]
     ring
   · rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff i0, ← ev]
     ring

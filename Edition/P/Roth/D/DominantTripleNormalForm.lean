@@ -1,6 +1,13 @@
 /- Reading edition
-Shows a dominant set of count six with linear polynomials consists of a real root and one
-conjugate pair, and rewrites the dominant part as a real trigonometric normal form.
+Assuming β injective with nondegenerate bases, conjugation closed pairs, β i₀ equal
+to the dominant modulus, maximal dominant degree attained at i₀ and at a maximal modulus
+index j with β j not the dominant modulus, 1 at most the maximal dominant degree, and
+dominantMultiplicitySum β Q = 6, proves the maximal modulus indices are exactly
+{i₀, j, j'} for a conjugate j' of j and the maximal dominant degree is 1. It gives formulas
+for realDominantPart and dominantLead2 over this triple. Under further noncritical,
+nonstable, and nonoscillating assumptions, it proves the critical normal form stated in
+critical_class_normal_form, an algebraic real and imaginary part formula with no
+trigonometric functions.
 -/
 
 import P.Roth.S.StableClassTrigCriteria
@@ -82,9 +89,9 @@ theorem dominantPart_triple_formula {i₀ j j' : Fin s} (hρ : dominantModulus2 
       (x * (((Q i₀).coeff 1).re + 2 * ((Q j).coeff 1 * (β j / dominantModulus2 β) ^ m).re) +
         (((Q i₀).coeff 0).re + 2 * ((Q j).coeff 0 * (β j / dominantModulus2 β) ^ m).re)) := by
   set ρ := dominantModulus2 β with hRhoDef
-  have hRhoNeZero5 : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hρ
+  have hRhoNeZero : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hρ
   set l := β j / (ρ : ℂ) with hl
-  have hBetaEq15 : β j = (ρ : ℂ) * l := by rw [hl, mul_div_cancel₀ _ hRhoNeZero5]
+  have hBetaEq : β j = (ρ : ℂ) * l := by rw [hl, mul_div_cancel₀ _ hRhoNeZero]
   have hConjDegLeOne : ((Q j).map (starRingEnd ℂ)).natDegree ≤ 1 := by
     rwa [natDegree_map_eq_of_injective (starRingEnd ℂ).injective]
   have hConjCoeffPow : (Q j').eval (x : ℂ) * β j' ^ m =
@@ -95,7 +102,7 @@ theorem dominantPart_triple_formula {i₀ j j' : Fin s} (hρ : dominantModulus2 
   unfold realDominantPart
   rw [hdom]
   refine (re_sum_conj_triple hji hjPrimeNeBase hjPrimeNeJ (fun i => (Q i).eval (x : ℂ) * β i ^ m) hConjCoeffPow).trans ?_
-  simp only [hi₀, hBetaEq15, eval_eq_of_nat_degree_le_one h₀, eval_eq_of_nat_degree_le_one hj1, mul_pow,
+  simp only [hi₀, hBetaEq, eval_eq_of_nat_degree_le_one h₀, eval_eq_of_nat_degree_le_one hj1, mul_pow,
     ← Complex.ofReal_pow, Complex.mul_re, Complex.add_re, Complex.add_im, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im]
   ring
@@ -107,15 +114,15 @@ theorem dominantLead_triple_formula {i₀ j j' : Fin s} (hρ : dominantModulus2 
     dominantLead2 β Q m = dominantModulus2 β ^ m *
       (((Q i₀).coeff 1).re + 2 * ((Q j).coeff 1 * (β j / dominantModulus2 β) ^ m).re) := by
   set ρ := dominantModulus2 β with hRhoDef
-  have hRhoNeZero5 : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hρ
+  have hRhoNeZero : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hρ
   set l := β j / (ρ : ℂ) with hl
-  have hBetaEq15 : β j = (ρ : ℂ) * l := by rw [hl, mul_div_cancel₀ _ hRhoNeZero5]
+  have hBetaEq : β j = (ρ : ℂ) * l := by rw [hl, mul_div_cancel₀ _ hRhoNeZero]
   have hConjCoeffPow : (Q j').coeff 1 * β j' ^ m = starRingEnd ℂ ((Q j).coeff 1 * β j ^ m) := by
     rw [hQConj, hBetaConj, coeff_map, map_mul, map_pow]
   unfold dominantLead2
   rw [hdom, he1]
   refine (re_sum_conj_triple hji hjPrimeNeBase hjPrimeNeJ (fun i => (Q i).coeff 1 * β i ^ m) hConjCoeffPow).trans ?_
-  simp only [hi₀, hBetaEq15, mul_pow, ← Complex.ofReal_pow, Complex.mul_re, Complex.mul_im,
+  simp only [hi₀, hBetaEq, mul_pow, ← Complex.ofReal_pow, Complex.mul_re, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im]
   ring
 
@@ -177,10 +184,10 @@ theorem critical_class_normal_form (hinj : Function.Injective β) (hq : hasNonde
     exact hst ⟨X, fun x hx m => by
       rw [hConjPairAux x m]
       exact mul_nonneg (pow_nonneg hDominantModulusPos.le m) (hX x hx m)⟩
-  refine ⟨j', hBetaConj, hQConj, hBasePolyEqConj, hb1, hA, hlNormOne, hlr, fun A z c hA2 hz hc => ?_⟩
-  have hCoeffNormEqHalf : ‖(Q j).coeff 1‖ = A / 2 := by rw [hA2, hA]; ring
+  refine ⟨j', hBetaConj, hQConj, hBasePolyEqConj, hb1, hA, hlNormOne, hlr, fun A z c hAEqCoeffRe hz hc => ?_⟩
+  have hCoeffNormEqHalf : ‖(Q j).coeff 1‖ = A / 2 := by rw [hAEqCoeffRe, hA]; ring
   have hAPos : 0 < A := by
-    rw [hA2, hA]
+    rw [hAEqCoeffRe, hA]
     exact mul_pos two_pos (norm_pos_iff.mpr hb1)
   have hACastNeZero : (A : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hAPos.ne'
   have h2n : ‖(-2 : ℂ)‖ = 2 := by simp
@@ -205,7 +212,7 @@ theorem critical_class_normal_form (hinj : Function.Injective β) (hq : hasNonde
     intro x m
     have e1 : (Q j).coeff 1 * l ^ m = ((Q j).coeff 1 * z) * (l ^ m / z) := by field_simp
     have e0 : (Q j).coeff 0 * l ^ m = ((Q j).coeff 0 * z) * (l ^ m / z) := by field_simp
-    rw [hConjPairAux x m, e1, e0, hCoeffMulZEq, ← hc, Complex.re_ofReal_mul, Complex.mul_re, ← hA2]
+    rw [hConjPairAux x m, e1, e0, hCoeffMulZEq, ← hc, Complex.re_ofReal_mul, Complex.mul_re, ← hAEqCoeffRe]
     ring
   have hw : ∀ m : ℕ, ‖l ^ m / z‖ = 1 := fun m => by
     rw [norm_div, norm_pow, hlNormOne, one_pow, hzNormOne, div_one]

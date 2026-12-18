@@ -1,6 +1,7 @@
 /- Reading edition
-Bounds each coordinate’s logarithmic height by the height of a tuple whose first
-coordinate is one by selecting the corresponding two entries.
+Bounds the logarithmic height of the pair formed by one coordinate and one by
+the height of the full tuple, whose first coordinate is one, by selecting the
+corresponding two entries.
 -/
 
 module

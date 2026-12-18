@@ -1,7 +1,12 @@
 /- Reading edition
-Defines an enlarged polynomial system encoding prime power factors, its auxiliary
-polynomial conditions, and reductions from prime selection to truncated counting and
-approximation bounds.
+Defines height bounds, an enlarged polynomial system encoding prime power factors,
+its auxiliary polynomial conditions, and truncated counting bounds. The reductions
+from prime selection to truncated counting and approximation bounds are stated as
+propositions only. Nothing is proved here. Warnings: `groupedExponent2` is the
+divisor in the grouped exponent quotient, and `leadingDivisorOfY` and
+`leadingCofactorOfY` are prime factor products and their quotient, not leading
+coefficients. `admissibilityImpliesBinomial` states that simple or square root
+admissibility implies extended admissibility. No binomial object occurs in it.
 -/
 
 module

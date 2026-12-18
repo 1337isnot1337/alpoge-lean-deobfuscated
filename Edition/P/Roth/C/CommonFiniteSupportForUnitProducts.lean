@@ -1,6 +1,7 @@
 /- Reading edition
 Constructs a finite set of places outside which every integer power product of a fixed
-finite family of number field units has absolute value one.
+finite family of number field units has absolute value one. The name `hWitness` states
+that a place lies outside that support. It is not a witness.
 -/
 
 module

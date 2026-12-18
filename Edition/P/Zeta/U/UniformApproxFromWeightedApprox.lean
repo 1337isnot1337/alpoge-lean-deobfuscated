@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that a weighted approximation for the conjugate lifts of every nondegenerate family
-yields the uniform approximation property with the same bound and error.
+Shows that a weighted approximation for the scaled components of one uniform family,
+with uniform profile bounds, yields the uniform approximation property with the same
+bound and error. Other uniform families enter through conjugation.
 -/
 
 module
@@ -26,8 +27,8 @@ theorem hasUniformApprox_of_weighted {w : Setup2 L} {ω : PrimeWeights2} {S : �
     [∀ α, NeZero (q α)] {X : ∀ α, SampleDomain → ResidueVector w.D (q α)} (hX : Uniform2 fun o α => X α o) {B e : ℝ}
     (h : w.HasWeightedApprox ω S n a (scaledComponent w X) B e) : HasUniformApprox w ω S n a q B e := by
   intro X' hX'
-  have hXFlipNondegenerate : Uniform2 fun o α => X' α o := by convert hX'
-  obtain ⟨g, hg⟩ := Uniform2.conj hX hXFlipNondegenerate
+  have hXPrimeUniform : Uniform2 fun o α => X' α o := by convert hX'
+  obtain ⟨g, hg⟩ := Uniform2.conj hX hXPrimeUniform
   have hV : ∀ α : σ × (L ≃ₐ[ℚ] L), Loc (scaledComponent w X α) := fun α => by
     obtain ⟨I, hI⟩ := Loc.comp hX.1 fun v => v α.1
     exact ⟨I, fun o o' ho => by

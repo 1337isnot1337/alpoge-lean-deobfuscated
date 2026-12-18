@@ -1,7 +1,15 @@
 /- Reading edition
-Expresses a finite-place logarithmic shift of a nonzero algebraic integer through its
-local norm. Then bounds a weighted sum over places of scaled linear form values by
-logarithmic norms of x.
+For a nonzero integral element at a finite place, proves the local shift
+exponent times the logarithm of the place norm equals the negative logarithm
+of the local norm. For integral scaled forms with positive integer scaling
+factors whose logarithms are at most c, a nonzero integral vector, and the
+selected unscaled form values nonzero at the chosen archimedean and finite
+places, it bounds the place-weight sum for the scaled forms. The bound is the
+logarithm of the unscaled left-hand side, plus n times the
+multiplicity-weighted infinite-place logarithmic norms of the vector, plus
+n times the field degree times c. Warning: scaled_rank_preserved states this
+inequality and nothing about rank, finite_place_bound_of_integral states an
+equality and not a bound, and hWitness binds two different facts.
 -/
 
 module

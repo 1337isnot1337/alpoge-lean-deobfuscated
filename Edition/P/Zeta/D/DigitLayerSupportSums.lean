@@ -1,6 +1,8 @@
 /- Reading edition
-Defines the j-th digit layer of a mod pᵏ variable, a tilted row weight (r − i)ω + c, and
-the box sum of weighted supports along a projective point.
+Defines the j-th digit layer of a mod p^n variable, a tilted row weight (r - i)ω + c, and
+a cone sum of digit partitions along a projective point. The last definition splits on
+the point. At none it reverses the coordinate index. At some u it applies the binomial
+matrix transform. The name tiltedWeight2 carries a suffix with no meaning in this file.
 -/
 
 module

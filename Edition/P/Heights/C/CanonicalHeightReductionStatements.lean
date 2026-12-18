@@ -1,6 +1,11 @@
 /- Reading edition
 Defines the coordinate, period, endomorphism and torsion hypotheses used to bound
 canonical heights, exceptional primes and the number of small rational points.
+Warning: `mollify` only repackages an abelian variety in the other structure form;
+no mollification occurs. `hasCompactSupport2` is an Ackermann-style bound, not a
+support condition. In `EmbeddingPeriodData`, `binaryEquiv` states that a subfield is
+a number field, `shearMatrix` states an integral block splitting, and in
+`CoordinateRankEmbedding`, `exceptionRateNNReal` is the existence of theta data.
 -/
 
 import P.Heights.A.AbelianVarietyHeightBoundStatements

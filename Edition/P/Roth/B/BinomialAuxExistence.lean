@@ -1,6 +1,7 @@
 /- Reading edition
-Combines the binomial Witt index count comparison with the general index-count criterion
-to establish existence of the binomial auxiliary polynomial.
+Assumes the binomial Witt index count comparison and applies the general index-count
+criterion to derive the binomial tail auxiliary criterion. The comparison itself is an
+assumed input, not proved here.
 -/
 
 module

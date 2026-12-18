@@ -153,7 +153,7 @@ end CanonicalHeights2.P.ThetaTensorTranslations
 open CanonicalHeights2.P.ThetaTensorTranslations in
 theorem CanonicalHeights2.P.theta_height_consequence_of_comparison (hk : CanonicalHeights2.ProjectiveHeightLaws) (quadratic_limit_of_bounded_defect : CanonicalHeights2.ApproximateParallelogramLimit) (cmp : CanonicalHeights2.HolomorphicCoordinateHeightComparison) : CanonicalHeights2.ThetaCanonicalHeightApproximation := by
   intro g G _ e Λ u hb I _ H y hs
-  obtain ⟨ϑ, hT, hThetaSpec, hSlotSpec⟩ := hs.ex
+  obtain ⟨ϑ, hT, hThetaNeZero, hThetaProjection⟩ := hs.ex
   obtain ⟨n, Λ', X, hle, hX⟩ := hb.consequence_of_common_and_shared
   obtain ⟨r, hr⟩ := ThetaArithmetic.T.exists_bounded_lattice_translate hb.localShiftPoint
   obtain ⟨B, hB⟩ := cmp ((Fin g → ℂ) × (Fin g → ℂ)) (I × I) ((I × I) × (I × I)) (Fin n × Fin n) e
@@ -163,7 +163,7 @@ theorem CanonicalHeights2.P.theta_height_consequence_of_comparison (hk : Canonic
       (hT.diff.comp (differentiable_fst.sub differentiable_snd)))
     (differentiable_complex_tensor (differentiable_complex_tensor (hT.diff.comp differentiable_fst) (hT.diff.comp differentiable_fst))
       (differentiable_complex_tensor (hT.diff.comp differentiable_snd) (hT.diff.comp differentiable_snd.neg)))
-    (fun p => ⟨complex_tensor_ne_zero (hThetaSpec _) (hThetaSpec _), complex_tensor_ne_zero (complex_tensor_ne_zero (hThetaSpec _) (hThetaSpec _)) (complex_tensor_ne_zero (hThetaSpec _) (hThetaSpec _))⟩) (cone_of_tensor_pair hX)
+    (fun p => ⟨complex_tensor_ne_zero (hThetaNeZero _) (hThetaNeZero _), complex_tensor_ne_zero (complex_tensor_ne_zero (hThetaNeZero _) (hThetaNeZero _)) (complex_tensor_ne_zero (hThetaNeZero _) (hThetaNeZero _))⟩) (cone_of_tensor_pair hX)
     ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _)) (by
       rintro ⟨z, w⟩
       obtain ⟨l, hl, h1⟩ := hr z
@@ -178,8 +178,8 @@ theorem CanonicalHeights2.P.theta_height_consequence_of_comparison (hk : Canonic
   have hy : ∀ a, y a ≠ 0 := by
     intro a h0
     obtain ⟨z, hz⟩ := hb.jet_block_map_eq_top a
-    obtain ⟨c, hc⟩ := hSlotSpec z a hz
-    refine hThetaSpec z ?_
+    obtain ⟨c, hc⟩ := hThetaProjection z a hz
+    refine hThetaNeZero z ?_
     rw [hc, h0]
     funext i
     simp
@@ -188,17 +188,17 @@ theorem CanonicalHeights2.P.theta_height_consequence_of_comparison (hk : Canonic
     intro a b
     obtain ⟨z, hz⟩ := hb.jet_block_map_eq_top a
     obtain ⟨w, hw⟩ := hb.jet_block_map_eq_top b
-    obtain ⟨c1, e1⟩ := hSlotSpec (z + w) (a + b) (add_mem hz hw)
-    obtain ⟨c2, e2⟩ := hSlotSpec (z - w) (a - b) (sub_mem hz hw)
-    obtain ⟨zSlotLabels, hzProjection⟩ := hSlotSpec z a hz
-    obtain ⟨slotLabels, hAlgProjection⟩ := hSlotSpec w b hw
-    obtain ⟨widthFactor, hCentralizerBounds⟩ := hSlotSpec (-w) (-b) (neg_mem hw)
+    obtain ⟨c1, e1⟩ := hThetaProjection (z + w) (a + b) (add_mem hz hw)
+    obtain ⟨c2, e2⟩ := hThetaProjection (z - w) (a - b) (sub_mem hz hw)
+    obtain ⟨zScalar, hzProjection⟩ := hThetaProjection z a hz
+    obtain ⟨slotLabels, hwProjection⟩ := hThetaProjection w b hw
+    obtain ⟨widthFactor, hNegWProjection⟩ := hThetaProjection (-w) (-b) (neg_mem hw)
     have h1 := hB (z, w) (CanonicalHeights2.toTensor2 (y (a + b)) (y (a - b))) (CanonicalHeights2.toTensor2 (CanonicalHeights2.toTensor2 (y a) (y a)) (CanonicalHeights2.toTensor2 (y b) (y (-b))))
-      (c1 * c2) (zSlotLabels * zSlotLabels * (slotLabels * widthFactor)) (by
+      (c1 * c2) (zScalar * zScalar * (slotLabels * widthFactor)) (by
         show complexTensor (ϑ (z + w)) (ϑ (z - w)) = _
         rw [e1, e2, complex_tensor_smul_smul, complex_tensor_map_embedding]) (by
         show complexTensor (complexTensor (ϑ z) (ϑ z)) (complexTensor (ϑ w) (ϑ (-w))) = _
-        rw [hzProjection, hAlgProjection, hCentralizerBounds, complex_tensor_smul_smul, complex_tensor_smul_smul, complex_tensor_smul_smul, complex_tensor_map_embedding, complex_tensor_map_embedding, complex_tensor_map_embedding])
+        rw [hzProjection, hwProjection, hNegWProjection, complex_tensor_smul_smul, complex_tensor_smul_smul, complex_tensor_smul_smul, complex_tensor_map_embedding, complex_tensor_map_embedding, complex_tensor_map_embedding])
     rw [(hk I I _ _).2.2.2.1 (hy _) (hy _),
       (hk (I × I) (I × I) _ _).2.2.2.1 (to_tensor_ne_zero (hy _) (hy _)) (to_tensor_ne_zero (hy _) (hy _)),
       (hk I I (y a) (y a)).2.2.2.1 (hy _) (hy _), (hk I I (y b) (y (-b))).2.2.2.1 (hy _) (hy _)] at h1

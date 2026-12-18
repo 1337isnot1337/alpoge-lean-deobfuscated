@@ -1,6 +1,9 @@
 /- Reading edition
-Bounds the logarithmic height of a quotient of bounded integer polynomial evaluations
-using coefficient heights, support cardinalities and the heights of monomial values.
+For `a b : MvPolynomial ι ℤ` satisfying `Bounded2 g a` and `Bounded2 g b`, bounds
+`logHeight₁ (aeval w a / aeval w b)` by
+`totalWeight K * (2 * g + 1) + g * ∑ l, logHeight₁ (w l)`, using coefficient and
+support bounds from `Bounded2` and a height bound for monomial values. Then packages
+the estimate as `holdsAfterForwardStep QuotientHeightBound`.
 -/
 
 import P.ExplicitBounds.O.OrderedProjectiveEstimateStages

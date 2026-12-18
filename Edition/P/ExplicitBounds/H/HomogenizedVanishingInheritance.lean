@@ -1,7 +1,8 @@
 /- Reading edition
-Proves that bounded polynomial relations vanishing at a point extend to an augmented point
-of ratio coordinates, by homogenizing with numerators and denominators and bounding each
-monomial and the combined sum.
+Transfers vanishing of a bounded polynomial between two points whose ratio coordinates
+share numerator and denominator data, by clearing denominators and bounding each monomial
+and the combined sum. The archive name `Bounded2` bundles a total-degree bound with a
+coefficient norm bound.
 -/
 
 import P.ExplicitBounds.T.TransferCertificateBoundStatements
@@ -116,14 +117,14 @@ theorem bounded_clearDenominators {g e : ℕ} (num den : Ψ → MvPolynomial τ 
 end QuotientVanishingTransfer
 
 theorem vanishing_inherited : QuotientVanishingTransfer := by
-  intro _ g e τ Ψ K S _ _ _ y w num den q q' hnd hy hw hq h hh h0
+  intro _ g e τ Ψ K S _ _ _ y w num den q q' hnd hy hw hVanishingTransfer h hh h0
   have hK := QuotientVanishingTransfer.aeval_clearDenominators num den hh.1 y q fun f => (hy f).2
   have hS := QuotientVanishingTransfer.aeval_clearDenominators num den hh.1 w q' fun f => (hw f).2
   have hB : Bounded2 (2 * (g + 1) * (card Ψ * e + 1)) (QuotientVanishingTransfer.clearDenominators4 g num den h) :=
     DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
         (by nlinarith [Nat.zero_le (card Ψ * e), Nat.zero_le (card Ψ * g * e)])
       (QuotientVanishingTransfer.bounded_clearDenominators num den hnd hh)
-  have h1 := hq _ hB (by rw [hK, h0, mul_zero])
+  have h1 := hVanishingTransfer _ hB (by rw [hK, h0, mul_zero])
   rw [hS] at h1
   exact ((IsUnit.prod_iff.mpr fun f _ => (hw f).1).pow g).mul_right_eq_zero.mp h1
 

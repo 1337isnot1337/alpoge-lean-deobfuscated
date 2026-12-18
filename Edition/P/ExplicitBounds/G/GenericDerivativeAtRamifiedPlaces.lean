@@ -1,6 +1,13 @@
 /- Reading edition
-Shows that at each ramified finite place, coefficients outside a proper linear subspace
-yield a transformed function whose derivative has valuation exp(e − 1).
+Assumes finite place and integrality bounds, a local derivative estimate, pole clearing
+operator bounds, and a ramified place uniformizer bound. For a bounded monic model presenting
+the function field, at a place where the chart lies over b with ramification index e ≥ 2,
+there is a proper submodule W of the coefficient space such that every coefficient vector
+outside W gives a weighted derivative of a quotient whose derivative has valuation
+exp (e - 1 : ℤ). Warning: each `hWitness` hypothesis states that the chart lies over the
+place, and the `stage_space_add`, `stage_space_smul`, and `stage_space_valuation_le_one`
+lemmas state linearity and a valuation bound for that weighted derivative, with no stage
+space defined.
 -/
 
 import P.ExplicitBounds.R.RamifiedPlacesAndDerivativeValuations
@@ -108,14 +115,14 @@ private theorem stage_space_smul (a : AlgNumbers) (c : Fin (2 * δ ^ 3 + 1) × F
   simp only [BoundedMonicModel.weightedDerivativeOfQuotient, Pi.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum, smul_div_assoc]
   exact C.iterated_operator_smul _ _ _ _ _
 
-private theorem stage_space_valuation_le_one (hModel4 : finitePlaceAndIntegralityBounds) (hPK :
+private theorem stage_space_valuation_le_one (hFinitePlaceBounds : finitePlaceAndIntegralityBounds) (hPK :
     poleClearingOperatorBounds) (hU : ramifiedPlaceUniformizerBound)
     (hg : M.PresentsFunctionField i C y) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) (he : 2 ≤ e)
     (c : Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers) : v.1 (M.weightedDerivativeOfQuotient i C y c) ≤ 1 := by
   obtain ⟨hb, -⟩ := hU K δ Λ M i Ω C y v b e hg hWitness he
   have ht := valuation_t_le_one_of_over C hWitness
   have hy := C.place_le_one_of_integral_over_adjoin ht (M.generator_is_integral i C y hg)
-  have heLeDelta : e ≤ δ := ((hModel4 Ω C).2.1 v b e hWitness).trans (M.model_extension_degree_bounds i C y hg).2
+  have heLeDelta : e ≤ δ := ((hFinitePlaceBounds Ω C).2.1 v b e hWitness).trans (M.model_extension_degree_bounds i C y hg).2
   unfold BoundedMonicModel.weightedDerivativeOfQuotient
   rw [value_C_eq_aeval_map i M.R, value_C_eq_aeval_map i M.Δ]
   refine (hPK Ω C v b e δ (2 * δ ^ 4) _ _ hWitness heLeDelta (eval_R_eq_zero_of_delta_root M i hb)
@@ -124,7 +131,7 @@ private theorem stage_space_valuation_le_one (hModel4 : finitePlaceAndIntegralit
     i.injective.comp (FaithfulSMul.algebraMap_injective _ _)
   have hMapDeltaNeZero : M.Δ.map (i.comp (algebraMap (𝓞 K) K)) ≠ 0 :=
     (Polynomial.map_ne_zero_iff hinj).mpr M.ne_zero
-  obtain ⟨m, hm, hMSpec⟩ := exists_aeval_valuation_exponent C hWitness hMapDeltaNeZero
+  obtain ⟨m, hm, hDeltaValuationEq⟩ := exists_aeval_valuation_exponent C hWitness hMapDeltaNeZero
   have hDeltaDegreeBound : M.Δ.natDegree ≤ 2 * δ ^ 3 := by
     have := (M.sized.2.2.1.2 0).1
     rwa [coeff_C_zero] at this
@@ -136,21 +143,21 @@ private theorem stage_space_valuation_le_one (hModel4 : finitePlaceAndIntegralit
     refine Valuation.map_sum_le _ fun p _ => (valuation_smul_le v _ _).trans ?_
     rw [map_mul, map_pow, map_pow]
     exact mul_le_one' (pow_le_one' ht _) (pow_le_one' hy _)
-  rw [map_div₀, hMSpec, div_eq_mul_inv, ← exp_neg, neg_neg]
+  rw [map_div₀, hDeltaValuationEq, div_eq_mul_inv, ← exp_neg, neg_neg]
   calc _ ≤ 1 * exp ((e * m : ℕ) : ℤ) := mul_le_mul_left hS _
     _ ≤ exp ((2 * δ ^ 4 : ℕ) : ℤ) := by
       rw [one_mul, exp_le_exp]
       exact_mod_cast hem
 
-theorem BoundedMonicModel.exists_derivative_exception_submodule (hModel4 : finitePlaceAndIntegralityBounds)
-    (hChar3 : localDerivativeEstimate) (hPK : poleClearingOperatorBounds)
+theorem BoundedMonicModel.exists_derivative_exception_submodule (hFinitePlaceBounds : finitePlaceAndIntegralityBounds)
+    (hLocalDerivativeEstimate : localDerivativeEstimate) (hPK : poleClearingOperatorBounds)
     (hU : ramifiedPlaceUniformizerBound) (hg : M.PresentsFunctionField i C y) {v : FunctionFieldPlace Ω} {b :
         AlgNumbers} {e : ℕ} (hWitness : C.Over v b e)
     (he : 2 ≤ e) :
     ∃ W : Submodule AlgNumbers (Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers), W ≠ ⊤ ∧
       ∀ c ∉ W, v.1 (C.d (M.weightedDerivativeOfQuotient i C y c)) = exp (e - 1 : ℤ) := by
   obtain ⟨hb, c₀, hc₀⟩ := hU K δ Λ M i Ω C y v b e hg hWitness he
-  have heLeDelta : e ≤ δ := ((hModel4 Ω C).2.1 v b e hWitness).trans (M.model_extension_degree_bounds i C y hg).2
+  have heLeDelta : e ≤ δ := ((hFinitePlaceBounds Ω C).2.1 v b e hWitness).trans (M.model_extension_degree_bounds i C y hg).2
   let W : Submodule AlgNumbers (Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers) :=
     { carrier := {c | v.1 (C.d (M.weightedDerivativeOfQuotient i C y c)) < exp (e - 1 : ℤ)}
       add_mem' := fun {c c'} hc hc' => by
@@ -177,11 +184,11 @@ theorem BoundedMonicModel.exists_derivative_exception_submodule (hModel4 : finit
   have hCZeroNotMem : c₀ ∉ W := by
     intro h
     have h' : v.1 (C.d (M.weightedDerivativeOfQuotient i C y c₀)) < exp (e - 1 : ℤ) := h
-    rw [C.derivative_valuation_of_uniformizer hChar3 hWitness hk₀] at h'
+    rw [C.derivative_valuation_of_uniformizer hLocalDerivativeEstimate hWitness hk₀] at h'
     exact lt_irrefl _ h'
   refine ⟨W, fun h => hCZeroNotMem (h ▸ Submodule.mem_top), fun c hc => ?_⟩
-  exact le_antisymm (C.derivative_valuation_le_of_integral hChar3 hWitness
-      (stage_space_valuation_le_one M i C y hModel4 hPK hU hg hWitness he c))
+  exact le_antisymm (C.derivative_valuation_le_of_integral hLocalDerivativeEstimate hWitness
+      (stage_space_valuation_le_one M i C y hFinitePlaceBounds hPK hU hg hWitness he c))
     (not_lt.mp fun h => hc h)
 
 end ArithBounds.FunctionFieldReduction

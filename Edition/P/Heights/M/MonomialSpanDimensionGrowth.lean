@@ -1,6 +1,7 @@
 /- Reading edition
 Defines spans of fixed-degree coordinate monomials and proves positivity, monotonicity,
 polynomial dimension bounds, and a criterion for finding a small growth step.
+Warning: `hIndexJ` is the bound `r (J * N) < 2 ^ J`, not an index.
 -/
 
 import Mathlib

@@ -1,6 +1,7 @@
 /- Reading edition
 Estimates norms on the line Re s = 3/5 and combines log-derivative bounds to show the
-contour integrand decays like (1+|t|)^(−3/2), giving an integral bound of order ξ^(8/5)/h.
+contour integrand decays like (1+|t|)^(−3/2). For ξ at least one and h between zero
+and ξ, the integral is at most a constant times ξ^(8/5)/h.
 -/
 
 module
@@ -50,13 +51,13 @@ theorem log_two_add_abs_le_four_mul_sqrt (t : ℝ) : Real.log (2 + |t|) ≤ 4 * 
           Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
       _ = 2 := Real.rpow_one 2
   have h5 : 0 ≤ (1 + |t|) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (by linarith) _
-  have hIdent2 : (2 + |t|) ^ (1 / 2 : ℝ) / (1 / 2) = 2 * (2 + |t|) ^ (1 / 2 : ℝ) := by ring
-  rw [hIdent2] at h1
+  have hAuxStep : (2 + |t|) ^ (1 / 2 : ℝ) / (1 / 2) = 2 * (2 + |t|) ^ (1 / 2 : ℝ) := by ring
+  rw [hAuxStep] at h1
   rw [h3] at h2
   linarith [mul_le_mul_of_nonneg_right h4 h5]
 
 theorem norm_bound_shift (D : LogDerivDecomposition sh) {C0 : ℝ}
-    (hUniformBound22 : ∀ (k : D.idx) (δ : ℝ) (s : ℂ), 0 < δ → δ ≤ 1 → 1 / 2 + δ ≤ s.re → s.re ≤ 3 →
+    (hLogDerivUniformBound : ∀ (k : D.idx) (δ : ℝ) (s : ℂ), 0 < δ → δ ≤ 1 → 1 / 2 + δ ≤ s.re → s.re ≤ 3 →
       ‖logDeriv (D.fn k) s‖ ≤ C0 * Real.log (2 + |s.im|) / δ)
     (σ : G) {ξ h : ℝ} (hξ : 1 ≤ ξ) (hh : 0 < h) (hHLeXi : h ≤ ξ) (t : ℝ) :
     ‖D.smoothedExplicitIntegrand σ ξ h (3 / 5 + t * I)‖ ≤
@@ -69,7 +70,7 @@ theorem norm_bound_shift (D : LogDerivDecomposition sh) {C0 : ℝ}
   have hu0 : 0 < u := by linarith
   have hu1 : 1 ≤ u := by linarith
   have hANonneg : 0 ≤ A := Finset.sum_nonneg fun τ _ => Finset.sum_nonneg fun k _ => norm_nonneg _
-  have hXiPos4 : 0 < ξ := by linarith
+  have hXiPos : 0 < ξ := by linarith
   have hsq : 1 ≤ u ^ (1 / 2 : ℝ) := Real.one_le_rpow hu1 (by norm_num)
   have hRecipNormLe : ‖1 / ((Fintype.card G : ℂ) * (s - 1))‖ ≤ 5 / 2 := by
     have hs1 : 2 / 5 ≤ ‖s - 1‖ := by
@@ -84,7 +85,7 @@ theorem norm_bound_shift (D : LogDerivDecomposition sh) {C0 : ℝ}
     nlinarith
   have hLogDerivNormLe : ∀ k, ‖logDeriv (D.fn k) s‖ ≤ 40 * |C0| * u ^ (1 / 2 : ℝ) := by
     intro k
-    have h1 := hUniformBound22 k (1 / 10) s (by norm_num) (by norm_num) (by rw [hs, re_threeFifths_line]; norm_num)
+    have h1 := hLogDerivUniformBound k (1 / 10) s (by norm_num) (by norm_num) (by rw [hs, re_threeFifths_line]; norm_num)
       (by rw [hs, re_threeFifths_line]; norm_num)
     rw [hs, im_threeFifths_line] at h1
     have h2 := log_two_add_abs_le_four_mul_sqrt t
@@ -117,23 +118,23 @@ theorem norm_bound_shift (D : LogDerivDecomposition sh) {C0 : ℝ}
     nlinarith
   have hsre : s.re = 3 / 5 := by rw [hs, re_threeFifths_line]
   have hW : ‖rampMellinKernel ξ h s‖ ≤ 800 / 9 * ξ ^ (8 / 5 : ℝ) / (h * u ^ 2) := by
-    have h1 := norm_rampMellin_le hXiPos4 hh (s := s) (by rw [hsre]; norm_num)
+    have h1 := norm_rampMellin_le hXiPos hh (s := s) (by rw [hsre]; norm_num)
     rw [hsre] at h1
     have e1 : (3 / 5 : ℝ) + 1 = 8 / 5 := by norm_num
     rw [e1] at h1
     have h2 : (ξ + h) ^ (8 / 5 : ℝ) ≤ (2 * ξ) ^ (8 / 5 : ℝ) :=
       Real.rpow_le_rpow (by linarith) (by linarith) (by norm_num)
     have h3 : (2 * ξ) ^ (8 / 5 : ℝ) = (2 : ℝ) ^ (8 / 5 : ℝ) * ξ ^ (8 / 5 : ℝ) :=
-      Real.mul_rpow (by norm_num) hXiPos4.le
+      Real.mul_rpow (by norm_num) hXiPos.le
     have h4 : (2 : ℝ) ^ (8 / 5 : ℝ) ≤ 4 := by
       calc (2 : ℝ) ^ (8 / 5 : ℝ) ≤ 2 ^ (2 : ℝ) :=
             Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
         _ = 4 := by rw [Real.rpow_two]; norm_num
-    have hP : 0 ≤ ξ ^ (8 / 5 : ℝ) := Real.rpow_nonneg hXiPos4.le _
+    have hP : 0 ≤ ξ ^ (8 / 5 : ℝ) := Real.rpow_nonneg hXiPos.le _
     have h5 : (ξ + h) ^ (8 / 5 : ℝ) ≤ 4 * ξ ^ (8 / 5 : ℝ) := by
       rw [h3] at h2
       nlinarith [mul_le_mul_of_nonneg_right h4 hP]
-    have hIdent2 : 9 / 100 * u ^ 2 ≤ ‖s‖ * ‖s + 1‖ := by
+    have hAuxStep : 9 / 100 * u ^ 2 ≤ ‖s‖ * ‖s + 1‖ := by
       have a1 := norm_threeFifths_line_ge t
       have a2 := norm_threeFifths_line_add_one_ge t
       rw [← hs] at a1 a2
@@ -145,7 +146,7 @@ theorem norm_bound_shift (D : LogDerivDecomposition sh) {C0 : ℝ}
       _ ≤ 2 * (4 * ξ ^ (8 / 5 : ℝ)) / (h * (9 / 100 * u ^ 2)) := by
           apply div_le_div₀ (by positivity) (by linarith) (by positivity)
           rw [mul_assoc]
-          exact mul_le_mul_of_nonneg_left hIdent2 hh.le
+          exact mul_le_mul_of_nonneg_left hAuxStep hh.le
       _ = 800 / 9 * ξ ^ (8 / 5 : ℝ) / (h * u ^ 2) := by
           field_simp
           ring
@@ -170,17 +171,17 @@ end LineIntegral
 theorem LogDerivDecomposition.exists_integral_bound (D : LogDerivDecomposition sh) : ∃ C : ℝ, ∀ (σ : G) (ξ h : ℝ), 1 ≤ ξ → 0 < h → h ≤ ξ →
     ‖1 / (2 * Real.pi) * ∫ t : ℝ, D.smoothedExplicitIntegrand σ ξ h (3 / 5 + t * I)‖ ≤
       C * ξ ^ (8 / 5 : ℝ) / h := by
-  obtain ⟨C0, -, hUniformBound22⟩ := D.exists_logDeriv_bound
+  obtain ⟨C0, -, hLogDerivUniformBound⟩ := D.exists_logDeriv_bound
   set K : ℝ := (5 / 2 + 40 * (∑ τ : G, ∑ k, ‖D.coef τ k‖) * |C0|) * (800 / 9) with hK
   have hgi : Integrable (fun t : ℝ => (1 + ‖t‖) ^ (-(3 / 2 : ℝ))) :=
     integrable_one_add_norm (by rw [Module.finrank_self]; norm_num)
   refine ⟨K * (∫ t : ℝ, (1 + ‖t‖) ^ (-(3 / 2 : ℝ))) / (2 * Real.pi),
     fun σ ξ h hξ hh hHLeXi => ?_⟩
-  have hXiPos4 : 0 < ξ := by linarith
+  have hXiPos : 0 < ξ := by linarith
   have hint : ‖∫ t : ℝ, D.smoothedExplicitIntegrand σ ξ h (3 / 5 + t * I)‖ ≤
       ∫ t : ℝ, K * ξ ^ (8 / 5 : ℝ) / h * (1 + ‖t‖) ^ (-(3 / 2 : ℝ)) :=
     norm_integral_le_of_norm_le (hgi.const_mul _)
-      (Filter.Eventually.of_forall (LineIntegral.norm_bound_shift D hUniformBound22 σ hξ hh hHLeXi))
+      (Filter.Eventually.of_forall (LineIntegral.norm_bound_shift D hLogDerivUniformBound σ hξ hh hHLeXi))
   rw [integral_const_mul] at hint
   have hnc : ‖(1 / (2 * (Real.pi : ℂ)))‖ = 1 / (2 * Real.pi) := by
     rw [norm_div, norm_one, norm_mul, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le]

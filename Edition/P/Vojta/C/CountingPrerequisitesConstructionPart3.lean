@@ -1,6 +1,10 @@
 /- Reading edition
-Combines rational place facts, derivation results, regular system elimination, and growth
-estimates to construct the prerequisites for counting.
+`counting_prerequisites` fills the fields of `CountingPrerequisites` with existing results and proves no
+estimate. The place, short-vector, bracket, and symplectic fields come from `stages2`. The
+derivation fields come from `LogJacobianBounds` and `TensorValuationExtension`. The regular-system
+fields come from `Main7.SubstMap`. The growth, parameter, factor, and limit fields use
+`growth_properties_hold3`, `s`, and `One.tower_exponent_bound`. Warning: `counting_prerequisites` reads no
+coordinate. It is the assembled `CountingPrerequisites` value.
 -/
 
 import P.Vojta.Q.QuantitativeAtlasInputAssembly

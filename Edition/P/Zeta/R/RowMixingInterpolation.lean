@@ -1,6 +1,8 @@
 /- Reading edition
 Interpolates linearly between two profiles, proves the mixtures stay admissible and
 dominated, and combines error bounds to approximate a scaled sum by a single mixed gather.
+Warnings: `hValidAll` says the scaled gather rows lie in the fixed polar.
+`hc1` says one is at most the depth. It is not about the constant `c1`.
 -/
 
 module
@@ -181,7 +183,7 @@ theorem mixed_interpolation_bound (hH : Quantitative2.BandApproximantExists L) :
     rintro (_ | j)
     · exact (E.ℛ.outputNode F.X (hSizeImpliesShiftChain hBaseSizeParams) F.adm hX).smul _
     · exact (E.ℛ.outputNode (F.coords3 j) (hSizeImpliesShiftChain hs₁) hs₁.2.2.2.2 (hXsNondeg j)).smul _
-  have hSecondInFixedPolar : ∀ i, InFixedPolar (mixedGatherRows F u i) := by
+  have hMixedInFixedPolar : ∀ i, InFixedPolar (mixedGatherRows F u i) := by
     rintro (_ | j)
     · exact E.ℛ.outputNode F.X (hSizeImpliesShiftChain hScaledSize2) F.adm hX
     · exact E.ℛ.outputNode (F.coords3 j) (hSizeImpliesShiftChain hMixedSizeParams) hMixedSizeParams.2.2.2.2 (hXsNondeg j)
@@ -205,7 +207,7 @@ theorem mixed_interpolation_bound (hH : Quantitative2.BandApproximantExists L) :
     rintro (_ | j)
     · exact hSmulNorm hu1 (h4 E hESize F.m F.q F.exceptionRateNNReal F.X hBaseSizeParams hX)
     · exact hSmulNorm hu1 (h4 E hESize F.m F.q₁ F.s (F.coords3 j) hs₁ (hXsNondeg j))
-  have hSecondNormLeZSq : ∀ i, norm2 (mixedGatherRows F u i) ≤ E.Z ^ 2 := by
+  have hMixedNormLeZSq : ∀ i, norm2 (mixedGatherRows F u i) ≤ E.Z ^ 2 := by
     rintro (_ | j)
     · exact h4 E hESize F.m F.q (u • F.exceptionRateNNReal) F.X hScaledSize2 hX
     · exact h4 E hESize F.m F.q₁ (F.mixRows u) (F.coords3 j) hMixedSizeParams (hXsNondeg j)
@@ -221,7 +223,7 @@ theorem mixed_interpolation_bound (hH : Quantitative2.BandApproximantExists L) :
       have d3 : dist (E.ℛ.evalOrZero (F.mixRows u) F.q₁ (F.coords3 j)) (E.ℛ.evalOrZero ((1 - u) • F.y) F.q₁ (F.coords3 j) ⊞₂
           E.ℛ.evalOrZero (u • F.s) F.q₁ (F.coords3 j)) ≤ E.sc.e * E.sc.T ^ 2 :=
         ZetaTheory.RealizationSystem.dist_gather_add_box_le E.ℛ hc1 (hSizeImpliesShiftChain huy) (hSizeImpliesShiftChain hus) (hSizeImpliesShiftChain hMixedSizeParams) hy₁.2.2.2.2 (hXsNondeg j)
-      have hMixedConeEstimate := MetricCone.dist_box_eq_of_compatible ((1 - u) • E.ℛ.evalOrZero F.y F.q₁ (F.coords3 j)) (u • E.ℛ.evalOrZero F.s F.q₁ (F.coords3 j))
+      have hMixedDistBoxEq := MetricCone.dist_box_eq_of_compatible ((1 - u) • E.ℛ.evalOrZero F.y F.q₁ (F.coords3 j)) (u • E.ℛ.evalOrZero F.s F.q₁ (F.coords3 j))
         (E.ℛ.evalOrZero ((1 - u) • F.y) F.q₁ (F.coords3 j)) (E.ℛ.evalOrZero (u • F.s) F.q₁ (F.coords3 j))
       have hMixedDistTriangle := dist_triangle ((1 - u) • E.ℛ.evalOrZero F.y F.q₁ (F.coords3 j) ⊞₂ u • E.ℛ.evalOrZero F.s F.q₁ (F.coords3 j))
         (E.ℛ.evalOrZero ((1 - u) • F.y) F.q₁ (F.coords3 j) ⊞₂ E.ℛ.evalOrZero (u • F.s) F.q₁ (F.coords3 j)) (E.ℛ.evalOrZero (F.mixRows u) F.q₁ (F.coords3 j))
@@ -229,8 +231,8 @@ theorem mixed_interpolation_bound (hH : Quantitative2.BandApproximantExists L) :
       simp only [complementaryGatherRows, scaledGatherRows, mixedGatherRows]
       linarith
   have hN := BoxExpansion.dist_box_sum_sq_le E.w F.digitsOf hFamilySpec (complementaryGatherRows F u) (scaledGatherRows F u) (mixedGatherRows F u) (E.Z ^ 2)
-    (3 * (E.sc.e * E.sc.T ^ 2)) hFirstInFixedPolar hValidAll hSecondInFixedPolar hfA hfB hfC hnA hnB hSecondNormLeZSq hd
-  set mixedGatherSum := E.ℛ.evalOrZero (u • F.exceptionRateNNReal) F.q F.X ⊞₂ coneSum Finset.univ fun k => E.ℛ.evalOrZero (F.mixRows u) F.q₁ (F.coords3 k) with hNondegSecond
+    (3 * (E.sc.e * E.sc.T ^ 2)) hFirstInFixedPolar hValidAll hMixedInFixedPolar hfA hfB hfC hnA hnB hMixedNormLeZSq hd
+  set mixedGatherSum := E.ℛ.evalOrZero (u • F.exceptionRateNNReal) F.q F.X ⊞₂ coneSum Finset.univ fun k => E.ℛ.evalOrZero (F.mixRows u) F.q₁ (F.coords3 k) with hMixedGatherSumEq
   have hA : coneSum Finset.univ (complementaryGatherRows F u) = (1 - u) • F.cutAtSix := by
     rw [ZetaTheory.RealizationSystem.finset_box_sum_option_of_flat hFamilySpec _ hFirstInFixedPolar hfA]
     simp only [complementaryGatherRows, MetricCone.zero_box, CopyFrame.cutAtSix, PrimeCoordinates.smul_box_sum]
@@ -238,8 +240,8 @@ theorem mixed_interpolation_bound (hH : Quantitative2.BandApproximantExists L) :
     rw [ZetaTheory.RealizationSystem.finset_box_sum_option_of_flat hFamilySpec _ hValidAll hfB]
     simp only [scaledGatherRows, CopyFrame.p, PrimeCoordinates.smul_box_sum, MetricCone.smul_box]
   have hC : coneSum Finset.univ (mixedGatherRows F u) = mixedGatherSum := by
-    rw [ZetaTheory.RealizationSystem.finset_box_sum_option_of_flat hFamilySpec _ hSecondInFixedPolar hfC]
-    simp only [mixedGatherRows, hNondegSecond]
+    rw [ZetaTheory.RealizationSystem.finset_box_sum_option_of_flat hFamilySpec _ hMixedInFixedPolar hfC]
+    simp only [mixedGatherRows, hMixedGatherSumEq]
   rw [hA, hB, hC, Fintype.card_option, Fintype.card_fin] at hN
   push_cast at hN
   have hSmulMixEq : (1 + t) • ((1 - u) • F.cutAtSix ⊞₂ u • F.p) = F.cutAtSix ⊞₂ t • F.p := by

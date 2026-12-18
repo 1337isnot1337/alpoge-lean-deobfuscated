@@ -1,6 +1,8 @@
 /- Reading edition
 Uses a pivot with integral p-adic multipliers to preserve the determinant while making
-coordinate ratios p-adically integral in every other row.
+coordinate ratios p-adically integral in every other row. The lemma
+`nonempty_option_fin_equiv_of_card` chooses that pivot and its multipliers. It states
+no option, equivalence or cardinality claim.
 -/
 
 import P.ExplicitBounds.C.ConjugateTangentStatements

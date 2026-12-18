@@ -1,6 +1,7 @@
 /- Reading edition
-Defines several explicit natural-number constants, polynomial in the dimension, degree and
-radius parameters, that feed into later quantitative bounds.
+Defines several explicit natural-number constants that feed into later quantitative
+bounds. They are built from the dimension, degree and radius parameters, with powers
+and factorials where the formulas state them.
 -/
 
 module

@@ -16,7 +16,7 @@ namespace ArithBounds.FunctionFields2
 
 variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGraphSizeBound k F]
 
-section SupportingLemmas3
+section SupportingLemmas
 
 variable (p : ℕ) [Fact p.Prime] [CharP F p]
 
@@ -45,13 +45,13 @@ private theorem trace_pth_power {K L : Type} [Field K] [Field L] [Algebra K L]
       zero_pow (Fact.out : p.Prime).ne_zero]
 
 theorem trace_cartier {x : F} (hx : isSeparatingParameter k x) [hasGraphSizeBound k k⟮x⟯] (w : k⟮x⟯)
-    (hwK : isSeparatingParameter k w) (hIntegral35 : isSeparatingParameter k (w : F)) (h : F) :
+    (hwK : isSeparatingParameter k w) (hSepW : isSeparatingParameter k (w : F)) (h : F) :
     Algebra.trace k⟮x⟯ F (cartier p (w : F) h) = cartier p w (Algebra.trace k⟮x⟯ F h) := by
   have := hx.2
   have : CharP k⟮x⟯ p := (algebraMap k⟮x⟯ F).charP (algebraMap k⟮x⟯ F).injective p
-  obtain ⟨c, hc, -⟩ := exists_unique_p_basis_expansion p hIntegral35 h
+  obtain ⟨c, hc, -⟩ := exists_unique_p_basis_expansion p hSepW h
   have hcx : pBasisCoeffs p (w : F) h = c :=
-    p_basis_coeffs_eq_of_unique p (exists_unique_p_basis_expansion p hIntegral35 h) hc
+    p_basis_coeffs_eq_of_unique p (exists_unique_p_basis_expansion p hSepW h) hc
   have hTraceSum : Algebra.trace k⟮x⟯ F h = ∑ i : Fin p,
       Algebra.trace k⟮x⟯ F (c i) ^ p * w ^ (i : ℕ) := by
     conv_lhs => rw [hc]
@@ -65,6 +65,6 @@ theorem trace_cartier {x : F} (hx : isSeparatingParameter k x) [hasGraphSizeBoun
   unfold cartier
   rw [p_basis_coeffs_eq_of_unique p hu hTraceSum, hcx]
 
-end SupportingLemmas3
+end SupportingLemmas
 
 end ArithBounds.FunctionFields2

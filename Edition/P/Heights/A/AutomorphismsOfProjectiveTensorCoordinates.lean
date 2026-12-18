@@ -31,9 +31,9 @@ theorem proportional_biquadratic_eval [Fintype ι] (L : BiquadraticMatrix ι) (h
   refine ⟨c * c * (c' * c'), mul_ne_zero (mul_ne_zero a a) (mul_ne_zero a' a'), Eq.trans (congrArg (L *ᵥ ·) (funext fun p => ?_)) (mulVec_smul L _ _)⟩
   simp only [toTensor2, tensorPower, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul]
   ring
-theorem proportional_left_of_tensor (h : NonzeroScalarProportional (toTensor2 x y) (toTensor2 x' y')) (x0 : x ≠ 0) (hyNe2 : y ≠ 0) : NonzeroScalarProportional x x' := by
+theorem proportional_left_of_tensor (h : NonzeroScalarProportional (toTensor2 x y) (toTensor2 x' y')) (x0 : x ≠ 0) (hyNeZero : y ≠ 0) : NonzeroScalarProportional x x' := by
   obtain ⟨c, -, e⟩ := h
-  obtain ⟨j, hj⟩ := Function.ne_iff.1 hyNe2
+  obtain ⟨j, hj⟩ := Function.ne_iff.1 hyNeZero
   have q : x = (c * y' j / y j) • x' := funext fun i => by
     have w : x i * y j = c * (x' i * y' j) := congrFun e (i, j)
     show x i = c * y' j / y j * x' i
@@ -43,9 +43,9 @@ theorem proportional_left_of_tensor (h : NonzeroScalarProportional (toTensor2 x 
 end CanonicalHeights2.P.WittVectors3
 
 open CanonicalHeights2.P.WittVectors3 in
-theorem CanonicalHeights2.P.is_galois_of_algebraic_alg_closed (hExistence7 : CanonicalHeights2.DefiningMatrixHeightBound) : CanonicalHeights2.GaloisActionOnDomainPoints := by
+theorem CanonicalHeights2.P.is_galois_of_algebraic_alg_closed (hDefiningBound : CanonicalHeights2.DefiningMatrixHeightBound) : CanonicalHeights2.GaloisActionOnDomainPoints := by
   intro ι T D _ _ _ k R β x ξ τ m γ hγ
-  obtain ⟨L₀, G, q, -⟩ := hExistence7 ι T D k R β x ξ τ m
+  obtain ⟨L₀, G, q, -⟩ := hDefiningBound ι T D k R β x ξ τ m
   obtain ⟨L, hL, hLx⟩ : ∃ L : CanonicalHeights2.BiquadraticMatrix ι, (∀ i j, L i j ∈ k) ∧ CanonicalHeights2.ProjectiveAdditionLaw x L := by
     obtain ⟨c, hcMem, hx⟩ := q.exact
     exact ⟨c • L₀, fun i j => k.mul_mem hcMem (q.hSupported6 i j), m.ext _ hx⟩

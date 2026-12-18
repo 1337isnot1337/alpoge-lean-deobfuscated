@@ -1,7 +1,8 @@
 /- Reading edition
 Shows that iterated derivations and dual-basis derivations applied to weighted elements of
-a locally realizable germ stay weighted, with level increases controlled by powers of the
-endpoint cut weight.
+an admissible germ stay weighted, with level increases controlled by powers of the
+endpoint cut weight. The coordinate derivative set is also shown finite, with a
+cardinality bound.
 -/
 
 import P.Vojta.A.AtlasValuationAndHeightTransfer
@@ -12,15 +13,15 @@ open ArithmeticCore.Complete2 ArithmeticCore.UniformSelection.PolyNorms
 
 namespace CoordinateDerivativeSetAssembly
 
-private lemma small_mono11 {X b b' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ} (hX : 1 ≤ X) (h : b ≤ b')
+private lemma small_mono {X b b' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ} (hX : 1 ≤ X) (h : b ≤ b')
     (hP : Small2 X b P) : Small2 X b' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right hX h)⟩
 
-private lemma locally_realizable_of_level_add_weight_le {F : Type} [Field F] {𝒢 : Germ F} {a X L L' k k' : ℕ}
+private lemma admissible_of_level_add_weight_le {F : Type} [Field F] {𝒢 : Germ F} {a X L L' k k' : ℕ}
     (h : 𝒢.Admissible4 a X L k) (hL : L ≤ L') (hle : L' + endpointCutWeight a k' ≤ L + endpointCutWeight a k) :
     𝒢.Admissible4 a X L' k' := by
   obtain ⟨hs, hLimitEq, hX, hH⟩ := h
-  refine ⟨hs, hLimitEq.trans hL, hX, fun H hHNonneg hHomogeneous => hH H hHNonneg (small_mono11 (by omega) ?_ hHomogeneous)⟩
+  refine ⟨hs, hLimitEq.trans hL, hX, fun H hHNonneg hSmall => hH H hHNonneg (small_mono (by omega) ?_ hSmall)⟩
   exact Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) hle)
 
 private lemma endpointCutWeight_four_eq_sq (a : ℕ) : endpointCutWeight a 4 = endpointCutWeight a 2 * endpointCutWeight a 2 := by
@@ -44,34 +45,34 @@ private lemma weightedSimplex_iteratedDeriv {F : Type} [Field F] [CharZero F] {�
     have hc := add_two_le_endpointCutWeight_two a
     set c := endpointCutWeight a 2 with hcEq
     have hk : Λ.length + 3 ≤ c := by omega
-    have hRealizable : 𝒢.Admissible4 a X (L + (Λ.length + 2) * c) 2 := by
-      refine locally_realizable_of_level_add_weight_le hr (by omega) ?_
+    have hAdmissible : 𝒢.Admissible4 a X (L + (Λ.length + 2) * c) 2 := by
+      refine admissible_of_level_add_weight_le hr (by omega) ?_
       rw [endpointCutWeight_four_eq_sq, ← hcEq]
       have : (Λ.length + 3) * c ≤ c * c := Nat.mul_le_mul_right c hk
       nlinarith
     have hSimplex : ∀ i, 𝒢.weightedSimplex X (L + (Λ.length + 2) * c) (v l (𝒢.T i)) := fun i =>
       (hR F 𝒢 a X (L + 2 * c)).1 _ _ _ (by omega) le_rfl
         (by nlinarith) (hWitness l i)
-    have := (hR F 𝒢 a X (L + (Λ.length + 2) * c)).2.2.2.2.2.1 _ (v l) hRealizable
+    have := (hR F 𝒢 a X (L + (Λ.length + 2) * c)).2.2.2.2.2.1 _ (v l) hAdmissible
       (ih (by omega)) hSimplex
     have heq : L + (Λ.length + 2) * c + c = L + (Λ.length + 1 + 2) * c := by ring
     rw [heq] at this
     exact this
 
 private lemma weightedSimplex_dualBasisDeriv_coord {F : Type} [Field F] [CharZero F] {𝒢 : Germ F} (hR : GermBasicProperties)
-    (hChainRule5 : PerturbationStabilityStatement) {a X L s : ℕ} (hX : 2 ≤ X) (hr : 𝒢.Admissible4 a X L 4) {t : Fin s → 𝒢.K}
+    (hPerturbStability : PerturbationStabilityStatement) {a X L s : ℕ} (hX : 2 ≤ X) (hr : 𝒢.Admissible4 a X L 4) {t : Fin s → 𝒢.K}
     (ht : ∀ j, 𝒢.weightedSimplex X L (t j)) (I : Fin 𝒢.s → Fin s) (l i : Fin 𝒢.s) :
     𝒢.weightedSimplex X (L + 2 * endpointCutWeight a 2) (dualDerivation2 𝒢.D (t ∘ I) l (𝒢.T i)) := by
   have hc := add_two_le_endpointCutWeight_two a
-  have hRealizableL : 𝒢.Admissible4 a X L 2 := locally_realizable_of_level_add_weight_le hr le_rfl (by
+  have hAdmissibleL : 𝒢.Admissible4 a X L 2 := admissible_of_level_add_weight_le hr le_rfl (by
     rw [endpointCutWeight_four_eq_sq]; nlinarith)
-  have hRealizableCut : 𝒢.Admissible4 a X (L + endpointCutWeight a 2) 2 := locally_realizable_of_level_add_weight_le hr (by omega) (by
+  have hAdmissibleCut : 𝒢.Admissible4 a X (L + endpointCutWeight a 2) 2 := admissible_of_level_add_weight_le hr (by omega) (by
     rw [endpointCutWeight_four_eq_sq]; nlinarith)
   have hD := ((hR F 𝒢 a X L).2.1 hX).1.2
   set M : Matrix (Fin 𝒢.s) (Fin 𝒢.s) 𝒢.K := Matrix.of fun b k => 𝒢.D b ((t ∘ I) k) with hM
   have hSimplexCut : ∀ b k, 𝒢.weightedSimplex X (L + endpointCutWeight a 2) (M b k) := fun b k =>
-    (hR F 𝒢 a X L).2.2.2.2.2.1 _ (𝒢.D b) hRealizableL (ht (I k)) fun i => hD b i
-  have hinv := ((hChainRule5 F 𝒢 a X (L + endpointCutWeight a 2) hRealizableCut).2.1 (Fin 𝒢.s) M
+    (hR F 𝒢 a X L).2.2.2.2.2.1 _ (𝒢.D b) hAdmissibleL (ht (I k)) fun i => hD b i
+  have hinv := ((hPerturbStability F 𝒢 a X (L + endpointCutWeight a 2) hAdmissibleCut).2.1 (Fin 𝒢.s) M
     (by rw [Fintype.card_fin]; exact hr.1) hSimplexCut).2.1 l i
   have hRowEq : dualDerivation2 𝒢.D (t ∘ I) l (𝒢.T i) = M⁻¹ l i := by
     rw [dualDerivation2, ← Derivation.coeFn_coe, Derivation.coe_sum_linearMap, LinearMap.sum_apply]
@@ -92,7 +93,7 @@ end CoordinateDerivativeSetAssembly
 
 open CoordinateDerivativeSetAssembly in
 theorem dual_basis_iterated_weight_bound : CoordinateDerivativeSetAssembly := by
-  intro hR hChainRule5 F _ _ 𝒢 a X L s t h hr hs ht hh
+  intro hR hPerturbStability F _ _ 𝒢 a X L s t h hr hs ht hh
   classical
   have hX : 2 ≤ X := hr.2.2.1
   have hna : 𝒢.s ≤ a := hr.1
@@ -125,7 +126,7 @@ theorem dual_basis_iterated_weight_bound : CoordinateDerivativeSetAssembly := by
   · have hc := add_two_le_endpointCutWeight_two a
     rintro u (⟨j, rfl⟩ | ⟨I, Λ, hΛ, rfl⟩)
     · exact (hR F 𝒢 a X L).1 _ _ _ (by omega) le_rfl (by omega) (ht j)
-    · have := weightedSimplex_iteratedDeriv hR hX hr _ (weightedSimplex_dualBasisDeriv_coord hR hChainRule5 hX hr ht I) hh Λ (by omega)
+    · have := weightedSimplex_iteratedDeriv hR hX hr _ (weightedSimplex_dualBasisDeriv_coord hR hPerturbStability hX hr ht I) hh Λ (by omega)
       refine (hR F 𝒢 a X _).1 _ _ _ (by omega) le_rfl ?_ this
       rw [endpointCutWeight_four_eq_sq]
       have : (Λ.length + 2) * endpointCutWeight a 2 ≤ endpointCutWeight a 2 * endpointCutWeight a 2 :=

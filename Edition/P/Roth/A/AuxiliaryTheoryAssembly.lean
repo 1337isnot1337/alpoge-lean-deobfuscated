@@ -1,7 +1,8 @@
 /- Reading edition
-Combines squarefree reduction, Frobenius certificates, dimension counting and related
-hypotheses to produce the auxiliary polynomial conclusion for given depth and weight
-parameters.
+Proves the binary auxiliary assembly statement from assumed counting, input, depth,
+derivation, existence, bridge, splitting and evaluation inputs. The auxiliary polynomial
+is a Witt Frobenius substitution. Warning: `log_padded_tensor_nonneg` states
+`0 ≤ Real.log (binaryCoeffNorm F)`, with no padded tensor.
 -/
 
 module
@@ -32,7 +33,7 @@ theorem aux_construction_main : BinaryAuxiliaryAssembly := by
   refine ⟨D, hD0, ?_, ?_⟩
   · refine hDNotDvd.trans (mul_le_mul_of_nonneg_right ?_ (by linarith [log_padded_tensor_nonneg F]))
     exact_mod_cast hKCube
-  intro x y hx hy hxy hF0 p hp hkp hpAux lam s τ hLamBound hs hsNonneg hTauNonneg3 hτ1 hTauLeOne hτ2 hTauUpper
+  intro x y hx hy hxy hF0 p hp hkp hpAux lam s τ hLamBound hs hsNonneg hTauNonneg hτ1 hTauLeOne hτ2 hTauUpper
   have hpNotDvdD : ¬ (p : ℤ) ∣ D := fun h' => hpAux (dvd_mul_of_dvd_right h' _)
   have hpxy : ¬ (p : ℤ) ∣ x * y := fun h' => hpAux (dvd_mul_of_dvd_left h' _)
   obtain ⟨ha0, hsq⟩ := hDBound p hpNotDvdD
@@ -42,9 +43,9 @@ theorem aux_construction_main : BinaryAuxiliaryAssembly := by
   obtain ⟨f, δ, hfInt, hfh, hδ, hfBound⟩ := hExists (2 * (n - 1)) e p (by omega) (PrimeCoordinates.PrimeFieldClosure p) (Fin 2) (binaryDepth n) Q e
     (fun _ => hn) hS hQDeg hQ le_rfl
   refine ⟨wittFrobeniusSubstitution p _ _ (X 0 * X 1) ^ (2 * h), ?_, hEvalMem p n h F x y hn hpxy⟩
-  refine binary_constraint_bound_of_bezout hBridgeExists hn hfInt hfh (by omega) hKFive hQ hfBound (fun I hI => ?_) hTauNonneg3 hTauLeOne
+  refine binary_constraint_bound_of_bezout hBridgeExists hn hfInt hfh (by omega) hKFive hQ hfBound (fun I hI => ?_) hTauNonneg hTauLeOne
   refine exists_binary_relation_space_reduction hSplit hDepthExpLower hDerivationAux hn (by omega) hF.1 hAlphaBeta hprim hind hQ hQProp hPairwise (by omega) hκ hLamBound hs
-    hsNonneg hTauNonneg3 hτ1 hTauLeOne hτ2 hTauUpper I ?_
+    hsNonneg hTauNonneg hτ1 hTauLeOne hτ2 hTauUpper I ?_
   have h4 : ((t₀ + 2 * (2 * (n - 1)) : ℕ) : ℝ) ≤ ν := by exact_mod_cast (by omega : t₀ + 2 * (2 * (n - 1)) ≤ ν)
   push_cast at h4 hI ⊢
   linarith

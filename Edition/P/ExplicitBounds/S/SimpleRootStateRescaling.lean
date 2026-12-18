@@ -1,7 +1,10 @@
 /- Reading edition
-Uses Hasse derivatives and a common rescaling factor to replace state equations by monic
-equations with simple roots while preserving restricted coordinates and bounding
-coefficients.
+Uses Hasse derivatives and a common rescaling factor to give the already monic state
+equations simple roots. The unscaled left and right data stay fixed. The scale and the
+root point are multiplied by `commonScale S`. Under `2 ≤ X` and `r ≤ b`, rescaled
+coefficients are small with parameter `(b + 2) ^ 3`. Warning: `boundedStructure_zero`
+proves smallness of the zero polynomial, not a property of a bounded structure. Warning:
+`vanishingOrder` gives the zero polynomial order zero, not infinite order.
 -/
 
 import P.ExplicitBounds.L.LevelBoundStatements
@@ -99,7 +102,7 @@ theorem deriv_hasse_pred_order_eval_ne_zero [CharZero K] (g : K[X]) (z : K) (hg 
 
 end Order
 
-section VariableIndex
+section CoefficientSmallnessBounds
 variable {σ : Type}
 
 theorem coeff_l1_norm_c_mul_le (n : ℤ) (P : MvPolynomial σ ℤ) : ArithBounds.coeffL1Norm (MvPolynomial.C n * P) ≤
@@ -126,7 +129,7 @@ theorem small_one {X B : ℕ} (hX : 1 ≤ X) : Construction6.Small2 X B (1 : MvP
 theorem boundedStructure_zero {X B : ℕ} : Construction6.Small2 X B (0 : MvPolynomial σ ℤ) :=
     ⟨by simp, by simp [Construction6.coeffL1Norm]⟩
 
-end VariableIndex
+end CoefficientSmallnessBounds
 
 section State
 variable {X b s r d : ℕ} {a : Fin d → ℚ} (S : Construction6.SumProductState X b s r a)
@@ -259,7 +262,7 @@ theorem binomial_product_le_pow (hX : 2 ≤ X) (hr : r ≤ b) (t : Finset (Fin r
 theorem rescaled_equation_coeff_small (hX : 2 ≤ X) (hr : r ≤ b) (k : ℕ) :
     Construction6.Small2 X ((b + 2) ^ 3) ((rescaledEquation S i).coeff k) := by
   have hX1 : 1 ≤ X := by omega
-  have hComp := (S.hEntries2 i).2.1.1
+  have hEqnNatDegreeLeB := (S.hEntries2 i).2.1.1
   have ho := one_le_order S i
   have ho' := order_le_equation_degree S i
   rw [rescaledEquation, coeff_rescale2]
@@ -278,7 +281,7 @@ theorem rescaled_equation_coeff_small (hX : 2 ≤ X) (hr : r ≤ b) (k : ℕ) :
     rw [Int.natAbs_natCast]
     refine le_trans (Nat.mul_le_mul_right _ ?_) (rescaling_product_le_cubic_power hX1)
     have hOneLeXPow2 : 1 ≤ X ^ b := Nat.one_le_pow _ _ (by omega)
-    have hLeB : simpleRootDegree S i ≤ b := (Nat.sub_le _ _).trans hComp
+    have hLeB : simpleRootDegree S i ≤ b := (Nat.sub_le _ _).trans hEqnNatDegreeLeB
     refine Nat.mul_le_mul ?_ (Nat.mul_le_mul ?_ ?_)
     · exact (Nat.choose_le_two_pow _ _).trans
         ((Nat.pow_le_pow_right two_pos (by omega)).trans (Nat.pow_le_pow_left hX b))

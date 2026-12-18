@@ -1,7 +1,10 @@
 /- Reading edition
 Shows a parameter power inequality and states an eventual estimate comparing shifted
 approximants with companion support fibre limits, with error controlled by T^{−c1} and
-20/σ′.
+20/σ′. In the threshold proof, hKCube states 3 ≤ k, hSqBound states
+R ≤ G ^ 7, hSqrtLe states |s| ≤ H, and hsMem states that the differences
+s - ν v are nonzero in the residue field. None states a cube, a square, a
+square root, or a membership.
 -/
 
 module
@@ -21,33 +24,33 @@ namespace ZetaTheory.IsAdmissibleZeta
 
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.WeightedStepFiberCompatibility ZetaTheory.TransferCertificate
 
-theorem scale_power_le_lambda {s G T R₁ D₁ L : ℝ} {c₁ c : ℕ} (hs1 : 1 ≤ s) (hG : 100 ≤ G) (hOneLeT5 : 1 ≤ T)
-    (hROneUpper : R₁ ≤ G ^ 7) (hDOneNonneg2 : D₁ = 10 ^ 6 * (((c₁ + 2 : ℕ) : ℝ) + 3) * G ^ 2) (hROneNonneg : 0 ≤ R₁)
+theorem scale_power_le_lambda {s G T R₁ D₁ L : ℝ} {c₁ c : ℕ} (hs1 : 1 ≤ s) (hG : 100 ≤ G) (hOneLeT : 1 ≤ T)
+    (hROneUpper : R₁ ≤ G ^ 7) (hDOneDef : D₁ = 10 ^ 6 * (((c₁ + 2 : ℕ) : ℝ) + 3) * G ^ 2) (hROneNonneg : 0 ≤ R₁)
     (hc : 100 * (c₁ + 15) ≤ c) (hΛ : (s * G * T) ^ c ≤ L) : (s * (R₁ + D₁ + 1) * T) ^ 100 ≤ L := by
-  have hOneLeG13 : (1 : ℝ) ≤ G := by linarith
+  have hOneLeG : (1 : ℝ) ≤ G := by linarith
   obtain ⟨Y, hYDef⟩ : ∃ Y : ℝ, Y = s * G * T := ⟨_, rfl⟩
   rw [← hYDef] at hΛ
   have hsG : G ≤ s * G := le_mul_of_one_le_left (by positivity) hs1
-  have hSGLeSGT : s * G ≤ s * G * T := le_mul_of_one_le_right (by positivity) hOneLeT5
+  have hSGLeSGT : s * G ≤ s * G * T := le_mul_of_one_le_right (by positivity) hOneLeT
   have hHundredLeY : (100 : ℝ) ≤ Y := by rw [hYDef]; linarith
   have hOneLeY : (1 : ℝ) ≤ Y := by linarith
   obtain ⟨M, hMDef⟩ : ∃ M : ℝ, M = 10 ^ 6 * (((c₁ + 2 : ℕ) : ℝ) + 3) + 2 := ⟨_, rfl⟩
-  have hGSqLeGSeventh : G ^ 2 ≤ G ^ 7 := pow_le_pow_right₀ hOneLeG13 (by norm_num)
-  have hOneLeGPow : (1 : ℝ) ≤ G ^ 7 := one_le_pow₀ hOneLeG13
+  have hGSqLeGSeventh : G ^ 2 ≤ G ^ 7 := pow_le_pow_right₀ hOneLeG (by norm_num)
+  have hOneLeGPow : (1 : ℝ) ≤ G ^ 7 := one_le_pow₀ hOneLeG
   have hc0 : (0 : ℝ) ≤ ((c₁ + 2 : ℕ) : ℝ) + 3 := by positivity
   have hMNonneg : 0 ≤ M := by rw [hMDef]; positivity
   have h1 : R₁ + D₁ + 1 ≤ M * G ^ 7 := by
     have hD : D₁ ≤ 10 ^ 6 * (((c₁ + 2 : ℕ) : ℝ) + 3) * G ^ 7 := by
-      rw [hDOneNonneg2]; gcongr
+      rw [hDOneDef]; gcongr
     have e1 : M * G ^ 7 = 10 ^ 6 * (((c₁ + 2 : ℕ) : ℝ) + 3) * G ^ 7 + 2 * G ^ 7 := by rw [hMDef]; ring
     rw [e1]; linarith
   have hSLeSPow : s ≤ s ^ 7 := le_self_pow₀ hs1 (by norm_num)
-  have hTLeTPow : T ≤ T ^ 7 := le_self_pow₀ hOneLeT5 (by norm_num)
+  have hTLeTPow : T ≤ T ^ 7 := le_self_pow₀ hOneLeT (by norm_num)
   have h2 : s * (R₁ + D₁ + 1) * T ≤ M * Y ^ 7 := by
     have e1 : Y ^ 7 = s ^ 7 * G ^ 7 * T ^ 7 := by rw [hYDef]; ring
     rw [e1]
     have hs0 : 0 ≤ s := by linarith
-    have hTPos4 : 0 ≤ T := by linarith
+    have hTNonneg : 0 ≤ T := by linarith
     calc s * (R₁ + D₁ + 1) * T ≤ s * (M * G ^ 7) * T := by gcongr
       _ = M * (s * G ^ 7 * T) := by ring
       _ ≤ M * (s ^ 7 * G ^ 7 * T ^ 7) := by gcongr
@@ -61,9 +64,9 @@ theorem scale_power_le_lambda {s G T R₁ D₁ L : ℝ} {c₁ c : ℕ} (hs1 : 1 
       rw [hHundredPowSplit, hMDef]; push_cast at hb ⊢; linarith
     linarith
   have hProdNonneg : 0 ≤ s * (R₁ + D₁ + 1) * T := by
-    have : 0 ≤ D₁ := by rw [hDOneNonneg2]; positivity
+    have : 0 ≤ D₁ := by rw [hDOneDef]; positivity
     have hs0 : 0 ≤ s := by linarith
-    have hTPos4 : 0 ≤ T := by linarith
+    have hTNonneg : 0 ≤ T := by linarith
     positivity
   have h4 : s * (R₁ + D₁ + 1) * T ≤ Y ^ (c₁ + 15) := by
     have hYPowNonneg : (0 : ℝ) ≤ Y ^ 7 := by positivity
@@ -108,18 +111,18 @@ theorem exists_threshold_support_fiber_bound (c₁ : ℕ) : ∃ c₀ : ℕ, ∀ 
   have hHundredLeC : 100 * (c₁ + 30) ≤ c := le_trans (le_max_right _ _) hc
   have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTLeG : sc.T ≤ sc.G := sc.threshold_le_half
-  have hOneLeT5 : (1 : ℝ) ≤ sc.T := by linarith
-  have hOneLeG13 : (1 : ℝ) ≤ sc.G := by linarith
+  have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
+  have hOneLeG : (1 : ℝ) ≤ sc.G := by linarith
   have hs1 : (1 : ℝ) ≤ (σ' : ℝ) := by exact_mod_cast hσ'
   have hs0 : (0 : ℝ) < (σ' : ℝ) := by linarith
   have hTRootLe : sc.T ^ (1 / 100 : ℝ) ≤ sc.T := by
     calc sc.T ^ (1 / 100 : ℝ) ≤ sc.T ^ (1 : ℝ) :=
-          Real.rpow_le_rpow_of_exponent_le hOneLeT5 (by norm_num)
+          Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
       _ = sc.T := Real.rpow_one _
   set o : ℝ := (sc.T ^ (c₁ + 2))⁻¹ with hoDef
   have hTSqLarge : (10000 : ℝ) ≤ sc.T ^ 2 := by nlinarith
-  have hTSqLePow : sc.T ^ 2 ≤ sc.T ^ (c₁ + 2) := pow_le_pow_right₀ hOneLeT5 (by omega)
-  have hOneLeTPow2 : (1 : ℝ) ≤ sc.T ^ c₁ := one_le_pow₀ hOneLeT5
+  have hTSqLePow : sc.T ^ 2 ≤ sc.T ^ (c₁ + 2) := pow_le_pow_right₀ hOneLeT (by omega)
+  have hOneLeTPow : (1 : ℝ) ≤ sc.T ^ c₁ := one_le_pow₀ hOneLeT
   have hONonneg : 0 ≤ o := by positivity
   have hOLeInvTSq : o ≤ (sc.T ^ 2)⁻¹ := inv_anti₀ (by positivity) hTSqLePow
   have hInvTSqLe : (sc.T ^ 2)⁻¹ ≤ 1 / 10000 := by rw [one_div]; exact inv_anti₀ (by norm_num) hTSqLarge
@@ -133,7 +136,7 @@ theorem exists_threshold_support_fiber_bound (c₁ : ℕ) : ∃ c₀ : ℕ, ∀ 
   set D₁ : ℝ := 10 ^ 6 * (((c₁ + 2 : ℕ) : ℝ) + 3) * sc.G ^ 2 with hDOneEq
   have hSigmaMulEq : (σ' : ℝ) * (R₁ + o) = R - 4 := by
     rw [show R₁ + o = ((R : ℝ) - 4) / σ' by rw [hScaleEq6]; ring]; field_simp
-  have hGLePowFour : sc.G ≤ sc.G ^ 4 := le_self_pow₀ hOneLeG13 (by norm_num)
+  have hGLePowFour : sc.G ≤ sc.G ^ 4 := le_self_pow₀ hOneLeG (by norm_num)
   have hGFiveSplit : sc.G ^ 5 = sc.G * sc.G ^ 4 := by ring
   have hGFiveLe : sc.G ^ 5 - 2 ≤ ((R : ℝ) - 4) / σ' := by
     rw [le_div_iff₀ hs0]; nlinarith
@@ -144,7 +147,7 @@ theorem exists_threshold_support_fiber_bound (c₁ : ℕ) : ∃ c₀ : ℕ, ∀ 
   have hDOneNonneg : 0 ≤ D₁ := by positivity
   have hRSubFour : (0 : ℝ) ≤ (R : ℝ) - 4 := by
     have hsG : sc.G ^ 5 ≤ (σ' : ℝ) * sc.G ^ 5 := le_mul_of_one_le_left (by positivity) hs1
-    have h5 : sc.G ≤ sc.G ^ 5 := le_self_pow₀ hOneLeG13 (by norm_num)
+    have h5 : sc.G ≤ sc.G ^ 5 := le_self_pow₀ hOneLeG (by norm_num)
     linarith
   have hROneUpper : R₁ ≤ sc.G ^ 7 := by
     have : ((R : ℝ) - 4) / σ' ≤ (R : ℝ) - 4 := div_le_self hRSubFour hs1
@@ -156,7 +159,7 @@ theorem exists_threshold_support_fiber_bound (c₁ : ℕ) : ∃ c₀ : ℕ, ∀ 
   have hROneNonneg : 0 ≤ R₁ := by linarith
   obtain ⟨r, -, hr1, hRBound⟩ := ZetaTheory.WeightedStepFiberCompatibility.Approximation15.fiber_limit_dist_le_average (w := w) (sc := sc) (Γ := Box Q)
     (by omega : 0 < k) hKLeT hν hH hNuBounds hLogHLeT hs ⟨by simpa using hSqrtLe, by simpa using hH⟩ hσ' hOneLeROne hDOneNonneg hONonneg hOLeOne
-    hScaledROneLeR hRLeScaledROne (scale_power_le_lambda hs1 (hT.trans hTLeG) hOneLeT5 hROneUpper hDOneEq hROneNonneg (by omega) hΛ) (fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)) B hB
+    hScaledROneLeR hRLeScaledROne (scale_power_le_lambda hs1 (hT.trans hTLeG) hOneLeT hROneUpper hDOneEq hROneNonneg (by omega) hΛ) (fun v => shearedFamily e (fun α => (J α).toRationalApproximantFamily.toStructuralData) (ν v)) B hB
     (fun v => (hA' v).1 R₁ D₁ hROneLower (by rw [hDOneEq]))
   have hM := sc.ω.forMostGoodPrimes_finset_conj Finset.univ (fun _ => o) _ (fun v _ => (hA' v).2)
   refine PrimeWeights2.ForMostGoodPrimes.mono sc.ω (PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω hRBound hM) ?_ ?_

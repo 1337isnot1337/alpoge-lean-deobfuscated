@@ -1,6 +1,10 @@
 /- Reading edition
-Shows that a nondegenerate pair of weighted simplex data and modular labels can be
-replaced by suitable level vectors, removing a basic tensor factor from the joint law.
+Proves that a uniform pair can be extended by a residue box variable. Given
+`X₀` valued in `weightedSimplex 𝓔 N` and modular labels `D` with
+`Uniform2 (fun o => (X₀ o, D o))`, there is `B'` valued in `ResidueBox Q` with
+`Uniform2 (fun o => (X₀ o, D o, B' o))`. Nothing is removed or replaced.
+Names left unchanged: `remove_basic_tensor` removes no tensor, and
+`weightedSimplex` states no simplex condition in this file.
 -/
 
 module

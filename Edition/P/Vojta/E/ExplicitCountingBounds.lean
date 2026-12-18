@@ -1,7 +1,7 @@
 /- Reading edition
-Defines explicit exponential counting constants built from iterated jump growth functions,
-degree, discriminant and truncated count bounds, and states the finiteness and cardinality
-bound for non-exceptional specialised points.
+Defines explicit exponential counting constants built from iterated jump growth functions
+and a height budget. States the finiteness and cardinality bound for non-exceptional
+specialised points with bounded truncated count and discriminant.
 -/
 
 module

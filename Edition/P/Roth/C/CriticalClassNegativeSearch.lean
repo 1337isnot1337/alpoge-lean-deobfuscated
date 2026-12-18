@@ -1,7 +1,9 @@
 /- Reading edition
-Uses angle representations and Liouville-type lower bounds on unit-circle powers to find,
-within an explicit computable range, an index where the critical trigonometric normal form
-is negative.
+Uses angle representations and assumed Liouville-type lower bounds on unit-circle powers
+to find, within an explicit computable range, an index where the critical trigonometric
+normal form is negative. It also proves a dense orbit statement on the unit circle.
+Warning: `hHalfLe3`, `hgOne2`, and `hSinBound2` each carry two meanings, and the second
+meaning does not match the name.
 -/
 
 import P.Roth.D.DirichletEquidistributionWindows
@@ -34,19 +36,19 @@ theorem norm_exp_I_sub_one_le (θ : ℝ) : ‖exp (↑θ * I) - 1‖ ≤ |θ| :=
   rw [mul_comm]
   exact Real.norm_exp_I_mul_ofReal_sub_one_le
 
-theorem trig_form_neg_of_small_angle {A B C g₀ θ : ℝ} {b c g q m : ℕ} (hA : 0 < A) (hALe22 : A ≤ b)
+theorem trig_form_neg_of_small_angle {A B C g₀ θ : ℝ} {b c g q m : ℕ} (hA : 0 < A) (hALe : A ≤ b)
     (hB : |B| ≤ b) (hC : |C| ≤ c) (hg : 0 < g) (hg₀ : 1 / (g : ℝ) ≤ -g₀)
     (hq : g * (72 * b + 32 * c) ≤ q) (hm : m < 2 * q) (hθ : |θ| < 2 * π / q) :
     (A * m + C) * (1 - Real.cos θ) + B * Real.sin θ + g₀ < 0 := by
   have hb1 : (1 : ℝ) ≤ b := by
-    have : (0 : ℝ) < b := lt_of_lt_of_le hA hALe22
+    have : (0 : ℝ) < b := lt_of_lt_of_le hA hALe
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by rintro h; simp [h] at this)
   have hgOne2 : (1 : ℝ) ≤ g := by exact_mod_cast hg
-  have hqLower5 : (g : ℝ) * (72 * b + 32 * c) ≤ q := by exact_mod_cast hq
+  have hqLower : (g : ℝ) * (72 * b + 32 * c) ≤ q := by exact_mod_cast hq
   have hOneLe : (1 : ℝ) ≤ g * (72 * b + 32 * c) :=
     one_le_mul_of_one_le_of_one_le hgOne2 (by have : (0 : ℝ) ≤ c := Nat.cast_nonneg c; linarith)
   have hqPos2 : (0 : ℝ) < q := by linarith
-  have hmLe17 : (m : ℝ) + 1 ≤ 2 * q := by exact_mod_cast hm
+  have hmSuccLe : (m : ℝ) + 1 ≤ 2 * q := by exact_mod_cast hm
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg c
   have hThetaBound3 : q * |θ| < 2 * π := by rwa [lt_div_iff₀ hqPos2, mul_comm] at hθ
@@ -62,7 +64,7 @@ theorem trig_form_neg_of_small_angle {A B C g₀ θ : ℝ} {b c g q m : ℕ} (hA
   have h2 : 1 - Real.cos θ ≤ θ ^ 2 / 2 := by linarith [Real.one_sub_sq_div_two_le_cos (x := θ)]
   have hP : A * m + C ≤ 2 * b * q + c := by
     have : A * m ≤ b * (2 * q) :=
-      mul_le_mul hALe22 (by linarith : (m : ℝ) ≤ 2 * q) hm0 (by positivity)
+      mul_le_mul hALe (by linarith : (m : ℝ) ≤ 2 * q) hm0 (by positivity)
     linarith [le_abs_self C]
   have hNonneg11 : (0 : ℝ) ≤ 2 * b * q + c := by positivity
   have t1 : (A * m + C) * (1 - Real.cos θ) ≤ (2 * b * q + c) * (θ ^ 2 / 2) :=
@@ -105,23 +107,23 @@ theorem trig_form_neg_of_small_angle {A B C g₀ θ : ℝ} {b c g q m : ℕ} (hA
 theorem trig_form_neg_of_sign_angle {A B C θ : ℝ} {a c q m : ℕ} (ha : 0 < a) (hA : 1 / (a : ℝ) ≤ A)
     (hC : |C| ≤ c) (hB : 7 * A ≤ |B|) (hq : 18 * a * c + 24 ≤ q) (hm : m < q) (hSignNeg : B * θ < 0)
     (hθ : |θ| < 4 * π / q) : (A * m + C) * (1 - Real.cos θ) + B * Real.sin θ < 0 := by
-  have haPos2 : (0 : ℝ) < a := by exact_mod_cast ha
-  have hAPos13 : 0 < A := lt_of_lt_of_le (by positivity) hA
-  have hqLower5 : (18 * a * c + 24 : ℝ) ≤ q := by exact_mod_cast hq
+  have haPos : (0 : ℝ) < a := by exact_mod_cast ha
+  have hAPos : 0 < A := lt_of_lt_of_le (by positivity) hA
+  have hqLower : (18 * a * c + 24 : ℝ) ≤ q := by exact_mod_cast hq
   have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg c
   have hqGe : (24 : ℝ) ≤ q := by
     have : (0 : ℝ) ≤ 18 * a * c := by positivity
     linarith
   have hqPos2 : (0 : ℝ) < q := by linarith
-  have hmLe17 : (m : ℝ) + 1 ≤ q := by exact_mod_cast hm
+  have hmSuccLe : (m : ℝ) + 1 ≤ q := by exact_mod_cast hm
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
   have hpi := Real.pi_lt_d2
   have hpAux10 := Real.pi_pos
-  have hThetaNe12 : θ ≠ 0 := by rintro rfl; simp at hSignNeg
-  have ht : 0 < |θ| := abs_pos.mpr hThetaNe12
+  have hThetaNe : θ ≠ 0 := by rintro rfl; simp at hSignNeg
+  have ht : 0 < |θ| := abs_pos.mpr hThetaNe
   have hThetaBound3 : q * |θ| < 4 * π := by rwa [lt_div_iff₀ hqPos2, mul_comm] at hθ
   have hBAuxBound : B * θ = -(|B| * |θ|) := by
-    rcases lt_or_gt_of_ne hThetaNe12 with h | h
+    rcases lt_or_gt_of_ne hThetaNe with h | h
     · have hB0 : 0 < B := by nlinarith
       rw [abs_of_pos hB0, abs_of_neg h]; ring
     · have hB0 : B < 0 := by nlinarith
@@ -136,7 +138,7 @@ theorem trig_form_neg_of_sign_angle {A B C θ : ℝ} {a c q m : ℕ} (ha : 0 < a
       linarith [this.1]
     linarith
   have hP : A * m + C ≤ A * q + c := by
-    have := mul_le_mul_of_nonneg_left (by linarith : (m : ℝ) ≤ q) hAPos13.le
+    have := mul_le_mul_of_nonneg_left (by linarith : (m : ℝ) ≤ q) hAPos.le
     linarith [le_abs_self C]
   have hNonneg11 : 0 ≤ A * q + c := by positivity
   have t1 : (A * m + C) * (1 - Real.cos θ) ≤ (A * q + c) * (|θ| ^ 2 / 2) := by
@@ -158,7 +160,7 @@ theorem trig_form_neg_of_sign_angle {A B C θ : ℝ} {a c q m : ℕ} (ha : 0 < a
       rw [show (18 * a * c : ℝ) * (1 / a) = 18 * c by field_simp] at this
       linarith
     have hQAGe : (q : ℝ) * A ≥ 18 * c := by
-      have := mul_le_mul_of_nonneg_right hqLower5 hAPos13.le
+      have := mul_le_mul_of_nonneg_right hqLower hAPos.le
       rw [add_mul] at this
       linarith
     nlinarith
@@ -168,8 +170,8 @@ theorem trig_form_neg_of_sign_angle {A B C θ : ℝ} {a c q m : ℕ} (ha : 0 < a
     have e2 := mul_lt_mul_of_pos_left hThetaBound3 hpos
     have hCOverQLe : (c : ℝ) / q * (2 * π) ≤ A * 7 / 20 := by
       rw [div_mul_eq_mul_div, div_le_iff₀ hqPos2]; linarith
-    have hMulPiLt := mul_lt_mul_of_pos_left hpi hAPos13
-    have hMulThetaSqLe := mul_le_mul_of_nonneg_left hAbsThetaSq hAPos13.le
+    have hMulPiLt := mul_lt_mul_of_pos_left hpi hAPos
+    have hMulThetaSqLe := mul_le_mul_of_nonneg_left hAbsThetaSq hAPos.le
     rw [e1]
     linarith
   have hB' : 7 * A * (1 - |θ| ^ 2 / 6) ≤ |B| * (1 - |θ| ^ 2 / 6) :=
@@ -181,15 +183,15 @@ theorem trig_form_neg_of_sign_angle {A B C θ : ℝ} {a c q m : ℕ} (ha : 0 < a
   linarith
 
 theorem exists_negative_critical_index {l z : ℂ} (hl : ‖l‖ = 1) (hz : ‖z‖ = 1) {A B C g₀ : ℝ}
-    {a b c g κ : ℕ} (ha : 0 < a) (hA : 1 / (a : ℝ) ≤ A) (hALe22 : A ≤ b) (hBLe19 : |B| ≤ b)
+    {a b c g κ : ℕ} (ha : 0 < a) (hA : 1 / (a : ℝ) ≤ A) (hALe : A ≤ b) (hBLe : |B| ≤ b)
     (hC : |C| ≤ c) (hκ : 1 ≤ κ)
     (hTorsionGap : ∀ q : ℕ, 0 < q → 1 / (κ : ℝ) ^ q ≤ ‖l ^ q - 1‖)
     (hDistGap : ∀ m : ℕ, l ^ m ≠ z → 1 / (κ : ℝ) ^ (m + 1) ≤ ‖l ^ m - z‖)
-    (hCase19 : (0 < g ∧ 1 / (g : ℝ) ≤ -g₀) ∨ (g₀ = 0 ∧ 7 * A ≤ |B|)) (M : ℕ) :
+    (hCase : (0 < g ∧ 1 / (g : ℝ) ≤ -g₀) ∨ (g₀ = 0 ∧ 7 * A ≤ |B|)) (M : ℕ) :
     ∃ m, M ≤ m ∧ m ≤ criticalSearchBound M a b c g κ ∧
       (A * m + C) * (1 - (l ^ m / z).re) + B * (l ^ m / z).im + g₀ < 0 := by
-  have haPos2 : (0 : ℝ) < a := by exact_mod_cast ha
-  have hAPos13 : 0 < A := lt_of_lt_of_le (by positivity) hA
+  have haPos : (0 : ℝ) < a := by exact_mod_cast ha
+  have hAPos : 0 < A := lt_of_lt_of_le (by positivity) hA
   have hpi := Real.pi_lt_d2
   have hpAux10 := Real.pi_pos
   obtain ⟨ξ, hξ⟩ := unit_pow_angle_repr hl
@@ -209,7 +211,7 @@ theorem exists_negative_critical_index {l z : ℂ} (hl : ‖l‖ = 1) (hz : ‖z
   have hbound : criticalSearchBound M a b c g κ = 2 * (8 * κ ^ R) := by
     simp only [criticalSearchBound, ← hR]; ring
   have hKappaPowPos : 0 < κ ^ R := pow_pos (by omega) R
-  obtain ⟨p, q, hqPos2, hqPos6, hpq, happ⟩ := dirichlet_coprime_approximation ξ (show 0 < 8 * κ ^ R by omega)
+  obtain ⟨p, q, hqPos2, hqLeBound, hpq, happ⟩ := dirichlet_coprime_approximation ξ (show 0 < 8 * κ ^ R by omega)
   have hqReal : (0 : ℝ) < q := by exact_mod_cast hqPos2
   have hKappaPowPosReal : (0 : ℝ) < (κ : ℝ) ^ R := by exact_mod_cast hKappaPowPos
   have hRLtQ : R < q := by
@@ -230,13 +232,13 @@ theorem exists_negative_critical_index {l z : ℂ} (hl : ‖l‖ = 1) (hz : ‖z
     nlinarith
   have hApprox29 : |(q : ℝ) * ξ - p| < 1 / q := by
     refine happ.trans_lt (one_div_lt_one_div_of_lt hqReal ?_)
-    have : (q : ℝ) ≤ ((8 * κ ^ R : ℕ) : ℝ) := by exact_mod_cast hqPos6
+    have : (q : ℝ) ≤ ((8 * κ ^ R : ℕ) : ℝ) := by exact_mod_cast hqLeBound
     linarith
-  rcases hCase19 with ⟨hg, hg₀⟩ | ⟨hg₀, hB⟩
-  · obtain ⟨m, hm1, hmLe16, t, hFracLower, hFracUpper⟩ := exists_index_frac_in_interval hqPos2 hpq hApprox29 q (η - 1 / q)
+  rcases hCase with ⟨hg, hg₀⟩ | ⟨hg₀, hB⟩
+  · obtain ⟨m, hm1, hmLtQ, t, hFracLower, hFracUpper⟩ := exists_index_frac_in_interval hqPos2 hpq hApprox29 q (η - 1 / q)
     refine ⟨m, by omega, by rw [hbound]; omega, ?_⟩
     rw [hw m t, exp_ofReal_mul_I_re, exp_ofReal_mul_I_im]
-    refine trig_form_neg_of_small_angle (q := q) (m := m) hAPos13 hALe22 hBLe19 hC hg hg₀ (by omega) (by omega) ?_
+    refine trig_form_neg_of_small_angle (q := q) (m := m) hAPos hALe hBLe hC hg hg₀ (by omega) (by omega) ?_
     have hx : |(m : ℝ) * ξ - t - η| < 1 / q := by
       refine abs_lt.mpr ⟨by linarith, ?_⟩
       have : (2 : ℝ) / q = 1 / q + 1 / q := by ring
@@ -251,12 +253,12 @@ theorem exists_negative_critical_index {l z : ℂ} (hl : ‖l‖ = 1) (hz : ‖z
       linarith
     have hex : ∃ (m : ℕ) (t : ℤ), m < q ∧ B * (m * ξ - t - η) < 0 ∧
         |(m : ℝ) * ξ - t - η| < 2 / q := by
-      rcases lt_or_gt_of_ne hB0 with hBNeg | hBPos12
-      · obtain ⟨m, -, hmLe16, t, h1, h2⟩ := exists_index_frac_in_interval hqPos2 hpq hApprox29 0 η
+      rcases lt_or_gt_of_ne hB0 with hBNeg | hBPos
+      · obtain ⟨m, -, hmLtQ, t, h1, h2⟩ := exists_index_frac_in_interval hqPos2 hpq hApprox29 0 η
         exact ⟨m, t, by omega, mul_neg_of_neg_of_pos hBNeg (by linarith),
           abs_lt.mpr ⟨by linarith [show (0 : ℝ) < 2 / q by positivity], by linarith⟩⟩
-      · obtain ⟨m, -, hmLe16, t, h1, h2⟩ := exists_index_frac_in_interval hqPos2 hpq hApprox29 0 (η - 2 / q)
-        exact ⟨m, t, by omega, mul_neg_of_pos_of_neg hBPos12 (by linarith),
+      · obtain ⟨m, -, hmLtQ, t, h1, h2⟩ := exists_index_frac_in_interval hqPos2 hpq hApprox29 0 (η - 2 / q)
+        exact ⟨m, t, by omega, mul_neg_of_pos_of_neg hBPos (by linarith),
           abs_lt.mpr ⟨by linarith, by linarith [show (0 : ℝ) < 2 / q by positivity]⟩⟩
     obtain ⟨m, t, hmRange, hSignNeg, hθ⟩ := hex
     set θ : ℝ := 2 * π * (m * ξ - t - η) with hThetaDef
@@ -277,9 +279,9 @@ theorem exists_negative_critical_index {l z : ℂ} (hl : ‖l‖ = 1) (hz : ‖z
       have hθπ : |θ| < π := by
         calc |θ| < 4 * π / q := hAbsThetaLt
           _ ≤ π := by rw [div_le_iff₀ hqReal]; nlinarith
-      have hThetaNe12 : θ ≠ 0 := by rintro h; rw [h] at hBAuxBound; simp at hBAuxBound
+      have hThetaNe : θ ≠ 0 := by rintro h; rw [h] at hBAuxBound; simp at hBAuxBound
       have hSinBound2 : Real.sin θ ≠ 0 := by
-        rcases lt_or_gt_of_ne hThetaNe12 with h | h
+        rcases lt_or_gt_of_ne hThetaNe with h | h
         · have := Real.sin_pos_of_pos_of_lt_pi (neg_pos.mpr h) (by rw [abs_of_neg h] at hθπ; linarith)
           rw [Real.sin_neg] at this
           linarith
@@ -323,7 +325,7 @@ theorem dense_orbit_unit_circle {l w : ℂ} (hl : ‖l‖ = 1) (hw : ‖w‖ = 1
   obtain ⟨q₁, hq₁, hq1Min⟩ := (Finset.Icc 1 q₀).exists_min_image f ⟨1, by simp [hOneLeQ0]⟩
   have hδ : 0 < f q₁ := hfPos q₁ (by simp at hq₁; omega)
   obtain ⟨n, hn⟩ := exists_nat_one_div_lt hδ
-  obtain ⟨p, q, hqPos2, hqPos6, hpq, happ⟩ := dirichlet_coprime_approximation ξ (show 0 < n + 1 by omega)
+  obtain ⟨p, q, hqPos2, hqLeBound, hpq, happ⟩ := dirichlet_coprime_approximation ξ (show 0 < n + 1 by omega)
   have hqReal : (0 : ℝ) < q := by exact_mod_cast hqPos2
   have hApproxLt : |(q : ℝ) * ξ - p| < f q₁ := by
     refine lt_of_le_of_lt happ (lt_of_le_of_lt ?_ hn)
@@ -336,7 +338,7 @@ theorem dense_orbit_unit_circle {l w : ℂ} (hl : ‖l‖ = 1) (hw : ‖w‖ = 1
     linarith
   have hApprox29 : |(q : ℝ) * ξ - p| < 1 / q := by
     refine happ.trans_lt (one_div_lt_one_div_of_lt hqReal ?_)
-    have : (q : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast hqPos6
+    have : (q : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast hqLeBound
     push_cast at this ⊢
     linarith
   obtain ⟨m, -, -, t, h1, h2⟩ := exists_index_frac_in_interval hqPos2 hpq hApprox29 0 (η - 1 / q)

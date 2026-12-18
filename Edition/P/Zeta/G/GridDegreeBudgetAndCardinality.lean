@@ -1,6 +1,8 @@
 /- Reading edition
-Shows nonnegativity and a two-part split of the stage degree budget for grid profiles and
-bounds the combined index cardinality by the full product and by the special part alone.
+Shows the stage degree bound is nonnegative and splits it into two weighted sums plus a
+cardinality term. It bounds the combined special and interior index cardinality by the
+full product, and by 3 / cp times the special part alone when cp * m ≤ 3 * r. The name
+`hPSpec5` is a profile function, not a specification proof.
 -/
 
 module

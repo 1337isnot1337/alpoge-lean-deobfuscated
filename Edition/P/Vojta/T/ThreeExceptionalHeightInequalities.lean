@@ -2,6 +2,8 @@
 Formulates three inequalities outside exceptional sets for tangent determinant sums over
 places, projective heights of tuples, and specialized polynomial heights arising from
 period representations.
+Warning: `DegreeBoundStatement` is the tangent determinant bound. The degree data enter
+through the bound on the index types, not through a degree conclusion.
 -/
 
 module

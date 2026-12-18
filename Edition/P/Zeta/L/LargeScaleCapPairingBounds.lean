@@ -1,6 +1,8 @@
 /- Reading edition
-Uses reduction estimates and the tail weight identity to bound local pairings minus degree
-at infinity and zero above the upper endpoint.
+Proves a reduction distance bound, a tail weight identity, and lower bounds
+for local pairings minus degree at infinity and at zero, for scales between
+the upper endpoint and β * T ^ 2. The name coord_eq_chainIndex states an
+equality of projective filtrations and involves no chain index.
 -/
 
 module
@@ -23,9 +25,9 @@ variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 namespace SphereCapData
 
 variable {w : Setup2 L} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {c : ℕ} {σ₀ : Type} [Fintype σ₀] [DecidableEq σ₀]
-  {bound12 indexType2 : Type} [Fintype bound12] [DecidableEq bound12] [Fintype indexType2] [DecidableEq indexType2] {N : ℕ} [NeZero N]
+  {indexTypeA indexTypeB : Type} [Fintype indexTypeA] [DecidableEq indexTypeA] [Fintype indexTypeB] [DecidableEq indexTypeB] {N : ℕ} [NeZero N]
   {AlgNumbers : σ₀ ⊕ Unit → ℕ} [∀ γ, NeZero (AlgNumbers γ)] {C : Type} [Fintype C] [DecidableEq C] {cp : PermutingSymmetry w.toExt} {p : Place2 L}
-  {S : ImportedHeightTransferSite w.toLocalExpansionData cp p} (D : SphereCapData w sc g c σ₀ bound12 indexType2 N AlgNumbers C S)
+  {S : ImportedHeightTransferSite w.toLocalExpansionData cp p} (D : SphereCapData w sc g c σ₀ indexTypeA indexTypeB N AlgNumbers C S)
 
 theorem dist_reduction_le_three {Γ : Type} (Z : SampleDomain → Γ) (t : ℝ≥0) (y : w.W.M.F)
     (hy : dist y ((t : ℝ).toNNReal • partitionValue w.W Z) ≤ 3) :
@@ -56,20 +58,20 @@ theorem scaled_tail_add_degree_le_empty_sum (t : ℝ≥0) (ht : D.hi ≤ t) :
 
 variable {D}
 
-theorem tail_moment_le_pairing_infty_sub_degree (t : ℝ≥0) (hOneLeT4 : 1 ≤ t) (ht : D.hi ≤ t) (ht' : (t : ℝ) ≤ g.β * sc.T ^ 2) :
+theorem tail_moment_le_pairing_infty_sub_degree (t : ℝ≥0) (hOneLeT : 1 ≤ t) (ht : D.hi ≤ t) (ht' : (t : ℝ) ≤ g.β * sc.T ^ 2) :
     t * D.hDigitSumMem - D.o ≤ ProjectiveFiltration.localPairing OnePoint.infty (t • D.stepFiber D.Y) D.projectiveFiltration - D.projectiveFiltration.degree4 := by
   have hβ : 0 < g.β := g.betaPos
   have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
-  have hTPos4 : 0 < sc.T := by linarith
-  have hNormNonneg5 : 0 < D.transfer16.betaScale2 := lt_of_lt_of_le hβ D.transfer16.betaLower
-  have hOneLeT7 : (1 : ℝ) ≤ t := by exact_mod_cast hOneLeT4
+  have hTPos : 0 < sc.T := by linarith
+  have hBetaScalePos : 0 < D.transfer16.betaScale2 := lt_of_lt_of_le hβ D.transfer16.betaLower
+  have hOneLeTCoe : (1 : ℝ) ≤ t := by exact_mod_cast hOneLeT
   have hY : Uniform2 D.Y := D.transfer16.uniformBound2 (.inr ())
-  obtain ⟨y, hyI, hyCondition2, hyg⟩ := D.cur.hUniformEstimate3 (t : ℝ) hOneLeT7 ht' (ResidueVector w.D (AlgNumbers (.inr ())))
-    (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.card_residueVectors_le_exp hTPos4.le (D.transfer16.qBounds (.inr ())).2) D.Y hY
+  obtain ⟨y, hyI, hyDistLe, hyg⟩ := D.cur.hUniformEstimate3 (t : ℝ) hOneLeTCoe ht' (ResidueVector w.D (AlgNumbers (.inr ())))
+    (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.card_residueVectors_le_exp hTPos.le (D.transfer16.qBounds (.inr ())).2) D.Y hY
     (fun x => lift2 (w.galoisConjugateBasis 1) x)
     (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.pointMap_le_of_forall_not (fun o h => h rfl) (by positivity)) ∅
     (Finset.notMem_empty _) (by simp)
-  have hDetOne5 : (toCoordPolynomial !![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) (𝓞 L)).det = 1 := by
+  have hDetOne : (toCoordPolynomial !![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) (𝓞 L)).det = 1 := by
     simp [toCoordPolynomial, Matrix.det_fin_two]
   have hF : toF (toCoordPolynomial !![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) (𝓞 L)) =
       chartMatrix (OnePoint.infty : OnePoint L) := by
@@ -77,21 +79,21 @@ theorem tail_moment_le_pairing_infty_sub_degree (t : ℝ≥0) (hOneLeT4 : 1 ≤ 
   have hgx : (toCoordPolynomial !![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) (𝓞 L)).map p.1.ι =
       chartMatrix (OnePoint.infty : OnePoint (algClosureZMod p.1.P)) := by
     rw [chartMatrix_infty_eq_map]; ext i j; fin_cases i <;> fin_cases j <;> simp [toCoordPolynomial]
-  have hc := S.res.le_localPairing_sub_degree D.cur.D.supportFiltration D.cur.k D.transfer16.betaScale2.toNNReal hDetOne5 hgx hyI
-    (D.dist_reduction_le_three D.Y t y hyCondition2)
-  rw [hF, Real.coe_toNNReal _ hNormNonneg5.le] at hc
+  have hc := S.res.le_localPairing_sub_degree D.cur.D.supportFiltration D.cur.k D.transfer16.betaScale2.toNNReal hDetOne hgx hyI
+    (D.dist_reduction_le_three D.Y t y hyDistLe)
+  rw [hF, Real.coe_toNNReal _ hBetaScalePos.le] at hc
   rw [coord_eq_chainIndex]
   unfold SphereCapData.o
   exact ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.sub_scaled_error_le hβ (by linarith) D.T_pow_sixty_le_k4 D.transfer16.betaLower D.cur.graded_piece_map_le hyg
     D.cur.degree_le2 D.three_mul_reduction_norm_le_err (D.scaled_tail_add_degree_le_empty_sum t ht) hc
 
-theorem local_pairing_sub_degree_lower_bound (t : ℝ≥0) (hOneLeT4 : 1 ≤ t) (ht : D.hi ≤ t) (ht' : (t : ℝ) ≤ g.β * sc.T ^ 2) :
+theorem local_pairing_sub_degree_lower_bound (t : ℝ≥0) (hOneLeT : 1 ≤ t) (ht : D.hi ≤ t) (ht' : (t : ℝ) ≤ g.β * sc.T ^ 2) :
     t * D.hDigitSumMem - D.o ≤ ProjectiveFiltration.localPairing ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) (t • D.stepFiber D.transfer16.X) D.projectiveFiltration - D.projectiveFiltration.degree4 := by
   have hβ : 0 < g.β := g.betaPos
   have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
-  have hTPos4 : 0 < sc.T := by linarith
-  have hNormNonneg5 : 0 < D.transfer16.betaScale2 := lt_of_lt_of_le hβ D.transfer16.betaLower
-  have hOneLeT7 : (1 : ℝ) ≤ t := by exact_mod_cast hOneLeT4
+  have hTPos : 0 < sc.T := by linarith
+  have hBetaScalePos : 0 < D.transfer16.betaScale2 := lt_of_lt_of_le hβ D.transfer16.betaLower
+  have hOneLeTCoe : (1 : ℝ) ≤ t := by exact_mod_cast hOneLeT
   have hX : Uniform2 D.transfer16.X := AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_fst_of_pair (E := D.transfer16.X)
     (E' := fun o => (D.transfer16.T₀ o, D.transfer16.T₁ o)) D.transfer16.exists_uniform_multiplier_of_lifts
   have hu : ∀ v, D.transfer16.τ • (0 : 𝓞 L) ≠ (D.cur.cN v : 𝓞 L) := by
@@ -101,17 +103,17 @@ theorem local_pairing_sub_degree_lower_bound (t : ℝ≥0) (hOneLeT4 : 1 ≤ t) 
   have hh : Real.log (1 + NumberField.house ((0 : 𝓞 L) : L)) ≤ sc.T ^ 2 := by
     have h0 : NumberField.house ((0 : 𝓞 L) : L) = 0 := by simp [NumberField.house]
     rw [h0, add_zero, Real.log_one]; positivity
-  obtain ⟨y, hyI, hyCondition2, hyg⟩ := D.cur.hUniformEstimate4 0 hu hh (t : ℝ) hOneLeT7 ht' (ResidueVector w.D N)
-    (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.card_residueVectors_le_exp hTPos4.le D.transfer16.cardBounds.2) D.transfer16.X hX (fun x => lift2 (w.galoisConjugateBasis 1) x)
+  obtain ⟨y, hyI, hyDistLe, hyg⟩ := D.cur.hUniformEstimate4 0 hu hh (t : ℝ) hOneLeTCoe ht' (ResidueVector w.D N)
+    (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.card_residueVectors_le_exp hTPos.le D.transfer16.cardBounds.2) D.transfer16.X hX (fun x => lift2 (w.galoisConjugateBasis 1) x)
     (ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.pointMap_le_of_forall_not (fun o h => h (by simp [ProfilePerturbationData.V]))
       (by positivity)) ∅ (Finset.notMem_empty _) (by simp)
-  have hDetOne5 : (upperShear2 (D.transfer16.τ • (0 : 𝓞 L))).det = 1 := by simp [upperShear2, Matrix.det_fin_two_of]
+  have hDetOne : (upperShear2 (D.transfer16.τ • (0 : 𝓞 L))).det = 1 := by simp [upperShear2, Matrix.det_fin_two_of]
   have hgx : (upperShear2 (D.transfer16.τ • (0 : 𝓞 L))).map p.1.ι =
       chartMatrix ((0 : algClosureZMod p.1.P) : OnePoint (algClosureZMod p.1.P)) := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [upperShear2, chartMatrix]
-  have hc := S.res.le_localPairing_sub_degree D.cur.D.supportFiltration D.cur.k D.transfer16.betaScale2.toNNReal hDetOne5 hgx hyI
-    (D.dist_reduction_le_three D.transfer16.X t y hyCondition2)
-  rw [Real.coe_toNNReal _ hNormNonneg5.le] at hc
+  have hc := S.res.le_localPairing_sub_degree D.cur.D.supportFiltration D.cur.k D.transfer16.betaScale2.toNNReal hDetOne hgx hyI
+    (D.dist_reduction_le_three D.transfer16.X t y hyDistLe)
+  rw [Real.coe_toNNReal _ hBetaScalePos.le] at hc
   rw [coord_eq_chainIndex]
   unfold SphereCapData.o
   exact ZeroEstimates.Field.Quantitative2.LowerBound.ScaleData4.sub_scaled_error_le hβ (by linarith) D.T_pow_sixty_le_k4 D.transfer16.betaLower D.cur.graded_piece_map_le hyg

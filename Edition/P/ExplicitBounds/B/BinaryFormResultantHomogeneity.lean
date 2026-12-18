@@ -1,7 +1,9 @@
 /- Reading edition
-Computes coefficient weights for homogeneous binary forms, derives weighted homogeneity of
-Sylvester determinants, and proves resultant nonvanishing under a common prime factor
-exclusion.
+Computes coefficient weights for homogeneous binary forms and derives weighted homogeneity of
+Sylvester determinants. A squarefree polynomial and its derivative have no common prime factor
+of positive degree, and a resultant is nonzero when its two polynomials have no such common
+prime factor. The name `hqNeZero3` states both `q = 0` and `q ≠ 0` in different proofs, and
+`hDerivNeZero4` states both that a derivative is nonzero and that a common divisor is nonzero.
 -/
 
 import P.ExplicitBounds.R.RothMethodComponentStatements

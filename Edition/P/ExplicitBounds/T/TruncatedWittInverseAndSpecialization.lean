@@ -1,7 +1,9 @@
 /- Reading edition
-At length n > 0, truncatedInversePower inverts (1 + homogenizingTail)^m. For j < n,
-transformed_relation_coeff and dehomogenize_extended_relation_coeff (at Sum.inl i)
-match coeff j to specialized homogenized ρ i, with and without that Witt inverse.
+Verifies truncated inverse powers using a signed binomial recurrence. For j < n, a
+transformed Witt relation coefficient equals a truncated inverse power times the
+coefficient of a specialized homogenized polynomial evaluation. The dehomogenized
+extended relation coefficient equals the specialized evaluation coefficient, with no
+inverse factor.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData

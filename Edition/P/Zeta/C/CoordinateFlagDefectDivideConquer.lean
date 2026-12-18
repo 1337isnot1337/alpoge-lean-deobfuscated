@@ -1,7 +1,8 @@
 /- Reading edition
-Defines prefix-vanishing subspaces and block selection matrices, then splits the flag
-defect over two coordinate blocks recursively to bound it by a constant times m·|κ|·(⌈log2
-m⌉+1).
+Defines block selection matrices for the imported prefix-vanishing subspaces, then
+splits the flag defect over two coordinate blocks recursively to bound it by
+2 · log 2 · m · |κ| · (⌈log2 m⌉ + 1). It also writes the flag defect as the degree minus
+projected degrees plus torsion terms.
 -/
 
 module

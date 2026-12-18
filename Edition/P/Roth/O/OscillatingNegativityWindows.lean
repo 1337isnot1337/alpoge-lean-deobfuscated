@@ -1,7 +1,9 @@
 /- Reading edition
-Combines uniqueness of exponential polynomials, canonical class forms, algebraic
-data bounds and a sign threshold. For an oscillating class, each window of
-the computed length starting beyond the threshold contains a negative value.
+Assumes exponential-polynomial vanishing uniqueness, canonical class forms, effective
+algebraic data bounds and a computable sign agreement threshold. From those inputs it
+proves the effective oscillating window statement, with a computable threshold and
+window bound. Warnings: `hBetaPrimeNeZero` binds nonvanishing of the primed bases, not
+a sign condition. `hiNe` binds index inequalities, not nonvanishing.
 -/
 
 import P.Roth.C.ClassificationProofPlanStatements
@@ -19,9 +21,9 @@ private theorem exp_nat_le_three_pow (N : ℕ) : Real.exp N ≤ (3 : ℝ) ^ N :=
   have h1 := Real.exp_one_lt_d9
   exact pow_le_pow_left₀ (Real.exp_pos 1).le (by norm_num at h1 ⊢; linarith) N
 
-theorem expPoly_terms_match_of_eq (hVanishUnique : ExpPolyVanishingUnique) {s t : ℕ} {β : Fin s → ℂ}
+theorem expPoly_terms_match_of_eq (hExpPolyUnique : ExpPolyVanishingUnique) {s t : ℕ} {β : Fin s → ℂ}
     {Q : Fin s → ℂ[X]} {β' : Fin t → ℂ} {Q' : Fin t → ℂ[X]} (hβ : Function.Injective β)
-    (hBetaNe14 : ∀ i, β i ≠ 0) (hQ : ∀ i, Q i ≠ 0) (hβ' : Function.Injective β')
+    (hBetaNe : ∀ i, β i ≠ 0) (hQ : ∀ i, Q i ≠ 0) (hβ' : Function.Injective β')
     (hBetaPrimeNeZero : ∀ j, β' j ≠ 0) (hsum : ∀ m, exponentialPolynomialValue β Q m = exponentialPolynomialValue β' Q' m) (i : Fin s) :
     ∃ j, β' j = β i ∧ Q' j = Q i := by
   classical
@@ -41,7 +43,7 @@ theorem expPoly_terms_match_of_eq (hVanishUnique : ExpPolyVanishingUnique) {s t 
     have hmem : γ a ∈ S := by rw [hγ]; exact (S.equivFin.symm a).2
     rw [hS, Finset.mem_union, Finset.mem_image, Finset.mem_image] at hmem
     rcases hmem with ⟨i', _, hi'⟩ | ⟨j, _, hj⟩
-    · rw [← hi']; exact hBetaNe14 i'
+    · rw [← hi']; exact hBetaNe i'
     · rw [← hj]; exact hBetaPrimeNeZero j
   have hGeneral : ∀ {u : ℕ} (b' : Fin u → ℂ) (R' : Fin u → ℂ[X]), (∀ j, b' j ∈ S) → ∀ m : ℕ,
       ∑ b ∈ S, (∑ j ∈ Finset.univ.filter (fun j => b' j = b), R' j).eval (m : ℂ) * b ^ m =
@@ -63,7 +65,7 @@ theorem expPoly_terms_match_of_eq (hVanishUnique : ExpPolyVanishingUnique) {s t 
     rw [h1, hP]
     simp only [Polynomial.eval_sub, sub_mul, Finset.sum_sub_distrib]
     rw [hGeneral β Q hBetaMem m, hGeneral β' Q' hBetaMem11 m, hsum m, sub_self]
-  have hz := hVanishUnique S.card γ (fun a => P (γ a)) hGammaInj hGammaNe hP0
+  have hz := hExpPolyUnique S.card γ (fun a => P (γ a)) hGammaInj hGammaNe hP0
   have hPi : P (β i) = 0 := by
     have h1 := hz (S.equivFin ⟨β i, hBetaMem i⟩)
     rw [hγ] at h1
@@ -93,16 +95,16 @@ theorem expPoly_terms_match_of_eq (hVanishUnique : ExpPolyVanishingUnique) {s t 
     rw [Finset.filter_false_of_mem (fun j _ => hex j), Finset.sum_empty] at heq
     exact hQ i heq.symm
 
-theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (hCanonical3 : ClassFormCanonical)
+theorem oscillating_window_with_bounds (hExpPolyUnique : ExpPolyVanishingUnique) (hCanonical : ClassFormCanonical)
     {B N : ℕ → ℕ → ℕ} (hF : AlgebraicDataBoundWith B) (hS : StrictDominantSignAgreement N) :
     NegativeLeadingWindow (uniformThresholdBound B N) (uniformWindowBound B) := by
   intro k H a u hu r hr s β Q hQProp hExistsNegLead M hM
   classical
   obtain ⟨K, _, _, σ, τ, hDegLeFact, hτ, hCriterion⟩ := hF k H a u hu
   obtain ⟨t, betaImage, polyImage, denomScalar, hD0, hDBound, hBetaBound, hQb, hFormEq⟩ := hCriterion r hr
-  obtain ⟨hAux, -, -⟩ := hCanonical3 k H a u hu r hr s β Q hQProp
+  obtain ⟨hAux, -, -⟩ := hCanonical k H a u hu r hr s β Q hQProp
   have hPreimage : ∀ i, ∃ j, σ (betaImage j) = β i ∧ C (σ denomScalar)⁻¹ * (polyImage j).map σ = Q i := fun i =>
-    expPoly_terms_match_of_eq hRecurrence5 hQProp.1 hQProp.2.1 hQProp.2.2.1 hFormEq.1 hFormEq.2.1
+    expPoly_terms_match_of_eq hExpPolyUnique hQProp.1 hQProp.2.1 hQProp.2.2.1 hFormEq.1 hFormEq.2.1
       (fun m => (hQProp.2.2.2 m).symm.trans (hFormEq.2.2.2 m)) i
   choose f hBetaEq2 hQAux5 using hPreimage
   have hQCoeff : ∀ i j, (Q i).coeff j = σ ((polyImage (f i)).coeff j * denomScalar⁻¹) := by
@@ -304,11 +306,11 @@ theorem oscillating_window_with_bounds (hRecurrence5 : ExpPolyVanishingUnique) (
   have hu0 : (0 : ℝ) ≤ u (skolemResiduePeriod k * m + r) := by exact_mod_cast hcon
   nlinarith [mul_nonpos_of_nonneg_of_nonpos hu0 hV.le]
 
-theorem oscillating_window_effective (hRecurrence5 : ExpPolyVanishingUnique) (hCanonical3 : ClassFormCanonical)
+theorem oscillating_window_effective (hExpPolyUnique : ExpPolyVanishingUnique) (hCanonical : ClassFormCanonical)
     (hF : AlgebraicDataBoundEffective) (hS : ComputableSignAgreementThreshold) : OscillatingWindowEffective := by
   obtain ⟨B, hBc, hB⟩ := hF
   obtain ⟨N, hNComp, hN⟩ := hS
   exact ⟨uniformThresholdBound B N, uniformWindowBound B, computable_uniform_threshold_bound hBc hNComp,
-    computable_uniform_window_bound hBc, oscillating_window_with_bounds hRecurrence5 hCanonical3 hB hN⟩
+    computable_uniform_window_bound hBc, oscillating_window_with_bounds hExpPolyUnique hCanonical hB hN⟩
 
 end ArithmeticCore.Roth2.Positivity2

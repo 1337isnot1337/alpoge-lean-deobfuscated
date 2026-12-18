@@ -1,7 +1,11 @@
 /- Reading edition
-Compares the number of nonnegative integer points under a positive weighted linear
-constraint with the volume of the corresponding real region, by covering lattice points
-with unit half-open cubes.
+Proves the two WeightedSimplexLatticeBounds estimates for positive weights: the volume
+of the nonnegative region under a weighted linear constraint is at most the count of
+nonnegative integer points under the same constraint, and the count with a further
+restricted weighted sum below V is at most the volume of the enlarged region, with bounds
+raised by the weight sums. Both use unit half open cubes. The final theorem assembles
+the pair.
+Warning: hVolumeNeTop states a volume is not top, a finiteness fact, not a weighted sum.
 -/
 
 module

@@ -1,7 +1,15 @@
 /- Reading edition
-Finds a small primitive element, bounds norms of sums at a place and spanning by embedded
-bases, proving any real compatible place vector is near some algebraic integer within
-explicit error.
+Proves the exponential estimate for `d * (sqrt D * 2^d + 2)^d`, a primitive algebraic
+integer `θ` with minpoly degree `finrank ℚ K` and
+`w θ ≤ sqrt |discr K| * 2^(finrank ℚ K) + 2` at every infinite place, the triangle
+inequality for `normAtPlace`, and that a `ℚ`-spanning family of `K` still spans
+`mixedSpace K` over `ℝ` after `mixedEmbedding`. Combining these gives
+`IntegerApproxAtInfinitePlaces integralApproximationDegreeFactor`: a place vector `ξ`,
+real at real places, is approximated at each infinite place by an algebraic integer
+`a ∈ K` with error at most
+`exp (integralApproximationDegreeFactor (finrank ℚ K) * (1 + log |discr K|))`.
+Despite its name, `approx_constant_le_exp_log` does not bound its left side by
+`exp (log D)`.
 -/
 
 import P.ExplicitBounds.S.SubspaceTheoremReductionStatements
@@ -15,28 +23,28 @@ open _root_.NumberField NumberField.InfinitePlace NumberField.mixedEmbedding Mod
 theorem approx_constant_le_exp_log {d : ℕ} (hd : 1 ≤ d) {D : ℝ} (hD : 1 ≤ D) :
     (d : ℝ) * (Real.sqrt D * 2 ^ d + 2) ^ d ≤ Real.exp (integralApproximationDegreeFactor d * (1 + Real.log D)) := by
   have hs : Real.sqrt D ≤ D := Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
-  have hTwoLeTwoPowD : (2 : ℝ) ≤ 2 ^ d := by
+  have hTwoLeTwoPowDegree : (2 : ℝ) ≤ 2 ^ d := by
     calc (2 : ℝ) = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ d := pow_le_pow_right₀ (by norm_num) hd
   have hpos : (0 : ℝ) ≤ 2 ^ d := by positivity
   have hH : Real.sqrt D * 2 ^ d + 2 ≤ 2 ^ (d + 1) * D := by
     have h1 : Real.sqrt D * 2 ^ d ≤ 2 ^ d * D := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs hpos
-    have h2 : (2 : ℝ) ≤ 2 ^ d * D := hTwoLeTwoPowD.trans (le_mul_of_one_le_right hpos hD)
+    have h2 : (2 : ℝ) ≤ 2 ^ d * D := hTwoLeTwoPowDegree.trans (le_mul_of_one_le_right hpos hD)
     rw [pow_succ]; linarith
   have hX2 : (2 : ℝ) ≤ 2 ^ (d + 1) * D := by
     have : (2 : ℝ) ≤ 2 ^ (d + 1) := by
       calc (2 : ℝ) = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ (d + 1) := pow_le_pow_right₀ (by norm_num) (by omega)
     exact this.trans (le_mul_of_one_le_right (by positivity) hD)
-  have hDLePow : (d : ℝ) ≤ (2 ^ (d + 1) * D) ^ d := by
-    have hDLeTwoPowD : (d : ℝ) ≤ 2 ^ d := by
+  have hdLePow : (d : ℝ) ≤ (2 ^ (d + 1) * D) ^ d := by
+    have hdLeTwoPowDegree : (d : ℝ) ≤ 2 ^ d := by
       have := @Nat.lt_two_pow_self d
       exact_mod_cast this.le
-    exact hDLeTwoPowD.trans (pow_le_pow_left₀ (by norm_num) hX2 d)
+    exact hdLeTwoPowDegree.trans (pow_le_pow_left₀ (by norm_num) hX2 d)
   have hScaledPowBound : (d : ℝ) * (Real.sqrt D * 2 ^ d + 2) ^ d ≤ (2 ^ (d + 1) * D) ^ (2 * d) := by
     rw [two_mul, pow_add]
-    exact mul_le_mul hDLePow (pow_le_pow_left₀ (by positivity) hH d) (by positivity) (by positivity)
+    exact mul_le_mul hdLePow (pow_le_pow_left₀ (by positivity) hH d) (by positivity) (by positivity)
   have he : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
   have hXe : 2 ^ (d + 1) * D ≤ (Real.exp 1 * D) ^ (d + 1) := by
     rw [mul_pow]

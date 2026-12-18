@@ -369,12 +369,12 @@ private theorem height_sub_prime_sum_le_ratio_bound (x : Fin n → F) (hx : ∀ 
   have hExceptionalPlace : ∀ w : FinitePlace F, (w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1) →
       w ∈ T := by
     intro w hw
-    by_contra hPlace8
+    by_contra hwOutsideT
     rcases hw with h | ⟨i, h⟩
-    · have := hunit w hPlace8 (Fin.last _)
+    · have := hunit w hwOutsideT (Fin.last _)
       rw [zero_sum_coords_last, map_neg_eq_map] at this
       exact h this
-    · exact h (by simpa using hunit w hPlace8 i.castSucc.succ)
+    · exact h (by simpa using hunit w hwOutsideT i.castSucc.succ)
   have hFinsum2 : ∑ᶠ (w : FinitePlace F) (_ : w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1),
       importedCharts.logNorm2 w =
         ∑ w ∈ T, if w (1 + ∑ i, x i) ≠ 1 ∨ ∃ i, w (x i) ≠ 1 then importedCharts.logNorm2 w else 0 := by
@@ -416,13 +416,13 @@ private theorem height_sub_prime_sum_le_ratio_bound (x : Fin n → F) (hx : ∀ 
       · exact Real.log_natCast_nonneg _
       · exact le_rfl
   · intro w hw
-    by_contra hPlace8
+    by_contra hwOutsideT
     apply hw
     have hnot : ¬∃ s, w (extendedCoordinateRatio x (ratioIndicesAvoiding (maxCoordIndex x w) s)) ≠ 1 := by
       simp only [not_exists, not_not]
       intro s
-      simp only [extendedCoordinateRatio, map_div₀, hunit w hPlace8, div_one]
-    simp only [hLogFinMinor, hunit w hPlace8, Real.log_one, Finset.sum_const_zero, sub_zero]
+      simp only [extendedCoordinateRatio, map_div₀, hunit w hwOutsideT, div_one]
+    simp only [hLogFinMinor, hunit w hwOutsideT, Real.log_one, Finset.sum_const_zero, sub_zero]
     rw [ite_eq_right_of_eq_false _ _ (eq_false hnot), sub_zero]
 
 end NumberFieldCase

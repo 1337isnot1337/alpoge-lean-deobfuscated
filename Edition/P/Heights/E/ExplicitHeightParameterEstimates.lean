@@ -1,6 +1,9 @@
 /- Reading edition
 Establishes inequalities controlling height parameters, small values, and powers using
 explicit polynomial expressions and factorials of iterated powers.
+Warning: `toTensor2` bounds ten times a cube by a tower factorial. No tensor appears.
+`indexWeight` bounds a sum of two parameters by the height scale. No weight is defined.
+`hNPos4` carries two meanings here: one at most the scale, and one at most a power of it.
 -/
 
 import Mathlib
@@ -8,7 +11,7 @@ set_option autoImplicit false
 
 namespace CanonicalHeights2.P.HeightParameterEstimates
 
-theorem height_parameter_bounds_of_scale_le {c κ G N d t ω Z U : ℝ} (c1 : 1 ≤ c) (hκ : 10 * c ^ 3 ≤ κ) (hGGe2 : 4 ≤ G) (hNPos4 : 1 ≤ N) (d1 : 1 ≤ d) (t0 : 0 ≤ t) (hDataZ : Z = 16 * c ^ 2 * G ^ 2 * N ^ 2 * d ^ 3)
+theorem height_parameter_bounds_of_scale_le {c κ G N d t ω Z U : ℝ} (c1 : 1 ≤ c) (hκ : 10 * c ^ 3 ≤ κ) (hFourLeG : 4 ≤ G) (hNPos4 : 1 ≤ N) (d1 : 1 ≤ d) (t0 : 0 ≤ t) (hDataZ : Z = 16 * c ^ 2 * G ^ 2 * N ^ 2 * d ^ 3)
     (hU : U = 2 * c ^ 2 * (G * ω + 1)) (h : Z * (t + 1) ≤ G * ω) : d + 2 * d ^ 3 * (U / Z) ≤ ω ∧ G * (N ^ 2 * t) ≤ ω ∧ 4 * (N ^ 2 * t) ≤ ω ∧ ω + U + c * (t + U) ≤ κ * (G * ω) ∧
       c * (c * (G * ω / κ + 1) + 1) < G * ω := by
   have hGPos : 0 < G := by linarith
@@ -23,7 +26,7 @@ theorem height_parameter_bounds_of_scale_le {c κ G N d t ω Z U : ℝ} (c1 : 1 
   have hBoundC : 16 * c ^ 2 * 1 * 1 * 1 * (0 + 1) ≤ ω := le_trans (by gcongr <;> linarith) w
   have hBoundT : 16 * 1 * 1 * 1 * 1 * (t + 0) ≤ ω := le_trans (by gcongr <;> linarith) w
   have p : 0 ≤ N ^ 2 * t := by positivity
-  have p' := mul_le_mul_of_nonneg_right hGGe2 p
+  have p' := mul_le_mul_of_nonneg_right hFourLeG p
   obtain ⟨V, hV⟩ : ∃ V, G * ω = V := ⟨_, rfl⟩
   have v : ω ≤ V := hV ▸ le_mul_of_one_le_left (by linarith) (by linarith)
   have hVNonneg3 : 0 ≤ V := by linarith
@@ -44,11 +47,11 @@ theorem height_parameter_bounds_of_scale_le {c κ G N d t ω Z U : ℝ} (c1 : 1 
   rw [hV]
   exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
 
-theorem small {Z c d t V : ℝ} {E e : ℕ} (c1 : 1 ≤ c) (hc : 7 * c ^ 2 ≤ Z) (hd : d ≤ Z) (hENe3 : E ≠ 0) (he : e ≤ E) (t0 : 0 ≤ t) (h : V ≤ Z ^ E * (t + 1))
+theorem small {Z c d t V : ℝ} {E e : ℕ} (c1 : 1 ≤ c) (hc : 7 * c ^ 2 ≤ Z) (hd : d ≤ Z) (hENeZero : E ≠ 0) (he : e ≤ E) (t0 : 0 ≤ t) (h : V ≤ Z ^ E * (t + 1))
     (l : d + 2 * c ^ 2 * (V + 1) ≤ Z ^ (E + 1) → 1 ≤ (Z ^ (E + 1)) ^ e * t) : 1 ≤ Z ^ (E + 1) ^ 2 * t ∧ V ≤ Z ^ (E + 1) ^ 2 * t := by
   have c2 : 1 ≤ c ^ 2 := one_le_pow₀ c1
   have hOneLeZ : 1 ≤ Z := by linarith
-  have a := le_self_pow₀ hOneLeZ hENe3
+  have a := le_self_pow₀ hOneLeZ hENeZero
   have p : 1 ≤ (Z ^ (E + 1)) ^ E := one_le_pow₀ (one_le_pow₀ hOneLeZ)
   have q : 1 ≤ (Z ^ (E + 1)) ^ E * t := (le_total 1 t).elim (one_le_mul_of_one_le_of_one_le p) fun t1 => (l (by
     have b : V + 1 ≤ 3 * Z ^ E := by nlinarith
@@ -63,9 +66,9 @@ theorem pow_le_tower_factorial_of_le_sq {x n : ℕ} (h : 2 ≤ x) (hn : n ≤ x 
   have p : 0 < x := by omega
   (Nat.pow_le_pow_right p (hn.trans (Nat.pow_le_pow_right p (h.trans (Nat.le_self_pow (pow_pos p _).ne' x))))).trans (Nat.self_le_factorial _)
 
-theorem parameter_bounds_of_tower_factorial_le {c G R E d W : ℕ} (c1 : 1 ≤ c) (hRGe2 : 1 ≤ R) (d1 : 1 ≤ d) (hGGe : 16 ≤ G) (hc : c ≤ G) (hR : R ≤ G) (hE : E + 1 ≤ G) (hW : (G ^ G ^ G ^ G ^ G).factorial ≤ W) :
+theorem parameter_bounds_of_tower_factorial_le {c G R E d W : ℕ} (c1 : 1 ≤ c) (hOneLeR : 1 ≤ R) (d1 : 1 ≤ d) (hGGe : 16 ≤ G) (hc : c ≤ G) (hR : R ≤ G) (hE : E + 1 ≤ G) (hW : (G ^ G ^ G ^ G ^ G).factorial ≤ W) :
     let Z := 16 * c ^ 2 * G ^ 2 * (R ^ (2 * G)) ^ 2 * d ^ 3; d + 1 ≤ Z ∧ 7 * c ^ 2 ≤ Z ∧ Z ^ (E + 1) ^ 2 ≤ (2 * d) ^ W := by
-  have hNPos4 : 1 ≤ R ^ (2 * G) := Nat.one_le_pow _ _ hRGe2
+  have hNPos4 : 1 ≤ R ^ (2 * G) := Nat.one_le_pow _ _ hOneLeR
   have d3 : d ≤ d ^ 3 := Nat.le_self_pow three_ne_zero d
   obtain ⟨A, hA⟩ : ∃ A, 16 * c ^ 2 * G ^ 2 * (R ^ (2 * G)) ^ 2 = A := ⟨_, rfl⟩
   have a : 16 * c ^ 2 * 1 ^ 2 * 1 ^ 2 ≤ A := hA ▸ by gcongr; omega

@@ -1,7 +1,15 @@
 /- Reading edition
-Defines option-extended and field-averaged profiles and shows that averaging the line
-matrix coefficients reproduces coefficient slots, so the averaged prime correlation over
-affine lines equals the correlation of the averaged weighted sum.
+Defines optionProfile, which extends a profile by zero at none, and averagedProfile, which
+averages optionProfile (g n) (ρ n y) j over y in the finite field F and ignores its group and
+first natural-number arguments. It also defines indexedShiftedStepCoeff, the coefficient that is
+the shifted step function for component2 i at field element y and zero at other group elements.
+The theorems mul_sum_firstVariableCoeff, fiberAverage_lineMatrix_eq_coefficientSlot, and
+sum_fiberAverage_lineMatrix_eq_weightedSum show that fiber averaging these coefficients gives
+the shiftedStepCoeff slots for averagedProfile and that their sum is stepSum for averagedProfile.
+Finally, pairAverage_correlation_lineMatrix_eq assumes 0 < η, β ≤ Real.log 2, that g n t j = 0
+whenever β < (j + 1) * η, that |g n t j| ≤ n, and that e is injective. Under those hypotheses,
+the pair average over affine lines of primeShiftCorrelation for the indexed coefficients equals
+primeShiftCorrelation for stepSum of averagedProfile.
 -/
 
 module
@@ -87,11 +95,11 @@ theorem pairAverage_correlation_lineMatrix_eq (sh : G → ℕ → ℝ) (K0 : ℕ
   have hA : ∀ i, ∃ A : ℝ, ∀ y τ v, indexedShiftedStepCoeff η fibreType g ρ component2 num start i y τ v ≠ 0 →
       A ≤ v ∧ v < A + β := by
     intro i
-    refine ⟨(start i : ℝ) * η, fun y τ v hStartCondition => ?_⟩
-    unfold indexedShiftedStepCoeff at hStartCondition
-    split_ifs at hStartCondition
-    · exact firstVariableCoeff_support hη (hZeroAboveBeta _ _) hStartCondition
-    · exact absurd rfl hStartCondition
+    refine ⟨(start i : ℝ) * η, fun y τ v hCoeffNeZero => ?_⟩
+    unfold indexedShiftedStepCoeff at hCoeffNeZero
+    split_ifs at hCoeffNeZero
+    · exact firstVariableCoeff_support hη (hZeroAboveBeta _ _) hCoeffNeZero
+    · exact absurd rfl hCoeffNeZero
   rw [← sum_fiberAverage_lineMatrix_eq_weightedSum]
   exact pairAverage_correlation_eq_of_short_support sh K0 T e he _ hX hβ hA
 

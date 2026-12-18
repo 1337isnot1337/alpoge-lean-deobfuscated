@@ -1,6 +1,11 @@
 /- Reading edition
-Defines variables and relations indexed by matrices and bounded multi-indices, including
-linear forms, signed maximal minors, and products omitting a selected factor.
+Defines presentation variables and relations. Some indices are matrix indices
+paired with bounded multi-indices. Other summands use finite index types. Eight
+variable slots are unindexed. The file defines linear forms, signed deleted
+column determinants, and products omitting a selected factor. The names energy
+and squareInterp are only unindexed variable slots. No energy quantity, square,
+or interpolation appears. The name one2 injects an unindexed slot. It is not the
+number one.
 -/
 
 import P.ExplicitBounds.S.SubspacePolynomialPresentation
@@ -55,9 +60,9 @@ def productExceptIndex (G : MatrixMultiIndex N q r₁ → ℕ) (g : MatrixMultiI
     MvPolynomial (MultiIndexPresentationVariable N q d r₁) R :=
   ∏ g' ∈ Finset.univ.erase g, X (MultiIndexPresentationVariable.u g') ^ G g'
 
-def multiIndexRelations (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂
+def multiIndexRelations (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂
     : Fin N)
-    (e : ℕ) (G : MatrixMultiIndex N q r₁ → ℕ) (shift11 : ℕ) : MultiIndexRelationIndex N q d r₁ →
+    (e : ℕ) (G : MatrixMultiIndex N q r₁ → ℕ) (mExponent : ℕ) : MultiIndexRelationIndex N q d r₁ →
         MvPolynomial (MultiIndexPresentationVariable N q d r₁) R
   | .inl (ρ, i, b) => X (MultiIndexPresentationVariable.n ρ i b) - X (MultiIndexPresentationVariable.multiIndexScaleVar ρ) *
       matrixRowLinearForm2 R B (matrixIndex ρ) i b
@@ -72,9 +77,9 @@ def multiIndexRelations (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : 
     C (M : R) ^ r₁ * matrixRowLinearForm2 R B g.1 i b - X (MultiIndexPresentationVariable.u g) ^ (g.2 i :
         ℕ) * X (MultiIndexPresentationVariable.y' g i b)
   | .inr (.inr (.inr (.inr k))) =>
-    ![(∑ g : MatrixMultiIndex N q r₁, X (MultiIndexPresentationVariable.A g) * productExceptIndex R G g) - C (M : R) ^ shift11,
+    ![(∑ g : MatrixMultiIndex N q r₁, X (MultiIndexPresentationVariable.A g) * productExceptIndex R G g) - C (M : R) ^ mExponent,
       C (M₀ : R) * signedMaximalMinor3 R j₁ - X MultiIndexPresentationVariable.g * X MultiIndexPresentationVariable.a,
-      C (M₀ : R) * (signedMaximalMinor3 R j₂ + C (shiftCoeff2 : R) * signedMaximalMinor3 R j₁) -
+      C (M₀ : R) * (signedMaximalMinor3 R j₂ + C (shiftCoeff : R) * signedMaximalMinor3 R j₁) -
           X MultiIndexPresentationVariable.g * X MultiIndexPresentationVariable.fifthSingleton,
       X MultiIndexPresentationVariable.seventhSingleton * X MultiIndexPresentationVariable.a +
           X MultiIndexPresentationVariable.eighthSingleton *

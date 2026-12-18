@@ -1,6 +1,10 @@
 /- Reading edition
 Transfers algebraic size bounds across embeddings and changes of independent generators,
 and obtains bounded solutions of consistent linear systems.
+Warning: `hYNonneg` is the defining equation for the lifted generators, not a
+nonnegativity fact. `hStrictAtK` is the choice equation for the transcendence basis
+coordinates. `hDetEq29` carries two meanings here: a determinant is nonzero in the
+linear solution argument, and a determinant equals a logarithmic Jacobian later.
 -/
 
 module
@@ -471,7 +475,7 @@ theorem size_comparison_of_derivation_extension : TowerPlaceSumComparisonReducti
         rw [hValEq, hdet'] at h2
         exact h2) a b
   refine ⟨a', b', hab.trans ?_⟩
-  set sc := ∑ k, ht (z.val (algebraMap X.K K₁ (X.c k))) with hScaled8
+  set sc := ∑ k, ht (z.val (algebraMap X.K K₁ (X.c k))) with hScDef
   have hScNonneg : 0 ≤ sc := Finset.sum_nonneg fun k _ => by
     unfold ht
     exact div_nonneg (Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)

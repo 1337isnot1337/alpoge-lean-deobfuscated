@@ -1,7 +1,5 @@
 /- Reading edition
-Characterizes regularity of a function field element at points of an affine open via
-primes of its section ring, and deduces that localizations of chart coordinate rings match
-stalk regularity.
+Proves regularity at a prime of an affine open is equivalent to a denominator outside the prime clearing the function field element into the section ring range, and that section range membership is equivalent to regularity at every point of the open. The final theorem assumes the chart regularity equivalence `V.regularIff` and produces a chart point where regularity is tested by denominators outside the given prime. Warning: `hNonzero` binds `I ≠ ⊤`, not nonvanishing of an element.
 -/
 
 module

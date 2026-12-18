@@ -2,6 +2,10 @@
 Wires many imported analytic, arithmetic and height results into a single package of
 preliminary hypotheses, chaining number-field height facts, period realizations, torsion
 bounds and dual inputs into staged consequences.
+Coded field names keep their archive spelling because other modules build this
+structure. Read hDual5 as the eighth-power norm bounds, hThird4 as the algebraic
+extension zero bound, hJoint7 as the reduced form generator bound and base_input3
+as the numerical bounds.
 -/
 
 import P.Heights.C.CanonicalHeightBoundsFromHypotheses

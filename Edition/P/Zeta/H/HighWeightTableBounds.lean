@@ -1,7 +1,11 @@
 /- Reading edition
-Proves the high-weight table from layer data is a bounded decreasing profile in every row
-and satisfies the required domination condition, using bounds on the germ correction and
-centred weights.
+Proves two properties of `highWeightTable r L.a L.b L.c` for `L : LayerData p n`.
+`highWeightTable_bounded` shows `IsDecreasingTable n (highWeightTable r L.a L.b L.c)`.
+`highWeightTable_dominated` shows `isInterlaced p (highWeightTable r L.a L.b L.c)`, an interlacing
+statement, not a domination relation. The proofs use bounds on `scaledTentWeight` and on
+`ProjectiveLineShells.rho2`. Auxiliary lemmas scale a decreasing profile by a constant and bound
+`scaledTentWeight` and its variation. Warnings: `hDistConeLe` is alternately `a * x ≤ μ` and `μ ≤
+a * x`, with no distance or cone. `hCa` is a bound value, not a proof.
 -/
 
 module
@@ -81,7 +85,7 @@ theorem rho_succ_eq_cast_succ_sub_one (i : Fin r) : ProjectiveLineShells.rho2 r 
   ring
 
 theorem highWeightTable_bounded (L : LayerData p n) : IsDecreasingTable n (highWeightTable r L.a L.b L.c) := by
-  obtain ⟨bWitness, ⟨hBa, hBb⟩, hba, hbz⟩ := L.bBounded
+  obtain ⟨bWitness, ⟨bBoundValue, hBb⟩, hba, hbz⟩ := L.bBounded
   obtain ⟨cWitness, ⟨hCa, hBc⟩, hca, hcz⟩ := L.cBounded
   have ha : (0 : ℝ) ≤ L.a := NNReal.coe_nonneg _
   intro i

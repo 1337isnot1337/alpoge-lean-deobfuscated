@@ -1,7 +1,9 @@
 /- Reading edition
 Defines signed monomial encodings, Boolean checks for polynomial and chart certificates,
 and statements about correctness, primitive recursiveness and computability of certificate
-search bounds.
+search bounds. Warning: `SignedPolynomialCode` is the signed polynomial encoding, not a search
+procedure, and `bounded_coordinate_chart` checks chart shape and allowed variables, not a
+bound.
 -/
 
 module

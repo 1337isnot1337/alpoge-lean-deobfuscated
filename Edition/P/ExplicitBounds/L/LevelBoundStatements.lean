@@ -1,7 +1,10 @@
 /- Reading edition
-States the propositions of the level-bound argument, including root rescaling, power
-series lifting, tangent dichotomies and existence, height bounds, and the recursive tower
-bound with its explicit comparison.
+States the propositions of the level-bound argument, including root rescaling, power series
+lifting, integral elimination, a tangent dichotomy and existence statement, height bounds, a
+forward step, and the recursive tower bound with its explicit comparison. Warning:
+`restrictionInheritsBound` assumes a bound for restricted data and concludes one for
+unrestricted data. The direction is the reverse of its name. `sharp_inequality_all_degrees`
+is a natural number bound, not an inequality.
 -/
 
 import P.ExplicitBounds.T.TangentDeterminantAndLevelBounds

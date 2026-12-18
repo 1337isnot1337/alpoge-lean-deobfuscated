@@ -1,5 +1,7 @@
 /- Reading edition
-Specializes the subspace estimates and supplies a bound for the log absolute discriminant
+Specializes the subspace estimates to counting, simultaneous approximation and root
+approximation bounds, and derives unit equation, zero-sum radical, recurrence and
+exponential zero corollaries. It also supplies a bound for the log absolute discriminant
 in terms of the height of a generating tuple. Its coefficient 2d³ depends only on field
 degree d.
 -/

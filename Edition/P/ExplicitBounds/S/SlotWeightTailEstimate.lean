@@ -1,7 +1,10 @@
 /- Reading edition
-Proves factorial product identities and comparisons of weighted exponent sums, then shows
-that monomials with large slot weight contribute at most a fixed multiple of the total
-weighted sum.
+Proves a factorial product identity and factorial weighted comparisons of
+chart weight series. Then bounds the lower slot weight tail: a double
+exponential factor times the chart weight sum over monomials whose slot weight
+plus a shifted threshold stays below the level bound is at most sixteen times
+the unrestricted chart weight sum. Below the threshold shift, the restricted
+sum is zero.
 -/
 
 import P.ExplicitBounds.W.WeightedWittPerturbationAndAuxiliaryBounds

@@ -1,7 +1,9 @@
 /- Reading edition
-Extends compatible rational coordinate maps to real-linear maps and constructs
-differentiable projective coordinates detecting the Galois action under the supplied
-uniformization hypotheses.
+Proves approximate closure from a projective torus parametrization, extends compatible
+rational coordinate maps to real-linear maps, and constructs differentiable projective
+coordinates detecting the Galois action under the supplied uniformization hypotheses.
+Warning: `hPowLe10` is the torus parametrization hypothesis. No power bound is stated.
+`ext` is the real-linear extension of a period-linear map.
 -/
 
 import P.Heights.C.CanonicalHeightReductionStatements

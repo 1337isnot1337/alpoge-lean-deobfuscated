@@ -1,6 +1,8 @@
 /- Reading edition
 Uses independent coordinate generators, polynomial relations and finiteness of bounded
-polynomials to deduce unbounded specialization conductor from a height estimate.
+polynomials to deduce unbounded specialization conductor from a height estimate. Two plain
+archive names stay. `hEvalBound7` is boundedness of the relation polynomial, not an
+evaluation bound. `hDataZ` is algebraic independence over the integers.
 -/
 
 module
@@ -165,9 +167,9 @@ theorem unbounded_conductor_of_height_bound : UnboundedConductorFromHeight := by
     exact ((eventually_bounded4 a).and (eventually_bounded4 a')).mono
       fun g h => ⟨a, a', h.1, h.2, ha', ha⟩
   have hrel : ∀ l, ∀ᶠ g in atTop, AlgOfSize2 g (P.x ∘ T) (P.x l) := fun l => by
-    obtain ⟨H, hHSpec, hH⟩ := exists_int_relation_of_is_algebraic2 (halg (P.x l))
-    exact (eventually_bounded4 H).mono fun g h => ⟨H, hHSpec, h, hH⟩
-  obtain ⟨g, ⟨hM, hrel, hgSpec⟩, ⟨hC, hsr, hc, hu⟩, hfq⟩ : ∃ g, (P.M + P.r ≤ g ∧
+    obtain ⟨H, hHNeZero, hH⟩ := exists_int_relation_of_is_algebraic2 (halg (P.x l))
+    exact (eventually_bounded4 H).mono fun g h => ⟨H, hHNeZero, h, hH⟩
+  obtain ⟨g, ⟨hM, hrel, hGBounded⟩, ⟨hC, hsr, hc, hu⟩, hfq⟩ : ∃ g, (P.M + P.r ≤ g ∧
       (∀ l, AlgOfSize2 g (P.x ∘ T) (P.x l)) ∧ ∀ j, Bounded2 g (P.g j)) ∧
       (m + 0 + (P.n + 1) + 𝒞.hPair6 + 𝒞.pairing_radical_bound + 𝒞.den ≤ g ∧
         (∀ t, Bounded2 g (𝒞.s t) ∧ Bounded2 g (𝒞.r t)) ∧ (∀ t i a, Bounded2 g (𝒞.c t i a)) ∧
@@ -207,12 +209,12 @@ theorem unbounded_conductor_of_height_bound : UnboundedConductorFromHeight := by
     exact zero_ne_one h2
   have hspec : Specialises2 P.x y := fun Q hQ => by
     rw [← hφ, show aeval z Q = 0 from Subtype.ext (by rw [hAevalCoe, hQ]; rfl), map_zero]
-  rcases hL g P T m f 𝒞 ⟨hM, hT, hrel, hgSpec⟩ ⟨hC, hsr, hc, hu⟩ hind hfq F y hspec with
-    ⟨H, hHSpec, hEvalBound7, hH⟩ | hineq
+  rcases hL g P T m f 𝒞 ⟨hM, hT, hrel, hGBounded⟩ ⟨hC, hsr, hc, hu⟩ hind hfq F y hspec with
+    ⟨H, hHNeZero, hEvalBound7, hH⟩ | hineq
   · refine hunit (aeval z (rename T H)) ?_ ?_ (by rw [hφ, aeval_rename]; exact hH)
     · rw [hAevalCoe, aeval_rename]
       have hDataZ := hT.restrictScalars (algebraMap ℤ ℚ).injective_int
-      exact fun h => hHSpec (hDataZ.eq_zero_of_aeval_eq_zero H h)
+      exact fun h => hHNeZero (hDataZ.eq_zero_of_aeval_eq_zero H h)
     · rw [hAevalCoe]
       exact Algebra.subset_adjoin (Or.inr (Or.inr ⟨H, hEvalBound7, rfl⟩))
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos

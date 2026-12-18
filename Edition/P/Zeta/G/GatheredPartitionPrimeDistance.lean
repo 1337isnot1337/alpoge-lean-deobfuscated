@@ -33,12 +33,12 @@ theorem for_most_primes_dist_partition_le {m q : ℕ} [NeZero q] {a : GaloisWeig
   intro P hP hQ
   have hSp : P ∈ w.SubFamily := hIn hP
   obtain ⟨E, hE⟩ := GatheredPointApproximation.prime_power_reduction_estimate hc ha hq hX P hP
-  have hConstantFamily : w.conjugatesNearResidues P m sc.τ E (fun _ => w.galoisIntegerLift 1 X) :=
+  have hNearResidues : w.conjugatesNearResidues P m sc.τ E (fun _ => w.galoisIntegerLift 1 X) :=
     ⟨hE.1, fun α τ' => (hE.2 α τ').trans (by linarith [sc.tauPos])⟩
   set x := R.evalOrZero a q X with hx
   set c : (w.A.res P).M.F := coneSum Finset.univ fun i : Unit × (L ≃ₐ[ℚ] L) => w.toBase5.cone2 P m (a i.2) (E i)
     with hcEq
-  have h1 : dist (w.reduce2 P x) c ≤ sc.e := hQ E hConstantFamily
+  have h1 : dist (w.reduce2 P x) c ≤ sc.e := hQ E hNearResidues
   have hpos : 0 ≤ pairing2 c (partitionValue (w.A.res P) Z) := by
     classical
     haveI : NeZero ((P : ℕ) ^ m) := ⟨pow_ne_zero _ P.2.ne_zero⟩

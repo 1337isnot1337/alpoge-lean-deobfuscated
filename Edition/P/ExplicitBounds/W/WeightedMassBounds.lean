@@ -1,6 +1,6 @@
 /- Reading edition
-Bounds weightedLevelMass and weightedMass by total weights, then uses TowerApproximation2
-to prove hasSmallRepresentatives for canonicalParameters under CanonicalScaleConditions.
+Bounds per-fiber mass and weighted mass sums by total weights and derives the
+small representatives property for the canonical scale parameters.
 -/
 
 import P.ExplicitBounds.C.CanonicalScaleNumericalBounds

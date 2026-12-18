@@ -1,6 +1,8 @@
 /- Reading edition
-Establishes an auxiliary statement by composing several previously proved filter and
-weight constructions into a single term proof.
+Proves the profile family statement in one term. It composes the band approximant
+with depth one plateau, iteration, segment output, and main approximation inputs.
+Warning: `auxiliary_statement_proof` proves `profileFamilyStatement`. The name
+does not say which statement.
 -/
 
 module

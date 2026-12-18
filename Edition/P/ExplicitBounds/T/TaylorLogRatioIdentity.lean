@@ -1,6 +1,9 @@
 /- Reading edition
-Proves two identities from the Taylor expansion of g(a + y) in Hasse derivatives,
-comparing constant and linear power series coefficients to relate logarithmic ratios.
+Proves an imported Taylor log ratio identity by comparing coefficients zero and
+one of a Hasse derivative expansion. The coefficient one formula uses the imported
+logarithmic derivative at zero, under a nonzero constant coefficient hypothesis.
+Warning: the imported statement is not in this file, so the logarithmic ratio
+conclusion cannot be checked from this file alone.
 -/
 
 import P.ExplicitBounds.P.PowerSeriesRootBoundFramework

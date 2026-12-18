@@ -1,7 +1,9 @@
 /- Reading edition
-Shows that the shift action by an integer table relates the pullback of a family to the
-table family within the fifth error level, assuming small shifts relative to the moduli
-and logarithmic size bounds.
+Shows that the shift action by an integer table relates the pushed node family to the
+table family within the fifth error level, assuming prime-power admissibility, small
+shifts relative to the target moduli, and logarithmic size bounds. The theorem name
+`addLift_pullback_table_le` says pullback, but the family in its statement is a pushed
+node family.
 -/
 
 module
@@ -30,7 +32,7 @@ variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] {r : ℕ} {q q' : Φ × Fin (
 
 variable {Γ : Type} [Fintype Γ]
 
-theorem addLift_pullback_table_le {sc : InfiniteDepthScaling} (hScaled8 : PrimePowerApproximation.isAdmissible2 sc) (v : IntegralProjectivePoint) (ρ₀ : ℝ≥0) (hρ : (r : ℝ) + ρ₀ ≤ sc.T)
+theorem addLift_pullback_table_le {sc : InfiniteDepthScaling} (hScAdmissible : PrimePowerApproximation.isAdmissible2 sc) (v : IntegralProjectivePoint) (ρ₀ : ℝ≥0) (hρ : (r : ℝ) + ρ₀ ≤ sc.T)
     (Y : StructuralData w (∀ α, ZMod (q α))) (T : Γ → Φ × Fin (r + 1) → ℤ)
     (hT : ∀ γ α, (|T γ α| : ℝ) * sc.T ^ 4 ≤ q' α)
     (hq : Real.log (∏ α, (q α : ℝ)) + Real.log (∏ α, (q' α : ℝ)) ≤ sc.T ^ (1 / 100 : ℝ))
@@ -38,8 +40,8 @@ theorem addLift_pullback_table_le {sc : InfiniteDepthScaling} (hScaled8 : PrimeP
     (hnm : (Fintype.card (Φ × Fin (r + 1)) : ℝ) ≤ sc.T ^ (1 / 1000 : ℝ)) :
     Le (fun Z γ => addLift Z (T γ)) (pushNodeFamily q' v ρ₀ Y) (tableFamily r v ρ₀ T) (PrimePowerApproximation.lowDigitSum sc 5) := by
   have hR : ShearPairBounds.TransformedCarryBounds v T q q' (sc.T ^ (-3 : ℝ)) (sc.T ^ (1 / 2 : ℝ)) :=
-    ⟨Real.rpow_nonneg (le_trans (by positivity) hScaled8.1) _, CarryWraparoundCounting.card_nonzero_prefix_product_le hScaled8 v T hT hnm,
-      CarryWraparoundCounting.log_card_prefix_image_le hScaled8 v T hq hΓ⟩
+    ⟨Real.rpow_nonneg (le_trans (by positivity) hScAdmissible.1) _, CarryWraparoundCounting.card_nonzero_prefix_product_le hScAdmissible v T hT hnm,
+      CarryWraparoundCounting.log_card_prefix_image_le hScAdmissible v T hq hΓ⟩
   have h1 := ShearPairBounds.shearPair_le_pairedFamily (w := w) (q' := q') v ρ₀ Y T (fun i => prefixRows v i) (fun _ x => x)
     (fun _ _ => rfl) hR
   have hN : ControlledApprox (add (BlockIndex3.ChainApproximation.chainPartialSum (fun i => BlockIndex3.ChainApproximation.fibreReweight 1 fun γ => prefixRows v i (T γ)) r)
@@ -59,7 +61,7 @@ theorem addLift_pullback_table_le {sc : InfiniteDepthScaling} (hScaled8 : PrimeP
     simpa [addLift] using this
   have h3 := le_push_left (actPair := fun Z γ => addLift Z (T γ)) h0 (fun _ _ => rfl) (le_of_close_right h1 hN)
   refine le_mono_error2 h3 ?_
-  have := ApproximationErrorBudget.scaled_approx_error_le_level_five hScaled8 hρ
+  have := ApproximationErrorBudget.scaled_approx_error_le_level_five hScAdmissible hρ
   linarith
 
 end ZetaTheory.GradedFlag.AddLiftTableComparison

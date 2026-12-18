@@ -1,7 +1,11 @@
 /- Reading edition
-Proves by induction on total depth that a nonzero exact-weight Witt coordinate polynomial
-in characteristic p has a nonzero homogeneous Frobenius-lifted polynomial of bounded
-degree inside its iterated derivative ideal.
+Proves `HomogeneousFrobeniusCertificate` by induction on `S`, a bound on total excess
+depth `∑ l, (dep l - 1)`: for nonzero `Q` of exact weight `γ ≤ N₁` with `dep l ≥ 1` and
+`certificateDegreeBound S N₁ < p`, in characteristic `p` over an infinite field `K`, there
+is a nonzero homogeneous `h` of degree `δ ≤ certificateDegreeBound S N₁` whose Witt
+Frobenius substitution lies in `derivativeIdeal p (2 * S) Q`. The depth-one case is a
+direct lift. Otherwise one coordinate of depth at least two is reduced and induction
+applies. Warning: `hUpper8` binds the equality `(δ : ℝ) = γ`, not an upper bound.
 -/
 
 module
@@ -91,9 +95,9 @@ theorem bounded_frobenius_certificate : HomogeneousFrobeniusCertificate := by
     obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ :=
       exists_depth_reduction_in_deriv_ideal hDepGeTwo hQ hγ hN ((le_certificateDegreeBound _ _).trans_lt hp)
     obtain ⟨hle, hDepthBound, hS'⟩ := PolynomialElimination.decrement_depth_props h0 hDepGeTwo hS
-    obtain ⟨h, δ, hh, hδ, hbBound, hb⟩ :=
+    obtain ⟨h, δ, hh, hδ, hDegBound, hb⟩ :=
       ih ((N₁ + 1) * N₁) p ((certificateDegreeBound_step_le S N₁).trans_lt hp) K ι _ Q' γ' hDepthBound hS' hQ' hγ' hN'
-    refine ⟨h, δ, hh, hδ, hbBound.trans (certificateDegreeBound_step_le S N₁), ?_⟩
+    refine ⟨h, δ, hh, hδ, hDegBound.trans (certificateDegreeBound_step_le S N₁), ?_⟩
     have h2 : (2 * (S + 1 : ℕ) : ℝ) = 2 + 2 * S := by push_cast; ring
     rw [← depth_lift_frobenius_lift hle hDepthBound h, h2]
     exact derivative_ideal_le_of_mem hD (depth_lift_mem_derivative_ideal hle hb)

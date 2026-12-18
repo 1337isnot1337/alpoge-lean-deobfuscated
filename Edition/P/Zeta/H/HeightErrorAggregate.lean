@@ -1,6 +1,7 @@
 /- Reading edition
 Within the base regime, bounds a sum of three height error terms involving ρ, rounding
-radius R0 and T⁶ logarithms by a constant multiple of h·M'·ρ·(δ+1).
+radius R0 and T⁶ logarithms by a constant multiple of h·M'·ρ·(deltaScaled+1).
+Warning: `integratedScore` proves this bound. No integral or score appears.
 -/
 
 module
@@ -18,15 +19,15 @@ include b
 
 theorem integratedScore {a ρ rr ν o deltaScaled M M' R₀ C₁ C₃ : ℝ} (ha : a = 7 / 5 * h) (hOneLeRho12 : 1 ≤ ρ) (hρ : ρ ≤ 3 * Θ)
     (hM' : M' = M * (rr + 1)) (hM1 : 1 ≤ M) (hNuNonneg3 : 0 ≤ ν) (hNuSqLe2 : ν ^ 2 ≤ M * deltaScaled) (hONonneg : 0 ≤ o) (hoLeOne : o ≤ 1)
-    (hRrNonneg5 : 0 ≤ rr) (hRrLe4 : rr ≤ bound12) (hXPowNonneg2 : R₀ = 0 ∨ 1 ≤ R₀) (hR₀ : R₀ ≤ a * ρ * (12 * K * Θ ^ 4) + 3)
-    (hRZeroLe2 : R₀ ≤ h * T) (hC₁ : |C₁| ≤ K) :
+    (hRrNonneg5 : 0 ≤ rr) (hRrLeBound : rr ≤ bound12) (hXPowNonneg2 : R₀ = 0 ∨ 1 ≤ R₀) (hR₀ : R₀ ≤ a * ρ * (12 * K * Θ ^ 4) + 3)
+    (hRZeroLeHT : R₀ ≤ h * T) (hC₁ : |C₁| ≤ K) :
     C₁ * a * ρ * (rr + 1) * (ν + o + 1) ^ 2 + C₁ * R₀ * Real.log (2 * R₀) / (a * ρ) +
         C₁ * (rr + 1) ^ 2 * T ^ 6 * Real.log (h * T ^ 2) ≤
       (9 * |C₁| + |C₃| + 2) * h * M' * ρ * (deltaScaled + 1) := by
   have hT := b.hundred_le_T
-  have hBBound2 := b.one_le_h
+  have hOneLeH := b.one_le_h
   have hΘ := b.hundred_le_Theta
-  have hBBound3 := b.K_le_Theta
+  have hKLeTheta := b.K_le_Theta
   have hK1 := b.hOneLeK9
   have hK0 : 0 ≤ K := by linarith
   have hThetaNonneg : 0 ≤ Θ := by linarith
@@ -67,8 +68,8 @@ theorem integratedScore {a ρ rr ν o deltaScaled M M' R₀ C₁ C₃ : ℝ} (ha
   have hb2 : K * (12 * K * Θ ^ 4 + 1) * (2 * Θ) ≤ Θ ^ 8 := by
     have hThetaPowFourNonneg : 0 ≤ Θ ^ 4 := pow_nonneg hThetaNonneg 4
     have hpos : 0 ≤ 12 * K * Θ ^ 4 + 1 := add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hK0) hThetaPowFourNonneg) zero_le_one
-    have s0 : 12 * K * Θ ^ 4 + 1 ≤ 12 * Θ * Θ ^ 4 + 1 := by nlinarith [mul_le_mul_of_nonneg_right hBBound3 hThetaPowFourNonneg]
-    have s1 : K * (12 * K * Θ ^ 4 + 1) ≤ Θ * (12 * Θ * Θ ^ 4 + 1) := mul_le_mul hBBound3 s0 hpos hThetaNonneg
+    have s0 : 12 * K * Θ ^ 4 + 1 ≤ 12 * Θ * Θ ^ 4 + 1 := by nlinarith [mul_le_mul_of_nonneg_right hKLeTheta hThetaPowFourNonneg]
+    have s1 : K * (12 * K * Θ ^ 4 + 1) ≤ Θ * (12 * Θ * Θ ^ 4 + 1) := mul_le_mul hKLeTheta s0 hpos hThetaNonneg
     have hThetaSqLePowSeven : Θ ^ 2 ≤ Θ ^ 7 := pow_le_pow_right₀ (by linarith) (by norm_num)
     have hHundredThetaPowLe : 100 * Θ ^ 7 ≤ Θ ^ 8 := by
       have e : Θ ^ 8 = Θ * Θ ^ 7 := by ring
@@ -110,7 +111,7 @@ theorem integratedScore {a ρ rr ν o deltaScaled M M' R₀ C₁ C₃ : ℝ} (ha
       _ = K * (12 * K * Θ ^ 4 + 1) * (2 * Θ) := by ring
       _ ≤ h * M' * ρ * (deltaScaled + 1) := (hb2.trans hThetaPowLeH).trans hHLeScaled
   have hLogHTSqNonneg : 0 ≤ Real.log (h * T ^ 2) :=
-    Real.log_nonneg (one_le_mul_of_one_le_of_one_le hBBound2 (one_le_pow₀ (by linarith)))
+    Real.log_nonneg (one_le_mul_of_one_le_of_one_le hOneLeH (one_le_pow₀ (by linarith)))
   have hLogHTSqLe : Real.log (h * T ^ 2) ≤ 2 * Θ := by
     have e : h * T ^ 2 = (h * T) * T := by ring
     rw [e, Real.log_mul b.mul_T_pos.ne' (by linarith)]
@@ -125,7 +126,7 @@ theorem integratedScore {a ρ rr ν o deltaScaled M M' R₀ C₁ C₃ : ℝ} (ha
     have e : K * ((2 * Θ) ^ 2 * T ^ 6 * (2 * Θ)) = 8 * K * Θ ^ 3 * T ^ 6 := by ring
     have hThetaCubeNonneg : 0 ≤ Θ ^ 3 := pow_nonneg hThetaNonneg 3
     have a1 : 8 * K * Θ ^ 3 ≤ 8 * Θ * Θ ^ 3 := by
-      have := mul_le_mul_of_nonneg_right hBBound3 hThetaCubeNonneg
+      have := mul_le_mul_of_nonneg_right hKLeTheta hThetaCubeNonneg
       calc 8 * K * Θ ^ 3 = 8 * (K * Θ ^ 3) := by ring
         _ ≤ 8 * (Θ * Θ ^ 3) := by linarith
         _ = 8 * Θ * Θ ^ 3 := by ring

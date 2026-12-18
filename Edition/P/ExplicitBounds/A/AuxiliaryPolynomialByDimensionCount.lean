@@ -1,7 +1,8 @@
 /- Reading edition
 Computes dimensions of support-restricted polynomial spaces and uses injective algebra
 maps with a counting inequality to produce a nonzero exact-weight polynomial lying in all
-prescribed approximation ideals.
+prescribed approximation ideals. The local name `hZero` carries both polarities: it is
+`v.1.1 = 0` in positive branches and its negation in negative branches.
 -/
 
 import P.ExplicitBounds.W.WittIndexCountingAndEmbeddingCriteria
@@ -102,7 +103,7 @@ theorem exists_common_aux_polynomial {p : ℕ} [Fact p.Prime] {n d e ν : ℕ} {
     (σ : Fin d → CoordPolynomial K (constDepth n) →ₐ[K] CoordPolynomial K (constDepth n)) (l : Fin d →
         WittVector p (CoordPolynomial K (constDepth n)))
     (hinj : ∀ i, Function.Injective (σ i))
-    (hIndexWeightEq : ∀ i (Q : CoordPolynomial K (constDepth n)), Q ∈ exactWeight p (constDepth n) K 1 e →
+    (hExactWeightPreserved : ∀ i (Q : CoordPolynomial K (constDepth n)), Q ∈ exactWeight p (constDepth n) K 1 e →
         σ i Q ∈ exactWeight p (constDepth n) K 1 e)
     (hWittPolyCondition : ∀ i (Q : CoordPolynomial K (constDepth n)), Q ∈ approximationIdeal p K (constDepth n) n
         (wittVariables p (constDepth n) K 0) ν →
@@ -132,7 +133,7 @@ theorem exists_common_aux_polynomial {p : ℕ} [Fact p.Prime] {n d e ν : ℕ} {
     (restrictSupport K (indicesOfExactWeight p n e \ exactWeightIndicesFirstSlotLt p n e ν)).map (σ i).toLinearMap
   have hUW : ∀ i, U i ≤ exactWeight p (constDepth n) K 1 e := by
     rintro i _ ⟨Q, hQ, rfl⟩
-    exact hIndexWeightEq i Q (hRestrictLe hQ)
+    exact hExactWeightPreserved i Q (hRestrictLe hQ)
   have hFinrank : ∀ i, Module.finrank K ↥(U i) = (indicesOfExactWeight p n e \ exactWeightIndicesFirstSlotLt p n e ν).ncard := fun i =>
     (Submodule.equivMapOfInjective _ (hinj i) _).finrank_eq.symm.trans (finrank_restrictSupport _)
   have hUMem : ∀ i, ∀ Q ∈ U i, Q ∈ approximationIdeal p K (constDepth n) n (l i) ν := by
@@ -181,9 +182,9 @@ theorem aux_exists_of_count (n d e ν : ℕ)
     (h : ∀ (p : ℕ) [Fact p.Prime], d * (exactWeightIndicesFirstSlotLt p n e ν).ncard < (indicesOfExactWeight p n e).ncard) :
         existsAuxPolynomial n d e ν := by
   intro p _ α β hprim
-  choose σ hinj hIndexWeightEq hWittPolyCondition using fun i => exists_injective_coordinate_change p n (α i) (β i) (hprim i)
+  choose σ hinj hExactWeightPreserved hWittPolyCondition using fun i => exists_injective_coordinate_change p n (α i) (β i) (hprim i)
   exact exists_common_aux_polynomial σ (fun i => linearWittForm p n (α i) (β i)) hinj
-      (fun i Q hQ => hIndexWeightEq i e Q hQ)
+      (fun i Q hQ => hExactWeightPreserved i e Q hQ)
     (fun i Q hQ => hWittPolyCondition i ν Q hQ) (h p)
 
 end ArithBounds.RothTheorem2

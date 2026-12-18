@@ -1,7 +1,8 @@
 /- Reading edition
-Proves that grid profiles are constant on bands and that grid weight sums have bounded
-shift on the window, together with explicit real inequalities controlling error terms by
-negative powers of T.
+Proves that scheme intervals for distinct indices are disjoint, that grid profiles are
+constant on bands and bounded by one, and that a grid weight sum is an admissible band
+profile under the window hypotheses. Also proves explicit real inequalities for small
+error terms, including bounds by a⁻¹ and by negative powers of T.
 -/
 
 module
@@ -55,10 +56,10 @@ theorem grid_indicator_le_one (g : ExtendedGridPoint) (f : ℕ → ℕ) (j : ℕ
   unfold IsSaturated2.indicator2
   split_ifs <;> simp
 
-theorem hasBoundedShift_gridWeightSum (hW : ZeroEstimates.StandardWindowConventions) (g : ExtendedGridPoint) (f : ℕ → ℕ) {n : ℕ} (hFLe6 : ∀ i, f i ≤ n) {ϖ : ℝ≥0}
+theorem hasBoundedShift_gridWeightSum (hW : ZeroEstimates.StandardWindowConventions) (g : ExtendedGridPoint) (f : ℕ → ℕ) {n : ℕ} (hFLeN : ∀ i, f i ≤ n) {ϖ : ℝ≥0}
     (ht : ∀ i, f i ≠ 0 → i < g.K ∧ g.schemeTensor i ⊆ Set.Icc (3 * (ϖ : ℝ)) (4 * ϖ)) (P : Nat.Primes)
     (h1 : 1 < 3 * (ϖ : ℝ)) (hP : 4 * (ϖ : ℝ) < ((P : ℕ) : ℝ)) : IsSaturated2.AdmissibleBandProfile (P : ℕ) n ϖ (gridWeightSum g f) := by
-  refine ⟨ConeApproximationAssembly.measurable_gridWeightSum g f, ConeApproximationAssembly.gridWeightSum_le g hFLe6, fun μ hμ => ?_, ?_⟩
+  refine ⟨ConeApproximationAssembly.measurable_gridWeightSum g f, ConeApproximationAssembly.gridWeightSum_le g hFLeN, fun μ hμ => ?_, ?_⟩
   · unfold gridWeightSum
     refine Finset.sum_eq_zero fun i _ => ?_
     split_ifs with h
@@ -70,7 +71,7 @@ theorem hasBoundedShift_gridWeightSum (hW : ZeroEstimates.StandardWindowConventi
     exact ⟨by linarith [hμ.1], by linarith [hμ.2]⟩
 
 theorem small_delta_error_le_inv {Θ a δ r L : ℝ} (hΘ : 100 ≤ Θ) (ha : 1 ≤ a) (hr0 : 0 ≤ r) (hr : r ≤ Θ)
-    (hL : L ≤ (r + 1) * Θ) (hDeltaLower3 : 0 ≤ δ) (hδ : δ ≤ 62 * (a ^ 2 * Θ ^ 10)⁻¹) :
+    (hL : L ≤ (r + 1) * Θ) (hDeltaNonneg : 0 ≤ δ) (hδ : δ ≤ 62 * (a ^ 2 * Θ ^ 10)⁻¹) :
     100 * (r + 1) * (δ + √(δ * (r * √L + r * √L + r + 1))) ≤ a⁻¹ := by
   have hThetaPos : 0 < Θ := by linarith
   have ha0 : 0 < a := by linarith
@@ -152,7 +153,7 @@ theorem shifted_error_sum_le_inv {Θ a r s : ℝ} (hΘ : 100 ≤ Θ) (ha : 1 ≤
   refine h1.trans ?_
   rw [show a⁻¹ = (a * Θ ^ 10) * (a ^ 2 * Θ ^ 10)⁻¹ by field_simp]
   refine mul_le_mul_of_nonneg_right ?_ hInvASqThetaPowPos.le
-  have hThetaAddLeTenth : Θ + 22 ≤ Θ ^ 10 := by
+  have hThetaAddLePowTen : Θ + 22 ≤ Θ ^ 10 := by
     have : Θ ^ 2 ≤ Θ ^ 10 := pow_le_pow_right₀ (by linarith) (by norm_num)
     nlinarith
   nlinarith [one_le_pow₀ (by linarith : (1 : ℝ) ≤ Θ) (n := 10)]

@@ -1,7 +1,17 @@
 /- Reading edition
-Shows that a continuous nonvanishing lattice-quasiperiodic coordinate map obeying a
-bilinear addition law has algebraic addition-law coefficients and factors through an
-algebraic subgroup of the quotient.
+Descends a biquadratic addition law, degree two in each argument, from complex
+coordinates to algebraic coefficients. The coordinate map `X` is continuous and
+nonvanishing, quasiperiodic under an arbitrary subgroup `Λ` with no discreteness
+assumed, and on a dense subgroup it has an algebraic model through a field
+embedding `e : k →+* ℂ`; density is the mechanism of the descent. The descended
+law holds for the algebraic coordinates on that dense subgroup. The conclusion
+also gives a subgroup `T` of the quotient `V ⧸ Λ` with `k`-valued coordinates
+representing `X` pointwise and a membership criterion; `T` carries no stated
+algebraic structure and no factorisation map out of `V` is produced. Warning:
+`exists_descended_addition_law_and_subgroup` is this descent theorem and neither normalizes nor
+mentions positions, `exists_word_prod_eq_prod_pow2` concerns a general exponent
+vector with no power two, and `re` is the dense-range homomorphism, not a real
+part.
 -/
 
 import Mathlib
@@ -33,9 +43,9 @@ theorem eval_eq_sum_of_bihomogeneous_bidegree_two {K : Type} [CommRing K] {P : M
   exact Finset.sum_congr rfl fun α _ => by rw [hw]; simp
 
 variable [AddCommGroup V] [AddCommGroup D] [TopologicalSpace V]
-theorem exists_descended_addition_law_and_subgroup (e : k →+* ℂ) (re : D →+ V) (hDense7 : DenseRange re) {X : V → J → ℂ} (hXCont : Continuous X) (ne : ∀ v, X v ≠ 0) {ξ : D → J → k} {c : ℂ} (hX : ∀ a i, X (re a) i = c * e (ξ a i))
+theorem exists_descended_addition_law_and_subgroup (e : k →+* ℂ) (re : D →+ V) (hDense : DenseRange re) {X : V → J → ℂ} (hXCont : Continuous X) (ne : ∀ v, X v ≠ 0) {ξ : D → J → k} {c : ℂ} (hX : ∀ a i, X (re a) i = c * e (ξ a i))
     (law : ∀ i i', ∃ M : (Fin 2 → J) × (Fin 2 → J) → ℂ, ∀ a b, ∑ w, M w * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s)) = X (a + b) i * X (a - b) i')
-    (Λ : AddSubgroup V) (hPeriodic16 : ∀ v, ∀ l ∈ Λ, ∃ κ : ℂ, X (v + l) = κ • X v) :
+    (Λ : AddSubgroup V) (hPeriodic : ∀ v, ∀ l ∈ Λ, ∃ κ : ℂ, X (v + l) = κ • X v) :
     (∃ L : J × J → (Fin 2 → J) × (Fin 2 → J) → k, ∀ a b p, ∑ w, L p w * ((∏ s, ξ a (w.1 s)) * ∏ s, ξ b (w.2 s)) = ξ (a + b) p.1 * ξ (a - b) p.2) ∧
     ∃ (T : AddSubgroup (V ⧸ Λ)) (x : T → J → k) (τ : D →+ T), (∀ a, (τ a).1 = re a) ∧ (∀ (t : T) (v : V), t.1 = v → ∃ c : ℂ, X v = c • (e ∘ x t)) ∧
       ∀ (v : V) (c : ℂ) η, X v = c • (e ∘ η) → (v : V ⧸ Λ) ∈ T := by
@@ -57,9 +67,9 @@ theorem exists_descended_addition_law_and_subgroup (e : k →+* ℂ) (re : D →
   have e2 : ∀ a b i i', ∑ w, r (c ^ 2 * M i i' w) * ((∏ s, ξ a (w.1 s)) * ∏ s, ξ b (w.2 s)) = ξ (a + b) i * ξ (a - b) i' := fun a b i i' => by
     rw [← r1 (_ * _), ← e1, map_sum]
     exact Finset.sum_congr rfl fun w _ => (r2 _ _).symm
-  have hSumEq : ∀ i i' a b, ∑ w, e (r (c ^ 2 * M i i' w)) * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s)) = c ^ 2 * (X (a + b) i * X (a - b) i') := fun i i' a b => by
+  have hLawSumEq : ∀ i i' a b, ∑ w, e (r (c ^ 2 * M i i' w)) * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s)) = c ^ 2 * (X (a + b) i * X (a - b) i') := fun i i' a b => by
     rw [← hM]
-    refine hDense7.induction_on₂ (p := fun a b => ∑ w, e (r (c ^ 2 * M i i' w)) * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s)) =
+    refine hDense.induction_on₂ (p := fun a b => ∑ w, e (r (c ^ 2 * M i i' w)) * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s)) =
       c ^ 2 * ∑ w, M i i' w * ((∏ s, X a (w.1 s)) * ∏ s, X b (w.2 s))) (isClosed_eq (by fun_prop) (by fun_prop)) (fun a b => ?_) a b
     have h := (congrArg e (e2 a b i i')).trans (e1 a b i i').symm
     rw [map_sum] at h
@@ -73,12 +83,12 @@ theorem exists_descended_addition_law_and_subgroup (e : k →+* ℂ) (re : D →
     rintro a ⟨s, η, h⟩ b ⟨t, η', h'⟩
     obtain ⟨i, hi⟩ := Function.ne_iff.1 (ne (a + b))
     refine ⟨(c ^ 2 * X (a + b) i)⁻¹ * (s * t) ^ 2, fun i' => ∑ w, r (c ^ 2 * M i i' w) * ((∏ l, η (w.1 l)) * ∏ l, η' (w.2 l)), _root_.funext fun i' => ?_⟩
-    rw [← sub_eq_add_neg, Pi.smul_apply, smul_eq_mul, mul_assoc, eq_inv_mul_iff_mul_eq₀ (mul_ne_zero (pow_ne_zero 2 c0) hi), mul_assoc, ← hSumEq, Function.comp_apply, map_sum, Finset.mul_sum]
+    rw [← sub_eq_add_neg, Pi.smul_apply, smul_eq_mul, mul_assoc, eq_inv_mul_iff_mul_eq₀ (mul_ne_zero (pow_ne_zero 2 c0) hi), mul_assoc, ← hLawSumEq, Function.comp_apply, map_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun w _ => by rw [sc (congrFun h) (congrFun h'), map_mul e (r _)]; ring)
   have ch : ∀ t : S.map (QuotientAddGroup.mk' Λ), ∃ η : J → k, ∀ v : V, t.1 = v → ∃ c : ℂ, X v = c • (e ∘ η) := by
     rintro ⟨_, v, ⟨s, η, h⟩, rfl⟩
     refine ⟨η, fun v' q => ?_⟩
-    obtain ⟨κ, hκ⟩ := hPeriodic16 v _ (QuotientAddGroup.eq.1 q)
+    obtain ⟨κ, hκ⟩ := hPeriodic v _ (QuotientAddGroup.eq.1 q)
     rw [add_neg_cancel_left, h, smul_smul] at hκ
     exact ⟨_, hκ⟩
   choose x hx using ch

@@ -27,7 +27,7 @@ private theorem weight_arith_identity (E T w P j k : ℕ) (hjk : j ≤ k) (hkLeT
   ring
 
 theorem exists_weighted_linear_expansion : WeightedAffineExpansion := by
-  intro p _ a b E T hT u v Q hQ
+  intro p _ a b E T uWeight u v Q hQ
   obtain ⟨auxPoly, hAuxPolyEq⟩ : ∃ auxPoly : AuxiliaryPolynomial2 p, auxPoly = ∑ k ∈ Finset.range (T + 1),
       Polynomial.C (Q.coeff k * u ^ (T - k)) * (Polynomial.X + Polynomial.C (-v)) ^ k := ⟨_, rfl⟩
   have hAuxPolyDegreeLt : auxPoly.natDegree < T + 1 := by
@@ -52,8 +52,8 @@ theorem exists_weighted_linear_expansion : WeightedAffineExpansion := by
       ← pow_sub_mul_pow u hk']
     simp only [map_mul, map_pow]
     ring
-  · intro weight hu hv j
-    have hNegVHomogeneous : (-v).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (hT + p * (a + b)) :=
+  · intro hQCoeffWeight hu hv j
+    have hNegVHomogeneous : (-v).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b) (uWeight + p * (a + b)) :=
       (MvPolynomial.mem_weightedHomogeneousSubmodule (ResidueFieldClosure p) _ _ _).1
         (neg_mem ((MvPolynomial.mem_weightedHomogeneousSubmodule (ResidueFieldClosure p) _ _ _).2 hv))
     rw [← MvPolynomial.mem_weightedHomogeneousSubmodule, hAuxPolyEq, Polynomial.finset_sum_coeff]
@@ -62,18 +62,18 @@ theorem exists_weighted_linear_expansion : WeightedAffineExpansion := by
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow]
     by_cases hjk : j ≤ k
     · by_cases hE : E < p * (a + b) * k
-      · rw [(weight k).2 hE, zero_mul, zero_mul]
+      · rw [(hQCoeffWeight k).2 hE, zero_mul, zero_mul]
         exact Submodule.zero_mem _
       · rw [MvPolynomial.mem_weightedHomogeneousSubmodule,
-          weight_arith_identity E T hT (p * (a + b)) j k hjk hkLeT (Nat.le_of_not_lt hE)]
+          weight_arith_identity E T uWeight (p * (a + b)) j k hjk hkLeT (Nat.le_of_not_lt hE)]
         have h3 : ((-v) ^ (k - j) * ((k.choose j : ℕ) : BivariatePolynomial p)).IsWeightedHomogeneous (ArithmeticCore.Roth2.wt a b)
-            ((k - j) * (hT + p * (a + b))) := by
+            ((k - j) * (uWeight + p * (a + b))) := by
           have hm := nsmul_mem ((MvPolynomial.mem_weightedHomogeneousSubmodule (ResidueFieldClosure p) _ _ _).2
             (pow_isWeightedHomogeneous hNegVHomogeneous (k - j))) (k.choose j)
           rw [MvPolynomial.mem_weightedHomogeneousSubmodule, nsmul_eq_mul,
             mul_comm ((k.choose j : ℕ) : BivariatePolynomial p) _] at hm
           exact hm
-        exact (((weight k).1).mul (pow_isWeightedHomogeneous hu (T - k))).mul h3
+        exact (((hQCoeffWeight k).1).mul (pow_isWeightedHomogeneous hu (T - k))).mul h3
     · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, mul_zero, mul_zero]
       exact Submodule.zero_mem _
 

@@ -1,7 +1,13 @@
 /- Reading edition
-Establishes weighted degree bounds and Frobenius identities for signed Witt minors and
-constructs bounded row combinations that isolate a chosen column outside an omitted
-column.
+For prime `p`, field `K` and injective `y`, proves the components of
+`WittMinorCofactorSpec`. The Witt variables have degree bound one and the
+cofactor has bound `N - 1`. Under characteristic `p`, Frobenius substitution
+of the signed maximal minor equals the constant coefficient of the cofactor
+raised to `p ^ m`. For distinct omitted and chosen columns, bounded
+coefficients give a combination equal to the cofactor at the chosen column,
+zero at other non-omitted columns, and with the stated constant coefficient at
+the omitted column. Auxiliary lemmas give product and determinant degree
+bounds, skipped index facts, and signed minor orthogonality.
 -/
 
 module
@@ -89,7 +95,7 @@ private theorem sum_mul_signed_minor_eq_zero {R : Type*} [CommRing R] {n : ℕ} 
 section JetIndex
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι : Type} [Fintype ι] [DecidableEq ι] (m : ℕ)
 
-private theorem hasWittDegreeBound_wittVariables3 (l : ι) :
+private theorem hasWittDegreeBound_wittVariables (l : ι) :
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) 1 m
         (wittVariables p (fun _ : ι => m + 1) K l) :=
   (genericWitt_degreeBound (p := p) (dep := fun _ : ι => m + 1) (K := K) (n := m + 1) Finset.univ l m).of_eq2 (by simp)
@@ -106,7 +112,7 @@ private theorem hasWittDegreeBound_cofactor {N : ℕ} (y : Fin (N - 1) → Fin N
     WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N - 1 :
         ℕ) : ℤ) m (wittCofactor p K m y j) :=
   ((hasWittDegreeBound_neg_one_pow (j : ℕ)).mul (hasWittDegreeBound_det _ fun _ _ =>
-      hasWittDegreeBound_wittVariables3 p K m _)).of_eq2 (by simp)
+      hasWittDegreeBound_wittVariables p K m _)).of_eq2 (by simp)
 
 private theorem cofactor_coeff_zero_eq_det {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (j : Fin N) :
     (wittCofactor p K m y j).coeff 0 = (-1) ^ (j : ℕ) *
@@ -114,7 +120,7 @@ private theorem cofactor_coeff_zero_eq_det {N : ℕ} (y : Fin (N - 1) → Fin N 
   simp only [← WittVector.constantCoeff_apply, wittCofactor, map_mul, map_pow, map_neg, map_one, RingHom.map_det]
   rfl
 
-private theorem frobeniusLift_eq_coeff_zero_pow [CharP K p] {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (j : Fin N) :
+private theorem wittFrobeniusSubstitution_signedMinor_eq_cofactor_coeff_zero_pow [CharP K p] {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (j : Fin N) :
     wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMaximalMinor4 K y j) = (wittCofactor p K m y j).coeff 0 ^ p ^ m := by
   rw [cofactor_coeff_zero_eq_det, ← iterateFrobenius_def (p := p)]
   simp only [signedMaximalMinor4, map_mul, map_pow, map_neg, map_one, AlgHom.map_det, RingHom.map_det]
@@ -162,7 +168,7 @@ private theorem exists_cofactor_combination {N : ℕ} (y : Fin (N - 1) → Fin N
   let A : Matrix (Fin (N - 1)) (Fin (N - 1)) (WittVector p (CoordPolynomial K fun _ : ι => m + 1)) :=
     Matrix.of fun b i => wittVariables p (fun _ : ι => m + 1) K (y b (skipIndex j₁ i))
   have hSignedDetEq : wittCofactor p K m y j₁ = (-1) ^ (j₁ : ℕ) * A.det := rfl
-  have hAdjugateSumOffDiag : ∀ i, i ≠ j₁ → ∑ b, (-1) ^ (j₁ : ℕ) * A.adjugate j' b * wittVariables p (fun _ : ι => m + 1) K (y b i) =
+  have hAdjugateSumNeJ1 : ∀ i, i ≠ j₁ → ∑ b, (-1) ^ (j₁ : ℕ) * A.adjugate j' b * wittVariables p (fun _ : ι => m + 1) K (y b i) =
       if i = j then wittCofactor p K m y j₁ else 0 := by
     intro i hi
     obtain ⟨i', rfl⟩ := exists_skipColumn_eq hi
@@ -176,7 +182,7 @@ private theorem exists_cofactor_combination {N : ℕ} (y : Fin (N - 1) → Fin N
       simp
     · rw [if_neg (Ne.symm e), if_neg fun h' => e (skipColumn_injective j₁ h')]
       simp
-  refine ⟨fun b => (-1) ^ (j₁ : ℕ) * A.adjugate j' b, fun b => ?_, hAdjugateSumOffDiag, ?_⟩
+  refine ⟨fun b => (-1) ^ (j₁ : ℕ) * A.adjugate j' b, fun b => ?_, hAdjugateSumNeJ1, ?_⟩
   · refine ((hasWittDegreeBound_neg_one_pow (j₁ : ℕ)).mul ?_).of_eq2 (zero_add _)
     rw [Matrix.adjugate_apply]
     refine (hasWittDegreeBound_det (γ := 1) _ fun r s => ?_).of_eq2 (by simp)
@@ -186,11 +192,11 @@ private theorem exists_cofactor_combination {N : ℕ} (y : Fin (N - 1) → Fin N
       split_ifs
       · exact WittAuxiliary.HasWittDegreeBound.one2.mono (weightFiltration_monotone2 p K m) zero_le_one
       · exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
-    · exact hasWittDegreeBound_wittVariables3 p K m _
-  · have hCoeffSumOffDiag : ∀ i, i ≠ j₁ → ∑ b, ((-1) ^ (j₁ : ℕ) * A.adjugate j' b).coeff 0 *
+    · exact hasWittDegreeBound_wittVariables p K m _
+  · have hCoeffSumNeJ1 : ∀ i, i ≠ j₁ → ∑ b, ((-1) ^ (j₁ : ℕ) * A.adjugate j' b).coeff 0 *
         (wittVariables p (fun _ : ι => m + 1) K (y b i)).coeff 0 = if i = j then (wittCofactor p K m y j₁).coeff 0 else 0 := by
       intro i hi
-      have h := congrArg WittVector.constantCoeff (hAdjugateSumOffDiag i hi)
+      have h := congrArg WittVector.constantCoeff (hAdjugateSumNeJ1 i hi)
       simp only [map_sum, map_mul, apply_ite WittVector.constantCoeff, map_zero] at h
       simp only [← WittVector.constantCoeff_apply, map_sum, map_mul]
       exact h
@@ -203,8 +209,8 @@ private theorem exists_cofactor_combination {N : ℕ} (y : Fin (N - 1) → Fin N
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun b _ => ?_
       rw [← Finset.mul_sum, sum_mul_cofactor_coeff_eq_zero p K m y j b, mul_zero]
-    rw [Finset.sum_eq_add j₁ j hj.symm (fun i _ hi => by rw [hCoeffSumOffDiag i hi.1, if_neg hi.2, zero_mul])
-      (fun h => absurd (Finset.mem_univ _) h) (fun h => absurd (Finset.mem_univ _) h), ← hz, hCoeffSumOffDiag j hj,
+    rw [Finset.sum_eq_add j₁ j hj.symm (fun i _ hi => by rw [hCoeffSumNeJ1 i hi.1, if_neg hi.2, zero_mul])
+      (fun h => absurd (Finset.mem_univ _) h) (fun h => absurd (Finset.mem_univ _) h), ← hz, hCoeffSumNeJ1 j hj,
       if_pos rfl] at key
     have e : (wittCofactor p K m y j₁).coeff 0 *
         ((∑ b, (-1) ^ (j₁ : ℕ) * A.adjugate j' b * wittVariables p (fun _ : ι => m + 1) K (y b j₁)).coeff 0 +
@@ -218,7 +224,7 @@ end JetIndex
 
 theorem witt_signed_minor_properties2 : WittMinorCofactorSpec := by
   intro p _ K _ _ ι _ _ N m y _ hy
-  exact ⟨hasWittDegreeBound_wittVariables3 p K m, hasWittDegreeBound_cofactor p K m y, frobeniusLift_eq_coeff_zero_pow p K m y,
+  exact ⟨hasWittDegreeBound_wittVariables p K m, hasWittDegreeBound_cofactor p K m y, wittFrobeniusSubstitution_signedMinor_eq_cofactor_coeff_zero_pow p K m y,
     fun _ _ hj => exists_cofactor_combination p K m y hy hj⟩
 
 end ArithmeticCore.Roth2.Subspace2

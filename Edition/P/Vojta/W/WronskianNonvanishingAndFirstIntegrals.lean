@@ -1,7 +1,7 @@
 /- Reading edition
-Proves that an iterated derivation linear combination of constant-independent elements
-cannot vanish identically against a nonzero vector, then combines Wronskian and
-commutation packages to construct first integrals.
+Shows some iterated derivation combination pairs nontrivially with a nonzero vector,
+then derives a contradiction from row transforms, commutation and size bounds when
+no independent first integrals exist.
 -/
 
 module

@@ -1,6 +1,11 @@
 /- Reading edition
-Shows that for large constants an aggregated error involving √ε1, r²o, digit sums and
-T^(−9/10), scaled by a ≤ 1, is at most Cr³√ε1 + Cr²o + digit sum, times √M.
+Proves exists_scaled_error_bound: given natural numbers blockCount and auxResidueNat and
+a real C₁, there are thresholds C₀ and c₀ such that for C ≥ C₀, c ≥ c₀, 100 ≤ Θ,
+Θ ^ c ≤ sc.T, 1 ≤ r, ε₁ > 0, o ≥ 0, M ≥ 0 and 0 ≤ a ≤ 1, the quantity
+a * (blockCount * (auxResidueNat * r³√ε₁ + lowDigitSum sc 5 + C₁r²o + sc.T^(−9/10)
++ lowDigitSum sc 7) * √M) is at most (Cr³√ε₁ + Cr²o + lowDigitSum sc 9) * √M.
+Warning: PrimePowerApproximation.lowDigitSum is not a sum over digits; lowDigitSum sc k
+is the single negative power sc.T ^ (-((1 / 3 : ℝ) ^ k)).
 -/
 
 module
@@ -24,15 +29,15 @@ open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone Z
 
 open Classical
 
-theorem exists_scaled_error_bound (blockCount AuxResidueFamily : ℕ) (C₁ : ℝ) : ∃ C₀ : ℝ, ∃ c₀ : ℕ, ∀ C : ℝ, C₀ ≤ C → ∀ c : ℕ, c₀ ≤ c →
+theorem exists_scaled_error_bound (blockCount auxResidueNat : ℕ) (C₁ : ℝ) : ∃ C₀ : ℝ, ∃ c₀ : ℕ, ∀ C : ℝ, C₀ ≤ C → ∀ c : ℕ, c₀ ≤ c →
     ∀ (sc : InfiniteDepthScaling) (Θ : ℝ) (r : ℕ) (ε₁ o M a : ℝ), 100 ≤ Θ → Θ ^ c ≤ sc.T → 1 ≤ r → 0 < ε₁ → 0 ≤ o → 0 ≤ M →
     0 ≤ a → a ≤ 1 →
-    a * ((blockCount : ℝ) * ((AuxResidueFamily : ℝ) * (r : ℝ) ^ 3 * √ε₁ + PrimePowerApproximation.lowDigitSum sc 5 + 0 + (C₁ * (r : ℝ) ^ 2 * o + sc.T ^ (-(9 / 10 : ℝ))) +
+    a * ((blockCount : ℝ) * ((auxResidueNat : ℝ) * (r : ℝ) ^ 3 * √ε₁ + PrimePowerApproximation.lowDigitSum sc 5 + 0 + (C₁ * (r : ℝ) ^ 2 * o + sc.T ^ (-(9 / 10 : ℝ))) +
         PrimePowerApproximation.lowDigitSum sc 7) * √M) + 2 * 0 ≤ (C * (r : ℝ) ^ 3 * √ε₁ + C * (r : ℝ) ^ 2 * o + PrimePowerApproximation.lowDigitSum sc 9) * √M := by
-  refine ⟨(blockCount : ℝ) * AuxResidueFamily + (blockCount : ℝ) * |C₁|, (3 * blockCount + 1) ^ 19683, ?_⟩
+  refine ⟨(blockCount : ℝ) * auxResidueNat + (blockCount : ℝ) * |C₁|, (3 * blockCount + 1) ^ 19683, ?_⟩
   intro C hC c hc sc Θ r ε₁ o M a hΘ hT hr hε ho hM ha0 haCond
   have hFirstNatCastNonneg : (0 : ℝ) ≤ blockCount := Nat.cast_nonneg _
-  have hSecondNatCastNonneg : (0 : ℝ) ≤ AuxResidueFamily := Nat.cast_nonneg _
+  have hSecondNatCastNonneg : (0 : ℝ) ≤ auxResidueNat := Nat.cast_nonneg _
   have hCNonneg : 0 ≤ C := le_trans (by positivity) hC
   have hAffinePowLeT : (((3 * blockCount + 1) ^ 19683 : ℕ) : ℝ) ≤ sc.T := by
     have h1 : (3 * blockCount + 1) ^ 19683 ≤ c := hc
@@ -83,16 +88,16 @@ theorem exists_scaled_error_bound (blockCount AuxResidueFamily : ℕ) (C₁ : �
   have hr0 : (0 : ℝ) ≤ (r : ℝ) := Nat.cast_nonneg _
   have hA : (0 : ℝ) ≤ (r : ℝ) ^ 3 * √ε₁ := by positivity
   have hB : (0 : ℝ) ≤ (r : ℝ) ^ 2 * o := by positivity
-  have h1 : (blockCount : ℝ) * AuxResidueFamily * ((r : ℝ) ^ 3 * √ε₁) ≤ C * ((r : ℝ) ^ 3 * √ε₁) :=
+  have h1 : (blockCount : ℝ) * auxResidueNat * ((r : ℝ) ^ 3 * √ε₁) ≤ C * ((r : ℝ) ^ 3 * √ε₁) :=
     mul_le_mul_of_nonneg_right (le_trans (le_add_of_nonneg_right (by positivity)) hC) hA
   have h2 : (blockCount : ℝ) * C₁ * ((r : ℝ) ^ 2 * o) ≤ C * ((r : ℝ) ^ 2 * o) := by
     have hc1 : (blockCount : ℝ) * C₁ ≤ C := by
       have : (blockCount : ℝ) * C₁ ≤ (blockCount : ℝ) * |C₁| := mul_le_mul_of_nonneg_left (le_abs_self _) hFirstNatCastNonneg
-      have : (0 : ℝ) ≤ (blockCount : ℝ) * AuxResidueFamily := by positivity
+      have : (0 : ℝ) ≤ (blockCount : ℝ) * auxResidueNat := by positivity
       linarith
     exact mul_le_mul_of_nonneg_right hc1 hB
   have hLowDigitSumNineNonneg : 0 ≤ PrimePowerApproximation.lowDigitSum sc 9 := by rw [hLowDigitSumEq]; exact Real.rpow_nonneg hTPos.le _
-  have hY : (blockCount : ℝ) * ((AuxResidueFamily : ℝ) * (r : ℝ) ^ 3 * √ε₁ + PrimePowerApproximation.lowDigitSum sc 5 + 0 +
+  have hY : (blockCount : ℝ) * ((auxResidueNat : ℝ) * (r : ℝ) ^ 3 * √ε₁ + PrimePowerApproximation.lowDigitSum sc 5 + 0 +
         (C₁ * (r : ℝ) ^ 2 * o + sc.T ^ (-(9 / 10 : ℝ))) + PrimePowerApproximation.lowDigitSum sc 7) ≤
       C * (r : ℝ) ^ 3 * √ε₁ + C * (r : ℝ) ^ 2 * o + PrimePowerApproximation.lowDigitSum sc 9 := by
     nlinarith [h1, h2, hE]
@@ -103,7 +108,7 @@ theorem exists_scaled_error_bound (blockCount AuxResidueFamily : ℕ) (C₁ : �
   have hSqrtMNonneg : 0 ≤ √M := Real.sqrt_nonneg _
   have hYMulSqrtM := mul_le_mul_of_nonneg_right hY hSqrtMNonneg
   have hRMulSqrtMNonneg : 0 ≤ (C * (r : ℝ) ^ 3 * √ε₁ + C * (r : ℝ) ^ 2 * o + PrimePowerApproximation.lowDigitSum sc 9) * √M := mul_nonneg hR hSqrtMNonneg
-  rcases le_or_gt 0 ((blockCount : ℝ) * ((AuxResidueFamily : ℝ) * (r : ℝ) ^ 3 * √ε₁ + PrimePowerApproximation.lowDigitSum sc 5 + 0 +
+  rcases le_or_gt 0 ((blockCount : ℝ) * ((auxResidueNat : ℝ) * (r : ℝ) ^ 3 * √ε₁ + PrimePowerApproximation.lowDigitSum sc 5 + 0 +
         (C₁ * (r : ℝ) ^ 2 * o + sc.T ^ (-(9 / 10 : ℝ))) + PrimePowerApproximation.lowDigitSum sc 7) * √M) with h | h
   · have := mul_le_of_le_one_left h haCond
     linarith

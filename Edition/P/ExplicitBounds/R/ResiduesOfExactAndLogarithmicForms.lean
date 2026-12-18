@@ -1,6 +1,9 @@
 /- Reading edition
-Establishes the residue change of parameter formula, vanishing for exact differentials and
-equality of logarithmic residues with local orders.
+Establishes the residue change of parameter formula for separating parameters, vanishing
+for exact differentials, and equality of logarithmic residues with local orders cast into
+the constant field.
+Warning: in `derivativeResidue`, the last argument is the coefficient of the differential.
+It is not a function whose derivative is taken.
 -/
 
 import P.ExplicitBounds.L.LocalResidueLinearityAndPowers

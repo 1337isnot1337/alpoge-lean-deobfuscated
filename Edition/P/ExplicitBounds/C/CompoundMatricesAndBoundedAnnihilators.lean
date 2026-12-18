@@ -187,13 +187,13 @@ theorem last_val_ge_of_ne_initialSubsetIndex {k : ℕ} (hk : k ≤ n) (hOneLeK7 
   push_neg at hlt
   apply hI
   apply constant_family_injective
-  have hConstantFamilyMem : ∀ a, minorIndices n k I a ∈ initialSubset n k hk := by
+  have hMinorIndicesMemInitialSubset : ∀ a, minorIndices n k I a ∈ initialSubset n k hk := by
     intro a
     have hmono := (subset_enumeration_strictMono I).monotone (show a ≤ ⟨k - 1, by omega⟩ from
       Fin.le_def.mpr (by simp only; omega))
     rw [Fin.le_def] at hmono
     exact mem_initialSubset_iff.mpr (by omega)
-  rw [Finset.orderEmbOfFin_unique (card_initialSubset hk) hConstantFamilyMem (subset_enumeration_strictMono I), initialSubsetIndex,
+  rw [Finset.orderEmbOfFin_unique (card_initialSubset hk) hMinorIndicesMemInitialSubset (subset_enumeration_strictMono I), initialSubsetIndex,
     enumeration_subset_index]
 
 theorem wedge_initial_basis {k : ℕ} (hk : k ≤ n) :

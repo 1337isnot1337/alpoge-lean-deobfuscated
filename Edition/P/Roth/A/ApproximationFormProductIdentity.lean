@@ -1,7 +1,9 @@
 /- Reading edition
-Defines approximation forms attached to α and proves they are linearly independent with
-controlled height. The product of their values at rounded vectors equals |q| times the
-distances of qσ(αᵢ) to nearest integers.
+Proves the approximation forms attached to α are linearly independent with controlled
+height. The product of their values at rounded vectors equals |q| times the distances
+of qσ(αᵢ) to nearest integers. The forms come from an imported definition. Warning:
+`one_le_relativeLogHeight_cons_one` bounds the relative multiplicative height below
+by one. It states no fact about a log height.
 -/
 
 module

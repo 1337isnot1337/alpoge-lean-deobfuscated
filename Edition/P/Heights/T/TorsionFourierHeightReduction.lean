@@ -2,6 +2,11 @@
 Shows that monomial spans of fixed degree multiply and that heights add controllably along
 a torsion coset. Discrete Fourier sums over primitive roots of unity then give a
 nonvanishing coordinate with explicitly bounded height.
+Names to read with care: `tensorPower` gives the monomial coordinate
+vector of the stated degree. It involves no shear. `hPair2` bounds the height of a
+zero-one vector and `hAdd2` bounds the height of a sum. `scale2` writes a power as one
+monomial coordinate. `hrPos10` carries two meanings, the zero case and the positive case
+for the same index, so it stays unchanged.
 -/
 
 import P.Heights.C.CanonicalHeightModelsAndEffectiveBounds
@@ -55,17 +60,17 @@ theorem fourier_sum_shift {l : ℕ} {ζ : Q} (z0 : ζ ≠ 0) (h : ζ ^ l = 1) (t
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [pow_succ', ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ z0, one_mul]
 
-theorem shift_eq_of_fourier_sums_vanish {l : ℕ} {ζ : Q} (hlPos9 : 0 < l) (h : IsPrimitiveRoot ζ l) (t : ℕ → Q) (e : t l = t 0)
+theorem shift_eq_of_fourier_sums_vanish {l : ℕ} {ζ : Q} (hlPos : 0 < l) (h : IsPrimitiveRoot ζ l) (t : ℕ → Q) (e : t l = t 0)
     (z : ∀ r : Fin l, 0 < r.1 → ∑ m ∈ Finset.range l, (ζ ^ r.1)⁻¹ ^ m * t m = 0) : t 1 = t 0 := by
   have := Matrix.eq_zero_of_forall_index_sum_pow_mul_eq_zero (f := fun r : Fin l => (ζ ^ r.1)⁻¹) (v := fun m => t (m + 1) - t m)
     (fun r r' e => Fin.ext (h.pow_inj r.2 r'.2 (inv_injective e))) fun r => by
       rw [Fin.sum_univ_eq_sum_range fun m => (ζ ^ r.1)⁻¹ ^ m * (t (m + 1) - t m)]
       simp only [mul_sub, Finset.sum_sub_distrib]
-      rw [fourier_sum_shift (pow_ne_zero _ (h.ne_zero hlPos9.ne')) (by rw [← pow_mul, mul_comm, pow_mul, h.pow_eq_one, one_pow]) t e]
+      rw [fourier_sum_shift (pow_ne_zero _ (h.ne_zero hlPos.ne')) (by rw [← pow_mul, mul_comm, pow_mul, h.pow_eq_one, one_pow]) t e]
       rcases r.1.eq_zero_or_pos with hrPos10 | hrPos10
       · rw [hrPos10, pow_zero, one_mul, sub_self]
       · rw [z r hrPos10, mul_zero, sub_self]
-  exact sub_eq_zero.1 (congrFun this ⟨0, hlPos9⟩)
+  exact sub_eq_zero.1 (congrFun this ⟨0, hlPos⟩)
 
 variable [Fintype ι] [Fintype κ]
 
@@ -112,7 +117,7 @@ theorem exists_lam_dotProduct_ne_zero {l : ℕ} (u : Fin l → ι → Q) (h : �
     refine (Polynomial.natDegree_prod_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (card ι) fun m _ => ?_).trans (by simp))
     exact Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => (Polynomial.natDegree_monomial_le _).trans (Fintype.equivFin ι i).2.le
 
-section Reduction22
+section HeightBounds
 variable (hk : ProjectiveHeightLaws)
 include hk
 
@@ -167,36 +172,36 @@ theorem height_root_ratio_le (c : ℕ) (i : ι) (u : ι → Q) (h : lam ι c ⬝
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, zero_add] at hBasic
   have h7 := mul_le_mul_of_nonneg_left hBasic (Nat.cast_nonneg (α := ℝ) (card ι))
   linarith [Real.log_le_self (Nat.cast_nonneg (α := ℝ) (card ι))]
-end Reduction22
+end HeightBounds
 
-variable [AddCommGroup T] {x : T → ι → Q} {L : BiquadraticMatrix ι} (hFamily31 : ProjectiveAdditionLaw x L) (hL : ∀ i, Support2 k (L i))
-include hFamily31 hL
+variable [AddCommGroup T] {x : T → ι → Q} {L : BiquadraticMatrix ι} (hFamily : ProjectiveAdditionLaw x L) (hL : ∀ i, Support2 k (L i))
+include hFamily hL
 
 theorem rational_add_and_sub {a b : T} (ha : Corresponds k (x a)) (hb : Corresponds k (x b)) : Corresponds k (x (a + b)) ∧ Corresponds k (x (a - b)) := by
   obtain ⟨y, hy, c, c0, e⟩ := ha
   obtain ⟨y', hy', c', hCNe, e'⟩ := hb
-  obtain ⟨d, d0, h⟩ := hFamily31.add a b
-  refine corresponds_of_tensor (hFamily31.ne _) (hFamily31.ne _) ⟨extendedGroupLaw L y y', fun p => sum_mem fun q _ => mul_mem (hL p q) (mul_mem (prod_mem fun _ _ => hy _) (prod_mem fun _ _ => hy' _)),
+  obtain ⟨d, d0, h⟩ := hFamily.add a b
+  refine corresponds_of_tensor (hFamily.ne _) (hFamily.ne _) ⟨extendedGroupLaw L y y', fun p => sum_mem fun q _ => mul_mem (hL p q) (mul_mem (prod_mem fun _ _ => hy _) (prod_mem fun _ _ => hy' _)),
     d⁻¹ * (c ^ 2 * c' ^ 2), mul_ne_zero (inv_ne_zero d0) (mul_ne_zero (pow_ne_zero _ c0) (pow_ne_zero _ hCNe)), ?_⟩
   rw [mul_smul, ← extendedGroupLaw_smul, ← e, ← e', h, inv_smul_smul₀ d0]
 
 theorem exists_supported_translate_relation {b : T} (hb : Corresponds k (x b)) (m : ℕ) : ∃ y, Support2 k y ∧ ∀ a, NonzeroScalarProportional (extendedGroupLaw L (x a) y) (toTensor2 (x (a + m • b)) (x (a - m • b))) := by
   have h : Corresponds k (x (m • b)) := by
     induction m with
-    | zero => simpa using (rational_add_and_sub hFamily31 hL hb hb).2
-    | succ m ih => rw [succ_nsmul]; exact (rational_add_and_sub hFamily31 hL ih hb).1
+    | zero => simpa using (rational_add_and_sub hFamily hL hb hb).2
+    | succ m ih => rw [succ_nsmul]; exact (rational_add_and_sub hFamily hL ih hb).1
   obtain ⟨y, hy, c, c0, e⟩ := h
   refine ⟨y, hy, fun a => ?_⟩
-  obtain ⟨d, d0, h⟩ := hFamily31.add a (m • b)
+  obtain ⟨d, d0, h⟩ := hFamily.add a (m • b)
   have h1 := extendedGroupLaw_smul L 1 c (x a) y
   rw [one_smul, one_pow, one_mul, ← e, h] at h1
   exact ⟨(c ^ 2)⁻¹ * d, mul_ne_zero (inv_ne_zero (pow_ne_zero _ c0)) d0, by rw [mul_smul, h1, inv_smul_smul₀ (pow_ne_zero _ c0)]⟩
 
-theorem exists_matrix_for_torsion_fourier_sum {b : T} (hb : Corresponds k (x b)) {l : ℕ} (hlPos9 : 0 < l) (lb : l • b = 0) (c : ℕ) (i : ι) {η : Q} (hη : η ∈ k) :
+theorem exists_matrix_for_torsion_fourier_sum {b : T} (hb : Corresponds k (x b)) {l : ℕ} (hlPos : 0 < l) (lb : l • b = 0) (c : ℕ) (i : ι) {η : Q} (hη : η ∈ k) :
     ∃ P : Matrix (Fin 2) (Fin (2 * l) → ι) Q, (∀ j, Support2 k (P j)) ∧ ∀ a, (∀ m : ℕ, lam ι c ⬝ᵥ x (a + m • b) ≠ 0) →
       NonzeroScalarProportional (P *ᵥ tensorPower _ (x a)) ![1, ∑ m ∈ Finset.range l, η ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))] := by
   classical
-  choose y hy e using exists_supported_translate_relation hFamily31 hL hb
+  choose y hy e using exists_supported_translate_relation hFamily hL hb
   have hl : Support2 k (lam ι c) := fun _ => pow_mem (natCast_mem k c) _
   have v0 := fun m => addition_law_pairing_mem_V_two hL (hy m) (α := toTensor2 (lam ι c) (lam ι c)) fun p => mul_mem (hl _) (hl _)
   have v1 := fun m => addition_law_pairing_mem_V_two hL (hy m) (α := toTensor2 (Pi.single i 1) (lam ι c)) fun p => mul_mem (by
@@ -213,7 +218,7 @@ theorem exists_matrix_for_torsion_fourier_sum {b : T} (hb : Corresponds k (x b))
     refine Finset.prod_ne_zero_iff.2 fun m _ => ?_
     obtain ⟨d, d0, h⟩ := e m a
     have : a - m • b = a + ((l - 1) * m) • b := by
-      rw [sub_eq_iff_eq_add, add_assoc, ← add_nsmul, ← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hlPos9, mul_nsmul, lb, nsmul_zero, add_zero]
+      rw [sub_eq_iff_eq_add, add_assoc, ← add_nsmul, ← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hlPos, mul_nsmul, lb, nsmul_zero, add_zero]
     rw [h, dotProduct_smul, tensor_dot_tensor, this]
     exact mul_ne_zero d0 (mul_ne_zero (ha _) (ha _))
   · fin_cases j
@@ -230,20 +235,20 @@ theorem exists_matrix_for_torsion_fourier_sum {b : T} (hb : Corresponds k (x b))
       field_simp
 
 omit hL in
-theorem exists_nontrivial_fourier_coeff_height_le (hk : ProjectiveHeightLaws) {l : ℕ} {b : T} {zeta8 : Q} (inj : ∀ a a', NonzeroScalarProportional (x a) (x a') → a = a') (hl : l.Prime) (hbNe6 : b ≠ 0) (lb : l • b = 0)
-    (hζ : IsPrimitiveRoot zeta8 l) (a : T) : ∃ (c : Fin (l * card ι + 1)) (i : ι) (r : Fin l), 0 < r.1 ∧ (∀ m : ℕ, lam ι c ⬝ᵥ x (a + m • b) ≠ 0) ∧
-      ∑ m ∈ Finset.range l, (zeta8 ^ r.1)⁻¹ ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b)) ≠ 0 ∧ ∀ U : ℝ, (∀ m : ℕ, ht (x (a + m • b)) ≤ U) →
-        ht ![1, ∑ m ∈ Finset.range l, (zeta8 ^ r.1)⁻¹ ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))] ≤ l * (U + (l * card ι + 1) ^ 2) := by
-  obtain ⟨c, hc⟩ := exists_lam_dotProduct_ne_zero (fun m : Fin l => x (a + m.1 • b)) fun _ => hFamily31.ne _
+theorem exists_nontrivial_fourier_coeff_height_le (hk : ProjectiveHeightLaws) {l : ℕ} {b : T} {zeta : Q} (inj : ∀ a a', NonzeroScalarProportional (x a) (x a') → a = a') (hl : l.Prime) (hbNe : b ≠ 0) (lb : l • b = 0)
+    (hζ : IsPrimitiveRoot zeta l) (a : T) : ∃ (c : Fin (l * card ι + 1)) (i : ι) (r : Fin l), 0 < r.1 ∧ (∀ m : ℕ, lam ι c ⬝ᵥ x (a + m • b) ≠ 0) ∧
+      ∑ m ∈ Finset.range l, (zeta ^ r.1)⁻¹ ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b)) ≠ 0 ∧ ∀ U : ℝ, (∀ m : ℕ, ht (x (a + m • b)) ≤ U) →
+        ht ![1, ∑ m ∈ Finset.range l, (zeta ^ r.1)⁻¹ ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b))] ≤ l * (U + (l * card ι + 1) ^ 2) := by
+  obtain ⟨c, hc⟩ := exists_lam_dotProduct_ne_zero (fun m : Fin l => x (a + m.1 • b)) fun _ => hFamily.ne _
   have hc' : ∀ m : ℕ, lam ι c ⬝ᵥ x (a + m • b) ≠ 0 := fun m => by
     rw [nsmul_eq_mod_nsmul m lb]
     exact hc ⟨m % l, Nat.mod_lt _ hl.pos⟩
-  obtain ⟨i, r, hrPos10, h⟩ : ∃ (i : ι) (r : Fin l), 0 < r.1 ∧ ∑ m ∈ Finset.range l, (zeta8 ^ r.1)⁻¹ ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b)) ≠ 0 := by
+  obtain ⟨i, r, hrPos10, h⟩ : ∃ (i : ι) (r : Fin l), 0 < r.1 ∧ ∑ m ∈ Finset.range l, (zeta ^ r.1)⁻¹ ^ m * (x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b)) ≠ 0 := by
     by_contra! hn
     have := inj (a + 1 • b) (a + 0 • b) ⟨_, div_ne_zero (hc' 1) (hc' 0), funext fun i => by
       have := shift_eq_of_fourier_sums_vanish hl.pos hζ (fun m => x (a + m • b) i / lam ι c ⬝ᵥ x (a + m • b)) (by rw [lb, zero_nsmul]) (hn i)
       rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, ← this, div_mul_cancel₀ _ (hc' 1)]⟩
-    exact hbNe6 (by simpa using this)
+    exact hbNe (by simpa using this)
   refine ⟨c, i, r, hrPos10, hc', h, fun U hU => (height_sum_range_le hk l _ (card ι * (c.1 * 2) + U + card ι) fun m => (height_root_ratio_le hk c i _ (hc' m) ?_).trans ?_).trans ?_⟩
   · refine isOfFinOrder_iff_pow_eq_one.2 ⟨l, hl.pos, ?_⟩
     rw [← pow_mul, mul_comm, pow_mul, inv_pow, ← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow, inv_one, one_pow]

@@ -1,7 +1,9 @@
 /- Reading edition
-Combines unit, slot additivity, nonvanishing, evaluation, form and counting inputs to
-derive the reduction statement that turns Witt substitution and Newton lifting facts into
-the final conclusion.
+Proves `newton_reduction_combination : ChartBoundsReduction` by obtaining `η` from
+`hinv` for the `reindexedPolynomialSystem`, obtaining `q` from `hU` (using `hch` and
+`hCount`), weakening the `wittBlockWeight` bound on `q` to `ht'`, and assembling
+`homogenizeChart … q` with the `hPowNeZero`, `hSlotAdd`, `hEvalZero`, and `hForms`
+components.
 -/
 
 import P.ExplicitBounds.O.OrderedLevelAuxiliaryPolynomialCriteria

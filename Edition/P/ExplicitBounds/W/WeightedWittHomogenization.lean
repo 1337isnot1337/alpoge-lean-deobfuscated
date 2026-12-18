@@ -1,6 +1,10 @@
 /- Reading edition
-Constructs a homogenization of exact weight nk for truncated Witt polynomials of weight at
-most k, proves its evaluation formula and shows it preserves nonvanishing.
+Constructs a homogenization of exact scaled index weight `n * k` for truncated Witt
+polynomials of weight at most `k`. The unscaled weight is `n * p ^ (n - 1) * k`. It proves
+the evaluation formula under the coordinate relation and preserves nonvanishing for
+nonzero input.
+Warning: `Filtration2` pieces here are exact-weight graded pieces, not filtration steps.
+`coordinate_weight_eq_perturbation` is an exact weight equality, with no perturbation.
 -/
 
 import P.ExplicitBounds.W.WittWeightsAndTruncatedTaylorOperators
@@ -21,7 +25,7 @@ variable (p : ℕ) (K : Type) [Field K]
 
 private def varPWeight {ι : Type} (dep : ι → ℕ) (v : CoordIndex dep) : ℤ := (p : ℤ) ^ v.1.2
 
-private def weightedHomogeneousFiltration2 {ι : Type} (dep : ι → ℕ) : WittAuxiliary.Filtration2 (CoordPolynomial K dep) where
+private def weightedHomogeneousGrading {ι : Type} (dep : ι → ℕ) : WittAuxiliary.Filtration2 (CoordPolynomial K dep) where
   F γ := (weightedHomogeneousSubmodule K (varPWeight p dep) γ).toAddSubgroup
   one := isWeightedHomogeneous_one K _
   mul ha hb := IsWeightedHomogeneous.mul ha hb
@@ -30,8 +34,8 @@ private theorem coordinate_weight_eq_perturbation {ι : Type} {dep : ι → ℕ}
     Finsupp.weight (varPWeight p dep) a = (natIndexWeight p a : ℤ) := by
   simp [natIndexWeight, Finsupp.weight_apply, Finsupp.sum, varPWeight]
 
-private theorem witt_variables_degree_bound3 {ι : Type} (dep : ι → ℕ) (l : ι) (m : ℕ) :
-    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousFiltration2 p K dep) 1 m (wittVariables p dep K l) := fun j _ => by
+private theorem witt_variables_degree_bound {ι : Type} (dep : ι → ℕ) (l : ι) (m : ℕ) :
+    WittAuxiliary.HasWittDegreeBound (weightedHomogeneousGrading p K dep) 1 m (wittVariables p dep K l) := fun j _ => by
   by_cases h : j < dep l
   · rw [AdditionPullback.wittVariables_coeff h, one_mul]
     exact isWeightedHomogeneous_X K _ _
@@ -40,7 +44,7 @@ private theorem witt_variables_degree_bound3 {ι : Type} (dep : ι → ℕ) (l :
 
 end Grading
 
-section HeightEstimates11
+section FiltrationPowers
 
 variable {S : Type} [CommRing S]
 
@@ -50,7 +54,7 @@ private theorem pow_mem_filtration3 (Φ : WittAuxiliary.Filtration2 S) {x : S} {
   | zero => simpa using Φ.one
   | succ e ih => simpa [pow_succ, add_mul] using Φ.mul ih hx
 
-private theorem prod_pow_mem_filtration2 (Φ : WittAuxiliary.Filtration2 S) {σ : Type*} (s : Finset σ) (f : σ → S)
+private theorem prod_pow_mem_filtration (Φ : WittAuxiliary.Filtration2 S) {σ : Type*} (s : Finset σ) (f : σ → S)
     (e : σ → ℕ) (γ : σ → ℤ) (h : ∀ i ∈ s, f i ∈ Φ.F (γ i)) :
     ∏ i ∈ s, f i ^ e i ∈ Φ.F (∑ i ∈ s, (e i : ℤ) * γ i) := by
   classical
@@ -61,9 +65,9 @@ private theorem prod_pow_mem_filtration2 (Φ : WittAuxiliary.Filtration2 S) {σ 
     exact Φ.mul (pow_mem_filtration3 Φ (h i (Finset.mem_insert_self _ _)) _)
       (ih fun l hl => h l (Finset.mem_insert_of_mem hl))
 
-end HeightEstimates11
+end FiltrationPowers
 
-section Auxiliary21
+section Auxiliary
 
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
 
@@ -78,9 +82,9 @@ private theorem ev_monomial_mem_filtration {κ : Type} {dep : κ → ℕ} {S : T
   rw [e]
   change aeval (fun v : CoordIndex dep => (z v.1.1).coeff v.1.2) (monomial a 1) ∈ _
   rw [aeval_monomial, map_one, one_mul]
-  exact prod_pow_mem_filtration2 Φ a.support _ a _ fun v _ => hz _ _
+  exact prod_pow_mem_filtration Φ a.support _ a _ fun v _ => hz _ _
 
-private theorem eval_teichmuller_mul_monomial2 {ι : Type} {dep : ι → ℕ} {S : Type} [CommRing S]
+private theorem eval_teichmuller_mul_monomial {ι : Type} {dep : ι → ℕ} {S : Type} [CommRing S]
     [Algebra K S] (c : S) (y : CoordinateFamily p ι S) (a : WittMultiIndex dep) :
     ev K dep (fun l => WittVector.teichmuller p c * y l) (monomial a 1) =
       c ^ natIndexWeight p a * ev K dep y (monomial a 1) := by
@@ -93,7 +97,7 @@ private theorem eval_teichmuller_mul_monomial2 {ι : Type} {dep : ι → ℕ} {S
 variable {n : ℕ}
 
 private theorem exact_weight_of_weighted_homogeneous {ι : Type} {P : Construction6.TruncWittPoly K n ι} {W : ℕ}
-    (hP : P ∈ (weightedHomogeneousFiltration2 p K fun _ : ι => n).F (W : ℤ)) :
+    (hP : P ∈ (weightedHomogeneousGrading p K fun _ : ι => n).F (W : ℤ)) :
     P ∈ exactWeight p _ K 1 ((W : ℝ) * ((p : ℝ) / (p : ℝ) ^ n)) := by
   change P ∈ restrictSupport K _
   rw [mem_restrictSupport_iff]
@@ -103,7 +107,7 @@ private theorem exact_weight_of_weighted_homogeneous {ι : Type} {P : Constructi
   change indexWeight p 1 a = _
   rw [index_weight_eq_nat_weight_mul_scale, show natIndexWeight p a = W by exact_mod_cast hw]
 
-end Auxiliary21
+end Auxiliary
 
 section Clear
 
@@ -113,17 +117,17 @@ omit [CharP K p] in
 private theorem homogenize_witt_weighted_homogeneous {ζ : Type} (k : ℕ) (R : Construction6.TruncWittPoly K n
     ζ) (hn : 0 < n)
     (hR : R ∈ weightAtMost p _ K 1 k) : homogenizeWittPoly p K n k R ∈
-      (weightedHomogeneousFiltration2 p K fun _ : Option ζ => n).F ((n * (p ^ (n - 1) * k) : ℕ) : ℤ) := by
+      (weightedHomogeneousGrading p K fun _ : Option ζ => n).F ((n * (p ^ (n - 1) * k) : ℕ) : ℤ) := by
   have hR' : ∀ a ∈ R.support, indexWeight p 1 a ≤ k := fun a ha =>
     (mem_restrictSupport_iff K).1 (show R ∈ restrictSupport K {a | indexWeight p 1 a ≤ (k : ℝ)} from hR) ha
-  set Φ := weightedHomogeneousFiltration2 p K fun _ : Option ζ => n
+  set Φ := weightedHomogeneousGrading p K fun _ : Option ζ => n
   set u := wittVariables p (fun _ : Option ζ => n) K
   have hz : ∀ (w : ζ) (j : ℕ), (u (some w) * teichmullerGeometricFactor n (u none)).coeff j ∈
       Φ.F ((n : ℤ) * (p : ℤ) ^ j) := fun w j => by
-    simpa using ((witt_variables_degree_bound3 p K _ (some w) j).mul (geometric_factor_witt_degree_bound n
-        (witt_variables_degree_bound3 p K _ none j))) j
+    simpa using ((witt_variables_degree_bound p K _ (some w) j).mul (geometric_factor_witt_degree_bound n
+        (witt_variables_degree_bound p K _ none j))) j
       le_rfl
-  have h0 : (u none).coeff 0 ∈ Φ.F 1 := by simpa using witt_variables_degree_bound3 p K _ none 0 0 le_rfl
+  have h0 : (u none).coeff 0 ∈ Φ.F 1 := by simpa using witt_variables_degree_bound p K _ none 0 0 le_rfl
   refine AddSubgroup.sum_mem _ fun a ha => Submodule.smul_mem (weightedHomogeneousSubmodule K _ _)
     _ ?_
   have hL := nat_weight_le_of_index_weight_le hn (hR' a ha)
@@ -165,7 +169,7 @@ private theorem eval_homogenize_witt_poly {ζ : Type} (k : ℕ) (R : Constructio
   have e : n * (p ^ (n - 1) * k - natIndexWeight p a) + n * natIndexWeight p a =
       p ^ (n - 1) * (n * k) := by
     rw [← Nat.mul_add, Nat.sub_add_cancel (nat_weight_le_of_index_weight_le hn (hR' a ha))]; ring
-  rw [map_smul, map_mul, map_pow, hEvalCoeffZeroNone, ev_map_eq, ev_eq_of_truncate_eq hz, eval_teichmuller_mul_monomial2, ← pow_mul,
+  rw [map_smul, map_mul, map_pow, hEvalCoeffZeroNone, ev_map_eq, ev_eq_of_truncate_eq hz, eval_teichmuller_mul_monomial, ← pow_mul,
     ← mul_assoc, ← pow_add, e, pow_mul, show monomial a (R.coeff a) =
       R.coeff a • monomial a (1 : K) by rw [smul_monomial, smul_eq_mul, mul_one], map_smul,
     mul_smul_comm]

@@ -83,9 +83,9 @@ theorem exists_mod_approx_of_uniform : ExistsModApproxOfUniform := by
 
 theorem exists_mod_approx_fresh_coords : ExistsModApproxFreshCoords := by
   intro σ _ _ q _ Z I K π hDataZ hR
-  obtain ⟨E₀, J, hd, hUniformCopy, hCopySupp⟩ := PrimeCoordinates.exists_disjoint_uniform_copy (σ → ZMod q) (I ∪ K)
+  obtain ⟨E₀, J, hd, hUniformCopy, hCopySupport⟩ := PrimeCoordinates.exists_disjoint_uniform_copy (σ → ZMod q) (I ∪ K)
   have hDependsOnUnion : DependsOn E₀ ((I ∪ J : Finset CoordSlot) : Set CoordSlot) :=
-    (PrimeCoordinates.Locality.dependsOn_of_copySupport_is hCopySupp).mono (by simp)
+    (PrimeCoordinates.Locality.dependsOn_of_copySupport_is hCopySupport).mono (by simp)
   have hZc : DependsOn (fun ω α => (Z α ω : ZMod q)) ((I ∪ J : Finset CoordSlot) : Set CoordSlot) :=
     fun ω ω' e => funext fun α =>
       congrArg (fun z : ℤ => (z : ZMod q)) (hDataZ α fun i hi => e i (by simp [hi]))
@@ -100,11 +100,11 @@ theorem exists_mod_approx_fresh_coords : ExistsModApproxFreshCoords := by
       rw [map_measureReal_apply (measurable_of_local lv) MeasurableSet.of_discrete,
         map_measureReal_apply (measurable_of_local hLocMod) MeasurableSet.of_discrete] at h
       simpa [prob] using h
-  have hRenameAux := PrimeCoordinates.Locality.dependsOn_rename hg hDependsOnUnion
+  have hRenamedDependsOn := PrimeCoordinates.Locality.dependsOn_rename hg hDependsOnUnion
   refine ⟨fun α ω => rename2 g E₀ ω α, J,
     Finset.disjoint_left.2 fun a ha haJ =>
       Finset.disjoint_left.1 hd (Finset.mem_union_right _ ha) haJ,
-    fun α ω ω' e => congrFun (hRenameAux fun i hi => e i (by simpa using hi)) α,
+    fun α ω ω' e => congrFun (hRenamedDependsOn fun i hi => e i (by simpa using hi)) α,
     hUniformCopy.rename2 g, (ModularEquidistribution.prob_mono fun ω hω => Function.ne_iff.2 hω).trans (hgp.trans hR)⟩
 
 private theorem prob_or_le_add2 (A B : SampleDomain → Prop) : prob (fun ω => A ω ∨ B ω) ≤ prob A + prob B :=

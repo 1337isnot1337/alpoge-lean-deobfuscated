@@ -1,6 +1,8 @@
 /- Reading edition
 Represents renamings fixing a coordinate block as permutations of an auxiliary block
 controlled by the fixed coordinates and proves stability under disjoint block swaps.
+Plain field name `reindex2` is the renaming supported on the union of the two blocks.
+Structure fields are not renamed.
 -/
 
 module
@@ -105,17 +107,17 @@ theorem exists_controlled_renaming_of_fix {Γ : Type} {T : SampleDomain → Γ} 
 
 theorem ControlledRenaming.conj (hg : ControlledRenaming g I I') (hI : Disjoint I I') {e : RenamingGroup} {I₂ : Finset CoordSlot} (he : isInvolutiveSwap e I' I₂)
     (hd : Disjoint I₂ (I ∪ I')) : ControlledRenaming (e * g * e) I I₂ := by
-  obtain ⟨τ, hτ, hinv, hTauAux, hfix⟩ := he
-  have heR := (show isInvolutiveSwap e I' I₂ from ⟨τ, hτ, hinv, hTauAux, hfix⟩).renaming
+  obtain ⟨τ, hτ, hinv, hTauImage, hfix⟩ := he
+  have heR := (show isInvolutiveSwap e I' I₂ from ⟨τ, hτ, hinv, hTauImage, hfix⟩).renaming
   have hE : ∀ (ω : SampleDomain) (n : CoordSlot), e.1 ω n = ω (permuteIndex τ n) := fun ω n => by
     rw [hτ, ← Locality.permute_sample_symm_eq_of_involutive hinv, Locality.permute_sample_symm_apply]
   have hee : ∀ (ω : SampleDomain) (n : CoordSlot), e.1 ω (permuteIndex τ n) = ω n := fun ω n => by
     rw [← hE (e.1 ω) n]
     exact congrArg (fun f : RenamingGroup => f.1 ω n) heR.2
   have hoff : ∀ (ω : SampleDomain) (n : CoordSlot), n ∉ I' ∪ I₂ → e.1 ω n = ω n := fun ω n hn => agree_off_iff.1 (heR.1.1 ω) n hn
-  have hI₂ : ∀ n ∈ I', permuteIndex τ n ∈ I₂ := fun n hn => hTauAux ▸ Finset.mem_image_of_mem _ hn
+  have hI₂ : ∀ n ∈ I', permuteIndex τ n ∈ I₂ := fun n hn => hTauImage ▸ Finset.mem_image_of_mem _ hn
   have hI₁ : ∀ n ∈ I₂, permuteIndex τ n ∈ I' := fun n hn => by
-    rw [← hTauAux] at hn
+    rw [← hTauImage] at hn
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hn
     rw [hinv]
     exact hk

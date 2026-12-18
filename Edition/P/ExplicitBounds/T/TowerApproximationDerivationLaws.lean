@@ -1,6 +1,7 @@
 /- Reading edition
-Proves product and power rules for the Jacobian derivation and shows that tower
-approximations admit corrected differentiation, addition and polynomial multiplication.
+Proves subtraction, product and power rules for the Jacobian derivation and shows that
+the congruence relations are preserved under corrected differentiation, addition and
+multiplication on the left by a polynomial.
 -/
 
 import P.ExplicitBounds.W.WeightedCurveTowerApproximationData
@@ -70,7 +71,7 @@ theorem CongruenceRelations.curveTangentDerivative {K : Type} [Field K] {p : ℕ
   have hΔ : Curves2.curveTangentDerivative G (C (Δ ^ p)) = 0 := by
     rw [map_pow]; exact jacobian_derivation_pow_char p G _
   have hb := jacobian_derivation_pow_char p G b
-  have hGroupAux := jacobian_derivation_pow_char p G (innerDerivative G)
+  have hInnerDerivPowZero := jacobian_derivation_pow_char p G (innerDerivative G)
   have hc : Curves2.curveTangentDerivative G c =
       derivative G * innerDerivative G ^ p * innerXPowPred p - innerDerivative G * derivative G ^ p * X ^ (p - 1) := by
     simp only [Curves2.curveTangentDerivative, hA.hDerivC, hA.hDerivYC]; ring
@@ -89,7 +90,7 @@ theorem CongruenceRelations.curveTangentDerivative {K : Type} [Field K] {p : ℕ
     exact dvd_add (dvd_sub (dvd_jacobian_derivation_of_dvd h₁) (dvd_mul_of_dvd_right h₂ _))
       (dvd_mul_of_dvd_right hF _)
   · convert dvd_jacobian_derivation_of_dvd h₂ using 1
-    simp only [jacobian_derivation_sub, jacobian_derivation_mul, hΔ, hb, hGroupAux]; ring
+    simp only [jacobian_derivation_sub, jacobian_derivation_mul, hΔ, hb, hInnerDerivPowZero]; ring
 
 theorem CongruenceRelations.mul_left2 {K : Type} [Field K] {p : ℕ} {G b c : K[X][X]} {Δ : K[X]}
     {q qs lhsPoly R R' : K[X][X]} (w : K[X][X]) (h : CongruenceRelations p G b c Δ q qs lhsPoly R R') :

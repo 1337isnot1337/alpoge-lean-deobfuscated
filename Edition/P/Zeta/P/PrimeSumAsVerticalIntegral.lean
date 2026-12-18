@@ -1,7 +1,8 @@
 /- Reading edition
-Shows the prime power weighted correlation series sums to a vertical integral at real part
-2 involving a pole term and logarithmic derivatives from a decomposition, under a share
-system hypothesis.
+Shows the prime power weighted correlation series sums to a vertical integral. The
+correlation transform is evaluated at 2 − (1 / 2 + δ) + it. The pole term and the
+logarithmic derivatives from a decomposition are evaluated at 2 + it. The hypotheses are
+a share system, a positive length, and a bounded variation supported test function.
 -/
 
 module
@@ -17,7 +18,7 @@ open Complex MeasureTheory Filter Topology
 
 variable {G : Type*} [Group G] [Fintype G] {sh : G → ℕ → ℝ}
 
-theorem hasSum_eq_vertical_integral (D : LogDerivDecomposition sh) (hFieldResult : ZeroEstimates.isShareSystem sh) {T δ : ℝ} (hT : 0 < T)
+theorem hasSum_eq_vertical_integral (D : LogDerivDecomposition sh) (hShareSystem : ZeroEstimates.isShareSystem sh) {T δ : ℝ} (hT : 0 < T)
     {F : G → ℝ → ℝ} (hF : IsBoundedVariationSupported T F) :
     HasSum (fun pj : ℕ × ℕ => ∑ σ : G,
         frobeniusPowerTerm sh σ (1 / 2 + δ) pj * (shiftedCorrelation T F σ (pj.2 * Real.log pj.1) : ℂ))

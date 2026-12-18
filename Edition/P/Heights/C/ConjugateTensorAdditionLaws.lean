@@ -1,6 +1,8 @@
 /- Reading edition
 Constructs an addition law for coordinates tensored with their field conjugates and proves
 that the stated coordinate span condition persists with the same bound.
+Warning: `tensorPower` evaluates a monomial product. It states
+no degree bound and no shear.
 -/
 
 import P.Heights.P.ProjectiveClosureAndHeightDescent
@@ -108,9 +110,9 @@ theorem twisted_product_span_congr (s : Q ≃+* Q) {A B : Set (T → Q)} (h : Su
   · exact twisted_product_mem_span_image2 s B (by rw [← h]; exact Submodule.subset_span hf) (by rw [← h]; exact Submodule.subset_span hg)
   · exact twisted_product_mem_span_image2 s A (by rw [h]; exact Submodule.subset_span hf) (by rw [h]; exact Submodule.subset_span hg)
 
-theorem range_eq_image2_of_joint_surjective {I K α γ : Type} (gy : I → γ) (projection5 : K → α) (F : α → α → γ) (p q : I → K)
-    (h : ∀ J, gy J = F (projection5 (p J)) (projection5 (q J))) (hs : ∀ k₁ k₂, ∃ J, p J = k₁ ∧ q J = k₂) :
-    Set.range gy = Set.image2 F (Set.range projection5) (Set.range projection5) := by
+theorem range_eq_image2_of_joint_surjective {I K α γ : Type} (gy : I → γ) (coord : K → α) (F : α → α → γ) (p q : I → K)
+    (h : ∀ J, gy J = F (coord (p J)) (coord (q J))) (hs : ∀ k₁ k₂, ∃ J, p J = k₁ ∧ q J = k₂) :
+    Set.range gy = Set.image2 F (Set.range coord) (Set.range coord) := by
   ext y; constructor
   · rintro ⟨J, rfl⟩; exact ⟨_, ⟨p J, rfl⟩, _, ⟨q J, rfl⟩, (h J).symm⟩
   · rintro ⟨_, ⟨k₁, rfl⟩, _, ⟨k₂, rfl⟩, rfl⟩
@@ -120,7 +122,7 @@ theorem range_eq_image2_of_joint_surjective {I K α γ : Type} (gy : I → γ) (
 theorem conjugate_tensor_preserves_span_bound [AddCommGroup T] (x : T → ι → Q) (s : Q ≃+* Q) (C : ℕ) (h : HasRowSpanning x C) :
     HasRowSpanning (hGram x s) C := by
   intro ν a b hb
-  obtain ⟨c, hc, hcSpec⟩ := h ν a b hb
+  obtain ⟨c, hc, hSpanEq⟩ := h ν a b hb
   refine ⟨fun z => c z.1 * s (c z.2), fun z => mul_ne_zero (hc _) ((map_ne_zero s).2 (hc _)), ?_⟩
   have e1 : Set.range (fun (J : (Fin a → ι × ι) × (Fin b → ι × ι)) (z : T × T) =>
         c z.1 * s (c z.2) * row (hGram x s) (2 ^ ν) a b z J) =
@@ -144,7 +146,7 @@ theorem conjugate_tensor_preserves_span_bound [AddCommGroup T] (x : T → ι →
       Submodule.span Q (Set.range fun (w : Fin (a * 4 ^ ν + b) → ι × ι) (z : T × T) =>
         tensorPower (a * 4 ^ ν + b) (hGram x s z) w)
   rw [e1, e2]
-  exact twisted_product_span_congr s hcSpec
+  exact twisted_product_span_congr s hSpanEq
 
 end CanonicalHeights2.P.ConjugateTensorLaws
 

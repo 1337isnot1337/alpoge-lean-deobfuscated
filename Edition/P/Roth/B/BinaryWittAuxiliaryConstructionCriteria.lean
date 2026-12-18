@@ -1,7 +1,10 @@
 /- Reading edition
-Defines factorization, weighted ideal, and certificate conditions for binary Witt
-polynomials and combines them into auxiliary construction criteria using two parameter
-selection methods.
+Defines statement packages for binary Witt auxiliary construction: squarefree reduction,
+truncated linear factorization, weighted auxiliary existence under binomial tail and lambda
+criteria, ideal product and derivative transfer, a Frobenius certificate, a binary Bezout
+identity, weighted relation reduction, and Frobenius evaluation nonvanishing. Two assembly
+theorems combine assumed packages with binomial tail or lambda parameter selection. The
+packages themselves are defined here, not proved.
 -/
 
 module
@@ -126,19 +129,19 @@ def BinaryAuxiliaryAssembly : Prop :=
       RothNonvanishingHypothesis n d k K h e t₀ κ
 
 theorem assemble_binary_auxiliary_from_tail (hC : BinomialUpperTailScaling) (hP : BinomialTailParameterSelection) (h5 : BinomialTailAuxiliaryCriterion) (hA : BinaryAuxiliaryAssembly) (h1 : SquarefreeReductionBound)
-    (h2 : TruncatedWittLinearFactorization) (h4 : LinearIdealProductTransfer) (hRedStep : LinearIdealDerivativeBound) (h7 : HomogeneousFrobeniusCertificate) (hBezout11 : BinaryHomogeneousBezout) (hGraphApprox2 : BinaryWeightedRelationReduction)
-    (hPowerLowerBound : FrobeniusProductEvalNonzero) : ThueSiegelRothParametersExist := by
+    (h2 : TruncatedWittLinearFactorization) (h4 : LinearIdealProductTransfer) (hDerivativeBound : LinearIdealDerivativeBound) (h7 : HomogeneousFrobeniusCertificate) (hBezout : BinaryHomogeneousBezout) (hRelationReduction : BinaryWeightedRelationReduction)
+    (hFrobeniusEvalNe : FrobeniusProductEvalNonzero) : ThueSiegelRothParametersExist := by
   intro n d t hn hd κ hκ hβ
   obtain ⟨K, h, e, t₀, ν, hG, hA', he, hν, hc⟩ := hP hC n d t hn hd κ hκ hβ
-  exact ⟨K, h, e, t₀, hG, hA h1 h2 h4 hRedStep h7 hBezout11 hGraphApprox2 hPowerLowerBound n d _ K h e t₀ ν _ hd hG.2.2.2.2.2.2.2.2.1 hA'
+  exact ⟨K, h, e, t₀, hG, hA h1 h2 h4 hDerivativeBound h7 hBezout hRelationReduction hFrobeniusEvalNe n d _ K h e t₀ ν _ hd hG.2.2.2.2.2.2.2.2.1 hA'
     (h5 n d e ν hA'.1 he hν hc)⟩
 
 theorem assemble_binary_auxiliary_from_lambda (hP : LambdaParameterSelection) (h5 : LambdaAuxiliaryCriterion) (hA : BinaryAuxiliaryAssembly) (h1 : SquarefreeReductionBound) (h2 : TruncatedWittLinearFactorization)
-    (h4 : LinearIdealProductTransfer) (hRedStep : LinearIdealDerivativeBound) (h7 : HomogeneousFrobeniusCertificate) (hBezout11 : BinaryHomogeneousBezout) (hGraphApprox2 : BinaryWeightedRelationReduction) (hPowerLowerBound : FrobeniusProductEvalNonzero) :
+    (h4 : LinearIdealProductTransfer) (hDerivativeBound : LinearIdealDerivativeBound) (h7 : HomogeneousFrobeniusCertificate) (hBezout : BinaryHomogeneousBezout) (hRelationReduction : BinaryWeightedRelationReduction) (hFrobeniusEvalNe : FrobeniusProductEvalNonzero) :
     RothParametersExist ThueSiegelAdmissibleChernoff := by
   intro n d t hn hd κ hκ hβ
   obtain ⟨K, h, e, t₀, ν, lam, hG, hA', he, hl, hc⟩ := hP n d t hn hd κ hκ hβ
-  exact ⟨K, h, e, t₀, hG, hA h1 h2 h4 hRedStep h7 hBezout11 hGraphApprox2 hPowerLowerBound n d _ K h e t₀ ν _ hd hG.2.2.2.2.2.2.2.2.1 hA'
+  exact ⟨K, h, e, t₀, hG, hA h1 h2 h4 hDerivativeBound h7 hBezout hRelationReduction hFrobeniusEvalNe n d _ K h e t₀ ν _ hd hG.2.2.2.2.2.2.2.2.1 hA'
     (h5 n d e ν lam hA'.1 he hl hc)⟩
 
 end ArithmeticCore.Roth2

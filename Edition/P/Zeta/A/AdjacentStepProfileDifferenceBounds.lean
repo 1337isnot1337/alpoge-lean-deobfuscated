@@ -1,7 +1,11 @@
 /- Reading edition
-Proves grid support, vanishing beyond the step length, invariance away from the
-distinguished automorphism, and quantitative support and magnitude bounds for nonzero
-consecutive profile differences and band endpoints.
+Proves that a descent step profile lies on the grid, vanishes from the step length
+on, interlaces between consecutive steps, and agrees at consecutive steps away from
+the distinguished automorphism. A nonzero consecutive difference forces the point
+into the band, with the scaled difference between `β / T ^ 2` and the point itself.
+Band endpoints are also bounded when `Z ≤ T`. Warnings: `schemeTensor` is a shell
+set, not a tensor; `hDataZ` binds `100 ≤ Z`; `hEndpointBound` binds two different
+endpoint inequalities in two proofs.
 -/
 
 module
@@ -25,15 +29,15 @@ theorem profile_on_grid (F : E.DescentStepData) (j : ℕ) : GaloisWeightFamily.O
   have hDataZ : (100 : ℝ) ≤ E.Z := E.hundred_le
   have hA : ((E.A : ℝ≥0) : ℝ) = E.g.β * E.Z := Real.coe_toNNReal _ (by positivity)
   have hAPos : 0 < ((E.A : ℝ≥0) : ℝ) := by rw [hA]; positivity
-  have hStepDistLe : ∀ n, F.α (n + 1) ≤ F.α n := fun n => by
+  have hAlphaStepAntitone : ∀ n, F.α (n + 1) ≤ F.α n := fun n => by
     rcases F.hAlphaStep n with h | ⟨h1, _⟩
     · linarith
     · have : 0 ≤ E.g.β / E.sc.T := div_nonneg hβ.le (by linarith)
       linarith
-  have hanti : Antitone F.α := antitone_nat_of_succ_le hStepDistLe
+  have hanti : Antitone F.α := antitone_nat_of_succ_le hAlphaStepAntitone
   have hAlphaLeA : ∀ n, F.α n ≤ ((E.A : ℝ≥0) : ℝ) := fun n => by
     rw [hA]; exact (F.hAlphaLeSigma2 n).trans (F.sigma_le n)
-  have hTensorTimeLe : ∀ (t t' : ℕ) (μ : ℝ), μ ∈ E.g.schemeTensor t → μ ∈ E.g.schemeTensor t' → t ≤ t' := by
+  have hShellTimeLe : ∀ (t t' : ℕ) (μ : ℝ), μ ∈ E.g.schemeTensor t → μ ∈ E.g.schemeTensor t' → t ≤ t' := by
     intro t t' μ h h'
     by_contra hlt
     push Not at hlt
@@ -47,7 +51,7 @@ theorem profile_on_grid (F : E.DescentStepData) (j : ℕ) : GaloisWeightFamily.O
     simp only [ZetaTheory.ZeroDensityData2.bandSet, Set.mem_iUnion, exists_prop]
     constructor
     · rintro ⟨t', ht', hμ'⟩
-      have : t' = t := le_antisymm (hTensorTimeLe _ _ _ hμ' hμ) (hTensorTimeLe _ _ _ hμ hμ')
+      have : t' = t := le_antisymm (hShellTimeLe _ _ _ hμ' hμ) (hShellTimeLe _ _ _ hμ hμ')
       exact this ▸ ht'
     · intro ht; exact ⟨t, ht, hμ⟩
   have hK : (F.i + 1) * E.N₁ ≤ E.g.K := by
@@ -113,12 +117,12 @@ theorem profile_step_interlacing (F : E.DescentStepData) (k m : ℕ) (μ : ℝ) 
   have hDataZ : (100 : ℝ) ≤ E.Z := E.hundred_le
   have hA : ((E.A : ℝ≥0) : ℝ) = E.g.β * E.Z := Real.coe_toNNReal _ (by positivity)
   have hAPos : 0 < ((E.A : ℝ≥0) : ℝ) := by rw [hA]; positivity
-  have hStepDistLe : ∀ n, F.α (n + 1) ≤ F.α n := fun n => by
+  have hAlphaStepAntitone : ∀ n, F.α (n + 1) ≤ F.α n := fun n => by
     rcases F.hAlphaStep n with h | ⟨h1, _⟩
     · linarith
     · have : 0 ≤ E.g.β / E.sc.T := div_nonneg hβ.le (by linarith)
       linarith
-  have hanti : Antitone F.α := antitone_nat_of_succ_le hStepDistLe
+  have hanti : Antitone F.α := antitone_nat_of_succ_le hAlphaStepAntitone
   simp only [ZetaTheory.ZeroDensityData2.DescentStepData.e, ZetaTheory.ZeroDensityData2.levelWeight5, ↓reduceIte]
   refine ⟨mul_le_mul_of_nonneg_right (Real.toNNReal_le_toNNReal ?_) zero_le, le_of_eq ?_⟩
   · exact div_le_div_of_nonneg_right (hanti (by omega)) hAPos.le
@@ -138,12 +142,12 @@ theorem profile_diff_bounds_of_ne_zero (F : E.DescentStepData) (k m : ℕ) (μ :
   have hDataZ : (100 : ℝ) ≤ E.Z := E.hundred_le
   have hA : ((E.A : ℝ≥0) : ℝ) = E.g.β * E.Z := Real.coe_toNNReal _ (by positivity)
   have hAPos : 0 < ((E.A : ℝ≥0) : ℝ) := by rw [hA]; positivity
-  have hStepDistLe : ∀ n, F.α (n + 1) ≤ F.α n := fun n => by
+  have hAlphaStepAntitone : ∀ n, F.α (n + 1) ≤ F.α n := fun n => by
     rcases F.hAlphaStep n with h | ⟨h1, _⟩
     · linarith
     · have : 0 ≤ E.g.β / E.sc.T := div_nonneg hβ.le (by linarith)
       linarith
-  have hanti : Antitone F.α := antitone_nat_of_succ_le hStepDistLe
+  have hanti : Antitone F.α := antitone_nat_of_succ_le hAlphaStepAntitone
   have hα0 : ∀ n, 0 ≤ F.α n := fun n => by
     have h1 := hanti (Nat.le_add_right n F.r)
     rw [F.hAlphaZeroFrom (n + F.r) (by omega)] at h1

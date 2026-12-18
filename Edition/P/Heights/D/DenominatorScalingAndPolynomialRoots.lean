@@ -1,6 +1,9 @@
 /- Reading edition
 Combines logarithmic estimates with denominator scaling, preservation of separability, and
 transport of polynomial roots through integral normalization.
+Warning: `coordWeight` scales an integrality witness by a natural number, and
+`extendedGroupLaw` scales a linear combination identity. Neither is a
+coordinate weight or a group law.
 -/
 
 import Mathlib
@@ -38,14 +41,14 @@ theorem exists_aux_bound_of_ack_estimates {G x : ℕ} (h : G + 16 ≤ x) : 2000 
   rw [← pow_mul, ← pow_mul, ← pow_add, ← pow_add]
   exact Nat.pow_le_pow_right x1.le (le_trans (show _ ≤ 13 * w by omega) (Nat.mul_le_mul_right w (by omega)))
 
-theorem log_scaled_denominator_le {G δ s D T m n : ℕ} {h : ℝ} (hDPos12 : 0 < D) (h0 : 0 ≤ h) (m0 : m ≠ 0) (n0 : n ≠ 0) (hT : 2000 * (G + δ + s + 2) ^ 10 * ((G + 2) ^ δ) ^ 2 ≤ T)
+theorem log_scaled_denominator_le {G δ s D T m n : ℕ} {h : ℝ} (hDPos : 0 < D) (h0 : 0 ≤ h) (m0 : m ≠ 0) (n0 : n ≠ 0) (hT : 2000 * (G + δ + s + 2) ^ 10 * ((G + 2) ^ δ) ^ 2 ≤ T)
     (hm : Real.log m ≤ s * (D * (2 * h))) (hn : Real.log n ≤ ((G + δ + s + D : ℕ) + 2) ^ 9 * (1 + 2 * ((G + 2) ^ δ * ((G + 2) ^ δ * D + δ * h)))) :
     Real.log ((4 ^ G * m ^ 2 * n : ℕ) : ℝ) ≤ T * D ^ 12 * (1 + h) := by
   have hT' : (2000 : ℝ) * (G + δ + s + 2) ^ 10 * ((G + 2) ^ δ) ^ 2 ≤ T := by exact_mod_cast hT
   have hGNonneg : (0 : ℝ) ≤ G := Nat.cast_nonneg _
   have δ0 : (0 : ℝ) ≤ δ := Nat.cast_nonneg _
   have s0 : (0 : ℝ) ≤ s := Nat.cast_nonneg _
-  have D1 : (1 : ℝ) ≤ D := by exact_mod_cast hDPos12
+  have D1 : (1 : ℝ) ≤ D := by exact_mod_cast hDPos
   have hOneLePow : (1 : ℝ) ≤ (G + 2) ^ δ := one_le_pow₀ (by linarith)
   have hLogFourLe := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 by norm_num)
   push_cast at hn ⊢

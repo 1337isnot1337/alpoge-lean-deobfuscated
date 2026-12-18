@@ -1,7 +1,14 @@
 /- Reading edition
-Restates the power-sum polynomial, auxiliary block, height transfer and
-perturbation-family statements of the Witt-vector transfer certificate, each parameterised
-by a growth function that bounds the sizes involved.
+Defines four Witt-transfer statement propositions. A bounded polynomial represents
+a loss-weight power sum. A trivial reduction exists with the stated bound. The
+small auxiliary polynomial bound transfers from the reduced data back to the
+original data under the reduction hypotheses. A perturbation family has the stated
+weight bounds and coefficient agreement at the perturbed point. The function `G`
+is an arbitrary function from naturals to naturals. No growth or monotonicity is
+assumed, and the transfer statement does not use `G`.
+
+Name warnings. `WittCoeffAgreement2`, `IsPoint2`, and the field name `Unramified2`
+carry meaningless suffixes.
 -/
 
 import P.Vojta.D.DegreeOneHeightAlgebraicityInputs
@@ -52,8 +59,8 @@ def WittCoordinatePerturbationBound : Prop := ∀ (γ Φ B : Type) [Fintype γ] 
           (v : CoordinateFamily p Φ A),
         IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) T Θ v →
         (∀ J : WittMultiIndex fun _ : Fin s => n, t ≤ indexWeight p 1 J → ev K _ ε (monomial J 1) = 0) →
-        ∃ (thetaBase2 : WittVector p A) (v' : CoordinateFamily p Φ A),
-          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaBase2 v' ∧ ∀ f,
+        ∃ (thetaBase : WittVector p A) (v' : CoordinateFamily p Φ A),
+          IsPoint2 𝓜 (fun g => WittVector.map (algebraMap K A) (c g)) (T + ε) thetaBase v' ∧ ∀ f,
               WittCoeffAgreement2 n (v' f) (v f *
             (1 + WittVector.map (eval₂Hom (ev K _ v).toRingHom fun x =>
                 (ε x.1.1).coeff x.1.2) (ρ f)))

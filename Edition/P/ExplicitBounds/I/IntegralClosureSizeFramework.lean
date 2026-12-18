@@ -1,7 +1,10 @@
 /- Reading edition
-Sets up integer multivariate polynomials, their fraction field, algebraic closure and
-integral closure, a size predicate via complex specializations, coordinate derivations,
-and statements of the closure and bound properties used later.
+Defines integer multivariate polynomials, their fraction field, algebraic closure
+and integral closure, a size predicate via complex specializations, and coordinate
+derivations. The remaining definitions state closure and bound properties. Nothing
+is proved here. The name `FiniteSubfield` is a general intermediate field, with no
+finiteness hypothesis. The name `MinpolyTraceNormBounds` states minimal polynomial,
+trace and product bounds, with no norm bound as such.
 -/
 
 import P.ExplicitBounds.H.HeightBoundAssemblyFramework

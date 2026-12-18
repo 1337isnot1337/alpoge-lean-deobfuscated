@@ -1,6 +1,9 @@
 /- Reading edition
-Uses a reduction to a fundamental domain with unit control and a smallness constant to
-produce a computable bound of the form constant plus one.
+Proves reduction_unit_bound_holds for TangentHeightReduction. From closure, unit
+growth, smallness and entry bound hypotheses it takes the smallness constant plus one at each
+place, with entry bound boxBound plus one, and bounds ht (u a) by infinite and finite
+place estimates.
+Warning: hLogNonneg10 is positivity of a place value, not a logarithm bound.
 -/
 
 import P.SurfaceInequalities.B.BmyEffectiveInputStatements

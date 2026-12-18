@@ -1,6 +1,9 @@
 /- Reading edition
 Uses bounded polynomial coefficients, Jacobian dual derivations, and a kernel bound to
 obtain a polynomial relation between a selected coordinate and the free coordinates.
+The name `hCast2` defines the box polynomial, and `hCoeffBound3` defines the index count.
+The name `hHNonneg` states that the relation polynomial is nonzero. The name
+`exists_nonzero_solution_of_mass_lt` uses a cardinality bound, with no mass.
 -/
 
 module
@@ -260,10 +263,10 @@ theorem hasSmallAuxPolynomial_of_vanishing_sum {π ι F : Type} [Fintype ι] [De
   set W' := sumAlgEquiv F {i // i ∉ T} (Option T) W with hW'
   have hWNeZero : W' ≠ 0 := fun h => boxPolynomial_ne_zero2 ha ((sumAlgEquiv F _ _).injective (h.trans (map_zero _).symm))
   obtain ⟨β, hβ, hBetaMinDegree⟩ := W'.support.exists_min_image Finsupp.degree (support_nonempty.2 hWNeZero)
-  obtain ⟨witness, hWitnessSpec⟩ := exists_derivations_dual_jacobian T q
+  obtain ⟨dualDerivations, hDualSpec⟩ := exists_derivations_dual_jacobian T q
   have key := ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Size2.differential_specialization_bound (MvPolynomial ι F) F {i // i ∉ T}
-    (aeval x).toRingHom (fun j => q j) (complementJacobian3 T q).det witness (map (rename e).toRingHom W') β
-    (fun j => hx.1 j j.2) (aeval_jacobian_det_ne_zero2 T q x hx) hWitnessSpec
+    (aeval x).toRingHom (fun j => q j) (complementJacobian3 T q).det dualDerivations (map (rename e).toRingHom W') β
+    (fun j => hx.1 j j.2) (aeval_jacobian_det_ne_zero2 T q x hx) hDualSpec
     (by rw [hW', eval_map_sumAlgEquiv_eq_aeval_sumElim]; exact hW) (fun β' hβ' => hBetaMinDegree β' (support_map_subset _ _ hβ'))
   refine ⟨W'.coeff β, mem_support_iff.1 hβ, ?_, fun α => ?_, ?_⟩
   · exact (totalDegree_coeff_sumAlgEquiv_le2 W β).trans (totalDegree_boxPolynomial_le2 a)

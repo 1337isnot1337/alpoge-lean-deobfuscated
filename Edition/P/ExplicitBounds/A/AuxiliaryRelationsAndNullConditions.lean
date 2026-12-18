@@ -1,6 +1,9 @@
 /- Reading edition
 Defines the auxiliary polynomial relations, their Witt null spaces, and conditions
 governing integral solutions, coefficient heights, variable weights and total degrees.
+The field `sum_product_of_injective_placement` holds height and threshold bounds for
+distinguished coordinates. It states no sum, product or placement claim. The field
+`hbHeight` bounds the entries of `c`; it is not a height.
 -/
 
 import P.ExplicitBounds.A.AuxiliaryPolynomialWeightParameters
@@ -14,8 +17,8 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 
 def auxiliaryRelations (N q d t : ℕ) (R : Type) [CommRing R] (B : Fin q → Matrix (Fin N) (Fin N) R)
     (matrixIndex : Fin d → Fin q)
-    (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) : PresentationEquation N q d → MvPolynomial (PresentationVariable N q d) R :=
-  presentationEquationPolynomial R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (weightDenominator N q d t) (complementProductExponent N q t)
+    (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N) : PresentationEquation N q d → MvPolynomial (PresentationVariable N q d) R :=
+  presentationEquationPolynomial R B matrixIndex M M₀ shiftCoeff j₁ j₂ (weightDenominator N q d t) (complementProductExponent N q t)
       (scalarExponent N q t) (substitutionPower N q t)
 
 def auxiliaryNullSpace (p : ℕ) [Fact p.Prime] (N q d : ℕ) {R : Type} [CommRing R]
@@ -36,15 +39,15 @@ def AuxiliaryNullMembership : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d →
   ∀ (p : ℕ) [Fact p.Prime], complexityBound N q d t u < p →
   ∀ (R : Type) [CommRing R] (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N),
-    shiftCoeff2 ≤ d → j₁ ≠ j₂ → ¬ (p : ℤ) ∣ M → ¬ (p : ℤ) ∣ M₀ → (∀ i f, (σ i (B f).det).coeff 0 ≠ 0) →
+    (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N),
+    shiftCoeff ≤ d → j₁ ≠ j₂ → ¬ (p : ℤ) ∣ M → ¬ (p : ℤ) ∣ M₀ → (∀ i f, (σ i (B f).det).coeff 0 ≠ 0) →
   ∀ (c : Fin d → Fin N → ℝ) (h' : ℝ), (∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1) → 0 ≤ h' →
   ∃ ex : Fin d → ℕ,
     wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p)
             (∏ i, X (PresentationVariable.energy, i) ^ initialExponent N q d t * X (PresentationVariable.g,
                 i) ^ stageIncrement N q d t * X (PresentationVariable.fifthSingleton, i) ^ ex i) ∈
       auxiliaryNullSpace p N q d σ (wittOrder N q t + 1) (complexityBound N q d t u)
-        (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂) (variableWeight N q d t c h')
+        (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff j₁ j₂) (variableWeight N q d t c h')
             (nullWeightThreshold N q d t u h')
             (nullExponent N q d t u) (d + 1)
 
@@ -59,14 +62,14 @@ def normProduct {N q d : ℕ} (z : PresentationVariable N q d → 𝓞 F) (B : F
 
 structure IntegralSolutionBounds (N q d t u : ℕ) (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)) (matrixIndex : Fin d → Fin q)
     (M M₀ : ℤ)
-    (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (c : Fin d → Fin N → ℝ) (h' o J : ℝ) (z : PresentationVariable N q d → 𝓞 F) : Prop where
-  rel : ∀ x, eval z (auxiliaryRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x) = 0
-  coeff : ∀ x a, HeightElimination.logHouse ((auxiliaryRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x).coeff a) ≤ o
+    (shiftCoeff : ℕ) (j₁ j₂ : Fin N) (c : Fin d → Fin N → ℝ) (h' o J : ℝ) (z : PresentationVariable N q d → 𝓞 F) : Prop where
+  rel : ∀ x, eval z (auxiliaryRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff j₁ j₂ x) = 0
+  coeff : ∀ x a, HeightElimination.logHouse ((auxiliaryRelations N q d t (𝓞 F) B matrixIndex M M₀ shiftCoeff j₁ j₂ x).coeff a) ≤ o
   size : ∀ l, HeightElimination.logHouse (z l) ≤ variableWeight N q d t c h' l * J
   weight : ∀ l, variableWeight N q d t c h' l ≤ complexityBound N q d t u
   hbHeight : ∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1
   hb : 0 ≤ h'
-  hShiftLe3 : shiftCoeff2 ≤ d
+  hShiftLe3 : shiftCoeff ≤ d
   hIndexNe4 : j₁ ≠ j₂
   sum_product_of_injective_placement : ∀ j ≤ d, ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z
       (distinguishedVariable j))) ≤ (complexityBound N q d t u : ℝ) * J ∧ 0 ≤
@@ -81,7 +84,7 @@ def IntegralSolutionExistence (cF : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ)
   ∀ (N q d t u : ℕ), 2 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
   ∀ (B : Fin q → Matrix (Fin N) (Fin N) (𝓞 F)), (∀ f, (B f).det ≠ 0) →
-  ∀ (T : Finset (FinitePlace F)) (matrixIndex2 : InfinitePlace F → Fin q) (hSmulFixed5 : FinitePlace F → Fin q)
+  ∀ (T : Finset (FinitePlace F)) (placeMatrixIndex : InfinitePlace F → Fin q) (finitePlaceMatrixIndex : FinitePlace F → Fin q)
     (y : Fin (N - 1) → Fin N → 𝓞 F), LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ (c : InfinitePlace F → Fin N → ℝ) (a : FinitePlace F → Fin N → ℕ) (J : ℝ),
     (∀ w i, c w i ≤ 1) → (∀ w i, -(2 * (d : ℝ) * N) ≤ c w i) →
@@ -89,8 +92,8 @@ def IntegralSolutionExistence (cF : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ)
     (∀ v ∈ T, 2 ≤ ∑ i, a v i) →
     (∀ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤ ((d : ℝ) + 1) * J) →
     finiteExponentSum T a ≤ 6 * (d : ℝ) * N * J →
-    (∀ w i b, w (blockMatrixRow B (matrixIndex2 w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
-    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (hSmulFixed5 v) i fun j => ((y b j : 𝓞 F) : F)) ≤
+    (∀ w i b, w (blockMatrixRow B (placeMatrixIndex w) i fun j => ((y b j : 𝓞 F) : F)) ≤ Real.exp (c w i * J)) →
+    (∀ v ∈ T, ∀ i b, v (blockMatrixRow B (finitePlaceMatrixIndex v) i fun j => ((y b j : 𝓞 F) : F)) ≤
       ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ a v i)⁻¹) →
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J - finiteExponentExcessSum T a ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
@@ -98,8 +101,8 @@ def IntegralSolutionExistence (cF : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ)
     (substitutionScale N q t : ℝ) * Real.log (placesNormProduct T) ≤ J →
     ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) →
         J / ((u : ℝ) + 1) < absoluteLogProjectiveHeight ξ →
-    ∃ (z : PresentationVariable N q d → 𝓞 F) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
-      (c' : Fin d → Fin N → ℝ) (h' : ℝ), IntegralSolutionBounds N q d t u B matrixIndex M M₀ shiftCoeff2 j₁ j₂ c' h'
+    ∃ (z : PresentationVariable N q d → 𝓞 F) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff : ℕ) (j₁ j₂ : Fin N)
+      (c' : Fin d → Fin N → ℝ) (h' : ℝ), IntegralSolutionBounds N q d t u B matrixIndex M M₀ shiftCoeff j₁ j₂ c' h'
           ((cF N q d t u : ℝ) * matrixDiscriminantHeight B) J z
 
 def AuxiliaryComplexityBounds : Prop :=
@@ -109,8 +112,8 @@ def AuxiliaryComplexityBounds : Prop :=
     d + 1 ≤ complexityBound N q d t u ∧ wittOrder N q t + 1 ≤ complexityBound N q d t u ∧ (∀ j ≤ d,
         nullExponent N q d t u j ≤ complexityBound N q d t u) ∧
     ∀ (R : Type) [CommRing R] (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ)
-        (shiftCoeff2 : ℕ)
+        (shiftCoeff : ℕ)
       (j₁ j₂ : Fin N) (x : PresentationEquation N q d),
-      (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x).totalDegree ≤ complexityBound N q d t u
+      (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff j₁ j₂ x).totalDegree ≤ complexityBound N q d t u
 
 end ArithBounds.SubspaceTheorem2.AuxiliaryPolynomial

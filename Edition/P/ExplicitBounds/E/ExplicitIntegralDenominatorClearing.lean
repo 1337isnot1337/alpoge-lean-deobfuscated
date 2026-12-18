@@ -60,15 +60,15 @@ theorem exists_bounded_integral_multiple2 (G : MvPolynomial (Fin 2) K) (δ : ℕ
       Real.log m ≤ finrank ℚ K * (δ + 1) ^ 2 * H ∧
       ∀ monomialIndex, Real.log (max 1 (house ((G₀.coeff monomialIndex : 𝓞 K) : K))) ≤
           2 * finrank ℚ K * (δ + 1) ^ 2 * (H + 1) := by
-  choose n hDenNeZero4 hnle hScaledIntegral using fun c : K ↦ NumberField.exists_nat_le_mulHeight₁ c
+  choose n hDenNeZero hnle hScaledIntegral using fun c : K ↦ NumberField.exists_nat_le_mulHeight₁ c
   have hd : (0 : ℝ) ≤ finrank ℚ K := Nat.cast_nonneg _
   have hHNonneg : 0 ≤ H := (div_nonneg (Height.zero_le_logHeight₁ _) hd).trans (hH 0)
   have hCoeffHeight : ∀ monomialIndex, Height.logHeight₁ (G.coeff monomialIndex) ≤ finrank ℚ K * H := fun monomialIndex ↦ by
     rw [log_height_eq_finrank_mul_ht]; exact mul_le_mul_of_nonneg_left (hH monomialIndex) hd
   have hLogLeHeight : ∀ c : K, Real.log (n c) ≤ Height.logHeight₁ c := fun c ↦
-    Real.log_le_log (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (hDenNeZero4 c))) (hnle c)
+    Real.log_le_log (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (hDenNeZero c))) (hnle c)
   set m := ∏ monomialIndex ∈ G.support, n (G.coeff monomialIndex) with hm
-  have hm0 : 0 < m := Finset.prod_pos fun monomialIndex _ ↦ Nat.pos_of_ne_zero (hDenNeZero4 _)
+  have hm0 : 0 < m := Finset.prod_pos fun monomialIndex _ ↦ Nat.pos_of_ne_zero (hDenNeZero _)
   have hint : ∀ monomialIndex, IsIntegral ℤ ((m : K) * G.coeff monomialIndex) := by
     intro monomialIndex
     by_cases hmo : monomialIndex ∈ G.support
@@ -93,7 +93,7 @@ theorem exists_bounded_integral_multiple2 (G : MvPolynomial (Fin 2) K) (δ : ℕ
   have hLogMLe : Real.log m ≤ finrank ℚ K * (δ + 1) ^ 2 * H :=
     calc Real.log m = ∑ monomialIndex ∈ G.support, Real.log (n (G.coeff monomialIndex)) := by
           rw [hm, Nat.cast_prod, Real.log_prod]
-          exact fun monomialIndex _ ↦ Nat.cast_ne_zero.mpr (hDenNeZero4 _)
+          exact fun monomialIndex _ ↦ Nat.cast_ne_zero.mpr (hDenNeZero _)
       _ ≤ ∑ monomialIdx ∈ G.support, finrank ℚ K * H :=
           Finset.sum_le_sum fun monomialIndex _ ↦ (hLogLeHeight _).trans (hCoeffHeight monomialIndex)
       _ = G.support.card * (finrank ℚ K * H) := by rw [Finset.sum_const, nsmul_eq_mul]

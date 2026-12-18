@@ -1,6 +1,6 @@
 /- Reading edition
 Defines local determinant bounds for rational tangent matrices and formulates explicit
-small relation criteria and number field estimates involving formal arcs.
+small relation criteria and number field estimates involving formal arcs. Warning: `Small2` and `logarithmicRadical2` are shared names. The numeral is not part of the mathematics.
 -/
 
 import P.ExplicitBounds.W.WeightedWittPerturbationAndAuxiliaryBounds

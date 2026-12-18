@@ -1,7 +1,10 @@
 /- Reading edition
-Packages Noether normalization of a prime ideal over ℂ with primitive elements and
-separable minimal polynomials, lifting complex homomorphisms through integral extensions
-and proving such normalization data always exists.
+Packages Noether normalization of a prime ideal over ℂ with primitive elements,
+lifting complex homomorphisms through integral extensions and proving such
+normalization data always exists. The polynomial in the normalization predicate
+is monic and irreducible with vanishing and lifting properties. Separability is
+not part of that predicate. A separate theorem gives a nonzero multiplier whose
+nonvanishing under specialization makes the specialized polynomial separable.
 -/
 
 import Mathlib.Algebra.MvPolynomial.Funext
@@ -185,14 +188,14 @@ theorem exists_normalization_of_finite_injection {ι R : Type} [CommRing R] [IsD
       exists_primitive_element_rational_rep (A := MvPolynomial (Fin s) ℂ) (R := R)
     obtain ⟨h, rfl⟩ := hπ h
     refine ⟨h, fun x => ?_⟩
-    obtain ⟨D, G, hDNeZero7, e⟩ := hh (π x)
-    refine ⟨D, G, hDNeZero7, fun z hz => ?_⟩
+    obtain ⟨D, G, hDNeZeroInNormalization, e⟩ := hh (π x)
+    refine ⟨D, G, hDNeZeroInNormalization, fun z hz => ?_⟩
     obtain ⟨ψ, h1, h2⟩ := pt z hz
     rw [← h2, ← h1, ← h1, ← Polynomial.hom_eval₂, ← Polynomial.aeval_def, ← e, map_mul]
     rfl
-  · obtain ⟨D, hDNeZero7, c, e⟩ := (Algebra.IsAlgebraic.isAlgebraic (R := MvPolynomial (Fin s) ℂ)
+  · obtain ⟨D, hDNeZeroInNormalization, c, e⟩ := (Algebra.IsAlgebraic.isAlgebraic (R := MvPolynomial (Fin s) ℂ)
       (π x)).exists_nonzero_dvd (mem_nonZeroDivisors_of_ne_zero hx)
-    refine ⟨D, hDNeZero7, fun z hz h0 => ?_⟩
+    refine ⟨D, hDNeZeroInNormalization, fun z hz h0 => ?_⟩
     obtain ⟨ψ, h1, h2⟩ := pt z hz
     rw [← h2, RingHom.comp_apply, e, map_mul, h1, h0, zero_mul]
 

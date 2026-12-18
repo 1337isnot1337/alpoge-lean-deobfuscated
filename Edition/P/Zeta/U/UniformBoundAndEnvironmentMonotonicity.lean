@@ -1,7 +1,7 @@
 /- Reading edition
-Shows that a uniform box bound for a prime weighting persists when the threshold
-increases, and that an environment at a larger exponent yields a smaller-exponent
-environment with matching size bounds.
+Shows that a uniform dyadic range bound for a prime weighting persists when the
+threshold ζ increases, and that a scale environment at exponent c yields one at any
+smaller exponent c' with 2c' + 10 ≤ c, together with the matching size bounds.
 -/
 
 module
@@ -25,7 +25,7 @@ theorem uniform_box_bound_mono {ω : PrimeWeights2} {Y : ℕ} {ζ ζ' : ℝ} (h 
   exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg Y)
 
 theorem environment_downgrade_bounds {c c' : ℕ} (hc : 2 * c' + 10 ≤ c) {Θ : ℝ} {sc : InfiniteDepthScaling} {h η : ℝ} {M : ℕ}
-    (hE : ScaleBounds7 c Θ sc h η M) {t : ℝ≥0} (ht : sc.T ^ c ≤ (t : ℝ)) (htLe2 : (t : ℝ) ≤ h) :
+    (hE : ScaleBounds7 c Θ sc h η M) {t : ℝ≥0} (ht : sc.T ^ c ≤ (t : ℝ)) (htLeH : (t : ℝ) ≤ h) :
     ScaleBounds7 c' Θ sc h η M ∧ sc.T ^ c' ≤ (t : ℝ) ∧ ((t : ℝ) * sc.G * sc.T) ^ c' ≤ sc.ω.Λ ∧
       sc.e ≤ (sc.T ^ c')⁻¹ ∧ sc.T ^ 10 ≤ (t : ℝ) ∧ 1 ≤ t := by
   have hT : (10 : ℝ) ^ 5000 ≤ sc.T := hE.prime_power_scale_of_bounds.1
@@ -80,7 +80,7 @@ theorem environment_downgrade_bounds {c c' : ℕ} (hc : 2 * c' + 10 ≤ c) {Θ :
     have hProductLeMaxSq : (t : ℝ) * sc.G * sc.T ≤ max (h * sc.T) sc.G * max (h * sc.T) sc.G :=
       calc (t : ℝ) * sc.G * sc.T = ((t : ℝ) * sc.T) * sc.G := by ring
         _ ≤ (h * sc.T) * sc.G :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right htLe2 hTNonneg) hGNonneg
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right htLeH hTNonneg) hGNonneg
         _ ≤ max (h * sc.T) sc.G * max (h * sc.T) sc.G :=
           mul_le_mul (le_max_left _ _) (le_max_right _ _) hGNonneg (zero_le_one.trans hm1)
     have hProductPowLeMaxPow : ((t : ℝ) * sc.G * sc.T) ^ c' ≤ max (h * sc.T) sc.G ^ c :=

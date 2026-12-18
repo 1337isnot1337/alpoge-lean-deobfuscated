@@ -1,6 +1,9 @@
 /- Reading edition
-Inducts on the number of derivations to bound the algebraic size of their composition
-using successive growth function iterates.
+Bounds the algebraic size of one derivation step, then inducts on the number of
+derivations. The composition has size given by one growth function iterated that
+many times. A final step converts the iterate bound through the jump bound.
+Warning: GaussianRayAgreement names derivation frame data in this module. No
+Gaussian, ray, or agreement statement appears here.
 -/
 
 module
@@ -15,23 +18,23 @@ open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.V.Vojta.Field Arithmetic
 open ArithmeticCore.V.AbcCriteria.Main9 (generated_app)
 open Fintype (card)
 
-private theorem bounded_mono59 {σ : Type} {g h : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P)
+private theorem bounded2_mono {σ : Type} {g h : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P)
     (hgh : g ≤ h) : Bounded2 h P :=
   ⟨hP.1.trans hgh, hP.2.trans (Nat.pow_le_pow_right (by norm_num) hgh)⟩
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g h : ℕ}
     (hx : AlgOfSize2 g y x) (hgh : g ≤ h) : AlgOfSize2 h y x := by
   obtain ⟨H, hH, hb, he⟩ := hx
-  exact ⟨H, hH, bounded_mono59 hb hgh, he⟩
+  exact ⟨H, hH, bounded2_mono hb hgh, he⟩
 
 private theorem alg_of_size_zero {τ K : Type} [CommRing K] (y : τ → K) {h : ℕ} (hh : 1 ≤ h) :
     AlgOfSize2 h y 0 := by
-  refine ⟨X none, X_ne_zero _, bounded_mono59 ⟨?_, ?_⟩ hh, by simp⟩
+  refine ⟨X none, X_ne_zero _, bounded2_mono ⟨?_, ?_⟩ hh, by simp⟩
   · simp [totalDegree_X]
   · rw [support_X]
     simp
 
-private abbrev independentParameterField2 (X : GaussianRayAgreement) (hX : AlgebraicIndependent ℚ X.y) : IndependentParameterField where
+private abbrev independentParameterFieldOfGaussianRayAgreement (X : GaussianRayAgreement) (hX : AlgebraicIndependent ℚ X.y) : IndependentParameterField where
   K := X.K
   τ := Fin X.m ⊕ Fin X.s
   y := X.y
@@ -45,7 +48,7 @@ private theorem alg_of_size_derivation2 {G : ℕ → ℕ} (hD : Size2.Derivation
   have hcard : card (Fin X.m ⊕ Fin X.s) ≤ g := by
     have := hS.card_le
     omega
-  refine hD (independentParameterField2 X hS.indep) h D x ⟨hcard.trans hgh, hcard.trans hgh, fun i => ?_⟩ hx
+  refine hD (independentParameterFieldOfGaussianRayAgreement X hS.indep) h D x ⟨hcard.trans hgh, hcard.trans hgh, fun i => ?_⟩ hx
   cases i with
   | inl k =>
     have hmem : X.c (X.j k) ∈ X.κ := by
@@ -80,10 +83,10 @@ private theorem alg_of_size_iterated_derivation {G : ℕ → ℕ} (hG : Good G) 
       (alg_of_size_iterated_derivation hG hD X hX n (fun j => u j.succ) x (fun a => hu a.succ) hx)
 
 theorem iterated_derivation_size_of_box : IteratedSizeStep := by
-  intro G G' hGLe hL X g m u x hX hm hu hx
+  intro G G' hGoodAndJumpLe hL X g m u x hX hm hu hx
   have hD : Size2.DerivationSizeBound G := hL.2.2.2.2.2.2.2.1
-  refine alg_of_size_mono2 (alg_of_size_iterated_derivation hGLe.1 hD X hX m u x hu hx) ?_
-  calc G^[m] g ≤ jump2 G g := hGLe.1.iterate_le_jump (hm.trans (hGLe.1.le_growth_iterate 99 g))
-    _ ≤ G' g := hGLe.2 g
+  refine alg_of_size_mono2 (alg_of_size_iterated_derivation hGoodAndJumpLe.1 hD X hX m u x hu hx) ?_
+  calc G^[m] g ≤ jump2 G g := hGoodAndJumpLe.1.iterate_le_jump (hm.trans (hGoodAndJumpLe.1.le_growth_iterate 99 g))
+    _ ≤ G' g := hGoodAndJumpLe.2 g
 
 end ArithmeticCore.V.Main7.Main9

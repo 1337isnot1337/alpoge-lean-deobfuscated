@@ -1,6 +1,9 @@
 /- Reading edition
-Develops computability rules for arithmetic, variable iteration and list operations, and
-proves primitive recursiveness of integer constructors and bounded integer enumeration.
+Develops computability rules twice, in `BasicComputability` and `ComputableOperations`, for
+arithmetic, variable iteration, and list operations. The second set adds append, flatMap,
+and the integer interval rule. The first set alone has nat subtraction. It also proves
+integer encoding formulas and primitive recursiveness of the integer constructors, nat-cast
+subtraction, bounded symmetric integer enumeration, and nat power.
 -/
 
 import Mathlib.Computability.Partrec

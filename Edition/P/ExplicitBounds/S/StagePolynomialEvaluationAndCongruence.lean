@@ -1,6 +1,10 @@
 /- Reading edition
-Stage evaluations agree on earlier coordinates and obey the new congruences. In
-gridPoint_coordinate_eq, rfl closes the cases before the unusedGridSimpHint fallback.
+Defines `stagePolynomial` and `primeDefectEvaluation` on prime defect slots. Proves stage slot
+inclusion and monotonicity, evaluation, congruence, and point data stability identities, and
+`errorScale` and `stageScale` estimates. Also includes list filter sum lemmas. Names left
+unchanged: `coordinateDepth_le_n` bounds `defectDepth`, with no coordinate depth.
+`stageScale_one_le` compares `stageScale` values, with no coefficient. `defectIndex`
+binds a composite slot component, not a single index.
 -/
 
 import P.ExplicitBounds.D.DiscreteRuleProofObligations
@@ -38,7 +42,7 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} 
 
 private theorem coordinateDepth_le_n (hn : 0 < n) (l : PrimeDefectBounds.DefectCoordSlot ι κ φ s) : PrimeDefectBounds.defectDepth ι κ φ n s l
     ≤ n := by
-  rcases l with m | c | defectIndex | indexPair2 | u <;> simp [PrimeDefectBounds.defectDepth] <;> omega
+  rcases l with m | c | defectIndex | indexPair | u <;> simp [PrimeDefectBounds.defectDepth] <;> omega
 
 theorem pieceIndex_mem_stageSet (i j : Fin s) (f : φ) :
     (.inr (.inr (.inl (j, f))) : PrimeDefectBounds.DefectCoordSlot ι κ φ s) ∈ (PrimeDefectBounds.stageSlots κ i : Finset

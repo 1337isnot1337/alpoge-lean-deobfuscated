@@ -1,7 +1,10 @@
 /- Reading edition
-Fix generators at a prime q. At each height-one prime below q, divisorial regularity gives a coefficient
-for the same tensor. If the tensor is nonzero, uniqueness lets the intersection criterion put the
-coefficient in the localization at q. If there is no such prime, any global representation suffices.
+Proves `divisorial_regularity_reduction : DivisorialRegularityReduction` from the assumed inputs
+`hHeightOneIntersection`, `hDiv`, `hCriterion` and `hRepresentation11`. If a prime below `q` has height one,
+`hDiv` and `hCriterion` express the form as a scalar multiple of the wedge product built from
+`wedgeD2`, with the scalar in `localizationSet` at that prime, and `hHeightOneIntersection` moves the scalar
+to `localizationSet` at `q`. The zero wedge case is separate. If no such prime exists,
+`hHeightOneIntersection` and `hRepresentation11` supply the representation.
 -/
 
 module

@@ -1,6 +1,8 @@
 /- Reading edition
 Proves extensionality, monotonicity and transitivity of controlled approximation, together
 with algebraic identities for scaling, composing and cutting reweighted graded families.
+The name `normFamily_eq_reweight_top` concerns the scaled partition family. It states no
+norm. The namespace name `BlockIndex3` is shared.
 -/
 
 module
@@ -66,7 +68,7 @@ theorem add_smul_add_smul (P Q : StructuralData w Γ) (a b : ℝ≥0) :
   funext X
   exact AuxiliaryTheory.PrimeCoordinates.box_smul_assoc _ _ _ _
 
-theorem cut_reweight_controlled (θ ρ : ℝ≥0) (hθ : 0 < θ) (hThetaLeRho2 : θ ≤ ρ) (y : StructuralData w Γ) :
+theorem cut_reweight_controlled (θ ρ : ℝ≥0) (hθ : 0 < θ) (hThetaLeRho : θ ≤ ρ) (y : StructuralData w Γ) :
     TransferCertificate.ControlledApprox (TransferCertificate.cutOutInWeight θ (TransferCertificate.reweight ρ id y)) (TransferCertificate.reweight (ρ - θ) id y) 0 := by
   set Z := TransferCertificate.reweight (ρ - θ) id y with hDataZ
   have hY : ∀ X, (StructuralData.smul θ (StructuralData.smul θ⁻¹ Z)).Y X = Z.Y X := by
@@ -80,7 +82,7 @@ theorem cut_reweight_controlled (θ ρ : ℝ≥0) (hθ : 0 < θ) (hThetaLeRho2 :
     rw [hY X]
     show y.Y X ⊞₂ ρ • partitionValue w.A.toEquivariantModel (fun o => id (X o)) =
       (y.Y X ⊞₂ (ρ - θ) • partitionValue w.A.toEquivariantModel (fun o => id (X o))) ⊞₂ θ • partitionValue w.A.toEquivariantModel (fun o => id (X o))
-    rw [AuxiliaryTheory.PrimeCoordinates.box_smul_assoc, tsub_add_cancel_of_le hThetaLeRho2]
+    rw [AuxiliaryTheory.PrimeCoordinates.box_smul_assoc, tsub_add_cancel_of_le hThetaLeRho]
   have key := ZetaTheory.Filter.CutOutApprox.controlledApprox_const_add_zero (StructuralData.smul θ⁻¹ Z) θ
   rw [h1]
   intro X hX

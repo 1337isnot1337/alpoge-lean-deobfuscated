@@ -1,6 +1,7 @@
 /- Reading edition
-Defines rectangle representations that omit the last position of each block and uses their
-indicator sums to realize stage chain weights.
+Defines rectangle representations that omit the last position of each block. Their
+indicator sums realize stage chain weights, and a rectangle refinement chain exists
+once the threshold parameter clears the stated lower bound.
 -/
 
 module
@@ -101,8 +102,8 @@ theorem exists_chain_with_stage_weights (E : ZeroDensityData2 L) {m r : ℕ} {F 
       ∃ C : RectangleRefinementChain E.g m n component2 ϑ, ∀ i ≤ n, C.weight3 i = E.weightLevelSet (F i) := by
   classical
   obtain ⟨hF0, hFs, hFSpec⟩ := hF
-  choose! component2 blockIndex3 hjLe2 hStepDistLe using hFs
-  refine ⟨component2, fun n ϑ hn hTheta => ?_⟩
+  choose! component2 blockIndex hjLe2 hStepDistLe using hFs
+  refine ⟨component2, fun n ϑ hn hThetaLower => ?_⟩
   have hN : 0 < E.N₁ := by have := E.hFiberCondition; omega
   have hExpLeTheta : Real.exp (((E.N₁ - 1 : ℕ) : ℝ) * E.g.η) ≤ ϑ := by
     have hη := E.g.etaPos
@@ -120,10 +121,10 @@ theorem exists_chain_with_stage_weights (E : ZeroDensityData2 L) {m r : ℕ} {F 
     calc Real.exp (((E.N₁ - 1 : ℕ) : ℝ) * E.g.η) ≤ Real.exp (1 / 50) := Real.exp_le_exp.2 h1
       _ ≤ 2 := h2
       _ ≤ (E.P : ℝ) * (1 - 1 / E.sc.T) := by nlinarith
-      _ ≤ ϑ := hTheta
+      _ ≤ ϑ := hThetaLower
   refine ⟨{
       S := fun i τ => stageRectangle E F r i τ
-      l := fun i => blockIndex3 i * E.N₁
+      l := fun i => blockIndex i * E.N₁
       Lw := fun _ => E.N₁ - 1
       hPointwiseEq3 := fun _ _ _ => rfl
       stage_identity := ?_
@@ -142,7 +143,7 @@ theorem exists_chain_with_stage_weights (E : ZeroDensityData2 L) {m r : ℕ} {F 
   · intro i hi t
     have hir : i < r := by omega
     have hjk := hjLe2 i hir
-    have hw : (blockIndex3 i * E.N₁ ≤ t ∧ t < blockIndex3 i * E.N₁ + (E.N₁ - 1)) ↔ (t / E.N₁ = blockIndex3 i ∧ t % E.N₁ < E.N₁ - 1) :=
+    have hw : (blockIndex i * E.N₁ ≤ t ∧ t < blockIndex i * E.N₁ + (E.N₁ - 1)) ↔ (t / E.N₁ = blockIndex i ∧ t % E.N₁ < E.N₁ - 1) :=
       mem_block_iff_div_mod hN
     simp only [stageRectangle_f, min_eq_left (show i + 1 ≤ r by omega), min_eq_left hir.le, hStepDistLe i hir,
       Function.update_self, Function.update_apply, hw]

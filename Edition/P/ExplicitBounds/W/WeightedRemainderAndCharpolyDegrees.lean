@@ -1,7 +1,8 @@
 /- Reading edition
 Shows that reduction modulo a suitably weighted monic polynomial preserves weighted degree
 bounds and applies matrix characteristic polynomial estimates to bound coefficient
-degrees.
+degrees. The branch names `hNonneg6` and `hOneLe12` state index equalities, not
+inequalities.
 -/
 
 import P.ExplicitBounds.M.MultiplicationCharacteristicPolynomial
@@ -34,7 +35,7 @@ private lemma weightedDegreeAtMost.add {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp :
   by_cases h2 : q.coeff b = 0
   · rw [h2, add_zero] at hb ⊢
     exact hp b hb
-  have hPb := hp b h1
+  have hpCoeffBound := hp b h1
   have h2' := hq b h2
   rcases le_max_iff.mp (natDegree_add_le (p.coeff b) (q.coeff b)) with h | h
   · have : ((p.coeff b + q.coeff b).natDegree : ℤ) ≤ (p.coeff b).natDegree := by exact_mod_cast h
@@ -139,10 +140,10 @@ private lemma weightedDegreeAtMost.units_smul2 {d : ℕ} {p : R[X][X]} {e : ℤ}
   · simpa using hp.neg2
 
 private lemma weighted_degree_of_coeff_bounds {g : R[X][X]} {δ : ℕ}
-    (hCoeffDeg3 : ∀ i, (g.coeff i).natDegree ≤ δ * (g.natDegree - i)) : weightedDegreeAtMost δ g (δ * g.natDegree) := by
+    (hCoeffDeg : ∀ i, (g.coeff i).natDegree ≤ δ * (g.natDegree - i)) : weightedDegreeAtMost δ g (δ * g.natDegree) := by
   intro i hi
   have hIndexLeDegree : i ≤ g.natDegree := le_natDegree_of_ne_zero hi
-  have h := hCoeffDeg3 i
+  have h := hCoeffDeg i
   have : ((δ * (g.natDegree - i) : ℕ) : ℤ) = δ * g.natDegree - δ * i := by
     push_cast [Nat.cast_sub hIndexLeDegree]
     ring
@@ -150,7 +151,7 @@ private lemma weighted_degree_of_coeff_bounds {g : R[X][X]} {δ : ℕ}
   linarith
 
 private lemma weightedDegreeAtMost.mod_by_monic_of_degree_le {g q : R[X][X]} (hg : g.Monic) {δ : ℕ} {E : ℤ}
-    (hgBound3 : weightedDegreeAtMost δ g (δ * g.natDegree)) (hq : weightedDegreeAtMost δ q E) (hDegLe13 : q.natDegree ≤ g.natDegree) :
+    (hgBound : weightedDegreeAtMost δ g (δ * g.natDegree)) (hq : weightedDegreeAtMost δ q E) (hDegLe : q.natDegree ≤ g.natDegree) :
     weightedDegreeAtMost δ (q %ₘ g) E := by
   rcases subsingleton_or_nontrivial R with hR | hR
   · intro b hb
@@ -164,7 +165,7 @@ private lemma weightedDegreeAtMost.mod_by_monic_of_degree_le {g q : R[X][X]} (hg
     rcases hn'.eq_or_lt with h | h
     · subst h
       rw [hg.coeff_natDegree, mul_one, sub_self]
-    · rw [coeff_eq_zero_of_natDegree_lt (hDegLe13.trans_lt h), coeff_eq_zero_of_natDegree_lt h, mul_zero,
+    · rw [coeff_eq_zero_of_natDegree_lt (hDegLe.trans_lt h), coeff_eq_zero_of_natDegree_lt h, mul_zero,
         sub_zero]
   have hr : q %ₘ g = q - C c * g := by
     have h1 : (q - C c * g) %ₘ g = q - C c * g := (modByMonic_eq_self_iff hg).2 hSubDegreeLt
@@ -176,13 +177,13 @@ private lemma weightedDegreeAtMost.mod_by_monic_of_degree_le {g q : R[X][X]} (hg
     exact hq
   refine hq.sub2 ?_
   have := hq _ hc
-  exact ((weighted_degree_C2 δ c c.natDegree fun _ => le_rfl).mul hgBound3).mono (by linarith)
+  exact ((weighted_degree_C2 δ c c.natDegree fun _ => le_rfl).mul hgBound).mono (by linarith)
 
 private lemma weighted_degree_X_pow_mod_by_monic {g : R[X][X]} (hg : g.Monic) {δ : ℕ}
-    (hgBound3 : weightedDegreeAtMost δ g (δ * g.natDegree)) (b : ℕ) : weightedDegreeAtMost δ ((X : R[X][X]) ^ b %ₘ g) (δ * b) := by
+    (hgBound : weightedDegreeAtMost δ g (δ * g.natDegree)) (b : ℕ) : weightedDegreeAtMost δ ((X : R[X][X]) ^ b %ₘ g) (δ * b) := by
   induction b with
   | zero =>
-    exact weightedDegreeAtMost.mod_by_monic_of_degree_le hg hgBound3 (weighted_degree_X_pow δ 0) (by simp)
+    exact weightedDegreeAtMost.mod_by_monic_of_degree_le hg hgBound (weighted_degree_X_pow δ 0) (by simp)
   | succ b ih =>
     have hdvd : (X : R[X][X]) ^ (b + 1) %ₘ g = (X * (X ^ b %ₘ g)) %ₘ g := by
       refine modByMonic_eq_of_dvd_sub hg ⟨X * (X ^ b /ₘ g), ?_⟩
@@ -195,11 +196,11 @@ private lemma weighted_degree_X_pow_mod_by_monic {g : R[X][X]} (hg : g.Monic) {�
       have := natDegree_mul_le (p := (X : R[X][X])) (q := X ^ b %ₘ g)
       have := natDegree_X_le (R := R[X])
       omega
-    exact weightedDegreeAtMost.mod_by_monic_of_degree_le hg hgBound3
+    exact weightedDegreeAtMost.mod_by_monic_of_degree_le hg hgBound
       (((weighted_degree_X2 δ).mul ih).mono (by push_cast; ring_nf; rfl)) hN
 
 private lemma weightedDegreeAtMost.mod_by_monic {g p : R[X][X]} (hg : g.Monic) {δ : ℕ} {E : ℤ}
-    (hgBound3 : weightedDegreeAtMost δ g (δ * g.natDegree)) (hp : weightedDegreeAtMost δ p E) : weightedDegreeAtMost δ (p %ₘ g) E := by
+    (hgBound : weightedDegreeAtMost δ g (δ * g.natDegree)) (hp : weightedDegreeAtMost δ p E) : weightedDegreeAtMost δ (p %ₘ g) E := by
   have hsum : p %ₘ g = ∑ i ∈ p.support, C (p.coeff i) * ((X : R[X][X]) ^ i %ₘ g) := by
     change modByMonicHom g p = _
     conv_lhs => rw [← p.sum_C_mul_X_pow_eq]
@@ -212,7 +213,7 @@ private lemma weightedDegreeAtMost.mod_by_monic {g p : R[X][X]} (hg : g.Monic) {
   · rw [hc, C_0, zero_mul]
     exact weighted_degree_zero δ E
   have := hp i hc
-  exact ((weighted_degree_C2 δ _ _ fun _ => le_rfl).mul (weighted_degree_X_pow_mod_by_monic hg hgBound3 i)).mono this
+  exact ((weighted_degree_C2 δ _ _ fun _ => le_rfl).mul (weighted_degree_X_pow_mod_by_monic hg hgBound i)).mono this
 
 private lemma weighted_degree_charpoly {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n R[X]) (s : ℕ)
     (w : n → ℤ) (hM : ∀ l k, M l k ≠ 0 → ((M l k).natDegree : ℤ) + w l ≤ s + w k) :
@@ -236,10 +237,10 @@ private lemma weighted_degree_charpoly {n : Type*} [Fintype n] [DecidableEq n] (
   simp [Finset.card_univ, mul_comm]
 
 theorem mul_charpoly_coeff_degree_le (g A : R[X][X]) (hg : g.Monic) (δ m : ℕ)
-    (hCoeffDeg3 : ∀ i, (g.coeff i).natDegree ≤ δ * (g.natDegree - i)) (hA : A.natDegree ≤ m)
+    (hCoeffDeg : ∀ i, (g.coeff i).natDegree ≤ δ * (g.natDegree - i)) (hA : A.natDegree ≤ m)
     (hA' : ∀ i, (A.coeff i).natDegree ≤ m) (j : ℕ) :
     ((mulCharpoly g A hg).coeff j).natDegree ≤ (m + δ * m) * (g.natDegree - j) := by
-  have hgBound3 := weighted_degree_of_coeff_bounds hCoeffDeg3
+  have hgBound := weighted_degree_of_coeff_bounds hCoeffDeg
   have hScaledBound : weightedDegreeAtMost δ A (m + δ * m) := by
     intro i hi
     have h1 : i ≤ m := (le_natDegree_of_ne_zero hi).trans hA
@@ -251,7 +252,7 @@ theorem mul_charpoly_coeff_degree_le (g A : R[X][X]) (hg : g.Monic) (δ m : ℕ)
     (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hg).basis (AdjoinRoot.mk g A)) (m + δ * m)
     (fun l => (δ : ℤ) * (l : ℕ)) fun l k h => by
       rw [left_mul_matrix_adjoin_root_entry] at h ⊢
-      have := weightedDegreeAtMost.mod_by_monic hg hgBound3 (hScaledBound.mul (weighted_degree_X_pow δ k)) l h
+      have := weightedDegreeAtMost.mod_by_monic hg hgBound (hScaledBound.mul (weighted_degree_X_pow δ k)) l h
       push_cast
       linarith
   rw [Fintype.card_fin] at hW

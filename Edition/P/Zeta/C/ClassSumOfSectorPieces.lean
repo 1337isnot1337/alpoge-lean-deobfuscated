@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that summing sector contributions over all pieces assigned to a fixed class
-reproduces the class-level contribution for each automorphism and real parameter.
+Shows that, when 1 ≤ Support2.x, summing R.S k τ u over the pieces k with
+R.pieceBlock k = b reproduces R.extendedProfile2 b τ u for each Galois automorphism τ
+and real parameter u.
 -/
 
 module
@@ -18,9 +19,9 @@ namespace ZetaTheory.CorrelationBound
 open ZeroEstimates ZeroEstimates.Field AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
-variable {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowProfileFamily2 bound5 upperExponent : ℕ}
+variable {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowExponent bound5 upperExponent : ℕ}
 
-theorem bucket_S_sum_eq_add_complement (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily2 bound5 upperExponent) (hx : 1 ≤ Support2.x) (b : Fin Support2.I) (τ : L ≃ₐ[ℚ] L) (u : ℝ) :
+theorem bucket_S_sum_eq_add_complement (R : RefinedSetup Support2 K₀ Q cH windowExponent bound5 upperExponent) (hx : 1 ≤ Support2.x) (b : Fin Support2.I) (τ : L ≃ₐ[ℚ] L) (u : ℝ) :
     ∑ k : {k : R.ComponentIndex2 // R.pieceBlock k = b}, R.S k.1 τ u = R.extendedProfile2 b τ u := by
   classical
   have hx0 : 0 < Support2.x := by linarith

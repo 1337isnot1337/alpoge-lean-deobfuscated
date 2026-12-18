@@ -1,7 +1,16 @@
 /- Reading edition
-Repeats the affine chart construction and shows derivatives of a homogeneous clearing
-polynomial, evaluated on the chart, expand as weight-bounded combinations of derivatives
-of the original polynomial.
+Defines `affineChart`, `negWeightFiltration`, `affineCoeffFiltration`, and `dehomogenize7`. It
+proves degree and filtration bounds for these constructions, that `dehomogenize7` sends a
+nonzero homogeneous polynomial to a nonzero polynomial whose total degree is at most the
+original degree, and, for `0 < n`, that evaluation on `affineChart` preserves `weightAtMost`
+membership and intertwines `wittFrobeniusSubstitution` with `dehomogenize7`. The main result,
+`affine_coeff_weight_bound`, assumes the evaluation identity `hEval` relating `Qs` to `Q` and
+the bound `Finsupp.weight (perturbationWeight p) I < N`. It proves that `ev K _ (affineChart p K
+s n) (D p K I Qs)` is a finite sum of terms `c J * D p K J Q`, where `c J ≠ 0` implies
+`Finsupp.weight (perturbationWeight p) J ≤ Finsupp.weight (perturbationWeight p) I` and `c J`
+lies in the weight filtration at level `Finsupp.weight (perturbationWeight p) J`. No homogeneous
+clearing polynomial occurs, and no homogeneity of `Qs` or `Q` is assumed. Warning: `hZNonneg3`
+binds a degree bound and later a coefficient equality, neither a nonnegativity statement.
 -/
 
 import P.Vojta.W.WittHenselLiftAndHomogeneousClearing
@@ -213,7 +222,7 @@ theorem totalDegree_dehomogenize_le {f : MvPolynomial (Option (Fin s)) K} {δ : 
 
 theorem affine_coeff_weight_bound {k N : ℕ} (hN : 0 < N) {Q : WittCoordinatePolynomial K n (Fin s)}
     {Qs : WittCoordinatePolynomial K n (Option (Fin s))}
-    (hEval95 : ∀ (S : Type) [CommRing S] [Algebra K S] (x : WittVector p S) (y : CoordinateFamily p (Fin s) S),
+    (hEval : ∀ (S : Type) [CommRing S] [Algebra K S] (x : WittVector p S) (y : CoordinateFamily p (Fin s) S),
       ev K _ (fun o : Option (Fin s) => o.elim 1 y * x) Qs =
           (x.coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev K _ y Q)
     (I : WittMultiIndex fun _ : Option (Fin s) => n) (hI : Finsupp.weight (perturbationWeight p) I < N) :
@@ -334,7 +343,7 @@ theorem affine_coeff_weight_bound {k N : ℕ} (hN : 0 < N) {Q : WittCoordinatePo
     rw [hz, ev_map_C, ev_witt_variables]
   refine ⟨(wittAdditionPullback p _ K Q).support,
     fun J => ((x.coeff 0 ^ p ^ (n - 1)) ^ (n * k) * ev K _ (y - z) (monomial J 1)).coeff I, ?_, ?_⟩
-  · rw [h1, h2, hPtEq, hEval95, h4, Finset.mul_sum, coeff_sum]
+  · rw [h1, h2, hPtEq, hEval, h4, Finset.mul_sum, coeff_sum]
     refine Finset.sum_congr rfl fun J _ => ?_
     rw [mul_left_comm, coeff_C_mul, mul_comm]
   · intro J hc

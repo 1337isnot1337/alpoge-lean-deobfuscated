@@ -1,6 +1,8 @@
 /- Reading edition
 Constructs monic equation data for finitely many stages by clearing denominators and
 verifies the resulting evaluation formulas for tower coordinates and auxiliary factors.
+The name `embedInterval` does not match its definition. It constructs a
+`MonicEquationData` record. No interval or embedding map appears in its type.
 -/
 
 import P.ExplicitBounds.B.BoundedPeriodStagesAndWittReduction
@@ -18,17 +20,17 @@ namespace ModelBounds
 def extendVariables : MvPolynomial (γ ⊕ Fin s) ℤ →+* MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ :=
   (MvPolynomial.rename (Sum.map id Sum.inl)).toRingHom
 
-def sideVariable2 (j : Bool) : MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ :=
+def sideVariable (j : Bool) : MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ :=
   MvPolynomial.X (.inr (.inr j))
 
 def commonDenominator (dl : MvPolynomial (γ ⊕ Fin s) ℤ) (a b : ℕ) :
     MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ :=
-  extendVariables dl ^ a * (sideVariable2 false * sideVariable2 true) ^ (b + 1)
+  extendVariables dl ^ a * (sideVariable false * sideVariable true) ^ (b + 1)
 
 def clearDenominators5 (dl : MvPolynomial (γ ⊕ Fin s) ℤ) (a b k : ℕ) (j : Bool) (z : ℤ)
     (P : Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ)) :
     Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ) :=
-  .C (extendVariables dl ^ (a - k) * sideVariable2 (!j) ^ (b + 1) * sideVariable2 j ^ ((b : ℤ) + 1 + z).toNat) * P
+  .C (extendVariables dl ^ (a - k) * sideVariable (!j) ^ (b + 1) * sideVariable j ^ ((b : ℤ) + 1 + z).toNat) * P
 
 def liftedElement (𝓜 : Construction6.FrameSpecialization γ s Φ B) (g : Φ) :
     Polynomial (MvPolynomial (γ ⊕ (Fin s ⊕ Bool)) ℤ) :=
@@ -80,10 +82,10 @@ private theorem eval_extend_base_polynomial (q : MvPolynomial (γ ⊕ Fin s) ℤ
     evalParamsAndVars c x (extendVariables q) = evalParamsAndVars c (x ∘ Sum.inl) q := by
   simp [evalParamsAndVars, extendVariables, MvPolynomial.eval₂_rename, Sum.elim_comp_map]
 
-private theorem eval_side_variable (j : Bool) : evalParamsAndVars c x (sideVariable2 j) = x (.inr j) := by
-  simp [evalParamsAndVars, sideVariable2]
+private theorem eval_side_variable (j : Bool) : evalParamsAndVars c x (sideVariable j) = x (.inr j) := by
+  simp [evalParamsAndVars, sideVariable]
 
-theorem eval_common_denominator2 (dl : MvPolynomial (γ ⊕ Fin s) ℤ) (a b : ℕ) :
+theorem eval_common_denominator (dl : MvPolynomial (γ ⊕ Fin s) ℤ) (a b : ℕ) :
     evalParamsAndVars c x (commonDenominator dl a b) =
       evalParamsAndVars c (x ∘ Sum.inl) dl ^ a * (x (.inr false) * x (.inr true)) ^ (b + 1) := by
   simp [commonDenominator, eval_extend_base_polynomial, eval_side_variable]
@@ -115,7 +117,7 @@ private theorem eval_coordinate_numerator (u : Bool → Sˣ) (hx : ∀ j, x (.in
     rw [← Units.val_pow_eq_pow_val, ← Units.val_pow_eq_pow_val, ← Units.val_mul, ← zpow_natCast,
       ← zpow_natCast, ← zpow_add, Int.toNat_of_nonneg (by omega)]
     push_cast; ring_nf
-  rw [clearDenominators5, eval_at_root_mul2, hP, evalAtRoot, Polynomial.eval₂_C, eval_common_denominator2]
+  rw [clearDenominators5, eval_at_root_mul2, hP, evalAtRoot, Polynomial.eval₂_C, eval_common_denominator]
   simp only [map_mul, map_pow, eval_extend_base_polynomial, eval_side_variable, hx,
     Nat.add_sub_cancel_left, hu]
   cases j <;> simp only [Bool.not_false, Bool.not_true] <;> ring
@@ -181,7 +183,7 @@ theorem exists_stage_monic_equation_data (γ Φ B : Type) (s : ℕ) (𝓜 : Cons
   refine ⟨embedInterval 𝓜 κ l D, fun I hI S _ c x Θ hc hD hW => ?_, ?_, ?_⟩
   · have hd : evalParamsAndVars c (x ∘ Sum.inl) 𝓜.dl ≠ 0 := fun h => hD <| by
       change evalParamsAndVars c x (commonDenominator _ _ _) = 0
-      rw [eval_common_denominator2, h, zero_pow (by omega), zero_mul]
+      rw [eval_common_denominator, h, zero_pow (by omega), zero_mul]
     have hW' : evalAtRoot c (x ∘ Sum.inl) Θ 𝓜.W = 0 := by rwa [← eval_map_extend_variables]
     have h := (hI S c (x ∘ Sum.inl) Θ
       (fun f => (evalParamsAndVars c (x ∘ Sum.inl) 𝓜.dl)⁻¹ *
@@ -195,7 +197,7 @@ theorem exists_stage_monic_equation_data (γ Φ B : Type) (s : ℕ) (𝓜 : Cons
     have hDenUnit : IsUnit (evalParamsAndVars c' x (embedInterval 𝓜 κ l D).D) :=
       WittVector.isUnit_of_coeff_zero_ne_zero _ hD0
     have hDenUnit2 : IsUnit (evalParamsAndVars c' x (commonDenominator _ _ _)) := hDenUnit
-    rw [eval_common_denominator2, IsUnit.mul_iff, isUnit_pow_iff (by omega), isUnit_pow_iff (by omega),
+    rw [eval_common_denominator, IsUnit.mul_iff, isUnit_pow_iff (by omega), isUnit_pow_iff (by omega),
       IsUnit.mul_iff] at hDenUnit2
     obtain ⟨⟨U, hU⟩, hx0, hx1⟩ := hDenUnit2
     have hxu : ∀ j, IsUnit (x (.inr j)) := fun j => by cases j <;> assumption
@@ -217,7 +219,7 @@ theorem exists_stage_monic_equation_data (γ Φ B : Type) (s : ℕ) (𝓜 : Cons
         evalAtRoot c (x ∘ Sum.inl) ϑ (𝓜.el f) := hWitness
     have hD : evalParamsAndVars c x (embedInterval 𝓜 κ l D).D ≠ 0 := by
       change evalParamsAndVars c x (commonDenominator _ _ _) ≠ 0
-      rw [eval_common_denominator2, hx, hx]
+      rw [eval_common_denominator, hx, hx]
       exact mul_ne_zero (pow_ne_zero _ hdl) <|
         pow_ne_zero _ (mul_ne_zero (u _).ne_zero (u _).ne_zero)
     refine ⟨hD, ?_, fun f i => ?_, fun f => ?_⟩

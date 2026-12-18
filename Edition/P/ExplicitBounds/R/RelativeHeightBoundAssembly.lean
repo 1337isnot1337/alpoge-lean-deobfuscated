@@ -1,6 +1,8 @@
 /- Reading edition
-Derives a relative height conclusion from three supplied ingredients, a generic bound, a
-relation statement and a model statement, assembled into a single implication.
+Assembles three supplied ingredients, an independent lift, a bounded relation statement
+and a specialization model statement, into the point model conclusion. Warning: the
+shared name `mul_one_sub_pow_le_of_le` states a bound with no subtraction or power in
+the form used here.
 -/
 
 import P.ExplicitBounds.S.SpecializationAndRelativeHeightEstimates
@@ -14,16 +16,16 @@ open ArithmeticCore ArithmeticCore.V MvPolynomial NumberField _root_.StatementDa
   ProjectiveEstimates.WittBounds ProjectiveEstimates.WittBounds.GrowthMonotone
 open Fintype (card)
 
-theorem relative_height_bounds_assembly (hLift15 : WittBounds.RegularSystemIndependentLift) (relation :
+theorem relative_height_bounds_assembly (hLift : WittBounds.RegularSystemIndependentLift) (relation :
     WittBounds.BoundedRelationOfPolynomialRoot)
     (model : WittBounds.SpecializationBoundReduction) :
     PointModelFromMonicGenerator := by
   intro hlift hAux hcover a G G' hStep hquot hRegular hgen hinv g s F γ ι Ψ _ _ _ _ _ c e ρ num den x
       hs hι hrho hρ
     het hx0 hnd
-  obtain ⟨hGrowth3, hIterateLe⟩ := hStep
-  obtain ⟨K, _, _, x', z, hloc, hF, hx, hRegular2, hind⟩ := hLift15 hlift F γ ι s c e ρ x het
-  have hRegularAux := WittBounds.GrowthMonotone.is_regular_system_at_of_algebra_map _ c ρ x' hRegular2
+  obtain ⟨hGrowth, hIterateLe⟩ := hStep
+  obtain ⟨K, _, _, x', z, hloc, hF, hx, hRegularLift, hind⟩ := hLift hlift F γ ι s c e ρ x het
+  have hRegularAux := WittBounds.GrowthMonotone.is_regular_system_at_of_algebra_map _ c ρ x' hRegularLift
   obtain ⟨γ', _, c', j, θ, W, B, A, hEBound, hθ, hW, hB, hA, hMon, hRest⟩ :=
     hgen g s F K γ ι c e ρ x' hι (by omega) hρ hRegularAux hind
   dsimp only at hRest
@@ -50,9 +52,9 @@ theorem relative_height_bounds_assembly (hLift15 : WittBounds.RegularSystemIndep
   have hLiftNeZero : ∀ l, x' l ≠ 0 :=
       fun l h0 => hx0 l (by rw [← (hx l).2, h0, WittBounds.GrowthMonotone.val_zero2])
   set g₁ := G g + a + g with hg₁
-  have hGrowthAtG := WittBounds.GrowthMonotone.le_growth_function hGrowth3 g
+  have hGrowthAtG := WittBounds.GrowthMonotone.le_growth_function hGrowth g
   have hGOneLeIterateTwo : g₁ ≤ G^[2] g := by
-    have h := WittBounds.GrowthMonotone.parameter_add_input_add_two_cube_le_growth hGrowth3 (G g)
+    have h := WittBounds.GrowthMonotone.parameter_add_input_add_two_cube_le_growth hGrowth (G g)
     have h2 : 2 ≤ a + G g + 2 := by omega
     have h3 : 2 * (a + G g + 2) ≤ (a + G g + 2) ^ 3 := by
       rw [pow_succ, pow_two]
@@ -63,7 +65,7 @@ theorem relative_height_bounds_assembly (hLift15 : WittBounds.RegularSystemIndep
     have := hEBound.2.1
     omega
   obtain ⟨Φ, _, 𝓜, modelMap, co, sym, hModelUniv, -, hPoint, hModelSpec, huniv⟩ :=
-      model hAux hcover a G hGrowth3 hinv g₁ s F K γ' ι Ψ
+      model hAux hcover a G hGrowth hinv g₁ s F K γ' ι Ψ
     c' e x' θ W B A (fun f => rename (Sum.map j id) (num f))
         (fun f => rename (Sum.map j id) (den f)) hs hcard
     (DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5
@@ -80,11 +82,11 @@ theorem relative_height_bounds_assembly (hLift15 : WittBounds.RegularSystemIndep
   set N := G^[4] g₁ with hN
   have hNLeIterateSix : N ≤ G^[6] g := by
     rw [hN, show G^[6] g = G^[4] (G^[2] g) from (Function.iterate_add_apply G 4 2 g)]
-    exact WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth3 le_rfl hGOneLeIterateTwo
+    exact WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth le_rfl hGOneLeIterateTwo
   have hIteratesLeGPrime : ∀ i ≤ 9, G^[i] g ≤ G' g := fun i hi =>
-      (WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth3 hi le_rfl).trans (hIterateLe g)
+      (WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth hi le_rfl).trans (hIterateLe g)
   have hGLeN : G g ≤ N := by
-    have h := WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth3 (i := 1) (j := 4)
+    have h := WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth (i := 1) (j := 4)
         (by norm_num) (show g ≤ g₁ by omega)
     rw [Function.iterate_one] at h
     exact h
@@ -110,32 +112,32 @@ theorem relative_height_bounds_assembly (hLift15 : WittBounds.RegularSystemIndep
       exact hDlEvalZero
     have hrel := relation N s F γ' c' 𝓜.dl (x ∘ e) hModelUniv.2.2.2.1 hsub hAevalSubstZero
     have hM : (N + 1) * (1 + G g * G g) ≤ G' g :=
-      (WittBounds.GrowthMonotone.mul_one_add_sq_le_growth hGrowth3 (by omega) (hGLeN.trans hNLeIterateSix)).trans hIterateSevenLeGPrime
+      (WittBounds.GrowthMonotone.mul_one_add_sq_le_growth hGrowth (by omega) (hGLeN.trans hNLeIterateSix)).trans hIterateSevenLeGPrime
     refine WittBounds.GrowthMonotone.bounded_relation_mono2 hrel (hNLeIterateSix.trans (hIteratesLeGPrime 6 (by omega))) ?_
     have := WittBounds.GrowthMonotone.mul_one_sub_pow_le_of_le (Y := 0) hS le_rfl hC hM
     simpa using this
   have hGLeGPrime : G g ≤ G' g := by
     have h := hIteratesLeGPrime 1 (by omega)
     rwa [Function.iterate_one] at h
-  by_cases hRelation17 : ∃ h : MvPolynomial (γ ⊕ ι) ℤ, Bounded2 g h ∧ evalParamsAndVars c x h = 0 ∧
+  by_cases hRelationExists : ∃ h : MvPolynomial (γ ⊕ ι) ℤ, Bounded2 g h ∧ evalParamsAndVars c x h = 0 ∧
       evalParamsAndVars (algebraMap F K ∘ c) x' h ≠ 0
   · left
-    obtain ⟨h, hh, hEvalZero22, hh'⟩ := hRelation17
+    obtain ⟨h, hh, hEvalZero, hh'⟩ := hRelationExists
     have : CharZero K := charZero_of_injective_algebraMap (algebraMap F K).injective
     obtain ⟨P, hP, hP0, hPRegular⟩ := hRegular g F K γ ι c (Finset.univ.map e) ρ h x'
         (by omega) hρ hh hRegularAux
     rw [WittBounds.GrowthMonotone.aeval_subst_eq_eval_pair_algebra_map c x' h] at hPRegular
     have hrel := WittBounds.GrowthMonotone.bounded_relation_of_specialized_zero relation z hF e c P hP hP0 x' x hx
         (hspec h).1 hh'
-      (by rw [(hspec h).2, hEvalZero22]) hPRegular
+      (by rw [(hspec h).2, hEvalZero]) hPRegular
     have h2 : G g + 1 ≤ G' g := le_trans
-        (show G g + 1 ≤ G (G g) by have := WittBounds.GrowthMonotone.le_growth_function hGrowth3 (G g); omega)
+        (show G g + 1 ≤ G (G g) by have := WittBounds.GrowthMonotone.le_growth_function hGrowth (G g); omega)
       (hIteratesLeGPrime 2 (by omega))
     refine WittBounds.GrowthMonotone.bounded_relation_mono2 hrel hGLeGPrime (mul_le_mul_of_nonneg_right
         (by exact_mod_cast h2)
         (by positivity))
   · right
-    push Not at hRelation17
+    push Not at hRelationExists
     obtain ⟨hEvalCompMem, hEvalCompVal⟩ := WittBounds.GrowthMonotone.eval_pair_mem_and_val z hF c' (x' ∘ e)
         (fun i => hxA _) 𝓜.dl
     rw [hValCompEq] at hEvalCompVal
@@ -185,31 +187,31 @@ theorem relative_height_bounds_assembly (hLift15 : WittBounds.RegularSystemIndep
       rw [Fintype.sum_sum_type] at hQuotientBound
       simp only [Sum.elim_inl, Sum.elim_inr] at hQuotientBound
       have hsq : (N + 1) ^ 2 ≤ G N := by
-        refine le_trans ?_ (WittBounds.GrowthMonotone.parameter_add_input_add_two_cube_le_growth hGrowth3 N)
+        refine le_trans ?_ (WittBounds.GrowthMonotone.parameter_add_input_add_two_cube_le_growth hGrowth N)
         calc (N + 1) ^ 2 ≤ (a + N + 2) ^ 2 := Nat.pow_le_pow_left (by omega) 2
           _ ≤ (a + N + 2) ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
       have hY : G ((N + 1) ^ 2) ≤ G^[8] g := by
-        have h := WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth3 (i := 2) (j := 2) le_rfl hNLeIterateSix
+        have h := WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth (i := 2) (j := 2) le_rfl hNLeIterateSix
         rw [← Function.iterate_add_apply] at h
-        exact le_trans (hGrowth3.1 hsq) h
+        exact le_trans (hGrowth.1 hsq) h
       have hGLeIterateEight : G g ≤ G^[8] g := by
-        have h := WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth3 (i := 1) (j := 8)
+        have h := WittBounds.GrowthMonotone.iterate_le_iterate_of_le4 hGrowth (i := 1) (j := 8)
             (by norm_num) (le_refl g)
         rwa [Function.iterate_one] at h
       have hIterateNineLeGPrime : G (G^[8] g) ≤ G' g := by
         rw [← Function.iterate_succ_apply' G 8 g]
         exact hIterateLe g
       have hM : G ((N + 1) ^ 2) * (1 + G g * G g) ≤ G' g :=
-        (WittBounds.GrowthMonotone.mul_one_add_sq_le_growth hGrowth3 (by omega) hGLeIterateEight).trans hIterateNineLeGPrime
+        (WittBounds.GrowthMonotone.mul_one_add_sq_le_growth hGrowth (by omega) hGLeIterateEight).trans hIterateNineLeGPrime
       have hX : 0 ≤ ∑ l, ht (x l) := Finset.sum_nonneg
           fun l _ => WittBounds.GrowthMonotone.height_nonneg3 _
       rw [← add_assoc] at hQuotientBound
       exact hQuotientBound.trans (WittBounds.GrowthMonotone.mul_one_sub_pow_le_of_le hS hX hC hM)
     · intro S _ c'' T Θ v' hVPrime hVPrimeCondition
       obtain ⟨h1, h2, h3⟩ := huniv S c'' T Θ v' hVPrime hVPrimeCondition
-      refine ⟨h1, fun f => ?_, fun h hh hEvalZero22 => ?_⟩
+      refine ⟨h1, fun f => ?_, fun h hh hEvalZero => ?_⟩
       · simpa only [WittBounds.GrowthMonotone.eval_pair_rename_left] using h2 f
-      · have h4 := h3 (rename (Sum.map j id) h) (by rw [hEvalRenameEq]; exact hRelation17 h hh hEvalZero22)
+      · have h4 := h3 (rename (Sum.map j id) h) (by rw [hEvalRenameEq]; exact hRelationExists h hh hEvalZero)
         rwa [WittBounds.GrowthMonotone.eval_pair_rename_left] at h4
 
 end ArithBounds.ProjectiveEstimates.OrderedLevels

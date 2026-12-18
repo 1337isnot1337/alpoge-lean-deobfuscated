@@ -1,10 +1,10 @@
 /- Reading edition
-P.M47490 · Why does (s - 1) * dedekindZeta M s form an entire Artin model for Gal(L/K) ⧸ Gal(L/M)?
+P.M47490 · Why does (s - 1) * dedekindZeta M s form an entire Artin model for cosets of M.fixingSubgroup in L ≃ₐ[K] L?
 
 In project-zeros, the main theorem dedekindZeta_entire_model (w262361, source lines 221–270, in
 namespace ZetaTheory.ArtinHolomorphy3, w920300.w842245) takes a Galois extension of number fields
 K, L : Type, an intermediate field M : IntermediateField K L, and a function Z : ℂ → ℂ with
-hDataZ : Differentiable ℂ Z (w512847) and hZEq11 : ∀ s : ℂ, 1 < s.re →
+hDataZ : Differentiable ℂ Z (w512847) and hZEq : ∀ s : ℂ, 1 < s.re →
 Z s = (s - 1) * dedekindZeta M s (w146146). With ρ_M = Representation.ofMulAction ℂ (L ≃ₐ[K] L)
 ((L ≃ₐ[K] L) ⧸ M.fixingSubgroup), it proves
   isEntireArtinModel (representationTrace ρ_M) (Module.finrank ℂ ρ_M.invariants) Z
@@ -52,7 +52,7 @@ Proof of dedekindZeta_entire_model (source lines 226–270):
    and injectivity of algebraMap L N). Combining trace_coset_rep_eq_induced with
    induced_trivial_transitivity and fixingRestrict_surjective gives inducedRestrictedCharacter
    (w701386) N ρ_M = inducedFunction2 (fixingSubgroup3 M N) 1 (hchar, lines 257–265).
-4. Rewrite Z s by hZEq11, apply logL_inflation_compat (w669657, from P.M05175) and hchar
+4. Rewrite Z s by hZEq, apply logL_inflation_compat (w669657, from P.M05175) and hchar
    (line 266), then apply LocalFactors.series_induction_eq (w677200, from P.M62316) and
    LocalFactors.exp_artinLogSeries_trivial_eq_dedekindZeta (w298242, from P.M29016) (lines
    268–270).
@@ -63,7 +63,6 @@ representation (trace 1, invariant dim 1). For M = ⊤ (M = L) with [L : K] = 2,
 element, matching inducedFunction2 ⊥ 1; invariant dim 1). In trace_permutation_eq_fixed_points,
 X = Empty gives trace 0; G ⧸ H is always nonempty so its invariant dimension is 1, never 0.
 
-Imported directly only by P.M94670 (outside all 56 entry trees).
 -/
 
 module
@@ -287,7 +286,7 @@ open NumberField IsDedekindDomain
 variable {K L : Type} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
 
 theorem dedekindZeta_entire_model [IsGalois K L] (M : IntermediateField K L) (Z : ℂ → ℂ)
-    (hDataZ : Differentiable ℂ Z) (hZEq11 : ∀ s : ℂ, 1 < s.re → Z s = (s - 1) * dedekindZeta M s) :
+    (hDataZ : Differentiable ℂ Z) (hZEq : ∀ s : ℂ, 1 < s.re → Z s = (s - 1) * dedekindZeta M s) :
     isEntireArtinModel (representationTrace (Representation.ofMulAction ℂ (L ≃ₐ[K] L) ((L ≃ₐ[K] L) ⧸ M.fixingSubgroup)))
       (Module.finrank ℂ (Representation.ofMulAction ℂ (L ≃ₐ[K] L)
         ((L ≃ₐ[K] L) ⧸ M.fixingSubgroup)).invariants) Z := by
@@ -331,7 +330,7 @@ theorem dedekindZeta_entire_model [IsGalois K L] (M : IntermediateField K L) (Z 
     congr 1
     funext a
     exact InducedPermutationCharacters.trace_coset_rep_eq_induced _ _
-  rw [hZEq11 s hs, logL_inflation_compat (M := N) _ hs, hchar, pow_one, mul_comm (s - 1)]
+  rw [hZEq s hs, logL_inflation_compat (M := N) _ hs, hchar, pow_one, mul_comm (s - 1)]
   congr 1
   rw [← LocalFactors.exp_artinLogSeries_trivial_eq_dedekindZeta (K := M) (L := N) hs,
     ← LocalFactors.series_induction_eq (M := N) (K := M) (fun _ => (1 : ℂ)) hs]

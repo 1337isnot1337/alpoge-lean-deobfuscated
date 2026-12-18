@@ -1,6 +1,8 @@
 /- Reading edition
-Constructs a multiplicative filtration on Witt vectors in characteristic p using sloped
-coefficient bounds and proves sharper filtration estimates for addition carries.
+Defines sloped coefficient bounds constraining Witt vector coefficients up to a fixed
+level by filtration levels that grow with the coefficient index. In characteristic p,
+for a monotone filtration, these bounds form a multiplicative filtration. The addition-
+carry difference for finite sums lies in a shifted level.
 -/
 
 import Q.AdditionalResults.S.ShiftedTeichmullerExpansions

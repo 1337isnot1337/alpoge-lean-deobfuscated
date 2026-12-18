@@ -36,6 +36,9 @@ such as `ι = ℕ`, `piInvariantHomEquiv` still holds, whereas `Module.finrank_p
 Imported only by P.M09766 (AdditiveInvariantsAreHomDimensions), which applies
 `finrank_hom_pi_invariants` twice to the nested product `∀ j : Fin k, Fin (a j) → E j` (including
 `Fin 0` blocks whenever `a j = 0`).
+
+Warning: the namespace `ArtinHolomorphy3` states no Artin holomorphy result in this
+file. The contents are the product representation invariants above.
 -/
 
 module

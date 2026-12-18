@@ -1,6 +1,8 @@
 /- Reading edition
 Bounds the logarithmic ratio of diagonal product estimates by two matrix section defects
 and an explicit correction depending on dimension and absolute value.
+Warning: `reductionDefect` proves that logarithmic ratio bound. It constructs no
+reduction and no defect object.
 -/
 
 import P.Heights.P.ProjectiveClosureAndHeightDescent

@@ -1,7 +1,24 @@
 /- Reading edition
-Proves the eigenvalue identity for weighted permutation orbit sums and bounds their
-normalized valuation below by 1/e under inertia, integrality, and nonvanishing
-assumptions.
+Proves the eigenvalue identity and the normalized-order lower bound for weighted
+permutation orbit sums, and packages both as `base_frobenius_eigen`.
+In `basic_orbit_sum_eigenidentity`, `ζ` is a primitive `d.factorial`-th root of
+unity and `γ` fixes `ζ` and permutes the coordinates `x` by `π`. For the orbit
+sum `B` built from `Construction6.basicIndex π u i k`, the identity is
+`ζ ^ (k : ℕ) * γ B = B`.
+Auxiliary lemmas bound the valuation of a root of unity by `1`, compute the
+valuation of a natural-number cast and of `1 - ξ` when the prime below the place
+does not divide the relevant exponent, extend fixed points to `zpowers`, and show
+that `Construction6.negLogValuation` is positive at a nonzero element of
+valuation below `1`.
+In `basic_orbit_sum_order_lower_bound`, `L` is Galois over `ℚ`, an
+`ExponentStages.invariantValuationIntegral` hypothesis holds, the place `w` lies
+above a prime `q` with `d < q`, and `γ` generates the local subgroup at `w`. If
+also `k ≠ 0`, `0 < e`, `γ ^ e` fixes the orbit coordinates, every transformed
+orbit coordinate has valuation at most `1`, and `B ≠ 0`, then
+`1 / (e : ℝ) ≤ Construction6.normalizedOrder w q B`.
+Warning: `hValLtOne5` first binds a valuation bound `w.valuation L (1 - ξ ^ j) < 1`,
+but later binds the eigenidentity iteration `(ζ ^ (k : ℕ)) ^ n * (γ ^ n) B = B`,
+which is not a valuation statement.
 -/
 
 import P.ExplicitBounds.G.GaloisLocalGlobalStatements
@@ -124,7 +141,7 @@ theorem order_pos_of_valuation_lt_one3 (w : Construction6.FinitePlace3 L) {y : L
   rw [← he, ← WithZero.exp_zero, WithZero.exp_lt_exp] at h
   omega
 
-theorem basic_orbit_sum_order_lower_bound (hGalois4 : ExponentStages.invariantValuationIntegral) [IsGalois ℚ L] {d : ℕ} (ζ :
+theorem basic_orbit_sum_order_lower_bound (hInvariantValuationIntegral : ExponentStages.invariantValuationIntegral) [IsGalois ℚ L] {d : ℕ} (ζ :
     L) (x : Fin d → L)
     (w : Construction6.FinitePlace3 L)
     (q : ℕ) (γ : L ≃ₐ[ℚ] L) (π : Equiv.Perm (Fin d)) (u : Fin 3) (i : Fin d)
@@ -134,7 +151,7 @@ theorem basic_orbit_sum_order_lower_bound (hGalois4 : ExponentStages.invariantVa
         (hdLtQ : d < q)
     (hgen : Construction6.GeneratesLocalSubgroup w γ) (hk : (k : ℕ) ≠ 0) (he : 0 < e)
     (hfix : ∀ j : ℕ, (γ ^ e) (x ((π ^ j) i)) = x ((π ^ j) i))
-    (hValLe8 : ∀ j : ℕ, w.valuation L (Construction6.coordinateTransform2 u (x ((π ^ j) i))) ≤ 1)
+    (hValLe : ∀ j : ℕ, w.valuation L (Construction6.coordinateTransform2 u (x ((π ^ j) i))) ≤ 1)
     (hB0 : (Construction6.basicIndex π u i k).base_proof ζ x ≠ 0) :
     1 / (e : ℝ) ≤ Construction6.normalizedOrder w q ((Construction6.basicIndex π u i k).base_proof ζ x) := by
   set B := (Construction6.basicIndex π u i k).base_proof ζ x with hB
@@ -146,7 +163,7 @@ theorem basic_orbit_sum_order_lower_bound (hGalois4 : ExponentStages.invariantVa
     rw [hB, basic_index_base_eq_sum]
     refine Valuation.map_sum_le _ fun j _ => ?_
     rw [map_mul, map_pow]
-    exact mul_le_one' (pow_le_one' hζ1 _) (hValLe8 j)
+    exact mul_le_one' (pow_le_one' hζ1 _) (hValLe j)
   have hξ : ζ ^ (k : ℕ) ≠ 1 := fun h =>
     hk (Nat.eq_zero_of_dvd_of_lt ((hζ.pow_eq_one_iff_dvd _).1 h) k.isLt)
   have hPowOne3 : (ζ ^ (k : ℕ)) ^ d.factorial = 1 := by
@@ -185,7 +202,7 @@ theorem basic_orbit_sum_order_lower_bound (hGalois4 : ExponentStages.invariantVa
   have hFixBPow : γ (B ^ e) = B ^ e := by
     calc γ (B ^ e) = (ζ ^ (k : ℕ)) ^ e * (γ B) ^ e := by rw [hce, one_mul, map_pow]
       _ = B ^ e := by rw [← mul_pow, hE]
-  obtain ⟨n, hn⟩ := hGalois4 L w q (B ^ e) hw fun h hh => fixed_by_zpowers_of_fixed hFixBPow (hgen.2 h hh)
+  obtain ⟨n, hn⟩ := hInvariantValuationIntegral L w q (B ^ e) hw fun h hh => fixed_by_zpowers_of_fixed hFixBPow (hgen.2 h hh)
   have hValBPow : Construction6.normalizedOrder w q (B ^ e) = e * Construction6.normalizedOrder w q B := by
     unfold Construction6.normalizedOrder Construction6.negLogValuation
     simp only [map_pow, WithZero.log_pow, nsmul_eq_mul, Int.cast_neg, Int.cast_mul,
@@ -209,8 +226,8 @@ end OrbitSumEigenvalues
 open OrbitSumEigenvalues
 
 theorem base_frobenius_eigen : Construction6.BaseFrobeniusEigen := by
-  intro hGalois4 L _ _ _ d ζ x w q γ π u i k e hζ hγ
-  exact ⟨basic_orbit_sum_eigenidentity ζ x γ π u i k hζ hγ, fun hw hdLtQ hgen hk he hfix hValLe8 hB0 =>
-    basic_orbit_sum_order_lower_bound hGalois4 ζ x w q γ π u i k e hζ hγ hw hdLtQ hgen hk he hfix hValLe8 hB0⟩
+  intro hInvariantValuationIntegral L _ _ _ d ζ x w q γ π u i k e hζ hγ
+  exact ⟨basic_orbit_sum_eigenidentity ζ x γ π u i k hζ hγ, fun hw hdLtQ hgen hk he hfix hValLe hB0 =>
+    basic_orbit_sum_order_lower_bound hInvariantValuationIntegral ζ x w q γ π u i k e hζ hγ hw hdLtQ hgen hk he hfix hValLe hB0⟩
 
 end ArithBounds.ProjectiveEstimates.IdealPrimes

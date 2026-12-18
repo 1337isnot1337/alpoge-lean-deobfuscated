@@ -1,6 +1,8 @@
 /- Reading edition
-For IsBoundedFiniteIntegerStep y, y', height_add_le caps primes with localBoxDefect >
-S.η at degreeErrorBudget, bounding reduction ⊞₂ error, dist loss, and pairing2 increase.
+Outside the primes where the local map value exceeds the threshold, bounds the box sum
+distance, the distance loss, and the pairing increase by the step error. The exceptional
+primes fit the degree error budget. Warning: `hy2Step` names the second component of the
+bounded step data for the second point. It is not a less-or-equal proof.
 -/
 
 import P.ExplicitBounds.P.PrimeBlockTowerApproximation

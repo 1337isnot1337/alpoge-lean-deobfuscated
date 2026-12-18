@@ -1,6 +1,13 @@
 /- Reading edition
-Uses two-step stability and small Gram pairings to bound the change in a Busemann
-increment when a scaled test filtration is added to a ray direction.
+Bounds the change in `S.busemannDifference Λ z` when the ray
+point for `A • w` is replaced by the ray point for `A • (u ⊞₂ w)`. The bound is
+`2 * (r' + 1) * √(e + 2 * κ) + κ + r' * √(2 * (e + κ))`. The hypotheses include
+the bounded tensor sublattice data, the bounded test family and admissible step
+conditions, zero first moments, membership of `A • u` in `Y`, membership of `z`
+and `A • w` in the admissible extension, `e + 2 * κ ≤ 1`, and `0 ≤ κ`.
+Names left unchanged: `BoundedTensorSublattice.drop` drops no tensor or
+sublattice in its statement, `hAAux2` binds `A • u ∈ Y`, and `hUpper4` binds
+membership of `A • w` in the admissible extension, with no upper bound.
 -/
 
 module
@@ -24,7 +31,7 @@ variable (S : BusemannSystem 𝔏 X) {IsAdmissibleExtension : Set (Filtration2 �
   {e ε κ r r' : ℝ} {Λ : X}
 
 theorem BoundedTensorSublattice.drop (hΛ : Λ ∈ S.baseSubmodule) (hst : S.BoundedTensorSublattice IsAdmissibleExtension Y P e ε Λ) (hL : IsBoundedTestFamily Y P r)
-    (hRadiusCondition : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {u z w : Filtration2 𝔏} (hAAux2 : A • u ∈ Y) (hu : HasZeroFirstMoment u)
+    (hAdmissibleSteps : AdmissibleSteps Y r' κ IsAdmissibleExtension) {A : ℝ≥0} {u z w : Filtration2 𝔏} (hAAux2 : A • u ∈ Y) (hu : HasZeroFirstMoment u)
     (hz : z ∈ IsAdmissibleExtension) (hw : HasZeroFirstMoment w) (hUpper4 : A • w ∈ IsAdmissibleExtension) (he : e + 2 * κ ≤ 1) (hκ : 0 ≤ κ) :
     |S.busemannDifference Λ z (S.R Λ (A • (u ⊞₂ w))) - S.busemannDifference Λ z (S.R Λ (A • w))| ≤
       2 * (r' + 1) * √(e + 2 * κ) + κ + r' * √(2 * (e + κ)) := by
@@ -37,8 +44,8 @@ theorem BoundedTensorSublattice.drop (hΛ : Λ ∈ S.baseSubmodule) (hst : S.Bou
     exact le_antisymm (by linarith) (by linarith)
   obtain ⟨hScaling, -⟩ := hL
   obtain ⟨hScaledProperty, -⟩ := hScaling _ hAAux2
-  obtain ⟨zVec, -, hzr, hZBound⟩ := hRadiusCondition z hz
-  obtain ⟨uVec2, hUProperty, -, hUBound4⟩ := hRadiusCondition _ hUpper4
+  obtain ⟨zVec, -, hzr, hZBound⟩ := hAdmissibleSteps z hz
+  obtain ⟨uVec2, hUProperty, -, hUBound4⟩ := hAdmissibleSteps _ hUpper4
   have hr' : 0 ≤ r' := (MetricCone.normOf_nonneg z).trans hzr
   have hn1 : S.R Λ (A • w) ∈ S.reachableWithin IsAdmissibleExtension Λ 1 := Or.inr ⟨Λ, Set.mem_singleton _, A • w, hUpper4, rfl⟩
   have hn2 : S.R Λ (A • w) ∈ S.reachableWithin IsAdmissibleExtension Λ 2 := Or.inl hn1

@@ -2,6 +2,8 @@
 States as propositions the root height bound, polynomial map height bound, subadditivity
 and coordinate comparison of heights, Northcott finiteness for bounded height, and height
 comparison of generators over a principal open.
+Warnings: `NorthcottFinite2` and the namespace `Bounded2` have meaningless numeric
+suffixes. The subadditivity statement is `NormalizedPointStatement`.
 -/
 
 module

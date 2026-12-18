@@ -401,12 +401,12 @@ theorem auxiliary_polynomial_exists : AuxiliaryPolynomialExists := by
     rw [SectorVanishing.indexWeight_indicator_single, le_div_iff₀ hq]
     calc ((l : ℝ) + 3) * T * (p : ℝ) ^ m = (((l + 3) * (T * p ^ m) : ℕ) : ℝ) := by push_cast; ring
       _ ≤ _ := Nat.cast_le.2 h
-  · intro f e he hMem
+  · intro f e he hEBound
     rw [matrixAction_commutes_component, twist_commutes_component, vanishingOrderSubmodule, mem_restrictSupport_iff]
     intro a ha
     have ha' := weightedComponent_support_subset _ _ _ ha
     obtain ⟨i0, hEi0Ne⟩ := Function.ne_iff.1 he
-    have hp : ¬ p ∣ e i0 := Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hEi0Ne) ((hMem i0).trans_lt hr)
+    have hp : ¬ p ∣ e i0 := Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero hEi0Ne) ((hEBound i0).trans_lt hr)
     have h := tsub_le_iff_right.1 (exponent_lower_bound_of_aux hP f hp ha')
     have h' := (Nat.cast_le (α := ℝ)).2 h
     push_cast at h'

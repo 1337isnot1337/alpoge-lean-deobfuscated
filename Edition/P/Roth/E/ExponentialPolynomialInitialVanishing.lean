@@ -1,6 +1,8 @@
 /- Reading edition
-Over a field of characteristic zero, use weighted finite differences to show that enough initial zeros
-of an exponential sum with distinct nonzero bases force all its polynomial coefficients to vanish.
+Uses weighted finite differences over a field of characteristic zero. For an exponential
+sum with distinct nonzero bases, vanishing at every k below N forces every polynomial
+coefficient to vanish, provided the sum of the degrees plus one over all terms is at
+most N.
 -/
 
 module

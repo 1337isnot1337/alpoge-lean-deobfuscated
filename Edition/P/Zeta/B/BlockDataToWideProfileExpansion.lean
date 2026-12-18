@@ -1,6 +1,13 @@
 /- Reading edition
-Combines band approximant existence with block approximation data at β = 1/20 to obtain a
-local product expansion for wide unit profiles.
+A preliminary `withinBounds_mono_interval` widens a `withinBounds` interval. From
+`BandApproximantExists`, there exist `threshold`, `C₀`, and `C` with `1 ≤ C` such that for
+every `ce ≥ threshold` there is a `c` for which, under `admissibleDefect`,
+`ParameterSet h η (1 / 20) sc.n k₀`, `DefectVanishesOn.BlockApproximationData` at `1 / 20`,
+and the stated bounds on `U`, `R`, `D`, `o`, `δ`, `δ₁`, `ν`, `eq`, `eq₁`, and `e''`, there
+exists `s : HasLocalProductExpansion` for `shiftedUnitFamily` at `β = 1 / 20`, and
+`PrimePowerApproximation.UniformStackApproximation` holds for `boundedStepFamily` applied to
+that family at `s.y`. Warning: `ParameterSet` is a hypothesis bundle used through its
+fields, not a set. Warning: `hDeltaLeOne2` binds `δ₁ ≤ 1`, not `δ ≤ 1`.
 -/
 
 module
@@ -47,18 +54,18 @@ theorem withinBounds_mono_interval {P : WeightSystem} {m : ℕ} {η : ℝ} (hη 
 end WideExpansionSupport
 
 set_option maxHeartbeats 800000 in
-theorem exists_wide_expansion_of_block_data (hH : BandApproximantExists) : ∃ (threshold3 C₀ : ℕ) (C : ℝ), 1 ≤ C ∧ ∀ ce : ℕ, threshold3 ≤ ce → ∃ c : ℕ,
-    ∀ {B x bound12 Θ : ℝ} {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {h η : ℝ} {Φ : Type} [Fintype Φ] [DecidableEq Φ] [Nonempty Φ]
+theorem exists_wide_expansion_of_block_data (hH : BandApproximantExists) : ∃ (threshold C₀ : ℕ) (C : ℝ), 1 ≤ C ∧ ∀ ce : ℕ, threshold ≤ ce → ∃ c : ℕ,
+    ∀ {B x bound Θ : ℝ} {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {h η : ℝ} {Φ : Type} [Fintype Φ] [DecidableEq Φ] [Nonempty Φ]
       {stepFamily : Φ × Fin (sc.n + 1) → WeightSystem} {k₀ : ℤ} {eq eq₁ e'' : ℕ} {D R o ν deltaScaled U δ δ₁ : ℝ},
-    1 ≤ x → admissibleDefect ce c C₀ B x bound12 Θ sc h η (Fintype.card (Φ × Fin (sc.n + 1))) →
-    ParameterSet h η (1 / 20) sc.n k₀ → Real.exp (-(k₀ * η)) ≤ bound12 →
+    1 ≤ x → admissibleDefect ce c C₀ B x bound Θ sc h η (Fintype.card (Φ × Fin (sc.n + 1))) →
+    ParameterSet h η (1 / 20) sc.n k₀ → Real.exp (-(k₀ * η)) ≤ bound →
     DefectVanishesOn.BlockApproximationData w sc h η (1 / 20) sc.n Φ (2 ^ eq) (2 ^ eq₁) stepFamily k₀ D R o ν (3 * sc.n * Real.log sc.Y) U δ δ₁
       (sc.T ^ (1 / 1000 : ℝ)) (sc.T ^ (1 / 100 : ℝ)) (sc.T ^ (-(1 / 2 : ℝ))) →
     sc.T ^ (1 / 1000 : ℝ) / 16 ≤ U → U ≤ sc.T ^ (1 / 1000 : ℝ) / 2 →
     0 ≤ R → R ≤ Θ → 0 ≤ D → D ≤ h * Θ → 0 ≤ o → o ≤ sc.T ^ (-(3 / 5 : ℝ)) →
     0 ≤ δ → δ ≤ 1 → 0 ≤ δ₁ → δ₁ ≤ 1 →
     0 ≤ ν → ν ^ 2 ≤ Fintype.card (Φ × Fin (sc.n + 1)) * deltaScaled → deltaScaled ≤ Θ →
-    (eq : ℝ) * Real.log 2 ≤ bound12 → eq₁ ≤ eq → e'' + 3 * segmentDegree (1 / 20) sc.n + 6 * sc.n ≤ eq₁ →
+    (eq : ℝ) * Real.log 2 ≤ bound → eq₁ ≤ eq → e'' + 3 * segmentDegree (1 / 20) sc.n + 6 * sc.n ≤ eq₁ →
     sc.n * Real.log (8 * Real.exp (-(k₀ * η))) + sc.n ≤ e'' * Real.log 2 →
     ∃ s : HasLocalProductExpansion w sc h η (shiftedUnitFamily (Φ := Φ) (β := 1 / 20) (r := sc.n) h η) (fun _ => 2 ^ e'')
         ((segmentDegree (1 / 20) sc.n + 1) * D +
@@ -77,8 +84,8 @@ theorem exists_wide_expansion_of_block_data (hH : BandApproximantExists) : ∃ (
   obtain ⟨cS, hCS⟩ := hsup ce (le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hce)
   clear hrc hAuxThreshold hsup
   refine ⟨2 * (c₁ + c₂ + cS + weightOffset + ⌈C₁⌉₊ + 100), ?_⟩
-  intro B x bound12 Θ w sc h η Φ _ _ _ stepFamily k₀ eq eq₁ e'' D R o ν deltaScaled U δ δ₁ hx hS hN hX hEstimate hStepLe hStepCondition hRBound hDCondition hD0
-    hDEstimate hONonneg hoLeInvSqrt hDeltaLower3 hδ1 hDeltaOneNonneg hDeltaLeOne2 hNuNonneg3 hNuSqLe2 hScaleBoundAux heq hExpBound5 he'' hVariables
+  intro B x bound Θ w sc h η Φ _ _ _ stepFamily k₀ eq eq₁ e'' D R o ν deltaScaled U δ δ₁ hx hS hN hX hEstimate hStepLe hStepCondition hRBound hRLeTheta hD0
+    hDEstimate hONonneg hoLeTNegThreeFifths hDeltaLower hδ1 hDeltaOneNonneg hDeltaLeOne2 hNuNonneg hNuSqLe hScaleBoundAux heq hExpBound5 he'' hVariables
   set c₀ : ℕ := c₁ + c₂ + cS + weightOffset + ⌈C₁⌉₊ + 100 with hc₀
   obtain ⟨hScaleOk, he, hTLeHT, hHTLeLo, hLoLeY, -, hRadius, hBudget, hThetaPowLeTPow, hTPowLeH2⟩ :=
     hsf' hx (admissibleDefect.mono hx (by omega) le_rfl le_rfl hS)
@@ -90,13 +97,13 @@ theorem exists_wide_expansion_of_block_data (hH : BandApproximantExists) : ∃ (
   have hΘ : (100 : ℝ) ≤ Θ := hS.step.ge
   have hThetaNonneg : (0 : ℝ) ≤ Θ := le_trans (by norm_num) hΘ
   have hOneLeTheta : (1 : ℝ) ≤ Θ := le_trans (by norm_num) hΘ
-  have hHundredLeScale : (100 : ℝ) ≤ bound12 := hS.hScaleLower5
-  have hScaleLeTheta : bound12 ≤ Θ := hS.hScaleBoundLeTheta
+  have hHundredLeScale : (100 : ℝ) ≤ bound := hS.hScaleLower5
+  have hScaleLeTheta : bound ≤ Θ := hS.hScaleBoundLeTheta
   have hn2 : 2 ≤ sc.n := hS.step.hNBound5
   have hNRealNonneg : (0 : ℝ) ≤ sc.n := Nat.cast_nonneg _
   have hY : Real.log sc.T ≤ Real.log sc.Y := Real.log_le_log hTPos (hTLeHT.trans (hHTLeLo.trans hLoLeY))
   have hOneLeLogY : (1 : ℝ) ≤ Real.log sc.Y := le_trans (by norm_num) (hFiveThousandLeLogT.trans hY)
-  have hNMulFiveThousandLeScale : (sc.n : ℝ) * 5000 ≤ bound12 :=
+  have hNMulFiveThousandLeScale : (sc.n : ℝ) * 5000 ≤ bound :=
     (mul_le_mul_of_nonneg_left (hFiveThousandLeLogT.trans hY) hNRealNonneg).trans hS.hSymm
   have hNLeTheta : (sc.n : ℝ) ≤ Θ := le_trans (le_mul_of_one_le_right hNRealNonneg (by norm_num)) (hNMulFiveThousandLeScale.trans hScaleLeTheta)
   have hOneLeH : (1 : ℝ) ≤ h := le_trans (one_le_pow₀ hOneLeT) hTPowLeH2
@@ -108,10 +115,10 @@ theorem exists_wide_expansion_of_block_data (hH : BandApproximantExists) : ∃ (
       ((mul_le_mul_of_nonneg_left hLogTLeLogHT (Nat.cast_nonneg _)).trans hS.hLogHTLeN)
   have hTPowLeTwoPow : ∀ a N : ℕ, 2 * a ≤ 2 * c₀ → sc.n ≤ N → sc.T ^ a ≤ (2 : ℝ) ^ N := fun a N ha hN' =>
     ParameterArithmetic3.pow_le_two_pow_of_log_bound hTPos hLogTNonneg (hMulLogTLeN (2 * a) ha) hN'
-  have hCountAddOneLeScale : (segmentDegree (1 / 20) sc.n : ℝ) + 1 ≤ bound12 := ParameterArithmetic3.depth_add_one_le_scale hNMulFiveThousandLeScale hHundredLeScale
-  have hCountLeScale : (segmentDegree (1 / 20) sc.n : ℝ) ≤ bound12 := le_trans (le_add_of_nonneg_right zero_le_one) hCountAddOneLeScale
+  have hCountAddOneLeScale : (segmentDegree (1 / 20) sc.n : ℝ) + 1 ≤ bound := ParameterArithmetic3.depth_add_one_le_scale hNMulFiveThousandLeScale hHundredLeScale
+  have hCountLeScale : (segmentDegree (1 / 20) sc.n : ℝ) ≤ bound := le_trans (le_add_of_nonneg_right zero_le_one) hCountAddOneLeScale
   have hStepNamesBound := ParameterArithmetic3.card_widePairs_le_sq hS.step.names (hCountAddOneLeScale.trans hScaleLeTheta)
-  have hInvFractionLeScale : 1 / (1 / 20 : ℝ) ≤ bound12 := le_trans (by norm_num) hHundredLeScale
+  have hInvFractionLeScale : 1 / (1 / 20 : ℝ) ≤ bound := le_trans (by norm_num) hHundredLeScale
   have hThetaLeSq : Θ ≤ Θ ^ 2 := le_self_pow₀ hOneLeTheta (by norm_num)
   have hHundredThetaLeSq : 100 * Θ ≤ Θ ^ 2 := by rw [pow_two]; exact mul_le_mul_of_nonneg_right hΘ hThetaNonneg
   have hThetaPowLeT : ∀ a : ℕ, a ≤ 2 * c₀ → Θ ^ a ≤ sc.T := fun a ha =>
@@ -133,14 +140,14 @@ theorem exists_wide_expansion_of_block_data (hH : BandApproximantExists) : ∃ (
   have hHundredThetaLePow : 100 * Θ ≤ Θ ^ 8 := hHundredThetaLeSq.trans (le_trans (le_mul_of_one_le_left (by positivity) (by norm_num)) hMillionThetaSqLeEighth)
   have hHundredThetaLeTRpow : 100 * Θ ≤ sc.T ^ (1 / 1000 : ℝ) := hHundredThetaLePow.trans hThetaEighthLeTRpow
   have hThetaPowDivLeU : Θ ^ 8 / 16 ≤ U := le_trans (div_le_div_of_nonneg_right hThetaEighthLeTRpow (by norm_num)) hStepLe
-  have hS2 : admissibleDefect ce c₁ rcOffset B x bound12 (Θ ^ 2) sc h η (Fintype.card (GridParameters Φ (1 / 20) sc.n)) := by
-    have h2 : admissibleDefect ce (c₀ * 2) (rcOffset + weightOffset + 8) B x bound12 Θ sc h η (Fintype.card (Φ × Fin (sc.n + 1))) := by
+  have hS2 : admissibleDefect ce c₁ rcOffset B x bound (Θ ^ 2) sc h η (Fintype.card (GridParameters Φ (1 / 20) sc.n)) := by
+    have h2 : admissibleDefect ce (c₀ * 2) (rcOffset + weightOffset + 8) B x bound Θ sc h η (Fintype.card (Φ × Fin (sc.n + 1))) := by
       rw [mul_comm]; exact hS
     exact admissibleDefect.mono hx (by omega) (by omega) le_rfl (admissibleDefect.pow hx (by norm_num) hStepNamesBound h2)
   obtain ⟨u, -⟩ := hCOne (e' := e'' + 4 * sc.n) (e₂ := e'' + 2 * sc.n) hx hS2 hN hCountLeScale hInvFractionLeScale hX hEstimate
-    (le_trans (div_le_div_of_nonneg_left hTRpowNonneg (by norm_num) (by norm_num)) hStepLe) hStepCondition hRBound (hDCondition.trans hThetaLeSq) hD0
+    (le_trans (div_le_div_of_nonneg_left hTRpowNonneg (by norm_num) (by norm_num)) hStepLe) hStepCondition hRBound (hRLeTheta.trans hThetaLeSq) hD0
     (hDEstimate.trans (mul_le_mul_of_nonneg_left hThetaLeSq hHPos.le)) hONonneg
-    (hoLeInvSqrt.trans (Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num))) le_rfl heq hDeltaLower3 hδ1 hDeltaOneNonneg hDeltaLeOne2 hNuNonneg3 hNuSqLe2
+    (hoLeTNegThreeFifths.trans (Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num))) le_rfl heq hDeltaLower hδ1 hDeltaOneNonneg hDeltaLeOne2 hNuNonneg hNuSqLe
     (hScaleBoundAux.trans hThetaLeSq) (by omega) (by omega) (by omega)
     (hVariables.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (by omega)) (Real.log_nonneg (by norm_num))))
   clear hCOne
@@ -200,10 +207,10 @@ theorem exists_wide_expansion_of_block_data (hH : BandApproximantExists) : ∃ (
   have hSumLeAddOne : ∑ l, (levelFraction (1 / 20) sc.n l : ℝ) ≤ (segmentDegree (1 / 20) sc.n : ℝ) + 1 := sum_wide_coefficients_le hN
   have hρ : (shiftedLevelCount (1 / 20) sc.n : ℝ) ≤ 2 * Θ := by
     unfold shiftedLevelCount; push_cast
-    have : (2 : ℝ) * sc.n ≤ bound12 := le_trans (mul_le_mul_of_nonneg_right (by norm_num) hNRealNonneg |>.trans_eq (mul_comm _ _))
+    have : (2 : ℝ) * sc.n ≤ bound := le_trans (mul_le_mul_of_nonneg_right (by norm_num) hNRealNonneg |>.trans_eq (mul_comm _ _))
       hNMulFiveThousandLeScale
     linarith
-  have hValNonneg : 0 ≤ deltaScaled := ParameterArithmetic3.nonneg_of_sq_le_mul (by exact_mod_cast Fintype.card_pos) hNuSqLe2
+  have hValNonneg : 0 ≤ deltaScaled := ParameterArithmetic3.nonneg_of_sq_le_mul (by exact_mod_cast Fintype.card_pos) hNuSqLe
   have hTPowLeH : sc.T ^ 8 ≤ h := (pow_le_pow_right₀ hOneLeT (by omega)).trans hTPowLeH2
   have hLogHTSqLeTwoTheta : Real.log (h * sc.T ^ 2) ≤ 2 * Θ := by
     rw [show h * sc.T ^ 2 = (h * sc.T) * sc.T by ring, Real.log_mul (by positivity) hTPos.ne']
@@ -259,7 +266,7 @@ theorem exists_wide_expansion_of_block_data (hH : BandApproximantExists) : ∃ (
       have hStepEstimate := pathApprox_smoothing hRadius (segmentOffset (1 / 20) sc.n).toNNReal (hToNNRealLeOne.trans hOneLeT) hs1 (hsLeThetaPow.trans (hThetaPowLeT 4 (by omega)))
         hcard hThetaSqPowLeT (hThetaEstimate3.trans hThetaPowLeT2) ((le_add_of_nonneg_right hTPowLogNonneg).trans hStepBound) u.rat
       refine (norm_eval_le_of_inputs hStepEstimate X hX').trans ?_
-      have hOLeOne : o ≤ 1 := hoLeInvSqrt.trans (Real.rpow_le_one_of_one_le_of_nonpos hOneLeT (by norm_num))
+      have hOLeOne : o ≤ 1 := hoLeTNegThreeFifths.trans (Real.rpow_le_one_of_one_le_of_nonpos hOneLeT (by norm_num))
       have hTNegRpowLeOne : sc.T ^ (-(9 / 10 : ℝ)) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hOneLeT (by norm_num)
       exact ParameterArithmetic3.total_error_le_sqrt le_rfl
         (add_le_add ((mul_le_mul_of_nonneg_left hOLeOne (by positivity)).trans_eq (mul_one _)) hTNegRpowLeOne)
@@ -311,7 +318,7 @@ theorem exists_wide_expansion_of_block_data (hH : BandApproximantExists) : ∃ (
     unfold transferErrorBound
     refine (ErrorAbsorption.sq_expansion_le_mul hM1 hSumNonneg hG hOneLeSqrtN (by positivity) (by positivity) hce (by positivity)
       (by positivity) (by linarith)).trans ?_
-    exact mul_le_mul_of_nonneg_left (ErrorAbsorption.weighted_error_sum_le2 (Real.sqrt_nonneg _) hSqrtNLeN hDeltaLower3 hDeltaOneNonneg hN.etaPos.le
+    exact mul_le_mul_of_nonneg_left (ErrorAbsorption.weighted_error_sum_le2 (Real.sqrt_nonneg _) hSqrtNLeN hDeltaLower hDeltaOneNonneg hN.etaPos.le
       hScaledBudget hScaledAux hScaledKappa hκ) (by linarith)
   have hOneLeCount : (1 : ℝ) ≤ shiftedLevelCount (1 / 20) sc.n := by
     exact_mod_cast (show 1 ≤ shiftedLevelCount (1 / 20) sc.n by unfold shiftedLevelCount; omega)

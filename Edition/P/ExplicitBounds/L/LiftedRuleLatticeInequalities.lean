@@ -1,6 +1,7 @@
 /- Reading edition
-Under lattice evaluation val, proves up T s b x ≤ M, M ≤ val ⟨0, 0, Pi.single β 1,
-0⟩, and that up T s false (r.K T.o) dominates its cut atom and each piecewise meet.
+Shows that lifted expressions lie below the scale expression M, that M itself
+lies below a single-coordinate value, and that the lifted rule expression K
+dominates its constraint and each piecewise meet.
 -/
 
 import P.Arithmetic.L.LiftedConstraintLatticeModel
@@ -33,7 +34,7 @@ theorem eval_M_le_single_t (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthSca
     (val : TaggedStageDatum T → 𝔏) (β : G.WittCoordinateIndex T.dep) :
     (G.InfiniteDepthScaling.M T.dep s : LatticeExpression (TaggedStageDatum T)).eval val ≤ val ⟨0, 0, Pi.single β 1, 0⟩ := by
   have hβ := Finset.mem_toList.2 (Finset.mem_univ β)
-  have hEvalLeVal (β : G.WittCoordinateIndex T.dep) :
+  have hSlotCellEvalLeVal (β : G.WittCoordinateIndex T.dep) :
       (G.InfiniteDepthScaling.slotCell T.dep s β : LatticeExpression (TaggedStageDatum T)).eval val ≤ val ⟨0, 0, Pi.single β 1, 0⟩ := by
     rw [G.InfiniteDepthScaling.slotCell, LatticeExpression.eval_inf, LatticeExpression.eval_atom, LatticeExpression.eval_atom]
     exact inf_le_right
@@ -42,7 +43,7 @@ theorem eval_M_le_single_t (T : ArithmeticCore.RuleSystem) (s : InfiniteDepthSca
   · next h => simp [h] at hβ
   · next β₀ l h =>
     rw [h] at hβ
-    refine le_trans ?_ (hEvalLeVal β)
+    refine le_trans ?_ (hSlotCellEvalLeVal β)
     rcases List.mem_cons.1 hβ with rfl | hm
     · exact ((LatticeExpression.le_infList_eval_iff val).1 le_rfl).1
     · exact ((LatticeExpression.le_infList_eval_iff val).1 le_rfl).2 _ (List.mem_map_of_mem hm)

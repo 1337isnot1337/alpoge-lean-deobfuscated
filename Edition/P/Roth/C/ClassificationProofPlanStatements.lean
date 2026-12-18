@@ -1,7 +1,9 @@
 /- Reading edition
-Defines the intermediate propositions of the positivity classification, including
-uniqueness, class-form canonicity, dominant-root structure, effective thresholds and
-windows, and the reduction from dichotomies to decision procedures.
+Defines the intermediate propositions of the positivity classification and proves
+nothing. The definitions cover exponential polynomial uniqueness, class form existence
+and canonicity, algebraic data bounds, dominant root existence, effective thresholds
+and windows, critical negative search, tame dichotomy assembly, list recurrence data
+and the dichotomy to decision statement.
 -/
 
 import P.Roth.L.LinearRecurrencePositivityDefs

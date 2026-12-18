@@ -1,6 +1,8 @@
 /- Reading edition
 Defines scalar heights and radicals, formulates basic height inequalities and specifies
-reductions from normalized height identities and uniform zero-sum radical bounds.
+reductions from normalized height identities and uniform zero-sum radical bounds. These
+are definitions and statement packages. Nothing is proved here. Warning:
+`radicalConstantSup` is a supremum of values of A. No radical appears in its definition.
 -/
 
 module

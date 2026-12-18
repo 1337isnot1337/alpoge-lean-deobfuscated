@@ -1,6 +1,12 @@
 /- Reading edition
-Rewrites an exponential polynomial along an arithmetic progression and bounds the
-transformed coefficients using integrality and estimates for powers of linear polynomials.
+Proves private house-bound lemmas `is_integral_with_house_bound_mono`,
+`is_integral_with_house_bound_mul`, and `is_integral_with_house_bound_pow`,
+together with `integral_embedding_bound_sum` and
+`linear_pow_coeff_nat_bound`. The main theorem `exp_poly_progression_bound`
+proves `ExpPolyNondegenSubseqSpec` by grouping indices according to
+`α i ^ L`, composing each `P i` with `lin`, discarding zero transformed
+polynomials in `G`, and bounding the transformed coefficients. Its final
+component rewrites `exponentialPolynomialValue` for the transformed data.
 -/
 
 module
@@ -52,7 +58,7 @@ end
 
 theorem exp_poly_progression_bound : ExpPolyNondegenSubseqSpec := by
   classical
-  intro K _ _ N M L R n α P hn hinj hDegBound hα hd hc hL hLBound r hr
+  intro K _ _ N M L R n α P hn hinj hAlphaNe hα hd hc hL hLBound r hr
   let lin : K[X] := C (L : K) * X + C (r : K)
   let G : K → K[X] := fun b => ∑ i ∈ Finset.univ.filter (fun i => α i ^ L = b), C (α i ^ r) * (P i).comp lin
   let S : Finset K := (Finset.univ.image fun i => α i ^ L).filter fun b => G b ≠ 0
@@ -63,13 +69,13 @@ theorem exp_poly_progression_bound : ExpPolyNondegenSubseqSpec := by
   have hM : (1 : ℝ) ≤ M + 1 := le_add_of_nonneg_left (Nat.cast_nonneg M)
   refine ⟨S.card, fun s => e s, fun s => G (e s), ?_, ⟨?_, ?_⟩, fun s => (hS s).2, ?_, ?_, ?_, ?_⟩
   · exact (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans (by simp))
-  · intro s; obtain ⟨i, hi⟩ := (hS s).1; simp only [← hi]; exact pow_ne_zero _ (hDegBound i)
+  · intro s; obtain ⟨i, hi⟩ := (hS s).1; simp only [← hi]; exact pow_ne_zero _ (hAlphaNe i)
   · intro s t hst m hm h
     obtain ⟨i, hi⟩ := (hS s).1
     obtain ⟨j, hj⟩ := (hS t).1
     simp only [← hi, ← hj, ← div_pow, ← pow_mul] at h
     have := hLBound _ ⟨_, Nat.mul_pos hL hm, h⟩
-    rw [div_pow, hi, hj, div_eq_one_iff_eq (by rw [← hj]; exact pow_ne_zero _ (hDegBound j))] at this
+    rw [div_pow, hi, hj, div_eq_one_iff_eq (by rw [← hj]; exact pow_ne_zero _ (hAlphaNe j))] at this
     exact hst (e.injective (Subtype.ext this))
   · intro s
     obtain ⟨i, -⟩ := (hS s).1

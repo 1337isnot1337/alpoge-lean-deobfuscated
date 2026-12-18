@@ -1,7 +1,8 @@
 /- Reading edition
 Proves the high-table gram plus the squared fibre interpolation norm is bounded by the
 gram pairing of the interpolated layer against the combined high layer and fibre term,
-under independence hypotheses.
+under independence hypotheses. The name hDataZ states data. It holds Uniform2 Z, the
+uniformity hypothesis.
 -/
 
 module

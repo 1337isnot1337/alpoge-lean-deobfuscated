@@ -1,7 +1,14 @@
 /- Reading edition
-Derives the Teichmüller shear base law from unit row invariance, using additivity and
-invertibility of Witt shears, integer shears, row scaling, and triviality of shears by
-high p-powers.
+Defines `wittShear2`, `intShear`, and `scaleWittRow`. Proves `shear_base_of_unit_row_scaling`,
+of type `ShearBaseOfUnitRowScaling`: the shear equality `ξ E (wittShear2 α γ ((p : WittRing2 p)
+^ i * χ)) a = ζ E a`, reached through `update_row_one_eq_witt_shear`. Assumed inputs:
+`ControlledLimitLaws`, `IsFrameExtension ζ ξ`, `UnitRowScalingInvariance ξ`, `α ≠ γ`, `Uniform2`
+for `E`, and the level-shift bound `∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a
+(γ, j)) m`. The main step is `witt_shear_invariance_of_shifted_le`, proved by induction, using
+shear additivity and invertibility, integer shears, row scaling, and `scaleTeichmullerColumn` as
+a proof tool. Warning: `principal_congruence_subgroup_antitone` proves only that `level2` is
+antitone in its index; no principal congruence subgroup appears. The section name
+`OptionEquivalence` covers matrix lemmas; no option type or equivalence appears.
 -/
 
 module
@@ -113,9 +120,9 @@ theorem scale_column_scale_inv_row_witt_shear {α γ : σ} (hNonzero : α ≠ γ
       simp only [scaleTeichmullerColumn, scaleWittRow, wittShear2, Matrix.of_apply, Matrix.add_apply, Matrix.single_apply, ite_true, hNonzero,
         false_and, ite_false, add_zero, Matrix.one_apply_eq, mul_one, Units.val_inv_eq_inv_val]
       exact ht
-    · by_cases hREq6 : r = α
-      · subst hREq6; simp [scaleTeichmullerColumn, scaleWittRow, wittShear2, Matrix.single_apply, hr, mul_comm]
-      · simp [scaleTeichmullerColumn, scaleWittRow, wittShear2, Matrix.single_apply, hr, Ne.symm hREq6, Matrix.one_apply_ne hr]
+    · by_cases hREqAlpha : r = α
+      · subst hREqAlpha; simp [scaleTeichmullerColumn, scaleWittRow, wittShear2, Matrix.single_apply, hr, mul_comm]
+      · simp [scaleTeichmullerColumn, scaleWittRow, wittShear2, Matrix.single_apply, hr, Ne.symm hREqAlpha, Matrix.one_apply_ne hr]
   · by_cases hr : r = γ
     · subst hr; simp [scaleTeichmullerColumn, scaleWittRow, wittShear2, Matrix.single_apply, hc, Ne.symm hc, Matrix.one_apply_ne (Ne.symm hc)]
     · simp [scaleTeichmullerColumn, scaleWittRow, wittShear2, Matrix.single_apply, hc, Ne.symm hc, hr]
@@ -147,7 +154,7 @@ theorem frame_combination_scale_witt_row (hU : UnitRowScalingInvariance ξ) (E :
     · exact isUnit_one
 
 theorem witt_shear_invariance_of_shifted_le (lim : ControlledLimitLaws) (hξ : IsFrameExtension ζ ξ) (hU : UnitRowScalingInvariance ξ) (a : σ × Fin n → ℝ≥0) {α γ : σ}
-    (hNonzero : α ≠ γ) (i : ℕ) (hModPos3 : ∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m) (k : ℕ) :
+    (hNonzero : α ≠ γ) (i : ℕ) (hAlphaLevelShiftLe : ∀ m, level2 (fun j => a (α, j)) (m + i) ≤ level2 (fun j => a (γ, j)) m) (k : ℕ) :
     ∀ j, n ≤ j + k → ∀ (E : σ → SampleDomain → ZMod (p ^ n)) (χ : WittRing2 p), (Uniform2 fun ω β => E β ω) →
       ξ E (wittShear2 α γ ((p : WittRing2 p) ^ (i + j) * χ)) a = ζ E a := by
   induction k with
@@ -185,7 +192,7 @@ theorem witt_shear_invariance_of_shifted_le (lim : ControlledLimitLaws) (hξ : I
       simp only [z, u, Units.val_mk0]
       linear_combination ((p : WittRing2 p) ^ (i + (j + 1)) * χ') * hts'
     have hF := int_shear_pow_action_eq_update (p := p) E hNonzero (i + j)
-    have hTransformedNondegenerate : Uniform2 fun ω β => ∑ δ, ((intShear α γ ((p : ℤ) ^ (i + j))) β δ : ZMod (p ^ n)) * E δ ω := by
+    have hTransformedUniform : Uniform2 fun ω β => ∑ δ, ((intShear α γ ((p : ℤ) ^ (i + j))) β δ : ZMod (p ^ n)) * E δ ω := by
       have hF' : ∀ β ω, ∑ δ, ((intShear α γ ((p : ℤ) ^ (i + j))) β δ : ZMod (p ^ n)) * E δ ω =
           Function.update E α (fun ω => E α ω + (p : ZMod (p ^ n)) ^ (i + j) * 1 * E γ ω) β ω := fun β ω =>
         congrFun (congrFun hF β) ω
@@ -193,15 +200,15 @@ theorem witt_shear_invariance_of_shifted_le (lim : ControlledLimitLaws) (hξ : I
       convert ElementaryShear.nondegenerate_update_unimodular hE hNonzero isUnit_one ((p : ZMod (p ^ n)) ^ (i + j) * 1) using 3
       simp [Function.update_apply]
     have hShiftedAlphaLeGamma : ∀ m, level2 (fun l => a (α, l)) (m + (i + j)) ≤ level2 (fun l => a (γ, l)) m := fun m =>
-      (principal_congruence_subgroup_antitone _ (by omega)).trans (hModPos3 m)
+      (principal_congruence_subgroup_antitone _ (by omega)).trans (hAlphaLevelShiftLe m)
     have hmid : ξ E (wittShear2 α γ z) a = ζ E a := by
       have e : wittShear2 α γ z = wittShear2 α γ ((p : WittRing2 p) ^ (i + (j + 1)) * (χ' * s)) *
           (intShear α γ ((p : ℤ) ^ (i + j))).map (Int.cast : ℤ → WittRing2 p) := by
         have hz' : (p : WittRing2 p) ^ (i + (j + 1)) * (χ' * s) + (((p : ℤ) ^ (i + j) : ℤ) : WittRing2 p) = z := by
           simp only [z]; push_cast; ring
         rw [map_int_shear_eq_witt_shear, witt_shear_mul_witt_shear hNonzero, hz']
-      rw [e, ← hξ.pull E _ _ a hE hTransformedNondegenerate (is_frame_of_is_unit (is_unit_witt_shear hNonzero _)),
-        ih (j + 1) (by omega) _ (χ' * s) hTransformedNondegenerate, hF, hξ.shearMatrix E a α γ (i + j) 1 hNonzero hE hShiftedAlphaLeGamma]
+      rw [e, ← hξ.pull E _ _ a hE hTransformedUniform (is_frame_of_is_unit (is_unit_witt_shear hNonzero _)),
+        ih (j + 1) (by omega) _ (χ' * s) hTransformedUniform, hF, hξ.shearMatrix E a α γ (i + j) 1 hNonzero hE hShiftedAlphaLeGamma]
     obtain ⟨N, -, hN⟩ := hξ.limit_spec E γ hE
     have hA := hN (scaleWittRow γ s (wittShear2 α γ z)) a u (is_frame_of_is_unit (is_unit_scale_witt_row γ hs (is_unit_witt_shear hNonzero z)))
     beta_reduce at hA
@@ -218,9 +225,9 @@ end ShearBaseOfUnitRowScaling
 
 open ShearBaseOfUnitRowScaling in
 theorem shear_base_of_unit_row_scaling : ShearBaseOfUnitRowScaling := by
-  intro lim p _ _ W n ζ ξ κ _ _ _ hξ _ hU σ _ _ E a α γ i χ hNonzero hE hModPos3
+  intro lim p _ _ W n ζ ξ κ _ _ _ hξ _ hU σ _ _ E a α γ i χ hNonzero hE hAlphaLevelShiftLe
   rw [update_row_one_eq_witt_shear hNonzero]
-  simpa using witt_shear_invariance_of_shifted_le lim hξ hU a hNonzero i hModPos3 n 0 (by omega) E χ hE
+  simpa using witt_shear_invariance_of_shifted_le lim hξ hU a hNonzero i hAlphaLevelShiftLe n 0 (by omega) E χ hE
 
 
 end ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors

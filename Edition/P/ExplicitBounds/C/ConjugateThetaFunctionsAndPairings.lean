@@ -1,6 +1,8 @@
 /- Reading edition
-Combines Hermitian form normalization and lattice divisibility to construct conjugate
-theta functions with linear torsion lifts preserving the transformed symplectic phases.
+Normalizes the Hermitian form and uses lattice divisibility to construct conjugate theta
+functions with linear torsion lifts preserving the transformed symplectic phases. It
+then passes to a signed theta section and rational torsion lifts, and shows an inertia-
+fixed theta action yields arithmetic theta data.
 -/
 
 import Mathlib.Data.Rat.Star
@@ -135,7 +137,7 @@ theorem gaussian_pullback_holomorphic (s : IsPeriodMatrix Ω) (h : H.IsHermitian
   have e : ∀ z y, hermitianPairing (Nᴴ * H * N) z y = hermitianPairing H (N *ᵥ z) (N *ᵥ y) :=
     fun z y => by
     simp only [hermitianPairing, star_mulVec, dotProduct_mulVec, vecMul_vecMul]
-  obtain ⟨q, hHomogeneous15, hqSpec12⟩ :=
+  obtain ⟨q, hThetaAux15, hqSpec12⟩ :=
     exists_holomorphic_quadratic_correction s (isHermitian_conjTranspose_mul_mul N h) fun a b =>
     e _ _ ▸ k a b
   obtain ⟨P, hP⟩ := s.exists_period_map_equiv
@@ -181,18 +183,18 @@ theorem exists_theta_lifts_with_graph (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
     ∀ n, n ≠ 0 → ∃ (U : _) (d : ℂ), IsThetaTorsionLift Ω σ (d • F) n U ∧ ∀ a, n • a ∈ standardLattice g →
       (U a, a) ∈ Γ := by
   obtain ⟨Λ, G, h⟩ := exists_theta_correspondence s σ
-  obtain ⟨H, ϑ, t, hHomogeneous15, hqSpec12, hSpec2⟩ := h.exists_theta_function_and_linear_lifts
+  obtain ⟨H, ϑ, t, hThetaAux15, hqSpec12, hSpec2⟩ := h.exists_theta_function_and_linear_lifts
   obtain ⟨pd, it⟩ := theta_form_pos_def_and_integral h t hqSpec12
   have sc : ∀ z y, (hermitianPairing ((16⁻¹ : ℝ) • H) z y).im = 16⁻¹ * imaginaryHermitianForm H z y :=
     fun z y => by
     simp [hermitianPairing, imaginaryHermitianForm, smul_mulVec]
-  obtain ⟨Ω', N, m, x, s', n0, -, hBase75, hNormSub3, hCardLe, hCostLe⟩ := exists_normalized_period_matrix h.hLatticeMem4
+  obtain ⟨Ω', N, m, x, s', n0, -, hBase75, hLatticeMemAux, hNormalizedPairingEq, hNormalizationCriterion⟩ := exists_normalized_period_matrix h.hLatticeMem4
     (pd.smul (show (0 : ℝ) < 16⁻¹ by norm_num)) fun l hl l' hl' => by
       obtain ⟨U, d, hU⟩ := hSpec2 (16 * 1) (by omega)
-      obtain ⟨u1, hDecomp53⟩ := lift_maps_lattice_surjective_mod h (by omega) fun a ha => (hU a ha).1
-      obtain ⟨a, a1, b, a2, rfl⟩ := hDecomp53 l hl
+      obtain ⟨u1, hLiftProperty⟩ := lift_maps_lattice_surjective_mod h (by omega) fun a ha => (hU a ha).1
+      obtain ⟨a, a1, b, a2, rfl⟩ := hLiftProperty l hl
       obtain ⟨i, hi⟩ := it b a2 l' hl'
-      obtain ⟨a', a3, b', hl3, e⟩ := hDecomp53 l' hl'
+      obtain ⟨a', a3, b', hl3, e⟩ := hLiftProperty l' hl'
       obtain ⟨j, hj⟩ := it _ (u1 a a1) b' hl3
       obtain ⟨k, hk⟩ :=
         (pairing_divisibility_iff_scaled one_ne_zero (fun a ha => (hU a ha).2.2) a1 a3).1
@@ -203,11 +205,11 @@ theorem exists_theta_lifts_with_graph (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
       simp only [nsmul_eq_mul]
       push_cast
       ring
-  obtain ⟨rfl, rfl⟩ := hCostLe fun p hp l hl k => by
+  obtain ⟨rfl, rfl⟩ := hNormalizationCriterion fun p hp l hl k => by
     obtain ⟨U, d, hU⟩ := hSpec2 (16 * p) (by have := hp.pos; omega)
-    obtain ⟨u1, hDecomp53⟩ := lift_maps_lattice_surjective_mod h (by have := hp.pos; omega) fun a ha =>
+    obtain ⟨u1, hLiftProperty⟩ := lift_maps_lattice_surjective_mod h (by have := hp.pos; omega) fun a ha =>
       (hU a ha).1
-    obtain ⟨a, a1, b, a2, rfl⟩ := hDecomp53 l hl
+    obtain ⟨a, a1, b, a2, rfl⟩ := hLiftProperty l hl
     obtain ⟨a', a3, rfl⟩ := lattice_dvd_of_pairings_dvd (p := p) a1 fun l' hl' => by
       obtain ⟨i, hi⟩ := k _ (u1 l' hl')
       obtain ⟨j, hj⟩ := it b a2 _ (u1 l' hl')
@@ -225,28 +227,28 @@ theorem exists_theta_lifts_with_graph (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
   have c1 : ∀ a b,
     imaginaryHermitianForm H (N *ᵥ periodMap Ω' a) (N *ᵥ periodMap Ω' b) = 16 * symplecticPairing3 a b :=
     fun a b => by
-    rw [hCardLe, sc]
+    rw [hNormalizedPairingEq, sc]
     ring
   have ho := gaussian_pullback_holomorphic s' t.hermitian2 c1 (differentiable_pi.1 t.diff 0)
-  simp only [hΨ, one_smul] at ho c1 hBase75 hNormSub3
+  simp only [hΨ, one_smul] at ho c1 hBase75 hLatticeMemAux
   have four : ∀ x : RealCoordinatePair (Fin g), (4⁻¹ : ℝ) • 4 • x = x := fun x => by
     rw [smul_comm]
     exact nsmul_inv_nat_smul four_ne_zero x
   refine ⟨Ω', _, G.comap (Ψ.toAddEquiv.toAddMonoidHom.prodMap (AddMonoidHom.id _)), s', ho,
     fun l hl x => ?_, fun x hx => hBase75 x ((h.fst _).1 hx), fun n hn => ?_⟩
-  · rw [smul_add, four, map_add, hHomogeneous15 _ (hNormSub3 l hl), Pi.smul_apply, smul_eq_mul, ← mul_assoc,
+  · rw [smul_add, four, map_add, hThetaAux15 _ (hLatticeMemAux l hl), Pi.smul_apply, smul_eq_mul, ← mul_assoc,
       hermitian_gaussian_translation t.hermitian2, c1, symplectic_smul_left, mul_assoc]
     congr 2
     push_cast
     ring
   obtain ⟨U, d, hU⟩ := hSpec2 (4 * n) (by omega)
-  obtain ⟨u1, hDecomp53⟩ := lift_maps_lattice_surjective_mod h (by omega) fun a ha => (hU a ha).1
+  obtain ⟨u1, hLiftProperty⟩ := lift_maps_lattice_surjective_mod h (by omega) fun a ha => (hU a ha).1
   have r : ∀ a, n • a ∈ standardLattice g → (4 * n) • (4⁻¹ : ℝ) • a ∈ standardLattice g := fun a ha => by
     rwa [smul_comm, mul_smul, four]
   refine ⟨Ψ.symm.toLinearMap ∘ₗ U, d, ⟨fun l hl => hBase75 _ (by simpa using u1 l hl), fun x hx => ?_,
     fun a ha => ⟨?_, fun b hb => ?_⟩⟩, fun a ha => by
       simpa using (hU a (by rw [mul_smul]; exact nsmul_mem ha 4)).1⟩
-  · obtain ⟨l, l1, y, hYMem, e⟩ := hDecomp53 _ (hNormSub3 x hx)
+  · obtain ⟨l, l1, y, hYMem, e⟩ := hLiftProperty _ (hLatticeMemAux x hx)
     exact ⟨l, l1, Ψ.symm y, hBase75 _ (by simpa using hYMem), Ψ.injective (by
       simpa [-nsmul_eq_mul] using e)⟩
   · have := congrFun (hU _ (r a ha)).2.1 0
@@ -301,8 +303,8 @@ theorem exists_common_conjugate_theta (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
     fun k a e => by
     rw [mul_smul]
     exact nsmul_mem e k
-  obtain ⟨U₀, d₀, ⟨u1, -, hDecomp53⟩, hChart24⟩ := k (m * (4 * m)) (by positivity)
-  have e0 := (hDecomp53 a (by rw [mul_comm]; exact hScale _ hm)).1
+  obtain ⟨U₀, d₀, ⟨u1, -, hLiftProperty⟩, hTorsionLiftAux⟩ := k (m * (4 * m)) (by positivity)
+  have e0 := (hLiftProperty a (by rw [mul_comm]; exact hScale _ hm)).1
   have ne : (d₀ • F) (U₀ a) ≠ 0 := e0 ▸ (map_ne_zero σ).2 a2
   refine ⟨Ω', d₀ • F, s', h.smul _, fun l hl x => by
     simp only [Pi.smul_apply, p l hl, smul_eq_mul]; ring,
@@ -311,7 +313,7 @@ theorem exists_common_conjugate_theta (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
   obtain ⟨U, d, ⟨v1, v2, v3⟩, hU2⟩ := k (n * (m * (4 * m))) (by positivity)
   obtain ⟨c, rfl⟩ : ∃ c, a = (4 * m) • c := ⟨_, (nsmul_inv_nat_smul (by omega) a).symm⟩
   rw [← mul_smul] at hm
-  have l1 := z (U c - U₀ c) (by simpa using sub_mem (hU2 c (hScale n hm)) (hChart24 c hm))
+  have l1 := z (U c - U₀ c) (by simpa using sub_mem (hU2 c (hScale n hm)) (hTorsionLiftAux c hm))
   have e1 := (v3 ((4 * m) • c) (hScale n (by
     rw [smul_comm]; exact nsmul_mem hm _))).1
   obtain ⟨i, hi⟩ := standard_symplectic_integral (u1 _ hm) l1
@@ -328,27 +330,27 @@ theorem exists_common_conjugate_theta (s : IsPeriodMatrix Ω) (σ : RingAut ℂ)
     exact hScale _ e
   refine ⟨U, v1, fun x hx => ?_, fun a ha => ⟨(v3 a (hMulMem ha)).1, fun b hb =>
     (v3 a (hMulMem ha)).2 b (hMulMem hb)⟩⟩
-  obtain ⟨l, hBase75, y, hNormSub3, e⟩ := v2 x hx
-  exact ⟨l, hBase75, _, nsmul_mem hNormSub3 (m * (4 * m)), by rw [e, smul_smul, mul_assoc 4 n]⟩
+  obtain ⟨l, hBase75, y, hLatticeMemAux, e⟩ := v2 x hx
+  exact ⟨l, hBase75, _, nsmul_mem hLatticeMemAux (m * (4 * m)), by rw [e, smul_smul, mul_assoc 4 n]⟩
 
 theorem lattice_translate_eq_sign_on_torsion (s : IsPeriodMatrix Ω) (p : ∀ l ∈ standardLattice g,
     ∀ x, F (x + 4 • l) = expPiI (4 * symplecticPairing3 x l) * F x)
     {n : ℕ} (hn : n ≠ 0) {U} (h : IsThetaTorsionLift Ω σ F n U) {b} (hb : b ∈ standardLattice g) :
     ∃ ε : ℂ, ε ^ 2 = 1 ∧ ∀ x, n • x ∈ standardLattice g → twisted_translate 1 b F x = ε * F x := by
-  obtain ⟨u1, hDecomp53, hChart24⟩ := h
-  obtain ⟨l, a1, l₂, a2, rfl⟩ := hDecomp53 b hb
+  obtain ⟨u1, hLiftProperty, hTorsionLiftAux⟩ := h
+  obtain ⟨l, a1, l₂, a2, rfl⟩ := hLiftProperty b hb
   obtain ⟨k, rfl⟩ := mem_lattice_iff_int_pair_eq.1 a1
   refine ⟨(-1) ^ (k.1 ⬝ᵥ k.2), by
     rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul]; simp,
     fun x hx => ?_⟩
-  obtain ⟨a, a3, l₁, hl3, e⟩ := hDecomp53 _ hx
+  obtain ⟨a, a3, l₁, hl3, e⟩ := hLiftProperty _ hx
   obtain ⟨a, rfl⟩ : ∃ c, a = n • c := ⟨_, (nsmul_inv_nat_smul hn a).symm⟩
   obtain rfl : x = U a + 4 • l₁ := nsmul_right_injective hn (by
     simp only [e, smul_add, map_nsmul, smul_smul, mul_comm])
   have c1 := congrArg σ (congrFun (s.theta_lattice_translation k) a)
   rw [twisted_translate, Pi.smul_apply, smul_eq_mul, map_mul, map_mul, Complex.ofReal_one, one_mul,
-    (hChart24 a a3).1,
-    (hChart24 _ (nsmul_mem a1 n)).2 a a3, (hChart24 _ (by
+    (hTorsionLiftAux a a3).1,
+    (hTorsionLiftAux _ (nsmul_mem a1 n)).2 a a3, (hTorsionLiftAux _ (by
       rw [smul_add]; exact add_mem a3 (nsmul_mem a1 n))).1, map_add, map_zpow₀, map_neg,
     map_one] at c1
   have m := u1 _ a1
@@ -393,15 +395,15 @@ theorem exists_rational_conjugate_theta_lifts (h : IsPeriodMatrix Ω) (σ : Ring
         positivity) hU (rat_pair_mem_lattice_iff.2 hb)
       rw [e2 x (by rw [mul_comm, mul_smul]; exact nsmul_mem hm _), mul_div_cancel_right₀ _ hxSpec]
       exact e2 y (by rw [mul_smul]; exact nsmul_mem hn _)
-  · obtain ⟨U, u1, -, hDecomp53⟩ := k N hN
+  · obtain ⟨U, u1, -, hLiftProperty⟩ := k N hN
     obtain ⟨U', v1, v2⟩ := exists_rational_lattice_restriction u1
     have e : ∀ a b : RationalCoordinatePair (Fin g),
       ((rationalSymplecticPairing a b : ℚ) : ℂ) = (symplecticPairing3 (rationalToRealPair a) (rationalToRealPair b) : ℝ) :=
       fun a b => by
       simp [symplecticPairing3, rationalSymplecticPairing, rationalToRealPair, dotProduct]
-    exact ⟨U', v2, fun a ha => ⟨v1 a ▸ (hDecomp53 _ (nsmul_rat_pair_mem_lattice_iff.2 ha)).1, fun b hb => by
+    exact ⟨U', v2, fun a ha => ⟨v1 a ▸ (hLiftProperty _ (nsmul_rat_pair_mem_lattice_iff.2 ha)).1, fun b hb => by
       rw [e, e, v1, v1,
-        (hDecomp53 _ (nsmul_rat_pair_mem_lattice_iff.2 ha)).2 _ (nsmul_rat_pair_mem_lattice_iff.2 hb)]⟩⟩
+        (hLiftProperty _ (nsmul_rat_pair_mem_lattice_iff.2 ha)).2 _ (nsmul_rat_pair_mem_lattice_iff.2 hb)]⟩⟩
 
 theorem theta_action_of_inertia_fixed {c E θ} {Φ : absoluteFixingGroup M →* AddMonoid.End
     (RationalCoordinatePair (Fin g) ⧸ integerLattice2 (Fin g))} (h : ComplexThetaRealization e Ω c E θ)

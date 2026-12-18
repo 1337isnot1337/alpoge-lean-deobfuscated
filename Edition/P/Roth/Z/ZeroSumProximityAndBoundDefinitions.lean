@@ -1,6 +1,7 @@
 /- Reading edition
 Formulates positivity and height estimates, specifies frames relating zero-sum tuples to
-proximity, and defines numerical bounds involving the number of coordinate pairs.
+proximity, and defines numerical bounds involving the number of coordinate pairs. The name
+hhNonneg2 is misleading: it is a numerical quantity, not a nonnegativity statement.
 -/
 
 module
@@ -14,10 +15,10 @@ open NumberField
 
 def lhsLogProximityIdentity : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n R : ℕ) (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex3 : FinitePlace K → Fin n → Fin R) (x : Fin n → K), x ≠ 0 →
-    (∀ w i, L (archIndex w i) ⬝ᵥ x ≠ 0) → (∀ v ∈ T, ∀ i, L (finiteIndex3 v i) ⬝ᵥ x ≠ 0) →
-      0 < lhs L T archIndex finiteIndex3 x ∧
-        Real.log (lhs L T archIndex finiteIndex3 x) = -((Module.finrank ℚ K : ℝ) * frameProximitySum L T archIndex finiteIndex3 x)
+    (archIndex : InfinitePlace K → Fin n → Fin R) (finiteIndex : FinitePlace K → Fin n → Fin R) (x : Fin n → K), x ≠ 0 →
+    (∀ w i, L (archIndex w i) ⬝ᵥ x ≠ 0) → (∀ v ∈ T, ∀ i, L (finiteIndex v i) ⬝ᵥ x ≠ 0) →
+      0 < lhs L T archIndex finiteIndex x ∧
+        Real.log (lhs L T archIndex finiteIndex x) = -((Module.finrank ℚ K : ℝ) * frameProximitySum L T archIndex finiteIndex x)
 
 def relativeHeightPositive : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ) (x : Fin n → K), x ≠ 0 → 0 < relativeMultiplicativeHeight x
@@ -29,9 +30,9 @@ def listHeightAndLogBounds : Prop :=
 def zeroSumFrameProximityBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ), 2 ≤ n → ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 →
     NoVanishingSubsum x → ∃ (T : Finset (FinitePlace K)) (archIndex : InfinitePlace K → Fin n → Fin (n + 1))
-      (finiteIndex3 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms n) T archIndex finiteIndex3 ∧
+      (finiteIndex : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms n) T archIndex finiteIndex ∧
       Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ) = logRadical2 x ∧
-      ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ frameProximitySum (sumAndCoordinateForms n) T archIndex finiteIndex3 (fun j : Fin n => x j.succ)
+      ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ frameProximitySum (sumAndCoordinateForms n) T archIndex finiteIndex (fun j : Fin n => x j.succ)
 
 def zeroSumTailHeightBounds : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ), 1 ≤ n → ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 →

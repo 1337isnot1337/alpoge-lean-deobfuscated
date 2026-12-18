@@ -1,6 +1,5 @@
 /- Reading edition
-Derives a plane model height estimate from effective Shafarevich, proves the
-shifted Ackermann function computable and bounds degrees and local log norms.
+Derives a plane model height bound from an assumed small model input, proves computability of `fun b => ack 28 (b + 5)`, and assembles imported ingredients into a conjunction of explicit bounds, degree difference bounds, and a local log norm bound. Warning: plain binders `top`, `zero`, `le`, and `two` are components of the assumed data and do not state their own types; `upper_bound2` is an imported name with a suffix.
 -/
 
 import P.SurfaceInequalities.B.BmyMainConsequences

@@ -1,18 +1,10 @@
 /- Reading edition
-P.M46334 · Why the root height bound costs [F : ℚ] log 2
-
-Divide a nonzero polynomial by its leading coefficient. This preserves both its roots
-and the projective height of its coefficient tuple (lines 167–185).
-
-At a place v write M for the largest coefficient absolute value and r for v(α).
-Monicity gives M ≥ 1. If r > 1, move the leading term to the other side of the
-degree n relation. The triangle inequality gives rⁿ ≤ M(1 + r + ⋯ + rⁿ⁻¹),
-so r − 1 < M and r ≤ 2M. The positive root of X² − X − 1 already exceeds M = 1
-at the real place. At a nonarchimedean place one term bounds the sum, giving
-rⁿ ≤ M rⁿ⁻¹ and hence r ≤ M (lines 28–82).
-
-Only the archimedean factors contribute a 2. Their total weight is the field
-degree [F : ℚ], so taking logs adds [F : ℚ] log 2 (lines 111–165).
+For a nonzero polynomial over a number field `F` and a root `α`, proves `logHeight₁ α ≤ logHeight`
+of the coefficient tuple `+ finrank ℚ F * log 2`. Dividing by the leading coefficient preserves
+the root relation and the log height, so assume a monic relation. At any absolute value, with `M`
+the largest coefficient absolute value, `max (v α) 1 ≤ 2M`; at a nonarchimedean place the
+ultrametric bound gives `max (v α) 1 ≤ M`. Hence only archimedean places contribute a factor 2,
+and taking logs adds `finrank ℚ F * log 2`.
 -/
 
 module

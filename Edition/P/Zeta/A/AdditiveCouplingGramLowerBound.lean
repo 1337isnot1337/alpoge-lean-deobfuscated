@@ -1,6 +1,18 @@
 /- Reading edition
-Bounds the scale error product by an inverse power of Z and proves a quantitative lower
-bound on the Gram pairing under approximate additive coupling of lifted coordinates.
+Proves `e_mul_T_sq_le_inv_Z_pow`: if `E.withinBounds (K + 2)`, then `E.sc.e * E.sc.T ^ 2 ≤ (E.Z
+^ K)⁻¹`. Proves `gram_add_coupling_lower`: for each `k`, there are `k'` and `c` such that the
+lower bound below holds for every `E` with `E.withinBounds c`. The hypotheses bound `m` and `r`,
+require `GaloisWeightFamily.On2 E.g m a` and `GaloisWeightFamily.On2 E.g m s`, require `a τ j μ
+≤ s τ j μ` for all `τ j μ`, and assume `E.liftStable m r (E.Z ^ k')⁻¹ s` and
+`E.AdmissibleModulus m r E.top`. They also assume `Uniform2 D`, `Uniform2 (pair2 W D')`, and
+`Uniform2 A`. Two `prob` hypotheses bound disagreement of `E.upper_companion` values and failure
+of the `E.w.galoisIntegerLift` additive relation by `E.sc.τ / 8`. The conclusion is
+`totalCrossEnergy m a a - (E.Z ^ k)⁻¹ ≤ pairing2 (E.restrictedGather a (E.complementModulus E.υ)
+W ⊞₂ E.restrictedGather s E.top D) (E.restrictedGather a E.top A)`. The proof uses imported
+bounds including `size_params_top`, `norm_rows_sq_le_self_pairing_add`, and
+`profile_self_pairing_le_cube`. Warning: `hHouseNonneg` is not a nonnegativity statement,
+`hImageAdmissible` concerns `E.complementModulus E.υ` rather than an image, and `hWitness` is a
+defining equation rather than a witness.
 -/
 
 module
@@ -55,19 +67,19 @@ theorem gram_add_coupling_lower : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroDensi
   obtain ⟨cN, hN⟩ := ZetaTheory.ZeroDensityData2.ExistenceBounds.norm_rows_sq_le_self_pairing_add (L := L)
   obtain ⟨cG, hG⟩ := ZetaTheory.ZeroDensityData2.ExistenceBounds.profile_self_pairing_le_cube (L := L)
   refine ⟨k + 3, cF + c1 + cN + cG + k + 5, ?_⟩
-  intro E hE m r a s hm1 hMoment hmn haHyp hsHyp hr hle hGood hValid D D' A W hD hDomainAux hA hres hFormula
+  intro E hE m r a s hm1 hmLeZ hmn haHyp hsHyp hr hle hGood hValid D D' A W hD hDomainAux hA hres hFormula
   have hHundredLeZ : (100 : ℝ) ≤ E.Z := E.hundred_le
   have hOneLeZ : (1 : ℝ) ≤ E.Z := le_trans (by norm_num) hHundredLeZ
   have hZPos : 0 < E.Z := by linarith
   have hOneLeExponent : 1 ≤ E.depth6 := le_trans (by omega) hE.1
   have hTwoLeExponent : 2 ≤ E.depth6 := le_trans (by omega) hE.1
   have hErrorTSqLeInvZPow : E.sc.e * E.sc.T ^ 2 ≤ (E.Z ^ (k + 3))⁻¹ := e_mul_T_sq_le_inv_Z_pow E (k + 3) (hE.mono (by omega))
-  obtain ⟨aWitness, hAWitnessSpec⟩ := hF E (hE.mono (by omega)) m r a hm1 hMoment hmn haHyp hr hValid
-  obtain ⟨sWitness, hSWitnessSpec⟩ := hF E (hE.mono (by omega)) m r s hm1 hMoment hmn hsHyp hr hValid
+  obtain ⟨aWitness, hASizeParamsComplement⟩ := hF E (hE.mono (by omega)) m r a hm1 hmLeZ hmn haHyp hr hValid
+  obtain ⟨sWitness, hSSizeParamsComplement⟩ := hF E (hE.mono (by omega)) m r s hm1 hmLeZ hmn hsHyp hr hValid
   have htA : ShiftChainCondition E.w E.sc E.depth6 E.B m a := ⟨hm1, hmn, E.g, E.width_params_exist, E.hAdmit, haHyp⟩
   have htS : ShiftChainCondition E.w E.sc E.depth6 E.B m s := ⟨hm1, hmn, E.g, E.width_params_exist, E.hAdmit, hsHyp⟩
   have hTopAdmissible2 : IsAdmissibleExtension E.w E.sc m E.top := aWitness.2.2.2.2
-  have hImageAdmissible : IsAdmissibleExtension E.w E.sc m (E.complementModulus E.υ) := hAWitnessSpec.2.2.2.2
+  have hImageAdmissible : IsAdmissibleExtension E.w E.sc m (E.complementModulus E.υ) := hASizeParamsComplement.2.2.2.2
   have hD' : Uniform2 D' := hDomainAux.snd
   set ε : ℝ := (E.Z ^ (k + 3))⁻¹ with hε
   have hε0 : 0 ≤ ε := by positivity
@@ -75,20 +87,20 @@ theorem gram_add_coupling_lower : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroDensi
   have hInvZPowEqEpsilonMulCube : (E.Z ^ k)⁻¹ = ε * E.Z ^ 3 := by
     rw [hε, pow_add, mul_inv, mul_assoc, inv_mul_cancel₀ (by positivity), mul_one]
   have s1 : dist (E.restrictedGather s E.top D) (E.restrictedGather s E.top D') ≤ ε := hGood E.top E.top D D' hValid hValid hD hD' hres
-  let boolLevel : Bool → ℕ := fun b => cond b E.top (E.complementModulus E.υ)
-  have hq : ∀ b, NeZero (boolLevel b) := fun b => by
+  let boolModulus : Bool → ℕ := fun b => cond b E.top (E.complementModulus E.υ)
+  have hq : ∀ b, NeZero (boolModulus b) := fun b => by
     cases b
     · exact E.complementModulus_neZero _
     · exact E.top_neZero
-  let copyOfBool : ∀ b, SampleDomain → ResidueVector E.w.D (boolLevel b) := fun b => Bool.rec (motive := fun b => SampleDomain → ResidueVector E.w.D (boolLevel b)) W D' b
-  let scalarOfBool : Bool → GaloisWeightFamily L := fun b => cond b s a
-  have hSizeParams : ∀ b, E.SizeParams m (scalarOfBool b) (boolLevel b) := fun b => by
+  let residueMapOfBool : ∀ b, SampleDomain → ResidueVector E.w.D (boolModulus b) := fun b => Bool.rec (motive := fun b => SampleDomain → ResidueVector E.w.D (boolModulus b)) W D' b
+  let weightFamilyOfBool : Bool → GaloisWeightFamily L := fun b => cond b s a
+  have hSizeParams : ∀ b, E.SizeParams m (weightFamilyOfBool b) (boolModulus b) := fun b => by
     cases b
-    · exact hAWitnessSpec
+    · exact hASizeParamsComplement
     · exact sWitness
-  have hCombined : E.jointlyNondegenerate copyOfBool := by
-    let e : (ResidueVector E.w.D (E.complementModulus E.υ) × ResidueVector E.w.D E.top) ≃ (∀ b, ResidueVector E.w.D (boolLevel b)) :=
-      { toFun := fun p b => Bool.rec (motive := fun b => ResidueVector E.w.D (boolLevel b)) p.1 p.2 b
+  have hCombined : E.jointlyNondegenerate residueMapOfBool := by
+    let e : (ResidueVector E.w.D (E.complementModulus E.υ) × ResidueVector E.w.D E.top) ≃ (∀ b, ResidueVector E.w.D (boolModulus b)) :=
+      { toFun := fun p b => Bool.rec (motive := fun b => ResidueVector E.w.D (boolModulus b)) p.1 p.2 b
         invFun := fun f => (f false, f true)
         left_inv := fun p => rfl
         right_inv := fun f => funext fun b => by cases b <;> rfl }
@@ -98,7 +110,7 @@ theorem gram_add_coupling_lower : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroDensi
     funext o b
     cases b <;> rfl
   have hcard : (Fintype.card Bool : ℝ) ≤ E.Z ^ 1 := by simp; linarith
-  have s2 := h1 E (hE.mono (by omega)) m scalarOfBool boolLevel copyOfBool hcard hSizeParams hCombined
+  have s2 := h1 E (hE.mono (by omega)) m weightFamilyOfBool boolModulus residueMapOfBool hcard hSizeParams hCombined
   have hBoolMetric : ∀ {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] (u : Bool → X),
       coneSum Finset.univ u = u false ⊞₂ u true := by
     intro X _ _ _ u
@@ -138,21 +150,21 @@ theorem gram_add_coupling_lower : ∀ k : ℕ, ∃ k' c : ℕ, ∀ E : ZeroDensi
   have hZCubeLe : E.Z ^ 3 + 1 ≤ (E.Z ^ 2) ^ 2 := by nlinarith
   have hNormULe : norm2 U ≤ E.Z ^ 2 := by
     have n1 := hN E (hE.mono (by omega)) m E.top a A aWitness hA
-    have hHouseNonneg := hG E (hE.mono (by omega)) m a haHyp hMoment
+    have hHouseNonneg := hG E (hE.mono (by omega)) m a haHyp hmLeZ
     have h0 : 0 ≤ norm2 U := dist_nonneg
     exact (pow_le_pow_iff_left₀ h0 (by positivity) two_ne_zero).mp (by linarith)
   have hNormRowsLe : norm2 (E.restrictedGather s E.top D') ≤ E.Z ^ 2 := by
     have n1 := hN E (hE.mono (by omega)) m E.top s D' sWitness hD'
-    have hHouseNonneg := hG E (hE.mono (by omega)) m s hsHyp hMoment
+    have hHouseNonneg := hG E (hE.mono (by omega)) m s hsHyp hmLeZ
     have h0 : 0 ≤ norm2 (E.restrictedGather s E.top D') := dist_nonneg
     exact (pow_le_pow_iff_left₀ h0 (by positivity) two_ne_zero).mp (by linarith)
-  have hNormReducedU : norm2 u ≤ E.Z ^ 2 := by rw [← ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict E.S u]; exact hNormULe
-  have hNormReducedV : norm2 v ≤ E.Z ^ 2 := by rw [← ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict E.S v]; exact hNormRowsLe
+  have hNormEvalOrZeroULe : norm2 u ≤ E.Z ^ 2 := by rw [← ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict E.S u]; exact hNormULe
+  have hNormEvalOrZeroVLe : norm2 v ≤ E.Z ^ 2 := by rw [← ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict E.S v]; exact hNormRowsLe
   have hNormYLe : norm2 Y ≤ 2 * E.Z ^ 2 := by
     rw [hY, ZetaTheory.ImportedHeightTransferSite.ReductionIndependence.norm_from_zero_restrict E.S]
     have := AuxiliaryTheory.MetricCone.dist_box_eq_of_compatible u v 0 0
     rw [AuxiliaryTheory.MetricCone.zero_box] at this
-    unfold norm2 at hNormReducedU hNormReducedV ⊢
+    unfold norm2 at hNormEvalOrZeroULe hNormEvalOrZeroVLe ⊢
     linarith
   have hNormLeAddDist : norm2 combinedRows ≤ norm2 Y + dist combinedRows Y := by
     unfold norm2

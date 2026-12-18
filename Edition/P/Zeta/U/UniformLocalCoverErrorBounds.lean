@@ -1,6 +1,8 @@
 /- Reading edition
-Combines uniform bounds on local mesh widths and logarithmic error terms to obtain an
-explicit inverse eighth power estimate for sufficiently large x.
+Bounds the local mesh error by a constant times the inverse twenty-seventh power of x
+for large x, then combines it with a scaled product estimate to obtain the local cover
+error bound with an inverse eighth power. The names windowProfileFamily2, bound5,
+Support2 and index7 are archive names. Their roles come from the setup types.
 -/
 
 module
@@ -29,7 +31,7 @@ theorem eventually_local_mesh_error_le : ∀ (β₀ A a : ℝ) (K₀ Q cH : ℕ)
       |40 * (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) * ((a + 12) * cH + 11 * (a + 31))|) * Real.log x + 3)
       =o[Filter.atTop] id :=
     (Real.isLittleO_log_id_atTop.const_mul_left _).add (Asymptotics.isLittleO_const_id_atTop _)
-  have homogeneousEvaluation : ∀ᶠ x : ℝ in Filter.atTop, Real.exp 2 ≤ x ∧
+  have hEventuallyBound : ∀ᶠ x : ℝ in Filter.atTop, Real.exp 2 ≤ x ∧
       (3 * |(a + 12) * (cH : ℝ) + 10 * (a + 8)| +
         |40 * (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) * ((a + 12) * cH + 11 * (a + 31))|) * Real.log x + 3 ≤ x := by
     filter_upwards [hlo.bound one_pos, Filter.eventually_ge_atTop (Real.exp 2)] with x hx hx2
@@ -37,7 +39,7 @@ theorem eventually_local_mesh_error_le : ∀ (β₀ A a : ℝ) (K₀ Q cH : ℕ)
     have hx0 : 0 ≤ x := (Real.exp_pos 2).le.trans hx2
     simp only [Real.norm_eq_abs, id, one_mul, abs_of_nonneg hx0] at hx
     exact (le_abs_self _).trans hx
-  obtain ⟨x₀, hx₀⟩ := Filter.eventually_atTop.mp homogeneousEvaluation
+  obtain ⟨x₀, hx₀⟩ := Filter.eventually_atTop.mp hEventuallyBound
   refine ⟨x₀, ?_⟩
   intro windowProfileFamily2 bound5 upperExponent c B Support2 R hx
   obtain ⟨hxe, hxl⟩ := hx₀ _ hx
@@ -138,27 +140,27 @@ theorem eventually_local_mesh_error_le : ∀ (β₀ A a : ℝ) (K₀ Q cH : ℕ)
   linarith
 
 
-theorem scaled_product_le_error_budget {x G scaleFactor12 I P errorTerm12 r n : ℝ} (hx : 1 ≤ x) (hGNonneg : 0 ≤ G) (hG : 320 * G ≤ x) (hScaleFactorNonneg : 0 ≤ scaleFactor12)
-    (hI : 1 ≤ I) (hP0 : 0 < P) (hP : P ≤ 2 * I * x) (hExprNonneg : 0 ≤ errorTerm12) (hErrorBound15 : errorTerm12 ≤ 10 * x ^ (-27 : ℝ))
+theorem scaled_product_le_error_budget {x G scaleFactor I P errorTerm r n : ℝ} (hx : 1 ≤ x) (hGNonneg : 0 ≤ G) (hG : 320 * G ≤ x) (hScaleFactorNonneg : 0 ≤ scaleFactor)
+    (hI : 1 ≤ I) (hP0 : 0 < P) (hP : P ≤ 2 * I * x) (hExprNonneg : 0 ≤ errorTerm) (hErrorBound : errorTerm ≤ 10 * x ^ (-27 : ℝ))
     (hr0 : 0 ≤ r) (hr : r ≤ 2 * x ^ 2) (hnNonneg : 0 ≤ n) (hn : n ≤ 2 * x) :
-    G * (r * n * scaleFactor12 * errorTerm12) ≤ I * scaleFactor12 * x ^ (-8 : ℝ) / (4 * P) := by
+    G * (r * n * scaleFactor * errorTerm) ≤ I * scaleFactor * x ^ (-8 : ℝ) / (4 * P) := by
   have hx0 : 0 < x := by linarith
   have hu0 : 0 < x ^ (-27 : ℝ) := Real.rpow_pos_of_pos hx0 _
   have hNegPowerSplit : x ^ (-8 : ℝ) = x ^ (-27 : ℝ) * x ^ 19 := by
     rw [← Real.rpow_natCast, ← Real.rpow_add hx0]; norm_num
   have hx2 : 0 ≤ 2 * x ^ 2 := by positivity
   have h1 : r * n ≤ (2 * x ^ 2) * (2 * x) := mul_le_mul hr hn hnNonneg hx2
-  have h2 : r * n * scaleFactor12 ≤ (2 * x ^ 2) * (2 * x) * scaleFactor12 := mul_le_mul_of_nonneg_right h1 hScaleFactorNonneg
-  have h3 : r * n * scaleFactor12 * errorTerm12 ≤ (2 * x ^ 2) * (2 * x) * scaleFactor12 * (10 * x ^ (-27 : ℝ)) :=
-    mul_le_mul h2 hErrorBound15 hExprNonneg (mul_nonneg (mul_nonneg hx2 (by linarith)) hScaleFactorNonneg)
-  have h4 : G * (r * n * scaleFactor12 * errorTerm12) ≤ G * ((2 * x ^ 2) * (2 * x) * scaleFactor12 * (10 * x ^ (-27 : ℝ))) :=
+  have h2 : r * n * scaleFactor ≤ (2 * x ^ 2) * (2 * x) * scaleFactor := mul_le_mul_of_nonneg_right h1 hScaleFactorNonneg
+  have h3 : r * n * scaleFactor * errorTerm ≤ (2 * x ^ 2) * (2 * x) * scaleFactor * (10 * x ^ (-27 : ℝ)) :=
+    mul_le_mul h2 hErrorBound hExprNonneg (mul_nonneg (mul_nonneg hx2 (by linarith)) hScaleFactorNonneg)
+  have h4 : G * (r * n * scaleFactor * errorTerm) ≤ G * ((2 * x ^ 2) * (2 * x) * scaleFactor * (10 * x ^ (-27 : ℝ))) :=
     mul_le_mul_of_nonneg_left h3 hGNonneg
   have hI0 : 0 < I := by linarith
-  have hnum : 0 ≤ I * scaleFactor12 * x ^ (-8 : ℝ) := by
+  have hnum : 0 ≤ I * scaleFactor * x ^ (-8 : ℝ) := by
     rw [hNegPowerSplit]; exact mul_nonneg (mul_nonneg hI0.le hScaleFactorNonneg) (mul_nonneg hu0.le (pow_nonneg hx0.le _))
-  have h5 : I * scaleFactor12 * x ^ (-8 : ℝ) / (8 * I * x) ≤ I * scaleFactor12 * x ^ (-8 : ℝ) / (4 * P) :=
+  have h5 : I * scaleFactor * x ^ (-8 : ℝ) / (8 * I * x) ≤ I * scaleFactor * x ^ (-8 : ℝ) / (4 * P) :=
     div_le_div_of_nonneg_left hnum (by linarith) (by linarith)
-  have hQuotientEq : I * scaleFactor12 * x ^ (-8 : ℝ) / (8 * I * x) = scaleFactor12 * x ^ (-27 : ℝ) * x ^ 18 / 8 := by
+  have hQuotientEq : I * scaleFactor * x ^ (-8 : ℝ) / (8 * I * x) = scaleFactor * x ^ (-27 : ℝ) * x ^ 18 / 8 := by
     rw [hNegPowerSplit]
     field_simp
   have h7 : 320 * G * x ^ 3 ≤ x ^ 18 := by
@@ -166,9 +168,9 @@ theorem scaled_product_le_error_budget {x G scaleFactor12 I P errorTerm12 r n : 
     calc 320 * G * x ^ 3 ≤ x * x ^ 3 := mul_le_mul_of_nonneg_right hG (by positivity)
       _ ≤ x ^ 15 * x ^ 3 := mul_le_mul_of_nonneg_right hXLePowFifteen (by positivity)
       _ = x ^ 18 := by ring
-  have hCoeffNegPowNonneg : 0 ≤ scaleFactor12 * x ^ (-27 : ℝ) := mul_nonneg hScaleFactorNonneg hu0.le
+  have hCoeffNegPowNonneg : 0 ≤ scaleFactor * x ^ (-27 : ℝ) := mul_nonneg hScaleFactorNonneg hu0.le
   have hScaledBound := mul_le_mul_of_nonneg_left h7 hCoeffNegPowNonneg
-  have hGProductBound : G * ((2 * x ^ 2) * (2 * x) * scaleFactor12 * (10 * x ^ (-27 : ℝ))) ≤ scaleFactor12 * x ^ (-27 : ℝ) * x ^ 18 / 8 := by
+  have hGProductBound : G * ((2 * x ^ 2) * (2 * x) * scaleFactor * (10 * x ^ (-27 : ℝ))) ≤ scaleFactor * x ^ (-27 : ℝ) * x ^ 18 / 8 := by
     nlinarith [hScaledBound]
   linarith
 
@@ -195,18 +197,18 @@ theorem eventually_local_cover_error_le :
   have hlo : (fun x : ℝ => 3 * |(a + 12) * (cH : ℝ) + 10 * (a + 8)| * Real.log x + 3 * Real.log 2)
       =o[Filter.atTop] id :=
     (Real.isLittleO_log_id_atTop.const_mul_left _).add (Asymptotics.isLittleO_const_id_atTop _)
-  have homogeneousEvaluation : ∀ᶠ x : ℝ in Filter.atTop, Real.exp 2 ≤ x ∧ 320 * (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) ≤ x ∧
+  have hEventuallyBound : ∀ᶠ x : ℝ in Filter.atTop, Real.exp 2 ≤ x ∧ 320 * (Fintype.card (L ≃ₐ[ℚ] L) : ℝ) ≤ x ∧
       3 * |(a + 12) * (cH : ℝ) + 10 * (a + 8)| * Real.log x + 3 * Real.log 2 ≤ x := by
     filter_upwards [hlo.bound one_pos, Filter.eventually_ge_atTop (Real.exp 2),
-      Filter.eventually_ge_atTop (320 * (Fintype.card (L ≃ₐ[ℚ] L) : ℝ))] with x hx hx2 hXBound17
-    refine ⟨hx2, hXBound17, ?_⟩
+      Filter.eventually_ge_atTop (320 * (Fintype.card (L ≃ₐ[ℚ] L) : ℝ))] with x hx hx2 hCardBound
+    refine ⟨hx2, hCardBound, ?_⟩
     have hx0 : 0 ≤ x := (Real.exp_pos 2).le.trans hx2
     simp only [Real.norm_eq_abs, id, one_mul, abs_of_nonneg hx0] at hx
     exact (le_abs_self _).trans hx
-  obtain ⟨x₂, hx₂⟩ := Filter.eventually_atTop.mp homogeneousEvaluation
+  obtain ⟨x₂, hx₂⟩ := Filter.eventually_atTop.mp hEventuallyBound
   refine ⟨max x₁ x₂, ?_⟩
   intro Support2 R hx p hp
-  obtain ⟨hxe, hXBound17, hxl⟩ := hx₂ _ (le_trans (le_max_right _ _) hx)
+  obtain ⟨hxe, hCardBound, hxl⟩ := hx₂ _ (le_trans (le_max_right _ _) hx)
   have hb := hx₁ windowProfileFamily2 bound5 upperExponent c B Support2 R (le_trans (le_max_left _ _) hx) p
   have hx3 : 3 ≤ Support2.x := by linarith [Real.add_one_le_exp (2 : ℝ)]
   have hx1 : 1 ≤ Support2.x := by linarith
@@ -263,7 +265,7 @@ theorem eventually_local_cover_error_le :
     have h2 : 0 ≤ (⌈Support2.x ^ (a + 3)⌉₊ : ℝ) * (R.L' p).bandWidth := mul_nonneg hCeilNonneg hlen0
     have h3 : 0 ≤ ((R.L' p).index7 : ℝ) * (R.L' p).g.η := by positivity
     linarith
-  have hErrorBound15 : 2 * (((R.L' p).N₁ : ℝ) * (R.L' p).g.η) * Real.log Support2.x +
+  have hErrorBound : 2 * (((R.L' p).N₁ : ℝ) * (R.L' p).g.η) * Real.log Support2.x +
       (⌈Support2.x ^ (a + 3)⌉₊ : ℝ) * (R.L' p).bandWidth + ((R.L' p).index7 : ℝ) * (R.L' p).g.η ≤
       10 * Support2.x ^ (-27 : ℝ) := by
     have hCeilMulEtaNonneg : 0 ≤ (⌈Support2.x ^ (a + 3)⌉₊ : ℝ) * (2 * (R.L' p).g.η) := mul_nonneg hCeilNonneg (by linarith)
@@ -350,7 +352,7 @@ theorem eventually_local_cover_error_le :
     have h3 : 3 * R.logBaseModulus ≤ Support2.x := by linarith
     have : (Support2.I : ℝ) * R.componentInterval ≤ Support2.I * Support2.x := mul_le_mul_of_nonneg_left (hpc.trans h3) (Nat.cast_nonneg _)
     linarith
-  exact MeshErrorEstimates.scaled_product_le_error_budget hx1 (Nat.cast_nonneg _) hXBound17 hScaleFactorNonneg hI1 hP0 hP hExprNonneg hErrorBound15 (Nat.cast_nonneg _) hr
+  exact MeshErrorEstimates.scaled_product_le_error_budget hx1 (Nat.cast_nonneg _) hCardBound hScaleFactorNonneg hI1 hP0 hP hExprNonneg hErrorBound (Nat.cast_nonneg _) hr
     (Nat.cast_nonneg _) hn
 
 end ZetaTheory.LocalCoverErrorBounds

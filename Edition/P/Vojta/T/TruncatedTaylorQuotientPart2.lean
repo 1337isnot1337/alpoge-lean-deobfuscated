@@ -1,7 +1,8 @@
 /- Reading edition
-Builds the quotient of Witt coordinate polynomials by high weight monomials with truncated
-evaluation maps, proves compatibility with coefficients and truncation, and combines
-geometric lifting with clearing to obtain the Taylor quotient statement.
+Transports points and ideal vanishing along ring maps. Builds the quotient of Witt
+coordinate polynomials by monomials of weight at least t + 1, with truncated
+evaluation maps. Proves compatibility with coefficients and truncation, and
+combines geometric lifting with clearing to obtain the Taylor quotient statement.
 -/
 
 module
@@ -177,10 +178,10 @@ theorem taylor_quotient_of_lift_and_clearing : TaylorFromLift := by
       ev (PrimeCoordinates.PrimeFieldClosure p) _ (truncWittFamily p S s n t) (monomial J' 1) = 0 := fun J' hJ' => by
     rw [map_monomial_eq, map_monomial, map_one]
     exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span ⟨J', by push_cast at hJ'; exact hJ', rfl⟩)
-  obtain ⟨coefficients, v', hThetaAux, hv'⟩ := hRhoResult (TruncQuotient p S s n t) (fun i => truncMap p S s n t (T i))
+  obtain ⟨coefficients, v', hPointConditions, hv'⟩ := hRhoResult (TruncQuotient p S s n t) (fun i => truncMap p S s n t (T i))
     (truncWittFamily p S s n t) (truncMap p S s n t Θ) (fun f => truncMap p S s n t (v f)) hSpecializedResult hHighWeight
   have hFEval := hF (TruncQuotient p S s n t) ((fun i => truncMap p S s n t (T i)) + truncWittFamily p S s n t) coefficients v'
-    (fun b => Units.map (truncMap p S s n t) (u b)) hThetaAux.1 hThetaAux.2.1 hThetaAux.2.2
+    (fun b => Units.map (truncMap p S s n t) (u b)) hPointConditions.1 hPointConditions.2.1 hPointConditions.2.2
   have hv'' : ∀ f, WittCoeffAgreement n (v' f) (((fun f => truncMap p S s n t (v f)) *
       taylorFamily ρ (fun f => truncMap p S s n t (v f)) (truncWittFamily p S s n t)) f) := hv'
   have hg0 : (κ.evalFrameMonomial 𝓜 l E v' (fun b => Units.map (truncMap p S s n t) (u b))).coeff 0 =

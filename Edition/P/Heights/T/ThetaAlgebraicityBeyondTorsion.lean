@@ -1,6 +1,8 @@
 /- Reading edition
 Uses polynomial equations for joint projective images and invariance under field
 embeddings to extend algebraicity of theta values from torsion to represented points.
+Warning: `curve_valuation_ratio_cases` proves the theta algebraicity statement from torsion.
+No curve, valuation, or ratio case appears in it.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements

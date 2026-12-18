@@ -1,6 +1,7 @@
 /- Reading edition
-Shows that the imported zero constant is a computable function by assembling computability
-facts for its admissible bound data.
+Shows that the imported constant function is computable by assembling computability facts
+for its admissible bound data. The statement does not say the function is zero. Zero is part
+of its imported name.
 -/
 
 import P.Arithmetic.C.ConditionalEffectiveAbcConstruction

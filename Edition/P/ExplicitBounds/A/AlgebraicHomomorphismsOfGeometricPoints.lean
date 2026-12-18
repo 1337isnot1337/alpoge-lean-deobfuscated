@@ -1,6 +1,14 @@
 /- Reading edition
-Defines algebraic and Galois equivariant homomorphisms of geometric points and proves that
-algebraicity is preserved by composition, addition and negation.
+Defines `IsAlgebraicHom` for a homomorphism between algebraic point groups and
+`IsEquivariantAlgebraicHom`, which adds equivariance under `absoluteFixingGroup` for
+varieties over the same field. It proves the equivalent over-category form
+`is_algebraic_hom_iff_over_morphism`, and that algebraicity holds for the identity and is
+preserved by composition, addition and negation (`is_algebraic_hom_id`,
+`IsAlgebraicHom.comp`, `IsAlgebraicHom.add`, `IsAlgebraicHom.neg2`).
+It only defines `UniformizationEmbeddingTransfer`, the statement that a normalized complex
+uniformization at one embedding gives one at another. It does not prove that statement.
+It also proves `differential_span_base_change`: a differential expansion transfers to the
+tensor product with another field algebra, with each parameter tensored with 1.
 -/
 
 import P.ExplicitBounds.E.EtaleChartsAndSectionDifferentials

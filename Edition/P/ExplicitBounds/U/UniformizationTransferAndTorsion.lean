@@ -1,7 +1,8 @@
 /- Reading edition
 Combines Jacobian chart derivatives with normalized exponentials to establish lattice
 kernels, transfer uniformizations between embeddings, and derive geometric divisibility
-and torsion cardinalities.
+and torsion cardinalities. The field name `hTranslate6` involves no translation. The
+names `hApplied8` and `hCompat84` each carry two unrelated meanings in this file.
 -/
 
 import P.ExplicitBounds.U.UniformizationAndGeometricTorsion
@@ -33,7 +34,7 @@ private theorem geom_sum_and_pow_mod_two2 {R : Type} [Ring R] (S : R) (k : ℕ) 
     · rw [pow_succ, b]
       noncomm_ring
 
-theorem geom_sum_two_power_factor {R : Type} [Ring R] {k : ℕ} (hkNe3 : k ≠ 0) :
+theorem geom_sum_two_power_factor {R : Type} [Ring R] {k : ℕ} (hkNeZero : k ≠ 0) :
     ∃ v : ℕ, ∀ S : R, ∃ U : R,
     ∑ i ∈ Finset.range k, (1 + 4 * S) ^ i = 2 ^ v • (1 + 2 * U) := by
   induction k using Nat.strong_induction_on with
@@ -55,11 +56,11 @@ theorem geom_sum_two_power_factor {R : Type} [Ring R] {k : ℕ} (hkNe3 : k ≠ 0
       noncomm_ring
 
 theorem periodic_orbit_first_step_eq {Λ : Type} [AddCommGroup Λ] [Module.Free ℤ Λ] (B : ℕ →
-    Λ) {k : ℕ} (hkNe3 : k ≠ 0)
+    Λ) {k : ℕ} (hkNeZero : k ≠ 0)
     (h : B k = B 0) (T : ∀ j : ℕ, ∃ S : Λ →+ Λ, ∀ i < k, ∃ z,
       B (i + 1) = B i + 4 • S (B i) + 2 ^ j • z) :
     B 1 = B 0 := by
-  obtain ⟨v, hv⟩ := geom_sum_two_power_factor (R := Module.End ℤ Λ) hkNe3
+  obtain ⟨v, hv⟩ := geom_sum_two_power_factor (R := Module.End ℤ Λ) hkNeZero
   have c {a b : Λ} {m : ℕ} (e : 2 ^ m • a = 2 ^ m • b) : a = b :=
     smul_right_injective Λ (pow_ne_zero m (two_ne_zero' ℤ)) (by
       simpa only [← natCast_zsmul, Nat.cast_pow, Nat.cast_ofNat] using e)
@@ -302,15 +303,15 @@ theorem StandardEtaleChart.exists_section_derivative_matrix {I : Type} [Fintype 
   choose c hc using fun i => section_fderiv_linear_combination (fun a =>
     etale_differential_expansion (n := n) C.o.toRingHom a 0) _ h0 (t i)
   refine ⟨of c, fun σ E _ _ u h => ?_⟩
-  obtain ⟨Z, z0, hInCone4, hMulVec8, hZProps⟩ := C.exists_differentiable_chart_lift_at_zero h
-  refine ⟨_, _, hasFDerivAt_pi.2 fun l => ((hMulVec8 (C.coordinate10 l)).hasFDerivAt).congr_of_eventuallyEq
+  obtain ⟨Z, z0, hZAlgebraMapEq, hZDifferentiableAt, hZProps⟩ := C.exists_differentiable_chart_lift_at_zero h
+  refine ⟨_, _, hasFDerivAt_pi.2 fun l => ((hZDifferentiableAt (C.coordinate10 l)).hasFDerivAt).congr_of_eventuallyEq
     (hZProps.mono fun x hx => by simp only [hx, StandardEtaleChart.coordinate_section_value]), hasFDerivAt_pi.2 fun i =>
-    ((section_value_differentiableAt_zero _ hMulVec8 (by
+    ((section_value_differentiableAt_zero _ hZDifferentiableAt (by
       simpa only [z0, Affine.spec_map_comp,
         Category.assoc] using (section_value_comp_specMap h0 σ).1)
       (t i)).2.hasFDerivAt).congr_of_eventuallyEq (hZProps.mono fun x hx => by simp only [hx]),
     fun v => funext fun i => ?_⟩
-  simp [hc i σ E Z z0 hInCone4 hMulVec8, mulVec, dotProduct, StandardEtaleChart.coordinate10]
+  simp [hc i σ E Z z0 hZAlgebraMapEq hZDifferentiableAt, mulVec, dotProduct, StandardEtaleChart.coordinate10]
 
 theorem StandardEtaleChart.exists_uniformization (σ : F →+* ℂ) :
     ∃ u : (Fin n → ℂ) →+ Points2 A σ, IsNormalizedComplexUniformization C.coordinateSection u ∧
@@ -373,7 +374,7 @@ theorem StandardEtaleChart.exists_uniformization (σ : F →+* ℂ) :
         Complex.underlyingSchemeHom ((Complex.specOverMap2 includeLeft ≫ κ) *
           (Complex.specOverMap2 includeRight ≫ C.θ)) := hkSpec.mono fun x hx => by
       rw [map_add, toMul_add, hx, hw, hChartProp, Complex.mul_eq_product_map_comp]; rfl
-    obtain ⟨hDiff, hDerivEq⟩ :=
+    obtain ⟨hEvMem, hSectionDiffAt⟩ :=
       section_value_differentiableAt_zero (V := W) (Z := fun x =>
       (productMap w (e₀.symm (k x))).toRingHom) _
       (fun a => by
@@ -384,10 +385,10 @@ theorem StandardEtaleChart.exists_uniformization (σ : F →+* ℂ) :
       (by rw [← hEvExpEq.self_of_nhds, add_zero]; exact hz) s
     have hTendsto : Tendsto (fun x => x - z) (𝓝 z) (𝓝 0) :=
       (continuous_sub_right z).tendsto' z 0 (sub_self z)
-    refine ⟨(hTendsto.eventually (hEvExpEq.and hDiff)).mono fun x hx => by
+    refine ⟨(hTendsto.eventually (hEvExpEq.and hEvMem)).mono fun x hx => by
       have := hx.1 ▸ hx.2
       rwa [add_sub_cancel] at this, ?_⟩
-    refine (DifferentiableAt.comp z ((sub_self z).symm ▸ hDerivEq)
+    refine (DifferentiableAt.comp z ((sub_self z).symm ▸ hSectionDiffAt)
       (differentiableAt_id.sub_const z)).congr_of_eventuallyEq
       ((hTendsto.eventually hEvExpEq).mono fun x hx => ?_)
     rw [add_sub_cancel] at hx
@@ -406,8 +407,8 @@ theorem StandardEtaleChart.exists_uniformization (σ : F →+* ℂ) :
       h1).trans ((C.coordinate_section_value _ l).trans ?_)
     rw [Pi.add_apply, ← congrFun h2 l, a2]
     exact (sub_add_cancel _ _).symm
-  · obtain ⟨Z, z0, hInCone4, hMulVec8, hZProps⟩ := C.exists_differentiable_chart_lift_at_zero hw
-    let Z' : E → C.S →ₐ[F] ℂ := fun x => ⟨Z x, hInCone4 x⟩
+  · obtain ⟨Z, z0, hZAlgebraMapEq, hZDifferentiableAt, hZProps⟩ := C.exists_differentiable_chart_lift_at_zero hw
+    let Z' : E → C.S →ₐ[F] ℂ := fun x => ⟨Z x, hZAlgebraMapEq x⟩
     have hEvCompEq : ∀ᶠ x in 𝓝 0, (w x).toOverHom = Complex.specOverMap2 (Z' x) ≫ C.θ :=
       hZProps.mono fun x hx => Over.OverMorphism.ext hx
     have hZ0Eq : Z' 0 = o := hoEq ▸ AlgHom.coe_ringHom_injective z0
@@ -416,7 +417,7 @@ theorem StandardEtaleChart.exists_uniformization (σ : F →+* ℂ) :
     · refine Tendsto.congr' (hEvCompEq.mono fun x hx => hx.symm) ?_
       rw [ho, ← hZ0Eq]
       exact ((Complex.continuous_affine_point_map2 C.θ).tendsto _).comp
-        (Complex.tendsto_alg_hom_iff.2 fun a => (hMulVec8 a).continuousAt)
+        (Complex.tendsto_alg_hom_iff.2 fun a => (hZDifferentiableAt a).continuousAt)
     · refine ((hL.sub_const fun l => o (C.coordinate10 l)).restrictScalars ℝ).congr_of_eventuallyEq ?_
       filter_upwards [hZProps, hEvCompEq] with x h1 h2
       funext l
@@ -471,19 +472,19 @@ theorem normalized_uniformization_properties {t : Fin (dimension2 A) →
     exact (e _).trans ((congrArg u₀ ((c2 _).trans (inv σ x).1)).trans hx)
   · obtain ⟨v, v1, -⟩ := C.exists_uniformization τ
     let N := LinearMap.toContinuousLinearMap (c⁻¹.map τ).mulVecLin
-    obtain ⟨L', M', m1, hDeriv39, hDerivEq34⟩ := hc τ _ _ ((normalized_holomorphic_at_origin v1).comp N)
+    obtain ⟨L', M', m1, hTSectionDeriv, hMulVecEq⟩ := hc τ _ _ ((normalized_holomorphic_at_origin v1).comp N)
     have := m1.unique (HasFDerivAt.comp (g := fun z l =>
       evalSection2 (v z).toSchemeHom C.U (C.coordinateSection l)) 0
       (N.map_zero ▸ v1.deriv) N.hasFDerivAt)
     refine ⟨v.comp N.toLinearMap.toAddMonoidHom,
       v1.surj.comp fun x => ⟨_, (inv τ x).1⟩, fun W s => ⟨(v1.hTranslate6 W s).1.preimage N.continuous,
         (v1.hTranslate6 W s).2.comp N.differentiable.differentiableOn fun _ hx => hx⟩,
-      by rw [map_zero]; exact C.zero_mem_iff_chart_origin_mem2.2 h0, hDeriv39.congr_fderiv (ContinuousLinearMap.ext
+      by rw [map_zero]; exact C.zero_mem_iff_chart_origin_mem2.2 h0, hTSectionDeriv.congr_fderiv (ContinuousLinearMap.ext
         fun x => ?_)⟩
-    rw [hDerivEq34, this]
+    rw [hMulVecEq, this]
     exact (inv τ x).2
-  · obtain ⟨L', M', m1, hDeriv39, hDerivEq34⟩ := hc σ _ w hw
-    rw [hu0Spec E w L' hw m1, e, hM.unique hDeriv39, c2, hDerivEq34, (inv σ _).1]
+  · obtain ⟨L', M', m1, hTSectionDeriv, hMulVecEq⟩ := hc σ _ w hw
+    rw [hu0Spec E w L' hw m1, e, hM.unique hTSectionDeriv, c2, hMulVecEq, (inv σ _).1]
 
 end ArithBounds.AbelianVariety2
 

@@ -2,6 +2,9 @@
 Combines lifting, specialization, denominator and triangular elimination results with
 numeric level and logarithmic estimates to prove that data is either exceptional or
 satisfies the scaled place-sum bound.
+Warnings: `hIndexJ` binds no index. Its statement is that J is nonnegative.
+`lambdaNNReal` is a real number, not a nonnegative real. `hErrorBound3` and `hLSpec4`
+have meaningless numeric suffixes.
 -/
 
 import P.Vojta.L.LogJacobianPlaceSumBoundStatements
@@ -91,9 +94,9 @@ theorem size_bound_le_two_pow_size {a β L₃ D : ℕ} (ha : a ≤ L₃) (hβ : 
     _ = 2 ^ (4 * size L₃ + 4) := by ring
     _ ≤ 2 ^ size D := Nat.pow_le_pow_right (by norm_num) h4
 
-theorem mul_dim_error_le_div_two_pow {a n d β : ℕ} {J lambdaNNReal Λ' Λ : ℝ} (hnd : n + d ≤ a) (hIndexJ : 0 ≤ J) (hLambdaNonneg8 : 0 ≤ lambdaNNReal)
-    (hLambdaLe10 : lambdaNNReal ≤ J / (2 ^ (β + 3) * a ^ 2)) (hLambdaEq5 : Λ' = J / (2 ^ (β + 1) * a ^ 2)) (hΛ : 0 ≤ Λ)
-    (hLevelBound15 : (a : ℝ) ^ 2 * 2 ^ β * (2 * Λ + a) * 4 ≤ J) :
+theorem mul_dim_error_le_div_two_pow {a n d β : ℕ} {J lambdaNNReal Λ' Λ : ℝ} (hnd : n + d ≤ a) (hIndexJ : 0 ≤ J) (hLambdaNonneg : 0 ≤ lambdaNNReal)
+    (hLambdaLe : lambdaNNReal ≤ J / (2 ^ (β + 3) * a ^ 2)) (hLambdaEq : Λ' = J / (2 ^ (β + 1) * a ^ 2)) (hΛ : 0 ≤ Λ)
+    (hLevelBound : (a : ℝ) ^ 2 * 2 ^ β * (2 * Λ + a) * 4 ≤ J) :
     (d : ℝ) * n * (lambdaNNReal + Λ' + 2 * Λ + n) ≤ J / 2 ^ β := by
   rcases Nat.eq_zero_or_pos a with rfl | ha
   · have hn : n = 0 := by omega
@@ -112,10 +115,10 @@ theorem mul_dim_error_le_div_two_pow {a n d β : ℕ} {J lambdaNNReal Λ' Λ : �
   have h4 : 2 * Λ + a ≤ W / 4 := by
     rw [hW, div_div, le_div_iff₀ (by positivity)]
     calc (2 * Λ + a) * (2 ^ β * a ^ 2 * 4) = (a : ℝ) ^ 2 * 2 ^ β * (2 * Λ + a) * 4 := by ring
-      _ ≤ J := hLevelBound15
-  have hsum : lambdaNNReal + Λ' + 2 * Λ + n ≤ 7 / 8 * W := by rw [hLambdaEq5, e2]; rw [hJEq] at hLambdaLe10; linarith
+      _ ≤ J := hLevelBound
+  have hsum : lambdaNNReal + Λ' + 2 * Λ + n ≤ 7 / 8 * W := by rw [hLambdaEq, e2]; rw [hJEq] at hLambdaLe; linarith
   have hSumNonneg : 0 ≤ lambdaNNReal + Λ' + 2 * Λ + n := by
-    rw [hLambdaEq5, e2]; have := Nat.cast_nonneg (α := ℝ) n; linarith
+    rw [hLambdaEq, e2]; have := Nat.cast_nonneg (α := ℝ) n; linarith
   have hdn : (d : ℝ) * n ≤ a ^ 2 := by
     rw [sq]; exact mul_le_mul hda hna (Nat.cast_nonneg _) ha'.le
   calc (d : ℝ) * n * (lambdaNNReal + Λ' + 2 * Λ + n) ≤ a ^ 2 * (7 / 8 * W) :=
@@ -123,16 +126,16 @@ theorem mul_dim_error_le_div_two_pow {a n d β : ℕ} {J lambdaNNReal Λ' Λ : �
     _ = 7 / 8 * (J / 2 ^ β) := by rw [hW]; field_simp
     _ ≤ J / 2 ^ β := by have : 0 ≤ J / 2 ^ β := div_nonneg hIndexJ (by positivity); linarith
 
-theorem scaled_level_bound_le {a β : ℕ} {T Q scale32 J : ℝ} (hcast : (a : ℝ) ^ 2 * 2 ^ β * (2 * T + 2 * a) * 4 ≤ Q)
-    (hQ : Q * scale32 ≤ J) (hl : 1 / 2 ≤ scale32) : (a : ℝ) ^ 2 * 2 ^ β * (2 * (T * scale32) + a) * 4 ≤ J := by
-  have h1 : 2 * (T * scale32) + a ≤ (2 * T + 2 * a) * scale32 := by
-    nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) a) (by linarith : (0 : ℝ) ≤ 2 * scale32 - 1)]
+theorem scaled_level_bound_le {a β : ℕ} {T Q scaleFactor J : ℝ} (hcast : (a : ℝ) ^ 2 * 2 ^ β * (2 * T + 2 * a) * 4 ≤ Q)
+    (hQ : Q * scaleFactor ≤ J) (hl : 1 / 2 ≤ scaleFactor) : (a : ℝ) ^ 2 * 2 ^ β * (2 * (T * scaleFactor) + a) * 4 ≤ J := by
+  have h1 : 2 * (T * scaleFactor) + a ≤ (2 * T + 2 * a) * scaleFactor := by
+    nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) a) (by linarith : (0 : ℝ) ≤ 2 * scaleFactor - 1)]
   have hc : 0 ≤ (a : ℝ) ^ 2 * 2 ^ β * 4 := by positivity
-  calc (a : ℝ) ^ 2 * 2 ^ β * (2 * (T * scale32) + a) * 4 = (a ^ 2 * 2 ^ β * 4) * (2 * (T * scale32) + a) := by
+  calc (a : ℝ) ^ 2 * 2 ^ β * (2 * (T * scaleFactor) + a) * 4 = (a ^ 2 * 2 ^ β * 4) * (2 * (T * scaleFactor) + a) := by
         ring
-    _ ≤ (a ^ 2 * 2 ^ β * 4) * ((2 * T + 2 * a) * scale32) := mul_le_mul_of_nonneg_left h1 hc
-    _ = (a ^ 2 * 2 ^ β * (2 * T + 2 * a) * 4) * scale32 := by ring
-    _ ≤ Q * scale32 := mul_le_mul_of_nonneg_right hcast (by linarith)
+    _ ≤ (a ^ 2 * 2 ^ β * 4) * ((2 * T + 2 * a) * scaleFactor) := mul_le_mul_of_nonneg_left h1 hc
+    _ = (a ^ 2 * 2 ^ β * (2 * T + 2 * a) * 4) * scaleFactor := by ring
+    _ ≤ Q * scaleFactor := mul_le_mul_of_nonneg_right hcast (by linarith)
     _ ≤ J := hQ
 
 end ExceptionalDichotomyAssembly
@@ -171,10 +174,10 @@ theorem exceptional_or_place_sum_bound : ExceptionalDichotomyAssembly := by
   have hcard : card σ + r + finrank ℚ F ≤ A := by have := hT.1; have := hT.2.1; omega
   rcases hC F σ A X (L + endpointCutWeight A 1 + endpointCutWeight A 2) r s e (off_lines_criterion R) P (𝒢'.z.val ∘ ξ) V coeffMatrix hcard
       (by omega) hX2 hT.2.2.2.1 hbound hT.2.2.2.2 hRowSpec hA1 hP with
-    hErrorBound3 | ⟨H, hHeightLe45, hHs, hCosetMem⟩ | hcomp
+    hErrorBound3 | ⟨H, hHNeZero, hHs, hCosetMem⟩ | hcomp
   · left
-    obtain ⟨H, hHeightLe45, hHSpec, hCosetMem⟩ := hErrorBound3
-    exact ⟨H, hHeightLe45, (hB σ σ _ _ H 0).1
+    obtain ⟨H, hHNeZero, hHSpec, hCosetMem⟩ := hErrorBound3
+    exact ⟨H, hHNeZero, (hB σ σ _ _ H 0).1
       (Nat.pow_le_pow_right (by norm_num) (size_mono10 (by omega))) hHSpec, hCosetMem⟩
   ·
     exfalso
@@ -194,7 +197,7 @@ theorem exceptional_or_place_sum_bound : ExceptionalDichotomyAssembly := by
         ((hJHigh A (L₃ + endpointCutWeight A 1) 0 hsA (by omega) (by omega)).2.2 0 (by rw [endpointCutWeight_zero]; omega))
     have hAevalZero : 𝒢'.z.val (aeval (ξ ∘ Sum.inl ∘ e) H) = 0 := by
       rw [(aeval_mem_and_val_aeval12 𝒢'.z _ (fun i => (hy i).1) H).2]; exact hCosetMem
-    exact ((hR F 𝒢' A xBound (L₃ + endpointCutWeight A 1)).2.2.2.2.1 _ hGoodAt hf).1 (aeval_ne_zero_of_algebraic_independent hind hHeightLe45) hAevalZero
+    exact ((hR F 𝒢' A xBound (L₃ + endpointCutWeight A 1)).2.2.2.2.1 _ hGoodAt hf).1 (aeval_ne_zero_of_algebraic_independent hind hHNeZero) hAevalZero
   ·
     right
     have hRankEq : (E * rankMatrix).rank = s := by
@@ -215,7 +218,7 @@ theorem exceptional_or_place_sum_bound : ExceptionalDichotomyAssembly := by
       (by omega) (by omega) (by omega)
     have hcast : (a : ℝ) ^ 2 * 2 ^ β * (2 * 2 ^ size (L + endpointCutWeight A 1 + endpointCutWeight A 2 + endpointCutWeight A 4) + 2 * a) * 4
         ≤ ((2 ^ size D : ℕ) : ℝ) := by exact_mod_cast hLayerBound
-    have hLevelBound15 := scaled_level_bound_le (a := a) (β := β) hcast hJLow hLogXHalf
+    have hLevelBound := scaled_level_bound_le (a := a) (β := β) hcast hJLow hLogXHalf
     unfold LogMinorDiscrBound
     intro a' b' ha' hb'
     refine (hSB F σ (Fin r) s N (2 ^ size (L + endpointCutWeight A 1 + endpointCutWeight A 2 + endpointCutWeight A 4) * Real.log X)
@@ -225,6 +228,6 @@ theorem exceptional_or_place_sum_bound : ExceptionalDichotomyAssembly := by
       a' b' ha' hb').trans ?_
     gcongr
     exact mul_dim_error_le_div_two_pow (by have := hT.1; omega) hJNonneg (Real.log_natCast_nonneg N) hNRank rfl
-      (mul_nonneg (pow_nonneg zero_le_two _) hLogXNonneg) hLevelBound15
+      (mul_nonneg (pow_nonneg zero_le_two _) hLogXNonneg) hLevelBound
 
 end ArithmeticCore.V.AtlasAssembly

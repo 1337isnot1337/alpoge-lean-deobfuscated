@@ -119,17 +119,17 @@ theorem card_tail_index_prod_fin_le {m r N₁ n : ℕ} {Λ : Type} [Fintype Λ] 
   apply mul_le_mul _ (hN.trans hN') (Nat.cast_nonneg _) (by positivity)
   exact hK'.trans (mul_le_mul hΛ hm (by positivity) (by positivity))
 
-theorem eventually_segment_size_bounds {xA xB C ϑ cp β₀ cr h₀ A₁ : ℝ} (hTheta13 : 0 < ϑ) (hh₀ : 0 < h₀) (hA₁ : 0 < A₁) (hC : 0 ≤ C)
+theorem eventually_segment_size_bounds {xA xB C ϑ cp β₀ cr h₀ A₁ : ℝ} (hTheta : 0 < ϑ) (hh₀ : 0 < h₀) (hA₁ : 0 < A₁) (hC : 0 ≤ C)
     (hβ₀ : 0 < β₀) :
     ∀ᶠ x : ℝ in Filter.atTop, xA ≤ x ∧ xB ≤ x ∧ 2 ≤ x ∧ 2 * C + 2 ≤ Real.log x ∧ 4 / cp ^ 2 ≤ x ^ ϑ ∧
       10 ^ 6 / β₀ / cr ≤ x ^ ϑ ∧ C ≤ x ^ ϑ ∧ x ^ (-h₀) ≤ β₀ ^ 2 / 10 ^ 6 ∧
       C * x ^ (-A₁) + x ^ (-(A₁ / 3)) ≤ x ^ (-(A₁ / 4)) := by
-  have hr : Filter.Tendsto (fun x : ℝ => x ^ ϑ) Filter.atTop Filter.atTop := tendsto_rpow_atTop hTheta13
+  have hr : Filter.Tendsto (fun x : ℝ => x ^ ϑ) Filter.atTop Filter.atTop := tendsto_rpow_atTop hTheta
   filter_upwards [Filter.eventually_ge_atTop xA, Filter.eventually_ge_atTop xB, Filter.eventually_ge_atTop 2,
     Real.tendsto_log_atTop.eventually_ge_atTop (2 * C + 2), hr.eventually_ge_atTop (4 / cp ^ 2),
     hr.eventually_ge_atTop (10 ^ 6 / β₀ / cr), hr.eventually_ge_atTop C,
     (tendsto_rpow_neg_atTop hh₀).eventually (ge_mem_nhds (show (0 : ℝ) < β₀ ^ 2 / 10 ^ 6 by positivity)),
-    eventually_neg_rpow_sum_le hA₁ hC] with x h1 h2 h3 h4 h5 h6 h7 hEventual hTenPowNineLe
-  exact ⟨h1, h2, h3, h4, h5, h6, h7, hEventual, hTenPowNineLe⟩
+    eventually_neg_rpow_sum_le hA₁ hC] with x h1 h2 h3 h4 h5 h6 h7 hEventual hNegRpowSumLe
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, hEventual, hNegRpowSumLe⟩
 
 end ZetaTheory.SieveParams.IndexSize.SegmentParameterBounds

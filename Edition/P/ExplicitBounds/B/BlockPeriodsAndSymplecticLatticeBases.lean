@@ -1,6 +1,10 @@
 /- Reading edition
-Develops block decompositions of period coordinates and constructs symplectic bases for
-integral alternating forms to normalize full lattices with positive Hermitian pairings.
+Develops block decompositions of period coordinates, character and lattice shift facts, and
+symplectic bases for integral alternating forms. It then normalizes a full lattice whose
+Hermitian pairing is positive definite and has integral imaginary parts on lattice points.
+The names `torsionInput` and `Torsion7` are shared namespaces. Their contents here are a
+rescaled limit, symplectic bases, and period normalization. The local name `hWitness` binds
+a decomposition equation, not a witness.
 -/
 
 import P.ExplicitBounds.H.HolomorphicLiftsFromAdditionLaws
@@ -15,18 +19,18 @@ open Filter Topology
 
 theorem smul_mem_of_rescaled_limit2 {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {S : AddSubgroup V}
-    (hc : IsClosed (S : Set V)) {g : ℕ → V} (hg : ∀ n, g n ∈ S) {r : ℕ → ℝ} (hDivNe : ∀ n, 0 < r n)
+    (hc : IsClosed (S : Set V)) {g : ℕ → V} (hg : ∀ n, g n ∈ S) {r : ℕ → ℝ} (hrPos : ∀ n, 0 < r n)
     (hr : Tendsto r atTop (𝓝 0)) {w : V} (hw : Tendsto (fun n => (r n)⁻¹ • g n) atTop (𝓝 w))
     (s : ℝ) : s • w ∈ S := by
   have t : Tendsto (fun n => (⌊s / r n⌋ : ℝ) * r n) atTop (𝓝 s) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le (g := fun n => s - r n) (h := fun _ => s)
       (by simpa using hr.const_sub s) tendsto_const_nhds (fun n => ?_) fun n => ?_
-    · have := (div_lt_iff₀ (hDivNe n)).1 (Int.lt_floor_add_one (s / r n))
+    · have := (div_lt_iff₀ (hrPos n)).1 (Int.lt_floor_add_one (s / r n))
       simp only
       linarith
-    · exact (le_div_iff₀ (hDivNe n)).1 (Int.floor_le _)
+    · exact (le_div_iff₀ (hrPos n)).1 (Int.floor_le _)
   refine hc.mem_of_tendsto (t.smul hw) (Eventually.of_forall fun n => ?_)
-  rw [smul_smul, mul_inv_cancel_right₀ (hDivNe n).ne', Int.cast_smul_eq_zsmul]
+  rw [smul_smul, mul_inv_cancel_right₀ (hrPos n).ne', Int.cast_smul_eq_zsmul]
   exact S.zsmul_mem (hg n) _
 
 end
@@ -249,20 +253,20 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ] {e f : κ → W} {d : κ → 
 
 theorem PartialSymplecticBasis.exists_extension_of_nonzero_orthogonal (alt : ∀ u v, β u v = -β v u) (nd : ∀ u,
     (∀ v, β u v = 0) → u = 0)
-    (G : PartialSymplecticBasis β e f d) {w : W} (hWNeZero9 : w ≠ 0) (hw : ∀ j, β w (e j) = 0 ∧
+    (G : PartialSymplecticBasis β e f d) {w : W} (hWNeZero : w ≠ 0) (hw : ∀ j, β w (e j) = 0 ∧
       β w (f j) = 0) :
     ∃ (e' f' : Option κ → W) (d' : Option κ → ℕ), PartialSymplecticBasis β e' f' d' := by
   classical
   let C : W → Prop := fun u => ∀ j, β u (e j) = 0 ∧ β u (f j) = 0
   have ex : ∃ n : ℕ, n ≠ 0 ∧ ∃ x y, C x ∧ C y ∧ β x y = n := by
-    obtain ⟨y, hy⟩ := not_forall.1 (mt (nd w) hWNeZero9)
+    obtain ⟨y, hy⟩ := not_forall.1 (mt (nd w) hWNeZero)
     obtain ⟨a, b, u, rfl, hu⟩ := G.dec y
     replace hy : β w u ≠ 0 := by simpa [hw] using hy
     refine ⟨(β w u).natAbs, by simpa using hy, ?_⟩
     rcases Int.natAbs_eq (β w u) with c | c
     · exact ⟨w, u, hw, hu, c⟩
     · exact ⟨u, w, hu, hw, by rw [alt]; omega⟩
-  obtain ⟨n0, x, y, hx, hy, hPairing12⟩ := Nat.find_spec ex
+  obtain ⟨n0, x, y, hx, hy, hPairingEq⟩ := Nat.find_spec ex
   have hVanishBelowMin : ∀ x y, C x → C y → 0 ≤ β x y → β x y < Nat.find ex → β x y = 0 := fun x y a b c l =>
     by_contra fun k => Nat.find_min ex (m := (β x y).toNat) (by omega)
       ⟨by omega, x, y, a, b, by omega⟩
@@ -277,18 +281,18 @@ theorem PartialSymplecticBasis.exists_extension_of_nonzero_orthogonal (alt : ∀
     exacts [n0, G.pos i]
   · rintro (_ | i) (_ | j) <;> simp [z0, hx _, hPairZero hx, G.hEOrth2]
   · rintro (_ | i) (_ | j) <;> simp [z0, hy _, hPairZero hy, G.hFOrth]
-  · rintro (_ | i) (_ | j) <;> simp [hPairing12, hx _, hPairZero hy, G.hCross2]
+  · rintro (_ | i) (_ | j) <;> simp [hPairingEq, hx _, hPairZero hy, G.hCross2]
   · obtain ⟨a, b, u, rfl, hu⟩ := G.dec w
-    have e1 : β (u - (β u y / n) • x) y = β u y % n := by simp [hPairing12, Int.emod_def, mul_comm]
-    have e2 : β x (u - (β x u / n) • y) = β x u % n := by simp [hPairing12, Int.emod_def, mul_comm]
-    have hSubFirst := hVanishBelowMin _ _ (hClosedSub _ hu hx) hy (e1 ▸ Int.emod_nonneg _ n1.ne') (e1 ▸ Int.emod_lt_of_pos _ n1)
-    have hSubSecond := hVanishBelowMin _ _ hx (hClosedSub _ hu hy) (e2 ▸ Int.emod_nonneg _ n1.ne') (e2 ▸ Int.emod_lt_of_pos _ n1)
+    have e1 : β (u - (β u y / n) • x) y = β u y % n := by simp [hPairingEq, Int.emod_def, mul_comm]
+    have e2 : β x (u - (β x u / n) • y) = β x u % n := by simp [hPairingEq, Int.emod_def, mul_comm]
+    have hFirstRemainderZero := hVanishBelowMin _ _ (hClosedSub _ hu hx) hy (e1 ▸ Int.emod_nonneg _ n1.ne') (e1 ▸ Int.emod_lt_of_pos _ n1)
+    have hSecondRemainderZero := hVanishBelowMin _ _ hx (hClosedSub _ hu hy) (e2 ▸ Int.emod_nonneg _ n1.ne') (e2 ▸ Int.emod_lt_of_pos _ n1)
     refine ⟨(·.elim (β u y / n) a), (·.elim (β x u / n) b), u - (β u y / n) • x - (β x u / n) • y,
       by simp only [Fintype.sum_option, Option.elim]; abel, ?_⟩
     rintro (_ | j)
     · constructor
-      · rw [alt, neg_eq_zero]; simpa [z0] using hSubSecond
-      · simpa [z0] using hSubFirst
+      · rw [alt, neg_eq_zero]; simpa [z0] using hSecondRemainderZero
+      · simpa [z0] using hFirstRemainderZero
     · exact hClosedSub _ (hClosedSub _ hu hx) hy j
 
 theorem PartialSymplecticBasis.linear_independent_sum_elim (hSkew : ∀ u v,
@@ -319,8 +323,8 @@ theorem exists_integral_symplectic_basis [Module.Finite ℤ W] [Module.Free ℤ 
             fun w => ⟨0, 0, w, by simp, fun i => i.elim⟩⟩, Nat.zero_le _⟩
       | succ n ih =>
         obtain ⟨κ, _, _, e, f, s, G, hn⟩ := ih
-        obtain ⟨w, hw, hWNeZero9⟩ := h κ _ _ e f s G
-        obtain ⟨e', f', s', G'⟩ := G.exists_extension_of_nonzero_orthogonal alt nd hWNeZero9 hw
+        obtain ⟨w, hw, hWNeZero⟩ := h κ _ _ e f s G
+        obtain ⟨e', f', s', G'⟩ := G.exists_extension_of_nonzero_orthogonal alt nd hWNeZero hw
         exact ⟨_, inferInstance, inferInstance, e', f', s', G', by simpa using hn⟩
     obtain ⟨κ, _, _, e, f, s, G, hn⟩ := key (Module.finrank ℤ W + 1)
     have := (G.linear_independent_sum_elim alt).fintype_card_le_finrank
@@ -393,18 +397,18 @@ theorem exists_normalized_period_matrix (k : IsFullLattice Λ) (h : H.PosDef) (h
   let y : Fin g → Fin g → ℂ := fun i => (d i : ℝ)⁻¹ • (f i).1
   have hXIsotropic : ∀ i j, E (x i) (x j) = 0 := fun i j => by simp [x, hB, hEOrth2]
   have hYIsotropic : ∀ i j, E (y i) (y j) = 0 := fun i j => by simp [y, hB, hFOrth]
-  have hPairing12 : ∀ i j, E (x i) (y j) = if i = j then 1 else 0 := fun i j => by
+  have hPairingEq : ∀ i j, E (x i) (y j) = if i = j then 1 else 0 := fun i j => by
     simp only [x, y, map_smul, hB, hCross2]
     split_ifs with c <;> simp [c, d1]
   have yx : ∀ i j, E (y i) (x j) = if j = i then -1 else 0 := fun i j => by
-    rw [alt, hPairing12]; split_ifs <;> simp
+    rw [alt, hPairingEq]; split_ifs <;> simp
   have gram : ∀ (x y : Fin g → Fin g → ℂ) i j, (((of y)ᵀᴴ * H * (of x)ᵀ) i j).im = E (x j) (y i) :=
     fun x y i j => by
       rw [← hE, Matrix.mul_assoc]
       simp [hermitianPairing, mul_apply, dotProduct, mulVec]
   obtain ⟨n0, sg⟩ := det_ne_zero_and_period_matrix2 (N := (of y)ᵀ) (E := (of x)ᵀ) h one_pos
     (fun i j => by rw [gram, hYIsotropic]) (fun i j => by rw [gram, hXIsotropic])
-    (fun i j => by rw [gram, hPairing12]; simp only [eq_comm])
+    (fun i j => by rw [gram, hPairingEq]; simp only [eq_comm])
   have hInvCancel := mul_nonsing_inv_cancel_left _ (of x)ᵀ n0.isUnit
   generalize (of y)ᵀ⁻¹ * (of x)ᵀ = Ω at sg hInvCancel
   have col : ∀ (x : Fin g → Fin g → ℂ) (a : Fin g → ℝ), (of x)ᵀ *ᵥ complexifyVector a = ∑ i,
@@ -445,7 +449,7 @@ theorem exists_normalized_period_matrix (k : IsFullLattice Λ) (h : H.PosDef) (h
     | add a b _ _ ha hb => rw [smul_add, period_map_add, mulVec_add]; exact add_mem ha hb
     | neg a _ ha =>
       rw [smul_neg, period_map_neg, mulVec_neg]; exact neg_mem ha
-  · simp [pl, symplecticPairing3, LinearMap.sum_apply, hXIsotropic, hYIsotropic, hPairing12, yx, dotProduct, mul_comm,
+  · simp [pl, symplecticPairing3, LinearMap.sum_apply, hXIsotropic, hYIsotropic, hPairingEq, yx, dotProduct, mul_comm,
       sub_eq_add_neg]
   · by_contra c
     obtain ⟨p, hp, q, hq⟩ := Nat.exists_prime_and_dvd c

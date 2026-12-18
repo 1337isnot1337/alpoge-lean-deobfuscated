@@ -1,7 +1,16 @@
 /- Reading edition
 Introduces germs of function fields with a transcendence basis and dual derivations, sized
-algebraic elements, and statement predicates for closure, matrix, dual frame, integrality
-and extension properties, with their reduction implications.
+algebraic elements, admissibility and extension data, and statement predicates for closure,
+matrix, dual frame, transcendence, integrality, extension and transfer properties, with
+their reduction implications. The name `weightedSimplex` states local membership plus a
+sized relation, with no simplex. The name `GridBoundary` states linear independence plus
+weighted values, with no grid or boundary. The name
+`derivationEvalMatrix` states a derivation value matrix, with no bound.
+The field name `bound28` states that the closure of the local ring is the whole field.
+The name `NonexceptionalSUnitValuationBound` states a cardinality bound, weighted values
+and nonzero values, with no S-unit or valuation bound. The name `HasTranscendenceBound`
+states an independence equivalence and a relation existence statement. The name
+`TransferCertificate` states the negation of a determinant decay bound.
 -/
 
 module

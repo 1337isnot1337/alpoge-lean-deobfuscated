@@ -1,7 +1,8 @@
 /- Reading edition
-Constructs binary homogenization, proves degree and divisibility formulas, and uses root
-scaling over a fraction field to show that dehomogenization preserves irreducibility under
-the curve hypotheses.
+Constructs binary homogenization. Proves homogeneity, recovery under dehomogenization,
+degree bounds, and a divisibility lift. For a weighted monic form, dehomogenization keeps
+monicity and degree, and irreducibility of the form gives irreducibility after
+dehomogenization.
 -/
 
 import P.ExplicitBounds.W.WittCurveCoordinatesAndHomogenization
@@ -76,7 +77,7 @@ theorem nat_degree_dehomogenize_binary_eq {F : ArithmeticCore.D.BinaryPolynomial
 private def firstVariableInFractionRing : FractionRing (ArithmeticCore.D.BinaryPolynomial K) :=
   algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K)) (MvPolynomial.X 0)
 
-private def fractionEmbedding2 : K[X] →+* FractionRing (ArithmeticCore.D.BinaryPolynomial K) :=
+private def fractionEmbedding : K[X] →+* FractionRing (ArithmeticCore.D.BinaryPolynomial K) :=
   eval₂RingHom ((algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial
       K))).comp MvPolynomial.C)
     (algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K))
@@ -85,7 +86,7 @@ private def fractionEmbedding2 : K[X] →+* FractionRing (ArithmeticCore.D.Binar
 private theorem algebraMap_eq_pow_mul {F : ArithmeticCore.D.BinaryPolynomial K} {d : ℕ}
     (hF : F.IsHomogeneous d) :
     algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K)) F =
-      firstVariableInFractionRing ^ d * fractionEmbedding2 (dehomogenizeBinaryForm F) := by
+      firstVariableInFractionRing ^ d * fractionEmbedding (dehomogenizeBinaryForm F) := by
   have hx : (firstVariableInFractionRing : FractionRing (ArithmeticCore.D.BinaryPolynomial K)) ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr (MvPolynomial.X_ne_zero 0)
   conv_lhs => rw [F.as_sum]
@@ -93,7 +94,7 @@ private theorem algebraMap_eq_pow_mul {F : ArithmeticCore.D.BinaryPolynomial K} 
   refine Finset.sum_congr rfl fun m hm => ?_
   rw [MvPolynomial.monomial_eq, map_mul, Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_two,
     map_mul, map_pow, map_pow, ← exponent_sum_eq_of_homogeneous hF hm, pow_add]
-  simp only [fractionEmbedding2, firstVariableInFractionRing, coe_eval₂RingHom, eval₂_mul, eval₂_C, eval₂_X_pow,
+  simp only [fractionEmbedding, firstVariableInFractionRing, coe_eval₂RingHom, eval₂_mul, eval₂_C, eval₂_X_pow,
     RingHom.comp_apply, div_pow] at hx ⊢
   field_simp
 
@@ -141,7 +142,7 @@ theorem nat_degree_dehomogenize_eq {a N : ℕ} {G : (ArithmeticCore.D.BinaryPoly
 
 private theorem scale_roots_dehomogenize_eq_map {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]}
     (hG : ArithmeticCore.D.WeightedMonicForm a N G) :
-    ((dehomogenize G).map fractionEmbedding2).scaleRoots (firstVariableInFractionRing ^ a) =
+    ((dehomogenize G).map fractionEmbedding).scaleRoots (firstVariableInFractionRing ^ a) =
       G.map (algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K))) := by
   ext i
   rw [coeff_scaleRoots, coeff_map, coeff_map, coeff_dehomogenize2,
@@ -163,15 +164,15 @@ theorem irreducible_dehomogenize {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolyno
   refine (dehomogenize_monic hG).irreducible_iff_natDegree.mpr
     ⟨fun h1 => hN (by rw [← nat_degree_dehomogenize_eq hG, h1, natDegree_one]), fun f g hf hg hfg => ?_⟩
   have hMapGEq : G.map (algebraMap (ArithmeticCore.D.BinaryPolynomial K) (FractionRing (ArithmeticCore.D.BinaryPolynomial K))) =
-      (f.map fractionEmbedding2).scaleRoots (firstVariableInFractionRing ^ a) *
-        (g.map fractionEmbedding2).scaleRoots (firstVariableInFractionRing ^ a) := by
+      (f.map fractionEmbedding).scaleRoots (firstVariableInFractionRing ^ a) *
+        (g.map fractionEmbedding).scaleRoots (firstVariableInFractionRing ^ a) := by
     rw [← scale_roots_dehomogenize_eq_map hG, ← hfg, Polynomial.map_mul, mul_scaleRoots']
     rw [(hf.map _).leadingCoeff, (hg.map _).leadingCoeff, mul_one]
     exact one_ne_zero
   refine (hMapIrreducible.isUnit_or_isUnit hMapGEq).imp (fun hu => ?_) (fun hu => ?_)
-  · rw [← hf.natDegree_map fractionEmbedding2, ← natDegree_scaleRoots _ (firstVariableInFractionRing ^ a)]
+  · rw [← hf.natDegree_map fractionEmbedding, ← natDegree_scaleRoots _ (firstVariableInFractionRing ^ a)]
     exact natDegree_eq_zero_of_isUnit hu
-  · rw [← hg.natDegree_map fractionEmbedding2, ← natDegree_scaleRoots _ (firstVariableInFractionRing ^ a)]
+  · rw [← hg.natDegree_map fractionEmbedding, ← natDegree_scaleRoots _ (firstVariableInFractionRing ^ a)]
     exact natDegree_eq_zero_of_isUnit hu
 
 end ArithBounds.Curves2

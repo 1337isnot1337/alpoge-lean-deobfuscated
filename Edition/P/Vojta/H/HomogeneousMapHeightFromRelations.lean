@@ -60,8 +60,8 @@ private lemma add_growth_mul_log_two_le_lift {G G' : ℕ → ℕ} (h : Lift G G'
   exact_mod_cast (add_le_add_right this _).trans (by exact_mod_cast hSumLeG)
 
 theorem map_height_of_homogeneous_relations : MapHeightOfHomogeneousRelations := by
-  intro G G' hG hGG g m ι κ _ _ f hcard hf hfCond F _ _ x
-  obtain ⟨M, R, a, hR, -, ha⟩ := hGG g m ι κ f hcard hf hfCond
+  intro G G' hG hFamilyBounds g m ι κ _ _ f hcard hf hfCond F _ _ x
+  obtain ⟨M, R, a, hR, -, ha⟩ := hFamilyBounds g m ι κ f hcard hf hfCond
   rcases eq_or_ne x 0 with rfl | hx
   · rw [logHeight_zero, mul_zero]
     positivity

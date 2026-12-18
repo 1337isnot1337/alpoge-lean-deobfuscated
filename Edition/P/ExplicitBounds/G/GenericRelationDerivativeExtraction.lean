@@ -1,7 +1,12 @@
 /- Reading edition
-Extracts a normalized factor of a generic relation and chooses bounded integer coordinates
-where its distinguished derivative is nonzero and its partial derivatives recover the
-original coordinates.
+For `W ≠ 0` with `aeval (linearFormAndConstants x t) W = 0` and `t` algebraically independent
+over `F`, extracts `C c * V`, where `V` is an irreducible divisor of `W` and one coefficient of
+`C c * V` is `1`. Chooses `μ` with each `μ l ≤ W.totalDegree` such that the distinguished
+derivative at `specializedPoint μ x t` is nonzero. There each `x l` is recovered as a ratio of
+two derivative evaluations. Supporting lemmas cover reindexing to a univariate polynomial,
+separability, and total degree bounds. Names left unchanged: `hNonzero` binds the opposite
+fact, that every bounded evaluation is zero. `hIndexWeightEq` binds nonvanishing of a degree in
+two places and a total degree bound in another, with no index, weight, or equality.
 -/
 
 import P.ExplicitBounds.G.GenericRelationAndFactorStatements

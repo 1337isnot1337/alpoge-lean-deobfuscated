@@ -1,6 +1,8 @@
 /- Reading edition
 Bounds the squared norm of an interpolated box sum by the sum of squared norms of the
-transformed terms and establishes auxiliary profile closure properties.
+transformed terms and establishes auxiliary profile closure properties. The imported name
+forty_sigma_le_two_hundred_sq is the simp fact that interpolating the zero family gives
+zero. It states no bound with forty, sigma, or two hundred.
 -/
 
 module
@@ -49,13 +51,13 @@ theorem table_of_decreasing_profiles {n r : ℕ} {ω c : ℕ → ℝ → ℝ≥0
     IsDecreasingTable n (linearRowTable r ω c) := by
   intro i
   obtain ⟨hm, ⟨B, hB⟩, hmono, hz⟩ := hω
-  obtain ⟨hm', ⟨B', hB'⟩, hAntiAux, hz'⟩ := hc
+  obtain ⟨hm', ⟨B', hB'⟩, hMonoC, hz'⟩ := hc
   refine ⟨fun m => ((hm m).const_smul _).add (hm' m), ⟨((r - (i : ℕ) : ℕ) : ℝ≥0) * B + B', fun m μ => ?_⟩,
     fun m μ => ?_, fun m hMCondition => ?_⟩
   · simp only [linearRowTable, Pi.add_apply, Pi.smul_apply, nsmul_eq_mul, Pi.mul_apply, Pi.natCast_apply]
     exact add_le_add (mul_le_mul_of_nonneg_left (hB m μ) (by positivity)) (hB' m μ)
   · simp only [linearRowTable, Pi.add_apply, Pi.smul_apply, nsmul_eq_mul, Pi.mul_apply, Pi.natCast_apply]
-    exact add_le_add (mul_le_mul_of_nonneg_left (hmono m μ) (by positivity)) (hAntiAux m μ)
+    exact add_le_add (mul_le_mul_of_nonneg_left (hmono m μ) (by positivity)) (hMonoC m μ)
   · funext μ
     simp [linearRowTable, hz m hMCondition, hz' m hMCondition]
 
@@ -65,13 +67,13 @@ theorem fibre_interp_norm_sq_le_sum (S : Scheme2 D) (hW : ZeroEstimates.Standard
     (ha : 0 < a) (b c : 𝔅 → ℕ → ℝ → ℝ≥0) (hb : ∀ β, ZeroEstimates.IsDecreasingProfile n (b β)) (hc : ∀ β, ZeroEstimates.IsDecreasingProfile n (c β))
     (hb01 : ∀ β j μ, b β j μ = 0 ∨ b β j μ = 1)
     (hbs : ∀ β j μ, b β j μ ≠ 0 → μ ∈ admissibleWindow p ∧ (a : ℝ) ≤ μ ∧ μ ≤ 1.4 * a)
-    (hcb : ∀ β j μ, b β j μ + c β (j + 1) μ ≤ c β j μ) (K table2 : 𝔅 → ProfileFamily r)
+    (hcb : ∀ β j μ, b β j μ + c β (j + 1) μ ≤ c β j μ) (K interpTable : 𝔅 → ProfileFamily r)
     (hK : ∀ β i j μ, K β i j μ = ((r - (i : ℕ) : ℕ) : ℝ≥0) * b β j μ + c β j μ)
-    (hTableEq : ∀ β i j μ, table2 β i j μ = c β j μ + ((r : ℝ) / 2 + (1 - 2 * μ / (3 * a)) * rho2 r i).toNNReal * b β j μ)
+    (hTableEq : ∀ β i j μ, interpTable β i j μ = c β j μ + ((r : ℝ) / 2 + (1 - 2 * μ / (3 * a)) * rho2 r i).toNNReal * b β j μ)
     (ν : OnePoint (ZMod p) → ℤ) (hNuOne : ν (OnePoint.some 1) = 1) (hNuTwo : ν (OnePoint.some 2) = 2)
     (hNuThree : ν (OnePoint.some 3) = 3) (s : ℤ) :
     norm2 (fibreInterp p {OnePoint.some 1, OnePoint.some 2, OnePoint.some 3}
-            (fun v => coneSum Finset.univ fun β => finiteShellPoint S n (a • K β) (fun ω => Z ω β) (ν v)) (OnePoint.some (s : ZMod p))) ^ 2 ≤ ∑ β, norm2 (finiteShellPoint S n ((3 * a) • table2 β) (fun ω => Z ω β) s) ^ 2 := by
+            (fun v => coneSum Finset.univ fun β => finiteShellPoint S n (a • K β) (fun ω => Z ω β) (ν v)) (OnePoint.some (s : ZMod p))) ^ 2 ≤ ∑ β, norm2 (finiteShellPoint S n ((3 * a) • interpTable β) (fun ω => Z ω β) s) ^ 2 := by
   set N : Finset (OnePoint (ZMod p)) := {OnePoint.some 1, OnePoint.some 2, OnePoint.some 3} with hN
   have hcan : ∀ v : OnePoint (ZMod p), ∃ k : IntegralProjectivePoint, k.weightLevelSet p = v := by
     intro v
@@ -92,7 +94,7 @@ theorem fibre_interp_norm_sq_le_sum (S : Scheme2 D) (hW : ZeroEstimates.Standard
       · simp [IntegralProjectivePoint.weightLevelSet, hNuThree]
     · simp only [ℓ, if_neg hWitness]
       exact hEllNonneg v
-  have hZNondegenerate : ∀ β, Uniform2 (fun ω => Z ω β) := ((nondegenerate_family_iff (E := fun β ω => Z ω β)).mp hDataZ).1
+  have hZUniformEach : ∀ β, Uniform2 (fun ω => Z ω β) := ((nondegenerate_family_iff (E := fun β ω => Z ω β)).mp hDataZ).1
   have hSmulK : ∀ β, a • K β = linearRowTable r (a • b β) (a • c β) := by
     intro β
     funext i j μ
@@ -112,10 +114,10 @@ theorem fibre_interp_norm_sq_le_sum (S : Scheme2 D) (hW : ZeroEstimates.Standard
     | cons β l ih =>
       intro Y Z' hf v
       show Invariant2 Z' (finiteShellPoint S n (a • K β) (fun ω => Z ω β) (ν v) ⊞₂ listEval l v)
-      exact EquivariantPartitions.fixed_box ((nodeShellPoint_fixedByStabilizer S (hScaledK β) (hZNondegenerate β) (some (ν v))).mono (hf β (by simp)))
+      exact EquivariantPartitions.fixed_box ((nodeShellPoint_fixedByStabilizer S (hScaledK β) (hZUniformEach β) (some (ν v))).mono (hf β (by simp)))
         (ih Z' (fun β' hβ' => hf β' (by simp [hβ'])) v)
   have key : ∀ l : List 𝔅, l.Nodup → norm2 (fibreInterp p N (listEval l) (OnePoint.some (s : ZMod p))) ^ 2 ≤
-      (l.map fun β => norm2 (finiteShellPoint S n ((3 * a) • table2 β) (fun ω => Z ω β) s) ^ 2).sum := by
+      (l.map fun β => norm2 (finiteShellPoint S n ((3 * a) • interpTable β) (fun ω => Z ω β) s) ^ 2).sum := by
     intro l hl
     induction l with
     | nil =>
@@ -137,10 +139,10 @@ theorem fibre_interp_norm_sq_le_sum (S : Scheme2 D) (hW : ZeroEstimates.Standard
         show finiteShellPoint S n (a • K β) (fun ω => Z ω β) (ν v) ⊞₂ listEval l v =
           finiteShellPoint S n (linearRowTable r (a • b β) (a • c β)) (fun ω => Z ω β) (ν v) ⊞₂ listEval l v
         rw [hSmulK β]
-      have h3 := norm_sq_fibreInterp_le_energy S hW hn (hZNondegenerate β) hind N (fun _ => a • b β) (fun _ => a • c β)
+      have h3 := norm_sq_fibreInterp_le_energy S hW hn (hZUniformEach β) hind N (fun _ => a • b β) (fun _ => a • c β)
         (fun _ => decreasing_profile_smul (hb β) a) (fun _ => decreasing_profile_smul (hc β) a) ℓ hℓ hy
         (OnePoint.some (s : ZMod p))
-      have h4 := ThreePointConeEnergy.binomial_cone_energy_bound S hp (hZNondegenerate β) ha (hb β) (hc β) (hb01 β) (hbs β) (table2 β)
+      have h4 := ThreePointConeEnergy.binomial_cone_energy_bound S hp (hZUniformEach β) ha (hb β) (hc β) (hb01 β) (hbs β) (interpTable β)
         (hTableEq β) s
       rw [← hN] at h4
       rw [hConsEval]

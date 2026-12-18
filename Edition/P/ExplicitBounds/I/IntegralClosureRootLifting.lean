@@ -51,10 +51,10 @@ open Polynomial
 private theorem exists_root_of_monic {R L : Type*} [CommRing R] [Field L] [IsAlgClosed L]
     [Algebra R L] (hinj : Function.Injective (algebraMap R L))
     (hint : ∀ z : L, IsIntegral R z → ∃ y : R, algebraMap R L y = z) {q : R[X]} (hq : q.Monic)
-    (hIndexWeightEq : q.natDegree ≠ 0) : ∃ y, q.IsRoot y := by
+    (hNatDegree : q.natDegree ≠ 0) : ∃ y, q.IsRoot y := by
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_root (q.map (algebraMap R L)) <| by
     rw [degree_eq_natDegree (hq.map _).ne_zero, hq.natDegree_map]
-    exact_mod_cast hIndexWeightEq
+    exact_mod_cast hNatDegree
   obtain ⟨y, rfl⟩ := hint z ⟨q, hq, by rwa [IsRoot, eval_map] at hz⟩
   exact ⟨y, (map_eq_zero_iff _ hinj).1 (by rwa [IsRoot, eval_map, eval₂_at_apply] at hz)⟩
 
@@ -68,10 +68,10 @@ theorem root_lift_of_natDegree (s : ℕ) (χ : IntegralClosureRing s →+* ℂ) 
   intro n
   induction n with
   | zero =>
-    intro q hIndexWeightEq hq hc
-    simp [eq_one_of_monic_natDegree_zero hq hIndexWeightEq] at hc
+    intro q hNatDegree hq hc
+    simp [eq_one_of_monic_natDegree_zero hq hNatDegree] at hc
   | succ n ih =>
-    intro q hIndexWeightEq hq hc
+    intro q hNatDegree hq hc
     obtain ⟨y₀, hy₀⟩ := exists_root_of_monic Subtype.val_injective
       (exists_preimage_of_integral s) hq (by omega)
     have hfac : (X - C y₀) * (q /ₘ (X - C y₀)) = q := mul_divByMonic_eq_iff_isRoot.2 hy₀
@@ -81,7 +81,7 @@ theorem root_lift_of_natDegree (s : ℕ) (χ : IntegralClosureRing s →+* ℂ) 
     rcases mul_eq_zero.1 hc with h | h
     · rw [Polynomial.map_sub, map_X, map_C, eval_sub, eval_X, eval_C] at h
       exact ⟨y₀, hy₀, (sub_eq_zero.1 h).symm⟩
-    · obtain ⟨y, hy, rfl⟩ := ih _ (by rw [natDegree_divByMonic _ (monic_X_sub_C y₀), hIndexWeightEq,
+    · obtain ⟨y, hy, rfl⟩ := ih _ (by rw [natDegree_divByMonic _ (monic_X_sub_C y₀), hNatDegree,
         natDegree_X_sub_C, Nat.add_sub_cancel]) hq₁ h
       exact ⟨y, by rw [IsRoot, ← hfac, eval_mul, hy.eq_zero, mul_zero], rfl⟩
 

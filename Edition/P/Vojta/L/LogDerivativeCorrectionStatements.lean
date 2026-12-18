@@ -1,6 +1,8 @@
 /- Reading edition
 Defines hypotheses for bounded polynomial test families and formulates derivation
 corrections controlling logarithmic derivatives under absolute values and at large primes.
+derivationEvalMatrix is a derivation value matrix, with no Ackermann bound.
+weightedSimplex names a weighted bound, with no simplex.
 -/
 
 module

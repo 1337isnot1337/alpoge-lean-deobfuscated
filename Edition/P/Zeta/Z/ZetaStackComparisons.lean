@@ -1,7 +1,7 @@
 /- Reading edition
-Under the band approximant hypothesis, shows stacks of zeta data and lifts are close
-within η√|σ|, bounds unselected factors of product expansions, and bounds cross energy by
-m.
+Under the band approximant hypothesis, shows stacks of zeta data and of lifts are close
+within η√|σ|, bounds the family norm of a local product expansion by
+(√n + ε + 1)√|σ|, and bounds cross energy by m.
 -/
 
 module
@@ -37,7 +37,7 @@ theorem stack_zeta_unique (hH : BandApproximantExists) : ∃ threshold3 C₀ : �
   refine ⟨max c₁ 6000, ?_⟩
   intro B x bound12 Θ w sc h η σ _ _ _ P m q _ hx s hm hP hq ζ ζ'
   have hΘ : 100 ≤ Θ := s.step.ge
-  have hThetaPowLe23 : Θ ^ 6000 ≤ sc.T :=
+  have hThetaPow6000LeT : Θ ^ 6000 ≤ sc.T :=
     (pow_le_pow_right₀ (by linarith) (le_max_right c₁ 6000)).trans s.step.pow_le
   have hsup := (hc₁ (w := w) (U := sc.T / 4) hx (admissibleDefect.mono hx (le_max_left _ _) le_rfl le_rfl s) hm le_rfl).1
   have hOneLeT5 : (1 : ℝ) ≤ sc.T := le_trans (by norm_num) sc.hundred_le_T
@@ -48,13 +48,13 @@ theorem stack_zeta_unique (hH : BandApproximantExists) : ∃ threshold3 C₀ : �
       have := s.step.hSymm
       linarith
     obtain ⟨Q, hQNonneg, hQq, hQAux, hQLogLower, hQSpec⟩ :=
-      CellLemmas.exists_large_modulus_with_log_bound hΘ hThetaPowLe23 hb (q α) (NeZero.pos (q α)) (hq α)
+      CellLemmas.exists_large_modulus_with_log_bound hΘ hThetaPow6000LeT hb (q α) (NeZero.pos (q α)) (hq α)
     haveI : NeZero Q := ⟨hQNonneg.ne'⟩
     obtain ⟨J⟩ := (hsup (P α) (hP α)).1 Q hQAux hQSpec
     exact PrimePowerApproximation.regular_families_close hQq hQLogLower J (ζ α) (ζ' α)
   have h2 : 2 / sc.T ≤ η := by
     have hη := s.step.hEtaPos7
-    have hThetaSqLeT : Θ ^ 2 ≤ sc.T := (pow_le_pow_right₀ (by linarith) (by norm_num)).trans hThetaPowLe23
+    have hThetaSqLeT : Θ ^ 2 ≤ sc.T := (pow_le_pow_right₀ (by linarith) (by norm_num)).trans hThetaPow6000LeT
     have h1 : 1 ≤ η * Θ := by
       have h := mul_le_mul_of_nonneg_left s.step.eta hη.le
       rwa [mul_inv_cancel₀ hη.ne'] at h
@@ -81,8 +81,8 @@ theorem lift_stack_near_zeta (hH : BandApproximantExists) : ∃ threshold3 C₀ 
   intro B x bound12 Θ w sc h η σ _ _ _ P m q _ hx s hm hP hq J ζ
   have hT := (hc₂ hx (admissibleDefect.mono hx (le_trans (le_max_right c c₂) (le_max_left _ _)) (Nat.zero_le _) le_rfl s)).1
   have hΘ : 100 ≤ Θ := s.step.ge
-  have hThetaPowLe23 : Θ ^ 6000 ≤ sc.T := (pow_le_pow_right₀ (by linarith) (le_max_right _ _)).trans s.step.pow_le
-  have hScaleLower := (CellLemmas.theta_log_and_rpow_bounds hΘ hThetaPowLe23).1
+  have hThetaPow6000LeT : Θ ^ 6000 ≤ sc.T := (pow_le_pow_right₀ (by linarith) (le_max_right _ _)).trans s.step.pow_le
+  have hScaleLower := (CellLemmas.theta_log_and_rpow_bounds hΘ hThetaPow6000LeT).1
   have hcell : ∀ α, ∃ cellData4 : CellStableFamily w sc (q α) (boundedStepFamily h η P α), cellData4.toStructuralData = (J α).toRationalApproximantFamily.toStructuralData := by
     intro α
     obtain ⟨cellData4, h₀, _⟩ := PrimePowerApproximation.exists_regular_of_approximant hT ((hq α).trans hScaleLower) (J α)

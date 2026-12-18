@@ -1,6 +1,9 @@
 /- Reading edition
 Uses independent matrix rows to select an invertible minor, expresses solution coordinates
 as determinant ratios, and bounds their logarithmic heights for a dual reduction.
+The shared name `weightedSimplex` states no simplex. The local name `hDetNe50`
+carries two meanings, a nonzero determinant and a non-unit determinant, so it stays
+unchanged. The plain name `hSimplexAux` holds a rank equality.
 -/
 
 module
@@ -14,11 +17,11 @@ open Matrix Height ArithmeticCore.V.Vojta ArithmeticCore.V.AbcCriteria
 open ArithmeticCore.UniformSelection.PolyNorms (Small2 coeffNatAbsSum5)
 open Fintype (card)
 
-private lemma small_mono_right3 {X b b' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ} (hX : 1 ≤ X)
+private lemma small_mono_right {X b b' : ℕ} {σ : Type} {P : MvPolynomial σ ℤ} (hX : 1 ≤ X)
     (hb : b ≤ b') (hP : Small2 X b P) : Small2 X b' P :=
   ⟨hP.1.trans hb, hP.2.trans (Nat.pow_le_pow_right hX hb)⟩
 
-private lemma size_mono3 {L L' : ℕ} (h : L ≤ L') : size L ≤ size L' :=
+private lemma size_mono {L L' : ℕ} (h : L ≤ L') : size L ≤ size L' :=
   Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) h)
 
 private lemma endpointCutWeight_mono (a : ℕ) {k k' : ℕ} (h : k ≤ k') : endpointCutWeight a k ≤ endpointCutWeight a k' :=
@@ -35,10 +38,10 @@ private lemma third_add_second_weight_le_fifth (a : ℕ) : endpointCutWeight a 3
   have h4 : c ^ 4 ≤ c ^ 5 := Nat.pow_le_pow_right (by omega) (by norm_num)
   omega
 
-private lemma locallyRealizable_mono5 {F : Type} [Field F] {𝒢 : Germ F} {a X L k L' k' : ℕ}
+private lemma admissible_mono {F : Type} [Field F] {𝒢 : Germ F} {a X L k L' k' : ℕ}
     (h : 𝒢.Admissible4 a X L k) (ha : a ≤ L') (hle : L' + endpointCutWeight a k' ≤ L + endpointCutWeight a k) : 𝒢.Admissible4 a X L' k' :=
   ⟨h.1, ha, h.2.2.1, fun H hH hS => h.2.2.2 H hH
-    (small_mono_right3 (by have := h.2.2.1; omega) (size_mono3 hle) hS)⟩
+    (small_mono_right (by have := h.2.2.1; omega) (size_mono hle) hS)⟩
 
 private lemma val_zero2 {F : Type} [Field F] (𝒢 : Germ F) : 𝒢.z.val 0 = 0 := by
   rw [ArithmeticCore.V.RationalPoint2.val, dite_eq_left_of_eq_true (eq_true 𝒢.z.A.zero_mem)]
@@ -113,11 +116,11 @@ private lemma exists_injective_submatrix_det_ne_zero {k ν : Type} [Field k] [Fi
   exact ((isUnit_iff_isUnit_det _).mp (linearIndependent_cols_iff_isUnit.mp hLinIndep)).ne_zero
 
 private lemma solution_eq_neg_minor_ratio {k ν : Type} [Field k] {m : ℕ} (B : Matrix (Fin m) ν k)
-    (I : Fin m → ν) (l₀ : ν) (coeffs20 : Fin m → k)
-    (hc : B.submatrix id I *ᵥ coeffs20 = -fun r => B r l₀) (hDetNe50 : (B.submatrix id I).det ≠ 0)
+    (I : Fin m → ν) (l₀ : ν) (coeffs : Fin m → k)
+    (hc : B.submatrix id I *ᵥ coeffs = -fun r => B r l₀) (hDetNe50 : (B.submatrix id I).det ≠ 0)
     (i : Fin m) :
-    coeffs20 i = -(B.submatrix id (Function.update I i l₀)).det / (B.submatrix id I).det := by
-  have h1 : cramer (B.submatrix id I) (B.submatrix id I *ᵥ coeffs20) = (B.submatrix id I).det • coeffs20 := by
+    coeffs i = -(B.submatrix id (Function.update I i l₀)).det / (B.submatrix id I).det := by
+  have h1 : cramer (B.submatrix id I) (B.submatrix id I *ᵥ coeffs) = (B.submatrix id I).det • coeffs := by
     rw [cramer_eq_adjugate_mulVec, mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]
   have h2 : (B.submatrix id I).updateCol i (fun r => B r l₀) =
       B.submatrix id (Function.update I i l₀) := by
@@ -147,10 +150,10 @@ theorem assemble_dual_reduction2 : StableSpanRelationAssembly := by
   have hALeL : a ≤ L := hR.2.1
   have hc : L + endpointCutWeight a 3 + endpointCutWeight a 2 ≤ L + endpointCutWeight a 5 := by have := third_add_second_weight_le_fifth a; omega
   have hLevelFour : 𝒢.Admissible4 a X L 4 :=
-    locallyRealizable_mono5 hR hALeL (by have := endpointCutWeight_mono a (show 4 ≤ 5 by norm_num); omega)
-  have hR₁ : 𝒢.Admissible4 a X (L + endpointCutWeight a 3) 2 := locallyRealizable_mono5 hR (by omega) hc
+    admissible_mono hR hALeL (by have := endpointCutWeight_mono a (show 4 ≤ 5 by norm_num); omega)
+  have hR₁ : 𝒢.Admissible4 a X (L + endpointCutWeight a 3) 2 := admissible_mono hR (by omega) hc
   obtain ⟨hEntryBound, m, ℓ, hlen, hSpanK, hind, hSpanQ⟩ := hIB 𝒢 a X L j κ ν v Ψ hLevelFour hν hjLt.le hF hΨ
-  obtain ⟨hSimplexAux, hHomsSpec, -⟩ := hHoms ℚ 𝒢 a X (L + endpointCutWeight a 3) hR₁
+  obtain ⟨hSimplexAux, hMatrixInputs, -⟩ := hHoms ℚ 𝒢 a X (L + endpointCutWeight a 3) hR₁
   have hmono : ∀ {L' L''} f, L' ≤ L'' → 𝒢.weightedSimplex X L' f → 𝒢.weightedSimplex X L'' f :=
     fun {L' L''} f h1 h2 => (hWeight ℚ 𝒢 a X L').1 X L'' f (by omega) le_rfl h1 h2
   have hEmpty := (hWeight ℚ 𝒢 a X L).2.2.2.1 (Fin 0) (Fin.elim0 : Fin 0 → 𝒢.K)
@@ -169,9 +172,9 @@ theorem assemble_dual_reduction2 : StableSpanRelationAssembly := by
   have hFinrank : Module.finrank ℚ (𝒢.specializedDerivativeSpan v Ψ j) = m := by
     rw [← hRowSpanRat, finrank_span_eq_card hRowIndependent, Fintype.card_fin]
   have hSpanR : Submodule.span 𝒢.K (Set.range R.row) = derivativeSpan v Ψ j := hSpanK
-  obtain ⟨m', B, hBIndep, hSpanEq, hHeight2⟩ := hH
+  obtain ⟨m', B, hBIndep, hSpanEq, hMinorHeightLe⟩ := hH
   obtain rfl : m = m' := by rw [← hFinrank, ← hSpanEq, finrank_span_eq_card hBIndep, Fintype.card_fin]
-  obtain ⟨I, hIndepI, hISpec⟩ := exists_injective_submatrix_det_ne_zero B hBIndep
+  obtain ⟨I, hIInjective, hIDetNe⟩ := exists_injective_submatrix_det_ne_zero B hBIndep
   have hMLtCard : m < card ν := by
     have := Submodule.finrank_lt hSpanLtTop
     rwa [hFinrank, Module.finrank_fintype_fun_eq_card] at this
@@ -187,7 +190,7 @@ theorem assemble_dual_reduction2 : StableSpanRelationAssembly := by
     · rfl
     · exact absurd ⟨i', e.symm⟩ hl₀
     · exact absurd ⟨i, e⟩ hl₀
-    · exact congrArg some (hIndepI e)
+    · exact congrArg some (hIInjective e)
   have hrange : ∀ l ∉ Set.range col, l ∉ Set.range I ∧ l ≠ l₀ := fun l hl =>
     ⟨fun ⟨i, e⟩ => hl ⟨some i, e⟩, fun e => hl ⟨none, e.symm⟩⟩
   let M : Matrix (Option (Fin m)) (Option (Fin m)) 𝒢.K :=
@@ -202,7 +205,7 @@ theorem assemble_dual_reduction2 : StableSpanRelationAssembly := by
       · exact hmono _ h13 hZeroMem
     · exact hREntries k (col t)
   have hCardLe : card (Option (Fin m)) ≤ a := by simp; omega
-  obtain ⟨-, hMatrixBound3, hMatrixAux7⟩ := hHomsSpec (Option (Fin m)) M hCardLe hMEntries
+  obtain ⟨-, hMatrixBound3, hMatrixAux7⟩ := hMatrixInputs (Option (Fin m)) M hCardLe hMEntries
   let N : Matrix (Option (Fin m)) (Option (Fin m)) ℚ := M.map 𝒢.z.val
   have hNSome : ∀ k t, N (some k) t = rQ k (col t) := fun _ _ => rfl
   have hNNone : ∀ t, N none t = if t = none then 1 else 0 := by
@@ -218,7 +221,7 @@ theorem assemble_dual_reduction2 : StableSpanRelationAssembly := by
     rw [hRowSpanRat, ← hSpanEq]
     exact Submodule.subset_span ⟨r, rfl⟩
   have hBI : Function.Injective (B.submatrix id I).mulVec :=
-    mulVec_injective_iff_isUnit.mpr ((isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hISpec))
+    mulVec_injective_iff_isUnit.mpr ((isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hIDetNe))
   have hN : IsUnit N := by
     rw [← mulVec_injective_iff_isUnit]
     have key : ∀ x, N *ᵥ x = 0 → x = 0 := by
@@ -369,7 +372,7 @@ theorem assemble_dual_reduction2 : StableSpanRelationAssembly := by
       exact hmono _ hc (hMatrixBound3 t none)
     · rw [show y l = 0 from sum_by_column_eq_zero_off_range col _ hl]
       exact hmono _ hShiftLe hZeroMem
-  have hHNonneg : 0 ≤ h := (logHeight_nonneg _).trans hHeight2
+  have hHNonneg : 0 ≤ h := (logHeight_nonneg _).trans hMinorHeightLe
   have hSubmatrixMul : B.submatrix id I *ᵥ (fun i => c (I i)) = -fun r => B r l₀ := by
     funext r
     have := hKerSub c hDotZero r
@@ -388,8 +391,8 @@ theorem assemble_dual_reduction2 : StableSpanRelationAssembly := by
         rw [hc₀, logHeight₁_one]
         exact hHNonneg
       · change logHeight₁ (c (I i)) ≤ h
-        rw [solution_eq_neg_minor_ratio B I l₀ _ hSubmatrixMul hISpec i]
-        exact (log_height_neg_minor_ratio_le B I _).trans hHeight2
+        rw [solution_eq_neg_minor_ratio B I l₀ _ hSubmatrixMul hIDetNe i]
+        exact (log_height_neg_minor_ratio_le B I _).trans hMinorHeightLe
     · rw [show c l = 0 from sum_by_column_eq_zero_off_range col _ hl, logHeight₁_zero]
       exact hHNonneg
   refine ⟨y, fun h0 => ?_, hrel, fun l => ⟨hyEntries l, hLogHeightY l, fun i => hvyZero i l⟩⟩

@@ -1,6 +1,10 @@
 /- Reading edition
-Combines wedge height estimates, successive minima bounds and rigid subspace hypotheses to
-obtain explicit subspace bounds and a specialized bound for unit equations.
+Assembles imported wedge height, successive minima and rigid subspace hypothesis
+bundles into a uniform split subspace bound. Taking a maximum with the split count
+bound gives a uniform subspace bound. The same inputs give a uniform zero sum
+proximity bound. Thresholds stay functions of the abstract input bounds. Names
+saying finiteness, effective and imported kappa state those assemblies. No unit
+equation is stated.
 -/
 
 module
@@ -11,15 +15,15 @@ public import P.Roth.W.WedgeHeightAndRigidSubspaceReductions
 noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 
-def importedKappa39 (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ :=
-  fun n d t => exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFun C₃ degreeBound9) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n + 1) d t
+def importedKappa39 (boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound C₇ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ :=
+  fun n d t => exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFun C₃ degreeBound) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n + 1) d t
 
-theorem finiteness_of_auxiliary_bounds {boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
+theorem finiteness_of_auxiliary_bounds {boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
     (hH : IntegralNormalHeightBound boundFun) (hG : InitialWedgeHeightFromHypotheses) (hE : UniformSplitSubspaceFromHypotheses)
-    (h1 : SuccessiveMinimaExist) (h3 : SuccessiveMinimaProductBound C₃) (he : TriangularMinimaBasisBound degreeBound9) (hcb : CompoundMatrixIdentities) (hdm : DeterminantMinProductBound)
-    (hdu : UltrametricDeterminantBound) (hw : ComplementaryWedgeNormal) (h7 : MinimaGapImpliesWedgeRigidity C₇) (hSmallParam : RigidSubspaceHeightBound3) (hn : SmallNormalToProperSubspace)
-    (hs : IntegralFormScalingBound Cₛ) (hp : IntegralVectorScalingBound exponentFn) : UniformSplitSubspaceBound (assembledSubspaceThreshold boundFun C₃ degreeBound9 C₇ Cₛ exponentFn) splitSubspaceCountBound :=
-  hE _ C₃ C₇ Cₛ exponentFn h1 h3 h7 hSmallParam hn hs hp (hG boundFun C₃ degreeBound9 hH h3 he hcb hdm hdu hw)
+    (h1 : SuccessiveMinimaExist) (h3 : SuccessiveMinimaProductBound C₃) (he : TriangularMinimaBasisBound degreeBound) (hcb : CompoundMatrixIdentities) (hdm : DeterminantMinProductBound)
+    (hdu : UltrametricDeterminantBound) (hw : ComplementaryWedgeNormal) (h7 : MinimaGapImpliesWedgeRigidity C₇) (hRigidSubspaceHeightBound : RigidSubspaceHeightBound3) (hn : SmallNormalToProperSubspace)
+    (hs : IntegralFormScalingBound Cₛ) (hp : IntegralVectorScalingBound exponentFn) : UniformSplitSubspaceBound (assembledSubspaceThreshold boundFun C₃ degreeBound C₇ Cₛ exponentFn) splitSubspaceCountBound :=
+  hE _ C₃ C₇ Cₛ exponentFn h1 h3 h7 hRigidSubspaceHeightBound hn hs hp (hG boundFun C₃ degreeBound hH h3 he hcb hdm hdu hw)
 
 theorem bound_of_max {A : ℕ → ℕ → ℕ → ℕ → ℕ} {B : ℕ → ℕ} (h : UniformSplitSubspaceBound A B)
     (hF : HeightAndSuccessiveMinimaProperties) : UniformSubspaceBound fun n R d t => max (A n R d t) (B n) := by
@@ -38,20 +42,20 @@ theorem bound_of_max {A : ℕ → ℕ → ℕ → ℕ → ℕ} {B : ℕ → ℕ}
         mul_le_mul hBLeMax hh (by linarith) (hB0.trans hBLeMax)
   · exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hALeMax hLBoundNonneg) hA
 
-theorem effective_bounds_of_inputs2 {boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
+theorem effective_bounds_of_inputs2 {boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
     (hH : IntegralNormalHeightBound boundFun) (hG : InitialWedgeHeightFromHypotheses) (hE : UniformSplitSubspaceFromHypotheses)
-    (h1 : SuccessiveMinimaExist) (h3 : SuccessiveMinimaProductBound C₃) (he : TriangularMinimaBasisBound degreeBound9) (hcb : CompoundMatrixIdentities) (hdm : DeterminantMinProductBound)
-    (hdu : UltrametricDeterminantBound) (hw : ComplementaryWedgeNormal) (h7 : MinimaGapImpliesWedgeRigidity C₇) (hSmallParam : RigidSubspaceHeightBound3) (hn : SmallNormalToProperSubspace)
+    (h1 : SuccessiveMinimaExist) (h3 : SuccessiveMinimaProductBound C₃) (he : TriangularMinimaBasisBound degreeBound) (hcb : CompoundMatrixIdentities) (hdm : DeterminantMinProductBound)
+    (hdu : UltrametricDeterminantBound) (hw : ComplementaryWedgeNormal) (h7 : MinimaGapImpliesWedgeRigidity C₇) (hRigidSubspaceHeightBound : RigidSubspaceHeightBound3) (hn : SmallNormalToProperSubspace)
     (hs : IntegralFormScalingBound Cₛ) (hp : IntegralVectorScalingBound exponentFn) (hF : HeightAndSuccessiveMinimaProperties) :
-    UniformSubspaceBound fun n R d t => max (assembledSubspaceThreshold boundFun C₃ degreeBound9 C₇ Cₛ exponentFn n R d t) (splitSubspaceCountBound n) :=
+    UniformSubspaceBound fun n R d t => max (assembledSubspaceThreshold boundFun C₃ degreeBound C₇ Cₛ exponentFn n R d t) (splitSubspaceCountBound n) :=
   bound_of_max
-    (finiteness_of_auxiliary_bounds hH hG hE h1 h3 he hcb hdm hdu hw h7 hSmallParam hn hs hp) hF
+    (finiteness_of_auxiliary_bounds hH hG hE h1 h3 he hcb hdm hdu hw h7 hRigidSubspaceHeightBound hn hs hp) hF
 
-theorem bound_chain_of {boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
+theorem bound_chain_of {boundFun : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound C₇ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
     (hH : IntegralNormalHeightBound boundFun) (hG : InitialWedgeHeightFromHypotheses) (hE : UniformZeroSumProximityFromHypotheses)
-    (h1 : SuccessiveMinimaExist) (h3 : SuccessiveMinimaProductBound C₃) (he : TriangularMinimaBasisBound degreeBound9) (hcb : CompoundMatrixIdentities) (hdm : DeterminantMinProductBound)
+    (h1 : SuccessiveMinimaExist) (h3 : SuccessiveMinimaProductBound C₃) (he : TriangularMinimaBasisBound degreeBound) (hcb : CompoundMatrixIdentities) (hdm : DeterminantMinProductBound)
     (hdu : UltrametricDeterminantBound) (hw : ComplementaryWedgeNormal) (h7 : MinimaGapImpliesWedgeRigidity C₇) (hp : IntegralVectorScalingBound exponentFn)
-    (hsub : RigidTailForcesVanishingSubsum) : UniformZeroSumProximityBound (importedKappa39 boundFun C₃ degreeBound9 C₇ exponentFn) :=
-  hE _ C₃ C₇ exponentFn h1 h3 h7 hp (hG boundFun C₃ degreeBound9 hH h3 he hcb hdm hdu hw) hsub
+    (hsub : RigidTailForcesVanishingSubsum) : UniformZeroSumProximityBound (importedKappa39 boundFun C₃ degreeBound C₇ exponentFn) :=
+  hE _ C₃ C₇ exponentFn h1 h3 h7 hp (hG boundFun C₃ degreeBound hH h3 he hcb hdm hdu hw) hsub
 
 end ArithmeticCore.Roth2.Subspace2

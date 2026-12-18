@@ -1,6 +1,8 @@
 /- Reading edition
-Derives a uniform logarithmic upper bound for the prime-weighted Busemann value of an
-embedded rational filtration under box estimates and a small fixed projection hypothesis.
+Derives an upper bound for the prime-weighted Busemann value with a single positive
+constant C chosen before the other inputs, under box estimates, the rationality
+hypothesis on x, and a fixed-projection product bound. The bound is B + 1 plus a
+multiple of the support parameter, R, and a squared logarithm.
 -/
 
 module
@@ -19,14 +21,14 @@ open scoped NNReal NumberField
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
 
-theorem exists_weighted_busemann_bound : ∃ C : ℝ, 0 < C ∧ ∀ (h : LocalExpansionData L) (supportedSet : ℝ) (m0 : ℕ), BoxEstimates h supportedSet m0 →
+theorem exists_weighted_busemann_bound : ∃ C : ℝ, 0 < C ∧ ∀ (h : LocalExpansionData L) (supportParameter : ℝ) (m0 : ℕ), BoxEstimates h supportParameter m0 →
     ∀ (p : Place2 L) (s : SumProductState h p) (x : h.W.M.F) (R B : ℝ), h.IsRat x R B → 1 ≤ R →
       norm2 (fixedProj x) * (1 + h.logPrimeWeight p * s.residueCount) ≤ 1 →
         h.logPrimeWeight p * (h.stageFactor p).b ((permutingSymmetry h.toExt).φ x) s.point2 ≤
-          B + 1 + C * supportedSet * R * Real.log (2 * R * (1 + h.logPrimeWeight p * s.residueCount)) ^ 2 := by
+          B + 1 + C * supportParameter * R * Real.log (2 * R * (1 + h.logPrimeWeight p * s.residueCount)) ^ 2 := by
   classical
   obtain ⟨C, hC, hF⟩ := ZetaTheory.ImportedHeightTransferSite.exists_diagonal_equalizer_bounds (L := L)
-  refine ⟨C, hC, fun h supportedSet m0 hL p s x R B hx hR hB2 => ?_⟩
+  refine ⟨C, hC, fun h supportParameter m0 hL p s x R B hx hR hFixedProjProdLeOne => ?_⟩
   let e : ∀ q : Place2 L, SumProductState h q := fun q => ⟨[], by simp, by simp, by simp⟩
   let S : ∀ q : Place2 L, ImportedHeightTransferSite h (permutingSymmetry h.toExt) q := Function.update (fun q => (e q).toReductionData7) p s.toReductionData7
   have hSp : S p = s.toReductionData7 := by simp [S]
@@ -40,7 +42,7 @@ theorem exists_weighted_busemann_bound : ∃ C : ℝ, 0 < C ∧ ∀ (h : LocalEx
       unfold Filtration2.center2
       rw [hx.mean, neg_zero, Filtration2.translate_zero]
     simp only [SumProductState.agreeOff, hc]
-  obtain ⟨h1, -⟩ := hF h supportedSet m0 hL (permutingSymmetry h.toExt) S {p} x R B hx hR (by rwa [hSingletonEqProduct])
+  obtain ⟨h1, -⟩ := hF h supportParameter m0 hL (permutingSymmetry h.toExt) S {p} x R B hx hR (by rwa [hSingletonEqProduct])
   rw [hHs, hSingletonEqProduct] at h1
   have hB := hx.ht
   rw [← hoff]

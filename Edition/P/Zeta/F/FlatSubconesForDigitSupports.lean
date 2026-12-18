@@ -1,7 +1,5 @@
 /- Reading edition
-Builds flat subcones containing all weighted supports of digit layers, using binomial
-column equivalences, and deduces that these layer sums lie in the fixed polar and are
-stabilizer-fixed.
+Builds a flat subcone containing every digit layer support sum, for a uniform family Z, admissible weights, and layers below n. The construction uses binomial column equivalences. Every element of the subcone lies in the fixed polar and is invariant under Z. The same conclusion holds for one layer sum at a prime level. Warning: `hDataZ` states uniformity of Z, not a data package.
 -/
 
 module
@@ -29,7 +27,7 @@ private theorem isAdmissibleWeight_cutOut2 {γ : ℝ → ℝ≥0} (hγ : isAdmis
   exact (Set.indicator_le_self _ _ μ).trans (hB ⟨μ, hμ, rfl⟩)
 
 omit [W.IsDense] in
-private theorem finset_box_sum_mem_flat_subcone2 {𝒦 : Set W.M.F} (h : FlatSubcone 𝒦) {σ : Type} (s : Finset σ) (u : σ → W.M.F)
+private theorem finset_box_sum_mem_flat_subcone {𝒦 : Set W.M.F} (h : FlatSubcone 𝒦) {σ : Type} (s : Finset σ) (u : σ → W.M.F)
     (hu : ∀ i ∈ s, u i ∈ 𝒦) : coneSum s u ∈ 𝒦 := by
   unfold coneSum
   have hl : ∀ i ∈ s.toList, u i ∈ 𝒦 := fun i hi => hu i (Finset.mem_toList.mp hi)
@@ -45,8 +43,8 @@ private theorem exists_flatSubcone_weightedSupport {Γ σ : Type} [Fintype Γ] [
     ∃ 𝒦 : Set W.M.F, FlatSubcone 𝒦 ∧ (∀ γ α, isAdmissibleWeight p γ → D.digitPartition γ (fun ω => T (X ω) α) ∈ 𝒦) ∧
       ∀ x ∈ 𝒦, InFixedPolar x ∧ Invariant2 X x := by
   have hU : Uniform2 fun ω => T (X ω) := Locality.nondegenerate_comp_equiv hX T
-  obtain ⟨𝒦, hLowerSlack, hIndexSumLeK, hfix, -⟩ := D.flat (E := fun α ω => T (X ω) α) hU
-  refine ⟨𝒦, hLowerSlack, fun γ α hγ => hIndexSumLeK γ α hγ, fun x hx => ⟨(hfix x hx).1, (hfix x hx).2.mono ?_⟩⟩
+  obtain ⟨𝒦, hFlatSubcone, hDigitPartitionMem, hfix, -⟩ := D.flat (E := fun α ω => T (X ω) α) hU
+  refine ⟨𝒦, hFlatSubcone, fun γ α hγ => hDigitPartitionMem γ α hγ, fun x hx => ⟨(hfix x hx).1, (hfix x hx).2.mono ?_⟩⟩
   intro ω ω' h
   funext α
   show T (X ω) α = T (X ω') α
@@ -89,22 +87,22 @@ theorem exists_flatSubcone_digitSupport {Z : SampleDomain → Fin (r + 1) → ZM
     rw [h]
   cases w with
   | none =>
-    obtain ⟨𝒦, hLowerSlack, hIndexSumLeK, hfix⟩ := exists_flatSubcone_weightedSupport (D := D) hG (Equiv.refl _)
-    refine ⟨𝒦, hLowerSlack, fun γ hγ j hj => ?_, fun x hx => ⟨(hfix x hx).1, (hfix x hx).2.mono hDigitFamilyCondition⟩⟩
-    exact finset_box_sum_mem_flat_subcone2 hLowerSlack _ _ fun i _ => hIndexSumLeK _ (i, ⟨j, hj⟩) (isAdmissibleWeight_cutOut2 (hγ _))
+    obtain ⟨𝒦, hFlatSubcone, hDigitPartitionMem, hfix⟩ := exists_flatSubcone_weightedSupport (D := D) hG (Equiv.refl _)
+    refine ⟨𝒦, hFlatSubcone, fun γ hγ j hj => ?_, fun x hx => ⟨(hfix x hx).1, (hfix x hx).2.mono hDigitFamilyCondition⟩⟩
+    exact finset_box_sum_mem_flat_subcone hFlatSubcone _ _ fun i _ => hDigitPartitionMem _ (i, ⟨j, hj⟩) (isAdmissibleWeight_cutOut2 (hγ _))
   | some u =>
-    obtain ⟨𝒦, hLowerSlack, hIndexSumLeK, hfix⟩ := exists_flatSubcone_weightedSupport (D := D) hG (columnBinomialEquiv r n (u : ZMod p))
-    refine ⟨𝒦, hLowerSlack, fun γ hγ j hj => ?_, fun x hx => ⟨(hfix x hx).1, (hfix x hx).2.mono hDigitFamilyCondition⟩⟩
-    exact finset_box_sum_mem_flat_subcone2 hLowerSlack _ _ fun i _ => hIndexSumLeK _ (i, ⟨j, hj⟩) (isAdmissibleWeight_cutOut2 (hγ _))
+    obtain ⟨𝒦, hFlatSubcone, hDigitPartitionMem, hfix⟩ := exists_flatSubcone_weightedSupport (D := D) hG (columnBinomialEquiv r n (u : ZMod p))
+    refine ⟨𝒦, hFlatSubcone, fun γ hγ j hj => ?_, fun x hx => ⟨(hfix x hx).1, (hfix x hx).2.mono hDigitFamilyCondition⟩⟩
+    exact finset_box_sum_mem_flat_subcone hFlatSubcone _ _ fun i _ => hDigitPartitionMem _ (i, ⟨j, hj⟩) (isAdmissibleWeight_cutOut2 (hγ _))
 
 theorem digitSupport_polar_and_fixed {e : SampleDomain → Fin (r + 1) → ZMod p} (he : Uniform2 e) {γ : Fin (r + 1) → ℝ → ℝ≥0}
     (hγ : ∀ i, isAdmissibleWeight p (γ i)) (w : IntegralProjectivePoint) : InFixedPolar (layerSupportSum D γ e w) ∧ Invariant2 e (layerSupportSum D γ e w) := by
   cases w with
   | none =>
-    obtain ⟨𝒦, hLowerSlack, hIndexSumLeK, hfix⟩ := exists_flatSubcone_weightedSupport (D := D) he (Equiv.refl _)
-    exact hfix _ (finset_box_sum_mem_flat_subcone2 hLowerSlack _ _ fun i _ => hIndexSumLeK _ i (isAdmissibleWeight_cutOut2 (hγ _)))
+    obtain ⟨𝒦, hFlatSubcone, hDigitPartitionMem, hfix⟩ := exists_flatSubcone_weightedSupport (D := D) he (Equiv.refl _)
+    exact hfix _ (finset_box_sum_mem_flat_subcone hFlatSubcone _ _ fun i _ => hDigitPartitionMem _ i (isAdmissibleWeight_cutOut2 (hγ _)))
   | some u =>
-    obtain ⟨𝒦, hLowerSlack, hIndexSumLeK, hfix⟩ := exists_flatSubcone_weightedSupport (D := D) he (binomialMatrixEquiv r (u : ZMod p))
-    exact hfix _ (finset_box_sum_mem_flat_subcone2 hLowerSlack _ _ fun i _ => hIndexSumLeK _ i (isAdmissibleWeight_cutOut2 (hγ _)))
+    obtain ⟨𝒦, hFlatSubcone, hDigitPartitionMem, hfix⟩ := exists_flatSubcone_weightedSupport (D := D) he (binomialMatrixEquiv r (u : ZMod p))
+    exact hfix _ (finset_box_sum_mem_flat_subcone hFlatSubcone _ _ fun i _ => hDigitPartitionMem _ i (isAdmissibleWeight_cutOut2 (hγ _)))
 
 end ZetaTheory.ProjectiveLineShells.EnergyBounds

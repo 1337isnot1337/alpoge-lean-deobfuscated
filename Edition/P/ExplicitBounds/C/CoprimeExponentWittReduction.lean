@@ -1,7 +1,11 @@
 /- Reading edition
 Builds explicit Witt vectors with polynomial coordinates, controls their weighted degrees
 through filtrations, and derives the reduction statement for exponent vectors with a
-coordinate coprime to p.
+coordinate coprime to p, from auxiliary lemmas whose inputs sit inside the stated
+predicate. exists_inverse_mod_prime_pow2 concerns an arbitrary prime power modulus,
+not a square. map_wittMk and truncate_wittMk_eq state facts about
+wittOfInitialCoeffs. chartEval_mem_weightAtMost bounds an inverse substitution
+coordinate, with no chart evaluation stated.
 -/
 
 import P.ExplicitBounds.W.WittVectorAuxiliaryPolynomialSetup
@@ -45,9 +49,9 @@ variable (p)
 
 private theorem exists_inverse_mod_prime_pow2 (m : ℕ) {e : ℤ} (he : ¬ (p : ℤ) ∣ e) :
     ∃ e' : ℕ, e' * (e % (p : ℤ) ^ m).toNat % p ^ m = 1 % p ^ m := by
-  have hPowPos10 : (0 : ℤ) < (p : ℤ) ^ m := pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) m
+  have hPrimePowPos : (0 : ℤ) < (p : ℤ) ^ m := pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) m
   have hcop : Nat.Coprime (e % (p : ℤ) ^ m).toNat (p ^ m) := by
-    rw [← Nat.isCoprime_iff_coprime, Int.toNat_of_nonneg (Int.emod_nonneg _ hPowPos10.ne'),
+    rw [← Nat.isCoprime_iff_coprime, Int.toNat_of_nonneg (Int.emod_nonneg _ hPrimePowPos.ne'),
       Int.isCoprime_iff_gcd_eq_one, Nat.cast_pow, Int.gcd_emod, ← Int.isCoprime_iff_gcd_eq_one]
     exact ((Nat.prime_iff_prime_int.mp Fact.out).coprime_iff_not_dvd.2 he).pow_left.symm
   have : NeZero (p ^ m) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
@@ -133,7 +137,7 @@ private theorem chartEval_mem_weightAtMost [CharP (MvPolynomial (WittVarIndex s 
   have hIndexNonneg : (0 : ℤ) ≤ ((v.2 : ℕ) : ℤ) := Nat.cast_nonneg _
   unfold inverseWittSubstitutionCoord
   split_ifs
-  · have hDoubleIndexBound : HasWittDegreeBound (weightedDegreeFiltration (R := L) (wittVarWeight p (s :=
+  · have hUnitPowDoubledDegreeBound : HasWittDegreeBound (weightedDegreeFiltration (R := L) (wittVarWeight p (s :=
       s) (m := m))) (2 * ((v.2 : ℕ) + 1))
         ((v.2 : ℕ) + 1) (unitWittVar p L i₀ ^ e') := fun j hj => by
       have h1 := WittFilteredShifted.toI hmono (fun j' hj' => hε j' (hj'.trans hk) :
@@ -141,7 +145,7 @@ private theorem chartEval_mem_weightAtMost [CharP (MvPolynomial (WittVarIndex s 
           _) j hj
       exact weighted_degree_filtration_monotone _ (le_of_eq (by push_cast; ring)) h1
     refine weighted_degree_filtration_monotone _ ?_ (HasWittDegreeBound.mul
-        (fun j hj => baseWittVar_weight_bound p L j (hj.trans hk)) hDoubleIndexBound
+        (fun j hj => baseWittVar_weight_bound p L j (hj.trans hk)) hUnitPowDoubledDegreeBound
       ((v.2 : ℕ) + 1) le_rfl)
     simp only [chartLevelWeight]
     push_cast
@@ -157,13 +161,13 @@ end Weights
 
 theorem coprime_exponent_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
     CoprimeReductionFromLemmas p K := by
-  intro p _ K _ _ hNormAux hHomog R _ _ s m W V q hqV hqW e i₀ N he hQAux
-  have hDegeneration := WeightedMonomials.witt_substitution_preservation p K s m R e i₀ q
+  intro p _ K _ _ hNormAux hHomog R _ _ s m W V q hqV hqW e i₀ N he hBlockWeightLeN
+  have hSubstitutionPreservation := WeightedMonomials.witt_substitution_preservation p K s m R e i₀ q
   have hWeightedDegeneration : WeightedDegreeAtMost (chartLevelWeight p) W (wittMonomialSubstitution p R m e i₀ q) :=
-      hDegeneration.1 W hqW
-  have hCoeffMem3 : ∀ b, (wittMonomialSubstitution p R m e i₀ q).coeff b ∈ V := hDegeneration.2.1 V hqV
+      hSubstitutionPreservation.1 W hqW
+  have hCoeffMem3 : ∀ b, (wittMonomialSubstitution p R m e i₀ q).coeff b ∈ V := hSubstitutionPreservation.2.1 V hqV
   have hMinDegeneration : WeightedDegreeAtMost (wittBlockWeight p i₀) (min N W) (wittMonomialSubstitution p R m e i₀ q) := fun b hb => by
-    refine le_min (hQAux b hb) (le_trans ?_ (hWeightedDegeneration b hb))
+    refine le_min (hBlockWeightLeN b hb) (le_trans ?_ (hWeightedDegeneration b hb))
     simp only [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]
     refine Finset.sum_le_sum fun v _ => Nat.mul_le_mul_left _ ?_
     unfold wittBlockWeight chartLevelWeight
@@ -217,10 +221,10 @@ theorem coprime_exponent_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fi
     have : CharP A p := charP_of_injective_algebraMap (algebraMap K A).injective p
     obtain ⟨a, ha⟩ := hu.exists_right_inv
     have hScaledConstCoeff : ∀ i, t i * (u' i).coeff 0 = 1 := fun i => by simpa using ht i
-    have hPowPos10 : (0 : ℤ) < (p : ℤ) ^ m := pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) m
+    have hPrimePowPos : (0 : ℤ) < (p : ℤ) ^ m := pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) m
     have hlt : ∀ i, residues i < p ^ m := fun i => by
-      have h1 := Int.emod_lt_of_pos (e i) hPowPos10
-      have h2 := Int.emod_nonneg (e i) hPowPos10.ne'
+      have h1 := Int.emod_lt_of_pos (e i) hPrimePowPos
+      have h2 := Int.emod_nonneg (e i) hPrimePowPos.ne'
       zify [h2]
       simpa [het, Int.toNat_of_nonneg h2] using h1
     set φ : MvPolynomial (WittVarIndex s m) K →+* A :=
@@ -231,7 +235,7 @@ theorem coprime_exponent_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fi
     have hε0 : (n i₀ ^ e').coeff 0 = 1 := by rw [WittChartRepresentation.pow_coeff_zero2, hNConstCoeff, one_pow]
     have hTeichMulConstCoeff : (WittVector.teichmuller p a * u).coeff 0 = 1 := by
       rw [teichmuller_mul_coeff2, pow_zero, pow_one, mul_comm, ha]
-    have hLogValueBase : wittCoordinateAssignment p (m := m) u u' t (Sum.inl (none, 0)) = u.coeff 0 := by simp [wittCoordinateAssignment]
+    have hBaseCoordValue : wittCoordinateAssignment p (m := m) u u' t (Sum.inl (none, 0)) = u.coeff 0 := by simp [wittCoordinateAssignment]
     have hTruncateMapBase : WittVector.truncate (m + 1) (WittVector.map φ (baseWittVar p K)) =
         WittVector.truncate (m + 1) u := by
       simp only [baseWittVar, map_wittMk]
@@ -257,7 +261,7 @@ theorem coprime_exponent_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fi
       else φ (inverseWittSubstitutionCoord p K i₀ e' residues v) with hy
     have hScaledY : ∀ v, wittCoordinateAssignment p (m := m) u u' t (Sum.inl (none, 0)) ^ wittBlockWeight p i₀ v * y v =
         eval₂ f.toRingHom (wittCoordinateAssignment p u u' t) (G v) := fun v => by
-      simp only [hG, hy, hLogValueBase, eval₂_map]
+      simp only [hG, hy, hBaseCoordValue, eval₂_map]
       by_cases h : v.1 = i₀
       · simp only [h, ↓reduceIte, wittBlockWeight, ← mul_assoc, ← mul_pow, ha, one_pow, one_mul]
         rfl
@@ -265,9 +269,9 @@ theorem coprime_exponent_reduction : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fi
         rfl
     have hH := hHomog R A (Fin s × Fin m) (WittVarIndex s m) f.toRingHom (wittBlockWeight p i₀) (min N W)
       (wittMonomialSubstitution p R m e i₀ q) y G (wittCoordinateAssignment p u u' t) (Sum.inl (none, 0)) hMinDegeneration hScaledY
-    rw [hLogValueBase] at hH
+    rw [hBaseCoordValue] at hH
     have hRecoverEval : eval₂ f.toRingHom y (wittMonomialSubstitution p R m e i₀ q) = _ :=
-      hDegeneration.2.2 A f.toRingHom y
+      hSubstitutionPreservation.2.2 A f.toRingHom y
     rw [← hH, hRecoverEval]
     congr 2
     funext ⟨i, j⟩

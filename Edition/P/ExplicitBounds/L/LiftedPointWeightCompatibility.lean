@@ -64,7 +64,7 @@ theorem liftedPoint_weight_compat (h : K.ScaleInequalities) (hs : DepthWeightBou
   have hScaleProductEq : K.chainSpacing * ((K.Q : ℝ) ^ 2 * K.lambdaScale) = K.levelLambdaDivPow 11 * K.J := by
     simp only [ScaleParameters.chainSpacing, ScaleParameters.scaled_lambda_eq_div_pow]; field_simp
   have hHundredScaleLeTen : 100 * K.levelLambdaDivPow 11 ≤ K.levelLambdaDivPow 10 := h.hundred_mul_scaled_lambda_le (by norm_num)
-  have hScaledLambda11Pos := h.scaled_lambda_pos 11
+  have hScaledLambdaElevenPos := h.scaled_lambda_pos 11
   have ha : norm2 x.centerByFirstMoment ≤ K.Q * K.lambdaScale := by
     linarith [(abs_le.1 hxx).2, hHeightErrorLe 50, pow_one (K.Q : ℝ) ▸ hQl one_pos]
   have hδ : dist (R.Θ ω).centerByFirstMoment (((K.Q ^ 13 : ℕ) : ℝ≥0) • x.centerByFirstMoment) ≤ (K.Q : ℝ) ^ 2 * K.lambdaScale := by
@@ -170,7 +170,7 @@ theorem liftedPoint_weight_compat (h : K.ScaleInequalities) (hs : DepthWeightBou
         _ ≤ _ := mul_le_mul_of_nonneg_left hε hCenteredVNonneg
     have hNormJMulLe := mul_le_mul_of_nonneg_left hHundredScaleLeTen (mul_nonneg hCenteredVNonneg hJPos.le)
     have hLogMulLe := mul_le_mul_of_nonneg_left g1 hLogQPos.le
-    have hNormMulErrorJNonneg := mul_nonneg hCenteredVNonneg (mul_pos hScaledLambda11Pos hJPos).le
+    have hNormMulErrorJNonneg := mul_nonneg hCenteredVNonneg (mul_pos hScaledLambdaElevenPos hJPos).le
     push_cast at hMulIp hdist
     linarith
 

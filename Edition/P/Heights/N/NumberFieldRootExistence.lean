@@ -1,6 +1,8 @@
 /- Reading edition
-Shows the minimal polynomial over a number field of an algebraic element has a root in
-some finite extension number field.
+Proves a descent criterion: under a compatible map that preserves linear independence,
+an algebraic element whose minimal polynomial has a root in an extension field already
+lies in the image of the base field. Also shows the minimal polynomial has a root in the field obtained by
+adjoining the element, which is a number field when the base field is.
 -/
 
 import Mathlib

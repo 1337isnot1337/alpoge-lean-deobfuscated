@@ -1,7 +1,8 @@
 /- Reading edition
-Defines weighted prime power sums over group classes, a Chebotarev-type error hypothesis
-with exponent 9/10, step counting for grid functions, and prime correlation functionals of
-profiles.
+Defines weighted prime power sums over group elements `c` with `c ^ j = σ`, a
+Chebotarev-type error hypothesis with exponent 9/10, jump counting and step constancy for
+grid functions, and prime correlation functionals of profiles, including a single-prime
+correlation with no weight function.
 -/
 
 module

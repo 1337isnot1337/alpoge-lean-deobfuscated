@@ -1,7 +1,10 @@
 /- Reading edition
 Develops affine chart factorizations and valuation extensions for proper schemes, then
 defines abelian varieties, their geometric points, inertia actions and normalized complex
-uniformizations.
+uniformizations. Names to read with care: `evalSection` returns zero outside its stated
+open condition, and `IsNormalizedUniformization2` states no lattice or periodicity
+condition. The fields `vanishing4` and `hTranslate6` state an open immersion and
+openness with differentiability, not vanishing or translation.
 -/
 
 import Mathlib.AlgebraicGeometry.Group.Abelian

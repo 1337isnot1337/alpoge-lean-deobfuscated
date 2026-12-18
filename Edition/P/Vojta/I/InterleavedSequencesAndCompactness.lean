@@ -1,7 +1,9 @@
 /- Reading edition
-Shows that row mixing equals even/odd interleaving of two sequences, that code evaluation
-commutes with ring homomorphisms and with interleaving, and uses this to prove compactness
-for systems of polynomial codes over ℂ.
+Shows that row mixing equals even and odd interleaving of two sequences, that code
+evaluation commutes with ring homomorphisms and with interleaving, and uses this to
+prove compactness for systems of polynomial codes over ℂ. SignedPolynomialCode holds a
+polynomial code, not a search procedure. Auxiliary31, interleave3, and interleave6
+carry archive suffixes.
 -/
 
 import P.Vojta.C.ComplexDefinabilityInterfaceStatements

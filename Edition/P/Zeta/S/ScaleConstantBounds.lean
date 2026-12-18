@@ -1,6 +1,8 @@
 /- Reading edition
 Collects elementary inequalities among the parameters T, e and τ. These include bounds on
-binary entropy plus a linear term and a polynomial bound on a logarithmic size expression.
+binary entropy plus a linear term, the conditional entropy error bound, and a polynomial
+bound on a logarithmic size expression. Warning: ten_pow_thousandth_le_T states
+10 * T ^ (1/1000) ≤ T, not a bound on 10 ^ (1/1000).
 -/
 
 module
@@ -105,7 +107,7 @@ theorem ten_pow_thousandth_le_T (hT : isAdmissible2 sc) : 10 * sc.T ^ (1 / 1000 
   nlinarith
 
 theorem log_size_bound_sq_le {G e N Λ : ℝ} (hG : 100 ≤ G) (he : 0 < e) (he1 : e ≤ 1 / 100) (hN : 1 ≤ N)
-    (hNLeG5 : 10 * N ≤ G) (hΛ : (G / e) ^ 20 ≤ Λ) :
+    (hTenNLeG : 10 * N ≤ G) (hΛ : (G / e) ^ 20 ≤ Λ) :
     (N * G + 2000 * N * (N * (G + 2)) * Real.log (2 * (N * (G + 2)) / e)) ^ 2 ≤ Λ := by
   obtain ⟨S', hS'⟩ : ∃ S', S' = N * (G + 2) := ⟨_, rfl⟩
   rw [← hS']

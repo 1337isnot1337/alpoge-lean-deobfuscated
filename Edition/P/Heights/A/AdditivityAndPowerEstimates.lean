@@ -1,7 +1,8 @@
 /- Reading edition
 Shows a map additive on a difference-closed set is additive on negatives, sums, and
 multiples, and proves explicit power inequalities used to absorb constants into height
-bounds.
+bounds. Despite its name, `isBetweenAt_of_affine` states no betweenness: for nonzero
+natural numbers `n` and `l`, the scaled map `n • l • ψ` hits every value `ψ v`.
 -/
 
 import Mathlib
@@ -23,12 +24,12 @@ theorem additive_of_sub_closed {M N : Type} [AddCommGroup M] [AddCommGroup N] (H
   | succ n ih => rw [succ_nsmul, succ_nsmul, ← ih.2]; exact ad _ ih.1 a ha
 
 theorem isBetweenAt_of_affine {M N : Type} [AddCommGroup M] [AddCommGroup N] [Module ℚ M] [Module ℚ N] (ψ : M →ₗ[ℚ] N) {n l : ℕ}
-    (n0 : n ≠ 0) (hLNe5 : l ≠ 0) (v : M) : ∃ w, (n • l • ψ) w = ψ v := by
+    (n0 : n ≠ 0) (hlNe : l ≠ 0) (v : M) : ∃ w, (n • l • ψ) w = ψ v := by
   refine ⟨((n * l : ℕ) : ℚ)⁻¹ • v, ?_⟩
   rw [smul_smul, LinearMap.smul_apply, map_smul, ← Nat.cast_smul_eq_nsmul ℚ, smul_smul,
-    mul_inv_cancel₀ (Nat.cast_ne_zero.2 (mul_ne_zero n0 hLNe5)), one_smul]
+    mul_inv_cancel₀ (Nat.cast_ne_zero.2 (mul_ne_zero n0 hlNe)), one_smul]
 
-theorem mul_pow_add_one_le_pow (B d w k a b c e : ℕ) (hd : 0 < d) (hk : k ≤ w * d) (hAB3 : a ≤ b) (hb : 1 ≤ b) (he : 9 * (1 + w) * (b + c) ≤ e) :
+theorem mul_pow_add_one_le_pow (B d w k a b c e : ℕ) (hd : 0 < d) (hk : k ≤ w * d) (haLeB : a ≤ b) (hb : 1 ≤ b) (he : 9 * (1 + w) * (b + c) ≤ e) :
     (B + 2 * (w * d)) ^ a * (16 * (2 * k) ^ c + 1) ≤ (B + 2 * d) ^ e := by
   have h2 : 2 ≤ B + 2 * d := by omega
   have h3 : B + 2 * (w * d) ≤ (B + 2 * d) ^ (1 + w) := by
@@ -45,15 +46,15 @@ theorem mul_pow_add_one_le_pow (B d w k a b c e : ℕ) (hd : 0 < d) (hk : k ≤ 
   refine (Nat.mul_le_mul (Nat.pow_le_pow_left h3 a) hPowLe).trans ?_
   rw [← pow_mul, ← pow_add, ← pow_add]
   refine Nat.pow_le_pow_right (by omega) (le_trans ?_ he)
-  nlinarith [Nat.mul_le_mul_left w hAB3, Nat.zero_le (w * b), Nat.zero_le (w * c)]
+  nlinarith [Nat.mul_le_mul_left w haLeB, Nat.zero_le (w * b), Nat.zero_le (w * c)]
 
-theorem real_power_bound (B d w k a b c e : ℕ) (hd : 0 < d) (hk : k ≤ w * d) (hAB3 : a ≤ b) (hb : 1 ≤ b) (he : 9 * (1 + w) * (b + c) ≤ e)
+theorem real_power_bound (B d w k a b c e : ℕ) (hd : 0 < d) (hk : k ≤ w * d) (haLeB : a ≤ b) (hb : 1 ≤ b) (he : 9 * (1 + w) * (b + c) ≤ e)
     (t : ℝ) (h : 1 ≤ ((B : ℝ) + 2 * (w * d : ℕ)) ^ a * ((16 * ((2 * k) ^ c : ℕ) + 1) * max t 0)) :
     ((B : ℝ) + 2 * (w * d : ℕ)) ^ a * ((16 * ((2 * k) ^ c : ℕ) + 1) * max t 0) ≤ ((B + 2 * d) ^ e : ℕ) * t := by
   rcases le_total t 0 with t0 | t0
   · rw [max_eq_right t0, mul_zero, mul_zero] at h
     exact absurd h (by norm_num)
   rw [max_eq_left t0, ← mul_assoc]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast mul_pow_add_one_le_pow B d w k a b c e hd hk hAB3 hb he) t0
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast mul_pow_add_one_le_pow B d w k a b c e hd hk haLeB hb he) t0
 
 end CanonicalHeights2.P.PowerBoundArithmetic

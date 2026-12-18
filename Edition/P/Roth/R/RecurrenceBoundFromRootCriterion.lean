@@ -1,6 +1,7 @@
 /- Reading edition
-For a recurrence with nonzero last coefficient, deduces eventual periodicity of its zero set
-from an exponential-polynomial representation and the collapse of zeros on residue classes.
+Shows the recurrence characteristic polynomial is monic of the expected degree, then
+derives the periodic zeros reduction from an exponential polynomial representation hypothesis
+and a residue zero collapse hypothesis.
 -/
 
 module

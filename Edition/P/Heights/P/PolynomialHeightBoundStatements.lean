@@ -1,6 +1,9 @@
 /- Reading edition
-Restates the height bound propositions with a polynomial-in-degree bound (2[K:ℚ]) raised
-to an Ackermann exponent in the dimension.
+Defines four height bound propositions at the bound `(2 * finrank ℚ K) ^ ack 32 A.dim`:
+a Lang–Silverman form, a small-generators form, a degree balance form, and regulator
+bounds. Warning: `canonicalHeight8` is the canonical height field of the embedding
+data, the suffix carries no meaning; `HeightGapAndSubgroupCount` also contains a counting bound
+for points of bounded height in a subgroup.
 -/
 
 import P.Heights.A.AbelianVarietyHeightBoundStatements

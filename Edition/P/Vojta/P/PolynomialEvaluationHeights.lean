@@ -1,7 +1,9 @@
 /- Reading edition
 Shows evaluating integer polynomials commutes with valuation reduction, compares numerator
 and denominator sizes of a rational scaled to an integer, and bounds heights of bounded
-polynomial evaluations.
+polynomial evaluations. The name `hDataZ` carries two meanings. It is a
+nonvanishing hypothesis in one proof and the defining equation for the scaled
+integer in another.
 -/
 
 module

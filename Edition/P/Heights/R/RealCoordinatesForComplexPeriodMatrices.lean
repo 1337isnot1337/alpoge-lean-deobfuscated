@@ -1,6 +1,8 @@
 /- Reading edition
 Shows that every complex vector has the form Ωa + b for real vectors a and b when the
 imaginary part of Ω is positive definite.
+Warning: `jet_block_map_eq_top` is this real coordinate decomposition. It
+involves no jets and no block map.
 -/
 
 import Mathlib

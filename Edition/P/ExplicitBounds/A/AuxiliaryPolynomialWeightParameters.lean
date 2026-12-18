@@ -1,6 +1,7 @@
 /- Reading edition
-Defines the Witt order, substitution exponents, recursive stage costs and weight
-thresholds, and compares the two exponents used in the auxiliary relations.
+Defines the Witt order, substitution exponents, recursive stage costs, variable weights
+and weight thresholds for the auxiliary relations, and compares the substitution
+exponent gap with the scalar exponent.
 -/
 
 import P.ExplicitBounds.P.PresentationEquationPolynomials

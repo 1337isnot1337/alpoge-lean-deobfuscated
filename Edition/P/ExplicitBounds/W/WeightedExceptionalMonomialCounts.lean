@@ -1,6 +1,8 @@
 /- Reading edition
 Relates cumulative monomial counts to generating series and combines chart weight tail
 estimates with geometric sums to bound contributions from exceptional multi-indices.
+The binder `hWeightClose` is reused in the negative branch for the opposite statement,
+that some block weight is far from the centre.
 -/
 
 import P.ExplicitBounds.W.WeightedCountingAndDyadicEstimates
@@ -150,7 +152,7 @@ private theorem exception_series_bound {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s)
 
 private theorem exception_mass_estimate {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s) (hp : 2 * 2 ^ l ≤ p)
     (hx1 : x < 1) (hxPowEqHalf : x ^ p ^ 2 ^ l = 2⁻¹)
-    (hNeTop4 : weightSum2 p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹ ≠ ⊤)
+    (hNeTop : weightSum2 p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹ ≠ ⊤)
     {c' : ℕ} (hFourteenSLePow : 14 * s ≤ 2 ^ (2 * c')) :
     2⁻¹ * (weightSum2 p (s := s) (m := 2 ^ l) x (fun _ => True) * (1 - x)⁻¹) ≤
       ∑' w, x ^ w * indicatorCardinality {b : Fin s × Fin (2 ^ l) →₀ ℕ | AdmissibleExponent p l (4 * c') w b} := by
@@ -185,7 +187,7 @@ private theorem exception_mass_estimate {s l : ℕ} {x : ℝ≥0∞} (hs : 0 < s
   have h4 : 2⁻¹ * Z' + 2⁻¹ * Z' ≤ S + 2⁻¹ * Z' := by
     rw [← add_mul, ENNReal.inv_two_add_inv_two, one_mul]
     exact h1.trans (add_le_add le_rfl h2)
-  exact ENNReal.le_of_add_le_add_right (ENNReal.mul_ne_top (by norm_num) hNeTop4) h4
+  exact ENNReal.le_of_add_le_add_right (ENNReal.mul_ne_top (by norm_num) hNeTop) h4
 
 private theorem polynomial_geometric_tail_le {s : ℕ} (hs : 0 < s) (c' : ℕ) :
     ∑' y, (if 4 * c' < y then ((y ^ s : ℕ) : ℝ≥0∞) * 2⁻¹ ^ ((y - 1) / 2) else 0) ≤
@@ -330,7 +332,7 @@ private theorem shifted_chart_tail_series_le {s l : ℕ} {x : ℝ≥0∞} (hs : 
     _ ≤ _ := ?_
   generalize weightSum2 p (s := s) (m := 2 ^ l) x (fun _ => True) = Z at hq ⊢
   push_cast at hc
-  calc _ ≤ ∑' e : Fin s → ℤ, ∑ slot3 : Fin s, K *
+  calc _ ≤ ∑' e : Fin s → ℤ, ∑ blockIdx : Fin s, K *
           (4 * Z * 2⁻¹ ^ ((4 * c' + ∑ i, (e i).natAbs) / 2) * (1 - x)⁻¹) :=
         ENNReal.tsum_le_tsum fun e => Finset.sum_le_sum fun i₀ _ =>
           mul_le_mul_right (mul_le_mul_left (hq e i₀) _) _

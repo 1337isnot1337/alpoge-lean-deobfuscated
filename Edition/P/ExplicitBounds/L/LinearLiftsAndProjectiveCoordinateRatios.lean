@@ -1,7 +1,8 @@
 /- Reading edition
 Establishes linear lifts of homomorphisms in exponential coordinates and derives
 polynomial relations for projective coordinate ratios using local analytic representations
-of sections.
+of sections. Warning: the shared `torsionInput` namespace also holds the proportionality
+and projective uniformization notions used here, not only torsion input.
 -/
 
 import P.ExplicitBounds.G.GaloisDescentOfAlgebraicHomomorphisms
@@ -108,13 +109,13 @@ theorem exists_algebraic_matrix_lift {F : AlgebraicIntermediateField} {B : Abeli
       | zero => simp
       | tmul a b => simp [hYTensor, z0]
       | add a b h k => simp only [map_add, h, k]
-  have hEventAffine : ∀ᶠ x in 𝓝 0, (((valuation_controlled_extension h e rfl rfl).comp u) x).toSchemeHom = Affine.specMap5
+  have hEventEq : ∀ᶠ x in 𝓝 0, (((valuation_controlled_extension h e rfl rfl).comp u) x).toSchemeHom = Affine.specMap5
     (Y x) ≫ j ≫ representingMorphism h :=
     hLiftSpec.mono fun x hx => key e _ _ _ (hYExt x) (y2 x) hx
   have hw : IsHolomorphicAtOrigin ((valuation_controlled_extension h e rfl rfl).comp u) := ⟨map_zero _, fun W s hs => by
-    obtain ⟨hLeftPart, hRightPart⟩ := section_value_differentiableAt_zero _ hDiff (hEventAffine.self_of_nhds ▸ hs) s
-    exact ⟨(hLeftPart.and hEventAffine).mono fun x hx => hx.2 ▸ hx.1,
-      hRightPart.congr_of_eventuallyEq (hEventAffine.mono fun x hx => congrArg (evalSection2 · W s) hx)⟩⟩
+    obtain ⟨hLeftPart, hRightPart⟩ := section_value_differentiableAt_zero _ hDiff (hEventEq.self_of_nhds ▸ hs) s
+    exact ⟨(hLeftPart.and hEventEq).mono fun x hx => hx.2 ▸ hx.1,
+      hRightPart.congr_of_eventuallyEq (hEventEq.mono fun x hx => congrArg (evalSection2 · W s) hx)⟩⟩
   have d := hasFDerivAt_pi.2 fun i => (hw.hTranslate6 _ (b.t i) (by
     rw [map_zero, ← v.map_zero]; exact hv2.mem)).2.hasFDerivAt
   refine ((normalized_uniformization_properties hv2).2.2 _ _ _ hw d z).trans (congrArg v (funext fun i =>
@@ -124,7 +125,7 @@ theorem exists_algebraic_matrix_lift {F : AlgebraicIntermediateField} {B : Abeli
       (hLiftSpec.mono fun x hx => by simp only [hx, C.coordinate_section_value])).fderiv]
     rfl
   rw [ContinuousLinearMap.pi_apply, EventuallyEq.fderiv_eq
-    (hEventAffine.mono fun x hx => congrArg (evalSection2 · b.U (b.t i)) hx), hc' i e _ Y hY0 y2 hDiff,
+    (hEventEq.mono fun x hx => congrArg (evalSection2 · b.U (b.t i)) hx), hc' i e _ Y hY0 y2 hDiff,
       Matrix.map_mul,
     ← mulVec_mulVec, Matrix.map_map, ← RingHom.coe_comp, ← c2]
   simp [mulVec, dotProduct, hYExt, ← k, StandardEtaleChart.coordinate10]
@@ -170,7 +171,7 @@ theorem exists_local_section_quotient {I : Type} [Fintype I] {t : I → Γ(A.X.l
   obtain ⟨R, θ, _, y, -⟩ := Scheme.exists_affine_mem_range_and_range_subset
     (U := ⊤) (x := (u a).toSchemeHom (IsLocalRing.closedPoint ℂ)) trivial
   obtain ⟨U, h₁, h₂, h₃⟩ := exists_open_of_affine_open_immersion2 (S := R) θ
-  obtain ⟨r, hDivNe, hr⟩ := Metric.isOpen_iff.1 (k.hTranslate6 U 0).1 a fun x _ => by
+  obtain ⟨r, hRadiusPos, hr⟩ := Metric.isOpen_iff.1 (k.hTranslate6 U 0).1 a fun x _ => by
     obtain ⟨y, e⟩ := y
     have := h₁ (Set.mem_univ y)
     rw [show x = IsLocalRing.closedPoint ℂ from Subsingleton.elim (α := PrimeSpectrum ℂ) _ _]
@@ -178,7 +179,7 @@ theorem exists_local_section_quotient {I : Type} [Fintype I] {t : I → Γ(A.X.l
   have : Nonempty (R →+* ℂ) :=
     ⟨(Affine.factor_through_affine_open (R := R) θ (u a).toSchemeHom (by
     rintro _ ⟨x, rfl⟩
-    exact h₃ _ (hr (Metric.mem_ball_self hDivNe) (Set.mem_univ x)))).choose⟩
+    exact h₃ _ (hr (Metric.mem_ball_self hRadiusPos) (Set.mem_univ x)))).choose⟩
   choose! Z hDataZ using fun z (m : z ∈ Metric.ball a r) =>
     Affine.factor_through_affine_open (R := R) θ (u z).toSchemeHom (by
     rintro _ ⟨x, rfl⟩
@@ -189,7 +190,7 @@ theorem exists_local_section_quotient {I : Type} [Fintype I] {t : I → Γ(A.X.l
       Metric.isOpen_ball fun z m => by
         rw [hDataZ z m]
         exact (section_value_comp_specMap h₁ _).2 s'
-  refine ⟨r, hDivNe, fun b m v => ?_⟩
+  refine ⟨r, hRadiusPos, fun b m v => ?_⟩
   obtain ⟨f, g, hfg, e⟩ := section_value_locally_fraction (S := R) θ (z₀ := Z b) (hDataZ b m ▸ v) s
   refine ⟨(Z · g), (Z · f), fun z n => ⟨hAnalytic2 g z n, hAnalytic2 f z n, fun q => hfg
     ((hAnalytic2 f).eqOn_zero_of_preconnected_of_eventuallyEq_zero (convex_ball a r).isPreconnected n
@@ -201,23 +202,23 @@ theorem section_value_meromorphic {I : Type} [Fintype I] {t : I → Γ(A.X.left,
     ℂ) →+ Points2 A σ} (k : IsNormalizedComplexUniformization t u)
     (s : Γ(A.X.left, V)) :
       CoordinateBoundParameters.AnalyticLifting.isLocallyMeromorphic fun z => evalSection2 (u z).toSchemeHom V s := by
-  choose r hDivNe h using exists_local_section_quotient k s
+  choose r hRadiusPos h using exists_local_section_quotient k s
   have n : ∀ a ∈ closure {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V}, ∃ b ∈ Metric.ball a (r a),
     ⊤ ≤ (u b).toSchemeHom ⁻¹ᵁ V :=
-    fun a m => mem_closure_iff_nhds.1 m _ (Metric.ball_mem_nhds a (hDivNe a))
+    fun a m => mem_closure_iff_nhds.1 m _ (Metric.ball_mem_nhds a (hRadiusPos a))
   have c : closure {z | ⊤ ≤ (u z).toSchemeHom ⁻¹ᵁ V} = Set.univ :=
     IsClopen.eq_univ ⟨isClosed_closure,
-    Metric.isOpen_iff.2 fun a m => ⟨r a, hDivNe a, fun z q => by
-      obtain ⟨b, hBase75, hNormSub3⟩ := n a m
-      obtain ⟨f, g, e⟩ := h a b hBase75 hNormSub3
+    Metric.isOpen_iff.2 fun a m => ⟨r a, hRadiusPos a, fun z q => by
+      obtain ⟨b, hBallMem, hPreimageTop⟩ := n a m
+      obtain ⟨f, g, e⟩ := h a b hBallMem hPreimageTop
       refine mem_closure_iff_frequently.2 (((e z q).2.2.1.and_eventually
         (Metric.isOpen_ball.mem_nhds q)).mono fun w v => ((e w v.2).2.2.2 v.1).1)⟩⟩
     ⟨0, subset_closure k.mem⟩
   intro a
-  obtain ⟨b, hBase75, hNormSub3⟩ := n a (c.ge trivial)
-  obtain ⟨f, g, e⟩ := h a b hBase75 hNormSub3
-  have := e a (Metric.mem_ball_self (hDivNe a))
-  exact ⟨f, g, this.1, this.2.1, this.2.2.1, mem_of_superset (Metric.ball_mem_nhds a (hDivNe a))
+  obtain ⟨b, hBallMem, hPreimageTop⟩ := n a (c.ge trivial)
+  obtain ⟨f, g, e⟩ := h a b hBallMem hPreimageTop
+  have := e a (Metric.mem_ball_self (hRadiusPos a))
+  exact ⟨f, g, this.1, this.2.1, this.2.2.1, mem_of_superset (Metric.ball_mem_nhds a (hRadiusPos a))
     fun w v q => ((e w v).2.2.2 q).2⟩
 
 theorem exists_compact_coset_representatives {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -272,7 +273,7 @@ theorem exists_polynomial_relation_for_ratios (k : IsNormalizedComplexUniformiza
     differentiable_pi.1 (e.diff.comp hMulVecDiff) i
   have hAnalytic2 : ∀ i a, AnalyticAt ℂ (fun z : I → ℂ => f (M *ᵥ z) i) a := fun i a =>
     analytic_on_nhd_of_differentiable_on isOpen_univ (hCompDiff i).differentiableOn a trivial
-  obtain ⟨C, hC, hCBound⟩ := exists_compact_coset_representatives s
+  obtain ⟨C, hC, hCosetReps⟩ := exists_compact_coset_representatives s
   have key : ∀ p : ι × ι, ∃ P : MvPolynomial (Option I) ℂ, P ≠ 0 ∧ ∀ z,
       ContinuousAt (fun (z : I → ℂ) (o : Option I) =>
         o.elim (f (M *ᵥ z) p.1 / f (M *ᵥ z) p.2) fun r =>
@@ -284,7 +285,7 @@ theorem exists_polynomial_relation_for_ratios (k : IsNormalizedComplexUniformiza
     · cases o with
       | none => exact CoordinateBoundParameters.AnalyticLifting.isLocallyMeromorphic_div (hAnalytic2 p.1) (hAnalytic2 p.2)
       | some r => exact section_value_meromorphic k (t r)
-    · obtain ⟨y, hy, m⟩ := hCBound z
+    · obtain ⟨y, hy, m⟩ := hCosetReps z
       refine ⟨y, m, fun w => ?_⟩
       have a : u (w + y) = u w := by rw [map_add, (u.mem_ker).1 hy, add_zero]
       have b := (e.inj (M *ᵥ (w + y)) (M *ᵥ w)).2 (by rw [← l, ← l, a])

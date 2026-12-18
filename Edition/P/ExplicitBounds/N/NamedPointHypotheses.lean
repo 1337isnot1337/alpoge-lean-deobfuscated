@@ -1,7 +1,25 @@
 /- Reading edition
-Defines the hypothesis package linking a bounded point, its normal vectors and named
-rational values, and states transfer properties for equations, tangent spaces and chart
-data under specialization to units.
+Defines `AdmissibleNamedPoint`, the hypothesis package for a rational point `x`
+with tangent data `V`, `A`, and normal vectors `ν`, together with named rational
+values `q ∘ nm`. Its fields bound the size of the system and the degrees of the
+substituted equations, require `x` to satisfy the field inequality and each row
+of `ν` to be a tangent vector, identify the named values with
+`normalizedColumns 𝒩.ε x V A ν`, and require the Jacobian, étale, and span
+determinants, the chart values, and the class values all to be represented among
+the named values, with chart relations recorded by `matchesClassValue`.
+It then defines, but does not prove, three transfer statements. Each assumes
+`PolynomialBoundProperties`, an `AdmissibleNamedPoint`, a
+`PreservesBoundedRelations` hypothesis at bound `combinedDegreeBound3`, and that
+every specialized value `v φ` is a unit; the specialized point is
+`z := 𝒩.name.map fun o => o.elim 0 v`.
+`SpecializedEquationTransfer` concludes that the coordinates of `z` are units,
+that the substituted equations vanish with degree at most `2 ^ δ`, and that the
+Jacobian and étale determinants are units. `NormalizedTangentTransfer` concludes
+the normalization identity for `z.V`, the tangent equations for the columns of
+`z.V`, `z.A`, and `z.ν`, and that the span determinant is a unit.
+`BoxRatioTransfer` additionally assumes `BoxExpressionNaturality` and concludes
+that each chart is `Regular2` at `z` with class values matched by
+`matchesClassValue`.
 -/
 
 import P.ExplicitBounds.T.TransferCertificateBoundStatements

@@ -1,6 +1,11 @@
 /- Reading edition
-Bounds logarithms of factorials and several numerical coefficients to derive the explicit
-κ34 estimate for the product of successive minima from a preliminary bound.
+Proves SuccessiveMinimaProductBound secondMinkowskiConstant from
+PermutedCoordinateBound2 and imported successive minima and determinant bounds. Auxiliary
+estimates bound Real.log m, Real.log (m.factorial), and several polynomial coefficient
+expressions by secondMinkowskiConstant n R d. The conclusion bounds the absolute value of
+d * Real.log (product of successive minima) plus a place weight sum.
+Warning: discriminantHeight K h1 unfolds to 1 + h1 + Real.log |discr K|, not a
+discriminant only height.
 -/
 
 module
@@ -153,11 +158,11 @@ theorem successive_minima_product_bound3 (hP : PermutedCoordinateBound2) : Succe
   have hPPowLe : P ^ d ≤ (c0 ^ n) ^ d * (Real.exp (-weightedSum) * (dnFactorial * expFactorPow) * (NT * sqrtDiscrPow)) := by
     rwa [div_le_iff₀ (pow_pos (pow_pos hc0 n) d), mul_comm] at hPowDivLe
   have hR1 : 0 < Real.exp (-weightedSum) * (dnFactorial * expFactorPow) := mul_pos (Real.exp_pos _) (mul_pos hFa hExpFactorPowPos)
-  have hNTMulDiscrPos : 0 < NT * sqrtDiscrPow := mul_pos hPlaceProdPos hSqrtDiscrPowPos
+  have hNTMulSqrtDiscrPowPos : 0 < NT * sqrtDiscrPow := mul_pos hPlaceProdPos hSqrtDiscrPowPos
   have hLogBoundEq : Real.log ((c0 ^ n) ^ d * (Real.exp (-weightedSum) * (dnFactorial * expFactorPow) * (NT * sqrtDiscrPow))) =
       Real.log ((c0 ^ n) ^ d) + -weightedSum + Real.log dnFactorial + Real.log expFactorPow + Real.log NT + Real.log sqrtDiscrPow := by
-    rw [Real.log_mul (pow_pos (pow_pos hc0 n) d).ne' (mul_pos hR1 hNTMulDiscrPos).ne',
-      Real.log_mul hR1.ne' hNTMulDiscrPos.ne', Real.log_mul (Real.exp_pos _).ne' (mul_pos hFa hExpFactorPowPos).ne',
+    rw [Real.log_mul (pow_pos (pow_pos hc0 n) d).ne' (mul_pos hR1 hNTMulSqrtDiscrPowPos).ne',
+      Real.log_mul hR1.ne' hNTMulSqrtDiscrPowPos.ne', Real.log_mul (Real.exp_pos _).ne' (mul_pos hFa hExpFactorPowPos).ne',
       Real.log_exp, Real.log_mul hFa.ne' hExpFactorPowPos.ne', Real.log_mul hPlaceProdPos.ne' hSqrtDiscrPowPos.ne']
     ring
   have hLogConstPow : Real.log ((c0 ^ n) ^ d) = ((n : ℝ) * d) * Real.log c0 := by
@@ -201,7 +206,7 @@ theorem successive_minima_product_bound3 (hP : PermutedCoordinateBound2) : Succe
   have hQuadraticLeCReal : (5 * d * n ^ 2 + d ^ 2 * n ^ 2 : ℝ) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast hQuadraticLeC
   have hDnLeCReal : ((d : ℝ) * n) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast hDnLeC
   have rc : (n : ℝ) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast qc
-  have hWeightedSqLeC : (((d : ℝ) * d + d * (R : ℝ) ^ n) * n ^ 2 + d * n ^ 2 : ℝ) ≤ boundConst := by
+  have hPlaceCoeffNSqAddDnSqLeBoundConst : (((d : ℝ) * d + d * (R : ℝ) ^ n) * n ^ 2 + d * n ^ 2 : ℝ) ≤ boundConst := by
     rw [hConstantDef]; exact_mod_cast hCoeffAux
   have re : (((d : ℝ) * d + d * (R : ℝ) ^ n) * n : ℝ) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast hCoeffBound
   have hConstNonneg : 0 ≤ boundConst := Nat.cast_nonneg _
@@ -221,7 +226,7 @@ theorem successive_minima_product_bound3 (hP : PermutedCoordinateBound2) : Succe
       have e2 : (d : ℝ) * Real.log F ≤ d * n ^ 2 := mul_le_mul_of_nonneg_left hLogFLeSq hdn
       have hExpand8 : placeExponent * (Real.log F + n * h₁) = placeExponent * Real.log F + (placeExponent * n) * h₁ := by ring
       linarith
-    have hWeightedSumLe : (placeExponent * n ^ 2 + d * n ^ 2) + (placeExponent * n) * h₁ ≤ boundConst + boundConst * h₁ := by
+    have hPlaceCoeffSqAddCoeffH1LeBoundConstAddH1 : (placeExponent * n ^ 2 + d * n ^ 2) + (placeExponent * n) * h₁ ≤ boundConst + boundConst * h₁ := by
       have hMulHeightLe : (placeExponent * n) * h₁ ≤ boundConst * h₁ := mul_le_mul_of_nonneg_right re hh
       linarith
     linarith

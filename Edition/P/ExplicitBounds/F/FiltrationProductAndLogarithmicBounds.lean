@@ -1,7 +1,8 @@
 /- Reading edition
-Characterizes membership through vanishing dot products, combines local product
-inequalities across places, and derives explicit logarithmic bounds involving factorials
-and binomial coefficients.
+Characterizes membership through vanishing dot products. It compares the initial minor
+product with noninitial products and combines local product inequalities across places. It
+also derives logarithmic bounds involving factorials and binomial coefficients. The
+namespace component FiltrationPlaceBounds states no house bound.
 -/
 
 import P.ExplicitBounds.L.LocalNormsAndHeightProductBounds
@@ -14,9 +15,9 @@ open _root_.NumberField Matrix
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
 omit [NumberField K] in
-theorem mem_iff_dot_product_vanishing {R k : ℕ} {L : Fin R → Fin n → K} {om omega2 : Fin (n.choose k) → K} :
-    omega2 ∈ wedgeRelationSpace L om ↔
-      ∀ J : Fin k → Fin R, selectedWedge L J ⬝ᵥ om = 0 → selectedWedge L J ⬝ᵥ omega2 = 0 := Iff.rfl
+theorem mem_iff_dot_product_vanishing {R k : ℕ} {L : Fin R → Fin n → K} {om omegaOther : Fin (n.choose k) → K} :
+    omegaOther ∈ wedgeRelationSpace L om ↔
+      ∀ J : Fin k → Fin R, selectedWedge L J ⬝ᵥ om = 0 → selectedWedge L J ⬝ᵥ omegaOther = 0 := Iff.rfl
 
 theorem place_product_le_of_fiber_bounds {G : Type} [Fintype G] [DecidableEq G]
     (infIndex : InfinitePlace K → G) (T : Finset (FinitePlace K)) (finIndex : FinitePlace K → G)
@@ -41,8 +42,8 @@ theorem place_product_le_of_fiber_bounds {G : Type} [Fintype G] [DecidableEq G]
         rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_fiberwise,
           Finset.prod_fiberwise, Finset.prod_const, Finset.card_univ]
 
-theorem initial_prod_gap_le_of_noninitial {k : ℕ} {lam : Fin n → ℝ} (hLamPos6 : ∀ j, 0 < lam j) (hmono : Monotone lam)
-    (hk : k < n) (hOneLeK7 : 1 ≤ k) {I : Fin (n.choose k)} (hI : I ≠ initialSubsetIndex n k hk.le) :
+theorem initial_prod_gap_le_of_noninitial {k : ℕ} {lam : Fin n → ℝ} (hLamPos : ∀ j, 0 < lam j) (hmono : Monotone lam)
+    (hk : k < n) (hOneLeK : 1 ≤ k) {I : Fin (n.choose k)} (hI : I ≠ initialSubsetIndex n k hk.le) :
     (∏ b : Fin k, lam (Fin.castLE hk.le b)) * lam ⟨k, hk⟩ ≤
       (∏ b, lam (minorIndices n k I b)) * lam ⟨k - 1, by omega⟩ := by
   set last : Fin k := ⟨k - 1, by omega⟩ with hlast
@@ -50,10 +51,10 @@ theorem initial_prod_gap_le_of_noninitial {k : ℕ} {lam : Fin n → ℝ} (hLamP
     ← Finset.mul_prod_erase _ (fun b => lam (minorIndices n k I b)) (Finset.mem_univ last)]
   have h1 : ∏ b ∈ Finset.univ.erase last, lam (Fin.castLE hk.le b) ≤
       ∏ b ∈ Finset.univ.erase last, lam (minorIndices n k I b) :=
-    Finset.prod_le_prod₀ (fun b _ => (hLamPos6 _).le) fun b _ =>
+    Finset.prod_le_prod₀ (fun b _ => (hLamPos _).le) fun b _ =>
       hmono (Fin.le_def.mpr (by simpa using val_le_val_of_strictMono (subset_enumeration_strictMono I) b))
   have h2 : lam ⟨k, hk⟩ ≤ lam (minorIndices n k I last) :=
-    hmono (Fin.le_def.mpr (last_val_ge_of_ne_initialSubsetIndex hk.le hOneLeK7 hI))
+    hmono (Fin.le_def.mpr (last_val_ge_of_ne_initialSubsetIndex hk.le hOneLeK hI))
   have h3 : Fin.castLE hk.le last = ⟨k - 1, by omega⟩ := Fin.ext rfl
   rw [h3]
   calc lam ⟨k - 1, by omega⟩ * (∏ b ∈ Finset.univ.erase last, lam (Fin.castLE hk.le b)) *
@@ -62,8 +63,8 @@ theorem initial_prod_gap_le_of_noninitial {k : ℕ} {lam : Fin n → ℝ} (hLamP
           ((∏ b ∈ Finset.univ.erase last, lam (Fin.castLE hk.le b)) * lam ⟨k, hk⟩) := by ring
     _ ≤ lam ⟨k - 1, by omega⟩ *
           ((∏ b ∈ Finset.univ.erase last, lam (minorIndices n k I b)) * lam (minorIndices n k I last)) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul h1 h2 (hLamPos6 _).le
-          (Finset.prod_nonneg fun b _ => (hLamPos6 _).le)) (hLamPos6 _).le
+        mul_le_mul_of_nonneg_left (mul_le_mul h1 h2 (hLamPos _).le
+          (Finset.prod_nonneg fun b _ => (hLamPos _).le)) (hLamPos _).le
     _ = _ := by ring
 
 theorem log_choose_le_self (n k : ℕ) : Real.log (n.choose k : ℝ) ≤ n := by
@@ -89,14 +90,14 @@ theorem log_factorial_le_square (m : ℕ) : Real.log (m.factorial : ℝ) ≤ (m 
 theorem place_product_le_of_local_bounds {k : ℕ} (T : Finset (FinitePlace K))
     (p₁ p₂ p₃ P : InfinitePlace K → ℝ) (q₁ q₂ q₃ Q : FinitePlace K → ℝ)
     (hp₁ : ∀ w, 0 ≤ p₁ w) (hp₂ : ∀ w, 0 ≤ p₂ w) (hp₃ : ∀ w, 0 ≤ p₃ w)
-    (hq₁ : ∀ v, 0 ≤ q₁ v) (hq₂ : ∀ v, 0 ≤ q₂ v) (hq3Nonneg : ∀ v, 0 ≤ q₃ v)
+    (hq₁ : ∀ v, 0 ≤ q₁ v) (hq₂ : ∀ v, 0 ≤ q₂ v) (hQ3Nonneg : ∀ v, 0 ≤ q₃ v)
     (hP : ∀ w, p₁ w ^ k * p₂ w * p₃ w ≤ P w) (hQ : ∀ v ∈ T, q₁ v ^ k * q₂ v * q₃ v ≤ Q v) :
     ((∏ w, p₁ w ^ w.mult) * ∏ v ∈ T, q₁ v) ^ k * ((∏ w, p₂ w ^ w.mult) * ∏ v ∈ T, q₂ v) *
       ((∏ w, p₃ w ^ w.mult) * ∏ v ∈ T, q₃ v) ≤ (∏ w, P w ^ w.mult) * ∏ v ∈ T, Q v := by
   have hw : ∀ w, 0 ≤ p₁ w ^ k * p₂ w * p₃ w := fun w =>
     mul_nonneg (mul_nonneg (pow_nonneg (hp₁ w) _) (hp₂ w)) (hp₃ w)
   have hNonneg : ∀ v, 0 ≤ q₁ v ^ k * q₂ v * q₃ v := fun v =>
-    mul_nonneg (mul_nonneg (pow_nonneg (hq₁ v) _) (hq₂ v)) (hq3Nonneg v)
+    mul_nonneg (mul_nonneg (pow_nonneg (hq₁ v) _) (hq₂ v)) (hQ3Nonneg v)
   have e : ((∏ w, p₁ w ^ w.mult) * ∏ v ∈ T, q₁ v) ^ k * ((∏ w, p₂ w ^ w.mult) * ∏ v ∈ T, q₂ v) *
       ((∏ w, p₃ w ^ w.mult) * ∏ v ∈ T, q₃ v) =
       (∏ w, (p₁ w ^ k * p₂ w * p₃ w) ^ w.mult) * ∏ v ∈ T, (q₁ v ^ k * q₂ v * q₃ v) := by
@@ -114,11 +115,11 @@ theorem place_product_le_of_local_bounds {k : ℕ} (T : Finset (FinitePlace K))
 
 theorem log_bound_of_product_estimates {k d R₁ R₂ : ℕ} {relativeMultiplicativeHeight auxHeight Θ Δ D scaleA
     scaleB ρ baseVal M c₂ scaleC betaBase : ℝ}
-    (hHeightPos5 : 0 < relativeMultiplicativeHeight) (hBetaPos4 : 0 < betaBase) (hDeltaPos6 : 0 < scaleA)
-        (hLamPos5 : 0 < scaleB) (hRhoNonneg4 : 0 ≤ ρ)
-    (hBaseNonneg : 0 ≤ baseVal) (hMPos8 : 0 < M) (hc₂ : 0 < c₂) (hDenPos5 : 0 < scaleC) (hThetaNonneg5 : 0 ≤ Θ) (hD0 : 0 ≤ D)
+    (hHeightPos : 0 < relativeMultiplicativeHeight) (hBetaPos : 0 < betaBase) (hScaleAPos : 0 < scaleA)
+        (hScaleBPos : 0 < scaleB) (hRhoNonneg : 0 ≤ ρ)
+    (hBaseNonneg : 0 ≤ baseVal) (hMPos : 0 < M) (hc₂ : 0 < c₂) (hScaleCPos : 0 < scaleC) (hThetaNonneg : 0 ≤ Θ) (hD0 : 0 ≤ D)
     (hrel : relativeMultiplicativeHeight ≤ auxHeight) (hΘ : auxHeight ≤ Θ * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁) (hΔ : 1 ≤ Δ)
-    (hD : 1 ≤ D * (scaleC ^ d) ^ R₂) (hProdLe7 : D ^ k * Δ * Θ ≤ scaleA ^ d * scaleB ^ d * ρ ^ d * baseVal ^ k)
+    (hD : 1 ≤ D * (scaleC ^ d) ^ R₂) (hProdLe : D ^ k * Δ * Θ ≤ scaleA ^ d * scaleB ^ d * ρ ^ d * baseVal ^ k)
     (hM : baseVal ≤ M) (hρ : ρ * betaBase ≤ 1) :
     Real.log relativeMultiplicativeHeight + d * Real.log betaBase ≤ d * Real.log scaleA + d * Real.log scaleB + k * Real.log M +
       R₁ * (d * Real.log c₂ + Real.log relativeMultiplicativeHeight) + k * (R₂ * (d * Real.log scaleC)) := by
@@ -129,12 +130,12 @@ theorem log_bound_of_product_estimates {k d R₁ R₂ : ℕ} {relativeMultiplica
       one_le_mul_of_one_le_of_one_le hΔ (one_le_pow₀ hD)
     calc relativeMultiplicativeHeight ≤ Θ * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ := hrel.trans hΘ
       _ ≤ Θ * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * (Δ * (D * (scaleC ^ d) ^ R₂) ^ k) :=
-        le_mul_of_one_le_right (mul_nonneg hThetaNonneg5 hq₁.le) hOneLe
+        le_mul_of_one_le_right (mul_nonneg hThetaNonneg hq₁.le) hOneLe
       _ = _ := by ring
   have h2 : relativeMultiplicativeHeight ≤ (scaleA ^ d * scaleB ^ d * ρ ^ d * M ^ k) * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ *
       ((scaleC ^ d) ^ R₂) ^ k := by
     refine h1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-      (hProdLe7.trans ?_) hq₁.le) (by positivity))
+      (hProdLe.trans ?_) hq₁.le) (by positivity))
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hBaseNonneg hM k) (by positivity)
   have h3 : relativeMultiplicativeHeight * betaBase ^ d ≤
       scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k := by
@@ -144,7 +145,7 @@ theorem log_bound_of_product_estimates {k d R₁ R₂ : ℕ} {relativeMultiplica
       _ = (scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k) *
           (ρ * betaBase) ^ d := by ring
       _ ≤ (scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k) * 1 :=
-          mul_le_mul_of_nonneg_left (pow_le_one₀ (mul_nonneg hRhoNonneg4 hBetaPos4.le) hρ) (by positivity)
+          mul_le_mul_of_nonneg_left (pow_le_one₀ (mul_nonneg hRhoNonneg hBetaPos.le) hρ) (by positivity)
       _ = _ := mul_one _
   have h4 := Real.log_le_log (by positivity) h3
   rw [Real.log_mul (by positivity : relativeMultiplicativeHeight ≠ 0) (by positivity : betaBase ^ d ≠ 0),

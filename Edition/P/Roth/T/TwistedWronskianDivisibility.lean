@@ -41,7 +41,7 @@ theorem pow_dvd_of_isRelPrime_prod_mul {R ι : Type*} [CommRing R] [Decompositio
 
 theorem linear_expansion_pad {R : Type*} [CommRing R] [IsDomain R] (u v : R) (hu : u ≠ 0)
     (c : ℕ → R) (n T : ℕ)
-    (hIndexWeightEq : (∑ j ∈ Finset.range (n + 1),
+    (hDegreeLe : (∑ j ∈ Finset.range (n + 1),
       Polynomial.C (c j) * (Polynomial.C u * Polynomial.X + Polynomial.C v) ^ j).natDegree ≤ T) :
     ∑ j ∈ Finset.range (n + 1), Polynomial.C (c j) * (Polynomial.C u * Polynomial.X + Polynomial.C v) ^ j =
       ∑ j ∈ Finset.range (T + 1),
@@ -89,7 +89,7 @@ theorem linear_expansion_pad {R : Type*} [CommRing R] [IsDomain R] (u v : R) (hu
       · intro hNotMem
         exact absurd hMaxFilter.1 hNotMem
     have hc1 : (∑ j ∈ Finset.range (n + 1), Polynomial.C (c j) * om ^ j).coeff (S.max' hS) = 0 :=
-      Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hIndexWeightEq hMaxFilter.2.1)
+      Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hDegreeLe hMaxFilter.2.1)
     rw [hc0] at hc1
     exact mul_ne_zero hMaxFilter.2.2 (pow_ne_zero _ hu) hc1
   have e1 : ∑ j ∈ Finset.range (n + 1), Polynomial.C (c j) * om ^ j =

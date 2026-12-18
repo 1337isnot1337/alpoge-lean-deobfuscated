@@ -1,6 +1,7 @@
 /- Reading edition
-Derives an auxiliary bound from arithmetic and relation hypotheses by introducing the
-scale factor 5k(d + 1).
+Proves the weighted Witt vanishing reduction from the auxiliary estimate by rescaling.
+The parameter k is replaced by a multiple of itself, the bound J by the same multiple,
+and the weights are divided by that multiple, where the multiple is 5k(d + 1).
 -/
 
 module
@@ -15,11 +16,11 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 open ArithmeticCore.HeightElimination (logHouse onePlusLogAbsDiscriminant)
 
 theorem scaled_bound_of_relation : weightedWittVanishingReduction := by
-  intro dimension_bounds hAuxLemma d ι κ _ _ n s k hn hk
+  intro dimension_bounds hAuxEstimate d ι κ _ _ n s k hn hk
   obtain ⟨c, hcDef⟩ : ∃ c : ℕ, c = 5 * k * (d + 1) := ⟨_, rfl⟩
   have hc : 0 < c := by rw [hcDef]; positivity
   have hKLeCK : k ≤ c * k := Nat.le_mul_of_pos_left k hc
-  obtain ⟨J₀, Q, hC⟩ := hAuxLemma d ι κ n s (c * k) hn (Nat.mul_pos hc hk)
+  obtain ⟨J₀, Q, hC⟩ := hAuxEstimate d ι κ n s (c * k) hn (Nat.mul_pos hc hk)
   have hQ : (0 : ℝ) < (Q : ℝ) + J₀ + 1 := by positivity
   refine ⟨1 / ((Q : ℝ) + J₀ + 1), by positivity, ?_⟩
   intro F _ _ hd J z r u g τ γ M hLD hz hr hg hM hMCond

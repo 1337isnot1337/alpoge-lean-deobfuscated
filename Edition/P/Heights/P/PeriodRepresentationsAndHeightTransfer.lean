@@ -1,6 +1,8 @@
 /- Reading edition
 Formulates conditions for constructing period representations and transferring regular
 form bounds to height bounds with explicit discriminant and logarithmic correction terms.
+Warning: `BoundedSeminormKernelGenerators` is an implication between two stated
+properties. It constructs no seminorm, no kernel, and no generators.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds

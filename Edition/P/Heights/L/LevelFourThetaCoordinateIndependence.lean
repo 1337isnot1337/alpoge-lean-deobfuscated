@@ -1,6 +1,10 @@
 /- Reading edition
 Proves linear independence of level-four theta functions and uses it with an auxiliary
 hypothesis to establish arithmetic compatibility of the associated coordinate forms.
+Names to read with care: `scaledTranslatedThetaChar` gives the level-four theta
+coordinates. It is not a matrix product and fixes no torsion point. The
+`exists_torsion_shift_prod_norm_le` hypothesis is the division statement and involves
+no torsion.
 -/
 
 import P.Heights.T.ThetaUniformizationAndHeightStatements

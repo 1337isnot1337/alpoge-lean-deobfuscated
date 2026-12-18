@@ -1,7 +1,13 @@
 /- Reading edition
-Establishes path approximation and prime-reduction proximity within an inverse power of
-the scale parameter between a twisted stacked approximant and a box sum of shifted layered
-digit sums.
+Above a threshold constant depending on `c₁`, a sheared stacked approximant has a path
+approximation with error `(sc.T ^ c₁)⁻¹`, and for most good primes its reduction is
+within `(sc.T ^ c₁)⁻¹` of a box sum of shifted layered digit sums. The hypotheses are
+the scale conditions, the bound `(g.β * sc.T) ^ c ≤ sc.G`, level induction data, a
+shift `u` with `|u| ≤ H`, and uniformity of the box family `B`. The prime statement
+also assumes `7 ≤ (P : ℕ)` and the reduction bounds on `E`.
+Warning: `ScaleConditions2`, `GradedFamilies2`, and `Bounds5` are assumed hypothesis
+packages. The field `threshold_le_half` states no bound by a half in this file. The field `names` carries the per-index prime statement,
+not names.
 -/
 
 module
@@ -132,15 +138,15 @@ theorem twistedStack_approx_and_reduction_le (c₁ : ℕ) :
   have hW : ∀ α, ∃ J' : w.RationalApproximantFamily sc.ω (Q α) sc.n (st α) sc.G sc.G (sc.e + 4 * hKBound6 (2 * τ') sc.T) τ' sc.e,
       J'.Y = (J α).Y := fun α =>
     Setup2.RationalApproximantFamily.of_radius_le w (J α).toRationalApproximantFamily (J α).toBoundedStep (J α).le_one hττ' hτ2 (hq _ (J α).hat) hh
-  choose width5 hWidthPos2 using hW
+  choose approxFamily hApproxFamilyYEq using hW
   obtain ⟨κ, hKappaDef⟩ : ∃ κ : ℝ, κ = sc.e + 4 * hKBound6 (2 * τ') sc.T := ⟨_, rfl⟩
   obtain ⟨primeCondition, hPrimeConditionDef⟩ : ∃ primeCondition : σ → Nat.Primes → Prop, primeCondition = fun (α : σ) (P : Nat.Primes) => ∀ E : SampleDomain → ZMod ((P : ℕ) ^ sc.n),
       IsApproximateReduction τ' E (lift2 fun o => e.shearMatrix u (B o) α) →
         dist (w.A.restrictValue P ((J α).Y fun o => e.shearMatrix u (B o) α)) (w.cone2 P sc.n (st α) E) ≤ κ := ⟨_, rfl⟩
   have hMostPrimesPerIndex : ∀ α ∈ (Finset.univ : Finset σ), sc.ω.ForMostGoodPrimes sc.e (primeCondition α) := by
     intro α _
-    have h := (width5 α).names _ (sheared_coord_nondegenerate e u hB α)
-    rw [hWidthPos2 α] at h
+    have h := (approxFamily α).names _ (sheared_coord_nondegenerate e u hB α)
+    rw [hApproxFamilyYEq α] at h
     rw [hPrimeConditionDef, hKappaDef]
     exact h
   have hMostPrimesCombined := PrimeWeights2.ForMostGoodPrimes.conj2 sc.ω (PrimeWeights2.forMostGoodPrimes_finset_conj sc.ω Finset.univ (fun _ => sc.e) primeCondition hMostPrimesPerIndex) hsum.2
@@ -160,23 +166,23 @@ theorem twistedStack_approx_and_reduction_le (c₁ : ℕ) :
   have hScaledLowerLeUpper : ∀ π, H * (g.β * sc.T) ^ c * Q (e.lo π) ≤ Q (e.up π) := fun π => by
     have := hC.piBound π
     rwa [mul_one] at this
-  obtain ⟨hShearNondeg, hShearSpec⟩ := exists_approximation_with_bounds (m := (P : ℕ) ^ sc.n) e hK sc.tauPos.le hu hScaledLowerLeUpper hB hE
+  obtain ⟨hShearUniform, hShearSpec⟩ := exists_approximation_with_bounds (m := (P : ℕ) ^ sc.n) e hK sc.tauPos.le hu hScaledLowerLeUpper hB hE
   obtain ⟨E', hEPrimeDef⟩ : ∃ E' : σ → SampleDomain → ZMod ((P : ℕ) ^ sc.n),
       E' = fun α o => e.shearMatrix (q := fun _ => (P : ℕ) ^ sc.n) u (fun β => E β o) α := ⟨_, rfl⟩
-  have hEPrimeNondeg : Uniform2 fun o α => E' α o := by rw [hEPrimeDef]; exact hShearNondeg
+  have hEPrimeUniform : Uniform2 fun o α => E' α o := by rw [hEPrimeDef]; exact hShearUniform
   have hReducedDistBound : ∀ α, dist (w.A.restrictValue P ((J α).Y fun o => e.shearMatrix u (B o) α))
       (w.cone2 P sc.n (st α) (E' α)) ≤ κ := by
     intro α
     have h := hnm α (Finset.mem_univ α)
     simp only [hPrimeConditionDef] at h
-    refine h (E' α) ⟨box_coord_nondegenerate hEPrimeNondeg α, ?_⟩
+    refine h (E' α) ⟨box_coord_nondegenerate hEPrimeUniform α, ?_⟩
     rw [hEPrimeDef]
     exact (hShearSpec α).trans hTauPrimeLower
   have hc : ∀ α, w.cone2 P sc.n (st α) (E' α) =
       (w.core P).shiftIncrement (layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (st α) (E' α)) := by
     intro α
     simp [Setup2.cone2, hPrimeGeSeven]
-  obtain ⟨ℒ, hFamilySpec, hmem, -, -⟩ := (w.sys P hPrimeGeSeven).exists_common_flat_orthogonal_cone hEPrimeNondeg
+  obtain ⟨ℒ, hFamilySpec, hmem, -, -⟩ := (w.sys P hPrimeGeSeven).exists_common_flat_orthogonal_cone hEPrimeUniform
   have hMemL2 : ∀ α, layeredDigitSum (w.sys P hPrimeGeSeven) sc.n (st α) (E' α) ∈ ℒ := fun α =>
     hmem α _ (Cone.layered_digit_sum_mem_cone _ (J α).toBoundedStep)
   have hEPrimeUp : ∀ π, E' (e.up π) =

@@ -1,6 +1,9 @@
 /- Reading edition
-Combines power-of-two estimates for the approximation parameters and enlarged growth
-function to obtain an explicit bound depending on degree and precision.
+Proves power of two bounds for the enlarged growth function and the polynomial
+index bound under stated parameter bounds. It then assembles imported results into
+a Roth type approximation statement with an explicit constant depending on degree
+and precision. Warning: `roth_aux_degree_le_two_pow` bounds an index bound, not a
+degree.
 -/
 
 import P.ExplicitBounds.E.ExplicitRothBoundConclusion
@@ -27,7 +30,7 @@ end BasicProperties
 
 private theorem le_two_pow_self (x : ℕ) : x ≤ 2 ^ x := Nat.lt_two_pow_self.le
 
-theorem roth_selection_growth_le_two_pow {n k P : ℕ} (hP : 3 ≤ P) (hn : 26 ≤ n) (hDepthLeTwoPow : n ≤ 2 ^ (5 * P))
+theorem roth_selection_growth_le_two_pow {n k P : ℕ} (hP : 3 ≤ P) (hn : 26 ≤ n) (hNLeTwoPow : n ≤ 2 ^ (5 * P))
     (hk : k ≤ 2 ^ (45 * (P * n))) : enlargeGrowth explicitGrowth 3 2 n k ≤ 2 ^ (2 ^ 51 * (P ^ 2 * n ^ 2 *
         n)) := by
   simp only [enlargeGrowth, AbcCriteria.squareEnvelope, amplifiedGrowth, scaledGrowth, AbcCriteria.amplificationFactor]
@@ -46,18 +49,18 @@ theorem roth_selection_growth_le_two_pow {n k P : ℕ} (hP : 3 ≤ P) (hn : 26 �
   have hE : inputScale 2 (1000 * k ^ 8) ≤ 2 ^ (7220 * (P * n)) := raise_exponent (pow_le_two_pow hX _) (by omega)
   have hD : auxiliaryHeight 210 n (inputScale 2 (1000 * k ^ 8)) ≤ 2 ^ (2130000 * (P ^ 2 * n ^ 2))
       := by
-    have hb := mul_le_two_pow (show 210 ≤ 2 ^ 8 by norm_num) hDepthLeTwoPow
+    have hb := mul_le_two_pow (show 210 ≤ 2 ^ 8 by norm_num) hNLeTwoPow
     have hd : logRadius (210 * n) ^ 2 ≤ 78 * P :=
       (logRadius_sq_le (mul_le_two_pow (show 6 ≤ 2 ^ 3 by norm_num) hb)).trans (by omega)
     have hl : Nat.log 2 n + 2 ≤ 6 * P := by
-      have := (Nat.log_mono_right (b := 2) hDepthLeTwoPow).trans_eq (Nat.log_pow one_lt_two _)
+      have := (Nat.log_mono_right (b := 2) hNLeTwoPow).trans_eq (Nat.log_pow one_lt_two _)
       omega
     have h₁ : 210 * (Nat.log 2 n + 2) * n ^ 2 * logRadius (210 * n) ^ 2 ≤ 98280 * (P ^ 2 * n ^ 2)
         :=
       (Nat.mul_le_mul (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hl)) hd).trans_eq (by ring)
     have h₂ := raise_exponent (b := 28890 * (P * n)) (mul_le_two_pow (mul_le_two_pow (mul_le_two_pow (mul_le_two_pow (show 128 ≤ 2 ^ 7 by
         norm_num)
-      (pow_le_two_pow hDepthLeTwoPow 3)) (hd.trans (le_two_pow_self _))) (pow_le_two_pow hb 4)) (pow_le_two_pow hE 4)) (by omega)
+      (pow_le_two_pow hNLeTwoPow 3)) (hd.trans (le_two_pow_self _))) (pow_le_two_pow hb 4)) (pow_le_two_pow hE 4)) (by omega)
     have h₃ : 28890 * (P * n) * (210 * n) = 6066900 * (P * n * n) := by ring
     exact raise_exponent (mul_le_two_pow (mul_le_two_pow (show 4 ≤ 2 ^ 2 by norm_num) (Nat.pow_le_pow_right two_pos h₁))
         (pow_le_two_pow h₂ _)) (by omega)
@@ -79,23 +82,23 @@ theorem roth_selection_growth_le_two_pow {n k P : ℕ} (hP : 3 ≤ P) (hn : 26 �
       (succ_le_two_pow hL) hR))) 2)
     (by omega)
 
-theorem roth_aux_degree_le_two_pow {n d t P : ℕ} (hP : 3 ≤ P) (hn : 26 ≤ n) (hDepthLeTwoPow : n ≤ 2 ^ (5 * P)) (hd : d ≤ 2 ^ P)
+theorem roth_aux_degree_le_two_pow {n d t P : ℕ} (hP : 3 ≤ P) (hn : 26 ≤ n) (hNLeTwoPow : n ≤ 2 ^ (5 * P)) (hd : d ≤ 2 ^ P)
     (hdt : d * (t + 1) ≤ 2 ^ P) : polynomialRothIndexBound n d (chernoffStepParameter t) ≤ 2 ^ (45 * (P * n)) := by
   have u : 26 * P ≤ P * n := by nlinarith
   have he : rothBaseParameter n d (chernoffStepParameter t) ≤ 2 ^ (9 + 5 * P + P + P) :=
     (show rothBaseParameter n d (chernoffStepParameter t) = 384 * n * d * (d * (t +
         1)) by unfold rothBaseParameter chernoffStepParameter; ring).trans_le
-      (mul_le_two_pow (mul_le_two_pow (mul_le_two_pow (show 384 ≤ 2 ^ 9 by norm_num) hDepthLeTwoPow) hd) hdt)
-  have hFourDepthBound := mul_le_two_pow (show 4 ≤ 2 ^ 2 by norm_num) hDepthLeTwoPow
+      (mul_le_two_pow (mul_le_two_pow (mul_le_two_pow (show 384 ≤ 2 ^ 9 by norm_num) hNLeTwoPow) hd) hdt)
+  have hFourNBound := mul_le_two_pow (show 4 ≤ 2 ^ 2 by norm_num) hNLeTwoPow
   have hE : polynomialCertificateDegreeBound (2 * (n - 1)) (rothBaseParameter n d (chernoffStepParameter t)) ≤ 2 ^ (44 * (P * n)) :=
     raise_exponent (pow_le_two_pow (raise_exponent (b := 11 * P) ((show _ ≤ _ + 4 * n by omega).trans
-        (add_le_two_pow he hFourDepthBound (by
+        (add_le_two_pow he hFourNBound (by
         omega))) (by omega)) _)
       ((Nat.mul_le_mul_left _ (show _ ≤ 4 * n by omega)).trans_eq (by ring))
   have hK : rothDegreeCorrection n d (chernoffStepParameter t) ≤ 2 ^ (44 * (P * n)) :=
-    raise_exponent (mul_le_two_pow (mul_le_two_pow ((Nat.sub_le d 1).trans hd) ((show n + 2 ≤ 4 * n by omega).trans hFourDepthBound))
+    raise_exponent (mul_le_two_pow (mul_le_two_pow ((Nat.sub_le d 1).trans hd) ((show n + 2 ≤ 4 * n by omega).trans hFourNBound))
         (succ_le_two_pow he)) (by omega)
-  have h₁ := raise_exponent (b := 44 * (P * n)) hFourDepthBound (by omega)
+  have h₁ := raise_exponent (b := 44 * (P * n)) hFourNBound (by omega)
   have h₂ := raise_exponent (b := 44 * (P * n)) he (by omega)
   have h₃ := raise_exponent (b := 44 * (P * n)) (mul_le_two_pow (show 8 ≤ 2 ^ 3 by norm_num) (succ_le_two_pow (succ_le_two_pow hd)))
       (by omega)
@@ -127,12 +130,12 @@ theorem roth_bound_with_explicit_threshold :
     replace hdt : d * (t + 1) ≤ 2 ^ P := raise_exponent hdt (by omega)
     have n₁ : 26 ≤ chernoffDimensionParameter d t := by unfold chernoffDimensionParameter; nlinarith
     have n₂ : chernoffDimensionParameter d t ≤ 12 * P * (t + 1) ^ 2 := by unfold chernoffDimensionParameter; nlinarith
-    have hDepthLeTwoPow : chernoffDimensionParameter d t ≤ 2 ^ (5 * P) := raise_exponent (n₂.trans (mul_le_two_pow
+    have hNLeTwoPow : chernoffDimensionParameter d t ≤ 2 ^ (5 * P) := raise_exponent (n₂.trans (mul_le_two_pow
         (mul_le_two_pow (show 12 ≤ 2 ^ 4 by
         norm_num) (le_two_pow_self P))
       (pow_le_two_pow (t₁.trans hdt) 2))) (by omega)
-    have hk := roth_aux_degree_le_two_pow hP n₁ hDepthLeTwoPow (d₁.trans hdt) hdt
-    have hB := roth_selection_growth_le_two_pow hP n₁ hDepthLeTwoPow hk
+    have hk := roth_aux_degree_le_two_pow hP n₁ hNLeTwoPow (d₁.trans hdt) hdt
+    have hB := roth_selection_growth_le_two_pow hP n₁ hNLeTwoPow hk
     have top : P ^ 2 * chernoffDimensionParameter d t ^ 2 * chernoffDimensionParameter d t ≤ 1728 * ((t + 1) ^ 6 * P ^ 5) :=
       (Nat.mul_le_mul (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left n₂ 2)) n₂).trans_eq (by ring)
     have low : P * chernoffDimensionParameter d t ≤ P ^ 2 * chernoffDimensionParameter d t ^ 2 * chernoffDimensionParameter d t :=

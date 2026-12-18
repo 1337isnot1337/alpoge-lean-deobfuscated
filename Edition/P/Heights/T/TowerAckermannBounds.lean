@@ -1,7 +1,10 @@
 /- Reading edition
 Compares iterated powers of two with Ackermann function values. It shows ack 4 1 = 65533,
 then bounds iterated exponential towers and factorials of towers by Ackermann values at
-levels five and above.
+levels five and above. Warning: `up`, `mono`, and `le` are the basic facts that
+`x ≤ 2 ^ x`, monotonicity of iterated doubling, and `a ≤ (2 ^ ·)^[n] a`; `scale2`
+bounds a power by three more doublings; `ad` adds to the second Ackermann argument;
+`hMulLeftLe` and `hMulRightLe` bound iterated doubling, with no multiplication.
 -/
 
 import Mathlib

@@ -1,7 +1,9 @@
 /- Reading edition
 Develops product identities for polynomials ∏(X − Θᵢ), including shifts, Hasse derivative
-Taylor expansions and elementary symmetric coefficients, to express coefficients of a
-polynomial with transformed roots εᵢ.
+Taylor expansions and elementary symmetric coefficients. The transformed roots εᵢ satisfy
+εᵢ * (ϑ − Θᵢ) = η, so each one is a reciprocal factor times η. The module also expands a
+power times a unit inverse and maps coefficients under a ring homomorphism. Warning:
+`hDataZ` binds the equations v * Z j = B j, not a data package.
 -/
 
 import Mathlib

@@ -1,6 +1,8 @@
 /- Reading edition
 Uses integral power coordinates and a nonzero minor to construct independent vectors
 congruent to scalar multiples of a given tuple when small relations are absent.
+Warning: the namespace name mentions a quotient size bound that this file does not state.
+`hDetUnit4` carries two meanings, a unit determinant and a nonzero determinant.
 -/
 
 import P.ExplicitBounds.I.IntegralRelationsFromPowerCoordinates
@@ -69,14 +71,14 @@ theorem congruence_comap_of_no_small_relation {d : ℕ} {θ : 𝓞 F} {f : ℤ[X
     (y : μ → 𝓞 F) (w B : ℕ) {L Y : ℝ} (hB : 1 ≤ B) (hY : ∀ i, ArithmeticCore.HeightElimination.logHouse (y i) ≤ Y)
     (hsize : (Fintype.card (μ × Fin d) : ℝ) * B *
         Real.exp (Y + (d + 1) * coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) < w)
-    (hLogBound29 : Real.log B + (d + 1) * coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + 2 * d ≤ L)
+    (hLogBound : Real.log B + (d + 1) * coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + 2 * d ≤ L)
     (hrel : ∀ c : μ → 𝓞 F, (∀ i, ArithmeticCore.HeightElimination.logHouse (c i) ≤ L) → ∑ i, c i * y i = 0 → c = 0) :
     NoSmallDualRelation ((congruenceSubgroup2 y w).comap (powerCoordinateMap (d := d) θ)) w B := by
   classical
   intro l hl hlCond
   have hD := one_le_log_discr_bound (F := F)
   have hθ : ArithmeticCore.HeightElimination.logHouse θ ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := hT.generatorLogHouseBound
-  have hOneLeB4 : (1 : ℝ) ≤ B := by exact_mod_cast hB
+  have hOneLeB : (1 : ℝ) ≤ B := by exact_mod_cast hB
   have hK : 0 ≤ (d + 1) * (coordinateHeightFactor d : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
     mul_nonneg (by positivity) (by linarith)
   have hCoBound : ∀ (j : Fin d) (p : μ × Fin d),
@@ -110,9 +112,9 @@ theorem congruence_comap_of_no_small_relation {d : ℕ} {θ : 𝓞 F} {f : ℤ[X
   refine hProp hNotDep (hrel _ (fun i => ?_) hsum)
   have h := log_house_sum_le_add_card Finset.univ (fun a : Fin d => l (i, a) • quotientCoeff f θ a)
     (B := Real.log B + ((d + 1) * coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + d))
-    (by linarith [Real.log_nonneg hOneLeB4, (d.cast_nonneg : (0 : ℝ) ≤ d)]) fun a _ => by
+    (by linarith [Real.log_nonneg hOneLeB, (d.cast_nonneg : (0 : ℝ) ≤ d)]) fun a _ => by
       linarith [log_house_int_smul_le (l (i, a)) (quotientCoeff f θ a), logHouse_coordinate_factor_le hT a,
-        integer_log_height_le_log_of_abs_le hOneLeB4 (by exact_mod_cast hl (i, a))]
+        integer_log_height_le_log_of_abs_le hOneLeB (by exact_mod_cast hl (i, a))]
   rw [Finset.card_univ, Fintype.card_fin] at h
   linarith
 
@@ -218,7 +220,7 @@ theorem exists_independent_small_congruences (d : ℕ) (μ : Type) [Fintype μ] 
         refine ⟨?_, ?_, ?_⟩ <;> linarith
       · simp only [Pi.zero_apply, zero_mul, zero_add, Matrix.one_apply_ne h, mul_zero, log_house_zero]
         refine ⟨?_, ?_, ?_⟩ <;> linarith
-  have hOneLeB4 : (1 : ℝ) ≤ B := by exact_mod_cast hB1
+  have hOneLeB : (1 : ℝ) ≤ B := by exact_mod_cast hB1
   have hBLeExp : (B : ℝ) ≤ Real.exp (L - C₁ * D) := Nat.floor_le (Real.exp_pos _).le
   have hExpLtBAdd : Real.exp (L - C₁ * D) < B + 1 := Nat.lt_floor_add_one _
   obtain ⟨θ, f, Δ, co, hT⟩ := exists_integral_coordinate_data2 F d hd
@@ -231,21 +233,21 @@ theorem exists_independent_small_congruences (d : ℕ) (μ : Type) [Fintype μ] 
       rw [← Real.exp_add, ← Real.exp_add]
     _ < Real.exp (Real.log w) := Real.exp_lt_exp.2 (by linarith)
     _ = w := Real.exp_log (by linarith)
-  have hLogBound29 : Real.log B + (d + 1) * K * D + 2 * d ≤ L := by
+  have hLogBound : Real.log B + (d + 1) * K * D + 2 * d ≤ L := by
     linarith [(Real.log_le_iff_le_exp (by linarith)).2 hBLeExp]
   have hU : ∀ m : μ × Fin d → ℤ,
       (w : ℤ) • m ∈ (congruenceSubgroup2 y w).comap (powerCoordinateMap (d := d) θ) := by
     intro m
     rw [AddSubgroup.mem_comap, mem_congruenceSubgroup_iff, map_zsmul]
     exact ⟨0, powerCoordinateMap θ m, fun i => by simp⟩
-  obtain ⟨v, hvProp, hDetUnit4, hvBound2⟩ := shortFullRankVectors_of_approximation
+  obtain ⟨v, hvProp, hDetUnit4, hvBound⟩ := shortFullRankVectors_of_approximation
     latticeApproximation_holds (μ × Fin d) _ w B (by omega) hB1 hU
-    (congruence_comap_of_no_small_relation hT y w B hB1 hY hsize hLogBound29 hrel)
-  rw [← hM] at hvBound2
+    (congruence_comap_of_no_small_relation hT y w B hB1 hY hsize hLogBound hrel)
+  rw [← hM] at hvBound
   obtain ⟨e, he⟩ := exists_nonzero_minor_of_power_basis_rows (NumberFieldBounds.linearIndependent_powers_rat_of_int d θ
       hT.linearIndependent) hd v hDetUnit4
   choose P U hP using fun k => (mem_congruenceSubgroup_iff y w _).1 (AddSubgroup.mem_comap.1 (hvProp (e k)))
-  choose T hTSpec3 hHeightLe22 using fun k => hConstD F hd (P k) w (by exact_mod_cast (by omega : w ≠ 0))
+  choose T hTSpec3 hHeightLe using fun k => hConstD F hd (P k) w (by exact_mod_cast (by omega : w ≠ 0))
   choose Q hQ using hTSpec3
   have hentry : ∀ k i, T k * y i + w * (U k i + Q k * y i) = powerCoordinateMap θ (v (e k)) i := by
     intro k i
@@ -258,7 +260,7 @@ theorem exists_independent_small_congruences (d : ℕ) (μ : Type) [Fintype μ] 
     have hu := Real.exp_pos (C₁ * D - L)
     have huv : Real.exp (C₁ * D - L) * Real.exp (L - C₁ * D) = 1 := by rw [← Real.exp_add]; simp
     have h2 : 1 ≤ 2 * (Real.exp (C₁ * D - L) * B) := by
-      linarith [mul_lt_mul_of_pos_left hExpLtBAdd hu, mul_le_mul_of_nonneg_left hOneLeB4 hu.le]
+      linarith [mul_lt_mul_of_pos_left hExpLtBAdd hu, mul_le_mul_of_nonneg_left hOneLeB hu.le]
     linarith [mul_le_mul_of_nonneg_right (Real.add_one_le_exp (2 * (M : ℝ)))
       (by positivity : 0 ≤ Real.exp (C₁ * D - L) * B), mul_le_mul_of_nonneg_left h2 hMNonneg]
   have hEntryHeightLe : ∀ k i,
@@ -266,7 +268,7 @@ theorem exists_independent_small_congruences (d : ℕ) (μ : Type) [Fintype μ] 
     intro k i
     have hvAbsLe : ∀ p, |(v (e k) p : ℝ)| ≤ Real.exp (Real.log w + 2 * M + (C₁ * D - L) / 2) := by
       intro p
-      refine (hvBound2 (e k) p).trans ?_
+      refine (hvBound (e k) p).trans ?_
       rw [show Real.log w + 2 * M + (C₁ * D - L) / 2 = Real.log w + M + (M + (C₁ * D - L) / 2)
         by ring, Real.exp_add, Real.exp_add, Real.exp_log (by linarith), mul_assoc]
       gcongr
@@ -275,7 +277,7 @@ theorem exists_independent_small_congruences (d : ℕ) (μ : Type) [Fintype μ] 
     have := mul_le_mul_of_nonneg_left hθ hdNonneg
     linarith
   refine ⟨T, fun k i => U k i + Q k * y i, by simpa only [hentry] using he, fun k i => ?_⟩
-  have hHeightTLe : ArithmeticCore.HeightElimination.logHouse (T k) ≤ Real.log w + constD * D := by simpa only [integer_log_height_nat_cast_of_one_le hw1] using hHeightLe22 k
+  have hHeightTLe : ArithmeticCore.HeightElimination.logHouse (T k) ≤ Real.log w + constD * D := by simpa only [integer_log_height_nat_cast_of_one_le hw1] using hHeightLe k
   have hTyHeightLe : ArithmeticCore.HeightElimination.logHouse (T k * y i) ≤ Real.log w + constD * D + Y := by
     linarith [logHouse_mul_le (T k) (y i), hY i]
   refine ⟨by rw [hentry]; linarith [hEntryHeightLe k i], by linarith, ?_⟩

@@ -2,6 +2,9 @@
 Combines reduced representatives modulo integers, Minkowski-type unit placement, and
 explicit constant estimates at infinite places to prove the unit adjustment bound with
 constant N at least 1000·H⁵.
+Warning: `hKLe` is an equation for `g f`, not an inequality. Warning: `htU` defines an
+average log norm of an ideal, not a height of `U`. Warning: `hYEq` gives the cast equation
+for the inverse-clearing family, not an equation about `Y`.
 -/
 
 import P.ExplicitBounds.E.EffectiveHeightReductionStatements
@@ -20,16 +23,16 @@ open ArithmeticCore.V.QuotientAndDeterminantSizeBounds.PeriodEstimates
   ArithmeticCore.V.QuotientAndDeterminantSizeBounds.IndependentSections
 open PeriodBounds.QuotientAndDeterminantSizeBounds (IdealLogApproximationStatement BoundedDenominatorClearingStatement)
 
-private theorem explicit_constants_le_bound {d k p c A discrCoeff H N cTotal cAux3 cHeight cU cg cMu cM2 cF : ℝ}
-    (hdNonneg : 0 ≤ d) (hkNonneg2 : 0 ≤ k) (hp0 : 0 ≤ p) (hc0 : 0 ≤ c) (hANonneg : 0 ≤ A) (hOneLeH : 1 ≤ H)
+private theorem explicit_constants_le_bound {d k p c A discrCoeff H N cTotal cAux cHeight cU cg cMu cM cF : ℝ}
+    (hdNonneg : 0 ≤ d) (hkNonneg : 0 ≤ k) (hp0 : 0 ≤ p) (hc0 : 0 ≤ c) (hANonneg : 0 ≤ A) (hOneLeH : 1 ≤ H)
     (hdLeH : d ≤ H) (hKLeH : k ≤ H) (hpLeH : p ≤ H) (hcLeH : c ≤ H) (hALeH : A ≤ H) (hAbsCoeffLe : |discrCoeff| ≤ H)
     (hN : 1000 * H ^ 5 ≤ N) (hcTotal : cTotal = d * c + d * k * c + 2 * d)
-    (hcAux10 : cAux3 = 6 * d + 4 * A * d + 2 * d * c + 2 * p)
-    (hcHeight2 : cHeight = d * p * c + p + cAux3 + A * cTotal + d * c) (hcU : cU = cHeight + 2 * d)
+    (hcAux : cAux = 6 * d + 4 * A * d + 2 * d * c + 2 * p)
+    (hcHeight : cHeight = d * p * c + p + cAux + A * cTotal + d * c) (hcU : cU = cHeight + 2 * d)
     (hcg : cg = d * cHeight + |discrCoeff|) (hcMu : cMu = 2 * d ^ 2 + 2 * d + cg + (1 + p))
-    (hcM : cM2 = 2 * d ^ 2) (hcF : cF = 2 * d ^ 2 * (3 + 2 * A + A * p) + d) :
-    cTotal ≤ N ∧ cAux3 ≤ N ∧ cU ≤ N ∧ cg ≤ N ∧ cMu ≤ N ∧ cM2 ≤ N ∧ cF ≤ N := by
-  subst hcTotal hcAux10 hcHeight2 hcU hcg hcMu hcM hcF
+    (hcM : cM = 2 * d ^ 2) (hcF : cF = 2 * d ^ 2 * (3 + 2 * A + A * p) + d) :
+    cTotal ≤ N ∧ cAux ≤ N ∧ cU ≤ N ∧ cg ≤ N ∧ cMu ≤ N ∧ cM ≤ N ∧ cF ≤ N := by
+  subst hcTotal hcAux hcHeight hcU hcg hcMu hcM hcF
   have : H ≤ H ^ 5 := le_self_pow₀ hOneLeH (by norm_num)
   have : H ^ 2 ≤ H ^ 5 := pow_le_pow_right₀ hOneLeH (by norm_num)
   have : H ^ 3 ≤ H ^ 5 := pow_le_pow_right₀ hOneLeH (by norm_num)
@@ -94,18 +97,18 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
   obtain ⟨p, hp⟩ : ∃ x : ℝ, x = Fintype.card φ := ⟨_, rfl⟩
   obtain ⟨c, hc⟩ : ∃ x : ℝ, x = max C 0 := ⟨_, rfl⟩
   obtain ⟨cTotal, hcTotal⟩ : ∃ x : ℝ, x = d * c + d * k * c + 2 * d := ⟨_, rfl⟩
-  obtain ⟨cAux3, hcAux10⟩ : ∃ x : ℝ, x = 6 * d + 4 * A * d + 2 * d * c + 2 * p := ⟨_, rfl⟩
-  obtain ⟨cHeight, hcHeight2⟩ : ∃ x : ℝ, x = d * p * c + p + cAux3 + A * cTotal + d * c := ⟨_, rfl⟩
+  obtain ⟨cAux, hcAux⟩ : ∃ x : ℝ, x = 6 * d + 4 * A * d + 2 * d * c + 2 * p := ⟨_, rfl⟩
+  obtain ⟨cHeight, hcHeight⟩ : ∃ x : ℝ, x = d * p * c + p + cAux + A * cTotal + d * c := ⟨_, rfl⟩
   obtain ⟨cU, hcU⟩ : ∃ x : ℝ, x = cHeight + 2 * d := ⟨_, rfl⟩
   obtain ⟨cg, hcg⟩ : ∃ x : ℝ, x = d * cHeight + |discrCoeff| := ⟨_, rfl⟩
   obtain ⟨cMu, hcMu⟩ : ∃ x : ℝ, x = 2 * d ^ 2 + 2 * d + cg + (1 + p) := ⟨_, rfl⟩
-  obtain ⟨cM2, hcM⟩ : ∃ x : ℝ, x = 2 * d ^ 2 := ⟨_, rfl⟩
+  obtain ⟨cM, hcM⟩ : ∃ x : ℝ, x = 2 * d ^ 2 := ⟨_, rfl⟩
   obtain ⟨cF, hcF⟩ : ∃ x : ℝ, x = 2 * d ^ 2 * (3 + 2 * A + A * p) + d := ⟨_, rfl⟩
   have hHNonneg : 0 ≤ H := by linarith
-  obtain ⟨hNuLe, hParamCond, hFStep, hNLe, hMuBound2, hNM, hNF⟩ := explicit_constants_le_bound (Nat.cast_nonneg d)
+  obtain ⟨hcTotalLeN, hParamCond, hFStep, hcgLeN, hMuBound, hNM, hNF⟩ := explicit_constants_le_bound (Nat.cast_nonneg d)
     (by rw [hk]; positivity) (by rw [hp]; positivity) (by rw [hc]; exact le_max_right _ _)
     (Nat.cast_nonneg A) hOneLeH hdLeH (hk ▸ hCardZetaLe) (hp ▸ hCardPhiLe) (by rw [hc]; exact max_le hCLeH hHNonneg) hALeH hAbsCoeffLe
-    hN hcTotal hcAux10 hcHeight2 hcU hcg hcMu hcM hcF
+    hN hcTotal hcAux hcHeight hcU hcg hcMu hcM hcF
   clear hOneLeH hCardZetaLe hCardPhiLe hALeH hCLeH hAbsCoeffLe hN hHNonneg
   intro F _ _ hd J z β a b hBound hz hβ hzb hza
   subst hd
@@ -116,7 +119,7 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
   have hJNonneg : 0 ≤ J := by linarith
   have hc0 : 0 ≤ c := by rw [hc]; exact le_max_right _ _
   have hCLeMax : C ≤ c := by rw [hc]; exact le_max_left _ _
-  have hkNonneg2 : 0 ≤ k := by rw [hk]; positivity
+  have hkNonneg : 0 ≤ k := by rw [hk]; positivity
   obtain ⟨v₀⟩ : Nonempty (InfinitePlace F) := inferInstance
   have : Nonempty φ := ⟨a v₀⟩
   have hp1 : 1 ≤ p := by rw [hp]; exact_mod_cast Fintype.card_pos
@@ -155,7 +158,7 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
   have hSumZHeightLe : ∀ f, ∑ i, ht (z f i) ≤ k * (c * J) := fun f => by
     calc ∑ i, ht (z f i) ≤ ∑ _i : ζ, c * J := Finset.sum_le_sum fun i _ => hZHeightLe f i
       _ = k * (c * J) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hk]
-  obtain ⟨E, hBetaOne, hENonneg, hLogE, hYEq⟩ := hCD F φ (fun f => (β f)⁻¹)
+  obtain ⟨E, betaInvIntegral, hENonneg, hLogE, hYEq⟩ := hCD F φ (fun f => (β f)⁻¹)
   have hEF : (E : F) ≠ 0 := by exact_mod_cast hENonneg.ne'
   have hHeightInv : ∀ x : F, ht x⁻¹ = ht x := fun x => by unfold ht; rw [logHeight₁_inv]
   have hLogELe : Real.log E ≤ finrank ℚ F * (p * (c * J)) := by
@@ -173,11 +176,11 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
         _ = _ := by ring
   have hAvgLogAbsNormILe : ∀ f, Real.log (Ideal.absNorm (I f)) / finrank ℚ F ≤ T - B := fun f => by
     rw [div_le_iff₀ hFinrankPos, hT]; linarith [hLogAbsNormILe f]
-  choose n' hNPrimeMem2 hNPrimeNeZero hNPrimePlaceBounds using fun f => exists_mem_ideal_with_infinite_place_bounds hP (I f) (hI0 f)
+  choose n' hNPrimeMem hNPrimeNeZero hNPrimePlaceBounds using fun f => exists_mem_ideal_with_infinite_place_bounds hP (I f) (hI0 f)
     (fun _ => Real.log (Ideal.absNorm (I f)) / finrank ℚ F)
     (le_of_eq (by rw [sum_infinite_mult_mul]; field_simp))
-  choose m hm0 hm hmN using fun f => hIm f (n' f) (hNPrimeMem2 f)
-  choose n hnI hnLower4 hnb using fun f => exists_mem_ideal_with_infinite_place_bounds hP (I f) (hI0 f)
+  choose m hm0 hm hmN using fun f => hIm f (n' f) (hNPrimeMem f)
+  choose n hnI hnNeZero hnb using fun f => exists_mem_ideal_with_infinite_place_bounds hP (I f) (hI0 f)
     (fun v => if a v = f then T else T - B) (by
       calc Real.log (Ideal.absNorm (I f)) ≤ finrank ℚ F * (finrank ℚ F * k * c * J) := hLogAbsNormILe f
         _ = ∑ v : InfinitePlace F, (v.mult : ℝ) * (T - B) := by rw [sum_infinite_mult_mul, hT]; ring
@@ -243,16 +246,16 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
       rw [Real.log_le_iff_le_exp (InfinitePlace.pos_iff.mpr (hβ (a v)).1)]; exact hBetaPlaceLe v (a v)
     rw [← Real.exp_log (hThetaPosAndLogLower v).1]
     exact Real.exp_le_exp.mpr (by linarith)
-  have hBetaOneCast : ∀ f, (hBetaOne f : F) = E * (β f)⁻¹ := fun f => (hYEq f).1
-  obtain ⟨L₀, hLZeroDef⟩ : ∃ x : 𝓞 F, x = ∑ f, y f * n f ^ A * hBetaOne f := ⟨_, rfl⟩
+  have hBetaInvIntegralCast : ∀ f, (betaInvIntegral f : F) = E * (β f)⁻¹ := fun f => (hYEq f).1
+  obtain ⟨L₀, hLZeroDef⟩ : ∃ x : 𝓞 F, x = ∑ f, y f * n f ^ A * betaInvIntegral f := ⟨_, rfl⟩
   have hLZeroCast : (L₀ : F) = E * Θ := by
     rw [hLZeroDef, hΘ, Finset.mul_sum]; push_cast
     refine Finset.sum_congr rfl fun f _ => ?_
-    linear_combination (y f : F) * (n f : F) ^ A * hBetaOneCast f
-  obtain ⟨lFamily, hLFamilyDef⟩ : ∃ x : φ → 𝓞 F, x = fun f => n' f ^ A * hBetaOne f := ⟨_, rfl⟩
+    linear_combination (y f : F) * (n f : F) ^ A * hBetaInvIntegralCast f
+  obtain ⟨lFamily, hLFamilyDef⟩ : ∃ x : φ → 𝓞 F, x = fun f => n' f ^ A * betaInvIntegral f := ⟨_, rfl⟩
   have hLFamilyCast : ∀ f, (lFamily f : F) = E * (n' f : F) ^ A / β f := fun f => by
     rw [hLFamilyDef]; push_cast
-    linear_combination (n' f : F) ^ A * hBetaOneCast f
+    linear_combination (n' f : F) ^ A * hBetaInvIntegralCast f
   have hLZeroCastNeZero : (L₀ : F) ≠ 0 := by rw [hLZeroCast]; exact mul_ne_zero hEF hThetaNeZero
   have hLZeroNeZero : L₀ ≠ 0 := fun h => hLZeroCastNeZero (by rw [h]; simp)
   obtain ⟨idealU, hIdealUNeZero, hIdealUProp, hIdealURelation⟩ := exists_coprime_ideal L₀ lFamily hLZeroNeZero
@@ -270,16 +273,16 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
     have h := (hUApprox v).1; rw [← hδ] at h; exact h
   have hUCastNeZero : (U : F) ≠ 0 := by exact_mod_cast hUNeZero
   have hUPlacePos : ∀ v : InfinitePlace F, 0 < v (U : F) := fun v => InfinitePlace.pos_iff.mpr hUCastNeZero
-  have hNormUNeZero := integer_log_height_norm_eq_sum_log hUNeZero
+  have hNormUHeightEqSumLog := integer_log_height_norm_eq_sum_log hUNeZero
   have hNormUHeightLower : Real.log (Ideal.absNorm idealU) - finrank ℚ F * δ ≤ ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) := by
-    rw [hNormUNeZero]
+    rw [hNormUHeightEqSumLog]
     calc Real.log (Ideal.absNorm idealU) - finrank ℚ F * δ =
           ∑ v : InfinitePlace F, (v.mult : ℝ) * (avgLogNormU - δ) := by
           rw [sum_infinite_mult_mul, mul_sub, hRankMulAvgLogNormU]
       _ ≤ _ := Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left
           ((Real.le_log_iff_exp_le (hUPlacePos v)).mpr (hULower v)) (Nat.cast_nonneg _)
   have hNormUHeightUpper : ArithmeticCore.integerLogHeight (Algebra.norm ℤ U) ≤ Real.log (Ideal.absNorm idealU) + finrank ℚ F * δ := by
-    rw [hNormUNeZero]
+    rw [hNormUHeightEqSumLog]
     calc _ ≤ ∑ v : InfinitePlace F, (v.mult : ℝ) * (avgLogNormU + δ) := Finset.sum_le_sum fun v _ =>
           mul_le_mul_of_nonneg_left ((Real.log_le_iff_le_exp (hUPlacePos v)).mpr (hUUpper v))
             (Nat.cast_nonneg _)
@@ -299,7 +302,7 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
   have hLZeroAbsNormNeZero : Ideal.absNorm (Ideal.span {L₀}) ≠ 0 := by
     rw [Ne, Ideal.absNorm_eq_zero_iff, Ideal.span_singleton_eq_bot]; exact hLZeroNeZero
   have hMPrimeNeZero : m' ≠ 0 := by rw [hm']; exact_mod_cast hLZeroAbsNormNeZero
-  choose g' hGPrimeExists hGPrimeBound3 using fun f => hIntegralApproximation F rfl (g f) m' hMPrimeNeZero
+  choose g' hGPrimeExists hGPrimeBound using fun f => hIntegralApproximation F rfl (g f) m' hMPrimeNeZero
   choose gCoeff hKLe using hGPrimeExists
   obtain ⟨lZeroQuotient, hMPrimeFactor⟩ : L₀ ∣ (m' : 𝓞 F) := by
     rw [hm', Int.cast_natCast]; exact Ideal.mem_span_singleton.mp (Ideal.absNorm_mem _)
@@ -320,12 +323,12 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
   have hYAddDeltaNonneg : 0 ≤ Y + δ := by linarith
   have hAMulDeltaLe : (A : ℝ) * δ ≤ A * (2 * finrank ℚ F * J) := mul_le_mul_of_nonneg_left hDeltaLe hANonneg
   have hTAddDeltaLe : T + δ ≤ cTotal * J := by rw [hcTotal, hT, hB]; linarith [hDeltaLe]
-  have hYAddDeltaLe : Y + δ ≤ cAux3 * J := by rw [hcAux10, hY, hB]; linarith [hDeltaLe, hAMulDeltaLe, hLogTwoCardLe]
+  have hYAddDeltaLe : Y + δ ≤ cAux * J := by rw [hcAux, hY, hB]; linarith [hDeltaLe, hAMulDeltaLe, hLogTwoCardLe]
   obtain ⟨lZeroHeightBound, hLZeroHeightBoundDef⟩ :
       ∃ x : ℝ, x = Real.log E + (Real.log p + (Y + δ) + A * (T + δ) + B) := ⟨_, rfl⟩
   have hLZeroHeightBoundLe : lZeroHeightBound ≤ cHeight * J := by
     have h1 : (A : ℝ) * (T + δ) ≤ A * (cTotal * J) := mul_le_mul_of_nonneg_left hTAddDeltaLe hANonneg
-    rw [hLZeroHeightBoundDef, hcHeight2]; linarith [hLogELe, hLogPLeMulJ, hYAddDeltaLe, h1, hB]
+    rw [hLZeroHeightBoundDef, hcHeight]; linarith [hLogELe, hLogPLeMulJ, hYAddDeltaLe, h1, hB]
   have hLZeroHeightBoundNonneg : 0 ≤ lZeroHeightBound := by
     have := mul_nonneg hANonneg hTAddDeltaNonneg; rw [hLZeroHeightBoundDef]; linarith [Real.log_nonneg hp1]
   have hEPlaceUpper : ∀ v : InfinitePlace F, v (E : F) ≤ Real.exp (Real.log E) := fun v => by
@@ -354,7 +357,7 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
   have hMPrimeHeightEq : ArithmeticCore.integerLogHeight m' = Real.log (Ideal.absNorm (Ideal.span {L₀})) := by
     rw [hm']; exact hNatHeightEqLog _ (Nat.pos_of_ne_zero hLZeroAbsNormNeZero)
   have hGPrimeHeightLe : ∀ f, HeightElimination.logHouse (g' f) ≤ cg * J := fun f => by
-    have h1 := hGPrimeBound3 f
+    have h1 := hGPrimeBound f
     have h2 : discrCoeff * HeightElimination.onePlusLogAbsDiscriminant F ≤ |discrCoeff| * J :=
       (mul_le_mul_of_nonneg_right (le_abs_self discrCoeff) (by linarith)).trans
       (mul_le_mul_of_nonneg_left hBound (abs_nonneg _))
@@ -363,7 +366,7 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
     rw [hMPrimeHeightEq] at h1; rw [hcg]; linarith [hLogLZeroAbsNormLe]
   have hCgMulJNonneg : 0 ≤ cg * J := (log_house_nonneg (g' (a v₀))).trans (hGPrimeHeightLe (a v₀))
   have hLRatioLeOne : ∀ (v : InfinitePlace F) f, v ((lFamily f : F) / L₀) ≤ 1 := fun v f => by
-    have hBetaAtF := (hβ f).1
+    have hBetaNeZeroAtF := (hβ f).1
     rw [hLFamilyCast, hLZeroCast]
     have e : E * (n' f : F) ^ A / β f / (E * Θ) = (n' f : F) ^ A * (β f)⁻¹ * Θ⁻¹ := by field_simp
     rw [e, map_mul, map_mul, map_pow, map_inv₀, map_inv₀]
@@ -466,11 +469,11 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
     rw [hcF] at h2; rw [hδ]; linarith [h1, h2]
   refine ⟨fun f s => cond s (n f) (n' f), fun f s i => cond s (mt f (some i)) (m f (some i)),
     y, g', U,
-    (M : 𝓞 F), μ', T + δ, Y + δ, ?_, ?_, hTAddDeltaLe.trans (mul_le_mul_of_nonneg_right hNuLe hJNonneg),
+    (M : 𝓞 F), μ', T + δ, Y + δ, ?_, ?_, hTAddDeltaLe.trans (mul_le_mul_of_nonneg_right hcTotalLeN hJNonneg),
     hYAddDeltaLe.trans (mul_le_mul_of_nonneg_right hParamCond hJNonneg), hUNeZero,
     hUHeightLe.trans (mul_le_mul_of_nonneg_right hFStep hJNonneg),
     ?_, ?_, (log_house_le_of_forall_infinite_place_le μ' hMuBoundMulJNonneg hMuPrimePlaceUpper).trans
-        (mul_le_mul_of_nonneg_right hMuBound2 hJNonneg),
+        (mul_le_mul_of_nonneg_right hMuBound hJNonneg),
     ?_, ?_, ?_⟩
   · intro f s
     cases s <;> simp only [Bool.cond_false, Bool.cond_true]
@@ -482,7 +485,7 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
           calc v (n' f : F) * v (z f i) ≤ Real.exp (T - B + δ) * Real.exp B :=
                 mul_le_mul (hNPrimeUpper v f) (hZPlaceLe v f i) (apply_nonneg _ _) (Real.exp_pos _).le
             _ = Real.exp (T + δ) := by rw [← Real.exp_add]; congr 1; ring
-    · refine ⟨hnLower4 f, ?_, fun i => ⟨hmt f i, ?_⟩⟩
+    · refine ⟨hnNeZero f, ?_, fun i => ⟨hmt f i, ?_⟩⟩
       · exact log_house_le_of_forall_infinite_place_le _ hTAddDeltaNonneg fun v => hNUpper v f
       · exact log_house_le_of_forall_infinite_place_le _ hTAddDeltaNonneg fun v => by
           rw [hmt f i, map_mul]
@@ -496,11 +499,11 @@ theorem unit_adjustment_explicit (hP : IdealLogApproximationStatement) (hCD : Bo
               _ = Real.exp (T + δ) := by rw [← Real.exp_add]; congr 1; ring
   · intro f
     exact ⟨log_house_le_of_forall_infinite_place_le _ hYAddDeltaNonneg fun v => hYUpper v f,
-      (hGPrimeHeightLe f).trans (mul_le_mul_of_nonneg_right hNLe hJNonneg)⟩
+      (hGPrimeHeightLe f).trans (mul_le_mul_of_nonneg_right hcgLeN hJNonneg)⟩
   · exact_mod_cast hMPos.ne'
   · rw [hMHeightEqLog]
     calc Real.log M ≤ finrank ℚ F * δ := hLogMLe
-      _ = cM2 * HeightElimination.onePlusLogAbsDiscriminant F := by rw [hcM, hδ]; ring
+      _ = cM * HeightElimination.onePlusLogAbsDiscriminant F := by rw [hcM, hδ]; ring
       _ ≤ N * HeightElimination.onePlusLogAbsDiscriminant F := mul_le_mul_of_nonneg_right hNM (by linarith)
   · simp only [Bool.cond_true]; rw [← hΘ]; exact hThetaNeZero
   · simp only [Bool.cond_true, Bool.cond_false]

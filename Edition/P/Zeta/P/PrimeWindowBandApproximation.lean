@@ -1,6 +1,7 @@
 /- Reading edition
 Uses band approximant existence to construct approximations for decreasing profiles
 supported on consecutive bands, with controlled norm, Gram pairing, and path errors.
+Warning: `hLevelSet` is the tuple of product compatibility hypotheses, not a level set.
 -/
 
 module
@@ -41,9 +42,9 @@ theorem exists_band_approx_with_estimates (hS : BandApproximantExists) :
   obtain ⟨cN, hNormSpec⟩ := ProductCompatibleRescaling.projected_lift_estimates hS
   obtain ⟨indexBound, hIn⟩ := ProductCompatibleRescaling.exists_rescaling_vanishing_weights hS (relationDegreeBound + cN)
   refine ⟨cS + relationDegreeBound + indexBound, ?_⟩
-  intro w sc g hR hG q₀ hq₀ hQ0LeT l L hLBound11 hL a m hm hst hle hon hAdmissible22 q _ hq hLogQBound
+  intro w sc g hR hG q₀ hq₀ hQ0LeT l L hBandRangeLe hL a m hm hst hle hon hBandSupport q _ hq hLogQBound
   have hLevelSet : ProductCompatibleRescaling.ProductCompatibility (cS + relationDegreeBound + indexBound) sc g q₀ l L m a q :=
-    ⟨hR, hG, hq₀, hQ0LeT, hLBound11, hL, hm, hst, hle, hon, hAdmissible22, hq, hLogQBound⟩
+    ⟨hR, hG, hq₀, hQ0LeT, hBandRangeLe, hL, hm, hst, hle, hon, hBandSupport, hq, hLogQBound⟩
   obtain ⟨hGEight, hEpsilonFour, hScaleAux, hLeGTenth, Q₀, _, hQ2, hQZeroSpec, hLogQZero, ⟨J₀⟩⟩ := hIn w sc g q₀ l L m a q (hLevelSet.mono (by omega))
   have hT : 100 ≤ sc.T := sc.hundred_le_T
   have hLiftPair : ∀ X : SampleDomain → ZMod q, Uniform2 X → ∃ B₀ : SampleDomain → ZMod Q₀, Uniform2 (pair2 B₀ X) := by
@@ -100,8 +101,8 @@ theorem exists_good_prime_window_approx (hS : BandApproximantExists) :
       ∃ ζ : ZetaTheory.CellStableFamily w sc q a, ZetaTheory.PrimePowerApproximation.CellApproximationBounds ζ := by
   obtain ⟨c, hc⟩ := exists_band_approx_with_estimates hS
   refine ⟨c, ?_⟩
-  intro w sc g hR hG q₀ hq₀ hQ0LeT l L hLBound11 hLBound a m hm ha hSegmentLe hon hAdmissible22 q _ hq hlq
-  obtain ⟨ζ, hζ⟩ := hc w sc g hR hG q₀ hq₀ hQ0LeT l L hLBound11 hLBound a m hm ha hSegmentLe hon hAdmissible22 q hq hlq
+  intro w sc g hR hG q₀ hq₀ hQ0LeT l L hBandRangeLe hLBound a m hm ha hProfileLeOne hon hBandSupport q _ hq hlq
+  obtain ⟨ζ, hζ⟩ := hc w sc g hR hG q₀ hq₀ hQ0LeT l L hBandRangeLe hLBound a m hm ha hProfileLeOne hon hBandSupport q hq hlq
   exact ⟨ζ, ⟨fun X hX => (hζ X hX).1, fun X hX => (hζ X hX).2.1, fun X hX => (hζ X hX).2.2⟩⟩
 
 end ZetaTheory.SelectedCoordinatePairs

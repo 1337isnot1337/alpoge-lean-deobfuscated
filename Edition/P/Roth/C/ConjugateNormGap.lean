@@ -164,7 +164,7 @@ theorem conjugate_norm_gap : EmbeddingNormSeparation := by
     linarith
   have hL := exp_neg_degree_mul_height_le_norm K σ β hBetaNeZero
   change Real.exp (-((d : ℝ) * scalarHeight β)) ≤ ‖σ β‖ at hL
-  set N : ℕ := d * (4 * h + 1) with hNDef10
+  set N : ℕ := d * (4 * h + 1) with hNDef
   have hThreePow : (3 : ℝ) ^ N = Real.exp (N * Real.log 3) := by
     rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
   have hDegHeight : (d : ℝ) * scalarHeight β ≤ N * Real.log 3 := by
@@ -172,7 +172,7 @@ theorem conjugate_norm_gap : EmbeddingNormSeparation := by
     have hLogThreeGt := one_lt_log_three
     have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
     have hh : (0 : ℝ) ≤ h := Nat.cast_nonneg h
-    have hN : (N : ℝ) = d * (4 * h + 1) := by rw [hNDef10]; push_cast; ring
+    have hN : (N : ℝ) = d * (4 * h + 1) := by rw [hNDef]; push_cast; ring
     rw [hN]
     have : scalarHeight β ≤ (4 * h + 1) * Real.log 3 := by nlinarith
     calc (d : ℝ) * scalarHeight β ≤ d * ((4 * h + 1) * Real.log 3) :=

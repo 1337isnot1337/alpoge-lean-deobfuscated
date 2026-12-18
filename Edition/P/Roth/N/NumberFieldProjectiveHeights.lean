@@ -1,7 +1,9 @@
 /- Reading edition
-Defines place-wise maximum norms, projective and affine logarithmic heights over a number
-field, and a complexity measure combining form heights, discriminant and norms of chosen
-finite places.
+Defines place-wise maximum norms and a multiplicative height from infinite and finite places. It
+also defines the absolute log projective height, the height of a form from the pair (1, l), the
+largest form height in a list, and a parameter combining that list height, the discriminant and
+chosen finite-place norms. No affine height is defined. The namespace names `Geometry3` and
+`Minkowski` state no geometry or Minkowski result.
 -/
 
 import Mathlib

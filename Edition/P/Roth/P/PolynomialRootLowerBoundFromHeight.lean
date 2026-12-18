@@ -1,6 +1,10 @@
 /- Reading edition
-Bounds nonzero complex roots of embedded number field polynomials away from zero using the
-polynomial degree, field degree, and coefficient heights.
+Proves root_norm_lower_bound_of_height, the NonzeroPolynomialRootLowerBound
+statement, for a nonzero polynomial p over K, a nonzero complex root y of the
+polynomial obtained by applying σ to the coefficients of p, and
+scalarHeight (p.coeff i) ≤ h for every i. The lower bound for ‖y‖ depends on
+p.natDegree, Module.finrank ℚ K, and h. The proof isolates the trailing
+coefficient p.coeff p.natTrailingDegree and bounds the remaining terms.
 -/
 
 module

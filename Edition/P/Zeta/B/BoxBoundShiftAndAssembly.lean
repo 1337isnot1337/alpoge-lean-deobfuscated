@@ -1,7 +1,14 @@
 /- Reading edition
-Proves monotonicity and weight-transport lemmas for the box bound predicate, identifies
-bounded steps of reversed shifted profiles with rescaled heights, and assembles box bounds
-over all labels.
+`boxBound_mono` passes `conjugateBoxSumApprox` from parameters `R`, `D`, and `ε` to
+larger parameters `R'`, `D'`, and `ε'`. `shiftedHeight3` rescales a height by an
+exponential factor. The two `toBoundedStep` results rewrite bounded steps for reversed
+profiles at that rescaled height. `sigmaLabelEquiv` identifies the nested label type
+with `LabelIndex`. `boxBound_of_eq_weights` transfers a bound along an equality of
+weight functions. Under its support and size hypotheses, `boxBound_labels_assemble`
+combines the per-`k` bounds in `hcol` into one bound over `LabelIndex`. Note
+`w.supportedSet` is a real coefficient, not a set, and `D.GaloisTransferData` is a
+natural-number bound, not data itself. `hIndexJ` names two different hypotheses here
+and is not an index in either use.
 -/
 
 module
@@ -74,32 +81,32 @@ def sigmaLabelEquiv (D : ProfileCodeData F) (num : ι → ℕ) :
   right_inv _ := rfl
 
 theorem boxBound_of_eq_weights {w : Setup2 L} {σ : Type} [Fintype σ] [DecidableEq σ] {sc : InfiniteDepthScaling} {q : σ → ℕ}
-    [∀ α, NeZero (q α)] {a a' : σ → (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0} (haEq2 : a = a') {R D ε : ℝ}
+    [∀ α, NeZero (q α)] {a a' : σ → (L ≃ₐ[ℚ] L) → ℕ → ℝ → ℝ≥0} (haEq : a = a') {R D ε : ℝ}
     (hP : ∀ J' : ∀ α, w.VanishingWeightsFamily sc (q α) (a' α), conjugateBoxSumApprox w J' R D ε) (J : ∀ α, w.VanishingWeightsFamily sc (q α) (a α)) :
     conjugateBoxSumApprox w J R D ε := by
-  subst haEq2
+  subst haEq
   exact hP J
 
 theorem boxBound_labels_assemble (D : ProfileCodeData F) (e : ι → F) (num start : ι → ℕ) (component2 : ι → (L ≃ₐ[ℚ] L))
     {K depth2 : ℕ} {h η : ℝ} (hh : 0 < h) (hη : 0 < η)
     (hg : ∀ n t k, D.g n t k ≠ 0 → 0 ≤ k ∧ k < depth2) (hg' : ∀ n t b k, D.g' n t b k ≠ 0 → 0 ≤ k ∧ k < depth2)
     (hs : ∀ k, start k + depth2 ≤ K) (w : Setup2 L) (sc : InfiniteDepthScaling) (q : ℕ) [NeZero q] {R ε : ℝ}
-    (columnBound2 : ι → ℝ)
+    (columnBound : ι → ℝ)
     (hcol : ∀ k, ∀ J : ∀ ν : Fin (D.rowCount (num k)) ⊕ Fin (D.GaloisTransferData (num k)), w.VanishingWeightsFamily sc ((fun _ => q) ν)
         fun τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ'))
           (shiftedHeight3 h η K (start k) depth2) η,
-      conjugateBoxSumApprox w J R (columnBound2 k) ε)
+      conjugateBoxSumApprox w J R (columnBound k) ε)
     (hR : 1 ≤ R) (hε : 0 ≤ ε)
     (hRT : (Fintype.card (Σ k : ι, F × Fin (D.Q (num k))) : ℝ) * R ≤ sc.T)
-    (hN : (Fintype.card (LabelIndex D num) : ℝ) ≤ sc.T) (hExpNonneg3 : w.supportedSet ^ 10 ≤ sc.T)
+    (hN : (Fintype.card (LabelIndex D num) : ℝ) ≤ sc.T) (hSupportedSetPow10LeT : w.supportedSet ^ 10 ≤ sc.T)
     (hΛ : sc.T ^ 40 ≤ sc.ω.Λ)
     (J : ∀ n : LabelIndex D num, w.VanishingWeightsFamily sc ((fun _ => q) n) fun τ' =>
       WeightSystem.toBoundedStep (WeightSystem.indicatorBelow (reversedProfile K (start n.1) (profileAssignment L D num component2 depth2 n τ'))) h η) :
     conjugateBoxSumApprox w J (2 * w.supportedSet * Fintype.card (Σ k : ι, F × Fin (D.Q (num k))) * R + 1)
-      (∑ k, (Fintype.card F * D.Q (num k) : ℕ) * columnBound2 k + w.supportedSet * sc.T ^ 3)
+      (∑ k, (Fintype.card F * D.Q (num k) : ℕ) * columnBound k + w.supportedSet * sc.T ^ 3)
       (4 * w.supportedSet * (ε + 1 / sc.T)) := by
   have hb : ∀ b : (Σ k : ι, F × Fin (D.Q (num k))),
-      conjugateBoxSumApprox w (fun ν : Fin (D.rowCount (num b.1)) ⊕ Fin (D.GaloisTransferData (num b.1)) => J (sigmaLabelEquiv D num ⟨b, ν⟩)) R (columnBound2 b.1) ε := by
+      conjugateBoxSumApprox w (fun ν : Fin (D.rowCount (num b.1)) ⊕ Fin (D.GaloisTransferData (num b.1)) => J (sigmaLabelEquiv D num ⟨b, ν⟩)) R (columnBound b.1) ε := by
     rintro ⟨k, x, r⟩
     refine boxBound_of_eq_weights L (a' := fun ν τ' => WeightSystem.toBoundedStep (WeightSystem.indicatorBelow
       (combineProfiles L (D.g (num k)) (D.g' (num k)) (component2 k) ν τ')) (shiftedHeight3 h η K (start k) depth2) η) ?_ (hcol k) _
@@ -109,9 +116,9 @@ theorem boxBound_labels_assemble (D : ProfileCodeData F) (e : ι → F) (num sta
       Fin (D.rowCount (num b.1)) ⊕ Fin (D.GaloisTransferData (num b.1))) : ℝ) ≤ sc.T := by
     rw [Fintype.card_congr (sigmaLabelEquiv D num)]
     exact hN
-  have hS := boxBound_sigma_combine w (fun b ν => J (sigmaLabelEquiv D num ⟨b, ν⟩)) (fun b => columnBound2 b.1) hR hε hRT hN' hExpNonneg3 hΛ hb
-  have hsum : ∑ b : (Σ k : ι, F × Fin (D.Q (num k))), columnBound2 b.1 =
-      ∑ k, ((Fintype.card F * D.Q (num k) : ℕ) : ℝ) * columnBound2 k := by
+  have hS := boxBound_sigma_combine w (fun b ν => J (sigmaLabelEquiv D num ⟨b, ν⟩)) (fun b => columnBound b.1) hR hε hRT hN' hSupportedSetPow10LeT hΛ hb
+  have hsum : ∑ b : (Σ k : ι, F × Fin (D.Q (num k))), columnBound b.1 =
+      ∑ k, ((Fintype.card F * D.Q (num k) : ℕ) : ℝ) * columnBound k := by
     rw [Fintype.sum_sigma]
     refine Finset.sum_congr rfl fun k _ => ?_
     simp [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul]

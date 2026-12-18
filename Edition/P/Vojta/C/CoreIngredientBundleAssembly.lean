@@ -1,6 +1,8 @@
 /- Reading edition
 Packages the many previously proved component statements into the single ingredient bundle
 used by the main argument, by listing each proved result as a field.
+Warning: `definability_and_height_statements` states no slope. It is the assembled
+`DefinabilityAndHeightStatements` bundle.
 -/
 
 import P.Vojta.I.IngredientBundleAndMainExplicitBounds

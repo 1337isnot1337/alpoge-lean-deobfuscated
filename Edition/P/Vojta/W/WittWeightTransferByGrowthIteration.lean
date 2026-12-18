@@ -19,13 +19,13 @@ private theorem self_le_growth (hG : Good G) (b : ℕ) : b ≤ G b :=
     _ ≤ (b + 2) ^ (b + 2) := Nat.le_self_pow (by omega) _
     _ ≤ G b := hG.2 b
 
-private theorem growth_iterate_mono_both2 (hG : Good G) {i j b b' : ℕ} (hij : i ≤ j) (hb : b ≤ b') :
+private theorem growth_iterate_mono_both (hG : Good G) {i j b b' : ℕ} (hij : i ≤ j) (hb : b ≤ b') :
     G^[i] b ≤ G^[j] b' :=
   (Function.monotone_iterate_of_id_le (fun b => self_le_growth hG b) hij b).trans (hG.1.iterate j hb)
 
 private theorem le_growth_iterate_of_le_of_le (hG : Good G) {i j b b' x : ℕ} (hx : x ≤ G^[i] b) (hij : i ≤ j)
     (hb : b ≤ b') : x ≤ G^[j] b' :=
-  hx.trans (growth_iterate_mono_both2 hG hij hb)
+  hx.trans (growth_iterate_mono_both hG hij hb)
 
 private theorem iterate_add_two_sq_le_next2 (hG : Good G) (i b : ℕ) : (G^[i] b + 2) ^ 2 ≤ G^[i + 1] b := by
   rw [Function.iterate_succ_apply']
@@ -67,7 +67,7 @@ private theorem le_growth_iterate_twice_of_le_six_pow_six (hG : Good G) {k : ℕ
       _ ≤ G b := hG.2 b
   exact hk.trans ((hG.2 4).trans (hG.1 h4))
 
-private theorem mem_weight_at_most_mono6 {p : ℕ} {ι K : Type} [CommRing K] {dep : ι → ℕ} {ω : ι → ℝ} {x y : ℝ}
+private theorem mem_weight_at_most_mono {p : ℕ} {ι K : Type} [CommRing K] {dep : ι → ℕ} {ω : ι → ℝ} {x y : ℝ}
     {Q : CoordPolynomial K dep} (hQ : Q ∈ weightAtMost p dep K ω x) (h : x ≤ y) : Q ∈ weightAtMost p dep K ω y := by
   rw [weightAtMost, mem_restrictSupport_iff] at hQ ⊢
   exact fun a ha => le_trans (hQ ha) h
@@ -97,21 +97,21 @@ theorem witt_weight_transfer_of_universal : labelFamilyEffectiveStep := by
       (pow_le_growth_iterate_max_succ hG hsg (le_growth_iterate_twice_of_le_six_pow_six hG (k := 3) (by norm_num) g))) hsg)
   have hc' : 100 * Fintype.card B * ((ρ + 1) * g₁ ^ s) * (2000 * g₁ * s ^ 3) ^ s < 2 ^ G^[6] g :=
     (le_growth_iterate_of_le_of_le hG hE (by norm_num) le_rfl).trans_lt Nat.lt_two_pow_self
-  generalize hSum14 : G^[6] g = C at hc'
+  generalize hGIter6EqC : G^[6] g = C at hc'
   have hD {b : ℕ} (hb : g ≤ b) := mul_le_growth_iterate_max_succ hG (mul_le_growth_iterate_max_succ hG (mul_le_growth_iterate_max_succ hG
     (le_growth_iterate_twice_of_le_six_pow_six hG (k := 27) (by norm_num) b) (le_growth_iterate_of_le_of_le hG hg₁ le_rfl hb))
     (pow_le_growth_iterate_max_succ hG (le_growth_iterate_of_le_of_le hG hsg le_rfl hb) (le_growth_iterate_twice_of_le_six_pow_six hG (k := 2)
       (by norm_num) b)))
     (mul_le_growth_iterate_max_succ hG (le_growth_iterate_twice_of_le_six_pow_six hG (k := 4) (by norm_num) b)
-      (le_growth_iterate_of_le_of_le hG hSum14.ge le_rfl hb))
+      (le_growth_iterate_of_le_of_le hG hGIter6EqC.ge le_rfl hb))
   refine ⟨27 * g₁ * s ^ 2 * (4 * C), 4 * C, ?_, fun l => ?_⟩
   · have hIterBound := add_le_growth_iterate_max_succ hG (hD le_rfl) (mul_le_growth_iterate_max_succ hG
-      (le_growth_iterate_twice_of_le_six_pow_six hG (k := 4) (by norm_num) g) hSum14.ge)
+      (le_growth_iterate_twice_of_le_six_pow_six hG (k := 4) (by norm_num) g) hGIter6EqC.ge)
     exact (le_growth_iterate_of_le_of_le hG hIterBound (by norm_num) le_rfl).trans (hGG'.2 g)
   have hl : g ≤ g + l := Nat.le_add_right g l
   have hll : l ≤ G^[0] (g + l) := by simp only [Function.iterate_zero_apply]; omega
   have hGrowthLe := le_growth_iterate_of_le_of_le hG hsg le_rfl hl
-  have hKeyIneq := le_growth_iterate_of_le_of_le hG hSum14.ge le_rfl hl
+  have hKeyIneq := le_growth_iterate_of_le_of_le hG hGIter6EqC.ge le_rfl hl
   have h1 := le_growth_iterate_twice_of_le_six_pow_six hG (k := 1) (by norm_num) (g + l)
   have h2 := le_growth_iterate_twice_of_le_six_pow_six hG (k := 2) (by norm_num) (g + l)
   have hNextIter := mul_le_growth_iterate_max_succ hG (le_growth_iterate_twice_of_le_six_pow_six hG (k := 4) (by norm_num) (g + l)) hKeyIneq
@@ -138,17 +138,17 @@ theorem witt_weight_transfer_of_universal : labelFamilyEffectiveStep := by
         (max (27 * g₁ * s ^ 2 * (4 * C) + 4 * (2 ^ l * s * (l + 4 * C) + 4 * C)) (2 * 2 ^ l)) : ℕ) :
         ℝ) :=
     Nat.cast_le.2 ((le_max_left _ _).trans (le_max_right _ _))
-  refine ⟨Q, hQSpec, mem_weight_at_most_mono6 hQBound (Nat.cast_le.2 (le_max_left _ _)), fun κ hκ => ?_⟩
+  refine ⟨Q, hQSpec, mem_weight_at_most_mono hQBound (Nat.cast_le.2 (le_max_left _ _)), fun κ hκ => ?_⟩
   have form := hom γ Φ B s 𝓜 I hI p c hc 𝒜 g₁ ρ M hM l (2 ^ l) (27 * g₁ * s ^ 2 * (4 * C))
     (4 * (2 ^ l * s * (l + 4 * C) + 4 * C)) Q κ
   obtain ⟨hA, ⟨he, hε, hN⟩ | ⟨he, hε, hN⟩ | ⟨hε, hN⟩⟩ := hκ
-  · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [he, hε, hN, zero_mul]; exact (hQ κ.frame).1)
-    exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
+  · obtain ⟨R, hRSpec, hF⟩ := form (by rw [he, hε, hN, zero_mul]; exact (hQ κ.frame).1)
+    exact ⟨R, mem_weight_at_most_mono hRSpec hR, hF⟩
   · obtain ⟨i, hi⟩ := Function.ne_iff.1 he
     have hpi : ¬ (p : ℤ) ∣ κ.e i := not_dvd_of_natAbs_lt hi (lt_of_le_of_lt (hA i) hpGt)
-    obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.1 κ.e ⟨i, hpi⟩)
-    exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
-  · obtain ⟨R, hRSpec19, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.2 κ.e)
-    exact ⟨R, mem_weight_at_most_mono6 hRSpec19 hR, hF⟩
+    obtain ⟨R, hRSpec, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.1 κ.e ⟨i, hpi⟩)
+    exact ⟨R, mem_weight_at_most_mono hRSpec hR, hF⟩
+  · obtain ⟨R, hRSpec, hF⟩ := form (by rw [hε, hN]; exact (hQ κ.frame).2.2 κ.e)
+    exact ⟨R, mem_weight_at_most_mono hRSpec hR, hF⟩
 
 end ArithmeticCore.V.Vojta.TransferCertificate

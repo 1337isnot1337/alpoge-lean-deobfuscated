@@ -1,7 +1,11 @@
 /- Reading edition
 States interface propositions for transferring germ derivative matrices to number field
-extensions, covering coordinate counts, polynomial evaluation compatibility,
-specialization heights, tangent place bounds and budget logarithm inequalities.
+extensions. The statements cover coordinate counts and row independence, lift
+expansion, polynomial evaluation, pair heights, specialization, tangent place
+bounds, row selection and budget logarithm inequalities. Nothing is proved here.
+The field name `derivationEvalMatrix` is the derivation value matrix,
+not an Ackermann bound. The condition `weightedSimplex` is a weighted admissibility
+condition. No simplex appears in it.
 -/
 
 import P.Vojta.L.LogJacobianPlaceSumBoundStatements

@@ -50,8 +50,8 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
   obtain ⟨cB, hB⟩ := WittInputsSetup.opposite_witt_inputs hS (c₁ + 10)
   obtain ⟨cN, hN⟩ := PairedBoxPartitionBounds.shifted_pair_partition_norm_bounds hS (c₁ + 10)
   refine ⟨cM + cA + cB + cN + 10 * c₁ + 400, ?_⟩
-  intro c hc w sc g hBalance hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hLevelSet lo hi hsupp hhi hlh denominator3 hParamBound hGapLe Θ hmLeTheta hΘ
-    J k ν hInj8 hk hKBound15 hNuAbsLe2 σ' hσ1 hSigmaLeLo hKSigmaPrimeNonneg hΛ R hR1 hRLower5 hRLeGPow2 B' Z hNondegPair11 s hSLe5 hSNotNu D hGEq15 hREq3 hDz
+  intro c hc w sc g hBalance hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hLevelSet lo hi hsupp hhi hlh denominator3 hTwoLeDenominator hGapLe Θ hmLeTheta hΘ
+    J k ν hInj8 hk hKBound15 hNuAbsLe2 σ' hσ1 hSigmaLeLo hFourHiLeKSigmaPrime hΛ R hR1 hRLower5 hRLeGPow2 B' Z hUniformPair s hSLe5 hSNotNu D hGEq15 hREq3 hDz
   have hT := sc.hundred_le_T
   have hScaleBound := sc.threshold_le_half
   have hOneLeT : (1 : ℝ) ≤ sc.T := by linarith
@@ -61,21 +61,21 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
   have hkLeT2 : (k : ℝ) ≤ sc.T := hKBound15.trans (by
     calc sc.T ^ ((1 : ℝ) / 100) ≤ sc.T ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
       _ = sc.T := Real.rpow_one _)
-  have hUX : Uniform2 fun o => liftAdd (B' o) (Z o) := Uniform2.comp hNondegPair11 shiftAdd_isBalanced
+  have hUX : Uniform2 fun o => liftAdd (B' o) (Z o) := Uniform2.comp hUniformPair shiftAdd_isBalanced
   set J' := fun α => (J α).toRationalApproximantFamily.toStructuralData with hJ'
   set y := (shearedFamily e J' s).Y (fun o => liftAdd (B' o) (Z o)) with hyDef2
   set X : Fin k → w.A.M.F := fun u => (reweightedShearedFamily e J' (ν u) N).Y (pair2 B' Z) with hXDef5
-  set o : ℝ := (sc.T ^ (c₁ + 10))⁻¹ with hyDef3
+  set o : ℝ := (sc.T ^ (c₁ + 10))⁻¹ with hoDef
   have hoPos : 0 < o := inv_pos.2 (pow_pos (by linarith) _)
   have hoLeOne : o ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT)
   have hoMulPowLeInv : o * sc.T ^ 10 ≤ (sc.T ^ c₁)⁻¹ := by
     have hTNeZero : sc.T ≠ 0 := by positivity
-    rw [hyDef3, pow_add]
+    rw [hoDef, pow_add]
     field_simp
     rfl
   have hw0 : 0 ≤ hi * √(10 * Real.log denominator3 / denominator3) := mul_nonneg (by linarith) (Real.sqrt_nonneg _)
   have hPathApproxX : ∀ u, w.PathApproximation (X u) (sc.G ^ 4) (sc.G ^ 20) o := fun u =>
-    hB c (by omega) w sc g hBalance hG e st m l L q₀ N Q H hLevelSet J (ν u) (hNuAbsLe2 u) _ hNondegPair11
+    hB c (by omega) w sc g hBalance hG e st m l L q₀ N Q H hLevelSet J (ν u) (hNuAbsLe2 u) _ hUniformPair
   have hEachLe : ∀ u : Fin k, ((fun _ => σ') u : ℝ) * ((fun _ => sc.G ^ 4) u + (fun _ => o) u) + 4 ≤ R := by
     intro u
     have h1 : (σ' : ℝ) * (sc.G ^ 4 + o) ≤ σ' * (sc.G ^ 4 + 1) := by gcongr
@@ -92,13 +92,13 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
   have hDistScaled : ∀ u, dist (D'.z u) (σ' • X u) ≤ σ' * o + 4 := fun u => hDistApprox u
   have hSigmaONonneg : (0 : ℝ) ≤ σ' * o + 4 := by positivity
   have hMApplied := hM c (by omega) w sc g hBalance hG e st m l L q₀ N Q H hLevelSet lo hi hsupp hhi hlh J ν hInj8 hKBound15 hNuAbsLe2
-    σ' hσ1 hSigmaLeLo hKSigmaPrimeNonneg hΛ B' Z hNondegPair11 s hSLe5 hSNotNu D' (σ' * o + 4) hSigmaONonneg hDistScaled
-  rw [← hyDef3] at hMApplied
+    σ' hσ1 hSigmaLeLo hFourHiLeKSigmaPrime hΛ B' Z hUniformPair s hSLe5 hSNotNu D' (σ' * o + 4) hSigmaONonneg hDistScaled
+  rw [← hoDef] at hMApplied
   have hNBound := fun (u : ℤ) (hu : (|u| : ℝ) ≤ H) =>
-    hN c (by omega) w sc g hBalance hG e st m l L q₀ N Q H hLevelSet J u hu B' Z hNondegPair11
-  have hNormYSqLe : norm2 y ^ 2 ≤ totalSelfEnergy sc.n st + o := by rw [hyDef3]; exact (hNBound s hSLe5).1
+    hN c (by omega) w sc g hBalance hG e st m l L q₀ N Q H hLevelSet J u hu B' Z hUniformPair
+  have hNormYSqLe : norm2 y ^ 2 ≤ totalSelfEnergy sc.n st + o := by rw [hoDef]; exact (hNBound s hSLe5).1
   have hNormXSqLe : ∀ u, norm2 (X u) ^ 2 ≤ 2 * totalSelfEnergy sc.n st + 2 * ∑ α, Real.log (Q α) + 2 * o := fun u => by
-    rw [hyDef3]; exact (hNBound (ν u) (hNuAbsLe2 u)).2.1
+    rw [hoDef]; exact (hNBound (ν u) (hNuAbsLe2 u)).2.1
   have hOneLeLo : (1 : ℝ) ≤ lo := hOneLeSigma.trans hSigmaLeLo
   obtain ⟨hsq, -, hPl, hTailBound⟩ := EnergyBounds.level_data_energy_bounds (by omega : 1 ≤ c) hLevelSet hsupp hOneLeLo hhi
   have hCardLeT : (Fintype.card σ : ℝ) ≤ sc.T := hLevelSet.card_le.trans (by
@@ -110,7 +110,7 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
   have hLogTwoGt : (0.69 : ℝ) < Real.log 2 := lt_trans (by norm_num) Real.log_two_gt_d9
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
   have hCardZeroOrBound : (Fintype.card σ : ℝ) = 0 ∨ (1 ≤ (Fintype.card σ : ℝ) ∧ 1 ≤ Θ ∧ (m : ℝ) ≤ sc.T / 69) := by
-    rcases isEmpty_or_nonempty σ with hSigma18 | ⟨⟨α₀⟩⟩
+    rcases isEmpty_or_nonempty σ with hSigmaEmpty | ⟨⟨α₀⟩⟩
     · left; simp
     · right
       have h1 := (hTailBound α₀).trans (hLevelSet.hLogQLe6 α₀)
@@ -130,11 +130,11 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
       linarith
   have hSqrtLeOfLeSq : ∀ a b : ℝ, 0 ≤ b → a ≤ b ^ 2 → √a ≤ b := fun a b hb h =>
     (Real.sqrt_le_sqrt h).trans (le_of_eq (Real.sqrt_sq hb))
-  set yNormBound := √(totalSelfEnergy sc.n st + Fintype.card σ) with hTwoYLe
+  set yNormBound := √(totalSelfEnergy sc.n st + Fintype.card σ) with hyNormBoundDef
   set xNormBase := √(2 * totalSelfEnergy sc.n st + 2 * ∑ α, Real.log (Q α) + 2 * Fintype.card σ) with hNormBoundEq
   set xNormBound := √(2 * totalSelfEnergy sc.n st + 2 * ∑ α, Real.log (Q α) + 2 * Fintype.card σ + 2) with hBAux2
   have hNormYLe : norm2 y ≤ yNormBound := by
-    rcases isEmpty_or_nonempty σ with hSigma18 | hSigmaAux6
+    rcases isEmpty_or_nonempty σ with hSigmaEmpty | hSigmaAux6
     · have hy0 : y = 0 := by
         show StructuralData.lowerProfile J' _ = 0
         simp [StructuralData.lowerProfile, coneSum, Finset.univ_eq_empty]
@@ -157,7 +157,7 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
     rcases hCardZeroOrBound with h0 | ⟨h1, hOneLeTheta5, -⟩
     · have hs0 : totalSelfEnergy sc.n st ≤ 0 := by rw [h0] at hsq; simpa using hsq
       rw [h0]; simp only [mul_zero, zero_mul]
-      rw [hTwoYLe, h0, add_zero]
+      rw [hyNormBoundDef, h0, add_zero]
       exact Real.sqrt_eq_zero'.2 hs0 |>.le
     · apply hSqrtLeOfLeSq _ _ (by positivity)
       have h2 : (Fintype.card σ : ℝ) * m ≤ Fintype.card σ * Θ := mul_le_mul_of_nonneg_left hmLeTheta (by linarith)
@@ -198,7 +198,7 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
       Real.log_le_log (by positivity) (by linarith)
     linarith
   have hLogNuLe : ∀ v, Real.log (1 + |(ν v : ℝ)|) ≤ sc.T ^ 2 := fun v => hLogOneAddAbsLe _ (hNuAbsLe2 v)
-  set degree2 : ℝ := (D'.degree2 : ℝ) with hRadiusDef3
+  set degree2 : ℝ := (D'.degree2 : ℝ) with hDegreeDef
   set S : ℝ := degree2 + norm2 fiberAtS + sc.G ^ 4 + 2 with hSEq3
   set K : ℝ := o ^ 2 / (8 * S + 4 * degree2 + 1) with hKEq
   have hRadiusNonneg : 0 ≤ degree2 := Nat.cast_nonneg _
@@ -218,7 +218,7 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
       unfold LocalModels.Data2.degree2
       calc ∑ v, D'.R v ≤ ∑ _v : Fin k, R := Finset.sum_le_sum fun v _ => by rw [hRadiusEq]; exact (hREq3 v).le
         _ = k * R := by simp
-    have h2 : degree2 ≤ (k : ℝ) * R := by rw [hRadiusDef3]; exact_mod_cast h1
+    have h2 : degree2 ≤ (k : ℝ) * R := by rw [hDegreeDef]; exact_mod_cast h1
     exact h2.trans (mul_le_mul hkLeT2 hRLeGPow2 (Nat.cast_nonneg _) (by linarith))
   have hDSumNonneg : 0 ≤ ∑ v, w.d.D (D'.z v) := Finset.sum_nonneg fun v _ => DegreeTheory.D_nonneg w.d (hfin v)
   have hDSumLe : ∑ v, w.d.D (D'.z v) ≤ k * (σ' * sc.G ^ 20) := by
@@ -227,7 +227,7 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
   have hLambdaPos : 0 < sc.ω.Λ := sc.ω.lambda_pos2
   have hFormula : o + ((k : ℝ) + 1) ^ 2 * Real.log (2 * H) / sc.ω.Λ ≤
       (sc.T ^ (c₁ + 10))⁻¹ + (sc.T + 1) ^ 2 * (1 + sc.T) / sc.ω.Λ := by
-    rw [← hyDef3]
+    rw [← hoDef]
     have h1 : ((k : ℝ) + 1) ^ 2 ≤ (sc.T + 1) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
     have h2 : ((k : ℝ) + 1) ^ 2 * Real.log (2 * H) ≤ (sc.T + 1) ^ 2 * (1 + sc.T) :=
       mul_le_mul h1 hLogTwoHLe hLogTwoHNonneg (by positivity)
@@ -235,11 +235,11 @@ theorem shifted_family_gram_lower_log_error (hS : BandApproximantExists) (c₁ :
     linarith
   have hε := ExceptionalPrimeWeightBounds.total_exceptional_weight_lt_one (o := o) (T := sc.T) (G := sc.G) (σ' := σ') (k := k) (degree2 := degree2) (NF := norm2 fiberAtS)
     (S := S) (K := K) (Λ := sc.ω.Λ) (degreeSum3 := ∑ v, w.d.D (D'.z v)) (shiftComplexityBound := isPadicScaling.shiftComplexityBound w D' sc.T)
-    (errorTerm14 := isPadicScaling.translationFibreHeightBound w D' sc.T) c₁ c hT hScaleBound hOneLeSigma (Nat.cast_nonneg _) hkLeT2 hyDef3 hRadiusNonneg hHeightLe (normOf_nonneg _) hNormLe
+    (errorTerm14 := isPadicScaling.translationFibreHeightBound w D' sc.T) c₁ c hT hScaleBound hOneLeSigma (Nat.cast_nonneg _) hkLeT2 hoDef hRadiusNonneg hHeightLe (normOf_nonneg _) hNormLe
     rfl rfl hDSumNonneg hDSumLe rfl rfl (by omega) hΛ hFormula
   have hFinal := InterpolationGramBounds.generic_fibre_gram_lower_of_path w sc.ω D' ν hg' hfin hLogNuLe s hSNotNu (hLogOneAddAbsLe _ hSLe5) hyMeanZero hyA hoPos hS hS' hK hMApplied hε
   clear_value K S degree2
-  rw [← hRadiusDef3, ← hDataSpec] at hFinal
+  rw [← hDegreeDef, ← hDataSpec] at hFinal
   have hr : √(4 * degree2 * K) ≤ o := by
     apply hSqrtLeOfLeSq _ _ hoPos.le
     have : 0 ≤ S * K := by positivity

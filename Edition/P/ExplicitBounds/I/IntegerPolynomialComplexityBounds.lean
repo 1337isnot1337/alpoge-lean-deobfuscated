@@ -257,12 +257,12 @@ theorem bounded_det {g : ℕ} [Fintype τ] [DecidableEq τ] (M : Matrix τ τ (M
   rw [Matrix.det_apply]
   obtain ⟨h1, h2⟩ := total_degree_and_coeff_norm_sum_le Finset.univ _ fun p (_ : p ∈ Finset.univ) => hTermBound4 p
   refine ⟨h1.trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _)), h2.trans ?_⟩
-  have hFactorialLeTwoPowSq : n.factorial ≤ 2 ^ (n * n) := calc
+  have hFactorialLeTwoPowNSq : n.factorial ≤ 2 ^ (n * n) := calc
     n.factorial ≤ n ^ n := Nat.factorial_le_pow n
     _ ≤ (2 ^ n) ^ n := Nat.pow_le_pow_left Nat.lt_two_pow_self.le _
     _ = 2 ^ (n * n) := (pow_mul _ _ _).symm
   rw [Finset.card_univ, Fintype.card_perm]
-  calc n.factorial * 2 ^ (n * g) ≤ 2 ^ (n * n) * 2 ^ (n * g) := Nat.mul_le_mul_right _ hFactorialLeTwoPowSq
+  calc n.factorial * 2 ^ (n * g) ≤ 2 ^ (n * n) * 2 ^ (n * g) := Nat.mul_le_mul_right _ hFactorialLeTwoPowNSq
     _ = 2 ^ (n * (g + n)) := by rw [← pow_add]; ring_nf
 
 theorem bounded_of_coeff_embedding {ρ : Type} {g : ℕ} {P : MvPolynomial σ ℤ} {Q : MvPolynomial ρ ℤ}

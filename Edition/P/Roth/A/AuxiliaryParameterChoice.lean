@@ -1,7 +1,11 @@
 /- Reading edition
-Chooses degree and weight parameters T and E satisfying the size and counting inequalities
-needed for the auxiliary construction, using a lattice count bound and arithmetic sum
-estimates.
+Conditional auxiliary parameter choice. Assuming
+`WeightedMonomialCountLowerBound`, proves `AuxiliaryParameterSelection`
+(`auxiliary_parameters_exist`), with first witness `T` minimizing
+`A T / (T + 1)` over `T < t` and second witness `q + a * b + 1`. The weighted
+count lower bound is an assumed input, not proved here. Also proves
+`two_mul_sum_sub_le` and `cast_mul_sub_eq`. Warning: `hCubeLe20` is reused for
+two different bounds. Its second use involves no cube.
 -/
 
 module
@@ -87,10 +91,10 @@ theorem auxiliary_parameters_exist (hPremise3 : WeightedMonomialCountLowerBound)
       rw [hx2]; nlinarith [mul_pos hδr hcpos]
     have hy2 : (2 * ((a : ℝ) + b) * t - x) ^ 2 ≤ (2 * ((a : ℝ) + b)) ^ 2 :=
       pow_le_pow_left₀ (by linarith) (by linarith) 2
-    have hOneLeT : (1 : ℝ) ≤ t := by exact_mod_cast htPos
+    have hOneLe_t : (1 : ℝ) ≤ t := by exact_mod_cast htPos
     have h4 : (0 : ℝ) < 4 * ((a : ℝ) + b) := by positivity
     refine le_of_mul_le_mul_left ?_ h4
-    nlinarith [mul_le_mul_of_nonneg_left (sub_nonneg.2 hOneLeT) (sq_nonneg (2 * ((a : ℝ) + b)))]
+    nlinarith [mul_le_mul_of_nonneg_left (sub_nonneg.2 hOneLe_t) (sq_nonneg (2 * ((a : ℝ) + b)))]
   have hRatioLe : (A T : ℝ) / (T + 1) ≤ x := by
     have h1 := hRange14 (t - 1) (Finset.mem_range.2 (by omega))
     have hcast : ((t - 1 : ℕ) : ℝ) + 1 = t := by rw [Nat.cast_sub htPos, Nat.cast_one]; ring

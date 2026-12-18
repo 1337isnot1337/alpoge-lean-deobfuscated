@@ -1,7 +1,8 @@
 /- Reading edition
 Shows patch vectors, transvections and Teichmüller diagonal matrices preserve a set closed
 under congruence, lifted actions and scaling, then proves every primitive vector vanishing
-on F lies in it.
+on F lies in it. Plain name `CancelsOnSteps` means preservation of the set under a matrix
+acting on patch coordinates. Nothing cancels.
 -/
 
 module
@@ -124,13 +125,13 @@ theorem patch_closed_of_matrix_congr (hν : ν.Injective) (hF : ∀ f ∈ F, ∀
 
 theorem patch_closed_under_int_transvection [DecidableEq B] (hν : ν.Injective) (hF : ∀ f ∈ F, ∀ b, ν b ≠ f)
     (hcong : ∀ v v' : WittCoordinateVector p, v ∈ C → (∀ f ∈ F, v f = 0) → (∀ f ∈ F, v' f = 0) → v.CompatibleOrder (m + 1) v' → v' ∈ C)
-    (hAuxClosed : ∀ (g : LinearGroup p m) (v : WittCoordinateVector p), v ∈ C → (∀ f ∈ F, v f = 0) →
+    (hLiftedClosed : ∀ (g : LinearGroup p m) (v : WittCoordinateVector p), v ∈ C → (∀ f ∈ F, v f = 0) →
       (∀ f ∈ F, g.1 (basisVector f) = basisVector f ∧ modularAction g (hyp 1 f) = hyp 1 f) → liftedGeneratorAction g v ∈ C)
     {a b : B} (hab : a ≠ b) (c : ℤ) : CancelsOnSteps ν C (transvection a b (c : WittRing2 p)) := by
   intro x hx
   have hNuNe : ν a ≠ ν b := hν.ne hab
   have hVanish : ∀ f ∈ F, patchState ν x f = 0 := fun f hf => patch_state_eq_zero_of_forall_ne _ (hF f hf)
-  have hm := hAuxClosed (transvectionElem (ν b) (Finsupp.single (ν a) (c : ZMod (p ^ (m + 1))))) _ hx hVanish fun f hf =>
+  have hm := hLiftedClosed (transvectionElem (ν b) (Finsupp.single (ν a) (c : ZMod (p ^ (m + 1))))) _ hx hVanish fun f hf =>
     ⟨shear_basis_of_ne _ (hF f hf b).symm, act_shear_hyp (Finsupp.single_eq_of_ne (hF f hf a).symm)⟩
   rw [lifted_action_transvection_elem, Finsupp.erase_single_ne hNuNe.symm, lift_level_vector_single, patch_state_apply_embedding hν] at hm
   refine hcong _ _ hm (fun f hf => ?_) (fun f hf => patch_state_eq_zero_of_forall_ne _ (hF f hf)) fun l => ?_
@@ -152,11 +153,11 @@ theorem patch_closed_under_int_transvection [DecidableEq B] (hν : ν.Injective)
       simp
 
 theorem patch_closed_under_teichmuller_diagonal [DecidableEq B] (hν : ν.Injective) (hF : ∀ f ∈ F, ∀ b, ν b ≠ f)
-    (hUnitClosed : ∀ (a : ℕ) (t : (PrimeFieldClosure p)ˣ) (v : WittCoordinateVector p), v ∈ C → (∀ f ∈ F, v f = 0) → a ∉ F →
+    (hTeichClosed : ∀ (a : ℕ) (t : (PrimeFieldClosure p)ˣ) (v : WittCoordinateVector p), v ∈ C → (∀ f ∈ F, v f = 0) → a ∉ F →
       v.update a (WittVector.teichmuller p (t : PrimeFieldClosure p) * v a) ∈ C) (a : B) (t : (PrimeFieldClosure p)ˣ) :
     CancelsOnSteps ν C (diagonal (Function.update 1 a (WittVector.teichmuller p (t : PrimeFieldClosure p)))) := by
   intro x hx
-  have hs := hUnitClosed (ν a) t _ hx (fun f hf => patch_state_eq_zero_of_forall_ne _ (hF f hf)) fun h => hF _ h a rfl
+  have hs := hTeichClosed (ν a) t _ hx (fun f hf => patch_state_eq_zero_of_forall_ne _ (hF f hf)) fun h => hF _ h a rfl
   convert hs using 1
   symm
   refine eq_patch_state_of_eq_on_range2 hν (fun k => ?_) fun l hl => ?_
@@ -172,7 +173,7 @@ end PrimitiveVectorInductionAwayFromFinset
 
 open PrimitiveVectorInductionAwayFromFinset in
 theorem primitive_vector_induction_away_from_finset : PrimitiveVectorInductionAwayFromFinset := by
-  intro hBase hFAux p _ m F C hint hcong hAuxClosed hUnitClosed v hv hFamily
+  intro hBase hFAux p _ m F C hint hcong hLiftedClosed hTeichClosed v hv hFamily
   classical
   obtain ⟨e, he⟩ := Infinite.exists_notMem_finset (F ∪ v.support)
   have heF : e ∉ F := fun h => he (Finset.mem_union_left _ h)
@@ -197,7 +198,7 @@ theorem primitive_vector_induction_away_from_finset : PrimitiveVectorInductionAw
     exact (hvRest.map WittVector.constantCoeff).ne_zero (by simpa [WittVector.constantCoeff_apply, w] using h0)
   obtain ⟨i, g, hg, hgSpec⟩ := hFAux p v.support Unit w hw
   have hQ := (hBase p (m + 1) (Option v.support) (CancelsOnSteps ν C)
-    (fun a b c hab => patch_closed_under_int_transvection hν hF hcong hAuxClosed hab c) (fun a t => patch_closed_under_teichmuller_diagonal hν hF hUnitClosed a t)
+    (fun a b c hab => patch_closed_under_int_transvection hν hF hcong hLiftedClosed hab c) (fun a t => patch_closed_under_teichmuller_diagonal hν hF hTeichClosed a t)
     (fun x hx => by rwa [one_mulVec]) (fun g h hg hh x hx => by rw [← mulVec_mulVec]; exact hg _ (hh x hx))
     (fun g h hgh hg => patch_closed_of_matrix_congr hν hF hcong hgh hg)).2 gᵀ (by rw [det_transpose, hg])
   set r : Option v.support := some (i ())

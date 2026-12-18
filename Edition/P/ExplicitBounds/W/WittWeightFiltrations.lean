@@ -1,7 +1,11 @@
 /- Reading edition
-Builds upper-weight and exact weighted filtrations on lifted Witt coordinate polynomials.
-Bounds weight and positive homogenizer-slot support of truncatedInversePower coefficients
-and proves weighted homogeneity of lifted ρ-relation Witt coefficients.
+Proves Witt degree bounds for integer casts and products over a general filtration.
+It builds private auxiliary and exact weight filtrations on Witt coordinate
+polynomials, proves monotonicity for the auxiliary filtration, and bounds the
+homogenizing tail and lifted variables. For indices below the truncation level, it
+bounds truncated inverse coefficients and gives exact weight for extended relation
+coefficients. Warning: `homogenizer_degreeBound` concerns the homogenizing tail,
+and `inverseSeries_coeff_mem` concerns a truncated inverse.
 -/
 
 import P.ExplicitBounds.W.WeightedWittHomogenizationData
@@ -36,7 +40,7 @@ private theorem degreeBound_prod_pow {σ : Type} (t : Finset σ) (f : σ → Wit
 
 end WittVector
 
-section SupportingLemmas
+section InverseSeriesCoefficients
 
 variable (p) (K : Type) [CommRing K] (n k : ℕ) (τ : ι → ℝ)
 
@@ -119,7 +123,7 @@ theorem inverseSeries_coeff_mem (K : Type) [Field K] (n k : ℕ)
     (mem_restrictSupport_iff _).2 fun a ha => (h a ha).2⟩
   exact_mod_cast (h a ha).1
 
-end SupportingLemmas
+end InverseSeriesCoefficients
 
 section Relation
 

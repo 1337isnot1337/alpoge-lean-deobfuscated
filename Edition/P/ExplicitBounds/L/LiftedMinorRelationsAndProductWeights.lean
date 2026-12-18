@@ -1,6 +1,9 @@
 /- Reading edition
-Combines lifted signed minor relations with homogeneous binary form evaluations to control
-product weights, and verifies the determinant condition for inverse Witt matrices.
+Numeric budget bounds for the complexity and half-weight parameters come first. Two
+lifted signed minor relations are then extracted from an assumed lifted membership
+hypothesis, and homogeneous binary form evaluations place the lifted product in the
+null-plus-relation space times a weight bound. The inverse Witt matrix determinant also
+has nonzero constant coefficient when the original determinant does.
 -/
 
 import P.ExplicitBounds.W.WittWeightProductsAndBinaryForms
@@ -115,7 +118,7 @@ theorem auxiliary_degree_and_weight_bounds {N q d t u : ℕ} (hN : 2 ≤ N) (hd 
   · rw [hk]; exact hrS.trans hSLeEighth
   · rw [hk]; exact (by omega : 1 ≤ S).trans hSLeEighth
 
-section WeightSection
+section LiftedMinorRelationSection
 variable {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
 
 theorem frobenius_lift_C {K : Type} [Field K] {κ : Type} (dep : κ → ℕ) (c : K) : wittFrobeniusSubstitution p dep K (C c) =
@@ -159,9 +162,9 @@ theorem lift_mem_relation_space_of_one_le_bound (hKey16 : LiftedRelationMembersh
   · convert key (.inr (.inr (.inr (.inr 2)))) using 2
     simp [auxiliaryRelations, presentationEquationPolynomial, map_rename_signed_minor]
 
-end WeightSection
+end LiftedMinorRelationSection
 
-section SlotSection
+section BinaryFormRelationWeightSection
 variable {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
 
 theorem mem_relation_space_mul_weight_at_most (hN : 2 ≤ N) (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
@@ -373,7 +376,7 @@ theorem mem_relation_space_mul_weight_at_most (hN : 2 ≤ N) (σ : Fin d → (R 
           (frobenius_minor_mem_weight_at_most (wittOrder N q t) N _ j₂))
           (by linarith)
 
-end SlotSection
+end BinaryFormRelationWeightSection
 
 theorem mem_weight_at_least_of_le {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K]
     {ω : ι → ℝ}
@@ -432,7 +435,7 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
         (max (δ₁ + d * stageIncrement N q d t) (0 + d * ((N + 1) * stageIncrement N q d t) +
             d * (initialExponent N q d t + stageIncrement N q d t))) := by
   classical
-  have hIndexedBound := fun i => lift_mem_relation_space_of_one_le_bound hKeyLemma2 σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i hOneLeBound3
+  have hIndexedRelationMem := fun i => lift_mem_relation_space_of_one_le_bound hKeyLemma2 σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i hOneLeBound3
   have hX1 : ∀ l, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d =>
       wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ weightAtMost p
       (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 1 :=
@@ -527,7 +530,7 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
           (X (PresentationVariable.energy, i)) ^ initialExponent N q d t *
     wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (X (PresentationVariable.g, i)) ^ (stageIncrement N q d t - δ i) with hP1
-  have hAlphaWeightOne : ∀ i, α i ∈ weightAtMost p (fun _ : PresentationVariable N q d × Fin d =>
+  have hAlphaWeightAtMost : ∀ i, α i ∈ weightAtMost p (fun _ : PresentationVariable N q d × Fin d =>
       wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1
       (((N : ℝ) + 1) * stageIncrement N q d t) := by
     intro i
@@ -541,7 +544,7 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
       (shear_binary_form_homogeneous _ (hhom i)).totalDegree_le
     refine mem_weight_at_most_of_le2 (mul_mem_weightAtMost (frobenius_X_pow_mem_weight_at_most (wittOrder N q t) _ (δ i)) h1) ?_
     nlinarith [hDeltaCastLe i, Nat.cast_nonneg (α := ℝ) (δ i)]
-  have hBetaWeightOne : ∀ i, β i ∈ weightAtMost p (fun _ : PresentationVariable N q d × Fin d =>
+  have hBetaWeightAtMost : ∀ i, β i ∈ weightAtMost p (fun _ : PresentationVariable N q d × Fin d =>
       wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1
       (((N : ℝ) + 1) * stageIncrement N q d t) := by
     intro i
@@ -580,11 +583,11 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
       (fun _ : Fin d => ((N : ℝ) + 1) * (stageIncrement N q d t : ℝ)) Finset.univ
     (fun _ _ => mul_nonneg (by linarith) hDeltaBoundNonneg)
     (fun i _ => relax_mul_weight_bound _ (mem_relation_space_mul_weight_at_most hN σ B matrixIndex M M₀
-        shiftCoeff2 j₁ j₂ i (hIndexedBound i).1 (hIndexedBound i).2
+        shiftCoeff2 j₁ j₂ i (hIndexedRelationMem i).1 (hIndexedRelationMem i).2
         (h i) (hhom i))
       (by nlinarith [hDeltaCastLe i]))
-    (fun i _ => hAlphaWeightOne i) (fun i _ => hBetaWeightOne i)
-  have hProdWeightOne : ∏ i, coordFamily i ∈ weightAtMost p (fun _ : PresentationVariable N q d × Fin d =>
+    (fun i _ => hAlphaWeightAtMost i) (fun i _ => hBetaWeightAtMost i)
+  have hProdWeightAtMost : ∏ i, coordFamily i ∈ weightAtMost p (fun _ : PresentationVariable N q d × Fin d =>
       wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1
       (∑ _i : Fin d, ((initialExponent N q d t : ℝ) + stageIncrement N q d t)) :=
     prod_mem_weight_at_most_sum2 _ _ _ fun i _ => mem_weight_at_most_of_le2 (mul_mem_weightAtMost
@@ -594,7 +597,7 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
         linarith)
   have hSumConstFin : ∀ x : ℝ, ∑ _i : Fin d, x = d * x := fun x => by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  rw [hSumConstFin] at hProdWeightOne
+  rw [hSumConstFin] at hProdWeightAtMost
   rw [hSumConstFin] at hdiff
   have e2 : (∏ i, coordFamily i) * ∏ i, α i = (∏ i, coordFamily i) * (∏ i, α i - ∏ i, β i) +
       (∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * wittFrobeniusSubstitution p (fun _ :
@@ -627,7 +630,7 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
   rw [e2]
   refine add_mem ?_ ?_
   · exact mem_submodule_mul_of_le le_sup_right (weight_at_most_mono4 (le_max_of_le_right (le_of_eq (by ring))))
-      (mul_mem_submodule_mul_weight_left _ hProdWeightOne hdiff)
+      (mul_mem_submodule_mul_weight_left _ hProdWeightAtMost hdiff)
   · have hQ : ∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * wittFrobeniusSubstitution p
         (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (X (PresentationVariable.g, i)) ^ (stageIncrement N q d t - δ i)) ∈

@@ -1,7 +1,9 @@
 /- Reading edition
 Defines weighted vanishing for polynomials in Witt coordinates and builds weight ideals of
 Witt vectors. Bounds the addition and multiplication carries and combines them with a
-Taylor remainder estimate to prove Witt Taylor substitution.
+Taylor remainder estimate to prove the weighted perturbation stability statement. The
+name `RationalPairAbove` states a weight lower bound on support monomials, with no
+rational pair.
 -/
 
 module
@@ -126,7 +128,7 @@ end WittLifts
 section Weights
 variable {p : ℕ} {m : ℕ} {ι S : Type} [CommRing S]
 
-private theorem weight_lower_bound_zero2 (P : CoordPolynomial S fun _ : ι => m + 1) : RationalPairAbove p m 0 P :=
+private theorem weight_lower_bound_zero (P : CoordPolynomial S fun _ : ι => m + 1) : RationalPairAbove p m 0 P :=
   fun _ _ => Nat.zero_le _
 
 private theorem RationalPairAbove.mono {e e' : ℕ} {P : CoordPolynomial S fun _ : ι => m + 1} (h : e' ≤ e)
@@ -155,20 +157,20 @@ private theorem RationalPairAbove.mul {e e' : ℕ} {P Q : CoordPolynomial S fun 
 private theorem RationalPairAbove.pow {e : ℕ} {P : CoordPolynomial S fun _ : ι => m + 1} (hP : RationalPairAbove p m e P) (n : ℕ) :
     RationalPairAbove p m (n * e) (P ^ n) := by
   induction n with
-  | zero => simpa using weight_lower_bound_zero2 (p := p) (1 : CoordPolynomial S fun _ : ι => m + 1)
+  | zero => simpa using weight_lower_bound_zero (p := p) (1 : CoordPolynomial S fun _ : ι => m + 1)
   | succ n ih =>
     rw [pow_succ, Nat.succ_mul]
     exact ih.mul hP
 
 private theorem RationalPairAbove.mul_left2 {e : ℕ} (Q : CoordPolynomial S fun _ : ι => m + 1) {P : CoordPolynomial S fun _ : ι => m + 1}
     (hP : RationalPairAbove p m e P) : RationalPairAbove p m e (Q * P) := by
-  simpa using (weight_lower_bound_zero2 (p := p) Q).mul hP
+  simpa using (weight_lower_bound_zero (p := p) Q).mul hP
 
 private theorem RationalPairAbove.mul_right2 {e : ℕ} {P : CoordPolynomial S fun _ : ι => m + 1} (hP : RationalPairAbove p m e P)
     (Q : CoordPolynomial S fun _ : ι => m + 1) : RationalPairAbove p m e (P * Q) := by
-  simpa using hP.mul (weight_lower_bound_zero2 (p := p) Q)
+  simpa using hP.mul (weight_lower_bound_zero (p := p) Q)
 
-private theorem weight_lower_bound_sum2 {α : Type} {e : ℕ} (s : Finset α) (f : α → CoordPolynomial S fun _ : ι => m + 1)
+private theorem weight_lower_bound_sum {α : Type} {e : ℕ} (s : Finset α) (f : α → CoordPolynomial S fun _ : ι => m + 1)
     (h : ∀ i ∈ s, RationalPairAbove p m e (f i)) : RationalPairAbove p m e (∑ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
@@ -187,13 +189,13 @@ private theorem weight_lower_bound_X (v : CoordIndex fun _ : ι => m + 1) :
   simp [Finsupp.weight_apply]
 
 variable (p m) in
-private def weightedSubstitution3 : (CoordPolynomial S fun _ : ι => m + 1) →ₐ[S] Polynomial (CoordPolynomial S fun _ : ι => m + 1) :=
+private def weightedSubstitution : (CoordPolynomial S fun _ : ι => m + 1) →ₐ[S] Polynomial (CoordPolynomial S fun _ : ι => m + 1) :=
   aeval fun v => Polynomial.C (X v) * Polynomial.X ^ wittLevelWeight p m v.1.2
 
 private theorem weighted_substitution_monomial (u : CoordIndex (fun _ : ι => m + 1) →₀ ℕ) (a : S) :
-    weightedSubstitution3 p m (monomial u a) = Polynomial.C (monomial u a) *
+    weightedSubstitution p m (monomial u a) = Polynomial.C (monomial u a) *
       Polynomial.X ^ Finsupp.weight (fun v => wittLevelWeight p m v.1.2) u := by
-  rw [weightedSubstitution3, aeval_monomial, monomial_eq]
+  rw [weightedSubstitution, aeval_monomial, monomial_eq]
   simp only [Finsupp.prod, mul_pow, Finset.prod_mul_distrib, ← pow_mul, Finset.prod_pow_eq_pow_sum,
     Finsupp.weight_apply, Finsupp.sum, map_mul, map_prod, map_pow, smul_eq_mul]
   rw [Polynomial.algebraMap_apply, MvPolynomial.algebraMap_eq, mul_assoc]
@@ -201,7 +203,7 @@ private theorem weighted_substitution_monomial (u : CoordIndex (fun _ : ι => m 
   exact Finset.sum_congr rfl fun _ _ => Nat.mul_comm _ _
 
 private theorem coeff_weighted_substitution (P : CoordPolynomial S fun _ : ι => m + 1) (d : ℕ) :
-    (weightedSubstitution3 p m P).coeff d = weightedHomogeneousComponent (fun v => wittLevelWeight p m v.1.2) d P := by
+    (weightedSubstitution p m P).coeff d = weightedHomogeneousComponent (fun v => wittLevelWeight p m v.1.2) d P := by
   induction P using MvPolynomial.induction_on' with
   | monomial u a =>
     rw [weighted_substitution_monomial, Polynomial.coeff_C_mul_X_pow, weightedHomogeneousComponent_of_mem
@@ -209,7 +211,7 @@ private theorem coeff_weighted_substitution (P : CoordPolynomial S fun _ : ι =>
   | add P Q hP hQ => rw [map_add, Polynomial.coeff_add, hP, hQ, map_add]
 
 private theorem weight_lower_bound_iff_X_pow_dvd (e : ℕ) (P : CoordPolynomial S fun _ : ι => m + 1) :
-    RationalPairAbove p m e P ↔ (Polynomial.X : Polynomial (CoordPolynomial S fun _ : ι => m + 1)) ^ e ∣ weightedSubstitution3 p m P := by
+    RationalPairAbove p m e P ↔ (Polynomial.X : Polynomial (CoordPolynomial S fun _ : ι => m + 1)) ^ e ∣ weightedSubstitution p m P := by
   classical
   rw [Polynomial.X_pow_dvd_iff]
   simp_rw [coeff_weighted_substitution]
@@ -278,7 +280,7 @@ private def HasScaledWeightLowerBound (c : ℕ) (h : WittVector p (CoordPolynomi
   ∀ i, RationalPairAbove p m (c * p ^ i) (h.coeff i)
 
 private theorem scaled_weight_bound_iff_teichmuller_dvd (c : ℕ) (h : WittVector p (CoordPolynomial S fun _ : κ => m + 1)) :
-    HasScaledWeightLowerBound c h ↔ ∃ g, WittVector.map (weightedSubstitution3 p m).toRingHom h =
+    HasScaledWeightLowerBound c h ↔ ∃ g, WittVector.map (weightedSubstitution p m).toRingHom h =
       WittVector.teichmuller p (Polynomial.X ^ c) * g := by
   constructor
   · intro hh
@@ -305,7 +307,7 @@ private theorem HasScaledWeightLowerBound.add {c : ℕ} {a b : WittVector p (Coo
 private theorem HasScaledWeightLowerBound.mul_left2 {c : ℕ} {a : WittVector p (CoordPolynomial S fun _ : κ => m + 1)} (ha : HasScaledWeightLowerBound c a)
     (y : WittVector p (CoordPolynomial S fun _ : κ => m + 1)) : HasScaledWeightLowerBound c (y * a) := by
   obtain ⟨g, hg⟩ := (scaled_weight_bound_iff_teichmuller_dvd c a).1 ha
-  exact (scaled_weight_bound_iff_teichmuller_dvd c _).2 ⟨WittVector.map (weightedSubstitution3 p m).toRingHom y * g, by rw [map_mul, hg]; ring⟩
+  exact (scaled_weight_bound_iff_teichmuller_dvd c _).2 ⟨WittVector.map (weightedSubstitution p m).toRingHom y * g, by rw [map_mul, hg]; ring⟩
 
 private theorem HasScaledWeightLowerBound.mul {c d : ℕ} {a b : WittVector p (CoordPolynomial S fun _ : κ => m + 1)} (ha : HasScaledWeightLowerBound c a)
     (hb : HasScaledWeightLowerBound d b) : HasScaledWeightLowerBound (c + d) (a * b) := by
@@ -374,7 +376,7 @@ private theorem mem_perturbation_ideal_of_strict {a : WittVector p (CoordPolynom
   intro i
   by_cases hi : i ≤ m
   · exact (ha i hi).mono (Nat.le_succ _)
-  · rw [perturbation_weight_eq_mul_pow, show m + 1 - i = 0 by omega, zero_mul]; exact weight_lower_bound_zero2 _
+  · rw [perturbation_weight_eq_mul_pow, show m + 1 - i = 0 by omega, zero_mul]; exact weight_lower_bound_zero _
 
 private theorem weight_lower_bound_coeff_init_add {a b : WittVector p (CoordPolynomial S fun _ : κ => m + 1)}
     (ha : a ∈ perturbationIdeal p m S κ) (hb : b ∈ perturbationIdeal p m S κ) {j : ℕ} (hj : j ≤ m) :
@@ -505,10 +507,10 @@ theorem weighted_perturbation_chain_rule2 : PerturbationStabilityStatement := by
       · have h := hx' ⟨(l, i'), hi⟩
         have hL : RationalPairAbove p m (wittLevelWeight p m i') (ratio_scalar_descends p m J (X ⟨(l, i'), hi⟩)) := by
           rw [hCoeffBelowSucc]
-          exact weight_lower_bound_sum2 _ _ fun k _ => RationalPairAbove.mul_left2 _ (weight_lower_bound_X (p := p) ⟨(k, i'), hi⟩)
+          exact weight_lower_bound_sum _ _ fun k _ => RationalPairAbove.mul_left2 _ (weight_lower_bound_X (p := p) ⟨(k, i'), hi⟩)
         have h2 := (h.mono (Nat.le_succ _)).add hL
         simpa [δ] using h2
-      · rw [perturbation_weight_eq_mul_pow, show m + 1 - i' = 0 by omega, zero_mul]; exact weight_lower_bound_zero2 _
+      · rw [perturbation_weight_eq_mul_pow, show m + 1 - i' = 0 by omega, zero_mul]; exact weight_lower_bound_zero _
     have hXEqAddDelta : x' = (fun l => WittVector.map C (x l)) + δ := funext fun l => by simp [δ]
     have hEvalMap : ∀ G : MvPolynomial ι (WittVector p S),
         eval₂ (WittVector.map (C : S →+* CoordPolynomial S fun _ : κ => m + 1))
@@ -545,8 +547,8 @@ theorem weighted_perturbation_chain_rule2 : PerturbationStabilityStatement := by
     have hD : eval₂ (WittVector.map C) x' (f i) - WittVector.map C (eval x (f i)) =
         ∑ l, A l * δ l + E := by rw [hEEq]; ring
     rw [hD, hfin]
-    convert (((n1.add hCoeffAtJ).add hSumCoeff).add (weight_lower_bound_sum2 Finset.univ _ fun l _ => hMulDeltaCoeff l)).add
-      (weight_lower_bound_sum2 Finset.univ _ fun l _ => hScaledCoeff l) using 1
+    convert (((n1.add hCoeffAtJ).add hSumCoeff).add (weight_lower_bound_sum Finset.univ _ fun l _ => hMulDeltaCoeff l)).add
+      (weight_lower_bound_sum Finset.univ _ fun l _ => hScaledCoeff l) using 1
     simp only [mul_sub, Finset.sum_sub_distrib, δ]; ring
 
 end ArithmeticCore.V.FourPointHypotheses

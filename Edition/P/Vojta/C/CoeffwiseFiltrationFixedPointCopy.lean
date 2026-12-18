@@ -1,7 +1,8 @@
 /- Reading edition
-Duplicate development of coefficientwise filtrations and weighted Witt degree estimates,
-culminating in an iteration argument that produces approximate fixed points of nonlinear
-Witt vector substitution systems.
+Duplicate development of coeffwiseFiltration and HasWittDegreeBound estimates.
+It iterates fixedPointMap to prove approx_fixed_point_exists for Witt vector
+substitution systems whose monomials contain a parameter variable or at least
+two unknown variables.
 -/
 
 import P.Vojta.W.WittHenselLiftAndHomogeneousClearing
@@ -288,7 +289,7 @@ theorem fixedPointMap_contracts [Fintype ν] [Fintype κ] {m : ℕ}
     (hsupp : ∀ i, ∀ a ∈ (N i).support, (∃ k, a (.inr k) ≠ 0) ∨ 2 ≤ ∑ l, a (.inl l))
     {η η' : CoordinateFamily p ν (CoordPolynomial S fun _ : κ => m + 1)} {r : ℕ}
     (hη : ∀ i, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-1) m (η i))
-    (hEtaPrime3 : ∀ i, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-1) m (η' i))
+    (hEtaPrime : ∀ i, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-1) m (η' i))
     (hd : ∀ i, WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-(r : ℤ) - 1) m
       (η i - η' i)) (i : ν) :
     WittAuxiliary.HasWittDegreeBound (coeffwiseFiltration (trivialFiltration S) (perturbationWeight p fun _ : κ => m + 1)) (-(r : ℤ) - 2) m
@@ -322,7 +323,7 @@ theorem fixedPointMap_contracts [Fintype ν] [Fintype κ] {m : ℕ}
       · simp only [Sum.elim_inr, sub_self]
         exact WittAuxiliary.HasWittDegreeBound.zero_wittVector
     refine ((hasWittDegreeBound_map_C (trivialFiltration S) _ (hasWittDegreeBound_trivialFiltration (m := m) ((N i).coeff d))).mul
-      (hasWittDegreeBound_monomial_prod_sub _ _ _ _ (hz η hη) (hz η' hEtaPrime3) hAllV d)).mono (weightedFiltration_mono3 trivialFiltration_mono _) ?_
+      (hasWittDegreeBound_monomial_prod_sub _ _ _ _ (hz η hη) (hz η' hEtaPrime) hAllV d)).mono (weightedFiltration_mono3 trivialFiltration_mono _) ?_
     rw [weight_sumElim]
     have h2 := two_le_total_of_left_var (hsupp i d hd') hA
     linarith

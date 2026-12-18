@@ -297,7 +297,7 @@ theorem log_form_reduction : LogFormReduction := by
     rw [hDSpec, hOmegaFirst, Ideal.map_span, Ideal.map_span, Set.image_singleton, Set.image_singleton,
       Ideal.span_singleton_eq_span_singleton, map_prod] at this
     exact this
-  obtain ⟨v, hvSpec⟩ := hProdAssociated
+  obtain ⟨v, hGermEq⟩ := hProdAssociated
   obtain ⟨elem, hr0⟩ := (V.mem_chart_iff2 b x).1 hxb b'
   have hb' : V.coord b' ≠ 0 := V.coordNeZero b'
   set w : Fin V.dim → V.X.presheaf.stalk x := fun i => if i ∈ J then y i else 1 + y i with hw
@@ -312,7 +312,7 @@ theorem log_form_reduction : LogFormReduction := by
     fun i _ => by simp only [he]; split_ifs; exacts [one_ne_zero, (hunit i).ne_zero]
   have hV : alg (v : V.X.presheaf.stalk x) ≠ 0 := (map_ne_zero_iff _ hinj).2 v.ne_zero
   have hg : alg (V.X.presheaf.germ U'.1 x hxUPrime h') ≠ 0 := by
-    rw [← hvSpec, map_mul]; exact mul_ne_zero hP hV
+    rw [← hGermEq, map_mul]; exact mul_ne_zero hP hV
   have hAlgWNeZero : ∀ i, alg (w i) ≠ 0 := fun i => (map_ne_zero_iff _ hinj).2 <| by
     simp only [hw]; split_ifs; exacts [(hprime i).1, (hunit i).ne_zero]
   have key : (V.coord 0 / V.coord b) ^ a • ω = (alg elem ^ a * alg s *
@@ -357,7 +357,7 @@ theorem log_form_reduction : LogFormReduction := by
       exact ⟨a' * ↑u0⁻¹, by beta_reduce; rw [map_mul, map_units_inv, hu0, hwi]⟩
   · rw [Fin.sum_univ_one, hι, smul_smul, key]
     congr 1
-    rw [Finset.prod_inv_distrib, ← map_prod, hwe, ← hvSpec]
+    rw [Finset.prod_inv_distrib, ← map_prod, hwe, ← hGermEq]
     simp only [map_mul, map_pow, map_units_inv]
     field_simp
 

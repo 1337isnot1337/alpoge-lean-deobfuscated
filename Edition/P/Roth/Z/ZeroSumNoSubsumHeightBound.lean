@@ -1,7 +1,9 @@
 /- Reading edition
 Verifies nonvanishing and integral-entry properties for coordinate-sum linear forms on
-zero-sum tuples without vanishing subsums and combines them with subspace and rigidity
-bounds to derive a height inequality.
+zero-sum tuples without vanishing subsums. With the subspace dichotomy, the two other
+outcomes contradict those properties, leaving the zero-sum proximity statement. The
+theorem name `unit_equation_reduction` is misleading here. Its statement is that
+proximity result, not a unit equation.
 -/
 
 module

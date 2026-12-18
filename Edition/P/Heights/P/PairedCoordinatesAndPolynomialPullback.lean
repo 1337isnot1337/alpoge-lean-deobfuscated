@@ -2,6 +2,9 @@
 Develops scalar descent, polynomial pullbacks, and differentiability for pairs of
 coordinate vectors, together with density and compact representative results for spanning
 lattices.
+
+Warning: `continuous_level_four_map` is continuity of polynomial evaluation, with no
+level four structure.
 -/
 
 import Mathlib

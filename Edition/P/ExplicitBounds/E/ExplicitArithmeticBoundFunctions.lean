@@ -1,6 +1,11 @@
 /- Reading edition
-Defines finite coordinate pairs and explicit numerical bounds built from powers,
-factorials, finite sums and iterated functions for subsequent arithmetic estimates.
+Defines finite coordinate pairs and explicit numerical formulas built from powers,
+factorials, finite sums and iterated functions for subsequent arithmetic
+estimates. This module proves no bound. The names are labels for bare formulas.
+Warning: `stepBound` is a function returning a natural
+number, not an existence theorem, and no power series appears in its formula.
+`separationBound3` is a shared name left unchanged. No separation property is
+proved here.
 -/
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Defs

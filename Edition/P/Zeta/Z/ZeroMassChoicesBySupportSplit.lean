@@ -1,7 +1,8 @@
 /- Reading edition
 Defines local points and full and truncated zero-mass choices, splitting the support into
 large primes and the special prime, with disjointness, union, membership, and sum transfer
-lemmas.
+lemmas. Shared names such as `localPoint2`, `volume3`, `chain2`, `Support2`, `bound5` and
+`ZeroDensityData2` carry suffixes with no meaning here.
 -/
 
 module
@@ -19,11 +20,11 @@ namespace ZetaTheory
 open ZeroEstimates ZeroEstimates.Field AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone
 
 variable {L : Type} [Field L] [NumberField L] [IsGalois ℚ L]
-variable {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowProfileFamily2 bound5 upperExponent : ℕ}
+variable {β₀ A a : ℝ} {c : ℕ} {B : ℝ} {Support2 : ZeroDensityData L β₀ A a c B} {K₀ Q cH windowParameter bound5 upperExponent : ℕ}
 
 namespace RefinedSetup
 
-variable (R : RefinedSetup Support2 K₀ Q cH windowProfileFamily2 bound5 upperExponent) (v : R.supp → Fin Support2.I → ZeroDensityData2.WeightProfile L)
+variable (R : RefinedSetup Support2 K₀ Q cH windowParameter bound5 upperExponent) (v : R.supp → Fin Support2.I → ZeroDensityData2.WeightProfile L)
   (X : R.ComponentIndex2 → SampleDomain → ResidueVector Support2.w.D Support2.q) (blockPoints : Fin Support2.I → SampleDomain → ResidueVector Support2.w.D R.q')
 
 open Classical in

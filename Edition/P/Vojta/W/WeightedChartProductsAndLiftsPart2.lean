@@ -196,9 +196,9 @@ theorem lifting_of_chart_regularity : weightedCopyAmplificationReduction := by
           relationSpace p K n k' (rel p K n den num) * weightAtMost p _ K 1 k' := by
       intro f
       refine ⟨T (∏ j, R (f j)), hTWeight _ (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.2.1), ?_⟩
-      have hDiffMem12 := jet_relation_prod_sub_pow_mul_prod (den := den) (num := num) (fun j => P (f j)) (fun j => R (f j)) jetCoeff
+      have hDiffVanishes := jet_relation_prod_sub_pow_mul_prod (den := den) (num := num) (fun j => P (f j)) (fun j => R (f j)) jetCoeff
         fun j => (hPR (f j)).2.2.2.2
-      have hIndexWeightEq : ∏ j, P (f j) - jetCoeff ^ a * ∏ j, R (f j) ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 b := by
+      have hDiffWeightMem : ∏ j, P (f j) - jetCoeff ^ a * ∏ j, R (f j) ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 b := by
         refine sub_mem (mem_weight_at_most_of_le15 (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.1) ?_)
           (mem_weight_at_most_of_le15 (mul_mem_weightAtMost (pow_mem_weight_le hLeftCoordWeight a) (prod_mem_weight_at_most_card_mul2 _ fun j => (hPR (f j)).2.2.1)) ?_)
         · exact_mod_cast hab k (by omega)
@@ -206,7 +206,7 @@ theorem lifting_of_chart_regularity : weightedCopyAmplificationReduction := by
           have h' : ((a * (1 + k) : ℕ) : ℝ) ≤ (b : ℝ) := by exact_mod_cast this
           push_cast at h' ⊢
           linarith [h']
-      have hT := hTSpec b _ hb1 hIndexWeightEq hDiffMem12
+      have hT := hTSpec b _ hb1 hDiffWeightMem hDiffVanishes
       rw [hRelEq] at hT
       have hTSub : T (∏ j, P (f j) - jetCoeff ^ a * ∏ j, R (f j)) = T (∏ j, P (f j)) - jetCoeff ^ a * T (∏ j, R (f j)) := by
         rw [map_sub, hxb, left_variable_frobenius_power_eq_pull, ← map_pow, hTAdd]
@@ -249,14 +249,14 @@ theorem lifting_of_chart_regularity : weightedCopyAmplificationReduction := by
         (fun _ i => pull p K n Sum.inl (A i) * P i), Fintype.piFinset_univ]
       refine Finset.sum_congr rfl fun f _ => ?_
       rw [Finset.prod_mul_distrib, map_prod]
-    have hDiffMem12 : VanishesOnGraph p K n den num ((D * H) ^ a - Y ^ a) := jet_relation_pow_sub_pow a hY
+    have hDiffVanishes : VanishesOnGraph p K n den num ((D * H) ^ a - Y ^ a) := jet_relation_pow_sub_pow a hY
     have hYWeight : Y ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 (k + k) :=
       Submodule.sum_mem _ fun i _ => mul_mem_weightAtMost ((hIterRegular Sum.inl Sum.inl_injective).1 1 _ _ (hPR i).2.2.2.1) (hPR i).2.1
-    have hIndexWeightEq : (D * H) ^ a - Y ^ a ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 b := by
+    have hDiffWeightMem : (D * H) ^ a - Y ^ a ∈ weightAtMost p (fun _ : α ⊕ β => n) K 1 b := by
       refine sub_mem (mem_weight_at_most_of_le15 (pow_mem_weight_le (mul_mem_weightAtMost hD hH) a) ?_) (mem_weight_at_most_of_le15 (pow_mem_weight_le hYWeight a) ?_)
       · exact_mod_cast hab (N + κ) (by omega)
       · exact_mod_cast hab (k + k) (by omega)
-    have hT := hTSpec b _ hb1 hIndexWeightEq hDiffMem12
+    have hT := hTSpec b _ hb1 hDiffWeightMem hDiffVanishes
     rw [hRelEq] at hT
     have hDHPow : (D * H) ^ a = pull p K n Sum.inl
         (((evalWittPolynomial p K (wittVariables p (fun _ : α => n) K) den).coeff 0 ^ p ^ (n - 1) * wittFrobeniusSubstitution p _ K (rename e h)) ^ a) := by

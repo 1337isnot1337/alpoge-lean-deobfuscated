@@ -95,10 +95,10 @@ theorem is_algebraic_ring_hom_apply {q : ℕ} [Fact q.Prime] {R : Subring Ration
 
 theorem exists_preimage_of_integral2 {q : ℕ} [Fact q.Prime] {F : Type} [Field F]
     [Algebra (ZMod q) F]
-    (e : AlgebraicIntegers2 →+* F) {y : F} (hIntegral88 : IsIntegral (ZMod q) y) : ∃ x, e x = y := by
+    (e : AlgebraicIntegers2 →+* F) {y : F} (hIntegral : IsIntegral (ZMod q) y) : ∃ x, e x = y := by
   obtain ⟨p, h1, -, h2⟩ := lifts_and_natDegree_eq_and_monic
     ((mem_lifts (f := Int.castRingHom (ZMod q)) _).2
-      (map_surjective _ (ZMod.ringHom_surjective _) _)) (minpoly.monic hIntegral88)
+      (map_surjective _ (ZMod.ringHom_surjective _) _)) (minpoly.monic hIntegral)
   have sp : (p.map (Int.castRingHom AlgebraicIntegers2)).Splits := by
     refine Splits.of_splits_map_of_injective (i := algebraMap AlgebraicIntegers2 RationalAlgebraicClosure)
       Subtype.val_injective

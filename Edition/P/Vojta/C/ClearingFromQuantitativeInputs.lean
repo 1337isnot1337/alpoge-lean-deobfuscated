@@ -15,9 +15,9 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 open ArithmeticCore.UniformSelection.SplitGadget (UniformCoordPolynomial QuantitativeInputs HomogenizationProperty)
 
 theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
-  intro hHomogenize p _ K ζ _ _ _ n k R hn hR
-  obtain ⟨R', hRPrime, -, hRelBound⟩ := (hHomogenize p K n).2.2.2.2 k R hn hR
-  refine ⟨R', hRPrime, ?_⟩
+  intro hInputs p _ K ζ _ _ _ n k R hn hR
+  obtain ⟨R', hRExactWeight, -, hScalingEq⟩ := (hInputs p K n).2.2.2.2 k R hn hR
+  refine ⟨R', hRExactWeight, ?_⟩
   let u : CoordinateFamily p (Option ζ) (UniformCoordPolynomial K n (Option ζ)) := wittVariables p (fun _ : Option ζ => n) K
   let Y : CoordinateFamily p ζ (UniformCoordPolynomial K n (Option ζ)) := fun w => u (some w)
   let x' : CoordinateFamily p (Option ζ) (UniformCoordPolynomial K n (Option ζ)) := fun o => o.elim 1 Y * u none
@@ -51,7 +51,7 @@ theorem clearing_of_quantitative_inputs : ClearingFromInputs := by
           WittVector.map (φ : UniformCoordPolynomial K n (Option ζ) →+* FractionRing (UniformCoordPolynomial K n (Option ζ))) (Y w)
       rw [hxn, map_mul, mul_comm]
     apply hφ
-    rw [ev_map_eq, hRelBound _ _ _ h0 hx, e0, map_mul, map_pow, map_pow, ev_map_eq]
+    rw [ev_map_eq, hScalingEq _ _ _ h0 hx, e0, map_mul, map_pow, map_pow, ev_map_eq]
   intro S _ _ x y
   let z : CoordinateFamily p (Option ζ) S := fun o => o.elim x y
   let ψ := ev K (fun _ : Option ζ => n) z

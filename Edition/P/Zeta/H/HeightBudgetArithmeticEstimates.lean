@@ -1,7 +1,10 @@
 /- Reading edition
 Collects real-power and logarithmic inequalities, bounds on the width denominator and
 stage count, and combines them to show the total height budget plus depth term is at most
-h·S⁴⁸.
+h·S⁴⁸. Warnings: `hFrickeTransform` is only the bound β₀ ≤ 1/100, and
+`first_index_card_le_two_pow_T` names plain power comparisons, not a cardinality bound.
+`hOneLePairDegree`, `hSquareLower`, `hPowBound30`, `hSqBound10`, `hScaledLe10`,
+`hLogRatioLe6` and `hLogbBound` each carry more than one meaning in this file.
 -/
 
 module
@@ -89,7 +92,7 @@ theorem weighted_energy_nonneg {K h W lq x n c₁ β₀ C δ' : ℝ} (hK : 0 ≤
 
 theorem weighted_energy_le_quartic {K P h W lq x n logConst C δ δ' : ℝ} (hK : 0 ≤ K) (hKP : K ≤ P) (hh : 0 ≤ h)
     (hn : 1 ≤ n) (hnx : n ≤ x) (hWNonneg8 : 0 ≤ W) (hW : W ≤ K * n) (hLqNonneg : 0 ≤ lq)
-    (hlq : lq ≤ 2 * x ^ 2 + logConst * n + Real.log x ^ 3) (hParamNonneg6 : 0 ≤ logConst) (hKLower10 : 0 ≤ δ') (hOneLePairDegree : δ' ≤ δ) :
+    (hlq : lq ≤ 2 * x ^ 2 + logConst * n + Real.log x ^ 3) (hLogConstNonneg : 0 ≤ logConst) (hDeltaPrimeNonneg : 0 ≤ δ') (hOneLePairDegree : δ' ≤ δ) :
     h * W * lq + K * h * n ^ 2 * (C * Real.log n + δ' * Real.log x) ≤
       h * (P * x ^ 4) * (3 + logConst + |C| + δ) := by
   have hx1 : 1 ≤ x := le_trans hn hnx
@@ -102,7 +105,7 @@ theorem weighted_energy_le_quartic {K P h W lq x n logConst C δ δ' : ℝ} (hK 
     have a1 : Real.log x ^ 3 ≤ x ^ 3 := pow_le_pow_left₀ hLogXNonneg3 hLogXLeX 3
     have a2 : x ^ 2 ≤ x ^ 3 := pow_le_pow_right₀ hx1 (by norm_num)
     have a3 : x ≤ x ^ 3 := le_self_pow₀ hx1 (by norm_num)
-    have hSquareLower : logConst * n ≤ logConst * x ^ 3 := mul_le_mul_of_nonneg_left (le_trans hnx a3) hParamNonneg6
+    have hSquareLower : logConst * n ≤ logConst * x ^ 3 := mul_le_mul_of_nonneg_left (le_trans hnx a3) hLogConstNonneg
     have e : (3 + logConst) * x ^ 3 = 3 * x ^ 3 + logConst * x ^ 3 := by ring
     linarith
   have hWLe : W ≤ P * x := le_trans hW (mul_le_mul hKP hnx (by linarith) (by linarith))
@@ -118,14 +121,14 @@ theorem weighted_energy_le_quartic {K P h W lq x n logConst C δ δ' : ℝ} (hK 
       have b2 : |C| * Real.log n ≤ |C| * x :=
         mul_le_mul_of_nonneg_left (le_trans hLogLe34 hnx) (abs_nonneg C)
       linarith
-    have a2 : δ' * Real.log x ≤ δ * x := mul_le_mul hOneLePairDegree hLogXLeX hLogXNonneg3 (le_trans hKLower10 hOneLePairDegree)
+    have a2 : δ' * Real.log x ≤ δ * x := mul_le_mul hOneLePairDegree hLogXLeX hLogXNonneg3 (le_trans hDeltaPrimeNonneg hOneLePairDegree)
     have e : (|C| + δ) * x = |C| * x + δ * x := by ring
     linarith
   have hKnSqLe : K * n ^ 2 ≤ P * x ^ 2 :=
     mul_le_mul hKP (pow_le_pow_left₀ (by linarith) hnx 2) (by positivity) (by linarith)
   have hCdXNonneg : 0 ≤ (|C| + δ) * x := by
     have := abs_nonneg C
-    have := le_trans hKLower10 hOneLePairDegree
+    have := le_trans hDeltaPrimeNonneg hOneLePairDegree
     positivity
   have t2 : K * h * n ^ 2 * (C * Real.log n + δ' * Real.log x) ≤ P * h * x ^ 2 * ((|C| + δ) * x) := by
     have a1 : K * h * n ^ 2 * (C * Real.log n + δ' * Real.log x) ≤ K * h * n ^ 2 * ((|C| + δ) * x) :=
@@ -142,7 +145,7 @@ theorem weighted_energy_le_quartic {K P h W lq x n logConst C δ δ' : ℝ} (hK 
     have hP0 : 0 ≤ P := le_trans hK hKP
     have hCdNonneg : 0 ≤ |C| + δ := by
       have := abs_nonneg C
-      have := le_trans hKLower10 hOneLePairDegree
+      have := le_trans hDeltaPrimeNonneg hOneLePairDegree
       positivity
     have e1 : P * h * x ^ 2 * ((|C| + δ) * x) = (P * h * (|C| + δ)) * x ^ 3 := by ring
     have e2 : P * h * x ^ 4 * (|C| + δ) = (P * h * (|C| + δ)) * x ^ 4 := by ring
@@ -196,8 +199,8 @@ theorem two_pow_depth_div_le_sq {A x S : ℝ} {n : ℕ} (hA : 0 ≤ A) (hx : 1 �
 
 theorem heightBudget_add_le {d n : ℕ} {a termVal S h ν baseTerm eL x P errOne A : ℝ} (hd : 1 ≤ (d : ℝ))
     (hn : 1 ≤ (n : ℝ)) (hnx : (n : ℝ) ≤ x) (hx : 1 ≤ x) (hxS : x ≤ S) (hPx : P * x ^ 7 ≤ S)
-    (hP : 1 ≤ P) (ha0 : 0 < a) (hOneLeA3 : a ≤ 1) (hInvAux5 : 1 / a ≤ P) (hKeyBound : 0 ≤ termVal)
-    (hTermBound8 : termVal ≤ h * (P * x ^ 4) * errOne) (hWithinBoundsFirst : 0 ≤ errOne) (hh : 1 ≤ h) (hNuNonneg6 : 0 ≤ ν)
+    (hP : 1 ≤ P) (ha0 : 0 < a) (hALeOne : a ≤ 1) (hInvAux5 : 1 / a ≤ P) (hKeyBound : 0 ≤ termVal)
+    (hTermBound8 : termVal ≤ h * (P * x ^ 4) * errOne) (hErrOneNonneg : 0 ≤ errOne) (hh : 1 ≤ h) (hNuNonneg6 : 0 ≤ ν)
     (hν : ν ^ 2 ≤ 2000 * d * n ^ 4) (hELNonneg2 : 0 ≤ eL) (hELLeOne2 : eL ≤ 1) (hA : 0 ≤ A)
     (hE : 3000 * d * errOne + |baseTerm| * (4000 * d + 50) + 2 * |baseTerm| + 3 + (4 * A + 25) ≤ x) :
     heightBudget5 d n a termVal S h ν baseTerm eL + binaryPrecision A x * S ^ 46 ≤ h * S ^ 48 := by
@@ -212,7 +215,7 @@ theorem heightBudget_add_le {d n : ℕ} {a termVal S h ν baseTerm eL x P errOne
   have hPLeS : P ≤ S := le_trans (le_mul_of_one_le_right hP0 (one_le_pow₀ hx)) hPx
   have hS47Nonneg : 0 ≤ S ^ 47 := by positivity
   have p1 : (stageCount2 d n : ℝ) * (a * termVal) ≤ 3000 * d * errOne * h * S ^ 47 := by
-    have a1 : a * termVal ≤ termVal := mul_le_of_le_one_left hKeyBound hOneLeA3
+    have a1 : a * termVal ≤ termVal := mul_le_of_le_one_left hKeyBound hALeOne
     have a2 : 0 ≤ a * termVal := mul_nonneg ha0.le hKeyBound
     have a0 : (stageCount2 d n : ℝ) ≤ 3000 * d * x ^ 2 := by
       have b1 := stageCount_le d n

@@ -1,6 +1,11 @@
 /- Reading edition
-Shows Witt-vector relation coordinates vanish at integer solutions and weight-at-least-one
-polynomials vanish under zero substitutions, proving relation ideal vanishing.
+Shows that if an integer polynomial vanishes at an integer point `z`, then evaluation
+at the integer Witt point kills each Witt coefficient below the truncation length, and
+that a weight-at-least-one coordinate polynomial maps to zero under any algebra map
+killing the substituted variables. Combining these, for `z` satisfying the factor
+relations, evaluation at the integer Witt point vanishes on the product of the Witt
+relation space with the weight-at-most submodule. Warning: `relation_ideal_vanishes`
+states that evaluation vanishes on that product, not that an ideal is zero.
 -/
 
 module

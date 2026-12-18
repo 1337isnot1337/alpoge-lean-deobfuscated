@@ -1,6 +1,20 @@
 /- Reading edition
-Defines weighted auxiliary polynomials and states how counting inequalities, perturbation
-formulas and normal degree bounds lead to an adapted basis formula.
+Defines `wittLevelWeight`, `RationalPairAbove`, `coordinateSubmodule`,
+`ratio_scalar_descends`, `shift`, `HasWeightedLinearPart`, `HasWeightedApproximation`,
+`jacobianDet9`, `MemJacobianSaturatedWittIdeal`, `HasWeightedRescaling`,
+`AdmissibleRescalingExponents`, and `IsWeightedWittAuxiliary`. It then states hypothesis
+propositions, including `ChartRowLowerTailBound`, `WeightedChartCountBound`,
+`NewtonLiftPolynomialsExist`, `WeightedWittAuxiliaryExists`, `LeadingComponentPullback`,
+`WeightedLinearPartCalculus`, `WittApproximation`, `GenericWittApproximation`,
+`CoordinateSubmoduleTranslationInvariance`, `NormalDegreeLowerBound`, `Basic2`,
+`ScaledComponentRepresentation`, and `AdaptedRescalingRepresentation`, and closes with
+unproved implication propositions such as `NewtonReduction` and
+`AdaptedRescalingFromLeadingFormBounds`. Nothing in this file is proved.
+Warning: `RationalPairAbove` is a weight-at-least condition on support exponents, with no
+rational number and no pair. `coordinateSubmodule` is a weighted homogeneous component, a
+polynomial, not a submodule, and `CoordinateSubmoduleTranslationInvariance` is about that
+component. `ratio_scalar_descends` is the substitution algebra homomorphism built from
+powers of `J`; no ratio occurs in its definition.
 -/
 
 import P.Vojta.E.EffectivePolynomialSizePredicates

@@ -1,7 +1,9 @@
 /- Reading edition
-Expresses the opposite cell output on a nondegenerate input as a stabilizer projection of
-a box sum of sheared outputs, and derives a path approximation with parameters G⁵ and
-error T^(−c1).
+Expresses the opposite cell output, under uniformity of the input pair, as a stabilizer
+projection of a box sum plus a partition value term. Each summand applies a graded
+component to a sheared lifted input. It also derives a path approximation with both
+parameters G⁵ and error T^(-c1), for all large enough c under band approximation, scale,
+level induction, and uniformity hypotheses.
 -/
 
 module
@@ -44,7 +46,7 @@ theorem opposite_cell_path_approx (hS : BandApproximantExists) (c₁ : ℕ) :
       ∀ Z : SampleDomain → Box N, Uniform2 Z →
         w.PathApproximation ((gradedComponent e (fun α => (J α).toRationalApproximantFamily.toStructuralData) u N).Y Z) (sc.G ^ 5) (sc.G ^ 5) (sc.T ^ c₁)⁻¹ := by
   refine ⟨3 * c₁ + 30, ?_⟩
-  intro c hc w sc g hR hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hH2 J u _ Z hFibreInterp
+  intro c hc w sc g hR hG Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hLevelInductionData J u _ Z hZUniform
   have hT : 100 ≤ sc.T := sc.hundred_le_T
   have hOneLeT : 1 ≤ sc.T := by linarith
   have hβ : sc.T ^ c ≤ g.β := hR.2.2.2.1
@@ -60,11 +62,11 @@ theorem opposite_cell_path_approx (hS : BandApproximantExists) (c₁ : ℕ) :
     rw [← pow_add]
     exact pow_le_pow_right₀ hOneLeT (by omega)
   have hK : (Fintype.card σ : ℝ) ≤ sc.T := by
-    refine hH2.card_le.trans ?_
+    refine hLevelInductionData.card_le.trans ?_
     calc sc.T ^ ((1 : ℝ) / 100) ≤ sc.T ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hOneLeT (by norm_num)
       _ = sc.T := Real.rpow_one _
-  obtain ⟨B', hB', hi⟩ := AuxiliaryTheory.PrimeCoordinates.exists_nondegenerate_indep (Box Q) hFibreInterp.1
-  have hPairNondeg : Uniform2 (pair2 B' Z) := nondegenerate_pair_iff.2 ⟨hB', hFibreInterp, hi⟩
+  obtain ⟨B', hB', hi⟩ := AuxiliaryTheory.PrimeCoordinates.exists_nondegenerate_indep (Box Q) hZUniform.1
+  have hPairNondeg : Uniform2 (pair2 B' Z) := nondegenerate_pair_iff.2 ⟨hB', hZUniform, hi⟩
   have hV : Uniform2 fun o => liftAdd (B' o) (Z o) :=
     TransferCertificate.nondegenerate_comp_balanced (shiftAdd_isBalanced (Q := Q) (N := N)) _ hPairNondeg
   have hW : Uniform2 fun o => e.shearMatrix u (liftAdd (B' o) (Z o)) :=
@@ -75,11 +77,11 @@ theorem opposite_cell_path_approx (hS : BandApproximantExists) (c₁ : ℕ) :
     rw [entropy_eq_log_card_of_uniform hB', Fintype.card_pi]
     simp only [ZMod.card]
     rw [Nat.cast_prod, Real.log_prod (fun α _ => by exact_mod_cast (NeZero.ne (Q α)))]
-    calc ∑ α, Real.log (Q α : ℝ) ≤ ∑ _α : σ, sc.T / 100 := Finset.sum_le_sum fun α _ => hH2.hLogQLe6 α
+    calc ∑ α, Real.log (Q α : ℝ) ≤ ∑ _α : σ, sc.T / 100 := Finset.sum_le_sum fun α _ => hLevelInductionData.hLogQLe6 α
       _ = Fintype.card σ * (sc.T / 100) := by simp
       _ ≤ sc.T ^ 2 := by nlinarith
   rw [opposite_cell_Y_eq_proj_sum e _ u B' Z hPairNondeg]
-  exact StabilizerProjectionApproximation.stabilizer_proj_box_sum_path_approx w _ B' Z hB'.1 hFibreInterp.1 hT (one_le_pow₀ hOneLeT) hPG hK hH he
+  exact StabilizerProjectionApproximation.stabilizer_proj_box_sum_path_approx w _ B' Z hB'.1 hZUniform.1 hT (one_le_pow₀ hOneLeT) hPG hK hH he
     (fun α => (J α).toRationalApproximantFamily.mean _ (hX α)) (fun α => (J α).toRationalApproximantFamily.approx _ (hX α))
 
 end ZetaTheory.IsAdmissibleZeta.ShearedCellApprox

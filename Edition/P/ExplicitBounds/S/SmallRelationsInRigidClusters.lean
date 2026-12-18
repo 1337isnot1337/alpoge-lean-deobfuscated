@@ -85,28 +85,28 @@ theorem cluster_relative_error_le_one {c₁ A ρ u J a : ℝ} (hc : 1 ≤ c₁) 
   have hw : Real.exp (-(2 * u)) * (Real.exp u * Real.exp u) = 1 := by
     rw [← Real.exp_add, ← Real.exp_add, show -(2 * u) + (u + u) = 0 by ring, Real.exp_zero]
   have hw0 := (Real.exp_pos (-(2 * u))).le
-  have hExpNonneg2 := (Real.exp_pos u).le
+  have hExpNonneg := (Real.exp_pos u).le
   have hCMulANonneg : 0 ≤ c₁ * A := mul_nonneg (by linarith) (by linarith)
   nlinarith [mul_nonneg (sub_nonneg.2 hρ) (mul_nonneg hCMulANonneg hw0),
-    mul_nonneg (sub_nonneg.2 hB) (mul_nonneg hExpNonneg2 hw0), mul_nonneg (mul_nonneg hCMulANonneg hExpNonneg2) hw0]
+    mul_nonneg (sub_nonneg.2 hB) (mul_nonneg hExpNonneg hw0), mul_nonneg (mul_nonneg hCMulANonneg hExpNonneg) hw0]
 
 theorem cluster_radius_le_exp_half {c₁ A ρ u J a : ℝ} (ha : 1 ≤ a) (hc : 1 ≤ c₁) (hA : 1 ≤ A)
     (hρ : ρ ≤ 2 * Real.exp u)
-    (hB : 9 * c₁ * A ≤ Real.exp u) (hJEq4 : J = 8 * a ^ 2 * u) (hu : 0 < u) : 4 * (A * ρ) ≤
+    (hB : 9 * c₁ * A ≤ Real.exp u) (hJEq : J = 8 * a ^ 2 * u) (hu : 0 < u) : 4 * (A * ρ) ≤
         Real.exp (J / 2) := by
-  have hExpNonneg2 := (Real.exp_pos u).le
+  have hExpNonneg := (Real.exp_pos u).le
   have hNineALeExp : 9 * A ≤ Real.exp u := le_trans (by nlinarith) hB
   have hsq : Real.exp u * Real.exp u ≤ Real.exp (J / 2) := by
-    rw [← Real.exp_add, Real.exp_le_exp, hJEq4]
+    rw [← Real.exp_add, Real.exp_le_exp, hJEq]
     nlinarith [mul_nonneg (sub_nonneg.2 ha) hu.le,
         mul_nonneg (mul_nonneg (sub_nonneg.2 ha) hu.le) (by linarith : (0 : ℝ) ≤ a)]
   nlinarith [mul_nonneg (sub_nonneg.2 hρ) (by linarith : (0 : ℝ) ≤ A),
-      mul_nonneg (sub_nonneg.2 hNineALeExp) hExpNonneg2,
-    mul_nonneg hExpNonneg2 hExpNonneg2]
+      mul_nonneg (sub_nonneg.2 hNineALeExp) hExpNonneg,
+    mul_nonneg hExpNonneg hExpNonneg]
 
 theorem cluster_color_factor_lt_radius_pow {a f : ℕ} {c₁ A ρ M J u : ℝ} (ha : 1 ≤ a) (hf : f ≤ a) (hc : 1 ≤ c₁)
     (hA : 1 ≤ A)
-    (hMNonneg6 : 0 ≤ M) (hM : M ≤ Real.exp J) (hJEq4 : J = 8 * (a : ℝ) ^ 2 * u) (hu : 0 < u)
+    (hMNonneg : 0 ≤ M) (hM : M ≤ Real.exp J) (hJEq : J = 8 * (a : ℝ) ^ 2 * u) (hu : 0 < u)
     (hρ : Real.exp u ≤ ρ)
     (hB : 9 * c₁ * A ≤ Real.exp u) :
     (8 * c₁ * (A * ρ) + 1) ^ f * (4 * (A * ρ) + 1) * M * Real.exp (2 * J) < ρ ^ (40 * a ^ 2) := by
@@ -122,7 +122,7 @@ theorem cluster_color_factor_lt_radius_pow {a f : ℕ} {c₁ A ρ M J u : ℝ} (
   have hExpProductLt : Real.exp u ^ (a + 1) * Real.exp (3 * J) < Real.exp u ^ (38 * a ^ 2) := by
     rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add, Real.exp_lt_exp]
     push_cast
-    rw [hJEq4]
+    rw [hJEq]
     nlinarith [mul_nonneg (sub_nonneg.2 ha') hu.le,
       mul_nonneg (mul_nonneg (sub_nonneg.2 ha') hu.le) (by linarith : (0 : ℝ) ≤ a)]
   have hArithmeticBound : (a + 1) + 38 * a ^ 2 ≤ 40 * a ^ 2 := by nlinarith
@@ -130,7 +130,7 @@ theorem cluster_color_factor_lt_radius_pow {a f : ℕ} {c₁ A ρ M J u : ℝ} (
   have h0 : 0 ≤ (9 * c₁ * A * ρ) ^ a := pow_nonneg (by linarith) _
   calc (8 * c₁ * (A * ρ) + 1) ^ f * (4 * (A * ρ) + 1) * M * Real.exp (2 * J)
       ≤ (9 * c₁ * A * ρ) ^ a * (9 * c₁ * A * ρ) * Real.exp J * Real.exp (2 * J) :=
-        mul_le_mul_of_nonneg_right (mul_le_mul (mul_le_mul hPowBound h2 (by linarith) h0) hM hMNonneg6
+        mul_le_mul_of_nonneg_right (mul_le_mul (mul_le_mul hPowBound h2 (by linarith) h0) hM hMNonneg
           (mul_nonneg h0 (by linarith))) (Real.exp_pos _).le
     _ = (9 * c₁ * A) ^ (a + 1) * ρ ^ (a + 1) * Real.exp (3 * J) := by
         rw [show (3 : ℝ) * J = J + 2 * J by ring, Real.exp_add]; ring
@@ -205,12 +205,12 @@ theorem cluster_relation_reduction : ClusterRelationReduction := by
   have ha0 : (a : ℝ) ≠ 0 := (by linarith : (0 : ℝ) < a).ne'
   obtain ⟨u, hu⟩ : ∃ u : ℝ, u = J / (8 * (a : ℝ) ^ 2) := ⟨_, rfl⟩
   have hu0 : 0 < u := by rw [hu]; exact div_pos hJPos (by positivity)
-  have hJEq4 : J = 8 * (a : ℝ) ^ 2 * u := by rw [hu]; field_simp
+  have hJEq : J = 8 * (a : ℝ) ^ 2 * u := by rw [hu]; field_simp
   have hBaseLeExp : 9 * ((c : ℝ) + 1) * (81 * (a : ℝ) ^ 3 + 1) ≤ Real.exp u := by
     refine (pow_le_pow_iff_left₀ (by linarith) (Real.exp_pos u).le hn).mp ?_
     rw [← Real.exp_nat_mul]
     push_cast
-    rw [← hJEq4]
+    rw [← hJEq]
     linarith [Real.add_one_le_exp J]
   have hDivEqTwoU : J / (4 * (a : ℝ) ^ 2) = 2 * u := by rw [hu]; field_simp; ring
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ℕ, ρ = ⌈Real.exp u⌉₊ := ⟨_, rfl⟩
@@ -256,9 +256,9 @@ theorem cluster_relation_reduction : ClusterRelationReduction := by
     ⟨fun j => (some j, i), fun j j' h => Option.some_injective _ (congrArg Prod.fst h)⟩ J
         hCone hCardSum
     (by omega) hM hbdd hLogHeightE hJ'
-    (by push_cast; exact ClusterRelationReduction.cluster_radius_le_exp_half ha' hc1 hA1 hRhoLeTwoExp hBaseLeExp hJEq4 hu0)
+    (by push_cast; exact ClusterRelationReduction.cluster_radius_le_exp_half ha' hc1 hA1 hRhoLeTwoExp hBaseLeExp hJEq hu0)
     (by push_cast; exact ClusterRelationReduction.cluster_color_factor_lt_radius_pow ha (by omega) hc1 hA1
-          (Nat.cast_nonneg M) hLeJ hJEq4 hu0 hRhoLower2 hBaseLeExp)
+          (Nat.cast_nonneg M) hLeJ hJEq hu0 hRhoLower2 hBaseLeExp)
   rcases hMemAux with h | h
   · rw [show 3 * (81 * a ^ 3) + 2 = 243 * a ^ 3 + 2 by ring] at h
     exact h

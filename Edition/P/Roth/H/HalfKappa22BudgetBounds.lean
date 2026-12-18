@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.Roth2.Subspace2
 
 theorem weight_le_half_pow_eight_and_double_le (S a b c e g : ℕ) (hS : 10 ≤ S) (ha : a ≤ S) (hbc : b + c ≤ S)
-    (hSumLe19 : e + g + c + 2 ≤ S) :
+    (hSumLe : e + g + c + 2 ≤ S) :
     a * (b + c) + 4 * (e + g + c + 2) ≤ S ^ 8 / 2 ∧ 2 * (S ^ 8 / 2) ≤ S ^ 8 := by
   refine ⟨?_, Nat.mul_div_le (S ^ 8) 2⟩
   rw [Nat.le_div_iff_mul_le two_pos]

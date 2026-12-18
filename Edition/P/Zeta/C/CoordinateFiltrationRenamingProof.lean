@@ -1,7 +1,8 @@
 /- Reading edition
 Shows the unit hyperplane at level l meets the next lower filtration in the lower
-filtration at l and contains later basis vectors, then proves the coordinate filtration
-renaming statement.
+filtration at l and contains later basis vectors. Then proves the coordinate hyperplane
+value and support statement. The extended representation splits as the coefficient term
+plus the scaled index element, with the stated support.
 -/
 
 module
@@ -63,8 +64,8 @@ theorem coordinate_hyperplane_value_and_support : CoordinateHyperplaneValueAndSu
   set B := coneSum (Finset.range l) fun k => S.co (indicatorWeight U) lam (m + 1) (coordForm ι (basisVector k : LevelVector p m))
   have hCoeffMem := co_mem S ok.pf (nondegenerate_basis (ι := ι) (m := m) l) lam
   have hDependsSingle : DependsOn E ({pairIndex p m ι l} : Finset CoordSlot) := basis_form_dependsOn_of_mem (Finset.mem_singleton_self _)
-  have hCoeffFamilySpec := box_sum_polar_fixed_initial (fun k => co_mem S ok.pf (nondegenerate_basis (ι := ι) (m := m) k) lam) l
-  have hLowSpec := block_element_fixed_initial (ι := ι) S ok.pf (le_refl (low p m l))
+  have hCoeffFamilyFixed := box_sum_polar_fixed_initial (fun k => co_mem S ok.pf (nondegenerate_basis (ι := ι) (m := m) k) lam) l
+  have hLowFixed := block_element_fixed_initial (ι := ι) S ok.pf (le_refl (low p m l))
   have union : initialCoordSet (p ^ (m + 1)) ι (l + 1) = {pairIndex p m ι l} ∪ I₀ := by
     rw [initial_coord_set_succ, Finset.union_comm]
     simp [pairIndexImage]
@@ -72,12 +73,12 @@ theorem coordinate_hyperplane_value_and_support : CoordinateHyperplaneValueAndSu
   have hSingletonDisjoint : Disjoint ({pairIndex p m ι l} : Finset CoordSlot) I₀ := by
     simpa [pairIndexImage] using (initial_disjoint_next_pair (ι := ι) (p ^ (m + 1)) l).symm
   have hInitialSubset : I₀ ⊆ initialCoordSet (p ^ (m + 1)) ι (l + 1) := union ▸ Finset.subset_union_right
-  have hFirstSupported := (hLowSpec.supported_on_of_depends_on (restrict_dependsOn _)).mono hInitialSubset
-  have hSecondSupported := (hCoeffFamilySpec.2.supported_on_of_depends_on (restrict_dependsOn _)).mono hInitialSubset
+  have hLowSupported := (hLowFixed.supported_on_of_depends_on (restrict_dependsOn _)).mono hInitialSubset
+  have hCoeffSupported := (hCoeffFamilyFixed.2.supported_on_of_depends_on (restrict_dependsOn _)).mono hInitialSubset
   have hInitialSupported := (fixed_initial_of_fixed_basis (Nat.lt_succ_self l) hCoeffMem.2).supported_on_of_depends_on (restrict_dependsOn _)
   have hPartitionSupported := (partitionElement_fixedByStabilizer (W := W) ⟨_, restrict_dependsOn I₀⟩).supported_on_of_depends_on (restrict_dependsOn I₀) |>.mono hInitialSubset
   have swap := (indep_product_formulas (indep_basis_initial (ι := ι) (m := m) l) zero_inFixedPolar hCoeffMem.1 (by rw [zero_box]; exact hCoeffMem.1)
-    ((stabilizer_fixed_closed_subcone _).1.zero) hCoeffMem.2 hLowSpec hCoeffFamilySpec.2).2.2
+    ((stabilizer_fixed_closed_subcone _).1.zero) hCoeffMem.2 hLowFixed hCoeffFamilyFixed.2).2.2
   rw [zero_box, zero_box] at swap
   have range : (Finset.range (l + 1)).erase l = Finset.range l := by
     rw [Finset.range_add_one, Finset.erase_insert Finset.notMem_range_self]
@@ -85,7 +86,7 @@ theorem coordinate_hyperplane_value_and_support : CoordinateHyperplaneValueAndSu
       S.co (indicatorWeight U) lam (m + 1) E ⊞₂ lam • indexElement W {pairIndex p m ι l} := by
     rw [S.extendedRep_eq ok (d := l + 1) fun k hk => basis_vector_mem_hyp_one_of_lt2 hk, hyp_one_inf_low_succ, Scheme2.tailPart,
       S.sum_co_split_erase ok (Nat.lt_succ_self l), range,
-      box_assoc_smul_index_element hFirstSupported ((supported_on_closed_subcone _).1.box _ hInitialSupported _ hSecondSupported), swap, low_box_complement_eq_partition S ok.pf ok.le l,
+      box_assoc_smul_index_element hLowSupported ((supported_on_closed_subcone _).1.box _ hInitialSupported _ hCoeffSupported), swap, low_box_complement_eq_partition S ok.pf ok.le l,
       ← box_assoc_smul_index_element hInitialSupported ((supported_on_closed_subcone _).1.smul lam _ hPartitionSupported), ← smul_box, indexElement_eq_box_union hSingletonDisjoint, ← union]
   refine ⟨eq, ?_⟩
   rw [eq]

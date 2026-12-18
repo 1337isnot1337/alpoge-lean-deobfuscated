@@ -1,7 +1,5 @@
 /- Reading edition
-Defines uniform bounds and their computable variants for Diophantine approximation, unit
-and norm equations, integer zero sums, exponential polynomials and number field
-discriminants.
+Defines uniform bounds and their computable variants for Diophantine approximation, unit and norm equations, integer zero sums, exponential polynomials and number field discriminants. Warning: UniformCountingBoundExistence, UniformCountingBounds and ComputableUniformCountingBounds do not bound a count. They concern a uniform constant A for IntegerLinearFormLowerBound, with computability of A in the third definition.
 -/
 
 module

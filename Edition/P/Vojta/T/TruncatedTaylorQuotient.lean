@@ -1,7 +1,9 @@
 /- Reading edition
 Builds the quotient of Witt coordinate polynomials by high weight monomials with truncated
 evaluation maps, proves compatibility with coefficients and truncation, and combines
-geometric lifting with clearing to obtain the Taylor quotient statement.
+geometric lifting with clearing to obtain the Taylor quotient statement. The name
+`evalFrameMonomial` states a Witt vector value built from a family and
+units, not a structure.
 -/
 
 module

@@ -1,7 +1,11 @@
 /- Reading edition
-Defines an extra-variable substitution homomorphism with weight functions and statements
-asserting lifts exist, substituted polynomials lie in relation submodules, and satisfy
-explicit weighted degree bounds.
+Defines only; proves no theorem. Defines substitutionHom, sending the none coordinate
+slot to coefficients of wittFactorRelations p n R F (Sum.inl 0) and each some i slot to
+the baseCoordIndex R i variable, plus the weight functions degreeWeights, auxOnlyWeight,
+and fiberWeights. Then defines three unproved conditional Prop statements:
+LiftExistsStatement, SubstitutionMemRelation (the image lies in the product
+relationSpace * weightAtMost), and SubstitutionWeightBound (three weight submodule
+memberships), each under the stated homogeneity and weight hypotheses.
 -/
 
 module

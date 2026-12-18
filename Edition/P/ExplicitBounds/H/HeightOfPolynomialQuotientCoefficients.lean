@@ -1,7 +1,8 @@
 /- Reading edition
-Bounds house sizes of coefficients of polynomial products and powers, then uses them to
-bound the logarithmic height of each coefficient of P divided by Dᵏ when that division is
-exact.
+Bounds house sizes of coefficients of polynomial products and powers. It then bounds the
+logarithmic height of each coefficient of the image of P divided by the kth power of the
+image of D in K[X], when that division is exact and the coefficients of P and D share a log-
+house bound.
 -/
 
 import P.ExplicitBounds.F.FunctionFieldModelReductionStatements
@@ -88,7 +89,7 @@ private lemma house_sub_le2 (x y : K) : house (x - y) ≤ house x + house y := b
 
 private lemma scaled_top_coeff_integral_and_bound (Q E : K[X]) {H M : ℝ} (hH : 0 ≤ H) (hM : 1 ≤ M)
     (hPi : ∀ j, IsIntegral ℤ ((Q * E).coeff j)) (hIntegralCoeff : ∀ j, IsIntegral ℤ (E.coeff j))
-    (hProdHouseLe : ∀ j, house ((Q * E).coeff j) ≤ H) (hHouseLe5 : ∀ j, house (E.coeff j) ≤ M) (r : ℕ)
+    (hProdHouseLe : ∀ j, house ((Q * E).coeff j) ≤ H) (hECoeffHouseLeM : ∀ j, house (E.coeff j) ≤ M) (r : ℕ)
     (hr : r ≤ Q.natDegree) :
     IsIntegral ℤ (E.leadingCoeff ^ (r + 1) * Q.coeff (Q.natDegree - r)) ∧
       house (E.leadingCoeff ^ (r + 1) * Q.coeff (Q.natDegree - r)) ≤
@@ -100,7 +101,7 @@ private lemma scaled_top_coeff_integral_and_bound (Q E : K[X]) {H M : ℝ} (hH :
   set c := E.leadingCoeff with hc
   have hc' : c = E.coeff e := rfl
   have hMNonneg : 0 ≤ M := zero_le_one.trans hM
-  have hcM : house c ≤ M := hc' ▸ hHouseLe5 e
+  have hcM : house c ≤ M := hc' ▸ hECoeffHouseLeM e
   have key : c ^ (r + 1) * Q.coeff (n - r) = c ^ r * (Q * E).coeff (n - r + e) -
       ∑ b ∈ Finset.range e, c ^ r * Q.coeff (n - r + e - b) * E.coeff b := by
     rw [coeff_mul_eq_sum_range, Finset.sum_congr rfl fun b hb => by
@@ -120,7 +121,7 @@ private lemma scaled_top_coeff_integral_and_bound (Q E : K[X]) {H M : ℝ} (hH :
       rw [hz, mul_zero, zero_mul, h0]
       exact ⟨isIntegral_zero, hTNonneg⟩
     · rw [not_lt] at hs
-      obtain ⟨hu, hUpper27⟩ := ih (r - (e - b)) (by omega) (by omega)
+      obtain ⟨hu, hUpperBound⟩ := ih (r - (e - b)) (by omega) (by omega)
       have hidx : n - r + e - b = n - (r - (e - b)) := by omega
       have hsplit : c ^ r * Q.coeff (n - r + e - b) * E.coeff b =
           c ^ (e - b - 1) * (c ^ (r - (e - b) + 1) * Q.coeff (n - (r - (e - b)))) * E.coeff b := by
@@ -134,8 +135,8 @@ private lemma scaled_top_coeff_integral_and_bound (Q E : K[X]) {H M : ℝ} (hH :
       calc house (c ^ (e - b - 1) * (c ^ (r - (e - b) + 1) * Q.coeff (n - (r - (e - b)))) *
             E.coeff b)
           ≤ M ^ (e - b - 1) * (H * ((e + 1) * M) ^ (r - (e - b))) * M := by
-            refine (house_mul_le _ _).trans (mul_le_mul ?_ (hHouseLe5 b) (house_nonneg _) (by positivity))
-            refine (house_mul_le _ _).trans (mul_le_mul ?_ hUpper27 (house_nonneg _) (by positivity))
+            refine (house_mul_le _ _).trans (mul_le_mul ?_ (hECoeffHouseLeM b) (house_nonneg _) (by positivity))
+            refine (house_mul_le _ _).trans (mul_le_mul ?_ hUpperBound (house_nonneg _) (by positivity))
             exact (house_pow _ _).le.trans (pow_le_pow_left₀ (house_nonneg _) hcM _)
         _ = H * M ^ r * (e + 1) ^ (r - (e - b)) := by
             have : M ^ (e - b - 1) * M ^ (r - (e - b)) * M = M ^ r := by
@@ -203,7 +204,7 @@ theorem ht_coeff_div_pow_le {P D : (𝓞 K)[X]} (k : ℕ) {ℓ : ℝ} (hD : D �
     rw [hz, StatementData.ht, Height.logHeight₁_zero, zero_div]
     positivity
   rw [not_or, not_lt] at hj
-  obtain ⟨hjBound, hj⟩ := hj
+  obtain ⟨hQNeZero, hj⟩ := hj
   have hHouseBound : ∀ x : 𝓞 K, Real.log (max 1 (house (x : K))) ≤ ℓ →
       house (algebraMap (𝓞 K) K x) ≤ Real.exp ℓ :=
     fun x hx => (le_max_right _ _).trans ((Real.log_le_iff_le_exp (by positivity)).mp hx)
@@ -211,7 +212,7 @@ theorem ht_coeff_div_pow_le {P D : (𝓞 K)[X]} (k : ℕ) {ℓ : ℝ} (hD : D �
   have hCoeffHouse : ∀ i, house (mappedD.coeff i) ≤ Real.exp ℓ := fun i => by
     rw [coeff_map]; exact hHouseBound _ (hD' i)
   set M := ((D.natDegree + 1) * Real.exp ℓ) ^ k with hMDef
-  have hHouseLe5 : ∀ i, house (E.coeff i) ≤ M := fun i => by
+  have hECoeffHouseLeM : ∀ i, house (E.coeff i) ≤ M := fun i => by
     have := house_coeff_pow_le mappedD hCoeffHouse k i
     rwa [hAuxiliary2, natDegree_map_eq_of_injective hinj] at this
   have hOneLeExp : 1 ≤ Real.exp ℓ := Real.one_le_exp hℓ
@@ -223,15 +224,15 @@ theorem ht_coeff_div_pow_le {P D : (𝓞 K)[X]} (k : ℕ) {ℓ : ℝ} (hD : D �
   set n := Q.natDegree with hn
   set e := E.natDegree with he
   have hDegSum : n + e = P.natDegree := by
-    rw [hn, he, ← natDegree_mul hjBound hENeZero, hQMulE, hPBound4, natDegree_map_eq_of_injective hinj]
+    rw [hn, he, ← natDegree_mul hQNeZero hENeZero, hQMulE, hPBound4, natDegree_map_eq_of_injective hinj]
   set r := n - j with hr
-  obtain ⟨hu, hUpper27⟩ := scaled_top_coeff_integral_and_bound Q E (Real.exp_pos ℓ).le hM hPi hIntegralCoeff
-    (by rw [hQMulE]; exact hProdHouseLe) hHouseLe5 r (by omega)
+  obtain ⟨hu, hUpperBound⟩ := scaled_top_coeff_integral_and_bound Q E (Real.exp_pos ℓ).le hM hPi hIntegralCoeff
+    (by rw [hQMulE]; exact hProdHouseLe) hECoeffHouseLeM r (by omega)
   have hnr : n - r = j := by omega
-  rw [← hn, hnr] at hu hUpper27
+  rw [← hn, hnr] at hu hUpperBound
   set c := E.leadingCoeff with hc
   have hc0 : c ≠ 0 := leadingCoeff_ne_zero.mpr hENeZero
-  have hcM : house c ≤ M := hHouseLe5 e
+  have hcM : house c ≤ M := hECoeffHouseLeM e
   have hsplit : Q.coeff j = (c ^ (r + 1))⁻¹ * (c ^ (r + 1) * Q.coeff j) := by
     rw [inv_mul_cancel_left₀ (pow_ne_zero _ hc0)]
   have hHtCoeff : StatementData.ht (Q.coeff j) ≤
@@ -247,7 +248,7 @@ theorem ht_coeff_div_pow_le {P D : (𝓞 K)[X]} (k : ℕ) {ℓ : ℝ} (hD : D �
   have hc1 : StatementData.ht c ≤ Real.log M :=
     (ht_le_log_house_of_integral (hIntegralCoeff e)).trans (Real.log_le_log (by positivity) (max_le hM hcM))
   have hu1 : StatementData.ht (c ^ (r + 1) * Q.coeff j) ≤ Real.log (Real.exp ℓ * ((e + 1) * M) ^ r) := by
-    refine (ht_le_log_house_of_integral hu).trans (Real.log_le_log (by positivity) (max_le ?_ hUpper27))
+    refine (ht_le_log_house_of_integral hu).trans (Real.log_le_log (by positivity) (max_le ?_ hUpperBound))
     exact one_le_mul_of_one_le_of_one_le hOneLeExp (one_le_pow₀ (one_le_mul_of_one_le_of_one_le
       (by linarith [(Nat.cast_nonneg e : (0 : ℝ) ≤ e)]) hM))
   have hLogM : Real.log M = k * (Real.log (D.natDegree + 1) + ℓ) := by

@@ -1,7 +1,12 @@
 /- Reading edition
-Defines complementary site profiles and depth functions excluding a chosen orbit
-representative and decomposes the weight profile of a separated family into single-site
-and complementary parts with size and depth bounds.
+Defines complementary site profiles and depth functions excluding a chosen
+Frobenius representative. It decomposes the fixed site weight profile into
+single-site and complementary parts, with size parameters for both parts and the
+whole, level set bounds, disjoint depth supports, a total depth size bound by
+`E.Z ^ 3`, and class mass bounds. Warning: `index7` is an index bound, not seven.
+`supportedSet` is a real scale bound, not a set. `total_layout_size_le` is a total
+depth sum, not an inequality. `weight3` and `ZeroDensityData2` carry archive
+suffixes.
 -/
 
 module
@@ -34,7 +39,7 @@ def complSiteDepth (E : ZeroDensityData2 L) (F : ℕ) (V : (L ≃ₐ[ℚ] L) × 
   fun τ j => if j < E.index7 ∧ E.frobeniusNormalize (τ, j) = (τ, j) ∧ (τ, j) ≠ V then F else 0
 
 theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintype ι] [DecidableEq ι] {f : ι → DepthProfile L} {n m F : ℕ} {Λ : ℝ}
-    {q : ℕ} [NeZero q] {a : ι} {τ : L ≃ₐ[ℚ] L} {i : ℕ} (hI : E.IsSeparatedFamily f n m F Λ) (hNonzero23 : f a τ i ≠ 0)
+    {q : ℕ} [NeZero q] {a : ι} {τ : L ≃ₐ[ℚ] L} {i : ℕ} (hI : E.IsSeparatedFamily f n m F Λ) (hNonzero : f a τ i ≠ 0)
     (hq : IsAdmissibleExtension E.w E.sc m q) :
     E.weight3 (E.fixedSiteProfile (E.chainProfile (sumDepths f)) F) =
         E.weight3 (E.singleSiteProfile (E.chainProfile (sumDepths f) (E.frobeniusNormalize (τ, i))) F (E.frobeniusNormalize (τ, i))) +
@@ -57,7 +62,7 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
   classical
   set V := E.frobeniusNormalize (τ, i) with hVDef
   set σ := E.chainProfile (sumDepths f) with hSigmaDef
-  have hiLt : i < E.index7 := by have := hI.hSupportIndexBound a τ i hNonzero23; omega
+  have hiLt : i < E.index7 := by have := hI.hSupportIndexBound a τ i hNonzero; omega
   have hmem : (τ, i) ∈ (Finset.univ ×ˢ Finset.range E.index7 : Finset ((L ≃ₐ[ℚ] L) × ℕ)) :=
     Finset.mem_product.2 ⟨Finset.mem_univ _, Finset.mem_range.2 hiLt⟩
   have hFixedMem : ∀ {τ' : L ≃ₐ[ℚ] L} {j : ℕ}, j < E.index7 → E.frobeniusNormalize (τ', j) = (τ', j) → (τ', j) ∈ E.siteImage := by
@@ -68,7 +73,7 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
   have hV2 : V.2 < E.index7 := FieldIndex.representative_snd_lt E (x := (τ, i)) hiLt
   have hSigmaLeA : ∀ W ∈ E.siteImage, ∀ k, σ W k ≤ E.A := fun W hW k => (E.family_fiber_profile_le hI hW k).trans hI.hFLambdaDivPLeA
   have hanti : ∀ W ∈ E.siteImage, Antitone (σ W) := fun W hW => (E.fiber_profile_antitone_nonneg (sumDepths f) hW).1
-  have hFLeM2 : F ≤ m := hI.hFLeM
+  have hFLeMBound : F ≤ m := hI.hFLeM
   have hm1 : 1 ≤ m := hI.one_le_n.trans hI.n_le_m
   have hBoundLeOne : ∀ τ' j k, E.fixedSiteProfile σ F τ' j k ≤ 1 := by
     intro τ' j k
@@ -94,7 +99,7 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
     rw [if_neg]
     rintro ⟨-, -, h⟩
     omega
-  have hSeqZeroFromM : ∀ τ' j k, m ≤ k → E.fixedSiteProfile σ F τ' j k = 0 := fun τ' j k hk => hSeqZeroFromF τ' j k (hFLeM2.trans hk)
+  have hSeqZeroFromM : ∀ τ' j k, m ≤ k → E.fixedSiteProfile σ F τ' j k = 0 := fun τ' j k hk => hSeqZeroFromF τ' j k (hFLeMBound.trans hk)
   have hT : ∀ τ' j k, E.singleSiteProfile (σ V) F V τ' j k = if (τ', j) = V then E.fixedSiteProfile σ F τ' j k else 0 := by
     intro τ' j k
     by_cases h : (τ', j) = V
@@ -176,11 +181,11 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
         exact hc ⟨h1, h2⟩
   have hAtVLeM : ∀ τ' j, singleDepth V.1 V.2 F τ' j ≤ m := by
     intro τ' j; unfold singleDepth; split_ifs
-    · exact hFLeM2
+    · exact hFLeMBound
     · exact Nat.zero_le _
   have hdR : ∀ τ' j, complSiteDepth E F V τ' j ≤ m := by
     intro τ' j; unfold complSiteDepth; split_ifs
-    · exact hFLeM2
+    · exact hFLeMBound
     · exact Nat.zero_le _
   have hap : E.disjointSupports (singleDepth V.1 V.2 F) (complSiteDepth E F V) := by
     intro x y _ _ hfx hgy
@@ -214,7 +219,7 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
     intro τ' j; unfold complSiteDepth; split_ifs
     · exact le_rfl
     · exact Nat.zero_le _
-  have hLayoutSumLeZCube : ((E.total_layout_size_le (singleDepth V.1 V.2 F) + E.total_layout_size_le (complSiteDepth E F V) : ℕ) : ℝ) ≤ E.Z ^ 3 := by
+  have hTotalSizeLeZCube : ((E.total_layout_size_le (singleDepth V.1 V.2 F) + E.total_layout_size_le (complSiteDepth E F V) : ℕ) : ℝ) ≤ E.Z ^ 3 := by
     have h1 := hTotalSizeBound _ hgV
     have h2 := hTotalSizeBound _ hRestLeF
     have hHundredLeZ : (100 : ℝ) ≤ E.Z := E.hundred_le
@@ -226,13 +231,13 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
       have a2 : (Fintype.card E.w.D : ℝ) ^ 10 ≤ E.w.supportedSet ^ 10 := pow_le_pow_left₀ (by linarith) hdc 10
       linarith
     have hTwoCardDLeZ : 2 * (Fintype.card E.w.D : ℝ) ≤ E.Z := by nlinarith
-    have hCountLeZ : (E.index7 : ℝ) ≤ E.Z := by
+    have hIndexLeZ : (E.index7 : ℝ) ≤ E.Z := by
       have hK : E.index7 ≤ E.g.K := by
         rw [E.primeField]
         have := E.hFiberCondition
         nlinarith
       exact (Nat.cast_le.2 hK).trans E.hKLe12
-    have hFLeZ : (F : ℝ) ≤ E.Z := (Nat.cast_le.2 hFLeM2).trans hI.m_le_Z
+    have hFLeZ : (F : ℝ) ≤ E.Z := (Nat.cast_le.2 hFLeMBound).trans hI.m_le_Z
     have hsum : ((E.total_layout_size_le (singleDepth V.1 V.2 F) + E.total_layout_size_le (complSiteDepth E F V) : ℕ) : ℝ) ≤
         2 * ((Fintype.card E.w.D : ℝ) * E.index7 * F) := by
       have := Nat.add_le_add h1 h2
@@ -245,7 +250,7 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
     calc ((E.total_layout_size_le (singleDepth V.1 V.2 F) + E.total_layout_size_le (complSiteDepth E F V) : ℕ) : ℝ)
         ≤ 2 * ((Fintype.card E.w.D : ℝ) * E.index7 * F) := hsum
       _ = (2 * (Fintype.card E.w.D : ℝ)) * E.index7 * F := by ring
-      _ ≤ E.Z * E.Z * E.Z := mul_le_mul (mul_le_mul hTwoCardDLeZ hCountLeZ hCountNonneg (by linarith)) hFLeZ hF0 (by positivity)
+      _ ≤ E.Z * E.Z * E.Z := mul_le_mul (mul_le_mul hTwoCardDLeZ hIndexLeZ hCountNonneg (by linarith)) hFLeZ hF0 (by positivity)
       _ = E.Z ^ 3 := by ring
   have hAtVBoundLeF : ∀ W, E.classMass (singleDepth V.1 V.2 F) W ≤ F := by
     intro W
@@ -286,7 +291,7 @@ theorem separated_family_site_split (E : ZeroDensityData2 L) {ι : Type} [Fintyp
           split_ifs
           · exact le_rfl
           · exact Nat.zero_le _
-  exact ⟨hsplit, hSizeParamsAtV, hSizeParamsRest, hSizeParamsFull, hSizeParamsLevel, hWeightAtVLe, hWeightRestLe, hAtVLeM, hdR, hap, hLayoutSumLeZCube, hAtVBoundLeF, hRestBoundLeF⟩
+  exact ⟨hsplit, hSizeParamsAtV, hSizeParamsRest, hSizeParamsFull, hSizeParamsLevel, hWeightAtVLe, hWeightRestLe, hAtVLeM, hdR, hap, hTotalSizeLeZCube, hAtVBoundLeF, hRestBoundLeF⟩
 
 end ZetaTheory.ZeroDensityData2.SiteSplitting
 

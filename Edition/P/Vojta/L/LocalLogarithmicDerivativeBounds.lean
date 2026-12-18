@@ -1,6 +1,14 @@
 /- Reading edition
-Reduces logarithmic derivative estimates to derivatives of valuation units and rules out
-excessive values by constructing strictly larger ones under a uniform bound.
+Proves the product, power, inverse, and integer-power identities for logarithmic derivatives
+in `log_deriv_mul2`, `log_deriv_pow2`, `log_deriv_inv2`, and `log_deriv_zpow`, and shows
+that nonzero rational casts have valuation `1` in `valuation_rat_cast_eq_one`. The theorem
+`log_deriv_le_max_unit_derivs` bounds a logarithmic derivative by the maximum of the
+derivative valuations of two valuation-one elements. Polynomial evaluation estimates in
+`aeval_mem_of_subalgebra_le` and `valuation_aeval_deriv_error_le_one` support
+`exists_unit_with_larger_deriv`, which constructs a valuation-one element with strictly
+larger derivative valuation. Iterating that construction, with `ofAdd_succ_le_of_lt`
+supplying the discrete value step, proves `local_log_derivative_bound` by contradicting a
+uniform derivative bound.
 -/
 
 module

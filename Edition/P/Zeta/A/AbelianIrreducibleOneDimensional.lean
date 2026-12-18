@@ -1,6 +1,7 @@
 /- Reading edition
-Shows irreducible representations acting by scalars are one-dimensional, so irreducible
-representations of finite commutative groups have characters given by a linear character.
+Shows each element of a commutative group acts as a scalar in an irreducible complex
+representation, so the representation is one-dimensional. For a finite group, the character
+is then given by a linear character.
 -/
 
 module
@@ -53,9 +54,9 @@ theorem finrank_eq_one_of_scalar {H W : Type*} [Group H] [AddCommGroup W] [Modul
   · have hmem : w ∈ ℂ ∙ w := Submodule.mem_span_singleton_self w
     rw [h, Submodule.mem_bot] at hmem
     exact absurd hmem hw
-  · have hFinrank10 := finrank_span_singleton (K := ℂ) hw
-    rw [h] at hFinrank10
-    simpa using hFinrank10
+  · have hEqOne := finrank_span_singleton (K := ℂ) hw
+    rw [h] at hEqOne
+    simpa using hEqOne
 
 end AbelianIrreducible
 
@@ -71,11 +72,11 @@ theorem character_eq_linear_of_commutative {H : Type} [Group H] [Fintype H] {W :
       rw [map_mul, Module.End.mul_apply, hEigen6 b, map_smul, hEigen6 a, smul_smul, mul_comm (c b)]
     rw [hEigen6] at h1
     exact smul_left_injective ℂ hw h1
-  have hFinrank10 : c 1 = 1 := by
+  have hEqOne : c 1 = 1 := by
     have h1 := hEigen6 1 w
     rw [map_one, Module.End.one_apply] at h1
     exact smul_left_injective ℂ hw (h1.symm.trans (one_smul ℂ w).symm)
-  let φ : H →* ℂ := { toFun := c, map_one' := hFinrank10, map_mul' := hmul }
+  let φ : H →* ℂ := { toFun := c, map_one' := hEqOne, map_mul' := hmul }
   refine ⟨φ.toHomUnits, fun h => ?_⟩
   rw [MonoidHom.coe_toHomUnits]
   have hτ : τ h = c h • LinearMap.id := LinearMap.ext fun v => by

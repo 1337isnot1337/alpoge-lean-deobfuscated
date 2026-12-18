@@ -1,7 +1,19 @@
 /- Reading edition
-Defines valuation-covering charts with invertible Jacobian determinants and formulates
-computable bounds, search conditions and reductions from height estimates to the
-Bombieri–Lang statement.
+Defines statements only. It proves no theorem. effectiveGrowth h is Vojta.jump2 of the sum of
+EffectiveHeights.weakAckermannJump and certificateSearchBound h. JacobianChart packages a chart
+with nonzero coordinates x, polynomials ρ vanishing at Sum.elim y x, a polynomial inv whose
+product with the Jacobian determinant of ρ evaluates to 1 at Sum.elim y x, and gen (Sum.elim y
+x) = ⊤. CoversValuations says every valuation subring containing gen y contains the
+x-coordinates of some chart. FiniteAtlasExistence, BoundedAtlas, SearchCertificateAtlasBound,
+and SearchInputEncodingBound state atlas existence and bound claims. ChartDifferentialExpansion
+states a regular affine chart conclusion and a differential expansion under HasTrdeg2.
+BigDivisorial2 and ImportedBombieriLangWith state the divisorial-form condition and the
+exceptional-or-height-bound conclusion. AtlasExistenceReduction, AtlasSearchReduction,
+CertificateBoundReduction, EncodingBoundReduction, BoundedAtlasReduction, ChartHeightReduction,
+and BombieriLangReduction are defined implications, not proved reductions.
+EffectiveAtlasAndHeightBounds packages Computable (effectiveGrowth h), BoundedAtlas
+(effectiveGrowth h), and ImportedBombieriLangWith (effectiveGrowth h) as one Prop. It does not
+prove computability or either bound.
 -/
 
 module

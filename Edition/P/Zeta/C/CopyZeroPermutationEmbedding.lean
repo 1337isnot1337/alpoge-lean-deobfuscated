@@ -1,7 +1,10 @@
 /- Reading edition
 Builds a group homomorphism that lets a permutation act only on the zeroth copy of each
 index, proves its composition and inverse laws, and identifies it with a suitable
-conjugation.
+conjugation. Names that state false mathematics and cannot be renamed in this module
+alone: `AvoidsZeroDirection` says a finset avoids the image of the zeroth-copy
+embedding, with no zero direction, and `copyIndex` also names the embedding
+homomorphism itself, not a copy index.
 -/
 
 module
@@ -178,11 +181,11 @@ theorem conj_eq_copyHom {I : Finset CoordSlot} {g : finiteRenamingGroup CoordSlo
   ·
     have hn : CoordSlot.copyIndex 0 (σ.symm n) = n := by rw [← hσ _ hI, Equiv.apply_symm_apply]
     have h0 : (Nat.unpair n.2).1 = 0 := by rw [← hn, unpair_copyIndex_zero]
-    have hIntervalRelation : (agreeOn I) (s.1⁻¹ ω) (CoordSlot.upper_companion 0 ω) := agree_on_iff.2 fun m hm => by
+    have hAgreeOnUpperCompanion : (agreeOn I) (s.1⁻¹ ω) (CoordSlot.upper_companion 0 ω) := agree_on_iff.2 fun m hm => by
       apply Fin.ext
       rw [hsi, hσ m hm]
       rfl
-    have hg' := agree_on_iff.1 (hg.2 _ _ hIntervalRelation) _ hI
+    have hg' := agree_on_iff.1 (hg.2 _ _ hAgreeOnUpperCompanion) _ hI
     rw [hg', copyZeroAct_of_eq g.1 ω h0]
     exact config_val_congr2 _ (CoordSlot.copyIndex_inj (hn.trans (copyIndex_zero_unpair h0).symm)).2
   ·

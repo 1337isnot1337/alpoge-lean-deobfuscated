@@ -1,6 +1,16 @@
 /- Reading edition
-Relates the rank of a Sylvester matrix to the degree of the polynomial gcd by identifying
-its kernel with bounded polynomial relations.
+Defines `sylvesterMatrix e D δ φ` from the columns `X ^ j * δ` for `j < e` and
+`X ^ j * φ` for `j < D`, using `polynomialOfCoeffs` to turn coefficient vectors
+into polynomials. `sylvesterMatrix_map` shows the matrix commutes with ring
+maps, and `sylvesterMatrix_mulVec_apply` with `sum_smul_sylvesterColumn`
+identifies the kernel with relations `u * δ + v * φ = 0` where `u` has degree
+below `e` and `v` has degree below `D`. Over a field, if `δ ≠ 0`,
+`δ.natDegree ≤ D`, and `φ.natDegree ≤ e`, then
+`natDegree_common_divisor_add_rank_le` bounds any common divisor `h` by
+`h.natDegree + (sylvesterMatrix e D δ φ).rank ≤ e + D`. If moreover
+`δ.natDegree = D`, then `le_natDegree_gcd_add_sylvester_rank` gives the reverse
+bound `e + D ≤ (gcd φ δ).natDegree + (sylvesterMatrix e D δ φ).rank`, so the
+gcd degree plus the rank equals `e + D` in that case.
 -/
 
 import Mathlib
@@ -97,13 +107,13 @@ end
 section
 variable {K : Type} [Field K]
 
-theorem natDegree_common_divisor_add_rank_le {e D : ℕ} {δ φ h : K[X]} (hδ : δ.natDegree ≤ D) (hDeltaNeZero8 : δ ≠ 0)
+theorem natDegree_common_divisor_add_rank_le {e D : ℕ} {δ φ h : K[X]} (hδ : δ.natDegree ≤ D) (hDeltaNeZero : δ ≠ 0)
     (hφ : φ.natDegree ≤ e) (h1 : h ∣ δ) (h2 : h ∣ φ) :
     h.natDegree + (sylvesterMatrix e D δ φ).rank ≤ e + D := by
   obtain ⟨δ', rfl⟩ := h1
   obtain ⟨φ', rfl⟩ := h2
-  have hHNeZero : h ≠ 0 := left_ne_zero_of_mul hDeltaNeZero8
-  have hDeltaFactorNeZero : δ' ≠ 0 := right_ne_zero_of_mul hDeltaNeZero8
+  have hHNeZero : h ≠ 0 := left_ne_zero_of_mul hDeltaNeZero
+  have hDeltaFactorNeZero : δ' ≠ 0 := right_ne_zero_of_mul hDeltaNeZero
   set k := h.natDegree
   have hKAddDegreeLeD : k + δ'.natDegree ≤ D := (natDegree_mul hHNeZero hDeltaFactorNeZero).symm.le.trans hδ
   have hu : ∀ w ∈ degreeLT K k, ∀ i, e ≤ i → (w * φ').coeff i = 0 := by
@@ -149,14 +159,14 @@ theorem natDegree_common_divisor_add_rank_le {e D : ℕ} {δ φ h : K[X]} (hδ :
   omega
 
 theorem le_natDegree_gcd_add_sylvester_rank [DecidableEq K] {e D : ℕ} {δ φ : K[X]} (hδ : δ.natDegree = D)
-    (hDeltaNeZero8 : δ ≠ 0) (hφ : φ.natDegree ≤ e) :
+    (hDeltaNeZero : δ ≠ 0) (hφ : φ.natDegree ≤ e) :
     e + D ≤ (gcd φ δ).natDegree + (sylvesterMatrix e D δ φ).rank := by
   set g := gcd φ δ
-  have hg0 : g ≠ 0 := fun h ↦ hDeltaNeZero8 ((gcd_eq_zero_iff _ _).1 h).2
-  have hcop : IsCoprime (φ / g) (δ / g) := isCoprime_div_gcd_div_gcd hDeltaNeZero8
+  have hg0 : g ≠ 0 := fun h ↦ hDeltaNeZero ((gcd_eq_zero_iff _ _).1 h).2
+  have hcop : IsCoprime (φ / g) (δ / g) := isCoprime_div_gcd_div_gcd hDeltaNeZero
   have hGMulDivDelta : g * (δ / g) = δ := EuclideanDomain.mul_div_cancel' hg0 (gcd_dvd_right φ δ)
   have hφg : g * (φ / g) = φ := EuclideanDomain.mul_div_cancel' hg0 (gcd_dvd_left φ δ)
-  have hDeltaFactorNeZero : δ / g ≠ 0 := fun h ↦ hDeltaNeZero8 (by rw [← hGMulDivDelta, h, mul_zero])
+  have hDeltaFactorNeZero : δ / g ≠ 0 := fun h ↦ hDeltaNeZero (by rw [← hGMulDivDelta, h, mul_zero])
   set s := (δ / g).natDegree
   have hgs : g.natDegree + s = D := by rw [← natDegree_mul hg0 hDeltaFactorNeZero, hGMulDivDelta, hδ]
   let Θ :
@@ -182,7 +192,7 @@ theorem le_natDegree_gcd_add_sylvester_rank [DecidableEq K] {e D : ℕ} {δ φ :
       have := (natDegree_lt_iff_degree_lt hNonzero).2 (mem_degreeLT.1 hr)
       omega
     subst hr0
-    have hu0 : u = 0 := by simpa [hDeltaNeZero8] using hu
+    have hu0 : u = 0 := by simpa [hDeltaNeZero] using hu
     have hc0 : c = 0 := by
       funext j
       induction j using Fin.addCases with

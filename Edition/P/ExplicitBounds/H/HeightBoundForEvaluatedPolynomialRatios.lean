@@ -1,6 +1,10 @@
 /- Reading edition
-Combines height estimates for polynomial evaluation, powers, and finite sums to bound the
-height of an evaluated polynomial quotient by an explicit multiple of J.
+Combines height estimates for polynomial evaluation, powers, and finite sums to
+bound the height of an evaluated polynomial quotient by an explicit multiple
+of J. Warning: the section name `EffectiveMixedShimuraModelForm` promises more
+than the section holds. It contains only generic height bounds. The names
+`hTheta13` and `hLogBound28` each carry two different statements in this file
+and are left unchanged.
 -/
 
 import P.AdditionalResults.U.UniformNumberFieldAbcStatementsPart2
@@ -106,29 +110,29 @@ theorem ht_evaluated_ratio_le {F : Type} [Field F] [NumberField F] {G : ℕ → 
     calc ∑ j, ht (c j) ≤ ∑ _j : γ, J := Finset.sum_le_sum fun j _ => hc j
       _ = card γ * J := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       _ ≤ g * J := mul_le_mul_of_nonneg_right hγ' hJNonneg
-  have hSumHt : ∑ l, ht (x l) ≤ g * (g * J) := by
+  have hSumXHtLe : ∑ l, ht (x l) ≤ g * (g * J) := by
     calc ∑ l, ht (x l) ≤ ∑ _l : ι, (g : ℝ) * J := Finset.sum_le_sum fun l _ => hx l
       _ = card ι * (g * J) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       _ ≤ g * (g * J) := mul_le_mul_of_nonneg_right hι' (by positivity)
   have hA : 1 + (∑ j, ht (c j) + ∑ l, ht (x l)) ≤ (1 + g + g * g) * J := by nlinarith
   have hGNonneg : (0 : ℝ) ≤ G g := Nat.cast_nonneg _
-  have hMulLe := mul_le_mul_of_nonneg_left hA hGNonneg
+  have hGMulSumBoundLe := mul_le_mul_of_nonneg_left hA hGNonneg
   have hD' := ht_eval_params_and_vars_le hQ hD c x
   have hR := ht_eval_at_root_le hQ hP c x ϑ
   have hLogBound28 : Real.log 2 ≤ 1 := by
     have := Real.log_two_lt_d9
     linarith
-  have hGHtLe : (g : ℝ) * ht ϑ ≤ g * (g * J) := mul_le_mul_of_nonneg_left hTheta13 hg0
-  have hTotalLe : Real.log 2 + G g * (1 + (∑ j, ht (c j) + ∑ l, ht (x l))) + g * ht ϑ ≤
+  have hgThetaHtLe : (g : ℝ) * ht ϑ ≤ g * (g * J) := mul_le_mul_of_nonneg_left hTheta13 hg0
+  have hEvalRootTermLe : Real.log 2 + G g * (1 + (∑ j, ht (c j) + ∑ l, ht (x l))) + g * ht ϑ ≤
       (1 + G g * (1 + g + g * g) + g * g) * J := by nlinarith
   have hR' :
       ht (evalAtRoot c x ϑ P) ≤ (g + 1) * ((1 + G g * (1 + g + g * g) + g * g) * J) :=
-    hR.trans (mul_le_mul_of_nonneg_left hTotalLe (by positivity))
+    hR.trans (mul_le_mul_of_nonneg_left hEvalRootTermLe (by positivity))
   calc ht (evalAtRoot c x ϑ P / evalParamsAndVars c x D)
         ≤ ht (evalAtRoot c x ϑ P) + ht (evalParamsAndVars c x D) :=
         PeriodBounds.QuotientAndDeterminantSizeBounds.ht_div_le _ _
     _ ≤ (g + 1) * ((1 + G g * (1 + g + g * g) + g * g) * J) + G g * ((1 + g + g * g) * J) :=
-        add_le_add hR' (hD'.trans hMulLe)
+        add_le_add hR' (hD'.trans hGMulSumBoundLe)
     _ = evaluatedRatioHeightBound G g * J := by unfold evaluatedRatioHeightBound; push_cast; ring
 
 end ArithBounds.ProjectiveEstimates.PolynomialEstimates3.QuotientBounds

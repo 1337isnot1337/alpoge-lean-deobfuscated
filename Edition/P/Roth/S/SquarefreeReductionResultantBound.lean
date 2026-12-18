@@ -1,7 +1,13 @@
 /- Reading edition
 Uses weighted homogeneity of the resultant of a dehomogenized binary form and its
 derivative to produce a nonzero integer of controlled log height outside whose primes the
-form stays squarefree with unit leading coefficient.
+form stays squarefree with unit leading coefficient. Five names state false mathematics
+and stay unchanged. hqNeZero3 also binds q = 0. hDerivNeZero4 also binds d ≠ 0 and
+0 < d, with no derivative. hIndexWeightEq binds a positive degree, a degree bound, and
+vanishing above the degree, never an index weight equality. hLPos4 also binds
+0 ≤ binaryCoeffNorm F, nonnegativity rather than positivity.
+abs_coeff_le_paddedTensor bounds a coefficient by binaryCoeffNorm F. No padded tensor
+occurs.
 -/
 
 module
@@ -419,15 +425,15 @@ theorem abs_resultant_le_factorial_mul_pow (f g : ℤ[X]) (m n : ℕ) {B : ℝ} 
   rw [← RingHom.map_det] at h
   simpa [resultant] using h
 
-theorem log_mul_le_of_factorial_bound2 {d N : ℕ} {A bound10 L : ℝ} (hd : 1 ≤ d) (hN : N ≤ 2 * d) (hA1 : 1 ≤ A) (hALeL3 : A ≤ L)
-    (hOneLeAbs2 : 1 ≤ bound10) (hC : bound10 ≤ (N.factorial : ℝ) * ((d : ℝ) * L) ^ N) :
-    Real.log (A * bound10) ≤ (2 * (d : ℝ)) ^ 3 * (1 + Real.log L) := by
-  have hOneLeL : 1 ≤ L := hA1.trans hALeL3
-  have hdOne3 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+theorem log_mul_le_of_factorial_bound2 {d N : ℕ} {A bound L : ℝ} (hd : 1 ≤ d) (hN : N ≤ 2 * d) (hA1 : 1 ≤ A) (hALeL : A ≤ L)
+    (hOneLe : 1 ≤ bound) (hC : bound ≤ (N.factorial : ℝ) * ((d : ℝ) * L) ^ N) :
+    Real.log (A * bound) ≤ (2 * (d : ℝ)) ^ 3 * (1 + Real.log L) := by
+  have hOneLeL : 1 ≤ L := hA1.trans hALeL
+  have hdOne : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hNLe : (N : ℝ) ≤ 2 * d := by exact_mod_cast hN
   have hLogLNonneg : 0 ≤ Real.log L := Real.log_nonneg hOneLeL
   have hLogDLe : Real.log d ≤ d := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
-  have hLogDNonneg : 0 ≤ Real.log d := Real.log_nonneg hdOne3
+  have hLogDNonneg : 0 ≤ Real.log d := Real.log_nonneg hdOne
   have hfac : Real.log (N.factorial : ℝ) ≤ N * (2 * d) := by
     rcases Nat.eq_zero_or_pos N with h0 | hpos
     · simp [h0]
@@ -440,12 +446,12 @@ theorem log_mul_le_of_factorial_bound2 {d N : ℕ} {A bound10 L : ℝ} (hd : 1 �
   have hFactPos : (0 : ℝ) < N.factorial := by exact_mod_cast Nat.factorial_pos N
   have hLPos4 : (0 : ℝ) < L := by linarith
   have hDerivNeZero4 : (0 : ℝ) < d := by linarith
-  have hLogGateBound : Real.log bound10 ≤ Real.log (N.factorial : ℝ) + N * (Real.log d + Real.log L) := by
+  have hLogGateBound : Real.log bound ≤ Real.log (N.factorial : ℝ) + N * (Real.log d + Real.log L) := by
     have := Real.log_le_log (by linarith) hC
     rw [Real.log_mul hFactPos.ne' (by positivity), Real.log_pow, Real.log_mul hDerivNeZero4.ne' hLPos4.ne'] at this
     exact this
-  have hLogALe : Real.log A ≤ Real.log L := Real.log_le_log (by linarith) hALeL3
-  rw [Real.log_mul (by linarith : (0 : ℝ) < A).ne' (by linarith : (0 : ℝ) < bound10).ne']
+  have hLogALe : Real.log A ≤ Real.log L := Real.log_le_log (by linarith) hALeL
+  rw [Real.log_mul (by linarith : (0 : ℝ) < A).ne' (by linarith : (0 : ℝ) < bound).ne']
   have e1 : (N : ℝ) * (Real.log d + Real.log L) ≤ 2 * d * (d + Real.log L) :=
     mul_le_mul hNLe (by linarith) (by positivity) (by positivity)
   have e2 : (N : ℝ) * (2 * d) ≤ 2 * d * (2 * d) := mul_le_mul_of_nonneg_right hNLe (by positivity)
@@ -462,17 +468,17 @@ theorem integerLogHeight_lead_mul_resultant_coeff_le {d : ℕ} {F : MvPolynomial
     (hc : (resultant P (derivative P) d (d - 1)).coeff m0 ≠ 0) :
     integerLogHeight (evalBinary F 1 0 * (resultant P (derivative P) d (d - 1)).coeff m0) ≤
       (2 * (d : ℝ)) ^ 3 * (1 + Real.log (binaryCoeffNorm F)) := by
-  have hHomog33 : ∀ k : ℕ, (P.coeff k).IsWeightedHomogeneous (fun _ : Fin 1 => (1 : ℤ)) ((d : ℤ) - k) := by
+  have hCoeffHomog : ∀ k : ℕ, (P.coeff k).IsWeightedHomogeneous (fun _ : Fin 1 => (1 : ℤ)) ((d : ℤ) - k) := by
     intro k; rw [← hP]; exact isWeightedHomogeneous_finSuccEquiv_coeff hhom k
   generalize hf : P.map (MvPolynomial.eval fun _ : Fin 1 => (1 : ℤ)) = f
   have hcf : (resultant P (derivative P) d (d - 1)).coeff m0 = resultant f (derivative f) d (d - 1) := by
     rw [← homogeneousEvaluation, ← hf, derivative_map, resultant_map_map]
   generalize (resultant P (derivative P) d (d - 1)).coeff m0 = c at hcf hc
   have hLPos4 : 0 ≤ binaryCoeffNorm F := by unfold binaryCoeffNorm; exact Finset.sum_nonneg fun _ _ => abs_nonneg _
-  have hdOne3 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hdOne : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hfB : ∀ k, |((f.coeff k : ℤ) : ℝ)| ≤ binaryCoeffNorm F := by
     intro k
-    obtain ⟨m, hm, -⟩ := exists_eval_one_eq_unique_coeff (P.coeff k) _ (hHomog33 k)
+    obtain ⟨m, hm, -⟩ := exists_eval_one_eq_unique_coeff (P.coeff k) _ (hCoeffHomog k)
     rw [← hf, coeff_map, hm, ← hP, MvPolynomial.finSuccEquiv_coeff_coeff]
     exact abs_coeff_le_paddedTensor F _
   have hCoeffZero : ∀ k, d < k → f.coeff k = 0 := by
@@ -490,14 +496,14 @@ theorem integerLogHeight_lead_mul_resultant_coeff_le {d : ℕ} {F : MvPolynomial
     · rw [hCoeffZero (k + 1) (by omega), Int.cast_zero, abs_zero, zero_mul]
       exact mul_nonneg (Nat.cast_nonneg _) hLPos4
   have hres := abs_resultant_le_factorial_mul_pow f (derivative f) d (d - 1) (mul_nonneg (Nat.cast_nonneg _) hLPos4)
-    (fun k => (hfB k).trans (le_mul_of_one_le_left hLPos4 hdOne3)) hDerivBound
+    (fun k => (hfB k).trans (le_mul_of_one_le_left hLPos4 hdOne)) hDerivBound
   rw [← hcf] at hres
   have hA1 : (1 : ℝ) ≤ |((evalBinary F 1 0 : ℤ) : ℝ)| := by exact_mod_cast Int.one_le_abs ha
-  have hALeL3 : |((evalBinary F 1 0 : ℤ) : ℝ)| ≤ binaryCoeffNorm F := by rw [eval_one_zero_eq_coeff_of_isHomogeneous hhom]; exact abs_coeff_le_paddedTensor F _
-  have hOneLeAbs2 : (1 : ℝ) ≤ |((c : ℤ) : ℝ)| := by exact_mod_cast Int.one_le_abs hc
+  have hALeL : |((evalBinary F 1 0 : ℤ) : ℝ)| ≤ binaryCoeffNorm F := by rw [eval_one_zero_eq_coeff_of_isHomogeneous hhom]; exact abs_coeff_le_paddedTensor F _
+  have hOneLe : (1 : ℝ) ≤ |((c : ℤ) : ℝ)| := by exact_mod_cast Int.one_le_abs hc
   unfold integerLogHeight
-  rw [Int.cast_mul, abs_mul, max_eq_right (one_le_mul_of_one_le_of_one_le hA1 hOneLeAbs2)]
-  exact log_mul_le_of_factorial_bound2 hd (by omega) hA1 hALeL3 hOneLeAbs2 hres
+  rw [Int.cast_mul, abs_mul, max_eq_right (one_le_mul_of_one_le_of_one_le hA1 hOneLe)]
+  exact log_mul_le_of_factorial_bound2 hd (by omega) hA1 hALeL hOneLe hres
 
 theorem squarefree_mod_of_not_dvd_resultant_coeff (p : ℕ) [Fact p.Prime] {d : ℕ} {F : MvPolynomial (Fin 2) ℤ}
     {P : (MvPolynomial (Fin 1) ℤ)[X]} (hP : MvPolynomial.finSuccEquiv ℤ 1 F = P) (hd : 1 ≤ d)
@@ -519,11 +525,11 @@ theorem good_reduction_discriminant_exists : SquarefreeReductionBound := by
   intro d F hd hF ha
   obtain ⟨hhom, hsq⟩ := hF
   obtain ⟨P, hP⟩ : ∃ P, MvPolynomial.finSuccEquiv ℤ 1 F = P := ⟨_, rfl⟩
-  have hHomog33 : ∀ k : ℕ, (P.coeff k).IsWeightedHomogeneous (fun _ : Fin 1 => (1 : ℤ)) ((d : ℤ) - k) := by
+  have hCoeffHomog : ∀ k : ℕ, (P.coeff k).IsWeightedHomogeneous (fun _ : Fin 1 => (1 : ℤ)) ((d : ℤ) - k) := by
     intro k; rw [← hP]; exact isWeightedHomogeneous_finSuccEquiv_coeff hhom k
   have hr0 := resultant_derivative_ne_zero_of_squarefree2 hhom hsq ha
   rw [hP] at hr0
-  obtain ⟨m0, homogeneousEvaluation, huniq⟩ := exists_resultant_eval_one_eq_unique_coeff hHomog33 d (d - 1)
+  obtain ⟨m0, homogeneousEvaluation, huniq⟩ := exists_resultant_eval_one_eq_unique_coeff hCoeffHomog d (d - 1)
   have hc : (resultant P (derivative P) d (d - 1)).coeff m0 ≠ 0 := by
     obtain ⟨m, hm⟩ := MvPolynomial.ne_zero_iff.mp hr0
     rw [← huniq m hm]

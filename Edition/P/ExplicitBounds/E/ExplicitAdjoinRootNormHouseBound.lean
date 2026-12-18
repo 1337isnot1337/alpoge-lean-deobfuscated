@@ -16,7 +16,7 @@ open NumberField Polynomial ArithmeticCore.D
 def heightConstant3 (a N _d : ℕ) : ℕ :=
   2 * (N + 1) ^ 2 * (a * N + N + 1)
 
-section OptionEquivalence
+section HouseNormEstimates
 
 variable {F : Type} [Field F] [NumberField F]
 
@@ -96,7 +96,7 @@ private theorem house_norm_root_mul_matrix_entry_le (G : (MvPolynomial (Fin 2) (
   rw [hPowerBasisRepr]
   exact house_norm_X_pow_mod_coeff_le G hG hj i.isLt
 
-end OptionEquivalence
+end HouseNormEstimates
 
 private theorem geometric_sum_le2 (N : ℕ) {s B : ℝ} (hs : 1 ≤ s) (hB0 : 0 ≤ B)
     (hB : B ≤ 1 + (N + 1) * s) :

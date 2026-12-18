@@ -1,6 +1,6 @@
 /- Reading edition
 Computes local suprema for vectors of successive powers and proves that their form height
-equals the exponent bound times the scalar height.
+equals the exponent times the form height of the single coordinate.
 -/
 
 module

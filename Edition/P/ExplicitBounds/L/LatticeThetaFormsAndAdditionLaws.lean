@@ -1,7 +1,13 @@
 /- Reading edition
-Defines lattice charts, compatible weights and theta transformation laws, then derives
-growth bounds, semidefiniteness, integrality of imaginary pairings and invariance along
-the kernel.
+Defines full lattices, periodic chart systems, compatible weights, theta functions, and
+addition laws. For a nonzero theta function on a full lattice, it derives a growth bound,
+positive semidefiniteness, integrality of imaginary pairings, and invariance along the
+kernel. It also proves quadratic multiplier identities, differentiability facts for
+polynomial evaluation, a linear lift on division points, and a holomorphic quadratic
+correction under a period matrix hypothesis.
+The structure field `hTranslate6` states openness, differentiability, and eventual
+nonvanishing of a chart. It states no translation property. The local name `hWitness` binds
+a nonpositive pairing value in one proof and a kernel equation in another.
 -/
 
 import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
@@ -106,24 +112,24 @@ private theorem transition_factor_ne_zero2 (h : IsPeriodicChartSystem Λ R) {W W
   obtain ⟨d, d1, d2⟩ := h.rel _ _ _ _ b a
   rw [Set.inter_comm] at d1 d2
   have o := ((h.hTranslate6 _ _ a).1.inter (h.hTranslate6 _ _ b).1).mem_nhds hz
-  have hCont21 := (d1.continuousOn.continuousAt o).mul (c1.continuousOn.continuousAt o)
-  obtain ⟨y, hyNonzero, y2, hyEventually⟩ := (((h.hTranslate6 _ _ a).2.2 z hz.1).and_eventually
-    ((hCont21.eventually_ne (y := 1) (by simp [c0])).and o)).exists
-  have := d2 y hyEventually
-  rw [c2 y hyEventually, smul_smul] at this
+  have hCont := (d1.continuousOn.continuousAt o).mul (c1.continuousOn.continuousAt o)
+  obtain ⟨y, hyNonzero, y2, hyMemInter⟩ := (((h.hTranslate6 _ _ a).2.2 z hz.1).and_eventually
+    ((hCont.eventually_ne (y := 1) (by simp [c0])).and o)).exists
+  have := d2 y hyMemInter
+  rw [c2 y hyMemInter, smul_smul] at this
   exact y2 (smul_left_injective ℂ hyNonzero (this.symm.trans (one_smul _ _).symm))
 
 theorem IsPeriodicChartSystem.exists_compatible_weight2 (h : IsPeriodicChartSystem Λ R) (k : IsFullLattice Λ) :
     ∃ φ, IsCompatibleWeight Λ R φ := by
   classical
-  choose W₀ q₀ hWSpec19 hNotMemRange using h.ex
-  choose ρ hRhoPos23 hρ using fun x => Metric.nhds_basis_closedBall.mem_iff.1
-    ((h.hTranslate6 _ _ (hNotMemRange x)).1.mem_nhds (hWSpec19 x))
+  choose W₀ q₀ hMemChart hChartRel using h.ex
+  choose ρ hRhoPos hρ using fun x => Metric.nhds_basis_closedBall.mem_iff.1
+    ((h.hTranslate6 _ _ (hChartRel x)).1.mem_nhds (hMemChart x))
   obtain ⟨r, hr⟩ := exists_bounded_lattice_translates k
   obtain ⟨T, -, hT⟩ := (isCompact_closedBall (0 : Fin g → ℂ) r).elim_nhds_subcover
-    (fun x => Metric.ball x (ρ x)) fun x _ => Metric.ball_mem_nhds x (hRhoPos23 x)
+    (fun x => Metric.ball x (ρ x)) fun x _ => Metric.ball_mem_nhds x (hRhoPos x)
   choose! c c1 c2 using fun (i : T × Λ) W q (a : R W q) =>
-    h.rel _ _ _ _ (h.hPeriodic18 i.2.1 i.2.2 _ _ (hNotMemRange i.1.1)) a
+    h.rel _ _ _ _ (h.hPeriodic18 i.2.1 i.2.2 _ _ (hChartRel i.1.1)) a
   let χ : T × Λ → (Fin g → ℂ) → ℝ := fun i z => max 0 (ρ i.1.1 - dist (z + i.2.1) i.1.1)
   have hChiCont : ∀ i, Continuous (χ i) := fun i => by fun_prop
   have hChiSupport : ∀ i z, χ i z ≠ 0 → z + i.2.1 ∈ Metric.ball i.1.1 (ρ i.1.1) := fun i z n =>
@@ -147,10 +153,10 @@ theorem IsPeriodicChartSystem.exists_compatible_weight2 (h : IsPeriodicChartSyst
   have pos : ∀ W q, R W q → ∀ z ∈ W, 0 < ∑ᶠ i, F W q i z := fun W q a z hz => by
     refine finsum_pos (fun i => mul_nonneg (le_max_left _ _) (norm_nonneg _)) ?_
       ((hLocFin.subset (sub W q)).point_finite z)
-    obtain ⟨l, l1, hEval66⟩ := hr z
-    obtain ⟨x, x1, hxMem⟩ := Set.mem_iUnion₂.1 (hT hEval66)
+    obtain ⟨l, l1, hMemBall⟩ := hr z
+    obtain ⟨x, x1, hxMem⟩ := Set.mem_iUnion₂.1 (hT hMemBall)
     refine ⟨(⟨x, x1⟩, ⟨l, l1⟩), mul_pos (lt_max_of_lt_right (sub_pos.2 hxMem)) (norm_pos_iff.2 ?_)⟩
-    exact transition_factor_ne_zero2 h (h.hPeriodic18 l l1 _ _ (hNotMemRange x)) a (c1 (⟨x, x1⟩, ⟨l, l1⟩) W q a) (c2 (⟨x, x1⟩,
+    exact transition_factor_ne_zero2 h (h.hPeriodic18 l l1 _ _ (hChartRel x)) a (c1 (⟨x, x1⟩, ⟨l, l1⟩) W q a) (c2 (⟨x, x1⟩,
       ⟨l, l1⟩) W q a)
       ⟨hρ x (Metric.ball_subset_closedBall hxMem), hz⟩
   refine ⟨fun W q z => Real.log (∑ᶠ i, F W q i z), fun W q a => ?_,
@@ -164,7 +170,7 @@ theorem IsPeriodicChartSystem.exists_compatible_weight2 (h : IsPeriodicChartSyst
       ContinuousAt.continuousWithinAt ?_
     by_cases m : z + i.2.1 ∈ Metric.closedBall i.1.1 (ρ i.1.1)
     · exact (hChiCont i).continuousAt.mul ((c1 i W q a).continuousOn.continuousAt
-        (((h.hTranslate6 _ _ (h.hPeriodic18 i.2.1 i.2.2 _ _ (hNotMemRange i.1.1))).1.inter (h.hTranslate6 _ _ a).1).mem_nhds
+        (((h.hTranslate6 _ _ (h.hPeriodic18 i.2.1 i.2.2 _ _ (hChartRel i.1.1))).1.inter (h.hTranslate6 _ _ a).1).mem_nhds
           ⟨hρ _ m, hz⟩)).norm
     · refine (continuousAt_const (y := 0)).congr ?_
       filter_upwards [(continuous_add_const i.2.1).continuousAt.eventually
@@ -207,15 +213,15 @@ private theorem theta_norm_le_exp {ϑ : (Fin g → ℂ) → I → ℂ} (h : IsTh
     (k : IsFullLattice Λ) :
     ∃ C, ∀ z, ‖ϑ z‖ ≤ C * Real.exp (Real.pi / 2 * (hermitianPairing H z z).re) := by
   obtain ⟨r, hr⟩ := exists_bounded_lattice_translates k
-  have hCont21 : Continuous fun z => ‖ϑ z‖ * Real.exp (-(Real.pi / 2 * (hermitianPairing H z z).re)) := by
+  have hCont : Continuous fun z => ‖ϑ z‖ * Real.exp (-(Real.pi / 2 * (hermitianPairing H z z).re)) := by
     have := h.diff.continuous
     simp only [hermitianPairing]
     fun_prop
-  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : Fin g → ℂ) r).bddAbove_image hCont21.continuousOn
+  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : Fin g → ℂ) r).bddAbove_image hCont.continuousOn
   refine ⟨C, fun z => ?_⟩
-  obtain ⟨l, l1, hEval66⟩ := hr z
+  obtain ⟨l, l1, hMemBall⟩ := hr z
   obtain ⟨χ, c1, c2⟩ := h.hPeriodic18 l l1
-  have := hC ⟨_, hEval66, rfl⟩
+  have := hC ⟨_, hMemBall, rfl⟩
   simp only [c2, norm_smul, norm_mul, c1, one_mul, Complex.norm_exp,
     re_pairing_add_self h.hermitian2] at this
   rw [mul_right_comm, ← Real.exp_add] at this
@@ -494,13 +500,13 @@ theorem pairing_swap_eq_conj (h : H.IsHermitian) (z y : Fin g → ℂ) :
     star_mulVec, h.eq,
     dotProduct_mulVec]
 
-theorem exists_holomorphic_quadratic_correction (hPeriod12 : IsPeriodMatrix Ω) (h : H.IsHermitian)
+theorem exists_holomorphic_quadratic_correction (hPeriod : IsPeriodMatrix Ω) (h : H.IsHermitian)
     (k : ∀ a b, (hermitianPairing H (periodMap Ω a) (periodMap Ω b)).im = 16 * symplecticPairing3 a
       b) : ∃ f : (Fin g → ℂ) → ℂ,
       Differentiable ℂ f ∧ ∀ a, f (periodMap Ω a) = hermitianPairing H (periodMap Ω a)
         (periodMap Ω a) +
         32 * Complex.I * (complexifyVector a.1 ⬝ᵥ periodMap Ω a) := by
-  obtain ⟨P, hP⟩ := hPeriod12.exists_period_map_equiv
+  obtain ⟨P, hP⟩ := hPeriod.exists_period_map_equiv
   let v : (Fin g → ℂ) → Fin g → ℂ :=
     fun y => star y ᵥ* H + (32 * Complex.I) • complexifyVector (P.symm y).1
   have e : ∀ a b, v (P b) ⬝ᵥ P a = hermitianPairing H (P a) (P b) + 32 * Complex.I *
@@ -512,7 +518,7 @@ theorem exists_holomorphic_quadratic_correction (hPeriod12 : IsPeriodMatrix Ω) 
     have e1 := Complex.sub_conj (hermitianPairing H (P a) (P b))
     have e2 : complexifyVector b.1 ⬝ᵥ Ω *ᵥ complexifyVector a.1 = complexifyVector a.1 ⬝ᵥ Ω *ᵥ complexifyVector
       b.1 := by
-      rw [dotProduct_mulVec, ← mulVec_transpose, hPeriod12.1.eq, dotProduct_comm]
+      rw [dotProduct_mulVec, ← mulVec_transpose, hPeriod.1.eq, dotProduct_comm]
     have hApplied9 : ((symplecticPairing3 a b : ℝ) : ℂ) = complexifyVector a.1 ⬝ᵥ complexifyVector b.2 -
       complexifyVector b.1 ⬝ᵥ complexifyVector a.2 := by
       simp [symplecticPairing3, complexifyVector, dotProduct, mul_comm]

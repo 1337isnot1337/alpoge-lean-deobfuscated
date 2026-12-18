@@ -2,6 +2,8 @@
 Constructs compact representatives and proves density of divisible lifts for spanning
 subgroups, then descends projectively invariant complex vectors under a fixed-field
 hypothesis.
+Warning: `localShiftPoint` proves compact representatives and density of divisible
+lifts. It constructs no shift and no point.
 -/
 
 import Mathlib

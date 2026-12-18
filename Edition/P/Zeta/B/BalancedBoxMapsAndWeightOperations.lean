@@ -1,6 +1,12 @@
 /- Reading edition
-Defines pointwise weight operations and constructs balanced box maps for replacing moduli
-at zero weights, splitting coordinates, and replicating graded families.
+Defines pointwise weight operations (boundedStepFamily, excessWeights, cappedWeights,
+scaleWeights2), defines o₁ as PrimePowerApproximation.lowDigitSum sc 5, and defines box
+maps that restore coordinates at zero-weight indices, merge a split box, and unstack
+replicated coordinates. It proves those three maps are balanced and uses them to change
+zero-weight moduli, project to the left summand, and replicate a family.
+Warning: embed_copy_balanced proves balancedness of unstackBox, not of an embedding or
+copy map. Warning: WideProfileBounds contains balanced-map preservation lemmas and the
+one-coordinate restore map; it proves no profile bound.
 -/
 
 module

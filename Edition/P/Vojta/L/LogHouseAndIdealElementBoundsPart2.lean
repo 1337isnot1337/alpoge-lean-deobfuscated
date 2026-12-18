@@ -1,6 +1,13 @@
 /- Reading edition
-Assembles logarithmic house estimates and establishes the existence of a nonzero ideal
-element satisfying prescribed upper bounds at infinite places.
+Proves height_le_log_house, ht (x : F) ≤ logHouse x for x : 𝓞 F, and
+logHeight_norm_eq, integerLogHeight (Algebra.norm ℤ x) = logNorm2 x for x ≠ 0.
+period_height_bounds assembles these with log_house_properties2 into
+HouseBoundsStatement. exists_ideal_element_place_upper_bound delegates
+idealElementPlaceUpperBounds to minkowski_small_ideal_element; this file does not
+itself construct an ideal element.
+Warning: period_height_bounds proves HouseBoundsStatement, not a period-height
+statement. The namespace name QuotientClosure does not describe the contents: no
+quotient closure is proved here.
 -/
 
 import P.Vojta.I.IndependentSectionsFromPeriodBoundsPart2

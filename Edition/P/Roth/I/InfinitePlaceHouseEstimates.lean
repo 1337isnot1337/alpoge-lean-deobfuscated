@@ -1,6 +1,10 @@
 /- Reading edition
-Bounds absolute values at infinite places by the house and its logarithm, proves triangle
-inequalities, and finds a small integer shift α′ + jα that stays large at every place.
+Bounds absolute values at infinite places by the house and its logarithm, and proves
+triangle inequalities. It finds a small integer shift α′ + jα that stays large at every
+place. It then scales an integral pair with a Bézout relation, bounds the log house of
+the shifted pair and two correction terms, and bounds the log norm of the shifted
+element from below. Shared names `ProofAssembly2`, `Discriminant3`, `infiniteNorm2`,
+and `finiteNorm2` keep their suffixes.
 -/
 
 module
@@ -19,34 +23,34 @@ namespace ProofAssembly2
 
 variable {F : Type} [Field F] [NumberField F]
 
-theorem house_le_of_forall_place_le3 (x : F) {B : ℝ} (hB : 0 ≤ B) (h : ∀ w : InfinitePlace F, w x ≤ B) :
+theorem house_le_of_forall_place_le (x : F) {B : ℝ} (hB : 0 ≤ B) (h : ∀ w : InfinitePlace F, w x ≤ B) :
     house x ≤ B := by
   unfold house
   refine (pi_norm_le_iff_of_nonneg hB).2 fun φ => ?_
   have := h (InfinitePlace.mk φ)
   rwa [InfinitePlace.apply, ← NumberField.canonicalEmbedding.apply_at] at this
 
-theorem infinite_place_le_house12 (w : InfinitePlace F) (x : F) : w x ≤ house x := by
+theorem infinite_place_le_house (w : InfinitePlace F) (x : F) : w x ≤ house x := by
   rw [← InfinitePlace.norm_embedding_eq]
   unfold house
   rw [← NumberField.canonicalEmbedding.apply_at]
   exact norm_le_pi_norm _ _
 
-theorem infinite_place_le_exp_log_house5 (w : InfinitePlace F) (x : 𝓞 F) : w (x : F) ≤ Real.exp (HeightElimination.logHouse x) := by
+theorem infinite_place_le_exp_log_house (w : InfinitePlace F) (x : 𝓞 F) : w (x : F) ≤ Real.exp (HeightElimination.logHouse x) := by
   unfold HeightElimination.logHouse
   rw [Real.exp_log (lt_of_lt_of_le one_pos (le_max_left _ _))]
-  exact (infinite_place_le_house12 w _).trans (le_max_right _ _)
+  exact (infinite_place_le_house w _).trans (le_max_right _ _)
 
 theorem log_house_le_of_forall_place_le_exp (x : 𝓞 F) {A : ℝ} (hA : 0 ≤ A)
     (h : ∀ w : InfinitePlace F, w (x : F) ≤ Real.exp A) : HeightElimination.logHouse x ≤ A := by
   unfold HeightElimination.logHouse
-  have hh := house_le_of_forall_place_le3 (x : F) (Real.exp_pos A).le h
+  have hh := house_le_of_forall_place_le (x : F) (Real.exp_pos A).le h
   calc Real.log (max 1 (house (x : F))) ≤ Real.log (Real.exp A) :=
         Real.log_le_log (lt_of_lt_of_le one_pos (le_max_left _ _))
           (max_le (Real.one_le_exp hA) hh)
     _ = A := Real.log_exp A
 
-theorem log_house_nonneg6 (x : 𝓞 F) : 0 ≤ HeightElimination.logHouse x :=
+theorem log_house_nonneg (x : 𝓞 F) : 0 ≤ HeightElimination.logHouse x :=
   Real.log_nonneg (le_max_left _ _)
 
 theorem infinite_place_add_le (w : InfinitePlace F) (x y : F) : w (x + y) ≤ w x + w y := by
@@ -57,7 +61,7 @@ theorem infinite_place_sub_le (w : InfinitePlace F) (x y : F) : w (x - y) ≤ w 
   simp only [← InfinitePlace.norm_embedding_eq, map_sub]
   exact norm_sub_le _ _
 
-theorem infinite_place_nat_cast6 (w : InfinitePlace F) (n : ℕ) : w (n : F) = n := by
+theorem infinite_place_nat_cast (w : InfinitePlace F) (n : ℕ) : w (n : F) = n := by
   rw [← InfinitePlace.norm_embedding_eq, map_natCast, Complex.norm_natCast]
 
 theorem embedding_im_eq_zero_of_is_real {w : InfinitePlace F} (hw : w.IsReal) (x : F) :
@@ -78,7 +82,7 @@ theorem false_of_two_small_linear_combinations (w : InfinitePlace F) (α α' : F
     have e : ((j₂ - j₁ : ℕ) : F) * α = (α' + j₂ * α) - (α' + j₁ * α) := by
       rw [Nat.cast_sub hlt.le]; ring
     calc (((j₂ - j₁ : ℕ) : ℝ)) * w α = w (((j₂ - j₁ : ℕ) : F) * α) := by
-          rw [map_mul, infinite_place_nat_cast6]
+          rw [map_mul, infinite_place_nat_cast]
       _ = w ((α' + j₂ * α) - (α' + j₁ * α)) := by rw [e]
       _ ≤ _ := infinite_place_sub_le w _ _
   have hDiffGeOne : (1 : ℝ) ≤ ((j₂ - j₁ : ℕ) : ℝ) := by
@@ -94,7 +98,7 @@ theorem false_of_two_small_linear_combinations (w : InfinitePlace F) (α α' : F
     have e : α' = (α' + j₁ * α) - (j₁ : F) * α := by ring
     calc w α' = w ((α' + j₁ * α) - (j₁ : F) * α) := by rw [← e]
       _ ≤ w (α' + j₁ * α) + w ((j₁ : F) * α) := infinite_place_sub_le w _ _
-      _ = w (α' + j₁ * α) + j₁ * w α := by rw [map_mul, infinite_place_nat_cast6]
+      _ = w (α' + j₁ * α) + j₁ * w α := by rw [map_mul, infinite_place_nat_cast]
   have hj : (j₁ : ℝ) * w α ≤ d * (2 * q) := by
     have : (j₁ : ℝ) ≤ d := by exact_mod_cast h₁
     nlinarith
@@ -102,7 +106,7 @@ theorem false_of_two_small_linear_combinations (w : InfinitePlace F) (α α' : F
 
 theorem exists_shift_weighted_dist_le (d : ℕ) (hd : Module.finrank ℚ F = d) (α α' : F)
     (hpos : ∀ w : InfinitePlace F, 0 < max (w α) (w α')) :
-    ∃ shiftCoeff2 : ℕ, shiftCoeff2 ≤ d ∧ ∀ w : InfinitePlace F, max (w α) (w α') / (2 * d + 2) ≤ w (α' + shiftCoeff2 * α) := by
+    ∃ shiftCoeff : ℕ, shiftCoeff ≤ d ∧ ∀ w : InfinitePlace F, max (w α) (w α') / (2 * d + 2) ≤ w (α' + shiftCoeff * α) := by
   classical
   set B : InfinitePlace F → Finset ℕ := fun w => (Finset.range (d + 1)).filter
     (fun j => w (α' + j * α) < max (w α) (w α') / (2 * d + 2)) with hB
@@ -122,8 +126,8 @@ theorem exists_shift_weighted_dist_le (d : ℕ) (hd : Module.finrank ℚ F = d) 
       _ ≤ ∑ _w : InfinitePlace F, 1 := Finset.sum_le_sum fun w _ => hB1 w
       _ = Fintype.card (InfinitePlace F) := by simp
       _ < (Finset.range (d + 1)).card := by rw [Finset.card_range]; omega
-  obtain ⟨shiftCoeff2, hMem, hNotMem⟩ := Finset.exists_mem_notMem_of_card_lt_card hU
-  refine ⟨shiftCoeff2, by simpa [Nat.lt_succ_iff] using hMem, fun w => ?_⟩
+  obtain ⟨shiftCoeff, hMem, hNotMem⟩ := Finset.exists_mem_notMem_of_card_lt_card hU
+  refine ⟨shiftCoeff, by simpa [Nat.lt_succ_iff] using hMem, fun w => ?_⟩
   by_contra hlt
   push_neg at hlt
   exact hNotMem (Finset.mem_biUnion.2 ⟨w, Finset.mem_univ _, Finset.mem_filter.2 ⟨hMem, hlt⟩⟩)
@@ -165,12 +169,12 @@ theorem exists_scaled_pair_with_bezout_bounds (d : ℕ) (hd : Module.finrank ℚ
         Real.exp (absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) + (2 * d + 2) * (1 + Real.log |(discr F : ℝ)|))) ∧
       (d : ℝ) * absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) ≤
         ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max (w (a : F)) (w (a' : F))) := by
-  set X : Fin 2 → F := ![(ξ₁ : F), (ξ₂ : F)] with hXDef4
+  set X : Fin 2 → F := ![(ξ₁ : F), (ξ₂ : F)] with hXDef
   have hXiCastNeZero : (ξ₁ : F) ≠ 0 := fun h => hξ (RingOfIntegers.ext (by simpa using h))
-  have hX : X ≠ 0 := fun h => hXiCastNeZero (by simpa [hXDef4] using congrFun h 0)
-  obtain ⟨μ, hμ, hint, hScaleBound30, hfin⟩ := integral_vector_scaling_bound 2 d F hd X hX
+  have hX : X ≠ 0 := fun h => hXiCastNeZero (by simpa [hXDef] using congrFun h 0)
+  obtain ⟨μ, hμ, hint, hScaleBound, hfin⟩ := integral_vector_scaling_bound 2 d F hd X hX
   have hC : ((integralPointScalingConstant d : ℕ) : ℝ) = 2 * d + 2 := by simp [integralPointScalingConstant]
-  rw [hC] at hScaleBound30 hfin
+  rw [hC] at hScaleBound hfin
   set s0 := 1 + Real.log |(discr F : ℝ)| with hs0
   let a : 𝓞 F := ⟨μ * X 0, hint 0⟩
   let a' : 𝓞 F := ⟨μ * X 1, hint 1⟩
@@ -221,7 +225,7 @@ theorem exists_scaled_pair_with_bezout_bounds (d : ℕ) (hd : Module.finrank ℚ
   have hP1 : P ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_right hOneLeNCast hP0]
   have hPPos : 0 < P := lt_of_le_of_ne hP0 (fun h => by rw [← h] at hProdFormula; simp at hProdFormula)
   have hrel := (height_basic_facts.2.2.1 F 2 (μ • X) hSmulNeZero).1
-  have hHeightBound28 := (height_basic_facts.2.2.1 F 2 X hX).2
+  have hHeightNonneg := (height_basic_facts.2.2.1 F 2 X hX).2
   have hHeightSmul := height_basic_facts.1 F 2 X μ hμ
   have hDPos : (0 : ℝ) < d := by rw [← hd]; exact_mod_cast Module.finrank_pos
   have hLogHeight : Real.log (relativeMultiplicativeHeight (μ • X)) = d * absoluteLogProjectiveHeight X := by
@@ -240,12 +244,12 @@ theorem exists_scaled_pair_with_bezout_bounds (d : ℕ) (hd : Module.finrank ℚ
     rw [hPEq]
     congr 1
     exact Finset.prod_congr rfl fun w _ => by rw [hm]
-  refine ⟨μ, a, a', c 0, c 1, N, hμ, ha, ha', hc, hN1, hLogNLe, hHeightBound28, fun w => by rw [← hm]; exact hScaleBound30 w, ?_⟩
-  have hProdPos2 : 0 < ∏ w : InfinitePlace F, (max (w (a : F)) (w (a' : F))) ^ w.mult :=
+  refine ⟨μ, a, a', c 0, c 1, N, hμ, ha, ha', hc, hN1, hLogNLe, hHeightNonneg, fun w => by rw [← hm]; exact hScaleBound w, ?_⟩
+  have hProdPos : 0 < ∏ w : InfinitePlace F, (max (w (a : F)) (w (a' : F))) ^ w.mult :=
     Finset.prod_pos fun w _ => pow_pos (hMaxPos w) _
   have hsplit : Real.log (relativeMultiplicativeHeight (μ • X)) =
       (∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max (w (a : F)) (w (a' : F)))) + Real.log P := by
-    rw [hScaledEq, Real.log_mul hProdPos2.ne' hPPos.ne',
+    rw [hScaledEq, Real.log_mul hProdPos.ne' hPPos.ne',
       Real.log_prod (fun w _ => (pow_pos (hMaxPos w) _).ne')]
     congr 1
     exact Finset.sum_congr rfl fun w _ => by rw [Real.log_pow]
@@ -258,7 +262,7 @@ set_option maxHeartbeats 1000000 in
 open ProofAssembly2 in
 theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
   intro d F _ _ hd ξ₁ ξ₂ hξ
-  obtain ⟨μ, a, a', c₀, c₁, N, hμ, ha, ha', hc, hN1, hLogNLe, hHeightBound28, hScaleBound30, hsum⟩ :=
+  obtain ⟨μ, a, a', c₀, c₁, N, hμ, ha, ha', hc, hN1, hLogNLe, hHeightNonneg, hScaleBound, hsum⟩ :=
     exists_scaled_pair_with_bezout_bounds d hd ξ₁ ξ₂ hξ
   set h := absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) with hDef2
   set s0 := 1 + Real.log |(discr F : ℝ)| with hs0
@@ -270,7 +274,7 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
     simp only [discriminantHeightBound, discriminantHeightConstant]
     push_cast
     ring
-  set C : ℝ := 2 * d + 2 with hSum14
+  set C : ℝ := 2 * d + 2 with hCDef
   have hCPos : 0 < C := by positivity
   have hOneLeNCast : (1 : ℝ) ≤ N := by exact_mod_cast hN1
   have hNLeExp : (N : ℝ) ≤ Real.exp (C * s0) := by
@@ -282,7 +286,7 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
   have hMPos : ∀ w, 0 < M w := fun w => lt_of_lt_of_le (w.pos_iff.2 hANeZero) (le_max_left _ _)
   have hALeM : ∀ w : InfinitePlace F, w (a : F) ≤ M w := fun w => le_max_left _ _
   have hAPrimeLeM : ∀ w : InfinitePlace F, w (a' : F) ≤ M w := fun w => le_max_right _ _
-  have hMUpper : ∀ w, M w ≤ Real.exp (h + C * s0) := hScaleBound30
+  have hMUpper : ∀ w, M w ≤ Real.exp (h + C * s0) := hScaleBound
   have hLogMLower : ∀ w, h - ((d : ℝ) - 1) * (C * s0) ≤ Real.log (M w) := by
     intro w
     have hCs : 0 ≤ C * s0 := by positivity
@@ -296,25 +300,25 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
   have hMLower : ∀ w, Real.exp (h - ((d : ℝ) - 1) * (C * s0)) ≤ M w := fun w => by
     rw [← Real.exp_log (hMPos w)]
     exact Real.exp_le_exp.2 (hLogMLower w)
-  obtain ⟨shiftCoeff2, hJ, hGood⟩ := exists_shift_weighted_dist_le d hd (a : F) (a' : F) hMPos
-  set cc : 𝓞 F := a' + (shiftCoeff2 : 𝓞 F) * a with hCcDef
-  have hCCEq : (cc : F) = a' + (shiftCoeff2 : F) * a := by rw [hCcDef]; push_cast; ring
+  obtain ⟨shiftCoeff, hJ, hGood⟩ := exists_shift_weighted_dist_le d hd (a : F) (a' : F) hMPos
+  set cc : 𝓞 F := a' + (shiftCoeff : 𝓞 F) * a with hCcDef
+  have hCCEq : (cc : F) = a' + (shiftCoeff : F) * a := by rw [hCcDef]; push_cast; ring
   have hCCLower : ∀ w : InfinitePlace F, M w / C ≤ w (cc : F) := fun w => by rw [hCCEq]; exact hGood w
   have hCcPos : ∀ w : InfinitePlace F, 0 < w (cc : F) := fun w => lt_of_lt_of_le (div_pos (hMPos w) hCPos) (hCCLower w)
   have hCCNeZero : (cc : F) ≠ 0 := by
     obtain ⟨w⟩ : Nonempty (InfinitePlace F) := inferInstance
     exact w.pos_iff.1 (hCcPos w)
   have hCCNeZeroInt : cc ≠ 0 := fun h => hCCNeZero (by rw [h]; simp)
-  have hJLeD : (shiftCoeff2 : ℝ) ≤ d := by exact_mod_cast hJ
+  have hJLeD : (shiftCoeff : ℝ) ≤ d := by exact_mod_cast hJ
   have hCCUpper : ∀ w : InfinitePlace F, w (cc : F) ≤ ((d : ℝ) + 1) * M w := by
     intro w
     rw [hCCEq]
-    calc w ((a' : F) + shiftCoeff2 * a) ≤ w (a' : F) + w ((shiftCoeff2 : F) * a) := infinite_place_add_le w _ _
-      _ = w (a' : F) + shiftCoeff2 * w (a : F) := by rw [map_mul, infinite_place_nat_cast6]
+    calc w ((a' : F) + shiftCoeff * a) ≤ w (a' : F) + w ((shiftCoeff : F) * a) := infinite_place_add_le w _ _
+      _ = w (a' : F) + shiftCoeff * w (a : F) := by rw [map_mul, infinite_place_nat_cast]
       _ ≤ M w + d * M w := by nlinarith [apply_nonneg w (a : F), hALeM w, hAPrimeLeM w]
       _ = ((d : ℝ) + 1) * M w := by ring
   obtain ⟨s, t, hst⟩ : ∃ s t : 𝓞 F, s * a + t * cc = (N : 𝓞 F) :=
-    ⟨c₀ - c₁ * shiftCoeff2, c₁, by rw [← hc, hCcDef]; ring⟩
+    ⟨c₀ - c₁ * shiftCoeff, c₁, by rw [← hc, hCcDef]; ring⟩
   have hBezout : (s : F) * a + t * cc = N := by
     have := congrArg (fun x : 𝓞 F => (x : F)) hst
     push_cast at this
@@ -329,8 +333,8 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
     intro w
     rw [← InfinitePlace.norm_embedding_eq, map_sub]
     exact hβ w
-  obtain ⟨g, hGEq⟩ : ∃ g : 𝓞 F, (g : F) = ((s : F) + t * shiftCoeff2) * ξ₁ + t * ξ₂ :=
-    ⟨(s + t * shiftCoeff2) * ξ₁ + t * ξ₂, by push_cast; ring⟩
+  obtain ⟨g, hGEq⟩ : ∃ g : 𝓞 F, (g : F) = ((s : F) + t * shiftCoeff) * ξ₁ + t * ξ₂ :=
+    ⟨(s + t * shiftCoeff) * ξ₁ + t * ξ₂, by push_cast; ring⟩
   have hμg : μ * (g : F) = N := by
     rw [hGEq]
     rw [hCCEq, ha, ha'] at hBezout
@@ -345,11 +349,11 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
     rw [show ((t + β' * a : 𝓞 F) : F) = (t : F) + (β' : F) * a from rfl, hβ', htF]
     ring
   have hDExp : ((d : ℝ) + 1) ≤ Real.exp d := by linarith [Real.add_one_le_exp (d : ℝ)]
-  have hCSLe : C * s0 ≤ discriminantHeightBound F d := by rw [hS, hSum14]; nlinarith
-  have hCSDLe : C * s0 + d ≤ discriminantHeightBound F d := by rw [hS, hSum14]; nlinarith
-  have hKCSLe : K * s0 + d + C * s0 ≤ discriminantHeightBound F d := by rw [hS, hSum14, hKEq]; nlinarith
-  have hKCSumLe : (K + C) * s0 + (2 * d + 2) ≤ discriminantHeightBound F d := by rw [hS, hSum14, hKEq]; nlinarith
-  have hDCSLe : (d : ℝ) * (C * s0) ≤ discriminantHeightBound F d := by rw [hS, hSum14]; nlinarith
+  have hCSLe : C * s0 ≤ discriminantHeightBound F d := by rw [hS, hCDef]; nlinarith
+  have hCSDLe : C * s0 + d ≤ discriminantHeightBound F d := by rw [hS, hCDef]; nlinarith
+  have hKCSLe : K * s0 + d + C * s0 ≤ discriminantHeightBound F d := by rw [hS, hCDef, hKEq]; nlinarith
+  have hKCSumLe : (K + C) * s0 + (2 * d + 2) ≤ discriminantHeightBound F d := by rw [hS, hCDef, hKEq]; nlinarith
+  have hDCSLe : (d : ℝ) * (C * s0) ≤ discriminantHeightBound F d := by rw [hS, hCDef]; nlinarith
   have hS0 : 0 ≤ discriminantHeightBound F d := le_trans (by positivity) hCSLe
   have hA : 0 ≤ h + discriminantHeightBound F d := by linarith
   have hCCExpLe : ∀ w : InfinitePlace F, w (cc : F) ≤ Real.exp (h + C * s0 + d) := by
@@ -382,16 +386,16 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
           _ = Real.exp (h + (K + C) * s0) := by rw [← Real.exp_add]; ring_nf
           _ ≤ E := Real.exp_le_exp.2 (by linarith)
       have hNDivLe : w ((N : F) / cc) ≤ E := by
-        rw [map_div₀, infinite_place_nat_cast6, div_le_iff₀ (hCcPos w)]
+        rw [map_div₀, infinite_place_nat_cast, div_le_iff₀ (hCcPos w)]
         have hCLeExp : C ≤ Real.exp (2 * d + 1) := by
           have := Real.add_one_le_exp (2 * (d : ℝ) + 1)
-          rw [hSum14]; linarith
+          rw [hCDef]; linarith
         have h1 : C * N ≤ E * Real.exp (h - ((d : ℝ) - 1) * (C * s0)) :=
           calc C * N ≤ Real.exp (2 * d + 1) * Real.exp (C * s0) :=
                 mul_le_mul hCLeExp hNLeExp (by linarith) (Real.exp_pos _).le
             _ = Real.exp (2 * d + 1 + C * s0) := by rw [← Real.exp_add]
             _ ≤ Real.exp ((h + (K + C) * s0 + (2 * d + 1)) + (h - ((d : ℝ) - 1) * (C * s0))) :=
-                Real.exp_le_exp.2 (by rw [hKEq, hSum14]; nlinarith)
+                Real.exp_le_exp.2 (by rw [hKEq, hCDef]; nlinarith)
             _ = E * Real.exp (h - ((d : ℝ) - 1) * (C * s0)) := by rw [hE, ← Real.exp_add]
         have h2 : E * Real.exp (h - ((d : ℝ) - 1) * (C * s0)) ≤ E * (C * w (cc : F)) := by
           apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
@@ -408,25 +412,25 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
         _ ≤ Real.exp (h + discriminantHeightBound F d) := Real.exp_le_exp.2 (by linarith)
   have hgBound : HeightElimination.logHouse g ≤ max (HeightElimination.logHouse ξ₁) (HeightElimination.logHouse ξ₂) + discriminantHeightBound F d := by
     set L := max (HeightElimination.logHouse ξ₁) (HeightElimination.logHouse ξ₂) with hL
-    have hLNonneg : 0 ≤ L := le_trans (log_house_nonneg6 ξ₁) (le_max_left _ _)
+    have hLNonneg : 0 ≤ L := le_trans (log_house_nonneg ξ₁) (le_max_left _ _)
     refine log_house_le_of_forall_place_le_exp _ (by linarith) fun w => ?_
     have hMuPos : 0 < w μ := w.pos_iff.2 hμ
     have hMaxLeExpL : max (w (ξ₁ : F)) (w (ξ₂ : F)) ≤ Real.exp L := max_le
-      ((infinite_place_le_exp_log_house5 w ξ₁).trans (Real.exp_le_exp.2 (le_max_left _ _)))
-      ((infinite_place_le_exp_log_house5 w ξ₂).trans (Real.exp_le_exp.2 (le_max_right _ _)))
+      ((infinite_place_le_exp_log_house w ξ₁).trans (Real.exp_le_exp.2 (le_max_left _ _)))
+      ((infinite_place_le_exp_log_house w ξ₂).trans (Real.exp_le_exp.2 (le_max_right _ _)))
     have hMFactor : M w = w μ * max (w (ξ₁ : F)) (w (ξ₂ : F)) := by
       simp only [hMDef, ha, ha', map_mul]
       exact (mul_max_of_nonneg _ _ hMuPos.le).symm
     have hgMulMUpper : w (g : F) * M w ≤ Real.exp (C * s0) * Real.exp L := by
       have e : w (g : F) * M w = N * max (w (ξ₁ : F)) (w (ξ₂ : F)) := by
-        rw [hMFactor, ← mul_assoc, mul_comm (w (g : F)), ← map_mul, hμg, infinite_place_nat_cast6]
+        rw [hMFactor, ← mul_assoc, mul_comm (w (g : F)), ← map_mul, hμg, infinite_place_nat_cast]
       rw [e]
       exact mul_le_mul hNLeExp hMaxLeExpL (le_trans (apply_nonneg _ _) (le_max_left _ _)) (Real.exp_pos _).le
-    have hMLower2 : Real.exp (-(((d : ℝ) - 1) * (C * s0))) ≤ M w :=
+    have hMLowerWeak : Real.exp (-(((d : ℝ) - 1) * (C * s0))) ≤ M w :=
       (Real.exp_le_exp.2 (by linarith)).trans (hMLower w)
     calc w (g : F) = w (g : F) * M w / M w := by field_simp [(hMPos w).ne']
       _ ≤ Real.exp (C * s0) * Real.exp L / Real.exp (-(((d : ℝ) - 1) * (C * s0))) :=
-          div_le_div₀ (by positivity) hgMulMUpper (Real.exp_pos _) hMLower2
+          div_le_div₀ (by positivity) hgMulMUpper (Real.exp_pos _) hMLowerWeak
       _ = Real.exp (L + (d : ℝ) * (C * s0)) := by
           rw [← Real.exp_add, ← Real.exp_sub]; ring_nf
       _ ≤ Real.exp (L + discriminantHeightBound F d) := Real.exp_le_exp.2 (by linarith)
@@ -452,13 +456,13 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
       rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hSumMultEqD]
     have hLogCUpper : Real.log C ≤ 2 * d + 1 := by
       have := Real.log_le_sub_one_of_pos hCPos
-      rw [hSum14] at this ⊢; linarith
+      rw [hCDef] at this ⊢; linarith
     have h3 : (d : ℝ) * Real.log C ≤ discriminantHeightBound F d := by
       rw [hS]
       nlinarith [mul_le_mul_of_nonneg_left hLogCUpper (Nat.cast_nonneg d)]
     have hsum' : (d : ℝ) * h ≤ ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (M w) := hsum
     linarith
-  refine ⟨a, cc, g, s - β' * cc, t + β' * a, (N : ℤ), shiftCoeff2, hJ, by exact_mod_cast (by omega : N ≠ 0),
+  refine ⟨a, cc, g, s - β' * cc, t + β' * a, (N : ℤ), shiftCoeff, hJ, by exact_mod_cast (by omega : N ≠ 0),
     ?_, ?_, ?_, ?_, hCCNeZeroInt, hHeightsLe, hgBound, hLogNormLower⟩
   · unfold integerLogHeight
     have : |((N : ℤ) : ℝ)| = N := by push_cast; exact abs_of_nonneg (Nat.cast_nonneg _)
@@ -470,9 +474,9 @@ theorem two_variable_approximation_bound : BoundedShiftedPairFactorization := by
       linear_combination (-(ξ₁ : F)) * hμg
     exact_mod_cast key
   · apply RingOfIntegers.ext
-    have key : ((N : ℕ) : F) * ((ξ₂ : F) + shiftCoeff2 * ξ₁) = (g : F) * cc := by
+    have key : ((N : ℕ) : F) * ((ξ₂ : F) + shiftCoeff * ξ₁) = (g : F) * cc := by
       rw [hCCEq, ha, ha']
-      linear_combination (-((ξ₂ : F) + shiftCoeff2 * ξ₁)) * hμg
+      linear_combination (-((ξ₂ : F) + shiftCoeff * ξ₁)) * hμg
     exact_mod_cast key
   · rw [Int.cast_natCast, ← hst]
     ring

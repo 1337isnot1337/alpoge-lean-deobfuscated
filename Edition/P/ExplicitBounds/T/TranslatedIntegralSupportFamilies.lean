@@ -1,6 +1,8 @@
 /- Reading edition
-Builds TranslationFamily with renaming bound 2π + 2H exp(z γ - z α) and support at
-distinct |N v| ≤ H. Shows IsAdmissiblePair (s.2 ≠ 0, s.1 ≠ N v * s.2) gives IsAdapted.
+Constructs integral support families from bounded distinct integer translations and shows
+that parameter pairs avoiding the translation nodes give adapted inputs. Coprimality in
+the admissible pair definition is not used for adaptedness; only a nonzero second
+coordinate and avoidance of the nodes are.
 -/
 
 import P.ExplicitBounds.P.PrimeBlockTowerApproximation

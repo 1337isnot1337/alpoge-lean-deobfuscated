@@ -1,6 +1,15 @@
 /- Reading edition
-Shows that dividing a decreasing table by μ at a point yields coefficients that are
-antitone in the level index and vanish beyond n.
+Defines normalizedProfileAt a μ i j = a i j μ / μ.toNNReal and proves
+specialized_coeff_truncated: if IsDecreasingTable n a then
+IsTruncatedAntitone n (normalizedProfileAt a μ), for any real μ. Proves
+exists_eventually_reindex_sequence: given StandardWindowConventions, a finite family of tables
+a j with IsDecreasingTable n (a j), and δ > 0, there is a finite index type ι, pairwise disjoint
+open sets U k ⊆ admissibleWindow p each satisfying withinBounds p (indicatorWeight (U k)) for
+some lam and U k ⊆ Set.Icc lo ((1 + δ) * lo) for some lo > 0, and points μ k ∈ U k, such that for
+every j the sum over i of logDistanceSq p n (a j i) against the windowProfileFamily2 sum of
+normalizedProfileAt (a j) (μ k) over the U k is at most δ. Warning: despite its name,
+exists_eventually_reindex_sequence states no eventuality and no reindexing sequence; it is an
+existence statement for a finite family of windows and sample points.
 -/
 
 module
@@ -155,16 +164,16 @@ theorem exists_eventually_reindex_sequence (hW : ZeroEstimates.StandardWindowCon
       have hPointwiseSqDiff : ∀ μ, ((ZeroEstimates.cut2 p (a j i m) μ : ℝ) - ZeroEstimates.cut2 p ((∑ k, windowProfileFamily2 (normalizedProfileAt (a j) (samplePoint k)) (U k) i) m) μ) ^ 2
           ≤ (p * delta) ^ 2 + C ^ 2 * Z.indicator 1 μ := by
         intro μ
-        by_cases hWindowMeas2 : μ ∈ admissibleWindow p
+        by_cases hMuMemWindow : μ ∈ admissibleWindow p
         swap
-        · simp only [ZeroEstimates.cut2, Set.indicator_of_notMem hWindowMeas2, NNReal.coe_zero, sub_zero]
+        · simp only [ZeroEstimates.cut2, Set.indicator_of_notMem hMuMemWindow, NNReal.coe_zero, sub_zero]
           have : 0 ≤ C ^ 2 * Z.indicator 1 μ :=
             mul_nonneg (sq_nonneg _) (Set.indicator_nonneg (fun _ _ => zero_le_one) _)
           nlinarith [sq_nonneg ((p : ℝ) * delta)]
-        simp only [ZeroEstimates.cut2, Set.indicator_of_mem hWindowMeas2]
+        simp only [ZeroEstimates.cut2, Set.indicator_of_mem hMuMemWindow]
         rw [hG]
-        have hμ1 : 1 < μ := (hWindowEq ▸ hWindowMeas2).1
-        have hμp : μ < p := (hWindowEq ▸ hWindowMeas2).2
+        have hμ1 : 1 < μ := (hWindowEq ▸ hMuMemWindow).1
+        have hμp : μ < p := (hWindowEq ▸ hMuMemWindow).2
         by_cases hNoWitness : ∃ σ, μ ∈ K σ
         · obtain ⟨σ, hσ⟩ := hNoWitness
           have hDataZ : μ ∉ Z := fun hz => hz.2 (Set.mem_iUnion.2 ⟨σ, hσ⟩)
@@ -190,7 +199,7 @@ theorem exists_eventually_reindex_sequence (hW : ZeroEstimates.StandardWindowCon
             nlinarith [abs_nonneg ((a j i m μ : ℝ) / μ - (a j i m (samplePoint k) : ℝ) / samplePoint k)]
           calc _ = |(a j i m μ : ℝ) - (a j i m (samplePoint k) : ℝ) / samplePoint k * μ| ^ 2 := (sq_abs _).symm
             _ ≤ (p * delta) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) habs 2
-        · have hDataZ : μ ∈ Z := ⟨hWindowMeas2, fun hu => hNoWitness (Set.mem_iUnion.1 hu)⟩
+        · have hDataZ : μ ∈ Z := ⟨hMuMemWindow, fun hu => hNoWitness (Set.mem_iUnion.1 hu)⟩
           rw [Set.indicator_of_mem hDataZ, Pi.one_apply, mul_one]
           have hCoeffSumLe : (∑ k, normalizedProfileAt (a j) (samplePoint k) i m * indicatorWeight (U k) μ) ≤ B * (p : ℝ).toNNReal := by
             by_cases hU : ∃ k, μ ∈ U k

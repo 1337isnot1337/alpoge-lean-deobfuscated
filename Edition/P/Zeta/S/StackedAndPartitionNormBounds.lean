@@ -128,7 +128,7 @@ theorem normFromZero_sq_lifted_and_partition (hS : BandApproximantExists) :
         norm2 (partitionValue w.A.toEquivariantModel (restrictLower e Z) ⊞₂ partitionValue w.A.toEquivariantModel (restrictLower e B')) ^ 2 ≤
           4 * Fintype.card σ * (m + Θ + 1) := by
   refine ⟨2, fun c hc w sc g hR _ => ?_⟩
-  intro Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hCS lo hi hsupp hhi hlh hOneLeLo Θ hmLeTheta hThetaSpec J u _ B' Z hPairNondeg
+  intro Pl Rest σ _ _ _ _ e st m l L q₀ N Q _ _ H hCS lo hi hsupp hhi hlh hOneLeLo Θ hmLeTheta hLogQLeTheta J u _ B' Z hPairNondeg
   have hT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTPos : (0 : ℝ) < sc.T := by linarith
   have he : 100 * sc.e * sc.T ≤ 1 := by
@@ -151,7 +151,7 @@ theorem normFromZero_sq_lifted_and_partition (hS : BandApproximantExists) :
   have hB' : Uniform2 B' := AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_fst_of_pair hPairNondeg
   have hZNondeg : Uniform2 Z := AuxiliaryTheory.PrimeCoordinates.Locality.nondegenerate_snd_of_pair hPairNondeg
   have hQs : ∑ α, Real.log (Q α) ≤ Fintype.card σ * Θ := by
-    calc ∑ α, Real.log (Q α) ≤ ∑ _α : σ, Θ := Finset.sum_le_sum fun α _ => hThetaSpec α
+    calc ∑ α, Real.log (Q α) ≤ ∑ _α : σ, Θ := Finset.sum_le_sum fun α _ => hLogQLeTheta α
       _ = Fintype.card σ * Θ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hLogNLe : ∀ α, Real.log (N α) ≤ Real.log (Q α) := by
     intro α

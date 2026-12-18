@@ -1,6 +1,8 @@
 /- Reading edition
-Uses Cesàro averages of unit-circle powers and polynomial growth limits to prove a
-real-valued, non-oscillating class has a positive real dominant root of maximal degree.
+Uses Cesàro averages of unit-circle powers and polynomial growth limits. A real-valued,
+non-oscillating exponential sum with distinct nonzero bases and nonzero polynomial
+coefficients has a positive real dominant root. Its coefficient degree is maximal among
+the maximal-modulus bases.
 -/
 
 import P.Roth.C.ClassificationProofPlanStatements

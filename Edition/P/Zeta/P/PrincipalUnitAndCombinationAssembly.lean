@@ -1,7 +1,13 @@
 /- Reading edition
-Combines frame transport, Teichmüller shear invariance, and principal-unit reduction to
-prove principal-unit diagonal transport, then incorporates normalization, unit-row, and
-shear laws to deduce frame combination laws.
+This module only assembles assumed inputs. `principal_diagonal_base_of_transport`
+applies an assumed `PrincipalDiagonalBaseOfTeichmullerShears` to assumed transport,
+gram, subframe, invariance, and Teichmuller inputs to obtain
+`PrincipalDiagonalBaseOfTransport`. `frame_combination_laws_of_shear_base_data` passes
+those inputs, the first result, and assumed unit-row and shear inputs to the imported
+`frame_combination_laws_of_transport` to obtain `CombinationLawsOfFrameTransport`. No
+law is proved from definitions in this module, and no principal-unit reduction occurs.
+Warnings: `normal` binds `GaussianLimitsOfTransport`, not a normalization.
+`shearMatrix` binds `FrameRowShearOfShearBase`. No matrix object appears here.
 -/
 
 module
@@ -15,14 +21,14 @@ noncomputable section
 namespace ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors
 open ZetaTheory.WittFrameConstruction
 
-theorem principal_diagonal_base_of_transport (baseData18 : FrameLinearityOfTransport) (gram : FrameGramFormulaOfTransport) (sub : SubframeRestrictionOfTransport) (comparisonData4 : FrameLeftInvarianceOfBaseInvariance)
-    (limitData2 : TeichmullerDiagonalBaseOfTransport) (frobeniusInput : TeichmullerShearBaseOfTransport) (one : PrincipalDiagonalBaseOfTeichmullerShears) : PrincipalDiagonalBaseOfTransport :=
-  fun lim => one lim baseData18 sub gram comparisonData4 limitData2 frobeniusInput
+theorem principal_diagonal_base_of_transport (frameLinearity : FrameLinearityOfTransport) (gram : FrameGramFormulaOfTransport) (sub : SubframeRestrictionOfTransport) (leftInvariance : FrameLeftInvarianceOfBaseInvariance)
+    (teichmullerDiagonalBase : TeichmullerDiagonalBaseOfTransport) (teichmullerShearBase : TeichmullerShearBaseOfTransport) (one : PrincipalDiagonalBaseOfTeichmullerShears) : PrincipalDiagonalBaseOfTransport :=
+  fun lim => one lim frameLinearity sub gram leftInvariance teichmullerDiagonalBase teichmullerShearBase
 
-theorem frame_combination_laws_of_shear_base_data (baseData18 : FrameLinearityOfTransport) (gram : FrameGramFormulaOfTransport) (sub : SubframeRestrictionOfTransport) (normal : GaussianLimitsOfTransport) (comparisonData4 : FrameLeftInvarianceOfBaseInvariance)
-    (limitData2 : TeichmullerDiagonalBaseOfTransport) (frobeniusInput : TeichmullerShearBaseOfTransport) (one : PrincipalDiagonalBaseOfTeichmullerShears) (unit : UnitRowScalingOfDiagonalBase)
-    (auxData7 : ShearBaseOfUnitRowScaling) (shearMatrix : FrameRowShearOfShearBase) : CombinationLawsOfFrameTransport :=
-  frame_combination_laws_of_transport baseData18 gram sub normal comparisonData4 limitData2
-    (principal_diagonal_base_of_transport baseData18 gram sub comparisonData4 limitData2 frobeniusInput one) unit auxData7 shearMatrix
+theorem frame_combination_laws_of_shear_base_data (frameLinearity : FrameLinearityOfTransport) (gram : FrameGramFormulaOfTransport) (sub : SubframeRestrictionOfTransport) (normal : GaussianLimitsOfTransport) (leftInvariance : FrameLeftInvarianceOfBaseInvariance)
+    (teichmullerDiagonalBase : TeichmullerDiagonalBaseOfTransport) (teichmullerShearBase : TeichmullerShearBaseOfTransport) (one : PrincipalDiagonalBaseOfTeichmullerShears) (unit : UnitRowScalingOfDiagonalBase)
+    (auxData : ShearBaseOfUnitRowScaling) (shearMatrix : FrameRowShearOfShearBase) : CombinationLawsOfFrameTransport :=
+  frame_combination_laws_of_transport frameLinearity gram sub normal leftInvariance teichmullerDiagonalBase
+    (principal_diagonal_base_of_transport frameLinearity gram sub leftInvariance teichmullerDiagonalBase teichmullerShearBase one) unit auxData shearMatrix
 
 end ZetaTheory.WittFrameConstruction.WittCoordinates2.WittVectors

@@ -1,6 +1,9 @@
 /- Reading edition
 Proves the multi-point Witt vanishing step from quantitative inputs and an earlier
 constant statement, supplying the explicit bound d·(E + E·N + κ·a') through lifted growth.
+Warning: `hNLeReal`, `hDataZ`, `hCoeffBound2` and `hFrame` are defining equations
+from `set`, not bounds or frame facts. `hkLe17` carries two meanings here: first a
+natural number bound, then the same bound read in the reals.
 -/
 
 module
@@ -61,7 +64,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
   set frobLift := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K
       (X (.inr (.inl 0), i)) with hFamilyAux
   set frobLift5 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K
-      (X (.inr (.inl 2), i)) with hUDef8
+      (X (.inr (.inl 2), i)) with hFrobLift5Def
   set frobLift2 := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K
       (X (.inr (.inl 3), i)) with hFrame
   set ub := fun i : Fin d => wittFrobeniusSubstitution p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K
@@ -72,7 +75,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
     (rename (fun s => blockEmbedding (μ := μ) i (Sum.inl (e s))) (form i)) with hForm
   set P := fun i : Fin d => pull p K (m + 1) (blockEmbedding (μ := μ) (α := α) (β := β) i) with hP
   set V := fun i : Fin d => (𝒳 i).map (P i).toLinearMap with hV
-  have hUZeroEq : U 0 () = ∏ i, frobLift5 i := by simp only [hU, hUDef8, ↓reduceIte, pow_one]
+  have hUZeroEq : U 0 () = ∏ i, frobLift5 i := by simp only [hU, hFrobLift5Def, ↓reduceIte, pow_one]
   have hUs : ∀ j, U (j + 1) () = (∏ i, frobLift2 i) ^ Γ j := fun j => by
     simp only [hU, hFrame, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
   have hX1 : ∀ (l : AuxiliaryRelationVar α β μ) (i : Fin d),
@@ -303,12 +306,12 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
     exact h1
   have hFSuccWeight : ∀ (b : Fin d → μ) (j : ℕ), j < d →
       F' b (j + 1) ∈ weightAtMost p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K τ' (γ (j + 1)) := by
-    intro b j hjLt4
+    intro b j hjLtD
     have hOneLeD : 1 ≤ d := by omega
     set Af : ℕ → ℝ := fun i => ((a' + Γ i : ℕ) : ℝ) * s + ((d - 1 : ℕ) : ℝ) *
         ((Γ i : ℝ) * τ (.inr (.inl 3)))
       with hAAux5
-    set tailWeight : ℝ := (a' : ℝ) * (t * κ) with hScaleDef9
+    set tailWeight : ℝ := (a' : ℝ) * (t * κ) with hTailWeightDef
     have hTailNonneg : 0 ≤ tailWeight := by positivity
     have hfac : ∀ i : Fin d,
         (if (i : ℕ) < j + 1 then ℓ b i ^ (a' + Γ i) * ∏ i' ∈ Finset.univ.erase i, frobLift2 i' ^ Γ i
@@ -352,9 +355,9 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
         simp only [hAAux5]
         push_cast [Nat.cast_sub hOneLeD]
         ring
-    have hGammaJ := hγ j hjLt4
+    have hGammaJ := hγ j hjLtD
     push_cast at hGammaJ
-    have hdMulEq : (d : ℝ) * tailWeight = d * a' * t * κ := by rw [hScaleDef9]; ring
+    have hdMulEq : (d : ℝ) * tailWeight = d * a' * t * κ := by rw [hTailWeightDef]; ring
     refine weight_at_most_mono9 ?_ (mul_mem_weightAtMost hGWeightTau hProdApply)
     linarith [hsum, hSumAfEq, hGammaJ, hdMulEq]
   have hFInduct : ∀ (b : Fin d → μ) (j : ℕ), j ≤ d →
@@ -373,9 +376,9 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
       exact hProdMem
     | succ j ih =>
       intro hj
-      have hjLt4 : j < d := hj
-      have ih1 := (ih hjLt4.le).1
-      obtain ⟨bData, hFProp⟩ := hFStepWeight b ⟨j, hjLt4⟩
+      have hjLtD : j < d := hj
+      have ih1 := (ih hjLtD.le).1
+      obtain ⟨bData, hFProp⟩ := hFStepWeight b ⟨j, hjLtD⟩
       have hle : (Submodule.span K {(∏ i, frobLift2 i) ^ Γ j} ⊔ relSpace ⊔ Submodule.span K {F' b j}) *
             weightAtMost p (fun _ : AuxiliaryRelationVar α β μ × Fin d => m + 1) K 1 dData ≤
           (Submodule.span K {(∏ i, frobLift2 i) ^ Γ j} ⊔ relSpace ⊔ Z (j + 1)) *
@@ -388,7 +391,7 @@ theorem multi_point_vanishing_step : productChainToMultipointVanishing := by
             (mul_le_mul' (sup_le le_sup_right (le_sup_right.trans le_sup_left))
                 (weight_at_most_mono9 hTotalLeK))
       have hmem : F' b (j + 1) ∈ Z (j + 1 + 1) := by
-        refine mem_null_succ4 (j := j + 1) (weight_at_most_mono9 hkLe17 bData) (hFSuccWeight b j hjLt4) ?_
+        refine mem_null_succ4 (j := j + 1) (weight_at_most_mono9 hkLe17 bData) (hFSuccWeight b j hjLtD) ?_
         intro f
         cases f
         rw [hUs j]

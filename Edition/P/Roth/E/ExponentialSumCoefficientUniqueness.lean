@@ -1,6 +1,7 @@
 /- Reading edition
-Applies a finite vanishing criterion with length equal to the sum of polynomial degrees
-plus one per term to obtain coefficient uniqueness over ℂ.
+Proves that an exponential polynomial over ℂ with distinct nonzero bases vanishing at every
+natural number has every coefficient polynomial equal to zero. The proof applies a finite
+vanishing criterion with length equal to the sum of polynomial degrees plus one per term.
 -/
 
 import P.Roth.C.ClassificationProofPlanStatements

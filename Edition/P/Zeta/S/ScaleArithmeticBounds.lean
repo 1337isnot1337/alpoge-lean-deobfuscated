@@ -34,8 +34,8 @@ theorem le_rpow_inv_of_pow_le4 {Θ T : ℝ} {c n : ℕ} (hΘ : 1 ≤ Θ) (hn : n
     _ ≤ T ^ ((n : ℝ)⁻¹) := Real.rpow_le_rpow h0 h1 (by positivity)
 
 theorem quadratic_error_bound {Θ P s M G e₀ δ ε o T : ℝ} {c : ℕ} (hΘ : 2 ≤ Θ) (hP : 1 ≤ P) (hs0 : 0 ≤ s) (hsLeFour : s ≤ 4)
-    (hM : 0 ≤ M) (ho : 0 ≤ o) (hEZeroMomentZero : 0 ≤ e₀) (he₀ : e₀ ≤ 3 * P * s ^ 2 * Real.sqrt M)
-    (hG : Real.sqrt G ≤ Θ * Real.sqrt M) (hδ : δ + ε ≤ 5 * Θ * s ^ 2) (hMLeT3 : M / T ≤ o ^ 2)
+    (hM : 0 ≤ M) (ho : 0 ≤ o) (hEZeroNonneg : 0 ≤ e₀) (he₀ : e₀ ≤ 3 * P * s ^ 2 * Real.sqrt M)
+    (hG : Real.sqrt G ≤ Θ * Real.sqrt M) (hδ : δ + ε ≤ 5 * Θ * s ^ 2) (hMOverTLeOSq : M / T ≤ o ^ 2)
     (hc : P ^ 2 * Θ ^ 10 ≤ Θ ^ (2 * c)) :
     Real.sqrt (2 * e₀ * Real.sqrt G + e₀ ^ 2 + M / T + 20 * (δ + ε) * M * Θ) ≤
       Θ ^ c * s * Real.sqrt M + o := by

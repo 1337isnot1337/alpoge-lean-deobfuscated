@@ -1,6 +1,9 @@
 /- Reading edition
 Bounds first and mixed differences of biquadratic forms at a nonarchimedean absolute value
 and derives projective triviality of sufficiently close torsion differences.
+Warning: `hFiltrationEq2` is the biquadratic form evaluation itself. No filtration or
+equation is involved. `ad` is the ultrametric bound for a sum. `hRNonneg12` carries two
+meanings here: nonnegativity of a product of radii, and nonnegativity of one radius.
 -/
 
 import Mathlib
@@ -16,26 +19,26 @@ theorem biquadratic_eval_smul (l : (Fin 2 → ι) × (Fin 2 → ι) → K) (c d 
   exact Finset.sum_congr rfl fun q _ => by ring
 theorem abs_mul_le_mul (h : v s ≤ r) (h' : v t ≤ r') : v (s * t) ≤ r * r' := (v.map_mul s t).trans_le (mul_le_mul h h' (v.nonneg t) ((v.nonneg s).trans h))
 
-variable (hNonarch4 : IsNonarchimedean v)
-include hNonarch4
-theorem ad (h : v s ≤ r) (h' : v t ≤ r) : v (s + t) ≤ r := (hNonarch4 s t).trans (max_le h h')
-theorem abs_sub_le_of_le2 (h : v s ≤ r) (h' : v t ≤ r) : v (s - t) ≤ r := sub_eq_add_neg s t ▸ ad hNonarch4 h ((v.map_neg t).trans_le h')
-theorem abs_eq_one_of_sub_lt_one (h : v s = 1) (h' : v (t - s) ≤ r) (r1 : r < 1) : v t = 1 := le_antisymm (sub_add_cancel t s ▸ ad hNonarch4 (h'.trans r1.le) h.le) (not_lt.1 fun q =>
-  (max_lt q r1).not_ge (h ▸ sub_sub_cancel t s ▸ abs_sub_le_of_le2 hNonarch4 (le_max_left _ _) (h'.trans (le_max_right _ _))))
+variable (hNonarch : IsNonarchimedean v)
+include hNonarch
+theorem ad (h : v s ≤ r) (h' : v t ≤ r) : v (s + t) ≤ r := (hNonarch s t).trans (max_le h h')
+theorem abs_sub_le_of_le2 (h : v s ≤ r) (h' : v t ≤ r) : v (s - t) ≤ r := sub_eq_add_neg s t ▸ ad hNonarch h ((v.map_neg t).trans_le h')
+theorem abs_eq_one_of_sub_lt_one (h : v s = 1) (h' : v (t - s) ≤ r) (r1 : r < 1) : v t = 1 := le_antisymm (sub_add_cancel t s ▸ ad hNonarch (h'.trans r1.le) h.le) (not_lt.1 fun q =>
+  (max_lt q r1).not_ge (h ▸ sub_sub_cancel t s ▸ abs_sub_le_of_le2 hNonarch (le_max_left _ _) (h'.trans (le_max_right _ _))))
 theorem abs_bilinear_sum_le_mul {M : Type} [Fintype M] {l : M × M → K} {u w : M → K} (hl : ∀ q, v (l q) ≤ 1) (hRNonneg12 : 0 ≤ r * r') (hu : ∀ m, v (u m) ≤ r) (hw : ∀ m, v (w m) ≤ r') :
     v (∑ q, l q * (u q.1 * w q.2)) ≤ r * r' :=
-  Finset.sum_induction _ (v · ≤ r * r') (fun _ _ => ad hNonarch4) (by simpa using hRNonneg12) fun q _ => (abs_mul_le_mul (hl q) (abs_mul_le_mul (hu _) (hw _))).trans_eq (one_mul _)
+  Finset.sum_induction _ (v · ≤ r * r') (fun _ _ => ad hNonarch) (by simpa using hRNonneg12) fun q _ => (abs_mul_le_mul (hl q) (abs_mul_le_mul (hu _) (hw _))).trans_eq (one_mul _)
 
 theorem biquadratic_eval_difference_bounds {l : (Fin 2 → ι) × (Fin 2 → ι) → K} (hl : ∀ q, v (l q) ≤ 1) {y z e : ι → K} (he : ∀ i, v (e i) ≤ 1) (hRNonneg12 : 0 ≤ r) (r1 : r ≤ 1) (hy : ∀ i, v (y i - e i) ≤ r) (hz : ∀ i, v (z i - e i) ≤ r) :
     v (hFiltrationEq2 l y z) ≤ 1 ∧ v (hFiltrationEq2 l y z - hFiltrationEq2 l e z) ≤ r ∧ v (hFiltrationEq2 l y z - hFiltrationEq2 l y e) ≤ r ∧ v (hFiltrationEq2 l y z - hFiltrationEq2 l y e - hFiltrationEq2 l e z + hFiltrationEq2 l e e) ≤ r * r := by
   have a : ∀ {y : ι → K}, (∀ i, v (y i - e i) ≤ r) → (∀ m : Fin 2 → ι, v (∏ s, y (m s)) ≤ 1) ∧ ∀ m : Fin 2 → ι, v (∏ s, y (m s) - ∏ s, e (m s)) ≤ r := fun {y} h => by
-    have b : ∀ i, v (y i) ≤ 1 := fun i => sub_add_cancel (y i) (e i) ▸ ad hNonarch4 ((h i).trans r1) (he i)
+    have b : ∀ i, v (y i) ≤ 1 := fun i => sub_add_cancel (y i) (e i) ▸ ad hNonarch ((h i).trans r1) (he i)
     simp only [Fin.prod_univ_two]
     refine ⟨fun m => (abs_mul_le_mul (b _) (b _)).trans_eq (one_mul _), fun m => ?_⟩
     rw [show y (m 0) * y (m 1) - e (m 0) * e (m 1) = y (m 0) * (y (m 1) - e (m 1)) + e (m 1) * (y (m 0) - e (m 0)) by ring]
-    exact ad hNonarch4 ((abs_mul_le_mul (b _) (h _)).trans_eq (one_mul _)) ((abs_mul_le_mul (he _) (h _)).trans_eq (one_mul _))
-  refine ⟨(abs_bilinear_sum_le_mul hNonarch4 hl (by simp) (a hy).1 (a hz).1).trans_eq (one_mul _), le_trans (congrArg v ?_).le ((abs_bilinear_sum_le_mul hNonarch4 hl (by simpa) (a hy).2 (a hz).1).trans_eq (mul_one _)),
-    le_trans (congrArg v ?_).le ((abs_bilinear_sum_le_mul hNonarch4 hl (by simpa) (a hy).1 (a hz).2).trans_eq (one_mul _)), le_trans (congrArg v ?_).le (abs_bilinear_sum_le_mul hNonarch4 hl (by positivity) (a hy).2 (a hz).2)⟩ <;>
+    exact ad hNonarch ((abs_mul_le_mul (b _) (h _)).trans_eq (one_mul _)) ((abs_mul_le_mul (he _) (h _)).trans_eq (one_mul _))
+  refine ⟨(abs_bilinear_sum_le_mul hNonarch hl (by simp) (a hy).1 (a hz).1).trans_eq (one_mul _), le_trans (congrArg v ?_).le ((abs_bilinear_sum_le_mul hNonarch hl (by simpa) (a hy).2 (a hz).1).trans_eq (mul_one _)),
+    le_trans (congrArg v ?_).le ((abs_bilinear_sum_le_mul hNonarch hl (by simpa) (a hy).1 (a hz).2).trans_eq (one_mul _)), le_trans (congrArg v ?_).le (abs_bilinear_sum_le_mul hNonarch hl (by positivity) (a hy).2 (a hz).2)⟩ <;>
   · simp only [hFiltrationEq2, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun q _ => by ring
 
@@ -72,7 +75,7 @@ theorem sub_proportional_zero_of_torsion_congruent {x : T → ι → K} {L : ι 
     obtain ⟨j, hj⟩ := exists_eq_ciSup_of_finite (f := fun i => v (x b i))
     obtain ⟨i, hi⟩ := exists_eq_ciSup_of_finite (f := fun i => v (x a i))
     have hSupAttained : v (x a j) = ⨆ i, v (x a i) := (le a j).antisymm (not_lt.1 fun q => by
-      have c := (hNonarch4 _ _).trans_lt (max_lt (cg i j) ((abs_mul_le_mul le_rfl (le b i)).trans_lt (mul_lt_mul_of_pos_right q (hSupPos b))))
+      have c := (hNonarch _ _).trans_lt (max_lt (cg i j) ((abs_mul_le_mul le_rfl (le b i)).trans_lt (mul_lt_mul_of_pos_right q (hSupPos b))))
       rw [sub_add_cancel, map_mul, hi, hj] at c
       exact c.false)
     obtain ⟨α, pα, -, hα, k, l, g⟩ := hNormalize a j hSupAttained
@@ -84,15 +87,15 @@ theorem sub_proportional_zero_of_torsion_congruent {x : T → ι → K} {L : ι 
     obtain ⟨m, hm⟩ := hMaxExists _ d
     obtain ⟨c, hc⟩ := hBiquadFactor pα pα (hPTrivial _) (sub_self a ▸ e0)
     obtain ⟨c', hc'⟩ := hBiquadFactor pα pβ (hPTrivial _) (hPTrivial _)
-    have D := fun l => (biquadratic_eval_difference_bounds hNonarch4 (hL (k, l)) (fun i => (hα i).1) (v.nonneg _) (d m).le (z α (v.nonneg _)) hm).2.2.1
-    have D1 := (biquadratic_eval_difference_bounds hNonarch4 (hL (k, o)) (fun i => (hα i).1) le_rfl zero_le_one (z α le_rfl) (z α le_rfl)).1
+    have D := fun l => (biquadratic_eval_difference_bounds hNonarch (hL (k, l)) (fun i => (hα i).1) (v.nonneg _) (d m).le (z α (v.nonneg _)) hm).2.2.1
+    have D1 := (biquadratic_eval_difference_bounds hNonarch (hL (k, o)) (fun i => (hα i).1) le_rfl zero_le_one (z α le_rfl) (z α le_rfl)).1
     simp only [hc, hc', heOne, mul_one] at D D1 g
     have Do := D o
     rw [heOne, mul_one] at Do
-    have u := abs_eq_one_of_sub_lt_one hNonarch4 (D1.antisymm (g.trans ((abs_mul_le_mul le_rfl (he l)).trans_eq (mul_one _)))) Do (d m)
+    have u := abs_eq_one_of_sub_lt_one hNonarch (D1.antisymm (g.trans ((abs_mul_le_mul le_rfl (he l)).trans_eq (mul_one _)))) Do (d m)
     have u0 := v.pos_iff.1 (one_pos.trans_eq u.symm)
     have u1 := right_ne_zero_of_mul u0
-    refine ⟨(x (a - b) o)⁻¹ • x (a - b), ⟨_, inv_ne_zero u1, rfl⟩, inv_mul_cancel₀ u1, fun i => lt_of_le_of_lt (le_trans (le_of_eq ?_) (abs_sub_le_of_le2 hNonarch4 (D i) ((abs_mul_le_mul Do (he i)).trans_eq (mul_one _)))) (d m)⟩
+    refine ⟨(x (a - b) o)⁻¹ • x (a - b), ⟨_, inv_ne_zero u1, rfl⟩, inv_mul_cancel₀ u1, fun i => lt_of_le_of_lt (le_trans (le_of_eq ?_) (abs_sub_le_of_le2 hNonarch (D i) ((abs_mul_le_mul Do (he i)).trans_eq (mul_one _)))) (d m)⟩
     rw [← one_mul (v _), ← u, ← map_mul, Pi.smul_apply, smul_eq_mul]
     congr 1
     field_simp
@@ -103,7 +106,7 @@ theorem sub_proportional_zero_of_torsion_congruent {x : T → ι → K} {L : ι 
   have r1 : r < 1 := hr ▸ hp m
   rw [hr] at hm
   obtain ⟨c₀, h₀⟩ := hBiquadFactor e0 e0 ((add_zero (0 : T)).symm ▸ e0) ((sub_zero (0 : T)).symm ▸ e0)
-  have u₀ : v c₀ = 1 := le_antisymm (by simpa [h₀, heOne] using (biquadratic_eval_difference_bounds hNonarch4 (hL (o, o)) he hRNonneg12 r1.le (z e hRNonneg12) (z e hRNonneg12)).1)
+  have u₀ : v c₀ = 1 := le_antisymm (by simpa [h₀, heOne] using (biquadratic_eval_difference_bounds hNonarch (hL (o, o)) he hRNonneg12 r1.le (z e hRNonneg12) (z e hRNonneg12)).1)
     (g₀.trans (h₀ k₀ l₀ ▸ (abs_mul_le_mul (abs_mul_le_mul le_rfl (he _)) (he _)).trans_eq (by simp)))
   have key : ∀ j : ℕ, ∃ y, P (j • (a - b)) y ∧ y o = 1 ∧ ∀ i, v (y i - e i - j * (p i - e i)) ≤ r * r := fun j => by
     induction j with
@@ -111,19 +114,19 @@ theorem sub_proportional_zero_of_torsion_congruent {x : T → ι → K} {L : ι 
     | succ j ih =>
       obtain ⟨y, hyP, yo, hy⟩ := ih
       have hy' : ∀ i, v (y i - e i) ≤ r := fun i => sub_add_cancel (y i - e i) (j * (p i - e i)) ▸
-        ad hNonarch4 ((hy i).trans (mul_le_of_le_one_left hRNonneg12 r1.le)) ((abs_mul_le_mul (IsNonarchimedean.apply_natCast_le_one_of_isNonarchimedean (by simp) v.map_one hNonarch4) (hm i)).trans_eq (one_mul _))
+        ad hNonarch ((hy i).trans (mul_le_of_le_one_left hRNonneg12 r1.le)) ((abs_mul_le_mul (IsNonarchimedean.apply_natCast_le_one_of_isNonarchimedean (by simp) v.map_one hNonarch) (hm i)).trans_eq (one_mul _))
       obtain ⟨μ, hμ⟩ := hBiquadFactor hyP e0 ((add_zero (j • (a - b))).symm ▸ hyP) ((sub_zero (j • (a - b))).symm ▸ hyP)
       obtain ⟨ν, hν⟩ := hBiquadFactor e0 pp ((zero_add (a - b)).symm ▸ pp) (hPTrivial _)
       obtain ⟨κ, hκ⟩ := hBiquadFactor hyP pp (hPTrivial _) (hPTrivial _)
-      have D := fun i => (biquadratic_eval_difference_bounds hNonarch4 (hL (i, o)) he hRNonneg12 r1.le hy' hm).2
-      have D' := (biquadratic_eval_difference_bounds hNonarch4 (hL (o, o)) he hRNonneg12 r1.le hy' (z e hRNonneg12)).2.1
+      have D := fun i => (biquadratic_eval_difference_bounds hNonarch (hL (i, o)) he hRNonneg12 r1.le hy' hm).2
+      have D' := (biquadratic_eval_difference_bounds hNonarch (hL (o, o)) he hRNonneg12 r1.le hy' (z e hRNonneg12)).2.1
       have Do := D o
       simp only [hμ, hν, hκ, h₀, yo, heOne, hpOne, mul_one] at D D' Do
-      have u := abs_eq_one_of_sub_lt_one hNonarch4 (abs_eq_one_of_sub_lt_one hNonarch4 u₀ D' r1) Do.2.1 r1
+      have u := abs_eq_one_of_sub_lt_one hNonarch (abs_eq_one_of_sub_lt_one hNonarch u₀ D' r1) Do.2.1 r1
       have u1 := right_ne_zero_of_mul (left_ne_zero_of_mul (v.pos_iff.1 (one_pos.trans_eq u.symm)))
       rw [succ_nsmul]
       refine ⟨_ • x _, ⟨_, inv_ne_zero u1, rfl⟩, inv_mul_cancel₀ u1, fun i => le_trans (le_of_eq ?_)
-        (ad hNonarch4 (abs_sub_le_of_le2 hNonarch4 (abs_sub_le_of_le2 hNonarch4 (abs_sub_le_of_le2 hNonarch4 (D i).2.2 ((abs_mul_le_mul Do.2.2 (he i)).trans_eq (mul_one _))) (abs_mul_le_mul Do.2.1 (hy' i))) (abs_mul_le_mul Do.1 (hm i))) ((abs_mul_le_mul u.le (hy i)).trans_eq (one_mul _)))⟩
+        (ad hNonarch (abs_sub_le_of_le2 hNonarch (abs_sub_le_of_le2 hNonarch (abs_sub_le_of_le2 hNonarch (D i).2.2 ((abs_mul_le_mul Do.2.2 (he i)).trans_eq (mul_one _))) (abs_mul_le_mul Do.2.1 (hy' i))) (abs_mul_le_mul Do.1 (hm i))) ((abs_mul_le_mul u.le (hy i)).trans_eq (one_mul _)))⟩
       rw [← one_mul (v _), ← u, ← map_mul, Pi.smul_apply, smul_eq_mul, Nat.cast_succ]
       congr 1
       field_simp

@@ -1,6 +1,8 @@
 /- Reading edition
 Uses linearity of logarithmic derivatives, reconstruction of tangent vectors, and a
 determinant identity to obtain a tangent complement from bounded spanning directions.
+Warning: `logDerivMinor` is a determinant value, not an existence
+statement. Its nonvanishing is what the proofs use.
 -/
 
 import P.Vojta.S.ScaledTangentGeneratorsAndPlaceBounds

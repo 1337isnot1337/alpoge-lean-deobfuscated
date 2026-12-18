@@ -1,7 +1,7 @@
 /- Reading edition
-For 1 ≤ d, 2 ≤ r, 2s+1 ≤ l, requiredDegree ≤ k < p, τ ≥ 0 and nonzero δ-homogeneous
-h (δ ≤ κ) with Frobenius lift in auxiliaryProductSpace, embedCopy puts the lift of
-interpolatedProduct 0 in (null 1 ⊔ relations) * weightAtMost (requiredDegree/2).
+Transports span and relation membership through copy embeddings and combines per-copy
+bounds to show the initial interpolated product lies in the first null stage plus
+relations, times the weight space at half the required degree.
 -/
 
 import P.ExplicitBounds.S.SubstitutedFormAuxiliaryMembership

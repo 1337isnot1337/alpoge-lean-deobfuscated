@@ -1,7 +1,7 @@
 /- Reading edition
 Bounds elementary symmetric functions and power sums of roots whose polynomial
-coefficients are zeroth Witt coordinates, then proves that summing over roots preserves
-filtration bounds.
+coefficients are zeroth Witt coordinates. A general filtered evaluation bound and a
+power span then show that summing over roots preserves filtration bounds.
 -/
 
 module
@@ -82,13 +82,13 @@ theorem aeval_esymm_mem_eval_space {N : ℕ} (e : Fin N → S) (hn : 0 < n)
   rw [MvPolynomial.aeval_esymm_eq_multiset_esymm]
   set s := Multiset.map e Finset.univ.val with hs
   have hcard : Multiset.card s = N := by simp [hs]
-  rcases lt_or_ge N b with hNB | hNB
-  · rw [Multiset.esymm, Multiset.powersetCard_eq_empty _ (by rw [hcard]; exact hNB)]
+  rcases lt_or_ge N b with hNCase | hNCase
+  · rw [Multiset.esymm, Multiset.powersetCard_eq_empty _ (by rw [hcard]; exact hNCase)]
     simp
   · have hProdEq : (s.map fun t => X - C t).prod = ∏ i, (X - C (e i)) := by
       rw [hs, Multiset.map_map]; rfl
     have hc := Multiset.prod_X_sub_C_coeff s (k := N - b) (by omega)
-    rw [hProdEq, hcard, Nat.sub_sub_self hNB] at hc
+    rw [hProdEq, hcard, Nat.sub_sub_self hNCase] at hc
     obtain ⟨l, hl⟩ := he (N - b) (by omega)
     have hEsymmEq : s.esymm b = (-1) ^ b * (x l).coeff 0 := by
       rw [← hl, hc, ← mul_assoc, ← pow_add, Even.neg_one_pow ⟨b, rfl⟩, one_mul]

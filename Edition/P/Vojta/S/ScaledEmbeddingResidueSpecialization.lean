@@ -2,6 +2,9 @@
 Proves that regularity, coordinates, logarithmic derivative directions and spanning
 properties of a scaled embedding commute with the residue map of a local point,
 transferring them to the residue field.
+Warning: `𝒢.derivationEvalMatrix 𝒢.D ξ (j i) l` in
+`val_logDerivDirection_basis` is the exact residue-field numerator
+`𝒢.z.val (𝒢.D (j i) (ξ l))`, not an Ackermann bound.
 -/
 
 import P.Vojta.S.ScaledTangentGeneratorsAndPlaceBounds

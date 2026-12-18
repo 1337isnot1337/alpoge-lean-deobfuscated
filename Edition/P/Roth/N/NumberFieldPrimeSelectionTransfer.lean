@@ -1,6 +1,12 @@
 /- Reading edition
-Defines uniform prime selection bounds for number fields and formulates their reduction to
-integer vanishing estimates with an enlarged size parameter.
+Defines NumberFieldWittVanishingBound, UniformPrimeSelectionBound,
+PrimeSelectionTransferFiveMulSq, importedKappa31, and
+PrimeSelectionOfIntegerVanishing. It proves no theorem.
+PrimeSelectionTransferFiveMulSq states that a prime selection bound with size
+parameter 5 * k ^ 2 implies the Witt vanishing bound with size parameter k.
+PrimeSelectionOfIntegerVanishing states that uniformIntegerVanishing B together with
+numberFieldVanishingReduction growthBound implies UniformPrimeSelectionBound
+(importedKappa31 B growthBound).
 -/
 
 import P.Arithmetic.U.UniformArithmeticVanishingBounds
@@ -37,10 +43,10 @@ def PrimeSelectionTransferFiveMulSq : Prop :=
   ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k J₀ Q : ℕ), 0 < k →
     NumberFieldPrimeSelectionVanishing d ι κ n s (5 * k ^ 2) J₀ Q → NumberFieldWittVanishingBound d ι κ n s k J₀ Q
 
-def importedKappa31 (B growthBound2 : ℕ → ℕ) (k : ℕ) : ℕ := (B (growthBound2 k) + 1) * (growthBound2 k + 1)
+def importedKappa31 (B growthBound : ℕ → ℕ) (k : ℕ) : ℕ := (B (growthBound k) + 1) * (growthBound k + 1)
 
 def PrimeSelectionOfIntegerVanishing : Prop :=
-  ∀ B growthBound2 : ℕ → ℕ, uniformIntegerVanishing B → numberFieldVanishingReduction growthBound2 →
-      UniformPrimeSelectionBound (importedKappa31 B growthBound2)
+  ∀ B growthBound : ℕ → ℕ, uniformIntegerVanishing B → numberFieldVanishingReduction growthBound →
+      UniformPrimeSelectionBound (importedKappa31 B growthBound)
 
 end ArithmeticCore.Roth2.Subspace2

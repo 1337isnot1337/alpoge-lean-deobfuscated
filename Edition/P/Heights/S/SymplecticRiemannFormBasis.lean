@@ -2,6 +2,7 @@
 Shows that the imaginary part of a positive definite Hermitian form is an alternating
 nondegenerate real form, then derives a symplectic lattice basis and a normalized period
 matrix representation for the lattice.
+Warning: `hIdem4` is the vanishing of the form on pairs of first basis vectors, not idempotence. `reduction_main` is the normalized period matrix representation. `remaining_condition` is the period map and `hcLe2` is the complex structure matrix.
 -/
 
 import P.AdditionalResults.S.SymplecticBasisForAlternatingLattices
@@ -32,10 +33,10 @@ theorem exists_symplectic_lattice_basis (k : IsFullLattice2 Λ) {B : (Fin g → 
   obtain ⟨β, hβ⟩ : ∃ β : Λ.toIntSubmodule →ₗ[ℤ] Λ.toIntSubmodule →ₗ[ℤ] ℤ, ∀ u v, B u.1 v.1 = β u v :=
     ⟨LinearMap.mk₂ ℤ n (fun a b c => j (by simp [← hn])) (fun r a b => j (by rw [← hn, Submodule.coe_smul, map_zsmul, LinearMap.smul_apply, hn, zsmul_eq_mul, smul_eq_mul, Int.cast_mul]))
       (fun a b c => j (by simp [← hn])) fun r a b => j (by rw [← hn, Submodule.coe_smul, map_zsmul, hn, zsmul_eq_mul, smul_eq_mul, Int.cast_mul]), hn⟩
-  obtain ⟨e, f, d, d0, hIdem4, decodeCentered, decodeShift, sp⟩ := Jacobian2.J.exists_symplectic_basis_of_nondegenerate (β := β) (g := g) (fun u v => j (by rw [Int.cast_neg, ← hβ, ← hβ, alt]))
+  obtain ⟨e, f, d, d0, hIdem4, hBfFZero, hBeFDelta, sp⟩ := Jacobian2.J.exists_symplectic_basis_of_nondegenerate (β := β) (g := g) (fun u v => j (by rw [Int.cast_neg, ← hβ, ← hβ, alt]))
     (fun u o => Subtype.ext (nd _ (LinearMap.ext_on k.2 fun v m => (hβ u ⟨v, m⟩).trans (by simp [o]))))
     (by rw [ZLattice.rank ℝ, finrank_real_of_complex, Module.finrank_fin_fun])
-  refine ⟨fun i => e i, fun i => f i, d, fun i => ⟨(e i).2, (f i).2, d0 i⟩, fun i j => ⟨by simp [hβ, hIdem4], by simp [hβ, decodeCentered], by simp [hβ, decodeShift]⟩, fun w m => ?_⟩
+  refine ⟨fun i => e i, fun i => f i, d, fun i => ⟨(e i).2, (f i).2, d0 i⟩, fun i j => ⟨by simp [hβ, hIdem4], by simp [hβ, hBfFZero], by simp [hβ, hBeFDelta]⟩, fun w m => ?_⟩
   obtain ⟨a, b, p⟩ := sp ⟨w, m⟩
   exact ⟨a, b, (congrArg Subtype.val p).trans (by rw [Submodule.coe_add, Submodule.coe_sum, Submodule.coe_sum]; rfl)⟩
 theorem conjTranspose_mul_transpose_apply (a c : Fin g → Fin g → ℂ) (i j : Fin g) : (((of a)ᵀ)ᴴ * H * (of c)ᵀ) i j = hermitianForm H (c j) (a i) := by rw [Matrix.mul_assoc]; rfl
@@ -47,13 +48,13 @@ theorem reduction_main (k : IsFullLattice2 Λ) (h : H.PosDef) (int : ∀ l ∈ �
   obtain ⟨e, f, d, m, p, sp⟩ := exists_symplectic_lattice_basis k alt nd fun l a l' b => hB l l' ▸ int l a l' b
   have d0 : ∀ i, (d i : ℝ) ≠ 0 := fun i => Nat.cast_ne_zero.2 (m i).2.2
   obtain ⟨f', hf'⟩ : ∃ f' : Fin g → Fin g → ℂ, ∀ i, f' i = (d i : ℝ)⁻¹ • f i := ⟨_, fun _ => rfl⟩
-  have decodeCentered : ∀ i j, B (f' i) (f' j) = 0 := fun i j => by simp only [hf', map_smul, LinearMap.smul_apply, (p i j).2.1, smul_zero]
-  have decodeShift : ∀ i j, B (e i) (f' j) = if i = j then 1 else 0 := fun i j => by
+  have hBfFZero : ∀ i j, B (f' i) (f' j) = 0 := fun i j => by simp only [hf', map_smul, LinearMap.smul_apply, (p i j).2.1, smul_zero]
+  have hBeFDelta : ∀ i j, B (e i) (f' j) = if i = j then 1 else 0 := fun i j => by
     rw [hf', map_smul, (p i j).2.2]
     split_ifs with q
     exacts [q ▸ inv_mul_cancel₀ (d0 i), smul_zero _]
-  obtain ⟨dt, sg⟩ := det_ne_zero_and_period_matrix (N := (of f')ᵀ) (E := (of e)ᵀ) h one_pos (fun i j => by rw [conjTranspose_mul_transpose_apply, hB, decodeCentered]) (fun i j => by rw [conjTranspose_mul_transpose_apply, hB, (p j i).1]) fun i j => by
-    rw [conjTranspose_mul_transpose_apply, hB, decodeShift]
+  obtain ⟨dt, sg⟩ := det_ne_zero_and_period_matrix (N := (of f')ᵀ) (E := (of e)ᵀ) h one_pos (fun i j => by rw [conjTranspose_mul_transpose_apply, hB, hBfFZero]) (fun i j => by rw [conjTranspose_mul_transpose_apply, hB, (p j i).1]) fun i j => by
+    rw [conjTranspose_mul_transpose_apply, hB, hBeFDelta]
     exact if_congr eq_comm rfl rfl
   obtain ⟨T, hT⟩ : ∃ T : V (Fin g) →ₗ[ℝ] Fin g → ℂ, ∀ a, T a = ∑ i, a.1 i • e i + ∑ i, a.2 i • f' i :=
     ⟨(Fintype.linearCombination ℝ e).coprod (Fintype.linearCombination ℝ f'), fun _ => rfl⟩
@@ -75,10 +76,10 @@ theorem reduction_main (k : IsFullLattice2 Λ) (h : H.PosDef) (int : ∀ l ∈ �
     obtain ⟨c, hc⟩ := Finset.dvd_prod_of_mem d (Finset.mem_univ i)
     rw [hc, smul_comm, mul_comm, mul_smul, hf', ← Nat.cast_smul_eq_nsmul ℝ (d i), smul_inv_smul₀ (d0 i)]
     exact (Int.cast_smul_eq_zsmul ℝ (l.2 i) (c • f i)).symm ▸ zsmul_mem (nsmul_mem (m i).2.1 c) _
-  · have hBDual : ∀ i j, B (f' i) (e j) = -if j = i then 1 else 0 := fun i j => by rw [alt, decodeShift]
+  · have hBDual : ∀ i j, B (f' i) (e j) = -if j = i then 1 else 0 := fun i j => by rw [alt, hBeFDelta]
     have hIdem4 := fun i j => (p i j).1
     rw [hB, hT, hT, sym, dotProduct_comm a.1, dotProduct_comm a.2]
-    simp only [map_add, map_sum, map_smul, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, hIdem4, decodeCentered, decodeShift, hBDual]
+    simp only [map_add, map_sum, map_smul, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, hIdem4, hBfFZero, hBeFDelta, hBDual]
     simp [dotProduct, sub_eq_neg_add]
 
 end CanonicalHeights2.P.SymplecticRiemannFormBasis

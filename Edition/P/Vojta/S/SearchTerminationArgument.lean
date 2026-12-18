@@ -1,7 +1,7 @@
 /- Reading edition
-Shows the search procedure terminates by splitting on whether a positive witness exists or
-the bad set has bounded cardinality, using theta self bounds and zero detection by a
-relation.
+Proves the search termination statement by splitting on a positive witness or a field
+extension case, transferring a twisted ratio witness and an odd integrality certificate
+to a common field, and detecting zero through a relation.
 -/
 
 import P.Vojta.C.CommonFieldsAndRatioWitnesses
@@ -40,7 +40,7 @@ theorem search_termination_statement_holds : searchTerminationStatement := by
       (g (.inr (.inr false))) := by
     rw [← map_ratio_witness_iff2 hThetaBound φ, ha, hg, ht, hPhiF]
     exact hneg
-  have hPred : oddIntegralityCertificate r (ψ ∘ fun i => g (.inl i)) n N (ψ ∘ fun i => g (.inr (.inl i))) (ψ (g (.inr (.inr true)))) := by
+  have hOddCert : oddIntegralityCertificate r (ψ ∘ fun i => g (.inl i)) n N (ψ ∘ fun i => g (.inr (.inl i))) (ψ (g (.inr (.inr true)))) := by
     refine ⟨ψ (g (.inr (.inr false))), fun h => hf ?_, (map_ratio_witness_iff2 hThetaBound ψ _ _ _ _ _ _ _).2 hB0⟩
     rw [← hPhiF, (map_eq_zero ψ).1 h, map_zero]
   have hz : ∀ j, (ψ ∘ fun i => g (.inl i)) j = 0 ↔ x' j = 0 := fun j => by
@@ -48,18 +48,18 @@ theorem search_termination_statement_holds : searchTerminationStatement := by
     simp only [Function.comp_apply, map_eq_zero]
   have hS'' : MutuallyComparable (truncateCoordinates r x) (ψ ∘ fun i => g (.inl i)) := fun q => by
     rw [hS q, ← ha, aeval_comp_int, aeval_comp_int, map_eq_zero φ, map_eq_zero ψ]
-  obtain ⟨EventuallyPeriodicSet, -, hProj⟩ := hZeroDetected.proj
+  obtain ⟨EventuallyPeriodicSet, -, hProjIff⟩ := hZeroDetected.proj
   have hP'' : Proj E r (ψ ∘ fun i => g (.inl i)) := by
-    have h1 : HasAuxiliarySolution (EventuallyPeriodicSet (E, r)) (truncateCoordinates r x) := (hProj (E, r) _).1 ((proj_truncate_iff E r x).2 hP)
-    exact (hProj (E, r) _).2 (hHeightComp.shadow _ _ _ hS'' h1)
+    have h1 : HasAuxiliarySolution (EventuallyPeriodicSet (E, r)) (truncateCoordinates r x) := (hProjIff (E, r) _).1 ((proj_truncate_iff E r x).2 hP)
+    exact (hProjIff (E, r) _).2 (hHeightComp.shadow _ _ _ hS'' h1)
   have hNondeg : HasNonzeroEvenAndOddCoordinates r (ψ ∘ fun i => g (.inl i)) := by
     obtain ⟨⟨i, hi, h1⟩, ⟨j, hj, h2⟩⟩ := hL'
     exact ⟨⟨i, hi, fun h => h1 ((hz _).1 h)⟩, ⟨j, hj, fun h => h2 ((hz _).1 h)⟩⟩
   obtain ⟨EN, -, hNeg⟩ := hZeroDetected.neg
   obtain ⟨W, -, hW⟩ := hRegularity
   obtain ⟨p, hpW, ⟨t0, ht0⟩, hPW⟩ := hW (EN (E, r, n, N)) (ψ ∘ fun i => g (.inr (.inl i)))
-  have hPredS : HasAuxiliarySolution (EN (E, r, n, N)) (prepend (ψ (g (.inr (.inr true)))) (ψ ∘ fun i => g (.inr (.inl i)))) :=
-    (hNeg (E, r, n, N) _).1 ⟨_, hP'', hNondeg, hPred⟩
+  have hAuxSol : HasAuxiliarySolution (EN (E, r, n, N)) (prepend (ψ (g (.inr (.inr true)))) (ψ ∘ fun i => g (.inr (.inl i)))) :=
+    (hNeg (E, r, n, N) _).1 ⟨_, hP'', hNondeg, hOddCert⟩
   have hPNe : p.val (prepend (ψ (g (.inr (.inr true)))) (ψ ∘ fun i => g (.inr (.inl i)))) ≠ 0 := by
     intro h0
     have e1 : p.val (prepend (g (.inr (.inr true))) fun i => g (.inr (.inl i))) = 0 := by
@@ -100,13 +100,13 @@ theorem search_termination_statement_holds : searchTerminationStatement := by
         simp
     rw [← hEvalComp, hPZeroG, map_zero]
   rcases hPW with hA | hB'
-  · exact absurd (hA _ hPredS) hPNe
+  · exact absurd (hA _ hAuxSol) hPNe
   refine ⟨n, max N (W (encode (EN (E, r, n, N)))), Or.inr ⟨ψ ∘ fun i => g (.inr (.inl i)), p,
     le_max_of_le_right hpW, ⟨t0, ht0⟩, fun s hs => ?_⟩⟩
-  have hPredGen : HasAuxiliarySolution (EN (E, r, n, N)) (prepend s (ψ ∘ fun i => g (.inr (.inl i)))) := by
+  have hAuxSolGen : HasAuxiliarySolution (EN (E, r, n, N)) (prepend s (ψ ∘ fun i => g (.inr (.inl i)))) := by
     by_contra hc
     exact hs (hB' s hc)
-  obtain ⟨witness, h1, h2, h3⟩ := (hNeg (E, r, n, N) _).2 hPredGen
+  obtain ⟨witness, h1, h2, h3⟩ := (hNeg (E, r, n, N) _).2 hAuxSolGen
   exact ⟨witness, h1, h2, ratio_condition_mono hThetaBound (le_max_left _ _) h3⟩
 
 end ArithmeticCore.Vojta

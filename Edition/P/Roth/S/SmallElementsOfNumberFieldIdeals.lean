@@ -1,6 +1,9 @@
 /- Reading edition
-Proves that every nonzero ideal contains a nonzero element whose infinite-place absolute
-values are bounded in terms of the ideal norm and field discriminant.
+Proves that every nonzero ideal contains a nonzero element with all infinite-place
+absolute values below t when the ideal norm, discriminant, and degree satisfy the
+stated strict inequality. It then packages the bound with absolute values at most
+exp (discriminantHeightBound F d) times the ideal norm to the power 1 / d, where
+d is the field degree.
 -/
 
 module
@@ -13,7 +16,7 @@ namespace ArithmeticCore.Roth2.Subspace2
 open NumberField NumberField.InfinitePlace NumberField.mixedEmbedding MeasureTheory ArithmeticCore
 open scoped NNReal nonZeroDivisors
 
-theorem exists_nonzero_mem_ideal_forall_place_lt {F : Type} [Field F] [NumberField F] (U : Ideal (𝓞 F)) (hU : U ≠ ⊥)
+theorem exists_nonzero_mem_ideal_forall_infinitePlace_lt {F : Type} [Field F] [NumberField F] (U : Ideal (𝓞 F)) (hU : U ≠ ⊥)
     (t : ℝ≥0) (ht : (Ideal.absNorm U : ℝ) * √|(discr F : ℝ)| * 2 ^ Module.finrank ℚ F <
       (t : ℝ) ^ Module.finrank ℚ F) :
     ∃ u ∈ U, u ≠ 0 ∧ ∀ w : InfinitePlace F, w (u : F) < t := by
@@ -100,7 +103,7 @@ theorem small_ideal_element : SmallNonzeroIdealElement := by
     rw [mul_pow, one_div, Real.rpow_inv_natCast_pow hN.le (by omega)]
   have hExpLe : Real.exp (discriminantHeightBound F d) ≤ Real.exp (discriminantHeightBound F d) ^ d :=
     le_self_pow₀ (Real.one_le_exp (by linarith)) (by omega)
-  obtain ⟨u, hu, hu0, hlt⟩ := exists_nonzero_mem_ideal_forall_place_lt U hU
+  obtain ⟨u, hu, hu0, hlt⟩ := exists_nonzero_mem_ideal_forall_infinitePlace_lt U hU
     (Real.toNNReal (Real.exp (discriminantHeightBound F d) * (Ideal.absNorm U : ℝ) ^ ((1 : ℝ) / d))) (by
       rw [Real.coe_toNNReal _ hB0, hd, hPowEq]
       calc (Ideal.absNorm U : ℝ) * √|(discr F : ℝ)| * 2 ^ d

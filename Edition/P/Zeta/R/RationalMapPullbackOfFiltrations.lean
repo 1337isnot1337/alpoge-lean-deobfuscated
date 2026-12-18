@@ -1,7 +1,10 @@
 /- Reading edition
 Pulls approximable families and filtrations back along the rational map defined by a
-coprime polynomial pair over ℤ/p. It proves the pullback commutes with Frobenius,
-preserves value and top, and scales degree by the pair degree.
+coprime polynomial pair over ℤ/p. It proves the pullback commutes with Frobenius root
+extraction, preserves value and top, is monotone and distance contracting, and has
+degree at most the pair degree times the original degree. A local pairing inequality
+weights the pulled back pairing by the ramification order. Warning: `liftPoly12` only
+lifts coefficients to the closure. The suffix carries no value.
 -/
 
 module
@@ -18,7 +21,7 @@ noncomputable section
 namespace ZetaTheory.WeightedSupport2
 open AuxiliaryTheory AuxiliaryTheory.LocalModels AuxiliaryTheory.PrimeCoordinates MetricCone
 
-section AuxiliaryLemmas10
+section PullbackLemmas
 
 variable {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeFieldClosure p)}
 
@@ -76,12 +79,12 @@ theorem projectiveVanishingOrder_eq_ramificationOrder (t : OnePoint (PrimeFieldC
   rw [pairDegree_liftPoly]
   rfl
 
-theorem pullbackFamily_at_eq (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegree f g) {𝔟 : SaturatedFamily M} (hFamily14 : 𝔟.HasFiniteDegree) (n : ℕ)
+theorem pullbackFamily_at_eq (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegree f g) {𝔟 : SaturatedFamily M} (hFiniteDegree : 𝔟.HasFiniteDegree) (n : ℕ)
     (s : OnePoint (PrimeFieldClosure p)) :
     (pullbackSaturated (liftPoly12 f) (liftPoly12 g) (pairDegree (liftPoly12 f) (liftPoly12 g)) 𝔟).at Λ n s = 𝔟.at Λ n (projectiveMapOverClosure f g s) := by
   have hOneLePairDegree : 1 ≤ pairDegree (liftPoly12 f) (liftPoly12 g) := by rw [pairDegree_liftPoly]; exact hδ
   unfold SaturatedFamily.at
-  rw [genericFiber_pullbackSaturated (isCoprime_liftPoly hfg) hOneLePairDegree hFamily14, iterate_rationalMap_comm]
+  rw [genericFiber_pullbackSaturated (isCoprime_liftPoly hfg) hOneLePairDegree hFiniteDegree, iterate_rationalMap_comm]
 
 theorem controlledApprox_pullback (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegree f g) {x : OnePoint (PrimeFieldClosure p) → M.Sub Unit} {n : ℕ}
     {𝔟 : SaturatedFamily M} {ε : ℝ} (h : LocalModels.ControlledApprox Λ x n 𝔟 ε) :
@@ -129,11 +132,11 @@ theorem degree_pullbackApprox_le (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegree f
       exact div_le_div_of_nonneg_right hd (NNReal.coe_nonneg _)⟩)
   simpa using h
 
-theorem pullbackApprox_gen (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegree f g) (n : ℕ) {𝔟 : SaturatedFamily M} (hFamily14 : 𝔟.HasFiniteDegree) :
-    pullbackApprox f g hfg hδ (ApproximableFamily.gen (FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p) n 𝔟 hFamily14) =
+theorem pullbackApprox_gen (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegree f g) (n : ℕ) {𝔟 : SaturatedFamily M} (hFiniteDegree : 𝔟.HasFiniteDegree) :
+    pullbackApprox f g hfg hδ (ApproximableFamily.gen (FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p) n 𝔟 hFiniteDegree) =
       ApproximableFamily.gen (FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p) n (pullbackSaturated (liftPoly12 f) (liftPoly12 g) (pairDegree (liftPoly12 f) (liftPoly12 g)) 𝔟)
-        (pullbackSaturated_hasFiniteDegree (RationalPullback.isCoprime_liftPoly hfg) (by rw [RationalPullback.pairDegree_liftPoly]; exact hδ) hFamily14) :=
-  ApproximableFamily.ext fun s => (RationalPullback.pullbackFamily_at_eq _ f g hfg hδ hFamily14 n s).symm
+        (pullbackSaturated_hasFiniteDegree (RationalPullback.isCoprime_liftPoly hfg) (by rw [RationalPullback.pairDegree_liftPoly]; exact hδ) hFiniteDegree) :=
+  ApproximableFamily.ext fun s => (RationalPullback.pullbackFamily_at_eq _ f g hfg hδ hFiniteDegree n s).symm
 
 theorem dist_pullbackApprox_le (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegree f g) (x y : ApproximableFamily (FrobeniusData.iterateFrobenius2 (PrimeFieldClosure p) p) M) :
     ValuedLattice.dist2 (pullbackApprox f g hfg hδ x) (pullbackApprox f g hfg hδ y) ≤ ValuedLattice.dist2 x y :=
@@ -169,6 +172,6 @@ theorem localPairing_pullbackApprox (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegre
 def pullbackFiltration (hfg : IsCoprime f g) (hδ : 1 ≤ pairDegree f g) (ξ : FrobeniusProjectiveFiltration p M) : FrobeniusProjectiveFiltration p M :=
   Filtration2.map2 ⟨pullbackApprox f g hfg hδ, pullbackApprox_monotone f g hfg hδ⟩ (val_pullbackApprox f g hfg hδ) (pullbackApprox_top f g hfg hδ) ξ
 
-end AuxiliaryLemmas10
+end PullbackLemmas
 
 end ZetaTheory.WeightedSupport2

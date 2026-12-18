@@ -1,6 +1,9 @@
 /- Reading edition
-Combines prime selection, relation size, discriminant, arithmetic solution, and null
-membership estimates to derive an explicit height bound for annihilators.
+Assumes prime selection, presentation, discriminant, bounded presentation, and null
+membership inputs. From them it proves a bounded weight normal height bound, then the
+integral normal height bound, and a version from integer vanishing inputs. The name
+`importedKappa29` is defined in this module, not imported. The name `hOperator` holds a
+prime selection result in one proof and a prime selection input in another.
 -/
 
 module
@@ -25,8 +28,8 @@ theorem arithmetic_bound_of_prime_selection {B : ℕ → ℕ} {cF : ℕ → ℕ 
   have hOneLeD : 1 ≤ d := by rw [← hd]; exact Module.finrank_pos
   obtain ⟨hCLarge, hcR, hdk, hKAux, hgk, hWeight⟩ := hP N q d t u hN hOneLeD
   obtain ⟨hD0, hD1⟩ := hD F q N matrixScaleBound
-  have hKappaPos : 0 < totalSize N q d t u := by omega
-  have hKappaLeSq : totalSize N q d t u ≤ 5 * totalSize N q d t u ^ 2 :=
+  have hTotalSizePos : 0 < totalSize N q d t u := by omega
+  have hTotalSizeLeFiveSq : totalSize N q d t u ≤ 5 * totalSize N q d t u ^ 2 :=
     (Nat.le_self_pow (by norm_num) _).trans (Nat.le_mul_of_pos_left _ (by norm_num))
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = B (5 * totalSize N q d t u ^ 2) := ⟨_, rfl⟩
   obtain ⟨o, ho⟩ : ∃ o : ℝ, o = (cF N q d t u : ℝ) * matrixDiscriminantHeight matrixScaleBound := ⟨_, rfl⟩
@@ -52,11 +55,11 @@ theorem arithmetic_bound_of_prime_selection {B : ℕ → ℕ} {cF : ℕ → ℕ 
   obtain ⟨z, hZ, M, M₀, hMAux, j₁, j₂, c', h', fd⟩ :=
     hF N q d t u hN F hd matrixScaleBound hB T fI fF y hy c a J hc hSchemeCrit hHeightReindex haAux hLogLt hLogBound hLogHeightLe hValEq hvol (ho ▸ hOLeJ) ξ hξ hOrth hcon
   rw [← ho] at fd
-  have hOperator := hO d (VariableIndex2 N q d (rankBound2 N t)) (RelationIndex2 N q d (rankBound2 N t)) (wittLength N q t + 1) (d + 1) (5 * totalSize N q d t u ^ 2) (hCLarge.trans hKappaLeSq)
-    (hcR.trans hKappaLeSq) ((Nat.le_succ d).trans (hdk.trans hKappaLeSq)) (Nat.succ_pos _) (hKAux.trans hKappaLeSq) (hdk.trans hKappaLeSq)
+  have hOperator := hO d (VariableIndex2 N q d (rankBound2 N t)) (RelationIndex2 N q d (rankBound2 N t)) (wittLength N q t + 1) (d + 1) (5 * totalSize N q d t u ^ 2) (hCLarge.trans hTotalSizeLeFiveSq)
+    (hcR.trans hTotalSizeLeFiveSq) ((Nat.le_succ d).trans (hdk.trans hTotalSizeLeFiveSq)) (Nat.succ_pos _) (hKAux.trans hTotalSizeLeFiveSq) (hdk.trans hTotalSizeLeFiveSq)
   rw [← hQ] at hOperator
   obtain ⟨p, hp, σ, hSigmaSpec, hkp, hσ, hWBound⟩ := hW d (VariableIndex2 N q d (rankBound2 N t)) (RelationIndex2 N q d (rankBound2 N t)) (wittLength N q t + 1) (d + 1) (totalSize N q d t u) Q Q
-    hKappaPos hOperator F hd J z (presentationRelations N q d t (𝓞 F) matrixScaleBound hZ M M₀ hMAux j₁ j₂) alternatingVariable2 (shiftedSlotDegree N q d t u)
+    hTotalSizePos hOperator F hd J z (presentationRelations N q d t (𝓞 F) matrixScaleBound hZ M M₀ hMAux j₁ j₂) alternatingVariable2 (shiftedSlotDegree N q d t u)
     (variableWeightBound N q d t c' h') (slotHeightSeq N q d t u h') (presentationNormProduct2 z matrixScaleBound M M₀) hQLeJ hDiscLeJ (fun l => ⟨fd.size l, fd.weight l⟩)
     (fun i => ⟨hWeight _ _ _ _ _ _ _ _ i,
       fun a => (mul_le_mul_of_nonneg_left (fd.coeff i a) hQNonneg).trans hQOLeJ, fd.rel i⟩)
@@ -73,13 +76,13 @@ theorem arithmetic_bound_of_prime_selection {B : ℕ → ℕ} {cF : ℕ → ℕ 
   have hz := hWBound _ hmem
   have up := HeightElimination.coeff_ne_zero2 (hσ (z VariableIndex2.energy)) (fun h => hNoDivisor h
     (((((dvd_mul_right _ _).mul_right _).mul_right _).mul_right _).mul_right _))
-  have hGReduction := HeightElimination.coeff_ne_zero2 (hσ (z VariableIndex2.g)) (fun h => hNoDivisor h
+  have hGCoeffNeZero := HeightElimination.coeff_ne_zero2 (hσ (z VariableIndex2.g)) (fun h => hNoDivisor h
     (((((dvd_mul_left _ _).mul_right _).mul_right _).mul_right _).mul_right _))
-  have hSecondReduction := HeightElimination.coeff_ne_zero2 (hσ (z VariableIndex2.oneFour)) (fun h => hNoDivisor h
+  have hOneFourCoeffNeZero := HeightElimination.coeff_ne_zero2 (hσ (z VariableIndex2.oneFour)) (fun h => hNoDivisor h
     ((((dvd_mul_left _ _).mul_right _).mul_right _).mul_right _))
   simp only [map_prod, map_mul, map_pow, HeightElimination.ev_frobenius_X] at hz
   exact Finset.prod_ne_zero_iff.2 (fun i _ => mul_ne_zero (mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ (up i)))
-    (pow_ne_zero _ (pow_ne_zero _ (hGReduction i)))) (pow_ne_zero _ (pow_ne_zero _ (hSecondReduction i)))) hz
+    (pow_ne_zero _ (pow_ne_zero _ (hGCoeffNeZero i)))) (pow_ne_zero _ (pow_ne_zero _ (hOneFourCoeffNeZero i)))) hz
 
 theorem annihilator_bound_of_prime_selection {B : ℕ → ℕ} {cF : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} (hO : UniformPrimeSelectionBound B) (hW : PrimeSelectionTransferFiveMulSq)
     (hP : MultiIndexPresentationBounds) (hD : MatrixDiscriminantHeightLowerBound) (hF : BoundedPresentationExistence cF) (hA : MultiIndexFinalNullMembership) (hR : NormalHeightFromBoundedWeights) :

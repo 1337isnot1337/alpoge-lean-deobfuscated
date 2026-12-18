@@ -1,6 +1,9 @@
 /- Reading edition
-Represents points reached from the origin in at most k steps by states with list length at
-most k and residue count at most k times the step bound.
+Shows the origin lies in the bounded zero volume points. Points reached in at most
+k steps are represented by states with list length at most k, under zero first
+moment, bounded step, per step norm, and support hypotheses. The residue quantity
+is a total norm, not a count. Warning: `IsAdmissibleExtension` here names the set
+of allowed steps. Elsewhere the same name is a predicate.
 -/
 
 module
@@ -29,7 +32,7 @@ theorem origin_mem_ray_domain : (ImportedChain.o : (h.matrixBlock p).T.toMeasure
   exact ⟨by rw [hz], by rw [neg_zero, hz]⟩
 
 theorem SumProductState.exists_state_of_mem_forwardClosure {IsAdmissibleExtension : Set h.W.M.F} {r' : ℝ} (hr' : 0 ≤ r')
-    (hBounds7 : ∀ z ∈ IsAdmissibleExtension, HasZeroFirstMoment z ∧ IsBoundedStep2 z ∧ norm2 z ≤ r' ∧ ∃ I : Finset CoordSlot, AvoidsZeroDirection I ∧ SupportedOn I z)
+    (hStepProperties : ∀ z ∈ IsAdmissibleExtension, HasZeroFirstMoment z ∧ IsBoundedStep2 z ∧ norm2 z ≤ r' ∧ ∃ I : Finset CoordSlot, AvoidsZeroDirection I ∧ SupportedOn I z)
     {k : ℕ} {Λ : (h.matrixBlock p).T.toMeasuredLattice.X}
     (hΛ : Λ ∈ (IntegralModelData.rayGeometry (h.matrixBlock p)).reachableWithin IsAdmissibleExtension ImportedChain.o k) :
     ∃ s : SumProductState h p, s.point2 = Λ ∧ s.elems.length ≤ k ∧ s.residueCount ≤ k * r' ∧ ∀ z ∈ s.elems, z ∈ IsAdmissibleExtension := by
@@ -45,7 +48,7 @@ theorem SumProductState.exists_state_of_mem_forwardClosure {IsAdmissibleExtensio
       push_cast
       linarith
     · obtain ⟨s, rfl, h2, h3, h4⟩ := ih hn'
-      obtain ⟨hc, hb, hn, hSum⟩ := hBounds7 z hz
+      obtain ⟨hc, hb, hn, hSupportAvoidingZeroDirection⟩ := hStepProperties z hz
       refine ⟨⟨s.elems ++ [z], ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
       · intro w hw
         rcases List.mem_append.1 hw with hw | hw
@@ -61,7 +64,7 @@ theorem SumProductState.exists_state_of_mem_forwardClosure {IsAdmissibleExtensio
         rcases List.mem_append.1 hw with hw | hw
         · exact s.eventually_low_gap_top w hw
         · rw [List.mem_singleton.1 hw]
-          exact hSum
+          exact hSupportAvoidingZeroDirection
       · show (s.elems ++ [z]).foldl (upperRay (h.matrixBlock p)) ImportedChain.o = upperRay (h.matrixBlock p) (s.elems.foldl (upperRay (h.matrixBlock p)) ImportedChain.o) z
         rw [List.foldl_append, List.foldl_cons, List.foldl_nil]
       · simp only [List.length_append, List.length_singleton]

@@ -1,6 +1,9 @@
 /- Reading edition
 Reindexes scheme charts into a finite embedding, compares geometric coordinates up to
 scalar, and derives density of scheme points from a coordinate closure hypothesis.
+Warning: `proportional_of_representsEmbeddingCoordinates` says two coordinate families are proportional.
+`embed2` says every group element comes from a geometric point. `den` is the density
+statement for rational points in every nonempty open set.
 -/
 
 import P.Heights.T.ThetaEmbeddingsAndSmallPointBounds
@@ -38,10 +41,10 @@ theorem proportional_of_representsEmbeddingCoordinates {m : ℕ} (σ : Fin m ≃
   have u := ch.1.1 m
   exact ⟨(x (θ P) (σ j))⁻¹, inv_ne_zero u.ne_zero, e.trans (funext fun i => (eq_inv_mul_iff_mul_eq₀ u.ne_zero).2 (ch.2 u (σ i)).symm)⟩
 theorem embed2 (a : G) (h : Corresponds K (x a)) : ∃ P, θ (up A P) = a := by
-  obtain ⟨y, hYSpec, r, hRSpec, e⟩ := h
+  obtain ⟨y, hYSpec, r, hRNeZero, e⟩ := h
   have h := co (θ.symm a)
   rw [θ.apply_symm_apply] at h
-  have h' := (ProjectiveCoordCover.FieldInequalityAt.smul (c := c) (y := y) h).2 ⟨(Units.mk0 r hRSpec)⁻¹, eq_inv_smul_iff.2 e.symm⟩
+  have h' := (ProjectiveCoordCover.FieldInequalityAt.smul (c := c) (y := y) h).2 ⟨(Units.mk0 r hRNeZero)⁻¹, eq_inv_smul_iff.2 e.symm⟩
   obtain ⟨P, -, w⟩ := ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective (c := c) (RingHom.id K) (algebraMap K Q) (P := (θ.symm a).hom) (x := fun i => ⟨y i, hYSpec i⟩) h'
   exact ⟨ofMul P, θ.eq_symm_apply.1 (Hypotheses.CoordinateFamily.ext w)⟩
 theorem den [Fintype ι] (S : Set (RationalPoints A)) (hS : ∀ b, b ∈ valClosure x (θ '' (up A '' S))) (O : A.toOver.left.Opens) (n : Nonempty O) : ∃ P ∈ S, IsDefinedOn P O := by

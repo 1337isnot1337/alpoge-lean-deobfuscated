@@ -1,7 +1,9 @@
 /- Reading edition
-Shows entropy of nondegenerate variables equals entropy of the identity on their range,
-builds a product equivalence for the grid, and identifies entropies of transformed prefix
-rows.
+For `Uniform2 X`, the entropy of `fun o => f (X o)` equals `AuxiliaryTheory.FiniteEntropy.H f`. The
+equivalence `gridProductEquiv` identifies `E × (Fin κ → Fin (m + 1) → ZMod N)` with `weightedSimplex
+(uncurryFinset E) N`, and `H X` equals the finite entropy of the identity on that product. The
+entropy of the transformed prefix rows is also identified with finite entropy of `transformVec`
+rows. Warning: `weightedSimplex` states no simplex condition here.
 -/
 
 module

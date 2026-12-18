@@ -1,6 +1,5 @@
 /- Reading edition
-Extends an independent subfamily and extracts a nonzero bounded coefficient relation after
-eliminating algebraically independent variables to establish a lifted transcendence bound.
+Conditional on the imported lift hypotheses and growth functions, extends algebraic independence to a maximal set, extracts a nonzero bounded coefficient relation after eliminating independent variables, and renames it to the required index set with bound `G' g`. Private lemmas record growth iteration and boundedness under renaming and coefficient extraction. Warnings: `hWitness` binds algebraic independence hypotheses, not a witness; imported names `Bounded2` and `AlgOfSize2` keep their suffixes.
 -/
 
 module
@@ -11,30 +10,30 @@ public import P.Vojta.A.AlgebraicSizeEstimateAssembly
 namespace ArithmeticCore.V.Vojta.Size2
 open MvPolynomial
 
-private theorem self_le_growth7 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
+private theorem self_le_growth {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b ≤ G b :=
   (Nat.le_add_right b 2).trans ((Nat.le_self_pow (by omega) _).trans (hG.2 b))
 
-private theorem iterate_le_iterate_of_le19 {G : ℕ → ℕ} (hG : Good G) {k l : ℕ} (hkLeLam : k ≤ l) (b : ℕ) :
+private theorem iterate_le_iterate_of_le {G : ℕ → ℕ} (hG : Good G) {k l : ℕ} (hkLeLam : k ≤ l) (b : ℕ) :
     G^[k] b ≤ G^[l] b := by
   refine monotone_nat_of_le_succ (f := fun j => G^[j] b) (fun j => ?_) hkLeLam
   rw [Function.iterate_succ_apply']
-  exact self_le_growth7 hG _
+  exact self_le_growth hG _
 
 private theorem twice_add_one_le_growth {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : 2 * b + 1 ≤ G b :=
   calc 2 * b + 1 ≤ (b + 2) ^ 2 := by nlinarith
     _ ≤ (b + 2) ^ (b + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     _ ≤ G b := hG.2 b
 
-private theorem bounded_mono80 {σ : Type} {e e' : ℕ} {P : MvPolynomial σ ℤ} (h : e ≤ e')
+private theorem bounded_mono {σ : Type} {e e' : ℕ} {P : MvPolynomial σ ℤ} (h : e ≤ e')
     (hP : Bounded2 e P) : Bounded2 e' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by omega) h)⟩
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {e e' : ℕ}
     (h : e ≤ e') (hx : AlgOfSize2 e y x) : AlgOfSize2 e' y x := by
   obtain ⟨H, hH, hb, h0⟩ := hx
-  exact ⟨H, hH, bounded_mono80 h hb, h0⟩
+  exact ⟨H, hH, bounded_mono h hb, h0⟩
 
-private theorem bounded_rename_of_injective14 {σ σ' : Type} {e : ℕ} {f : σ → σ'} (hf : Function.Injective f)
+private theorem bounded_rename_of_injective {σ σ' : Type} {e : ℕ} {f : σ → σ'} (hf : Function.Injective f)
     {P : MvPolynomial σ ℤ} (hP : Bounded2 e P) : Bounded2 e (rename f P) := by
   classical
   refine ⟨(totalDegree_rename_le f P).trans hP.1, ?_⟩
@@ -42,13 +41,13 @@ private theorem bounded_rename_of_injective14 {σ σ' : Type} {e : ℕ} {f : σ 
     Finset.sum_image fun a _ b _ h => Finsupp.mapDomain_injective hf h]
   simpa [coeff_rename_mapDomain f hf] using hP.2
 
-private theorem coeff_coeff_sum_alg_equiv3 {R β α : Type} [CommSemiring R]
+private theorem coeff_coeff_sum_alg_equiv {R β α : Type} [CommSemiring R]
     (p : MvPolynomial (β ⊕ α) R) (m : β →₀ ℕ) (n : α →₀ ℕ) :
     ((sumAlgEquiv R β α p).coeff m).coeff n = p.coeff (m.sumElim n) := by
   simp [sumAlgEquiv, AddMonoidAlgebra.curryAlgEquiv, AddMonoidAlgebra.curryRingEquiv,
     AddMonoidAlgebra.curryAddEquiv, AddMonoidAlgebra.coeff_domCongr]
 
-private theorem bounded_coeff_sum_alg_equiv3 {β α : Type} {e : ℕ} {P : MvPolynomial (β ⊕ α) ℤ}
+private theorem bounded_coeff_sum_alg_equiv {β α : Type} {e : ℕ} {P : MvPolynomial (β ⊕ α) ℤ}
     (hP : Bounded2 e P) (m : β →₀ ℕ) : Bounded2 e ((sumAlgEquiv ℤ β α P).coeff m) := by
   classical
   set c := (sumAlgEquiv ℤ β α P).coeff m with hc
@@ -58,7 +57,7 @@ private theorem bounded_coeff_sum_alg_equiv3 {β α : Type} {e : ℕ} {P : MvPol
     intro d hd
     obtain ⟨n, hn, rfl⟩ := Finset.mem_image.1 hd
     rw [mem_support_iff] at hn ⊢
-    rwa [hc, coeff_coeff_sum_alg_equiv3] at hn
+    rwa [hc, coeff_coeff_sum_alg_equiv] at hn
   refine ⟨Finset.sup_le fun n hn => ?_, ?_⟩
   · have hd := le_totalDegree (hsub (Finset.mem_image_of_mem _ hn))
     have hsum : ((m.sumElim n).sum fun _ e => e) = (m.sum fun _ e => e) + n.sum fun _ e => e := by
@@ -69,7 +68,7 @@ private theorem bounded_coeff_sum_alg_equiv3 {β α : Type} {e : ℕ} {P : MvPol
   · calc ∑ n ∈ c.support, (c.coeff n).natAbs
         = ∑ d ∈ c.support.image m.sumElim, (P.coeff d).natAbs := by
           rw [Finset.sum_image fun a _ b _ h => hinj h]
-          exact Finset.sum_congr rfl fun n _ => by rw [hc, coeff_coeff_sum_alg_equiv3]
+          exact Finset.sum_congr rfl fun n _ => by rw [hc, coeff_coeff_sum_alg_equiv]
       _ ≤ ∑ d ∈ P.support, (P.coeff d).natAbs := Finset.sum_le_sum_of_subset hsub
       _ ≤ 2 ^ e := hP.2
 
@@ -80,7 +79,7 @@ private theorem exists_relation_of_indep_left {β α S K : Type} [CommRing S] [C
     ∃ c : MvPolynomial α ℤ, c ≠ 0 ∧ Bounded2 e c ∧ aeval (algebraMap S K ∘ u) c = 0 := by
   set Q := sumAlgEquiv ℤ β α P with hQ
   obtain ⟨m, hm⟩ := ne_zero_iff.1 ((map_ne_zero_iff _ (sumAlgEquiv ℤ β α).injective).2 hP)
-  refine ⟨Q.coeff m, hm, bounded_coeff_sum_alg_equiv3 hb m, ?_⟩
+  refine ⟨Q.coeff m, hm, bounded_coeff_sum_alg_equiv hb m, ?_⟩
   have hcomp : (aeval v).toRingHom.comp ((map (aeval u).toRingHom).comp
       (sumAlgEquiv ℤ β α).toAlgHom.toRingHom) =
       (aeval (Sum.elim v (algebraMap S K ∘ u))).toRingHom := by
@@ -156,7 +155,7 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
     · subst h
       rfl
   set w : ↥(s \ S.map .inl) ⊕ Option S → E.K := Sum.elim (fun k => u k) (z ∘ f)
-  have hGLeG : g ≤ G g := self_le_growth7 hG g
+  have hGLeG : g ≤ G g := self_le_growth hG g
   have hy : ∀ j, AlgOfSize2 (G g) E.y (E.y j) :=
     (hGMono E g (z i₀) (z i₀) (hz.2.2 i₀) (hz.2.2 i₀)).2.2.2.2.1
   have hcard : Fintype.card (↥(s \ S.map .inl) ⊕ Option S) = s.card + 1 := by
@@ -176,7 +175,7 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
       · exact alg_of_size_mono2 hGLeG (hz.2.2 i)
       · exact hy j
       · exact alg_of_size_mono2 hGLeG (hz.2.2 (f o))
-  obtain ⟨H, hH, hHSpec, hHBound⟩ := hC E (G g) _ w hZGood (by omega)
+  obtain ⟨H, hH, hHBounded, hHEvalZero⟩ := hC E (G g) _ w hZGood (by omega)
   rw [Set.image_eq_range] at hSAlg2
   have hv₀ : AlgebraicIndependent (Algebra.adjoin ℚ (Set.range fun i : S => z i))
       (fun k : ↥(s \ S.map .inl) => u k) := by
@@ -200,10 +199,10 @@ theorem transcendence_bound_reduction : TranscendenceBoundOfLift := by
   have hWitness : AlgebraicIndependent C (fun k : ↥(s \ S.map .inl) => u k) :=
     hv₀.subalgebraAlgebraicClosure
   let c₀ : Option S → C := fun o => ⟨z (f o), (Subalgebra.mem_algebraicClosure _ _).2 (hSAlg2 (f o))⟩
-  obtain ⟨c, hc, hcb, hc0⟩ := exists_relation_of_indep_left hWitness c₀ hH hHSpec hHBound
-  have hGGLe : G (G g) ≤ G' g := (iterate_le_iterate_of_le19 hG (by norm_num : 2 ≤ 99) g).trans (hGG'.2 g)
+  obtain ⟨c, hc, hcb, hc0⟩ := exists_relation_of_indep_left hWitness c₀ hH hHBounded hHEvalZero
+  have hGGLe : G (G g) ≤ G' g := (iterate_le_iterate_of_le hG (by norm_num : 2 ≤ 99) g).trans (hGG'.2 g)
   refine ⟨rename f c, by simpa using (rename_injective f hf).ne hc,
-    bounded_mono80 hGGLe (bounded_rename_of_injective14 hf hcb), ?_⟩
+    bounded_mono hGGLe (bounded_rename_of_injective hf hcb), ?_⟩
   rw [aeval_rename]
   exact hc0
 

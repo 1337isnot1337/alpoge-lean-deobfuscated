@@ -1,6 +1,11 @@
 /- Reading edition
-Constructs a divisorial valuation ring equal to each height-one localization of a
-qualifying subalgebra by establishing algebraic independence modulo the prime.
+Proves `HeightOneDivisorial`. For a regular affine chart `A` with `HasTrdeg2 k K n` and a
+height-one prime `p`, it constructs a `ValuationSubring` `O` whose carrier equals `localizationSet
+A p`. Regularity and dimension one give the valuation-ring property.
+`exists_independent_mod_height_one` gives `n - 1` elements of `A` whose nonzero polynomial values
+avoid `p` and have valuation one in `O`. It also proves that `O` is proper. Warning: `hValRing`
+has two meanings, an `aeval` equality and `ValuationRing L`. `hPrime` is `Prime h`, not a
+product specification.
 -/
 
 module
@@ -156,7 +161,7 @@ theorem height_one_divisorial : HeightOneDivisorial := by
     rw [hdim] at this
     exact_mod_cast this
   have hValRing : ValuationRing L := ((IsDiscreteValuationRing.TFAE L hNotField).out 2 6).mpr hCotangentDim
-  have hValuationRing : ∀ x : K, x ∈ L.toSubring ∨ x⁻¹ ∈ L.toSubring := fun x => by
+  have hMemOrInvMem : ∀ x : K, x ∈ L.toSubring ∨ x⁻¹ ∈ L.toSubring := fun x => by
     rcases ValuationRing.isInteger_or_isInteger L x with ⟨y, hy⟩ | ⟨y, hy⟩
     · left
       rw [← hy]
@@ -164,7 +169,7 @@ theorem height_one_divisorial : HeightOneDivisorial := by
     · right
       rw [← hy]
       exact y.2
-  set O := ValuationSubring.ofSubring L.toSubring hValuationRing
+  set O := ValuationSubring.ofSubring L.toSubring hMemOrInvMem
   have hMemIffLoc : ∀ x : K, x ∈ O ↔ x ∈ localizationSet A p := hMemIff
   have hA : ∀ a : A, (a : K) ∈ O := fun a =>
     (hMemIffLoc _).mpr ⟨1, p.asIdeal.primeCompl.one_mem, by simp⟩

@@ -1,6 +1,7 @@
 /- Reading edition
 Assuming the growth, tangent, polynomial and terminal estimates, derives number-field
 height bounds for ε = 1/(n + 1), including the explicit triple-exponential version.
+Warning: `zero` below is the terminal state height bound, not a zero value. `gate` is the tangent system height relation at level eight, and `hLevel10` is the sum-product state reduction input.
 -/
 
 import P.ExplicitBounds.P.ProjectiveLevelAndSharpBoundAssembly

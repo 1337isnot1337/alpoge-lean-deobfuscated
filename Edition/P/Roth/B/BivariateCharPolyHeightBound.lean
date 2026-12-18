@@ -1,7 +1,8 @@
 /- Reading edition
-Develops sparse bivariate polynomial representations with bounded term count, heights and
-degrees, and uses them to bound heights and degrees of characteristic polynomials of
-polynomial matrices.
+Develops sparse bivariate polynomial representations. A representation bounds the number of
+terms, the scalar height of each coefficient, and the inner degree of each term. It does not
+bound the outer degree. The file uses these representations to bound coefficient heights and
+inner degrees of characteristic polynomials of polynomial matrices.
 -/
 
 module
@@ -47,7 +48,7 @@ private def SparseBounded (c : ℕ) (η : ℝ) (D : ℕ) (P : K[X][X]) : Prop :=
   ∃ m : Multiset (ℕ × ℕ × K), Multiset.card m ≤ c ∧
     (∀ t ∈ m, scalarHeight t.2.2 ≤ η ∧ t.2.1 ≤ D) ∧ P = (m.map bimonomial).sum
 
-private theorem SparseBounded.mono13 {c c' D D' : ℕ} {η η' : ℝ} {P : K[X][X]}
+private theorem SparseBounded.mono {c c' D D' : ℕ} {η η' : ℝ} {P : K[X][X]}
     (h : SparseBounded c η D P) (hc : c ≤ c') (hη : η ≤ η') (hD : D ≤ D') :
     SparseBounded c' η' D' P := by
   obtain ⟨m, hm, hh, rfl⟩ := h
@@ -129,7 +130,7 @@ private theorem sparseBounded_finset_sum {ι : Type} (s : Finset ι) (f : ι →
   | insert a s ha ih =>
     rw [Finset.sum_insert ha]
     refine ((h a (Finset.mem_insert_self a s)).add
-      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))).mono13 ?_ le_rfl le_rfl
+      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))).mono ?_ le_rfl le_rfl
     rw [Finset.card_insert_of_notMem ha]
     nlinarith
 
@@ -142,7 +143,7 @@ private theorem sparseBounded_finset_prod {ι : Type} (s : Finset ι) (f : ι �
   | insert a s ha ih =>
     rw [Finset.prod_insert ha]
     refine (SparseBounded.mul (h a (Finset.mem_insert_self a s))
-      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))).mono13 ?_ ?_ ?_ <;>
+      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))).mono ?_ ?_ ?_ <;>
       rw [Finset.card_insert_of_notMem ha]
     · rw [pow_succ, mul_comm]
     · push_cast
@@ -174,8 +175,8 @@ private theorem natDegree_coeff_bimonomial_le (m : Multiset (ℕ × ℕ × K)) {
     · simp
 
 private theorem sparseBounded_charMatrix_entry {ι : Type} [DecidableEq ι] (T : ℕ) (hA : ℝ)
-    (hA₀ : 0 ≤ hA) (A : Matrix ι ι K[X]) (hDegLe98 : ∀ a b, (A a b).natDegree ≤ T)
-    (hCoeffHeight13 : ∀ a b l, scalarHeight ((A a b).coeff l) ≤ hA) (a b : ι) :
+    (hA₀ : 0 ≤ hA) (A : Matrix ι ι K[X]) (hDegLe : ∀ a b, (A a b).natDegree ≤ T)
+    (hCoeffHeight : ∀ a b l, scalarHeight ((A a b).coeff l) ≤ hA) (a b : ι) :
     SparseBounded (T + 2) hA 1
       ((if a = b then C X else 0) - (A a b).map C) := by
   refine ⟨(Multiset.range (T + 1)).map (fun l => (l, 0, -(A a b).coeff l)) +
@@ -183,7 +184,7 @@ private theorem sparseBounded_charMatrix_entry {ι : Type} [DecidableEq ι] (T :
   · intro t ht
     rcases Multiset.mem_add.1 ht with ht | ht
     · obtain ⟨l, -, rfl⟩ := Multiset.mem_map.1 ht
-      exact ⟨by rw [logHeight_neg2]; exact hCoeffHeight13 a b l, Nat.zero_le 1⟩
+      exact ⟨by rw [logHeight_neg2]; exact hCoeffHeight a b l, Nat.zero_le 1⟩
     · rw [Multiset.mem_singleton] at ht
       subst ht
       refine ⟨?_, le_rfl⟩
@@ -193,7 +194,7 @@ private theorem sparseBounded_charMatrix_entry {ι : Type} [DecidableEq ι] (T :
   · have hMapC : (A a b).map C =
         ∑ l ∈ Finset.range (T + 1), monomial l (monomial 0 ((A a b).coeff l)) := by
       conv_lhs => rw [as_sum_range' ((A a b).map C) (T + 1)
-        (Nat.lt_succ_of_le ((natDegree_map_le).trans (hDegLe98 a b)))]
+        (Nat.lt_succ_of_le ((natDegree_map_le).trans (hDegLe a b)))]
       simp [coeff_map, monomial_zero_left]
     have hdiag : (if a = b then C X else 0 : K[X][X]) =
         monomial 0 (monomial 1 (if a = b then 1 else 0)) := by
@@ -209,13 +210,13 @@ private theorem sparseBounded_charMatrix_entry {ι : Type} [DecidableEq ι] (T :
 end Heights4
 
 theorem charPoly_height_bound_holds : CharPolyHeightAndDegreeSpec := by
-  intro K _ _ ι _ _ T hA A hDegLe98 hCoeffHeight13
+  intro K _ _ ι _ _ T hA A hDegLe hCoeffHeight
   have hrep : SparseBounded ((Fintype.card ι).factorial * (T + 2) ^ Fintype.card ι)
       (Fintype.card ι * (hA : ℝ)) (Fintype.card ι) (polyCharPoly A) := by
     rw [polyCharPoly, Matrix.det_apply]
     have hsum := sparseBounded_finset_sum Finset.univ _ fun σ _ =>
       (sparseBounded_finset_prod (s := Finset.univ) (η := (hA : ℝ)) _
-        fun i _ => sparseBounded_charMatrix_entry T hA (Nat.cast_nonneg hA) A hDegLe98 hCoeffHeight13 (σ i) i
+        fun i _ => sparseBounded_charMatrix_entry T hA (Nat.cast_nonneg hA) A hDegLe hCoeffHeight (σ i) i
         ).smul_int_unit (Equiv.Perm.sign σ)
     simpa [Finset.card_univ, Fintype.card_perm, Matrix.of_apply] using hsum
   obtain ⟨m, hc, hh, hP⟩ := hrep

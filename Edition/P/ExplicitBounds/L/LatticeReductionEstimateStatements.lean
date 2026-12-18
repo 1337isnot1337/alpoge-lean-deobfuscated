@@ -1,6 +1,8 @@
 /- Reading edition
-Defines weighted prime relations and accumulated lattice expression defects, then states
-degree, exceptional prime, reduction distance and Gaussian filtration estimates.
+Defines a prime weighted shifted relation, a total join defect summed over primes, atom
+counting and summing for lattice expressions, and a recursive expression defect. It then
+defines, but does not prove, shifted relation, degree, exceptional prime, reduction
+distance, and Gaussian filtration estimate statements, together with their conjunction.
 -/
 
 import P.Auxiliary.P.PrimeReductionFiltrationLimits

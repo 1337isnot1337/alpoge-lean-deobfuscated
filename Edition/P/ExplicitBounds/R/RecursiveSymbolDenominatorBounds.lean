@@ -133,23 +133,23 @@ theorem charpoly_smul_comp_c_mul_x {R n : Type} [CommRing R] [Fintype n] [Decida
   · simp [Matrix.charmatrix_apply, Matrix.diagonal_apply_ne _ hij, Matrix.smul_apply, C_mul]
 
 theorem bounded_numerator_charpoly_coeff {n D y s : ℕ} (A : Matrix (Fin n) (Fin n) (MvPolynomial σ ℚ))
-    (integralMatrix2 : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ))
-    (hMatrixMap2 : integralMatrix2.map (MvPolynomial.map (Int.castRingHom ℚ)) =
+    (integralMatrix : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ))
+    (hMatrixMap : integralMatrix.map (MvPolynomial.map (Int.castRingHom ℚ)) =
         (MvPolynomial.C ((D : ℚ) ^ y) : MvPolynomial σ ℚ) • A)
-    (hs : ∀ i j, ArithmeticCore.V.Vojta.Bounded2 s (integralMatrix2 i j)) (k : ℕ) :
+    (hs : ∀ i j, ArithmeticCore.V.Vojta.Bounded2 s (integralMatrix i j)) (k : ℕ) :
     HasBoundedNumerator D (n * y) (D * y * n + n * (s + 2 + n)) (A.charpoly.coeff k) := by
   by_cases hk : n < k
   · rw [coeff_eq_zero_of_natDegree_lt ((InvariantDegreeBounds.charpoly_natDegree_le A).trans_lt hk)]
     exact bounded_numerator_zero _ _ _
   push Not at hk
-  refine ⟨MvPolynomial.C ((D : ℤ) ^ (y * k)) * integralMatrix2.charpoly.coeff k, ?_,
+  refine ⟨MvPolynomial.C ((D : ℤ) ^ (y * k)) * integralMatrix.charpoly.coeff k, ?_,
     DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mul (bounded_const_pow
         (by rw [← mul_assoc]; exact Nat.mul_le_mul_left _ hk))
-      (bounded_charpoly_coeff integralMatrix2 hs k)⟩
+      (bounded_charpoly_coeff integralMatrix hs k)⟩
   have h1 := congrArg (fun p => p.coeff k)
       (charpoly_smul_comp_c_mul_x (MvPolynomial.C ((D : ℚ) ^ y) : MvPolynomial σ ℚ) A)
   simp only [coeff_comp_c_mul_x, coeff_C_mul, Fintype.card_fin] at h1
-  rw [← hMatrixMap2, Matrix.charpoly_map, coeff_map] at h1
+  rw [← hMatrixMap, Matrix.charpoly_map, coeff_map] at h1
   rw [map_mul, MvPolynomial.map_C]
   simp only [← map_pow, ← pow_mul] at h1
   simpa [mul_comm] using h1
@@ -224,15 +224,15 @@ theorem hasse_charpoly_numerator_bound_raw {n D x s k : ℕ} (hD : (n + 1) ∣ D
   have hMapMatrixPow : ∀ m, (scaledMatrix ^ m).map ι = (MvPolynomial.C ((D : ℚ) ^ (x + 1)) : MvPolynomial σ ℚ) ^ m •
       companionMatrix n (normalizedDerivative n g) ^ m := fun m => by
     rw [Matrix.map_pow, hMapScaledMatrix, _root_.smul_pow]
-  let integralMatrix2 : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ) := ∑ m ∈ Finset.range (n + 2),
+  let integralMatrix : Matrix (Fin n) (Fin n) (MvPolynomial σ ℤ) := ∑ m ∈ Finset.range (n + 2),
     (MvPolynomial.C ((D : ℤ) ^ ((n + 1 - m) * (x + 1)) * ((m + k).choose k : ℤ)) * G
         (m + k)) • scaledMatrix ^ m
   have hlt : (hasseDeriv k g).natDegree < n + 2 :=
     (natDegree_hasseDeriv_le _ _).trans_lt (by omega)
-  have hMatrixMap2 : integralMatrix2.map ι = (MvPolynomial.C ((D : ℚ) ^ (x + (n + 1) * (x + 1))) : MvPolynomial σ ℚ) •
+  have hMatrixMap : integralMatrix.map ι = (MvPolynomial.C ((D : ℚ) ^ (x + (n + 1) * (x + 1))) : MvPolynomial σ ℚ) •
       aeval (companionMatrix n (normalizedDerivative n g)) (hasseDeriv k g) := by
     refine Matrix.ext fun i j => ?_
-    simp only [integralMatrix2]
+    simp only [integralMatrix]
     rw [Matrix.map_apply, Matrix.smul_apply, aeval_eq_sum_range' hlt, Matrix.sum_apply,
       Matrix.sum_apply, map_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl fun m hm => ?_
@@ -245,9 +245,9 @@ theorem hasse_charpoly_numerator_bound_raw {n D x s k : ℕ} (hD : (n + 1) ∣ D
     simp only [ι, map_mul, map_pow, eq_intCast, Int.cast_natCast, map_natCast]
     ring
   have hMatrixCoeffBound : ∀ i j, ArithmeticCore.V.Vojta.Bounded2
-      (D * ((n + 1) * (x + 1)) + (2 * n + 1) + s + (n + 1) * (D + s + n) + (n + 2)) (integralMatrix2 i j) := by
+      (D * ((n + 1) * (x + 1)) + (2 * n + 1) + s + (n + 1) * (D + s + n) + (n + 2)) (integralMatrix i j) := by
     intro i j
-    simp only [integralMatrix2, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+    simp only [integralMatrix, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
     have := DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_sum (Finset.range (n + 2)) _
         fun m hm => DifferentialSpecialization.PolynomialBounds7.PolynomialBoundProperties.bounded_mono5 (g' :=
       D * ((n + 1) * (x + 1)) + (2 * n + 1) + s + (n + 1) * (D + s + n)) ?_
@@ -267,7 +267,7 @@ theorem hasse_charpoly_numerator_bound_raw {n D x s k : ℕ} (hD : (n + 1) ∣ D
     · have hm' : m ≤ n + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
       rw [Int.natAbs_natCast]
       exact (Nat.choose_le_two_pow _ _).trans (Nat.pow_le_pow_right (by norm_num) (by omega))
-  have := bounded_numerator_charpoly_coeff _ integralMatrix2 hMatrixMap2 hMatrixCoeffBound i
+  have := bounded_numerator_charpoly_coeff _ integralMatrix hMatrixMap hMatrixCoeffBound i
   simpa [hasseCharpoly] using this
 
 theorem hasse_charpoly_numerator_bound {n D x s k : ℕ} (hD0 : 0 < D) (hD : (n + 1) ∣ D) (hk : k ≤ n)
